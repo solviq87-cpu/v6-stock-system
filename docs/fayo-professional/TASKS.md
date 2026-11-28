@@ -381,10 +381,10 @@
 
 |原任务|设计决定|理由、验收重点及继续条件|本轮证据|
 |---|---|---|---|
-|F32.1 收益路径|分层|按入场后的MFE、MAE与退出净值分列|待逐项验收。#562@704891afa21e90f4d18c59eb66a784c40fe124f5；每期限原逐日净值、现金流、订单、退出及未平仓轨迹完整导出，未截取最高收益或有利路径。没有MFE/MAE预测或分钟顺序验证，保留待验。|
-|F32.2 多期限匹配|合并|冻结不同退出规则，未成熟目标不参与评估|局部证据。#562@704891afa21e90f4d18c59eb66a784c40fe124f5；五个固定持有参数与同数据/公共配置指纹绑定，原分割指标各自保留；原回测台真实调用和三宽完整下载通过。止损可提前、受阻可延后，后续入场集合可不同；新增局部，非最优期限或自动学习。|
-|F32.3 路径标签|分层|同一根K线双障碍触发设歧义，停牌按删失|待逐项验收。#562@704891afa21e90f4d18c59eb66a784c40fe124f5；分层复用原收盘排队、下一开盘模型；不从日K高低反推三障碍先后或最优成交。独立路径标签协议、删失及合格细路径数据缺口保留，恢复后预注册验证；未实现不写成无效或完成。|
-|F32.4 制度约束退出|合并|按T+1、跌停及部分成交复盘剩余敞口|局部证据。#577 @ ac7b96fbc0bb69ad09dd845521a18620291c4cd2。原模拟账户在 T+1、两日跌停及停牌时仍持有 300 股。恢复后按合成可供量成交 100 股，余 200 股及未完成委托保持，原主账户接口和双端读取一致。真实路径、多制度区间及长期样本待验。|
+|F32.1 收益路径|分层|按入场后的MFE、MAE与退出净值分列|局部证据。第十二批原源码/消费者及56专项已核：daily extrema order unknown; exclude corporate action/missing/blocked path; descriptive only, no guaranteed executable extrema [八项链路及限制](../validation/fayo-r-final-20261128/BATCH12.md)|
+|F32.2 多期限匹配|合并|冻结不同退出规则，未成熟目标不参与评估|局部证据。第十二批原源码/消费者及56专项已核：different holdings cause different later entrants; not same-entry best-horizon optimization; no independent holdout certification [八项链路及限制](../validation/fayo-r-final-20261128/BATCH12.md)|
+|F32.3 路径标签|分层|同一根K线双障碍触发设歧义，停牌按删失|局部证据。第十二批原源码/消费者及56专项已核：not actual strategy thresholds, minute path sequence or formal trainable labels; no stop price assumed executed [八项链路及限制](../validation/fayo-r-final-20261128/BATCH12.md)|
+|F32.4 制度约束退出|合并|按T+1、跌停及部分成交复盘剩余敞口|局部证据。第十二批原源码/消费者及56专项已核：user live permissions/venue regimes/real partial fills and tail paths still conditional [八项链路及限制](../validation/fayo-r-final-20261128/BATCH12.md)|
 
 ## F33 执行损耗
 
@@ -392,10 +392,10 @@
 
 |原任务|设计决定|理由、验收重点及继续条件|本轮证据|
 |---|---|---|---|
-|F33.1 理想与执行|深化|按评估截点读取成交，未发生或无法定时的回执不能当作已成交。用账本核对部分成交、撤单、实际费用与现金。|局部证据。PR #575 @ b7af4c1aef064c56226276387e196d21702917cb。成交前 1 毫秒、当刻、第二次成交、未知时点均有回归。原持久日报在鉴权接口保留当日买入，次日同计划成交不提前显示。隔离模拟账户 300 股委托仅成交 100 股，撤余单，当日 T+1 拒绝，次日卖出后现金净变动 −4.50 元。|
-|F33.2 损耗分解|深化|以决策价作基准核方向、双侧费用及剩余量，和净值对账|局部证据。#576 @ b429b14d3f2669fc06f4fff0cd8acbfeda6dec3b。冻结报价、成交份额及费用进入原智能中心。隔离账本两次结算 300 股，买入价差 6 元、分摊买费 5 元。卖出决策价、独立冲击与未成交机会成本待证。|
-|F33.3 成交分级|合并|复用15秒原价门禁与盘口证据，限价排队保留未知|局部证据。#577 @ ac7b96fbc0bb69ad09dd845521a18620291c4cd2。原自动模拟适配器在处理和发布快照前检查原报价涨跌停边界。附近成交价掩盖限价报价的反例修后拒绝，批内及落盘前回滚保留。原账户与双端核对涨停零成交及部分退出，主账户事件读取原成交时间戳。真实盘口分级、权限与现场待验。|
-|F33.4 容量|分层|按参与率做规模敏感性，缺实际成交只报假设区间|待逐项验收。尚无本轮独立单项验收回执|
+|F33.1 理想与执行|深化|按评估截点读取成交，未发生或无法定时的回执不能当作已成交。用账本核对部分成交、撤单、实际费用与现金。|局部证据。第十二批原源码/消费者及56专项已核：modeled execution and user/broker actual fill remain distinct; gross hypothetical outcome of unfilled opportunity unknown [八项链路及限制](../validation/fayo-r-final-20261128/BATCH12.md)|
+|F33.2 损耗分解|深化|以决策价作基准核方向、双侧费用及剩余量，和净值对账|局部证据。第十二批原源码/消费者及56专项已核：sampled ranges are not continuous tape or causal impact; realizedSlippageCertified=false/priceImpactCertified=false [八项链路及限制](../validation/fayo-r-final-20261128/BATCH12.md)|
+|F33.3 成交分级|合并|复用15秒原价门禁与盘口证据，限价排队保留未知|局部证据。第十二批原源码/消费者及56专项已核：full-candidate denominator scanner only; simulated proportions not real execution probability or full-market guarantee [八项链路及限制](../validation/fayo-r-final-20261128/BATCH12.md)|
+|F33.4 容量|分层|按参与率做规模敏感性，缺实际成交只报假设区间|局部证据。第十二批原源码/消费者及56专项已核：null participation means original uncapped model, not measured capacity; no authorized orderbook depth/real queue capacity certified [八项链路及限制](../validation/fayo-r-final-20261128/BATCH12.md)|
 
 ## F34 边际价值与资金
 
