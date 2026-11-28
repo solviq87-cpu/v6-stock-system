@@ -109,3 +109,17 @@ Node22.16.0本地精确原blob隔离对比：新增cached-kline-contract-reuse.t
 - 真实旧发布包提取的原三个源码blob与仓库父版本一致；原两模块、公共日期模块、原研究快照模块及新增测试在本地Node22.16.0执行。原版相同13项组合8/13（5项缺陷反例失败），修复并纳入本批父日历后13/13。首次隔离组合因缺public/nova依赖失败2项，随后补齐同一原发布包的公共模块并完整重跑，不冒充整仓。修改文件及精确blob：V6_BO/src/core/quote-observation-view.js 4e395671b3ad4d8f7af273bb871cceef0d7abac9；V6_BO/src/server/approved-factor-cache.js 3ec2a72045c795262a14a7593012b55b22b64b99；V6_BO/tests/shared-observation-contract.test.js 9eae63956cc57dbb543a10d6f974b5b8ae6beffe；V6_BO/tests/approved-factor-cache.test.js 1c1e0f85efde45caa0456ac513371e895f4d7d03。公共日期444b9366a92caf265ce473bac4595861bd161fe6与研究快照3c2fb60180798db99f5a25dd4043239f13ff7226未覆盖。命令 node --test V6_BO/tests/shared-observation-contract.test.js V6_BO/tests/approved-factor-cache.test.js（实际本地隔离目录）。最新完整CI、实际配置传播、真实环境及总管统一组合仍待。
 
 完整原编号工作不删减：G01.1—12工程去重和引用清点；G02.1—12跨模块业务契约；G03.1—16集中开发与精确续接；G04.1—16原测试及新增反例；G05.1—16依赖、许可、漏洞、离线和外部服务；G06.1—12真实采集和自主运行；G07.1—12完整集成准备。继续开发未闭合项，不能以工具存在或已阅读证明整项完成。保留所有历史结果，回滚仅针对本批四文件，不回退数据、模型、账户或账本。未修改UI、CI、发布与生产授权。
+
+
+## 2026-11-28 开发优先续批：公共证据输入、学习消费契约与静态依赖门禁合并
+
+用户明确先全部开发整改，再集中验收；保留前批96项原编号及历史验收状态，本批不更新颜色/百分比。
+
+- 取得正式 Windows 构建 [run 46141258383](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46141258383) 的只读源码载荷（artifact 15261663954，source SHA 54c1160f5524cc552b9703d920ff4a4b5e90bbeb）。内部ZIP SHA256 9df10120352f2b0f63fb4e1b851d77e208dba3e1bc2f8c457495c697461e9864 与回执相同，1333/1333载荷清单逐文件SHA256一致。没有执行安装器。该载荷不是#614或#612完整源码；对dc64f384候选的822个V6_BO目标运行文件进行远端树对比，812个同blob、10个不同；所有本批实际修改的原文件逐Git blob核验，日期共享模块同步最新并发成果。临时载荷Git库存用于静态辅助审查，不冒充远端完整树。
+- G01/G02：原三份CLI（audit-product-quality.js、audit-data-source-readiness.js、quote-source-window-quality.js）共用 bounded-evidence-json.js。原质量审核接受非法UTF8替换后的JSON、同长度读取中修改、路径身份替换；新模块统一有界描述符读取、纳秒stat身份、目录身份、UTF8和脱敏JSON错误检查；保留128KiB私有行情目录、1MiB质量输入、4MiB报价窗口上限及正常公开研究输入的原差异。不是操作系统文件沙箱，不改账户/档案权威写入。新增5组测试原2/5、修后5/5。
+- G02：learning-outcome-integrity.js 接入同分支已完成的 isAShareCalendarDate；合法YYYYMMDD（含旧数字）和YYYY-MM-DD保留，错误插入连字符的日期拒绝，坏K线行拒绝而非异常中断，开盘收益仅有限数或明确null。server.js 原resolveWithKline增加数组/行对象检查；与#612对应函数原1423字符完全相同，但两份server文件整体不同，集成时只移植这一行，不整体覆盖。4组反例原0/4、修后4/4；与共用证据测试在新日期契约下本地合计9/9。未改变策略权重、价格基准、交易门禁、已有历史记录。新测试中的server函数隔离执行，不是生产HTTP验收。
+- G05/G06：复用#612原脚本的HTML/CSS远程资源检查（源blob ff011e35b7ba3e960c16a2d6ecaffa8fdf3e24eb）并保留G组已有托管模型端点、requirements/constraints、SDK、不可读文件门禁；扩展ashare独立页面及htm，普通来源链接和本地资源仍允许。原9项及新2项真实Git/Python隔离测试11/11；检查载荷public的HTML/CSS未发现上述规则命中。没有修改页面设计、合法行情接口或CI工作流，不宣称动态网络无依赖。并发提交已有工程库存Python工具及测试，保留唯一工具，不重复提交本地JS试验脚本。
+- 载荷辅助检查：418个src JS加server的字面相对依赖检查无未解析项，未发现整文件完全相同组；更宽的1049个源码辅助扫描发现84组同名函数、128份含字面HTTP主机的源文件、69个不同主机、14份Python源文件。由于入口/动态引用/历史脚本不全，不能认定冗余或授权实际调用。目录读取：14项原来源、122项登记来源（2个guarded-research，默认不可交易且不自动启用新供应商）、53项模型设计目录（24项implemented设计、13候选、16参考、installed=0）；不是已安装或实时可用证明。原Python库存需在完整工程运行，并进一步审查所有实际重复逻辑、动态依赖与业务消费者。
+- 本批局部测试环境 Node22.16.0/Python3.13.5/Git2.47.3。命令 node --test V6_BO/tests/bounded-evidence-json.test.js V6_BO/tests/learning-contract-boundaries.test.js；node --test V6_BO/tests/runtime-dependency-audit.test.js；对应JS node --check及Python py_compile通过。精确10个已测新增/修改blob见本提交树；保留所有旧测试。完整回归、现场/离线恢复、第三方安装包许可证/漏洞、Python传递依赖、动态SDK/遥测、模型权重实物、全部配置传播与停用消费者、最终统一候选合并仍有明确缺口；不以本批局部测试宣称96项全部开发完成。无新增依赖/外部API/实盘权限。回退只撤本批补丁，保留原账户与业务历史。
+
+集成：优先保留并发的库存、公共日期和其他已提交成果；共享的scanner、server及HANDOFF/DEPLOYMENT需总管做局部合并，不覆盖F组完整文件。原PR #614不合主线、不发布。

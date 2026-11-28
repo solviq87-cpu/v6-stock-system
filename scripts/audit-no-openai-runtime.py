@@ -7,6 +7,7 @@ import re
 import stat
 import subprocess
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TEXT_SUFFIXES = {
     ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx",
     ".py", ".json", ".yml", ".yaml", ".sh", ".bash",
-    ".env", ".toml", ".html", ".htm", ".ps1", ".cmd", ".bat",
+    ".env", ".toml", ".html", ".htm", ".ps1", ".cmd", ".bat", ".css",
 }
 
 EXPLICIT_FILES = {
@@ -95,6 +96,68 @@ def manifest_indicators(path: str, text: str) -> list[str]:
     return []
 
 
+
+NETWORK_URL = re.compile(r"^(?:https?:)?//", re.I)
+CSS_RESOURCE = re.compile(r"""(?:url\(\s*|@import\s+)['"]?((?:https?:)?//[^)\s'"]+)""", re.I)
+FETCH_LINKS = {"stylesheet", "manifest", "icon", "apple-touch-icon", "preload", "prefetch",
+               "modulepreload", "preconnect", "dns-prefetch", "prerender"}
+
+
+def css_assets(text):
+    return CSS_RESOURCE.findall(re.sub(r"/\*.*?\*/", "", text, flags=re.S))
+
+
+class PageAssets(HTMLParser):
+    """Top-level resources requested by markup. Ordinary source citations are links."""
+    def __init__(self):
+        super().__init__()
+        self.external = []
+        self.in_style = False
+
+    def handle_starttag(self, tag, attrs):
+        a = {k: (v or "").strip() for k, v in attrs}
+        if tag == "style":
+            self.in_style = True
+        if tag == "link" and FETCH_LINKS.intersection(a.get("rel", "").lower().split()):
+            keys = ("href",)
+        elif tag in {"img", "input", "script", "source", "video", "audio", "track", "iframe", "embed"}:
+            keys = ("src", "poster")
+        elif tag in {"use", "image"}:
+            keys = ("href", "xlink:href")
+        elif tag == "object":
+            keys = ("data",)
+        elif tag == "base":
+            keys = ("href",)
+        else:
+            keys = ()
+        self.external.extend(a[key] for key in keys if NETWORK_URL.match(a.get(key, "")))
+        for key in ("srcset", "imagesrcset"):
+            candidates = re.findall(r"(?:^|,)\s*((?:https?:)?//[^\s,]+)", a.get(key, ""), re.I)
+            self.external.extend(candidates)
+        self.external.extend(css_assets(a.get("style", "")))
+
+    def handle_endtag(self, tag):
+        if tag == "style":
+            self.in_style = False
+
+    def handle_data(self, data):
+        if self.in_style:
+            self.external.extend(css_assets(data))
+
+
+def remote_page_assets(path, text):
+    if not path.startswith(("V6_BO/public/", "V6_WEB/dist/", "V6_WEB/workbuddy/", "ashare-strategy-lab/public/")):
+        return []
+    if path.lower().endswith(".css"):
+        return css_assets(text)
+    if path.lower().endswith((".html", ".htm")):
+        page = PageAssets()
+        page.feed(text)
+        page.close()
+        return page.external
+    return []
+
+
 def tracked_files() -> list[str]:
     output = subprocess.check_output(
         ["git", "ls-files", "-z"],
@@ -141,6 +204,8 @@ def main() -> int:
             violations.append(f"{path}: runtime file could not be safely inspected")
             continue
 
+        if remote_page_assets(path, text):
+            violations.append(f"{path}: external page resource")
         for pattern, label in FORBIDDEN_PATTERNS:
             if pattern.search(text):
                 violations.append(f"{path}: {label}")
@@ -148,13 +213,13 @@ def main() -> int:
             violations.append(f"{path}: {label}")
 
     if violations:
-        print("Forbidden hosted-model runtime indicator or unreadable runtime file detected:", file=sys.stderr)
+        print("Forbidden hosted-model runtime indicator, external page resource or unreadable runtime file detected:", file=sys.stderr)
         for item in sorted(set(violations)):
             print(f" - {item}", file=sys.stderr)
         return 1
 
     print(
-        "PASS: no configured hosted-model runtime indicators found in inspected files. "
+        "PASS: no configured hosted-model runtime indicators or external page resources found in inspected files. "
         "Static scan only; not proof of all runtime network behavior."
     )
     return 0

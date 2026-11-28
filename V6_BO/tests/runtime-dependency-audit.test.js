@@ -100,3 +100,23 @@ test('local-model names, approved market interfaces, and historical test fixture
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /PASS:/);
 });
+
+test('integration candidate external page asset guard is preserved alongside hosted-model rules', t => {
+  const r = blocked(t, {
+    'V6_BO/public/fixture.html': '<link rel="stylesheet" href="//cdn.example.invalid/ui.css"><a href="https://example.invalid/evidence">citation</a>',
+    'V6_WEB/workbuddy/fixture.css': '@import "https://cdn.example.invalid/style.css";',
+    'ashare-strategy-lab/public/fixture.htm': '<img srcset="local.png 1x, https://cdn.example.invalid/image.png 2x">'
+  }, /external page resource/);
+  assert.match(r.stderr, /fixture.html: external page resource/);
+  assert.match(r.stderr, /fixture.css: external page resource/);
+  assert.match(r.stderr, /fixture.htm: external page resource/);
+  assert.doesNotMatch(r.stderr, /cdn.example.invalid/);
+});
+test('local shipped resources and ordinary external evidence hyperlinks stay allowed', t => {
+  const r = fixture(t, {
+    'V6_BO/public/fixture.html': '<link rel="stylesheet" href="./style.css"><script src="./app.js"></script><a href="https://example.invalid/evidence">source</a>',
+    'V6_BO/public/style.css': 'body { background: url(./local.png); }',
+    'ashare-strategy-lab/public/fixture.htm': '<img src="./local.png">'
+  });
+  assert.equal(r.status, 0, r.stderr);
+});

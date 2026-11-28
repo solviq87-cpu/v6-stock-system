@@ -1,8 +1,13 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const {createTradingCalendar}=require('./trading-calendar');
+const {isAShareCalendarDate}=require('./a-share-calendar');
 const finite=Number.isFinite;
-const iso=x=>{const s=String(x||'').replace(/-/g,'');return /^\d{8}$/.test(s)?s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6):'';};
+const iso=x=>{
+ if(typeof x!=='string'&&!Number.isSafeInteger(x))return '';
+ const raw=String(x),s=/^\d{8}$/.test(raw)?raw.slice(0,4)+'-'+raw.slice(4,6)+'-'+raw.slice(6):raw;
+ return isAShareCalendarDate(s)?s:'';
+};
 let calendar;
 function getCalendar(){
  if(calendar!==undefined)return calendar;
@@ -14,11 +19,12 @@ function nextDay(date){try{const c=getCalendar(),d=iso(date);if(!c||!c.isOpen(d)
 function barValid(b){return !!b&&['open','high','low','close','volume'].every(k=>finite(b[k])&&b[k]>0)&&b.high>=Math.max(b.open,b.close,b.low)&&b.low<=Math.min(b.open,b.close,b.high)&&b.suspended!==true&&b.status!=='suspended';}
 function usableBars(signal,k,now=Date.now()){
  const target=nextDay(signal?.date);if(!target||!Array.isArray(k?.rows)||!['qfq','unadjusted'].includes(k.adjust)||typeof k.src!=='string'||!k.src||!Number.isSafeInteger(k.receivedAt)||k.receivedAt<Date.parse(target+'T15:10:00+08:00')||k.receivedAt>now)return null;
- const rows=k.rows,day=iso(signal.date),base=rows.filter(r=>iso(r.date)===day),next=rows.filter(r=>iso(r.date)===target);
+ const rows=k.rows;if(rows.some(r=>!r||typeof r!=='object'||Array.isArray(r)||!iso(r.date)))return null;
+ const day=iso(signal.date),base=rows.filter(r=>iso(r.date)===day),next=rows.filter(r=>iso(r.date)===target);
  if(base.length!==1||next.length!==1||!barValid(base[0])||!barValid(next[0])||!finite(next[0].pct)||!Number.isSafeInteger(now)||now<Date.parse(target+'T15:10:00+08:00'))return null;
  return {base:base[0],next:next[0],target};
 }
-function temporalNext(signal){const n=signal?.nd,day=nextDay(signal?.date);return !!day&&iso(n?.date)===day&&n.integrity?.version==='calendar-final-ohlcv-v1'&&n.integrity.targetDate===day&&n.openGap!==undefined&&finite(n.nextPct)&&finite(n.maxGain)&&finite(n.closeGain);}
+function temporalNext(signal){const n=signal?.nd,day=nextDay(signal?.date);return !!day&&iso(n?.date)===day&&n.integrity?.version==='calendar-final-ohlcv-v1'&&n.integrity.targetDate===day&&(n.openGap===null||finite(n.openGap))&&finite(n.nextPct)&&finite(n.maxGain)&&finite(n.closeGain);}
 function validNext(signal){return temporalNext(signal)&&typeof signal.nd.hit==='boolean';}
 function validSameDay(s){const r=s?.resolved,d=iso(s?.date);return !!d&&tradeDay(d)&&iso(r?.date)===d&&finite(r?.nextPct)&&finite(r?.maxGain)&&typeof r?.hit==='boolean'&&typeof r?.limitUp==='boolean';}
 function hasOutcome(s){return s?.type==='auczt'?validSameDay(s):validNext(s);}
