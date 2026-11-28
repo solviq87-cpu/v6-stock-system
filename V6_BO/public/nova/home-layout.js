@@ -1,5 +1,7 @@
-import {h,button,updateReadout,dateTime,percent} from './ui.js';
-import {POOLS,closeSessionDay,marketOverviewParts,poolStateResult,reviewDate,selectResearchPicks} from './market.js';
+import {h,button,updateReadout,dateTime,percent,format,createExpiryRepaint} from './ui.js';
+import {POOLS,closeSessionDay,marketOverviewParts,poolStateResult,selectResearchPicks} from './market.js';
+import {projectHomeSession} from './home-session.mjs';
+import {projectHomePick} from './home-pick-readout.mjs';
 
 export function homeEmpty(label,summary,...content){
  return h('details',{class:'fy-home-empty'},
@@ -23,20 +25,7 @@ export function adaptivePanel(label,panel){
 
 // The session only chooses which existing observation to show first.
 function sessionOf(state){
- const clock=state.marketClock,closed=closeSessionDay(state);
- const stamp=Number.isFinite(state.now)?state.now:Date.now();
- const china=new Date(stamp+28800000),minute=china.getUTCHours()*60+china.getUTCMinutes();
- const today=china.toISOString().slice(0,10);
- const trading=clock?.trading??state.trading;
- const day=closed||reviewDate(clock?.day)||(trading===true?today:null);
- if(!closed&&day===today&&trading===true){
-  return minute<570?{day,mode:'auction',label:'集合竞价'}:{day,mode:'market',label:'盘中'};
- }
- const next=Number.isFinite(clock?.nextOpenAt)?new Date(clock.nextOpenAt+28800000):null;
- if(clock?.trading===false&&minute>=690&&minute<780&&next?.toISOString().slice(0,10)===today){
-  return {day,mode:'pause',label:'午间休市'};
- }
- return {day,mode:'close',label:closed?'收盘快照':'盘面观察'};
+ return projectHomeSession(state,{now:Date.now(),closedDay:closeSessionDay(state)});
 }
 
 const channels=[
@@ -46,18 +35,31 @@ const channels=[
 
 function opportunityLists(state,picks,session,editor){
  const day=session.day,now=Date.now(),tape=state.auctionObservations,moves=state.fastStockMoves;
- const select=p=>p?.day===day&&day&&Array.isArray(p.items)?p.items.map(row=>({row,why:row.selectionWhy,source:[p.label,p.day].join(' · ')})):[];
+ const select=p=>p?.day===day&&day&&Array.isArray(p.items)?p.items.flatMap(row=>{const readout=projectHomePick(row,{dataDay:day,now});return readout?[{row,readout,why:readout.why,source:[p.label,p.day].join(' · ')}]:[];}):[];
+ // Only these channels display up to three observations; keep the original
+ // producer order and evidence checks, without allocating an unused full list.
+ // Do not truncate the authoritative ranked input or mutate any source rows.
+ const firstVisible=(rows,admit,project)=>{
+  const visible=[];
+  if(!Array.isArray(rows))return visible;
+  for(const row of rows){
+   if(!admit(row))continue;
+   visible.push(project(row));
+   if(visible.length===3)break;
+  }
+  return visible;
+ };
  const before=tape?.phase==='before-match';
- const auction=tape?.day===day&&day?(before?tape.indicative:tape.items)||[]:[];
- const opening=auction.filter(r=>r?.day===day&&/^\d{6}$/.test(r.code)&&(r.source||r.sealSource)&&
+ const auction=tape?.day===day&&day?(before?tape.indicative:tape.items):[];
+ const opening=firstVisible(auction,r=>r?.day===day&&typeof r.code==='string'&&/^\d{6}$/.test(r.code)&&(r.source||r.sealSource)&&
   (r.sealSource&&!before||Number.isFinite(r.openPct))&&Number.isSafeInteger(r.knownAt)&&Number.isSafeInteger(r.quoteAt)&&
-  r.quoteAt>0&&r.quoteAt<=r.knownAt&&r.knownAt<=now&&new Date(r.quoteAt+28800000).toISOString().slice(0,10)===day)
-  .map(row=>({row,why:before?'竞价指示涨幅 '+percent(row.openPct):row.sealSource?'09:25 封板':'竞价高开 '+percent(row.openPct),
+  r.quoteAt>0&&r.quoteAt<=r.knownAt&&r.knownAt<=now&&new Date(r.quoteAt+28800000).toISOString().slice(0,10)===day,
+  row=>({row,why:before?'竞价指示涨幅 '+percent(row.openPct):row.sealSource?'09:25 封板':'竞价高开 '+percent(row.openPct),
    source:[row.sealSource||row.source,dateTime(row.quoteAt)].filter(Boolean).join(' · ')}));
- const movement=moves?.tradeDate===day&&day&&Number.isSafeInteger(moves.checkedAt)&&moves.checkedAt<=now?(moves.items||[]).filter(r=>
-  r&&/^\d{6}$/.test(r.code)&&Number.isFinite(r.risePct)&&Number.isFinite(r.spanMs)&&r.spanMs>0&&Number.isSafeInteger(r.quoteAt)&&r.quoteAt>0&&
-  r.quoteAt<=moves.checkedAt&&new Date(r.quoteAt+28800000).toISOString().slice(0,10)===day&&(r.quoteSource||r.source))
-  .map(row=>({row,why:Math.round(row.spanMs/1000)+' 秒涨幅 '+percent(row.risePct),source:[row.quoteSource||row.source,dateTime(row.quoteAt)].join(' · ')})):[];
+ const movement=moves?.tradeDate===day&&day&&Number.isSafeInteger(moves.checkedAt)&&moves.checkedAt<=now?firstVisible(moves.items,r=>
+  r&&typeof r.code==='string'&&/^\d{6}$/.test(r.code)&&Number.isFinite(r.risePct)&&Number.isFinite(r.spanMs)&&r.spanMs>0&&Number.isSafeInteger(r.quoteAt)&&r.quoteAt>0&&
+  r.quoteAt<=moves.checkedAt&&new Date(r.quoteAt+28800000).toISOString().slice(0,10)===day&&(r.quoteSource||r.source),
+  row=>({row,why:Math.round(row.spanMs/1000)+' 秒涨幅 '+percent(row.risePct),source:[row.quoteSource||row.source,dateTime(row.quoteAt)].join(' · ')})):[];
  const relay=editor?select(selectResearchPicks(state,{level:1,native:poolStateResult(POOLS.find(p=>p[0]==='relay-first'),state)})):[];
  return {ranked:select(picks),auction:opening,movement,'relay-first':relay};
 }
@@ -89,7 +91,15 @@ export function createTradingHome(ctx,accountPanel){
  const positionCount=h('small',{class:'fy-home-position-count'});
  const risk=h('section',{class:'fy-home-section fy-home-risk','aria-label':'风险与持仓'},
   h('header',{},h('h2',{},'风险与持仓'),positionCount,ctx.role==='edit'?button('查看风控',()=>{if(live()&&ctx.role==='edit')ctx.navigate('assets','risk');},'quiet'):null),riskFacts,portfolio);
- let accountReady;
+ let accountReady,lastPaint=null;
+ // Repaint existing evidence when the 15-second display boundary expires. No request.
+ const expiry=createExpiryRepaint({signal:ctx.signal,repaint:()=>{if(lastPaint&&live())paint(...lastPaint);}});
+ const researchFacts=readout=>readout?[
+  h('small',{class:'fy-home-pick-source'},'板块 '+(readout.sector||'未知')+' · 价格 '+(readout.price===null?'未知':format(readout.price))+' · 涨跌 '+(readout.pct===null?'未知':percent(readout.pct))),
+  h('small',{class:'fy-home-pick-source'},(readout.quoteSource||'来源未知')+' · '+(readout.quoteAt===null?'报价时点未知':dateTime(readout.quoteAt))+' · '+readout.quoteLabel),
+  h('small',{class:'fy-home-pick-why'},readout.scoreLabel+' · '+readout.riskLabel),
+  h('small',{class:'fy-home-pick-source'},readout.opportunityLabel)
+ ]:[];
  function paintSelection(){
   if(!live())return;
   if(chosen&&!permitted(chosen)){if(memory?.homeChannel===chosen)delete memory.homeChannel;chosen=null;}
@@ -114,10 +124,10 @@ export function createTradingHome(ctx,accountPanel){
    return;
   }
   const channel=active;
-  const stock=({row,why,source},i)=>h('button',{type:'button',class:'fy-stock-card fy-home-stock','data-code':row.code,
+  const stock=({row,why,source,readout},i)=>h('button',{type:'button',class:'fy-stock-card fy-home-stock','data-code':row.code,
    onClick:event=>{if(lastRole===ctx.role&&active===channel&&remember(channel))ctx.selectStock(row.code,row,event.currentTarget);}},
    h('strong',{},row.name||row.code),h('small',{},row.code),i===0?h('span',{class:'fy-home-pick-source'},source):null,
-   h('span',{class:'fy-home-pick-why'},why));
+   h('span',{class:'fy-home-pick-why'},why),researchFacts(readout));
   const others=rows.slice(1,3);
   const more=others.length?h('details',{class:'fy-home-other',id:'fy-home-other-'+channel,
    onToggle:event=>{if(lastRole===ctx.role&&active===channel&&event.currentTarget.open)remember(channel);}},
@@ -126,29 +136,37 @@ export function createTradingHome(ctx,accountPanel){
  }
  function paint(state,picks,hasAccount,positions){
   if(!live())return;
+  lastPaint=[state,picks,hasAccount,positions];
   const session=sessionOf(state),parts=marketOverviewParts(state,{homeDay:session.day});
   stamp.textContent=[session.label,session.day].filter(Boolean).join(' · ');
+  stamp.dataset.marketPhase=session.phase;
+  stamp.dataset.dataDay=session.day||'';
   const quotes=parts.indexAvailability;
   if(quotes.some(q=>q.ready))updateReadout(indexHost,...parts.indices.map((node,i)=>quotes[i].ready?node:homeEmpty(quotes[i].name,'暂未收到报价',node)));
   else updateReadout(indexHost,homeEmpty('三大指数','暂未收到当期报价',...parts.indices));
+  // The account panel itself must not stay mounted in an unauthorized disclosure.
+  const canReadAccount=ctx.role==='edit';
+  if(!canReadAccount){hasAccount=false;positions=null;}
   positionCount.hidden=positions==null;
   positionCount.textContent=positions==null?'':'模拟持仓 '+positions+' 只';
   updateReadout(climate,parts.hasSentiment?parts.sentiment:homeEmpty('市场情绪','数据不足，暂不判断',parts.sentiment),
    parts.hasEnvironment?parts.environment:homeEmpty('市场环境','尚无同日判断',parts.environment));
   updateReadout(riskFacts,parts.hasRisk?parts.risk:homeEmpty('市场风险','本期暂无可核对指标',parts.risk));
-  if(accountReady!==hasAccount){
-   portfolio.replaceChildren(hasAccount?accountPanel:homeEmpty('我的账户 · 模拟盘',ctx.role==='edit'?'本期暂无账户估值':'仅研究账户可查看',accountPanel));
-   accountReady=hasAccount;
+  const accountMode=!canReadAccount?'locked':hasAccount?'ready':'missing';
+  if(accountReady!==accountMode){
+   portfolio.replaceChildren(accountMode==='ready'?accountPanel:accountMode==='missing'?homeEmpty('我的账户 · 模拟盘','本期暂无账户估值',accountPanel):homeEmpty('我的账户 · 模拟盘','仅研究账户可查看'));
+   accountReady=accountMode;
   }
   lastSession=session;lastRole=ctx.role;lastLists=opportunityLists(state,picks,session,lastRole==='edit');
-  rankedScope=!!session.day&&picks?.day===session.day&&Array.isArray(picks.items);
+  rankedScope=!!session.day&&picks?.day===session.day&&Array.isArray(picks.items)&&picks.items.length===lastLists.ranked.length;
+  expiry.watch(Object.values(lastLists).flat().map(item=>item.readout?.quoteAt).filter(Number.isSafeInteger).map(at=>at+15001));
   const selected=lastLists.ranked.filter(item=>item.row.pickSource==='V6 策略命中');
   updateReadout(featured,h('h3',{},rankedScope?'系统精选 · '+selected.length+' 只 ':'系统精选 · 待核验 ',
     h('abbr',{class:'fy-term',tabindex:'0',title:'评分用于比较候选排序，最高展示三只。','aria-label':'什么是精选评分','data-help':'评分用于比较候选排序，最高展示三只。'},'?')),
-   ...(selected.length?selected.map(({row,why})=>h('button',{type:'button',class:'fy-stock-card fy-home-stock','data-code':row.code,
+   ...(selected.length?selected.map(({row,why,readout})=>h('button',{type:'button',class:'fy-stock-card fy-home-stock','data-code':row.code,
     onClick:event=>{if(live()&&lastRole===ctx.role)ctx.selectStock(row.code,row,event.currentTarget);}},h('strong',{},row.name||row.code),h('small',{},row.code),
-    h('b',{class:'fy-home-pick-score'},Number.isFinite(row.score)?row.score+' 分':'源端未提供评分'),
-    h('span',{class:'fy-home-pick-why'},why))):[h('p',{class:'fy-muted'},rankedScope?'本期没有通过精选条件的标的。':'尚无同日可核验的精选结果。')]));
+    h('b',{class:'fy-home-pick-score'},readout.score!==null?readout.score+' 分':'源端未提供评分'),
+    h('span',{class:'fy-home-pick-why'},why),researchFacts(readout))):[h('p',{class:'fy-muted'},rankedScope?'本期没有通过精选条件的标的。':'尚无同日可核验的精选结果。')]));
   paintSelection();
  }
  paintSelection();

@@ -1697,7 +1697,7 @@ function panelNotes() {
 }
 function resolveWithKline(sig, k) {
   if (!sig || sig.void || !sig.price || (sig.resolved && (sig.type !== 'auczt' || LearningIntegrity.validSameDay(sig) || sig.resolved.mode === '历史回测'))) return false;
-  if (!k || !k.rows || !k.rows.length) return false;
+  if (!Array.isArray(k?.rows) || !k.rows.length || k.rows.some(r => !r || typeof r !== 'object' || Array.isArray(r))) return false;
   const d0 = normDate(sig.date);
   const hhmm = new Date().getHours() * 60 + new Date().getMinutes();
   let bar = null, mode = '';
@@ -11840,8 +11840,10 @@ function decisionFeedbackRuntime(){
   });
 }
 function approvedFactorCache(){
-  return _approvedFactorCache??=require('./src/server/approved-factor-cache').createApprovedFactorCache({
+  const {createApprovedFactorCache,approvedFactorInputRevision}=require('./src/server/approved-factor-cache');
+  return _approvedFactorCache??=createApprovedFactorCache({
     isPrimary:()=>!isReplica()&&researchPrimary(),enabled:centerEvidenceEnabled,session:marketDisplaySession,calendar:paperAuthorityCalendar,
+    inputRevision:()=>approvedFactorInputRevision({archiveRoot:shortlineResearchDir(),configFile:path.join(__dirname,'config','intelligence-center.json')}),
     readResearch:input=>require('./src/server/research-workspace-job').runWorkspaceJob({
       action:'intelligence-research',root:shortlineResearchDir(),historyRoot:centerHistoryDir(),book:'main',replica:false,...input})});
 }

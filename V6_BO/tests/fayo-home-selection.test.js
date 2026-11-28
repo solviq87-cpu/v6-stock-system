@@ -4,8 +4,17 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 // The existing Chromium suite independently checks real DOM/layout behavior.
 const source=fs.readFileSync(path.join(__dirname,'../public/nova/home-layout.js'),'utf8')
  .replace(/^import .*;\r?$/gm,'').replace(/^export function /gm,'function ');
+let projectHomeSession,projectHomePick,createExpiryRepaint;
+test.before(async()=>{
+ ({projectHomeSession}=await import('../public/nova/home-session.mjs'));
+ ({projectHomePick}=await import('../public/nova/home-pick-readout.mjs'));
+ // ui.js has no imports; load its actual ESM bytes without changing the
+ // repository's CommonJS mode or substituting the new deadline behavior.
+ const ui=fs.readFileSync(path.join(__dirname,'../public/nova/ui.js'));
+ ({createExpiryRepaint}=await import('data:text/javascript;base64,'+ui.toString('base64')));
+});
 class Element {
- constructor(tag,attrs={},children=[]){this.tag=tag;this.attrs={...attrs};this.disabled=!!attrs.disabled;this.children=children.flat(Infinity).filter(x=>x!=null&&x!==false);this.text='';}
+ constructor(tag,attrs={},children=[]){this.tag=tag;this.attrs={...attrs};this.dataset={};this.disabled=!!attrs.disabled;this.children=children.flat(Infinity).filter(x=>x!=null&&x!==false);this.text='';}
  append(...children){this.children.push(...children);}
  replaceChildren(...children){this.children=children.filter(x=>x!=null);}
  setAttribute(key,value){this.attrs[key]=String(value);}
@@ -19,7 +28,7 @@ const day='2026-11-13',at=Date.parse(day+'T09:25:00+08:00');
 function fixture({role='edit',memory={},hasMemory=true}={}){
  const calls=[],controller=new AbortController();let currentMemory=memory;
  const ctx={role,signal:controller.signal,get viewMemory(){return hasMemory?currentMemory:undefined;},navigate:(...args)=>calls.push(['navigate',...args]),selectStock:(code)=>calls.push(['stock',code])};
- const create=vm.runInNewContext(source+'\ncreateTradingHome',{Date,h,button:(label,onClick)=>h('button',{onClick},label),updateReadout:(node,...children)=>node.replaceChildren(...children),dateTime:String,percent:String,
+ const create=vm.runInNewContext(source+'\ncreateTradingHome',{Date,h,button:(label,onClick)=>h('button',{onClick},label),updateReadout:(node,...children)=>node.replaceChildren(...children),dateTime:String,percent:String,format:String,projectHomeSession,projectHomePick,createExpiryRepaint,
   POOLS:[['relay-first']],closeSessionDay:s=>s.closeSession?.day??null,reviewDate:v=>v||null,marketOverviewParts:()=>({indexAvailability:[],indices:[],sentiment:h('p',{}),environment:h('p',{}),risk:h('p',{}),hasSentiment:true,hasEnvironment:true,hasRisk:true}),
   poolStateResult:(pool,state)=>state.relay,selectResearchPicks:(_state,{native})=>native||{day,items:[]}});
  const home=create(ctx,h('div',{}));const nodes=()=>descendants(home.opportunity);
@@ -39,7 +48,8 @@ test('obsolete or permission-incompatible remembered channels fall back to a per
  }
 });
 test('role changes reject restricted tab choices and discard old restricted rows before repaint',()=>{
- const f=fixture();f.state.relay.items=[{code:'600001',name:'权限研究样本',selectionWhy:'隔离测试'}];f.paint();f.tab('一进二').click();assert.match(f.detail().textContent,/权限研究样本/);const stale=descendants(f.detail()).find(n=>n.attrs['data-code']==='600001');f.ctx.role='view';stale.click();assert.deepEqual(f.calls,[]);f.paint();assert.equal(f.tab('一进二').disabled,true);assert.deepEqual(f.selected(),['竞价引力']);assert.doesNotMatch(f.detail().textContent,/权限研究样本/);assert.equal(f.memory.homeChannel,undefined);
+ // The real selectResearchPicks producer adds poolDay to its selected rows.
+ const f=fixture();f.state.relay.items=[{code:'600001',name:'权限研究样本',poolDay:day,selectionWhy:'隔离测试'}];f.paint();f.tab('一进二').click();assert.match(f.detail().textContent,/权限研究样本/);const stale=descendants(f.detail()).find(n=>n.attrs['data-code']==='600001');f.ctx.role='view';stale.click();assert.deepEqual(f.calls,[]);f.paint();assert.equal(f.tab('一进二').disabled,true);assert.deepEqual(f.selected(),['竞价引力']);assert.doesNotMatch(f.detail().textContent,/权限研究样本/);assert.equal(f.memory.homeChannel,undefined);
 });
 test('aborted view callbacks do not navigate, select a stock, or write memory belonging to another view',()=>{
  const f=fixture();f.paint();const stale=descendants(f.detail()).find(n=>n.attrs['data-code']==='000001');const other={homeChannel:'ranked'};f.switchMemory(other);f.abort();f.tab('盘中异动').click();stale.click();f.tab('查看全部推荐 →').click();f.paint();assert.deepEqual(f.calls,[]);assert.deepEqual(other,{homeChannel:'ranked'});assert.equal(f.memory.homeChannel,undefined);
@@ -49,4 +59,25 @@ test('valid explicit choice uses the captured view memory, not a different route
 });
 test('missing or mismatched candidate scope shows an unverified state rather than a confirmed zero',()=>{
  const f=fixture();f.paint({day:'2026-11-12',items:[]});assert.match(f.home.opportunity.textContent,/系统精选 · 待核验/);f.tab('精选').click();assert.match(f.detail().textContent,/尚无同日可核验/);f.paint({day,items:[]});assert.match(f.home.opportunity.textContent,/系统精选 · 0 只/);assert.doesNotMatch(f.detail().textContent,/尚无同日可核验/);
+});
+
+test('integrated home tolerates malformed observation collections without dropping the original full-list entry',()=>{
+ const f=fixture();f.state.auctionObservations.items={bad:'not-an-array'};
+ f.state.fastStockMoves={tradeDate:day,checkedAt:at,items:'not-an-array'};
+ assert.doesNotThrow(()=>f.paint());f.tab('竞价引力').click();
+ assert.ok(f.tab('查看全部推荐 →'));assert.doesNotThrow(()=>f.tab('盘中异动').click());f.abort();
+});
+
+test('integrated pick readout preserves original quote time at expiry and never turns a ranking score into execution authority',()=>{
+ const now=Date.parse(day+'T10:00:00+08:00'),quoteAt=now-1000;
+ const row={code:'600000',name:'隔离样本',poolDay:day,price:10,pct:1,score:88,
+  quoteSource:'tencent',quoteAt,vendorQuoteAt:quoteAt,receivedAt:now,selectionWhy:'原条件命中'};
+ const before=JSON.stringify(row),fresh=projectHomePick(row,{dataDay:day,now});
+ assert.equal(fresh.price,10);assert.equal(fresh.quoteAt,quoteAt);assert.match(fresh.scoreLabel,/非上涨概率/);
+ assert.equal(fresh.validUntil,null);assert.equal(fresh.selectedAt,null);assert.equal(fresh.horizon,null);
+ assert.match(projectHomePick(row,{dataDay:day,now:quoteAt+15001}).quoteLabel,/历史.*不能据此执行/);
+ assert.equal(projectHomePick({...row,receivedAt:quoteAt-1},{dataDay:day,now}).price,null);
+ assert.equal(projectHomePick({...row,synthetic:true},{dataDay:day,now}),null);
+ assert.equal(projectHomePick({...row,code:600000},{dataDay:day,now}),null);
+ assert.equal(Object.hasOwn(fresh,'canTrade'),false);assert.equal(JSON.stringify(row),before);
 });

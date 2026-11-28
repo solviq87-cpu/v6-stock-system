@@ -2,6 +2,7 @@
 // Only project already-observed runtime receipts. Never authorize an order,
 // start a supplier request, persist a journal, or expose private error strings.
 const {quoteObservationView,quoteSourceAllowsUse}=require('./quote-observation-view');
+const {projectRuntimeIssues}=require('./runtime-trace');
 const PROTOCOL='fayo-system-readiness-v1';
 const TASKS={ztpre:'涨停前形态扫描',trendScan:'全市场趋势扫描',steadyUp:'连续收涨',bigmoney:'大单流入',similar:'相似走势跟随',pre:'启动前埋伏',learnall:'学习库入库',ztpreIngest:'涨停前入库',kbf:'K线回填'};
 const cap=10000;
@@ -24,6 +25,7 @@ function component(id,label,status,affects,now,{attempt=null,success=null,reason
 function quotes(rows,session,now){
  const list=Array.isArray(rows)?rows:[],observed=Math.min(cap,list.length);
  const stats={receivedRows:list.length,inspectedRows:observed,recentOriginal:0,observationOnly:0,datedHistorical:0,invalidOrUnknown:0,conflictingRows:0,duplicateRows:0,scope:'original-in-memory-stock-rows',universeCoverage:null};
+ const reasonCounts=Object.fromEntries(['conflicting-quote-evidence','duplicate-security','invalid-price','missing-source','missing-original-time','future-original-time','invalid-reception-time','stale-original-time','missing-received-time','different-trade-date','observation-only-source','unknown'].map(key=>[key,0]));
  let latestQuoteAt=null,latestReceiptAt=null;
  // Explicit security identities must be unique even when a duplicate has
  // an invalid price or a different provider. Legacy identity-free receipts
@@ -34,24 +36,25 @@ function quotes(rows,session,now){
  for(let i=0;i<observed;i++){const code=codeOf(list[i]);if(code)counts.set(code,(counts.get(code)||0)+1);}
  for(let i=0;i<observed;i++){
   const row=list[i],code=codeOf(row);let view;
-  if(code&&counts.get(code)>1){stats.duplicateRows++;stats.conflictingRows++;stats.invalidOrUnknown++;continue;}
+  if(code&&counts.get(code)>1){stats.duplicateRows++;stats.conflictingRows++;stats.invalidOrUnknown++;reasonCounts['duplicate-security']++;continue;}
   if(row?.code!=null&&row?.symbol!=null&&row.code!==row.symbol){
-   stats.conflictingRows++;stats.invalidOrUnknown++;continue;
+   stats.conflictingRows++;stats.invalidOrUnknown++;reasonCounts['conflicting-quote-evidence']++;continue;
   }
-  try{view=quoteObservationView(row,now);}catch{stats.invalidOrUnknown++;continue;}
+  try{view=quoteObservationView(row,now);}catch{stats.invalidOrUnknown++;reasonCounts.unknown++;continue;}
   // Classify the shared conflict reason before generic invalid/unknown coverage.
   if(view.missingReason==='conflicting-quote-evidence'){
-   stats.conflictingRows++;stats.invalidOrUnknown++;continue;
+   stats.conflictingRows++;stats.invalidOrUnknown++;reasonCounts['conflicting-quote-evidence']++;continue;
   }
   const valid=view.quoteAt!==null&&view.receivedAt!==null&&view.quoteSource&&view.quoteAt<=view.receivedAt&&view.receivedAt<=now&&
    ['recent-unverified','stale'].includes(view.quoteStatus);
-  if(!valid){stats.invalidOrUnknown++;continue;}
+  if(!valid){stats.invalidOrUnknown++;const reason=view.receivedAt===null&&view.missingReason==='stale-original-time'?'missing-received-time':view.missingReason;
+   reasonCounts[Object.hasOwn(reasonCounts,reason)?reason:'unknown']++;continue;}
   // Read-only observations can be dated evidence but must never count as a fresh
   // execution-ready source. Source permissions and cross-feed independence are separate.
-  if(!quoteSourceAllowsUse(row)){stats.observationOnly++;continue;}
+  if(!quoteSourceAllowsUse(row)){stats.observationOnly++;reasonCounts['observation-only-source']++;continue;}
   latestQuoteAt=maxTime([latestQuoteAt,view.quoteAt],now);latestReceiptAt=maxTime([latestReceiptAt,view.receivedAt],now);
   if(view.quoteStatus==='recent-unverified'&&view.tradeDate===day(now))stats.recentOriginal++;
-  else stats.datedHistorical++;
+  else {stats.datedHistorical++;reasonCounts[view.quoteStatus==='stale'?'stale-original-time':'different-trade-date']++;}
  }
  const all=observed>0&&observed===list.length&&stats.recentOriginal===observed;
  const status=session?.trading===true?(all?'normal':observed?'missing-data':'unverified'):
@@ -59,7 +62,7 @@ function quotes(rows,session,now){
  return component('quotes','原始行情时点',status,['盘面','策略输入','风控报价'],now,{success:latestReceiptAt,
   reason:stats.conflictingRows?'QUOTE_SOURCE_CONFLICT':status==='normal'?'ORIGINAL_TIME_OBSERVED':status==='historical-snapshot'?'ORIGINAL_DATED_SNAPSHOT':'QUOTE_COVERAGE_OR_TIME_GAP',
   ...(stats.conflictingRows?{missing:['原报价证据存在明确来源冲突；冲突行不计入当前或历史有效观察'],nextAction:'核对原来源与原始时间，等待无冲突的新证据'}:{}),
-  extra:{coverage:stats,latestOriginalQuoteAt:latestQuoteAt,lastSuccessAtKind:'observed-receipt',tradePermissionCertified:false}});
+  extra:{coverage:stats,diagnosticReasonCounts:reasonCounts,diagnosticScope:'inspected-original-rows-only',latestOriginalQuoteAt:latestQuoteAt,lastSuccessAtKind:'observed-receipt',tradePermissionCertified:false}});
 }
 // A bounded, read-only overview of the original component receipts. These
 // groups are not a second health collector or a certificate of production.
@@ -167,11 +170,22 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
  for(const [name,maxWorkers,maxOldGenerationSizeMb] of [['background',2,768],['risk',1,128]]){
   const v=worker?.[name],ok=v?.maxWorkers===maxWorkers&&v?.maxOldGenerationSizeMb===maxOldGenerationSizeMb&&
    Number.isSafeInteger(v.active)&&v.active>=0&&v.active<=maxWorkers&&Number.isSafeInteger(v.declaredOldGenerationSizeMb)&&v.declaredOldGenerationSizeMb>=0&&v.declaredOldGenerationSizeMb<=maxOldGenerationSizeMb;
-  lanes[name]={maxWorkers,maxOldGenerationSizeMb,active:ok?v.active:null,declaredOldGenerationSizeMb:ok?v.declaredOldGenerationSizeMb:null};
+  // Occupancy and declared memory must be jointly possible under the original
+  // admission limits. Unknown measurements are not resource exhaustion.
+  const possible=ok&&(name==='risk'?v.declaredOldGenerationSizeMb===128*v.active:
+   (v.active===0?v.declaredOldGenerationSizeMb===0:v.declaredOldGenerationSizeMb>=96*v.active&&v.declaredOldGenerationSizeMb<=384*v.active));
+  lanes[name]={maxWorkers,maxOldGenerationSizeMb,active:possible?v.active:null,declaredOldGenerationSizeMb:possible?v.declaredOldGenerationSizeMb:null};
  }
  const workerOk=worker?.available===true&&Object.values(lanes).every(x=>x.active!==null);
- components.push(component('worker-budget','共享研究线程声明预算',workerOk?'normal':'unverified',['后台研究','独立账户风险查询'],now,{
-  extra:{scope:'declared-worker-v8-old-generation-only',lanes,processRssCertified:false,productionLoadCertified:false}}));
+ const declaredAdmissionPressure=workerOk?Object.fromEntries(Object.entries(lanes).map(([name,lane])=>[name,lane.active===lane.maxWorkers?'full':'slots-available'])):null;
+ const adaptiveAdmission=projectAdaptiveAdmission(worker,lanes,workerOk);
+ const admissionPressure=adaptiveAdmission.status==='invalid-evidence'?null:
+  adaptiveAdmission.backgroundLimit===null?declaredAdmissionPressure:
+  {...declaredAdmissionPressure,background:adaptiveAdmission.backgroundState==='slots-available'?'slots-available':'full'};
+ components.push(component('worker-budget','共享研究线程声明预算',workerOk&&adaptiveAdmission.status!=='invalid-evidence'?'normal':'unverified',['后台研究','独立账户风险查询'],now,{
+  extra:{scope:'declared-worker-v8-old-generation-only',lanes,declaredAdmissionPressure,admissionPressure,adaptiveAdmission,
+   admissionPressureBasis:adaptiveAdmission.backgroundLimit===null?'fixed-declared-lanes-or-unverified':'observed-shared-admission-limit',
+   processRssCertified:false,productionLoadCertified:false}}));
  // Only allowlisted process-local counts and monotonic durations cross this read boundary.
  const hookNames=['task.tick','task.pool','market.snapshot','market.universe','market.history','factor.evaluate','strategy.evaluate','candidate.publish','risk.entry','risk.notification','paper.transaction','paper.publish','paper.buy','paper.sell','notification.digest','notification.queue','notification.attempt','notification.delivery','research.stage','research.worker-dispatch','research.worker-execute','factor.worker-dispatch','factor.worker-execute','task.decision-background','task.decision-evidence','market.financials','risk.plan-context','risk.plan-observation','risk.plan-persist','notification.dispatch'];
  const count=(x,max=1024)=>Number.isSafeInteger(x)&&x>=0&&x<=max?x:null;
@@ -184,7 +198,10 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
   const p50Ms=valid&&timedSamples?duration(r.p50Ms):null,p95Ms=valid&&timedSamples?duration(r.p95Ms):null;
   return {stage,status:valid&&samples?'observed':'not-observed',samples:valid?samples:0,completed:valid?completed:0,failed:valid?failed:0,blocked:valid?blocked:0,unknown:valid?unknown:0,skipped:valid?skipped:0,timedSamples:valid?timedSamples:0,p50Ms:p50Ms!==null&&p95Ms!==null&&p50Ms<=p95Ms?p50Ms:null,p95Ms:p50Ms!==null&&p95Ms!==null&&p50Ms<=p95Ms?p95Ms:null};
  });
- const runtimeTrace={scope:'this-process-observed-stages',hooks,active:count(trace?.active,128),dropped:count(trace?.dropped,Number.MAX_SAFE_INTEGER),evicted:count(trace?.evicted,Number.MAX_SAFE_INTEGER),endToEndCertified:false,receiverDeliveryCertified:false};
+ // Preserve legacy combined percentiles for existing consumers, but publish
+ // the original separate timing populations only when the counts reconcile.
+ const timingBreakdown=projectTimingBreakdown(trace,hooks);
+ const runtimeTrace={scope:'this-process-observed-stages',hooks,legacyDurationBasis:'mixed-elapsed-and-batch-totals',timingBreakdown,marketPublicationTiming:projectMarketPublication(trace,hooks),diagnosticIssues:projectRuntimeIssues(trace,now,hooks),active:count(trace?.active,128),dropped:count(trace?.dropped,Number.MAX_SAFE_INTEGER),evicted:count(trace?.evicted,Number.MAX_SAFE_INTEGER),endToEndCertified:false,receiverDeliveryCertified:false};
  const dependencies=[
   {id:'authorized-live-data-and-full-coverage',ready:false,missing:['尚需实际线路、独立上游、用途授权及全市场覆盖回执']},
   {id:'original-account-external-reconciliation',ready:false,missing:['原账户内部证据不能代替外部权威账本与真实对账']},
@@ -194,5 +211,92 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
  ];
  return {schemaVersion:1,protocol:PROTOCOL,asOf:now,version:typeof version==='string'?version.slice(0,80):null,
   instanceRole:replica?'replica':'primary',components,dependencies,runtimeTrace,selfCheck:buildSelfCheck(components),readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
+}
+// A fixed declared lane is not necessarily an available admission slot.
+// Preserve the current shared limit, even when the last resource sample is
+// unknown or a previously admitted worker is still draining.
+function projectAdaptiveAdmission(worker,lanes,workerOk){
+ const base={scope:'declared-shared-worker-admission-only',hostCapacityCertified:false,riskReservationChanged:false,
+  currentResourceSampleCertified:false};
+ const unavailable=status=>({...base,status,enabled:null,mode:null,backgroundLimit:null,backgroundState:null,localObservation:null});
+ const a=worker?.adaptiveAdmission;
+ if(a===undefined)return unavailable('not-observed');
+ if(!workerOk||worker.scope!=='declared-worker-v8-old-generation-only'||!a||
+   a.hostCapacityCertified!==false||a.riskReservationChanged!==false)return unavailable('invalid-evidence');
+ const active=lanes.background.active;
+ if(a.enabled===false&&a.mode==='disabled-or-unavailable'&&a.maxNewBackgroundWorkers===2&&a.localObservation===null){
+  return {...base,status:'disabled',enabled:false,mode:'fixed',backgroundLimit:2,
+   backgroundState:active===2?'at-limit':'slots-available',localObservation:null};
+ }
+ if(a.enabled!==true||!['normal','limited'].includes(a.mode)||a.maxNewBackgroundWorkers!==(a.mode==='limited'?1:2))
+  return unavailable('invalid-evidence');
+ const v=a.localObservation;let localObservation=null;
+ if(v!==null){
+  if(!v||v.mode!==a.mode||v.cooldownMs!==60000||!['observed','not-observed','clock-unverified'].includes(v.status))
+   return unavailable('invalid-evidence');
+  const s=v.sample;
+  const known=Number.isSafeInteger(s?.logicalCpus)&&s.logicalCpus>=1&&Number.isSafeInteger(s.availableBytes)&&s.availableBytes>=0;
+  if(v.status==='observed'?!known:s!==null)return unavailable('invalid-evidence');
+  if(known&&a.mode==='normal'&&(s.logicalCpus<2||s.availableBytes<512*1024*1024))return unavailable('invalid-evidence');
+  localObservation={status:v.status,logicalCpus:known?s.logicalCpus:null,availableBytes:known?s.availableBytes:null,cooldownMs:v.cooldownMs,
+   sampleBasis:'last-admission-observation-not-current-host-load'};
+ }
+ const limit=a.maxNewBackgroundWorkers;
+ return {...base,status:'observed-shared-limit',enabled:true,mode:a.mode,backgroundLimit:limit,
+  backgroundState:active>limit?'draining':active===limit?'at-limit':'slots-available',localObservation};
+}
+function projectMarketPublication(trace,hooks){
+ const base={scope:'retained-original-pool-acquisition-publication-spans-only',endToEndCertified:false,rankingChangeCertified:false,externalMarketChangeAt:null,realRerankLatencyMs:null};
+ const raw=trace?.marketPublicationTiming;
+ if(raw===undefined||raw?.scope==='retained-original-sibling-spans-only')return {...base,status:'not-observed',marketSpans:null,candidateSpans:null,pairedSamples:null,unpairedCandidateSpans:null,p50Ms:null,p95Ms:null};
+ const m=hooks.find(x=>x.stage==='market.universe'),c=hooks.find(x=>x.stage==='candidate.publish');
+ const count=n=>Number.isSafeInteger(n)&&n>=0&&n<=1024;
+ const ms=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=8e15;
+ const valid=trace?.scope==='this-process-observed-stages'&&raw?.scope===base.scope&&raw.clockBasis==='local-monotonic'&&
+  [raw.marketSpans,raw.candidateSpans,raw.pairedSamples,raw.unpairedCandidateSpans].every(count)&&
+  raw.marketSpans===m?.samples&&raw.candidateSpans===c?.samples&&raw.pairedSamples<=m.completed&&raw.pairedSamples<=c.completed&&
+  raw.pairedSamples+raw.unpairedCandidateSpans===raw.candidateSpans&&
+  (raw.pairedSamples?ms(raw.p50Ms)&&ms(raw.p95Ms)&&raw.p50Ms<=raw.p95Ms:raw.p50Ms===null&&raw.p95Ms===null);
+ if(!valid)return {...base,status:'invalid-evidence',marketSpans:null,candidateSpans:null,pairedSamples:null,unpairedCandidateSpans:null,p50Ms:null,p95Ms:null};
+ return {...base,status:raw.pairedSamples?'observed':'not-observed',clockBasis:'local-monotonic',
+  marketSpans:raw.marketSpans,candidateSpans:raw.candidateSpans,pairedSamples:raw.pairedSamples,
+  unpairedCandidateSpans:raw.unpairedCandidateSpans,p50Ms:raw.p50Ms,p95Ms:raw.p95Ms};
+}
+function projectTimingBreakdown(trace,hooks){
+ const result=(status,rows=[])=>({scope:'bounded-original-trace-timing',status,hooks:rows,
+  endToEndCertified:false,receiverDeliveryCertified:false});
+ const raw=trace?.timingBreakdown;
+ if(raw===undefined)return result('not-observed');
+ if(trace?.scope!=='this-process-observed-stages'||!Array.isArray(raw)||raw.length!==hooks.length||
+    !Array.isArray(trace.hooks)||trace.hooks.length!==hooks.length||
+    !Number.isSafeInteger(trace.observedSpanCount)||trace.observedSpanCount<0||trace.observedSpanCount>1024)
+  return result('invalid-evidence');
+ const knownCount=n=>Number.isSafeInteger(n)&&n>=0&&n<=1024;
+ const knownMs=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
+ const timing=value=>{
+  if(!knownCount(value?.samples)||!knownCount(value?.timedSamples)||value.timedSamples>value.samples)return null;
+  if(value.timedSamples===0?value.p50Ms!==null||value.p95Ms!==null:
+    !knownMs(value.p50Ms)||!knownMs(value.p95Ms)||value.p50Ms>value.p95Ms)return null;
+  return {samples:value.samples,timedSamples:value.timedSamples,p50Ms:value.p50Ms,p95Ms:value.p95Ms};
+ };
+ const byStage=new Map(),source=new Map(),rows=[];
+ for(const row of raw){if(!row||byStage.has(row.stage))return result('invalid-evidence');byStage.set(row.stage,row);}
+ for(const row of trace.hooks){if(!row||source.has(row.stage))return result('invalid-evidence');source.set(row.stage,row);}
+ let samples=0;
+ for(const hook of hooks){
+  const original=source.get(hook.stage),row=byStage.get(hook.stage);
+  if(!original||!row||!knownCount(original.samples)||!knownCount(original.timedSamples)||
+    original.samples!==hook.samples||original.timedSamples!==hook.timedSamples||
+    original.status!==(original.samples?'observed':'not-observed')||
+    !['completed','failed','blocked','unknown','skipped'].every(k=>knownCount(original[k])&&original[k]===hook[k])||
+    ['completed','failed','blocked','unknown','skipped'].reduce((n,k)=>n+original[k],0)!==original.samples)
+   return result('invalid-evidence');
+  const elapsedSpan=timing(row.elapsedSpan),sumOfActualCalls=timing(row.sumOfActualCalls);
+  if(!elapsedSpan||!sumOfActualCalls||elapsedSpan.samples+sumOfActualCalls.samples!==hook.samples||
+    elapsedSpan.timedSamples+sumOfActualCalls.timedSamples!==hook.timedSamples)return result('invalid-evidence');
+  samples+=hook.samples;rows.push({stage:hook.stage,elapsedSpan,sumOfActualCalls});
+ }
+ if(samples!==trace.observedSpanCount)return result('invalid-evidence');
+ return result(samples?'observed':'not-observed',rows);
 }
 module.exports={buildSystemReadiness,PROTOCOL};

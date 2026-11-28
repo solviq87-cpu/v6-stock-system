@@ -297,5 +297,127 @@ process.stdout.write(JSON.stringify({verified,tampered,changedWithoutRestart}));
             self.assertIn('tian-shu-windows-host/safe-updater.js', archive.namelist())
 
 
+class DependencyInventory(unittest.TestCase):
+    def inventory(self, packages):
+        return builder.dependency_inventory({'package-lock.json': json.dumps({'lockfileVersion': 3, 'packages': packages}).encode()})
+
+    @staticmethod
+    def properties(component):
+        return {p['name']: p['value'] for p in component['properties']}
+
+    def test_lock_absence_and_empty_inventory_are_distinguished(self):
+        absent = builder.dependency_inventory({})
+        present = self.inventory({})
+        self.assertEqual(self.properties(absent['metadata'])['fayo:lockfile-status'], 'missing')
+        self.assertEqual(self.properties(present['metadata'])['fayo:lockfile-status'], 'declared')
+        self.assertEqual(self.properties(present['metadata'])['fayo:artifact-verification'], 'not-performed')
+        self.assertEqual(self.properties(present['metadata'])['fayo:license-verification'], 'not-performed')
+        self.assertEqual(self.properties(present['metadata'])['fayo:vulnerability-scan'], 'not-performed')
+
+    def test_malformed_lock_objects_and_paths_are_rejected(self):
+        for raw in (b'{"packages":{},"packages":{}}', b'{"packages":[]}', b'{"packages":{"node_modules/x":null}}',
+                    b'{"packages":{"node_modules/x":{"version":"1","unknown":NaN}}}', b'{}', b''):
+            with self.subTest(raw=raw), self.assertRaisesRegex(ValueError, 'invalid-lockfile'):
+                builder.dependency_inventory({'package-lock.json': raw})
+        for location in ('PRIVATE-SECRET/node_modules/x', 'node_modules/../node_modules/x', 'node_modules/x?private=1'):
+            with self.subTest(location=location), self.assertRaisesRegex(ValueError, 'invalid-lockfile'):
+                self.inventory({location: {'version': '1.0.0'}})
+
+    def test_digest_encoding_and_conflicting_declared_hashes_are_rejected(self):
+        b64 = __import__('base64').b64encode
+        h = lambda byte: 'sha256-' + b64(byte * 32).decode()
+        for integrity in ('sha256-YQ==', 'md5-YQ==', '', None, h(b'a') + ' ' + h(b'b'), 'sha256-' + 'A'*42 + 'B='):
+            with self.subTest(integrity=integrity), self.assertRaisesRegex(ValueError, 'invalid-lockfile-integrity'):
+                self.inventory({'node_modules/x': {'version': '1.0.0', 'integrity': integrity}})
+
+    def test_hash_and_license_declarations_do_not_claim_verification_or_leak_private_text(self):
+        b64 = __import__('base64').b64encode
+        packages = {
+            'node_modules/a': {'version': '1.0.0', 'license': 'MIT', 'integrity': 'sha256-' + b64(b'a'*32).decode() + ' sha512-' + b64(b'b'*64).decode()},
+            'node_modules/a/node_modules/@scope/b': {'version': '2.0.0', 'license': 'PRIVATE-SECRET', 'integrity': 'sha1-' + b64(b'c'*20).decode(), 'resolved': 'https://user:PRIVATE-SECRET@example.invalid/x'},
+            'node_modules/c': {'version': '3.0.0'},
+        }
+        sbom = self.inventory(packages)
+        a, b, c = sbom['components']
+        self.assertEqual({x['alg'] for x in a['hashes']}, {'SHA-256', 'SHA-512'})
+        self.assertEqual(a['licenses'], [{'license': {'id': 'MIT'}}])
+        self.assertEqual(self.properties(a)['fayo:integrity-metadata'], 'strong-digest-declared')
+        self.assertEqual(self.properties(b)['fayo:integrity-metadata'], 'weak-sha1-only')
+        self.assertEqual(self.properties(b)['fayo:license-metadata'], 'review-required')
+        self.assertEqual(self.properties(c)['fayo:integrity-metadata'], 'missing')
+        self.assertEqual(self.properties(c)['fayo:license-metadata'], 'missing')
+        self.assertNotIn('PRIVATE-SECRET', json.dumps(sbom))
+
+
+class SupplyChainReceipt(unittest.TestCase):
+    @staticmethod
+    def props(entry):
+        return {p['name']: p['value'] for p in entry['properties']}
+
+    def inventory(self, declared, locked, packages, lock_version=3):
+        payload = {'package.json': json.dumps(declared).encode(),
+                   'package-lock.json': json.dumps({'lockfileVersion': lock_version,
+                       'packages': {'': locked, **packages}}).encode()}
+        return builder.dependency_inventory(payload)
+
+    def test_manifest_alignment_reconciles_exact_direct_versions(self):
+        declared = {'dependencies': {'a': '1.2.3', 'b': '^2.0.0'}}
+        packages = {'node_modules/a': {'version': '1.2.3'}, 'node_modules/b': {'version': '2.1.0'}}
+        matching = self.props(self.inventory(declared, declared, packages)['metadata'])
+        self.assertEqual(matching['fayo:manifest-lock-alignment'], 'declared-root-match')
+        self.assertEqual(matching['fayo:unresolved-direct-declarations'], '0')
+        self.assertEqual(matching['fayo:nonexact-direct-declarations-not-resolved'], '1')
+        self.assertEqual(matching['fayo:artifact-verification'], 'not-performed')
+        packages['node_modules/a']['version'] = '9.9.9'
+        mismatch = self.props(self.inventory(declared, declared, packages)['metadata'])
+        self.assertEqual(mismatch['fayo:manifest-lock-alignment'], 'review-required')
+        self.assertEqual(mismatch['fayo:unresolved-direct-declarations'], '1')
+        del packages['node_modules/b']
+        mismatch = self.props(self.inventory(declared, {}, packages)['metadata'])
+        self.assertEqual(mismatch['fayo:unresolved-direct-declarations'], '2')
+
+    def test_missing_lock_or_manifest_root_remains_unknown(self):
+        payload = {'package.json': b'{"dependencies":{"a":"1.2.3"}}'}
+        missing = self.props(builder.dependency_inventory(payload)['metadata'])
+        self.assertEqual(missing['fayo:manifest-lock-alignment'], 'lock-missing')
+        self.assertEqual(missing['fayo:unresolved-direct-declarations'], 'unknown')
+        payload['package-lock.json'] = b'{"lockfileVersion":3,"packages":{}}'
+        self.assertEqual(self.props(builder.dependency_inventory(payload)['metadata'])['fayo:manifest-lock-alignment'], 'root-record-missing')
+
+    def test_invalid_lock_version_and_typed_flags_are_rejected(self):
+        for version in (None, True, 1, 3.0, '3', 4):
+            with self.subTest(version=version), self.assertRaisesRegex(ValueError, 'invalid-lockfile-version'):
+                self.inventory({}, {}, {}, lock_version=version)
+        for flag in ('dev', 'optional', 'devOptional', 'link', 'hasInstallScript'):
+            with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, 'invalid-lockfile-component-flag'):
+                self.inventory({}, {}, {'node_modules/a': {'version': '1.2.3', flag: 'false'}})
+        with self.assertRaisesRegex(ValueError, 'invalid-lockfile-declarations'):
+            self.inventory({'dependencies': {'a': False}}, {}, {})
+
+    def test_source_metadata_does_not_certify_or_disclose_private_urls(self):
+        packages = {'node_modules/@scope/a': {'version': '1.2.3', 'resolved': 'https://registry.npmjs.org/@scope/a/-/a-1.2.3.tgz', 'devOptional': True, 'hasInstallScript': True},
+                    'node_modules/b': {'version': '1.0.0', 'resolved': 'https://registry.npmjs.org/other/-/other-1.0.0.tgz'},
+                    'node_modules/c': {'version': '1.0.0', 'resolved': 'https://user:SECRET_FIXTURE@registry.npmjs.org/c/-/c-1.0.0.tgz?token=SECRET_FIXTURE'},
+                    'node_modules/d': {'version': '1.0.0'}}
+        r = self.inventory({}, {}, packages)
+        a, b, c, d = r['components']
+        self.assertEqual(self.props(a)['fayo:source-metadata'], 'registry-tarball-declared')
+        self.assertEqual(self.props(a)['fayo:install-script-declared'], 'yes')
+        self.assertEqual(a['scope'], 'optional')
+        self.assertEqual(self.props(b)['fayo:source-metadata'], 'review-required')
+        self.assertEqual(self.props(c)['fayo:source-metadata'], 'review-required')
+        self.assertEqual(self.props(d)['fayo:source-metadata'], 'missing')
+        self.assertNotIn('SECRET_FIXTURE', json.dumps(r))
+
+    def test_nested_python_requirements_and_constraints_are_bound(self):
+        payload = {'requirements-research-sources.txt': b'a==1\n',
+                   'tools/requirements-models.txt': b'b==2\n',
+                   'tools/constraints.txt': b'c==3\n', 'tools/notes.txt': b'not a manifest'}
+        expected = {k: hashlib.sha256(v).hexdigest() for k, v in payload.items() if k != 'tools/notes.txt'}
+        self.assertEqual(builder.python_requirement_hashes(payload), expected)
+        props = self.props(builder.dependency_inventory(payload)['metadata'])
+        self.assertEqual(props['fayo:python-requirement-files'], '3')
+        self.assertEqual(props['fayo:optional-python-environment'], 'not-inspected')
+
 if __name__ == '__main__':
     unittest.main()

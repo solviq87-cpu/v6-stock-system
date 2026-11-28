@@ -1,0 +1,37 @@
+'use strict';
+// Shared read-only evidence input. Callers retain separate size and privacy policies.
+// This detects changed path/descriptor identities; it is not a filesystem sandbox.
+const fs=require('node:fs'),path=require('node:path');
+const STAT={bigint:true};
+const directoryId=s=>[s.dev,s.ino,s.mode].join(':');
+const fileId=s=>[s.dev,s.ino,s.mode,s.nlink,s.size,s.mtimeNs,s.ctimeNs].join(':');
+function readBoundedJson(filename,{maxBytes,minBytes=1,rejectPublic=false,localOnly=false,limitName,invalidJsonMessage='证据输入不是合法JSON'}={}){
+ if(typeof filename!=='string'||!filename||(localOnly&&/^[a-z][a-z0-9+.-]*:/i.test(filename)))throw Error('输入须为本地私有JSON文件');
+ if(!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>64*1024*1024||!Number.isSafeInteger(minBytes)||minBytes<0||minBytes>maxBytes)throw Error('证据读取限额无效');
+ const absolute=path.resolve(filename),root=path.parse(absolute).root,parts=absolute.slice(root.length).split(path.sep).filter(Boolean);
+ if(rejectPublic&&parts.some(p=>p.toLowerCase()==='public'))throw Error('禁止读取公开目录中的行情证据');
+ const ancestry=[];let current=root;
+ for(const part of parts.slice(0,-1)){
+  current=path.join(current,part);const st=fs.lstatSync(current,STAT);
+  if(st.isSymbolicLink())throw Error('拒绝符号链接证据文件和路径');
+  if(!st.isDirectory())throw Error('证据目录无效');ancestry.push([current,directoryId(st)]);
+ }
+ const sizeError=()=>Error(limitName?'输入须为不超过'+limitName+'的普通JSON文件':'证据文件不是有界普通JSON文件');
+ const expected=fs.lstatSync(absolute,STAT);
+ if(expected.isSymbolicLink())throw Error('拒绝符号链接证据文件和路径');
+ if(!expected.isFile()||expected.size<BigInt(minBytes)||expected.size>BigInt(maxBytes))throw sizeError();
+ function checkPath(){
+  for(const [dir,id] of ancestry){const st=fs.lstatSync(dir,STAT);if(!st.isDirectory()||st.isSymbolicLink()||directoryId(st)!==id)throw Error('证据目录身份在读取期间变化');}
+  const st=fs.lstatSync(absolute,STAT);if(!st.isFile()||st.isSymbolicLink()||fileId(st)!==fileId(expected))throw Error('证据文件身份在读取期间变化');
+ }
+ const fd=fs.openSync(absolute,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
+ try{
+  const before=fs.fstatSync(fd,STAT);if(!before.isFile()||fileId(before)!==fileId(expected))throw Error('证据文件打开期间变化');checkPath();
+  const size=Number(before.size),buffer=Buffer.alloc(size+1);let n=0,read;
+  while(n<buffer.length&&(read=fs.readSync(fd,buffer,n,buffer.length-n,n))>0)n+=read;
+  if(n!==size||fileId(fs.fstatSync(fd,STAT))!==fileId(before))throw Error('读取期间证据文件被修改');checkPath();
+  const raw=buffer.subarray(0,n),text=raw.toString('utf8');if(!Buffer.from(text,'utf8').equals(raw))throw Error('输入不是有效UTF-8');
+  try{return JSON.parse(text);}catch{throw Error(invalidJsonMessage);}
+ }finally{fs.closeSync(fd);}
+}
+module.exports={readBoundedJson};

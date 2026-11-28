@@ -150,3 +150,20 @@ test('F18.1 existing strength is left-censored, late archive cannot be the first
  const x=setup();assert.equal(x.run().boards[0].trend.structure.earlyObservation.status,'left-censored-existing-strength');
  x.events[0].data.context.marketLinkageEvidence.boards[0].return=-.01;x.events[1].recordedAt=Date.parse('2026-11-11T10:00:00+08:00');assert.equal(x.run().boards[0].trend.structure.earlyObservation.status,'unknown');
 });
+
+test('H04 ETF replay requires exact paired five-minute windows and prior same-minute evidence',()=>{
+ const {replayEtfIntradayLinkage}=require('../src/core/market-linkage-history');
+ const target={day:dates.at(-1),minute:570,etfCode:'510300',benchmarkCode:'000300'};
+ const pairs=dates.map((day,i)=>{const start=Date.parse(day+'T09:30:00+08:00'),end=start+300000;
+  const base={windowStart:start,windowEnd:end,knownAt:end+100,recordedAt:end+200,source:'fixture-source',priceBasis:'unadjusted',noCorporateActions:true,open:10};
+  return {day,minute:570,etf:{...base,kind:'etf',code:target.etfCode,close:i===5?10.2:10.1,volumeUnit:'shares',volume:i===5?250:100,receiptHash:(2*i+1).toString(16).padStart(64,'0')},
+   benchmark:{...base,kind:'index',code:target.benchmarkCode,close:10.1,receiptHash:(2*i+2).toString(16).padStart(64,'0')}};});
+ const input={target,pairs,asOf:pairs.at(-1).etf.recordedAt,calendar:{source:'declared-calendar',hash:'b'.repeat(64),knownAt:pairs[0].etf.windowStart-1000,tradeDates:dates}};
+ const before=JSON.stringify(input),r=replayEtfIntradayLinkage(input);
+ assert.equal(r.status,'observed-research-only');assert.equal(r.volumeMultiple,2.5);assert.equal(r.abnormalVolume,true);
+ assert.equal(r.etfReturnPct,2);assert.equal(r.benchmarkReturnPct,1);assert.equal(r.coMovement,'same-direction');
+ assert.equal(r.trueHistoricalDataCertified,false);assert.equal(r.canTrade,false);assert.equal(JSON.stringify(input),before);
+ for(const mutate of [x=>x.pairs.pop(),x=>x.pairs.push(x.pairs[0]),x=>{x.pairs[1].etf.recordedAt=x.asOf;},x=>{x.pairs[1].etf.volumeUnit='lots';},x=>{x.pairs[5].benchmark.windowStart++;},x=>{x.pairs[5].etf.receiptHash=x.pairs[0].etf.receiptHash;}]){
+  const bad=structuredClone(input);mutate(bad);assert.equal(replayEtfIntradayLinkage(bad).status,'unknown');
+ }
+});

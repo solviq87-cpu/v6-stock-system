@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: installed worker covers both actual new home-layout eager imports exactly once
+ok 1 - installed worker covers both actual new home-layout eager imports exactly once
+  ---
+  duration_ms: 52.118872
+  type: 'test'
+  ...
+# Subtest: fresh install can read new dependency offline: /nova/home-session.mjs
+ok 2 - fresh install can read new dependency offline: /nova/home-session.mjs
+  ---
+  duration_ms: 14.326353
+  type: 'test'
+  ...
+# Subtest: fresh install can read new dependency offline: /nova/home-pick-readout.mjs
+ok 3 - fresh install can read new dependency offline: /nova/home-pick-readout.mjs
+  ---
+  duration_ms: 12.512909
+  type: 'test'
+  ...
+# Subtest: sensitive query is network-only: /assets/download.js?secret=fixture
+ok 4 - sensitive query is network-only: /assets/download.js?secret=fixture
+  ---
+  duration_ms: 2.654913
+  type: 'test'
+  ...
+# Subtest: sensitive query is network-only: /index.html?%53eCrEt=fixture
+ok 5 - sensitive query is network-only: /index.html?%53eCrEt=fixture
+  ---
+  duration_ms: 1.821967
+  type: 'test'
+  ...
+# Subtest: sensitive query is network-only: /nova/mark.svg?credential=fixture
+ok 6 - sensitive query is network-only: /nova/mark.svg?credential=fixture
+  ---
+  duration_ms: 1.839694
+  type: 'test'
+  ...
+# Subtest: new shell cache purges earlier fixed-reference cache, leaves unrelated cache intact
+ok 7 - new shell cache purges earlier fixed-reference cache, leaves unrelated cache intact
+  ---
+  duration_ms: 18.875813
+  type: 'test'
+  ...
+# Subtest: public versioned app and CSS remain present, no API or credentials in precache
+ok 8 - public versioned app and CSS remain present, no API or credentials in precache
+  ---
+  duration_ms: 9.312803
+  type: 'test'
+  ...
+# Subtest: tabs are safe before initial data, and an explicit choice survives the first refresh
+ok 9 - tabs are safe before initial data, and an explicit choice survives the first refresh
+  ---
+  duration_ms: 14.304129
+  type: 'test'
+  ...
+# Subtest: obsolete or permission-incompatible remembered channels fall back to a permitted observation
+ok 10 - obsolete or permission-incompatible remembered channels fall back to a permitted observation
+  ---
+  duration_ms: 4.898277
+  type: 'test'
+  ...
+# Subtest: role changes reject restricted tab choices and discard old restricted rows before repaint
+ok 11 - role changes reject restricted tab choices and discard old restricted rows before repaint
+  ---
+  duration_ms: 5.547185
+  type: 'test'
+  ...
+# Subtest: aborted view callbacks do not navigate, select a stock, or write memory belonging to another view
+ok 12 - aborted view callbacks do not navigate, select a stock, or write memory belonging to another view
+  ---
+  duration_ms: 3.117801
+  type: 'test'
+  ...
+# Subtest: valid explicit choice uses the captured view memory, not a different route memory
+ok 13 - valid explicit choice uses the captured view memory, not a different route memory
+  ---
+  duration_ms: 3.687301
+  type: 'test'
+  ...
+# Subtest: missing or mismatched candidate scope shows an unverified state rather than a confirmed zero
+ok 14 - missing or mismatched candidate scope shows an unverified state rather than a confirmed zero
+  ---
+  duration_ms: 4.997522
+  type: 'test'
+  ...
+# Subtest: integrated home tolerates malformed observation collections without dropping the original full-list entry
+ok 15 - integrated home tolerates malformed observation collections without dropping the original full-list entry
+  ---
+  duration_ms: 10.548857
+  type: 'test'
+  ...
+# Subtest: integrated pick readout preserves original quote time at expiry and never turns a ranking score into execution authority
+ok 16 - integrated pick readout preserves original quote time at expiry and never turns a ranking score into execution authority
+  ---
+  duration_ms: 0.833917
+  type: 'test'
+  ...
+# Subtest: old worker caches removed on activation without deleting another application cache
+ok 17 - old worker caches removed on activation without deleting another application cache
+  ---
+  duration_ms: 42.915154
+  type: 'test'
+  ...
+# Subtest: unchanged CSS/JS URL refreshes online and only new release shell is used offline
+ok 18 - unchanged CSS/JS URL refreshes online and only new release shell is used offline
+  ---
+  duration_ms: 10.778813
+  type: 'test'
+  ...
+# Subtest: cached private quotes, identity and account are never returned offline
+ok 19 - cached private quotes, identity and account are never returned offline
+  ---
+  duration_ms: 4.419866
+  type: 'test'
+  ...
+# Subtest: late writes from a retired worker are purged after a current private request
+ok 20 - late writes from a retired worker are purged after a current private request
+  ---
+  duration_ms: 2.441472
+  type: 'test'
+  ...
+# Subtest: server revocation is returned unchanged; a previous successful API response is never cached
+ok 21 - server revocation is returned unchanged; a previous successful API response is never cached
+  ---
+  duration_ms: 3.877587
+  type: 'test'
+  ...
+# Subtest: source downloads, credential URLs and Authorization assets never enter offline storage
+ok 22 - source downloads, credential URLs and Authorization assets never enter offline storage
+  ---
+  duration_ms: 2.762606
+  type: 'test'
+  ...
+# Subtest: HTTP errors never silently fall back to old styles and cache quota failure preserves fresh response
+ok 23 - HTTP errors never silently fall back to old styles and cache quota failure preserves fresh response
+  ---
+  duration_ms: 3.115458
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 192.998495

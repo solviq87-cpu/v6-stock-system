@@ -1,0 +1,46 @@
+{
+  "scope": "Local same runtime source with original full-suite tests; final exact commit CI still required",
+  "coreBeforeUI": {
+    "tests": 8908,
+    "pass": 8908,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "withUIPatches": {
+    "tests": 8918,
+    "pass": 8918,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "withUIBoundary": "Before browser-QA fixture-only adaptation and append-only 117 mapping rows; runtime production code unchanged afterward. Metadata ledger revalidated separately.",
+  "Gtarget": 134,
+  "networkUnit": 12,
+  "Htarget": 203,
+  "newsCross": 23,
+  "UIrelated": 23,
+  "kernelNormalOfflineBoot": true,
+  "actualChromiumServiceWorker": {
+    "cached": 43,
+    "newModulesOffline": 2,
+    "privateAndSecret503": 2,
+    "notFullInstaller": true
+  },
+  "nativeLogs": {
+    "full-native.log": "c66a74642cfe9688a34189b04dfcb8e8dac245e8466f0125831a10e60512c460",
+    "full-with-ui-native.log": "06ace71ed756cef325b2b714bdd504d0a5f4063f9d39849fa47c9f73a01b0eea",
+    "G-local-target.tap": "a5855c128c07e55350e2270ee3c7a54375a42d7b878c7de9813535eec63d3de5",
+    "H-local-target.tap": "2363ffe95c54ed62db1dda02e8d5b8040a82a030f08fcba0589863b417500532",
+    "ui-local-target-final.tap": "3436bb7189a9498740d69711aeac6840105eb60edf6ae9a0252c4a08f5ce22ba",
+    "final-ledger-target.tap": "4d8f3912e56a8736f881433246fb4563387b8508fe2918922e31363be0b631f0"
+  },
+  "npmAudits": {
+    "backend": "0 known reported vulnerabilities in existing lock",
+    "web": "0 known reported vulnerabilities in existing lock",
+    "notCompletePythonOrOptionalSDKScan": true
+  },
+  "newFinalBusinessSignoff": 0,
+  "newDesignCreated": false,
+  "deployed": false
+}

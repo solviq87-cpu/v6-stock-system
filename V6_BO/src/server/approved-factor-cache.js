@@ -2,10 +2,25 @@
 
 // A private background read projects an already-approved t-day model onto the
 // next original trading session. It never trains, approves, or executes orders.
-const {aShareCalendarDate}=require('../core/a-share-calendar');
+const {aShareCalendarDate,MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
+const fs=require('node:fs'),path=require('node:path');
+// The main research store atomically replaces research.json. A bounded identity
+// sample avoids reading/decoding up to 64 MiB on the foreground decision path.
+// This is an invalidation token, never a substitute for the worker's archive digest.
+function approvedFactorInputRevision({archiveRoot,configFile}={}){
+  try{
+    const root=require('../core/research-workspace-store').privateRoot(archiveRoot);
+    const identity=(file,privateFile,limit)=>{
+      const stat=fs.lstatSync(file,{bigint:true});
+      if(!stat.isFile()||stat.isSymbolicLink()||stat.nlink!==1n||stat.size<1n||stat.size>BigInt(limit)||privateFile&&(stat.mode&0o077n)!==0n)throw Error();
+      return [stat.dev,stat.ino,stat.mode,stat.size,stat.mtimeNs,stat.ctimeNs].join(':');
+    };
+    return identity(path.join(root,'research.json'),true,64*1024*1024)+'/'+identity(configFile,false,1024*1024);
+  }catch{return null;}
+}
 const TTL=15*60000,SCHEMA='fayo-numeric-orthogonal-v1';
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
-const time=value=>Number.isSafeInteger(value)&&value>0;
+const time=value=>Number.isSafeInteger(value)&&value>0&&value<=MAX_MARKET_INSTANT;
 const instant=value=>time(value)?value:typeof value==='string'&&Number.isFinite(Date.parse(value))?Date.parse(value):null;
 const hash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const normalize=value=>String(value||'').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
@@ -17,7 +32,8 @@ function projectApprovedFactors(report,{signalDay,targetDay,now,loadedAt=now}={}
     canTrade:false,changesOriginalGates:false,changesSelectionScore:false,
     note:'原交易日 t 的已批准因子只用于相邻 t+1 候选排序；共振仍优先，缺可比分数时保留原精选排序。'};
   const approvedAt=instant(source?.approvedAt),trainCutoff=instant(source?.trainCutoff);
-  if(report?.authority!=='fayo-intelligence-research'||report.day!==signalDay||source?.day!==signalDay||
+  if(!time(now)||!time(loadedAt)||loadedAt>now||report?.authority!=='fayo-intelligence-research'||report.day!==signalDay||source?.day!==signalDay||
+     source?.status!=='ready'||source?.modelEvidenceReview?.status==='requires-revalidation'||
      source?.factorSchema!==SCHEMA||!time(source.asOf)||source.asOf>now||source.asOf>loadedAt||
      !Number.isSafeInteger(source.modelVersion)||source.modelVersion<1||!hash(source.modelFingerprint)||
      !time(approvedAt)||approvedAt>source.asOf||!time(trainCutoff)||trainCutoff>approvedAt||
@@ -30,7 +46,7 @@ function projectApprovedFactors(report,{signalDay,targetDay,now,loadedAt=now}={}
     trainingLabelKnownAtMax:source.trainingLabelKnownAtMax});
   const seen=new Set(),duplicates=new Set();
   for(const row of source.rows){
-    if(seen.has(row?.code))duplicates.add(row.code);seen.add(row?.code);
+    const code=row?.code;if(seen.has(code))duplicates.add(code);seen.add(code);
   }
   for(const row of source.rows){
     if(!row||duplicates.has(row.code)||!/^\d{6}$/.test(row.code||'')||row.eligibleForNextSession!==true||
@@ -49,20 +65,37 @@ function projectApprovedFactors(report,{signalDay,targetDay,now,loadedAt=now}={}
   return result;
 }
 
-function createApprovedFactorCache({clock=Date.now,isPrimary,enabled,session,calendar,readResearch}={}){
-  if([clock,isPrimary,enabled,session,readResearch].some(fn=>typeof fn!=='function')||typeof calendar?.isOpen!=='function')
+function createApprovedFactorCache({clock=Date.now,isPrimary,enabled,session,calendar,readResearch,inputRevision}={}){
+  if([clock,isPrimary,enabled,session,readResearch].some(fn=>typeof fn!=='function')||typeof calendar?.isOpen!=='function'||inputRevision!==undefined&&typeof inputRevision!=='function')
     throw Error('获批因子投影缺少原只读接口');
-  let cached=null,busy=false,nextAt=0,lastError=null;
-  const permitted=()=>isPrimary()===true&&enabled()===true;
-  function read({day=aShareCalendarDate(clock())}={}){
-    const now=clock();
-    if(!permitted()||!cached||cached.targetDay!==day||cached.loadedAt>now||now-cached.loadedAt>TTL)
+  let cached=null,busy=false,nextAt=0,lastError=null,generation=0,revision=null;
+  // An observed permission loss invalidates both cached and in-flight evidence.
+  // A later re-enable must obtain a fresh read, never resurrect the old cache.
+  function invalidate(){cached=null;nextAt=0;generation++;}
+  function permitted(){
+    try{
+      // Bracket the existing role/config checks with the same input identity.
+      // A source revision during a read fences both a cached result and an in-flight result.
+      const before=inputRevision?.();
+      if(isPrimary()!==true||enabled()!==true)throw Error();
+      if(inputRevision){
+        const after=inputRevision();
+        if(typeof before!=='string'||!before||before.length>1024||before!==after)throw Error();
+        if(revision!==after){invalidate();revision=after;}
+      }
+      return true;
+    }catch{revision=null;invalidate();return false;}
+  }
+  function current(now){if(!time(now)||cached&&cached.loadedAt>now){invalidate();return false;}if(cached&&now-cached.loadedAt>TTL)cached=null;return !!cached;}
+  function read({day}={}){
+    const now=clock();if(day===undefined)day=time(now)?aShareCalendarDate(now):null;
+    if(!permitted()||!current(now)||cached.targetDay!==day)
       return {protocol:'fayo-approved-factor-ranking-v1',status:'waiting-background-evidence',targetDay:day,signalDay:null,rows:[],
         missing:[lastError||'后台尚未完成前一交易日获批模型与观察的只读核对'],canTrade:false,changesOriginalGates:false,changesSelectionScore:false};
     return JSON.parse(JSON.stringify(cached));
   }
   async function tick(){
-    const now=clock();if(!permitted()||busy||now<nextAt)return;
+    const now=clock();if(!permitted())return;if(!time(now)){invalidate();return;}current(now);if(busy||now<nextAt)return;
     const day=aShareCalendarDate(now),s=session(now),minute=new Date(now+28800000).getUTCHours()*60+new Date(now+28800000).getUTCMinutes();
     if(normalize(s?.day)!==day||s?.minute!==minute||minute<510||minute>=900||calendar.isOpen(day)!==true)return;
     let signalDay=null;
@@ -71,16 +104,18 @@ function createApprovedFactorCache({clock=Date.now,isPrimary,enabled,session,cal
       if(calendar.isOpen(previous)===true){signalDay=previous;break;}
     }
     if(!signalDay){lastError='原交易日历没有可核实的相邻前一交易日';return;}
-    busy=true;nextAt=now+TTL;
+    busy=true;nextAt=now+TTL;const startedGeneration=generation;
     try{
       const result=await readResearch({day:signalDay,now});
-      if(!permitted()||aShareCalendarDate(clock())!==day)return;
+      const loadedAt=clock();
+      if(!permitted()||generation!==startedGeneration||!time(loadedAt)||loadedAt<now||aShareCalendarDate(loadedAt)!==day)return;
       if(result?.ok!==true)throw Error(result?.error||'获批因子研究证据读取未完成');
-      cached=projectApprovedFactors(result.result,{signalDay,targetDay:day,now:clock(),loadedAt:clock()});lastError=null;
-    }catch(error){cached=null;lastError=String(error.message||'获批因子暂不可用').replace(/[\x00-\x1f\x7f]/g,' ').slice(0,300);}
+      cached=projectApprovedFactors(result.result,{signalDay,targetDay:day,now:loadedAt,loadedAt});lastError=null;
+    }catch(error){if(generation!==startedGeneration)return;cached=null;lastError=String(error.message||'获批因子暂不可用').replace(/[\x00-\x1f\x7f]/g,' ').slice(0,300);}
     finally{busy=false;}
   }
-  return {read,tick,status:()=>({loadedAt:cached?.loadedAt||null,status:cached?.status||'waiting-background-evidence',refreshing:busy,lastError})};
+  function status(){const usable=permitted()&&current(clock());return {loadedAt:usable?cached.loadedAt:null,status:usable?cached.status:'waiting-background-evidence',refreshing:busy,lastError};}
+  return {read,tick,status};
 }
 
-module.exports={createApprovedFactorCache,projectApprovedFactors,TTL,SCHEMA};
+module.exports={createApprovedFactorCache,projectApprovedFactors,approvedFactorInputRevision,TTL,SCHEMA};

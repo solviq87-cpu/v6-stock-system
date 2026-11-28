@@ -1,0 +1,34 @@
+{
+  "handoffHead": "c53314b4f8964e557607687800748bc857ec3adc",
+  "coreBase": "385642d1c2f9829806bd1316cca2da775f82bb49",
+  "wholeBranchMerged": false,
+  "patches": [
+    {
+      "file": "01-system-picks.patch",
+      "sha256": "a1c2771a5e5d8208043eb5c89e00bcb30027ab19c59506cc5c32ce2fab45d1e5",
+      "checkExit": 0,
+      "applied": true
+    },
+    {
+      "file": "02-home-consumer.patch",
+      "sha256": "f7da1c7d69af8b2b5b62e64fbe2712b7d6bc6a5e76fbe8712700fb41f1d6c6ed",
+      "checkExit": 0,
+      "applied": true
+    },
+    {
+      "file": "03-home-offline.patch",
+      "sha256": "928c5138daae1ffae117fbaa61d4ec347555a81272ec9129b743134612f88bbb",
+      "checkExit": 0,
+      "applied": true
+    },
+    {
+      "file": "04-home-visible-observations.patch",
+      "sha256": "d3783d75493e6afbb4f1e51dc0d9c0de40db04ea66223417d629f28070c87af2",
+      "checkExit": 0,
+      "applied": true
+    }
+  ],
+  "newDesignCreated": false,
+  "history300TestsReceived": false,
+  "formalSignoffAdded": 0
+}

@@ -177,4 +177,53 @@ function enrichMarketLinkageHistory(view, events, {selectedEvent, asOf} = {}) {
  if(boards.some(b=>b.trend?.status==='observed-unverified'))result.unknownReasons=[...(result.unknownReasons||[]).filter(x=>x!=='history-not-verified'),'history-source-not-authenticated'];
  return result;
 }
-module.exports = {enrichMarketLinkageHistory};
+// Explicit read-only replay over original, separately captured 5-minute ETF
+// and benchmark windows. No collector or execution rights. The declared
+// calendar/receipts must be supplied from existing authorized archives.
+function replayEtfIntradayLinkage(input={}){
+ const base={scope:'declared-paired-intraday-etf-history',status:'unknown',canTrade:false,canTrain:false,sourceAuthenticated:false,
+  volumeMultiple:null,abnormalVolume:null,etfReturnPct:null,benchmarkReturnPct:null,excessReturnPct:null,coMovement:null,causalityCertified:false};
+ const no=reason=>({...base,reason});
+ const {asOf,calendar,target,pairs}=input;
+ const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ const id=x=>typeof x==='string'&&/^[A-Za-z0-9._-]{1,80}$/.test(x);
+ if(!time(asOf)||!calendar||!id(calendar.source)||!hash(calendar.hash)||!time(calendar.knownAt)||
+  !Array.isArray(calendar.tradeDates)||calendar.tradeDates.length<6||calendar.tradeDates.length>1000||
+  !calendar.tradeDates.every((d,i)=>dateOK(d)&&(!i||d>calendar.tradeDates[i-1]))||
+  !target||!dateOK(target.day)||!Number.isSafeInteger(target.minute)||target.minute%5!==0||
+  !((target.minute>=570&&target.minute<690)||(target.minute>=780&&target.minute<895))||
+  !id(target.etfCode)||!id(target.benchmarkCode)||target.etfCode===target.benchmarkCode||
+  !Array.isArray(pairs)||pairs.length>1000)return no('invalid-declared-replay-scope');
+ const index=calendar.tradeDates.indexOf(target.day);
+ if(index<5)return no('five-prior-sessions-unavailable');
+ const days=calendar.tradeDates.slice(index-5,index+1);
+ const window=day=>{const start=Date.parse(day+'T00:00:00+08:00')+target.minute*60000;return {start,end:start+300000};};
+ const cutoff=window(target.day).end,priorCutoff=window(target.day).start;
+ if(asOf<cutoff||calendar.knownAt>window(days[0]).start)return no('calendar-or-target-not-yet-known');
+ const chosen=[];
+ for(const day of days){
+  const w=window(day),rows=pairs.filter(p=>p?.day===day&&p.minute===target.minute);
+  if(rows.length!==1)return no('missing-or-duplicate-window');
+  const p=rows[0],valid=(r,code,kind)=>r?.kind===kind&&r.code===code&&id(r.source)&&hash(r.receiptHash)&&
+   r.windowStart===w.start&&r.windowEnd===w.end&&time(r.knownAt)&&time(r.recordedAt)&&r.knownAt>=w.end&&r.recordedAt>=r.knownAt&&
+   r.recordedAt<=(day===target.day?asOf:priorCutoff)&&r.priceBasis==='unadjusted'&&r.noCorporateActions===true&&
+   finite(r.open)&&r.open>0&&finite(r.close)&&r.close>0&&r.simulated!==true&&r.conflict!==true;
+  if(!valid(p.etf,target.etfCode,'etf')||!valid(p.benchmark,target.benchmarkCode,'index')||
+   p.etf.receiptHash===p.benchmark.receiptHash||p.etf.volumeUnit!=='shares'||!finite(p.etf.volume)||p.etf.volume<0)return no('invalid-or-late-original-window');
+  chosen.push(p);
+ }
+ const first=chosen[0],current=chosen.at(-1);
+ if(chosen.some(p=>p.etf.source!==first.etf.source||p.benchmark.source!==first.benchmark.source))return no('source-or-method-changed');
+ const hashes=chosen.flatMap(p=>[p.etf.receiptHash,p.benchmark.receiptHash]);if(new Set(hashes).size!==hashes.length)return no('reused-receipt');
+ const previous=chosen.slice(0,-1).map(p=>p.etf.volume).sort((a,b)=>a-b),median=previous[2];
+ if(median<=0)return no('baseline-volume-unknown');
+ const ratio=current.etf.volume/median,e=(current.etf.close/current.etf.open-1)*100,b=(current.benchmark.close/current.benchmark.open-1)*100;
+ if(![ratio,e,b,e-b].every(finite))return no('nonfinite-comparison');
+ return {...base,status:'observed-research-only',reason:null,day:target.day,window:window(target.day),
+  baselineDays:days.slice(0,-1),medianPriorSameWindowVolumeShares:median,volumeMultiple:round(ratio),abnormalVolume:ratio>=2,
+  etfReturnPct:round(e),benchmarkReturnPct:round(b),excessReturnPct:round(e-b),
+  coMovement:e===0||b===0?'flat-component':Math.sign(e)===Math.sign(b)?'same-direction':'opposite-direction',
+  declaredCalendarHash:calendar.hash,receiptHashes:hashes,method:'five-prior-same-5-minute-windows-median-volume-times-two',
+  trueHistoricalDataCertified:false};
+}
+module.exports = {enrichMarketLinkageHistory,replayEtfIntradayLinkage};

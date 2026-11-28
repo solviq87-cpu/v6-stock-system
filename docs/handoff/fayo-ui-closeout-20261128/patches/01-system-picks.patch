@@ -1,0 +1,10 @@
+--- a/V6_BO/public/nova/system-picks.mjs
++++ b/V6_BO/public/nova/system-picks.mjs
+@@ -1,6 +1,6 @@
+ // Shared by the V6 pool scanner and both dashboard entry points.
+ export function eligiblePick(row) {
+-  return !!row && /^\d{6}$/.test(row.code) && !/^(?:S\*?ST|\*+\s*ST|ST)|退市/i.test(row.name || '') &&
++  return !!row && typeof row.code === 'string' && /^\d{6}$/.test(row.code) && !/^(?:S\*?ST|\*+\s*ST|ST)|退市/i.test(row.name || '') &&
+     !['excluded','blocked','bad','riskBlocked','riskWarning','isST','halt','suspended','synthetic','simulated','fixture','mock','blacklisted','buyHeld','heldRecord'].some(key => row[key] === true) &&
+     !row.heldRecord && row.canOpen !== false && row.currentSourceConfirmed !== false &&
+     row.tradable !== false && row.selectionEvidenceStatus !== 'incomplete' && row.cap !== '空仓' && row.decisionReview?.action !== 'sell';

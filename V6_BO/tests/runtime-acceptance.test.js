@@ -277,3 +277,116 @@ test('78 contradictory historical eligibility cannot earn live coverage',async t
  assert.ok(report.days[0].exclusionReasons.includes('legacy-observation-evidence-not-revalidated'));
  assert.equal(fs.readFileSync(file,'utf8'),raw);
 });
+
+// H03.12: keep the original runtime observation journal, proof and criteria immutable.
+test('H03 runtime acceptance returns independent criteria snapshots',async t=>{
+ const f=fixture(t),before=f.ops.status();before.criteria.minimumFreshCoverage=0;
+ const report=await f.ops.report();report.criteria.minimumMatureSamples=0;
+ assert.equal(f.ops.status().criteria.minimumFreshCoverage,.8);
+ assert.equal(f.ops.status().criteria.minimumMatureSamples,20);
+ assert.equal(f.ops.status().criteriaHash,before.criteriaHash);
+});
+test('H03 observed loss of write authority invalidates cached release proof',async t=>{
+ const f=fixture(t);assert.equal((await f.ops.tick()).sourceSha,sha);
+ f.setNow(at(days[0],9,31));f.setEnabled(false);
+ assert.equal((await f.ops.tick()).reason,'replica-or-write-disabled');
+ assert.equal(f.ops.status().releaseCheckedAt,null);
+ f.setSha('c'.repeat(40));f.setEnabled(true);f.setNow(at(days[0],9,32));
+ assert.equal((await f.ops.tick()).sourceSha,'c'.repeat(40));assert.equal(f.calls(),2);
+});
+test('H03 authority lost during collection leaves original journal bytes unchanged and forces fresh release verification',async t=>{
+ let allowed=true,lose=false,source=sha,calls=0;
+ const f=fixture(t,{canWrite:()=>allowed,release:async()=>{calls++;return {verifiedInstalled:true,sourceSha:source};},
+  collect:async({now})=>{if(lose)allowed=false;return {mode:'live',market:{expectedSymbols:1,quotes:[{code:'600001',source:'provider',price:10,quoteAt:now-1000,receivedAt:now}]}};}});
+ assert.equal((await f.ops.tick()).sourceSha,sha);
+ const file=path.join(f.root,days[0]+'.jsonl'),original=fs.readFileSync(file);
+ lose=true;f.setNow(at(days[0],9,31));assert.equal((await f.ops.tick()).reason,'write-authorization-changed');
+ assert.deepEqual(fs.readFileSync(file),original);assert.equal(f.ops.status().releaseCheckedAt,null);
+ lose=false;allowed=true;source='c'.repeat(40);f.setNow(at(days[0],9,32));
+ assert.equal((await f.ops.tick()).sourceSha,source);assert.equal(calls,2);
+});
+test('H03 mutable release receipt cannot rewrite cached verified identity',async t=>{
+ const receipt={verifiedInstalled:true,sourceSha:sha};let calls=0;
+ const f=fixture(t,{release:async()=>{calls++;return receipt;}});
+ assert.equal((await f.ops.tick()).sourceSha,sha);receipt.sourceSha='c'.repeat(40);receipt.verifiedInstalled=false;
+ f.setNow(at(days[0],9,31));const later=await f.ops.tick();assert.equal(later.sourceSha,sha);assert.equal(later.liveEligible,true);assert.equal(calls,1);
+});
+test('H03 failed release recheck cannot resurrect prior cached proof after local clock regresses',async t=>{
+ let fail=false,calls=0,source=sha;const f=fixture(t,{release:async()=>{calls++;if(fail)throw Error('fixture failure');return {verifiedInstalled:true,sourceSha:source};}});
+ await f.ops.tick();fail=true;f.setNow(at(days[0],9,35));assert.equal((await f.ops.tick()).recorded,false);
+ assert.equal(f.ops.status().releaseCheckedAt,null);fail=false;source='c'.repeat(40);f.setNow(at(days[0],9,32));
+ assert.equal((await f.ops.tick()).sourceSha,source);assert.equal(calls,3);
+});
+
+// H08/H11/H12: read original runtime journal bytes and bounded sampled resources.
+test('H12 qualified runtime resources and journal bytes are reported read-only with explicit boundaries',async t=>{
+ const f=fixture(t);await f.ops.tick();f.setNow(at(days[0],9,31));await f.ops.tick();
+ const file=path.join(f.root,days[0]+'.jsonl'),before=fs.readFileSync(file),r=await f.ops.report(),d=r.days[0],res=d.resourceObservation;
+ assert.equal(res.rssSamples,2);assert.equal(res.missingRssSamples,0);assert.ok(res.minRssBytes>0&&res.maxRssBytes>=res.minRssBytes);assert.equal(res.memoryLeakCertified,false);
+ assert.equal(d.collectionTiming.timedSamples,2);assert.equal(d.collectionTiming.missingSamples,0);
+ assert.deepEqual(r.journalStorage.days,[{day:days[0],bytes:before.length}]);assert.equal(r.journalStorage.totalBytes,before.length);assert.equal(r.journalStorage.wholeDatabaseCertified,false);assert.equal(r.journalStorage.atomicSnapshot,false);
+ assert.deepEqual(fs.readFileSync(file),before);assert.equal(r.longTermAccepted,false);
+ const empty=fixture(t),report=await empty.ops.report();assert.equal(report.journalStorage.totalBytes,null);assert.equal(report.journalStorage.verifiedDays,0);
+});
+test('H11 unknown and invalid historical timing and RSS never become positive performance evidence',async t=>{
+ const f=fixture(t);await f.ops.tick();f.setNow(at(days[0],9,31));await f.ops.tick();
+ const file=path.join(f.root,days[0]+'.jsonl'),rows=fs.readFileSync(file,'utf8').trim().split('\n').map(JSON.parse),crypto=require('node:crypto');
+ let previous=null;const edited=rows.map((r,i)=>{const {fingerprint,...body}=r;body.previous=previous;body.metrics.system=i?{collectionMs:-1,rssBytes:-1,uptimeSeconds:1}:{collectionMs:4,rssBytes:100,uptimeSeconds:100};const out={...body,fingerprint:crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex')};previous=out.fingerprint;return out;});
+ const bytes=edited.map(r=>JSON.stringify(r)).join('\n')+'\n';fs.writeFileSync(file,bytes);
+ const report=await f.ops.report(),d=report.days[0];assert.equal(d.collectionP95Ms,4);assert.deepEqual(d.collectionTiming,{attemptSamples:2,timedSamples:1,missingSamples:1});assert.ok(d.unknown.includes('collectionLatency'));
+ const workload=report.maintenanceWorkload;assert.equal(workload.observedCollectionWallMs,4);
+ assert.equal(workload.missingTimingSamples,1);assert.equal(workload.totalRecordedCollectionWallMs,null);assert.equal(workload.timingCoverage,'partial-or-invalid-total');
+ assert.equal(d.resourceObservation.rssSamples,1);assert.equal(d.resourceObservation.lastRssBytes,null);assert.equal(d.resourceObservation.minRssBytes,100);assert.equal(d.resourceObservation.adjacentUptimeRegressions,1);assert.equal(d.resourceObservation.continuousProcessCertified,false);assert.equal(d.resourceObservation.memoryLeakCertified,false);
+ assert.equal(fs.readFileSync(file,'utf8'),bytes);
+});
+test('H12 isolated snapshots can occupy journal bytes but never earn qualified resource samples',async t=>{
+ const f=fixture(t);f.setMode('isolated');await f.ops.tick();const report=await f.ops.report();
+ assert.equal(report.observedTradingDays,0);assert.equal(report.excludedDayEvidence[0].resourceObservation.rssSamples,0);
+ assert.equal(report.excludedDayEvidence[0].resourceObservation.minRssBytes,null);assert.ok(report.journalStorage.totalBytes>0);
+});
+
+test('H05/H12 local collection baseline and maintenance workload use the original journal, not invented costs',async t=>{
+ const f=fixture(t);assert.equal((await f.ops.tick()).recorded,true);
+ f.setNow(at(days[0],9,31));assert.equal((await f.ops.tick()).recorded,true);
+ const file=path.join(f.root,days[0]+'.jsonl'),before=fs.readFileSync(file);
+ const report=await f.ops.report(),d=report.days[0],m=report.maintenanceWorkload;
+ assert.equal(d.collectionBaseline.timedSamples,2);assert.equal(m.attemptSamples,2);assert.equal(m.timedSamples,2);
+ assert.equal(m.observedCollectionWallMs,d.collectionBaseline.observedCollectionWallMs);assert.equal(m.totalRecordedCollectionWallMs,m.observedCollectionWallMs);
+ assert.equal(m.missingTimingSamples,0);assert.equal(m.timingCoverage,'complete-recorded-attempts');
+ assert.equal(m.verifiedJournalBytes,before.length);assert.equal(m.costMinor,null);assert.equal(m.totalMaintenanceCostCertified,false);
+ assert.equal(report.responseObjective.status,'pending-comparable-local-measurement');
+ assert.equal(report.responseObjective.proposedReviewTargetMs,null);assert.equal(report.responseObjective.criteriaChanged,false);
+ assert.deepEqual(fs.readFileSync(file),before);
+});
+test('H12 isolated collection never enters qualified maintenance workload',async t=>{
+ const f=fixture(t);f.setMode('isolated');await f.ops.tick();const report=await f.ops.report();
+ assert.equal(report.maintenanceWorkload.attemptSamples,0);assert.equal(report.maintenanceWorkload.observedCollectionWallMs,null);
+ assert.equal(report.maintenanceWorkload.totalRecordedCollectionWallMs,null);assert.equal(report.maintenanceWorkload.timingCoverage,'not-observed');
+ assert.equal(report.maintenanceWorkload.costMinor,null);assert.ok(report.maintenanceWorkload.verifiedJournalBytes>0);
+});
+
+test('H05 complete session slots with a failed qualified collection cannot recommend a tighter response target',async t=>{
+ const f=fixture(t);
+ // Preserve the complete 48 five-minute coverage slots plus one failed minute.
+ for(const day of days.slice(0,5)){
+  for(const [h,start,end]of [[9,30,60],[10,0,60],[11,0,30],[13,0,60],[14,0,60]]){
+   for(let m=start;m<end;m+=5){
+    f.setNow(at(day,h,m));assert.equal((await f.ops.tick()).recorded,true);
+    if(day===days[0]&&h===9&&m===30){
+     const badAt=at(day,9,31);f.setNow(badAt);
+     f.setQuotes([{code:'600001',source:'provider',price:10,quoteAt:badAt-16000,receivedAt:badAt}]);
+     const bad=await f.ops.tick();assert.equal(bad.recorded,true);assert.equal(bad.liveEligible,false);
+     f.setQuotes(null);
+    }
+   }
+  }
+ }
+ f.setNow(at(days[4],16,0));
+ const r=await f.ops.report(),d=r.days[0];
+ assert.equal(r.completeObservationDays,5);assert.equal(d.completeObservation,true);
+ assert.equal(d.attemptSamples,49);assert.equal(d.collectionBaseline.qualifiedCollectionSamples,48);
+ assert.equal(d.collectionBaseline.comparableLocalSample,false);
+ assert.equal(r.responseObjective.status,'pending-comparable-local-measurement');
+ assert.equal(r.responseObjective.proposedReviewTargetMs,null);assert.equal(r.responseObjective.securityPopulationIdentityCertified,false);
+ assert.equal(r.maintenanceWorkload.attemptSamples,241);
+});

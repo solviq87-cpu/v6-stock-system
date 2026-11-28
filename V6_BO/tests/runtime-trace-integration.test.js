@@ -56,3 +56,11 @@ test('original editor readiness receives aggregate executed hooks but neither pr
  assert.equal(result.runtimeTrace.hooks.find(r=>r.stage==='notification.delivery').status,'not-observed');assert.doesNotMatch(JSON.stringify(result.runtimeTrace),/private fixture|traceId|spanId|refs|versions/);
  const invalid=structuredClone(input);invalid.hooks.find(r=>r.stage==='market.snapshot').completed=999;assert.equal(buildSystemReadiness({now,trace:invalid}).runtimeTrace.hooks.find(r=>r.stage==='market.snapshot').status,'not-observed');
 });
+
+test('H05 publication projection follows actual rebuildPool cold universe acquisition and not the periodic holding tick',()=>{
+ const pool=fn('rebuildPool'),tick=fn('tick');
+ assert.match(pool,/trace\.async\('task\.pool'/);
+ assert.match(pool,/if \(!S\.stocks\.length\) \{ setAllStocks\(await trace\.async\('market\.universe'/);
+ assert.match(pool,/trace\.sync\('candidate\.publish',span=>\{S\.candidatePool = picked;/);
+ assert.match(tick,/trace\.async\('market\.snapshot'/);assert.doesNotMatch(tick,/trace\.sync\('candidate\.publish'/);
+});
