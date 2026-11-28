@@ -235,3 +235,20 @@ G04.11 定向核对：原aeb552b0正式verify主TAP 8102项中的8099个不同Su
 后续组合1fb23d6c2d0ba2f35439ad4bf30aa36ccba0e649，树d12ced50c3e9ccc29ceee8be355e0903f36cf1ca：相对固定dev 4365个blob、32修改18新增0删除，原历史/归档不变。新增浏览器合同精确同步与#615已验工具直接复用；当前逐提交通过，主CI/双端/Windows运行中，不将8108冒充组合通过。浏览器源码尚未生成并核实新的已发布静态包，保留原发布者；完整依赖许可/漏洞/实际遥测与合法离线依赖、真实策略取舍、所有并行候选最终联合验证仍有条件缺口。
 
 原96项计数：G01 8绿4黄；G02 8绿4黄（.1/.2/.5/.6）；G03 16绿；G04 15绿1灰（.7）；G05 5绿11黄；G06 8绿4黄；G07 4绿8黄。总计64绿31黄1灰。未完成第二批全部，不合并、不发布、不改变策略运行资格。最终全量灰项归总管。
+
+
+## 第二批续验：构建产物对账、本地模型与供应链专项核查
+
+### 实际构建缺陷及修复
+- cc694647c02a1e5b528b420ca4b6cfee93743346 的 [PR CI 46150722716](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46150722716) verify-web job 140996574209：npm ci、Web实际构建和浏览器测试已运行，最终git diff --exit-code -- dist因V6_WEB/dist/assets/analysis.bundle.js不同失败，不能称整项Web CI通过。日志精确hunk为旧blob 797645ce0d1c128a97a8d6017cd0976feba57e3d → 新blob短ID e44f5f3，只有一个产物文件。
+- 逐字核对旧文件与完整CI差异中的删除行及未变第二行完全一致，提取实际构建新增行与原第二行、保留末尾换行；核对当时并行推进至e86ce7df3c52885f0d0386434994ab37070fcde8，相对cc694647未修改V6_WEB任何文件且无落后。未用不同分支构建物覆盖。创建树8187d36cf09f919e61e2d7bb586fcec2386ef6ba，产物86393字节，精确新blob e44f5f3e566efbb732be0a47de9d848ce9d1cfcd 与CI输出索引一致；原分支不强推，实际提交d13a7dab873ff7e4afb3f8fb8c279480189f1153。保留原构建命令及dist一致性门禁，不改UI、不发布。新[CI 46151013523](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46151013523) 上次实查queued，逐提交/双端/Windows运行中。G01.3/.4/.5、G02.1/.5/.6仍须新CI及其余语义复核，不提前签收。
+
+### 本地模型真实隔离运行与依赖核查
+- 以已验证Windows源码载荷中的实际V6_BO/tools/fit-market-models.py为原入口，git hash-object为9082aafbd351deda6ecf31bf271f9fd1efefbd54，当前d13a7dab同blob；requirements-models.txt fa718f1fba42c55b393f7624ae21d8a9c669cd9a 与可选requirements-models-optional.txt 1333cb6dee47ffc012b676619643186f0ab59979 保持原声明。原53个模型设计目录80ee7d39b4486614051ae2f3756b8ce662a8c8c9未改变（24设计已借鉴、13候选、16参考，登记的上游框架未安装/执行）；前述完整树无候选权重文件，现有五个本地算法为训练时产生的模型，不假设存在已批准权重或预训练文件。
+- 当前工作容器Python3.13.5，直接使用已安装真实scikit-learn1.8.0、LightGBM4.6.0、XGBoost3.1.3；不联网、不安装新包。以标准库importlib.metadata读取这三个库及其当前默认依赖NumPy2.3.5、SciPy1.17.0、joblib1.5.3、threadpoolctl3.6.0、nvidia-nccl-cu12 2.30.4，按packaging的实际平台marker（extra为空）解析，所核8个分发的当前非extra声明版本均满足。尤其XGBoost Linux声明NCCL，即使CPU模型也不能把该传递包忽略。
+- 使用安装RECORD的hash/size字段逐文件流式重算摘要，按8个分发顺序列出（已验哈希/无哈希）：962/627、17/10、57/49、903/410、1426/974、144/74、6/2、61/1，合计3576个带摘要记录全一致，缺失0、摘要不符0，读843266866字节；2147个无摘要记录不认证。RECORD为本地自述，不等于上游可信签名/原wheel哈希或整个系统无篡改。7个分发有许可文本文件记录；XGBoost此次已装RECORD中未见独立许可证文本（元数据宣称Apache-2.0），不得把元数据当再分发许可证明；NCCL声明LicenseRef-NVIDIA-Proprietary，后续合法离线分发须单独审查。未安装AKShare/efinance/BaoStock/easyquotation/mootdx/Streamlit；未核实际目标机SDK、全部包及漏洞数据库，不把这8个分发推广为全量。
+- 实际Linux libseccomp filter以EPERM禁止socket/connect/socketpair/sendto/sendmsg/sendmmsg；子进程先逐个核实AF_INET、AF_INET6、AF_UNIX的socket创建被拒，再用runpy执行原fit-market-models.py。输入为独立合成数值矩阵：rows=[[sin(i/7), (i%5)/5, i/100] for i in range(96)]；前80行训练、后16行推理，y=0.01*x0+0.003*x1-0.005*x2。OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1，五个模型ridge/extraTrees/histBoost/lightgbm/xgboost均返回16个有限预测数；实际完整运行两次，在内核网络限制下stdout逐字一致，SHA256 e83dfb44de0b1b22e7ac1e37bed57df14fb037ba413757cebf5a6c3c25eef69d。LightGBM有sklearn特征名称提示，两次均成功，未静默删日志。此为本地模型工程验证，不是实际策略收益、用户Windows设备、整个生产服务内核禁网或外部数据可用证明；没有更改现有模型权重。
+- 结合原aeb552b0精确CI的全仓托管模型/遥测门禁、实际完整服务隔离HTTP启动成功（仅测试夹具和原JS隔离门禁）、原本地四套策略源码及上述五模型真实内核禁网试验，已对核心已知大模型调用依赖作代码范围检查。未认证SDK隐式遥测和任意动态出站，不能推断全部生产功能在断网后正常。G05.2（本地模型/研究依赖清点，范围为当前源码及已核实际隔离环境）、G05.13（核心已知外部大模型API依赖代码核查）按本专项范围签收；G05.3/.4/.5/.6/.7/.8/.9/.10/.14和G06.2/.6/.7/.8仍待相应证据。
+- 原aeb552b0正式CI TAP7458—7461实际验证四套策略独立评估、版本/风险不一致不能改变资格、全部没有自动运行授权或自动淘汰；strategy-health-monitor.js 41ee5433a50f372963da5b1213f07b1e143e03fb 在当前头未改。G07.7（不赋予原四策略永久运行资格的设计/约束）专项验收，G07.8/.9仍需要真实绩效和保存淘汰依据，不能以人工复核机制冒充已验证有效或已淘汰。
+
+本轮新增3项有证据的绿色，G01 8绿4黄；G02 8绿4黄；G03 16绿；G04 15绿1灰；G05 7绿9黄（绿.1/.2/.11/.12/.13/.15/.16）；G06 8绿4黄；G07 5绿7黄（绿.1/.7/.10/.11/.12）；合计67绿28黄1灰，第二批尚未结束。新源码组合与全部静态产物的正式CI、真实依赖许可/SCA/全离线安装及SDK访问/四策略独立价值/最终集成仍未签收。只回退本次代码/产物或记录，不回退运行数据，不合并不发布。
