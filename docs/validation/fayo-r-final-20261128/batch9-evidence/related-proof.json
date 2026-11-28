@@ -1,0 +1,19 @@
+{
+  "referenceHead": "3c7a26e2679433f19b2045e4c6d0c57e249f517d",
+  "sha256": "9993006be2ea407cabcabab2ac9b313147b1d1f833fbb55f070c3a9d44b086b0",
+  "footer": [
+    "✔ invalid inputs never fetch and tampered raw bytes or public/symlink paths never publish (1.736852ms)",
+    "ℹ tests 103",
+    "ℹ suites 0",
+    "ℹ pass 103",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 1834.260448"
+  ],
+  "count": 103,
+  "fail": 0,
+  "scope": "original seven related suites; deterministic fixtures; not production/data/economic signoff",
+  "repositoryCodeChanged": false
+}
