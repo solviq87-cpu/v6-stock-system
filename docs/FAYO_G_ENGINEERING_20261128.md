@@ -68,3 +68,14 @@ Node22.16.0，原文件逐blob核对。TAP原5项与新增4项，修前6/9、修
 - 继续检查原树：4348个blob，无符号链接，4个应用范围；五个requirements清单及两份lock见上节，完整第三方依赖安装/许可证、漏洞、实际网络隔离、模型权重来源仍待，不移除合法行情服务、不添加第三方API。完整源码不能在本环境直接克隆，采用精确源blob本地隔离和远端CI证据。
 - G04.5—6 因上一精确候选正式关联及组合回归通过，记2项专项流程已验（新变更仍需新CI）。G05.5、G06.6 由灰转黄；G05.13保持黄（新增门禁但完整运行链/所有隐式依赖尚未证实）。其他状态不变：G01 0绿7黄5灰；G02 0/7/5；G03 13/0/3；G04 13/1/2；G05 0/8/8；G06 0/2/10；G07 1/2/9。共27绿27黄42灰；仅第一组专项流程，不代表生产签收。
 - 当前变更清单：scripts/resume-context.js（版本/续接）、V6_BO/tests/resume-context.test.js、V6_BO/scripts/verify-tap-completeness.js（测试完整性）、V6_BO/tests/tap-completeness.test.js、scripts/audit-no-openai-runtime.py（外部模型静态门禁）、V6_BO/tests/runtime-dependency-audit.test.js、HANDOFF.md、DEPLOYMENT.md、本专项台账。原业务文件不删不改。保持原PR #614独立候选，最终总管协调共享交接文档与#612，禁止本组擅自合并发布。回退仅撤销本次门禁及测试补丁，保留旧精确CI与历史，不回退业务状态。
+
+
+## 2026-11-28 第四批：开发优先，工程清点工具
+
+用户调整顺序：先完成G01—G07全部开发整改，再统一完整验收与逐项转绿。原96项编号及边界保留，不调整上一批27绿27黄42灰的历史验收统计，不用工具数量计算任务完成率。
+
+新增 scripts/audit-engineering-inventory.py（原有上游许可证清单及业务数据源目录保留，不替代）及 V6_BO/tests/engineering-inventory.test.js。工具绑定本地真实Git工作树及精确commit/tree，以批量只读对象读取去重，忽略脏文件，不安装依赖、不执行被扫描代码、不访问外部服务，不修改任何文件。支持同blob重复源码、同名待比较项、JS静态相对引用/未解析或多义引用、字面HTTP主机及来源路径（不输出URL凭据或查询参数）、npm manifest/lock声明一致性/完整性元数据/安装脚本/来源/许可证缺项、Python requirements直依赖及引用/条件/未锁定项、候选模型文件Git身份及扫描缺口。已归档资料、测试、vendor等排除于业务扫描范围；限制2MiB/文本、128MiB/去重文本和30000项，超限/非UTF8/不支持manifest明确登记。静态结果不是语义去重、实际不可达、联网/SDK动态端点、许可证法律认证、漏洞扫描、安装/模型权重验证或生产签收。留给G01/G02/G05/G06实际逐项处理。
+
+Node22.16.0/Python3.13.5/Git2.47.3隔离真实Git测试：python3 -m py_compile scripts/audit-engineering-inventory.py；node --check V6_BO/tests/engineering-inventory.test.js；node --test V6_BO/tests/engineering-inventory.test.js，5/5，0失败、0取消、0跳过。覆盖历史SHA不受脏文件/后续提交影响、重复/相对引用、lock差异/完整性/脚本/许可缺口、Python声明/模型文件/脱敏、不可读与超限。两个已测blob预期44954a2ec716a3d08530eecd20c7e9e062888b6a / e64af8ac1b23bffce139478ef64f58fdd10454fd。
+
+运行（有完整本地Git对象的环境）：python3 scripts/audit-engineering-inventory.py --ref HEAD。若使用明确历史SHA传40位/64位完整ID；报告绑定该SHA，不可冒充其他版本。当前本环境无法克隆完整仓库，尚未在完整工程实际运行此工具；需要以真实输出逐一消除未解释的重复、契约、依赖和外部访问缺口。不删业务代码、不改UI/发布/账户/交易，不新增第三方依赖，不宣称剩余任务开发已全部完成。新提交继续原PR #614、正式CI；回退仅撤销两个新增工程文件及本批交接记录。
