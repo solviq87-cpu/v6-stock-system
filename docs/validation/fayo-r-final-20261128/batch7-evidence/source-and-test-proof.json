@@ -1,0 +1,38 @@
+{
+  "parent": "8dc69f84df7eae7fada457355ff601b6a2952d9b",
+  "parentAssetModuleSha256": "b90a0df187247fa5a4058961fcc40316c964f736c5bf0059bbe97efc59ed430e",
+  "parentMethod": "Compile entire original module at its original file identity and actual dependency paths; no extracted/reimplemented parent algorithms.",
+  "consumerBefore": {
+    "tests": 8,
+    "pass": 0,
+    "fail": 8
+  },
+  "consumerAfter": {
+    "tests": 8,
+    "pass": 8,
+    "fail": 0
+  },
+  "relatedFileSets": {
+    "first": 46,
+    "secondNonoverlapping": 83,
+    "total": 129,
+    "newEightAlreadyIncluded": true
+  },
+  "syntheticDeclarationsOnly": true,
+  "productionOrValueAccepted": false,
+  "sourceAndTestSha256": {
+    "V6_BO/src/core/asset-transmission-review.js": "71e55a1e80faf7f3c7246eb5598480a91c3930a9cf9ff5dc29ebaafe7573b509",
+    "V6_BO/src/core/derivative-risk-research.js": "88f0c5121aa6b3d1e508131dca6c66f7cf7c1eeef5933d862ace9ae169cad1f0",
+    "V6_BO/src/core/public-market-context.js": "f8cca8b1148c0636986446ef3af7c99c33af077c21aadadb58c0663ec5c02c27",
+    "V6_BO/src/core/deep-research-workspace.js": "dedd62e87b510b256b24adf4dd3374ca9e12ecafdba55dfaf5d1556f66808fd1",
+    "V6_BO/src/server/deep-research-http.js": "25c53719b91bbfd5f1f7ce34c6669fc6b4a18bdf81933ed2039cbb8dd79685c9",
+    "V6_BO/src/server/research-workspace-job.js": "326e5c54dfc51c404a86d78551d424a3bbfd1d90813f9c53d5d38dcdbdc91508",
+    "V6_BO/public/nova/deep-research.js": "ccf169d91a06fc49eb00fb79e1cd351d1fcdd1129a0e72289e4ecfdbaf7f15a1",
+    "V6_BO/public/nova/event-research.mjs": "3133f55b18ef6aca58f8ffb50d5cc4fbf4757db681b75024c1dc9dd038b4b4c0",
+    "V6_BO/public/nova/research.js": "24e03755664299f5e3cb2a49982a7b86a6b812ffba5f06d18ce67d62edbb17bb",
+    "V6_BO/src/core/index-window-research.js": "227c9d71f0c28626514868e3147ef816ca13f19fa9c7a4ee7bb0d9016b853f00",
+    "V6_BO/tests/fayo-r-derivative-consumer.test.js": "d03ad3867f34b2f331180dd66c534e139e479a4ee3b391178379d8055e0826ec",
+    "V6_BO/tests/fixtures/conditional-derivatives.js": "46aef858771b044f422f4dcca5ea4d503df3156f213af3990dc8c29232325bc5",
+    "V6_BO/scripts/fayo-deep-research-browser-check.js": "ca54b46cea79d34525324402df0a8c7b54d6dbdd10f326e45b2a0f6e634c4f5b"
+  }
+}

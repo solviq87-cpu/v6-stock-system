@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: F28 existing private journal and deep module69 consume all four conditional calculations without account writes
+ok 1 - F28 existing private journal and deep module69 consume all four conditional calculations without account writes
+  ---
+  duration_ms: 131.513653
+  type: 'test'
+  ...
+# Subtest: F28 actual import receipt cannot be backdated by nested snapshot time or a late read
+ok 2 - F28 actual import receipt cannot be backdated by nested snapshot time or a late read
+  ---
+  duration_ms: 15.62741
+  type: 'test'
+  ...
+# Subtest: F28 mismatched provider, future snapshot and expired current declared usage never borrow a valid older result
+ok 3 - F28 mismatched provider, future snapshot and expired current declared usage never borrow a valid older result
+  ---
+  duration_ms: 36.216557
+  type: 'test'
+  ...
+# Subtest: F28 withdrawn and contradictory original revisions cannot resurrect prior imported calculations
+ok 4 - F28 withdrawn and contradictory original revisions cannot resurrect prior imported calculations
+  ---
+  duration_ms: 24.429241
+  type: 'test'
+  ...
+# Subtest: F28 stale or impossible source quotes retain original per-contract unknown and never become current risk
+ok 5 - F28 stale or impossible source quotes retain original per-contract unknown and never become current risk
+  ---
+  duration_ms: 6.908484
+  type: 'test'
+  ...
+# Subtest: F28 more than four active snapshots blocks the whole conditional batch rather than selecting advantageous reports
+ok 6 - F28 more than four active snapshots blocks the whole conditional batch rather than selecting advantageous reports
+  ---
+  duration_ms: 24.234843
+  type: 'test'
+  ...
+# Subtest: F28 normal empty research does not execute a derivative model or add a provider dependency
+ok 7 - F28 normal empty research does not execute a derivative model or add a provider dependency
+  ---
+  duration_ms: 0.394996
+  type: 'test'
+  ...
+# Subtest: F28 original editor authorization and idempotent journal request remain authoritative
+ok 8 - F28 original editor authorization and idempotent journal request remain authoritative
+  ---
+  duration_ms: 11.967368
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 353.991406
