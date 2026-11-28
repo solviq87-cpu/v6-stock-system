@@ -1,0 +1,60 @@
+{
+  "originalHead": "ec387042eaea5854e43780a6b2cdee068e20071d",
+  "run": 46190029328,
+  "job": 141118485891,
+  "originalFailure": "our HANDOFF edit removed original CURRENT_CHECKPOINT_END marker",
+  "nativeSummary": [
+    "2026-11-28T21:13:19.4806537Z # tests 8987",
+    "2026-11-28T21:13:19.4806681Z # pass 8986",
+    "2026-11-28T21:13:19.4806748Z # fail 1",
+    "2026-11-28T21:13:19.4806815Z # cancelled 0",
+    "2026-11-28T21:13:19.4806883Z # skipped 0"
+  ],
+  "failureExcerpt": [
+    "2026-11-28T21:12:15.1627415Z # Subtest: the checked-in handoff has a usable current checkpoint",
+    "2026-11-28T21:12:15.1627960Z not ok 7136 - the checked-in handoff has a usable current checkpoint",
+    "2026-11-28T21:12:15.1628314Z   ---",
+    "2026-11-28T21:12:15.1628527Z   duration_ms: 1.837183",
+    "2026-11-28T21:12:15.1628763Z   type: 'test'",
+    "2026-11-28T21:12:15.1629273Z   location: '/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/resume-context.test.js:7:1'",
+    "2026-11-28T21:12:15.1629828Z   failureType: 'testCodeFailure'",
+    "2026-11-28T21:12:15.1630390Z   error: 'HANDOFF.md 必须包含唯一的当前检查点；请修复标记，不回退读取整个历史。'",
+    "2026-11-28T21:12:15.1630707Z   code: 'ERR_TEST_FAILURE'",
+    "2026-11-28T21:12:15.1630957Z   stack: |-",
+    "2026-11-28T21:12:15.1631447Z     checkpoint (/home/runner/work/v6-stock-system/v6-stock-system/scripts/resume-context.js:13:11)",
+    "2026-11-28T21:12:15.1632322Z     TestContext.<anonymous> (/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/resume-context.test.js:9:13)",
+    "2026-11-28T21:12:15.1632933Z     Test.runInAsyncScope (node:async_hooks:214:14)",
+    "2026-11-28T21:12:15.1633348Z     Test.run (node:internal/test_runner/test:1047:25)",
+    "2026-11-28T21:12:15.1633729Z     Test.start (node:internal/test_runner/test:944:17)",
+    "2026-11-28T21:12:15.1634204Z     startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)",
+    "2026-11-28T21:12:15.1634592Z   ...",
+    "2026-11-28T21:12:15.1635077Z # Subtest: resume reads only one bounded current checkpoint, excluding historical payloads",
+    "2026-11-28T21:12:15.1635947Z ok 7137 - resume reads only one bounded current checkpoint, excluding historical payloads",
+    "2026-11-28T21:12:15.1636588Z   ---",
+    "2026-11-28T21:12:15.1636815Z   duration_ms: 0.404556",
+    "2026-11-28T21:12:15.1637057Z   type: 'test'",
+    "2026-11-28T21:12:15.1637267Z   ..."
+  ],
+  "fullDecodedLogLocal": "/workspace/fayo-r-evidence-20261128/batch9-preflight/ci-ec387-push-failed.log",
+  "fullDecodedLogSha256": "dc20179bd72d31b67b290727f9b15ddc61b7afcc9e844df486c6bffa70f38b6e",
+  "fullLogEncodingNote": "decoded GitHub log text preserved with LF lines; not a raw transport archive digest",
+  "localOriginalTests": [
+    {
+      "name": "resume-before.log",
+      "encoding": "base64(gzip)",
+      "sha256": "68ac381451de9e5856ffc148398f05c92c4ff1c5038b12f0f02029a3f382d07b",
+      "bytes": 1251,
+      "data": "H4sIAAAAAAACA61TS08UQRC+76+oIyTu7M7se2JMFhXxIgeM100z08M0O9s96e4R5rYhoDEBMRE5CPER9aIJGGMiBAz/BXd4nPgL1swi4oKPg3vYrq7H931V1bO/vgrap+D41GlTN884+IS7wvPwVEAgUmQywHgkJeW6nxcKhuZQySiaplWvdNRwbn99BSRVUYfiQVwFggcx/lGYFBF3qXsJwhWgs04QuYxPgc+UFpI5JICQxIFIIYZMo1St1OvWAIHyxQxKc3SE2YFIaybGmoCywWVSx6A00RRmmPZFhIQBYZ2UQ9KOQP99KpmHTJoJDkOVsmHWG41y7UIX09TRSMMh4iFJhwOhFKkTGFfMpf2QpAGSuXCLaZgRsq0lpai8YRSL1VqjPoCaDUOhTBUGJKY/BHssoOpMsEdYkOr1hMQFBEROURASx0RkfI6jWjasslky+xzz26CpQsGVzFYRwysUs0tIlIJyZqbYYGamQ7hDgwBF9LNUm4Xh2U0LV5yabiSzYbU6CiyzZNQqtWrdymFfq2daM247l0tPIBruVVsj44XMW+j3nncE13RWG6nTmFZ2zTYziP/x/ABuSimkDWPNOzfGR0eNjgvJ3sLx651kcSF58iFZ2extdQ+fzydfnyaPlg7edA9evjuc2z7ZXTva/NLb20jeLh28eni08fFkd7G3tZSsvTjudo82d5Ll1YNnn3tb75PHD5LlT9+6c8iV/sivYgrpXhS+E1rwSCzyMu/hvoKCciQLL84A2zdLtmkO/0S7i2O5fhq+SrjgcUdE6trvof9hxA1kGaAwZMRv86aKuTPhiBDfERcutUnqaPlCtJVtWbia8iV1p7nYMJWpgpSmhX5OZWZjVdGyrcpgKX6PUv+92Kpatlk7V5zVTUSTabjpYd2IEFppScI/gflEcqqUXarXMrjvs1W3VOMEAAA="
+    },
+    {
+      "name": "resume-after.log",
+      "encoding": "base64(gzip)",
+      "sha256": "6a24836f882dab4f89ea7327d8c9d02793b49b64192f23bc3243c35755fb8d95",
+      "bytes": 569,
+      "data": "H4sIAAAAAAACA22QTVLDMAyF95xCyzIDmaZpmnTJCvYcgHFjhYg6VsayKdlzBJZchOv0JCj9GwbY2JJsv/f57T8/IHYITYfNFu0teeiMt9y2ugsYSGI2Ts9TCOjj8d7ApOWsyOb5sl72cn21V5mAknrUzVgB9m7UBWHDyVu0/wjcAL41Llnyz9CRRA7UGAeDGR1PErM8K4pyVa5+GUjHOyVrYtLbjqc3jw93oNRgKcQRJJqIsKPYcVJDZ6ifPAL2rPNXDNSqUyT2MFvmWVnV1Wr95xcv2ES18ZD8YKZsYAg8DYG8kMXjUUCnZhbuKcKOwzYGRCWvs7yqqnXxS/UQhiimDM6MeAZuyaFcgFtDbuJtOWj+zoRnBA4akwnjD4/lOqvXi/wI/v4FEUV5y0MtibSF+aEZjJznk/Rp2hjfoHPKcOxlS8Nw6SJbPpU2hUNWT73AIi+zstB/1VffZDaWjDkCAAA="
+    }
+  ],
+  "fix": "restore original end marker, no parser or test edits",
+  "after": "original 5/5 and npm run context:resume succeeded; final exact CI pending",
+  "notProductionRegression": true
+}
