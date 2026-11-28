@@ -82,6 +82,27 @@ FORBIDDEN_PATTERNS.extend([
      "Python hosted model SDK import"),
     (re.compile(r"(?:^|\n)\s*from\s+google\s+import\s+(?:generativeai|genai)\b", re.I), "Python hosted model SDK import"),
 ])
+# Reject explicit third-party tracking integrations, not local health metrics,
+# ordinary financial feeds, or the existing explicitly configured backup SDK.
+TELEMETRY_SDK = (
+    r"(?:@sentry/[\w.-]+|@segment/analytics[\w.-]*|@amplitude/analytics[\w.-]*|"
+    r"posthog-js|posthog-node|mixpanel-browser|mixpanel|sentry[-_]sdk|posthog|"
+    r"amplitude[-_]analytics|analytics[-_]python|rollbar)"
+)
+FORBIDDEN_PATTERNS.extend([
+    (re.compile(r"(?<![\w.-])(?:(?:[a-z0-9-]+\.)*ingest(?:\.[a-z0-9-]+)?\.sentry\.io|"
+                r"(?:[a-z0-9-]+\.)*google-analytics\.com|(?:[a-z0-9-]+\.)*googletagmanager\.com|"
+                r"(?:[a-z0-9-]+\.)*i\.posthog\.com|app\.posthog\.com|api(?:-eu)?\.mixpanel\.com|"
+                r"api\.segment\.io|cdn\.segment\.com|api2\.amplitude\.com|api\.eu\.amplitude\.com|"
+                r"api\.rollbar\.com)(?![\w.-])", re.I), "third-party telemetry host"),
+    (re.compile(r"(?:from\s+|import\s*|require\s*\(\s*|import\s*\(\s*)['\"]" + TELEMETRY_SDK + r"(?:/[^'\"]*)?['\"]", re.I),
+     "third-party telemetry SDK/module import"),
+    (re.compile(r"['\"](?:(?:node_modules/(?:@[\w.-]+/)?[\w.-]+/)*node_modules/)?" + TELEMETRY_SDK + r"['\"]\s*:", re.I),
+     "third-party telemetry package dependency"),
+    (re.compile(r"\bsendBeacon\s*\(\s*['\"`](?:https?:)?//", re.I), "unreviewed absolute browser beacon"),
+])
+TELEMETRY_REQUIREMENT = re.compile(r"^\s*" + TELEMETRY_SDK + r"(?=\s*(?:\[|[<>=!~;@#]|$))", re.I)
+TELEMETRY_TOML = re.compile(r"['\"]" + TELEMETRY_SDK + r"(?=\s*(?:\[|[<>=!~;@]|['\"]))|^\s*" + TELEMETRY_SDK + r"\s*=", re.I | re.M)
 REQUIREMENTS_NAME = re.compile(r"(?:requirements|constraints)(?:[-_.][\w.-]+)?\.txt", re.I)
 REQUIREMENT_SDK = re.compile(r"^\s*" + CLOUD_SDK + r"(?=\s*(?:\[|[<>=!~;@#]|$))", re.I)
 TOML_SDK = re.compile(r"['\"]" + CLOUD_SDK + r"(?=\s*(?:\[|[<>=!~;@]|['\"]))|^\s*" + CLOUD_SDK + r"\s*=", re.I | re.M)
@@ -89,12 +110,18 @@ TOML_SDK = re.compile(r"['\"]" + CLOUD_SDK + r"(?=\s*(?:\[|[<>=!~;@]|['\"]))|^\s
 
 def manifest_indicators(path: str, text: str) -> list[str]:
     name = Path(path).name.lower()
+    findings = []
     if REQUIREMENTS_NAME.fullmatch(name):
         if any(REQUIREMENT_SDK.match(line) for line in text.splitlines()):
-            return ["hosted model Python requirement"]
-    if name in {"pyproject.toml", "pipfile", "poetry.lock", "uv.lock"} and TOML_SDK.search(text):
-        return ["hosted model Python manifest dependency"]
-    return []
+            findings.append("hosted model Python requirement")
+        if any(TELEMETRY_REQUIREMENT.match(line) for line in text.splitlines()):
+            findings.append("third-party telemetry Python requirement")
+    if name in {"pyproject.toml", "pipfile", "poetry.lock", "uv.lock"}:
+        if TOML_SDK.search(text):
+            findings.append("hosted model Python manifest dependency")
+        if TELEMETRY_TOML.search(text):
+            findings.append("third-party telemetry Python manifest dependency")
+    return findings
 
 
 def python_import_indicators(path: str, text: str) -> list[str]:
@@ -110,13 +137,19 @@ def python_import_indicators(path: str, text: str) -> list[str]:
         return (module.split(".")[0] in {"openai", "anthropic", "dashscope", "zhipuai"}
                 or module == "google.genai" or module.startswith("google.genai.")
                 or module == "google.generativeai" or module.startswith("google.generativeai."))
+    modules = set()
     for node in ast.walk(tree):
-        if isinstance(node, ast.Import) and any(hosted(alias.name) for alias in node.names):
-            return ["Python hosted model SDK import"]
+        if isinstance(node, ast.Import):
+            modules.update(alias.name for alias in node.names)
         if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-            if hosted(node.module) or any(hosted(node.module + "." + alias.name) for alias in node.names):
-                return ["Python hosted model SDK import"]
-    return []
+            modules.add(node.module)
+            modules.update(node.module + "." + alias.name for alias in node.names)
+    findings = []
+    if any(hosted(module) for module in modules):
+        findings.append("Python hosted model SDK import")
+    if any(module.split(".")[0] in {"sentry_sdk", "posthog", "mixpanel", "amplitude", "rollbar"} for module in modules):
+        findings.append("third-party telemetry Python SDK import")
+    return findings
 
 
 NETWORK_URL = re.compile(r"^(?:https?:)?//", re.I)
@@ -238,13 +271,13 @@ def main() -> int:
             violations.append(f"{path}: {label}")
 
     if violations:
-        print("Forbidden hosted-model runtime indicator, external page resource or unreadable runtime file detected:", file=sys.stderr)
+        print("Forbidden hosted-model/third-party telemetry runtime indicator, external page resource or unreadable runtime file detected:", file=sys.stderr)
         for item in sorted(set(violations)):
             print(f" - {item}", file=sys.stderr)
         return 1
 
     print(
-        "PASS: no configured hosted-model runtime indicators or external page resources found in inspected files. "
+        "PASS: no configured hosted-model/third-party telemetry runtime indicators or external page resources found in inspected files. "
         "Static scan only; not proof of all runtime network behavior."
     )
     return 0

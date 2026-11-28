@@ -71,14 +71,16 @@ function fromCloudRow(r) {
   return rec;
 }
 
+// SDK error bodies and push titles may contain private records or credentials.
+// Keep fixed operation diagnostics only; backup payload and local fallback are unchanged.
 // 异步写入云端（不阻塞、失败降级）
 async function savePushLogToCloud(rec) {
   try {
     const { error } = await getCloud().database.from('pushlog').insert(toCloudRow(rec));
-    if (error) console.error('[cloud-pushlog] 写入失败:', error.message || error);
-    else console.log('[cloud-pushlog] 写入成功:', rec.title);
+    if (error) console.error('[cloud-pushlog] 写入失败（已降级到本地）');
+    else console.log('[cloud-pushlog] 写入成功');
   } catch (e) {
-    console.error('[cloud-pushlog] 写入异常（已降级到本地）:', e && e.message);
+    console.error('[cloud-pushlog] 写入异常（已降级到本地）');
   }
 }
 
@@ -93,14 +95,14 @@ async function loadPushLogFromCloud(days = 14) {
       .order('ts', { ascending: false })
       .limit(5000);
     if (error) {
-      console.error('[cloud-pushlog] 加载失败:', error.message || error);
+      console.error('[cloud-pushlog] 加载失败（已降级到本地）');
       return [];
     }
     if (!Array.isArray(data)) return [];
     console.log('[cloud-pushlog] 从云端加载 ' + data.length + ' 条记录');
     return data.map(fromCloudRow);
   } catch (e) {
-    console.error('[cloud-pushlog] 加载异常（已降级到本地）:', e && e.message);
+    console.error('[cloud-pushlog] 加载异常（已降级到本地）');
     return [];
   }
 }
@@ -112,9 +114,9 @@ async function syncPushLogToCloud(records) {
     const rows = records.map(toCloudRow);
     // upsert 依据表上的 UNIQUE(ds, ts, status, title) 约束
     const { error } = await getCloud().database.from('pushlog').upsert(rows, { onConflict: 'ds,ts,status,title' });
-    if (error) console.error('[cloud-pushlog] 批量同步失败:', error.message || error);
+    if (error) console.error('[cloud-pushlog] 批量同步失败');
   } catch (e) {
-    console.error('[cloud-pushlog] 批量同步异常:', e && e.message);
+    console.error('[cloud-pushlog] 批量同步异常');
   }
 }
 

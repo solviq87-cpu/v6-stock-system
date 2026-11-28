@@ -162,3 +162,16 @@ Node22.16.0本地精确原blob隔离对比：新增cached-kline-contract-reuse.t
 ### 总管冲突、回退和交付
 
 原四个共享不同blob：HANDOFF.md、DEPLOYMENT.md、V6_BO/server.js、scripts/audit-no-openai-runtime.py。保留F双方记录；server仅移植G已记录的坏K线行拒绝，scanner保留F页面资源检查和G托管模型/manifest增强，不整体覆盖。离线安装脚本和README在本提交改为F相同blob，消除重复接口；新增离线测试保留。原决策model核心与F父一致。公共日期先于K线、报价和学习消费者；bounded-evidence-json先于三个CLI；批准缓存先于排序消费；所有回归保留。历史27项证据仅对应原SHA；执行本PR最新原CI后由总管复验。回退按独立补丁及共享文件局部移除，不回退原账户、策略历史或数据卷。
+
+
+## 2026-11-28：第一组最后4个灰色任务的定向整改
+
+G05.6、G07.7—9 均取得实质代码和专项验证证据，先转入待完整验收。原96项编号保留，27绿、68黄、1灰；唯一灰色G04.7由总管在最终集成阶段完成，不能在本组单独签收。黄色是已处理并有局部证据，不等于全部验收。
+
+- G05.6：复用原 scripts/audit-no-openai-runtime.py，在现有运行范围内拦截明确的第三方追踪服务域名、JS/Python SDK导入、嵌套依赖/requirements/锁定声明和未审核的绝对地址sendBeacon；仍允许本地诊断、普通行情接口、原显式配置的可选云备份及本地追踪规范。仅输出路径与规则名称，不回显凭据或URL。真实Git/Python隔离反例修前1/2、修后2/2。静态规则不能证明任意间接SDK或动态网络流量无外传。
+- 核查实际 V6_BO/cloud.js：可选WorkBuddy SDK在显式配置后加载；原SDK错误文本和成功标题可能泄露私密记录或凭据。改用固定操作日志，保留原插入/批量同步/读取/本地降级和备份数据格式，不改账户或发布接口。隔离SDK调用回执修前1/3、修后3/3。原备份仍可能传输已配置的推送内容；未检查实际云端ACL、真实SDK包代码/遥测、用户节点网络或云端历史数据，禁止把日志修复当作全链隐私认证。不得未经授权向云端传送私人数据，实际出站路径由总管及现场复验。
+- G07.7—9：复用四套策略原 strategy-health-monitor.js、原独立模拟组合版本归因及滚动诊断。在既有 unified-strategy-project.js 消费入口不新增第二套权威接口。缺失风险指标、数据质量与历史指纹不一致、评估器/账户归因不一致时，禁止据此判定可比较或正常有效；每套策略输出独立研究复核状态、原数据/信号证据指纹、评估器版本、窗口门限、阻塞原因和可复算复核摘要指纹。有可比纸面证据才允许提出人工风险或衰减复核；始终禁止自动淘汰、授权、实盘或修改生产权重，保留既有历史。原版0/4、新版4/4（新复核契约及异常反例）。没有真实完整的独立样本外与持续运行证据，不能宣称任何具体策略已被证明无效、已经替换或具有实盘资格。
+
+验证：本地 Node22.16.0/Python3.13.5/Git2.47.3，三原始源blob精确核对；策略测试仅将原独立归因模块的SYSTEMS常量作隔离依赖夹具，其余实际执行策略健康代码；云端SDK替身与VM捕获日志，不访问任何真实云；遥测扫描使用真实临时Git仓库及Python进程。新三组组合9/9、0失败0取消0跳过，语法检查通过。六个已测Git blob与待提交树逐一一致：strategy-health-monitor.js 41ee5433a50f372963da5b1213f07b1e143e03fb，cloud.js caa4bf87e7fda20267115cd75180e286485eab2a，audit-no-openai-runtime.py dbc646d7947cb1ec2921ab2786d870d29ce87d0d，strategy-governance-review.test.js 250ede82b3fa89ddd3c4627d5c3355a55cc4dd7f，cloud-pushlog-log-privacy.test.js 3c00b6a9e9eea44a8d3af914cdc773de81567d6d，runtime-telemetry-audit.test.js 5f6925f44df74f4f5d187cf9a0280ab7c896de7f。执行 node --test V6_BO/tests/strategy-governance-review.test.js V6_BO/tests/cloud-pushlog-log-privacy.test.js V6_BO/tests/runtime-telemetry-audit.test.js。新SHA全量CI尚待，不宣称通过。未改变四套策略的正式运行状态、实际交易、历史档案、UI、部署或依赖；未合并。
+
+最新分轴：G01 0绿12黄；G02 0绿12黄；G03 13绿3黄；G04 13绿2黄1灰（7）；G05 0绿16黄；G06 0绿12黄；G07 1绿11黄。合计27绿68黄1灰。第一组自身已无未取得实质处理证据的灰项，剩余集中逐项验收及真实证据补齐，不提前转绿。总管集成时保留前述F共享文件冲突处理方案，新增健康及云日志模块父blob与F固定候选一致；原静态门禁仍需合并双方规则而非覆盖。回退仅撤本批六文件的局部增量，不回退业务状态或已有历史。
