@@ -65,10 +65,10 @@ function projectApprovedFactors(report,{signalDay,targetDay,now,loadedAt=now}={}
   return result;
 }
 
-function createApprovedFactorCache({clock=Date.now,isPrimary,enabled,session,calendar,readResearch,inputRevision}={}){
-  if([clock,isPrimary,enabled,session,readResearch].some(fn=>typeof fn!=='function')||typeof calendar?.isOpen!=='function'||inputRevision!==undefined&&typeof inputRevision!=='function')
+function createApprovedFactorCache({clock=Date.now,isPrimary,enabled,session,calendar,readResearch,inputRevision,getAuthorityVersion=()=>0}={}){
+  if([clock,isPrimary,enabled,session,readResearch,getAuthorityVersion].some(fn=>typeof fn!=='function')||typeof calendar?.isOpen!=='function'||inputRevision!==undefined&&typeof inputRevision!=='function')
     throw Error('获批因子投影缺少原只读接口');
-  let cached=null,busy=false,nextAt=0,lastError=null,generation=0,revision=null;
+  let cached=null,busy=false,nextAt=0,lastError=null,generation=0,revision=null,authorityRevision=null;
   // An observed permission loss invalidates both cached and in-flight evidence.
   // A later re-enable must obtain a fresh read, never resurrect the old cache.
   function invalidate(){cached=null;nextAt=0;generation++;}
@@ -76,15 +76,19 @@ function createApprovedFactorCache({clock=Date.now,isPrimary,enabled,session,cal
     try{
       // Bracket the existing role/config checks with the same input identity.
       // A source revision during a read fences both a cached result and an in-flight result.
-      const before=inputRevision?.();
+      const before=inputRevision?.(),authority=getAuthorityVersion();
       if(isPrimary()!==true||enabled()!==true)throw Error();
+      // A restored role must not revive a cached or pending result even if
+      // neither the research archive nor its model configuration changed.
+      if(authority!==getAuthorityVersion())throw Error();
+      if(authorityRevision!==authority){invalidate();authorityRevision=authority;}
       if(inputRevision){
         const after=inputRevision();
         if(typeof before!=='string'||!before||before.length>1024||before!==after)throw Error();
         if(revision!==after){invalidate();revision=after;}
       }
       return true;
-    }catch{revision=null;invalidate();return false;}
+    }catch{revision=null;authorityRevision=null;invalidate();return false;}
   }
   function current(now){if(!time(now)||cached&&cached.loadedAt>now){invalidate();return false;}if(cached&&now-cached.loadedAt>TTL)cached=null;return !!cached;}
   function read({day}={}){

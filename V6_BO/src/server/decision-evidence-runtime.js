@@ -19,9 +19,9 @@ function selectActivePlans(plans,book,day){
     (plan.intendedDate===day||plan.intendedDate<day&&heldPlans.has(plan.code+'/'+plan.id)));
 }
 // The scheduler observes frozen research plans. It has no order mutation API.
-function createDecisionEvidenceRuntime({clock=Date.now,isPrimary,canReadArchive=isPrimary,session,readArchive,readContext,
+function createDecisionEvidenceRuntime({clock=Date.now,isPrimary,canReadArchive=isPrimary,getAuthorityVersion=()=>0,session,readArchive,readContext,
   observe,store,privateReady,sendPrivate,historyDay,historySymbols,collectHistory,trace=runtimeTrace}) {
-  let plans=[],loadedAt=0,epoch=0,observing=false,collecting=false,historyKey='',attempts=0,nextHistoryAt=0;
+  let plans=[],loadedAt=0,loadedAuthority=null,epoch=0,observing=false,collecting=false,historyKey='',attempts=0,nextHistoryAt=0;
   const state={status:'waiting',lastObservedAt:null,lastAttemptAt:null,lastSuccessAt:null,lastCompletedAt:null,attemptSequence:0,completedSequence:null,planCount:0,activePlanCount:0,lastError:null,
     history:{status:typeof collectHistory==='function'?'waiting':'delegated',owner:typeof collectHistory==='function'?'legacy-optional':'decision-center-background',day:null,attempts:0}};
   const status=()=>({...state,running:observing,history:{...state.history},privateChannel:privateReady()?'configured':'unconfigured',
@@ -31,19 +31,21 @@ function createDecisionEvidenceRuntime({clock=Date.now,isPrimary,canReadArchive=
     if(observing||!isPrimary())return status();
     const initial=session(clock());
     if(!initial.continuous)return status();
+    // Role restoration cannot revive work that crossed the original revoke.
+    const tickAuthority=getAuthorityVersion();
     observing=true;state.lastAttemptAt=clock();const tickEpoch=epoch,attempt=++state.attemptSequence;
     await trace.async('task.decision-evidence',async root=>{
     try{
-      if(!loadedAt||clock()<loadedAt||clock()-loadedAt>=60000){
+      if(!loadedAt||loadedAuthority!==tickAuthority||clock()<loadedAt||clock()-loadedAt>=60000){
         const version=epoch,archive=await readArchive();
-        if(!isPrimary()||version!==epoch){root.mark('blocked','BUSINESS_REJECTED');return status();}
+        if(!isPrimary()||version!==epoch||tickAuthority!==getAuthorityVersion()){root.mark('blocked','BUSINESS_REJECTED');return status();}
         if(!archive?.ok||!Array.isArray(archive.state?.plans))throw Error('冻结计划档案尚未读取');
         plans=archive.state.plans.filter(p=>p.decisionAuthority==='fayo-decision-center');
-        loadedAt=clock();state.planCount=plans.length;
+        loadedAt=clock();loadedAuthority=tickAuthority;state.planCount=plans.length;
       }
       if(!plans.length){root.mark('skipped','NO_CANDIDATE');state.status='no-plans';state.activePlanCount=0;state.lastError=null;return status();}
       const context=await trace.async('risk.plan-context',()=>readContext(plans)),now=clock(),current=session(now);
-      if(tickEpoch!==epoch||!isPrimary()||!current.continuous||current.day!==initial.day){root.mark('blocked','BUSINESS_REJECTED');return status();}
+      if(tickEpoch!==epoch||tickAuthority!==getAuthorityVersion()||!isPrimary()||!current.continuous||current.day!==initial.day){root.mark('blocked','BUSINESS_REJECTED');return status();}
       const observedAt=context.now??now;
       if(!Number.isSafeInteger(observedAt)||observedAt>now||now-observedAt>15000)throw Error('原报价观察上下文已过期');
       const activePlans=selectActivePlans(plans,context.book,current.day);
@@ -55,7 +57,7 @@ function createDecisionEvidenceRuntime({clock=Date.now,isPrimary,canReadArchive=
         return value;
       });
       const beforePersist=session(clock());
-      if(tickEpoch!==epoch||!isPrimary()||!beforePersist.continuous||beforePersist.day!==initial.day){root.mark('blocked','BUSINESS_REJECTED');return status();}
+      if(tickEpoch!==epoch||tickAuthority!==getAuthorityVersion()||!isPrimary()||!beforePersist.continuous||beforePersist.day!==initial.day){root.mark('blocked','BUSINESS_REJECTED');return status();}
       const committed=await trace.async('risk.plan-persist',()=>store.append({records:result.records,alerts:result.alerts,now:observedAt}));
       // A returned callback alone is not proof that the original archive
       // accepted every observation. Count newly persisted and exact duplicates.
@@ -64,7 +66,7 @@ function createDecisionEvidenceRuntime({clock=Date.now,isPrimary,canReadArchive=
         committed.added+committed.duplicate===result.records.length&&Array.isArray(committed.alerts);
       if(!validReceipt){root.mark('unknown','SOURCE_UNAVAILABLE');state.status='observation-receipt-unverified';return status();}
       const completedAt=clock(),completedSession=session(completedAt);
-      if(tickEpoch!==epoch||!isPrimary()||!completedSession.continuous||completedSession.day!==initial.day||
+      if(tickEpoch!==epoch||tickAuthority!==getAuthorityVersion()||!isPrimary()||!completedSession.continuous||completedSession.day!==initial.day||
          !Number.isSafeInteger(completedAt)||completedAt<state.lastAttemptAt||completedAt<observedAt){
         root.mark('blocked','BUSINESS_REJECTED');state.status='observation-receipt-unverified';return status();
       }
@@ -76,7 +78,7 @@ function createDecisionEvidenceRuntime({clock=Date.now,isPrimary,canReadArchive=
         // Dedupe is committed before dispatch. Never replay an old condition
         // after restart, a missing webhook, a role change or an uncertain send.
         const dispatchAt=clock(),dispatchSession=session(dispatchAt);
-        if(tickEpoch!==epoch||!isPrimary()||!privateReady()||!Number.isSafeInteger(alert?.quoteAt)||
+        if(tickEpoch!==epoch||tickAuthority!==getAuthorityVersion()||!isPrimary()||!privateReady()||!Number.isSafeInteger(alert?.quoteAt)||
            alert.quoteAt<=0||alert.quoteAt>dispatchAt||dispatchAt-alert.quoteAt>15000)continue;
         if(dispatchSession.day!==initial.day||dispatchSession.day!==alert.day||!dispatchSession.continuous)continue;
         try{await trace.async('notification.dispatch',async span=>{
@@ -122,11 +124,11 @@ function createDecisionEvidenceRuntime({clock=Date.now,isPrimary,canReadArchive=
     if(reviewing)return {status:'busy',reason:'已有计划复核进行中，请稍后再读',original:null,current:null,
       checkedAt:clock(),canTrade:false,accountMutated:false};
     reviewing=true;
-    const version=epoch;
+    const version=epoch,authority=getAuthorityVersion();
     try {
       return await require('../core/paper-plan-notice-review').reviewPlanNotice(ref,{clock,session,store,readArchive,readContext,
         canRead:()=>canReadArchive() && authorized(),
-        available:()=>epoch===version && isPrimary() && authorized()});
+        available:()=>epoch===version && getAuthorityVersion()===authority && isPrimary() && authorized()});
     } finally { reviewing=false; }
   }
   return {tick,tickHistory,status,invalidate,reviewNotice};
