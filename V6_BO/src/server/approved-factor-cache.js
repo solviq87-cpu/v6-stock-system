@@ -18,6 +18,7 @@ function projectApprovedFactors(report,{signalDay,targetDay,now,loadedAt=now}={}
     note:'原交易日 t 的已批准因子只用于相邻 t+1 候选排序；共振仍优先，缺可比分数时保留原精选排序。'};
   const approvedAt=instant(source?.approvedAt),trainCutoff=instant(source?.trainCutoff);
   if(!time(now)||!time(loadedAt)||loadedAt>now||report?.authority!=='fayo-intelligence-research'||report.day!==signalDay||source?.day!==signalDay||
+     source?.status!=='ready'||source?.modelEvidenceReview?.status==='requires-revalidation'||
      source?.factorSchema!==SCHEMA||!time(source.asOf)||source.asOf>now||source.asOf>loadedAt||
      !Number.isSafeInteger(source.modelVersion)||source.modelVersion<1||!hash(source.modelFingerprint)||
      !time(approvedAt)||approvedAt>source.asOf||!time(trainCutoff)||trainCutoff>approvedAt||

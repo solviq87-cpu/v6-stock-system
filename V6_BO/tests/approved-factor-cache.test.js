@@ -94,3 +94,31 @@ test('repeated malformed observation rows do not crash or manufacture approved s
  const r=report();r.factors.approvedScoring.rows.push(null,null,{},undefined);
  assert.equal(project(r).rows.length,2);
 });
+
+
+test('a withdrawn or explicitly not-ready upstream report cannot publish stale approved rows',()=>{
+ const r=report();r.factors.approvedScoring.status='requires-source-revalidation';
+ assert.equal(project(r).rows.length,0);
+ const contradictory=report();contradictory.factors.approvedScoring.modelEvidenceReview={status:'requires-revalidation'};
+ assert.equal(project(contradictory).rows.length,0);
+ const missing=report();missing.factors.approvedScoring.status='missing-current-observations';
+ assert.equal(project(missing).rows.length,0);
+ assert.equal(project(report()).rows.length,2);
+});
+
+test('an unavailable or revoked factor projection clears prior ranking metadata without changing the source rows',async()=>{
+ const {rankDecisionCandidates}=await import('../src/core/decision-model.mjs');
+ const rows=[{code:'600000',score:90,resonanceScore:1},{code:'600001',score:80,resonanceScore:1}];
+ const ranked=rankDecisionCandidates(rows,project(report()),{day:targetDay,now});
+ assert.deepEqual(ranked.map(x=>x.code),['600001','600000']);
+ assert.ok(ranked.every(x=>x.factorRanking.rankingApplied));
+ assert.ok(rows.every(x=>!Object.hasOwn(x,'factorRanking')));
+ const fallback=rankDecisionCandidates(ranked,{status:'requires-source-revalidation'},{day:targetDay,now});
+ assert.deepEqual(fallback.map(x=>x.code),['600000','600001']);
+ assert.ok(fallback.every(x=>!Object.hasOwn(x,'factorRanking')));
+ assert.ok(ranked.every(x=>x.factorRanking.rankingApplied));
+ const bad=project(report());bad.rows[0].canTrade=true;bad.rows[1].canTrade=true;
+ const denied=rankDecisionCandidates(ranked,bad,{day:targetDay,now});
+ assert.deepEqual(denied.map(x=>x.code),['600000','600001']);
+ assert.ok(denied.every(x=>!Object.hasOwn(x,'factorRanking')));
+});
