@@ -1,0 +1,63 @@
+{
+  "parentMergedHead": "fc9fe93d1f0cc012ffdc51f9bd39ab23a994ec56",
+  "priorDocsCommit": "75a06fc",
+  "taskIds": [
+    "F37.1",
+    "F37.2",
+    "F37.3",
+    "F37.4",
+    "F48.1",
+    "F48.2",
+    "F48.3",
+    "F48.4"
+  ],
+  "runtimeCodeUnchanged": true,
+  "originalRelatedTests": {
+    "pass": 71,
+    "fail": 0,
+    "skip": 0
+  },
+  "sourceFiles": [
+    {
+      "path": "V6_BO/src/core/rejection-audit.js",
+      "sha256": "eeb0c54dac59dd705359f5823551a3b16ad96f8728e62e33adb4e2d27f2c1256"
+    },
+    {
+      "path": "V6_BO/src/core/research-explanation-projection.js",
+      "sha256": "b61e6886944b765d74708d52c10a598eb2ba38f2caeb5023fae5e261004ef7f0"
+    },
+    {
+      "path": "V6_BO/src/strategy/candidate-rationale.js",
+      "sha256": "9096f7c91a5cdb79def2e37effa50f366ab2a2036b238e2ac85e615093809f31"
+    },
+    {
+      "path": "V6_BO/src/core/factor-marginal-contribution.js",
+      "sha256": "c7e874d124f537e6673792e812298b0e339a3e7b0d742c35faa1dd4db2438113"
+    },
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "sha256": "a91771c5861ba0d8ea0fa8ae991d3125428153ea7bf26561a7e71d92e8d6a951"
+    },
+    {
+      "path": "V6_BO/src/core/intelligence-research.js",
+      "sha256": "e7a2e597d0a8d51fc1696be166924a3bc76fa5b817bdbbe861b4a7a82265e7f7"
+    },
+    {
+      "path": "V6_BO/src/core/fayo-final-model-review.js",
+      "sha256": "8f92a66ab460c5fd8be94241bd5ff7e29fc4364202e7d888c26e23f3820b9bfa"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "sha256": "cd4ff8b5edaa3e5d7ae5acb8a61515abcc360a3a6ffe07d8cb6c158bfb8ee7bb"
+    }
+  ],
+  "relatedLog": {
+    "sha256": "cc4837530d93cdfabd018e49e243c30e7cb71aa5d386b7873b538d33e812653c",
+    "bytes": 7209,
+    "gzipBase64": "H4sIAAAAAAACA61ZS48bxxG+51fMcQMsCc6DHBI+BQacCFaAAPY9aM40yfbOy9Mzu1qfJFm2ZEcPI5DsKJYjCbFiRw4sxU4UyZKg/+Isyd1T/kK+qu6ZIRe5xRdp+Ziqrqqvvvqq+eOdm448VyQiE5XKM0fLQpSiktrJSzVXmUichar0rlNKLUUZLfilI7LYqbN9WaqZkrEzE1GVl46OcnzN2fH7g8FkNPZS/fOf/QgHqdJaZXMnFeWerPhhLfkJua9imUXSySSMOVMZ5amEuURLp8i1qtS+dKI8q+S5ytkZ9mF2MmjtapXWCQ4Lc5VIpDEsZrI6dKZJHu3hA1XJVDtx7mR55UjYKZ0DUUWLROkKITpRIlTq5LOZihRijWBCxTDp7Az64Wgy8ltndXEgyngrWUojCXtZfpA5B6pa5HXl7ItExUhWBF9OPtWy3OfvajLoT8JRY65Ues9ZSBEnKpMmoVMkWOmFoxeiwFulTIXKnH2l1RTBIUHGjTOtk4S+l1Igki0Hrjv03ca2yBAt56WtWhd0KbI97agsloXEPzhmWcM8l7WJopR5GaO4qFkLg1IWeYkiuP1JGLqToHEW10WiIkqZrpBzR+d1GeFUEZ/C0XVRJIeOKKeqKkV56BSlQr1FVZVqWnMaKTPuKAjC9vzODAdfOO/WOcxyzCJz8iSmitVZzKG92aPMNW64LMhWVJclx6Q019D3B95w3BiWaQFs1BlQVeLzUlZ4ZgPqGtZM+rkgIo61fcbah98ukzue23cn40lbU+SzV+U9/NclvqC/yn0kJJFzER06nFkDVW6X1wBNB6mJKds7Y1gchqP2xPhsJqYlJxgIEdEeepOyGiHHKNgCoCjKHNgQ1EZNp6FK4cTzwmFjR2UGmQscPCdzCYyVwF0pbWVlvMtNolWCBKJkhdAaPjmJ4WAyPm2q6xWVFQyad9DUdEo5Q2AO+jBa0GEyWR3k5R7jNPS8kd9YesP1u9wXqpBc0S5jAsedL3qcJ9MwwCu1KWVvE8F5QRGgrlzdSJZUV/yNNAzCMBy2FSqEKnHCPJM9y1lRXhMr0KsatLNpFjngSCnELTJqkAvkZE61APIFsVaZv4dqxOIQLRn2x+5k4LdJ01WZZ3NYXIgyndVJQ5kifqfWVcpBZM40B9StT+oMitO0wgLop85kXtOE0Tg/oMqnuekht+953ngy7ICT9VQWgURgW7T+QJQ4nuEUzlWezVSZcvGZgpkQ5XZ6RVIsBCcz8Ed+6wJZdGKlBcVWawrc9Gqaa8rdQiYFRRotRDaXRML4hxDG9I4vII/zOVwWaEbAEp56lB1nXhPRElq8oTdwT08RcrtdNbhWsGdwYglhKjskm2+jn7Xznixz5n1gxMwu+Bn544kXnMY31R2Dr+W39p3mIAcS6LTDEIif4xtnXrcdZVuBpogfDIIWB8g4p6OdmQVaGqCgzNB8NL1gvsOGbTipyGqOtpTd0IR1Lxh43aDN5AE8VHmNuRC3mEmBMMYtEeTMgDilMU9jheD6GvBE3H6AoucHGkdTOEOS2/YfemHgtS0EqlIZwt89DdTGnT1xKWtQbNsdsRUVeN+Qb7RAR+RJPmcyMqxItXDDket1kwBssK8IXkAuUpKIqUxMRBh/lA2gT0VUZUs75DEjuWAemMo5UTz1xyQYdtxDhI6ZXzkVki6rHnd5m1l2MDWJSmRlpUXjiTRHCUcYFjQ1tZpT0Uj2oAG7arTfb0RV3JzZRGFSYoYQH7vjQkNTBtDkOpFi3/IsKCpN64qLh6jcwA/dtiXJZC/P6Ixm2sRKzDP0o4paQRFLHZWqIDbbtQ1rAb15rCY/CdnQHRjCwQiM2jK4N6KPDTtuyUfiH9vgRC5WjxHLzAUTqeFwwDJKak1vwCMkB9EVl2s8CsfeeMNR32/yYnWkhsiCYsqbKbavAH/krJANmQEQKY2LgkYklQj48tywEwRvBGR2ps5Rd7epcsBnFSUENEuClgFsdEtJ/cHaYKqteMhaEVgCaylXZYTTd0RpvDRZJgFmlJVTEQFFdQX9uTH2ALqUemrKnGgVkucH41HQWQz7Hp+rZ4YvkSL1FRoFmrhSQK2DIBgvptuRYBEtDAJpTjalSnhMjgcuErNtHrpACtYFlFtNf8RqNpMssKzbcuMtS8YGRY0uY8lt62YOorSJaAidE7idyzFyNAVTxzSgm06QKFstmCjB2HU5tWradg2LAjBSZvDXKVjqEFNClqMsW4eD0dDf9qdSQNfoayM2N704e1IWuq1XU2XB8u6UcpzbnWEIbdwJ8TeGg74LfY0qppK3AvSdQxzDw2fjefC7mkHZ7UJvqoqogqrZUGsqha4pg3FdmqNxjzNdupMNWLA/oImE1C7zeG0ZpHFAVU1ExLKA+2YDB1uN7g/GSNi25WY0knDBbkM628SkG/XAYxXsQw3dxM3GJoHXwquNmmThFIRLMlntUwpnUsakcrkJiFxzomOTcgw10j6iRokZwqgActmZI46B9Ar6Y2xa3TphqVDUMei+pM2oK648B9TyblXRFF7QfC8EmWvn2jzJp7QbyHdrng1iRpBGt2JyYAnwAyyKo/Gg7XacL0eXgUaqBWk32ltarw1wREIbFfg9NnTScTptDe3Wy1w4GvaHQeh3s+utM79888zZs4QGALNnn+gdICmMspywQ/tSLy97pAlIzJ1re8MkAoXmedztb5wF4t7BuB8EbthJosYhh976K+op76H/v8cQoxP763h42qGZ6T221tMwF/0k7oZ9PwxGnv+/4/upvdHQGXRwbOYAW9l1Gj2IZ5tPbIKJ5WYkomaKtjtafAyt0dVDhuEg8NSMV82Kuc4sd8TnyGcwHPtt+4qINbCZXAw95uyIRDEfX8u5mbzUfHVhO47MSZLNdrwYxawzUQDWhP1RPwCtdpKnEmlBA99atcaU0f0WL/QpqanDFCxFdzQN4mMMCdLERIzbKtod98NxGHSbNskGu+ljuNPCzQduugyDFNlS79nLA0hrlKcy6jOr0ykf0Zg3TWkacccbjNBq6OUWiDYCUwhqVZpyLF84QG650hBPgwcbJhcSXAJCpGUbc40E29Dr+2M/DCedYsNayN81dTBZ4XC6j04l6HD7ukxAXWFGdeX3+yCLwcaihppwYnCQ18+eaSpJC3YpSR8ZdOyaBNrbqMIIKt3CoI0PHIaM84VeA1hjgOjUXIyMICjCcdANJj/saNoSsdFrc2itwoqWnpEOXWFaPd74xqrAGaFuwznhvxJ7dAXmTsDCYJBgUwnHPN9LviAUJOR50YJcINxvXOQB9bANlLT3gEAKj7D2joPAEdJM9IPJqetHOqhd4FjDZbRMHJI04dRsXHRRWje9bFwloZGG0HctSbC0IzON1jX3pYQN2mqU7kLbvottpK+w10IIgShkZwgSGg87Sjc3phs3ssiluVBsL2eb/YS3hkb97HiQolDmYbfRmlSfvlnq9nCbFbOAx3YPslElttKkcN3ReBx2HW43r04jKNiYm+1CxLGygN66kMXuazDIQhuIIRbRwBb1NsrnDdxWnC2vf7i88d3xxfvrB1+v/n5v+a/vVtd/f3L7y/UfLx0/urC88vTo1RfrW7ePv7q0vHIb76yufXv08sOjp9eOX32+/ODB+t7N9V+fHH91cfnoLh6nKx/fd4eDdqi0lk/+8unqb/eXNx6t7z5YffZkffHZ6upHy+t3zQFWN5+sP//D6spDev/e0+WjZ/95cRVejl6+Wt/8+ujZ75afXMeR1j98D6dHr+6vLjwiX0N34rntHmMP/PT56tZjnJNCeHV3eeXxv89feOtt/LO8cGf90dXljY9Pzp9fPr24/vjJCm9e+XB55ZuT258srzyxyeBojv95aXXvBXrK7QdhMOi6ePXoxvLGQ+MLIRxffnj8wzen0oh3jp6/bANZv/jh+NvHy5e3ENHy/F1EtPzgydHzT42R1tOQb6+Cdo6svru/uvPRKdOIavXZVybvpjarOw+RU5uvFw9Pzlv3x99+CQd8CzoaBZ2KbaL888nlj5dfXqPTXL/b2l/du3/y8CqsnVy+trxxj7L1xZ9W398yNqnw779cP791/Ory+vN/rK4/OH78Piyw6ncn425mNNDtQQA7ZmxAspLmN9dIHUCbS+Jf/OaMmYkLWi83OmnjahesHgwn/sblAozNDyEOEhpBinaf0tJBkou4l+ZmK5Z0rWm62PwIY5u84ptEnH7s0c8qjeEN7+ZCvyVhDoV+iXndSFNsRgjLXoSA/staU3i/evvXZ/mmYDL0u/3OckqU800TBhL9QqISprJu7+C1Rpib3/YYicImIONee2+/uUe6fdCa26blQIq9nmWXolU55MT+jrLrpDlJK/a04YRuMRJhr+d3DVUzkS4QfXvHw7+S0EXocBxOWq7ie0CnVTNS6NbcrMxTVk/bENiCSCskMdNKCww6ERa1/JD3NHgkuWrvXS49c+hHAO2ELr/QtSJOHPALurVvPuB7PPN2RBhKErg2r/Wegm5qXlV5nNs/mw3zt6l23IE36Y8gvHz3Z/8F1bmOeCkcAAA="
+  },
+  "F37.4": "awaits actual repeated-error to preregistered-research consumer; no duplicate queue introduced",
+  "managerPartial": 93,
+  "managerAwaiting": 135,
+  "fullBusiness": 0
+}
