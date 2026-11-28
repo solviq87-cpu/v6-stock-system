@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import tarfile
+from urllib.parse import urlsplit
 import zipfile
 
 SOURCE_DIRS = {'src', 'scripts', 'strategies', 'public', 'config', 'tools', 'third_party'}
@@ -54,6 +55,13 @@ def git(repo, *args):
     return result.stdout
 
 
+def python_requirement_hashes(payload):
+    """Bind all shipped requirement/constraint declarations, including model directories."""
+    pattern = re.compile(r'(?:requirements|constraints)(?:[-_.][\w.-]+)?\.txt', re.I)
+    return {p: hashlib.sha256(data).hexdigest() for p, data in sorted(payload.items())
+            if pattern.fullmatch(PurePosixPath(p).name)}
+
+
 def dependency_inventory(payload):
     """Inventory lockfile declarations, never installed files or legal approval."""
     def unique_object(pairs):
@@ -67,19 +75,66 @@ def dependency_inventory(payload):
     def invalid_constant(_):
         raise ValueError('invalid-lockfile-number')
 
+    def read_manifest(raw, failure):
+        try:
+            obj = json.loads(raw, object_pairs_hook=unique_object, parse_constant=invalid_constant)
+        except (ValueError, TypeError, UnicodeError) as exc:
+            raise ValueError(failure) from exc
+        if not isinstance(obj, dict):
+            raise ValueError(failure)
+        return obj
+
+    sections = ('dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies')
+    dep_name = re.compile(r'(?:@[a-zA-Z0-9._-]+/)?[a-zA-Z0-9._-]+')
+    exact_version = re.compile(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.-]+)?(?:\+[a-zA-Z0-9.-]+)?')
+
+    def declarations(obj):
+        result = {}
+        for section in sections:
+            values = obj.get(section, {})
+            if not isinstance(values, dict) or any(
+                    not dep_name.fullmatch(name) or any(p in {'.', '..'} for p in name.split('/'))
+                    or not isinstance(spec, str) or not spec.strip() for name, spec in values.items()):
+                raise ValueError('invalid-lockfile-declarations')
+            result[section] = values
+        return result
+
+    manifest = read_manifest(payload['package.json'], 'invalid-package-manifest') if 'package.json' in payload else None
+    declared = declarations(manifest) if manifest is not None else None
     lock_bytes = payload.get('package-lock.json')
     if lock_bytes is None:
         packages = {}
         lock_status = 'missing'
     else:
-        try:
-            lock = json.loads(lock_bytes, object_pairs_hook=unique_object, parse_constant=invalid_constant)
-        except (ValueError, TypeError, UnicodeError) as exc:
-            raise ValueError('invalid-lockfile-json') from exc
-        if not isinstance(lock, dict) or not isinstance(lock.get('packages'), dict):
+        lock = read_manifest(lock_bytes, 'invalid-lockfile-json')
+        if type(lock.get('lockfileVersion')) is not int or lock['lockfileVersion'] not in (2, 3):
+            raise ValueError('invalid-lockfile-version')
+        if not isinstance(lock.get('packages'), dict):
             raise ValueError('invalid-lockfile-packages')
         packages = lock['packages']
         lock_status = 'declared'
+    root_status = 'manifest-missing' if declared is None else 'lock-missing' if lock_bytes is None else 'root-record-missing'
+    unresolved = 0
+    nonexact = 0
+    if declared is not None and lock_bytes is not None and '' in packages:
+        if not isinstance(packages[''], dict):
+            raise ValueError('invalid-lockfile-component')
+        locked = declarations(packages[''])
+        root_status = 'declared-root-match' if locked == declared else 'review-required'
+        # Optional and peer dependencies may be absent on some platforms. Report
+        # that as an unresolved review item rather than claiming installation.
+        for section in sections:
+            for name, spec in declared[section].items():
+                entry = packages.get('node_modules/' + name)
+                if not isinstance(entry, dict):
+                    unresolved += 1
+                elif exact_version.fullmatch(spec):
+                    if entry.get('version') != spec:
+                        unresolved += 1
+                else:
+                    nonexact += 1
+        if unresolved:
+            root_status = 'review-required'
     # Only these exact SPDX identifiers are projected; arbitrary license text and
     # source URLs may contain private data. Unknown declarations require review.
     license_ids = {'0BSD', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'CC0-1.0',
@@ -94,12 +149,15 @@ def dependency_inventory(payload):
         if not re.fullmatch(location_pattern, location) or any(part in {'.', '..'} for part in location.split('/')):
             raise ValueError('invalid-lockfile-component-path')
         name = location.split('node_modules/')[-1]
+        for flag in ('dev', 'optional', 'devOptional', 'link', 'hasInstallScript'):
+            if flag in value and type(value[flag]) is not bool:
+                raise ValueError('invalid-lockfile-component-flag')
         version = value.get('version')
         if not isinstance(version, str) or not re.fullmatch(r'[a-zA-Z0-9.+_-]{1,120}', version):
             raise ValueError('invalid-lockfile-component')
         ref = 'npm:' + location + '@' + version
         component = {'type': 'library', 'name': name, 'version': version,
-                     'bom-ref': ref, 'scope': 'optional' if value.get('dev') or value.get('optional') else 'required'}
+                     'bom-ref': ref, 'scope': 'optional' if any(value.get(flag) is True for flag in ('dev', 'optional', 'devOptional')) else 'required'}
         integrity = value.get('integrity')
         hashes = {}
         if 'integrity' in value:
@@ -128,13 +186,29 @@ def dependency_inventory(payload):
         if isinstance(declared_license, str) and declared_license in license_ids:
             component['licenses'] = [{'license': {'id': declared_license}}]
             license_status = 'recognized-id-declared'
+        source_status = 'missing' if 'resolved' not in value else 'review-required'
+        try:
+            resolved = urlsplit(value['resolved']) if isinstance(value.get('resolved'), str) else None
+            if (resolved and resolved.scheme == 'https' and resolved.hostname == 'registry.npmjs.org'
+                    and resolved.port in (None, 443) and not resolved.username and not resolved.password
+                    and not resolved.query and not resolved.fragment and not value.get('link')
+                    and resolved.path == '/' + name + '/-/' + name.rsplit('/', 1)[-1] + '-' + version + '.tgz'):
+                source_status = 'registry-tarball-declared'
+        except ValueError:
+            pass
         component['properties'] = [{'name': 'fayo:integrity-metadata', 'value': integrity_status},
-                                   {'name': 'fayo:license-metadata', 'value': license_status}]
+                                   {'name': 'fayo:license-metadata', 'value': license_status},
+                                   {'name': 'fayo:source-metadata', 'value': source_status},
+                                   {'name': 'fayo:install-script-declared', 'value': 'yes' if value.get('hasInstallScript') else 'not-declared'}]
         components.append(component)
     return {'bomFormat': 'CycloneDX', 'specVersion': '1.5', 'version': 1,
             'metadata': {'lifecycles': [{'phase': 'pre-build'}],
                          'properties': [{'name': 'fayo:inventory-scope', 'value': 'npm-lockfile;not-installed-runtime'},
                                         {'name': 'fayo:lockfile-status', 'value': lock_status},
+                                        {'name': 'fayo:manifest-lock-alignment', 'value': root_status},
+                                        {'name': 'fayo:unresolved-direct-declarations', 'value': str(unresolved) if root_status in ('declared-root-match', 'review-required') else 'unknown'},
+                                        {'name': 'fayo:nonexact-direct-declarations-not-resolved', 'value': str(nonexact) if root_status in ('declared-root-match', 'review-required') else 'unknown'},
+                                        {'name': 'fayo:python-requirement-files', 'value': str(len(python_requirement_hashes(payload)))},
                                         {'name': 'fayo:artifact-verification', 'value': 'not-performed'},
                                         {'name': 'fayo:license-verification', 'value': 'not-performed'},
                                         {'name': 'fayo:vulnerability-scan', 'value': 'not-performed'},
@@ -212,7 +286,7 @@ def build_bundle(repo, sha, controls, output, ci_url=None):
                   'builder': 'V6_BO/scripts/build-windows-host-bundle.py',
                   'builderSha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                   'dependencyLockSha256': hashlib.sha256(payload['package-lock.json']).hexdigest() if 'package-lock.json' in payload else None,
-                  'pythonRequirementHashes': {p: hashlib.sha256(data).hexdigest() for p, data in sorted(payload.items()) if p.startswith('requirements-') and p.endswith('.txt')},
+                  'pythonRequirementHashes': python_requirement_hashes(payload),
                   'buildTimeBasis': 'external-build-receipt',
                   'ciReference': ci_url, 'ciVerified': False, 'signatureVerified': False,
                   'installedDependenciesVerified': False,
