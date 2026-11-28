@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: explicit offline prerequisite rejects a wrong digest even with the pinned manifest declaration
+ok 1 - explicit offline prerequisite rejects a wrong digest even with the pinned manifest declaration
+  ---
+  duration_ms: 66.338204
+  type: 'test'
+  ...
+# Subtest: missing, empty, symlink and oversized offline artifacts fail closed without online fallback
+ok 2 - missing, empty, symlink and oversized offline artifacts fail closed without online fallback
+  ---
+  duration_ms: 132.183454
+  type: 'test'
+  ...
+# Subtest: an already compatible Node runtime is preserved in explicit offline mode
+ok 3 - an already compatible Node runtime is preserved in explicit offline mode
+  ---
+  duration_ms: 4.617045
+  type: 'test'
+  ...
+# Subtest: offline dependency kit verifies external pins, source contracts and hostile inputs
+ok 4 - offline dependency kit verifies external pins, source contracts and hostile inputs
+  ---
+  duration_ms: 269.096784
+  type: 'test'
+  ...
+# Subtest: original OpenAI host guard still blocks production source
+ok 5 - original OpenAI host guard still blocks production source
+  ---
+  duration_ms: 56.721427
+  type: 'test'
+  ...
+# Subtest: hosted DeepSeek and Anthropic indicators are blocked
+ok 6 - hosted DeepSeek and Anthropic indicators are blocked
+  ---
+  duration_ms: 51.779201
+  type: 'test'
+  ...
+# Subtest: independent strategy lab and readonly application are scanned
+ok 7 - independent strategy lab and readonly application are scanned
+  ---
+  duration_ms: 55.517506
+  type: 'test'
+  ...
+# Subtest: requirements, constraints and pyproject declarations cannot hide SDK dependencies
+ok 8 - requirements, constraints and pyproject declarations cannot hide SDK dependencies
+  ---
+  duration_ms: 63.809714
+  type: 'test'
+  ...
+# Subtest: lockfile package entries and frontend inline calls are blocked
+ok 9 - lockfile package entries and frontend inline calls are blocked
+  ---
+  duration_ms: 49.656915
+  type: 'test'
+  ...
+# Subtest: configuration and Windows deployment scripts are scanned
+ok 10 - configuration and Windows deployment scripts are scanned
+  ---
+  duration_ms: 52.347337
+  type: 'test'
+  ...
+# Subtest: missing or non-UTF8 tracked runtime file is a failure, not a clean scan
+ok 11 - missing or non-UTF8 tracked runtime file is a failure, not a clean scan
+  ---
+  duration_ms: 48.952187
+  type: 'test'
+  ...
+# Subtest: symlink replacement of tracked runtime file is rejected
+ok 12 - symlink replacement of tracked runtime file is rejected
+  ---
+  duration_ms: 51.108088
+  type: 'test'
+  ...
+# Subtest: local-model names, approved market interfaces, and historical test fixtures remain allowed
+ok 13 - local-model names, approved market interfaces, and historical test fixtures remain allowed
+  ---
+  duration_ms: 49.116779
+  type: 'test'
+  ...
+# Subtest: integration candidate external page asset guard is preserved alongside hosted-model rules
+ok 14 - integration candidate external page asset guard is preserved alongside hosted-model rules
+  ---
+  duration_ms: 57.4032
+  type: 'test'
+  ...
+# Subtest: local shipped resources and ordinary external evidence hyperlinks stay allowed
+ok 15 - local shipped resources and ordinary external evidence hyperlinks stay allowed
+  ---
+  duration_ms: 51.027151
+  type: 'test'
+  ...
+# Subtest: root and application bare env files and root requirements are guarded
+ok 16 - root and application bare env files and root requirements are guarded
+  ---
+  duration_ms: 58.812271
+  type: 'test'
+  ...
+# Subtest: root and nested lock and Python package declarations are guarded
+ok 17 - root and nested lock and Python package declarations are guarded
+  ---
+  duration_ms: 68.195776
+  type: 'test'
+  ...
+# Subtest: grouped and multiline Python SDK imports are guarded without importing packages
+ok 18 - grouped and multiline Python SDK imports are guarded without importing packages
+  ---
+  duration_ms: 53.931447
+  type: 'test'
+  ...
+# Subtest: root and application local-only dependency configuration remains allowed
+ok 19 - root and application local-only dependency configuration remains allowed
+  ---
+  duration_ms: 53.189083
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 892.159424

@@ -1,0 +1,9 @@
+{
+  "base": "5873142748f77f75b8a78adeeba103fca52548df",
+  "newTool": "V6_BO/deploy/windows-host/verify-offline-dependencies.py",
+  "newToolSha256": "11157b8ea9253e0c2850523e1e90e0639957e83bc7dde9c6244642f1316ce784",
+  "kitToolExact": true,
+  "noFinancialRuntimeOrUIChange": true,
+  "formalCurrentCI": "pending until submitted; old #616 results retained by exact SHA",
+  "notProductionSignoff": true
+}

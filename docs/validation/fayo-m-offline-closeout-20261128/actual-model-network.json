@@ -1,0 +1,8 @@
+{
+  "scope": "actual isolated baseline dependency imports and three-model fitting only",
+  "sourceSha": "5873142748f77f75b8a78adeeba103fca52548df",
+  "kernelDenied": true,
+  "socketHttpUrllibAuditEventNames": [],
+  "inactiveFinanceSDKsAudited": false,
+  "dataAccessLicensed": false
+}

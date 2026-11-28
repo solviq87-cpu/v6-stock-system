@@ -1,0 +1,840 @@
+{
+  "sourceSha": "5873142748f77f75b8a78adeeba103fca52548df",
+  "scope": "installed baseline and browser build; inactive providers excluded",
+  "components": [
+    {
+      "scope": "V6_BO",
+      "name": "typescript",
+      "version": "5.9.3",
+      "licenseDeclaration": "Apache-2.0",
+      "licenseFiles": [
+        "licenses/typescript@5.9.3/ThirdPartyNoticeText.txt",
+        "licenses/typescript@5.9.3/LICENSE.txt"
+      ],
+      "npmLockIntegrity": "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==",
+      "source": "https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "@asamuzakjp/css-color",
+      "version": "4.1.2",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/@asamuzakjp__css-color@4.1.2/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-NfBUvBaYgKIuq6E/RBLY1m0IohzNHAYyaJGuTK79Z23uNwmz2jl1mPsC5ZxCCxylinKhT1Amn5oNTlx1wN8cQg==",
+      "source": "https://registry.npmjs.org/@asamuzakjp/css-color/-/css-color-4.1.2.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "@asamuzakjp/dom-selector",
+      "version": "6.8.1",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/@asamuzakjp__dom-selector@6.8.1/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-MvRz1nCqW0fsy8Qz4dnLIvhOlMzqDVBabZx6lH+YywFDdjXhMY37SmpV1XFX3JzG5GWHn63j6HX6QPr3lZXHvQ==",
+      "source": "https://registry.npmjs.org/@asamuzakjp/dom-selector/-/dom-selector-6.8.1.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "@asamuzakjp/nwsapi",
+      "version": "2.3.9",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/@asamuzakjp__nwsapi@2.3.9/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-n8GuYSrI9bF7FFZ/SjhwevlHc8xaVlb/7HmHelnc/PZXBD2ZR49NnN9sMMuDdEGPeeRQ5d0hqlSlEpgCX3Wl0Q==",
+      "source": "https://registry.npmjs.org/@asamuzakjp/nwsapi/-/nwsapi-2.3.9.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "@csstools/color-helpers",
+      "version": "6.1.2",
+      "licenseDeclaration": "MIT-0",
+      "licenseFiles": [
+        "licenses/@csstools__color-helpers@6.1.2/LICENSE.md"
+      ],
+      "npmLockIntegrity": "sha512-grhRy3OKmniaAEKXMjua5z/EODX0MSqBGjunw8+j/3HQjOnahs2AGhvEOIYVUWcU6ScApbhLhVrQTX8XqrMrow==",
+      "source": "https://registry.npmjs.org/@csstools/color-helpers/-/color-helpers-6.1.2.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "@csstools/css-calc",
+      "version": "3.4.3",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/@csstools__css-calc@3.4.3/LICENSE.md"
+      ],
+      "npmLockIntegrity": "sha512-iex20d8CHVkyvg6B7UKV7uHnI2Bqo9g+EFfT9E0y+GvTvhZ/DwONJ+9aKb1dlqm0ZiGsL5RXjp0fCoJYnkeDjA==",
+      "source": "https://registry.npmjs.org/@csstools/css-calc/-/css-calc-3.4.3.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "@csstools/css-color-parser",
+      "version": "4.2.7",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/@csstools__css-color-parser@4.2.7/LICENSE.md"
+      ],
+      "npmLockIntegrity": "sha512-zgm9yjQz5iJB4VL8RyVwd71TWB8Q89FSxt/NzXoWqPSkEBOVtn9L6vAPtSc9hpKfB0Awo/AL2VKFHjYetBLFHQ==",
+      "source": "https://registry.npmjs.org/@csstools/css-color-parser/-/css-color-parser-4.2.7.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "@csstools/css-parser-algorithms",
+      "version": "4.0.2",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/@csstools__css-parser-algorithms@4.0.2/LICENSE.md"
+      ],
+      "npmLockIntegrity": "sha512-40cSKyMvK+tq4qz6Awrlye2WGuOKt3FwPgtGg6KTfbHOWNw+Rk1rzbAtZnZ6IBhsY491HLRnDXwoyBAijmmILA==",
+      "source": "https://registry.npmjs.org/@csstools/css-parser-algorithms/-/css-parser-algorithms-4.0.2.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "@csstools/css-syntax-patches-for-csstree",
+      "version": "1.1.16",
+      "licenseDeclaration": "MIT-0",
+      "licenseFiles": [
+        "licenses/@csstools__css-syntax-patches-for-csstree@1.1.16/LICENSE.md"
+      ],
+      "npmLockIntegrity": "sha512-LsDbJPP/B8cPasUJyTA5S99F7C4G93ngW8hUluXz8CFeOaaRnBPtBiIlvgcPYU0HmHNz8CXg+1vwFrIB4F6Dgw==",
+      "source": "https://registry.npmjs.org/@csstools/css-syntax-patches-for-csstree/-/css-syntax-patches-for-csstree-1.1.16.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "@csstools/css-tokenizer",
+      "version": "4.0.2",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/@csstools__css-tokenizer@4.0.2/LICENSE.md"
+      ],
+      "npmLockIntegrity": "sha512-OoKoR0f76dCY666JlcbhmVTs2drYj1GUXZTYTcbUgJjh9Nv41aFfZ21bPQTERm5+L5cBDo466NltB2lplS5GBw==",
+      "source": "https://registry.npmjs.org/@csstools/css-tokenizer/-/css-tokenizer-4.0.2.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "@esbuild/linux-x64",
+      "version": "0.25.12",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/@esbuild__linux-x64@0.25.12/UPSTREAM-LICENSE.md"
+      ],
+      "npmLockIntegrity": "sha512-uqZMTLr/zR/ed4jIGnwSLkaHmPjOjJvnm6TVVitAa08SLS9Z0VM8wIRx7gWbJB5/J54YuIMInDquWyYvQLZkgw==",
+      "source": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.25.12.tgz",
+      "optional": true,
+      "licenseSource": "https://github.com/evanw/esbuild/blob/v0.25.12/LICENSE.md"
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "agent-base",
+      "version": "7.1.4",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/agent-base@7.1.4/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==",
+      "source": "https://registry.npmjs.org/agent-base/-/agent-base-7.1.4.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "bidi-js",
+      "version": "1.1.0",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/bidi-js@1.1.0/LICENSE.txt"
+      ],
+      "npmLockIntegrity": "sha512-fX1Onk0tdVPC7obPWB5EbJ1z7NVhLq4m2xZLq2YXBkxzMXIGRpNMU88n0EPgWseKl12J7zXs7qrDxPK4sRs2fg==",
+      "source": "https://registry.npmjs.org/bidi-js/-/bidi-js-1.1.0.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "css-tree",
+      "version": "3.2.1",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/css-tree@3.2.1/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-X7sjQzceUhu1u7Y/ylrRZFU2FS6LRiFVp6rKLPg23y3x3c3DOKAwuXGDp+PAGjh6CSnCjYeAul8pcT8bAl+lSA==",
+      "source": "https://registry.npmjs.org/css-tree/-/css-tree-3.2.1.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "cssstyle",
+      "version": "5.3.7",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/cssstyle@5.3.7/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-7D2EPVltRrsTkhpQmksIu+LxeWAIEk6wRDMJ1qljlv+CKHJM+cJLlfhWIzNA44eAsHXSNe3+vO6DW1yCYx8SuQ==",
+      "source": "https://registry.npmjs.org/cssstyle/-/cssstyle-5.3.7.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "data-urls",
+      "version": "6.0.1",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/data-urls@6.0.1/LICENSE.txt"
+      ],
+      "npmLockIntegrity": "sha512-euIQENZg6x8mj3fO6o9+fOW8MimUI4PpD/fZBhJfeioZVy9TUpM4UY7KjQNVZFlqwJ0UdzRDzkycB997HEq1BQ==",
+      "source": "https://registry.npmjs.org/data-urls/-/data-urls-6.0.1.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "whatwg-mimetype",
+      "version": "5.0.0",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/whatwg-mimetype@5.0.0/LICENSE.txt"
+      ],
+      "npmLockIntegrity": "sha512-sXcNcHOC51uPGF0P/D4NVtrkjSU2fNsm9iog4ZvZJsL3rjoDAzXZhkm2MWt1y+PUdggKAYVoMAIYcs78wJ51Cw==",
+      "source": "https://registry.npmjs.org/whatwg-mimetype/-/whatwg-mimetype-5.0.0.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "debug",
+      "version": "4.4.3",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/debug@4.4.3/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==",
+      "source": "https://registry.npmjs.org/debug/-/debug-4.4.3.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "decimal.js",
+      "version": "10.6.0",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/decimal.js@10.6.0/LICENCE.md"
+      ],
+      "npmLockIntegrity": "sha512-YpgQiITW3JXGntzdUmyUR1V812Hn8T1YVXhCu+wO3OpS4eU9l4YdD3qjyiKdV6mvV29zapkMeD390UVEf2lkUg==",
+      "source": "https://registry.npmjs.org/decimal.js/-/decimal.js-10.6.0.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "entities",
+      "version": "6.0.1",
+      "licenseDeclaration": "BSD-2-Clause",
+      "licenseFiles": [
+        "licenses/entities@6.0.1/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-aN97NXWF6AWBTahfVOIrB/NShkzi5H7F9r1s9mD3cDj4Ko5f2qhhVoYMibXF7GlLveb/D2ioWay8lxI97Ven3g==",
+      "source": "https://registry.npmjs.org/entities/-/entities-6.0.1.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "esbuild",
+      "version": "0.25.12",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/esbuild@0.25.12/LICENSE.md"
+      ],
+      "npmLockIntegrity": "sha512-bbPBYYrtZbkt6Os6FiTLCTFxvq4tt3JKall1vRwshA3fdVztsLAatFaZobhkBC8/BrPetoa0oksYoKXoG4ryJg==",
+      "source": "https://registry.npmjs.org/esbuild/-/esbuild-0.25.12.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "html-encoding-sniffer",
+      "version": "4.0.0",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/html-encoding-sniffer@4.0.0/LICENSE.txt"
+      ],
+      "npmLockIntegrity": "sha512-Y22oTqIU4uuPgEemfz7NDJz6OeKf12Lsu+QC+s3BVpda64lTiMYCyGwg5ki4vFxkMwQdeZDl2adZoqUgdFuTgQ==",
+      "source": "https://registry.npmjs.org/html-encoding-sniffer/-/html-encoding-sniffer-4.0.0.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "http-proxy-agent",
+      "version": "7.0.2",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/http-proxy-agent@7.0.2/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-T1gkAiYYDWYx3V5Bmyu7HcfcvL7mUrTWiM6yOfa3PIphViJ/gFPbvidQ+veqSOHci/PxBcDabeUNCzpOODJZig==",
+      "source": "https://registry.npmjs.org/http-proxy-agent/-/http-proxy-agent-7.0.2.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "https-proxy-agent",
+      "version": "7.0.6",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/https-proxy-agent@7.0.6/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-vK9P5/iUfdl95AI+JVyUuIcVtd4ofvtrOr3HNtM2yxC9bnMbEdp3x01OhQNnjb8IJYi38VlTE3mBXwcfvywuSw==",
+      "source": "https://registry.npmjs.org/https-proxy-agent/-/https-proxy-agent-7.0.6.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "iconv-lite",
+      "version": "0.6.3",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/iconv-lite@0.6.3/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-4fCk79wshMdzMp2rH06qWrJE4iolqLhCUH+OiuIgU++RB0+94NlDL81atO7GX55uUKueo0txHNtvEyI6D7WdMw==",
+      "source": "https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.6.3.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "is-potential-custom-element-name",
+      "version": "1.0.1",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/is-potential-custom-element-name@1.0.1/LICENSE-MIT.txt"
+      ],
+      "npmLockIntegrity": "sha512-bCYeRA2rVibKZd+s2625gGnGF/t7DSqDs4dP7CrLA1m7jKWz6pps0LpYLJN8Q64HtmPKJ1hrN3nzPNKFEKOUiQ==",
+      "source": "https://registry.npmjs.org/is-potential-custom-element-name/-/is-potential-custom-element-name-1.0.1.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "jsdom",
+      "version": "27.0.0",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/jsdom@27.0.0/LICENSE.txt"
+      ],
+      "npmLockIntegrity": "sha512-lIHeR1qlIRrIN5VMccd8tI2Sgw6ieYXSVktcSHaNe3Z5nE/tcPQYQWOq00wxMvYOsz+73eAkNenVvmPC6bba9A==",
+      "source": "https://registry.npmjs.org/jsdom/-/jsdom-27.0.0.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "lru-cache",
+      "version": "11.5.3",
+      "licenseDeclaration": "BlueOak-1.0.0",
+      "licenseFiles": [
+        "licenses/lru-cache@11.5.3/LICENSE.md"
+      ],
+      "npmLockIntegrity": "sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==",
+      "source": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.5.3.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "mdn-data",
+      "version": "2.27.1",
+      "licenseDeclaration": "CC0-1.0",
+      "licenseFiles": [
+        "licenses/mdn-data@2.27.1/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-9Yubnt3e8A0OKwxYSXyhLymGW4sCufcLG6VdiDdUGVkPhpqLxlvP5vl1983gQjJl3tqbrM731mjaZaP68AgosQ==",
+      "source": "https://registry.npmjs.org/mdn-data/-/mdn-data-2.27.1.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "ms",
+      "version": "2.1.3",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/ms@2.1.3/license.md"
+      ],
+      "npmLockIntegrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==",
+      "source": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "parse5",
+      "version": "7.3.0",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/parse5@7.3.0/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-IInvU7fabl34qmi9gY8XOVxhYyMyuH2xUNpb2q8/Y+7552KlejkRvqvD19nMoUW/uQGGbqNpA6Tufu5FL5BZgw==",
+      "source": "https://registry.npmjs.org/parse5/-/parse5-7.3.0.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "punycode",
+      "version": "2.3.1",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/punycode@2.3.1/LICENSE-MIT.txt"
+      ],
+      "npmLockIntegrity": "sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==",
+      "source": "https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "require-from-string",
+      "version": "2.0.2",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/require-from-string@2.0.2/license"
+      ],
+      "npmLockIntegrity": "sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==",
+      "source": "https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "rrweb-cssom",
+      "version": "0.8.0",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/rrweb-cssom@0.8.0/LICENSE.txt"
+      ],
+      "npmLockIntegrity": "sha512-guoltQEx+9aMf2gDZ0s62EcV8lsXR+0w8915TC3ITdn2YueuNjdAYh/levpU9nFaoChh9RUS5ZdQMrKfVEN9tw==",
+      "source": "https://registry.npmjs.org/rrweb-cssom/-/rrweb-cssom-0.8.0.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "safer-buffer",
+      "version": "2.1.2",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/safer-buffer@2.1.2/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==",
+      "source": "https://registry.npmjs.org/safer-buffer/-/safer-buffer-2.1.2.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "saxes",
+      "version": "6.0.0",
+      "licenseDeclaration": "ISC",
+      "licenseFiles": [
+        "licenses/saxes@6.0.0/UPSTREAM-LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==",
+      "source": "https://registry.npmjs.org/saxes/-/saxes-6.0.0.tgz",
+      "optional": false,
+      "licenseSource": "https://github.com/lddubeau/saxes/blob/v6.0.0/LICENSE"
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "source-map-js",
+      "version": "1.2.2",
+      "licenseDeclaration": "BSD-3-Clause",
+      "licenseFiles": [
+        "licenses/source-map-js@1.2.2/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==",
+      "source": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.2.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "symbol-tree",
+      "version": "3.2.4",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/symbol-tree@3.2.4/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-9QNk5KwDF+Bvz+PyObkmSYjI5ksVUYtjW7AU22r2NKcfLJcXp96hkDWU3+XndOsUb+AQ9QhfzfCT2O+CNWT5Tw==",
+      "source": "https://registry.npmjs.org/symbol-tree/-/symbol-tree-3.2.4.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "tldts",
+      "version": "7.4.19",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/tldts@7.4.19/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-48dH6aSpQnpbzDUc4vIQZ1VjB8tkK+e8c1yx05/SZK+rkssgjEOlxDd/yU8/a4vGYQ9vRgJr9dwMq9TJ0b3X2Q==",
+      "source": "https://registry.npmjs.org/tldts/-/tldts-7.4.19.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "tldts-core",
+      "version": "7.4.20",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/tldts-core@7.4.20/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-C630TWXZCZmLq0F2bW4QqwnaaxCQ/svpAqvJwnC4JvgEM5ohhBnGsEzTLSOXcN+xjz+kEaHS5uoWIw2klnqd0A==",
+      "source": "https://registry.npmjs.org/tldts-core/-/tldts-core-7.4.20.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "tough-cookie",
+      "version": "6.1.0",
+      "licenseDeclaration": "BSD-3-Clause",
+      "licenseFiles": [
+        "licenses/tough-cookie@6.1.0/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-FTxc8u8Kl2tz0Lat1u8ksvcy8bwHRyEMawwTWybo51JqaC6O7SvfuhAKg+Ld6VqyIe2QRJBzY9HA7y2WyFRT2w==",
+      "source": "https://registry.npmjs.org/tough-cookie/-/tough-cookie-6.1.0.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "tr46",
+      "version": "6.0.0",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/tr46@6.0.0/LICENSE.md"
+      ],
+      "npmLockIntegrity": "sha512-bLVMLPtstlZ4iMQHpFHTR7GAGj2jxi8Dg0s2h2MafAE4uSWF98FC/3MomU51iQAMf8/qDUbKWf5GxuvvVcXEhw==",
+      "source": "https://registry.npmjs.org/tr46/-/tr46-6.0.0.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "typescript",
+      "version": "5.9.3",
+      "licenseDeclaration": "Apache-2.0",
+      "licenseFiles": [
+        "licenses/typescript@5.9.3/ThirdPartyNoticeText.txt",
+        "licenses/typescript@5.9.3/LICENSE.txt"
+      ],
+      "npmLockIntegrity": "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==",
+      "source": "https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "w3c-xmlserializer",
+      "version": "5.0.0",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/w3c-xmlserializer@5.0.0/LICENSE.md"
+      ],
+      "npmLockIntegrity": "sha512-o8qghlI8NZHU1lLPrpi2+Uq7abh4GGPpYANlalzWxyWteJOCsr/P+oPBA49TOLu5FTZO4d3F9MnWJfiMo4BkmA==",
+      "source": "https://registry.npmjs.org/w3c-xmlserializer/-/w3c-xmlserializer-5.0.0.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "webidl-conversions",
+      "version": "8.0.1",
+      "licenseDeclaration": "BSD-2-Clause",
+      "licenseFiles": [
+        "licenses/webidl-conversions@8.0.1/LICENSE.md"
+      ],
+      "npmLockIntegrity": "sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ==",
+      "source": "https://registry.npmjs.org/webidl-conversions/-/webidl-conversions-8.0.1.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "whatwg-encoding",
+      "version": "3.1.1",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/whatwg-encoding@3.1.1/LICENSE.txt"
+      ],
+      "npmLockIntegrity": "sha512-6qN4hJdMwfYBtE3YBTTHhoeuUrDBPZmbQaxWAqSALV/MeEnR5z1xd8UKud2RAkFoPkmB+hli1TZSnyi84xz1vQ==",
+      "source": "https://registry.npmjs.org/whatwg-encoding/-/whatwg-encoding-3.1.1.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "whatwg-mimetype",
+      "version": "4.0.0",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/whatwg-mimetype@4.0.0/LICENSE.txt"
+      ],
+      "npmLockIntegrity": "sha512-QaKxh0eNIi2mE9p2vEdzfagOKHCcj1pJ56EEHGQOVxp8r9/iszLUUV7v89x9O1p/T+NlTM5W7jW6+cz4Fq1YVg==",
+      "source": "https://registry.npmjs.org/whatwg-mimetype/-/whatwg-mimetype-4.0.0.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "whatwg-url",
+      "version": "15.1.0",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/whatwg-url@15.1.0/LICENSE.txt"
+      ],
+      "npmLockIntegrity": "sha512-2ytDk0kiEj/yu90JOAp44PVPUkO9+jVhyf+SybKlRHSDlvOOZhdPIrr7xTH64l4WixO2cP+wQIcgujkGBPPz6g==",
+      "source": "https://registry.npmjs.org/whatwg-url/-/whatwg-url-15.1.0.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "ws",
+      "version": "8.22.1",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/ws@8.22.1/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-oyL6OPYme/CmiFvNuGzeoxCJ4nOrZE2O1FwM9MWM1AsGri6nLXB2pg+lNA8aLeXMSav0J6eIVS1j6vUPzUtK9g==",
+      "source": "https://registry.npmjs.org/ws/-/ws-8.22.1.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "xml-name-validator",
+      "version": "5.0.0",
+      "licenseDeclaration": "Apache-2.0",
+      "licenseFiles": [
+        "licenses/xml-name-validator@5.0.0/LICENSE.txt"
+      ],
+      "npmLockIntegrity": "sha512-EvGK8EJ3DhaHfbRlETOWAS5pO9MZITeauHKJyb8wyajUfQUenkIg2MvLDTZ4T/TgIcm3HU0TFBgWWboAZ30UHg==",
+      "source": "https://registry.npmjs.org/xml-name-validator/-/xml-name-validator-5.0.0.tgz",
+      "optional": false
+    },
+    {
+      "scope": "V6_WEB",
+      "name": "xmlchars",
+      "version": "2.2.0",
+      "licenseDeclaration": "MIT",
+      "licenseFiles": [
+        "licenses/xmlchars@2.2.0/LICENSE"
+      ],
+      "npmLockIntegrity": "sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==",
+      "source": "https://registry.npmjs.org/xmlchars/-/xmlchars-2.2.0.tgz",
+      "optional": false
+    },
+    {
+      "scope": "python-baseline",
+      "name": "joblib",
+      "version": "1.6.0",
+      "artifact": "joblib-1.6.0-py3-none-any.whl",
+      "sha256": "3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba",
+      "licenseDeclaration": "BSD-3-Clause",
+      "licenseFiles": [
+        "licenses/joblib@1.6.0/LICENSE.txt"
+      ],
+      "requiresDist": [
+        "cloudpickle>=3.0",
+        "distributed; extra == \"test\"",
+        "lz4; extra == \"test\"",
+        "numpy; extra == \"test\"",
+        "memory_profiler; extra == \"test\"",
+        "pytest; extra == \"test\"",
+        "pytest-asyncio; extra == \"test\"",
+        "pytest-cov; extra == \"test\"",
+        "pytest-run-parallel; extra == \"test\"",
+        "pytest-timeout; extra == \"test\"",
+        "threadpoolctl; extra == \"test\"",
+        "distributed; extra == \"docs\"",
+        "lz4; extra == \"docs\"",
+        "numpy; extra == \"docs\"",
+        "numpydoc; extra == \"docs\"",
+        "matplotlib; extra == \"docs\"",
+        "pandas; extra == \"docs\"",
+        "psutil; extra == \"docs\"",
+        "sphinx; extra == \"docs\"",
+        "pydata-sphinx-theme; extra == \"docs\"",
+        "sphinx-gallery; extra == \"docs\"",
+        "sphinx-copybutton; extra == \"docs\"",
+        "sphinx-design; extra == \"docs\"",
+        "tqdm; extra == \"docs\""
+      ]
+    },
+    {
+      "scope": "python-baseline",
+      "name": "threadpoolctl",
+      "version": "3.8.0",
+      "artifact": "threadpoolctl-3.8.0-py3-none-any.whl",
+      "sha256": "f1b49c82704d50f13ffae019c727b0fa4f6791a58f48f06a09c45face1be66da",
+      "licenseDeclaration": "BSD-3-Clause",
+      "licenseFiles": [
+        "licenses/threadpoolctl@3.8.0/LICENSE"
+      ],
+      "requiresDist": []
+    },
+    {
+      "scope": "python-baseline",
+      "name": "scikit-learn",
+      "version": "1.8.0",
+      "artifact": "scikit_learn-1.8.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "a0bcfe4d0d14aec44921545fd2af2338c7471de9cb701f1da4c9d85906ab847a",
+      "licenseDeclaration": "BSD-3-Clause",
+      "licenseFiles": [
+        "licenses/scikit-learn@1.8.0/LICENSE",
+        "licenses/scikit-learn@1.8.0/c264b9f9-LICENSE",
+        "licenses/scikit-learn@1.8.0/COPYRIGHT",
+        "licenses/scikit-learn@1.8.0/COPYING"
+      ],
+      "requiresDist": [
+        "numpy>=1.24.1",
+        "scipy>=1.10.0",
+        "joblib>=1.3.0",
+        "threadpoolctl>=3.2.0",
+        "numpy>=1.24.1; extra == \"build\"",
+        "scipy>=1.10.0; extra == \"build\"",
+        "cython>=3.1.2; extra == \"build\"",
+        "meson-python>=0.17.1; extra == \"build\"",
+        "numpy>=1.24.1; extra == \"install\"",
+        "scipy>=1.10.0; extra == \"install\"",
+        "joblib>=1.3.0; extra == \"install\"",
+        "threadpoolctl>=3.2.0; extra == \"install\"",
+        "matplotlib>=3.6.1; extra == \"benchmark\"",
+        "pandas>=1.5.0; extra == \"benchmark\"",
+        "memory_profiler>=0.57.0; extra == \"benchmark\"",
+        "matplotlib>=3.6.1; extra == \"docs\"",
+        "scikit-image>=0.22.0; extra == \"docs\"",
+        "pandas>=1.5.0; extra == \"docs\"",
+        "seaborn>=0.13.0; extra == \"docs\"",
+        "memory_profiler>=0.57.0; extra == \"docs\"",
+        "sphinx>=7.3.7; extra == \"docs\"",
+        "sphinx-copybutton>=0.5.2; extra == \"docs\"",
+        "sphinx-gallery>=0.17.1; extra == \"docs\"",
+        "numpydoc>=1.2.0; extra == \"docs\"",
+        "Pillow>=10.1.0; extra == \"docs\"",
+        "pooch>=1.8.0; extra == \"docs\"",
+        "sphinx-prompt>=1.4.0; extra == \"docs\"",
+        "sphinxext-opengraph>=0.9.1; extra == \"docs\"",
+        "plotly>=5.18.0; extra == \"docs\"",
+        "polars>=0.20.30; extra == \"docs\"",
+        "sphinx-design>=0.6.0; extra == \"docs\"",
+        "sphinxcontrib-sass>=0.3.4; extra == \"docs\"",
+        "pydata-sphinx-theme>=0.15.3; extra == \"docs\"",
+        "sphinx-remove-toctrees>=1.0.0.post1; extra == \"docs\"",
+        "towncrier>=24.8.0; extra == \"docs\"",
+        "matplotlib>=3.6.1; extra == \"examples\"",
+        "scikit-image>=0.22.0; extra == \"examples\"",
+        "pandas>=1.5.0; extra == \"examples\"",
+        "seaborn>=0.13.0; extra == \"examples\"",
+        "pooch>=1.8.0; extra == \"examples\"",
+        "plotly>=5.18.0; extra == \"examples\"",
+        "matplotlib>=3.6.1; extra == \"tests\"",
+        "pandas>=1.5.0; extra == \"tests\"",
+        "pytest>=7.1.2; extra == \"tests\"",
+        "pytest-cov>=2.9.0; extra == \"tests\"",
+        "ruff>=0.11.7; extra == \"tests\"",
+        "mypy>=1.15; extra == \"tests\"",
+        "pyamg>=5.0.0; extra == \"tests\"",
+        "polars>=0.20.30; extra == \"tests\"",
+        "pyarrow>=12.0.0; extra == \"tests\"",
+        "numpydoc>=1.2.0; extra == \"tests\"",
+        "pooch>=1.8.0; extra == \"tests\"",
+        "conda-lock==3.0.1; extra == \"maintenance\""
+      ]
+    },
+    {
+      "scope": "python-baseline",
+      "name": "cloudpickle",
+      "version": "3.1.3",
+      "artifact": "cloudpickle-3.1.3-py3-none-any.whl",
+      "sha256": "1654f4f18e416447210a63c5c25a135d65a292156aa5fa519dfa4baf7726dddb",
+      "licenseDeclaration": "BSD-3-Clause",
+      "licenseFiles": [
+        "licenses/cloudpickle@3.1.3/LICENSE"
+      ],
+      "requiresDist": []
+    },
+    {
+      "scope": "python-baseline",
+      "name": "numpy",
+      "version": "2.5.5",
+      "artifact": "numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507",
+      "licenseDeclaration": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "licenseFiles": [
+        "licenses/numpy@2.5.5/LICENSE.txt",
+        "licenses/numpy@2.5.5/LICENSE",
+        "licenses/numpy@2.5.5/LICENSE.md",
+        "licenses/numpy@2.5.5/2e02da3c-LICENSE.txt",
+        "licenses/numpy@2.5.5/LICENSE.txt",
+        "licenses/numpy@2.5.5/COPYING",
+        "licenses/numpy@2.5.5/4f769d0d-LICENSE",
+        "licenses/numpy@2.5.5/dragon4_LICENSE.txt",
+        "licenses/numpy@2.5.5/6e99a371-LICENSE.md",
+        "licenses/numpy@2.5.5/8b673819-LICENSE",
+        "licenses/numpy@2.5.5/d1359956-LICENSE.md",
+        "licenses/numpy@2.5.5/b5cf4530-LICENSE.txt",
+        "licenses/numpy@2.5.5/LICENSE",
+        "licenses/numpy@2.5.5/LICENSE.md",
+        "licenses/numpy@2.5.5/9fd9fe83-LICENSE.md",
+        "licenses/numpy@2.5.5/1638c3e1-LICENSE.md",
+        "licenses/numpy@2.5.5/1e79bab1-LICENSE.md",
+        "licenses/numpy@2.5.5/9a51a6ac-LICENSE.md",
+        "licenses/numpy@2.5.5/1b276a82-LICENSE.md",
+        "licenses/numpy@2.5.5/14fc7025-LICENSE.md"
+      ],
+      "requiresDist": []
+    },
+    {
+      "scope": "python-baseline",
+      "name": "scipy",
+      "version": "1.18.1",
+      "artifact": "scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "f55fa87b6c612ecd6b058f167c53231b1d14e412efe361d3d6e38b3631c73218",
+      "licenseDeclaration": "Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.",
+      "licenseFiles": [
+        "licenses/scipy@1.18.1/LICENSE",
+        "licenses/scipy@1.18.1/LICENSE.md",
+        "licenses/scipy@1.18.1/LICENSE_DOP",
+        "licenses/scipy@1.18.1/COPYING_QHULL.txt",
+        "licenses/scipy@1.18.1/LICENSE.txt"
+      ],
+      "requiresDist": [
+        "numpy<2.8,>=2.0.0",
+        "pytest>=8.0.0; extra == \"test\"",
+        "pytest-cov; extra == \"test\"",
+        "pytest-timeout; extra == \"test\"",
+        "pytest-xdist; extra == \"test\"",
+        "asv; extra == \"test\"",
+        "mpmath; extra == \"test\"",
+        "gmpy2; extra == \"test\"",
+        "threadpoolctl; extra == \"test\"",
+        "scikit-umfpack; extra == \"test\"",
+        "pooch; extra == \"test\"",
+        "hypothesis>=6.30; extra == \"test\"",
+        "array-api-strict>=2.3.1; extra == \"test\"",
+        "Cython; extra == \"test\"",
+        "meson; extra == \"test\"",
+        "ninja; sys_platform != \"emscripten\" and extra == \"test\"",
+        "scipy-doctest>=2.0.0; extra == \"test\"",
+        "sphinx<8.2.0,>=5.0.0; extra == \"doc\"",
+        "intersphinx_registry; extra == \"doc\"",
+        "pydata-sphinx-theme>=0.15.2; extra == \"doc\"",
+        "sphinx-copybutton; extra == \"doc\"",
+        "sphinx-design>=0.4.0; extra == \"doc\"",
+        "matplotlib>=3.5; extra == \"doc\"",
+        "numpydoc; extra == \"doc\"",
+        "jupytext; extra == \"doc\"",
+        "myst-nb>=1.2.0; extra == \"doc\"",
+        "pooch; extra == \"doc\"",
+        "jupyterlite-sphinx>=0.19.1; extra == \"doc\"",
+        "jupyterlite-pyodide-kernel; extra == \"doc\"",
+        "linkify-it-py; extra == \"doc\"",
+        "tabulate; extra == \"doc\"",
+        "click<8.3.0; extra == \"dev\"",
+        "spin; extra == \"dev\"",
+        "mypy==1.19.1; extra == \"dev\"",
+        "pyrefly==0.63.0; extra == \"dev\"",
+        "typing_extensions; extra == \"dev\"",
+        "types-psutil; extra == \"dev\"",
+        "pycodestyle; extra == \"dev\"",
+        "ruff>=0.12.0; extra == \"dev\"",
+        "cython-lint>=0.12.2; extra == \"dev\""
+      ]
+    }
+  ]
+}
