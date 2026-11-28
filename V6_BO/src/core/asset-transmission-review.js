@@ -67,6 +67,43 @@ function industry(r,rows){
  if(![basket,fund-index,basket-index].every(finite))return null;
  return {fund:m.fund,industryIndex:m.index,memberCount:m.weights.length,weightSum:1,fundReturnPct:round(fund),weightedPriceReturnPct:round(basket),indexReturnPct:round(index),fundMinusIndexPct:round(fund-index),basketMinusIndexPct:round(basket-index),trackingErrorVerified:false,evidence:[evidence(m),evidence(r)]};
 }
+// Consume the existing F28 calculator through the original private archive.
+// Quote time remains a source claim; our actual receipt is never moved back
+// to that time. Nothing here feeds the authoritative account/risk decision.
+function derivativeSnapshots(rows,asOf){
+ const selected=rows.filter(r=>r.kind==='index-derivative-snapshot');
+ const out={status:'not-observed',snapshots:[],optionVolatilities:[],termStructure:[],skew:[],basis:[],requestedSnapshots:selected.length,maxSnapshots:4,
+  ...flags,canTrain:false,sourcePermissionCertified:false,modelIndependentlyValidated:false,
+  currentRiskAssessment:false,volatilityUnit:'小数形式的模型波动率，不是上涨概率',
+  note:'仅研究显式导入的历史报价截面，首次收到时间单列。价差区间不是预测置信区间，不构成当前风险结论或交易许可。'};
+ if(selected.length>out.maxSnapshots)return {...out,status:'input-budget-exceeded'};
+ if(!selected.length)return out;
+ const {reviewDerivativeRisk}=require('./public-market-context');
+ for(const row of selected){
+  const p=row.snapshot;
+  // Recheck the declared current research use as well as the calculator's
+  // historical contract/quote scope. An invalid newer revision never falls
+  // back to an older favorable result: visible() already selected revisions.
+  const valid=p?.provider===row.source&&time(p.asOf)&&p.asOf<=row.recordedAt&&
+   time(p.scope?.validUntil)&&p.scope.validUntil>asOf;
+  const result=valid?reviewDerivativeRisk(p,{asOf:p.asOf}):
+   {...reviewDerivativeRisk(),reason:'MISMATCHED_SNAPSHOT_PROVIDER_TIME_OR_CURRENT_SCOPE'};
+  const identity={datasetId:typeof p?.datasetId==='string'?p.datasetId:null,
+   underlyingId:typeof p?.underlyingId==='string'?p.underlyingId:null};
+  out.snapshots.push({...evidence(row),...identity,snapshotAsOf:time(p?.asOf)?p.asOf:null,
+   firstKnownAt:row.recordedAt,evaluatedAt:asOf,timing:'retrospective-explicit-import',result});
+  // Shallow readouts make the original bounded generic evidence UI useful;
+  // they copy the one calculation, rather than pricing or weighting again.
+  for(const [key,values] of [['optionVolatilities',result.options],['termStructure',result.termStructure],['skew',result.skew],['basis',result.basis]])
+   for(const value of values){
+    const {volatility,...rest}=value;
+    out[key].push({source:row.source,archiveHash:row.archiveHash,snapshotId:row.id,...identity,snapshotAsOf:p.asOf,
+     firstKnownAt:row.recordedAt,...rest,...(volatility?{impliedVolatility:volatility}:{})});
+   }
+ }
+ return {...out,status:out.snapshots.some(x=>x.result.status==='conditional-research')?
+  'conditional-imported-research':'unknown'};
+}
 function reviewAssetTransmission(records,{asOf,calendar,background,forecastEvaluation}={}){
  const report=(task,title)=>({task,title,status:'unknown',attempted:0,computed:0,rows:[],rejected:0,...flags});
  const reports={F022:report('F02.2','ETF同分钟成交异常'),F083:report('F08.3','商品合约与企业敞口'),F085:report('F08.5','A/H同步相对价格'),F171:report('F17.1','行业ETF与冻结权重'),F172:report('F17.2','宽基与行业ETF成交分化')};
@@ -75,6 +112,7 @@ function reviewAssetTransmission(records,{asOf,calendar,background,forecastEvalu
  const rows=visible(records,asOf),windows=new Map();
  result.conditionalMarkets=reviewConditionalMarkets(rows,{asOf,calendar});
  result.foundationModel=reviewFoundationReadiness(rows,{asOf,forecastEvaluation});
+ result.derivatives=derivativeSnapshots(rows,asOf);
  for(const r of rows){if(r.kind==='etf-window'){const w=fundWindow(r,rows);const a=r.points?.[0]?.quoteAt;const k=time(a)&&id(r.fund)&&sessionMinute(a)!==null?key(r.fund,day(a),sessionMinute(a)):null;reports.F022.attempted++;if(!k){reports.F022.rejected++;continue;}windows.set(k,windows.has(k)?null:w);continue;}
   const defs={ 'commodity-window':['F083',commodity], 'ah-snapshot':['F085',ah], 'industry-window':['F171',industry]};if(!Object.hasOwn(defs,r.kind))continue;const def=defs[r.kind];
   const a=r.kind==='ah-snapshot'?r.at:r.startAt,b=r.kind==='ah-snapshot'?r.at:r.endAt;

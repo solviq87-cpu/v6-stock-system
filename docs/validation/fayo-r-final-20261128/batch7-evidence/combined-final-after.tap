@@ -1,0 +1,790 @@
+TAP version 13
+# Subtest: F02.2 same five original minutes and twenty prior point-time receipts; no subscription or trading claim
+ok 1 - F02.2 same five original minutes and twenty prior point-time receipts; no subscription or trading claim
+  ---
+  duration_ms: 10.294586
+  type: 'test'
+  ...
+# Subtest: F02.2 open/close and rebalance exclusions
+ok 2 - F02.2 open/close and rebalance exclusions
+  ---
+  duration_ms: 0.553625
+  type: 'test'
+  ...
+# Subtest: F02.2 missing date, late baseline, duplicate or different clock cannot confirm
+ok 3 - F02.2 missing date, late baseline, duplicate or different clock cannot confirm
+  ---
+  duration_ms: 6.634874
+  type: 'test'
+  ...
+# Subtest: F08.3 requires unchanged contract, explicit unit and prior enterprise exposure
+ok 4 - F08.3 requires unchanged contract, explicit unit and prior enterprise exposure
+  ---
+  duration_ms: 0.719296
+  type: 'test'
+  ...
+# Subtest: F08.3 roll, unit mismatch, expiry, unknown exposure or late metadata fail closed
+ok 5 - F08.3 roll, unit mismatch, expiry, unknown exposure or late metadata fail closed
+  ---
+  duration_ms: 0.614107
+  type: 'test'
+  ...
+# Subtest: F08.5 exact A/H and synchronous HKD/CNY; day reference and suspension do not substitute
+ok 6 - F08.5 exact A/H and synchronous HKD/CNY; day reference and suspension do not substitute
+  ---
+  duration_ms: 0.923303
+  type: 'test'
+  ...
+# Subtest: F17.1 complete prior weights and contemporaneous industry index benchmark
+ok 7 - F17.1 complete prior weights and contemporaneous industry index benchmark
+  ---
+  duration_ms: 0.942643
+  type: 'test'
+  ...
+# Subtest: F17.2 reuses F02 minutes; lagged shares keep turnover-only result, same-date shares never become subscription
+ok 8 - F17.2 reuses F02 minutes; lagged shares keep turnover-only result, same-date shares never become subscription
+  ---
+  duration_ms: 2.320482
+  type: 'test'
+  ...
+# Subtest: no valid permissions, missing original calendar, corrupt provenance, future data or spoofed kind means unknown
+ok 9 - no valid permissions, missing original calendar, corrupt provenance, future data or spoofed kind means unknown
+  ---
+  duration_ms: 4.62486
+  type: 'test'
+  ...
+# Subtest: original private journal authorizes import, overwrites claimed receipt, replays immutable records without account write
+ok 10 - original private journal authorizes import, overwrites claimed receipt, replays immutable records without account write
+  ---
+  duration_ms: 34.997839
+  type: 'test'
+  ...
+# Subtest: original deep research service exposes five shared read-only reports and never refreshes source receipt
+ok 11 - original deep research service exposes five shared read-only reports and never refreshes source receipt
+  ---
+  duration_ms: 109.841179
+  type: 'test'
+  ...
+# Subtest: F03.4 complete point-in-time weights and divisor reproduce both endpoints and contributions
+ok 12 - F03.4 complete point-in-time weights and divisor reproduce both endpoints and contributions
+  ---
+  duration_ms: 4.358819
+  type: 'test'
+  ...
+# Subtest: F03.4 residual mismatch never emits constituent attribution
+ok 13 - F03.4 residual mismatch never emits constituent attribution
+  ---
+  duration_ms: 0.520746
+  type: 'test'
+  ...
+# Subtest: F03.4 missing member, weight inconsistency, divisor change, post-window profile or null component stop calculation
+ok 14 - F03.4 missing member, weight inconsistency, divisor change, post-window profile or null component stop calculation
+  ---
+  duration_ms: 0.572935
+  type: 'test'
+  ...
+# Subtest: F08.4/F17.3 reuse exact synchronized same-contract observations and carry comparison
+ok 15 - F08.4/F17.3 reuse exact synchronized same-contract observations and carry comparison
+  ---
+  duration_ms: 0.784544
+  type: 'test'
+  ...
+# Subtest: missing either side, stale quote, expired grant, contract roll, missing dividend horizon or invalid dividend keep both unknown
+ok 16 - missing either side, stale quote, expired grant, contract roll, missing dividend horizon or invalid dividend keep both unknown
+  ---
+  duration_ms: 0.655749
+  type: 'test'
+  ...
+# Subtest: no future visibility or forged receipt and no unknown calendar, corporate action or simulated spot substitution
+ok 17 - no future visibility or forged receipt and no unknown calendar, corporate action or simulated spot substitution
+  ---
+  duration_ms: 0.692054
+  type: 'test'
+  ...
+# Subtest: duplicate or conflicting window identity under another archive ID never counts as independent evidence
+ok 18 - duplicate or conflicting window identity under another archive ID never counts as independent evidence
+  ---
+  duration_ms: 0.25225
+  type: 'test'
+  ...
+# Subtest: chronological nonoverlap blocks both beat identical naive and drift rows; no statistical or approval claim
+ok 19 - chronological nonoverlap blocks both beat identical naive and drift rows; no statistical or approval claim
+  ---
+  duration_ms: 12.044287
+  type: 'test'
+  ...
+# Subtest: duplicate, overlapping, revised and corporate-action-unknown outcomes do not establish improvement
+ok 20 - duplicate, overlapping, revised and corporate-action-unknown outcomes do not establish improvement
+  ---
+  duration_ms: 1.352852
+  type: 'test'
+  ...
+# Subtest: original forecast evaluator projects all unique matured resource declarations and fixed blocks
+ok 21 - original forecast evaluator projects all unique matured resource declarations and fixed blocks
+  ---
+  duration_ms: 47.835152
+  type: 'test'
+  ...
+# Subtest: missing, late, mismatched checkpoint/data license, restricted evaluation, excessive or incomplete resource declaration stays blocked
+ok 22 - missing, late, mismatched checkpoint/data license, restricted evaluation, excessive or incomplete resource declaration stays blocked
+  ---
+  duration_ms: 71.486486
+  type: 'test'
+  ...
+# Subtest: without a specific checkpoint no model evaluation is attempted or permission granted
+ok 23 - without a specific checkpoint no model evaluation is attempted or permission granted
+  ---
+  duration_ms: 0.343818
+  type: 'test'
+  ...
+# Subtest: missing optional catalog cannot disable the deep research module
+ok 24 - missing optional catalog cannot disable the deep research module
+  ---
+  duration_ms: 4.38036
+  type: 'test'
+  ...
+# Subtest: deep account uses original numeric-symbol sell reservation and never treats conflicting or malformed lots as available
+ok 25 - deep account uses original numeric-symbol sell reservation and never treats conflicting or malformed lots as available
+  ---
+  duration_ms: 8.451211
+  type: 'test'
+  ...
+# Subtest: wrong stock or contradictory original quote provenance cannot value a deep research account
+ok 26 - wrong stock or contradictory original quote provenance cannot value a deep research account
+  ---
+  duration_ms: 0.924355
+  type: 'test'
+  ...
+# Subtest: 73 uses the original board lot size and rejects a conflicting imported lot override
+ok 27 - 73 uses the original board lot size and rejects a conflicting imported lot override
+  ---
+  duration_ms: 8.715363
+  type: 'test'
+  ...
+# Subtest: 73 refuses a candidate whose original quote explicitly belongs to another stock
+ok 28 - 73 refuses a candidate whose original quote explicitly belongs to another stock
+  ---
+  duration_ms: 2.842159
+  type: 'test'
+  ...
+# Subtest: 76 replays frozen buys at original board lot size, not an invented 100-share STAR fill
+ok 29 - 76 replays frozen buys at original board lot size, not an invented 100-share STAR fill
+  ---
+  duration_ms: 31.847824
+  type: 'test'
+  ...
+# Subtest: 73 does not invent missing estimates, accounts, or correlations
+ok 30 - 73 does not invent missing estimates, accounts, or correlations
+  ---
+  duration_ms: 5.089662
+  type: 'test'
+  ...
+# Subtest: 73 compares current, equal-weight and constrained lot-sized candidates without changing input
+ok 31 - 73 compares current, equal-weight and constrained lot-sized candidates without changing input
+  ---
+  duration_ms: 4.303545
+  type: 'test'
+  ...
+# Subtest: 73 preserves exact quote time: 15s boundary, stale, unknown, future and read-only
+ok 32 - 73 preserves exact quote time: 15s boundary, stale, unknown, future and read-only
+  ---
+  duration_ms: 2.791973
+  type: 'test'
+  ...
+# Subtest: 73 rejects late estimates, uncovered holdings, malformed and non-PSD correlations
+ok 33 - 73 rejects late estimates, uncovered holdings, malformed and non-PSD correlations
+  ---
+  duration_ms: 0.726036
+  type: 'test'
+  ...
+# Subtest: 73 respects T+1 locked holdings, original risk policy and impossible constraints
+ok 34 - 73 respects T+1 locked holdings, original risk policy and impossible constraints
+  ---
+  duration_ms: 1.326011
+  type: 'test'
+  ...
+# Subtest: 74 counts every cost component, refuses missing cost and does not treat ranking change as evidence
+ok 35 - 74 counts every cost component, refuses missing cost and does not treat ranking change as evidence
+  ---
+  duration_ms: 0.454476
+  type: 'test'
+  ...
+# Subtest: 74 cannot veto compulsory risk handling, even when reward evidence is absent
+ok 36 - 74 cannot veto compulsory risk handling, even when reward evidence is absent
+  ---
+  duration_ms: 0.148273
+  type: 'test'
+  ...
+# Subtest: 75 reruns the original optimizer, preserves input and expects stale/missing gates
+ok 37 - 75 reruns the original optimizer, preserves input and expects stale/missing gates
+  ---
+  duration_ms: 7.290528
+  type: 'test'
+  ...
+# Subtest: 75 uses a supplied server evaluator and reports factor-sensitive rank reversals
+ok 38 - 75 uses a supplied server evaluator and reports factor-sensitive rank reversals
+  ---
+  duration_ms: 0.45001
+  type: 'test'
+  ...
+# Subtest: 75 missing inputs that still reverse an active conclusion are not mislabeled as expected gate closure
+ok 39 - 75 missing inputs that still reverse an active conclusion are not mislabeled as expected gate closure
+  ---
+  duration_ms: 0.36472
+  type: 'test'
+  ...
+# Subtest: 76 freezes server-time alternatives immutably, retries idempotently and preserves CAS
+ok 40 - 76 freezes server-time alternatives immutably, retries idempotently and preserves CAS
+  ---
+  duration_ms: 20.537144
+  type: 'test'
+  ...
+# Subtest: 76 marks backdated decisions and old cutoffs post hoc, rejects future declarations
+ok 41 - 76 marks backdated decisions and old cutoffs post hoc, rejects future declarations
+  ---
+  duration_ms: 5.00878
+  type: 'test'
+  ...
+# Subtest: 76 compares only frozen alternatives with identical cutoff, constraints, costs, capital and horizon
+ok 42 - 76 compares only frozen alternatives with identical cutoff, constraints, costs, capital and horizon
+  ---
+  duration_ms: 5.411177
+  type: 'test'
+  ...
+# Subtest: 76 rejects different outcome windows and excludes future or immature evidence
+ok 43 - 76 rejects different outcome windows and excludes future or immature evidence
+  ---
+  duration_ms: 4.727078
+  type: 'test'
+  ...
+# Subtest: 76 persists reviews in original append-only research history, never creates account writes
+ok 44 - 76 persists reviews in original append-only research history, never creates account writes
+  ---
+  duration_ms: 9.870687
+  type: 'test'
+  ...
+# Subtest: 76 can run a server-supplied replay for every frozen option and rejects a duplicate result
+ok 45 - 76 can run a server-supplied replay for every frozen option and rejects a duplicate result
+  ---
+  duration_ms: 4.332629
+  type: 'test'
+  ...
+# Subtest: 76 replays actual frozen choices with original limits, fees and T+1 instead of accepting invented fills
+ok 46 - 76 replays actual frozen choices with original limits, fees and T+1 instead of accepting invented fills
+  ---
+  duration_ms: 8.613329
+  type: 'test'
+  ...
+# Subtest: 76 locked limit remains held and later prices cannot change first-open decisions
+ok 47 - 76 locked limit remains held and later prices cannot change first-open decisions
+  ---
+  duration_ms: 6.040045
+  type: 'test'
+  ...
+# Subtest: 76 replay refuses absent costs, adjusted price, missing calendar/state and immature windows
+ok 48 - 76 replay refuses absent costs, adjusted price, missing calendar/state and immature windows
+  ---
+  duration_ms: 6.28162
+  type: 'test'
+  ...
+# Subtest: 76 snapshot excludes secrets and authorization is checked inside store lock including retries
+ok 49 - 76 snapshot excludes secrets and authorization is checked inside store lock including retries
+  ---
+  duration_ms: 5.751791
+  type: 'test'
+  ...
+# Subtest: 73 enforces original maximum positions, and absent limits cannot become unlimited
+ok 50 - 73 enforces original maximum positions, and absent limits cannot become unlimited
+  ---
+  duration_ms: 0.587336
+  type: 'test'
+  ...
+# Subtest: 76 resolves an HTTP retry using the frozen public intent and rechecks current authorization
+ok 51 - 76 resolves an HTTP retry using the frozen public intent and rechecks current authorization
+  ---
+  duration_ms: 7.625127
+  type: 'test'
+  ...
+# Subtest: 76 accepts an all-cash account without inventing quote rows
+ok 52 - 76 accepts an all-cash account without inventing quote rows
+  ---
+  duration_ms: 5.828978
+  type: 'test'
+  ...
+# Subtest: 76 adapts existing shortline OHLCV and workspace calendar evidence into a real constrained replay
+ok 53 - 76 adapts existing shortline OHLCV and workspace calendar evidence into a real constrained replay
+  ---
+  duration_ms: 13.997805
+  type: 'test'
+  ...
+# Subtest: 76 adapts workspace analysis rows without manufacturing missing security fields or volume units
+ok 54 - 76 adapts workspace analysis rows without manufacturing missing security fields or volume units
+  ---
+  duration_ms: 7.554842
+  type: 'test'
+  ...
+# Subtest: 76 archive adapter excludes tests, adjusted prices, future receipts and conflicting same-time revisions
+ok 55 - 76 archive adapter excludes tests, adjusted prices, future receipts and conflicting same-time revisions
+  ---
+  duration_ms: 6.346088
+  type: 'test'
+  ...
+# Subtest: 73 and 76 never treat total cash or unresolved orders as free funds
+ok 56 - 73 and 76 never treat total cash or unresolved orders as free funds
+  ---
+  duration_ms: 6.210032
+  type: 'test'
+  ...
+# Subtest: 76 retries an empty public hold using the original frozen holdings, not current marks
+ok 57 - 76 retries an empty public hold using the original frozen holdings, not current marks
+  ---
+  duration_ms: 8.325674
+  type: 'test'
+  ...
+# Subtest: 74 derives its gate from the same 73 candidate, account and explicit cost components
+ok 58 - 74 derives its gate from the same 73 candidate, account and explicit cost components
+  ---
+  duration_ms: 9.943958
+  type: 'test'
+  ...
+# Subtest: 73 bridges original archive amounts and complete aligned windows without inventing a forecast
+ok 59 - 73 bridges original archive amounts and complete aligned windows without inventing a forecast
+  ---
+  duration_ms: 3.712733
+  type: 'test'
+  ...
+# Subtest: 73 archive bridge retains missing amounts and corporate-action uncertainty instead of dropping poor samples
+ok 60 - 73 archive bridge retains missing amounts and corporate-action uncertainty instead of dropping poor samples
+  ---
+  duration_ms: 1.767287
+  type: 'test'
+  ...
+# Subtest: 76 frozen reduction is sell-only even when the opening price gap makes the target imply more shares
+ok 61 - 76 frozen reduction is sell-only even when the opening price gap makes the target imply more shares
+  ---
+  duration_ms: 6.578258
+  type: 'test'
+  ...
+# Subtest: 76 reduction still sells available shares and retains blocked quantities without repurchasing
+ok 62 - 76 reduction still sells available shares and retains blocked quantities without repurchasing
+  ---
+  duration_ms: 4.975589
+  type: 'test'
+  ...
+# Subtest: 73 requires consistent complete original order inventory before sizing
+ok 63 - 73 requires consistent complete original order inventory before sizing
+  ---
+  duration_ms: 0.674868
+  type: 'test'
+  ...
+# Subtest: 73 original pending sell quantities must reconcile with held and unavailable shares
+ok 64 - 73 original pending sell quantities must reconcile with held and unavailable shares
+  ---
+  duration_ms: 0.674528
+  type: 'test'
+  ...
+# Subtest: 73 preserves valid original reserved sell shares and research-only sizing
+ok 65 - 73 preserves valid original reserved sell shares and research-only sizing
+  ---
+  duration_ms: 0.597221
+  type: 'test'
+  ...
+# Subtest: 73 malformed position entries fail closed without throwing
+ok 66 - 73 malformed position entries fail closed without throwing
+  ---
+  duration_ms: 0.428386
+  type: 'test'
+  ...
+# Subtest: 73 sector exposure groups never collide with ordinary object prototype names
+ok 67 - 73 sector exposure groups never collide with ordinary object prototype names
+  ---
+  duration_ms: 1.877984
+  type: 'test'
+  ...
+# Subtest: F44 original constrained replay retains full blocked shares and marked versus realized PnL
+ok 68 - F44 original constrained replay retains full blocked shares and marked versus realized PnL
+  ---
+  duration_ms: 4.690599
+  type: 'test'
+  ...
+# Subtest: F45.1 original replay projects blocked historical exits without liquidating them
+ok 69 - F45.1 original replay projects blocked historical exits without liquidating them
+  ---
+  duration_ms: 4.278277
+  type: 'test'
+  ...
+# Subtest: 73 refuses probability targets, ranks and incompatible return units or cost basis
+ok 70 - 73 refuses probability targets, ranks and incompatible return units or cost basis
+  ---
+  duration_ms: 13.345421
+  type: 'test'
+  ...
+# Subtest: 73 excludes explicitly non-real, conflicting, wrongly identified or insufficient mature estimates
+ok 71 - 73 excludes explicitly non-real, conflicting, wrongly identified or insufficient mature estimates
+  ---
+  duration_ms: 2.660204
+  type: 'test'
+  ...
+# Subtest: 73 requires every provided receipt and source timestamp to be visible at cutoff
+ok 72 - 73 requires every provided receipt and source timestamp to be visible at cutoff
+  ---
+  duration_ms: 1.029173
+  type: 'test'
+  ...
+# Subtest: nested private declarations preserve source time but bind actual journal receipt and identity
+ok 73 - nested private declarations preserve source time but bind actual journal receipt and identity
+  ---
+  duration_ms: 4.808427
+  type: 'test'
+  ...
+# Subtest: valid typed and legacy forecasts remain unverified research hypotheses with separate sample counts
+ok 74 - valid typed and legacy forecasts remain unverified research hypotheses with separate sample counts
+  ---
+  duration_ms: 2.66361
+  type: 'test'
+  ...
+# Subtest: 74 refuses non-money or future improvement evidence and preserves compulsory risk priority
+ok 75 - 74 refuses non-money or future improvement evidence and preserves compulsory risk priority
+  ---
+  duration_ms: 1.09282
+  type: 'test'
+  ...
+# Subtest: 75 unchanged active output despite missing inputs cannot count as stable gate verification
+ok 76 - 75 unchanged active output despite missing inputs cannot count as stable gate verification
+  ---
+  duration_ms: 0.594417
+  type: 'test'
+  ...
+# Subtest: real deep HTTP uses existing editor permissions, worker reports, private imports and original source clocks
+ok 77 - real deep HTTP uses existing editor permissions, worker reports, private imports and original source clocks
+  ---
+  duration_ms: 1740.648869
+  type: 'test'
+  ...
+# Subtest: real HTTP freezes empty-account hold/cash alternatives, retries original intent and exposes read-only pending replay
+ok 78 - real HTTP freezes empty-account hold/cash alternatives, retries original intent and exposes read-only pending replay
+  ---
+  duration_ms: 1325.198311
+  type: 'test'
+  ...
+# Subtest: handler and worker freeze actual ledger holdings, exclude unrelated quotes and retry original hold weights
+ok 79 - handler and worker freeze actual ledger holdings, exclude unrelated quotes and retry original hold weights
+  ---
+  duration_ms: 189.372436
+  type: 'test'
+  ...
+# Subtest: deep adapter rejects replica writes and parameter injection before private source work
+ok 80 - deep adapter rejects replica writes and parameter injection before private source work
+  ---
+  duration_ms: 2.712503
+  type: 'test'
+  ...
+# Subtest: real worker rechecks revocation at durable commit and never mutates existing evidence or ledger
+ok 81 - real worker rechecks revocation at durable commit and never mutates existing evidence or ledger
+  ---
+  duration_ms: 127.038323
+  type: 'test'
+  ...
+# Subtest: revoked permission after worker/read completion does not disclose private report or acceptance
+ok 82 - revoked permission after worker/read completion does not disclose private report or acceptance
+  ---
+  duration_ms: 0.605674
+  type: 'test'
+  ...
+# Subtest: risk-center reuse preserves progressive levels, original evidence time and unknown action lifecycle
+ok 83 - risk-center reuse preserves progressive levels, original evidence time and unknown action lifecycle
+  ---
+  duration_ms: 14.964975
+  type: 'test'
+  ...
+# Subtest: configured background archive is read through the original authorized research worker, with no new archive or trade writes
+ok 84 - configured background archive is read through the original authorized research worker, with no new archive or trade writes
+  ---
+  duration_ms: 270.089307
+  type: 'test'
+  ...
+# Subtest: same declaration keeps its original receipt on network retry and duplicate revision
+ok 85 - same declaration keeps its original receipt on network retry and duplicate revision
+  ---
+  duration_ms: 11.626947
+  type: 'test'
+  ...
+# Subtest: same request with different source material is rejected without writing a revision
+ok 86 - same request with different source material is rejected without writing a revision
+  ---
+  duration_ms: 4.69172
+  type: 'test'
+  ...
+# Subtest: retry and first write recheck current authorization under the original research lock
+ok 87 - retry and first write recheck current authorization under the original research lock
+  ---
+  duration_ms: 5.336054
+  type: 'test'
+  ...
+# Subtest: a concurrent same-content winner is reused with its original server time
+ok 88 - a concurrent same-content winner is reused with its original server time
+  ---
+  duration_ms: 11.551533
+  type: 'test'
+  ...
+# Subtest: authority quote projection may value holdings without granting an execution permission
+ok 89 - authority quote projection may value holdings without granting an execution permission
+  ---
+  duration_ms: 2.699754
+  type: 'test'
+  ...
+# Subtest: authority projection subtracts open sell remainders and preserves T+1 and lot reservations
+ok 90 - authority projection subtracts open sell remainders and preserves T+1 and lot reservations
+  ---
+  duration_ms: 1.763942
+  type: 'test'
+  ...
+# Subtest: open buy orders keep total cash but leave free cash unknown without duplicating authority fee calculations
+ok 91 - open buy orders keep total cash but leave free cash unknown without duplicating authority fee calculations
+  ---
+  duration_ms: 0.294574
+  type: 'test'
+  ...
+# Subtest: secret-shaped fields, Basic headers and private webhook URLs cannot enter research evidence
+ok 92 - secret-shaped fields, Basic headers and private webhook URLs cannot enter research evidence
+  ---
+  duration_ms: 1.508216
+  type: 'test'
+  ...
+# Subtest: research participation never widens the original service configuration or equates it with execution capacity
+ok 93 - research participation never widens the original service configuration or equates it with execution capacity
+  ---
+  duration_ms: 49.141524
+  type: 'test'
+  ...
+# Subtest: F39/F43 declarations use original immutable authorized workspace import; client cannot forge actual receipt
+ok 94 - F39/F43 declarations use original immutable authorized workspace import; client cannot forge actual receipt
+  ---
+  duration_ms: 12.700486
+  type: 'test'
+  ...
+# Subtest: F28.1 known European BSM benchmark, bid/mid/ask roots and explicit carry
+ok 95 - F28.1 known European BSM benchmark, bid/mid/ask roots and explicit carry
+  ---
+  duration_ms: 3.285289
+  type: 'test'
+  ...
+# Subtest: F28.1 rejects impossible prices, stale or crossed quotes, unsupported exercise, missing carry and low vega
+ok 96 - F28.1 rejects impossible prices, stale or crossed quotes, unsupported exercise, missing carry and low vega
+  ---
+  duration_ms: 4.390666
+  type: 'test'
+  ...
+# Subtest: F28.2 explicit comparable maturities preserve bid ask difference envelope
+ok 97 - F28.2 explicit comparable maturities preserve bid ask difference envelope
+  ---
+  duration_ms: 0.908912
+  type: 'test'
+  ...
+# Subtest: F28.2 reversed tenor, different option right and missing quote never produce a term slope
+ok 98 - F28.2 reversed tenor, different option right and missing quote never produce a term slope
+  ---
+  duration_ms: 0.951406
+  type: 'test'
+  ...
+# Subtest: F28.3 same-expiry symmetric forward moneyness put-minus-call is conditional, no PCR or direction signal
+ok 99 - F28.3 same-expiry symmetric forward moneyness put-minus-call is conditional, no PCR or direction signal
+  ---
+  duration_ms: 0.416819
+  type: 'test'
+  ...
+# Subtest: F28.3 wrong expiry, call/put reversal or unusable liquidity remains unknown
+ok 100 - F28.3 wrong expiry, call/put reversal or unusable liquidity remains unknown
+  ---
+  duration_ms: 0.561477
+  type: 'test'
+  ...
+# Subtest: F28.4/F08.4 common spot-future basis uses declared carry and quote bounds, no arbitrage claim
+ok 101 - F28.4/F08.4 common spot-future basis uses declared carry and quote bounds, no arbitrage claim
+  ---
+  duration_ms: 1.23297
+  type: 'test'
+  ...
+# Subtest: F28 all functions stay unavailable without explicit scope, original point-in-time evidence and unambiguous contracts
+ok 102 - F28 all functions stay unavailable without explicit scope, original point-in-time evidence and unambiguous contracts
+  ---
+  duration_ms: 1.10641
+  type: 'test'
+  ...
+# Subtest: F28 review is opt-in and leaves source snapshot and normal context collector intact
+ok 103 - F28 review is opt-in and leaves source snapshot and normal context collector intact
+  ---
+  duration_ms: 0.596971
+  type: 'test'
+  ...
+# Subtest: F28 existing private journal and deep module69 consume all four conditional calculations without account writes
+ok 104 - F28 existing private journal and deep module69 consume all four conditional calculations without account writes
+  ---
+  duration_ms: 94.463112
+  type: 'test'
+  ...
+# Subtest: F28 actual import receipt cannot be backdated by nested snapshot time or a late read
+ok 105 - F28 actual import receipt cannot be backdated by nested snapshot time or a late read
+  ---
+  duration_ms: 11.490352
+  type: 'test'
+  ...
+# Subtest: F28 mismatched provider, future snapshot and expired current declared usage never borrow a valid older result
+ok 106 - F28 mismatched provider, future snapshot and expired current declared usage never borrow a valid older result
+  ---
+  duration_ms: 31.40786
+  type: 'test'
+  ...
+# Subtest: F28 withdrawn and contradictory original revisions cannot resurrect prior imported calculations
+ok 107 - F28 withdrawn and contradictory original revisions cannot resurrect prior imported calculations
+  ---
+  duration_ms: 20.948996
+  type: 'test'
+  ...
+# Subtest: F28 stale or impossible source quotes retain original per-contract unknown and never become current risk
+ok 108 - F28 stale or impossible source quotes retain original per-contract unknown and never become current risk
+  ---
+  duration_ms: 6.807544
+  type: 'test'
+  ...
+# Subtest: F28 more than four active snapshots blocks the whole conditional batch rather than selecting advantageous reports
+ok 109 - F28 more than four active snapshots blocks the whole conditional batch rather than selecting advantageous reports
+  ---
+  duration_ms: 25.900498
+  type: 'test'
+  ...
+# Subtest: F28 normal empty research does not execute a derivative model or add a provider dependency
+ok 110 - F28 normal empty research does not execute a derivative model or add a provider dependency
+  ---
+  duration_ms: 0.392332
+  type: 'test'
+  ...
+# Subtest: F28 original editor authorization and idempotent journal request remain authoritative
+ok 111 - F28 original editor authorization and idempotent journal request remain authoritative
+  ---
+  duration_ms: 14.850736
+  type: 'test'
+  ...
+# Subtest: F28 same-named contracts retain underlying and dataset identity in every shallow consumer row
+ok 112 - F28 same-named contracts retain underlying and dataset identity in every shallow consumer row
+  ---
+  duration_ms: 14.042524
+  type: 'test'
+  ...
+# Subtest: deep request cannot start a write after the original snapshot crossed a restored role
+ok 113 - deep request cannot start a write after the original snapshot crossed a restored role
+  ---
+  duration_ms: 2.360973
+  type: 'test'
+  ...
+# Subtest: deep worker callback stays revoked and its late report cannot become current
+ok 114 - deep worker callback stays revoked and its late report cannot become current
+  ---
+  duration_ms: 0.224279
+  type: 'test'
+  ...
+# Subtest: queued original settings cannot start under a new authority after immediate revocation
+ok 115 - queued original settings cannot start under a new authority after immediate revocation
+  ---
+  duration_ms: 2.970353
+  type: 'test'
+  ...
+# Subtest: actual worker commit handshake cannot revive an authorize callback that returns true after revocation
+ok 116 - actual worker commit handshake cannot revive an authorize callback that returns true after revocation
+  ---
+  duration_ms: 60.885482
+  type: 'test'
+  ...
+# Subtest: identical readonly requests share within an authority but cannot join an older authority promise
+ok 117 - identical readonly requests share within an authority but cannot join an older authority promise
+  ---
+  duration_ms: 54.508026
+  type: 'test'
+  ...
+# Subtest: fresh authorized requests preserve normal HTTP reports, settings and original request idempotence
+ok 118 - fresh authorized requests preserve normal HTTP reports, settings and original request idempotence
+  ---
+  duration_ms: 119.775312
+  type: 'test'
+  ...
+# Subtest: actual source field order/units and pool scale are parsed, missing numbers stay null
+ok 119 - actual source field order/units and pool scale are parsed, missing numbers stay null
+  ---
+  duration_ms: 11.203027
+  type: 'test'
+  ...
+# Subtest: only one context intake runs at a time, without automatic retries
+ok 120 - only one context intake runs at a time, without automatic retries
+  ---
+  duration_ms: 1.599974
+  type: 'test'
+  ...
+# Subtest: requested pool dates never replace actual dates; incomplete pages, unknown totals and overlaps cannot produce sentiment ratios
+ok 121 - requested pool dates never replace actual dates; incomplete pages, unknown totals and overlaps cannot produce sentiment ratios
+  ---
+  duration_ms: 5.076641
+  type: 'test'
+  ...
+# Subtest: history keeps original dates, never fills absent dates, reports undeclared completeness and empty pools honestly
+ok 122 - history keeps original dates, never fills absent dates, reports undeclared completeness and empty pools honestly
+  ---
+  duration_ms: 1.115133
+  type: 'test'
+  ...
+# Subtest: request completion timestamps and raw hashes are retained; partial transport failures remain separate
+ok 123 - request completion timestamps and raw hashes are retained; partial transport failures remain separate
+  ---
+  duration_ms: 0.893158
+  type: 'test'
+  ...
+# Subtest: observation capture can retain exact raw bytes while normal context responses omit them
+ok 124 - observation capture can retain exact raw bytes while normal context responses omit them
+  ---
+  duration_ms: 0.969103
+  type: 'test'
+  ...
+# Subtest: input bounds and arbitrary URL transport are rejected before fetching
+ok 125 - input bounds and arbitrary URL transport are rejected before fetching
+  ---
+  duration_ms: 0.60901
+  type: 'test'
+  ...
+# Subtest: capture writes immutable private dated artifacts and refuses public/symlink paths
+ok 126 - capture writes immutable private dated artifacts and refuses public/symlink paths
+  ---
+  duration_ms: 4.050924
+  type: 'test'
+  ...
+# Subtest: default weekend intake requests pools for the actual latest market session, without inventing a calendar
+ok 127 - default weekend intake requests pools for the actual latest market session, without inventing a calendar
+  ---
+  duration_ms: 0.492032
+  type: 'test'
+  ...
+# Subtest: market 503 falls back to actual optional-flow dates; entirely missing data leaves tradeDate null
+ok 128 - market 503 falls back to actual optional-flow dates; entirely missing data leaves tradeDate null
+  ---
+  duration_ms: 0.914781
+  type: 'test'
+  ...
+# Subtest: Beijing 92 prefix uses secid market zero; B-share prefixes are excluded
+ok 129 - Beijing 92 prefix uses secid market zero; B-share prefixes are excluded
+  ---
+  duration_ms: 0.769701
+  type: 'test'
+  ...
+# Subtest: explicit target remains a query upper bound while stale responses expose actual dates
+ok 130 - explicit target remains a query upper bound while stale responses expose actual dates
+  ---
+  duration_ms: 1.075483
+  type: 'test'
+  ...
+1..130
+# tests 130
+# suites 0
+# pass 130
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4643.986592

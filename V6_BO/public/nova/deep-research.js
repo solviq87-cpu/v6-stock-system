@@ -32,6 +32,9 @@ const labels={policyStudy:'政策实施与经营传导',macroStudy:'宏观信用
  sourceSnapshot:'原始封存依据',freezeTime:'冻结时间与执行边界',selected:'是否当时选择',differenceFromSelected:'与当时选择的差额',
  pendingOrders:'未终结订单数',availableCash:'可用现金',pendingBuyOrders:'未终结买单数',pendingSellOrders:'未终结卖单数',
  code:'代码状态',interface:'接口状态',realData:'真实数据状态',validation:'验证状态',deployed:'部署状态',observation:'观察状态'};
+Object.assign(labels,{derivatives:'衍生品快照研究（非实时风险）',snapshots:'完整快照及模型依据',optionVolatilities:'隐含波动率（小数，非上涨概率）',termStructure:'波动率期限结构',skew:'上下行波动率偏斜',basis:'期现与持有成本参照',volatilityUnit:'波动率口径',snapshotAsOf:'原报价截点',firstKnownAt:'系统首次收到时点',evaluatedAt:'本次研究时点',timing:'时点性质',currentRiskAssessment:'是否当前账户风险结论',requestedSnapshots:'有效快照数',maxSnapshots:'本次快照预算',modelIndependentlyValidated:'模型是否独立验证',sourcePermissionCertified:'数据用途是否认证',canTrain:'是否允许训练',contractId:'合约标识',right:'期权类型',strike:'行权价',expiryAt:'到期时点',bid:'买价条件值',mid:'中间条件值',ask:'卖价条件值',farMinusNear:'远期减近期波动率',putMinusCall:'认沽减认购波动率',rawBasisPoints:'期货减现货点数',rawBasisPct:'期货相对现货差额 %',carryAdjustedPoints:'相对持有成本参照点数',carryAdjustedPct:'相对持有成本参照差额 %'});
+Object.assign(statuses,{'conditional-imported-research':'导入快照条件研究','conditional-research':'有条件的离线研究','conditional-model-implied':'模型条件反算','conditional-matched-moneyness':'同价内外程度期限比较','conditional-symmetric-otm-skew':'同行权程度偏斜比较','conditional-carry-reference':'持有成本条件参照','retrospective-explicit-import':'事后导入研究，不是事前实时判断','input-budget-exceeded':'输入预算超限，未运行','not-observed':'尚未取得该类记录'});
+Object.assign(labels,{assetTransmission:'跨资产传导研究',impliedVolatility:'条件反算波动率（小数）',underlyingId:'对应标的（声明）',datasetId:'声明数据集',snapshotId:'快照记录标识'});
 const value=x=>x==null?'未知':typeof x==='boolean'?(x?'是':'否'):typeof x==='number'?format(x,Number.isInteger(x)?0:6):typeof x==='string'&&Object.hasOwn(statuses,x)?statuses[x]:String(x);
 function facts(rows){return h('dl',{class:'fy-facts'},rows.map(([k,v])=>h('div',{class:'fy-fact'},h('dt',{},k),h('dd',{},value(v)))));}
 function evidence(data,depth=0){
@@ -47,7 +50,7 @@ function evidence(data,depth=0){
   if(/password|secret|credential|cookie|bearer|token/i.test(key)||['canTrade','canNotify','researchOnly','productionWeightsChanged','writesAccount','schemaVersion'].includes(key))continue;
   if(item&&typeof item==='object')details.push(h('details',{class:'fy-details'},h('summary',{},key==='current'&&typeof data.eventId==='string'&&data.original?'当前版本':labels[key]||key),evidence(item,depth+1)));
   else if((key==='sourceUrl'||key==='url')&&item)details.push(safeLink(item,'查看原始来源'));
-  else simple.push([labels[key]||key,/At$/.test(key)?dateTime(item):item]);
+  else simple.push([labels[key]||key,/At$/.test(key)||key==='snapshotAsOf'?dateTime(item):item]);
  }
  return h('div',{class:'fy-stack'},facts(simple),...details);
 }

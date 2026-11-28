@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: native modules, dynamic imports, CSS, logo and public catalog become one standalone document
+ok 1 - native modules, dynamic imports, CSS, logo and public catalog become one standalone document
+  ---
+  duration_ms: 85.439125
+  type: 'test'
+  ...
+# Subtest: embedded catalog avoids a network asset while actual API requests remain real and unchanged
+ok 2 - embedded catalog avoids a network asset while actual API requests remain real and unchanged
+  ---
+  duration_ms: 47.837565
+  type: 'test'
+  ...
+# Subtest: legacy and out-of-tree module imports cannot enter the new product artifact
+ok 3 - legacy and out-of-tree module imports cannot enter the new product artifact
+  ---
+  duration_ms: 17.174155
+  type: 'test'
+  ...
+# Subtest: external CSS resources, active logo markup and ambiguous source assets fail before output
+ok 4 - external CSS resources, active logo markup and ambiguous source assets fail before output
+  ---
+  duration_ms: 25.872651
+  type: 'test'
+  ...
+# Subtest: embedded credential literals and private catalog fields are rejected without replacing prior output
+ok 5 - embedded credential literals and private catalog fields are rejected without replacing prior output
+  ---
+  duration_ms: 12.594084
+  type: 'test'
+  ...
+# Subtest: source files and hard links to canonical bytes cannot be used as output targets
+ok 6 - source files and hard links to canonical bytes cannot be used as output targets
+  ---
+  duration_ms: 24.910158
+  type: 'test'
+  ...
+# Subtest: standalone review reserves publisher attestation space before replacing output
+ok 7 - standalone review reserves publisher attestation space before replacing output
+  ---
+  duration_ms: 158.725315
+  type: 'test'
+  ...
+# Subtest: the actual native FAYO source passes the unchanged static publisher validation
+ok 8 - the actual native FAYO source passes the unchanged static publisher validation
+  ---
+  duration_ms: 481.319451
+  type: 'test'
+  ...
+# Subtest: actual standalone app executes after its root markup and reaches the native login gate
+ok 9 - actual standalone app executes after its root markup and reaches the native login gate
+  ---
+  duration_ms: 1159.33518
+  type: 'test'
+  ...
+# Subtest: actual standalone models page renders the embedded catalog when network assets are denied
+ok 10 - actual standalone models page renders the embedded catalog when network assets are denied
+  ---
+  duration_ms: 462.156866
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2585.908992

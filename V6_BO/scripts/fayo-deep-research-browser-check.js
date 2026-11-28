@@ -117,6 +117,40 @@ async function checkEtfMonth(browser, origin) {
  fs.writeFileSync(path.join(output,'etf-browser-report.json'),JSON.stringify(report,null,2));
  console.log(JSON.stringify(report));
 }
+async function checkDerivativeImport(page,current,viewport){
+ const {derivativeSnapshot}=require('../tests/fixtures/conditional-derivatives');
+ await page.getByLabel('深度研究主题',{exact:true}).selectOption('relations');
+ await page.getByRole('button',{name:'读取当前证据',exact:true}).click();
+ await page.getByText('跨资产传导研究',{exact:true}).waitFor({state:'attached'});
+ const value=derivativeSnapshot(Date.now()-2000),other=JSON.parse(JSON.stringify(value),(key,v)=>key==='underlyingId'?'SSE50':key==='datasetId'?'dataset-other':v);
+ const input={type:'assetObservations',records:[value,other].map((snapshot,index)=>({
+  id:'derivative-browser-'+viewport.width+'-'+index,revision:1,kind:'index-derivative-snapshot',source:snapshot.provider,publishedAt:snapshot.asOf,snapshot}))};
+ const file=page.getByLabel('选择结构化研究证据',{exact:true});
+ if(!await file.isVisible())await page.getByText('导入自有或已授权研究证据',{exact:true}).click();
+ await file.setInputFiles({name:'isolated-derivative-declaration.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(input))});
+ await page.getByText('已读取 2 条，点击保存后才会进入研究档案。',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'保存研究证据',exact:true}).click();
+ await waitFor(()=>responses.filter(r=>r.path==='/api/research/deep'&&r.ok).at(-1)?.result?.research?.modules?.[69]?.assetTransmission?.derivatives?.optionVolatilities?.length===8,'imported derivative evidence did not reach the original report');
+ await page.getByText('跨资产传导研究',{exact:true}).click();
+ await page.getByText('衍生品快照研究（非实时风险）',{exact:true}).click();
+ const p=responses.filter(r=>r.path==='/api/research/deep'&&r.ok).at(-1).result.research.modules[69].assetTransmission.derivatives;
+ assert.equal(p.currentRiskAssessment,false);assert.equal(p.canTrade,false);assert.equal(p.canTrain,false);assert.equal(p.canNotify,false);assert.equal(p.snapshots[0].result.authorizationVerified,false);
+ const vol=page.getByText('隐含波动率（小数，非上涨概率）',{exact:true}).locator('..');
+ await vol.locator(':scope > summary').click();await vol.getByText('记录 1',{exact:true}).click();
+ await vol.getByText('条件反算波动率（小数）',{exact:true}).first().click();
+ const mid=vol.locator('.fy-fact').filter({hasText:'中间条件值'}).first();
+ assert.match(await mid.innerText(),new RegExp(p.optionVolatilities[0].impliedVolatility.mid.toFixed(6).replace('.','\\.')));
+ assert.match(await vol.getByText('原报价截点',{exact:true}).first().locator('..').innerText(),/2026/);
+ assert.match(await vol.getByText('对应标的（声明）',{exact:true}).first().locator('..').innerText(),/CSI300/);
+ await vol.getByText('记录 5',{exact:true}).click();
+ assert.match(await vol.getByText('对应标的（声明）',{exact:true}).nth(4).locator('..').innerText(),/SSE50/);
+ assert.match(await vol.getByText('声明数据集',{exact:true}).nth(4).locator('..').innerText(),/dataset-other/);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=1,'conditional derivative facts do not cause page-level overflow');
+ await page.screenshot({path:path.join(output,'deep-'+viewport.width+'-derivatives-isolated.png'),fullPage:true});
+ const downloaded=page.waitForEvent('download');await page.getByRole('button',{name:'导出本次研究证据',exact:true}).click();
+ const exported=JSON.parse(fs.readFileSync(await (await downloaded).path(),'utf8')).research.modules[69].assetTransmission.derivatives;
+ assert.deepEqual(exported,p);assert.equal(JSON.stringify(current.account),current.accountBytes);
+}
 async function run(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;let browser;
@@ -193,6 +227,7 @@ async function run(){
     assert.equal(fs.existsSync(current.observationRoot),false,'reading the acceptance table cannot create runtime days');
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.ok(overflow<=1,'no page-level horizontal overflow');
     await page.screenshot({path:path.join(output,'deep-'+viewport.width+'-acceptance-isolated.png'),fullPage:true});
+    await checkDerivativeImport(page,current,viewport);
     // Revoke while the real HTTP handler is awaiting its read-only snapshot.
     // Abort must clear private UI state; the handler must not start a worker.
     await page.getByLabel('深度研究主题',{exact:true}).selectOption('events');
@@ -207,7 +242,7 @@ async function run(){
     assert.deepEqual(fs.readFileSync(current.backgroundRawFile),current.backgroundRaw);assert.deepEqual(fs.readFileSync(current.backgroundEventFile),current.backgroundEvent);
     assert.equal(Store.readEvents(path.join(current.backgroundRoot,'events')).length,1);
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-    report.views.push({...viewport,importedRecords:1,frozenComparisons:1,taskRows:78,unknownOriginalTasks:66,
+    report.views.push({...viewport,importedRecords:3,derivativeSnapshots:2,conditionalDerivativeReports:4,derivativeIdentityVerified:true,originalReportExportVerified:true,frozenComparisons:1,taskRows:78,unknownOriginalTasks:66,
      observedTradingDays:0,completeObservationDays:0,longTermAccepted:false,revokedReadDenied:true,abortedPrivateStateCleared:true,
      authorityAccountUnchanged:true,overflow,errors});
    }catch(error){
