@@ -1,5 +1,6 @@
 'use strict';
-const validObservationTime=v=>Number.isSafeInteger(v)&&v>0&&v<=8e15;
+const {aShareCalendarDate,assessDailyBarFinality,MAX_MARKET_INSTANT}=require('./a-share-calendar');
+const validObservationTime=v=>Number.isSafeInteger(v)&&v>0&&v<=MAX_MARKET_INSTANT;
 const providerFamily=v=>typeof v==='string'?(/^(eastmoney|tencent|sina|ths)(?:$|[-_:])/i.exec(v.trim())?.[1]?.toLowerCase()||null):null;
 function conflictingQuoteIdentity(row){
  const source=providerFamily(row?.quoteSource),alias=providerFamily(row?.source);
@@ -14,8 +15,8 @@ function explicitQuoteConflict(row){
 }
 // Describe this exact row; borrowing another price's timestamp would invent provenance.
 function quoteObservationView(row,now=Date.now()){
- if(!Number.isFinite(now)||now<=0)throw Error('报价视图时钟无效');
- const quoteAt=Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&row.quoteAt<=8e15?row.quoteAt:null;
+ if(!validObservationTime(now))throw Error('报价视图时钟无效');
+ const quoteAt=Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&row.quoteAt<=MAX_MARKET_INSTANT?row.quoteAt:null;
  const quoteSource=typeof row?.quoteSource==='string'?row.quoteSource.trim().slice(0,100):'';
  const price=typeof row?.price==='number'&&Number.isFinite(row.price)&&row.price>0?row.price:null;
  const quoteAgeMs=quoteAt!==null&&quoteAt<=now?now-quoteAt:null;
@@ -25,7 +26,7 @@ function quoteObservationView(row,now=Date.now()){
  if(invalidReceipt)quoteStatus='unknown';
  if(quoteAt!==null&&receivedAt!==null&&(quoteAt>receivedAt||receivedAt>now))quoteStatus='future';
  const mode=typeof (row?.quoteMode||row?.mode)==='string'?String(row.quoteMode||row.mode).slice(0,80):'public-unverified';
- const tradeDate=quoteAt!==null?new Date(quoteAt+28800000).toISOString().slice(0,10):/^\d{4}-\d{2}-\d{2}$/.test(row?.tradeDate||'')?row.tradeDate:null;
+ const tradeDate=quoteAt!==null?aShareCalendarDate(quoteAt):/^\d{4}-\d{2}-\d{2}$/.test(row?.tradeDate||'')?row.tradeDate:null;
  const conflicting=explicitQuoteConflict(row)||(quoteAt!==null&&row?.tradeDate!=null&&row.tradeDate!==tradeDate);
  if(conflicting)quoteStatus='unknown';
  const missingReason=conflicting?'conflicting-quote-evidence':price===null?'invalid-price':!quoteSource?'missing-source':quoteAt===null?'missing-original-time':quoteAt>now?'future-original-time':invalidReceipt||receivedAt!==null&&(receivedAt>now||quoteAt>receivedAt)?'invalid-reception-time':quoteStatus==='stale'?'stale-original-time':receivedAt===null?'missing-received-time':null;
@@ -49,7 +50,7 @@ function quoteSourceAllowsUse(row){
 // Use gates consume this exact row. Display projections never grant permissions.
 function quoteUseEligibility(row,now=Date.now()){
  const view=quoteObservationView(row,now);
- const day=at=>new Date(at+28800000).toISOString().slice(0,10);
+ const day=aShareCalendarDate;
  const eligible=view.quoteStatus==='recent-unverified'&&view.missingReason===null&&
    view.receivedAt!==null&&day(view.quoteAt)===day(now)&&
    quoteSourceAllowsUse(row);
@@ -62,7 +63,7 @@ function quoteUseEligibility(row,now=Date.now()){
 // Never look up a different snapshot by code or grant execution permission.
 function quoteSnapshotFields(row){
  const validPrice=typeof row?.price==='number'&&Number.isFinite(row.price)&&row.price>0;
- const quoteAt=validPrice&&Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&row.quoteAt<=8e15?row.quoteAt:null;
+ const quoteAt=validPrice&&Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&row.quoteAt<=MAX_MARKET_INSTANT?row.quoteAt:null;
  const source=validPrice&&typeof row?.quoteSource==='string'?row.quoteSource.trim().slice(0,100):'';
  const receivedAt=validObservationTime(row?.receivedAt)?row.receivedAt:null;
  const flags=Object.fromEntries(['simulated','readOnlyBackup','imported','fixture','mock','synthetic','tradable','suspended']
@@ -89,7 +90,7 @@ function fundsObservationView(row,now=Date.now()){
  const quoteAt=validObservationTime(rawAt)?rawAt:null;
  const rawReceived=row?.fundsRetrievedAt??row?.retrievedAt;
  const receivedAt=validObservationTime(rawReceived)?rawReceived:null;
- const day=at=>new Date(at+28800000).toISOString().slice(0,10);
+ const day=aShareCalendarDate;
  const tradeDate=quoteAt===null?null:day(quoteAt);
  const conflict=identityConflict||row?.fundsSourceConflict===true||row?.fundsConflict===true||
    unitAliases.some(v=>v!==unit)||amountAliases.some(v=>typeof v!=='number'||!Number.isFinite(v)||v!==value)||
@@ -130,14 +131,15 @@ function fundsObservationView(row,now=Date.now()){
    canTrade:false,canNotify:false,verifiedLive:false};
 }
 function klineObservation(snapshot,rows,{targetDate='',cacheLayer='unknown',cacheAt=null,lastAttemptAt=null,now=Date.now()}={}){
+ if(!validObservationTime(now))throw Error('K线视图时钟无效');
  const last=Array.isArray(rows)&&rows.length?rows[rows.length-1]:null;
  const rawDate=typeof last?.date==='string'?last.date:null;
  const parsed=/^\d{4}-\d{2}-\d{2}$/.test(rawDate||'')?Date.parse(rawDate+'T00:00:00Z'):NaN;
  const date=Number.isFinite(parsed)&&new Date(parsed).toISOString().slice(0,10)===rawDate?rawDate:null;
  const source=typeof snapshot?.src==='string'?snapshot.src:typeof snapshot?.source==='string'?snapshot.source:null;
- const receivedAt=Number.isSafeInteger(snapshot?.receivedAt)&&snapshot.receivedAt>0?snapshot.receivedAt:null;
- const future=date&&date>new Date(now+28800000).toISOString().slice(0,10);
- const finality=date?require('./a-share-calendar').assessDailyBarFinality(date,{observedAt:receivedAt,now}):null;
+ const receivedAt=validObservationTime(snapshot?.receivedAt)?snapshot.receivedAt:null;
+ const future=date&&date>aShareCalendarDate(now);
+ const finality=date?assessDailyBarFinality(date,{observedAt:receivedAt,now}):null;
  const metadataValid=require('./kline-source-continuity').dailyKlineMetadataValid(snapshot);
  const learningEligible=!!(finality?.usable&&receivedAt!==null&&metadataValid&&source&&snapshot?.adjust==='qfq'&&!future);
  const missingReason=!last?'missing-bars':!source?'missing-source':!date?'missing-bar-date':future?'future-bar-date':receivedAt>now?'future-received-time':targetDate&&date<targetDate?'source-behind-target':null;
