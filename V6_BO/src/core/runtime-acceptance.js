@@ -59,7 +59,7 @@ function privateRoot(root, create = false) {
   return root;
 }
 
-function readDay(root, day) {
+function readDay(root, day, onVerifiedBytes) {
   if (!DAY.test(day) || new Date(day + 'T00:00:00Z').toISOString().slice(0,10) !== day) throw Error('acceptance-invalid-day');
   const file = path.join(root, day + '.jsonl'); let fd;
   try {
@@ -86,6 +86,7 @@ function readDay(root, day) {
       }
       previous = fingerprint; priorAt = row.observedAt;
     }
+    if(typeof onVerifiedBytes==='function')onVerifiedBytes(before.size);
     return rows;
   } catch (error) { if (error.code === 'ENOENT') return []; throw error; }
   finally { if (fd !== undefined) fs.closeSync(fd); }
@@ -251,9 +252,26 @@ function normalizeMetrics(input, now, collectionMs) {
     strategy:{matureSamples:count(s.matureSamples), netReturnPct:number(s.netReturnPct), maxDrawdownPct:number(s.maxDrawdownPct), calibrationError:number(s.calibrationError)},
     clients:{desktopVersion:version(c.desktopVersion),mobileVersion:version(c.mobileVersion),apiVersion:version(c.apiVersion),
       permissionsConsistent:truth(c.permissionsConsistent),featuresConsistent:truth(c.featuresConsistent)},
-    system:{collectionMs:Math.max(0,Math.round(collectionMs * 100) / 100), rssBytes:process.memoryUsage().rss, uptimeSeconds:Math.round(process.uptime())}};
+    system:{collectionMs:Number.isFinite(collectionMs)&&collectionMs>=0&&Number.isFinite(collectionMs*100)?Math.round(collectionMs*100)/100:null, rssBytes:process.memoryUsage().rss, uptimeSeconds:Math.round(process.uptime())}};
 }
 
+// Only use already-recorded qualified attempts. RSS range and uptime rollback
+// are observations, not a proof of one continuous process or a memory leak.
+function summarizeRuntimeResources(attempts){
+ let rssSamples=0,minRssBytes=null,maxRssBytes=null,lastRssBytes=null,uptimeSamples=0,uptimeRegressions=0,previousUptime=null;
+ for(const row of attempts){
+  const system=row.metrics?.system,rss=system?.rssBytes,uptime=system?.uptimeSeconds;
+  lastRssBytes=Number.isSafeInteger(rss)&&rss>0?rss:null;
+  if(lastRssBytes!==null){rssSamples++;minRssBytes=minRssBytes===null?rss:Math.min(minRssBytes,rss);maxRssBytes=maxRssBytes===null?rss:Math.max(maxRssBytes,rss);}
+  const current=Number.isSafeInteger(uptime)&&uptime>=0?uptime:null;
+  if(current!==null){uptimeSamples++;if(previousUptime!==null&&current<previousUptime)uptimeRegressions++;}
+  previousUptime=current;
+ }
+ return {scope:'qualified-local-runtime-rss-samples',attemptSamples:attempts.length,rssSamples,
+  missingRssSamples:attempts.length-rssSamples,minRssBytes,maxRssBytes,lastRssBytes,uptimeSamples,
+  adjacentUptimeRegressions:uptimeRegressions,continuousProcessCertified:false,memoryLeakCertified:false,
+  hostResourceBudgetCertified:false,sampleTimeBasis:'recorded-collector-metric-not-independent-resource-clock'};
+}
 function summarizeDay(day, rows, now, criteria) {
   // Older records remain intact, but a prior boolean without the now-required
   // runtime calendar and quote audit evidence cannot certify a real day.
@@ -273,7 +291,7 @@ function summarizeDay(day, rows, now, criteria) {
   // A failed but qualified live attempt is part of the observation population.
   // Keep the previous successful snapshot separate; never substitute it for
   // the newest failed attempt or omit failed timings from latency statistics.
-  const latencies = metric(r => r.metrics.system.collectionMs).sort((a,b) => a-b);
+  const latencies = metric(r => r.metrics?.system?.collectionMs).filter(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0).sort((a,b) => a-b);
   const latestLive=live.at(-1)?.metrics||null;
   // Preserve the latest excluded snapshot for diagnostics, but never use it
   // as positive acceptance evidence. A late qualified attempt is retained as
@@ -290,6 +308,7 @@ function summarizeDay(day, rows, now, criteria) {
   const heldExpected=knownHeld.reduce((sum,m)=>sum+m.expectedSymbols,0),heldFresh=knownHeld.reduce((sum,m)=>sum+m.freshSymbols,0);
   const unknown = [], failures = [];
   for (const [name, present] of [
+    ['collectionLatency',attempts.length>0&&latencies.length===attempts.length],
     ['marketCoverage',attempts.length > 0 && attempts.every(r => r.metrics.market.freshCoverage != null)],
     ['collectionSuccess',attempts.length > 0 && attempts.every(r => r.metrics.market.collectionSuccess != null)],
     ['quoteConflictReview',attempts.length > 0 && attempts.every(r=>r.metrics.market.quoteEvidence?.conflictPolicy==='explicit-and-duplicate-v1')],
@@ -331,7 +350,7 @@ function summarizeDay(day, rows, now, criteria) {
     samples:rows.length,liveSamples:live.length,attemptSamples:attempts.length,excludedSamples:rows.length-live.length,slots:slots.size,morningSlots:morning,afternoonSlots:afternoon,
     completeObservation:ended && fullCoverage,sourceShas,criteriaHashes:profileHashes,calendarVersions,
     firstObservedAt:rows[0]?.observedAt || null,lastObservedAt:rows.at(-1)?.observedAt || null,
-    collectionP95Ms:p95,minimumFreshCoverage:attempts.length&&attempts.every(r=>r.metrics.market.freshCoverage!=null)?Math.min(...attempts.map(r=>r.metrics.market.freshCoverage)):null,
+    collectionP95Ms:p95,collectionTiming:{attemptSamples:attempts.length,timedSamples:latencies.length,missingSamples:attempts.length-latencies.length},resourceObservation:summarizeRuntimeResources(attempts),minimumFreshCoverage:attempts.length&&attempts.every(r=>r.metrics.market.freshCoverage!=null)?Math.min(...attempts.map(r=>r.metrics.market.freshCoverage)):null,
     unknown,failures:[...new Set(failures)],latest,latestLive,
     heldMonitorCoverage:{scope:'original-monitor-held-symbols-v1',attemptedMinutes:attempts.length,observedMinutes:knownHeld.length,
       missingMinutes:attempts.length-knownHeld.length,observedExpectedSymbolMinutes:heldExpected,observedFreshSymbolMinutes:heldFresh,
@@ -486,8 +505,19 @@ function createRuntimeAcceptance({root,appRoot=path.resolve(__dirname,'../..'),c
     finally {busy=false;}
   }
   async function report() {
-    const now=clock();privateRoot(root);const names=listDays(root), byDay=new Map();
-    for(const day of names){const rows=readDay(root,day);if(rows.some(r=>r.observedAt>now||r.evidenceReadyAt>now))throw Error('acceptance-future-record');byDay.set(day,summarizeDay(day,rows,now,profile));await yieldTurn();}
+    const now=clock();privateRoot(root);const names=listDays(root), byDay=new Map(),storageDays=[];
+    for(const day of names){
+      let bytes=null;const rows=readDay(root,day,value=>{bytes=value;});
+      if(rows.some(r=>r.observedAt>now||r.evidenceReadyAt>now))throw Error('acceptance-future-record');
+      storageDays.push({day,bytes});
+      byDay.set(day,summarizeDay(day,rows,now,profile));await yieldTurn();
+    }
+    const verifiedDays=storageDays.filter(row=>row.bytes!==null).length;
+    const knownBytes=storageDays.reduce((total,row)=>total+(row.bytes??0),0);
+    const journalStorage={scope:'verified-runtime-observation-journal-files-only',listedDays:names.length,verifiedDays,
+      knownBytes,totalBytes:names.length>0&&verifiedDays===names.length?knownBytes:null,days:storageDays,
+      maxDayBytes:MAX_DAY_BYTES,maxDays:MAX_DAYS,atomicSnapshot:false,wholeDatabaseCertified:false,
+      growthCertified:false};
     let cal;
     try{cal=calendarView(await calendar({asOf:now}),now);}catch{cal=calendarView(null,now);}
     const attemptedDays=names.filter(d=>byDay.get(d).attemptSamples>0),first=attemptedDays[0]||null,today=aShareCalendarDate(now);
@@ -531,7 +561,7 @@ function createRuntimeAcceptance({root,appRoot=path.resolve(__dirname,'../..'),c
         restriction:cal.runtimeEligible?null:'calendar-not-runtime-eligible'},
       observedTradingDays:days.filter(d=>d.liveSamples>0).length,completeObservationDays:completed.filter(d=>d.completeObservation).length,
       elapsedTradingDays:completed.length,elapsedTradingDaysComplete:windowCoverageConfirmed,missingTradingDays:completed.filter(d=>d.status==='missing').map(d=>d.day),
-      isolatedOrUnverifiedDays:names.filter(d=>!byDay.get(d).liveSamples),excludedDayEvidence:names.filter(d=>!byDay.get(d).liveSamples).map(d=>byDay.get(d)),days,stages,versionSegments:segments,
+      isolatedOrUnverifiedDays:names.filter(d=>!byDay.get(d).liveSamples),excludedDayEvidence:names.filter(d=>!byDay.get(d).liveSamples).map(d=>byDay.get(d)),days,stages,versionSegments:segments,journalStorage,
       tasks:buildUnifiedTaskStatus(taskEvidence),businessRecordsMutated:false,longTermAccepted:false,
       distinctions:{warning:'observation only',queued:'not delivery',delivered:'receipt required',intent:'not an order',submittedOrder:'not a fill',confirmedFill:'original execution evidence only'},
       limitations:['Local records are not external clock or source attestations.','Elapsed time and perturbation stability do not establish strategy profitability.','Historical imports and synthetic runs never add live observation days.']};

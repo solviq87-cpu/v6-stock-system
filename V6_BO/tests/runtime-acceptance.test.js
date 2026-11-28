@@ -317,3 +317,28 @@ test('H03 failed release recheck cannot resurrect prior cached proof after local
  assert.equal(f.ops.status().releaseCheckedAt,null);fail=false;source='c'.repeat(40);f.setNow(at(days[0],9,32));
  assert.equal((await f.ops.tick()).sourceSha,source);assert.equal(calls,3);
 });
+
+// H08/H11/H12: read original runtime journal bytes and bounded sampled resources.
+test('H12 qualified runtime resources and journal bytes are reported read-only with explicit boundaries',async t=>{
+ const f=fixture(t);await f.ops.tick();f.setNow(at(days[0],9,31));await f.ops.tick();
+ const file=path.join(f.root,days[0]+'.jsonl'),before=fs.readFileSync(file),r=await f.ops.report(),d=r.days[0],res=d.resourceObservation;
+ assert.equal(res.rssSamples,2);assert.equal(res.missingRssSamples,0);assert.ok(res.minRssBytes>0&&res.maxRssBytes>=res.minRssBytes);assert.equal(res.memoryLeakCertified,false);
+ assert.equal(d.collectionTiming.timedSamples,2);assert.equal(d.collectionTiming.missingSamples,0);
+ assert.deepEqual(r.journalStorage.days,[{day:days[0],bytes:before.length}]);assert.equal(r.journalStorage.totalBytes,before.length);assert.equal(r.journalStorage.wholeDatabaseCertified,false);assert.equal(r.journalStorage.atomicSnapshot,false);
+ assert.deepEqual(fs.readFileSync(file),before);assert.equal(r.longTermAccepted,false);
+ const empty=fixture(t),report=await empty.ops.report();assert.equal(report.journalStorage.totalBytes,null);assert.equal(report.journalStorage.verifiedDays,0);
+});
+test('H11 unknown and invalid historical timing and RSS never become positive performance evidence',async t=>{
+ const f=fixture(t);await f.ops.tick();f.setNow(at(days[0],9,31));await f.ops.tick();
+ const file=path.join(f.root,days[0]+'.jsonl'),rows=fs.readFileSync(file,'utf8').trim().split('\\n').map(JSON.parse),crypto=require('node:crypto');
+ let previous=null;const edited=rows.map((r,i)=>{const {fingerprint,...body}=r;body.previous=previous;body.metrics.system=i?{collectionMs:-1,rssBytes:-1,uptimeSeconds:1}:{collectionMs:4,rssBytes:100,uptimeSeconds:100};const out={...body,fingerprint:crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex')};previous=out.fingerprint;return out;});
+ const bytes=edited.map(r=>JSON.stringify(r)).join('\\n')+'\\n';fs.writeFileSync(file,bytes);
+ const d=(await f.ops.report()).days[0];assert.equal(d.collectionP95Ms,4);assert.deepEqual(d.collectionTiming,{attemptSamples:2,timedSamples:1,missingSamples:1});assert.ok(d.unknown.includes('collectionLatency'));
+ assert.equal(d.resourceObservation.rssSamples,1);assert.equal(d.resourceObservation.lastRssBytes,null);assert.equal(d.resourceObservation.minRssBytes,100);assert.equal(d.resourceObservation.adjacentUptimeRegressions,1);assert.equal(d.resourceObservation.continuousProcessCertified,false);assert.equal(d.resourceObservation.memoryLeakCertified,false);
+ assert.equal(fs.readFileSync(file,'utf8'),bytes);
+});
+test('H12 isolated snapshots can occupy journal bytes but never earn qualified resource samples',async t=>{
+ const f=fixture(t);f.setMode('isolated');await f.ops.tick();const report=await f.ops.report();
+ assert.equal(report.observedTradingDays,0);assert.equal(report.excludedDayEvidence[0].resourceObservation.rssSamples,0);
+ assert.equal(report.excludedDayEvidence[0].resourceObservation.minRssBytes,null);assert.ok(report.journalStorage.totalBytes>0);
+});

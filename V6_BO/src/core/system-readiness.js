@@ -170,11 +170,15 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
  for(const [name,maxWorkers,maxOldGenerationSizeMb] of [['background',2,768],['risk',1,128]]){
   const v=worker?.[name],ok=v?.maxWorkers===maxWorkers&&v?.maxOldGenerationSizeMb===maxOldGenerationSizeMb&&
    Number.isSafeInteger(v.active)&&v.active>=0&&v.active<=maxWorkers&&Number.isSafeInteger(v.declaredOldGenerationSizeMb)&&v.declaredOldGenerationSizeMb>=0&&v.declaredOldGenerationSizeMb<=maxOldGenerationSizeMb;
-  lanes[name]={maxWorkers,maxOldGenerationSizeMb,active:ok?v.active:null,declaredOldGenerationSizeMb:ok?v.declaredOldGenerationSizeMb:null};
+  // Occupancy and declared memory must be jointly possible under the original
+  // admission limits. Unknown measurements are not resource exhaustion.
+  const possible=ok&&(name==='risk'?v.declaredOldGenerationSizeMb===128*v.active:
+   (v.active===0?v.declaredOldGenerationSizeMb===0:v.declaredOldGenerationSizeMb>=96*v.active&&v.declaredOldGenerationSizeMb<=384*v.active));
+  lanes[name]={maxWorkers,maxOldGenerationSizeMb,active:possible?v.active:null,declaredOldGenerationSizeMb:possible?v.declaredOldGenerationSizeMb:null};
  }
  const workerOk=worker?.available===true&&Object.values(lanes).every(x=>x.active!==null);
  components.push(component('worker-budget','共享研究线程声明预算',workerOk?'normal':'unverified',['后台研究','独立账户风险查询'],now,{
-  extra:{scope:'declared-worker-v8-old-generation-only',lanes,processRssCertified:false,productionLoadCertified:false}}));
+  extra:{scope:'declared-worker-v8-old-generation-only',lanes,admissionPressure:workerOk?Object.fromEntries(Object.entries(lanes).map(([name,lane])=>[name,lane.active===lane.maxWorkers?'full':'slots-available'])):null,processRssCertified:false,productionLoadCertified:false}}));
  // Only allowlisted process-local counts and monotonic durations cross this read boundary.
  const hookNames=['task.tick','task.pool','market.snapshot','market.universe','market.history','factor.evaluate','strategy.evaluate','candidate.publish','risk.entry','risk.notification','paper.transaction','paper.publish','paper.buy','paper.sell','notification.digest','notification.queue','notification.attempt','notification.delivery','research.stage','research.worker-dispatch','research.worker-execute','factor.worker-dispatch','factor.worker-execute','task.decision-background','task.decision-evidence','market.financials','risk.plan-context','risk.plan-observation','risk.plan-persist','notification.dispatch'];
  const count=(x,max=1024)=>Number.isSafeInteger(x)&&x>=0&&x<=max?x:null;
@@ -187,7 +191,10 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
   const p50Ms=valid&&timedSamples?duration(r.p50Ms):null,p95Ms=valid&&timedSamples?duration(r.p95Ms):null;
   return {stage,status:valid&&samples?'observed':'not-observed',samples:valid?samples:0,completed:valid?completed:0,failed:valid?failed:0,blocked:valid?blocked:0,unknown:valid?unknown:0,skipped:valid?skipped:0,timedSamples:valid?timedSamples:0,p50Ms:p50Ms!==null&&p95Ms!==null&&p50Ms<=p95Ms?p50Ms:null,p95Ms:p50Ms!==null&&p95Ms!==null&&p50Ms<=p95Ms?p95Ms:null};
  });
- const runtimeTrace={scope:'this-process-observed-stages',hooks,diagnosticIssues:projectRuntimeIssues(trace,now,hooks),active:count(trace?.active,128),dropped:count(trace?.dropped,Number.MAX_SAFE_INTEGER),evicted:count(trace?.evicted,Number.MAX_SAFE_INTEGER),endToEndCertified:false,receiverDeliveryCertified:false};
+ // Preserve legacy combined percentiles for existing consumers, but publish
+ // the original separate timing populations only when the counts reconcile.
+ const timingBreakdown=projectTimingBreakdown(trace,hooks);
+ const runtimeTrace={scope:'this-process-observed-stages',hooks,legacyDurationBasis:'mixed-elapsed-and-batch-totals',timingBreakdown,diagnosticIssues:projectRuntimeIssues(trace,now,hooks),active:count(trace?.active,128),dropped:count(trace?.dropped,Number.MAX_SAFE_INTEGER),evicted:count(trace?.evicted,Number.MAX_SAFE_INTEGER),endToEndCertified:false,receiverDeliveryCertified:false};
  const dependencies=[
   {id:'authorized-live-data-and-full-coverage',ready:false,missing:['尚需实际线路、独立上游、用途授权及全市场覆盖回执']},
   {id:'original-account-external-reconciliation',ready:false,missing:['原账户内部证据不能代替外部权威账本与真实对账']},
@@ -197,5 +204,42 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
  ];
  return {schemaVersion:1,protocol:PROTOCOL,asOf:now,version:typeof version==='string'?version.slice(0,80):null,
   instanceRole:replica?'replica':'primary',components,dependencies,runtimeTrace,selfCheck:buildSelfCheck(components),readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
+}
+function projectTimingBreakdown(trace,hooks){
+ const result=(status,rows=[])=>({scope:'bounded-original-trace-timing',status,hooks:rows,
+  endToEndCertified:false,receiverDeliveryCertified:false});
+ const raw=trace?.timingBreakdown;
+ if(raw===undefined)return result('not-observed');
+ if(trace?.scope!=='this-process-observed-stages'||!Array.isArray(raw)||raw.length!==hooks.length||
+    !Array.isArray(trace.hooks)||trace.hooks.length!==hooks.length||
+    !Number.isSafeInteger(trace.observedSpanCount)||trace.observedSpanCount<0||trace.observedSpanCount>1024)
+  return result('invalid-evidence');
+ const knownCount=n=>Number.isSafeInteger(n)&&n>=0&&n<=1024;
+ const knownMs=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
+ const timing=value=>{
+  if(!knownCount(value?.samples)||!knownCount(value?.timedSamples)||value.timedSamples>value.samples)return null;
+  if(value.timedSamples===0?value.p50Ms!==null||value.p95Ms!==null:
+    !knownMs(value.p50Ms)||!knownMs(value.p95Ms)||value.p50Ms>value.p95Ms)return null;
+  return {samples:value.samples,timedSamples:value.timedSamples,p50Ms:value.p50Ms,p95Ms:value.p95Ms};
+ };
+ const byStage=new Map(),source=new Map(),rows=[];
+ for(const row of raw){if(!row||byStage.has(row.stage))return result('invalid-evidence');byStage.set(row.stage,row);}
+ for(const row of trace.hooks){if(!row||source.has(row.stage))return result('invalid-evidence');source.set(row.stage,row);}
+ let samples=0;
+ for(const hook of hooks){
+  const original=source.get(hook.stage),row=byStage.get(hook.stage);
+  if(!original||!row||!knownCount(original.samples)||!knownCount(original.timedSamples)||
+    original.samples!==hook.samples||original.timedSamples!==hook.timedSamples||
+    original.status!==(original.samples?'observed':'not-observed')||
+    !['completed','failed','blocked','unknown','skipped'].every(k=>knownCount(original[k])&&original[k]===hook[k])||
+    ['completed','failed','blocked','unknown','skipped'].reduce((n,k)=>n+original[k],0)!==original.samples)
+   return result('invalid-evidence');
+  const elapsedSpan=timing(row.elapsedSpan),sumOfActualCalls=timing(row.sumOfActualCalls);
+  if(!elapsedSpan||!sumOfActualCalls||elapsedSpan.samples+sumOfActualCalls.samples!==hook.samples||
+    elapsedSpan.timedSamples+sumOfActualCalls.timedSamples!==hook.timedSamples)return result('invalid-evidence');
+  samples+=hook.samples;rows.push({stage:hook.stage,elapsedSpan,sumOfActualCalls});
+ }
+ if(samples!==trace.observedSpanCount)return result('invalid-evidence');
+ return result(samples?'observed':'not-observed',rows);
 }
 module.exports={buildSystemReadiness,PROTOCOL};

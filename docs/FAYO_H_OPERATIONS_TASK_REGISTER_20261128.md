@@ -272,3 +272,98 @@
 - H08.14 盘中维护负载不阻塞证据
 
 真实行情、授权数据、实机、36联合场景、5/20/60交易日及未建立的动态模式、数据库索引/性能能力仍须专项后续，不能用原测试名称替代实现。没有新增API、运行服务、UI、采集或生产权限；不合并、不部署、不删除旧资料。
+
+
+## 两批收口第二批 H09—H12 与第一批遗留（2026-11-28）
+固定父提交 `8a93476bdbdda22ad9b36d0eb50859eeda54cee8` 原[正式主回归8086/8086](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46140096843/job/140963922517)，0失败、0取消、0跳过；另20/20、40/40、24/24；主CI12/12与逐提交覆盖、Windows、双端工作流全部成功。原第一批113项证据保留，新增核对45项不同编号原生TAP局部关联、4项不同编号新代码局部补强（共49项）；第一批新增3项（H04.2、H08.1、H08.14），第二批46/50局部有据。**全组162/176局部有据，14项仍缺同等证据，完整验收0/176。** 原先27项专项新增/定向，现31项；复用86+45=131项。单项存在局部证据不表示全部功能已完成、生产验收或真实观测通过；全组所有176项均有台账状态，不把测试条数当任务数。
+
+| 模块 | 数量 | 局部有据（含复用） | 暂缺同等局部证据 | 完整验收 |
+|---|---:|---:|---:|---:|
+| H01 | 16 | 16 | 0 | 0 |
+| H02 | 16 | 16 | 0 | 0 |
+| H03 | 14 | 14 | 0 | 0 |
+| H04 | 16 | 15 | 1 | 0 |
+| H05 | 16 | 11 | 5 | 0 |
+| H06 | 16 | 13 | 3 | 0 |
+| H07 | 16 | 16 | 0 | 0 |
+| H08 | 16 | 15 | 1 | 0 |
+| H09 | 10 | 10 | 0 | 0 |
+| H10 | 16 | 15 | 1 | 0 |
+| H11 | 8 | 7 | 1 | 0 |
+| H12 | 16 | 14 | 2 | 0 |
+| 合计 | 176 | 162 | 14 | 0 |
+
+### 原生父提交证据补充（45项）
+| 任务 | 原生主回归TAP精确名称 | 实际证据边界 |
+|---|---|---|
+| H04.2 | 7010 `dated policy changes and late receipts do not rewrite earlier detections; intraday period has an independent window`；653 `C10.1 policy opinions bind event, horizon, threshold and plan; source evidence references are retained` | 原政策变更可知时点、冻结事件与计划；真实重大政策历史联动未完成 |
+| H08.14 | 5975 `backup refuses an active audit writer lock without publishing a partial bundle`；115 `active async monitor computation holds the same lock and archive cannot race publication` | 原维护锁及活跃写入拒绝；盘中实际负载不阻塞未验 |
+| H09.1 | 7495 `readiness retains actual writer times, does not expose private details or create success on reads`；6651 `original editor readiness receives aggregate executed hooks but neither private payloads nor delivery certification` | 原只读就绪度与真实执行hook，非生产健康认证 |
+| H09.2 | 6647 `actual tick connects fetched original quote, executed strategy and root without replacing holding patrol`；6652 `actual workspace worker correlates a coalesced read with one real execution receipt` | 原实际行情、策略和工作线程调用链，完整业务覆盖待 |
+| H09.3 | 1361 `persistence failure traces the failed original stage and never creates a dispatch span`；6648 `actual tick retains failure, missing quote and busy outcomes without running extra business work` | 原失败链、缺项及不额外执行下游；本轮补诊断一致性 |
+| H09.4 | 2919 `FAYO optional model: unconfigured, grounded ordinal citation and failed citation retain rule-only permissions`；3063 `model completion checks authorization again and retains model failure fallback` | 已配置可选模型失败后保留规则方法，不自动晋级 |
+| H09.5 | 1737 `HTTP historical research does not send a currently newer quote into the historical worker`；5883 `legitimate historical research and an independent sourced fact retain their original read-only scope` | 无实时条件下原历史研究保持只读 |
+| H09.6 | 933 `typed HFQ history cannot enter live execution, relabelling fails, and original 15-second unadjusted gates remain exact`；5836 `provider old, missing and future clocks never write or remain readable as fresh account prices` | 历史/复权/旧价不得进入当前交易报价 |
+| H09.7 | 1716 `32 unavailable optional inputs cannot increase a candidate rank or erase failure denominators`；210 `account and exit evidence survives absent or over-budget optional context; paused sessions keep cost unknown` | 可选上下文失败不抹去独立账户证据 |
+| H09.8 | 320 `missing, future and conflicting original clocks fail without changing the account`；6471 `preflight readiness does not bypass actual financial risk checks` | 原时钟风险及交易风控门禁失效拒绝 |
+| H09.9 | 3023 `original locked approval path rejects payload receipts and retains baseline; trusted native evidence still needs human five-gate approval`；5098 `approved research score abstains after known revocation without changing the approved model or backdating the alert` | 五关人工批准、撤权后弃权 |
+| H09.10 | 6647 `actual tick connects fetched original quote, executed strategy and root without replacing holding patrol`；4282 `real CLI retraction changes actual pre-buy filtering without a network refresh or stale negative flags` | 实际原策略执行与原新闻门禁消费；全业务运行待 |
+| H10.1 | 7756 `approved server really boots in isolated mode without any production state or network access`；1804 `AI missing evidence refusal is deterministic and does not claim an external model run` | 隔离原服务无网络启动及确定性拒绝，非全部外部依赖审计 |
+| H10.2 | 4432 `offline end-to-end creates ranked research and ledger metrics without trading authorization`；2131 `local model auto-registration writes audited candidate once while holding research lock` | 离线量化研究和本地模型登记 |
+| H10.3 | 1298 `all registered routes have source evidence, controlled permissions and no hidden credentials`；6681 `18/22 SEC filing date remains distinct from actual local body receipt`；1301 `official SEC, ECB, BOJ and Treasury routes count underlying publishers, not duplicate SDKs` | 合法来源目录与官方文档原时点；实际许可/网络待 |
+| H10.4 | 5692 `one or two selected public sources run without constructing any paid API or requiring a third peer`；5742 `financial transport prohibits arbitrary endpoints and unsupported securities before egress` | 公开源不构造付费API，拒绝任意端点；未增API |
+| H10.5 | 931 `centre HFQ Python collector enforces explicit adjustment, bounded complete SDK streams and original clocks offline`；398 `BaoStock Python collector: offline SDK fake, chronology and actual Python to Node contract` | 原BaoStock Python SDK离线协议核验；全SDK真实网络依赖待 |
+| H10.6 | 1298 `all registered routes have source evidence, controlled permissions and no hidden credentials`；5742 `financial transport prohibits arbitrary endpoints and unsupported securities before egress` | 原来源登记与受控传输目标；全量依赖检查由第一组协调 |
+| H10.7 | 1521 `depth needs exact provider/granularity authorization and preserves the 15-second boundary`；1298 `all registered routes have source evidence, controlled permissions and no hidden credentials` | 原数据授权、受控权限；不能据此认证所有供应商条款 |
+| H10.8 | 1664 `ordinary network retries each consume the same provider budget and stop after three attempts`；5825 `three sources share a per-process request budget, same-stock callers and original supplier times` | 共享请求预算、合并读取及有界重试 |
+| H10.9 | 7753 `explicit smoke guard blocks outbound transports and subprocesses while allowing the exact kernel flock helper`；7756 `approved server really boots in isolated mode without any production state or network access` | 隔离运行阻断外网与子进程；实际境外依赖完整清单待 |
+| H10.10 | 7756 `approved server really boots in isolated mode without any production state or network access`；7755 `actual shell entrypoints init/start/check/stop preserve an explicit Node PATH and perform the complete smoke lifecycle` | 原已批准完整服务断网启动及原shell生命周期；用户实机待 |
+| H10.11 | 7757 `native installer has one executable GUI and a version-pinned complete source bundle`；8030 `persisted coordinator transaction recovers and rolls back with source completely offline` | 原固定完整安装包及离线回滚；真实用户离线安装待 |
+| H10.12 | 7753 `explicit smoke guard blocks outbound transports and subprocesses while allowing the exact kernel flock helper`；4407 `a fresh process reproduces the frozen references with all network entry points disabled` | 隔离阻断外网及原独立进程确定性重算 |
+| H10.13 | 3417 `offline closure exposes four independent unavailable states without changing ranking`；3747 `same-day verified reasons survive an expired-cache network failure or empty response` | 合法数据不足的明确不可用和原历史证据 |
+| H10.14 | 6601 `freshness uses original quote time; receivedAt and extra client fields cannot backfill a day`；6603 `missing, zero, nonfinite and negative prices cannot authenticate otherwise fresh quotes`；1258 `dashboard empty state has unknown metrics, no invented market prices or strategy performance` | 原时间、无效价与未知值门禁，拒绝虚构 |
+| H10.16 | 3878 `real HTTP journal is private, same-origin, bounded, CAS/idempotent and shared between devices`；6287 `real workspace HTTP enforces editor access, private CAS writes, restart/replay, read-only GET/export and zero egress` | 原内部HTTP与合法本地同源鉴权，不替换业务接口 |
+| H11.1 | 2934 `H01.9 host CPU utilization uses actual counter deltas and sample window, not number of threads`；2936 `H01.8/9 memory and disk expose separately scoped observed bytes and never invent GPU evidence` | 原主机测试环境实际计数与采样；生产性能基线未建 |
+| H11.4 | 5376 `resource budget: summary does not repeatedly filter the full retained span ring`；1193 `source requests are coalesced across breadth, historical ladder and structured review readers` | 原汇总不重复遍历及多个研究入口共享采集 |
+| H11.5 | 989 `mobile concurrent requests are coalesced and never overwrite a newer shared snapshot`；1193 `source requests are coalesced across breadth, historical ladder and structured review readers` | 并发移动端和业务读取共用原快照/请求 |
+| H11.6 | 8063 `two background declarations cannot consume the independent risk reservation`；8066 `simultaneous child admissions use atomic shared slots, not a budget per worker`；8069 `different existing job wrappers share two background slots and keep risk independently available` | 真实隔离线程并发原子限制及风险独立槽；生产突发负载待 |
+| H11.7 | 5375 `single-pass runtime statistics preserve exact counts, null durations and percentiles across a saturated ring`；5376 `resource budget: summary does not repeatedly filter the full retained span ring`；6667 `H05 separate local span duration from batch total without changing legacy counters` | 原单次遍历与分离耗时口径；真实性能瓶颈前后测量待 |
+| H11.8 | 5376 `resource budget: summary does not repeatedly filter the full retained span ring`；6667 `H05 separate local span duration from batch total without changing legacy counters`；6669 `H05 worker receipt retains validated batch timing metadata` | 原可复现运算量断言和批量耗时证据；不宣称真实速度提升 |
+| H12.1 | 6599 `five actual session windows reach review eligibility without claiming acceptance or profitability`；6609 `corruption, truncated writes and backwards clocks fail closed and preserve bytes` | 原5日隔离模拟窗口与账本观察损坏门禁，真实稳定性未验 |
+| H12.2 | 6639 `runtime quality projects held symbol-minute coverage with a frozen holding population`；5464 `95-stock review covers the tail and exposes coverage to downstream relay selection` | 原持仓分钟覆盖与研究人口覆盖；真实行情/资讯全覆盖待 |
+| H12.4 | 3205 `missing and corporate-action symbols cannot pad observed breadth even at adequate coverage`；7010 `dated policy changes and late receipts do not rewrite earlier detections; intraday period has an independent window` | 原市场广度与政策检测的历史因果；真实市场识别待 |
+| H12.5 | 1928 `15 different signal days permit descriptive four-horizon comparison, never automatic promotion`；1764 `benchmarks use the actual ledger, frozen universe, same window and costs without inventing blocked fills` | 独立信号和原账本含成本对照，真实策略收益不认证 |
+| H12.6 | 1685 `31 independent gain comparison pairs frozen, mature, nonoverlapping out-of-sample returns`；3023 `original locked approval path rejects payload receipts and retains baseline; trusted native evidence still needs human five-gate approval` | 成熟样本外成对增益及模型人工五关 |
+| H12.7 | 343 `shortlist ranks only same-date evidenced observations, keeps both selection and risk distinct from the full universe`；4874 `an actual risk-filter refusal blocks watch eligibility even if the scanner boolean says true` | 原候选排序与真实风险过滤门禁 |
+| H12.8 | 4568 `original quote triggers record T+1/window evidence and private delivery acceptance is not called delivered`；6637 `missing opening, unavailable second account, late and malformed receipts cannot manufacture success` | 原风险/通知观察、两账户不足不冒充有效 |
+| H12.9 | 1475 `76 replays actual frozen choices with original limits, fees and T+1 instead of accepting invented fills`；4615 `real observed stop remains pending through partial exit; full exit clears risk without inventing a complete review` | 原冻结选择、费用及T+1模拟执行，真实前向待 |
+| H12.11 | 224 `isolated drill consumes the real encrypted backup and original restore tools with measured local RPO/RTO`；120 `actual SIGKILL restore-file-partial restores by retry without partial target or duplicate history` | 真实隔离加密备份恢复及SIGKILL反例 |
+| H12.13 | 7753 `explicit smoke guard blocks outbound transports and subprocesses while allowing the exact kernel flock helper`；7756 `approved server really boots in isolated mode without any production state or network access` | 隔离断外网启动，未在中国大陆网络实测 |
+| H12.14 | 4432 `offline end-to-end creates ranked research and ledger metrics without trading authorization`；7756 `approved server really boots in isolated mode without any production state or network access` | 原断网离线计算与启动，实时自主采集真实授权待 |
+| H12.16 | 6599 `five actual session windows reach review eligibility without claiming acceptance or profitability`；6632 `mixed version, calendar or simulated records cannot certify operation success` | 原长期窗口门禁和不合格样本排除；正式业务持续可用未验 |
+
+### 实际补强（四项不同编号，兼及已有H05.9、H09.1、H09.3）
+- H08.1：原运行日志经原描述符核验的真实占用字节，非全数据库长期增长。
+- H11.3：原合格运行尝试RSS范围、缺项与相邻uptime回退；不认证持续进程或泄漏。
+- H12.10：原合格运行尝试的RSS采样与缺失、耗时样本计数；生产资源待。
+- H12.12：原运行观察日志真实逐日字节及边界，非整个数据库长期增长。
+复用原system-readiness：保留旧混合百分位，明确旧口径；将已验证原trace的单跨度与批量调用总耗时分离投影到原诊断报告，校验全hook唯一、计数/有效时长、百分位及总样本；非法整份拒绝、旧版缺字段保持未知。原线程声明预算增加占用与声明值联合约束，已知槽满仅表示声明准入压力，不代表实际OS资源耗尽。
+复用原runtime-acceptance：合格尝试的已有RSS记录、未知数、峰值/最小值、末次读数、相邻uptime回退，不跨缺失样本推断，不认证泄漏或进程连续性；无效负数/非数值耗时不进入百分位，缺时长明确阻止独立验收准备。原readDay在完整hash链及描述符一致性核验后返回原文件字节数给原report，仅统计已列出的原运行日志，空目录或缺失文件总量未知，不扫描全盘、不写日志、不声明原子快照或整个数据库增长。保留原15秒报价门禁、账本、权限、策略、风险、5/20/60交易日及独立人工复核。不新增依赖、外部API、运行服务、UI或自动恢复权限。
+实际隔离V8同步执行原就绪度全函数（未用报价依赖、原诊断分组替身）及原trace生产者（模拟ALS、时钟、随机标识）：修前1/6、修后6/6；新资源纯函数实测混合有效/无效及空集合2组。整文件语法解析通过；新增5条原生测试，包括原日志实际文件和历史坏字段，尚待新提交CI。隔离测试无真实行情、用户主机/文件系统测试或性能提升宣称。原生父CI不可代替新提交。
+
+### 仍缺同等局部证据（14项；不可宣称完成）
+- H04.4 真实ETF同窗盘中异动及市场联动；原ETF研究条件测试6355不等于历史重演
+- H05.1 政策发布至发现实际端到端延迟
+- H05.2 行情异动至检测实际端到端延迟
+- H05.4 市场变化至候选重排实际端到端延迟
+- H05.15 用户真实硬件及数据响应目标
+- H05.16 同环境前后真实性能测量
+- H06.12 压缩/量化模型实际效果验证
+- H06.13 基于真实资源测量动态运行模式调整
+- H06.14 动态模式切换间隔及防抖
+- H08.2 实际高频查询数据库索引与测量
+- H10.15 中国大陆真实网络运行验证
+- H11.2 同硬件同业务数据的真实性能前后对比
+- H12.3 重大事件发现效率真实长期样本
+- H12.15 长期维护成本真实记录
+以上之外的162项也仅为局部有据，仍须完成各项端到端/真实数据/现场与持续观察。没有实际GPU、实盘券商、真实通知送达、完整36场景、真实性能前后对照、实际大陆网络或5/20/60交易日观测。本组不合并不部署；总管接收精确SHA、CI、原台账及剩余阻塞，保留所有原功能与历史。
