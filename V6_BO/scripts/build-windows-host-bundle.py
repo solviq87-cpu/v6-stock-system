@@ -55,41 +55,91 @@ def git(repo, *args):
 
 
 def dependency_inventory(payload):
-    """Lockfile inventory, not proof of an installed or vulnerability-free tree.
+    """Inventory lockfile declarations, never installed files or legal approval."""
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('invalid-lockfile-duplicate-key')
+            result[key] = value
+        return result
 
-    Deliberately omit registry URLs, environment, home paths and arbitrary npm
-    metadata: dependency URLs can contain credentials. Optional Python
-    requirements remain separately fingerprinted and are not called installed.
-    """
+    def invalid_constant(_):
+        raise ValueError('invalid-lockfile-number')
+
     lock_bytes = payload.get('package-lock.json')
-    lock = json.loads(lock_bytes) if lock_bytes else {}
+    if lock_bytes is None:
+        packages = {}
+        lock_status = 'missing'
+    else:
+        try:
+            lock = json.loads(lock_bytes, object_pairs_hook=unique_object, parse_constant=invalid_constant)
+        except (ValueError, TypeError, UnicodeError) as exc:
+            raise ValueError('invalid-lockfile-json') from exc
+        if not isinstance(lock, dict) or not isinstance(lock.get('packages'), dict):
+            raise ValueError('invalid-lockfile-packages')
+        packages = lock['packages']
+        lock_status = 'declared'
+    # Only these exact SPDX identifiers are projected; arbitrary license text and
+    # source URLs may contain private data. Unknown declarations require review.
+    license_ids = {'0BSD', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'CC0-1.0',
+                   'ISC', 'MIT', 'MPL-2.0', 'Unlicense', 'Python-2.0'}
+    location_pattern = r'(?:node_modules/(?:@[a-zA-Z0-9._-]+/)?[a-zA-Z0-9._-]+/)*node_modules/(?:@[a-zA-Z0-9._-]+/)?[a-zA-Z0-9._-]+'
     components = []
-    for location, value in sorted(lock.get('packages', {}).items()):
-        if not location or not isinstance(value, dict):
+    for location, value in sorted(packages.items()):
+        if not isinstance(value, dict):
+            raise ValueError('invalid-lockfile-component')
+        if not location:
             continue
+        if not re.fullmatch(location_pattern, location) or any(part in {'.', '..'} for part in location.split('/')):
+            raise ValueError('invalid-lockfile-component-path')
         name = location.split('node_modules/')[-1]
         version = value.get('version')
-        if (not re.fullmatch(r'(?:@[a-zA-Z0-9._-]+/)?[a-zA-Z0-9._-]+', name) or
-                not isinstance(version, str) or not re.fullmatch(r'[a-zA-Z0-9.+_-]{1,120}', version)):
+        if not isinstance(version, str) or not re.fullmatch(r'[a-zA-Z0-9.+_-]{1,120}', version):
             raise ValueError('invalid-lockfile-component')
         ref = 'npm:' + location + '@' + version
         component = {'type': 'library', 'name': name, 'version': version,
                      'bom-ref': ref, 'scope': 'optional' if value.get('dev') or value.get('optional') else 'required'}
-        integrity = value.get('integrity', '')
-        match = re.fullmatch(r'(sha256|sha384|sha512)-([A-Za-z0-9+/]+={0,2})', integrity)
-        if match:
-            raw = base64.b64decode(match[2], validate=True)
-            bits = int(match[1][3:])
-            if len(raw) != bits // 8:
+        integrity = value.get('integrity')
+        hashes = {}
+        if 'integrity' in value:
+            if not isinstance(integrity, str) or not integrity.split():
                 raise ValueError('invalid-lockfile-integrity')
-            component['hashes'] = [{'alg': 'SHA-' + str(bits), 'content': raw.hex()}]
+            for token in integrity.split():
+                match = re.fullmatch(r'(sha1|sha256|sha384|sha512)-([A-Za-z0-9+/]+={0,2})', token)
+                if not match:
+                    raise ValueError('invalid-lockfile-integrity')
+                try:
+                    raw = base64.b64decode(match[2], validate=True)
+                except ValueError as exc:
+                    raise ValueError('invalid-lockfile-integrity') from exc
+                bits = 160 if match[1] == 'sha1' else int(match[1][3:])
+                if len(raw) != bits // 8 or base64.b64encode(raw).decode('ascii') != match[2]:
+                    raise ValueError('invalid-lockfile-integrity')
+                alg = 'SHA-1' if bits == 160 else 'SHA-' + str(bits)
+                if alg in hashes and hashes[alg] != raw.hex():
+                    raise ValueError('invalid-lockfile-integrity-conflict')
+                hashes[alg] = raw.hex()
+            component['hashes'] = [{'alg': alg, 'content': content} for alg, content in sorted(hashes.items())]
+        integrity_status = ('missing' if not hashes else 'weak-sha1-only' if set(hashes) == {'SHA-1'}
+                            else 'strong-digest-declared')
+        declared_license = value.get('license')
+        license_status = 'missing' if declared_license is None else 'review-required'
+        if isinstance(declared_license, str) and declared_license in license_ids:
+            component['licenses'] = [{'license': {'id': declared_license}}]
+            license_status = 'recognized-id-declared'
+        component['properties'] = [{'name': 'fayo:integrity-metadata', 'value': integrity_status},
+                                   {'name': 'fayo:license-metadata', 'value': license_status}]
         components.append(component)
     return {'bomFormat': 'CycloneDX', 'specVersion': '1.5', 'version': 1,
             'metadata': {'lifecycles': [{'phase': 'pre-build'}],
                          'properties': [{'name': 'fayo:inventory-scope', 'value': 'npm-lockfile;not-installed-runtime'},
+                                        {'name': 'fayo:lockfile-status', 'value': lock_status},
+                                        {'name': 'fayo:artifact-verification', 'value': 'not-performed'},
+                                        {'name': 'fayo:license-verification', 'value': 'not-performed'},
+                                        {'name': 'fayo:vulnerability-scan', 'value': 'not-performed'},
                                         {'name': 'fayo:optional-python-environment', 'value': 'not-inspected'}]},
             'components': components}
-
 
 def build_bundle(repo, sha, controls, output, ci_url=None):
     build_started_at = datetime.now(timezone.utc).isoformat()

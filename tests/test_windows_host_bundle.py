@@ -262,5 +262,56 @@ process.stdout.write(JSON.stringify({verified,tampered,changedWithoutRestart}));
             self.assertIn('tian-shu-windows-host/safe-updater.js', archive.namelist())
 
 
+class DependencyInventory(unittest.TestCase):
+    def inventory(self, packages):
+        return builder.dependency_inventory({'package-lock.json': json.dumps({'lockfileVersion': 3, 'packages': packages}).encode()})
+
+    @staticmethod
+    def properties(component):
+        return {p['name']: p['value'] for p in component['properties']}
+
+    def test_lock_absence_and_empty_inventory_are_distinguished(self):
+        absent = builder.dependency_inventory({})
+        present = self.inventory({})
+        self.assertEqual(self.properties(absent['metadata'])['fayo:lockfile-status'], 'missing')
+        self.assertEqual(self.properties(present['metadata'])['fayo:lockfile-status'], 'declared')
+        self.assertEqual(self.properties(present['metadata'])['fayo:artifact-verification'], 'not-performed')
+        self.assertEqual(self.properties(present['metadata'])['fayo:license-verification'], 'not-performed')
+        self.assertEqual(self.properties(present['metadata'])['fayo:vulnerability-scan'], 'not-performed')
+
+    def test_malformed_lock_objects_and_paths_are_rejected(self):
+        for raw in (b'{"packages":{},"packages":{}}', b'{"packages":[]}', b'{"packages":{"node_modules/x":null}}',
+                    b'{"packages":{"node_modules/x":{"version":"1","unknown":NaN}}}', b'{}', b''):
+            with self.subTest(raw=raw), self.assertRaisesRegex(ValueError, 'invalid-lockfile'):
+                builder.dependency_inventory({'package-lock.json': raw})
+        for location in ('PRIVATE-SECRET/node_modules/x', 'node_modules/../node_modules/x', 'node_modules/x?private=1'):
+            with self.subTest(location=location), self.assertRaisesRegex(ValueError, 'invalid-lockfile'):
+                self.inventory({location: {'version': '1.0.0'}})
+
+    def test_digest_encoding_and_conflicting_declared_hashes_are_rejected(self):
+        b64 = __import__('base64').b64encode
+        h = lambda byte: 'sha256-' + b64(byte * 32).decode()
+        for integrity in ('sha256-YQ==', 'md5-YQ==', '', None, h(b'a') + ' ' + h(b'b'), 'sha256-' + 'A'*42 + 'B='):
+            with self.subTest(integrity=integrity), self.assertRaisesRegex(ValueError, 'invalid-lockfile-integrity'):
+                self.inventory({'node_modules/x': {'version': '1.0.0', 'integrity': integrity}})
+
+    def test_hash_and_license_declarations_do_not_claim_verification_or_leak_private_text(self):
+        b64 = __import__('base64').b64encode
+        packages = {
+            'node_modules/a': {'version': '1.0.0', 'license': 'MIT', 'integrity': 'sha256-' + b64(b'a'*32).decode() + ' sha512-' + b64(b'b'*64).decode()},
+            'node_modules/a/node_modules/@scope/b': {'version': '2.0.0', 'license': 'PRIVATE-SECRET', 'integrity': 'sha1-' + b64(b'c'*20).decode(), 'resolved': 'https://user:PRIVATE-SECRET@example.invalid/x'},
+            'node_modules/c': {'version': '3.0.0'},
+        }
+        sbom = self.inventory(packages)
+        a, b, c = sbom['components']
+        self.assertEqual({x['alg'] for x in a['hashes']}, {'SHA-256', 'SHA-512'})
+        self.assertEqual(a['licenses'], [{'license': {'id': 'MIT'}}])
+        self.assertEqual(self.properties(a)['fayo:integrity-metadata'], 'strong-digest-declared')
+        self.assertEqual(self.properties(b)['fayo:integrity-metadata'], 'weak-sha1-only')
+        self.assertEqual(self.properties(b)['fayo:license-metadata'], 'review-required')
+        self.assertEqual(self.properties(c)['fayo:integrity-metadata'], 'missing')
+        self.assertEqual(self.properties(c)['fayo:license-metadata'], 'missing')
+        self.assertNotIn('PRIVATE-SECRET', json.dumps(sbom))
+
 if __name__ == '__main__':
     unittest.main()
