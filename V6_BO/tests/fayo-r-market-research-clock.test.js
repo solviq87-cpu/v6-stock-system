@@ -85,7 +85,9 @@ test('unavailable future captures cannot mutate shared research baselines or des
   expansionTracker:tracker,crowdingTracker:tracker,activityTracker:tracker});
  assert.equal(calls,0);assert.equal(r.breadth.usable,false);
  assert.equal(r.snapshotTiming.status,'blocked');
- assert.equal(r.recentStructure.status,'unknown');assert.equal(r.marketExpansion.status,'unknown');
+ assert.equal(r.recentStructure.status,'insufficient-coverage');
+ assert.equal(r.recentStructure.observed,0);assert.equal(r.recentStructure.medianReturnPct,null);
+ assert.equal(r.recentStructure.turnoverHHI,null);assert.equal(r.marketExpansion.status,'unknown');
  assert.equal(r.turnoverCrowding.status,'unknown');
  assert.equal(r.turnoverCrowding.dormantActivity.status,'unknown');
 });

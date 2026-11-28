@@ -47,7 +47,11 @@ async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date
    universeSize:snapshot.universeSize,pages:snapshot.pages,
    sourceCoverage:snapshot.sourceCoverage??null,warning:snapshot.warning},
   breadth,regime,candidateIntersection,quoteTimeAudit,snapshotTiming,
-  recentStructure:blockedCapture?unavailable('recent-market-structure'):summarizeRecentStructure(snapshot,minCoverage),
+  // An inadmissible capture contributes zero accepted rows; retain the
+  // original null metrics and coverage schema used by both existing clients.
+  recentStructure:blockedCapture?
+   {...summarizeRecentStructure({...snapshot,stocks:[]},minCoverage),reason:snapshotTiming.reason}:
+   summarizeRecentStructure(snapshot,minCoverage),
   // Injected/replay readers never update the process-wide live baseline.
   marketExpansion:blockedCapture?unavailable('adjacent-same-sample-expansion-v1'):
    (expansionTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveExpansion:createRecentMarketExpansion()))
