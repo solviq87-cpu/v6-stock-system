@@ -5,19 +5,14 @@ const own=(row,key)=>row!=null&&Object.prototype.hasOwnProperty.call(row,key);
 const record=row=>row!=null&&typeof row==='object'&&!Array.isArray(row);
 const BASIS=new Set(['qfq','hfq','unadjusted']);
 const DAILY=new Set(['1d','day','daily','日K','101',101]);
-const safeClock=v=>Number.isSafeInteger(v)&&v>0&&v<=8e15;
-const {assessDailyBarFinality}=require('./a-share-calendar');
+const {assessDailyBarFinality,aShareCalendarDate,isAShareCalendarDate:validDate,MAX_MARKET_INSTANT}=require('./a-share-calendar');
+const safeClock=v=>Number.isSafeInteger(v)&&v>0&&v<=MAX_MARKET_INSTANT;
 function declaredBasis(row){
   const values=['adjust','adjustment','priceBasis'].filter(k=>own(row,k)&&row[k]!=null).map(k=>row[k]);
   if(own(row,'priceAdjustment')&&row.priceAdjustment!=null)
     values.push(record(row.priceAdjustment)?row.priceAdjustment.mode:undefined);
   return values;
 }
-const validDate = value => {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const time = Date.parse(value + 'T00:00:00Z');
-  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
-};
 
 function indexBars(bars, source) {
   if (!Array.isArray(bars)) throw new Error(`${source} K线必须是数组`);
@@ -148,9 +143,9 @@ function dailyKlineResearchEvidenceValid(snapshot,{rows=snapshot?.rows,observedA
   return true;
 }
 function dailyProviderRowsValid(rows,now=Date.now()){
-  if(!Array.isArray(rows)||!rows.length||!Number.isFinite(now)||!Number.isFinite(new Date(now+28800000).getTime())||
+  if(!Array.isArray(rows)||!rows.length||!safeClock(now)||
      !dailyKlineMetadataValid({rows}))return false;
-  const today=new Date(now+28800000).toISOString().slice(0,10);
+  const today=aShareCalendarDate(now);
   return rows.every((bar,i)=>bar&&validDate(bar.date)&&bar.date<=today&&(!i||bar.date>rows[i-1].date)&&
     [bar.open,bar.high,bar.low,bar.close].every(x=>finite(x)&&x>0)&&
     bar.high>=Math.max(bar.open,bar.close,bar.low)&&bar.low<=Math.min(bar.open,bar.close)&&finite(bar.volume)&&bar.volume>=0);
