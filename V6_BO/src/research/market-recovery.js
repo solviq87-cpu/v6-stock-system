@@ -76,16 +76,25 @@ function closeWatchFrom(rows,day,now,reasons,previous){
     ...proof(r.code)
   }))};
 }
-function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,readFlags,isReplica=()=>false,replicaPublicReads=false,file,clock=Date.now}){
+function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,readFlags,isReplica=()=>false,getAuthorityVersion=()=>0,replicaPublicReads=false,file,clock=Date.now}){
   let state={history:[],sources:[],referenceDay:null,phase:'scheduled',lastAttemptAt:null,lastSuccessAt:null,nextRetryAt:0},busy=null,misses=0;
   let readMtime=0,lastDiskRead=-Infinity;
+  const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+  function projectionShape(saved){
+    if(saved?.format!==1||!object(saved.state))return false;
+    const s=saved.state,w=s.closeWatch;
+    return Array.isArray(s.history)&&s.history.length<=20&&s.history.every(r=>object(r)&&dayOk(r.date)&&object(r.metrics))&&
+      Array.isArray(s.sources)&&s.sources.length<=36&&
+      (w==null||object(w)&&dayOk(w.day)&&Array.isArray(w.items)&&w.items.length<=1500&&
+        w.items.every(r=>object(r)&&/^\d{6}$/.test(r.code)));
+  }
   function loadPublic(){
     if(!file)return;
     try{
       const stat=fs.lstatSync(file);
       if(!stat.isFile()||stat.isSymbolicLink()||stat.size>=524288||stat.mtimeMs<=readMtime)return;
       const saved=JSON.parse(fs.readFileSync(file,'utf8'));
-      if(saved.format===1&&Array.isArray(saved.state.history)&&Array.isArray(saved.state.sources)){
+      if(projectionShape(saved)){
         Object.assign(state,saved.state);
         readMtime=stat.mtimeMs;
       }
@@ -115,8 +124,8 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
   let detailJob=null,detailRetryAfter=0,retryDay='',retryDelay=30000;
   function needsFlags(r){return typeof r.aboveMa5!=='boolean'||typeof r.breakHigh!=='boolean';}
   function warmDetails(){
-    const watch=state.closeWatch,day=getDay(),replicaAtStart=Boolean(isReplica());
-    const currentRole=()=>getDay()===day&&Boolean(isReplica())===replicaAtStart;
+    const watch=state.closeWatch,day=getDay(),replicaAtStart=Boolean(isReplica()),authority=getAuthorityVersion();
+    const currentRole=()=>getDay()===day&&Boolean(isReplica())===replicaAtStart&&getAuthorityVersion()===authority;
     if(replicaAtStart&&!replicaPublicReads)return;
     if(retryDay!==day){retryDay=day;detailRetryAfter=0;retryDelay=30000;}
     if(detailJob||!watch||watch.day!==day||clock()<detailRetryAfter)return;
@@ -139,16 +148,29 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
         if(state.closeWatch?.day!==day||!currentRole())return;
         if(!writes.size)continue;
         const current=state.closeWatch;
-        state.closeWatch={...current,knownAt:Math.max(current.knownAt,...[...writes.values()].map(x=>Math.max(x.flowKnownAt||0,x.barKnownAt||0))),
-          items:current.items.map(row=>writes.has(row.code)?{...row,...writes.get(row.code)}:row)};
+        let changed=false;
+        const items=current.items.map(row=>{
+          const incoming=writes.get(row.code);if(!incoming)return row;
+          const fields={};
+          // A replica may have loaded a newer durable projection while these
+          // provider requests were pending. Compare each independent group.
+          if(incoming.flowKnownAt&&(!Number.isSafeInteger(row.flowKnownAt)||incoming.flowKnownAt>row.flowKnownAt))
+            Object.assign(fields,{mainInflow:incoming.mainInflow,flowSource:incoming.flowSource,flowKnownAt:incoming.flowKnownAt});
+          if(incoming.barKnownAt&&(!Number.isSafeInteger(row.barKnownAt)||incoming.barKnownAt>row.barKnownAt))
+            Object.assign(fields,{aboveMa5:incoming.aboveMa5,breakHigh:incoming.breakHigh,barSource:incoming.barSource,barKnownAt:incoming.barKnownAt});
+          if(!Object.keys(fields).length)return row;
+          changed=true;return {...row,...fields};
+        });
+        if(!changed)continue;
+        state.closeWatch={...current,items,knownAt:Math.max(current.knownAt,...items.map(x=>Math.max(x.flowKnownAt||0,x.barKnownAt||0)))};
         if(file&&!replicaAtStart)atomicWrite(file,JSON.stringify({format:1,state}));
         onCollected(day);
       }
     })().catch(()=>{}).finally(()=>{if(currentRole()){detailRetryAfter=clock()+retryDelay;retryDelay=Math.min(300000,retryDelay*2);}detailJob=null;});
   }
   async function run(day){
-    const attempt=clock(),replicaAtStart=Boolean(isReplica());
-    const stillCurrent=()=>getDay()===day&&Boolean(isReplica())===replicaAtStart;
+    const attempt=clock(),replicaAtStart=Boolean(isReplica()),authority=getAuthorityVersion();
+    const stillCurrent=()=>getDay()===day&&Boolean(isReplica())===replicaAtStart&&getAuthorityVersion()===authority;
     const discard=()=>{state.phase='scheduled';state.nextRetryAt=0;return [];};
     const checkClock=minimum=>{const at=clock();if(!Number.isSafeInteger(at)||at<minimum)throw Error('invalid collection clock');return at;};
     state={...state,referenceDay:day,phase:'searching',lastAttemptAt:attempt};

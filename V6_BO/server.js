@@ -11933,6 +11933,7 @@ function marketRecovery(){
   if(!publicMarketRecovery){
     const {createMarketRecovery}=require('./src/research/market-recovery');
     publicMarketRecovery=createMarketRecovery({getDay:latestResearchClose,isReplica:()=>!researchPrimary(),replicaPublicReads:true,
+      getAuthorityVersion:require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion,
       onCollected:day=>sseSend('close-snapshot',{day}),
       readFlow:require('./src/research/close-stock-details').fetchCloseFlow,
       readFlags:require('./src/research/close-stock-details').fetchCloseFlags,
