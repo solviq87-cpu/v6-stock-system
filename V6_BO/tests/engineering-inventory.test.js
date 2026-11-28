@@ -103,3 +103,35 @@ test('Python tests and colocated JS test files do not inflate runtime candidates
     ['V6_BO/src/__tests__/app.js','V6_BO/src/app.spec.js']);
   assert.ok(!r.noLiteralIncomingCandidates.some(p=>p.endsWith('app.spec.js')||p.endsWith('test_provider.py')));
 });
+
+test('usage review distinguishes path mentions, ambiguous references, independent entries and unresolved sources',t=>{
+  const f=fixture(t,{
+    'V6_BO/scripts/start.js':'module.exports=1;',
+    'V6_BO/scripts/review.py':"if __name__ == '__main__': pass\n",
+    'V6_BO/public/chart.js':'console.log(1);',
+    'V6_BO/public/index.html':'<script src="/chart.js"></script>',
+    'V6_BO/src/shared.js':'module.exports=1;',
+    'V6_WEB/src/shared.js':'module.exports=2;',
+    'V6_BO/package.json':j({scripts:{test:'node shared.js'}}),
+    '.github/workflows/test.yml':'run: node V6_BO/scripts/start.js',
+    'V6_BO/src/orphan.js':'module.exports=1;',
+    'V6_BO/src/_old.js':'module.exports=2;',
+    'V6_BO/src/unread.js':Buffer.from([255,254]),
+    'V6_BO/src/self.js':'// self.js'
+  });
+  const r=f.report(), by=Object.fromEntries(r.sourceUsageReview.map(row=>[row.path,row]));
+  assert.equal(by['V6_BO/scripts/start.js'].category,'path-mention');
+  assert.deepEqual(by['V6_BO/scripts/start.js'].pathMentionExamples,['.github/workflows/test.yml']);
+  assert.equal(by['V6_BO/scripts/review.py'].category,'entry-or-resource-candidate');
+  assert.equal(by['V6_BO/public/chart.js'].category,'path-mention');
+  assert.equal(by['V6_BO/src/shared.js'].category,'possible-reference');
+  assert.equal(by['V6_WEB/src/shared.js'].category,'possible-reference');
+  assert.equal(by['V6_BO/src/orphan.js'].category,'unresolved');
+  assert.equal(by['V6_BO/src/self.js'].category,'unresolved');
+  assert.equal(by['V6_BO/src/_old.js'].category,'unresolved-legacy-utility');
+  assert.deepEqual(by['V6_BO/src/unread.js'].reasons,['source-not-scanned']);
+  assert.deepEqual(r.sourceUsageReview.map(x=>x.path),r.noLiteralIncomingCandidates);
+  assert.equal(Object.values(r.sourceUsageReviewSummary).reduce((a,b)=>a+b,0),r.noLiteralIncomingCandidates.length);
+  assert.equal(r.sourceRemovalAuthorized,false);
+  assert.ok(r.sourceUsageReview.every(x=>x.unreachableProven===false&&x.removeAuthorized===false));
+});

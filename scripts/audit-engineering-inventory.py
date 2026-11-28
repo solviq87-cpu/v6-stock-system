@@ -225,6 +225,63 @@ def python_inventory(path, texts):
     return {"path": path, "declarations": rows, "transitiveLockVerified": False, "installedArtifactsVerified": False}
 
 
+def review_source_usage(candidates, texts):
+    """Separate possible entry points and reference clues from absence of evidence.
+
+    Never infer reachability, recent execution, or permission to remove a file.
+    Only committed file paths and bounded counts are returned, not source strings.
+    """
+    wanted = set(candidates)
+    by_name = collections.defaultdict(set)
+    mentions = collections.defaultdict(set)
+    ambiguous = collections.defaultdict(set)
+    for p in wanted:
+        by_name[PurePosixPath(p).name].add(p)
+    token = re.compile(r"(?<![\w.@/-])([\w.@/-]+\.(?:js|mjs|cjs|ts|tsx|jsx|py))(?![\w.])")
+    for consumer, body in sorted(texts.items()):
+        for raw in set(token.findall(body)):
+            names = by_name.get(PurePosixPath(raw).name, set()) - {consumer}
+            if not names:
+                continue
+            normalized = posixpath.normpath(raw.lstrip('/'))
+            relative = posixpath.normpath(posixpath.join(posixpath.dirname(consumer), raw))
+            exact = {p for p in names if p == normalized or p == relative}
+            if raw.startswith('/') and consumer.startswith(('V6_BO/public/', 'V6_WEB/public/')):
+                app = consumer.split('/', 1)[0]
+                exact |= names & {app + '/public/' + normalized}
+            if len(exact) == 1:
+                mentions[next(iter(exact))].add(consumer)
+            elif not exact and len(names) == 1:
+                ambiguous[next(iter(names))].add(consumer)
+            else:
+                for p in exact or names:
+                    ambiguous[p].add(consumer)
+    rows = []
+    for p in sorted(wanted):
+        reasons = []
+        if mentions[p]:
+            reasons.append('literal-path-mention')
+        if ambiguous[p]:
+            reasons.append('basename-or-ambiguous-mention')
+        body = texts.get(p, '')
+        if re.search(r'''require\.main\s*===\s*module|module\s*===\s*require\.main|__name__\s*==\s*['"]__main__['"]''', body):
+            reasons.append('self-declared-cli-entry')
+        if '/public/' in p:
+            reasons.append('browser-resource-path')
+        if PurePosixPath(p).name.startswith('_'):
+            reasons.append('legacy-utility-name')
+        if p not in texts:
+            reasons.append('source-not-scanned')
+        category = ('path-mention' if mentions[p] else 'possible-reference' if ambiguous[p]
+                    else 'entry-or-resource-candidate' if any(x in reasons for x in ('self-declared-cli-entry', 'browser-resource-path'))
+                    else 'unresolved-legacy-utility' if 'legacy-utility-name' in reasons else 'unresolved')
+        rows.append({'path': p, 'category': category, 'reasons': reasons,
+                     'pathMentionCount': len(mentions[p]), 'pathMentionExamples': sorted(mentions[p])[:8],
+                     'ambiguousMentionCount': len(ambiguous[p]), 'ambiguousMentionExamples': sorted(ambiguous[p])[:8],
+                     'unreachableProven': False, 'removeAuthorized': False})
+    return rows
+
+
 def audit(root=ROOT, ref="HEAD"):
     root = Path(root).resolve()
     if Path(git(root, "rev-parse", "--show-toplevel").decode().rstrip("\n")).resolve() != root:
@@ -290,6 +347,8 @@ def audit(root=ROOT, ref="HEAD"):
                 manifest_review.append(p)
         except (ValueError, TypeError, AttributeError, KeyError):
             skipped.append({"path": p, "reason": "manifest-not-safely-interpreted"})
+    leads = sorted(p for p in source_paths if p not in refs and p not in test_refs)
+    usage = review_source_usage(leads, texts)
     return {"schemaVersion": 1, "revision": revision, "tree": tree, "scope": "committed-tree-static-review-only",
             "trackedEntries": len(entries), "sourceFileCount": len(source_paths), "scannedTextCount": len(texts), "scannedBlobBytes": total,
             "exactDuplicateSources": [{"blob": oid, "paths": paths} for oid, paths in sorted(duplicates.items()) if len(paths) > 1],
@@ -298,7 +357,10 @@ def audit(root=ROOT, ref="HEAD"):
             "unresolvedOrAmbiguousLiteralReferences": [{"path": p, "count": count} for p, count in sorted(unresolved.items())],
             "literalTestReferences": [{"target": target, "tests": sorted(consumers)} for target, consumers in sorted(test_refs.items())],
             "sameNamedFunctions": [{"name": name, "paths": sorted(paths)} for name, paths in sorted(symbols.items()) if len(paths)>1],
-            "noLiteralIncomingCandidates": sorted(p for p in source_paths if p not in refs and p not in test_refs),
+            "noLiteralIncomingCandidates": leads,
+            "sourceUsageReview": usage,
+            "sourceUsageReviewSummary": dict(sorted(collections.Counter(r["category"] for r in usage).items())),
+            "sourceRemovalAuthorized": False,
             "literalHttpHosts": [{"host": h, "paths": sorted(paths)} for h, paths in sorted(hosts.items())],
             "npm": npm, "pythonRequirements": python, "otherManifestsManualReview": manifest_review,
             "candidateModelArtifacts": [{"path": p, "blob": e["oid"], "size": e["size"]} for p, e in sorted(entries.items()) if eligible(p) and PurePosixPath(p).suffix.lower() in WEIGHTS],
