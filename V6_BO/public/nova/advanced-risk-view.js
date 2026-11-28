@@ -14,11 +14,43 @@ const reasons={
  SAME_TIME_EXIT_OR_ENTRY_COST_UNAVAILABLE:'同一时点的退出、买入及成本条件不足',COMPARABLE_CANDIDATE_ALLOCATION_UNAVAILABLE:'候选无法在同等资本和原计划数量内形成可比方案',
  FEWER_THAN_TWELVE_PAIRED_HORIZONS:'少于12个相互独立、期限相同的历史区间',MISSING_CONTINUOUS_DAILY_EQUITY_EVIDENCE:'缺少连续交易日的完整权益边界',
  PENDING_CASH_RESERVATION_MISMATCH:'待买委托含费冻结资金超出账户现金',PENDING_BUY_BUDGET_UNKNOWN:'待买委托含费预算未知',
- PENDING_SELL_RESERVATION_MISMATCH:'待卖委托冻结数量与持仓不一致',ORPHAN_SELL_RESERVATION:'待卖冻结没有对应持仓'
+ PENDING_SELL_RESERVATION_MISMATCH:'待卖委托冻结数量与持仓不一致',ORPHAN_SELL_RESERVATION:'待卖冻结没有对应持仓',
+ SHARED_CASH_BUDGET_EXCEEDED:'共同可用资金不足',SHARED_GROSS_LIMIT_EXCEEDED:'共同总敞口超出原限额',
+ SHARED_AFTER_FEE_GROSS_LIMIT_EXCEEDED:'含费后共同总敞口超出原限额',SHARED_AFTER_FEE_PLAN_CAP_EXCEEDED:'含费后原计划额度不足',
+ SHARED_AFTER_FEE_SINGLE_LIMIT_EXCEEDED:'含费后单股额度不足',SHARED_SECTOR_BUDGET_RECHECK_REQUIRED:'共同行业额度仍需重新核验',
+ SHARED_STRATEGY_BUDGET_RECHECK_REQUIRED:'共同策略额度仍需重新核验',ORIGINAL_GROSS_BASELINE_CONFLICT:'原总敞口基准不一致',
+ BATCH_INDIVIDUAL_PREVIEW_UNAVAILABLE:'单笔预演尚未齐备或已被阻断',BATCH_DUPLICATE_PLAN_OR_SYMBOL:'计划、证券或原回执存在重复',
+ BATCH_CASH_OR_EQUITY_UNRECONCILED:'共同现金或权益尚未对账',BATCH_OR_ACCOUNT_EVIDENCE_UNAVAILABLE:'原账户或共同预算证据不足'
 };
 const reason=x=>reasons[x]||(/^[A-Z0-9_]+$/.test(x||'')?'所需原始证据尚未齐备':x)||'证据不足，保持未知';
 const gaps=value=>{const rows=[...new Set(arr(value).filter(Boolean))];return rows.length?h('ul',{class:'fy-muted'},rows.map(x=>h('li',{},reason(x)))):null;};
 function disclosure(title,...children){return h('details',{class:'fy-details'},h('summary',{},title),...children);}
+function batchBudgetView(batch){
+ if(!batch)return note('尚未取得共同预算证据，逐笔重新核验。');
+ const jointFlag= batch.jointlyApproved===false||batch.status==='unknown'&&batch.jointlyApproved===undefined;
+ if(batch.canTrade!==false||batch.writesAccount!==false||batch.reservesCash!==false||
+    batch.requiresSequentialRecheck!==true||!jointFlag)
+  return note('共同预算研究用途不符，逐笔重新核验。');
+ const state=batch.status==='estimated-unverified'?batch.jointBudgetStatus:'unknown';
+ const status=state==='conditional-budget-exceeded'?'共同预算冲突':
+  state==='conditional-cash-and-known-caps-within-limit'?'条件预算范围内，尚未获得联合审批':'共同预算证据不足';
+ const codes=arr(batch.reasonCodes).slice(0,20),reference=batch.equalNotionalReference;
+ const hasReference=state==='conditional-cash-and-known-caps-within-limit'&&reference?.status==='descriptive-reference'&&
+  reference.canTrade===false&&reference.executionFeasibleCertified===false&&reference.covarianceOptimized===false&&
+  Array.isArray(reference.rows)&&reference.rows.length>0&&reference.rows.length<=20;
+ // Only read the original backend result. No browser summation, sizing,
+ // reservation, policy decision or transaction is introduced here.
+ return h('div',{class:'fy-stack'},note(status+'；'+codes.map(reason).join('；')+(codes.length?'；':'')+'逐笔重新核验。'),
+  disclosure('共同资金与风险预算',facts([['原账户版本',batch.accountRevision],['原可用资金',num(batch.originalAvailableCash)],
+   ['原冻结资金',num(batch.existingReservedCash)],['候选计划数',batch.planCount],['共同新增金额',num(batch.totalAdditionalNotional)],
+   ['共同估计费用',num(batch.totalEstimatedFees)],['预演后可用资金',num(batch.availableCashAfter)],['含费后权益',num(batch.afterFeeEquity)]]),
+   batch.reason?note(reason(batch.reason)):null,
+   note('尚未获得联合审批；每笔仍须原账户事务逐笔重新核验。本预演不冻结资金或提交订单。'),
+   hasReference?disclosure('等额研究参考',facts([['后端每项金额参考',num(reference.notionalPerPlan)],['参考后未用资金',num(reference.unusedAvailableCash)]]),
+    table([{label:'原计划',value:x=>x.planId},{label:'证券',value:x=>x.symbol},{label:'原计划金额',value:x=>num(x.originalNotional)},
+     {label:'后端等额参考',value:x=>num(x.referenceNotional)}],reference.rows),
+    note('未按可成交手数取整；费用沿原参考预算，未进行协方差优化，不能作为成交数量。')):null));
+}
 function riskBudgetView(title,budget){
  if(!budget)return null;
  return disclosure(title,budget.reason?note(reason(budget.reason)):null,
@@ -93,7 +125,8 @@ function portfolioView(r){
   riskBudgetView('原风险额度',item.riskBudgetAfter),
   item.planAllocationBudgetAfter&&item.riskBudgetAfter?.policyScope!=='original-plan-effective-position-cap'?riskBudgetView('原计划有效额度',item.planAllocationBudgetAfter):null,
   item.marginalMarkedReturn?note('同原账户权益、扣入场费的单日历史均值差 '+pct(item.marginalMarkedReturn.difference)+'；退出费未知，非已实现净收益'):null,
-  item.incrementalPortfolioRisk?.metrics?disclosure('同一样本下的增量风险',table([{label:'指标',value:x=>x.label},{label:'当前',value:x=>pct(x.before)},{label:'假设成交后',value:x=>pct(x.after)},{label:'变化',value:x=>pct(x.change)}],Object.entries(item.incrementalPortfolioRisk.metrics).map(([key,row])=>({...row,label:({dailyVolatility:'日波动',dailyDownsideDeviation:'日下行',historicalVaR:'历史 VaR',historicalES:'历史 ES'})[key]})))):null)):note(reason('ORIGINAL_PLAN_RECEIPTS_UNAVAILABLE'))));
+  item.incrementalPortfolioRisk?.metrics?disclosure('同一样本下的增量风险',table([{label:'指标',value:x=>x.label},{label:'当前',value:x=>pct(x.before)},{label:'假设成交后',value:x=>pct(x.after)},{label:'变化',value:x=>pct(x.change)}],Object.entries(item.incrementalPortfolioRisk.metrics).map(([key,row])=>({...row,label:({dailyVolatility:'日波动',dailyDownsideDeviation:'日下行',historicalVaR:'历史 VaR',historicalES:'历史 ES'})[key]})))):null)):note(reason('ORIGINAL_PLAN_RECEIPTS_UNAVAILABLE')),
+  batchBudgetView(r.batchPreview)));
  root.append(section('继续持有与候选机会成本','同等资本、相同历史区间和持有期，计入持有或替换路径的费用与冲击。结果不构成自动换仓。',arr(r.opportunityComparisons).length?table([{label:'原持仓 / 候选',value:x=>x.holdSymbol+' / '+x.candidateSymbol},{label:'比较资本',value:x=>num(x.capital)},{label:'可卖比较 / 冻结股数',value:x=>val(x.comparedShares)+' / '+val(x.lockedOrFrozenShares)},{label:'持有期 / 样本',value:x=>val(x.horizonSessions)+' / '+val(x.sampleCount)},{label:'继续持有历史均值',value:x=>pct(x.hold?.meanNetReturn)},{label:'候选历史均值',value:x=>pct(x.candidate?.meanNetReturn)},{label:'增量交易成本',value:x=>num(x.incrementalTransactionCost)},{label:'原持仓冻结逻辑',value:x=>x.originalHoldingProtection?.status==='observed-unverified'?'原保护条件 '+num(x.originalHoldingProtection.stop)+' / '+num(x.originalHoldingProtection.target):'原计划归属未知'},{label:'状态',value:x=>x.reason?reason(x.reason):'可比历史压力场景'}],r.opportunityComparisons):empty('尚无同时满足原门禁与可比证据的组合')));
  const cash=r.cashBaseline||{};
  root.append(section('保留可用现金与新增机会','同一原账户可用现金作为比较基准，冻结资金和持仓假设卖出所得不纳入；各候选独立比较，不代表可同时执行。',

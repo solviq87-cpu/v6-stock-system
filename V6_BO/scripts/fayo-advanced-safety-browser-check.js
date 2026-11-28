@@ -39,6 +39,8 @@ async function run(){
  assert.equal(first.accounts[0].portfolioEvidence.previews[0].riskBudgetAfter.policyScope,'original-account-readonly-preview');
  assert.equal(first.accounts[0].portfolioEvidence.previews[0].riskBudgetAfter.policyVersion,'isolated-original-policy');
  assert.ok(first.accounts[0].portfolioEvidence.tail.historicalES!==null);assert.ok(first.accounts[0].portfolioEvidence.performance.riskAdjustedReturn.sharpe!==null);
+ assert.equal(first.accounts[0].portfolioEvidence.batchPreview.canTrade,false);
+ assert.equal(first.accounts[0].portfolioEvidence.batchPreview.reservesCash,false);
  let delayRisk=0,rejectMutation=false;
  const requests=[],server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1'),p=url.pathname;
@@ -84,6 +86,9 @@ async function run(){
     await page.getByRole('button',{name:'读取交叉风险证据',exact:true}).click();
     await page.getByRole('heading',{name:'现金流调整后的绩效',exact:true}).waitFor();
     const text=await page.locator('#mount').innerText();assert.match(text,/时间加权收益 TWR/);assert.match(text,/夏普比率/);assert.match(text,/历史 ES/);assert.doesNotMatch(text,/(?:^|\n)(?:null|undefined|NaN)(?:\n|$)/);
+    assert.match(text,/共同资金与风险预算/);assert.match(text,/尚未获得联合审批/);
+    await page.getByText('共同资金与风险预算',{exact:true}).click();
+    assert.ok(await page.getByText('尚未获得联合审批；每笔仍须原账户事务逐笔重新核验。本预演不冻结资金或提交订单。',{exact:true}).isVisible());
     await page.getByText('600001 · 计划预演',{exact:true}).click();assert.match(await page.locator('#mount').innerText(),/假设数量/);
     await page.getByText('原风险额度',{exact:true}).click();assert.match(await page.locator('#mount').innerText(),/isolated-original-policy/);
     await page.getByText('600000 · 容量情景',{exact:true}).click();assert.match(await page.locator('#mount').innerText(),/容量内估计股数/);
