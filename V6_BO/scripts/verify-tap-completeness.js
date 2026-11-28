@@ -7,11 +7,20 @@ function verifyTap(text){
  if(!Number.isSafeInteger(count)||count<=0)throw Error('全量TAP结束计划必须包含至少一个有效用例');
  const planIndex=lines.indexOf(plans[0]);
  if(lines.slice(planIndex+1).some(l=>l.startsWith('# Subtest:')||/^(?:ok|not ok) \d+\b/.test(l)))throw Error('全量TAP结束计划之后仍有用例');
- if(lines.some(l=>/^Bail out!/i.test(l)))throw Error('TAP中止，拒绝认定全量通过');
+ if(lines.some(l=>/^(?: {4})*Bail out!/i.test(l)))throw Error('TAP中止，拒绝认定全量通过');
+ // Node TAP nests actual child results at multiples of four spaces; TODO failures are explicit exceptions.
+ if(lines.some(l=>/^(?: {4})+not ok \d+\b/.test(l)&&!/\s+# TODO(?:\s|$)/i.test(l)))throw Error('TAP包含失败的子用例');
  for(const [key,label] of [['fail','失败'],['cancelled','取消']]){
-  const summaries=lines.slice(planIndex+1).filter(l=>new RegExp('^# '+key+' \\d+\\s*$').test(l));
+  const summaryKey=new RegExp('^# '+key+'(?:\\s|$)');
+  const validSummary=new RegExp('^# '+key+' (\\d+)\\s*$');
+  if(lines.slice(0,planIndex).some(l=>summaryKey.test(l)))throw Error('TAP结束摘要位于计划之前：'+key);
+  const summaries=lines.slice(planIndex+1).filter(l=>summaryKey.test(l));
   if(summaries.length>1)throw Error('TAP结束摘要重复：'+key);
-  if(summaries.length&&Number(summaries[0].slice(key.length+3))!==0)throw Error('TAP结束摘要包含'+label+'用例');
+  if(summaries.length){
+   const match=summaries[0].match(validSummary),value=match?Number(match[1]):NaN;
+   if(!Number.isSafeInteger(value))throw Error('TAP结束摘要无效：'+key);
+   if(value!==0)throw Error('TAP结束摘要包含'+label+'用例');
+  }
  }
  if(headers!==results.length||results.length!==count)throw Error('全量TAP用例未完整报告，拒绝认定全量通过');
  // Node's wrappers for plain script files use their file index, not the global case number.

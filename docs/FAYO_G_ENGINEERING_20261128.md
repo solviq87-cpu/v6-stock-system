@@ -50,3 +50,11 @@ Node22.16.0，原文件逐blob核对。TAP原5项与新增4项，修前6/9、修
 ## 集成和回退
 
 独立候选分支以dev为父，#612仍未合入，不越权合并。四个父blob与#612一致，由总管检查后纳入；HANDOFF/DEPLOYMENT与其他组共享文档需保留双方增量。失败阻断合并，撤销这两个脚本和测试的局部补丁；不回退业务历史、账户、账本或数据卷。没有新增依赖、API、外部模型调用或生产权限，未部署。后续在同一分支继续原任务，优先完成本批余项及专项CI，再进入G05—G07。
+
+
+## 2026-11-28 续批：精确 CI 核对及后续门禁修复（以本节为最新状态）
+
+- 旧候选 `b5bc39a62b31c353784a4c44bbf648a93b4d0d39` 对应 PR [#614](https://github.com/solviq87-cpu/v6-stock-system/pull/614)。[CI](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46134154607) verify 日志 job 140945614420，8035/8035、0失败、0取消、0跳过；12个CI job成功。另 [逐提交覆盖](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46134154580)、[浏览器几何](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46134154591)、[每提交状态](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46134145745/attempts/1)成功。此证据只适用旧候选，不作为新提交的全量签收。
+- 进一步复现TAP接受负数、非数字、过大数值或带尾缀失败/取消摘要，以及计划前的失败摘要；嵌套 not ok 和 Bail out 也可能被父级成功掩盖。原文件按 blob SHA 复刻，Node22.16.0 新增三项测试组，修前10/12、修后12/12；node --check通过。真实Node TAP嵌套套件、跳过、TODO正常对照通过。保留原测试及既有TODO语义；未改CI配置、业务逻辑、账户、交易、UI。新两个 blob 预期为 6f7bab3c52b5581c4a2bcaf30e712e789e786505、8c5ac0838292d331bc1dad6cc42741e0c26fd741。新SHA正式CI待核。
+- G05 初步供应链盘点（旧候选完整树 1728cc8232f0fb5b7b20f875ea392101ddc865eb，未截断）：4个package.json、2个package-lock.json、5份requirements。根工作区无第三方依赖；后台 TypeScript 5.9.3 / 可选 WorkBuddy SDK 0.1.4-dev.ca27990.202610161713；Web开发依赖 esbuild 0.25.12、jsdom 27.0.0、TypeScript ^5.9.3，两个lock v3中非根非链接包均有integrity字段（2/75个），esbuild有安装脚本，不能将声明完整性等同漏洞扫描或离线安装成功。研究SDK mootdx、efinance、baostock、akshare、easyquotation为隔离可选；默认模型 scikit-learn 1.8.0，挑战者lightgbm 4.6.0/xgboost 3.1.3；Python直依赖有版本范围/未锁定传递依赖，streamlit只读配置按Python版本选择。CI原有OpenAI/ChatGPT运行依赖门禁通过，但尚不能证明DeepSeek等全部隐性外部访问不存在。CI日志同时提示三个固定SHA的GitHub Actions Node20运行时弃用；先登记升级风险，不越权修改工作流。实际许可证逐项核验、当前漏洞扫描、离线构建、全部SDK端点与模型完整性仍待核查。
+- 任务台账更新（按本组已实施步骤、而非系统上线计数）：G01 保留原7黄5灰；G02 原7黄5灰；G03 已验本次流程 G03.1—4、8—14（11绿），G03.15—16（2绿），G03.5—7（3灰）；G04.1—4、8、10、12—16（11绿，指本专项原框架、映射、局部语法/测试、保留CI与证据规范，不代表新SHA全量通过），G04.5—6、11（3黄），G04.7、9（2灰）；G05.1—3、7、9、13—14（7黄，其余9灰）；G06.2（1黄，其余11灰）；G07.1、11（2黄，变更及冲突清单仍需汇总），G07.12（1绿，不合并不发布），余9灰。合计25绿、27黄、44灰。任务项整项状态仅限本专项工程流程证据；生产、完整集成及跨模块功能均未完成最终验收。新CI通过后仍不得代替总管签收。未修改UI或业务依赖，无新增外部API。

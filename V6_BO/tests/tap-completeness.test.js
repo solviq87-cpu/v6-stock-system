@@ -20,3 +20,17 @@ test('terminal summaries and bailout must not contradict success',()=>{
 test('nonzero honest receipt accepts separate optional skip counts',()=>{
  assert.deepEqual(verifyTap('# Subtest: a\nok 1 - a # SKIP optional\n1..1\n# tests 1\n# fail 0\n# cancelled 0\n# skipped 1\n'),{topLevelTests:1,complete:true});
 });
+test('malformed or misplaced failure summaries cannot certify a run',()=>{
+ for(const line of ['# fail -1','# fail unknown','# cancelled NaN','# fail 0 extra','# fail 9007199254740992']){
+  assert.throws(()=>verifyTap('# Subtest: a\nok 1 - a\n1..1\n'+line+'\n'),/摘要/);
+ }
+ assert.throws(()=>verifyTap('# Subtest: a\nok 1 - a\n# fail 1\n1..1\n# fail 0\n'),/摘要/);
+});
+test('nested failure and bailout cannot be hidden by a passing parent',()=>{
+ for(const child of ['    not ok 1 - child','    Bail out! incomplete child']){
+  assert.throws(()=>verifyTap('# Subtest: a\n    # Subtest: child\n'+child+'\nok 1 - a\n1..1\n# fail 0\n'),/失败|中止/);
+ }
+});
+test('legitimate nested TODO results retain Node TAP semantics',()=>{
+ assert.equal(verifyTap('# Subtest: a\n    # Subtest: child\n    not ok 1 - child # TODO known\nok 1 - a\n1..1\n# fail 0\n# todo 1\n').complete,true);
+});
