@@ -4,6 +4,13 @@ set -euo pipefail
 umask 077
 unset NODE_OPTIONS NODE_PATH
 export PATH="$HOME/.local/bin:${PATH:-/usr/local/bin:/usr/bin:/bin}"
+node_offline_dir=''
+case $# in
+  0) ;;
+  2) [[ "$1" == --offline-dir && -n "$2" ]] || { echo '{"code":"invalid-offline-directory-argument"}'; exit 2; }
+     node_offline_dir="$2" ;;
+  *) echo '{"code":"invalid-installer-arguments"}'; exit 2 ;;
+esac
 for tool in tar sha256sum mktemp uname python3; do
   command -v "$tool" >/dev/null || { echo '{"code":"node-prerequisite-missing"}'; exit 2; }
 done
@@ -27,51 +34,35 @@ if [ -e "$node_release" ] || [ -L "$node_release" ] || [ -e "$node_link" ] || [ 
 fi
 node_stage="$(mktemp -d)"
 trap 'rm -rf -- "$node_stage"' EXIT
-node_origin=online
-if [ "${V6_NODE_OFFLINE_ARCHIVE+x}" = x ]; then
-  node_origin=offline
-  # Explicit offline mode never falls back to the network. The local artifact
-  # must match the existing architecture-specific pin, not a supplied checksum.
-  python3 - "$V6_NODE_OFFLINE_ARCHIVE" "$node_stage/$node_archive" <<'PYOFFLINE'
+if [[ -n "$node_offline_dir" ]]; then
+  python3 - "$node_offline_dir" "$node_stage" "$node_archive" <<'OFFLINE'
+from pathlib import Path
 import os, stat, sys
-source, target = sys.argv[1:]
-limit = 64 * 1024 * 1024
-try:
-    fd = os.open(source, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    with os.fdopen(fd, 'rb') as f:
-        before = os.fstat(f.fileno())
-        if not stat.S_ISREG(before.st_mode) or not 0 < before.st_size <= limit:
-            raise ValueError('unsafe artifact')
-        identity = lambda s: (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
-        remaining = before.st_size
-        with open(target, 'xb') as out:
-            while remaining:
-                chunk = f.read(min(remaining, 1024 * 1024))
-                if not chunk:
-                    raise ValueError('truncated artifact')
-                out.write(chunk)
-                remaining -= len(chunk)
-        if f.read(1) or identity(os.fstat(f.fileno())) != identity(before):
-            raise ValueError('changed artifact')
-except (OSError, ValueError):
-    raise SystemExit('node-offline-artifact-unavailable-or-unsafe')
-PYOFFLINE
+
+source, stage = map(Path, sys.argv[1:3])
+for name, limit in ((sys.argv[3], 64 * 1024 * 1024), ('SHASUMS256.txt', 65536)):
+    with os.fdopen(os.open(source / name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as src:
+        entry = os.fstat(src.fileno())
+        if not stat.S_ISREG(entry.st_mode) or not 0 < entry.st_size <= limit:
+            raise SystemExit('node-offline-file-invalid')
+        data = src.read(limit + 1)
+        if len(data) != entry.st_size:
+            raise SystemExit('node-offline-file-changed')
+        (stage / name).write_bytes(data)
+OFFLINE
 else
   command -v curl >/dev/null || { echo '{"code":"node-prerequisite-missing"}'; exit 2; }
   node_url="https://nodejs.org/dist/v${node_version}"
   curl --disable --fail --silent --show-error --proto '=https' --max-redirs 0 --connect-timeout 10 --max-time 180 --max-filesize 67108864 "$node_url/$node_archive" -o "$node_stage/$node_archive"
   curl --disable --fail --silent --show-error --proto '=https' --max-redirs 0 --connect-timeout 10 --max-time 30 --max-filesize 65536 "$node_url/SHASUMS256.txt" -o "$node_stage/SHASUMS256.txt"
 fi
-python3 - "$node_stage" "$node_archive" "$node_name" "$node_expected" "$node_origin" <<'PY'
+python3 - "$node_stage" "$node_archive" "$node_name" "$node_expected" <<'PY'
 from pathlib import Path, PurePosixPath
 import hashlib, re, sys, tarfile
-stage, name, top, expected, origin = Path(sys.argv[1]), *sys.argv[2:]
-if origin == 'online':
-    matches = [line.split()[0] for line in (stage/'SHASUMS256.txt').read_text().splitlines()
-               if len(line.split()) == 2 and line.split()[1] == name]
-    if len(matches) != 1 or matches[0] != expected:
-        raise SystemExit('node-download-checksum-mismatch')
-if not re.fullmatch('[a-f0-9]{64}', expected) or hashlib.sha256((stage/name).read_bytes()).hexdigest() != expected:
+stage, name, top, expected = Path(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
+matches = [line.split()[0] for line in (stage/'SHASUMS256.txt').read_text().splitlines()
+           if len(line.split()) == 2 and line.split()[1] == name]
+if len(matches) != 1 or matches[0] != expected or not re.fullmatch('[a-f0-9]{64}', expected) or hashlib.sha256((stage/name).read_bytes()).hexdigest() != expected:
     raise SystemExit('node-download-checksum-mismatch')
 with tarfile.open(stage/name) as archive:
     for entry in archive:
