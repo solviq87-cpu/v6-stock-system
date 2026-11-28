@@ -1,0 +1,160 @@
+{
+  "sourceSha": "5873142748f77f75b8a78adeeba103fca52548df",
+  "kernelOutboundDenied": true,
+  "freshSource": true,
+  "steps": [
+    {
+      "step": "offline-node-version",
+      "command": [
+        "/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/runtime/node-v22.23.5-linux-x64/bin/node",
+        "--version"
+      ],
+      "exitCode": 0,
+      "seconds": 0.004,
+      "expectedSuccess": true
+    },
+    {
+      "step": "offline-core-npm-install",
+      "command": [
+        "/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/runtime/node-v22.23.5-linux-x64/bin/node",
+        "/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/runtime/node-v22.23.5-linux-x64/lib/node_modules/npm/bin/npm-cli.js",
+        "ci",
+        "--omit=optional",
+        "--offline",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund",
+        "--userconfig=/workspace/fayo-m-closeout-evidence-20261128/npmrc-user",
+        "--globalconfig=/workspace/fayo-m-closeout-evidence-20261128/npmrc-global",
+        "--cache=/workspace/fayo-m-offline-kit-20261128/npm-cache"
+      ],
+      "exitCode": 0,
+      "seconds": 0.427,
+      "expectedSuccess": true
+    },
+    {
+      "step": "offline-browser-npm-install",
+      "command": [
+        "/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/runtime/node-v22.23.5-linux-x64/bin/node",
+        "/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/runtime/node-v22.23.5-linux-x64/lib/node_modules/npm/bin/npm-cli.js",
+        "ci",
+        "--offline",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund",
+        "--userconfig=/workspace/fayo-m-closeout-evidence-20261128/npmrc-user",
+        "--globalconfig=/workspace/fayo-m-closeout-evidence-20261128/npmrc-global",
+        "--cache=/workspace/fayo-m-offline-kit-20261128/npm-cache"
+      ],
+      "exitCode": 0,
+      "seconds": 0.88,
+      "expectedSuccess": true
+    },
+    {
+      "step": "offline-browser-build",
+      "command": [
+        "/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/runtime/node-v22.23.5-linux-x64/bin/node",
+        "/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/runtime/node-v22.23.5-linux-x64/lib/node_modules/npm/bin/npm-cli.js",
+        "run",
+        "build"
+      ],
+      "exitCode": 0,
+      "seconds": 0.147,
+      "expectedSuccess": true
+    },
+    {
+      "step": "offline-browser-tests",
+      "command": [
+        "/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/runtime/node-v22.23.5-linux-x64/bin/node",
+        "/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/runtime/node-v22.23.5-linux-x64/lib/node_modules/npm/bin/npm-cli.js",
+        "test"
+      ],
+      "exitCode": 0,
+      "seconds": 4.493,
+      "expectedSuccess": true
+    },
+    {
+      "step": "offline-create-venv",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-m",
+        "venv",
+        "/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/models"
+      ],
+      "exitCode": 0,
+      "seconds": 1.76,
+      "expectedSuccess": true
+    },
+    {
+      "step": "offline-python-install",
+      "command": [
+        "/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/models/bin/python",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--no-index",
+        "--no-cache-dir",
+        "--require-hashes",
+        "--only-binary=:all:",
+        "--find-links=/workspace/fayo-m-offline-kit-20261128/wheels",
+        "-r",
+        "/workspace/fayo-m-offline-kit-20261128/requirements-linux-x64-py312.lock"
+      ],
+      "exitCode": 0,
+      "seconds": 6.873,
+      "expectedSuccess": true
+    },
+    {
+      "step": "offline-python-check",
+      "command": [
+        "/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/models/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "exitCode": 0,
+      "seconds": 0.19,
+      "expectedSuccess": true
+    },
+    {
+      "step": "offline-three-baseline-models",
+      "command": [
+        "/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/models/bin/python",
+        "/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/source/V6_BO/tools/fit-market-models.py"
+      ],
+      "exitCode": 0,
+      "seconds": 0.803,
+      "expectedSuccess": true
+    },
+    {
+      "step": "offline-empty-cache-negative-control",
+      "command": [
+        "/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/runtime/node-v22.23.5-linux-x64/bin/node",
+        "/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/runtime/node-v22.23.5-linux-x64/lib/node_modules/npm/bin/npm-cli.js",
+        "ci",
+        "--omit=optional",
+        "--offline",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund",
+        "--userconfig=/workspace/fayo-m-closeout-evidence-20261128/npmrc-user",
+        "--globalconfig=/workspace/fayo-m-closeout-evidence-20261128/npmrc-global",
+        "--cache=/workspace/fayo-m-closeout-evidence-20261128/fresh-restore/empty-cache"
+      ],
+      "exitCode": 1,
+      "seconds": 0.315,
+      "expectedSuccess": false
+    }
+  ],
+  "baselineModelNames": [
+    "ridge",
+    "extraTrees",
+    "histBoost"
+  ],
+  "modelInput": "explicit synthetic installation smoke; not financial evidence",
+  "browserBundleByteIdentical": true,
+  "completeHostOSIncluded": false,
+  "realFinancialDataUsed": false,
+  "productionSignoff": false
+}

@@ -4,12 +4,17 @@ const fs=require('node:fs'),path=require('node:path');
 const {privateRoot}=require('../core/research-workspace-store');
 const {aShareCalendarDate}=require('../core/a-share-calendar');
 const activeLeases=new Set();
+let authorityVersion=0;
 
 // Called synchronously by the configuration writer on demotion. A worker
 // retains the original, permanently revoked lease across a rapid re-promotion.
 function revokeNoticeAuthority(){
+  authorityVersion++;
   for(const flag of activeLeases)Atomics.store(flag,0,0);
 }
+// Public recovery shares the same primary-role revocation boundary. Returning
+// to primary must not resurrect work started before the revocation.
+function noticeAuthorityVersion(){return authorityVersion;}
 function noticeBooks(root){
   const base=privateRoot(root),books=[{book:'main',dir:base}],directory=path.join(base,'books');
   let handle;
@@ -78,4 +83,4 @@ function createShortlineNoticeScheduler({root,getMarketSession,isPrimary,runJob,
     }
   };
 }
-module.exports={createShortlineNoticeScheduler,revokeNoticeAuthority,noticeBooks};
+module.exports={createShortlineNoticeScheduler,revokeNoticeAuthority,noticeAuthorityVersion,noticeBooks};

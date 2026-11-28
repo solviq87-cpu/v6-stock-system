@@ -1,0 +1,32 @@
+{
+  "sourceBook": "docs/fayo-professional/deliverables/checklist.xlsx",
+  "updatedTasks": [
+    "G05.3",
+    "G05.4",
+    "G05.5",
+    "G05.6",
+    "G05.9",
+    "G05.10",
+    "G06.2",
+    "G06.8"
+  ],
+  "unchangedSheets": [
+    "总览",
+    "50模块",
+    "228项专业能力",
+    "6份合同",
+    "36场景",
+    "20条大陆自主运行",
+    "24章最终UI专项",
+    "原60项来源",
+    "历史66与78项目录",
+    "跨专项执行约束",
+    "三批固定交接",
+    "运维H176固定接收",
+    "UI专项接收边界",
+    "M总管执行17"
+  ],
+  "sourceHandoffStatusRetained": true,
+  "F228BusinessStatusUnchanged": true,
+  "newMappingRows": 1
+}

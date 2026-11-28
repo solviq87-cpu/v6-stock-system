@@ -1,0 +1,29 @@
+{
+  "oldSheetsUnchanged": [
+    "总览",
+    "50模块",
+    "228项专业能力",
+    "6份合同",
+    "36场景",
+    "20条大陆自主运行",
+    "24章最终UI专项",
+    "最终集成功能映射",
+    "原60项来源",
+    "历史66与78项目录",
+    "跨专项执行约束",
+    "三批固定交接"
+  ],
+  "GRegistered": 96,
+  "GSourceStagePassed": 83,
+  "GSourceRemaining": 13,
+  "HRegistered": 176,
+  "HSourceSoftwareEvidence": 175,
+  "HSourceSiteBlocked": [
+    "H10.15"
+  ],
+  "UIActualFilesReceived": false,
+  "UIFormalIDsNotInvented": true,
+  "UIRedesignPaused": true,
+  "businessSignoffAdded": 0,
+  "bookSha256": "3a7269b2dc4ff46111aa6f96afe2d7c86ff472ec7e7147de2d01ffa2cf0bc157"
+}

@@ -1,25 +1,21 @@
 'use strict';
 // Eastmoney's f124 is a provider-reported quote time (Unix seconds).
 // Request/retrieval time is NEVER a replacement for a missing quote time.
-const finite=x=>typeof x==='number'&&Number.isFinite(x);
-const CHINA_OFFSET_MS=8*3600000;
-const chinaDay=ms=>new Date(ms+CHINA_OFFSET_MS).toISOString().slice(0,10);
-const validClock=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15;
+const {aShareCalendarDate:chinaDay,isAShareCalendarDate:dateOK,CHINA_OFFSET_MS,MAX_MARKET_INSTANT}=require('./a-share-calendar');
+const validClock=t=>Number.isSafeInteger(t)&&t>0&&t<=MAX_MARKET_INSTANT;
 const validAge=ms=>Number.isSafeInteger(ms)&&ms>=1000&&ms<=300000;
 function captureTime(raw){
  if(typeof raw!=='string')return null;
  const t=Date.parse(raw);
  return validClock(t)&&new Date(t).toISOString()===raw?t:null;
 }
-const dateOK=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&
- Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(Date.parse(s+'T00:00:00Z')).toISOString().slice(0,10)===s;
 /**
  * Clock-only A-share market window hint, never an exchange trading calendar.
  * A weekday holiday can fall in a nominal continuous trading window.
  * Market-window hints never certify live data or authorize orders.
  */
 function chinaMarketWindowHint(now){
- if(!Number.isSafeInteger(now)||now<=0||!Number.isFinite(now+CHINA_OFFSET_MS))
+ if(!validClock(now))
   throw Error('行情交易时段提示时钟无效');
  const china=new Date(now+CHINA_OFFSET_MS);
  if(!Number.isFinite(china.getTime()))throw Error('行情交易时段提示时钟无效');

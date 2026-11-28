@@ -2,10 +2,11 @@
 // market prices must always come from the server, including after revocation.
 const APP_VER = '20261126ab';
 const CACHE_PREFIX = 'quant-dashboard-m-';
-const CACHE_NAME = CACHE_PREFIX + APP_VER + '-integration-audit-2';
-const PRECACHE = ['/', '/m', '/manifest.json', '/nova/mark.svg', '/nova/fayo.css?v=20261126ab-integration-audit2', '/nova/app.js?v=20261126ab-integration-audit2', '/nova/client.js', '/nova/ui.js', '/nova/market.js', '/nova/market-evidence.js', '/nova/review-pool.js', '/nova/terminal-workbench.js', '/nova/home-layout.js', '/nova/system-picks.mjs', '/nova/stock-timeline.js', '/nova/close-review.js', '/nova/tactics-view.js', '/nova/tactics.js', '/nova/evolution-view.js',
+const CACHE_NAME = CACHE_PREFIX + APP_VER + '-integration-audit-2-task5-offline-1-ui-home-candidate1';
+const PRECACHE = ['/', '/m', '/manifest.json', '/nova/mark.svg', '/nova/fayo.css?v=20261126ab-integration-audit2', '/nova/app.js?v=20261126ab-integration-audit2', '/nova/client.js', '/nova/ui.js', '/nova/market.js', '/nova/market-evidence.js', '/nova/review-pool.js', '/nova/terminal-workbench.js', '/nova/home-layout.js', '/nova/home-session.mjs', '/nova/home-pick-readout.mjs', '/nova/system-picks.mjs', '/nova/stock-timeline.js', '/nova/close-review.js', '/nova/tactics-view.js', '/nova/tactics.js', '/nova/evolution-view.js',
   '/nova/deep-research.js', '/nova/automatic-research.js', '/nova/stock-roles.js', '/nova/dabanke-view.js', '/nova/shortline/context.mjs',
-  '/nova/decision-view.mjs', '/nova/decision-sector-context.mjs', '/nova/execution-evidence.mjs', '/nova/shortline/numeric-factors.js', '/nova/shortline/numeric-factors.mjs', '/nova/decision-mini-kline.mjs', '/nova/decision-model.mjs', '/nova/command-selection.mjs', '/nova/intelligence-view.mjs', '/nova/evidence-workbench.mjs', '/nova/event-research.mjs', '/nova/research-review.mjs', '/nova/risk-workbench-view.mjs', '/nova/risk-workbench-read-scope.mjs'];
+  '/nova/decision-view.mjs', '/nova/decision-sector-context.mjs', '/nova/execution-evidence.mjs', '/nova/shortline/numeric-factors.js', '/nova/shortline/numeric-factors.mjs', '/nova/decision-mini-kline.mjs', '/nova/decision-model.mjs', '/nova/command-selection.mjs', '/nova/intelligence-view.mjs', '/nova/evidence-workbench.mjs', '/nova/event-research.mjs', '/nova/research-review.mjs', '/nova/risk-workbench-view.mjs', '/nova/risk-workbench-read-scope.mjs',
+  '/nova/index-continuity-view.mjs', '/nova/market-expansion-view.mjs', '/nova/turnover-crowding-view.mjs'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE))
@@ -69,7 +70,7 @@ self.addEventListener('fetch', event => {
   // Credentials and source downloads are never offline resources, even when
   // the filename appears static.
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/srcpkg/') || request.headers.has('Authorization') || request.headers.has('X-QD-Token') ||
-      [...url.searchParams.keys()].some(key => /token|auth|password|sharecode/i.test(key))) {
+      [...url.searchParams.keys()].some(key => /token|auth|password|sharecode|secret|credential/i.test(key))) {
     event.respondWith(networkOnly(request));
     return;
   }

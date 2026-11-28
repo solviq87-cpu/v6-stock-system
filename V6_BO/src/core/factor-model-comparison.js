@@ -4,6 +4,8 @@
  * scorecard. All three versions see IDENTICAL matured cross-sections.
  * It is not a return forecast, portfolio P&L or authorization to trade.
  */
+const {researchScorecard}=require('./fayo-model-evidence-audit');
+const {routeDiagnostic}=require('./fayo-final-model-review');
 const MIN_DAYS=5,MAX_WINDOW=20;
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const round=(n,d=6)=>n===null?null:+n.toFixed(d);
@@ -104,10 +106,80 @@ function compareShadowVersions(days,ids,originalWeights,acceptedWeights,proposed
   rawOriginalDeltas.filter(x=>x>0).length/rawOriginalDeltas.length*100>=60&&
   mean(rawOriginalDeltas.slice(0,split))>=-.001&&
   mean(rawOriginalDeltas.slice(split))>=-.001;
+ const evidenceBreakdown=researchScorecard(window,rows.map((r,i)=>({...r,originalIC:rawICs[0][i],acceptedIC:rawICs[1][i],proposedIC:rawICs[2][i]})),ids,[originalWeights,acceptedWeights,proposedWeights]);
  return {...base,status:'paired-scorecard-unverified',
   assessedDays:rows.length,perDay:rows,...Object.fromEntries(summaries),
+  evidenceBreakdown,routeDiagnostic:routeDiagnostic(evidenceBreakdown),
   proposedVsOriginal:{...relativeOriginal,fragility:pairedFragility(rawOriginalDeltas)},
   proposedVsAccepted:{...relativeAccepted,fragility:pairedFragility(rawAcceptedDeltas)},
   originalGatePassed};
 }
-module.exports={compareShadowVersions};
+// Forecast research: select chronological non-overlapping origin/target windows
+// without using the result to choose dates. Equal dates share the same block.
+// This is a descriptive price-error comparison, not independent proof or promotion.
+function compareFoundationWindows(rows){
+ const base={mode:'nonoverlapping-forecast-blocks-v1',status:'unknown',attempted:Array.isArray(rows)?rows.length:0,selected:0,omitted:0,windows:0,blocks:[],bothBlocksImproved:null,independenceCertified:false,canTrade:false,autoPromotion:false};
+ if(!Array.isArray(rows)||rows.length>10000||!rows.length)return base;
+ const good=r=>r&&date(r.originDate)&&date(r.targetDate)&&r.originDate<r.targetDate&&typeof r.symbol==='string'&&/^\d{6}$/.test(r.symbol)&&[r.absoluteError,r.naiveError,r.driftError].every(x=>finite(x)&&x>=0)&&r.corporateActionEvidence==='declared-no-action'&&r.latestCorporateActionEvidence==='declared-no-action'&&r.revisedOutcome===false&&r.outcomeConflictSeen===false;
+ if(!rows.every(good))return {...base,status:'incomparable-outcomes'};
+ const groups=new Map(),seen=new Set();
+ for(const r of rows){const key=JSON.stringify([r.originDate,r.targetDate]),identity=JSON.stringify([r.symbol,r.originDate,r.targetDate]);if(seen.has(identity))return {...base,status:'duplicate-outcomes'};seen.add(identity);const g=groups.get(key)||{from:r.originDate,to:r.targetDate,rows:[]};g.rows.push(r);groups.set(key,g);}
+ const windows=[];let through='';for(const w of [...groups.values()].sort((a,b)=>a.to.localeCompare(b.to)||a.from.localeCompare(b.from))){if(w.from>through){windows.push(w);through=w.to;}}
+ const selected=windows.flatMap(w=>w.rows),common={...base,selected:selected.length,omitted:rows.length-selected.length,windows:windows.length};
+ if(windows.length<10||selected.length<30||new Set(selected.map(r=>r.symbol)).size<5)return {...common,status:'insufficient-nonoverlapping-windows'};
+ const split=Math.floor(windows.length/2),blocks=[];let improved=true;
+ for(const ws of [windows.slice(0,split),windows.slice(split)]){
+  const rs=ws.flatMap(w=>w.rows),model=mean(rs.map(r=>r.absoluteError)),naive=mean(rs.map(r=>r.naiveError)),drift=mean(rs.map(r=>r.driftError));
+  if(![model,naive,drift].every(finite))return {...common,status:'incomparable-outcomes'};
+  const tolerance=1e-8*Math.max(1,model,naive,drift),better=model<naive-tolerance&&model<drift-tolerance;improved=improved&&better;
+  blocks.push({from:ws[0].from,to:ws.at(-1).to,windows:ws.length,samples:rs.length,modelMae:round(model),naiveMae:round(naive),driftMae:round(drift),bothBaselinesBeaten:better});
+ }
+ return {...common,status:'descriptive-two-blocks',blocks,bothBlocksImproved:improved};
+}
+
+// Explicit offline numerical-parameter precision audit. The native numeric
+// scorer is reused for both copies; no production model, holdout or registry is
+// mutated. Float32 storage is a parameter representation, not measured RSS.
+function compareNumericPrecision({model,vectors}={}){
+ const numeric=require('../../public/nova/shortline/numeric-factors');
+ if(!numeric.validModel(model)||!Array.isArray(vectors)||vectors.length>1000||!vectors.length)throw Error('precision-audit-invalid-input');
+ const ids=new Set();
+ for(const row of vectors){
+  if(!row||typeof row.id!=='string'||!row.id||row.id.length>120||ids.has(row.id)||!date(row.day)||
+   !row.vector||typeof row.vector!=='object'||Array.isArray(row.vector))throw Error('precision-audit-invalid-vector');
+  ids.add(row.id);
+ }
+ const fields=[];
+ for(const p of model.parameters){fields.push(p.center,p.scale,p.residualScale,model.weights[p.factorId]);for(const v of p.projections)fields.push(v.coefficient);}
+ const originalBytes=Float64Array.from(fields).byteLength,packed=Float32Array.from(fields);
+ const base={scope:'declared-offline-numeric-factor-parameter-precision',originalFingerprint:model.fingerprint,
+  originalParameterBytes:originalBytes,float32ParameterBytes:packed.byteLength,parameterCount:fields.length,
+  suppliedVectors:vectors.length,productionWeightsChanged:false,canTrade:false,holdoutCertified:false,
+  financialPerformanceCertified:false,actualModelMemoryReductionCertified:false};
+ if([...packed].some(x=>!finite(x)))return {...base,status:'float32-overflow',comparedVectors:0};
+ const candidate=JSON.parse(JSON.stringify(model));let i=0;
+ for(const p of candidate.parameters){p.center=packed[i++];p.scale=packed[i++];p.residualScale=packed[i++];candidate.weights[p.factorId]=packed[i++];for(const v of p.projections)v.coefficient=packed[i++];}
+ const compressed=numeric.sealModel(candidate);
+ if(!numeric.validModel(compressed))return {...base,status:'float32-invalid-model',comparedVectors:0};
+ const groups=new Map();let paired=0,missing=0,maxError=0,totalError=0,signChanges=0;
+ for(const row of vectors){
+  const a=numeric.numericScore(model,row.vector).score,b=numeric.numericScore(compressed,row.vector).score;
+  const ok=finite(a)&&finite(b)&&finite(Math.abs(a-b));
+  let g=groups.get(row.day);if(!g){g=[];groups.set(row.day,g);}g.push({id:row.id,a,b,ok});
+  if(!ok){missing++;continue;}const error=Math.abs(a-b);
+  paired++;maxError=Math.max(maxError,error);totalError+=error;if(Math.sign(a)!==Math.sign(b))signChanges++;
+ }
+ let rankingComparedDays=0,rankChangedRows=0,incompleteRankingDays=0;
+ const ranks=(rows,field)=>{const sorted=[...rows].sort((a,b)=>b[field]-a[field]||a.id.localeCompare(b.id)),out=new Map();let rank=0;
+  for(let j=0;j<sorted.length;j++){if(j===0||sorted[j][field]!==sorted[j-1][field])rank=j+1;out.set(sorted[j].id,rank);}return out;};
+ for(const rows of groups.values()){
+  if(rows.length<2||rows.some(row=>!row.ok)){incompleteRankingDays++;continue;}
+  rankingComparedDays++;const a=ranks(rows,'a'),b=ranks(rows,'b');rankChangedRows+=rows.filter(row=>a.get(row.id)!==b.get(row.id)).length;
+ }
+ return {...base,status:!paired?'missing-comparable-vectors':missing?'partial-comparison':'compared-unverified',compressedFingerprint:compressed.fingerprint,
+  comparedVectors:paired,missingVectors:missing,maxAbsoluteScoreError:paired?maxError:null,
+  meanAbsoluteScoreError:paired&&finite(totalError)?totalError/paired:null,signChangedRows:signChanges,
+  rankingComparedDays,rankChangedRows,incompleteRankingDays,arithmetic:'native-js-double-with-float32-roundtripped-parameters'};
+}
+
+module.exports={compareShadowVersions,compareFoundationWindows,compareNumericPrecision};

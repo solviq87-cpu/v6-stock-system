@@ -1,0 +1,1228 @@
+TAP version 13
+# Subtest: original, accepted and proposed variants share the same fresh daily scorecard
+ok 1 - original, accepted and proposed variants share the same fresh daily scorecard
+  ---
+  duration_ms: 9.244537
+  type: 'test'
+  ...
+# Subtest: a challenger slightly beats a weak accepted model but stays below immutable base: do not promote
+ok 2 - a challenger slightly beats a weak accepted model but stays below immutable base: do not promote
+  ---
+  duration_ms: 1.377168
+  type: 'test'
+  ...
+# Subtest: a handful of exceptional days cannot hide deterioration in recent half
+ok 3 - a handful of exceptional days cannot hide deterioration in recent half
+  ---
+  duration_ms: 1.243165
+  type: 'test'
+  ...
+# Subtest: insufficient or unmatched fresh daily coverage fail closed
+ok 4 - insufficient or unmatched fresh daily coverage fail closed
+  ---
+  duration_ms: 0.47083
+  type: 'test'
+  ...
+# Subtest: only latest twenty unseen matured days contribute and no duplicate chronological day is allowed
+ok 5 - only latest twenty unseen matured days contribute and no duplicate chronological day is allowed
+  ---
+  duration_ms: 4.655634
+  type: 'test'
+  ...
+# Subtest: impossible factor scores and malformed baseline definitions cannot qualify as gain
+ok 6 - impossible factor scores and malformed baseline definitions cannot qualify as gain
+  ---
+  duration_ms: 0.472262
+  type: 'test'
+  ...
+# Subtest: paired robustness reports leave-one-out and complete five-observation blocks without promoting
+ok 7 - paired robustness reports leave-one-out and complete five-observation blocks without promoting
+  ---
+  duration_ms: 1.020149
+  type: 'test'
+  ...
+# Subtest: a large single-day outlier is reported as fragile even when mean improvement is positive
+ok 8 - a large single-day outlier is reported as fragile even when mean improvement is positive
+  ---
+  duration_ms: 0.544782
+  type: 'test'
+  ...
+# Subtest: five unseen days remain explicitly low evidence and partial blocks are not counted
+ok 9 - five unseen days remain explicitly low evidence and partial blocks are not counted
+  ---
+  duration_ms: 0.772656
+  type: 'test'
+  ...
+# Subtest: rounded first-half IC must not falsely pass the shadow promotion gate
+ok 10 - rounded first-half IC must not falsely pass the shadow promotion gate
+  ---
+  duration_ms: 0.903393
+  type: 'test'
+  ...
+# Subtest: rounded mean IC must not falsely reject a full-precision shadow uplift
+ok 11 - rounded mean IC must not falsely reject a full-precision shadow uplift
+  ---
+  duration_ms: 0.42407
+  type: 'test'
+  ...
+# Subtest: small genuine positive days do not become zero or false fragility due to display rounding
+ok 12 - small genuine positive days do not become zero or false fragility due to display rounding
+  ---
+  duration_ms: 0.41739
+  type: 'test'
+  ...
+# Subtest: tiny true IC values remain positive-day observations even if rounded for display
+ok 13 - tiny true IC values remain positive-day observations even if rounded for display
+  ---
+  duration_ms: 0.488086
+  type: 'test'
+  ...
+# Subtest: H06 precision comparison reuses native trained numeric model and never changes the original
+ok 14 - H06 precision comparison reuses native trained numeric model and never changes the original
+  ---
+  duration_ms: 41.103261
+  type: 'test'
+  ...
+# Subtest: H01 repeated unavailable-source observations retain exact timestamps and one group, not root cause
+ok 15 - H01 repeated unavailable-source observations retain exact timestamps and one group, not root cause
+  ---
+  duration_ms: 8.23257
+  type: 'test'
+  ...
+# Subtest: H01 quote diagnosis separates stale original, missing, future, receipt, conflict and read-only evidence
+ok 16 - H01 quote diagnosis separates stale original, missing, future, receipt, conflict and read-only evidence
+  ---
+  duration_ms: 2.427132
+  type: 'test'
+  ...
+# Subtest: H01 queue pressure and intentional duplicate suppression are not actual duplicate execution or risk failure
+ok 17 - H01 queue pressure and intentional duplicate suppression are not actual duplicate execution or risk failure
+  ---
+  duration_ms: 2.329404
+  type: 'test'
+  ...
+# Subtest: H01 strategy failures and notification retry, failure and unknown delivery stay distinct
+ok 18 - H01 strategy failures and notification retry, failure and unknown delivery stay distinct
+  ---
+  duration_ms: 2.602957
+  type: 'test'
+  ...
+# Subtest: H01 missing and rolled-back trace clocks remain unknown instead of being replaced by report time
+ok 19 - H01 missing and rolled-back trace clocks remain unknown instead of being replaced by report time
+  ---
+  duration_ms: 1.60392
+  type: 'test'
+  ...
+# Subtest: H01 invalid count, duplicate group, future time, unapproved code or stage cannot appear as valid diagnostics
+ok 20 - H01 invalid count, duplicate group, future time, unapproved code or stage cannot appear as valid diagnostics
+  ---
+  duration_ms: 10.111305
+  type: 'test'
+  ...
+# Subtest: H01 ring eviction never turns absent issue evidence into a healthy runtime certificate
+ok 21 - H01 ring eviction never turns absent issue evidence into a healthy runtime certificate
+  ---
+  duration_ms: 1.559583
+  type: 'test'
+  ...
+# Subtest: H01 repeated diagnostics are read-only, preserve existing timings and do not invent old-version receipts
+ok 22 - H01 repeated diagnostics are read-only, preserve existing timings and do not invent old-version receipts
+  ---
+  duration_ms: 6.206514
+  type: 'test'
+  ...
+# Subtest: H01 failed or unknown outcomes with unrelated business code are retained, intentional blocks stay distinct
+ok 23 - H01 failed or unknown outcomes with unrelated business code are retained, intentional blocks stay distinct
+  ---
+  duration_ms: 2.137314
+  type: 'test'
+  ...
+# Subtest: H01 missing failure group, malformed raw hooks, coercible code or false time interval fail closed
+ok 24 - H01 missing failure group, malformed raw hooks, coercible code or false time interval fail closed
+  ---
+  duration_ms: 5.401619
+  type: 'test'
+  ...
+# Subtest: H01.9 host CPU utilization uses actual counter deltas and sample window, not number of threads
+ok 25 - H01.9 host CPU utilization uses actual counter deltas and sample window, not number of threads
+  ---
+  duration_ms: 5.451946
+  type: 'test'
+  ...
+# Subtest: H01.9 short, zero-progress, rolled-back or changed CPU counters stay unknown
+ok 26 - H01.9 short, zero-progress, rolled-back or changed CPU counters stay unknown
+  ---
+  duration_ms: 6.116798
+  type: 'test'
+  ...
+# Subtest: H01.8/9 memory and disk expose separately scoped observed bytes and never invent GPU evidence
+ok 27 - H01.8/9 memory and disk expose separately scoped observed bytes and never invent GPU evidence
+  ---
+  duration_ms: 0.584532
+  type: 'test'
+  ...
+# Subtest: H01.8/9 actual zero free resources differ from invalid or missing measurement
+ok 28 - H01.8/9 actual zero free resources differ from invalid or missing measurement
+  ---
+  duration_ms: 0.202887
+  type: 'test'
+  ...
+# Subtest: H01.9 unavailable OS sources fail independently and do not leak raw error details
+ok 29 - H01.9 unavailable OS sources fail independently and do not leak raw error details
+  ---
+  duration_ms: 0.339482
+  type: 'test'
+  ...
+# Subtest: H01.9 real local Node OS and filesystem sample is read-only and bounded
+ok 30 - H01.9 real local Node OS and filesystem sample is read-only and bounded
+  ---
+  duration_ms: 153.801535
+  type: 'test'
+  ...
+# Subtest: H02 actual attempt identity, fixed reason and time without private error
+ok 31 - H02 actual attempt identity, fixed reason and time without private error
+  ---
+  duration_ms: 11.019986
+  type: 'test'
+  ...
+# Subtest: H02 new in-flight pass is distinct from previous success; busy calls start no new work
+ok 32 - H02 new in-flight pass is distinct from previous success; busy calls start no new work
+  ---
+  duration_ms: 6.495339
+  type: 'test'
+  ...
+# Subtest: H02 clock rollback after real attempt retains an unknown completion and stops fallback
+ok 33 - H02 clock rollback after real attempt retains an unknown completion and stops fallback
+  ---
+  duration_ms: 8.89538
+  type: 'test'
+  ...
+# Subtest: H02 malformed receipt and rejected persisted identity remain separate without extra work
+ok 34 - H02 malformed receipt and rejected persisted identity remain separate without extra work
+  ---
+  duration_ms: 4.123982
+  type: 'test'
+  ...
+# Subtest: H02 old-day collection is fenced before archive and projection
+ok 35 - H02 old-day collection is fenced before archive and projection
+  ---
+  duration_ms: 2.2002
+  type: 'test'
+  ...
+# Subtest: H02 role change fences public work: initial replica=false
+ok 36 - H02 role change fences public work: initial replica=false
+  ---
+  duration_ms: 0.25859
+  type: 'test'
+  ...
+# Subtest: H02 role change fences public work: initial replica=true
+ok 37 - H02 role change fences public work: initial replica=true
+  ---
+  duration_ms: 0.178118
+  type: 'test'
+  ...
+# Subtest: H02 failed archive never refreshes current success or cached history
+ok 38 - H02 failed archive never refreshes current success or cached history
+  ---
+  duration_ms: 18.175501
+  type: 'test'
+  ...
+# Subtest: H02 archive receipt arriving after rollover cannot publish stale results
+ok 39 - H02 archive receipt arriving after rollover cannot publish stale results
+  ---
+  duration_ms: 0.409117
+  type: 'test'
+  ...
+# Subtest: H02 one synchronous detail error does not cancel independently valid evidence
+ok 40 - H02 one synchronous detail error does not cancel independently valid evidence
+  ---
+  duration_ms: 1.201483
+  type: 'test'
+  ...
+# Subtest: H02 normal collection still coalesces readers and archives once
+ok 41 - H02 normal collection still coalesces readers and archives once
+  ---
+  duration_ms: 0.47718
+  type: 'test'
+  ...
+# Subtest: H03 check does not report a daemon that exits during its health probe as healthy
+ok 42 - H03 check does not report a daemon that exits during its health probe as healthy
+  ---
+  duration_ms: 4.029288
+  type: 'test'
+  ...
+# Subtest: H03 check rejects a running source that differs from the installed source before probing
+ok 43 - H03 check rejects a running source that differs from the installed source before probing
+  ---
+  duration_ms: 3.392528
+  type: 'test'
+  ...
+# Subtest: H03 check rejects an installation version changing during its health probe
+ok 44 - H03 check rejects an installation version changing during its health probe
+  ---
+  duration_ms: 1.677611
+  type: 'test'
+  ...
+# Subtest: H03 check rejects a replacement process record during its health probe
+ok 45 - H03 check rejects a replacement process record during its health probe
+  ---
+  duration_ms: 20.790416
+  type: 'test'
+  ...
+# Subtest: H03 check does not claim a same-boot foreign PID is safely stopped
+ok 46 - H03 check does not claim a same-boot foreign PID is safely stopped
+  ---
+  duration_ms: 1.810602
+  type: 'test'
+  ...
+# Subtest: H03 check keeps confirmed absent and earlier-boot records stopped without probing
+ok 47 - H03 check keeps confirmed absent and earlier-boot records stopped without probing
+  ---
+  duration_ms: 2.382023
+  type: 'test'
+  ...
+# Subtest: H03 stable owned process retains positive or negative actual health response
+ok 48 - H03 stable owned process retains positive or negative actual health response
+  ---
+  duration_ms: 2.218807
+  type: 'test'
+  ...
+# Subtest: H03 repeated start rejects a stale running source and releases original control lock
+ok 49 - H03 repeated start rejects a stale running source and releases original control lock
+  ---
+  duration_ms: 1.659574
+  type: 'test'
+  ...
+# Subtest: H03 repeated start rejects exit during health check without starting another process
+ok 50 - H03 repeated start rejects exit during health check without starting another process
+  ---
+  duration_ms: 2.741106
+  type: 'test'
+  ...
+# Subtest: H03 repeated start keeps original stable process and releases lock
+ok 51 - H03 repeated start keeps original stable process and releases lock
+  ---
+  duration_ms: 1.33924
+  type: 'test'
+  ...
+# Subtest: H04.5 imported frozen membership identity hashes the exact set, not order or quote count
+ok 52 - H04.5 imported frozen membership identity hashes the exact set, not order or quote count
+  ---
+  duration_ms: 15.608027
+  type: 'test'
+  ...
+# Subtest: H04.5 same frozen category population replays old and new broad leader without changing original ranks
+ok 53 - H04.5 same frozen category population replays old and new broad leader without changing original ranks
+  ---
+  duration_ms: 4.050711
+  type: 'test'
+  ...
+# Subtest: H04.5 equal-size member replacement invalidates exact history and the adjacent handover
+ok 54 - H04.5 equal-size member replacement invalidates exact history and the adjacent handover
+  ---
+  duration_ms: 2.495455
+  type: 'test'
+  ...
+# Subtest: H04.5 legacy or incomplete population retains old descriptive research but cannot certify a switch
+ok 55 - H04.5 legacy or incomplete population retains old descriptive research but cannot certify a switch
+  ---
+  duration_ms: 13.583749
+  type: 'test'
+  ...
+# Subtest: H04.5 same-score ties, missing adjacent session and different observation minute remain unknown
+ok 56 - H04.5 same-score ties, missing adjacent session and different observation minute remain unknown
+  ---
+  duration_ms: 6.003948
+  type: 'test'
+  ...
+# Subtest: H04.5 replay at an earlier cut cannot know the later leader and explicitly rejects future input
+ok 57 - H04.5 replay at an earlier cut cannot know the later leader and explicitly rejects future input
+  ---
+  duration_ms: 1.144837
+  type: 'test'
+  ...
+# Subtest: H04.5 changed optional limit-up scoring input cannot manufacture a leading-sector switch
+ok 58 - H04.5 changed optional limit-up scoring input cannot manufacture a leading-sector switch
+  ---
+  duration_ms: 2.717741
+  type: 'test'
+  ...
+# Subtest: five matching frozen closes produce persistent candidate without mutating the source
+ok 59 - five matching frozen closes produce persistent candidate without mutating the source
+  ---
+  duration_ms: 10.371598
+  type: 'test'
+  ...
+# Subtest: future calendar sessions do not displace selected history or use future observations
+ok 60 - future calendar sessions do not displace selected history or use future observations
+  ---
+  duration_ms: 2.429906
+  type: 'test'
+  ...
+# Subtest: one front session or negative compound excess does not imply persistent front
+ok 61 - one front session or negative compound excess does not imply persistent front
+  ---
+  duration_ms: 1.209835
+  type: 'test'
+  ...
+# Subtest: same-size member replacement invalidates history for that board
+ok 62 - same-size member replacement invalidates history for that board
+  ---
+  duration_ms: 0.637031
+  type: 'test'
+  ...
+# Subtest: later archive and future-known evidence cannot leak into selected snapshot
+ok 63 - later archive and future-known evidence cannot leak into selected snapshot
+  ---
+  duration_ms: 1.644531
+  type: 'test'
+  ...
+# Subtest: latest permitted revision is authoritative even when incompatible
+ok 64 - latest permitted revision is authoritative even when incompatible
+  ---
+  duration_ms: 0.777413
+  type: 'test'
+  ...
+# Subtest: gaps, mismatched windows, classification or corporate actions block comparison
+ok 65 - gaps, mismatched windows, classification or corporate actions block comparison
+  ---
+  duration_ms: 2.360682
+  type: 'test'
+  ...
+# Subtest: missing member returns or insufficient coverage stay unknown
+ok 66 - missing member returns or insufficient coverage stay unknown
+  ---
+  duration_ms: 1.835209
+  type: 'test'
+  ...
+# Subtest: five-day breadth uses one frozen common cohort and exposes relative strength without a trading decision
+ok 67 - five-day breadth uses one frozen common cohort and exposes relative strength without a trading decision
+  ---
+  duration_ms: 1.100059
+  type: 'test'
+  ...
+# Subtest: one-stock pulse cannot label the whole board broad strength
+ok 68 - one-stock pulse cannot label the whole board broad strength
+  ---
+  duration_ms: 1.943302
+  type: 'test'
+  ...
+# Subtest: broad persistent weakness is distinct from a one-day reversal
+ok 69 - broad persistent weakness is distinct from a one-day reversal
+  ---
+  duration_ms: 1.536087
+  type: 'test'
+  ...
+# Subtest: changing missing rows cannot create five-day common-cohort coverage
+ok 70 - changing missing rows cannot create five-day common-cohort coverage
+  ---
+  duration_ms: 1.501886
+  type: 'test'
+  ...
+# Subtest: prior front group is frozen before final return and its migration is separate from price strength
+ok 71 - prior front group is frozen before final return and its migration is separate from price strength
+  ---
+  duration_ms: 0.997465
+  type: 'test'
+  ...
+# Subtest: tied whole-board front ranks do not invent a unique cohort or a group advantage
+ok 72 - tied whole-board front ranks do not invent a unique cohort or a group advantage
+  ---
+  duration_ms: 0.754288
+  type: 'test'
+  ...
+# Subtest: comparable industries are scoped to the frozen snapshot and ties coexist without winner selection
+ok 73 - comparable industries are scoped to the frozen snapshot and ties coexist without winner selection
+  ---
+  duration_ms: 10.968929
+  type: 'test'
+  ...
+# Subtest: incompatible history does not emit new comparison or migration evidence
+ok 74 - incompatible history does not emit new comparison or migration evidence
+  ---
+  duration_ms: 0.325942
+  type: 'test'
+  ...
+# Subtest: late previous-session revision cannot retrospectively define the pre-open cohort
+ok 75 - late previous-session revision cannot retrospectively define the pre-open cohort
+  ---
+  duration_ms: 0.37758
+  type: 'test'
+  ...
+# Subtest: common history may remain usable when previous and current coverage differ, but migration is withheld
+ok 76 - common history may remain usable when previous and current coverage differ, but migration is withheld
+  ---
+  duration_ms: 14.01917
+  type: 'test'
+  ...
+# Subtest: F15.3 fixed lag compares only identical pairs; simultaneous alternating shocks are not leading evidence
+ok 77 - F15.3 fixed lag compares only identical pairs; simultaneous alternating shocks are not leading evidence
+  ---
+  duration_ms: 1.169044
+  type: 'test'
+  ...
+# Subtest: F15.3 late or reversed archive clocks cannot be used as a pre-open signal
+ok 78 - F15.3 late or reversed archive clocks cannot be used as a pre-open signal
+  ---
+  duration_ms: 1.242986
+  type: 'test'
+  ...
+# Subtest: F15.3 neutral direction is an abstention for both comparisons, not a successful prediction
+ok 79 - F15.3 neutral direction is an abstention for both comparisons, not a successful prediction
+  ---
+  duration_ms: 0.716712
+  type: 'test'
+  ...
+# Subtest: F15.3 changing observed membership cannot define the prior cohort after the outcome
+ok 80 - F15.3 changing observed membership cannot define the prior cohort after the outcome
+  ---
+  duration_ms: 1.101833
+  type: 'test'
+  ...
+# Subtest: F18.1 first qualifying transition and adjacent confirmation bind original receipt clocks only
+ok 81 - F18.1 first qualifying transition and adjacent confirmation bind original receipt clocks only
+  ---
+  duration_ms: 2.12792
+  type: 'test'
+  ...
+# Subtest: F18.1 existing strength is left-censored, late archive cannot be the first observation
+ok 82 - F18.1 existing strength is left-censored, late archive cannot be the first observation
+  ---
+  duration_ms: 2.016332
+  type: 'test'
+  ...
+# Subtest: H04 ETF replay requires exact paired five-minute windows and prior same-minute evidence
+ok 83 - H04 ETF replay requires exact paired five-minute windows and prior same-minute evidence
+  ---
+  duration_ms: 2.148301
+  type: 'test'
+  ...
+# Subtest: two steep index declines and weak breadth defer learning but retain risk and loss samples
+ok 84 - two steep index declines and weak breadth defer learning but retain risk and loss samples
+  ---
+  duration_ms: 2.247271
+  type: 'test'
+  ...
+# Subtest: one weak index, strong breadth or moderate falls do not prove systemic shock
+ok 85 - one weak index, strong breadth or moderate falls do not prove systemic shock
+  ---
+  duration_ms: 0.350258
+  type: 'test'
+  ...
+# Subtest: inclusive thresholds and two-index evidence count
+ok 86 - inclusive thresholds and two-index evidence count
+  ---
+  duration_ms: 0.169265
+  type: 'test'
+  ...
+# Subtest: future and stale evidence, mismatched dates, simulation and invalid breadth fail closed
+ok 87 - future and stale evidence, mismatched dates, simulation and invalid breadth fail closed
+  ---
+  duration_ms: 1.342986
+  type: 'test'
+  ...
+# Subtest: invalid clocks reject and unknown market does not silently become evidence
+ok 88 - invalid clocks reject and unknown market does not silently become evidence
+  ---
+  duration_ms: 0.526855
+  type: 'test'
+  ...
+# Subtest: factor health retains mean-shift warning while reporting shock learning gate
+ok 89 - factor health retains mean-shift warning while reporting shock learning gate
+  ---
+  duration_ms: 2.468014
+  type: 'test'
+  ...
+# Subtest: H05 imported shock rule reports evidence age rather than inventing shock onset or live detection
+ok 90 - H05 imported shock rule reports evidence age rather than inventing shock onset or live detection
+  ---
+  duration_ms: 0.217438
+  type: 'test'
+  ...
+# Subtest: persisted original, two revisions and terminal retraction survive a separate process restart
+ok 91 - persisted original, two revisions and terminal retraction survive a separate process restart
+  ---
+  duration_ms: 79.197573
+  type: 'test'
+  ...
+# Subtest: revision identity dedupes repeated intake but conflicts never overwrite
+ok 92 - revision identity dedupes repeated intake but conflicts never overwrite
+  ---
+  duration_ms: 38.874389
+  type: 'test'
+  ...
+# Subtest: wrong supersedes, event/source, original clock and post-retraction edits fail closed
+ok 93 - wrong supersedes, event/source, original clock and post-retraction edits fail closed
+  ---
+  duration_ms: 15.573555
+  type: 'test'
+  ...
+# Subtest: future clocks are rejected and missing source time/link stays unknown rather than received time
+ok 94 - future clocks are rejected and missing source time/link stays unknown rather than received time
+  ---
+  duration_ms: 16.630921
+  type: 'test'
+  ...
+# Subtest: invalid batch validates before any publish; read-only empty query creates no directory
+ok 95 - invalid batch validates before any publish; read-only empty query creates no directory
+  ---
+  duration_ms: 15.527381
+  type: 'test'
+  ...
+# Subtest: mutation, chain gaps, symlinks, exposed output and active writers are observable failures
+ok 96 - mutation, chain gaps, symlinks, exposed output and active writers are observable failures
+  ---
+  duration_ms: 9.169414
+  type: 'test'
+  ...
+# Subtest: provider batches preserve source clocks, dedupe columns and mark un-timed revisions unknown
+ok 97 - provider batches preserve source clocks, dedupe columns and mark un-timed revisions unknown
+  ---
+  duration_ms: 17.912034
+  type: 'test'
+  ...
+# Subtest: provider time parsing uses explicit China zone, rejects ambiguity and invalid civil dates
+ok 98 - provider time parsing uses explicit China zone, rejects ambiguity and invalid civil dates
+  ---
+  duration_ms: 0.254103
+  type: 'test'
+  ...
+# Subtest: actual server producer metadata does not replace absent, invalid or future publication with receipt time
+ok 99 - actual server producer metadata does not replace absent, invalid or future publication with receipt time
+  ---
+  duration_ms: 16.666845
+  type: 'test'
+  ...
+# Subtest: existing server consumers refresh retractions after CLI append without process restart
+ok 100 - existing server consumers refresh retractions after CLI append without process restart
+  ---
+  duration_ms: 34.151643
+  type: 'test'
+  ...
+# Subtest: full provider seed batches over 200 rows are preserved rather than silently truncated
+ok 101 - full provider seed batches over 200 rows are preserved rather than silently truncated
+  ---
+  duration_ms: 283.061189
+  type: 'test'
+  ...
+# Subtest: read-only UI uses text nodes for titles/body and rejects script and credential links
+ok 102 - read-only UI uses text nodes for titles/body and rejects script and credential links
+  ---
+  duration_ms: 1.457529
+  type: 'test'
+  ...
+# Subtest: D65/D40 sparse securities are rejected before append and cannot poison journal recovery
+ok 103 - D65/D40 sparse securities are rejected before append and cannot poison journal recovery
+  ---
+  duration_ms: 3.290064
+  type: 'test'
+  ...
+# Subtest: D65 current and point-in-time news queries reject coerced security identities
+ok 104 - D65 current and point-in-time news queries reject coerced security identities
+  ---
+  duration_ms: 2.987257
+  type: 'test'
+  ...
+# Subtest: H05/H12 first news receipt timing uses the visible original records only
+ok 105 - H05/H12 first news receipt timing uses the visible original records only
+  ---
+  duration_ms: 5.776525
+  type: 'test'
+  ...
+# Subtest: H08 indexed news revision lookup retains source partition, replay idempotence and terminal history
+ok 106 - H08 indexed news revision lookup retains source partition, replay idempotence and terminal history
+  ---
+  duration_ms: 194.078685
+  type: 'test'
+  ...
+# Subtest: one real tick is a partial day and repeated calls cannot manufacture time or slots
+ok 107 - one real tick is a partial day and repeated calls cannot manufacture time or slots
+  ---
+  duration_ms: 119.303815
+  type: 'test'
+  ...
+# Subtest: five actual session windows reach review eligibility without claiming acceptance or profitability
+ok 108 - five actual session windows reach review eligibility without claiming acceptance or profitability
+  ---
+  duration_ms: 1041.107497
+  type: 'test'
+  ...
+# Subtest: synthetic, replay and smoke collections never start the live-day counter
+ok 109 - synthetic, replay and smoke collections never start the live-day counter
+  ---
+  duration_ms: 29.766498
+  type: 'test'
+  ...
+# Subtest: freshness uses original quote time; receivedAt and extra client fields cannot backfill a day
+ok 110 - freshness uses original quote time; receivedAt and extra client fields cannot backfill a day
+  ---
+  duration_ms: 9.380171
+  type: 'test'
+  ...
+# Subtest: current timestamps do not authenticate simulated, imported or reception-time-missing observations
+ok 111 - current timestamps do not authenticate simulated, imported or reception-time-missing observations
+  ---
+  duration_ms: 51.194125
+  type: 'test'
+  ...
+# Subtest: missing, zero, nonfinite and negative prices cannot authenticate otherwise fresh quotes
+ok 112 - missing, zero, nonfinite and negative prices cannot authenticate otherwise fresh quotes
+  ---
+  duration_ms: 56.577917
+  type: 'test'
+  ...
+# Subtest: research-only or unqualified calendars preserve excluded records but cannot count real days
+ok 113 - research-only or unqualified calendars preserve excluded records but cannot count real days
+  ---
+  duration_ms: 24.054205
+  type: 'test'
+  ...
+# Subtest: bounded quote audit preserves original times and hashes whitelisted inputs without recording secrets
+ok 114 - bounded quote audit preserves original times and hashes whitelisted inputs without recording secrets
+  ---
+  duration_ms: 131.551182
+  type: 'test'
+  ...
+# Subtest: legacy live booleans without calendar eligibility and quote evidence remain preserved but excluded
+ok 115 - legacy live booleans without calendar eligibility and quote evidence remain preserved but excluded
+  ---
+  duration_ms: 12.160958
+  type: 'test'
+  ...
+# Subtest: missed trading days and code upgrades stay in the fixed review window
+ok 116 - missed trading days and code upgrades stay in the fixed review window
+  ---
+  duration_ms: 300.851009
+  type: 'test'
+  ...
+# Subtest: revoked writes, unknown calendar and old code do not get accepted as observations
+ok 117 - revoked writes, unknown calendar and old code do not get accepted as observations
+  ---
+  duration_ms: 19.096031
+  type: 'test'
+  ...
+# Subtest: corruption, truncated writes and backwards clocks fail closed and preserve bytes
+ok 118 - corruption, truncated writes and backwards clocks fail closed and preserve bytes
+  ---
+  duration_ms: 10.133349
+  type: 'test'
+  ...
+# Subtest: release hash work is cached for five minutes and metrics do not store arbitrary secrets
+ok 119 - release hash work is cached for five minutes and metrics do not store arbitrary secrets
+  ---
+  duration_ms: 12.013154
+  type: 'test'
+  ...
+# Subtest: calendar closes lunch and afternoon boundaries; data before known scope cannot form a session
+ok 120 - calendar closes lunch and afternoon boundaries; data before known scope cannot form a session
+  ---
+  duration_ms: 0.114873
+  type: 'test'
+  ...
+# Subtest: all 78 tasks keep six independent evidence axes and use trusted task inventory names
+ok 121 - all 78 tasks keep six independent evidence axes and use trusted task inventory names
+  ---
+  duration_ms: 0.625754
+  type: 'test'
+  ...
+# Subtest: existing-group PR references can be retained without inventing their task contents or completion
+ok 122 - existing-group PR references can be retained without inventing their task contents or completion
+  ---
+  duration_ms: 0.29117
+  type: 'test'
+  ...
+# Subtest: failed actual installed collection fixes the original review window without earning a complete live day
+ok 123 - failed actual installed collection fixes the original review window without earning a complete live day
+  ---
+  duration_ms: 639.9945
+  type: 'test'
+  ...
+# Subtest: a failed isolated collector never starts the real trading-day window
+ok 124 - a failed isolated collector never starts the real trading-day window
+  ---
+  duration_ms: 8.5957
+  type: 'test'
+  ...
+# Subtest: explicit source conflicts and contradictory duplicate quotes cannot earn fresh runtime coverage
+ok 125 - explicit source conflicts and contradictory duplicate quotes cannot earn fresh runtime coverage
+  ---
+  duration_ms: 53.773969
+  type: 'test'
+  ...
+# Subtest: later failed qualified attempt is preserved in the same day instead of averaging only successes
+ok 126 - later failed qualified attempt is preserved in the same day instead of averaging only successes
+  ---
+  duration_ms: 11.147308
+  type: 'test'
+  ...
+# Subtest: 78 a simulated duplicate or separate row cannot enter the live-day denominator
+ok 127 - 78 a simulated duplicate or separate row cannot enter the live-day denominator
+  ---
+  duration_ms: 32.622268
+  type: 'test'
+  ...
+# Subtest: 78 conflicting, truncated, malformed or over-denominator inputs cannot count as complete live slots
+ok 128 - 78 conflicting, truncated, malformed or over-denominator inputs cannot count as complete live slots
+  ---
+  duration_ms: 100.962694
+  type: 'test'
+  ...
+# Subtest: 78 isolated same-day failures and criteria do not pollute genuine acceptance evidence
+ok 129 - 78 isolated same-day failures and criteria do not pollute genuine acceptance evidence
+  ---
+  duration_ms: 18.744991
+  type: 'test'
+  ...
+# Subtest: 78 isolated positive snapshots are diagnostic only, never business acceptance evidence
+ok 130 - 78 isolated positive snapshots are diagnostic only, never business acceptance evidence
+  ---
+  duration_ms: 13.132508
+  type: 'test'
+  ...
+# Subtest: 78 late positive snapshots cannot establish timely business acceptance evidence
+ok 131 - 78 late positive snapshots cannot establish timely business acceptance evidence
+  ---
+  duration_ms: 9.302224
+  type: 'test'
+  ...
+# Subtest: 78 contradictory historical eligibility cannot earn live coverage
+ok 132 - 78 contradictory historical eligibility cannot earn live coverage
+  ---
+  duration_ms: 9.160721
+  type: 'test'
+  ...
+# Subtest: H03 runtime acceptance returns independent criteria snapshots
+ok 133 - H03 runtime acceptance returns independent criteria snapshots
+  ---
+  duration_ms: 8.263338
+  type: 'test'
+  ...
+# Subtest: H03 observed loss of write authority invalidates cached release proof
+ok 134 - H03 observed loss of write authority invalidates cached release proof
+  ---
+  duration_ms: 10.689387
+  type: 'test'
+  ...
+# Subtest: H03 authority lost during collection leaves original journal bytes unchanged and forces fresh release verification
+ok 135 - H03 authority lost during collection leaves original journal bytes unchanged and forces fresh release verification
+  ---
+  duration_ms: 11.555374
+  type: 'test'
+  ...
+# Subtest: H03 mutable release receipt cannot rewrite cached verified identity
+ok 136 - H03 mutable release receipt cannot rewrite cached verified identity
+  ---
+  duration_ms: 11.028769
+  type: 'test'
+  ...
+# Subtest: H03 failed release recheck cannot resurrect prior cached proof after local clock regresses
+ok 137 - H03 failed release recheck cannot resurrect prior cached proof after local clock regresses
+  ---
+  duration_ms: 10.304686
+  type: 'test'
+  ...
+# Subtest: H12 qualified runtime resources and journal bytes are reported read-only with explicit boundaries
+ok 138 - H12 qualified runtime resources and journal bytes are reported read-only with explicit boundaries
+  ---
+  duration_ms: 17.512542
+  type: 'test'
+  ...
+# Subtest: H11 unknown and invalid historical timing and RSS never become positive performance evidence
+ok 139 - H11 unknown and invalid historical timing and RSS never become positive performance evidence
+  ---
+  duration_ms: 12.766396
+  type: 'test'
+  ...
+# Subtest: H12 isolated snapshots can occupy journal bytes but never earn qualified resource samples
+ok 140 - H12 isolated snapshots can occupy journal bytes but never earn qualified resource samples
+  ---
+  duration_ms: 9.684151
+  type: 'test'
+  ...
+# Subtest: H05/H12 local collection baseline and maintenance workload use the original journal, not invented costs
+ok 141 - H05/H12 local collection baseline and maintenance workload use the original journal, not invented costs
+  ---
+  duration_ms: 13.025652
+  type: 'test'
+  ...
+# Subtest: H12 isolated collection never enters qualified maintenance workload
+ok 142 - H12 isolated collection never enters qualified maintenance workload
+  ---
+  duration_ms: 9.447483
+  type: 'test'
+  ...
+# Subtest: H05 complete session slots with a failed qualified collection cannot recommend a tighter response target
+ok 143 - H05 complete session slots with a failed qualified collection cannot recommend a tighter response target
+  ---
+  duration_ms: 852.389428
+  type: 'test'
+  ...
+# Subtest: actual tick connects fetched original quote, executed strategy and root without replacing holding patrol
+ok 144 - actual tick connects fetched original quote, executed strategy and root without replacing holding patrol
+  ---
+  duration_ms: 10.137694
+  type: 'test'
+  ...
+# Subtest: actual tick retains failure, missing quote and busy outcomes without running extra business work
+ok 145 - actual tick retains failure, missing quote and busy outcomes without running extra business work
+  ---
+  duration_ms: 4.683075
+  type: 'test'
+  ...
+# Subtest: actual rebuild root records provider failure and leaves original exception intact
+ok 146 - actual rebuild root records provider failure and leaves original exception intact
+  ---
+  duration_ms: 5.020043
+  type: 'test'
+  ...
+# Subtest: actual merged digest links selected origins only, not dropped signals or ambient timer root
+ok 147 - actual merged digest links selected origins only, not dropped signals or ambient timer root
+  ---
+  duration_ms: 2.484778
+  type: 'test'
+  ...
+# Subtest: original editor readiness receives aggregate executed hooks but neither private payloads nor delivery certification
+ok 148 - original editor readiness receives aggregate executed hooks but neither private payloads nor delivery certification
+  ---
+  duration_ms: 4.703877
+  type: 'test'
+  ...
+# Subtest: H05 publication projection follows actual rebuildPool cold universe acquisition and not the periodic holding tick
+ok 149 - H05 publication projection follows actual rebuildPool cold universe acquisition and not the periodic holding tick
+  ---
+  duration_ms: 0.448447
+  type: 'test'
+  ...
+# Subtest: observations preserve return values, exceptions and hashed allowlisted metadata
+ok 150 - observations preserve return values, exceptions and hashed allowlisted metadata
+  ---
+  duration_ms: 4.161338
+  type: 'test'
+  ...
+# Subtest: overlapping async roots and dropped stages stay isolated
+ok 151 - overlapping async roots and dropped stages stay isolated
+  ---
+  duration_ms: 1.388425
+  type: 'test'
+  ...
+# Subtest: original per-operation stages survive ring saturation and actual exceptions
+ok 152 - original per-operation stages survive ring saturation and actual exceptions
+  ---
+  duration_ms: 5.227567
+  type: 'test'
+  ...
+# Subtest: allowlisted skips and queue links reflect executed spans only; forged contexts are ignored
+ok 153 - allowlisted skips and queue links reflect executed spans only; forged contexts are ignored
+  ---
+  duration_ms: 3.822307
+  type: 'test'
+  ...
+# Subtest: invalid diagnostic clocks never change results or invent durations
+ok 154 - invalid diagnostic clocks never change results or invent durations
+  ---
+  duration_ms: 0.783512
+  type: 'test'
+  ...
+# Subtest: 48 original queued notifications preserve separate roots through wait, retry, and reentrant callbacks
+ok 155 - 48 original queued notifications preserve separate roots through wait, retry, and reentrant callbacks
+  ---
+  duration_ms: 10.442464
+  type: 'test'
+  ...
+# Subtest: 48 queue eviction and rejection are not attempts, and guard/late callbacks stay unknown
+ok 156 - 48 queue eviction and rejection are not attempts, and guard/late callbacks stay unknown
+  ---
+  duration_ms: 1.043525
+  type: 'test'
+  ...
+# Subtest: 48 pre-dispatch denial and thrown transport retain original callbacks without false delivery or retry
+ok 157 - 48 pre-dispatch denial and thrown transport retain original callbacks without false delivery or retry
+  ---
+  duration_ms: 0.882251
+  type: 'test'
+  ...
+# Subtest: 48 saturated diagnostic budget never changes queue behavior or leaves active spans
+ok 158 - 48 saturated diagnostic budget never changes queue behavior or leaves active spans
+  ---
+  duration_ms: 0.648328
+  type: 'test'
+  ...
+# Subtest: H05 separate local span duration from batch total without changing legacy counters
+ok 159 - H05 separate local span duration from batch total without changing legacy counters
+  ---
+  duration_ms: 0.88815
+  type: 'test'
+  ...
+# Subtest: H05 unknown batch timing stays unknown instead of becoming zero
+ok 160 - H05 unknown batch timing stays unknown instead of becoming zero
+  ---
+  duration_ms: 0.301104
+  type: 'test'
+  ...
+# Subtest: H05 worker receipt retains validated batch timing metadata
+ok 161 - H05 worker receipt retains validated batch timing metadata
+  ---
+  duration_ms: 0.756531
+  type: 'test'
+  ...
+# Subtest: H05 malformed batch timing cannot poison the original dispatch receipt
+ok 162 - H05 malformed batch timing cannot poison the original dispatch receipt
+  ---
+  duration_ms: 0.931174
+  type: 'test'
+  ...
+# Subtest: H05 legacy elapsed worker receipts keep their original durations
+ok 163 - H05 legacy elapsed worker receipts keep their original durations
+  ---
+  duration_ms: 0.294705
+  type: 'test'
+  ...
+# Subtest: H05 actual cold pool universe-to-candidate publication requires one complete sibling pair and parent
+ok 164 - H05 actual cold pool universe-to-candidate publication requires one complete sibling pair and parent
+  ---
+  duration_ms: 0.952137
+  type: 'test'
+  ...
+# Subtest: H05 pool publication elapsed time ignores a forward wall-clock jump and rejects regressed monotonic time
+ok 165 - H05 pool publication elapsed time ignores a forward wall-clock jump and rejects regressed monotonic time
+  ---
+  duration_ms: 1.508537
+  type: 'test'
+  ...
+# Subtest: replays actual protocol, preserves identities and proxy scope without inventing flows
+ok 166 - replays actual protocol, preserves identities and proxy scope without inventing flows
+  ---
+  duration_ms: 85.421688
+  type: 'test'
+  ...
+# Subtest: source, snapshot, members, frozen proof and derived tampering are rejected
+ok 167 - source, snapshot, members, frozen proof and derived tampering are rejected
+  ---
+  duration_ms: 30.032759
+  type: 'test'
+  ...
+# Subtest: adapted membership must retain the explicit current-snapshot provenance gate
+ok 168 - adapted membership must retain the explicit current-snapshot provenance gate
+  ---
+  duration_ms: 12.708983
+  type: 'test'
+  ...
+# Subtest: missing, future and duplicate captures never acquire fabricated daily observations
+ok 169 - missing, future and duplicate captures never acquire fabricated daily observations
+  ---
+  duration_ms: 48.205326
+  type: 'test'
+  ...
+# Subtest: weekly classification changes remain unknown and never rewrite original version
+ok 170 - weekly classification changes remain unknown and never rewrite original version
+  ---
+  duration_ms: 19.554921
+  type: 'test'
+  ...
+# Subtest: over 30 sectors require explicit identities; selection retains full quote benchmark
+ok 171 - over 30 sectors require explicit identities; selection retains full quote benchmark
+  ---
+  duration_ms: 21.090739
+  type: 'test'
+  ...
+# Subtest: full daily calendar verifies coverage while imported dates retain explicit uncertainty
+ok 172 - full daily calendar verifies coverage while imported dates retain explicit uncertainty
+  ---
+  duration_ms: 5.425977
+  type: 'test'
+  ...
+# Subtest: calendar ISO and numeric clocks preserve actual values and reject either future availability field
+ok 173 - calendar ISO and numeric clocks preserve actual values and reject either future availability field
+  ---
+  duration_ms: 7.80814
+  type: 'test'
+  ...
+# Subtest: IO validates the full bundled calendar and explicitly records a bounded selected history window
+ok 174 - IO validates the full bundled calendar and explicitly records a bounded selected history window
+  ---
+  duration_ms: 21.268748
+  type: 'test'
+  ...
+# Subtest: IO and CLI reuse selected complete captures without writes, missing members stay unknown
+ok 175 - IO and CLI reuse selected complete captures without writes, missing members stay unknown
+  ---
+  duration_ms: 16.50505
+  type: 'test'
+  ...
+# Subtest: historical sampling keeps missing time windows and rejects private path and file violations
+ok 176 - historical sampling keeps missing time windows and rejects private path and file violations
+  ---
+  duration_ms: 7.757584
+  type: 'test'
+  ...
+# Subtest: oversized, unknown and excessive local archive files fail before producing a report
+ok 177 - oversized, unknown and excessive local archive files fail before producing a report
+  ---
+  duration_ms: 48.750788
+  type: 'test'
+  ...
+# Subtest: H04 old complete frozen capture remains exactly replayable after the additive member-set hash upgrade
+ok 178 - H04 old complete frozen capture remains exactly replayable after the additive member-set hash upgrade
+  ---
+  duration_ms: 7.192932
+  type: 'test'
+  ...
+# Subtest: H04 partial new or forged member-set hash, other changed fields and altered original proof do not become legacy evidence
+ok 179 - H04 partial new or forged member-set hash, other changed fields and altered original proof do not become legacy evidence
+  ---
+  duration_ms: 12.748253
+  type: 'test'
+  ...
+# Subtest: H04 old source projection file survives an identical replay without changing bytes or replacing tampered content
+ok 180 - H04 old source projection file survives an identical replay without changing bytes or replacing tampered content
+  ---
+  duration_ms: 7.347144
+  type: 'test'
+  ...
+# Subtest: readiness retains actual writer times, does not expose private details or create success on reads
+ok 181 - readiness retains actual writer times, does not expose private details or create success on reads
+  ---
+  duration_ms: 7.489755
+  type: 'test'
+  ...
+# Subtest: exact original quote age boundary, invalid reception, fake or readonly observations and closed snapshots stay distinct
+ok 182 - exact original quote age boundary, invalid reception, fake or readonly observations and closed snapshots stay distinct
+  ---
+  duration_ms: 2.522635
+  type: 'test'
+  ...
+# Subtest: shared worker diagnostic exposes fixed declarations without promising RSS, load or delivery
+ok 183 - shared worker diagnostic exposes fixed declarations without promising RSS, load or delivery
+  ---
+  duration_ms: 0.441817
+  type: 'test'
+  ...
+# Subtest: replica, absent inputs, future writer times and insufficient samples cannot claim operational success
+ok 184 - replica, absent inputs, future writer times and insufficient samples cannot claim operational success
+  ---
+  duration_ms: 0.615158
+  type: 'test'
+  ...
+# Subtest: explicit source conflicts cannot certify current or closed-session observations
+ok 185 - explicit source conflicts cannot certify current or closed-session observations
+  ---
+  duration_ms: 2.146299
+  type: 'test'
+  ...
+# Subtest: a completed yielding periodic task needs its own success receipt, not an older or impossible timestamp
+ok 186 - a completed yielding periodic task needs its own success receipt, not an older or impossible timestamp
+  ---
+  duration_ms: 1.426642
+  type: 'test'
+  ...
+# Subtest: risk health requires both original account checks to belong to the completed observation
+ok 187 - risk health requires both original account checks to belong to the completed observation
+  ---
+  duration_ms: 1.321694
+  type: 'test'
+  ...
+# Subtest: historical completion receipts cannot certify an in-flight or mismatched current task
+ok 188 - historical completion receipts cannot certify an in-flight or mismatched current task
+  ---
+  duration_ms: 2.144335
+  type: 'test'
+  ...
+# Subtest: eight receipt groups retain missing, fault, degraded and unconfigured states without certifying production
+ok 189 - eight receipt groups retain missing, fault, degraded and unconfigured states without certifying production
+  ---
+  duration_ms: 1.538942
+  type: 'test'
+  ...
+# Subtest: H11 readiness keeps elapsed and batch timing populations separate and verifies counts
+ok 190 - H11 readiness keeps elapsed and batch timing populations separate and verifies counts
+  ---
+  duration_ms: 8.745604
+  type: 'test'
+  ...
+# Subtest: H09 impossible worker occupancy is unknown; full slots do not certify host exhaustion
+ok 191 - H09 impossible worker occupancy is unknown; full slots do not certify host exhaustion
+  ---
+  duration_ms: 0.427435
+  type: 'test'
+  ...
+# Subtest: H05 readiness only exposes reconciled local market-to-publication samples
+ok 192 - H05 readiness only exposes reconciled local market-to-publication samples
+  ---
+  duration_ms: 3.330113
+  type: 'test'
+  ...
+# Subtest: H09/H11 readiness respects the shared adaptive limit and existing draining workers
+ok 193 - H09/H11 readiness respects the shared adaptive limit and existing draining workers
+  ---
+  duration_ms: 15.953198
+  type: 'test'
+  ...
+# Subtest: two background declarations cannot consume the independent risk reservation
+ok 194 - two background declarations cannot consume the independent risk reservation
+  ---
+  duration_ms: 5.863476
+  type: 'test'
+  ...
+# Subtest: uncertain termination retains admission until exit and a late stop cannot clear a reused slot
+ok 195 - uncertain termination retains admission until exit and a late stop cannot clear a reused slot
+  ---
+  duration_ms: 11.575834
+  type: 'test'
+  ...
+# Subtest: real nested workers share the same admission and parent termination reclaims orphaned child leases
+ok 196 - real nested workers share the same admission and parent termination reclaims orphaned child leases
+  ---
+  duration_ms: 140.486918
+  type: 'test'
+  ...
+# Subtest: simultaneous child admissions use atomic shared slots, not a budget per worker
+ok 197 - simultaneous child admissions use atomic shared slots, not a budget per worker
+  ---
+  duration_ms: 106.976582
+  type: 'test'
+  ...
+# Subtest: an unbound child cannot manufacture a new independent budget
+ok 198 - an unbound child cannot manufacture a new independent budget
+  ---
+  duration_ms: 53.75285
+  type: 'test'
+  ...
+# Subtest: release provenance shares the original bounded background slots and cannot borrow the risk slot
+ok 199 - release provenance shares the original bounded background slots and cannot borrow the risk slot
+  ---
+  duration_ms: 0.349758
+  type: 'test'
+  ...
+# Subtest: H06 adaptive admission applies pressure threshold and sixty-second recovery cooldown
+ok 200 - H06 adaptive admission applies pressure threshold and sixty-second recovery cooldown
+  ---
+  duration_ms: 0.390489
+  type: 'test'
+  ...
+# Subtest: H06 resource unknown and regressed clock do not clear the limited mode
+ok 201 - H06 resource unknown and regressed clock do not clear the limited mode
+  ---
+  duration_ms: 0.275205
+  type: 'test'
+  ...
+# Subtest: H06 local resource probe uses only actual bounded OS/process readings
+ok 202 - H06 local resource probe uses only actual bounded OS/process readings
+  ---
+  duration_ms: 0.255025
+  type: 'test'
+  ...
+# Subtest: H06 opt-in adaptive budget limits new background work without borrowing risk slot
+ok 203 - H06 opt-in adaptive budget limits new background work without borrowing risk slot
+  ---
+  duration_ms: 34.044907
+  type: 'test'
+  ...
+1..203
+# tests 203
+# suites 0
+# pass 203
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4041.196245

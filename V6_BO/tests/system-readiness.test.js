@@ -130,3 +130,63 @@ test('eight receipt groups retain missing, fault, degraded and unconfigured stat
  assert.equal(Object.values(fault.selfCheck.counts).reduce((a,b)=>a+b,0),8);
  assert.equal(fault.writesAccount,false);
 });
+
+// H09/H11: existing diagnostics must preserve timing populations and pressure semantics.
+test('H11 readiness keeps elapsed and batch timing populations separate and verifies counts',()=>{
+ const {createRuntimeTrace}=require('../src/core/runtime-trace');let mono=0;
+ const trace=createRuntimeTrace({clock:()=>now,monotonic:()=>mono});
+ trace.sync('factor.evaluate',()=>{mono+=2;});const b=trace.batch('factor.evaluate');b.run(()=>{mono+=4;});b.run(()=>{mono+=6;});b.end();
+ const s=trace.summary(),project=input=>buildSystemReadiness({now,trace:input}).runtimeTrace;
+ const r=project(s),timing=r.timingBreakdown.hooks.find(x=>x.stage==='factor.evaluate');
+ assert.equal(r.legacyDurationBasis,'mixed-elapsed-and-batch-totals');assert.equal(r.timingBreakdown.status,'observed');
+ assert.deepEqual(timing.elapsedSpan,{samples:1,timedSamples:1,p50Ms:2,p95Ms:2});
+ assert.deepEqual(timing.sumOfActualCalls,{samples:1,timedSamples:1,p50Ms:10,p95Ms:10});
+ assert.equal(r.timingBreakdown.endToEndCertified,false);
+ const legacy={...s};delete legacy.timingBreakdown;assert.equal(project(legacy).timingBreakdown.status,'not-observed');
+ for(const mutate of [x=>{x.timingBreakdown[0].stage=x.timingBreakdown[1].stage;},x=>{x.timingBreakdown.find(v=>v.stage==='factor.evaluate').elapsedSpan.samples=2;},x=>{x.timingBreakdown.find(v=>v.stage==='factor.evaluate').sumOfActualCalls.p95Ms=-1;},x=>{x.observedSpanCount++;}]){
+  const bad=structuredClone(s);mutate(bad);assert.equal(project(bad).timingBreakdown.status,'invalid-evidence');assert.deepEqual(project(bad).timingBreakdown.hooks,[]);
+ }
+});
+test('H09 impossible worker occupancy is unknown; full slots do not certify host exhaustion',()=>{
+ const worker={available:true,background:{maxWorkers:2,maxOldGenerationSizeMb:768,active:2,declaredOldGenerationSizeMb:576},risk:{maxWorkers:1,maxOldGenerationSizeMb:128,active:1,declaredOldGenerationSizeMb:128}};
+ const get=value=>row(buildSystemReadiness({now,worker:value}),'worker-budget');
+ assert.deepEqual(get(worker).admissionPressure,{background:'full',risk:'full'});assert.equal(get(worker).productionLoadCertified,false);
+ for(const [lane,patch] of [['background',{active:0,declaredOldGenerationSizeMb:192}],['background',{active:1,declaredOldGenerationSizeMb:500}],['risk',{active:1,declaredOldGenerationSizeMb:1}],['risk',{active:0,declaredOldGenerationSizeMb:128}]]){
+  const invalid=get({...worker,[lane]:{...worker[lane],...patch}});assert.equal(invalid.status,'unverified');assert.equal(invalid.admissionPressure,null);
+ }
+});
+
+test('H05 readiness only exposes reconciled local market-to-publication samples',()=>{
+ const {createRuntimeTrace}=require('../src/core/runtime-trace');let at=now-1000;
+ const t=createRuntimeTrace({clock:()=>at,monotonic:()=>at});
+ t.sync('task.pool',()=>{t.sync('market.universe',()=>{at+=3;});at+=5;t.sync('candidate.publish',()=>{at+=7;});});
+ const s=t.summary(),get=value=>buildSystemReadiness({now,trace:value}).runtimeTrace.marketPublicationTiming;
+ assert.equal(get(s).pairedSamples,1);assert.equal(get(s).p95Ms,12);assert.equal(get(s).realRerankLatencyMs,null);
+ const bad=structuredClone(s);bad.marketPublicationTiming.pairedSamples=5;assert.equal(get(bad).status,'invalid-evidence');
+ const old={...s};delete old.marketPublicationTiming;assert.equal(get(old).status,'not-observed');
+ const legacy={...s,marketPublicationTiming:{...s.marketPublicationTiming,scope:'retained-original-sibling-spans-only'}};assert.equal(get(legacy).status,'not-observed');
+ const wrongClock=structuredClone(s);wrongClock.marketPublicationTiming.clockBasis='local-wall-receipt-times';assert.equal(get(wrongClock).status,'invalid-evidence');
+});
+
+test('H09/H11 readiness respects the shared adaptive limit and existing draining workers',()=>{
+ const worker={scope:'declared-worker-v8-old-generation-only',available:true,background:{maxWorkers:2,maxOldGenerationSizeMb:768,active:1,declaredOldGenerationSizeMb:192},
+  risk:{maxWorkers:1,maxOldGenerationSizeMb:128,active:0,declaredOldGenerationSizeMb:0},
+  adaptiveAdmission:{enabled:true,mode:'limited',maxNewBackgroundWorkers:1,riskReservationChanged:false,hostCapacityCertified:false,
+   localObservation:{mode:'limited',status:'observed',sample:{logicalCpus:4,availableBytes:400*1024*1024},cooldownMs:60000}}};
+ const get=w=>row(buildSystemReadiness({now,worker:w}),'worker-budget');
+ const r=get(worker);assert.equal(r.status,'normal');assert.equal(r.adaptiveAdmission.backgroundLimit,1);
+ assert.deepEqual(r.declaredAdmissionPressure,{background:'slots-available',risk:'slots-available'});
+ assert.deepEqual(r.admissionPressure,{background:'full',risk:'slots-available'});
+ assert.equal(r.adaptiveAdmission.backgroundState,'at-limit');assert.equal(r.adaptiveAdmission.currentResourceSampleCertified,false);
+ const draining=get({...worker,background:{...worker.background,active:2,declaredOldGenerationSizeMb:384}});
+ assert.equal(draining.adaptiveAdmission.backgroundState,'draining');assert.equal(draining.admissionPressure.background,'full');
+ const unknown=structuredClone(worker);unknown.adaptiveAdmission.localObservation={mode:'limited',status:'clock-unverified',sample:null,cooldownMs:60000};
+ assert.equal(get(unknown).admissionPressure.background,'full');assert.equal(get(unknown).adaptiveAdmission.localObservation.availableBytes,null);
+ const nested=structuredClone(worker);nested.adaptiveAdmission.localObservation=null;assert.equal(get(nested).admissionPressure.background,'full');
+ const disabled=structuredClone(worker);disabled.adaptiveAdmission={enabled:false,mode:'disabled-or-unavailable',maxNewBackgroundWorkers:2,localObservation:null,riskReservationChanged:false,hostCapacityCertified:false};
+ assert.equal(get(disabled).admissionPressure.background,'slots-available');assert.equal(get(disabled).adaptiveAdmission.status,'disabled');
+ for(const mutate of [w=>{w.adaptiveAdmission.maxNewBackgroundWorkers=2;},w=>{w.adaptiveAdmission.riskReservationChanged=true;},w=>{w.adaptiveAdmission.localObservation.mode='normal';},w=>{w.adaptiveAdmission.localObservation.sample.availableBytes=-1;}]){
+  const bad=structuredClone(worker);mutate(bad);const report=get(bad);
+  assert.equal(report.status,'unverified');assert.equal(report.admissionPressure,null);assert.equal(report.adaptiveAdmission.status,'invalid-evidence');
+ }
+});

@@ -64,3 +64,61 @@ test('an incomplete tie group retains a transitive original ranking and never tr
   assert.equal(ranked[1].factorRanking,undefined);
   p.loadedAt=now-TTL-1;assert.deepEqual(rankDecisionCandidates(rows(),p,{day:targetDay,now}).map(r=>r.code),['600000','600002','600001']);
 });
+
+test('an observed disable and re-enable cannot restore the previous approved cache',async()=>{
+ let enabled=true,calls=0;const cache=createApprovedFactorCache({clock:()=>now,isPrimary:()=>true,enabled:()=>enabled,
+  session:()=>({day:'20261123',minute:600}),calendar:{isOpen:d=>[signalDay,targetDay].includes(d)},readResearch:async()=>{calls++;return {ok:true,result:report()};}});
+ await cache.tick();assert.equal(cache.read().rows.length,2);
+ enabled=false;assert.equal(cache.status().status,'waiting-background-evidence');assert.equal(cache.read().rows.length,0);
+ enabled=true;assert.equal(cache.read().rows.length,0);
+ await cache.tick();assert.equal(calls,2);assert.equal(cache.read().rows.length,2);
+});
+test('observed disable/re-enable during a pending read fences the old result',async()=>{
+ let enabled=true,release,calls=0;const wait=new Promise(resolve=>release=resolve);
+ const cache=createApprovedFactorCache({clock:()=>now,isPrimary:()=>true,enabled:()=>enabled,
+  session:()=>({day:'20261123',minute:600}),calendar:{isOpen:d=>[signalDay,targetDay].includes(d)},readResearch:async()=>{if(++calls===1)await wait;return {ok:true,result:report()};}});
+ const pending=cache.tick();enabled=false;assert.equal(cache.read().rows.length,0);
+ enabled=true;release();await pending;assert.equal(cache.read().rows.length,0);
+ await cache.tick();assert.equal(calls,2);assert.equal(cache.read().rows.length,2);
+});
+test('invalid or reversed read clocks cannot reuse approved results or advertise ready state',async()=>{
+ let time=now;const cache=createApprovedFactorCache({clock:()=>time,isPrimary:()=>true,enabled:()=>true,
+  session:()=>({day:'20261123',minute:600}),calendar:{isOpen:d=>[signalDay,targetDay].includes(d)},readResearch:async()=>({ok:true,result:report()})});
+ await cache.tick();assert.equal(cache.status().status,'ready');time=now-1;assert.equal(cache.status().status,'waiting-background-evidence');
+ time=now;assert.equal(cache.read().rows.length,0);time=NaN;assert.equal(cache.read().rows.length,0);
+ assert.equal(projectApprovedFactors(report(),{signalDay,targetDay,now:NaN}).rows.length,0);
+ assert.equal(projectApprovedFactors(report(),{signalDay,targetDay,now,loadedAt:now+1}).rows.length,0);
+});
+
+test('repeated malformed observation rows do not crash or manufacture approved scores',()=>{
+ const r=report();r.factors.approvedScoring.rows.push(null,null,{},undefined);
+ assert.equal(project(r).rows.length,2);
+});
+
+
+test('a withdrawn or explicitly not-ready upstream report cannot publish stale approved rows',()=>{
+ const r=report();r.factors.approvedScoring.status='requires-source-revalidation';
+ assert.equal(project(r).rows.length,0);
+ const contradictory=report();contradictory.factors.approvedScoring.modelEvidenceReview={status:'requires-revalidation'};
+ assert.equal(project(contradictory).rows.length,0);
+ const missing=report();missing.factors.approvedScoring.status='missing-current-observations';
+ assert.equal(project(missing).rows.length,0);
+ assert.equal(project(report()).rows.length,2);
+});
+
+test('an unavailable or revoked factor projection clears prior ranking metadata without changing the source rows',async()=>{
+ const {rankDecisionCandidates}=await import('../src/core/decision-model.mjs');
+ const rows=[{code:'600000',score:90,resonanceScore:1},{code:'600001',score:80,resonanceScore:1}];
+ const ranked=rankDecisionCandidates(rows,project(report()),{day:targetDay,now});
+ assert.deepEqual(ranked.map(x=>x.code),['600001','600000']);
+ assert.ok(ranked.every(x=>x.factorRanking.rankingApplied));
+ assert.ok(rows.every(x=>!Object.hasOwn(x,'factorRanking')));
+ const fallback=rankDecisionCandidates(ranked,{status:'requires-source-revalidation'},{day:targetDay,now});
+ assert.deepEqual(fallback.map(x=>x.code),['600000','600001']);
+ assert.ok(fallback.every(x=>!Object.hasOwn(x,'factorRanking')));
+ assert.ok(ranked.every(x=>x.factorRanking.rankingApplied));
+ const bad=project(report());bad.rows[0].canTrade=true;bad.rows[1].canTrade=true;
+ const denied=rankDecisionCandidates(ranked,bad,{day:targetDay,now});
+ assert.deepEqual(denied.map(x=>x.code),['600000','600001']);
+ assert.ok(denied.every(x=>!Object.hasOwn(x,'factorRanking')));
+});

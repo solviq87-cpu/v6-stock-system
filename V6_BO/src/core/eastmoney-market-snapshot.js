@@ -1,12 +1,12 @@
 'use strict';
-const {analyzeMarketBreadth}=require('./market-breadth');
+const {analyzeMarketBreadth,summarizeRecentStructure}=require('./market-breadth');
 const {aShareCalendarDate}=require('./a-share-calendar');
 const {sourceQuoteTimeSeconds}=require('./market-snapshot-quote-time');
 const {marketRequests,createMarketRequestGovernor}=require('./market-request-governor');
 const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const ENDPOINT='https://push2.eastmoney.com/api/qt/clist/get';
 // Each row is one provider quote. f5 is provider-native lots (手), NOT shares.
-const FIELDS='f12,f14,f3,f6,f13,f2,f124,f5,f8,f20,f62,f184';
+const FIELDS='f12,f14,f3,f6,f13,f2,f124,f5,f8,f20,f21,f62,f184';
 function sourceNumber(value,{min=-Infinity,max=Infinity}={}){
  if(typeof value!=='number'&&
     !(typeof value==='string'&&/^-?(?:\d+)(?:\.\d+)?$/.test(value)))
@@ -39,6 +39,7 @@ function toStock(item){
   volumeLots:sourceNumber(item?.f5,{min:0}),
   turnoverPct:sourceNumber(item?.f8,{min:0,max:100}),
   totalMarketValue:sourceNumber(item?.f20,{min:0}),
+  floatMarketValue:sourceNumber(item?.f21,{min:0.000001}),
   mainNetInflow:sourceNumber(item?.f62),
   mainNetInflowPct:sourceNumber(item?.f184,{min:-100,max:100})
  };
@@ -138,6 +139,7 @@ async function fetchEastmoneyBreadth(options={}){
  const snapshot=await fetchEastmoneySnapshot(options);
  return {snapshotMetadata:{date:snapshot.date,source:snapshot.source,universeSize:snapshot.universeSize,pages:snapshot.pages,
   verifiedLive:snapshot.verifiedLive,startedAt:snapshot.startedAt,retrievedAt:snapshot.retrievedAt,samplingDurationMs:snapshot.samplingDurationMs,sourceCoverage:snapshot.sourceCoverage,warning:snapshot.warning},
+  recentStructure:summarizeRecentStructure(snapshot,options.minCoverage??0.8),
   breadth:analyzeMarketBreadth(snapshot,{asOf:options.now??Date.now(),minCoverage:options.minCoverage??0.8})};
 }
 module.exports={parsePage,toStock,fetchEastmoneySnapshot,fetchEastmoneyBreadth};

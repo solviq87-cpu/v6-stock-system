@@ -3,13 +3,14 @@
 // checks. These are declared V8 old-generation limits, not process RSS, native
 // buffers, subprocess memory or an operating-system CPU reservation.
 const {isMainThread,workerData}=require('node:worker_threads');
+const os=require('node:os'),{performance}=require('node:perf_hooks');
 const KEY='__v6WorkerAdmissionBudgetV1',MAGIC=0x56364231n,MAX_ID=0x7fffffffn;
 const definitions=Object.freeze({
  research:256,'adaptive-research':256,'research-workspace':384,
  'stock-observation':192,'public-factor':192,'linked-intelligence':192,
  'learning-runtime':192,'decision-financial-cache':192,'release-provenance':96,'advanced-account-risk':128
 });
-const names=Object.keys(definitions),HEADER=8,LENGTH=HEADER+names.length*2;
+const names=Object.keys(definitions),HEADER=8,MODE_INDEX=HEADER+names.length*2,LENGTH=MODE_INDEX+1;
 // Slots 2/3 belong exclusively to background work; slot 4 is reserved for risk.
 // Every background declaration is <=384 MiB, so two atomic slots also enforce
 // the fixed 768 MiB aggregate even during an interrupted metadata publication.
@@ -18,8 +19,44 @@ const lanes=Object.freeze({background:Object.freeze({slots:[2,3],maxWorkers:2,ma
 const inherited=!isMainThread&&workerData&&typeof workerData==='object'?workerData[KEY]:null;
 // Private transport metadata never enters a research hash, report or archive.
 if(!isMainThread&&workerData&&typeof workerData==='object')delete workerData[KEY];
+// Opt-in, conservative admission only: no changes to existing jobs or risk slot.
+// Thresholds are local guardrails, not certified hardware capacity or latency SLAs.
+const MIB=1024*1024,MODE_NORMAL=1n,MODE_LIMITED=2n;
+const SAMPLE_MS=1000,RECOVERY_MS=60000;
+function sampleHostResources(){
+ try{
+  const logicalCpus=os.availableParallelism(),hostFree=os.freemem();
+  const localFree=typeof process.availableMemory==='function'?process.availableMemory():null;
+  if(!Number.isSafeInteger(logicalCpus)||logicalCpus<1||!Number.isSafeInteger(hostFree)||hostFree<0||
+    !Number.isSafeInteger(localFree)||localFree<0)return null;
+  return {logicalCpus,availableBytes:Math.min(hostFree,localFree)};
+ }catch{return null;}
+}
+function createAdaptiveAdmission({sample=sampleHostResources,monotonic=()=>performance.now()}={}){
+ let mode='normal',sampledAt=null,limitedAt=null,last=null,status='not-observed';
+ const view=()=>({mode,status,sample:last?{...last}:null,cooldownMs:RECOVERY_MS});
+ function update(){
+  let now;try{now=monotonic();}catch{now=NaN;}
+  if(!Number.isFinite(now)||now<0||(sampledAt!==null&&now<sampledAt)){
+   status='clock-unverified';last=null;return view();
+  }
+  if(sampledAt!==null&&now-sampledAt<SAMPLE_MS)return view();
+  sampledAt=now;let value;try{value=sample();}catch{value=null;}
+  if(!value||!Number.isSafeInteger(value.logicalCpus)||value.logicalCpus<1||
+    !Number.isSafeInteger(value.availableBytes)||value.availableBytes<0){status='not-observed';last=null;return view();}
+  last={logicalCpus:value.logicalCpus,availableBytes:value.availableBytes};status='observed';
+  const pressure=last.logicalCpus<2||last.availableBytes<512*MIB;
+  const recovery=last.logicalCpus>=2&&last.availableBytes>=1024*MIB;
+  if(pressure){mode='limited';limitedAt=now;}
+  else if(mode==='limited'&&recovery&&now-limitedAt>=RECOVERY_MS){mode='normal';limitedAt=null;}
+  return view();
+ }
+ return {update,view};
+}
+const adaptive=isMainThread&&process.env.V6_ADAPTIVE_WORKER_BUDGET==='1'?createAdaptiveAdmission():null;
 let state=null,owner=0n;
-if(isMainThread){state=new BigInt64Array(new SharedArrayBuffer(LENGTH*8));Atomics.store(state,0,MAGIC);}
+if(isMainThread){state=new BigInt64Array(new SharedArrayBuffer(LENGTH*8));Atomics.store(state,0,MAGIC);
+ if(adaptive)Atomics.store(state,MODE_INDEX,MODE_NORMAL);}
 else if(inherited?.shared instanceof SharedArrayBuffer&&inherited.shared.byteLength===LENGTH*8&&
  typeof inherited.owner==='bigint'&&inherited.owner>0n&&inherited.owner<=MAX_ID&&typeof inherited.token==='bigint'){
  const candidate=new BigInt64Array(inherited.shared);
@@ -31,14 +68,21 @@ else if(inherited?.shared instanceof SharedArrayBuffer&&inherited.shared.byteLen
 function count(index){if(state)Atomics.add(state,index,1n);}
 function tryAcquire(kind){
  const index=names.indexOf(kind);if(index<0||!state)return null;
- const lane=kind==='advanced-account-risk'?lanes.risk:lanes.background;
+ const risk=kind==='advanced-account-risk',lane=risk?lanes.risk:lanes.background;
+ if(!risk&&adaptive)Atomics.store(state,MODE_INDEX,adaptive.update().mode==='limited'?MODE_LIMITED:MODE_NORMAL);
+ const limited=()=>!risk&&Atomics.load(state,MODE_INDEX)===MODE_LIMITED;
  let id=null,token=null,slot=null;
  // No Atomics.wait, retry timer or admission queue on the quote/event thread.
  for(let turn=0;turn<8&&slot===null;turn++)for(const candidate of lane.slots){
-  if(Atomics.load(state,candidate)!==0n)continue;
+  if(limited()&&(candidate!==2||Atomics.load(state,3)!==0n)||Atomics.load(state,candidate)!==0n)continue;
   if(id===null){id=Atomics.add(state,1,1n)+1n;if(id>MAX_ID)break;token=((owner||id)<<32n)|id;}
   if(id>MAX_ID)break;
   if(Atomics.compareExchange(state,candidate,0n,token)===0n){slot=candidate;break;}
+ }
+ // Recheck the shared mode after acquiring a slot. Existing leases are never
+ // cancelled. If pressure is observed during admission, discard only our token.
+ if(slot!==null&&limited()&&(slot!==2||Atomics.load(state,3)!==0n)){
+  Atomics.compareExchange(state,slot,token,0n);slot=null;
  }
  if(slot===null){count(HEADER+index*2+1);return null;}
  Atomics.store(state,slot+3,(id<<8n)|BigInt(index+1));count(HEADER+index*2);
@@ -83,6 +127,11 @@ function stats(){
   lane.active++;lane.declaredOldGenerationSizeMb+=known?jobs[index].declaredOldGenerationSizeMb:slot===4?128:384;
   if(known)jobs[index].active++;
  }
+ const mode=state?Atomics.load(state,MODE_INDEX):0n;
+ result.adaptiveAdmission={enabled:mode===MODE_NORMAL||mode===MODE_LIMITED,
+  mode:mode===MODE_LIMITED?'limited':mode===MODE_NORMAL?'normal':'disabled-or-unavailable',
+  maxNewBackgroundWorkers:mode===MODE_LIMITED?1:mode===MODE_NORMAL||state?2:null,
+  localObservation:adaptive?adaptive.view():null,riskReservationChanged:false,hostCapacityCertified:false};
  return result;
 }
-module.exports={tryAcquire,stats};
+module.exports={tryAcquire,stats,createAdaptiveAdmission,sampleHostResources};

@@ -1,6 +1,7 @@
 'use strict';
 // Local append-only evidence, not a source/timestamp attestation or sentiment model.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {projectNewsAttention}=require('./fayo-news-attention');
 const ROOT=path.resolve(__dirname,'../../data/news-evidence');
 const MAX_EVENTS=10000,MAX_FILE=128*1024,MAX_TOTAL=128*1024*1024;
 const FLAGS=Object.freeze({canTrade:false,canTrain:false,canNotify:false,
@@ -66,9 +67,16 @@ function readFile(file){
   return {data:JSON.parse(raw),bytes:before.size};
  }finally{fs.closeSync(fd);}
 }
-function checkNext(events,evidence){
- const chain=events.filter(e=>key(e.evidence)===key(evidence)),last=chain.at(-1);
- const same=chain.find(e=>e.evidence.sourceRevisionId===evidence.sourceRevisionId);
+// Build an ephemeral index only from the verified prefix. Never trust a saved
+// index, replace original history, or skip any original record/hash checks.
+function indexEvent(index,event){
+ const k=key(event.evidence),chain=index.get(k)||{last:null,revisions:new Map()};
+ chain.last=event;chain.revisions.set(event.evidence.sourceRevisionId,event);index.set(k,chain);
+}
+function buildChainIndex(events){const index=new Map();for(const event of events)indexEvent(index,event);return index;}
+function checkNext(index,evidence){
+ const chain=index.get(key(evidence)),last=chain?.last;
+ const same=chain?.revisions.get(evidence.sourceRevisionId);
  if(same){
   const omitReceipt=x=>{const {receivedAt,...rest}=x;return rest;};
   if(hash(omitReceipt(same.evidence))!==hash(omitReceipt(evidence)))throw Error('CONFLICTING_SOURCE_REVISION');
@@ -87,7 +95,7 @@ function readJournal(root=ROOT,{now=Date.now(),allowLock=false}={}){
  if(!allowLock&&fs.existsSync(path.join(root,'.lock')))throw Error('EVIDENCE_WRITER_ACTIVE_OR_RECOVERY_REQUIRED');
  const names=fs.readdirSync(root).filter(n=>n!=='.lock'&&!/^\.stage-[a-f0-9]{24}$/.test(n)).sort();
  if(names.length>MAX_EVENTS||names.some(n=>!/^\d{6}\.json$/.test(n)))throw Error('UNRECOGNIZED_EVIDENCE_ARCHIVE');
- const events=[];let bytes=0;
+ const events=[],index=new Map();let bytes=0;
  for(let i=0;i<names.length;i++){
   if(names[i]!==String(i+1).padStart(6,'0')+'.json')throw Error('NEWS_CHAIN_GAP');
   const read=readFile(path.join(root,names[i]));bytes+=read.bytes;if(bytes>MAX_TOTAL)throw Error('NEWS_ARCHIVE_LIMIT');
@@ -96,8 +104,8 @@ function readJournal(root=ROOT,{now=Date.now(),allowLock=false}={}){
   if(e.schemaVersion!==1||e.sequence!==i+1||e.previousHash!==(events.at(-1)?.eventHash||null)||
    !timestamp(e.recordedAt)||e.recordedAt>now||e.recordedAt<(events.at(-1)?.recordedAt||0)||
    hash(payload)!==eventHash||Object.entries(FLAGS).some(([k,v])=>e[k]!==v)||
-   hash(normalize(sourceInput,{now:e.recordedAt}))!==hash(e.evidence)||checkNext(events,e.evidence))throw Error('NEWS_CHAIN_INTEGRITY_FAILURE');
-  events.push(e);
+   hash(normalize(sourceInput,{now:e.recordedAt}))!==hash(e.evidence)||checkNext(index,e.evidence))throw Error('NEWS_CHAIN_INTEGRITY_FAILURE');
+  events.push(e);indexEvent(index,e);
  }
  if(fs.lstatSync(root).mtimeMs!==dir.mtimeMs)throw Error('NEWS_ARCHIVE_CHANGED_DURING_QUERY');
  return events;
@@ -109,16 +117,16 @@ function appendBatch(root=ROOT,inputs,{now=Date.now()}={}){
  if((fs.lstatSync(root).mode&0o077)!==0)throw Error('PRIVATE_DIRECTORY_REQUIRES_0700');
  const lock=path.join(root,'.lock'),fd=fs.openSync(lock,'wx',0o600);
  try{
-  const events=readJournal(root,{now,allowLock:true}),writes=[],results=[];
+  const events=readJournal(root,{now,allowLock:true}),index=buildChainIndex(events),writes=[],results=[];
   for(const evidence of prepared){
-   const same=checkNext(events,evidence);
+   const same=checkNext(index,evidence);
    if(same){results.push({eventHash:same.eventHash,sequence:same.sequence,reused:true});continue;}
    if(events.length>=MAX_EVENTS)throw Error('NEWS_ARCHIVE_LIMIT');
    const payload={schemaVersion:1,sequence:events.length+1,previousHash:events.at(-1)?.eventHash||null,
     recordedAt:now,evidence,...FLAGS};
    const event={...payload,eventHash:hash(payload)},raw=JSON.stringify(event)+'\n';
    if(Buffer.byteLength(raw)>MAX_FILE)throw Error('NEWS_RECORD_LIMIT');
-   events.push(event);writes.push({event,raw});results.push({eventHash:event.eventHash,sequence:event.sequence,reused:false});
+   events.push(event);indexEvent(index,event);writes.push({event,raw});results.push({eventHash:event.eventHash,sequence:event.sequence,reused:false});
   }
   const existingBytes=fs.readdirSync(root).filter(n=>/^\d{6}\.json$/.test(n)).reduce((sum,n)=>sum+fs.lstatSync(path.join(root,n)).size,0);
   if(existingBytes+writes.reduce((sum,x)=>sum+Buffer.byteLength(x.raw),0)>MAX_TOTAL)throw Error('NEWS_ARCHIVE_LIMIT');
@@ -134,23 +142,28 @@ function appendBatch(root=ROOT,inputs,{now=Date.now()}={}){
   return {schemaVersion:1,mode:'local-news-evidence-import',results,...FLAGS};
  }finally{fs.closeSync(fd);fs.unlinkSync(lock);}
 }
+// First local receipt is not an independently attested publication or a
+// policy classification. Revisions/retries never add discovery samples.
+function summarizeReceiptTiming(rows){
+ const samples=rows.filter(row=>row.evidence.kind==='original'),receipts=[],durable=[];
+ let unknown=0;
+ for(const row of samples){
+  const {publishedAt,receivedAt}=row.evidence,recordedAt=row.recordedAt;
+  if(!timestamp(publishedAt)||!timestamp(receivedAt)||!timestamp(recordedAt)||
+    publishedAt>receivedAt||receivedAt>recordedAt){unknown++;continue;}
+  receipts.push(receivedAt-publishedAt);durable.push(recordedAt-publishedAt);
+ }
+ const stats=values=>{values.sort((a,b)=>a-b);return {timedSamples:values.length,
+  p50Ms:values.length?values[Math.ceil(values.length*.5)-1]:null,p95Ms:values.length?values[Math.ceil(values.length*.95)-1]:null};};
+ return {scope:'visible-original-news-events-only',originalEvents:samples.length,unknownPublicationOrReceipt:unknown,
+  publicationToFirstLocalReceipt:stats(receipts),publicationToOriginalJournalRecord:stats(durable),
+  policyClassificationCertified:false,externallyTimestampCertified:false,realTimeDetectionCertified:false};
+}
 function query(root=ROOT,{symbol=null,limit=50,now=Date.now()}={}){
  if(symbol!==null&&(typeof symbol!=='string'||!/^\d{6}$/.test(symbol))||!Number.isSafeInteger(limit)||limit<1||limit>200)throw Error('INVALID_NEWS_QUERY');
- const all=readJournal(root,{now}),latest=new Map(all.map(e=>[key(e.evidence),e.eventHash]));
- const rows=all.filter(e=>symbol===null||e.evidence.securities.includes(symbol)).map(e=>{
-  const current=latest.get(key(e.evidence))===e.eventHash,x=e.evidence;
-  const unknown=x.uncertainty.some(s=>s.startsWith('UNKNOWN_')||s.startsWith('MISSING_')||s==='SUMMARY_ONLY');
-  return {...e,current,eligibleForResearchSupport:current&&x.kind!=='retracted'&&!unknown,
-   usableAsResearchSupport:current&&x.kind!=='retracted'&&!unknown,
-   supportStatus:!current?'superseded':x.kind==='retracted'?'retracted':unknown?'unknown':'source-declared-unverified'};
- });
- const current=rows.filter(e=>e.current);
- return {schemaVersion:1,mode:'news-evidence-readonly',total:rows.length,rows:rows.slice(-limit).reverse(),
-  summary:{totalRevisions:rows.length,currentEvents:current.length,
-   retractedEvents:current.filter(e=>e.supportStatus==='retracted').length,
-   eligibleForResearchSupport:current.filter(e=>e.eligibleForResearchSupport).length,
-   unknownEvents:current.filter(e=>e.supportStatus==='unknown').length},
-  headHash:all.at(-1)?.eventHash||null,readonly:true,...FLAGS};
+ // Keep current and historical reads on the same verified event-chain projection.
+ const {asOf,offset,limit:pageLimit,nextOffset,...result}=queryAt(root,{symbol,limit,asOf:now,now});
+ return result;
 }
 // Eastmoney wall-clock strings have China timezone, never host-local timezone.
 function sourceTime(v){
@@ -191,11 +204,11 @@ function providerInput(raw,last,{now=Date.now(),includeUnchanged=false}={}){
 // peer must not allow input order to choose an edition or hide a retraction.
 function prepareProviderBatch(raw,events,{now=Date.now()}={}){
  if(!Array.isArray(raw)||raw.length>2000)throw Error('PROVIDER_NEWS_BATCH_LIMIT');
- const latest=new Map(events.map(e=>[key(e.evidence),e])),groups=new Map();
+ const index=buildChainIndex(events),groups=new Map();
  const inputs=[],rejectedEventIds=[];let rejected=0;
  for(const row of raw){
   const id=String(row?.code||''),k=JSON.stringify(['eastmoney-fast-news',id]);
-  const group=groups.get(k)||{id,count:0,invalid:false,normalized:null,row:null,last:latest.get(k)};
+  const group=groups.get(k)||{id,count:0,invalid:false,normalized:null,row:null,last:index.get(k)?.last};
   groups.set(k,group);group.count++;
   try{
    const input=providerInput(row,group.last,{now,includeUnchanged:true});
@@ -208,7 +221,7 @@ function prepareProviderBatch(raw,events,{now=Date.now()}={}){
   try{
    if(group.invalid||!group.normalized)throw Error('CONFLICTING_PROVIDER_BATCH_EVENT');
    const input=providerInput(group.row,group.last,{now});if(!input)continue;
-   checkNext(events,normalize(input,{now}));inputs.push(input);
+   checkNext(index,normalize(input,{now}));inputs.push(input);
   }catch{rejected+=group.count;rejectedEventIds.push(group.id);}
  }
  return {inputs,rejected,rejectedEventIds};
@@ -236,11 +249,27 @@ function queryAt(root=ROOT,{symbol=null,limit=50,offset=0,asOf=Date.now(),now=Da
   const unknown=x.uncertainty.some(s=>s.startsWith('UNKNOWN_')||s.startsWith('MISSING_')||s==='SUMMARY_ONLY');
   const usable=current&&associated&&x.kind!=='retracted'&&!unknown;
   return {...e,current,associated,eligibleForResearchSupport:usable,usableAsResearchSupport:usable,
-   supportStatus:!current?'superseded':!associated?'security-removed':x.kind==='retracted'?'retracted':unknown?'unknown':'source-declared-unverified'};
+   supportStatus:!current?'superseded':x.kind==='retracted'?'retracted':!associated?'security-removed':unknown?'unknown':'source-declared-unverified'};
  });
  const current=rows.filter(e=>e.current);
- return {schemaVersion:1,mode:'news-evidence-readonly',asOf,total:rows.length,offset,limit,
-   nextOffset:offset+limit<rows.length?offset+limit:null,rows:rows.slice().reverse().slice(offset,offset+limit),
+ // Count exact complete texts separately from source statements. This is a
+ // conservative display-only grouping, not publisher authentication, a vote,
+ // or a claim that differently worded stories are independent.
+ const groups=new Map();
+ for(const row of current){
+  if(!row.eligibleForResearchSupport)continue;
+  const id=hash([row.evidence.title,row.evidence.bodyHash]);
+  groups.set(id,(groups.get(id)||0)+1);
+ }
+ for(const row of rows){
+  const id=row.eligibleForResearchSupport?hash([row.evidence.title,row.evidence.bodyHash]):null;
+  row.contentGroup=id?{id,statementCount:groups.get(id),independentSourcesVerified:false}:null;
+ }
+ const eligibleStatements=current.filter(e=>e.eligibleForResearchSupport).length;
+ const contentCoverage={eligibleStatements,distinctExactTexts:groups.size,
+  duplicateStatements:eligibleStatements-groups.size,independentSourcesVerified:false};
+ return {schemaVersion:1,mode:'news-evidence-readonly',asOf,total:rows.length,offset,limit,contentCoverage,
+   nextOffset:offset+limit<rows.length?offset+limit:null,rows:rows.slice().reverse().slice(offset,offset+limit),attention:projectNewsAttention(all,{asOf,symbol}),receiptTiming:summarizeReceiptTiming(rows),
    summary:{totalRevisions:rows.length,currentEvents:current.length,retractedEvents:current.filter(e=>e.supportStatus==='retracted').length,
    eligibleForResearchSupport:current.filter(e=>e.eligibleForResearchSupport).length,unknownEvents:current.filter(e=>e.supportStatus==='unknown').length},
    headHash:all.at(-1)?.eventHash||null,readonly:true,...FLAGS};

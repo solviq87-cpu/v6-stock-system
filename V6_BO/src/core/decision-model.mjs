@@ -304,13 +304,15 @@ export function rankDecisionCandidates(qualified,projection,{day,now}={}){
   projection.canTrade===false&&projection.changesOriginalGates===false&&projection.changesSelectionScore===false;
  const observations=new Map();
  if(usable)for(const row of array(projection.rows)){
-  if(!code(row?.code)||row.eligibleForNextSession!==true||row.targetDay!==day||row.signalDay!==projection.signalDay||row.day!==projection.signalDay||
+  if(!code(row?.code)||row.eligibleForNextSession!==true||row.canTrade!==false||row.targetDay!==day||row.signalDay!==projection.signalDay||row.day!==projection.signalDay||
      row.modelVersion!==projection.modelVersion||row.modelFingerprint!==projection.modelFingerprint||!finite(row.score)||
      !time(row.observationAt)||row.observationAt>now||chinaDay(row.observationAt)!==row.signalDay||!Array.isArray(row.missing)||row.missing.length)continue;
   observations.set(row.code,observations.has(row.code)?null:row);
  }
  const groups=new Map();
- for(const row of qualified){if(!groups.has(row.resonanceScore))groups.set(row.resonanceScore,[]);groups.get(row.resonanceScore).push(row);}
+ // Projection metadata is derived on this call only. Do not mutate input or
+ // carry an old applied ranking into an unavailable/revoked projection.
+ for(const raw of qualified){const {factorRanking:priorRanking,...row}=raw;if(!groups.has(row.resonanceScore))groups.set(row.resonanceScore,[]);groups.get(row.resonanceScore).push(row);}
  const ranked=[];
  for(const [resonance,rows]of [...groups].sort((a,b)=>b[0]-a[0])){
   // Use a single comparable basis for the whole tie group. Pairwise mixing of

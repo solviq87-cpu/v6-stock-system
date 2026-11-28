@@ -1,0 +1,47 @@
+{
+  "sourceHead": "c53314b4f8964e557607687800748bc857ec3adc",
+  "mergeBranch": false,
+  "patches": [
+    {
+      "file": "01-system-picks.patch",
+      "bytes": 878,
+      "sha256": "a1c2771a5e5d8208043eb5c89e00bcb30027ab19c59506cc5c32ce2fab45d1e5",
+      "gitBlob": "47aaeac84480cfb7ae8cf87570493f544a55fd55",
+      "numstat": [
+        "1\t1\tV6_BO/public/nova/system-picks.mjs"
+      ]
+    },
+    {
+      "file": "02-home-consumer.patch",
+      "bytes": 17706,
+      "sha256": "f7da1c7d69af8b2b5b62e64fbe2712b7d6bc6a5e76fbe8712700fb41f1d6c6ed",
+      "gitBlob": "035704fd6c1cde00a98aa66d9b4578f3e183879a",
+      "numstat": [
+        "34\t29\tV6_BO/public/nova/home-layout.js",
+        "53\t0\tV6_BO/public/nova/home-session.mjs",
+        "28\t0\tV6_BO/public/nova/home-pick-readout.mjs"
+      ]
+    },
+    {
+      "file": "03-home-offline.patch",
+      "bytes": 6910,
+      "sha256": "928c5138daae1ffae117fbaa61d4ec347555a81272ec9129b743134612f88bbb",
+      "gitBlob": "d9a1bbaea99988180a11af33364de8102aba1a21",
+      "numstat": [
+        "3\t3\tV6_BO/public/sw.js",
+        "34\t0\tV6_BO/tests/fayo-home-offline-connection.test.js"
+      ]
+    },
+    {
+      "file": "04-home-visible-observations.patch",
+      "bytes": 3465,
+      "sha256": "d3783d75493e6afbb4f1e51dc0d9c0de40db04ea66223417d629f28070c87af2",
+      "gitBlob": "e95bbd41bdad68e4d6b509d21900f509c6a2aec5",
+      "numstat": [
+        "20\t7\tV6_BO/public/nova/home-layout.js"
+      ]
+    }
+  ],
+  "historyTestsReceived": false,
+  "claimedArchiveSha256": "dd34ec0ae1af748e69e3222af080d8b80283e06cbfb87032b34c7cfb12621a1e"
+}

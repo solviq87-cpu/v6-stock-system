@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 'use strict';
 // The real independent product modules run against an isolated synthetic HTTP
-// transport. Prices are deliberately marked synthetic and never production.
+// transport. All observations are synthetic fixtures, never production data.
+// Homepage positive cases declare an isolated research-only contract; explicit
+// synthetic-source rejection is separately retained by the home consumer tests.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {buildRiskWorkbench,filterRiskWorkbench}=require('../src/core/risk-workbench');
@@ -21,7 +23,7 @@ const riskFixture=accountId=>buildRiskWorkbench({accountId,now:sourceAt,
 const sectorFixture=(name,mainInflow,pct=null)=>({name,mainInflow,pct,source:'eastmoney',
  fundsUnit:'CNY',fundsMethod:'vendor-order-size-estimate',tradeDate:'2026-11-13',
  retrievedAt:sourceAt,sourceTimestamp:null});
-const stocks=Array.from({length:8},(_,i)=>({code:String(600101+i),name:'合成光谱'+(i+1),sector:i%2?'合成材料':'合成能源',price:12.3+i,pct:i%2?-1.2:2.1,score:86-i*3,quoteAt:sourceAt,vendorQuoteAt:sourceAt,quoteSource:'synthetic-friday-provider',source:'synthetic-friday-provider',signals:['合成趋势条件','合成资金条件'],hit:[{id:'fixture-trend',text:'合成趋势条件'},{id:'fixture-volume',text:'合成量能条件'}],hitIds:['fixture-trend','fixture-volume'],explanation:['仅用于隔离浏览器交互检查'],fourteen:i%2===0,bazi:i%2?{verdict:'仅研究'}:null,focused:i<3,riskLevel:'未评估'}));
+const stocks=Array.from({length:8},(_,i)=>({code:String(600101+i),name:'合成光谱'+(i+1),sector:i%2?'合成材料':'合成能源',price:12.3+i,pct:i%2?-1.2:2.1,score:86-i*3,quoteAt:sourceAt,vendorQuoteAt:sourceAt,receivedAt:sourceAt,quoteSource:'isolated-browser-contract',source:'isolated-browser-contract',quoteMode:'research-observation',canTrade:false,canNotify:false,signals:['合成趋势条件','合成资金条件'],hit:[{id:'fixture-trend',text:'合成趋势条件'},{id:'fixture-volume',text:'合成量能条件'}],hitIds:['fixture-trend','fixture-volume'],explanation:['仅用于隔离浏览器交互检查'],fourteen:i%2===0,bazi:i%2?{verdict:'仅研究'}:null,focused:i<3,riskLevel:'未评估'}));
 stocks[7].name='<img src=x onerror=window.fayoInjected=true>';
 const candles=Array.from({length:900},(_,i)=>{
  const date=new Date(sourceAt-(899-i)*86400000);
@@ -241,22 +243,30 @@ async function checkHomeUpdates(page){
   ctx.state.sectorsDay='2026-11-12';refresh();
   const staleFold=!!find(home,'板块资金')&&!find(home,'板块资金').open;
   const atTime=time=>Date.parse(day+'T'+time+':00+08:00');
-  const phaseTab=(trading,time,nextOpenAt)=>{
+  const phaseTab=(trading,time,nextOpenAt,matchingClock=true)=>{
    const state={trading,now:atTime(time),closeSession:null,marketClock:{day,trading,nextOpenAt},
     auctionObservations:{day,phase:'before-match',indicative:[{...valid,source:'隔离测试',openPct:1,quoteAt:atTime('09:16'),knownAt:atTime('09:16')}]},
     fastStockMoves:{tradeDate:day,checkedAt:atTime('09:16'),items:[{...valid,source:'隔离测试',spanMs:7000,risePct:1,quoteAt:atTime('09:16')}]}
    };
-   const screen=renderTerminalOverview({...ctx,state,onState:()=>{}});
+   // A positive current-session case needs a matching browser clock, too.
+   // The new presentation contract correctly rejects stale server phases.
+   const RealDate=Date;
+   class PhaseClock extends RealDate{static now(){return state.now;}}
+   let screen;
+   try{if(matchingClock)globalThis.Date=PhaseClock;screen=renderTerminalOverview({...ctx,state,onState:()=>{}});}
+   finally{globalThis.Date=RealDate;}
    return [screen.querySelector('.fy-home-stamp').textContent,screen.querySelector('.fy-home-tabs [aria-pressed=true]').textContent];
   };
   return {emptyLabels,available,codes,stayedOpen,refusedUnproven,restored,keptChoice,staleFold,
-   auction:phaseTab(true,'09:18',null),session:phaseTab(true,'10:30',null),lunch:phaseTab(false,'12:00',atTime('13:00'))};
+   auction:phaseTab(true,'09:18',null),session:phaseTab(true,'10:30',null),lunch:phaseTab(false,'12:00',atTime('13:00')),
+   staleSession:phaseTab(true,'09:18',null,false)};
  },sectorFixture('资金校验样本',10000));
  for(const name of ['精选','市场情绪','市场环境','板块资金','板块资金排行','市场主线','涨停板分类','收盘与策略精选'])
   assert.ok(result.emptyLabels.includes(name),'collapsed evidence status for '+name);
  assert.deepEqual(result.auction,['集合竞价 · 2026-11-13','竞价引力']);
- assert.deepEqual(result.session,['盘中 · 2026-11-13','盘中异动']);
+ assert.deepEqual(result.session,['上午盘中 · 2026-11-13','盘中异动']);
  assert.deepEqual(result.lunch,['午间休市 · 2026-11-13','竞价引力']);
+ assert.equal(result.staleSession[0],'交易时段待核验 · 2026-11-13','old server phase cannot become current on a different browser date');
  assert.equal(result.available,'竞价引力');
  assert.deepEqual(result.codes,['000001'],'only a same-day observation already knowable is presented');
  assert.ok(result.stayedOpen&&result.restored&&result.keptChoice&&result.staleFold,'ordinary data updates preserve the disclosure and chosen channel, and show or collapse funds as evidence changes');
@@ -725,7 +735,7 @@ const runChecks=async()=>{
    const beforeQuoteChecks=requests.filter(entry=>entry.path==='/api/quote-cross-check').length;
    await drawer.locator('.fy-chart svg').waitFor({state:'visible'});
    assert.match(await drawer.locator('.fy-quote-time').innerText(),/2026[-/]11[-/]13/,'drawer preserves original provider date');
-   assert.match(await drawer.locator('.fy-quote-time').innerText(),/synthetic-friday-provider/,'drawer shows original provider');
+   assert.match(await drawer.locator('.fy-quote-time').innerText(),/isolated-browser-contract/,'drawer shows original provider');
    assert.match(await drawer.locator('.fy-quote-time').innerText(),/历史/,'old prices are explicitly historical');
    assert.equal(await drawer.locator('[data-period]').count(),3,'day, month and year controls remain real interactions');
    for(const period of ['month','year','day']){

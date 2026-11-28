@@ -25,6 +25,8 @@ v6-stock-system/
 
 ## 本地测试
 
+**原生 Windows 安全兼容说明（2026-11-28）**：Streamlit 官方 [CVE-2026-33682](https://github.com/advisories/GHSA-7p48-42j8-8846) 与 [CVE-2024-42474](https://github.com/advisories/GHSA-rxff-vr5r-8cj5) 涉及 Windows 部署。原生 Windows 必须使用 Python 3.10 或更高版本与 Streamlit >=1.54.0；推荐原有 WSL/Linux 隔离方案。旧 Python 3.9 Windows 不允许解析回旧版。现有环境须重新安装、核对实际版本后才能启动，不以本文件修改证明已更新。Linux/WSL 原托管依赖条件保持，不能理解为全部软件无漏洞。独立 streamlit-release 仍须单独审查更新，未在本专项部署。
+
 运行时工作目录应是 `streamlit_readonly/`，不可从仓库根目录将所有 Python 依赖装到正式 V6 Node 工程：
 
 ```bash

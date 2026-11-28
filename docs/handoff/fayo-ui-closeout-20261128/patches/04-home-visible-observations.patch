@@ -1,0 +1,41 @@
+diff --git a/V6_BO/public/nova/home-layout.js b/V6_BO/public/nova/home-layout.js
+--- a/V6_BO/public/nova/home-layout.js
++++ b/V6_BO/public/nova/home-layout.js
+@@ -36,17 +36,30 @@
+ function opportunityLists(state,picks,session,editor){
+  const day=session.day,now=Date.now(),tape=state.auctionObservations,moves=state.fastStockMoves;
+  const select=p=>p?.day===day&&day&&Array.isArray(p.items)?p.items.flatMap(row=>{const readout=projectHomePick(row,{dataDay:day,now});return readout?[{row,readout,why:readout.why,source:[p.label,p.day].join(' · ')}]:[];}):[];
++ // Only these channels display up to three observations; keep the original
++ // producer order and evidence checks, without allocating an unused full list.
++ // Do not truncate the authoritative ranked input or mutate any source rows.
++ const firstVisible=(rows,admit,project)=>{
++  const visible=[];
++  if(!Array.isArray(rows))return visible;
++  for(const row of rows){
++   if(!admit(row))continue;
++   visible.push(project(row));
++   if(visible.length===3)break;
++  }
++  return visible;
++ };
+  const before=tape?.phase==='before-match';
+- const auction=tape?.day===day&&day?(before?tape.indicative:tape.items)||[]:[];
+- const opening=auction.filter(r=>r?.day===day&&typeof r.code==='string'&&/^\d{6}$/.test(r.code)&&(r.source||r.sealSource)&&
++ const auction=tape?.day===day&&day?(before?tape.indicative:tape.items):[];
++ const opening=firstVisible(auction,r=>r?.day===day&&typeof r.code==='string'&&/^\d{6}$/.test(r.code)&&(r.source||r.sealSource)&&
+   (r.sealSource&&!before||Number.isFinite(r.openPct))&&Number.isSafeInteger(r.knownAt)&&Number.isSafeInteger(r.quoteAt)&&
+-  r.quoteAt>0&&r.quoteAt<=r.knownAt&&r.knownAt<=now&&new Date(r.quoteAt+28800000).toISOString().slice(0,10)===day)
+-  .map(row=>({row,why:before?'竞价指示涨幅 '+percent(row.openPct):row.sealSource?'09:25 封板':'竞价高开 '+percent(row.openPct),
++  r.quoteAt>0&&r.quoteAt<=r.knownAt&&r.knownAt<=now&&new Date(r.quoteAt+28800000).toISOString().slice(0,10)===day,
++  row=>({row,why:before?'竞价指示涨幅 '+percent(row.openPct):row.sealSource?'09:25 封板':'竞价高开 '+percent(row.openPct),
+    source:[row.sealSource||row.source,dateTime(row.quoteAt)].filter(Boolean).join(' · ')}));
+- const movement=moves?.tradeDate===day&&day&&Number.isSafeInteger(moves.checkedAt)&&moves.checkedAt<=now?(moves.items||[]).filter(r=>
++ const movement=moves?.tradeDate===day&&day&&Number.isSafeInteger(moves.checkedAt)&&moves.checkedAt<=now?firstVisible(moves.items,r=>
+   r&&typeof r.code==='string'&&/^\d{6}$/.test(r.code)&&Number.isFinite(r.risePct)&&Number.isFinite(r.spanMs)&&r.spanMs>0&&Number.isSafeInteger(r.quoteAt)&&r.quoteAt>0&&
+-  r.quoteAt<=moves.checkedAt&&new Date(r.quoteAt+28800000).toISOString().slice(0,10)===day&&(r.quoteSource||r.source))
+-  .map(row=>({row,why:Math.round(row.spanMs/1000)+' 秒涨幅 '+percent(row.risePct),source:[row.quoteSource||row.source,dateTime(row.quoteAt)].join(' · ')})):[];
++  r.quoteAt<=moves.checkedAt&&new Date(r.quoteAt+28800000).toISOString().slice(0,10)===day&&(r.quoteSource||r.source),
++  row=>({row,why:Math.round(row.spanMs/1000)+' 秒涨幅 '+percent(row.risePct),source:[row.quoteSource||row.source,dateTime(row.quoteAt)].join(' · ')})):[];
+  const relay=editor?select(selectResearchPicks(state,{level:1,native:poolStateResult(POOLS.find(p=>p[0]==='relay-first'),state)})):[];
+  return {ranked:select(picks),auction:opening,movement,'relay-first':relay};
+ }
