@@ -120,3 +120,47 @@ test('local shipped resources and ordinary external evidence hyperlinks stay all
   });
   assert.equal(r.status, 0, r.stderr);
 });
+
+
+test('root and application bare env files and root requirements are guarded', t => {
+  const r = blocked(t, {
+    '.env': 'DEEPSEEK_API_KEY=fixture-only',
+    'V6_BO/.env': 'GEMINI_API_KEY=fixture-only',
+    'requirements.txt': 'anthropic>=1.0\n'
+  }, /requirements.txt: hosted model Python requirement/);
+  assert.match(r.stderr, /(^|\n) - \.env: hosted model credential variable/);
+  assert.match(r.stderr, /V6_BO\/\.env: hosted model credential variable/);
+  assert.doesNotMatch(r.stderr, /fixture-only/);
+});
+
+test('root and nested lock and Python package declarations are guarded', t => {
+  const r = blocked(t, {
+    'package-lock.json': '{"packages":{"node_modules/example/node_modules/@anthropic-ai/sdk":{"version":"1.0"}}}',
+    'V6_BO/Pipfile': '[packages]\nopenai = "*"\n',
+    'streamlit_readonly/uv.lock': '[[package]]\nname = "google-genai"\n',
+    'poetry.lock': '[[package]]\nname = "anthropic"\n'
+  }, /package-lock.json: hosted model package dependency/);
+  assert.match(r.stderr, /V6_BO\/Pipfile: hosted model Python manifest dependency/);
+  assert.match(r.stderr, /streamlit_readonly\/uv.lock: hosted model Python manifest dependency/);
+  assert.match(r.stderr, /poetry.lock: hosted model Python manifest dependency/);
+});
+
+test('grouped and multiline Python SDK imports are guarded without importing packages', t => {
+  const r = blocked(t, {
+    'V6_BO/src/grouped.py': 'import json, anthropic as provider\n',
+    'streamlit_readonly/multiline.py': 'from google import (\n    auth,\n    genai as provider,\n)\n'
+  }, /grouped.py: Python hosted model SDK import/);
+  assert.match(r.stderr, /multiline.py: Python hosted model SDK import/);
+});
+
+test('root and application local-only dependency configuration remains allowed', t => {
+  const r = fixture(t, {
+    '.env': 'V6_LOCAL_MODEL=DeepSeek-R1-Distill-Qwen-7B',
+    'requirements.txt': 'numpy>=1.0\n',
+    'V6_BO/Pipfile': '[packages]\nnumpy = "*"\n',
+    'streamlit_readonly/uv.lock': '[[package]]\nname = "numpy"\n',
+    'package-lock.json': '{"packages":{"node_modules/example/node_modules/qs":{"version":"1.0"}}}',
+    'V6_BO/src/local.py': 'import json, math\nfrom . import anthropic\n'
+  });
+  assert.equal(r.status, 0, r.stderr);
+});
