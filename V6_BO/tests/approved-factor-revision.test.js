@@ -46,9 +46,12 @@ test('missing, public-permission or symlink archive identity denies cache reuse'
 test('production cache factory passes the main private archive and existing center configuration identity',()=>{
  const source=fs.readFileSync(path.resolve(__dirname,'../server.js'),'utf8');const start=source.indexOf('function approvedFactorCache(){'),end=source.indexOf('\nfunction centerEvidenceRuntime(){',start);assert.ok(start>=0&&end>start);
  const original=source.slice(start,end);let captured,identityInput;
- const sandbox={_approvedFactorCache:null,require(id){assert.equal(id,'./src/server/approved-factor-cache');return {createApprovedFactorCache:opts=>{captured=opts;return {};},approvedFactorInputRevision:opts=>{identityInput=opts;return 'revision-token';}};},
+ const sandbox={_approvedFactorCache:null,require(id){
+  if(id==='./src/research/shortline-notice-scheduler')return {noticeAuthorityVersion:()=>47};
+  assert.equal(id,'./src/server/approved-factor-cache');return {createApprovedFactorCache:opts=>{captured=opts;return {};},approvedFactorInputRevision:opts=>{identityInput=opts;return 'revision-token';}};},
   isReplica:()=>false,researchPrimary:()=>true,centerEvidenceEnabled:()=>true,marketDisplaySession:()=>{},paperAuthorityCalendar:{},shortlineResearchDir:()=>'/private/main',path,__dirname:'/application'};
  vm.runInNewContext(original+'\napprovedFactorCache();',sandbox);assert.equal(typeof captured.inputRevision,'function');assert.equal(captured.inputRevision(),'revision-token');assert.equal(identityInput.archiveRoot,'/private/main');assert.equal(identityInput.configFile,path.join('/application','config','intelligence-center.json'));
+ assert.equal(captured.getAuthorityVersion(),47,'reuse the original role revocation version');
 });
 test('an injected revision change invalidates the cached result and permits a fresh background read',async()=>{
  let revision='first',calls=0;const cache=createApprovedFactorCache({clock:()=>now,isPrimary:()=>true,enabled:()=>true,session:()=>({day:'20261123',minute:600}),calendar:{isOpen:d=>[day,prior].includes(d)},inputRevision:()=>revision,
