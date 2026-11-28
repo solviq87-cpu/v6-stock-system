@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APPS = ("V6_BO/", "V6_WEB/", "ashare-strategy-lab/", "streamlit_readonly/", "scripts/")
 EXCLUDED = {"docs", "history", "integration", "tests", "node_modules", "vendor", "dist", "archive", "archives", "third_party"}
 CODE = {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".py"}
-TEXT = CODE | {".json", ".html", ".htm", ".yml", ".yaml", ".toml", ".sh", ".ps1", ".cmd", ".bat"}
+TEXT = CODE | {".json", ".html", ".htm", ".css", ".yml", ".yaml", ".toml", ".sh", ".bash", ".ps1", ".cmd", ".bat"}
 WEIGHTS = {".safetensors", ".onnx", ".pt", ".pth", ".pkl", ".joblib", ".gguf"}
 REQ = re.compile(r"(?:requirements|constraints)(?:[-_.][\w.-]+)?\.txt", re.I)
 NAME = re.compile(r"(?:@[a-zA-Z0-9_.-]+/)?[a-zA-Z0-9_.-]+\Z")
@@ -37,15 +37,18 @@ def git(root, *args):
 
 def eligible(path):
     p = PurePosixPath(path)
-    return ((path == "package.json" or path.startswith(APPS) or path.startswith(".github/workflows/"))
+    root_config = len(p.parts) == 1 and (kind(path) == "manifest" or p.name in {"Dockerfile", "Procfile", ".env"}
+                                        or p.name.startswith(".env.") or p.suffix.lower() in WEIGHTS)
+    return ((root_config or path.startswith(APPS) or path.startswith(".github/workflows/"))
             and not EXCLUDED.intersection(p.parts[:-1]))
 
 
 def test_code(path):
     p = PurePosixPath(path)
+    test_name = (p.name.startswith(("_test_", "test_")) or p.stem.endswith((".test", ".spec", "_test")))
     return (path.startswith(APPS) and not (EXCLUDED - {"tests"}).intersection(p.parts[:-1])
-            and ("tests" in p.parts[:-1] or p.name.startswith("_test_"))
-            and p.suffix.lower() in CODE - {".py"})
+            and ({"tests", "__tests__"}.intersection(p.parts[:-1]) or test_name)
+            and p.suffix.lower() in CODE)
 
 
 def requirement_name(path):
