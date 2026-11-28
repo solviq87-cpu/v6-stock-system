@@ -15,7 +15,7 @@
     "F04.6"
   ],
   "readOnly": true,
-  "noOfficialTaskStatusChange": true,
+  "noOfficialTaskStatusChange": false,
   "noCodeChange": true,
   "sourceFiles": [
     {
@@ -105,5 +105,8 @@
   "originalRelatedDisjointTotals": [
     69,
     46
-  ]
+  ],
+  "originalReadOnlyReviewCompletedBeforeLedgerEdit": true,
+  "officialLedgerUpdatedAfterReview": true,
+  "valueAuthorizationSiteColumnsPreserved": true
 }
