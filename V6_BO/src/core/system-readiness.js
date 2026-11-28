@@ -206,19 +206,19 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
   instanceRole:replica?'replica':'primary',components,dependencies,runtimeTrace,selfCheck:buildSelfCheck(components),readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
 }
 function projectMarketPublication(trace,hooks){
- const base={scope:'retained-original-sibling-spans-only',endToEndCertified:false,rankingChangeCertified:false,externalMarketChangeAt:null,realRerankLatencyMs:null};
+ const base={scope:'retained-original-pool-acquisition-publication-spans-only',endToEndCertified:false,rankingChangeCertified:false,externalMarketChangeAt:null,realRerankLatencyMs:null};
  const raw=trace?.marketPublicationTiming;
- if(raw===undefined)return {...base,status:'not-observed',marketSpans:null,candidateSpans:null,pairedSamples:null,unpairedCandidateSpans:null,p50Ms:null,p95Ms:null};
- const m=hooks.find(x=>x.stage==='market.snapshot'),c=hooks.find(x=>x.stage==='candidate.publish');
+ if(raw===undefined||raw?.scope==='retained-original-sibling-spans-only')return {...base,status:'not-observed',marketSpans:null,candidateSpans:null,pairedSamples:null,unpairedCandidateSpans:null,p50Ms:null,p95Ms:null};
+ const m=hooks.find(x=>x.stage==='market.universe'),c=hooks.find(x=>x.stage==='candidate.publish');
  const count=n=>Number.isSafeInteger(n)&&n>=0&&n<=1024;
- const ms=n=>Number.isSafeInteger(n)&&n>=0&&n<=8e15;
- const valid=trace?.scope==='this-process-observed-stages'&&raw?.scope===base.scope&&
+ const ms=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=8e15;
+ const valid=trace?.scope==='this-process-observed-stages'&&raw?.scope===base.scope&&raw.clockBasis==='local-monotonic'&&
   [raw.marketSpans,raw.candidateSpans,raw.pairedSamples,raw.unpairedCandidateSpans].every(count)&&
   raw.marketSpans===m?.samples&&raw.candidateSpans===c?.samples&&raw.pairedSamples<=m.completed&&raw.pairedSamples<=c.completed&&
   raw.pairedSamples+raw.unpairedCandidateSpans===raw.candidateSpans&&
   (raw.pairedSamples?ms(raw.p50Ms)&&ms(raw.p95Ms)&&raw.p50Ms<=raw.p95Ms:raw.p50Ms===null&&raw.p95Ms===null);
  if(!valid)return {...base,status:'invalid-evidence',marketSpans:null,candidateSpans:null,pairedSamples:null,unpairedCandidateSpans:null,p50Ms:null,p95Ms:null};
- return {...base,status:raw.pairedSamples?'observed':'not-observed',clockBasis:'local-wall-receipt-times',
+ return {...base,status:raw.pairedSamples?'observed':'not-observed',clockBasis:'local-monotonic',
   marketSpans:raw.marketSpans,candidateSpans:raw.candidateSpans,pairedSamples:raw.pairedSamples,
   unpairedCandidateSpans:raw.unpairedCandidateSpans,p50Ms:raw.p50Ms,p95Ms:raw.p95Ms};
 }

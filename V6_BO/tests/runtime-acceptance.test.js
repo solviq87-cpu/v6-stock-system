@@ -360,3 +360,29 @@ test('H12 isolated collection never enters qualified maintenance workload',async
  assert.equal(report.maintenanceWorkload.attemptSamples,0);assert.equal(report.maintenanceWorkload.observedCollectionWallMs,null);
  assert.equal(report.maintenanceWorkload.costMinor,null);assert.ok(report.maintenanceWorkload.verifiedJournalBytes>0);
 });
+
+test('H05 complete session slots with a failed qualified collection cannot recommend a tighter response target',async t=>{
+ const f=fixture(t);
+ // Preserve the complete 48 five-minute coverage slots plus one failed minute.
+ for(const day of days.slice(0,5)){
+  for(const [h,start,end]of [[9,30,60],[10,0,60],[11,0,30],[13,0,60],[14,0,60]]){
+   for(let m=start;m<end;m+=5){
+    f.setNow(at(day,h,m));assert.equal((await f.ops.tick()).recorded,true);
+    if(day===days[0]&&h===9&&m===30){
+     const badAt=at(day,9,31);f.setNow(badAt);
+     f.setQuotes([{code:'600001',source:'provider',price:10,quoteAt:badAt-16000,receivedAt:badAt}]);
+     const bad=await f.ops.tick();assert.equal(bad.recorded,true);assert.equal(bad.liveEligible,false);
+     f.setQuotes(null);
+    }
+   }
+  }
+ }
+ f.setNow(at(days[4],16,0));
+ const r=await f.ops.report(),d=r.days[0];
+ assert.equal(r.completeObservationDays,5);assert.equal(d.completeObservation,true);
+ assert.equal(d.attemptSamples,49);assert.equal(d.collectionBaseline.qualifiedCollectionSamples,48);
+ assert.equal(d.collectionBaseline.comparableLocalSample,false);
+ assert.equal(r.responseObjective.status,'pending-comparable-local-measurement');
+ assert.equal(r.responseObjective.proposedReviewTargetMs,null);assert.equal(r.responseObjective.securityPopulationIdentityCertified,false);
+ assert.equal(r.maintenanceWorkload.attemptSamples,241);
+});

@@ -170,11 +170,32 @@ test('H05 legacy elapsed worker receipts keep their original durations',()=>{
  });assert.equal(t.read().spans.find(x=>x.stage==='factor.worker-execute').durationMs,1);
 });
 
-test('H05 local market-to-candidate publication requires one complete sibling pair and parent',()=>{
+test('H05 actual cold pool universe-to-candidate publication requires one complete sibling pair and parent',()=>{
  let now=1000;const t=createRuntimeTrace({clock:()=>now,monotonic:()=>now});
- t.sync('task.tick',()=>{t.sync('market.snapshot',()=>{now+=3;});now+=5;t.sync('candidate.publish',()=>{now+=7;});});
+ t.sync('task.pool',()=>{t.sync('market.universe',()=>{now+=3;});now+=5;t.sync('candidate.publish',()=>{now+=7;});});
  let r=t.summary().marketPublicationTiming;assert.equal(r.pairedSamples,1);assert.equal(r.p95Ms,12);assert.equal(r.realRerankLatencyMs,null);
- t.sync('task.pool',()=>{t.sync('market.snapshot',()=>{now++;});t.sync('market.snapshot',()=>{now++;});t.sync('candidate.publish',()=>{now++;});});
+ t.sync('task.pool',()=>{t.sync('market.universe',()=>{now++;});t.sync('market.universe',()=>{now++;});t.sync('candidate.publish',()=>{now++;});});
  r=t.summary().marketPublicationTiming;assert.equal(r.pairedSamples,1);assert.equal(r.unpairedCandidateSpans,1);
+ t.sync('task.pool',()=>t.sync('candidate.publish',()=>{now++;}));
+ t.sync('task.tick',()=>{t.sync('market.snapshot',()=>{now++;});t.sync('candidate.publish',()=>{now++;});});
  t.sync('candidate.publish',()=>{now++;});assert.equal(t.summary().marketPublicationTiming.pairedSamples,1);
+});
+
+test('H05 pool publication elapsed time ignores a forward wall-clock jump and rejects regressed monotonic time',()=>{
+ let wall=100000,mono=0;const t=createRuntimeTrace({clock:()=>wall,monotonic:()=>mono});
+ t.sync('task.pool',()=>{
+  t.sync('market.universe',()=>{wall+=3;mono+=3;});
+  wall+=3600000;mono+=5;
+  t.sync('candidate.publish',()=>{wall+=7;mono+=7;});
+ });
+ let s=t.summary();assert.equal(s.marketPublicationTiming.p95Ms,12);assert.equal(s.marketPublicationTiming.clockBasis,'local-monotonic');
+ assert.doesNotMatch(JSON.stringify(t.read()),/localTimes|monotonicStartedAt|monotonicFinishedAt/);
+ t.sync('task.pool',()=>{
+  t.sync('market.universe',()=>{wall+=10;mono+=10;});
+  wall+=1;mono-=5;t.sync('candidate.publish',()=>{wall+=5;mono+=5;});
+ });
+ assert.equal(t.summary().marketPublicationTiming.pairedSamples,1);
+ const evicted=createRuntimeTrace({capacity:2,clock:()=>wall,monotonic:()=>mono});
+ evicted.sync('task.pool',()=>{evicted.sync('market.universe',()=>{wall++;mono++;});evicted.sync('candidate.publish',()=>{wall++;mono++;});});
+ assert.equal(evicted.summary().marketPublicationTiming.pairedSamples,0);
 });

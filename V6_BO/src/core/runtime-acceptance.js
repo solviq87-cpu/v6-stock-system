@@ -282,16 +282,18 @@ function summarizeRuntimeResources(attempts){
   adjacentUptimeRegressions:uptimeRegressions,continuousProcessCertified:false,memoryLeakCertified:false,
   hostResourceBudgetCertified:false,sampleTimeBasis:'recorded-collector-metric-not-independent-resource-clock'};
 }
-function collectionBaseline(attempts,latencies){
+function collectionBaseline(attempts,latencies,liveSet,criteria){
  const capacity=attempts.map(r=>r.metrics?.system?.collectorCapacity),population=attempts.map(r=>r.metrics?.market?.expectedSymbols);
  const host=capacity.filter(v=>Number.isSafeInteger(v?.logicalCpus)&&v.logicalCpus>0&&Number.isSafeInteger(v.availableBytes)&&v.availableBytes>=0);
  const cpus=[...new Set(host.map(x=>x.logicalCpus))];
  const expected=population.filter(n=>Number.isSafeInteger(n)&&n>0),sizes=[...new Set(expected)];
  const total=latencies.reduce((a,b)=>a+b,0);
- return {timedSamples:latencies.length,observedCollectionWallMs:latencies.length&&Number.isFinite(total)?total:null,
+ const qualified=attempts.filter(row=>liveSet.has(row)&&row.metrics.market.collectionSuccess===1&&
+  typeof row.metrics.market.freshCoverage==='number'&&row.metrics.market.freshCoverage>=criteria.minimumFreshCoverage).length;
+ return {qualifiedCollectionSamples:qualified,timedSamples:latencies.length,observedCollectionWallMs:latencies.length&&Number.isFinite(total)?total:null,
   hostSamples:host.length,logicalCpus:cpus.length===1?cpus[0]:null,minAvailableBytes:host.length?Math.min(...host.map(x=>x.availableBytes)):null,
   expectedSymbolSamples:expected.length,expectedSymbols:sizes.length===1?sizes[0]:null,
-  comparableLocalSample:attempts.length>0&&latencies.length===attempts.length&&host.length===attempts.length&&
+  comparableLocalSample:attempts.length>0&&qualified===attempts.length&&latencies.length===attempts.length&&host.length===attempts.length&&
    cpus.length===1&&expected.length===attempts.length&&sizes.length===1};
 }
 function summarizeDay(day, rows, now, criteria) {
@@ -372,7 +374,7 @@ function summarizeDay(day, rows, now, criteria) {
     samples:rows.length,liveSamples:live.length,attemptSamples:attempts.length,excludedSamples:rows.length-live.length,slots:slots.size,morningSlots:morning,afternoonSlots:afternoon,
     completeObservation:ended && fullCoverage,sourceShas,criteriaHashes:profileHashes,calendarVersions,
     firstObservedAt:rows[0]?.observedAt || null,lastObservedAt:rows.at(-1)?.observedAt || null,
-    collectionP95Ms:p95,collectionBaseline:collectionBaseline(attempts,latencies),collectionTiming:{attemptSamples:attempts.length,timedSamples:latencies.length,missingSamples:attempts.length-latencies.length},resourceObservation:summarizeRuntimeResources(attempts),minimumFreshCoverage:attempts.length&&attempts.every(r=>r.metrics.market.freshCoverage!=null)?Math.min(...attempts.map(r=>r.metrics.market.freshCoverage)):null,
+    collectionP95Ms:p95,collectionBaseline:collectionBaseline(attempts,latencies,liveSet,criteria),collectionTiming:{attemptSamples:attempts.length,timedSamples:latencies.length,missingSamples:attempts.length-latencies.length},resourceObservation:summarizeRuntimeResources(attempts),minimumFreshCoverage:attempts.length&&attempts.every(r=>r.metrics.market.freshCoverage!=null)?Math.min(...attempts.map(r=>r.metrics.market.freshCoverage)):null,
     unknown,failures:[...new Set(failures)],latest,latestLive,
     heldMonitorCoverage:{scope:'original-monitor-held-symbols-v1',attemptedMinutes:attempts.length,observedMinutes:knownHeld.length,
       missingMinutes:attempts.length-knownHeld.length,observedExpectedSymbolMinutes:heldExpected,observedFreshSymbolMinutes:heldFresh,
@@ -593,7 +595,7 @@ function createRuntimeAcceptance({root,appRoot=path.resolve(__dirname,'../..'),c
      proposedReviewTargetMs:comparableBaseline&&worst>0&&worst<=profile.maximumCollectionP95Ms?
       Math.min(profile.maximumCollectionP95Ms,Math.max(100,Math.ceil(worst*1.25/100)*100)):null,
      proposalMethod:'worst-daily-p95-plus-25-percent-rounded-up-100ms-capped-by-existing-criterion',
-     criteriaChanged:false,hostIdentityCertified:false,externalEndToEndCertified:false};
+     criteriaChanged:false,hostIdentityCertified:false,securityPopulationIdentityCertified:false,externalEndToEndCertified:false};
     const measured=days.filter(d=>d.collectionBaseline.observedCollectionWallMs!==null),wall=measured.reduce((n,d)=>n+d.collectionBaseline.observedCollectionWallMs,0);
     const maintenanceWorkload={scope:'qualified-local-collector-attempts-and-verified-journal-bytes-only',
      attemptSamples:days.reduce((n,d)=>n+d.attemptSamples,0),timedSamples:days.reduce((n,d)=>n+d.collectionBaseline.timedSamples,0),

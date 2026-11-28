@@ -111,33 +111,42 @@ function projectRuntimeIssues(trace,now,hooks){
 }
 // Retained original sibling spans are a local processing observation, never
 // a timestamp for an external market change or proof of a ranking change.
-function summarizeMarketPublication(rows){
+function summarizeMarketPublication(rows,localTimes){
  const groups=new Map(),parents=new Map();let candidateSpans=0,marketSpans=0;
  for(const row of rows){
   parents.set(row.spanId,row);
-  if(row.stage!=='market.snapshot'&&row.stage!=='candidate.publish')continue;
-  if(row.stage==='market.snapshot')marketSpans++;else candidateSpans++;
+  if(row.stage!=='market.universe'&&row.stage!=='candidate.publish')continue;
+  if(row.stage==='market.universe')marketSpans++;else candidateSpans++;
   const key=JSON.stringify([row.traceId,row.parentSpanId]);
   let g=groups.get(key);if(!g){g={market:[],candidate:[]};groups.set(key,g);}
-  g[row.stage==='market.snapshot'?'market':'candidate'].push(row);
+  g[row.stage==='market.universe'?'market':'candidate'].push(row);
  }
  const delays=[];
  const completed=row=>row?.status==='completed'&&row.timing!=='sum-of-actual-calls'&&
   validIssueTime(row.startedAt)&&validIssueTime(row.finishedAt)&&row.finishedAt>=row.startedAt;
+ const timing=row=>{
+  const v=localTimes.get(row);
+  return v&&Number.isFinite(v.started)&&Number.isFinite(v.finished)&&v.started>=0&&v.finished>=v.started?v:null;
+ };
  for(const g of groups.values()){
   if(g.market.length!==1||g.candidate.length!==1)continue;
   const m=g.market[0],c=g.candidate[0],parent=parents.get(m.parentSpanId);
-  if(!parent||!['task.tick','task.pool'].includes(parent.stage)||parent.traceId!==m.traceId||
+  // The actual rebuildPool cold acquisition uses market.universe. The
+  // periodic task.tick market.snapshot does not publish a candidate pool.
+  if(!parent||parent.stage!=='task.pool'||parent.traceId!==m.traceId||
     !completed(parent)||!completed(m)||!completed(c)||parent.startedAt>m.startedAt||
     m.finishedAt>c.startedAt||c.finishedAt>parent.finishedAt)continue;
-  delays.push(c.finishedAt-m.finishedAt);
+  const mt=timing(m),ct=timing(c),pt=timing(parent);
+  if(!mt||!ct||!pt||pt.started>mt.started||mt.finished>ct.started||ct.finished>pt.finished)continue;
+  const delta=Math.round((ct.finished-mt.finished)*100)/100;
+  if(Number.isFinite(delta)&&delta>=0&&delta<=8e15)delays.push(delta);
  }
  delays.sort((a,b)=>a-b);
- return {scope:'retained-original-sibling-spans-only',marketSpans,candidateSpans,pairedSamples:delays.length,
+ return {scope:'retained-original-pool-acquisition-publication-spans-only',marketSpans,candidateSpans,pairedSamples:delays.length,
   unpairedCandidateSpans:candidateSpans-delays.length,
   p50Ms:delays.length?delays[Math.ceil(delays.length*.5)-1]:null,
   p95Ms:delays.length?delays[Math.ceil(delays.length*.95)-1]:null,
-  clockBasis:'local-wall-receipt-times',externalMarketChangeAt:null,realRerankLatencyMs:null,
+  clockBasis:'local-monotonic',externalMarketChangeAt:null,realRerankLatencyMs:null,
   endToEndCertified:false,rankingChangeCertified:false};
 }
 const HASH=/^[a-f0-9]{64}$/;
@@ -161,7 +170,7 @@ function metadata(input){
 function createRuntimeTrace({capacity=256,maxActive=64,clock=Date.now,monotonic=()=>performance.now()}={}){
  const limit=Number.isSafeInteger(capacity)?Math.max(1,Math.min(1024,capacity)):256;
  const activeLimit=Number.isSafeInteger(maxActive)?Math.max(1,Math.min(128,maxActive)):64;
- const storage=new AsyncLocalStorage(),issued=new WeakSet(),associations=new WeakMap(),controls=new WeakMap(),received=new WeakSet(),active=new Map(),rows=[];
+ const storage=new AsyncLocalStorage(),issued=new WeakSet(),associations=new WeakMap(),controls=new WeakMap(),received=new WeakSet(),active=new Map(),rows=[],localTimes=new WeakMap();
  let dropped=0,evicted=0;
  const stamp=()=>{const n=safeCall(clock,null);return Number.isSafeInteger(n)&&n>0?n:null;};
  const mono=()=>{const n=safeCall(monotonic,null);return Number.isFinite(n)?n:null;};
@@ -191,7 +200,8 @@ function createRuntimeTrace({capacity=256,maxActive=64,clock=Date.now,monotonic=
    fail(error){let code=null;safeCall(()=>{code=(Array.isArray(error?.reasonCodes)?error.reasonCodes:[]).slice(0,20).find(value=>CODES.has(value))||(CODES.has(error?.code)?error.code:null);},null);
     handle.mark(code?'blocked':'failed',code||'STAGE_FAILED');},
    end(status,code){if(ended)return null;if(status)handle.mark(status,code);ended=true;active.delete(context.spanId);
-    const duration=calls?measured:elapsed(started,mono()),value={...row,finishedAt:stamp(),durationMs:Number.isFinite(duration)?Math.round(duration*100)/100:null,status:outcome,reasonCode,...(calls?{calls,timing:'sum-of-actual-calls'}:{})};
+    const finished=calls?null:mono(),duration=calls?measured:elapsed(started,finished),value={...row,finishedAt:stamp(),durationMs:Number.isFinite(duration)?Math.round(duration*100)/100:null,status:outcome,reasonCode,...(calls?{calls,timing:'sum-of-actual-calls'}:{})};
+    if(!calls)localTimes.set(value,{started,finished});
     rows.push(value);if(rows.length>limit){rows.shift();evicted++;}return clone(value);},
    measure(fn){const start=mono();calls++;try{return handle.run(fn);}catch(error){safeCall(()=>handle.fail(error),null);throw error;}finally{
     const d=elapsed(start,mono());measured=d===null||calls>1&&measured===null?null:(measured??0)+d;
@@ -253,7 +263,7 @@ function createRuntimeTrace({capacity=256,maxActive=64,clock=Date.now,monotonic=
    p50Ms:times.length?times[Math.ceil(times.length*.5)-1]:null,p95Ms:times.length?times[Math.ceil(times.length*.95)-1]:null};};
   const timingBreakdown=[...byHook].map(([stage,v])=>({stage,elapsedSpan:describeTiming(v.elapsedSamples,v.elapsed),
    sumOfActualCalls:describeTiming(v.batchSamples,v.batch)}));
-  return {...read({recent:0}),observedSpanCount:rows.length,stages,hooks,timingBreakdown,marketPublicationTiming:summarizeMarketPublication(rows),diagnosticIssues:{schemaVersion:1,groups:[...diagnosticGroups.values()].map(row=>({...row}))},coverage:'only executed hooks; unobserved stages are not inferred'};
+  return {...read({recent:0}),observedSpanCount:rows.length,stages,hooks,timingBreakdown,marketPublicationTiming:summarizeMarketPublication(rows,localTimes),diagnosticIssues:{schemaVersion:1,groups:[...diagnosticGroups.values()].map(row=>({...row}))},coverage:'only executed hooks; unobserved stages are not inferred'};
  }
  // Only internal workerData may carry this small envelope. Main-thread callers
  // cannot restore a JSON/client context; same-process resume requires issuance.

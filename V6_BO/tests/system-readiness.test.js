@@ -159,9 +159,11 @@ test('H09 impossible worker occupancy is unknown; full slots do not certify host
 test('H05 readiness only exposes reconciled local market-to-publication samples',()=>{
  const {createRuntimeTrace}=require('../src/core/runtime-trace');let at=now-1000;
  const t=createRuntimeTrace({clock:()=>at,monotonic:()=>at});
- t.sync('task.tick',()=>{t.sync('market.snapshot',()=>{at+=3;});at+=5;t.sync('candidate.publish',()=>{at+=7;});});
+ t.sync('task.pool',()=>{t.sync('market.universe',()=>{at+=3;});at+=5;t.sync('candidate.publish',()=>{at+=7;});});
  const s=t.summary(),get=value=>buildSystemReadiness({now,trace:value}).runtimeTrace.marketPublicationTiming;
  assert.equal(get(s).pairedSamples,1);assert.equal(get(s).p95Ms,12);assert.equal(get(s).realRerankLatencyMs,null);
  const bad=structuredClone(s);bad.marketPublicationTiming.pairedSamples=5;assert.equal(get(bad).status,'invalid-evidence');
  const old={...s};delete old.marketPublicationTiming;assert.equal(get(old).status,'not-observed');
+ const legacy={...s,marketPublicationTiming:{...s.marketPublicationTiming,scope:'retained-original-sibling-spans-only'}};assert.equal(get(legacy).status,'not-observed');
+ const wrongClock=structuredClone(s);wrongClock.marketPublicationTiming.clockBasis='local-wall-receipt-times';assert.equal(get(wrongClock).status,'invalid-evidence');
 });
