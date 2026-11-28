@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "deploy/windows-host/verify-offline-dependencies.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts/verify-offline-dependencies.py"
 SPEC = importlib.util.spec_from_file_location("offline_kit", SCRIPT)
 KIT = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(KIT)

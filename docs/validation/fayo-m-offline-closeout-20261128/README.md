@@ -20,7 +20,7 @@
 核验命令：
 
 ```bash
-python3 V6_BO/deploy/windows-host/verify-offline-dependencies.py \
+python3 V6_BO/scripts/verify-offline-dependencies.py \
   --kit /path/to/kit --source /path/to/source \
   --expect-manifest-sha256 4640c25c7ef7227dfcf3fc6e39536a0704c6e6aec9bee3d28b21040b8c882bd6 \
   --require-compatible
@@ -37,3 +37,5 @@ python3 V6_BO/deploy/windows-host/verify-offline-dependencies.py \
 回退只涉及本次工具/文档/测试，保留原#616候选和原始三组代码。未合dev、未部署、未启用外部服务，不回退账户/账本/研究数据卷。
 
 新增映射行后，实际版本绑定检查发现原筛选范围仍止于上一行；保留23f56cd失败回执，已只扩展原筛选到A1:K139，未改验收状态或放宽校验。修后精确绑定及最终回归另验。
+
+2a17e86的正式Windows打包因工具误置于受限控制目录而失败（run46163967634，job141037269129）。按原安全规则将纯核验工具移动至既有scripts目录，控制目录类型限制不变；失败日志保留于补充交付，当前版本重新打包及CI另验。
