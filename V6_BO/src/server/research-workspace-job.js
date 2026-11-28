@@ -3,6 +3,7 @@
 const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads');
 const workerBudget=require('./worker-admission-budget');
 const observation=require('./worker-runtime-trace');
+const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
 // Desktop/mobile can open the same private archive concurrently. Share only
 // identical reads. One private edit can wait behind a hydration read or
 // foreground notification poll; its revision is still checked in the worker.
@@ -26,14 +27,19 @@ function diagnosticFailure(error){
  return {ok:false,httpStatus:422,error:diagnosticMessages.has(error?.message)?error.message:'研究诊断输入或私有档案校验失败，原记录保留'};
 }
 function runWorkspaceJob(payload,{authorize}={}){
+ const authority=noticeAuthorityVersion();
+ const sameAuthority=()=>authority===noticeAuthorityVersion();
+ const boundAuthorize=()=>{try{return sameAuthority()&&typeof authorize==='function'&&authorize()===true&&sameAuthority();}catch{return false;}};
+ const revoked=()=>({ok:false,httpStatus:403,error:'原实例角色已撤销，本次研究结果不再用于当前请求，已存档案保留'});
  const readOnly=!payload.input&&['shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research'].includes(payload.action);
  const edit=payload.action==='shortline'&&Boolean(payload.input)||['intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
- const key=readOnly?epoch+'/'+JSON.stringify(payload):null;
+ const key=readOnly?authority+'/'+epoch+'/'+JSON.stringify(payload):null;
  if(key&&reads.has(key))return reads.get(key);
  const canQueueEdit=edit&&!waitingEdit&&reads.size>0;
  if(tail&&(readOnly?reads.size>=2:!canQueueEdit))return busy();
  if(edit){waitingEdit=true;epoch++;}
- const task=(tail||Promise.resolve()).then(()=>runWorker(payload,authorize)).finally(()=>{
+ const task=(tail||Promise.resolve()).then(()=>sameAuthority()?runWorker(payload,boundAuthorize):revoked())
+ .then(result=>sameAuthority()?result:revoked()).finally(()=>{
   if(key)reads.delete(key);
   if(edit)waitingEdit=false;
   if(tail===task)tail=null;
