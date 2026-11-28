@@ -1,6 +1,6 @@
 'use strict';
 const crypto=require('node:crypto');
-const valid=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+const {isAShareCalendarDate:valid}=require('./a-share-calendar');
 function createTradingCalendar(data){
   if(!data||data.schemaVersion!==1||!['SSE','SZSE','BSE'].includes(data.exchange)||typeof data.source!=='string'||!data.source.trim()||!valid(data.from)||!valid(data.to)||data.from>data.to||!Array.isArray(data.sessions)||data.sessions.length>40000)throw Error('交易日历格式无效');
   const days=new Map();

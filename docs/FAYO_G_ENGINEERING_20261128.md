@@ -79,3 +79,13 @@ Node22.16.0，原文件逐blob核对。TAP原5项与新增4项，修前6/9、修
 Node22.16.0/Python3.13.5/Git2.47.3隔离真实Git测试：python3 -m py_compile scripts/audit-engineering-inventory.py；node --check V6_BO/tests/engineering-inventory.test.js；node --test V6_BO/tests/engineering-inventory.test.js，5/5，0失败、0取消、0跳过。覆盖历史SHA不受脏文件/后续提交影响、重复/相对引用、lock差异/完整性/脚本/许可缺口、Python声明/模型文件/脱敏、不可读与超限。两个已测blob预期44954a2ec716a3d08530eecd20c7e9e062888b6a / e64af8ac1b23bffce139478ef64f58fdd10454fd。
 
 运行（有完整本地Git对象的环境）：python3 scripts/audit-engineering-inventory.py --ref HEAD。若使用明确历史SHA传40位/64位完整ID；报告绑定该SHA，不可冒充其他版本。当前本环境无法克隆完整仓库，尚未在完整工程实际运行此工具；需要以真实输出逐一消除未解释的重复、契约、依赖和外部访问缺口。不删业务代码、不改UI/发布/账户/交易，不新增第三方依赖，不宣称剩余任务开发已全部完成。新提交继续原PR #614、正式CI；回退仅撤销两个新增工程文件及本批交接记录。
+
+
+## 2026-11-28 第五批：公共日期契约去重与异常时间整改
+
+G01.4—7、G02.3—4定向实施，不调整已记录的验收颜色。检查同名文件发现CLI与core、前端与后台分别承担调用和业务职责的候选，不能因同名删除；原市场数据导入调用historical-validation已严格校验asOf，未误判该项为缺陷。本次只修改下述三个精确源文件；原父blob同时与F统一候选#612一致，合并仍由总管协调。
+
+- 原 a-share-calendar.js 接受null/布尔/可强制转换对象为市场时间，极大合法JS Date可能输出非YYYY-MM-DD或抛出未结构化异常。复用新增的isAShareCalendarDate及公共UTC+8/四位年份边界；保留原数字（显式0亦非未知）、Date及既有字符串输入，拒绝不可能的日期标签和越界日期。日K完成度返回原invalid-clock/untrusted-observation状态，不改变15:10研究时点门禁。
+- market-snapshot-quote-time.js 复用公共日期转换、日期标签校验、偏移及有效时钟上限，拒绝非四位年时钟；报价原时点、接收证据、跨日、90秒研究阈值与canTrade=false不变。trading-calendar.js 复用相同日期标签校验，交易所日历来源及完整覆盖规则不变。未把日历转换、日K完成度、报价研究资格合并为交易授权。其他历史日期校验、非显式时区字符串调用兼容性、全部消费者和语义重复还需审查。
+- 三原始blob按Git hash-object精确复刻：de3cf5148e6694ba72770800a779f6099052acb9 / 1eb14423cf3a0e997bcd1e72a1fa8d19e0939a42 / f3e2cf0f549d743346e5f4b54ef9ce3cc8c062ce。Node22.16.0 本地 node --check 三个模块通过；新增 calendar-contract-reuse.test.js 组合测试修前1/4、修后4/4，零失败零取消零跳过。覆盖缺失/布尔/对象、超范围时钟、闰日/非法日期、北京时间跨日/15:10/报价时效不混用；新源及测试blob预期444b9366a92caf265ce473bac4595861bd161fe6、3c2fb60180798db99f5a25dd4043239f13ff7226、840e6f3061ffed3ca80e4e38dab46b92c450dcf5、5ce19572b9b3a266d2edd7d6e18c992b206d7459。
+- 命令 node --test V6_BO/tests/calendar-contract-reuse.test.js。现有跨模块全量回归由原CI继续，完整仓库尚未在本地克隆。未删任何已有测试或业务功能，不改UI、账户、模型批准、实盘权限、发布或CI。回退可单独撤销三个日期模块局部补丁及新增测试，不影响历史数据。保留前批工具和记录。
