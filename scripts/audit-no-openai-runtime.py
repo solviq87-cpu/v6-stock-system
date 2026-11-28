@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ast
+import os
 import re
 import stat
 import subprocess
@@ -101,6 +102,10 @@ FORBIDDEN_PATTERNS.extend([
      "third-party telemetry package dependency"),
     (re.compile(r"\bsendBeacon\s*\(\s*['\"`](?:https?:)?//", re.I), "unreviewed absolute browser beacon"),
 ])
+FORBIDDEN_PATTERNS.extend([
+    (re.compile(r"['\"]npm:" + CLOUD_SDK + r"@", re.I), "hosted model npm alias"),
+    (re.compile(r"['\"]npm:" + TELEMETRY_SDK + r"@", re.I), "third-party telemetry npm alias"),
+])
 TELEMETRY_REQUIREMENT = re.compile(r"^\s*" + TELEMETRY_SDK + r"(?=\s*(?:\[|[<>=!~;@#]|$))", re.I)
 TELEMETRY_TOML = re.compile(r"['\"]" + TELEMETRY_SDK + r"(?=\s*(?:\[|[<>=!~;@]|['\"]))|^\s*" + TELEMETRY_SDK + r"\s*=", re.I | re.M)
 REQUIREMENTS_NAME = re.compile(r"(?:requirements|constraints)(?:[-_.][\w.-]+)?\.txt", re.I)
@@ -112,9 +117,13 @@ def manifest_indicators(path: str, text: str) -> list[str]:
     name = Path(path).name.lower()
     findings = []
     if REQUIREMENTS_NAME.fullmatch(name):
-        if any(REQUIREMENT_SDK.match(line) for line in text.splitlines()):
+        # Python distribution names treat runs of dot, underscore and hyphen alike.
+        requirements = [re.sub(r"[-_.]+", "-", m.group(1).lower()) + m.group(2)
+                        for line in text.splitlines()
+                        if (m := re.match(r"^\s*([a-zA-Z0-9_.-]+)(.*)$", line))]
+        if any(REQUIREMENT_SDK.match(line) for line in requirements):
             findings.append("hosted model Python requirement")
-        if any(TELEMETRY_REQUIREMENT.match(line) for line in text.splitlines()):
+        if any(TELEMETRY_REQUIREMENT.match(line) for line in requirements):
             findings.append("third-party telemetry Python requirement")
     if name in {"pyproject.toml", "pipfile", "poetry.lock", "uv.lock"}:
         if TOML_SDK.search(text):
@@ -214,9 +223,17 @@ def remote_page_assets(path, text):
 
 
 def tracked_files() -> list[str]:
+    # Bind the checked file set to this physical repository, not inherited Git overrides.
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env.update(GIT_NO_REPLACE_OBJECTS="1", GIT_NO_LAZY_FETCH="1")
+    git_root = subprocess.check_output(
+        ["git", "rev-parse", "--show-toplevel"], cwd=ROOT, env=env, text=True,
+        stderr=subprocess.DEVNULL, timeout=30,
+    ).rstrip("\r\n")
+    if Path(git_root).resolve() != ROOT:
+        raise ValueError("audit must run against its actual Git root")
     output = subprocess.check_output(
-        ["git", "ls-files", "-z"],
-        cwd=ROOT,
+        ["git", "ls-files", "-z"], cwd=ROOT, env=env, timeout=30,
     )
     return [item.decode("utf-8") for item in output.split(b"\0") if item]
 
@@ -231,7 +248,7 @@ def is_runtime_scope(path: str) -> bool:
     name = Path(path).name.lower()
     configuration = (name in {"dockerfile", "procfile", ".env", "package-lock.json", "npm-shrinkwrap.json",
                               "pyproject.toml", "pipfile", "pipfile.lock", "poetry.lock", "uv.lock"}
-                     or name.startswith(".env.") or REQUIREMENTS_NAME.fullmatch(name) is not None)
+                     or name.startswith((".env.", "dockerfile.", "procfile.")) or REQUIREMENTS_NAME.fullmatch(name) is not None)
     if "/" not in path and configuration:
         return True
     if path.startswith(APP_PREFIXES) or path in {"scripts/resume-context.js", "scripts/check-github-workflows.sh"}:
@@ -241,7 +258,12 @@ def is_runtime_scope(path: str) -> bool:
 
 def main() -> int:
     violations: list[str] = []
-    files = tracked_files()
+    try:
+        files = tracked_files()
+    except (OSError, UnicodeError, ValueError, subprocess.SubprocessError):
+        print("Runtime audit cannot establish the tracked Git file set.", file=sys.stderr)
+        return 1
+    checked = 0
 
     for path in files:
         lowered = path.lower()
@@ -258,10 +280,11 @@ def main() -> int:
                     or not full.resolve().is_relative_to(ROOT)):
                 raise OSError("runtime path is not a regular in-repository file")
             text = full.read_text(encoding="utf-8")
-        except (UnicodeDecodeError, OSError):
+        except (UnicodeDecodeError, OSError, RuntimeError):
             violations.append(f"{path}: runtime file could not be safely inspected")
             continue
 
+        checked += 1
         if remote_page_assets(path, text):
             violations.append(f"{path}: external page resource")
         for pattern, label in FORBIDDEN_PATTERNS:
@@ -270,6 +293,8 @@ def main() -> int:
         for label in manifest_indicators(path, text) + python_import_indicators(path, text):
             violations.append(f"{path}: {label}")
 
+    if not checked:
+        violations.append("no tracked runtime files were successfully checked")
     if violations:
         print("Forbidden hosted-model/third-party telemetry runtime indicator, external page resource or unreadable runtime file detected:", file=sys.stderr)
         for item in sorted(set(violations)):
@@ -277,7 +302,7 @@ def main() -> int:
         return 1
 
     print(
-        "PASS: no configured hosted-model/third-party telemetry runtime indicators or external page resources found in inspected files. "
+        f"PASS: checked {checked} tracked runtime files; no configured hosted-model/third-party telemetry indicators or external page resources found. "
         "Static scan only; not proof of all runtime network behavior."
     )
     return 0
