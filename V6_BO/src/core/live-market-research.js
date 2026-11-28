@@ -3,6 +3,7 @@
 const {fetchEastmoneySnapshot}=require('./eastmoney-market-snapshot');
 const {analyzeMarketBreadth,summarizeRecentStructure}=require('./market-breadth');
 const {classifyObservedMarket}=require('./observed-market-regime');
+const {researchInstant,assessObservedTiming}=require('./observed-market-timing');
 const {joinObservedCandidates}=require('./live-candidate-bridge');
 const {assessCandidateEvidence}=require('./research-risk-gate');
 const {auditSnapshotQuoteTimes}=require('./market-snapshot-quote-time');
@@ -13,30 +14,47 @@ const {createTurnoverCrowding}=require('./turnover-crowding');
 const liveCrowding=createTurnoverCrowding();
 const {createDormantActivityReview}=require('./dormant-activity-review');
 const liveActivity=createDormantActivityReview();
-async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date.now(),scores,scoreSource,scoreDate,minCoverage=0.8,candidates=[],sectorMembership,expansionTracker,crowdingTracker,activityTracker}={}){
- const snapshot=await fetchSnapshot({now,clock:Date.now});
- const options={asOf:now,minCoverage};
- const breadth=analyzeMarketBreadth(snapshot,options);
+async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date.now(),scores,scoreSource,scoreDate,minCoverage=0.8,candidates=[],sectorMembership,expansionTracker,crowdingTracker,activityTracker,clock}={}){
+ // The payload cannot advance the decision clock. Physical fetches use the
+ // system clock; replay readers stay frozen unless an explicit clock is supplied.
+ const sampleClock=clock??(fetchSnapshot===fetchEastmoneySnapshot?Date.now:()=>now);
+ if(typeof sampleClock!=='function'||!Number.isSafeInteger(now)||researchInstant(now)===null)
+  throw Error('市场研究采样时钟无效');
+ const snapshot=await fetchSnapshot({now,clock:sampleClock});
+ const decisionAt=sampleClock();
+ if(!Number.isSafeInteger(decisionAt)||researchInstant(decisionAt)===null||decisionAt<now)
+  throw Error('市场研究决策时钟无效或倒退');
+ const options={asOf:decisionAt,minCoverage};
+ const snapshotTiming=assessObservedTiming(snapshot,{},decisionAt);
+ const blockedCapture=snapshotTiming.status==='blocked';
+ const unavailable=mode=>({mode,status:'unknown',reason:snapshotTiming.reason,canTrade:false,canNotify:false});
+ const observedBreadth=analyzeMarketBreadth(snapshot,options);
+ const breadth=blockedCapture?{...observedBreadth,usable:false,decisionUsable:false,reason:snapshotTiming.reason}:observedBreadth;
  const regime=breadth.usable&&scores!==undefined
   ?classifyObservedMarket(snapshot,{...options,scores,scoreSource,scoreDate})
   :{usable:false,reason:breadth.usable?'未提交独立市场评分，暂不判定市场环境':breadth.reason,regime:null,weights:null};
- const completedAt=Date.parse(snapshot.retrievedAt||'');
- const timingClock=Number.isSafeInteger(completedAt)&&completedAt>0?completedAt:now;
+ const timingClock=decisionAt;
  const candidateIntersection=joinObservedCandidates(snapshot,breadth,candidates,{asOf:timingClock});
  const quoteTimeAudit=auditSnapshotQuoteTimes(snapshot,{asOf:timingClock});
  const sectorBreadth=sectorMembership===undefined?undefined:
-  bridgeExistingMarketSector(snapshot,sectorMembership,{asOf:timingClock});
- const crowdingAsOf=fetchSnapshot===fetchEastmoneySnapshot?Date.now():timingClock;
- const turnoverCrowding=(crowdingTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveCrowding:createTurnoverCrowding())).observe(snapshot,{asOf:crowdingAsOf,membership:sectorMembership});
- const dormantActivity=(activityTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveActivity:createDormantActivityReview())).observe(snapshot,turnoverCrowding,{asOf:crowdingAsOf});
+  blockedCapture?unavailable('existing-market-sector-research'):bridgeExistingMarketSector(snapshot,sectorMembership,{asOf:timingClock});
+ const turnoverCrowding=blockedCapture?unavailable('same-slot-turnover-hhi-v1'):
+  (crowdingTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveCrowding:createTurnoverCrowding())).observe(snapshot,{asOf:timingClock,membership:sectorMembership});
+ const dormantActivity=blockedCapture?unavailable('fixed-slot-dormant-activity-v1'):
+  (activityTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveActivity:createDormantActivityReview())).observe(snapshot,turnoverCrowding,{asOf:timingClock});
  return {verifiedLive:false,rankingModified:false,
   snapshotMetadata:{date:snapshot.date,source:snapshot.source,verifiedLive:false,startedAt:snapshot.startedAt,retrievedAt:snapshot.retrievedAt,samplingDurationMs:snapshot.samplingDurationMs,
    universeSize:snapshot.universeSize,pages:snapshot.pages,
    sourceCoverage:snapshot.sourceCoverage??null,warning:snapshot.warning},
-  breadth,regime,candidateIntersection,quoteTimeAudit,
-  recentStructure:summarizeRecentStructure(snapshot,minCoverage),
+  breadth,regime,candidateIntersection,quoteTimeAudit,snapshotTiming,
+  // An inadmissible capture contributes zero accepted rows; retain the
+  // original null metrics and coverage schema used by both existing clients.
+  recentStructure:blockedCapture?
+   {...summarizeRecentStructure({...snapshot,stocks:[]},minCoverage),reason:snapshotTiming.reason}:
+   summarizeRecentStructure(snapshot,minCoverage),
   // Injected/replay readers never update the process-wide live baseline.
-  marketExpansion:(expansionTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveExpansion:createRecentMarketExpansion()))
+  marketExpansion:blockedCapture?unavailable('adjacent-same-sample-expansion-v1'):
+   (expansionTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveExpansion:createRecentMarketExpansion()))
    .observe(snapshot,Math.max(0.8,minCoverage)),
   turnoverCrowding:{...turnoverCrowding,dormantActivity},
   ...(sectorBreadth===undefined?{}:{sectorBreadth}),
