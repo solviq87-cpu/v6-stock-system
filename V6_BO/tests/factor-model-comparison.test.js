@@ -166,3 +166,19 @@ test('tiny true IC values remain positive-day observations even if rounded for d
  assert.equal(r.originalGatePassed,false);
  assert.equal(r.canTrade,false);
 });
+
+test('H06 precision comparison reuses native trained numeric model and never changes the original',()=>{
+ const numeric=require('../public/nova/shortline/numeric-factors'),{compareNumericPrecision}=require('../src/core/factor-model-comparison');
+ const definitions={a:{factorCode:'a',unit:'score'}};
+ const train=Array.from({length:24},(_,i)=>({id:'train-'+i,pnl:i/7,date:'2026-06-01',labelKnownAt:1000,
+  numericFactors:{values:{a:i+.123456789},definitions,signalDay:'2026-06-01',settlementKnownAt:1000}}));
+ const model=numeric.fitNumericModel(train,{dictionaryVersion:'fixture',trainCutoff:1000}),before=JSON.stringify(model);
+ assert.equal(numeric.validModel(model),true);
+ const vectors=[1,2,3,4].map((n,i)=>({id:'hold-'+i,day:'2026-06-02',vector:{values:{a:n+.123456789},definitions}}));
+ const r=compareNumericPrecision({model,vectors});assert.equal(r.status,'compared-unverified');assert.equal(r.comparedVectors,4);
+ assert.equal(r.float32ParameterBytes*2,r.originalParameterBytes);assert.equal(r.rankingComparedDays,1);assert.ok(r.maxAbsoluteScoreError>=0);
+ assert.equal(r.productionWeightsChanged,false);assert.equal(r.holdoutCertified,false);assert.equal(r.financialPerformanceCertified,false);assert.equal(JSON.stringify(model),before);
+ const partial=compareNumericPrecision({model,vectors:[...vectors,{id:'missing',day:'2026-06-02',vector:{values:{},definitions}}]});
+ assert.equal(partial.status,'partial-comparison');assert.equal(partial.missingVectors,1);assert.equal(partial.rankingComparedDays,0);
+ assert.throws(()=>compareNumericPrecision({model,vectors:[vectors[0],vectors[0]]}),/invalid-vector/);
+});

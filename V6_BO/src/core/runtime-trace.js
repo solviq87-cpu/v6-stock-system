@@ -109,6 +109,37 @@ function projectRuntimeIssues(trace,now,hooks){
   if((used.get(JSON.stringify([stage,outcome]))||0)!==hook[outcome])return result('invalid-evidence');
  return result(groups.length?'observed':samples?'no-classified-issues-in-retained-window':'not-observed',groups);
 }
+// Retained original sibling spans are a local processing observation, never
+// a timestamp for an external market change or proof of a ranking change.
+function summarizeMarketPublication(rows){
+ const groups=new Map(),parents=new Map();let candidateSpans=0,marketSpans=0;
+ for(const row of rows){
+  parents.set(row.spanId,row);
+  if(row.stage!=='market.snapshot'&&row.stage!=='candidate.publish')continue;
+  if(row.stage==='market.snapshot')marketSpans++;else candidateSpans++;
+  const key=JSON.stringify([row.traceId,row.parentSpanId]);
+  let g=groups.get(key);if(!g){g={market:[],candidate:[]};groups.set(key,g);}
+  g[row.stage==='market.snapshot'?'market':'candidate'].push(row);
+ }
+ const delays=[];
+ const completed=row=>row?.status==='completed'&&row.timing!=='sum-of-actual-calls'&&
+  validIssueTime(row.startedAt)&&validIssueTime(row.finishedAt)&&row.finishedAt>=row.startedAt;
+ for(const g of groups.values()){
+  if(g.market.length!==1||g.candidate.length!==1)continue;
+  const m=g.market[0],c=g.candidate[0],parent=parents.get(m.parentSpanId);
+  if(!parent||!['task.tick','task.pool'].includes(parent.stage)||parent.traceId!==m.traceId||
+    !completed(parent)||!completed(m)||!completed(c)||parent.startedAt>m.startedAt||
+    m.finishedAt>c.startedAt||c.finishedAt>parent.finishedAt)continue;
+  delays.push(c.finishedAt-m.finishedAt);
+ }
+ delays.sort((a,b)=>a-b);
+ return {scope:'retained-original-sibling-spans-only',marketSpans,candidateSpans,pairedSamples:delays.length,
+  unpairedCandidateSpans:candidateSpans-delays.length,
+  p50Ms:delays.length?delays[Math.ceil(delays.length*.5)-1]:null,
+  p95Ms:delays.length?delays[Math.ceil(delays.length*.95)-1]:null,
+  clockBasis:'local-wall-receipt-times',externalMarketChangeAt:null,realRerankLatencyMs:null,
+  endToEndCertified:false,rankingChangeCertified:false};
+}
 const HASH=/^[a-f0-9]{64}$/;
 const ID=/^[a-f0-9]{32}$/;
 const digest=value=>crypto.createHash('sha256').update(value).digest('hex');
@@ -222,7 +253,7 @@ function createRuntimeTrace({capacity=256,maxActive=64,clock=Date.now,monotonic=
    p50Ms:times.length?times[Math.ceil(times.length*.5)-1]:null,p95Ms:times.length?times[Math.ceil(times.length*.95)-1]:null};};
   const timingBreakdown=[...byHook].map(([stage,v])=>({stage,elapsedSpan:describeTiming(v.elapsedSamples,v.elapsed),
    sumOfActualCalls:describeTiming(v.batchSamples,v.batch)}));
-  return {...read({recent:0}),observedSpanCount:rows.length,stages,hooks,timingBreakdown,diagnosticIssues:{schemaVersion:1,groups:[...diagnosticGroups.values()].map(row=>({...row}))},coverage:'only executed hooks; unobserved stages are not inferred'};
+  return {...read({recent:0}),observedSpanCount:rows.length,stages,hooks,timingBreakdown,marketPublicationTiming:summarizeMarketPublication(rows),diagnosticIssues:{schemaVersion:1,groups:[...diagnosticGroups.values()].map(row=>({...row}))},coverage:'only executed hooks; unobserved stages are not inferred'};
  }
  // Only internal workerData may carry this small envelope. Main-thread callers
  // cannot restore a JSON/client context; same-process resume requires issuance.

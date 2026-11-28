@@ -169,3 +169,12 @@ test('H05 legacy elapsed worker receipts keep their original durations',()=>{
   const {p,root}=h05Receipt(t);assert.equal(t.importWorkerReceipt(p,{version:1,spans:[root]},root.stage),true);
  });assert.equal(t.read().spans.find(x=>x.stage==='factor.worker-execute').durationMs,1);
 });
+
+test('H05 local market-to-candidate publication requires one complete sibling pair and parent',()=>{
+ let now=1000;const t=createRuntimeTrace({clock:()=>now,monotonic:()=>now});
+ t.sync('task.tick',()=>{t.sync('market.snapshot',()=>{now+=3;});now+=5;t.sync('candidate.publish',()=>{now+=7;});});
+ let r=t.summary().marketPublicationTiming;assert.equal(r.pairedSamples,1);assert.equal(r.p95Ms,12);assert.equal(r.realRerankLatencyMs,null);
+ t.sync('task.pool',()=>{t.sync('market.snapshot',()=>{now++;});t.sync('market.snapshot',()=>{now++;});t.sync('candidate.publish',()=>{now++;});});
+ r=t.summary().marketPublicationTiming;assert.equal(r.pairedSamples,1);assert.equal(r.unpairedCandidateSpans,1);
+ t.sync('candidate.publish',()=>{now++;});assert.equal(t.summary().marketPublicationTiming.pairedSamples,1);
+});

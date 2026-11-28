@@ -2,7 +2,7 @@
 
 // Runtime observations are written only by the existing server's collector.
 // There is intentionally no import/backfill method or caller-supplied day/time.
-const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
+const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), os = require('node:os');
 const {performance} = require('node:perf_hooks');
 const {withAccountLock} = require('./account-process-lock');
 const {aShareCalendarDate} = require('./a-share-calendar');
@@ -187,6 +187,16 @@ function normalizeHeldMonitor(value,now){
     expectedSymbols,requestedSymbols,freshSymbols,conflictingSymbols,verifiedExternal:false};
 }
 
+// Bounded, local observation only. This is not a process reservation or a
+// benchmark of hardware. Never infer GPU, CPU utilization or electricity cost.
+function sampleCollectorCapacity(){
+ try{
+  const cpus=os.availableParallelism(),hostFree=os.freemem(),available=typeof process.availableMemory==='function'?process.availableMemory():null;
+  if(!Number.isSafeInteger(cpus)||cpus<1||!Number.isSafeInteger(hostFree)||hostFree<0||
+     !Number.isSafeInteger(available)||available<0)return null;
+  return {logicalCpus:cpus,availableBytes:Math.min(hostFree,available)};
+ }catch{return null;}
+}
 function normalizeMetrics(input, now, collectionMs) {
   const m = input?.market || {}, supplied=Array.isArray(m.quotes)?m.quotes:[],quotes=supplied.slice(0,10000),unique=new Map();
   const inputHash=crypto.createHash('sha256').update('fayo-runtime-quote-input-v1\n');
@@ -252,7 +262,7 @@ function normalizeMetrics(input, now, collectionMs) {
     strategy:{matureSamples:count(s.matureSamples), netReturnPct:number(s.netReturnPct), maxDrawdownPct:number(s.maxDrawdownPct), calibrationError:number(s.calibrationError)},
     clients:{desktopVersion:version(c.desktopVersion),mobileVersion:version(c.mobileVersion),apiVersion:version(c.apiVersion),
       permissionsConsistent:truth(c.permissionsConsistent),featuresConsistent:truth(c.featuresConsistent)},
-    system:{collectionMs:Number.isFinite(collectionMs)&&collectionMs>=0&&Number.isFinite(collectionMs*100)?Math.round(collectionMs*100)/100:null, rssBytes:process.memoryUsage().rss, uptimeSeconds:Math.round(process.uptime())}};
+    system:{collectionMs:Number.isFinite(collectionMs)&&collectionMs>=0&&Number.isFinite(collectionMs*100)?Math.round(collectionMs*100)/100:null, rssBytes:process.memoryUsage().rss, uptimeSeconds:Math.round(process.uptime()),collectorCapacity:sampleCollectorCapacity()}};
 }
 
 // Only use already-recorded qualified attempts. RSS range and uptime rollback
@@ -271,6 +281,18 @@ function summarizeRuntimeResources(attempts){
   missingRssSamples:attempts.length-rssSamples,minRssBytes,maxRssBytes,lastRssBytes,uptimeSamples,
   adjacentUptimeRegressions:uptimeRegressions,continuousProcessCertified:false,memoryLeakCertified:false,
   hostResourceBudgetCertified:false,sampleTimeBasis:'recorded-collector-metric-not-independent-resource-clock'};
+}
+function collectionBaseline(attempts,latencies){
+ const capacity=attempts.map(r=>r.metrics?.system?.collectorCapacity),population=attempts.map(r=>r.metrics?.market?.expectedSymbols);
+ const host=capacity.filter(v=>Number.isSafeInteger(v?.logicalCpus)&&v.logicalCpus>0&&Number.isSafeInteger(v.availableBytes)&&v.availableBytes>=0);
+ const cpus=[...new Set(host.map(x=>x.logicalCpus))];
+ const expected=population.filter(n=>Number.isSafeInteger(n)&&n>0),sizes=[...new Set(expected)];
+ const total=latencies.reduce((a,b)=>a+b,0);
+ return {timedSamples:latencies.length,observedCollectionWallMs:latencies.length&&Number.isFinite(total)?total:null,
+  hostSamples:host.length,logicalCpus:cpus.length===1?cpus[0]:null,minAvailableBytes:host.length?Math.min(...host.map(x=>x.availableBytes)):null,
+  expectedSymbolSamples:expected.length,expectedSymbols:sizes.length===1?sizes[0]:null,
+  comparableLocalSample:attempts.length>0&&latencies.length===attempts.length&&host.length===attempts.length&&
+   cpus.length===1&&expected.length===attempts.length&&sizes.length===1};
 }
 function summarizeDay(day, rows, now, criteria) {
   // Older records remain intact, but a prior boolean without the now-required
@@ -350,7 +372,7 @@ function summarizeDay(day, rows, now, criteria) {
     samples:rows.length,liveSamples:live.length,attemptSamples:attempts.length,excludedSamples:rows.length-live.length,slots:slots.size,morningSlots:morning,afternoonSlots:afternoon,
     completeObservation:ended && fullCoverage,sourceShas,criteriaHashes:profileHashes,calendarVersions,
     firstObservedAt:rows[0]?.observedAt || null,lastObservedAt:rows.at(-1)?.observedAt || null,
-    collectionP95Ms:p95,collectionTiming:{attemptSamples:attempts.length,timedSamples:latencies.length,missingSamples:attempts.length-latencies.length},resourceObservation:summarizeRuntimeResources(attempts),minimumFreshCoverage:attempts.length&&attempts.every(r=>r.metrics.market.freshCoverage!=null)?Math.min(...attempts.map(r=>r.metrics.market.freshCoverage)):null,
+    collectionP95Ms:p95,collectionBaseline:collectionBaseline(attempts,latencies),collectionTiming:{attemptSamples:attempts.length,timedSamples:latencies.length,missingSamples:attempts.length-latencies.length},resourceObservation:summarizeRuntimeResources(attempts),minimumFreshCoverage:attempts.length&&attempts.every(r=>r.metrics.market.freshCoverage!=null)?Math.min(...attempts.map(r=>r.metrics.market.freshCoverage)):null,
     unknown,failures:[...new Set(failures)],latest,latestLive,
     heldMonitorCoverage:{scope:'original-monitor-held-symbols-v1',attemptedMinutes:attempts.length,observedMinutes:knownHeld.length,
       missingMinutes:attempts.length-knownHeld.length,observedExpectedSymbolMinutes:heldExpected,observedFreshSymbolMinutes:heldFresh,
@@ -552,6 +574,33 @@ function createRuntimeAcceptance({root,appRoot=path.resolve(__dirname,'../..'),c
         windowReached:reached,status:!reached?'pending-real-observation':blockers.length?'evidence-or-remediation-required':'ready-for-independent-review',
         passed:false,blockers:[...new Set(blockers)],from:window[0]?.day||null,to:window.at(-1)?.day||null};
     });
+    // Compare only the last five complete days with one exact source, criteria,
+    // calendar, observed CPU count and expected symbol population. The original
+    // configured criterion remains authoritative; no dynamic gate change.
+    const baseline=completed.slice(-5),same=values=>new Set(values).size===1;
+    const comparableBaseline=baseline.length===5&&windowCoverageConfirmed===true&&baseline.every(d=>d.completeObservation&&
+     d.collectionBaseline.comparableLocalSample&&d.criteriaHashes.length===1&&d.criteriaHashes[0]===profileHash&&d.sourceShas.length===1&&
+     typeof d.collectionP95Ms==='number'&&Number.isFinite(d.collectionP95Ms))&&
+     same(baseline.map(d=>d.sourceShas[0]))&&same(baseline.map(d=>d.collectionBaseline.logicalCpus))&&
+     same(baseline.map(d=>d.collectionBaseline.expectedSymbols));
+    const worst=comparableBaseline?Math.max(...baseline.map(d=>d.collectionP95Ms)):null;
+    const responseObjective={scope:'five-comparable-local-collector-days',status:!comparableBaseline?'pending-comparable-local-measurement':
+     worst>profile.maximumCollectionP95Ms?'remediation-required':'ready-for-target-review',
+     comparableDays:comparableBaseline?5:0,configuredCollectionP95Ms:profile.maximumCollectionP95Ms,worstObservedDailyP95Ms:worst,
+     logicalCpus:comparableBaseline?baseline[0].collectionBaseline.logicalCpus:null,
+     expectedSymbols:comparableBaseline?baseline[0].collectionBaseline.expectedSymbols:null,
+     minAvailableBytes:comparableBaseline?Math.min(...baseline.map(d=>d.collectionBaseline.minAvailableBytes)):null,
+     proposedReviewTargetMs:comparableBaseline&&worst>0&&worst<=profile.maximumCollectionP95Ms?
+      Math.min(profile.maximumCollectionP95Ms,Math.max(100,Math.ceil(worst*1.25/100)*100)):null,
+     proposalMethod:'worst-daily-p95-plus-25-percent-rounded-up-100ms-capped-by-existing-criterion',
+     criteriaChanged:false,hostIdentityCertified:false,externalEndToEndCertified:false};
+    const measured=days.filter(d=>d.collectionBaseline.observedCollectionWallMs!==null),wall=measured.reduce((n,d)=>n+d.collectionBaseline.observedCollectionWallMs,0);
+    const maintenanceWorkload={scope:'qualified-local-collector-attempts-and-verified-journal-bytes-only',
+     attemptSamples:days.reduce((n,d)=>n+d.attemptSamples,0),timedSamples:days.reduce((n,d)=>n+d.collectionBaseline.timedSamples,0),
+     observedCollectionWallMs:measured.length&&Number.isFinite(wall)?wall:null,
+     verifiedJournalBytes:journalStorage.totalBytes,costMinor:null,currency:null,
+     monetaryCostEvidence:'unknown',missingCostEvidence:['electricity-meter-and-tariff','hosting-invoices','authorized-data-invoices','operator-time-and-rate'],
+     totalCpuTimeCertified:false,totalMaintenanceCostCertified:false};
     const segments=[];
     for(const d of days)for(const sha of d.sourceShas){let s=segments.find(x=>x.sourceSha===sha);if(!s){s={sourceSha:sha,firstDay:d.day,lastDay:d.day,observedDays:0};segments.push(s);}s.lastDay=d.day;s.observedDays++;}
     return {schemaVersion:1,task:78,generatedAt:new Date(now).toISOString(),kind:'real-runtime-acceptance',criteria:{...profile},criteriaHash:profileHash,
@@ -561,7 +610,7 @@ function createRuntimeAcceptance({root,appRoot=path.resolve(__dirname,'../..'),c
         restriction:cal.runtimeEligible?null:'calendar-not-runtime-eligible'},
       observedTradingDays:days.filter(d=>d.liveSamples>0).length,completeObservationDays:completed.filter(d=>d.completeObservation).length,
       elapsedTradingDays:completed.length,elapsedTradingDaysComplete:windowCoverageConfirmed,missingTradingDays:completed.filter(d=>d.status==='missing').map(d=>d.day),
-      isolatedOrUnverifiedDays:names.filter(d=>!byDay.get(d).liveSamples),excludedDayEvidence:names.filter(d=>!byDay.get(d).liveSamples).map(d=>byDay.get(d)),days,stages,versionSegments:segments,journalStorage,
+      isolatedOrUnverifiedDays:names.filter(d=>!byDay.get(d).liveSamples),excludedDayEvidence:names.filter(d=>!byDay.get(d).liveSamples).map(d=>byDay.get(d)),days,stages,versionSegments:segments,journalStorage,responseObjective,maintenanceWorkload,
       tasks:buildUnifiedTaskStatus(taskEvidence),businessRecordsMutated:false,longTermAccepted:false,
       distinctions:{warning:'observation only',queued:'not delivery',delivered:'receipt required',intent:'not an order',submittedOrder:'not a fill',confirmedFill:'original execution evidence only'},
       limitations:['Local records are not external clock or source attestations.','Elapsed time and perturbation stability do not establish strategy profitability.','Historical imports and synthetic runs never add live observation days.']};

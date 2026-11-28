@@ -342,3 +342,21 @@ test('H12 isolated snapshots can occupy journal bytes but never earn qualified r
  assert.equal(report.observedTradingDays,0);assert.equal(report.excludedDayEvidence[0].resourceObservation.rssSamples,0);
  assert.equal(report.excludedDayEvidence[0].resourceObservation.minRssBytes,null);assert.ok(report.journalStorage.totalBytes>0);
 });
+
+test('H05/H12 local collection baseline and maintenance workload use the original journal, not invented costs',async t=>{
+ const f=fixture(t);assert.equal((await f.ops.tick()).recorded,true);
+ f.setNow(at(days[0],9,31));assert.equal((await f.ops.tick()).recorded,true);
+ const file=path.join(f.root,days[0]+'.jsonl'),before=fs.readFileSync(file);
+ const report=await f.ops.report(),d=report.days[0],m=report.maintenanceWorkload;
+ assert.equal(d.collectionBaseline.timedSamples,2);assert.equal(m.attemptSamples,2);assert.equal(m.timedSamples,2);
+ assert.equal(m.observedCollectionWallMs,d.collectionBaseline.observedCollectionWallMs);
+ assert.equal(m.verifiedJournalBytes,before.length);assert.equal(m.costMinor,null);assert.equal(m.totalMaintenanceCostCertified,false);
+ assert.equal(report.responseObjective.status,'pending-comparable-local-measurement');
+ assert.equal(report.responseObjective.proposedReviewTargetMs,null);assert.equal(report.responseObjective.criteriaChanged,false);
+ assert.deepEqual(fs.readFileSync(file),before);
+});
+test('H12 isolated collection never enters qualified maintenance workload',async t=>{
+ const f=fixture(t);f.setMode('isolated');await f.ops.tick();const report=await f.ops.report();
+ assert.equal(report.maintenanceWorkload.attemptSamples,0);assert.equal(report.maintenanceWorkload.observedCollectionWallMs,null);
+ assert.equal(report.maintenanceWorkload.costMinor,null);assert.ok(report.maintenanceWorkload.verifiedJournalBytes>0);
+});

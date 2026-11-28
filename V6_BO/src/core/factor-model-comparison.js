@@ -110,4 +110,48 @@ function compareShadowVersions(days,ids,originalWeights,acceptedWeights,proposed
   proposedVsAccepted:{...relativeAccepted,fragility:pairedFragility(rawAcceptedDeltas)},
   originalGatePassed};
 }
-module.exports={compareShadowVersions};
+// Explicit offline numerical-parameter precision audit. The native numeric
+// scorer is reused for both copies; no production model, holdout or registry is
+// mutated. Float32 storage is a parameter representation, not measured RSS.
+function compareNumericPrecision({model,vectors}={}){
+ const numeric=require('../../public/nova/shortline/numeric-factors');
+ if(!numeric.validModel(model)||!Array.isArray(vectors)||vectors.length>1000||!vectors.length)throw Error('precision-audit-invalid-input');
+ const ids=new Set();
+ for(const row of vectors){
+  if(!row||typeof row.id!=='string'||!row.id||row.id.length>120||ids.has(row.id)||!date(row.day)||
+   !row.vector||typeof row.vector!=='object'||Array.isArray(row.vector))throw Error('precision-audit-invalid-vector');
+  ids.add(row.id);
+ }
+ const fields=[];
+ for(const p of model.parameters){fields.push(p.center,p.scale,p.residualScale,model.weights[p.factorId]);for(const v of p.projections)fields.push(v.coefficient);}
+ const originalBytes=Float64Array.from(fields).byteLength,packed=Float32Array.from(fields);
+ const base={scope:'declared-offline-numeric-factor-parameter-precision',originalFingerprint:model.fingerprint,
+  originalParameterBytes:originalBytes,float32ParameterBytes:packed.byteLength,parameterCount:fields.length,
+  suppliedVectors:vectors.length,productionWeightsChanged:false,canTrade:false,holdoutCertified:false,
+  financialPerformanceCertified:false,actualModelMemoryReductionCertified:false};
+ if([...packed].some(x=>!finite(x)))return {...base,status:'float32-overflow',comparedVectors:0};
+ const candidate=JSON.parse(JSON.stringify(model));let i=0;
+ for(const p of candidate.parameters){p.center=packed[i++];p.scale=packed[i++];p.residualScale=packed[i++];candidate.weights[p.factorId]=packed[i++];for(const v of p.projections)v.coefficient=packed[i++];}
+ const compressed=numeric.sealModel(candidate);
+ if(!numeric.validModel(compressed))return {...base,status:'float32-invalid-model',comparedVectors:0};
+ const groups=new Map();let paired=0,missing=0,maxError=0,totalError=0,signChanges=0;
+ for(const row of vectors){
+  const a=numeric.numericScore(model,row.vector).score,b=numeric.numericScore(compressed,row.vector).score;
+  const ok=finite(a)&&finite(b)&&finite(Math.abs(a-b));
+  let g=groups.get(row.day);if(!g){g=[];groups.set(row.day,g);}g.push({id:row.id,a,b,ok});
+  if(!ok){missing++;continue;}const error=Math.abs(a-b);
+  paired++;maxError=Math.max(maxError,error);totalError+=error;if(Math.sign(a)!==Math.sign(b))signChanges++;
+ }
+ let rankingComparedDays=0,rankChangedRows=0,incompleteRankingDays=0;
+ const ranks=(rows,field)=>{const sorted=[...rows].sort((a,b)=>b[field]-a[field]||a.id.localeCompare(b.id)),out=new Map();let rank=0;
+  for(let j=0;j<sorted.length;j++){if(j===0||sorted[j][field]!==sorted[j-1][field])rank=j+1;out.set(sorted[j].id,rank);}return out;};
+ for(const rows of groups.values()){
+  if(rows.length<2||rows.some(row=>!row.ok)){incompleteRankingDays++;continue;}
+  rankingComparedDays++;const a=ranks(rows,'a'),b=ranks(rows,'b');rankChangedRows+=rows.filter(row=>a.get(row.id)!==b.get(row.id)).length;
+ }
+ return {...base,status:!paired?'missing-comparable-vectors':missing?'partial-comparison':'compared-unverified',compressedFingerprint:compressed.fingerprint,
+  comparedVectors:paired,missingVectors:missing,maxAbsoluteScoreError:paired?maxError:null,
+  meanAbsoluteScoreError:paired&&finite(totalError)?totalError/paired:null,signChangedRows:signChanges,
+  rankingComparedDays,rankChangedRows,incompleteRankingDays,arithmetic:'native-js-double-with-float32-roundtripped-parameters'};
+}
+module.exports={compareShadowVersions,compareNumericPrecision};
