@@ -72,3 +72,34 @@ test('test consumers and duplicate symbol leads do not imply runtime hosts or de
   assert.ok(r.noLiteralIncomingCandidates.includes('V6_BO/src/b.js'));
   assert.ok(r.limitations.some(x=>x.includes('unreachable-code')));
 });
+
+
+test('root supply-chain manifests, shell and CSS dependencies are included in inventory',t=>{
+  const f=fixture(t,{'package.json':j({dependencies:{local:'1.0.0'}}),
+    'package-lock.json':j({lockfileVersion:3,packages:{'':{dependencies:{local:'1.0.0'}},'node_modules/local':{version:'1.0.0',license:'MIT',resolved:'https://registry.npmjs.org/local/-/local-1.0.0.tgz',integrity:'sha512-'+Buffer.alloc(64).toString('base64')}}}),
+    'requirements.txt':'numpy==1.0.0\n-r constraints.txt\n','constraints.txt':'scipy==1.0.0\n',
+    'uv.lock':'[[package]]\nname = "numpy"\n','Dockerfile':'FROM local/base\n',
+    'V6_BO/public/site.css':'body { background: url(https://asset.example/image.png); }',
+    'V6_BO/tools/check.bash':'curl https://source.example/status'});
+  const r=f.report(); const root=r.npm.find(x=>x.path==='package.json');
+  assert.equal(root.lockPath,'package-lock.json');
+  assert.equal(root.status,'lock-metadata-consistent');
+  assert.ok(r.pythonRequirements.find(x=>x.path==='requirements.txt').declarations[1].available);
+  assert.ok(r.otherManifestsManualReview.includes('uv.lock'));
+  assert.ok(r.literalHttpHosts.some(x=>x.host==='asset.example'));
+  assert.ok(r.literalHttpHosts.some(x=>x.host==='source.example'));
+});
+test('Python tests and colocated JS test files do not inflate runtime candidates or hosts',t=>{
+  const f=fixture(t,{'V6_BO/src/app.js':'module.exports=1;',
+    'V6_BO/src/app.spec.js':'require("./app"); fetch("https://spec.example/status");',
+    'V6_BO/src/__tests__/app.js':'require("../app"); fetch("https://suite.example/status");',
+    'V6_BO/tools/test_provider.py':'url="https://pyfixture.example/data"\n',
+    'streamlit_readonly/tests/provider.py':'url="https://pysuite.example/data"\n',
+    'V6_BO/tools/provider.py':'url="https://actual.example/data"\n'});
+  const r=f.report();
+  assert.ok(r.literalHttpHosts.some(x=>x.host==='actual.example'));
+  assert.ok(!r.literalHttpHosts.some(x=>['spec.example','suite.example','pyfixture.example','pysuite.example'].includes(x.host)));
+  assert.deepEqual(r.literalTestReferences.find(x=>x.target==='V6_BO/src/app.js').tests,
+    ['V6_BO/src/__tests__/app.js','V6_BO/src/app.spec.js']);
+  assert.ok(!r.noLiteralIncomingCandidates.some(p=>p.endsWith('app.spec.js')||p.endsWith('test_provider.py')));
+});
