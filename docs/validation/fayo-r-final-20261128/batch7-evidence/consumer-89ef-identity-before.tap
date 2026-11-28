@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: F28 existing private journal and deep module69 consume all four conditional calculations without account writes
+ok 1 - F28 existing private journal and deep module69 consume all four conditional calculations without account writes
+  ---
+  duration_ms: 125.433063
+  type: 'test'
+  ...
+# Subtest: F28 actual import receipt cannot be backdated by nested snapshot time or a late read
+ok 2 - F28 actual import receipt cannot be backdated by nested snapshot time or a late read
+  ---
+  duration_ms: 13.745084
+  type: 'test'
+  ...
+# Subtest: F28 mismatched provider, future snapshot and expired current declared usage never borrow a valid older result
+ok 3 - F28 mismatched provider, future snapshot and expired current declared usage never borrow a valid older result
+  ---
+  duration_ms: 31.425697
+  type: 'test'
+  ...
+# Subtest: F28 withdrawn and contradictory original revisions cannot resurrect prior imported calculations
+ok 4 - F28 withdrawn and contradictory original revisions cannot resurrect prior imported calculations
+  ---
+  duration_ms: 22.199684
+  type: 'test'
+  ...
+# Subtest: F28 stale or impossible source quotes retain original per-contract unknown and never become current risk
+ok 5 - F28 stale or impossible source quotes retain original per-contract unknown and never become current risk
+  ---
+  duration_ms: 8.080345
+  type: 'test'
+  ...
+# Subtest: F28 more than four active snapshots blocks the whole conditional batch rather than selecting advantageous reports
+ok 6 - F28 more than four active snapshots blocks the whole conditional batch rather than selecting advantageous reports
+  ---
+  duration_ms: 20.971069
+  type: 'test'
+  ...
+# Subtest: F28 normal empty research does not execute a derivative model or add a provider dependency
+ok 7 - F28 normal empty research does not execute a derivative model or add a provider dependency
+  ---
+  duration_ms: 0.53643
+  type: 'test'
+  ...
+# Subtest: F28 original editor authorization and idempotent journal request remain authoritative
+ok 8 - F28 original editor authorization and idempotent journal request remain authoritative
+  ---
+  duration_ms: 12.063306
+  type: 'test'
+  ...
+# Subtest: F28 same-named contracts retain underlying and dataset identity in every shallow consumer row
+not ok 9 - F28 same-named contracts retain underlying and dataset identity in every shallow consumer row
+  ---
+  duration_ms: 16.782719
+  type: 'test'
+  location: '/workspace/fayo-r-final/V6_BO/tests/fayo-r-derivative-consumer.test.js:57:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        [
+          'derivative-view-1',
+    +     undefined,
+    +     undefined
+    -     'CSI300',
+    -     'dataset-derivatives'
+        ],
+        [
+          'derivative-view-2',
+    +     undefined,
+    +     undefined
+    -     'SSE50',
+    -     'dataset-other'
+        ]
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'derivative-view-1'
+      1: 'CSI300'
+      2: 'dataset-derivatives'
+    1:
+      0: 'derivative-view-2'
+      1: 'SSE50'
+      2: 'dataset-other'
+  actual:
+    0:
+      0: 'derivative-view-1'
+    1:
+      0: 'derivative-view-2'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/fayo-r-final/V6_BO/tests/fayo-r-derivative-consumer.test.js:61:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 8
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 354.687582

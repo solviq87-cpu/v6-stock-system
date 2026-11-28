@@ -3,36 +3,64 @@
   "parentAssetModuleSha256": "b90a0df187247fa5a4058961fcc40316c964f736c5bf0059bbe97efc59ed430e",
   "parentMethod": "Compile entire original module at its original file identity and actual dependency paths; no extracted/reimplemented parent algorithms.",
   "consumerBefore": {
-    "tests": 8,
+    "tests": 9,
     "pass": 0,
-    "fail": 8
+    "fail": 9
   },
   "consumerAfter": {
-    "tests": 8,
-    "pass": 8,
+    "tests": 9,
+    "pass": 9,
     "fail": 0
   },
   "relatedFileSets": {
-    "first": 46,
-    "secondNonoverlapping": 83,
-    "total": 129,
-    "newEightAlreadyIncluded": true
+    "combinedDistinctFiles": 12,
+    "total": 130,
+    "newNineAlreadyIncluded": true
   },
   "syntheticDeclarationsOnly": true,
   "productionOrValueAccepted": false,
   "sourceAndTestSha256": {
-    "V6_BO/src/core/asset-transmission-review.js": "71e55a1e80faf7f3c7246eb5598480a91c3930a9cf9ff5dc29ebaafe7573b509",
+    "V6_BO/src/core/asset-transmission-review.js": "c04c3ce773a10f5809d00474783fb03a0c0b15af1a642fccc5d6cd62bb5c335c",
     "V6_BO/src/core/derivative-risk-research.js": "88f0c5121aa6b3d1e508131dca6c66f7cf7c1eeef5933d862ace9ae169cad1f0",
     "V6_BO/src/core/public-market-context.js": "f8cca8b1148c0636986446ef3af7c99c33af077c21aadadb58c0663ec5c02c27",
     "V6_BO/src/core/deep-research-workspace.js": "dedd62e87b510b256b24adf4dd3374ca9e12ecafdba55dfaf5d1556f66808fd1",
     "V6_BO/src/server/deep-research-http.js": "25c53719b91bbfd5f1f7ce34c6669fc6b4a18bdf81933ed2039cbb8dd79685c9",
     "V6_BO/src/server/research-workspace-job.js": "326e5c54dfc51c404a86d78551d424a3bbfd1d90813f9c53d5d38dcdbdc91508",
-    "V6_BO/public/nova/deep-research.js": "ccf169d91a06fc49eb00fb79e1cd351d1fcdd1129a0e72289e4ecfdbaf7f15a1",
+    "V6_BO/public/nova/deep-research.js": "02d00132bb0cc31cffe8847f0ac231f93d6b0e0585bfcd589486088c4d8c267c",
     "V6_BO/public/nova/event-research.mjs": "3133f55b18ef6aca58f8ffb50d5cc4fbf4757db681b75024c1dc9dd038b4b4c0",
     "V6_BO/public/nova/research.js": "24e03755664299f5e3cb2a49982a7b86a6b812ffba5f06d18ce67d62edbb17bb",
     "V6_BO/src/core/index-window-research.js": "227c9d71f0c28626514868e3147ef816ca13f19fa9c7a4ee7bb0d9016b853f00",
-    "V6_BO/tests/fayo-r-derivative-consumer.test.js": "d03ad3867f34b2f331180dd66c534e139e479a4ee3b391178379d8055e0826ec",
+    "V6_BO/tests/fayo-r-derivative-consumer.test.js": "d2bce02bd1f037fd2ce4fbbabdcfdc07f1397bca88d71b23e0cb866570888db0",
     "V6_BO/tests/fixtures/conditional-derivatives.js": "46aef858771b044f422f4dcca5ea4d503df3156f213af3990dc8c29232325bc5",
-    "V6_BO/scripts/fayo-deep-research-browser-check.js": "ca54b46cea79d34525324402df0a8c7b54d6dbdd10f326e45b2a0f6e634c4f5b"
+    "V6_BO/scripts/fayo-deep-research-browser-check.js": "cf071862edebf03e898f936ca303cf6ba5d6842736e8e3d6b9eafb4d74b7e7b6"
+  },
+  "historicalInitialEight": {
+    "head": "89ef10504fc1c7a8753f44b92f5d91ceb0da8f91",
+    "before": {
+      "tests": 8,
+      "pass": 0,
+      "fail": 8
+    },
+    "after": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0
+    },
+    "localNative": {
+      "tests": 8977,
+      "pass": 8977,
+      "fail": 0,
+      "skip": 0,
+      "cancel": 0
+    },
+    "notFinalStrongerTestEvidence": true
+  },
+  "intermediateIdentityProjectionGap": {
+    "head": "89ef10504fc1c7a8753f44b92f5d91ceb0da8f91",
+    "tests": 9,
+    "pass": 8,
+    "fail": 1,
+    "introducedDuringThisConsumerAdapter": true,
+    "fixedBeforeDevMerge": true
   }
 }

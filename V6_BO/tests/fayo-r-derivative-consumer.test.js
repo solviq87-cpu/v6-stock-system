@@ -54,3 +54,13 @@ test('F28 original editor authorization and idempotent journal request remain au
  const dir=root(t);assert.throws(()=>save(dir,row(),{authorize:()=>false}),/授权/);assert.equal(W.readDeepEvidence(dir).events.length,0);
  const first=save(dir,row()),repeat=save(dir,row(),{stamp:T+9000});assert.equal(repeat.hash,first.hash);assert.equal(projection(dir).snapshots[0].firstKnownAt,T+2000);assert.equal(W.readDeepEvidence(dir).events.length,1);
 });
+test('F28 same-named contracts retain underlying and dataset identity in every shallow consumer row',t=>{
+ const dir=root(t),a=row();save(dir,a);const b=row();b.id='derivative-view-2';
+ b.snapshot=JSON.parse(JSON.stringify(b.snapshot),(key,value)=>key==='underlyingId'?'SSE50':key==='datasetId'?'dataset-other':value);
+ save(dir,b,{revision:1,stamp:T+2200});const p=projection(dir);
+ assert.deepEqual(p.snapshots.map(r=>[r.id,r.underlyingId,r.datasetId]),[['derivative-view-1','CSI300','dataset-derivatives'],['derivative-view-2','SSE50','dataset-other']]);
+ for(const key of ['optionVolatilities','termStructure','skew','basis']){
+  assert.ok(p[key].some(r=>r.snapshotId==='derivative-view-1'&&r.underlyingId==='CSI300'&&r.datasetId==='dataset-derivatives'));
+  assert.ok(p[key].some(r=>r.snapshotId==='derivative-view-2'&&r.underlyingId==='SSE50'&&r.datasetId==='dataset-other'));
+ }
+});

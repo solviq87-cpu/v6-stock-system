@@ -88,14 +88,16 @@ function derivativeSnapshots(rows,asOf){
    time(p.scope?.validUntil)&&p.scope.validUntil>asOf;
   const result=valid?reviewDerivativeRisk(p,{asOf:p.asOf}):
    {...reviewDerivativeRisk(),reason:'MISMATCHED_SNAPSHOT_PROVIDER_TIME_OR_CURRENT_SCOPE'};
-  out.snapshots.push({...evidence(row),snapshotAsOf:time(p?.asOf)?p.asOf:null,
+  const identity={datasetId:typeof p?.datasetId==='string'?p.datasetId:null,
+   underlyingId:typeof p?.underlyingId==='string'?p.underlyingId:null};
+  out.snapshots.push({...evidence(row),...identity,snapshotAsOf:time(p?.asOf)?p.asOf:null,
    firstKnownAt:row.recordedAt,evaluatedAt:asOf,timing:'retrospective-explicit-import',result});
   // Shallow readouts make the original bounded generic evidence UI useful;
   // they copy the one calculation, rather than pricing or weighting again.
   for(const [key,values] of [['optionVolatilities',result.options],['termStructure',result.termStructure],['skew',result.skew],['basis',result.basis]])
    for(const value of values){
     const {volatility,...rest}=value;
-    out[key].push({source:row.source,archiveHash:row.archiveHash,snapshotAsOf:p.asOf,
+    out[key].push({source:row.source,archiveHash:row.archiveHash,snapshotId:row.id,...identity,snapshotAsOf:p.asOf,
      firstKnownAt:row.recordedAt,...rest,...(volatility?{impliedVolatility:volatility}:{})});
    }
  }
