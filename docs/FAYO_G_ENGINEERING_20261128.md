@@ -175,3 +175,33 @@ G05.6、G07.7—9 均取得实质代码和专项验证证据，先转入待完�
 验证：本地 Node22.16.0/Python3.13.5/Git2.47.3，三原始源blob精确核对；策略测试仅将原独立归因模块的SYSTEMS常量作隔离依赖夹具，其余实际执行策略健康代码；云端SDK替身与VM捕获日志，不访问任何真实云；遥测扫描使用真实临时Git仓库及Python进程。新三组组合9/9、0失败0取消0跳过，语法检查通过。六个已测Git blob与待提交树逐一一致：strategy-health-monitor.js 41ee5433a50f372963da5b1213f07b1e143e03fb，cloud.js caa4bf87e7fda20267115cd75180e286485eab2a，audit-no-openai-runtime.py dbc646d7947cb1ec2921ab2786d870d29ce87d0d，strategy-governance-review.test.js 250ede82b3fa89ddd3c4627d5c3355a55cc4dd7f，cloud-pushlog-log-privacy.test.js 3c00b6a9e9eea44a8d3af914cdc773de81567d6d，runtime-telemetry-audit.test.js 5f6925f44df74f4f5d187cf9a0280ab7c896de7f。执行 node --test V6_BO/tests/strategy-governance-review.test.js V6_BO/tests/cloud-pushlog-log-privacy.test.js V6_BO/tests/runtime-telemetry-audit.test.js。新SHA全量CI尚待，不宣称通过。未改变四套策略的正式运行状态、实际交易、历史档案、UI、部署或依赖；未合并。
 
 最新分轴：G01 0绿12黄；G02 0绿12黄；G03 13绿3黄；G04 13绿2黄1灰（7）；G05 0绿16黄；G06 0绿12黄；G07 1绿11黄。合计27绿68黄1灰。第一组自身已无未取得实质处理证据的灰项，剩余集中逐项验收及真实证据补齐，不提前转绿。总管集成时保留前述F共享文件冲突处理方案，新增健康及云日志模块父blob与F固定候选一致；原静态门禁仍需合并双方规则而非覆盖。回退仅撤本批六文件的局部增量，不回退业务状态或已有历史。
+
+
+## 2026-11-28 第一批集中验收：34项专项工程签收（非总管最终业务签收）
+
+冻结被验代码头 aeb552b0272cc9ce8957dba9f6a6b267d7d72ba3，树 bcd29d05e3e6278e587e93187d4162dccf38c9b4。PR CI [46148575707](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46148575707)，原verify job 140989910260实际checkout为cb4d6e425cf5a601b52e453c23b582f5e9607ad0（合入固定dev基线的PR测试提交，树与被验头完全相同），主TAP tests/pass 8102/8102、fail/cancelled/skipped/todo均0；另20/20、40/40、24/24，不能与主回归重复相加。12/12 CI jobs成功，包含原全源树构建、完整性/隐私校验、实际Python依赖安装、Web构建与原HTTP启动烟测。[逐提交覆盖46148575777](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46148575777)、[双端46148575725](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46148575725)、[Windows离线包及真实EXE三作业46148575703](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46148575703)全部成功。该工程验收只对上述代码树、环境及原任务边界成立，不是生产上线/真实收益/最终统一回归。
+
+### 本次独立复核
+- 取得同头Windows构建 artifact 15264956192；内ZIP SHA256 03b11f1e56697611061e703de20336ec1bc16b3ee2d75430a20b982cd073c529 与原回执一致；manifest绑定上述源SHA和树，本地逐文件校验1334/1334载荷及1362/1362全包清单通过。未运行安装器，Windows真实安装是原CI而非用户实体主机。首轮本地自写核对命令误将相对载荷路径按外层目录解释，随后用manifest实际payload根重跑并验证全部；不是包损坏。Node22.16.0本地真实载荷 server.js语法检查通过。源载荷不是整个Git仓库（不含完整测试与Web源）；不伪称本地完整克隆。
+- 原CI完整工程库存测试实际通过（TAP1698），4362个blob、2543份扫描文本、0未解释扫描文件、0组限定范围完全重复、205同名函数候选、627个直接测试目标、497个无字面引用候选；同名/无字面引用不是重复或死代码。扩展至vendor/dist/public的真实完整Git树≥120字节JS/MJS/CJS/PY/TS/TSX/JSX/JSON/CSS/HTML，13个同blob组（6对策略源镜像、1对因子配置、6对静态分发资产），不得误删。两个已知跨端不同契约：historical-universe.js（后台314c8f2d、浏览器87c7ad81；F后台已进至3232f55a），feed-quality.js（后台4bae3395、浏览器a6974431）。仍需统一真实消费者语义和构建分发；不自动复制、不改UI。
+- 实际调用图（G组改动范围，非全ABCD重审）：a-share-calendar→market-snapshot-quote-time/trading-calendar/kline-source-continuity→两缓存适配器与quote-observation-view→server.ingestPx/decisionCenterInput；bounded-evidence-json→三CLI；learning-outcome-integrity→server.resolveWithKline及原次日成熟检查；approved-factor-cache→server.approvedFactorCache/decisionCenterInput→decision-center→decision-model.rankDecisionCandidates；strategy-health-monitor→unified-strategy-project→原独立回放/版本归因；cloud→原推送日志插入、同步、恢复。原公开浏览器decision-model只验证后台结果，不应和后台评分器合并。核对实际server读取角色/centerEvidenceEnabled当前JSON、私密排名只给includePrivate、5秒后台tick与原账户门禁。原cache刷新TTL为15分钟；对停用和在途代次有回归，但档案内模型/来源撤销、配置修改后在TTL内尚缺实际revision联动，G02.8/.9保持黄。paperPrices含历史展示/估值备用，实际成交必须使用原独立新鲜报价/权威账户门禁，不以该函数存在证明实时成交。
+- 正式CI关键TAP：40原15秒价格与未知账户权益；58缓存边界与原时点；93T+1/费用；315账户revision/fingerprint变化拒绝；324买卖15000/15001ms；330跨午夜拦截；438非法UTF8、440身份替换；931/932双缓存适配器北交所920及异常时间；236/242/243/246/247获批投影、停用/在途/撤销回退；3604坏K线行；3662真实隔离学习HTTP；7126隔离结算与学习；6368—6371续接；7492版本对照；1024—1026云日志隔离；4401—4403离线入口；6655遥测扫描。原测试框架、原断言与现有执行/研究时效分离。
+- 本地使用校验过的真实载荷直接require原sourceSummary与auditRegisteredSourceReadiness，122登记、81声明上游组、21条静态接线共27个存在的文件、41许可审查/2 guarded-research/50仅登记/27凭据/2客户端，0授权实盘源被验证，autoEnableNewProviders=false/canTrade=false。原SDK、合法公开公告、原文文件、本地模型和授权网关分层；不把SDK伪称纯网页、不启用任何新来源。实际执行quoteUseEligibility断言：15000ms允许原具备权限行，15001/缺时点/未来/只读/研究/冲突拒绝，真实0资金值与null未知的独立视图已核对；不构成实盘授权。
+- 完整树对账：dev4347→G4362 blob，26修改15新增0删除，15个G组新增/修改测试文件；原package/lock/requirements及数据源配置无改动、public和V6_WEB无改动。实际CI库存确认后台2与Web75锁包的元数据一致、无缺失/弱摘要/许可字段，根与策略实验室无外部声明；5份Python要求和原选装SDK/本地算法入口已登记。Windows payload SBOM有2声明组件，真实包许可/SCA/权重/遥测/安装字节和全离线依赖不是本项清点证明。CI workflow无旧测试结果复用，实际执行npm test及精确树库存、原逐提交覆盖；不以测试数作功能完成率。
+
+### 本次逐编号验收（从此前68个黄色中选择34个具有足够专项证据的工程/约束项）
+G01.1/.2/.6/.7/.9/.10/.11/.12（8）：原索引与当前树、调用/测试图、共享日期/K线/有界证据具体比较和复用，保留镜像与历史、零文件删除、按批回退。
+G02.3/.4/.7/.10/.11/.12（6）：已改范围证券日期/单位/原时间和缺值边界通过，实际调用图与原CI，使用原权威合同、定向修复、固定冲突清单。其余跨端契约、全部运行消费者和配置/启停传播仍黄。
+G03.5/.6/.7（3）：实际以关联任务批次集中、轻量精确树与静态工具处理常规工作、复杂金融边界用失败反例与组合测试；未给未经测量的性能提升比例。
+G04.9（1）：原实际工作流、精确树/提交、全量TAP及逐提交复验，无跨SHA旧测试结果缓存替代。G04.11测试价值与变异门禁须结合并行#615。
+G05.1/.11/.12/.15/.16（5）：代码及清单范围供应链清点完成；完整树对账无新增依赖/新框架/API/授权绕过，不把包元数据当许可或漏洞认证。
+G06.1/.3/.4/.5/.9/.10/.11/.12（8）：原122路线/21接线及实际Python入口，SDK和外部API明确登记，保留合法公开数据、本地算法、授权限制、现有替代目录、缺失说明与原安全门禁；不签收真实网络与运行环境。
+G07.1/.10/.11（3）：精确差异、测试回执和本PR交接、共享修改处置清单。交付给总管不等于总管已签字或主线已合并。
+合计新增34个绿色，61/96专项验收、34/96部分证据、1/96总管最终全量待办。绿色只限原G工程任务可独立完成的工作及约束，不能解释成交易安全/所有策略有效/生产验收。
+
+### 并行候选的精确冲突
+同基线五树均未截断：dev e2bf7533 (4347 blob)，G bcd29d05 (4362)，F #612 head 14ec08aa tree c31cb3bc (4756)，H #613 head 88d3c5a72c63747396ccfc5d285dd4a4c9e90bca tree ed93fe3e5682cf6aa9071668867c07f63b9b3d0d (4356)，另一G #615 head b136068385fcaf55752f9901dfaa1d10a571059e tree eb4861b3963ea50b4aab98d955ed801428023d6d (4357)。G与F共6路径：两离线安装README/install-node完全同blob可直接复用；HANDOFF、DEPLOYMENT、server局部学习行及静态依赖扫描需保留双方增量。H仅共享两个交接文档。#615与本PR共7路径：resume-context.js及其测试同blob；TAP工具与测试、运行依赖扫描及两个交接文件不同，须逐块合并，不整文件覆盖。#615独有变异分类、镜像门禁、工程证据身份/时点修复及相关CI不可丢失，也不能把其验收数字加到#614；#615精确新头三项PR工作流成功，未合并。总管选择唯一组合候选，保留各方历史；本组不关闭、不合并并行PR，不更改分支保护/发布者。
+
+### 第二批尚待34个黄色（准确原编号）
+G01.3/.4/.5/.8（4）；G02.1/.2/.5/.6/.8/.9（6）；G04.11（1）；G05.2—10及13—14（11）；G06.2/.6/.7/.8（4）；G07.2—9（8）。合计34。包括205同名/497无字面引用复核、两处前后端差异、模型档案修订传播、测试价值、实际SDK/遥测/许可/漏洞/权重/完整离线环境、四策略独立真实依据及最终统一业务影响。G04.7最终全量（唯一灰）仍归总管。
+本次仅写验收证据，不改已验证的运行代码、测试、UI或发布配置；新文档提交需要原CI，不能用前一代码树回执冒充新提交全量。
