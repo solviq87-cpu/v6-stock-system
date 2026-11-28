@@ -1,11 +1,13 @@
 'use strict';
 const {safeMaterial}=require('../core/deep-research-workspace');
+const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
 
 async function deepResearchHttp(req,res,{body,url,authenticate,isReplica,root,shortlineRoot,newsRoot,backgroundRoot,
  readSnapshot,job,readAcceptance,onReport=()=>{},clock=Date.now}={}){
  const reply=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8',
   'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(value));};
- const allowed=()=>{try{return authenticate()===true;}catch{return false;}};
+ const authority=noticeAuthorityVersion();
+ const allowed=()=>{try{return authority===noticeAuthorityVersion()&&authenticate()===true&&authority===noticeAuthorityVersion();}catch{return false;}};
  if(!allowed())return reply(403,{ok:false,error:'深度研究和运行证据只对原编辑者身份开放'});
  if([...url.searchParams].length||req.headers['x-v6-research-book']&&req.headers['x-v6-research-book']!=='main')
   return reply(400,{ok:false,error:'此入口只读取原主研究档案，不接受路径、时钟或账户覆盖'});

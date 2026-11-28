@@ -1,0 +1,632 @@
+TAP version 13
+# Subtest: 冻结事前完整数值观察不依赖已批准模型，优先原评分来源并保留原日期和真实零值
+ok 1 - 冻结事前完整数值观察不依赖已批准模型，优先原评分来源并保留原日期和真实零值
+  ---
+  duration_ms: 87.368206
+  type: 'test'
+  ...
+# Subtest: 晚到、跨股、教学、缺来源、数值或定义篡改、旧词典与不完整观察均不伪造checkId
+ok 2 - 晚到、跨股、教学、缺来源、数值或定义篡改、旧词典与不完整观察均不伪造checkId
+  ---
+  duration_ms: 35.366328
+  type: 'test'
+  ...
+# Subtest: builder收到异股原始记录本身也不能生成可绑定个股数值
+ok 3 - builder收到异股原始记录本身也不能生成可绑定个股数值
+  ---
+  duration_ms: 4.85835
+  type: 'test'
+  ...
+# Subtest: 前日只按档案原相邻交易日边关联；缺失、晚知、冲突日历不从工作日推断
+ok 4 - 前日只按档案原相邻交易日边关联；缺失、晚知、冲突日历不从工作日推断
+  ---
+  duration_ms: 7.076076
+  type: 'test'
+  ...
+# Subtest: 锁内固定准备时checkId重核，冻结引用可读回且不改观察、成交或已批准版本
+ok 5 - 锁内固定准备时checkId重核，冻结引用可读回且不改观察、成交或已批准版本
+  ---
+  duration_ms: 23.926929
+  type: 'test'
+  ...
+# Subtest: 准备时缺项或所选校验锁内失效均保持缺项，不补绑别的观察且合法计划仍可冻结
+ok 6 - 准备时缺项或所选校验锁内失效均保持缺项，不补绑别的观察且合法计划仍可冻结
+  ---
+  duration_ms: 26.908799
+  type: 'test'
+  ...
+# Subtest: 计划提交回调缺失、false或异常均拒绝写盘，普通研究动作保留原授权合同
+ok 7 - 计划提交回调缺失、false或异常均拒绝写盘，普通研究动作保留原授权合同
+  ---
+  duration_ms: 37.758288
+  type: 'test'
+  ...
+# Subtest: 真实worker准备计划绑定同一事前校验，提交授权握手通过后才保存
+ok 8 - 真实worker准备计划绑定同一事前校验，提交授权握手通过后才保存
+  ---
+  duration_ms: 219.198293
+  type: 'test'
+  ...
+# Subtest: 真实worker计算后在提交点撤权或原档案revision变化均拒写，不返回冻结计划
+ok 9 - 真实worker计算后在提交点撤权或原档案revision变化均拒写，不返回冻结计划
+  ---
+  duration_ms: 284.815678
+  type: 'test'
+  ...
+# Subtest: 决策后才创建的重复checkId不得污染原冻结校验或其锁内固定引用
+ok 10 - 决策后才创建的重复checkId不得污染原冻结校验或其锁内固定引用
+  ---
+  duration_ms: 7.008313
+  type: 'test'
+  ...
+# Subtest: 旧决策不能借用后来归档的其他校验内嵌日历，即使声明时点很早
+ok 11 - 旧决策不能借用后来归档的其他校验内嵌日历，即使声明时点很早
+  ---
+  duration_ms: 2.283204
+  type: 'test'
+  ...
+# Subtest: 原独立日历收件晚于校验归档时间时，不得用旧发布时间补造事前关联
+ok 12 - 原独立日历收件晚于校验归档时间时，不得用旧发布时间补造事前关联
+  ---
+  duration_ms: 2.046307
+  type: 'test'
+  ...
+# Subtest: 同向日历以后到的更早声明不得替换原首次收到的证据指纹
+ok 13 - 同向日历以后到的更早声明不得替换原首次收到的证据指纹
+  ---
+  duration_ms: 5.905471
+  type: 'test'
+  ...
+# Subtest: 教学校验内嵌日历不能支撑正式决策，未来校验也不得污染已知日历冲突
+ok 14 - 教学校验内嵌日历不能支撑正式决策，未来校验也不得污染已知日历冲突
+  ---
+  duration_ms: 2.287581
+  type: 'test'
+  ...
+# Subtest: real deep HTTP uses existing editor permissions, worker reports, private imports and original source clocks
+ok 15 - real deep HTTP uses existing editor permissions, worker reports, private imports and original source clocks
+  ---
+  duration_ms: 1956.405051
+  type: 'test'
+  ...
+# Subtest: real HTTP freezes empty-account hold/cash alternatives, retries original intent and exposes read-only pending replay
+ok 16 - real HTTP freezes empty-account hold/cash alternatives, retries original intent and exposes read-only pending replay
+  ---
+  duration_ms: 1308.418524
+  type: 'test'
+  ...
+# Subtest: handler and worker freeze actual ledger holdings, exclude unrelated quotes and retry original hold weights
+ok 17 - handler and worker freeze actual ledger holdings, exclude unrelated quotes and retry original hold weights
+  ---
+  duration_ms: 234.386588
+  type: 'test'
+  ...
+# Subtest: deep adapter rejects replica writes and parameter injection before private source work
+ok 18 - deep adapter rejects replica writes and parameter injection before private source work
+  ---
+  duration_ms: 1.744552
+  type: 'test'
+  ...
+# Subtest: real worker rechecks revocation at durable commit and never mutates existing evidence or ledger
+ok 19 - real worker rechecks revocation at durable commit and never mutates existing evidence or ledger
+  ---
+  duration_ms: 144.582546
+  type: 'test'
+  ...
+# Subtest: revoked permission after worker/read completion does not disclose private report or acceptance
+ok 20 - revoked permission after worker/read completion does not disclose private report or acceptance
+  ---
+  duration_ms: 0.79556
+  type: 'test'
+  ...
+# Subtest: risk-center reuse preserves progressive levels, original evidence time and unknown action lifecycle
+ok 21 - risk-center reuse preserves progressive levels, original evidence time and unknown action lifecycle
+  ---
+  duration_ms: 16.451626
+  type: 'test'
+  ...
+# Subtest: configured background archive is read through the original authorized research worker, with no new archive or trade writes
+ok 22 - configured background archive is read through the original authorized research worker, with no new archive or trade writes
+  ---
+  duration_ms: 347.288845
+  type: 'test'
+  ...
+# Subtest: diagnostic identity includes the actual native models, indicators, risk, fee and ledger source closure
+ok 23 - diagnostic identity includes the actual native models, indicators, risk, fee and ledger source closure
+  ---
+  duration_ms: 161.08752
+  type: 'test'
+  ...
+# Subtest: transitive implementation and rule/fee changes invalidate persisted diagnostic identity without executing code
+ok 24 - transitive implementation and rule/fee changes invalidate persisted diagnostic identity without executing code
+  ---
+  duration_ms: 31.633797
+  type: 'test'
+  ...
+# Subtest: unrelated user data cannot affect a diagnostic code identity and missing files fail closed
+ok 25 - unrelated user data cannot affect a diagnostic code identity and missing files fail closed
+  ---
+  duration_ms: 9.148023
+  type: 'test'
+  ...
+# Subtest: source links, private imports, and excessive files cannot create a reusable version
+ok 26 - source links, private imports, and excessive files cannot create a reusable version
+  ---
+  duration_ms: 39.156698
+  type: 'test'
+  ...
+# Subtest: content identity detects same-size edits, stable atomic replacement and the new protocol without depending on inode or mtime
+ok 27 - content identity detects same-size edits, stable atomic replacement and the new protocol without depending on inode or mtime
+  ---
+  duration_ms: 20.475913
+  type: 'test'
+  ...
+# Subtest: a descriptor opened before an atomic source replacement cannot return a reusable manifest
+ok 28 - a descriptor opened before an atomic source replacement cannot return a reusable manifest
+  ---
+  duration_ms: 2.900045
+  type: 'test'
+  ...
+# Subtest: during-read rewrites, short reads, growth and read errors fail closed and close the descriptor
+ok 29 - during-read rewrites, short reads, growth and read errors fail closed and close the descriptor
+  ---
+  duration_ms: 17.117336
+  type: 'test'
+  ...
+# Subtest: manifest rechecks previously read files and resolution priority before publishing the fingerprint
+ok 30 - manifest rechecks previously read files and resolution priority before publishing the fingerprint
+  ---
+  duration_ms: 10.626943
+  type: 'test'
+  ...
+# Subtest: real queued preference worker rechecks revoked authority before starting
+ok 31 - real queued preference worker rechecks revoked authority before starting
+  ---
+  duration_ms: 197.239424
+  type: 'test'
+  ...
+# Subtest: real worker refuses revocation before creating the archive, under its original lock, and after fsync
+ok 32 - real worker refuses revocation before creating the archive, under its original lock, and after fsync
+  ---
+  duration_ms: 452.305421
+  type: 'test'
+  ...
+# Subtest: real diagnosis worker hides private filesystem paths when the original archive is a symlink
+ok 33 - real diagnosis worker hides private filesystem paths when the original archive is a symlink
+  ---
+  duration_ms: 119.568123
+  type: 'test'
+  ...
+# Subtest: real diagnosis worker hides malformed private JSON while retaining safe corruption guidance
+ok 34 - real diagnosis worker hides malformed private JSON while retaining safe corruption guidance
+  ---
+  duration_ms: 169.513542
+  type: 'test'
+  ...
+# Subtest: real diagnosis worker preserves request conflicts and final authorization revocation without rewriting receipts
+ok 35 - real diagnosis worker preserves request conflicts and final authorization revocation without rewriting receipts
+  ---
+  duration_ms: 167.180351
+  type: 'test'
+  ...
+# Subtest: real diagnosis worker refuses an old implementation receipt on same-request replay and preserves valid idempotency
+ok 36 - real diagnosis worker refuses an old implementation receipt on same-request replay and preserves valid idempotency
+  ---
+  duration_ms: 459.478049
+  type: 'test'
+  ...
+# (node:2094903) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/fayo-r-final/V6_BO/public/nova/ui.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /workspace/fayo-r-final/V6_BO/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: FAYO server news pagination freezes archive receipt and includes removed associations
+ok 37 - FAYO server news pagination freezes archive receipt and includes removed associations
+  ---
+  duration_ms: 12.510415
+  type: 'test'
+  ...
+# Subtest: FAYO shared templates persist, require fresh authorization and reject unsupported scopes and stale CAS
+ok 38 - FAYO shared templates persist, require fresh authorization and reject unsupported scopes and stale CAS
+  ---
+  duration_ms: 18.822509
+  type: 'test'
+  ...
+# Subtest: FAYO replay rejects future knowledge and returns original points without trade permissions
+ok 39 - FAYO replay rejects future knowledge and returns original points without trade permissions
+  ---
+  duration_ms: 32.322797
+  type: 'test'
+  ...
+# Subtest: FAYO optional model: unconfigured, grounded ordinal citation and failed citation retain rule-only permissions
+ok 40 - FAYO optional model: unconfigured, grounded ordinal citation and failed citation retain rule-only permissions
+  ---
+  duration_ms: 19.181129
+  type: 'test'
+  ...
+# Subtest: FAYO endpoint denies viewer, replica or cross-site writes, rejects unknown actions and revoked reads
+ok 41 - FAYO endpoint denies viewer, replica or cross-site writes, rejects unknown actions and revoked reads
+  ---
+  duration_ms: 1.13293
+  type: 'test'
+  ...
+# Subtest: shared template commit rechecks authorization inside the original journal lock
+ok 42 - shared template commit rechecks authorization inside the original journal lock
+  ---
+  duration_ms: 3.758591
+  type: 'test'
+  ...
+# Subtest: FAYO headline paths cannot promote numerical scores or bypass original news risk review
+ok 43 - FAYO headline paths cannot promote numerical scores or bypass original news risk review
+  ---
+  duration_ms: 7.056006
+  type: 'test'
+  ...
+# Subtest: shared template deletion keeps the original CAS and audit, rejects stale devices and permits explicit restoration
+ok 44 - shared template deletion keeps the original CAS and audit, rejects stale devices and permits explicit restoration
+  ---
+  duration_ms: 23.256538
+  type: 'test'
+  ...
+# Subtest: actual signal evaluator rejects future perturbations and truncation
+ok 45 - actual signal evaluator rejects future perturbations and truncation
+  ---
+  duration_ms: 285.511012
+  type: 'test'
+  ...
+# Subtest: audit detects leak and refuses unchanged perturbation
+ok 46 - audit detects leak and refuses unchanged perturbation
+  ---
+  duration_ms: 0.341535
+  type: 'test'
+  ...
+# Subtest: warmup requires strictly longer reference and reports instability
+ok 47 - warmup requires strictly longer reference and reports instability
+  ---
+  duration_ms: 3.824781
+  type: 'test'
+  ...
+# Subtest: warmup passes when truncated history retains the same recursive seed
+ok 48 - warmup passes when truncated history retains the same recursive seed
+  ---
+  duration_ms: 3.529765
+  type: 'test'
+  ...
+# Subtest: net payoff and tail exposure respect mature labels and unknowns
+ok 49 - net payoff and tail exposure respect mature labels and unknowns
+  ---
+  duration_ms: 1.525822
+  type: 'test'
+  ...
+# Subtest: similarity report retains ranked censored neighbours and excursions
+ok 50 - similarity report retains ranked censored neighbours and excursions
+  ---
+  duration_ms: 1038.828683
+  type: 'test'
+  ...
+# Subtest: deep request cannot start a write after the original snapshot crossed a restored role
+ok 51 - deep request cannot start a write after the original snapshot crossed a restored role
+  ---
+  duration_ms: 2.050403
+  type: 'test'
+  ...
+# Subtest: deep worker callback stays revoked and its late report cannot become current
+ok 52 - deep worker callback stays revoked and its late report cannot become current
+  ---
+  duration_ms: 0.274975
+  type: 'test'
+  ...
+# Subtest: queued original settings cannot start under a new authority after immediate revocation
+ok 53 - queued original settings cannot start under a new authority after immediate revocation
+  ---
+  duration_ms: 2.108051
+  type: 'test'
+  ...
+# Subtest: actual worker commit handshake cannot revive an authorize callback that returns true after revocation
+ok 54 - actual worker commit handshake cannot revive an authorize callback that returns true after revocation
+  ---
+  duration_ms: 75.038063
+  type: 'test'
+  ...
+# Subtest: identical readonly requests share within an authority but cannot join an older authority promise
+ok 55 - identical readonly requests share within an authority but cannot join an older authority promise
+  ---
+  duration_ms: 66.29344
+  type: 'test'
+  ...
+# Subtest: fresh authorized requests preserve normal HTTP reports, settings and original request idempotence
+ok 56 - fresh authorized requests preserve normal HTTP reports, settings and original request idempotence
+  ---
+  duration_ms: 158.055359
+  type: 'test'
+  ...
+# Subtest: 中心提案由原证据稳定复算，抓取时钟和当前Q改变不会改变待验证的同一组权重
+ok 57 - 中心提案由原证据稳定复算，抓取时钟和当前Q改变不会改变待验证的同一组权重
+  ---
+  duration_ms: 751.20898
+  type: 'test'
+  ...
+# Subtest: 证据和基线变更拒绝旧指纹，不接受普通学习操作中的任意中心weights
+ok 58 - 证据和基线变更拒绝旧指纹，不接受普通学习操作中的任意中心weights
+  ---
+  duration_ms: 950.698986
+  type: 'test'
+  ...
+# Subtest: 晚到成交从原训练分界清除；中心拟合或批准时间穿过首个留出日则整项拒绝
+ok 59 - 晚到成交从原训练分界清除；中心拟合或批准时间穿过首个留出日则整项拒绝
+  ---
+  duration_ms: 925.719865
+  type: 'test'
+  ...
+# Subtest: 原始留出期不重用，失败后也不能再次搜索同一窗口
+ok 60 - 原始留出期不重用，失败后也不能再次搜索同一窗口
+  ---
+  duration_ms: 707.809449
+  type: 'test'
+  ...
+# Subtest: 不猜测因子映射，缺同名原训练特征或词典成员会阻断
+ok 61 - 不猜测因子映射，缺同名原训练特征或词典成员会阻断
+  ---
+  duration_ms: 830.853037
+  type: 'test'
+  ...
+# Subtest: 演示、缺事前计划、未成熟收益不能从中心提案进入正式候选
+ok 62 - 演示、缺事前计划、未成熟收益不能从中心提案进入正式候选
+  ---
+  duration_ms: 575.76333
+  type: 'test'
+  ...
+# Subtest: 质量反馈只引用已核实来源异常，固定Q权重不受策略输赢影响
+ok 63 - 质量反馈只引用已核实来源异常，固定Q权重不受策略输赢影响
+  ---
+  duration_ms: 265.156936
+  type: 'test'
+  ...
+# Subtest: 原私有档案锁和revision保护中心导入；直接HTTP形状、副本和命名档案不能伪造内部来源
+ok 64 - 原私有档案锁和revision保护中心导入；直接HTTP形状、副本和命名档案不能伪造内部来源
+  ---
+  duration_ms: 1047.687101
+  type: 'test'
+  ...
+# Subtest: 中心实际新冻结观察完整传入反馈重算，不能退回旧check或丢失history上下文
+ok 65 - 中心实际新冻结观察完整传入反馈重算，不能退回旧check或丢失history上下文
+  ---
+  duration_ms: 501.519487
+  type: 'test'
+  ...
+# Subtest: 中心成熟成交以唯一可见身份计数：原样重试不放大门槛，冲突成交及计划全部隔离
+ok 66 - 中心成熟成交以唯一可见身份计数：原样重试不放大门槛，冲突成交及计划全部隔离
+  ---
+  duration_ms: 982.74478
+  type: 'test'
+  ...
+# Subtest: hfq adapters preserve original adjustment flags, units and unknown source clocks
+ok 67 - hfq adapters preserve original adjustment flags, units and unknown source clocks
+  ---
+  duration_ms: 4.720162
+  type: 'test'
+  ...
+# Subtest: qfq/unadjusted, renamed source, missing fields, bad stream flags and fabricated clocks are rejected
+ok 68 - qfq/unadjusted, renamed source, missing fields, bad stream flags and fabricated clocks are rejected
+  ---
+  duration_ms: 3.268161
+  type: 'test'
+  ...
+# Subtest: private append-only receipts survive restart, preserve earliest known time and quarantine corrections
+ok 69 - private append-only receipts survive restart, preserve earliest known time and quarantine corrections
+  ---
+  duration_ms: 44.322111
+  type: 'test'
+  ...
+# Subtest: read-only supply never creates directories and rejects public, symlink or broad-permission stores
+ok 70 - read-only supply never creates directories and rejects public, symlink or broad-permission stores
+  ---
+  duration_ms: 6.786099
+  type: 'test'
+  ...
+# Subtest: bounded collector uses actual fqt=2 and SDK flag1, persists only research evidence, dedupes across calls
+ok 71 - bounded collector uses actual fqt=2 and SDK flag1, persists only research evidence, dedupes across calls
+  ---
+  duration_ms: 31.923714
+  type: 'test'
+  ...
+# Subtest: network/replica preflight is side-effect free; role revocation during fetch stops all later writes and sources
+ok 72 - network/replica preflight is side-effect free; role revocation during fetch stops all later writes and sources
+  ---
+  duration_ms: 11.384126
+  type: 'test'
+  ...
+# Subtest: failed collection remains bounded across restart, and concurrent collector does not bypass the lock
+ok 73 - failed collection remains bounded across restart, and concurrent collector does not bypass the lock
+  ---
+  duration_ms: 67.524447
+  type: 'test'
+  ...
+# Subtest: centre composition and actual worker consume hfq history without rewriting the shortline archive or weakening the time gate
+ok 74 - centre composition and actual worker consume hfq history without rewriting the shortline archive or weakening the time gate
+  ---
+  duration_ms: 257.899774
+  type: 'test'
+  ...
+# Subtest: actual Python collector preserves hfq SDK requests and detects late stream errors offline
+ok 75 - actual Python collector preserves hfq SDK requests and detects late stream errors offline
+  ---
+  duration_ms: 100.064101
+  type: 'test'
+  ...
+# Subtest: memory stock changes abort old reads and a late old reply cannot clear or unlock a newer read
+ok 76 - memory stock changes abort old reads and a late old reply cannot clear or unlock a newer read
+  ---
+  duration_ms: 9.653685
+  type: 'test'
+  ...
+# Subtest: public input invalidation removes old context instead of attaching it to a later uploaded study
+ok 77 - public input invalidation removes old context instead of attaching it to a later uploaded study
+  ---
+  duration_ms: 9.341813
+  type: 'test'
+  ...
+# Subtest: file selection changes during asynchronous reading prevent posting the prior private file
+ok 78 - file selection changes during asynchronous reading prevent posting the prior private file
+  ---
+  duration_ms: 1.943392
+  type: 'test'
+  ...
+# Subtest: public scope changes clear dependent analysis while preserving independent memory results
+ok 79 - public scope changes clear dependent analysis while preserving independent memory results
+  ---
+  duration_ms: 2.932244
+  type: 'test'
+  ...
+# Subtest: accepting new public evidence invalidates an analysis begun while that evidence was still pending
+ok 80 - accepting new public evidence invalidates an analysis begun while that evidence was still pending
+  ---
+  duration_ms: 26.415485
+  type: 'test'
+  ...
+# Subtest: credential and lifecycle changes clear all private results and block late restoration
+ok 81 - credential and lifecycle changes clear all private results and block late restoration
+  ---
+  duration_ms: 6.053894
+  type: 'test'
+  ...
+# Subtest: authorization refusal in any lane clears previously displayed private results in the other lanes
+ok 82 - authorization refusal in any lane clears previously displayed private results in the other lanes
+  ---
+  duration_ms: 1.578851
+  type: 'test'
+  ...
+# Subtest: native plan and score routes retain editor and same-origin controls; HTTP price injection cannot change either ledger
+ok 83 - native plan and score routes retain editor and same-origin controls; HTTP price injection cannot change either ledger
+  ---
+  duration_ms: 851.44697
+  type: 'test'
+  ...
+# Subtest: HTTP preparation binds the current server decision, and confirmed retries reuse one original durable fill
+ok 84 - HTTP preparation binds the current server decision, and confirmed retries reuse one original durable fill
+  ---
+  duration_ms: 1448.546164
+  type: 'test'
+  ...
+# Subtest: workspace commit rejects absent permission before creating a private directory
+ok 85 - workspace commit rejects absent permission before creating a private directory
+  ---
+  duration_ms: 3.58545
+  type: 'test'
+  ...
+# Subtest: workspace commit rechecks after the original lock and archive validation
+ok 86 - workspace commit rechecks after the original lock and archive validation
+  ---
+  duration_ms: 5.042248
+  type: 'test'
+  ...
+# Subtest: revocation during staged file sync cannot publish an event and removes its stage
+ok 87 - revocation during staged file sync cannot publish an event and removes its stage
+  ---
+  duration_ms: 4.411956
+  type: 'test'
+  ...
+# Subtest: all legacy settings and restore actions preserve prior records when authority is revoked
+ok 88 - all legacy settings and restore actions preserve prior records when authority is revoked
+  ---
+  duration_ms: 10.335464
+  type: 'test'
+  ...
+# Subtest: review revocation after awaited valid read cannot append analysis or failure diagnostics
+ok 89 - review revocation after awaited valid read cannot append analysis or failure diagnostics
+  ---
+  duration_ms: 19.448622
+  type: 'test'
+  ...
+# Subtest: review revocation after awaited failed read cannot append analysis or failure diagnostics
+ok 90 - review revocation after awaited failed read cannot append analysis or failure diagnostics
+  ---
+  duration_ms: 0.890173
+  type: 'test'
+  ...
+# Subtest: revocation after an authorized analysis preserves that commit without writing a success diagnostic
+ok 91 - revocation after an authorized analysis preserves that commit without writing a success diagnostic
+  ---
+  duration_ms: 15.9208
+  type: 'test'
+  ...
+# Subtest: forecast wrapper forwards refusal without creating a forecast archive or changing its source
+ok 92 - forecast wrapper forwards refusal without creating a forecast archive or changing its source
+  ---
+  duration_ms: 18.864772
+  type: 'test'
+  ...
+# Subtest: guarded forecast cannot cross its import deadline while waiting to publish
+ok 93 - guarded forecast cannot cross its import deadline while waiting to publish
+  ---
+  duration_ms: 20.405777
+  type: 'test'
+  ...
+# Subtest: guarded workspace workers refuse missing or denied authorization before starting any action
+ok 94 - guarded workspace workers refuse missing or denied authorization before starting any action
+  ---
+  duration_ms: 1.529978
+  type: 'test'
+  ...
+# Subtest: real settings worker blocks device-revoked between startup and commit
+ok 95 - real settings worker blocks device-revoked between startup and commit
+  ---
+  duration_ms: 84.828417
+  type: 'test'
+  ...
+# Subtest: real settings worker blocks became-replica between startup and commit
+ok 96 - real settings worker blocks became-replica between startup and commit
+  ---
+  duration_ms: 70.917876
+  type: 'test'
+  ...
+# Subtest: real review worker blocks device-revoked between startup and commit
+ok 97 - real review worker blocks device-revoked between startup and commit
+  ---
+  duration_ms: 267.104909
+  type: 'test'
+  ...
+# Subtest: real review worker blocks became-replica between startup and commit
+ok 98 - real review worker blocks became-replica between startup and commit
+  ---
+  duration_ms: 167.866245
+  type: 'test'
+  ...
+# Subtest: real forecast worker blocks device-revoked between startup and commit
+ok 99 - real forecast worker blocks device-revoked between startup and commit
+  ---
+  duration_ms: 78.734829
+  type: 'test'
+  ...
+# Subtest: real forecast worker blocks became-replica between startup and commit
+ok 100 - real forecast worker blocks became-replica between startup and commit
+  ---
+  duration_ms: 100.91853
+  type: 'test'
+  ...
+# Subtest: authorized real workers preserve normal settings, review, forecast and idempotence behavior
+ok 101 - authorized real workers preserve normal settings, review, forecast and idempotence behavior
+  ---
+  duration_ms: 549.967502
+  type: 'test'
+  ...
+# Subtest: identical workspace views share the existing read queue and create no archive
+ok 102 - identical workspace views share the existing read queue and create no archive
+  ---
+  duration_ms: 128.283129
+  type: 'test'
+  ...
+# Subtest: real workspace HTTP enforces editor access, private CAS writes, restart/replay, read-only GET/export and zero egress
+ok 103 - real workspace HTTP enforces editor access, private CAS writes, restart/replay, read-only GET/export and zero egress
+  ---
+  duration_ms: 3897.608156
+  type: 'test'
+  ...
+1..103
+# tests 103
+# suites 0
+# pass 103
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10223.80279
