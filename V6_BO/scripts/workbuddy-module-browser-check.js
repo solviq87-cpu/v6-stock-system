@@ -117,6 +117,25 @@ async function coverage(page) {
   });
 }
 
+async function collapseExpandedModule(page, key) {
+  // Locator.evaluate resolves an element handle before running the callback.
+  // A real background render can detach that handle in between. Resolve the
+  // exact current module, click and inspect it in one browser task instead.
+  return page.evaluate(wanted => {
+    const node = [...document.querySelectorAll('#main [data-v6-module]')].find(node => node.dataset.v6Module === wanted);
+    const button = node && [...node.querySelectorAll('[data-module-toggle]')].find(button => button.closest('[data-v6-module]') === node);
+    if (!button?.isConnected || button.getAttribute('aria-expanded') !== 'true' || node.classList.contains('v6-module-collapsed'))
+      throw new Error('current module must be connected and expanded before collapse: ' + wanted);
+    button.click();
+    return {
+      expanded: button.getAttribute('aria-expanded'),
+      collapsed: node.classList.contains('v6-module-collapsed'),
+      childrenHidden: [...node.children].filter(child => !child.classList.contains('v6-module-header'))
+        .every(child => getComputedStyle(child).display === 'none')
+    };
+  }, key);
+}
+
 test('collapsible business modules preserve mobile/desktop interactions and local view preferences', { timeout: 120000 }, async t => {
   const { chromium } = require('playwright');
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
@@ -151,18 +170,7 @@ test('collapsible business modules preserve mobile/desktop interactions and loca
           assert.equal(ownHandlerKeptNode, true, `${view}: the collapse handler replaced its own DOM synchronously`);
           const key = await module.getAttribute('data-v6-module');
           const beforeWrites = f.writes;
-          // Check the clicked node in the same task. The news and cloud render
-          // may replace it before a separate locator call reads the CSS.
-          const collapsed = await toggle.evaluate(button => {
-            const node = button.closest('[data-v6-module]');
-            button.click();
-            return {
-              expanded: button.getAttribute('aria-expanded'),
-              collapsed: node.classList.contains('v6-module-collapsed'),
-              childrenHidden: [...node.children].filter(child => !child.classList.contains('v6-module-header'))
-                .every(child => getComputedStyle(child).display === 'none')
-            };
-          });
+          const collapsed = await collapseExpandedModule(page, key);
           assert.deepEqual(collapsed, { expanded: 'false', collapsed: true, childrenHidden: true }, `${view} toggle hides its body and exposes the collapsed state`);
           assert.equal(f.writes, beforeWrites, 'presentation collapse wrote the cloud ledger');
           await toggle.focus();
@@ -263,6 +271,49 @@ test('collapsible business modules preserve mobile/desktop interactions and loca
     });
   }
   assert.deepEqual(report.externalRequests, []);
+});
+
+test('collapse inspection uses the current module across an actual background render', { timeout: 60000 }, async t => {
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
+  t.after(() => browser.close());
+  for (const width of [390, 1440]) await t.test(`${width}px detached-handle negative control and current-node collapse`, async () => {
+    const f = await fixture(browser, width), { page } = f;
+    try {
+      await navigate(page, 'watchlist');
+      const target = page.locator('#main [data-v6-module]').first();
+      const key = await target.getAttribute('data-v6-module');
+      const stale = await target.locator('[data-module-toggle]').first().elementHandle();
+      await page.evaluate(() => window.dispatchEvent(new HashChangeEvent('hashchange')));
+      await page.waitForFunction(button => !button.isConnected, stale);
+      const ineffective = await stale.evaluate(button => {
+        button.click();
+        return { connected: button.isConnected, expanded: button.getAttribute('aria-expanded') };
+      });
+      assert.deepEqual(ineffective, { connected: false, expanded: 'true' }, 'a detached handle must not stand in for a user click');
+      await stale.dispose();
+      // Reintroducing locator resolution before evaluation deterministically
+      // forces another real render in precisely that asynchronous gap.
+      const raced = locator => ({
+        first: () => raced(locator.first()),
+        locator: (...args) => raced(locator.locator(...args)),
+        async evaluate(fn, arg) {
+          const held = await locator.elementHandle();
+          try {
+            await page.evaluate(() => window.dispatchEvent(new HashChangeEvent('hashchange')));
+            await page.waitForFunction(button => !button.isConnected, held);
+            return await held.evaluate(fn, arg);
+          } finally { await held.dispose(); }
+        }
+      });
+      const before = f.writes;
+      const result = await collapseExpandedModule({ evaluate: page.evaluate.bind(page), locator: (...args) => raced(page.locator(...args)) }, key);
+      assert.deepEqual(result, { expanded: 'false', collapsed: true, childrenHidden: true });
+      assert.equal(await page.locator('#main [data-module-toggle][aria-expanded="false"]').count(), 1);
+      assert.equal(f.writes, before, 'a presentation check must not mutate the account');
+      assert.deepEqual(f.errors, []);
+    } finally { await page.close(); }
+  });
 });
 
 test('four dedicated focus modules have separate accessible collapse controls', { timeout: 45000 }, async t => {
