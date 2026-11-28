@@ -330,9 +330,9 @@ test('H12 qualified runtime resources and journal bytes are reported read-only w
 });
 test('H11 unknown and invalid historical timing and RSS never become positive performance evidence',async t=>{
  const f=fixture(t);await f.ops.tick();f.setNow(at(days[0],9,31));await f.ops.tick();
- const file=path.join(f.root,days[0]+'.jsonl'),rows=fs.readFileSync(file,'utf8').trim().split('\\n').map(JSON.parse),crypto=require('node:crypto');
+ const file=path.join(f.root,days[0]+'.jsonl'),rows=fs.readFileSync(file,'utf8').trim().split('\n').map(JSON.parse),crypto=require('node:crypto');
  let previous=null;const edited=rows.map((r,i)=>{const {fingerprint,...body}=r;body.previous=previous;body.metrics.system=i?{collectionMs:-1,rssBytes:-1,uptimeSeconds:1}:{collectionMs:4,rssBytes:100,uptimeSeconds:100};const out={...body,fingerprint:crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex')};previous=out.fingerprint;return out;});
- const bytes=edited.map(r=>JSON.stringify(r)).join('\\n')+'\\n';fs.writeFileSync(file,bytes);
+ const bytes=edited.map(r=>JSON.stringify(r)).join('\n')+'\n';fs.writeFileSync(file,bytes);
  const d=(await f.ops.report()).days[0];assert.equal(d.collectionP95Ms,4);assert.deepEqual(d.collectionTiming,{attemptSamples:2,timedSamples:1,missingSamples:1});assert.ok(d.unknown.includes('collectionLatency'));
  assert.equal(d.resourceObservation.rssSamples,1);assert.equal(d.resourceObservation.lastRssBytes,null);assert.equal(d.resourceObservation.minRssBytes,100);assert.equal(d.resourceObservation.adjacentUptimeRegressions,1);assert.equal(d.resourceObservation.continuousProcessCertified,false);assert.equal(d.resourceObservation.memoryLeakCertified,false);
  assert.equal(fs.readFileSync(file,'utf8'),bytes);
