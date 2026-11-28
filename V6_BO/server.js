@@ -11803,8 +11803,10 @@ function decisionFeedbackRuntime(){
   });
 }
 function approvedFactorCache(){
-  return _approvedFactorCache??=require('./src/server/approved-factor-cache').createApprovedFactorCache({
+  const {createApprovedFactorCache,approvedFactorInputRevision}=require('./src/server/approved-factor-cache');
+  return _approvedFactorCache??=createApprovedFactorCache({
     isPrimary:()=>!isReplica()&&researchPrimary(),enabled:centerEvidenceEnabled,session:marketDisplaySession,calendar:paperAuthorityCalendar,
+    inputRevision:()=>approvedFactorInputRevision({archiveRoot:shortlineResearchDir(),configFile:path.join(__dirname,'config','intelligence-center.json')}),
     readResearch:input=>require('./src/server/research-workspace-job').runWorkspaceJob({
       action:'intelligence-research',root:shortlineResearchDir(),historyRoot:centerHistoryDir(),book:'main',replica:false,...input})});
 }
