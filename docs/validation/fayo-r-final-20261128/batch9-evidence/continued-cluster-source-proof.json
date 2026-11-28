@@ -1,0 +1,35 @@
+{
+  "checkedAfterOriginalPreflight": true,
+  "runtimeCodeUnchanged": true,
+  "firstPreflightOmittedExistingConsumer": true,
+  "correctedBeforeMerge": true,
+  "sourcePaths": [
+    {
+      "path": "V6_BO/src/core/advanced-portfolio-evidence.js",
+      "sha256": "19f3ea9ee9ca146509adaa8df390fd54356eca24bc04c0b5736b35e4540dd217"
+    },
+    {
+      "path": "V6_BO/src/core/advanced-portfolio-runtime.js",
+      "sha256": "268656390cc86398b301e5ee6c2509ad43efea2d9315e9d80c1fdd6d3ecc12ff"
+    },
+    {
+      "path": "V6_BO/public/nova/advanced-risk-view.js",
+      "sha256": "3df3830fa7d238696b4a4a2c05083f82c5ffc5617e82628dc9d676530feca1bf"
+    },
+    {
+      "path": "V6_BO/tests/advanced-portfolio-evidence.test.js",
+      "sha256": "657123e42ce039a60a9ade24cba30ab7eb78e1706d2e13eea37c540c321bafc5"
+    }
+  ],
+  "testFooter": [
+    "✔ F30 stock grouping compares prior and recent windows without inventing causal links (2.853726ms)",
+    "ℹ tests 11",
+    "ℹ suites 0",
+    "ℹ pass 11",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 120.120999"
+  ]
+}

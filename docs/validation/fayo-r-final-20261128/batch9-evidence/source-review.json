@@ -1,0 +1,76 @@
+{
+  "referenceHead": "3c7a26e2679433f19b2045e4c6d0c57e249f517d",
+  "readOnlyPreflight": true,
+  "sourceReview": [
+    {
+      "path": "V6_BO/src/core/factor-industry-multihorizon.js",
+      "sha256": "a34b17f24b077b43ebcab64d55a38dabdb24c3f618e48fa4c6826c27753f770e",
+      "bytes": 16983
+    },
+    {
+      "path": "V6_BO/scripts/factor-horizon-neutral.js",
+      "sha256": "d0d73bca82dfabfa5c262cd56a4bfa4e18b88a114fd8f8130f088350d17c90ea",
+      "bytes": 3525
+    },
+    {
+      "path": "V6_BO/src/server/advanced-account-risk-job.js",
+      "sha256": "709546bd08557d649fc2c5951e0d512face9806823882695e249b6aad39b6343",
+      "bytes": 11377
+    },
+    {
+      "path": "V6_BO/src/core/advanced-portfolio-runtime.js",
+      "sha256": "268656390cc86398b301e5ee6c2509ad43efea2d9315e9d80c1fdd6d3ecc12ff",
+      "bytes": 34045
+    },
+    {
+      "path": "V6_BO/src/core/portfolio-stress-evidence.js",
+      "sha256": "be89990ec0bdb57a2893e0958bb0d22d60db4158fce6602718ceeb455591d204",
+      "bytes": 15019
+    },
+    {
+      "path": "V6_BO/src/strategy/sector-relations.js",
+      "sha256": "757c91bcd6b1893f6bed510a381043c47bf7b86fd1fddd96c2017c514ba0a1a6",
+      "bytes": 21317
+    },
+    {
+      "path": "V6_BO/src/core/deep-research-evidence.js",
+      "sha256": "b85a86a6dd2cd3399e9a41045e96e676e1c7cb6cbbaf2abb2646fa991bb3a078",
+      "bytes": 72757
+    },
+    {
+      "path": "V6_BO/src/core/stock-observation-research.js",
+      "sha256": "7e921a7f297d137581bb072b7f5d8b80123f1a9c2b2f7a3efc5816c871576f6c",
+      "bytes": 21691
+    },
+    {
+      "path": "V6_BO/public/nova/research-extensions.js",
+      "sha256": "d1ce473609bb629616c9f98e0e8a37cc006491b5b0fbdee3d3b17f40f13fbe01",
+      "bytes": 19009
+    },
+    {
+      "path": "V6_BO/public/nova/deep-research.js",
+      "sha256": "02d00132bb0cc31cffe8847f0ac231f93d6b0e0585bfcd589486088c4d8c267c",
+      "bytes": 38892
+    }
+  ],
+  "taskCount": 8,
+  "tasks": [
+    "F29.1",
+    "F29.2",
+    "F29.3",
+    "F29.4",
+    "F30.1",
+    "F30.2",
+    "F30.3",
+    "F30.4"
+  ],
+  "noCodeChanged": true,
+  "noTaskStatusChangedYet": true,
+  "limitations": [
+    "F29行业内IC及组间毛价格差不是因果alpha或可实现净收益",
+    "F29规模组来自事前原冻结截面，非全市场风格认证",
+    "F30相关性、残差、成员重叠、明确业务关系和方向路径分别保留",
+    "F30.2尚无原生聚类/稳定性消费者证据，不据行业分组名称标完成",
+    "全部真实授权/独立样本和经济价值仍待验"
+  ]
+}
