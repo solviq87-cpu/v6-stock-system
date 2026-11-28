@@ -333,7 +333,9 @@ test('H11 unknown and invalid historical timing and RSS never become positive pe
  const file=path.join(f.root,days[0]+'.jsonl'),rows=fs.readFileSync(file,'utf8').trim().split('\n').map(JSON.parse),crypto=require('node:crypto');
  let previous=null;const edited=rows.map((r,i)=>{const {fingerprint,...body}=r;body.previous=previous;body.metrics.system=i?{collectionMs:-1,rssBytes:-1,uptimeSeconds:1}:{collectionMs:4,rssBytes:100,uptimeSeconds:100};const out={...body,fingerprint:crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex')};previous=out.fingerprint;return out;});
  const bytes=edited.map(r=>JSON.stringify(r)).join('\n')+'\n';fs.writeFileSync(file,bytes);
- const d=(await f.ops.report()).days[0];assert.equal(d.collectionP95Ms,4);assert.deepEqual(d.collectionTiming,{attemptSamples:2,timedSamples:1,missingSamples:1});assert.ok(d.unknown.includes('collectionLatency'));
+ const report=await f.ops.report(),d=report.days[0];assert.equal(d.collectionP95Ms,4);assert.deepEqual(d.collectionTiming,{attemptSamples:2,timedSamples:1,missingSamples:1});assert.ok(d.unknown.includes('collectionLatency'));
+ const workload=report.maintenanceWorkload;assert.equal(workload.observedCollectionWallMs,4);
+ assert.equal(workload.missingTimingSamples,1);assert.equal(workload.totalRecordedCollectionWallMs,null);assert.equal(workload.timingCoverage,'partial-or-invalid-total');
  assert.equal(d.resourceObservation.rssSamples,1);assert.equal(d.resourceObservation.lastRssBytes,null);assert.equal(d.resourceObservation.minRssBytes,100);assert.equal(d.resourceObservation.adjacentUptimeRegressions,1);assert.equal(d.resourceObservation.continuousProcessCertified,false);assert.equal(d.resourceObservation.memoryLeakCertified,false);
  assert.equal(fs.readFileSync(file,'utf8'),bytes);
 });
@@ -349,7 +351,8 @@ test('H05/H12 local collection baseline and maintenance workload use the origina
  const file=path.join(f.root,days[0]+'.jsonl'),before=fs.readFileSync(file);
  const report=await f.ops.report(),d=report.days[0],m=report.maintenanceWorkload;
  assert.equal(d.collectionBaseline.timedSamples,2);assert.equal(m.attemptSamples,2);assert.equal(m.timedSamples,2);
- assert.equal(m.observedCollectionWallMs,d.collectionBaseline.observedCollectionWallMs);
+ assert.equal(m.observedCollectionWallMs,d.collectionBaseline.observedCollectionWallMs);assert.equal(m.totalRecordedCollectionWallMs,m.observedCollectionWallMs);
+ assert.equal(m.missingTimingSamples,0);assert.equal(m.timingCoverage,'complete-recorded-attempts');
  assert.equal(m.verifiedJournalBytes,before.length);assert.equal(m.costMinor,null);assert.equal(m.totalMaintenanceCostCertified,false);
  assert.equal(report.responseObjective.status,'pending-comparable-local-measurement');
  assert.equal(report.responseObjective.proposedReviewTargetMs,null);assert.equal(report.responseObjective.criteriaChanged,false);
@@ -358,6 +361,7 @@ test('H05/H12 local collection baseline and maintenance workload use the origina
 test('H12 isolated collection never enters qualified maintenance workload',async t=>{
  const f=fixture(t);f.setMode('isolated');await f.ops.tick();const report=await f.ops.report();
  assert.equal(report.maintenanceWorkload.attemptSamples,0);assert.equal(report.maintenanceWorkload.observedCollectionWallMs,null);
+ assert.equal(report.maintenanceWorkload.totalRecordedCollectionWallMs,null);assert.equal(report.maintenanceWorkload.timingCoverage,'not-observed');
  assert.equal(report.maintenanceWorkload.costMinor,null);assert.ok(report.maintenanceWorkload.verifiedJournalBytes>0);
 });
 

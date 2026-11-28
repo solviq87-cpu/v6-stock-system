@@ -177,8 +177,15 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
   lanes[name]={maxWorkers,maxOldGenerationSizeMb,active:possible?v.active:null,declaredOldGenerationSizeMb:possible?v.declaredOldGenerationSizeMb:null};
  }
  const workerOk=worker?.available===true&&Object.values(lanes).every(x=>x.active!==null);
- components.push(component('worker-budget','共享研究线程声明预算',workerOk?'normal':'unverified',['后台研究','独立账户风险查询'],now,{
-  extra:{scope:'declared-worker-v8-old-generation-only',lanes,admissionPressure:workerOk?Object.fromEntries(Object.entries(lanes).map(([name,lane])=>[name,lane.active===lane.maxWorkers?'full':'slots-available'])):null,processRssCertified:false,productionLoadCertified:false}}));
+ const declaredAdmissionPressure=workerOk?Object.fromEntries(Object.entries(lanes).map(([name,lane])=>[name,lane.active===lane.maxWorkers?'full':'slots-available'])):null;
+ const adaptiveAdmission=projectAdaptiveAdmission(worker,lanes,workerOk);
+ const admissionPressure=adaptiveAdmission.status==='invalid-evidence'?null:
+  adaptiveAdmission.backgroundLimit===null?declaredAdmissionPressure:
+  {...declaredAdmissionPressure,background:adaptiveAdmission.backgroundState==='slots-available'?'slots-available':'full'};
+ components.push(component('worker-budget','共享研究线程声明预算',workerOk&&adaptiveAdmission.status!=='invalid-evidence'?'normal':'unverified',['后台研究','独立账户风险查询'],now,{
+  extra:{scope:'declared-worker-v8-old-generation-only',lanes,declaredAdmissionPressure,admissionPressure,adaptiveAdmission,
+   admissionPressureBasis:adaptiveAdmission.backgroundLimit===null?'fixed-declared-lanes-or-unverified':'observed-shared-admission-limit',
+   processRssCertified:false,productionLoadCertified:false}}));
  // Only allowlisted process-local counts and monotonic durations cross this read boundary.
  const hookNames=['task.tick','task.pool','market.snapshot','market.universe','market.history','factor.evaluate','strategy.evaluate','candidate.publish','risk.entry','risk.notification','paper.transaction','paper.publish','paper.buy','paper.sell','notification.digest','notification.queue','notification.attempt','notification.delivery','research.stage','research.worker-dispatch','research.worker-execute','factor.worker-dispatch','factor.worker-execute','task.decision-background','task.decision-evidence','market.financials','risk.plan-context','risk.plan-observation','risk.plan-persist','notification.dispatch'];
  const count=(x,max=1024)=>Number.isSafeInteger(x)&&x>=0&&x<=max?x:null;
@@ -204,6 +211,39 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
  ];
  return {schemaVersion:1,protocol:PROTOCOL,asOf:now,version:typeof version==='string'?version.slice(0,80):null,
   instanceRole:replica?'replica':'primary',components,dependencies,runtimeTrace,selfCheck:buildSelfCheck(components),readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
+}
+// A fixed declared lane is not necessarily an available admission slot.
+// Preserve the current shared limit, even when the last resource sample is
+// unknown or a previously admitted worker is still draining.
+function projectAdaptiveAdmission(worker,lanes,workerOk){
+ const base={scope:'declared-shared-worker-admission-only',hostCapacityCertified:false,riskReservationChanged:false,
+  currentResourceSampleCertified:false};
+ const unavailable=status=>({...base,status,enabled:null,mode:null,backgroundLimit:null,backgroundState:null,localObservation:null});
+ const a=worker?.adaptiveAdmission;
+ if(a===undefined)return unavailable('not-observed');
+ if(!workerOk||worker.scope!=='declared-worker-v8-old-generation-only'||!a||
+   a.hostCapacityCertified!==false||a.riskReservationChanged!==false)return unavailable('invalid-evidence');
+ const active=lanes.background.active;
+ if(a.enabled===false&&a.mode==='disabled-or-unavailable'&&a.maxNewBackgroundWorkers===2&&a.localObservation===null){
+  return {...base,status:'disabled',enabled:false,mode:'fixed',backgroundLimit:2,
+   backgroundState:active===2?'at-limit':'slots-available',localObservation:null};
+ }
+ if(a.enabled!==true||!['normal','limited'].includes(a.mode)||a.maxNewBackgroundWorkers!==(a.mode==='limited'?1:2))
+  return unavailable('invalid-evidence');
+ const v=a.localObservation;let localObservation=null;
+ if(v!==null){
+  if(!v||v.mode!==a.mode||v.cooldownMs!==60000||!['observed','not-observed','clock-unverified'].includes(v.status))
+   return unavailable('invalid-evidence');
+  const s=v.sample;
+  const known=Number.isSafeInteger(s?.logicalCpus)&&s.logicalCpus>=1&&Number.isSafeInteger(s.availableBytes)&&s.availableBytes>=0;
+  if(v.status==='observed'?!known:s!==null)return unavailable('invalid-evidence');
+  if(known&&a.mode==='normal'&&(s.logicalCpus<2||s.availableBytes<512*1024*1024))return unavailable('invalid-evidence');
+  localObservation={status:v.status,logicalCpus:known?s.logicalCpus:null,availableBytes:known?s.availableBytes:null,cooldownMs:v.cooldownMs,
+   sampleBasis:'last-admission-observation-not-current-host-load'};
+ }
+ const limit=a.maxNewBackgroundWorkers;
+ return {...base,status:'observed-shared-limit',enabled:true,mode:a.mode,backgroundLimit:limit,
+  backgroundState:active>limit?'draining':active===limit?'at-limit':'slots-available',localObservation};
 }
 function projectMarketPublication(trace,hooks){
  const base={scope:'retained-original-pool-acquisition-publication-spans-only',endToEndCertified:false,rankingChangeCertified:false,externalMarketChangeAt:null,realRerankLatencyMs:null};

@@ -167,3 +167,26 @@ test('H05 readiness only exposes reconciled local market-to-publication samples'
  const legacy={...s,marketPublicationTiming:{...s.marketPublicationTiming,scope:'retained-original-sibling-spans-only'}};assert.equal(get(legacy).status,'not-observed');
  const wrongClock=structuredClone(s);wrongClock.marketPublicationTiming.clockBasis='local-wall-receipt-times';assert.equal(get(wrongClock).status,'invalid-evidence');
 });
+
+test('H09/H11 readiness respects the shared adaptive limit and existing draining workers',()=>{
+ const worker={scope:'declared-worker-v8-old-generation-only',available:true,background:{maxWorkers:2,maxOldGenerationSizeMb:768,active:1,declaredOldGenerationSizeMb:192},
+  risk:{maxWorkers:1,maxOldGenerationSizeMb:128,active:0,declaredOldGenerationSizeMb:0},
+  adaptiveAdmission:{enabled:true,mode:'limited',maxNewBackgroundWorkers:1,riskReservationChanged:false,hostCapacityCertified:false,
+   localObservation:{mode:'limited',status:'observed',sample:{logicalCpus:4,availableBytes:400*1024*1024},cooldownMs:60000}}};
+ const get=w=>row(buildSystemReadiness({now,worker:w}),'worker-budget');
+ const r=get(worker);assert.equal(r.status,'normal');assert.equal(r.adaptiveAdmission.backgroundLimit,1);
+ assert.deepEqual(r.declaredAdmissionPressure,{background:'slots-available',risk:'slots-available'});
+ assert.deepEqual(r.admissionPressure,{background:'full',risk:'slots-available'});
+ assert.equal(r.adaptiveAdmission.backgroundState,'at-limit');assert.equal(r.adaptiveAdmission.currentResourceSampleCertified,false);
+ const draining=get({...worker,background:{...worker.background,active:2,declaredOldGenerationSizeMb:384}});
+ assert.equal(draining.adaptiveAdmission.backgroundState,'draining');assert.equal(draining.admissionPressure.background,'full');
+ const unknown=structuredClone(worker);unknown.adaptiveAdmission.localObservation={mode:'limited',status:'clock-unverified',sample:null,cooldownMs:60000};
+ assert.equal(get(unknown).admissionPressure.background,'full');assert.equal(get(unknown).adaptiveAdmission.localObservation.availableBytes,null);
+ const nested=structuredClone(worker);nested.adaptiveAdmission.localObservation=null;assert.equal(get(nested).admissionPressure.background,'full');
+ const disabled=structuredClone(worker);disabled.adaptiveAdmission={enabled:false,mode:'disabled-or-unavailable',maxNewBackgroundWorkers:2,localObservation:null,riskReservationChanged:false,hostCapacityCertified:false};
+ assert.equal(get(disabled).admissionPressure.background,'slots-available');assert.equal(get(disabled).adaptiveAdmission.status,'disabled');
+ for(const mutate of [w=>{w.adaptiveAdmission.maxNewBackgroundWorkers=2;},w=>{w.adaptiveAdmission.riskReservationChanged=true;},w=>{w.adaptiveAdmission.localObservation.mode='normal';},w=>{w.adaptiveAdmission.localObservation.sample.availableBytes=-1;}]){
+  const bad=structuredClone(worker);mutate(bad);const report=get(bad);
+  assert.equal(report.status,'unverified');assert.equal(report.admissionPressure,null);assert.equal(report.adaptiveAdmission.status,'invalid-evidence');
+ }
+});

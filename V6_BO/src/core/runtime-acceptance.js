@@ -597,9 +597,13 @@ function createRuntimeAcceptance({root,appRoot=path.resolve(__dirname,'../..'),c
      proposalMethod:'worst-daily-p95-plus-25-percent-rounded-up-100ms-capped-by-existing-criterion',
      criteriaChanged:false,hostIdentityCertified:false,securityPopulationIdentityCertified:false,externalEndToEndCertified:false};
     const measured=days.filter(d=>d.collectionBaseline.observedCollectionWallMs!==null),wall=measured.reduce((n,d)=>n+d.collectionBaseline.observedCollectionWallMs,0);
+    const attemptSamples=days.reduce((n,d)=>n+d.attemptSamples,0),timedSamples=days.reduce((n,d)=>n+d.collectionBaseline.timedSamples,0);
+    const observedCollectionWallMs=measured.length&&Number.isFinite(wall)&&wall>=0?wall:null;
+    const timingComplete=attemptSamples>0&&timedSamples===attemptSamples&&days.every(d=>d.attemptSamples===0||d.collectionBaseline.observedCollectionWallMs!==null)&&observedCollectionWallMs!==null;
     const maintenanceWorkload={scope:'qualified-local-collector-attempts-and-verified-journal-bytes-only',
-     attemptSamples:days.reduce((n,d)=>n+d.attemptSamples,0),timedSamples:days.reduce((n,d)=>n+d.collectionBaseline.timedSamples,0),
-     observedCollectionWallMs:measured.length&&Number.isFinite(wall)?wall:null,
+     attemptSamples,timedSamples,missingTimingSamples:attemptSamples-timedSamples,
+     observedCollectionWallMs,totalRecordedCollectionWallMs:timingComplete?observedCollectionWallMs:null,
+     timingCoverage:timingComplete?'complete-recorded-attempts':timedSamples?'partial-or-invalid-total':'not-observed',
      verifiedJournalBytes:journalStorage.totalBytes,costMinor:null,currency:null,
      monetaryCostEvidence:'unknown',missingCostEvidence:['electricity-meter-and-tariff','hosting-invoices','authorized-data-invoices','operator-time-and-rate'],
      totalCpuTimeCertified:false,totalMaintenanceCostCertified:false};
