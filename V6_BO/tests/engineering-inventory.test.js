@@ -37,7 +37,7 @@ test('duplicate candidates and static relative references are reported without c
   assert.ok(r.sameBasenameReview.some(x=>x.name==='shared.js'));assert.ok(r.limitations.some(x=>x.includes('unreachable-code')));
 });
 test('npm inventory distinguishes locked metadata, install scripts, missing integrity and mismatches',t=>{
-  const f=fixture(t,{'V6_BO/package.json':j({dependencies:{good:'1.0.0',bad:'^2.0.0'}}),'V6_BO/package-lock.json':j({lockfileVersion:3,packages:{'':{dependencies:{good:'1.0.0',bad:'^1.0.0'}},'node_modules/good':{version:'1.0.0',integrity:'sha512-YQ==',resolved:'https://registry.npmjs.org/good/-/good-1.0.0.tgz',license:'MIT'},'node_modules/bad':{version:'1.0.0',resolved:'https://user:SECRET_FIXTURE@private.example/pkg?token=SECRET_QUERY',hasInstallScript:true}}}),'V6_WEB/package.json':j({devDependencies:{typescript:'5.9.3'}})});
+  const f=fixture(t,{'V6_BO/package.json':j({dependencies:{good:'1.0.0',bad:'^2.0.0'}}),'V6_BO/package-lock.json':j({lockfileVersion:3,packages:{'':{dependencies:{good:'1.0.0',bad:'^1.0.0'}},'node_modules/good':{version:'1.0.0',integrity:'sha512-'+Buffer.alloc(64).toString('base64'),resolved:'https://registry.npmjs.org/good/-/good-1.0.0.tgz',license:'MIT'},'node_modules/bad':{version:'1.0.0',resolved:'https://user:SECRET_FIXTURE@private.example/pkg?token=SECRET_QUERY',hasInstallScript:true}}}),'V6_WEB/package.json':j({devDependencies:{typescript:'5.9.3'}})});
   const r=f.report();const bo=r.npm.find(x=>x.path==='V6_BO/package.json');assert.equal(bo.status,'review-required');assert.deepEqual(bo.rootDeclarationMismatch,['dependencies']);assert.deepEqual(bo.missingIntegrity,['node_modules/bad']);assert.deepEqual(bo.installScriptPackages,['node_modules/bad']);assert.deepEqual(bo.nonRegistryOrUnverifiedSource,['node_modules/bad']);assert.deepEqual(bo.missingLicenseMetadata,['node_modules/bad']);
   assert.equal(r.npm.find(x=>x.path==='V6_WEB/package.json').status,'missing-lock');assert.doesNotMatch(JSON.stringify(r),/SECRET_FIXTURE|SECRET_QUERY/);
 });
@@ -49,4 +49,26 @@ test('Python requirements report exact/range, conditional markers, includes and 
 test('invalid text and oversized input are visible evidence gaps, not silent coverage',t=>{
   const f=fixture(t,{'V6_BO/src/invalid.js':Buffer.from([255,254]),'V6_BO/src/large.js':Buffer.alloc(2*1024*1024+1,97),'V6_BO/package.json':'{broken'});
   const gaps=f.report().notScannedOrUninterpreted;assert.ok(gaps.some(x=>x.path==='V6_BO/src/invalid.js'&&x.reason==='non-utf8'));assert.ok(gaps.some(x=>x.path==='V6_BO/src/large.js'&&x.reason==='scan-size-limit'));assert.ok(gaps.some(x=>x.path==='V6_BO/package.json'&&x.reason==='manifest-not-safely-interpreted'));
+});
+
+test('valid-looking short SRI and SHA1-only metadata remain review findings',t=>{
+  const f=fixture(t,{'V6_BO/package.json':j({dependencies:{short:'1.0.0',weak:'1.0.0'}}),
+    'V6_BO/package-lock.json':j({lockfileVersion:3,packages:{'':{dependencies:{short:'1.0.0',weak:'1.0.0'}},
+    'node_modules/short':{version:'1.0.0',license:'MIT',resolved:'https://registry.npmjs.org/short/-/short-1.0.0.tgz',integrity:'sha512-YQ=='},
+    'node_modules/weak':{version:'1.0.0',license:'MIT',resolved:'https://registry.npmjs.org/weak/-/weak-1.0.0.tgz',integrity:'sha1-'+Buffer.alloc(20).toString('base64')}}})});
+  const r=f.report().npm[0];
+  assert.deepEqual(r.missingIntegrity,['node_modules/short']);
+  assert.deepEqual(r.weakIntegrity,['node_modules/weak']);
+  assert.equal(r.status,'review-required');
+  assert.equal(r.lockedPackages.find(x=>x.name==='node_modules/weak').license,'MIT');
+});
+test('test consumers and duplicate symbol leads do not imply runtime hosts or dead code',t=>{
+  const f=fixture(t,{'V6_BO/src/a.js':'function sharedCalculation(){return 1;}','V6_BO/src/b.js':'function sharedCalculation(){return 2;}',
+    'V6_BO/tests/a.test.js':'require("../src/a"); fetch("https://test-fixture.example/api");'});
+  const r=f.report();
+  assert.deepEqual(r.literalTestReferences.find(x=>x.target==='V6_BO/src/a.js').tests,['V6_BO/tests/a.test.js']);
+  assert.ok(!r.literalHttpHosts.some(x=>x.host==='test-fixture.example'));
+  assert.deepEqual(r.sameNamedFunctions.find(x=>x.name==='sharedCalculation').paths,['V6_BO/src/a.js','V6_BO/src/b.js']);
+  assert.ok(r.noLiteralIncomingCandidates.includes('V6_BO/src/b.js'));
+  assert.ok(r.limitations.some(x=>x.includes('unreachable-code')));
 });

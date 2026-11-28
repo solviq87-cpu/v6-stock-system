@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import binascii
 import collections
 import json
 import os
@@ -37,6 +39,13 @@ def eligible(path):
     p = PurePosixPath(path)
     return ((path == "package.json" or path.startswith(APPS) or path.startswith(".github/workflows/"))
             and not EXCLUDED.intersection(p.parts[:-1]))
+
+
+def test_code(path):
+    p = PurePosixPath(path)
+    return (path.startswith(APPS) and not (EXCLUDED - {"tests"}).intersection(p.parts[:-1])
+            and ("tests" in p.parts[:-1] or p.name.startswith("_test_"))
+            and p.suffix.lower() in CODE - {".py"})
 
 
 def requirement_name(path):
@@ -110,6 +119,24 @@ def spec_type(value):
     return "other-review"
 
 
+def valid_integrity(value):
+    """Check canonical SRI digest encoding/length, not installed artifact bytes."""
+    if not isinstance(value, str) or not value:
+        return False
+    lengths = {"sha1": 20, "sha256": 32, "sha384": 48, "sha512": 64}
+    for token in value.split():
+        m = re.fullmatch(r"(sha1|sha256|sha384|sha512)-([A-Za-z0-9+/]+={0,2})", token)
+        if not m:
+            return False
+        try:
+            digest = base64.b64decode(m[2], validate=True)
+        except (ValueError, binascii.Error):
+            return False
+        if len(digest) != lengths[m[1]] or base64.b64encode(digest).decode("ascii") != m[2]:
+            return False
+    return bool(value.split())
+
+
 def npm_inventory(path, texts):
     manifest = json.loads(texts[path])
     if not isinstance(manifest, dict):
@@ -121,9 +148,13 @@ def npm_inventory(path, texts):
     declared = {section: names(manifest.get(section, {})) for section in sections}
     direct = [{"section": section, "name": name, "specKind": spec_type(spec)}
               for section in sections for name, spec in sorted(declared[section].items())]
+    for row in direct:
+        spec = declared[row["section"]][row["name"]]
+        row["exactVersion"] = spec if row["specKind"] == "exact" else None
     result = {"path": path, "lockPath": lock_path, "direct": direct, "lockedPackageCount": 0,
               "missingIntegrity": [], "missingLicenseMetadata": [], "installScriptPackages": [],
-              "rootDeclarationMismatch": [], "nonRegistryOrUnverifiedSource": [], "missingDirectLockEntry": []}
+              "rootDeclarationMismatch": [], "nonRegistryOrUnverifiedSource": [], "missingDirectLockEntry": [],
+              "weakIntegrity": [], "lockedPackages": []}
     if lock_path is None:
         result["status"] = "missing-lock" if direct else "no-external-declarations"
         return result
@@ -147,8 +178,18 @@ def npm_inventory(path, texts):
             result["installScriptPackages"].append(key)
         if not isinstance(item.get("license"), str) or not item["license"].strip():
             result["missingLicenseMetadata"].append(key)
-        if not isinstance(item.get("integrity"), str) or not re.fullmatch(r"sha(?:256|384|512|1)-[A-Za-z0-9+/=]+(?: sha(?:256|384|512|1)-[A-Za-z0-9+/=]+)*", item["integrity"]):
+        integrity = item.get("integrity")
+        integrity_valid = valid_integrity(integrity)
+        if not integrity_valid:
             result["missingIntegrity"].append(key)
+        elif all(token.startswith("sha1-") for token in integrity.split()):
+            result["weakIntegrity"].append(key)
+        version = item.get("version")
+        license_value = item.get("license")
+        result["lockedPackages"].append({"name": key,
+            "version": version if isinstance(version, str) and VERSION.fullmatch(version) else None,
+            "license": license_value if isinstance(license_value, str) and re.fullmatch(r"[\w.()+ -]{1,100}", license_value) else None,
+            "integrityMetadataValid": integrity_valid, "hasInstallScript": item.get("hasInstallScript") is True})
         resolved = item.get("resolved")
         try:
             parsed = urlsplit(resolved) if isinstance(resolved, str) else None
@@ -157,7 +198,7 @@ def npm_inventory(path, texts):
             ordinary = False
         if not ordinary or item.get("link") is True:
             result["nonRegistryOrUnverifiedSource"].append(key)
-    result["status"] = "review-required" if any(result[k] for k in ("rootDeclarationMismatch", "missingDirectLockEntry", "missingIntegrity", "nonRegistryOrUnverifiedSource")) else "lock-metadata-consistent"
+    result["status"] = "review-required" if any(result[k] for k in ("rootDeclarationMismatch", "missingDirectLockEntry", "missingIntegrity", "nonRegistryOrUnverifiedSource", "weakIntegrity")) else "lock-metadata-consistent"
     return result
 
 
@@ -186,7 +227,7 @@ def audit(root=ROOT, ref="HEAD"):
     if Path(git(root, "rev-parse", "--show-toplevel").decode().rstrip("\n")).resolve() != root:
         raise ValueError("inventory root must be the Git worktree root")
     revision, tree, entries = tree_at(root, ref)
-    source_paths = {p for p, e in entries.items() if eligible(p) and e["mode"] in ("100644", "100755") and PurePosixPath(p).suffix.lower() in CODE}
+    source_paths = {p for p, e in entries.items() if eligible(p) and not test_code(p) and e["mode"] in ("100644", "100755") and PurePosixPath(p).suffix.lower() in CODE}
     duplicates, basenames = collections.defaultdict(list), collections.defaultdict(list)
     for p in sorted(source_paths):
         if entries[p]["size"] >= 120:
@@ -194,7 +235,7 @@ def audit(root=ROOT, ref="HEAD"):
         basenames[PurePosixPath(p).name].append(p)
     skipped, requested, selected, total = [], {}, {}, 0
     for p, e in sorted(entries.items()):
-        if not eligible(p) or not kind(p):
+        if not ((eligible(p) and kind(p)) or test_code(p)):
             continue
         if e["mode"] not in ("100644", "100755"):
             skipped.append({"path": p, "reason": "non-regular-git-entry"}); continue
@@ -211,9 +252,10 @@ def audit(root=ROOT, ref="HEAD"):
         except UnicodeDecodeError:
             skipped.append({"path": p, "reason": "non-utf8"})
     hosts = collections.defaultdict(set); refs = collections.defaultdict(set); unresolved = collections.defaultdict(int)
+    test_refs = collections.defaultdict(set); symbols = collections.defaultdict(set)
     for p, text in sorted(texts.items()):
         # Only hostnames, not full URLs, credentials, query parameters or source snippets.
-        for raw in URL.findall(text):
+        for raw in ([] if test_code(p) else URL.findall(text)):
             try:
                 host = urlsplit(raw).hostname
                 if host and re.fullmatch(r"[a-zA-Z0-9.:-]{1,253}", host):
@@ -222,12 +264,15 @@ def audit(root=ROOT, ref="HEAD"):
                 continue
         if PurePosixPath(p).suffix.lower() not in CODE - {".py"}:
             continue
+        if not test_code(p):
+            for symbol in re.findall(r"\bfunction\s+([A-Za-z_$][\w$]{9,})\s*\(", text):
+                symbols[symbol].add(p)
         for raw in IMPORT.findall(text):
             base = posixpath.normpath(posixpath.join(posixpath.dirname(p), raw))
             candidates = [base] + [base + ext for ext in sorted(CODE - {".py"}) + [".json"]] + [posixpath.join(base, "index" + ext) for ext in (".js", ".mjs", ".cjs", ".ts", ".tsx")]
             matches = [candidate for candidate in candidates if candidate in entries and entries[candidate]["mode"] in ("100644", "100755")]
             if len(matches) == 1:
-                refs[matches[0]].add(p)
+                (test_refs if test_code(p) else refs)[matches[0]].add(p)
             else:
                 unresolved[p] += 1
     npm, python, manifest_review = [], [], []
@@ -248,11 +293,14 @@ def audit(root=ROOT, ref="HEAD"):
             "sameBasenameReview": [{"name": name, "paths": paths} for name, paths in sorted(basenames.items()) if len(paths) > 1],
             "literalRelativeJsReferences": [{"target": target, "consumers": sorted(consumers)} for target, consumers in sorted(refs.items())],
             "unresolvedOrAmbiguousLiteralReferences": [{"path": p, "count": count} for p, count in sorted(unresolved.items())],
+            "literalTestReferences": [{"target": target, "tests": sorted(consumers)} for target, consumers in sorted(test_refs.items())],
+            "sameNamedFunctions": [{"name": name, "paths": sorted(paths)} for name, paths in sorted(symbols.items()) if len(paths)>1],
+            "noLiteralIncomingCandidates": sorted(p for p in source_paths if p not in refs and p not in test_refs),
             "literalHttpHosts": [{"host": h, "paths": sorted(paths)} for h, paths in sorted(hosts.items())],
             "npm": npm, "pythonRequirements": python, "otherManifestsManualReview": manifest_review,
             "candidateModelArtifacts": [{"path": p, "blob": e["oid"], "size": e["size"]} for p, e in sorted(entries.items()) if eligible(p) and PurePosixPath(p).suffix.lower() in WEIGHTS],
             "notScannedOrUninterpreted": sorted(skipped, key=lambda row: (row["path"], row["reason"])),
-            "limitations": ["literal references and same names are review leads, not semantic duplicates or unreachable-code proof", "literal hostnames are not observed network calls; dynamic and SDK endpoints require runtime/source review", "declared integrity and license metadata are not verified artifacts, legal clearance, vulnerability scans or offline-install proof", "model file names and Git blobs do not establish model provenance, license or weight completeness", "no deployment, dependency installation, external request or production authority"]}
+            "limitations": ["literal references and same names are review leads, not semantic duplicates, coverage or unreachable-code proof; test references are separate from runtime hosts", "literal hostnames are not observed network calls; dynamic and SDK endpoints require runtime/source review", "declared integrity and license metadata are not verified artifacts, legal clearance, vulnerability scans or offline-install proof", "model file names and Git blobs do not establish model provenance, license or weight completeness", "no deployment, dependency installation, external request or production authority"]}
 
 
 def main():
