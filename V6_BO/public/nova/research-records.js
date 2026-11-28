@@ -11,6 +11,19 @@ const n = (tag, text, cls) => { const el=document.createElement(tag);if(text!=nu
 const append = (parent,...children) => { parent.append(...children.filter(Boolean));return parent; };
 function row(label,val){return append(n('div',null,'fact'),n('dt',label),n('dd',value(val)));}
 function facts(object){return append(n('dl',null,'facts'),...Object.entries(object).map(([k,v])=>row(k,v)));}
+function forecastGroupFacts(g){
+ const interval=g.intervalEvidence||{},bounds=list(interval.fullDueCoverageBoundsPct);
+ const statuses={'not-provided':'未提供区间','not-yet-due':'尚未到期','missing-mature-outcomes':'缺成熟有效结果','complete-descriptive':'到期结果完整，仅描述统计','partial-descriptive':'到期结果不完整，仅描述统计'};
+ // Read the evaluator's population and bounds; do not infer completeness from hits.
+ return facts({'状态':g.status,'去重后已到期':g.dueUnique,'去重后未到期':g.notYetDueUnique,'到期时间无效记录':g.invalidDue,
+  '有效结果 / 原待到期记录 / 缺价':`${value(g.matured)} / ${value(g.pending)} / ${value(g.missing)}`,
+  '绝对误差 MAE':g.mae,'前值基线误差':g.naiveMae,'趋势基线误差':g.driftMae,'相对基线误差':g.relativeMae,'分位数损失':g.pinballLoss,
+  '区间证据':statuses[interval.status]||'未知','有效区间子集覆盖 %':g.intervalCoveragePct,'到期区间有效结果覆盖 %':interval.outcomeCoveragePct,
+  '全部到期覆盖下界 %':bounds.length===2?bounds[0]:null,'全部到期覆盖上界 %':bounds.length===2?bounds[1]:null,
+  '模型声明目标覆盖 %':interval.nominalCoveragePct??g.nominalCoveragePct,'平均区间宽度（价格单位）':g.meanIntervalWidth,
+  '平均区间宽度/初始价 %':interval.meanWidthPctOfOrigin,'独立校准证据':interval.independentlyCalibrated===false?'尚未认证':'未知',
+  '独立信号日':g.signalDays,'后续修订':g.revisedOutcomes});
+}
 function button(label,fn,kind='secondary'){const el=n('button',label,`button ${kind}`);el.type='button';el.addEventListener('click',fn);return el;}
 function input(type='text',defaultValue='',placeholder=''){const el=n('input');el.type=type;el.value=defaultValue;el.placeholder=placeholder;return el;}
 function select(options){const el=n('select');for(const [v,label]of options){const option=n('option',label);option.value=v;el.append(option);}return el;}
@@ -118,7 +131,7 @@ export function renderRecords(ctx){
    const market=view.marketLinkage;if(market)body.append(card('大盘—板块—个股证据',facts({'状态':market.status,'交易日':market.tradeDate,'相同市场日':market.sameMarketTradeDate,'限制':market.limitation||market.reason}),...list(market.boards||market.industryBoards).map(x=>detail(x.name||x.code,facts({'板块类型':x.category,'相对收益':x.return,'证据时点':clock(x.knownAt)})))));
   }else if(activeTab==='scorecard'){
    body.append(card('策略前向成绩',...list(view.scorecard?.groups).map(g=>detail(`${value(g.system)} · ${value(g.regime)} · ${g.horizon}日`,facts({'状态':g.status,'策略版本':g.version,'原始 / 通过 / 拒绝 / 未知':`${g.total} / ${g.passed} / ${g.rejected} / ${g.unknown}`,'待到期':g.pending,'缺少后续证据':g.missing,'可观察价格样本':g.observedPriceCount,'成本化样本':g.modeledCount,'独立股票数':g.distinctSymbols,'独立信号日':g.independentSignalDays,'非重叠窗口':g.nonOverlappingWindows,'平均价格变化 %':g.averagePriceReturnPct,'成本后估计 %':g.averageNetReturnPct,'同口径超额 %':g.excessReturnPct}))),...list(view.scorecard?.limitations).map(text=>n('p',text,'muted'))));
-   const f=view.forecastEvaluation||{};body.append(card('模型前向评测',facts({'状态':f.status,'输入比较口径':f.inputComparison,'配置组数':f.groupTotal,'记录总数':f.total}),...list(f.groups).map(g=>detail(`${g.model?.id||'未知模型'} / ${g.model?.revision||'未知版本'} · ${g.horizon}日`,facts({'状态':g.status,'已到期 / 待到期 / 缺价':`${g.matured} / ${g.pending} / ${g.missing}`,'绝对误差 MAE':g.mae,'前值基线误差':g.naiveMae,'趋势基线误差':g.driftMae,'相对基线误差':g.relativeMae,'分位数损失':g.pinballLoss,'区间覆盖 %':g.intervalCoveragePct,'目标覆盖 %':g.nominalCoveragePct,'区间宽度':g.meanIntervalWidth,'独立信号日':g.signalDays,'后续修订':g.revisedOutcomes}))),...list(f.pairs?.rows).map(p=>detail(`${p.modelA?.id} ↔ ${p.modelB?.id} · ${p.horizon}日`,facts({'同输入配对样本':p.samples,'A 已观察 / 已冻结':p.coverageA?String(p.coverageA.observed)+' / '+p.coverageA.frozen:null,'B 已观察 / 已冻结':p.coverageB?String(p.coverageB.observed)+' / '+p.coverageB.frozen:null,'MAE A':p.maeA,'MAE B':p.maeB,'误差差值 A−B':p.deltaMaeAminusB}))),...list(f.rows).map(x=>row(`${x.symbol} ${x.targetDate}`,`${value(x.status)} · 预测 ${value(x.point)} / 实际 ${value(x.actual)} · 误差 ${value(x.absoluteError)}`)),...list(f.limitations).map(text=>n('p',text,'muted'))));
+   const f=view.forecastEvaluation||{};body.append(card('模型前向评测',facts({'状态':f.status,'输入比较口径':f.inputComparison,'配置组数':f.groupTotal,'记录总数':f.total}),...list(f.groups).map(g=>detail(`${g.model?.id||'未知模型'} / ${g.model?.revision||'未知版本'} · ${g.horizon}日`,forecastGroupFacts(g))),...list(f.pairs?.rows).map(p=>detail(`${p.modelA?.id} ↔ ${p.modelB?.id} · ${p.horizon}日`,facts({'同输入配对样本':p.samples,'A 已观察 / 已冻结':p.coverageA?String(p.coverageA.observed)+' / '+p.coverageA.frozen:null,'B 已观察 / 已冻结':p.coverageB?String(p.coverageB.observed)+' / '+p.coverageB.frozen:null,'MAE A':p.maeA,'MAE B':p.maeB,'误差差值 A−B':p.deltaMaeAminusB}))),...list(f.rows).map(x=>row(`${x.symbol} ${x.targetDate}`,`${value(x.status)} · 预测 ${value(x.point)} / 实际 ${value(x.actual)} · 误差 ${value(x.absoluteError)}`)),n('p','子集覆盖只统计有效区间结果；缺失结果须结合全部到期覆盖边界查看。模型声明的价格区间目标不等于盈利概率或独立校准认证。','muted'),...list(f.limitations).map(text=>n('p',text,'muted'))));
   }else if(activeTab==='defense'){
    body.append(card('持仓研究防守',...list(view.defense?.rows).map(p=>detail(`${p.name||p.symbol} · ${value(p.status)}`,facts({'账户':p.accountId,'原报价年龄 ms':p.quoteAgeMs,'判断数据日':p.currentTradeDate,'封存时间':clock(p.currentEvidenceAt),'成本变化 %':p.costChangePct,'集中度 %':p.weightPct,'锁仓':p.locked,'静默':p.muted,'原入选依据':p.entryRunId,'缺失证据':p.missing,'回避板块':p.avoidedBoards}),...list(p.invalidated).map(x=>row('原条件失效',x.name)))),facts({'说明':view.defense?.reason||view.defense?.meaning||'没有可读取的原账户资料，不能据此判断券商账户为空。'})));
   }else if(activeTab==='diagnostics'){
