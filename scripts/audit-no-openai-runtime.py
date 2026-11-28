@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import re
 import stat
 import subprocess
@@ -76,7 +77,7 @@ FORBIDDEN_PATTERNS.extend([
     (re.compile(r"\bAZURE_OPENAI_ENDPOINT\b"), "hosted model endpoint variable"),
     (re.compile(r"(?:from\s+|import\s*|require\s*\(\s*|import\s*\(\s*)['\"]" + CLOUD_SDK + r"(?:/[^'\"]*)?['\"]", re.I),
      "hosted model SDK/module import"),
-    (re.compile(r"['\"](?:node_modules/)?" + CLOUD_SDK + r"['\"]\s*:", re.I), "hosted model package dependency"),
+    (re.compile(r"['\"](?:(?:node_modules/(?:@[\w.-]+/)?[\w.-]+/)*node_modules/)?" + CLOUD_SDK + r"['\"]\s*:", re.I), "hosted model package dependency"),
     (re.compile(r"(?:^|\n)\s*(?:from\s+|import\s+)(?:anthropic|dashscope|zhipuai|google\.(?:generativeai|genai))\b", re.I),
      "Python hosted model SDK import"),
     (re.compile(r"(?:^|\n)\s*from\s+google\s+import\s+(?:generativeai|genai)\b", re.I), "Python hosted model SDK import"),
@@ -91,10 +92,31 @@ def manifest_indicators(path: str, text: str) -> list[str]:
     if REQUIREMENTS_NAME.fullmatch(name):
         if any(REQUIREMENT_SDK.match(line) for line in text.splitlines()):
             return ["hosted model Python requirement"]
-    if name == "pyproject.toml" and TOML_SDK.search(text):
+    if name in {"pyproject.toml", "pipfile", "poetry.lock", "uv.lock"} and TOML_SDK.search(text):
         return ["hosted model Python manifest dependency"]
     return []
 
+
+def python_import_indicators(path: str, text: str) -> list[str]:
+    """Catch valid grouped, multiline and aliased imports without executing source."""
+    if Path(path).suffix.lower() != ".py":
+        return []
+    try:
+        tree = ast.parse(text, filename=path)
+    except (SyntaxError, ValueError, RecursionError):
+        # The existing textual rules remain active; syntax checks belong to CI.
+        return []
+    def hosted(module: str) -> bool:
+        return (module.split(".")[0] in {"openai", "anthropic", "dashscope", "zhipuai"}
+                or module == "google.genai" or module.startswith("google.genai.")
+                or module == "google.generativeai" or module.startswith("google.generativeai."))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import) and any(hosted(alias.name) for alias in node.names):
+            return ["Python hosted model SDK import"]
+        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            if hosted(node.module) or any(hosted(node.module + "." + alias.name) for alias in node.names):
+                return ["Python hosted model SDK import"]
+    return []
 
 
 NETWORK_URL = re.compile(r"^(?:https?:)?//", re.I)
@@ -173,11 +195,14 @@ def is_runtime_scope(path: str) -> bool:
         return False
     if path.startswith(".github/"):
         return True
+    name = Path(path).name.lower()
+    configuration = (name in {"dockerfile", "procfile", ".env", "package-lock.json", "npm-shrinkwrap.json",
+                              "pyproject.toml", "pipfile", "pipfile.lock", "poetry.lock", "uv.lock"}
+                     or name.startswith(".env.") or REQUIREMENTS_NAME.fullmatch(name) is not None)
+    if "/" not in path and configuration:
+        return True
     if path.startswith(APP_PREFIXES) or path in {"scripts/resume-context.js", "scripts/check-github-workflows.sh"}:
-        suffix = Path(path).suffix.lower()
-        name = Path(path).name.lower()
-        return (suffix in TEXT_SUFFIXES or name in {"dockerfile", "procfile"}
-                or name.startswith(".env.") or REQUIREMENTS_NAME.fullmatch(name) is not None)
+        return Path(path).suffix.lower() in TEXT_SUFFIXES or configuration
     return False
 
 
@@ -209,7 +234,7 @@ def main() -> int:
         for pattern, label in FORBIDDEN_PATTERNS:
             if pattern.search(text):
                 violations.append(f"{path}: {label}")
-        for label in manifest_indicators(path, text):
+        for label in manifest_indicators(path, text) + python_import_indicators(path, text):
             violations.append(f"{path}: {label}")
 
     if violations:
