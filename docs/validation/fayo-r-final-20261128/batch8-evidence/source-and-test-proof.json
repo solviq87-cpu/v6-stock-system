@@ -1,0 +1,33 @@
+{
+  "parent": "e60c69d5f88fd32cb74bca6b31f6b8689d631696",
+  "parentServerSha256": "262d32b9e75ff380abacf62dfcdf6410de3e0ef3d35a4caf2e3d64d148f81054",
+  "before": {
+    "tests": 9,
+    "pass": 5,
+    "fail": 4
+  },
+  "after": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0
+  },
+  "relatedSets": {
+    "first": 38,
+    "secondDistinct": 40,
+    "totalDistinct": 78,
+    "realHTTPModifiedOneRechecked": 1,
+    "realHTTPIsIncludedInSecondSet": true
+  },
+  "actualFilesSha256": {
+    "V6_BO/server.js": "0ca3f84529ddb9d58a09a2b4a77bd3f961ad7a1cb4a8df6182202a97996f6dd2",
+    "V6_BO/src/research/shortline-notice-scheduler.js": "ab1ad7640971ab3636dd72f636895edb82679518de63feb1be9e086088eab972",
+    "V6_BO/tests/fayo-r-deep-report-cache.test.js": "cad8f8e24162b5d46e63ce215063a735c5d59fa8f344ca1937204ea428ba30ea",
+    "V6_BO/tests/advanced-account-risk-http.test.js": "cbf7102fd26e4b5248a3a874dcd94457e646649f9a30261cc050cae919b0c00b",
+    "V6_BO/tests/research-risk-center-http.test.js": "3293065d12112b6ac1cd28ee11765d43f46a7f5cfffe408ac7ccf84418a87324",
+    "V6_BO/src/core/research-risk-center.js": "d91d3632771d6fad66d7b1f84243bfb5a4aa89edc24e866b30b6759b34da4d31",
+    "V6_BO/src/server/deep-research-http.js": "25c53719b91bbfd5f1f7ce34c6669fc6b4a18bdf81933ed2039cbb8dd79685c9",
+    "V6_BO/src/core/deep-research-workspace.js": "dedd62e87b510b256b24adf4dd3374ca9e12ecafdba55dfaf5d1556f66808fd1"
+  },
+  "noAccountOrProductionWrite": true,
+  "scope": "Four reproduced boundaries of one original cache; native snippets plus actual HTTP/worker/cache/risk integration. Not real broker/device/live-market validation."
+}

@@ -17,6 +17,7 @@ test('risk center real HTTP is editor-only, GET-only, read-only, and makes no ou
   for(const relative of ['src','scripts','strategies','public','package.json'])copy(relative);
   fs.mkdirSync(path.join(dir,'config'));copy('config/data-source-catalog.json');copy('config/six-photo-sources.json');
   for(const relative of fs.readdirSync(source))if(relative.endsWith('.js'))copy(relative);
+  fs.writeFileSync(path.join(dir,'config.json'),JSON.stringify({pushRole:'primary'}));
   const editor=crypto.randomBytes(32).toString('hex'),viewer=crypto.randomBytes(32).toString('hex');
   const account=()=>{const salt=crypto.randomBytes(16).toString('hex');return {salt,hash:crypto.scryptSync('fixture-password-only',salt,32).toString('hex'),devices:{}};};
   const digest=v=>crypto.createHash('sha256').update(v).digest('hex'),access=account();access.view=account();
@@ -59,12 +60,23 @@ const open=fs.openSync;fs.openSync=function(file,flags,...args){if(exists(guard)
   assert.ok(!JSON.stringify(observed.body).includes(privateDir));
   if(fs.existsSync(newsModule)){assert.equal(r.news.summary.currentEvents,1);assert.equal(r.news.rows[0].title,'HTTP_NEWS_TITLE');}
   else assert.equal(r.news.status,'unavailable');
+  // Exercise the actual deep HTTP handler/worker/publication callback and
+  // cache reader while the original no-disk-write/no-egress guard is active.
+  const deep=await request(port,'/api/research/deep',editor);
+  assert.equal(deep.status,200);assert.equal(deep.body.ok,true);
+  assert.equal(deep.body.result.replica,false);assert.equal(deep.body.result.writesAccount,false);
+  const cached=await request(port,'/api/research/risk-center',editor);
+  assert.equal(cached.body.result.deepResearch.status,'observed');
+  assert.equal(cached.body.result.deepResearch.generatedAt,deep.body.result.generatedAt);
+  assert.equal(cached.body.result.canTrade,false);assert.equal(cached.body.result.writesAccount,false);
+  assert.ok(cached.body.result.supports.some(x=>x.code==='loss-critical'),'publishing research never clears original holding defense');
   assert.equal((await request(port,'/api/research/risk-center',editor,'POST')).status,405);
   assert.equal((await request(port,'/api/research/risk-center?outputRoot=/etc',editor)).status,200);
   assert.deepEqual(fs.readFileSync(primary),beforePrimary);assert.deepEqual(fs.readFileSync(legacy),beforeLegacy);
   assert.equal(fs.existsSync(path.join(privateDir,'not-configured-agent')),false);assert.equal(fs.existsSync(mutations),false);
   await stop();fs.unlinkSync(guard);port=await boot('');fs.writeFileSync(guard,'readonly alias request');
   const alias=await request(port,'/api/research/risk-center',editor);assert.equal(alias.body.result.manualHoldings.positions[0].symbol,'600002');
+  assert.equal(alias.body.result.deepResearch.status,'not-read','restart does not resurrect the prior authority cache');
   assert.equal(fs.existsSync(mutations),false);assert.equal(fs.existsSync(egress),false);
  }finally{await stop();fs.rmSync(dir,{recursive:true,force:true});}
 });
