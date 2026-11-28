@@ -1,0 +1,161 @@
+{
+  "referenceHead": "41d6ad0d777920f228c456241600a4a28f7ed74f",
+  "taskIds": [
+    "F08.1",
+    "F08.2",
+    "F08.3",
+    "F08.4",
+    "F08.5",
+    "F08.6",
+    "F17.1",
+    "F17.2",
+    "F17.3",
+    "F17.4"
+  ],
+  "readOnly": true,
+  "sourceFiles": [
+    {
+      "path": "V6_BO/src/core/public-market-context.js",
+      "sha256": "f8cca8b1148c0636986446ef3af7c99c33af077c21aadadb58c0663ec5c02c27"
+    },
+    {
+      "path": "V6_BO/src/core/cross-market-lead-review.js",
+      "sha256": "8b573fceb4bfaf551df474f64dd6cf5147fc4ca5c16e7f12bc0c94401f1657b7"
+    },
+    {
+      "path": "V6_BO/src/core/intelligence-research.js",
+      "sha256": "e7a2e597d0a8d51fc1696be166924a3bc76fa5b817bdbbe861b4a7a82265e7f7"
+    },
+    {
+      "path": "V6_BO/public/nova/intelligence-view.mjs",
+      "sha256": "156a10651f2168929979828edbac04f54b537c711ccf70a33e92b51c1455fddc"
+    },
+    {
+      "path": "V6_BO/src/core/asset-transmission-review.js",
+      "sha256": "c04c3ce773a10f5809d00474783fb03a0c0b15af1a642fccc5d6cd62bb5c335c"
+    },
+    {
+      "path": "V6_BO/src/core/conditional-market-research.js",
+      "sha256": "1cbd1a0e24a66b7097074237d87800006844eb1ec0c3fac2753834e9d2f6334e"
+    },
+    {
+      "path": "V6_BO/src/core/derivative-risk-research.js",
+      "sha256": "88f0c5121aa6b3d1e508131dca6c66f7cf7c1eeef5933d862ace9ae169cad1f0"
+    },
+    {
+      "path": "V6_BO/src/core/deep-research-workspace.js",
+      "sha256": "dedd62e87b510b256b24adf4dd3374ca9e12ecafdba55dfaf5d1556f66808fd1"
+    }
+  ],
+  "initialNotes": [
+    "Original reviewCrossMarketLead has explicit one-foreign-session lag, point-in-time CN/foreign calendars, training-only baseline and split holdouts; leadingConfirmed/preregistered/canTrade=false.",
+    "Actual consumer intelligence-research.crossMarket.leadReview/commonAssetShock; trace original shared HTTP/workers/UI before updating tasks.",
+    "F08/F17 data identity, timing, ETF turnover vs subscriptions and leading economics remain distinct. No new API or crossmarket data subscription."
+  ],
+  "next": "Read exact task definitions, source/consumer and run meaningful originals; preserve frozenPR627 until its gates. No official status changes yet.",
+  "originalRelatedTests": {
+    "pass": 23,
+    "fail": 0,
+    "skip": 0,
+    "files": 3,
+    "logSha256": "44287342ed07c09723741135a8af9549e6a10c4ffb5373b8042ae740e4365e60"
+  },
+  "consumerVerified": "intelligence-research.crossMarket.leadReview/commonAssetShock → original center worker/HTTP → intelligence-view.evidenceDetails(alignment report.crossMarket), full private export",
+  "remainingReview": "Complete actual ten-task scope and source/rights/ETF/commodity/futures contracts before any official task-state change; not all cross-market lead routines satisfy all10 tasks.",
+  "additionalOriginalTests": {
+    "assets": {
+      "files": 3,
+      "pass": 24,
+      "logSha256": "d492e528e441ffbcbcc5b01a17cbd70cde183a3f9fcf35f3c9af08828585b31b"
+    },
+    "conditionalLog": "/workspace/fayo-r-evidence-20261128/batch16-preflight/related-conditional.log"
+  },
+  "additionalConsumers": [
+    "Original deep-research-workspace.read result modules69.assetTransmission consumes original assetObservations from original private journal; generic deep-research UI and original full export preserve nested facts.",
+    "assetTransmission.reports: F083 commodity, F085 A/H, F171 weighted industry ETF, F172 broad/industry turnover; F02 same-minute source shared without independent duplicate vote.",
+    "assetTransmission.conditionalMarkets.carry/divergence consume same synchronized CFFEX carry observations; derivatives calculator remains retrospective separate F28 conditional snapshot.",
+    "No data endpoint, model, rights or account changes; sourcePermissionCertified/leadingConfirmed/trackingErrorVerified/arbitrageVerified/divergenceSignalVerified remain false."
+  ],
+  "conditionalOriginalTests": {
+    "pass": 7,
+    "fail": 0,
+    "skip": 0,
+    "files": 1,
+    "logSha256": "0af07653fb2c63869776a7ef0484523696a092503cee4860d411584708edd038"
+  },
+  "fxOriginalTestLog": "/workspace/fayo-r-evidence-20261128/batch16-preflight/related-fx.log",
+  "sourceBaseline": "F08.2 historical ECB five daily reference rows retained; no new live call; current tests only original isolated fixtures",
+  "candidateDecisionsNotApplied": {
+    "newLocalPossible": [
+      "F08.1",
+      "F08.3",
+      "F08.4",
+      "F08.5",
+      "F08.6",
+      "F17.1",
+      "F17.2",
+      "F17.3",
+      "F17.4"
+    ],
+    "deepenExisting": [
+      "F08.2"
+    ],
+    "allRequireIndependentValueAndPermission": true
+  },
+  "latestOriginalTests": {
+    "pass": 6,
+    "fail": 0,
+    "skip": 0,
+    "log": "/workspace/fayo-r-evidence-20261128/batch16-preflight/related-fx.log",
+    "sha256": "7f41ca4cbf81bddc8830a5725a1fd5183f1295b61d3e0b710299da7245ea47e7"
+  },
+  "allDisjointOriginalPassCounts": [
+    23,
+    24,
+    7,
+    6
+  ],
+  "allDisjointOriginalPassTotal": 60,
+  "draftMappingDecision": {
+    "before": 111,
+    "afterIfApplied": 120,
+    "newLocal": 9,
+    "existingDeepened": [
+      "F08.2"
+    ],
+    "fullBusiness": 0,
+    "applied": true,
+    "source225and3Unchanged": true
+  },
+  "draftDocument": "/workspace/fayo-r-evidence-20261128/batch16-preflight/BATCH16-draft.md",
+  "parentMergedHead": "5bd7c2ef6fc41682782a16c3c1830993f3185c00",
+  "originalReadOnlyReviewBeforeLedgerEdit": true,
+  "noRuntimeCodeChange": true,
+  "officialLedgerUpdatedAfterReview": true,
+  "managerPartial": 120,
+  "managerAwaiting": 108,
+  "fullBusiness": 0,
+  "valueAuthorizationSiteColumnsPreserved": true,
+  "logs": {
+    "related.log": {
+      "bytes": 2584,
+      "sha256": "44287342ed07c09723741135a8af9549e6a10c4ffb5373b8042ae740e4365e60",
+      "gzipBase64": "H4sIAAAAAAACA2VWy47jRBTdz1fUspHSHsd52FavGEYjgdCAGFijin0d16RcZerR6bDmE1jyI/zOfAnnlh9pYNPqJFX3cV72l7/+FB/yKtu+5b9H0akXakVnHamzEY22nh6DfTT0Eh6/+fjoyXtlzUa8//SzaKQm00onpGlFuFoRTbCx6VGgscMonfLWiKsyrb168bA7ZIdjURfF4L968wV9tQwkrFNnZaQWjhpSY/AbMSg0MWcxNxMn6Xzq0cZRq4ZveRtdQ8Jx4UYaY4M44SONWjZof1Whxw0benKilTc032VVUR+rcmm+rNhbrfiEoWecRQWSwQtcFF4OGO/kyT3LwHNIn7bEPjiFPyYIjxJSY7miyA77Y13US31jAYLp1Dm6dPu+VlADbUQXQ3S0YrgRTS/NGbPPq1knLCbSclwWbMgF1d2ExJQ61fS9GsVDfcjyfVnuqqX1h22Z7dP4C19ATurHubJsBxUCOn22CisMaDPwLq0lL7gR+SBPWvmeaRxwu5HRTxA8bNHsmFf7pZc1XNE1vXomhs3ZeO7v8J1sBFDQgxzTul//+G1i8upUwPnRqWem87tPP3wU6BqiT9zZGLAmA+XEwzHbl9vjfl3vKkPTi4jVoBCnIB0+iCuQzlUqsAduhWwCRlobY3Yf7JiaT1TP6LJ+NDO4y8pid+/CCtaE2Vw0aMSqjppES52MOsAnXSAyINVE3oTrpgaNJpYrI8AiWQjHHoesKOrquFsVKJUGNHxTmbXdPLAX2p4FvbDgFcQtm4vtOi4LyUoMIEPq0SkDJFMtXjPhzbscd1W+XTrBWrztDf94Aj5ztae17IQIvTRErQdWNJlmm9V5cahXw67jLLwB9DGGzUoz9MRu0TMek94UO0UFxShhRDKgh016IvbgyhC67ar9blUWCIRolyKdIt3CFC25t9EwydxhtBYn2EOpNCLHU3t3monDiUAGlAWDR63RpMh2RVlvD3cB61vaGG4NSDneQV5m2uUiw81dljHYAWZoAGZwvBQGLw/b6u4JR79FeIjm+VrJAlnzhRNqWS799PSa/lGeCTqO5mLs1Yhgw4LmK72mOBidbSNKeUY3GTgFjWehVYfjrl6jqFdQJti/EOH6Grip+WYerFNsAnnyKQmmXzCsdUCauW00AG5XVxjkSpqKhjHc0p4eUYqvg07C2Zb7oir+g8hynZOEZwYvwzjVcfIKXft+FgmwlcpQ+8SchuRxJ43neRatexwacAgA4Ayr8SHPqrLc1vdwehXei8yA3lwdcgYNqfPpxhRdexgSCegG9FvkgEYjkhY/W8Qme27g/YqyWvFVBiaYPDAtI91JYV5A/stP37+afNrsMzXhLv+OkGYsVkxfVseyXJ9Qy8RzVqphiJzLtLqPaeJmeCpgkRlH6lIyjhEJ3rz1t0ErcwGKoYcy9lDqobyH3JJmV6ILpRyatD/R5WdeOU45a2bR8mMbXA7SXSiI9Y1gMYgyz6xIbCTvbwhY7pjn9XZdbr59yHfgk6XHUQS5L03syKzhodVpe118wnXx7LutBsf3UiBw07PHyZbeMy6z07N9Xa4cvSP1mW/UBeAjvOUsD5BGtcswv5OzT+Ldo+9TmKRjS2i9NDpywqFsXh/qw/5/mRikO1OYRYlbAhhCAXEcYa8plyeBQfWaXukKFfCW9a9ISGFYl7OB/vhbhERHsUsffEyCyNOHUfr1B3bG/DVk3pDm58v02V8UBlk+Bdva+d92fj/5dUCZOs/yKi/35Zt/AHbzQToYCgAA"
+    },
+    "related-assets.log": {
+      "bytes": 2713,
+      "sha256": "d492e528e441ffbcbcc5b01a17cbd70cde183a3f9fcf35f3c9af08828585b31b",
+      "gzipBase64": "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"
+    },
+    "related-conditional.log": {
+      "bytes": 927,
+      "sha256": "0af07653fb2c63869776a7ef0484523696a092503cee4860d411584708edd038",
+      "gzipBase64": "H4sIAAAAAAACA1WSQXLbMAxF9zkFlumM7TqWbcn7TmZ6ig5NwhbGFMmSoB1n3SN02Yv0OjlJQcpSpjtBJD/+f8DHn9/wum5WW9B+CBYZIXhyvCS3ZBoQbkjnnhMoZ8DQlZKPEDFEb7JGOHruAZ2pb8ZL2juOdMxM3iV43q6atlm3hyF9efqYm0VMZLKyMFAaFOseHF4xAg4kMiKRmDijY1A8q8HzerVr2nb38r+YaCRyZxhwOGJcPCwDuaJDidHp+2I2r3vlzriQmImXN3LG30DinMgiyLHL1lYW3pX2iX0ArazOVk0e9pu223SfHrrV9uvrS7tqJFZOCPimtLy8O91H7+gdDSQ14LKSKUf+mDBe1UioMlMx3mtXFcVk7dK97A6bOemUEYl74ST0JEJiJaZ/Zs9S4FugKK3OUTlewNwsemsX8/tCwcjAoPeR3qWTRCZ3VZbM59kFMYyjze7i/G30s94f9u3kx3k4Zc4RQajSkSzxvWidfDyLiYgaKXANJ1cnGQEp+ioWezH4qGTdxCONPhINhXLBFbwAzMe6BRP2bdu0291kwORgSReBMlPvTlJxSfgYaUnCxVR2RoAp5ys4FXVPV4Tv3x4bp32um5sEg8Eg9srYsZKQBZe+zfrQ7Mbgv/4CY5Lrbf1OmaSEdS2CStP/kyL7+KuVqFgrmcY6XSiEuWJv/OPT5FgX4seQ4NCtunazbw5P/wBW85tcnwMAAA=="
+    },
+    "related-fx.log": {
+      "bytes": 674,
+      "sha256": "7f41ca4cbf81bddc8830a5725a1fd5183f1295b61d3e0b710299da7245ea47e7",
+      "gzipBase64": "H4sIAAAAAAACA02STW7bMBCF9znFLFNAkCVFlu1tXbcoUGSRNN0WI3Jks+ZfScqpsu4RuuxFep2cJCPJNgpowRkS37z3Rq9//8Bu+x4kKj3A0+MH8BRg9/QA9AtFgiMNGThL8Gn3NYPeqhQBrQTbaw179BAoobIk4fauyOuyqoqNie9uXs/cn71LfLl9/AadIi1jBtuHLx8nRm+P1j1bwJSCavtEkWmGaeAxRMJWE9wWebmqV5v6An0Ozu4hUlDErLkaZS0kWWeUxeQC8Cd7r5XAROBafn3CpJwF08cEHXsFoV0cVZd51VRNcxX9QsFlcI/3GXy2nWLyMIk9KMkT2Lfh0QKEoyBGokBrXYKWhDMEBsOREgQczTB7Xa831fLCJuPTsLgqWxjUnQuGZRwIJYU4JhyxI46NwjzXnbivXvhNoOidjQzGQFz9IJGm3POiqFfL6jKlXC+qagr/f+ct7ZWNvEpeM3aJl5wOxDaM15ToCofWyQHUuAlB6jTz62a5OSf0+x+wNf4JmukcezU6LabCY7z0p4jnLgckSGsmzXU8Ku+vVXLSnY+yD5PU7yZCWazzu7pqyvrmDceQuJ+iAgAA"
+    }
+  }
+}
