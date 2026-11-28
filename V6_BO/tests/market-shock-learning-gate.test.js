@@ -87,3 +87,10 @@ test('factor health retains mean-shift warning while reporting shock learning ga
   assert.equal(withContext.weightsChanged, false);
   assert.equal(withContext.canTrade, false);
 });
+
+test('H05 imported shock rule reports evidence age rather than inventing shock onset or live detection',()=>{
+ const r=assessMarketShock(market(),{asOf});
+ assert.deepEqual(r.detectionTiming,{scope:'imported-context-as-of-evaluation-only',contextObservedAt:observedAt,evaluatedAsOf:asOf,observationAgeMs:asOf-observedAt,shockOnsetAt:null,realDetectionLatencyMs:null,externallyTimestampCertified:false});
+ assert.equal(r.deferLearningUpdate,true);assert.equal(r.riskMonitoringRequired,true);
+ const invalid=assessMarketShock(market(),{asOf:observedAt-1});assert.equal(invalid.status,'unverified');assert.equal(invalid.detectionTiming,undefined);
+});

@@ -99,3 +99,30 @@ test('release provenance shares the original bounded background slots and cannot
  }finally{await first?.stop();await second?.stop();}
  const next=budget.tryAcquire('release-provenance');assert.ok(next);await next.stop();
 });
+
+test('H06 adaptive admission applies pressure threshold and sixty-second recovery cooldown',()=>{
+ let now=0,value={logicalCpus:4,availableBytes:400*1024*1024};const c=budget.createAdaptiveAdmission({sample:()=>value,monotonic:()=>now});
+ assert.equal(c.update().mode,'limited');value={logicalCpus:4,availableBytes:700*1024*1024};now=60000;assert.equal(c.update().mode,'limited');
+ value={logicalCpus:4,availableBytes:1024*1024*1024};now=61000;assert.equal(c.update().mode,'normal');
+ now=62000;value={logicalCpus:1,availableBytes:2048*1024*1024};assert.equal(c.update().mode,'limited');
+ value={logicalCpus:8,availableBytes:4096*1024*1024};now=121000;assert.equal(c.update().mode,'limited');now=122000;assert.equal(c.update().mode,'normal');
+});
+test('H06 resource unknown and regressed clock do not clear the limited mode',()=>{
+ let now=0,value={logicalCpus:1,availableBytes:0},calls=0;
+ const c=budget.createAdaptiveAdmission({sample:()=>{calls++;return value;},monotonic:()=>now});
+ assert.equal(c.update().mode,'limited');now=500;c.update();assert.equal(calls,1);
+ now=1000;value=null;assert.equal(c.update().status,'not-observed');
+ now=500;assert.equal(c.update().status,'clock-unverified');assert.equal(c.view().mode,'limited');
+});
+test('H06 local resource probe uses only actual bounded OS/process readings',()=>{
+ const s=budget.sampleHostResources();if(s){assert.ok(s.logicalCpus>=1);assert.ok(s.availableBytes>=0);}
+});
+test('H06 opt-in adaptive budget limits new background work without borrowing risk slot',()=>{
+ const {spawnSync}=require('node:child_process');
+ const script=`const assert=require('node:assert/strict'),os=require('node:os');let free=400*1024*1024;
+ os.freemem=()=>free;os.availableParallelism=()=>4;process.availableMemory=()=>free;const b=require(${JSON.stringify(helper)});
+ (async()=>{const a=b.tryAcquire('research');assert.ok(a);assert.equal(b.tryAcquire('public-factor'),null);
+ const r=b.tryAcquire('advanced-account-risk');assert.ok(r);assert.equal(b.stats().adaptiveAdmission.mode,'limited');assert.equal(b.stats().risk.active,1);
+ await a.stop();const next=b.tryAcquire('public-factor');assert.ok(next);await next.stop();await r.stop();assert.equal(b.stats().risk.active,0);})().catch(e=>{console.error(e);process.exitCode=1;});`;
+ const r=spawnSync(process.execPath,['-e',script],{env:{...process.env,V6_ADAPTIVE_WORKER_BUDGET:'1'},encoding:'utf8',timeout:5000});assert.equal(r.status,0,r.stderr);
+});

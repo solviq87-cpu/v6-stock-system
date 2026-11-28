@@ -57,6 +57,8 @@ function assessMarketShock(context, {asOf, maxAgeMs = 90 * 60000} = {}) {
     deferLearningUpdate: shock, reason: shock ? 'multi-index-selloff-with-weak-breadth' : 'shock-rule-not-met',
     evidenceStatus: 'imported-unverified', tradeDate: context.tradeDate,
     observedAt: context.observedAt, provider: context.provider,
+    detectionTiming:{scope:'imported-context-as-of-evaluation-only',contextObservedAt:context.observedAt,evaluatedAsOf:asOf,
+      observationAgeMs:asOf-context.observedAt,shockOnsetAt:null,realDetectionLatencyMs:null,externallyTimestampCertified:false},
     observedDomesticIndices: changes, steepDeclines, marketBreadthUpPct: breadth.upPct,
     coverage: context.coverage, thresholds: {indexDropPct: -3, minDecliningIndices: 2,
       maxBreadthUpPct: 25, minCoverage: 0.8},

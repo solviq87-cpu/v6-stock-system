@@ -140,3 +140,28 @@ test('D65 current and point-in-time news queries reject coerced security identit
  assert.equal(J.queryAt(root,{symbol:'600000',now:NOW,asOf:NOW}).total,1);
  assert.equal(J.query(root,{symbol:null,now:NOW}).total,1);
 });
+
+test('H05/H12 first news receipt timing uses the visible original records only',t=>{
+ const root=temp(t),one=put(root,base({receivedAt:NOW-10000}));
+ put(root,base({eventId:'unknown-publication',publishedAt:null}),NOW);
+ put(root,base({kind:'revised',sourceRevisionId:'edition-2',supersedes:one.eventHash,receivedAt:NOW+1000,revisedAt:NOW+500}),NOW+1000);
+ assert.equal(put(root,base({receivedAt:NOW-10000}),NOW+2000).reused,true);
+ const early=J.queryAt(root,{asOf:NOW,now:NOW+2000,limit:1}),late=J.queryAt(root,{asOf:NOW+2000,now:NOW+2000,limit:1});
+ for(const result of [early,late,J.query(root,{now:NOW+2000,limit:1})]){
+  const timing=result.receiptTiming;assert.equal(timing.originalEvents,2);assert.equal(timing.unknownPublicationOrReceipt,1);
+  assert.deepEqual(timing.publicationToFirstLocalReceipt,{timedSamples:1,p50Ms:50000,p95Ms:50000});
+  assert.deepEqual(timing.publicationToOriginalJournalRecord,{timedSamples:1,p50Ms:60000,p95Ms:60000});
+  assert.equal(timing.policyClassificationCertified,false);assert.equal(timing.externallyTimestampCertified,false);
+ }
+});
+test('H08 indexed news revision lookup retains source partition, replay idempotence and terminal history',t=>{
+ const root=temp(t),inputs=Array.from({length:80},(_,i)=>base({eventId:'e-'+i}));
+ const first=J.appendBatch(root,inputs,{now:NOW}).results;
+ const revised=inputs.map((row,i)=>({...row,kind:'revised',sourceRevisionId:'edition-2',supersedes:first[i].eventHash,body:'修订 '+i,receivedAt:NOW+1000,revisedAt:NOW+500}));
+ J.appendBatch(root,revised,{now:NOW+1000});
+ const events=J.readJournal(root,{now:NOW+1000});assert.equal(events.length,160);assert.equal(events[80].previousHash,events[79].eventHash);
+ assert.ok(J.appendBatch(root,inputs,{now:NOW+2000}).results.every(r=>r.reused));
+ assert.throws(()=>J.appendBatch(root,[{...inputs[30],title:'conflicting revision'}],{now:NOW+2000}),/CONFLICTING_SOURCE_REVISION/);
+ assert.deepEqual(J.readJournal(root,{now:NOW+2000}),events);
+ const other=J.appendBatch(root,[{...inputs[30],source:'different-source'}],{now:NOW+2000});assert.equal(other.results[0].reused,false);
+});
