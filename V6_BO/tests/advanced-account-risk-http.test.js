@@ -7,20 +7,22 @@ const start=server.indexOf("  if (p === '/api/research/risk-center')");
 const end=server.indexOf("  if (p === '/api/research/learning-runtime')",start);
 assert.ok(start>0&&end>start);
 const route=server.slice(start,end);
-function request({method='GET',advanced=true,editor=true,replica=false,query=''}={}){
- const state={editor,replica,reads:0,jobs:[],authChecks:0};
+function request({method='GET',advanced=true,editor=true,replica=false,query='',realAuthority=false}={}){
+ const state={editor,replica,reads:0,jobs:[],authChecks:0,authority:0};
  let settle;
  const pending=new Promise(resolve=>{settle=resolve;});
  const response={status:null,headers:{},body:null};
  const res={setHeader:(k,v)=>{response.headers[k]=v;},writeHead:(status,headers)=>{response.status=status;Object.assign(response.headers,headers);},end:body=>{response.body=JSON.parse(body);}};
  const context={p:'/api/research/risk-center',u:new URL('http://localhost/api/research/risk-center?'+(advanced?'advanced=1&':'')+query),
   req:{method,__tok:'existing-session'},res,process:{env:{}},__dirname:path.join(__dirname,'..'),path,aShareCalendarDate,
-  PAPER:{},S:{stocks:[],lastPx:new Map()},paperAuthorityCalendar:{isOpen:()=>true},isContinuousTrading:()=>true,
+  PAPER:{},S:{stocks:[],lastPx:new Map(),config:{pushRole:replica?'replica':'primary'}},paperAuthorityCalendar:{isOpen:()=>true},isContinuousTrading:()=>true,
+  CFG_FILE:'isolated-configuration',atomicWrite:()=>true,_diskFail:()=>false,
   advancedOriginalPortfolioContext:()=>({plans:{pool:[],pre:[]},planChecks:{pool:{},pre:{}},classifications:{}}),
   centerHistoryDir:()=>path.resolve(__dirname,'../data/intelligence-center-history'),
   _deepResearchReport:null,isReplica:()=>state.replica,limitPctOfCode:()=>.1,newsEvidenceVisibleState:()=>({}),
   requireEditor:()=>{state.authChecks++;if(state.editor)return true;res.writeHead(403,{'Cache-Control':'no-store'});res.end(JSON.stringify({ok:false,locked:true}));return false;},
   require:name=>{
+   if(name==='./src/research/shortline-notice-scheduler')return realAuthority?require('../src/research/shortline-notice-scheduler'):{noticeAuthorityVersion:()=>state.authority};
    if(name==='./src/core/research-risk-center')return {readResearchRiskCenter:()=>{state.reads++;return {mode:'research-risk-center-readonly',canTrade:false,canNotify:false,supports:[],contra:[],missing:[]};}};
    if(name==='./src/core/research-governance-cache')return {read:()=>null};
    if(name==='./src/core/monitor-capacity')return {heldCodes:()=>[]};
@@ -28,9 +30,12 @@ function request({method='GET',advanced=true,editor=true,replica=false,query=''}
    if(name==='./src/server/advanced-account-risk-job')return {runAdvancedAccountRiskJob:input=>{state.jobs.push(input);return pending;}};
    throw Error('unexpected route dependency '+name);
   }};
- const done=Promise.resolve(vm.runInNewContext('(function(){'+route+'})()',context));
+ vm.createContext(context);
+ if(realAuthority)vm.runInContext(server.match(/const saveCfg = \(\) => \{[\s\S]*?\n\};/)[0]+'\nthis.saveAuthorityCfg=saveCfg;',context);
+ const done=Promise.resolve(vm.runInContext('(function(){'+route+'})()',context));
  const finish=payload=>{settle(payload||{mode:'advanced-account-risk-readonly',status:state.jobs[0]?.replica?'replica':'observed',canTrade:false,writesAccount:false,accounts:state.jobs[0]?.replica?[]:[{account:'pool',cash:12345}]});return done;};
- return {state,response,done,finish};
+ const setRole=replica=>{state.replica=replica;context.S.config.pushRole=replica?'replica':'primary';context.saveAuthorityCfg();};
+ return {state,response,done,finish,setRole};
 }
 test('original risk endpoint stays compatible and denies unauthorized or non-GET requests before work',async()=>{
  for(const options of [{editor:false},{method:'POST'}]){
@@ -62,4 +67,20 @@ test('caller query values cannot replace server-owned account path, quote contex
  assert.deepEqual(Object.keys(input.portfolioContext.plans),['pool','pre']);
  assert.equal(input.day,aShareCalendarDate(input.requestAt));assert.deepEqual(Object.keys(input.quotes),[]);
  assert.equal(Object.hasOwn(input,'cash'),false);assert.equal(x.response.status,200);
+});
+test('restored primary cannot publish the risk worker result from before revocation',async()=>{
+ const x=request();x.state.replica=true;x.state.authority++;x.state.replica=false;await x.finish();
+ assert.equal(x.response.status,200);assert.equal(x.response.body.result.advancedAccounts.status,'role-changed');
+ assert.deepEqual(x.response.body.result.advancedAccounts.accounts,[]);
+ assert.doesNotMatch(JSON.stringify(x.response.body),/12345/);
+ assert.equal(x.state.authChecks,2,'the existing final editor check is retained');
+});
+test('risk route and actual saveCfg share the original permanent revocation counter',async()=>{
+ const x=request({realAuthority:true});x.setRole(true);x.setRole(false);await x.finish();
+ assert.equal(x.response.body.result.advancedAccounts.status,'role-changed');
+ assert.deepEqual(x.response.body.result.advancedAccounts.accounts,[]);assert.doesNotMatch(JSON.stringify(x.response.body),/12345/);
+ const fresh=request({realAuthority:true});await fresh.finish();
+ assert.equal(fresh.response.body.result.advancedAccounts.status,'observed');
+ assert.equal(fresh.response.body.result.advancedAccounts.accounts[0].cash,12345);
+ assert.equal(fresh.response.body.result.advancedAccounts.canTrade,false);
 });

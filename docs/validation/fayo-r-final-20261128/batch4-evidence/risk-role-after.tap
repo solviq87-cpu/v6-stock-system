@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: original risk endpoint stays compatible and denies unauthorized or non-GET requests before work
+ok 1 - original risk endpoint stays compatible and denies unauthorized or non-GET requests before work
+  ---
+  duration_ms: 4.595443
+  type: 'test'
+  ...
+# Subtest: revoked editor authorization during worker read withholds all private account results
+ok 2 - revoked editor authorization during worker read withholds all private account results
+  ---
+  duration_ms: 2.047939
+  type: 'test'
+  ...
+# Subtest: in-flight primary to replica transition discards private results and replica never requests primary work
+ok 3 - in-flight primary to replica transition discards private results and replica never requests primary work
+  ---
+  duration_ms: 3.374561
+  type: 'test'
+  ...
+# Subtest: caller query values cannot replace server-owned account path, quote context, role or clock
+ok 4 - caller query values cannot replace server-owned account path, quote context, role or clock
+  ---
+  duration_ms: 1.71694
+  type: 'test'
+  ...
+# Subtest: restored primary cannot publish the risk worker result from before revocation
+ok 5 - restored primary cannot publish the risk worker result from before revocation
+  ---
+  duration_ms: 1.516278
+  type: 'test'
+  ...
+# Subtest: risk route and actual saveCfg share the original permanent revocation counter
+ok 6 - risk route and actual saveCfg share the original permanent revocation counter
+  ---
+  duration_ms: 12.035167
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 153.664378
