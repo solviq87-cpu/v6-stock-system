@@ -1,0 +1,238 @@
+TAP version 13
+# Subtest: original risk endpoint stays compatible and denies unauthorized or non-GET requests before work
+ok 1 - original risk endpoint stays compatible and denies unauthorized or non-GET requests before work
+  ---
+  duration_ms: 5.273558
+  type: 'test'
+  ...
+# Subtest: revoked editor authorization during worker read withholds all private account results
+ok 2 - revoked editor authorization during worker read withholds all private account results
+  ---
+  duration_ms: 1.674978
+  type: 'test'
+  ...
+# Subtest: in-flight primary to replica transition discards private results and replica never requests primary work
+ok 3 - in-flight primary to replica transition discards private results and replica never requests primary work
+  ---
+  duration_ms: 2.796601
+  type: 'test'
+  ...
+# Subtest: caller query values cannot replace server-owned account path, quote context, role or clock
+ok 4 - caller query values cannot replace server-owned account path, quote context, role or clock
+  ---
+  duration_ms: 1.250167
+  type: 'test'
+  ...
+# Subtest: restored primary cannot publish the risk worker result from before revocation
+ok 5 - restored primary cannot publish the risk worker result from before revocation
+  ---
+  duration_ms: 1.573975
+  type: 'test'
+  ...
+# Subtest: risk route and actual saveCfg share the original permanent revocation counter
+ok 6 - risk route and actual saveCfg share the original permanent revocation counter
+  ---
+  duration_ms: 12.488837
+  type: 'test'
+  ...
+# Subtest: real deep HTTP uses existing editor permissions, worker reports, private imports and original source clocks
+ok 7 - real deep HTTP uses existing editor permissions, worker reports, private imports and original source clocks
+  ---
+  duration_ms: 1464.411398
+  type: 'test'
+  ...
+# Subtest: real HTTP freezes empty-account hold/cash alternatives, retries original intent and exposes read-only pending replay
+ok 8 - real HTTP freezes empty-account hold/cash alternatives, retries original intent and exposes read-only pending replay
+  ---
+  duration_ms: 983.817948
+  type: 'test'
+  ...
+# Subtest: handler and worker freeze actual ledger holdings, exclude unrelated quotes and retry original hold weights
+ok 9 - handler and worker freeze actual ledger holdings, exclude unrelated quotes and retry original hold weights
+  ---
+  duration_ms: 173.867625
+  type: 'test'
+  ...
+# Subtest: deep adapter rejects replica writes and parameter injection before private source work
+ok 10 - deep adapter rejects replica writes and parameter injection before private source work
+  ---
+  duration_ms: 1.333593
+  type: 'test'
+  ...
+# Subtest: real worker rechecks revocation at durable commit and never mutates existing evidence or ledger
+ok 11 - real worker rechecks revocation at durable commit and never mutates existing evidence or ledger
+  ---
+  duration_ms: 130.389242
+  type: 'test'
+  ...
+# Subtest: revoked permission after worker/read completion does not disclose private report or acceptance
+ok 12 - revoked permission after worker/read completion does not disclose private report or acceptance
+  ---
+  duration_ms: 0.485062
+  type: 'test'
+  ...
+# Subtest: risk-center reuse preserves progressive levels, original evidence time and unknown action lifecycle
+ok 13 - risk-center reuse preserves progressive levels, original evidence time and unknown action lifecycle
+  ---
+  duration_ms: 16.744209
+  type: 'test'
+  ...
+# Subtest: configured background archive is read through the original authorized research worker, with no new archive or trade writes
+ok 14 - configured background archive is read through the original authorized research worker, with no new archive or trade writes
+  ---
+  duration_ms: 239.134345
+  type: 'test'
+  ...
+# Subtest: deep singleton normal primary publication reaches both original consumers
+ok 15 - deep singleton normal primary publication reaches both original consumers
+  ---
+  duration_ms: 12.173071
+  type: 'test'
+  ...
+# Subtest: deep singleton replica refuses publication without modifying account or notification permissions
+ok 16 - deep singleton replica refuses publication without modifying account or notification permissions
+  ---
+  duration_ms: 1.242135
+  type: 'test'
+  ...
+# Subtest: deep singleton original saveCfg revoke then restore cannot revive a previously accepted cache
+ok 17 - deep singleton original saveCfg revoke then restore cannot revive a previously accepted cache
+  ---
+  duration_ms: 1.223076
+  type: 'test'
+  ...
+# Subtest: deep singleton new authority may accept a fresh report without inheriting the old owner version privilege
+ok 18 - deep singleton new authority may accept a fresh report without inheriting the old owner version privilege
+  ---
+  duration_ms: 1.369848
+  type: 'test'
+  ...
+# Subtest: deep singleton equal-clock lower journal revision cannot replace the latest report in either consumer
+ok 19 - deep singleton equal-clock lower journal revision cannot replace the latest report in either consumer
+  ---
+  duration_ms: 1.251259
+  type: 'test'
+  ...
+# Subtest: deep singleton older knowledge time cannot replace a newer report even with higher journal revision
+ok 20 - deep singleton older knowledge time cannot replace a newer report even with higher journal revision
+  ---
+  duration_ms: 1.056794
+  type: 'test'
+  ...
+# Subtest: deep singleton same revision at a later knowledge time still refreshes normally
+ok 21 - deep singleton same revision at a later knowledge time still refreshes normally
+  ---
+  duration_ms: 1.238319
+  type: 'test'
+  ...
+# Subtest: deep singleton neither consumer exposes a report later than its actual reader cutoff
+ok 22 - deep singleton neither consumer exposes a report later than its actual reader cutoff
+  ---
+  duration_ms: 1.164998
+  type: 'test'
+  ...
+# Subtest: deep singleton a report captured on replica cannot populate a newly promoted primary cache
+ok 23 - deep singleton a report captured on replica cannot populate a newly promoted primary cache
+  ---
+  duration_ms: 1.346012
+  type: 'test'
+  ...
+# Subtest: F28 existing private journal and deep module69 consume all four conditional calculations without account writes
+ok 24 - F28 existing private journal and deep module69 consume all four conditional calculations without account writes
+  ---
+  duration_ms: 125.333321
+  type: 'test'
+  ...
+# Subtest: F28 actual import receipt cannot be backdated by nested snapshot time or a late read
+ok 25 - F28 actual import receipt cannot be backdated by nested snapshot time or a late read
+  ---
+  duration_ms: 14.47191
+  type: 'test'
+  ...
+# Subtest: F28 mismatched provider, future snapshot and expired current declared usage never borrow a valid older result
+ok 26 - F28 mismatched provider, future snapshot and expired current declared usage never borrow a valid older result
+  ---
+  duration_ms: 30.22283
+  type: 'test'
+  ...
+# Subtest: F28 withdrawn and contradictory original revisions cannot resurrect prior imported calculations
+ok 27 - F28 withdrawn and contradictory original revisions cannot resurrect prior imported calculations
+  ---
+  duration_ms: 28.644227
+  type: 'test'
+  ...
+# Subtest: F28 stale or impossible source quotes retain original per-contract unknown and never become current risk
+ok 28 - F28 stale or impossible source quotes retain original per-contract unknown and never become current risk
+  ---
+  duration_ms: 7.986863
+  type: 'test'
+  ...
+# Subtest: F28 more than four active snapshots blocks the whole conditional batch rather than selecting advantageous reports
+ok 29 - F28 more than four active snapshots blocks the whole conditional batch rather than selecting advantageous reports
+  ---
+  duration_ms: 22.676451
+  type: 'test'
+  ...
+# Subtest: F28 normal empty research does not execute a derivative model or add a provider dependency
+ok 30 - F28 normal empty research does not execute a derivative model or add a provider dependency
+  ---
+  duration_ms: 0.370169
+  type: 'test'
+  ...
+# Subtest: F28 original editor authorization and idempotent journal request remain authoritative
+ok 31 - F28 original editor authorization and idempotent journal request remain authoritative
+  ---
+  duration_ms: 12.961059
+  type: 'test'
+  ...
+# Subtest: F28 same-named contracts retain underlying and dataset identity in every shallow consumer row
+ok 32 - F28 same-named contracts retain underlying and dataset identity in every shallow consumer row
+  ---
+  duration_ms: 16.109591
+  type: 'test'
+  ...
+# Subtest: deep request cannot start a write after the original snapshot crossed a restored role
+ok 33 - deep request cannot start a write after the original snapshot crossed a restored role
+  ---
+  duration_ms: 2.458951
+  type: 'test'
+  ...
+# Subtest: deep worker callback stays revoked and its late report cannot become current
+ok 34 - deep worker callback stays revoked and its late report cannot become current
+  ---
+  duration_ms: 0.281655
+  type: 'test'
+  ...
+# Subtest: queued original settings cannot start under a new authority after immediate revocation
+ok 35 - queued original settings cannot start under a new authority after immediate revocation
+  ---
+  duration_ms: 2.457448
+  type: 'test'
+  ...
+# Subtest: actual worker commit handshake cannot revive an authorize callback that returns true after revocation
+ok 36 - actual worker commit handshake cannot revive an authorize callback that returns true after revocation
+  ---
+  duration_ms: 78.760077
+  type: 'test'
+  ...
+# Subtest: identical readonly requests share within an authority but cannot join an older authority promise
+ok 37 - identical readonly requests share within an authority but cannot join an older authority promise
+  ---
+  duration_ms: 79.032308
+  type: 'test'
+  ...
+# Subtest: fresh authorized requests preserve normal HTTP reports, settings and original request idempotence
+ok 38 - fresh authorized requests preserve normal HTTP reports, settings and original request idempotence
+  ---
+  duration_ms: 141.738367
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3693.22768

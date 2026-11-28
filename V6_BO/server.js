@@ -11707,7 +11707,26 @@ const readCloseReviewEvidence = require('./src/core/close-review-evidence').crea
 });
 
 function shortlineResearchDir(){return process.env.V6_SHORTLINE_DIR||path.join(__dirname,'data','shortline-research');}
-let _deepResearchReport=null,_runtimeAcceptance=null;
+let _deepResearchReport=null,_deepResearchReportAuthority=null,_runtimeAcceptance=null;
+
+// Current use is fenced by the existing authority lease; the old report is
+// retained only as an in-memory historical value after a role transition.
+function currentDeepResearchReport(now=Date.now()){
+  if(isReplica()||!_deepResearchReport||
+    _deepResearchReportAuthority!==require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion()||
+    !Number.isSafeInteger(now)||_deepResearchReport.generatedAt>now)return null;
+  return _deepResearchReport;
+}
+function rememberDeepResearchReport(report,now=Date.now()){
+  if(isReplica()||report?.mode!=='fayo-deep-research'||report.replica!==false||
+    report.researchOnly!==true||report.canTrade!==false||report.canNotify!==false||report.writesAccount!==false||
+    !Number.isSafeInteger(now)||!Number.isSafeInteger(report.generatedAt)||report.generatedAt<=0||report.generatedAt>now||
+    !Number.isSafeInteger(report.revision)||report.revision<0)return;
+  const authority=require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion();
+  const previous=_deepResearchReportAuthority===authority?_deepResearchReport:null;
+  if(previous&&(report.revision<previous.revision||report.generatedAt<previous.generatedAt))return;
+  _deepResearchReport=report;_deepResearchReportAuthority=authority;
+}
 function deepResearchRoot(){return process.env.V6_RESEARCH_WORKSPACE_DIR||path.join(__dirname,'data','research-workspace');}
 function deepResearchSnapshot(now=Date.now()){
   const sourceQuotes=paperAuthorityQuotes(),quotes={};let book=null;
@@ -11811,7 +11830,7 @@ function riskWorkbenchRuntime(){
       return quotes;
     },
     readResearch:now=>require('./src/core/research-risk-center').readResearchRiskCenter({state:newsEvidenceVisibleState(),now,
-      governance:require('./src/core/research-governance-cache').read(),deepResearch:!isReplica()?_deepResearchReport:null,
+      governance:require('./src/core/research-governance-cache').read(),deepResearch:currentDeepResearchReport(now),
       holdingWatchFile:process.env.V6_MANUAL_HOLDING_WATCH_FILE||process.env.V6_HOLDING_WATCH_FILE||null,
       agentDir:process.env.V6_FACTOR_AGENT_DIR||null,newsRoot:process.env.V6_NEWS_EVIDENCE_DIR||path.join(__dirname,'data','news-evidence')}),
     readPlans:()=>require('./src/server/research-workspace-job').runWorkspaceJob({action:'shortline',root:shortlineResearchDir(),book:'main',replica:isReplica()}),
@@ -23326,7 +23345,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       newsRoot:process.env.V6_NEWS_EVIDENCE_DIR||path.join(__dirname,'data','news-evidence'),
       backgroundRoot:process.env.V6_BACKGROUND_EVIDENCE_DIR||undefined,
       readSnapshot:deepResearchSnapshot,job:require('./src/server/research-workspace-job').runWorkspaceJob,
-      onReport:report=>{if(!isReplica()&&(!_deepResearchReport||report.generatedAt>=_deepResearchReport.generatedAt))_deepResearchReport=report;},
+      onReport:report=>rememberDeepResearchReport(report),
       readAcceptance:async()=>({release:await require('./src/core/release-provenance').inspectReleaseProvenanceAsync({appRoot:__dirname,running:RUNNING_RELEASE}),
         observation:await runtimeAcceptance().report(),
         tasks:require('./src/core/runtime-acceptance').buildUnifiedTaskStatus(require('./config/deep-research-tasks.json'))})});
@@ -23339,7 +23358,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     try{
       const result=require('./src/core/research-risk-center').readResearchRiskCenter({
         governance:require('./src/core/research-governance-cache').read(),
-        deepResearch:!isReplica()?_deepResearchReport:null,
+        deepResearch:currentDeepResearchReport(Date.now()),
         state:newsEvidenceVisibleState(),now:Date.now(),holdingWatchFile:process.env.V6_MANUAL_HOLDING_WATCH_FILE||process.env.V6_HOLDING_WATCH_FILE||null,
         agentDir:process.env.V6_FACTOR_AGENT_DIR||null,newsRoot:process.env.V6_NEWS_EVIDENCE_DIR||path.join(__dirname,'data','news-evidence')});
       if(u.searchParams.get('advanced')!=='1')return reply(200,{ok:true,result});

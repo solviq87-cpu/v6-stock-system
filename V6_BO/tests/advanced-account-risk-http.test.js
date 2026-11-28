@@ -31,6 +31,10 @@ function request({method='GET',advanced=true,editor=true,replica=false,query='',
    throw Error('unexpected route dependency '+name);
   }};
  vm.createContext(context);
+ // Load the real shared cache reader rather than stubbing a successful risk
+ // result. The route now uses the same owner/cutoff fence as background reads.
+ const deepCache=server.match(/function currentDeepResearchReport[\s\S]*?^}\nfunction rememberDeepResearchReport[\s\S]*?^}/m)?.[0];
+ if(deepCache)vm.runInContext('let _deepResearchReportAuthority=null;'+deepCache,context);
  if(realAuthority)vm.runInContext(server.match(/const saveCfg = \(\) => \{[\s\S]*?\n\};/)[0]+'\nthis.saveAuthorityCfg=saveCfg;',context);
  const done=Promise.resolve(vm.runInContext('(function(){'+route+'})()',context));
  const finish=payload=>{settle(payload||{mode:'advanced-account-risk-readonly',status:state.jobs[0]?.replica?'replica':'observed',canTrade:false,writesAccount:false,accounts:state.jobs[0]?.replica?[]:[{account:'pool',cash:12345}]});return done;};
