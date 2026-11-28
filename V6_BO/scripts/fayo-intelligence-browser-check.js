@@ -7,6 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
 const {buildIntelligenceVisuals}=require('../src/core/intelligence-visuals');
 const {buildIntelligenceResearch}=require('../src/core/intelligence-research');
+const {summarizeIntervalEvidence}=require('../src/core/model-forward-evaluation');
 const root=path.resolve(__dirname,'..'),publicRoot=path.join(root,'public');
 const output=process.env.FAYO_INTELLIGENCE_QA_DIR||(process.env.V6_UI_QA_DIR?path.join(process.env.V6_UI_QA_DIR,'intelligence-center'):fs.mkdtempSync(path.join(os.tmpdir(),'fayo-intelligence-browser-')));
 fs.mkdirSync(output,{recursive:true});
@@ -72,6 +73,15 @@ function harness(viewer=false){
   </script></body></html>`;
 }
 function reply(res,status,type,value){res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store'});res.end(value);}
+function forecastCoveragePayload(){
+  const intervalEvidence=summarizeIntervalEvidence({dueUnique:4,quantileLevels:[.1,.9],
+    values:[{covered:true,intervalWidthPctOfOrigin:10},{covered:true,intervalWidthPctOfOrigin:30}]});
+  return {ok:true,result:{asOf:Date.parse(initialDay+'T10:00:00+08:00'),runs:{rows:[]},scorecard:{groups:[]},
+    forecastEvaluation:{status:'available',groupTotal:1,total:4,inputComparison:'隔离合成队列，不是实际模型成绩',
+      groups:[{model:{id:'隔离区间模型',revision:'synthetic'},horizon:5,status:'insufficient-independent-samples',
+        matured:2,pending:0,missing:2,dueUnique:4,notYetDueUnique:0,invalidDue:0,intervalCoveragePct:100,
+        nominalCoveragePct:80,meanIntervalWidth:4,intervalEvidence}],pairs:{rows:[]},rows:[],limitations:['隔离合成数据，仅核对真实渲染入口']}}};
+}
 const server=http.createServer((req,res)=>{
   const u=new URL(req.url,'http://127.0.0.1');requests.push({method:req.method,path:u.pathname,query:u.search});
   if(req.method==='POST'&&u.pathname==='/api/decision-center/feedback'){
@@ -89,6 +99,7 @@ const server=http.createServer((req,res)=>{
       {ok:true,authority:value.authority,day:value.day,radar:value.radar}:value));
   }
   if(u.pathname==='/api/decision-center/research')return reply(res,200,'application/json',JSON.stringify(researchPayload()));
+  if(u.pathname==='/api/research/workspace')return reply(res,200,'application/json',JSON.stringify(forecastCoveragePayload()));
   // Presentation-only account responses verify coexistence of the observer and
   // durable-order views. No paper write endpoint is available in this harness.
   if(u.pathname==='/api/paper')return reply(res,200,'application/json',JSON.stringify({ok:true,paper:{pool:{
@@ -209,6 +220,27 @@ async function run(){
         await operations.getByText(/计划条件记录 0 条/).waitFor();
         assert.equal((await operations.innerText()).includes('计划条件记录 数量未知'),false,'an original observed zero remains distinct from absence');
         await page.screenshot({path:path.join(output,'observer-'+viewport.width+'.png'),fullPage:true});
+        // Exercise the existing archive tab, not a separately rendered prototype.
+        await page.evaluate(async()=>{
+          const {renderRecords}=await import('/nova/research-records.js');
+          const controller=new AbortController();window.forecastCoverageController=controller;
+          const ctx={role:'edit',stock:'',signal:controller.signal,navigate(){},async api(url,options={}){
+            const response=await fetch(url,{...options,signal:controller.signal});return response.json();}};
+          document.querySelector('#operations-proof').replaceChildren(renderRecords(ctx));
+        });
+        await operations.getByRole('button',{name:'读取研究档案',exact:true}).click();
+        await operations.getByRole('button',{name:'导出当前证据',exact:true}).waitFor();
+        await page.waitForFunction(()=>[...document.querySelectorAll('#operations-proof button')].some(b=>b.textContent==='导出当前证据'&&!b.disabled));
+        await operations.getByRole('tab',{name:'前向评测',exact:true}).click();
+        await operations.getByText('隔离区间模型 / synthetic · 5日',{exact:true}).click();
+        for(const [label,value] of [['去重后已到期','4'],['有效区间子集覆盖 %','100'],['到期区间有效结果覆盖 %','50'],
+          ['全部到期覆盖下界 %','50'],['全部到期覆盖上界 %','100'],['独立校准证据','尚未认证']]){
+          const fact=operations.locator('.fy-fact').filter({has:page.getByText(label,{exact:true})});
+          assert.equal(await fact.locator('dd').innerText(),value,label);
+        }
+        assert.equal(await operations.evaluate(el=>el.scrollWidth>el.clientWidth+1),false,'forecast evidence remains readable on both viewports');
+        await operations.screenshot({path:path.join(output,'forecast-coverage-'+viewport.width+'.png')});
+        await page.evaluate(()=>forecastCoverageController.abort());
         assert.deepEqual(errors,[]);
         report.views.push({...viewport,lazyReads:2,heatmapAreas:areas,knownRadarAxes:3,missingRadarAxes:6,
           missingFlowsLeftBlank:true,observedFlowCount:widths.length,updatedClickDay:clicked.row.poolDay,
@@ -217,6 +249,7 @@ async function run(){
           governanceEvidenceReadOnly:true,missingProbabilityJournalKeptUnknown:true,modelUpgradeEvidenceRequired:true,
           observationUnknownPreserved:true,observationZeroPreserved:true,delegatedAlertNotDelivered:true,
           feedbackReferenceOnly:true,feedbackApprovalRoute:'shortline-versions',overflow,errors});
+        report.views.at(-1).forecastCoverageDenominatorsPreserved=true;
       }catch(error){
         fs.writeFileSync(path.join(output,'failure-'+viewport.width+'.txt'),String(error.stack)+'\n'+await page.locator('body').innerText());
         await page.screenshot({path:path.join(output,'failure-'+viewport.width+'.png'),fullPage:true});throw error;
