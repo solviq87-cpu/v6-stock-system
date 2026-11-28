@@ -23344,7 +23344,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         agentDir:process.env.V6_FACTOR_AGENT_DIR||null,newsRoot:process.env.V6_NEWS_EVIDENCE_DIR||path.join(__dirname,'data','news-evidence')});
       if(u.searchParams.get('advanced')!=='1')return reply(200,{ok:true,result});
       // Add an optional read-only projection, using existing editor and role gates.
-      const requestAt=Date.now(),day=aShareCalendarDate(requestAt),replica=isReplica();
+      const requestAt=Date.now(),day=aShareCalendarDate(requestAt),replica=isReplica(),
+        authorityVersion=require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion();
       const portfolioContext=replica?{}:advancedOriginalPortfolioContext(requestAt);
       const codes=[...new Set([...require('./src/core/monitor-capacity').heldCodes(PAPER),...(portfolioContext.plans?.pool||[]).map(plan=>plan.code)])].slice(0,220);
       const quotes=replica?{}:require('./src/core/advanced-account-risk').selectAdvancedRiskQuotes({
@@ -23356,7 +23357,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         .then(advancedAccounts=>{
           if(!requireEditor(res,req.__tok,req))return;
           // If the role changes while the read is in flight, discard private results.
-          result.advancedAccounts=isReplica()!==replica?{mode:'advanced-account-risk-readonly',status:'role-changed',accounts:[],canTrade:false,writesAccount:false}:advancedAccounts;
+          result.advancedAccounts=isReplica()!==replica||authorityVersion!==require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion()?{mode:'advanced-account-risk-readonly',status:'role-changed',accounts:[],canTrade:false,writesAccount:false}:advancedAccounts;
           return reply(200,{ok:true,result});
         }).catch(()=>reply(422,{ok:false,error:'账户风险证据不可用，原账本未修改'}));
     }catch{return reply(422,{ok:false,error:'风险证据不可用，无法判断当前风险'});}
