@@ -61,6 +61,15 @@
     "pass": 8,
     "fail": 1,
     "introducedDuringThisConsumerAdapter": true,
-    "fixedBeforeDevMerge": true
+    "fixedBeforeDevMerge": true,
+    "losslessLog": "consumer-89ef-identity-before.tap.lossless.json"
+  },
+  "finalLocalNativeSourceCommit": "dea12c9463900dd63785f7b518984b4d9c10e7d8",
+  "finalLocalNative": {
+    "tests": 8978,
+    "pass": 8978,
+    "fail": 0,
+    "skip": 0,
+    "cancel": 0
   }
 }
