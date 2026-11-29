@@ -84,10 +84,10 @@ function validatePrediction(input,prediction,now){
  return {model,forecasts};
 }
 function freezeForecast(workspace,events,request,{now=Date.now(),beforeCommit}={}){
- if(!fields(request,['action','runId','requestId','prediction'])||request.action!=='freeze-forecast'||!sha(request.runId)||typeof request.requestId!=='string'||!/^[\w-]{8,100}$/.test(request.requestId))fail('REQUEST');
+ if(!fields(request,['action','runId','requestId','prediction','problemId'])||request.action!=='freeze-forecast'||!sha(request.runId)||typeof request.requestId!=='string'||!/^[\w-]{8,100}$/.test(request.requestId)||request.problemId!==undefined&&!sha(request.problemId))fail('REQUEST');
  predictionStructure(request.prediction);
  if(!stamp(now)||now>Date.now())fail('TIME');
- const fingerprint=S.digest({runId:request.runId,prediction:request.prediction}),root=rootFor(workspace);
+ const fingerprint=S.digest({runId:request.runId,prediction:request.prediction,...(request.problemId?{problemId:request.problemId}:{})}),root=rootFor(workspace);
  const checkClock=()=>{const current=Date.now();if(!stamp(current)||current<now)fail('TIME');return current;};
  const checkReplay=old=>{
   checkClock();if(old.recordedAt>now)fail('TIME');
@@ -106,20 +106,25 @@ function freezeForecast(workspace,events,request,{now=Date.now(),beforeCommit}={
  }
  const event=events.find(e=>e.kind==='analysis'&&e.hash===request.runId&&e.recordedAt<=now&&e.data.asOf<=now);
  const input=prepareInput(event),{model,forecasts}=validatePrediction(input,request.prediction,now);
+ const problemOptions={input,modelKey:S.digest(modelIdentity(model)),forecasts,now,beforeCommit};
+ const problem=request.problemId?require('./research-problem-intake').bindProblem(workspace,request.problemId,problemOptions):null;
  const data={schemaVersion:1,mode:'frozen-model-forecast',evaluationVersion:VERSION,asOf:input.asOf,originDate:input.originDate,runId:input.runId,
   inputFingerprint:input.inputFingerprint,symbol:input.symbol,provider:input.provider,priceBasis:input.priceBasis,model,forecasts,
   generatedAt:request.prediction.generatedAt,freezeDeadline:input.freezeDeadline,requestFingerprint:fingerprint,
   provenance:'explicit-import-unverified',contextRows:input.bars.length,lastClose:input.bars.at(-1).close,tradeDates:input.tradeDates,
-  inputAvailability:'recorded-closed-prices-only',modelExecutionVerified:false,costReportsVerified:false};
+  inputAvailability:'recorded-closed-prices-only',modelExecutionVerified:false,costReportsVerified:false,
+  ...(problem?{researchProblem:problem}:{})};
  // The store rechecks this guard under its process lock and again after
  // staging/fsync. A racing same-ID winner is a replay, not a new publication.
  const beforeCommitLocked=context=>{
   if(context.reused){checkReplay(context.existing);return true;}
-  if(checkClock()>=input.freezeDeadline)fail('LATE');
+  const clockNow=checkClock();if(clockNow>=input.freezeDeadline)fail('LATE');
+  if(problem&&S.digest(require('./research-problem-intake').bindProblem(workspace,request.problemId,{...problemOptions,now:clockNow}))!==S.digest(problem))
+   throw Object.assign(Error('原研究证据不足、已修订或不符合独立成熟目标合同'),{code:'PROBLEM_SOURCE',httpStatus:422});
   return true;
  };
  let saved;try{saved=S.appendEvent(root,'analysis',data,{requestId:request.requestId,now,beforeCommit,beforeCommitLocked});}
- catch(error){if(['WORKSPACE_AUTHORIZATION','FORECAST_LATE','FORECAST_TIME','FORECAST_REQUEST'].includes(error?.code))throw error;fail('ARCHIVE');}
+ catch(error){if(['WORKSPACE_AUTHORIZATION','FORECAST_LATE','FORECAST_TIME','FORECAST_REQUEST'].includes(error?.code)||/^PROBLEM_/.test(error?.code||''))throw error;fail('ARCHIVE');}
  return {ok:true,forecastId:saved.hash,reused:saved.reused,...S.FLAGS};
 }
 // First dated post-close receipt is retained even if its price or status is
@@ -162,6 +167,10 @@ function validateArchive(event){
   const clean=validatePrediction(declared,{schemaVersion:1,inputFingerprint:d.inputFingerprint,symbol:d.symbol,provider:d.provider,originDate:d.originDate,
    generatedAt:d.generatedAt,model:d.model,forecasts:d.forecasts},event.recordedAt);
   if(S.digest(clean)!==S.digest({model:d.model,forecasts:d.forecasts}))fail('ARCHIVE');
+  if(d.researchProblem){
+   require('./research-problem-intake').validateBinding(d.researchProblem,{modelKey:S.digest(modelIdentity(d.model)),inputFingerprint:d.inputFingerprint,provider:d.provider,forecasts:d.forecasts});
+   if(d.asOf<=d.researchProblem.registeredAt||event.recordedAt>=d.researchProblem.validUntil)fail('ARCHIVE');
+  }
  }catch{fail('ARCHIVE');}
 }
 function boundInput(d,event,origin){
@@ -271,8 +280,9 @@ function projectHorizonContexts(rows){
  });
  return {total:forecasts.size,rows:contexts,limit:20,omitted:Math.max(0,forecasts.size-20),researchOnly:true,canTrade:false};
 }
-function evaluateForecasts(forecasts,events,{asOf=Date.now(),symbol,runId,offset=0,limit=20}={}){
+function evaluateForecasts(forecasts,events,{asOf=Date.now(),symbol,runId,offset=0,limit=20,evidenceIds}={}){
  if(!stamp(asOf)||asOf>Date.now()||!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(limit)||limit<1||limit>100)fail('REQUEST');
+ if(evidenceIds!==undefined&&(!Array.isArray(evidenceIds)||!evidenceIds.length||evidenceIds.length>20||evidenceIds.some(id=>!sha(id))))fail('REQUEST');
  const observed=observations(events,asOf),rows=[],groups=new Map(),dedup=new Set(),scopeRecords=[];
  for(const event of forecasts.filter(e=>e.kind==='analysis'&&e.recordedAt<=asOf).sort((a,b)=>a.recordedAt-b.recordedAt||a.sequence-b.sequence)){
   const d=event.data;validateArchive(event);
@@ -330,10 +340,11 @@ function evaluateForecasts(forecasts,events,{asOf=Date.now(),symbol,runId,offset
    meanIntervalWidth:round(mean(intervals.map(r=>r.intervalWidth))),intervalEvidence:summarizeIntervalEvidence(g),
    revisedOutcomes:g.values.filter(r=>r.revisedOutcome).length,status:n>=30&&windows>=10&&g.symbols.size>=5?'descriptive-only':'insufficient-independent-samples',
    trainingCoverage:g.model.trainingCutoff?'declared-not-verified':'unknown',costReportsVerified:false,feedbackReview:feedbackReview(g,windows,!!(symbol||runId))};});
- const selected=rows.filter(r=>(!symbol||r.symbol===symbol)&&(!runId||r.runId===runId));
+ const selected=rows.filter(r=>(!symbol||r.symbol===symbol)&&(!runId||r.runId===runId)&&(!evidenceIds||evidenceIds.includes(r.id)));
  return {schemaVersion:1,mode:'frozen-model-forward-evaluation',evaluationVersion:VERSION,status:'available',groups:summaries.slice(offset,offset+limit),groupTotal:summaries.length,
   rows:selected.slice().reverse().slice(offset,offset+limit),total:selected.length,offset,limit,
   forwardScope:forwardScopeReport(scopeRecords,asOf),multiHorizonComparison:horizonPairs(scopeRecords),
+  problemResearch:require('./research-problem-intake').reviewProblemConsumers(rows,forecasts,events,asOf),
   scope:{symbol:symbol||null,runId:runId||null},pairs:pairedComparisons(selected),horizonContexts:projectHorizonContexts(selected),inputComparison:'各模型覆盖范围可能不同；不能据原始MAE跨范围排名',
   limitations:['这里只评价未复权收盘价预测误差，不是可成交收益或获利概率','导入版本、权重/训练截止期及耗时均未由本系统核验；不执行上传代码或调模型API',
    '首次到达的闭合行情用于首次评价；后续修订单列，不改写首次值','同股同日同版本重复预测不增加样本；重叠窗口非独立证据'],...S.FLAGS};

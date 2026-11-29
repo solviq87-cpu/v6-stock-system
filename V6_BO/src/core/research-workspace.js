@@ -3,13 +3,14 @@ const path=require('node:path'),fs=require('node:fs'),crypto=require('node:crypt
 const store=require('./research-workspace-store'),decision=require('./research-workspace-decision'),analytics=require('./research-workspace-analytics');
 const checks=require('./research-workspace-diagnostics');
 const modelForecast=require('./model-forward-evaluation');
+const researchProblems=require('./research-problem-intake');
 const marketLinkage=require('./market-sector-stock-linkage');
 const {enrichMarketLinkageHistory}=require('./market-linkage-history');
 const {selectedRunReview,terminalOverview}=require('./research-review-metrics');
 const array=x=>Array.isArray(x)?x:[];
 const rootOf=options=>options.workspaceRoot||path.join(path.dirname(options.observationRoot),'research-workspace');
 function codeVersion(){
- const files=['research-workspace.js','runtime-trace.js','research-workspace-store.js','research-workspace-decision.js','research-workspace-analytics.js','research-workspace-diagnostics.js','market-sector-stock-linkage.js','market-linkage-history.js','model-forward-evaluation.js','../strategy/rule-comparison.js'];
+ const files=['research-workspace.js','runtime-trace.js','research-workspace-store.js','research-workspace-decision.js','research-workspace-analytics.js','research-workspace-diagnostics.js','market-sector-stock-linkage.js','market-linkage-history.js','model-forward-evaluation.js','research-problem-intake.js','../strategy/rule-comparison.js'];
  return {fingerprint:store.digest(files.map(f=>({file:f,sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,f))).digest('hex')}))),
   commit:/^[a-f0-9]{40}$/.test(process.env.V6_SOURCE_COMMIT||'')?process.env.V6_SOURCE_COMMIT:null};
 }
@@ -83,6 +84,7 @@ function saveSettings(root,input,{beforeCommit}={}){
  }throw Error('未知研究设置操作');
 }
 function saveModelForecast(root,input,{beforeCommit}={}){return modelForecast.freezeForecast(root,store.readEvents(root),input,{beforeCommit});}
+function saveResearchProblem(root,input,{beforeCommit}={}){return researchProblems.registerResearchProblem(root,input,{beforeCommit});}
 function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now()}={}){
  const asOf=query.asOf??now,events=store.readEvents(root,{asOf});
  if(query.symbol!==undefined&&!/^\d{6}$/.test(query.symbol)||query.offset!==undefined&&(!Number.isSafeInteger(query.offset)||query.offset<0)||
@@ -122,7 +124,7 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
     funnel:screen?.data.funnel||null,lookupStatus:!screen?'no-screen-run':!evaluated?'not-evaluated-in-this-run':!screenRows.length?'filtered-out':'available',provenance:screen?.data.provenance||null},
   scorecard:{...scorecard,observations:outcomes.slice(offset,offset+limit),observationTotal:outcomes.length,offset,limit,stress:[{feeBps:16,slippageBps:30,sellTaxBps:5},{feeBps:32,slippageBps:50,sellTaxBps:5}].map(cost=>({assumptions:cost,groups:analytics.scorecards(events,{asOf,...cost}).groups}))},quality:analytics.qualityReport(latest?.data),
   inputAudit:checks.inputAudit(latest?.data),pairedComparison:checks.pairedComparison(latest?.data,compared?.data),drift:checks.driftReport(events,asOf),
-  forecastEvaluation,marketLinkage:linkageView,researchOverview,
+  forecastEvaluation,researchProblems:researchProblems.readResearchProblems(root,{asOf,events}),marketLinkage:linkageView,researchOverview,
   publicModelComparison:new Date(asOf+28800000).toISOString().slice(0,10)>='2026-11-14'?require('../../config/public-model-comparison-20261114.json'):{models:[],reason:'对照目录晚于回放时点，不作为当时已知资料'},
   defense:query.asOf===undefined?analytics.holdingDefense(events,accounts,quotes,asOf,preferences?.data):{rows:[],exposures:[],reason:'历史回放不借用当前持仓；原账本没有该时点快照'},
   preferences:{revision:preferences?.revision||0,configured:!!preferences,researchScope:preferences?'configured-research':'general-research',riskBudgetConfigured:typeof preferences?.data?.maxPositionPct==='number'&&Number.isFinite(preferences.data.maxPositionPct),value:preferences?.data||store.preferenceInput({}),history:events.filter(e=>e.kind==='preferences').map(e=>({revision:e.revision,recordedAt:e.recordedAt,objective:e.data.objective}))},
@@ -135,7 +137,7 @@ function exportResearch(view){
  return {schemaVersion:1,mode:'research-reproducible-export',...store.FLAGS,asOf:view.asOf,run:view.selectedRun,
   timeline:view.timeline,timelineScope:{offset:view.runs.offset,limit:view.runs.limit,total:view.timelineTotal},marketPosition:view.marketPosition,marketLinkage:view.marketLinkage,researchOverview:view.researchOverview,scorecard:view.scorecard,quality:view.quality,preferences:view.preferences.value,preferencesConfiguration:{configured:view.preferences.configured??false,researchScope:view.preferences.researchScope??'general-research',riskBudgetConfigured:view.preferences.riskBudgetConfigured??false},
   inputAudit:view.inputAudit,pairedComparison:view.pairedComparison,drift:view.drift,
-  forecastEvaluation:view.forecastEvaluation,
+  forecastEvaluation:view.forecastEvaluation,researchProblems:view.researchProblems,
   omitted:['实际账户持仓、成本、令牌、Webhook和私有文件路径'],scope:'selected-private-research-evidence-only'};
 }
-module.exports={rootOf,codeVersion,trace,saveObservation,saveDiagnostic,reviewStored,saveScreen,saveSettings,saveModelForecast,workspaceView,exportResearch};
+module.exports={rootOf,codeVersion,trace,saveObservation,saveDiagnostic,reviewStored,saveScreen,saveSettings,saveModelForecast,saveResearchProblem,workspaceView,exportResearch};

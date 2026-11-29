@@ -169,7 +169,7 @@ sec('⑧ 防漂移：凡插值了金额变量的模板，脱敏后必须干净')
   while ((m = TPL_RE.exec(SV))) {
     const raw = m[0].slice(1, -1);
     if (!MONEY_VAR.test(raw)) continue;
-    checked++; seen.push(raw.slice(0, 40));
+    checked++; seen.push(raw);
     const after = H.stripAmt(stub(raw));
     if (/元|成本\s*[\d.]|\d+(\.\d+)?\s*股/.test(after)) bad.push({ src: raw.slice(0, 46), after: after.slice(0, 46) });
   }
@@ -177,7 +177,7 @@ sec('⑧ 防漂移：凡插值了金额变量的模板，脱敏后必须干净')
   const joined = seen.join('|');
   ok(/浮动亏损/.test(joined), 'L407 止损文案（藏在 goodGuard 实参里）没被漏掉');
   ok(/浮动盈利/.test(joined), 'L467 止盈文案被扫到');
-  ok(/当前成本/.test(joined), 'L379 停牌文案被扫到');
+  ok(/触发条件：原报价的停牌字段；来源/.test(joined), '原报价停牌证据的金额文案被扫到');
   ok(/浮盈|浮亏/.test(joined), 'L373 浮盈亏快照被扫到');
   ok(bad.length === 0, '全部模板脱敏后不再含 元/成本/股', bad.length ? JSON.stringify(bad) : '无残留');
 }

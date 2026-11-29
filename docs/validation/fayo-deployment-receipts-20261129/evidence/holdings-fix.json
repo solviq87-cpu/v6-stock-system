@@ -1,0 +1,78 @@
+{
+  "scope": "Optional holdings notification dedupe startup classification and retained privacy scanning",
+  "before": {
+    "tests": 5,
+    "pass": 3,
+    "fail": 2
+  },
+  "after": {
+    "nativeRelated": {
+      "tests": 30,
+      "pass": 30,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "originalRestartGate": {
+      "pass": 17,
+      "fail": 0
+    },
+    "legacyPrivacy": {
+      "beforePass": 61,
+      "beforeFail": 1,
+      "afterPass": 62,
+      "afterFail": 0,
+      "baselineSameFailure": true,
+      "removedOriginalSuspendedTemplateStillFails": true
+    }
+  },
+  "limits": [
+    "不预置空发送历史；空文件无法恢复既往去重",
+    "已有持仓缺文件仍警告可能重推；损坏/EACCES保留错误和原字节",
+    "未接触现场账户或通知通道"
+  ],
+  "files": [
+    {
+      "file": "holdings-startup-before.tap",
+      "bytes": 2285,
+      "sha256": "8fcaab0720b99953d66dcb9fc61bd183260ce706264d9477a641ed139c2a4972"
+    },
+    {
+      "file": "holdings-startup-related.tap",
+      "bytes": 7196,
+      "sha256": "f61dae1ebced9c8a5c8c1b48891d7eabcfe309fe0d36493ae13ca3c34f6f47c1"
+    },
+    {
+      "file": "holdings-watch-gate.log",
+      "bytes": 1787,
+      "sha256": "5a86f542bf72b94aa4c9eb1975da64a11802965095763ec8bb0b0fa8a5f0669e"
+    },
+    {
+      "file": "holdings-privacy-base.log",
+      "bytes": 3885,
+      "sha256": "ccd97421cff8e1e845f5450e1caf74dbe922f79dd3b3a126fcc06fb8ca16e0a8"
+    },
+    {
+      "file": "holdings-privacy-after.log",
+      "bytes": 3889,
+      "sha256": "f554ca95c11572d3497ac57271550efa1bceb16d4d830100b9f2fd5ebb4fab07"
+    },
+    {
+      "file": "holdings-privacy-negative.json",
+      "bytes": 148,
+      "sha256": "fa451a9dfe25c7cb7481d08a8b4e4c25fd666e5026551affa3744b3f39016f3a"
+    },
+    {
+      "file": "problem-wire-initial.tap",
+      "bytes": 7259,
+      "sha256": "7ca156c760458126461ddf94ad68bca9de9adbafefed99ad516d555daf90da3d"
+    }
+  ],
+  "finalStartupWording": "当前未加载到持仓，不把内存空认定为权威账本空",
+  "finalWordingRetest": {
+    "tests": 5,
+    "pass": 5,
+    "fail": 0,
+    "sha256": "e4a86a5ff991d661170253b10ee1b568afb5545cf080d63071c9a8cf5091e039"
+  }
+}

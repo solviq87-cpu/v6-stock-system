@@ -87,6 +87,16 @@ module.exports = function createHoldings(dep) {
       const once = (o && Array.isArray(o.once)) ? o.once.filter(k => typeof k === 'string').slice(0, 500) : [];
       return { rep, once };
     } catch (e) {
+      if (e && e.code === 'ENOENT') {
+        // An optional first-use file is not a damaged holdings ledger. Creating
+        // an empty file here would not recover any missing delivery history.
+        if ((HOLD.items || []).length) {
+          console.warn('[holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件');
+        } else {
+          console.info('[holdings] 风控去重记录尚未建立（当前未加载到持仓）；首次风险核验会按原规则保存，不预置发送历史');
+        }
+        return { rep: {}, once: [] };
+      }
       // ⛔ hi 轮教训：初始化期失败不许空 catch 静默吞 —— 按空表启动但必须留日志
       console.error('[holdings] 风控去重状态载入失败（按空表启动，可能重启后重推一次）:', e && e.message);
       return { rep: {}, once: [] };

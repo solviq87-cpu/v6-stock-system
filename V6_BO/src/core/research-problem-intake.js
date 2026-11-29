@@ -1,0 +1,131 @@
+'use strict';
+// Typed research intake on the ORIGINAL workspace diagnostic chain. This is not
+// a second task queue, trading-error oracle, model registry or approval path.
+const S=require('./research-workspace-store');
+const MODE='forecast-problem-intake-v1',OBJECTIVE='forecast-error-vs-naive-v1';
+const MAX_REFS=20,MAX_PROBLEMS=100,MAX_AGE=30*86400000;
+const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const time=x=>Number.isSafeInteger(x)&&x>0&&x<=253402271999999;
+const finite=x=>typeof x==='number'&&Number.isFinite(x);
+const plain=x=>x&&typeof x==='object'&&!Array.isArray(x)&&[Object.prototype,null].includes(Object.getPrototypeOf(x));
+const only=(x,keys)=>plain(x)&&Reflect.ownKeys(x).every(k=>typeof k==='string'&&keys.includes(k)&&Object.hasOwn(Object.getOwnPropertyDescriptor(x,k),'value'));
+const MESSAGES={INPUT:'研究问题字段、期限或原档案引用无效',SOURCE:'原研究证据不足、已修订或不符合独立成熟目标合同',CONFLICT:'研究问题或档案修订已变化，请重新读取',EXPIRED:'研究问题准入期限已结束，历史记录保留',TARGET:'研究问题与当前预测输入、期限或目标不一致',CANDIDATE:'本问题已绑定研究候选版本或达到预算，不允许事后换模',ARCHIVE:'研究问题档案校验失败，原记录保留'};
+function fail(code){throw Object.assign(Error(MESSAGES[code]),{code:'PROBLEM_'+code,httpStatus:code==='CONFLICT'?409:422});}
+function requireAuthority(beforeCommit){let allowed=false;try{allowed=typeof beforeCommit==='function'&&beforeCommit()===true;}catch{}if(!allowed)throw Object.assign(Error('编辑授权或主实例角色已变化，研究写入取消'),{code:'WORKSPACE_AUTHORIZATION',httpStatus:403});return true;}
+const refsSorted=refs=>[...refs].sort((a,b)=>a.forecastId.localeCompare(b.forecastId)||a.horizon-b.horizon);
+function references(refs){
+ if(!Array.isArray(refs)||refs.length<2||refs.length>MAX_REFS||Array.from({length:refs.length},(_,i)=>!Object.hasOwn(refs,i)||!Object.hasOwn(Object.getOwnPropertyDescriptor(refs,i),'value')).some(Boolean)||refs.some(r=>!only(r,['forecastId','horizon','outcomeRunId'])||!hash(r.forecastId)||!hash(r.outcomeRunId)||![1,5,20,60].includes(r.horizon))||new Set(refs.map(r=>r.forecastId+'/'+r.horizon)).size!==refs.length)fail('INPUT');
+ return refsSorted(refs.map(r=>({...r})));
+}
+const rowKey=r=>r.id+'/'+r.horizon;
+const visibleEvents=(events,asOf)=>events.filter(e=>time(e?.recordedAt)&&e.recordedAt<=asOf&&(!Number.isSafeInteger(e.data?.asOf)||e.data.asOf<=asOf));
+function projectionCutoff(asOf){if(!time(asOf)||asOf>Date.now())fail('INPUT');}
+function sourceEvidence(refs,rows){
+ const selected=[];
+ for(const ref of refs){
+  const matches=rows.filter(r=>rowKey(r)===ref.forecastId+'/'+ref.horizon),r=matches.length===1?matches[0]:null;
+  if(!r||r.status!=='observed-unverified'||r.outcomeRunId!==ref.outcomeRunId||r.revisedOutcome||r.outcomeConflictSeen||
+    r.corporateActionEvidence!=='declared-no-action'||r.latestCorporateActionEvidence!=='declared-no-action'||
+    ![r.absoluteError,r.naiveError,r.actual].every(finite)||r.absoluteError<=r.naiveError||!time(r.outcomeKnownAt)||r.outcomeKnownAt<=r.recordedAt)fail('SOURCE');
+  selected.push({forecastId:r.id,horizon:r.horizon,outcomeRunId:r.outcomeRunId,modelKey:r.modelKey,provider:r.provider,pointKind:r.pointKind,
+   symbol:r.symbol,originDate:r.originDate,targetDate:r.targetDate,inputFingerprint:r.inputFingerprint,
+   outcomeKnownAt:r.outcomeKnownAt,absoluteError:r.absoluteError,naiveError:r.naiveError});
+ }
+ const first=selected[0];
+ if(selected.some(r=>['modelKey','provider','horizon','pointKind'].some(k=>r[k]!==first[k])))fail('SOURCE');
+ const windows=selected.slice().sort((a,b)=>a.targetDate.localeCompare(b.targetDate)||a.originDate.localeCompare(b.originDate));
+ let through='';for(const w of windows){if(w.originDate<=through||w.originDate>=w.targetDate)fail('SOURCE');through=w.targetDate;}
+ // Separate non-overlapping observed targets are an intake minimum, not proof
+ // of statistical independence, model inferiority or economic advantage.
+ if(new Set(selected.map(r=>r.targetDate)).size<2)fail('SOURCE');
+ return selected;
+}
+const scopeOf=e=>Object.fromEntries(['modelKey','provider','horizon','pointKind'].map(k=>[k,e[k]]));
+const problemKey=e=>S.digest({mode:MODE,objective:OBJECTIVE,...scopeOf(e)});
+function snapshot(workspace,refs,now){
+ const F=require('./model-forward-evaluation'),events=S.readEvents(workspace,{asOf:now}),forecasts=S.readEvents(F.rootFor(workspace),{asOf:now});
+ const evaluation=F.evaluateForecasts(forecasts,events,{asOf:now,limit:100,evidenceIds:refs.map(r=>r.forecastId)});
+ const evidence=sourceEvidence(refs,evaluation.rows);
+ return {events,forecasts,evidence,evidenceFingerprint:S.digest(evidence),problemKey:problemKey(evidence[0])};
+}
+function validProblem(event){
+ const d=event?.data;
+ return event?.kind==='diagnostic'&&d?.mode===MODE&&d.schemaVersion===1&&d.objective===OBJECTIVE&&d.asOf===event.recordedAt&&time(d.validUntil)&&d.validUntil>d.asOf&&d.validUntil-d.asOf<=MAX_AGE&&
+  hash(d.problemKey)&&hash(d.evidenceFingerprint)&&hash(d.requestFingerprint)&&Array.isArray(d.sourceEvidence)&&d.sourceEvidence.length>=2&&d.sourceEvidence.length<=MAX_REFS&&
+  d.evidenceFingerprint===S.digest(d.sourceEvidence)&&d.problemKey===problemKey(d.sourceEvidence[0])&&Object.entries(S.FLAGS).every(([k,v])=>d[k]===v)&&d.statisticalAdvantageVerified===false&&
+  d.experimentBudget===20&&d.baseline==='same-input-last-observed-close'&&d.costScope==='price-error-not-execution-return';
+}
+function problemEvents(events){const rows=events.filter(e=>e.kind==='diagnostic'&&e.data?.mode===MODE);if(rows.some(e=>!validProblem(e)))fail('ARCHIVE');return rows;}
+function registerResearchProblem(workspace,request,{now=Date.now(),beforeCommit}={}){
+ requireAuthority(beforeCommit);
+ if(!only(request,['action','requestId','expectedRevision','evidence','hypothesis','validUntil'])||request.action!=='register-research-problem'||!time(now)||now>Date.now()||
+  typeof request.requestId!=='string'||!(/^[A-Za-z0-9_-]{8,100}$/).test(request.requestId)||!Number.isSafeInteger(request.expectedRevision)||request.expectedRevision<0||
+  typeof request.hypothesis!=='string'||!request.hypothesis.trim()||request.hypothesis.length>1000||/[\u0000-\u001f]|https?:\/\/|webhook|sharecode|api[_ -]?key|password|bearer\s|token\s*[:=]/i.test(request.hypothesis)||
+  !time(request.validUntil)||request.validUntil<=now||request.validUntil-now>MAX_AGE)fail('INPUT');
+ const refs=references(request.evidence),fingerprint=S.digest({evidence:refs,hypothesis:request.hypothesis.trim(),validUntil:request.validUntil});
+ const current=snapshot(workspace,refs,now),problems=problemEvents(current.events);
+ const old=current.events.find(e=>e.requestId===request.requestId)||problems.find(e=>e.data.problemKey===current.problemKey);
+ if(old){if(!validProblem(old)||old.data.requestFingerprint!==fingerprint)fail('CONFLICT');requireAuthority(beforeCommit);return {ok:true,problemId:old.hash,problemKey:old.data.problemKey,revision:old.revision,reused:true,...S.FLAGS};}
+ if(problems.length>=MAX_PROBLEMS)fail('INPUT');
+ const data={schemaVersion:1,mode:MODE,asOf:now,objective:OBJECTIVE,hypothesis:request.hypothesis.trim(),validUntil:request.validUntil,
+  problemKey:current.problemKey,evidenceFingerprint:current.evidenceFingerprint,requestFingerprint:fingerprint,sourceEvidence:current.evidence,
+  evidenceIndependentTargetDays:new Set(current.evidence.map(r=>r.targetDate)).size,
+  errorMeaning:'forecast-price-error-only-not-risk-gate-or-trade-error',sourceLicenseVerified:false,marketAuthenticityVerified:false,
+  statisticalAdvantageVerified:false,statisticalIndependenceCertified:false,experimentBudget:20,baseline:'same-input-last-observed-close',costScope:'price-error-not-execution-return',canTrain:false,autoPromotion:false,...S.FLAGS};
+ const beforeCommitLocked=()=>{
+  const clockNow=Date.now();if(!time(clockNow)||clockNow<now)fail('SOURCE');
+  const fresh=snapshot(workspace,refs,clockNow);
+  if(fresh.evidenceFingerprint!==current.evidenceFingerprint)fail('SOURCE');
+  if(problemEvents(fresh.events).some(e=>e.data.problemKey===current.problemKey))fail('CONFLICT');
+  if(clockNow>=request.validUntil)fail('EXPIRED');return true;
+ };
+ const saved=S.appendEvent(workspace,'diagnostic',data,{requestId:request.requestId,expectedRevision:request.expectedRevision,now,beforeCommit:()=>requireAuthority(beforeCommit),beforeCommitLocked});
+ return {ok:true,problemId:saved.hash,problemKey:data.problemKey,revision:saved.revision,reused:saved.reused,...S.FLAGS};
+}
+function bindProblem(workspace,problemId,{input,modelKey,forecasts,now,beforeCommit}={}){
+ requireAuthority(beforeCommit);
+ if(!hash(problemId))fail('TARGET');
+ const events=S.readEvents(workspace,{asOf:now}),problem=problemEvents(events).find(e=>e.hash===problemId);if(!problem)fail('SOURCE');
+ const d=problem.data;if(now>=d.validUntil)fail('EXPIRED');
+ const refs=references(d.sourceEvidence.map(r=>({forecastId:r.forecastId,horizon:r.horizon,outcomeRunId:r.outcomeRunId}))),fresh=snapshot(workspace,refs,now);
+ if(fresh.evidenceFingerprint!==d.evidenceFingerprint)fail('SOURCE');
+ const first=d.sourceEvidence[0];
+ if(input.inputRecordedAt<=problem.recordedAt||input.asOf<=problem.recordedAt||input.provider!==first.provider||forecasts.length!==1||forecasts[0].horizon!==first.horizon||forecasts[0].pointKind!==first.pointKind)fail('TARGET');
+ const prior=fresh.forecasts.filter(e=>e.data?.researchProblem?.problemId===problemId);
+ if(prior.length>=d.experimentBudget||prior.some(e=>e.data.researchProblem.candidateModelKey!==modelKey))fail('CANDIDATE');
+ const body={problemId,problemKey:d.problemKey,objective:OBJECTIVE,evidenceFingerprint:d.evidenceFingerprint,sourceModelKey:first.modelKey,candidateModelKey:modelKey,
+  provider:first.provider,horizon:first.horizon,pointKind:first.pointKind,registeredAt:problem.recordedAt,validUntil:d.validUntil,inputFingerprint:input.inputFingerprint};
+ return {...body,bindingHash:S.digest(body)};
+}
+function validateBinding(binding,{modelKey,inputFingerprint,provider,forecasts}={}){
+ const keys=['problemId','problemKey','objective','evidenceFingerprint','sourceModelKey','candidateModelKey','provider','horizon','pointKind','registeredAt','validUntil','inputFingerprint','bindingHash'];
+ if(!only(binding,keys)||Object.keys(binding).length!==keys.length)fail('ARCHIVE');const {bindingHash,...body}=binding;
+ if(bindingHash!==S.digest(body)||!['problemId','problemKey','evidenceFingerprint','sourceModelKey','candidateModelKey','inputFingerprint'].every(k=>hash(body[k]))||body.objective!==OBJECTIVE||!time(body.registeredAt)||!time(body.validUntil)||body.registeredAt>=body.validUntil||body.candidateModelKey!==modelKey||body.inputFingerprint!==inputFingerprint||body.provider!==provider||forecasts.length!==1||forecasts[0].horizon!==body.horizon||forecasts[0].pointKind!==body.pointKind)fail('ARCHIVE');
+ return true;
+}
+function readResearchProblems(workspace,{asOf=Date.now(),events}={}){
+ projectionCutoff(asOf);
+ const F=require('./model-forward-evaluation'),all=visibleEvents(events||S.readEvents(workspace,{asOf}),asOf),problems=problemEvents(all),forecasts=visibleEvents(S.readEvents(F.rootFor(workspace),{asOf}),asOf);
+ return {mode:MODE,total:problems.length,diagnosticRevision:all.filter(e=>e.kind==='diagnostic').length,rows:problems.slice(-50).reverse().map(e=>({problemId:e.hash,problemKey:e.data.problemKey,objective:e.data.objective,hypothesis:e.data.hypothesis,registeredAt:e.recordedAt,validUntil:e.data.validUntil,
+  status:asOf>=e.data.validUntil?'expired-for-new-research':'registered-requires-source-recheck',consumerForecasts:forecasts.filter(f=>f.data?.researchProblem?.problemId===e.hash).length,
+  sourceEvidence:e.data.sourceEvidence,evidenceFingerprint:e.data.evidenceFingerprint,requiresSourceRecheck:true,productionApproved:false,...S.FLAGS})),omittedRows:Math.max(0,problems.length-50),...S.FLAGS};
+}
+function reviewProblemConsumers(rows,forecasts,events,asOf){
+ projectionCutoff(asOf);
+ const problems=problemEvents(visibleEvents(events,asOf)),knownForecasts=visibleEvents(forecasts,asOf),knownRows=rows.filter(r=>time(r.recordedAt)&&r.recordedAt<=asOf),out=[];
+ for(const p of problems){
+  const bound=knownForecasts.filter(f=>f.data?.researchProblem?.problemId===p.hash),ids=new Set(bound.map(f=>f.hash));if(!bound.length)continue;
+  const sourceVisible=p.data.sourceEvidence.every(ref=>knownRows.some(r=>r.id===ref.forecastId&&r.horizon===ref.horizon));
+  let sourceCurrent=false;try{const refs=references(p.data.sourceEvidence.map(r=>({forecastId:r.forecastId,horizon:r.horizon,outcomeRunId:r.outcomeRunId})));sourceCurrent=S.digest(sourceEvidence(refs,knownRows))===p.data.evidenceFingerprint;}catch{}
+  const all=knownRows.filter(r=>ids.has(r.id)),valid=all.filter(r=>sourceCurrent&&r.status==='observed-unverified'&&!r.revisedOutcome&&!r.outcomeConflictSeen&&r.corporateActionEvidence==='declared-no-action'&&r.latestCorporateActionEvidence==='declared-no-action'&&finite(r.absoluteError)&&finite(r.naiveError));
+  let through='';const paired=[];for(const r of valid.slice().sort((a,b)=>a.targetDate.localeCompare(b.targetDate))){if(r.originDate>through){paired.push(r);through=r.targetDate;}}
+  const deltas=paired.map(r=>r.absoluteError-r.naiveError);
+  out.push({problemId:p.hash,problemKey:p.data.problemKey,objective:OBJECTIVE,status:!sourceVisible?'source-evidence-not-in-view':!sourceCurrent?'source-evidence-changed':paired.length?'paired-future-research':'pending-future-evidence',
+   sourceEvidenceCurrent:sourceCurrent,registeredAt:p.recordedAt,asOf,consumerForecasts:bound.length,pairedFutureTargets:paired.length,pendingTargets:all.filter(r=>r.status==='pending').length,
+   unavailableOrRepeatedTargets:all.length-paired.length-all.filter(r=>r.status==='pending').length,
+   meanAbsoluteErrorDeltaVsNaive:deltas.length?deltas.reduce((a,b)=>a+b,0)/deltas.length:null,
+   baseline:'same-input-last-observed-close',costScope:'price-error-not-execution-return',statisticalAdvantageVerified:false,productionApproved:false,autoPromotion:false,...S.FLAGS});
+ }
+ return {mode:MODE,total:out.length,rows:out.slice(0,50),omittedRows:Math.max(0,out.length-50),...S.FLAGS};
+}
+module.exports={registerResearchProblem,readResearchProblems,bindProblem,validateBinding,reviewProblemConsumers};
