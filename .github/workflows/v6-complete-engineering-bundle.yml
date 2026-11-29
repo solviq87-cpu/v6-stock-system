@@ -123,9 +123,9 @@ jobs:
             const receipt=JSON.parse(fs.readFileSync(path.join(base,'VERIFICATION.json'),'utf8'));
             const archive=fs.readFileSync(path.join(base,filename));
             const digest=crypto.createHash('sha256').update(archive).digest('hex');
-            // Retain headroom below GitHub's 100 MB blob/file limit. This cap
-            // applies to decoded ZIP bytes; each base64 API request is split below.
-            const maxArchiveBytes=90*1024*1024;
+            // Bound the whole archive separately from the GitHub per-blob limit.
+            // Each upload remains capped at 32 MiB by the split loop below.
+            const maxArchiveBytes=512*1024*1024;
             if(receipt.sourceSha!==sha||receipt.filename!==filename||receipt.zipSha256!==digest||receipt.zipBytes!==archive.length||receipt.productionDeployed!==false||archive.length<1||archive.length>maxArchiveBytes)throw Error('unverified-or-oversized-archive');
             async function gitWrite(step,args){
               try{return await github.rest.git[step](args);}
@@ -175,7 +175,7 @@ jobs:
                 parts = manifest.get("parts")
                 part_bytes = 32 * 1024 * 1024
                 if (manifest.get("schemaVersion") != 1 or manifest.get("filename") != filename or
-                        type(total) is not int or not part_bytes < total <= 90 * 1024 * 1024 or
+                        type(total) is not int or not part_bytes < total <= 512 * 1024 * 1024 or
                         manifest.get("partBytes") != part_bytes or not isinstance(parts, list) or
                         len(parts) != (total + part_bytes - 1) // part_bytes or
                         not re.fullmatch(r"[a-f0-9]{64}", str(manifest.get("zipSha256", "")))):
