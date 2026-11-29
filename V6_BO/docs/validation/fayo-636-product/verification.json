@@ -89,7 +89,7 @@
     "inventoryRows": 1015
   },
   "legacyBrowserRegression": {
-    "status": "snapshot-at-source-freeze; remaining original checks executed by CI",
+    "status": "complete",
     "actualNativeShell": {
       "viewports": [
         320,
@@ -111,7 +111,7 @@
       "exit": 0
     },
     "transport": "local fixtures",
-    "localResultsAtFreeze": [
+    "localResults": [
       {
         "script": "scripts/fayo-browser-check.js",
         "exit": 0,
@@ -263,64 +263,110 @@
       },
       {
         "script": "scripts/ui-research-workspace-check.js",
-        "exit": 1,
-        "seconds": 0.52
+        "exit": 0,
+        "seconds": 0.52,
+        "initialExit": 1,
+        "retrySeconds": 11.56,
+        "retryReason": "missing browser executable in local harness environment"
       },
       {
         "script": "scripts/ui-model-forecast-check.js",
-        "exit": 1,
-        "seconds": 0.62
+        "exit": 0,
+        "seconds": 0.62,
+        "initialExit": 1,
+        "retrySeconds": 5.37,
+        "retryReason": "missing browser executable in local harness environment"
       },
       {
         "script": "scripts/ui-model-library-check.js",
-        "exit": 1,
-        "seconds": 0.6
+        "exit": 0,
+        "seconds": 0.6,
+        "initialExit": 1,
+        "retrySeconds": 10.18,
+        "retryReason": "missing browser executable in local harness environment"
       },
       {
         "script": "scripts/ui-research-summary-cards-check.js",
-        "exit": 1,
-        "seconds": 0.44
+        "exit": 0,
+        "seconds": 0.44,
+        "initialExit": 1,
+        "retrySeconds": 15.39,
+        "retryReason": "missing browser executable in local harness environment"
       },
       {
         "script": "scripts/ui-research-selection-check.js",
-        "exit": 1,
-        "seconds": 0.39
+        "exit": 0,
+        "seconds": 0.39,
+        "initialExit": 1,
+        "retrySeconds": 26.35,
+        "retryReason": "missing browser executable in local harness environment"
       },
       {
         "script": "scripts/ui-research-navigation-check.js",
-        "exit": 1,
-        "seconds": 0.57
+        "exit": 0,
+        "seconds": 0.57,
+        "initialExit": 1,
+        "retrySeconds": 11.36,
+        "retryReason": "missing browser executable in local harness environment"
       },
       {
         "script": "scripts/ui-research-tab-race-check.js",
-        "exit": 1,
-        "seconds": 3.12
+        "exit": 0,
+        "seconds": 3.12,
+        "initialExit": 1,
+        "retrySeconds": 10.01,
+        "retryReason": "missing browser executable in local harness environment"
       },
       {
         "script": "scripts/ui-research-recovery-check.js",
-        "exit": 1,
-        "seconds": 0.33
+        "exit": 0,
+        "seconds": 0.33,
+        "initialExit": 1,
+        "retrySeconds": 19.26,
+        "retryReason": "missing browser executable in local harness environment"
       },
       {
         "script": "scripts/ui-research-context-check.js",
-        "exit": 1,
-        "seconds": 0.49
+        "exit": 0,
+        "seconds": 0.49,
+        "initialExit": 1,
+        "retrySeconds": 8.85,
+        "retryReason": "missing browser executable in local harness environment"
       },
       {
         "script": "scripts/ui-market-linkage-check.js",
-        "exit": 1,
-        "seconds": 0.36
+        "exit": 0,
+        "seconds": 0.36,
+        "initialExit": 1,
+        "retrySeconds": 7.21,
+        "retryReason": "missing browser executable in local harness environment"
       },
       {
         "script": "scripts/ui-learning-workbench-check.js",
-        "exit": 1,
-        "seconds": 0.59
+        "exit": 0,
+        "seconds": 0.59,
+        "initialExit": 1,
+        "retrySeconds": 16.78,
+        "retryReason": "missing browser executable in local harness environment"
       },
       {
         "script": "scripts/ui-model-library-context-check.js",
-        "exit": 1,
-        "seconds": 0.37
+        "exit": 0,
+        "seconds": 0.37,
+        "initialExit": 1,
+        "retrySeconds": 6.7,
+        "retryReason": "missing browser executable in local harness environment"
       }
-    ]
+    ],
+    "scriptsPass": 37,
+    "scriptsFail": 0
+  },
+  "staticPublisherBuilder": {
+    "tests": 11,
+    "pass": 11,
+    "fail": 0,
+    "scope": "standalone frontend build and publisher validation",
+    "initialCI": "verify-web failed when old builder required a single stylesheet",
+    "fix": "inline only the three registered local theme styles in canonical order, retain publisher guards"
   }
 }

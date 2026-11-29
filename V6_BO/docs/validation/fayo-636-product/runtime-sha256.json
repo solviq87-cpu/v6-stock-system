@@ -49,5 +49,6 @@
   "V6_BO/src/server/owner-recovery.js": "1c000a998d57c7afef62841952d8beefe0a36d82acc0f689de2b1aa3d32b95b5",
   "V6_BO/src/server/private-otp.js": "ba58bc2eee06a1c40fe8a842d3d7648acbcc7d417107c57bca49b35f928997b3",
   "V6_BO/src/server/settings-paths.js": "1b654beb0f20673ae1c604985a931e6f4c4b141cf9c6f7988e0026581a4f5faa",
-  "V6_BO/src/server/user-config-store.js": "1c922f7146f5a2f7284d312a5a32d3181ad08e79ddd892b41cb817e2bbae2ae3"
+  "V6_BO/src/server/user-config-store.js": "1c922f7146f5a2f7284d312a5a32d3181ad08e79ddd892b41cb817e2bbae2ae3",
+  "V6_BO/scripts/build-fayo-static.js": "49888e9b967472ba6b19e70e519f3e509219a662ad2f494543e19e3499000a8d"
 }
