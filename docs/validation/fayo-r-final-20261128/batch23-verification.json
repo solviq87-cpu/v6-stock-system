@@ -1,0 +1,118 @@
+{
+  "referenceHead": "7272e81c85f4c6460245477e79f886dd2e34f9a6",
+  "taskIds": [
+    "F39.1",
+    "F39.2",
+    "F39.3",
+    "F40.1",
+    "F40.2",
+    "F40.4",
+    "F41.1",
+    "F41.3",
+    "F39.4",
+    "F40.3",
+    "F41.2",
+    "F41.4"
+  ],
+  "sourceFiles": [
+    {
+      "path": "V6_BO/public/assets/news-evidence-workbench.js",
+      "sha256": "e4f5686ee7db1b36e999f2bfe7ddd6f55cbe301fbed5aa0c63143203451bf8c8"
+    },
+    {
+      "path": "V6_BO/public/nova/deep-research.js",
+      "sha256": "02d00132bb0cc31cffe8847f0ac231f93d6b0e0585bfcd589486088c4d8c267c"
+    },
+    {
+      "path": "V6_BO/public/nova/evidence-workbench.mjs",
+      "sha256": "faa3f3eb6107aa689e454bcafc6ebaf458a9f0a73eb2641d6975ce1d4a612fd8"
+    },
+    {
+      "path": "V6_BO/public/nova/turnover-crowding-view.mjs",
+      "sha256": "1915805ebdefa9302cc7d3ede85ad6b0f44f3ad40d5f674df392d3f583187334"
+    },
+    {
+      "path": "V6_BO/src/core/deep-research-evidence.js",
+      "sha256": "b85a86a6dd2cd3399e9a41045e96e676e1c7cb6cbbaf2abb2646fa991bb3a078"
+    },
+    {
+      "path": "V6_BO/src/core/deep-research-workspace.js",
+      "sha256": "dedd62e87b510b256b24adf4dd3374ca9e12ecafdba55dfaf5d1556f66808fd1"
+    },
+    {
+      "path": "V6_BO/src/core/fayo-attention-pair.js",
+      "sha256": "dec80134d934442ddf3581c67165d81cff56e9749dd6f1a91a5fe8817a19f71c"
+    },
+    {
+      "path": "V6_BO/src/core/fayo-news-attention.js",
+      "sha256": "85f0669db4a48d47a3a934163fcad695cdd20eb84257a68ecceaeec218a9a30e"
+    },
+    {
+      "path": "V6_BO/src/core/fayo-policy-macro-study.js",
+      "sha256": "02605ed64f516ac5cd5326f98fcf1956f9f2fbfe53a228708213010658a1f2f3"
+    },
+    {
+      "path": "V6_BO/src/core/live-market-research.js",
+      "sha256": "1ef7f7e916261fa77ef0e96934e29eb279854362b58758978c715e6a8e431db8"
+    },
+    {
+      "path": "V6_BO/src/core/news-evidence-journal.js",
+      "sha256": "19fe32c2c863e800458abed2a3b8540c5027907126f8716bb01f514df04cf543"
+    },
+    {
+      "path": "V6_BO/src/core/research-interaction-workbench.js",
+      "sha256": "9caa1adc4f64db9c6cc9aed10b9400b9c7913c034c36d44376e96b21f04afde2"
+    },
+    {
+      "path": "V6_BO/src/core/turnover-crowding.js",
+      "sha256": "c3fbe19aa3a0eaaff84d04099c8777bb78509d22b0a57815d078e9a304ae8cb9"
+    }
+  ],
+  "cachedLogs": [
+    {
+      "referenceHead": "8615d2696c3611a65490bdb119f7001dde73973b",
+      "files": [
+        "tests/fayo-policy-macro-study.test.js",
+        "tests/fayo-news-attention.test.js",
+        "tests/fayo-market-liquidity-evidence.test.js"
+      ],
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/fayo-policy-macro-study.test.js",
+        "tests/fayo-news-attention.test.js",
+        "tests/fayo-market-liquidity-evidence.test.js"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "tests": 30,
+        "pass": 30,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "sha256": "4034f208172d895e573033fa104311d80014a4c6560fcd8d62a611a0a0463733",
+      "officialStateChanged": false,
+      "recordedAt": "2026-11-29T00:46:34.282705+00:00",
+      "cachedFromBatch": 23,
+      "cacheMatchesEntireBaseTree": true,
+      "rerunThisBatch": false,
+      "gzipBase64": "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"
+    }
+  ],
+  "verifiedOriginalTests": 30,
+  "actualTestFiles": 3,
+  "reexecutedUnchangedTests": 0,
+  "newTests": 0,
+  "runtimeCodeChanged": false,
+  "newPermissions": false,
+  "managerBefore": 165,
+  "managerAfter": 172,
+  "fullBusinessAccepted": 0,
+  "notes": [
+    "缓存30测试整树一致性已核；不是本轮重新运行，也不与下一批共享政策用例重复累计。",
+    "F39.4没有完整低频更新/有效期消费者，不因没有轮询而认定已完成。",
+    "F40.3相减公式与权利声明不解决真实数据许可缺口；F41.4许可/偏差/机器人状态继续暂停。"
+  ]
+}

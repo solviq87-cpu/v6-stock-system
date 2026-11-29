@@ -1,0 +1,164 @@
+{
+  "referenceHead": "7272e81c85f4c6460245477e79f886dd2e34f9a6",
+  "taskIds": [
+    "F38.1",
+    "F38.2",
+    "F38.3",
+    "F38.4",
+    "F42.1",
+    "F42.2",
+    "F42.3",
+    "F42.4",
+    "F43.1",
+    "F43.2",
+    "F43.3",
+    "F43.4"
+  ],
+  "sourceFiles": [
+    {
+      "path": "V6_BO/public/assets/research-workspace.js",
+      "sha256": "ac60295ab9d81f90ca1e52a4cc8ae154662e9e2c10908c7d4c1013a0b62b3092"
+    },
+    {
+      "path": "V6_BO/public/nova/decision-model.mjs",
+      "sha256": "9ec13ccaeb9ad6d6ed9e42c3cfaed9e7f4b5b2392e3eaa2304afae45b5c39fe2"
+    },
+    {
+      "path": "V6_BO/public/nova/decision-view.mjs",
+      "sha256": "309e82aa27c012d78d8221c4358b6ea6c70cb172d6f1316250f373a7c25410db"
+    },
+    {
+      "path": "V6_BO/public/nova/deep-research.js",
+      "sha256": "02d00132bb0cc31cffe8847f0ac231f93d6b0e0585bfcd589486088c4d8c267c"
+    },
+    {
+      "path": "V6_BO/public/nova/evidence-workbench.mjs",
+      "sha256": "faa3f3eb6107aa689e454bcafc6ebaf458a9f0a73eb2641d6975ce1d4a612fd8"
+    },
+    {
+      "path": "V6_BO/public/nova/market.js",
+      "sha256": "99c659d78d78a15f7ffb3102cd3842af053a61af78e6c2897b96c615d489fd1d"
+    },
+    {
+      "path": "V6_BO/public/nova/research.js",
+      "sha256": "24e03755664299f5e3cb2a49982a7b86a6b812ffba5f06d18ce67d62edbb17bb"
+    },
+    {
+      "path": "V6_BO/src/core/complete-workbench.js",
+      "sha256": "4edf6671b2ca387a3b641cc638ebc3734e30bc314e6fe2811299b0ae021991e8"
+    },
+    {
+      "path": "V6_BO/src/core/deep-research-evidence.js",
+      "sha256": "b85a86a6dd2cd3399e9a41045e96e676e1c7cb6cbbaf2abb2646fa991bb3a078"
+    },
+    {
+      "path": "V6_BO/src/core/deep-research-workspace.js",
+      "sha256": "dedd62e87b510b256b24adf4dd3374ca9e12ecafdba55dfaf5d1556f66808fd1"
+    },
+    {
+      "path": "V6_BO/src/core/fayo-institutional-review.js",
+      "sha256": "583ab3e3b530b6ab4336392b749e612d1fbcc7cd877a77a2c25641f989b69343"
+    },
+    {
+      "path": "V6_BO/src/core/fayo-policy-macro-study.js",
+      "sha256": "02605ed64f516ac5cd5326f98fcf1956f9f2fbfe53a228708213010658a1f2f3"
+    },
+    {
+      "path": "V6_BO/src/core/fayo-review-feedback.js",
+      "sha256": "f9ecda1f0daddf9321744470209fd1fb5a4d927331b0d24dddc4365f4289b604"
+    },
+    {
+      "path": "V6_BO/src/core/historical-universe.js",
+      "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006"
+    },
+    {
+      "path": "V6_BO/src/core/historical-validation.js",
+      "sha256": "ea53ad83690885313b499488c655104cb7724a59f2cac428482da21dbd96948b"
+    },
+    {
+      "path": "V6_BO/src/core/holding-period-comparison.js",
+      "sha256": "f6cae2d1cd4982121ed7e47cfbecc8541307d680d15e81983aef3015214d592c"
+    },
+    {
+      "path": "V6_BO/src/core/paper-decision-plan.js",
+      "sha256": "0737bc0b7c5c151da6f16438062e09ef325dfd72100b2fba5395d842b84863fe"
+    },
+    {
+      "path": "V6_BO/src/core/research-interaction-workbench.js",
+      "sha256": "9caa1adc4f64db9c6cc9aed10b9400b9c7913c034c36d44376e96b21f04afde2"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-analytics.js",
+      "sha256": "7cc09bde5f5625ad442fc3ee401c0b69e2f921a9bb26e85e20cea9dde4038026"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-decision.js",
+      "sha256": "3efa52d3ca089774db9f62af059d654d0b67761cfd66a6f3d3ff350dc076e60d"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace.js",
+      "sha256": "c8852df766359ed77676d5be542ee2ab29fca70e6d7aab046dc42e2cd9bdd377"
+    },
+    {
+      "path": "V6_BO/src/strategy/feed-quality.js",
+      "sha256": "4fc88441a1ba6129a5364c3355b4249e6d45ca8fd7475adaad99767da8c06491"
+    },
+    {
+      "path": "V6_BO/src/strategy/universe-scanner.js",
+      "sha256": "2e21d7ed2f17a6493f26f5071e1311332f5c19cb6842bb3fbf9761929bc552c7"
+    }
+  ],
+  "cachedLogs": [
+    {
+      "referenceHead": "7272e81c85f4c6460245477e79f886dd2e34f9a6",
+      "files": [
+        "tests/fayo-decision-model.test.js",
+        "tests/fayo-f38-decision-change.test.js",
+        "tests/fayo-institutional-review.test.js",
+        "tests/fayo-institutional-review-integration.test.js",
+        "tests/historical-validation-integration.test.js",
+        "tests/historical-validation-merge-hardening.test.js"
+      ],
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/fayo-decision-model.test.js",
+        "tests/fayo-f38-decision-change.test.js",
+        "tests/fayo-institutional-review.test.js",
+        "tests/fayo-institutional-review-integration.test.js",
+        "tests/historical-validation-integration.test.js",
+        "tests/historical-validation-merge-hardening.test.js"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "tests": 49,
+        "pass": 49,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "sha256": "5c3244465ee59a4271692daf3a7377025058501b80be18d2f825d78c8b88f0e4",
+      "officialStateChanged": false,
+      "recordedAt": "2026-11-29T01:00:59.994494+00:00",
+      "cachedFromBatch": 24,
+      "cacheMatchesEntireBaseTree": true,
+      "rerunThisBatch": false,
+      "gzipBase64": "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"
+    }
+  ],
+  "verifiedOriginalTests": 49,
+  "actualTestFiles": 6,
+  "reexecutedUnchangedTests": 0,
+  "newTests": 0,
+  "runtimeCodeChanged": false,
+  "newPermissions": false,
+  "managerBefore": 172,
+  "managerAfter": 180,
+  "fullBusinessAccepted": 0,
+  "notes": [
+    "原49测试按精确基线缓存；第23批政策30与第22批反馈151仅引用相关用例，不再次计测试总数。",
+    "制度隔离分段明确空仓初始资金，不能把连续跨段交易当独立样本或自动适配获批。",
+    "原API/完整导出、直接UI及真实设备分轴。已有政策原文声明不认证实际拨付、盈利传导或可成交净收益。"
+  ]
+}
