@@ -82,7 +82,10 @@ test('HTTP route requires editor before parsing and bounds requests and methods'
   async function call(method, body, editor = true) {
     const calls = [], headers = {}; let result;
     await vm.runInNewContext('(function(){' + route + '})()', { p: '/api/research/import-workbook', req: { method }, body, Buffer,
-      requireEditor: () => editor, require: () => ({ MAX_REQUEST, runStockWorkbookJob: async p => { calls.push(p); return { ok: true }; } }),
+      requireEditor: () => editor, isEditorReq: () => editor,
+      require: module => module === './src/server/research-read-reply'
+        ? require('../src/server/research-read-reply')
+        : ({ MAX_REQUEST, runStockWorkbookJob: async p => { calls.push(p); return { ok: true }; } }),
       res: { setHeader: (k, v) => { headers[k] = v; }, writeHead: code => { result = { code }; }, end: b => { result.body = JSON.parse(b); } } });
     return { calls, result, headers };
   }
