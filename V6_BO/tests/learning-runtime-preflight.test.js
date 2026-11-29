@@ -57,6 +57,8 @@ test('historical completion cannot hide missing current inputs and a failed jour
   const {fingerprint,...body}=old;body.outcome=outcome;body.summary.status=status;
   body.summary.nextAction=outcome==='failed'?'audit-private-research-artifacts-before-retry':'await-next-source-or-research-lineage';
   body.inputFingerprint='b'.repeat(64);body.settledFingerprint='c'.repeat(64);
+  // 合成历史夹具也要满足新日志的状态与事前决策绑定，不能仅改结论后重封。
+  body.decisionFingerprint=crypto.createHash('sha256').update(JSON.stringify({action:body.action,ready:true,nextAction:`run-${body.action}-research-cycle`})).digest('hex');
   const id=crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex');
   for(const name of fs.readdirSync(config.outputDir))fs.unlinkSync(path.join(config.outputDir,name));
   fs.writeFileSync(path.join(config.outputDir,`event-00000001-${id.slice(0,12)}.json`),JSON.stringify({...body,fingerprint:id}),{mode:0o600});

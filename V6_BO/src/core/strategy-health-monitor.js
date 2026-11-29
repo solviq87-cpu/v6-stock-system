@@ -25,7 +25,10 @@ function rollingPaperDiagnosis(rows, {sessionDates, splitDate, universeCount, ma
  const empty={status:'unknown',reason:'insufficient-samples',evidenceScope:'offline-paper-estimate',verifiedDecay:false,canTrade:false,policy,previous:null,recent:null,changePp:null,comparableEvaluatorVersion:null,causalEvidence:{factorDrift:null,marketRegime:null,executionDeviation:null,observedCost:null}};
  const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
  if(!Array.isArray(rows)||!Array.isArray(sessionDates)||!validDay(splitDate)||!Number.isSafeInteger(universeCount)||universeCount<1||
-  !Number.isSafeInteger(universeCount*policy.windowSessions)||sessionDates.some((d,i)=>!validDay(d)||(i>0&&d<=sessionDates[i-1])))return empty;
+  !Number.isSafeInteger(universeCount*policy.windowSessions)||Array.from(sessionDates).some((d,i)=>!validDay(d)||(i>0&&d<=sessionDates[i-1]))||!sessionDates.includes(splitDate))return empty;
+ // 研究窗只比较同一策略，不能把不同策略或稀疏日历拼成连续证据。
+ const declaredSystems=new Set(rows.map(row=>row?.system).filter(value=>value!==undefined));
+ if(declaredSystems.size>1||[...declaredSystems].some(value=>!SYSTEMS.includes(value)))return empty;
  const index=new Map(sessionDates.map((d,i)=>[d,i]));
  const dates=sessionDates.slice(0,-policy.purgeSessions).filter(d=>d>=splitDate);
  if(dates.length<2*policy.windowSessions+policy.purgeSessions)return empty;
@@ -58,12 +61,15 @@ function rollingPaperDiagnosis(rows, {sessionDates, splitDate, universeCount, ma
   const byDate=new Map();
   for(const row of done){const bucket=byDate.get(row.signalDate)||[];bucket.push(row.outcome.netReturnPct);byDate.set(row.signalDate,bucket);}
   const dailyMeans=[...byDate.values()].map(xs=>xs.reduce((a,b)=>a+b,0)/xs.length);
+  const combinedMean=dailyMeans.length?dailyMeans.reduce((a,b)=>a+b,0)/dailyMeans.length:null;
+  const arithmeticInvalid=dailyMeans.some(value=>!Number.isFinite(value))||combinedMean!==null&&!Number.isFinite(combinedMean);
+  if(arithmeticInvalid)invalidOutcomes++;
   const coverage=unique.filter(r=>r.verdict==='pass'||r.verdict==='fail').length/(ds.length*universeCount);
   return {startDate:ds[0],endDate:ds.at(-1),sessions:ds.length,expectedRows:ds.length*universeCount,evaluatedCoverage:coverage,
    ...evaluatedVersionEvidence(unique),
    invalidRows,duplicateRows,invalidOutcomes,overfullSessions,passedSignals:unique.filter(r=>r.verdict==='pass').length,
    blockedSignals:unique.filter(r=>r.outcome?.status==='blocked').length,estimatedTrades:done.length,tradeDays:dailyMeans.length,
-   meanDailySignalReturnPct:dailyMeans.length?dailyMeans.reduce((a,b)=>a+b,0)/dailyMeans.length:null};
+   meanDailySignalReturnPct:arithmeticInvalid?null:combinedMean};
  };
  const previous=stats(priorDates),recent=stats(recentDates);
  const base={...empty,previous,recent};
@@ -108,14 +114,15 @@ function holdoutIntegrity(rows,out,coverage,replay,sessionDates,universeCount){
 }
 function strategyHealth(native,portfolios,{minClosedTrades=20,maxDrawdownAlertPct=15,sessionDates,universeCount,marketQuality}={}){
  if(!Number.isSafeInteger(minClosedTrades)||minClosedTrades<1||minClosedTrades>100000||typeof maxDrawdownAlertPct!=='number'||!Number.isFinite(maxDrawdownAlertPct)||maxDrawdownAlertPct<=0||maxDrawdownAlertPct>100)throw Error('策略健康门限无效');
- const systems={};
+ const systems={},replay=native?.replay||{},rawRows=replay.windows?.outOfSample?.records;
+ const recordsComplete=Array.isArray(rawRows)&&Array.from(rawRows).every(row=>row&&typeof row==='object'&&!Array.isArray(row)&&SYSTEMS.includes(row.system));
  for(const system of SYSTEMS){
-  const coverage=native.coverage[system],p=portfolios.systems[system],m=p.metrics;
-  const windows=native.replay.windows;
-  const out=windows.outOfSample.systems[system];
-  const holdoutRows=(windows.outOfSample.records||[]).filter(r=>r.system===system);
+  const coverage=native?.coverage?.[system]||{},p=portfolios?.systems?.[system]||{},m=p.metrics||{};
+  const out=replay.windows?.outOfSample?.systems?.[system]||{};
+  const holdoutRows=(Array.isArray(rawRows)?rawRows:[]).filter(row=>row?.system===system);
   const holdoutVersionEvidence=evaluatedVersionEvidence(holdoutRows);
   const blockers=[];
+  if(!recordsComplete)blockers.push('原始样本外记录格式或策略身份无效');
   if(out.paperTrades>0&&(holdoutVersionEvidence.unknownVersionRows||!holdoutVersionEvidence.evaluatorVersions.length))blockers.push('样本外评估器版本证据不足');
   if(holdoutVersionEvidence.evaluatorVersions.length>1)blockers.push('样本外混合评估器版本，不能作为单一版本有效性证据');
   if(!coverage.evaluated)blockers.push('原生信号无可评估记录');
@@ -124,13 +131,13 @@ function strategyHealth(native,portfolios,{minClosedTrades=20,maxDrawdownAlertPc
   if(m.maxDrawdownPct>=maxDrawdownAlertPct)blockers.push('独立模拟账户超过回撤警戒线');
   if(m.halted)blockers.push('独立模拟账户已触发回撤熔断');
   if(out.meanNetReturnPct!==null&&out.meanNetReturnPct<0)blockers.push('样本外平均纸面单笔收益为负');
-  const hasHoldout=Number.isSafeInteger(native.replay.splitDay)&&native.replay.splitDay>=0;
+  const hasHoldout=Number.isSafeInteger(replay.splitDay)&&replay.splitDay>=0;
   if(!hasHoldout)blockers.push('未预先指定样本外日期分割');
-  const rollingDiagnosis=rollingPaperDiagnosis(holdoutRows,{sessionDates,universeCount,marketQuality,splitDate:native.replay.splitDate});
+  const rollingDiagnosis=rollingPaperDiagnosis(holdoutRows,{sessionDates,universeCount,marketQuality,splitDate:replay.splitDate});
   // Reuse the original data audit, separate version attribution and rolling evidence.
   // A paper result can request review, never change a strategy's running permission.
-  const datasetFingerprint=hashOK(native.replay.datasetFingerprint)?native.replay.datasetFingerprint:null;
-  const evidenceFingerprint=hashOK(native.replay.evidenceBundleFingerprint)?native.replay.evidenceBundleFingerprint:null;
+  const datasetFingerprint=hashOK(replay.datasetFingerprint)?replay.datasetFingerprint:null;
+  const evidenceFingerprint=hashOK(replay.evidenceBundleFingerprint)?replay.evidenceBundleFingerprint:null;
   const version=holdoutVersionEvidence.evaluatorVersions.length===1&&!holdoutVersionEvidence.unknownVersionRows?holdoutVersionEvidence.evaluatorVersions[0]:null;
   const attribution=p.versionAttribution;
   const portfolioVersion=attribution?.status==='single-version'&&attribution.unattributedFills===0&&Array.isArray(attribution.versions)&&attribution.versions.length===1?attribution.versions[0]:null;
@@ -144,13 +151,13 @@ function strategyHealth(native,portfolios,{minClosedTrades=20,maxDrawdownAlertPc
   if(m.closedTrades>0&&!sameVersion)blockers.push('独立账户与样本外评估器版本或成交归因未核对');
   const integrity=hasHoldout?holdoutIntegrity(holdoutRows,out,coverage,native.replay,sessionDates,universeCount):{status:'inconsistent',reason:'holdout-unassigned',recordFingerprint:null};
   if(evidenceBound&&hasHoldout&&out.paperTrades>0&&integrity.status!=='consistent')blockers.push('样本外逐笔记录与汇总或交易日历不一致');
-  const comparable=integrity.status==='consistent'&&metricsKnown&&evidenceBound&&marketQuality?.reviewReady===true&&hasHoldout&&sameVersion&&
+  const comparable=recordsComplete&&integrity.status==='consistent'&&metricsKnown&&evidenceBound&&marketQuality?.reviewReady===true&&hasHoldout&&sameVersion&&
    coverage.evaluated>=minClosedTrades&&out.paperTrades>=minClosedTrades&&m.closedTrades>=minClosedTrades&&
    rollingDiagnosis.comparableEvaluatorVersion===version&&['paper-deterioration-review','paper-observed-no-threshold-breach'].includes(rollingDiagnosis.status);
   const status=!comparable?'insufficient-evidence':m.halted||m.maxDrawdownPct>=maxDrawdownAlertPct?'manual-risk-review':
    rollingDiagnosis.status==='paper-deterioration-review'||out.meanNetReturnPct<0?'manual-weakness-review':'continue-research';
   const review={schemaVersion:1,system,status,evidenceScope:'offline-paper-estimate',datasetFingerprint,evidenceFingerprint,evaluatorVersion:version,
-   portfolioVersion:sameVersion?version:null,splitDate:native.replay.splitDate??null,policy:{minClosedTrades,maxDrawdownAlertPct,...rollingDiagnosis.policy},
+   portfolioVersion:sameVersion?version:null,splitDate:replay.splitDate??null,policy:{minClosedTrades,maxDrawdownAlertPct,...rollingDiagnosis.policy},
    rollingStatus:rollingDiagnosis.status,rollingReason:rollingDiagnosis.reason,changePp:rollingDiagnosis.changePp,
    holdoutTrades:countOK(out.paperTrades)?out.paperTrades:null,holdoutMeanReturnPct:Number.isFinite(out.meanNetReturnPct)?out.meanNetReturnPct:null,
    maxDrawdownPct:pctOK(m.maxDrawdownPct)?m.maxDrawdownPct:null,holdoutIntegrity:integrity,
@@ -158,11 +165,11 @@ function strategyHealth(native,portfolios,{minClosedTrades=20,maxDrawdownAlertPc
    portfolioClosedTrades:countOK(m.closedTrades)?m.closedTrades:null,blockers:[...blockers],
    canTrade:false,canApprove:false,automaticRetirement:false,changesProduction:false,preserveHistory:true,verifiedIneffective:false};
   review.fingerprint=crypto.createHash('sha256').update(JSON.stringify(review)).digest('hex');
-  systems[system]={status:!coverage.evaluated?'not-evaluated':blockers.length?'research-warning':'research-observed',
-   evaluated:coverage.evaluated,unknown:coverage.unknown,holdoutTrades:out.paperTrades,
-   holdoutMeanReturnPct:out.meanNetReturnPct,paperClosedTrades:m.closedTrades,
-   paperReturnPct:m.returnPct,maxDrawdownPct:m.maxDrawdownPct,holdoutWinRatePct:out.winRatePct,
-   warnings:blockers,liveEligible:false,holdoutVersionEvidence,rollingDiagnosis,review};
+  systems[system]={status:countOK(coverage.evaluated)&&coverage.evaluated===0?'not-evaluated':blockers.length?'research-warning':'research-observed',
+   evaluated:countOK(coverage.evaluated)?coverage.evaluated:null,unknown:countOK(coverage.unknown)?coverage.unknown:null,holdoutTrades:countOK(out.paperTrades)?out.paperTrades:null,
+   holdoutMeanReturnPct:returnOK(out.meanNetReturnPct)?out.meanNetReturnPct:null,paperClosedTrades:countOK(m.closedTrades)?m.closedTrades:null,
+   paperReturnPct:returnOK(m.returnPct)?m.returnPct:null,maxDrawdownPct:pctOK(m.maxDrawdownPct)?m.maxDrawdownPct:null,holdoutWinRatePct:pctOK(out.winRatePct)?out.winRatePct:null,
+   warnings:blockers,liveEligible:false,holdoutVersionEvidence,holdoutEvidenceConsistent:integrity.status==='consistent',rollingDiagnosis,review};
  }
  return {schemaVersion:1,mode:'four-strategy-research-health',canTrade:false,verifiedLive:false,
   systems,summary:{systemsWithObservedEvidence:SYSTEMS.filter(s=>systems[s].evaluated>0).length,
