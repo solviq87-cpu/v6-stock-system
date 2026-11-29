@@ -6406,6 +6406,16 @@ function inferLeader() {
 let monitorCodes = [];
 const { createFastStockWatch, isWatchCode, MAX_WATCH } = require('./src/core/fast-stock-watch');
 const fastStockWatch = createFastStockWatch(path.join(__dirname, 'data', 'fast-stock-watch.json'));
+let _privateNewsRelevance = null;
+function privateNewsRelevance() {
+  // The original editor-only watch list belongs to this instance's private
+  // channel. Do not select or merge paper accounts for a global news message.
+  return _privateNewsRelevance ||= require('./src/core/private-news-relevance').createPrivateNewsRelevance({
+    isPrimary:()=>!isReplica(),ownerAuthorized:()=>!isReplica()&&privReady(),privateReady:privReady,
+    sourceReady:()=>newsRiskSnapshotView().status==='available',readWatch:()=>fastStockWatch.read(),
+    allowOriginalNewsItem:newsDecisionAllowsItem
+  });
+}
 const observeFastStockMoves = require('./src/core/fast-stock-moves').createFastStockMoves();
 const observeMarketFastStockMoves = require('./src/core/fast-stock-moves').createFastStockMoves();
 function publishFastStockMoves(plan, rows, now, timing) {
@@ -16108,6 +16118,7 @@ async function refreshNews() {
     if (freshGood.length && newsSession) {
       for (const x of freshGood) S.news.goodPushed.add(x.id);
       const list = freshGood.slice(0, 8);
+      const personal = privateNewsRelevance().prepare(list);
       pushAll('═══ 📰 利好消息·关联个股 ═══\n快讯正向分类线索，未经独立核实，不作为入选或买卖依据。\n' + list.map(x => {
         // 板块间接影响个股：新闻提到的板块成分股Top4（缓存有则显示）
         const ind = [];
@@ -16124,7 +16135,8 @@ async function refreshNews() {
         return `▪ ${x.title}\n  关联: ${x.codes.map(c => (nameOf.get(c) || '') + '(' + c + ')').join('、')}\n  关键词归类（待核实）: ${x.why || '正向关键词线索'}` +
           `${ind.length ? `\n  板块关联线索（待核实）(${x.sectors.join('/')}): ${ind.map(s => `${s.name} ${s.pct > 0 ? '+' : ''}${s.pct}%`).join('、')}` : ''}` +
           `${x.summary ? '\n  摘要: ' + x.summary : ''}`;
-      }).join('\n') + (freshGood.length > 8 ? `\n…另有${freshGood.length - 8}条见面板` : ''), false, {private:true,
+      }).join('\n') + (freshGood.length > 8 ? `\n…另有${freshGood.length - 8}条见面板` : '') + personal.suffix, false, {private:true,
+        beforeSend:personal.beforeSend||undefined,
         // The original news gate has already bound each displayed direct stock
         // to the current journal revision. Indirect sector clues stay unknown.
         signalRefs:list.filter(x=>newsDecisionAllowsItem(x)&&/^[a-f0-9]{64}$/.test(x.newsEvidence?.eventHash||'')&&Number.isSafeInteger(x.newsEvidence?.recordedAt)).flatMap(x=>x.codes.map(code=>({code,type:'news-evidence-revision',ts:x.newsEvidence.recordedAt,signalId:x.newsEvidence.eventHash})))});
@@ -23162,8 +23174,12 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       return job({action:'review',input,options});
     }
     if(input.action==='freeze-forecast'){
-      if(Object.keys(input).some(k=>!['action','runId','requestId','prediction'].includes(k)))return reply({ok:false,error:'未知预测字段'},422);
+      if(Object.keys(input).some(k=>!['action','runId','requestId','prediction','problemId'].includes(k)))return reply({ok:false,error:'未知预测字段'},422);
       return job({action:'forecast',root,input});
+    }
+    if(input.action==='register-research-problem'){
+      if(Object.keys(input).some(k=>!['action','requestId','expectedRevision','evidence','hypothesis','validUntil'].includes(k)))return reply({ok:false,error:'未知研究问题字段'},422);
+      return job({action:'research-problem',root,input});
     }
     try{
       if(Object.keys(input).some(k=>!['action','value','name','revision','expectedRevision','requestId'].includes(k)))throw Error();

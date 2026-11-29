@@ -1,0 +1,83 @@
+{
+  "syntheticIsolated": true,
+  "cutoff": 1776155404999,
+  "registeredAt": 1776155405000,
+  "evaluationProblemRows": [
+    {
+      "problemId": "3b778c696769e53c7f6319d68009405673258f51b340c03d3f3b0009db64fd27",
+      "problemKey": "e341d5b3daccea41d16ed3eb16a91b432b8f856aadfccaadf6769cc046258d54",
+      "objective": "forecast-error-vs-naive-v1",
+      "status": "pending-future-evidence",
+      "sourceEvidenceCurrent": true,
+      "registeredAt": 1776155405000,
+      "asOf": 1776155404999,
+      "consumerForecasts": 1,
+      "pairedFutureTargets": 0,
+      "pendingTargets": 0,
+      "unavailableOrRepeatedTargets": 0,
+      "meanAbsoluteErrorDeltaVsNaive": null,
+      "baseline": "same-input-last-observed-close",
+      "costScope": "price-error-not-execution-return",
+      "statisticalAdvantageVerified": false,
+      "productionApproved": false,
+      "autoPromotion": false,
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false
+    }
+  ],
+  "directProblemRows": [
+    {
+      "problemId": "3b778c696769e53c7f6319d68009405673258f51b340c03d3f3b0009db64fd27",
+      "problemKey": "e341d5b3daccea41d16ed3eb16a91b432b8f856aadfccaadf6769cc046258d54",
+      "objective": "forecast-error-vs-naive-v1",
+      "hypothesis": "复核收盘预测误差，与相同输入朴素参考做前向对照",
+      "registeredAt": 1776155405000,
+      "validUntil": 1778747405000,
+      "status": "registered-requires-source-recheck",
+      "consumerForecasts": 0,
+      "sourceEvidence": [
+        {
+          "absoluteError": 89.24,
+          "forecastId": "ae32adf5b301096e3dba11409e050a8406f6f877f606f75fcb7869a49ac7094a",
+          "horizon": 1,
+          "inputFingerprint": "3be1b1c74dece38449a605e9ba92aab9e0b3cd354a9c9a2930483228f9c41e3a",
+          "modelKey": "57bbccd03d2b16d3dc83e741d9311f550a1fe1636b104ffe014bd5bd5bbd440b",
+          "naiveError": 0.010000000000001563,
+          "originDate": "2026-04-09",
+          "outcomeKnownAt": 1775809800000,
+          "outcomeRunId": "4c9f5a336245439a2cc7a2c4de5763f7fd392a285fa7769fe516a80273389c61",
+          "pointKind": "point",
+          "provider": "tencent",
+          "symbol": "600000",
+          "targetDate": "2026-04-10"
+        },
+        {
+          "absoluteError": 89.22,
+          "forecastId": "ebd9a6b831b290e80bb0f2db8c69881dc347a3835369339e6a792dbab0889092",
+          "horizon": 1,
+          "inputFingerprint": "6e38309fab9346e54f9548fbdc38b607b93b914f87056b35d764856112581f9d",
+          "modelKey": "57bbccd03d2b16d3dc83e741d9311f550a1fe1636b104ffe014bd5bd5bbd440b",
+          "naiveError": 0.009999999999999787,
+          "originDate": "2026-04-13",
+          "outcomeKnownAt": 1776155400000,
+          "outcomeRunId": "94e0537430b5945dc5d4e5a5431429fc83eb99539a803cde5047f82972719e90",
+          "pointKind": "point",
+          "provider": "tencent",
+          "symbol": "600000",
+          "targetDate": "2026-04-14"
+        }
+      ],
+      "evidenceFingerprint": "27abce876926ca6be7dd6f433c1fa63d360b22eb1bc50b147522afc0586a7a4e",
+      "requiresSourceRecheck": true,
+      "productionApproved": false,
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false
+    }
+  ],
+  "leakedFutureProblem": true,
+  "directFutureProblem": true
+}

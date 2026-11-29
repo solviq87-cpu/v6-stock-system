@@ -32,7 +32,7 @@ function runWorkspaceJob(payload,{authorize}={}){
  const boundAuthorize=()=>{try{return sameAuthority()&&typeof authorize==='function'&&authorize()===true&&sameAuthority();}catch{return false;}};
  const revoked=()=>({ok:false,httpStatus:403,error:'原实例角色已撤销，本次研究结果不再用于当前请求，已存档案保留'});
  const readOnly=!payload.input&&['shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research'].includes(payload.action);
- const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
+ const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
  const key=readOnly?authority+'/'+epoch+'/'+JSON.stringify(payload):null;
  if(key&&reads.has(key))return reads.get(key);
  const canQueueEdit=edit&&!waitingEdit&&reads.size>0;
@@ -50,7 +50,7 @@ function runWorkspaceJob(payload,{authorize}={}){
 }
 function runWorker(payload,authorize){
  return observation.trace.async('research.worker-dispatch',span=>new Promise(resolve=>{let worker,timer,done=false;
-  const guarded=payload.guardWorkspaceWrite===true||['intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze'].includes(payload.action)||
+  const guarded=payload.guardWorkspaceWrite===true||['intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||
     payload.action==='shortline'&&Boolean(payload.decisionPlan)||['manual-loop','evidence-workbench'].includes(payload.action)&&Boolean(payload.input);
   const allowed=()=>{try{return typeof authorize==='function'&&authorize()===true;}catch{return false;}};
   if(guarded&&!allowed()){span.mark('blocked','BUSINESS_REJECTED');return resolve({ok:false,httpStatus:403,error:'编辑授权或主实例角色已变化，未开始研究写入'});}
@@ -192,12 +192,13 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     catch(e){return {ok:false,httpStatus:e.httpStatus||422,error:'研究证据请求未通过身份、时点、版本或档案校验；原记录保留'};}
   }
   if(p.action==='view'){const view=W.workspaceView(p.root,p.query,{accounts:p.accounts,quotes:new Map(p.quotes||[]),now:p.now});return {ok:true,result:p.export?W.exportResearch(view):view};}
-  const commitOptions=p.guardWorkspaceWrite?{beforeCommit:authorizedCheckpoint}:{};
+  const commitOptions=p.guardWorkspaceWrite||['forecast','research-problem'].includes(p.action)?{beforeCommit:authorizedCheckpoint}:{};
   if(p.action==='review')return await W.reviewStored(p.input,p.options,commitOptions);
   if(p.action==='forecast')return W.saveModelForecast(p.root,p.input,commitOptions);
+  if(p.action==='research-problem')return W.saveResearchProblem(p.root,p.input,commitOptions);
   if(p.action==='settings'){const e=await W.saveSettings(p.root,p.input,commitOptions);return {ok:true,revision:e.revision,recordId:e.hash,reused:e.reused,researchOnly:true};}
   throw Error('invalid job');
- }catch(e){return {ok:false,httpStatus:e?.code==='WORKSPACE_AUTHORIZATION'?403:p.action==='settings'?409:422,
-  error:e?.code==='WORKSPACE_AUTHORIZATION'?e.message:p.action==='forecast'&&/^FORECAST_/.test(e.code||'')?e.message:p.action==='settings'?'设置无效或版本冲突，请重新读取后再保存':'研究查询、输入或私有档案校验失败，原档案保留'};}
+ }catch(e){return {ok:false,httpStatus:e?.code==='WORKSPACE_AUTHORIZATION'?403:p.action==='settings'||p.action==='research-problem'&&e?.code==='PROBLEM_CONFLICT'?409:422,
+  error:e?.code==='WORKSPACE_AUTHORIZATION'?e.message:p.action==='forecast'&&/^FORECAST_/.test(e.code||'')?e.message:p.action==='research-problem'&&/^PROBLEM_/.test(e.code||'')?e.message:p.action==='settings'?'设置无效或版本冲突，请重新读取后再保存':'研究查询、输入或私有档案校验失败，原档案保留'};}
 }).then(value=>parentPort.postMessage(value)).catch(()=>parentPort.postMessage({ok:false,httpStatus:503,error:'研究任务未完成，原档案保留'}));}
 module.exports={runWorkspaceJob};

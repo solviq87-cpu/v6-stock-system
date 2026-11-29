@@ -123,6 +123,9 @@ test('actual news-only message labels keyword classification instead of claiming
  Object.assign(x.c,{HOLIDAY_BUF_CAP:1200,NEWS_ARCHIVE_CAP:300,within3Days:()=>true,isTradeDay:()=>true,isTradingTime:()=>true,
   fetchNewsPage:async()=>({data:{fastNewsList:[raw]}}),ensureSectorStocks:async()=>{},saveNews(){},pushAll:message=>messages.push(message),
   console:{log(){},error(...args){throw Error(args.join(' '));}}});
+ Object.assign(x.c,{isReplica:()=>false,privReady:()=>false,
+  fastStockWatch:{read(){assert.fail('unconfigured private channel must not read private interests');}}});
+ vm.runInContext('let _privateNewsRelevance=null;\n'+section('function privateNewsRelevance()','const observeFastStockMoves ='),x.c);
  x.c.S.news.goodPushed=new Set();
  vm.runInContext(section('async function refreshNews()','// 每日新闻汇总'),x.c);
  await x.c.refreshNews();

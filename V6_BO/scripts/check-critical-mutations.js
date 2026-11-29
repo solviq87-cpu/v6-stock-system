@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'..'),hash=x=>crypto.createHash('sha256').upda
 const CASES=Object.freeze([
  {id:'stale-quote-admitted',file:'src/core/paper-application-service.js',from:'now-at>15000',to:'now-at>180000',test:'tests/automatic-paper-commit-quote-time.test.js',invariant:'新增自动成交必须在落盘前通过原始报价15秒门禁'},
  {id:'unauthorized-read-admitted',file:'src/core/paper-service.js',from:'if(!safeEqual(req.headers.authorization,`Bearer ${token}`))',to:'if(false)',test:'tests/paper-service-http.test.js',invariant:'原本机只读纸面账户HTTP仍拒绝无令牌读取'},
- {id:'duplicate-fill-booked',file:'src/core/paper-account-ledger.js',from:'if (account.eventHashes[fill.eventId]) {',to:'if (false) {',test:'tests/paper-account-ledger.test.js',invariant:'相同成交重复到达不再次扣款或增加持仓'},
+ {id:'duplicate-fill-booked',file:'src/core/paper-account-ledger.js',from:'if (Object.hasOwn(account.eventHashes, fill.eventId)) {',to:'if (false) {',test:'tests/deployment-cli-idempotency-invariant.test.js',invariant:'相同成交及重启重试成功返回原回执，不再次扣款或增加持仓'},
  {id:'cash-debit-corrupted',file:'src/core/paper-account-ledger.js',from:'account.cash = money(account.cash - debit);',to:'account.cash = money(account.cash - debit + 1);',test:'tests/paper-account-ledger.test.js',invariant:'买入后的现金必须与价格数量费用精确一致'}
 ]);
 function classify(run,{baseline=false}={}){

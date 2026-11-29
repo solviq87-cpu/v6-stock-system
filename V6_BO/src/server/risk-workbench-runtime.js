@@ -10,6 +10,7 @@ const {createRiskAlertLifecycle,normalizeRiskReceipt,normalizeRisk}=require('../
 const {digest}=require('../core/research-workspace-store');
 const planObserver=require('../core/paper-plan-observer');
 const {aShareCalendarDate}=require('../core/a-share-calendar');
+const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
 const hash=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const list=value=>Array.isArray(value)?value:[];
 
@@ -163,6 +164,7 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
   function dispatch(report,risk,{planAlert=false,originalAlert=null}={}) {
     const {alertIdentityMatches,queuedPlanMatches}=require('../core/fayo-queued-plan-evidence');
     const queuedGeneration=planGeneration;
+    const queuedAuthority=noticeAuthorityVersion();
     if(!report.accountEpoch||!isPrimary()||!privateReady())return false;
     // The aggregate valuation row stays visible in the station. Per-security
     // quote causes and actual rule rows own their existing private reminders;
@@ -188,7 +190,7 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
       expectedRiskFingerprint:digest(group.risks)});
     if(!reservation.reserved)return false;
     const beforeSend=()=>{
-      const at=clock();if(!isPrimary()||!privateReady())return {ok:false,why:'原主实例或私密通道条件已变化'};
+      const at=clock();if(noticeAuthorityVersion()!==queuedAuthority||!isPrimary()||!privateReady())return {ok:false,why:'原主实例或私密通道授权已变化'};
       if(isPlanRisk&&(planEnabled()!==true||plansError||observationError||!plansAt||planLoad||queuedGeneration!==planGeneration))return {ok:false,why:'原计划观察已停用、版本失效或档案证据不可读'};
       try{
         const view=notifications.read(key),latest=view.groups.find(row=>row.rootCauseId===risk.rootCauseId);
@@ -296,6 +298,7 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
         }
       }catch{return {ok:false,why:'原账户证据无法核验'};}
       if(risk.priceDependent&&(!session(at).continuous||at<risk.sourceAt||at-risk.sourceAt>15000))return {ok:false,why:'风险观察原始报价或时段已失效'};
+      if(noticeAuthorityVersion()!==queuedAuthority||!isPrimary()||!privateReady())return {ok:false,why:'原风险消息复核期间授权已变化'};
       return {ok:true};
     };
     // Keep the original plan observer's quota classification and trigger IDs.
