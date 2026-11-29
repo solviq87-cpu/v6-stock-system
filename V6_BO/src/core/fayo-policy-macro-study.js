@@ -108,9 +108,54 @@ function adjacentPeriods(a,b){
 const actualAfterPeriod=(x,period=x.row.periodEnd)=>x.proof.sourcePublishedAt>=
  (['margin-balance','credit-yield','funding-yield'].includes(x.row.metric)?Date.parse(period+'T15:00:00+08:00'):close(period));
 function visibleCount(input,cutoff){return list(input).filter(r=>at(r?.recordedAt)&&r.recordedAt<=cutoff).length;}
+// This is a conservative LOCAL RESEARCH use budget, not an official release
+// calendar. Anchor expiry to the original publication: a late import, source
+// revision or report refresh must not turn old macro observations into new flow.
+function backgroundDeadline(published,months){
+ const china=new Date(published+28800000),year=china.getUTCFullYear(),month=china.getUTCMonth()+months;
+ const lastDay=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+ return Date.UTC(year,month,Math.min(china.getUTCDate(),lastDay),china.getUTCHours(),china.getUTCMinutes(),china.getUTCSeconds(),china.getUTCMilliseconds())-28800000;
+}
+function currentMacroBackground(changes,asOf){
+ const base={status:'unknown',purpose:'slow-frequency-research-background',
+  policyVersion:'macro-background-one-observed-period-v1',asOf,
+  expiryBasis:'one-observed-period-from-original-publication',
+  updateTrigger:'new-compatible-archived-release-or-revision',fetchOrScheduleStarted:false,
+  realtimeFlow:false,productionUseApproved:false,rows:[],pairs:[],
+  officialPublicationScheduleKnown:false,economicStateCertified:false,
+  note:'本地背景用途预算：完整月/季/半年/年观察自原始公开时点起最多使用一个对应观察周期，修订及晚导入不续期。不是官方下一次发布日期或实时资金；到期、频率不明或缺可比前期时，当前背景保持未知。历史原值仍在原变化表。',...flags};
+ if(!at(asOf))return base;
+ const rows=changes.filter(c=>['economic-growth','credit-growth'].includes(c.metric)).map(c=>{
+  const observed=day(c.currentPeriodStart)&&day(c.currentPeriod)?wholeMonths({periodStart:c.currentPeriodStart,periodEnd:c.currentPeriod}):null;
+  const months=[1,3,6,12].includes(observed)?observed:null;
+  const originalPublishedAt=c.currentEvidence?.originalPublishedAt??null,validFrom=c.currentEvidence?.recordedAt??null;
+  const validUntil=months!==null&&at(originalPublishedAt)?backgroundDeadline(originalPublishedAt,months):null;
+  const status=months===null?'unknown-observed-frequency':
+   !at(originalPublishedAt)||!at(validFrom)||!at(validUntil)||originalPublishedAt<close(c.currentPeriod)||originalPublishedAt>validFrom||validFrom>asOf?'unknown-source-time':
+   asOf>=validUntil?'expired-for-current-background':
+   c.direction==='unknown'||!c.previousEvidence?'unknown-adjacent-period-comparison':'eligible-background-observation';
+  return {metric:c.metric,series:c.series,scope:c.scope,source:c.source,methodVersion:c.methodVersion,
+   currentPeriod:c.currentPeriod,previousPeriod:c.previousPeriod,observedPeriodMonths:months,
+   originalPublishedAt,validFrom,validUntil,officialNextReleaseAt:null,status,
+   currentValue:c.currentValue,previousValue:c.previousValue,delta:c.delta,direction:c.direction,
+   evidence:c.currentEvidence,previousEvidence:c.previousEvidence};
+ });
+ const eligible=rows.filter(r=>r.status==='eligible-background-observation'),pairs=[],distinct=new Set();let pairTotal=0;
+ for(const e of eligible.filter(r=>r.metric==='economic-growth'))for(const c of eligible.filter(r=>r.metric==='credit-growth')){
+  if(e.scope!==c.scope||e.currentPeriod!==c.currentPeriod||e.previousPeriod!==c.previousPeriod||e.observedPeriodMonths!==c.observedPeriodMonths)continue;
+  const pair={scope:e.scope,currentPeriod:e.currentPeriod,economicDirection:e.direction,creditDirection:c.direction,
+   classification:e.direction===c.direction?'same-direction-observations':'conflicting-directions',
+   sources:[e.source,c.source],validUntil:Math.min(e.validUntil,c.validUntil)};
+  pairTotal++;distinct.add(JSON.stringify([pair.scope,pair.currentPeriod,pair.economicDirection,pair.creditDirection]));
+  if(pairs.length<100)pairs.push(pair);
+ }
+ return {...base,status:pairs.length?(distinct.size===1?'eligible-background-observation':'multiple-or-conflicting-observations'):'unknown',
+  rows:rows.slice(0,100),pairs,rowTotal:rows.length,omittedRows:Math.max(0,rows.length-100),pairTotal,omittedPairs:Math.max(0,pairTotal-pairs.length),
+  eligibleSeries:eligible.length,expiredSeries:rows.filter(r=>r.status==='expired-for-current-background').length};
+}
 function macroStudy(input=[],news=[],{asOf,background}={}){
  const count=visibleCount(input,asOf);
- if(count>MAX_DECLARATIONS)return {status:'research-budget-exceeded',asOf,visibleDeclarations:count,limit:MAX_DECLARATIONS,changes:[],surprises:[],creditEconomicState:{status:'unknown',economicStateCertified:false},margin:{status:'unknown',rows:[],actualForcedLiquidationQuantity:null},creditSpread:{status:'unknown',rows:[],dataLicenseVerified:false},note:'原档案保留；超出本次有界研究范围，暂停整体比较，不以截断样本冒充完整数据。',...flags};
+ if(count>MAX_DECLARATIONS)return {status:'research-budget-exceeded',asOf,visibleDeclarations:count,limit:MAX_DECLARATIONS,changes:[],surprises:[],creditEconomicState:{status:'unknown',economicStateCertified:false},currentResearchContext:currentMacroBackground([],asOf),margin:{status:'unknown',rows:[],actualForcedLiquidationQuantity:null},creditSpread:{status:'unknown',rows:[],dataLicenseVerified:false},note:'原档案保留；超出本次有界研究范围，暂停整体比较，不以截断样本冒充完整数据。',...flags};
  const all=select(input,'macroEvidence',news,asOf);
  const data=all.filter(x=>x.row.kind==='actual'&&actualAfterPeriod(x));
  const comparable=data.filter(x=>['economic-growth','credit-growth','margin-balance'].includes(x.row.metric));
@@ -132,6 +177,7 @@ function macroStudy(input=[],news=[],{asOf,background}={}){
  }
  const scopeStates=new Set(pairs.map(x=>JSON.stringify([x.scope,x.currentPeriod,x.economicDirection,x.creditDirection])));
  const state={status:pairs.length===0?'unknown':scopeStates.size===1?'descriptive-joined-directions':'multiple-or-conflicting-observations',pairs: pairs.slice(0,100),
+  purpose:'historical-adjacent-period-description',currentAssessment:false,
   economicStateCertified:false,regimePrediction:null,baseline:'adjacent-comparable-period-value-difference'};
  // Latest revisions are useful for descriptive series, never a substitute
  // for the original release's value in a pre-release surprise calculation.
@@ -167,6 +213,7 @@ function macroStudy(input=[],news=[],{asOf,background}={}){
  for(const s of spreads){const k=JSON.stringify([s.scope,s.maturityMonths,s.currency,s.methodVersion,s.creditSeries,s.fundingSeries,s.creditSource,s.fundingSource]);const g=spreadSeries.get(k)||[];g.push(s);spreadSeries.set(k,g);}
  const stability=[...spreadSeries.values()].map(g=>{g.sort((a,b)=>a.date.localeCompare(b.date));const last=g.slice(-3),moves=last.slice(1).map((x,i)=>Math.sign(x.spreadBps-last[i].spreadBps));return {scope:g[0].scope,maturityMonths:g[0].maturityMonths,dates:last.map(x=>x.date),direction:last.length<3?null:moves.every(v=>v>0)?'widening':moves.every(v=>v<0)?'narrowing':moves.every(v=>v===0)?'unchanged':'mixed',consecutiveSessionsVerified:false};});
  return {status:all.length?'declared-source-linked':'unknown',asOf,visibleDeclarations:count,visibleBoundRecords:all.length,changes:changes.slice(0,100),changeTotal:changes.length,creditEconomicState:state,
+  currentResearchContext:currentMacroBackground(changes,asOf),
   surprises,surpriseTotal:eligibleSurprises.length,surpriseOmitted:Math.max(0,eligibleSurprises.length-surprises.length),margin:{status:changes.some(x=>x.metric==='margin-balance')?'disclosed-balance-research':'unknown',rows:changes.filter(x=>x.metric==='margin-balance'),actualForcedLiquidationQuantity:null},
   creditSpread:{status:spreads.length?'declared-paired-yields':'awaiting-lawful-compatible-samples',rows:spreads.slice(-100),stability:stability.slice(0,100),dataLicenseVerified:false,actualFundingStress:null},
   annualBackground:{source:'original-background-overview',status:background?.status??'unknown',worldBankReceipts:list(background?.rows).filter(r=>r.provider==='worldbank').map(r=>({archiveHash:r.archiveHash,scope:r.scope,availableAt:r.availableAt,sourcePublishedAt:null,pointInTimeReady:false}))},

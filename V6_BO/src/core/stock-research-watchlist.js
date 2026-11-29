@@ -188,7 +188,10 @@ function readResearchWatchlist(root){
     attempts:state.history.length},bytes:state.bytes,...FLAGS};
  }catch{throw Error('股票研究关注私有存储或完整性校验失败');}
 }
-async function processResearchWatchlist(root,{capture,now=Date.now,calendarFile,readCalendar=readResearchCalendar,maxJobs=1}={}){
+async function processResearchWatchlist(root,{capture,now=Date.now,calendarFile,readCalendar=readResearchCalendar,maxJobs=1,authorize}={}){
+ const allowed=()=>{try{return authorize===undefined||typeof authorize==='function'&&authorize()===true;}catch{return false;}};
+ const paused=()=>({processed:0,results:[],running:false,status:'paused-authorization',...FLAGS});
+ if(!allowed())return paused();
  let key;
  try{key=privateDir(root);clock(now);if(typeof capture!=='function'||typeof readCalendar!=='function'||maxJobs!==1)throw Error('invalid processor');}
  catch{throw Error('股票研究关注处理参数或私有存储无效');}
@@ -199,7 +202,9 @@ async function processResearchWatchlist(root,{capture,now=Date.now,calendarFile,
   if(state.history.length>=MAX_HISTORY)return {processed:0,results:[],status:'watch-history-capacity',...FLAGS};
   for(const watch of state.watches){
    if(watch.watch.registeredAt>time)continue;
-   let cal;try{cal=await readCalendar({asOf:time,symbol:watch.watch.symbol,calendarFile});}catch{continue;}
+   if(!allowed())return paused();
+   let cal;try{cal=await readCalendar({asOf:time,symbol:watch.watch.symbol,calendarFile});}catch{if(!allowed())return paused();continue;}
+   if(!allowed())return paused();
    const dates=cal?.tradeDates;
    if(cal?.status!=='available'||!Array.isArray(dates)||dates.length<2||dates.length>1000||
       dates.some((d,i)=>!day(d)||(i&&dates[i-1]>=d)))continue;
@@ -220,10 +225,12 @@ async function processResearchWatchlist(root,{capture,now=Date.now,calendarFile,
   const candidate=due[0],startedAt=clock(now);let outcome;
   if(startedAt>=candidate.job.nextSessionOpenAt||startedAt<candidate.job.dueAt)
    return {processed:0,results:[],status:'waiting-eligible-session-close',...FLAGS};
-  try{outcome=resultProof(await capture({id:candidate.id,...candidate.job,source:candidate.job.provider,...FLAGS}),candidate.job,startedAt,clock(now));}
+  if(!allowed())return paused();
+  try{const result=await capture({id:candidate.id,...candidate.job,source:candidate.job.provider,...FLAGS});if(!allowed())return paused();outcome=resultProof(result,candidate.job,startedAt,clock(now));}
   catch{outcome={reason:'CAPTURE_ERROR'};}
   const completedAt=clock(now);if(completedAt<startedAt)throw Error('clock regression');
   for(let retry=0;retry<5;retry++){
+   if(!allowed())return paused();
    const current=readState(root),prior=current.latest.get(candidate.id);
    if(prior&&(prior.status!=='pending'||prior.nextAttemptAt>startedAt))
     return {processed:1,results:[{...prior,published:false,reused:true}],...FLAGS};
@@ -235,6 +242,7 @@ async function processResearchWatchlist(root,{capture,now=Date.now,calendarFile,
     nextAttemptAt:status==='pending'?completedAt+delay(attempt):null,...outcome,...FLAGS},event={...body,recordHash:hash(body)};
    if(current.bytes+Buffer.byteLength(encode(event))>MAX_BYTES)
     return {processed:1,results:[],status:'watch-bytes-capacity',...FLAGS};
+   if(!allowed())return paused();
    if(publish(current.hdir,body.sequence,event,8192))
     return {processed:1,results:[{...event,published:true,reused:false}],...FLAGS};
   }

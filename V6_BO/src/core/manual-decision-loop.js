@@ -349,6 +349,17 @@ function validationInput(file) {
   }
 }
 function execute(root, input, options = {}) {
+  // Private HTTP commands use the original worker's fresh commit permit. Direct
+  // local callers retain their explicit legacy contract when no guard is given.
+  const beforeCommit = () => {
+    try {
+      if (options.beforeCommit === undefined ||
+          typeof options.beforeCommit === 'function' && options.beforeCommit() === true) return true;
+    } catch {}
+    throw Object.assign(Error('编辑授权或主实例角色已变化，研究写入取消'),
+      {code:'WORKSPACE_AUTHORIZATION',httpStatus:403});
+  };
+  beforeCommit();
   object(input, [
     'action',
     'requestId',
@@ -598,8 +609,10 @@ function execute(root, input, options = {}) {
       requestId: input.requestId,
       expectedRevision: input.expectedRevision,
       now,
+      beforeCommit,
     });
   } catch (error) {
+    if (error.code === 'WORKSPACE_AUTHORIZATION') throw error;
     const current = S.readEvents(root),
       prior = current.find((e) => e.requestId === input.requestId);
     if (prior?.data.commandHash === commandHash)

@@ -5,7 +5,7 @@ function temporary(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'integratio
 function queueFunction(root){
  const start=source.indexOf('function queuePushedStockObservations('),end=source.indexOf('// Funds evidence:',start);
  return new Function('getStockObservationMonitor','process','require','path','__dirname',source.slice(start,end)+'\nreturn queuePushedStockObservations;')(
-  ()=>({wake(){}}),{env:{V6_STOCK_OBSERVATION_QUEUE_DIR:root}},serverRequire,path,path.resolve(__dirname,'..'));
+  ()=>({start(){},wake(){}}),{env:{V6_STOCK_OBSERVATION_QUEUE_DIR:root}},serverRequire,path,path.resolve(__dirname,'..'));
 }
 test('actual push observer retains the frozen signal hash in the durable queue and preserves legacy unknown identity',t=>{
  const root=path.join(temporary(t),'queue'),enqueue=queueFunction(root),at=Date.now()-1000,id='a'.repeat(64);

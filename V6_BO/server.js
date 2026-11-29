@@ -39,7 +39,7 @@ function getStockObservationMonitor(){
   if(process.env.V6_AUTO_STOCK_OBSERVATIONS!=='1'||isReplica())return null;
   if(!_stockObservationMonitor&&!_stockObservationMonitorError){
     try{_stockObservationMonitor=require('./src/core/stock-observation-monitor').createStockObservationMonitor({
-      queueRoot:process.env.V6_STOCK_OBSERVATION_QUEUE_DIR||path.join(__dirname,'data','stock-observation-queue'),jobOptions:stockObservationOptions()});}
+      queueRoot:process.env.V6_STOCK_OBSERVATION_QUEUE_DIR||path.join(__dirname,'data','stock-observation-queue'),jobOptions:stockObservationOptions()},{isPrimary:()=>!isReplica()});}
     catch{_stockObservationMonitorError='blocked-observation-monitor';}
   }
   return _stockObservationMonitor;
@@ -59,7 +59,9 @@ function queuePushedStockObservations(text,codes,opts){
       if(!receipt.queued)console.error('[research-observation] 采集队列未接收意图：'+receipt.reason);
     }catch{console.error('[research-observation] 股票采集意图未封存；推送流程继续');}
   }
-  monitor.wake();
+  // A process may have booted as a replica with no observer. Resume the same
+  // opt-in monitor on a real queued push, never from its read-only status API.
+  monitor.start();monitor.wake();
 }
 // Review this exact candidate row. Nothing here looks up another price by code.
 function reviewRecommendation(row, purpose = 'intraday-recommendation', now = Date.now()) {
@@ -23124,7 +23126,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if(req.method==='POST'){try{input=JSON.parse(body||'');if(!input||typeof input!=='object'||Array.isArray(input))throw Error();}catch{return reply(400,{ok:false,error:'执行记录格式无效'});}}
     const raw=HD.raw,riskPolicy=Object.fromEntries(['stopPct','reducePct','takePct','maxPosPct'].filter(k=>raw[k]!==undefined).map(k=>[k,raw[k]]));
     return require('./src/server/research-workspace-job').runWorkspaceJob({action:'manual-loop',root:manualResearchLedgerDir(),shortlineRoot:shortlineResearchDir(),input,
-      options:{workspaceRoot:stockObservationOptions().workspaceRoot,riskPolicy,validationFile:process.env.V6_MANUAL_LOOP_VALIDATION_INPUT||null}})
+      options:{workspaceRoot:stockObservationOptions().workspaceRoot,riskPolicy,validationFile:process.env.V6_MANUAL_LOOP_VALIDATION_INPUT||null}},
+      {authorize:()=>roleOf(bearer,clientIp(req))==='edit'&&!isReplica()})
       .then(({httpStatus,...value})=>reply(httpStatus||(value.ok?200:422),value)).catch(()=>reply(503,{ok:false,error:'执行记录任务未完成，原记录保留'}));
   }
   if(p==='/api/research/workspace'){

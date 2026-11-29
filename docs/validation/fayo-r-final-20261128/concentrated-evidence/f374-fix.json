@@ -1,0 +1,119 @@
+{
+  "taskId": "F37.4",
+  "baseSha": "d224301e72868d318dfd422582e1db15fb948479",
+  "checkedAt": "2026-11-29T04:14:01.903309+00:00",
+  "status": "not-implemented-new-connection; blocked-on-original-generic-research-intake-contract",
+  "fixed": false,
+  "newRuntimeCode": false,
+  "newTestsCommitted": false,
+  "newP0": false,
+  "notSimplyOnSiteBlocked": true,
+  "problem": "No existing controlled consumer accepts a generic repeated-error hypothesis from the rejection/discipline receipts. Model/candle/manual preregistration inputs have different evidence contracts and cannot be inferred from rejection reason codes.",
+  "originalConsumers": [
+    {
+      "path": "V6_BO/scripts/rejection-audit.js#execute(review)",
+      "contract": "Read-only original rejection evidence; not a writer or research scheduler."
+    },
+    {
+      "path": "V6_BO/src/core/factor-candidate-prereg.js#preregisterCandidate",
+      "contract": "Exact factor definitions/weights, sealed frozen prefix and future holdout; not generic issues."
+    },
+    {
+      "path": "V6_BO/src/core/fayo-research-governance.js#registerModelTrials",
+      "contract": "Only new numeric candidates under original archive lock, approved numeric baseline, validation fingerprints; no retroactive or client-supplied trial."
+    },
+    {
+      "path": "V6_BO/src/research/shortline/center-feedback.mjs#applyCenterFeedback",
+      "contract": "Recomputes same proposal from actual mature trade/plan archive with dictionary and approved baseline; >=36 mature-trade readiness, five gates and human approval remain."
+    },
+    {
+      "path": "V6_BO/src/core/manual-decision-loop.js#execute(propose)",
+      "contract": "Requires original completed user review, explicit existing parameters and future non-overlapping validation protocol; no objective broker truth and no automatic production change."
+    },
+    {
+      "path": "V6_BO/src/core/price-event-research-agent.js#advancePriceEventResearch",
+      "contract": "Fixed raw-candle next-session prediction objective; cannot accept account/risk failure taxonomies."
+    }
+  ],
+  "actualProbe": {
+    "script": "f374-boundary-probe.cjs",
+    "result": "f374-boundary-probe.json",
+    "claims": [
+      "Two synthetic same-policy/reason rejections across account revisions remain separate groups and do not prove an error.",
+      "A generic issue-only candidate does not create a model trial without the approved numeric model/validation evidence.",
+      "No production/archive mutation in this workline."
+    ]
+  },
+  "existingTests": {
+    "tests": 14,
+    "pass": 14,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "log": "f374-existing-all.tap",
+    "sha256": "c014855a525f78c76045c3c238d705d64b9ef166a04ff9b6a98165b2f2d161a8",
+    "selectedTestAttempt": "f374-existing-review.tap is an earlier one-test selection; not counted as additional coverage"
+  },
+  "sourceFingerprint": [
+    {
+      "path": "V6_BO/src/core/rejection-audit.js",
+      "sha256": "eeb0c54dac59dd705359f5823551a3b16ad96f8728e62e33adb4e2d27f2c1256",
+      "sameAsDevBase": true,
+      "ownedByThisWorkline": false
+    },
+    {
+      "path": "V6_BO/src/core/factor-candidate-prereg.js",
+      "sha256": "7dd172c4845c1a43dc4143f5a622464bcb8fec508bb575948eb21788b9832d4a",
+      "sameAsDevBase": true,
+      "ownedByThisWorkline": false
+    },
+    {
+      "path": "V6_BO/src/core/fayo-research-governance.js",
+      "sha256": "59ead09a7989974e3546e12b10c09c5d315d83405bfd8ff32d0c5ffab50941ce",
+      "sameAsDevBase": true,
+      "ownedByThisWorkline": false
+    },
+    {
+      "path": "V6_BO/src/core/intelligence-research.js",
+      "sha256": "e7a2e597d0a8d51fc1696be166924a3bc76fa5b817bdbbe861b4a7a82265e7f7",
+      "sameAsDevBase": true,
+      "ownedByThisWorkline": false
+    },
+    {
+      "path": "V6_BO/src/research/shortline/center-feedback.mjs",
+      "sha256": "29b723aef61cda4b120dfbb3786cc89b5fc3e8ce7807afa5dbb821ab9118c886",
+      "sameAsDevBase": true,
+      "ownedByThisWorkline": false
+    },
+    {
+      "path": "V6_BO/src/core/manual-decision-loop.js",
+      "sha256": "bf8d6748217a3b3e05711a0e43eb899e96789fb3b750696e816ae2789a25c584",
+      "sameAsDevBase": false,
+      "ownedByThisWorkline": false
+    },
+    {
+      "path": "V6_BO/src/core/price-event-research-agent.js",
+      "sha256": "8507def45d0d0d03f5ffdf6dcbc70844dce1b8ab0e2730f4f476d8391ec167e5",
+      "sameAsDevBase": true,
+      "ownedByThisWorkline": false
+    },
+    {
+      "path": "V6_BO/scripts/rejection-audit.js",
+      "sha256": "ca72487a124a358c1293e78d58b4688cfa4d6bc5b4b40d9815cb71d4d2ec3638",
+      "sameAsDevBase": true,
+      "ownedByThisWorkline": false
+    },
+    {
+      "path": "V6_BO/tests/rejection-audit-rotation.test.js",
+      "sha256": "2ba791ed861f6cc16ece74b34d37ef02cf75681a6cc2948e38125ef0fb74693b",
+      "sameAsDevBase": true,
+      "ownedByThisWorkline": false
+    }
+  ],
+  "safeNextStep": [
+    "Define original user-approved research intake mapping with issue identity and objective evidence maturity; map only research errors, never safety-gate rejection itself.",
+    "Bind an actual existing verified research proposal to an authenticated immutable review ID and mature evidence; do not fabricate factor/weight/protocol fields.",
+    "Then implement inside the original writer and real consuming scheduler, deduplicate on source-problem identity and sort by measured impact/solvability.",
+    "Until that mapping exists, retain original read-only evidence and F37.4 awaiting verification. No second queue or self-reported preregistered flag was added."
+  ]
+}

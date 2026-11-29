@@ -112,13 +112,19 @@ function scheduleStockResearchFollowup(root,input){
 function readStockResearchFollowups(root,{now=Date.now()}={}){
  try{const state=readState(root),time=clock(now),rows=state.jobs.map(view),pending=rows.filter(r=>r.status==='pending'),completed=rows.filter(r=>r.status==='completed'),unknown=rows.filter(r=>r.status==='unknown');return {pending,completed,unknown,lastSuccess:completed.sort((a,b)=>a.completedAt-b.completedAt).at(-1)||null,lastFailure:rows.filter(r=>r.reason).sort((a,b)=>a.completedAt-b.completedAt).at(-1)||null,counts:{total:rows.length,pending:pending.length,completed:completed.length,unknown:unknown.length,due:pending.filter(r=>r.nextAttemptAt<=time).length,attempts:rows.reduce((n,r)=>n+r.attempts,0)},bytes:state.bytes,...flags};}catch{throw Error('研究复访私有存储或完整性校验失败');}
 }
-async function processStockResearchFollowups(root,{capture,now=Date.now,maxJobs=1}={}){
+async function processStockResearchFollowups(root,{capture,now=Date.now,maxJobs=1,authorize}={}){
+ const allowed=()=>{try{return authorize===undefined||typeof authorize==='function'&&authorize()===true;}catch{return false;}};
+ const paused=(results=[])=>({processed:results.length,results,running:false,status:'paused-authorization',...flags});
+ if(!allowed())return paused();
  let key;try{key=privateDir(root);if(typeof capture!=='function'||!Number.isSafeInteger(maxJobs)||maxJobs<1||maxJobs>20)throw Error('invalid processor');clock(now);}catch{throw Error('研究复访处理参数或私有存储无效');}
  if(active.has(key))return {processed:0,results:[],running:true,...flags};active.add(key);
  try{const due=readState(root).jobs.map(view).filter(r=>r.status==='pending'&&r.nextAttemptAt<=clock(now)).sort((a,b)=>a.nextAttemptAt-b.nextAttemptAt||a.id.localeCompare(b.id)).slice(0,maxJobs),results=[];
-  for(const candidate of due){const state=readState(root),entry=state.jobs.find(j=>j.event.id===candidate.id),current=view(entry),startedAt=clock(now);if(current.status!=='pending'||current.nextAttemptAt>startedAt)continue;let outcome;try{outcome=captureProof(await capture({id:entry.event.id,...entry.event.job,...flags}),entry.event.job,clock(now));}catch{outcome={reason:'CAPTURE_ERROR'};}
+  for(const candidate of due){if(!allowed())return paused(results);const state=readState(root),entry=state.jobs.find(j=>j.event.id===candidate.id),current=view(entry),startedAt=clock(now);if(current.status!=='pending'||current.nextAttemptAt>startedAt)continue;let outcome;try{const result=await capture({id:entry.event.id,...entry.event.job,...flags});if(!allowed())return paused(results);outcome=captureProof(result,entry.event.job,clock(now));}catch{outcome={reason:'CAPTURE_ERROR'};}
    const completedAt=clock(now);if(completedAt<startedAt)throw Error('clock moved backwards');const attempt=entry.attempts.length+1,status=outcome.proof?'completed':attempt===5?'unknown':'pending',payload={schemaVersion:1,...flags,id:entry.event.id,attempt,previousHash:entry.attempts.at(-1)?.resultHash||null,startedAt,completedAt,status,nextAttemptAt:status==='pending'?completedAt+delay(attempt):null,...outcome};
-   const dir=privateDir(path.join(state.attemptRoot,entry.event.id),true),published=publish(dir,String(attempt).padStart(6,'0')+'.json',{...payload,resultHash:hash(payload)},MAX_ATTEMPT);results.push({...view(readState(root).jobs.find(j=>j.event.id===entry.event.id)),published,reused:!published});
+   if(!allowed())return paused(results);
+   const dir=privateDir(path.join(state.attemptRoot,entry.event.id),true);
+   if(!allowed())return paused(results);
+   const published=publish(dir,String(attempt).padStart(6,'0')+'.json',{...payload,resultHash:hash(payload)},MAX_ATTEMPT);results.push({...view(readState(root).jobs.find(j=>j.event.id===entry.event.id)),published,reused:!published});
   }return {processed:results.length,results,running:false,...flags};
  }catch{throw Error('研究复访处理或完整性校验失败');}finally{active.delete(key);}
 }
