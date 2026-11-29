@@ -3626,7 +3626,7 @@ const MARKET_HOLIDAYS = new Set([
 // ⛔ 节假日表是硬编码的静态表，一年一到期：表一旦没覆盖到今年，isTradeDay 会把
 //    元旦/春节这些法定假期的【工作日】判成交易日 → 休市日照常扫描、推送、自动买卖模拟盘，
 //    而行情接口在休市期返回的是陈旧收盘价（模拟盘按陈旧价止盈止损 = 误伤真实持仓）。
-//    这里把"表过期"变成一条每天可见的告警，而不是等到真出事才发现。
+//    表外年份不能用普通工作日推定开市；完整配置日历仍优先。
 const HOLIDAY_MAX_YEAR = (() => {
   let y = 0;
   for (const s of MARKET_HOLIDAYS) { const v = +String(s).slice(0, 4); if (v > y) y = v; }
@@ -3640,8 +3640,8 @@ function holidayTableWarn() {
   if (_holidayWarnDay === ds) return;
   _holidayWarnDay = ds;
   console.warn(`\n⚠️⚠️ [节假日表已过期] 表内最新年份 ${HOLIDAY_MAX_YEAR}，当前 ${y} 年 —— 法定假期的` +
-    `工作日会被误判成交易日（休市日会照常扫描/推送/模拟盘自动买卖，且用的是陈旧收盘价）。` +
-    `请补 MARKET_HOLIDAYS 后重启。\n`);
+    `未配置完整交易日历时，表外年份暂停交易日任务，不用工作日推定开市。` +
+    `请提供覆盖所需日期的合法交易日历，或核实并更新内置休市表后重启。\n`);
 }
 // 调休补班日：周末上班、但交易所【不开市】，不计入交易日（填错只会"多推一天"）。
 // ⚠️ 2026 全部调休补班日（1/4、2/14、2/28、5/9、9/20、10/10）均落在周六/周日，
@@ -3653,9 +3653,11 @@ const configuredTradingCalendar = process.env.V6_TRADING_CALENDAR_FILE
   ? require('./src/core/trading-calendar').createTradingCalendar(JSON.parse(require('node:fs').readFileSync(process.env.V6_TRADING_CALENDAR_FILE,'utf8')))
   : null;
 function isTradeDay(d) {
+  if (!d || typeof d.getTime !== 'function' || !Number.isFinite(d.getTime())) return false;
   holidayTableWarn();   // 表过期时每天告警一次（服务常年不重启，跨年必须能自报）
   const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   if(typeof configuredTradingCalendar!=='undefined'&&configuredTradingCalendar){try{return configuredTradingCalendar.isOpen(ds);}catch{return false;}}
+  if (d.getFullYear() > HOLIDAY_MAX_YEAR) return false;
   if (MARKET_WORKDAYS.has(ds)) return true;
   if (MARKET_HOLIDAYS.has(ds)) return false;
   const dow = d.getDay();
