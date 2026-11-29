@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "baseline": "476297bc5fd3b309b638639b3638e0a27b8dafa9",
+  "tradeDate": "2026-11-27",
+  "observedAt": "2026-11-29T18:03:59.489549+00:00",
+  "eastmoney": {
+    "receivedAt": 1795973448953,
+    "totalCount": 417,
+    "fetchedCount": 417,
+    "uniqueCount": 417,
+    "providerComplete": true,
+    "completenessScope": "provider-response-only",
+    "wholeMarketCertified": false
+  },
+  "cls": {
+    "receivedAt": 1795973661647,
+    "totalCount": 422,
+    "fetchedCount": 422,
+    "uniqueCount": 422,
+    "complete": true,
+    "scope": "provider-up-pool-including-st"
+  },
+  "union": {
+    "eastmoney": 417,
+    "cls": 422,
+    "union": 426,
+    "intersection": 413,
+    "providerComplete": true,
+    "tradeDate": "2026-11-27",
+    "leadershipStatuses": {
+      "early-spread": 20,
+      "early-limited": 47,
+      "following": 348,
+      "tied": 2
+    },
+    "consumerPending": 0
+  },
+  "rawReceiptDigests": {
+    "limit-pool-live-probe.json": "100a0ee309fe867766d23bde85769fc143dd0cfc77b56d05c8416bf03d259f8a",
+    "cls-live-probe.json": "d7a283146c585c8e58ff6f3dca9148d1ec9d32fe271ad61b660cc201a82cc8d7"
+  },
+  "rawReceiptsKeptOutsideGit": true,
+  "browser": {
+    "dataKind": "recorded-provider-responses",
+    "tradeDate": "2026-11-27",
+    "realDevice": false,
+    "productionDeployed": false,
+    "results": [
+      {
+        "width": 1536,
+        "height": 1000,
+        "mode": "success",
+        "http": 200,
+        "verification": "available",
+        "posts": 1,
+        "ledgerUnchanged": true,
+        "strategyPoolUnchanged": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "mode": "success",
+        "http": 200,
+        "verification": "available",
+        "posts": 1,
+        "ledgerUnchanged": true,
+        "strategyPoolUnchanged": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "mode": "ENOSPC",
+        "http": 200,
+        "verification": "failed",
+        "posts": 1,
+        "ledgerUnchanged": true,
+        "strategyPoolUnchanged": true
+      }
+    ]
+  },
+  "timingRegressionBefore": {
+    "tests": 2,
+    "pass": 0,
+    "fail": 2
+  },
+  "timingRegressionAfter": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0
+  },
+  "targetedMarketTests": {
+    "tests": 63,
+    "pass": 63,
+    "fail": 0
+  },
+  "p0SecurityRegression": {
+    "tests": 42,
+    "pass": 42,
+    "fail": 0
+  },
+  "canTrade": false,
+  "canNotify": false,
+  "wholeMarketCertified": false,
+  "productionDeployed": false,
+  "dateBindingRegressionBefore": {
+    "tests": 1,
+    "pass": 0,
+    "fail": 1
+  },
+  "dateBindingRegressionAfter": {
+    "tests": 1,
+    "pass": 1,
+    "fail": 0
+  },
+  "intermediateFrozenNative": {
+    "sourceSha": "873615a88fe886a4937c10050a3141139cf179f3",
+    "exit": 0,
+    "seconds": 172.37,
+    "summary": {
+      "tests": 9662,
+      "pass": 9658,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 4,
+      "todo": 0
+    },
+    "failures": []
+  },
+  "syntheticBrowserWithDateBinding": {
+    "dataKind": "isolated-fixture",
+    "tradeDate": "2026-11-13",
+    "realDevice": false,
+    "productionDeployed": false,
+    "results": [
+      {
+        "width": 1536,
+        "height": 1000,
+        "mode": "success",
+        "http": 200,
+        "verification": "available",
+        "posts": 1,
+        "ledgerUnchanged": true,
+        "strategyPoolUnchanged": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "mode": "success",
+        "http": 200,
+        "verification": "available",
+        "posts": 1,
+        "ledgerUnchanged": true,
+        "strategyPoolUnchanged": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "mode": "ENOSPC",
+        "http": 200,
+        "verification": "failed",
+        "posts": 1,
+        "ledgerUnchanged": true,
+        "strategyPoolUnchanged": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "mode": "ENOSPC-current",
+        "http": 200,
+        "verification": "failed",
+        "posts": 1,
+        "ledgerUnchanged": true,
+        "strategyPoolUnchanged": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "mode": "historical",
+        "http": 200,
+        "verification": "not-current-date",
+        "posts": 1,
+        "ledgerUnchanged": true,
+        "strategyPoolUnchanged": true
+      }
+    ]
+  },
+  "backendFrozenNative": {
+    "sourceSha": "af7a62fbbe77b77442939afaec9c123a6ca9bef2",
+    "exit": 0,
+    "seconds": 169.2,
+    "summary": {
+      "tests": 9663,
+      "pass": 9659,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 4,
+      "todo": 0
+    },
+    "failures": []
+  },
+  "finalUiDelta": "persist last verification error when prior source is still valid; covered by ENOSPC-current browser case"
+}

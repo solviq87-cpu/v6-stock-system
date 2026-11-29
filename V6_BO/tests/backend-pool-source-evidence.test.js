@@ -65,6 +65,18 @@ const emWire=qdate=>({data:{qdate,pool:[{c:'600000',n:'样本',p:11000,zdp:10}]}
 test('EM pool preserves matching supplier qdate and never invents price quoteAt',async()=>{
  const [r]=await pool(emWire(20261113))('20261113');assert.equal(r.tradeDate,'2026-11-13');assert.equal(r.sourceTradeDate,'2026-11-13');assert.equal(r.quoteAt,undefined);assert.equal(r.receivedAt,now);
 });
+
+test('同一批次只采一次接收时钟，逐股、批次和完整性回执保持同一时间',async()=>{
+ let tick=now;
+ class AdvancingClock extends Date{static now(){return tick++;}}
+ const c=vm.createContext({Date:AdvancingClock,EMX:'https://push2ex.eastmoney.com',
+  get:async()=>({...emWire(20261113),data:{...emWire(20261113).data,tc:1}}),curlGet:async()=>null,
+  fetchZTPoolThs:async()=>[],_srcWarn(){},require:require('node:module').createRequire(path.join(root,'em.js'))});
+ vm.runInContext(fn(emSource,'fetchZTPool'),c);
+ const rows=await c.fetchZTPool('20261113');
+ assert.equal(rows[0].poolEvidence.receivedAt,rows[0].receivedAt);
+ assert.equal(rows[0].poolEvidence.receivedAt,rows.poolMeta.receivedAt);
+});
 test('EM missing or mismatched qdate cannot enter the requested dated pool',async()=>{
  for(const date of [20261112,undefined,'20260230'])assert.equal((await pool(emWire(date))('20261113')).length,0);
 });

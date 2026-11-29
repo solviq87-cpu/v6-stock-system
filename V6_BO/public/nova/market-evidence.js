@@ -230,7 +230,8 @@ function firstSealTime(value,day,receivedAt){
  if(typeof value!=='string'||!/^\d{6}$/.test(value))return null;
  const time=value.match(/../g).join(':'),at=Date.parse(day+'T'+time+'+08:00');
  // The opening match and the two trading sessions share the same provider field.
- const session=time==='09:25:00'||time>='09:30:00'&&time<='11:30:00'||time>='13:00:00'&&time<='15:00:00';
+ // 供应商可能在开盘撮合后数秒才上报。保留原值，竞价窗口内不推断秒级领先。
+ const session=time>='09:25:00'&&time<='11:30:00'||time>='13:00:00'&&time<='15:00:00';
  return session&&at<=receivedAt?time:null;
 }
 
@@ -252,8 +253,9 @@ export function sectorLeadershipEvidence(state={},now=Date.now()){
     reviewDay(row.tradeDate)!==day||reviewDay(row.sourceTradeDate)!==day||batch?.source!=='em'||
     batch.scope!=='eastmoney-limit-up-pool'||reviewDay(batch.tradeDate)!==day||batch.receivedAt!==sourceAt)continue;
   if(members.has(row.code)){duplicates.add(row.code);continue;}
+  const firstSeal=firstSealTime(row.firstSeal,day,sourceAt);
   members.set(row.code,{code:row.code,name:row.name||row.code,industry:typeof row.sector==='string'?row.sector.trim():'',
-   firstSeal:firstSealTime(row.firstSeal,day,sourceAt),
+   firstSeal,orderKey:firstSeal&&firstSeal<'09:30:00'?'09:25:00':firstSeal,
    crossListed:row.sourceStatuses?.cls==='available'&&row.clsObservation?.source==='cls'&&
     reviewDay(row.clsObservation.tradeDate)===day&&row.clsObservation.receivedAt===secondSource?.receivedAt});
  }
@@ -268,14 +270,21 @@ export function sectorLeadershipEvidence(state={},now=Date.now()){
  return stock=>{
   const dates=[stock?.poolDay,stock?.sourceTradeDate,stock?.tradeDate].filter(value=>value!=null&&value!=='').map(reviewDay);
   const tradeDate=dates.length?dates[0]:chinaDay(stock?.vendorQuoteAt??stock?.quoteAt);
+  const rawCheck=state.ztReviewVerification;
+  const verification=reviewDay(rawCheck?.requestedDate)===tradeDate&&Number.isSafeInteger(rawCheck?.attemptedAt)&&rawCheck.attemptedAt<=now&&
+   (rawCheck.finishedAt==null||Number.isSafeInteger(rawCheck.finishedAt)&&rawCheck.finishedAt<=now)?rawCheck:null;
   if(!tradeDate||dates.some(date=>date!==tradeDate))return {status:'pending',tradeDate:null,reason:'个股原始交易日待核验'};
-  if(!current||tradeDate!==day)return {status:'pending',tradeDate,reason:'缺少与个股同日的东方财富涨停批次'};
+  if(!current||tradeDate!==day)return {status:'pending',tradeDate,verification,
+   verificationStatus:verification?.status==='checking'?'checking':verification?.status==='failed'?'failed':verification?.status==='not-current-date'?'historical-unavailable':'pending',
+   reason:verification?.status==='checking'?'后台正在获取并核对同日涨停批次':verification?.reason||'缺少与个股同日的东方财富涨停批次'};
   const own=members.get(stock?.code),industry=own?.industry,group=industries.get(industry);
-  if(!own||!group)return {status:'pending',tradeDate,reason:own?'来源行业待核验':'个股在该批次缺少可核验的涨停记录'};
+  if(!own||!group)return {status:'pending',tradeDate,verification,
+   verificationStatus:!own&&complete?'not-applicable':'source-incomplete',
+   reason:own?'来源未提供可核对的行业':complete?'本股未收录于该来源完整涨停样本，本项不适用':'个股在该批次缺少可核验的涨停记录'};
   const peers=group.filter(member=>member.code!==own.code),timed=peers.filter(member=>member.firstSeal);
-  const earlier=own.firstSeal?timed.filter(member=>member.firstSeal<own.firstSeal):[];
-  const tied=own.firstSeal?timed.filter(member=>member.firstSeal===own.firstSeal):[];
-  const later=own.firstSeal?timed.filter(member=>member.firstSeal>own.firstSeal):[];
+  const earlier=own.firstSeal?timed.filter(member=>member.orderKey<own.orderKey):[];
+  const tied=own.firstSeal?timed.filter(member=>member.orderKey===own.orderKey):[];
+  const later=own.firstSeal?timed.filter(member=>member.orderKey>own.orderKey):[];
   later.sort((a,b)=>a.firstSeal.localeCompare(b.firstSeal)||a.code.localeCompare(b.code));
   // Count-based research display within one provider's industry and limit-up scope.
   // A missing clock can change the ordering, so it prevents a strength label.
@@ -286,8 +295,9 @@ export function sectorLeadershipEvidence(state={},now=Date.now()){
   else if(earlier.length)status='following';
   else if(tied.length)status='tied';
   else status=later.length>=4?'early-spread':'early-limited';
-  return {status,reason,tradeDate,industry,sourceAt,complete,firstSeal:own.firstSeal,peerCount:peers.length,
-   timedCount:timed.length,earlierCount:earlier.length,tiedCount:tied.length,later,
+  return {status,reason,tradeDate,industry,sourceAt,complete,firstSeal:own.firstSeal,peerCount:peers.length,verification,
+   verificationStatus:status==='pending'?'source-incomplete':'available',
+   timedCount:timed.length,earlierCount:earlier.length,tiedCount:tied.length,later,openingAuction:own.orderKey==='09:25:00',
    crossListed:secondSource?own.crossListed:null,crossListedPeers:secondSource?peers.filter(member=>member.crossListed).length:null};
  };
 }

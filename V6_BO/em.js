@@ -528,7 +528,7 @@ async function fetchZTPool(date) {
     const reported = j.data.tc;
     const poolEvidence = {source:'em', scope:'eastmoney-limit-up-pool',
       tradeDate:/^\d{8}$/.test(providerDay) ? providerDay : null,
-      requestedDay, receivedAt:Date.now(),
+      requestedDay, receivedAt,
       reportedCount:Number.isSafeInteger(reported) && reported >= 0 ? reported : null,
       returnedCount:j.data.pool.length,
       uniqueCount:new Set(j.data.pool.map(d => d && d.c).filter(c => /^\d{6}$/.test(c || ''))).size};
