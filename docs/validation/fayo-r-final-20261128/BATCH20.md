@@ -11,7 +11,7 @@
 
 最小改动只使原candidateOpportunityReview读取原链路已验证的market.snapshotTiming.decisionAt。没有使用来源自报时间推进系统时钟，也没有改变报价时间、原始候选分数/顺序、15秒边界、风险参数或canTrade/canNotify权限。注入历史读取器仍保留原冻结决策时刻。原发送、查看和模拟执行门禁保持独立，研究时效标签不认证数据源或签发交易权限。
 
-实际代码：V6_BO/src/core/decision-research-pipeline.js；既有消费者为V6_BO/server.js原研究入口及原研究页结果/详情。没有新接口、采集、模型、依赖或UI设计。
+实际代码：V6_BO/src/core/decision-research-pipeline.js；既有消费者为V6_BO/server.js原研究API及原研究页完整证据JSON导出；Nova摘要stockRows未直接展示opportunityReview，嵌套字段完整UI接线仍待原专项。没有新接口、采集、模型、依赖或UI设计。
 
 ## 真实反例与测试
 
