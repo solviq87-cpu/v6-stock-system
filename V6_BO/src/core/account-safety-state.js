@@ -26,8 +26,11 @@ function pendingBuyOrderBudget(book,item,tradeDate=null){
  // fee schedule and original partial fills. An old order date cannot preserve
  // yesterday's minimum commission credit after the next trading day starts.
  const executionDay=tradeDate===null?order.tradeDate:[tradeDate,order.tradeDate].sort().at(-1);
- const fees=tradingFees({side:'buy',quantity:state.remainingQuantity,price:order.limitPrice,tradeDate:executionDay,
-  policy:book.feePolicy,schedules:book.feeSchedules||null,priorFills:item.events.filter(event=>event?.type==='fill')});
+ // 费用先拒绝异常后仍保留原冻结预算接口的错误语义，不让异常费用变成现金信用。
+ let fees;
+ try{fees=tradingFees({side:'buy',quantity:state.remainingQuantity,price:order.limitPrice,tradeDate:executionDay,
+  policy:book.feePolicy,schedules:book.feeSchedules||null,priorFills:item.events.filter(event=>event?.type==='fill')});}
+ catch(cause){throw new Error('待买委托冻结预算不可计算：'+(cause?.message||'历史费用证据或费率无效'),{cause});}
  const budget=state.remainingQuantity*order.limitPrice+fees.total;
  if(!finite(fees.total)||fees.total<0||!finite(budget)||budget<0)throw Error('待买委托冻结预算不可计算');
  return budget;

@@ -10,11 +10,21 @@
 const MIN_DAYS=15,MIN_COVERAGE=.75,MIN_CORRELATION=.92,MIN_STRONG_DAYS=.8;
 const MAX_DAYS=400,MIN_PAIR_ROWS=5,SHADOW_PENALTY=-.02;
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
+const denseFinite=xs=>Array.isArray(xs)&&Array.from({length:xs.length},(_,i)=>
+ Object.hasOwn(xs,i)&&finite(xs[i])).every(Boolean);
+function ownIC(reliability,id){
+ const r=Object.hasOwn(reliability,id)?reliability[id]:null;
+ return r&&typeof r==='object'&&!Array.isArray(r)&&Object.hasOwn(r,'meanIC')&&
+  finite(r.meanIC)&&Math.abs(r.meanIC)<=1?r.meanIC:null;
+}
+function reliablePositive(reliability,id){
+ const r=Object.hasOwn(reliability,id)?reliability[id]:null,ic=ownIC(reliability,id);
+ return r&&typeof r==='object'&&Object.hasOwn(r,'reliable')&&r.reliable===true&&ic!==null&&ic>=.03;
+}
 const round=(x,n=6)=>x===null?null:+x.toFixed(n);
 const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
  Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
 const validLabel=v=>typeof v==='string'&&v.length>0&&v.length<=128&&v.trim()===v&&!/[\x00-\x1f\x7f]/.test(v);
-const reliablePositive=r=>r?.reliable===true&&finite(r.meanIC)&&r.meanIC>=.03&&r.meanIC<=1;
 const mean=x=>x.reduce((s,v)=>s+v,0)/x.length;
 const median=x=>{
  const v=[...x].sort((a,b)=>a-b),m=Math.floor(v.length/2);
@@ -34,7 +44,7 @@ function ranks(values){
 }
 function spearman(x,y){
  if(!Array.isArray(x)||!Array.isArray(y)||x.length!==y.length||x.length<MIN_PAIR_ROWS||
-  !x.every(finite)||!y.every(finite))return null;
+  !denseFinite(x)||!denseFinite(y))return null;
  const a=ranks(x),b=ranks(y),am=mean(a),bm=mean(b);
  let cov=0,aa=0,bb=0;
  for(let i=0;i<a.length;i++){
@@ -45,8 +55,8 @@ function spearman(x,y){
 function assessFactorRedundancy(train,ids,reliability){
  if(!Array.isArray(train)||train.length>MAX_DAYS||
     !Array.isArray(ids)||ids.length<2||new Set(ids).size!==ids.length||
-    ids.some(id=>typeof id!=='string'||!id)||
-    !reliability||typeof reliability!=='object')
+    Array.from(ids).some(id=>typeof id!=='string'||!id)||
+    !reliability||typeof reliability!=='object'||Array.isArray(reliability))
   throw Error('冻结因子冗余评估协议无效');
  const seenDays=new Set();
  for(const [i,d] of train.entries()){
@@ -66,7 +76,7 @@ function assessFactorRedundancy(train,ids,reliability){
        market!=null&&!validLabel(market))
      throw Error('冻结因子冗余证券身份无效或缺失');
     const key=JSON.stringify([market??null,symbol]);
-    if(securities.has(key))throw Error('冻结因子冗余横截面证券重复');
+    if(securities.has(key))throw Error('冻结因子冗余横截面证券身份重复');
     securities.add(key);
    }
   }
@@ -78,28 +88,34 @@ function assessFactorRedundancy(train,ids,reliability){
   for(const d of train){
    const xa=[],xb=[];
    for(const row of d.rows){
-    const x=row?.values?.[a],y=row?.values?.[b];
-    if(!finite(x)||!finite(y)||x<0||x>100||y<0||y>100)
+    const values=row?.values;
+    const x=values?.[a],y=values?.[b];
+    if(!values||typeof values!=='object'||Array.isArray(values)||!Object.hasOwn(values,a)||!Object.hasOwn(values,b)||
+       !finite(x)||!finite(y)||x<0||x>100||y<0||y>100)
      throw Error('因子冗余评估不可补造缺失或无效冻结分数');
     xa.push(x);xb.push(y);
    }
    comparedRows+=xa.length;const equal=xa.filter((x,k)=>x===xb[k]).length;exactEqualRows+=equal;if(equal===xa.length)exactEqualDays++;
    const corr=spearman(xa,xb);
-   if(corr!==null)daily.push(corr);
+   daily.push(corr);
   }
-  const count=daily.length;
-  const med=count?median(daily):null;
-  const split=Math.floor(count/2);
-  const early=count>=2?mean(daily.slice(0,split)):null;
-  const recent=count>=2?mean(daily.slice(split)):null;
-  const positiveStrong=count?daily.filter(x=>x>=.9).length/count:0;
-  const negativeStrong=count?daily.filter(x=>x<=-.9).length/count:0;
-  const stablePositive=count>=requiredDays&&med>=MIN_CORRELATION&&
+  // Partition the declared chronological training window before removing
+  // missing observations. Otherwise late correlations can masquerade as early.
+  const observed=daily.filter(finite),count=observed.length;
+  const med=count?median(observed):null;
+  const split=Math.floor(daily.length/2);
+  const earlyRows=daily.slice(0,split).filter(finite),recentRows=daily.slice(split).filter(finite);
+  const early=earlyRows.length?mean(earlyRows):null,recent=recentRows.length?mean(recentRows):null;
+  const halfCoverage=split>0&&earlyRows.length>=Math.ceil(split*MIN_COVERAGE)&&
+   recentRows.length>=Math.ceil((daily.length-split)*MIN_COVERAGE);
+  const positiveStrong=count?observed.filter(x=>x>=.9).length/count:0;
+  const negativeStrong=count?observed.filter(x=>x<=-.9).length/count:0;
+  const stablePositive=halfCoverage&&count>=requiredDays&&med>=MIN_CORRELATION&&
    early>=.9&&recent>=.9&&positiveStrong>=MIN_STRONG_DAYS;
-  const stableNegative=count>=requiredDays&&med<=-MIN_CORRELATION&&
+  const stableNegative=halfCoverage&&count>=requiredDays&&med<=-MIN_CORRELATION&&
    early<=-.9&&recent<=-.9&&negativeStrong>=MIN_STRONG_DAYS;
   const eligiblePositive=stablePositive&&
-   reliablePositive(reliability[a])&&reliablePositive(reliability[b]);
+   reliablePositive(reliability,a)&&reliablePositive(reliability,b);
   pairs.push({factorA:a,factorB:b,trainingDays:train.length,
    comparableDays:count,requiredDays,medianRankCorrelation:round(med),
    earlyMeanRankCorrelation:round(early),recentMeanRankCorrelation:round(recent),
@@ -115,7 +131,7 @@ function assessFactorRedundancy(train,ids,reliability){
  // Keep the best previously reliable, positive IC factor in each observed
  // positive-collinearity cluster. This is deterministic under any id order.
  const ordered=[...ids].sort((a,b)=>{
-  const strength=id=>reliablePositive(reliability[id])?reliability[id].meanIC:-1;
+  const strength=id=>reliablePositive(reliability,id)?ownIC(reliability,id):-1;
   const delta=strength(b)-strength(a);
   return Math.abs(delta)>1e-10?delta:a.localeCompare(b);
  });
