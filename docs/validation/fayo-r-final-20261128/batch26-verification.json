@@ -1,0 +1,116 @@
+{
+  "referenceParent": "3ce69212d9a40498b3f0ad086af907e83521b538",
+  "taskIds": [
+    "F02.1",
+    "F02.3",
+    "F02.6",
+    "F05.3",
+    "F05.4",
+    "F05.5",
+    "F02.2",
+    "F02.4",
+    "F02.5",
+    "F05.1",
+    "F05.2",
+    "F05.6"
+  ],
+  "sourceFiles": [
+    {
+      "path": "V6_BO/public/assets/market-linkage-card.js",
+      "sha256": "822f1e3cdab2163ac3c0711a1bc1fd92acb21b8f5af09bbf55fd9adcd456664e"
+    },
+    {
+      "path": "V6_BO/public/nova/deep-research.js",
+      "sha256": "02d00132bb0cc31cffe8847f0ac231f93d6b0e0585bfcd589486088c4d8c267c"
+    },
+    {
+      "path": "V6_BO/public/nova/turnover-crowding-view.mjs",
+      "sha256": "1915805ebdefa9302cc7d3ede85ad6b0f44f3ad40d5f674df392d3f583187334"
+    },
+    {
+      "path": "V6_BO/scripts/audit-h-remaining.js",
+      "sha256": "89b200a3f86b6658348ce73678900128c9503796651d8f5b5ab40b3cb3d96aea"
+    },
+    {
+      "path": "V6_BO/src/core/deep-research-workspace.js",
+      "sha256": "dedd62e87b510b256b24adf4dd3374ca9e12ecafdba55dfaf5d1556f66808fd1"
+    },
+    {
+      "path": "V6_BO/src/core/market-data-evidence.js",
+      "sha256": "9779308fde446be369e11159062a1f025b844605b0f36c512faec7509d428350"
+    },
+    {
+      "path": "V6_BO/src/core/market-linkage-history.js",
+      "sha256": "4522552cb322064f159175009e8c9aa6b29632e59a8555b52c2a351f0cd6e4d3"
+    },
+    {
+      "path": "V6_BO/src/core/market-sector-stock-linkage.js",
+      "sha256": "dd2703afe74a34fe4279458556a58ae4c47184c0ee47dbf116086372d8ca0cbc"
+    },
+    {
+      "path": "V6_BO/src/core/market-shock-learning-gate.js",
+      "sha256": "6d7d9b2393541d00b4b92aae9b50ab7927c2e6ba3324fe884262e78b19fb20ca"
+    },
+    {
+      "path": "V6_BO/src/core/observed-market-regime.js",
+      "sha256": "77072eea030c8751a7e21a8c229b7d577aecee981bdd1fa8c7ad16e7beabdcb2"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace.js",
+      "sha256": "c8852df766359ed77676d5be542ee2ab29fca70e6d7aab046dc42e2cd9bdd377"
+    },
+    {
+      "path": "V6_BO/src/core/szse-etf-monthly.js",
+      "sha256": "f804eba506c9b4c2dc4554661510ebddc8b4b91150c5dbf9f5cfb939b0aac494"
+    },
+    {
+      "path": "V6_BO/src/core/turnover-crowding.js",
+      "sha256": "c3fbe19aa3a0eaaff84d04099c8777bb78509d22b0a57815d078e9a304ae8cb9"
+    }
+  ],
+  "baselineLogs": [
+    {
+      "referenceHead": "3ce69212d9a40498b3f0ad086af907e83521b538",
+      "files": [
+        "tests/szse-etf-monthly.test.js",
+        "tests/market-linkage-history.test.js",
+        "tests/market-sector-stock-linkage.test.js",
+        "tests/observed-market-regime.test.js"
+      ],
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/szse-etf-monthly.test.js",
+        "tests/market-linkage-history.test.js",
+        "tests/market-sector-stock-linkage.test.js",
+        "tests/observed-market-regime.test.js"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "tests": 46,
+        "pass": 46,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "sha256": "a1a29fe3b92bdee5dcb96fa8d650d973b90f5a913f1675d209eb119e4281fdec",
+      "officialTaskStateChanged": false,
+      "recordedAt": "2026-11-29T01:32:07.464477+00:00",
+      "cacheMatchesParentTree": true,
+      "notCurrentRuntimeFixProof": false,
+      "gzipBase64": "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"
+    }
+  ],
+  "currentRuntimeProof": "batch25-verification.json#currentRelated",
+  "fullBusinessAccepted": 0,
+  "managerBefore": 186,
+  "managerAfter": 188,
+  "runtimeCodeChanged": false,
+  "newPermissions": false,
+  "notes": [
+    "原ETF盘中replay只有audit-h-remaining CLI实际调用，不将合成或声明回放当实时扫描。",
+    "前两只正涨幅集中度是正价格收益份额，不是成交额HHI；原UI标签已准确，无需为不存在的错误修改界面。",
+    "F05.3/.4只保守局部研究，真实可用方向与执行/收益贡献仍待；F05.1/.2/.6不因五日排名或暂停学习而自动通过。"
+  ]
+}
