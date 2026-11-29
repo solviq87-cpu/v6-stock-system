@@ -23251,14 +23251,15 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   if (p==='/api/research/stock-observation-status') {
     if(!requireEditor(res,req.__tok,req))return;
     res.setHeader('Cache-Control','no-store');
-    if(req.method!=='GET'){res.writeHead(405,{'Content-Type':'application/json; charset=utf-8'});return res.end(JSON.stringify({ok:false,error:'仅允许GET'}));}
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
+    if(req.method!=='GET')return reply(405,{ok:false,error:'仅允许GET'});
     const monitor=getStockObservationMonitor();
     return require('./src/server/stock-observation-job').runStockObservationJob({}, {...stockObservationOptions(),queueRoot:process.env.V6_STOCK_OBSERVATION_QUEUE_DIR||path.join(__dirname,'data','stock-observation-queue'),action:'status'})
-      .then(result=>json(res,{ok:result.ok,enabled:!!monitor,error:_stockObservationMonitorError,...(monitor?monitor.status({lifecycleOnly:true}):{running:false}),...(result.result||{}),researchOnly:true,canTrade:false}));
+      .then(result=>reply(200,{ok:result.ok,enabled:!!monitor,error:_stockObservationMonitorError,...(monitor?monitor.status({lifecycleOnly:true}):{running:false}),...(result.result||{}),researchOnly:true,canTrade:false}));
   }
   if(p==='/api/research/public-sectors'){
     if(!requireEditor(res,req.__tok,req))return;
-    const reply=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     if(!['GET','POST'].includes(req.method))return reply(405,{ok:false,error:'仅允许GET或POST'});
     if(Buffer.byteLength(body||'','utf8')>8192)return reply(413,{ok:false,error:'板块请求超过8KiB'});
     let input={};if(req.method==='POST')try{const b=JSON.parse(body||'{}');if(!b||Array.isArray(b)||typeof b!=='object')throw Error();input={boards:b.boards};}catch{return reply(400,{ok:false,error:'需要板块选择对象'});}
@@ -23267,7 +23268,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   }
   if (['/api/research/observe-stock','/api/research/stock-observations','/api/research/sector-capture-relations'].includes(p)) {
     if(!requireEditor(res,req.__tok,req))return;
-    const reply=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     const options=stockObservationOptions();
     if(p==='/api/research/stock-observations'){
       if(req.method!=='GET')return reply(405,{ok:false,error:'仅允许GET'});
@@ -23286,7 +23287,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   }
   if (['/api/research/linked-intelligence','/api/research/stock-memory','/api/research/public-context'].includes(p)) {
     if(!requireEditor(res,req.__tok,req))return;
-    const reply=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     const memoryRoot=process.env.V6_STOCK_INTELLIGENCE_DIR||path.join(__dirname,'data','stock-intelligence-memory');
     if(p==='/api/research/stock-memory'){
       if(req.method!=='GET')return reply(405,{ok:false,error:'仅允许GET'});
@@ -23384,9 +23385,9 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     }catch{return reply(422,{ok:false,error:'风险证据不可用，无法判断当前风险'});}
   }
   if (p === '/api/research/learning-runtime') {
-    const reply=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
     // Use the native session/device ledger, with a header credential only.
     const bearer=sessionHeaderToken(req);
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,()=>roleOf(bearer,clientIp(req))==='edit');
     if(roleOf(bearer,clientIp(req))!=='edit')return reply(403,{ok:false,locked:true,readOnly:true,error:'需要编辑者身份才能检查私有研究运行条件'});
     if(!['GET','POST'].includes(req.method))return reply(405,{ok:false,error:'仅允许GET或POST'});
     if([...u.searchParams].length)return reply(400,{ok:false,error:'运行检查不接受查询参数'});
@@ -23413,7 +23414,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   if (p === '/api/research/import-workbook') {
     res.setHeader('Cache-Control','no-store');
     if(!requireEditor(res,req.__tok,req))return;
-    const reply=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许POST'});
     const job=require('./src/server/stock-workbook-job');
     if(Buffer.byteLength(body||'','utf8')>job.MAX_REQUEST)return reply(413,{ok:false,error:'工作簿请求超过限制'});
@@ -23422,7 +23423,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   }
   if (p === '/api/research/public-factors') {
     if(!requireEditor(res,req.__tok,req))return;
-    const reply=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许POST'});
     if(Buffer.byteLength(body||'','utf8')>2*1024*1024)return reply(413,{ok:false,error:'研究数据超过2MiB'});
     let input;try{input=JSON.parse(body||'{}');}catch{return reply(400,{ok:false,error:'JSON格式错误'});}
@@ -23431,7 +23432,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   if (p === '/api/research/adaptive-latest') {
     res.setHeader('Cache-Control','no-store');
     if(!requireEditor(res,req.__tok,req))return;
-    const reply=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value));};
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     if(req.method!=='GET')return reply(405,{ok:false,error:'仅允许GET'});
     const result=require('./src/server/adaptive-monitor-view').readLatestAdaptiveReport({
       outputRoot:process.env.V6_ADAPTIVE_RUNS_DIR,
@@ -23441,17 +23442,19 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     return reply(result.ok?200:422,result);
   }
   if (p === '/api/research/adaptive-market') {
-    if(req.method!=='POST')return json(res,{ok:false,error:'仅允许POST'},405);
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
+    if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许POST'});
     if(!requireEditor(res,req.__tok,req))return;
-    if(Buffer.byteLength(body||'','utf8')>2*1024*1024)return json(res,{ok:false,error:'研究数据超过2MiB'},413);
-    let payload;try{payload=JSON.parse(body||'{}');}catch{return json(res,{ok:false,error:'JSON格式错误'},400);}
-    return require('./src/server/adaptive-research-job').runAdaptiveJob(payload).then(result=>json(res,result,result.ok?200:422));
+    if(Buffer.byteLength(body||'','utf8')>2*1024*1024)return reply(413,{ok:false,error:'研究数据超过2MiB'});
+    let payload;try{payload=JSON.parse(body||'{}');}catch{return reply(400,{ok:false,error:'JSON格式错误'});}
+    return require('./src/server/adaptive-research-job').runAdaptiveJob(payload).then(result=>reply(result.ok?200:422,result));
   }
   if (p === '/api/research/complete-run') {
-    if(req.method!=='POST')return json(res,{ok:false,error:'仅允许POST'},405);
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
+    if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许POST'});
     if(!requireEditor(res,req.__tok,req))return;
-    let payload;try{payload=JSON.parse(body||'{}');}catch{return json(res,{ok:false,error:'JSON格式错误'},400);}
-    return require('./src/server/research-job').runResearchJob(payload).then(result=>json(res,result,result.ok?200:422));
+    let payload;try{payload=JSON.parse(body||'{}');}catch{return reply(400,{ok:false,error:'JSON格式错误'});}
+    return require('./src/server/research-job').runResearchJob(payload).then(result=>reply(result.ok?200:422,result));
   }
   if (p === '/api/research/paper-account') {
     res.setHeader('Cache-Control','no-store');
