@@ -17,12 +17,14 @@ async function buildDecisionResearch({fetchSnapshot,now=Date.now(),candidates=[]
  const market=await researchLiveMarket({fetchSnapshot,now,candidates,scores,scoreSource,scoreDate,minCoverage});
  const historical=runHistoricalValidation(history);
  const byCode=new Map(market.riskEvidence.items.map(x=>[x.code,x]));
+ // Reuse the validated post-fetch clock; request-start time cannot certify quote freshness.
+ const decisionAt=market.snapshotTiming?.decisionAt;
  const ranked=candidates.map((c,i)=>{
   const code=String(c?.code??c?.symbol??'');const risk=byCode.get(code);
   return {code,name:String(c?.name||code).slice(0,64),originalRank:i+1,
    originalScore:Number.isFinite(c?.finalScore)?c.finalScore:null,
    riskStatus:risk?.riskStatus||'unknown',evidenceReady:risk?.evidenceReady||false,
-   reason:risk?.reason||'缺少行情或候选证据',opportunityReview:candidateOpportunityReview(c,risk,market.candidateIntersection,now),canTrade:false};
+   reason:risk?.reason||'缺少行情或候选证据',opportunityReview:candidateOpportunityReview(c,risk,market.candidateIntersection,decisionAt),canTrade:false};
  });
  const systems=compareRuleSystems(ruleInputs);
  return {schemaVersion:1,mode:'research-only',verifiedLive:false,productionRankingModified:false,

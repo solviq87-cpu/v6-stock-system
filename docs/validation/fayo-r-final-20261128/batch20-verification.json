@@ -1,0 +1,384 @@
+{
+  "parentHead": "afe9f161e09646b34746275fcb73cbad2e5787e4",
+  "scope": "F13.2 shared decision clock; eight isolated cases, no new task IDs",
+  "confirmedRuntimeDefects": 1,
+  "runtimeFixes": 1,
+  "formalFullRegressionPending": true,
+  "expectedFullNativeTests": 9011,
+  "afterTargetedPass": 45,
+  "afterFail": 0,
+  "afterSkip": 0,
+  "logs": [
+    {
+      "name": "opportunity-clock-native-before.log",
+      "counts": {
+        "tests": 8,
+        "pass": 5,
+        "fail": 3
+      },
+      "sha256": "109ba674685e3114180dd4961aec0d7110731b7e25aaad99f426fd5ad44516f2",
+      "gzipBase64": "H4sIAAAAAAACA+1WzW4bNxC++ynmJgXtrrU/2l0vigJOoUMObQrL6CUIBIo7q2W0IjckV7ZS9NZHKHrqi/R18iQdciXFTgI7bZy0BeKDzeVwvvnmmxnSr//4HTplbFCj5Q3wXmuUFl72yiIIAxq3Aq+wAmbBNgh4LYwVcgWst43SwjIrtggVcmGEkmDFBmEcRWmYpUm8MY9OXlMEtgeU6iqdGFBtBZxJqSwI2SChUJyXPRINY5m2EZ2pNZpGojEwLuIwj86yIj/AOSIUeyUkawmBt70hEtHUwFL1smJ656hvkJleD9SP/LjadC1atxxneRgRbloMuL9B3VtyIGiXNmqDjmbn90iGCiVHsmyYkAZ6ybZMtGzZunyzIkwmWVykByifr4GWWdTEl0lP+rZovFV8DZTxjtDWpA1xyifhhNCK5MjpqIN0nEDRL01czG0VGrFqAsMVUZ1fghZmDVu0igDjME7zIooPgERFyBfILWXXUDEJghOARlahS9z69IQ1b8BrrV6hvCGiJz6mpOMsL7IjtFG9Jom4knUruEcAKqeoBRcE02kiL5lTcV/9pdOzY8JVabmjNpHUa/qdQFE8CZNpGudTH+nXP4G0JfjCr00vnNQT/9ExUmrqlzWVBxK/5C5o21KU4ZRZi647fllVqf2y6jVzzbHYEHqeh5M4SbLixHedw3Od72OXJyfurx8L931as50KdKC6TmnbS2F3wSGNwKcRunPhC1MmkzLygJ927gDOjUHtsplpTZV4Nru4WJzP57OLyydPf3hewuy6G9pgy9reNZRyBTGWGsK2O6CJZG1JOF8B45bWEBCNwYV2vWG0b9wRfQUw0sgpi2Dog6CX1KtUfKxGw3n3Q/lckhDfKWnx2obfMKnkbqN68y2MT6+UXpuOcTzIWbv+O/0pWzx+evq3dY7KLHt0O2yoe/lEnpud5HOuOpJMqgpL5jYWjVJrU8ZxXkbpe/z2ZwUR146Vi7OgfYnar8lrEpfx9G1Xf6Xd7xxncRnlN5y937xfOvN5TX6PlbJUHdbdBdYw7W6LMilyBwc/e8AVko3uoup7srEVlmB1j197G3dYMLrVHaPBNNS9fFPmYfvQBeUdFR9OksQUVmk6OfTVzDXV3liJunYG4a5k1yK/fMRQJfuhesCn5vNM0F0zEzjZWItBrXRA71uwohr+O8OUlmnyHxgmekM4VepHlBXdhvvpMPeineVpGRXvgNEFfPEhXOjtKaOzf5ZGRgrEN1y9PA8w3MlDzfY9I3xj2N/Ti597zLP9mH+KfwG/vJjUqtPplyl/sCn/2GT+d+/3X3ICZvVPDgAA"
+    },
+    {
+      "name": "opportunity-clock-native-after.log",
+      "counts": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "sha256": "bb9fb05ae087dea66701aaec365e2a190d256b0921d778c5cea827546bf52d1e",
+      "gzipBase64": "H4sIAAAAAAACA2WSQZKbMBBF93OKXjqLoQAbDOeY7FOyaIaOhcSoW5446xwhy1wk15mTpMXYJFPZUJKA/9//rbdfP2EJLI8jip3AphjRC7ykIAjEEPFC+IoDGAGZEPAbsZB/BpNkCpHECF0QBrTEFDwIzQi7Y1fUTdM27cyfHt7UwtwUfXg9lAzBDWCN90GA/IQqo0YvCZWDxUSp9JsxIk8emWHX9MWhadvj4S6XSdT8mbxxqmBdYqWoGoZTSH4w8ZrZZzSc4jv7BmjDvDiUvNxVdVf0x33b13fhMYn+odo5OEbGzLmsZ1rEgN6ivpkNeYbkzcWQMyeniau2Kbq67Pot8hqYwRnBqMDGr9Qfa7Mu2DNo5KuqnbUchWq6Yl8dqna/MW1F+MwEQR9RWfhjDRM9T49sg6I+fYZIfIYLSlgFj4e26baQikL+K1rRdJOOUyWsCkQ0A+bgssYj4b/iYwzf0f/T4gq+a/ui1EE3zV2aQ4pakQ1+dGRXBdB50kiWVGaJCu9NbvE2/lPuczGUx3S66j3xetvif0ZV3Rd1v+/21er04zdotyrfrWtOlKsu181i+H4+6nhupzabOqcu73s+07JsOwlDuC2HFE2+HV9mVSnL4th3ddc//AEguXn0KAMAAA=="
+    },
+    {
+      "name": "related-clock-pipeline.log",
+      "counts": {
+        "tests": 26,
+        "pass": 26,
+        "fail": 0
+      },
+      "sha256": "79aae74cdad0577fe828e5af8e4d7d70b13cb29e1f43520661bb458cc074d1b8",
+      "gzipBase64": "H4sIAAAAAAACA3VWy47jNhC871fwOAFsx3rZFnIMEOwhQHLYe8Ch2hbXMqklKXtmz/mEHPMj+Z39klRToqTJbC62ntXdVdXd+vb3X4JMsw12iz/hyJN0qhU9H7k7edHRRapXYV1DTkg845XFzZ+EsSI42WhzEU/ZflcXWZnnN//Dh2/AxM2zfHZayUCNeJbqGsgH4QelyHvxaMkghr2TkUaRuGnvI1C+q051XZ0SjjZ32elGtNoHy3AdwJwX0hGS7a0D/AbRAK07MqF7Fb30HjGf9rvyeDgW/0VSqEE3SAtX+iEA5TOpmCSdUZg4U1At52IoPKy7MtCh2JdVlpB+yQrQoS/aIJte99RpQyvGJLK9tNvIk3DaX0VDRuNZZk+bhnpQjVyF7bmAwejwKgbQ4ILUBsdP2a7I6kM5R1xyBqXNhYQ1KPSz1cYLepEKUM8xOMqzDVJ46NBaFKdaaS5cjJPm6iO9x7zMZ2BkfsVLtg/acjVfBhtoI8LgDLQZ9T539iHOmrom0S6bLSewEc92QCVNfAw5sgxsCWLOjuWxzlc6KnvrO4olACC08IfuvFCd9ROCIQ5JLz2ueLZER6O91pIFch56IV3PUerT/rSq5g4rSXelsOgS9QSeZZ9xmJG2WcAZ3K+1Ab1P5e5UlnVWfw/+46dPv3Pj9AALo+VYCrj0bcK9td2sxm0IMiQ1IEYBs1flabaoTemCY5bAL7Im0hJUai5GW1vK0UXfaOpRLqE+gKHqfQTVIWcNWX16J3qK8QVnjq7ydnCK3lo2AWe7LDvWxSEBQ62bZKK/83jEm9RFzzeDik0yheU+rcusrr5jlYlsdMidZRfPnVVXP+fO9VsjAGzGxFN2+11xyk/Z7L7ZssuAA8OSfdCT22K0qGscRxpDbhs4LcX+l2i1xHhUn3t0CQwW9scqW009eozOcHiDO+XLoDmhBil2FqFwo0N/dfqmgx8H0CaaElbn0cHGYEkHE+wQ2XzKTrsKJllcIkWjz2dykd8oEcwspukwusSRIt2H1JNyQAlOf6X/6SSeC8eqPJSzBsqaONsVhu6raIa+i5N88qMc229CV61Fw4rQQi9WWwa8Ctz7OhwyBDkgIE4Y8VRgX9SHukwB0fUIocM8pvHCYLw809IDzj7moH7oe8gpY6kgYoQNNqbxvrfFhX/YF/XxuCKSYCUH6POAfotZpvjwh9OE45lM7eOekXfMLfnczdGWIF8GAluIkufojVVtcUKnpGY2/aR83K8otifFDbk0u+Ye4uWQdss4OOISHoVnq/ogb300fV4XVVWs1tQuW8KOraj92w10npg7I0JrsJo3cWNtePsJVD+MM5NeSA3J80V+eLsNd4Xw1Es3Cp3iyRttHwiG7dHaLi0J3wrZwXpGskM87260mDGwBi/a7FDW7wfBRjycRVtMcJAJOyIAVq3BkjdeeVe9Wa6Kn2aCinx/Wide/si/Fcq3XzFEQO9lvclRA+I3sR20GaLv0b2o000j+t1On/wzDQhUlBfLlGROoBmGzdJg3EobzM8XSqr6JcTovLgcrdmO6YjfPv76c6pVG0yC6eOMh3KZHw6jA/78R/Anlxf5IZ74QbPl9vGEF1a6wXt4uqz4Y6zjisdzf9V9P58F29jpsBlcrPCPG2CKbHc8VvvTh38BFlGFXU0KAAA="
+    },
+    {
+      "name": "related-risk-gate.log",
+      "counts": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0
+      },
+      "sha256": "33c9f3e92ed00111ab85cb468b87ed239d8372d8f3f06c05baeba3a4e9bcae3e",
+      "gzipBase64": "H4sIAAAAAAACA32TPZLbMAyF+z0Fy81M7BFtWZYnbZrUSZ+BKVpGTJFc/nijPkdImYvkOnuSAJJFe5s0HtEkP+A9PL79+S0GjBFtL9B22mv6sUkE3eOgBdiubL9klzRtDIBWZHux7tVOB6yzqxSgg6PR4lmu69222ddD/PD0RnT90xtUmMTXbyJgvNwIURyNUxfdCX3VVrxiOgvlBm/0VCRqCOpMe0jtKMJW6021qfe7BfufsxippSRAHPMoIvYWDN+X2/awOyz3DV61GCBcdLoj0CbdB0g6zq0WJLfnMjFN0oHNUCQcO+D6YC/iebduK9nKZsEXpIdeswcuMlRDt3LWjHdyWlzbNFVbbZf7izn3OpZ8CiQ72xQFxEJYMXR8cPGUjSFlSZ25UboLs3tVWxf8AObkwvBYIE6zZAdC1CqhoxFBYH9/0JJOLh6oAHFCuyBi9p6kTvkwBAniCgbfUdn5g9w1xfm7JAW+CFJKe66SLb5k2nKdjh+nOaKdmWg9VScjcW6OwNtNJWUR1WVO2gwu5YNOnFcXsEcOQonjl8/Ej4mn3Y+CvI2zZDKBRxo/0ecozhC6OQtXnRzx0lmLPrjsuX7d7HdNiSQb8NAEnNgPPt9h9AbGWS9YFnUcPcSZxiVWpQRjm1ZK2d6Tbk+ETOUNrhI/zZKg5T0tT5LUMpak0aU554SIeaBuOAjbupHz6/z1V5BF5L6U0yJmZMuqaTH1d9s4AZrb39S/0sbQpOZ1vKD3ZZVc526fXSZrydLvQxSHer05yO3h6R86wPpRbwQAAA=="
+    }
+  ],
+  "examples": {
+    "newer": {
+      "before": {
+        "mode": "newer",
+        "requestAt": 1793844000000,
+        "decisionAt": 1793844030000,
+        "timingStatus": "unknown",
+        "intersection": {
+          "usable": true,
+          "source": "eastmoney-clist-unverified-live",
+          "date": "2026-11-05",
+          "items": [
+            {
+              "code": "000001",
+              "name": "000001",
+              "pctChange": 1,
+              "observedAmount": 1000000,
+              "observedLatestPrice": 10,
+              "observedVolumeLots": null,
+              "observedTurnoverPct": null,
+              "observedMainNetInflow": null,
+              "observedMainNetInflowPct": null,
+              "candidateScore": 95,
+              "source": "eastmoney-clist-unverified-live",
+              "requestDate": "2026-11-05",
+              "quoteDate": "2026-11-05",
+              "quoteAt": 1793844025000,
+              "quoteAgeMs": 5000,
+              "quoteTimeStatus": "recent-source-unverified",
+              "quoteTimeVerified": false,
+              "providerFieldsVerified": false,
+              "canTrade": false
+            }
+          ],
+          "matched": 1,
+          "missing": 0,
+          "rejectedObservationCodes": 0,
+          "rankingModified": false,
+          "quoteTimeReadyCount": 1,
+          "note": "仅交叉展示原候选与市场涨跌幅；请求日期与供应商自报f124原始报价日分离，无法核实则未知，不更改原评分"
+        },
+        "review": {
+          "mode": "original-candidate-evidence-review-v1",
+          "symbol": "000001",
+          "originalScore": 95,
+          "riskStatus": "unknown",
+          "quoteStatus": "unknown",
+          "quote": null,
+          "priceOpportunity": null,
+          "netValue": null,
+          "executionStatus": "not-certified",
+          "canTrade": false,
+          "canNotify": false
+        },
+        "expectedQuoteStatus": "recent-source-unverified",
+        "canTrade": false
+      },
+      "after": {
+        "mode": "newer",
+        "requestAt": 1793844000000,
+        "decisionAt": 1793844030000,
+        "timingStatus": "unknown",
+        "intersection": {
+          "usable": true,
+          "source": "eastmoney-clist-unverified-live",
+          "date": "2026-11-05",
+          "items": [
+            {
+              "code": "000001",
+              "name": "000001",
+              "pctChange": 1,
+              "observedAmount": 1000000,
+              "observedLatestPrice": 10,
+              "observedVolumeLots": null,
+              "observedTurnoverPct": null,
+              "observedMainNetInflow": null,
+              "observedMainNetInflowPct": null,
+              "candidateScore": 95,
+              "source": "eastmoney-clist-unverified-live",
+              "requestDate": "2026-11-05",
+              "quoteDate": "2026-11-05",
+              "quoteAt": 1793844025000,
+              "quoteAgeMs": 5000,
+              "quoteTimeStatus": "recent-source-unverified",
+              "quoteTimeVerified": false,
+              "providerFieldsVerified": false,
+              "canTrade": false
+            }
+          ],
+          "matched": 1,
+          "missing": 0,
+          "rejectedObservationCodes": 0,
+          "rankingModified": false,
+          "quoteTimeReadyCount": 1,
+          "note": "仅交叉展示原候选与市场涨跌幅；请求日期与供应商自报f124原始报价日分离，无法核实则未知，不更改原评分"
+        },
+        "review": {
+          "mode": "original-candidate-evidence-review-v1",
+          "symbol": "000001",
+          "originalScore": 95,
+          "riskStatus": "unknown",
+          "quoteStatus": "recent-source-unverified",
+          "quote": {
+            "price": 10,
+            "quoteAt": 1793844025000,
+            "source": "eastmoney-clist-unverified-live",
+            "ageMs": 5000
+          },
+          "priceOpportunity": null,
+          "netValue": null,
+          "executionStatus": "not-certified",
+          "canTrade": false,
+          "canNotify": false
+        },
+        "expectedQuoteStatus": "recent-source-unverified",
+        "canTrade": false
+      }
+    },
+    "stale": {
+      "before": {
+        "mode": "stale",
+        "requestAt": 1793844000000,
+        "decisionAt": 1793844030000,
+        "timingStatus": "unknown",
+        "intersection": {
+          "usable": true,
+          "source": "eastmoney-clist-unverified-live",
+          "date": "2026-11-05",
+          "items": [
+            {
+              "code": "000001",
+              "name": "000001",
+              "pctChange": 1,
+              "observedAmount": 1000000,
+              "observedLatestPrice": 10,
+              "observedVolumeLots": null,
+              "observedTurnoverPct": null,
+              "observedMainNetInflow": null,
+              "observedMainNetInflowPct": null,
+              "candidateScore": 95,
+              "source": "eastmoney-clist-unverified-live",
+              "requestDate": "2026-11-05",
+              "quoteDate": "2026-11-05",
+              "quoteAt": 1793843990000,
+              "quoteAgeMs": 40000,
+              "quoteTimeStatus": "recent-source-unverified",
+              "quoteTimeVerified": false,
+              "providerFieldsVerified": false,
+              "canTrade": false
+            }
+          ],
+          "matched": 1,
+          "missing": 0,
+          "rejectedObservationCodes": 0,
+          "rankingModified": false,
+          "quoteTimeReadyCount": 1,
+          "note": "仅交叉展示原候选与市场涨跌幅；请求日期与供应商自报f124原始报价日分离，无法核实则未知，不更改原评分"
+        },
+        "review": {
+          "mode": "original-candidate-evidence-review-v1",
+          "symbol": "000001",
+          "originalScore": 95,
+          "riskStatus": "unknown",
+          "quoteStatus": "recent-source-unverified",
+          "quote": {
+            "price": 10,
+            "quoteAt": 1793843990000,
+            "source": "eastmoney-clist-unverified-live",
+            "ageMs": 10000
+          },
+          "priceOpportunity": null,
+          "netValue": null,
+          "executionStatus": "not-certified",
+          "canTrade": false,
+          "canNotify": false
+        },
+        "expectedQuoteStatus": "stale-for-15s-gate",
+        "canTrade": false
+      },
+      "after": {
+        "mode": "stale",
+        "requestAt": 1793844000000,
+        "decisionAt": 1793844030000,
+        "timingStatus": "unknown",
+        "intersection": {
+          "usable": true,
+          "source": "eastmoney-clist-unverified-live",
+          "date": "2026-11-05",
+          "items": [
+            {
+              "code": "000001",
+              "name": "000001",
+              "pctChange": 1,
+              "observedAmount": 1000000,
+              "observedLatestPrice": 10,
+              "observedVolumeLots": null,
+              "observedTurnoverPct": null,
+              "observedMainNetInflow": null,
+              "observedMainNetInflowPct": null,
+              "candidateScore": 95,
+              "source": "eastmoney-clist-unverified-live",
+              "requestDate": "2026-11-05",
+              "quoteDate": "2026-11-05",
+              "quoteAt": 1793843990000,
+              "quoteAgeMs": 40000,
+              "quoteTimeStatus": "recent-source-unverified",
+              "quoteTimeVerified": false,
+              "providerFieldsVerified": false,
+              "canTrade": false
+            }
+          ],
+          "matched": 1,
+          "missing": 0,
+          "rejectedObservationCodes": 0,
+          "rankingModified": false,
+          "quoteTimeReadyCount": 1,
+          "note": "仅交叉展示原候选与市场涨跌幅；请求日期与供应商自报f124原始报价日分离，无法核实则未知，不更改原评分"
+        },
+        "review": {
+          "mode": "original-candidate-evidence-review-v1",
+          "symbol": "000001",
+          "originalScore": 95,
+          "riskStatus": "unknown",
+          "quoteStatus": "stale-for-15s-gate",
+          "quote": {
+            "price": 10,
+            "quoteAt": 1793843990000,
+            "source": "eastmoney-clist-unverified-live",
+            "ageMs": 40000
+          },
+          "priceOpportunity": null,
+          "netValue": null,
+          "executionStatus": "not-certified",
+          "canTrade": false,
+          "canNotify": false
+        },
+        "expectedQuoteStatus": "stale-for-15s-gate",
+        "canTrade": false
+      }
+    },
+    "future-capture": {
+      "before": {
+        "mode": "future-capture",
+        "requestAt": 1793844000000,
+        "decisionAt": 1793844030000,
+        "timingStatus": "blocked",
+        "intersection": {
+          "usable": false,
+          "reason": "市场快照覆盖率不足，拒绝生成行情候选交集",
+          "items": []
+        },
+        "review": {
+          "mode": "original-candidate-evidence-review-v1",
+          "symbol": "000001",
+          "originalScore": 95,
+          "riskStatus": "unknown",
+          "quoteStatus": "unknown",
+          "quote": null,
+          "priceOpportunity": null,
+          "netValue": null,
+          "executionStatus": "not-certified",
+          "canTrade": false,
+          "canNotify": false
+        },
+        "expectedQuoteStatus": "unknown",
+        "canTrade": false
+      },
+      "after": {
+        "mode": "future-capture",
+        "requestAt": 1793844000000,
+        "decisionAt": 1793844030000,
+        "timingStatus": "blocked",
+        "intersection": {
+          "usable": false,
+          "reason": "市场快照覆盖率不足，拒绝生成行情候选交集",
+          "items": []
+        },
+        "review": {
+          "mode": "original-candidate-evidence-review-v1",
+          "symbol": "000001",
+          "originalScore": 95,
+          "riskStatus": "unknown",
+          "quoteStatus": "unknown",
+          "quote": null,
+          "priceOpportunity": null,
+          "netValue": null,
+          "executionStatus": "not-certified",
+          "canTrade": false,
+          "canNotify": false
+        },
+        "expectedQuoteStatus": "unknown",
+        "canTrade": false
+      }
+    }
+  },
+  "preserved": [
+    "15s inclusive boundary",
+    "original independent risk/ST denial",
+    "future/reversed capture rejection",
+    "injected replay cutoff",
+    "original candidate order/score",
+    "canTrade/canNotify=false"
+  ],
+  "sourceFiles": [
+    {
+      "path": "V6_BO/src/core/decision-research-pipeline.js",
+      "sha256": "08f6017d90eb4d1d9de083ad530637b960bda1f117510474ceb9d20925444cea"
+    },
+    {
+      "path": "V6_BO/src/core/research-opportunity-review.js",
+      "sha256": "cf95e9b6b34b9ce9028db8ad79c6f3064918913e7452aaad4412e2c709af88a8"
+    },
+    {
+      "path": "V6_BO/src/core/live-market-research.js",
+      "sha256": "1ef7f7e916261fa77ef0e96934e29eb279854362b58758978c715e6a8e431db8"
+    },
+    {
+      "path": "V6_BO/tests/fayo-r-opportunity-decision-clock.test.js",
+      "sha256": "0b0933134804c131a2a9473ccd65a1a8ec4209f033019b13083330156be44f57"
+    }
+  ],
+  "managerCountsUnchanged": {
+    "local": 148,
+    "awaiting": 80,
+    "fullBusiness": 0
+  },
+  "sourceAndJtoOUnchanged": true,
+  "newExternalNetworkOrAPI": false,
+  "newUIRedesign": false,
+  "manualProductionPublication": false,
+  "F13F14OtherReviewStillPending": true
+}
