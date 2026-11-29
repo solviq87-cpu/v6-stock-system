@@ -52,7 +52,7 @@ const quoteExpiries=rows=>{const now=Date.now();return rows.map(quoteAt).filter(
 const symbolName=row=>row?.name||row?.code||'未选择';
 const reasons=stockReasons;
 const sectorLeadershipLabel=(status,proof={})=>status==='tied'&&proof.openingAuction?'同属开盘集合竞价':status==='pending'&&
- ({checking:'同日资料核验中',failed:'最近核验未完成','source-incomplete':'已核对 · 资料不足','not-applicable':'该样本不适用'})[proof.verificationStatus]||({
+ ({checking:'同日资料核验中',failed:'最近核验未完成','source-incomplete':'已核对 · 资料不足','not-applicable':'该样本不适用','historical-unavailable':'该日不在当前批次'})[proof.verificationStatus]||({
  'early-spread':'较强线索 · 先封后扩散','early-limited':'同业封板扩散有限',following:'已有同业先封',tied:'同刻封板',pending:'待核验'
 })[status];
 const stockCardObservations=new WeakMap();
@@ -1169,12 +1169,12 @@ export function createStockDrawer(ctx) {
   if(key===leadershipKey&&body.firstElementChild?.hasAttribute('data-leadership-panel'))return;
   const expanded=body.querySelector('[data-following-peers]')?.open;
   const counts=proof.firstSeal?'早于本股 '+proof.earlierCount+' 只 · '+(proof.openingAuction?'同一竞价批次 ':'同刻 ')+proof.tiedCount+' 只 · 晚于本股 '+proof.later.length+' 只':null;
-  const verify=proof.status==='pending'&&proof.verificationStatus!=='not-applicable'?button('核验同日资料',async()=>{
+  const verify=proof.tradeDate&&proof.status==='pending'&&!['not-applicable','historical-unavailable'].includes(proof.verificationStatus)?button('核验同日资料',async()=>{
    if(verifyingLeadership)return;
    const ticket=generation,signal=controller?.signal;
    verifyingLeadership=true;verify.disabled=true;
    try{
-    const result=await ctx.api('/api/refresh',{method:'POST',body:{module:'review-evidence'},signal});
+    const result=await ctx.api('/api/refresh',{method:'POST',body:{module:'review-evidence',tradeDate:proof.tradeDate},signal});
     if(signal?.aborted||ticket!==generation)return;
     await ctx.refresh({showSuccess:false});
     const receipt=result.reviewVerification;
@@ -1186,6 +1186,8 @@ export function createStockDrawer(ctx) {
   const panel=section('同业带动性',proof.industry?proof.industry+' · '+dayLabel(proof.tradeDate):dayLabel(proof.tradeDate),
    h('p',{class:'fy-note','data-sector-leadership':proof.status},sectorLeadershipLabel(proof.status,proof)),
    proof.reason&&h('p',{},proof.reason),
+   proof.verification?.status==='failed'&&proof.verification.reason!==proof.reason&&
+    h('p',{class:'fy-note','data-review-verification-error':''},proof.verification.reason),
    proof.verification?.finishedAt&&h('p',{class:'fy-muted'},'最近核验 '+dateTime(proof.verification.finishedAt)+
     (proof.verification.nextRetryAt>Date.now()?' · 下次重试 '+dateTime(proof.verification.nextRetryAt):'')),
    verify,

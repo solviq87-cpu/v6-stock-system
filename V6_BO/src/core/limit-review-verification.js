@@ -16,7 +16,8 @@ function limitReviewVerificationDue(meta,attempt,now=Date.now()){
  if(!stamp(now)||attempt?.status==='checking')return false;
  // 时钟倒退或已有失败冷却时，不发起第二轮采集。
  if(attempt&&(!stamp(attempt.attemptedAt)||now<attempt.attemptedAt||
-   attempt.finishedAt!=null&&(!stamp(attempt.finishedAt)||now<attempt.finishedAt||now-attempt.finishedAt<RETRY_MS)))return false;
+   attempt.finishedAt!=null&&(!stamp(attempt.finishedAt)||now<attempt.finishedAt||
+    attempt.status!=='not-current-date'&&now-attempt.finishedAt<RETRY_MS)))return false;
  const day=normalizeDay(meta?.tradeDate),sources=Array.isArray(meta?.sources)?meta.sources:[];
  const ready=day&&meta.status==='ready'&&meta.providerComplete===true&&meta.partial!==true&&!(meta.heldRecordCount>0)&&
   ['eastmoney','cls'].every(name=>{

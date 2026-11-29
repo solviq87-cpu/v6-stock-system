@@ -275,7 +275,7 @@ export function sectorLeadershipEvidence(state={},now=Date.now()){
    (rawCheck.finishedAt==null||Number.isSafeInteger(rawCheck.finishedAt)&&rawCheck.finishedAt<=now)?rawCheck:null;
   if(!tradeDate||dates.some(date=>date!==tradeDate))return {status:'pending',tradeDate:null,reason:'个股原始交易日待核验'};
   if(!current||tradeDate!==day)return {status:'pending',tradeDate,verification,
-   verificationStatus:verification?.status==='checking'?'checking':verification?.status==='failed'?'failed':'pending',
+   verificationStatus:verification?.status==='checking'?'checking':verification?.status==='failed'?'failed':verification?.status==='not-current-date'?'historical-unavailable':'pending',
    reason:verification?.status==='checking'?'后台正在获取并核对同日涨停批次':verification?.reason||'缺少与个股同日的东方财富涨停批次'};
   const own=members.get(stock?.code),industry=own?.industry,group=industries.get(industry);
   if(!own||!group)return {status:'pending',tradeDate,verification,

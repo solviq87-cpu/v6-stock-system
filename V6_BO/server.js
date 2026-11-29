@@ -16503,7 +16503,7 @@ function aggregateSectorFlowFromStocks() {
 
 // ---------------- 5. 定时任务 ----------------
 const readMarketSource = require('./src/core/market-source-cadence').createMarketSourceCadence();
-async function refreshLimitReviewEvidence() {
+async function refreshLimitReviewEvidence(expectedDate) {
   const {RETRY_MS,reviewSourceSession,limitReviewVerificationDue}=require('./src/core/limit-review-verification');
   const {normalizeDay}=require('./src/core/limit-reason-evidence');
   const attemptedAt=Date.now(),flags={researchOnly:true,canTrade:false,canNotify:false};
@@ -16512,6 +16512,12 @@ async function refreshLimitReviewEvidence() {
   try {
     requestedDate=normalizeDay(await dataTradeDay());
     const session=reviewSourceSession(requestedDate,Date.now());
+    // 原交易日不匹配时只说明当前入口范围，不能用最新批次冒充历史日核验成功。
+    if(expectedDate!=null&&normalizeDay(expectedDate)!==requestedDate){
+      return S.ztReviewVerification={...flags,status:'not-current-date',requestedDate:normalizeDay(expectedDate),availableDate:requestedDate,
+        attemptedAt,finishedAt:Date.now(),nextRetryAt:null,
+        reason:'本入口核验最近交易日 '+requestedDate+'；当前历史日需原始归档，本轮未替换历史资料或当前批次'};
+    }
     S.ztReviewVerification={...S.ztReviewVerification,requestedDate};
     // 与盘中任务复用同一来源缓存及同一把sectorsZT锁，只补复盘资料，不跑策略/交易/推送。
     const [eastmoney,cls]=await Promise.all([
@@ -24426,8 +24432,15 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   }
   // Explicit card recollection is bounded across browser sessions; ordinary page loading only reads cloud state.
   if (p === '/api/refresh' && req.method === 'POST') {
-    let mod = '';
-    try { mod = ((JSON.parse(body || '{}') || {}).module || '').trim(); } catch {}
+    let mod = '',refreshPayload,reviewDateRequest=null;
+    try { refreshPayload=JSON.parse(body || '{}')||{};mod=(refreshPayload.module||'').trim(); } catch {}
+    if(mod==='review-evidence'&&Object.hasOwn(refreshPayload,'tradeDate')){
+      reviewDateRequest=require('./src/core/limit-reason-evidence').normalizeDay(refreshPayload.tradeDate);
+      if(!reviewDateRequest){
+        res.writeHead(400,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+        return res.end(JSON.stringify({ok:false,error:'核验交易日无效'}));
+      }
+    }
     // ⛔ token 必须【query 优先】：前端那层 fetch 收口（index.html 的 window.fetch 补丁）
     //    是把 token 拼在 **URL** 上的，POST 的 body 里根本没有它。
     //    只认 body 会把开发者自己的设备也判成只读 → 面板🔄全线失效（回归事故）。
@@ -24474,7 +24487,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if (_want('global') || _want('ext')) tasks.push(_g('global', () => refreshGlobalForDisplay()));
     if (_want('auction')) tasks.push(_g('auction', () => captureAuction()));
     if (_want('sectors')) tasks.push(_g('sectorsZT', () => refreshSectorsZT()));
-    if (mod === 'review-evidence') tasks.push(_g('sectorsZT',()=>refreshLimitReviewEvidence()));
+    if (mod === 'review-evidence') tasks.push(_g('sectorsZT',()=>refreshLimitReviewEvidence(reviewDateRequest)));
     if (_want('pre')) tasks.push(_g('pre', () => scanPreBreakout(true)));
     if (mod === 'review') tasks.push(_g('review', async () => { await refreshSectorsZT(); await computeReview(); }));
     // 次日作战计划：只在手动点🔄时重算（要补拉K线，很重）。

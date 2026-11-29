@@ -89,8 +89,8 @@
     "fail": 0
   },
   "targetedMarketTests": {
-    "tests": 62,
-    "pass": 62,
+    "tests": 63,
+    "pass": 63,
     "fail": 0
   },
   "p0SecurityRegression": {
@@ -101,5 +101,102 @@
   "canTrade": false,
   "canNotify": false,
   "wholeMarketCertified": false,
-  "productionDeployed": false
+  "productionDeployed": false,
+  "dateBindingRegressionBefore": {
+    "tests": 1,
+    "pass": 0,
+    "fail": 1
+  },
+  "dateBindingRegressionAfter": {
+    "tests": 1,
+    "pass": 1,
+    "fail": 0
+  },
+  "intermediateFrozenNative": {
+    "sourceSha": "873615a88fe886a4937c10050a3141139cf179f3",
+    "exit": 0,
+    "seconds": 172.37,
+    "summary": {
+      "tests": 9662,
+      "pass": 9658,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 4,
+      "todo": 0
+    },
+    "failures": []
+  },
+  "syntheticBrowserWithDateBinding": {
+    "dataKind": "isolated-fixture",
+    "tradeDate": "2026-11-13",
+    "realDevice": false,
+    "productionDeployed": false,
+    "results": [
+      {
+        "width": 1536,
+        "height": 1000,
+        "mode": "success",
+        "http": 200,
+        "verification": "available",
+        "posts": 1,
+        "ledgerUnchanged": true,
+        "strategyPoolUnchanged": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "mode": "success",
+        "http": 200,
+        "verification": "available",
+        "posts": 1,
+        "ledgerUnchanged": true,
+        "strategyPoolUnchanged": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "mode": "ENOSPC",
+        "http": 200,
+        "verification": "failed",
+        "posts": 1,
+        "ledgerUnchanged": true,
+        "strategyPoolUnchanged": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "mode": "ENOSPC-current",
+        "http": 200,
+        "verification": "failed",
+        "posts": 1,
+        "ledgerUnchanged": true,
+        "strategyPoolUnchanged": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "mode": "historical",
+        "http": 200,
+        "verification": "not-current-date",
+        "posts": 1,
+        "ledgerUnchanged": true,
+        "strategyPoolUnchanged": true
+      }
+    ]
+  },
+  "backendFrozenNative": {
+    "sourceSha": "af7a62fbbe77b77442939afaec9c123a6ca9bef2",
+    "exit": 0,
+    "seconds": 169.2,
+    "summary": {
+      "tests": 9663,
+      "pass": 9659,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 4,
+      "todo": 0
+    },
+    "failures": []
+  },
+  "finalUiDelta": "persist last verification error when prior source is still valid; covered by ENOSPC-current browser case"
 }

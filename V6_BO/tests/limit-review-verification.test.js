@@ -6,7 +6,7 @@ const {createMarketSourceCadence}=require('../src/core/market-source-cadence');
 const {auditLimitPoolRows}=require('../src/core/limit-review-pool');
 const serverFile=require.resolve('../server.js'),source=fs.readFileSync(serverFile,'utf8'),localRequire=createRequire(serverFile);
 const now=Date.parse('2026-11-15T01:00:00+08:00'),day='2026-11-13';
-const functionText=name=>{const start=source.indexOf('async function '+name+'()');assert.ok(start>=0);return source.slice(start,source.indexOf('\n}',start)+2);};
+const functionText=name=>{const start=source.indexOf('async function '+name+'(');assert.ok(start>=0);return source.slice(start,source.indexOf('\n}',start)+2);};
 
 function fixture({failWrite=false,badReadback=false,failSources=false}={}){
  let instant=now,emCalls=0,clsCalls=0,writes=0,saved='previous';
@@ -79,6 +79,13 @@ test('较旧日期的慢返回不能覆盖更新的只读证据',async()=>{
  const f=fixture();f.state.ztReviewPoolMeta.tradeDate='2026-11-14';
  const before=JSON.stringify(f.state.ztReviewPool),result=await f.run();
  assert.equal(result.status,'superseded');assert.equal(JSON.stringify(f.state.ztReviewPool),before);assert.equal(f.counts().writes,0);
+});
+
+test('历史日期请求不能误报最新批次为同日核验成功，也不替换当前资料',async()=>{
+ const f=fixture(),before=JSON.stringify(f.state.ztReviewPool),result=await f.run('2026-11-12');
+ assert.equal(result.status,'not-current-date');assert.equal(result.requestedDate,'2026-11-12');assert.equal(result.availableDate,day);
+ assert.equal(JSON.stringify(f.state.ztReviewPool),before);assert.deepEqual(f.counts(),{emCalls:0,clsCalls:0,writes:0});
+ assert.equal(limitReviewVerificationDue(f.state.ztReviewPoolMeta,result,now),true);
 });
 
 test('实际休市启动路径登记受guard保护的资料核验，不启动盘中板块计算',async()=>{
