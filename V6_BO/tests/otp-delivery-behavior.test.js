@@ -6,12 +6,12 @@ const vm = require('node:vm');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
 const start = source.indexOf('function pushVerifyCode(');
-const end = source.indexOf('// 把「访问链接', start);
+const end = source.indexOf('// 开发者口令的变更通知', start);
 const fnSource = source.slice(start, end);
-function harness({ replica = false, ready = true, probe = () => Promise.resolve({ok:true}) } = {}) {
+function harness({ replica = false, ready = true, probe = () => Promise.resolve({ok:true,status:'accepted'}) } = {}) {
   const calls = [], logs = [];
   const context = { isReplica: () => replica, feishuSecReady: () => ready,
-    phoneStore: () => ({masked:'***1234'}), feishuSecId: () => 'private',
+    phoneStore: () => ({masked:'***1234'}), feishuChannel:()=>({secret:'',revision:0}), feishuSecId: () => 'private', feishuChannel: () => ({secret:''}),
     feishuProbe: (...args) => {calls.push(args); return probe(...args);},
     pushLog: (...args) => logs.push(args), process: {env:{}}, S: {config:{}},
     console: {error: () => {}} };
@@ -29,7 +29,7 @@ test('private bot accepts OTP without public delivery, and only reports accepted
   assert.match(h.calls[0][2], /123456/);
 });
 test('rejected private delivery reports failed without public fallback', async () => {
-  const h = harness({probe: () => Promise.resolve({ok:false})}); const states = [];
+  const h = harness({probe: () => Promise.resolve({ok:false,status:'rejected'})}); const states = [];
   assert.equal(h.send('123456', 5, state => states.push(state)), true);
   await settle(); assert.deepEqual(states, ['failed']); assert.equal(h.calls.length, 1);
 });
@@ -48,9 +48,20 @@ test('unavailable and replica paths do not send a private or public request', ()
   }
 });
 test('forgot flow marks pending before dispatch and preserves synchronous rejection', () => {
-  const forgot = source.slice(source.indexOf("if (p === '/api/lock/forgot'"), source.indexOf("if (p === '/api/lock/otp-delivery'"));
-  assert.match(forgot, /activeBeforeSend\.deliveryStatus = 'pending'/);
-  assert.match(forgot, /if \(!pushed && _otp\.get\(ticket\)\?\.deliveryStatus === 'pending'\)/);
-  assert.doesNotMatch(forgot, /if \(pushed\) _otp\.get\(ticket\)\.deliveryStatus = 'pending'/);
-  assert.match(forgot, /const deliveryMinutes = Math\.max\(1, Math\.ceil/);
+  const h = require('./helpers/private-otp').otpFixture();
+  let pending;
+  const result = h.otp.issue(h.scope, (_code,_minutes,callback) => {
+    pending = [...h.records.values()].some(record => record.deliveryStatus === 'pending');
+    callback('unavailable');
+    return false;
+  });
+  assert.equal(pending,true);
+  assert.equal(result.ok,false);
+  assert.equal(result.code,'OTP_DELIVERY_FAILED');
+});
+
+test('an ambiguous gateway receipt remains unknown', async () => {
+  const h = harness({ probe: () => Promise.resolve({ok:false,status:'unknown'}) }), states = [];
+  h.send('123456',5,state => states.push(state)); await settle();
+  assert.deepEqual(states,['unknown']); assert.equal(h.calls.length,1);
 });

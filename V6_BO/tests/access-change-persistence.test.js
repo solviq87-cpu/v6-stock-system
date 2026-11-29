@@ -11,10 +11,11 @@ function between(start, next) {
   assert.ok(offset >= 0 && end > offset);
   return source.slice(offset, end);
 }
-const bind = between('function bindPhone(num) {', '// 首次启动默认绑定');
+const bind = between("function bindPhone(num, boundBy = 'user') {", '// 首次启动默认绑定');
 const change = between("  if (p === '/api/lock/change'", '  // ---------------- 只读设备');
 const reset = between("  if (p === '/api/lock/reset-pwd'", "  if (p === '/api/lock/bind-phone'");
 const bump = between('function _devGenBump(role) {', 'function mkDeviceToken');
+const confirm = between('function confirmAccountSetting(', 'function confirmDevice(');
 const saveRestore = between('function saveAccessOrRestore(previousAccess) {', '// ── 双密码体系');
 const hashPwd = (pwd, salt) => crypto.scryptSync(pwd, salt, 32).toString('hex');
 function fixture({ durable = true, initial = undefined } = {}) {
@@ -37,6 +38,10 @@ function fixture({ durable = true, initial = undefined } = {}) {
     req: { method: 'POST', __tok: 'fixture-editor-token' }, res: {}, p: '/api/lock/change',
     S: { config: { viewIdleHours: 24 } },
   };
+  Object.assign(x, { requireEditor: () => true, isTrustedFeishuEditor: () => true, feishuSecReady: () => false,
+    authThrottle: () => 0, authFail() {}, authOk() {}, closeRevokedSseConnections() {},
+    _tokens: new Map(), _editSessionDevices: new Map(), _passwordOnlyEditSessions: new Map(),
+    _vtokens: new Map(), _viewSessionDevices: new Map(), invalidateSensitiveOtp: () => x._otp.clear() });
   x.viewStore = () => x.accessSecret?.view || null;
   x.pwdOk = (pwd, role) => {
     const store = role === 'view' ? x.viewStore() : x.accessSecret;
@@ -45,7 +50,7 @@ function fixture({ durable = true, initial = undefined } = {}) {
   x.saveAccess = () => { x.saveCount++; if (!durable) return false; x.durableAccount = structuredClone(x.accessSecret); return true; };
   x.issueToken = () => { assert.ok(x.saveCount > 0, 'must durably save before issuing a replacement session'); x.issued++; return 'fixture-new-session'; };
   x.json = (_, result) => { x.result = result; };
-  vm.createContext(x); vm.runInContext(saveRestore + bump + bind, x);
+  vm.createContext(x); vm.runInContext(saveRestore + bump + bind + confirm, x);
   x.change = (role, password = 'fixture-old-edit', newPassword = 'fixture-new-password') => {
     x.body = JSON.stringify({ role, password, newPassword });
     vm.runInContext('(function(){' + change + '})()', x);
@@ -106,7 +111,7 @@ test('successful viewer password change revokes viewer devices while keeping edi
 });
 test('unchanged viewer password keeps all devices and generation without a write', () => {
   const x = fixture(), before = plain(x.accessSecret);
-  const result = x.change('view', '', 'fixture-old-view');
+  const result = x.change('view', 'fixture-old-edit', 'fixture-old-view');
   assert.equal(result.ok, true); assert.equal(result.unchanged, true); assert.equal(x.saveCount, 0);
   assert.deepEqual(plain(x.accessSecret), before);
 });
@@ -119,6 +124,13 @@ test('failed password reset with kick preserves old generation, recovery state a
   const x = fixture({ durable: false }), before = plain(x.accessSecret);
   x.p = '/api/lock/reset-pwd';
   x.body = JSON.stringify({ resetToken: 'fixture-reset', newPassword: 'fixture-new-password', kick: true });
+  x.res.setHeader = () => {};
+  x.sensitiveOtpScope = () => ({purpose:'reset-password'});
+  x.privateOtp = { grant(scope,rt,consume) {
+    assert.equal(scope.purpose, 'reset-password');
+    assert.equal(consume, false);
+    return x._otp.has('R' + rt);
+  } };
   x._otp.set('Rfixture-reset', { reset: true, ip: 'fixture-ip', exp: Date.now() + 60000 });
   const tickets = [...x._otp];
   vm.runInContext('(function(){' + reset + '})()', x);

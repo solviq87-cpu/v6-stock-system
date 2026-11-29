@@ -103,7 +103,7 @@ group('[7] 落盘语义：越界报错并【原样保留】，绝不半写半不
   const blk = SVC.slice(i, i + 12000);
   const iBad = blk.indexOf('cfgRangeErrors(');
   const iRet = blk.indexOf('_bad.length');
-  const iSave = blk.indexOf('saveCfg()');
+  const iSave = blk.indexOf('commitUserConfig(patch,');
   ok('⛔ 先体检（cfgRangeErrors）再落盘', iBad > 0 && iBad < iSave);
   ok('⛔ 越界时直接 return，saveCfg 不会被走到', iRet > 0 && iRet < iSave);
   ok('⛔ 活代码里体检只有一处（注释里引用的不算）',
@@ -111,7 +111,7 @@ group('[7] 落盘语义：越界报错并【原样保留】，绝不半写半不
     String([...blk.matchAll(/cfgRangeErrors\(/g)].length));
   ok('⛔ 报错文案写明"现有配置未被改动"', /现有配置未被改动/.test(blk));
   ok('⛔ 校验通过后统一写入（0 不被 || 吃掉）',
-    /c\[k\] !== undefined && c\[k\] !== null/.test(blk) && /S\.config\[k\] = Number\(_cfgIn\[k\]\)/.test(blk));
+    /c\[k\] !== undefined && c\[k\] !== null/.test(blk) && /patch\[k\] = Number\(_cfgIn\[k\]\)/.test(blk));
 }
 
 // ⑦ 反证：旧写法会把所有这些值静默收下

@@ -1,20 +1,30 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const source = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
-const forgot = source.slice(source.indexOf("if (p === '/api/lock/forgot'"), source.indexOf("if (p === '/api/lock/verify-code'"));
-const verify = source.slice(source.indexOf("if (p === '/api/lock/verify-code'"), source.indexOf("if (p === '/api/lock/reset-pwd'"));
-test('OTP reuse slot is namespaced by hashed request origin', () => {
-  assert.match(forgot, /const otpSlot = 'CUR:' \+ crypto\.createHash\('sha256'\)\.update\(ip\)\.digest\('hex'\)/);
-  assert.match(forgot, /_otp\.get\(otpSlot\)/);
-  assert.equal((forgot.match(/_otp\.set\(otpSlot,/g) || []).length, 2);
+const { otpFixture, routeFixture } = require('./helpers/private-otp');
+
+test('resends by the same browser reuse its ticket; separate browsers on one IP stay isolated', () => {
+  const h = routeFixture(), first = h.client(), second = h.client();
+  const body = { phone:h.state.phone };
+  const ticket = first.request('forgot',body).ticket;
+  assert.ok(ticket);
+  assert.equal(first.request('forgot',body).ticket,ticket);
+  assert.notEqual(second.request('forgot',body).ticket,ticket);
 });
-test('OTP verification consumes only the matching origin reuse slot', () => {
-  assert.match(verify, /_otp\.delete\('CUR:' \+ crypto\.createHash\('sha256'\)\.update\(rec\.ip\)\.digest\('hex'\)\)/);
-  assert.doesNotMatch(verify, /_otp\.delete\('CUR'\)/);
+test('verification consumes only the matching origin slot', () => {
+  const h = otpFixture(), other = {...h.scope,ip:'fixture-other'};
+  const a = h.issue(), b = h.issue(other);
+  assert.equal(h.verify(a.ticket,h.outbox[0].code).ok,true);
+  assert.equal(h.otp.status(h.scope,a.ticket).ok,false);
+  assert.equal(h.otp.status(other,b.ticket).ok,true);
+  assert.equal(h.issue(other).ticket,b.ticket);
 });
-test('OTP slots never store raw request origin as map key', () => {
-  assert.doesNotMatch(forgot, /_otp\.set\('CUR:' \+ ip/);
+test('issue records contain neither raw code nor raw origin or session', () => {
+  const h = otpFixture(); h.issue();
+  const store = [...h.records];
+  for (const [key,record] of store) {
+    assert.ok(!key.includes(h.scope.ip) && !key.includes(h.scope.client));
+    assert.ok(!Object.values(record).includes(h.scope.ip) && !Object.values(record).includes(h.scope.client));
+    assert.ok(!Object.values(record).includes(h.outbox[0].code));
+  }
 });

@@ -31,7 +31,7 @@ function runWorkspaceJob(payload,{authorize}={}){
  const sameAuthority=()=>authority===noticeAuthorityVersion();
  const boundAuthorize=()=>{try{return sameAuthority()&&typeof authorize==='function'&&authorize()===true&&sameAuthority();}catch{return false;}};
  const revoked=()=>({ok:false,httpStatus:403,error:'原实例角色已撤销，本次研究结果不再用于当前请求，已存档案保留'});
- const readOnly=!payload.input&&['shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research'].includes(payload.action);
+ const readOnly=!payload.input&&['shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background'].includes(payload.action);
  const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
  const key=readOnly?authority+'/'+epoch+'/'+JSON.stringify(payload):null;
  if(key&&reads.has(key))return reads.get(key);
@@ -100,6 +100,8 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
       ...(p.decisionPlan?{beforeDecisionCommit:authorizedCheckpoint}:{})});}
     catch(e){return {ok:false,httpStatus:e.httpStatus||503,error:e.httpStatus?e.message:'私有研究档案正忙或暂不可用，请重新读取'};}
   }
+  if(p.action==='capital-background')return {ok:true,result:require('../core/market-data-evidence')
+    .readBackgroundOverview({root:p.backgroundRoot,asOf:p.now})};
   if(p.action==='deep-research')return {ok:true,result:await require('../core/deep-research-workspace').runDeepResearch(p)};
   if(p.action==='deep-import'||p.action==='deep-freeze'){
     if(p.replica||!authorizedCheckpoint())return {ok:false,httpStatus:403,error:'原主实例编辑授权已失效'};

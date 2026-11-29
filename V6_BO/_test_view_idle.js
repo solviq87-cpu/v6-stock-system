@@ -43,11 +43,11 @@ const H = 3600000;
 const _setI = SV.indexOf('const CFG_SET = {'), _setJ = SV.indexOf('const PUSH_GOV_RESERVE', _setI);
 if (_setI < 0 || _setJ < 0) throw new Error('未找到 CFG_SET 定义块');
 const CFG_SET_SRC = SV.slice(_setI, _setJ);
-const mkApi = (S0, acc, rev, onSave) => new Function('S', 'viewStore', '_revokedBag', 'saveAccess', 'revokeViewSessionsForDevices',
+const mkApi = (S0, acc, rev, onSave) => new Function('S', 'viewStore', '_revokedBag', 'saveAccess', 'revokeViewSessionsForDevices', 'closeRevokedSseConnections',
   CFG_SET_SRC + '\n' + grabFn('cfgSetOf') + '\n'
   + grabFn('viewIdleMs') + '\n' + grabFn('tradeIdleMs') + '\n' + grabFn('viewIdleKeys') + '\n' + grabFn('expireIdleViewDevices')
   + '\nreturn { viewIdleMs, tradeIdleMs, viewIdleKeys, expireIdleViewDevices, cfgSetOf };'
-)(S0, () => acc.view, () => rev, () => { onSave(); }, () => {});
+)(S0, () => acc.view, () => rev, () => { onSave(); return true; }, () => {}, () => {});
 
 sec('① 过期判定：最后一次在线活动到现在过了多久');
 (function () {

@@ -90,10 +90,10 @@ if (!seqIssues) console.log('  ✅ 未发现「修改→消费→save」的中�
 
 // ---------- ④ 反证：已知的内存-磁盘不一致修复 ----------
 console.log('\n【④ 反证：save* 返回值是否被检查（cz/dx 轮修复点）】');
-ok('saveCfg() 在 /api/config 中被检查返回值',
-  /if \(!saveCfg\(\)\)/.test(SRC));
+ok('配置写入错误通过原路由返回',
+  /commitUserConfig\(patch, \{expectedRevision:c.expectedRevision\}\);[\s\S]{0,1250}catch \(error\) \{ return userConfigFailure\(res, error\)/.test(SRC));
 ok('saveAccess() 在改密码路径中被检查返回值',
-  /if \(!saveAccess\(\)\).*旧密码/.test(SRC));
+  ['观看密码保存失败', '开发者密码保存失败'].every(label=>SRC.includes("if (!saveAccessOrRestore(previousAccessSecret)) return json(res, { ok: false, error: '"+label)));
 ok('savePaper() 在模拟盘重置中被检查返回值',
   /if \(!savePaper\(\)\).*没能写入/.test(SRC));
 ok('saveLearn() 在 trendSelfOptimize 修改阈值后立即调用',

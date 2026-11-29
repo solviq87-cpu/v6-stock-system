@@ -1,0 +1,88 @@
+/* Final product frame. The legacy workspaces keep their data projections and role checks. */
+.fayo-app.fy-product-shell {
+  --product-paper: #fffefa;
+  --product-canvas: #f5f4ef;
+  --product-ink: #252628;
+  --product-muted: #606660;
+  --product-line: #d9d9d0;
+  --product-wine: #782949;
+  --product-sidebar: 218px;
+  --fy-action-fill: #782949;
+  --fy-action-hover: #632439;
+  --fy-action-active: #74364e;
+  --fy-action-focus: #b24c62;
+  --fy-action-border: #ac6881;
+  color:var(--product-ink);
+  background:var(--product-canvas);
+  display:block;
+  padding:0 0 0 var(--product-sidebar);
+  min-height:100dvh;
+  color-scheme:light;
+  font-family:Inter,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+.fy-product-sidebar {position:fixed;inset:0 auto 0 0;width:var(--product-sidebar);display:flex;flex-direction:column;background:#1d2020;color:#eff0eb;z-index:15}
+.fy-product-brand {display:flex;align-items:center;gap:11px;min-height:74px;padding:0 24px;color:#f4efeb;text-decoration:none}
+.fy-product-brand i {width:27px;height:29px;flex-shrink:0;background:linear-gradient(113deg,transparent 20%,#ed98a9 20% 42%,transparent 42% 49%,#d47e98 49% 70%,transparent 70%);transform:skew(-7deg)}
+.fy-product-brand b {font:750 28px/1 Arial,sans-serif;letter-spacing:-1px}.fy-product-brand span{border-left:1px solid #686765;padding-left:11px;font-size:13px}
+.fy-product-nav{padding:0 13px 10px;overflow:auto;scrollbar-width:thin;scrollbar-color:#605e5a transparent}
+.fy-product-group{margin:12px 0 4px 12px;color:#aeb2ac;font-size:11px;letter-spacing:.06em}
+.fy-product-nav a{display:flex;align-items:center;gap:12px;min-height:31px;padding:5px 12px;border-radius:5px;color:#e0e1d9;font-size:13px;text-decoration:none;line-height:1.5}
+.fy-product-nav a:hover{background:#343738}.fy-product-nav a[aria-current=page]{background:#4a313c;color:#ffdae3;font-weight:650}
+.fy-product-nav svg{width:16px;height:16px;flex-shrink:0}
+.fy-product-version{margin-top:auto;display:flex;justify-content:space-between;padding:13px 24px;border-top:1px solid #373a39;font-size:11px;color:#cbcec6}
+.fy-product-version code{color:#edd9df}
+.fayo-app.fy-product-shell .fy-header{position:sticky;inset:0 0 auto;z-index:12;display:flex;align-items:center;justify-content:space-between;height:54px;min-height:54px;max-width:none;margin:0;padding:0 clamp(16px,2.8vw,46px);background:var(--product-paper);border:0;border-bottom:1px solid var(--product-line);box-shadow:none;backdrop-filter:none}
+.fayo-app.fy-product-shell .fy-header .fy-brand,.fayo-app.fy-product-shell .fy-header .fy-nav{display:none}
+.fayo-app.fy-product-shell .fy-reference-topnav{display:flex;flex:0 1 auto;justify-content:flex-start;gap:5px;margin:0}
+.fayo-app.fy-product-shell .fy-reference-topnav button{min-width:auto;min-height:31px;flex-direction:row;gap:4px;padding:3px 8px;color:#565a53}
+.fayo-app.fy-product-shell .fy-reference-topnav button:not([aria-current]) svg{color:#767b72}
+.fayo-app.fy-product-shell .fy-header .fy-actions{display:flex;align-items:center;gap:6px;margin:0}
+.fayo-app.fy-product-shell .fy-header .fy-actions button{width:35px;height:35px;min-height:35px;border:1px solid var(--product-line);background:var(--product-paper);color:var(--product-wine);border-radius:6px}
+.fayo-app.fy-product-shell .fy-connection-bar,.fayo-app.fy-product-shell[data-terminal-view] .fy-connection-bar{position:static;display:flex;justify-content:flex-end;margin:0;padding:5px clamp(16px,2.8vw,46px);width:auto;max-width:none;background:transparent;border:0;color:var(--product-muted);box-shadow:none}
+.fayo-app.fy-product-shell .fy-connection-caption{display:none}
+.fayo-app.fy-product-shell .fy-connection-bar :is(.fy-status,.fy-deployment-guide){font-size:10px;line-height:1.4;min-height:0;color:var(--product-muted);background:transparent;border:0}
+.fayo-app.fy-product-shell .fy-snapshot,.fayo-app.fy-product-shell[data-terminal-view] .fy-snapshot{position:static;width:auto;max-width:none;margin:0;padding:4px clamp(16px,2.8vw,46px);font-size:11px;text-align:left;border:0;border-left:3px solid #956075;border-radius:0;background:#ece7e5;color:#614953}
+.fayo-app.fy-product-shell .fy-workspace-heading{margin:0;padding:18px clamp(16px,2.8vw,46px) 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fy-product-title small{font-size:11px;letter-spacing:.09em;color:var(--product-wine);font-weight:600}
+.fy-product-title h1{font-size:clamp(23px,2.3vw,35px);margin:2px 0 0;color:var(--product-ink);letter-spacing:-.04em;line-height:1.22}
+.fayo-app.fy-product-shell .fy-workspace-heading button{border:1px solid var(--product-line);border-radius:5px;min-height:28px;padding:4px 9px;color:#634653;background:var(--product-paper);font-size:11px}
+.fayo-app.fy-product-shell .fy-workspace-heading button[aria-pressed=true]{background:#f1e3e8}
+.fayo-app.fy-product-shell .fy-workspace-nav{position:static;display:flex;justify-content:flex-start;gap:4px;margin:0;padding:5px clamp(16px,2.8vw,46px);background:transparent;border:0;box-shadow:none;overflow:auto;scrollbar-width:thin}
+.fayo-app.fy-product-shell .fy-workspace-nav[hidden]{display:none}
+.fayo-app.fy-product-shell .fy-workspace-nav button{color:#555c54;background:var(--product-paper);border:1px solid var(--product-line);border-radius:5px;font-size:12px;min-height:30px}
+.fayo-app.fy-product-shell .fy-main,.fayo-app.fy-product-shell[data-terminal-view] .fy-main{width:100%;max-width:1800px;margin:0 auto;padding:12px clamp(16px,2.8vw,46px) 40px;min-width:0}
+.fayo-app.fy-product-shell :is(.fy-panel,.fy-card,.fy-metric,.fy-home-section,.fy-details,.fy-terminal-title,.fy-loading,.fy-product-stock,.fy-operations,.fy-view-heading,.fy-toolbar){color:var(--product-ink);background:var(--product-paper);border-color:var(--product-line);border-radius:9px;box-shadow:none}
+.fayo-app.fy-product-shell .fy-main :is(.fy-section-head,.fy-view-heading,.fy-page-heading){background:transparent;border-color:var(--product-line)}
+.fayo-app.fy-product-shell .fy-main :is(.fy-panel,.fy-card,.fy-empty,.fy-home-section,.fy-view-heading,.fy-metric,.fy-terminal-title,.fy-summary,.fy-details) :is(h1,h2,h3,h4,strong,summary){color:inherit;text-shadow:none}
+.fayo-app.fy-product-shell .fy-main :is(.fy-panel,.fy-view-heading,.fy-card,.fy-metric,.fy-home-section) > :is(p,small),.fayo-app.fy-product-shell .fy-main :is(.fy-note,.fy-muted,.fy-field,.fy-field>span,.fy-field>small,.fy-empty,.fy-empty p,.fy-section-head p){color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-note{background:#f1eee7;border-color:#d8d2c5;color:#585b54}
+.fayo-app.fy-product-shell .fy-main .fy-note.warning{background:#fff1df;border-color:#d5b28b;color:#785329}
+.fayo-app.fy-product-shell .fy-main .fy-note.error{background:#fbe8ed;border-color:#c990a3;color:#863351}
+.fayo-app.fy-product-shell .fy-main .fy-note.success{background:#e6f2e8;border-color:#9ebba4;color:#376b47}
+.fayo-app.fy-product-shell .fy-main .fy-empty{background:#f4f2ed;border:1px dashed #c6c7bc;border-radius:8px}
+.fayo-app.fy-product-shell .fy-main .fy-button.secondary,.fayo-app.fy-product-shell .fy-main .fy-button.quiet,.fayo-app.fy-product-shell .fy-main .fy-tabs button:not([aria-pressed=true]):not([aria-current=page]){background:#f2eeea;border:1px solid #d7cdce;color:#664451;box-shadow:none}
+.fayo-app.fy-product-shell .fy-main :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--product-paper);border-color:#bbb9b2;color:#252628;color-scheme:light}
+.fayo-app.fy-product-shell .fy-main .fy-metric > :is(small,span,label){color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-table-wrap{max-width:100%;overflow-x:auto}
+.fayo-app.fy-product-shell .fy-main .fy-table :is(th,td){background:#fffefa;border-color:var(--product-line);color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-table th{background:#eeede7}
+.fayo-app.fy-product-shell :is(a,button,input,summary):focus-visible{outline:2px solid #c47234;outline-offset:2px}
+.fayo-app.fy-product-shell .fy-dock{display:none}
+.fy-product-stock{padding:20px}.fy-product-stock .fy-button{margin:8px 6px 0 0}
+@media(min-width:1700px){.fayo-app.fy-product-shell{--product-sidebar:236px}}
+@media(max-width:1180px){.fayo-app.fy-product-shell{--product-sidebar:184px}.fy-product-brand{padding-left:17px}}
+@media(max-width:820px){
+ .fayo-app.fy-product-shell{--product-sidebar:0px}.fayo-app.fy-product-shell .fy-product-sidebar{display:none}
+ .fayo-app.fy-product-shell .fy-header .fy-brand{display:flex;height:44px;min-height:44px}.fayo-app.fy-product-shell .fy-header .fy-brand strong{color:var(--product-ink);font-size:17px}
+ .fayo-app.fy-product-shell .fy-header .fy-reference-topnav{display:none}
+ .fayo-app.fy-product-shell .fy-header .fy-brand small{display:none}
+ .fayo-app.fy-product-shell .fy-header{height:51px;min-height:51px;flex-wrap:nowrap}
+ .fayo-app.fy-product-shell .fy-dock{position:fixed;inset:auto 0 0;transform:none;width:100%;max-width:none;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:3px 5px max(4px,env(safe-area-inset-bottom));border:0;border-radius:0;border-top:1px solid var(--product-line);background:var(--product-paper);z-index:18;box-shadow:0 -3px 14px #2926230d}
+ .fayo-app.fy-product-shell .fy-dock button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;color:#61665e;background:transparent;border:0;box-shadow:none;min-height:46px;font-size:11px;line-height:1.4}
+ .fayo-app.fy-product-shell .fy-dock button svg{width:17px;height:17px;color:inherit}
+ .fayo-app.fy-product-shell .fy-dock button[aria-current=page]{background:#f1e3e8;color:#712a44;box-shadow:none}
+ .fayo-app.fy-product-shell .fy-dock button[aria-current=page] svg{color:inherit}
+ .fayo-app.fy-product-shell .fy-workspace-heading{padding-top:12px}
+ .fayo-app.fy-product-shell .fy-main,.fayo-app.fy-product-shell[data-terminal-view] .fy-main{padding:8px 14px calc(80px + env(safe-area-inset-bottom))}
+ .fayo-app.fy-product-shell .fy-workspace-nav button{min-height:38px}.fayo-app.fy-product-shell .fy-header .fy-actions button{min-width:36px}
+}

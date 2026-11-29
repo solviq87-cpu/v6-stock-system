@@ -29,7 +29,7 @@ function fixture(t,{deferPrivate=false}={}){
   ensureSectorStocks:async()=>{},saveNews(){},
   sectorOfStock:row=>row?.sector||c.S.stocks.find(s=>s.code===row?.code)?.sector||'未知',
   redactSecrets:value=>value,inManualPush:()=>false,isReplica:()=>false,msgGate:()=>({ok:true}),inQuietHours:()=>false,
-  sseSendEdit(){},sseSend(){},privReady:()=>true,feishuSecId:()=> 'fixture-only',feishuSecMask:()=> 'fixture-only',
+  sseSendEdit(){},sseSend(){},privReady:()=>true,feishuChannel:()=>({secret:'',revision:0}), feishuSecId:()=> 'fixture-only',feishuSecMask:()=> 'fixture-only',
   feishuReady:()=>true,mailReady:()=>false,
   feishuProbe:async(_id,_secret,text)=>{sends.push(text);return {ok:true};},
   feishuSend:(text,callback)=>{sends.push(text);callback(true,'memory-only');},

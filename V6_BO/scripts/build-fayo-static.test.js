@@ -177,3 +177,23 @@ test('actual standalone models page renders the embedded catalog when network as
   assert.deepEqual(errors,[]);
  }finally{dom.window.close();}
 });
+
+test('approved product styles retain cascade order, source hashes and publisher asset guards',async()=>{
+ const f=fixture();try{
+  const shell='.fy-product-shell{background:#fffefa}';
+  const brief='.fy-brief-hero{color:#ffffff}';
+  fs.writeFileSync(path.join(f.frontendDir,'product-shell.css'),shell);
+  fs.writeFileSync(path.join(f.frontendDir,'decision-brief.css'),brief);
+  const links='<link rel="stylesheet" href="/nova/product-shell.css"><link rel="stylesheet" href="/nova/decision-brief.css">';
+  fs.writeFileSync(path.join(f.frontendDir,'index.html'),f.source.replace('</head>',links+'</head>'));
+  const built=await buildFayoStatic(f);
+  assert.ok(built.html.indexOf(shell)<built.html.indexOf(brief),'preserve canonical cascade order');
+  for(const file of ['fayo.css','product-shell.css','decision-brief.css'])assert.ok(built.sources.some(row=>row.file===file));
+  assert.doesNotMatch(built.html,/<link[^>]*rel=["']stylesheet/);
+  fs.appendFileSync(path.join(f.frontendDir,'decision-brief.css'),' body{background:url(https://unapproved.example/image.png)}');
+  await assert.rejects(buildFayoStatic(f),/external CSS/);
+  fs.writeFileSync(path.join(f.frontendDir,'decision-brief.css'),brief);
+  fs.writeFileSync(path.join(f.frontendDir,'index.html'),f.source.replace('</head>',links+links+'</head>'));
+  await assert.rejects(buildFayoStatic(f),/assets are ambiguous/);
+ }finally{f.close();}
+});

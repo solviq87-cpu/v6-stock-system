@@ -83,16 +83,17 @@ function miniCandles(rows){
  return svg;
 }
 
-export function createDecisionHome(ctx){
+export function createDecisionHome(ctx,brief=null){
  const weather=h('div',{class:'fy-decision-weather',role:'status'}),cards=h('div',{class:'fy-decision-cards','aria-label':'买入决策卡'});
  const count=h('small'),checklist=h('ol',{class:'fy-decision-checklist'}),coverage=h('p',{class:'fy-decision-coverage'});
  const rules=h('details',{class:'fy-details',id:'fy-decision-rules'},h('summary',{},'判断依据与未入选原因'));
  const executionProof=h('details',{class:'fy-details',id:'fy-execution-evidence'},h('summary',{},'执行依据与操作提示'));
  const queries=createCommandSelection(ctx);queries.classList.add('fy-decision-query');queries.id='fy-decision-query';
  const links=linkedDecisionPanel(ctx,{compact:true});
- const host=h('section',{class:'fy-decision-board','aria-label':'今日作战台'},
-  h('header',{},h('div',{},h('span',{class:'fy-decision-kicker'},'FAYO / TODAY'),h('h1',{},'今日作战台')),count),
-  weather,cards,h('div',{class:'fy-decision-execution'},h('strong',{},'今日执行清单'),checklist),executionProof,coverage,rules,links,queries);
+ const executionBar=h('div',{class:'fy-decision-execution'},h('strong',{},'今日执行清单'),checklist);
+ const host=h('section',{class:brief?'fy-decision-board fy-brief-board':'fy-decision-board','aria-label':'今日作战台'},
+  brief ? null : h('header',{},h('div',{},h('span',{class:'fy-decision-kicker'},'FAYO / TODAY'),h('h1',{},'今日作战台')),count),
+  brief?.hero || weather,cards,executionBar,brief?.overview,brief?.account,executionProof,coverage,rules,links,queries);
  let board=null,lastDay='',readError='',restoredCards=false,execution=null;
  const history=new Map(),pending=new Set();
  const active=()=>!ctx.signal?.aborted;
@@ -169,11 +170,16 @@ export function createDecisionHome(ctx){
   if(!active())return;
   board=readDecisionBoard(ctx.decisionPayload,{now:Date.now()});
   if(board.day!==lastDay){history.clear();lastDay=board.day;}
-  count.textContent=(board.day||'交易日待核验')+' · '+board.cards.length+' / 3 只';
   const w=board.weather;
-  weather.dataset.weather=w.status;
-  updateReadout(weather,h('span',{class:'fy-weather-light','aria-hidden':'true'}),h('strong',{},w.label),
-   h('p',{},w.summary+(finite(w.positionCapPct)?' · 单票仓位上限 '+format(w.positionCapPct,0)+'%':'')+(readError?' · '+readError:'')));
+  if(brief) {
+   host.dataset.hasPlans=String(board.cards.length>0);
+   brief.decisions(board,readError);
+  } else {
+   count.textContent=(board.day||'交易日待核验')+' · '+board.cards.length+' / 3 只';
+   weather.dataset.weather=w.status;
+   updateReadout(weather,h('span',{class:'fy-weather-light','aria-hidden':'true'}),h('strong',{},w.label),
+    h('p',{},w.summary+(finite(w.positionCapPct)?' · 单票仓位上限 '+format(w.positionCapPct,0)+'%':'')+(readError?' · '+readError:'')));
+  }
   paintCards();
   execution=readExecutionChecklist(ctx.decisionPayload?.executionChecklist,{day:board.day,role:ctx.role});
   const items=[...execution.items].sort((a,b)=>Number(b.state==='risk-pending')-Number(a.state==='risk-pending')).slice(0,3);

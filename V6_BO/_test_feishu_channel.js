@@ -30,11 +30,11 @@ const _crypto = { createHmac: () => ({ update: () => ({ digest: () => 'FAKESIGN'
 let api;
 try {
   // hw 轮：飞书 text 载荷过 stripHtmlTags（纯文本通道不许带 <b>），沙箱必须一起带上
-  const src = ['maskHook', 'feishuMask', 'feishuProbe', 'feishuErrTip', 'stripHtmlTags'].map(grabFn).join('\n');
+  const src = ['feishuChannel','maskHook', 'feishuMask', 'feishuProbe', 'feishuErrTip', 'stripHtmlTags'].map(grabFn).join('\n');
   // ⚠️ require 必须显式注入：new Function 造出的作用域里没有 require，
   //    feishuProbe 那句 `_https || require('https')` 会直接 ReferenceError。
   //    注入真实的 require 也不影响隔离 —— 下面所有用例都传了假 https，短路不求值。
-  api = new Function('crypto', 'S', 'require', 'classifyFeishuReceipt', src + '\nreturn { maskHook, feishuMask, feishuProbe, feishuErrTip };')(_crypto, _S, require, require('./src/core/feishu-receipt').classifyFeishuReceipt);
+  api = new Function('crypto', 'S', 'require', 'classifyFeishuReceipt', 'feishuSettings', src + '\nreturn { maskHook, feishuMask, feishuProbe, feishuErrTip };')(_crypto, _S, require, require('./src/core/feishu-receipt').classifyFeishuReceipt, require('./src/server/feishu-settings'));
 } catch (e) { console.log('  ❌ 无法提取函数：' + e.message); fail++; }
 
 sec('① 打码：要认得出是哪一台，又不能泄露完整地址');
@@ -99,36 +99,23 @@ if (api) {
 
     sec('④ 服务端：地址不对必须报错，绝不能静默放过');
     {
-      // ⚠️ 别只拿 p === '/api/config' 去搜：6683 行的"需编辑权限白名单"里也有同样的片段，
-      //    那样会截到错误的位置，断言全部假阴性。必须连 req.method === 'POST' 一起锚。
-      const i = SV.indexOf("p === '/api/config' && req.method === 'POST'");
-      if (i < 0) { ok(false, '找不到 /api/config POST 处理块'); }
-      const body = SVC.slice(i, i + 3600);
-      ok(/return json\(res, \{ ok: false, error: '机器人地址格式不对/.test(body), '格式不对 → 返回 ok:false + 原因');
-      ok(/现有通道未被改动/.test(body), '体检没过 → 明确说"现有通道未被改动"');
-      ok(/if \(fv === ''\)[\s\S]{0,80}feishuWebhook = ''/.test(body), '显式传空串 → 停用（且有门可出）');
-      // 别去断言"注释里写了啥"——注释不是行为。真正要保证的是【执行顺序】：
-      // 体检 → 失败立即返回 → 成功才落盘。顺序一颠倒就会出现"体检没过却照样换了地址"。
-      const iProbe = body.indexOf('await feishuProbe(');
-      const iRet = body.indexOf('现有通道未被改动');
-      // ⛔ 2026-10-06 改：地址不再直接写进 S.config，而是先攒进 _pending（先算后写），
-      //    全批体检通过后由 `for (const k of Object.keys(_pending)) S.config[k] = ...` 统一落地。
-      //    所以"顺序不可颠倒"现在要验的是：体检在写 _pending 之前，且统一落地在体检之后。
-      const iSet = body.indexOf('_pending.feishuWebhook = fv;', iProbe);
-      // ⛔ 统一落地那句在路由尾部，3600 字符的窗口够不着；
-      //    别把 body 整体拉长（会把别处的同类片段框进来），单独按语义边界（下一个路由）切一段。
-      const _jNxt = SVC.indexOf("if (p === '/api/", i + 20);
-      const bodyFull = SVC.slice(i, _jNxt > i ? _jNxt : SVC.length);
-      const iApply = bodyFull.indexOf('for (const k of Object.keys(_pending)) S.config[k]');
-      ok(iProbe > 0, '保存新地址前会先体检');
-      ok(iRet > iProbe, '体检失败的信息紧跟体检之后');
-      ok(iSet > iRet, '只有体检通过后才会写地址（顺序不可颠倒）', 'probe@' + iProbe + ' ret@' + iRet + ' set@' + iSet);
-      ok(iApply > iSet && iApply > iRet, '⛔ 地址先攒进 _pending，最后统一落 S.config（不再先写内存后体检）',
-        'set@' + iSet + ' apply@' + iApply);
-      ok(!/S\.config\.feishuWebhook\s*=/.test(body), '⛔ 活代码里不再直接给 S.config.feishuWebhook 赋值');
-      // 反向：不许再出现"既不匹配又不报错"的静默分支
-      const silent = /feishuWebhook = fv;\s*\}\s*else if \(fv === ''\)[\s\S]{0,40}\}\s*$/m.test(body);
-      ok(!silent, '没有残留"不匹配就什么都不做"的静默分支');
+      const {change} = require('./src/server/feishu-settings');
+      const config={feishuWebhook:FULL};
+      let revision=0,accepted=false,writeCount=0;
+      const deps={config,env:{},authorized:()=>true,binding:()=>'fixture',verifyIdentity(){},revision:()=>revision,
+        probe:async()=>({ok:accepted,status:accepted?'accepted':'rejected'}),invalidateOtp(){},
+        commit:patch=>{writeCount++;Object.assign(config,patch);return {revision:++revision};}};
+      const save=webhook=>change({action:'save',channel:'public',webhook,expectedRevision:revision},deps);
+      const replacement=FULL.replace(/1$/,'2');
+      try { await save('invalid'); ok(false,'格式错误需要拒绝'); } catch(e){ok(e.code==='INVALID_FEISHU_CREDENTIALS','格式错误明确报错');}
+      try { await save(replacement); ok(false,'体检失败需要拒绝'); } catch(e){ok(e.code==='FEISHU_PROBE_FAILED','飞书拒绝有专门的回执');}
+      ok(config.feishuWebhook===FULL && writeCount===0,'未获网关受理时原通道继续工作');
+      accepted=true;
+      const result=await save(replacement);
+      ok(config.feishuWebhook===replacement && result.public.configured && writeCount===1,'验证后只提交一次新地址');
+      ok(!JSON.stringify(result).includes(replacement),'成功回执仅显示掩码');
+      await change({action:'disable',channel:'public',expectedRevision:revision},deps);
+      ok(config.feishuWebhook==='','明确停用只关闭所选通道');
     }
     ok(/p === '\/api\/feishu\/probe'/.test(SV), '有独立的体检接口 /api/feishu/probe');
     {
@@ -145,12 +132,12 @@ if (api) {
       const _jNxt2 = SV.indexOf("if (p === '/api/", i + 20);
       const body = SV.slice(i, _jNxt2 > i ? _jNxt2 : SV.length);
       ok(/feishuProbe\(/.test(body), '自检走真实回包路径');
-      ok(/ok: !!r\.ok/.test(body), '返回值的 ok 来自飞书回包而非硬编码 true');
+      ok(/ok:\s*!!r\.ok/.test(body), '返回值的 ok 来自飞书回包而非硬编码 true');
       ok(/feishuErrTip\(r\.msg\)/.test(body), '失败时带上人话提示');
       // ⛔ 2026-10-28 改钉：自检改「私密优先」后流水标题分成三态
       //    （✅ 已送达(私密) / ✅ 已送达 / ❌ 发送失败），旧正则只认 `r.ok ? '✅ 已送达'`
       //    精确开头 → 假红。判据钉语义：成败都写流水，且如实记下体检的是哪条通道。
-      ok(/pushLog\([^)]*✅ 已送达/.test(body) && /❌ 发送失败/.test(body),
+      ok(/pushLog\([^)]*网关已受理/.test(body) && /❌ 发送失败/.test(body),
         '无论成败都记进推送流水（排障有据）');
       ok(/\{\s*channel: _ch/.test(body), '流水里记明体检的是哪条通道（私密/公开不混）');
     }
@@ -167,7 +154,7 @@ if (api) {
     sec('⑦ 版本号一致 + 行尾');
     {
       const a = (SV.match(/APP_VER = '([^']+)'/) || [])[1];
-      const b = (HTML.match(/APP_VER = '([^']+)'/) || [])[1];
+      const b = (fs.readFileSync('public/nova/index.html','utf8').match(/name="application-version" content="([^"]+)"/) || [])[1];
       ok(a && a === b, '前后端 APP_VER 一致', a + ' / ' + b);
       ok((SV.match(/\r/g) || []).length === 0, 'server.js 无 CR');
       ok((HTML.match(/\r/g) || []).length === 0, 'index.html 无 CR');

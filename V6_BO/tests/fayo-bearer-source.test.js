@@ -14,7 +14,8 @@ test('new native client keeps Bearer identity across status, holdings, native so
   const invalid=await server.request('/api/source','POST',{file,content:'export const = invalid;'});
   assert.equal(invalid.body.ok,false);assert.match(invalid.body.error,/语法/);assert.equal(fs.readFileSync(target,'utf8'),before,'invalid ESM never replaces the running source');
   const exported=await server.request('/api/source-all');assert.equal(exported.body.ok,true);assert.match(exported.body.source,/source: public\/nova\/app\.js/);assert.match(exported.body.source,/source: public\/nova\/market-evidence\.js/);
-  const setView=await server.request('/api/lock/change','POST',{role:'view',newPassword:'fayo-isolated-view-password'});assert.equal(setView.body.ok,true,'Bearer editor can configure viewer access');
+  assert.equal((await server.request('/api/lock/change','POST',{role:'view',newPassword:'fayo-isolated-view-password'})).body.ok,false,'sensitive change rechecks identity');
+  const setView=await server.request('/api/lock/change','POST',{role:'view',password:server.password,newPassword:'fayo-isolated-view-password'});assert.equal(setView.body.ok,true,'Bearer editor can configure viewer access');
   const login=(await server.request('/api/lock/unlock','POST',{role:'view',password:'fayo-isolated-view-password',fp:'fayo-source-viewer',name:'source-viewer'},'')).body;
   assert.equal(login.pending,true);assert.equal((await server.request('/api/lock/pending-approve','POST',{req:login.req,allow:true})).body.ok,true);
   const token=(await server.request('/api/lock/pending-status?req='+login.req,'GET',null,'')).body.token;assert.ok(token);

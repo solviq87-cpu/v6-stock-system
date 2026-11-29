@@ -1,21 +1,50 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
-const start = src.indexOf("if (p === '/api/lock/forgot'");
-const end = src.indexOf("if (p === '/api/lock/verify-code'", start);
-const forgot = src.slice(start, end);
-test('forgot-password requires SMS or private Feishu readiness instead of public or email', () => {
-  assert.ok(start >= 0 && end > start);
-  assert.match(forgot, /if \(!smsGateway.ready && !feishuSecReady\(\)/);
-  assert.doesNotMatch(forgot, /if \(!feishuReady\(\) && !mailReady\(\)\)/);
+const { routeFixture } = require('./helpers/private-otp');
+
+test('forgot-password requires the private Feishu primary; admission returns no code', () => {
+  for (const config of [{primary:false},{privateId:''}]) {
+    const h=routeFixture(config);
+    const r=h.client().request('forgot',{phone:h.state.phone});
+    assert.equal(r.ok,false); assert.equal(r.code,'OTP_CHANNEL_UNAVAILABLE'); assert.equal(h.outbox.length,0);
+  }
 });
-test('OTP dispatch is not falsely reported as confirmed delivery', () => {
-  assert.match(forgot, /尚未确认送达/);
-  assert.doesNotMatch(forgot, /验证码已推送到绑定手机/);
+test('the response distinguishes dispatch from confirmed delivery', () => {
+  const h=routeFixture(), client=h.client();
+  const r=client.request('forgot',{phone:h.state.phone});
+  assert.equal(r.deliveryChannel,'private-feishu'); assert.equal(r.deliveryStatus,'pending');
+  assert.equal(Object.values(r).includes(h.outbox[0].code),false);
 });
-test('local OTP echo is gated behind explicit replica-only development setting', () => {
-  assert.match(forgot, /QD_ALLOW_LOCAL_DEV_OTP === '1' && isReplica\(\) && isLocalReq\(req\)/);
+test('replica and localhost requests never receive an OTP echo', () => {
+  const h=routeFixture({primary:false});
+  const r=h.client({ip:'127.0.0.1'}).request('forgot',{phone:h.state.phone});
+  assert.equal(r.ok,false); assert.equal(r.devCode,undefined); assert.equal(h.outbox.length,0);
+});
+test('new-device OTP requires a bound identity and binds the challenge to the requested device', () => {
+  const h=routeFixture(), client=h.client(), body={purpose:'new-device',fp:'fixture-device'};
+  assert.equal(client.request('forgot',body).ok,false);
+  const {ticket}=client.request('forgot',{...body,password:h.state.password});
+  assert.ok(ticket);
+  const proof={ticket,code:h.outbox[0].code,...body};
+  assert.equal(client.request('verify-code',{...proof,fp:'another-device'}).ok,false);
+  const result=client.request('verify-code',proof);
+  assert.equal(result.ok,true); assert.equal(result.resetToken,undefined);
+  assert.equal(client.consume(result,'reset-password'),false);
+  assert.equal(client.consume(result,'new-device','fixture-device'),true);
+});
+test('sensitive-setting OTP without a recovery phone requires an authorized editor session', () => {
+  const h=routeFixture({phone:''}), anon=h.client(), editor=h.client({token:'editor'});
+  assert.equal(anon.request('forgot',{purpose:'bind-phone'}).ok,false);
+  const r=editor.request('forgot',{purpose:'bind-phone'});
+  assert.equal(r.ok,true);
+  assert.equal(anon.request('forgot',{}).ok,false);
+});
+test('a valid unredeemed device code permits challenge dispatch without prematurely consuming the code', () => {
+  const authCodes = new Map([['123456',{exp:Date.now()+60000}],['654321',{exp:Date.now()-1}]]);
+  const h=routeFixture({authCodes}), client=h.client(), body={purpose:'new-device',fp:'fixture-device'};
+  assert.equal(client.request('forgot',{...body,authCode:'654321'}).ok,false);
+  assert.equal(client.request('forgot',{...body,authCode:'123456'}).ok,true);
+  assert.equal(authCodes.has('123456'),true);
+  assert.equal(h.outbox.length,1);
 });

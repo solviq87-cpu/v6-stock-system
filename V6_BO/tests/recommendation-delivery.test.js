@@ -13,7 +13,7 @@ function engine(){
   redactSecrets:x=>x,extractStockCodes:()=>['000001'],inManualPush:()=>false,isReplica:()=>false,inQuietHours:()=>false,
   todayStr:()=>new Clock().toISOString().slice(0,10),_govCfg:key=>key==='pushDailyMsgs'?1:0,
   quietWindow:()=>({}),_hhmm:(_value,defaultValue)=>defaultValue,
-  sseSendEdit(){},sseSend(){},privReady:()=>true,feishuSecId:()=> 'send-mock',feishuSecMask:()=> 'send-mock',
+  sseSendEdit(){},sseSend(){},privReady:()=>true,feishuChannel:()=>({secret:'',revision:0}), feishuSecId:()=> 'send-mock',feishuSecMask:()=> 'send-mock',
   feishuProbe:async(_id,_secret,text)=>{sends.push(text);return {ok:true};},pushLog:(...args)=>logs.push(args),_pushLast:{},
   govReleaseAll:list=>releases.push(...list),modDayRelease:mod=>releases.push(mod),
   INTRADAY:{buf:new Map(),parts:[],firstAt:at,lastSent:0},INTRADAY_MAX_ITEMS:4,ALERT_RANK:{},alertScore:()=>1,

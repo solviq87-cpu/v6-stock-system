@@ -52,7 +52,7 @@ console.log('\n【② 反证：不落盘 = 重启丢调参】');
 // ---------- ③ 落盘失败不许静默 ----------
 console.log('\n【③ saveCfg 失败要留痕】');
 ok('saveCfg 定义存在', /const saveCfg = \(\) =>/.test(SRC));
-ok('saveCfg 失败走 _diskFail（不静默返回 true）', /atomicWrite\(CFG_FILE[^)]*\).*_diskFail/.test(SRC) || /return _o \? true : _diskFail/.test(SRC));
+ok('saveCfg 失败走 _diskFail', /const saveCfg = \(\) => \{[\s\S]{0,450}userConfigStore\.persist\(S.config\);[\s\S]{0,150}catch \{ return _diskFail/.test(SRC));
 
 // ---------- ④ 自动调参的值不越界（写入端钳制） ----------
 console.log('\n【④ 自动调参写进去的值都在 CFG_RANGE 内】');

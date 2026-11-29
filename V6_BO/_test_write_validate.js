@@ -33,7 +33,7 @@ function ok(name, cond, detail) {
 }
 function group(t) { console.log('\n── ' + t + ' ──'); }
 
-const I_CFG = SV.indexOf("if (p === '/api/config'");
+const I_CFG = SV.indexOf("if (p === '/api/config' && req.method === 'POST')");
 // ⛔ 别写死字符窗口（本项目已踩过 5 次）：往上加几行就把 saveCfg() 挤出窗口 → 假红。
 //    改成语义边界：截到**下一个路由分支**为止。
 const _I_NEXT = SV.indexOf("if (p === '/api/", I_CFG + 20);
@@ -47,37 +47,25 @@ group('[1] /api/config：先算后写（校验通过之前不许碰 S.config）'
   ok('/api/config 路由存在', I_CFG > 0);
   ok('路由窗口按语义边界切出（不能退化成整份文件）', CFG_BODY.length > 1000 && CFG_BODY.length < 40000,
     'len=' + CFG_BODY.length);
-  ok('窗口内确实含落盘语句 saveCfg()', CFG_BODY.includes('saveCfg()'));
-  ok('引入 _pending 暂存本批改动', /const _pending = \{\};/.test(CFG_BODY));
-  ok('飞书地址写进 _pending 而不是 S.config', /_pending\.feishuWebhook = fv;/.test(CFG_BODY));
-  ok('飞书密钥写进 _pending', /_pending\.feishuSecret = c\.feishuSecret\.trim\(\);/.test(CFG_BODY));
-  ok('私密通道地址写进 _pending', /_pending\.feishuSecWebhook = sv;/.test(CFG_BODY));
-  ok('私密通道密钥写进 _pending', /_pending\.feishuSecSecret = c\.feishuSecSecret\.trim\(\);/.test(CFG_BODY));
-  ok('停用分支同样先写 _pending', /_pending\.feishuWebhook = '';/.test(CFG_BODY) && /_pending\.feishuSecWebhook = '';/.test(CFG_BODY));
-  ok('统一落内存的语句在 saveCfg() 之前', (() => {
-    const iApply = CFG_BODY.indexOf('for (const k of Object.keys(_pending)) S.config[k]');
-    const iSave = CFG_BODY.indexOf('saveCfg()');
-    return iApply > 0 && iSave > iApply;
-  })());
-  ok('先体检后落盘：越界 return 出现在落内存语句之前', (() => {
-    const iRet = CFG_BODY.indexOf('if (_bad.length)');
-    const iApply = CFG_BODY.indexOf('for (const k of Object.keys(_pending)) S.config[k]');
-    return iRet > 0 && iApply > iRet;
-  })());
+  const commit=CFG_BODY.indexOf('commitUserConfig(patch,');
+  ok('校验数值与开关后提交一次',commit>CFG_BODY.indexOf('if (_bad.length)') && commit>CFG_BODY.indexOf('if (_badSet.length)') &&
+    CFG_BODY.includes('cfgRangeErrors(_cfgIn)') && CFG_BODY.includes('cfgSetErrors(_setIn)'));
+  ok('检查未知字段与版本前不会落盘',CFG_BODY.includes('!supported.has(k)') && CFG_BODY.includes('c.expectedRevision !== editorConfigRevision()') &&
+    CFG_BODY.indexOf('!supported.has(k)')<commit && CFG_BODY.indexOf('c.expectedRevision !== editorConfigRevision()')<commit);
+  ok('历史飞书四项及停用均交同一通道校验后提交',CFG_BODY.includes('feishuWebhook') && CFG_BODY.includes('feishuSecret') &&
+    CFG_BODY.includes('feishuSecWebhook') && CFG_BODY.includes('feishuSecSecret') && CFG_BODY.includes("'disable' : 'save'") &&
+    CFG_BODY.includes('return handleFeishuSettings('));
 }
-
-group('[2] 反证：整段里「S.config.X = 」只能出现在体检之后（前面一律走 _pending）');
+group('[2] 成功落盘之前，内存配置保留原值');
 {
-  const iApply = CFG_BODY.indexOf('for (const k of Object.keys(_pending)) S.config[k]');
-  ok('落内存锚点存在', iApply > 0);
-  const before = CFG_BODY.slice(0, iApply);
-  // 体检之后、落内存之前允许出现的只有 _cfgIn 那一行（以及 qqMail 合并，它也在体检后）
-  const stray = [...before.matchAll(/S\.config\.(feishuWebhook|feishuSecret|feishuSecWebhook|feishuSecSecret)\s*=/g)];
-  ok('⚠️ 体检通过之前没有任何一处直接改飞书配置（旧写法就是这里的 bug）',
-    stray.length === 0, stray.map(m => m[0]).join(' | '));
-  // 数值键只允许在体检后落
-  const strayNum = [...before.matchAll(/S\.config\[k\] = Number\(/g)];
-  ok('数值键同样只在体检后落内存', strayNum.length === 0, String(strayNum.length));
+  const commit=SV.match(/function commitUserConfig\(patch,[\s\S]*?^}/m)[0], cfg={old:true};
+  const apply=require('node:vm').runInNewContext('('+commit+')',{S:{config:cfg},userConfigStore:{persist(){throw Error('disk-failure');}}});
+  let failed=false;
+  try {apply({old:false,feishuWebhook:'replacement',feishuSecret:'replacement',
+    feishuSecWebhook:'replacement',feishuSecSecret:'replacement'},{expectedRevision:0});}catch{failed=true;}
+  ok('磁盘异常保留四个通道字段及其他设置',failed && JSON.stringify(cfg)==='{"old":true}');
+  ok('读回后才将新配置应用到内存',commit.indexOf('userConfigStore.persist(')>=0 &&
+    commit.indexOf('Object.assign(S.config,')>commit.indexOf('userConfigStore.persist('));
 }
 
 group('[3] 把 CFG_RANGE + 校验函数抽出来真跑：0 / 越界 / 空串 各自的判定');

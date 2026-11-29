@@ -17,7 +17,7 @@ import zipfile
 SOURCE_DIRS = {'src', 'scripts', 'strategies', 'public', 'config', 'tools', 'third_party'}
 SOURCE_FILES = {'package.json', 'package-lock.json', 'themeMap.json',
                 'requirements-research-sources.txt', 'requirements-six-photo-sources.txt'}
-PRIVATE_PARTS = {'data', 'durable', '.git', 'node_modules', '__pycache__', '.kline_cache', '.workbuddy'}
+PRIVATE_PARTS = {'.fayo-owner-recovery', 'data', 'durable', '.git', 'node_modules', '__pycache__', '.kline_cache', '.workbuddy'}
 PRIVATE_FILES = {'config.json', 'access.json', 'holdings.json', 'paper.json', 'pushlog.json',
                  'stats.json', 'changes_state.json', '.holdings_ops.json'}
 SUFFIXES = {'.sh', '.js', '.ps1', '.cmd', '.md', '.json'}
@@ -39,7 +39,7 @@ def selected(value):
     p = safe_path(value)
     if any(part.casefold() in PRIVATE_PARTS for part in p.parts) or p.name.casefold() in PRIVATE_FILES:
         return False
-    if p.name.startswith('.env') or p.suffix.lower() in {'.pem', '.key', '.pfx', '.p12', '.zip'}:
+    if p.name.startswith(('.env', '.config.json-', '.access.json-', 'config.json.', 'access.json.')) or p.suffix.lower() in {'.pem', '.key', '.pfx', '.p12', '.zip'}:
         return False
     if len(p.parts) == 1:
         # Several required modules (including durable push log code) begin with _.

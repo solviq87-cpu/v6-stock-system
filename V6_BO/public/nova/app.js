@@ -1,6 +1,7 @@
+import {PRODUCT_GROUPS,visibleProductRows,activeProduct} from './product-workspaces.mjs';
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
-import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel} from './ui.js';
+import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge} from './ui.js';
 import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller} from './client.js';
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
@@ -75,7 +76,7 @@ const ALIASES={
  '/reference-dashboard.html':['pulse','sectors']
 };
 const LEGACY_ANCHORS={holdSec1:['assets','holdings'],holdSec2:['assets','holdings'],'v6-paper':['assets','paper'],'v6-market':['pulse','sectors'],'v6-stock':['opportunities','quant'],'v6-news':['inbox','all'],'v6-plan':['pulse','plans'],'v6-review':['pulse','review'],'v6-strategy':['lab','strategies'],'v6-release':['settings','release'],'workspace-settings':['settings','preferences'],researchWorkspace:['lab','records'],decisionWorkspace:['lab','desk'],newsEvidence:['lab','evidence'],stockCapture:['lab','sources'],linkedIntelligence:['lab','memory'],completeHeading:['lab','backtest'],learningWorkbench:['lab','learning']};
-let authInfo=null,state=null,role=null,route={view:'pulse',sub:'overview'},selectedStock=(/^\d{6}$/.test(new URLSearchParams(location.search).get('symbol')||'')?new URLSearchParams(location.search).get('symbol'):''),frame=null,main=null,workspaceNav=null,connection=null,snapshot=null,toast=null,drawer=null,routeController=null,sessionController=null,refreshBusy=false,refreshWanted=false,online=true,lastRead=0,poll=null,searchController=null,gateGeneration=0;
+let authInfo=null,state=null,role=null,route={view:'pulse',sub:'overview'},selectedStock=(/^\d{6}$/.test(new URLSearchParams(location.search).get('symbol')||'')?new URLSearchParams(location.search).get('symbol'):''),frame=null,main=null,workspaceNav=null,connection=null,snapshot=null,toast=null,drawer=null,routeController=null,sessionController=null,refreshBusy=false,refreshWanted=false,online=true,lastRead=0,poll=null,searchController=null,gateGeneration=0,gateController=null;
 const poolCache=new Map(),listeners=new Set();
 const decisionPools={},decisionListeners=new Set(),viewMemories=new Map();
 let decisionSelection=null,decisionOrigin='pulse/overview',activeViewKey='';
@@ -97,10 +98,22 @@ function parseRoute() {
  if(LEGACY_ANCHORS[hash])return {view:LEGACY_ANCHORS[hash][0],sub:LEGACY_ANCHORS[hash][1]};
  const alias=ALIASES[location.pathname]||['pulse','overview'];return {view:alias[0],sub:alias[1]};
 }
+function pendingSettings(){
+ return !!role&&!!main?.querySelector('[data-setting-form][data-dirty="true"]');
+}
+function leaveSettings(){
+ return !pendingSettings()||window.confirm('设置尚未保存，放弃修改并离开？');
+}
+let approvedHashUrl='';
+function changeHash(hash){
+ const url=new URL(hash,location.href);
+ if(url.href===location.href||!leaveSettings())return;
+ approvedHashUrl=url.href;
+ location.hash=url.hash;
+}
 function navigate(view,sub='') {
  const target='#/'+view+(sub?'/'+sub:'');
- if(location.hash===target)return;
- location.hash=target;
+ changeHash(target);
 }
 function findStock(code) {
  const candidates=[...rowsFrom(state?.dashboard?.rows),...rowsFrom(state?.pool),...rowsFrom(state?.trendPool),...rowsFrom(state?.ztPool),...rowsFrom(state?.ztReviewPool),...[...poolCache.values()].flatMap(value=>rowsFrom(value.items||value))];
@@ -201,6 +214,57 @@ function revealCurrentTab(nav) {
  if(item.left<left)nav.scrollLeft+=item.left-left-4;
  else if(item.right>right)nav.scrollLeft+=item.right-right+4;
 }
+let productBar=null, favoriteButton=null;
+const recentWorkspaces=[];
+let favorites=[];
+let favoritesRevision=null;
+function rememberProduct(key){
+ const i=recentWorkspaces.indexOf(key);
+ if(i>=0)recentWorkspaces.splice(i,1);
+ recentWorkspaces.unshift(key);
+ if(recentWorkspaces.length>6)recentWorkspaces.pop();
+}
+async function readFavoriteWorkspaces(signal){
+ const value=await api('/api/config',{signal});
+ if(signal.aborted || role!=='edit')return;
+ favorites=Array.isArray(value.favoriteWorkspaces)?value.favoriteWorkspaces:[];
+ favoritesRevision=value.revision;
+ paintFavorite();
+}
+function paintFavorite(){
+ if(!favoriteButton || !role)return;
+ const [id]=activeProduct(route.view,route.sub||'overview');
+ const selected=favorites.includes(id);
+ favoriteButton.textContent=selected?'已收藏':'收藏工作区';
+ favoriteButton.setAttribute('aria-pressed',String(selected));
+}
+async function toggleFavorite(){
+ if(role!=='edit' || favoriteButton.disabled)return;
+ const signal=sessionController.signal;
+ const [id]=activeProduct(route.view,route.sub||'overview');
+ const control=favoriteButton;
+ control.disabled=true;
+ try{
+  if(favoritesRevision===null)await readFavoriteWorkspaces(signal);
+  if(signal.aborted || role!=='edit')return;
+  const next=favorites.includes(id)?favorites.filter(key=>key!==id):[...favorites,id];
+  await api('/api/config',{method:'POST',body:{favoriteWorkspaces:next,expectedRevision:favoritesRevision},signal});
+  await readFavoriteWorkspaces(signal);
+  if(!signal.aborted)notify('工作区收藏已保存');
+ }catch(error){
+  if(!signal.aborted){notify(error.message,'error');favoritesRevision=null;}
+ }finally{control.disabled=false;}
+}
+function productNav(){
+ const nav=h('nav',{class:'fy-product-nav','aria-label':'投资决策工作区'});
+ for(const [group,items] of PRODUCT_GROUPS){
+  const permitted=items.filter(item=>!item[5]||item[5]===role);
+  if(!permitted.length)continue;
+  nav.append(h('div',{class:'fy-product-group'},group),...permitted.map(([id,name,view,sub,glyph])=>
+   h('a',{href:'#/'+view+'/'+sub,'data-product':id},icon(glyph),h('span',{},name))));
+ }
+ return nav;
+}
 function createFrame() {
  quoteTrail.clear();
  const brand=h('a',{class:'fy-brand',href:'#/pulse/overview','aria-label':'绯曜 FAYO 首页'},h('img',{src:'/nova/mark.svg',width:'40',height:'40',alt:''}),h('span',{},h('strong',{},'绯曜 FAYO'),h('small',{},'投资研究空间')));
@@ -222,6 +286,13 @@ function createFrame() {
  const identity=button(icon('user'),openIdentity,'quiet');identity.setAttribute('aria-label','账户与授权');identity.setAttribute('title',role==='edit'?'管理者':'观察者');
  const actions=h('div',{class:'fy-actions'},search,refreshButton,inbox,identity);
  const header=h('header',{class:'fy-header'},brand,referenceTop,nav,actions);
+ const sidebar=h('aside',{class:'fy-product-sidebar'},h('a',{class:'fy-product-brand',href:'#/pulse/overview','aria-label':'绯曜首页'},h('i',{'aria-hidden':'true'}),h('b',{},'FAYO'),h('span',{},'绯曜')),productNav(),h('div',{class:'fy-product-version'},'终端版本',h('code',{},authInfo?.appVer||'待核验')));
+ productBar=h('div',{class:'fy-product-title'});
+ favoriteButton=role==='edit'?button('收藏工作区',toggleFavorite,'quiet'):null;
+ const workspaceTitle=h('div',{class:'fy-workspace-heading'},productBar,favoriteButton);
+ // The compact dock uses the same role-filtered destinations as the desktop.
+ const quick=visibleProductRows(role).filter(([id])=>['home','market','picks',role==='edit'?'portfolio':'notice'].includes(id));
+ dock.replaceChildren(...quick.map(([id,label,view,sub,glyph])=>h('button',{type:'button','data-product':id,onClick:()=>navigate(view,sub)},icon(glyph),h('span',{},({home:'首页',market:'行情',picks:'选股',portfolio:'资产',notice:'资讯'})[id]))),h('button',{type:'button',onClick:openSearch},icon('settings'),h('span',{},'全部')));
  const businessNav=h('nav',{class:'fy-business-nav','aria-label':'V6 原业务功能导航'},BUSINESS_NAV.map(([label,view,sub])=>
   h('button',{type:'button','data-business-view':view,'data-business-sub':sub,onClick:()=>navigate(view,sub)},
    icon(({pulse:'pulse',opportunities:'spark',lab:'lab',inbox:'bell',assets:'assets',settings:'settings'})[view]),h('span',{},label))));
@@ -232,8 +303,9 @@ function createFrame() {
   href:'https://github.com/solviq87-cpu/v6-stock-system/blob/dev/DEPLOYMENT.md',target:'_blank',rel:'noopener noreferrer'},'部署交接文档'):null;
  const meta=h('div',{class:deploymentGuide?'fy-connection-bar fy-has-deployment-guide':'fy-connection-bar'},
   h('span',{class:'fy-connection-caption'},'你的投资研究空间'),deploymentGuide,connection);
- frame=h('div',{class:'fayo-app fy-reference-shell'},h('a',{class:'fy-skip',href:'#fayo-content'},'跳转到主要内容'),header,businessNav,meta,snapshot,workspaceNav,main,dock);
+ frame=h('div',{class:'fayo-app fy-reference-shell fy-product-shell'},h('a',{class:'fy-skip',href:'#fayo-content'},'跳转到主要内容'),sidebar,header,businessNav,meta,snapshot,workspaceTitle,workspaceNav,main,dock);
  root.replaceChildren(frame);
+ if(role==='edit')void readFavoriteWorkspaces(sessionController.signal).catch(()=>{});
  let previousWidth=window.innerWidth;
  window.addEventListener('resize',()=>{
   if(window.innerWidth===previousWidth)return;
@@ -254,6 +326,13 @@ async function renderRoute() {
  const sub=route.sub||({opportunities:'ranked',assets:'overview',inbox:'all',settings:'preferences'}[route.view]||'');
  const workspace=workspaceFor(route.view,sub);
  frame.dataset.workspace=workspace;
+ const [productId,productTitle]=activeProduct(route.view,sub||'overview');
+ rememberProduct(productId);
+ productBar.replaceChildren(h('small',{},PRODUCT_GROUPS.find(([,items])=>items.some(([id])=>id===productId))?.[0]||'决策终端'),h('h1',{},productTitle));
+ paintFavorite();
+ for(const link of frame.querySelectorAll('[data-product]')){
+  if(link.dataset.product===productId)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+ }
  frame.querySelectorAll('.fy-nav [data-fy-route]').forEach(node=>{const active=node.dataset.fyRoute===route.view&&(!node.dataset.fySub||node.dataset.fySub===route.sub);node.dataset.current=String(active);if(active)node.setAttribute('aria-current','page');else node.removeAttribute('aria-current');});
  frame.querySelectorAll('[data-business-view]').forEach(node=>{
   const active=route.view===node.dataset.businessView&&route.sub===node.dataset.businessSub;
@@ -280,12 +359,24 @@ async function renderRoute() {
  }
  revealCurrentTab(frame.querySelector('.fy-reference-topnav'));
  revealCurrentTab(workspaceNav);
- document.title='绯曜 FAYO · 投资研究空间';
+ document.title=productTitle+' · 绯曜 FAYO';
  window.scrollTo({top:0,behavior:'instant'});
  try {
   if(route.view==='pulse'&&(!route.sub||route.sub==='overview'))main.replaceChildren(renderTerminalOverview(ctx));
   else if(route.view==='pulse'&&route.sub==='review')main.replaceChildren(renderReferenceReview(ctx));
   else if(route.view==='pulse'&&route.sub==='review-details')main.replaceChildren(renderDailyReview(ctx));
+  else if(route.view==='pulse'&&['etf','events'].includes(sub)){
+   const {renderCapitalPolicy}=await import('./capital-policy-workspaces.mjs');
+   const content=await renderCapitalPolicy(route,ctx);
+   if(!controller.signal.aborted)main.replaceChildren(content);
+  }
+  else if(route.view==='pulse'&&['stock','chart'].includes(sub)){
+   const choices=h('section',{class:'fy-panel fy-product-stock'},h('h2',{},selectedStock?'当前证券 · '+selectedStock:'选择要研究的证券'),
+    note(selectedStock?'打开证券详情可核对报价时点、图表、策略依据与风险。':'按名称或代码查找，或从候选、持仓和事件直接进入证券详情。'),
+    button('查找证券',openSearch,'primary'));
+   if(selectedStock)choices.append(button('打开当前证券图表',event=>selectStock(selectedStock,decisionSelection?.code===selectedStock?decisionSelection.row:findStock(selectedStock),event.currentTarget)));
+   main.replaceChildren(choices);
+  }
   else if(route.view==='pulse')main.replaceChildren(renderPulse(route,ctx));
   else if(route.view==='opportunities')main.replaceChildren(renderOpportunities(route,ctx));
   else {
@@ -337,11 +428,12 @@ async function refreshAutomatically() {
  }finally{fastBusy=false;}
 }
 function logout(message='') {
+ favorites=[];favoritesRevision=null;recentWorkspaces.length=0;
  decisionSelection=null;decisionPayload=null;decisionPending=null;decisionReadAt=0;decisionDataListeners.clear();decisionListeners.clear();viewMemories.clear();activeViewKey='';for(const key of Object.keys(decisionPools))delete decisionPools[key];
  gateGeneration++;role=null;state=null;refreshWanted=false;lastRead=0;fastFrame=null;fastReadAt=0;quoteTrail.clear();poolCache.clear();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
 }
 async function enter(nextRole) {
- gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();const controller=sessionController;createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
+ gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();const controller=sessionController;createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
  let followups=0;
  const pending=()=>state?.closeSession&&['scheduled','searching','partial'].includes(state.marketRecovery?.phase)&&state.marketRecovery?.closeWatch?.day!==state.closeSession.day;
  poll=createSnapshotPoller({signal:controller.signal,
@@ -370,42 +462,113 @@ async function subscribeChanges(controller) {
 
 function showGate(message='') {
  const turn=++gateGeneration;poll?.();poll=null;role=null;
- const password=h('input',{type:'password',name:'password',autocomplete:'current-password',placeholder:'输入现有访问口令',required:true,maxlength:128}),name=h('input',{name:'device-name',autocomplete:'off',placeholder:'例如：我的手机',maxlength:80,value:'绯曜研究设备'}),mode=h('select',{'aria-label':'登录身份'},h('option',{value:'auto'},'自动识别身份'),h('option',{value:'edit'},'开发者'),h('option',{value:'view'},'只读观察者'));
- const status=note(message||'账户与历史继续使用原有服务，访问授权由服务端确认。');
- const submit=h('button',{type:'submit',class:'fy-button primary'},authInfo?.hasPassword===false?'创建口令并进入绯曜':'进入绯曜');
- const form=h('form',{class:'fy-gate-form',onSubmit:async event=>{
-  event.preventDefault();submit.disabled=true;status.textContent='正在验证…';
-  try {
-   const settingUp=authInfo?.hasPassword===false;
-   const result=await api(settingUp?'/api/lock/setup':'/api/lock/unlock',{method:'POST',body:settingUp?{password:password.value,role:'edit'}:{password:password.value,role:mode.value,fp:deviceId(),name:name.value||'绯曜设备'}});
-   if(turn!==gateGeneration)return;
-   password.value='';
-   if(result.pending&&result.req){status.textContent='申请已提交，等待开发者批准此设备。';waitApproval(result.req,turn,status);return;}
+ gateController?.abort();gateController=new AbortController();
+ const signal=gateController.signal,active=()=>!signal.aborted&&turn===gateGeneration;
+ const fp=deviceId();
+ const settingUp=authInfo?.hasPassword===false;
+ const password=h('input',{type:'password',name:'password',autocomplete:settingUp?'new-password':'current-password',required:true,maxlength:200});
+ const setupToken=h('input',{type:'password',autocomplete:'off',maxlength:256});
+ const name=h('input',{name:'device-name',autocomplete:'off',placeholder:'例如：我的手机',maxlength:80,value:'绯曜研究设备'});
+ const mode=h('select',{'aria-label':'登录身份'},h('option',{value:'auto'},'自动识别身份'),h('option',{value:'edit'},'开发者'),h('option',{value:'view'},'只读观察者'));
+ const status=note(message||'身份与设备权限由当前服务器核验。');
+ const submit=formButton(settingUp?'创建口令并进入绯曜':'进入绯曜');
+ const code=h('input',{type:'password',inputmode:'numeric',autocomplete:'one-time-code',maxlength:6});
+ const newPassword=h('input',{type:'password',autocomplete:'new-password',minlength:4,maxlength:200,required:true});
+ const repeat=h('input',{type:'password',autocomplete:'new-password',minlength:4,maxlength:200,required:true});
+ const deviceOtp=privateChallenge({api,purpose:'new-device',context:()=>({fp,password:password.value,authCode:code.value}),signal});
+ deviceOtp.element.hidden=true;
+ const resetOtp=privateChallenge({api,purpose:'reset-password',signal});
+ const emergencyKey=h('input',{type:'password',autocomplete:'off',maxlength:256});
+ const emergency=h('details',{class:'fy-details'},h('summary',{},'部署方应急恢复'),
+   note('无法使用原口令及私密飞书时，可使用部署管理员在私有终端签发的一次性找回凭证。'),
+   field('一次性找回凭证',emergencyKey));
+ emergency.addEventListener('toggle',()=>{if(!emergency.open)emergencyKey.value='';});
+ let busy=false,approvalTurn=0;
+ const loginResult=async result=>{
+   if(!active())return;
+   if(result?.ok!==true)throw Error('服务端未确认本次身份');
+   if(result.pending&&result.req){const waiting=++approvalTurn;status.textContent='申请已提交，等待开发者批准此设备。';void waitApproval(result.req,()=>active()&&waiting===approvalTurn,status,signal,loginResult);return;}
    const token=result.deviceToken||result.token;
-   if(!token)throw Error('服务端没有签发可用授权');saveSession(token,result.role||'view');const auth=await api('/api/lock/status');if(!auth.role)throw Error('身份尚未确认');authInfo=auth;await enter(auth.role);
-  }catch(error){if(turn===gateGeneration){status.textContent=error.message;status.className='fy-note error';}}
-  finally{submit.disabled=false;}
- }},h('img',{src:'/nova/mark.svg',width:56,height:56,alt:''}),h('span',{class:'fy-eyebrow'},'FAYO / YOUR RESEARCH SPACE'),h('h1',{},'欢迎来到绯曜。'),h('p',{class:'fy-muted'},'从市场脉冲，到有据可循的判断。'),field('访问口令',password),field('这台设备的名称',name),field('身份',mode),submit,status);
- const code=h('input',{placeholder:'输入设备授权码',autocomplete:'one-time-code',maxlength:80});
- const codePanel=h('details',{class:'fy-details'},h('summary',{},'使用设备授权码'),field('授权码',code),button('兑换并登录',async()=>{try{const r=await api('/api/auth/redeem',{method:'POST',body:{code:code.value,name:name.value,fp:deviceId()}});code.value='';if(!r.token)throw Error('授权码尚未兑换成功');saveSession(r.token,r.role);const auth=await api('/api/lock/status');authInfo=auth;await enter(auth.role);}catch(error){status.textContent=error.message;status.className='fy-note error';}}));
- const phone=h('input',{type:'tel',placeholder:'已绑定手机号'}),otp=h('input',{autocomplete:'one-time-code',placeholder:'收到的验证码'}),newPassword=h('input',{type:'password',autocomplete:'new-password',placeholder:'新的开发者口令',minlength:8,maxlength:128});let ticket='',resetToken='';
- const recovery=h('details',{class:'fy-details'},h('summary',{},'找回访问口令'),field('已绑定手机号',phone),button('请求验证码',async()=>{try{const r=await api('/api/lock/forgot',{method:'POST',body:{phone:phone.value}});ticket=r.ticket||'';status.textContent=r.note||r.message||'请查看已配置的私密验证码通道';}catch(error){status.textContent=error.message;}}),field('验证码',otp),button('验证身份',async()=>{try{const r=await api('/api/lock/verify-code',{method:'POST',body:{ticket,code:otp.value}});resetToken=r.resetToken||'';status.textContent=resetToken?'身份已核验，可以设置新口令':'等待服务端核验';otp.value='';}catch(error){status.textContent=error.message;}}),field('新口令',newPassword),button('重设口令',async()=>{try{if(!resetToken)throw Error('请先完成验证码核验');const r=await api('/api/lock/reset-pwd',{method:'POST',body:{resetToken,newPassword:newPassword.value,fp:deviceId(),name:name.value}});newPassword.value='';resetToken='';status.textContent='口令已重设，请重新登录';if(r.token){saveSession(r.token,r.role||'edit');await enter('edit');}}catch(error){status.textContent=error.message;}}));
- form.append(codePanel,recovery);
- root.replaceChildren(h('main',{class:'fy-gate'},h('div',{class:'fy-gate-art'},h('img',{src:'/nova/mark.svg',width:88,height:88,alt:''}),h('strong',{},'绯曜'),h('span',{},'FAYO'),h('p',{},'市场 · 机会 · 证据 · 资产')),form));
+   if(!token)throw Error('服务端没有签发可用授权');
+   saveSession(token,result.role||'view');
+   const auth=await api('/api/lock/status',{signal});
+   if(!active())return;
+   if(!['view','edit'].includes(auth?.role)){saveSession('','');throw Error('身份尚未确认，请重新登录。');}
+   authInfo=auth;await enter(auth.role);
+ };
+ const withGate=async run=>{
+   if(busy||!active())return;
+   approvalTurn++;busy=true;submit.disabled=redeem.disabled=reset.disabled=true;
+   try{await run();}
+   catch(error){
+     if(active()){
+       if(error.body?.code==='OTP_REQUIRED'&&error.body?.purpose==='new-device'){
+         deviceOtp.element.hidden=false;
+         status.textContent='请完成本设备的私密飞书验证，再次提交登录。';
+       }else status.textContent=error.message||'请求失败';
+       status.className='fy-note error';
+     }
+   }finally{busy=false;if(active())submit.disabled=redeem.disabled=reset.disabled=false;}
+ };
+ const form=h('form',{onSubmit:event=>{
+   event.preventDefault();
+   void withGate(async()=>{
+     const grant=deviceOtp.take();
+     const body=settingUp?{password:password.value,role:'edit',...(setupToken.value?{setupToken:setupToken.value}:{})}:
+       {password:password.value,role:mode.value,fp,name:name.value||'绯曜设备',...(grant?{otpToken:grant}:{})};
+     status.textContent='正在验证…';
+     const r=await api(settingUp?'/api/lock/setup':'/api/lock/unlock',{method:'POST',body,signal});
+     if(!active())return;
+     password.value=setupToken.value='';await loginResult(r);
+   });
+ }},field('访问口令',password),settingUp&&field('初始化凭证（按部署要求填写）',setupToken),field('这台设备的名称',name),field('身份',mode),submit);
+ const redeem=button('兑换并登录',()=>withGate(async()=>{
+   if(!/^\d{6}$/.test(code.value))throw Error('请输入六位设备授权码');
+   const grant=deviceOtp.take();
+   const r=await api('/api/auth/redeem',{method:'POST',body:{code:code.value,name:name.value,fp,...(grant?{otpToken:grant}:{})},signal});
+   if(!active())return;
+   code.value='';await loginResult(r);
+ }));
+ const codePanel=h('details',{class:'fy-details'},h('summary',{},'使用设备授权码'),field('设备授权码',code),redeem);
+ const reset=button('重设口令',()=>withGate(async()=>{
+   if(!newPassword.reportValidity()||!repeat.reportValidity())return;
+   if(newPassword.value!==repeat.value)throw Error('两次输入的新口令不一致。');
+   const recoveryCode=emergency.open?emergencyKey.value.trim():'';
+   const resetToken=recoveryCode?'':resetOtp.take();
+   if(!resetToken&&!recoveryCode)throw Error('请先完成找回身份验证');
+   emergencyKey.value='';
+   const r=await api('/api/lock/reset-pwd',{method:'POST',body:{...(recoveryCode?{recoveryCode}:{resetToken}),newPassword:newPassword.value,fp,name:name.value},signal});
+   if(!active())return;
+   newPassword.value=repeat.value='';await loginResult(r);
+ }));
+ const recovery=h('details',{class:'fy-details'},h('summary',{},'找回访问口令'),resetOtp.element,emergency,field('新口令',newPassword),field('再次输入新口令',repeat),reset);
+ recovery.addEventListener('toggle',()=>{if(!recovery.open){resetOtp.clear();emergencyKey.value=newPassword.value=repeat.value='';}});
+ const content=h('section',{class:'fy-gate-form fy-stack'},h('img',{src:'/nova/mark.svg',width:56,height:56,alt:''}),h('h1',{},'欢迎来到绯曜。'),
+   form,status,deviceOtp.element,codePanel,recovery);
+ root.replaceChildren(h('main',{class:'fy-gate'},h('div',{class:'fy-gate-art'},h('img',{src:'/nova/mark.svg',width:88,height:88,alt:''}),h('strong',{},'绯曜'),h('span',{},'FAYO'),h('p',{},'市场 · 机会 · 证据 · 资产')),content));
 }
-async function waitApproval(request,turn,status) {
+async function waitApproval(request,active,status,signal,onApproved) {
  const until=Date.now()+5*60000;
- while(turn===gateGeneration&&Date.now()<until){
-  await new Promise(resolve=>setTimeout(resolve,3000));if(turn!==gateGeneration)return;
-  try{const r=await api('/api/lock/pending-status?req='+encodeURIComponent(request));if(r.token){saveSession(r.token,r.role||'view');await enter(r.role||'view');return;}if(r.denied||r.rejected){status.textContent='设备申请未获批准';return;}}catch(error){if(turn!==gateGeneration)return;status.textContent=error.message;}
+ while(active()&&Date.now()<until) {
+   await new Promise(resolve=>setTimeout(resolve,3000));
+   if(!active())return;
+   try{
+     const r=await api('/api/lock/pending-status?req='+encodeURIComponent(request),{signal});
+     if(!active())return;
+     if(r.token){await onApproved(r);return;}
+   }catch(error){
+     if(!active())return;
+     status.textContent=error.message;
+     if(['denied','gone'].includes(error.body?.state))return;
+   }
  }
- if(turn===gateGeneration)status.textContent='等待已结束，可重新提交设备申请。';
+ if(active())status.textContent='等待已结束，可重新提交设备申请。';
 }
 function openIdentity(){
  document.querySelector('.fy-command-layer')?.remove();searchController?.abort();
  const previous=document.activeElement;
  const close=()=>{layer.remove();previous?.focus?.();};
- const dialog=h('section',{class:'fy-command',role:'dialog','aria-modal':'true','aria-label':'身份与访问'},h('header',{class:'fy-inline'},h('h2',{},'身份与访问'),button('关闭',close,'quiet')),note(role==='edit'?'当前身份：管理者':'当前身份：只读观察者'),h('div',{class:'fy-stack'},button('访问安全与设备',()=>{close();navigate('settings','security');}),button('切换登录身份',()=>{close();logout('请输入要切换的访问口令。');},'primary'),button('退出当前会话',()=>{close();logout('已退出此浏览器会话。');},'quiet')));
+ const dialog=h('section',{class:'fy-command',role:'dialog','aria-modal':'true','aria-label':'身份与访问'},h('header',{class:'fy-inline'},h('h2',{},'身份与访问'),button('关闭',close,'quiet')),note(role==='edit'?'当前身份：管理者':'当前身份：只读观察者'),h('div',{class:'fy-stack'},button('访问安全与设备',()=>{close();navigate('settings','security');}),button('切换登录身份',()=>{if(leaveSettings()){close();logout('请输入要切换的访问口令。');}},'primary'),button('退出当前会话',()=>{if(leaveSettings()){close();logout('已退出此浏览器会话。');}},'quiet')));
  const layer=h('div',{class:'fy-command-layer'},dialog);layer.addEventListener('click',event=>{if(event.target===layer)close();});
  dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}if(event.key==='Tab'){const nodes=[...dialog.querySelectorAll('button')].filter(n=>!n.disabled),first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
  document.body.append(layer);dialog.querySelector('button').focus();
@@ -419,14 +582,36 @@ function openSearch() {
  const closeButton=button(icon('close'),close,'quiet');closeButton.setAttribute('aria-label','关闭搜索');
  const dialog=h('section',{class:'fy-command',role:'dialog','aria-modal':'true','aria-label':'全局搜索'},h('header',{class:'fy-inline'},icon('search'),input,closeButton),status,results);
  const layer=h('div',{class:'fy-command-layer'},dialog);layer.addEventListener('click',event=>{if(event.target===layer)close();});dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}if(event.key==='Tab'){const nodes=[...dialog.querySelectorAll('button,input,a[href],select')].filter(n=>!n.disabled&&n.getClientRects().length),first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}});
- const destinations=[['首页总览','pulse','overview'],...Object.values(WORKSPACE_ROUTES).flat()]
-  .filter(([, , ,access])=>access!=='edit'||role==='edit').map(([label,view,sub])=>({label,view,sub}));
- function showDestinations(query=''){results.replaceChildren(h('div',{class:'fy-list'},destinations.filter(item=>!query||item.label.includes(query)).map(item=>button(item.label,()=>{close();navigate(item.view,item.sub);},'quiet'))));}
+ const products=visibleProductRows(role);
+ function showDestinations(query=''){
+  const priority=[...new Set([...favorites,...recentWorkspaces])].map(id=>products.find(row=>row[0]===id)).filter(Boolean);
+  const destinations=[...priority.map(([id,label,v,s])=>[(favorites.includes(id)?'常用 · ':'最近 · ')+label,v,s]),
+   ...products.map(([,name,v,s])=>[name,v,s]),['专业图表','pulse','chart'],['首页总览','pulse','overview'],...Object.values(WORKSPACE_ROUTES).flat()]
+   .filter(([, , ,access])=>access!=='edit'||role==='edit').map(([label,view,sub])=>({label,view,sub}));
+  results.replaceChildren(h('div',{class:'fy-list'},destinations.filter(item=>!query||item.label.includes(query)).map(item=>button(item.label,()=>{close();navigate(item.view,item.sub);},'quiet'))));
+ }
+ if(role==='edit')void readFavoriteWorkspaces(controller.signal).then(()=>{
+  if(!controller.signal.aborted && !input.value.trim())showDestinations();
+ }).catch(()=>{if(!controller.signal.aborted)status.textContent='常用工作区同步失败，可重开搜索重试。';});
  let timer,epoch=0;
  input.addEventListener('input',()=>{const query=input.value.trim();clearTimeout(timer);const turn=++epoch;showDestinations(query);if(query.length<2)return;timer=setTimeout(async()=>{try{status.textContent='搜索中…';const r=await api('/api/search?q='+encodeURIComponent(query),{signal:controller.signal});if(turn!==epoch||controller.signal.aborted)return;const rows=rowsFrom(r.items||r.results||r);status.textContent='找到 '+rows.length+' 只股票';if(rows.length)results.prepend(h('div',{class:'fy-list'},rows.slice(0,15).map(row=>button(row.name+' / '+row.code,()=>{close();selectStock(row.code,row);},'quiet'))));}catch(error){if(!controller.signal.aborted)status.textContent=error.message;}},250);});
  showDestinations();document.body.append(layer);input.focus();
 }
-addEventListener('hashchange',()=>{if(role)renderRoute();});
+document.addEventListener('click',event=>{
+ if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.altKey||event.shiftKey||event.metaKey)return;
+ const link=event.target.closest?.('a[href^="#/"]');
+ if(!link||link.target==='_blank'||!pendingSettings())return;
+ event.preventDefault();changeHash(link.hash);
+});
+addEventListener('hashchange',event=>{
+ if(!role||event.newURL!==location.href)return;
+ const approved=approvedHashUrl===event.newURL;approvedHashUrl='';
+ if(!approved&&!leaveSettings()){history.replaceState(history.state,'',event.oldURL);return;}
+ renderRoute();
+});
+addEventListener('beforeunload',event=>{
+ if(pendingSettings()){event.preventDefault();event.returnValue='';}
+});
 addEventListener('offline',()=>{online=false;snapshotStatus();});
 addEventListener('online',()=>{if(!role&&getSession())void restoreSession();});
 document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&role){event.preventDefault();openSearch();}});

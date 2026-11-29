@@ -22,3 +22,11 @@
 **/coverage
 **/.pytest_cache
 **/__pycache__
+data/
+durable/
+**/config.json.*
+**/access.json.*
+**/.config.json-*
+**/.access.json-*
+**/paper.json
+**/pushlog.json

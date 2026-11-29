@@ -116,10 +116,20 @@ module.exports = function createHoldings(dep) {
     catch (e) { console.error('[holdings] 风控去重状态落盘失败（下次重启可能重推）:', e && e.message); }
   };
   // 原子写：先写 .tmp 再 rename，进程被 kill 时不会留下半截 JSON
+  let committedHold = JSON.stringify(HOLD);
   const saveHold = () => {
     const tmp = HOLD_FILE + '.tmp';
-    try { fs.writeFileSync(tmp, JSON.stringify(HOLD)); fs.renameSync(tmp, HOLD_FILE); }
-    catch (e) { try { fs.unlinkSync(tmp); } catch {} }
+    try {
+      const next = JSON.stringify(HOLD);
+      fs.writeFileSync(tmp, next, { mode: 0o600 });
+      fs.renameSync(tmp, HOLD_FILE);
+      committedHold = next;
+    } catch (error) {
+      Object.assign(HOLD, JSON.parse(committedHold));
+      try { fs.unlinkSync(tmp); } catch {}
+      bust();
+      throw new Error('持仓保存失败，请核对存储权限与可用空间', { cause: error });
+    }
   };
   // ── 持仓写操作审计 + 自动快照（HOUTAI_AUDIT_V1，2026-09-30 新增）────────────
   // 事故背景：用户两次发现「持仓又没有了」，而 remove / removeMany / clear 这三条写路径
@@ -163,16 +173,20 @@ module.exports = function createHoldings(dep) {
   // act / before / after / extra {removedCodes, addedCodes}
   function commit(act, before, after, extra) {
     before = before || []; after = after || [];
+    // Preserve the pre-change backup, then record the operation only after the
+    // main file commits. A failed save must not publish a removal to replicas.
+    const backup = after.length < before.length ? snapshot(act, before) : null;
+    saveHold();
+    bust();
     try {
       const list = readOps();
       const rec = { t: Date.now(), act, beforeCount: before.length, afterCount: after.length,
         added: (extra && extra.addedCodes) || [], removed: (extra && extra.removedCodes) || [],
         beforeBrief: _brief(before), afterBrief: _brief(after) };
       // ⛔ 传 before：快照要留的是"动手之前"那份，传 HOLD.items 就等于留了个已经删完的
-      if (after.length < before.length) rec.snapshot = snapshot(act, before) || '';
+      if (after.length < before.length) rec.snapshot = backup || '';
       list.push(rec); writeOps(list);
     } catch {}
-    saveHold(); bust();
   }
   // 面板/接口用：谁删的、删了啥、能不能救回来
   function ops(n) { const l = readOps(); return l.slice(-Math.max(1, Math.min(500, n || 30))); }
@@ -413,9 +427,12 @@ module.exports = function createHoldings(dep) {
   function updateItem(code, patch) {
     const it = HOLD.items.find(x => x.code === code);
     if (!it) return { ok: false, error: '未找到该持仓' };
+    const cost = num(patch.cost), shares = num(patch.shares);
+    if (patch.cost != null && cost <= 0) return { ok: false, error: '成本价须大于0' };
+    if (patch.shares != null && shares < 0) return { ok: false, error: '股数不能为负' };
     if (patch.name != null) it.name = String(patch.name).slice(0, 20);
-    if (patch.cost != null) { const c = num(patch.cost); if (c <= 0) return { ok: false, error: '成本价须大于0' }; it.cost = +c.toFixed(4); }
-    if (patch.shares != null) { const s = num(patch.shares); if (s < 0) return { ok: false, error: '股数不能为负' }; it.shares = s; }
+    if (patch.cost != null) it.cost = +cost.toFixed(4);
+    if (patch.shares != null) it.shares = shares;
     if (patch.note != null) it.note = String(patch.note).slice(0, 60);
     if (patch.tags != null) it.tags = normTags(patch.tags);
     if (patch.locked != null) it.locked = !!patch.locked;
@@ -492,6 +509,7 @@ module.exports = function createHoldings(dep) {
   }
   function setCapital(v) { HOLD.capital = Math.max(0, num(v)); saveHold(); bust(); return { ok: true, msg: `总资金已设为 ${HOLD.capital}` }; }
   function setThresholds(o) {
+    if (o.capital != null) HOLD.capital = Math.max(0, num(o.capital));
     if (o.stopPct != null) HOLD.stopPct = -Math.abs(num(o.stopPct));     // 止损线存负数，便于直接比较
     if (o.reducePct != null) HOLD.reducePct = -Math.abs(num(o.reducePct)); // 减仓预警线存负数
     if (o.takePct != null) HOLD.takePct = Math.abs(num(o.takePct));

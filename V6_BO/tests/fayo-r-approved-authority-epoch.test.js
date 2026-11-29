@@ -47,7 +47,7 @@ test('actual approvedFactorCache factory and saveCfg share the existing revocati
  const cfg=source.match(/const saveCfg = \(\) => \{[\s\S]*?\n\};/)[0];
  const factory=source.match(/function approvedFactorCache\(\)\{[\s\S]*?\n\}/)[0];
  const entered=deferred(),release=deferred();let reads=0;
- const context={S:{config:{pushRole:'primary'}},CFG_FILE:'isolated-config',atomicWrite:()=>true,_diskFail:()=>false,
+ const context={S:{config:{pushRole:'primary'}},CFG_FILE:'isolated-config',atomicWrite:()=>true,userConfigStore:{persist:()=>1},_diskFail:()=>false,
   _approvedFactorCache:null,centerEvidenceEnabled:()=>true,marketDisplaySession:session,paperAuthorityCalendar:calendar,path,__dirname:os.tmpdir(),
   shortlineResearchDir:()=> 'isolated-unread-path',centerHistoryDir:()=> 'isolated-unread-history',
   isReplica:()=>context.S.config.pushRole==='replica',researchPrimary:()=>context.S.config.pushRole==='primary',

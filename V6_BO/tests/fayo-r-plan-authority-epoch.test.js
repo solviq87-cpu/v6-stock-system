@@ -67,7 +67,7 @@ test('actual saveCfg and centerEvidenceRuntime wiring fence the original plan jo
  const factory=source.match(/function centerEvidenceRuntime\(\)\{[\s\S]*?\n\}/)[0];
  const scheduler=require('../src/research/shortline-notice-scheduler'),entered=deferred(),release=deferred();
  let contexts=0;
- const context={S:{config:{pushRole:'primary'}},CFG_FILE:'isolated-config',atomicWrite:()=>true,_diskFail:()=>false,
+ const context={S:{config:{pushRole:'primary'}},CFG_FILE:'isolated-config',atomicWrite:()=>true,userConfigStore:{persist:()=>1},_diskFail:()=>false,
   decisionEvidenceRuntime:null,centerEvidenceEnabled:()=>true,privReady:()=>false,
   marketDisplaySession:()=>({day:'20261125'}),isContinuousTrading:()=>true,planObservationStore:()=>({}),
   shortlineResearchDir:()=>'',isReplica:()=>context.S.config.pushRole==='replica',

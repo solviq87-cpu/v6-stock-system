@@ -47,10 +47,10 @@ function grabBlock(src, marker) {
 const block = grabBlock(src, "p === '/api/test-push'");
 console.log('\n=== A. 私密优先 ===');
 ok('抓到 /api/test-push 代码段', block.length > 200, '长度=' + block.length);
-ok('先取私密通道 feishuSecId()', /let\s+_pid\s*=\s*feishuSecId\(\)/.test(block));
-ok('私密未配置才退回 feishuId()', /if\s*\(\s*!_pid\s*\)\s*\{[\s\S]*?_pid\s*=\s*feishuId\(\)/.test(block));
-ok('私密密钥用 feishuSecSecret', /feishuSecSecret/.test(block));
-ok('公开体检优先运行时密钥，兼容配置密钥', /_psec\s*=\s*process\.env\.V6_FEISHU_PUBLIC_SECRET\s*\|\|\s*\(S\.config\s*&&\s*S\.config\.feishuSecret\)/.test(block));
+ok('读取私密通道', block.includes('const _pid = feishuSecId()'));
+ok('没有私密地址时明确拒绝', block.includes('if (!_pid) return json(res,{ok:false'));
+ok('使用当前生效的私密签名密钥',block.includes("feishuChannel('private').secret"));
+ok('自检不会将消息转到公共地址',!block.includes('feishuId()'));
 
 console.log('\n=== B. 旧写法反证（改回去即失守）===');
 ok('没有 `const _pid = feishuId()` 硬编码公开通道', !/const\s+_pid\s*=\s*feishuId\(\)/.test(block));
@@ -60,10 +60,10 @@ ok('probe 不再直接写 (S.config && S.config.feishuSecret)', !/feishuProbe\(_
 
 console.log('\n=== C. 通道名与掩码如实标注 ===');
 ok('channel 使用变量 _ch（不写死）', /channel:\s*_ch/.test(block));
-ok('私密成功态记为「已送达(私密)」', /已送达\(私密\)/.test(block));
+ok('私密成功按网关受理记录', /网关已受理\(私密\)/.test(block));
 ok('正文标注「体检通道」', /体检通道[:：]/.test(block));
-ok('掩码跟着通道走（_maskFn）', /mask:\s*_maskFn\(\)/.test(block));
-ok('退回公开时通道名如实标注', /公开·私密未配置/.test(block));
+ok('私密掩码在请求前固定', block.includes('const masked = feishuSecMask()') && block.includes('mask:masked'));
+ok('通道保持私密', !block.includes('公开·私密未配置'));
 
 // ── D. 全局回潮检查：test-push 段内不得出现 feishuMask() 裸调用（会拿公开掩码冒充私密）──
 console.log('\n=== D. 全局 ===');

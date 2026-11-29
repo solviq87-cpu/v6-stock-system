@@ -54,7 +54,7 @@ test('diagnostic URL retains origin and path while dropping credentials, query a
   assert.equal(diagnostics.diagnosticUrl('/relative?token=fixture-secret'), '');
 });
 test('diagnostic text redacts bearer and common serialized credential fields', () => {
-  const fields = ['token', 'access_token', 'refreshToken', 'deviceToken', 'resetToken', 'password', 'passwd', 'pwd', 'secret', 'api_key', 'machineKey', 'sharecode'];
+  const fields = ['token', 'access_token', 'refreshToken', 'deviceToken', 'resetToken', 'recoveryCode', 'otpToken', 'authCode', 'password', 'passwd', 'pwd', 'secret', 'api_key', 'machineKey', 'sharecode'];
   for (const field of fields) {
     for (const value of [field + '=fixture-secret', '"' + field + '":"fixture secret with space"', field + ':fixture-secret']) {
       const redacted = diagnostics.diagnosticText(value, 500);

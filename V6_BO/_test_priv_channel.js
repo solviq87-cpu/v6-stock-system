@@ -112,11 +112,12 @@ const SEC_URL = 'https://open.feishu.cn/open-apis/bot/v2/hook/00000000-0000-4000
 
 console.log('① 私密通道识别（未配置 / 合法 / 非法 / 打码）');
 {
-  const mk = new Function('S',
-    grabFn('maskHook') + '\n' + grabFn('feishuSecId') + '\n' + grabFn('feishuSecReady') + '\n'
+  const build = new Function('S','feishuSettings',
+    grabFn('feishuChannel') + '\n' + grabFn('maskHook') + '\n' + grabFn('feishuSecId') + '\n' + grabFn('feishuSecReady') + '\n'
     + grabFn('feishuSecMask') + '\n' + grabFn('privReady')
     + '\nreturn { feishuSecId, feishuSecReady, feishuSecMask, privReady };');
 
+  const mk = state=>build(state,require('./src/server/feishu-settings'));
   let api = mk({ config: {} });
   ok(api.feishuSecReady() === false, '未配置 → 不启用私密通道（退回群机器人，兼容老部署）');
   ok(api.privReady() === false, 'privReady 与 feishuSecReady 一致（未配置=false）');
@@ -229,13 +230,15 @@ console.log('\n⑤ 持仓清空通知：明细不许再被 force 参数吃掉');
 
 console.log('\n⑥ 配置接口：格式校验 + 先体检后落盘 + 可停用');
 {
-  ok(SRC.includes("c.feishuSecWebhook === 'string'"), '配置接口支持 feishuSecWebhook 字段');
-  ok(SRC.includes(String.raw`hook\/([\w-]{8,})`) || SRC.includes(String.raw`feishuSecWebhook).trim().match`),
-    '地址做格式校验（格式错报错、不落盘）');
-  ok(SRC.includes('c.secVerify === true'), '支持 secVerify：先推一条体检，通了才写进配置（推不通原样保留）');
-  ok(SRC.includes('已停用安全通道') || SRC.includes('已停用'), '传空串 = 停用私密通道（明确退回群机器人）');
-  ok(SRC.includes('feishuSecMask: feishuSecMask()'), '保存结果回传打码地址（面板能确认当前生效的是哪一个）');
-  ok(SRC.includes('S.config.feishuSecSecret'), '私密机器人也支持独立签名密钥 feishuSecSecret');
+  const settings=require('./src/server/feishu-settings');
+  ok(SRC.includes("['private','feishuSecWebhook','feishuSecSecret','secVerify']"), '旧私密通道写入合同仍接纳原字段');
+  ok(!settings.hookId('https://wrong.example/open-apis/bot/v2/hook/fake-private'), '私密地址必须是飞书 HTTPS 原址');
+  ok(SRC.includes('return handleFeishuSettings(req,res,{'), '旧入口复用经过校验的新私密通道处理器');
+  const disabled=settings.channelValues({feishuPrivateOverride:true,feishuSecWebhook:''},{V6_FEISHU_PRIVATE_WEBHOOK:SEC_URL},'private');
+  ok(!disabled.id,'停用的私密通道不会回落到环境默认值');
+  ok(SRC.includes('feishuSecMask: feishuSecMask()'), '状态读回打码地址');
+  ok(settings.channelValues({feishuSecSecret:'per-channel'}, {},'private').secret==='per-channel','私密签名独立');
+
 }
 
 console.log('\n⑦ 行尾与版本');

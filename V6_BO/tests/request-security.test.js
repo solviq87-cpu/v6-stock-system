@@ -60,7 +60,8 @@ function setupFixture({ persisted = true, access = null, env = { RENDER: 'true',
     crypto: require('node:crypto'), hashPwd: () => 'synthetic-password-hash',
     hasDev: () => !!context.accessSecret?.hash, hasView: () => !!context.accessSecret?.view,
     isLocalReq: () => true, roleOf: () => 'edit', issueToken: () => 'synthetic-session-token',
-    atomicWrite: () => { context.writes++; return persisted; },
+    confirmAccountSetting: () => true, invalidateSensitiveOtp() {},
+    saveAccess: () => { context.writes++; return persisted; },
     initialSetupAuthorized: (request, body) => initialSetupAuthorized(request, body, env),
     json: (response, body) => { response.end(JSON.stringify(body)); }
   };

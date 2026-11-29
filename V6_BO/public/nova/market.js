@@ -294,7 +294,7 @@ export function marketOverviewParts(state,{homeDay}={}){
    closes.length>1?h('p',{title:shSeries.day+' · '+shSeries.source},'上证近 '+closes.length+' 日最大回撤 ',h('b',{},format(drawdown,1)+'%')):null,
    hasBreaks?h('p',{},'样本开板回封 ',h('b',{},summary.opened.length+' 只')):null,
    !hasRisk?h('small',{},'本期尚无可核实的市场风险记录。'):null);
- return {indices,indexAvailability,sentiment,environment,risk,hasSentiment:breadth!==null||!!sealing||!!emotion,
+ return {indices,indexAvailability,sentiment,environment,risk,breadth,breadthLabel,hasSentiment:breadth!==null||!!sealing||!!emotion,
   hasEnvironment:!!judgment,hasRisk};
 }
 export function marketOverviewCards(state){

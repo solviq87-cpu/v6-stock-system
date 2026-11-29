@@ -17,7 +17,7 @@ test('the two original V6 references remain one authenticated desktop/mobile app
  assert.match(app,/data-fy-sub/);
  assert.match(app,/renderReferenceReview\(ctx\)/);
  assert.match(app,/renderDailyReview\(ctx\)/);
- assert.match(app,/frame=h\('div',\{class:'fayo-app fy-reference-shell'/);
+ assert.match(app,/frame=h\('div',\{class:'fayo-app fy-reference-shell fy-product-shell'/);
  assert.doesNotMatch(app,/<iframe\b|iframe\.src\s*=/i);
 });
 

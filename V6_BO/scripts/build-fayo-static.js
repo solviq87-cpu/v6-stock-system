@@ -68,13 +68,23 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
   if(!fs.statSync(sourceRoot).isDirectory())throw Error('Frontend source directory is invalid');
   const source=regular(path.join(sourceRoot,'index.html'));
   if(!/<title\b[^>]*>[^<]*绯曜[^<]*FAYO[^<]*<\/title>/i.test(source))throw Error('FAYO canonical entry must identify the new product');
-  const css=regular(path.join(sourceRoot,'fayo.css'));
+  const cssTags=[...source.matchAll(/<link\b[^>]*\brel=['"]stylesheet['"][^>]*>/gi)];
+  const approvedStyles=new Set(['fayo.css','product-shell.css','decision-brief.css']);
+  const cssFiles=cssTags.map(tag=>tag[0].match(/\bhref=['"]\/nova\/([^'"?]+)(?:\?[^'"]*)?['"]/i)?.[1]);
+  if(cssFiles[0]!=='fayo.css'||cssFiles.some(file=>!approvedStyles.has(file))||new Set(cssFiles).size!==cssFiles.length)
+    throw Error('FAYO canonical entry assets are ambiguous');
+  const styles=cssFiles.map(file=>{
+    const real=fs.realpathSync(path.join(sourceRoot,file));
+    if(!inside(sourceRoot,real))throw Error('FAYO static asset escapes the native frontend');
+    return regular(real);
+  });
+  const css=styles.join('\n');
   const mark=regular(path.join(sourceRoot,'mark.svg'),64*1024);
   if(!/^\s*<svg\b/i.test(mark)||/<script\b|\bon\w+\s*=|\b(?:href|src)\s*=/i.test(mark))throw Error('FAYO mark must be a passive self-contained SVG');
   const icon='data:image/svg+xml;base64,'+Buffer.from(mark).toString('base64');
   const catalogRaw=regular(catalogFile),catalog=JSON.parse(catalogRaw);validateCatalog(catalog);
   const snapshots=new Map([
-    ['index.html',hash(source)],['fayo.css',hash(css)],['mark.svg',hash(mark)],
+    ['index.html',hash(source)],...cssFiles.map((file,i)=>[file,hash(styles[i])]),['mark.svg',hash(mark)],
     ['../assets/model-library-catalog.json',hash(catalogRaw)]
   ]);
   const build=await esbuild.build({
@@ -116,9 +126,8 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
   const wrapper=`(() => {\n'use strict';\nconst fayoPublicCatalog = ${safeJSON(catalog)};\nconst fayoNativeFetch = globalThis.fetch.bind(globalThis);\nconst fetch = (input,options={}) => {\n  const settings=options||{};\n  const address=typeof input==='string'?input:typeof input?.url==='string'?input.url:typeof input?.href==='string'?input.href:String(input);\n  const target=new URL(address,location.href);\n  const method=(settings.method||(typeof input?.method==='string'?input.method:'GET')).toUpperCase();\n  const signal=settings.signal||input?.signal;\n  if(target.origin===location.origin&&target.pathname==='/assets/model-library-catalog.json'&&method==='GET') {\n    if(signal?.aborted)return Promise.reject(new DOMException('Aborted','AbortError'));\n    return Promise.resolve(new Response(JSON.stringify(fayoPublicCatalog),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}}));\n  }\n  return fayoNativeFetch(input,options);\n};\n${bundle}\n})();`;
   const script=wrapper.replace(/<\/script/gi,'<\\/script');
   let cssInline=css.replace(/url\(\s*(['"]?)\/nova\/mark\.svg\1\s*\)/g,'url("'+icon+'")').replace(/<\/style/gi,'<\\/style');
-  const cssTags=[...source.matchAll(/<link\b[^>]*\brel=['"]stylesheet['"][^>]*>/gi)];
   const scripts=[...source.matchAll(/<script\b[^>]*\bsrc=['"][^'"]+['"][^>]*>[^]*?<\/script\s*>/gi)];
-  if(cssTags.length!==1||scripts.length!==1)throw Error('FAYO canonical entry assets are ambiguous');
+  if(scripts.length!==1)throw Error('FAYO canonical entry assets are ambiguous');
   let html=source.replace(cssTags[0][0],'<style data-fayo-inline="theme">\n'+cssInline+'\n</style>')
     .replace(scripts[0][0],'')
     .replace(/<link\b[^>]*\brel=['"]manifest['"][^>]*>\s*/gi,'')
@@ -129,6 +138,7 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
     // Canonical type=module is deferred. The standalone classic bundle must
     // execute only after the root element and boot markup have been parsed.
     .replace(/<\/body\s*>/i,'<script data-fayo-inline="application">\n'+script+'\n</script>\n</body>');
+  for(const tag of cssTags.slice(1))html=html.replace(tag[0],'');
   validateArtifact(html);
   if(Buffer.byteLength(html)>MAX_BYTES-RELEASE_HEADROOM)throw Error('FAYO artifact leaves insufficient release metadata headroom');
   if(outputFile){

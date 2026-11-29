@@ -3,7 +3,7 @@ const {safeMaterial}=require('../core/deep-research-workspace');
 const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
 
 async function deepResearchHttp(req,res,{body,url,authenticate,isReplica,root,shortlineRoot,newsRoot,backgroundRoot,
- readSnapshot,job,readAcceptance,onReport=()=>{},clock=Date.now}={}){
+ readSnapshot,job,readAcceptance,readCapitalPolicy,onReport=()=>{},clock=Date.now}={}){
  const reply=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8',
   'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(value));};
  const authority=noticeAuthorityVersion();
@@ -12,13 +12,18 @@ async function deepResearchHttp(req,res,{body,url,authenticate,isReplica,root,sh
  if([...url.searchParams].length||req.headers['x-v6-research-book']&&req.headers['x-v6-research-book']!=='main')
   return reply(400,{ok:false,error:'此入口只读取原主研究档案，不接受路径、时钟或账户覆盖'});
  const suffix=url.pathname.slice('/api/research/deep'.length);
- if(!['','/evidence','/alternatives','/acceptance'].includes(suffix))return reply(404,{ok:false,error:'没有该研究操作'});
+ if(!['','/evidence','/alternatives','/acceptance','/capital-policy'].includes(suffix))return reply(404,{ok:false,error:'没有该研究操作'});
  const writing=['/evidence','/alternatives'].includes(suffix);
  if(req.method!==(writing?'POST':'GET'))return reply(405,{ok:false,error:writing?'此操作需要明确POST提交':'此入口只支持GET'});
  if(writing&&isReplica())return reply(409,{ok:false,error:'副本只读，请在原主实例保存研究证据'});
  if(Buffer.byteLength(body||'','utf8')>512*1024)return reply(413,{ok:false,error:'研究输入超过512KiB'});
  if(!writing&&body)return reply(400,{ok:false,error:'读取操作不接受输入内容'});
  try{
+  if(suffix==='/capital-policy'){
+   const result=await readCapitalPolicy(clock());
+   if(!allowed())return reply(403,{ok:false,error:'编辑授权已失效'});
+   return reply(200,{ok:true,result});
+  }
   if(suffix==='/acceptance'){
    const result=await readAcceptance();if(!allowed())return reply(403,{ok:false,error:'编辑授权已失效'});
    return reply(200,{ok:true,result});

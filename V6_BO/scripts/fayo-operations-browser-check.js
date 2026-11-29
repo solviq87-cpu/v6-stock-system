@@ -20,16 +20,26 @@ const server=http.createServer((req,res)=>{
   await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():(external.push(route.request().url()),route.abort()));
   await page.goto(origin);
   await page.evaluate(async()=>{
-   const {renderOperations}=await import('/nova/operations.js'),{renderMarket,renderOpportunities}=await import('/nova/market.js');window.calls=[];window.notices=[];
+   const {renderOperations}=await import('/nova/operations.js'),{renderMarket,renderOpportunities}=await import('/nova/market.js');window.calls=[];window.notices=[];window.revision=0;
    const holdings={ok:true,time:'2026-11-13 15:00',items:[{code:'600000',name:'合成资产甲',cost:10,shares:100,price:11,floatPct:10,market:1100,weight:1,profitAmt:100,dayPnl:20,tags:['观察'],acts:[]},{code:'000001',name:'合成资产乙',cost:20,shares:200,price:19,floatPct:-5,market:3800,weight:3.8,profitAmt:-200,dayPnl:-10,tags:[],acts:[]}],summary:{market:4900,cost:5000,profit:-100,floatPct:-2,dayPnl:10,positionPct:4.9,capital:100000},cfg:{stopPct:5,reducePct:3,takePct:10,maxPosPct:80},allTags:['观察']};
    const account={cash:100000,equity:100000,initial:100000,realized:0,totalPnl:0,totalPct:0,positions:[],trades:[],enabled:true};
    window.renderRoute=(view,sub,role='edit')=>{
     window.routeController?.abort();window.routeController=new AbortController();window.stateListeners=[];
-    const ctx={role,passwordCreated:()=>{window.firstPasswordInitialized=true;},auth:{hasPassword:!window.setupMode,pushRole:'replica'},onState:fn=>window.stateListeners.push(fn),signal:window.routeController.signal,state:{snapshotDay:'20261116',snapshotFieldDays:{pool:''},pool:[{code:'600101',name:'原日期未知的保留票',price:10}],paper:{pool:account,pre:account},cfgSet:{quiet:{kind:'bool',label:'静默',value:false},refreshSecs:{kind:'num',label:'刷新间隔',value:15}},cfgRange:{scoreGate:{label:'门槛',cur:50,min:0,max:100}},goodNews:{items:[{title:'合成资讯',publishedAt:'2026-11-13T15:00:00+08:00'}]},badNews:{items:[]}},notify:(...args)=>window.notices.push(args),navigate:()=>{},selectStock:()=>{},refresh:async()=>{},api:async(p,options={})=>{
+    const ctx={role,logout:()=>{},passwordCreated:()=>{window.firstPasswordInitialized=true;},auth:{hasPassword:!window.setupMode,pushRole:'replica'},onState:fn=>window.stateListeners.push(fn),signal:window.routeController.signal,state:{snapshotDay:'20261116',snapshotFieldDays:{pool:''},pool:[{code:'600101',name:'原日期未知的保留票',price:10}],paper:{pool:account,pre:account},cfgSet:{quiet:{kind:'bool',label:'静默',value:false},refreshSecs:{kind:'num',label:'刷新间隔',value:15}},cfgRange:{scoreGate:{label:'门槛',cur:50,min:0,max:100}},goodNews:{items:[{title:'合成资讯',publishedAt:'2026-11-13T15:00:00+08:00'}]},badNews:{items:[]}},notify:(...args)=>window.notices.push(args),navigate:()=>{},selectStock:()=>{},refresh:async()=>{},api:async(p,options={})=>{
      window.calls.push({path:p,method:options.method||'GET',body:options.body});
      if(options.signal?.aborted)throw new DOMException('aborted','AbortError');
+     if(p==='/api/config'){
+      if(options.method==='POST'){
+       if(options.body.expectedRevision!==window.revision)throw Error('配置冲突');
+       for(const [key,value] of Object.entries(options.body)){
+        if(ctx.state.cfgSet[key])ctx.state.cfgSet[key].value=value;
+       }
+       window.revision++;
+      }
+      return {ok:true,revision:window.revision,writable:true,cfgSet:structuredClone(ctx.state.cfgSet),cfgRange:structuredClone(ctx.state.cfgRange),mailReady:false};
+     }
      if(options.method==='POST'){
-      if(p==='/api/research/order-account')return{ok:true,result:{revision:1,account:{cash:100000,positions:{},events:window.orderAccountEvents||[]},riskPolicy:{}}};
+      if(p==='/api/research/order-account')return{ok:true,result:{revision:1,account:{cash:100000,positions:{},events:window.orderAccountEvents||[]},riskPolicy:{...window.accountPolicyFixture}}};
       return{ok:true,msg:'合成服务已确认'};
      }
      if(p==='/api/holdings')return holdings;
@@ -38,7 +48,7 @@ const server=http.createServer((req,res)=>{
      if(p==='/api/paper/ledger')return{ok:true,paper:{pool:{accounting:{cash:100000,realizedPnl:0,positions:[],auditStatus:'passed'},events:[]},pre:{accounting:{cash:500000,positions:[],auditStatus:'passed'},events:[]}}};
      if(p.startsWith('/api/source?'))return{ok:true,file:new URL(p,location.origin).searchParams.get('file'),content:'const first = 1;'};
      if(p==='/api/release/requests')return{ok:true,requests:[{file:'a.json',summary:'合成请求甲'},{file:'b.json',summary:'合成请求乙'}]};
-     if(p==='/api/lock/status')return{ok:true,role:'edit',hasPassword:true,hasViewPassword:true};
+     if(p==='/api/lock/status')return{ok:true,role:'edit',hasPassword:!window.setupMode,hasViewPassword:true};
      if(p.startsWith('/api/push-log'))return{ok:true,replica:true,count:0,shown:0,sentToday:0,log:[]};
      return{ok:true,items:[],list:[]};
     }};
@@ -70,17 +80,17 @@ const server=http.createServer((req,res)=>{
   assert.doesNotMatch(datedStatus,/\d{4}[-/]?\d{2}[-/]?\d{2}|实时行情/,'an undated result cannot acquire the latest read date or a live label');
   assert.doesNotMatch(await page.locator('#mount .fy-note').innerText(),/2026[-/]11[-/]16/);
   await page.evaluate(()=>window.renderRoute('settings','preferences'));
-  const configBefore=await page.evaluate(()=>window.calls.filter(c=>c.path==='/api/config').length);
-  await page.getByRole('button',{name:'预览修改',exact:true}).click();
+  const configBefore=await page.evaluate(()=>window.calls.filter(c=>c.path==='/api/config'&&c.method==='POST').length);
+  assert.equal(await page.getByRole('button',{name:'保存',exact:true}).isDisabled(),true);
   assert.equal(await page.getByRole('alertdialog').count(),0,'an untouched preference form does not propose a full stale overwrite');
   await page.locator('input[name=quiet]').check();
   await page.evaluate(()=>{window.activeContext.state.cfgSet.refreshSecs.value=30;window.activeContext.state.cfgRange.scoreGate.cur=60;window.stateListeners.forEach(fn=>fn());});
-  await page.getByRole('button',{name:'预览修改',exact:true}).click();
-  await page.getByRole('alertdialog').getByRole('button',{name:'确认执行',exact:true}).click();
-  assert.deepEqual((await page.evaluate(()=>window.calls.findLast(c=>c.path==='/api/config'))).body,{quiet:true},'saving one preference preserves untouched values changed by another device');
-  await page.getByRole('button',{name:'预览修改',exact:true}).click();
+  await page.getByRole('button',{name:'保存',exact:true}).click();
+  await page.getByRole('alertdialog').getByRole('button',{name:'确认保存',exact:true}).click();
+  assert.deepEqual((await page.evaluate(()=>window.calls.findLast(c=>c.path==='/api/config'&&c.method==='POST'))).body,{quiet:true,expectedRevision:0},'saving one preference preserves untouched values changed by another device');
+  assert.equal(await page.getByRole('button',{name:'保存',exact:true}).isDisabled(),true);
   assert.equal(await page.getByRole('alertdialog').count(),0,'a successful save advances its local baseline');
-  assert.equal(await page.evaluate(()=>window.calls.filter(c=>c.path==='/api/config').length),configBefore+1,'no duplicate config write without new edits');
+  assert.equal(await page.evaluate(()=>window.calls.filter(c=>c.path==='/api/config'&&c.method==='POST').length),configBefore+1,'no duplicate config write without new edits');
   await page.evaluate(()=>window.renderRoute('inbox','all'));
   await page.getByRole('searchbox',{name:'筛选资讯'}).fill('合成');
   await page.evaluate(()=>{window.activeContext.state.goodNews.items.push({title:'合成周末新公告',publishedAt:'2026-11-15T12:00:00+08:00'});window.stateListeners.forEach(fn=>fn());});
@@ -95,10 +105,10 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('form input[name=cost]').inputValue(),'123.45','background state updates do not erase a holdings draft');
   assert.equal(await page.evaluate(()=>window.calls.filter(c=>c.path==='/api/holdings').length),beforeDraftRefresh,'dirty private forms are not silently reloaded');
   await page.evaluate(()=>{window.setupMode=true;window.renderRoute('settings','security');});
-  await page.getByRole('button',{name:'预览创建',exact:true}).waitFor();
-  await page.locator('form').filter({has:page.getByRole('button',{name:'预览创建',exact:true})}).locator('input[name=password]').fill('fayo-first-synthetic-password');
-  await page.getByRole('button',{name:'预览创建',exact:true}).click();
-  await page.getByRole('alertdialog').getByRole('button',{name:'确认执行',exact:true}).click();
+  const setup=page.locator('form').filter({has:page.getByRole('heading',{name:'创建编辑口令',exact:true})});
+  await setup.locator('input[name=password]').fill('fayo-first-synthetic-password');
+  await setup.getByRole('button',{name:'保存',exact:true}).click();
+  await setup.getByRole('alertdialog').getByRole('button',{name:'确认保存',exact:true}).click();
   assert.deepEqual((await page.evaluate(()=>window.calls.findLast(c=>c.path==='/api/lock/setup'))).body,{role:'edit',password:'fayo-first-synthetic-password'},'a new local instance can explicitly establish its first password');
   assert.equal(await page.evaluate(()=>window.firstPasswordInitialized),true,'first-password completion switches the next gate to ordinary login');
   await page.evaluate(()=>{window.setupMode=false;});
@@ -139,6 +149,21 @@ const server=http.createServer((req,res)=>{
   await page.locator('select[name=accountId]').selectOption('pre');
   await page.getByRole('alertdialog').getByRole('button',{name:'确认执行'}).click();
   assert.equal(await page.evaluate(()=>window.calls.filter(c=>c.path==='/api/research/order-account'&&c.body.action==='configure').length),0,'account change invalidates the reviewed authority plan');
+  // A partial form must preserve an undisplayed limit from the existing account.
+  await page.evaluate(()=>{window.accountPolicyFixture={maxPositionPct:40,maxSectorPct:20};window.renderRoute('assets','authority');});
+  await page.locator('input[name=maxPositionPct]').fill('45');
+  await page.getByRole('button',{name:'预览风险配置',exact:true}).click();
+  await page.getByRole('alertdialog').getByRole('button',{name:'确认执行'}).click();
+  const patch=await page.evaluate(()=>window.calls.findLast(c=>c.path==='/api/research/order-account'&&c.body.action==='configure').body.configuration);
+  assert.equal(patch.riskPolicy.maxSectorPct,20);
+  assert.equal(patch.riskPolicy.maxPositionPct,45);
+  await page.evaluate(()=>window.renderRoute('assets','authority'));
+  await page.getByRole('button',{name:'读取账户',exact:true}).click();
+  await page.locator('input[name=maxPositionPct]').fill('47');
+  await page.evaluate(()=>{window.accountPolicyFixture.maxPositionPct=30;});
+  await page.getByRole('button',{name:'预览风险配置',exact:true}).click();
+  await page.getByText('该风险边界已在其他设备变更，请重新读取账户后核对。',{exact:true}).waitFor();
+  assert.equal(await page.getByRole('alertdialog').count(),0);
   for(const width of [320,390]){
    await page.setViewportSize({width,height:900});
    for(const [view,subs]of Object.entries(cases))for(const sub of subs){

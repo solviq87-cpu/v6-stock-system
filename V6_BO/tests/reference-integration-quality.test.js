@@ -90,7 +90,7 @@ test('Feishu receipt requires HTTP success and consistent numeric codes',()=>{
 test('default private queue serializes actual probes and rechecks queued evidence and channel changes',async()=>{
  const c=clock(),sent=[],pending=[];
  const context=vm.createContext({FSQ:{createQueue:send=>Q.createQueue(send,{minGap:1200,now:c.now,sleep:c.setTimer,setTimer:(fn,ms)=>c.setTimer(ms,fn),clearTimer:c.clearTimer})},
-  process:{env:{V6_FEISHU_PRIVATE_SECRET:'key'}},S:{config:{}},feishuSecId:()=> 'original',isReplica:()=>false,console:{warn(){},error(){}},
+  process:{env:{V6_FEISHU_PRIVATE_SECRET:'key'}},S:{config:{}},feishuChannel:()=>({secret:'key',revision:0}), feishuSecId:()=> 'original',isReplica:()=>false,console:{warn(){},error(){}},
   prepareRecommendationDelivery:()=>({canRecommend:true}),feishuProbe:(id,key,text)=>{sent.push({id,key,text,at:c.now()});return new Promise(resolve=>pending.push(resolve));}});
  const a=source.indexOf('const _fsPrivateQueue ='),b=source.indexOf('// opts.priority',a);
  vm.runInContext(source.slice(a,b),context);

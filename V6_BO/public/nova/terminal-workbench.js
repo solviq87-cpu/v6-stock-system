@@ -5,6 +5,7 @@ import {sectorRoles,roleBadge,recordedRole,observedBadge} from './stock-roles.js
 import {h,updateReadout,button,empty,section,format,money,percent,direction,dayLabel,dateTime,table,icon} from './ui.js';
 import {ticker,quoteLabel,rowsFrom,summarizeReview,reviewCoverage,reviewDate,projectDecisionBrief,selectResearchPicks,researchPickPanel,replaceKeepingStockFocus,recoveryDisclosure,observedMarketValues,coveragePanel,closeSessionDay,closingWatch,closingWatchPanel,distributionPanel,publishedReasons} from './market.js';
 import {newsRows,stockReasons,limitReasonEvidence,reviewSupplier,recoveredMetric} from './market-evidence.js';
+import {createDecisionBrief} from './decision-brief.mjs';
 import {createTradingHome,homeEmpty,adaptivePanel} from './home-layout.js';
 import {createDecisionHome} from './decision-view.mjs';
 import {projectSectorFlows} from './decision-sector-context.mjs';
@@ -342,7 +343,8 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
   ['龙头榜','opportunities','relay-first','spark'],['K线图谱','pulse','market-overview','pulse'],
   ['回测','lab','backtest','lab'],['模拟盘','assets','paper','assets']
  ],ctx,'fy-reference-mobile-links');
- const home=reviewOnly?null:createTradingHome(ctx,accountPanel);
+ const brief=reviewOnly?null:createDecisionBrief(ctx);
+ const home=reviewOnly?null:createTradingHome(ctx,accountPanel,brief);
  const candidateSlot=adaptivePanel('收盘与策略精选',candidates),fundsSlot=adaptivePanel('板块资金',fundsPanel);
  if(reviewOnly){
   view.append(title,status,statsHost,panelsHost,reviewHost,quick);
@@ -353,7 +355,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
    strategiesPanel,decisionsHost,riskPanel,syncPanel,mobileLinks,quick);
   const more=h('details',{class:'fy-home-research'},h('summary',{},h('strong',{},'更多研究'),
    h('span',{},'复盘、策略与同步')),researchBody);
-  view.append(createDecisionHome(ctx),createRiskSummary(ctx),home.market,home.opportunity,home.risk,createIntelligenceCenter(ctx),...(ctx.canEdit?[renderEvolutionPriority(ctx)]:[]),more);
+  view.append(createDecisionHome(ctx,brief),createRiskSummary(ctx),home.market,home.opportunity,home.risk,createIntelligenceCenter(ctx),...(ctx.canEdit?[renderEvolutionPriority(ctx)]:[]),more);
   if(ctx.canEdit===true){
    const readinessBody=h('div',{'aria-live':'polite'}),readinessPanel=h('details',{class:'fy-details','data-system-readiness':true},
     h('summary',{},'系统运行就绪度'),readinessBody);
@@ -409,6 +411,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
   const marketDay=reviewDate(state.snapshotFieldDays?.dashboard||state.dashboard?.snapshotDay||state.snapshotDay);
   const aligned=Boolean(sectorDay&&marketDay&&sectorDay===marketDay&&(!day||sectorDay===day));
   const sectorEvidence=projectSectorFlows(state,{day:day||marketDay});
+  if(brief)brief.sectors(sectorDay,aligned?sectorEvidence.rows:[]);
   const flows=aligned?sectorEvidence.rows
    .filter(r=>flowMode==='in'?r.value>0:r.value<0)
    .sort((a,b)=>flowMode==='in'?b.value-a.value:a.value-b.value).slice(0,5):[];

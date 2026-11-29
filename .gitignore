@@ -10,6 +10,7 @@ node_modules/
 .DS_Store
 __pycache__/
 .pytest_cache/
+.fayo-owner-recovery/
 coverage/
 .tmp/
 tmp/
@@ -48,3 +49,14 @@ V6_BO/data/manual-decision-loop/
 # Server-owned market card display snapshot; not source or account authority.
 V6_BO/data/closing-card-snapshots.json
 V6_BO/data/fast-stock-watch.json*
+
+# Node-private settings and recovery copies created during atomic replacement.
+/V6_BO/config.json
+/V6_BO/access.json
+/V6_BO/config.json.*
+/V6_BO/access.json.*
+**/.config.json-*.tmp
+**/.config.json-*.bak
+**/.access.json-*.tmp
+**/.access.json-*.bak
+/V6_BO/durable/

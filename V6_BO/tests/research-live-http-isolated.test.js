@@ -104,7 +104,7 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
    const r=await request(p,url,'POST',payload,token);assert.equal(r.body?.ok,true,url+': '+JSON.stringify(r.body).slice(0,500));checks++;
    assert.equal(r.body.verifiedLive,false);checks++;
   }
-  const viewSetup=await request(p,'/api/lock/change','POST',{role:'view',newPassword:'isolated-view-password',token},token);
+  const viewSetup=await request(p,'/api/lock/change','POST',{role:'view',password:'isolated-test-password',newPassword:'isolated-view-password',token},token);
   assert.equal(viewSetup.body?.ok,true,'view password setup '+JSON.stringify(viewSetup.body));checks++;
   const viewLogin=await request(p,'/api/lock/unlock','POST',{role:'view',password:'isolated-view-password',fp:'viewer-test-device',name:'isolated viewer'});
   assert.equal(viewLogin.body?.pending,true,'view must await approval: '+JSON.stringify(viewLogin.body));checks++;

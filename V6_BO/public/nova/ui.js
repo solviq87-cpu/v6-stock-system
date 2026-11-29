@@ -152,3 +152,69 @@ export function icon(name,attrs={}) {
   for(const[k,v]of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.6','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',class:'fy-icon',...attrs}))svg.setAttribute(k,v);
   const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',paths[name]||paths.spark);svg.append(path);return svg;
 }
+
+// The ticket and one-use grant live only in this widget. A new request or
+// disposal invalidates late replies before they can change the visible state.
+export function privateChallenge({api,purpose,context=()=>({}),signal}) {
+  const phoneNeeded=purpose==='reset-password';
+  const phone=h('input',{type:'tel',autocomplete:'off',maxlength:32,'aria-label':'已登记的找回手机号'});
+  const code=h('input',{type:'password',inputmode:'numeric',autocomplete:'one-time-code',maxlength:6,'aria-label':'六位验证码'});
+  const status=note('');
+  let turn=0,ticket='',grant='',busy=false;
+  const deliveryLabel=data=>{
+    const labels={pending:'正在提交',accepted:'网关已受理，终端收件待确认',gateway_accepted:'网关已受理，终端收件待确认',not_sent:'未发送',failed:'发送失败',rejected:'网关拒绝',unknown:'受理状态未知'};
+    return '私密飞书 · '+(labels[data.deliveryStatus]||'受理状态待核对');
+  };
+  const post=(path,body)=>api(path,{method:'POST',body,signal});
+  const render=()=>{
+    send.disabled=busy;verify.disabled=busy||!ticket;poll.disabled=busy||!ticket;
+    code.disabled=busy||!ticket;phone.disabled=busy;
+  };
+  const clear=()=>{
+    turn++;ticket='';grant='';code.value='';phone.value='';
+    busy=false;status.textContent='';render();
+  };
+  const run=async work=>{
+    if(busy||signal?.aborted)return;
+    const generation=++turn;
+    const current=()=>turn===generation&&!signal?.aborted;
+    busy=true;render();
+    try{await work(current);}
+    catch(error){if(current())status.textContent=error.message||'身份核验失败，请重试';}
+    finally{if(current()){busy=false;render();}}
+  };
+  const send=button('请求验证码',()=>run(async current=>{
+    const body={...context(),purpose};
+    if(phoneNeeded){
+      if(!phone.value.trim())throw Error('请输入已登记的找回手机号');
+      body.phone=phone.value.trim();
+    }
+    grant='';ticket='';code.value='';status.textContent='正在请求验证码…';
+    const r=await post('/api/lock/forgot',body);
+    if(!current())return;
+    if(!r?.ok||!r.ticket)throw Error('服务端没有返回有效验证请求');
+    ticket=r.ticket;status.textContent=deliveryLabel(r);
+  }));
+  const poll=button('查询发送状态',()=>run(async current=>{
+    const {fp}=context();
+    const r=await post('/api/lock/otp-delivery',{ticket,purpose,...(fp?{fp}:{})});
+    if(current())status.textContent=deliveryLabel(r);
+  }),'quiet');
+  const verify=button('验证身份',()=>run(async current=>{
+    if(!/^\d{6}$/.test(code.value))throw Error('请输入六位验证码');
+    const {fp}=context();
+    const r=await post('/api/lock/verify-code',{ticket,code:code.value,purpose,...(fp?{fp}:{})});
+    if(!current())return;
+    grant=r?.otpToken||(phoneNeeded&&r?.resetToken)||'';
+    code.value='';
+    if(!grant)throw Error('服务端没有确认本次身份核验');
+    ticket='';status.textContent='身份已核验，可继续本次操作。';
+  }));
+  render();
+  const element=h('div',{class:'fy-stack','data-auth-purpose':purpose},
+    phoneNeeded?field('已登记的找回手机号',phone):null,
+    note(phoneNeeded?'手机号用于匹配找回身份，验证码通过原私密飞书投递。':'验证码通过当前已配置的私密通道投递。'),
+    h('div',{class:'fy-toolbar'},send,poll),field('六位验证码',code),verify,status);
+  signal?.addEventListener('abort',clear,{once:true});
+  return {element,clear,take(){const token=grant;grant='';if(token)status.textContent='本次核验正在使用';return token;}};
+}

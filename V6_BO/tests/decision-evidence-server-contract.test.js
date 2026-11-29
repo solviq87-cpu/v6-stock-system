@@ -317,7 +317,7 @@ function privatePushHarness({requiresNewsReview = false} = {}) {
       return {canRecommend: newsAllowed, status: newsAllowed ? 'clear' : 'blocked', reason: newsAllowed ? '已核对' : '原新闻闸拒绝',
         reviews: [{code: '600000', status: newsAllowed ? 'clear' : 'blocked', reason: '核验回执', matches: []}]};
     },
-    feishuSecId: () => 'isolated-private-queue',
+    feishuChannel:()=>({secret:'',revision:0}), feishuSecId: () => 'isolated-private-queue',
     _fsPrivateQueue: {send(job, callback, options) { queued.push({text: job.text, options, job, callback}); }},
     feishuSend() { assert.fail('private hook must never reach the public bot'); },
     sendQQMail() { assert.fail('private hook must never reach email'); }

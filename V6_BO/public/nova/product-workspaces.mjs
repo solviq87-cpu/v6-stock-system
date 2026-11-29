@@ -1,0 +1,40 @@
+// Each workspace opens the existing authenticated feature or a projection of the same snapshot.
+export const PRODUCT_GROUPS = [
+ ['决策与市场', [
+  ['home','决策首页','pulse','overview','pulse'],
+  ['market','市场行情','pulse','market-overview','pulse'],
+  ['sector','板块与主线','pulse','sectors','bars'],
+  ['etf','ETF 及大资金','pulse','etf','assets'],
+  ['events','政策事件','pulse','events','bell']]],
+ ['机会与研究', [
+  ['picks','智能选股','opportunities','ranked','spark'],
+  ['stock','个股研究','pulse','stock','search'],
+  ['strategy','策略竞争','lab','strategies','lab'],
+  ['research','AI 研究与因子','lab','models','lab'],
+  ['backtest','历史回测','lab','backtest','clock'],
+  ['evolution','复盘与进化','pulse','review','refresh']]],
+ ['资产与风控', [
+  ['portfolio','资产持仓','assets','holdings','assets','edit'],
+  ['risk','独立风险','assets','risk','shield','edit'],
+  ['paper','模拟交易','assets','paper','assets','edit'],
+  ['notice','资讯与推送','inbox','all','bell']]],
+ ['系统管理', [
+  ['data','金融数据','lab','sources','bars'],
+  ['ops','运维与安全','settings','diagnostics','settings','edit']]]
+];
+export const productRows = PRODUCT_GROUPS.flatMap(([,items])=>items);
+export function visibleProductRows(role) {
+ return productRows.filter(([, , , , , access])=>!access || access===role);
+}
+export function activeProduct(view, sub) {
+ const exact=productRows.find(([, ,v,s])=>view===v && sub===s);
+ if(exact)return exact;
+ let group;
+ if(view==='opportunities')group='picks';
+ else if(view==='settings')group='ops';
+ else if(view==='assets')group=({ledger:'paper',authority:'risk','daily-review':'evolution',closure:'evolution'})[sub]||'portfolio';
+ else if(view==='inbox')group='notice';
+ else if(view==='lab')group=sub.includes('backtest')?'backtest':['sources','shortline-import'].includes(sub)?'data':sub==='evolution'||sub.includes('review')||sub==='learning'?'evolution':'research';
+ else group=sub==='chart'?'stock':sub==='plans'?'picks':sub.includes('review')?'evolution':'market';
+ return productRows.find(([key])=>key===group);
+}

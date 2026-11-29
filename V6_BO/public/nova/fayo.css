@@ -2494,6 +2494,18 @@ body{background:linear-gradient(165deg,#051026 0%,#08142b 55%,#050e20 100%);colo
 [data-risk-workbench] .fy-table td{overflow-wrap:anywhere;white-space:normal}
 @media(max-width:600px){.fy-risk-item{padding:12px}.fy-risk-item .fy-item-head{align-items:flex-start;flex-wrap:wrap}[data-risk-workbench] .fy-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}[data-risk-workbench] .fy-toolbar{flex-wrap:wrap}}
 
+/* Settings receipts also need to remain readable below the desktop header breakpoint. */
+[data-operations-view="settings"] .fy-status:not(:empty) {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+[data-operations-view="settings"] .fy-status:empty { display: none; }
+[data-operations-view="settings"] .fy-status::before { display: none; }
+[data-setting-form] .fy-form-grid { border: 0; margin: 0; padding: 0; min-width: 0; }
+[data-setting-form][data-dirty="true"] > [role="status"] { font-weight: 600; }
+
 /* FAYO shared pink-purple interaction palette (desktop + phone).
    Keep reference surface geometry and all market/risk semantic colors. */
 .fy-reference-shell {
