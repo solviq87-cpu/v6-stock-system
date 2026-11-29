@@ -51,7 +51,8 @@ export function quoteLabel(row) {const at=quoteAt(row);return Number.isFinite(at
 const quoteExpiries=rows=>{const now=Date.now();return rows.map(quoteAt).filter(at=>Number.isSafeInteger(at)&&at>0&&at<=now).map(at=>at+15001);};
 const symbolName=row=>row?.name||row?.code||'未选择';
 const reasons=stockReasons;
-const sectorLeadershipLabel=status=>({
+const sectorLeadershipLabel=(status,proof={})=>status==='tied'&&proof.openingAuction?'同属开盘集合竞价':status==='pending'&&
+ ({checking:'同日资料核验中',failed:'最近核验未完成','source-incomplete':'已核对 · 资料不足','not-applicable':'该样本不适用'})[proof.verificationStatus]||({
  'early-spread':'较强线索 · 先封后扩散','early-limited':'同业封板扩散有限',following:'已有同业先封',tied:'同刻封板',pending:'待核验'
 })[status];
 const stockCardObservations=new WeakMap();
@@ -1103,7 +1104,7 @@ export function quoteCrossCheckPanel(ctx,readCode,signal=ctx.signal) {
 
 export function createStockDrawer(ctx) {
  let historySource='',controller=null,code='',row=null,boundEvidence=false,displayedQuoteAt=null,displayedObservation=null,quotePrefix='',marketQuoteAtOpen=null,period='day',tab='chart',daily=[],generation=0,previousFocus=null,historyLoading=false,loadQueued=false;
- let leadershipKey='',historyPending=false,minutesPending=false,minutesError='',offlineTheme='',archived=new Map(),livePoints=new Map(),themes=[],chartDay='';
+ let leadershipKey='',verifyingLeadership=false,historyPending=false,minutesPending=false,minutesError='',offlineTheme='',archived=new Map(),livePoints=new Map(),themes=[],chartDay='';
  const minuteSlot=h('div',{class:'fy-minute-slot'});
  const overview=h('section',{class:'fy-drawer-summary','aria-label':'个股概况'});
  const stockRisk=createRiskSummary(ctx,{title:'个股风险与执行约束',autoload:false});stockRisk.hidden=true;
@@ -1167,10 +1168,27 @@ export function createStockDrawer(ctx) {
   const proof=sectorLeadershipEvidence(ctx.state)(row),key=JSON.stringify(proof);
   if(key===leadershipKey&&body.firstElementChild?.hasAttribute('data-leadership-panel'))return;
   const expanded=body.querySelector('[data-following-peers]')?.open;
-  const counts=proof.firstSeal?'早于本股 '+proof.earlierCount+' 只 · 同刻 '+proof.tiedCount+' 只 · 晚于本股 '+proof.later.length+' 只':null;
+  const counts=proof.firstSeal?'早于本股 '+proof.earlierCount+' 只 · '+(proof.openingAuction?'同一竞价批次 ':'同刻 ')+proof.tiedCount+' 只 · 晚于本股 '+proof.later.length+' 只':null;
+  const verify=proof.status==='pending'&&proof.verificationStatus!=='not-applicable'?button('核验同日资料',async()=>{
+   if(verifyingLeadership)return;
+   const ticket=generation,signal=controller?.signal;
+   verifyingLeadership=true;verify.disabled=true;
+   try{
+    const result=await ctx.api('/api/refresh',{method:'POST',body:{module:'review-evidence'},signal});
+    if(signal?.aborted||ticket!==generation)return;
+    await ctx.refresh({showSuccess:false});
+    const receipt=result.reviewVerification;
+    ctx.notify(receipt?.status==='available'?'同日资料已核验并保存':receipt?.reason||result.note||'已提交核验，请查看来源回执',receipt?.status==='failed'?'error':undefined);
+   }catch(error){if(!signal?.aborted&&ticket===generation)ctx.notify(error.message,'error');}
+   finally{verifyingLeadership=false;if(ticket===generation&&tab==='leadership'){leadershipKey='';paintLeadership();}}
+  },'quiet'):null;
+  if(verify){verify.disabled=verifyingLeadership;verify.setAttribute('data-verify-review','');}
   const panel=section('同业带动性',proof.industry?proof.industry+' · '+dayLabel(proof.tradeDate):dayLabel(proof.tradeDate),
-   h('p',{class:'fy-note','data-sector-leadership':proof.status},sectorLeadershipLabel(proof.status)),
+   h('p',{class:'fy-note','data-sector-leadership':proof.status},sectorLeadershipLabel(proof.status,proof)),
    proof.reason&&h('p',{},proof.reason),
+   proof.verification?.finishedAt&&h('p',{class:'fy-muted'},'最近核验 '+dateTime(proof.verification.finishedAt)+
+    (proof.verification.nextRetryAt>Date.now()?' · 下次重试 '+dateTime(proof.verification.nextRetryAt):'')),
+   verify,
    proof.industry&&h('div',{class:'fy-stack'},
     h('p',{},'本股首封 '+(proof.firstSeal||'待核验')+(counts?' · '+counts:'')),
     h('p',{class:'fy-muted'},'同业首封时点有效 '+proof.timedCount+' / '+proof.peerCount+' 只（已剔除本股）'),
@@ -1179,7 +1197,7 @@ export function createStockDrawer(ctx) {
      '财联社同日收录 · 本股'+(proof.crossListed?'已收录':'该批次未收录')+' · 同业 '+proof.crossListedPeers+' / '+proof.peerCount+' 只'),
     proof.later.length>0&&h('details',{class:'fy-details','data-following-peers':'',open:expanded},h('summary',{},'查看随后封板的同业'),
      h('ul',{class:'fy-evidence-list'},proof.later.map(peer=>h('li',{},peer.name+' '+peer.code+' · '+peer.firstSeal)))),
-    h('small',{class:'fy-muted'},'较强线索要求来源批次完整、本股在样本中独自先封、至少 4 只同业随后封板。首封顺序只反映涨停样本，因果关系仍待验证。')));
+    h('small',{class:'fy-muted'},'较强线索要求来源批次完整、本股在样本中独自先封、至少 4 只同业随后封板。开盘集合竞价上报保留原时点，同一竞价批次不推断秒级先后；首封顺序只反映涨停样本，因果关系仍待验证。')));
   panel.setAttribute('data-leadership-panel','');
   leadershipKey=key;body.replaceChildren(panel);
  }

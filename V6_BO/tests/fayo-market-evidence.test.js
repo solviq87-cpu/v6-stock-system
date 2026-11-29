@@ -74,6 +74,21 @@ test('带动性区分同秒、覆盖不足、旧批次及缺失时点，剔除�
  const future=leadershipState();
  assert.equal(sectorLeadershipEvidence(future,Date.parse('2026-11-13T10:00:00+08:00'))(stock).status,'pending');
 });
+
+test('集合竞价上报延迟保留原时点，同一开盘批次不按一两秒差认定先后',async()=>{
+ const {sectorLeadershipEvidence}=await api;
+ const state=leadershipState(['092500','092501','092502','093000','094000','103000','130000']);
+ const read=sectorLeadershipEvidence(state,now);
+ for(const code of ['600101','600102','600103']){
+  const result=read({code,poolDay:'20261113'});
+  assert.equal(result.status,'tied');
+  assert.equal(result.tiedCount,2);
+  assert.equal(result.timedCount,6);
+  assert.equal(result.openingAuction,true);
+ }
+ assert.equal(read({code:'600102',poolDay:'20261113'}).firstSeal,'09:25:01');
+ assert.equal(read({code:'600104',poolDay:'20261113'}).earlierCount,3);
+});
 const candle=(date,close,volume=100)=>({date,open:close,high:close+1,low:close-1,close,volume});
 
 test('native candles reject invalid/future sessions and prices without inventing zero volume',async()=>{

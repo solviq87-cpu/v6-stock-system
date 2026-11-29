@@ -338,6 +338,7 @@ const S = {
   ztPool: [],              // Existing strategy/tally pool.
   ztReviewPool: [],        // Uncropped readonly source rows, before strategy exclusions.
   ztReviewPoolMeta: null,
+  ztReviewVerification: null, // 采集核验回执；不改变策略池、行情时点或账户权限。
   yierList: [],            // 一进二卡片：完整候选（含主线强度）—— 面板独立卡片渲染用（2026-10-08）
   lianbanList: [],         // 连板接力卡片：二进三+三进四完整候选（含主线强度与板块联动）（2026-10-08）
   // ⛔ gb 轮：这两张卡是哪一天算出来的（YYYYMMDD）。用户要求「保持到次日 9:20 前」——
@@ -933,13 +934,15 @@ async function sectorSurgeScan() {
 // "静默失败"，这是最严重的一处。
 //   ① 写 .tmp 再 rename：同一分区内 rename 是原子操作，读者只会看到完整的旧版或完整的新版。
 //   ② 解析失败时把坏文件改名留档 + 明确告警，绝不静默当成"还没有数据"。
-function atomicWrite(file, text) {
+// 可选第三参只回传失败原因，既有两参调用仍使用原布尔返回合同。
+function atomicWrite(file, text, onFailure) {
   const tmp = file + '.tmp';
   try {
     fs.writeFileSync(tmp, text);
     fs.renameSync(tmp, file);
     return true;
   } catch (e) {
+    if(typeof onFailure==='function')try{onFailure(e);}catch{}
     console.error('[atomicWrite] 落盘失败:', file, (e && e.message) || e);
     try { fs.unlinkSync(tmp); } catch {}
     return false;
@@ -14101,6 +14104,7 @@ function buildDashboardState(_stEdit = false) {
       ztPool: D.ztPool,
       ztReviewPool: D.ztReviewPool || [],
       ztReviewPoolMeta: D.ztReviewPoolMeta || null,
+      ztReviewVerification: S.ztReviewVerification || null,
       // ⛔ 2026-10-28 用户口径「退市整理期股不计入涨停家数」：家数少了谁、几只，随状态下发可查。
       //    口径：D.ztPool 已是家数口径（不含退市整理期股），ztExcluded 只做留痕，不参与任何统计。
       ztExcluded: (D.ztExcluded && typeof D.ztExcluded === 'object')
@@ -16499,6 +16503,58 @@ function aggregateSectorFlowFromStocks() {
 
 // ---------------- 5. 定时任务 ----------------
 const readMarketSource = require('./src/core/market-source-cadence').createMarketSourceCadence();
+async function refreshLimitReviewEvidence() {
+  const {RETRY_MS,reviewSourceSession,limitReviewVerificationDue}=require('./src/core/limit-review-verification');
+  const {normalizeDay}=require('./src/core/limit-reason-evidence');
+  const attemptedAt=Date.now(),flags={researchOnly:true,canTrade:false,canNotify:false};
+  S.ztReviewVerification={...flags,status:'checking',attemptedAt,finishedAt:null,requestedDate:null};
+  let requestedDate=null;
+  try {
+    requestedDate=normalizeDay(await dataTradeDay());
+    const session=reviewSourceSession(requestedDate,Date.now());
+    S.ztReviewVerification={...S.ztReviewVerification,requestedDate};
+    // 与盘中任务复用同一来源缓存及同一把sectorsZT锁，只补复盘资料，不跑策略/交易/推送。
+    const [eastmoney,cls]=await Promise.all([
+      readMarketSource('limit-up-clock',session,SECTORS_ZT_MS,()=>em.fetchZTPool(requestedDate.replaceAll('-',''))),
+      readMarketSource('cls-review-pool',session,60000,()=>require('./src/core/cls-limit-up-pool').fetchClsLimitPool({date:requestedDate}))
+    ]);
+    const finishedAt=Date.now();
+    if(!Number.isSafeInteger(finishedAt)||finishedAt<attemptedAt)throw Error('核验时钟倒退');
+    if(normalizeDay(S.ztReviewPoolMeta?.tradeDate)>requestedDate){
+      return S.ztReviewVerification={...flags,status:'superseded',requestedDate,attemptedAt,finishedAt,nextRetryAt:finishedAt+RETRY_MS};
+    }
+    const valid=eastmoney.status==='fulfilled'&&Array.isArray(eastmoney.value)&&eastmoney.value.length>0&&
+      eastmoney.value.every(row=>row?.src==='em'&&row.tradeDate===requestedDate&&row.sourceTradeDate===requestedDate&&
+        Number.isSafeInteger(row.receivedAt)&&row.receivedAt>0&&row.receivedAt<=finishedAt);
+    const full=require('./src/core/limit-review-pool').mergeLimitReviewPools({
+      eastmoneyRows:valid?eastmoney.value:[],eastmoneyMeta:valid?eastmoney.value.poolMeta:null,
+      cls:cls.status==='fulfilled'?cls.value:null,tradeDate:requestedDate,
+      previousRows:S.ztReviewPool||[],previousMeta:S.ztReviewPoolMeta,
+      isStrategyExcluded:row=>!A.countsInZtTally(row.name),isRecommendationExcluded:row=>A.isJunkName(row.name)
+    });
+    const complete=!limitReviewVerificationDue(full.meta,null,finishedAt);
+    const receipt={...flags,status:complete?'available':'incomplete',requestedDate,attemptedAt,finishedAt,
+      nextRetryAt:complete?null:finishedAt+RETRY_MS,
+      reason:complete?null:'部分来源缺少同日完整回执，保留已取得资料并按冷却重试',
+      sources:full.meta.sources};
+    const meta={...full.meta,verification:receipt};
+    const text=JSON.stringify({day:S.ztDay,at:finishedAt,pool:S.ztPool,reviewPool:full.rows,reviewMeta:meta});
+    // 必须落盘并回读一致后再发布新内存状态；失败保留原资料，不能显示核验已保存。
+    let writeFailure;
+    if(atomicWrite(ZTPOOL_SNAP_FILE,text,error=>{writeFailure=error;})!==true)
+      throw Object.assign(Error('复盘资料保存或回读失败'),{code:writeFailure?.code});
+    if(fs.readFileSync(ZTPOOL_SNAP_FILE,'utf8')!==text)throw Error('复盘资料保存或回读失败');
+    S.ztReviewPool=full.rows;S.ztReviewPoolMeta=meta;S.ztReviewVerification=receipt;
+    return receipt;
+  } catch(error) {
+    const finishedAt=Date.now();
+    return S.ztReviewVerification={...flags,status:'failed',requestedDate,attemptedAt,finishedAt,
+      nextRetryAt:finishedAt+RETRY_MS,reason:({ENOSPC:'磁盘空间不足，资料未保存；请清理部署节点空间后重试',
+        EACCES:'资料目录没有写入或读取权限，请修复部署节点权限后重试',EROFS:'资料目录为只读，请检查数据卷挂载后重试'})[error.code]||
+        (error.message==='复盘资料保存或回读失败'?error.message:'同日资料核验未完成，已保留原资料并安排重试')};
+  }
+}
+
 async function refreshSectorsZT() {
   // ⛔ 涨停池是**按日期参数**拉的：这份池子属于哪一天，由这里传进去的日期决定，与"现在"无关。
   //    把它记下来（S.ztDay），下游所有「板块 N 只涨停」才敢带日子说话（见 ztDayTag）。
@@ -16514,8 +16570,7 @@ async function refreshSectorsZT() {
   const _ztDay = _dataDay.replace(/-/g, '');
   S.ztDayProbed = _dataDayOk;
   const _previousZtByCode = new Map([...(S.ztReviewPool || []),...(S.ztPool || [])].map(row => [row.code,row]));
-  const beijing = new Date(Date.now() + 8 * 60 * 60 * 1000);
-  const sourceSession = _ztDay + (beijing.getUTCHours() >= 15 ? ':close' : ':session');
+  const sourceSession = require('./src/core/limit-review-verification').reviewSourceSession(_ztDay,Date.now());
   // First-seal/limit prices and slower board/review data have separate collection cadences.
   const [r1, r2, r3, r4] = await Promise.all([
     readMarketSource('industry-flow', sourceSession, 60000, () => em.fetchSectorFlow(2)),
@@ -18417,6 +18472,7 @@ async function init() {
   (async () => {
     compactDeviceRegistry(); // hz 轮：启动时自动清理设备台账垃圾（access.json 不进发布包，只能靠代码自净）
     if (isTradingTime()) await initStep('板块涨停', () => refreshSectorsZT(), 90000);
+    else await initStep('复盘资料核验',guard('sectorsZT',()=>refreshLimitReviewEvidence()),90000);
     if (S.stocks.length || isTradingTime()) {
       await initStep('精选池', () => rebuildPool({follow:true}), 300000); // 实测冷启动约 149s，别卡在临界值上
       await initStep('竞价快照', () => captureAuction(false), 60000);
@@ -18427,7 +18483,11 @@ async function init() {
 
   // 高频涨跌停记录与慢节奏板块资金分开。午休或休市保留快照。
   setInterval(() => { if (isDataWindow() && isTradingTime()) tick(); }, TICK_MS);
-  setInterval(guard('sectorsZT', async () => { if (isTradingTime()) await refreshSectorsZT(); }), SECTORS_ZT_MS);
+  setInterval(guard('sectorsZT', async () => {
+    if (isTradingTime()) await refreshSectorsZT();
+    else if(require('./src/core/limit-review-verification').limitReviewVerificationDue(S.ztReviewPoolMeta,S.ztReviewVerification,Date.now()))
+      await refreshLimitReviewEvidence();
+  }), SECTORS_ZT_MS);
   // 盘面摘要三档定时推送（早盘 9:30 / 午盘 11:30 / 收盘 15:00）：每分钟检查一次时点。
   // ⛔ 三重保险：guard 防重入 + sentToday 幂等（内存闭锁 + 落盘流水）+ 只在交易日触发。
   setInterval(guard('digest', async () => {
@@ -24381,7 +24441,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     const _rfEdit = isEditorReq(req, _rfTok);
     // ⛔ yier / lianban 是纯计算（只扫内存涨停池、不推送；gc 起会把算出的快照落 strategy_cards.json，
     //    那是公开行情算出的缓存、不含任何用户私有数据），只读身份也能刷
-    const RO_MODS = ['global', 'ext', 'auction', 'sectors', 'pool', 'bigmoney', 'abmove', 'yier', 'lianban'];   // 只读可刷：纯行情
+    const RO_MODS = ['global', 'ext', 'auction', 'sectors', 'review-evidence', 'pool', 'bigmoney', 'abmove', 'yier', 'lianban'];   // 只读可刷：纯行情
     const ED_MODS = ['paper', 'review', 'news', 'holdings', 'nextplan', 'myrules', 'pre']; // 只有开发者能跑
     if (!_rfEdit && ED_MODS.indexOf(mod) >= 0) {
       return json(res, {
@@ -24414,6 +24474,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if (_want('global') || _want('ext')) tasks.push(_g('global', () => refreshGlobalForDisplay()));
     if (_want('auction')) tasks.push(_g('auction', () => captureAuction()));
     if (_want('sectors')) tasks.push(_g('sectorsZT', () => refreshSectorsZT()));
+    if (mod === 'review-evidence') tasks.push(_g('sectorsZT',()=>refreshLimitReviewEvidence()));
     if (_want('pre')) tasks.push(_g('pre', () => scanPreBreakout(true)));
     if (mod === 'review') tasks.push(_g('review', async () => { await refreshSectorsZT(); await computeReview(); }));
     // 次日作战计划：只在手动点🔄时重算（要补拉K线，很重）。
@@ -24461,6 +24522,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       if (mod === 'all' && _rfEdit && !S.review && S.ztPool.length) _g('review', () => computeReview());
       // ⛔ 被锁跳过的模块要如实回给前端：否则用户点了🔄没反应，只会以为"刷新坏了"
       json(res, { ok: true, module: mod, errors: errs, skipped: _skipped,cached:_cached,
+        ...(mod==='review-evidence'?{reviewVerification:S.ztReviewVerification}:{}),
         note: [_refreshNote, _skipped.length ? `以下模块上一轮仍在跑，本次已跳过：${_skipped.join('、')}` : '',
           _cached.length?'重复刷新已复用云端缓存，请稍后再采集':''].filter(Boolean).join('；'),
         time: new Date().toLocaleTimeString('zh-CN') });
