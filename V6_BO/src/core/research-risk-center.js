@@ -57,7 +57,8 @@ function readResearchRiskCenter({state={},now=Date.now(),holdingWatchFile=null,a
    const e=row.evidence;
    if(!e||!['original','revised','retracted'].includes(e.kind)||
      !['superseded','retracted','unknown','source-declared-unverified'].includes(row.supportStatus)||typeof row.current!=='boolean')throw Error('news-row');
-   return {eventHash:text(row.eventHash,64),source:text(e.source,120),title:text(e.title,1000),kind:e.kind,
+   return {eventHash:text(row.eventHash,64),source:text(e.source,120),eventId:text(e.eventId,120),
+    sourceRevisionId:text(e.sourceRevisionId,120),recordedAt:timestamp(row.recordedAt),title:text(e.title,1000),kind:e.kind,
     current:row.current,supportStatus:row.supportStatus,
     eligibleForResearchSupport:row.current&&e.kind!=='retracted'&&row.supportStatus==='source-declared-unverified'&&row.eligibleForResearchSupport===true,
     securities:Array.isArray(e.securities)?e.securities.filter(s=>typeof s==='string'&&/^\d{6}$/.test(s)):[],

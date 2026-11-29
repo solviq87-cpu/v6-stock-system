@@ -4,6 +4,7 @@ const {runStockObservationJob}=require('../server/stock-observation-job');
 const {researchPaths}=require('./stock-observation-research');
 const {readPriceEventResearch}=require('./price-event-research-agent');
 const {scheduleStockResearchFollowup,processStockResearchFollowups,readStockResearchFollowups}=require('./stock-research-followups');
+const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
 function readStockResearchStatus(options,{now=Date.now}={}){
  const roots=researchPaths(options),asOf=now();
  return {queue:readStockObservationQueue(options.queueRoot||require('node:path').join(require('node:path').dirname(options.observationRoot),'stock-observation-queue'),{now:asOf}),
@@ -14,7 +15,7 @@ function readStockResearchStatus(options,{now=Date.now}={}){
 
 function createStockObservationMonitor({queueRoot,jobOptions,intervalMs=60000,keepAlive=false},dependencies={}){
  if(!Number.isSafeInteger(intervalMs)||intervalMs<60000||intervalMs>3600000)throw Error('观察队列间隔应为60秒至1小时');
- const {setTimer=setTimeout,clearTimer=clearTimeout,now=Date.now,readCalendar,capture=async intent=>{
+ const {setTimer=setTimeout,clearTimer=clearTimeout,now=Date.now,readCalendar,isPrimary=()=>true,capture=async intent=>{
   const result=await runStockObservationJob({symbol:intent.symbol,provider:intent.provider||'auto',historyDays:120,includeContext:true,
     trigger:intent.hypothesisHash?'target-close-revisit':intent.targetDate?'daily-research-observation':'push-attempt-observation',
     origin:{kind:intent.trigger||'research-revisit',intentId:intent.id||null,pushDecisionAt:intent.decisionAt||null,signalRefs:intent.signalRefs||[],messageHash:intent.messageHash||null}},
@@ -26,13 +27,28 @@ function createStockObservationMonitor({queueRoot,jobOptions,intervalMs=60000,ke
  let running=false,halted=false,timer=null,inFlight=null,last=null;
  function runOnce(){
   if(inFlight)return inFlight;
-  inFlight=processStockObservationQueue(queueRoot,{capture,now,maxJobs:1}).then(async result=>{
+  // The server supplies its original role predicate. A standalone private CLI
+  // keeps its explicit opt-in contract. A fresh round can resume after promotion;
+  // a round started before revocation can never regain its old authority.
+  const authority=noticeAuthorityVersion();
+  const allowed=()=>{try{return authority===noticeAuthorityVersion()&&isPrimary()===true&&authority===noticeAuthorityVersion();}catch{return false;}};
+  const paused=(result={processed:0,results:[],running:false})=>{
+   last={status:'paused-authorization',checkedAt:now()};
+   return {...result,status:'paused-authorization',researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false};
+  };
+  if(!allowed())return Promise.resolve(paused());
+  inFlight=processStockObservationQueue(queueRoot,{capture,now,maxJobs:1,authorize:allowed}).then(async result=>{
+    if(!allowed()||result.status==='paused-authorization')return paused(result);
     let followups={processed:0},dailyResearch={processed:0};
     if(jobOptions){
      const roots=researchPaths(jobOptions),research=readPriceEventResearch(roots.priceEventRoot,{asOf:now()});
-     for(const pending of research.pendingTargets){const receipt=scheduleStockResearchFollowup(roots.followupRoot,pending);if(!receipt.scheduled)throw Error('研究复访队列未接收');}
-     followups=await processStockResearchFollowups(roots.followupRoot,{capture,now,maxJobs:1});
-     dailyResearch=await require('./stock-research-watchlist').processResearchWatchlist(roots.watchRoot,{capture,now,calendarFile:jobOptions.calendarFile,readCalendar,maxJobs:1});
+     if(!allowed())return paused(result);
+     for(const pending of research.pendingTargets){if(!allowed())return paused(result);const receipt=scheduleStockResearchFollowup(roots.followupRoot,pending);if(!receipt.scheduled)throw Error('研究复访队列未接收');}
+     if(!allowed())return paused(result);
+     followups=await processStockResearchFollowups(roots.followupRoot,{capture,now,maxJobs:1,authorize:allowed});
+     if(!allowed()||followups.status==='paused-authorization')return paused({...result,followups,dailyResearch});
+     dailyResearch=await require('./stock-research-watchlist').processResearchWatchlist(roots.watchRoot,{capture,now,calendarFile:jobOptions.calendarFile,readCalendar,maxJobs:1,authorize:allowed});
+     if(!allowed()||dailyResearch.status==='paused-authorization')return paused({...result,followups,dailyResearch});
     }
     last={status:'checked',processed:result.processed,followups:followups.processed,dailyResearch:dailyResearch.processed,checkedAt:now()};
     return {...result,followups,dailyResearch};

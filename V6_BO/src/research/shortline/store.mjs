@@ -125,7 +125,7 @@ function affectedDay(state,action,result){
     return state.bars.slice(-result.count).reduce((day,b)=>day>b.date.slice(0,10)?day:b.date.slice(0,10),'');
   }
 }
-function persist(dir,state,{previousCandidateIds=state.candidates.map(c=>c.id),now=Date.now()}={}){
+function persist(dir,state,{previousCandidateIds=state.candidates.map(c=>c.id),now=Date.now(),beforeCommit}={}){
   const research={...state,dictionaryVersion};
   governance.registerModelTrials(research,previousCandidateIds,{now});
   governance.closeModelTrials(research,{now});
@@ -134,18 +134,26 @@ function persist(dir,state,{previousCandidateIds=state.candidates.map(c=>c.id),n
   state.revision++;
   const raw=JSON.stringify({digest:hash(state),state});
   if(Buffer.byteLength(raw)>archiveLimit)throw error('研究档案超过 64 MiB，保留已有记录',413);
-  marketData.atomicWrite(path.join(dir,'research.json'),raw);
+  if(beforeCommit)beforeCommit();
+  marketData.atomicWrite(path.join(dir,'research.json'),raw,{beforeRename:beforeCommit});
 }
 
 // An internal projection of V6's append-only manual ledger. Its clock and root
 // are supplied by the native service. Browsers cannot submit this operation.
-export async function syncManualLedger(root,ledgerRoot,accountDir){
+export async function syncManualLedger(root,ledgerRoot,accountDir,{beforeCommit}={}){
+  const authorize=()=>{
+    try{if(beforeCommit===undefined||typeof beforeCommit==='function'&&beforeCommit()===true)return true;}catch{}
+    throw Object.assign(Error('编辑授权或主实例角色已变化，研究投影取消'),{code:'WORKSPACE_AUTHORIZATION',httpStatus:403});
+  };
+  authorize();
   const manualPresent=fs.existsSync(ledgerRoot);
   if(!manualPresent&&!accountDir)return {changed:false};
   const {importManualDecisionLoop}=await import('../shortline-manual-import.js');
   const {importSettledPaperTrades}=await import('../shortline-paper-import.js');
+  authorize();
   const dir=workspaceStore.privateRoot(root,true);
   return accountLock.withAccountLock(path.join(dir,'shortline'),()=>{
+    authorize();
     const state=load(dir),previousCandidateIds=state.candidates.map(c=>c.id);
     const result=manualPresent?importManualDecisionLoop(state,{root:ledgerRoot}):{changed:false,imported:0,exitDays:[]};
     const paper=accountDir?importSettledPaperTrades(state,{accountDir}):{imported:0,exitDays:[],issues:[]};
@@ -154,7 +162,7 @@ export async function syncManualLedger(root,ledgerRoot,accountDir){
       state.catalog=JSON.parse(fs.readFileSync(catalogFile,'utf8'));
       for(const day of new Set([...(result.exitDays||[]),...paper.exitDays]))refreshDailyReview(state,day);
       mutate(state,'learn:auto-candidate',{});
-      persist(dir,state,{previousCandidateIds});
+      persist(dir,state,{previousCandidateIds,...(beforeCommit!==undefined?{beforeCommit:authorize}:{})});
     }
     return {changed,revision:state.revision,imported:result.imported+paper.imported,updated:paper.updated||0,retry:!!(result.issues?.length||paper.issues.length)};
   });

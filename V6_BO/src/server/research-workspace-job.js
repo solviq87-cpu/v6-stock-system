@@ -32,7 +32,7 @@ function runWorkspaceJob(payload,{authorize}={}){
  const boundAuthorize=()=>{try{return sameAuthority()&&typeof authorize==='function'&&authorize()===true&&sameAuthority();}catch{return false;}};
  const revoked=()=>({ok:false,httpStatus:403,error:'原实例角色已撤销，本次研究结果不再用于当前请求，已存档案保留'});
  const readOnly=!payload.input&&['shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research'].includes(payload.action);
- const edit=payload.action==='shortline'&&Boolean(payload.input)||['intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
+ const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
  const key=readOnly?authority+'/'+epoch+'/'+JSON.stringify(payload):null;
  if(key&&reads.has(key))return reads.get(key);
  const canQueueEdit=edit&&!waitingEdit&&reads.size>0;
@@ -51,7 +51,7 @@ function runWorkspaceJob(payload,{authorize}={}){
 function runWorker(payload,authorize){
  return observation.trace.async('research.worker-dispatch',span=>new Promise(resolve=>{let worker,timer,done=false;
   const guarded=payload.guardWorkspaceWrite===true||['intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze'].includes(payload.action)||
-    payload.action==='shortline'&&Boolean(payload.decisionPlan)||payload.action==='evidence-workbench'&&Boolean(payload.input);
+    payload.action==='shortline'&&Boolean(payload.decisionPlan)||['manual-loop','evidence-workbench'].includes(payload.action)&&Boolean(payload.input);
   const allowed=()=>{try{return typeof authorize==='function'&&authorize()===true;}catch{return false;}};
   if(guarded&&!allowed()){span.mark('blocked','BUSINESS_REJECTED');return resolve({ok:false,httpStatus:403,error:'编辑授权或主实例角色已变化，未开始研究写入'});}
   const lease=workerBudget.tryAcquire('research-workspace');
@@ -178,14 +178,14 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
   if(p.action==='manual-loop'){
     const M=require('../core/manual-decision-loop');
     try{
-      const result=p.input?M.execute(p.root,p.input,p.options):M.view(p.root,p.options);
+      const result=p.input?M.execute(p.root,p.input,{...p.options,beforeCommit:authorizedCheckpoint}):M.view(p.root,p.options);
       if(p.input&&p.shortlineRoot){
         // The source commit is durable even if the derived archive is busy.
-        try{await (await import('../research/shortline/store.mjs')).syncManualLedger(p.shortlineRoot,p.root);}
+        try{await (await import('../research/shortline/store.mjs')).syncManualLedger(p.shortlineRoot,p.root,undefined,{beforeCommit:authorizedCheckpoint});}
         catch{return {ok:true,result,shortlineSync:'待后台重试'};}
       }
       return {ok:true,result};
-    }catch(e){return {ok:false,httpStatus:e.code==='LOOP_CONFLICT'?409:422,error:/^LOOP_/.test(e.code||'')?e.message:'闭环输入或私有档案校验失败，原记录保留'};}
+    }catch(e){return {ok:false,httpStatus:e.code==='WORKSPACE_AUTHORIZATION'?403:e.code==='LOOP_CONFLICT'?409:422,error:e.code==='WORKSPACE_AUTHORIZATION'?'编辑授权或主实例角色已变化，研究写入取消':/^LOOP_/.test(e.code||'')?e.message:'闭环输入或私有档案校验失败，原记录保留'};}
   }
   if(p.action==='evidence-workbench'){
     try{return {ok:true,result:await require('../core/research-interaction-workbench').run(p.roots,p.query,p.input,{authorize:authorizedCheckpoint})};}

@@ -173,16 +173,23 @@ function readStockObservationQueue(root,{now}={}){
   return summarize(state,currentStorage?clock(Date.now()):cutoff,currentStorage);
  }catch{throw Error('采集队列私有存储或完整性校验失败');}
 }
-async function processStockObservationQueue(root,{capture,now=Date.now,maxJobs=1}={}){
+async function processStockObservationQueue(root,{capture,now=Date.now,maxJobs=1,authorize}={}){
+ const allowed=()=>{try{return authorize===undefined||typeof authorize==='function'&&authorize()===true;}catch{return false;}};
+ const paused=(results=[])=>({processed:results.length,results,running:false,status:'paused-authorization',...flags});
+ if(!allowed())return paused();
  let key;try{key=privateDir(root);if(typeof capture!=='function'||!Number.isSafeInteger(maxJobs)||maxJobs<1||maxJobs>20)throw Error('invalid processor');clock(now);}catch{throw Error('采集队列处理参数或私有存储无效');}
  if(active.has(key))return {processed:0,results:[],running:true,...flags};active.add(key);
  try{
   const state=readState(root),due=state.entries.map(summaryEntry).filter(r=>r.status==='pending'&&r.nextAttemptAt<=clock(now)).sort((a,b)=>a.nextAttemptAt-b.nextAttemptAt||a.id.localeCompare(b.id)).slice(0,maxJobs),results=[];
   for(const job of due){
+   if(!allowed())return paused(results);
    const current=readState(root),entry=current.entries.find(e=>e.event.id===job.id),view=summaryEntry(entry),startedAt=clock(now);if(view.status!=='pending'||view.nextAttemptAt>startedAt)continue;
-   let result,error;try{const returned=await capture({...entry.event.intent,id:job.id,...flags});result=safeSuccess(returned,clock(now));if(!result)error=returned?.status==='unavailable'?'CAPTURE_UNAVAILABLE':'CAPTURE_RESULT_INVALID';}catch{error='CAPTURE_ERROR';}
+   let result,error;try{const returned=await capture({...entry.event.intent,id:job.id,...flags});if(!allowed())return paused(results);result=safeSuccess(returned,clock(now));if(!result)error=returned?.status==='unavailable'?'CAPTURE_UNAVAILABLE':'CAPTURE_RESULT_INVALID';}catch{error='CAPTURE_ERROR';}
    const completedAt=Math.max(startedAt,clock(now)),attempt=entry.attempts.length+1,payload={schemaVersion:1,...flags,id:job.id,attempt,previousHash:entry.attempts.at(-1)?.resultHash||null,startedAt,completedAt,status:result?'captured':'unavailable',nextAttemptAt:result||attempt===3?null:completedAt+60000*2**(attempt-1),...(result?{result}:{error})};
-   const dir=privateDir(path.join(current.attemptRoot,job.id),true),published=atomicPublish(dir,String(attempt).padStart(6,'0')+'.json',{...payload,resultHash:hash(payload)},MAX_ATTEMPT_BYTES);
+   if(!allowed())return paused(results);
+   const dir=privateDir(path.join(current.attemptRoot,job.id),true);
+   if(!allowed())return paused(results);
+   const published=atomicPublish(dir,String(attempt).padStart(6,'0')+'.json',{...payload,resultHash:hash(payload)},MAX_ATTEMPT_BYTES);
    const latest=readState(root).entries.find(e=>e.event.id===job.id);results.push({...summaryEntry(latest),published,reused:!published});
   }
   return {processed:results.length,results,running:false,...flags};

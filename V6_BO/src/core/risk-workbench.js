@@ -109,6 +109,51 @@ function supersedesAlert(item,alert,now){
   return verifiedExit(item,now)&&item.sourceAt>=alert.quoteAt||
     verifiedCondition(item,now)&&item.condition.quoteAt>alert.quoteAt;
 }
+// The journal owns event identity and current revisions; the original equity
+// snapshot owns holdings. This only adds context to the existing unknown-risk
+// cards, without turning a source statement into a risk direction or a notice.
+function holdingNewsRows(research,equity,now){
+  if(!equity?.accountEpoch||research?.mode!=='research-risk-center-readonly'||research.generatedAt!==now||
+      research.researchOnly!==true||research.canTrade!==false||research.canNotify!==false||
+      research.writesAccount!==false||research.news?.status!=='observed-unverified'||
+      !Array.isArray(research.news.rows)||research.news.rows.length>50)return [];
+  const held=new Set(list(equity.positions).filter(p=>Number.isSafeInteger(p.quantity)&&p.quantity>0).map(p=>p.symbol));
+  if(!held.size)return [];
+  const identity=v=>typeof v==='string'&&v.length>0&&v.length<=120&&!/[\x00-\x1f\x7f]/.test(v);
+  const groups=new Map();
+  for(const row of research.news.rows){
+    if(row?.current!==true)continue;
+    if(!identity(row.source)||!identity(row.eventId)||!identity(row.sourceRevisionId)||
+        !/^[a-f0-9]{64}$/.test(row.eventHash||'')||!['original','revised','retracted'].includes(row.kind)||
+        !['source-declared-unverified','unknown','retracted'].includes(row.supportStatus)||
+        (row.kind==='retracted')!==(row.supportStatus==='retracted')||
+        !time(row.recordedAt)||row.recordedAt>now||!time(row.receivedAt)||row.receivedAt>row.recordedAt||
+        !time(row.publishedAt)||row.publishedAt>row.receivedAt||!Array.isArray(row.securities)||
+        row.securities.length>100||row.securities.some(code=>typeof code!=='string'||!/^\d{6}$/.test(code))||
+        new Set(row.securities).size!==row.securities.length)continue;
+    const key=hash([row.source,row.eventId]),content=hash([row.eventHash,row.sourceRevisionId,row.kind,
+      row.supportStatus,row.recordedAt,row.receivedAt,row.publishedAt,row.title,[...row.securities].sort()]);
+    const prior=groups.get(key);
+    if(prior&&prior.content!==content)prior.conflict=true;
+    else if(!prior)groups.set(key,{row,content,conflict:false});
+  }
+  return [...groups].flatMap(([key,{row,conflict}])=>{
+    const symbols=row.securities.filter(code=>held.has(code)).sort();
+    if(conflict||!symbols.length)return [];
+    return [{...riskRow({rootCauseId:'news/holding/'+key,category:'stock',
+      object:{type:'security',id:'all',label:'本账户持仓关联消息'},severity:'unknown',evidenceStatus:'partial',status:'unknown',
+      facts:['同一原消息关联本账户 '+symbols.length+' 个持仓：'+symbols.join('、'),
+        row.kind==='retracted'?'原消息已撤回；影响及原判断须重新核对':row.kind==='revised'?'原消息已修订；仅使用当前版本的证券关联':'原消息存在直接证券关联；影响方向尚未核验',
+        '来源声明标题（未经独立核验）：'+text(row.title)],
+      source:'原新闻证据档案与同一权威模拟账户',sourceAt:row.recordedAt,
+      impact:'消息与持仓相关不等于已经确认利好、利空或实际经营影响',
+      restrictions:['仅供站内证据核对，不授予消息外发或交易权限','撤回、忽略或静音消息均不解除原独立风险门禁'],
+      checks:['核对原来源、原文、发布时间和修订链','分别核对关联持仓及原计划，不从手工申报或其他账户补造关联'],
+      releaseConditions:['取得同一原事件的新证据后重新研究；缺失消息不能证明风险已解除'],
+      references:{sourceEventId:row.eventId,sourceRevisionId:row.sourceRevisionId,eventHash:row.eventHash,
+        holdingSymbols:symbols,accountEpoch:equity.accountEpoch},priceDependent:false},now),canNotify:false}];
+  });
+}
 function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityHistory=null,rules=null,actions=null,
   stress=null,research=null,market={},system={},classifications=[],strategy=null,alerts=null,planAlerts=[],accountSafety=null}={}) {
   if(!['pool','pre'].includes(accountId)||!Number.isSafeInteger(now)||now<=0)throw Error('风险工作台账户或时钟无效');
@@ -291,6 +336,7 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
       restrictions:['未完成核验的线索不直接触发交易'],checks:[manual?'核对原申报资料及实际账户':'核对原文、修订时间和撤回记录'],
       releaseConditions:['取得对应完整原始证据并核对'],status:'unknown'});
   }
+  risks.push(...holdingNewsRows(research,equity,now));
   for(const group of list(stress?.groups).filter(group=>group.positionCount>=2))add({rootCauseId:'theme/'+group.theme,category:'portfolio',object:account,
     severity:'warning',evidenceStatus:'partial',facts:['共同题材 '+group.theme+'，覆盖 '+group.positionCount+' 个持仓：'+list(group.symbols).join('、')],
     source:'原归档分类与同一权威权益证据',sourceAt:stress.asOf,
@@ -446,7 +492,8 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
 function filterRiskWorkbench(report,code) {
   if(!code)return report;
   if(!/^\d{6}$/.test(code))throw Error('风险标的代码无效');
-  return {...report,selectedCode:code,risks:report.risks.filter(r=>!['security','manual-security'].includes(r.object.type)||r.object.id===code||r.object.id==='all'),
+  return {...report,selectedCode:code,risks:report.risks.filter(r=>r.rootCauseId.startsWith('news/holding/')?
+      list(r.references?.holdingSymbols).includes(code):!['security','manual-security'].includes(r.object.type)||r.object.id===code||r.object.id==='all'),
     actions:report.actions?{...report.actions,items:report.actions.items.filter(r=>r.code===code)}:null};
 }
 module.exports={buildRiskWorkbench,filterRiskWorkbench,riskForPlanAlert,planRootCause,riskRow,missingText,VERSION};

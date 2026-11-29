@@ -9,7 +9,7 @@ const statuses={unknown:'证据不足',pending:'等待成熟证据','no-adjust':
  'integrated-candidate-inventory':'统一候选版本代码盘点，非交付验收',
  'implemented':'代码已实现','connected':'接口已接通','waiting':'待验证','not-deployed':'尚未部署','partial':'部分具备','available':'已有数据','passed':'验证通过','failed':'验证失败',
  'missing':'缺少实现或证据','blocked':'存在阻塞','observing':'观察积累中','verified':'已有核验登记','deployed':'已有部署登记'};
-const labels={policyStudy:'政策实施与经营传导',macroStudy:'宏观信用及事前预期',creditEconomicState:'信用与经济方向对照',creditSpread:'同期限信用利差（声明研究）',margin:'披露融资余额',surprises:'事前预期差',hypotheses:'预登记假设',strategyPriceStudies:'事件价格观察（非净收益）',status:'状态',reason:'原因',missing:'缺失依据',rejected:'未纳入记录',source:'来源',sourceUrl:'原始来源',
+const labels={policyStudy:'政策实施与经营传导',macroStudy:'宏观信用及事前预期',creditEconomicState:'历史信用与经济方向对照',creditSpread:'同期限信用利差（声明研究）',margin:'披露融资余额',surprises:'事前预期差',hypotheses:'预登记假设',strategyPriceStudies:'事件价格观察（非净收益）',status:'状态',reason:'原因',missing:'缺失依据',rejected:'未纳入记录',source:'来源',sourceUrl:'原始来源',
  symbol:'股票',eventType:'事件类型',title:'事件',revision:'修订',publishedAt:'公开时点',firstKnownAt:'首次获知',recordedAt:'保存时点',
  horizonSessions:'观察交易日',horizonDays:'持有交易日',stockReturnPct:'价格变化 %',benchmarkReturnPct:'同期市场变化 %',excessReturnPct:'市场调整差额 %',
  samples:'样本数',independentEvents:'独立事件数',independentDates:'独立日期数',averageExcessReturnPct:'平均市场调整差额 %',failureCases:'失败与反向案例',
@@ -216,6 +216,24 @@ export function renderTaskDeliveryStatus(entries){
   note('缺失或重复编号保留在78项分母中；不明状态或没有证据的正向声明保持待核。正向登记必须匹配源码版本和相应阶段的证据类型；原始证据可随完整报告导出。'));
 }
 
+// Only the original server's filtered context supports this current-purpose
+// summary. Old reports and historical direction tables must not fill it in.
+export function renderMacroCurrentContext(study){
+ const current=study?.currentResearchContext;
+ const eligible=current?.purpose==='slow-frequency-research-background'&&current?.policyVersion==='macro-background-one-observed-period-v1'&&
+  ['eligible-background-observation','multiple-or-conflicting-observations'].includes(current.status);
+ const directions={increase:'增加',decrease:'减少',unchanged:'持平',unknown:'未知'};
+ return section('当前宏观背景（低频研究）','按原始公开时点和本地研究用途预算核对；不代表实时资金或交易许可。',
+  facts([['当前用途',eligible?'预算内背景观察，外部真实性待核':'未知：缺少完整依据或研究预算已到期'],
+   ['研究截点',dateTime(current?.asOf)],['当前可用方向对照',eligible?arr(current?.pairs).length:0],['已到期指标',current?.expiredSeries??null]]),
+  eligible?table([{label:'范围与数据期间',value:r=>r.scope+' · '+r.currentPeriod},
+   {label:'经济观察',value:r=>directions[r.economicDirection]||'未知'},
+   {label:'信用观察',value:r=>directions[r.creditDirection]||'未知'},
+   {label:'研究背景到期',value:r=>dateTime(r.validUntil)}],arr(current.pairs)):
+   empty('当前背景保持未知；历史指标和原始证据仍可展开查看。'),
+  note('预算按原始公开后一个完整观察周期计算，修订或刷新不续期；不是官方下次发布日期，未改变策略、权重或独立风控。'));
+}
+
 export function renderDeepResearch(ctx){
  const status=note('读取现有事件、研究档案与原账户证据。'),output=h('div',{class:'fy-stack'});
  const choices=[['events','事件与预期'],['relations','关系与拥挤'],['sessions','盘口与时段'],['portfolio','组合与稳健性'],['review','对照复盘'],['acceptance','版本与运行']];
@@ -226,7 +244,11 @@ export function renderDeepResearch(ctx){
  const root=section('深度研究与决策核对','事件、组合、对照与真实运行证据共享原后台。缺少依据时保留未知。',
   h('div',{class:'fy-toolbar'},field('研究主题',choose)),status,output);
  root.dataset.deepResearch='true';
- function modules(ids){return ids.map(id=>section(titles[id], '',evidence(report?.research?.modules?.[id])));}
+ function modules(ids){return ids.map(id=>{
+  const data=report?.research?.modules?.[id];
+  return id===68?section(titles[id], '',renderMacroCurrentContext(data?.macroStudy),
+   h('details',{class:'fy-details'},h('summary',{},'历史宏观、事前预期与原始研究证据'),evidence(data))):section(titles[id], '',evidence(data));
+ });}
  function draw(){
   output.replaceChildren();
   if(choose.value==='acceptance'){

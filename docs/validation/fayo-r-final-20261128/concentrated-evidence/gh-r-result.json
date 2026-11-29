@@ -1,0 +1,697 @@
+{
+  "scope": "Existing G/H/R remaining closure: 26 related original task IDs, no new task numbering",
+  "baseHead": "d224301e72868d318dfd422582e1db15fb948479",
+  "createdAt": "2026-11-29T04:11:14.592603+00:00",
+  "readOnlyAudit": true,
+  "runtimeCodeChanged": false,
+  "sharedWorkbookChanged": false,
+  "testsExecutedThisAgent": 0,
+  "testsNotRepeatedReason": "Existing version-bound evidence is reused only for unchanged dependency contracts and bounded stable source. Main agent owns final changed-runtime regression after one freeze. No real-device/data/long-run attempts are possible here.",
+  "noNewP0IdentifiedInThisBoundedScope": true,
+  "notAllHiddenRisksCertified": true,
+  "dependencyEvidenceReused": {
+    "priorSource": "5873142748f77f75b8a78adeeba103fca52548df",
+    "priorManifestSha256": "4640c25c7ef7227dfcf3fc6e39536a0704c6e6aec9bee3d28b21040b8c882bd6",
+    "manifestFiles": 198,
+    "manifestPayloadBytes": 104744677,
+    "contracts": [
+      {
+        "path": "V6_BO/package-lock.json",
+        "sha256": "b36f4c8bb602cef97f16df9214c3e6b2e0b9cead95baac884f45aad98d033e6b",
+        "equalsPriorOfflineSourceContract": true
+      },
+      {
+        "path": "V6_BO/package.json",
+        "sha256": "c9d9174c723b413bd99f578b0368cabc16752ab18c8ffde8e52f40604febb2f8",
+        "equalsPriorOfflineSourceContract": true
+      },
+      {
+        "path": "V6_BO/tools/requirements-models.txt",
+        "sha256": "b7875d52522a3b14aa586ad3636757f622b39a6d5fc032eaaaf48b716d887eac",
+        "equalsPriorOfflineSourceContract": true
+      },
+      {
+        "path": "V6_WEB/package-lock.json",
+        "sha256": "772c70915a1d30d254ce67a026678422ed9a356c38adde28683754ec6a4cf09c",
+        "equalsPriorOfflineSourceContract": true
+      },
+      {
+        "path": "V6_WEB/package.json",
+        "sha256": "2556f58464336cc4d452996ae60384f70b67487ca3945bfa8a25e8fe2bc98538",
+        "equalsPriorOfflineSourceContract": true
+      }
+    ],
+    "allFiveContractsUnchanged": true,
+    "oldBootNotCurrentBoot": true,
+    "supplyChainAuditDate": "2026-11-28",
+    "newVulnerabilityDatabaseQueryMade": false
+  },
+  "existingBaselineGateReceipt": {
+    "head": "d224301e72868d318dfd422582e1db15fb948479",
+    "source": "/workspace/fayo-r-evidence-20261128/batch28-preflight/current-delivery-proof.json",
+    "nativePass": 9093,
+    "nativeFail": 0,
+    "notChangedTreeEvidence": true
+  },
+  "items": [
+    {
+      "id": "G01.8",
+      "name": "历史工具用途与保留价值",
+      "disposition": "保留用途候选与历史，不据静态未引用删除",
+      "remainingClass": "bounded-evidence-limit",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-g-engineering-20261128/SOURCE-USAGE-AND-SHARED-EVIDENCE.md",
+          "sha256": "6e61bd74a1f3580b673542bc16d5ecaf0b0cef2304bfa4e7155806e873b0f1db"
+        },
+        {
+          "path": "docs/validation/fayo-g-engineering-20261128/ENGINEERING-CLOSEOUT-REVIEW.md",
+          "sha256": "d299e99f15b6335f82ba1f5e0a1322e7276f336110236bf55d334b413178fe1c"
+        },
+        {
+          "path": "docs/validation/fayo-r-final-20261128/historical-missing-runtime-paths.json",
+          "sha256": "08e52f401a916aa54d1e26bf799e7f6278eee4392241e7daeea1e31bea85aed2"
+        }
+      ],
+      "currentExecutableAction": "本轮复核原497候选清点与18历史遗漏路径处置依据；F03.2已恢复，余者的静态线索不能推为失效。无新增P0或需要强制删除的证据。",
+      "closureOrRecoveryCondition": "余下未证明使用/价值的旧工具保留隔离原版本；仅在明确消费者依赖和恢复路径后另行取舍。该全范围证明未完成，不伪造G01.8绿色。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "G04.7",
+      "name": "最终统一全量回归",
+      "disposition": "冻结后集中执行，不复用旧头代替",
+      "remainingClass": "final-freeze-verification",
+      "evidence": [
+        {
+          "path": "docs/FAYO_M_INTEGRATION_20261128.md",
+          "sha256": "92e441a9543e90ba1443b70ec22d3abfd77927357dbd4f9b0717bc27ae596e50"
+        },
+        {
+          "path": "docs/validation/fayo-r-final-20261128/batch28-verification.json",
+          "sha256": "e4231168698975fbfae1aaa3c54c4e8503e7f7cccbb54ce264c7c7f0a5cb4fea"
+        }
+      ],
+      "currentExecutableAction": "基线d224自身9093/9093与四门禁已有独立回执；主代理有未提交P0修复，当前不得用旧9093当新树通过。",
+      "closureOrRecoveryCondition": "同一最终候选执行npm run check、原生全量、必要关联及精确源CI；合并后实际dev自身门禁另验。",
+      "blocksCurrentEngineeringDelivery": true,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "G05.3",
+      "name": "组件来源及许可证",
+      "disposition": "范围内证据复用，原整体条件状态不虚抬",
+      "remainingClass": "artifact-platform-or-license-condition",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/README.md",
+          "sha256": "03c03bd71304bf2a81587a40dd661cb11ab111e082ff1c8252b3bd49c9a3704f"
+        },
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/kit-components.json",
+          "sha256": "00e8a83b9615dd06f96b4ffb2655e5c88c6f1987697ebdb09649b4c142377ede"
+        }
+      ],
+      "currentExecutableAction": "57组件记录与原始许可文本、Node版权已取证。未变化依赖不重复下载/安装/全SCA；当前新运行源码由最终集中回归另验。",
+      "closureOrRecoveryCondition": "金融数据、未安装SDK/权重、OS再分发许可仍需对应材料；取得目标机/真实SDK或再分发材料后在原安全工具下复核。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "G05.4",
+      "name": "完整依赖已知漏洞检查",
+      "disposition": "范围内证据复用，原整体条件状态不虚抬",
+      "remainingClass": "artifact-platform-or-license-condition",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/README.md",
+          "sha256": "03c03bd71304bf2a81587a40dd661cb11ab111e082ff1c8252b3bd49c9a3704f"
+        },
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/python-vulnerability-receipt.json",
+          "sha256": "d63014cc50e43a1481b21723422672f64bf928b311400a2852bdebcdf728312c"
+        }
+      ],
+      "currentExecutableAction": "原BO/Web两锁0报告；pip-audit2.10.1对基础6包及已有模型9包0已知报告。未变化依赖不重复下载/安装/全SCA；当前新运行源码由最终集中回归另验。",
+      "closureOrRecoveryCondition": "结论绑定2026-11-28漏洞库与精确版本，不认证OS/Node或未安装可选SDK；取得目标机/真实SDK或再分发材料后在原安全工具下复核。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "G05.5",
+      "name": "隐性外部API访问",
+      "disposition": "范围内证据复用，原整体条件状态不虚抬",
+      "remainingClass": "artifact-platform-or-license-condition",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/README.md",
+          "sha256": "03c03bd71304bf2a81587a40dd661cb11ab111e082ff1c8252b3bd49c9a3704f"
+        },
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/offline-install-receipt.json",
+          "sha256": "e3a8f72445b5d7eb9fee99d469976dc0a69b8330d26850d9d963e756843d2513"
+        }
+      ],
+      "currentExecutableAction": "禁网空源码实际安装、构建、研究和核心完整服务冷启成功。未变化依赖不重复下载/安装/全SCA；当前新运行源码由最终集中回归另验。",
+      "closureOrRecoveryCondition": "可选采集SDK在目标配置的真实出站尚无完整证据；取得目标机/真实SDK或再分发材料后在原安全工具下复核。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "G05.6",
+      "name": "真实SDK遥测与外传",
+      "disposition": "范围内证据复用，原整体条件状态不虚抬",
+      "remainingClass": "artifact-platform-or-license-condition",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/README.md",
+          "sha256": "03c03bd71304bf2a81587a40dd661cb11ab111e082ff1c8252b3bd49c9a3704f"
+        },
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/actual-model-network.json",
+          "sha256": "a21ceb520e192eca5b143e0653182aed05580a6f7b78008414c179834061944a"
+        }
+      ],
+      "currentExecutableAction": "实际三基础模型依赖导入与拟合未观察socket/http/urllib事件，内核拒绝出站。未变化依赖不重复下载/安装/全SCA；当前新运行源码由最终集中回归另验。",
+      "closureOrRecoveryCondition": "未安装SDK、任意第三方代码和全部配置不能由此认证；取得目标机/真实SDK或再分发材料后在原安全工具下复核。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "G05.9",
+      "name": "依赖锁定及环境兼容",
+      "disposition": "范围内证据复用，原整体条件状态不虚抬",
+      "remainingClass": "artifact-platform-or-license-condition",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/README.md",
+          "sha256": "03c03bd71304bf2a81587a40dd661cb11ab111e082ff1c8252b3bd49c9a3704f"
+        },
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/kit-manifest.json",
+          "sha256": "4640c25c7ef7227dfcf3fc6e39536a0704c6e6aec9bee3d28b21040b8c882bd6"
+        },
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/tool-and-kit-binding.json",
+          "sha256": "6cbf75e77af45b87bff4fc0d826117b5e965ab1609c1a67f0b8500e8bd950258"
+        }
+      ],
+      "currentExecutableAction": "两npm锁、原Node摘要与6个SHA256 wheel锁；5份源码合同当前逐字一致。未变化依赖不重复下载/安装/全SCA；当前新运行源码由最终集中回归另验。",
+      "closureOrRecoveryCondition": "仅Linux x86_64/CPython3.12配方，不代表Windows/WSL与所有可选依赖；取得目标机/真实SDK或再分发材料后在原安全工具下复核。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "G05.10",
+      "name": "合法离线安装与可复现构建",
+      "disposition": "范围内证据复用，原整体条件状态不虚抬",
+      "remainingClass": "artifact-platform-or-license-condition",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/README.md",
+          "sha256": "03c03bd71304bf2a81587a40dd661cb11ab111e082ff1c8252b3bd49c9a3704f"
+        },
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/offline-install-receipt.json",
+          "sha256": "e3a8f72445b5d7eb9fee99d469976dc0a69b8330d26850d9d963e756843d2513"
+        }
+      ],
+      "currentExecutableAction": "禁网空环境npm/pip安装、pip check与原前端字节一致重建已验。未变化依赖不重复下载/安装/全SCA；当前新运行源码由最终集中回归另验。",
+      "closureOrRecoveryCondition": "完整OS/WSL首次安装、浏览器与可选模型权重不在198载荷内；取得目标机/真实SDK或再分发材料后在原安全工具下复核。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "G06.2",
+      "name": "SDK/采集程序外部依赖",
+      "disposition": "范围内证据复用，原整体条件状态不虚抬",
+      "remainingClass": "artifact-platform-or-license-condition",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/README.md",
+          "sha256": "03c03bd71304bf2a81587a40dd661cb11ab111e082ff1c8252b3bd49c9a3704f"
+        },
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/offline-install-receipt.json",
+          "sha256": "e3a8f72445b5d7eb9fee99d469976dc0a69b8330d26850d9d963e756843d2513"
+        }
+      ],
+      "currentExecutableAction": "核心省略可选SDK可正常初始化且共享后台/未知保护保留。未变化依赖不重复下载/安装/全SCA；当前新运行源码由最终集中回归另验。",
+      "closureOrRecoveryCondition": "现有合法采集适配器保留，实际目标SDK字节/配置/许可另验；取得目标机/真实SDK或再分发材料后在原安全工具下复核。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "G06.8",
+      "name": "离线恢复依赖完整性",
+      "disposition": "范围内证据复用，原整体条件状态不虚抬",
+      "remainingClass": "artifact-platform-or-license-condition",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/README.md",
+          "sha256": "03c03bd71304bf2a81587a40dd661cb11ab111e082ff1c8252b3bd49c9a3704f"
+        },
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/actual-kit-verification.json",
+          "sha256": "6fef9ff626f815131ab56b9ba3a972fe88eb9877856cf455ec54458cca4814c9"
+        },
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/kit-pin.json",
+          "sha256": "4062750214b193ffcfaa3372bfae8bbea6a1485ed28389e582c1be713e4a44b4"
+        }
+      ],
+      "currentExecutableAction": "198文件104744677字节依赖材料与只读摘要/路径/平台核验有原回执。未变化依赖不重复下载/安装/全SCA；当前新运行源码由最终集中回归另验。",
+      "closureOrRecoveryCondition": "原离线包源码为5873142；源码合同不变仅允许复用依赖证据，不能把旧服务启动当当前树启动；取得目标机/真实SDK或再分发材料后在原安全工具下复核。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "G07.3",
+      "name": "历史60/ABCD/F228统一组合影响",
+      "disposition": "原来源已吸收，当前最终组合另验",
+      "remainingClass": "final-freeze-and-business-consumption",
+      "evidence": [
+        {
+          "path": "docs/FAYO_M_INTEGRATION_20261128.md",
+          "sha256": "92e441a9543e90ba1443b70ec22d3abfd77927357dbd4f9b0717bc27ae596e50"
+        },
+        {
+          "path": "docs/validation/fayo-m-integration-20261128/G615-content-absorption.json",
+          "sha256": "6106b2f05a447163facbeb6ce689b4da24203e19edaf3d7cc164ba251d9ee440"
+        },
+        {
+          "path": "docs/validation/fayo-r-final-20261128/BATCH27.md",
+          "sha256": "97a8c7823db7ceed3b5055a33407ace7f73ddcb4d46d049828127435b739168f"
+        }
+      ],
+      "currentExecutableAction": "#612/#614/#615/#613及UI四补丁按原内容取证融合；不再次合旧分支。当前F剩余40交两条20项核查线，统一结果由总管写回。",
+      "closureOrRecoveryCondition": "最终精确树组合测试和历史/新功能消费者映射；真实许可、价值和现场分轴。",
+      "blocksCurrentEngineeringDelivery": true,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "G07.4",
+      "name": "组合重复与实际消费者完整性",
+      "disposition": "保留已融合共享预算、新闻及模型比较",
+      "remainingClass": "final-freeze-and-business-consumption",
+      "evidence": [
+        {
+          "path": "docs/FAYO_M_INTEGRATION_20261128.md",
+          "sha256": "92e441a9543e90ba1443b70ec22d3abfd77927357dbd4f9b0717bc27ae596e50"
+        },
+        {
+          "path": "docs/validation/fayo-m-integration-20261128/G-conflict-decisions.json",
+          "sha256": "ea90bfd5c8fccaea335183e0e974484b0de60178f8fc49df1775a05b36f19b0b"
+        },
+        {
+          "path": "docs/validation/fayo-m-integration-20261128/H-conflict-decisions.json",
+          "sha256": "a404d98ecf49b30ea31f8a9e194d288a458b69c59bc927071cbde1d176823c2e"
+        }
+      ],
+      "currentExecutableAction": "复用原冲突裁决、187消费者映射和后续定向修复；禁止全树重写或新增第二账户/风险/采集系统。",
+      "closureOrRecoveryCondition": "本次两批40项核查与最终组合消费验证；静态文件保留不能等同真实业务应用。",
+      "blocksCurrentEngineeringDelivery": true,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "G07.8",
+      "name": "成熟独立样本支持策略去留",
+      "disposition": "保留研究与未知，不自动晋级/淘汰",
+      "remainingClass": "mature-independent-data-and-approval",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-g-engineering-20261128/G07-HOLDOUT-INTEGRITY.md",
+          "sha256": "7a1318e8c78fe06b43f08e7bb50b873482d3564ebff5f345d478e01534d19434"
+        },
+        {
+          "path": "V6_BO/src/core/strategy-health-monitor.js",
+          "sha256": "f24027953f75dd1a8c8d6a07ac46a2581aa2bc2e473e425c70e4885a6b210ec2",
+          "anchor": "review"
+        }
+      ],
+      "currentExecutableAction": "原重复/坏日期/逐笔汇总和不可实现收益保护保留，已有档案确定性重放回执可复用。",
+      "closureOrRecoveryCondition": "真实成熟同目标/同成本/可成交独立样本与原审批，不能把合成协议测试当真实收益。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "H04.4",
+      "name": "ETF异常成交与指数联动重演",
+      "disposition": "已有有界只读方法，真实重演待条件",
+      "remainingClass": "authorized-intraday-history",
+      "evidence": [
+        {
+          "path": "docs/FAYO_H_OPERATIONS_TASK_REGISTER_20261128.md",
+          "sha256": "74420ecd8eace8d801c833117cbdae528b4d94060ba3ee150ade976ffda2b4ee",
+          "anchor": "第三轮第二个增量"
+        },
+        {
+          "path": "V6_BO/src/core/market-linkage-history.js",
+          "sha256": "4522552cb322064f159175009e8c9aa6b29632e59a8555b52c2a351f0cd6e4d3",
+          "anchor": "replayEtfIntradayLinkage"
+        },
+        {
+          "path": "V6_BO/scripts/audit-h-remaining.js",
+          "sha256": "89b200a3f86b6658348ce73678900128c9503796651d8f5b5ab40b3cb3d96aea"
+        }
+      ],
+      "currentExecutableAction": "复核5个明确交易日同5分钟窗口、源/单位/独立回执及可知时间约束，2倍中位数为研究描述；没有新数据源或自动交易用途。",
+      "closureOrRecoveryCondition": "实际合法ETF/指数盘中历史与有效日历，原只读CLI核对缺窗/迟到/同源条件；月报和合成样本不能替代。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "H05.4",
+      "name": "快照到候选发布本地耗时",
+      "disposition": "原trace共享执行回执继续复用",
+      "remainingClass": "actual-operating-window",
+      "evidence": [
+        {
+          "path": "docs/FAYO_H_OPERATIONS_TASK_REGISTER_20261128.md",
+          "sha256": "74420ecd8eace8d801c833117cbdae528b4d94060ba3ee150ade976ffda2b4ee",
+          "anchor": "H05.4"
+        },
+        {
+          "path": "V6_BO/src/core/runtime-trace.js",
+          "sha256": "f59ff094aa0c219d73c1aa3bb88ce3d451ec15bb1f6a2f06685ad66035ead14a",
+          "anchor": "candidate.publish"
+        },
+        {
+          "path": "V6_BO/src/core/system-readiness.js",
+          "sha256": "c41c73928c88d677d078c8afcd3dcd4cba28eba03c4c82310bb1362d4e2d249d",
+          "anchor": "trace"
+        }
+      ],
+      "currentExecutableAction": "仅实际同父task.tick/task.pool唯一完成market.snapshot与candidate.publish兄弟span计本地观察差；无额外分析循环。",
+      "closureOrRecoveryCondition": "最终树原trace关联测试与实际交易窗口日志；市场真实变化起点及端到端重排延迟未知不补造。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "H05.15",
+      "name": "实际硬件响应目标复核",
+      "disposition": "不改原交易/响应门槛",
+      "remainingClass": "hardware-and-five-comparable-days",
+      "evidence": [
+        {
+          "path": "docs/FAYO_H_OPERATIONS_TASK_REGISTER_20261128.md",
+          "sha256": "74420ecd8eace8d801c833117cbdae528b4d94060ba3ee150ade976ffda2b4ee",
+          "anchor": "H05.15"
+        },
+        {
+          "path": "V6_BO/src/core/runtime-acceptance.js",
+          "sha256": "9724647f2f832f3f2f2438e538c8e1801c3a15399782ecdc8b463094abd1a805",
+          "anchor": "collectionBaseline"
+        }
+      ],
+      "currentExecutableAction": "原最近5个同版本/标准/日历/证券分母/CPU计数完整日才可审查响应目标；缺实际样本返回null。",
+      "closureOrRecoveryCondition": "真实目标硬件5个可比完整观察日，建议需原机制确认；不放宽15秒执行报价门禁。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "H06.12",
+      "name": "数值模型精度压缩比较",
+      "disposition": "只读比较，不自动启用压缩模型",
+      "remainingClass": "mature-model-efficacy-and-resource",
+      "evidence": [
+        {
+          "path": "docs/FAYO_H_OPERATIONS_TASK_REGISTER_20261128.md",
+          "sha256": "74420ecd8eace8d801c833117cbdae528b4d94060ba3ee150ade976ffda2b4ee",
+          "anchor": "H06.12"
+        },
+        {
+          "path": "V6_BO/src/core/factor-model-comparison.js",
+          "sha256": "b23b13ceddbd921357e2e79e40fa6ccd4f3e1a7f0533d1ab55c4b795aac26d8d",
+          "anchor": "compareNumericPrecision"
+        },
+        {
+          "path": "V6_BO/tests/factor-model-comparison.test.js",
+          "sha256": "0da61b274dc3a615df7e367f82bec023af70277d4b6a56472eaed2420b3f79da"
+        }
+      ],
+      "currentExecutableAction": "Float32往返调用原numeric训练/评分，同向量误差、符号和逐日排名、溢出/缺项保护存在；参数字节不等于RSS或收益。",
+      "closureOrRecoveryCondition": "真实模型/成熟冻结验证向量及相同硬件RSS/时延对照；收益/资源无增益不启用。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "H10.15",
+      "name": "中国大陆真实网络运行",
+      "disposition": "现场待验，停止容器内重复尝试",
+      "remainingClass": "mainland-network-and-device",
+      "evidence": [
+        {
+          "path": "docs/FAYO_H_OPERATIONS_TASK_REGISTER_20261128.md",
+          "sha256": "74420ecd8eace8d801c833117cbdae528b4d94060ba3ee150ade976ffda2b4ee",
+          "anchor": "H10.15"
+        }
+      ],
+      "currentExecutableAction": "当前容器不作为中国大陆真实网络；不靠代理/VPN或成功GitHub访问假装地域验收。",
+      "closureOrRecoveryCondition": "真实大陆目标主机确认地域和精确安装SHA；沿原本地化/数据源就绪/诊断命令在合法许可内运行，分别记录DNS/TLS、原时点、主备、延迟及降级。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "H11.1",
+      "name": "资源实际测量及性能基线",
+      "disposition": "保持实测计数，不宣称倍数提升",
+      "remainingClass": "target-hardware-performance",
+      "evidence": [
+        {
+          "path": "docs/FAYO_H_OPERATIONS_TASK_REGISTER_20261128.md",
+          "sha256": "74420ecd8eace8d801c833117cbdae528b4d94060ba3ee150ade976ffda2b4ee",
+          "anchor": "H11.1"
+        },
+        {
+          "path": "V6_BO/deploy/windows-host/host-audit.js",
+          "sha256": "37d7d23aa494570b6761ae2b7ff80cb76284c58c448d1afbf49f1141fe83da31",
+          "anchor": "inspectResources"
+        },
+        {
+          "path": "V6_BO/tests/fayo-h01-host-resources.test.js",
+          "sha256": "16bdd5c217ec2a4e507a8161b65ed47c7cd84e28b1b50b0eee2d979687f54574"
+        }
+      ],
+      "currentExecutableAction": "CPU真实counter delta/采样窗、内存/磁盘字节和未知GPU独立投影；无虚构GPU利用率或生产优化倍数。",
+      "closureOrRecoveryCondition": "相同目标硬件/业务/数据的优化前后基线；当前容器快照不能替代用户电脑或长期泄漏验证。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "H12.11",
+      "name": "实际备份恢复与故障重演",
+      "disposition": "保留原加密恢复/SIGKILL隔离证据",
+      "remainingClass": "target-private-data-restore",
+      "evidence": [
+        {
+          "path": "docs/FAYO_H_OPERATIONS_TASK_REGISTER_20261128.md",
+          "sha256": "74420ecd8eace8d801c833117cbdae528b4d94060ba3ee150ade976ffda2b4ee",
+          "anchor": "H12.11"
+        },
+        {
+          "path": "V6_BO/scripts/disaster-recovery.js",
+          "sha256": "5f6e8c254621080e20fabfa16a8a9ee354d8e539732dbbda7beccb3ed89152c4"
+        },
+        {
+          "path": "V6_BO/tests/disaster-recovery.test.js",
+          "sha256": "4eeca2b92fbcaa0fdf549644cdb926c912d9ee56f1dc032706746c13a0b1c09b"
+        }
+      ],
+      "currentExecutableAction": "原隔离真实加密包/恢复工具及SIGKILL反例，幂等和原历史保护有据；新修复最终回归中原测试继续执行。",
+      "closureOrRecoveryCondition": "目标备份材料和用户私有数据在安全暂存目录演练；回退源码不得旧卷覆盖最新账本/订单/研究。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "H12.15",
+      "name": "维护成本与长期资源负载",
+      "disposition": "未知费用保持null",
+      "remainingClass": "real-cost-receipts-and-long-run",
+      "evidence": [
+        {
+          "path": "docs/FAYO_H_OPERATIONS_TASK_REGISTER_20261128.md",
+          "sha256": "74420ecd8eace8d801c833117cbdae528b4d94060ba3ee150ade976ffda2b4ee",
+          "anchor": "H12.15"
+        },
+        {
+          "path": "V6_BO/src/core/runtime-acceptance.js",
+          "sha256": "9724647f2f832f3f2f2438e538c8e1801c3a15399782ecdc8b463094abd1a805",
+          "anchor": "costMinor:null"
+        }
+      ],
+      "currentExecutableAction": "合格采集尝试、有效耗时样本、观察墙钟和已验证日志字节存在；电费/订阅/人工不伪造为0。",
+      "closureOrRecoveryCondition": "真实发票/使用时段与分摊合同及5/20/60交易日运行，观察窗不自动授予策略晋级。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "R01",
+      "name": "全工程唯一集成主线",
+      "disposition": "源成果已吸收，集中修复候选再验",
+      "remainingClass": "final-freeze-verification",
+      "evidence": [
+        {
+          "path": "docs/FAYO_M_INTEGRATION_20261128.md",
+          "sha256": "92e441a9543e90ba1443b70ec22d3abfd77927357dbd4f9b0717bc27ae596e50"
+        },
+        {
+          "path": "docs/validation/fayo-r-final-20261128/README.md",
+          "sha256": "354f071079a4dd33ae4d6d30bdc138e0a67c3182f379becaf2fff3d7243f3403"
+        }
+      ],
+      "currentExecutableAction": "既有#616/#617及后续修复已沿dev继承；本轮不新建平行系统、不重复合旧PR。",
+      "closureOrRecoveryCondition": "单一冻结候选、原源门禁及实际合并SHA门禁；发布仍遵唯一机制。",
+      "blocksCurrentEngineeringDelivery": true,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "R06",
+      "name": "依赖、CI、发布及主线安全",
+      "disposition": "原门禁保留，管理权限限制单列",
+      "remainingClass": "repository-admin-and-release-permission",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-r-final-20261128/README.md",
+          "sha256": "354f071079a4dd33ae4d6d30bdc138e0a67c3182f379becaf2fff3d7243f3403"
+        },
+        {
+          "path": ".github/workflows/v6-ci.yml",
+          "sha256": "bbf3cfe100fe8f050e764321ba8e8a36b4788a231e65a4d4f4e1925b80abe31a"
+        },
+        {
+          "path": ".github/workflows/v6-pr-commit-coverage.yml",
+          "sha256": "b4499fa52ccf993d7bd86b04d7cae7a0c8d25c8141656f8b319f199948d7ba1d"
+        },
+        {
+          "path": "V6_BO/config/repository-auto-update-owner.json",
+          "sha256": "67045be62639fde6ea02da8645f957ebf9f6239bc1d0034031e7c99d131221b5"
+        }
+      ],
+      "currentExecutableAction": "保留原64/32/65限制与原测试，不改发布者；既有详细保护设置读取403不是已完成保护。不重复无权限写入。",
+      "closureOrRecoveryCondition": "管理员依原授权检查/设置保护，最终CI按新SHA执行；不擅自生产发布、不扩大权限、回退保留新业务卷。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "R10",
+      "name": "资源优化与独立风险优先",
+      "disposition": "共享预算和增量证据复用",
+      "remainingClass": "target-hardware-and-final-regression",
+      "evidence": [
+        {
+          "path": "V6_BO/src/server/worker-admission-budget.js",
+          "sha256": "0469b88b2f308ad5e9787ca679b2c8cf8088518ad4bd112739f21c6b2743be91",
+          "anchor": "tryAcquire"
+        },
+        {
+          "path": "V6_BO/tests/worker-admission-budget.test.js",
+          "sha256": "fb7ee4d834eb50bd3c00dd27674f9b96e907f3fbebf7336b7bd1112ded27310c"
+        },
+        {
+          "path": "V6_BO/src/core/system-readiness.js",
+          "sha256": "c41c73928c88d677d078c8afcd3dcd4cba28eba03c4c82310bb1362d4e2d249d",
+          "anchor": "resources"
+        }
+      ],
+      "currentExecutableAction": "原背景2槽/独立风险1槽、真实共享原子准入与退出释放、共享计算证据保留；主代理观察器角色生命周期修复集中进入本候选。",
+      "closureOrRecoveryCondition": "最终树关联和全量验收；实机峰值/长期CPU/RSS/队列时延需真实相同条件测量，不编造节省比例。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "R11",
+      "name": "异常恢复与长期稳定",
+      "disposition": "原故障隔离回归继续保留",
+      "remainingClass": "target-operation-and-long-run",
+      "evidence": [
+        {
+          "path": "V6_BO/tests/fayo-h02-recovery-publication.test.js",
+          "sha256": "f8214929cc800c80a114537aec9d8b791cb46f35f5b254993be6caa128f606e4"
+        },
+        {
+          "path": "V6_BO/tests/runtime-quality-evidence.test.js",
+          "sha256": "88afe4fba370a9478eb01249b2561e2cc085c77021ea4ee8f6ae287f5b99dcf0"
+        },
+        {
+          "path": "V6_BO/src/core/runtime-acceptance.js",
+          "sha256": "9724647f2f832f3f2f2438e538c8e1801c3a15399782ecdc8b463094abd1a805",
+          "anchor": "createRuntimeAcceptance"
+        }
+      ],
+      "currentExecutableAction": "旧日/角色变化拒绝发布、失败档案不刷新成功、混版本/模拟/缺分母不认证稳定性。",
+      "closureOrRecoveryCondition": "冻结树回归及私有目标数据恢复/长期观察；新授权后不能复活旧任务或重复交易/通知。",
+      "blocksCurrentEngineeringDelivery": false,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    },
+    {
+      "id": "R12",
+      "name": "国内环境与离线核心运行",
+      "disposition": "当前核心能力可验，现场地域分离",
+      "remainingClass": "final-core-offline-and-mainland-device",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-m-offline-closeout-20261128/README.md",
+          "sha256": "03c03bd71304bf2a81587a40dd661cb11ab111e082ff1c8252b3bd49c9a3704f"
+        },
+        {
+          "path": "docs/validation/fayo-m-integration-20261128/actual-sw-receipt.json",
+          "sha256": "8e645cdd411f606e02176dbb8b1f778e3f5da1bb81bed9537135b4b5867588a6"
+        },
+        {
+          "path": "V6_BO/tests/full-server-isolated-smoke.js",
+          "sha256": "1796a457eabbc6f0928e827d32e28c20c6005819f8dfcd4c869aeb42d1834596"
+        }
+      ],
+      "currentExecutableAction": "已核5份依赖合同与旧离线包一致，安装/制品证据复用；运行代码已修改，原完整服务禁网启动须冻结后一次集中复验，不用旧启动顶替。",
+      "closureOrRecoveryCondition": "最终树内核禁网冷启及必要SW资源回归；完整主机离线安装和大陆真实网络/设备另验，旧行情不得冒充实时。",
+      "blocksCurrentEngineeringDelivery": true,
+      "fullBusinessAccepted": false,
+      "siteAccepted": false
+    }
+  ],
+  "summary": {
+    "reviewedOriginalIDs": 26,
+    "G": 13,
+    "H": 8,
+    "R": 5,
+    "newFinalBusinessAcceptances": 0,
+    "newSiteAcceptances": 0,
+    "sourceGroupsReMerged": 0,
+    "newTestsOrDependenciesInstalled": 0,
+    "finalFreezeActions": 5,
+    "remainingNonEngineeringConditions": true
+  },
+  "sharedLedgerUpdateRecommendations": [
+    "保留G源83/12/1、H源175/1、F价值/用途/现场列，不用本次审计统一标绿。",
+    "G/H/M中“仅隔离候选、第三组附件待件”等旧接收文字应集中更新为当前dev内容已吸收及原UI300历史材料仍缺；不覆盖历史原文报告。",
+    "当前变更树的原生全量/CI/禁网启动统一冻结后一次验收。",
+    "完整实际SDK/OS/可选权重许可与设备环境、成熟策略价值和大陆/长期观察独立列恢复条件；不阻塞已满足安全条件的阶段交付。"
+  ]
+}
