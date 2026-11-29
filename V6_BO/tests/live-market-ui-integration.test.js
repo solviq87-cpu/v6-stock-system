@@ -13,7 +13,8 @@ test('client invokes authenticated research endpoint and preserves source labels
 });
 test('server joins only server-side candidates and enforces editor access',()=>{
  const i=server.indexOf("if (p === '/api/research/live-market')");assert.ok(i>0);
- const block=server.slice(i,i+900);assert.match(block,/requireEditor/);assert.match(block,/S\.candidatePool/);
+ const end=server.indexOf('  // Auditable vertical slice:',i);assert.ok(end>i);
+ const block=server.slice(i,end);assert.match(block,/requireEditor/);assert.match(block,/S\.candidatePool/);
  assert.doesNotMatch(block,/candidates:payload\.candidates/);
 });
 test('client rejects failures and escapes table cells',()=>{

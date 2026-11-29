@@ -23,7 +23,9 @@ test('research36 route bounds payload, rejects future clocks and unsupported ope
 const observeBlock=source.slice(source.indexOf("  if(p==='/api/research/strategy36/observe'){"),source.indexOf("  if(p==='/api/research/strategy36'){"));
 async function observeCall(method,body,editor=true){
  let response=null;const jobs=[],headers={},realRequire=createRequire(server);
- await vm.runInNewContext('(function(){'+observeBlock+'})()',{p:'/api/research/strategy36/observe',req:{method},body,Buffer,res:{setHeader:(k,v)=>headers[k]=v},requireEditor:()=>editor,json:(_r,value,status)=>{response={value,status};},stockObservationOptions:()=>({fixture:true}),require:p=>p==='./src/server/stock-observation-job'?{runStockObservationJob:async input=>{jobs.push(input);return {ok:true};}}:realRequire(p)});
+ await vm.runInNewContext('(function(){'+observeBlock+'})()',{p:'/api/research/strategy36/observe',req:{method},body,Buffer,
+  res:{setHeader:(k,v)=>headers[k]=v,getHeader:k=>headers[k],writeHead:(status,values)=>{response={status};Object.assign(headers,values);},end:raw=>{response.value=JSON.parse(raw);}},
+  requireEditor:()=>editor,isEditorReq:()=>editor,json:(_r,value,status)=>{response={value,status};},stockObservationOptions:()=>({fixture:true}),require:p=>p==='./src/server/stock-observation-job'?{runStockObservationJob:async input=>{jobs.push(input);return {ok:true};}}:realRequire(p)});
  return {response,jobs,headers};
 }
 test('stock capture route bounds input and authenticates before any collection',async()=>{
