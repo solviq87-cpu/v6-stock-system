@@ -1,0 +1,66 @@
+'use strict';
+
+// Exercise the normal Nova shell against a temporary full server with external egress blocked.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const { createFixture } = require('../tests/helpers/v6-studio-fixture');
+
+async function check() {
+  const { productRows } = await import('../public/nova/product-workspaces.mjs');
+  assert.equal(productRows.length, 17);
+  const server = await createFixture({ count: 0 });
+  let browser;
+  try {
+    const origin = 'http://127.0.0.1:' + server.port;
+    const output = process.env.FAYO_PRODUCT_QA_DIR;
+    if (output) fs.mkdirSync(output, { recursive: true });
+    browser = await chromium.launch({
+      executablePath: process.env.V6_UI_BROWSER || '/usr/bin/chromium',
+      args: ['--no-sandbox', '--disable-dev-shm-usage']
+    });
+    for (const width of [1440, 390]) {
+      const context = await browser.newContext({ viewport: {width, height:width===390?844:1000} });
+      const page = await context.newPage();
+      const errors = [], external = [];
+      page.setDefaultTimeout(12000);
+      page.on('pageerror', error => errors.push(error.name));
+      await page.route('**/*', route => {
+        const host = new URL(route.request().url()).origin;
+        if (host === origin) return route.continue();
+        external.push(host);
+        return route.abort();
+      });
+      await page.goto(origin + (width===390?'/m':'/'));
+      await page.locator('.fy-gate input[name=password]').fill(server.password);
+      await page.getByRole('button',{name:'进入绯曜',exact:true}).click();
+      const heading = page.locator('.fy-product-title h1');
+      for (const [id,label,view,sub] of productRows) {
+        if(width===390) {
+          await page.locator('.fy-dock').getByText('全部',{exact:true}).click();
+          const dialog=page.getByRole('dialog',{name:'全局搜索'});
+          await dialog.getByRole('button',{name:label,exact:true}).first().click();
+        } else {
+          await page.locator('.fy-product-nav a[data-product="'+id+'"]').click();
+        }
+        await heading.filter({hasText:label}).waitFor();
+        await page.waitForFunction(([v,s])=>location.hash==='#/'+v+'/'+s && !!document.querySelector('.fy-main>:not(.fy-loading)'),[view,sub]);
+        const body=await page.locator('.fy-main').innerText();
+        assert.ok(body.trim(), label+' content present');
+        assert.ok(!body.includes('该工作空间暂时未能打开'),label+' renderer available');
+        const geometry=await page.evaluate(()=>({width:innerWidth,content:document.documentElement.scrollWidth}));
+        assert.ok(geometry.content<=geometry.width+1, label+' horizontal overflow at '+width+'px: '+geometry.content);
+        if (output) await page.screenshot({path:path.join(output,width+'-'+id+'.png')});
+      }
+      assert.deepEqual(errors,[], 'browser page errors');
+      assert.deepEqual(external,[], 'external browser requests');
+      await context.close();
+      console.log(width+'px: '+productRows.length+' workspaces opened from navigation');
+    }
+  } finally {
+    if(browser)await browser.close();
+    await server.close();
+  }
+}
+check().catch(error=>{console.error(error.message);process.exitCode=1;});

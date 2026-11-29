@@ -175,17 +175,16 @@ const goodResp = {
   ok('GET /api/paper 也用同一个 paperSnap', GI.indexOf('paperSnap(') >= 0);
   ok('★ GET /api/paper 有私密闸门（模拟盘与真实持仓同级）', GI.indexOf('isEditorReq') >= 0);
 
-  console.log('\n【四】配置：改了得让线上知道（转发时身份字段必须剔除）');
+  console.log('\n【四】双端读取同一配置权威，副本避免本机保存后假报云端成功');
   const ci = SV_NOC.indexOf("p === '/api/config' && req.method === 'POST'");
-  ok('[自检] 定位到 /api/config', ci > 0);
-  const CFG = SV_NOC.slice(ci, ci + 14000);
-  // 自检要钉"切片里确实有落盘返回那一段"，别钉长度（长度会随注释/代码增长而漂移）
-  ok('[自检] 切片覆盖到落盘返回处', CFG.indexOf("'保存失败: '") >= 0 && CFG.indexOf('delete _fw.pushRole') >= 0);
-  ok('★ 配置保存成功后会转发给线上', /syncUpstream\('\/api\/config'/.test(CFG));
-  ok('★ 转发前剔除 pushRole（写成 replica = 线上从此不推）', /delete _fw\.pushRole/.test(CFG));
-  ok('★ 转发前剔除 syncUpstream（否则同步回环）', /delete _fw\.syncUpstream/.test(CFG));
-  ok('★ 转发前剔除 token（本机同步凭据不外泄）', /delete _fw\.token/.test(CFG));
-  ok('转发用的是副本对象（不改动原请求体）', /Object\.assign\(\{\}, c\)/.test(CFG));
+  const ce = SV_NOC.indexOf("p === '/api/backtest'", ci);
+  const CFG = SV_NOC.slice(ci,ce);
+  ok('定位到完整设置处理器',ci>0 && ce>ci && CFG.includes('commitUserConfig(patch,'));
+  ok('副本在设置写入之前拒绝',CFG.indexOf("S.config.pushRole === 'replica'")>=0 &&
+    CFG.indexOf("S.config.pushRole === 'replica'")<CFG.indexOf('commitUserConfig(patch,'));
+  ok('设置更新只提交受支持的字段补丁',CFG.includes('Object.keys(c).some(k => !supported.has(k)') &&
+    CFG.includes('commitUserConfig(patch, {expectedRevision:c.expectedRevision}'));
+  ok('设置与凭据不会异步转发',!CFG.includes('syncUpstream('));
   // 转发只能发生在副本上：syncUpstream 内部硬判
   const SY = fnBody(SV_NOC, 'syncUpstream');
   ok('★ syncUpstream 内部硬判副本（线上是终点，绝不回环）', SY.indexOf("!== 'replica') return") >= 0 || SY.indexOf("!== 'replica'") >= 0);

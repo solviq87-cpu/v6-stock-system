@@ -11,11 +11,11 @@ function harness(env={},config={}){
   callback({statusCode:200,on(event,handler){handlers[event]=handler;}});
   handlers.data?.(JSON.stringify({code:0,msg:'success'}));handlers.end?.();
  } };}};
- const context={process:{env},S:{config},crypto,Buffer,Date:{now:()=>1599360473000},
+ const context={feishuSettings:require('../src/server/feishu-settings'),process:{env},S:{config},crypto,Buffer,Date:{now:()=>1599360473000},
   classifyFeishuReceipt:require('../src/core/feishu-receipt').classifyFeishuReceipt,
   console:{log(){},error(){}},require:name=>{assert.equal(name,'https');return https;},stripHtmlTags:x=>x};
  vm.createContext(context);
- for(const name of ['feishuId','feishuSecId','feishuProbe','feishuSendOnce','feishuSendPrivate'])vm.runInContext(fn(name),context);
+ for(const name of ['feishuChannel','feishuId','feishuSecId','feishuProbe','feishuSendOnce','feishuSendPrivate'])vm.runInContext(fn(name),context);
  context._fsPrivateQueue={send:(job,cb)=>context.feishuProbe(job.id,job.secret,job.text).then(r=>cb(r.ok,r.msg))};
  return {context,sent,https};
 }
@@ -52,6 +52,8 @@ test('probing a replacement bot never silently reuses the current bot signing ke
   const calls=[];const c={p:'/api/feishu/probe',req:{method:'POST'},res:{},u:{searchParams:new URLSearchParams()},body:JSON.stringify(body),S:{config:{}},
    process:{env:{V6_FEISHU_PUBLIC_WEBHOOK:'https://open.feishu.cn/open-apis/bot/v2/hook/runtime-public-id',V6_FEISHU_PUBLIC_SECRET:'current-private-key'}},
    requireEditor:()=>true,feishuProbe:(id,key)=>{calls.push({id,key});return Promise.resolve({ok:true});},json(){},maskHook:()=> 'masked',feishuErrTip(){}};
+  c.feishuSettings=require('../src/server/feishu-settings');
+  c.feishuChannel=channel=>c.feishuSettings.channelValues(c.S.config,c.process.env,channel);
   vm.runInNewContext('(function(){'+block+'})()',c);await Promise.resolve();
   assert.equal(calls[0].key,body.secret??(body.webhook?'':'current-private-key'));
  }

@@ -1,0 +1,88 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const createHoldings = require('../holdings');
+
+function store(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fayo-holdings-save-'));
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  const file = path.join(dir, 'holdings.json');
+  const seed = {items: [{code:'600000', name:'原记录', cost:9, shares:100}], capital:8000};
+  fs.writeFileSync(file, JSON.stringify(seed));
+  let blocked = false;
+  const io = Object.create(fs);
+  io.renameSync = (from, to) => {
+    if (blocked && to === file) throw Object.assign(new Error('isolated rename error'), {code:'EACCES'});
+    return fs.renameSync(from, to);
+  };
+  function open() {
+    return createHoldings({dir, path, fs:io, S:{stocks:[], klines:new Map()}, em:{}, sseSend(){}, sseSendEdit(){},
+      pushAll(){assert.fail('fixture must not send notifications');}});
+  }
+  return {dir, file, open, setBlocked(value){blocked = value;}};
+}
+
+test('失败的资产簿提交拒绝成功、回滚内存并保留原文件及流水；重试和重启读到同一份记录', t => {
+  const f = store(t), book = f.open(), original = fs.readFileSync(f.file, 'utf8');
+  const seed = structuredClone(book.raw);
+  f.setBlocked(true);
+  const draft = {code:'600001', name:'隔离用例', cost:10, shares:100};
+  assert.throws(() => book.add(draft), /持仓.*保存失败/);
+  assert.deepEqual(book.raw, seed);
+  assert.deepEqual(book.ops(10), []);
+  assert.equal(fs.existsSync(f.file + '.tmp'), false);
+  assert.equal(fs.readFileSync(f.file, 'utf8'), original);
+  assert.throws(() => book.setCapital(9800), /持仓.*保存失败/);
+  assert.deepEqual(book.raw, seed);
+  f.setBlocked(false);
+  assert.equal(book.add(draft).ok, true);
+  assert.equal(book.raw.items.length, 2);
+  assert.deepEqual(f.open().raw, book.raw);
+  assert.equal(book.ops(10).length, 1);
+});
+
+test('拒绝损坏的编辑输入后，随后的有效保存不会夹带先前修改', t => {
+  const f = store(t), book = f.open();
+  const before = structuredClone(book.raw);
+  const rejected = book.update('600000', {name:'拒绝的名称', cost:20, shares:-1});
+  assert.equal(rejected.ok, false);
+  assert.deepEqual(book.raw, before);
+  assert.equal(book.setTags('600000', ['观察']).ok, true);
+  assert.equal(f.open().raw.items[0].name, before.items[0].name);
+  assert.equal(f.open().raw.items[0].cost, before.items[0].cost);
+});
+
+test('两台隔离客户端通过同一 HTTP 资产簿保存与读回，写盘失败时保留上次资金及边界', async t => {
+  const {createFixture} = require('./helpers/v6-studio-fixture');
+  const f = await createFixture({count:1});
+  t.after(() => f.close());
+  const second = (await f.request('/api/lock/unlock', 'POST',
+    {password:f.password, role:'edit', fp:'asset-private-fixture'}, '')).body;
+  assert.equal(second.ok, true);
+  const store = '/api/holdings', file = path.join(f.tmp, 'holdings.json');
+  const save = (capital, stopPct) => f.request(store, 'POST', {action:'cfg', _noSync:true, cfg:{capital, stopPct}});
+  assert.equal((await save(8200, 4)).body.ok, true);
+  const read = () => f.request(store, 'GET', null, second.token);
+  const first = (await read()).body;
+  assert.equal(first.summary.capital, 8200);
+  assert.equal(first.cfg.stopPct, -4);
+  const previous = fs.readFileSync(file, 'utf8');
+  fs.mkdirSync(file+'.tmp'); // the real write fails deterministically with EISDIR
+  const failed = (await save(9600, 7)).body;
+  assert.equal(failed.ok, false);
+  assert.match(failed.error, /持仓.*保存失败/);
+  const after = (await read()).body;
+  assert.equal(after.summary.capital, 8200);
+  assert.equal(after.cfg.stopPct, -4);
+  assert.equal(fs.readFileSync(file, 'utf8'), previous);
+
+  const watch = '/api/fast-stock-moves/watch';
+  assert.equal((await f.request(watch, 'POST', {code:'600000',enabled:true})).body.ok, true);
+  const selected = (await f.request(watch, 'GET', null, second.token)).body;
+  assert.deepEqual(selected.items.map(i=>i.code), ['600000']);
+  assert.equal((await f.request(watch,'POST',{code:'600000',enabled:false},f.viewerToken)).body.ok, false);
+  assert.deepEqual((await f.request(watch, 'GET', null, second.token)).body.items, selected.items);
+});

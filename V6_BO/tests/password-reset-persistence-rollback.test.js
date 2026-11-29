@@ -13,9 +13,9 @@ test('password reset restores previous access state on failed save', () => {
 });
 test('reset token is consumed only after durable save', () => {
   const save = reset.indexOf('if (!saveAccess())');
-  const consume = reset.lastIndexOf("_otp.delete('R' + rt)");
+  const consume = reset.lastIndexOf("invalidateSensitiveOtp()");
   assert.ok(save >= 0 && consume > save);
 });
 test('session invalidation follows durable save', () => {
-  assert.ok(reset.indexOf('_tokens.clear()') > reset.lastIndexOf("_otp.delete('R' + rt)"));
+  assert.ok(reset.indexOf('_tokens.clear()') > reset.lastIndexOf("invalidateSensitiveOtp()"));
 });

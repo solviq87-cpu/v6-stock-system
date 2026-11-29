@@ -1,16 +1,19 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const source = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
-const forgot = source.slice(source.indexOf("if (p === '/api/lock/forgot'"), source.indexOf("if (p === '/api/lock/verify-code'"));
-test('reused OTP ticket response reflects remaining validity, not a fresh 300 seconds', () => {
-  assert.match(forgot, /const ticketExpiry = reuseTicket \? oldRec\.exp : exp/);
-  assert.match(forgot, /Math\.max\(0, Math\.ceil\(\(ticketExpiry - Date\.now\(\)\) \/ 1000\)\)/);
-  assert.match(forgot, /ok: true, ticket, expiresIn: secondsRemaining/);
-  assert.doesNotMatch(forgot, /ok: true, ticket, expiresIn: 300/);
+const { otpFixture } = require('./helpers/private-otp');
+
+test('reused OTP response reports remaining validity', () => {
+  const h = otpFixture(), first = h.issue();
+  assert.equal(first.expiresIn,300); h.tick(45000);
+  assert.equal(h.issue().expiresIn,255);
+  assert.equal(h.otp.status(h.scope,first.ticket).expiresIn,255);
 });
-test('the original ticket expiry is not extended when reusing it', () => {
-  assert.match(forgot, /exp: reuseTicket \? oldRec\.exp : exp/);
+test('resending and exchanging the challenge cannot extend its original five-minute deadline', () => {
+  const h = otpFixture(), first = h.issue(); h.tick(299000);
+  assert.equal(h.issue().expiresIn,1);
+  const grant = h.verify(first.ticket,h.outbox.at(-1).code);
+  assert.equal(grant.expiresIn,1);
+  h.tick(1000);
+  assert.equal(h.otp.grant(h.scope,grant.otpToken,true),false);
 });

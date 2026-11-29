@@ -82,7 +82,7 @@ test('isolated real HTTP serves prototypes and enforces read-only pinned snapsho
   assert.equal(codes.length,250);assert.equal(new Set(codes).size,250);assert.equal(signals,500);
   assert.equal((await server.request('/api/v6/matches?limit=101')).body.status,'invalid-limit');
   const write=await server.request('/api/v6/matches','POST',{items:[]});assert.notEqual(write.body?.ok,true);
-  const viewSetup=await server.request('/api/lock/change','POST',{role:'view',newPassword:'studio-only-view-password',token:server.token});assert.equal(viewSetup.body.ok,true);
+  const viewSetup=await server.request('/api/lock/change','POST',{role:'view',password:server.password,newPassword:'studio-only-view-password',token:server.token});assert.equal(viewSetup.body.ok,true);
   const login=await server.request('/api/lock/unlock','POST',{role:'view',password:'studio-only-view-password',fp:'studio-viewer',name:'studio-viewer'},'');
   assert.equal(login.body.pending,true);
   const approved=await server.request('/api/lock/pending-approve','POST',{req:login.body.req,allow:true});assert.equal(approved.body.state,'allowed');

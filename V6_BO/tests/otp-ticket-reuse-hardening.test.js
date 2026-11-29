@@ -1,21 +1,26 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const source = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
-const forgot = source.slice(source.indexOf("if (p === '/api/lock/forgot'"), source.indexOf("if (p === '/api/lock/verify-code'"));
-const verify = source.slice(source.indexOf("if (p === '/api/lock/verify-code'"), source.indexOf("if (p === '/api/lock/reset-pwd'"));
-test('repeated forgot calls reuse ticket and do not reset tries', () => {
-  assert.match(forgot, /const oldRec = oldTicket && _otp\.get\(oldTicket\)/);
-  assert.match(forgot, /oldRec\.tries < 3/);
-  assert.match(forgot, /const ticket = reuseTicket \? oldTicket : crypto\.randomBytes/);
-  assert.match(forgot, /if \(!reuseTicket\) _otp\.set\(ticket/);
+const { otpFixture } = require('./helpers/private-otp');
+
+test('repeated requests reuse the ticket without resetting failed attempts', () => {
+  const h = otpFixture(), first = h.issue();
+  assert.equal(h.verify(first.ticket,'bad').ok,false);
+  const next = h.issue();
+  assert.equal(next.ticket,first.ticket); assert.equal(h.outbox.length,1);
+  assert.equal(h.records.get(first.ticket).tries,1);
 });
-test('reused ticket retains original expiry', () => {
-  assert.equal((forgot.match(/exp: reuseTicket \? oldRec\.exp : exp/g) || []).length, 2);
+test('resending rotates the code and retains its original expiry and attempt count', () => {
+  const h = otpFixture(), first = h.issue(), old = h.outbox[0].code;
+  assert.equal(h.verify(first.ticket,'bad').ok,false); h.tick(60000);
+  const next = h.issue(), code = h.outbox[1].code;
+  assert.equal(next.ticket,first.ticket); assert.notEqual(code,old); assert.equal(next.expiresIn,240);
+  assert.equal(h.verify(next.ticket,old).ok,false);
+  assert.equal(h.verify(next.ticket,code).ok,true);
 });
-test('three failed guesses invalidate ticket and its reuse slot', () => {
-  assert.match(verify, /if \(rec\.tries >= 3\) \{/);
-  assert.match(verify, /if \(\(_otp\.get\(slotKey\) \|\| \{\}\)\.ticket === ticket\) _otp\.delete\(slotKey\)/);
+test('three failed attempts invalidate the ticket and its reuse slot', () => {
+  const h = otpFixture(), { ticket } = h.issue();
+  for (let i=0;i<3;i++) assert.equal(h.verify(ticket,'bad').ok,false);
+  assert.equal(h.verify(ticket,h.outbox[0].code).ok,false);
+  assert.notEqual(h.issue().ticket,ticket);
 });

@@ -20,7 +20,7 @@ STAMP = (2026, 11, 14, 0, 0, 0)
 MAX_FILES = 12000
 MAX_FILE_BYTES = 100 * 1024 * 1024
 MAX_TOTAL_BYTES = 512 * 1024 * 1024
-PRIVATE_DIRS = {".git", "node_modules", "__pycache__", ".workbuddy", ".kline_cache", ".pytest_cache"}
+PRIVATE_DIRS = {".fayo-owner-recovery", ".git", "node_modules", "__pycache__", ".workbuddy", ".kline_cache", ".pytest_cache"}
 PRIVATE_FILENAMES = {"access.json", "holdings.json", "paper.json", "pushlog.json", ".holdings_ops.json"}
 REQUIRED = (
     "AGENTS.md", "V6_BO/AGENTS.md", "V6_BO/server.js", "V6_BO/package.json",
@@ -53,7 +53,8 @@ def check_path(value):
     if any(part.casefold() in PRIVATE_DIRS for part in path.parts):
         raise ValueError("private-path-tracked")
     if (path.name.casefold() in PRIVATE_FILENAMES or (path.name == "config.json" and len(path.parts) <= 2)
-            or tuple(path.parts[:2]) == ("V6_BO", "data")):
+            or path.name.startswith((".config.json-", ".access.json-", "config.json.", "access.json."))
+            or tuple(path.parts[:2]) in (("V6_BO", "data"), ("V6_BO", "durable"))):
         raise ValueError("private-path-tracked")
     if (path.name.startswith(".env") and path.name != ".env.example") or path.suffix.casefold() in (".pem", ".key", ".pfx", ".p12"):
         raise ValueError("private-path-tracked")

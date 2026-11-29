@@ -75,7 +75,7 @@ test('R actual configuration revocation entry also fences recovery across re-pro
  const cfg=source.match(/const saveCfg = \(\) => \{[\s\S]*?\n\};/)[0];
  const factory=source.match(/function marketRecovery\(\)\{[\s\S]*?\n\}/)[0];
  let rowCalls=0;const d=deferred();
- const context={S:{config:{pushRole:'primary'}},CFG_FILE:'isolated-config',atomicWrite:()=>true,
+ const context={S:{config:{pushRole:'primary'}},CFG_FILE:'isolated-config',atomicWrite:()=>true,userConfigStore:{persist:()=>1},
   _diskFail:()=>false,latestResearchClose:()=>day,researchPrimary:()=>context.S.config.pushRole==='primary',
   publicMarketRecovery:null,process:{env:{}},path,__dirname:os.tmpdir(),sseSend:()=>{},
   shortlineReader:()=>({readMarket:()=>{rowCalls++;return d.promise;}}),shortlineResearchDir:()=>'',

@@ -27,6 +27,10 @@ test('撤权即时关闭失效 SSE，不影响有效或本机连接', () => {
   assert.equal(ctx.close(),0);
 });
 test('撤权操作和离线回收均触发即时断流',()=>{
-  assert.match(src,/if \(keys\.length\) \{ revokeViewSessionsForDevices\(keys\); saveAccess\(\); closeRevokedSseConnections\(\); \}/);
+  const sweep=src.slice(src.indexOf('function expireIdleViewDevices(now, opts)'),src.indexOf('function revokeEditSessionsForDevices('));
+  const write=sweep.indexOf('if (!saveAccess())');
+  const revoke=sweep.indexOf('revokeViewSessionsForDevices(keys)');
+  const close=sweep.indexOf('closeRevokedSseConnections()');
+  assert.ok(write!==-1 && write<revoke && revoke<close,'完成持久化后才终止被撤销的会话与 SSE');
   assert.match(src,/if \(hit\) closeRevokedSseConnections\(\);/);
 });

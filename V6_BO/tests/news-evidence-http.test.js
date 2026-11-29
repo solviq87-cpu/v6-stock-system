@@ -65,7 +65,7 @@ test('real server editor-only reads, explicit CLI writes, unknown failure and pe
  assert.equal(state.body.goodNews.hotStocks.length,0);assert.equal(state.body.goodNews.hotSectors.length,0);assert.equal(state.body.badNews.items.length,0);assert.equal(state.body.badNews.codes.length,0);
  assert.ok(state.body.dashboard.riskEvidence.news.every(n=>!n.title.startsWith('withdrawn cached')),'dashboard risk evidence must use the same retraction view');
  await stop();await start();token=await login();q=await request(p,endpoint,'GET',null,token);assert.equal(q.body.result.total,3);assert.ok(q.body.result.rows.every(r=>!r.eligibleForResearchSupport));
- const viewPassword=await request(p,'/api/lock/change','POST',{role:'view',newPassword:'fixture-news-viewer',token},token);assert.equal(viewPassword.body.ok,true,viewPassword.raw);
+ const viewPassword=await request(p,'/api/lock/change','POST',{role:'view',password:'fixture-news-editor',newPassword:'fixture-news-viewer',token},token);assert.equal(viewPassword.body.ok,true,viewPassword.raw);
  const view=await request(p,'/api/lock/unlock','POST',{role:'view',password:'fixture-news-viewer',fp:'viewer-news-fixture'});assert.equal(view.body.pending,true,view.raw);
  const approved=await request(p,'/api/lock/pending-approve','POST',{req:view.body.req,allow:true},token);assert.equal(approved.body.state,'allowed',approved.raw);
  const poll=await request(p,'/api/lock/pending-status?req='+encodeURIComponent(view.body.req));assert.ok(poll.body.token,poll.raw);

@@ -277,6 +277,7 @@ async function geometry(page,label){
  const result=await page.evaluate(()=>{
   const visible=node=>{const r=node.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(node).visibility!=='hidden';};
   const ids=[...document.querySelectorAll('[id]')].map(n=>n.id);
+  const brand=[...document.querySelectorAll('.fy-product-brand,.fy-header .fy-brand')].find(visible);
   return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,
    duplicateIds:ids.filter((id,i)=>ids.indexOf(id)!==i),
    docks:[...document.querySelectorAll('.fy-dock')].filter(visible).length,
@@ -286,26 +287,43 @@ async function geometry(page,label){
    reviewOverflow:[...document.querySelectorAll('[data-close-review] *')].filter(visible)
     .filter(node=>node.getBoundingClientRect().right>innerWidth+1).slice(0,10)
     .map(node=>({tag:node.tagName,className:node.className,right:node.getBoundingClientRect().right})),
-   brand:document.querySelector('.fy-header')?.innerText||'',
-   brandBox:(()=>{const r=document.querySelector('.fy-brand')?.getBoundingClientRect();return r?{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;})()};
+   brand:brand?.innerText||'',
+   brandBox:(()=>{const r=brand?.getBoundingClientRect();return r?{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;})()};
  });
  assert.ok(result.scrollWidth<=result.width+1,label+' never clips content horizontally: '+JSON.stringify(result));
  assert.deepEqual(result.duplicateIds,[],label+' has no duplicate identities');
  assert.equal(result.iframeCount,0,label+' does not embed a previous page');
  assert.equal(result.oldShells,0,label+' does not retain the previous shell');
- assert.match(result.brand,/天枢智策|绯曜|FAYO/i,label+' the approved V6 product brand is visible');
+ assert.match(result.brand,/(?=.*绯曜)(?=.*FAYO)/is,label+' the approved V6 product brand is visible');
  assert.ok(result.brandBox&&result.brandBox.top>=-1&&result.brandBox.left>=0&&result.brandBox.right<=result.width+1&&result.brandBox.height>0,label+' new brand mark and name stay in the visible header: '+JSON.stringify(result.brandBox));
  return result;
+}
+const primaryProducts={
+ '大盘':['home','决策首页'],'机会':['picks','智能选股'],'我的票':['portfolio','资产持仓'],
+ '提醒':['notice','资讯与推送'],'复盘':['evolution','复盘与进化']
+};
+async function openPrimary(page,label){
+ const desktop=page.locator('.fy-reference-topnav [data-workspace-tab="'+label+'"]');
+ if(await desktop.isVisible()){await desktop.click();return;}
+ const [id,name]=primaryProducts[label],dock=page.locator('.fy-dock');
+ const shortcut=dock.locator('[data-product="'+id+'"]');
+ if(await shortcut.count())await shortcut.click();
+ else{
+  await dock.getByRole('button',{name:'全部',exact:true}).click();
+  await page.getByRole('dialog',{name:'全局搜索'}).getByRole('button',{name,exact:true}).first().click();
+ }
 }
 async function checkWorkspaceTabs(page,width){
  const tabs=page.locator('.fy-reference-topnav');
  const labels=await tabs.locator('[data-workspace-tab]').evaluateAll(nodes=>nodes.map(node=>node.dataset.workspaceTab));
  assert.deepEqual(labels,['大盘','机会','我的票','提醒','复盘']);
  // A deep link has no click that would bring its button into view for us.
- for(const route of ['lab/shortline-pressure','settings/release']){
+ for(const [route,productTitle] of [['lab/shortline-pressure','AI 研究与因子'],['settings/release','运维与安全']]){
   await page.evaluate(path=>{location.hash='#/'+path;},route);
   await page.waitForFunction(path=>document.querySelector('.fy-workspace-nav [aria-current]')?.dataset.workspaceRoute===path,route);
-  for(const strip of [tabs,page.locator('.fy-workspace-nav')]){
+  assert.equal(await page.locator('.fy-product-title h1').innerText(),productTitle,'deep link names the current product workspace');
+  assert.ok(await page.locator('.fy-workspace-nav').isVisible(),'the active subpage navigation is visible');
+  for(const strip of [...(await tabs.isVisible()?[tabs]:[]),page.locator('.fy-workspace-nav')]){
    assert.equal(await strip.evaluate(nav=>{
     const area=nav.getBoundingClientRect(),tab=nav.querySelector('[aria-current]').getBoundingClientRect();
     return tab.left>=area.left-1&&tab.right<=area.right+1;
@@ -316,17 +334,20 @@ async function checkWorkspaceTabs(page,width){
  await security.focus();await security.press('Enter');
  await page.waitForFunction(()=>document.querySelector('.fy-workspace-nav [aria-current]')?.dataset.workspaceRoute==='settings/security');
  assert.ok(await security.evaluate(node=>node===document.activeElement),'switching within a workspace keeps keyboard focus');
- const home=page.locator('.fy-dock [data-workspace-tab="大盘"]');
+ const home=page.locator('.fy-dock [data-product="home"]');
  if(await home.isVisible()){
   await home.click();
   await page.waitForFunction(()=>document.querySelector('.fy-reference-shell').dataset.workspace==='首页');
-  assert.ok(await tabs.evaluate(nav=>nav.querySelector('[aria-current]').getBoundingClientRect().left>=nav.getBoundingClientRect().left),
-   'using the mobile dock brings the first tab back on screen');
+  assert.equal(await home.getAttribute('aria-current'),'page','the mobile dock highlights home after returning');
  }
  const grouped=[];
  for(const [label,branch] of [...labels.map(label=>[label,null]),['复盘','lab/strategies'],['大盘','pulse/sectors']]){
   const openParent=async()=>{
-   await tabs.locator('[data-workspace-tab="'+label+'"]').click();
+   await openPrimary(page,label);
+   const [id,title]=primaryProducts[label];
+   await page.locator('.fy-product-title').getByRole('heading',{name:title,exact:true}).waitFor();
+   const active=page.locator('.fy-product-nav a[data-product="'+id+'"]:visible,.fy-dock button[data-product="'+id+'"]:visible');
+   if(await active.count())assert.equal(await active.first().getAttribute('aria-current'),'page');
    if(branch)await page.locator('[data-workspace-route="'+branch+'"]').click();
    await page.waitForFunction(value=>document.querySelector('.fy-reference-topnav [aria-current]')?.dataset.workspaceTab===value&&
     !!document.querySelector('.fy-main>:not(.fy-loading)'),label);
@@ -402,12 +423,15 @@ const runChecks=async()=>{
    page.on('pageerror',error=>errors.push(error.message));
    await page.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!==origin){external.push(url.href);return route.abort();}return route.continue();});
    const before=requests.length;
-   const streamRequest=page.waitForRequest(request=>new URL(request.url()).pathname==='/api/stream');
+   const streamRequest=page.waitForRequest(request=>new URL(request.url()).pathname==='/api/stream').catch(()=>null);
    await page.goto(origin+(width<500?'/m':'/'));
    await page.locator('.fy-header').waitFor({state:'visible'});
-   assert.equal(await page.title(),'绯曜 FAYO · 投资研究空间');
-   assert.equal(await page.locator('.fy-brand strong').innerText(),'绯曜 FAYO');
-   assert.equal(await page.locator('.fy-brand small').innerText(),'投资研究空间');
+   await page.locator('.fy-product-title').getByRole('heading',{name:'决策首页',exact:true}).waitFor();
+   assert.equal(await page.title(),'决策首页 · 绯曜 FAYO');
+   const visibleBrand=page.locator('.fy-product-brand:visible,.fy-header .fy-brand:visible');
+   assert.equal(await visibleBrand.count(),1);
+   assert.match(await visibleBrand.innerText(),/(?=.*绯曜)(?=.*FAYO)/is);
+   assert.equal(await visibleBrand.getAttribute('href'),'#/pulse/overview');
    await page.locator('.fy-home-opportunity .fy-home-stock').first().waitFor({state:'visible'});
    const deployment=page.getByRole('link',{name:'部署交接文档',exact:true});
    assert.equal(await deployment.getAttribute('href'),'https://github.com/solviq87-cpu/v6-stock-system/blob/dev/DEPLOYMENT.md');
@@ -415,6 +439,7 @@ const runChecks=async()=>{
    const deploymentBox=await deployment.boundingBox();
    assert.ok(deploymentBox&&deploymentBox.y>=0&&deploymentBox.y+deploymentBox.height<=page.viewportSize().height,'editor opens the deployment guide from the first screen at '+width);
    const stream=await streamRequest;
+   assert.ok(stream,'the authenticated workspace requests its state stream');
    assert.equal(stream.headers()['x-qd-token'],'fayo-synthetic-session','stream also authenticates when the gateway owns Authorization');
    assert.ok(!new URL(stream.url()).searchParams.has('token'),'stream credentials stay in headers');
    assert.equal(await page.locator('.fy-nav [data-fy-route]').count(),5,'five entirely new primary workspaces');
@@ -443,7 +468,7 @@ const runChecks=async()=>{
    // not a convenient mid-page viewport that silently misses the key decisions.
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    await page.waitForFunction(()=>Math.abs(window.scrollY)<1);
-   assert.equal(await page.title(),'绯曜 FAYO · 投资研究空间');
+   assert.equal(await page.title(),'决策首页 · 绯曜 FAYO');
    assert.equal(await page.locator('meta[name="frontend-revision"]').getAttribute('content'),'integration-audit-20261126-2');
    const featured=page.locator('.fy-home-featured');
    assert.equal(await featured.locator('button:visible').count(),3);
@@ -458,7 +483,7 @@ const runChecks=async()=>{
    assert.match(await symbolLens.locator('.fy-drawer-title').innerText(),/600103/);
    await page.keyboard.press('Escape');
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-   if(width<500)assert.equal(await page.locator('.fy-dock [data-fy-route]').count(),5);
+   if(width<=820)assert.deepEqual(await page.locator('.fy-dock button:visible').allTextContents(),['首页','行情','选股','资产','全部']);
    const summary=page.locator('.fy-home-layout > [data-risk-summary]');
    const headlineRisk=summary.locator('[data-risk-root="rule/maxGrossExposurePct"]');
    await headlineRisk.waitFor({state:'visible'});
@@ -467,6 +492,10 @@ const runChecks=async()=>{
    assert.match(await headlineRisk.innerText(),/动作被阻止|原风险门禁限制新增敞口/);
    assert.match(await summary.innerText(),/无法评估/,'missing inputs stay unknown in the same homepage summary');
    const metrics=await geometry(page,'pulse-'+width);
+   const brief=page.locator('.fy-brief-board');
+   assert.deepEqual(await brief.locator('.fy-brief-overview .fy-brief-tile-label').allTextContents(),['市场行情','板块强弱','参与条件','持仓风险']);
+   assert.equal(await brief.locator('.fy-brief-watch li').count(),3);
+   assert.deepEqual(await brief.locator('.fy-brief-accounts .fy-brief-tile-label').allTextContents(),['模拟账本','私密通知','行情来源']);
    const regions=await page.locator('.fy-home-layout').evaluate(home=>{
     const box=el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,width:r.width};};
     return {headings:[...home.querySelectorAll(':scope > .fy-home-section')].map(el=>el.getAttribute('aria-label')),
@@ -492,14 +521,15 @@ const runChecks=async()=>{
    assert.ok(rr>rg&&gg>gr,'index quotes retain red-up / green-down semantics');
    if(width>=1360){
     const rail=await page.evaluate(()=>{
-     const nav=document.querySelector('.fy-business-nav');
+     const nav=document.querySelector('.fy-product-sidebar');
      const main=document.querySelector('.fy-main');
      const a=nav.getBoundingClientRect(),b=main.getBoundingClientRect();
      return {position:getComputedStyle(nav).position,left:a.left,right:a.right,width:a.width,
-      mainLeft:b.left,navButtons:nav.querySelectorAll('button').length};
+      mainLeft:b.left,navLinks:nav.querySelectorAll('[data-product]').length};
     });
-    assert.equal(rail.width,0,'daily workspace uses five shared destinations');
-    assert.ok(rail.navButtons>=11,'original routes remain in the feature catalog');
+    assert.equal(rail.position,'fixed');
+    assert.ok(rail.width>0&&rail.left===0&&rail.right<=rail.mainLeft+1,'visible product sidebar and main content do not overlap');
+    assert.equal(rail.navLinks,17,'the full editor product catalog is reachable from the sidebar');
    }
    await page.screenshot({path:path.join(output,'fayo-pulse-'+width+'.png'),fullPage:false});
    if(width===390||width===1440){
@@ -704,7 +734,7 @@ const runChecks=async()=>{
    await navigate(page,'opportunities','quant');
    await page.waitForFunction(()=>document.querySelectorAll('.fy-pool-board .fy-stock-card').length===8);
    assert.equal(await page.locator('.fy-main h1').innerText(),'量化发现');
-   assert.equal(await page.title(),'绯曜 FAYO · 投资研究空间');
+   assert.equal(await page.title(),'智能选股 · 绯曜 FAYO');
    if(width<=700){
     const positions=await page.getByRole('navigation',{name:'常用卡片'}).getByRole('button').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().top));
     assert.ok(positions.length===4&&positions[0]===positions[1]&&positions[2]===positions[3]&&positions[0]<positions[2],'four mobile shortcuts fit into two rows');
@@ -907,7 +937,7 @@ const runChecks=async()=>{
   await readPage.goto(origin+'/');await readPage.locator('.fy-header').waitFor({state:'visible'});
   await readPage.locator('.fy-reference-home').waitFor({state:'visible'});
   assert.equal(await readPage.getByRole('link',{name:'部署交接文档',exact:true}).count(),0,'viewer has no editor deployment shortcut');
-  await readPage.locator('.fy-reference-topnav [data-workspace-tab="机会"]').click();
+  await openPrimary(readPage,'机会');
   await readPage.locator('.fy-workspace-nav [data-workspace-route="opportunities/all"]').waitFor({state:'visible'});
   assert.equal(await readPage.locator('.fy-workspace-nav [data-workspace-route="opportunities/wash"]').count(),0);
   await navigate(readPage,'assets','holdings');

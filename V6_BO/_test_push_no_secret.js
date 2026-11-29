@@ -19,7 +19,7 @@ const PY = 'C:/Users/28957/.workbuddy/binaries/python/versions/3.13.12/python.ex
   ok(!/\$\{devPwd\}/.test(fn), '卡片文案里不再插值 ${devPwd}');
   ok(!/观看密码[：:]\s*\$\{viewTxt\}/.test(fn), '不再明文推送观看密码');
   ok(!/value:\s*viewTxt/.test(fn), '卡片字段里不再出现 viewTxt');
-  ok(/redactSecrets\(fallback\)/.test(fn), '纯文本兜底也经过 redactSecrets');
+  ok(/feishuProbe\(channel.id, channel.secret, redactSecrets\(message\)\)/.test(fn) && !/wecomPost\(|pushAll\(/.test(fn), '私密变更通知经过脱敏且不走公共备用');
   ok(!/开发者密码[：:]\s*\$\{devPwd\}/.test(SV), 'server.js 全文无「开发者密码：${devPwd}」');
 
   console.log('\n=== B. 出网闸门 redactSecrets 行为 ===');

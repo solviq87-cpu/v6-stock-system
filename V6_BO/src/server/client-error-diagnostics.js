@@ -14,8 +14,9 @@ function diagnosticUrl(value) {
 function diagnosticText(value, limit) {
   return String(value || '').slice(0, limit * 4)
     .replace(/https?:\/\/[^\s<>"'`\\]+/gi, value => diagnosticUrl(value) || '[URL]')
+    .replace(/\bFYR1-[A-Za-z0-9_-]{43}\b/g, '[REDACTED]')
     .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer [REDACTED]')
-    .replace(/((?:["']?)(?:access[_-]?token|refresh[_-]?token|device[_-]?token|reset[_-]?token|token|authorization|sharecode|password|passwd|pwd|secret|api[_-]?key|machine[_-]?key|密码|口令|密钥|秘钥)(?:["']?)\s*[:=：]\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;&}\]]+)/gi,
+    .replace(/((?:["']?)(?:access[_-]?token|refresh[_-]?token|device[_-]?token|reset[_-]?token|otp[_-]?token|recovery[_-]?code|auth[_-]?code|token|authorization|sharecode|password|passwd|pwd|secret|api[_-]?key|machine[_-]?key|密码|口令|密钥|秘钥)(?:["']?)\s*[:=：]\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;&}\]]+)/gi,
       '$1[REDACTED]')
     .slice(0, limit);
 }

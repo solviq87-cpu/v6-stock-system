@@ -64,7 +64,7 @@ function opportunityLists(state,picks,session,editor){
  return {ranked:select(picks),auction:opening,movement,'relay-first':relay};
 }
 
-export function createTradingHome(ctx,accountPanel){
+export function createTradingHome(ctx,accountPanel,brief){
  const indexHost=h('div',{class:'fy-home-indices fy-terminal-index'}),climate=h('div',{class:'fy-home-climate'});
  const stamp=h('small',{class:'fy-home-stamp'});
  const market=h('section',{class:'fy-home-section fy-home-market','aria-label':'大盘一眼看'},
@@ -147,6 +147,7 @@ export function createTradingHome(ctx,accountPanel){
   // The account panel itself must not stay mounted in an unauthorized disclosure.
   const canReadAccount=ctx.role==='edit';
   if(!canReadAccount){hasAccount=false;positions=null;}
+  brief?.facts(session,positions,parts.breadth,parts.breadthLabel);
   positionCount.hidden=positions==null;
   positionCount.textContent=positions==null?'':'模拟持仓 '+positions+' 只';
   updateReadout(climate,parts.hasSentiment?parts.sentiment:homeEmpty('市场情绪','数据不足，暂不判断',parts.sentiment),

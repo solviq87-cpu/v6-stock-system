@@ -1,3 +1,4 @@
+import {privateChallenge} from './ui.js';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
 import {projectDiscipline} from './research-review.mjs';
 import {priceLine} from './stock-timeline.js';
@@ -107,8 +108,9 @@ function holdings(ctx,risk=false) {
     }),action('移除所选',()=>{if(!selected.size)return ctx.notify('先选择要移除的资产','info');const codes=[...selected];review(ctx,host,'移除 '+codes.length+' 条持仓记录','这些记录会从资产簿移除，不会执行证券交易。',()=>mutation(ctx,'/api/holdings',{action:'removeMany',codes},reload));},'danger'),action('刷新',reload));
     if(risk){
       const thresholds=form('风险边界','所有阈值由服务端按原有规则判定，保存不会直接执行买卖。',[field('总资金（元）',input('capital',summary.capital??'','number',{min:0,step:0.01})),field('止损幅度 %',input('stopPct',cfg.stopPct==null?'':Math.abs(cfg.stopPct),'number',{min:0,step:0.1,required:true})),field('减仓预警 %',input('reducePct',cfg.reducePct==null?'':Math.abs(cfg.reducePct),'number',{min:0,step:0.1,required:true})),field('止盈幅度 %',input('takePct',cfg.takePct??'','number',{min:0,step:0.1,required:true})),field('仓位上限 %',input('maxPosPct',cfg.maxPosPct??'','number',{min:0,max:100,step:0.1,required:true}))],'保存边界',async values=>{
-        if(String(values.get('capital'))!=='')await mutation(ctx,'/api/holdings',{action:'capital',capital:Number(values.get('capital'))});
-        return mutation(ctx,'/api/holdings',{action:'cfg',cfg:Object.fromEntries(['stopPct','reducePct','takePct','maxPosPct'].map(key=>[key,Number(values.get(key))]))},reload);
+        const settings=Object.fromEntries(['stopPct','reducePct','takePct','maxPosPct'].map(key=>[key,Number(values.get(key))]));
+        if(String(values.get('capital'))!=='')settings.capital=Number(values.get('capital'));
+        return mutation(ctx,'/api/holdings',{action:'cfg',cfg:settings},reload);
       });
       wrap.append(thresholds,panel('需要关注的资产','风险、暂停、锁定和估值状态均沿用服务端证据。',el('div',{class:'fy-toolbar'},action('立即巡检',()=>review(ctx,host,'立即巡检持仓','巡检会按现有策略检查持仓；符合条件时会向已配置的私密通道发送提醒。',async()=>{const response=await mutation(ctx,'/api/holdings',{action:'check'},reload);return{msg:'巡检完成 · 触发 '+text(response.fired)+' 项；提醒送达请查看投递追踪。'};}),'primary')),items.filter(item=>item.level==='danger'||item.level==='warn').length?holdingCards(ctx,host,items.filter(item=>item.level==='danger'||item.level==='warn'),reload,selected):empty('当前未返回需要处理的资产','这不代表行情或风险已完成实时认证。')));
     }else wrap.append(panel('资产簿',data.time?'服务端更新时间 '+date(data.time):'同一服务端账户',tools,list));
@@ -478,32 +480,235 @@ function messageComposer(ctx) {
   if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});const title=input('title','','text',{required:true,maxlength:40});const content=el('textarea',{class:'fy-input',name:'text',required:true,maxlength:4000,rows:7});const channel=select('channel',[['private','个人私密通道']],'private');
   host.append(form('写一条通知','发送前会展示内容与目标通道。',[field('标题',title),field('正文',content),field('送达范围',channel),toggle('force','允许穿过静默时段',false)],'预览通知',async data=>{const body={title:String(data.get('title')),text:String(data.get('text')),private:true,force:data.has('force')};review(ctx,host,'发送到'+(body.private?'私密通道':'公共通道'),body.title+'\n\n'+body.text+(body.force?'\n将穿过静默时段。':''),async()=>{await mutation(ctx,'/api/push-note',body);return{msg:'通知已提交；实际送达请查看投递追踪。'};});return{note:'请在上方预览中确认发送。'};}));return host;
 }
-function preferences(ctx) {
-  if(!editor(ctx))return privateView();const state=ctx.state||{},host=el('div',{class:'fy-stack'}),controls=[];
-  const originals=new Map();
-  for(const [key,item] of Object.entries(state.cfgSet||{})){
-    const node=item.kind==='bool'?input(key,'','checkbox',{checked:item.value===true}):input(key,item.value??'',item.kind==='hhmm'?'time':'number',{step:item.kind==='hhmm'?undefined:'any'});
-    originals.set(key,item.kind==='bool'?node.checked:item.kind==='hhmm'?node.value:Number(node.value));
-    controls.push(field(item.label||key,node,item.note||''));
+// Load editor-only state once per visit so polling cannot overwrite a draft.
+function settingsRead(ctx,read,render) {
+  if(!editor(ctx))return privateView();
+  const box=el('div',{class:'fy-stack'},notice('正在读取设置…'));
+  const load=async()=>{
+    try {
+      const data=await read();
+      if(!ctx.signal?.aborted)box.replaceChildren(render(data,load));
+    }catch(error){
+      if(!ctx.signal?.aborted)failure(box,error,load);
+    }
+  };
+  load();return box;
+}
+
+function settingForm(ctx,{title,description,controls,save,secondary,cancel,confirmText,requireChange=true}) {
+  const set=el('fieldset',{class:'fy-form-grid'},controls);
+  for(const element of set.querySelectorAll('input,textarea,select')){
+    if(element.tagName==='SELECT')for(const option of element.options)option.defaultSelected=option.selected;
+    else if(element.type==='checkbox')element.defaultChecked=element.checked;
+    else element.defaultValue=element.value;
   }
-  const ranges=Object.entries(state.cfgRange||{});
-  for(const [key,item]of ranges){const node=input(key,item.cur??item.using??'','number',{min:item.min,max:item.max,step:'any'});originals.set(key,Number(node.value));controls.push(field(item.label||key,node,[item.hint,item.def!==undefined?'默认 '+item.def:''].filter(Boolean).join(' · ')));}
-  if(!controls.length)return empty('配置目录尚未返回','重新读取服务端状态后，将显示可编辑的通知时段、开关和策略阈值。');
-  // Send only edited values. Another device may have updated an untouched
-  // preference since this form opened; replaying the whole form loses it.
-  host.append(form('自动化偏好','可改项与范围由当前服务端提供，不重写策略规则。',controls,'预览修改',async values=>{const body={};for(const [key,item]of Object.entries(state.cfgSet||{})){const value=item.kind==='bool'?values.has(key):item.kind==='hhmm'?String(values.get(key)):Number(values.get(key));if(!Object.is(value,originals.get(key)))body[key]=value;}for(const [key]of ranges){const value=Number(values.get(key));if(!Object.is(value,originals.get(key)))body[key]=value;}if(!Object.keys(body).length)return{note:'没有需要保存的修改。'};review(ctx,host,'应用自动化偏好','将更新 '+Object.keys(body).length+' 个时段、开关或阈值。保存失败时服务端保留原配置。',async()=>{const result=await mutation(ctx,'/api/config',body);for(const [key,value]of Object.entries(body))originals.set(key,value);await ctx.refresh();return result;});return{note:'请在上方确认修改。'};}));return host;
+  const status=notice(''),confirm=el('div',{class:'fy-toolbar',role:'alertdialog','aria-label':title,hidden:true});
+  const submit=el('button',{type:'submit',class:'fy-button primary'},'保存');
+  const discard=action('取消修改',()=>reset('已取消修改。'));
+  const node=el('form',{class:'fy-form','data-setting-form':'true'},el('h3',{},title),
+    description&&notice(description),set,el('div',{class:'fy-toolbar'},submit,discard),confirm,status);
+  let busy=false;
+  function changed(){
+    if(busy)return;
+    node.dataset.dirty='true';submit.disabled=false;discard.disabled=false;
+    status.textContent='有未保存的修改';confirm.hidden=true;
+  }
+  function reset(message){
+    node.reset();cancel?.();node.dataset.dirty='false';confirm.hidden=true;
+    submit.disabled=requireChange;discard.disabled=true;status.textContent=message;
+  }
+  function lock(value){
+    busy=value;set.disabled=value;submit.disabled=value||(requireChange&&node.dataset.dirty!=='true');
+    discard.disabled=value||node.dataset.dirty!=='true';
+    for(const b of confirm.querySelectorAll('button'))b.disabled=value;
+    if(extra)extra.disabled=value;
+  }
+  async function run(operation,clear){
+    if(busy||ctx.signal?.aborted)return;
+    const values=new FormData(node);
+    lock(true);status.textContent='等待服务端回执…';
+    try{
+      const message=await operation(values);
+      if(ctx.signal?.aborted)return;
+      if(clear)reset(message);else{confirm.hidden=true;status.textContent=message;}
+    }catch(error){
+      if(!ctx.signal?.aborted){confirm.hidden=true;status.textContent=error.message||'操作失败，可重试';}
+    }finally{if(!ctx.signal?.aborted)lock(false);}
+  }
+  const extra=secondary?action(secondary.label,()=>run(secondary.run,false)):null;
+  if(extra)submit.parentElement.append(extra);
+  confirm.append(notice(confirmText||'确认保存本次修改？'),action('确认保存',()=>run(save,true),'primary'),
+    action('返回修改',()=>{confirm.hidden=true;status.textContent='等待确认';}));
+  node.addEventListener('submit',e=>{
+    e.preventDefault();if(!busy&&node.reportValidity()){confirm.hidden=false;status.textContent='等待确认';}
+  });
+  node.addEventListener('input',changed);node.addEventListener('change',changed);
+  ctx.signal?.addEventListener('abort',()=>{node.reset();cancel?.();},{once:true});
+  reset('');return node;
+}
+
+function configSnapshot(data) {
+  if(data?.ok!==true||!Number.isSafeInteger(data.revision)||data.revision<0)throw Error('当前入口无法读取服务端配置。请连接已登录的完整后台。');
+  return data;
+}
+function preferences(ctx) {
+  return settingsRead(ctx,async()=>configSnapshot(await request(ctx,'/api/config')),(data,reload)=>{
+    if(data.writable!==true)return empty('此实例只读','请从有写入权限的主实例修改设置。');
+    const controls=[],values=[];
+    for(const [key,item] of Object.entries(data.cfgSet||{})){
+      const bool=item.kind==='bool',time=item.kind==='hhmm';
+      const node=bool?input(key,'','checkbox',{checked:item.value===true}):input(key,item.value??'',time?'time':'number',{step:time?undefined:'any',required:true});
+      const get=()=>bool?node.checked:time?node.value:Number(node.value);
+      controls.push(field(item.label||key,node,item.note||''));values.push([key,get,get()]);
+    }
+    for(const [key,item] of Object.entries(data.cfgRange||{})){
+      const node=input(key,item.cur??item.using??'','number',{required:true,min:item.min,max:item.max,step:'any'});
+      const get=()=>Number(node.value);
+      controls.push(field(item.label||key,node,item.hint||''));values.push([key,get,get()]);
+    }
+    if(!controls.length)return empty('服务端没有可调整的自动化偏好');
+    const form=settingForm(ctx,{title:'自动化偏好',controls,save:async()=>{
+      const patch=Object.fromEntries(values.filter(([,get,original])=>!Object.is(get(),original)).map(([key,get])=>[key,get()]));
+      if(!Object.keys(patch).length)return '没有修改。';
+      const result=configSnapshot(await mutation(ctx,'/api/config',{...patch,expectedRevision:data.revision}));
+      const current=configSnapshot(await request(ctx,'/api/config'));
+      if(result.revision!==current.revision)throw Error('配置版本已变化，请重新读取后核对。');
+      for(const [key,value] of Object.entries(patch)){
+        const actual=current.cfgSet?.[key]?.value??current.cfgRange?.[key]?.cur??current.cfgRange?.[key]?.using;
+        if(!Object.is(value,actual))throw Error('已有写入回执，但读取值与修改不一致。请重新读取。');
+      }
+      ctx.notify('自动化偏好已保存并读回。','success');await reload();return '已保存并读回。';
+    }});
+    return el('div',{class:'fy-stack'},form,action('放弃草稿并重新读取',reload));
+  });
+}
+
+function confirmPassword() {
+  return field('当前编辑口令',input('password','','password',{required:true,autocomplete:'current-password',maxlength:200}));
+}
+function challengeFor(ctx,purpose) {
+  return privateChallenge({api:ctx.api,purpose,signal:ctx.signal});
+}
+function channelCard(ctx,kind,initial) {
+  const label=kind==='private'?'私密飞书':'公共飞书';
+  const card=el('div',{class:'fy-stack'});
+  function paint(data,message=''){
+    if(data?.ok!==true||!Number.isSafeInteger(data.revision)||typeof data[kind]?.configured!=='boolean')
+      throw Error('缺少飞书配置回执，请重新读取。');
+    const channel=data[kind];
+    const state=notice(label+' · '+(channel.configured?'已配置 '+(channel.masked||''):channel.status==='invalid'?'配置待核对':'未配置')+
+      ' · 签名密钥'+(channel.hasSecret?'已设置':'未设置'));
+    const mode=select('mode',[['save','保存路由'],...(channel.configured?[['disable','停用路由']]:[])],'save');
+    const hook=input('webhook','','password',{placeholder:channel.configured?'留空沿用已保存地址':'输入机器人 Webhook',autocomplete:'off',spellcheck:false});
+    const secret=input('secret','','password',{autocomplete:'new-password',placeholder:'留空沿用当前签名设置'});
+    const otp=challengeFor(ctx,'change-feishu');
+    const recovery=input('recoveryCode','','password',{autocomplete:'off',maxlength:256});
+    const emergency=el('details',{class:'fy-details'},el('summary',{},'旧私密通道不可用'),
+      field('部署方签发的一次性飞书配置恢复凭证',recovery));
+    emergency.addEventListener('toggle',()=>{if(!emergency.open)recovery.value='';});
+    const fields=[field('操作',mode),field('机器人地址',hook),field('签名密钥',secret),confirmPassword(),
+      data.requiresOtp?otp.element:null,data.requiresOtp?emergency:null];
+    const invoke=async(action,values)=>{
+      const body={channel:kind,action,expectedRevision:data.revision};
+      if(action!=='disable'){
+        if(values.get('webhook')?.trim())body.webhook=values.get('webhook').trim();
+        if(values.get('secret')?.trim())body.secret=values.get('secret').trim();
+        if(!body.webhook&&!channel.configured)throw Error('请输入机器人地址');
+      }
+      if(action!=='test'){
+        body.oldPassword=String(values.get('password')||'');
+        if(data.requiresOtp){
+          if(emergency.open&&recovery.value.trim()){body.recoveryCode=recovery.value.trim();recovery.value='';}
+          else{body.otpToken=otp.take();if(!body.otpToken)throw Error('请先完成飞书配置变更的验证码核验。');}
+        }
+      }
+      return mutation(ctx,'/api/settings/feishu',body);
+    };
+    const form=settingForm(ctx,{title:label+'配置',description:'测试会发送一条通道体检消息。停用将清除该路由的凭据。',controls:fields,cancel:otp.clear,
+      secondary:{label:'发送测试消息',run:async values=>{
+        const r=await invoke('test',values);
+        if(!r?.ok||r.gatewayStatus!=='accepted')throw Error('测试消息未取得网关受理回执。');
+        return '测试消息已获网关受理，终端接收待确认。';
+      }},
+      save:async values=>{
+        const action=values.get('mode');
+        const r=await invoke(action,values);
+        if(r?.ok!==true)throw Error('未取得保存回执。');
+        const fresh=await request(ctx,'/api/settings/feishu');
+        if(r.stage==='awaiting_confirmation'){
+          if(!fresh.pending?.ticket||fresh.pending.ticket!==r.pending?.ticket)throw Error('未读回待确认通道，请重新读取。');
+          if(!ctx.signal?.aborted)paint(fresh,'候选通道已收到网关受理回执，请输入候选机器人中的确认码。');
+          return '等待候选通道确认。';
+        }
+        if(r.stage!=='saved'||fresh.revision!==r.revision||fresh[kind]?.configured!==(action!=='disable'))
+          throw Error('已有写入回执，但当前配置版本或状态已变化。请重新读取。');
+        if(!ctx.signal?.aborted)paint(fresh,'已保存并读回当前路由。');return '已保存并读回。';
+      }});
+    mode.addEventListener('change',()=>{hook.disabled=secret.disabled=mode.value==='disable';});
+    form.addEventListener('reset',()=>{hook.disabled=false;secret.disabled=false;});
+    const pending=kind==='private'&&data.pending?.ticket?settingForm(ctx,{
+      title:'确认新的私密接收通道',
+      description:'候选机器人 '+data.pending.masked+' · 确认有效至 '+date(data.pending.expiresAt)+'。确认生效前继续使用既有路由。',
+      controls:[field('候选机器人中的六位确认码',input('candidateCode','','password',{required:true,
+        autocomplete:'one-time-code',inputmode:'numeric',pattern:'[0-9]{6}',maxlength:6}))],
+      confirmText:'确认将私密通知切换到已核对的候选机器人？',
+      save:async values=>{
+        let r;
+        try{
+          r=await mutation(ctx,'/api/settings/feishu',{action:'confirm',channel:'private',ticket:data.pending.ticket,
+            code:values.get('candidateCode'),expectedRevision:data.revision});
+        }catch(error){
+          if(error.body?.code==='FEISHU_CONFIRMATION_FAILED'&&!ctx.signal?.aborted){
+            const latest=await request(ctx,'/api/settings/feishu');
+            if(!ctx.signal?.aborted)paint(latest,error.message);
+          }
+          throw error;
+        }
+        const fresh=await request(ctx,'/api/settings/feishu');
+        if(r?.stage!=='saved'||r.revision!==fresh.revision||fresh.pending||!fresh.private?.configured)
+          throw Error('未能读回新私密通道，请刷新状态核对。');
+        if(!ctx.signal?.aborted)paint(fresh,'已确认并读回新的私密通道。');
+        return '已保存并读回。';
+      }
+    }):null;
+    card.replaceChildren(state,...(message?[notice(message)]:[]),...(pending?[pending]:[]),form,action('放弃草稿并重新读取',async()=>{
+      try{const fresh=await request(ctx,'/api/settings/feishu');if(!ctx.signal?.aborted)paint(fresh);}
+      catch(error){if(!ctx.signal?.aborted)state.textContent=error.message;}
+    }));
+  }
+  paint(initial);return card;
 }
 function channels(ctx) {
-  if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'}),state=ctx.state||{};
-  const pushRole=ctx.auth?.pushRole;
-  host.append(el('div',{class:'fy-metrics'},metric('公共飞书',state.wecomReady||state.feishuReady?'已配置':'未配置'),metric('私密飞书',state.feishuSecReady?'已配置':'未配置','封板前哨、异动预警'),metric('邮件通道',state.mailReady?'已配置':'待核对')));
-  if(pushRole==='replica')host.append(notice('当前是副本，自动飞书推送已停用。'));
-  for(const [kind,label,hookKey,secretKey,verifyKey]of [['public','公共通知','feishuWebhook','feishuSecret','verify'],['private','私密通知','feishuSecWebhook','feishuSecSecret','secVerify']]){
-    const hook=input('hook','','url',{required:true,autocomplete:'off',placeholder:'粘贴新的飞书机器人地址'}),secret=input('secret','','password',{autocomplete:'new-password'});
-    const card=form(label+'路由','新配置先发送一条通道体检，成功后服务端才切换。地址和密钥不会回显。',[field('机器人地址',hook),field('签名密钥',secret)],'预览切换',async values=>{const body={[hookKey]:String(values.get('hook')).trim(),[secretKey]:String(values.get('secret')).trim(),[verifyKey]:true};review(ctx,host,'验证并切换'+label,'将向新机器人发送一条体检消息；验证成功后更新通道。',async()=>{const r=await mutation(ctx,'/api/config',body);hook.value='';secret.value='';await ctx.refresh();return{...r,msg:r.fsNote||'通知路由已更新'};});return{note:'请在上方确认通道体检。'};});
-    card.append(action('停用'+label,()=>review(ctx,host,'停用'+label,kind==='private'?'验证码与私密消息会停止发送，不会退回公共群。':'系统将停止通过公共机器人发送通知。',async()=>{const r=await mutation(ctx,'/api/config',{[hookKey]:'',[secretKey]:''});await ctx.refresh();return r;}),'danger'));host.append(card);
-  }
-  const mail=form('邮件路由','仅提交新值，密码不会显示。',[field('邮箱账户',input('user','','email',{required:true,autocomplete:'off'})),field('授权码',input('authCode','','password',{required:true,autocomplete:'new-password'})),field('收件邮箱',input('to','','email',{required:true}))],'预览保存',async values=>{const body={qqMail:{user:String(values.get('user')),authCode:String(values.get('authCode')),to:String(values.get('to'))}};review(ctx,host,'保存邮件路由','将使用表单中的邮箱账户与收件地址发送后续通知。',async()=>{const r=await mutation(ctx,'/api/config',body);mail.reset();await ctx.refresh();return r;});return{note:'请在上方确认。'};});host.append(mail,action('发送通道自检',()=>review(ctx,host,'发送一条自检消息','将向现有通知路由发送体检消息，并返回实际投递结果。',()=>mutation(ctx,'/api/test-push',{}))));return host;
+  if(!editor(ctx))return privateView();
+  const feishu=settingsRead(ctx,()=>request(ctx,'/api/settings/feishu'),data=>{
+    if(data.writable===false||ctx.auth?.pushRole==='replica')return panel('飞书配置只读','请在主实例维护通知通道。',notice('当前是副本，自动飞书推送已停用。'));
+    return el('div',{class:'fy-stack'},channelCard(ctx,'public',data),channelCard(ctx,'private',data));
+  });
+  const mail=settingsRead(ctx,async()=>configSnapshot(await request(ctx,'/api/config')),(data,reload)=>{
+    if(data.writable!==true)return empty('邮件配置只读');
+    const otp=challengeFor(ctx,'sensitive-settings');otp.element.hidden=!ctx.state?.feishuSecReady||ctx.auth?.local===true;
+    return el('div',{class:'fy-stack'},settingForm(ctx,{title:'邮件路由',description:data.mailReady?'已配置邮件通道':'邮件通道未配置',
+      controls:[field('邮箱账户',input('user','','email',{required:true,autocomplete:'off'})),
+        field('邮件授权码',input('authCode','','password',{required:true,autocomplete:'new-password'})),
+        field('收件邮箱',input('to','','email',{required:true})),confirmPassword(),otp.element],cancel:otp.clear,save:async values=>{
+        const grant=otp.take();
+        const qqMail={user:values.get('user'),authCode:values.get('authCode'),to:values.get('to')};
+        let r;
+        try{r=configSnapshot(await mutation(ctx,'/api/config',{expectedRevision:data.revision,qqMail,password:values.get('password'),...(grant?{otpToken:grant}:{})}));}
+        catch(error){if(error.body?.code==='OTP_REQUIRED')otp.element.hidden=false;throw error;}
+        const fresh=configSnapshot(await request(ctx,'/api/config'));
+        if(!fresh.mailReady||r.revision!==fresh.revision)throw Error('邮件路由读回状态有变化，请重新读取。');
+        ctx.notify('邮件路由已保存并读回。','success');await reload();return '邮件路由已保存。';
+      }}),action('放弃邮件草稿并重新读取',reload));
+  });
+  const host=el('div',{class:'fy-stack'},feishu,mail);
+  if(ctx.auth?.pushRole!=='replica')host.append(action('发送通道自检',()=>review(ctx,host,'发送一条私密通道自检消息',
+    '将向当前已配置的私密机器人发送一条自检消息。',async()=>{
+      const r=await mutation(ctx,'/api/test-push',{});
+      if(r?.gatewayStatus!=='accepted')throw Error('没有取得私密网关受理回执。');
+      return {msg:'私密网关已受理，设备接收待确认。'};
+    })));
+  return host;
 }
 function devices(ctx) {
   if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});
@@ -514,19 +719,87 @@ function devices(ctx) {
   }));return host;
 }
 function security(ctx) {
-  if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});
-  host.append(asyncRegion(ctx,()=>request(ctx,'/api/lock/status'),data=>el('div',{class:'fy-metrics'},metric('当前身份',data.role==='edit'?'编辑':'只读'),metric('编辑口令',data.hasPassword?'已设置':'未设置'),metric('观看口令',data.hasViewPassword?'已设置':'未设置'),metric('找回手机',data.boundPhone||'未绑定'))));
-  if(ctx.auth?.hasPassword===false){
-    const setup=form('创建编辑口令','此实例尚未建立编辑口令。确认后创建访问凭据，账户数据继续保留。',[field('新的编辑口令',input('password','','password',{required:true,minlength:8,maxlength:128,autocomplete:'new-password'}))],'预览创建',async values=>{
-      const password=String(values.get('password'));
-      review(ctx,host,'创建首次访问口令','将为此实例设置编辑访问口令。确认后请使用新口令重新登录。',async()=>{const result=await mutation(ctx,'/api/lock/setup',{password,role:'edit'});setup.reset();ctx.passwordCreated?.();ctx.logout?.('首次口令已创建，请重新登录以绑定此设备。');return result;});return{note:'请在上方确认首次口令设置。'};
-    });host.append(setup);
-  }
-  const edit=form('更换编辑口令','更换口令可能让已有编辑会话失效。',[field('当前口令',input('password','','password',{required:true,autocomplete:'current-password'})),field('新口令',input('newPassword','','password',{required:true,minlength:4,autocomplete:'new-password'}))],'预览更换',async values=>{review(ctx,host,'更换编辑口令','确认后使用新口令重新登录；已有会话可能需要再次认证。',async()=>{const r=await mutation(ctx,'/api/lock/change',{role:'edit',password:String(values.get('password')),newPassword:String(values.get('newPassword'))});edit.reset();if(typeof ctx.logout==='function')ctx.logout();return r;});return{note:'请在上方确认。'};});
-  const view=form('更换观看口令','更新后，已授权的观看设备可能需要重新申请。',[field('新的观看口令',input('newPassword','','password',{required:true,minlength:4,autocomplete:'new-password'}))],'预览更换',async values=>{review(ctx,host,'更换观看口令','所有观看设备可能立即失效，需要重新申请并由你放行。',async()=>{const r=await mutation(ctx,'/api/lock/change',{role:'view',newPassword:String(values.get('newPassword'))});view.reset();return r;});return{note:'请在上方确认。'};});
-  const phone=form('找回手机号','服务端只保留验证所需的安全摘要，页面不显示完整号码。',[field('手机号',input('phone','','tel',{required:true,pattern:'[0-9]{7,15}',autocomplete:'tel'}))],'绑定手机号',async values=>{const r=await mutation(ctx,'/api/lock/bind-phone',{phone:String(values.get('phone'))});phone.reset();return r;});
-  const role=select('role',[['view','只读观看'],['edit','编辑管理']],'view');const codeBox=notice('');
-  host.append(edit,view,phone,panel('另一台设备登录','授权码10分钟内有效且只能使用一次。生成时会发送到私密通知通道。',field('授权身份',role),action('生成一次性授权码',()=>{const authorizationRole=role.value;review(ctx,host,'生成设备授权码','将生成 '+(authorizationRole==='edit'?'编辑':'只读')+' 授权码，并发送到私密通知通道。',async()=>{const r=await mutation(ctx,'/api/auth/code',{role:authorizationRole});codeBox.textContent='授权码 '+text(r.code)+' · '+text(r.expMin)+' 分钟内有效';return{msg:'授权码已生成'};});}),codeBox));return host;
+  if(!editor(ctx))return privateView();
+  return settingsRead(ctx,async()=>{
+    const [status,phone]=await Promise.all([request(ctx,'/api/lock/status'),request(ctx,'/api/lock/phone')]);
+    if(status?.role!=='edit'||phone?.ok!==true)throw Error('需要当前设备的编辑授权才能读取访问安全设置。');
+    return {status,phone};
+  },({status,phone})=>{
+    const host=el('div',{class:'fy-stack'});
+    const masked=metric('找回标识',phone.bound?phone.masked||'已登记':'未绑定');
+    const viewSet=metric('只读口令',status.hasViewPassword?'已设置':'未设置');
+    host.append(el('div',{class:'fy-metrics'},metric('当前身份','编辑'),metric('编辑口令',status.hasPassword?'已设置':'未设置'),viewSet,masked));
+    const secret=(name,attrs={})=>input(name,'','password',{required:true,minlength:4,maxlength:200,autocomplete:'new-password',...attrs});
+    if(!status.hasPassword){
+      host.append(settingForm(ctx,{title:'创建编辑口令',controls:[field('新的编辑口令',secret('password')),
+        field('初始化凭证（按部署要求填写）',secret('setupToken',{required:false,minlength:32,maxlength:256,autocomplete:'off'}))],save:async values=>{
+        await mutation(ctx,'/api/lock/setup',{role:'edit',password:values.get('password'),...(values.get('setupToken')?{setupToken:values.get('setupToken')}:{})});
+        ctx.passwordCreated?.();ctx.logout('首次口令已创建，请使用新口令登录。');return '已创建口令。';
+      }}));
+      return host;
+    }
+    const challenge=purpose=>{
+      const otp=challengeFor(ctx,purpose);
+      otp.element.hidden=!ctx.state?.feishuSecReady||status.local===true;
+      return otp;
+    };
+    // The server rechecks the live policy. If a channel was just enabled on a
+    // different device, reveal the challenge here without dropping this draft.
+    async function guarded(path,body,otp){
+      const grant=otp.take();
+      try{return await mutation(ctx,path,{...body,...(grant?{otpToken:grant}:{})});}
+      catch(error){if(error.body?.code==='OTP_REQUIRED')otp.element.hidden=false;throw error;}
+    }
+    for(const role of ['edit','view']){
+      const label=role==='edit'?'编辑':'只读';
+      const otp=challenge('change-password');
+      host.append(settingForm(ctx,{title:'更换'+label+'口令',
+        confirmText:'确认更换'+label+'口令？已有的'+label+'设备授权可能失效。',
+        controls:[confirmPassword(),field('新的'+label+'口令',secret('newPassword')),
+          field('再次输入新口令',secret('repeat')),otp.element],cancel:otp.clear,save:async values=>{
+          if(values.get('newPassword')!==values.get('repeat'))throw Error('两次输入的新口令不一致。');
+          const result=await guarded('/api/lock/change',{role,password:values.get('password'),newPassword:values.get('newPassword')},otp);
+          if(result?.ok!==true||result.role!==role)throw Error('未取得密码更新回执。');
+          if(role==='edit'){ctx.logout('编辑口令已更换，请重新登录。');return '口令已更换。';}
+          const latest=await request(ctx,'/api/lock/status');
+          if(latest.role!=='edit'||!latest.hasViewPassword)throw Error('未能读回只读口令的设置状态。');
+          if(!ctx.signal?.aborted)viewSet.querySelector('strong').textContent='已设置';
+          return result.unchanged?'只读口令与已保存值一致。':'只读口令已更新。';
+        }}));
+    }
+    const phoneMode=select('action',[['bind',phone.bound?'换绑找回标识':'绑定找回标识'],['unbind','解除绑定']],'bind');
+    const number=input('phone','','tel',{required:true,maxlength:32,autocomplete:'off'});
+    const otp=challenge('bind-phone');
+    let bound=phone.bound;
+    const syncMode=()=>{number.disabled=phoneMode.value==='unbind';number.required=!number.disabled;phoneMode.options[1].disabled=!bound;};
+    syncMode();phoneMode.addEventListener('change',syncMode);
+    host.append(settingForm(ctx,{title:'找回手机号',description:'号码用于账户找回身份匹配。验证码通过已配置的私密飞书投递，绑定操作无法验证手机所有权。',
+      controls:[field('操作',phoneMode),field('新的手机号',number),confirmPassword(),otp.element],
+      cancel:()=>{otp.clear();syncMode();},save:async values=>{
+        const action=values.get('action');
+        const r=await guarded('/api/lock/bind-phone',{action,password:values.get('password'),
+          ...(action==='bind'?{phone:values.get('phone')}:{})},otp);
+        const now=await request(ctx,'/api/lock/phone');
+        if(r?.ok!==true||r.bound!==(action==='bind')||now?.ok!==true||now.bound!==r.bound||now.masked!==r.masked)
+          throw Error('找回标识读回不一致，请刷新后核对。');
+        if(!ctx.signal?.aborted){bound=now.bound;masked.querySelector('strong').textContent=bound?now.masked:'未绑定';phoneMode.options[0].textContent=bound?'换绑找回标识':'绑定找回标识';}
+        return bound?'已读回脱敏找回标识。':'找回标识已解除绑定。';
+      }}));
+    const role=select('role',[['view','只读观看'],['edit','编辑管理']],'view');
+    const codeBox=notice('');
+    host.append(panel('另一台设备登录','授权码十分钟内有效，可使用一次。',field('授权身份',role),
+      action('生成一次性授权码',()=>{
+        const requestedRole=role.value;
+        review(ctx,host,'生成设备授权码','将签发'+(requestedRole==='edit'?'编辑':'只读')+'授权码。',async()=>{
+          const r=await mutation(ctx,'/api/auth/code',{role:requestedRole});
+          if(r?.ok!==true||!r.code)throw Error('未收到授权码');
+          if(!ctx.signal?.aborted)codeBox.textContent='临时授权码 '+text(r.code)+' · '+text(r.expMin)+' 分钟内有效';
+          return {msg:'设备授权码已生成'};
+        });
+      }),codeBox,action('隐藏授权码',()=>{codeBox.textContent='';},'quiet')));
+    ctx.signal?.addEventListener('abort',()=>{codeBox.textContent='';},{once:true});
+    return host;
+  });
 }
 function sourceTools(ctx) {
   if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'}),files=['public/nova/app.js','public/nova/index.html','public/nova/client.js','public/nova/ui.js','public/nova/market.js','public/nova/market-evidence.js','public/nova/workbook.js','public/nova/workbook-view.js','public/nova/research-extensions.js','public/nova/research.js','public/nova/research-records.js','public/nova/operations.js','public/nova/fayo.css','public/nova/mark.svg','server.js','analysis.js','em.js','mailer.js','themeMap.json','public/index.html'];
@@ -563,9 +836,19 @@ function authority(ctx) {
   host.append(panel('权威账务工作台','这是既有模拟订单与资金的同一份权威快照，和研究预演账户分开。',el('div',{class:'fy-toolbar'},account,action('读取账户',read,'primary'),action('读取拒单审计',async()=>{const p=plan();try{const result=await call(p,'audit',{pagination:{limit:100}});if(!live(p))return;output.replaceChildren(notice('审计记录 '+text(result.total)+' 条 · 当前最多显示100条'),table([['时间',r=>date(r.at||r.recordedAt||r.ts)],['资产',r=>text(r.symbol||r.order?.symbol)],['原因',r=>arr(r.reasonCodes).join(' · ')||text(r.reason)],['依据',r=>text(r.note||r.message)]],arr(result.items||result.records)));status.textContent='已读取拒单审计';}catch(error){if(live(p))status.textContent=error.message;}})),status,output));
   const policyFields=fields.map(([key,label,max])=>{const node=input(key,'','number',{min:key==='maxConsecutiveLosses'?1:0.01,max,step:key==='maxConsecutiveLosses'?1:0.01});policyInputs[key]=node;return field(label,node,'留空表示该项未配置');});
   host.append(form('统一新增仓位边界','保存前读取当前账户版本；账户已变化时，服务端拒绝覆盖。',policyFields,'预览风险配置',async values=>{
-    const p=plan(),before=await call(p,'read'),riskPolicy={...before.riskPolicy,version:'fayo-risk-'+Date.now()};
-    for(const [key]of fields){const raw=String(values.get(key)||'').trim();riskPolicy[key]=raw?Number(raw):null;}
-    if(!fields.some(([key])=>riskPolicy[key]!==null))throw Error('至少填写一项风险边界。');
+    const p=plan(),rendered=current,displayed=rendered?.riskPolicy||{},before=await call(p,'read');
+    const riskPolicy={...before.riskPolicy,version:'fayo-risk-'+Date.now()};
+    let changed=false;
+    for(const [key]of fields){
+      const raw=String(values.get(key)||'').trim();
+      const value=raw?Number(raw):null,original=displayed[key]??null;
+      if(value===original)continue;
+      if(rendered&&(before.riskPolicy?.[key]??null)!==original)throw Error('该风险边界已在其他设备变更，请重新读取账户后核对。');
+      riskPolicy[key]=value;
+      changed=true;
+    }
+    if(!changed)return {note:'没有需要保存的风险边界修改。'};
+    if(!fields.some(([key])=>riskPolicy[key]!=null))throw Error('至少填写一项风险边界。');
     review(ctx,host,'保存账户风险边界','将更新 '+p.accountId+' 的风险配置，预检版本 '+before.revision+'；不会创建或成交任何委托。',async()=>{ensure(p);const result=await call(p,'configure',{configuration:{expectedRevision:before.revision,riskPolicy}});if(live(p))show(result);return{msg:'统一风险边界已保存'};});return{note:'请在上方核对并确认。'};
   }));
   const optional=el('details',{class:'fy-details'},el('summary',{},'补充账户结算或风险凭据（可选）'));host.append(optional);

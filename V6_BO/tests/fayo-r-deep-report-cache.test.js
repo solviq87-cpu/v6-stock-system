@@ -11,7 +11,7 @@ const save=source.match(/const saveCfg = \(\) => \{[\s\S]*?\n\};/)[0];
 const T=Date.parse('2026-11-28T10:00:00+08:00');
 const report=(revision=1,generatedAt=T)=>({mode:'fayo-deep-research',generatedAt,revision,replica:false,researchOnly:true,canTrade:false,canNotify:false,writesAccount:false,riskObservations:[]});
 function fixture(){
- const x={S:{config:{pushRole:'primary'}},clock:T+10,CFG_FILE:'isolated-no-disk-write',atomicWrite:()=>true,_diskFail:()=>false,
+ const x={S:{config:{pushRole:'primary'}},clock:T+10,CFG_FILE:'isolated-no-disk-write',atomicWrite:()=>true,userConfigStore:{persist:()=>1},_diskFail:()=>false,
   require:n=>{assert.equal(n,'./src/research/shortline-notice-scheduler');return require('../src/research/shortline-notice-scheduler');}};
  x.Date=class extends Date{static now(){return x.clock;}};x.isReplica=()=>x.S.config.pushRole==='replica';vm.createContext(x);
  vm.runInContext('let _deepResearchReport=null,_deepResearchReportAuthority=null;'+helper+'\n'+save+';this.save=saveCfg;this.accept='+writer+';this.readResearch=now=>('+readers[0]+');this.readApi=()=>('+readers[1]+');',x);

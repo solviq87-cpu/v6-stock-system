@@ -115,8 +115,9 @@ sec('③ 推送流水落盘（从此能查昨天推了什么）');
 // ═══════════ ④ 免重复登录：machineKey 保住 + 密码没变不动设备 ═══════════
 sec('④ 发布不再踢掉所有设备');
 {
-  ok(/machineKey: \(accessSecret && \(accessSecret\.machineKey \|\| _runtimeMK\)\) \|\| null/.test(SV),
-    'sync/export 导出 machineKey（限开发者权限，与本就能签令牌等价）');
+  const exported = SV.slice(SV.indexOf("if (p === '/api/sync/export'"), SV.indexOf('  // ---- 开发者锁路由'));
+  ok(exported.length > 0 && !/machineKey\s*:|accessAuth\s*:/.test(exported),
+    'sync/export 仅导出业务数据，签名密钥与设备凭据保存在私有卷');
   // ⚠️ 别把这条断言锁死成某一行的字面写法：为了在「密码没变」时也补回可供面板显示的明文，
   //    这段从单行 return 拆成了多行 if 块（2026-10-03）。锁字面量 = 以后任何排版调整都会假红。
   //    这里要守的是**语义**：pwdOk 比对 → 立即返回 unchanged，且不被后面的「清空 devices」逻辑接手。

@@ -47,8 +47,14 @@ group('[1] 基础设施：写要原子、读要能识别坏文件');
 
 group('[2] 四个 save 函数必须把落盘成败交回调用方');
 {
-  ok('saveCfg 返回成败', /const saveCfg = \(\) => \{ const _o = atomicWrite\(CFG_FILE[\s\S]{0,120}_diskFail\('config\.json/.test(SV));
-  ok('saveAccess 返回成败', /const saveAccess = \(\) => \{ const _o = atomicWrite\(ACCESS_FILE[\s\S]{0,120}_diskFail\('access\.json/.test(SV));
+  ok('saveCfg 返回成败', /const saveCfg = \(\) => \{[\s\S]{0,400}userConfigStore\.persist\(S.config\);[\s\S]{0,100}return true;[\s\S]{0,100}return _diskFail\('config\.json/.test(SV));
+  const accessContext={ACCESS_FILE:'private-fixture',accessSecret:{devices:{}},console:{error(){}}};
+  let stored;
+  accessContext.writePrivateSettings=(file, content)=>{stored={file,content};};
+  vm.runInNewContext(section('function saveAccess() {', 'function saveAccessOrRestore('),accessContext);
+  ok('saveAccess 使用私有写入器并返回成功',accessContext.saveAccess()===true && stored.file==='private-fixture' && stored.content===JSON.stringify(accessContext.accessSecret));
+  accessContext.writePrivateSettings=()=>{throw Error('fixture disk error');};
+  ok('saveAccess 对落盘失败返回 false',accessContext.saveAccess()===false);
   ok('saveLearn 返回成败', /const saveLearn = \(\) => \{ const _o = atomicWrite\(STAT_FILE[\s\S]{0,160}_diskFail\('stats\.json/.test(SV));
   const savePaperSource = section('function savePaper(', '// ---------------- 模拟盘对账');
   function paperRun(replica, commitFails) {
@@ -74,17 +80,17 @@ group('[2] 四个 save 函数必须把落盘成败交回调用方');
 
 group('[3] 关键调用点必须检查返回值（不许写失败还回 ok:true）');
 {
-  const config = { old: 2, newlyAdded: true }, configBefore = { old: 1 };
-  let configResult;
-  const configFailure = section('        if (!saveCfg()) {', '      // ⛔ 2026-10-07 补（本轮角度：两个实例');
-  vm.runInNewContext('(function(){' + configFailure + '})()', {
-    S: { config }, _configBeforeSave: configBefore, saveCfg: () => false, res: {},
-    json: (_, value) => { configResult = value; }
-  });
-  ok('⛔ /api/config 保存失败返回false并原地恢复新增及修改配置',
-    configResult.ok === false && config.old === 1 && !Object.hasOwn(config, 'newlyAdded'));
-  ok('配置保存失败明确已回滚、原通道保持有效并可重试',
-    /已回滚/.test(configResult.error) && /原推送通道及其他配置保持有效/.test(configResult.error) && /重试/.test(configResult.error));
+  const config = {old:1};
+  const method = SV.match(/function commitUserConfig\(patch,[\s\S]*?^}/m)[0];
+  const failure = {code:'CONFIG_UNAVAILABLE',statusCode:503,message:'设置存储无法核验，请检查私有卷和备份'};
+  const commit = vm.runInNewContext('('+method+')',{S:{config}, userConfigStore:{persist(){throw failure;}}});
+  let thrown;
+  try { commit({old:2,newlyAdded:true},{expectedRevision:0}); } catch(error) { thrown=error; }
+  ok('配置落盘失败原地保留现有及未设置字段',thrown===failure && config.old===1 && !Object.hasOwn(config,'newlyAdded'));
+  const report = vm.runInNewContext('('+section('function userConfigFailure(', 'const saveCfg =')+')');
+  let status,body;
+  report({writeHead(code){status=code;},end(value){body=JSON.parse(value);}},thrown);
+  ok('配置持久化失败与恢复说明返回客户端',status===503 && body.ok===false && body.code==='CONFIG_UNAVAILABLE' && /私有卷/.test(body.error));
   // /api/paper —— 模拟盘持仓与成交只有这一份（jr 轮新增 repairPositions 修复路径 5 处；
   // 2026-10-28 持仓空间再加「幽灵流水已归档」第 6 处 → 原断言钉死「五处」变假红）。
   // ⛔ 改钉语义：不再钉死个数，而是**逐个操作**必须各有一处落盘检查 —— 以后再加第 7 处不假红，
@@ -107,15 +113,15 @@ group('[3] 关键调用点必须检查返回值（不许写失败还回 ok:true�
   ok('⛔ 找回密码保存失败恢复深快照且先于票据核销',
     /const previousAccessSecret = structuredClone\(accessSecret\);/.test(reset) &&
     /if \(!saveAccess\(\)\) \{\s*accessSecret = previousAccessSecret;/.test(reset) &&
-    reset.indexOf('if (!saveAccess())') < reset.lastIndexOf("_otp.delete('R' + rt)"));
+    reset.indexOf('if (!saveAccess())') < reset.indexOf('invalidateSensitiveOtp()'));
   ok('⛔ 撤销设备保存失败恢复原状态并早于会话撤销',
     /if \(!saveAccessOrRestore\(beforeRevoke\)\) return json\(res, \{ ok: false/.test(CODE_K));
   ok('⛔ 清理重复/过期设备保存失败恢复原状态',
     /if \(!saveAccessOrRestore\(beforePrune\)\) return json\(res, \{ ok: false/.test(CODE_K));
-  const retryMessages = ['配置写入磁盘失败，本次修改已回滚', '观看密码保存失败，本次修改已回滚',
+  const retryMessages = ['观看密码保存失败，本次修改已回滚',
     '开发者密码保存失败，本次修改已回滚', '新密码保存失败，原密码及设备授权保持有效',
     '撤销未能持久化，已回滚本次修改', '清理未能持久化，已回滚本次修改'];
-  ok('六处保存失败均说明保持原状态并允许重试', retryMessages.every(message => {
+  ok('配置与登录保存失败均提供重试说明', /设置存储无法核验，请检查私有卷和备份后重试/.test(fs.readFileSync(path.join(ROOT,'src/server/user-config-store.js'),'utf8')) && retryMessages.every(message => {
     const at = SV.indexOf(message); return at >= 0 && /重试/.test(SV.slice(at, SV.indexOf("'", at)));
   }));
 }

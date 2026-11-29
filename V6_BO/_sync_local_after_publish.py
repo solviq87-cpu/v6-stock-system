@@ -86,22 +86,6 @@ def cover_local(tok):
             n += 1
         except Exception as e:
             print("   ⚠️ 覆盖 %s 失败：%s" % (name, e))
-    # config.json 特殊处理：采纳线上推送设置，但**保住本地的副本身份与转发令牌**
-    cfg_on = files.get("config.json")
-    if cfg_on:
-        try:
-            p = os.path.join(ROOT, "config.json")
-            cur = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
-            keep_sync = cur.get("syncUpstream")
-            shutil.copy2(p, p + ".bak")
-            cfg_on["pushRole"] = "replica"          # ⛔ 本机永远是副本，绝不能和线上抢推送
-            if keep_sync:
-                cfg_on["syncUpstream"] = keep_sync
-            with open(p, "w", encoding="utf-8") as f:
-                json.dump(cfg_on, f, ensure_ascii=False, indent=2)
-            n += 1
-        except Exception as e:
-            print("   ⚠️ 覆盖 config.json 失败（保持原样）：%s" % e)
     print("   ① 已用线上数据覆盖本地 %d 个文件（原文件留 .bak）" % n)
     return n
 
