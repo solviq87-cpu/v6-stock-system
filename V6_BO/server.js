@@ -21469,15 +21469,16 @@ function handle(req, res, u, body) {
     if(req.method==='POST') { try { options=JSON.parse(body||'{}'); if(!options||typeof options!=='object'||Array.isArray(options)) throw Error(); } catch { return json(res,{ok:false,error:'请求格式无效'}); } }
     // Existing POST clients may supply a body token; GET never reads a query credential.
     if (!requireEditor(res, options.token || '', req)) return;
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,options.token||''));
     if(Object.keys(options).some(k=>!['token','force','seed','limit'].includes(k)) || ['force','seed'].some(k=>options[k]!==undefined && ![true,false,0,1].includes(options[k])) || (options.token!==undefined && typeof options.token!=='string')) return json(res,{ok:false,error:'请求字段无效'});
     const force=options.force===true||options.force===1, seed=options.seed===true||options.seed===1;
     if(force&&seed) return json(res,{ok:false,error:'一次只能执行一种学习任务'});
     const limit=options.limit===undefined?30:options.limit;
     if(!Number.isSafeInteger(limit)||limit<1||limit>60) return json(res,{ok:false,error:'回验数量必须为1至60'});
     const response=extra=>{const status=learningStatus(),c=status.counts;return {ok:true,status,total:c.total,voided:c.void,resolved:c.matured,pending:c.pending,samples:S.learn.samples||0,hits:S.learn.hits||0,hitRate:S.learn.samples?Math.round(S.learn.hits/S.learn.samples*100):0,buckets:S.learn.buckets||{},groups:S.learn.groups||null,scoreThreshold:S.learn.scoreThreshold||null,probThreshold:probThreshold(),byType:status.byType,...extra};};
-    if(!force&&!seed)return json(res,response());
+    if(!force&&!seed)return reply(200,response());
     const job=seed?seedLearnFromHistory(60,600):resolveSignalsDeep(limit);
-    job.then(r=>json(res,response(seed?{seeded:r}:{ran:r}))).catch(e=>json(res,{ok:false,error:e.code==='LEARNING_BUSY'?'学习任务正在运行':'学习任务未完成，请稍后重试',status:learningStatus()}));
+    job.then(r=>reply(200,response(seed?{seeded:r}:{ran:r}))).catch(e=>reply(200,{ok:false,error:e.code==='LEARNING_BUSY'?'学习任务正在运行':'学习任务未完成，请稍后重试',status:learningStatus()}));
     return;
   }
   // 推送流水查询：验证「定时推送到底发没发出去」（竞价/复盘/新闻/盘中快报都记在这里）
@@ -23111,8 +23112,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       job:require('./src/server/research-workspace-job').runWorkspaceJob});
   }
   if(p==='/api/research/manual-loop'){
-    const reply=(code,value)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
     const bearer=sessionHeaderToken(req);
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,()=>roleOf(bearer,clientIp(req))==='edit');
     if(roleOf(bearer,clientIp(req))!=='edit')return reply(403,{ok:false,error:'人工执行记录需要编辑者身份'});
     if([...u.searchParams].length)return reply(400,{ok:false,error:'此私有接口不接受查询参数'});
     if(!['GET','POST'].includes(req.method))return reply(405,{ok:false,error:'仅允许GET或POST'});
@@ -23169,8 +23170,9 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   if(p==='/api/research/strategy36/observe'){
     res.setHeader('Cache-Control','no-store');
     if(!requireEditor(res,req.__tok,req))return;
-    if(req.method!=='POST')return json(res,{ok:false,error:'仅允许POST'},405);
-    if(Buffer.byteLength(body||'','utf8')>64*1024)return json(res,{ok:false,error:'研究参数超过64KB'},413);
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
+    if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许POST'});
+    if(Buffer.byteLength(body||'','utf8')>64*1024)return reply(413,{ok:false,error:'研究参数超过64KB'});
     let input;
     try{
       const b=JSON.parse(body||'{}');
@@ -23179,10 +23181,10 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         !Number.isSafeInteger(b.historyDays??120)||(b.historyDays??120)<27||(b.historyDays??120)>500)throw Error();
       require('./src/strategy/research36').settings(b.config??{});
       input={symbol:b.symbol,provider:b.provider??'auto',historyDays:b.historyDays??120,includeContext:true,includeFinancials:true,research36Config:b.config??{}};
-    }catch{return json(res,{ok:false,error:'股票、来源、长度或研究配置无效'},422);}
+    }catch{return reply(422,{ok:false,error:'股票、来源、长度或研究配置无效'});}
     // One bounded existing worker owns capture, provider budgets and immutable archives.
     return require('./src/server/stock-observation-job').runStockObservationJob(input,stockObservationOptions())
-      .then(result=>json(res,result,result.ok?200:422));
+      .then(result=>reply(result.ok?200:422,result));
   }
   if(p==='/api/research/strategy36'){
     res.setHeader('Cache-Control','no-store');
@@ -23323,7 +23325,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   if (p === '/api/risk-workbench' || p === '/api/risk-workbench/alerts') {
     res.setHeader('Cache-Control','no-store');
     if(!requireEditor(res,req.__tok,req))return;
-    const reply=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok),{preserveConflictStatus:true});
     const accountId=u.searchParams.get('account')||'pool',code=u.searchParams.get('code');
     if(!['pool','pre'].includes(accountId)||code!==null&&!/^\d{6}$/.test(code))return reply(400,{ok:false,error:'原账户或标的参数无效'});
     // A durable device identity survives a short-lived session refresh without
@@ -23617,9 +23619,10 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     const tok = req.__tok || (u.searchParams && u.searchParams.get('token')) || '';
     if (!isLocalReq(req) && roleOf(tok || req.__tok, clientIp(req)) !== 'edit')
       return json(res, { ok: false, error: '持仓属私密数据，只读（观看）权限不可查看', hidden: true });
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,()=>isLocalReq(req)||roleOf(tok||req.__tok,clientIp(req))==='edit');
     HD.compute()
-      .then(r => json(res, { ok: true, ...r }))
-      .catch(e => json(res, { ok: false, error: (e && e.message) || '持仓计算失败' }));
+      .then(r => reply(200, { ok: true, ...r }))
+      .catch(e => reply(200, { ok: false, error: (e && e.message) || '持仓计算失败' }));
     return;
   }
   if (p === '/api/holdings' && req.method === 'POST') {
@@ -23826,7 +23829,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   }
   // Single-request public-source breadth and optional provenance-bound regime.
   if (p === '/api/research/live-market') {
-    if (req.method !== 'POST') return json(res,{ok:false,error:'仅允许POST'});
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
+    if (req.method !== 'POST') return reply(405,{ok:false,error:'仅允许POST'});
     if (!requireEditor(res,req.__tok,req)) return;
     if (Buffer.byteLength(body||'', 'utf8') > 8192)
       return json(res,{ok:false,error:'研究请求超过8KB'});
@@ -23840,14 +23844,15 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         scores:payload.scores,scoreSource:payload.scoreSource,scoreDate:payload.scoreDate,
         minCoverage:payload.minCoverage,candidates:(S.candidatePool||[]).slice(0,50)
       });
-      return json(res,{ok:true,...result});
-    }catch(e){return json(res,{ok:false,verifiedLive:false,error:'实时市场研究失败: '+String(e.message||e).slice(0,180)});}})();
+      return reply(200,{ok:true,...result});
+    }catch(e){return reply(200,{ok:false,verifiedLive:false,error:'实时市场研究失败: '+String(e.message||e).slice(0,180)});}})();
   }
   // Auditable vertical slice: quote -> regime -> independent strategy evidence -> risk -> release gate.
   // Historical data is deliberately not accepted through this public-facing route; use
   // the offline research runner with provenance-bound OHLCV for backtesting.
   if (p === '/api/research/decision-pipeline') {
-    if (req.method !== 'POST') return json(res,{ok:false,error:'仅允许POST'});
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
+    if (req.method !== 'POST') return reply(405,{ok:false,error:'仅允许POST'});
     if (!requireEditor(res,req.__tok,req)) return;
     if (Buffer.byteLength(body||'', 'utf8') > 8192)
       return json(res,{ok:false,error:'研究请求超过8KB'});
@@ -23861,11 +23866,12 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         scoreSource:payload.scoreSource,scoreDate:payload.scoreDate,
         minCoverage:payload.minCoverage,ruleInputs:{scores:payload.scores}
       });
-      return json(res,{ok:true,...result});
-    }catch(e){return json(res,{ok:false,error:'研究主链路失败: '+String(e.message||e).slice(0,180)},500);}})();
+      return reply(200,{ok:true,...result});
+    }catch(e){return reply(500,{ok:false,error:'研究主链路失败: '+String(e.message||e).slice(0,180)});}})();
   }
   if(p==='/api/research/automatic-evidence'){
-    if(req.method!=='GET')return json(res,{ok:false,error:'仅支持读取'},405);
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
+    if(req.method!=='GET')return reply(405,{ok:false,error:'仅支持读取'});
     if(!requireEditor(res,req.__tok,req))return;
     res.setHeader('Cache-Control','private, no-store');
     automaticResearch??=require('./src/research/automatic-research').createAutomaticResearch({
@@ -23887,8 +23893,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         return row?{...row,knownAt:watch.knownAt}:null;
       }
     });
-    return automaticResearch(u.searchParams.get('symbol')).then(result=>json(res,{ok:true,result}),
-      e=>json(res,{ok:false,error:String(e.message).slice(0,180)},422));
+    return automaticResearch(u.searchParams.get('symbol')).then(result=>reply(200,{ok:true,result}),
+      e=>reply(422,{ok:false,error:String(e.message).slice(0,180)}));
   }
   // Independent four-system rule audit. Never modifies production ranking.
   if (p === '/api/research/rule-comparison') {
