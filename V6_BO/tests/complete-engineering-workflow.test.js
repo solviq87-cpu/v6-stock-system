@@ -68,10 +68,24 @@ test('current 89-MB ZIP and 90-MiB boundary use bounded parts and preserve compl
  }
 });
 
-test('cap plus one and 100-MB archives fail before any API mutation',async()=>{
- for(const size of [90*MIB+1,100000000]){
-  const fixture=await execute({size});await assert.rejects(fixture.run,/unverified-or-oversized-archive/);assert.deepEqual(fixture.calls,[]);
+test('archives beyond the old whole-file cap upload bounded parts with exact manifests',async()=>{
+ for(const size of [90*MIB+1,100000000,106410201]){
+  const fixture=await execute({size});await fixture.run();
+  const uploads=fixture.calls.filter(call=>call.method==='createBlob');
+  assert.equal(uploads.length,Math.ceil(size/(32*MIB)));
+  assert.equal(uploads.reduce((sum,call)=>sum+call.bytes,0),size);
+  assert.ok(uploads.every(call=>call.bytes<=32*MIB&&call.encodedBytes<=4*Math.ceil(32*MIB/3)));
+  const tree=fixture.calls.find(call=>call.method==='createTree').args.tree;
+  const manifest=JSON.parse(tree.find(entry=>entry.path==='ARCHIVE_PARTS.json').content);
+  assert.equal(manifest.zipSha256,sha256(fixture.archive));
+  assert.equal(manifest.zipBytes,size);
  }
+});
+
+test('whole-archive resource cap rejects oversized input before any API mutation',async()=>{
+ const fixture=await execute({size:512*MIB+1});
+ await assert.rejects(fixture.run,/unverified-or-oversized-archive/);
+ assert.deepEqual(fixture.calls,[]);
 });
 
 test('invalid receipt or returned blob identity cannot create an archive ref',async()=>{
@@ -96,7 +110,7 @@ test('API failures expose only step and status, never encoded payload or origina
 });
 
 test('generated standard-library recovery preserves bytes and rejects corruption, missing parts, symlinks and overwrite',async t=>{
- const fixture=await execute({size:32*MIB+17,captureParts:true});await fixture.run();
+ const fixture=await execute({size:90*MIB+17,captureParts:true});await fixture.run();
  const tree=fixture.calls.find(call=>call.method==='createTree').args.tree;
  const manifest=JSON.parse(tree.find(entry=>entry.path==='ARCHIVE_PARTS.json').content);
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v6-archive-parts-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));

@@ -13,16 +13,14 @@
 
 <!-- CURRENT_CHECKPOINT_START -->
 
-## 当前检查点 · 2026-11-29 · PR #636 线上提交复核完成，继续证据验收
+## 当前检查点 · 2026-11-29 · PR #637 已合并，交付归档边界整改
 
-- 部署操作方报告北京时间 14:58 停写备份、14:59 服务启动、15:02:08 终检完成。桌面与 390px 手机端通过，作战台基准日均为 2026-11-27。应用标识为 `20261126ab / integration-audit-20261126-2`。
-- 据北京时间 15:29 的现场复核回执，针对目标提交逐一比对 3377 个程序文件，差异位于 `public/nova/index.html` 和 `public/sw.js`，操作方说明为固定流程重新注入 PWA 桌面图标。核心 `server.js` 与 `model-forward-evaluation.js` 哈希相同，现场保留现有部署。15:15 重启后端口 3000 正常监听，电脑 `/` 与手机 `/m` 均返回 HTTP 200 及相同版本标识。本条生产状态依据操作方回执。
-- 本次续验直接核对 Git 与 GitHub Actions，已补齐 15:29 现场回执中的 CI 逐项状态缺口。实际 dev 合并提交为 `bfbd9a84ccdade1392e8a4428cb8fa2f252a1ac8`，第一父提交为 `61995b39`，与候选 `f686da7b` 的源码树相同。主 CI 12/12、双端几何 1/1、逐提交冒烟 4/4、Windows 3/3 作业成功。另两项工作流结论均为 success，工程包 build 成功、archive-in-repository 跳过，WorkBuddy 更新作业成功。[主 CI](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46234149484) · [双端](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46234149495) · [冒烟](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46234149489) · [Windows](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46234177625)
-- 本地在该 SHA 的完整工作树复跑固定变异，退出 0，baseline-pass，4 killed、0 survived、0 inconclusive，canDeploy=false。
-- 据现场回执，备份包 SHA-256 为 `55564c46620c5e32d92b4295f6cb070e9f4bbc4691fcfe64309f33f46c2355db`。两账本快照只读核验内部一致，pool 为 revision 196、7 笔，pre 为 revision 195、6 笔。验收期间仅设备登记 28→30。历史连续性需要同账户上一版可信快照，独立外部对账另待证据。回退前保全切换后记录，仅恢复代码。
-- 15:29 现场再次只读审计两份账本，内部一致，文件哈希前缀仍为 `b1f1a0a1… / ecf0ccf3…`。dayGuard 六项均为 0，持仓去重日志显示首次尚未建立。两项 G 工具按缺少目录参数、缺少合格证据分别阻断，等待真实输入。
-- F37.4 现场成熟预测及登记问题均为 0，继续等待可引用的成熟证据。F49.3 现场无持仓、私密通道未配置。自选新闻和单账户持仓风险各自等待合格事件、原私密通道及真机回执，再分别核生成、入队、网关受理与设备接收。当前两链四环节均未发生。
-- 真实行情源沿用上一轮口径（注册路由 122、真实底层源已验证 0），授权后再探测。大陆网络、目标硬件、真机及 5/20/60 交易日观察仍待现场记录。工程台账维持 193 项局部、35 项待逐项、0 项完整业务签收。
+- 用户继续要求三项端到端完成。PR #637 已按候选 228cf40d664da8b45e3534b121cdb1b8333c7fdb 合入 dev，merge 为 3c6b83c92ad4f950d3ba2da91c7a6cdc80922b68，两者 tree 均为 33bd0cbd76df5da23ef00740d8b467bc3d70cc14。候选 30 个检查记录成功，合并后的主 CI、Windows 和冒烟成功，双端精确复验独立查 run 46243825491。
+- 自动完整工程 build 成功，5068 文件逐项核对通过。run 46244263817 的 archive-in-repository 因 unverified-or-oversized-archive 失败。实包 106410201 字节，旧流程将 GitHub 单 blob 的 90 MiB 防护套用于整个分片归档，在创建任何 blob 前拒绝。
+- 当前 fix/fayo-complete-archive-size 只修交付路径。完整归档有界至 512 MiB，单片仍为 32 MiB，整包和每片 SHA/Git blob 身份、私有资料排除、不可变分支及禁止覆盖恢复全部保留。原 90 MiB、100000000 字节和本轮实际大小均有分片回归，512 MiB+1 拒绝任何 API 写入。生成的恢复脚本对旧上限以上的归档实测恢复及损坏/符号链接/重复恢复拒绝。
+- 两项新增边界场景在旧流程 0/2，通过修复后相关 7/7。原失败和源码归档保留。新候选待精确 CI、合并及实际 archive-in-repository 成功。
+- 原有静态发布任务可读取且处于暂停，执行接口返回 HTTP 404 Action not found。它绑定另一旧环境，固定 Node/runtime 和私有 config 在当前环境均不存在。当前环境 secrets/runtime_variables 为空。已记载静态及全应用入口本轮只读请求均 403，共享浏览器初始化仍失败。没有部署原 Node 主实例、账户/账本卷或真实通知通道的授权连接。
+- 现场飞书网关/设备收码及输入、真实密码修改、原节点重启和正常升级仍待。已通过软件门禁不能替代这些证据。已向用户请求连接原部署节点，禁止用空数据目录替代已有账户及历史。恢复前先保全切换后记录，只切换代码。
 
 <!-- CURRENT_CHECKPOINT_END -->
 
