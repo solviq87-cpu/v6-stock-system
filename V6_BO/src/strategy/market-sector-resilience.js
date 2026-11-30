@@ -1,4 +1,5 @@
 'use strict';
+const {contextVisible}=require('./research-context-evidence');
 // Read-only market→sector relative resilience. All input is user-supplied,
 // same-day and timestamp-limited. No fallback guesses, score changes or orders.
 const CORE=Object.freeze(['shanghai','shenzhen','chinext']);
@@ -10,12 +11,12 @@ const dateOK=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
 const fixed=x=>Number(x.toFixed(3));
 function valid(e,{date,asOf,maxAgeMs,provider}){
  return !!(e&&typeof e==='object'&&!Array.isArray(e)&&
-   dateOK(e.tradeDate)&&e.tradeDate===date&&
+   contextVisible(e,asOf)&&dateOK(e.tradeDate)&&e.tradeDate===date&&
    typeof e.source==='string'&&e.source.trim()&&e.source.length<=120&&
    (provider===undefined||e.source===provider)&&
    !['simulated','fixture','synthetic','mock'].includes(e.source.trim().toLowerCase())&&
    e.simulated!==true&&e.mode!=='simulation'&&
-   finite(e.observedAt)&&e.observedAt>0&&e.observedAt<=asOf&&
+   Number.isSafeInteger(e.observedAt)&&e.observedAt>0&&e.observedAt<=asOf&&
    asOf-e.observedAt<=maxAgeMs&&chinaDay(e.observedAt)===date);
 }
 function evaluateMarketSectorResilience({

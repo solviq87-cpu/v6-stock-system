@@ -101,6 +101,20 @@ export function renderRecords(ctx){
   if(!versions.length)deck.append(empty('暂无封存研究','可先在数据工作台采集真实股票，再比较已存资料。'));
   for(const run of versions){const item=button(`${run.name||run.symbol} · ${run.tradeDate||'日期未知'}`,()=>{selectedId=run.id;offset=0;read();});item.className='fy-button fy-record-choice';item.setAttribute('aria-pressed',String(run.id===selectedId));item.append(n('small',`${clock(run.recordedAt)} · ${run.id?.slice(0,10)||'未知版本'}`));deck.append(item);}
   const r=view.selectedRun;
+  if((activeTab==='evidence'||activeTab==='market')&&view.dailyConclusion){
+   const daily=view.dailyConclusion;
+   const candidate=c=>detail(`${c.symbol} ${c.name||''}`,
+    facts({'所属板块':c.sector?.name,'策略版本':c.strategyVersion,'适用期限':c.horizon,'原判断时点':clock(c.sourceAsOf),'有效期':clock(c.expiresAt),'原信号':c.signalId,
+     '入选依据':list(c.satisfied).map(x=>x.name||x.id).join('；'),'等待条件':list(c.waiting).join('；'),'反面证据与风险':list(c.counterEvidence).join('；'),'失效条件':list(c.invalidation).join('；'),'资料缺口':list(c.reasons).join('；')}));
+   body.append(card('日常研究结论',n('p',daily.market?.conclusion||'市场状态未知'),
+    facts({'查看日期':daily.viewDate,'市场证据日':daily.market?.tradeDate,'原扫描范围':daily.coverage?.input,'优先 / 观察':`${daily.priority.length} / ${daily.watch.length}`,'筛选来源':daily.sourceScreenId}),
+    detail('关注方向与风险',...list(daily.directions).map(x=>row(x.name,`${value(x.relativeReturn)} · 成员覆盖 ${value(x.breadth?.coverage)}`)),...list(daily.risks?.rows).map(x=>n('p',x))),
+    detail('优先候选与依据',...(daily.priority.length?daily.priority.map(candidate):[n('p',daily.noOpportunityReason)])),
+    detail('观察名单与等待条件',...daily.watch.map(candidate)),
+    detail('相较上一版的变化',facts({'筛选变化':daily.changes?.screen?.total,'原筛选版本':daily.changes?.screen?.previousScreenId,'原研究版本':daily.changes?.analysis?.previousRunId}),
+     ...list(daily.changes?.screen?.rows).map(x=>row(x.symbol,`${value(x.before)} → ${value(x.after)} · ${x.reason}`))),
+    n('p','完整依据、拒绝与截取原因保留在原档案。没有合格机会时优先名单为空；研究顺序不代表上涨概率。','muted')));
+  }
   if(activeTab==='evidence'){
    if(!r){body.append(empty('选择一条研究记录','每次判断保留原始来源、条件和失效依据。'));sync();return;}
    body.append(card(`${r.name||''} ${r.symbol}`,facts({'数据截止日':r.tradeDate,'来源':r.provider,'封存时间':clock(r.recordedAt),'研究版本':r.id})));

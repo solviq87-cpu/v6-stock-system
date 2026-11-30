@@ -5,6 +5,19 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../public');
 const output=process.env.V6_UI_QA_DIR||null;
+function dailyFixture(){
+ const at=Date.parse('2026-11-10T15:30:00+08:00'),symbol='600000';
+ const data=require('../src/core/research-workspace-decision').screeningRecord({items:[{
+  symbol,name:'隔离日常研究',signalId:'isolated-original-signal',horizon:5,expiresAt:at+3600000,
+  quality:{usable:true},blockedBySafety:false,tradable:true,strategy:{version:'isolated-original-v1',pass:true,riskFilter:{pass:true}},
+  rationale:{symbol,asOf:at,rationaleVersion:'isolated-rationale',selection:{watchEligible:true},
+   reviewPriority:{lane:'evidence-review',order:1,missing:['等待原公告核验'],riskReasons:[],sourceStatus:'unique'},
+   conditions:{satisfied:[{id:'original-check',name:'原条件已记录'}],waiting:['等待原公告核验'],invalidation:['原公告撤回或证据失效']},
+   risks:['公告原文未充分核验'],evidenceReferences:[],sector:{name:'原行业观察'}}
+ }]},{asOf:at,provenance:'isolated-browser-fixture'});
+ const event={kind:'screen',data,recordedAt:at,sequence:1,hash:require('../src/core/research-workspace-store').digest(data)};
+ return require('../src/core/research-daily-conclusion').buildDailyConclusion([event],{asOf:at});
+}
 const server=http.createServer((req,res)=>{
  const p=new URL(req.url,'http://127.0.0.1').pathname;
  if(p==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/nova/fayo.css"></head><body><main id="mount" style="padding:16px;max-width:1400px;margin:auto"></main></body></html>');}
@@ -28,7 +41,7 @@ const server=http.createServer((req,res)=>{
    page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(external.push(r.request().url()),r.abort()));
    await page.goto(origin);
-   await page.evaluate(async()=>{
+   await page.evaluate(async dailyConclusion=>{
     const {renderRecords}=await import('/nova/research-records.js'),{createDisciplineWorkbench,createModelTools}=await import('/nova/evidence-workbench.mjs');
     const now=Date.parse('2026-11-10T15:30:00+08:00'),hash='a'.repeat(64),version='b'.repeat(64);
     const flags={researchOnly:true,canTrade:false,canNotify:false,accountMutated:false,productionWeightsChanged:false};
@@ -36,7 +49,7 @@ const server=http.createServer((req,res)=>{
      systems:[{id:'fourteen',version,verdict:'pass'}],conditions:[{id:'original-condition',system:'fourteen',name:'原冻结评分',field:'score',op:'>=',threshold:70,value:80,
       version,status:'pass',evidenceIds:['original-evidence'],invalidation:'原评分低于门槛时复查'}],
      evidence:[{id:'original-evidence',symbol:'600000',field:'score',value:80,source:'隔离原档案',availableAt:now-30,receivedAt:now-20,sourceTimestamp:now-40,periodEnd:now-40,evidenceRef:'original-ref',status:'observed-unverified'}]};
-    const view={asOf:now,selectedRun:run,runs:{total:1,rows:[run]},preferences:{revision:0,value:{},history:[]},screenRuns:[],presets:[]};
+    const view={asOf:now,selectedRun:run,runs:{total:1,rows:[run]},preferences:{revision:0,value:{},history:[]},screenRuns:[],presets:[],dailyConclusion};
     const row={code:'600000',source:'原模拟执行日报',date:'2026-11-06',accountId:'pool',knownAt:now-100,planFrozenAt:now-200,ref:'c'.repeat(64),planId:'plan-original',planVersion:version,
      ruleVersion:'original-paper-score-v1',rule:'按计划止损',status:'触发',evidence:'原日报止损窗口事实',refs:['original-fill','original-observation'],evidenceRefs:['original-fill','original-observation']};
     const nextPlanCheck={status:'observed',label:'后续计划原核验符合',scope:'read-archive-window-same-account-source-symbol',accountId:'pool',source:row.source,code:row.code,
@@ -73,8 +86,15 @@ const server=http.createServer((req,res)=>{
     document.querySelector('#mount').replaceChildren(renderRecords(ctx));
     window.showDiscipline=role=>{ctx.role=role;document.querySelector('#mount').replaceChildren(createDisciplineWorkbench(ctx,{symbol:'600000'}));};
     window.showViewerModels=()=>{ctx.role='view';document.querySelector('#mount').replaceChildren(createModelTools(ctx,{run,asOf:now,question:()=> 'support'}).node);};
-   });
+   },dailyFixture());
    let started=performance.now();await page.getByRole('button',{name:'读取研究档案',exact:true}).click();
+   const daily=page.getByRole('heading',{name:'日常研究结论',exact:true});await daily.waitFor();
+   await daily.locator('..').locator('details').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+   const dailyText=await daily.locator('..').innerText();
+   assert.match(dailyText,/今天的市场状态证据不足/);assert.match(dailyText,/没有同时满足/);
+   assert.match(dailyText,/等待原公告核验/);assert.match(dailyText,/isolated-original-signal/);
+   assert.equal(await page.evaluate(()=>window.calls.some(c=>c.method==='POST')),false,'daily projection is read only');
+   await capture('daily-research-conclusion',daily.locator('..'),{region:true});
    await page.getByRole('button',{name:'为什么入选？',exact:true}).click();
    assert.equal(await page.locator('[aria-live=polite]').filter({hasText:'原判断截点'}).count()>0,true);
    timings.archiveAndRuleExplanationMs=Math.round(performance.now()-started);

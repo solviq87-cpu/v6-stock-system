@@ -7,10 +7,11 @@ const researchProblems=require('./research-problem-intake');
 const marketLinkage=require('./market-sector-stock-linkage');
 const {enrichMarketLinkageHistory}=require('./market-linkage-history');
 const {selectedRunReview,terminalOverview}=require('./research-review-metrics');
+const {buildDailyConclusion}=require('./research-daily-conclusion');
 const array=x=>Array.isArray(x)?x:[];
 const rootOf=options=>options.workspaceRoot||path.join(path.dirname(options.observationRoot),'research-workspace');
 function codeVersion(){
- const files=['research-workspace.js','runtime-trace.js','research-workspace-store.js','research-workspace-decision.js','research-workspace-analytics.js','research-workspace-diagnostics.js','market-sector-stock-linkage.js','market-linkage-history.js','model-forward-evaluation.js','research-problem-intake.js','../strategy/rule-comparison.js'];
+ const files=['research-workspace.js','runtime-trace.js','research-workspace-store.js','research-workspace-decision.js','screening-research-context.js','research-workspace-analytics.js','research-evaluation-protocol.js','research-daily-conclusion.js','research-workspace-diagnostics.js','market-sector-stock-linkage.js','market-linkage-history.js','model-forward-evaluation.js','research-problem-intake.js','market-regime.js','multi-strategy-engine.js','../strategy/rule-comparison.js','../strategy/strategy-service.js','../strategy/universe-scanner.js','../strategy/candidate-rationale.js','../strategy/research-context-evidence.js'];
  return {fingerprint:store.digest(files.map(f=>({file:f,sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,f))).digest('hex')}))),
   commit:/^[a-f0-9]{40}$/.test(process.env.V6_SOURCE_COMMIT||'')?process.env.V6_SOURCE_COMMIT:null};
 }
@@ -19,7 +20,24 @@ function saveObservation(result,options,{requestId,stages=[]}={}){
  const data=decision.buildWorkspaceDecision(result),root=rootOf(options);
  data.codeVersion=codeVersion();data.diagnostics=[...stages,...data.diagnostics];
  const identity=requestId||'capture_'+store.digest({observation:data.observationHash,bundle:data.bundleHash,asOf:data.asOf});
- const e=store.appendEvent(root,'analysis',data,{requestId:identity});
+ const prior=store.readEvents(root).find(e=>e.requestId===identity),recordedAt=prior?.recordedAt??Date.now();
+ // The original receipt owns the protocol. Repeating the same capture must
+ // not silently register another cost/window contract at the later read time.
+ data.evaluationProtocol=analytics.buildEvaluationProtocol(data,{recordedAt});
+ let e;
+ try{e=store.appendEvent(root,'analysis',data,{requestId:identity,now:recordedAt});}
+ catch(error){
+  // Another capture can publish this identical input after our unlocked read.
+  // Rebuild only at the winner's original receipt, then let the same append
+  // lock/inputHash check prove exact equivalence. Never ignore a changed input,
+  // code version, diagnostic, corrupt chain or an unrelated storage failure.
+  if(error.message!=='同请求ID内容冲突')throw error;
+  const original=store.readEvents(root).find(x=>x.requestId===identity);
+  if(!original||original.kind!=='analysis')throw error;
+  const sameInput={...data,evaluationProtocol:analytics.buildEvaluationProtocol(data,{recordedAt:original.recordedAt})};
+  if(store.digest({kind:'analysis',data:sameInput})!==original.inputHash)throw error;
+  e=store.appendEvent(root,'analysis',sameInput,{requestId:identity,now:original.recordedAt});
+ }
  return {runId:e.hash,sequence:e.sequence,reused:e.reused,status:'saved',...store.FLAGS};
 }
 function saveDiagnostic(options,data){
@@ -39,7 +57,8 @@ async function reviewStored(input,options,{read,beforeCommit}={}){
   });
   const data=t.syncStage('分析原有策略与证据',()=>decision.buildWorkspaceDecision(result,nativeEvidence||{}));
   data.codeVersion=codeVersion();data.requestFingerprint=fingerprint;data.diagnostics=t.stages;
-  const event=t.syncStage('封存研究结果',()=>store.appendEvent(root,'analysis',data,{requestId,beforeCommit}));
+  const recordedAt=Date.now();data.evaluationProtocol=analytics.buildEvaluationProtocol(data,{recordedAt});
+  const event=t.syncStage('封存研究结果',()=>store.appendEvent(root,'analysis',data,{requestId,beforeCommit,now:recordedAt}));
   let diagnosticsSaved=true;
   try{store.appendEvent(root,'diagnostic',{symbol,provider,asOf:Date.now(),runId:event.hash,status:'completed',stages:t.stages},{requestId:'diag_'+requestId,beforeCommit});}catch{diagnosticsSaved=false;}
   return {ok:true,runId:event.hash,reused:event.reused,diagnostics:t.stages,diagnosticsSaved,...store.FLAGS};
@@ -107,10 +126,11 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
  if(query.minScore>0)screenRows=screenRows.filter(r=>r.score!==null&&r.score>=query.minScore);
  const offset=query.offset??0,limit=query.limit??20;
  const history=symbol?analytics.timeline(events,symbol,asOf):[];
- const scorecard=analytics.scorecards(events,{asOf}),outcomes=scorecard.observations.filter(o=>!query.symbol||o.symbol===query.symbol);
+ const scorecard=analytics.scorecards(events,{asOf}),outcomes=scorecard.observations.filter(o=>!query.symbol||o.symbol===query.symbol),attempts=scorecard.attempts.filter(o=>!query.symbol||o.symbol===query.symbol);
  const linkageView=enrichMarketLinkageHistory(marketLinkage.buildMarketSectorStockLinkage(events,{selectedEvent:latest,asOf}),events,{selectedEvent:latest,asOf});
- const dailyReview=selectedRunReview(latest,scorecard.observations,{asOf});
+ const dailyReview=selectedRunReview(latest,scorecard.attempts,{asOf});
  const researchOverview=terminalOverview(linkageView,dailyReview);
+ const dailyConclusion=buildDailyConclusion(events,{screenEvent:screen,selectedEvent:latest,marketLinkage:linkageView,asOf});
  const forecastEvaluation=modelForecast.evaluationView(root,events,{asOf,symbol:query.symbol,runId:query.runId,offset,limit});
  try{forecastEvaluation.input=latest?modelForecast.prepareInput(latest):null;}catch{forecastEvaluation.input=null;forecastEvaluation.inputReason='所选研究缺少可核对的闭合价格、证券身份或交易日历';}
  forecastEvaluation.outputTemplate=forecastEvaluation.input?modelForecast.outputTemplate(forecastEvaluation.input):null;
@@ -122,9 +142,10 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
   screenRuns:events.filter(e=>e.kind==='screen').slice().reverse().slice(0,100).map(e=>({id:e.hash,asOf:e.data.asOf,total:e.data.total,provenance:e.data.provenance})),
   screening:{runId:screen?.hash||null,total:screenRows.length,inputTotal:screen?.data.total??null,offset,limit,rows:screenRows.slice(offset,offset+limit),
     funnel:screen?.data.funnel||null,lookupStatus:!screen?'no-screen-run':!evaluated?'not-evaluated-in-this-run':!screenRows.length?'filtered-out':'available',provenance:screen?.data.provenance||null},
-  scorecard:{...scorecard,observations:outcomes.slice(offset,offset+limit),observationTotal:outcomes.length,offset,limit,stress:[{feeBps:16,slippageBps:30,sellTaxBps:5},{feeBps:32,slippageBps:50,sellTaxBps:5}].map(cost=>({assumptions:cost,groups:analytics.scorecards(events,{asOf,...cost}).groups}))},quality:analytics.qualityReport(latest?.data),
+  scorecard:{...scorecard,observations:outcomes.slice(offset,offset+limit),observationTotal:outcomes.length,attempts:attempts.slice(offset,offset+limit),attemptTotal:attempts.length,
+   scope:{groups:'all-retained-visible-analyses',rowsSymbol:query.symbol??null,rows:'original-attempts-paginated',asOf},offset,limit,stress:[{feeBps:16,slippageBps:30,sellTaxBps:5},{feeBps:32,slippageBps:50,sellTaxBps:5}].map(cost=>({assumptions:cost,groups:analytics.scorecards(events,{asOf,...cost}).groups}))},quality:analytics.qualityReport(latest?.data),
   inputAudit:checks.inputAudit(latest?.data),pairedComparison:checks.pairedComparison(latest?.data,compared?.data),drift:checks.driftReport(events,asOf),
-  forecastEvaluation,researchProblems:researchProblems.readResearchProblems(root,{asOf,events}),marketLinkage:linkageView,researchOverview,
+  forecastEvaluation,researchProblems:researchProblems.readResearchProblems(root,{asOf,events}),marketLinkage:linkageView,researchOverview,dailyConclusion,
   publicModelComparison:new Date(asOf+28800000).toISOString().slice(0,10)>='2026-11-14'?require('../../config/public-model-comparison-20261114.json'):{models:[],reason:'对照目录晚于回放时点，不作为当时已知资料'},
   defense:query.asOf===undefined?analytics.holdingDefense(events,accounts,quotes,asOf,preferences?.data):{rows:[],exposures:[],reason:'历史回放不借用当前持仓；原账本没有该时点快照'},
   preferences:{revision:preferences?.revision||0,configured:!!preferences,researchScope:preferences?'configured-research':'general-research',riskBudgetConfigured:typeof preferences?.data?.maxPositionPct==='number'&&Number.isFinite(preferences.data.maxPositionPct),value:preferences?.data||store.preferenceInput({}),history:events.filter(e=>e.kind==='preferences').map(e=>({revision:e.revision,recordedAt:e.recordedAt,objective:e.data.objective}))},
@@ -135,7 +156,7 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
 }
 function exportResearch(view){
  return {schemaVersion:1,mode:'research-reproducible-export',...store.FLAGS,asOf:view.asOf,run:view.selectedRun,
-  timeline:view.timeline,timelineScope:{offset:view.runs.offset,limit:view.runs.limit,total:view.timelineTotal},marketPosition:view.marketPosition,marketLinkage:view.marketLinkage,researchOverview:view.researchOverview,scorecard:view.scorecard,quality:view.quality,preferences:view.preferences.value,preferencesConfiguration:{configured:view.preferences.configured??false,researchScope:view.preferences.researchScope??'general-research',riskBudgetConfigured:view.preferences.riskBudgetConfigured??false},
+  timeline:view.timeline,timelineScope:{offset:view.runs.offset,limit:view.runs.limit,total:view.timelineTotal},marketPosition:view.marketPosition,marketLinkage:view.marketLinkage,researchOverview:view.researchOverview,dailyConclusion:view.dailyConclusion,scorecard:view.scorecard,quality:view.quality,preferences:view.preferences.value,preferencesConfiguration:{configured:view.preferences.configured??false,researchScope:view.preferences.researchScope??'general-research',riskBudgetConfigured:view.preferences.riskBudgetConfigured??false},
   inputAudit:view.inputAudit,pairedComparison:view.pairedComparison,drift:view.drift,
   forecastEvaluation:view.forecastEvaluation,researchProblems:view.researchProblems,
   omitted:['实际账户持仓、成本、令牌、Webhook和私有文件路径'],scope:'selected-private-research-evidence-only'};

@@ -1,0 +1,36 @@
+{
+  "synthetic": true,
+  "scope": "two processes, same capture and code; barrier before existing lock",
+  "firstReady": {
+    "registeredAt": 1796044312419,
+    "codeVersion": "c93295e2e637436f965302448905ebdf33b9a30d8a171a17f8353defb55ea71f",
+    "withoutProtocolHash": "635c038c05a5765dd39f80843aac4187a4e0d3b542e2378727144a30388bdb6d"
+  },
+  "secondReady": {
+    "registeredAt": 1796044312621,
+    "codeVersion": "c93295e2e637436f965302448905ebdf33b9a30d8a171a17f8353defb55ea71f",
+    "withoutProtocolHash": "635c038c05a5765dd39f80843aac4187a4e0d3b542e2378727144a30388bdb6d"
+  },
+  "first": {
+    "ok": true,
+    "runId": "f38a48d95079bf228d5b707c63088cc2e7d294e17f93f2e8719d1a4f9a5cb7aa",
+    "sequence": 1,
+    "reused": false,
+    "status": "saved",
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "productionWeightsChanged": false
+  },
+  "second": {
+    "ok": true,
+    "runId": "f38a48d95079bf228d5b707c63088cc2e7d294e17f93f2e8719d1a4f9a5cb7aa",
+    "sequence": 1,
+    "reused": true,
+    "status": "saved",
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "productionWeightsChanged": false
+  }
+}

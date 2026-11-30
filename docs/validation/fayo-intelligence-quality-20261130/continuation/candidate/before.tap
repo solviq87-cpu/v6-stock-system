@@ -1,0 +1,183 @@
+TAP version 13
+# Subtest: valid linkage keeps its original evidence lane, strategy score and archive semantics
+ok 1 - valid linkage keeps its original evidence lane, strategy score and archive semantics
+  ---
+  duration_ms: 19.739061
+  type: 'test'
+  ...
+# Subtest: unusable market declarations cannot become positive context or complete saved evidence
+not ok 2 - unusable market declarations cannot become positive context or complete saved evidence
+  ---
+  duration_ms: 3.306969
+  type: 'test'
+  location: '/workspace/scratch/e614497535fc/v6-intelligence/V6_BO/tests/research-linkage-declarations.test.js:57:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    status retraction
+    + actual - expected
+    
+    + 'observed-unverified'
+    - 'stale-or-invalid'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'stale-or-invalid'
+  actual: 'observed-unverified'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/e614497535fc/v6-intelligence/V6_BO/tests/research-linkage-declarations.test.js:60:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: unusable sector declarations use the same rejection and retention path
+not ok 3 - unusable sector declarations use the same rejection and retention path
+  ---
+  duration_ms: 2.441301
+  type: 'test'
+  location: '/workspace/scratch/e614497535fc/v6-intelligence/V6_BO/tests/research-linkage-declarations.test.js:66:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    status retraction
+    + actual - expected
+    
+    + 'observed-unverified'
+    - 'stale-or-invalid'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'stale-or-invalid'
+  actual: 'observed-unverified'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/e614497535fc/v6-intelligence/V6_BO/tests/research-linkage-declarations.test.js:69:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: explicit negative source statuses cannot be overwritten by a positive evidenceStatus
+not ok 4 - explicit negative source statuses cannot be overwritten by a positive evidenceStatus
+  ---
+  duration_ms: 2.795005
+  type: 'test'
+  location: '/workspace/scratch/e614497535fc/v6-intelligence/V6_BO/tests/research-linkage-declarations.test.js:76:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'observed-unverified'
+    - 'retracted'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'retracted'
+  actual: 'observed-unverified'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/e614497535fc/v6-intelligence/V6_BO/tests/research-linkage-declarations.test.js:79:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: late and original acquisition clocks survive linkage explanation and screening
+not ok 5 - late and original acquisition clocks survive linkage explanation and screening
+  ---
+  duration_ms: 5.698304
+  type: 'test'
+  location: '/workspace/scratch/e614497535fc/v6-intelligence/V6_BO/tests/research-linkage-declarations.test.js:83:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    sourceTimestamp
+    + actual - expected
+    
+    + undefined
+    - 1795763099990
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1795763099990
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/e614497535fc/v6-intelligence/V6_BO/tests/research-linkage-declarations.test.js:89:57)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: index resilience cannot bypass source declaration rejection
+not ok 6 - index resilience cannot bypass source declaration rejection
+  ---
+  duration_ms: 1.59336
+  type: 'test'
+  location: '/workspace/scratch/e614497535fc/v6-intelligence/V6_BO/tests/research-linkage-declarations.test.js:95:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    status retraction
+    + actual - expected
+    
+    + 'market-sector-observed-unverified'
+    - 'unverified'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unverified'
+  actual: 'market-sector-observed-unverified'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/e614497535fc/v6-intelligence/V6_BO/tests/research-linkage-declarations.test.js:103:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: direct existing rationale input preserves a source rejection instead of erasing it
+not ok 7 - direct existing rationale input preserves a source rejection instead of erasing it
+  ---
+  duration_ms: 2.359289
+  type: 'test'
+  location: '/workspace/scratch/e614497535fc/v6-intelligence/V6_BO/tests/research-linkage-declarations.test.js:107:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'observed-watch'
+    - 'evidence-review'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'evidence-review'
+  actual: 'observed-watch'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/e614497535fc/v6-intelligence/V6_BO/tests/research-linkage-declarations.test.js:111:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 1
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 307.247933

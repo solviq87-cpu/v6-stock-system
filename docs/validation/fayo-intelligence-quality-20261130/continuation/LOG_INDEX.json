@@ -1,0 +1,30 @@
+[
+  {
+    "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/logs/full-regression-final.log.gz",
+    "originalBytes": 2343110,
+    "originalSha256": "d0bcf51bf29d0bfb023601976251ad8cd17c009c0049c18c3a96b7c178b9e6a1",
+    "bytes": 469015,
+    "sha256": "1794a504314b6a65b75388156cfb3c80744ab56dc6d0955ce433e9e70babad2e"
+  },
+  {
+    "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/logs/check-final.log.gz",
+    "originalBytes": 2099,
+    "originalSha256": "1c1aea6090ecacfc0e0264b85df2d36bc4084ec65f54b9fe90bd77caa27434d9",
+    "bytes": 757,
+    "sha256": "302bdc4fdafc43188eb4f4f9ff60e2be8ba3bf878d002041855b3c8669765e71"
+  },
+  {
+    "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/logs/browser-research-discipline.log.gz",
+    "originalBytes": 6875,
+    "originalSha256": "7ab7e9c694c90e5ad6d51ada82bfda9b04b6fe943f10bb675ea99d1fa73bdc79",
+    "bytes": 1394,
+    "sha256": "cbb782485837e1522adb725adc9d9afdff0f0fb6ca5d95d2cab063a91c84715c"
+  },
+  {
+    "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/logs/browser-existing-runtime.log.gz",
+    "originalBytes": 7391,
+    "originalSha256": "298d2f608c539e2bf1b73313fd2b920344a616b32edf2456bbde7c0989cba40f",
+    "bytes": 1488,
+    "sha256": "dd89bcafbd0c5cf506d7543569ded8cd3f9acfe952473970ab6d34ecd596c265"
+  }
+]

@@ -42,13 +42,24 @@ function joinObservedCandidates(snapshot, breadth, candidates=[], {limit=50,asOf
     }
     if(!prior)byCode.set(code,stock);
   }
-  const seen=new Set(),items=[];let missing=0;
-  for (const candidate of candidates.slice(0,1000)) {
+  const seen=new Map(),items=[],dispositions=[];let missing=0,totalMatched=0,invalid=0,duplicate=0;
+  const evaluated=candidates.slice(0,1000);
+  for (const [index,candidate] of evaluated.entries()) {
     const code=String(candidate?.code??candidate?.symbol??'');
-    if (!/^\d{6}$/.test(code)||seen.has(code))continue;
-    seen.add(code);
+    const disposition={rank:index+1,code:/^\d{6}$/.test(code)?code:null,reason:null};
+    dispositions.push(disposition);
+    if (!/^\d{6}$/.test(code)||candidate.code!=null&&candidate.symbol!=null&&String(candidate.code)!==String(candidate.symbol)){
+      invalid++;disposition.reason='invalid-security';continue;
+    }
+    if(seen.has(code)){duplicate++;disposition.reason='duplicate-candidate';disposition.originalRank=seen.get(code);continue;}
+    seen.set(code,index+1);
     const observed=byCode.get(code);
-    if (!observed) {missing++;continue;}
+    if (!observed) {missing++;disposition.reason=rejectedCodes.has(code)?'rejected-observation':'missing-observation';continue;}
+    totalMatched++;
+    // Display limits must not stop the coverage accounting or hide rejected
+    // and missing rows later in the original candidate order.
+    if(items.length>=limit){disposition.reason='display-limit';continue;}
+    disposition.reason='displayed';
     const timing=clockValid?classifyQuoteTime(observed,{requestDate:snapshot.date,retrievedAt:clock,originalRetrievedAt,invalidStart}):
       {quoteAt:null,quoteDate:null,quoteTimeStatus:'unknown',quoteAgeMs:null};
     const observedMetric=(field,{min=-Infinity,max=Infinity}={})=>{
@@ -68,10 +79,24 @@ function joinObservedCandidates(snapshot, breadth, candidates=[], {limit=50,asOf
       quoteAt:timing.quoteAt,quoteAgeMs:timing.quoteAgeMs,
       quoteTimeStatus:timing.quoteTimeStatus,quoteTimeVerified:false,
       providerFieldsVerified:false,canTrade:false});
-    if (items.length>=limit)break;
   }
-  return {usable:true,source:snapshot.source,date:snapshot.date,items,matched:items.length,missing,rejectedObservationCodes:rejectedCodes.size,
+  return {usable:true,source:snapshot.source,date:snapshot.date,items,matched:items.length,totalMatched,missing,rejectedObservationCodes:rejectedCodes.size,
+    coverage:{provided:candidates.length,evaluated:evaluated.length,validUnique:seen.size,invalid,duplicate,matched:totalMatched,
+      displayed:items.length,displayOmitted:totalMatched-items.length,missing,inputOmitted:candidates.length-evaluated.length,inputLimit:1000},
+    dispositions,unprocessedRange:candidates.length>evaluated.length?{firstRank:evaluated.length+1,lastRank:candidates.length,reason:'input-budget'}:null,
     rankingModified:false,quoteTimeReadyCount:items.filter(x=>x.quoteTimeStatus==='recent-source-unverified').length,
     note:'仅交叉展示原候选与市场涨跌幅；请求日期与供应商自报f124原始报价日分离，无法核实则未知，不更改原评分'};
 }
-module.exports={joinObservedCandidates};
+function freezeCandidateInputScope(candidates,{limit=50,capturedAt=Date.now()}={}){
+ if(!Array.isArray(candidates)||!Number.isSafeInteger(limit)||limit<1||limit>100||!Number.isSafeInteger(capturedAt)||capturedAt<=0)throw Error('研究候选输入范围无效');
+ // Original callers retain their 50-row resource limit, but its omissions are
+ // visible and cannot be confused with a complete scan. Freeze before awaiting
+ // market I/O so a concurrent pool update cannot rewrite the supplied signal.
+ const selected=structuredClone(candidates.slice(0,limit));
+ const reported=candidates.slice(0,5000).map((r,i)=>({rank:i+1,code:/^\d{6}$/.test(codeOf(r))?codeOf(r):null,
+  reason:i<limit?'provided-to-research':'caller-input-budget'}));
+ return {candidates:selected,coverage:{provided:candidates.length,selected:selected.length,omitted:Math.max(0,candidates.length-selected.length),
+  limit,capturedAt,selection:'original-prefix-no-rerank',dispositions:reported,
+  unreportedRange:candidates.length>reported.length?{firstRank:reported.length+1,lastRank:candidates.length,reason:'audit-output-budget'}:null}};
+}
+module.exports={joinObservedCandidates,freezeCandidateInputScope};

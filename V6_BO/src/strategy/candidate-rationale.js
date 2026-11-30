@@ -1,6 +1,8 @@
 'use strict';
 // Research-only explanation based exclusively on the scanner's own evidence.
 // No causal return attribution, guessed quotes, score mutation or trading action.
+const {summarizeConditions}=require('../core/research-decision-review');
+const {contextVisible,contextReference}=require('./research-context-evidence');
 const finite = v => typeof v === 'number' && Number.isFinite(v);
 const text = (v, size = 160) => typeof v === 'string' ? v.slice(0, size) : '';
 const unique = values => [...new Set(values.filter(Boolean))];
@@ -21,6 +23,11 @@ function candidateReviewPriority(item,rationale,{sourceStatus='unknown',studyBlo
  if(!rationale?.price?.direction)missing.push('相邻价格观察不足');
  if(rationale?.market?.status!=='imported-unverified'||!score(rationale?.market?.breadthScore))missing.push('市场广度证据不足');
  if(rationale?.sector?.status!=='imported-unverified'||!score(rationale?.sector?.relativeStrength))missing.push('板块强度证据不足');
+ for(const [kind,label]of [['market','市场'],['sector','板块']]){
+  const ref=list(rationale?.evidenceReferences).find(r=>r?.kind===kind);
+  if(!validTime(ref?.observedAt)||!validTime(rationale?.asOf)||ref.observedAt>rationale.asOf)
+   missing.push(label+'原始观测时点未提供或无效，不能认证当前事实');
+ }
  if(!score(item?.score))missing.push('有效原策略评分不足');
  if(!s.rules?.length)missing.push('无可追溯规则');
  const blocked=studyBlocked||s.watchEligible!==true||item?.blockedBySafety===true||risk?.pass===false;
@@ -34,9 +41,26 @@ function compareResearchPriority(a,b){
  const x=a.rationale,y=b.rationale,ap=x.reviewPriority,bp=y.reviewPriority;
  return (ap?.order??3)-(bp?.order??3)||
   Number(x.selection.researchDeprioritized===true)-Number(y.selection.researchDeprioritized===true)||
-  y.selection.independentFamilyCount-x.selection.independentFamilyCount||
-  y.selection.ruleCount-x.selection.ruleCount||
+  Number(ap?.sourceStatus!=='unique')-Number(bp?.sourceStatus!=='unique')||
+  list(ap?.missing).length-list(bp?.missing).length||
   (bp?.originalScore??-1)-(ap?.originalScore??-1)||String(a.symbol).localeCompare(String(b.symbol));
+}
+function attachCandidateReview(item,rationale,{sourceStatus='unknown',studyBlocked=false}={}){
+ const rules=list(rationale.selection?.rules);
+ // Reuse F22.1's existing shared-reference semantics. A strategy family or
+ // another label for an OHLCV pattern never certifies independent support.
+ const conditions=summarizeConditions(rules.map(r=>({id:r.id,name:r.name,family:r.family,
+  checks:list(r.checks)})),{asOf:rationale.asOf});
+ const reviewPriority=candidateReviewPriority(item,rationale,{sourceStatus,studyBlocked});
+ const waiting=unique(reviewPriority.missing);
+ return {...rationale,reviewPriority,
+  evidenceIndependence:{independenceCertified:conditions.independenceCertified,
+   independentConfirmations:conditions.independentConfirmations,sharedEvidenceGroups:conditions.sharedEvidenceGroups,
+   matchedFamilyCount:new Set(rules.map(r=>r.family)).size,
+   meaning:'原independentFamilyCount仅保留规则类别数兼容；类别数和命中数不再用于研究排序，不代表独立支持或上涨概率'},
+  conditions:{satisfied:rules.map(r=>({id:r.id,name:r.name,status:'reported-match'})),waiting,
+   invalidation:['原证据撤回、纠正或出现来源冲突','行情超过原有效期或原数据质量门槛失效',
+    '原策略条件失效或独立风险否决','证券身份、板块归属或适用期限发生不兼容变化']}};
 }
 function matchedRules(item, evaluated) {
   const rules = [];
@@ -60,7 +84,7 @@ function matchedRules(item, evaluated) {
       family: 'technical-pattern', status: 'matched', evidence: [text(signal.detail, 180)],
       type: 'research-pattern'});
   }
-  return [...new Map(rules.map(rule => [rule.id, rule])).values()].slice(0, 60);
+  return [...new Map(rules.map(rule => [rule.id, rule])).values()];
 }
 function factorObservations(item) {
   const factors = item?.strategy?.extendedFactors;
@@ -95,7 +119,7 @@ function priceObservation(stock, quality, asOf) {
 }
 function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = Date.now(),sourceStatus} = {}) {
   const symbol = String(item.symbol || ''), safe = item.quality || {}, l = item.linkageResearch || {};
-  const rules = matchedRules(item, evaluated);
+  const providedRules = matchedRules(item, evaluated),rules=providedRules.slice(0,60);
   const scannerPassed=item.tradable===true;
   const supplied=stock?.symbol??stock?.code;
   const identityOK=supplied==null||supplied===symbol&&(!stock?.symbol||!stock?.code||stock.symbol===stock.code);
@@ -123,8 +147,12 @@ function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = D
   for (const news of item?.issuerEvidence?.riskClues || []) risks.push('公告风险标题待核对：' + text(news.title, 100));
   if ((item?.issuerEvidence?.conflicts || []).length) risks.push('公告标题存在正负面冲突，需核对原文');
   const price=identityOK&&binding!=='ambiguous'?priceObservation(stock,safe,asOf):null;
-  const marketKnown=l.marketStatus==='observed-unverified'&&score(l.marketBreadth)&&!!text(l.marketSource,120).trim();
-  const sectorKnown=l.sectorStatus==='observed-unverified'&&score(l.sectorStrength)&&!!text(l.sectorSource,120).trim()&&!!text(l.sector,80).trim();
+  const boundContext=(e,source)=>e===undefined||e===null||contextVisible(e,asOf)&&
+    validTime(e.observedAt)&&e.source===source&&validTime(safe.timestamp)&&e.tradeDate===chinaDay(safe.timestamp);
+  const marketKnown=l.marketStatus==='observed-unverified'&&score(l.marketBreadth)&&!!text(l.marketSource,120).trim()&&
+    boundContext(l.marketEvidence,l.marketSource);
+  const sectorKnown=l.sectorStatus==='observed-unverified'&&score(l.sectorStrength)&&!!text(l.sectorSource,120).trim()&&!!text(l.sector,80).trim()&&
+    boundContext(l.sectorEvidence,l.sectorSource);
   const market = {status: marketKnown ? 'imported-unverified' : 'unknown',
     breadthScore: marketKnown && finite(l.marketBreadth) ? l.marketBreadth : null,
     source: marketKnown ? text(l.marketSource, 120) : null};
@@ -158,6 +186,10 @@ function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = D
   if (marketKnown) facts.push('导入市场广度分数 ' + market.breadthScore + '（未独立核验）');
   if (sectorKnown) facts.push('导入板块强度分数 ' + sector.relativeStrength + '（未独立核验）');
   const result={mode:'research-only',symbol,name:text(item.name,80),asOf,
+    rationaleVersion:'20261130-research-quality-1',strategyVersion:text(item?.strategy?.ruleVersion||item?.strategy?.version,160)||null,
+    strategyConfigHash:typeof item?.strategy?.configHash==='string'&&/^[a-f0-9]{64}$/.test(item.strategy.configHash)?item.strategy.configHash:null,
+    ruleCoverage:{providedMatchedRules:providedRules.length,displayedMatchedRules:rules.length,
+      omittedRuleIds:providedRules.slice(60).map(r=>r.id),upstreamScope:'provided-top-drivers-and-research-matches'},
     selection: {originalScannerPassed: scannerPassed, officialCandidate: officialPass, watchEligible,
       status: officialPass ? 'official-candidate' : watchEligible ? 'research-watch' : 'not-eligible',
       ruleCount: rules.length, independentFamilyCount: new Set(rules.map(r => r.family)).size, rules,
@@ -169,7 +201,15 @@ function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = D
     limitations: ['研究解释不修改原策略、权重、风险状态或模拟交易指令',
       '已观测涨幅、板块共振、技术形态或公告标题均不能单独证明上涨因果',
       '无来源或超时效数据不会补写成实时行情']};
-  result.reviewPriority=candidateReviewPriority(item,result,{sourceStatus:binding});
-  return result;
+  result.evidenceReferences=[{kind:'feed',source:text(safe.source,120)||null,
+    tradeDate:validTime(safe.timestamp)?chinaDay(safe.timestamp):null,
+    observedAt:validTime(safe.timestamp)?safe.timestamp:null,availableAt:null,knownAt:null,recordedAt:null,
+    status:'provided-feed-observation-not-provider-certification'},
+   ...[['market',l.marketEvidence,l.marketSource,marketKnown],['sector',l.sectorEvidence,l.sectorSource,sectorKnown]].map(([kind,e,source,known])=>
+    ({...contextReference(e,!known?'unknown':e?'observed-unverified':'source-only-time-unknown'),kind,
+      source:text(e?.source||source,120)||null,tradeDate:dayOK(e?.tradeDate)?e.tradeDate:null,
+      ...(!e?{observedAt:null,availableAt:null,knownAt:null,recordedAt:null,
+        status:known?'source-only-time-unknown':'unknown'}:{})}))];
+  return attachCandidateReview(item,result,{sourceStatus:binding});
 }
-module.exports={candidateRationale,candidateReviewPriority,compareResearchPriority};
+module.exports={candidateRationale,candidateReviewPriority,compareResearchPriority,attachCandidateReview};

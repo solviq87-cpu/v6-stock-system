@@ -10,7 +10,7 @@ function readStockResearchStatus(options,{now=Date.now}={}){
  return {queue:readStockObservationQueue(options.queueRoot||require('node:path').join(require('node:path').dirname(options.observationRoot),'stock-observation-queue'),{now:asOf}),
   researchFollowups:readStockResearchFollowups(roots.followupRoot,{now:asOf}),
   priceEventResearch:readPriceEventResearch(roots.priceEventRoot,{asOf}),
-  dailyResearch:require('./stock-research-watchlist').readResearchWatchlist(roots.watchRoot)};
+  dailyResearch:require('./stock-research-watchlist').readResearchWatchlist(roots.watchRoot,{now:asOf})};
 }
 
 function createStockObservationMonitor({queueRoot,jobOptions,intervalMs=60000,keepAlive=false},dependencies={}){

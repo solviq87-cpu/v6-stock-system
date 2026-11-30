@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "scope": "candidate-source-declaration-continuation",
+  "baseCommit": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+  "state": "working-tree-before-root-freeze",
+  "sourceFiles": [
+    {
+      "file": "V6_BO/src/strategy/research-context-evidence.js",
+      "bytes": 3347,
+      "sha256": "42d59bed11dcc3c8928c7ccddca0a40de68a9454c6abd876b5ac93dc0846a31b"
+    },
+    {
+      "file": "V6_BO/src/strategy/candidate-rationale.js",
+      "bytes": 16752,
+      "sha256": "66dbae6cb84fa7e25cd5ab72e6addab6d8be4ae4f93a016310b510e9df275ee7"
+    },
+    {
+      "file": "V6_BO/tests/research-linkage-declarations.test.js",
+      "bytes": 7582,
+      "sha256": "4ab4dfc7131f76265f0fdee50201ecffffb55c2eaf9ae21e105d44a147c886d4"
+    }
+  ],
+  "evidenceFiles": [
+    {
+      "file": "docs/validation/fayo-intelligence-quality-20261130/continuation/candidate/before.tap",
+      "bytes": 7229,
+      "sha256": "b00ec47e5738e4fe3d83d8aede99cbff5152e323169a3591039eb44f06021685"
+    },
+    {
+      "file": "docs/validation/fayo-intelligence-quality-20261130/continuation/candidate/after.tap",
+      "bytes": 1703,
+      "sha256": "5bf1b674d60fb528d958fc560c714b8961ef91769f17ae9b6f8081cf19acb46f"
+    },
+    {
+      "file": "docs/validation/fayo-intelligence-quality-20261130/continuation/candidate/related.tap",
+      "bytes": 36971,
+      "sha256": "4979a7537ee4cd45718e2401b94c2406cdc9e496e9abf32d2140f7fc89cc5674"
+    },
+    {
+      "file": "docs/validation/fayo-intelligence-quality-20261130/continuation/candidate/README.md",
+      "bytes": 3005,
+      "sha256": "c6e8ee49a3643cd464718c4e5b29fe8e9544128f6fd2919d8827a9182038314b"
+    }
+  ],
+  "tests": {
+    "before": {
+      "total": 7,
+      "pass": 1,
+      "fail": 6
+    },
+    "after": {
+      "total": 7,
+      "pass": 7,
+      "fail": 0
+    },
+    "related": {
+      "total": 161,
+      "pass": 161,
+      "fail": 0
+    }
+  },
+  "naturalTradingDaySamplesAdded": 0,
+  "investmentPerformanceVerified": false
+}

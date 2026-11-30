@@ -1,0 +1,45 @@
+{
+  "synthetic": true,
+  "input": [
+    {
+      "code": "600000",
+      "symbol": "600001",
+      "name": "other-security",
+      "finalScore": 90
+    }
+  ],
+  "actual": {
+    "usable": true,
+    "source": "eastmoney-unverified",
+    "date": "2026-11-27",
+    "items": [],
+    "matched": 0,
+    "totalMatched": 0,
+    "missing": 0,
+    "rejectedObservationCodes": 0,
+    "coverage": {
+      "provided": 1,
+      "evaluated": 1,
+      "validUnique": 0,
+      "invalid": 1,
+      "duplicate": 0,
+      "matched": 0,
+      "displayed": 0,
+      "displayOmitted": 0,
+      "missing": 0,
+      "inputOmitted": 0,
+      "inputLimit": 1000
+    },
+    "dispositions": [
+      {
+        "rank": 1,
+        "code": "600000",
+        "reason": "invalid-security"
+      }
+    ],
+    "unprocessedRange": null,
+    "rankingModified": false,
+    "quoteTimeReadyCount": 0,
+    "note": "仅交叉展示原候选与市场涨跌幅；请求日期与供应商自报f124原始报价日分离，无法核实则未知，不更改原评分"
+  }
+}
