@@ -522,3 +522,44 @@ test('cached daily evidence with a conflicting explicit security identity cannot
   const input=Runtime.repairInputFromCachedBars({stock,rows,now,readMeta:{snapshot:{...metadata,code:'600000'}}});
   assert.equal(signal(input.rows,input).state,'repair_confirmed');
 });
+
+test('cached daily amount defaults never hide explicit incompatible units or estimated amounts', () => {
+  const now=at(sessions[59]),stock={code:'600000',name:'隔离研究'};
+  const meta={snapshot:{source:'em',adjust:'unadjusted',receivedAt:now,amountUnit:'CNY',amountMethod:'reported'}};
+  for(const unit of ['USD','CNY_THOUSANDS','万元']){
+    const rows=bars(); rows[50].amountUnit=unit;
+    const input=Runtime.repairInputFromCachedBars({stock,rows,now,readMeta:meta});
+    assert.equal(input.rows[50].amountUnit,unit);
+    assert.equal(input.rows[50].amount,null);
+    assert.equal(rows[50].amount,8e7);
+    const checked=signal(input.rows,input);
+    assert.equal(checked.state,'insufficient_evidence');
+    assert.equal(checked.eligibleForPlanReview,false);
+    assert.ok(checked.missingEvidence.includes('K线成交量或成交额单位冲突'));
+  }
+  const estimated=bars(); estimated[50].amountMethod='estimated';
+  const rejected=Runtime.repairInputFromCachedBars({stock,rows:estimated,now,readMeta:meta});
+  assert.equal(rejected.rows[50].amountMethod,'estimated');
+  assert.equal(rejected.rows[50].amount,null);
+  assert.equal(signal(rejected.rows,rejected).eligibleForPlanReview,false);
+  const clean=bars(); clean[50].amountUnit='CNY'; clean[50].amountMethod='reported';
+  const accepted=Runtime.repairInputFromCachedBars({stock,rows:clean,now,readMeta:meta});
+  assert.equal(accepted.rows[50].amount,8e7);
+  assert.equal(accepted.rows[49].amountUnit,'CNY');
+  assert.equal(signal(accepted.rows,accepted).state,'repair_confirmed');
+});
+
+test('duplicate original plan input cannot choose the favourable quote by input order', () => {
+  const current=signal(),good=originalInput(current),now=current.evaluatedAt;
+  const conflicting={...good,stock:{...good.stock,symbol:'600001'}};
+  const incompatible={...good,rowsPriceBasis:'qfq'};
+  for(const universe of [[good,conflicting],[conflicting,good],[good,incompatible],[incompatible,good],[good,good]]){
+    const checked=P.buildRepairResearchPlans({universe,signals:[current],now,
+      buildPlan(rows){assert.equal(rows.length,0);return {picked:[]};}});
+    assert.equal(checked.drafts.length,0);
+    assert.equal(checked.blocked.length,1);
+    assert.equal(checked.blocked[0].status,'reference-quote-conflict');
+    assert.equal(checked.blocked[0].canReview,false);
+  }
+  assert.equal(P.buildRepairResearchPlans({universe:[good],signals:[current],now,buildPlan:NP.buildPlan}).drafts.length,1);
+});

@@ -40,8 +40,11 @@ function repairInputFromCachedBars({stock, rows, readMeta, now, previousSignal =
     return {...row, knownAt, availableAt: knownAt, complete,
       // Tencent's legacy daily adapter estimates amount as volume * close.
       // That estimate is not evidence of actual turnover or traded prices.
-      amount: exactAmount ? row.amount : null,
-      ...(exactAmount ? {amountUnit: 'CNY'} : {})};
+      // Batch defaults may fill an omitted unit, never overwrite an explicit
+      // incompatible unit or certify a row-level estimated amount.
+      amount: exactAmount && (row.amountUnit == null || row.amountUnit === 'CNY') &&
+        (row.amountMethod == null || row.amountMethod === 'reported') ? row.amount : null,
+      ...(exactAmount && row.amountUnit == null ? {amountUnit: 'CNY'} : {})};
   });
   return {code: String(stock?.code || ''), name: stock?.name || '', rows: adapted,
     asOf: now, observedAt: usableReceipt ? observedAt : null, source, priceBasis,

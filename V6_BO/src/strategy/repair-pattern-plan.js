@@ -152,13 +152,26 @@ function buildRepairResearchPlans({universe = [], signals = [], now, buildPlan} 
   if (!validClock(now) || typeof buildPlan !== 'function') throw TypeError('修复参与计划输入无效');
   const {byCode, conflicts} = indexRepairSignals(signals);
   const blocked = [], ready = [], gates = new Map();
-  const seen = new Set();
+  const seen = new Set(), candidateCodes = new Set(), duplicateCodes = new Set();
+  for (const input of universe) {
+    const code = input?.stock?.code;
+    if (candidateCodes.has(code)) duplicateCodes.add(code);
+    else candidateCodes.add(code);
+  }
   for (const input of universe) {
     const code = input?.stock?.code;
     if (seen.has(code)) continue;
     seen.add(code);
     const signal = byCode.get(code);
     if (!signal && !conflicts.has(code)) continue;
+    // A single original quote/history pair is required. Input order must not
+    // determine whether conflicting same-stock plan evidence gets reviewed.
+    if (duplicateCodes.has(code)) {
+      blocked.push({code, signalId: signal?.signalId || null, status: 'reference-quote-conflict',
+        reason: '同股原计划输入重复，无法唯一核验报价及历史证据', canReview: false,
+        canParticipate: false, canTrade: false, researchOnly: true});
+      continue;
+    }
     const hasSeparateHistory = Array.isArray(input.repairRows);
     if (hasSeparateHistory && (input.repairRowsSource !== signal?.source ||
         input.repairRowsDataFingerprint !== signal?.dataFingerprint)) {
