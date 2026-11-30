@@ -82,6 +82,25 @@ test('an explicitly fixture-only input envelope is denied before catalog or timi
   f.input.fixtureOnly=false;assert.equal(f.review().decision,'allow');
 });
 
+test('explicitly fixture-only timing policy bundles and active-purpose policies cannot approve a message',()=>{
+  for(const policies of [
+    {fixtureOnly:true,report:{maxAgeMs:60000}},
+    {report:{fixtureOnly:true,maxAgeMs:60000}}
+  ]){
+    const f=fixture();let evidenceCalls=0;
+    f.deps.timingPolicies=()=>policies;
+    f.deps.resolveEvidence=()=>{evidenceCalls++;return f.record;};
+    const result=f.review();
+    assert.equal(result.decision,'deny');
+    assert.deepEqual(result.reasonCodes,['RULE_FIXTURE_TIMING_POLICY_REJECTED']);
+    assert.equal(result.sourcePolicy,undefined);
+    assert.equal(f.calls.length,0);assert.equal(evidenceCalls,0);
+  }
+  const f=fixture();
+  f.deps.timingPolicies=()=>({fixtureOnly:false,report:{fixtureOnly:false,maxAgeMs:60000}});
+  assert.equal(f.review().decision,'allow');
+});
+
 test('trusted evidence resolution rejects async, wrong identity and fixture-only records',()=>{
   for(const record of [Promise.resolve({id:'original-record-id'}),{id:'wrong-id'},
     {id:'original-record-id',fixtureOnly:true},null]){

@@ -40,7 +40,13 @@ function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidenc
       return reject('RULE_EVENT_PAYLOAD_MISMATCH','deny');
     const policies=timingPolicies();
     if(!synchronous(policies))return reject('APPROVED_TIMING_POLICY_UNAVAILABLE');
-    const approvedPolicies=freeze(structuredClone(policies));
+    const policySnapshot=structuredClone(policies);
+    // An explicit fixture marker is never a production timing approval.
+    // This only rejects known test data; unmarked data still needs its
+    // authoritative approved source and the original catalog's review.
+    if(policySnapshot.fixtureOnly===true||policySnapshot[message.purpose]?.fixtureOnly===true)
+      return reject('RULE_FIXTURE_TIMING_POLICY_REJECTED','deny');
+    const approvedPolicies=freeze(policySnapshot);
     const boundInput=freeze(input);
     const result=current.catalog.evaluatePushRules(boundInput,{now,timingPolicies:approvedPolicies,
       verifyReservationContinuation:context.verifyReservationContinuation,
