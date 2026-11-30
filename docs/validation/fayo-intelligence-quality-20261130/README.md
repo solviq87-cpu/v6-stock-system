@@ -74,6 +74,7 @@
 - [源文件清单和 SHA256](SOURCE_MANIFEST.json)
 - [真实公开来源采集回执](live-intake/receipt.json) 与 [实际消费者回执](live-intake/consumer-receipt.json)
 - [候选专项](candidate/HANDOFF.md)、[评估专项](evaluation/EVALUATION_HANDOFF.md)、[生命周期专项](lifecycle/README.md)、[推送组合及依赖](push-interop/README.md)
+- [浏览器门禁已有修复复用](continuation/browser-gate-fix/README.md)
 - [续接候选声明修复](continuation/candidate/README.md)、[执行时钟修复](continuation/evaluation/README.md)、[固定依赖组合复验](continuation/push-interop/README.md)
 
 测试日志保留失败历史和最终结果。候选历史日志仅规范化私有绝对路径，原始 hash 与归档 hash 分别记录于其索引；其余压缩归档按原字节保留。`EVIDENCE_MANIFEST.json` 列出最终证据文件 hash，`SOURCE_MANIFEST.json` 绑定最终运行源码。提交号和远端 CI 链接记录于本分支 PR；它们不等于合并后版本或生产版本。

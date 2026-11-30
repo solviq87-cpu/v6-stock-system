@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "baseCommit": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
-  "capturedAt": "2026-11-30T14:15:10.611268+00:00",
+  "capturedAt": "2026-11-30T14:38:46.972395+00:00",
   "scope": "tracked and added non-document source, configuration, fixtures and assets; excludes docs/archive/integration and Markdown",
   "files": [
     {
@@ -4936,8 +4936,8 @@
     },
     {
       "path": "V6_BO/scripts/fayo-command-evidence-browser-check.js",
-      "bytes": 8558,
-      "sha256": "a760db0ea624d71643a6ba5732ff7cbebbc6ff7289e57bd734b9195e925146c2"
+      "bytes": 11188,
+      "sha256": "55e67d0a8a3d58ef3bc37e01a28fa44cf5cc04a48cedd31b24e73022491871d8"
     },
     {
       "path": "V6_BO/scripts/fayo-decision-browser-check.js",
@@ -14255,15 +14255,14 @@
       "sha256": "6d283cfac5b82512ccf4921d7e80124dbdb977f8b745e95fe2bef0d00d548451"
     }
   ],
-  "fingerprint": "2bf80794ef818e25e840ee70e909cd5f2c0e772e30ae39e9a5001fecc55c316f",
-  "verifiedAfterTests": "2026-11-30T14:22:18.012578+00:00",
-  "sourceUnchangedDuringValidation": true,
-  "localRegression": {
-    "tests": 9774,
-    "pass": 9773,
-    "fail": 0,
-    "cancelled": 0,
-    "skipped": 1,
-    "todo": 0
+  "fingerprint": "d9154ebd58430a60b674e6949492e0255866ee98d78e7992b6b2906c46c93673",
+  "validationBinding": {
+    "previousCommit": "d8cf2cdb191f0795c730cb1d817a586d8e1f354a",
+    "previousSourceFingerprint": "2bf80794ef818e25e840ee70e909cd5f2c0e772e30ae39e9a5001fecc55c316f",
+    "changedSourceFiles": [
+      "V6_BO/scripts/fayo-command-evidence-browser-check.js"
+    ],
+    "runtimeAndNativeTestBytesUnchanged": true,
+    "currentExactRemoteCI": "pending; recorded on original PR #643"
   }
 }

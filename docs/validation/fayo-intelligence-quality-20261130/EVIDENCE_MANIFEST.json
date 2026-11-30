@@ -4,18 +4,18 @@
   "files": [
     {
       "path": "DEPLOYMENT.md",
-      "bytes": 148887,
-      "sha256": "63a688d657b4d1889aea815ad9badf807fe208c2bbd83fefb5acf13caccd1681"
+      "bytes": 149004,
+      "sha256": "86ba8d7337de703437a1cfa25516125a0ec3b3487cff0c4a6ad5184d9e13a5cc"
     },
     {
       "path": "HANDOFF.md",
-      "bytes": 270905,
-      "sha256": "6bf60d305cdcd4c46267ad85b580e4a26012b9c8afeec862b87b5434dbbfae13"
+      "bytes": 271029,
+      "sha256": "fb9126e5736385c0005ad58da4f59fba664daa7d3d7c5a86d91bd00c79748825"
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/CHANGED_FILES.json",
-      "bytes": 14031,
-      "sha256": "d007ccafb62ba52d75fcc6e055a7852ca4415d7a304e90c4246214d7f8dbc327"
+      "bytes": 14413,
+      "sha256": "67bc60dca82227660d11140c8908d771c0be64808f690bcfc08d0b81aa4b4d80"
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/INTERFACES.md",
@@ -29,13 +29,13 @@
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/README.md",
-      "bytes": 10268,
-      "sha256": "1f617f0d6becfd5d6eab82be25ec1a833d7c9eae3a78a500d2d70bdf4916c0ba"
+      "bytes": 10347,
+      "sha256": "7f76cc56a4c174c79c49ad1f160922e9259d7fb60e5aac60fd6d301e367b72fe"
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/SOURCE_MANIFEST.json",
-      "bytes": 494554,
-      "sha256": "0e233184c170f2d5d7335d96c55467ce4d10a19ed1ef7c8c404e8e5a191b981b"
+      "bytes": 494729,
+      "sha256": "593bbe5f65ae5fa0ace830173dd9d5ee353b9f9f727a1d7bf2a65a3a37a92685"
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/TASKBOOK.txt",
@@ -44,8 +44,8 @@
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/VALIDATION.md",
-      "bytes": 9625,
-      "sha256": "5d0ce64b4bb598d3bb9640b53ea11e597516d7ac486bd21aed7e584f6873b716"
+      "bytes": 10092,
+      "sha256": "6305b029cd3d74f615eb95a8a540215bbdf8007d18040c2f6bfb897ecbafe69d"
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/WORKSPACE_PRESERVATION.json",
@@ -106,6 +106,21 @@
       "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/LOG_INDEX.json",
       "bytes": 1362,
       "sha256": "d9f419e67b13ed8808f2da1b52ad16136db7b0739fe104ce87fa613a9a2db799"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/browser-gate-fix/README.md",
+      "bytes": 1181,
+      "sha256": "56ba2c03274820d09f26d61ca285905719f73520732b82ff2e8f78ad9b82580e"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/browser-gate-fix/REUSE_RECEIPT.json",
+      "bytes": 892,
+      "sha256": "00a41664dd380d8620eefe63c71a80da771ef7e4f6109b1ad91601d61fbe7105"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/browser-gate-fix/d8-pr-browser-failure.log.gz",
+      "bytes": 8730,
+      "sha256": "edab7cb795b65479201b9c64c8f2f44a4cb586001f6214fece61ca74bcbcfe38"
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/candidate/README.md",
