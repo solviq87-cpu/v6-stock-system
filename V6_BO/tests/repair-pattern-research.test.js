@@ -607,3 +607,20 @@ test('future same-date correction cannot replace auxiliary turnover in the accep
   assert.equal(replay.signalId,original.signalId);
   assert.equal(replay.canTrade,false);
 });
+
+test('late or malformed second availability aliases cannot enter formations, market context or public events',()=>{
+  const rows=repairRows(),asOf=rows.at(-1).knownAt+300000;
+  for(const availableAt of [asOf+1,'invalid-clock']){
+    const input=repairRows();input[50].availableAt=availableAt;
+    const result=evaluate(input,{asOf,volumeUnit:'shares',tradeDates:dates});
+    assert.equal(result.state,'insufficient_evidence');
+    assert.equal(result.eligibleForPlanReview,false);
+    assert.equal(result.volumeProfile.status,'insufficient-evidence');
+  }
+  const result=evaluate(rows,{asOf,market:{source:'market',date:rows.at(-1).date,knownAt:rows.at(-1).knownAt,availableAt:asOf+1,return20Pct:5},
+    events:[{id:'future-alias',source:'issuer',url:'https://example.test/news',verified:true,publishedAt:rows.at(-1).knownAt-1000,
+      knownAt:rows.at(-1).knownAt,availableAt:asOf+1,direction:'negative',material:true}]});
+  assert.equal(result.sourceEvidence.market,null);
+  assert.deepEqual(result.sourceEvidence.events,[]);
+  assert.equal(result.state,'repair_confirmed');
+});

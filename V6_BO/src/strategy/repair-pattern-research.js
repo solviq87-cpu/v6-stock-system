@@ -1,4 +1,5 @@
 'use strict';
+const {latestEvidenceTime}=require('./repair-evidence-time');
 
 // Frozen, point-in-time hypotheses. A matched formation is neither an inferred
 // account position nor a calibrated forecast. I/O, orders and delivery belong to
@@ -121,7 +122,7 @@ function normalizeRows(input) {
   for (const row of rows) {
     if (!row || !dayOk(row.date)) { gaps.push('K线原始日期无效'); continue; }
     const closed = closeAt(row.date);
-    const known = stamp(row.knownAt ?? row.availableAt ?? batchKnown);
+    const known = latestEvidenceTime(row, stamp, batchKnown);
     // Future prices never enter current features. The availability boundary is
     // independent of the market date; a historical revision may arrive later.
     if (closed > asOf || row.complete === false || known !== null && known > asOf) {
@@ -193,7 +194,7 @@ function verifyRepairHistory(signal, rows, {asOf} = {}) {
 
 function contextEvidence(context, date, asOf) {
   if (!context || typeof context !== 'object') return null;
-  const knownAt = stamp(context.knownAt ?? context.availableAt);
+  const knownAt = latestEvidenceTime(context, stamp);
   if (!text(context.source) || context.date !== date || knownAt === null || knownAt > asOf || knownAt < closeAt(date)) return null;
   return { source: text(context.source), date, knownAt,
     return1Pct: finite(context.return1Pct) ? context.return1Pct : null,
@@ -205,7 +206,7 @@ function publicEvents(events, asOf) {
   if (!Array.isArray(events) || events.length > 100) throw TypeError('公开事件列表无效');
   const valid = [];
   for (const event of events) {
-    const knownAt = stamp(event?.knownAt ?? event?.availableAt), publishedAt = stamp(event?.publishedAt);
+    const knownAt = latestEvidenceTime(event, stamp), publishedAt = stamp(event?.publishedAt);
     if (!event || !text(event.id) || !text(event.source) || !/^https:\/\//.test(event.url || '') || event.verified !== true ||
       knownAt === null || publishedAt === null || knownAt > asOf || publishedAt > knownAt || asOf - publishedAt > 30 * 86400000) continue;
     valid.push({ id: text(event.id), source: text(event.source), url: event.url.slice(0, 1000),
@@ -216,9 +217,9 @@ function publicEvents(events, asOf) {
 }
 function independentRisks(facts, asOf) {
   if (!Array.isArray(facts) || facts.length > 100) throw TypeError('独立风险事实列表无效');
-  return facts.filter(fact => fact && fact.triggered === true && (stamp(fact.knownAt ?? fact.availableAt) === null || stamp(fact.knownAt ?? fact.availableAt) <= asOf))
+  return facts.filter(fact => fact && fact.triggered === true && (latestEvidenceTime(fact, stamp) === null || latestEvidenceTime(fact, stamp) <= asOf))
     .map(fact => ({ id: text(fact.id) || 'existing-risk', description: text(fact.description ?? fact.label ?? fact.reason) || '原风险系统已触发风险',
-      knownAt: stamp(fact.knownAt ?? fact.availableAt), triggered: true, priority: 'independent-risk-first' }))
+      knownAt: latestEvidenceTime(fact, stamp), triggered: true, priority: 'independent-risk-first' }))
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 

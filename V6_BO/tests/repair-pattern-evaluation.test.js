@@ -442,3 +442,25 @@ test('unknown final-test decisions are explicitly reported as not ready',()=>{
   const r=run(f,[s]);assert.equal(r.missingReadiness.incompleteFinalTestDecisions,true);
   assert.equal(r.status,'unverified');assert.equal(r.effectVerified,false);
 });
+
+test('evaluation requires both availability aliases and completed bars for features and future labels',()=>{
+  const f=fixture(),i=30,d=f.dates[i];
+  for(const patch of [{availableAt:at(d)+1},{availableAt:'invalid-clock'},{complete:false}]){
+    const item=input(f,i);Object.assign(item.rows[10],patch);
+    assert.equal(scan(f,i,[item]).records[0].selected,null);
+  }
+  const frozen=scan(f,i);
+  f.bars[33].availableAt=f.asOf+1;
+  assert.equal(run(f,[frozen]).rows[0].labelStatus,'unknown');
+  delete f.bars[33].availableAt;f.bars[33].complete=false;
+  assert.equal(run(f,[frozen]).rows[0].labelStatus,'unknown');
+});
+
+test('later declared original-strategy, regime and ablation evidence cannot enter matched comparisons',()=>{
+  const f=withAblation(fixture()),i=30,item=baseline(input(f,i));
+  item.originalStrategy.knownAt=at(f.dates[31]);item.marketContext.knownAt=at(f.dates[31]);
+  item.ablationBaseline.knownAt=at(f.dates[31]);
+  const frozen=scan(f,i,[item]),record=frozen.records[0];
+  assert.equal(record.originalSelected,null);assert.equal(record.regime,'unknown');assert.equal(record.ablationBaselineSelected,null);
+  assert.equal(run(f,[frozen]).byHorizon[5].pairedAblation.train.pairedSamples,0);
+});

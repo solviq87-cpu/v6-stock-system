@@ -1,4 +1,5 @@
 'use strict';
+const {latestEvidenceTime}=require('../strategy/repair-evidence-time');
 // Research snapshots use the existing private, locked hash-chain store. Nothing
 // in this adapter owns a position, changes a stop, or delivers a message.
 const fs = require('node:fs');
@@ -25,10 +26,13 @@ function repairInputFromCachedBars({stock, rows, readMeta, now, previousSignal =
   let tradeDates;
   try { tradeDates = require('../../config/research-calendar-2026.json').sessions.filter(session => session.open).map(session => session.date); }
   catch { /* An unavailable calendar stays unknown; never infer weekdays. */ }
+  let invalidAvailability = false;
   const adapted = (Array.isArray(rows) ? rows : []).map(row => {
-    const clocks = [row.availableAt, row.knownAt, usableReceipt ? observedAt : null].filter(validClock);
-    const knownAt = clocks.length && usableReceipt ? Math.max(...clocks) : null;
-    const complete = usableReceipt && row.complete !== false &&
+    const explicit = row.knownAt != null || row.availableAt != null;
+    const rowAt = latestEvidenceTime(row, value => validClock(value) ? value : null, observedAt);
+    if (explicit && rowAt === null) invalidAvailability = true;
+    const knownAt = usableReceipt && rowAt !== null ? Math.max(rowAt, observedAt) : null;
+    const complete = usableReceipt && knownAt !== null && row.complete !== false &&
       assessDailyBarFinality(row.date, {observedAt, now}).usable;
     return {...row, knownAt, availableAt: knownAt, complete,
       // Tencent's legacy daily adapter estimates amount as volume * close.
@@ -45,8 +49,10 @@ function repairInputFromCachedBars({stock, rows, readMeta, now, previousSignal =
       ? snapshot.sharesPerLot : null,
     tradeDates, currentPrice: stock?.price, currentPriceAt: stock?.quoteAt,
     currentPriceBasis: stock?.priceBasis || 'unadjusted',
-    availabilityIssues: readMeta?.cacheLayer === 'held-after-source-failure'
-      ? ['本轮历史行情回源失败，旧档案不能当作已经完成的最新核验'] : [],
+    availabilityIssues: [
+      ...(readMeta?.cacheLayer === 'held-after-source-failure' ? ['本轮历史行情回源失败，旧档案不能当作已经完成的最新核验'] : []),
+      ...(invalidAvailability ? ['历史K线显式可得时点无效'] : [])
+    ],
     previousSignal, riskFacts,
     suspended: stock?.suspended === true, limitUp: stock?.limitUp === true,
     limitDown: stock?.limitDown === true};

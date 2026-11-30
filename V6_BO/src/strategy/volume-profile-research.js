@@ -1,4 +1,5 @@
 'use strict';
+const {latestEvidenceTime}=require('./repair-evidence-time');
 // A is historical traded-volume allocation. B is a separate, explicit random
 // turnover model. Neither observes shareholder accounts, intentions or true cost.
 const crypto=require('node:crypto');
@@ -8,7 +9,7 @@ const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const stamp=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
 const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
 const text=v=>typeof v==='string'&&v.trim().length>0&&v.length<=200;
-const knownAt=b=>b?.knownAt??b?.availableAt;
+const knownAt=b=>latestEvidenceTime(b,v=>stamp(v)?v:null);
 const closeAt=d=>Date.parse(d+'T15:00:00+08:00');
 const openAt=d=>Date.parse(d+'T09:30:00+08:00');
 const digest=v=>crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
@@ -79,8 +80,8 @@ function holdingModel(rows,allocations,input,edges,referencePrice){
   if(!Array.isArray(input.freeFloatHistory)||input.freeFloatHistory.length<1||input.freeFloatHistory.length>1000)
     return unavailable('missing-historical-free-float');
   const history=input.freeFloatHistory.filter(r=>r && (r.code==null||r.code===input.code) && (!date(r.date??r.effectiveDate) ||
-    (r.date??r.effectiveDate)<=rows.at(-1).date && (!stamp(r.knownAt)||r.knownAt<=input.asOf)))
-    .map(r=>({...r,date:r.date??r.effectiveDate}));
+    (r.date??r.effectiveDate)<=rows.at(-1).date && (knownAt(r)===null||knownAt(r)<=input.asOf)))
+    .map(r=>({...r,date:r.date??r.effectiveDate,knownAt:knownAt(r)}));
   if(!history.length)return unavailable('missing-historical-free-float');
   if(history.some((r,i)=>!r||!date(r.date)||i&&r.date<=history[i-1].date||!Number.isSafeInteger(r.floatShares)||r.floatShares<=0||
       r.floatSharesUnit!=null&&r.floatSharesUnit!=='shares'||

@@ -127,3 +127,14 @@ test('holding-cost assumptions cannot use another security or invalid share unit
     assert.equal(result.B.actualCost,false);
   }
 });
+
+test('a later receipt alias or invalid clock cannot authorize a historical volume profile or cost denominator',()=>{
+  for(const availableAt of [fixture().asOf+1,'invalid-clock']){
+    const f=fixture();f.rows[1].availableAt=availableAt;
+    assert.equal(P.buildVolumeProfile(f).status,'insufficient-evidence');
+    const g=fixture();g.freeFloatHistory[0].availableAt=availableAt;
+    const result=P.buildVolumeProfile(g);
+    assert.equal(result.A.status,'approximation-only');
+    assert.equal(result.B.status,'unavailable');
+  }
+});

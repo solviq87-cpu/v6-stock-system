@@ -480,3 +480,14 @@ test('an old notification cannot revive when identical research content recovers
   assert.equal(newNotice.beforeReview().ok, false);
   assert.equal(scopes.every(flag => flag === false), true);
 });
+
+test('cached history adapter cannot silently replace an invalid explicit evidence clock with the batch receipt',()=>{
+  const rows=bars(),now=at(sessions[59]),stock={code:'600000',name:'隔离研究'};
+  rows[50].availableAt='invalid-clock';
+  const input=Runtime.repairInputFromCachedBars({stock,rows,now,
+    readMeta:{snapshot:{source:'em',adjust:'qfq',receivedAt:now}}});
+  assert.equal(input.rows[50].knownAt,null);
+  assert.equal(input.rows[50].complete,false);
+  assert.ok(input.availabilityIssues.includes('历史K线显式可得时点无效'));
+  assert.equal(signal(input.rows,input).eligibleForPlanReview,false);
+});

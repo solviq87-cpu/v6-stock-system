@@ -1,4 +1,5 @@
 'use strict';
+const {latestEvidenceTime}=require('./repair-evidence-time');
 
 // Bounded OHLCV arithmetic, not order flow or investor positions. The same
 // price/volume history is ONE evidence family even when several transforms agree.
@@ -58,7 +59,7 @@ function causalRows(input) {
   let fatal = false;
   for (const row of input.rows) {
     if (!row || !isAShareCalendarDate(row.date)) { fatal = true; missing.push('invalid-original-date'); continue; }
-    const knownAt = stamp(row.knownAt ?? row.availableAt ?? input.observedAt), closed = closeAt(row.date);
+    const knownAt = latestEvidenceTime(row, stamp, input.observedAt), closed = closeAt(row.date);
     if (closed > input.asOf || row.complete === false || knownAt !== null && knownAt > input.asOf) {
       if (closed <= input.asOf) skipped.push(row.date);
       continue;
@@ -174,10 +175,12 @@ function turnover20(rows, input) {
   const values = [];
   for (const row of rows.slice(-20)) {
     if (!finite(row.volume) || row.incomparable) return unknown('missing-or-incomparable-volume');
-    const available = history.filter(record => record && isAShareCalendarDate(record.effectiveDate) && record.effectiveDate <= row.date &&
-      (record.code == null || record.code === input.code) &&
-      stamp(record.knownAt) !== null && stamp(record.knownAt) <= closeAt(row.date));
-    available.sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate) || stamp(b.knownAt) - stamp(a.knownAt));
+    const applicable = history.filter(record => record && isAShareCalendarDate(record.effectiveDate) && record.effectiveDate <= row.date &&
+      (record.code == null || record.code === input.code));
+    if (applicable.some(record => latestEvidenceTime(record, stamp) === null))
+      return unknown('missing-or-conflicting-historical-free-float');
+    const available = applicable.filter(record => latestEvidenceTime(record, stamp) <= closeAt(row.date));
+    available.sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate) || latestEvidenceTime(b, stamp) - latestEvidenceTime(a, stamp));
     const latest = available[0];
     // A malformed newer denominator cannot silently resurrect an older value.
     // Check every equally recent record, not only the first two array entries.
@@ -185,7 +188,7 @@ function turnover20(rows, input) {
       Number.isSafeInteger(record.floatShares) && record.floatShares > 0 &&
       (record.floatSharesUnit == null || record.floatSharesUnit === 'shares') && record.verified !== false;
     if (!latest || !valid(latest) || available.some(record => record.effectiveDate === latest.effectiveDate &&
-      stamp(record.knownAt) === stamp(latest.knownAt) && (!valid(record) || record.floatShares !== latest.floatShares)))
+      latestEvidenceTime(record, stamp) === latestEvidenceTime(latest, stamp) && (!valid(record) || record.floatShares !== latest.floatShares)))
       return unknown('missing-or-conflicting-historical-free-float');
     values.push(100 * row.volume / latest.floatShares);
   }
@@ -195,7 +198,7 @@ function turnover20(rows, input) {
 
 function sameTimeKey(checkpoint) {
   const at = stamp(checkpoint?.at ?? checkpoint?.cutoffAt);
-  if (at === null) return null;
+  if (at === null || checkpoint?.at != null && checkpoint?.cutoffAt != null && stamp(checkpoint.cutoffAt) !== at) return null;
   const shifted = new Date(at + 8 * 3600000), minute = shifted.getUTCHours() * 60 + shifted.getUTCMinutes();
   if (shifted.getUTCSeconds() !== 0 || shifted.getUTCMilliseconds() !== 0) return null;
   // The comparison excludes opening/closing auctions and lunch. No volume is
@@ -207,12 +210,12 @@ function sameTimeKey(checkpoint) {
 function sameTimeVolume(input) {
   const current = input.intraday, references = input.referenceSessions;
   if (!current || !Array.isArray(references) || references.length > 120) return unknown('missing-same-time-history', { baselineSessions: 0 });
-  if (!Array.isArray(input.tradeDates) || !input.tradeDates.length || input.tradeDates.some((date, i) =>
+  if (!Array.isArray(input.tradeDates) || !input.tradeDates.length || input.tradeDates.length > 10000 || input.tradeDates.some((date, i) =>
     !isAShareCalendarDate(date) || i && date <= input.tradeDates[i - 1])) return unknown('missing-explicit-trading-calendar', { baselineSessions: 0 });
   const tradingDays = new Set(input.tradeDates);
-  const key = sameTimeKey(current), scale = multiplier(current), knownAt = stamp(current.knownAt ?? current.availableAt);
+  const key = sameTimeKey(current), scale = multiplier(current), knownAt = latestEvidenceTime(current, stamp);
   function usable(row, info) {
-    const known = stamp(row?.knownAt ?? row?.availableAt), factor = multiplier(row);
+    const known = latestEvidenceTime(row, stamp), factor = multiplier(row);
     return info && tradingDays.has(info.date) && row.date === info.date && row.code === input.code && row.source === input.source && row.priceBasis === input.priceBasis &&
       known !== null && known >= info.at && known <= input.asOf && row.complete === true && row.coverageComplete === true &&
       row.auctionExcluded === true && row.continuous === true && row.completedMinutes === info.completedMinutes &&

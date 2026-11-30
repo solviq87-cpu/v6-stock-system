@@ -304,3 +304,20 @@ test('latest malformed or tied conflicting capital denominators do not fall back
   assert.equal(evaluate(undefined,{freeFloatHistory:[base,{...base},{...base,floatShares:200000000}]}).metrics.turnover20.status,'unknown');
   assert.equal(evaluate(undefined,{freeFloatHistory:[{...base,code:'600001'}]}).metrics.turnover20.status,'unknown');
 });
+
+test('daily, minute and capital evidence honor the later receipt alias and reject malformed clocks',()=>{
+  const rows=baseline(),asOf=rows.at(-1).knownAt+60000;
+  for(const availableAt of [asOf+1,'invalid-clock']){
+    rows[55].availableAt=availableAt;
+    assert.equal(evaluate(rows,{asOf}).status,'insufficient_evidence');
+  }
+  const current=checkpoint(70);
+  for(const patch of [{availableAt:current.knownAt+60000},{availableAt:'invalid-clock'},{cutoffAt:current.at+60000}]){
+    assert.equal(intraday({intraday:{...current,...patch},asOf:current.knownAt+5000}).metrics.sameTime.status,'unknown');
+  }
+  const refs=[65,66,67,68,69].map(i=>checkpoint(i));
+  refs[0].availableAt=current.knownAt+60000;
+  assert.equal(intraday({referenceSessions:refs,asOf:current.knownAt+5000}).metrics.sameTime.status,'unknown');
+  const cap={effectiveDate:dates[0],source:'issuer',floatShares:100000000,knownAt:Date.parse(dates[0]+'T08:00:00+08:00'),availableAt:asOf+1};
+  assert.equal(evaluate(undefined,{freeFloatHistory:[cap]}).metrics.turnover20.value,null);
+});
