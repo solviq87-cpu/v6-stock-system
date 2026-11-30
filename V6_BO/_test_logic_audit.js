@@ -89,6 +89,8 @@ console.log('\n【③ guard 防重入】');
   // 只有【async 函数】才需要 await：computeBreadth 这类同步函数放进来会误报。
   // 从源码里抽出所有 async 函数名，再逐个检查它们在 guard 回调里有没有被 await。
   const asyncFns = [...SRC.matchAll(/async function ([A-Za-z_$][\w$]*)/g)].map(m => m[1]);
+  // 共享全A入口直接返回原采集运行器的Promise，不能因去掉async语法就漏查它的等待义务。
+  if (/function refreshAllStocks\(/.test(SRC) && !asyncFns.includes('refreshAllStocks')) asyncFns.push('refreshAllStocks');
   ok('源码里能抽出 async 函数清单（用于判定）', asyncFns.length > 5, String(asyncFns.length));
   const heavyRe = new RegExp('\\b(' + asyncFns.join('|') + ')\\s*\\(');
   const calls = [...SRC.matchAll(/guard\('([a-zA-Z0-9_-]+)',\s*async \(\) => \{([^]*?)\}\)/g)];
@@ -101,7 +103,9 @@ console.log('\n【③ guard 防重入】');
       const lines = body.split('\n');
       for (const l of lines) {
         const mm = l.match(heavy);
-        if (mm && !/await\s+$/.test(l.slice(0, mm.index)) && !l.includes('await ' + mm[1])) {
+        // 原异步入口现可由对象工厂返回；await foo().tick() 仍受等待，foo().tick() 则必须报错。
+        const awaited = mm && /\bawait\s+(?:[\w$]+\s*(?:\([^{};]*\))?\s*\.\s*)*$/.test(l.slice(0, mm.index));
+        if (mm && !awaited) {
           noAwait.push(c[1] + ': ' + mm[1]);
         }
       }
@@ -117,11 +121,16 @@ console.log('\n【④ 每日新闻先发后标记】');
   ok('每日汇总块可定位', !!m);
   if (m) {
     const seg = m[0];
-    const iPush = seg.indexOf('pushWecom(buildNewsDigest');
+    const iPush = seg.indexOf('pushNewsDigest(');
     const iMark = seg.indexOf('digestSentDate = ds');
-    ok('pushWecom 在 digestSentDate 标记之前', iPush >= 0 && iMark > iPush,
+    const producer = SRC.match(/function pushNewsDigest\([^]*?\n}/)?.[0] || '';
+    const sends = [...producer.matchAll(/return pushWecom\(([^;\n]*)\);/g)];
+    ok('原新闻摘要未拒绝后才标记日锁，保留当前私密出队复核', iPush >= 0 && iMark > iPush &&
+      /if\(pushNewsDigest\(\[dsLabel\(\)\], digestLabel\(\), 5\)!==false\)digestSentDate = ds;/.test(seg) &&
+      sends.length === 2 && sends.every(call => /text,force,\{private:true,beforeSend\}/.test(call[1])) &&
+      /createNewsDigestGuard\(/.test(producer) && /if\(!checked\.ok\)return stop\(checked\.why\)/.test(producer),
       `push@${iPush} mark@${iMark}`);
-    ok('整体包在 try 里（失败保留重试机会）', /try \{[\s\S]*pushWecom\(buildNewsDigest/.test(seg));
+    ok('整体包在 try 里（失败保留重试机会）', /try \{[\s\S]*pushNewsDigest\(/.test(seg));
   }
 }
 
@@ -200,10 +209,15 @@ console.log('\n【⑨ 安全：本机判定不得信任请求头】');
 console.log('\n【⑩ 凭据不落源码】');
 ok('源码里没有硬编码的完整手机号', !/17\d{9}/.test(SRC));
 ok('手机号改由环境变量/config 取', /const boundPhoneOf = \(\) =>/.test(SRC));
-// ⛔ 2026-10-28 改钉：登录授权码现在带 { private: true, mustDeliver: true }
-//    （mustDeliver 是 10-28 定的「私密不通才允许退回」白名单，只给验证码/授权码这类过时就废的用），
-//    原来钉死 `{ private: true }` 精确收尾会假红。
-ok('登录授权码推送带 private 标志', /登录授权码[\s\S]{0,200}?\{[^}]*private: true[^}]*\}/.test(SRC));
+// 验证码已迁入独立安全队列；核对真实私密通道绑定，不再按已退役的正文及普通推送选项找锚点。
+{
+  const queue = SRC.match(/function feishuSecurityQueue\(\)[^]*?\n}/)?.[0] || '';
+  const sender = SRC.match(/function pushVerifyCode\([^]*?\n}/)?.[0] || '';
+  ok('验证码使用原独立私密安全队列，缺通道拒绝且不走普通发送',
+    /createFeishuSecurityQueue\(/.test(queue) && /channel:\(\)=>feishuChannel\('private'\)/.test(queue) &&
+    /transportScheduler:feishuTransportScheduler/.test(queue) && /if \(!feishuSecReady\(\)\) \{[^]*?return false;/.test(sender) &&
+    /return feishuSecurityQueue\(\)\.send\(/.test(sender) && !/\b(?:pushWecom|pushAll|feishuSend)\(/.test(sender));
+}
 ok('凭证类消息纳入免配额', /MSG_FREE_RE = [^\n]*登录授权码/.test(SRC));
 
 console.log('\n【⑪ 日上限必须在占配额之前】');
