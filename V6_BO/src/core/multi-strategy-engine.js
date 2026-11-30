@@ -18,7 +18,7 @@ function scoreStrategy(snapshot, strategy, regimeWeights) {
     adjusted:+clamp(normalized*multiplier).toFixed(2)};
 }
 
-function evaluateMultiStrategy({snapshot={},market={},strategies=[]}={}) {
+function evaluateMultiStrategy({snapshot={},market={},strategies=[],researchContext,rawSnapshot}={}) {
   const regime=classifyMarket(market);
   const results=strategies
     .filter(s=>s&&Array.isArray(s.rules))
@@ -36,7 +36,8 @@ function evaluateMultiStrategy({snapshot={},market={},strategies=[]}={}) {
     pass:winners.length>0 && finalScore>=45,
     strategies:results.sort((a,b)=>b.adjusted-a.adjusted),
     topDrivers:winners.slice(0,3).map(r=>({strategy:r.name,score:r.adjusted,hits:r.hits.slice(0,4)})),
-    riskPenalty:+riskPenalty.toFixed(2)
+    riskPenalty:+riskPenalty.toFixed(2),
+    ...(researchContext===undefined?{}:{strategyResearch:require('./strategy-ensemble-research').compareStrategyEnsemble({raw:rawSnapshot,strategies,prepared:researchContext})})
   };
 }
 module.exports={evaluateMultiStrategy};

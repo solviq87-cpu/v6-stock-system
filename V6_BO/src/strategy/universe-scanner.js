@@ -7,9 +7,10 @@ const {linkIssuerEvents,buildIssuerLinkage,buildIssuerPools}=require('./issuer-e
 const {optionalResearchView}=require('../core/optional-research-view');
 const {evaluateLinkage,buildLinkagePools}=require('./market-sector-pattern-linkage');
 const {updateLifecycle}=require('./signal-pool-lifecycle');
-function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requireReal=false,previousStates=[]}={}){
+function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requireReal=false,previousStates=[],strategyResearch}={}){
  if(!Array.isArray(stocks))throw TypeError('stocks必须为数组');
  const seen=new Set(),items=[];
+ const researchContext=strategyResearch===undefined?undefined:require('../core/strategy-ensemble-research').prepareStrategyResearch(strategyResearch,now);
  // One bounded read of the optional CNINFO source, never a trusted sentiment feed.
  // Missing optional data must never break legacy scanning or test-only deployments.
  let optional={status:'unconfigured',announcements:[]};
@@ -24,7 +25,7 @@ function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requir
   if(!symbol){quality.errors.push('股票代码缺失');quality.usable=false;}
   if(seen.has(symbol)){quality.errors.push('重复股票代码');quality.usable=false;}
   seen.add(symbol);
-  const evaluated=quality.usable?evaluateCandidate({stock,market,factorOptions:{requireLiquidityEvidence:requireReal}}):null;
+  const evaluated=quality.usable?evaluateCandidate({stock,market,researchContext,factorOptions:{requireLiquidityEvidence:requireReal}}):null;
   const ladder=quality.usable?classifyLimitLadder(stock):null;
   const tradable=!!(evaluated&&evaluated.pass&&!stock.isST&&!stock.suspended&&stock.tradable!==false&&quality.fresh);
   const patterns=quality.usable?detectPatterns(stock):null;
@@ -40,7 +41,7 @@ function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requir
   items.push({patterns,patternDate:Array.isArray(stock.bars)?stock.bars.at(-1)?.date:null,blockedBySafety,issuerEvidence,issuerLinkage,linkageResearch,symbol,name:stock.name||'',quality,tradable,score:evaluated?evaluated.finalScore:null,
    strategy:evaluated?{version:evaluated.strategyVersion,configHash:evaluated.strategyConfigHash,
     pass:evaluated.pass,regime:evaluated.regime,legacyScore:evaluated.legacyScore,topDrivers:evaluated.topDrivers,
-    extendedFactors:evaluated.extendedFactors,playbookAnalysis:evaluated.playbookAnalysis,riskFilter:evaluated.riskFilter}:null,
+    extendedFactors:evaluated.extendedFactors,playbookAnalysis:evaluated.playbookAnalysis,riskFilter:evaluated.riskFilter,...(evaluated.strategyResearch?{strategyResearch:evaluated.strategyResearch}:{})}:null,
    ladder:ladder?{eligible:ladder.eligible,reason:ladder.reason,stage:ladder.stage,next:ladder.next,streak:ladder.streak,score:ladder.score,warnings:ladder.warnings}:null});
  }
  attachRps(stocks,items);

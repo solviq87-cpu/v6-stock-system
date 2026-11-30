@@ -1,0 +1,25 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {prepareStrategyResearch,compareStrategyEnsemble}=require('../src/core/strategy-ensemble-research');
+const {evaluateMultiStrategy}=require('../src/core/multi-strategy-engine');
+const at=Date.parse('2026-11-27T15:00:00+08:00'),date='2026-11-27',timing={asOf:at-1000,observedAt:at-500,knownAt:at-100};
+function market(defensive=false){
+ return {snapshot:{date,source:'declared-market',universeSize:5,...timing,stocks:Array.from({length:5},(_,i)=>({code:String(600001+i),pctChange:defensive?-2:2,vendorQuoteAt:at-1000}))},
+ scores:{...timing,indexTrendScore:defensive?30:90,marketVolumeScore:90,riskScore:defensive?90:10,volatilityScore:defensive?80:30,sentimentScore:90},scoreDate:date,scoreSource:'declared-index'};
+}
+const raw={riskScore:10,trendScore:80,momentumScore:80};
+const rule=field=>({field,op:'>=',value:60,weight:20});
+const strategies=[{name:'trend',family:'trend',minScore:25,rules:[rule('trendScore')]},{name:'momentum',family:'momentum',minScore:25,rules:[rule('momentumScore')]}];
+const run=(prepared,stock=raw,pack=strategies)=>compareStrategyEnsemble({prepared,raw:stock,strategies:pack});
+test('offensive and defensive regimes',()=>{const a=run(prepareStrategyResearch(market(),at)),b=run(prepareStrategyResearch(market(true),at));assert.equal(a.regime,'risk_on');assert.equal(b.regime,'risk_off');assert.ok(a.dynamic.score>a.fixed.score);assert.ok(b.dynamic.score<b.fixed.score);assert.equal(a.fixed.score,b.fixed.score);assert.equal(a.canTrade,false);});
+test('duplicate factor discount',()=>{const a=run(prepareStrategyResearch(market(),at));const b=run(prepareStrategyResearch(market(),at),raw,[strategies[0],{...strategies[1],rules:[rule('trendScore')]}]);assert.deepEqual(b.overlapFields,['trendScore']);assert.ok(b.fixed.score<a.fixed.score);assert.equal(b.strategies[0].novelty,.5);});
+test('zero caps pause without redistribution',()=>{const x=market();x.familyCaps={trend:0,momentum:0};const a=run(prepareStrategyResearch(x,at));assert.equal(a.fixed.score,0);assert.equal(a.dynamic.pass,false);assert.ok(a.strategies.every(r=>r.status==='paused'));});
+test('cap recovery is isolated',()=>{const x=market();x.familyCaps={trend:.25};const a=run(prepareStrategyResearch(x,at));x.familyCaps.trend=1;const b=run(prepareStrategyResearch(x,at));assert.ok(a.fixed.score<b.fixed.score);assert.equal(a.strategies[0].status,'downweighted');});
+test('missing or conflicting direct risk abstains',()=>{const p=prepareStrategyResearch(market(),at);assert.equal(run(p,{trendScore:80}).status,'unknown');assert.equal(run(p,{...raw,'风险评分':90}).status,'unknown');});
+test('missing fields are not imputed',()=>{const a=run(prepareStrategyResearch(market(),at),{riskScore:10,trendScore:80});assert.equal(a.strategies[1].status,'missing-direct-fields');assert.equal(a.strategies[1].fixed,0);});
+test('stale original source clock',()=>{const x=market();x.snapshot.sourceTimestamp=at-1200001;assert.equal(prepareStrategyResearch(x,at).status,'unknown');});
+test('stale and duplicate quote coverage',()=>{const x=market();x.snapshot.stocks[0].vendorQuoteAt=at-1200001;x.snapshot.stocks[1].code=x.snapshot.stocks[2].code;assert.equal(prepareStrategyResearch(x,at).status,'unknown');});
+test('future or missing knowledge',()=>{const x=market();x.scores.knownAt=at+1;assert.equal(prepareStrategyResearch(x,at).status,'unknown');const y=market();delete y.scores.knownAt;assert.equal(prepareStrategyResearch(y,at).status,'unknown');});
+test('fabricated context and invalid cap',()=>{const x=market();x.familyCaps={trend:1.1};assert.equal(prepareStrategyResearch(x,at).status,'unknown');assert.equal(run({status:'declared-aligned-unverified',weights:{trend:100}}).status,'unknown');});
+test('unchanged original ensemble',()=>{const before=JSON.stringify({raw,strategies});const original=evaluateMultiStrategy({snapshot:raw,strategies});const {strategyResearch,...legacy}=evaluateMultiStrategy({snapshot:raw,strategies,rawSnapshot:raw,researchContext:prepareStrategyResearch(market(),at)});assert.deepEqual(legacy,original);assert.equal(strategyResearch.status,'research-comparison');assert.equal(JSON.stringify({raw,strategies}),before);});
+test('negative rules preserved; duplicate rules fail closed',()=>{const p=prepareStrategyResearch(market(),at);const pack=[{...strategies[0],rules:[rule('trendScore'),{field:'riskScore',op:'>=',value:0,weight:-20}]}];assert.equal(run(p,raw,pack).fixed.score,0);assert.equal(run(p,raw,[{...strategies[0],rules:[rule('trendScore'),rule('trendScore')]}]).status,'unknown');});
