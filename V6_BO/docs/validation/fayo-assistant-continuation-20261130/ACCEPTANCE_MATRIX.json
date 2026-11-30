@@ -16,14 +16,14 @@
     "currentCandidate": {
       "sha": null,
       "nativeRegression": {
-        "status": "prior-bd95e279-local-frozen-source",
-        "tests": 9917,
-        "passed": 9913,
+        "status": "prior-6adb3736-exact-remote-source",
+        "tests": 9919,
+        "passed": 9919,
         "failed": 0,
-        "skipped": 4,
+        "skipped": 0,
         "cancelled": 0,
-        "evidence": "VALIDATION.json",
-        "sourceSha": "bd95e2799b92394898472e14c6aecd4a9daf7a08"
+        "sourceSha": "6adb3736107c0121cd4eae46e4b8d21030bcf6f0",
+        "evidence": "REMOTE_SECOND_RUN.json"
       },
       "staticChecks": {
         "status": "passed-local-frozen-source",
@@ -34,20 +34,24 @@
       },
       "remoteWorkflowRuns": [],
       "browser": {
-        "status": "pending-after-settings-fixture-repair",
-        "previousCandidate": "bd95e2799b92394898472e14c6aecd4a9daf7a08",
-        "previousConclusion": "failure-at-settings-before-assistant-and-kline",
-        "repairEvidence": "settings-fix.json",
-        "targetedHttp": {
-          "tests": 2,
-          "passed": 2,
-          "failed": 0
-        },
-        "productionRuntimeUnchanged": true
+        "status": "pending-after-kline-clock-fixture-repair",
+        "previousCandidate": "6adb3736107c0121cd4eae46e4b8d21030bcf6f0",
+        "previousConclusion": "settings-and-assistant-passed-full-workflow-failed-at-kline-manual-form",
+        "previousViewports": [
+          1440,
+          390
+        ],
+        "repairEvidence": [
+          "kline-clock-fix.md",
+          "history-ui-fix.json"
+        ],
+        "targetedHttp": "manual unavailable/0 rows before; available/1 row after; automatic research invariants preserved",
+        "productionRuntimeUnchanged": false,
+        "backendRuntimeUnchanged": true
       },
       "identity": "containing commit and draft PR head; source fingerprint binds frozen runtime and tests",
-      "sourceFingerprint": "860506faf7e1a203fec867e924883d443b9fd669892bd6af95d86e18d5d59c18",
-      "priorNativeSourceFingerprint": "d2ddfcd8539b1b02b9d5514399a8aba68ba21218ace1ba591664139ac2d45b43"
+      "sourceFingerprint": "99d1cc423763cb458bcfca7ab8a99b867e4173e4be4f56aa2d501102b4817318",
+      "priorNativeSourceFingerprint": "860506faf7e1a203fec867e924883d443b9fd669892bd6af95d86e18d5d59c18"
     },
     "historicalOnly": {
       "parentNative": {
@@ -79,17 +83,25 @@
         "mainCI": "12/12 successful",
         "native": "9917/9917, zero failure/skip",
         "browser": "settings fixture failure; see REMOTE_FIRST_RUN.json"
+      },
+      "secondRemoteCandidate": {
+        "sha": "6adb3736107c0121cd4eae46e4b8d21030bcf6f0",
+        "mainCI": "PR and push each 12/12 successful",
+        "native": "9919/9919, zero failure/cancellation/skip",
+        "browser": "settings and assistant 1440/390 passed in both; full workflow failed at kline manual form; see REMOTE_SECOND_RUN.json"
       }
     },
     "localBrowserReview": {
-      "scriptSha256": "f04d1a5c2afa660f50eb9724e75928cdca0ecd0d3a1e48da6d3117d7f62bb131",
+      "scriptSha256": "2893bf804733c13530ec969d5477671a8ad34da99c709a763803eff84b0c0f3d",
       "klineHttpPreflight": "passed",
       "klineSyntax": "passed",
       "browser": "blocked-by-environment-socket-EPERM",
       "newScreenshots": 0,
-      "originalBrowserAssertionsPreserved": true
+      "originalBrowserAssertionsPreserved": true,
+      "klineManualHttpPreflight": "passed",
+      "repairEvidence": "kline-body-comparison.json"
     },
-    "note": "最终候选在bd95e279上仅修设置浏览器隔离邮箱及新增两项真实HTTP回归；产品运行代码保持。原本地9917和首轮远端9917均明确绑定旧候选，最新全量/完整UI由草稿PR #641最终回执认证。"
+    "note": "当前在6adb3736上修K线隔离档案时钟与助理历史policy字段投影；后端运行代码和第一份规则保持，UI新增3反例修前0/3、修后相关32/32。历史6adb原生9919/9919及settings/assistant双端通过不替代新SHA完整门禁，最终结果由PR #641精确HEAD回执认证。"
   },
   "statusDefinitions": {
     "validated-component": "列明的组件范围已有隔离工程验证，不表示整项业务、真实规则或现场完成。",
@@ -1152,8 +1164,8 @@
       "name": "双端完整 UI 及业务联动",
       "engineering": {
         "status": "pending-exact-candidate",
-        "established": "原助理管理入口已接同一后台；父版助理1440/390历史通过。本轮K线隔离档案HTTP200复验，全部原断言与320/390/1366保留。",
-        "pending": "当前本机Chromium在启动阶段socket EPERM，未进入页面；新精确候选完整UI待原远端门禁。",
+        "established": "6adb3736两套settings与assistant1440/390真实浏览器通过，后续K线人工研究表单失败。隔离写档时钟已修，真实HTTP前置通过，原26断言及320/390/1366主体字节保留。 助理历史policy优先级/规则版本显示缺陷已修，新增3反例修前0/3，修后相关32/32。",
+        "pending": "新精确候选完整UI待原远端门禁；本机仍受socket EPERM限制，HTTP前置不替代浏览器。",
         "evidenceRefs": [
           "ui",
           "kline",
@@ -1179,8 +1191,8 @@
       "name": "全量回归测试",
       "engineering": {
         "status": "pending-exact-candidate",
-        "established": "首候选bd95e279本地9917项9913过/0败/4跳过，远端9917/9917无失败跳过、主CI12/12。设置邮箱修复新增两项真实HTTP反例0/2→2/2，产品运行代码不变。",
-        "pending": "最终新提交仍须取得自己的原全量与完整UI；不移用旧候选绿灯。",
+        "established": "6adb3736远端原生9919/9919无失败/取消/跳过，PR和push主CI各12/12成功；本候选追加K线隔离脚本与助理历史显示修复，相关UI/ledger32/32；后端发送代码不变。",
+        "pending": "新提交自己的全量和完整UI仍须取得；历史settings与K线失败分别保留。",
         "evidenceRefs": [
           "recovery",
           "ledger",

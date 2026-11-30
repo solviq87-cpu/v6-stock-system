@@ -101,9 +101,15 @@ export function assistantHistoryRows(snapshot){
   for(const row of [...rows(snapshot?.dispatch),...rows(snapshot?.history)]){
     const key=JSON.stringify([row.eventId,row.sequence,row.status,row.at]);
     if(seen.has(key))continue;seen.add(key);
+    // Durable records keep these fields under policy. Legacy top-level fields
+    // apply only when policy is absent, never to repair a missing/invalid value.
+    const policy=Object.hasOwn(row,'policy')?(object(row.policy)?row.policy:{}):row;
+    const priority=['P0','P1','P2','P3'].includes(policy.priority)?policy.priority:undefined;
+    const ruleVersion=typeof policy.ruleVersion==='string'&&policy.ruleVersion.length>0&&
+      policy.ruleVersion.length<=180&&!/[^a-zA-Z0-9_.:/-]/.test(policy.ruleVersion)?policy.ruleVersion:undefined;
     result.push({eventId:typeof row.eventId==='string'?row.eventId:null,reportKey:row.reportKey,
       sequence:row.sequence,at:row.at,status:row.status,reason:typeof row.reason==='string'?row.reason:null,
-      priority:row.priority,ruleVersion:row.ruleVersion,receiverConfirmed:false});
+      priority,ruleVersion,receiverConfirmed:false});
   }
   return result.sort((a,b)=>(Number.isSafeInteger(b.at)?b.at:0)-(Number.isSafeInteger(a.at)?a.at:0)).slice(0,100);
 }

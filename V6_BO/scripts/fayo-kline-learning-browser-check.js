@@ -8,7 +8,6 @@ const path = require('node:path');
 const os = require('node:os');
 const { chromium } = require('playwright');
 const { createFixture } = require('../tests/helpers/v6-studio-fixture');
-const W = require('../src/core/research-workspace');
 const { fixture } = require('../tests/helpers/research-workspace-fixtures');
 
 const dates = [];
@@ -33,7 +32,7 @@ const file = (name, contents) => ({ name, mimeType: 'text/csv', buffer: Buffer.f
 async function createLearningFixture() {
   // The learning tabs also read automatic research. That path consumes the
   // retained close-watch and stock-observation stores, not S.stocks or the
-  // workspace ledger seeded below. Supply its actual, explicitly synthetic
+  // workspace ledger. Supply its actual, explicitly synthetic
   // inputs before boot so late 422 responses cannot depend on viewport timing.
   const day = '2026-11-27', now = Date.parse(day + 'T18:00:00+08:00');
   const clockDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kline-browser-clock-'));
@@ -60,7 +59,10 @@ async function createLearningFixture() {
   const seed = `require('./src/core/stock-observation-store').retainStockObservation(
     path.join(__dirname,'data','stock-observations'),
     {stock:${JSON.stringify(stock)},observedAt:Date.now(),context:{fixtureOnly:true}});
-    fs.writeFileSync(path.join(__dirname,'data','market-recovery-public.json'),${JSON.stringify(JSON.stringify(watch))});\n`;
+    fs.writeFileSync(path.join(__dirname,'data','market-recovery-public.json'),${JSON.stringify(JSON.stringify(watch))});
+    require('./src/core/research-workspace').saveObservation(${JSON.stringify(fixture())},
+      {workspaceRoot:path.join(__dirname,'data','research-workspace')},
+      {requestId:'synthetic_kline_browser_source'});\n`;
   let f;
   try {
     f = await createFixture({ count: 1, clockFile, serverSource: source.replace(anchor, seed + anchor) });
@@ -74,6 +76,15 @@ async function createLearningFixture() {
     assert.equal(preflight.body.result.asOf, now);
     assert.equal(preflight.body.result.history, null, 'late synthetic receipt is not historical availability');
     assert.ok(preflight.body.result.stock.bars.every(bar => bar.knownAt === now));
+    // The manual tab reads the original workspace ledger. Seed it inside the
+    // same clocked backend: a parent-process receipt would be future evidence
+    // relative to this fixture and must remain rejected by the original store.
+    const manual = await f.request('/api/research/manual-loop');
+    assert.equal(manual.status, 200, 'manual research reads the isolated workspace');
+    assert.equal(manual.body.result.research.status, 'available');
+    assert.equal(manual.body.result.research.total, 1);
+    assert.equal(manual.body.result.research.rows[0].symbol, stock.symbol);
+    assert.equal(manual.body.result.research.rows[0].recordedAt, now);
     return f;
   } catch (error) {
     if (f) await f.close();
@@ -103,11 +114,10 @@ async function geometry(page, label) {
   try {
     if (process.argv.includes('--preflight-only')) {
       console.log(JSON.stringify({ status: 'passed-isolated-http-fixture', browserExecuted: false,
-        automaticResearchRead: true, syntheticInputs: true, productionReleased: false }));
+        automaticResearchRead: true, manualResearchRead: true,
+        syntheticInputs: true, productionReleased: false }));
       return;
     }
-    W.saveObservation(fixture(), { workspaceRoot: path.join(f.tmp, 'data', 'research-workspace') },
-      { requestId: 'synthetic_kline_browser_source' });
     browser = await chromium.launch({ headless: true,
       executablePath: process.env.V6_UI_BROWSER || '/usr/bin/chromium',
       args: ['--no-sandbox', '--disable-dev-shm-usage'] });

@@ -139,6 +139,60 @@ test('history uses only message metadata and never turns gateway acceptance into
   assert.equal(assistantStageLabel('revoked'),'已撤销');
 });
 
+test('history preserves the priority and rule version from the original durable policy contract',async()=>{
+  const {assistantHistoryRows}=await view;
+  const {createHash}=require('node:crypto');
+  const {normalizeAssistantDispatchPolicy}=require('../src/server/investment-assistant-runtime');
+  const {normalizeRecord}=require('../src/server/assistant-dispatch-index');
+  const at=Date.parse('2026-11-30T08:50:00+08:00'),day='2026-11-30';
+  const hash=value=>createHash('sha256').update(value).digest('hex');
+  const eventId=hash('investment-assistant:'+day+':premarket'),messageId=hash('isolated-ui-message');
+  const ruleVersion='sha256:'+hash('isolated-ui-rule'),expiresAt=at+60000;
+  const policy=normalizeAssistantDispatchPolicy({decision:'allow',ruleVersion,eventId,category:'B',priority:'P3',
+    expiresAt,privacy:'private',reasonCodes:[],sourceKind:'repository-rule-catalog',sourcePolicy:{
+      schemaVersion:1,messageId,category:'B01',priority:'P3',generatedAt:at,expiresAt,eventId,
+      eventVersion:1,phase:'first',severity:'info',privateChannel:true,sensitiveKind:'private',
+      bypassOrdinaryQuota:false,urgent:false,purpose:'report'},
+    deliveryScope:{schemaVersion:1,userId:'isolated-ui-user',accountId:null,eventVersion:1,change:'first'}},eventId,at);
+  const row=normalizeRecord({schemaVersion:1,eventId,messageId,reportKey:'premarket',day,createdAt:at,at,
+    expiresAt,sourceRefs:[],policy,gatewayAccepted:true,receiverConfirmed:false,sequence:3,
+    status:'gateway-accepted',reason:'gateway-accepted'});
+  assert.ok(row,'the fixture must satisfy the original durable record validator');
+  const before=JSON.stringify(row),result=assistantHistoryRows({dispatch:[row],history:[row]});
+  assert.equal(result.length,1);assert.equal(result[0].priority,'P3');assert.equal(result[0].ruleVersion,ruleVersion);
+  assert.equal(result[0].receiverConfirmed,false);assert.equal(result[0].policy,undefined);
+  assert.doesNotMatch(JSON.stringify(result),/isolated-ui-user|sourcePolicy|deliveryScope/);
+  assert.equal(JSON.stringify(row),before,'the UI must not rewrite stored approval metadata');
+});
+
+test('history uses stored policy metadata before legacy top-level fields and never fills an invalid policy',async()=>{
+  const {assistantHistoryRows}=await view;
+  const row={eventId:'a'.repeat(64),sequence:1,at:50,status:'queued',priority:'P0',ruleVersion:'legacy-v1'};
+  const projected=policy=>assistantHistoryRows({dispatch:[{...row,policy}]})[0];
+  const current=projected({priority:'P3',ruleVersion:'catalog-v2',privateText:'PRIVATE-SENTINEL'});
+  assert.equal(current.priority,'P3');assert.equal(current.ruleVersion,'catalog-v2');
+  assert.doesNotMatch(JSON.stringify(current),/PRIVATE-SENTINEL/);
+  for(const policy of [undefined,null,[],{},'invalid',{priority:'P9',ruleVersion:'invalid version'},
+    {priority:0,ruleVersion:'x'.repeat(181)},{priority:'P0\n',ruleVersion:'secret\nvalue'}]){
+    const result=projected(policy);
+    assert.equal(result.priority,undefined);assert.equal(result.ruleVersion,undefined);
+  }
+});
+
+test('history retains only bounded valid legacy metadata when no stored policy exists',async()=>{
+  const {assistantHistoryRows}=await view;
+  const row={eventId:'a'.repeat(64),sequence:1,at:50,status:'queued'};
+  const projected=fields=>assistantHistoryRows({dispatch:[{...row,...fields}]})[0];
+  const valid=projected({priority:'P1',ruleVersion:'legacy-v1'});
+  assert.equal(valid.priority,'P1');assert.equal(valid.ruleVersion,'legacy-v1');
+  for(const fields of [{},{priority:'P4',ruleVersion:'invalid version'},
+    {priority:1,ruleVersion:'x'.repeat(181)},{priority:'P0\n',ruleVersion:{secret:'PRIVATE-SENTINEL'}}]){
+    const result=projected(fields);
+    assert.equal(result.priority,undefined);assert.equal(result.ruleVersion,undefined);
+    assert.doesNotMatch(JSON.stringify(result),/PRIVATE-SENTINEL/);
+  }
+});
+
 test('a viewer cannot start any assistant settings or private preview request',async()=>{
   const {renderInvestmentAssistant}=await view;
   let calls=0;const denied={kind:'existing-private-view'};

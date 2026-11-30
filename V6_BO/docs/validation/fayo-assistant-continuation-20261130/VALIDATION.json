@@ -95,13 +95,14 @@
       "local": "blocked-by-execution-environment",
       "klineHttpPreflight": "passed",
       "report": "browser-review.json",
-      "remote": "pending-at-document-generation"
+      "remote": "second-candidate-settings-and-assistant-pass-full-ui-kline-failure; latest-repair-pending"
     }
   },
   "remoteValidation": {
-    "status": "pending-after-browser-fixture-repair",
+    "status": "pending-after-kline-clock-fixture-repair",
     "firstCandidateEvidence": "REMOTE_FIRST_RUN.json",
-    "authoritativeReceipts": "PR #641 final head, its original CI/UI runs and job logs; prior candidate results are retained separately."
+    "authoritativeReceipts": "PR #641 final head, its original CI/UI runs and job logs; prior candidate results are retained separately.",
+    "secondCandidateEvidence": "REMOTE_SECOND_RUN.json"
   },
   "openIntegrationItems": [
     "H01 current legitimate reservation continuation contract",
@@ -115,20 +116,24 @@
   "rollback": "Switch code only after preserving the current private configuration, account/order/ledger, research and notification records; never replace new records with an old volume.",
   "evidenceFiles": {
     "ACCEPTANCE_MATRIX.json": {
-      "bytes": 43444,
-      "sha256": "678a61a0ce1ab22db084fb119ff76d3c7a1f3fc2c9f6eb692253b08733f81cba"
+      "bytes": 44366,
+      "sha256": "dce7f7ec61aeb95967cba3071e2cd48c1d589a45fa72971ef203b7fb85751438"
     },
     "ACCEPTANCE_MATRIX.md": {
-      "bytes": 28682,
-      "sha256": "578b1acb6a77ec0e52d3cf4f1786bd0707de0cd58f8c770f574800a3868fe264"
+      "bytes": 29150,
+      "sha256": "742b946a6fd7d85c0db01881322badda0f7728d178d65d6827fd4f977c304d08"
     },
     "README.md": {
-      "bytes": 11129,
-      "sha256": "7005031ed778d0bf36f00b000414c40830fdc328f49932b5a8a247b66f5787a6"
+      "bytes": 13541,
+      "sha256": "89abbfaa6695c5c0640e5fb3e5be1df3af703436a931c66b2c256d96a625b64d"
     },
     "REMOTE_FIRST_RUN.json": {
       "bytes": 4293,
       "sha256": "2257e3b6c95e0eb7b71e01ea28974bdea681987f54baeda8b37879c02021c530"
+    },
+    "REMOTE_SECOND_RUN.json": {
+      "bytes": 5960,
+      "sha256": "07980d1c7594b89c11dfc12ace3915a6a2d1b71937c858c444b8e2166633611b"
     },
     "RULE_LEDGER.md": {
       "bytes": 7001,
@@ -166,13 +171,25 @@
       "bytes": 2806,
       "sha256": "cd82b416c05660b2d65023bdbdff0e1fba81030f60afda3e62a5c6653451db3a"
     },
+    "candidate2-browser.json": {
+      "bytes": 16014,
+      "sha256": "fa494b1a9edc0d8b76ee1901fe932ed9bfaad968b9f1dc95427fd4e944e95c84"
+    },
+    "candidate2-source.json.gz": {
+      "bytes": 180133,
+      "sha256": "166381e74b972e6d225d3a11764d83313000257c8ba3b5fc460964c8751fd2df"
+    },
+    "candidate3-static-check.log": {
+      "bytes": 2138,
+      "sha256": "35331636124d49c083c6dc129b4cd641b6209de4ebf556c9ca46575598308098"
+    },
     "chain-review-before-five.tap": {
       "bytes": 5306,
       "sha256": "33168689a52af21b5fe774bba606f3c7800462898149db84c57007bf179d1b91"
     },
     "current-source.json.gz": {
-      "bytes": 180133,
-      "sha256": "166381e74b972e6d225d3a11764d83313000257c8ba3b5fc460964c8751fd2df"
+      "bytes": 180134,
+      "sha256": "f67405156395a546901a73abd9d0193c9ba88c815e9822f7ad23559ab9bdf0d5"
     },
     "fixed-rules-chain-probe.json": {
       "bytes": 2146,
@@ -201,6 +218,34 @@
     "full-server-smoke.log": {
       "bytes": 200,
       "sha256": "34bdb20db658c23f0025fed165136ac2d975660f36a6593f292f4201f4660aa9"
+    },
+    "history-ui-after.tap": {
+      "bytes": 7410,
+      "sha256": "5039eed63e773f06dbd237816d7c65a3ca1c32bfffed71c24141b06c9eb3dbb1"
+    },
+    "history-ui-before.tap": {
+      "bytes": 2693,
+      "sha256": "91e211cfa43cf81d9f37ad69519d8241487bf3561b9c061ac8e03db204b191fb"
+    },
+    "history-ui-fix.json": {
+      "bytes": 1210,
+      "sha256": "0fd04b6f468432ee77140006160d091977488708a422d6f4871d462d744ce285"
+    },
+    "kline-body-comparison.json": {
+      "bytes": 523,
+      "sha256": "36a697b25bb24f2a2588fd844732cb41abe0c0eaa9c3d4e8b6164388843e338b"
+    },
+    "kline-clock-before-after.json": {
+      "bytes": 1217,
+      "sha256": "c7dd7863f0d8e05be426aa111142006aa3f74fa05e3f3afc7f5e8122d90fe2f8"
+    },
+    "kline-clock-fix.md": {
+      "bytes": 1886,
+      "sha256": "ad0161663896c8abad8129c020077a2caa46f5bb264960504ebba9e14e5acafc"
+    },
+    "kline-preflight-after.log": {
+      "bytes": 171,
+      "sha256": "d634e611c0d512cc7f43c892fa0346b7e38f1fc906513ba450b4a97183968e73"
     },
     "ledger-chain-targeted.tap": {
       "bytes": 19498,
@@ -237,6 +282,14 @@
     "remote-first-browser.log.gz": {
       "bytes": 22866,
       "sha256": "0967db6dd04f5f8f60cf92ed2290e0e2d9b97629a160335dfe47c6b845432d5d"
+    },
+    "remote-second-pr-browser.log.gz": {
+      "bytes": 23774,
+      "sha256": "cb1f99e0715066061018ee092f35d1149b1dbec770e355f6ac4d34c793d594f5"
+    },
+    "remote-second-push-browser.log.gz": {
+      "bytes": 23234,
+      "sha256": "c5f7f6b9cd4c7af257eb556569c33f3a83594e4288ffaffbbce4855ae4e57fe0"
     },
     "send-safety-review.json": {
       "bytes": 3432,
@@ -312,18 +365,29 @@
     }
   },
   "currentChange": {
-    "parent": "bd95e2799b92394898472e14c6aecd4a9daf7a08",
-    "productionRuntimeUnchanged": true,
-    "scope": "settings browser isolated raw provider plus two real HTTP regression cases and evidence",
+    "parent": "6adb3736107c0121cd4eae46e4b8d21030bcf6f0",
+    "productionRuntimeUnchanged": false,
+    "scope": "K-line isolated research clock and assistant history metadata projection; backend dispatch/rules and original browser assertions unchanged",
+    "evidence": [
+      "kline-clock-fix.md",
+      "history-ui-fix.json"
+    ],
     "targeted": {
-      "beforePass": 0,
-      "afterPass": 2,
-      "tests": 2,
-      "failed": 0,
-      "skipped": 0
+      "manualBefore": "unavailable/0 rows",
+      "manualAfter": "available/1 row",
+      "automatic": "200, canTrade:false, history:null, receipt time preserved",
+      "browserBody": "byte-identical",
+      "staticCheck": "passed",
+      "historyUI": {
+        "newCounterexamples": 3,
+        "beforePassed": 0,
+        "afterTests": 32,
+        "afterPassed": 32,
+        "failed": 0
+      }
     },
-    "evidence": "settings-fix.json",
-    "sourceFingerprint": "860506faf7e1a203fec867e924883d443b9fd669892bd6af95d86e18d5d59c18",
-    "sourceManifest": "current-source.json.gz"
+    "sourceFingerprint": "99d1cc423763cb458bcfca7ab8a99b867e4173e4be4f56aa2d501102b4817318",
+    "sourceManifest": "current-source.json.gz",
+    "backendRuntimeUnchanged": true
   }
 }
