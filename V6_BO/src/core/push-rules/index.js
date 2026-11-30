@@ -333,7 +333,10 @@ function evaluate(input, options) {
     let continued = false;
     // 只能由原发送器的本次闭包证明合法续审；输入中的布尔标记不能授权。
     // 保留完整台账，已受理、多个占位及其他消息均不能用此接口豁免。
-    if (sameVersion.length === 1 && sameVersion[0].messageId === m.id &&
+    const sameVersionRows = history.filter(row => row.eventId === m.eventId && row.eventVersion === m.eventVersion);
+    if (sameVersion.length === 1 && sameVersionRows.length === 1 && sameVersion[0].messageId === m.id &&
+        (sameVersion[0].accountId ?? null) === (c.accountId ?? null) &&
+        sameVersion[0].change === m.change &&
         ['queued', 'unknown'].includes(sameVersion[0].status) &&
         typeof options.verifyReservationContinuation === 'function') {
       try {

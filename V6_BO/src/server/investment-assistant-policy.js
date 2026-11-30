@@ -15,7 +15,7 @@ const CATALOG_RULE_FILES=Object.freeze(['../core/push-rules/index.js','../core/p
 // queued reservation. Pin that diagnostic to the exact reviewed runtime files,
 // not just a version string. A different catalog remains unverified until its
 // original contract has been reviewed; no status probe changes admission.
-const CONTINUATION_CATALOG_FINGERPRINT='e0074607c5cdd5a0a0284d6754559d17749eb00be1ca4b5b1610f64b52e91c14';
+const CONTINUATION_CATALOG_FINGERPRINT='c65e696f3a0036148e2c1704c32eb202a47ad0fb85459b6f382efe7b0e337e76';
 const DELIVERED_CATALOG_FINGERPRINT='4b35791b94fdc4e54b56b5c69bd7bc3b2123bfbc12f5bf02f331ab0f68b4ba1c';
 const time = value => Number.isSafeInteger(value) && value > 0 && value <= MAX_MARKET_INSTANT;
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
