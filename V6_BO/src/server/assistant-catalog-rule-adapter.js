@@ -4,6 +4,7 @@
 // not choose A/B/C rules or invent approved facts, strategy/risk reviews or TTLs.
 const {MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
 const {normalizeAssistantDeliveryScope}=require('./investment-assistant-runtime');
+const {SCOPE:scheduledHistoryScope}=require('./assistant-delivery-history');
 const time=value=>Number.isSafeInteger(value)&&value>0&&value<=MAX_MARKET_INSTANT;
 const code=value=>typeof value==='string'&&/^[a-zA-Z0-9_.:/-]{1,180}$/.test(value);
 const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
@@ -13,7 +14,7 @@ function synchronous(value){
 }
 function freeze(value){if(value&&typeof value==='object'){for(const item of Object.values(value))freeze(item);Object.freeze(value);}return value;}
 
-function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidence,timingPolicies}={}){
+function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidence,timingPolicies,readDeliveryHistory}={}){
   const {now,eventId,text,report,delivery}=context;
   const expiresAt=report?.expiresAt??event.expiresAt;
   const base={decision:'unknown',ruleVersion:current.ruleVersion,eventId,category:null,categoryCode:null,
@@ -38,6 +39,26 @@ function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidenc
       !Array.isArray(message.ruleIds)||message.ruleIds.length<1||message.ruleIds.length>100||
       input.context?.channel?.visibility!=='private'||message.purpose==='account_otp')
       return reject('RULE_EVENT_PAYLOAD_MISMATCH','deny');
+    // Production installs the original archive reader, independently of the
+    // event builder. An embedded history array cannot replace that source.
+    if(readDeliveryHistory!==undefined){
+      if(typeof readDeliveryHistory!=='function')return reject('RULE_DELIVERY_HISTORY_UNAVAILABLE');
+      if(message.eventVersion!==1||message.change!=='first')
+        return reject('RULE_SCHEDULED_HISTORY_SCOPE_UNSUPPORTED');
+      const history=readDeliveryHistory(event,{...context,eventId,now});
+      const start=Date.parse(report?.day+'T00:00:00+08:00');
+      if(!synchronous(history)||history.ok!==true||history.scope!==scheduledHistoryScope||
+        history.eventId!==eventId||history.reportDay!==report?.day||history.readAt!==now||
+        history.wholeHistoryComplete!==false||history.completeForRequestedRange!==true||
+        !time(start)||history.requestedRange?.fromAt!==start||
+        !time(history.requestedRange?.throughAt)||history.requestedRange.throughAt<start||
+        history.requestedRange.throughAt>now||history.coverage?.priorHistory!=='unknown'||
+        !time(history.coverage?.fromAt)||history.coverage.fromAt>start||
+        history.coverage.throughAt!==history.requestedRange.throughAt||
+        !Array.isArray(history.rows)||history.rows.length>10000)
+        return reject('RULE_DELIVERY_HISTORY_UNAVAILABLE');
+      input.context.previousDeliveries=structuredClone(history.rows);
+    }
     const policies=timingPolicies();
     if(!synchronous(policies))return reject('APPROVED_TIMING_POLICY_UNAVAILABLE');
     const policySnapshot=structuredClone(policies);

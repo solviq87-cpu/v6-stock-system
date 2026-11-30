@@ -270,6 +270,20 @@ function createInvestmentAssistantRuntime(deps){
           totals.duplicates++;
           result.reports.push({eventId,reportKey:report.key,status:'deduplicated',reason:'existing-message'});continue;
         }
+        // Only the original scheduler may prepare a durable coverage
+        // checkpoint. Preview is read-only; an old reservation is handled
+        // above even if the new capture range is unavailable.
+        if(deps.prepareHistory!==undefined){
+          let ready=false;
+          try{
+            const prepared=typeof deps.prepareHistory==='function'&&sameAuthority(initial,readAuthority())?
+              deps.prepareHistory(report,eventId,now()):false;
+            if(prepared&&typeof prepared.then==='function')Promise.resolve(prepared).catch(()=>{});
+            else ready=prepared===true;
+          }catch{}
+          if(!ready){totals.blocked++;result.reports.push({eventId,reportKey:report.key,status:'blocked',
+            reason:'rule-history-coverage-unavailable'});continue;}
+        }
         const candidate=await prepare(report,at);
         if(candidate.status!=='approved'){
           totals.blocked++;

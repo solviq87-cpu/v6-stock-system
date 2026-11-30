@@ -72,7 +72,7 @@ function reason(value, fallback) {
 }
 
 function createAssistantPolicyBridge({loadRules=loadRepositoryRules, config=()=>({}), deliveryReview,
-  buildRuleInput,resolveEvidence,timingPolicies}={}) {
+  buildRuleInput,resolveEvidence,timingPolicies,readDeliveryHistory}={}) {
   let pinned = null;
   function readiness(current,failureCode=null) {
     const missing=Object.entries({buildRuleInput,resolveEvidence,timingPolicies})
@@ -125,7 +125,8 @@ function createAssistantPolicyBridge({loadRules=loadRepositoryRules, config=()=>
       return {available:true,ruleVersion:current.ruleVersion,sourceKind:current.sourceKind || 'isolated-fixture',
         sourceFiles:(current.sourceFiles||RULE_FILES).slice(),fingerprint:current.fingerprint,
         ...(current.catalog?{contract:'rule-catalog-v1',ruleSetVersion:current.catalog.RULE_SET_VERSION,
-          evidenceAdapterReady:[buildRuleInput,resolveEvidence,timingPolicies].every(value=>typeof value==='function')}:{} ),
+          evidenceAdapterReady:[buildRuleInput,resolveEvidence,timingPolicies].every(value=>typeof value==='function'),
+          originalHistoryAdapterConnected:typeof readDeliveryHistory==='function'}:{} ),
         readiness:readiness(current)};
     } catch (error) {
       const failureCode=error?.code === 'ENOENT' || error?.code === 'MODULE_NOT_FOUND' ? 'RULE_MODULE_MISSING'
@@ -168,7 +169,7 @@ function createAssistantPolicyBridge({loadRules=loadRepositoryRules, config=()=>
       if (typeof delivery.text !== 'string' || delivery.text !== context.text)
         return answer('deny','ORIGINAL_DELIVERY_TEXT_CHANGED',version);
       if(current.catalog)return require('./assistant-catalog-rule-adapter').reviewCatalogRules(current,event,
-        {...context,eventId,now,delivery},{buildRuleInput,resolveEvidence,timingPolicies});
+        {...context,eventId,now,delivery},{buildRuleInput,resolveEvidence,timingPolicies,readDeliveryHistory});
       const prepared = current.admission.preparePushPolicy(context.text,options,delivery,now);
       if (!prepared || asynchronous(prepared)) return answer('unknown','RULE_RESULT_UNCLEAR',version);
       if (prepared.ok !== true) return answer(prepared.ok === false?'deny':'unknown',reason(prepared.reason,'RULE_PREPARATION_DENIED'),version);

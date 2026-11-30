@@ -158,3 +158,26 @@ test('catalog allow preserves original owner/account identity and cannot invent 
     assert.equal(denied.sourcePolicy,undefined);
   }
 });
+
+
+test('the production archive callback replaces builder history and rejects incomplete or asynchronous original coverage',()=>{
+  const f=fixture(),day='2026-11-30',start=Date.parse(day+'T00:00:00+08:00');
+  f.context.report={key:'premarket',day,dueAt:at,expiresAt:at+300000,dedupeKey:'investment-assistant:'+day+':premarket'};
+  const originalRow={messageId:'prior-message',eventId:'prior-event',eventVersion:1,userId:'isolated-user',status:'unknown',change:'first'};
+  const history={ok:true,scope:'assistant-scheduled-reports-v1',eventId,reportDay:day,readAt:at,
+    wholeHistoryComplete:false,completeForRequestedRange:true,coverage:{fromAt:start-1,throughAt:at,priorHistory:'unknown'},
+    requestedRange:{fromAt:start,throughAt:at},rows:[originalRow]};
+  f.input.context.previousDeliveries=[];
+  f.deps.readDeliveryHistory=()=>history;
+  assert.equal(f.review().decision,'allow');
+  assert.deepEqual(f.calls[0].input.context.previousDeliveries,[originalRow]);
+  assert.deepEqual(f.input.context.previousDeliveries,[],'original builder input remains unchanged');
+  for(const bad of [null,{...history,ok:false},{...history,completeForRequestedRange:false},{...history,wholeHistoryComplete:true},
+    {...history,readAt:at-1},{...history,eventId:'wrong'},{...history,requestedRange:{fromAt:start+1,throughAt:at}},
+    {...history,coverage:{...history.coverage,fromAt:start+1}},{...history,rows:null},Promise.resolve(history)]){
+    f.calls.length=0;f.deps.readDeliveryHistory=()=>bad;
+    assert.equal(f.review().decision,'unknown');assert.equal(f.calls.length,0);
+  }
+  f.deps.readDeliveryHistory=()=>{throw Error('private archive error');};
+  assert.equal(f.review().decision,'unknown');assert.equal(f.calls.length,0);
+});

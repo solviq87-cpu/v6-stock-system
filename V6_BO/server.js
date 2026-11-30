@@ -9402,6 +9402,38 @@ function readAssistantDeliveryArchive(range) {
     return { ok: false, reason: 'ASSISTANT_CAPTURE_STORAGE_UNAVAILABLE', scope: capture.SCOPE, wholeHistoryComplete: false };
   }
 }
+function readInvestmentAssistantRuleHistory(event, context) {
+  try {
+    const stored = storedAssistantDeliveryHistory();
+    return require('./src/server/assistant-delivery-history').readScheduledReportRuleHistory(stored.history,
+      { index: stored.index, report: context.report, eventId: event.eventId, now: context.now });
+  } catch { return { ok: false, reason: 'ASSISTANT_CAPTURE_STORAGE_UNAVAILABLE' }; }
+}
+function prepareInvestmentAssistantRuleHistory(report, eventId, at) {
+  if (isReplica()) return false;
+  let previous, candidate;
+  try {
+    const stored = storedAssistantDeliveryHistory();
+    previous = stored.history;
+    const now = Date.now();
+    if (!Number.isSafeInteger(at) || at <= 0 || now < at) return false;
+    candidate = require('./src/server/assistant-delivery-history').prepareScheduledRuleHistoryCheckpoint(previous,
+      { index: stored.index, report, eventId, now });
+    if (!candidate.ok) return false;
+    if (candidate.idempotent) return true;
+    // Preserve the original sole writer, original CAS/storage verification,
+    // atomic replacement and fsync/readback. No new file or second ledger.
+    _pushGovPersistence.assistantHistory = candidate.history;
+    if (savePushGov() === true && !_pushGovPersistence.assistantHistoryBlocked &&
+        _pushGovPersistence.document?.assistantHistory?.digest === candidate.history.digest &&
+        JSON.stringify(_pushGovPersistence.document?.assistantMessages) === JSON.stringify(candidate.index)) return true;
+  } catch {}
+  if (candidate?.ok && !candidate.idempotent) {
+    _pushGovPersistence.assistantHistory = previous;
+    _pushGovPersistence.assistantHistoryBlocked = 'assistant-capture-checkpoint-unconfirmed';
+  }
+  return false;
+}
 function assistantDeliveryArchiveStatus() {
   try {
     const { history } = storedAssistantDeliveryHistory();
@@ -12292,7 +12324,8 @@ function sharedDabanke(session,closedDay){
 let _investmentAssistantRuntime=null;
 let _investmentAssistantWeeklySource=null;
 const investmentAssistantPolicy=createAssistantPolicyBridge({
-  config:()=>S.config,deliveryReview:prepareRecommendationDelivery
+  config:()=>S.config,deliveryReview:prepareRecommendationDelivery,
+  readDeliveryHistory:readInvestmentAssistantRuleHistory
 });
 const investmentAssistantSendAuthority=require('./src/server/assistant-send-authority').createAssistantSendAuthority({
   review:reviewInvestmentAssistantEvent
@@ -12501,6 +12534,7 @@ function investmentAssistantRuntime() {
     },
     review:reviewInvestmentAssistantEvent,
     readLog:readAssistantDispatchLog,appendLog:appendInvestmentAssistantLog,
+    prepareHistory:prepareInvestmentAssistantRuleHistory,
     send:(text,options)=>{
       const onReceipt=receipt=>options.onReceipt({...receipt,status:receipt?.status||
         (receipt?.ok===true?'accepted':receipt?.ok===false&&typeof receipt.msg==='string'&&receipt.msg.trim()&&!sendResultUnknown(receipt.msg)?'rejected':'unknown')});
