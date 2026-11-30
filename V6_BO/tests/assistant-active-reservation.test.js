@@ -65,6 +65,7 @@ function runtimeFixture(){
       if(result.decision!=='allow')return {decision:'deny',eventId,reasonCodes:result.reasons.map(r=>r.code)};
       return {decision:'allow',eventId,ruleVersion:'sha256:'+hash(catalog.RULE_SET_VERSION),sourceKind:'repository-rule-catalog',
         category:'B',priority:'P3',expiresAt:at+59000,privacy:'private',reasonCodes:[],reviewDigest:catalog.payloadDigest(source.input),
+        ruleSetVersion:catalog.RULE_SET_VERSION,
         sourcePolicy:{schemaVersion:1,messageId,category:'B01',priority:'P3',generatedAt:at,expiresAt:at+59000,eventId,
           eventVersion:1,phase:'first',severity:'info',privateChannel:true,sensitiveKind:'private',bypassOrdinaryQuota:false,urgent:false,purpose:'report'},
         deliveryScope:{schemaVersion:1,userId:source.input.context.userId,accountId:source.input.context.accountId,eventVersion:1,change:'first'}};
@@ -105,7 +106,7 @@ test('restart, unknown outcome, authority change and expiry cannot revive an act
   }
 });
 test('a continuation proof must bind the current payload, account, identity, scope, clock and ledger stage',async()=>{
-  const patches=[{schemaVersion:2},{messageId:hash('other-message')},{eventId:hash('other-event')},
+  const patches=[{schemaVersion:2},{ruleSetVersion:'other-rule-version'},{messageId:hash('other-message')},{eventId:hash('other-event')},
     {eventVersion:2},{userId:'other-user'},{accountId:'other-account'},{payloadDigest:hash('other-body')},
     {reservedStatus:'accepted'},{now:0},{now:Date.parse('2030-01-01')}];
   for(const patch of patches){

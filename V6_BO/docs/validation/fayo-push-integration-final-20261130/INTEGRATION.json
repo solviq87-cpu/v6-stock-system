@@ -1,0 +1,65 @@
+{
+  "at": "2026-11-30T17:24:04.365090+00:00",
+  "sources": {
+    "641": "52f5c15e354eefdf8c3897fb26eb82b7ff02ff4e",
+    "642": "a2cbd607232cbdd23d7ecd558054ca6e524f56a6",
+    "643": "b548feecad9a7cc89c68cabdef84a55fe9312fa8",
+    "644": "f78a00fbc0140605f55332e663d046cc8f242a9e"
+  },
+  "integrationBranch": "work/fayo-assistant-integration-final-20261130",
+  "target": "dev",
+  "sourceOwnership": {
+    "rules": "第一执行聊天已交接；后续集成修复由总管负责",
+    "assistant": "第二执行聊天已交接；原36项后续全部由总管负责"
+  },
+  "sharedFilesOwner": "总管",
+  "releaseOwner": "总管",
+  "parallelDeploymentAllowed": false,
+  "localMerges": {
+    "642": "5b45155f",
+    "643": "b0834a8c",
+    "644": "97a3e5ad"
+  },
+  "combinationChecks": [
+    {
+      "scope": "642 plus inherited identity/http/H01",
+      "tests": 146,
+      "passed": 146,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "643 plus current http/H01",
+      "tests": 154,
+      "passed": 154,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "644 plus current http/H01",
+      "tests": 233,
+      "passed": 233,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "H01 plus original rules/bridge/runtime/ledger/http after all three merges",
+      "tests": 278,
+      "passed": 278,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "countsAdditive": false,
+  "formalDeployment": false,
+  "realSend": false,
+  "deviceReceipt": false,
+  "fullFinalSourceValidation": "pending",
+  "decisions": [
+    "access-settings preserves both stable principal validation and initialized authority guard",
+    "holdings preserves durable-save rollback and participation-owned notification suppression",
+    "all parallel documentation retained as historical evidence",
+    "rule .3 preserves all original .2 source bytes for recovery"
+  ],
+  "rollback": "Stop new dispatch, preserve the newest complete private state. Older journal readers need new policy-field compatibility; do not remove records or use older volumes to force a pass."
+}

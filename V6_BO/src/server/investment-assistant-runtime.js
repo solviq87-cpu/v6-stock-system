@@ -75,11 +75,13 @@ function safePolicy(value,eventId,now){
   // protection, but cannot be projected into the catalog as trusted history.
   if(value.sourceKind==='repository-rule-catalog'&&!deliveryScope)return null;
   if(value.reviewDigest!==undefined&&!digest(value.reviewDigest))return null;
+  if(value.ruleSetVersion!==undefined&&!safeCode(value.ruleSetVersion))return null;
   return frozen({decision:value.decision,ruleVersion:value.ruleVersion,eventId,category:value.category,
     priority:value.priority,expiresAt:value.expiresAt,privacy:value.privacy,reasonCodes:value.reasonCodes.slice(),
     ...(original?{sourcePolicy:original,sourceMessageId:original.messageId,categoryCode:original.category}:{}),
     ...(deliveryScope?{deliveryScope}:{}),
     ...(value.reviewDigest!==undefined?{reviewDigest:value.reviewDigest}:{}),
+    ...(value.ruleSetVersion!==undefined?{ruleSetVersion:value.ruleSetVersion}:{}),
     ...(safeCode(value.sourceKind)?{sourceKind:value.sourceKind}:{})});
 }
 function normalizeAssistantDispatchSourceRefs(raw,at){
@@ -279,13 +281,14 @@ function createInvestmentAssistantRuntime(deps){
         const verifyReservationContinuation=proof=>{
           // 证明只存在于本次发送闭包；重启后不能为旧占位重建授权。
           const scope=base.policy.deliveryScope,time=now();
-          if(settled||sequence<1||!scope||!digest(base.policy.reviewDigest)||
+          if(settled||sequence<1||!scope||!digest(base.policy.reviewDigest)||!safeCode(base.policy.ruleSetVersion)||
               !stamp(time)||proof?.schemaVersion!==1||!stamp(proof.now)||proof.now<lastCheckedAt||
               proof.now>time||time>=expiresAt||
               !sameAuthority(initial,readAuthority())||proof.messageId!==base.messageId||
               proof.eventId!==eventId||proof.eventVersion!==scope.eventVersion||
               proof.userId!==scope.userId||proof.accountId!==scope.accountId||
               proof.payloadDigest!==base.policy.reviewDigest)return false;
+          if(proof.ruleSetVersion!==base.policy.ruleSetVersion)return false;
           try{
             // 不以进程缓存掩盖落盘丢失、未知回执或另一实例的状态变化。
             const rows=deps.readLog({day:report.day,eventId});
@@ -324,6 +327,7 @@ function createInvestmentAssistantRuntime(deps){
           if(!maySend(review)||review.ruleVersion!==base.policy.ruleVersion||review.eventId!==eventId||
               review.category!==base.policy.category||review.priority!==base.policy.priority||review.privacy!==base.policy.privacy||
               review.reviewDigest!==base.policy.reviewDigest||
+              review.ruleSetVersion!==base.policy.ruleSetVersion||
               JSON.stringify(review.sourcePolicy)!==JSON.stringify(base.policy.sourcePolicy)||
               JSON.stringify(review.deliveryScope)!==JSON.stringify(base.policy.deliveryScope))
             return deny('assistant-policy-revoked');

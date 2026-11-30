@@ -1,3 +1,7 @@
+## 当前本地集成检查点 · 推送与并行专项
+
+基线 #641/52f5c15e；精确接收 #642/a2cbd607、#643/b548feec、#644/f78a00fb，已在隔离分支依次合并。共享认证/持仓冲突保留双方保护及历史证据；组合检查146、154、233及最新H01关联278分别通过，不累计。本轮原全量、双端与启动门禁待统一冻结验证；尚未合 dev、未部署、未外发。原36项和最终审核/生产证据/真实期限/成熟效果等余项不因合并解除。[接收与合并证据](V6_BO/docs/validation/fayo-push-integration-final-20261130/INTEGRATION.json) · [当前36项](V6_BO/docs/validation/fayo-push-integration-final-20261130/ACCEPTANCE_MATRIX.json)。下方记录按原版本保留。
+
 本轮 H01 增量：规则 `.3` 与原运行器合法续审已完成，278 项关联（含真实 HTTP）及原静态检查通过；原 `.2` 的 19 文件可恢复核验。生产事实/最终审核/时效及其余原 36 项继续分轴待办，未合并或部署。[补充合同](V6_BO/docs/push-rules/CONTRACT_ACTIVE_RESERVATION_V1.md) · [本次证据](V6_BO/docs/validation/fayo-push-integration-final-20261130/H01_VALIDATION.json)。
 
 # 本轮集成状态 · PR #641 / 52f5c15e

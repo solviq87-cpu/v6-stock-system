@@ -78,7 +78,7 @@ function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidenc
       return reject('RULE_CATALOG_DELIVERY_SCOPE_UNAVAILABLE');
     return Object.freeze({...base,decision:'allow',category:result.scopeCategory,categoryCode,priority:result.priority,
       expiresAt:until,reasonCodes:reasons,sourceMessageId:message.id,sourcePolicy,deliveryScope,
-      reviewDigest:current.catalog.payloadDigest(boundInput)});
+      reviewDigest:current.catalog.payloadDigest(boundInput),ruleSetVersion:current.catalog.RULE_SET_VERSION});
   }catch{return reject('RULE_CATALOG_EVALUATION_UNAVAILABLE');}
 }
 
