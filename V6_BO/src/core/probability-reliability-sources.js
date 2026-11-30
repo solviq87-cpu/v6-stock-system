@@ -2,6 +2,7 @@
 // Read existing immutable evidence only. These adapters do not collect prices,
 // reconstruct old predictions, certify a provider, or own a trading ledger.
 const {readEvidence} = require('./production-signal-journal');
+const {reviewProductionSignalEvidence} = require('./signal-evidence-chain');
 const {readObservedStock} = require('./stock-observation-store');
 const {digest} = require('./research-workspace-store');
 const {realEvidence} = require('../../public/nova/shortline/numeric-factors.js');
@@ -35,6 +36,7 @@ function archivedPrediction(plan, ref, {signalRoot, now}) {
     integer(record.recordedAt) && record.recordedAt >= e.triggerAt && record.recordedAt <= now &&
     (!Object.hasOwn(e, 'capturedAt') || integer(e.capturedAt) && e.capturedAt >= e.triggerAt && e.capturedAt <= now),
   '原信号未完整事前归档，不能补造预测');
+  assert(reviewProductionSignalEvidence(e).status==='recorded', '原信号内容复核未通过，不能进入正式概率研究');
   assert(e.strategyVersion === plan.modelVersion && e.strategyDependencies?.status === 'complete' &&
     e.strategyDependencies.fingerprint === plan.modelFingerprint && !artificial(e.strategyVersion),
   '原策略版本或依赖指纹与预登记不一致');

@@ -44,21 +44,21 @@ function createProductionSignalEvidence(input) {
   const text = value => typeof value === 'string' ? value.slice(0, 2000) : '';
   const quote = input.quote || {}, missing = [];
   const quoteAt = finite(quote.quoteAt), receivedAt = finite(quote.receivedAt), source = text(quote.quoteSource);
-  if (!source || quoteAt === null || quoteAt > input.triggerAt || receivedAt === null || quoteAt > receivedAt || receivedAt > input.triggerAt) missing.push('UNKNOWN_OR_INVALID_ORIGINAL_QUOTE');
+  if (!source.trim() || !(finite(quote.price) > 0) || !Number.isSafeInteger(quoteAt) || quoteAt <= 0 || quoteAt > input.triggerAt || !Number.isSafeInteger(receivedAt) || receivedAt <= 0 || quoteAt > receivedAt || receivedAt > input.triggerAt) missing.push('UNKNOWN_OR_INVALID_ORIGINAL_QUOTE');
   if (quoteAt !== null && input.triggerAt - quoteAt > 15000) missing.push('STALE_QUOTE');
-  const conditions = (Array.isArray(input.conditions) ? input.conditions : []).map(c => ({id:text(c.id),label:text(c.label),value:finite(c.value),threshold:finite(c.threshold),operator:text(c.operator),source:text(c.source),updatedAt:finite(c.updatedAt)}));
+  const conditions = (Array.isArray(input.conditions) ? input.conditions : []).map(c => ({id:text(c?.id),label:text(c?.label),value:finite(c?.value),threshold:finite(c?.threshold),operator:text(c?.operator),source:text(c?.source),updatedAt:finite(c?.updatedAt)}));
   const coverage=input.conditionCoverage||{};
   const conditionCoverage={schemaVersion:1,status:['complete','partial'].includes(coverage.status)?coverage.status:'unknown',scope:text(coverage.scope)||'unknown',
     producers:(Array.isArray(coverage.producers)?coverage.producers:[]).map(text),covered:(Array.isArray(coverage.covered)?coverage.covered:[]).map(text),
     missing:(Array.isArray(coverage.missing)?coverage.missing:[]).map(gap=>({id:text(typeof gap==='string'?gap:gap?.id),source:text(gap?.source)}))};
-  if (conditionCoverage.status!=='complete'||conditionCoverage.scope==='unknown'||!conditionCoverage.producers.length||conditionCoverage.missing.length||!conditions.length||conditions.some(c => !conditionCoverage.covered.includes(c.id)||c.value === null || c.threshold === null || !c.source || !Number.isSafeInteger(c.updatedAt) || c.updatedAt > input.triggerAt||!['>','>=','<','<=','===','!=='].includes(c.operator))) missing.push('INCOMPLETE_TRIGGER_CONDITIONS');
-  const version = text(input.strategyVersion); if (!version) missing.push('UNKNOWN_STRATEGY_VERSION');
+  if (conditionCoverage.status!=='complete'||(conditionCoverage.scope==='unknown'||!conditionCoverage.scope.trim())||!conditionCoverage.producers.length||conditionCoverage.producers.some(p=>!p.trim())||conditionCoverage.missing.length||!conditions.length||conditions.some(c => !c.id.trim()||!conditionCoverage.covered.includes(c.id)||c.value === null || c.threshold === null || !c.source.trim() || !Number.isSafeInteger(c.updatedAt) || c.updatedAt <= 0 || c.updatedAt > input.triggerAt||!['>','>=','<','<=','===','!=='].includes(c.operator))) missing.push('INCOMPLETE_TRIGGER_CONDITIONS');
+  const version = text(input.strategyVersion); if (!version.trim()) missing.push('UNKNOWN_STRATEGY_VERSION');
   const strategyDependencies=input.strategyDependencies||{status:'unknown',files:[],fingerprint:null};
   if(strategyDependencies.status!=='complete')missing.push('STRATEGY_DEPENDENCIES_UNVERIFIED');
   if (!Array.isArray(input.inputs?.bars) || !input.inputs.bars.length) missing.push('NO_FROZEN_KLINE');
   if (!input.inputs?.news?.originalEvidence) missing.push('NEWS_ORIGINAL_EVIDENCE_NOT_FROZEN');
   if (input.inputs?.qualityEvidence?.canNotify !== true) missing.push('QUOTE_USE_NOT_ELIGIBLE_OR_UNKNOWN');
-  if (!input.risk?.invalidWhen) missing.push('NO_EXPLICIT_INVALIDATION_RULE');
+  if (!text(input.risk?.invalidWhen).trim()) missing.push('NO_EXPLICIT_INVALIDATION_RULE');
   // Optional on schema 2: absent legacy metadata keeps its original payload/hash.
   // The central gate emits a small scalar projection, never its entire model or history state.
   let governance = {};
@@ -97,4 +97,18 @@ function validateProductionSignalEvidence(evidence) {
   const {signalId,evidenceFingerprint,...payload} = evidence;
   return signalId === evidenceFingerprint && sha256(payload) === evidenceFingerprint ? {ok:true,signalId} : {ok:false,reason:'生产信号证据指纹不匹配'};
 }
-module.exports = { createSignalEvidence, validateSignalEvidence, bindPaperIntent, createProductionSignalEvidence, validateProductionSignalEvidence, immutableSnapshot:value=>deepFreeze(snapshot(value)) };
+// Integrity is not semantic completeness or financial truth. Preserve legacy
+// archive hashes; report current review separately and never grant permissions.
+function reviewProductionSignalEvidence(evidence) {
+  const flags={canTrade:false,canNotify:false,providerVerified:false,calibrationCertified:false};
+  const integrity=validateProductionSignalEvidence(evidence).ok;
+  if(!integrity)return {...flags,integrity:false,status:'invalid',missingReasons:['INVALID_EVIDENCE_INTEGRITY']};
+  try {
+    const rebuilt=createProductionSignalEvidence(evidence);
+    const reasons=new Set([...evidence.missingReasons,...rebuilt.missingReasons]);
+    if(evidence.model?.calibrationCertified!==false||evidence.riseModel?.calibrationCertified!==false)reasons.add('UNSUPPORTED_CALIBRATION_CLAIM');
+    const contradictions=evidence.status==='recorded'&&(rebuilt.status!=='recorded'||reasons.size>0);
+    return {...flags,integrity:true,status:contradictions?'contradiction':evidence.status==='partial'||reasons.size?'partial':'recorded',missingReasons:[...reasons]};
+  }catch{return {...flags,integrity:true,status:'invalid',missingReasons:['EVIDENCE_REVIEW_FAILED']};}
+}
+module.exports = { reviewProductionSignalEvidence, createSignalEvidence, validateSignalEvidence, bindPaperIntent, createProductionSignalEvidence, validateProductionSignalEvidence, immutableSnapshot:value=>deepFreeze(snapshot(value)) };
