@@ -474,3 +474,16 @@ test('an explicitly mismatched signal price basis cannot enter a frozen evaluati
   item.signal.priceBasis='unadjusted';
   assert.equal(scan(f,30,[item]).records[0].selected,true);
 });
+
+test('shared context guard preserves unknown regime for retracted, synthetic, wrong-date or late evidence',()=>{
+  const f=fixture(),i=30,d=f.dates[i],now=at(d);
+  for(const patch of [{withdrawn:true},{synthetic:true},{status:'conflict'},{quality:{fresh:false}},
+    {receivedAt:now+1},{recordedAt:'invalid-clock'},{tradeDate:f.dates[i-1]},{date:f.dates[i+1]}]){
+    const item=input(f,i);Object.assign(item.marketContext,patch);
+    const record=scan(f,i,[item]).records[0];
+    assert.equal(record.regime,'unknown');
+    assert.equal(record.selected,true);
+  }
+  const good=input(f,i);Object.assign(good.marketContext,{date:d,tradeDate:d,receivedAt:now,recordedAt:now});
+  assert.equal(scan(f,i,[good]).records[0].regime,'up');
+});

@@ -1,5 +1,6 @@
 'use strict';
 const {latestEvidenceTime}=require('./repair-evidence-time');
+const {contextVisible}=require('./research-context-evidence');
 // Frozen scan denominators and a deliberately conservative offline evaluator.
 // Future observations only enter outcome(); they never enter freezeRepairScan().
 const crypto = require('node:crypto');
@@ -102,8 +103,9 @@ function qualitySnapshot(item, asOf, tradeDate, calendarIndex, protocol) {
   const originalUsable=original && typeof original.selected==='boolean' && text(original.version) && original.version===protocol.originalStrategyVersion &&
     stamp(original.availableAt) && stamp(knownAt(original)) && knownAt(original)<=asOf;
   const context=item?.marketContext;
-  const regime=context && ['up','sideways','down'].includes(context.regime) && stamp(context.availableAt) && stamp(knownAt(context)) &&
-    knownAt(context)<=asOf && text(context.source) ? context.regime : 'unknown';
+  const regime=contextVisible(context,asOf) && ['up','sideways','down'].includes(context.regime) &&
+    (context.date==null||context.date===tradeDate) && (context.tradeDate==null||context.tradeDate===tradeDate) &&
+    stamp(context.availableAt) && stamp(knownAt(context)) && knownAt(context)<=asOf && text(context.source) ? context.regime : 'unknown';
   return {qualityReason:reason, source:source||null, priceBasis:priceBasis||null,
     synthetic:artificial(source) || item?.synthetic===true, featureFingerprint:digest(window),
     featureAvailableAt:window.length && window.every(b=>stamp(knownAt(b)))?Math.max(...window.map(knownAt)):null,

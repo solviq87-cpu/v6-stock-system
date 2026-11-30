@@ -624,3 +624,23 @@ test('late or malformed second availability aliases cannot enter formations, mar
   assert.deepEqual(result.sourceEvidence.events,[]);
   assert.equal(result.state,'repair_confirmed');
 });
+
+test('shared market context guard rejects revoked or synthetic evidence and all late receipt fields',()=>{
+  const rows=repairRows(),date=rows.at(-1).date,now=rows.at(-1).knownAt,asOf=now+60000;
+  const market={date,knownAt:now,source:'market-close',return20Pct:0};
+  const sector={date,knownAt:now,source:'sector-close',return20Pct:1,return5Pct:2,previous5Pct:-.5};
+  const evaluateContext=(patch)=>evaluate(rows,{market,sector:{...sector,...patch},asOf});
+  for(const patch of [{retracted:true},{withdrawn:true},{sourceConflict:true},{synthetic:true},{status:'stale'},
+    {quality:{usable:false}},{receivedAt:asOf+1},{firstKnownAt:'invalid-clock'},{tradeDate:rows.at(-2).date},
+    {sourceTimestamp:now+1}]){
+    const signal=evaluateContext(patch);
+    assert.equal(signal.sourceEvidence.sector,null);
+    assert.equal(signal.patterns.find(p=>p.id==='sector_relative_strength').status,'insufficient_evidence');
+  }
+  const badMarket=evaluate(rows,{market:{...market,retracted:true},sector,asOf});
+  assert.equal(badMarket.sourceEvidence.market,null);
+  assert.equal(badMarket.patterns.find(p=>p.id==='sector_relative_strength').status,'insufficient_evidence');
+  const good=evaluateContext({tradeDate:date,receivedAt:now+1000,recordedAt:now+2000});
+  assert.equal(good.sourceEvidence.sector.knownAt,now+2000);
+  assert.equal(good.patterns.find(p=>p.id==='sector_relative_strength').status,'matched');
+});

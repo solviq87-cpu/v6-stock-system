@@ -1,5 +1,6 @@
 'use strict';
 const {latestEvidenceTime}=require('./repair-evidence-time');
+const {contextVisible, contextReference}=require('./research-context-evidence');
 
 // Frozen, point-in-time hypotheses. A matched formation is neither an inferred
 // account position nor a calibrated forecast. I/O, orders and delivery belong to
@@ -193,9 +194,11 @@ function verifyRepairHistory(signal, rows, {asOf} = {}) {
 }
 
 function contextEvidence(context, date, asOf) {
-  if (!context || typeof context !== 'object') return null;
-  const knownAt = latestEvidenceTime(context, stamp);
-  if (!text(context.source) || context.date !== date || knownAt === null || knownAt > asOf || knownAt < closeAt(date)) return null;
+  if (!contextVisible(context, asOf) || context.tradeDate != null && context.tradeDate !== date) return null;
+  const receipt = latestEvidenceTime(context, stamp);
+  if (!text(context.source) || context.date !== date || receipt === null || receipt > asOf || receipt < closeAt(date)) return null;
+  const ref = contextReference(context, 'observed-unverified');
+  const knownAt = Math.max(receipt, ...[ref.firstKnownAt, ref.receivedAt, ref.retrievedAt, ref.recordedAt].filter(value => value !== null));
   return { source: text(context.source), date, knownAt,
     return1Pct: finite(context.return1Pct) ? context.return1Pct : null,
     return5Pct: finite(context.return5Pct) ? context.return5Pct : null,

@@ -1,0 +1,51 @@
+'use strict';
+const {researchInstant}=require('../core/observed-market-timing');
+const times=['observedAt','sourceTimestamp','knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt'];
+const declared=(e,k)=>e?.[k]!==undefined&&e[k]!==null;
+// Match the original research archive's rejection vocabulary. A source may
+// declare withdrawal in status, a flag, or its quality receipt; none of these
+// may disappear when the market/sector context is projected into a candidate.
+const flags=['retracted','withdrawn','revoked','superseded','conflict','sourceConflict','simulated','synthetic','mock','fixture','testSample','stale','expired','invalidated'];
+const invalidationClocks=['retractedAt','supersededAt','invalidatedAt'];
+const truth=x=>[true,1,'true','1','是'].includes(x);
+const unavailable=x=>typeof x==='string'&&/^(?:unknown|unavailable|not-requested|partial-evidence|retracted|withdrawn|revoked|superseded|conflict|stale|expired|invalidated|simulation|simulated|synthetic|mock|fixture)$/i.test(x.trim());
+function declaredProblem(e){
+ return flags.some(k=>truth(e[k]))||unavailable(e.status)||unavailable(e.evidenceStatus)||
+  ['simulation','simulated','synthetic','mock','fixture'].includes(e.mode)||
+  typeof e.source==='string'&&['simulated','fixture','synthetic','mock'].includes(e.source.trim().toLowerCase())||
+  e.closed===false||e.isClosed===false||e.quality?.usable===false||e.quality?.fresh===false||
+  truth(e.quality?.simulated)||unavailable(e.quality)||invalidationClocks.some(k=>declared(e,k))||
+  typeof e.missingReason==='string'&&!!e.missingReason.trim()||Array.isArray(e.missingReasons)&&e.missingReasons.length>0;
+}
+// The same context feeds the breadth/sector and index-resilience projections.
+// Check declared knowledge clocks in both; never repair a late receipt with
+// observedAt or the current evaluation time.
+function contextVisible(e,asOf){
+ const cutoff=researchInstant(asOf);
+ if(!e||typeof e!=='object'||Array.isArray(e)||cutoff===null)return false;
+ if(declaredProblem(e))return false;
+ const parsed={};
+ for(const key of times){
+  if(!declared(e,key))continue;
+  const value=researchInstant(e[key]);
+  if(value===null||value>cutoff)return false;
+  parsed[key]=value;
+ }
+ const ordered=(a,b)=>parsed[a]===undefined||parsed[b]===undefined||parsed[a]<=parsed[b];
+ for(const key of ['knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt'])
+  if(!ordered('observedAt',key)||!ordered('sourceTimestamp',key))return false;
+ for(const key of ['knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt'])
+  if(!ordered(key,'recordedAt'))return false;
+ return ordered('sourceTimestamp','observedAt');
+}
+function contextReference(e,status){
+ if(!e||typeof e!=='object'||Array.isArray(e))return null;
+ const reference={source:typeof e.source==='string'?e.source.slice(0,120):null,
+  tradeDate:typeof e.tradeDate==='string'?e.tradeDate.slice(0,10):null,
+  status:unavailable(e.status)?e.status:status,
+  ...Object.fromEntries(times.map(key=>[key,declared(e,key)?researchInstant(e[key]):null]))};
+ for(const key of [...flags,...invalidationClocks,'evidenceStatus','mode','closed','isClosed','quality','missingReason','missingReasons'])
+  if(declared(e,key))reference[key]=structuredClone(e[key]);
+ return reference;
+}
+module.exports={contextVisible,contextReference};
