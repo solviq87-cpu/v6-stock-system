@@ -177,6 +177,18 @@ function createQueue(sendOnce, opt) {
     // FIFO within each level. An active attempt/retry retains its original slot.
     const index = st.q.findIndex(item => item.priority > job.priority);
     st.q.splice(index < 0 ? st.q.length : index, 0, job);
+    // A durable risk reservation is not evidence of queue admission. Report
+    // actual insertion before dispatch; if its archive cannot be saved, stop
+    // this job without claiming an external attempt or bypassing any review.
+    if(typeof opts?.onQueued==='function'){
+      let recorded=false;try{recorded=opts.onQueued({queuedAt:now()})!==false;}catch{}
+      if(!recorded){
+        st.q.splice(st.q.indexOf(job),1);
+        job.queueSpan.end('blocked','NOTIFICATION_BLOCKED');
+        if(job.droppedJob){const drop=job.droppedJob;delete job.droppedJob;drop.queueSpan.end('blocked','QUEUE_FULL');notify(drop,false,'发送队列已满，该条被丢弃');}
+        notify(job,false,'入队记录未确认，该条未发送');drain();return st.q.length;
+      }
+    }
     if (job.droppedJob) { const drop = job.droppedJob; delete job.droppedJob; drop.queueSpan.end('blocked','QUEUE_FULL');notify(drop, false, '发送队列已满，该条被丢弃'); }
     drain();
     return st.q.length;

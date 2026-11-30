@@ -5,6 +5,7 @@ const fs = require('node:fs'),
 const S = require('./research-workspace-store');
 const { createTradingCalendar } = require('./trading-calendar');
 const L = require('./learning-profile-registry');
+const {projectConfirmedPositions,securityOf} = require('./confirmed-position-projection');
 const FLAGS = {
   ...S.FLAGS,
   brokerVerified: false,
@@ -108,6 +109,61 @@ function fillInput(v, now) {
     executedAt,
   };
 }
+function planTime(v) {
+  const n = typeof v === 'number' ? v : typeof v === 'string' ? Date.parse(v) : NaN;
+  if (!Number.isSafeInteger(n) || n <= 0) fail('参与计划时点无效');
+  return n;
+}
+function participationInput(value, now) {
+  const p = S.canonical(value);
+  if (!p || typeof p !== 'object' || Array.isArray(p) || Buffer.byteLength(JSON.stringify(p)) > 256 * 1024 ||
+      (p.schema !== 'fayo-participation-plan/v1' && p.schemaVersion !== 'fayo-participation-plan/v1') ||
+      !/^\d{6}$/.test(p.code || '')) fail('参与计划结构或标的无效');
+  text(p.planId,160);
+  const observing=p.entry===null&&Array.isArray(p.missing)&&p.missing.length>0;
+  for (const field of ['signalId','strategyName','strategyVersion']) if(!observing||p[field]!=null)text(p[field],160);
+  if (!((typeof p.planVersion === 'string' && p.planVersion.length > 0 && p.planVersion.length <= 160) ||
+      Number.isSafeInteger(p.planVersion) && p.planVersion > 0)) fail('参与计划版本无效');
+  if(!observing||p.name!=null)text(p.name,80);
+  const createdAt=planTime(p.createdAt),dataAt=observing&&p.dataAt===null?null:planTime(p.dataAt),
+    expiresAt=observing&&p.expiresAt===null?null:planTime(p.expiresAt);
+  if(dataAt!==null&&dataAt>createdAt||createdAt>now||expiresAt!==null&&dataAt!==null&&expiresAt<=dataAt)
+    fail('参与计划数据、生成或有效期不一致');
+  if(!Array.isArray(p.missing)||p.missing.length>100||!Array.isArray(p.targets)||p.targets.length>20||
+      !(observing&&p.risk===null)&&(!p.risk||typeof p.risk!=='object'||Array.isArray(p.risk)))fail('参与计划缺少风险、阶段目标或缺项列表');
+  const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0&&v<=1e7;
+  if(p.entry!==null){
+    const e=p.entry;
+    if(!e||![e.low,e.high,e.trigger,e.noChase].every(positive)||e.low>e.high||e.high>e.noChase||
+      !['pullback','breakout'].includes(e.mode))fail('参与计划区间、触发或不追高上限无效');
+    if(!positive(p.risk.initialStop)||p.risk.initialStop>=e.low)fail('参与计划缺少低于参与区间的初始风险线');
+  }else if(p.risk?.initialStop!=null&&!positive(p.risk.initialStop))fail('参与计划风险线无效');
+  if(Object.hasOwn(p,'termsHash')&&!require('./participation-plan').verifyPlanIntegrity(p))fail('参与计划冻结内容完整性无效');
+  return p;
+}
+function participationSnapshot(value, input, options, now) {
+  const p=participationInput(value,now);
+  const calendar=S.canonical(options.calendar||require('../../config/research-calendar-2026.json'));
+  createTradingCalendar(calendar);
+  return {participationPlan:p,runId:null,symbol:p.code,name:p.name||p.code,sourceHash:S.digest(p),
+    sourceAsOf:p.dataAt===null?null:planTime(p.dataAt),sourceVersion:p.strategyVersion,shares:input.shares==null?null:integer(input.shares),
+    limitPriceUnits:p.entry?Math.round(p.entry.noChase*10000):null,calendar,
+    security:securityOf(p.code,p.security),roles:{selection:[],regime:p.marketEnvironment??'unknown',
+      sizing:input.shares==null?'not-provided':'user-declared-reference'},
+    risk:{policy:S.canonical(options.riskPolicy||{}),status:'not-authorized',
+      reason:'参与计划用于研究和提醒，用户确认成交单独记录；不授权券商下单',aiMayChangeLimits:false}};
+}
+function adjustmentInput(value, now) {
+  object(value,['reference','positionId','effectiveAt','priceFactor','quantityFactor','cashAmount','basisFrom','basisTo','evidence']);
+  const reference=text(value.reference,80);
+  if(!/^[A-Za-z0-9_.:-]+$/.test(reference))fail('公司行为编号无效');
+  const priceFactorUnits=decimal(value.priceFactor,6),quantityFactorUnits=decimal(value.quantityFactor,6);
+  if(priceFactorUnits>1000000000||quantityFactorUnits>1000000000)fail('公司行为换算比例超限');
+  return {reference,positionId:id(value.positionId),effectiveAt:timestamp(value.effectiveAt,now),
+    priceFactorUnits,quantityFactorUnits,cashCents:decimal(value.cashAmount,2,true),
+    basisFrom:text(value.basisFrom,160),basisTo:text(value.basisTo,160),evidence:text(value.evidence,1000),
+    brokerVerified:false,userConfirmed:true};
+}
 function totals(plan) {
   let quantity = 0,
     buyCents = 0,
@@ -155,24 +211,28 @@ function totals(plan) {
     deviations: [...new Set(deviations)],
   };
 }
-function project(events) {
+function project(events, asOf=Date.now()) {
   const plans = new Map();
   for (const e of events) {
     if (e.kind !== 'manual-loop' || e.data?.schemaVersion !== 1)
       fail('闭环历史类型无效', 'LOOP_INTEGRITY');
     const d = e.data;
-    if (d.type === 'freeze') {
+    if (d.type === 'freeze' || d.type === 'freeze-participation') {
       plans.set(e.hash, {
         id: e.hash,
         frozenAt: e.recordedAt,
         ...d.snapshot,
         fills: [],
+        fillMeta: {},
+        adjustments: [],
+        planVersions: d.snapshot.participationPlan ? [{recordId:e.hash,recordedAt:e.recordedAt,
+          reason:'首次冻结',plan:d.snapshot.participationPlan}] : [],
         voids: [],
         reconciliations: [],
         review: null,
         candidates: [],
         notExecuted: null,
-        history: [{ id: e.hash, type: 'freeze', recordedAt: e.recordedAt }],
+        history: [{ id: e.hash, type: d.type, recordedAt: e.recordedAt }],
       });
       continue;
     }
@@ -187,11 +247,26 @@ function project(events) {
     });
     if (d.type === 'fill') {
       p.fills.push({ id: e.hash, ...d.fill });
+      p.fillMeta[e.hash]={recordedAt:e.recordedAt,sequence:e.sequence,positionId:d.positionId||null,
+        planVersion:d.planVersion??null};
       p.reconciliation = null;
+    } else if (d.type === 'correct-fill') {
+      const index=p.fills.findIndex(f=>f.id===d.fillId);
+      if(index<0)fail('纠正的原成交缺失','LOOP_INTEGRITY');
+      p.fills[index]={id:d.fillId,...d.fill};
+      p.fillMeta[d.fillId]={...p.fillMeta[d.fillId],recordedAt:e.recordedAt,correctionId:e.hash};
+      p.reconciliation=null;
     } else if (d.type === 'void-fill') {
       p.fills = p.fills.filter((f) => f.id !== d.fillId);
       p.voids.push({ id: e.hash, fillId: d.fillId, reason: d.reason });
       p.reconciliation = null;
+    } else if (d.type === 'revise-plan') {
+      p.planVersions.push({recordId:e.hash,recordedAt:e.recordedAt,reason:d.reason,plan:d.participationPlan});
+      p.participationPlan=d.participationPlan;
+      p.limitPriceUnits=d.participationPlan.entry?Math.round(d.participationPlan.entry.noChase*10000):null;
+    } else if (d.type === 'corporate-action') {
+      p.adjustments.push({id:e.hash,recordedAt:e.recordedAt,sequence:e.sequence,...d.adjustment});
+      p.reconciliation=null;
     } else if (d.type === 'not-executed')
       p.notExecuted = { reason: d.reason, recordedAt: e.recordedAt };
     else if (d.type === 'reconcile') {
@@ -224,10 +299,21 @@ function project(events) {
       c.validation = { id: e.hash, ...d.result };
     } else fail('闭环历史动作无效', 'LOOP_INTEGRITY');
   }
-  for (const p of plans.values()) {
-    p.totals = totals(p);
+  const allPlans=[...plans.values()];
+  for(const p of allPlans)p.fills.sort((a,b)=>a.executedAt-b.executedAt ||
+    (p.fillMeta[a.id]?.sequence||0)-(p.fillMeta[b.id]?.sequence||0));
+  const projection=projectConfirmedPositions(allPlans,{asOf});
+  for (const p of allPlans) {
+    const derived=projection.planTotals[p.id];
+    p.totals = p.participationPlan ? {quantity:derived.quantity,buyCents:derived.buyCents,sellCents:derived.sellCents,
+      realizedPnlCents:derived.realizedPnlCents,corporateCashCents:derived.corporateCashCents,
+      netPnlCents:derived.netPnlCents,deviations:derived.deviations} : totals(p);
+    p.settlementFills=p.participationPlan?derived.relatedFills:p.fills;
+    p.reconciliationCurrent=!!(p.reconciliation?.matched&&p.reconciliation.fillsHash===S.digest(p.settlementFills));
+    p.reviewCurrent=p.review?!!(p.notExecuted||p.reconciliationCurrent&&
+      Object.keys(p.totals).every(key=>S.digest(p.review.result[key]??null)===S.digest(p.totals[key]))):null;
     p.status = p.review
-      ? 'reviewed'
+      ? p.reviewCurrent ? 'reviewed':'review-outdated'
       : p.notExecuted
         ? 'not-executed'
         : p.fills.length
@@ -238,13 +324,15 @@ function project(events) {
               : 'needs-reconciliation'
           : 'frozen';
   }
-  return [...plans.values()];
+  return {plans:allPlans,positions:projection.positions,activePositions:projection.activePositions};
 }
 function publicPlan(p) {
   const { calendar, ...out } = p;
   return {
     ...out,
-    calendar: { ...createTradingCalendar(calendar).metadata },
+    calendar: { ...createTradingCalendar(calendar).metadata,
+      supportedExchanges:Array.isArray(calendar.supportedExchanges)?calendar.supportedExchanges:[calendar.exchange],
+      sourceAuthenticated:calendar.sourceAuthenticated===true,tradeEligible:false,runtimeEligible:false },
     ...FLAGS,
   };
 }
@@ -275,17 +363,21 @@ function sourceList(workspaceRoot, asOf) {
 function view(root, options = {}) {
   const asOf = options.asOf ?? Date.now();
   const events = S.readEvents(root, { asOf }),
-    plans = project(events);
+    projection=project(events,asOf),plans=projection.plans;
   return {
     research: sourceList(options.workspaceRoot, asOf),
     schemaVersion: 1,
     revision: events.length,
     headHash: events.at(-1)?.hash ?? null,
     plans: plans.reverse().map(publicPlan),
+    positions:projection.positions,
+    activePositions:projection.activePositions,
     summary: {
       frozen: plans.length,
       notExecuted: plans.filter((p) => p.notExecuted).length,
       reviewed: plans.filter((p) => p.review).length,
+      confirmedPositionPeriods:projection.positions.length,
+      activePositions:projection.activePositions.length,
     },
     ...FLAGS,
   };
@@ -377,10 +469,16 @@ function execute(root, input, options = {}) {
     'parameters',
     'protocol',
     'candidateId',
+    'participationPlan',
+    'adjustment',
   ]);
   const keys = {
     freeze: ['runId', 'shares', 'limitPrice'],
+    'freeze-participation':['participationPlan','shares'],
+    'revise-plan':['planId','participationPlan','reason'],
     fill: ['planId', 'fill'],
+    'correct-fill':['planId','fillId','fill','reason'],
+    'corporate-action':['planId','adjustment'],
     'void-fill': ['planId', 'fillId', 'reason'],
     'not-executed': ['planId', 'reason'],
     reconcile: ['planId', 'statement'],
@@ -427,11 +525,15 @@ function execute(root, input, options = {}) {
   }
   if (events.length !== input.expectedRevision)
     fail('另一端已更新，请重新读取后再操作', 'LOOP_CONFLICT');
-  const plans = project(events),
+  const projection = project(events,now),plans=projection.plans,
     type = input.action,
     data = { schemaVersion: 1, type, commandHash };
   let p;
-  if (type === 'freeze') {
+  if(type==='freeze-participation'){
+    data.snapshot=participationSnapshot(input.participationPlan,input,options,now);
+    if(plans.some(x=>x.participationPlan?.planId===data.snapshot.participationPlan.planId))
+      fail('参与计划已冻结，请读取原记录或生成有理由的新版本','LOOP_CONFLICT');
+  }else if (type === 'freeze') {
     const source = S.readEvents(options.workspaceRoot).find(
       (e) => e.hash === id(input.runId) && e.kind === 'analysis',
     );
@@ -478,39 +580,67 @@ function execute(root, input, options = {}) {
       fail('复盘已冻结；纠错须先重开，旧证据保留');
     if (p.notExecuted && !['reopen', 'review'].includes(type))
       fail('已记未执行，须先重开');
-    if (type === 'fill') {
-      if (p.fills.length >= 100) fail('单建议最多100笔成交');
+    if(type==='revise-plan'){
+      if(!p.participationPlan)fail('旧研究建议没有参与计划版本，须保留原记录并另建参与计划');
+      const next=participationInput(input.participationPlan,now),prior=p.participationPlan;
+      if(next.planId!==prior.planId||next.code!==p.symbol||next.planVersion===prior.planVersion||
+          p.planVersions.some(v=>v.plan.planVersion===next.planVersion)||planTime(next.createdAt)<planTime(prior.createdAt))
+        fail('参与计划身份、版本或修订时点不一致');
+      if(prior.entry&&next.entry&&(next.entry.high>prior.entry.high||next.entry.noChase>prior.entry.noChase))
+        fail('同一参与计划不得为追赶现价抬高参与上限');
+      if(prior.risk?.initialStop!=null&&next.risk?.initialStop!=null&&next.risk.initialStop<prior.risk.initialStop)
+        fail('同一参与计划不得放宽已冻结风险线');
+      if(projection.activePositions.some(pos=>pos.planRefs.some(ref=>ref.recordId===p.id))&&prior.expiresAt!==null&&
+          (next.expiresAt===null||planTime(next.expiresAt)>planTime(prior.expiresAt)))
+        fail('实际持仓建立后不得延长原计划期限');
+      data.reason=text(input.reason,1000);data.participationPlan=next;
+    }else if(type==='corporate-action'){
+      data.adjustment=adjustmentInput(input.adjustment,now);
+      if(events.some(e=>e.data?.adjustment?.reference===data.adjustment.reference))fail('公司行为编号已使用');
+      const pos=projection.positions.find(x=>x.positionId===data.adjustment.positionId&&x.symbol===p.symbol);
+      if(!pos||!pos.quantity||data.adjustment.effectiveAt<pos.openedAt)fail('公司行为没有对应当前实际持仓');
+      const previous=pos.adjustments.at(-1);
+      if(previous&&previous.basisTo!==data.adjustment.basisFrom)fail('公司行为价格基准与上一换算不一致');
+    }else if (type === 'fill' || type === 'correct-fill') {
+      if (type==='fill'&&p.fills.length >= 100) fail('单建议最多100笔成交');
       const f = fillInput(input.fill, now);
+      const original=type==='correct-fill'?p.fills.find(x=>x.id===id(input.fillId)):null;
+      if(type==='correct-fill'&&!original)fail('待纠正成交不存在');
+      if(type==='correct-fill'){data.fillId=original.id;data.reason=text(input.reason,1000);}
+      const identical=plans.flatMap(x=>x.fills.map(f=>({plan:x,fill:f}))).find(x=>x.fill.reference===f.reference);
+      if(type==='fill'&&p.participationPlan&&identical&&identical.plan.symbol===p.symbol&&
+          S.digest(Object.fromEntries(Object.entries(identical.fill).filter(([key])=>key!=='id')))===S.digest(f))
+        return {revision:events.length,recordId:identical.fill.id,reused:true,...FLAGS};
       if (
-        plans.some(
-          (p) =>
-            p.fills.some((x) => x.reference === f.reference) ||
-            p.voids.some(
-              (v) =>
-                events.find((e) => e.hash === v.fillId)?.data.fill.reference ===
-                f.reference,
-            ),
-        )
+        events.some(e=>e.data?.fill?.reference===f.reference&&
+          !(type==='correct-fill'&&(e.hash===original.id||e.data?.fillId===original.id)))
       )
         fail('成交编号已使用，不能重复计入');
-      if (p.fills.length && f.executedAt < p.fills.at(-1).executedAt)
+      if (type==='fill'&&p.fills.length && f.executedAt < p.fills.at(-1).executedAt)
         fail('请按成交时间顺序登记');
-      if (p.fills.length && p.totals.quantity === 0)
+      if (type==='fill'&&!p.participationPlan&&p.fills.length && p.totals.quantity === 0)
         fail('已平仓建议不可追加新一轮交易');
-      totals({ ...p, fills: [...p.fills, f] });
+      if(!p.participationPlan)totals({ ...p, fills:type==='correct-fill'?p.fills.map(x=>x.id===original.id?{...f,id:x.id}:x):[...p.fills,f] });
+      const currentPosition=projection.activePositions.find(x=>x.symbol===p.symbol);
+      if(type==='fill'){
+        if(p.participationPlan&&projection.positions.some(x=>x.symbol===p.symbol&&x.lastFillAt>f.executedAt))fail('请按该证券实际成交时间顺序登记，历史纠错使用更正入口');
+        data.positionId=currentPosition?.positionId||S.digest(['manual-position',p.symbol,input.requestId]);
+        data.planVersion=p.participationPlan?.planVersion??null;
+      }
       data.fill = f;
     } else if (type === 'void-fill') {
       data.fillId = id(input.fillId);
       if (!p.fills.some((f) => f.id === data.fillId)) fail('待纠错成交不存在');
       data.reason = text(input.reason);
-      totals({ ...p, fills: p.fills.filter((f) => f.id !== data.fillId) });
+      if(!p.participationPlan)totals({ ...p, fills: p.fills.filter((f) => f.id !== data.fillId) });
     } else if (type === 'not-executed') {
       if (p.fills.length) fail('已有成交不能记为未执行');
       data.reason = text(input.reason);
     } else if (type === 'reconcile') {
       object(input.statement, ['sourceLabel', 'rows']);
       const s = input.statement;
-      if (!p.fills.length || !Array.isArray(s.rows) || s.rows.length > 100)
+      const settlementFills=p.settlementFills||p.fills;
+      if (!settlementFills.length || !Array.isArray(s.rows) || s.rows.length > 2000)
         fail('交割记录需包含限额内成交行');
       const rows = s.rows.map((f) => fillInput(f, now)),
         refs = rows.map((f) => f.reference);
@@ -523,8 +653,8 @@ function execute(root, input, options = {}) {
         sourceLabel: text(s.sourceLabel, 80),
         rows,
         statementHash: S.digest(s),
-        fillsHash: S.digest(p.fills),
-        matched: S.digest(sort(rows)) === S.digest(sort(p.fills)),
+        fillsHash: S.digest(settlementFills),
+        matched: S.digest(sort(rows)) === S.digest(sort(settlementFills)),
         recordedAt: now,
         brokerVerified: false,
       };
@@ -534,7 +664,7 @@ function execute(root, input, options = {}) {
         (!p.fills.length ||
           p.totals.quantity !== 0 ||
           !p.reconciliation?.matched ||
-          p.reconciliation.fillsHash !== S.digest(p.fills))
+          p.reconciliation.fillsHash !== S.digest(p.settlementFills||p.fills))
       )
         fail('须先平仓并逐字段对账一致，或明确记为未执行');
       data.note = text(input.note, 1000);
@@ -552,7 +682,7 @@ function execute(root, input, options = {}) {
       if (!p.review && !p.notExecuted) fail('仅已复盘或未执行建议需要重开');
       data.reason = text(input.reason);
     } else if (type === 'propose') {
-      if (!p.review) fail('先完成冻结复盘');
+      if (!p.review || p.reviewCurrent===false) fail('先完成当前有效的冻结复盘');
       if (p.candidates.length >= 10) fail('单建议最多10个候选');
       object(input.parameters, ['learningConfig', 'selectionPolicy']);
       data.reviewId = p.review.id;
@@ -570,7 +700,7 @@ function execute(root, input, options = {}) {
         fail('候选验证区间与已有冻结实验重叠；请使用新的未来区间');
     } else if (type === 'validate') {
       const c = p.candidates.find((c) => c.id === id(input.candidateId));
-      if (!c || c.reviewId !== p.review?.id)
+      if (!c || c.reviewId !== p.review?.id || p.reviewCurrent===false)
         fail('候选不存在或关联复盘已重开失效');
       if (c.validation) fail('候选已检验，禁止反复窥看样本外');
       if (day(now) < c.protocol.holdoutEnd) fail('冻结样本外期尚未结束');
@@ -603,6 +733,10 @@ function execute(root, input, options = {}) {
       };
     }
   }
+  // Replay the proposed event before appending. This protects cross-plan FIFO,
+  // corrections and corporate actions with the same journal/CAS transaction.
+  project([...events,{kind:'manual-loop',hash:S.digest(['preview',commandHash]),recordedAt:now,
+    sequence:events.length+1,data}],now);
   let event;
   try {
     event = S.appendEvent(root, 'manual-loop', data, {
@@ -633,4 +767,4 @@ function execute(root, input, options = {}) {
     ...FLAGS,
   };
 }
-module.exports = { FLAGS, view, execute, totals };
+module.exports = { FLAGS, view, execute, totals, participationInput };

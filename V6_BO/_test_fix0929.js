@@ -95,11 +95,12 @@ const run = (S, quote = snap) => require('./holdings')({
 for (const title of ['三峡新材：股票停牌', '三峡新材：股票不停牌']) {
   ok(run(mkS(true, title)).suspended === false, '标题不能替代原报价停牌状态：' + title);
 }
-// C. 无利好 → 原逻辑不变，该催还得催
+// C. 无利好仍保留走弱风险；历史高点只能作观察，不能冒充本期利润回撤。
 {
   const v = run(mkS(false));
   const types = v.acts.map(a => a.type);
-  ok(types.some(t => /回撤|止损|减仓/.test(t)), '无利好时保持原的风控灵敏度', types.join('/'));
+  ok(v.acts.some(a=>a.type==='风险'&&a.urgent)&&v.acts.some(a=>a.type==='历史高点回落观察'&&a.quiet&&a.canNotify===false)&&
+    !types.some(t=>/回撤止盈|回撤提醒/.test(t)), '无利好保留走弱风险和历史形态，历史价不冒充本期利润保护', types.join('/'));
   ok(!v.goodNews, '未误报利好');
 }
 

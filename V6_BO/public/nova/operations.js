@@ -5,6 +5,7 @@ import {priceLine} from './stock-timeline.js';
 import {newsRows} from './market-evidence.js';
 import {renderDailyReview} from './market.js';
 import {renderManualLoop} from './manual-loop.js';
+import {renderParticipationLifecycle} from './participation-lifecycle.js';
 import {executionDay,paperEvidenceDay,readExecutionChecklist,readExecutionReport,readExecutionReportHistory} from './execution-evidence.mjs';
 import {renderRiskWorkbench} from './risk-workbench-view.mjs';
 import {renderInvestmentAssistant} from './investment-assistant-view.mjs';
@@ -77,7 +78,7 @@ function form(title, description, fields, submitLabel, submit) {
 function holdingForm(ctx,host,reload,item) {
   const editing=!!item;
   const fields=[field('股票代码',input('code',item?.code||'','text',{required:true,pattern:'[0-9]{6}',maxlength:6,inputmode:'numeric',readonly:editing})),field('股票名称',input('name',item?.name||'')),field('成本价',input('cost',item?.cost??'','number',{required:true,min:'0.001',step:'0.001'})),field('股数',input('shares',item?.shares??'','number',{required:true,min:1,step:1})),field('标签',input('tags',arr(item?.tags).join('，')),'用逗号分隔，可同时属于多个分组'),field('备注',input('note',item?.note||'')),toggle('locked','锁定仓位',!!item?.locked),toggle('mute','暂停该股推送',!!item?.muted)];
-  const node=form(editing?'调整持仓':'记录一笔持仓','这里记录实际持仓，不会向券商提交交易。',fields,editing?'保存调整':'加入资产簿',async data=>{
+  const node=form(editing?'调整持仓':'记录一笔持仓','这里保留原手工申报资产。逐笔成交确认请使用上方“登记成交与复盘”；申报不会自动进入确认成交持仓。',fields,editing?'保存调整':'加入资产簿',async data=>{
     const entry={code:String(data.get('code')),name:String(data.get('name')),cost:Number(data.get('cost')),shares:Number(data.get('shares')),tags:String(data.get('tags')).split(/[,，、\s]+/).filter(Boolean),note:String(data.get('note')),locked:data.has('locked'),mute:data.has('mute')};
     const response=await mutation(ctx,'/api/holdings',editing?{action:'update',code:item.code,data:entry}:{action:'add',item:entry},reload);
     if(!ctx.signal?.aborted){node.remove();ctx.notify(response.msg||'持仓已保存','success');}return response;
@@ -89,7 +90,7 @@ function holdingCards(ctx,host,items,reload,selected) {
     const card=el('article',{class:'fy-holding-card','data-holding-code':item.code});
     const choose=input('pick-'+item.code,'','checkbox',{'aria-label':'选择'+text(item.name||item.code)});choose.checked=selected.has(item.code);choose.addEventListener('change',()=>choose.checked?selected.add(item.code):selected.delete(item.code));
     card.append(el('div',{class:'fy-item-head'},choose,action(text(item.name||item.code),()=>ctx.selectStock(item.code,item),'text'),el('code',{},item.code),el('strong',{class:number(item.floatPct)>0?'fy-up':number(item.floatPct)<0?'fy-down':''},pct(item.floatPct))),el('div',{class:'fy-tagline'},arr(item.tags).map(tag=>el('span',{class:'fy-tag'},tag)),item.locked&&el('span',{class:'fy-tag'},'锁定'),item.muted&&el('span',{class:'fy-tag'},'静音'),item.valuationOnly&&el('span',{class:'fy-tag'},'仅估值')));
-    card.append(el('dl',{class:'fy-detail-grid'},[['当前估值',yuan(item.price)],['成本价',yuan(item.cost)],['持有股数',fmt(item.shares,0)],['仓位比例',pct(item.weight)],['浮动盈亏',yuan(item.profitAmt)],['当日盈亏',yuan(item.dayPnl)],['主力净额',yuan(item.mainIn)],['近高回撤',pct(item.drawdown)]].map(([label,value])=>el('div',{},el('dt',{},label),el('dd',{},value)))));
+    card.append(el('dl',{class:'fy-detail-grid'},[['申报资产估值',yuan(item.price)],['申报成本价',yuan(item.cost)],['申报股数',fmt(item.shares,0)],['申报仓位比例',pct(item.weight)],['申报估算盈亏',yuan(item.profitAmt)],['申报当日估算',yuan(item.dayPnl)],['主力净额',yuan(item.mainIn)],['行情近高回撤',pct(item.drawdown)]].map(([label,value])=>el('div',{},el('dt',{},label),el('dd',{},value)))));
     if(item.note)card.append(el('p',{class:'fy-muted'},item.note));
     card.append(el('div',{class:'fy-action-reasons'},arr(item.acts).length?arr(item.acts).map(a=>el('p',{},el('strong',{},a.type||'观察'),a.text&&' · '+a.text,el('small',{},a.why||''))):notice('未触发持仓处理条件')));
     card.append(el('div',{class:'fy-toolbar'},action('编辑',()=>holdingForm(ctx,host,reload,item)),action(item.muted?'恢复提醒':'暂停提醒',async()=>{try{await mutation(ctx,'/api/holdings',{action:'mute',code:item.code,muted:!item.muted},reload);}catch(e){ctx.notify(e.message,'error');}}),action(item.locked?'解除锁定':'锁定仓位',async()=>{try{await mutation(ctx,'/api/holdings',{action:'setlocked',code:item.code,locked:!item.locked},reload);}catch(e){ctx.notify(e.message,'error');}}),action('移除',()=>review(ctx,host,'移除 '+text(item.name||item.code),'只移除资产簿记录，不会向券商卖出股票。',()=>mutation(ctx,'/api/holdings',{action:'remove',code:item.code},reload)),'danger')));
@@ -98,9 +99,10 @@ function holdingCards(ctx,host,items,reload,selected) {
 }
 function holdings(ctx,risk=false) {
   const host=el('div',{class:'fy-stack'});if(!editor(ctx))return privateView();
+  if(!risk)host.append(renderParticipationLifecycle(ctx,{scope:'positions'}));
   host.append(asyncRegion(ctx,()=>request(ctx,'/api/holdings'),(data,reload)=>{
     const items=arr(data.items),summary=data.summary||{},cfg=data.cfg||{},selected=new Set();
-    const wrap=el('div',{class:'fy-stack'},el('div',{class:'fy-metrics'},metric('持仓市值',yuan(summary.market)),metric('浮动盈亏',yuan(summary.profit),pct(summary.floatPct)),metric('仓位',pct(summary.positionPct)),metric('总资金',yuan(summary.capital))));
+    const wrap=el('div',{class:'fy-stack'},notice('原手工申报资产簿：保留既有录入与偏好。以下估值和盈亏按申报计算，不计入上方逐笔确认成交持仓；行情近高也不是本次持仓高点。'),el('div',{class:'fy-metrics'},metric('申报资产估值',yuan(summary.market)),metric('申报估算盈亏',yuan(summary.profit),pct(summary.floatPct)),metric('申报仓位',pct(summary.positionPct)),metric('申报总资金',yuan(summary.capital))));
     const list=el('div');const search=input('holding-search','','search',{placeholder:'搜索股票、代码或标签','aria-label':'筛选资产'});const tags=select('holding-tag',[['','全部标签'],...arr(data.allTags).map(tag=>[tag,tag]),['__locked','只看锁仓'],['__muted','只看静音']]);
     const render=()=>{const q=search.value.trim().toLowerCase(),tag=tags.value;const rows=items.filter(item=>(!q||[item.name,item.code,...arr(item.tags)].join(' ').toLowerCase().includes(q))&&(!tag||tag==='__locked'?(!tag||item.locked):tag==='__muted'?item.muted:arr(item.tags).includes(tag)));list.replaceChildren(rows.length?holdingCards(ctx,host,rows,reload,selected):empty('当前分组没有资产','调整筛选，或记录第一笔持仓。'));};
     search.addEventListener('input',render);tags.addEventListener('change',render);
@@ -890,7 +892,8 @@ function diagnostics(ctx){
 }
 
 export function renderManualLearning(ctx) {
-  return renderManualLoop(ctx,{el,action,panel,field,input,select,notice,table,privateView,request,form,asyncRegion});
+  return el('div',{class:'fy-stack'},renderParticipationLifecycle(ctx,{scope:'plans'}),
+    renderManualLoop(ctx,{el,action,panel,field,input,select,notice,table,privateView,request,form,asyncRegion}));
 }
 
 export function renderOperations(route,ctx) {
