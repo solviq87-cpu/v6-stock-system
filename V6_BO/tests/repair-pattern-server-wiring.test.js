@@ -211,6 +211,24 @@ test('actual retained unadjusted evidence reaches a bounded original planner dra
   assert.equal(draft.repairSignalId, thesis.signalId); assert.equal(draft.canTrade, false);
   assert.ok(x.calls.registeredPlans.every(p => p.code !== thesis.code), 'research-only draft never registers a formal participation candidate');
   assert.equal(Object.hasOwn(draft, 'participationPlan'), false);
+  // A research extension can also be an original limit-up candidate beyond
+  // the normal budget. Its original from label cannot restore formal access.
+  x.state.ztPool.push(stock({price: 13.7, turnover: 6, mainInflow: 2e7}));
+  const offset = planCalls.length;
+  const extended = await x.context.computeNextPlan(80);
+  const [formalCall, researchCall, relayCall] = planCalls.slice(offset);
+  assert.equal(formalCall.universe.length, 80);
+  assert.ok(formalCall.universe.every(row => row.stock.code !== thesis.code));
+  assert.equal(researchCall.universe.length, 1);
+  assert.equal(researchCall.universe[0].stock.code, thesis.code);
+  assert.equal(relayCall.options.allowLimitUp, true);
+  assert.equal(relayCall.universe.length, 80);
+  assert.ok(relayCall.universe.every(row => row.stock.code !== thesis.code && !row.stock.repairResearchOnly),
+    'research-only limit-up candidate outside the original budget must never enter formal relay');
+  assert.ok(x.calls.registeredPlans.every(p => p.code !== thesis.code));
+  assert.equal(extended.plan.repairResearch.drafts.length, 1);
+  assert.equal(extended.plan.repairResearch.drafts[0].repairSignalId, thesis.signalId);
+  assert.equal(extended.plan.repairResearch.drafts[0].canParticipate, false);
   const originalLevels = JSON.stringify([draft.entry, draft.stop, draft.target]);
   x.context.newsWarnsCode = () => true;
   x.advance(60000);

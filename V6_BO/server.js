@@ -11711,7 +11711,7 @@ async function computeNextPlan(limitN) {
   //    全军覆没 = 用户根本看不到涨停票，等于没回答他的问题。所以这里用 45 分单独列一段，
   //    并明确写成「高风险·要盯盘才做」：不是推荐追板，是把接力的前置条件摆在他面前。
   const ztCodes = new Set(cands.filter(c => c.from === '涨停').map(c => c.code));
-  const relayRaw = NP.buildPlan(universe.filter(u => ztCodes.has(u.stock.code)), { maxPicks: 4, minScore: 45, allowLimitUp: true,participation:participationLifecycleRuntime().stateStore.read().settings });   // lc：接力通道放行涨停票（主推已 drop）
+  const relayRaw = NP.buildPlan(universe.filter(u => !u.stock.repairResearchOnly && ztCodes.has(u.stock.code)), { maxPicks: 4, minScore: 45, allowLimitUp: true,participation:participationLifecycleRuntime().stateStore.read().settings });   // lc：接力通道放行涨停票（主推已 drop）
   const relay = (relayRaw.picked || []).map(x => {
     const c = candMap.get(x.code) || {};
     return { code: x.code, name: x.name, price: x.price, score: x.score, grade: x.grade, sector: x.sector,
