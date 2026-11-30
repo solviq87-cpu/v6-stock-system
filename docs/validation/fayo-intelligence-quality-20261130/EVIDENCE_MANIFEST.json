@@ -4,38 +4,38 @@
   "files": [
     {
       "path": "DEPLOYMENT.md",
-      "bytes": 149004,
-      "sha256": "86ba8d7337de703437a1cfa25516125a0ec3b3487cff0c4a6ad5184d9e13a5cc"
+      "bytes": 149985,
+      "sha256": "3d112d1dd8fe50e75748564d3866542e7bfd89e68d0739e0ac393e46a06901b1"
     },
     {
       "path": "HANDOFF.md",
-      "bytes": 271029,
-      "sha256": "fb9126e5736385c0005ad58da4f59fba664daa7d3d7c5a86d91bd00c79748825"
+      "bytes": 270996,
+      "sha256": "6b5c9e021092b54841469f4dc9a37d4ef2010c58662e0a803f730afa2f5a160a"
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/CHANGED_FILES.json",
-      "bytes": 14413,
-      "sha256": "67bc60dca82227660d11140c8908d771c0be64808f690bcfc08d0b81aa4b4d80"
+      "bytes": 18689,
+      "sha256": "386a09f666201169a45bf1ba7ac7ccf559eede895d16957a1a614129e25bf3af"
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/INTERFACES.md",
-      "bytes": 7920,
-      "sha256": "b7ca125f20fe1c37edf0bf9c978d7d0e5bde3c2914581195e8f22b8a0bfacd4a"
+      "bytes": 9817,
+      "sha256": "3fb13dabcc736757a5e6de045a1ee8b628f605e7cc5ce2e80835cf66c0817746"
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/NATURAL_OBSERVATION.md",
-      "bytes": 4468,
-      "sha256": "cf26806266babee01e9e650d854af27e5aa4718a086fe91bc3a66928627807d3"
+      "bytes": 4591,
+      "sha256": "5d6530ef642f9e91d979e04c71828b495ffcc8be0ce43d4a6df6809d6c78cdd2"
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/README.md",
-      "bytes": 10347,
-      "sha256": "7f76cc56a4c174c79c49ad1f160922e9259d7fb60e5aac60fd6d301e367b72fe"
+      "bytes": 11375,
+      "sha256": "11f4bb979586c91d6329ac2b9febd058d8bbc59e698241de34f9c9d58e6930f0"
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/SOURCE_MANIFEST.json",
-      "bytes": 494729,
-      "sha256": "593bbe5f65ae5fa0ace830173dd9d5ee353b9f9f727a1d7bf2a65a3a37a92685"
+      "bytes": 495284,
+      "sha256": "5a32f828ffa8347261c4bcd0bcd8478d9a88fd90d374b4e9b577a8336a9b6dc4"
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/TASKBOOK.txt",
@@ -44,8 +44,8 @@
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/VALIDATION.md",
-      "bytes": 10092,
-      "sha256": "6305b029cd3d74f615eb95a8a540215bbdf8007d18040c2f6bfb897ecbafe69d"
+      "bytes": 12245,
+      "sha256": "55138f0918f048433f72627f02cc96931cc3ea6f77610f9282d88825cc908bf5"
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/WORKSPACE_PRESERVATION.json",
@@ -148,6 +148,101 @@
       "sha256": "4979a7537ee4cd45718e2401b94c2406cdc9e496e9abf32d2140f7fc89cc5674"
     },
     {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/INDEX.json",
+      "bytes": 16157,
+      "sha256": "799f43bb5d7288634de1643a2d37126909cdd827dc50f3815b50a6684b65ab28"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/README.md",
+      "bytes": 5722,
+      "sha256": "1bdbc4d112e7222496ea93cec7fa249ec66697078a6710ed5c1d1a4e48ba677e"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/browser/expected-script-inventory.json",
+      "bytes": 2466,
+      "sha256": "13e9a5c8a7be7fafccad4831c8300c44d375a33d2f5d4825f87d42bddb793743"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/browser/fayo-daily-research-conclusion-1366.png",
+      "bytes": 113628,
+      "sha256": "787e8796dd968f2f6089dd107d9f7bfebf0dd46579f849e489d3a1d0944cf407"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/browser/fayo-daily-research-conclusion-390.png",
+      "bytes": 97458,
+      "sha256": "8b6546b374abf6d9a2c9b660382cede1481f8602be98d0008a8ed8df748a36d3"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/browser/pr-script-execution.json",
+      "bytes": 8678,
+      "sha256": "8b672407518d5e565fab7c795e417eba78c3ea68f0a82bc296cc1f691f39ef3f"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/browser/push-script-execution.json",
+      "bytes": 8691,
+      "sha256": "e51ca3d8a0d618199c00c93dc3c4cce9176d2855820cfabd24c9f29eeded0b08"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/logs/coverage-job-141930305204.log.gz",
+      "bytes": 3802,
+      "sha256": "62e896b9c2f23fe4066162701161fd66b6161bff4671b425da00c03afb4121a4"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/logs/per-commit-job-141930353420.log.gz",
+      "bytes": 7085,
+      "sha256": "02a328906cb7d243de559700ec696c4f4717358243ee6776ced34a3b04e3651f"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/logs/pr-job-141930304629.log.gz",
+      "bytes": 27536,
+      "sha256": "29308cb9fd15d6d5a3588b4615c9027cab2728a719f4d513a675783bbc992751"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/logs/pr-main-job-141930305646.log.gz",
+      "bytes": 802801,
+      "sha256": "2916770311e96170f7af65bd873cb3d07ebb3d75a2845bba582db8a5ac5d3422"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/logs/push-job-141930266095.log.gz",
+      "bytes": 27361,
+      "sha256": "f087a4969fb1adbbecaeb4af2bbcc23ba66b8253d285fa07f324796bba7a7f9a"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/logs/push-main-job-141930266771.log.gz",
+      "bytes": 813351,
+      "sha256": "d7073e6beebacfd20aaea750994d4e1787c86009dc6cb6fa72d1ba9992e610fb"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/runs/gate-46442287002.json",
+      "bytes": 3215,
+      "sha256": "23540637fbabe658f3161ecb6f9d247493f39f9f9be40029e78df71a8c53aea0"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/runs/gate-46442298299.json",
+      "bytes": 1789,
+      "sha256": "e16eca7b7e5f61a3bbe8e4f2705c8c371f3188352478deb9cacd2d837d9103f5"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/runs/main-pr-46442298223.json",
+      "bytes": 21070,
+      "sha256": "2e245fbe3db51281c4b914178187e5ae487a22cd43eca1a335a76b6a375b7bfe"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/runs/main-push-46442286973.json",
+      "bytes": 21058,
+      "sha256": "d39ef6e61b154bdfa1b7725e8c8e1a5f4c84098eb99cb9fc3be5346c7d97f495"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/runs/pr-46442298258.json",
+      "bytes": 4462,
+      "sha256": "028b767de6b34ad72753814f3d8ffbf06b751163923e8dbe005f06b9b286b042"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/ci-2fd/runs/push-46442286958.json",
+      "bytes": 4458,
+      "sha256": "6a6c0cd99b5248d0af7d583841c4439664640dc254415b45392d9aad0e7347a5"
+    },
+    {
       "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/comparisons/README.md",
       "bytes": 1079,
       "sha256": "1dff5fc8f6f1f809db8263ba07807eaeab54e26c2e9c36c8de44f16502019d92"
@@ -196,6 +291,101 @@
       "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/cross-review/execution-clock-review.json",
       "bytes": 22418,
       "sha256": "d4021b7fad958c6f0c0e775d8e498ce279b57d711c663d347c2dc34cebb3c1a6"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice/FINAL_VALIDATION.json",
+      "bytes": 1202,
+      "sha256": "75033cc8ecad863f623aa607bef69295df7ff1b40c1242ee9c655f252263f9a8"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice/LOG_INDEX.json",
+      "bytes": 699,
+      "sha256": "261b16fa7a91fca26dfd503c45f92999a2947504b4474f1baba306572db7b91c"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice/README.md",
+      "bytes": 3003,
+      "sha256": "2773f58b71bbf1df9250651d0f035d734739e28b8d16be2dbb5bcd076a027ecc"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice/candidate-same-input.json",
+      "bytes": 112980,
+      "sha256": "d3782e2cace5675729ac356d83f8ca2037585559d59aa6b7f7f8669bca4d5893"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice/check-daily-notice.log.gz",
+      "bytes": 757,
+      "sha256": "302bdc4fdafc43188eb4f4f9ff60e2be8ba3bf878d002041855b3c8669765e71"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice/evaluation-same-conditions.json",
+      "bytes": 17250,
+      "sha256": "fd777fa50d22d7ff81a14822d5f1dd6db5444587c39d674dde61f09eb35f0012"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice/full-regression-daily-notice.log.gz",
+      "bytes": 469240,
+      "sha256": "325c7321de7bc97ff7a5d9811a16a37cecc5fb7a02893c8a41d0e521e61edca9"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice/live-intake-replay.json",
+      "bytes": 433,
+      "sha256": "e16a1dd7ae14776bd716cc87c12c6e9be3fffa31a9bc94e8374914e4c295956c"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice/source-before-test.json",
+      "bytes": 494672,
+      "sha256": "d46b8883f834d3c42f09ce2407315f859af65362d7b9c1f942a97a9ec941fa35"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice/targeted-after.tap",
+      "bytes": 10849,
+      "sha256": "f83c492501db6bd7a53e17597c7fb0a6c2b64871c7ddd98086a3a97e46125f9e"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice-cross-review/README.md",
+      "bytes": 3185,
+      "sha256": "063609fe50cb04ebe284c97304bfc5f08ef3405d4d7e70def807e74c66896984"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice-cross-review/before.json",
+      "bytes": 2104,
+      "sha256": "fc48f73272d37bdce748d77d9349de972836deed5a901b48613a24e7050cf11d"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice-cross-review/daily-notice-independent-review.cjs",
+      "bytes": 9836,
+      "sha256": "53882d88d850e2a8a47106c2dd76c4f7c38a80861098a01986dffb6bc7e80376"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice-cross-review/daily-notice-independent-review.json",
+      "bytes": 2274,
+      "sha256": "663464eb61b004ac6f5f3c5d03830d99890aef4c394c3898f0d6beb4e6da6cac"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice-cross-review/manifest.json",
+      "bytes": 965,
+      "sha256": "7e9f48867e94d70fd1520f7dcf2b052ee54701d34655abd0efca77a2be743c1d"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice-interop/README.md",
+      "bytes": 2811,
+      "sha256": "3b9375e4144060205ad4e9bebd1b1ec90ee188ac8d5fe9450c61e27276c16c70"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice-interop/results.json",
+      "bytes": 18379,
+      "sha256": "4934b0350f27bf1b6bd2a01ea11b5397c44ae46c68efa4a1091f0a8378ddaf52"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice-interop/verification.tap",
+      "bytes": 15959,
+      "sha256": "059c5064c4a9bafb3129b1573a6897ff3913681a9e9b391c755ca984128c5fd4"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/daily-notice-interop/verify.cjs",
+      "bytes": 13283,
+      "sha256": "41632e8d7fb61029089bda65bee8430277b190d2c28db0ab799c2237d66bf933"
     },
     {
       "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/evaluation/README.md",

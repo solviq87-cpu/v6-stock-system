@@ -1,0 +1,131 @@
+{
+  "retrievedAt": "2026-11-30T14:55:03.796Z",
+  "run": {
+    "id": 46442298258,
+    "name": "V6 UI Browser Geometry",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "2fd4d0d9973c859841ffd74a10fe2b20257756a3",
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46442298258",
+    "startedAt": "2026-11-30T14:44:20Z",
+    "updatedAt": "2026-11-30T14:53:45Z"
+  },
+  "jobs": [
+    {
+      "id": 141930304629,
+      "name": "visual-geometry",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Find pre-installed Chromium/Google Chrome",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install free Chinese fonts for accurate visual review",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install pinned Playwright driver (no browser download, no app dependencies)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Reject a browser test clock that moves backward",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify research36 evidence import, configuration, privacy and responsive layout",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify the WorkBuddy static artifact preserves current page interactions",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Save temporary fixture screenshots and geometry for reviewers",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "State QA boundaries",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15391456201,
+      "name": "v6-isolated-ui-geometry-2670",
+      "sizeInBytes": 90781826,
+      "expired": false,
+      "digest": "sha256:6658d2e4ce62a3bc4de8c0be0852fed1e7315ae3344fed905aff603eb5f04dc9",
+      "createdAt": "2026-11-30T14:53:42Z",
+      "expiresAt": "2026-12-07T14:53:39Z",
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/15391456201",
+      "archiveDownloadUrl": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/15391456201/zip",
+      "workflowRun": {
+        "id": 46442298258,
+        "repository_id": 1449079415,
+        "head_repository_id": 1449079415,
+        "head_branch": "work/fayo-intelligence-quality-20261130",
+        "head_sha": "2fd4d0d9973c859841ffd74a10fe2b20257756a3"
+      }
+    }
+  ],
+  "log": {
+    "file": "pr-job-141930304629.log",
+    "characters": 154719
+  },
+  "scope": "Real browser running isolated fixtures; neither production device verification nor notifications",
+  "testedCheckout": {
+    "sha": "cd9f7d07677909c397968812f7fd79baec3a160e",
+    "tree": "1a6998085aaee3e908abb286db342c5ddc55d3d8",
+    "checkoutEvidence": "Original browser job git log -1 output",
+    "treeEvidence": "Independently retrieved original main CI engineering inventory for the identical checkout SHA; main-pr-46442298223.json",
+    "matchesRequestedSourceTree": true
+  }
+}

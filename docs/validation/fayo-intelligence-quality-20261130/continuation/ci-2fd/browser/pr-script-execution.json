@@ -1,0 +1,278 @@
+{
+  "sourceHead": "2fd4d0d9973c859841ffd74a10fe2b20257756a3",
+  "runId": 46442298258,
+  "jobId": 141930304629,
+  "runStatus": "completed",
+  "runConclusion": "success",
+  "uiScripts": 45,
+  "clockGuards": 1,
+  "expectedScriptsMissingFromCommandLog": [],
+  "commandExecutionEvidence": "Exact workflow inventory, original command log, set -euo pipefail, explicit background wait, and all workflow steps successful",
+  "batchHasFailfast": true,
+  "batchWaitsForLegacy": true,
+  "clockReport": {
+    "passed": true,
+    "driver": "1.57.0",
+    "observed": [
+      1000010,
+      1000100
+    ],
+    "offline": true
+  },
+  "dailyConclusionReport": {
+    "scope": "native modules, synthetic read-only APIs and optional-model fixtures; timings are local interaction measurements, not production or live-model certification",
+    "report": [
+      {
+        "width": 1366,
+        "passed": true,
+        "timings": {
+          "archiveAndRuleExplanationMs": 287,
+          "modelStatusMs": 42,
+          "failedModelFallbackMs": 34,
+          "changedQuestionMs": 72,
+          "disciplineReadMs": 36
+        },
+        "screenshots": {
+          "daily-research-conclusion": "/home/runner/work/_temp/v6-ui-report/fayo-daily-research-conclusion-1366.png",
+          "research-questions": "/home/runner/work/_temp/v6-ui-report/fayo-research-questions-1366.png",
+          "research-questions-region": "/home/runner/work/_temp/v6-ui-report/fayo-research-questions-region-1366.png",
+          "discipline-review": "/home/runner/work/_temp/v6-ui-report/fayo-discipline-review-1366.png",
+          "discipline-next-plan-region": "/home/runner/work/_temp/v6-ui-report/fayo-discipline-next-plan-region-1366.png",
+          "recent-market-structure": "/home/runner/work/_temp/v6-ui-report/fayo-recent-market-structure-1366.png"
+        },
+        "genericHistoricalReportRendered": true,
+        "nextPlanChecks": [
+          "original incident retained",
+          "separate later-plan original fact",
+          "same-account-source-symbol binding",
+          "future receipt rejected",
+          "different rule version stays unknown",
+          "no selected next plan retains the original coverage reason",
+          "no added mutation request"
+        ]
+      },
+      {
+        "width": 390,
+        "passed": true,
+        "timings": {
+          "archiveAndRuleExplanationMs": 301,
+          "modelStatusMs": 68,
+          "failedModelFallbackMs": 47,
+          "changedQuestionMs": 55,
+          "disciplineReadMs": 48
+        },
+        "screenshots": {
+          "daily-research-conclusion": "/home/runner/work/_temp/v6-ui-report/fayo-daily-research-conclusion-390.png",
+          "research-questions": "/home/runner/work/_temp/v6-ui-report/fayo-research-questions-390.png",
+          "research-questions-region": "/home/runner/work/_temp/v6-ui-report/fayo-research-questions-region-390.png",
+          "discipline-review": "/home/runner/work/_temp/v6-ui-report/fayo-discipline-review-390.png",
+          "discipline-next-plan-region": "/home/runner/work/_temp/v6-ui-report/fayo-discipline-next-plan-region-390.png",
+          "recent-market-structure": "/home/runner/work/_temp/v6-ui-report/fayo-recent-market-structure-390.png"
+        },
+        "genericHistoricalReportRendered": true,
+        "nextPlanChecks": [
+          "original incident retained",
+          "separate later-plan original fact",
+          "same-account-source-symbol binding",
+          "future receipt rejected",
+          "different rule version stays unknown",
+          "no selected next plan retains the original coverage reason",
+          "no added mutation request"
+        ]
+      }
+    ]
+  },
+  "commandEvidenceReport": {
+    "scope": "isolated native browser and actual durable template API; timings are local measurements, not production acceptance",
+    "views": [
+      {
+        "path": "/",
+        "width": 1366,
+        "overflow": false,
+        "pageErrors": 0,
+        "nativeHomeReadyMs": 373,
+        "navigation": {
+          "domContentLoadedMs": 185,
+          "firstContentfulPaintMs": 92
+        },
+        "homeReadCompletion": {
+          "elapsedMs": 823,
+          "replies": [
+            {
+              "path": "/api/research/shortline",
+              "status": 503,
+              "ok": false,
+              "code": "WORKSPACE_BUSY",
+              "error": "研究档案任务正在运行，请稍后重试",
+              "completedMs": 446
+            },
+            {
+              "path": "/api/research/evolution",
+              "status": 200,
+              "ok": true,
+              "code": null,
+              "error": null,
+              "completedMs": 684
+            },
+            {
+              "path": "/api/risk-workbench",
+              "status": 200,
+              "ok": true,
+              "code": null,
+              "error": null,
+              "completedMs": 823
+            }
+          ]
+        },
+        "reads": [
+          {
+            "status": 200,
+            "ok": true,
+            "error": null,
+            "elapsedMs": 103
+          }
+        ],
+        "saves": [
+          {
+            "status": 200,
+            "ok": true,
+            "elapsedMs": 186
+          },
+          {
+            "status": 200,
+            "ok": true,
+            "elapsedMs": 275
+          }
+        ]
+      },
+      {
+        "path": "/m",
+        "width": 390,
+        "overflow": false,
+        "pageErrors": 0,
+        "nativeHomeReadyMs": 291,
+        "navigation": {
+          "domContentLoadedMs": 145,
+          "firstContentfulPaintMs": 80
+        },
+        "homeReadCompletion": {
+          "elapsedMs": 694,
+          "replies": [
+            {
+              "path": "/api/risk-workbench",
+              "status": 200,
+              "ok": true,
+              "code": null,
+              "error": null,
+              "completedMs": 297
+            },
+            {
+              "path": "/api/research/evolution",
+              "status": 200,
+              "ok": true,
+              "code": null,
+              "error": null,
+              "completedMs": 579
+            },
+            {
+              "path": "/api/research/shortline",
+              "status": 200,
+              "ok": true,
+              "code": null,
+              "error": null,
+              "completedMs": 694
+            }
+          ]
+        },
+        "reloadHomeReadCompletion": {
+          "elapsedMs": 549,
+          "replies": [
+            {
+              "path": "/api/risk-workbench",
+              "status": 200,
+              "ok": true,
+              "code": null,
+              "error": null,
+              "completedMs": 150
+            },
+            {
+              "path": "/api/research/evolution",
+              "status": 200,
+              "ok": true,
+              "code": null,
+              "error": null,
+              "completedMs": 436
+            },
+            {
+              "path": "/api/research/shortline",
+              "status": 200,
+              "ok": true,
+              "code": null,
+              "error": null,
+              "completedMs": 549
+            }
+          ]
+        },
+        "reads": [
+          {
+            "status": 200,
+            "ok": true,
+            "error": null,
+            "elapsedMs": 99
+          },
+          {
+            "status": 200,
+            "ok": true,
+            "error": null,
+            "elapsedMs": 79
+          },
+          {
+            "status": 200,
+            "ok": true,
+            "error": null,
+            "elapsedMs": 94
+          },
+          {
+            "status": 200,
+            "ok": true,
+            "error": null,
+            "elapsedMs": 110
+          }
+        ],
+        "saves": [
+          {
+            "status": 422,
+            "ok": false,
+            "elapsedMs": 136
+          }
+        ]
+      }
+    ],
+    "requests": [
+      {
+        "path": "/api/research/evidence-workbench",
+        "action": "save-template"
+      },
+      {
+        "path": "/api/research/evidence-workbench",
+        "action": "save-template"
+      },
+      {
+        "path": "/api/research/evidence-workbench",
+        "action": "save-template"
+      }
+    ],
+    "external": [],
+    "checks": [
+      "desktop-to-mobile shared read",
+      "explicit screening",
+      "stale revision preserves input",
+      "refresh restores the same durable template without writes",
+      "immediate clause invalidation",
+      "late response isolation",
+      "no trade or notification request"
+    ],
+    "output": "/home/runner/work/_temp/v6-ui-report/command-evidence"
+  },
+  "scope": "Native browser plus explicit synthetic API fixtures; no real device or delivery certification"
+}

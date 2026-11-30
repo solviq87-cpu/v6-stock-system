@@ -60,7 +60,13 @@
 
 输出包含 market/directions/priority/watch/risks/changes、完整 coverage/dispositions、原事件身份和限制。默认优先≤3、观察≤5；上限不是配额。只读查看当前日期时，旧证据不能转成今天的市场事实。
 
-当前 `delivery.status='report-only'`、`messageId=null`、`canNotify=false`、`canTrade=false`。接入原推送需要真实准入、订阅、用途、内容指纹和原消息回执，由两份推送专项完成生产接线。不能借用学习日报标题或 force、高分、假的 fixture 审核绕过 A/B/C。组合验证的 fixture 审批只存在于独立测试进程，未用于产品。
+日常结论仍为 `delivery.status='report-only'`、`messageId=null`、`canNotify=false`、`canTrade=false`。本专项续接补齐自身内容适配职责：`workspaceView` 在已经读取的原事件上实际调用 `buildDailyResearchAttachment`，`exportResearch` 保留同一 `dailyResearchNotice`。没有新增扫描、I/O、调度或 API。附件最多128 KiB、正文最多16 KiB；缺档案、历史查询、旧日、未来、到期、原事件hash/inputHash或原候选投影不一致时给出拒绝原因，原研究报告仍可读。
+
+`dailyResearchNotice` 的 `status='prepared'` 仅表示内容准备完成。它包含原screen/run时钟与身份、候选原条件/反证、股票及内容类别、正文digest与语义fingerprint；查看时刻不加入身份。`delivery.status='awaiting-original-admission'`、真实消息ID为null、`authorizesDelivery=false`。`composeDailyResearchReview(report, attachment, {now})` 保留原复盘正文及完整source，增加来源和组合正文绑定；旧日、已带消息ID/批准、重复附加等明确拒绝。**只有 `ok===true` 才能使用组合正文；拒绝响应中的原report仅供只读诊断，不能当发送fallback。**
+
+本专项已在固定 `3eb96d9a` 的原 `buildReviewMessage({withSource:true})`、`createReviewProducerNotice` 和原policy bridge上组合验证，不再仅借学习日报guard证明格式兼容。原 `8a54454b` 目录和助理共17个实际加载依赖文件均匹配精确提交。缺 `buildRuleInput`、`resolveEvidence`、`timingPolicies` 时原桥明确返回 `RULE_EVENT_EVIDENCE_ADAPTER_MISSING`；正文变化不能借原审核回执。见 [实际原消费者组合](continuation/daily-notice-interop/README.md)。
+
+总管最终合并共享 `server.js` 时，需要让原复盘capture/缓存读取这份当前附件，在构建和发送前重检时消费同一来源语义；不能在推送关键路径同步执行完整workspace评分，也不能无原准入直接向旧 `pushAll` 追加正文。权威事实/审核resolver、用途及订阅、原队列和真实消息回执仍沿原推送专项。当前基线尚无这套最终共同生产入口，08保持部分完成。不能借标题、force、高分或假的fixture审核绕过A/B/C；测试审批仅在隔离进程中存在。
 
 初轮依赖版本和脏文件 SHA256 见 [推送组合报告](push-interop/README.md)。续接已从规则 `8a54454b`、助理 `3eb96d9a` 的精确提交只读重建加载依赖，13 个文件全部匹配提交，原 20 项组合再次通过，见 [固定依赖复验](continuation/push-interop/README.md)。原工作区未提交修改未被覆盖。更正/撤销必须引用真实 `sourceMessageId`；研究 hash 不替代它。不得把网关接收认定为设备已读。
 

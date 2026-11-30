@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "baseCommit": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
-  "capturedAt": "2026-11-30T14:38:46.972395+00:00",
+  "capturedAt": "2026-11-30T15:00:46.303026+00:00",
   "scope": "tracked and added non-document source, configuration, fixtures and assets; excludes docs/archive/integration and Markdown",
   "files": [
     {
@@ -6940,6 +6940,11 @@
       "sha256": "113baf152166aa0902543d83af3d888634b6206efe0980c2a5f52c8a54437209"
     },
     {
+      "path": "V6_BO/src/core/research-daily-notice.js",
+      "bytes": 11429,
+      "sha256": "0b973527dc53ec3c4eb1108eb71e37f9f89573cc60e1b6ee5d0e2a82d798c169"
+    },
+    {
       "path": "V6_BO/src/core/research-decision-review.js",
       "bytes": 18026,
       "sha256": "337bce1926f21e60cd1688c3c94f781cc7eb9f579292e16cdc3c2d066f44a393"
@@ -7031,8 +7036,8 @@
     },
     {
       "path": "V6_BO/src/core/research-workspace.js",
-      "bytes": 17498,
-      "sha256": "a90014de4308c2beeb8239b3fe8e09677fe4789e853a65cfe292554d523a0c0d"
+      "bytes": 17817,
+      "sha256": "c510a2ae190ad15c01279611dd338ee96f00304678e6691dc70d8a92a170044d"
     },
     {
       "path": "V6_BO/src/core/risk-action-evidence.js",
@@ -12425,6 +12430,11 @@
       "sha256": "b4951708d6a6af93c0479c7dd2e77164c9e1408cb5041f48500928bca67439fd"
     },
     {
+      "path": "V6_BO/tests/research-daily-notice.test.js",
+      "bytes": 11827,
+      "sha256": "47ef9441a11c3c9d1b1e5455db6c25941155cf8ae30f59f5db782d6a1bc71cd5"
+    },
+    {
       "path": "V6_BO/tests/research-daily-priority-boundaries.test.js",
       "bytes": 4879,
       "sha256": "133d1466e109807b91177da7bb83fe2a387c03fae92bdb0302e29b3fcb8204d9"
@@ -14255,14 +14265,24 @@
       "sha256": "6d283cfac5b82512ccf4921d7e80124dbdb977f8b745e95fe2bef0d00d548451"
     }
   ],
-  "fingerprint": "d9154ebd58430a60b674e6949492e0255866ee98d78e7992b6b2906c46c93673",
+  "fingerprint": "7937b9bb4d6d596b6f610b50c7184b70621e9cb28a0d8e1541c1182e2884afa4",
+  "verifiedAfterTests": "2026-11-30T15:08:43.178418+00:00",
+  "sourceUnchangedDuringValidation": true,
   "validationBinding": {
-    "previousCommit": "d8cf2cdb191f0795c730cb1d817a586d8e1f354a",
-    "previousSourceFingerprint": "2bf80794ef818e25e840ee70e909cd5f2c0e772e30ae39e9a5001fecc55c316f",
+    "previousCommit": "2fd4d0d9973c859841ffd74a10fe2b20257756a3",
     "changedSourceFiles": [
-      "V6_BO/scripts/fayo-command-evidence-browser-check.js"
+      "V6_BO/src/core/research-daily-notice.js",
+      "V6_BO/src/core/research-workspace.js",
+      "V6_BO/tests/research-daily-notice.test.js"
     ],
-    "runtimeAndNativeTestBytesUnchanged": true,
-    "currentExactRemoteCI": "pending; recorded on original PR #643"
+    "localRegression": {
+      "tests": 9783,
+      "pass": 9782,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 1,
+      "todo": 0
+    },
+    "currentExactRemoteCI": "pending; final exact head receipts recorded on PR #643"
   }
 }
