@@ -63,4 +63,9 @@ function loadAccessSettings(file, appDir) {
   return data;
 }
 
-module.exports = { loadAccessSettings };
+// Same guarded file reader as startup, but no migration, initialization,
+// writes or credential projection. A live recipient must still match disk.
+function readPersistedPrincipalIdentity(file,{now}={}) {
+  return readPrincipalIdentity(readAccess(file),{now});
+}
+module.exports = { loadAccessSettings, readPersistedPrincipalIdentity };

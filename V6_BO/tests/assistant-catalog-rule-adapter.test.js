@@ -181,3 +181,66 @@ test('the production archive callback replaces builder history and rejects incom
   f.deps.readDeliveryHistory=()=>{throw Error('private archive error');};
   assert.equal(f.review().decision,'unknown');assert.equal(f.calls.length,0);
 });
+
+function ownedFixture(){
+  const f=fixture();
+  Object.assign(f.event,{privacy:'private',authorization:{authorized:true},contentCategories:['market'],
+    sourceRefs:[{kind:'market',source:'original-market',sourceAt:at-1000,receivedAt:at-500,tradeDate:'2026-11-30'}]});
+  Object.assign(f.input.context,{authorized:true,systemId:'isolated-system',accountId:null});
+  f.identity={schemaVersion:1,principalId:'isolated-user',systemId:'isolated-system',identityRevision:1,
+    configRevision:2,channelRevision:1,channelDigest:'d'.repeat(64),validFrom:at-2000};
+  f.deps.readDeliveryIdentity=()=>({...f.identity});
+  return f;
+}
+test('the production identity callback binds accountless scheduled content to its current private owner',()=>{
+  const f=ownedFixture(),result=f.review();
+  assert.equal(result.decision,'allow');
+  assert.equal(result.deliveryScope.userId,f.identity.principalId);
+  assert.equal(result.deliveryScope.accountId,null);
+  assert.ok(!JSON.stringify(result).includes(f.identity.channelDigest));
+  assert.equal(createAssistantPolicyBridge(f.deps).status().originalIdentityAdapterConnected,true);
+});
+test('foreign owners, systems, unauthorized routes and missing original identity cannot reach catalog review',()=>{
+  for(const change of [
+    f=>{f.input.context.userId='other-user';f.input.context.channel.ownerId='other-user';},
+    f=>{f.input.context.channel.ownerId='other-user';},
+    f=>{f.input.context.systemId='other-system';},
+    f=>{f.input.context.authorized=false;},
+    f=>{f.input.context.channel.authorized=false;},
+    f=>{f.identity.validFrom=at+1;},
+    f=>{f.deps.readDeliveryIdentity=()=>null;},
+    f=>{f.deps.readDeliveryIdentity=()=>Promise.reject(Error('isolated-reader-failure'));},
+    f=>{f.deps.readDeliveryIdentity=false;}
+  ]){
+    const f=ownedFixture();change(f);
+    const result=f.review();
+    assert.notEqual(result.decision,'allow');assert.equal(f.calls.length,0);
+    assert.equal(result.sourcePolicy,undefined);
+  }
+});
+test('the accountless identity contract cannot lend a private owner to portfolio or account content',()=>{
+  for(const change of [
+    f=>{f.input.context.accountId='paper-account';},
+    f=>{f.event.contentCategories.push('portfolio');},
+    f=>{f.event.sourceRefs[0].kind='portfolio';},
+    f=>{f.event.center='portfolio';},
+    f=>{f.event.accountId='paper-account';},
+    f=>{f.input.message.sensitivity='holdings';},
+    f=>{f.input.message.purpose='execution_hint';},
+    f=>{f.event.authorization.authorized=false;}
+  ]){
+    const f=ownedFixture();change(f);
+    const result=f.review();assert.equal(result.decision,'unknown');
+    assert.deepEqual(result.reasonCodes,['RULE_ACCOUNT_OWNERSHIP_UNVERIFIED']);
+    assert.equal(f.calls.length,0);
+  }
+});
+test('the private recipient authority is checked again after a catalog allowance',()=>{
+  for(const key of ['principalId','systemId','identityRevision','configRevision','channelRevision','channelDigest','validFrom']){
+    const f=ownedFixture(),evaluate=f.catalog.evaluatePushRules;
+    f.catalog.evaluatePushRules=(...args)=>{const out=evaluate(...args);f.identity[key]=typeof f.identity[key]==='number'?f.identity[key]+1:'other';return out;};
+    const result=f.review();assert.equal(result.decision,'deny',key);
+    assert.deepEqual(result.reasonCodes,['RULE_DELIVERY_IDENTITY_CHANGED']);
+    assert.equal(result.sourcePolicy,undefined);
+  }
+});

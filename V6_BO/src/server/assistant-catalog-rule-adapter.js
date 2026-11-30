@@ -14,7 +14,18 @@ function synchronous(value){
 }
 function freeze(value){if(value&&typeof value==='object'){for(const item of Object.values(value))freeze(item);Object.freeze(value);}return value;}
 
-function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidence,timingPolicies,readDeliveryHistory}={}){
+const ACCOUNTLESS_CATEGORIES=new Set(['market','sector','stock','research','operations','news','auction']);
+function deliveryIdentitySnapshot(value,event,now){
+  if(!synchronous(value)||value.schemaVersion!==1||!code(value.principalId)||!code(value.systemId)||
+      !Number.isSafeInteger(value.configRevision)||value.configRevision<0||
+      !Number.isSafeInteger(value.identityRevision)||value.identityRevision<1||
+      !Number.isSafeInteger(value.channelRevision)||value.channelRevision<1||
+      !digest(value.channelDigest)||!time(value.validFrom)||!time(event.judgedAt)||
+      value.validFrom>event.judgedAt||event.judgedAt>now)return null;
+  return Object.freeze(Object.fromEntries(['schemaVersion','principalId','systemId','configRevision',
+    'identityRevision','channelRevision','channelDigest','validFrom'].map(key=>[key,value[key]])));
+}
+function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidence,timingPolicies,readDeliveryHistory,readDeliveryIdentity}={}){
   const {now,eventId,text,report,delivery}=context;
   const expiresAt=report?.expiresAt??event.expiresAt;
   const base={decision:'unknown',ruleVersion:current.ruleVersion,eventId,category:null,categoryCode:null,
@@ -39,6 +50,28 @@ function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidenc
       !Array.isArray(message.ruleIds)||message.ruleIds.length<1||message.ruleIds.length>100||
       input.context?.channel?.visibility!=='private'||message.purpose==='account_otp')
       return reject('RULE_EVENT_PAYLOAD_MISMATCH','deny');
+    // The production reader derives identity from the original private
+    // authority, never the message builder. This first scheduled-report
+    // scope has no verified mapping for account-specific material.
+    let identity=null;
+    if(readDeliveryIdentity!==undefined){
+      if(typeof readDeliveryIdentity!=='function')return reject('RULE_DELIVERY_IDENTITY_UNAVAILABLE');
+      identity=deliveryIdentitySnapshot(readDeliveryIdentity(event,context),event,now);
+      if(!identity)return reject('RULE_DELIVERY_IDENTITY_UNAVAILABLE');
+      const scope=input.context;
+      if(scope?.authorized!==true||scope?.channel?.authorized!==true||
+          scope.userId!==identity.principalId||scope.channel.ownerId!==identity.principalId||
+          scope.systemId!==undefined&&scope.systemId!==identity.systemId)
+        return reject('RULE_DELIVERY_IDENTITY_MISMATCH','deny');
+      if(event.privacy!=='private'||event.authorization?.authorized!==true||
+          !ACCOUNTLESS_CATEGORIES.has(event.center)||!Array.isArray(event.contentCategories)||
+          !event.contentCategories.length||event.contentCategories.some(kind=>!ACCOUNTLESS_CATEGORIES.has(kind))||
+          !Array.isArray(event.sourceRefs)||!event.sourceRefs.length||
+          event.sourceRefs.some(ref=>!ref||!ACCOUNTLESS_CATEGORIES.has(ref.kind))||
+          scope.accountId!=null||event.accountId!=null||
+          !['private','none'].includes(message.sensitivity)||message.purpose==='execution_hint')
+        return reject('RULE_ACCOUNT_OWNERSHIP_UNVERIFIED');
+    }
     // Production installs the original archive reader, independently of the
     // event builder. An embedded history array cannot replace that source.
     if(readDeliveryHistory!==undefined){
@@ -91,6 +124,13 @@ function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidenc
       category:['A','B','C'].includes(result.scopeCategory)?result.scopeCategory:null,
       priority:['P0','P1','P2','P3'].includes(result.priority)?result.priority:null,matchedRules,
       reasonCodes:reasons.length?reasons:[result.decision==='digest'?'RULE_AWAITING_DIGEST':'RULE_EVIDENCE_INSUFFICIENT']});
+    // A resolver can synchronously change the current route/configuration
+    // while the catalog runs. The same durable owner must still be current.
+    if(identity){
+      const rechecked=deliveryIdentitySnapshot(readDeliveryIdentity(event,context),event,now);
+      if(!rechecked||JSON.stringify(rechecked)!==JSON.stringify(identity))
+        return reject('RULE_DELIVERY_IDENTITY_CHANGED','deny');
+    }
     const until=result.freshness?.expiresAt;
     const categoryCode=Array.isArray(result.matchedRules)&&result.matchedRules
       .filter(id=>typeof id==='string'&&/^[AB]\d{2}\.\d{2}$/.test(id)&&id[0]===result.scopeCategory)
