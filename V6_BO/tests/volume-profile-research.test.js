@@ -117,3 +117,13 @@ test('peak and concentration summaries remain one price-volume evidence family',
   assert.ok(s.tradedVolume.peaks.length<=3);assert.ok(JSON.stringify(s).length<4000);
   assert.equal(s.calibratedProbability,false);assert.equal(s.canTrade,false);
 });
+
+test('holding-cost assumptions cannot use another security or invalid share units',()=>{
+  for(const patch of [{code:'600001'},{floatSharesUnit:'lots'},{floatShares:100000000.5}]){
+    const f=fixture();f.code='600000';Object.assign(f.freeFloatHistory[0],patch);
+    const result=P.buildVolumeProfile(f);
+    assert.equal(result.A.status,'approximation-only');
+    assert.equal(result.B.status,'unavailable');
+    assert.equal(result.B.actualCost,false);
+  }
+});

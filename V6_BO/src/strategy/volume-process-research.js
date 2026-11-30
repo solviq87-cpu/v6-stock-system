@@ -31,8 +31,8 @@ function stamp(value) {
   const result = Date.parse(value); return clock(result) ? result : null;
 }
 function multiplier(input) {
-  if (input.volumeUnit === 'shares') return 1;
-  if (input.volumeUnit === 'lots' && Number.isSafeInteger(input.sharesPerLot) && input.sharesPerLot > 0 && input.sharesPerLot <= 10000) return input.sharesPerLot;
+  if (input?.volumeUnit === 'shares') return 1;
+  if (input?.volumeUnit === 'lots' && Number.isSafeInteger(input.sharesPerLot) && input.sharesPerLot > 0 && input.sharesPerLot <= 10000) return input.sharesPerLot;
   return null;
 }
 const volumeProcessManifest = freeze({ schemaVersion: 1, version: VERSION, family: FAMILY,
@@ -65,7 +65,8 @@ function causalRows(input) {
     }
     if (knownAt === null || knownAt < closed) { fatal = true; missing.push('unknown-or-preclose-availability'); continue; }
     if (row.source !== undefined && row.source !== input.source || row.priceBasis !== undefined && row.priceBasis !== input.priceBasis ||
-      row.volumeUnit !== undefined && row.volumeUnit !== input.volumeUnit || row.amountUnit !== undefined && row.amountUnit !== input.amountUnit ||
+      row.volumeUnit != null && row.volumeUnit !== input.volumeUnit || row.amountUnit != null && row.amountUnit !== input.amountUnit ||
+      row.sharesPerLot != null && (input.volumeUnit !== 'lots' || row.sharesPerLot !== input.sharesPerLot) ||
       row.volume !== undefined && row.vol !== undefined && row.volume !== row.vol) {
       fatal = true; missing.push('mixed-source-basis-or-units'); continue;
     }
@@ -174,12 +175,19 @@ function turnover20(rows, input) {
   for (const row of rows.slice(-20)) {
     if (!finite(row.volume) || row.incomparable) return unknown('missing-or-incomparable-volume');
     const available = history.filter(record => record && isAShareCalendarDate(record.effectiveDate) && record.effectiveDate <= row.date &&
-      typeof record.source === 'string' && record.source.trim() && finite(record.floatShares) && record.floatShares > 0 &&
+      (record.code == null || record.code === input.code) &&
       stamp(record.knownAt) !== null && stamp(record.knownAt) <= closeAt(row.date));
     available.sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate) || stamp(b.knownAt) - stamp(a.knownAt));
-    if (!available.length || available.length > 1 && available[0].effectiveDate === available[1].effectiveDate &&
-      stamp(available[0].knownAt) === stamp(available[1].knownAt) && available[0].floatShares !== available[1].floatShares) return unknown('missing-or-conflicting-historical-free-float');
-    values.push(100 * row.volume / available[0].floatShares);
+    const latest = available[0];
+    // A malformed newer denominator cannot silently resurrect an older value.
+    // Check every equally recent record, not only the first two array entries.
+    const valid = record => typeof record.source === 'string' && record.source.trim() &&
+      Number.isSafeInteger(record.floatShares) && record.floatShares > 0 &&
+      (record.floatSharesUnit == null || record.floatSharesUnit === 'shares') && record.verified !== false;
+    if (!latest || !valid(latest) || available.some(record => record.effectiveDate === latest.effectiveDate &&
+      stamp(record.knownAt) === stamp(latest.knownAt) && (!valid(record) || record.floatShares !== latest.floatShares)))
+      return unknown('missing-or-conflicting-historical-free-float');
+    values.push(100 * row.volume / latest.floatShares);
   }
   return { status: 'derived-point-in-time', currentPct: rounded(values.at(-1)), meanPct: rounded(avg(values)),
     sumPct: rounded(sum(values)), samples: 20, outstandingTurnoverNotUniqueHolders: true };
@@ -208,7 +216,7 @@ function sameTimeVolume(input) {
     return info && tradingDays.has(info.date) && row.date === info.date && row.code === input.code && row.source === input.source && row.priceBasis === input.priceBasis &&
       known !== null && known >= info.at && known <= input.asOf && row.complete === true && row.coverageComplete === true &&
       row.auctionExcluded === true && row.continuous === true && row.completedMinutes === info.completedMinutes &&
-      row.suspended !== true && row.limitLocked !== true && factor !== null &&
+      row.suspended !== true && row.tradable !== false && row.limitLocked !== true && factor !== null &&
       Number.isSafeInteger(row.cumulativeVolume) && row.cumulativeVolume >= 0 && Number.isSafeInteger(row.cumulativeVolume * factor) &&
       Number.isSafeInteger(row.segmentMinutes) && row.segmentMinutes >= 1 && row.segmentMinutes <= 30 &&
       Number.isSafeInteger(row.segmentVolume) && row.segmentVolume >= 0 && row.segmentVolume <= row.cumulativeVolume;
@@ -228,8 +236,13 @@ function sameTimeVolume(input) {
   if (selected.length < 5) return unknown('fewer-than-five-same-time-sessions', { baselineSessions: selected.length, rejected });
   const cumulative = avg(selected.map(row => row.cumulativeVolume * scale)), segment = avg(selected.map(row => row.segmentVolume * scale));
   if (!(cumulative > 0) || !(segment > 0)) return unknown('zero-same-time-baseline', { baselineSessions: selected.length, rejected });
-  const amountsKnown = current.amountUnit === 'CNY' && finite(current.cumulativeAmount) && current.cumulativeAmount >= 0 &&
-    selected.every(row => row.amountUnit === 'CNY' && finite(row.cumulativeAmount) && row.cumulativeAmount >= 0);
+  // An explicitly estimated, unknown or inconsistent amount is not observed
+  // turnover. Preserve independent share-volume ratios when only amount fails.
+  const usableAmount = row => row.amountUnit === 'CNY' &&
+    (row.amountMethod == null || row.amountMethod === 'reported') &&
+    finite(row.cumulativeAmount) && row.cumulativeAmount >= 0 &&
+    (row.cumulativeVolume === 0 ? row.cumulativeAmount === 0 : row.cumulativeAmount > 0);
+  const amountsKnown = usableAmount(current) && selected.every(usableAmount);
   const amountBaseline = amountsKnown ? avg(selected.map(row => row.cumulativeAmount)) : null;
   return { status: 'observed-same-time-comparison', baselineSessions: selected.length, rejected,
     cutoff: new Date(key.at + 8 * 3600000).toISOString().slice(11, 16), completedMinutes: key.completedMinutes,

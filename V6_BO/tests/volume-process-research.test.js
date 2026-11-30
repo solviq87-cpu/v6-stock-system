@@ -264,3 +264,43 @@ test('input is never mutated and malformed clocks, dates, volume aliases and ove
   assert.equal(evaluate(conflict).status, 'insufficient_evidence');
   assert.equal(evaluateVolumeProcess({ rows: Array(501).fill(rows[0]), asOf: rows.at(-1).knownAt }).status, 'insufficient_evidence');
 });
+
+test('null and malformed minute records stay isolated without interrupting a usable daily diagnosis',()=>{
+  const refs=[null,{},...([65,66,67,68,69].map(i=>checkpoint(i)))];
+  const result=intraday({referenceSessions:refs});
+  assert.equal(result.metrics.sameTime.status,'observed-same-time-comparison');
+  assert.equal(result.metrics.sameTime.rejected,2);
+  assert.equal(result.metrics.sameTime.baselineSessions,5);
+  assert.equal(intraday({referenceSessions:[null,{}]}).metrics.sameTime.status,'unknown');
+});
+
+test('estimated minute amounts and inconsistent amount-volume pairs cannot impersonate observed turnover',()=>{
+  const current=checkpoint(70,'10:00',{cumulativeVolume:2000000,cumulativeAmount:24000000,amountMethod:'close-times-volume-estimate'});
+  const metric=intraday({intraday:current}).metrics.sameTime;
+  assert.equal(metric.cumulativeVolumeRatio,2);assert.equal(metric.cumulativeAmountRatio,null);
+  const referenceSessions=[65,66,67,68,69].map(i=>checkpoint(i));
+  referenceSessions[0].amountMethod='unknown';
+  assert.equal(intraday({referenceSessions}).metrics.sameTime.cumulativeAmountRatio,null);
+  delete referenceSessions[0].amountMethod;referenceSessions[0].cumulativeAmount=0;
+  assert.equal(intraday({referenceSessions}).metrics.sameTime.cumulativeAmountRatio,null);
+  assert.equal(intraday({intraday:checkpoint(70,'10:00',{tradable:false})}).metrics.sameTime.status,'unknown');
+});
+
+test('lot size conflicts are rejected before absolute volume and VWAP calculation',()=>{
+  const rows=baseline().map(row=>({...row,volume:row.volume/100}));
+  rows[65].sharesPerLot=10;
+  const result=evaluate(rows,{volumeUnit:'lots',sharesPerLot:100});
+  assert.equal(result.status,'insufficient_evidence');
+  assert.ok(result.missingEvidence.includes('mixed-source-basis-or-units'));
+});
+
+test('latest malformed or tied conflicting capital denominators do not fall back to older shares',()=>{
+  const base={effectiveDate:dates[0],knownAt:Date.parse(dates[0]+'T08:00:00+08:00'),source:'issuer',floatShares:100000000,code:'600000'};
+  const newer={...base,effectiveDate:dates[65],knownAt:Date.parse(dates[65]+'T08:00:00+08:00')};
+  for(const patch of [{floatShares:null},{floatSharesUnit:'lots'},{verified:false},{floatShares:100000000.5}]){
+    const result=evaluate(undefined,{freeFloatHistory:[base,{...newer,...patch}]});
+    assert.equal(result.metrics.turnover20.status,'unknown');
+  }
+  assert.equal(evaluate(undefined,{freeFloatHistory:[base,{...base},{...base,floatShares:200000000}]}).metrics.turnover20.status,'unknown');
+  assert.equal(evaluate(undefined,{freeFloatHistory:[{...base,code:'600001'}]}).metrics.turnover20.status,'unknown');
+});

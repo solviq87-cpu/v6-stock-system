@@ -76,12 +76,14 @@ function holdingModel(rows,allocations,input,edges,referencePrice){
     actualCost:false,bins:null,observedModelCoverage:null,unobservedInitialMass:null});
   if(input.estimateHoldings!==true)return unavailable('holding-model-not-requested');
   if(input.priceBasis!=='unadjusted')return unavailable('adjusted-prices-not-account-cost');
-  if(!Array.isArray(input.freeFloatHistory)||input.freeFloatHistory.length<1)return unavailable('missing-historical-free-float');
-  const history=input.freeFloatHistory.filter(r=>r && (!date(r.date??r.effectiveDate) ||
+  if(!Array.isArray(input.freeFloatHistory)||input.freeFloatHistory.length<1||input.freeFloatHistory.length>1000)
+    return unavailable('missing-historical-free-float');
+  const history=input.freeFloatHistory.filter(r=>r && (r.code==null||r.code===input.code) && (!date(r.date??r.effectiveDate) ||
     (r.date??r.effectiveDate)<=rows.at(-1).date && (!stamp(r.knownAt)||r.knownAt<=input.asOf)))
     .map(r=>({...r,date:r.date??r.effectiveDate}));
   if(!history.length)return unavailable('missing-historical-free-float');
-  if(history.some((r,i)=>!r||!date(r.date)||i&&r.date<=history[i-1].date||!finite(r.floatShares)||r.floatShares<=0||
+  if(history.some((r,i)=>!r||!date(r.date)||i&&r.date<=history[i-1].date||!Number.isSafeInteger(r.floatShares)||r.floatShares<=0||
+      r.floatSharesUnit!=null&&r.floatSharesUnit!=='shares'||
       r.effectiveDate!=null&&r.effectiveDate!==r.date||!stamp(r.knownAt)||!text(r.source)||r.verified!==true))return unavailable('unverified-historical-free-float');
   const weights=edges.slice(1).map(()=>0);let unknown=1,initialFloat=null;
   for(let i=0;i<rows.length;i++){

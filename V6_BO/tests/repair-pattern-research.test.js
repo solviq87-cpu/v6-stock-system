@@ -573,3 +573,37 @@ test('the bounded 128-member batch keeps every code and repeated capture remains
   assert.equal(repeated.state, applied.state);
   assert.equal(repeated.outcomes.every(outcome => outcome.reason === 'duplicate'), true);
 });
+
+test('explicit mixed volume, amount or lot declarations cannot confirm a favorable formation or profile',()=>{
+  for(const [patch,header] of [
+    [{volumeUnit:'lots'},{volumeUnit:'shares'}],
+    [{amountUnit:'USD'},{volumeUnit:'shares'}],
+    [{sharesPerLot:10},{volumeUnit:'lots',sharesPerLot:100}]
+  ]){
+    const rows=repairRows();Object.assign(rows[50],patch);
+    const signal=evaluate(rows,{tradeDates:dates,...header});
+    assert.equal(signal.state,'insufficient_evidence');
+    assert.equal(signal.eligibleForPlanReview,false);
+    assert.ok(signal.missingEvidence.includes('K线成交量或成交额单位冲突'));
+    assert.equal(signal.volumeProfile.status,'insufficient-evidence');
+  }
+  const rows=repairRows();rows[50].volumeUnit='shares';rows[51].volumeUnit='lots';
+  assert.equal(evaluate(rows).state,'insufficient_evidence');
+});
+
+test('future same-date correction cannot replace auxiliary turnover in the accepted original profile',()=>{
+  const rows=repairRows().map(row=>({...row,turnoverPct:row.volume/1000000,
+    turnoverKnownAt:row.knownAt,turnoverSource:'public-turnover',corporateAction:false,
+    corporateActionKnownAt:Date.parse(row.date+'T08:00:00+08:00')}));
+  const asOf=rows.at(-1).knownAt+300000, options={asOf,volumeUnit:'shares',tradeDates:dates,estimateHoldings:true,
+    freeFloatHistory:[{effectiveDate:dates[0],knownAt:Date.parse(dates[0]+'T08:00:00+08:00'),floatShares:100000000,
+      source:'public-capital',code:'600000',verified:true}]};
+  const original=evaluate(rows,options);
+  assert.equal(original.volumeProfile.hypotheticalCost.status,'assumption-only');
+  const future={...rows.at(-1),knownAt:asOf+1000,turnoverPct:99,corporateActionKnownAt:asOf+1000};
+  const replay=evaluate([...rows,future],options);
+  assert.equal(replay.volumeProfile.hypotheticalCost.status,'assumption-only');
+  assert.deepEqual(replay.volumeProfile.hypotheticalCost,original.volumeProfile.hypotheticalCost);
+  assert.equal(replay.signalId,original.signalId);
+  assert.equal(replay.canTrade,false);
+});

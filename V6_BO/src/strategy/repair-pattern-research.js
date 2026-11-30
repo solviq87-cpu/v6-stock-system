@@ -114,8 +114,8 @@ function condition(id, description, passed, value = null) { return { ...evidence
 
 function normalizeRows(input) {
   const { rows, asOf, source, observedAt, priceBasis } = input;
-  const gaps = [], normalized = [], skippedInside = [];
-  if (!Array.isArray(rows) || rows.length > 10000) return { rows: [], gaps: ['K线输入无效或超出10000根限制'], ignored: 0 };
+  const gaps = [], normalized = [], skippedInside = [], originals = new Map(), volumeUnits = new Set(), amountUnits = new Set(), lotSizes = new Set();
+  if (!Array.isArray(rows) || rows.length > 10000) return { rows: [], gaps: ['K线输入无效或超出10000根限制'], ignored: 0, originals };
   const batchKnown = stamp(observedAt);
   let ignored = 0;
   for (const row of rows) {
@@ -134,13 +134,29 @@ function normalizeRows(input) {
       gaps.push('K线来源或复权口径冲突'); continue;
     }
     if (row.volume !== undefined && row.vol !== undefined && row.volume !== row.vol) { gaps.push('成交量字段相互冲突'); continue; }
+    if (row.volumeUnit != null) volumeUnits.add(row.volumeUnit);
+    if (row.amountUnit != null) amountUnits.add(row.amountUnit);
+    if (row.sharesPerLot != null) lotSizes.add(row.sharesPerLot);
+    // Legacy uniform series can still provide dimensionless ratios. Explicit
+    // contradictory unit declarations must block the main formation too.
+    if (row.volumeUnit != null && (!['shares','lots'].includes(row.volumeUnit) ||
+          input.volumeUnit != null && row.volumeUnit !== input.volumeUnit) ||
+        row.amountUnit != null && (row.amountUnit !== 'CNY' || input.amountUnit != null && row.amountUnit !== input.amountUnit) ||
+        row.sharesPerLot != null && (!Number.isSafeInteger(row.sharesPerLot) || row.sharesPerLot <= 0 || row.sharesPerLot > 10000 ||
+          input.volumeUnit === 'shares' || row.volumeUnit === 'shares' || input.sharesPerLot != null && row.sharesPerLot !== input.sharesPerLot)) {
+      gaps.push('K线成交量或成交额单位冲突'); continue;
+    }
     const normalizedRow = { date: row.date, open: row.open, high: row.high, low: row.low, close: row.close,
       volume: row.volume ?? row.vol, knownAt: known, complete: true };
     for (const key of ['amount', 'amountMethod', 'amountUnit', 'volumeUnit', 'suspended', 'tradable', 'isST', 'isDelisting', 'noPriceLimit', 'ipoNoLimit', 'limitUp', 'limitDown', 'corporateAction']) {
       if (row[key] !== undefined && row[key] !== null) normalizedRow[key] = row[key];
     }
     normalized.push(normalizedRow);
+    // Bind the profile's auxiliary evidence to this accepted original row.
+    // Never reselect from the raw array by date after the causal cutoff.
+    originals.set(row.date, row);
   }
+  if (volumeUnits.size > 1 || amountUnits.size > 1 || lotSizes.size > 1) gaps.push('K线成交量或成交额单位冲突');
   if (normalized.length && skippedInside.some(date => date < normalized.at(-1).date)) gaps.push('历史窗口中有当时尚不可得或未完成日线，不能压缩时间窗口');
   if (normalized.length >= 2) gaps.push(...validateHistoricalBars(normalized, { requireDates: true }).errors);
   if (Array.isArray(input.tradeDates) && normalized.length) {
@@ -151,7 +167,7 @@ function normalizeRows(input) {
       if (normalized.some((row, i) => !map.has(row.date) || i && map.get(row.date) !== map.get(normalized[i - 1].date) + 1)) gaps.push('形态窗口不连续或不属于所提供交易日历');
     }
   }
-  return { rows: normalized.slice(-MAX_FEATURE_BARS), gaps: unique(gaps), ignored };
+  return { rows: normalized.slice(-MAX_FEATURE_BARS), gaps: unique(gaps), ignored, originals };
 }
 
 // Recheck actual planning history rather than trusting a caller's prior
@@ -225,21 +241,22 @@ function fixedProfileSpec(rows, { source, priceBasis, adjustmentRef, availableAt
   return { ...spec, specHash: digest({ ...spec, knownAt: null }) };
 }
 
-function profileForSignal(input, rows, { source, priceBasis, availableAt }, previous) {
-  const spec = fixedProfileSpec(rows, { source, priceBasis, adjustmentRef: input.adjustmentRef, availableAt }, previous);
+function profileForSignal(input, rows, { source, priceBasis, availableAt, originals, historyValid }, previous) {
+  const spec = historyValid ? fixedProfileSpec(rows, { source, priceBasis, adjustmentRef: input.adjustmentRef, availableAt }, previous)
+    : previous?.profileSpec ? copy(previous.profileSpec) : null;
   const unavailable = reason => ({ spec, summary: { version: 'fayo-volume-profile-20261130-v1', evidenceFamily: 'price-volume',
     independentEvidenceCount: 0, status: 'insufficient-evidence', specHash: spec?.specHash ?? null,
     gaps: [reason], tradedVolume: { peaks: [] }, hypotheticalCost: { status: 'unavailable', reason, actualCost: false },
     actualHoldings: false, actualCost: false, canTrade: false } });
+  if (!historyValid) return unavailable('invalid-causal-profile-history');
   if (!spec || rows.length < 20) return unavailable('incomplete-profile-window');
   if (spec.source !== source || spec.priceBasis !== priceBasis || spec.adjustmentRef !== (input.adjustmentRef ?? null)) return unavailable('frozen-profile-source-or-basis-changed');
-  const scale = input.volumeUnit === 'shares' ? 1 : input.volumeUnit === 'lots' && Number.isSafeInteger(input.sharesPerLot) && input.sharesPerLot > 0 ? input.sharesPerLot : null;
-  const originals = new Map((Array.isArray(input.rows) ? input.rows : []).filter(row => row && dayOk(row.date)).map(row => [row.date, row]));
+  const scale = input.volumeUnit === 'shares' ? 1 : input.volumeUnit === 'lots' && Number.isSafeInteger(input.sharesPerLot) && input.sharesPerLot > 0 && input.sharesPerLot <= 10000 ? input.sharesPerLot : null;
   const profileRows = rows.slice(-20).map(row => ({ ...originals.get(row.date), ...row,
     volume: scale !== null ? row.volume * scale : row.volume, volumeUnit: scale === null ? undefined : 'shares' }));
   const compatiblePrice = input.currentPriceBasis === priceBasis;
   try {
-    const result = buildVolumeProfile({ rows: profileRows, asOf: input.asOf, source, priceBasis,
+    const result = buildVolumeProfile({ code: input.code ?? input.symbol, rows: profileRows, asOf: input.asOf, source, priceBasis,
       volumeUnit: scale === null ? undefined : 'shares', amountUnit: input.amountUnit,
       binEdges: spec.binEdges, window: { startDate: profileRows[0].date, endDate: profileRows.at(-1).date },
       tradeDates: input.tradeDates, allocation: spec.method, adjustmentRef: input.adjustmentRef,
@@ -280,7 +297,8 @@ function evaluateRepairPattern(input = {}) {
   const market = contextEvidence(input.market, signalDate, asOf), sector = contextEvidence(input.sector, signalDate, asOf);
   const events = publicEvents(input.events ?? [], asOf), risks = independentRisks(input.riskFacts ?? [], asOf);
   const volumeProcess = summarizeVolumeProcess(evaluateVolumeProcess({ ...input, code, rows, source, priceBasis }));
-  const profileEvidence = profileForSignal(input, rows, { source, priceBasis, availableAt }, previousSignal);
+  const profileEvidence = profileForSignal(input, rows, { source, priceBasis, availableAt, originals: normalized.originals,
+    historyValid: normalized.gaps.length === 0 }, previousSignal);
   const volumeProfile = profileEvidence.summary;
   const supports = [], counterEvidence = [], alternatives = [], patterns = [];
   let state = 'insufficient_evidence', metrics = {}, levels = { support: null, confirmation: null, invalidation: null,
