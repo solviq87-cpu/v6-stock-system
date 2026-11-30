@@ -563,3 +563,39 @@ test('duplicate original plan input cannot choose the favourable quote by input 
   }
   assert.equal(P.buildRepairResearchPlans({universe:[good],signals:[current],now,buildPlan:NP.buildPlan}).drafts.length,1);
 });
+
+test('cached repair drafts must retain the original evidence clock and exact validity', () => {
+  const current = signal(), now = current.evaluatedAt;
+  const research = P.buildRepairResearchPlans({universe: [originalInput(current)], signals: [current], now, buildPlan: NP.buildPlan});
+  assert.equal(research.drafts.length, 1);
+  const draft = research.drafts[0];
+  const cases = [
+    [draft, now - 1],
+    [{...draft, validUntil: undefined}, now],
+    [{...draft, validUntil: String(current.validUntil)}, now],
+    [{...draft, validUntil: current.validUntil + 86400000}, now],
+    [{...draft, validUntil: current.validUntil + 86400000}, current.validUntil],
+    [draft, current.validUntil]
+  ];
+  for (const [cached, cutoff] of cases) {
+    const original = {drafts: [cached]};
+    const snapshot = JSON.stringify(original);
+    const checked = P.reconcileRepairPlans(original, [current], {now: cutoff});
+    assert.equal(checked.drafts[0].status, 'invalidated');
+    assert.equal(checked.drafts[0].canParticipate, false);
+    assert.equal(checked.drafts[0].canTrade, false);
+    assert.equal(checked.drafts[0].canNotify, false);
+    assert.deepEqual(checked.drafts[0].entry, draft.entry);
+    assert.equal(checked.drafts[0].stop, draft.stop);
+    assert.equal(checked.drafts[0].target, draft.target);
+    assert.equal(checked.updates.length, 1);
+    assert.equal(P.reconcileRepairPlans(checked, [current], {now: cutoff}).updates.length, 1);
+    assert.equal(JSON.stringify(original), snapshot);
+  }
+  for (const cutoff of [now, current.validUntil - 1]) {
+    const checked = P.reconcileRepairPlans(research, [current], {now: cutoff});
+    assert.equal(checked.drafts[0].status, 'research-draft');
+    assert.equal(checked.updates.length, 0);
+    assert.equal(checked.drafts[0].canTrade, false);
+  }
+});

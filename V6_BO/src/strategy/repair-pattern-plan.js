@@ -219,11 +219,16 @@ function reconcileRepairPlans(research, signals = [], {now} = {}) {
   const updates = [];
   const drafts = research.drafts.map(originalPlan => {
     const plan = projectResearchDraft(originalPlan);
-    const signal = byCode.get(plan.code), expired = !validClock(now) || now >= plan.validUntil;
+    const signal = byCode.get(plan.code), expired = !validClock(now) || !validClock(plan.validUntil) || now >= plan.validUntil;
     let reason = null;
     if (conflicts.has(plan.code)) reason = '同股修复依据存在冲突';
     else if (expired) reason = '原修复依据已到期';
     else if (!signal) reason = '原修复依据当前无法核实';
+    else if (!validClock(signal.validUntil) || now >= signal.validUntil) reason = '原修复依据已到期';
+    else if (plan.validUntil !== signal.validUntil) reason = '缓存草案有效期与原修复依据不一致';
+    else if (!validClock(signal.dataAt) || !validClock(signal.availableAt) ||
+        signal.dataAt > signal.availableAt || signal.availableAt > now || signal.evaluatedAt > now)
+      reason = '原修复依据在当前时点尚不可用';
     else if (signal.signalId !== plan.repairSignalId || signal.lifecycle !== 'active' || signal.independentRisks.length ||
         signal.eligibleForPlanReview !== true || signal.state !== 'repair_confirmed') reason = '原修复依据已替代、失效或出现优先风险';
     if (!reason || plan.status === 'invalidated') return plan;
