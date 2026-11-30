@@ -127,3 +127,55 @@ test('realistic clock movement during review works, while storage-triggered auth
   f.deps.readLog=query=>{const rows=read(query);f.authority.epoch++;return rows;};
   assert.equal(f.sends[0].options.beforeSend().ok,false);
 });
+
+const {createAssistantSendAuthority}=require('../src/server/assistant-send-authority');
+const realAuthority=f=>createAssistantSendAuthority({review:(event,context)=>f.deps.review(event,context),now:()=>f.time});
+
+test('H01 actual runtime reservation survives independent send authority review and grants exactly one capability',async()=>{
+  const f=runtimeFixture();await f.runtime.tick();
+  const {text,options}=f.sends[0],authority=realAuthority(f);
+  const token=authority.issue(text,options);
+  assert.ok(token,'the independently re-reviewed original reservation must issue a grant');
+  assert.equal(authority.issue(text,options),null);
+  assert.equal(realAuthority(f).issue(text,options),null,'another authority cannot claim the same runtime closure');
+  const grant=authority.claim(token,text);
+  assert.ok(grant);assert.equal(authority.claim(token,text),null);
+  assert.equal(grant.beforeSend().ok,true);
+  options.onReceipt({ok:true,status:'accepted'});
+  assert.equal(grant.beforeSend().ok,false);
+  assert.equal(f.rows.at(-1).status,'gateway-accepted');assert.equal(f.rows.at(-1).receiverConfirmed,false);
+});
+test('H01 caller options or wrapped guard cannot create a trusted reservation continuation',async()=>{
+  const f=runtimeFixture();await f.runtime.tick();
+  const {text,options}=f.sends[0],authority=realAuthority(f);
+  assert.equal(authority.issue(text,{...options,beforeSend:()=>options.beforeSend(),
+    verifyReservationContinuation:()=>true}),null);
+  assert.equal(authority.issue(text,{...options,beforeSend:()=>({ok:true}),
+    verifyReservationContinuation:()=>true}),null);
+  assert.ok(authority.issue(text,options));
+});
+test('H01 independent grant is revoked on terminal unknown and cannot be recreated',async()=>{
+  const f=runtimeFixture();await f.runtime.tick();
+  const {text,options}=f.sends[0],authority=realAuthority(f),token=authority.issue(text,options);
+  assert.ok(token);
+  options.onReceipt({ok:false,status:'unknown'});
+  assert.equal(authority.claim(token,text),null);
+  assert.equal(realAuthority(f).issue(text,options),null);
+  assert.equal(f.rows.at(-1).status,'unknown');
+  await f.runtime.tick();assert.equal(f.sends.length,1);
+});
+test('H01 granted queue guard re-reads durable evidence and current authority; revocation never revives',async()=>{
+  for(const kind of ['archive','authority','expiry']){
+    const f=runtimeFixture();await f.runtime.tick();
+    const {text,options}=f.sends[0],authority=realAuthority(f),token=authority.issue(text,options);
+    assert.ok(token,kind);const grant=authority.claim(token,text);assert.ok(grant,kind);
+    assert.equal(grant.beforeSend().ok,true);
+    const read=f.deps.readLog,epoch=f.authority.epoch,time=f.time;
+    if(kind==='archive')f.deps.readLog=()=>[];
+    else if(kind==='authority')f.authority.epoch++;
+    else f.time+=60000;
+    assert.equal(grant.beforeSend().ok,false,kind);
+    f.deps.readLog=read;f.authority.epoch=epoch;f.time=time;
+    assert.equal(grant.beforeSend().ok,false,kind+' revoked grant cannot revive');
+  }
+});

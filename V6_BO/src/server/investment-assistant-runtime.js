@@ -126,6 +126,17 @@ function receiptStage(value,{expiresAt,lastBlock,at}={}){
  * It owns no timer, collector, sender, account, queue, filesystem or strategy.
  * appendLog must synchronously durably append the metadata and return true.
  */
+// The original runtime alone registers the live send closure. Its continuation
+// is consumed once by the original send authority, never by a client option.
+const assistantReservationContinuations=new WeakMap();
+function takeAssistantReservationContinuation(beforeSend){
+  const entry=assistantReservationContinuations.get(beforeSend);
+  if(!entry)return null;
+  if(entry.claimed)return false;
+  entry.claimed=true;
+  return entry.verify;
+}
+
 function createInvestmentAssistantRuntime(deps){
   const now=deps.now||Date.now;
   const required=['preferences','session','authority','buildReport','readLog','appendLog','send'];
@@ -357,6 +368,9 @@ function createInvestmentAssistantRuntime(deps){
         const dispatchReview=beforeSend();
         if(!dispatchReview.ok){onReceipt({ok:false,localReview:dispatchReview});result.reports.push({eventId,reportKey:report.key,status:reserved.get(eventId)?.status||'unknown',reason:'dispatch-recheck-blocked'});continue;}
         inFlight.add(eventId);
+        if(base.policy.deliveryScope&&digest(base.policy.reviewDigest)&&safeCode(base.policy.ruleSetVersion)){
+          assistantReservationContinuations.set(beforeSend,{verify:verifyReservationContinuation,claimed:false});
+        }
         const opts={private:true,eventId,assistantEventId:eventId,assistantEvent:candidate.event,assistantPolicy:base.policy,
           assistantReport:frozen(structuredClone(report)),expiresAt,beforeSend,onReceipt};
         try{
@@ -377,4 +391,4 @@ function createInvestmentAssistantRuntime(deps){
 }
 
 module.exports={createInvestmentAssistantRuntime,normalizeAssistantDispatchPolicy:safePolicy,
-  normalizeAssistantDispatchSourceRefs,normalizeAssistantDeliveryScope};
+  normalizeAssistantDispatchSourceRefs,normalizeAssistantDeliveryScope,takeAssistantReservationContinuation};
