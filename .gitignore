@@ -60,3 +60,8 @@ V6_BO/data/fast-stock-watch.json*
 **/.access.json-*.tmp
 **/.access.json-*.bak
 /V6_BO/durable/
+
+# Runtime-only all-A snapshot write/recovery evidence, never shipped as source.
+/V6_BO/stocks_snapshot.json.write-pending
+/V6_BO/.stocks_snapshot.json.*.tmp
+/V6_BO/.stocks_snapshot.json.*.bak
