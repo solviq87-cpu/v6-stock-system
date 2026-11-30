@@ -30,9 +30,14 @@ function createAssistantSendAuthority({review,now=Date.now}={}){
       const reviewedAt=now();
       if(!stamp(reviewedAt)||reviewedAt<grant.lastAt||reviewedAt>=grant.expiresAt)return false;
       grant.lastAt=reviewedAt;
+      let continuationVerified=false;
       const value=review(grant.event,{text,now:reviewedAt,eventId:grant.eventId,report:grant.report,
-        ...(grant.continuation?{verifyReservationContinuation:grant.continuation}:{})});
-      if(!synchronous(value))return false;
+        ...(grant.continuation?{verifyReservationContinuation:proof=>{
+          const accepted=grant.continuation(proof);
+          if(accepted===true)continuationVerified=true;
+          return accepted;
+        }}:{})});
+      if(!synchronous(value)||grant.continuation&&!continuationVerified)return false;
       const completedAt=now();
       if(!stamp(completedAt)||completedAt<grant.lastAt||completedAt>=grant.expiresAt)return false;
       grant.lastAt=completedAt;

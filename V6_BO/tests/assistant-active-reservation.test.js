@@ -59,7 +59,7 @@ function runtimeFixture(){
       authorization:{authorized:true},sourceRefs:[]}}),
     review:(event,context)=>{
       const history=projectRuleDeliveryHistory(f.rows);assert.equal(history.ok,true);
-      source.input.context.previousDeliveries=history.rows;
+      source.input.context.previousDeliveries=f.omitCatalogHistory?[]:history.rows;
       const result=catalog.evaluatePushRules(source.input,{...source.options,now:context.now,
         verifyReservationContinuation:context.verifyReservationContinuation});
       if(result.decision!=='allow')return {decision:'deny',eventId,reasonCodes:result.reasons.map(r=>r.code)};
@@ -178,4 +178,47 @@ test('H01 granted queue guard re-reads durable evidence and current authority; r
     f.deps.readLog=read;f.authority.epoch=epoch;f.time=time;
     assert.equal(grant.beforeSend().ok,false,kind+' revoked grant cannot revive');
   }
+});
+
+test('H01 a catalog that omits the current durable reservation cannot treat it as a first send',async()=>{
+  const f=runtimeFixture();f.omitCatalogHistory=true;
+  const result=await f.runtime.tick();
+  assert.equal(result.queued,1);assert.equal(result.dispatched,0);
+  assert.equal(f.sends.length,0);
+  assert.deepEqual(f.rows.map(row=>row.status),['queued','revoked']);
+  assert.equal(f.rows.at(-1).gatewayAccepted,false);
+});
+test('H01 a waiting local queue cannot send after the rule history loses its active row',async()=>{
+  const f=runtimeFixture();await f.runtime.tick();
+  const {options}=f.sends[0];assert.equal(options.beforeSend().ok,true);
+  f.omitCatalogHistory=true;
+  const check=options.beforeSend();
+  assert.deepEqual(check,{ok:false,why:'assistant-reservation-recheck-missing'});
+  assert.equal(f.rows.at(-1).status,'sending');
+  assert.equal(f.rows.at(-1).receiverConfirmed,false);
+});
+test('H01 independent send authority cannot grant when its own review omits the reservation',async()=>{
+  const f=runtimeFixture();await f.runtime.tick();
+  const {text,options}=f.sends[0];
+  const authority=createAssistantSendAuthority({now:()=>f.time,review:(event,context)=>{
+    f.omitCatalogHistory=true;
+    try{return f.deps.review(event,context);}finally{f.omitCatalogHistory=false;}
+  }});
+  assert.equal(options.beforeSend().ok,true);
+  assert.equal(authority.issue(text,options),null);
+  assert.equal(f.rows.at(-1).status,'sending');
+});
+test('H01 independent claimed grant permanently revokes when its later review loses the reservation',async()=>{
+  const f=runtimeFixture();await f.runtime.tick();
+  const {text,options}=f.sends[0];let omit=false;
+  const authority=createAssistantSendAuthority({now:()=>f.time,review:(event,context)=>{
+    f.omitCatalogHistory=omit;
+    try{return f.deps.review(event,context);}finally{f.omitCatalogHistory=false;}
+  }});
+  const token=authority.issue(text,options);assert.ok(token);
+  const grant=authority.claim(token,text);assert.ok(grant);
+  assert.equal(grant.beforeSend().ok,true);
+  omit=true;assert.equal(grant.beforeSend().ok,false);
+  omit=false;assert.equal(grant.beforeSend().ok,false);
+  assert.equal(f.rows.at(-1).status,'sending');
 });

@@ -320,6 +320,7 @@ function createInvestmentAssistantRuntime(deps){
               proof.reservedStatus===(current.status==='queued'?'queued':'unknown');
           }catch{return false;}
         };
+        const requiresContinuation=!!(base.policy.deliveryScope&&digest(base.policy.reviewDigest)&&safeCode(base.policy.ruleSetVersion));
         const beforeSend=()=>{
           const time=now();
           const deny=reason=>{lastBlock={reason,at:time};return {ok:false,why:reason};};
@@ -334,7 +335,12 @@ function createInvestmentAssistantRuntime(deps){
               item.mode===report.mode&&item.researchOnly===report.researchOnly))
             return deny('assistant-schedule-revoked');
           if(checkSubscription(candidate.event,base.policy).matches!==true)return deny('assistant-preference-revoked');
-          const review=readPolicy(candidate.event,candidate.text,time,report,verifyReservationContinuation);
+          let continuationVerified=false;
+          const review=readPolicy(candidate.event,candidate.text,time,report,proof=>{
+            const accepted=verifyReservationContinuation(proof);
+            if(accepted===true)continuationVerified=true;
+            return accepted;
+          });
           if(!maySend(review)||review.ruleVersion!==base.policy.ruleVersion||review.eventId!==eventId||
               review.category!==base.policy.category||review.priority!==base.policy.priority||review.privacy!==base.policy.privacy||
               review.reviewDigest!==base.policy.reviewDigest||
@@ -342,6 +348,11 @@ function createInvestmentAssistantRuntime(deps){
               JSON.stringify(review.sourcePolicy)!==JSON.stringify(base.policy.sourcePolicy)||
               JSON.stringify(review.deliveryScope)!==JSON.stringify(base.policy.deliveryScope))
             return deny('assistant-policy-revoked');
+          // An initial verdict needs no reservation, but after persistence the
+          // current catalog must actually recognize and revalidate that row.
+          // A missing/filtered history must not silently fall back to first-send.
+          if(sequence>0&&requiresContinuation&&!continuationVerified)
+            return deny('assistant-reservation-recheck-missing');
           return {ok:true};
         };
         const onReceipt=value=>{
@@ -368,7 +379,7 @@ function createInvestmentAssistantRuntime(deps){
         const dispatchReview=beforeSend();
         if(!dispatchReview.ok){onReceipt({ok:false,localReview:dispatchReview});result.reports.push({eventId,reportKey:report.key,status:reserved.get(eventId)?.status||'unknown',reason:'dispatch-recheck-blocked'});continue;}
         inFlight.add(eventId);
-        if(base.policy.deliveryScope&&digest(base.policy.reviewDigest)&&safeCode(base.policy.ruleSetVersion)){
+        if(requiresContinuation){
           assistantReservationContinuations.set(beforeSend,{verify:verifyReservationContinuation,claimed:false});
         }
         const opts={private:true,eventId,assistantEventId:eventId,assistantEvent:candidate.event,assistantPolicy:base.policy,
