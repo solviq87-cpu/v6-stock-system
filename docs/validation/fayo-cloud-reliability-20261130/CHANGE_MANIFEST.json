@@ -285,16 +285,16 @@
     {
       "path": "docs/validation/fayo-cloud-reliability-20261130/README.md",
       "status": "A",
-      "bytes": 11719,
-      "sha256": "05c80bca5e55a2276b4ea782115657dd3308b1ea7dfb61ed9a123a34710a718b",
-      "gitBlob": "e3801ba2d3be3289dde343e934f1a9426cf3ac84"
+      "bytes": 11814,
+      "sha256": "7b23b7de3ae5fb811b8f77c1d4e164338c7793ff19272048e7d09c0e7da98a70",
+      "gitBlob": "7805eccd79d3265bf54eba5bf99afa2f98a1e783"
     },
     {
       "path": "docs/validation/fayo-cloud-reliability-20261130/VALIDATION.json",
       "status": "A",
-      "bytes": 7685,
-      "sha256": "b7fe7a544df811e891ab621fca03bf01ed867a080734aa2dc41ec519363ae7b9",
-      "gitBlob": "7e516bf6c6bf8560bc138013dd4b9ca3b2c30316"
+      "bytes": 8179,
+      "sha256": "ea2ba7f7e3499afd953ca8deb58ab13e6ef4c6bdef33fc8239f1ecba636025a5",
+      "gitBlob": "fbbb738369452ea3828bd28d691d3b52f4a778de"
     },
     {
       "path": "docs/validation/fayo-cloud-reliability-20261130/access-authority-after.tap",

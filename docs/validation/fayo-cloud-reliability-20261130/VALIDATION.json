@@ -231,7 +231,12 @@
     "partOfCurrentNpmGate": false,
     "resolved": false
   },
-  "remoteCI": "Recorded separately against the actual branch commit; no prior PR green status reused.",
+  "remoteCI": {
+    "status": "pending_at_document_commit",
+    "authoritativeReceipt": "https://github.com/solviq87-cpu/v6-stock-system/pull/642",
+    "rule": "Only the exact current PR head and its own workflow runs may certify remote CI; this immutable local receipt does not self-certify a later commit.",
+    "laterChanges": "This metadata update changes documentation only; the verified runtime/test/config fingerprint remains unchanged."
+  },
   "privateStatePreservation": {
     "worktrees": 16,
     "verifiedFilePayloads": 434,
@@ -266,5 +271,7 @@
     "correctedAllThree": "5/5",
     "productionCalendarChanged": false,
     "fullRerunTimezoneOverridden": false
-  }
+  },
+  "localVerifiedSourceCommit": "ebf2a0fba51da474781bf486f4108da9e0276da0",
+  "localVerifiedSourceTree": "c82e113f994bef3c73d72f254e5a96650e6eb1cf"
 }

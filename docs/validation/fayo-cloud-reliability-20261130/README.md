@@ -2,7 +2,7 @@
 
 基线：`dev@15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb`。分支：`work/fayo-cloud-reliability-20261130`。
 
-本专项按“两轮开发、两轮检查”执行。开发与隔离验证结果记入下列原能力，不新增原 60 项、A/B/C/D 或 F 项总数。最终精确提交、完整门禁和远端 CI 以 [VALIDATION.json](VALIDATION.json) 为准；总管负责合并、冲突处理和合并后的功能检查。
+本专项按“两轮开发、两轮检查”执行。开发与隔离验证结果记入下列原能力，不新增原 60 项、A/B/C/D 或 F 项总数。本地冻结门禁见 [VALIDATION.json](VALIDATION.json)，最终精确提交和该提交远端 CI 见 [PR #642 的交付回执](https://github.com/solviq87-cpu/v6-stock-system/pull/642)；总管负责合并、冲突处理和合并后的功能检查。
 
 **生产尚未部署或验收。** 本次已有完整工程、可用 Node/Python/Git 和授权 GitHub 连接，开发没有因过去的克隆问题停止。读取时的其他工作区未提交修改已保全；没有写入那些工作区或覆盖另一专项成果。
 
