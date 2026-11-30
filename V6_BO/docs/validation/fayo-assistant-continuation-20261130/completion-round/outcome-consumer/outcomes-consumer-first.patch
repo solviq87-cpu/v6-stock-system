@@ -1,0 +1,239 @@
+diff --git a/V6_BO/server.js b/V6_BO/server.js
+--- a/V6_BO/server.js
++++ b/V6_BO/server.js
+@@ -11989,54 +11989,57 @@
+   if (pushAll(msg, true, { private: true }) !== false) learnReportSentDate = ds;
+ }
+ 
+-// ── 推送结果学习日报（2026-10-30）────────────────────────────────────────
+-// 数据源：daily-brief/_all_outcomes_report_<ds>.json（_analyze_all_outcomes.js 收盘后生成，实测 16:43-16:49）。
+-// 内容：今日推送 outcome 分布 + 上涨率 TOP 信号 + 涨/跌分水岭条件 + 涨停 vs  mere涨区分。
++// ── 推送结果学习日报：消费原严格收盘观测，不授予训练或交易资格 ────────────
++// The original CLI owns learn_pushed_outcomes_review.json. This consumer only
++// validates its canonical samples and recomputes descriptive close statistics.
+ function buildOutcomesReport() {
+-  const ds = todayStr();
+-  const _fmt = d => `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
+-  const fp = path.join(__dirname, '..', 'stock-dashboard-artifacts', 'daily-brief', `_all_outcomes_report_${ds}.json`);
+-  if (!fs.existsSync(fp)) return null;
+-  let r;
+-  try { r = JSON.parse(fs.readFileSync(fp, 'utf8')); } catch { return null; }
+-  if (!r || !r.summary || !r.summary.total) return null;
+-  const s = r.summary;
+-  const pct = n => (n / s.total * 100).toFixed(1) + '%';
+-  let m = `═══ 📈 推送结果学习日报 · ${_fmt(ds)} ═══\n`;
+-  m += `推送 ${s.total} 只：涨停 ${s.zt}（${pct(s.zt)}）｜上涨 ${s.up}（${pct(s.up)}）｜下跌 ${s.down}（${pct(s.down)}）｜平盘 ${s.flat}\n`;
+-  m += `整体上涨率 ${s.winRate}%（含涨停）\n`;
+-  // 上涨率 TOP 信号（样本≥3，按样本量排序取前 5）
+-  const top = (r.titleStats || []).filter(x => x.n >= 3).sort((a, b) => b.n - a.n).slice(0, 5);
+-  if (top.length) {
+-    m += `\n【上涨率 TOP 信号】\n`;
+-    for (const x of top) {
+-      const title = String(x.title).replace(/═/g, '').trim();
+-      m += `${x.winRate}%  ${title}（${x.n}条`;
+-      if (x.ztRate > 0) m += `·涨停率${x.ztRate}%`;
+-      m += `）\n`;
+-    }
+-  }
+-  // 涨 vs 跌 分水岭（topDiffs 前 4，翻译成中文条件名）
+-  const FEAT_CN = { amp20: '20日振幅', dd60: '60日回撤', pct: '推送时涨幅', gap20: '20日缺口数', gap: '当日跳空', cum5: '5日累计涨幅', amt: '成交额', upCons: '连涨天数', zt20: '20日涨停次数', zt60: '60日涨停次数', vr: '量比', rangePos: '区间位置', volTrend: '量能趋势', runUp: '60日涨幅' };
+-  const td = (r.topDiffs || []).slice(0, 4);
+-  if (td.length) {
+-    m += `\n【涨 vs 跌 分水岭】\n`;
+-    for (const d of td) {
+-      const cn = FEAT_CN[d.key] || d.key;
+-      m += `${cn}：涨中位 ${d.upMedian} / 跌中位 ${d.downMedian}（${d.direction}）\n`;
+-    }
+-    m += `规律：${td.filter(d => d.direction === 'down更高').map(d => FEAT_CN[d.key] || d.key).join('、') || '—'}偏大的是易跌票（追高被套特征）；${td.filter(d => d.direction === 'up更高').map(d => FEAT_CN[d.key] || d.key).join('、') || '—'}占优的是易涨票\n`;
+-  }
+-  // 涨停 vs  mere涨
+-  const zu = (r.ztUpDiffs || []).slice(0, 3);
+-  if (zu.length) {
+-    m += `\n【涨停 vs mere 涨】\n`;
+-    for (const d of zu) {
+-      const cn = FEAT_CN[d.key] || d.key;
+-      m += `${cn}：涨停 ${d.ztMedian} / 仅涨 ${d.upMedian}（${d.direction}）\n`;
+-    }
+-  }
+-  m += `\n完整报告：面板「推送流水」或 all-outcomes-${ds.slice(0,4)}-${ds.slice(4,6)}-${ds.slice(6,8)}.html`;
++  const ds=todayStr(),now=Date.now();
++  const {dateKey,validateStoredReview,summarizeOutcomes}=require('./src/core/pushed-outcome-review');
++  let snapshot,fd;
++  try {
++    if(dateKey(ds)!==ds||!Number.isSafeInteger(now)||now<=0)return null;
++    const root=path.resolve(process.env.V6_PUSH_OUTCOME_ROOT||__dirname);
++    const directory=fs.lstatSync(root),file=path.join(root,'learn_pushed_outcomes_review.json');
++    if(!directory.isDirectory()||directory.isSymbolicLink()||fs.existsSync(file+'.lock'))return null;
++    const named=fs.lstatSync(file);
++    if(!named.isFile()||named.isSymbolicLink()||named.size<2||named.size>32*1024*1024)return null;
++    fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));
++    const before=fs.fstatSync(fd),raw=fs.readFileSync(fd),after=fs.fstatSync(fd),current=fs.lstatSync(file);
++    if(!before.isFile()||before.dev!==named.dev||before.ino!==named.ino||raw.length!==before.size||
++      before.size!==after.size||before.mtimeMs!==after.mtimeMs||before.ctimeMs!==after.ctimeMs||
++      !current.isFile()||current.isSymbolicLink()||current.dev!==before.dev||current.ino!==before.ino||
++      current.size!==after.size||current.mtimeMs!==after.mtimeMs||current.ctimeMs!==after.ctimeMs||
++      fs.existsSync(file+'.lock'))return null;
++    snapshot=JSON.parse(raw.toString('utf8'));
++    const closeAt=Date.parse(`${ds.slice(0,4)}-${ds.slice(4,6)}-${ds.slice(6,8)}T15:00:00+08:00`);
++    if(snapshot.date!==ds||!Number.isSafeInteger(snapshot.updatedAt)||snapshot.updatedAt<closeAt||snapshot.updatedAt>now)return null;
++    validateStoredReview(snapshot,snapshot.updatedAt);
++  } catch { return null; }
++  finally { if(fd!==undefined)fs.closeSync(fd); }
++  // Stored summaries/coverage are derived fields, not independently verified
++  // denominators. A research runId or an accepted gateway receipt is no read
++  // receipt, and the old outcome format must never be a fallback here.
++  const current=snapshot.samples.filter(row=>row.ds===ds);
++  if(!current.length)return null;
++  const today=summarizeOutcomes(current,{now}),summary=summarizeOutcomes(snapshot.samples,{now});
++  const counts=today.outcomeCounts,total=summary.outcomeCounts;
++  const limitUp=current.filter(row=>row.zt===1).length;
++  let m=`═══ 📈 推送结果学习日报 · ${ds.slice(0,4)}-${ds.slice(4,6)}-${ds.slice(6,8)} ═══\n`;
++  m+=`当日 ${current.length} 只证券收盘观测：上涨 ${counts.up}｜下跌 ${counts.down}｜平盘 ${counts.flat}\n`;
++  m+=`涨停标签：已知 ${counts.limitUpKnown}，未知 ${counts.limitUpUnknown}`;
++  if(counts.limitUpKnown)m+=`；已知样本中涨停 ${limitUp} 只`;
++  m+='。\n完整推送覆盖：未知；未观测数量未知。\n';
++  m+=`\n近 ${summary.observedDays} 个有观测日期：${summary.samples} 个证券日，收盘上涨 ${total.up}、下跌 ${total.down}、平盘 ${total.flat}。\n`;
++  const groups=summary.titleStats.filter(row=>row.n>=3).sort((a,b)=>b.n-a.n||a.title.localeCompare(b.title)).slice(0,5);
++  if(groups.length){
++    m+='\n【按原消息标题分组；各组证券日可能重叠】\n';
++    for(const row of groups){
++      const title=row.title.replace(/[\u0000-\u001f\u007f═]/g,' ').trim().slice(0,100)||'未命名提醒';
++      m+=`${title}：${row.n} 个证券日，收盘上涨 ${row.closeUpRate}%、下跌 ${row.closeDownRate}%、平盘 ${row.closeFlatRate}%；涨停标签未知 ${row.ztUnknown}。\n`;
++    }
++  }
++  m+='\n统计目标是当日收盘相对昨收的方向，不代表推送后收益、净收益或策略效果。\n';
++  m+='对应原盘中网关受理记录；设备接收与阅读未确认。收盘来源未独立核验，样本不用于训练或策略晋级。';
+   return m;
+ }
+ function pushOutcomesReport() {
+diff --git a/V6_BO/tests/assistant-outcomes-report-consumer.test.js b/V6_BO/tests/assistant-outcomes-report-consumer.test.js
+new file mode 100644
+--- /dev/null
++++ b/V6_BO/tests/assistant-outcomes-report-consumer.test.js
+@@ -0,0 +1,126 @@
++'use strict';
++
++const test=require('node:test'),assert=require('node:assert/strict');
++const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),vm=require('node:vm');
++const {createRequire}=require('node:module');
++const {reviewPushedOutcomes}=require('../src/core/pushed-outcome-review');
++const serverFile=path.join(__dirname,'../server.js'),server=fs.readFileSync(serverFile,'utf8');
++const start=server.indexOf('function buildOutcomesReport() {'),end=server.indexOf('// Durable market-only view:',start);
++assert.ok(start>=0&&end>start,'the real outcomes report entrypoints must remain available');
++const actualFunctions=server.slice(start,end),date='20261112';
++const stamp=(ds,clock)=>Date.parse(ds.slice(0,4)+'-'+ds.slice(4,6)+'-'+ds.slice(6,8)+'T'+clock+':00+08:00');
++const now=stamp(date,'17:00');
++function report(ds=date,{count=3,unknownLimit=false}={}){
++  const accepted=stamp(ds,'10:00'),receivedAt=stamp(ds,'15:01');
++  const codes=Array.from({length:count},(_,i)=>String(600000+i));
++  const histories=Object.fromEntries(codes.map((code,i)=>[code,{src:'original-cache',rows:[{
++    code,date:ds,close:10+i,pct:i===0?10:i===1?-2:0,receivedAt,
++    ...(!unknownLimit&&i===0?{isLimitUp:true}:{})
++  }]}]));
++  return {...reviewPushedOutcomes({date:ds,now,pushlog:[{ts:accepted,status:'gateway-accepted',title:'原趋势提醒',codes}],histories}),updatedAt:now};
++}
++function harness(t,{withLegacy=true,configuredRoot=true,clock=now}={}){
++  const root=fs.mkdtempSync(path.join(os.tmpdir(),'v6-outcome-consumer-'));
++  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
++  const app=path.join(root,'app'),source=configuredRoot?path.join(root,'original-review'):app;
++  fs.mkdirSync(app);fs.mkdirSync(source,{recursive:true});
++  const old=path.join(root,'stock-dashboard-artifacts','daily-brief',`_all_outcomes_report_${date}.json`);
++  fs.mkdirSync(path.dirname(old),{recursive:true});
++  if(withLegacy)fs.writeFileSync(old,JSON.stringify({summary:{total:99999,zt:99999,up:99999,down:0,flat:0,winRate:99999},
++    titleStats:[{title:'伪规律',n:99999,winRate:99999,ztRate:99999}],topDiffs:[{key:'pct',upMedian:99999,downMedian:0,direction:'up更高'}]}));
++  const file=path.join(source,'learn_pushed_outcomes_review.json'),calls=[];
++  let currentTime=clock;
++  class ClockDate extends Date{static now(){return currentTime;}}
++  const context={fs,path,__dirname:app,require:createRequire(serverFile),Date:ClockDate,
++    process:{env:configuredRoot?{V6_PUSH_OUTCOME_ROOT:source}:{}},todayStr:()=>date,
++    outcomesReportSentDate:null,sentToday:(saved,ds)=>saved===ds,
++    pushAll:(...args)=>{calls.push(args);return true;}};
++  vm.createContext(context);vm.runInContext(actualFunctions,context,{filename:serverFile});
++  return {root,source,file,old,calls,context,write:value=>fs.writeFileSync(file,JSON.stringify(value)),
++    build:()=>context.buildOutcomesReport(),push:()=>context.pushOutcomesReport(),setClock:value=>{currentTime=value;}};
++}
++
++test('actual server report consumes strict stored observations and states the descriptive target',t=>{
++  const h=harness(t);h.write(report());const text=h.build();
++  assert.equal(typeof text,'string');assert.match(text,/2026-11-12/);
++  assert.match(text,/当日.*3.*收盘观测/);assert.match(text,/上涨\s*1.*下跌\s*1.*平盘\s*1/);
++  assert.match(text,/收盘.*昨收/);assert.match(text,/不代表.*推送后.*收益/);
++  assert.match(text,/网关.*受理/);assert.match(text,/设备.*未确认|未确认.*设备/);
++  assert.doesNotMatch(text,/99999|伪规律|分水岭|整体上涨率|TOP 信号/);
++});
++
++test('actual server has no fallback to the older unvalidated outcomes report',t=>{
++  const h=harness(t);assert.equal(h.build(),null);
++});
++
++test('actual report recomputes summaries from canonical samples and leaves full coverage unknown',t=>{
++  const h=harness(t),r=report();
++  r.summary={samples:99999,observedDays:99999,strategyReturnVerified:true,causalAttributionVerified:true,outcomeCounts:{up:99999}};
++  r.targetDayCoverage={acceptedSymbols:99999,observedSymbols:99999,unobservedSymbols:0,observedPct:100};
++  r.titleStats=[{title:'伪规律',n:99999,winRate:99999}];r.topDiffs=[{key:'pct',direction:'up更高'}];
++  r.feedback={runId:'research-version-only',reviewed:99999,messageReadRate:88.8};
++  h.write(r);const text=h.build();assert.equal(typeof text,'string');
++  assert.match(text,/覆盖.*未知/);assert.doesNotMatch(text,/99999|88\.8|伪规律|分水岭|阅读率|已读率/);
++  assert.match(text,/上涨\s*1.*下跌\s*1.*平盘\s*1/);
++});
++
++test('actual report retains the existing latest thirty observed-date summary without changing sample labels',t=>{
++  const h=harness(t),r=report(),samples=[];
++  for(let offset=31;offset>=0;offset--){
++    const ds=new Date(Date.parse('2026-11-12T00:00:00Z')-offset*86400000).toISOString().slice(0,10).replace(/-/g,'');
++    samples.push(...report(ds,{count:1}).samples);
++  }
++  r.samples=samples;h.write(r);const text=h.build();
++  assert.equal(typeof text,'string');assert.match(text,/近\s*30\s*个有观测日期/);assert.match(text,/30\s*个证券日/);
++  assert.doesNotMatch(text,/已晋级|可用于策略晋级|净收益已验证|胜率/);
++});
++
++test('actual report rejects invalid sample identity, duplicate records and invented maturity flags',t=>{
++  const h=harness(t),base=report();
++  const badSamples=[{id:'wrong-id'},{ds:'20261111'},{firstAcceptedAt:stamp(date,'15:00')},
++    {outcomeReceivedAt:stamp(date,'14:59')},{outcome:'flat'},{trainEligible:true},{sourceVerified:true},
++    {deliveryBasis:'device-confirmed'},{feat:{futurePrice:99}}];
++  for(const patch of badSamples){const r=structuredClone(base);Object.assign(r.samples[0],patch);h.write(r);assert.equal(h.build(),null,JSON.stringify(patch));}
++  const repeated=structuredClone(base);repeated.samples.push(repeated.samples[0]);h.write(repeated);assert.equal(h.build(),null);
++});
++
++test('actual report refuses wrong date, missing current samples, future generation and unclosed observations',t=>{
++  const h=harness(t);
++  for(const r of [report('20261111'),{...report(),date:'20260230'},{...report(),samples:[]},
++    {...report(),samples:report('20261111').samples},{...report(),updatedAt:now+1},
++    {...report(),updatedAt:stamp(date,'14:59')},{...report(),updatedAt:null}]){
++    h.write(r);assert.equal(h.build(),null);
++  }
++  h.write(report());h.setClock(stamp(date,'14:59'));assert.equal(h.build(),null);
++});
++
++test('actual report keeps unknown limit-up evidence separate from known denominators',t=>{
++  const h=harness(t);h.write(report(date,{count:2,unknownLimit:true}));const text=h.build();
++  assert.equal(typeof text,'string');assert.match(text,/涨停.*已知\s*0.*未知\s*2/);
++  assert.doesNotMatch(text,/涨停率\s*0(?:\.0)?%|涨停率\s*100%|99999/);
++});
++
++test('actual report rejects invalid JSON, writer locks, symlinks and oversized snapshots without moving them',t=>{
++  const h=harness(t);fs.writeFileSync(h.file,'{broken');assert.equal(h.build(),null);assert.equal(fs.readFileSync(h.file,'utf8'),'{broken');
++  h.write(report());fs.writeFileSync(h.file+'.lock','writer');assert.equal(h.build(),null);fs.unlinkSync(h.file+'.lock');
++  const target=h.file+'.original';fs.renameSync(h.file,target);fs.symlinkSync(target,h.file);assert.equal(h.build(),null);fs.unlinkSync(h.file);
++  fs.writeFileSync(h.file,'');fs.truncateSync(h.file,32*1024*1024+1);assert.equal(h.build(),null);assert.equal(fs.statSync(h.file).size,32*1024*1024+1);
++});
++
++test('actual report reads the default strict CLI location and preserves every original file',t=>{
++  const h=harness(t,{configuredRoot:false});h.write(report());
++  const original=fs.readFileSync(h.file,'utf8'),legacy=fs.readFileSync(h.old,'utf8');
++  assert.match(h.build(),/当日.*3.*收盘观测/);assert.equal(fs.readFileSync(h.file,'utf8'),original);assert.equal(fs.readFileSync(h.old,'utf8'),legacy);
++  assert.deepEqual(fs.readdirSync(h.source),['learn_pushed_outcomes_review.json']);
++});
++
++test('actual scheduled consumer sends the strict report through the original private path only once',t=>{
++  const h=harness(t);h.write(report());h.push();h.push();
++  assert.equal(h.calls.length,1);assert.match(h.calls[0][0],/收盘.*昨收/);assert.equal(h.calls[0][1],true);
++  assert.equal(h.calls[0][2].private,true);assert.equal(h.context.outcomesReportSentDate,date);
++});
++
++test('actual scheduled consumer leaves missing or invalid strict reports unsent and unmarked',t=>{
++  const h=harness(t);h.push();assert.equal(h.calls.length,0);assert.equal(h.context.outcomesReportSentDate,null);
++  h.write({...report(),schemaVersion:1});h.push();assert.equal(h.calls.length,0);assert.equal(h.context.outcomesReportSentDate,null);
++});

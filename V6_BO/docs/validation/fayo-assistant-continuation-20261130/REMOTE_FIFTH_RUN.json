@@ -1,0 +1,129 @@
+{
+  "candidateSha": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+  "tree": "84867535d533f93808808ecd7dc3e389f605dbe4",
+  "sourceFingerprint": "8e4a506d0a1b3c2002cab0ea6de400cf1e941b194a69a902ec5c5097999a86d8",
+  "status": "four-original-workflows-passed-two-browser-workflows-failed",
+  "runs": [
+    {
+      "id": 46382366751,
+      "name": "V6 PR Commit Coverage",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46382366751"
+    },
+    {
+      "id": 46382366792,
+      "name": "V6 UI Browser Geometry",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "failure",
+      "headSha": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46382366792"
+    },
+    {
+      "id": 46382366753,
+      "name": "V6 CI",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46382366753"
+    },
+    {
+      "id": 46382357073,
+      "name": "V6 Per-Commit Smoke",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46382357073"
+    },
+    {
+      "id": 46382356950,
+      "name": "V6 UI Browser Geometry",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "headSha": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46382356950"
+    },
+    {
+      "id": 46382357296,
+      "name": "V6 CI",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46382357296"
+    }
+  ],
+  "native": [
+    {
+      "run": 46382357296,
+      "job": 141724222668,
+      "event": "push",
+      "head": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+      "counts": {
+        "tests": 10064,
+        "pass": 10064,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 257023.969648
+      },
+      "summaryLines": [
+        "2026-11-30T08:36:09.0512033Z # tests 10064",
+        "2026-11-30T08:36:09.0512220Z # pass 10064",
+        "2026-11-30T08:36:09.0512303Z # fail 0",
+        "2026-11-30T08:36:09.0512397Z # cancelled 0",
+        "2026-11-30T08:36:09.0512551Z # skipped 0",
+        "2026-11-30T08:36:09.0512649Z # todo 0",
+        "2026-11-30T08:36:09.0512784Z # duration_ms 257023.969648"
+      ]
+    },
+    {
+      "run": 46382366753,
+      "job": 141724253272,
+      "event": "pull_request",
+      "head": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+      "counts": {
+        "tests": 10064,
+        "pass": 10064,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 340297.800905
+      },
+      "summaryLines": [
+        "# tests 10064",
+        "2026-11-30T08:37:44.7021178Z # pass 10064",
+        "2026-11-30T08:37:44.7021243Z # fail 0",
+        "2026-11-30T08:37:44.7021307Z # cancelled 0",
+        "2026-11-30T08:37:44.7021379Z # skipped 0",
+        "2026-11-30T08:37:44.7021449Z # todo 0",
+        "2026-11-30T08:37:44.7021537Z # duration_ms 340297.800905"
+      ],
+      "decodedLogCharacters": 4250493
+    }
+  ],
+  "browser": {
+    "prRun": 46382366792,
+    "pushRun": 46382356950,
+    "prJob": 141724252453,
+    "pushJob": 141724220668,
+    "failure": "fayo-command-evidence-browser-check.js: shared template reader stayed busy; three original /api/research/evidence-workbench?mode=templates reads returned 503.",
+    "laterScripts": "Settings, assistant, Kline and subsequent complete suite were not all executed; no success is claimed.",
+    "sourceState": "Eight original workflow files and all 47 browser scripts were unchanged from 28ab for this ef7 candidate.",
+    "evidence": "candidate5-browser.json"
+  },
+  "constraints": {
+    "merged": false,
+    "deployed": false,
+    "realPhoneTestSent": false,
+    "firstRuleContractChanged": false
+  }
+}

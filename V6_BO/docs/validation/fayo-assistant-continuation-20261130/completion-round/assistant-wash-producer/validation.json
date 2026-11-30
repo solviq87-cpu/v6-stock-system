@@ -1,0 +1,105 @@
+{
+  "recordedAt": "2026-11-30T09:38:27.333971+00:00",
+  "status": "frozen-targeted-verified-independent-review-complete",
+  "baseline": {
+    "head": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+    "fingerprint": "9f3cad4130a8c7015d41d7d090c09c1b4d224ef648f76ac597f85c54dc22499f",
+    "fileCount": 3579,
+    "serverSha256": "65f0179e748f49b8968f590909dd62fc60c5076a3f852005d51ee1c001c40bb3"
+  },
+  "scope": "Only scanWashDistributeAlerts wash branch, original dated K-line observation, original private pushAll/FSQ; adjacent distribute risk path unchanged",
+  "patch": {
+    "path": "/workspace/scratch/0b55d9319a70/validation/assistant-wash-producer/wash-observation.patch",
+    "sha256": "92073581a830a0bd1077afd72463bb5ad11e7fe88d267bf3874ebef04b827845"
+  },
+  "sources": [
+    {
+      "path": "V6_BO/server.js",
+      "sha256": "d94f1f7e9db70d0447c97a3c2ed98f04a06eaae8293954167020233a5d016470"
+    },
+    {
+      "path": "V6_BO/src/server/assistant-wash-producer.js",
+      "sha256": "5ad3c6f9d5714155806c4cbaf91727c84250fa77e8975ddfd589c32eb6762667"
+    },
+    {
+      "path": "V6_BO/tests/assistant-wash-producer.test.js",
+      "sha256": "d3849613a5d3b4add110d4377b8d9d3019a802279a284d5699f564f2229b2a73"
+    }
+  ],
+  "baselineChangedFiles": [
+    "V6_BO/server.js"
+  ],
+  "before": {
+    "command": "node --test --test-reporter=tap tests/assistant-wash-producer.test.js",
+    "log": "before.tap",
+    "tests": 17,
+    "passed": 7,
+    "failed": 10,
+    "explanation": "actual original scan, cache reader, flow function, calculation, pushAll and private FSQ with isolated inputs and gateway"
+  },
+  "after": {
+    "command": "node --test --test-reporter=tap tests/assistant-wash-producer.test.js",
+    "log": "after-first.tap",
+    "tests": 17,
+    "passed": 17,
+    "failed": 0
+  },
+  "related": {
+    "command": "node --test --test-reporter=tap tests/assistant-wash-producer.test.js tests/recommendation-evidence-review.test.js tests/investment-assistant-preferences.test.js",
+    "log": "related-final.tap",
+    "tests": 52,
+    "new": 17,
+    "existing": 35,
+    "passed": 52,
+    "failed": 0
+  },
+  "syntax": {
+    "command": "node --check server.js; node --check src/server/assistant-wash-producer.js; node --check tests/assistant-wash-producer.test.js",
+    "passed": 3
+  },
+  "preserved": [
+    "unsaved legacy and saved custom body",
+    "single original held symbol permits holdings-only",
+    "missing flow remains original price-volume-only observation",
+    "ordinary quota 1",
+    "original per-day code/verdict reservation even for preference rejection",
+    "unknown receipt holds original reservation and quota without retry or public fallback",
+    "distribute branch original body/options/independent ordinary-settings behavior"
+  ],
+  "noNewAuthority": [
+    "no new source approval",
+    "no opportunity level from score",
+    "no notification TTL from cache refresh intervals",
+    "no new ledger or timer",
+    "no account write or live delivery"
+  ],
+  "limits": [
+    "No full suite, browser, production deployment or real external message",
+    "Uses existing original PAPER heldCodes projection; this preference boundary does not certify account reconciliation",
+    "Original per-day wash reservation remains in memory; no new persistence claim",
+    "First two fixture initialization/calibration logs are retained separately and are excluded from final before/after counts"
+  ],
+  "review": {
+    "path": "/workspace/scratch/0b55d9319a70/validation/producer-review/wash-observation-review.json",
+    "reviewer": "/root/recover_task_scope",
+    "confirmedDefects": 0,
+    "testRerun": false
+  },
+  "checks": {
+    "gitApplyCheckAgainstRoot": true,
+    "gitDiffCheck": true
+  },
+  "integration": {
+    "rootConfirmedApplied": true,
+    "patchSha256": "92073581a830a0bd1077afd72463bb5ad11e7fe88d267bf3874ebef04b827845",
+    "combinedP02P14P15": {
+      "tests": 40,
+      "passed": 40,
+      "failed": 0,
+      "reportedBy": "/root"
+    },
+    "rootSyntaxPassed": true,
+    "preApplyCheck": true,
+    "postApplyCheck": "Expected already-applied rejection: target helper/test already exist and wash hunk is already present; not an unresolved conflict"
+  }
+}

@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: unsaved original seal facts still reach only the private queue with their original source time and quota exemption
+ok 1 - unsaved original seal facts still reach only the private queue with their original source time and quota exemption
+  ---
+  duration_ms: 50.584629
+  type: 'test'
+  ...
+# Subtest: saved assistant and stock shutdown each block the actual original seal sender
+ok 2 - saved assistant and stock shutdown each block the actual original seal sender
+  ---
+  duration_ms: 10.786377
+  type: 'test'
+  ...
+# Subtest: a saved custom subscription preserves the source fact and cannot acquire an opportunity, risk or research label
+ok 3 - a saved custom subscription preserves the source fact and cannot acquire an opportunity, risk or research label
+  ---
+  duration_ms: 25.012597
+  type: 'test'
+  ...
+# Subtest: full-pool context and unstructured reasons do not inherit a principal stock personal or industry permission
+ok 4 - full-pool context and unstructured reasons do not inherit a principal stock personal or industry permission
+  ---
+  duration_ms: 17.604491
+  type: 'test'
+  ...
+# Subtest: the original queue rereads saved shutdown, mode changes and deletion rather than reverting to legacy
+ok 5 - the original queue rereads saved shutdown, mode changes and deletion rather than reverting to legacy
+  ---
+  duration_ms: 19.912608
+  type: 'test'
+  ...
+# Subtest: a legacy queued observation starts respecting a newly saved shutdown
+ok 6 - a legacy queued observation starts respecting a newly saved shutdown
+  ---
+  duration_ms: 5.576764
+  type: 'test'
+  ...
+# Subtest: current source failure, changed count or changed source period invalidates the waiting original body
+ok 7 - current source failure, changed count or changed source period invalidates the waiting original body
+  ---
+  duration_ms: 16.780267
+  type: 'test'
+  ...
+# Subtest: a revised, replaced or withdrawn original selected record cannot silently replace a sealed message
+ok 8 - a revised, replaced or withdrawn original selected record cannot silently replace a sealed message
+  ---
+  duration_ms: 18.39646
+  type: 'test'
+  ...
+# Subtest: a reason revision while waiting does not authorize the already rendered original free text
+ok 9 - a reason revision while waiting does not authorize the already rendered original free text
+  ---
+  duration_ms: 5.179005
+  type: 'test'
+  ...
+# Subtest: the original dated fact purpose does not become a fabricated fifteen-second quote or approved TTL
+ok 10 - the original dated fact purpose does not become a fabricated fifteen-second quote or approved TTL
+  ---
+  duration_ms: 20.285916
+  type: 'test'
+  ...
+# Subtest: unavailable saved configuration or private authority prevents the original waiting send
+ok 11 - unavailable saved configuration or private authority prevents the original waiting send
+  ---
+  duration_ms: 15.759086
+  type: 'test'
+  ...
+# Subtest: an unknown original gateway receipt preserves the daily marker without retry or public fallback
+ok 12 - an unknown original gateway receipt preserves the daily marker without retry or public fallback
+  ---
+  duration_ms: 6.510264
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 327.224376

@@ -1,0 +1,807 @@
+{
+  "scope": "Frozen candidate5 working source; not a completed candidate5 remote run",
+  "candidateHead": null,
+  "baselineHead": "28abdbbc67ba9909dab8ef5317f8ad2eac3d41f2",
+  "baselineTree": "643a586f09616be790cd68d7f7bbb780e1aafc4e",
+  "workingHead": "28abdbbc67ba9909dab8ef5317f8ad2eac3d41f2",
+  "workflow": {
+    "path": ".github/workflows/v6-ui-browser.yml",
+    "sha256": "6513d751c8ed2bf82c80e750708fe591b645b9d3fc85e51799d1eb8e4f3a2293",
+    "parentSha256": "6513d751c8ed2bf82c80e750708fe591b645b9d3fc85e51799d1eb8e4f3a2293",
+    "bytes": 10697,
+    "byteIdenticalToParent": true,
+    "baselineEvidenceByteIdentical": true
+  },
+  "scriptCount": 47,
+  "allScriptBytesUnchanged": true,
+  "allBaselineEvidenceMatches": true,
+  "workflowScriptInventoryMatches": true,
+  "workflowScriptCount": 47,
+  "unlistedWorkflowScripts": [],
+  "missingWorkflowScripts": [],
+  "scripts": [
+    {
+      "script": "scripts/verify-browser-clock.js",
+      "repositoryPath": "V6_BO/scripts/verify-browser-clock.js",
+      "bytes": 1735,
+      "sha256": "6497bf0ddd5c77f4409041e6de74c7bc511e01b4bb538dae05fee851f1a63187",
+      "parentSha256": "6497bf0ddd5c77f4409041e6de74c7bc511e01b4bb538dae05fee851f1a63187",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-browser-check.js",
+      "bytes": 83256,
+      "sha256": "52f445329a7487a70f972b9623baec33f11b7d3966e9ab6665dab0f898cfdc96",
+      "parentSha256": "52f445329a7487a70f972b9623baec33f11b7d3966e9ab6665dab0f898cfdc96",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-unified-workspace-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-unified-workspace-browser-check.js",
+      "bytes": 8417,
+      "sha256": "042601ded2dad7198761168217cddf331bdb48513baa6481c26784bc473def9a",
+      "parentSha256": "042601ded2dad7198761168217cddf331bdb48513baa6481c26784bc473def9a",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-original-workspace-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-original-workspace-browser-check.js",
+      "bytes": 15258,
+      "sha256": "1952fb9fc73fb27de7067bacef32d5aaf138103d9dd436d0f163b9a20a3b4134",
+      "parentSha256": "1952fb9fc73fb27de7067bacef32d5aaf138103d9dd436d0f163b9a20a3b4134",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-reference-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-reference-browser-check.js",
+      "bytes": 10833,
+      "sha256": "ea427ea03e00278f21f2bfa5d169c1cd51c9a8b488b837e9505c94899ecaa198",
+      "parentSha256": "ea427ea03e00278f21f2bfa5d169c1cd51c9a8b488b837e9505c94899ecaa198",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-learning-workbench-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-learning-workbench-check.js",
+      "bytes": 13125,
+      "sha256": "bce651d02c382712610f78e682be9c7150695ee53dec9444e8a6f66f4922d1c4",
+      "parentSha256": "bce651d02c382712610f78e682be9c7150695ee53dec9444e8a6f66f4922d1c4",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-command-evidence-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-command-evidence-browser-check.js",
+      "bytes": 8558,
+      "sha256": "a760db0ea624d71643a6ba5732ff7cbebbc6ff7289e57bd734b9195e925146c2",
+      "parentSha256": "a760db0ea624d71643a6ba5732ff7cbebbc6ff7289e57bd734b9195e925146c2",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-replay-boundaries-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-replay-boundaries-browser-check.js",
+      "bytes": 13519,
+      "sha256": "789c6664442caf941c843c664ac127da3707ef33f40e8892c1cf76dc6ecf7e8b",
+      "parentSha256": "789c6664442caf941c843c664ac127da3707ef33f40e8892c1cf76dc6ecf7e8b",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-research-discipline-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-research-discipline-browser-check.js",
+      "bytes": 18956,
+      "sha256": "95ffc79f7e5b9c34f33f0e4ba641603a396f1020ff26c7b15315c3527827525d",
+      "parentSha256": "95ffc79f7e5b9c34f33f0e4ba641603a396f1020ff26c7b15315c3527827525d",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-decision-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-decision-browser-check.js",
+      "bytes": 30546,
+      "sha256": "1fe2a7f06fcd46c8bbf84138d4d3b7ecb6f25b79023e6a9f3b8b689daa3915e6",
+      "parentSha256": "1fe2a7f06fcd46c8bbf84138d4d3b7ecb6f25b79023e6a9f3b8b689daa3915e6",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-execution-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-execution-browser-check.js",
+      "bytes": 14195,
+      "sha256": "f009a8c288ee2f40c49ce6a44156251ffb626c628e7bce03ae18bf2ff4c86da0",
+      "parentSha256": "f009a8c288ee2f40c49ce6a44156251ffb626c628e7bce03ae18bf2ff4c86da0",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-risk-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-risk-browser-check.js",
+      "bytes": 43141,
+      "sha256": "4f99ea5f6364855fd642909f7c76358e1e9162585c87dacb870819c96dab8140",
+      "parentSha256": "4f99ea5f6364855fd642909f7c76358e1e9162585c87dacb870819c96dab8140",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-advanced-safety-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-advanced-safety-browser-check.js",
+      "bytes": 14904,
+      "sha256": "988b0a860065274df97a51f278c06efb4d90fe1538bc98bedd1cfeb17c0ff01b",
+      "parentSha256": "988b0a860065274df97a51f278c06efb4d90fe1538bc98bedd1cfeb17c0ff01b",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-intelligence-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-intelligence-browser-check.js",
+      "bytes": 27105,
+      "sha256": "dec78cebbd3b4507c091ddbc8d5811dc0759a96371627e5cbd0dc2609b984360",
+      "parentSha256": "dec78cebbd3b4507c091ddbc8d5811dc0759a96371627e5cbd0dc2609b984360",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-deep-research-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-deep-research-browser-check.js",
+      "bytes": 25345,
+      "sha256": "cf071862edebf03e898f936ca303cf6ba5d6842736e8e3d6b9eafb4d74b7e7b6",
+      "parentSha256": "cf071862edebf03e898f936ca303cf6ba5d6842736e8e3d6b9eafb4d74b7e7b6",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-evolution-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-evolution-browser-check.js",
+      "bytes": 11509,
+      "sha256": "89b37a5c6304046c7773d7351d01f293f101379071869d6779b7a3dc4091cee0",
+      "parentSha256": "89b37a5c6304046c7773d7351d01f293f101379071869d6779b7a3dc4091cee0",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-operations-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-operations-browser-check.js",
+      "bytes": 19066,
+      "sha256": "1913b08e44d0f905e4ef5729cf562c42c8a6929479d35abeb8193e235aed688d",
+      "parentSha256": "1913b08e44d0f905e4ef5729cf562c42c8a6929479d35abeb8193e235aed688d",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-settings-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-settings-browser-check.js",
+      "bytes": 10246,
+      "sha256": "056f3db63b310bd6e724b2a461a1b4c546899fed8967184fd29d6a06ccced3cb",
+      "parentSha256": "056f3db63b310bd6e724b2a461a1b4c546899fed8967184fd29d6a06ccced3cb",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-assistant-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-assistant-browser-check.js",
+      "bytes": 10115,
+      "sha256": "722cdee73b89abddfce0e7cceb6e7e4b4b5b4b460ff799619fd4096b93de6140",
+      "parentSha256": "722cdee73b89abddfce0e7cceb6e7e4b4b5b4b460ff799619fd4096b93de6140",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-product-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-product-browser-check.js",
+      "bytes": 3311,
+      "sha256": "4a17968f9ede7b5b98e9f8c1c0d8cebe28c53e14cafab28d51fd999e4be47326",
+      "parentSha256": "4a17968f9ede7b5b98e9f8c1c0d8cebe28c53e14cafab28d51fd999e4be47326",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-source-review-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-source-review-browser-check.js",
+      "bytes": 12879,
+      "sha256": "6937928fdf539da92762add6962c227f1893747d4fa084f01948da0d434b6ec2",
+      "parentSha256": "6937928fdf539da92762add6962c227f1893747d4fa084f01948da0d434b6ec2",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-manual-loop-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-manual-loop-browser-check.js",
+      "bytes": 10858,
+      "sha256": "e68d2abfe1e50ff3cb44f31f376f2268809b50ed977a1a0faae989d015e14924",
+      "parentSha256": "e68d2abfe1e50ff3cb44f31f376f2268809b50ed977a1a0faae989d015e14924",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-kline-learning-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-kline-learning-browser-check.js",
+      "bytes": 16829,
+      "sha256": "2893bf804733c13530ec969d5477671a8ad34da99c709a763803eff84b0c0f3d",
+      "parentSha256": "2893bf804733c13530ec969d5477671a8ad34da99c709a763803eff84b0c0f3d",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-close-freeze-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-close-freeze-browser-check.js",
+      "bytes": 4784,
+      "sha256": "3fe36efee2dfef66318e67b227645ea8bab3599c800fc3f4926e5a9476e17c0b",
+      "parentSha256": "3fe36efee2dfef66318e67b227645ea8bab3599c800fc3f4926e5a9476e17c0b",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-mobile-roles-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-mobile-roles-browser-check.js",
+      "bytes": 6556,
+      "sha256": "037ff52c5060cda9bea60b305f3e001001014c891da3f3b714cbf9794e71ced6",
+      "parentSha256": "037ff52c5060cda9bea60b305f3e001001014c891da3f3b714cbf9794e71ced6",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-cache-upgrade-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-cache-upgrade-browser-check.js",
+      "bytes": 5475,
+      "sha256": "ad9dfcf2697384e805ca6ac32857238c8d93c35a7a8426b55fc7b0500a5fe35c",
+      "parentSha256": "ad9dfcf2697384e805ca6ac32857238c8d93c35a7a8426b55fc7b0500a5fe35c",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-offline-entry-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-offline-entry-browser-check.js",
+      "bytes": 3109,
+      "sha256": "03664027ac053d9e0c66216889f86a8e2afcd4db8dfc19059e077665ed86fce4",
+      "parentSha256": "03664027ac053d9e0c66216889f86a8e2afcd4db8dfc19059e077665ed86fce4",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/fayo-pending-evidence-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/fayo-pending-evidence-browser-check.js",
+      "bytes": 10829,
+      "sha256": "ce28fae6c6342d71bee62e8a7fd289d884dbbe2988c9ee3164620da2a7f93521",
+      "parentSha256": "ce28fae6c6342d71bee62e8a7fd289d884dbbe2988c9ee3164620da2a7f93521",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-picks-three-k-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-picks-three-k-browser-check.js",
+      "bytes": 8776,
+      "sha256": "3895c512ba03c8ab676eb958186679d85d0444bf9f2beb7f82b5b33ca69f4c33",
+      "parentSha256": "3895c512ba03c8ab676eb958186679d85d0444bf9f2beb7f82b5b33ca69f4c33",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-stream-recovery-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-stream-recovery-browser-check.js",
+      "bytes": 4413,
+      "sha256": "81e3869764755f322da1aedaa91b8e5ed4eab56d631e508d1f9ec50d29d9c31a",
+      "parentSha256": "81e3869764755f322da1aedaa91b8e5ed4eab56d631e508d1f9ec50d29d9c31a",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-stock-list-import-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-stock-list-import-browser-check.js",
+      "bytes": 7224,
+      "sha256": "975571685cae52da30a8ce85505bdc136a12ca92966208f272cd174334c0d708",
+      "parentSha256": "975571685cae52da30a8ce85505bdc136a12ca92966208f272cd174334c0d708",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-research-decision-review-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-research-decision-review-check.js",
+      "bytes": 7214,
+      "sha256": "6d5bd72610f426323c62e945460fb6fc82310db78fdbb2e78a4f7b6330dbf699",
+      "parentSha256": "6d5bd72610f426323c62e945460fb6fc82310db78fdbb2e78a4f7b6330dbf699",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-research-workspace-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-research-workspace-check.js",
+      "bytes": 12713,
+      "sha256": "52307389affd4814846b68c2f67274589de6edddee662529c8e385a8ba1bc333",
+      "parentSha256": "52307389affd4814846b68c2f67274589de6edddee662529c8e385a8ba1bc333",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-model-forecast-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-model-forecast-check.js",
+      "bytes": 7759,
+      "sha256": "54e6e931386b608efda1d625f92881fcf9fac35b49e198033f635285e32f2f6d",
+      "parentSha256": "54e6e931386b608efda1d625f92881fcf9fac35b49e198033f635285e32f2f6d",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-model-library-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-model-library-check.js",
+      "bytes": 14596,
+      "sha256": "d5919489ebb5d57fb670fe900bc1e23e83d12dd80155e9bda30efc2850705834",
+      "parentSha256": "d5919489ebb5d57fb670fe900bc1e23e83d12dd80155e9bda30efc2850705834",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-research-summary-cards-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-research-summary-cards-check.js",
+      "bytes": 13574,
+      "sha256": "07c1712498208d738d9b71dd485247e88d819ac9a92d7a753a73d7bf4bb6a473",
+      "parentSha256": "07c1712498208d738d9b71dd485247e88d819ac9a92d7a753a73d7bf4bb6a473",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-research-selection-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-research-selection-check.js",
+      "bytes": 12442,
+      "sha256": "78c54bdb992cd8b41be746baffe8e5bc436e9555fd48bced970da26dd29d8057",
+      "parentSha256": "78c54bdb992cd8b41be746baffe8e5bc436e9555fd48bced970da26dd29d8057",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-research-navigation-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-research-navigation-check.js",
+      "bytes": 10871,
+      "sha256": "cce43c1972eee2b370c1f0ef0d85d65b725c6ae1d7c64ba35d554ef0a3ae0b19",
+      "parentSha256": "cce43c1972eee2b370c1f0ef0d85d65b725c6ae1d7c64ba35d554ef0a3ae0b19",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-research-tab-race-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-research-tab-race-check.js",
+      "bytes": 7121,
+      "sha256": "6669a96318c5855ed6fe436c8ac29405270c28391a582a52db0d5743dc22720f",
+      "parentSha256": "6669a96318c5855ed6fe436c8ac29405270c28391a582a52db0d5743dc22720f",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-research-recovery-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-research-recovery-check.js",
+      "bytes": 18999,
+      "sha256": "2b75279f31075959dd27da7fcb43064ec7c777786b0f3a4a5228a33b22e0c299",
+      "parentSha256": "2b75279f31075959dd27da7fcb43064ec7c777786b0f3a4a5228a33b22e0c299",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-research-context-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-research-context-check.js",
+      "bytes": 13664,
+      "sha256": "9df58da09951c218c6098bb8a4743a522079e5d84182c4b31be6a1c6e3b2c662",
+      "parentSha256": "9df58da09951c218c6098bb8a4743a522079e5d84182c4b31be6a1c6e3b2c662",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-market-linkage-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-market-linkage-check.js",
+      "bytes": 8775,
+      "sha256": "2efa9f4c4c493bad4fa8acd7bde8699dd9817cf4111fd5ba1cfb937457af3cc3",
+      "parentSha256": "2efa9f4c4c493bad4fa8acd7bde8699dd9817cf4111fd5ba1cfb937457af3cc3",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-model-library-context-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-model-library-context-check.js",
+      "bytes": 9688,
+      "sha256": "d4ebeccebed8085a5f1ff6b178b0ea4fcb782b1746eaaccff66bc015fcaeaa8f",
+      "parentSha256": "d4ebeccebed8085a5f1ff6b178b0ea4fcb782b1746eaaccff66bc015fcaeaa8f",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/ui-research36-check.js",
+      "repositoryPath": "V6_BO/scripts/ui-research36-check.js",
+      "bytes": 4593,
+      "sha256": "8de38ac23c6d8428c0a9f2799ba105a947e94f1ebd761fbcfc01a29005c43ba1",
+      "parentSha256": "8de38ac23c6d8428c0a9f2799ba105a947e94f1ebd761fbcfc01a29005c43ba1",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/workbuddy-static-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/workbuddy-static-browser-check.js",
+      "bytes": 4651,
+      "sha256": "4fb527e563768aa892c27c2cc59cb845195b745cde42cfec71a9bf980028d943",
+      "parentSha256": "4fb527e563768aa892c27c2cc59cb845195b745cde42cfec71a9bf980028d943",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/workbuddy-module-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/workbuddy-module-browser-check.js",
+      "bytes": 26367,
+      "sha256": "b9802bc192ff9a0f3f7daba984a925609f2c59b2e6854095a55a00271d2f6e6f",
+      "parentSha256": "b9802bc192ff9a0f3f7daba984a925609f2c59b2e6854095a55a00271d2f6e6f",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    },
+    {
+      "script": "scripts/workbuddy-news-browser-check.js",
+      "repositoryPath": "V6_BO/scripts/workbuddy-news-browser-check.js",
+      "bytes": 21551,
+      "sha256": "d1d0f469048b613c82d69e739201a627e37e6decdb1825b2ed1fceb5893677cd",
+      "parentSha256": "d1d0f469048b613c82d69e739201a627e37e6decdb1825b2ed1fceb5893677cd",
+      "byteIdenticalToParent": true,
+      "parentEvidenceSha256Matches": true
+    }
+  ],
+  "remoteValidation": "pending-exact-candidate",
+  "commands": [
+    {
+      "step": "Reject a browser test clock that moves backward",
+      "command": "node scripts/verify-browser-clock.js",
+      "scripts": [
+        "scripts/verify-browser-clock.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-browser-check.js",
+      "scripts": [
+        "scripts/fayo-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node --test --test-concurrency=1 scripts/ui-unified-workspace-browser-check.js scripts/ui-original-workspace-browser-check.js scripts/ui-reference-browser-check.js scripts/ui-learning-workbench-check.js &",
+      "scripts": [
+        "scripts/ui-unified-workspace-browser-check.js",
+        "scripts/ui-original-workspace-browser-check.js",
+        "scripts/ui-reference-browser-check.js",
+        "scripts/ui-learning-workbench-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-command-evidence-browser-check.js",
+      "scripts": [
+        "scripts/fayo-command-evidence-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-replay-boundaries-browser-check.js",
+      "scripts": [
+        "scripts/fayo-replay-boundaries-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-research-discipline-browser-check.js",
+      "scripts": [
+        "scripts/fayo-research-discipline-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-decision-browser-check.js",
+      "scripts": [
+        "scripts/fayo-decision-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-execution-browser-check.js",
+      "scripts": [
+        "scripts/fayo-execution-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-risk-browser-check.js",
+      "scripts": [
+        "scripts/fayo-risk-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-advanced-safety-browser-check.js",
+      "scripts": [
+        "scripts/fayo-advanced-safety-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-intelligence-browser-check.js",
+      "scripts": [
+        "scripts/fayo-intelligence-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-deep-research-browser-check.js",
+      "scripts": [
+        "scripts/fayo-deep-research-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-evolution-browser-check.js",
+      "scripts": [
+        "scripts/fayo-evolution-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-operations-browser-check.js",
+      "scripts": [
+        "scripts/fayo-operations-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-settings-browser-check.js",
+      "scripts": [
+        "scripts/fayo-settings-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-assistant-browser-check.js",
+      "scripts": [
+        "scripts/fayo-assistant-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-product-browser-check.js",
+      "scripts": [
+        "scripts/fayo-product-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-source-review-browser-check.js",
+      "scripts": [
+        "scripts/fayo-source-review-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-manual-loop-browser-check.js",
+      "scripts": [
+        "scripts/fayo-manual-loop-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-kline-learning-browser-check.js",
+      "scripts": [
+        "scripts/fayo-kline-learning-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-close-freeze-browser-check.js",
+      "scripts": [
+        "scripts/fayo-close-freeze-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-mobile-roles-browser-check.js",
+      "scripts": [
+        "scripts/ui-mobile-roles-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-cache-upgrade-browser-check.js",
+      "scripts": [
+        "scripts/ui-cache-upgrade-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-offline-entry-browser-check.js",
+      "scripts": [
+        "scripts/fayo-offline-entry-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/fayo-pending-evidence-browser-check.js",
+      "scripts": [
+        "scripts/fayo-pending-evidence-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-picks-three-k-browser-check.js",
+      "scripts": [
+        "scripts/ui-picks-three-k-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-stream-recovery-browser-check.js",
+      "scripts": [
+        "scripts/ui-stream-recovery-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-stock-list-import-browser-check.js",
+      "scripts": [
+        "scripts/ui-stock-list-import-browser-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-research-decision-review-check.js",
+      "scripts": [
+        "scripts/ui-research-decision-review-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-research-workspace-check.js",
+      "scripts": [
+        "scripts/ui-research-workspace-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-model-forecast-check.js",
+      "scripts": [
+        "scripts/ui-model-forecast-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-model-library-check.js",
+      "scripts": [
+        "scripts/ui-model-library-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-research-summary-cards-check.js",
+      "scripts": [
+        "scripts/ui-research-summary-cards-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-research-selection-check.js",
+      "scripts": [
+        "scripts/ui-research-selection-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-research-navigation-check.js",
+      "scripts": [
+        "scripts/ui-research-navigation-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-research-tab-race-check.js",
+      "scripts": [
+        "scripts/ui-research-tab-race-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-research-recovery-check.js",
+      "scripts": [
+        "scripts/ui-research-recovery-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-research-context-check.js",
+      "scripts": [
+        "scripts/ui-research-context-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-market-linkage-check.js",
+      "scripts": [
+        "scripts/ui-market-linkage-check.js"
+      ]
+    },
+    {
+      "step": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+      "command": "node scripts/ui-model-library-context-check.js",
+      "scripts": [
+        "scripts/ui-model-library-context-check.js"
+      ]
+    },
+    {
+      "step": "Verify research36 evidence import, configuration, privacy and responsive layout",
+      "command": "node scripts/ui-research36-check.js",
+      "scripts": [
+        "scripts/ui-research36-check.js"
+      ]
+    },
+    {
+      "step": "Verify the WorkBuddy static artifact preserves current page interactions",
+      "command": "node --test scripts/workbuddy-static-browser-check.js scripts/workbuddy-module-browser-check.js scripts/workbuddy-news-browser-check.js",
+      "scripts": [
+        "scripts/workbuddy-static-browser-check.js",
+        "scripts/workbuddy-module-browser-check.js",
+        "scripts/workbuddy-news-browser-check.js"
+      ]
+    }
+  ],
+  "workflowCount": 8,
+  "workflowFiles": [
+    {
+      "path": ".github/workflows/v6-ci.yml",
+      "sha256": "bbf3cfe100fe8f050e764321ba8e8a36b4788a231e65a4d4f4e1925b80abe31a",
+      "parentSha256": "bbf3cfe100fe8f050e764321ba8e8a36b4788a231e65a4d4f4e1925b80abe31a",
+      "byteIdenticalToParent": true
+    },
+    {
+      "path": ".github/workflows/v6-complete-engineering-bundle.yml",
+      "sha256": "7d239880f3e64f574f0bd377304bb68a6e39fa7abe1f41812fa67508030fd17d",
+      "parentSha256": "7d239880f3e64f574f0bd377304bb68a6e39fa7abe1f41812fa67508030fd17d",
+      "byteIdenticalToParent": true
+    },
+    {
+      "path": ".github/workflows/v6-per-commit-smoke.yml",
+      "sha256": "069c7019c8eeabd89ca8d31b7c461bdddd085cb47dc3ac7b04f87ef655d711d6",
+      "parentSha256": "069c7019c8eeabd89ca8d31b7c461bdddd085cb47dc3ac7b04f87ef655d711d6",
+      "byteIdenticalToParent": true
+    },
+    {
+      "path": ".github/workflows/v6-pr-commit-coverage.yml",
+      "sha256": "b4499fa52ccf993d7bd86b04d7cae7a0c8d25c8141656f8b319f199948d7ba1d",
+      "parentSha256": "b4499fa52ccf993d7bd86b04d7cae7a0c8d25c8141656f8b319f199948d7ba1d",
+      "byteIdenticalToParent": true
+    },
+    {
+      "path": ".github/workflows/v6-public-quote-diagnostic.yml",
+      "sha256": "c236a7ad4b061f7a60726a611e7ee3a943b5e2980d2f615414fa66f848ca4212",
+      "parentSha256": "c236a7ad4b061f7a60726a611e7ee3a943b5e2980d2f615414fa66f848ca4212",
+      "byteIdenticalToParent": true
+    },
+    {
+      "path": ".github/workflows/v6-ui-browser.yml",
+      "sha256": "6513d751c8ed2bf82c80e750708fe591b645b9d3fc85e51799d1eb8e4f3a2293",
+      "parentSha256": "6513d751c8ed2bf82c80e750708fe591b645b9d3fc85e51799d1eb8e4f3a2293",
+      "byteIdenticalToParent": true
+    },
+    {
+      "path": ".github/workflows/v6-windows-oneclick.yml",
+      "sha256": "199755d85fe86f9e2c261de844a10d19ce6601fdc0e40d55612fd6089e6c8c89",
+      "parentSha256": "199755d85fe86f9e2c261de844a10d19ce6601fdc0e40d55612fd6089e6c8c89",
+      "byteIdenticalToParent": true
+    },
+    {
+      "path": ".github/workflows/workbuddy-auto-update.yml",
+      "sha256": "44bbb4f66af0c3186c51fcb58cbb4d75e2240158b7c9ee40ff1475f4315002e9",
+      "parentSha256": "44bbb4f66af0c3186c51fcb58cbb4d75e2240158b7c9ee40ff1475f4315002e9",
+      "byteIdenticalToParent": true
+    }
+  ],
+  "allWorkflowBytesUnchanged": true,
+  "stepScriptCounts": {
+    "Reject a browser test clock that moves backward": 1,
+    "Check actual DOM rectangles and visual screenshots on 9 CSS viewports": 42,
+    "Verify research36 evidence import, configuration, privacy and responsive layout": 1,
+    "Verify the WorkBuddy static artifact preserves current page interactions": 3
+  }
+}

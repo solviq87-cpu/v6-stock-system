@@ -1,0 +1,427 @@
+{
+  "exactSource": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+  "scope": "original homepage HTTP reads, original worker with log-only wrapper; no browser",
+  "attempts": [
+    {
+      "path": "/api/research/evidence-workbench?mode=templates",
+      "status": 503,
+      "ok": false,
+      "code": "WORKSPACE_BUSY",
+      "error": "研究档案任务正在运行，请稍后重试",
+      "elapsedMs": 48,
+      "sinceStartMs": 76
+    },
+    {
+      "path": "/api/research/evidence-workbench?mode=templates",
+      "status": 503,
+      "ok": false,
+      "code": "WORKSPACE_BUSY",
+      "error": "研究档案任务正在运行，请稍后重试",
+      "elapsedMs": 2,
+      "sinceStartMs": 229
+    },
+    {
+      "path": "/api/research/evidence-workbench?mode=templates",
+      "status": 200,
+      "ok": true,
+      "code": null,
+      "error": null,
+      "elapsedMs": 110,
+      "sinceStartMs": 489
+    }
+  ],
+  "hydration": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "/api/decision-center",
+        "status": 200,
+        "ok": true,
+        "code": null,
+        "error": null,
+        "elapsedMs": 20,
+        "sinceStartMs": 47
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "/api/risk-workbench?account=pool",
+        "status": 200,
+        "ok": true,
+        "code": null,
+        "error": null,
+        "elapsedMs": 267,
+        "sinceStartMs": 294
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "/api/decision-center/visuals?section=all",
+        "status": 200,
+        "ok": true,
+        "code": null,
+        "error": null,
+        "elapsedMs": 37,
+        "sinceStartMs": 64
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "/api/decision-center/research",
+        "status": 200,
+        "ok": false,
+        "code": null,
+        "error": "研究查询、输入或私有档案校验失败，原档案保留",
+        "elapsedMs": 378,
+        "sinceStartMs": 405
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "/api/research/evolution",
+        "status": 503,
+        "ok": false,
+        "code": "WORKSPACE_BUSY",
+        "error": "研究档案任务正在运行，请稍后重试",
+        "elapsedMs": 46,
+        "sinceStartMs": 74
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "/api/research/shortline",
+        "status": 503,
+        "ok": false,
+        "code": "WORKSPACE_BUSY",
+        "error": "研究档案任务正在运行，请稍后重试",
+        "elapsedMs": 47,
+        "sinceStartMs": 75
+      }
+    }
+  ],
+  "afterHydration": {
+    "path": "/api/research/evidence-workbench?mode=templates",
+    "status": 200,
+    "ok": true,
+    "code": null,
+    "error": null,
+    "elapsedMs": 99,
+    "sinceStartMs": 588
+  },
+  "receipts": [
+    {
+      "path": "/api/state",
+      "status": 200,
+      "ok": null,
+      "code": null,
+      "error": null,
+      "elapsedMs": 27,
+      "sinceStartMs": 27
+    },
+    {
+      "path": "/api/decision-center",
+      "status": 200,
+      "ok": true,
+      "code": null,
+      "error": null,
+      "elapsedMs": 20,
+      "sinceStartMs": 47
+    },
+    {
+      "path": "/api/decision-center/visuals?section=all",
+      "status": 200,
+      "ok": true,
+      "code": null,
+      "error": null,
+      "elapsedMs": 37,
+      "sinceStartMs": 64
+    },
+    {
+      "path": "/api/research/evolution",
+      "status": 503,
+      "ok": false,
+      "code": "WORKSPACE_BUSY",
+      "error": "研究档案任务正在运行，请稍后重试",
+      "elapsedMs": 46,
+      "sinceStartMs": 74
+    },
+    {
+      "path": "/api/research/shortline",
+      "status": 503,
+      "ok": false,
+      "code": "WORKSPACE_BUSY",
+      "error": "研究档案任务正在运行，请稍后重试",
+      "elapsedMs": 47,
+      "sinceStartMs": 75
+    },
+    {
+      "path": "/api/research/evidence-workbench?mode=templates",
+      "status": 503,
+      "ok": false,
+      "code": "WORKSPACE_BUSY",
+      "error": "研究档案任务正在运行，请稍后重试",
+      "elapsedMs": 48,
+      "sinceStartMs": 76
+    },
+    {
+      "path": "/api/research/evidence-workbench?mode=templates",
+      "status": 503,
+      "ok": false,
+      "code": "WORKSPACE_BUSY",
+      "error": "研究档案任务正在运行，请稍后重试",
+      "elapsedMs": 2,
+      "sinceStartMs": 229
+    },
+    {
+      "path": "/api/risk-workbench?account=pool",
+      "status": 200,
+      "ok": true,
+      "code": null,
+      "error": null,
+      "elapsedMs": 267,
+      "sinceStartMs": 294
+    },
+    {
+      "path": "/api/decision-center/research",
+      "status": 200,
+      "ok": false,
+      "code": null,
+      "error": "研究查询、输入或私有档案校验失败，原档案保留",
+      "elapsedMs": 378,
+      "sinceStartMs": 405
+    },
+    {
+      "path": "/api/research/evidence-workbench?mode=templates",
+      "status": 200,
+      "ok": true,
+      "code": null,
+      "error": null,
+      "elapsedMs": 110,
+      "sinceStartMs": 489
+    },
+    {
+      "path": "/api/research/evidence-workbench?mode=templates",
+      "status": 200,
+      "ok": true,
+      "code": null,
+      "error": null,
+      "elapsedMs": 99,
+      "sinceStartMs": 588
+    }
+  ],
+  "jobs": [
+    {
+      "id": 1,
+      "action": "shortline",
+      "mode": null,
+      "view": null,
+      "phase": "start",
+      "at": 1796028301727
+    },
+    {
+      "id": 2,
+      "action": "intelligence-research",
+      "mode": null,
+      "view": null,
+      "phase": "start",
+      "at": 1796028301740
+    },
+    {
+      "id": 3,
+      "action": "evolution",
+      "mode": null,
+      "view": null,
+      "phase": "start",
+      "at": 1796028301744
+    },
+    {
+      "id": 3,
+      "action": "evolution",
+      "mode": null,
+      "view": null,
+      "phase": "finish",
+      "at": 1796028301744,
+      "elapsedMs": 0,
+      "ok": false,
+      "httpStatus": 503,
+      "code": "WORKSPACE_BUSY",
+      "worker": {
+        "maxWorkers": 2,
+        "maxOldGenerationSizeMb": 768,
+        "active": 1,
+        "declaredOldGenerationSizeMb": 384
+      }
+    },
+    {
+      "id": 4,
+      "action": "shortline",
+      "mode": null,
+      "view": "notices",
+      "phase": "start",
+      "at": 1796028301746
+    },
+    {
+      "id": 4,
+      "action": "shortline",
+      "mode": null,
+      "view": "notices",
+      "phase": "finish",
+      "at": 1796028301746,
+      "elapsedMs": 0,
+      "ok": false,
+      "httpStatus": 503,
+      "code": "WORKSPACE_BUSY",
+      "worker": {
+        "maxWorkers": 2,
+        "maxOldGenerationSizeMb": 768,
+        "active": 1,
+        "declaredOldGenerationSizeMb": 384
+      }
+    },
+    {
+      "id": 5,
+      "action": "evidence-workbench",
+      "mode": "templates",
+      "view": null,
+      "phase": "start",
+      "at": 1796028301747
+    },
+    {
+      "id": 5,
+      "action": "evidence-workbench",
+      "mode": "templates",
+      "view": null,
+      "phase": "finish",
+      "at": 1796028301748,
+      "elapsedMs": 1,
+      "ok": false,
+      "httpStatus": 503,
+      "code": "WORKSPACE_BUSY",
+      "worker": {
+        "maxWorkers": 2,
+        "maxOldGenerationSizeMb": 768,
+        "active": 1,
+        "declaredOldGenerationSizeMb": 384
+      }
+    },
+    {
+      "id": 6,
+      "action": "evidence-workbench",
+      "mode": "templates",
+      "view": null,
+      "phase": "start",
+      "at": 1796028301900
+    },
+    {
+      "id": 6,
+      "action": "evidence-workbench",
+      "mode": "templates",
+      "view": null,
+      "phase": "finish",
+      "at": 1796028301900,
+      "elapsedMs": 0,
+      "ok": false,
+      "httpStatus": 503,
+      "code": "WORKSPACE_BUSY",
+      "worker": {
+        "maxWorkers": 2,
+        "maxOldGenerationSizeMb": 768,
+        "active": 1,
+        "declaredOldGenerationSizeMb": 384
+      }
+    },
+    {
+      "id": 1,
+      "action": "shortline",
+      "mode": null,
+      "view": null,
+      "phase": "finish",
+      "at": 1796028301928,
+      "elapsedMs": 201,
+      "ok": true,
+      "httpStatus": null,
+      "code": null,
+      "worker": {
+        "maxWorkers": 2,
+        "maxOldGenerationSizeMb": 768,
+        "active": 0,
+        "declaredOldGenerationSizeMb": 0
+      }
+    },
+    {
+      "id": 7,
+      "action": "evidence-workbench",
+      "mode": "templates",
+      "view": null,
+      "phase": "start",
+      "at": 1796028302051
+    },
+    {
+      "id": 2,
+      "action": "intelligence-research",
+      "mode": null,
+      "view": null,
+      "phase": "finish",
+      "at": 1796028302076,
+      "elapsedMs": 336,
+      "ok": false,
+      "httpStatus": 422,
+      "code": null,
+      "worker": {
+        "maxWorkers": 2,
+        "maxOldGenerationSizeMb": 768,
+        "active": 0,
+        "declaredOldGenerationSizeMb": 0
+      }
+    },
+    {
+      "id": 7,
+      "action": "evidence-workbench",
+      "mode": "templates",
+      "view": null,
+      "phase": "finish",
+      "at": 1796028302161,
+      "elapsedMs": 110,
+      "ok": true,
+      "httpStatus": null,
+      "code": null,
+      "worker": {
+        "maxWorkers": 2,
+        "maxOldGenerationSizeMb": 768,
+        "active": 0,
+        "declaredOldGenerationSizeMb": 0
+      }
+    },
+    {
+      "id": 8,
+      "action": "evidence-workbench",
+      "mode": "templates",
+      "view": null,
+      "phase": "start",
+      "at": 1796028302162
+    },
+    {
+      "id": 8,
+      "action": "evidence-workbench",
+      "mode": "templates",
+      "view": null,
+      "phase": "finish",
+      "at": 1796028302260,
+      "elapsedMs": 98,
+      "ok": true,
+      "httpStatus": null,
+      "code": null,
+      "worker": {
+        "maxWorkers": 2,
+        "maxOldGenerationSizeMb": 768,
+        "active": 0,
+        "declaredOldGenerationSizeMb": 0
+      }
+    }
+  ]
+}

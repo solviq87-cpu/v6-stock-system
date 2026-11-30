@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-11-30T09:57:38.979099+00:00",
+  "command": "node --test --test-reporter=tap --test-concurrency=2 tests/assistant-*-producer.test.js tests/assistant-legacy-digest-routing.test.js tests/assistant-outcomes-report-consumer.test.js tests/assistant-web-notices.test.js",
+  "scope": "root final integrated actual producers including P02/P28, original input/services, isolated gateways",
+  "counts": {
+    "tests": 280,
+    "pass": 280,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "sourceFingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
+  "logSha256": "974d7494591a3553995009225c265e9b30b0194f80526f0c3177747597700844",
+  "wholeRegression": false,
+  "realMessagesSent": false
+}

@@ -1,0 +1,465 @@
+✔ original scheduler sends selected legacy review once and retains its private inbox (33.253788ms)
+✔ original scheduler sends selected custom review once and retains its private inbox (24.403554ms)
+✔ original scheduler sends selected ai-research review once and retains its private inbox (18.675993ms)
+✖ original scheduler keeps inbox but cancels ordinary review for master off (21.712128ms)
+✖ original scheduler keeps inbox but cancels ordinary review for research off (19.443957ms)
+✖ original scheduler keeps inbox but cancels ordinary review for holdings-only (18.332469ms)
+✖ original scheduler keeps inbox but cancels ordinary review for watchlist-only (17.895287ms)
+✖ original scheduler keeps inbox but cancels ordinary review for industries-only (24.404411ms)
+✖ original scheduler keeps inbox but cancels ordinary review for important-opportunities (32.641765ms)
+✖ original scheduler keeps inbox but cancels ordinary review for risk-only (29.012925ms)
+✖ original scheduler keeps inbox but cancels ordinary review for market-summary (24.306553ms)
+✖ disabled review preserves independent original factor risk and its retry types (32.675669ms)
+✖ successful actual config save revokes only review immediately across off/on before second device (32.772041ms)
+✔ a failed original config CAS cannot revoke an otherwise eligible ordinary notice (18.112479ms)
+✖ configured persisted review retry cannot revive across off/on between completed ticks (30.533189ms)
+✖ same global configuration revision conservatively cancels configured old retries after other saves (28.007422ms)
+✔ never-configured legacy retry survives unrelated original configuration saves (26.155452ms)
+✔ old pending without revision preserves only never-configured legacy behavior (17.269594ms)
+✖ old pending without revision preserves only risk after assistant configuration (17.460177ms)
+✖ review canceled during unknown gateway response is not retained as an ordinary retry; risk remains (21.908185ms)
+✖ original watcher permanently revokes review after throw while primary remains (340.486039ms)
+✖ original watcher permanently revokes review after promise while primary remains (338.398495ms)
+✖ original watcher permanently revokes review after removed while primary remains (338.721911ms)
+✖ original watcher permanently revokes review after mode while primary remains (338.151081ms)
+✖ shutdown followed by restart cannot replay an inbox review generated while disabled (13.129012ms)
+✖ final authorized HTTP projection reads current configuration after worker completion (13.566316ms)
+✖ HTTP worker read cannot revive old review across configuration ABA and cannot hide its inbox (13.519711ms)
+✖ configuration read failure mutes only ordinary review in the authenticated inbox (10.194012ms)
+✖ notices read does not return a private inbox after editor authority is withdrawn during worker read (8.734828ms)
+✖ actual workspace worker consumes shared review flag false with isolated original empty transport (399.928322ms)
+✔ actual workspace worker consumes shared review flag true with isolated original empty transport (378.140738ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 7
+ℹ fail 24
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2919.275502
+
+✖ failing tests:
+
+test at tests/assistant-web-notices.test.js:57:139
+✖ original scheduler keeps inbox but cancels ordinary review for master off (21.712128ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:58:64)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:57:139
+✖ original scheduler keeps inbox but cancels ordinary review for research off (19.443957ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:58:64)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:57:139
+✖ original scheduler keeps inbox but cancels ordinary review for holdings-only (18.332469ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:58:64)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:57:139
+✖ original scheduler keeps inbox but cancels ordinary review for watchlist-only (17.895287ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:58:64)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:57:139
+✖ original scheduler keeps inbox but cancels ordinary review for industries-only (24.404411ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:58:64)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:57:139
+✖ original scheduler keeps inbox but cancels ordinary review for important-opportunities (32.641765ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:58:64)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:57:139
+✖ original scheduler keeps inbox but cancels ordinary review for risk-only (29.012925ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:58:64)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:57:139
+✖ original scheduler keeps inbox but cancels ordinary review for market-summary (24.306553ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:58:64)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:61:1
+✖ disabled review preserves independent original factor risk and its retry types (32.675669ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'review',
+      'risk'
+    ]
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:64:40)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'review', 'risk' ],
+    expected: [ 'risk' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:68:1
+✖ successful actual config save revokes only review immediately across off/on before second device (32.772041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:71:24)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:78:1
+✖ configured persisted review retry cannot revive across off/on between completed ticks (30.533189ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:81:24)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:84:1
+✖ same global configuration revision conservatively cancels configured old retries after other saves (28.007422ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:86:24)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:92:38
+✖ old pending without revision preserves only risk after assistant configuration (17.460177ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'review',
+      'risk'
+    ]
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:95:40)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'review', 'risk' ],
+    expected: [ 'risk' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:97:1
+✖ review canceled during unknown gateway response is not retained as an ordinary retry; risk remains (21.908185ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'review',
+      'risk'
+    ]
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:99:70)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'review', 'risk' ],
+    expected: [ 'risk' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:102:58
+✖ original watcher permanently revokes review after throw while primary remains (340.486039ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:111:24)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:102:58
+✖ original watcher permanently revokes review after promise while primary remains (338.398495ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:111:24)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:102:58
+✖ original watcher permanently revokes review after removed while primary remains (338.721911ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:111:24)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:102:58
+✖ original watcher permanently revokes review after mode while primary remains (338.151081ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:111:24)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:113:1
+✖ shutdown followed by restart cannot replay an inbox review generated while disabled (13.129012ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:115:116)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:118:1
+✖ final authorized HTTP projection reads current configuration after worker completion (13.566316ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:121:41)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:124:1
+✖ HTTP worker read cannot revive old review across configuration ABA and cannot hide its inbox (13.519711ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:126:59)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:128:1
+✖ configuration read failure mutes only ordinary review in the authenticated inbox (10.194012ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:130:72)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:132:1
+✖ notices read does not return a private inbox after editor authority is withdrawn during worker read (8.734828ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 403
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:134:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-web-notices.test.js:136:35
+✖ actual workspace worker consumes shared review flag false with isolated original empty transport (399.928322ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-worktree/V6_BO/tests/assistant-web-notices.test.js:143:78)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

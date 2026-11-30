@@ -1,0 +1,574 @@
+TAP version 13
+# Subtest: actual nextplan empty-summary fallback cannot reach private transport after saved master off
+not ok 1 - actual nextplan empty-summary fallback cannot reach private transport after saved master off
+  ---
+  duration_ms: 57.637953
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:52:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   '═══ 🗓️ 次日作战计划 · 2026-11-13 ═══\n' +
+    +     '研究条件场景；价位为生成时输入，适用日现价与成交资格须重新核实。\n' +
+    +     '今日无可操作标的：候选 100 只里没有一只达到 55 分门槛。\n' +
+    +     '宁可空仓，也不凑数。\n' +
+    +     '生成于 2026-11-12 16:00 · 适用于 2026-11-13（候选100只 · K线充足80只 · 缺K线20只）'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      ═══ 🗓️ 次日作战计划 · 2026-11-13 ═══
+      研究条件场景；价位为生成时输入，适用日现价与成交资格须重新核实。
+      今日无可操作标的：候选 100 只里没有一只达到 55 分门槛。
+      宁可空仓，也不凑数。
+      生成于 2026-11-12 16:00 · 适用于 2026-11-13（候选100只 · K线充足80只 · 缺K线20只）
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:53:73)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: actual nextplan empty summary consumes stock category and refuses unproven personal or special modes
+not ok 2 - actual nextplan empty summary consumes stock category and refuses unproven personal or special modes
+  ---
+  duration_ms: 8.002389
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:56:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"enabled":true,"categories":{"stock":false}}
+    + actual - expected
+    
+    + [
+    +   '═══ 🗓️ 次日作战计划 · 2026-11-13 ═══\n' +
+    +     '研究条件场景；价位为生成时输入，适用日现价与成交资格须重新核实。\n' +
+    +     '今日无可操作标的：候选 100 只里没有一只达到 55 分门槛。\n' +
+    +     '宁可空仓，也不凑数。\n' +
+    +     '生成于 2026-11-12 16:00 · 适用于 2026-11-13（候选100只 · K线充足80只 · 缺K线20只）'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      ═══ 🗓️ 次日作战计划 · 2026-11-13 ═══
+      研究条件场景；价位为生成时输入，适用日现价与成交资格须重新核实。
+      今日无可操作标的：候选 100 只里没有一只达到 55 分门槛。
+      宁可空仓，也不凑数。
+      生成于 2026-11-12 16:00 · 适用于 2026-11-13（候选100只 · K线充足80只 · 缺K线20只）
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:59:42)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: actual nextplan custom and unsaved legacy empty summaries keep the original private path
+ok 3 - actual nextplan custom and unsaved legacy empty summaries keep the original private path
+  ---
+  duration_ms: 15.315803
+  type: 'test'
+  ...
+# Subtest: actual queued nextplan summary rechecks changed subscription before private I/O
+not ok 4 - actual queued nextplan summary rechecks changed subscription before private I/O
+  ---
+  duration_ms: 8.210535
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:74:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   '═══ 🗓️ 次日作战计划 · 2026-11-13 ═══\n' +
+    +     '研究条件场景；价位为生成时输入，适用日现价与成交资格须重新核实。\n' +
+    +     '今日无可操作标的：候选 100 只里没有一只达到 55 分门槛。\n' +
+    +     '宁可空仓，也不凑数。\n' +
+    +     '生成于 2026-11-12 16:00 · 适用于 2026-11-13（候选100只 · K线充足80只 · 缺K线20只）'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      ═══ 🗓️ 次日作战计划 · 2026-11-13 ═══
+      研究条件场景；价位为生成时输入，适用日现价与成交资格须重新核实。
+      今日无可操作标的：候选 100 只里没有一只达到 55 分门槛。
+      宁可空仓，也不凑数。
+      生成于 2026-11-12 16:00 · 适用于 2026-11-13（候选100只 · K线充足80只 · 缺K线20只）
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:76:67)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: actual queued nextplan summary rejects replacement or mutation of its original producer snapshot
+not ok 5 - actual queued nextplan summary rejects replacement or mutation of its original producer snapshot
+  ---
+  duration_ms: 7.657766
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:80:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   '═══ 🗓️ 次日作战计划 · 2026-11-13 ═══\n' +
+    +     '研究条件场景；价位为生成时输入，适用日现价与成交资格须重新核实。\n' +
+    +     '今日无可操作标的：候选 100 只里没有一只达到 55 分门槛。\n' +
+    +     '宁可空仓，也不凑数。\n' +
+    +     '生成于 2026-11-12 16:00 · 适用于 2026-11-13（候选100只 · K线充足80只 · 缺K线20只）'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      ═══ 🗓️ 次日作战计划 · 2026-11-13 ═══
+      研究条件场景；价位为生成时输入，适用日现价与成交资格须重新核实。
+      今日无可操作标的：候选 100 只里没有一只达到 55 分门槛。
+      宁可空仓，也不凑数。
+      生成于 2026-11-12 16:00 · 适用于 2026-11-13（候选100只 · K线充足80只 · 缺K线20只）
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:82:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: actual auction empty-summary fallback cannot reach private transport after saved master off
+not ok 6 - actual auction empty-summary fallback cannot reach private transport after saved master off
+  ---
+  duration_ms: 7.650214
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:52:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   '═══ 📯 9:25 竞价异动 · 龙头推断 ═══\n' +
+    +     '板块来源记载领涨（非个股推荐）: 来源观察(000001) —\n' +
+    +     '  板块【银行】主力净流入0.0亿 板内上涨—/—\n' +
+    +     '⚠️ 竞价快照有效样本仅 250 只，内容为空（行情源未刷新出竞价结果）\n' +
+    +     '⏰ 开盘前竞价时段(09:15-09:25)虚拟匹配价选出 · 非盘中追涨（快照 09:20:45）；09:30 开盘后才知能否真涨停，本推送不等同买入建议。'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      ═══ 📯 9:25 竞价异动 · 龙头推断 ═══
+      板块来源记载领涨（非个股推荐）: 来源观察(000001) —
+        板块【银行】主力净流入0.0亿 板内上涨—/—
+      ⚠️ 竞价快照有效样本仅 250 只，内容为空（行情源未刷新出竞价结果）
+      ⏰ 开盘前竞价时段(09:15-09:25)虚拟匹配价选出 · 非盘中追涨（快照 09:20:45）；09:30 开盘后才知能否真涨停，本推送不等同买入建议。
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:53:73)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: actual auction empty summary consumes stock category and refuses unproven personal or special modes
+not ok 7 - actual auction empty summary consumes stock category and refuses unproven personal or special modes
+  ---
+  duration_ms: 7.207504
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:56:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"enabled":true,"categories":{"stock":false}}
+    + actual - expected
+    
+    + [
+    +   '═══ 📯 9:25 竞价异动 · 龙头推断 ═══\n' +
+    +     '板块来源记载领涨（非个股推荐）: 来源观察(000001) —\n' +
+    +     '  板块【银行】主力净流入0.0亿 板内上涨—/—\n' +
+    +     '⚠️ 竞价快照有效样本仅 250 只，内容为空（行情源未刷新出竞价结果）\n' +
+    +     '⏰ 开盘前竞价时段(09:15-09:25)虚拟匹配价选出 · 非盘中追涨（快照 09:20:45）；09:30 开盘后才知能否真涨停，本推送不等同买入建议。'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      ═══ 📯 9:25 竞价异动 · 龙头推断 ═══
+      板块来源记载领涨（非个股推荐）: 来源观察(000001) —
+        板块【银行】主力净流入0.0亿 板内上涨—/—
+      ⚠️ 竞价快照有效样本仅 250 只，内容为空（行情源未刷新出竞价结果）
+      ⏰ 开盘前竞价时段(09:15-09:25)虚拟匹配价选出 · 非盘中追涨（快照 09:20:45）；09:30 开盘后才知能否真涨停，本推送不等同买入建议。
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:59:42)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: actual auction custom and unsaved legacy empty summaries keep the original private path
+ok 8 - actual auction custom and unsaved legacy empty summaries keep the original private path
+  ---
+  duration_ms: 13.289286
+  type: 'test'
+  ...
+# Subtest: actual queued auction summary rechecks changed subscription before private I/O
+not ok 9 - actual queued auction summary rechecks changed subscription before private I/O
+  ---
+  duration_ms: 8.287038
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:74:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   '═══ 📯 9:25 竞价异动 · 龙头推断 ═══\n' +
+    +     '板块来源记载领涨（非个股推荐）: 来源观察(000001) —\n' +
+    +     '  板块【银行】主力净流入0.0亿 板内上涨—/—\n' +
+    +     '⚠️ 竞价快照有效样本仅 250 只，内容为空（行情源未刷新出竞价结果）\n' +
+    +     '⏰ 开盘前竞价时段(09:15-09:25)虚拟匹配价选出 · 非盘中追涨（快照 09:20:45）；09:30 开盘后才知能否真涨停，本推送不等同买入建议。'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      ═══ 📯 9:25 竞价异动 · 龙头推断 ═══
+      板块来源记载领涨（非个股推荐）: 来源观察(000001) —
+        板块【银行】主力净流入0.0亿 板内上涨—/—
+      ⚠️ 竞价快照有效样本仅 250 只，内容为空（行情源未刷新出竞价结果）
+      ⏰ 开盘前竞价时段(09:15-09:25)虚拟匹配价选出 · 非盘中追涨（快照 09:20:45）；09:30 开盘后才知能否真涨停，本推送不等同买入建议。
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:76:67)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: actual queued auction summary rejects replacement or mutation of its original producer snapshot
+not ok 10 - actual queued auction summary rejects replacement or mutation of its original producer snapshot
+  ---
+  duration_ms: 8.114515
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:80:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   '═══ 📯 9:25 竞价异动 · 龙头推断 ═══\n' +
+    +     '板块来源记载领涨（非个股推荐）: 来源观察(000001) —\n' +
+    +     '  板块【银行】主力净流入0.0亿 板内上涨—/—\n' +
+    +     '⚠️ 竞价快照有效样本仅 250 只，内容为空（行情源未刷新出竞价结果）\n' +
+    +     '⏰ 开盘前竞价时段(09:15-09:25)虚拟匹配价选出 · 非盘中追涨（快照 09:20:45）；09:30 开盘后才知能否真涨停，本推送不等同买入建议。'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      ═══ 📯 9:25 竞价异动 · 龙头推断 ═══
+      板块来源记载领涨（非个股推荐）: 来源观察(000001) —
+        板块【银行】主力净流入0.0亿 板内上涨—/—
+      ⚠️ 竞价快照有效样本仅 250 只，内容为空（行情源未刷新出竞价结果）
+      ⏰ 开盘前竞价时段(09:15-09:25)虚拟匹配价选出 · 非盘中追涨（快照 09:20:45）；09:30 开盘后才知能否真涨停，本推送不等同买入建议。
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:82:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: actual preview empty-summary fallback cannot reach private transport after saved master off
+not ok 11 - actual preview empty-summary fallback cannot reach private transport after saved master off
+  ---
+  duration_ms: 11.22722
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:52:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   '═══ 📯 竞价预览 · 9:20 不可撤单阶段 ═══\n' +
+    +     '⏱ 比定稿早 5 分钟：这是 9:20 起不可撤单阶段的匹配价快照（9:25 定稿另发完整版）\n' +
+    +     '\n' +
+    +     '板块来源记载领涨（非个股推荐）: 来源观察(000001) —\n' +
+    +     '  板块【银行】主力净流入0.0亿 板内上涨—/—\n' +
+    +     '\n' +
+    +     '有效样本 250 只 · 快照 09:20:45 · 涨停推断见 9:25 定稿\n' +
+    +     '        m += auctionFrontRunNote(au.time);'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      ═══ 📯 竞价预览 · 9:20 不可撤单阶段 ═══
+      ⏱ 比定稿早 5 分钟：这是 9:20 起不可撤单阶段的匹配价快照（9:25 定稿另发完整版）
+      
+      板块来源记载领涨（非个股推荐）: 来源观察(000001) —
+        板块【银行】主力净流入0.0亿 板内上涨—/—
+      
+      有效样本 250 只 · 快照 09:20:45 · 涨停推断见 9:25 定稿
+              m += auctionFrontRunNote(au.time);
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:53:73)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: actual preview empty summary consumes stock category and refuses unproven personal or special modes
+not ok 12 - actual preview empty summary consumes stock category and refuses unproven personal or special modes
+  ---
+  duration_ms: 7.519397
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:56:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"enabled":true,"categories":{"stock":false}}
+    + actual - expected
+    
+    + [
+    +   '═══ 📯 竞价预览 · 9:20 不可撤单阶段 ═══\n' +
+    +     '⏱ 比定稿早 5 分钟：这是 9:20 起不可撤单阶段的匹配价快照（9:25 定稿另发完整版）\n' +
+    +     '\n' +
+    +     '板块来源记载领涨（非个股推荐）: 来源观察(000001) —\n' +
+    +     '  板块【银行】主力净流入0.0亿 板内上涨—/—\n' +
+    +     '\n' +
+    +     '有效样本 250 只 · 快照 09:20:45 · 涨停推断见 9:25 定稿\n' +
+    +     '        m += auctionFrontRunNote(au.time);'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      ═══ 📯 竞价预览 · 9:20 不可撤单阶段 ═══
+      ⏱ 比定稿早 5 分钟：这是 9:20 起不可撤单阶段的匹配价快照（9:25 定稿另发完整版）
+      
+      板块来源记载领涨（非个股推荐）: 来源观察(000001) —
+        板块【银行】主力净流入0.0亿 板内上涨—/—
+      
+      有效样本 250 只 · 快照 09:20:45 · 涨停推断见 9:25 定稿
+              m += auctionFrontRunNote(au.time);
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:59:42)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: actual preview custom and unsaved legacy empty summaries keep the original private path
+ok 13 - actual preview custom and unsaved legacy empty summaries keep the original private path
+  ---
+  duration_ms: 12.819413
+  type: 'test'
+  ...
+# Subtest: actual queued preview summary rechecks changed subscription before private I/O
+not ok 14 - actual queued preview summary rechecks changed subscription before private I/O
+  ---
+  duration_ms: 8.21631
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:74:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   '═══ 📯 竞价预览 · 9:20 不可撤单阶段 ═══\n' +
+    +     '⏱ 比定稿早 5 分钟：这是 9:20 起不可撤单阶段的匹配价快照（9:25 定稿另发完整版）\n' +
+    +     '\n' +
+    +     '板块来源记载领涨（非个股推荐）: 来源观察(000001) —\n' +
+    +     '  板块【银行】主力净流入0.0亿 板内上涨—/—\n' +
+    +     '\n' +
+    +     '有效样本 250 只 · 快照 09:20:45 · 涨停推断见 9:25 定稿\n' +
+    +     '        m += auctionFrontRunNote(au.time);'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      ═══ 📯 竞价预览 · 9:20 不可撤单阶段 ═══
+      ⏱ 比定稿早 5 分钟：这是 9:20 起不可撤单阶段的匹配价快照（9:25 定稿另发完整版）
+      
+      板块来源记载领涨（非个股推荐）: 来源观察(000001) —
+        板块【银行】主力净流入0.0亿 板内上涨—/—
+      
+      有效样本 250 只 · 快照 09:20:45 · 涨停推断见 9:25 定稿
+              m += auctionFrontRunNote(au.time);
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:76:67)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: actual queued preview summary rejects replacement or mutation of its original producer snapshot
+not ok 15 - actual queued preview summary rejects replacement or mutation of its original producer snapshot
+  ---
+  duration_ms: 7.585028
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:80:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   '═══ 📯 竞价预览 · 9:20 不可撤单阶段 ═══\n' +
+    +     '⏱ 比定稿早 5 分钟：这是 9:20 起不可撤单阶段的匹配价快照（9:25 定稿另发完整版）\n' +
+    +     '\n' +
+    +     '板块来源记载领涨（非个股推荐）: 来源观察(000001) —\n' +
+    +     '  板块【银行】主力净流入0.0亿 板内上涨—/—\n' +
+    +     '\n' +
+    +     '有效样本 250 只 · 快照 09:20:45 · 涨停推断见 9:25 定稿\n' +
+    +     '        m += auctionFrontRunNote(au.time);'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      ═══ 📯 竞价预览 · 9:20 不可撤单阶段 ═══
+      ⏱ 比定稿早 5 分钟：这是 9:20 起不可撤单阶段的匹配价快照（9:25 定稿另发完整版）
+      
+      板块来源记载领涨（非个股推荐）: 来源观察(000001) —
+        板块【银行】主力净流入0.0亿 板内上涨—/—
+      
+      有效样本 250 只 · 快照 09:20:45 · 涨停推断见 9:25 定稿
+              m += auctionFrontRunNote(au.time);
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:82:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: next-plan and auction options bind saved status before pushAll, not only when dequeued
+not ok 16 - next-plan and auction options bind saved status before pushAll, not only when dequeued
+  ---
+  duration_ms: 9.303219
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:86:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   '═══ 🗓️ 次日作战计划 · 2026-11-13 ═══\n' +
+    +     '研究条件场景；价位为生成时输入，适用日现价与成交资格须重新核实。\n' +
+    +     '今日无可操作标的：候选 100 只里没有一只达到 55 分门槛。\n' +
+    +     '宁可空仓，也不凑数。\n' +
+    +     '生成于 2026-11-12 16:00 · 适用于 2026-11-13（候选100只 · K线充足80只 · 缺K线20只）'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      ═══ 🗓️ 次日作战计划 · 2026-11-13 ═══
+      研究条件场景；价位为生成时输入，适用日现价与成交资格须重新核实。
+      今日无可操作标的：候选 100 只里没有一只达到 55 分门槛。
+      宁可空仓，也不凑数。
+      生成于 2026-11-12 16:00 · 适用于 2026-11-13（候选100只 · K线充足80只 · 缺K线20只）
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:89:58)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: auction source-record sector content consumes its real sector category without inventing stock quotes
+not ok 17 - auction source-record sector content consumes its real sector category without inventing stock quotes
+  ---
+  duration_ms: 6.847372
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:93:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   '═══ 📯 9:25 竞价异动 · 龙头推断 ═══\n' +
+    +     '板块来源记载领涨（非个股推荐）: 来源观察(000001) —\n' +
+    +     '  板块【银行】主力净流入0.0亿 板内上涨—/—\n' +
+    +     '⚠️ 竞价快照有效样本仅 250 只，内容为空（行情源未刷新出竞价结果）\n' +
+    +     '⏰ 开盘前竞价时段(09:15-09:25)虚拟匹配价选出 · 非盘中追涨（快照 09:20:45）；09:30 开盘后才知能否真涨停，本推送不等同买入建议。'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: |-
+      ═══ 📯 9:25 竞价异动 · 龙头推断 ═══
+      板块来源记载领涨（非个股推荐）: 来源观察(000001) —
+        板块【银行】主力净流入0.0亿 板内上涨—/—
+      ⚠️ 竞价快照有效样本仅 250 只，内容为空（行情源未刷新出竞价结果）
+      ⏰ 开盘前竞价时段(09:15-09:25)虚拟匹配价选出 · 非盘中追涨（快照 09:20:45）；09:30 开盘后才知能否真涨停，本推送不等同买入建议。
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/outcome-consumer-worktree/V6_BO/tests/assistant-stock-summary-producer.test.js:95:98)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: an unchanged original auction source record does not acquire a fabricated fifteen-second quote expiry
+ok 18 - an unchanged original auction source record does not acquire a fabricated fifteen-second quote expiry
+  ---
+  duration_ms: 7.595419
+  type: 'test'
+  ...
+# Subtest: existing nonempty recommendation and news branches still use their original evidence
+ok 19 - existing nonempty recommendation and news branches still use their original evidence
+  ---
+  duration_ms: 17.851391
+  type: 'test'
+  ...
+# Subtest: preview preserves its original window and an unknown private result keeps the daily lock and quota
+ok 20 - preview preserves its original window and an unknown private result keeps the daily lock and quota
+  ---
+  duration_ms: 10.376029
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 6
+# fail 14
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 430.674913

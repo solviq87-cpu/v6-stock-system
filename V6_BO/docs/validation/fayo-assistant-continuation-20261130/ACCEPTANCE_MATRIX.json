@@ -5,7 +5,7 @@
   "timeZone": "Asia/Shanghai",
   "scope": "第二份工程续接；第一份规则定义由规则专项负责，总管统一合并、部署与验收。保留原36项，不增加任务。",
   "baseline": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
-  "continuationParent": "d86d0c091960d4dcdcd569e5b60ad85913833a94",
+  "continuationParent": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
   "originalMatrix": {
     "path": "V6_BO/docs/validation/fayo-assistant-recovery-20261130/ACCEPTANCE_MATRIX.json",
     "sha256": "20bf01f11839be9c2decea407e690e32a9d26b3f2f6802cbb954b2acae1a0b8f",
@@ -17,8 +17,8 @@
       "sha": null,
       "nativeRegression": {
         "status": "passed-current-local-frozen-source",
-        "tests": 10064,
-        "passed": 10060,
+        "tests": 10275,
+        "passed": 10271,
         "failed": 0,
         "skipped": 4,
         "cancelled": 0,
@@ -32,21 +32,16 @@
       },
       "remoteWorkflowRuns": [],
       "browser": {
-        "status": "pending-current-four-producer-candidate",
-        "previousCandidate": "28abdbbc67ba9909dab8ef5317f8ad2eac3d41f2",
-        "previousCompleteWorkflows": "PR and push success",
-        "previousNative": {
-          "passed": 9961,
-          "failed": 0,
-          "skipped": 0
-        },
-        "previousEvidence": "REMOTE_FOURTH_RUN.json",
+        "status": "pending-current-containing-commit",
+        "previousCandidate": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+        "previousCompleteWorkflows": "both failed at shared-template busy",
+        "previousEvidence": "REMOTE_FIFTH_RUN.json",
         "repairEvidence": [
-          "PRODUCER_PATHS.md"
+          "completion-round/browser/home-read-synchronization-review.json"
         ]
       },
-      "identity": "containing commit / exact PR head; current-source.json.gz binds the runtime and tests",
-      "sourceFingerprint": "8e4a506d0a1b3c2002cab0ea6de400cf1e941b194a69a902ec5c5097999a86d8",
+      "identity": "containing commit / exact PR head; frozen non-document source manifest",
+      "sourceFingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
       "priorNativeSourceFingerprint": "860506faf7e1a203fec867e924883d443b9fd669892bd6af95d86e18d5d59c18"
     },
     "historicalOnly": {
@@ -323,6 +318,13 @@
         "V6_BO/tests/investment-assistant-ui.test.js",
         "V6_BO/docs/validation/fayo-assistant-continuation-20261130/producer-functional-round/paper/ui-labels.tap"
       ]
+    },
+    "completionRound": {
+      "scope": "本轮原生产者、严格统计生成与浏览器前置同步；所有阶段和限制独立记录。",
+      "paths": [
+        "V6_BO/docs/validation/fayo-assistant-continuation-20261130/COMPLETION_ROUND.md",
+        "V6_BO/docs/validation/fayo-assistant-continuation-20261130/VALIDATION.json"
+      ]
     }
   },
   "items": [
@@ -438,11 +440,12 @@
       "name": "板块重要变化",
       "engineering": {
         "status": "partial",
-        "established": "原板块资料保留，展示区分资金估算与成交代理。",
-        "pending": "重要变化的真实事实链及统一消息接线待验。",
+        "established": "原板块资料保留，展示区分资金估算与成交代理。 本轮P04无候选板块观察绑定原factEvidence及首次观察时点，按实际sector范围复核保存偏好与原10分钟窗口；修复板块观察/板块暴动两种原标题跨重启去重遗漏。P05封板事实绑定实际原池记录、选中行和全池计数，不提升为当前报价或机会批准。",
+        "pending": "正式重要性与独立来源批准、统一消息历史及实际生产事件链仍待。",
         "evidenceRefs": [
           "message",
-          "recovery"
+          "recovery",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -492,15 +495,16 @@
       "name": "原判断失效提醒",
       "engineering": {
         "status": "partial",
-        "established": "P12实际refreshNews固定正文入选的原新闻版本，入队和每次发送复核修订/撤回；P03复查当前设置/名单；P07原成交通知绑定账户代次与原事件，账户重置或原事件变化阻断旧通知。共用股票入口在原回调后再次复核同一原报价/新闻，回调造成的失效也阻断。",
-        "pending": "全类原判断失效、更正与恢复消息链仍待；本轮只是阻断不再成立的原消息。",
+        "established": "P12实际refreshNews固定正文入选的原新闻版本，入队和每次发送复核修订/撤回；P03复查当前设置/名单；P07原成交通知绑定账户代次与原事件，账户重置或原事件变化阻断旧通知。共用股票入口在原回调后再次复核同一原报价/新闻，回调造成的失效也阻断。 本轮学习/回验/复盘/摘要复查原正文来源；新闻汇总绑定全部计数与频次贡献、当期持仓风险和原账户代次。浏览器普通复盘在保存关闭后撤销旧普通发送许可，风险告警保留。",
+        "pending": "本轮阻断失效旧正文，全类独立更正/解除/恢复事件及真实规则联调仍待。",
         "evidenceRefs": [
           "runtime",
           "ledger",
           "producerIntraday",
           "producerNews",
           "producerPaper",
-          "producerStock"
+          "producerStock",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -522,8 +526,8 @@
       "name": "低价值信息拦截",
       "engineering": {
         "status": "partial",
-        "established": "原机会分级与低置信度关闭保留；P03/P12/P07实际消费保存的分类和模式，缺真实一级机会依据不放行important-opportunities，不改消息类型绕过模式。共用股票三类原结构化路径的同类限制已通过最终282/282定向关联及独立组合2/2。",
-        "pending": "正式规则目录的完整低价值判断及全生产者覆盖未完成。",
+        "established": "原机会分级与低置信度关闭保留；P03/P12/P07实际消费保存的分类和模式，缺真实一级机会依据不放行important-opportunities，不改消息类型绕过模式。共用股票三类原结构化路径的同类限制已通过最终282/282定向关联及独立组合2/2。 本轮继续覆盖P02洗盘普通观察、P04无候选板块、P05封板、P08研究、P11旧摘要、P13四条复盘、P14/P15空结果摘要、P17新闻汇总及P28普通WebPush。各路径按实际内容范围收窄，不按标题生成一级机会或风险批准。",
+        "pending": "正式规则目录的完整低价值判断、全生产者可信准入和现场验证仍待。",
         "evidenceRefs": [
           "message",
           "preferences",
@@ -531,7 +535,8 @@
           "producerIntraday",
           "producerNews",
           "producerPaper",
-          "producerStock"
+          "producerStock",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -553,15 +558,16 @@
       "name": "不真实信息拦截",
       "engineering": {
         "status": "partial",
-        "established": "缺来源、缺时点和伪造证据仍不产生有效机会；P03不可变封存原行、P12重查原journal入选版本、P07重查原账户已提交成交。来源完整性检查不等于独立来源审核批准。共用股票复用冻结的原已验证行，不以当前查找或偏好补足缺失的原行业、机会等级或审核。",
-        "pending": "真实源审查、可信解析器和全部生产者的正式证据接入仍待。",
+        "established": "缺来源、缺时点和伪造证据仍不产生有效机会；P03不可变封存原行、P12重查原journal入选版本、P07重查原账户已提交成交。来源完整性检查不等于独立来源审核批准。共用股票复用冻结的原已验证行，不以当前查找或偏好补足缺失的原行业、机会等级或审核。 封板与板块观察保留原事实行；历史汇总使用原新闻证据判定，当前持仓风险使用原当前新闻判定。统计reader拒绝旧非规范summary，仅从原严格样本重算；没有把网关或描述性涨跌当独立真实性/收益认证。",
+        "pending": "本条正文绑定的正式source-review、strategy-review、risk-review等可信事实合同仍待，不由本轮局部保护补成通过。",
         "evidenceRefs": [
           "message",
           "catalog",
           "producerIntraday",
           "producerNews",
           "producerPaper",
-          "producerStock"
+          "producerStock",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -583,8 +589,8 @@
       "name": "过期行情拦截",
       "engineering": {
         "status": "partial",
-        "established": "原15秒报价、摘要/验证码期限和等待后复核保留；P03沿用原报价/新闻否决，P12检查原新闻时点，P07显示原成交时间且不以发送时间续期。共用股票在原回调后重用同一报价/新闻复查；两个时序反例修前0/2，修后纳入282/282，独立组合2/2。",
-        "pending": "批准timingPolicies与全类消息原期限仍待；新候选精确全量和现场另验。",
+        "established": "原15秒报价、摘要/验证码期限和等待后复核保留；P03沿用原报价/新闻否决，P12检查原新闻时点，P07显示原成交时间且不以发送时间续期。共用股票在原回调后重用同一报价/新闻复查；两个时序反例修前0/2，修后纳入282/282，独立组合2/2。 板块和持仓观察保留原窗口，复盘按原报告日期与收盘窗口，竞价空结果保持原阶段；历史新闻不套新三日TTL，当前持仓新闻仍沿原时效。原收盘时点到达且原接收记录已可知后才使用成熟结果，保留原首次可知时间，不用当前读取时钟补历史。",
+        "pending": "第一份正式批准timingPolicies及所有真实事件用途的期限联调仍待；本轮没有自定批准TTL。",
         "evidenceRefs": [
           "message",
           "runtime",
@@ -594,7 +600,8 @@
           "producerIntraday",
           "producerNews",
           "producerPaper",
-          "producerStock"
+          "producerStock",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -616,15 +623,16 @@
       "name": "数据冲突拦截",
       "engineering": {
         "status": "partial",
-        "established": "原价格、来源、时点冲突与台账身份/序号矛盾保护保留；P12正文绑定实际入选新闻版本，P07对账户代次和原成交完整引用复核，修订、删除或重置后阻断旧通知。共用股票保持原行与正文范围绑定，原回调后的新闻变更仍由同一原门禁否决。",
-        "pending": "全类真实来源冲突及全部生产者覆盖待验。",
+        "established": "原价格、来源、时点冲突与台账身份/序号矛盾保护保留；P12正文绑定实际入选新闻版本，P07对账户代次和原成交完整引用复核，修订、删除或重置后阻断旧通知。共用股票保持原行与正文范围绑定，原回调后的新闻变更仍由同一原门禁否决。 复盘绑定原review、使用的池/学习数据；新闻摘要复核真实贡献行、原归档计数、账户代次及正文投影。原writer锁、样本格式与同文件读取检查阻止冲突或不完整统计进入摘要。",
+        "pending": "全类真实来源冲突、正式审核绑定及全部原生产者覆盖仍待。",
         "evidenceRefs": [
           "message",
           "ledger",
           "catalog",
           "producerNews",
           "producerPaper",
-          "producerStock"
+          "producerStock",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -646,8 +654,8 @@
       "name": "重复消息去重",
       "engineering": {
         "status": "validated-component",
-        "established": "五报告跨日捕获已接原pushgov写者，原关联83/83保留；P03实际组合证明撤权释放原未出网占位、未知结果仍保留，强信号替换不丢已保存设置约束；P12/P07复用原去重与合并，不增加未知重放。独立共用股票公共unknown反例证明一次网关、无重试，消息额度及原股票/模块占位均保留。",
-        "pending": "更早历史未知；本轮封存为进程内，不新增持久账本，全部生产者完整归属历史和H01仍待。",
+        "established": "五报告跨日捕获已接原pushgov写者，原关联83/83保留；P03实际组合证明撤权释放原未出网占位、未知结果仍保留，强信号替换不丢已保存设置约束；P12/P07复用原去重与合并，不增加未知重放。独立共用股票公共unknown反例证明一次网关、无重试，消息额度及原股票/模块占位均保留。 修复板块观察原标题日去重遗漏；各新路径保留原日锁与未知占位。浏览器继续沿原空push的独立有界重试合同，不把它混写成飞书unknown不重发的同一协议。",
+        "pending": "完整历史只覆盖已有明确捕获范围；全部原生产者正式归属历史和H01合法queued续接仍待。",
         "evidenceRefs": [
           "ledger",
           "persistence",
@@ -656,7 +664,8 @@
           "producerIntraday",
           "producerNews",
           "producerPaper",
-          "producerStock"
+          "producerStock",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -738,12 +747,13 @@
       "name": "定时推送",
       "engineering": {
         "status": "partial",
-        "established": "原digest调度接入五时段、北京时间和交易日历；原窗口/期限保留。",
-        "pending": "真实规则和定时消息的实际派发未验。",
+        "established": "原digest调度接入五时段、北京时间和交易日历；原窗口/期限保留。 P11显式保存enabled=false不再掉入旧早/午/收盘三报告；旧排队报告见到保存设置后停止。P08沿原定时器调用原writer和原私密队列，通知关闭仍生成原研究档案。P13/P17与空计划/竞价仍用原定时窗口和日锁，无新定时器。",
+        "pending": "五时段统一规则的可信生产输入、H01与实际主实例按时接收仍待。",
         "evidenceRefs": [
           "runtime",
           "preferences",
-          "catalog"
+          "catalog",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -765,14 +775,15 @@
       "name": "盘中事件推送",
       "engineering": {
         "status": "partial",
-        "established": "P03实际enqueueIntraday/enqueueIntradayMsg/flushIntraday已接原tick与池调用，冻结原事实、原占位和trace；保存的monitor/category/mode及当前持仓/自选在合并前和出队生效。最新替换修复专项25/25，历史关联202/202单列。共用pushAll对另外三类原结构化推荐/观察附加同一保存设置限制，最终282/282包含当前P03专项。",
-        "pending": "其余未接入的盘中生产者分支、统一目录可信输入、完整台账和H01仍待；99个具名调用点只是静态清单，不是全部迁移。",
+        "established": "P03实际enqueueIntraday/enqueueIntradayMsg/flushIntraday已接原tick与池调用，冻结原事实、原占位和trace；保存的monitor/category/mode及当前持仓/自选在合并前和出队生效。最新替换修复专项25/25，历史关联202/202单列。共用pushAll对另外三类原结构化推荐/观察附加同一保存设置限制，最终282/282包含当前P03专项。 本轮补齐原无候选板块/封板与持仓洗盘观察、空竞价摘要分支的保存偏好和等待后原事实核对，非空原报价/新闻路径保留。",
+        "pending": "全盘中生产者到正式目录可信输入、完整台账和H01的迁移仍待；99个调用点是历史清单。",
         "evidenceRefs": [
           "runtime",
           "recovery",
           "producerIntraday",
           "producerRound",
-          "producerStock"
+          "producerStock",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -794,12 +805,13 @@
       "name": "非交易日推送",
       "engineering": {
         "status": "partial",
-        "established": "研究模式、休市原时点与未知日历关闭门禁已有工程证据。",
-        "pending": "非交易日真实新闻/公告及消息联调待验。",
+        "established": "研究模式、休市原时点与未知日历关闭门禁已有工程证据。 每日/周末/假期新闻原五个入口共用同一原私密队列守卫；冻结原日期内所有统计贡献，历史摘要保留原证据用途；学习通知消费原非交易日研究偏好。",
+        "pending": "非交易日正式新闻/公告的独立审核及实际发送/接收仍待。",
         "evidenceRefs": [
           "runtime",
           "preferences",
-          "message"
+          "message",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -821,8 +833,8 @@
       "name": "个性化设置",
       "engineering": {
         "status": "partial",
-        "established": "既有八种模式、八类分类和五时段设置保留；P03/P12/P07开始由原实际发送入口消费已保存开关及相应范围。已受保存配置约束的在途消息，在配置消失后不退回旧用户兼容。共用股票核对冻结行和可绑定的实际正文范围；P06 name-only 无法证明全文身份时，在持仓/自选/行业模式整条拒发。保存设置撤销、回调内变更及Promise拒绝已纳入最终282/282，独立组合2/2。",
-        "pending": "全生产者消费、正式个人身份和授权及现场设置变化生效仍待；偏好不能补足规则批准。",
+        "established": "既有八种模式、八类分类和五时段设置保留；P03/P12/P07开始由原实际发送入口消费已保存开关及相应范围。已受保存配置约束的在途消息，在配置消失后不退回旧用户兼容。共用股票核对冻结行和可绑定的实际正文范围；P06 name-only 无法证明全文身份时，在持仓/自选/行业模式整条拒发。保存设置撤销、回调内变更及Promise拒绝已纳入最终282/282，独立组合2/2。 本轮多个原裸摘要分支开始消费保存设置；news=true、portfolio=false可生成并发送纯新闻正文，零账户读取。私密beforeSend提前到页面提醒/观察封存前，同时保留原入队及逐次检查。WebPush普通review与独立risk按原类型分别处理，研究档案不因关闭通知而抹除。",
+        "pending": "本轮只据可证明范围收窄；无完整个人/行业正文身份时拒绝整条，正式规则、全原生产者和现场设置生效仍待。",
         "evidenceRefs": [
           "preferences",
           "runtime",
@@ -830,7 +842,8 @@
           "producerIntraday",
           "producerNews",
           "producerPaper",
-          "producerStock"
+          "producerStock",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -852,8 +865,8 @@
       "name": "公共与私密通道隔离",
       "engineering": {
         "status": "validated-component",
-        "established": "默认私密、失败不转公共、P0授权私密绑定及独立安全队列保留；P03/P12/P07继续使用原私密队列，P07保留编辑者SSE范围。新增偏好守卫不改变风险或验证码用途。共用股票个人模式在公共/邮箱路径拒绝读取私密范围，原回调撤销新闻后两路零发送；有效原助理grant仍由自己的审核链控制。",
-        "pending": "精确候选复验及正式通道收件归属另验。",
+        "established": "默认私密、失败不转公共、P0授权私密绑定及独立安全队列保留；P03/P12/P07继续使用原私密队列，P07保留编辑者SSE范围。新增偏好守卫不改变风险或验证码用途。共用股票个人模式在公共/邮箱路径拒绝读取私密范围，原回调撤销新闻后两路零发送；有效原助理grant仍由自己的审核链控制。 新接线继续走原私密队列；初始私密守卫拒绝时不再先产生编辑者页面alert。WebPush保留原空payload、同源入口及独立订阅，不转成飞书或公共消息。",
+        "pending": "正式通道及设备归属、实际网关与收件人仍需现场核验。",
         "evidenceRefs": [
           "authority",
           "transport",
@@ -861,7 +874,8 @@
           "producerIntraday",
           "producerNews",
           "producerPaper",
-          "producerStock"
+          "producerStock",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -936,8 +950,8 @@
       "name": "用户手机实际接收消息",
       "engineering": {
         "status": "pending",
-        "established": "界面与日志明确receiverConfirmed:false，网关接受显示为接收未确认。",
-        "pending": "没有真实设备接收证据，未实现可虚构的确认状态。",
+        "established": "用户明确确认现有手机可以收到；本轮已获一条私密测试授权，尚未发送对应新测试。",
+        "pending": "缺当前完整Node软件入口与授权管理会话，无法取得本次关联的网关及设备回执。",
         "evidenceRefs": [
           "ui",
           "ledger"
@@ -1042,8 +1056,8 @@
       "name": "双端设置同步",
       "engineering": {
         "status": "partial",
-        "established": "两个已登录HTTP客户端共享原配置的CAS/冲突/读回证据保留；本轮P03/P12/P07及共用结构化股票入口消费同一后台保存值并在等待后重读。四处标签改名不改变配置字段。",
-        "pending": "当前精确候选完整双端浏览器及真实设备同步仍待；不移用前检查点结果。",
+        "established": "两个已登录HTTP客户端共享原配置的CAS/冲突/读回证据保留；本轮P03/P12/P07及共用结构化股票入口消费同一后台保存值并在等待后重读。四处标签改名不改变配置字段。 本轮新接线使用同一原配置正本；WebPush普通许可由原配置提交同步撤销，其他原生产者在实际发送前重读保存值。",
+        "pending": "当前精确提交的完整双端浏览器与用户实际设备同步另验；后台组件通过不代表真机收到。",
         "evidenceRefs": [
           "preferences",
           "ui",
@@ -1052,7 +1066,8 @@
           "producerNews",
           "producerPaper",
           "producerLabels",
-          "producerStock"
+          "producerStock",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -1104,8 +1119,8 @@
       "name": "发送失败及未知结果处理",
       "engineering": {
         "status": "validated-component",
-        "established": "旧日合法迟到回执归档且不覆盖今日索引的2个午夜反例保留；本轮生产者沿用原回执处理，确定未出网才释放原占位，未知结果不由偏好层重新解释为失败或自动重发。共用股票初始偏好拒绝只退原undo/modDay；独立公共unknown反例保持额度1、原句柄不退。",
-        "pending": "全部producer回执迁移及真实断网现场仍待。",
+        "established": "旧日合法迟到回执归档且不覆盖今日索引的2个午夜反例保留；本轮生产者沿用原回执处理，确定未出网才释放原占位，未知结果不由偏好层重新解释为失败或自动重发。共用股票初始偏好拒绝只退原undo/modDay；独立公共unknown反例保持额度1、原句柄不退。 新增实际路径保留原私密unknown不释放/不重试；原WebPush单独保留有界重试及unknown网关状态。初始守卫拒绝在页面alert之前返回原未发送状态；统计writer失败保全旧档并按原输入变化再试。",
+        "pending": "完整生产者回执统一迁移及真实网络故障场景仍待。",
         "evidenceRefs": [
           "transport",
           "ledger",
@@ -1114,7 +1129,8 @@
           "producerIntraday",
           "producerNews",
           "producerPaper",
-          "producerStock"
+          "producerStock",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -1136,15 +1152,16 @@
       "name": "后台重启恢复",
       "engineering": {
         "status": "partial",
-        "established": "五报告跨日在原写者、真实临时文件与新Node进程读回通过，unknown/accepted保留，相关83/83；本轮P03/P12/P07及共用股票的原事实封存仅进程内，不声称重启自动恢复或补发。",
-        "pending": "正式容器/私有卷/唯一实例待验；一致旧快照回退不能由内部摘要认证。",
+        "established": "五报告跨日在原写者、真实临时文件与新Node进程读回通过，unknown/accepted保留，相关83/83；本轮P03/P12/P07及共用股票的原事实封存仅进程内，不声称重启自动恢复或补发。 本轮严格统计仅通过原writer的锁、fsync与原子替换持久化；板块旧标题去重补核。新普通通知事实封存仍为进程内，不声称重启后自动恢复发送许可。",
+        "pending": "正式后台/私有卷停启、所有历史连续性和唯一实例待现场验证。",
         "evidenceRefs": [
           "persistence",
           "ledger",
           "authority",
           "capture",
           "producerRound",
-          "producerStock"
+          "producerStock",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -1193,15 +1210,16 @@
       "name": "正常升级后配置保留",
       "engineering": {
         "status": "partial",
-        "established": "旧索引与缺归属记录保留，history/index失败不抹为空；本轮三生产者及共用股票入口继续使用原配置正本，未新增持久账本或迁移格式，从未保存配置的旧用户兼容单独验证。共用股票已见保存配置后再缺失不能回退旧用户允许。",
-        "pending": "回退先停写保全同版pushgov并核验旧写者兼容，不能删archive或换旧卷；旧代码可能忽略新消费的偏好，须核验实际关闭/范围行为。",
+        "established": "旧索引与缺归属记录保留，history/index失败不抹为空；本轮三生产者及共用股票入口继续使用原配置正本，未新增持久账本或迁移格式，从未保存配置的旧用户兼容单独验证。共用股票已见保存配置后再缺失不能回退旧用户允许。 新接线继续区分从未保存与在途已见保存配置；关闭通知不清空研究档案/设备记录。原严格结果文件格式与writer不另建；旧不可信派生summary保留文件但不再用于消息结论。",
+        "pending": "正式升级与回退须保全私有配置、全部账本和pushgov archive/index；旧版本可能忽略新增消费的偏好，需验证实际行为。",
         "evidenceRefs": [
           "persistence",
           "recovery",
           "catalog",
           "capture",
           "producerRound",
-          "producerStock"
+          "producerStock",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -1249,12 +1267,13 @@
       "id": "33",
       "name": "历史推送效果统计",
       "engineering": {
-        "status": "pending",
-        "established": "保留旧研究与消息元数据，不把网关接受或已读当收益标签。",
-        "pending": "缺成熟样本，未认证历史胜率、净收益或策略晋级。",
+        "status": "partial",
+        "established": "原pushOutcomesReport定时路径已调用同一严格writer，从原pushlog与已有K线缓存生成并保全规范样本；reader校验原文件及锁并重算当日和最近30个实际观察日。无成熟样本不写空有效档，输入变化后可恢复；关闭通知不阻止档案生成。仅描述收盘相对前收变化，覆盖/真实设备接收/推送后收益/净收益及策略效果均不据此认证。",
+        "pending": "真实生产历史覆盖、完整归属与成熟样本连续性、实际消息后的统计效应及现场签收仍待。",
         "evidenceRefs": [
           "recovery",
-          "ledger"
+          "ledger",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -1276,8 +1295,8 @@
       "name": "敏感信息保护",
       "engineering": {
         "status": "validated-component",
-        "established": "原配置脱敏、日志白名单及安全队列隔离保留；P03/P12/P07沿原私密通道，P07编辑者SSE不扩大。完整正文及原事实封存为内存消费，未新增公开账本或泄露凭据。共用股票仅在原结构化推荐/观察类型收窄偏好，个人模式不向公共/邮箱路径读取私密持仓；原风险/安全用途和grant审核链保留。",
-        "pending": "正式配置、日志、通道归属和精确候选保护另验。",
+        "established": "原配置脱敏、日志白名单及安全队列隔离保留；P03/P12/P07沿原私密通道，P07编辑者SSE不扩大。完整正文及原事实封存为内存消费，未新增公开账本或泄露凭据。共用股票仅在原结构化推荐/观察类型收窄偏好，个人模式不向公共/邮箱路径读取私密持仓；原风险/安全用途和grant审核链保留。 纯新闻配置不会读取或带出账户；共用私密守卫先于编辑者SSE和观察封存。浏览器原风险与普通通知区分，仍发送空payload，私有研究内容不出现在推送载荷。",
+        "pending": "正式私有配置、实际日志/通道及设备权限仍需现场验证。",
         "evidenceRefs": [
           "security",
           "ledger",
@@ -1287,7 +1306,8 @@
           "producerIntraday",
           "producerNews",
           "producerPaper",
-          "producerStock"
+          "producerStock",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -1309,15 +1329,16 @@
       "name": "双端完整 UI 及业务联动",
       "engineering": {
         "status": "pending-exact-candidate",
-        "established": "前检查点28ab六个原工作流已通过，仅为历史；本轮共享电脑/手机组件4处标签改名，组件13/13，原保存字段不变，P03/P12/P07及共用结构化股票入口实际读取设置。",
-        "pending": "本轮精确SHA完整CI/UI与真机现场仍待；组件或旧检查点不能替代当前版本。",
+        "established": "ef7双套完整UI失败已保存原日志；仅修复其中首页三条既有后台读取与模板检查的先后同步，保留原5秒总预算、模板3次150ms及原断言，其他46个脚本与8个工作流保持。新接线已由原发送路径消费共享设置。",
+        "pending": "当前精确提交的完整47脚本双套回执及真实双端现场待验；旧候选绿灯不能挪用。",
         "evidenceRefs": [
           "ui",
           "kline",
           "preferences",
           "producerLabels",
           "producerRound",
-          "producerStock"
+          "producerStock",
+          "completionRound"
         ]
       },
       "rulesIntegration": {
@@ -1339,8 +1360,8 @@
       "name": "全量回归测试",
       "engineering": {
         "status": "pending-exact-candidate",
-        "established": "本轮冻结全量10064项：10060通过、0失败、0取消、4条件跳过，前后源码指纹一致；首次10064项中1个旧VM夹具缺依赖失败已留档，补真实依赖后45/45，完整重验见VALIDATION。",
-        "pending": "本轮精确SHA原完整CI/UI待远端回执；现场及真实规则接入仍分别待验。",
+        "established": "本轮冻结全量10275项：10271通过、0失败、0取消、4条件跳过；源码指纹前后相同，静态、完整后台正常与禁网启动通过。父ef7两套原生各10064/10064，仅作历史。",
+        "pending": "本轮精确提交原CI及完整双端UI待远端回执；正式规则接入、生产及现场另验。",
         "evidenceRefs": [
           "recovery",
           "ledger",

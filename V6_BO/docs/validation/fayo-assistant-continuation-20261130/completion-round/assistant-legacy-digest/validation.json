@@ -1,0 +1,49 @@
+{
+  "parent": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+  "originalScope": "P11 original three-report digest scheduler, pushDigest, original pushAll and private queue",
+  "beforeServerSha256": "94a7ddc50f279e45a7a863629ba2d860a04fd70bfbe528b804b307fb8761f2c6",
+  "beforeRootContains": "Already integrated P04 only; P11 entry/scheduler byte-identical to ef7cc414.",
+  "runtimeFiles": [
+    "V6_BO/server.js"
+  ],
+  "newTest": "V6_BO/tests/assistant-legacy-digest-routing.test.js",
+  "counts": {
+    "before-first-quota-expectation.tap": {
+      "tests": 10,
+      "pass": 2,
+      "fail": 8,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "before.tap": {
+      "tests": 10,
+      "pass": 3,
+      "fail": 7,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "after-related.tap": {
+      "tests": 101,
+      "pass": 101,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "afterCommand": "node --test --test-reporter=tap tests/assistant-legacy-digest-routing.test.js tests/investment-assistant-preferences.test.js tests/investment-assistant-settings.test.js tests/investment-assistant-runtime.test.js tests/investment-assistant-runtime.recovered-subset.test.js tests/assistant-message-quota-persistence.test.js",
+  "preserved": "Original message builder, three times, shared timer, private queue, original legacy force semantics, same-day marker and unknown receipt behavior.",
+  "change": "Saved enabled=false no longer falls back to legacy reports. Saved enabled=true retains the existing new runtime. Old queued reports are cancelled after saved config appears or digestSilent is enabled.",
+  "initialFixtureCorrection": "Before runtime edits, corrected only the new control assertion: original legacy force=true consumes zero ordinary quota. Initial 2/10 log retained; corrected original baseline 3/10, final related result separately recorded. No original test/assertion was modified.",
+  "sourceHashes": {
+    "V6_BO/server.js": "1b0a31453a85a1b57eda0daf87da8a62400b5e4b7350e36ea58678e122b90f9a",
+    "V6_BO/tests/assistant-legacy-digest-routing.test.js": "915b3b882969619236605e35adff723ecf5d17ba81eb8398697e5501ef669550"
+  },
+  "limitations": [
+    "No first-task approval or H01 change.",
+    "No whole producer migration, production, gateway or device certification.",
+    "Schedule ownership distinguishes saved configuration from the original unsaved legacy mode; it does not create a second timer or report."
+  ]
+}

@@ -1,0 +1,189 @@
+TAP version 13
+# Subtest: the actual existing minute scheduler retains three legacy reports only for an unsaved user
+ok 1 - the actual existing minute scheduler retains three legacy reports only for an unsaved user
+  ---
+  duration_ms: 53.330945
+  type: 'test'
+  ...
+# Subtest: a saved disabled assistant does not fall back to the old three-report scheduler
+not ok 2 - a saved disabled assistant does not fall back to the old three-report scheduler
+  ---
+  duration_ms: 8.644686
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:63:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    3 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 3
+  operator: 'strictEqual'
+  stack: |-
+    noSend (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:55:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:66:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a saved enabled assistant continues to own the single original scheduler
+ok 3 - a saved enabled assistant continues to own the single original scheduler
+  ---
+  duration_ms: 7.093209
+  type: 'test'
+  ...
+# Subtest: the original direct digest entry cannot bypass a saved shutdown or an assistant-owned schedule
+not ok 4 - the original direct digest entry cannot bypass a saved shutdown or an assistant-owned schedule
+  ---
+  duration_ms: 7.463445
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:71:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    noSend (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:55:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:72:102)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: saving shutdown while an old report waits cancels its real private delivery
+not ok 5 - saving shutdown while an old report waits cancels its real private delivery
+  ---
+  duration_ms: 8.170586
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:74:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    noSend (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:55:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:76:95)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: enabling the assistant while an old report waits cannot send both generations of report
+not ok 6 - enabling the assistant while an old report waits cannot send both generations of report
+  ---
+  duration_ms: 9.377652
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:78:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    noSend (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:55:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:80:22)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the original digest-silent switch is reread before gateway I/O
+not ok 7 - the original digest-silent switch is reread before gateway I/O
+  ---
+  duration_ms: 7.64492
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:82:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    noSend (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:55:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:83:84)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: verification refresh of the original config is consumed by the actual direct producer
+not ok 8 - verification refresh of the original config is consumed by the actual direct producer
+  ---
+  duration_ms: 7.264013
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:85:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    noSend (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:55:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:87:40)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the old force flag and an authorized manual context cannot reopen disabled digest routing
+not ok 9 - the old force flag and an authorized manual context cannot reopen disabled digest routing
+  ---
+  duration_ms: 6.582222
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:89:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    noSend (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:55:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-legacy-digest-routing.test.js:90:87)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: an unknown real queue result retains the original day marker and never retries
+ok 10 - an unknown real queue result retains the original day marker and never retries
+  ---
+  duration_ms: 22.027955
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 3
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 278.124584

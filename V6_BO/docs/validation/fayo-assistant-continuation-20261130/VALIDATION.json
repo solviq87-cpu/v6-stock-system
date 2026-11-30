@@ -3,7 +3,7 @@
   "date": "2026-11-30",
   "timeZone": "Asia/Shanghai",
   "baseDev": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
-  "continuationParent": "d86d0c091960d4dcdcd569e5b60ad85913833a94",
+  "continuationParent": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
   "candidateBranch": "work/fayo-assistant-closeout-20261130",
   "identity": "Final candidate SHA is the containing commit / draft PR head. Source fingerprint is independently verified below.",
   "nativeRegression": {
@@ -16,58 +16,67 @@
       "OPENBLAS_NUM_THREADS": "1",
       "MKL_NUM_THREADS": "1"
     },
-    "startedAt": "2026-11-30T08:19:40.280008+00:00",
-    "finishedAt": "2026-11-30T08:26:00.486626+00:00",
+    "startedAt": "2026-11-30T09:56:49.433746+00:00",
+    "finishedAt": "2026-11-30T10:03:07.199071+00:00",
     "exitCode": 0,
-    "sourceFingerprint": "8e4a506d0a1b3c2002cab0ea6de400cf1e941b194a69a902ec5c5097999a86d8",
+    "sourceFingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
     "sourceUnchanged": true,
-    "fileCount": 3573,
+    "fileCount": 3592,
     "counts": {
-      "tests": 10064,
-      "pass": 10060,
+      "tests": 10275,
+      "pass": 10271,
       "fail": 0,
       "cancelled": 0,
       "skipped": 4,
       "todo": 0
     },
     "skipReasons": [
-      "ok 4461 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
-      "ok 5866 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
-      "ok 6176 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
-      "ok 6178 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+      "ok 4672 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+      "ok 6077 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+      "ok 6387 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+      "ok 6389 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
     ],
-    "logSha256": "f176904c59c7c8f72e3a5753a8a0786a1509a06c0ad635b56d26a9c72c824677",
-    "log": "producer-functional-round/full-regression.tap.gz",
-    "sourceCandidate": "containing commit / PR #641 head",
-    "status": "passed-current-local-frozen-source"
+    "logSha256": "176963233708d83bb8565ad61dd894aca3ded6e4eed505e5ad7c4536a4bf22ed",
+    "sourceCandidate": "containing commit / exact PR #641 head",
+    "status": "passed-current-local-frozen-source",
+    "log": "completion-round/full-regression.tap.gz"
   },
   "sourceManifest": {
     "file": "current-source.json.gz",
-    "fingerprint": "8e4a506d0a1b3c2002cab0ea6de400cf1e941b194a69a902ec5c5097999a86d8",
-    "fileCount": 3573,
+    "fingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
+    "fileCount": 3592,
     "scope": "tracked and new non-document files; same filter as prior frozen source"
   },
   "supportingChecks": [
     {
-      "name": "static-check",
       "command": "npm run check",
+      "cwd": "/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO",
+      "startedAt": "2026-11-30T10:03:30.544898+00:00",
+      "finishedAt": "2026-11-30T10:03:37.061752+00:00",
       "exitCode": 0,
-      "log": "producer-functional-round/static-check.log.gz",
-      "sha256": "c25238fe95f4393b90b4261268e974451eb3463e928ec5c6e7e5bc33669514fd"
+      "sourceFingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
+      "log": "completion-round/static-check.log.gz",
+      "logSha256": "c25238fe95f4393b90b4261268e974451eb3463e928ec5c6e7e5bc33669514fd"
     },
     {
-      "name": "full-server-smoke",
       "command": "node V6_BO/tests/full-server-isolated-smoke.js",
+      "cwd": "/workspace/scratch/0b55d9319a70/v6-stock-system",
+      "startedAt": "2026-11-30T10:03:37.062306+00:00",
+      "finishedAt": "2026-11-30T10:03:37.850514+00:00",
       "exitCode": 0,
-      "log": "producer-functional-round/full-server-smoke.log.gz",
-      "sha256": "34bdb20db658c23f0025fed165136ac2d975660f36a6593f292f4201f4660aa9"
+      "sourceFingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
+      "log": "completion-round/full-server-smoke.log.gz",
+      "logSha256": "34bdb20db658c23f0025fed165136ac2d975660f36a6593f292f4201f4660aa9"
     },
     {
-      "name": "offline-normal-boot",
       "command": "node V6_BO/tests/full-server-isolated-smoke.js --offline-normal-boot",
+      "cwd": "/workspace/scratch/0b55d9319a70/v6-stock-system",
+      "startedAt": "2026-11-30T10:03:37.850965+00:00",
+      "finishedAt": "2026-11-30T10:03:53.355581+00:00",
       "exitCode": 0,
-      "log": "producer-functional-round/offline-normal-boot.log.gz",
-      "sha256": "8144c44df473ebdde3e3a1cb09145daf49d657ce372e055524dc8d5c375aa97d"
+      "sourceFingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
+      "log": "completion-round/offline-normal-boot.log.gz",
+      "logSha256": "8144c44df473ebdde3e3a1cb09145daf49d657ce372e055524dc8d5c375aa97d"
     }
   ],
   "independentReviews": {
@@ -90,7 +99,7 @@
       "local": "blocked-by-execution-environment",
       "klineHttpPreflight": "passed",
       "report": "browser-review.json",
-      "remote": "Previous 28ab candidate: both complete UI workflows passed; current four-producer candidate: pending its exact-head original workflows."
+      "remote": "ef7: both original complete UI workflows failed at shared-template busy. Only the affected fixture synchronization changed; current exact full UI pending."
     },
     "followupServer": {
       "report": "server-wiring-review.json",
@@ -105,14 +114,11 @@
     }
   },
   "remoteValidation": {
-    "status": "pending-current-four-producer-candidate",
-    "previousCandidate": "28abdbbc67ba9909dab8ef5317f8ad2eac3d41f2",
-    "previousStatus": "all-six-original-workflows-passed",
-    "firstCandidateEvidence": "REMOTE_FIRST_RUN.json",
-    "secondCandidateEvidence": "REMOTE_SECOND_RUN.json",
-    "thirdCandidateEvidence": "REMOTE_THIRD_RUN.json",
-    "fourthCandidateEvidence": "REMOTE_FOURTH_RUN.json",
-    "authoritativeReceipts": "PR #641 exact new head, original PR and push CI/UI; previous 9961/9961 remains historical."
+    "status": "pending-current-containing-commit",
+    "previousCandidate": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+    "previousStatus": "four-passed-two-browser-failed",
+    "previousEvidence": "REMOTE_FIFTH_RUN.json",
+    "authoritativeReceipts": "Original PR/push CI and all 47 browser scripts on the exact new PR head. Prior native 10064/10064 is historical."
   },
   "openIntegrationItems": [
     "H01 current legitimate reservation continuation contract",
@@ -126,24 +132,32 @@
   "rollback": "Stop the writer and preserve complete same-version pushgov plus private settings, account/order/ledger, research and notification records. Older writers that update only the index break the archive binding; validate a compatible rollback or remain stopped. Never delete archive, re-seal missing history or replace new data with an old volume.",
   "evidenceFiles": {
     "ACCEPTANCE_MATRIX.json": {
-      "bytes": 56630,
-      "sha256": "b2dc959edaf892615a6b3cc8e29963a0befc56aa72c6798e6a7e71577bc5bc2f"
+      "bytes": 62291,
+      "sha256": "1ebb5677fc42278df0d0f7a5940faa4cc9831d91e99861a1e0facc49500d81dd"
     },
     "ACCEPTANCE_MATRIX.md": {
-      "bytes": 42336,
-      "sha256": "d8f4c874953be7f5505b2187f4112d1b78b419528379364d14779ae7faaf6198"
+      "bytes": 47515,
+      "sha256": "446ddf92a5c2c56569c30b49f6242c77fb30962a68c4d898095a14c0600b2779"
+    },
+    "COMPLETION_ROUND.md": {
+      "bytes": 12998,
+      "sha256": "0c44f147a00e6558ae96876e1a5cdcb89aa57a2d1dad28d28c663cbd06d65b34"
     },
     "FOLLOWUP.md": {
       "bytes": 5935,
       "sha256": "3b798799e766204a446d78d12c994ca9294013ddbcbfb7c981367c6f0216aa2e"
     },
     "PRODUCER_PATHS.md": {
-      "bytes": 18859,
-      "sha256": "9da43bbc6be04951507d83aed210e3d477595de9af6cbee34b5adcf92a526787"
+      "bytes": 19844,
+      "sha256": "555f29cdd066ed7170fddf7324a7f210fa634960a531df58d44f3122f6b9d762"
     },
     "README.md": {
-      "bytes": 15558,
-      "sha256": "86a098e7a0edfa7e391ba180451784535113a953bba5315000cc249c32520022"
+      "bytes": 14897,
+      "sha256": "c031a5e4bbf5139023cfcbf3d0ee6fd41f0d76f7fde4cb172e5a05112efcd8bf"
+    },
+    "REMOTE_FIFTH_RUN.json": {
+      "bytes": 4428,
+      "sha256": "175fd2e3e5220ce407d1ff0472b45ce39e487cd96ba0dfebc8b1eaf637123540"
     },
     "REMOTE_FIRST_RUN.json": {
       "bytes": 4293,
@@ -273,13 +287,597 @@
       "bytes": 180214,
       "sha256": "0e631e7f57795fd65fdd1aa486150c7c443a0927b7e69f31ed3a3e47cbf1e8a9"
     },
+    "candidate5-browser.json": {
+      "bytes": 14314,
+      "sha256": "8fa57dc486897cc28a294b198b953ef312071c642f9e83a5c4517a29bb033305"
+    },
+    "candidate5-expected-script-inventory.json": {
+      "bytes": 34175,
+      "sha256": "4c755f0d2293d8ceff452f8e89252035eb0ac4f232de03453998d921dc485864"
+    },
+    "candidate5-pr-artifacts.json": {
+      "bytes": 955,
+      "sha256": "0d50e54a75473777d8b08d624e3c56360d28d812eb542435f7273be859dc2c75"
+    },
+    "candidate5-pr-job-141724252453.log.gz": {
+      "bytes": 8801,
+      "sha256": "f153ff7938eeb7e1faa307ca9e97703b771b6a82cb02d7c2f49ad70f9b79c747"
+    },
+    "candidate5-push-artifacts.json": {
+      "bytes": 955,
+      "sha256": "85bedec40e773636cfcf297053e302ac7026ef9b59c868d7365790e9c3636846"
+    },
+    "candidate5-push-job-141724220668.log.gz": {
+      "bytes": 8414,
+      "sha256": "59004d93f7a13d9f128b86d5008a75d48eea35105caddf1855ba5f079e6aa82d"
+    },
+    "candidate5-source.json.gz": {
+      "bytes": 180685,
+      "sha256": "c9a7be0ef5eb31ed79335502a5ae8d8f5f6cb332929a07ba0bed5233d3e6a217"
+    },
     "chain-review-before-five.tap": {
       "bytes": 5306,
       "sha256": "33168689a52af21b5fe774bba606f3c7800462898149db84c57007bf179d1b91"
     },
+    "completion-round/EVIDENCE_LOCATIONS.json": {
+      "bytes": 54312,
+      "sha256": "3e6aac91443a9bdba6a9049aa925d44a152fc341ba5e9ade0c8d1e4bbca6ad13"
+    },
+    "completion-round/assistant-legacy-digest/after-related.tap": {
+      "bytes": 24189,
+      "sha256": "f299a8a10d552fb2ed8873eae4f90964f8b0bc124a70dfaef36684302c2ce43c"
+    },
+    "completion-round/assistant-legacy-digest/before-first-quota-expectation.tap": {
+      "bytes": 8226,
+      "sha256": "f2a34302e5ec1116b08f039236cd34e955d51d59245a225781bef6226194a0f1"
+    },
+    "completion-round/assistant-legacy-digest/before.tap": {
+      "bytes": 7607,
+      "sha256": "694a1a29fa95161a905573ff0d76ce7a8a5e925641fa01cde9a9bf0f6e5ad589"
+    },
+    "completion-round/assistant-legacy-digest/validation.json": {
+      "bytes": 2506,
+      "sha256": "6bf47a131492290e09331694bab7984b560a8be9346657d0838ecd85cba3986c"
+    },
+    "completion-round/assistant-news-digest-producer/after-final.tap": {
+      "bytes": 8823,
+      "sha256": "ffcf35fafa597033facf0d6a3e73275abfcd1a0f6368d500821b61d1b7513476"
+    },
+    "completion-round/assistant-news-digest-producer/after-first.tap": {
+      "bytes": 7545,
+      "sha256": "e61f535885a857276745588380b137a0ab7ba1de8ed76935c8ffa16c757bdc97"
+    },
+    "completion-round/assistant-news-digest-producer/before-final.tap": {
+      "bytes": 30664,
+      "sha256": "433b316af88cf5dbb8ed6c6301a78f8d1c5209664dd2fe6e21de8085d2fd7611"
+    },
+    "completion-round/assistant-news-digest-producer/before-frozen.tap": {
+      "bytes": 30940,
+      "sha256": "dd5ddcd4fb04c6d6a0a8b9c2625bf04368bb5390ead2fec75351fa85ba943ee2"
+    },
+    "completion-round/assistant-news-digest-producer/before.tap": {
+      "bytes": 22440,
+      "sha256": "916b14ae43c0c65a6957d7ac0d81ff39cd8ff2c0e55332d160afaec1fd7abb99"
+    },
+    "completion-round/assistant-news-digest-producer/legacy-body-comparison.json": {
+      "bytes": 1009,
+      "sha256": "f954e921558efd53c595085ce195fdf6701acb64842af6f7f4a490f95deec391"
+    },
+    "completion-round/assistant-news-digest-producer/p17-news-digest.patch": {
+      "bytes": 34337,
+      "sha256": "81f0ab53dda945d254113cd5e6a47c7abe0d8faec19bcf7e8aa8b37ce3948e12"
+    },
+    "completion-round/assistant-news-digest-producer/p17-verification.json": {
+      "bytes": 4949,
+      "sha256": "b3d809ff0195ee27bbdfb45ced1e449b204dff312503f5974680ecdcb4a4e0fa"
+    },
+    "completion-round/assistant-news-digest-producer/related-final.tap": {
+      "bytes": 28179,
+      "sha256": "f2bb1ecd9bc6d723c4d88b924b4b6ed3704413004357e3542b925a550031fe58"
+    },
+    "completion-round/assistant-news-digest-producer/root-integrated.tap": {
+      "bytes": 3979,
+      "sha256": "2784aed2f4af409e34ae5f9f0b7ae7960bff23791efb6d95b9b1f275d072dddf"
+    },
+    "completion-round/assistant-research-producer/README.md": {
+      "bytes": 6711,
+      "sha256": "ef3ef5229b6ba5263e41e714279649dea49aa9b353ec3e1354cb3fc0f433396d"
+    },
+    "completion-round/assistant-research-producer/after-final.tap": {
+      "bytes": 6198,
+      "sha256": "ad5c5e39c1a20a4d709316c87604d995c235fee824d133ee650d3d989fe2060c"
+    },
+    "completion-round/assistant-research-producer/after-first.tap": {
+      "bytes": 8816,
+      "sha256": "7829c4acf13e3d6fa139e045b7bbcc429205170bed65d5349798dc0ab8f84d9f"
+    },
+    "completion-round/assistant-research-producer/before.tap": {
+      "bytes": 26275,
+      "sha256": "6e7f5199bc3bff6d083e25d35e6b38213a008bc8cd1267bcf48c3087e1072e10"
+    },
+    "completion-round/assistant-research-producer/p08-frozen.json": {
+      "bytes": 174,
+      "sha256": "601aed0a68e7691478894c7af1603b1774558a1457ba78ad30ce5ea9e1e1d657"
+    },
+    "completion-round/assistant-research-producer/related-first.tap": {
+      "bytes": 21892,
+      "sha256": "02895f3e6b543ab3a4a2441af7a4f3615d57502964332d3916385b0c23344f22"
+    },
+    "completion-round/assistant-research-producer/research-producer.patch": {
+      "bytes": 22864,
+      "sha256": "77fd61ec52375993d17c75e5cbc447457276101de6f0165b243d3cf02b5bc40c"
+    },
+    "completion-round/assistant-research-producer/validation.json": {
+      "bytes": 2713,
+      "sha256": "cf37e421f32677f0612bc0efae5022bc8971acedfa7a3418c935c0929b90abd6"
+    },
+    "completion-round/assistant-review-producer/after-first.tap": {
+      "bytes": 4153,
+      "sha256": "06f8215be33dc7e0d6b3b9ac3e4a87769ec962cefcfe6bfe7377da424f69fb8c"
+    },
+    "completion-round/assistant-review-producer/baseline.json": {
+      "bytes": 438,
+      "sha256": "005353327dd54d8716f266b2a122ec248cbea179e08c9d9c14e618b7a71454f7"
+    },
+    "completion-round/assistant-review-producer/before-final.tap": {
+      "bytes": 14567,
+      "sha256": "3aefb93017db7b44642e0d8d577483663674be5dcb49490b049fff09f307d0b0"
+    },
+    "completion-round/assistant-review-producer/before.tap": {
+      "bytes": 13674,
+      "sha256": "cace901a0c554dbc89f497b05bf7b9ecd4b774ff61e48d3c8d2508218bb433b7"
+    },
+    "completion-round/assistant-review-producer/related-final.tap": {
+      "bytes": 11542,
+      "sha256": "0731ae234743d0f09dfbc49bad866d344c9dab18ece06b148890e33ee5b1b50d"
+    },
+    "completion-round/assistant-review-producer/review-observation.patch": {
+      "bytes": 26370,
+      "sha256": "16fa044226bd2bcf94eb14456e7b2a513cc51334f5b7a39921229b8aa4e6163f"
+    },
+    "completion-round/assistant-review-producer/validation.json": {
+      "bytes": 3720,
+      "sha256": "d28f547bb51603dcb24e705e7bbee2ed6c522093fc7dba7564f06b864a31c0f3"
+    },
+    "completion-round/assistant-seal-producer/after-first.tap": {
+      "bytes": 3273,
+      "sha256": "529a9447f40fc3318a4d3ac89578fa949f989359191a8e37ea5aa1c616f93f89"
+    },
+    "completion-round/assistant-seal-producer/baseline.json": {
+      "bytes": 436,
+      "sha256": "1b1da811e6dcaabeb5981ba91c10fea79ef6127578424109cdc621707797daae"
+    },
+    "completion-round/assistant-seal-producer/before.tap": {
+      "bytes": 9937,
+      "sha256": "ad41712a43ffb7ac6da58bfea6d277c671ffd1c4564229271402e3713685c802"
+    },
+    "completion-round/assistant-seal-producer/related-final.tap": {
+      "bytes": 12427,
+      "sha256": "a21210bb8577e16afa25b93aa2c4e176870d3362521e3197a7ca5890d76b698e"
+    },
+    "completion-round/assistant-seal-producer/root-integrated.tap": {
+      "bytes": 13989,
+      "sha256": "d293a9bb225356acded802f2138f5310adc982123f0ec56487a29c37e933a44f"
+    },
+    "completion-round/assistant-seal-producer/seal-observation.patch": {
+      "bytes": 19663,
+      "sha256": "791cfaca350a5890d02684fd444970eed5370cf0436d91d39eb8e5f5b2251bb5"
+    },
+    "completion-round/assistant-seal-producer/validation.json": {
+      "bytes": 2939,
+      "sha256": "299631343ef6a23267a92c9e3d5db8a475c1fcd27c7faeae6817ff5c479435d2"
+    },
+    "completion-round/assistant-sector-producer/README.md": {
+      "bytes": 6505,
+      "sha256": "f0aca8414efec66152c608709b13a10911234e184b13b6ad7486cb4217d2260a"
+    },
+    "completion-round/assistant-sector-producer/after-first.tap": {
+      "bytes": 3298,
+      "sha256": "4c4e90e085a6d9b5c0c443ab14258633fa12e7b2257640fc6006612682d1afb9"
+    },
+    "completion-round/assistant-sector-producer/baseline-root-freeze-comparison.json": {
+      "bytes": 409,
+      "sha256": "af6adcc952b2380aa1a9f23d367a4c0b82a987d7353098821ad8747fa8422b98"
+    },
+    "completion-round/assistant-sector-producer/baseline.json": {
+      "bytes": 4560,
+      "sha256": "d0ee1b9e5fb2dd4d9f65e9a56e4e412230e3940467c54ad5c084997919fe2af9"
+    },
+    "completion-round/assistant-sector-producer/before.tap": {
+      "bytes": 9319,
+      "sha256": "e75ad9a446b9389625ace5a61ec2773096785325cff72bfefddb2a7dc00bd457"
+    },
+    "completion-round/assistant-sector-producer/current-runtime-baseline.patch": {
+      "bytes": 46575,
+      "sha256": "909c7e7e8b6c518391bdfe712ef2d60a6920b3152aafaed8650060596558ceba"
+    },
+    "completion-round/assistant-sector-producer/dedupe-before-initial-clock-mismatch.tap": {
+      "bytes": 3148,
+      "sha256": "d00355193b744eadf730344aace707959ae6879182b53be244dc1c709f5ee425"
+    },
+    "completion-round/assistant-sector-producer/dedupe-before.tap": {
+      "bytes": 3163,
+      "sha256": "d8f971257b5e28eb08bc819c13a1d763e9b9dac2da3ba5a70c543d3c7a768bac"
+    },
+    "completion-round/assistant-sector-producer/related-dedupe-clock-mismatch.tap": {
+      "bytes": 18618,
+      "sha256": "fa9799f4534a35fc9aa13a1c531751ee4905e4e7500ea9c1d2a768736ef0ef4c"
+    },
+    "completion-round/assistant-sector-producer/related-final.tap": {
+      "bytes": 16426,
+      "sha256": "5f89a92aeefbe7dd05a7dfbf05c613d88ba0ac67bcc8c7002b05c21edf59ba97"
+    },
+    "completion-round/assistant-sector-producer/related-first.tap": {
+      "bytes": 15588,
+      "sha256": "739970652a54a1b5348f8b364d8f5eae97adbb9cae20a1bf1142e50a93fda543"
+    },
+    "completion-round/assistant-sector-producer/remaining-producer-audit.md": {
+      "bytes": 4197,
+      "sha256": "882ecd579877eb8ac3dd57c64acd80dd7db36fdb3d8468b4ca6b45a0d1356d15"
+    },
+    "completion-round/assistant-sector-producer/reviewer-restart-before.json": {
+      "bytes": 631,
+      "sha256": "9bc611b056c5079608eb4b5e36c5aea05b714a43859a0bc939d5bed30a262efa"
+    },
+    "completion-round/assistant-sector-producer/root-integrated.json": {
+      "bytes": 1219,
+      "sha256": "2b1f3cd7749e70fc8ce0e0b9a8b08278e9b2e6e8e6420d2445fdfc5de36276dc"
+    },
+    "completion-round/assistant-sector-producer/root-integrated.tap": {
+      "bytes": 16420,
+      "sha256": "ecbd13dd19949b2a910c415bba1f3a269c9a4c88a889f42e4854ad3308470aaf"
+    },
+    "completion-round/assistant-sector-producer/sector-observation.patch": {
+      "bytes": 20911,
+      "sha256": "bf38e05b54311a50e94a0fad78c65f08d5e3acb2ab48a74cd829008e74e4a67a"
+    },
+    "completion-round/assistant-sector-producer/validation.json": {
+      "bytes": 3892,
+      "sha256": "7d122f770d78bda61f2562c10d320c0e9a3c65e8c82d312e38b7018ee6556507"
+    },
+    "completion-round/assistant-stock-summary-producer/README.md": {
+      "bytes": 7926,
+      "sha256": "00a079fb0caa23a1ecdbe9977deaae0449e1d992f86daa8c1a30f710d367cc15"
+    },
+    "completion-round/assistant-stock-summary-producer/after-first.tap": {
+      "bytes": 5217,
+      "sha256": "1dfb3f61b757798f70ff14a76ff84b096a96789277e1cf5214706988c1a649a8"
+    },
+    "completion-round/assistant-stock-summary-producer/before.tap": {
+      "bytes": 28399,
+      "sha256": "ff322ad48326dc7b1331a92e1f7fabe463633d31d4d2444aa438f1b1edc3cebc"
+    },
+    "completion-round/assistant-stock-summary-producer/private-authority-related.tap": {
+      "bytes": 5639,
+      "sha256": "b7837067ce5b6aa668dc14ea91d00ab6f9a6b1b91b011a85918ce558ff84a9b1"
+    },
+    "completion-round/assistant-stock-summary-producer/related-final.tap": {
+      "bytes": 38621,
+      "sha256": "e5af3802ec1f8bfe3902a465cb985cef8cab169ddb717534078a7fa26e7d11d8"
+    },
+    "completion-round/assistant-stock-summary-producer/related-first.tap": {
+      "bytes": 34551,
+      "sha256": "fcd3f54652256577926e05d19177c16ce053579d6843bcf5b063f46ec273053f"
+    },
+    "completion-round/assistant-stock-summary-producer/source-related.tap": {
+      "bytes": 3490,
+      "sha256": "d69b252e398c03ceb7f786a226102866d9df7c15112acdf644d7ec5038ab9351"
+    },
+    "completion-round/assistant-stock-summary-producer/sse-after.json": {
+      "bytes": 540,
+      "sha256": "5c6aed39c9b6587881832d90b91966eaed5883d9d893f1594aedf2392113f6ce"
+    },
+    "completion-round/assistant-stock-summary-producer/sse-after.tap": {
+      "bytes": 5872,
+      "sha256": "fa256fcd9fd5db7b5a94730fc1bcc4e40829f3471d3b0cccce140039c4cc9578"
+    },
+    "completion-round/assistant-stock-summary-producer/sse-before.json": {
+      "bytes": 540,
+      "sha256": "65eb6de6ea9680fb8bd04ef9a754c3d57f7f4c50fb0083df211f397db9dc1459"
+    },
+    "completion-round/assistant-stock-summary-producer/sse-before.tap": {
+      "bytes": 11081,
+      "sha256": "80aa65f1e9d44bd136d0d4be464a7e51509314edd29eca4db80b38baaf6fb9e0"
+    },
+    "completion-round/assistant-stock-summary-producer/stock-summary-pre-sse.patch": {
+      "bytes": 15833,
+      "sha256": "7d6dd2259b1030c2b05f26bfa4b91836db1251c963e4e8044838e2da85bbc852"
+    },
+    "completion-round/assistant-stock-summary-producer/stock-summary-producer.patch": {
+      "bytes": 20778,
+      "sha256": "83bbfdac7f1eacf19c7aa4b98113d4b60fa6fbde9ce562560129fd2ab4774f82"
+    },
+    "completion-round/assistant-stock-summary-producer/validation-pre-sse.json": {
+      "bytes": 2417,
+      "sha256": "f59e0b721e1d0e01054eba997b6cca8907bfb54c1b8d8c1c8638b6a81a9dd2a3"
+    },
+    "completion-round/assistant-stock-summary-producer/validation.json": {
+      "bytes": 3623,
+      "sha256": "6d21619b50a9a9088ef30900c6a96f48c9135f3779dda83f02aab59d93775f3d"
+    },
+    "completion-round/assistant-wash-producer/README.md": {
+      "bytes": 3437,
+      "sha256": "8a05026406794c58827898021229673ef02dd77cf18825426838332d6f6005f9"
+    },
+    "completion-round/assistant-wash-producer/after-first.tap": {
+      "bytes": 4246,
+      "sha256": "63ba2ae2309e7b63290b4980c495f5c217e360f6465390dfc61a93d7daf2f0bb"
+    },
+    "completion-round/assistant-wash-producer/baseline.json": {
+      "bytes": 610717,
+      "sha256": "66dc1491f01a3c9995c227ee158a3f39496de3fce6f384ebb8db9a78964ab704"
+    },
+    "completion-round/assistant-wash-producer/before.tap": {
+      "bytes": 11695,
+      "sha256": "e93407125d85d11282de4874435c5223c0057df7698445ee67408720f2176916"
+    },
+    "completion-round/assistant-wash-producer/fixture-baseline-calibration.tap": {
+      "bytes": 15833,
+      "sha256": "99eea3beb6fd211a2334a9d7b7dd1bd456a589f3c0f6cf0eda5c81f04f8a8cf7"
+    },
+    "completion-round/assistant-wash-producer/fixture-initialization.log.gz": {
+      "bytes": 1586,
+      "sha256": "06feae1d3d8c00ce0a58b0574d1bc8098c71bc0d463368f8c4ebbfc4e661ea5d"
+    },
+    "completion-round/assistant-wash-producer/related-final.tap": {
+      "bytes": 12972,
+      "sha256": "a110e73e282c6e5c976647a769e890930be90c64ee30cc7e92bc37d1e1c27b53"
+    },
+    "completion-round/assistant-wash-producer/root-integrated.tap": {
+      "bytes": 10001,
+      "sha256": "d1cfb2ae73694ebb56088ac7dcb7d98b317ddf5df0e75d785bfc133bd228ef73"
+    },
+    "completion-round/assistant-wash-producer/validation.json": {
+      "bytes": 4191,
+      "sha256": "b8c038bf895b955ab9de84d39b3470aff8a95ee60b706bc483abd545232f621d"
+    },
+    "completion-round/assistant-wash-producer/wash-observation.patch": {
+      "bytes": 19578,
+      "sha256": "92073581a830a0bd1077afd72463bb5ad11e7fe88d267bf3874ebef04b827845"
+    },
+    "completion-round/assistant-web-notices/AUTHOR_README.md": {
+      "bytes": 3645,
+      "sha256": "8da144088c3427ddbb1bbd6bf32dc571f903c319f5ecb0d4f5887ddf1e31cd69"
+    },
+    "completion-round/assistant-web-notices/README.md": {
+      "bytes": 4200,
+      "sha256": "118532db4db97c20d634cf0cd9629395d587c584741a7d1547b95333f2d86646"
+    },
+    "completion-round/assistant-web-notices/after-first.tap": {
+      "bytes": 7519,
+      "sha256": "d6def5416c107cf788f850628ed58f3edd46abb191c6d5530e02165c7fff87f3"
+    },
+    "completion-round/assistant-web-notices/after-http.tap": {
+      "bytes": 8328,
+      "sha256": "8bab7352e0bee4b0095cbb4ca16576a5e85cf697f532d8e9cbc899d047f74729"
+    },
+    "completion-round/assistant-web-notices/before-final.tap": {
+      "bytes": 25724,
+      "sha256": "6a447082b0a008cb79032c744a891e1616c81ebfea0c84817312a073212e0817"
+    },
+    "completion-round/assistant-web-notices/before-source.json": {
+      "bytes": 823,
+      "sha256": "f628457826b8828cd9d3da3218d0d793cb16950c6d23648cd3a2c59e6708bec0"
+    },
+    "completion-round/assistant-web-notices/before.tap": {
+      "bytes": 19893,
+      "sha256": "aff0b99ab6d17a035f678a24361f473c305a581020c77d8b394f8e776e82412d"
+    },
+    "completion-round/assistant-web-notices/p28-verification.json": {
+      "bytes": 7443,
+      "sha256": "4ccac61e7d6eca9191d50375f756beccd47a1788675820e9408669939feadf07"
+    },
+    "completion-round/assistant-web-notices/p28-web-notices.patch": {
+      "bytes": 40809,
+      "sha256": "8db881f5ee92e5f4f042d4ab267877db808105996757a7ae725d8950278d8408"
+    },
+    "completion-round/assistant-web-notices/related-final.tap": {
+      "bytes": 25638,
+      "sha256": "5a2d381e3a7f4bfb313eefe2011b82beedf206a0bb460f3c59e41068f85039db"
+    },
+    "completion-round/browser/home-http-after-server.log.gz": {
+      "bytes": 808,
+      "sha256": "b6e8286be6f27a3a3b88099b5e3b3af99ebc4f102923f08851999bf75b9cc9ce"
+    },
+    "completion-round/browser/home-http-before-after.json": {
+      "bytes": 9495,
+      "sha256": "4fe9682336ea4e35c9c9297d38b3a9bcfd5917cdd767d4a3b25708138074e524"
+    },
+    "completion-round/browser/home-http-before-server.log.gz": {
+      "bytes": 829,
+      "sha256": "18a9fb78b534edb777355d706f8d4dec01bba1910deafa4f9508d52300a392b7"
+    },
+    "completion-round/browser/home-read-synchronization-review.json": {
+      "bytes": 4527,
+      "sha256": "2565d0c7a52b8712b7a1579d35f2e5c1aaf4af56905aa14daf3423cea30fe937"
+    },
+    "completion-round/browser/worker-home-concurrency-probe.json": {
+      "bytes": 9815,
+      "sha256": "d559b16c26309c77a80cc8a7bdda20ae74439b5ce404d3d569598fd672a89a33"
+    },
+    "completion-round/browser/worker-home-concurrency-server.log.gz": {
+      "bytes": 958,
+      "sha256": "7e06a258d9dfbfd64f1113461b33443c3f52c44ad1254b14b4e1ef82209a29f6"
+    },
+    "completion-round/combined-producers-result.json": {
+      "bytes": 725,
+      "sha256": "b19e572855136c5fd3aea93167b9b2fa5f8b69708e16a8bb0c7e0b878f104fe3"
+    },
+    "completion-round/combined-producers.tap": {
+      "bytes": 57222,
+      "sha256": "52a4e65f8a5b3fe9f76110024618716a2c7d65ffc5c05926257510aa01691490"
+    },
+    "completion-round/final-integrated-producers-result.json": {
+      "bytes": 756,
+      "sha256": "f1e746fb305af9d6e7769cc208b5bbff0613dd528cd44e65642feac6beb51b1a"
+    },
+    "completion-round/final-integrated-producers.tap": {
+      "bytes": 69605,
+      "sha256": "974d7494591a3553995009225c265e9b30b0194f80526f0c3177747597700844"
+    },
+    "completion-round/full-regression-result.json": {
+      "bytes": 1419,
+      "sha256": "bf02b1e516cda1eb1db0f7fae6d723e2095f03f2a435086b87a50fbc18c1524d"
+    },
+    "completion-round/full-regression.tap.gz": {
+      "bytes": 489841,
+      "sha256": "d2c73bbc50be171977b946c6c442933da4816f2ea16a212b0adf0c5186cb6237"
+    },
+    "completion-round/full-server-smoke.log.gz": {
+      "bytes": 205,
+      "sha256": "534ec708ce19df0ac6744038877881e7a73dfd6020eb7db52cf620c24742753e"
+    },
+    "completion-round/helper-before-send-composition-review.json": {
+      "bytes": 4849,
+      "sha256": "7d63533398e8ee01182f42b8081ad0ae17561c3678a567f72980f7b264e4cd0e"
+    },
+    "completion-round/news-digest-independent-probe.js": {
+      "bytes": 3551,
+      "sha256": "7b4b5831db0cad49a154f91ac4dfb8b9b365dce9f0da1721bd0198b4b1509896"
+    },
+    "completion-round/news-digest-independent-probe.log.gz": {
+      "bytes": 117,
+      "sha256": "0d7a0bcc482e5a8d937d457a906c502bd257fe5cdc7895ddfe1fa3a78dab715a"
+    },
+    "completion-round/news-digest-independent-review.json": {
+      "bytes": 1374,
+      "sha256": "bd76b193807cdd31a17d0c68a2d5db25584bf537a61325283470a592bd98843f"
+    },
+    "completion-round/offline-normal-boot.log.gz": {
+      "bytes": 270,
+      "sha256": "24d4014abe307f44f6eefb2a4c3f4fc5a57846e2bc94a98784613cc8126cbcb4"
+    },
+    "completion-round/outcome-consumer/README-consumer-first.md": {
+      "bytes": 5421,
+      "sha256": "d5e86da61f52d68051f79e22229e7eff8f93332b5ad6ebc3a2f591146b233888"
+    },
+    "completion-round/outcome-consumer/README.md": {
+      "bytes": 8925,
+      "sha256": "89d52fb6c0335bd50ac1520bcf2f4c3c4d72f7c3373641f72685409ac9dff585"
+    },
+    "completion-round/outcome-consumer/ROOT_BASELINE_MATCH.json": {
+      "bytes": 409,
+      "sha256": "404d0fd3943f8a0a44550123028f43b4b6ceb623859dd5661e96289520dfc2ca"
+    },
+    "completion-round/outcome-consumer/after-first.tap": {
+      "bytes": 2884,
+      "sha256": "967853254fbcc5c8d5f0294f014d4c7c22adec95b5007ceb2afeec5df57fec98"
+    },
+    "completion-round/outcome-consumer/baseline-current.patch": {
+      "bytes": 46575,
+      "sha256": "909c7e7e8b6c518391bdfe712ef2d60a6920b3152aafaed8650060596558ceba"
+    },
+    "completion-round/outcome-consumer/before-first.tap": {
+      "bytes": 23209,
+      "sha256": "2562a6900f9b6c0ea79828a9d8f6a55ff6cbcb8ce8b2b4beb8db6f148df99071"
+    },
+    "completion-round/outcome-consumer/before.tap": {
+      "bytes": 25378,
+      "sha256": "866bba6d5a5ef06fbbf535e199e9c07ca5fa80441f1851782ebc705c0871b114"
+    },
+    "completion-round/outcome-consumer/generator-after-first.tap": {
+      "bytes": 5984,
+      "sha256": "1c21f0d72e9889d873c948d3457287eaa489b51c475a8edd3521dd7c01e3dee0"
+    },
+    "completion-round/outcome-consumer/generator-before.tap": {
+      "bytes": 15868,
+      "sha256": "447ebe7f57ed0abc8f126a1bc5b6ca917c9fe617a096302cdd994511710c7610"
+    },
+    "completion-round/outcome-consumer/generator-related-final.tap": {
+      "bytes": 15805,
+      "sha256": "b4f00bb07014bd4be47adac1b24f1908d9cc17773bed9a6f7dd2d80ff87f9738"
+    },
+    "completion-round/outcome-consumer/generator-related.tap": {
+      "bytes": 15808,
+      "sha256": "74230af10a641e3081a813fda715bee2c12c6c54badb3eaf20a9a89cbd97e677"
+    },
+    "completion-round/outcome-consumer/outcomes-consumer-first.patch": {
+      "bytes": 16458,
+      "sha256": "2dbae428ff3d6d09517e0e294f96a14de39d4e26f1c5bcb219cd7d374c00c0bf"
+    },
+    "completion-round/outcome-consumer/outcomes-consumer.patch": {
+      "bytes": 35041,
+      "sha256": "2629ac20949e6fb2714c4e52274f3ed60a9f1212412e318c6f382d97165a74f2"
+    },
+    "completion-round/outcome-consumer/outcomes-frozen.json": {
+      "bytes": 255,
+      "sha256": "607b7d654280a52dc45a607bfee6a59a3422ea203386e25223c9967efce7e9e0"
+    },
+    "completion-round/outcome-consumer/related-final.tap": {
+      "bytes": 12703,
+      "sha256": "61d3fb3d70da2441b23a099aa425ecc1288c5afb85621e0f2c72b9fbfee78ef2"
+    },
+    "completion-round/outcome-consumer/root-integrated.tap": {
+      "bytes": 8444,
+      "sha256": "758964bf8f65d1843da2328979ee1c7d9a7ead4fd4b01fbeffb47a7bf40eaffc"
+    },
+    "completion-round/outcome-consumer/validation-consumer-first.json": {
+      "bytes": 1827,
+      "sha256": "426a791dd8d3e7e575c8550530e8585f2d883af16b6171ce1d8b6ae81c1c1b1d"
+    },
+    "completion-round/outcome-consumer/validation.json": {
+      "bytes": 3267,
+      "sha256": "acf4ce64ffdf0ee3796e58c874c95a8d0de233e7a48b41adc50ee3da66b66263"
+    },
+    "completion-round/outcomes-research-queue-probe.js": {
+      "bytes": 7548,
+      "sha256": "dffe4be581d0e1ea43ae59e5efbd829834f496c8704ec731ca8fceb0df493a21"
+    },
+    "completion-round/outcomes-research-queue-probe.log.gz": {
+      "bytes": 805,
+      "sha256": "bf54cfaddc4661312c6f613c013fe66551102d284074420df044eb3c04983330"
+    },
+    "completion-round/outcomes-research-queue-review.json": {
+      "bytes": 5021,
+      "sha256": "2a82e7ebb6f53a7ef41580b6cdcbed79dbb24b6fac8b8c99a3f7fb4fe14ff072"
+    },
+    "completion-round/p11-legacy-digest-review.json": {
+      "bytes": 1652,
+      "sha256": "b53158f02ea7e2289b8224a1bb05ec60b7fe0c19465411fd5f1d44e4e98887cf"
+    },
+    "completion-round/pre-publication-context-check.json": {
+      "bytes": 843,
+      "sha256": "5242637ae25768c2579ecb116f3be19183992fa0c810cfeb4147f0b8a8c4e2c9"
+    },
+    "completion-round/producer-review/wash-observation-review.json": {
+      "bytes": 1244,
+      "sha256": "39339a4ed502dadda09d923b64089f3e402fa0bbc72264bc9282770a5e85589e"
+    },
+    "completion-round/root-new-producers-combined.tap": {
+      "bytes": 37988,
+      "sha256": "23e4993d4a8010d2fb01eaf9e5e1b231eb28c29a660f07c6002fc3cf5a140d3c"
+    },
+    "completion-round/static-check.log.gz": {
+      "bytes": 729,
+      "sha256": "f4d7eb7ff7995a4bfd1c03fd57f0ffd4c3fb172a25aba8171f046aa3dc5abbdc"
+    },
+    "completion-round/wash-observation-review.json": {
+      "bytes": 1244,
+      "sha256": "39339a4ed502dadda09d923b64089f3e402fa0bbc72264bc9282770a5e85589e"
+    },
+    "completion-round/web-notices-independent-probe-results.json": {
+      "bytes": 4847,
+      "sha256": "e5dc23143494619cbe180870bf90a32b06e6fa3efee6be016a0969ebf9d786f7"
+    },
+    "completion-round/web-notices-independent-probe.cjs": {
+      "bytes": 7672,
+      "sha256": "4f80e5b49f6b83f4e7814f3a0e5d345f9ba7aa4b936235af20671ac021eff9b0"
+    },
+    "completion-round/web-notices-independent-review.json": {
+      "bytes": 13634,
+      "sha256": "1f19a46f4e1d9b956a8d29bacdc7bf7eb8c4c479d2b9894de470c83060418fe1"
+    },
+    "completion-round/web-notices-independent-transport.cjs": {
+      "bytes": 2013,
+      "sha256": "aa94271c7ef5c31d0408f440749ee91cf3fcce287553484ff91f74e87dd5f26c"
+    },
+    "completion-round/web-notices-independent-transport.jsonl": {
+      "bytes": 595,
+      "sha256": "7eff9476b657a4b633e837e43e061208abd2ca4e393e4bb0bde5656b5271d918"
+    },
     "current-source.json.gz": {
-      "bytes": 180685,
-      "sha256": "c9a7be0ef5eb31ed79335502a5ae8d8f5f6cb332929a07ba0bed5233d3e6a217"
+      "bytes": 181642,
+      "sha256": "5d8ac9fd9a18790450d17dd60e3a091e6dbcda8cc51039d1dc929cf65de192f4"
     },
     "fixed-rules-chain-probe.json": {
       "bytes": 2146,
@@ -743,23 +1341,93 @@
     }
   },
   "currentChange": {
-    "parent": "28abdbbc67ba9909dab8ef5317f8ad2eac3d41f2",
-    "scope": "Saved assistant preferences and original evidence rechecks in intraday, instant news, paper fills and the original structured stock sender",
-    "sourceFingerprint": "8e4a506d0a1b3c2002cab0ea6de400cf1e941b194a69a902ec5c5097999a86d8",
-    "sourceManifest": "current-source.json.gz",
-    "evidence": [
-      "PRODUCER_PATHS.md",
-      "producer-functional-round/stock/validation.json",
-      "producer-functional-round/review/shared-stock-review.json"
-    ],
-    "targeted": {
-      "intradayLatest": 25,
-      "newsRelated": 143,
-      "paperRelated": 51,
-      "stockRelated": 282,
-      "independentStockCombinations": 2
+    "lead": "继续补齐原板块无候选观察、封板事实、学习与回验、旧定时摘要、四条复盘、新闻汇总、空计划/竞价摘要、持仓洗盘观察及浏览器普通复盘通知的实际保存设置消费；严格历史统计由原定时器调用原writer生成，私密发送检查提前到页面提醒之前。",
+    "scope": "第二份《智能推送与个人投资助理中心统一开发任务书》原36项；本轮原入口工程与验证，不改第一份规则语义，不把99个调用点清单当作全部规则迁移。",
+    "independentRulesVersion": "2026-11-30.2 / 8a54454bb86aa60c4bcf77c4a4dca9ca9ceb30fb; no later formal remote handoff observed",
+    "matrixUpdates": {
+      "05": {
+        "appendEstablished": "本轮P04无候选板块观察绑定原factEvidence及首次观察时点，按实际sector范围复核保存偏好与原10分钟窗口；修复板块观察/板块暴动两种原标题跨重启去重遗漏。P05封板事实绑定实际原池记录、选中行和全池计数，不提升为当前报价或机会批准。",
+        "pending": "正式重要性与独立来源批准、统一消息历史及实际生产事件链仍待。"
+      },
+      "07": {
+        "appendEstablished": "本轮学习/回验/复盘/摘要复查原正文来源；新闻汇总绑定全部计数与频次贡献、当期持仓风险和原账户代次。浏览器普通复盘在保存关闭后撤销旧普通发送许可，风险告警保留。",
+        "pending": "本轮阻断失效旧正文，全类独立更正/解除/恢复事件及真实规则联调仍待。"
+      },
+      "08": {
+        "appendEstablished": "本轮继续覆盖P02洗盘普通观察、P04无候选板块、P05封板、P08研究、P11旧摘要、P13四条复盘、P14/P15空结果摘要、P17新闻汇总及P28普通WebPush。各路径按实际内容范围收窄，不按标题生成一级机会或风险批准。",
+        "pending": "正式规则目录的完整低价值判断、全生产者可信准入和现场验证仍待。"
+      },
+      "09": {
+        "appendEstablished": "封板与板块观察保留原事实行；历史汇总使用原新闻证据判定，当前持仓风险使用原当前新闻判定。统计reader拒绝旧非规范summary，仅从原严格样本重算；没有把网关或描述性涨跌当独立真实性/收益认证。",
+        "pending": "本条正文绑定的正式source-review、strategy-review、risk-review等可信事实合同仍待，不由本轮局部保护补成通过。"
+      },
+      "10": {
+        "appendEstablished": "板块和持仓观察保留原窗口，复盘按原报告日期与收盘窗口，竞价空结果保持原阶段；历史新闻不套新三日TTL，当前持仓新闻仍沿原时效。原收盘时点到达且原接收记录已可知后才使用成熟结果，保留原首次可知时间，不用当前读取时钟补历史。",
+        "pending": "第一份正式批准timingPolicies及所有真实事件用途的期限联调仍待；本轮没有自定批准TTL。"
+      },
+      "11": {
+        "appendEstablished": "复盘绑定原review、使用的池/学习数据；新闻摘要复核真实贡献行、原归档计数、账户代次及正文投影。原writer锁、样本格式与同文件读取检查阻止冲突或不完整统计进入摘要。",
+        "pending": "全类真实来源冲突、正式审核绑定及全部原生产者覆盖仍待。"
+      },
+      "12": {
+        "appendEstablished": "修复板块观察原标题日去重遗漏；各新路径保留原日锁与未知占位。浏览器继续沿原空push的独立有界重试合同，不把它混写成飞书unknown不重发的同一协议。",
+        "pending": "完整历史只覆盖已有明确捕获范围；全部原生产者正式归属历史和H01合法queued续接仍待。"
+      },
+      "15": {
+        "appendEstablished": "P11显式保存enabled=false不再掉入旧早/午/收盘三报告；旧排队报告见到保存设置后停止。P08沿原定时器调用原writer和原私密队列，通知关闭仍生成原研究档案。P13/P17与空计划/竞价仍用原定时窗口和日锁，无新定时器。",
+        "pending": "五时段统一规则的可信生产输入、H01与实际主实例按时接收仍待。"
+      },
+      "16": {
+        "appendEstablished": "本轮补齐原无候选板块/封板与持仓洗盘观察、空竞价摘要分支的保存偏好和等待后原事实核对，非空原报价/新闻路径保留。",
+        "pending": "全盘中生产者到正式目录可信输入、完整台账和H01的迁移仍待；99个调用点是历史清单。"
+      },
+      "17": {
+        "appendEstablished": "每日/周末/假期新闻原五个入口共用同一原私密队列守卫；冻结原日期内所有统计贡献，历史摘要保留原证据用途；学习通知消费原非交易日研究偏好。",
+        "pending": "非交易日正式新闻/公告的独立审核及实际发送/接收仍待。"
+      },
+      "18": {
+        "appendEstablished": "本轮多个原裸摘要分支开始消费保存设置；news=true、portfolio=false可生成并发送纯新闻正文，零账户读取。私密beforeSend提前到页面提醒/观察封存前，同时保留原入队及逐次检查。WebPush普通review与独立risk按原类型分别处理，研究档案不因关闭通知而抹除。",
+        "pending": "本轮只据可证明范围收窄；无完整个人/行业正文身份时拒绝整条，正式规则、全原生产者和现场设置生效仍待。"
+      },
+      "19": {
+        "appendEstablished": "新接线继续走原私密队列；初始私密守卫拒绝时不再先产生编辑者页面alert。WebPush保留原空payload、同源入口及独立订阅，不转成飞书或公共消息。",
+        "pending": "正式通道及设备归属、实际网关与收件人仍需现场核验。"
+      },
+      "26": {
+        "appendEstablished": "本轮新接线使用同一原配置正本；WebPush普通许可由原配置提交同步撤销，其他原生产者在实际发送前重读保存值。",
+        "pending": "当前精确提交的完整双端浏览器与用户实际设备同步另验；后台组件通过不代表真机收到。"
+      },
+      "28": {
+        "appendEstablished": "新增实际路径保留原私密unknown不释放/不重试；原WebPush单独保留有界重试及unknown网关状态。初始守卫拒绝在页面alert之前返回原未发送状态；统计writer失败保全旧档并按原输入变化再试。",
+        "pending": "完整生产者回执统一迁移及真实网络故障场景仍待。"
+      },
+      "29": {
+        "appendEstablished": "本轮严格统计仅通过原writer的锁、fsync与原子替换持久化；板块旧标题去重补核。新普通通知事实封存仍为进程内，不声称重启后自动恢复发送许可。",
+        "pending": "正式后台/私有卷停启、所有历史连续性和唯一实例待现场验证。"
+      },
+      "31": {
+        "appendEstablished": "新接线继续区分从未保存与在途已见保存配置；关闭通知不清空研究档案/设备记录。原严格结果文件格式与writer不另建；旧不可信派生summary保留文件但不再用于消息结论。",
+        "pending": "正式升级与回退须保全私有配置、全部账本和pushgov archive/index；旧版本可能忽略新增消费的偏好，需验证实际行为。"
+      },
+      "33": {
+        "status": "partial",
+        "established": "原pushOutcomesReport定时路径已调用同一严格writer，从原pushlog与已有K线缓存生成并保全规范样本；reader校验原文件及锁并重算当日和最近30个实际观察日。无成熟样本不写空有效档，输入变化后可恢复；关闭通知不阻止档案生成。仅描述收盘相对前收变化，覆盖/真实设备接收/推送后收益/净收益及策略效果均不据此认证。",
+        "pending": "真实生产历史覆盖、完整归属与成熟样本连续性、实际消息后的统计效应及现场签收仍待。"
+      },
+      "34": {
+        "appendEstablished": "纯新闻配置不会读取或带出账户；共用私密守卫先于编辑者SSE和观察封存。浏览器原风险与普通通知区分，仍发送空payload，私有研究内容不出现在推送载荷。",
+        "pending": "正式私有配置、实际日志/通道及设备权限仍需现场验证。"
+      },
+      "35": {
+        "status": "pending-exact-candidate",
+        "established": "ef7双套完整UI失败已保存原日志；仅修复其中首页三条既有后台读取与模板检查的先后同步，保留原5秒总预算、模板3次150ms及原断言，其他46个脚本与8个工作流保持。新接线已由原发送路径消费共享设置。",
+        "pending": "当前精确提交的完整47脚本双套回执及真实双端现场待验；旧候选绿灯不能挪用。"
+      }
     },
-    "scopeLimit": "Original four producer boundaries; no complete catalog approval, whole-history certification, all-99 migration or production/device certification."
+    "parent": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+    "sourceFingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
+    "sourceManifest": "current-source.json.gz",
+    "wholeTaskComplete": false
   },
   "historicalNativeRegressions": [
     {
@@ -829,6 +1497,41 @@
       "log": "full-regression-followup.tap.gz",
       "sourceCandidate": "28abdbbc67ba9909dab8ef5317f8ad2eac3d41f2",
       "status": "historical-fourth-candidate-local-frozen-source"
+    },
+    {
+      "command": "npm test",
+      "env": {
+        "TZ": "Asia/Shanghai",
+        "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "V6_TEST_CONCURRENCY": "2",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1"
+      },
+      "startedAt": "2026-11-30T08:19:40.280008+00:00",
+      "finishedAt": "2026-11-30T08:26:00.486626+00:00",
+      "exitCode": 0,
+      "sourceFingerprint": "8e4a506d0a1b3c2002cab0ea6de400cf1e941b194a69a902ec5c5097999a86d8",
+      "sourceUnchanged": true,
+      "fileCount": 3573,
+      "counts": {
+        "tests": 10064,
+        "pass": 10060,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 4,
+        "todo": 0
+      },
+      "skipReasons": [
+        "ok 4461 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+        "ok 5866 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+        "ok 6176 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+        "ok 6178 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+      ],
+      "logSha256": "f176904c59c7c8f72e3a5753a8a0786a1509a06c0ad635b56d26a9c72c824677",
+      "log": "producer-functional-round/full-regression.tap.gz",
+      "sourceCandidate": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+      "status": "historical-fifth-candidate-local-frozen-source"
     }
   ],
   "firstProducerRegression": {
@@ -921,8 +1624,8 @@
     "date": "2026-11-30",
     "timeZone": "Asia/Shanghai",
     "currentApplicationCanReceive": true,
-    "source": "User explicitly reported their phone can receive and authorized one private test message.",
+    "source": "User explicitly reported phone reception and authorized one private test.",
     "correlatedCurrentCandidateTestSent": false,
-    "pending": "Current official application URL and authorized management session are not available in this workspace."
+    "pending": "Current full Node application URL / authorized management session is absent; no new test has been sent."
   }
 }

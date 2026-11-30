@@ -342,9 +342,11 @@ export async function shortlineJob({root,book='main',replica=false,input,snapsho
   });
 }
 
-export async function runBookNotices({root,book,day,now,primaryFlag}){
+export async function runBookNotices({root,book,day,now,primaryFlag,reviewFlag,reviewConfigured,reviewRevision}){
   if(book==='demo'||!bookIdOk(book)||!primaryFlag)return;
   const isPrimary=()=>Atomics.load(new Int32Array(primaryFlag),0)===1;
+  const isReviewAllowed=()=>reviewFlag===undefined||reviewFlag instanceof SharedArrayBuffer&&
+    reviewFlag.byteLength===Int32Array.BYTES_PER_ELEMENT&&Atomics.load(new Int32Array(reviewFlag),0)===1;
   if(!isPrimary())return;
   if(book!=='main'&&!booksOf(load(root)).some(b=>b.id===book))return;
   const dir=workspaceStore.privateRoot(bookPath(root,book));
@@ -356,5 +358,5 @@ export async function runBookNotices({root,book,day,now,primaryFlag}){
     const s=fs.statSync(file,{throwIfNoEntry:false});
     return s?.ino===stat.ino&&s?.dev===stat.dev&&s?.mtimeMs===stat.mtimeMs;
   };
-  return tickWebNotices({root,dir,book,state,day,now,tradingDay:true,primary:true,isPrimary,isCurrent});
+  return tickWebNotices({root,dir,book,state,day,now,tradingDay:true,primary:true,isPrimary,isCurrent,isReviewAllowed,reviewConfigured,reviewRevision});
 }

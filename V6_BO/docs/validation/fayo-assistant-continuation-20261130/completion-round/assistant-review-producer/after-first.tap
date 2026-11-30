@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: all four original review entries preserve the original builder and private sender for unsaved users
+ok 1 - all four original review entries preserve the original builder and private sender for unsaved users
+  ---
+  duration_ms: 90.041831
+  type: 'test'
+  ...
+# Subtest: saved shutdown blocks the actual automatic review entry without claiming the day sent
+ok 2 - saved shutdown blocks the actual automatic review entry without claiming the day sent
+  ---
+  duration_ms: 11.129994
+  type: 'test'
+  ...
+# Subtest: saved shutdown blocks the actual startup review entry without claiming the day sent
+ok 3 - saved shutdown blocks the actual startup review entry without claiming the day sent
+  ---
+  duration_ms: 10.036979
+  type: 'test'
+  ...
+# Subtest: saved shutdown blocks the actual heal review entry without claiming the day sent
+ok 4 - saved shutdown blocks the actual heal review entry without claiming the day sent
+  ---
+  duration_ms: 9.978591
+  type: 'test'
+  ...
+# Subtest: saved shutdown blocks the actual manual review entry without claiming the day sent
+ok 5 - saved shutdown blocks the actual manual review entry without claiming the day sent
+  ---
+  duration_ms: 17.683218
+  type: 'test'
+  ...
+# Subtest: the mixed original report consumes its market, sector, stock and research categories and close-report switch
+ok 6 - the mixed original report consumes its market, sector, stock and research categories and close-report switch
+  ---
+  duration_ms: 50.458315
+  type: 'test'
+  ...
+# Subtest: mixed review text and name-only peers do not acquire a personal, industry, risk or opportunity scope
+ok 7 - mixed review text and name-only peers do not acquire a personal, industry, risk or opportunity scope
+  ---
+  duration_ms: 70.107214
+  type: 'test'
+  ...
+# Subtest: waiting reviews reread shutdown, schedule, mode and deletion of an already saved setting
+ok 8 - waiting reviews reread shutdown, schedule, mode and deletion of an already saved setting
+  ---
+  duration_ms: 62.604415
+  type: 'test'
+  ...
+# Subtest: waiting original reviews reject revisions of the report, peers, auxiliary pool or learning figures
+ok 9 - waiting original reviews reject revisions of the report, peers, auxiliary pool or learning figures
+  ---
+  duration_ms: 45.690529
+  type: 'test'
+  ...
+# Subtest: waiting review data held, a changed data date and a new calendar day stop the old body
+ok 10 - waiting review data held, a changed data date and a new calendar day stop the old body
+  ---
+  duration_ms: 32.281335
+  type: 'test'
+  ...
+# Subtest: the healing entry cannot send a retained prior-day or held report as today
+ok 11 - the healing entry cannot send a retained prior-day or held report as today
+  ---
+  duration_ms: 20.655588
+  type: 'test'
+  ...
+# Subtest: manual previous-day replay keeps its actual date prefix and original day lock
+ok 12 - manual previous-day replay keeps its actual date prefix and original day lock
+  ---
+  duration_ms: 11.492709
+  type: 'test'
+  ...
+# Subtest: a freshly calculated today report in a manual morning request does not inherit the previous day label
+ok 13 - a freshly calculated today report in a manual morning request does not inherit the previous day label
+  ---
+  duration_ms: 10.191078
+  type: 'test'
+  ...
+# Subtest: manual dry and original editor rejection remain non-sending and do not claim the day
+ok 14 - manual dry and original editor rejection remain non-sending and do not claim the day
+  ---
+  duration_ms: 17.151511
+  type: 'test'
+  ...
+# Subtest: a manual send rejected by the original private-channel gate does not claim the review day
+ok 15 - a manual send rejected by the original private-channel gate does not claim the review day
+  ---
+  duration_ms: 8.541718
+  type: 'test'
+  ...
+# Subtest: an unknown review receipt retains the original daily reservation and no retry or public fallback occurs
+ok 16 - an unknown review receipt retains the original daily reservation and no retry or public fallback occurs
+  ---
+  duration_ms: 12.551896
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 606.053511

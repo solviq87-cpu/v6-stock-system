@@ -2,9 +2,10 @@
 const {sessionHeaderToken}=require('./session-header-token');
 const {sameOriginOk}=require('./request-security');
 const {validTradingDate}=require('../strategy/cached-kline-adapter');
+const {readReviewNoticeConfiguration,reviewNoticeMatches,projectReviewNotices}=require('../research/shortline-review-notice-policy');
 const keys=new Set(['revision','action','payload']);
 function plain(x){return x!==null&&typeof x==='object'&&!Array.isArray(x);}
-async function shortlineHttp(req,res,{body,url,authenticate,isReplica,root,readSource,job,recoveryDisplay,previousTradingDay,latestClosedDay,isOpenDay}){
+async function shortlineHttp(req,res,{body,url,authenticate,isReplica,root,readSource,job,recoveryDisplay,previousTradingDay,latestClosedDay,isOpenDay,readConfiguration}){
  const reply=(httpStatus,value)=>{
   res.writeHead(httpStatus,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'});
   res.end(JSON.stringify(value));
@@ -44,8 +45,14 @@ async function shortlineHttp(req,res,{body,url,authenticate,isReplica,root,readS
    if(!authenticated()||isReplica())return fail(403,'V6 编辑授权或实例角色已变更，请重新读取');
   }
  }
+ const review=view==='notices'?readReviewNoticeConfiguration(readConfiguration):null;
  const result=await job({action:'shortline',root,book,input,snapshot,degraded,view,selection,knownDictionary:req.headers['x-v6-factor-version'],replica:isReplica()});
  const {httpStatus,...data}=result;
+ if(view==='notices'){
+  if(!authenticated())return fail(403,'V6 编辑授权已变更，请重新读取');
+  const current=readReviewNoticeConfiguration(readConfiguration,review?.configured===true);
+  if(data.ok)data.result=projectReviewNotices(data.result,reviewNoticeMatches(review,current)?current:{...current,allowed:false});
+ }
  if(data.ok&&data.state&&book!=='demo'&&recoveryDisplay)data.state={...data.state,marketRecovery:recoveryDisplay()};
  return reply(httpStatus||(data.ok?200:422),data);
 }

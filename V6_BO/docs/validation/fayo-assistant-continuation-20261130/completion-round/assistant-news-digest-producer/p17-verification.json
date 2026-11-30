@@ -1,0 +1,96 @@
+{
+  "baselineHead": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+  "baselineTree": "84867535d533f93808808ecd7dc3e389f605dbe4",
+  "scope": "P17 original daily/weekend/holiday news digests and the two original manual branches; existing builder, journal, paper-account authority and private queue",
+  "changes": {
+    "V6_BO/server.js": {
+      "bytes": 1878938,
+      "sha256": "d53a56179c61f39ced5631c8a529c13afaa2353638c8cdc983fdddeb9365c0e4"
+    },
+    "V6_BO/src/server/assistant-news-digest-producer.js": {
+      "bytes": 5685,
+      "sha256": "3c96a940980a3f85ef3cdde12b1a8562afb06c6422144a48f6c16c5c5de6bad9"
+    },
+    "V6_BO/tests/assistant-news-digest-producer.test.js": {
+      "bytes": 17100,
+      "sha256": "8f60cde504f1e888db05a121c1e91523a0a2a0254bfed597441704caf396e3f3"
+    }
+  },
+  "patchSha256": "81f0ab53dda945d254113cd5e6a47c7abe0d8faec19bcf7e8aa8b37ce3948e12",
+  "sourceBindings": {
+    "buildNewsDigest": "a118444bb828dbfee6ff8d74a618ad6606aae3a740407449a86965856140bcc4",
+    "newsDigestAccounts": "be3c1f8df809c6c2c019dfe7bcda4416cd7de96aa73111f6b79da89416f16be2",
+    "pushNewsDigest": "28e578c55befc22fda596e7d37ec03cb282597a9470c4a79cfb7168e6f2f9c0c"
+  },
+  "originalFailure": {
+    "sameFinal36Tests": {
+      "passed": 10,
+      "failed": 26,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "log": "before-frozen.tap",
+    "initial29Tests": {
+      "passed": 9,
+      "failed": 20,
+      "log": "before.tap"
+    },
+    "confirmedBehaviors": [
+      "all five actual source entry points still queued a private send for saved enabled=false",
+      "queued summary did not repeat relevant journal revision/retraction and current portfolio dependency checks",
+      "no whole-body saved scope check for news/portfolio and personal/industry modes",
+      "a saved news-only choice still received the portfolio body"
+    ]
+  },
+  "verification": {
+    "newTests": 36,
+    "relatedOriginalTests": 74,
+    "total": 110,
+    "passed": 110,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "log": "related-final.tap",
+    "nodeCheck": [
+      "server.js",
+      "src/server/assistant-news-digest-producer.js",
+      "tests/assistant-news-digest-producer.test.js"
+    ],
+    "diffCheck": true,
+    "legacyBodyComparison": "legacy-body-comparison.json"
+  },
+  "preserved": [
+    "all original date windows and topN=5/6/8 choices",
+    "legacy daily/weekend/holiday bodies byte-identical in actual fixed-clock comparisons",
+    "historical holiday rows use original newsEvidenceAllowsItem; current held risk rows use original newsDecisionAllowsItem",
+    "default-private pushAll/private queue, original shared dispatcher and no public fallback",
+    "original unknown-receipt no retry/day marker and automatic-replica terminal receipt",
+    "no source/TTL/catalog approval, account adoption/reset/trade, production deployment or real gateway use"
+  ],
+  "newBehavior": [
+    "all actual inDays aggregate/headline contributors are frozen, without the P12 eight-item cap",
+    "literal archive-count values are separately frozen and rechecked; raw counts are not treated as approved news facts",
+    "only actual current portfolio risk matches are bound; a wholly unrelated journal event retraction remains allowed",
+    "paper books are read through existing services, matched to exact rendered positions and original projection revision; missing/damaged/reset/changed inputs reject",
+    "saved portfolio=false removes the portfolio section before rendering and performs zero paper authority or cached PAPER reads",
+    "actual news-only custom/market-summary scope sends; unproved personal/industry whole-body scope remains rejected",
+    "all five paths use the same beforeSend; explicit synchronous rejection does not set holiday/manual day markers or return manual ok:true"
+  ],
+  "limits": [
+    "No current full regression or remote workflow validation for this isolated incremental source.",
+    "No formal production instance, phone receive/read receipt, restart upgrade or H01 acceptance.",
+    "Personal/industry digest rewriting is not implemented because original whole-body scope is not established.",
+    "Existing literal builder conclusions are preserved for legacy users; this delta grants no independent source or investment-rule certification.",
+    "A queued digest remains subject to original terminal/day-lock semantics if its final local review cancels it."
+  ],
+  "independentReview": {
+    "status": "no confirmed defects in bounded review",
+    "report": "../producer-review/news-digest-independent-review.json",
+    "additionalActualQueueProbes": 2,
+    "passed": 2,
+    "scopes": [
+      "news-only remains functional with both original account files absent; zero account/projection reads and no recreation",
+      "new out-of-period but current held negative blocks an old no-risk body despite unchanged archive type counts; no send/retry and original queued day lock retained"
+    ]
+  }
+}

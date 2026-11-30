@@ -162,7 +162,11 @@ function auctionSendOptions(auction, message, historical = false) {
   const codes = new Set(extractStockCodes(message));
   const selected = rows.filter(row => codes.has(String(row.code)));
   const unique = [...new Map(selected.map(row => [String(row.code)+':'+row.price+':'+row.quoteAt, row])).values()];
-  return unique.length ? recommendationSendOptions(unique, {private:true}, historical || String(message).includes('历史触发观察')) : {private:true};
+  if(unique.length)return recommendationSendOptions(unique, {private:true}, historical || String(message).includes('历史触发观察'));
+  return require('./src/server/assistant-stock-summary-producer').stockSummaryOptions({purpose:'auction-summary',snapshot:auction,
+    readSnapshot:()=>S.auction,includeSector:!historical,privateReady:()=>privReady(),
+    readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+      preferences:S.config?.investmentAssistant};}});
 }
 // Funds evidence: missing values remain unknown throughout display and aggregation.
 function fundsNumber(value) { return typeof value === 'number' && Number.isFinite(value) ? value : null; }
@@ -3613,7 +3617,12 @@ function commitUserConfig(patch, {expectedRevision} = {}) {
   const next = {...S.config, ...patch};
   const revision = userConfigStore.persist(next, expectedRevision);
   Object.assign(S.config, patch, {userSettingsRevision:revision});
+  if(Object.hasOwn(patch,'investmentAssistant'))require('./src/research/shortline-notice-scheduler').revokeReviewNoticeAuthority();
   return {revision};
+}
+function researchNoticeConfiguration(){
+  const revision=userConfigStore.verify();
+  return {revision,configured:S.config.investmentAssistant!==undefined,preferences:S.config.investmentAssistant};
 }
 function userConfigView() {
   const revision = userConfigStore.verify();
@@ -7613,6 +7622,9 @@ async function scanWashDistributeAlerts() {
   for (const code of heldCodes()) {
     const key = ds + ':' + code;
     try {
+      // Remember a saved subscription before either original asynchronous read.
+      // Removing it while the observation is built must not enable legacy mode.
+      const washConfigured=S.config?.investmentAssistant!==undefined;
       const rows = await klineRows(code);
       if (!rows.length) continue;
       const observedSnapshot = S.klines.get(code);
@@ -7633,7 +7645,24 @@ async function scanWashDistributeAlerts() {
         pushAll(`═══ 🔻 持仓历史形态观察·出货特征 ═══\n${name}(${code})\n数据日期 ${datedRow.researchEvidence.tradeDate} · 来源 ${datedRow.researchEvidence.source}\n判定：出货特征（得分 ${w.score}）\n依据：${rs || '量价与资金流指向向下'}\n历史形态观察，不代表当前卖出指令。`, false, { private: true });
       } else if (w.verdict === 'wash') {
         // 洗盘观察：非卖出信号，仅提示
-        pushAll(`═══ 🧹 持仓历史形态观察·疑似洗盘 ═══\n${name}(${code})\n数据日期 ${datedRow.researchEvidence.tradeDate} · 来源 ${datedRow.researchEvidence.source}\n判定：洗盘（得分 +${w.score}）\n依据：${rs || '缩量回踩、下方有承接'}\n历史形态观察，不代表当前交易指令。`, false, { private: true });
+        const metadata=snapshot=>Object.fromEntries(['src','source','receivedAt','adjust','adjustment','priceBasis','frequency','period']
+          .map(field=>[field,snapshot?.[field]]));
+        const notice=require('./src/server/assistant-wash-producer').createWashObservationNotice({
+          purpose:'holding-wash-observation',configured:washConfigured,
+          source:{code,name,row:datedRow,rows:tail,flow:flowRec,result:w,snapshot:metadata(observedSnapshot)},
+          readSource:()=>{
+            const current=S.klines.get(code),currentFlow=_klFlowCache.get(code);
+            if(current!==observedSnapshot||current?.rows!==rows||
+              (currentFlow!==flowRec&&!(currentFlow===undefined&&flowRec?.data===null)))return null;
+            const currentTail=rows.slice(-30),last=rows[rows.length-1];
+            return {code,name:stockNameOf(code)||code,row:{price:last.close,...researchSnapshotFields(current,last)},
+              rows:currentTail,flow:flowRec,result:washVsDistribute(currentTail,flowRec),snapshot:metadata(current)};
+          },
+          readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+            preferences:S.config?.investmentAssistant};},
+          readHoldings:heldCodes,isAuthorized:()=>!isReplica()&&privReady()&&todayStr()===ds&&isDataWindow()&&isTradingTime(),
+          clock:()=>Date.now()});
+        pushAll(notice.text, false, {private:true,beforeSend:notice.beforeSend});
       }
     } catch (e) { console.error('[wash-alert] ' + code, e && e.message); }
   }
@@ -10478,26 +10507,6 @@ function pushAll(text, force, opts) {
     _release('夜间静默');
     return false;   // 夜间静默拦下：没发出去
   }
-  if (typeof process!=='undefined'&&process.env.V6_AUTO_STOCK_OBSERVATIONS==='1'&&typeof queuePushedStockObservations==='function') {
-    try{queuePushedStockObservations(text,_codes,opts);}catch{console.error('[research-observation] 意图封存失败，推送继续');}
-  }
-  // 实时通道：任何一条推送同步触达面板，打开着的页面立即刷新（不用等轮询）
-  // opts.private=true 属于私密消息（如持仓风控），只推给开发者连接，观看(只读)连接收不到
-  // opts.sseEdit=true 只影响 SSE 分流（同样只发开发者连接），**不改变外发目的地** ——
-  //   给「该本人看见、但外发通道不该改」的消息用（如模拟盘动态：它照旧发主机器人，
-  //   但内容含账户金额与逐笔买卖，不能广播给只读观看者的面板）。
-  try {
-    const evt = {
-      time: new Date().toLocaleTimeString('zh-CN'),
-      preview: String(text).replace(/<[^>]+>/g, '').replace(/\n+/g, ' | ').slice(0, 260)
-    };
-    if (opts && (opts.private || opts.sseEdit)) sseSendEdit('alert', evt); else sseSend('alert', evt);
-  } catch {}
-  // ⛔ 2026-10-05 新增：私密消息（opts.private）在配了私密机器人后【只发私密机器人】，
-  //    不再往群里那个共享机器人发，也不发邮箱 —— 持仓的金额、验证码都只该本人看见。
-  //    没配私密通道则记录私密未送达，不改发公共通道。
-  //    ⚠️ 位置很讲究：必须排在副本拦截/条数闸门/夜间静默/面板推送【之后】，
-  //       这样私密化只是"换个收件人"，不会顺手把静默和额度一起绕过去。
   // The private worker already repeats the frozen-price review for each attempt.
   // Public Feishu retries and the optional email transport use the same contract.
   const publicQuoteOptions = !opts.private && delivery.canRecommend && Array.isArray(opts.recommendationRows)
@@ -10531,6 +10540,29 @@ function pushAll(text, force, opts) {
       checked&&typeof checked==='object'?checked:{ok:false,why:'私密消息出队条件未通过'};}
     catch{return {ok:false,why:'私密消息出队条件无法核验'};}
   }:_newsReviewBeforeSend;
+  // A private veto must precede editor alerts and push-attempt capture. The
+  // original private admission and every queue attempt still recheck below.
+  if(opts.private&&_newsBeforeSend){const checked=_newsBeforeSend();if(!checked.ok){_release(checked.why);return false;}}
+  if (typeof process!=='undefined'&&process.env.V6_AUTO_STOCK_OBSERVATIONS==='1'&&typeof queuePushedStockObservations==='function') {
+    try{queuePushedStockObservations(text,_codes,opts);}catch{console.error('[research-observation] 意图封存失败，推送继续');}
+  }
+  // 实时通道：任何一条推送同步触达面板，打开着的页面立即刷新（不用等轮询）
+  // opts.private=true 属于私密消息（如持仓风控），只推给开发者连接，观看(只读)连接收不到
+  // opts.sseEdit=true 只影响 SSE 分流（同样只发开发者连接），**不改变外发目的地** ——
+  //   给「该本人看见、但外发通道不该改」的消息用（如模拟盘动态：它照旧发主机器人，
+  //   但内容含账户金额与逐笔买卖，不能广播给只读观看者的面板）。
+  try {
+    const evt = {
+      time: new Date().toLocaleTimeString('zh-CN'),
+      preview: String(text).replace(/<[^>]+>/g, '').replace(/\n+/g, ' | ').slice(0, 260)
+    };
+    if (opts && (opts.private || opts.sseEdit)) sseSendEdit('alert', evt); else sseSend('alert', evt);
+  } catch {}
+  // ⛔ 2026-10-05 新增：私密消息（opts.private）在配了私密机器人后【只发私密机器人】，
+  //    不再往群里那个共享机器人发，也不发邮箱 —— 持仓的金额、验证码都只该本人看见。
+  //    没配私密通道则记录私密未送达，不改发公共通道。
+  //    ⚠️ 位置很讲究：必须排在副本拦截/条数闸门/夜间静默/面板推送【之后】，
+  //       这样私密化只是"换个收件人"，不会顺手把静默和额度一起绕过去。
   if (opts && opts.private) {
     if (!privReady()) {
       _pushLast = { ret: true, sent: false, why: '私密通道未配置', t: Date.now() };
@@ -11345,7 +11377,7 @@ function buzhangItems() {
   return (b && b.items) || [];
 }
 
-function buildReviewMessage() {
+function buildReviewMessage(options) {
   const it = (S.review && S.review.items) || [];
   // ⛔ 本轮：**所有池子**都带「上涨原因」（用户：不是只加精选池，是全加，包括复盘趋势池啥的）。
   //    涨停股本就有【关注度Top8】的归因，这里把其余四个池补齐，共用同一套主线归并口径。
@@ -11372,8 +11404,20 @@ function buildReviewMessage() {
   // 复盘是哪一天的必须跟着快照一起说（见 mkReviewShell 注释）：以前只写 HH:MM:SS，
   //    读回来的旧档会被当成"刚刚算的"。日期取快照自带的 date，缺了就老老实实不写。
   const _rvDate = ((S.review && S.review.date) || '').replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
-  const tail = `\n复盘生成时间 ${_rvDate ? _rvDate + ' ' : ''}${(S.review && S.review.time) || '-'}（涨停池 ${_rvZtN} 只）${learnLine}${fusedEvoLine()}`;
-  if (!it.length) return `═══ 📋 每日复盘 ═══\n今日无涨停个股可复盘${tail}`;
+  const evolution = fusedEvoLine();
+  const tail = `\n复盘生成时间 ${_rvDate ? _rvDate + ' ' : ''}${(S.review && S.review.time) || '-'}（涨停池 ${_rvZtN} 只）${learnLine}${evolution}`;
+  // Declare scope at the actual builder, including its mixed market, stock,
+  // sector and model-study sections. Name-only peers cannot prove a private
+  // symbol envelope. The original string API remains available to callers.
+  const finish = text => options?.withSource===true ? {
+    text,contentCategories:it.length?['market','sector','stock','research']:
+      learnLine||evolution?['market','research']:['market'],
+    source:{review:S.review,
+      pools:it.length?_poolDefs.map(d=>({name:d[0],items:(d[1]||[]).slice(0,d[4])})):[],
+      learning:{samples:S.learn.samples,hits:S.learn.hits,scoreThreshold:S.learn.scoreThreshold,split:S.learn.split},
+      reasonCoverage:S.ztReasonHit,evolution}
+  } : text;
+  if (!it.length) return finish(`═══ 📋 每日复盘 ═══\n今日无涨停个股可复盘${tail}`);
   const cnt = k => it.filter(x => x[k]).length;
   // ⛔ 本轮（fy）：把「同花顺涨停原因覆盖了多少只」也写进统计 —— 取不到时要让人一眼看见是取数问题，
   //    而不是以为系统压根没有这项数据（实测本地 69/69、线上 12/69，云端取同花顺被限流）。
@@ -11393,7 +11437,24 @@ function buildReviewMessage() {
     const peers = (x.peers || []).length ? `\n  同板强势: ${(x.peers || []).map(p => typeof p === 'string' ? p : (p.role === 'leader' ? '🟥' : p.role === 'deputy' ? '🟧' : p.role === 'mid' ? '🟨' : '') + `${p.n}${p.lb > 1 ? `(${p.lb}板)` : ''}`).join('、')}` : '';
     return `▪ ${x.name}(${x.limitUpCount > 1 ? x.limitUpCount + '板' : '首板'}) ${probDef('ztNext')}概率${x.prob}% | ${shape} ${seal} ${brk}${_thsLine}${reason ? '\n  归因: ' + reason : ''}${peers}`;
   }).join('\n');
-  return `═══ 📋 每日复盘 · 涨停形态与归因 ═══\n${_rvHead}${stat}\n\n【关注度Top8】\n${top}${poolBlock}\n完整复盘见面板${tail}`;
+  return finish(`═══ 📋 每日复盘 · 涨停形态与归因 ═══\n${_rvHead}${stat}\n\n【关注度Top8】\n${top}${poolBlock}\n完整复盘见面板${tail}`);
+}
+
+function pushReviewMessage({manual=false,report}={}) {
+  const original=report||buildReviewMessage({withSource:true});
+  const notice=require('./src/server/assistant-review-producer').createReviewProducerNotice({
+    report:original,manual,clock:()=>Date.now(),
+    readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+      preferences:S.config?.investmentAssistant};},
+    readCurrentReport:()=>buildReviewMessage({withSource:true}),
+    readState:()=>{
+      const d=new Date(),minute=d.getHours()*60+d.getMinutes();
+      return {today:todayStr(),dataDay:reviewDataDay(),held:staleOf('review')==='held',
+        automaticWindow:isTradeDay(d)&&minute>=15*60+30,confirmedEmpty:poolConfirmedEmpty()};
+    },
+    isAuthorized:()=>!isReplica()&&privReady()
+  });
+  return pushAll(notice.text,true,{private:true,beforeSend:notice.beforeSend});
 }
 
 // ---------------- 次日作战计划（nextplan.js · 2026-10-01 正式挂载） ----------------
@@ -11847,7 +11908,11 @@ async function auctionNextDayOutcome(code, name, dateStr) {
 
 function nextPlanNewsOptions(){
   const np=S.nextplan||{},rows=[...(Array.isArray(np.plan?.picked)?np.plan.picked:[]),...(Array.isArray(np.relay)?np.relay:[])];
-  return rows.length?newsRecommendationSendOptions(rows,{private:true}):{private:true};
+  if(rows.length)return newsRecommendationSendOptions(rows,{private:true});
+  return require('./src/server/assistant-stock-summary-producer').stockSummaryOptions({purpose:'next-plan-empty',snapshot:np,
+    readSnapshot:()=>S.nextplan,privateReady:()=>privReady(),
+    readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+      preferences:S.config?.investmentAssistant};}});
 }
 function buildNextPlanMessage() {
   const np = S.nextplan || {};
@@ -11921,6 +11986,14 @@ function todayHead() {
   } catch { return ''; }
 }
 
+function researchNotificationOptions(purpose,text,{day=todayStr(),source=text,readSource}={}) {
+  const guard=require('./src/server/assistant-research-producer').createResearchProducerGuard({purpose,text,day,source,readSource,
+    readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+      preferences:S.config?.investmentAssistant};},
+    currentDay:todayStr,isPrimary:()=>!isReplica(),privateReady:()=>privReady(),isOpenDay:()=>isTradeDay(new Date())});
+  return guard?.beforeSend().ok?{private:true,beforeSend:guard.beforeSend}:null;
+}
+
 // ── 学习日报：每日22点推送当日学习成果 ──────────────────────────────────────
 // 用户原话：「当日学习了啥列个大纲，每天22点前通过私密通道发我」
 // 内容：K线补齐统计、学习库规模、命中率变化、各策略表现、学习进化自检
@@ -11986,65 +12059,85 @@ function pushLearnReport() {
   const ds = todayStr();
   if (sentToday(learnReportSentDate, ds, /学习日报/, 21 * 60 + 55)) return;   // gn 轮：补 dueMin，收盘后被拉起的容器也能补发（必达）
   const msg = buildLearnReport();
-  if (pushAll(msg, true, { private: true }) !== false) learnReportSentDate = ds;
+  const options=researchNotificationOptions('learning-daily',msg,{day:ds,readSource:buildLearnReport});
+  if(!options)return false;
+  if (pushAll(msg, true, options) !== false) {learnReportSentDate = ds;return true;}
+  return false;
 }
 
-// ── 推送结果学习日报（2026-10-30）────────────────────────────────────────
-// 数据源：daily-brief/_all_outcomes_report_<ds>.json（_analyze_all_outcomes.js 收盘后生成，实测 16:43-16:49）。
-// 内容：今日推送 outcome 分布 + 上涨率 TOP 信号 + 涨/跌分水岭条件 + 涨停 vs  mere涨区分。
+// ── 推送结果学习日报：消费原严格收盘观测，不授予训练或交易资格 ────────────
+// The original CLI writer also serves the existing daily scheduler. This reader
+// only validates canonical samples and recomputes descriptive close statistics.
 function buildOutcomesReport() {
-  const ds = todayStr();
-  const _fmt = d => `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
-  const fp = path.join(__dirname, '..', 'stock-dashboard-artifacts', 'daily-brief', `_all_outcomes_report_${ds}.json`);
-  if (!fs.existsSync(fp)) return null;
-  let r;
-  try { r = JSON.parse(fs.readFileSync(fp, 'utf8')); } catch { return null; }
-  if (!r || !r.summary || !r.summary.total) return null;
-  const s = r.summary;
-  const pct = n => (n / s.total * 100).toFixed(1) + '%';
-  let m = `═══ 📈 推送结果学习日报 · ${_fmt(ds)} ═══\n`;
-  m += `推送 ${s.total} 只：涨停 ${s.zt}（${pct(s.zt)}）｜上涨 ${s.up}（${pct(s.up)}）｜下跌 ${s.down}（${pct(s.down)}）｜平盘 ${s.flat}\n`;
-  m += `整体上涨率 ${s.winRate}%（含涨停）\n`;
-  // 上涨率 TOP 信号（样本≥3，按样本量排序取前 5）
-  const top = (r.titleStats || []).filter(x => x.n >= 3).sort((a, b) => b.n - a.n).slice(0, 5);
-  if (top.length) {
-    m += `\n【上涨率 TOP 信号】\n`;
-    for (const x of top) {
-      const title = String(x.title).replace(/═/g, '').trim();
-      m += `${x.winRate}%  ${title}（${x.n}条`;
-      if (x.ztRate > 0) m += `·涨停率${x.ztRate}%`;
-      m += `）\n`;
+  const ds=todayStr(),now=Date.now();
+  const {dateKey,validateStoredReview,summarizeOutcomes}=require('./src/core/pushed-outcome-review');
+  let snapshot,fd;
+  try {
+    if(dateKey(ds)!==ds||!Number.isSafeInteger(now)||now<=0)return null;
+    const root=path.resolve(process.env.V6_PUSH_OUTCOME_ROOT||__dirname);
+    const directory=fs.lstatSync(root),file=path.join(root,'learn_pushed_outcomes_review.json');
+    if(!directory.isDirectory()||directory.isSymbolicLink()||fs.existsSync(file+'.lock'))return null;
+    const named=fs.lstatSync(file);
+    if(!named.isFile()||named.isSymbolicLink()||named.size<2||named.size>32*1024*1024)return null;
+    fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));
+    const before=fs.fstatSync(fd),raw=fs.readFileSync(fd),after=fs.fstatSync(fd),current=fs.lstatSync(file);
+    if(!before.isFile()||before.dev!==named.dev||before.ino!==named.ino||raw.length!==before.size||
+      before.size!==after.size||before.mtimeMs!==after.mtimeMs||before.ctimeMs!==after.ctimeMs||
+      !current.isFile()||current.isSymbolicLink()||current.dev!==before.dev||current.ino!==before.ino||
+      current.size!==after.size||current.mtimeMs!==after.mtimeMs||current.ctimeMs!==after.ctimeMs||
+      fs.existsSync(file+'.lock'))return null;
+    snapshot=JSON.parse(raw.toString('utf8'));
+    const closeAt=Date.parse(`${ds.slice(0,4)}-${ds.slice(4,6)}-${ds.slice(6,8)}T15:00:00+08:00`);
+    if(snapshot.date!==ds||!Number.isSafeInteger(snapshot.updatedAt)||snapshot.updatedAt<closeAt||snapshot.updatedAt>now)return null;
+    validateStoredReview(snapshot,snapshot.updatedAt);
+  } catch { return null; }
+  finally { if(fd!==undefined)try{fs.closeSync(fd);}catch{return null;} }
+  // Stored summaries/coverage are derived fields, not independently verified
+  // denominators. A research runId or an accepted gateway receipt is no read
+  // receipt, and the old outcome format must never be a fallback here.
+  const current=snapshot.samples.filter(row=>row.ds===ds);
+  if(!current.length)return null;
+  const today=summarizeOutcomes(current,{now}),summary=summarizeOutcomes(snapshot.samples,{now});
+  const counts=today.outcomeCounts,total=summary.outcomeCounts;
+  const limitUp=current.filter(row=>row.zt===1).length;
+  let m=`═══ 📈 推送结果学习日报 · ${ds.slice(0,4)}-${ds.slice(4,6)}-${ds.slice(6,8)} ═══\n`;
+  m+=`当日 ${current.length} 只证券收盘观测：上涨 ${counts.up}｜下跌 ${counts.down}｜平盘 ${counts.flat}\n`;
+  m+=`涨停标签：已知 ${counts.limitUpKnown}，未知 ${counts.limitUpUnknown}`;
+  if(counts.limitUpKnown)m+=`；已知样本中涨停 ${limitUp} 只`;
+  m+='。\n完整推送覆盖：未知；未观测数量未知。\n';
+  m+=`\n近 ${summary.observedDays} 个有观测日期：${summary.samples} 个证券日，收盘上涨 ${total.up}、下跌 ${total.down}、平盘 ${total.flat}。\n`;
+  const groups=summary.titleStats.filter(row=>row.n>=3).sort((a,b)=>b.n-a.n||a.title.localeCompare(b.title)).slice(0,5);
+  if(groups.length){
+    m+='\n【按原消息标题分组；各组证券日可能重叠】\n';
+    for(const row of groups){
+      const title=row.title.replace(/[\u0000-\u001f\u007f═]/g,' ').trim().slice(0,100)||'未命名提醒';
+      m+=`${title}：${row.n} 个证券日，收盘上涨 ${row.closeUpRate}%、下跌 ${row.closeDownRate}%、平盘 ${row.closeFlatRate}%；涨停标签未知 ${row.ztUnknown}。\n`;
     }
   }
-  // 涨 vs 跌 分水岭（topDiffs 前 4，翻译成中文条件名）
-  const FEAT_CN = { amp20: '20日振幅', dd60: '60日回撤', pct: '推送时涨幅', gap20: '20日缺口数', gap: '当日跳空', cum5: '5日累计涨幅', amt: '成交额', upCons: '连涨天数', zt20: '20日涨停次数', zt60: '60日涨停次数', vr: '量比', rangePos: '区间位置', volTrend: '量能趋势', runUp: '60日涨幅' };
-  const td = (r.topDiffs || []).slice(0, 4);
-  if (td.length) {
-    m += `\n【涨 vs 跌 分水岭】\n`;
-    for (const d of td) {
-      const cn = FEAT_CN[d.key] || d.key;
-      m += `${cn}：涨中位 ${d.upMedian} / 跌中位 ${d.downMedian}（${d.direction}）\n`;
-    }
-    m += `规律：${td.filter(d => d.direction === 'down更高').map(d => FEAT_CN[d.key] || d.key).join('、') || '—'}偏大的是易跌票（追高被套特征）；${td.filter(d => d.direction === 'up更高').map(d => FEAT_CN[d.key] || d.key).join('、') || '—'}占优的是易涨票\n`;
-  }
-  // 涨停 vs  mere涨
-  const zu = (r.ztUpDiffs || []).slice(0, 3);
-  if (zu.length) {
-    m += `\n【涨停 vs mere 涨】\n`;
-    for (const d of zu) {
-      const cn = FEAT_CN[d.key] || d.key;
-      m += `${cn}：涨停 ${d.ztMedian} / 仅涨 ${d.upMedian}（${d.direction}）\n`;
-    }
-  }
-  m += `\n完整报告：面板「推送流水」或 all-outcomes-${ds.slice(0,4)}-${ds.slice(4,6)}-${ds.slice(6,8)}.html`;
+  m+='\n统计目标是当日收盘相对昨收的方向，不代表推送后收益、净收益或策略效果。\n';
+  m+='对应原盘中网关受理记录；设备接收与阅读未确认。收盘来源未独立核验，样本不用于训练或策略晋级。';
   return m;
 }
+let outcomesReportReviewTask;
 function pushOutcomesReport() {
+  if(isReplica()||!privReady())return;
   const ds = todayStr();
   if (sentToday(outcomesReportSentDate, ds, /推送结果学习日报/, 16 * 60 + 30)) return;   // 收盘后任何时刻补发窗口
-  const msg = buildOutcomesReport();
-  if (!msg) return;   // 报告未生成（analyze 未跑）——下轮再试
-  if (pushAll(msg, true, { private: true }) !== false) outcomesReportSentDate = ds;
+  let msg = buildOutcomesReport();
+  if(!msg){
+    try{
+      outcomesReportReviewTask ||= require('./scripts/pushed-outcome-review').createPushedOutcomeReviewTask();
+      const result=outcomesReportReviewTask({date:ds,root:path.resolve(process.env.V6_PUSH_OUTCOME_ROOT||__dirname),now:Date.now()});
+      if(!result)return;
+      msg=buildOutcomesReport();
+    }catch(error){console.error('[推送结果日报] 生成未完成:',error&&error.message);return;}
+  }
+  if (!msg) return;   // 严格档案尚不可读；原下一轮调度保留重试机会
+  // Notification preferences never disable the original statistical archive.
+  const options=researchNotificationOptions('pushed-close-outcomes',msg,{day:ds,readSource:buildOutcomesReport});
+  if(!options)return false;
+  if (pushAll(msg, true, options) !== false) {outcomesReportSentDate = ds;return true;}
+  return false;
 }
 
 
@@ -14087,7 +14180,8 @@ function learnMissedSeals() {
       chipPeakMedian: _median(missF.map(f => f.chipPeak && f.chipPeak.peakRatio != null ? f.chipPeak.peakRatio : null).filter(v => v != null)),
       volUpDnMedian: _median(missF.map(f => f.volTen && f.volTen.upDnRatio != null ? f.volTen.upDnRatio : null).filter(v => v != null))
     };
-    prev.days = (prev.days || []).concat([{ day, sealed: ztItems.length, discovered: disc.size, missed: missF.length, diff, missList: missF.map(f => f.code), summary }]).slice(-120);
+    const observation={day,sealed:ztItems.length,discovered:disc.size,missed:missF.length,diff,missList:missF.map(f=>f.code),summary};
+    prev.days = (prev.days || []).concat([observation]).slice(-120);
     prev.updatedAt = new Date().toISOString();
     atomicWrite(LEARN_MISSED_FILE, JSON.stringify(prev));
     const rc = {};
@@ -14098,7 +14192,16 @@ function learnMissedSeals() {
       const rcLine = Object.keys(rc).sort().map(k => `${k}类×${rc[k]}`).join(' ');
       const patternLine = summary.topPatterns.length ? `常见形态：${summary.topPatterns.join(' / ')}` : '';
       const chipLine = summary.chipDensePct != null ? `单峰密集：${summary.chipDensePct}%` : '';
-      pushAll(`═══ 📚 漏网治理日报 · ${day} ═══\n涨停 ${ztItems.length}：发现 ${disc.size} / 漏网 ${missF.length}\n漏因：${rcLine}${chipLine ? '｜' + chipLine : ''}${patternLine ? '｜' + patternLine : ''}\nA秒封→封板秒报(10s) | B暴动→前排名单 | C次强档→次日追溯 | D→人工归因\n${lines ? '区分条件（发现 vs 漏网 中位数）：\n' + lines : ''}`, false, { undo: null });
+      const message=`═══ 📚 漏网治理日报 · ${day} ═══\n涨停 ${ztItems.length}：发现 ${disc.size} / 漏网 ${missF.length}\n漏因：${rcLine}${chipLine ? '｜' + chipLine : ''}${patternLine ? '｜' + patternLine : ''}\nA秒封→封板秒报(10s) | B暴动→前排名单 | C次强档→次日追溯 | D→人工归因\n${lines ? '区分条件（发现 vs 漏网 中位数）：\n' + lines : ''}`;
+      const options=researchNotificationOptions('missed-seals-review',message,{day,source:observation,readSource:()=>{
+        // Queue review is read-only: readJsonSafe's corruption archival is a
+        // writer lifecycle action and must not run from a notification retry.
+        const st=fs.lstatSync(LEARN_MISSED_FILE);
+        if(!st.isFile()||st.isSymbolicLink()||st.size>32*1024*1024)return null;
+        const saved=JSON.parse(fs.readFileSync(LEARN_MISSED_FILE,'utf8'));
+        return Array.isArray(saved?.days)?saved.days.filter(row=>row?.day===day).at(-1):null;
+      }});
+      if(options)pushAll(message, false, {...options,undo:null});
     }
   } catch (e) { console.error('[learn-missed]', e && e.message); }
 }
@@ -14221,7 +14324,13 @@ try {
 const _fmtSealY = v => { const m = +(v || 0); return Math.abs(m) >= 1e8 ? (m / 1e8).toFixed(1) + '亿' : Math.round(m / 1e4) + '万'; };
 function ztSealPush(fresh, ztN) {
   const fmtY = _fmtSealY;
-  const ranked = fresh.map(z => { const sec = sectorOfStock({ code: z.code, name: z.name }) || z.sector || ''; return Object.assign({}, z, { sec, hot: (sectorHeat(sec) || {}).hot === true }); })
+  const sourceRows = new WeakMap();
+  const ranked = fresh.map(z => {
+    const sec = sectorOfStock({ code: z.code, name: z.name }) || z.sector || '';
+    const selected = Object.assign({}, z, { sec, hot: (sectorHeat(sec) || {}).hot === true });
+    sourceRows.set(selected, z);
+    return selected;
+  })
     .sort((a, b) => (b.sealAmount || 0) - (a.sealAmount || 0));
   // ll/lr：不再硬卡热门板块（弱市冷门封板也有复盘价值）——封单≥5000万（或缺失放行）按额排序每轮≤3
   // lr 实证：10-27 弱市封单普遍<2亿，2亿门槛把哨兵整沉默了；5000万=有真实封板强度即可报
@@ -14237,7 +14346,15 @@ function ztSealPush(fresh, ztN) {
     _ztSentPushed.add(x.code);
     const reason = (typeof ztReasonOf === 'function') ? (ztReasonOf(x.code) || '') : '';
     sentLogPush('seal', { code: x.code, name: x.name, text: `封单 ${fmtY(x.sealAmount)}${x.firstSeal ? ' · 首封 ' + x.firstSeal : ''} · ${x.sec || '未知板块'}` });
-    pushAll(`═══ 🔴 封板哨兵 · 来源记录观察 ═══\n${x.name}(${x.code})　池中记录价 ${x.price}\n记录日期 ${x.factEvidence.tradeDate} · 来源 ${x.factEvidence.source} · 本机观察 ${new Date(x.factEvidence.observedAt).toISOString()}\n板块：${x.sec || '未知'}（池中封板 ${ztN} 只）\n封单 ${fmtY(x.sealAmount)}${x.firstSeal ? ' · 首封 ' + x.firstSeal : ''}\n${reason ? '涨停原因：' + reason + '\n' : ''}封板池记录属于事实观察，不代表当前价格、可成交或买入建议。`, false, { private: true });
+    const notice = require('./src/server/assistant-seal-producer').createSealObservationNotice({
+      row:x,sourceRow:sourceRows.get(x),poolCount:ztN,reason,formatAmount:fmtY,clock:()=>Date.now(),
+      readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+        preferences:S.config?.investmentAssistant};},
+      readSourceState:()=>({...S.ztPoolSourceStatus,ready:S.ztPoolFetchOk===true,rows:S.ztPool}),
+      readReason:()=>typeof ztReasonOf==='function'?(ztReasonOf(x.code)||''):'',
+      isAuthorized:()=>!isReplica()&&privReady()
+    });
+    pushAll(notice.text, false, {private:true,beforeSend:notice.beforeSend});
     try { logSignal('ztsent', x.code, x.name, x.price, 50, learningSignalExtra(x, { seal: x.sealAmount, sec: x.sec })); } catch (e) {}
   }
 }
@@ -14285,6 +14402,9 @@ function ztRushScan() {
 const _secSurgeEv = new Map();      // sector -> [{at, code}]
 const _secSurgeFired = new Set();   // day|sector 当日只响一次
 let _secSurgeDay = '';
+function sectorSurgeWindow(events,now) {
+  return (events||[]).filter(event=>now-event.at<10*60*1000);
+}
 function sectorSurgeSentinel() {
   const day = todayStr();
   if (_secSurgeDay !== day) { _secSurgeDay = day; _secSurgeEv.clear(); _secSurgeFired.clear(); }
@@ -14297,8 +14417,8 @@ function sectorSurgeSentinel() {
     if (!sec) continue;
     let ev = _secSurgeEv.get(sec);
     if (!ev) { ev = []; _secSurgeEv.set(sec, ev); }
-    if (!ev.some(e => e.code === z.code)) ev.push({ at: now, code: z.code });
-    const win = ev.filter(e => now - e.at < 10 * 60 * 1000);
+    if (!ev.some(e => e.code === z.code)) ev.push(require('./src/server/assistant-sector-observation-producer').captureSectorObservation(z,now));
+    const win = sectorSurgeWindow(ev,now);
     // ⛔⛔ 2026-10-27 自检修（根因级，与 10-06 reviewSentDate 同款病根）：
     //    `_secSurgeFired` 是纯内存 Set，发布/重启/冷启动即清零；且首扫会把涨停池里所有在封
     //    个股当新事件(at=now)灌进窗口 → 每重启一次同一板块立即再触发。线上实测今天同一
@@ -14309,10 +14429,14 @@ function sectorSurgeSentinel() {
     //    语义代价与 pushedToday 全局口径一致：上次「送达结果未知」按已外发处理，当天不再
     //    自动补（宁可少一条，绝不重复）——用户既定偏好。
     const _surgeEsc = String(sec).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Both original headlines identify this same daily sector observation.
+    // Preserve accepted/unknown receipts across restarts without matching
+    // another sector whose name merely starts with this sector's name.
+    const _surgeTitle = new RegExp('(?:^|\\s)(?:板块暴动|板块观察) · ' + _surgeEsc + '(?:\\s+═+)?\\s*$');
     if (win.length >= 3 && !_secSurgeFired.has(day + '|' + sec)
-        && !(typeof pushedToday === 'function' && pushedToday(new RegExp('板块暴动 · ' + _surgeEsc)))) {
+        && !(typeof pushedToday === 'function' && pushedToday(_surgeTitle))) {
       _secSurgeFired.add(day + '|' + sec);
-      hit.push({ sec, n: win.length });
+      hit.push({ sec, n: win.length, events: Object.freeze(win.slice()) });
     }
   }
   // ⛔ 2026-10-30 回滚汇总缓冲（用户「看盘的所有推送不要改动」）：恢复每板块即时一张卡。
@@ -14326,7 +14450,22 @@ function sectorSurgeSentinel() {
     const lines = picks.map(p => `${p.name}(${p.code}) +${(+p.pct).toFixed(1)}% 净入${Math.round((p.mainInflow || 0) / 1e4)}万`);
     sentLogPush('sector', { code: picks[0] && picks[0].code, name: h.sec, text: `板块暴动：${h.n} 只封板` });
     const message = `═══ 🌋 板块观察 · ${h.sec} ═══\n本机10分钟观察窗口内首次见到${h.n}只封板记录（不是交易所封板发生时间）\n${lines.length ? '通过原行报价审核的未封前排：\n' + lines.join('\n') : '未封前排缺少合格报价，仅保留板块事实观察'}\n追高风险高，事实观察不授予买入资格。`;
-    pushAll(message, false, picks.length ? recommendationSendOptions(picks) : {});
+    if (picks.length) {
+      pushAll(message, false, recommendationSendOptions(picks));
+    } else {
+      const notice=require('./src/server/assistant-sector-observation-producer').createSectorObservationNotice({
+        sector:h.sec,events:h.events,text:message,clock:()=>Date.now(),
+        readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+          preferences:S.config?.investmentAssistant};},
+        readSourceState:()=>({...S.ztPoolSourceStatus,ready:S.ztPoolFetchOk===true}),
+        isAuthorized:()=>!isReplica()&&privReady(),
+        isCurrent:events=>_secSurgeDay===day&&todayStr()===day&&
+          events.every(event=>sectorSurgeWindow(_secSurgeEv.get(h.sec),Date.now()).includes(event))
+      });
+      const checked=notice.beforeSend();
+      if(!checked.ok){pushLog('板块订阅或原事实未通过·不外发','[原板块观察已暂停]',{note:checked.reason});continue;}
+      pushAll(notice.text, false, {private:true,beforeSend:notice.beforeSend});
+    }
   }
 }
 function ztSentinelTick() {
@@ -15215,8 +15354,21 @@ function pushDigest(kind) {
   if (kind === 'noon' && sentToday(digestNoonSentDate, ds, titleRe, dueMin)) return;
   if (kind === 'close' && sentToday(digestCloseSentDate, ds, titleRe, dueMin)) return;
   if (cfgSetOf('digestSilent')) { console.log('[digest] 摘要静默开关已开启，跳过定时推送'); return; }
+  // Once saved, the assistant setting owns this original schedule, including
+  // an explicit shutdown. A legacy report already in the private queue must
+  // not survive a switch to that setting or a later digest-silent change.
+  let paused=false;
+  const beforeSend=()=>{
+    if(paused)return {ok:false,why:'原盘面摘要已暂停'};
+    try{
+      investmentAssistantPreferences();
+      if(S.config?.investmentAssistant!==undefined||cfgSetOf('digestSilent'))paused=true;
+    }catch{paused=true;}
+    return paused?{ok:false,why:'助理设置或原摘要静默已接管，停止旧摘要'}:{ok:true};
+  };
+  if(!beforeSend().ok)return;
   const msg = buildDigestMessage(kind);
-  if (pushAll(msg, true, { private: true }) !== false) {
+  if (pushAll(msg, true, { private: true, beforeSend }) !== false) {
     if (kind === 'morning') digestMorningSentDate = ds;
     else if (kind === 'noon') digestNoonSentDate = ds;
     else digestCloseSentDate = ds;
@@ -16856,7 +17008,7 @@ async function refreshNews() {
 
 // 每日新闻汇总（工作日21:00推送 / 周日21:00周末汇总）：利好/利空分析归类 + 受益/受累板块个股 + 模拟盘避险
 // dates: 'YYYY-MM-DD' 数组（要汇总哪些天）；label: 推送标题；topN: 每类条数
-function buildNewsDigest(dates, label, topN, src) {
+function buildNewsDigest(dates, label, topN, src, options = {}) {
   topN = topN || 5;
   const title = label || '每日新闻汇总';
   // src：注入自定义数据源（假期全景汇总用 holidayBuf 拆出的 bad/good/neutral + arcLabel），不传则用近3日归档
@@ -16882,16 +17034,62 @@ function buildNewsDigest(dates, label, topN, src) {
     if (gs.length) msg += '\n\n【🔥 周末高频受益个股】\n' + gs.map(([s, n]) => `▪ ${s}（${n}条利好）`).join('\n');
     if (bs.length) msg += '\n【⛔ 周末避雷个股】\n' + bs.map(([s, n]) => `▪ ${s}（${n}条利空）`).join('\n');
   }
-  const badCodes = new Set(badAll.filter(newsDecisionAllowsItem).flatMap(x => x.codes));
-  const warn = [];
-  for (const [acc, cfg] of Object.entries(PAPER_CFG)) {
-    const hit = Object.values(PAPER[acc].positions || {}).filter(p => badCodes.has(p.code));
-    if (hit.length) warn.push(`${cfg.name}: ${hit.map(p => `${p.name}(${p.code})`).join('、')} ⚠️持仓踩利空`);
+  const includePortfolio = options.includePortfolio !== false, accounts = [];
+  let risk = [];
+  if (includePortfolio) {
+    const currentRisk = badAll.filter(newsDecisionAllowsItem), badCodes = new Set(currentRisk.flatMap(x => x.codes));
+    const warn = [];
+    for (const [acc, cfg] of Object.entries(PAPER_CFG)) {
+      const positions = Object.values(PAPER[acc].positions || {});
+      accounts.push({key:acc,name:cfg.name,positions:positions.map(p=>({code:p.code,name:p.name}))});
+      const hit = positions.filter(p => badCodes.has(p.code));
+      if (hit.length) warn.push(`${cfg.name}: ${hit.map(p => `${p.name}(${p.code})`).join('、')} ⚠️持仓踩利空`);
+    }
+    if (warn.length) msg += '\n\n【🛡 模拟盘避险】\n' + warn.join('\n');
+    else msg += '\n\n【🛡 模拟盘避险】当前持仓无利空标的，新进候选已自动避开利空股';
+    const held = new Set(accounts.flatMap(account=>account.positions.map(p=>p.code)));
+    risk = currentRisk.filter(item=>item.codes.some(code=>held.has(code)));
   }
-  if (warn.length) msg += '\n\n【🛡 模拟盘避险】\n' + warn.join('\n');
-  else msg += '\n\n【🛡 模拟盘避险】当前持仓无利空标的，新进候选已自动避开利空股';
   msg += `\n\n完整清单见面板 · 汇总时间 ${new Date().toLocaleTimeString('zh-CN')}`;
+  if(typeof options.capture==='function')options.capture({news:[...bad,...good,...neutral],risk,accounts,includePortfolio,
+    archiveCounts:{bad:badAll.length,good:goodAll.length,neutral:neutralAll.length}});
   return msg;
+}
+function newsDigestAccounts() {
+  // Read the existing authority only. A missing book must not be adopted,
+  // reset, traded or otherwise created as a side effect of a news digest.
+  return Object.entries(PAPER_CFG).map(([key,cfg])=>({key,name:cfg.name,
+    book:_paperAuthority[key].read(),expectedRevision:_paperAuthorityRevision[key],positions:PAPER[key].positions}));
+}
+function pushNewsDigest(dates, label, topN, src, force) {
+  let preferences,configured,contribution;
+  const stop=why=>{
+    _pushLast={ret:false,sent:false,why,t:Date.now()};
+    pushLog('新闻摘要·当前订阅或原证据未通过','[原摘要未进入发送]',{note:why});
+    return false;
+  };
+  try{
+    userConfigStore.verify();configured=S.config?.investmentAssistant!==undefined;
+    if(configured)preferences=require('./src/core/investment-assistant-preferences').readAssistantPreferences(S.config.investmentAssistant);
+    // A saved news-only choice renders no account section and reads no paper
+    // account. Unsaved users retain the complete original legacy body.
+    const text=buildNewsDigest(dates,label,topN,src,{includePortfolio:!configured||preferences.categories.portfolio!==false,
+      capture:value=>{contribution=value;}}),manual=inManualPush();
+    const beforeSend=require('./src/server/assistant-news-digest-producer').createNewsDigestGuard({contribution,configured,
+      readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+        preferences:S.config?.investmentAssistant};},
+      readAccounts:newsDigestAccounts,
+      readCurrentRisk:()=>((src?(S.news.holidayBuf||[]).filter(item=>item.type==='bad'):S.news.badAll)||[]).filter(newsDecisionAllowsItem),
+      readArchiveCounts:()=>Object.fromEntries(['bad','good','neutral'].map(type=>[type,
+        src?(S.news.holidayBuf||[]).filter(item=>item.type===type).length:(S.news[type+'All']||[]).length])),
+      allowHistorical:newsEvidenceAllowsItem,allowCurrent:newsDecisionAllowsItem,
+      readNewsState:newsEvidenceCurrent,isAuthorized:()=>privReady()&&(!isReplica()||manual)});
+    // Preserve the original automatic-replica terminal receipt and day lock.
+    // pushAll itself blocks all I/O before reaching this queued predicate.
+    if(isReplica()&&!manual)return pushWecom(text,force,{private:true,beforeSend});
+    const checked=beforeSend();if(!checked.ok)return stop(checked.why);
+    return pushWecom(text,force,{private:true,beforeSend});
+  }catch{return stop('原新闻摘要、当前订阅或模拟账户无法读取');}
 }
 
 // 假期辅助函数（开盘前夜汇总用）
@@ -16962,7 +17160,7 @@ let sanjinSiSentDate = sentLockFromPushLog(/三进四/, '三进四');
 let yierAuctionSentDate = sentLockFromPushLog(/一进二 · 竞价确认/, '一进二·竞价确认');
 let learnReportSentDate = sentLockFromPushLog(/学习日报/, '学习日报');
 // 推送结果学习日报（2026-10-30 用户「看一下上涨率高的都是哪些东西，改为飞书推送」）：
-// 每日收盘后读 all-outcomes 报告（16:43 由 automation 生成），把「推送命中率+涨跌分水岭条件」推飞书。
+// 原每日调度复用严格生成器读取已有流水与收盘缓存，私密推送收盘描述统计。
 let outcomesReportSentDate = sentLockFromPushLog(/推送结果学习日报/, '推送结果学习日报');
 // 盘面摘要三档（早盘/午盘/收盘）各查各的标题，互不当成"已发"
 let digestMorningSentDate = sentLockFromPushLog(/盘面摘要 · 早盘/, '盘面摘要·早盘');
@@ -19164,6 +19362,8 @@ async function init() {
   // ⛔ 三重保险：guard 防重入 + sentToday 幂等（内存闭锁 + 落盘流水）+ 只在交易日触发。
   setInterval(guard('digest', async () => {
     if(investmentAssistantPreferences().enabled){await investmentAssistantRuntime().tick();return;}
+    // An explicitly saved false is a shutdown, not an unsaved legacy user.
+    if(S.config?.investmentAssistant!==undefined)return;
     if (!isTradeDay(new Date())) return;
     const m = new Date().getHours() * 60 + new Date().getMinutes();
     if (m === 9 * 60 + 30) await pushDigest('morning');
@@ -19381,7 +19581,7 @@ async function init() {
       // ⛔ 复盘空池保护（2026-10-27）：只推【今天】的复盘。沿用旧档（held/旧日期）或数据未就绪时，
       //    绝不把昨天的复盘冒充今天推，也绝不发"今日无涨停"的谎报 —— 等数据回来下个 tick 再推。
       if (reviewIsStale()) { console.log('[复盘] 复盘非当日/未就绪（日期 ' + ((S.review && S.review.date) || '无') + '），跳过本次推送'); return; }
-      if (pushAll(buildReviewMessage(), true, { private: true }) !== false) reviewSentDate = ds;
+      if (pushReviewMessage() !== false) reviewSentDate = ds;
       else console.log('[复盘] 本轮推送被闸门拦下，保留今天重试机会');
     } catch (e) {
       console.error('[复盘] 推送异常:', e && e.message);
@@ -19423,7 +19623,7 @@ async function init() {
           //    绝不把昨天的复盘当今天的补发推给用户。
           if (it.length && !reviewIsStale()) {
             // ⛔ 同样按 pushAll 返回值闭锁：被闸门拦下就别把"今天已发"打上
-            if (pushAll(buildReviewMessage(), true, { private: true }) !== false) {
+            if (pushReviewMessage() !== false) {
               reviewSentDate = todayStr();
               remedyDone('reviewBoot', { ok: true }, it.length);   // dw：补发成功要登记，remedyState 才分得清「成了」还是「没跑」
               console.log('[复盘] 重启补发完成 items=' + it.length);
@@ -19868,7 +20068,12 @@ async function init() {
         //    且 9:25 之后窗口关闭再也不补。pushAll 被拦下时返回 true（不会自行解除的闸门），
         //    这里按「返回值 !== false 才置位」收口；夜间静默那种 false 才值得下轮重试。
         // ⛔ 2026-10-08 修：用户要求"竞价推送全部走私密通道" —— 竞价预览（9:20 早班车）改私密机器人
-        if (pushAll(m, true, strong.length ? recommendationSendOptions(strong, { private: true }) : {private:true}) !== false) auctionPrevDate = ds;
+        const options=strong.length?recommendationSendOptions(strong,{private:true}):
+          require('./src/server/assistant-stock-summary-producer').stockSummaryOptions({purpose:'auction-preview-empty',snapshot:au,
+            readSnapshot:()=>S.auction,includeSector:true,privateReady:()=>privReady(),
+            readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+              preferences:S.config?.investmentAssistant};}});
+        if (pushAll(m, true, options) !== false) auctionPrevDate = ds;
         else console.log('[竞价预览] 本轮推送被闸门拦下，保留今天重试机会');
         console.log('[竞价预览] 9:20 早班车已处理，样本 ' + rc + ' 只');
       } catch (e) { console.error('[竞价预览] 失败:', e && e.message); }
@@ -20252,7 +20457,7 @@ async function init() {
       //    若先把 digestSentDate 打成今天，当天就再也不会重试 —— 新闻汇总静默消失。
       //    （这条铁律已落实到 holiday/weekend/bootCheck 三处，此处是漏改的那个。）
       try {
-        if(pushWecom(buildNewsDigest([dsLabel()], digestLabel(), 5))!==false)digestSentDate = ds;
+        if(pushNewsDigest([dsLabel()], digestLabel(), 5)!==false)digestSentDate = ds;
       } catch (e) { console.error('[news] 每日汇总推送失败，保留今天重试机会:', (e && e.message) || e); }
     } else if (d.getDay() !== 0 && t >= 21 * 60 && t < 24 * 60 && !sentToday(digestSentDate, ds, /每日新闻汇总/, 21 * 60) && !newsReady()) {
       _digestDiag('每日新闻汇总', ds, S.news.badAll.length + S.news.goodAll.length + S.news.neutralAll.length);
@@ -20280,7 +20485,7 @@ async function init() {
       // 长假里的周日（如国庆 10/4）次日并不开盘，写成"开盘前必读"是误导 —— 按次日是否真开市决定措辞
       const wkLabel = isTradeDay(newsChinaClock(Date.now() + 86400000))
         ? '周末新闻汇总 · 开盘前必读' : '周末新闻汇总 · 休市要闻';
-      if(pushWecom(buildNewsDigest([sat, sun], wkLabel, 6), true)!==false)weekendSentDate = ds;
+      if(pushNewsDigest([sat, sun], wkLabel, 6, undefined, true)!==false)weekendSentDate = ds;
     } else if (d.getDay() === 0 && t >= 21 * 60 && t < 24 * 60 && !sentToday(weekendSentDate, ds, /周末新闻汇总/, 21 * 60) && !newsReady()) {
       _digestDiag('周末新闻汇总', ds, S.news.badAll.length + S.news.goodAll.length + S.news.neutralAll.length);
     }
@@ -20324,7 +20529,7 @@ async function init() {
       if (!it.length) { try { await computeReview(); } catch (e) { console.error('[health] 补推复盘 computeReview 失败:', e && e.message); } }
       it = (S.review && S.review.items) || [];
       if (!it.length) return { skip: 'reviewNoPool' };
-      if (pushAll(buildReviewMessage(), true, { private: true }) !== false) { reviewSentDate = todayStr(); return { ok: true, n: it.length }; }
+      if (pushReviewMessage() !== false) { reviewSentDate = todayStr(); return { ok: true, n: it.length }; }
       return { ok: false, error: '被闸门拦下' };
     } catch (e) { return { ok: false, error: (e && e.message) || String(e) }; }
     finally { reviewBusy = false; }
@@ -20445,11 +20650,11 @@ async function init() {
       const hb = S.news.holidayBuf || [];
       const f = ty => hb.filter(x => x.type === ty);
       const arc = `假期累计归档: 利空${f('bad').length}/利好${f('good').length}/中性${f('neutral').length}`;
-      const msg = buildNewsDigest(span, '假期要闻全景 · 开盘前必读', 8, { bad: f('bad'), good: f('good'), neutral: f('neutral'), arcLabel: arc });
       // ⛔ 先发后置位：反过来写的话，pushWecom 一旦抛错或被闸门拦下（条数/静默/副本），
       //    「今天已发」也被打上了 → 当天再也不会重试，整份假期汇总静默蒸发。
       //    复盘那处踩过一模一样的坑，这里别再踩第二次。
-      pushWecom(msg, true);
+      if(pushNewsDigest(span, '假期要闻全景 · 开盘前必读', 8,
+        { bad: f('bad'), good: f('good'), neutral: f('neutral'), arcLabel: arc }, true)===false)return;
       holidaySentDate = ds;
       console.log(`[news] 假期开盘前汇总已推送: 跨度${span.length}天 (${span[span.length - 1]}~${span[0]})`);
     } catch (e) { console.error('[news] holiday digest', e && e.message); }
@@ -20526,8 +20731,7 @@ async function init() {
     if (!(isTradeDay(d) && t >= 21 * 60 + 55 && t < 22 * 60 + 5 && !sentToday(learnReportSentDate, ds, /学习日报/, 21 * 60 + 55))) return;
     learnReportBusy = true;
     try {
-      if (pushAll(buildLearnReport(), true, { private: true }) !== false) learnReportSentDate = ds;
-      else console.log('[学习日报] 本轮推送被闸门拦下，保留今天重试机会');
+      if (pushLearnReport() === false) console.log('[学习日报] 本轮推送被闸门拦下，保留今天重试机会');
     } catch (e) { console.error('[学习日报] 推送异常:', e && e.message); }
     finally { learnReportBusy = false; }
   }, 30000);
@@ -20539,7 +20743,7 @@ async function init() {
       if (!isTradeDay(d)) { remedySkip('learnReportBoot', 'notTradeDay'); return; }
       if (t < 15 * 60 + 30 || t >= 24 * 60) { remedySkip('learnReportBoot', 'notAfterClose'); return; }
       if (sentToday(learnReportSentDate, todayStr(), /学习日报/, 21 * 60 + 55)) { remedySkip('learnReportBoot', 'alreadySent'); return; }
-      pushLearnReport();
+      if(pushLearnReport()===false){remedySkip('learnReportBoot','notificationNotQueued');return;}
       remedyDone('learnReportBoot', { ok: true }, 1);
       console.log('[学习日报] 启动补发完成');
     } catch (e) { console.error('[学习日报] 启动补发异常:', e && e.message); }
@@ -20547,7 +20751,7 @@ async function init() {
   setTimeout(_learnReportStartupCheck, 5 * 60 * 1000);   // 启动 5 分钟后试一次
   setTimeout(_learnReportStartupCheck, 12 * 60 * 1000);  // 12 分钟后再兜一次
 
-  // ⛔ 推送结果学习日报（2026-10-30）：报告 JSON 16:43 左右生成，窗口 17:00-23:59 每分钟查，出现即推（sentToday 钉当天一次）
+  // 推送结果学习日报：原 17:00–23:59 窗口内生成并读取严格观测；sentToday 保持当天一次。
   let _outcomesBusy = false;
   setInterval(() => {
     if (_outcomesBusy) return;
@@ -20747,6 +20951,7 @@ const _httpBootstrap = createDashboardServer({
       });
       const syncManualResearch=manualResearchProjection();
       const notifyResearch=require('./src/research/shortline-notice-scheduler').createShortlineNoticeScheduler({
+        readConfiguration:researchNoticeConfiguration,
         root:shortlineResearchDir(),getMarketSession:marketDisplaySession,isPrimary:researchPrimary,
         runJob:require('./src/server/research-workspace-job').runWorkspaceJob});
       void marketRecovery().tick().catch(()=>{});
@@ -22202,7 +22407,9 @@ function handle(req, res, u, body) {
       const arc = `假期累计归档: 利空${f('bad').length}/利好${f('good').length}/中性${f('neutral').length}`;
       const span = holidaySpanUpToToday();
       const dates = span.length ? span : [fmtD(new Date())];
-      pushWecom(buildNewsDigest(dates, '假期要闻全景 · 开盘前必读', 8, { bad: f('bad'), good: f('good'), neutral: f('neutral'), arcLabel: arc }), true);
+      if(pushNewsDigest(dates, '假期要闻全景 · 开盘前必读', 8,
+        { bad: f('bad'), good: f('good'), neutral: f('neutral'), arcLabel: arc }, true)===false)
+        return json(res,{ok:false,error:'新闻摘要当前订阅或原证据未通过，未进入发送'});
       // ⛔ 2026-10-06 补：手动补发同样是"今天已经发过"，必须打上闭锁 ——
       //    否则当晚 21:00 的自动假期全景还会再发一份（一年只有几次的汇总，重复一次很扎眼）。
       holidaySentDate = todayStr();
@@ -22241,7 +22448,8 @@ function handle(req, res, u, body) {
     const label = isSun ? wkLabel : (digestFallback ? '昨日新闻汇总（补发）' : '每日新闻汇总');
     const n = (S.news.badAll.length || 0) + (S.news.goodAll.length || 0) + (S.news.neutralAll.length || 0);
     if (!n) return json(res, { ok: false, error: '当前新闻归档为空，没有可汇总的内容' });
-    pushWecom(buildNewsDigest(dates, label, isSun ? 6 : 5), true);
+    if(pushNewsDigest(dates, label, isSun ? 6 : 5, undefined, true)===false)
+      return json(res,{ok:false,error:'新闻摘要当前订阅或原证据未通过，未进入发送'});
     // 手动补发也算「今天已送达」：否则凌晨手动补的那份，当晚 21:00 自动任务还会再发一份一模一样的
     // ⛔ 2026-10-06 补：周日这一半以前漏了 —— `if (!isSun)` 只在【工作日】置位，
     //    周日手动补的周末汇总**什么闭锁都不打**（weekendSentDate 那时还在 init() 里，接口够不着）
@@ -22926,7 +23134,8 @@ function handle(req, res, u, body) {
         //    「算失败」与「算成功」必须分开：算失败绝不用旧内容顶包（宁缺毋滥 / 判不出不硬判）。
         let _crErr = '';
         try { await computeReview(); } catch (e) { _crErr = (e && e.message) || String(e); console.error('[复盘] computeReview 失败:', e && e.message); }
-        const msg = buildReviewMessage();
+        const reviewReport = buildReviewMessage({withSource:true});
+        const msg = reviewReport.text;
         if (!msg || !String(msg).trim()) throw new Error('复盘内容为空（可能未取到行情/K线）');
         // ⛔ 复盘模块修（2026-10-28）：原判据 reviewIsStale() =「date ≠ 今天」，把两种情况混为一谈：
         //    ①真未就绪（沿用旧档 held，数据没回来）②本轮刚算出来、但归属日是上一交易日
@@ -22969,8 +23178,14 @@ function handle(req, res, u, body) {
           //    ① 消息首行加「📌 补发 · 数据日 <date>」—— 不占今天自动复盘的流水名；
           //    ② 闭锁置【覆盖日】而非 todayStr()。
           //    覆盖日就是今天时（15:30 后补发）行为完全不变。
-          const _rdd = (typeof reviewDataDay === 'function') ? reviewDataDay() : todayStr();
-          pushWecom(_rdd === todayStr() ? msg : ('📌 补发 · 数据日 ' + _rdd + '\n' + msg), true, { private: true });  // go 轮 A12：手动复盘补发改私密
+          // Bind both the label and lock to the computed report's actual day.
+          // A morning recomputation may already contain today's pool even while
+          // reviewDataDay() still points at the previous completed session.
+          const _rdd = String(reviewReport.source.review.date);
+          if (pushReviewMessage({manual:true,report:reviewReport}) === false) {
+            remedyDone('reviewBoot', {ok:false,error:'原复盘发送条件未通过'}, 0);
+            return;
+          }
           // ⛔ 2026-10-06 修（本轮角度：同一件事的两个入口必须共用同一把锁）：
           //    手动补发以前**完全不碰** reviewSentDate，而那个闭锁又是 init() 里的局部变量，
           //    接口想碰都碰不到。后果：用户在 16:00 手动补了一份复盘，15:30 起的那个自动
@@ -23898,6 +24113,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   }
   if(p==='/api/research/shortline'){
     const options={body,url:u,root:process.env.V6_SHORTLINE_DIR||path.join(__dirname,'data','shortline-research'),
+      readConfiguration:researchNoticeConfiguration,
       authenticate:(bearer,request)=>roleOf(bearer,clientIp(request)),isReplica:()=>!researchPrimary(),
       previousTradingDay:previousResearchDay,latestClosedDay:latestResearchClose,isOpenDay:day=>isTradeDay(new Date(day+'T12:00:00')),
       job:require('./src/server/research-workspace-job').runWorkspaceJob,

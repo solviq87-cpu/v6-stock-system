@@ -1,0 +1,21 @@
+{
+  "reviewedAt": "2026-11-30T09:39:36.470076+00:00",
+  "reviewer": "/root/recover_task_scope",
+  "mode": "bounded read-only code and actual test fixture review; no test rerun",
+  "confirmedDefects": [],
+  "scope": [
+    "scanWashDistributeAlerts wash branch",
+    "src/server/assistant-wash-producer.js",
+    "tests/assistant-wash-producer.test.js"
+  ],
+  "observations": [
+    "Saved configuration presence is bound before both original async reads",
+    "Wash rechecks current configuration, original heldCodes, original thirty-bar tail and flow record",
+    "Cache object replacement, field changes, original day/window and clock rollback reject the queued body",
+    "Adjacent distribute risk branch has no ordinary-preference guard",
+    "Original daily reservation and unknown-result behavior retained",
+    "Seventeen tests use actual scan -> pushAll -> private FSQ, including legacy/custom/holdings positive controls"
+  ],
+  "integrationNote": "Worktree baseline predates the root pushAll SSE/precheck ordering fix. The delivered patch has only wash scan hunks and two new files; it does not contain pushAll and must not replace the whole server.",
+  "patchSha256": "92073581a830a0bd1077afd72463bb5ad11e7fe88d267bf3874ebef04b827845"
+}

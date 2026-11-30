@@ -1,0 +1,1690 @@
+TAP version 13
+# Subtest: actual P03 preserves an unconfigured legacy user and original private renderer
+ok 1 - actual P03 preserves an unconfigured legacy user and original private renderer
+  ---
+  duration_ms: 6.564839
+  type: 'test'
+  ...
+# Subtest: actual P03 obeys explicitly saved disabled on both entry points
+ok 2 - actual P03 obeys explicitly saved disabled on both entry points
+  ---
+  duration_ms: 3.670005
+  type: 'test'
+  ...
+# Subtest: actual P03 obeys explicitly saved monitor off on both entry points
+ok 3 - actual P03 obeys explicitly saved monitor off on both entry points
+  ---
+  duration_ms: 4.437631
+  type: 'test'
+  ...
+# Subtest: actual P03 obeys explicitly saved stock category off on both entry points
+ok 4 - actual P03 obeys explicitly saved stock category off on both entry points
+  ---
+  duration_ms: 3.294867
+  type: 'test'
+  ...
+# Subtest: actual P03 filters saved watch scope before ranking and the original four-item cap
+ok 5 - actual P03 filters saved watch scope before ranking and the original four-item cap
+  ---
+  duration_ms: 26.438113
+  type: 'test'
+  ...
+# Subtest: actual P03 holdings scope uses the current original holdings reader
+ok 6 - actual P03 holdings scope uses the current original holdings reader
+  ---
+  duration_ms: 3.595017
+  type: 'test'
+  ...
+# Subtest: actual P03 industry scope refuses missing and mixed original industry membership
+ok 7 - actual P03 industry scope refuses missing and mixed original industry membership
+  ---
+  duration_ms: 3.8731
+  type: 'test'
+  ...
+# Subtest: actual P03 does not manufacture a different kind or approved opportunity for important-opportunities
+ok 8 - actual P03 does not manufacture a different kind or approved opportunity for important-opportunities
+  ---
+  duration_ms: 3.518491
+  type: 'test'
+  ...
+# Subtest: actual P03 does not manufacture a different kind or approved opportunity for risk-only
+ok 9 - actual P03 does not manufacture a different kind or approved opportunity for risk-only
+  ---
+  duration_ms: 2.569584
+  type: 'test'
+  ...
+# Subtest: actual P03 does not manufacture a different kind or approved opportunity for market-summary
+ok 10 - actual P03 does not manufacture a different kind or approved opportunity for market-summary
+  ---
+  duration_ms: 2.608481
+  type: 'test'
+  ...
+# Subtest: actual P03 does not manufacture a different kind or approved opportunity for ai-research
+ok 11 - actual P03 does not manufacture a different kind or approved opportunity for ai-research
+  ---
+  duration_ms: 2.227244
+  type: 'test'
+  ...
+# Subtest: actual P03 freezes the original row before buffering and retains unknown source fields
+ok 12 - actual P03 freezes the original row before buffering and retains unknown source fields
+  ---
+  duration_ms: 2.90728
+  type: 'test'
+  ...
+# Subtest: actual P03 rejects a whole pre-rendered mixed-scope part and releases its original handles
+ok 13 - actual P03 rejects a whole pre-rendered mixed-scope part and releases its original handles
+  ---
+  duration_ms: 2.670895
+  type: 'test'
+  ...
+# Subtest: actual P03 freezes queued pre-rendered source rows and composes an existing dispatch guard
+ok 14 - actual P03 freezes queued pre-rendered source rows and composes an existing dispatch guard
+  ---
+  duration_ms: 3.564592
+  type: 'test'
+  ...
+# Subtest: actual P03 rechecks settings after aggregation and before the original transport
+ok 15 - actual P03 rechecks settings after aggregation and before the original transport
+  ---
+  duration_ms: 3.328996
+  type: 'test'
+  ...
+# Subtest: actual P03 rechecks watch after aggregation and before the original transport
+ok 16 - actual P03 rechecks watch after aggregation and before the original transport
+  ---
+  duration_ms: 3.36682
+  type: 'test'
+  ...
+# Subtest: actual P03 rechecks settings-removed after aggregation and before the original transport
+ok 17 - actual P03 rechecks settings-removed after aggregation and before the original transport
+  ---
+  duration_ms: 4.113034
+  type: 'test'
+  ...
+# Subtest: actual P03 rechecks reader-failure after aggregation and before the original transport
+ok 18 - actual P03 rechecks reader-failure after aggregation and before the original transport
+  ---
+  duration_ms: 2.754895
+  type: 'test'
+  ...
+# Subtest: actual P03 rechecks saved settings before flush without manufacturing an empty send
+ok 19 - actual P03 rechecks saved settings before flush without manufacturing an empty send
+  ---
+  duration_ms: 2.4371
+  type: 'test'
+  ...
+# Subtest: actual P03 does not downgrade a managed buffered event when saved settings disappear
+ok 20 - actual P03 does not downgrade a managed buffered event when saved settings disappear
+  ---
+  duration_ms: 3.28867
+  type: 'test'
+  ...
+# Subtest: actual P03 higher-score replacement retains the original reservation without releasing its duplicate handle
+ok 21 - actual P03 higher-score replacement retains the original reservation without releasing its duplicate handle
+  ---
+  duration_ms: 3.588503
+  type: 'test'
+  ...
+# Subtest: actual P03 stronger replacement with its own handles cannot drop the managed buffer binding
+ok 22 - actual P03 stronger replacement with its own handles cannot drop the managed buffer binding
+  ---
+  duration_ms: 3.578723
+  type: 'test'
+  ...
+# Subtest: actual P03 invalid explicit trigger time cannot be repaired with another original alias
+ok 23 - actual P03 invalid explicit trigger time cannot be repaired with another original alias
+  ---
+  duration_ms: 3.487112
+  type: 'test'
+  ...
+# Subtest: actual P03 renders a selected original repeat-flow signal in the same message as its source reference
+ok 24 - actual P03 renders a selected original repeat-flow signal in the same message as its source reference
+  ---
+  duration_ms: 5.000073
+  type: 'test'
+  ...
+# Subtest: actual P03 only passes original reservation handles for included signals and releases omitted ones
+ok 25 - actual P03 only passes original reservation handles for included signals and releases omitted ones
+  ---
+  duration_ms: 2.826809
+  type: 'test'
+  ...
+# Subtest: the actual existing minute scheduler retains three legacy reports only for an unsaved user
+ok 26 - the actual existing minute scheduler retains three legacy reports only for an unsaved user
+  ---
+  duration_ms: 55.642818
+  type: 'test'
+  ...
+# Subtest: a saved disabled assistant does not fall back to the old three-report scheduler
+ok 27 - a saved disabled assistant does not fall back to the old three-report scheduler
+  ---
+  duration_ms: 7.166947
+  type: 'test'
+  ...
+# Subtest: a saved enabled assistant continues to own the single original scheduler
+ok 28 - a saved enabled assistant continues to own the single original scheduler
+  ---
+  duration_ms: 6.303443
+  type: 'test'
+  ...
+# Subtest: the original direct digest entry cannot bypass a saved shutdown or an assistant-owned schedule
+ok 29 - the original direct digest entry cannot bypass a saved shutdown or an assistant-owned schedule
+  ---
+  duration_ms: 11.249857
+  type: 'test'
+  ...
+# Subtest: saving shutdown while an old report waits cancels its real private delivery
+ok 30 - saving shutdown while an old report waits cancels its real private delivery
+  ---
+  duration_ms: 7.258264
+  type: 'test'
+  ...
+# Subtest: enabling the assistant while an old report waits cannot send both generations of report
+ok 31 - enabling the assistant while an old report waits cannot send both generations of report
+  ---
+  duration_ms: 7.481296
+  type: 'test'
+  ...
+# Subtest: the original digest-silent switch is reread before gateway I/O
+ok 32 - the original digest-silent switch is reread before gateway I/O
+  ---
+  duration_ms: 7.351906
+  type: 'test'
+  ...
+# Subtest: verification refresh of the original config is consumed by the actual direct producer
+ok 33 - verification refresh of the original config is consumed by the actual direct producer
+  ---
+  duration_ms: 6.619425
+  type: 'test'
+  ...
+# Subtest: the old force flag and an authorized manual context cannot reopen disabled digest routing
+ok 34 - the old force flag and an authorized manual context cannot reopen disabled digest routing
+  ---
+  duration_ms: 12.256054
+  type: 'test'
+  ...
+# Subtest: an unknown real queue result retains the original day marker and never retries
+ok 35 - an unknown real queue result retains the original day marker and never retries
+  ---
+  duration_ms: 9.087544
+  type: 'test'
+  ...
+# Subtest: P17 original daily entry preserves private legacy delivery and its original selected body
+ok 36 - P17 original daily entry preserves private legacy delivery and its original selected body
+  ---
+  duration_ms: 65.67268
+  type: 'test'
+  ...
+# Subtest: P17 original daily entry cannot bypass a saved disabled assistant
+ok 37 - P17 original daily entry cannot bypass a saved disabled assistant
+  ---
+  duration_ms: 22.970383
+  type: 'test'
+  ...
+# Subtest: P17 original weekend entry preserves private legacy delivery and its original selected body
+ok 38 - P17 original weekend entry preserves private legacy delivery and its original selected body
+  ---
+  duration_ms: 22.009401
+  type: 'test'
+  ...
+# Subtest: P17 original weekend entry cannot bypass a saved disabled assistant
+ok 39 - P17 original weekend entry cannot bypass a saved disabled assistant
+  ---
+  duration_ms: 20.98899
+  type: 'test'
+  ...
+# Subtest: P17 original holiday entry preserves private legacy delivery and its original selected body
+ok 40 - P17 original holiday entry preserves private legacy delivery and its original selected body
+  ---
+  duration_ms: 23.701316
+  type: 'test'
+  ...
+# Subtest: P17 original holiday entry cannot bypass a saved disabled assistant
+ok 41 - P17 original holiday entry cannot bypass a saved disabled assistant
+  ---
+  duration_ms: 17.597287
+  type: 'test'
+  ...
+# Subtest: P17 original manual entry preserves private legacy delivery and its original selected body
+ok 42 - P17 original manual entry preserves private legacy delivery and its original selected body
+  ---
+  duration_ms: 17.196795
+  type: 'test'
+  ...
+# Subtest: P17 original manual entry cannot bypass a saved disabled assistant
+ok 43 - P17 original manual entry cannot bypass a saved disabled assistant
+  ---
+  duration_ms: 14.62344
+  type: 'test'
+  ...
+# Subtest: P17 original manual-holiday entry preserves private legacy delivery and its original selected body
+ok 44 - P17 original manual-holiday entry preserves private legacy delivery and its original selected body
+  ---
+  duration_ms: 19.523448
+  type: 'test'
+  ...
+# Subtest: P17 original manual-holiday entry cannot bypass a saved disabled assistant
+ok 45 - P17 original manual-holiday entry cannot bypass a saved disabled assistant
+  ---
+  duration_ms: 15.407369
+  type: 'test'
+  ...
+# Subtest: P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"categories":{"news":false}}
+ok 46 - P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"categories":{"news":false}}
+  ---
+  duration_ms: 19.630644
+  type: 'test'
+  ...
+# Subtest: P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"holdings-only"}
+ok 47 - P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"holdings-only"}
+  ---
+  duration_ms: 17.278027
+  type: 'test'
+  ...
+# Subtest: P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"watchlist-only"}
+ok 48 - P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"watchlist-only"}
+  ---
+  duration_ms: 22.528593
+  type: 'test'
+  ...
+# Subtest: P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"industries-only","industries":["银行"]}
+ok 49 - P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"industries-only","industries":["银行"]}
+  ---
+  duration_ms: 17.878324
+  type: 'test'
+  ...
+# Subtest: P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"risk-only"}
+ok 50 - P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"risk-only"}
+  ---
+  duration_ms: 18.173442
+  type: 'test'
+  ...
+# Subtest: P17 saved news-only custom renders and sends news without reading any account
+ok 51 - P17 saved news-only custom renders and sends news without reading any account
+  ---
+  duration_ms: 20.609349
+  type: 'test'
+  ...
+# Subtest: P17 saved news-only market-summary renders and sends news without reading any account
+ok 52 - P17 saved news-only market-summary renders and sends news without reading any account
+  ---
+  duration_ms: 20.388892
+  type: 'test'
+  ...
+# Subtest: P17 queued original summary rereads saved preferences: disabled
+ok 53 - P17 queued original summary rereads saved preferences: disabled
+  ---
+  duration_ms: 26.200032
+  type: 'test'
+  ...
+# Subtest: P17 queued original summary rereads saved preferences: removed
+ok 54 - P17 queued original summary rereads saved preferences: removed
+  ---
+  duration_ms: 20.865689
+  type: 'test'
+  ...
+# Subtest: P17 queued original summary rereads saved preferences: unreadable
+ok 55 - P17 queued original summary rereads saved preferences: unreadable
+  ---
+  duration_ms: 21.916989
+  type: 'test'
+  ...
+# Subtest: P17 every original aggregate contributor remains bound even beyond eight headline items
+ok 56 - P17 every original aggregate contributor remains bound even beyond eight headline items
+  ---
+  duration_ms: 30.63562
+  type: 'test'
+  ...
+# Subtest: P17 a wholly unrelated out-of-period event retraction does not invalidate this summary
+ok 57 - P17 a wholly unrelated out-of-period event retraction does not invalidate this summary
+  ---
+  duration_ms: 17.323855
+  type: 'test'
+  ...
+# Subtest: P17 the literal archive-count line stays bound even when a removed row is outside the requested dates
+ok 58 - P17 the literal archive-count line stays bound even when a removed row is outside the requested dates
+  ---
+  duration_ms: 20.017985
+  type: 'test'
+  ...
+# Subtest: P17 a current held negative outside the summary dates is an actual portfolio contributor
+ok 59 - P17 a current held negative outside the summary dates is an actual portfolio contributor
+  ---
+  duration_ms: 31.10363
+  type: 'test'
+  ...
+# Subtest: P17 the current portfolio predicate expires independently of historical summary evidence
+ok 60 - P17 the current portfolio predicate expires independently of historical summary evidence
+  ---
+  duration_ms: 25.242485
+  type: 'test'
+  ...
+# Subtest: P17 a deleted original account is not recreated or adopted by a digest
+ok 61 - P17 a deleted original account is not recreated or adopted by a digest
+  ---
+  duration_ms: 15.111889
+  type: 'test'
+  ...
+# Subtest: P17 a synchronous holiday subscription rejection leaves the original day available for a valid later attempt
+ok 62 - P17 a synchronous holiday subscription rejection leaves the original day available for a valid later attempt
+  ---
+  duration_ms: 16.848957
+  type: 'test'
+  ...
+# Subtest: P17 original historical holiday evidence retains its own dates rather than receiving a new current-news TTL
+ok 63 - P17 original historical holiday evidence retains its own dates rather than receiving a new current-news TTL
+  ---
+  duration_ms: 16.084493
+  type: 'test'
+  ...
+# Subtest: P17 an actual journal revision cannot lend its identity to an older queued body
+ok 64 - P17 an actual journal revision cannot lend its identity to an older queued body
+  ---
+  duration_ms: 15.982571
+  type: 'test'
+  ...
+# Subtest: P17 queued summary rejects an unreadable or changed original dependency: unknown-intake
+ok 65 - P17 queued summary rejects an unreadable or changed original dependency: unknown-intake
+  ---
+  duration_ms: 15.269203
+  type: 'test'
+  ...
+# Subtest: P17 queued summary rejects an unreadable or changed original dependency: damaged-journal
+ok 66 - P17 queued summary rejects an unreadable or changed original dependency: damaged-journal
+  ---
+  duration_ms: 14.909772
+  type: 'test'
+  ...
+# Subtest: P17 queued summary rejects an unreadable or changed original dependency: damaged-account
+ok 67 - P17 queued summary rejects an unreadable or changed original dependency: damaged-account
+  ---
+  duration_ms: 16.044418
+  type: 'test'
+  ...
+# Subtest: P17 queued summary rejects an unreadable or changed original dependency: reset-account
+ok 68 - P17 queued summary rejects an unreadable or changed original dependency: reset-account
+  ---
+  duration_ms: 21.527448
+  type: 'test'
+  ...
+# Subtest: P17 queued summary rejects an unreadable or changed original dependency: stale-projection
+ok 69 - P17 queued summary rejects an unreadable or changed original dependency: stale-projection
+  ---
+  duration_ms: 15.27166
+  type: 'test'
+  ...
+# Subtest: P17 an unknown gateway result keeps the original daily marker without public fallback or retry
+ok 70 - P17 an unknown gateway result keeps the original daily marker without public fallback or retry
+  ---
+  duration_ms: 15.19945
+  type: 'test'
+  ...
+# Subtest: P17 automatic replicas preserve the original terminal receipt and daily lock without external delivery
+ok 71 - P17 automatic replicas preserve the original terminal receipt and daily lock without external delivery
+  ---
+  duration_ms: 13.783303
+  type: 'test'
+  ...
+# Subtest: actual server report consumes strict stored observations and states the descriptive target
+ok 72 - actual server report consumes strict stored observations and states the descriptive target
+  ---
+  duration_ms: 12.526965
+  type: 'test'
+  ...
+# Subtest: actual server has no fallback to the older unvalidated outcomes report
+ok 73 - actual server has no fallback to the older unvalidated outcomes report
+  ---
+  duration_ms: 1.081299
+  type: 'test'
+  ...
+# Subtest: actual report recomputes summaries from canonical samples and leaves full coverage unknown
+ok 74 - actual report recomputes summaries from canonical samples and leaves full coverage unknown
+  ---
+  duration_ms: 3.083553
+  type: 'test'
+  ...
+# Subtest: actual report retains the existing latest thirty observed-date summary without changing sample labels
+ok 75 - actual report retains the existing latest thirty observed-date summary without changing sample labels
+  ---
+  duration_ms: 3.241726
+  type: 'test'
+  ...
+# Subtest: actual report rejects invalid sample identity, duplicate records and invented maturity flags
+ok 76 - actual report rejects invalid sample identity, duplicate records and invented maturity flags
+  ---
+  duration_ms: 3.532521
+  type: 'test'
+  ...
+# Subtest: actual report refuses wrong date, missing current samples, future generation and unclosed observations
+ok 77 - actual report refuses wrong date, missing current samples, future generation and unclosed observations
+  ---
+  duration_ms: 3.295367
+  type: 'test'
+  ...
+# Subtest: actual report keeps unknown limit-up evidence separate from known denominators
+ok 78 - actual report keeps unknown limit-up evidence separate from known denominators
+  ---
+  duration_ms: 1.838428
+  type: 'test'
+  ...
+# Subtest: actual report rejects invalid JSON, writer locks, symlinks and oversized snapshots without moving them
+ok 79 - actual report rejects invalid JSON, writer locks, symlinks and oversized snapshots without moving them
+  ---
+  duration_ms: 1.479173
+  type: 'test'
+  ...
+# Subtest: actual report reads the default strict CLI location and preserves every original file
+ok 80 - actual report reads the default strict CLI location and preserves every original file
+  ---
+  duration_ms: 2.574471
+  type: 'test'
+  ...
+# Subtest: actual scheduled consumer sends the strict report through the original private path only once
+ok 81 - actual scheduled consumer sends the strict report through the original private path only once
+  ---
+  duration_ms: 4.610629
+  type: 'test'
+  ...
+# Subtest: actual scheduled consumer leaves missing or invalid strict reports unsent and unmarked
+ok 82 - actual scheduled consumer leaves missing or invalid strict reports unsent and unmarked
+  ---
+  duration_ms: 4.732116
+  type: 'test'
+  ...
+# Subtest: original daily timer generates the strict archive from original files and queues one private report
+ok 83 - original daily timer generates the strict archive from original files and queues one private report
+  ---
+  duration_ms: 4.02644
+  type: 'test'
+  ...
+# Subtest: read-only report preview never invokes the original writer even when valid source files exist
+ok 84 - read-only report preview never invokes the original writer even when valid source files exist
+  ---
+  duration_ms: 1.79554
+  type: 'test'
+  ...
+# Subtest: original timer time and trade-day gates plus primary/private gates precede generation
+ok 85 - original timer time and trade-day gates plus primary/private gates precede generation
+  ---
+  duration_ms: 4.415232
+  type: 'test'
+  ...
+# Subtest: unchanged missing inputs are not regenerated every minute and recover through the existing timer
+ok 86 - unchanged missing inputs are not regenerated every minute and recover through the existing timer
+  ---
+  duration_ms: 2.916858
+  type: 'test'
+  ...
+# Subtest: zero accepted samples never become an empty valid report and an original receipt update can recover
+ok 87 - zero accepted samples never become an empty valid report and an original receipt update can recover
+  ---
+  duration_ms: 2.781014
+  type: 'test'
+  ...
+# Subtest: the existing writer lock is preserved and its release permits the next original timer attempt
+ok 88 - the existing writer lock is preserved and its release permits the next original timer attempt
+  ---
+  duration_ms: 2.649239
+  type: 'test'
+  ...
+# Subtest: scheduled generation preserves canonical prior-day history and leaves legacy reports untouched
+ok 89 - scheduled generation preserves canonical prior-day history and leaves legacy reports untouched
+  ---
+  duration_ms: 3.114236
+  type: 'test'
+  ...
+# Subtest: invalid existing strict history is never overwritten or replaced by the old summary
+ok 90 - invalid existing strict history is never overwritten or replaced by the old summary
+  ---
+  duration_ms: 3.004941
+  type: 'test'
+  ...
+# Subtest: a pre-close cached receipt does not mature by waiting and requires changed original evidence
+ok 91 - a pre-close cached receipt does not mature by waiting and requires changed original evidence
+  ---
+  duration_ms: 3.819654
+  type: 'test'
+  ...
+# Subtest: a future original receipt stays rejected until its own timestamp and is then revalidated
+ok 92 - a future original receipt stays rejected until its own timestamp and is then revalidated
+  ---
+  duration_ms: 3.611096
+  type: 'test'
+  ...
+# Subtest: a private queue refusal preserves the strict archive and permits the next original tick without a rewrite
+ok 93 - a private queue refusal preserves the strict archive and permits the next original tick without a rewrite
+  ---
+  duration_ms: 2.215103
+  type: 'test'
+  ...
+# Subtest: actual read-only report fails closed if closing the snapshot descriptor reports an IO failure
+ok 94 - actual read-only report fails closed if closing the snapshot descriptor reports an IO failure
+  ---
+  duration_ms: 1.795102
+  type: 'test'
+  ...
+# Subtest: original paper producer honors an explicitly disabled assistant
+ok 95 - original paper producer honors an explicitly disabled assistant
+  ---
+  duration_ms: 27.221813
+  type: 'test'
+  ...
+# Subtest: original paper producer honors the portfolio category
+ok 96 - original paper producer honors the portfolio category
+  ---
+  duration_ms: 14.950231
+  type: 'test'
+  ...
+# Subtest: original paper producer does not treat ordinary fills as risk-only alerts
+ok 97 - original paper producer does not treat ordinary fills as risk-only alerts
+  ---
+  duration_ms: 14.085268
+  type: 'test'
+  ...
+# Subtest: original paper producer rechecks settings after the original transport queues the body
+ok 98 - original paper producer rechecks settings after the original transport queues the body
+  ---
+  duration_ms: 16.206068
+  type: 'test'
+  ...
+# Subtest: original paper producer rejects a reset account before a queued receipt leaves
+ok 99 - original paper producer rejects a reset account before a queued receipt leaves
+  ---
+  duration_ms: 20.544214
+  type: 'test'
+  ...
+# Subtest: original paper producer rejects an unreadable original account before aggregation
+ok 100 - original paper producer rejects an unreadable original account before aggregation
+  ---
+  duration_ms: 15.305045
+  type: 'test'
+  ...
+# Subtest: original paper producer does not accept text without a committed event reference
+ok 101 - original paper producer does not accept text without a committed event reference
+  ---
+  duration_ms: 12.50614
+  type: 'test'
+  ...
+# Subtest: original paper producer refuses a substituted account revision at capture
+ok 102 - original paper producer refuses a substituted account revision at capture
+  ---
+  duration_ms: 19.059607
+  type: 'test'
+  ...
+# Subtest: paper receipt keeps original trade clocks and private routing without changing the account
+ok 103 - paper receipt keeps original trade clocks and private routing without changing the account
+  ---
+  duration_ms: 20.280844
+  type: 'test'
+  ...
+# Subtest: later valid account revisions preserve the original receipt and its same event reference
+ok 104 - later valid account revisions preserve the original receipt and its same event reference
+  ---
+  duration_ms: 26.046903
+  type: 'test'
+  ...
+# Subtest: a queued receipt never treats removal of saved settings as a legacy opt-in
+ok 105 - a queued receipt never treats removal of saved settings as a legacy opt-in
+  ---
+  duration_ms: 18.209227
+  type: 'test'
+  ...
+# Subtest: an original user without saved assistant preferences retains the private receipt flow
+ok 106 - an original user without saved assistant preferences retains the private receipt flow
+  ---
+  duration_ms: 18.511113
+  type: 'test'
+  ...
+# Subtest: original learn notification consumes explicit saved off without disabling statistics
+ok 107 - original learn notification consumes explicit saved off without disabling statistics
+  ---
+  duration_ms: 5.844315
+  type: 'test'
+  ...
+# Subtest: original learn notification honors research category and the original subscription modes
+ok 108 - original learn notification honors research category and the original subscription modes
+  ---
+  duration_ms: 17.374792
+  type: 'test'
+  ...
+# Subtest: original learn research summary keeps custom, research and legacy subscriptions private
+ok 109 - original learn research summary keeps custom, research and legacy subscriptions private
+  ---
+  duration_ms: 10.739659
+  type: 'test'
+  ...
+# Subtest: queued learn research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+ok 110 - queued learn research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+  ---
+  duration_ms: 7.714687
+  type: 'test'
+  ...
+# Subtest: queued learn research summary rejects changed original facts and a changed day
+ok 111 - queued learn research summary rejects changed original facts and a changed day
+  ---
+  duration_ms: 4.989908
+  type: 'test'
+  ...
+# Subtest: queued learn research summary retains current primary, private and verified configuration gates
+ok 112 - queued learn research summary retains current primary, private and verified configuration gates
+  ---
+  duration_ms: 6.026389
+  type: 'test'
+  ...
+# Subtest: original missed notification consumes explicit saved off without disabling statistics
+ok 113 - original missed notification consumes explicit saved off without disabling statistics
+  ---
+  duration_ms: 4.089155
+  type: 'test'
+  ...
+# Subtest: original missed notification honors research category and the original subscription modes
+ok 114 - original missed notification honors research category and the original subscription modes
+  ---
+  duration_ms: 14.704288
+  type: 'test'
+  ...
+# Subtest: original missed research summary keeps custom, research and legacy subscriptions private
+ok 115 - original missed research summary keeps custom, research and legacy subscriptions private
+  ---
+  duration_ms: 6.029885
+  type: 'test'
+  ...
+# Subtest: queued missed research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+ok 116 - queued missed research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+  ---
+  duration_ms: 7.669572
+  type: 'test'
+  ...
+# Subtest: queued missed research summary rejects changed original facts and a changed day
+ok 117 - queued missed research summary rejects changed original facts and a changed day
+  ---
+  duration_ms: 5.102023
+  type: 'test'
+  ...
+# Subtest: queued missed research summary retains current primary, private and verified configuration gates
+ok 118 - queued missed research summary retains current primary, private and verified configuration gates
+  ---
+  duration_ms: 8.487123
+  type: 'test'
+  ...
+# Subtest: original outcomes notification consumes explicit saved off without disabling statistics
+ok 119 - original outcomes notification consumes explicit saved off without disabling statistics
+  ---
+  duration_ms: 10.917758
+  type: 'test'
+  ...
+# Subtest: original outcomes notification honors research category and the original subscription modes
+ok 120 - original outcomes notification honors research category and the original subscription modes
+  ---
+  duration_ms: 17.717189
+  type: 'test'
+  ...
+# Subtest: original outcomes research summary keeps custom, research and legacy subscriptions private
+ok 121 - original outcomes research summary keeps custom, research and legacy subscriptions private
+  ---
+  duration_ms: 10.194867
+  type: 'test'
+  ...
+# Subtest: queued outcomes research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+ok 122 - queued outcomes research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+  ---
+  duration_ms: 8.958775
+  type: 'test'
+  ...
+# Subtest: queued outcomes research summary rejects changed original facts and a changed day
+ok 123 - queued outcomes research summary rejects changed original facts and a changed day
+  ---
+  duration_ms: 5.384171
+  type: 'test'
+  ...
+# Subtest: queued outcomes research summary retains current primary, private and verified configuration gates
+ok 124 - queued outcomes research summary retains current primary, private and verified configuration gates
+  ---
+  duration_ms: 7.03331
+  type: 'test'
+  ...
+# Subtest: non-trading research setting narrows original post-close research notifications only
+ok 125 - non-trading research setting narrows original post-close research notifications only
+  ---
+  duration_ms: 10.089251
+  type: 'test'
+  ...
+# Subtest: original learning timer delegates the same checked path without changing its window, once lock or retry
+ok 126 - original learning timer delegates the same checked path without changing its window, once lock or retry
+  ---
+  duration_ms: 3.141446
+  type: 'test'
+  ...
+# Subtest: original learning startup supplement keeps its old window and cannot report a disabled notification as queued
+ok 127 - original learning startup supplement keeps its old window and cannot report a disabled notification as queued
+  ---
+  duration_ms: 1.826667
+  type: 'test'
+  ...
+# Subtest: original synchronous queue refusal retains the daily retry for the two report producers
+ok 128 - original synchronous queue refusal retains the daily retry for the two report producers
+  ---
+  duration_ms: 9.110372
+  type: 'test'
+  ...
+# Subtest: read-only original report builders remain usable while saved notifications are off
+ok 129 - read-only original report builders remain usable while saved notifications are off
+  ---
+  duration_ms: 2.81131
+  type: 'test'
+  ...
+# Subtest: missed research queue rereads damaged original statistics without renaming or replacing them
+ok 130 - missed research queue rereads damaged original statistics without renaming or replacing them
+  ---
+  duration_ms: 1.923252
+  type: 'test'
+  ...
+# Subtest: all four original review entries preserve the original builder and private sender for unsaved users
+ok 131 - all four original review entries preserve the original builder and private sender for unsaved users
+  ---
+  duration_ms: 87.102683
+  type: 'test'
+  ...
+# Subtest: saved shutdown blocks the actual automatic review entry without claiming the day sent
+ok 132 - saved shutdown blocks the actual automatic review entry without claiming the day sent
+  ---
+  duration_ms: 13.23649
+  type: 'test'
+  ...
+# Subtest: saved shutdown blocks the actual startup review entry without claiming the day sent
+ok 133 - saved shutdown blocks the actual startup review entry without claiming the day sent
+  ---
+  duration_ms: 9.585481
+  type: 'test'
+  ...
+# Subtest: saved shutdown blocks the actual heal review entry without claiming the day sent
+ok 134 - saved shutdown blocks the actual heal review entry without claiming the day sent
+  ---
+  duration_ms: 9.726491
+  type: 'test'
+  ...
+# Subtest: saved shutdown blocks the actual manual review entry without claiming the day sent
+ok 135 - saved shutdown blocks the actual manual review entry without claiming the day sent
+  ---
+  duration_ms: 15.001109
+  type: 'test'
+  ...
+# Subtest: the mixed original report consumes its market, sector, stock and research categories and close-report switch
+ok 136 - the mixed original report consumes its market, sector, stock and research categories and close-report switch
+  ---
+  duration_ms: 44.925582
+  type: 'test'
+  ...
+# Subtest: mixed review text and name-only peers do not acquire a personal, industry, risk or opportunity scope
+ok 137 - mixed review text and name-only peers do not acquire a personal, industry, risk or opportunity scope
+  ---
+  duration_ms: 67.226273
+  type: 'test'
+  ...
+# Subtest: waiting reviews reread shutdown, schedule, mode and deletion of an already saved setting
+ok 138 - waiting reviews reread shutdown, schedule, mode and deletion of an already saved setting
+  ---
+  duration_ms: 45.312984
+  type: 'test'
+  ...
+# Subtest: waiting original reviews reject revisions of the report, peers, auxiliary pool or learning figures
+ok 139 - waiting original reviews reject revisions of the report, peers, auxiliary pool or learning figures
+  ---
+  duration_ms: 48.858771
+  type: 'test'
+  ...
+# Subtest: waiting review data held, a changed data date and a new calendar day stop the old body
+ok 140 - waiting review data held, a changed data date and a new calendar day stop the old body
+  ---
+  duration_ms: 36.794096
+  type: 'test'
+  ...
+# Subtest: the healing entry cannot send a retained prior-day or held report as today
+ok 141 - the healing entry cannot send a retained prior-day or held report as today
+  ---
+  duration_ms: 18.527851
+  type: 'test'
+  ...
+# Subtest: manual previous-day replay keeps its actual date prefix and original day lock
+ok 142 - manual previous-day replay keeps its actual date prefix and original day lock
+  ---
+  duration_ms: 10.626649
+  type: 'test'
+  ...
+# Subtest: a freshly calculated today report in a manual morning request does not inherit the previous day label
+ok 143 - a freshly calculated today report in a manual morning request does not inherit the previous day label
+  ---
+  duration_ms: 11.182803
+  type: 'test'
+  ...
+# Subtest: manual dry and original editor rejection remain non-sending and do not claim the day
+ok 144 - manual dry and original editor rejection remain non-sending and do not claim the day
+  ---
+  duration_ms: 18.96503
+  type: 'test'
+  ...
+# Subtest: a manual send rejected by the original private-channel gate does not claim the review day
+ok 145 - a manual send rejected by the original private-channel gate does not claim the review day
+  ---
+  duration_ms: 10.80955
+  type: 'test'
+  ...
+# Subtest: an unknown review receipt retains the original daily reservation and no retry or public fallback occurs
+ok 146 - an unknown review receipt retains the original daily reservation and no retry or public fallback occurs
+  ---
+  duration_ms: 15.244018
+  type: 'test'
+  ...
+# Subtest: unsaved original seal facts still reach only the private queue with their original source time and quota exemption
+ok 147 - unsaved original seal facts still reach only the private queue with their original source time and quota exemption
+  ---
+  duration_ms: 42.142362
+  type: 'test'
+  ...
+# Subtest: saved assistant and stock shutdown each block the actual original seal sender
+ok 148 - saved assistant and stock shutdown each block the actual original seal sender
+  ---
+  duration_ms: 12.985829
+  type: 'test'
+  ...
+# Subtest: a saved custom subscription preserves the source fact and cannot acquire an opportunity, risk or research label
+ok 149 - a saved custom subscription preserves the source fact and cannot acquire an opportunity, risk or research label
+  ---
+  duration_ms: 25.15001
+  type: 'test'
+  ...
+# Subtest: full-pool context and unstructured reasons do not inherit a principal stock personal or industry permission
+ok 150 - full-pool context and unstructured reasons do not inherit a principal stock personal or industry permission
+  ---
+  duration_ms: 20.356361
+  type: 'test'
+  ...
+# Subtest: the original queue rereads saved shutdown, mode changes and deletion rather than reverting to legacy
+ok 151 - the original queue rereads saved shutdown, mode changes and deletion rather than reverting to legacy
+  ---
+  duration_ms: 19.962897
+  type: 'test'
+  ...
+# Subtest: a legacy queued observation starts respecting a newly saved shutdown
+ok 152 - a legacy queued observation starts respecting a newly saved shutdown
+  ---
+  duration_ms: 5.151108
+  type: 'test'
+  ...
+# Subtest: current source failure, changed count or changed source period invalidates the waiting original body
+ok 153 - current source failure, changed count or changed source period invalidates the waiting original body
+  ---
+  duration_ms: 16.159458
+  type: 'test'
+  ...
+# Subtest: a revised, replaced or withdrawn original selected record cannot silently replace a sealed message
+ok 154 - a revised, replaced or withdrawn original selected record cannot silently replace a sealed message
+  ---
+  duration_ms: 19.280093
+  type: 'test'
+  ...
+# Subtest: a reason revision while waiting does not authorize the already rendered original free text
+ok 155 - a reason revision while waiting does not authorize the already rendered original free text
+  ---
+  duration_ms: 5.83469
+  type: 'test'
+  ...
+# Subtest: the original dated fact purpose does not become a fabricated fifteen-second quote or approved TTL
+ok 156 - the original dated fact purpose does not become a fabricated fifteen-second quote or approved TTL
+  ---
+  duration_ms: 18.190989
+  type: 'test'
+  ...
+# Subtest: unavailable saved configuration or private authority prevents the original waiting send
+ok 157 - unavailable saved configuration or private authority prevents the original waiting send
+  ---
+  duration_ms: 20.524777
+  type: 'test'
+  ...
+# Subtest: an unknown original gateway receipt preserves the daily marker without retry or public fallback
+ok 158 - an unknown original gateway receipt preserves the daily marker without retry or public fallback
+  ---
+  duration_ms: 7.583935
+  type: 'test'
+  ...
+# Subtest: the original no-picks sector observation still reaches the private queue for an unsaved legacy user
+ok 159 - the original no-picks sector observation still reaches the private queue for an unsaved legacy user
+  ---
+  duration_ms: 53.005333
+  type: 'test'
+  ...
+# Subtest: explicit saved assistant or sector shutdown blocks the actual no-picks producer before quota
+ok 160 - explicit saved assistant or sector shutdown blocks the actual no-picks producer before quota
+  ---
+  duration_ms: 13.04604
+  type: 'test'
+  ...
+# Subtest: custom, market summary and a matching original industry preserve the same sector body
+ok 161 - custom, market summary and a matching original industry preserve the same sector body
+  ---
+  duration_ms: 24.210416
+  type: 'test'
+  ...
+# Subtest: a pure sector observation cannot acquire personal, opportunity, risk or research semantics
+ok 162 - a pure sector observation cannot acquire personal, opportunity, risk or research semantics
+  ---
+  duration_ms: 30.440923
+  type: 'test'
+  ...
+# Subtest: the original sector name must match a saved industry subscription
+ok 163 - the original sector name must match a saved industry subscription
+  ---
+  duration_ms: 5.747571
+  type: 'test'
+  ...
+# Subtest: queue wait rereads shutdown, scope change and deletion of an already saved record
+ok 164 - queue wait rereads shutdown, scope change and deletion of an already saved record
+  ---
+  duration_ms: 27.528758
+  type: 'test'
+  ...
+# Subtest: missing, future or conflicting original fact evidence cannot become a sector source approval
+ok 165 - missing, future or conflicting original fact evidence cannot become a sector source approval
+  ---
+  duration_ms: 20.349264
+  type: 'test'
+  ...
+# Subtest: an original source record changed while waiting cannot silently replace the sealed first observation
+ok 166 - an original source record changed while waiting cannot silently replace the sealed first observation
+  ---
+  duration_ms: 7.493833
+  type: 'test'
+  ...
+# Subtest: a source becoming unavailable after queueing stops the original sender
+ok 167 - a source becoming unavailable after queueing stops the original sender
+  ---
+  duration_ms: 7.51094
+  type: 'test'
+  ...
+# Subtest: the original ten-minute local observation window and original day remain final send conditions
+ok 168 - the original ten-minute local observation window and original day remain final send conditions
+  ---
+  duration_ms: 14.205522
+  type: 'test'
+  ...
+# Subtest: only the original selected three first observations bind the sealed message
+ok 169 - only the original selected three first observations bind the sealed message
+  ---
+  duration_ms: 8.267505
+  type: 'test'
+  ...
+# Subtest: the original picks branch keeps its existing stock guard and fifteen-second quote review
+ok 170 - the original picks branch keeps its existing stock guard and fifteen-second quote review
+  ---
+  duration_ms: 19.799219
+  type: 'test'
+  ...
+# Subtest: a no-picks unknown gateway result retains the original quota and daily marker without retry
+ok 171 - a no-picks unknown gateway result retains the original quota and daily marker without retry
+  ---
+  duration_ms: 8.93422
+  type: 'test'
+  ...
+# Subtest: a restarted sentinel preserves the actual accepted current-title record through original pushedToday
+ok 172 - a restarted sentinel preserves the actual accepted current-title record through original pushedToday
+  ---
+  duration_ms: 13.949393
+  type: 'test'
+  ...
+# Subtest: a restarted sentinel preserves the actual unknown current-title reservation through original pushedToday
+ok 173 - a restarted sentinel preserves the actual unknown current-title reservation through original pushedToday
+  ---
+  duration_ms: 17.483951
+  type: 'test'
+  ...
+# Subtest: sector dedupe only recognizes exact old or current sector titles and the original same-day receipt states
+ok 174 - sector dedupe only recognizes exact old or current sector titles and the original same-day receipt states
+  ---
+  duration_ms: 28.850499
+  type: 'test'
+  ...
+# Subtest: shared stock boundary preserves all three original delivery kinds for a legacy user
+ok 175 - shared stock boundary preserves all three original delivery kinds for a legacy user
+  ---
+  duration_ms: 52.320835
+  type: 'test'
+  ...
+# Subtest: saved assistant disabled blocks each structurally identified stock delivery before message quota
+ok 176 - saved assistant disabled blocks each structurally identified stock delivery before message quota
+  ---
+  duration_ms: 12.311752
+  type: 'test'
+  ...
+# Subtest: saved stock category is consumed by the actual common sender
+ok 177 - saved stock category is consumed by the actual common sender
+  ---
+  duration_ms: 4.432297
+  type: 'test'
+  ...
+# Subtest: unmapped stock modes cannot borrow a score, caller approval or opportunity level
+ok 178 - unmapped stock modes cannot borrow a score, caller approval or opportunity level
+  ---
+  duration_ms: 21.634838
+  type: 'test'
+  ...
+# Subtest: a matching complete holdings stock message still sends through the original queue
+ok 179 - a matching complete holdings stock message still sends through the original queue
+  ---
+  duration_ms: 6.163703
+  type: 'test'
+  ...
+# Subtest: the common holdings filter checks all original rows and all codes in the body
+ok 180 - the common holdings filter checks all original rows and all codes in the body
+  ---
+  duration_ms: 4.969573
+  type: 'test'
+  ...
+# Subtest: an extra body code cannot escape watch scope through a shorter recommendationRows array
+ok 181 - an extra body code cannot escape watch scope through a shorter recommendationRows array
+  ---
+  duration_ms: 3.880771
+  type: 'test'
+  ...
+# Subtest: a known extra stock name in the rendered message is part of its scope
+ok 182 - a known extra stock name in the rendered message is part of its scope
+  ---
+  duration_ms: 3.872294
+  type: 'test'
+  ...
+# Subtest: a name-only historical producer without complete rendered identities stays unknown in a personal mode
+ok 183 - a name-only historical producer without complete rendered identities stays unknown in a personal mode
+  ---
+  duration_ms: 4.319825
+  type: 'test'
+  ...
+# Subtest: matching original industry evidence allows the complete structured stock message
+ok 184 - matching original industry evidence allows the complete structured stock message
+  ---
+  duration_ms: 5.447658
+  type: 'test'
+  ...
+# Subtest: an extra body stock without an original frozen industry cannot inherit another stocks industry
+ok 185 - an extra body stock without an original frozen industry cannot inherit another stocks industry
+  ---
+  duration_ms: 4.016205
+  type: 'test'
+  ...
+# Subtest: conflicting or missing original industry rows cannot be replaced by current market classification
+ok 186 - conflicting or missing original industry rows cannot be replaced by current market classification
+  ---
+  duration_ms: 10.62193
+  type: 'test'
+  ...
+# Subtest: explicit industry references in the complete body are included in the subscription check
+ok 187 - explicit industry references in the complete body are included in the subscription check
+  ---
+  duration_ms: 4.301426
+  type: 'test'
+  ...
+# Subtest: a current holdings withdrawal during queue wait blocks the frozen message and releases once
+ok 188 - a current holdings withdrawal during queue wait blocks the frozen message and releases once
+  ---
+  duration_ms: 4.601507
+  type: 'test'
+  ...
+# Subtest: a current watchlist withdrawal during queue wait blocks the original dispatch
+ok 189 - a current watchlist withdrawal during queue wait blocks the original dispatch
+  ---
+  duration_ms: 6.548946
+  type: 'test'
+  ...
+# Subtest: saved preferences removed after admission cannot restore legacy allowance
+ok 190 - saved preferences removed after admission cannot restore legacy allowance
+  ---
+  duration_ms: 5.7615
+  type: 'test'
+  ...
+# Subtest: the original beforeSend callback is followed by another current subscription check
+ok 191 - the original beforeSend callback is followed by another current subscription check
+  ---
+  duration_ms: 5.526666
+  type: 'test'
+  ...
+# Subtest: an original Promise with a forged ok field cannot serve as a synchronous stock callback
+ok 192 - an original Promise with a forged ok field cannot serve as a synchronous stock callback
+  ---
+  duration_ms: 4.975329
+  type: 'test'
+  ...
+# Subtest: an original synchronous veto is preserved by the shared stock guard
+ok 193 - an original synchronous veto is preserved by the shared stock guard
+  ---
+  duration_ms: 5.174174
+  type: 'test'
+  ...
+# Subtest: force and existing manual permission cannot turn a disabled stock subscription into approval
+ok 194 - force and existing manual permission cannot turn a disabled stock subscription into approval
+  ---
+  duration_ms: 5.520832
+  type: 'test'
+  ...
+# Subtest: the shared stock layer retains the original final quote and news vetoes
+ok 195 - the shared stock layer retains the original final quote and news vetoes
+  ---
+  duration_ms: 13.546598
+  type: 'test'
+  ...
+# Subtest: an I/O outcome unknown keeps every original reservation and does not retry
+ok 196 - an I/O outcome unknown keeps every original reservation and does not retry
+  ---
+  duration_ms: 7.273651
+  type: 'test'
+  ...
+# Subtest: an original risk message without a structured stock delivery is not classified by its title or security code
+ok 197 - an original risk message without a structured stock delivery is not classified by its title or security code
+  ---
+  duration_ms: 4.936315
+  type: 'test'
+  ...
+# Subtest: fabricated assistant capability flags cannot bypass either original grant validation or stock preferences
+ok 198 - fabricated assistant capability flags cannot bypass either original grant validation or stock preferences
+  ---
+  duration_ms: 4.582432
+  type: 'test'
+  ...
+# Subtest: a common public stock queue repeats subscription review before its actual gateway attempt
+ok 199 - a common public stock queue repeats subscription review before its actual gateway attempt
+  ---
+  duration_ms: 5.763163
+  type: 'test'
+  ...
+# Subtest: public and optional email dispatch cannot skip changes made inside the original stock callback
+ok 200 - public and optional email dispatch cannot skip changes made inside the original stock callback
+  ---
+  duration_ms: 5.017826
+  type: 'test'
+  ...
+# Subtest: mutating caller arrays after queueing cannot move a previously rendered stock into the new selected scope
+ok 201 - mutating caller arrays after queueing cannot move a previously rendered stock into the new selected scope
+  ---
+  duration_ms: 8.304812
+  type: 'test'
+  ...
+# Subtest: a preference record first observed inside the original callback cannot later disappear into legacy mode
+ok 202 - a preference record first observed inside the original callback cannot later disappear into legacy mode
+  ---
+  duration_ms: 5.045445
+  type: 'test'
+  ...
+# Subtest: the actual stock sender keeps valid assistant capabilities under their own current review chain
+ok 203 - the actual stock sender keeps valid assistant capabilities under their own current review chain
+  ---
+  duration_ms: 10.708797
+  type: 'test'
+  ...
+# Subtest: rejected asynchronous original stock callbacks are synchronously denied without an unhandled rejection
+ok 204 - rejected asynchronous original stock callbacks are synchronously denied without an unhandled rejection
+  ---
+  duration_ms: 114.275557
+  type: 'test'
+  ...
+# Subtest: the original source check follows a stock callback that changes final dispatch evidence: public-quote
+ok 205 - the original source check follows a stock callback that changes final dispatch evidence: public-quote
+  ---
+  duration_ms: 4.857686
+  type: 'test'
+  ...
+# Subtest: the original source check follows a stock callback that changes final dispatch evidence: private-dated-news
+ok 206 - the original source check follows a stock callback that changes final dispatch evidence: private-dated-news
+  ---
+  duration_ms: 4.674787
+  type: 'test'
+  ...
+# Subtest: actual nextplan empty-summary fallback cannot reach private transport after saved master off
+ok 207 - actual nextplan empty-summary fallback cannot reach private transport after saved master off
+  ---
+  duration_ms: 25.084215
+  type: 'test'
+  ...
+# Subtest: actual nextplan empty summary consumes stock category and refuses unproven personal or special modes
+ok 208 - actual nextplan empty summary consumes stock category and refuses unproven personal or special modes
+  ---
+  duration_ms: 40.777679
+  type: 'test'
+  ...
+# Subtest: actual nextplan custom and unsaved legacy empty summaries keep the original private path
+ok 209 - actual nextplan custom and unsaved legacy empty summaries keep the original private path
+  ---
+  duration_ms: 31.816512
+  type: 'test'
+  ...
+# Subtest: actual queued nextplan summary rechecks changed subscription before private I/O
+ok 210 - actual queued nextplan summary rechecks changed subscription before private I/O
+  ---
+  duration_ms: 13.329697
+  type: 'test'
+  ...
+# Subtest: actual queued nextplan summary rejects replacement or mutation of its original producer snapshot
+ok 211 - actual queued nextplan summary rejects replacement or mutation of its original producer snapshot
+  ---
+  duration_ms: 6.216732
+  type: 'test'
+  ...
+# Subtest: actual auction empty-summary fallback cannot reach private transport after saved master off
+ok 212 - actual auction empty-summary fallback cannot reach private transport after saved master off
+  ---
+  duration_ms: 6.090138
+  type: 'test'
+  ...
+# Subtest: actual auction empty summary consumes stock category and refuses unproven personal or special modes
+ok 213 - actual auction empty summary consumes stock category and refuses unproven personal or special modes
+  ---
+  duration_ms: 40.079675
+  type: 'test'
+  ...
+# Subtest: actual auction custom and unsaved legacy empty summaries keep the original private path
+ok 214 - actual auction custom and unsaved legacy empty summaries keep the original private path
+  ---
+  duration_ms: 13.333249
+  type: 'test'
+  ...
+# Subtest: actual queued auction summary rechecks changed subscription before private I/O
+ok 215 - actual queued auction summary rechecks changed subscription before private I/O
+  ---
+  duration_ms: 14.67852
+  type: 'test'
+  ...
+# Subtest: actual queued auction summary rejects replacement or mutation of its original producer snapshot
+ok 216 - actual queued auction summary rejects replacement or mutation of its original producer snapshot
+  ---
+  duration_ms: 7.956109
+  type: 'test'
+  ...
+# Subtest: actual preview empty-summary fallback cannot reach private transport after saved master off
+ok 217 - actual preview empty-summary fallback cannot reach private transport after saved master off
+  ---
+  duration_ms: 6.703169
+  type: 'test'
+  ...
+# Subtest: actual preview empty summary consumes stock category and refuses unproven personal or special modes
+ok 218 - actual preview empty summary consumes stock category and refuses unproven personal or special modes
+  ---
+  duration_ms: 43.618932
+  type: 'test'
+  ...
+# Subtest: actual preview custom and unsaved legacy empty summaries keep the original private path
+ok 219 - actual preview custom and unsaved legacy empty summaries keep the original private path
+  ---
+  duration_ms: 11.2649
+  type: 'test'
+  ...
+# Subtest: actual queued preview summary rechecks changed subscription before private I/O
+ok 220 - actual queued preview summary rechecks changed subscription before private I/O
+  ---
+  duration_ms: 12.68449
+  type: 'test'
+  ...
+# Subtest: actual queued preview summary rejects replacement or mutation of its original producer snapshot
+ok 221 - actual queued preview summary rejects replacement or mutation of its original producer snapshot
+  ---
+  duration_ms: 6.730481
+  type: 'test'
+  ...
+# Subtest: next-plan and auction options bind saved status before pushAll, not only when dequeued
+ok 222 - next-plan and auction options bind saved status before pushAll, not only when dequeued
+  ---
+  duration_ms: 11.014295
+  type: 'test'
+  ...
+# Subtest: auction source-record sector content consumes its real sector category without inventing stock quotes
+ok 223 - auction source-record sector content consumes its real sector category without inventing stock quotes
+  ---
+  duration_ms: 9.631907
+  type: 'test'
+  ...
+# Subtest: an unchanged original auction source record does not acquire a fabricated fifteen-second quote expiry
+ok 224 - an unchanged original auction source record does not acquire a fabricated fifteen-second quote expiry
+  ---
+  duration_ms: 5.497658
+  type: 'test'
+  ...
+# Subtest: existing nonempty recommendation and news branches still use their original evidence
+ok 225 - existing nonempty recommendation and news branches still use their original evidence
+  ---
+  duration_ms: 14.654136
+  type: 'test'
+  ...
+# Subtest: preview preserves its original window and an unknown private result keeps the daily lock and quota
+ok 226 - preview preserves its original window and an unknown private result keeps the daily lock and quota
+  ---
+  duration_ms: 8.381861
+  type: 'test'
+  ...
+# Subtest: initial nextplan private veto precedes editor SSE and push-attempt capture
+ok 227 - initial nextplan private veto precedes editor SSE and push-attempt capture
+  ---
+  duration_ms: 6.112553
+  type: 'test'
+  ...
+# Subtest: initial auction private veto precedes editor SSE and push-attempt capture
+ok 228 - initial auction private veto precedes editor SSE and push-attempt capture
+  ---
+  duration_ms: 5.842253
+  type: 'test'
+  ...
+# Subtest: initial preview private veto precedes editor SSE and push-attempt capture
+ok 229 - initial preview private veto precedes editor SSE and push-attempt capture
+  ---
+  duration_ms: 5.823669
+  type: 'test'
+  ...
+# Subtest: P02 actual wash scan preserves legacy observation and original private sender
+ok 230 - P02 actual wash scan preserves legacy observation and original private sender
+  ---
+  duration_ms: 44.95186
+  type: 'test'
+  ...
+# Subtest: P02 actual wash scan preserves custom observation and original private sender
+ok 231 - P02 actual wash scan preserves custom observation and original private sender
+  ---
+  duration_ms: 9.568094
+  type: 'test'
+  ...
+# Subtest: P02 actual wash scan preserves holdings-only observation and original private sender
+ok 232 - P02 actual wash scan preserves holdings-only observation and original private sender
+  ---
+  duration_ms: 8.500855
+  type: 'test'
+  ...
+# Subtest: P02 saved shutdown blocks the actual nonempty wash producer
+ok 233 - P02 saved shutdown blocks the actual nonempty wash producer
+  ---
+  duration_ms: 7.399232
+  type: 'test'
+  ...
+# Subtest: P02 actual stock and portfolio categories plus monitor switch narrow the original wash observation
+ok 234 - P02 actual stock and portfolio categories plus monitor switch narrow the original wash observation
+  ---
+  duration_ms: 14.211795
+  type: 'test'
+  ...
+# Subtest: P02 a holding observation acquires no watchlist, industry, risk or approved-opportunity scope
+ok 235 - P02 a holding observation acquires no watchlist, industry, risk or approved-opportunity scope
+  ---
+  duration_ms: 30.89267
+  type: 'test'
+  ...
+# Subtest: P02 deletion during the original asynchronous flow read cannot turn saved settings into legacy permission
+ok 236 - P02 deletion during the original asynchronous flow read cannot turn saved settings into legacy permission
+  ---
+  duration_ms: 9.557027
+  type: 'test'
+  ...
+# Subtest: P02 unreadable saved configuration fails closed in the original sender
+ok 237 - P02 unreadable saved configuration fails closed in the original sender
+  ---
+  duration_ms: 6.056702
+  type: 'test'
+  ...
+# Subtest: P02 queued wash observations recheck shutdown, category, mode and saved-setting removal
+ok 238 - P02 queued wash observations recheck shutdown, category, mode and saved-setting removal
+  ---
+  duration_ms: 29.964037
+  type: 'test'
+  ...
+# Subtest: P02 the original selected K-line tail is frozen even if an earlier bar is revised before dispatch
+ok 239 - P02 the original selected K-line tail is frozen even if an earlier bar is revised before dispatch
+  ---
+  duration_ms: 8.059117
+  type: 'test'
+  ...
+# Subtest: P02 source replacement, original receive time and basis changes cannot refresh an older queued body
+ok 240 - P02 source replacement, original receive time and basis changes cannot refresh an older queued body
+  ---
+  duration_ms: 19.227069
+  type: 'test'
+  ...
+# Subtest: P02 the original funding record is rechecked without another provider request
+ok 241 - P02 the original funding record is rechecked without another provider request
+  ---
+  duration_ms: 7.155072
+  type: 'test'
+  ...
+# Subtest: P02 removing the original held symbol while waiting blocks the portfolio body
+ok 242 - P02 removing the original held symbol while waiting blocks the portfolio body
+  ---
+  duration_ms: 7.697903
+  type: 'test'
+  ...
+# Subtest: P02 queued observations retain the original trading window, day and monotonic clock
+ok 243 - P02 queued observations retain the original trading window, day and monotonic clock
+  ---
+  duration_ms: 29.923486
+  type: 'test'
+  ...
+# Subtest: P02 a missing funding observation keeps the original price-volume-only positive path
+ok 244 - P02 a missing funding observation keeps the original price-volume-only positive path
+  ---
+  duration_ms: 6.554034
+  type: 'test'
+  ...
+# Subtest: P02 an unknown original gateway result retains the day lock without retry or public fallback
+ok 245 - P02 an unknown original gateway result retains the day lock without retry or public fallback
+  ---
+  duration_ms: 9.823001
+  type: 'test'
+  ...
+# Subtest: P02 the adjacent distribute risk branch remains independent of ordinary assistant preferences
+ok 246 - P02 the adjacent distribute risk branch remains independent of ordinary assistant preferences
+  ---
+  duration_ms: 5.150079
+  type: 'test'
+  ...
+# Subtest: original scheduler sends selected legacy review once and retains its private inbox
+ok 247 - original scheduler sends selected legacy review once and retains its private inbox
+  ---
+  duration_ms: 29.622184
+  type: 'test'
+  ...
+# Subtest: original scheduler sends selected custom review once and retains its private inbox
+ok 248 - original scheduler sends selected custom review once and retains its private inbox
+  ---
+  duration_ms: 21.97317
+  type: 'test'
+  ...
+# Subtest: original scheduler sends selected ai-research review once and retains its private inbox
+ok 249 - original scheduler sends selected ai-research review once and retains its private inbox
+  ---
+  duration_ms: 22.642234
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for master off
+ok 250 - original scheduler keeps inbox but cancels ordinary review for master off
+  ---
+  duration_ms: 13.858581
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for research off
+ok 251 - original scheduler keeps inbox but cancels ordinary review for research off
+  ---
+  duration_ms: 13.480894
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for holdings-only
+ok 252 - original scheduler keeps inbox but cancels ordinary review for holdings-only
+  ---
+  duration_ms: 12.853236
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for watchlist-only
+ok 253 - original scheduler keeps inbox but cancels ordinary review for watchlist-only
+  ---
+  duration_ms: 13.750854
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for industries-only
+ok 254 - original scheduler keeps inbox but cancels ordinary review for industries-only
+  ---
+  duration_ms: 11.715314
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for important-opportunities
+ok 255 - original scheduler keeps inbox but cancels ordinary review for important-opportunities
+  ---
+  duration_ms: 11.786662
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for risk-only
+ok 256 - original scheduler keeps inbox but cancels ordinary review for risk-only
+  ---
+  duration_ms: 12.158493
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for market-summary
+ok 257 - original scheduler keeps inbox but cancels ordinary review for market-summary
+  ---
+  duration_ms: 13.306399
+  type: 'test'
+  ...
+# Subtest: disabled review preserves independent original factor risk and its retry types
+ok 258 - disabled review preserves independent original factor risk and its retry types
+  ---
+  duration_ms: 27.660814
+  type: 'test'
+  ...
+# Subtest: successful actual config save revokes only review immediately across off/on before second device
+ok 259 - successful actual config save revokes only review immediately across off/on before second device
+  ---
+  duration_ms: 28.024886
+  type: 'test'
+  ...
+# Subtest: a failed original config CAS cannot revoke an otherwise eligible ordinary notice
+ok 260 - a failed original config CAS cannot revoke an otherwise eligible ordinary notice
+  ---
+  duration_ms: 19.933978
+  type: 'test'
+  ...
+# Subtest: configured persisted review retry cannot revive across off/on between completed ticks
+ok 261 - configured persisted review retry cannot revive across off/on between completed ticks
+  ---
+  duration_ms: 27.748183
+  type: 'test'
+  ...
+# Subtest: same global configuration revision conservatively cancels configured old retries after other saves
+ok 262 - same global configuration revision conservatively cancels configured old retries after other saves
+  ---
+  duration_ms: 24.73824
+  type: 'test'
+  ...
+# Subtest: never-configured legacy retry survives unrelated original configuration saves
+ok 263 - never-configured legacy retry survives unrelated original configuration saves
+  ---
+  duration_ms: 28.507086
+  type: 'test'
+  ...
+# Subtest: old pending without revision preserves only never-configured legacy behavior
+ok 264 - old pending without revision preserves only never-configured legacy behavior
+  ---
+  duration_ms: 17.592441
+  type: 'test'
+  ...
+# Subtest: old pending without revision preserves only risk after assistant configuration
+ok 265 - old pending without revision preserves only risk after assistant configuration
+  ---
+  duration_ms: 16.928242
+  type: 'test'
+  ...
+# Subtest: review canceled during unknown gateway response is not retained as an ordinary retry; risk remains
+ok 266 - review canceled during unknown gateway response is not retained as an ordinary retry; risk remains
+  ---
+  duration_ms: 22.531244
+  type: 'test'
+  ...
+# Subtest: original watcher permanently revokes review after throw while primary remains
+ok 267 - original watcher permanently revokes review after throw while primary remains
+  ---
+  duration_ms: 335.202531
+  type: 'test'
+  ...
+# Subtest: original watcher permanently revokes review after promise while primary remains
+ok 268 - original watcher permanently revokes review after promise while primary remains
+  ---
+  duration_ms: 333.617803
+  type: 'test'
+  ...
+# Subtest: original watcher permanently revokes review after removed while primary remains
+ok 269 - original watcher permanently revokes review after removed while primary remains
+  ---
+  duration_ms: 335.523033
+  type: 'test'
+  ...
+# Subtest: original watcher permanently revokes review after mode while primary remains
+ok 270 - original watcher permanently revokes review after mode while primary remains
+  ---
+  duration_ms: 339.775778
+  type: 'test'
+  ...
+# Subtest: shutdown followed by restart cannot replay an inbox review generated while disabled
+ok 271 - shutdown followed by restart cannot replay an inbox review generated while disabled
+  ---
+  duration_ms: 15.755049
+  type: 'test'
+  ...
+# Subtest: final authorized HTTP projection reads current configuration after worker completion
+ok 272 - final authorized HTTP projection reads current configuration after worker completion
+  ---
+  duration_ms: 11.768447
+  type: 'test'
+  ...
+# Subtest: HTTP worker read cannot revive old review across configuration ABA and cannot hide its inbox
+ok 273 - HTTP worker read cannot revive old review across configuration ABA and cannot hide its inbox
+  ---
+  duration_ms: 12.319349
+  type: 'test'
+  ...
+# Subtest: configuration read failure mutes only ordinary review in the authenticated inbox
+ok 274 - configuration read failure mutes only ordinary review in the authenticated inbox
+  ---
+  duration_ms: 8.089215
+  type: 'test'
+  ...
+# Subtest: notices read does not return a private inbox after editor authority is withdrawn during worker read
+ok 275 - notices read does not return a private inbox after editor authority is withdrawn during worker read
+  ---
+  duration_ms: 6.645686
+  type: 'test'
+  ...
+# Subtest: actual workspace worker consumes shared review flag false with isolated original empty transport
+ok 276 - actual workspace worker consumes shared review flag false with isolated original empty transport
+  ---
+  duration_ms: 295.606821
+  type: 'test'
+  ...
+# Subtest: actual workspace worker consumes shared review flag true with isolated original empty transport
+ok 277 - actual workspace worker consumes shared review flag true with isolated original empty transport
+  ---
+  duration_ms: 275.987856
+  type: 'test'
+  ...
+# Subtest: original foreground polling keeps both page and system reminders from disabled/re-enabled old review
+ok 278 - original foreground polling keeps both page and system reminders from disabled/re-enabled old review
+  ---
+  duration_ms: 16.798969
+  type: 'test'
+  ...
+# Subtest: original foreground polling keeps risk while preventing disabled/re-enabled old review
+ok 279 - original foreground polling keeps risk while preventing disabled/re-enabled old review
+  ---
+  duration_ms: 13.113074
+  type: 'test'
+  ...
+# Subtest: real authenticated HTTP and actual workspace worker expose preserved inbox with current ordinary preference
+ok 280 - real authenticated HTTP and actual workspace worker expose preserved inbox with current ordinary preference
+  ---
+  duration_ms: 962.749939
+  type: 'test'
+  ...
+1..280
+# tests 280
+# suites 0
+# pass 280
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6986.104495

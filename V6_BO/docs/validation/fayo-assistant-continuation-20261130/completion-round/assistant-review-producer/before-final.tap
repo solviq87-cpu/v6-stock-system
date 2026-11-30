@@ -1,0 +1,341 @@
+TAP version 13
+# Subtest: all four original review entries preserve the original builder and private sender for unsaved users
+ok 1 - all four original review entries preserve the original builder and private sender for unsaved users
+  ---
+  duration_ms: 90.625481
+  type: 'test'
+  ...
+# Subtest: saved shutdown blocks the actual automatic review entry without claiming the day sent
+not ok 2 - saved shutdown blocks the actual automatic review entry without claiming the day sent
+  ---
+  duration_ms: 12.956851
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:92:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:82:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:93:87)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: saved shutdown blocks the actual startup review entry without claiming the day sent
+not ok 3 - saved shutdown blocks the actual startup review entry without claiming the day sent
+  ---
+  duration_ms: 10.335445
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:92:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:82:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:93:87)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: saved shutdown blocks the actual heal review entry without claiming the day sent
+not ok 4 - saved shutdown blocks the actual heal review entry without claiming the day sent
+  ---
+  duration_ms: 9.413407
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:92:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:82:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:93:87)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: saved shutdown blocks the actual manual review entry without claiming the day sent
+not ok 5 - saved shutdown blocks the actual manual review entry without claiming the day sent
+  ---
+  duration_ms: 8.999895
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:92:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:82:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:93:87)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the mixed original report consumes its market, sector, stock and research categories and close-report switch
+not ok 6 - the mixed original report consumes its market, sector, stock and research categories and close-report switch
+  ---
+  duration_ms: 13.708488
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:95:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:82:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:98:80)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: mixed review text and name-only peers do not acquire a personal, industry, risk or opportunity scope
+not ok 7 - mixed review text and name-only peers do not acquire a personal, industry, risk or opportunity scope
+  ---
+  duration_ms: 8.34286
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:101:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:82:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:103:118)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: waiting reviews reread shutdown, schedule, mode and deletion of an already saved setting
+not ok 8 - waiting reviews reread shutdown, schedule, mode and deletion of an already saved setting
+  ---
+  duration_ms: 9.207555
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:106:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:82:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:112:24)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: waiting original reviews reject revisions of the report, peers, auxiliary pool or learning figures
+not ok 9 - waiting original reviews reject revisions of the report, peers, auxiliary pool or learning figures
+  ---
+  duration_ms: 9.223935
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:115:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:82:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:122:24)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: waiting review data held, a changed data date and a new calendar day stop the old body
+not ok 10 - waiting review data held, a changed data date and a new calendar day stop the old body
+  ---
+  duration_ms: 12.769783
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:125:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:82:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:129:24)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the healing entry cannot send a retained prior-day or held report as today
+not ok 11 - the healing entry cannot send a retained prior-day or held report as today
+  ---
+  duration_ms: 11.219703
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:132:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:82:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:135:44)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: manual previous-day replay keeps its actual date prefix and original day lock
+ok 12 - manual previous-day replay keeps its actual date prefix and original day lock
+  ---
+  duration_ms: 9.584685
+  type: 'test'
+  ...
+# Subtest: a freshly calculated today report in a manual morning request does not inherit the previous day label
+not ok 13 - a freshly calculated today report in a manual morning request does not inherit the previous day label
+  ---
+  duration_ms: 8.741463
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:143:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /^📌 补发 · 数据日 20261127/. Input:
+    
+    '📌 补发 · 数据日 20261127\n' +
+      '═══ 📋 每日复盘 · 涨停形态与归因 ═══\n' +
+      '原日盘面头\n' +
+      '形态统计: 站上5日线 1只 · 破前高站稳 0只 · 量价齐升 0只 | 首板1只 连板0只 | 同花顺涨停原因 1/1\n' +
+      '\n' +
+      '【关注度Top8】\n' +
+      '▪ 原复盘证券(首板) 次日封板概率40% | 站5日线  \n' +
+      '  涨停原因(同花顺): 原始主题\n' +
+      '  归因: 原归因\n' +
+      '  同板强势: 原关联证券(2板)\n' +
+      '\n' +
+      '【选中的标的 · 上涨原因】\n' +
+      '【银行】1只\n' +
+      '▪ 原候选证券(000003) 涨+2.0% 评分70\n' +
+      '  上涨原因: 原候选条件\n' +
+      '完整复盘见面板\n' +
+      '复盘生成时间 2026-11-30 15:45:00（涨停池 1 只）'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    📌 补发 · 数据日 20261127
+    ═══ 📋 每日复盘 · 涨停形态与归因 ═══
+    原日盘面头
+    形态统计: 站上5日线 1只 · 破前高站稳 0只 · 量价齐升 0只 | 首板1只 连板0只 | 同花顺涨停原因 1/1
+    
+    【关注度Top8】
+    ▪ 原复盘证券(首板) 次日封板概率40% | 站5日线  
+      涨停原因(同花顺): 原始主题
+      归因: 原归因
+      同板强势: 原关联证券(2板)
+    
+    【选中的标的 · 上涨原因】
+    【银行】1只
+    ▪ 原候选证券(000003) 涨+2.0% 评分70
+      上涨原因: 原候选条件
+    完整复盘见面板
+    复盘生成时间 2026-11-30 15:45:00（涨停池 1 只）
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:145:81)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: manual dry and original editor rejection remain non-sending and do not claim the day
+ok 14 - manual dry and original editor rejection remain non-sending and do not claim the day
+  ---
+  duration_ms: 15.505018
+  type: 'test'
+  ...
+# Subtest: a manual send rejected by the original private-channel gate does not claim the review day
+not ok 15 - a manual send rejected by the original private-channel gate does not claim the review day
+  ---
+  duration_ms: 8.615827
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:153:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    '20261130' !== ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: '20261130'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-observation-worktree/V6_BO/tests/assistant-review-producer.test.js:155:59)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: an unknown review receipt retains the original daily reservation and no retry or public fallback occurs
+ok 16 - an unknown review receipt retains the original daily reservation and no retry or public fallback occurs
+  ---
+  duration_ms: 9.555568
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 4
+# fail 12
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 403.25667
