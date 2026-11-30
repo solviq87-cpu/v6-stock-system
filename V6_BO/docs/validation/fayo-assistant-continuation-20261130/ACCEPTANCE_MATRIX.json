@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "title": "绯曜 FAYO 第二份智能推送与个人投资助理中心：36项分轴交接",
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "timeZone": "Asia/Shanghai",
   "scope": "第二份工程续接；第一份规则定义由规则专项负责，总管统一合并、部署与验收。保留原36项，不增加任务。",
   "baseline": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
-  "continuationParent": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+  "continuationParent": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
   "originalMatrix": {
     "path": "V6_BO/docs/validation/fayo-assistant-recovery-20261130/ACCEPTANCE_MATRIX.json",
     "sha256": "20bf01f11839be9c2decea407e690e32a9d26b3f2f6802cbb954b2acae1a0b8f",
@@ -14,40 +14,32 @@
   },
   "verification": {
     "currentCandidate": {
-      "sha": null,
-      "identity": "Containing commit; exact remote results recorded on original PR #641",
-      "sourceFingerprint": "7758c1c24e2df205bfe639690b2bafe8d99b34fca3a3ac73c8b12196b8991c7b",
+      "parentCommit": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
+      "identity": "Pre-commit frozen follow-up; exact containing commit and final six-workflow/47-entry UI receipts are recorded in PR #641 and final copyable chat handoff.",
+      "sourceFingerprint": "cf7a907529a24ff4334f0a3af3354ef921b75d6030535f2ab106c186b58617b0",
+      "sourceFiles": 2988,
       "nativeRegression": {
-        "status": "passed-current-local-frozen-source",
-        "command": "npm test",
-        "counts": {
-          "tests": 10777,
-          "pass": 10773,
-          "fail": 0,
-          "cancelled": 0,
-          "skipped": 4,
-          "todo": 0
-        },
-        "durationSeconds": 450.182,
-        "sourceFingerprint": "7758c1c24e2df205bfe639690b2bafe8d99b34fca3a3ac73c8b12196b8991c7b",
-        "sourceUnchanged": true,
-        "log": "full.tap.gz",
-        "logSha256": "e2374475a4de1d57a47721586e78f543f61f6d3774c2057e3a03ab999615174b",
-        "conditionalSkipsAreNotPassed": true,
-        "skipReasons": [
-          "ok 4815 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
-          "ok 6298 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
-          "ok 6614 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
-          "ok 6616 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
-        ],
-        "evidence": "../fayo-assistant-push-continuation-20261130/VALIDATION.json"
+        "status": "not-run-full-for-current-followup-source",
+        "localRelated": "33/33",
+        "productionBoundaryCases": "9/9",
+        "fullCurrentPassClaimed": false,
+        "evidence": "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/VALIDATION.json"
+      },
+      "staticChecks": {
+        "static": "passed",
+        "isolatedBoot": "passed",
+        "offlineNormalBoot": "passed",
+        "sameSourceFingerprint": true,
+        "evidence": "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/VALIDATION.json"
       },
       "browser": {
-        "status": "not-run-at-document-freeze",
-        "required": "Original six workflows and full 47-entry browser runs for the exact containing commit",
+        "status": "pending-exact-followup-commit",
+        "required": "Original six workflows and both complete 47-entry UI runs for the exact containing follow-up commit",
         "receiptLocation": "https://github.com/solviq87-cpu/v6-stock-system/pull/641",
-        "parentSuccessIsNotCurrentEvidence": true
-      }
+        "finalChatHandoffRecordsExactResult": true,
+        "priorCommitResultsAreNotCurrentProof": true
+      },
+      "evidence": "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/VALIDATION.json"
     },
     "historicalOnly": {
       "parentNative": {
@@ -294,6 +286,97 @@
             1366
           ]
         }
+      },
+      "d1BeforeMidnightFixtureFollowup": {
+        "previousCurrentCandidate": {
+          "sha": null,
+          "identity": "Containing commit; exact remote results recorded on original PR #641",
+          "sourceFingerprint": "7758c1c24e2df205bfe639690b2bafe8d99b34fca3a3ac73c8b12196b8991c7b",
+          "nativeRegression": {
+            "status": "passed-current-local-frozen-source",
+            "command": "npm test",
+            "counts": {
+              "tests": 10777,
+              "pass": 10773,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 4,
+              "todo": 0
+            },
+            "durationSeconds": 450.182,
+            "sourceFingerprint": "7758c1c24e2df205bfe639690b2bafe8d99b34fca3a3ac73c8b12196b8991c7b",
+            "sourceUnchanged": true,
+            "log": "full.tap.gz",
+            "logSha256": "e2374475a4de1d57a47721586e78f543f61f6d3774c2057e3a03ab999615174b",
+            "conditionalSkipsAreNotPassed": true,
+            "skipReasons": [
+              "ok 4815 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+              "ok 6298 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+              "ok 6614 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+              "ok 6616 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+            ],
+            "evidence": "../fayo-assistant-push-continuation-20261130/VALIDATION.json"
+          },
+          "browser": {
+            "status": "not-run-at-document-freeze",
+            "required": "Original six workflows and full 47-entry browser runs for the exact containing commit",
+            "receiptLocation": "https://github.com/solviq87-cpu/v6-stock-system/pull/641",
+            "parentSuccessIsNotCurrentEvidence": true
+          }
+        },
+        "summary": {
+          "sha": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
+          "tree": "62cafd7ffbd2258464c6f21979b4db500975ebf2",
+          "sourceFingerprint": "7758c1c24e2df205bfe639690b2bafe8d99b34fca3a3ac73c8b12196b8991c7b",
+          "role": "historical-first-candidate-only",
+          "localNative": {
+            "tests": 10777,
+            "pass": 10773,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 4,
+            "todo": 0,
+            "durationSeconds": 450.182,
+            "evidence": "../fayo-assistant-push-continuation-20261130/VALIDATION.json"
+          },
+          "sixWorkflowConclusions": {
+            "success": 5,
+            "failure": 1,
+            "evidence": "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/first-candidate/first-candidate-runs.json"
+          },
+          "native": {
+            "pull_request": {
+              "tests": 10777,
+              "pass": 10777,
+              "fail": 0,
+              "skipped": 0
+            },
+            "push": {
+              "tests": 10777,
+              "pass": 10776,
+              "fail": 1,
+              "skipped": 0
+            },
+            "evidence": "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/first-candidate/native/SUMMARY.json"
+          },
+          "browser": {
+            "runs": 2,
+            "scriptsPerRun": 47,
+            "conclusions": [
+              "success",
+              "success"
+            ],
+            "evidence": "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/first-candidate/browser/summary.json"
+          },
+          "failure": {
+            "scope": "one positive test fixture depended on wall clock at Beijing midnight",
+            "utcLogWindow": "2026-11-30T16:00:11.300Z",
+            "productionSameDayGuardCorrect": true,
+            "evidence": "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/first-candidate/native/midnight-fixture/README.md"
+          }
+        },
+        "evidence": "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/VALIDATION.json",
+        "originalMatrix": "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/first-candidate/ACCEPTANCE_MATRIX.before-followup.json"
       }
     },
     "localBrowserReview": {
@@ -307,36 +390,32 @@
       "repairEvidence": "kline-body-comparison.json",
       "scope": "早期本机浏览器受环境阻断的历史记录；完整远端成功事实见currentCandidate，本轮新源码远端复验单列。"
     },
-    "note": "本轮精确冻结源码的本地完整门禁已通过；所有父版远端回执仅作历史。本提交自己的远端完整回执在原PR按精确SHA记录，现场验收另列。",
+    "note": "当前 cf7 只完成33/33关联、9/9真实边界与三本地门禁；完整原生和UI等待新精确提交原CI。d1本地10777/10773/4skip及远端5成功1失败、双UI47通过仅作历史，不能转算当前通过。",
     "currentSourceValidation": {
-      "sourceFingerprint": "7758c1c24e2df205bfe639690b2bafe8d99b34fca3a3ac73c8b12196b8991c7b",
+      "sourceFingerprint": "cf7a907529a24ff4334f0a3af3354ef921b75d6030535f2ab106c186b58617b0",
       "files": 2988,
-      "evidence": "../fayo-assistant-push-continuation-20261130/VALIDATION.json",
-      "nativeRegression": {
-        "tests": 10777,
-        "pass": 10773,
-        "fail": 0,
-        "cancelled": 0,
-        "skipped": 4,
-        "todo": 0
-      },
+      "evidence": "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/VALIDATION.json",
+      "localRelated": "33/33",
+      "productionBoundaryCases": "9/9",
+      "nativeRegression": "not-run-full-for-current-followup-source",
       "static": "passed",
       "normalBoot": "passed",
       "offlineNormalBoot": "passed",
-      "sourceUnchanged": true
+      "sourceUnchanged": true,
+      "remote": "pending-exact-followup-commit"
     },
     "latestCompletedRemoteCandidate": {
-      "sha": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
-      "nativeEach": 10363,
-      "nativeRuns": 2,
+      "sha": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
+      "sixWorkflows": {
+        "success": 5,
+        "failure": 1
+      },
+      "nativePr": "10777/10777",
+      "nativePush": "10776/10777, 1 failure",
       "fullUiEntrancesEach": 47,
       "fullUiRuns": 2,
-      "sixWorkflows": "success",
-      "evidence": [
-        "PARENT_SIX_RUNS.json",
-        "PARENT_NATIVE_CI.json",
-        "PARENT_BROWSER_CI.json"
-      ],
+      "fullUiStatus": "success",
+      "evidence": "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/first-candidate/first-candidate-runs.json",
       "proofOfCurrentCommit": false
     }
   },
@@ -348,14 +427,15 @@
     "blocked": "已复现仍然阻断的接口问题，未绕过。",
     "not-applicable": "该独立基础流程不直接由投资目录规则或设备回执授权，不免除其原安全流程。",
     "passed-scoped-engineering": "所列工程范围有真实后台及隔离浏览器通过证据，须同时标明精确提交；正式双端现场和新源码精确远端复验分列。",
-    "passed-current-local-frozen-source": "当前源码指纹冻结前后相同，完整本地回归和配套门禁通过；条件跳过不计通过，新提交完整远端仍按其自身回执判断。"
+    "passed-current-local-frozen-source": "当前源码指纹冻结前后相同，完整本地回归和配套门禁通过；条件跳过不计通过，新提交完整远端仍按其自身回执判断。",
+    "passed-scoped-followup-full-ci-pending": "保留历史完整门禁；当前源仅定向/边界及三本地门禁通过，完整精确CI另验。"
   },
   "sharedOpenItems": {
     "H01": "规则2026-11-30.2对自身合法queued预留仍判同版本重复；活动预留续接合同待规则专项与总管确认实现。",
     "trustedInputs": "正式最终正文/最终事件绑定的来源、策略和独立风险三份审核及批准用途有效期仍缺原可信写者/读取者，不从预览、回调存在或测试夹具签发批准。 正式 buildRuleInput、同步 resolveEvidence、已批准 timingPolicies 尚未完整接线。稳定身份和私密通道新绑定已补，不回填历史归属。",
     "fullHistoryAndProducers": "五类摘要原 archive/index 支持已捕获区间完整分页；更早历史、所有其他生产者的可靠档案及全部更正/撤回/恢复仍未闭环。手动备注原 pushLog 仍为有界尽力记录。",
     "fieldAcceptance": "用户确认现有手机可收且授权单次测试；本轮关联消息尚未发送。真实网关/手机、验证码输入、正式唯一主实例、独立持久卷、后台重启/容器回收/升级逐项待验。",
-    "currentSourceRemote": "本文件为提交前冻结记录；原PR #641 必须按本提交精确SHA取六工作流及完整47入口UI回执，最终交接文本/PR正文记录实际结果。",
+    "currentSourceRemote": "当前cf7提交前冻结；原PR #641的新精确提交须执行原六工作流及两套完整47入口UI，最终回执在PR正文与最终可复制交接记录。d1六运行5成功1失败和双UI通过仅属历史。",
     "personalizationAndEvaluation": "原可信intraday/unspecified周期消费、周日原资料摘要及完整可见正文过滤已接；真实短中长期策略合同、完整周覆盖和同消息成熟/取消/失败表现及费用/T+1等闭环仍待。"
   },
   "summary": {
@@ -366,9 +446,11 @@
     "externalMessagesSent": false,
     "realDeviceCertified": false,
     "displayPolicy": "展示各项工程、规则与现场轴；fullBusinessAcceptance不代表已通过的源码回归和UI工程数量为零。",
-    "latestCompletedRemoteSha": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
-    "currentSourceFingerprint": "7758c1c24e2df205bfe639690b2bafe8d99b34fca3a3ac73c8b12196b8991c7b",
-    "currentLocalRegressionPassed": true
+    "latestCompletedRemoteSha": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
+    "currentSourceFingerprint": "cf7a907529a24ff4334f0a3af3354ef921b75d6030535f2ab106c186b58617b0",
+    "currentLocalRegressionPassed": false,
+    "currentLocalRegressionStatus": "full-current-source-not-run; 33/33 related, 9/9 boundary and 3 supporting gates passed",
+    "latestRemoteAllSixPassed": false
   },
   "evidence": {
     "recovery": {
@@ -592,8 +674,8 @@
       ]
     },
     "currentFrozenSource": [
-      "../fayo-assistant-push-continuation-20261130/VALIDATION.json",
-      "../fayo-assistant-push-continuation-20261130/SOURCE_MANIFEST.json"
+      "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/VALIDATION.json",
+      "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/SOURCE_MANIFEST.json"
     ],
     "selfTestHistory": {
       "scope": "原自检真实路由与受控HTTPS的状态/持久化专项56/56，原通道46/46、强化私密守门16/16；没有真实外发或设备回执。",
@@ -620,6 +702,15 @@
       "../fayo-assistant-push-continuation-20261130/VALIDATION.json",
       "../fayo-assistant-push-continuation-20261130/EVIDENCE_MANIFEST.json",
       "../fayo-assistant-push-continuation-20261130/SNAPSHOT_EVIDENCE_MANIFEST.json"
+    ],
+    "priorD1FrozenSource": [
+      "../fayo-assistant-push-continuation-20261130/VALIDATION.json",
+      "../fayo-assistant-push-continuation-20261130/SOURCE_MANIFEST.json"
+    ],
+    "midnightFixtureFollowup": [
+      "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/README.md",
+      "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/VALIDATION.json",
+      "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/EVIDENCE_MANIFEST.json"
     ]
   },
   "items": [
@@ -1398,7 +1489,9 @@
           "pushContinuation"
         ],
         "verifiedCommit": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
-        "currentSourceFingerprint": "7758c1c24e2df205bfe639690b2bafe8d99b34fca3a3ac73c8b12196b8991c7b"
+        "currentSourceFingerprint": "cf7a907529a24ff4334f0a3af3354ef921b75d6030535f2ab106c186b58617b0",
+        "priorSourceFingerprint": "7758c1c24e2df205bfe639690b2bafe8d99b34fca3a3ac73c8b12196b8991c7b",
+        "currentExactRemoteStatus": "pending-exact-followup-commit"
       },
       "rulesIntegration": {
         "status": "not-applicable",
@@ -1673,7 +1766,7 @@
       "name": "双端完整 UI 及业务联动",
       "engineering": {
         "status": "partial",
-        "established": "历史ef7两套完整UI失败及其原日志保留，原首页同步修复没有降低等待预算或断言。最近精确c9两套完整47脚本入口均成功；助理/设置1440/390与K线320/390/1366的真实隔离Node/HTTP流程通过，包含保存读回、冲突和失败处理。原三方标签与优先级/历史身份展示已在该精确检查点通过。 本轮只读历史UI补原event/message绑定且同版本/阶段的correction/retraction展示，拒绝伪造或错绑元数据，不外显owner/account。原13条UI断言保留，追加3反例，相关35/35；本提交完整47入口浏览器另取证。 本轮续接：新增实际摘要阻断状态与完整已保存区间查询/下一页；双宽浏览器脚本已增加120条分页和旧unknown查询断言。本地浏览器在场景前被环境阻断，远端按当前SHA另取证。",
+        "established": "历史ef7两套完整UI失败及其原日志保留，原首页同步修复没有降低等待预算或断言。最近精确c9两套完整47脚本入口均成功；助理/设置1440/390与K线320/390/1366的真实隔离Node/HTTP流程通过，包含保存读回、冲突和失败处理。原三方标签与优先级/历史身份展示已在该精确检查点通过。 本轮只读历史UI补原event/message绑定且同版本/阶段的correction/retraction展示，拒绝伪造或错绑元数据，不外显owner/account。原13条UI断言保留，追加3反例，相关35/35；本提交完整47入口浏览器另取证。 本轮续接：新增实际摘要阻断状态与完整已保存区间查询/下一页；双宽浏览器脚本已增加120条分页和旧unknown查询断言。本地浏览器在场景前被环境阻断，远端按当前SHA另取证。 d1精确远端两套完整47入口UI均成功，含双宽摘要阻断/120条历史分页/旧unknown查询；该历史成功保留，cf7新精确提交完整UI仍单列待验。",
         "pending": "完整UI已有明确c9工程通过证据；统一规则H01、可信事实、全部生产者历史及正式双端完整业务链仍未完成。本轮新冻结源码的精确完整UI回执单列，真实电脑/手机现场另验。",
         "evidenceRefs": [
           "ui",
@@ -1690,11 +1783,12 @@
           "pushContinuation"
         ],
         "uiRegression": {
-          "status": "passed-exact-parent-only",
-          "sha": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+          "status": "passed-exact-first-candidate-only",
+          "sha": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
           "fullScriptEntrances": 47,
           "runs": 2,
-          "evidence": "../fayo-assistant-business-integration-20261130/PARENT_BROWSER_CI.json"
+          "evidence": "../fayo-assistant-push-continuation-20261130/ci-midnight-followup/first-candidate/browser/summary.json",
+          "proofOfCurrentFollowupCommit": false
         }
       },
       "rulesIntegration": {
@@ -1715,9 +1809,9 @@
       "id": "36",
       "name": "全量回归测试",
       "engineering": {
-        "status": "passed-current-local-frozen-source",
-        "established": "当前2988文件冻结，全量10777项：10773通过、0失败、0取消、4原条件跳过，450.182秒；静态、正常及禁网启动均通过，四门禁源码前后一致。首轮10774项与独立发现的两项来源缺口、修前失败及修复后证据全部保留。",
-        "pending": "本提交自己的原六工作流和完整47入口UI结果在原PR按精确SHA记录；生产部署/手机不作为源码测试通过附加条件。",
+        "status": "passed-scoped-followup-full-ci-pending",
+        "established": "当前cf7冻结2988源文件，仅测试正例时钟变化，runtime产品字节不变；午夜修前9/10、修后10/10，关联33/33、真实边界9/9，静态/正常隔离启动/禁网启动三门禁均exit0且前后同源。历史d1本地10777项中10773通过、4原环境跳过；d1远端PR原生10777/10777、push原生10776/10777且1失败，六运行5成功1失败，两套UI各47入口成功，全部按历史保留。",
+        "pending": "cf7当前完整原生及UI尚未由新精确提交CI确认；由原PR同分支保存后触发原六工作流，最终回执在PR正文及最终可复制交接记录。不能以d1历史全量/局部通过替代，不以生产部署或手机收件作为源码工程门禁额外前提。",
         "evidenceRefs": [
           "recovery",
           "ledger",
@@ -1731,10 +1825,13 @@
           "integratedFixes",
           "completedC9",
           "currentFrozenSource",
-          "businessIntegration"
+          "businessIntegration",
+          "midnightFixtureFollowup"
         ],
-        "currentSourceFingerprint": "7758c1c24e2df205bfe639690b2bafe8d99b34fca3a3ac73c8b12196b8991c7b",
-        "latestCompletedRemoteSha": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab"
+        "currentSourceFingerprint": "cf7a907529a24ff4334f0a3af3354ef921b75d6030535f2ab106c186b58617b0",
+        "latestCompletedRemoteSha": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
+        "priorSourceFingerprint": "7758c1c24e2df205bfe639690b2bafe8d99b34fca3a3ac73c8b12196b8991c7b",
+        "currentExactRemoteStatus": "pending-exact-followup-commit"
       },
       "rulesIntegration": {
         "status": "not-applicable",

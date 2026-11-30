@@ -1,5 +1,19 @@
 # 第二份智能推送与个人投资助理：完整续接交接
 
+## 最新接续 · 2026-12-01 · 当前 cf7 午夜夹具修复
+
+当前源指纹 `cf7a907529a24ff4334f0a3af3354ef921b75d6030535f2ab106c186b58617b0`，2988文件，父提交 `d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76`。只将 deep-research-workspace.test.js 一个正例的 Date.now() 固定为原fixture的2026-11-26盘中时点；产品运行代码字节未变，原15000/15001和全部负例保留。北京时间午夜开始后的15秒内回看15秒报价跨日，是d1唯一push原生失败的原因，原生产同日守门正确。
+
+当前仅有午夜修前9/10、修后10/10，关联33/33、真实边界9/9以及静态/正常隔离启动/禁网启动三门禁exit0同源。**当前cf7完整native与UI等待新精确提交自己的原六CI**；本文件为提交前冻结记录，精确提交及原六工作流/47入口UI最终回执在原PR #641正文与最终可复制交接，不留空占位、不挪用父结果。
+
+d1历史六run为5 success / 1 failure：PR原生10777/10777，push原生10776/10777且1失败；两套UI各47入口均成功。7758历史本地全量10777/10773/4原环境skip单独保留。原36项编号和业务范围未变，既有工程进展及H01/三审核TTL适配/全历史更正/真实期限与成熟效果/正式主机私有卷手机依赖完整保留。当前验收状态见[原36矩阵](../fayo-assistant-continuation-20261130/ACCEPTANCE_MATRIX.md)。
+
+[最新接续](ci-midnight-followup/README.md) · [当前验证](ci-midnight-followup/VALIDATION.json) · [当前源清单](ci-midnight-followup/SOURCE_MANIFEST.json) · [全部证据清单](ci-midnight-followup/EVIDENCE_MANIFEST.json) · [d1六运行](ci-midnight-followup/first-candidate/first-candidate-runs.json)。174原字节清单及副本不改；未合dev、未部署、未真实外发。
+
+## 以下保留 d1b78cf 及更早的历史工程详情
+
+下文的“当前/本轮”、7758指纹、10777项本地完整回归及提交前远端待验叙述均属于d1保存时的历史上下文；其后真实远端5/6结果和当前cf7范围以上方接续为准。完整36业务范围继续有效，不能把历史门禁改写成cf7全通过。
+
 ## 版本与范围
 
 - 仓库：https://github.com/solviq87-cpu/v6-stock-system

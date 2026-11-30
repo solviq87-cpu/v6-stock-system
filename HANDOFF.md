@@ -1,7 +1,16 @@
 # 开发交接记录
 
 <!-- CURRENT_CHECKPOINT_START -->
-## 当前检查点 · 2026-11-30 · 推送完整续接与证据保全
+## 当前检查点 · 2026-12-01 · 午夜正例夹具修复，精确新 CI 单列
+
+- 继续原 PR #641 / work/fayo-assistant-closeout-20261130，父 `d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76`；当前源指纹 `cf7a907529a24ff4334f0a3af3354ef921b75d6030535f2ab106c186b58617b0`，2988文件。唯一活动源码变化为 deep-research-workspace.test.js 正例固定原fixture交易日，runtime产品字节与d1完全一致，原15000/15001及全部负例保留。
+- d1六原CI最终5成功1失败：PR原生10777/10777，push原生10776/10777且唯一失败；两个完整UI各47入口成功。失败来自北京时间午夜开始后的15秒内，正例回看15秒报价跨日，生产同日门禁正确；原失败、精确checkout/tree和日志全保留。
+- 当前cf7仅已验午夜反例修前9/10→修后10/10、关联33/33、真实生产边界9/9，及静态/正常隔离启动/禁网启动三门禁exit0同源。没有将7758历史本地10777/10773/4skip或d1远端结果当cf7完整通过；新精确提交完整native/UI由原六CI执行，最终回执在原PR正文与最终可复制交接。
+- 174原文件恢复清单、原36编号及已有推送工程全部保留；H01、最终消息三审核/批准TTL/生产适配、全生产者历史更正、真实期限/成熟效果、唯一正式主机/私有卷/现场恢复/同条手机实收均未因测试修复而解除。单次私密自检已有授权保持。
+- 未合dev、未部署、未真实外发；不重跑或取消旧CI。当前证据：[午夜接续](V6_BO/docs/validation/fayo-assistant-push-continuation-20261130/ci-midnight-followup/README.md)；完整原36业务交接：[HANDOFF_COMPLETE](V6_BO/docs/validation/fayo-assistant-push-continuation-20261130/HANDOFF_COMPLETE.md)。`npm run context:resume`在仓库根，npm test/check在V6_BO。
+<!-- CURRENT_CHECKPOINT_END -->
+
+## 历史检查点（d1提交前冻结） · 2026-11-30 · 推送完整续接与证据保全
 
 - 沿原PR #641 / work/fayo-assistant-closeout-20261130，父3eb96d9a3e055deaf7b224cd3afa825f64fb1aab；此前174个未提交文件完整继承并有逐文件原字节恢复清单，原工作区未覆盖。
 - 原字节安装.2规则，补实际摘要受阻原因、六中心原来源、收盘持久档重读及多风险逐份凭据；手动备注绑定实际权限/配置/私密路由和真实回执；已保存全区间分页支持旧unknown查询。
@@ -11,7 +20,6 @@
 - 原H01、最终消息三审核/用途TTL/生产适配、全部生产者可靠历史与更正、真实期限/周覆盖及成熟效果仍需完成。正式Node/管理入口、唯一主实例、全私有卷及同条手机实收尚待现场；已有一次私密自检授权保持。
 - 未合dev、未部署、未真实外发；继续草稿。回退先停写保全私有状态及同版archive/index，unknown不得复活重发。
 - 完整可复制交接：V6_BO/docs/validation/fayo-assistant-push-continuation-20261130/HANDOFF_COMPLETE.md；该目录含VALIDATION、源清单、双证据清单与174文件恢复清单。
-<!-- CURRENT_CHECKPOINT_END -->
 
 ## 历史检查点 · 2026-11-30 · 私密自检记录与备份恢复边界收尾
 

@@ -1,0 +1,9 @@
+{
+  "command": [
+    "node",
+    "--check",
+    "/workspace/scratch/fe6b8063ab0c/fayo-push/V6_BO/tests/deep-research-workspace.test.js"
+  ],
+  "exitCode": 0,
+  "output": ""
+}
