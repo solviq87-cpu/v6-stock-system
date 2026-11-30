@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUTC": "2026-11-30T15:30:56.961132+00:00",
+  "priorCompleteLocalCandidate": "758659cedadabea6c8cf527047f934521823af33",
+  "priorCompleteLocalSourceSha256": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
+  "deliverySourceSha256": "f7f9aa671b394235310bd72bef0c1f0053299d17db59b9640a18eb807a459c89",
+  "deliveryManifest": "DELIVERY_SOURCE_MANIFEST.json",
+  "sourceFiles": 2977,
+  "changes": [
+    {
+      "path": "V6_BO/scripts/build-fayo-static.test.js",
+      "previousSha256": "4cc079c816fd65908f9debe3761cc050faf227e1bbd31f0e67e9e558ef1cbea5",
+      "currentSha256": "11562ea14ebaad785080625effd64a498fc39fa49adedbc0a7fb4cdce6fc27ae"
+    }
+  ],
+  "allOtherSourceFilesIdentical": true,
+  "productionSourceChanged": false,
+  "completeNativeSuiteLocallyRerunAfterFixtureChange": false,
+  "checks": [
+    {
+      "stage": "static-artifact",
+      "exitCode": 0,
+      "counts": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0
+      },
+      "log": "fixture-audit-followup/static-artifact.tap.gz",
+      "originalLogSha256": "3e0797cb8a08828c4684fff95679f3501fa812a4b6d321ff76fd1842bbbd6247"
+    },
+    {
+      "stage": "runtime-audit-tests",
+      "exitCode": 0,
+      "counts": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0
+      },
+      "log": "fixture-audit-followup/runtime-audit-tests.log.gz",
+      "originalLogSha256": "6129a8121fa76ea6861776b26b73310176b56433d82fb1f00da29adffe55afe3"
+    },
+    {
+      "stage": "repository-runtime-audit",
+      "exitCode": 0,
+      "counts": {
+        "trackedRuntimeFiles": 1707
+      },
+      "log": "fixture-audit-followup/repository-runtime-audit.log.gz",
+      "originalLogSha256": "4756897982ee66a5a62143c886c183cf24cc2b2acb6aa483e13ca50443698d0c"
+    }
+  ],
+  "finalCompleteCIEvidence": "PR #644 exact final head workflows; original local full report is VALIDATION.json",
+  "originalCIFailure": {
+    "runId": 46449296391,
+    "jobId": 141955088637,
+    "log": "fixture-audit-followup/ci-initial-audit-failure.log.gz",
+    "originalLogSha256": "c33a230024a6cdae39ce7d7af20bc5e450867ee649b69aba6dd9300e99a273ca"
+  },
+  "priorCandidateWebAndBrowser": {
+    "sha": "758659cedadabea6c8cf527047f934521823af33",
+    "verifyWeb": {
+      "runId": 46449296391,
+      "jobId": 141955087858,
+      "conclusion": "success"
+    },
+    "completeUI": {
+      "runId": 46449296462,
+      "jobId": 141955088189,
+      "conclusion": "success"
+    },
+    "notSubstitutedForFinalHead": true
+  }
+}

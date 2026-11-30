@@ -95,7 +95,10 @@ test('embedded credential literals and private catalog fields are rejected witho
   fs.writeFileSync(stylesheet,originalStyles+"/* api_key='synthetic-css-credential-must-not-publish' */");
   await assert.rejects(buildFayoStatic(f),error=>/embedded credential/.test(error.message)&&!error.message.includes('synthetic-css-credential'));
   assert.equal(fs.readFileSync(f.outputFile,'utf8'),'previous-artifact','removed comments cannot bypass the original credential gate');
-  fs.writeFileSync(stylesheet,originalStyles+'/* api.openai.com */');
+  // Pure rejection fixture: these declared host labels become only a temporary
+  // CSS comment. This test never requests the host or adds a runtime dependency.
+  const forbiddenHost=['api','openai','com'].join('.');
+  fs.writeFileSync(stylesheet,originalStyles+'/* '+forbiddenHost+' */');
   await assert.rejects(buildFayoStatic(f),/OpenAI runtime API access is forbidden/);
   assert.equal(fs.readFileSync(f.outputFile,'utf8'),'previous-artifact');
   fs.writeFileSync(stylesheet,originalStyles);

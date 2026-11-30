@@ -259,5 +259,7 @@
   "sourceUnchanged": true,
   "completed": true,
   "supersedesCandidate": "1e44052f3abf2dba63973a8bcf6319a95434608a",
-  "finalRemoteEvidence": "PR #644 exact final head workflows; separate from this local report"
+  "finalRemoteEvidence": "PR #644 exact final head workflows; separate from this local report",
+  "validationCandidate": "758659cedadabea6c8cf527047f934521823af33",
+  "postFreezeFixtureFollowup": "POST_FREEZE_CHECKS.json"
 }

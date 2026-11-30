@@ -24,10 +24,10 @@
 | 部分（需源或现场）项数 / 30 | **6 / 30**：01.3、02.3、05.3、06.1、08.3、10.2。 |
 | 待真实验收项数 / 30 | **3 / 30**：07.3、09.1、10.3。 |
 | 最终全量检查命令与日志位置 | `npm run check`、`npm test`、原静态发布构建 11/11、原完整后台正常/禁网启动及六项旧脚本；准确结果见 [VALIDATION.json](VALIDATION.json)，原始压缩日志位于同目录。 |
-| 全量通过 / 失败 / 跳过 / 取消数量 | **10,510 通过 / 0 失败 / 4 条件跳过 / 0 取消，共 10,514 项，退出码 0**；首次失败原样保存在 [first-full-regression](first-full-regression/README.md)。 |
+| 全量通过 / 失败 / 跳过 / 取消数量 | 本地完整冻结 758659c：**10,510 通过 / 0 失败 / 4 条件跳过 / 0 取消，共 10,514 项，退出码 0**；准确最终提交的完整远端回执见 PR #644；首次失败原样保存在 [first-full-regression](first-full-regression/README.md)。 |
 | 第一轮开发与检查、第二轮修复与检查的最终汇总 | [README.md](README.md) 两批说明及 P/L/U；首次全量五个旧合同失败的逐项修复见 [首次全量记录](first-full-regression/README.md)。 |
 | 最终分支、合并提交号与合并后检查结果 | `work/fayo-position-lifecycle-20261130`；未合并、未部署，合并提交号与合并后检查由总管在实际执行后填写。 |
-| 工程包或交付文件清单 | [CHANGED_FILES.txt](CHANGED_FILES.txt)；本轮源码与测试以 [SOURCE_MANIFEST.json](SOURCE_MANIFEST.json) 绑定。 |
+| 工程包或交付文件清单 | [CHANGED_FILES.txt](CHANGED_FILES.txt)；完整本地回归以 [SOURCE_MANIFEST.json](SOURCE_MANIFEST.json) 绑定；最后单处负例修正及准确交付源码见 [POST_FREEZE_CHECKS.json](POST_FREEZE_CHECKS.json) 和 [DELIVERY_SOURCE_MANIFEST.json](DELIVERY_SOURCE_MANIFEST.json)。 |
 | 实际部署版本、连续运行观察区间与现场证据 | **待总管填写；没有实际执行则记未执行** |
 | 真实网关回执、用户手机实收与策略效果结果 | **待总管填写；不得以隔离结果替代** |
 

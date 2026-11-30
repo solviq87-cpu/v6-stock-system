@@ -49,8 +49,10 @@ V6_BO/tests/phase4-live-fourteen-evidence.test.js
 V6_BO/tests/recommendation-delivery.test.js
 docs/validation/fayo-participation-lifecycle-20261130/ACCEPTANCE.md
 docs/validation/fayo-participation-lifecycle-20261130/CHANGED_FILES.txt
+docs/validation/fayo-participation-lifecycle-20261130/DELIVERY_SOURCE_MANIFEST.json
 docs/validation/fayo-participation-lifecycle-20261130/LEDGER.md
 docs/validation/fayo-participation-lifecycle-20261130/PLAN.md
+docs/validation/fayo-participation-lifecycle-20261130/POST_FREEZE_CHECKS.json
 docs/validation/fayo-participation-lifecycle-20261130/README.md
 docs/validation/fayo-participation-lifecycle-20261130/SOURCE_MANIFEST.json
 docs/validation/fayo-participation-lifecycle-20261130/UI.md
@@ -68,6 +70,11 @@ docs/validation/fayo-participation-lifecycle-20261130/first-remote-ci/README.md
 docs/validation/fayo-participation-lifecycle-20261130/first-remote-ci/RESULT.json
 docs/validation/fayo-participation-lifecycle-20261130/first-remote-ci/ui-browser.log.gz
 docs/validation/fayo-participation-lifecycle-20261130/first-remote-ci/verify-web.log.gz
+docs/validation/fayo-participation-lifecycle-20261130/fixture-audit-followup/README.md
+docs/validation/fayo-participation-lifecycle-20261130/fixture-audit-followup/ci-initial-audit-failure.log.gz
+docs/validation/fayo-participation-lifecycle-20261130/fixture-audit-followup/repository-runtime-audit.log.gz
+docs/validation/fayo-participation-lifecycle-20261130/fixture-audit-followup/runtime-audit-tests.log.gz
+docs/validation/fayo-participation-lifecycle-20261130/fixture-audit-followup/static-artifact.tap.gz
 docs/validation/fayo-participation-lifecycle-20261130/full.tap.gz
 docs/validation/fayo-participation-lifecycle-20261130/legacy-holdings-news.log.gz
 docs/validation/fayo-participation-lifecycle-20261130/legacy-holdings-privacy.log.gz
