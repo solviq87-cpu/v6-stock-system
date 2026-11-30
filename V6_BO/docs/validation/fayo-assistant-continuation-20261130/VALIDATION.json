@@ -36,13 +36,16 @@
       "ok 6034 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
     ],
     "log": "full-regression-final.tap.gz",
-    "uncompressedLogSha256": "cced9702b84ceac179c9186947a53334f121c18839b77fa4fd4098e5fa3595d4"
+    "uncompressedLogSha256": "cced9702b84ceac179c9186947a53334f121c18839b77fa4fd4098e5fa3595d4",
+    "sourceCandidate": "bd95e2799b92394898472e14c6aecd4a9daf7a08",
+    "status": "previous-candidate-local-frozen-source"
   },
   "sourceManifest": {
     "file": "frozen-source.json.gz",
     "fingerprint": "d2ddfcd8539b1b02b9d5514399a8aba68ba21218ace1ba591664139ac2d45b43",
     "fileCount": 3560,
-    "scope": "tracked and new non-document files; HANDOFF DEPLOYMENT markdown and docs excluded"
+    "scope": "tracked and new non-document files; HANDOFF DEPLOYMENT markdown and docs excluded",
+    "sourceCandidate": "bd95e2799b92394898472e14c6aecd4a9daf7a08"
   },
   "supportingChecks": [
     {
@@ -96,8 +99,9 @@
     }
   },
   "remoteValidation": {
-    "status": "pending-at-document-generation",
-    "authoritativeReceipts": "Draft PR final head, check runs and job logs; do not infer current remote results from this local snapshot."
+    "status": "pending-after-browser-fixture-repair",
+    "firstCandidateEvidence": "REMOTE_FIRST_RUN.json",
+    "authoritativeReceipts": "PR #641 final head, its original CI/UI runs and job logs; prior candidate results are retained separately."
   },
   "openIntegrationItems": [
     "H01 current legitimate reservation continuation contract",
@@ -111,16 +115,20 @@
   "rollback": "Switch code only after preserving the current private configuration, account/order/ledger, research and notification records; never replace new records with an old volume.",
   "evidenceFiles": {
     "ACCEPTANCE_MATRIX.json": {
-      "bytes": 42558,
-      "sha256": "b779cd73f9ea011f5ce3396c8feb28f9f510a31d786194b3dd91461b63b21364"
+      "bytes": 43444,
+      "sha256": "678a61a0ce1ab22db084fb119ff76d3c7a1f3fc2c9f6eb692253b08733f81cba"
     },
     "ACCEPTANCE_MATRIX.md": {
-      "bytes": 28423,
-      "sha256": "94e98a326625048b5f791f76408a3deb937c6154285f76c41992d56b62d17fb7"
+      "bytes": 28682,
+      "sha256": "578b1acb6a77ec0e52d3cf4f1786bd0707de0cd58f8c770f574800a3868fe264"
     },
     "README.md": {
-      "bytes": 9747,
-      "sha256": "8e850dad5a179ece1fc15514d1d5d298d3e491b296feebd6bd90d09d26e19577"
+      "bytes": 11129,
+      "sha256": "7005031ed778d0bf36f00b000414c40830fdc328f49932b5a8a247b66f5787a6"
+    },
+    "REMOTE_FIRST_RUN.json": {
+      "bytes": 4293,
+      "sha256": "2257e3b6c95e0eb7b71e01ea28974bdea681987f54baeda8b37879c02021c530"
     },
     "RULE_LEDGER.md": {
       "bytes": 7001,
@@ -161,6 +169,10 @@
     "chain-review-before-five.tap": {
       "bytes": 5306,
       "sha256": "33168689a52af21b5fe774bba606f3c7800462898149db84c57007bf179d1b91"
+    },
+    "current-source.json.gz": {
+      "bytes": 180133,
+      "sha256": "166381e74b972e6d225d3a11764d83313000257c8ba3b5fc460964c8751fd2df"
     },
     "fixed-rules-chain-probe.json": {
       "bytes": 2146,
@@ -222,6 +234,10 @@
       "bytes": 168,
       "sha256": "5eb0cbbd71c87120463b3ad812176d44421438c74bf71e2684c553d11b935afe"
     },
+    "remote-first-browser.log.gz": {
+      "bytes": 22866,
+      "sha256": "0967db6dd04f5f8f60cf92ed2290e0e2d9b97629a160335dfe47c6b845432d5d"
+    },
     "send-safety-review.json": {
       "bytes": 3432,
       "sha256": "744dfac8dc483c49d75e2008431d8abb1d8cfa43458a92e51e01b4895a7dc386"
@@ -233,6 +249,22 @@
     "send-safety-targeted-first.tap": {
       "bytes": 16752,
       "sha256": "00fd12411931eb321d058babad83976dcaf44f2e962974b934c3313f9cfd765a"
+    },
+    "settings-fix.json": {
+      "bytes": 2354,
+      "sha256": "d4fe5bd6efae07e60ebb9195e969ddbf9e54f9b8f11af9b80e7b7f22c72145af"
+    },
+    "settings-fix.md": {
+      "bytes": 1542,
+      "sha256": "9c444dd2087b60fc06079ebd626b4054f6ec49c0a0017527cc4b9f99d7cebd48"
+    },
+    "settings-mailbox-before.tap": {
+      "bytes": 2298,
+      "sha256": "ce4def196d2047408483358d13f92f6fbca04183c910aeb0fd3536001f1d83d1"
+    },
+    "settings-mailbox-final.tap": {
+      "bytes": 828,
+      "sha256": "bc85a14c9c563f29b1d39738a145179550cc1433330870708ceae623d7a05810"
     },
     "static-check.log": {
       "bytes": 2138,
@@ -278,5 +310,20 @@
       "bytes": 1157,
       "sha256": "0d1bd9e276525e60f80a57b6e60e058dcd70db1e9884cbf027ba3d023631d6d8"
     }
+  },
+  "currentChange": {
+    "parent": "bd95e2799b92394898472e14c6aecd4a9daf7a08",
+    "productionRuntimeUnchanged": true,
+    "scope": "settings browser isolated raw provider plus two real HTTP regression cases and evidence",
+    "targeted": {
+      "beforePass": 0,
+      "afterPass": 2,
+      "tests": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "evidence": "settings-fix.json",
+    "sourceFingerprint": "860506faf7e1a203fec867e924883d443b9fd669892bd6af95d86e18d5d59c18",
+    "sourceManifest": "current-source.json.gz"
   }
 }

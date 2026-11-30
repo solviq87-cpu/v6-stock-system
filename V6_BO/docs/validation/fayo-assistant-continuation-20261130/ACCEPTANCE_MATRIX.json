@@ -16,26 +16,38 @@
     "currentCandidate": {
       "sha": null,
       "nativeRegression": {
-        "status": "passed-local-frozen-source",
+        "status": "prior-bd95e279-local-frozen-source",
         "tests": 9917,
         "passed": 9913,
         "failed": 0,
         "skipped": 4,
         "cancelled": 0,
-        "evidence": "VALIDATION.json"
+        "evidence": "VALIDATION.json",
+        "sourceSha": "bd95e2799b92394898472e14c6aecd4a9daf7a08"
       },
       "staticChecks": {
         "status": "passed-local-frozen-source",
         "fullServerSmoke": "passed",
         "offlineNormalBoot": "passed",
-        "evidence": "supporting-checks.json"
+        "evidence": "supporting-checks.json",
+        "sourceSha": "bd95e2799b92394898472e14c6aecd4a9daf7a08"
       },
       "remoteWorkflowRuns": [],
       "browser": {
-        "status": "pending-exact-candidate"
+        "status": "pending-after-settings-fixture-repair",
+        "previousCandidate": "bd95e2799b92394898472e14c6aecd4a9daf7a08",
+        "previousConclusion": "failure-at-settings-before-assistant-and-kline",
+        "repairEvidence": "settings-fix.json",
+        "targetedHttp": {
+          "tests": 2,
+          "passed": 2,
+          "failed": 0
+        },
+        "productionRuntimeUnchanged": true
       },
       "identity": "containing commit and draft PR head; source fingerprint binds frozen runtime and tests",
-      "sourceFingerprint": "d2ddfcd8539b1b02b9d5514399a8aba68ba21218ace1ba591664139ac2d45b43"
+      "sourceFingerprint": "860506faf7e1a203fec867e924883d443b9fd669892bd6af95d86e18d5d59c18",
+      "priorNativeSourceFingerprint": "d2ddfcd8539b1b02b9d5514399a8aba68ba21218ace1ba591664139ac2d45b43"
     },
     "historicalOnly": {
       "parentNative": {
@@ -61,6 +73,12 @@
         "skipped": 4,
         "status": "historical-local-working-tree-only",
         "logSha256": "6e5e71de38aee5612ed45b831f8cf6cf072ccc2bdfe3c9ee47991e032a747527"
+      },
+      "firstRemoteCandidate": {
+        "sha": "bd95e2799b92394898472e14c6aecd4a9daf7a08",
+        "mainCI": "12/12 successful",
+        "native": "9917/9917, zero failure/skip",
+        "browser": "settings fixture failure; see REMOTE_FIRST_RUN.json"
       }
     },
     "localBrowserReview": {
@@ -71,7 +89,7 @@
       "newScreenshots": 0,
       "originalBrowserAssertionsPreserved": true
     },
-    "note": "本轮冻结源码已完成9917项原生全量、静态和完整后台普通/禁网初始化；103项发送安全与83项归属专项分别记录，含重叠不得相加。精确远端SHA与完整UI以候选PR最终回执为准。"
+    "note": "最终候选在bd95e279上仅修设置浏览器隔离邮箱及新增两项真实HTTP回归；产品运行代码保持。原本地9917和首轮远端9917均明确绑定旧候选，最新全量/完整UI由草稿PR #641最终回执认证。"
   },
   "statusDefinitions": {
     "validated-component": "列明的组件范围已有隔离工程验证，不表示整项业务、真实规则或现场完成。",
@@ -1160,9 +1178,9 @@
       "id": "36",
       "name": "全量回归测试",
       "engineering": {
-        "status": "validated-component",
-        "established": "本轮冻结源码9917项：9913通过、0失败、4条件跳过，源码指纹前后一致；静态检查及完整后台普通/禁网初始化通过。",
-        "pending": "精确候选远端CI和完整UI另验；四项跳过为PowerShell宿主与可选模型依赖，不计通过。",
+        "status": "pending-exact-candidate",
+        "established": "首候选bd95e279本地9917项9913过/0败/4跳过，远端9917/9917无失败跳过、主CI12/12。设置邮箱修复新增两项真实HTTP反例0/2→2/2，产品运行代码不变。",
+        "pending": "最终新提交仍须取得自己的原全量与完整UI；不移用旧候选绿灯。",
         "evidenceRefs": [
           "recovery",
           "ledger",

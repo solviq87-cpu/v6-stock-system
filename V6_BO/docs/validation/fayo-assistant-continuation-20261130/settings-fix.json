@@ -1,0 +1,69 @@
+{
+  "parent": "bd95e2799b92394898472e14c6aecd4a9daf7a08",
+  "failedRemoteRun": 46360345984,
+  "failedRemoteJob": 141653858835,
+  "cause": "Original settings fixture intercepted feishuProbe wrapper only; OTP now uses raw feishuProbeSend, so the isolated external-request guard produced an unknown receipt.",
+  "fix": "Move shared isolated mailbox replacement to raw feishuProbeSend; preserve real probe authority wrapper, shared 1200ms scheduler, private OTP queue and HTTP identity/config paths.",
+  "before": {
+    "tests": 2,
+    "passed": 0,
+    "failed": 2,
+    "observed": "unknown instead of accepted for both new-device and reset-password"
+  },
+  "after": {
+    "tests": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "coverage": [
+    "real channel staging and confirmation",
+    "same-robot candidate/OTP gap >=1200ms",
+    "request-cookie binding",
+    "actual delivery polling",
+    "OTP code exchange",
+    "one-time grants",
+    "new-device login",
+    "password reset and replay denial",
+    "private channel remains configured"
+  ],
+  "browserAssertions": {
+    "originalMainBodyByteIdentical": true,
+    "viewports": [
+      1440,
+      390
+    ],
+    "otpIssueClicksPerChallenge": 1,
+    "pollWindowMs": 10000,
+    "onlyQueriesRepeated": true,
+    "waitForAcceptedPreserved": true
+  },
+  "productFilesChanged": false,
+  "localChromiumRetried": false,
+  "realGatewayVerified": false,
+  "realDeviceReceipt": false,
+  "externalMessagesSent": false,
+  "files": {
+    "V6_BO/scripts/fayo-settings-browser-check.js": {
+      "sha256": "056f3db63b310bd6e724b2a461a1b4c546899fed8967184fd29d6a06ccced3cb"
+    },
+    "V6_BO/tests/helpers/v6-private-mailbox-fixture.js": {
+      "sha256": "d3b3bdbd10c983777523115013fe422f03a512408868464e3f14d06ec283c218"
+    },
+    "V6_BO/tests/feishu-settings-browser-fixture.test.js": {
+      "sha256": "2bff07d031b54c0efbaf98cf5cf2d32ff7598b7c97211dc7d0e5416fd38240d3"
+    }
+  },
+  "logs": {
+    "settings-mailbox-after.tap": {
+      "sha256": "6b0304632d8bd3b1d3890d88118705da3d15f74649176203775b7e06d2f7179d"
+    },
+    "settings-mailbox-before.tap": {
+      "sha256": "ce4def196d2047408483358d13f92f6fbca04183c910aeb0fd3536001f1d83d1"
+    },
+    "settings-mailbox-final.tap": {
+      "sha256": "bc85a14c9c563f29b1d39738a145179550cc1433330870708ceae623d7a05810"
+    }
+  }
+}

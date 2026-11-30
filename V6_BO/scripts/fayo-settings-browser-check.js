@@ -4,28 +4,32 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { createFixture } = require('../tests/helpers/v6-studio-fixture');
+const { createPrivateMailboxFixture } = require('../tests/helpers/v6-private-mailbox-fixture');
 
 // Use the formal Nova entry points and private disposable settings only.
 // The fixture denies external requests. No message is delivered to a real bot.
 async function run() {
-  const source = fs.readFileSync(path.resolve(__dirname,'../server.js'),'utf8');
-  const start = source.indexOf('function feishuProbe(');
-  const end = source.indexOf('\n}',start);
-  assert.ok(start>=0 && end>start);
-  // Replace only the outbound provider in the disposable server: a local test
-  // mailbox stands in for a private device. The HTTP routes and storage are real.
-  const transport = `function feishuProbe(id, secret, text) {
-    const code = /(?:确认码 |本次验证码：)([0-9]{6})/.exec(text)?.[1];
-    if (code) fs.writeFileSync(path.join(__dirname,'qa-mailbox'),code,{mode:0o600});
-    return Promise.resolve({ok:true,status:'accepted'});
-  }`;
-  const server = await createFixture({count:0,serverSource:source.slice(0,start)+transport+source.slice(end+2)});
-  const mailbox = path.join(server.tmp,'qa-mailbox');
-  const readCode = () => {const result=fs.readFileSync(mailbox,'utf8');fs.unlinkSync(mailbox);return result;};
+  // Replace the raw provider only. Real probe authority, shared platform
+  // scheduling, security queue, HTTP identity and persistence remain active.
+  const server = await createPrivateMailboxFixture();
+  const readCode = server.readCode;
   async function verifyChallenge(root) {
     await root.getByRole('button',{name:'请求验证码'}).click();
-    await root.getByRole('button',{name:'查询发送状态'}).click();
+    const until=Date.now()+10000;
+    // A shared platform slot can legitimately leave the first status pending.
+    // Query the actual UI again without issuing a second OTP or extending the
+    // original ten-second check window.
+    for(;;){
+      await root.getByRole('button',{name:'查询发送状态'}).click({timeout:Math.max(1,until-Date.now())});
+      try{
+        await root.getByText(/网关已受理/).waitFor({timeout:Math.max(1,Math.min(250,until-Date.now()))});
+        break;
+      }catch(error){
+        if(error.name!=='TimeoutError'||Date.now()>=until)throw error;
+        const terminal=/私密飞书 · (未发送|发送失败|网关拒绝|受理状态未知)/.exec(await root.innerText());
+        if(terminal)throw Error('Isolated OTP delivery: '+terminal[1]);
+      }
+    }
     await root.getByText(/网关已受理/).waitFor();
     await root.getByLabel('六位验证码').fill(readCode());
     await root.getByRole('button',{name:'验证身份'}).click();

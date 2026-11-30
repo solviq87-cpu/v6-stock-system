@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-30",
+  "candidateSha": "bd95e2799b92394898472e14c6aecd4a9daf7a08",
+  "candidateTree": "ca2a5a6e19593242d8840a4c50dc2c7f6e515b53",
+  "syntheticMergeSha": "c421f086c49c130425dc54a371beeb4866d5bb8a",
+  "syntheticMergeTreeMatchesCandidate": true,
+  "mainCI": {
+    "runId": 46360345945,
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46360345945",
+    "jobs": [
+      {
+        "id": 141653858810,
+        "name": "cloud-records-cas",
+        "conclusion": "success"
+      },
+      {
+        "id": 141653859118,
+        "name": "a-share-session-data-quality",
+        "conclusion": "success"
+      },
+      {
+        "id": 141653859143,
+        "name": "cloud-records-ledger-anchor-audit",
+        "conclusion": "success"
+      },
+      {
+        "id": 141653859181,
+        "name": "cloud-records-backup-preflight",
+        "conclusion": "success"
+      },
+      {
+        "id": 141653859229,
+        "name": "cloud-records-cas-client",
+        "conclusion": "success"
+      },
+      {
+        "id": 141653859243,
+        "name": "cloud-ledger-failclosed",
+        "conclusion": "success"
+      },
+      {
+        "id": 141653859245,
+        "name": "multi-source-data-lineage",
+        "conclusion": "success"
+      },
+      {
+        "id": 141653859256,
+        "name": "workbuddy-readonly-audit",
+        "conclusion": "success"
+      },
+      {
+        "id": 141653859284,
+        "name": "verify-web",
+        "conclusion": "success"
+      },
+      {
+        "id": 141653859303,
+        "name": "cloud-records-http-auth",
+        "conclusion": "success"
+      },
+      {
+        "id": 141653859345,
+        "name": "cloud-records-real-login",
+        "conclusion": "success"
+      },
+      {
+        "id": 141653859381,
+        "name": "verify",
+        "conclusion": "success"
+      }
+    ],
+    "native": {
+      "tests": 9917,
+      "passed": 9917,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "summary": [
+      "2026-11-30T05:40:17.8760649Z ok 9917 - 18/22 World Bank observation uses body receipt, not request start or data year",
+      "2026-11-30T05:40:17.8761095Z 1..9917",
+      "2026-11-30T05:40:17.8761190Z # tests 9917",
+      "2026-11-30T05:40:17.8761402Z # pass 9917",
+      "2026-11-30T05:40:17.8761492Z # fail 0",
+      "2026-11-30T05:40:17.8761582Z # cancelled 0",
+      "2026-11-30T05:40:17.8761675Z # skipped 0",
+      "2026-11-30T05:40:18.2678803Z # tests 20",
+      "2026-11-30T05:40:18.2697704Z # pass 20",
+      "2026-11-30T05:40:18.2698506Z # fail 0",
+      "2026-11-30T05:40:18.2708721Z # cancelled 0",
+      "2026-11-30T05:40:18.2709128Z # skipped 0",
+      "2026-11-30T05:40:19.3042244Z # tests 40",
+      "2026-11-30T05:40:19.3042717Z # pass 40",
+      "2026-11-30T05:40:19.3042905Z # fail 0",
+      "2026-11-30T05:40:19.3043097Z # cancelled 0",
+      "2026-11-30T05:40:19.3043310Z # skipped 0",
+      "2026-11-30T05:40:19.6183847Z # tests 24",
+      "2026-11-30T05:40:19.6184233Z # pass 24",
+      "2026-11-30T05:40:19.6184436Z # fail 0",
+      "2026-11-30T05:40:19.6184652Z # cancelled 0",
+      "2026-11-30T05:40:19.6184853Z # skipped 0",
+      "2026-11-30T05:40:38.9345240Z PASS: 正常初始化、禁止出站连接、PC/手机共用服务、缺失证据保持未知",
+      "2026-11-30T05:40:39.3635501Z # tests 19",
+      "2026-11-30T05:40:39.3635930Z # pass 19",
+      "2026-11-30T05:40:39.3636113Z # fail 0",
+      "2026-11-30T05:40:39.3636305Z # cancelled 0",
+      "2026-11-30T05:40:39.3636611Z # skipped 0"
+    ]
+  },
+  "browser": {
+    "runId": 46360345984,
+    "jobId": 141653858835,
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46360345984",
+    "conclusion": "failure",
+    "failedStep": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+    "failedScript": "scripts/fayo-settings-browser-check.js",
+    "failedAssertion": "new-device challenge did not display gateway acceptance within the original 10000ms timeout",
+    "cause": "Isolated mailbox replaced feishuProbe, but OTP now invokes feishuProbeSend. Real HTTPS remained denied by the fixture.",
+    "assistantAndKlineExecuted": false,
+    "originalFailurePreserved": true
+  },
+  "productionDeployed": false,
+  "externalMessagesSent": false
+}
