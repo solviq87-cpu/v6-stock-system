@@ -1,4 +1,5 @@
 'use strict';
+const {matchesDeclaredSecurity}=require('../strategy/repair-evidence-identity');
 const {latestEvidenceTime}=require('../strategy/repair-evidence-time');
 // Research snapshots use the existing private, locked hash-chain store. Nothing
 // in this adapter owns a position, changes a stop, or delivers a message.
@@ -19,7 +20,9 @@ function repairInputFromCachedBars({stock, rows, readMeta, now, previousSignal =
   const source = snapshot.source || snapshot.src || null;
   const basis = [snapshot.priceBasis, snapshot.adjustment, snapshot.adjust].filter(x => x != null);
   const priceBasis = basis.length && new Set(basis).size === 1 ? basis[0] : 'unknown';
-  const usableReceipt = validClock(observedAt) && observedAt <= now;
+  const identityMatches = matchesDeclaredSecurity(snapshot, String(stock?.code || '')) &&
+    matchesDeclaredSecurity(stock, String(stock?.code || ''));
+  const usableReceipt = identityMatches && validClock(observedAt) && observedAt <= now;
   const reportedLegacy = ['em', 'ths', 'eastmoney', 'tonghuashun'].includes(source);
   const exactAmount = (snapshot.amountUnit == null || snapshot.amountUnit === 'CNY') &&
     (snapshot.amountMethod === 'reported' || snapshot.amountMethod == null && reportedLegacy);
@@ -51,7 +54,8 @@ function repairInputFromCachedBars({stock, rows, readMeta, now, previousSignal =
     currentPriceBasis: stock?.priceBasis || 'unadjusted',
     availabilityIssues: [
       ...(readMeta?.cacheLayer === 'held-after-source-failure' ? ['本轮历史行情回源失败，旧档案不能当作已经完成的最新核验'] : []),
-      ...(invalidAvailability ? ['历史K线显式可得时点无效'] : [])
+      ...(invalidAvailability ? ['历史K线显式可得时点无效'] : []),
+      ...(!identityMatches ? ['历史K线缓存证券身份冲突'] : [])
     ],
     previousSignal, riskFacts,
     suspended: stock?.suspended === true, limitUp: stock?.limitUp === true,

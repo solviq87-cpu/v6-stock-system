@@ -334,3 +334,17 @@ test('anchored VWAP rejects a later or malformed evidence receipt alias without 
   const alternate={...anchor,availableAt:at};delete alternate.knownAt;
   assert.ok(evaluate(rows,{anchor:alternate}).metrics.anchoredVwap.value>0);
 });
+
+test('volume research rejects conflicting daily, float-share and minute security aliases',()=>{
+  for(const patch of [{code:'600001'},{symbol:'600001'},{code:'600000',symbol:'600001'}]){
+    const rows=baseline();Object.assign(rows[50],patch);
+    const result=evaluate(rows);
+    assert.equal(result.status,'insufficient_evidence');
+    assert.ok(result.missingEvidence.includes('security-identity-conflict'));
+  }
+  assert.equal(evaluate(baseline().map(row=>({...row,code:'600000',symbol:'600000'}))).status,'descriptive-unverified');
+  const capital={effectiveDate:dates[0],knownAt:Date.parse(dates[0]+'T08:00:00+08:00'),source:'issuer',floatShares:100000000,code:'600000'};
+  assert.equal(evaluate(undefined,{freeFloatHistory:[{...capital,symbol:'600001'}]}).metrics.turnover20.value,null);
+  const current=checkpoint(70,'10:00',{symbol:'600001'});
+  assert.equal(intraday({intraday:current}).metrics.sameTime.status,'unknown');
+});

@@ -487,3 +487,32 @@ test('shared context guard preserves unknown regime for retracted, synthetic, wr
   const good=input(f,i);Object.assign(good.marketContext,{date:d,tradeDate:d,receivedAt:now,recordedAt:now});
   assert.equal(scan(f,i,[good]).records[0].regime,'up');
 });
+
+test('evaluation rejects explicit cross-security feature rows and outcome rows',()=>{
+  const f=fixture(),i=30;
+  for(const patch of [{code:'600001'},{symbol:'600001'},{code:'600000',symbol:'600001'}]){
+    const item=input(f,i);Object.assign(item.rows[10],patch);
+    const record=scan(f,i,[item]).records[0];
+    assert.equal(record.selected,null);
+    assert.equal(record.qualityReason,'feature-security-identity-conflict');
+  }
+  const item=input(f,i);item.rows.forEach(row=>Object.assign(row,{code:'600000',symbol:'600000'}));
+  assert.equal(scan(f,i,[item]).records[0].selected,true);
+  const frozen=scan(f,i);
+  f.bars[33].symbol='600001';
+  assert.equal(run(f,[frozen]).rows[0].labelStatus,'unknown');
+  delete f.bars[33].symbol;
+  assert.notEqual(run(f,[frozen]).rows[0].labelStatus,'unknown');
+  assert.equal(run(f,[frozen],{series:[{...f.stock,symbol:'600001'}]}).rows[0].labelStatus,'unknown');
+});
+test('explicit benchmark, original-strategy and signal identity contradictions stay unknown',()=>{
+  const f=fixture(),i=30,item=input(f,i);
+  item.originalStrategy.symbol='600001';
+  assert.equal(scan(f,i,[item]).records[0].originalSelected,null);
+  item.signal.symbol='600001';
+  assert.equal(scan(f,i,[item]).records[0].selected,null);
+  const frozen=scan(f,i),marketBars=copy(f.bars);
+  marketBars[31].code='600000';
+  const report=run(f,[frozen],{marketSeries:{code:'000300',source:'market',priceBasis:'unadjusted',bars:marketBars}});
+  assert.equal(report.rows[0].marketNetReturnPct,null);
+});

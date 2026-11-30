@@ -1,4 +1,5 @@
 'use strict';
+const {matchesDeclaredSecurity}=require('./repair-evidence-identity');
 const {latestEvidenceTime}=require('./repair-evidence-time');
 const {contextVisible}=require('./research-context-evidence');
 // Frozen scan denominators and a deliberately conservative offline evaluator.
@@ -80,8 +81,10 @@ function qualitySnapshot(item, asOf, tradeDate, calendarIndex, protocol) {
   const signalAt=knownAt({knownAt:signal?.asOf,availableAt:signal?.evaluatedAt});
   let reason=null;
   if (!text(source) || !basisOk(priceBasis)) reason='missing-source-or-price-basis';
+  if (!matchesDeclaredSecurity(item,item.code)) reason ||= 'feature-security-identity-conflict';
   if (rows.length<20 || rows.length>500) reason ||= 'insufficient-frozen-history';
   const window=rows.slice(-60);
+  if (window.some(b=>!matchesDeclaredSecurity(b,item.code))) reason ||= 'feature-security-identity-conflict';
   if (window.length>=2 && !validateHistoricalBars(window,{requireDates:true}).usable) reason ||= 'invalid-original-feed-quality';
   if (window.some((b,i)=>!b || !calendarIndex.has(b.date) || i && calendarIndex.get(b.date)!==calendarIndex.get(window[i-1].date)+1))
     reason ||= 'missing-feature-trading-session';
@@ -92,7 +95,7 @@ function qualitySnapshot(item, asOf, tradeDate, calendarIndex, protocol) {
       b.source!=null && b.source!==source || b.priceBasis!=null && b.priceBasis!==priceBasis)) reason ||= 'unavailable-or-invalid-feature-history';
   if (window.at(-1)?.date!==tradeDate) reason ||= 'feature-date-mismatch';
   if (signal && (!stamp(signalAt) || signalAt>asOf || signal.strategyVersion==null ||
-      signal.code!==item.code || !stamp(signal.availableAt) || signal.availableAt>asOf ||
+      signal.code!==item.code || !matchesDeclaredSecurity(signal,item.code) || !stamp(signal.availableAt) || signal.availableAt>asOf ||
       !stamp(signal.dataAt) || signal.dataAt>asOf || signal.source!==source ||
       signal.priceBasis!=null && signal.priceBasis!==priceBasis ||
       signal.dataAt>signal.availableAt || signal.availableAt>signalAt ||
@@ -100,7 +103,7 @@ function qualitySnapshot(item, asOf, tradeDate, calendarIndex, protocol) {
     reason ||= 'signal-evidence-identity-or-time';
   const closes=window.slice(-20).map(b=>b?.close), amount=window.slice(-20).map(b=>b?.amount);
   const original=item?.originalStrategy;
-  const originalUsable=original && typeof original.selected==='boolean' && text(original.version) && original.version===protocol.originalStrategyVersion &&
+  const originalUsable=matchesDeclaredSecurity(original,item.code) && typeof original.selected==='boolean' && text(original.version) && original.version===protocol.originalStrategyVersion &&
     stamp(original.availableAt) && stamp(knownAt(original)) && knownAt(original)<=asOf;
   const context=item?.marketContext;
   const regime=contextVisible(context,asOf) && ['up','sideways','down'].includes(context.regime) &&
@@ -167,7 +170,7 @@ function freezeRepairScan({scanId, protocol, asOf, frozenAt=asOf, tradeDate, exp
     const baseline=item.ablationBaseline,baselineUsable=protocol.ablation && baseline &&
       baseline.version===protocol.ablation.baselineVersion && typeof baseline.selected==='boolean' &&
       stamp(baseline.availableAt) && stamp(knownAt(baseline)) && knownAt(baseline)<=asOf && baseline.inputFingerprint===quality.featureFingerprint &&
-      baseline.code===code && baseline.source===quality.source;
+      baseline.code===code && matchesDeclaredSecurity(baseline,code) && baseline.source===quality.source;
     return {code,state,signalId:typeof signal?.signalId==='string'?signal.signalId:null,
       selected:selection.planReviewSelected, ...selection, ...quality,
       cohort:extreme?'extreme':'ordinary',
@@ -200,13 +203,15 @@ function registerRepairAttempt(history, {attemptId, protocol, registeredAt, resu
 
 function seriesIndex(series, asOf) {
   if (!series || !text(series.source) || !basisOk(series.priceBasis) || !Array.isArray(series.bars) || series.bars.length>10000) return null;
+  const code=series.code??series.symbol;
+  if(!text(code)||!matchesDeclaredSecurity(series,code))return null;
   const map=new Map(), conflicted=new Set();
   for (const bar of series.bars) {
     if (!bar || !date(bar.date)) continue;
     // Unavailable observations cannot overwrite the first recorded observation.
     if (!stamp(knownAt(bar)) || knownAt(bar)>asOf) continue;
     if (map.has(bar.date) || conflicted.has(bar.date)) {map.delete(bar.date);conflicted.add(bar.date);continue;}
-    const valid=bar.complete!==false && ['open','high','low','close'].every(k=>finite(bar[k]) && bar[k]>0) &&
+    const valid=matchesDeclaredSecurity(bar,code) && bar.complete!==false && ['open','high','low','close'].every(k=>finite(bar[k]) && bar[k]>0) &&
       bar.high>=Math.max(bar.open,bar.close,bar.low) && bar.low<=Math.min(bar.open,bar.close,bar.high) &&
       knownAt(bar)>=closeAt(bar.date) && (bar.source==null||bar.source===series.source) &&
       (bar.priceBasis==null||bar.priceBasis===series.priceBasis);

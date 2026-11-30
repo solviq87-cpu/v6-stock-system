@@ -1,4 +1,5 @@
 'use strict';
+const {matchesDeclaredSecurity}=require('./repair-evidence-identity');
 const {latestEvidenceTime}=require('./repair-evidence-time');
 const {contextVisible, contextReference}=require('./research-context-evidence');
 
@@ -115,7 +116,7 @@ function evidence(id, description, value = null) { return { id, description, val
 function condition(id, description, passed, value = null) { return { ...evidence(id, description, value), passed: passed === true }; }
 
 function normalizeRows(input) {
-  const { rows, asOf, source, observedAt, priceBasis } = input;
+  const { rows, asOf, source, observedAt, priceBasis, code } = input;
   const gaps = [], normalized = [], skippedInside = [], originals = new Map(), volumeUnits = new Set(), amountUnits = new Set(), lotSizes = new Set();
   if (!Array.isArray(rows) || rows.length > 10000) return { rows: [], gaps: ['K线输入无效或超出10000根限制'], ignored: 0, originals };
   const batchKnown = stamp(observedAt);
@@ -132,6 +133,7 @@ function normalizeRows(input) {
       continue;
     }
     if (known === null || known < closed) { gaps.push('已完成日线缺少可信可得时点或可得时点早于收盘'); continue; }
+    if (!matchesDeclaredSecurity(row, code)) { gaps.push('K线证券身份冲突'); continue; }
     if (row.source !== undefined && row.source !== source || row.priceBasis !== undefined && row.priceBasis !== priceBasis) {
       gaps.push('K线来源或复权口径冲突'); continue;
     }
@@ -181,7 +183,7 @@ function verifyRepairHistory(signal, rows, {asOf} = {}) {
       !Array.isArray(rows) || rows.length < MIN_BARS || rows.length > MAX_FEATURE_BARS) {
     return {ok: false, reason: 'invalid-planning-window'};
   }
-  const normalized = normalizeRows({rows, asOf, source: signal.source, priceBasis: signal.priceBasis});
+  const normalized = normalizeRows({rows, asOf, code: signal.code, source: signal.source, priceBasis: signal.priceBasis});
   if (normalized.gaps.length || normalized.ignored || normalized.rows.length !== rows.length) {
     return {ok: false, reason: 'incomplete-or-unavailable-planning-history'};
   }
@@ -205,12 +207,12 @@ function contextEvidence(context, date, asOf) {
     previous5Pct: finite(context.previous5Pct) ? context.previous5Pct : null,
     return20Pct: finite(context.return20Pct) ? context.return20Pct : null };
 }
-function publicEvents(events, asOf) {
+function publicEvents(events, asOf, code) {
   if (!Array.isArray(events) || events.length > 100) throw TypeError('公开事件列表无效');
   const valid = [];
   for (const event of events) {
     const knownAt = latestEvidenceTime(event, stamp), publishedAt = stamp(event?.publishedAt);
-    if (!event || !text(event.id) || !text(event.source) || !/^https:\/\//.test(event.url || '') || event.verified !== true ||
+    if (!matchesDeclaredSecurity(event, code) || !text(event.id) || !text(event.source) || !/^https:\/\//.test(event.url || '') || event.verified !== true ||
       knownAt === null || publishedAt === null || knownAt > asOf || publishedAt > knownAt || asOf - publishedAt > 30 * 86400000) continue;
     valid.push({ id: text(event.id), source: text(event.source), url: event.url.slice(0, 1000),
       title: text(event.title), knownAt, publishedAt, direction: ['positive', 'negative', 'neutral'].includes(event.direction) ? event.direction : 'neutral',
@@ -288,7 +290,7 @@ function evaluateRepairPattern(input = {}) {
     if (previousSignal.code !== code || previousSignal.evaluatedAt > asOf || previousSignal.availableAt > asOf) throw Error('前置信号属于其他证券或在当前时点尚不可得');
   }
   const source = text(input.source) || null, priceBasis = bases.has(input.priceBasis) ? input.priceBasis : null;
-  const normalized = normalizeRows({ ...input, source, priceBasis });
+  const normalized = normalizeRows({ ...input, code, source, priceBasis });
   const rows = normalized.rows, gaps = [...normalized.gaps];
   if (input.availabilityIssues !== undefined) {
     if (!Array.isArray(input.availabilityIssues) || input.availabilityIssues.length > 8 || input.availabilityIssues.some(issue => typeof issue !== 'string' || !issue.trim() || issue.length > 240)) throw TypeError('可用性问题列表无效');
@@ -301,7 +303,7 @@ function evaluateRepairPattern(input = {}) {
   const dataAt = signalDate ? closeAt(signalDate) : null;
   const availableAt = rows.length ? Math.max(...rows.map(row => row.knownAt)) : null;
   const market = contextEvidence(input.market, signalDate, asOf), sector = contextEvidence(input.sector, signalDate, asOf);
-  const events = publicEvents(input.events ?? [], asOf), risks = independentRisks(input.riskFacts ?? [], asOf);
+  const events = publicEvents(input.events ?? [], asOf, code), risks = independentRisks(input.riskFacts ?? [], asOf);
   const volumeProcess = summarizeVolumeProcess(evaluateVolumeProcess({ ...input, code, rows, source, priceBasis }));
   const profileEvidence = profileForSignal(input, rows, { source, priceBasis, availableAt, originals: normalized.originals,
     historyValid: normalized.gaps.length === 0 }, previousSignal);

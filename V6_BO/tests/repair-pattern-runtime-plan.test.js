@@ -491,3 +491,34 @@ test('cached history adapter cannot silently replace an invalid explicit evidenc
   assert.ok(input.availabilityIssues.includes('历史K线显式可得时点无效'));
   assert.equal(signal(input.rows,input).eligibleForPlanReview,false);
 });
+
+test('actual planning history and original quote identity and basis cannot be masked by outer arguments',()=>{
+  const current=signal(),input=originalInput(current),now=current.evaluatedAt;
+  let reviewed=0;
+  const run=candidate=>P.buildRepairResearchPlans({universe:[candidate],signals:[current],now,
+    buildPlan(rows,options){reviewed+=rows.length;return NP.buildPlan(rows,options);}});
+  const valid={...input,stock:{...input.stock,priceBasis:'unadjusted',symbol:current.code}};
+  assert.equal(run(valid).drafts.length,1);
+  for(const [patch,status] of [[{priceBasis:'qfq'},'price-basis-unverified'],[{symbol:'600001'},'reference-quote-unavailable']]){
+    const rejected=run({...input,stock:{...input.stock,...patch}});
+    assert.equal(rejected.drafts.length,0);
+    assert.equal(rejected.blocked[0].status,status);
+  }
+  const rows=input.rows.map((row,i)=>i===20?{...row,code:'600001'}:row);
+  const rejected=run({...input,rows});
+  assert.equal(rejected.drafts.length,0);
+  assert.equal(rejected.blocked[0].status,'research-history-mismatch');
+  assert.equal(reviewed,1);
+});
+test('cached daily evidence with a conflicting explicit security identity cannot reach shape confirmation',()=>{
+  const now=at(sessions[59]),stock={code:'600000',name:'隔离研究'},rows=bars();
+  const metadata={source:'em',adjust:'unadjusted',receivedAt:now,amountUnit:'CNY'};
+  for(const patch of [{code:'600001'},{symbol:'600001'},{code:'600000',symbol:'600001'}]){
+    const input=Runtime.repairInputFromCachedBars({stock,rows,now,readMeta:{snapshot:{...metadata,...patch}}});
+    assert.ok(input.availabilityIssues.includes('历史K线缓存证券身份冲突'));
+    assert.ok(input.rows.every(row=>row.complete===false&&row.knownAt===null));
+    assert.equal(signal(input.rows,input).eligibleForPlanReview,false);
+  }
+  const input=Runtime.repairInputFromCachedBars({stock,rows,now,readMeta:{snapshot:{...metadata,code:'600000'}}});
+  assert.equal(signal(input.rows,input).state,'repair_confirmed');
+});

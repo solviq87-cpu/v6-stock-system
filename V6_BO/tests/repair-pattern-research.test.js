@@ -644,3 +644,34 @@ test('shared market context guard rejects revoked or synthetic evidence and all 
   assert.equal(good.sourceEvidence.sector.knownAt,now+2000);
   assert.equal(good.patterns.find(p=>p.id==='sector_relative_strength').status,'matched');
 });
+
+test('declared daily bar identity cannot be replaced by the outer research security',()=>{
+  const {verifyRepairHistory}=require('../src/strategy/repair-pattern-research');
+  const original=evaluate(),now=original.evaluatedAt;
+  for(const patch of [{code:'600001'},{symbol:'600001'},{code:'600000',symbol:'600001'},{code:600000}]){
+    const rows=repairRows();Object.assign(rows[30],patch);
+    const result=evaluate(rows);
+    assert.equal(result.state,'insufficient_evidence');
+    assert.equal(result.eligibleForPlanReview,false);
+    assert.ok(result.missingEvidence.includes('K线证券身份冲突'));
+    assert.equal(verifyRepairHistory(original,rows,{asOf:now}).ok,false);
+  }
+  const rows=repairRows().map(row=>({...row,code:'600000',symbol:'600000'}));
+  assert.equal(evaluate(rows).state,'repair_confirmed');
+  assert.equal(verifyRepairHistory(original,rows,{asOf:now}).ok,true);
+});
+test('stock-specific event evidence rejects explicit identity conflicts without hiding valid withdrawal',()=>{
+  const rows=repairRows(),now=rows.at(-1).knownAt;
+  const event={id:'issuer-negative',source:'issuer',url:'https://example.test/event',verified:true,publishedAt:now-1000,
+    knownAt:now,direction:'negative',material:true,withdrawn:true};
+  for(const patch of [{code:'600001'},{symbol:'600001'},{code:'600000',symbol:'600001'}]){
+    const result=evaluate(rows,{events:[{...event,...patch}]});
+    assert.deepEqual(result.sourceEvidence.events,[]);
+    assert.equal(result.state,'repair_confirmed');
+  }
+  for(const patch of [{},{code:'600000',symbol:'600000'}]){
+    const result=evaluate(rows,{events:[{...event,...patch}]});
+    assert.equal(result.sourceEvidence.events.length,1);
+    assert.equal(result.state,'weakening');
+  }
+});

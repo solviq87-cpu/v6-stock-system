@@ -1,4 +1,5 @@
 'use strict';
+const {matchesDeclaredSecurity}=require('./repair-evidence-identity');
 const {latestEvidenceTime}=require('./repair-evidence-time');
 
 // Bounded OHLCV arithmetic, not order flow or investor positions. The same
@@ -65,6 +66,7 @@ function causalRows(input) {
       continue;
     }
     if (knownAt === null || knownAt < closed) { fatal = true; missing.push('unknown-or-preclose-availability'); continue; }
+    if (!matchesDeclaredSecurity(row, input.code ?? input.symbol)) { fatal = true; missing.push('security-identity-conflict'); continue; }
     if (row.source !== undefined && row.source !== input.source || row.priceBasis !== undefined && row.priceBasis !== input.priceBasis ||
       row.volumeUnit != null && row.volumeUnit !== input.volumeUnit || row.amountUnit != null && row.amountUnit !== input.amountUnit ||
       row.sharesPerLot != null && (input.volumeUnit !== 'lots' || row.sharesPerLot !== input.sharesPerLot) ||
@@ -176,7 +178,7 @@ function turnover20(rows, input) {
   for (const row of rows.slice(-20)) {
     if (!finite(row.volume) || row.incomparable) return unknown('missing-or-incomparable-volume');
     const applicable = history.filter(record => record && isAShareCalendarDate(record.effectiveDate) && record.effectiveDate <= row.date &&
-      (record.code == null || record.code === input.code));
+      matchesDeclaredSecurity(record, input.code ?? input.symbol));
     if (applicable.some(record => latestEvidenceTime(record, stamp) === null))
       return unknown('missing-or-conflicting-historical-free-float');
     const available = applicable.filter(record => latestEvidenceTime(record, stamp) <= closeAt(row.date));
@@ -216,7 +218,7 @@ function sameTimeVolume(input) {
   const key = sameTimeKey(current), scale = multiplier(current), knownAt = latestEvidenceTime(current, stamp);
   function usable(row, info) {
     const known = latestEvidenceTime(row, stamp), factor = multiplier(row);
-    return info && tradingDays.has(info.date) && row.date === info.date && row.code === input.code && row.source === input.source && row.priceBasis === input.priceBasis &&
+    return info && tradingDays.has(info.date) && row.date === info.date && row.code === input.code && matchesDeclaredSecurity(row, input.code) && row.source === input.source && row.priceBasis === input.priceBasis &&
       known !== null && known >= info.at && known <= input.asOf && row.complete === true && row.coverageComplete === true &&
       row.auctionExcluded === true && row.continuous === true && row.completedMinutes === info.completedMinutes &&
       row.suspended !== true && row.tradable !== false && row.limitLocked !== true && factor !== null &&

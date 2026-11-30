@@ -1,4 +1,5 @@
 'use strict';
+const {matchesDeclaredSecurity}=require('./repair-evidence-identity');
 const {latestEvidenceTime}=require('./repair-evidence-time');
 // A is historical traded-volume allocation. B is a separate, explicit random
 // turnover model. Neither observes shareholder accounts, intentions or true cost.
@@ -79,7 +80,7 @@ function holdingModel(rows,allocations,input,edges,referencePrice){
   if(input.priceBasis!=='unadjusted')return unavailable('adjusted-prices-not-account-cost');
   if(!Array.isArray(input.freeFloatHistory)||input.freeFloatHistory.length<1||input.freeFloatHistory.length>1000)
     return unavailable('missing-historical-free-float');
-  const history=input.freeFloatHistory.filter(r=>r && (r.code==null||r.code===input.code) && (!date(r.date??r.effectiveDate) ||
+  const history=input.freeFloatHistory.filter(r=>r && matchesDeclaredSecurity(r,input.code??input.symbol) && (!date(r.date??r.effectiveDate) ||
     (r.date??r.effectiveDate)<=rows.at(-1).date && (knownAt(r)===null||knownAt(r)<=input.asOf)))
     .map(r=>({...r,date:r.date??r.effectiveDate,knownAt:knownAt(r)}));
   if(!history.length)return unavailable('missing-historical-free-float');
@@ -119,7 +120,9 @@ function buildVolumeProfile(input={}){
   if(!usableEdges(binEdges))throw Error('成交分布必须使用预先固定的正值递增分箱边界');
   if(!METHODS.includes(method))throw Error('成交分布分配方法无效');
   if(!window||!date(window.startDate)||!date(window.endDate)||window.startDate>window.endDate)throw Error('成交分布固定窗口无效');
-  const code=typeof input.code==='string'&&/^\d{6}$/.test(input.code)?input.code:null;
+  const identity=input.code??input.symbol;
+  const code=typeof identity==='string'&&/^\d{6}$/.test(identity)?identity:null;
+  if(identity!=null&&!code||!matchesDeclaredSecurity(input,code))gaps.push('invalid-security-identity');
   const edges=binEdges.slice(),base={schemaVersion:1,version:VERSION,evidenceFamily:'price-volume',code,asOf,source:text(source)?source:null,priceBasis:priceBasis??null,
     method,binEdges:edges,window:{...window},volumeUnit:input.volumeUnit??null,
     adjustmentRef:input.adjustmentRef??null,adjustmentKnownAt:input.adjustmentKnownAt??null,
@@ -147,6 +150,7 @@ function buildVolumeProfile(input={}){
       closeAt(r.date)>asOf))gaps.push('unavailable-or-unclosed-volume-bar');
   if(valid.some(r=>!['open','high','low','close'].every(k=>finite(r[k])&&r[k]>0)||r.high<Math.max(r.open,r.close,r.low)||
       r.low>Math.min(r.open,r.close,r.high)||!Number.isSafeInteger(r.volume)||r.volume<=0))gaps.push('invalid-or-zero-volume-bar');
+  if(valid.some(r=>!matchesDeclaredSecurity(r,code)))gaps.push('security-identity-conflict');
   if(valid.some(r=>r.source!=null&&r.source!==source||r.priceBasis!=null&&r.priceBasis!==priceBasis||
       r.volumeUnit!=null&&r.volumeUnit!=='shares'||r.adjustmentRef!=null&&r.adjustmentRef!==input.adjustmentRef))gaps.push('mixed-source-price-basis-or-volume-unit');
   if(method==='price-level'&&valid.some(r=>r.priceLevelsSource!==source))gaps.push('price-level-source-conflict');

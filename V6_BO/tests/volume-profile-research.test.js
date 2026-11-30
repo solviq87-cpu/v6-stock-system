@@ -165,3 +165,19 @@ test('raw reference prices cannot be compared with differently adjusted profile 
   assert.equal(matched.referencePrice.status,'fresh-original-price');
   assert.notEqual(matched.A.distribution.abovePriceShare,null);
 });
+
+test('volume profile and hypothetical capital evidence stay bound to the declared security',()=>{
+  for(const patch of [{code:'600001'},{symbol:'600001'},{code:'600000',symbol:'600001'}]){
+    const f=fixture();Object.assign(f.rows[1],patch);
+    const result=P.buildVolumeProfile(f);
+    assert.equal(result.status,'insufficient-evidence');
+    assert.ok(result.gaps.includes('security-identity-conflict'));
+  }
+  const same=fixture();same.rows.forEach(row=>Object.assign(row,{code:'600000',symbol:'600000'}));
+  assert.equal(P.buildVolumeProfile(same).A.status,'approximation-only');
+  assert.equal(P.buildVolumeProfile({...same,code:undefined}).status,'insufficient-evidence');
+  const cap=fixture();Object.assign(cap.freeFloatHistory[0],{code:'600000',symbol:'600001'});
+  const result=P.buildVolumeProfile(cap);
+  assert.equal(result.A.status,'approximation-only');
+  assert.equal(result.B.status,'unavailable');
+});

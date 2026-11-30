@@ -1,4 +1,5 @@
 'use strict';
+const {matchesDeclaredSecurity}=require('./repair-evidence-identity');
 // The original planner still owns prices, stops and targets. This contract
 // carries a research thesis to it and withdraws that thesis when it no longer
 // holds. A research draft cannot promote a new strategy into formal picks.
@@ -34,7 +35,8 @@ function assessRepairPlan(signal, {now, price, priceBasis = 'unadjusted', rowsPr
   if (signal.validUntil === null || now >= signal.validUntil || signal.lifecycle === 'expired') return blocked('expired', '原信号已到期，计划等待新证据复核');
   if (signal.lifecycle === 'invalidated' || signal.state === 'weakening') return blocked('withdrawn', '原结构或证据已失效，撤回修复依据');
   if (signal.state !== 'repair_confirmed' || signal.eligibleForPlanReview !== true) return blocked('waiting-confirmation', '尚未同时满足预设修复确认和数据条件');
-  if (signal.priceBasis !== priceBasis || signal.levels.priceBasis !== priceBasis || priceBasis !== 'unadjusted') {
+  if (signal.priceBasis !== priceBasis || signal.levels.priceBasis !== priceBasis || priceBasis !== 'unadjusted' ||
+      quote?.priceBasis != null && quote.priceBasis !== priceBasis) {
     return blocked('price-basis-unverified', '结构价与当前未复权报价尚未完成口径核对，不据此生成参与价位');
   }
   const {confirmation, invalidation} = signal.levels;
@@ -47,7 +49,7 @@ function assessRepairPlan(signal, {now, price, priceBasis = 'unadjusted', rowsPr
     return blocked('missed-zone', '现价已离开预设结构观察范围，等待新的合理区间');
   }
   if (rowsPriceBasis !== priceBasis) return blocked('plan-history-basis-unverified', '原计划使用的历史K线与结构价、现价口径未核对');
-  if (!quote || quote.code !== signal.code || quote.price !== price || !validClock(quote.quoteAt) ||
+  if (!matchesDeclaredSecurity(quote, signal.code) || quote.code !== signal.code || quote.price !== price || !validClock(quote.quoteAt) ||
       !validClock(quote.receivedAt) || quote.receivedAt < quote.quoteAt || quote.receivedAt > now || quote.quoteAt < signal.dataAt) {
     return blocked('reference-quote-unavailable', '缺少同一原始价格行的证券、来源和时点，不能把旧结构价当当前参考价');
   }
