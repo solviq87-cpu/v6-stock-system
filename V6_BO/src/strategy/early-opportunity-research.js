@@ -1,0 +1,120 @@
+'use strict';
+// Closed-bar, point-in-time research hypotheses. No official scoring or orders.
+const {validateHistoricalBars}=require('./feed-quality');
+const {contextVisible}=require('./research-context-evidence');
+const {researchInstant}=require('../core/observed-market-timing');
+const {aShareCalendarDate}=require('../core/a-share-calendar');
+const flags=()=>({researchOnly:true,canTrade:false,canNotify:false,effectVerified:false,probability:null});
+const finite=x=>typeof x==='number'&&Number.isFinite(x);
+const avg=xs=>xs.reduce((a,b)=>a+b,0)/xs.length;
+const round=x=>Math.round(x*10000)/10000;
+const high=rows=>Math.max(...rows.map(b=>b.high)),low=rows=>Math.min(...rows.map(b=>b.low));
+const range=rows=>(high(rows)-low(rows))/avg(rows.map(b=>b.close));
+const returnPct=(a,b)=>(b/a-1)*100;
+const sourceBasis=x=>typeof x==='string'&&['unadjusted','raw','none','不复权'].includes(x.toLowerCase());
+const visibleTime=b=>b.knownAt??b.availableAt??b.recordedAt??b.receivedAt;
+const badSource=x=>typeof x==='string'&&/(?:simulat|synthetic|fixture|mock|demo|(?:^|[-_:])test(?:$|[-_:]))/i.test(x);
+function evaluateEarlyOpportunity({stock={},quality={},blockedBySafety=false,patterns,issuerEvidence,linkageResearch,sectorResearch,asOf}={}){
+ const t=researchInstant(asOf),symbol=stock.symbol??stock.code;
+ const empty=reason=>({symbol:typeof symbol==='string'?symbol:null,status:'unknown',stage:'unknown',reason,signals:[],riskSignals:[],metrics:null,...flags()});
+ if(t===null||typeof symbol!=='string'||!/^\d{6}$/.test(symbol)||stock.code!=null&&stock.symbol!=null&&stock.code!==stock.symbol)return empty('invalid-clock-or-security');
+ const day=aShareCalendarDate(t),bars=Array.isArray(stock.bars)?stock.bars.slice(-60):[];
+ if(quality.usable!==true||quality.fresh!==true||quality.simulated!==false||!contextVisible(stock,t)||
+  typeof quality.source!=='string'||!quality.source||badSource(quality.source)||researchInstant(quality.timestamp)===null||quality.timestamp>t||aShareCalendarDate(quality.timestamp)!==day||
+  bars.length!==60||!validateHistoricalBars(bars,{requireDates:true}).usable)return empty('missing-qualified-sixty-bar-history');
+ const last=bars.at(-1),prev=bars.at(-2),basis=stock.priceBasis??bars[0].priceBasis,closeAt=Date.parse(day+'T15:00:00+08:00');
+ if(last.date!==day||t<closeAt||quality.timestamp<closeAt||!(last.closed===true||last.isClosed===true)||
+  researchInstant(visibleTime(last))===null||researchInstant(visibleTime(last))<closeAt||!sourceBasis(basis)||
+  bars.some(b=>b.date>day||!contextVisible(b,t)||b.closed===false||b.isClosed===false||
+   (b.priceBasis!=null&&b.priceBasis!==basis)||b.corporateAction===true||b.exRights===true||
+   !Number.isSafeInteger(b.volume)||b.volume<=0||
+   visibleTime(b)!=null&&(researchInstant(visibleTime(b))===null||researchInstant(visibleTime(b))<Date.parse(b.date+'T15:00:00+08:00'))))
+  return empty('bar-time-price-basis-or-volume-unconfirmed');
+ const previous20=bars.slice(-21,-1),recent5=bars.slice(-5),previous15=bars.slice(-20,-5),priorVol=avg(previous20.map(b=>b.volume));
+ const resistance=high(previous20),position=(last.close-low(bars))/(high(bars)-low(bars)||last.close);
+ const compression=range(previous15)>0?range(recent5)/range(previous15):null;
+ const volumeContraction=avg(recent5.map(b=>b.volume))/avg(previous15.map(b=>b.volume));
+ const relativeVolume=last.volume/priorVol,distPct=(resistance/last.close-1)*100;
+ const dayReturn=returnPct(prev.close,last.close),fiveReturn=returnPct(bars.at(-6).close,last.close);
+ const metrics={resistance,position:round(position),compression:compression===null?null:round(compression),volumeContraction:round(volumeContraction),
+  relativeVolume:round(relativeVolume),distanceToResistancePct:round(distPct),dayReturnPct:round(dayReturn),fiveReturnPct:round(fiveReturn)};
+ const signals=[],riskSignals=[];
+ const push=(arr,id,label,detail,side)=>arr.push({id:'early_'+id,label,detail,side,status:'matched'});
+ const risk=(id,label,detail)=>push(riskSignals,id,label,detail,'bearish');
+ const positive=(id,label,detail)=>push(signals,id,label,detail,'bullish');
+ const bodyRange=last.high-last.low,closeLocation=bodyRange>0?(last.close-last.low)/bodyRange:0;
+ if(last.high>resistance*1.005&&last.close<resistance&&relativeVolume>=1.3)
+  risk('failed_breakout','冲破平台后回落','盘中超过此前20日高点0.5%，收盘失守且量≥1.3倍');
+ if(last.open>=prev.close*1.025&&last.close<last.open*.975&&closeLocation<=.35)
+  risk('gap_fade','高开冲高回落','较昨收高开≥2.5%，从开盘回落≥2.5%，收盘接近日内低位');
+ if(position>=.8&&relativeVolume>=1.8&&Math.abs(dayReturn)<=1.5&&closeLocation<=.55)
+  risk('volume_stall','高位放量滞涨','60日位置≥80%，当日量≥1.8倍，涨跌幅有限且承接偏弱');
+ const prev5=bars.slice(-7,-2),repairAttempt=prev.close>bars.at(-3).close*1.015&&prev.close>prev.open&&prev.close<high(prev5);
+ if(repairAttempt&&last.close<prev.low)
+  risk('repair_failure','反弹后失守','前一日反弹未收复参考高点，随后收盘跌破反弹日低点');
+ const existingRisks=Array.isArray(patterns?.matched)?patterns.matched.filter(x=>x?.status==='matched'&&x.side==='bearish'):[];
+ const independentRisk=blockedBySafety===true||stock.isST===true||stock.suspended===true||stock.tradable===false||
+  existingRisks.length>0||(issuerEvidence?.riskClues?.length||0)>0||(issuerEvidence?.conflicts?.length||0)>0||linkageResearch?.riskConflict===true||sectorResearch?.riskReview===true;
+ const quiet=compression!==null&&compression<=.65&&volumeContraction<=.8;
+ const nonChase=dayReturn<=3&&fiveReturn<=8&&relativeVolume<=2.5;
+ const orderly=last.close>=avg(recent5.map(b=>b.close))&&last.close>=prev.close;
+ if(quiet&&position<=.45&&orderly&&nonChase)
+  positive('low_base','低位收敛蓄势观察','60日位置≤45%，短期区间收敛、缩量且收盘稳定');
+ if(quiet&&distPct>=0&&distPct<=4&&orderly&&nonChase)
+  positive('pre_breakout','平台突破前观察','距此前20日高点0~4%，区间收敛、缩量且未大幅拉升');
+ const impulse=bars.slice(-40,-10),pullback=bars.slice(-10,-1),peak=high(impulse);
+ const peakIndex=impulse.findIndex(b=>b.high===peak),trough=peakIndex>0?low(impulse.slice(0,peakIndex)):null;
+ const drawdownPct=(peak-low(pullback))/peak*100,pullVol=avg(pullback.map(b=>b.volume)),impulseVol=avg(impulse.map(b=>b.volume));
+ const pullbackReady=trough!==null&&peak/trough>=1.15&&drawdownPct>=3&&drawdownPct<=15&&high(pullback)<=peak&&pullVol<=impulseVol*.85;
+ if(pullbackReady&&last.close>prev.close&&nonChase&&last.close<=peak)
+  positive('second_leg_watch','首波后的二波观察','先有≥15%阶段涨幅，再有3~15%缩量回调；当日尝试转强');
+ if(pullbackReady&&last.close>high(pullback.slice(-5))&&relativeVolume>=1.2&&nonChase&&last.close<=peak*1.03)
+  positive('repair_confirmation','回调后条件确认','收盘收复前5日高点，量能恢复；不代表洗盘结束或买入许可');
+ const context={market:linkageResearch?.marketStatus==='observed-unverified'?linkageResearch.marketBreadth:null,
+  sector:linkageResearch?.sectorStatus==='observed-unverified'?linkageResearch.sectorStrength:null,
+  sectorPhase:sectorResearch?.status==='descriptive-unverified'?sectorResearch.phase:null,
+  issuerStrengthClues:issuerEvidence?.status&&Array.isArray(issuerEvidence.strengthClues)?issuerEvidence.strengthClues.length:null,
+  fundingFlow:null,chipDistribution:null,actualIntent:null};
+ const riskReview=independentRisk||riskSignals.length>0;
+ return {symbol,status:'observed-unverified',asOf:t,tradeDate:day,priceBasis:basis,source:quality.source,barKnownAt:researchInstant(visibleTime(last)),
+  stage:riskReview?'risk-review':signals.some(x=>x.id==='early_repair_confirmation')?'confirmation-candidate':signals.length?'observe':'none',
+  signals,riskSignals,independentRisk,context,metrics:{...metrics,drawdownPct:round(drawdownPct)},...flags(),
+  note:'仅为收盘研究假设，资金、持仓成本和主力意图未知；风险独立且不允许由看涨条件抵消'};
+}
+function opportunityLifecycleItems(items){
+ return items.map(item=>{
+  const e=item.earlyResearch,s=item.sectorRotationResearch,sectorRisk=s?.status==='descriptive-unverified'&&s.riskReview===true;
+  const positives=e?.status==='observed-unverified'&&['observe','confirmation-candidate'].includes(e.stage)?e.signals:[];
+  const risks=e?.status==='observed-unverified'?e.riskSignals:[];
+  if(!positives.length&&!risks.length&&!sectorRisk)return item;
+  const p=item.patterns||{usable:false,matched:[]};
+  return {...item,patterns:{...p,matched:[...(Array.isArray(p.matched)?p.matched:[]),...positives,...risks,
+   ...(sectorRisk?[{id:'early_sector_phase_risk',side:'bearish',status:'matched',label:'板块阶段风险'}]:[])]}};
+ });
+}
+function replayEarlyOpportunity({stock,tradeDates,horizon=5,targetPct=6}={}){
+ if(!stock||!Array.isArray(stock.bars)||stock.bars.length>3000||!Array.isArray(tradeDates)||tradeDates.length!==stock.bars.length||
+  !Number.isSafeInteger(horizon)||horizon<1||horizon>20||!finite(targetPct)||targetPct<=0||targetPct>100||
+  tradeDates.some((d,i)=>d!==stock.bars[i]?.date||typeof d!=='string'||i>0&&d<=tradeDates[i-1])||
+  !validateHistoricalBars(stock.bars,{requireDates:true}).usable)
+  return {status:'unknown',reason:'explicit-aligned-history-required',samples:[],...flags()};
+ const samples=[];
+ for(let i=59;i<stock.bars.length;i++){
+  const b=stock.bars[i],asOf=Date.parse(b.date+'T15:30:00+08:00'),prefix=stock.bars.slice(0,i+1);
+  const raw={symbol:stock.symbol??stock.code,priceBasis:stock.priceBasis,bars:prefix,isST:b.isST,suspended:b.suspended,tradable:b.tradable};
+  const evidence=contextVisible(stock,asOf)?evaluateEarlyOpportunity({stock:raw,quality:{usable:true,fresh:true,simulated:false,source:'imported',timestamp:asOf},asOf}):{stage:'unknown',signals:[],riskSignals:[]};
+  const selected=['observe','confirmation-candidate'].includes(evidence.stage),future=stock.bars.slice(i+1,i+1+horizon);
+  const labelReady=future.length===horizon&&future.every(x=>(x.closed===true||x.isClosed===true)&&contextVisible(x,Date.parse(x.date+'T23:59:59+08:00'))&&
+   (x.priceBasis==null||x.priceBasis===(stock.priceBasis??prefix[0].priceBasis))&&x.corporateAction!==true&&x.exRights!==true&&x.volume>0&&x.suspended!==true);
+  const lead=labelReady?future.findIndex(x=>returnPct(b.close,x.close)>=targetPct):-1;
+  samples.push({date:b.date,asOf,stage:evidence.stage,selected,signalIds:evidence.signals.map(x=>x.id),riskIds:evidence.riskSignals.map(x=>x.id),
+   outcome:!labelReady?'unknown':lead>=0?'event':'no-event',leadSessions:lead>=0?lead+1:null,maxAdversePct:labelReady?round(Math.min(0,...future.map(x=>returnPct(b.close,x.low)))):null});
+ }
+ const mature=samples.filter(x=>x.outcome!=='unknown'&&x.stage!=='unknown'),events=mature.filter(x=>x.outcome==='event'),selected=mature.filter(x=>x.selected);
+ const hits=selected.filter(x=>x.outcome==='event'),falsePositives=selected.length-hits.length,misses=events.length-hits.length;
+ return {status:'descriptive-replay',samples,protocol:{horizon,targetPct,decisionClock:'15:30 Asia/Shanghai',label:'future-close-rise-from-signal-close',overlappingWindows:true,executionVerified:false},
+  metrics:{mature:mature.length,unknown:samples.length-mature.length,events:events.length,selected:selected.length,hits,falsePositives,misses,
+   precision:selected.length?round(hits.length/selected.length):null,falseDiscoveryRate:selected.length?round(falsePositives/selected.length):null,
+   missRate:events.length?round(misses/events.length):null,meanLeadSessions:hits.length?round(avg(hits.map(x=>x.leadSessions))):null},...flags()};
+}
+module.exports={evaluateEarlyOpportunity,opportunityLifecycleItems,replayEarlyOpportunity};

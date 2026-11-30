@@ -84,6 +84,9 @@ function matchedRules(item, evaluated) {
       family: 'technical-pattern', status: 'matched', evidence: [text(signal.detail, 180)],
       type: 'research-pattern'});
   }
+  if(item?.earlyResearch?.status==='observed-unverified'&&['observe','confirmation-candidate'].includes(item.earlyResearch.stage))
+    for(const s of list(item.earlyResearch.signals))if(s?.status==='matched'&&s.side==='bullish'&&typeof s.id==='string')
+      rules.push({id:'pattern:'+s.id,name:text(s.label,90),family:'technical-pattern',status:'matched',evidence:[text(s.detail,180)],type:'research-pattern'});
   return [...new Map(rules.map(rule => [rule.id, rule])).values()];
 }
 function factorObservations(item) {
@@ -142,6 +145,10 @@ function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = D
   for (const check of item?.patterns?.matched || []) {
     if (check?.status === 'matched' && check?.side === 'bearish') risks.push('看跌形态：' + text(check.label, 80));
   }
+  if(item?.earlyResearch?.status==='observed-unverified')
+    for(const s of list(item.earlyResearch.riskSignals))if(s?.status==='matched'&&s.side==='bearish')risks.push('提前研究风险：'+text(s.label,90));
+  if(item?.sectorRotationResearch?.status==='descriptive-unverified'&&item.sectorRotationResearch.riskReview===true)
+    risks.push('已绑定板块历史阶段风险：'+text(item.sectorRotationResearch.phase,90));
   for (const risk of l.risks || []) risks.push(text(risk));
   for (const risk of l.resilienceResearch?.risks || []) risks.push(text(risk));
   for (const news of item?.issuerEvidence?.riskClues || []) risks.push('公告风险标题待核对：' + text(news.title, 100));

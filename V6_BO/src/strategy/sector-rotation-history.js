@@ -182,4 +182,50 @@ function evaluateSectorRotation(records,{tradeDates,asOf=Date.now()}={}){
   evaluatedFiveSession:sectors.filter(x=>x.fiveSession.status==='descriptive-unverified').length,
   reason:'historical-thresholds-not-validated'};
 }
-module.exports={evaluateSectorRotation};
+
+// Strict opt-in phase projection from the original frozen rotation archive.
+const {contextVisible,contextFresh}=require('./research-context-evidence');
+const {researchInstant}=require('../core/observed-market-timing');
+const phaseContexts=new WeakSet();
+const phaseFlags=()=>({researchOnly:true,canTrade:false,canNotify:false,weightsChanged:false,effectVerified:false,mainlineVerified:false});
+const phaseUnknown=reason=>({status:'unknown',phase:null,reason,riskReview:false,...phaseFlags()});
+function prepareSectorRotationResearch(input,asOf){
+ const t=researchInstant(asOf),fail=reason=>phaseUnknown(reason);
+ if(t===null||!input||!Array.isArray(input.records)||!Array.isArray(input.tradeDates)||input.records.length>30)return fail('missing-frozen-sector-archives');
+ const {records,tradeDates}=input,day=aShareCalendarDate(t);
+ if(tradeDates.at(-1)!==day||records.some(r=>!contextVisible(r,t)||!contextVisible(r.data,t)||!contextVisible(r.data?.study,t)||
+  researchInstant(r.knownAt??r.recordedAt)===null||researchInstant(r.knownAt??r.recordedAt)<r.observedAt))return fail('sector-knowledge-clock-unconfirmed');
+ const result=evaluateSectorRotation(records,{tradeDates,asOf:t});
+ if(result.status!=='imported-unverified'||result.tradeDate!==day||t-result.observedAt>1200000)return fail(result.reason||'sector-archive-not-current');
+ const latest=records.find(r=>r.tradeDate===day),phases=[];
+ for(const s of result.sectors){
+  const current=latest.data.study.sectors.find(x=>x.category===s.category&&x.code===s.code),three=s.threeSession,five=s.fiveSession;
+  if(three.status!=='descriptive-unverified'||three.membershipIdentityStatus!=='matching-frozen-set'||!validMemberHash(current?.memberSetHash)||
+   three.observations.some(x=>x.score<0||x.score>100||x.upPct<0||x.upPct>100||Math.abs(x.changePct)>100))continue;
+  const first=three.observations[0],last=three.observations.at(-1),ds=three.scoreChange,db=three.breadthChangePctPoints;
+  const switchNow=result.leadingSectorReplay.find(x=>x.to===day&&x.category===s.category&&x.status==='descriptive-unverified'&&x.changed===true);
+  const stableFive=five.status==='descriptive-unverified'&&five.membershipIdentityStatus==='matching-frozen-set'&&five.label==='five-session-broad-strength'&&
+   five.observations.every(x=>x.score>=0&&x.score<=100&&x.upPct>=0&&x.upPct<=100&&Math.abs(x.changePct)<=100);
+  const phase=ds<=-12&&db<=-15?'fading':switchNow?.previous?.code===s.code?'switching-out':
+   last.state==='leader-concentrated'||ds>=5&&db<=-10?'divergence':switchNow?.current?.code===s.code?'switching-in':stableFive?'persistent':
+   ds>=10&&db>=10&&last.score>=60?(first.score<60?'emerging':'strengthening'):db>=15&&ds>=0&&last.upPct>=60?'diffusion':'mixed';
+  phases.push(Object.freeze({category:s.category,code:s.code,name:s.name,memberSetHash:current.memberSetHash,phase,
+   scoreChange:ds,breadthChangePctPoints:db,latestScore:s.latestScore,latestUpPct:s.latestUpPct,
+   riskReview:['fading','switching-out','divergence'].includes(phase),threeSessions:three.calendarDates.slice(),fiveSessionPersistent:stableFive}));
+ }
+ const prepared=Object.freeze({status:'descriptive-unverified',asOf:t,tradeDate:day,observedAt:result.observedAt,source:result.marketProvider,
+  membershipProvider:result.membershipProvider,classificationVersion:result.classificationVersion,phases:Object.freeze(phases),...phaseFlags()});
+ phaseContexts.add(prepared);return prepared;
+}
+function bindSectorRotationResearch(prepared,{symbol,sector,asOf}={}){
+ if(!phaseContexts.has(prepared)||prepared.asOf!==asOf||typeof symbol!=='string'||!/^\d{6}$/.test(symbol)||!sector||
+  sector.symbol!==symbol||sector.tradeDate!==prepared.tradeDate||sector.membershipProvider!==prepared.membershipProvider||
+  sector.classificationVersion!==prepared.classificationVersion||!contextFresh(sector,{asOf,tradeDate:prepared.tradeDate})||
+  typeof sector.source!=='string'||!sector.source.trim())return phaseUnknown('unbound-sector-membership');
+ const row=prepared.phases.find(x=>x.category===sector.category&&x.code===sector.code&&x.memberSetHash===sector.memberSetHash&&x.name===sector.name);
+ if(!row)return phaseUnknown('unmatched-frozen-sector-identity');
+ return {...row,status:'descriptive-unverified',tradeDate:prepared.tradeDate,observedAt:prepared.observedAt,quoteProvider:prepared.source,
+  membershipProvider:prepared.membershipProvider,classificationVersion:prepared.classificationVersion,membershipDeclaredNotCertified:true,
+  holdingRiskReview:row.riskReview,...phaseFlags()};
+}
+module.exports={evaluateSectorRotation,prepareSectorRotationResearch,bindSectorRotationResearch};

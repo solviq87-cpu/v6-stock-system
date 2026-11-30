@@ -53,7 +53,8 @@ function compareStrategyEnsemble({raw={},strategies=[],prepared}={}){
   const missing=[...new Set(s.rules.map(r=>r.field).filter(k=>!Object.hasOwn(direct,k)))],evaluated=evaluateStrategy(direct,s);
   if(evaluated.configurationValid===false||!validMinScore(s.minScore))return fail('invalid-strategy-rules');
   const positive=new Map();
-  if(!missing.length&&weight>0&&prepared.caps[family]>0)
+  // Preserve overlap discount even when a family is paused.
+  if(!missing.length&&weight>0)
    for(const r of s.rules)if(Number(r.weight)>0&&evaluateRule(direct,r))positive.set(r.field,(positive.get(r.field)||0)+Number(r.weight));
   entries.push({name:s.name||family,family,weight,cap:prepared.caps[family],missing,evaluated,positive});
  }
