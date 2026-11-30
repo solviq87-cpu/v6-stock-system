@@ -2,12 +2,13 @@
 // A producer for the existing private sender. This module has no transport,
 // credentials, subscription defaults, timers or position writes.
 const {repairChangeMessage} = require('../strategy/repair-pattern-plan');
+const {validateRepairSignal} = require('../strategy/repair-pattern-research');
 const {noticeAuthorityVersion} = require('../research/shortline-notice-scheduler');
 const {digest} = require('../core/research-workspace-store');
 const NOTIFICATION_STATUS = 'assistant-policy-integration-pending';
 const POLICY_INTEGRATION_STATUS = NOTIFICATION_STATUS;
 
-function readRepairSubscriptionScope({configuration, signal, holdings = [], watchlist = []} = {}) {
+function readRepairSubscriptionScope({configuration, signal, holdings = [], watchlist = [], correction: eventCorrection = false} = {}) {
   if (!configuration || configuration.configured !== true) return {ok: false, reason: 'repair-subscription-not-configured'};
   let preferences;
   try { preferences = require('../core/investment-assistant-preferences'); }
@@ -20,7 +21,7 @@ function readRepairSubscriptionScope({configuration, signal, holdings = [], watc
     if (chosen.schedule.monitor !== true) return {ok: false, reason: 'ordinary-monitor-disabled'};
     const personal = ['holdings-only', 'watchlist-only'].includes(chosen.mode);
     const researchMode = chosen.mode === 'ai-research';
-    const correction = signal.lifecycle !== 'active' || signal.state === 'weakening' ||
+    const correction = eventCorrection === true || signal.lifecycle !== 'active' || signal.state === 'weakening' ||
       signal.independentRisks.length > 0 || signal.planReviewBlockers?.length > 0;
     const match = preferences.assistantSubscription(chosen, {center: personal ? 'stock' : 'research',
       // The original ai-research subscription accepts research/summary. A
@@ -89,17 +90,21 @@ function createRepairPatternNotice({event, readSignal, readSubscription, isAutho
       if (!Number.isSafeInteger(now) || now < createdAt || now < lastClock || now < event.at) return {ok: false, why: '修复观察时钟无效'};
       lastClock = now;
       if (!authorized()) return {ok: false, why: '原私密发送授权或主实例角色已变化'};
-      const selected = readSubscription(signal);
+      const selected = readSubscription(signal, {correction: message.correction === true});
       if (!selected || selected.ok !== true) return {ok: false, why: selected?.reason || '修复观察订阅未通过'};
       const current = readSignal(signal.code, now);
-      if (!current || current.signalId !== signal.signalId || current.state !== signal.state || current.lifecycle !== signal.lifecycle) {
-        return {ok: false, why: '修复观察已被替代或撤回'};
+      if (!current || current.signalId !== signal.signalId || current.state !== signal.state || current.lifecycle !== signal.lifecycle ||
+          current.evaluatedAt !== signal.evaluatedAt || current.availableAt !== signal.availableAt ||
+          current.eligibleForPlanReview !== signal.eligibleForPlanReview ||
+          current.evidenceFingerprint !== signal.evidenceFingerprint) {
+        return {ok: false, why: '修复观察已被替代或撤回，旧提醒不能随同ID恢复'};
       }
+      validateRepairSignal(current);
       if (!message.correction && ['candidate', 'confirmed'].includes(event.kind) && (current.validUntil === null || now >= current.validUntil || current.independentRisks.length)) {
         return {ok: false, why: '修复观察已过期或原风险优先'};
       }
       if (!authorized()) return {ok: false, why: '原私密发送授权已变化'};
-      if (readSubscription(signal)?.ok !== true) return {ok: false, why: '修复观察订阅已变化'};
+      if (readSubscription(signal, {correction: message.correction === true})?.ok !== true) return {ok: false, why: '修复观察订阅已变化'};
       return authorized() ? {ok: true} : {ok: false, why: '原私密发送授权已撤销'};
     } catch { return {ok: false, why: '修复观察证据或订阅当前无法核验'}; }
   };

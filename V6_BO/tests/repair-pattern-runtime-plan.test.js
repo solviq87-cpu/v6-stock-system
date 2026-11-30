@@ -452,3 +452,31 @@ test('identical history re-received later retains original signal expiry but use
   assert.equal(result.drafts[0].validUntil, current.validUntil);
   assert.equal(linked.history.priceBasis, 'qfq');
 });
+
+test('an old notification cannot revive when identical research content recovers with a new occurrence', () => {
+  const first = signal(), t0 = first.evaluatedAt;
+  const firstResult = R.reduceRepairSignal(R.emptyRepairState(), {signal: first, asOf: t0});
+  const absent = R.evaluateRepairPattern({code: first.code, rows: [], source: first.source,
+    priceBasis: first.priceBasis, asOf: t0 + 1000, availabilityIssues: ['原行情不可得']});
+  const second = R.reduceRepairSignal(firstResult.state, {signal: absent, asOf: t0 + 1000});
+  const recovered = signal(bars(), {asOf: t0 + 2000});
+  const third = R.reduceRepairSignal(second.state, {signal: recovered, asOf: t0 + 2000});
+  assert.equal(recovered.signalId, first.signalId);
+  assert.notEqual(third.events[0].eventId, firstResult.events[0].eventId);
+  let latest = first, now = t0, scopes = [];
+  const make = event => Producer.createRepairPatternNotice({event, clock: () => now,
+    readSignal: () => latest, isAuthorized: () => true,
+    readSubscription: (_signal, context) => {scopes.push(context.correction); return {ok: true};}});
+  const old = make(firstResult.events[0]);
+  assert.equal(old.beforeReview().ok, true);
+  now = t0 + 1000; latest = second.state.byCode[first.code];
+  assert.equal(old.beforeReview().ok, false);
+  now = t0 + 2000; latest = third.state.byCode[first.code];
+  assert.equal(old.beforeReview().ok, false);
+  const newNotice = make(third.events[0]);
+  assert.equal(newNotice.beforeReview().ok, true);
+  assert.equal(newNotice.beforeSend().reason, 'assistant-policy-integration-pending');
+  latest = {...latest, supports: [{id: 'forged', description: '篡改同ID证据'}]};
+  assert.equal(newNotice.beforeReview().ok, false);
+  assert.equal(scopes.every(flag => flag === false), true);
+});

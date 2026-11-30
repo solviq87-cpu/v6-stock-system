@@ -562,3 +562,48 @@ test('round2: an exception reading tracked history records insufficient evidence
   assert.deepEqual(draft.entry, original.entry); assert.equal(draft.stop, original.stop); assert.equal(draft.target, original.target);
   assert.equal(x.calls.push.length, 0, 'the unstubbed shared producer still applies its original subscription gate');
 });
+
+test('confirmation regression uses the original correction priority and only bypasses the positive-news gate', async t => {
+  const R = serverRequire('./src/strategy/repair-pattern-research');
+  const RT = serverRequire('./src/server/repair-pattern-runtime');
+  const plans = serverRequire('./src/strategy/repair-pattern-plan');
+  const quotes = Array.from({length: 4}, (_, i) => stock({code: String(600001 + i), price: 13.7, pct: 3}));
+  const originalAt = initialTime - 60000, readMeta = {snapshot: {source: 'em', priceBasis: 'qfq', receivedAt: originalAt}};
+  const signals = quotes.map(quote => R.evaluateRepairPattern(RT.repairInputFromCachedBars({
+    stock: quote, rows: history(true), readMeta, now: originalAt})));
+  assert.ok(signals.every(signal => signal.state === 'repair_confirmed'));
+  const x = fixture({primary: true, stocks: quotes, tracked: signals});
+  x.context.privReady = () => true;
+  const runtime = installOriginalRuntime(t, x, signals);
+  const at = initialTime - 1000;
+  const candidate = R.evaluateRepairPattern(RT.repairInputFromCachedBars({stock: quotes[0],
+    rows: history(false), readMeta, now: at}));
+  assert.equal(candidate.state, 'repair_candidate');
+  const changed = runtime.capture({signals: [candidate], scan: {reason: 'regression'}, asOf: at});
+  const event = changed.changes[0];
+  assert.equal(event.kind, 'candidate');
+  assert.equal(plans.isRepairCorrection(event), true);
+  x.context.newsWarnsCode = code => code === quotes[0].code;
+  x.context.isTradingTime = () => false;
+  const cache = {asOf: initialTime, count: 0, total: 0, items: [], day: day.replaceAll('-', ''), frozen: true, board: 'all'};
+  x.context._washTrendCache.all = {data: cache, ts: initialTime, busy: false};
+  const checked = [], originalRequire = x.context.require;
+  x.context.getRepairNoticeJournal = () => ({reserve: () => ({reserved: true}), recordReceipt() {}});
+  x.context.require = id => id === './src/server/assistant-repair-pattern-producer' ? {
+    createRepairPatternNotice({event: pending, readSignal, isAuthorized}) {
+      const text = plans.repairChangeMessage(pending);
+      if (!text) return null;
+      return {text: text.text, beforeSend: () => {
+        const allowed = isAuthorized(), current = readSignal(pending.code, x.now());
+        checked.push({eventId: pending.eventId, allowed, current: !!current});
+        return {ok: allowed && !!current};
+      }, options: {repairPatternEvent: {eventId: pending.eventId}}};
+    }
+  } : originalRequire(id);
+  await x.scan();
+  const sent = x.calls.push.map(([, , options]) => options.repairPatternEvent?.eventId).filter(Boolean);
+  assert.equal(sent.length, 3);
+  assert.equal(sent[0], event.eventId);
+  assert.ok(checked.some(row => row.eventId === event.eventId && row.allowed && row.current));
+  assert.equal(sent.includes(runtime.read().changes.find(row => row.code === quotes[0].code && row.kind === 'confirmed').eventId), false);
+});

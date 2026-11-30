@@ -13841,14 +13841,21 @@ async function washTrendScan(opts = {}) {
     const producer = require('./src/server/assistant-repair-pattern-producer');
     for (const event of events || []) {
       if (pushed >= limit) break;
+      const correction = RepairPlans.isRepairCorrection(event);
       const notice = producer.createRepairPatternNotice({event,
-        readSignal: (code, at) => repairRuntime.read({asOf: at}).signals.find(signal => signal.code === code),
-        readSubscription: signal => producer.readRepairSubscription({signal,
+        readSignal: (code, at) => {
+          const view = repairRuntime.read({asOf: at});
+          const currentEvent = [...(view.state?.events || view.changes || []), ...(view.pendingExpiry || [])]
+            .findLast(change => change.code === code);
+          return currentEvent?.eventId === event.eventId ? view.signals.find(signal => signal.code === code) : null;
+        },
+        readSubscription: (signal, noticeContext) => producer.readRepairSubscription({signal,
+          correction: noticeContext?.correction === true,
           configuration: {configured: Object.hasOwn(S.config || {}, 'investmentAssistant'), preferences: S.config?.investmentAssistant},
           holdings: typeof heldCodes === 'function' ? heldCodes() : [],
           watchlist: typeof fastStockWatch !== 'undefined' ? fastStockWatch.read() : []}),
         isAuthorized: () => !isReplica() && isDataWindow() && privReady() &&
-          (!['candidate', 'confirmed'].includes(event.kind) || !newsWarnsCode(event.code))});
+          (correction || !['candidate', 'confirmed'].includes(event.kind) || !newsWarnsCode(event.code))});
       if (!notice || !notice.beforeSend().ok) continue;
       try {
         const journal = getRepairNoticeJournal();
@@ -13870,9 +13877,8 @@ async function washTrendScan(opts = {}) {
   // another producer review. Queued/unknown/accepted receipts never auto-retry.
   const pendingRepairChanges = repairBefore.state?.events || repairBefore.changes || [];
   const flushRepairChanges = (changes = []) => {
-    const corrections = new Set(['expired', 'withdrawn', 'weakened', 'plan_review_blocked']);
     const events = [...changes, ...pendingRepairChanges].sort((a, b) =>
-      Number(corrections.has(b.kind)) - Number(corrections.has(a.kind)) || b.at - a.at);
+      Number(RepairPlans.isRepairCorrection(b)) - Number(RepairPlans.isRepairCorrection(a)) || b.at - a.at);
     return publishRepairChanges(events);
   };
   const priorRepairByCode = new Map(repairBefore.signals.map(signal => [signal.code, signal]));

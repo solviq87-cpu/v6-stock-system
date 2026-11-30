@@ -222,6 +222,14 @@ function reconcileRepairPlans(research, signals = [], {now} = {}) {
   return {...research, checkedAt: now, drafts, updates: [...(research.updates || []), ...updates]};
 }
 
+// One correction classifier shared by research text, subscription and the
+// original queue scheduler. A downgrade from confirmation is a correction
+// even though its persisted kind remains "candidate".
+function isRepairCorrection(event) {
+  return !!event && (event.kind === 'candidate' && event.fromState === 'repair_confirmed' ||
+    ['expired', 'withdrawn', 'weakened', 'plan_review_blocked'].includes(event.kind));
+}
+
 function repairChangeMessage(event) {
   const signal = event?.signal;
   try { R.validateRepairSignal(signal); } catch { return null; }
@@ -231,7 +239,7 @@ function repairChangeMessage(event) {
   // structural breakdown. That is a correction of the old confirmation,
   // not a new bullish notice. Keep the stored event kind/ID unchanged.
   const confirmationRegressed = event.kind === 'candidate' && event.fromState === 'repair_confirmed';
-  const correction = confirmationRegressed || ['expired', 'withdrawn', 'weakened', 'plan_review_blocked'].includes(event.kind);
+  const correction = isRepairCorrection(event);
   const blockedConfirmation = event.kind === 'confirmed' && signal.eligibleForPlanReview !== true;
   const label = confirmationRegressed ? '原修复确认撤回 · 继续观察' :
     blockedConfirmation ? '修复确认 · 计划暂停' :
@@ -251,4 +259,4 @@ function repairChangeMessage(event) {
 }
 
 module.exports = {indexRepairSignals, assessRepairPlan, joinRepairCandidates, buildRepairResearchPlans,
-  reconcileRepairPlans, repairChangeMessage};
+  reconcileRepairPlans, isRepairCorrection, repairChangeMessage};
