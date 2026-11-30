@@ -209,15 +209,19 @@ test('the actual pushAll/private sender/original queue preserve an isolated appr
     assert.ok(start >= 0 && end > start, 'execute the current production function: ' + name);
     return source.slice(start, end + 2);
   }
-  const tasks = [], actualTransports = [], logs = [];
+  const tasks = [], actualTransports = [], transportAuthorities = [], logs = [];
   const trace = {begin: () => ({run: callback => callback(), end() {}, mark() {}})};
   const queue = require('../feishuq').createQueue((job, done) => {
-    actualTransports.push(job.text); done(true, 'isolated gateway acceptance');
+    actualTransports.push(job.text); transportAuthorities.push(job.authority);
+    done(true, 'isolated gateway acceptance');
   }, {minGap: 0, now: x.now, trace, sleep: (_delay, callback) => tasks.push(callback),
     setTimer: () => 1, clearTimer() {}});
   let current = true, quota = true, receipts = 0;
   const context = {require: createRequire(file), Date, Object, console: {log() {}, error() {}},
     process: {env: {}}, _pushLast: {}, MSG_STAT: {blocked: 0},
+    // Supply only the isolated verified-config boundary; execute the real
+    // authority reader and its real revocation-epoch dependency below.
+    S: {config: {pushRole: 'primary'}}, userConfigStore: {verify: () => 1},
     prepareRecommendationDelivery: text => ({ok: true, text, kind: 'other-purpose', canRecommend: false}),
     redactSecrets: text => text, extractStockCodes: () => ['600000'],
     inManualPush: () => false, isReplica: () => false,
@@ -227,7 +231,10 @@ test('the actual pushAll/private sender/original queue preserve an isolated appr
     feishuSecMask: () => 'isolated-private', feishuSecId: () => 'isolated-private',
     feishuChannel: () => ({id: 'isolated-private', secret: '', revision: 1}), _fsPrivateQueue: queue};
   vm.createContext(context);
-  vm.runInContext(originalFunction('feishuSendPrivate') + '\n' + originalFunction('pushAll'), context);
+  vm.runInContext(originalFunction('feishuProbeAuthority') + '\n' + originalFunction('feishuSendPrivate') + '\n' + originalFunction('pushAll'), context);
+  const authority = context.feishuProbeAuthority();
+  assert.equal(authority.revision, 1);
+  assert.ok(Number.isSafeInteger(authority.epoch) && authority.epoch >= 0);
   function send(reservation) {
     return context.pushAll('修复研究 隔离样本(600000)', false, {private: true,
       beforeSend: () => ({ok: current, why: current ? '' : '原信号已撤回'}),
@@ -247,6 +254,8 @@ test('the actual pushAll/private sender/original queue preserve an isolated appr
   assert.equal(second.reserved, true); assert.equal(send(second), true);
   tasks.shift()(); await new Promise(resolve => setImmediate(resolve));
   assert.equal(actualTransports.length, 1); assert.equal(receipts, 2);
+  assert.equal(transportAuthorities[0].revision, authority.revision);
+  assert.equal(transportAuthorities[0].epoch, authority.epoch);
   const accepted = createRepairNoticeJournal(x.options).read(x.event.eventId);
   assert.equal(accepted.status, 'gateway-accepted'); assert.equal(accepted.receiverConfirmed, false);
   assert.equal(createRepairNoticeJournal(x.options).reserve(x.event).reserved, false,
