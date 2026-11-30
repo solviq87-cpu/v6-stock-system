@@ -26,6 +26,9 @@ function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidenc
     const prepared=buildRuleInput(event,{...context,delivery});
     if(!synchronous(prepared))return reject('RULE_EVENT_ADAPTER_UNAVAILABLE');
     const input=structuredClone(prepared),message=input.message;
+    // Test envelopes cannot enter the live rule/evidence path, even when
+    // a resolver returns otherwise valid-looking, unmarked records.
+    if(input.fixtureOnly===true)return reject('RULE_FIXTURE_INPUT_REJECTED','deny');
     // The rule input must bind the exact same reviewed text and original event.
     // A frontend preview payload or a timestamp substituted at dispatch is not a binding.
     if(input.schemaVersion!==1||!message||message.eventId!==eventId||!digest(message.id)||

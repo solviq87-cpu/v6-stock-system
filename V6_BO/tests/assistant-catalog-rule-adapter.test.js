@@ -70,6 +70,18 @@ test('the event adapter cannot change reviewed body, identity, original time, pr
   assert.equal(f.review().decision,'deny');assert.equal(f.calls.length,0);
 });
 
+test('an explicitly fixture-only input envelope is denied before catalog or timing callbacks',()=>{
+  const f=fixture();f.input.fixtureOnly=true;let timingCalls=0,evidenceCalls=0;
+  f.deps.timingPolicies=()=>{timingCalls++;return {report:{maxAgeMs:60000}};};
+  f.deps.resolveEvidence=()=>{evidenceCalls++;return f.record;};
+  const result=f.review();
+  assert.equal(result.decision,'deny');
+  assert.deepEqual(result.reasonCodes,['RULE_FIXTURE_INPUT_REJECTED']);
+  assert.equal(result.sourcePolicy,undefined);assert.equal(f.calls.length,0);
+  assert.equal(timingCalls,0);assert.equal(evidenceCalls,0);
+  f.input.fixtureOnly=false;assert.equal(f.review().decision,'allow');
+});
+
 test('trusted evidence resolution rejects async, wrong identity and fixture-only records',()=>{
   for(const record of [Promise.resolve({id:'original-record-id'}),{id:'wrong-id'},
     {id:'original-record-id',fixtureOnly:true},null]){
