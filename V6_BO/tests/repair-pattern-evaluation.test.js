@@ -570,3 +570,20 @@ test('ablation decision availability cannot precede its identical frozen input w
   const future=scan(f,30,[baseline(input(f,30),{availableAt,knownAt:availableAt+1})]);
   assert.equal(future.records[0].ablationBaselineSelected,null);
 });
+
+
+test('explicit ablation price-basis contradictions stay unknown without changing the new selection',()=>{
+  const f=withAblation(fixture()),i=30;
+  for(const priceBasis of ['qfq','hfq','split-adjusted-point-in-time','']){
+    const frozen=scan(f,i,[baseline(input(f,i),{priceBasis})]);
+    assert.equal(frozen.records[0].selected,true);
+    assert.equal(frozen.records[0].ablationBaselineSelected,null);
+    const report=run(f,[frozen]).byHorizon[5].pairedAblation.train;
+    assert.equal(report.pairedSamples,0);assert.equal(report.missingBaseline,1);
+  }
+  for(const patch of [{},{priceBasis:null},{priceBasis:'unadjusted'}]){
+    const frozen=scan(f,i,[baseline(input(f,i),patch)]);
+    assert.equal(frozen.records[0].ablationBaselineSelected,false);
+    assert.equal(run(f,[frozen]).byHorizon[5].pairedAblation.train.pairedSamples,1);
+  }
+});

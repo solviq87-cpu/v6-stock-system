@@ -173,7 +173,8 @@ function freezeRepairScan({scanId, protocol, asOf, frozenAt=asOf, tradeDate, exp
       baseline.version===protocol.ablation.baselineVersion && typeof baseline.selected==='boolean' &&
       sameDeclaredTradeDate(baseline,tradeDate) && stamp(baseline.availableAt) && stamp(knownAt(baseline)) && knownAt(baseline)<=asOf &&
       stamp(quality.featureAvailableAt) && knownAt(baseline)>=quality.featureAvailableAt && baseline.inputFingerprint===quality.featureFingerprint &&
-      baseline.code===code && matchesDeclaredSecurity(baseline,code) && baseline.source===quality.source;
+      baseline.code===code && matchesDeclaredSecurity(baseline,code) && baseline.source===quality.source &&
+      (baseline.priceBasis==null || baseline.priceBasis===quality.priceBasis);
     return {code,state,signalId:typeof signal?.signalId==='string'?signal.signalId:null,
       selected:selection.planReviewSelected, ...selection, ...quality,
       cohort:extreme?'extreme':'ordinary',
