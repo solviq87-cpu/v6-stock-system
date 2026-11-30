@@ -268,6 +268,8 @@ async function getPaged(url, timeout = 9000, attempts = 3) {
 // 腾讯批量快照补价：拿东财已到手的代码 + 磁盘缓存的全集，向腾讯取整场行情
 async function fetchAllStocksTx(base, universeRows = base) {
   const validCode = code => typeof code === 'string' && /^\d{6}$/.test(code);
+  const hasConflict = row => row?.sourceConflict === true || row?.quoteSourceConflict === true || row?.conflict === true ||
+    row?.quoteStatus === 'conflict' || row?.evidenceStatus === 'conflict';
   const supplied = [...(universeRows || []), ...(base || [])].map(row => row?.code).filter(validCode);
   let codes = [...new Set(supplied)];
   if (codes.length < FULL_MIN_OK) codes = [...new Set([...codes, ...loadUniverse().filter(validCode)])];
@@ -280,7 +282,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
   const quotes = new Map();
   for (const code of codes) {
     const row = emMap.get(code);
-    if (row?.quoteSource === 'eastmoney' && batchQuoteAtPublication(row, now).quoteFreshness === 'recent-unverified' &&
+    if (row?.quoteSource === 'eastmoney' && !hasConflict(row) && batchQuoteAtPublication(row, now).quoteFreshness === 'recent-unverified' &&
         Number.isFinite(row.pct)) quotes.set(code, row);
   }
   const missing = codes.filter(code => !quotes.has(code));
@@ -291,8 +293,11 @@ async function fetchAllStocksTx(base, universeRows = base) {
   return codes.filter(code => quotes.has(code)).map(code => {
     const r = quotes.get(code);
     const current = batchQuoteAtPublication(r, completedAt);
+    // The full-A display keeps the dated contradictory observation, without
+    // renewing its quality or use permissions at a later publication time.
+    if (hasConflict(r)) Object.assign(current, {quoteFreshness:'unknown',canTrade:false});
     const quote = {...current, canNotify: current.canTrade,
-      quoteMissingReason: current.quoteFreshness === 'recent-unverified' ? null : current.quoteFreshness};
+      quoteMissingReason: hasConflict(r) ? 'conflicting-quote-evidence' : current.quoteFreshness === 'recent-unverified' ? null : current.quoteFreshness};
     if (r === emMap.get(code)) return quote;
     // 腾讯没有主力净流入，用东财已到手的数据补回去
     const e = emMap.get(r.code);
@@ -832,7 +837,7 @@ async function fetchStockBoards(code) {
   return dedup(`s:${code}`, () => _fetchStockBoardsCore(code));
 }
 async function _fetchStockBoardsCore(code) {
-  const secid = (code.startsWith('6') || code.startsWith('9')) ? `1.${code}` : `0.${code}`;
+  const secid = (code.startsWith('6') || code.startsWith('9') && !code.startsWith('92')) ? `1.${code}` : `0.${code}`;
   const u = `${EM}/api/qt/slist/get?pn=1&pz=30&po=1&np=1&fltt=2&invt=2&spt=3` +
     `&secid=${secid}&fields=f12,f13,f14,f3`;
   const j = await get(u, 6000);
@@ -1186,7 +1191,7 @@ async function fetchKlineEM(code, days = 95) {
   // ⛔ oa 轮（2026-10-29）：code 已带市场前缀（如 '1.000001' 上证指数）时直接用——
   //    否则会被拼成 '0.1.000001' 拿到错误数据（实测：fetchKline('000001') 拿到的是平安银行而不是上证指数）。
   const secid = /\./.test(code) ? code
-    : (code.startsWith('6') || code.startsWith('9')) ? `1.${code}` : `0.${code}`;
+    : (code.startsWith('6') || code.startsWith('9') && !code.startsWith('92')) ? `1.${code}` : `0.${code}`;
   const u = `${EMH}/api/qt/stock/kline/get?secid=${secid}&klt=101&fqt=1` +
     `&lmt=${days}&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61`;
   const j = await get(u, 6000);
@@ -1210,7 +1215,7 @@ async function fetchKlineEM(code, days = 95) {
 //    每分钟都有 → 足够判价格方向上翘与量能放大（方向性红绿柱用「每分钟价 vs 昨收」近似，
 //    真正的主动买卖方向东财竞价段不给，不硬凑）。trends2 不带 /get 会 404，必须 /get。
 async function fetchAuctionTicks(code, targetTradeDate) {
-  const secid = (code.startsWith('6') || code.startsWith('9')) ? `1.${code}` : `0.${code}`;
+  const secid = (code.startsWith('6') || code.startsWith('9') && !code.startsWith('92')) ? `1.${code}` : `0.${code}`;
   const f1 = "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13";
   const f2 = "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61";
   const u = `${EMH}/api/qt/stock/trends2/get?secid=${secid}&fields1=${f1}&fields2=${f2}&iscr=1&ndays=1`;
@@ -1351,7 +1356,7 @@ function batchQuoteWarn(provider, codes, reason) {
 }
 
 async function fetchBatchSnapshotEM(codes) {
-  const secids = codes.map(c => (c.startsWith('6') || c.startsWith('9')) ? `1.${c}` : `0.${c}`).join(',');
+  const secids = codes.map(c => (c.startsWith('6') || c.startsWith('9') && !c.startsWith('92')) ? `1.${c}` : `0.${c}`).join(',');
   const u = `${EM}/api/qt/ulist.np/get?secids=${secids}&fltt=2&invt=2&np=1` +
     `&fields=f12,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f62,f66,f184,f124`;
   // 普通传输故障可试现有 curl；限制响应直接退出，不切换传输。
@@ -1370,7 +1375,7 @@ async function fetchBatchSnapshotEM(codes) {
 // 个股资金流历史（日K级），返回最近 n 天主力净流入
 // 注：fflow 接口拒绝 Node TLS 指纹（ECONNRESET），Node 失败时自动走 curl 子进程
 async function fetchFundFlowDays(code, days = 6) {
-  const secid = (code.startsWith('6') || code.startsWith('9')) ? `1.${code}` : `0.${code}`;
+  const secid = (code.startsWith('6') || code.startsWith('9') && !code.startsWith('92')) ? `1.${code}` : `0.${code}`;
   const u = `${EMH}/api/qt/stock/fflow/daykline/get?lmt=${days}&klt=101&secid=${secid}` +
     `&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61,f62,f63,f64,f65`;
   const parse = j => {
@@ -1478,7 +1483,7 @@ async function fetchBatchFlowEM(codes) {
   const chunks = [];
   for (let i = 0; i < requested.length; i += 100) chunks.push(requested.slice(i, i + 100));
   const one = async batch => {
-    const secids = batch.map(c => (c.startsWith('6') || c.startsWith('9')) ? `1.${c}` : `0.${c}`).join(',');
+    const secids = batch.map(c => (c.startsWith('6') || c.startsWith('9') && !c.startsWith('92')) ? `1.${c}` : `0.${c}`).join(',');
     const u = `${EM}/api/qt/ulist.np/get?secids=${secids}&fltt=2&invt=2&np=1&fields=f12,f62,f164,f174,f184,f66,f69,f72,f75,f78,f81,f84,f87`;
     let j = null;
     try { j = await get(u, 8000); } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;}
@@ -1557,8 +1562,8 @@ function txMarket(code) {
   // ⛔ oa 轮（2026-10-29）：支持东财带点格式指数代码——'1.000001'=上证(sh)、'0.399001'=深成(sz)。
   //    不带点维持原个股判据（txRaw 负责剥前缀）。
   if (/\./.test(code)) return code.startsWith('1.') ? 'sh' : code.startsWith('0.') ? 'sz' : 'sh';
-  if (code.startsWith('6') || code.startsWith('9') || code.startsWith('68')) return 'sh';
   if (code.startsWith('4') || code.startsWith('8') || code.startsWith('92')) return 'bj';
+  if (code.startsWith('6') || code.startsWith('9') || code.startsWith('68')) return 'sh';
   return 'sz';
 }
 // 剥掉东财市场前缀取纯数字代码（个股原样返回）
@@ -1667,7 +1672,14 @@ async function fetchBatchSnapshotTx(codes) {
       let m;
       while ((m = re.exec(text))) {
         const f = m[2].split('~');
-        if (!wanted.has(m[1]) || f.length < 46 || !Number.isFinite(+f[3]) || +f[3] <= 0) continue;
+        // A Shanghai index and a Shenzhen equity can share the same six digits.
+        if (!wanted.has(m[1]) || m[0].slice(2, 4) !== txMarket(m[1]) || f.length < 46 || f[2] !== m[1]) continue;
+        const price = observedFlowNumber(f[3]);
+        if (price === null || price <= 0) continue;
+        const scaled = (value, factor = 1) => {
+          const number = observedFlowNumber(value), result = number === null ? null : number * factor;
+          return Number.isFinite(result) ? result : null;
+        };
         const receivedAt = Date.now();
         let quoteAt = null;
         try { quoteAt = require('./src/core/public-market').timestamp(f[30] || ''); } catch {}
@@ -1676,10 +1688,10 @@ async function fetchBatchSnapshotTx(codes) {
           quoteSource: 'tencent', quoteAt, receivedAt, quoteFreshness, canTrade:quoteFreshness === 'recent-unverified',
           quoteMode:'public-live-unverified',tradeDate:quoteAt?new Date(quoteAt+28800000).toISOString().slice(0,10):null,
           canNotify:quoteFreshness==='recent-unverified',
-          code: m[1], name: f[1], price: +f[3], pct: +f[32],
-          volume: +f[6], amount: +f[37] * 1e4, turnover: +f[38],
-          high: +f[33], low: +f[34], open: +f[5], preClose: +f[4],
-          mktcap: +f[45] * 1e8, floatCap: +f[44] * 1e8,
+          code: m[1], name: f[1], price, pct: scaled(f[32]),
+          volume: scaled(f[6]), amount: scaled(f[37], 1e4), turnover: scaled(f[38]),
+          high: scaled(f[33]), low: scaled(f[34]), open: scaled(f[5]), preClose: scaled(f[4]),
+          mktcap: scaled(f[45], 1e8), floatCap: scaled(f[44], 1e8),
           speed: 0, listedDate: 0, mainInflow: null, mainPct: null
         });
       }
@@ -1702,12 +1714,22 @@ async function fetchBatchSnapshotTx(codes) {
   const now = Date.now(), selected = new Map();
   const priority = row => row.quoteFreshness === 'recent-unverified' ? 2 : row.quoteFreshness === 'stale' ? 1 : 0;
   const originalTime = row => Number.isSafeInteger(row.quoteAt) && row.quoteAt > 0 ? row.quoteAt : -Infinity;
+  const evidenceFields = ['price','preClose','pct','open','high','low','volume','amount','turnover','mktcap','floatCap'];
   for (const row of out) {
-    const current = batchQuoteAtPublication(row, now), previous = selected.get(row.code);
+    const current = batchQuoteAtPublication(row, now), entry = selected.get(row.code), previous = entry?.row;
     if (!previous || priority(current) > priority(previous) ||
-        (priority(current) === priority(previous) && originalTime(current) > originalTime(previous))) selected.set(row.code, current);
+        (priority(current) === priority(previous) && originalTime(current) > originalTime(previous))) selected.set(row.code, {row:current,conflict:false});
+    else if (priority(current) === priority(previous) && originalTime(current) === originalTime(previous) &&
+        evidenceFields.some(key => !Object.is(current[key], previous[key]))) entry.conflict = true;
   }
-  return requested.map(code => selected.get(code)).filter(Boolean);
+  // Keep the conflict beside the selected raw tick until all duplicates have
+  // been examined. A third equal copy cannot clear it; a newer valid tick can.
+  return requested.map(code => {
+    const entry = selected.get(code);
+    if (!entry) return null;
+    return entry.conflict ? {...entry.row,sourceConflict:true,quoteSourceConflict:true,
+      quoteFreshness:'unknown',quoteMissingReason:'conflicting-quote-evidence',canTrade:false,canNotify:false} : entry.row;
+  }).filter(Boolean);
 }
 
 // 新浪全A列表（⛔ 2026-10-09 起改【首选】全量源）：

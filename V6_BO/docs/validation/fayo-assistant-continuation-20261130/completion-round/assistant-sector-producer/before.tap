@@ -1,0 +1,224 @@
+TAP version 13
+# Subtest: the original no-picks sector observation still reaches the private queue for an unsaved legacy user
+ok 1 - the original no-picks sector observation still reaches the private queue for an unsaved legacy user
+  ---
+  duration_ms: 52.025961
+  type: 'test'
+  ...
+# Subtest: explicit saved assistant or sector shutdown blocks the actual no-picks producer before quota
+not ok 2 - explicit saved assistant or sector shutdown blocks the actual no-picks producer before quota
+  ---
+  duration_ms: 8.428707
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:58:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:67:63)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: custom, market summary and a matching original industry preserve the same sector body
+ok 3 - custom, market summary and a matching original industry preserve the same sector body
+  ---
+  duration_ms: 18.586287
+  type: 'test'
+  ...
+# Subtest: a pure sector observation cannot acquire personal, opportunity, risk or research semantics
+not ok 4 - a pure sector observation cannot acquire personal, opportunity, risk or research semantics
+  ---
+  duration_ms: 6.251603
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:76:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:58:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:78:83)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the original sector name must match a saved industry subscription
+not ok 5 - the original sector name must match a saved industry subscription
+  ---
+  duration_ms: 6.243922
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:81:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:58:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:82:118)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: queue wait rereads shutdown, scope change and deletion of an already saved record
+not ok 6 - queue wait rereads shutdown, scope change and deletion of an already saved record
+  ---
+  duration_ms: 7.704767
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:84:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:58:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:91:24)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: missing, future or conflicting original fact evidence cannot become a sector source approval
+not ok 7 - missing, future or conflicting original fact evidence cannot become a sector source approval
+  ---
+  duration_ms: 7.395261
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:94:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:58:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:98:32)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: an original source record changed while waiting cannot silently replace the sealed first observation
+not ok 8 - an original source record changed while waiting cannot silently replace the sealed first observation
+  ---
+  duration_ms: 7.408127
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:101:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:58:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:103:22)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a source becoming unavailable after queueing stops the original sender
+not ok 9 - a source becoming unavailable after queueing stops the original sender
+  ---
+  duration_ms: 6.130033
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:105:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:58:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:107:22)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the original ten-minute local observation window and original day remain final send conditions
+not ok 10 - the original ten-minute local observation window and original day remain final send conditions
+  ---
+  duration_ms: 11.524566
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:109:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:58:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/sector-observation-worktree/V6_BO/tests/assistant-sector-producer.test.js:111:93)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: only the original selected three first observations bind the sealed message
+ok 11 - only the original selected three first observations bind the sealed message
+  ---
+  duration_ms: 6.758487
+  type: 'test'
+  ...
+# Subtest: the original picks branch keeps its existing stock guard and fifteen-second quote review
+ok 12 - the original picks branch keeps its existing stock guard and fifteen-second quote review
+  ---
+  duration_ms: 19.857028
+  type: 'test'
+  ...
+# Subtest: a no-picks unknown gateway result retains the original quota and daily marker without retry
+ok 13 - a no-picks unknown gateway result retains the original quota and daily marker without retry
+  ---
+  duration_ms: 7.326663
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 5
+# fail 8
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 340.853218

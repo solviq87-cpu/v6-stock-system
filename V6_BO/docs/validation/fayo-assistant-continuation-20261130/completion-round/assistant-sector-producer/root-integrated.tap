@@ -1,0 +1,400 @@
+TAP version 13
+# Subtest: the original no-picks sector observation still reaches the private queue for an unsaved legacy user
+ok 1 - the original no-picks sector observation still reaches the private queue for an unsaved legacy user
+  ---
+  duration_ms: 70.800108
+  type: 'test'
+  ...
+# Subtest: explicit saved assistant or sector shutdown blocks the actual no-picks producer before quota
+ok 2 - explicit saved assistant or sector shutdown blocks the actual no-picks producer before quota
+  ---
+  duration_ms: 13.488058
+  type: 'test'
+  ...
+# Subtest: custom, market summary and a matching original industry preserve the same sector body
+ok 3 - custom, market summary and a matching original industry preserve the same sector body
+  ---
+  duration_ms: 29.64523
+  type: 'test'
+  ...
+# Subtest: a pure sector observation cannot acquire personal, opportunity, risk or research semantics
+ok 4 - a pure sector observation cannot acquire personal, opportunity, risk or research semantics
+  ---
+  duration_ms: 34.634455
+  type: 'test'
+  ...
+# Subtest: the original sector name must match a saved industry subscription
+ok 5 - the original sector name must match a saved industry subscription
+  ---
+  duration_ms: 5.976094
+  type: 'test'
+  ...
+# Subtest: queue wait rereads shutdown, scope change and deletion of an already saved record
+ok 6 - queue wait rereads shutdown, scope change and deletion of an already saved record
+  ---
+  duration_ms: 28.92512
+  type: 'test'
+  ...
+# Subtest: missing, future or conflicting original fact evidence cannot become a sector source approval
+ok 7 - missing, future or conflicting original fact evidence cannot become a sector source approval
+  ---
+  duration_ms: 21.489925
+  type: 'test'
+  ...
+# Subtest: an original source record changed while waiting cannot silently replace the sealed first observation
+ok 8 - an original source record changed while waiting cannot silently replace the sealed first observation
+  ---
+  duration_ms: 8.487446
+  type: 'test'
+  ...
+# Subtest: a source becoming unavailable after queueing stops the original sender
+ok 9 - a source becoming unavailable after queueing stops the original sender
+  ---
+  duration_ms: 8.449709
+  type: 'test'
+  ...
+# Subtest: the original ten-minute local observation window and original day remain final send conditions
+ok 10 - the original ten-minute local observation window and original day remain final send conditions
+  ---
+  duration_ms: 17.394875
+  type: 'test'
+  ...
+# Subtest: only the original selected three first observations bind the sealed message
+ok 11 - only the original selected three first observations bind the sealed message
+  ---
+  duration_ms: 11.386547
+  type: 'test'
+  ...
+# Subtest: the original picks branch keeps its existing stock guard and fifteen-second quote review
+ok 12 - the original picks branch keeps its existing stock guard and fifteen-second quote review
+  ---
+  duration_ms: 30.215623
+  type: 'test'
+  ...
+# Subtest: a no-picks unknown gateway result retains the original quota and daily marker without retry
+ok 13 - a no-picks unknown gateway result retains the original quota and daily marker without retry
+  ---
+  duration_ms: 8.539672
+  type: 'test'
+  ...
+# Subtest: a restarted sentinel preserves the actual accepted current-title record through original pushedToday
+ok 14 - a restarted sentinel preserves the actual accepted current-title record through original pushedToday
+  ---
+  duration_ms: 13.687386
+  type: 'test'
+  ...
+# Subtest: a restarted sentinel preserves the actual unknown current-title reservation through original pushedToday
+ok 15 - a restarted sentinel preserves the actual unknown current-title reservation through original pushedToday
+  ---
+  duration_ms: 16.021526
+  type: 'test'
+  ...
+# Subtest: sector dedupe only recognizes exact old or current sector titles and the original same-day receipt states
+ok 16 - sector dedupe only recognizes exact old or current sector titles and the original same-day receipt states
+  ---
+  duration_ms: 35.656323
+  type: 'test'
+  ...
+# Subtest: shared stock boundary preserves all three original delivery kinds for a legacy user
+ok 17 - shared stock boundary preserves all three original delivery kinds for a legacy user
+  ---
+  duration_ms: 69.767066
+  type: 'test'
+  ...
+# Subtest: saved assistant disabled blocks each structurally identified stock delivery before message quota
+ok 18 - saved assistant disabled blocks each structurally identified stock delivery before message quota
+  ---
+  duration_ms: 15.885042
+  type: 'test'
+  ...
+# Subtest: saved stock category is consumed by the actual common sender
+ok 19 - saved stock category is consumed by the actual common sender
+  ---
+  duration_ms: 5.32149
+  type: 'test'
+  ...
+# Subtest: unmapped stock modes cannot borrow a score, caller approval or opportunity level
+ok 20 - unmapped stock modes cannot borrow a score, caller approval or opportunity level
+  ---
+  duration_ms: 24.132773
+  type: 'test'
+  ...
+# Subtest: a matching complete holdings stock message still sends through the original queue
+ok 21 - a matching complete holdings stock message still sends through the original queue
+  ---
+  duration_ms: 6.914282
+  type: 'test'
+  ...
+# Subtest: the common holdings filter checks all original rows and all codes in the body
+ok 22 - the common holdings filter checks all original rows and all codes in the body
+  ---
+  duration_ms: 4.646262
+  type: 'test'
+  ...
+# Subtest: an extra body code cannot escape watch scope through a shorter recommendationRows array
+ok 23 - an extra body code cannot escape watch scope through a shorter recommendationRows array
+  ---
+  duration_ms: 4.810247
+  type: 'test'
+  ...
+# Subtest: a known extra stock name in the rendered message is part of its scope
+ok 24 - a known extra stock name in the rendered message is part of its scope
+  ---
+  duration_ms: 4.419426
+  type: 'test'
+  ...
+# Subtest: a name-only historical producer without complete rendered identities stays unknown in a personal mode
+ok 25 - a name-only historical producer without complete rendered identities stays unknown in a personal mode
+  ---
+  duration_ms: 4.826251
+  type: 'test'
+  ...
+# Subtest: matching original industry evidence allows the complete structured stock message
+ok 26 - matching original industry evidence allows the complete structured stock message
+  ---
+  duration_ms: 7.536574
+  type: 'test'
+  ...
+# Subtest: an extra body stock without an original frozen industry cannot inherit another stocks industry
+ok 27 - an extra body stock without an original frozen industry cannot inherit another stocks industry
+  ---
+  duration_ms: 5.53524
+  type: 'test'
+  ...
+# Subtest: conflicting or missing original industry rows cannot be replaced by current market classification
+ok 28 - conflicting or missing original industry rows cannot be replaced by current market classification
+  ---
+  duration_ms: 14.68058
+  type: 'test'
+  ...
+# Subtest: explicit industry references in the complete body are included in the subscription check
+ok 29 - explicit industry references in the complete body are included in the subscription check
+  ---
+  duration_ms: 5.049031
+  type: 'test'
+  ...
+# Subtest: a current holdings withdrawal during queue wait blocks the frozen message and releases once
+ok 30 - a current holdings withdrawal during queue wait blocks the frozen message and releases once
+  ---
+  duration_ms: 6.298407
+  type: 'test'
+  ...
+# Subtest: a current watchlist withdrawal during queue wait blocks the original dispatch
+ok 31 - a current watchlist withdrawal during queue wait blocks the original dispatch
+  ---
+  duration_ms: 6.240672
+  type: 'test'
+  ...
+# Subtest: saved preferences removed after admission cannot restore legacy allowance
+ok 32 - saved preferences removed after admission cannot restore legacy allowance
+  ---
+  duration_ms: 6.035408
+  type: 'test'
+  ...
+# Subtest: the original beforeSend callback is followed by another current subscription check
+ok 33 - the original beforeSend callback is followed by another current subscription check
+  ---
+  duration_ms: 5.457316
+  type: 'test'
+  ...
+# Subtest: an original Promise with a forged ok field cannot serve as a synchronous stock callback
+ok 34 - an original Promise with a forged ok field cannot serve as a synchronous stock callback
+  ---
+  duration_ms: 5.990785
+  type: 'test'
+  ...
+# Subtest: an original synchronous veto is preserved by the shared stock guard
+ok 35 - an original synchronous veto is preserved by the shared stock guard
+  ---
+  duration_ms: 4.832613
+  type: 'test'
+  ...
+# Subtest: force and existing manual permission cannot turn a disabled stock subscription into approval
+ok 36 - force and existing manual permission cannot turn a disabled stock subscription into approval
+  ---
+  duration_ms: 5.119246
+  type: 'test'
+  ...
+# Subtest: the shared stock layer retains the original final quote and news vetoes
+ok 37 - the shared stock layer retains the original final quote and news vetoes
+  ---
+  duration_ms: 12.32476
+  type: 'test'
+  ...
+# Subtest: an I/O outcome unknown keeps every original reservation and does not retry
+ok 38 - an I/O outcome unknown keeps every original reservation and does not retry
+  ---
+  duration_ms: 7.025625
+  type: 'test'
+  ...
+# Subtest: an original risk message without a structured stock delivery is not classified by its title or security code
+ok 39 - an original risk message without a structured stock delivery is not classified by its title or security code
+  ---
+  duration_ms: 5.34287
+  type: 'test'
+  ...
+# Subtest: fabricated assistant capability flags cannot bypass either original grant validation or stock preferences
+ok 40 - fabricated assistant capability flags cannot bypass either original grant validation or stock preferences
+  ---
+  duration_ms: 4.824409
+  type: 'test'
+  ...
+# Subtest: a common public stock queue repeats subscription review before its actual gateway attempt
+ok 41 - a common public stock queue repeats subscription review before its actual gateway attempt
+  ---
+  duration_ms: 5.788294
+  type: 'test'
+  ...
+# Subtest: public and optional email dispatch cannot skip changes made inside the original stock callback
+ok 42 - public and optional email dispatch cannot skip changes made inside the original stock callback
+  ---
+  duration_ms: 5.048788
+  type: 'test'
+  ...
+# Subtest: mutating caller arrays after queueing cannot move a previously rendered stock into the new selected scope
+ok 43 - mutating caller arrays after queueing cannot move a previously rendered stock into the new selected scope
+  ---
+  duration_ms: 9.422961
+  type: 'test'
+  ...
+# Subtest: a preference record first observed inside the original callback cannot later disappear into legacy mode
+ok 44 - a preference record first observed inside the original callback cannot later disappear into legacy mode
+  ---
+  duration_ms: 5.106893
+  type: 'test'
+  ...
+# Subtest: the actual stock sender keeps valid assistant capabilities under their own current review chain
+ok 45 - the actual stock sender keeps valid assistant capabilities under their own current review chain
+  ---
+  duration_ms: 11.172228
+  type: 'test'
+  ...
+# Subtest: rejected asynchronous original stock callbacks are synchronously denied without an unhandled rejection
+ok 46 - rejected asynchronous original stock callbacks are synchronously denied without an unhandled rejection
+  ---
+  duration_ms: 98.619485
+  type: 'test'
+  ...
+# Subtest: the original source check follows a stock callback that changes final dispatch evidence: public-quote
+ok 47 - the original source check follows a stock callback that changes final dispatch evidence: public-quote
+  ---
+  duration_ms: 5.643718
+  type: 'test'
+  ...
+# Subtest: the original source check follows a stock callback that changes final dispatch evidence: private-dated-news
+ok 48 - the original source check follows a stock callback that changes final dispatch evidence: private-dated-news
+  ---
+  duration_ms: 6.729072
+  type: 'test'
+  ...
+# Subtest: live recommendation uses the real same-row gate and reports bounded support without changing the row
+ok 49 - live recommendation uses the real same-row gate and reports bounded support without changing the row
+  ---
+  duration_ms: 5.850745
+  type: 'test'
+  ...
+# Subtest: true zero activity is a known rejection while absent activity remains unknown
+ok 50 - true zero activity is a known rejection while absent activity remains unknown
+  ---
+  duration_ms: 1.509833
+  type: 'test'
+  ...
+# Subtest: a missing original mode is unknown and cannot inherit the display projection default
+ok 51 - a missing original mode is unknown and cannot inherit the display projection default
+  ---
+  duration_ms: 0.341675
+  type: 'test'
+  ...
+# Subtest: missing price/time/source/receipt never become valid through a local timestamp or another row
+ok 52 - missing price/time/source/receipt never become valid through a local timestamp or another row
+  ---
+  duration_ms: 1.054638
+  type: 'test'
+  ...
+# Subtest: stale, future, cross-date and misordered original quotes cannot authorize recommendation
+ok 53 - stale, future, cross-date and misordered original quotes cannot authorize recommendation
+  ---
+  duration_ms: 0.579123
+  type: 'test'
+  ...
+# Subtest: source simulation/research/history/read-only modes and explicit denied permissions stay blocked
+ok 54 - source simulation/research/history/read-only modes and explicit denied permissions stay blocked
+  ---
+  duration_ms: 2.242573
+  type: 'test'
+  ...
+# Subtest: ST, delisting, explicit warning, halt and untradable evidence reject an otherwise recent quote
+ok 55 - ST, delisting, explicit warning, halt and untradable evidence reject an otherwise recent quote
+  ---
+  duration_ms: 0.865541
+  type: 'test'
+  ...
+# Subtest: copied provenance retains false permissions, activity and simulation flags without granting trade permission
+ok 56 - copied provenance retains false permissions, activity and simulation flags without granting trade permission
+  ---
+  duration_ms: 0.870414
+  type: 'test'
+  ...
+# Subtest: dated observations use their own date and receipt and never inherit instantaneous recommendation rights
+ok 57 - dated observations use their own date and receipt and never inherit instantaneous recommendation rights
+  ---
+  duration_ms: 1.416547
+  type: 'test'
+  ...
+# Subtest: dated evidence rejects unknown/invalid/future dates, bad receipts, nonpositive price and simulation origins
+ok 58 - dated evidence rejects unknown/invalid/future dates, bad receipts, nonpositive price and simulation origins
+  ---
+  duration_ms: 1.807313
+  type: 'test'
+  ...
+# Subtest: fact broadcasts need their own source/kind/time/date and can retain unknown or stale attached prices
+ok 59 - fact broadcasts need their own source/kind/time/date and can retain unknown or stale attached prices
+  ---
+  duration_ms: 0.920809
+  type: 'test'
+  ...
+# Subtest: fact identity failures and synthetic observations cannot be promoted to broadcasts
+ok 60 - fact identity failures and synthetic observations cannot be promoted to broadcasts
+  ---
+  duration_ms: 0.79442
+  type: 'test'
+  ...
+# Subtest: purposes remain separate and invalid clocks cannot silently use a substitute timestamp
+ok 61 - purposes remain separate and invalid clocks cannot silently use a substitute timestamp
+  ---
+  duration_ms: 1.964157
+  type: 'test'
+  ...
+# Subtest: dated evidence rejects fixture/test/backtest origins and either explicit simulation mode
+ok 62 - dated evidence rejects fixture/test/backtest origins and either explicit simulation mode
+  ---
+  duration_ms: 0.983704
+  type: 'test'
+  ...
+# Subtest: a positive quote mode cannot hide a negative research price provenance alias
+ok 63 - a positive quote mode cannot hide a negative research price provenance alias
+  ---
+  duration_ms: 0.553149
+  type: 'test'
+  ...
+# Subtest: conflicted exact dated evidence is rejected even when dates and prices are valid
+ok 64 - conflicted exact dated evidence is rejected even when dates and prices are valid
+  ---
+  duration_ms: 1.270913
+  type: 'test'
+  ...
+# Subtest: legitimate historical research and an independent sourced fact retain their original read-only scope
+ok 65 - legitimate historical research and an independent sourced fact retain their original read-only scope
+  ---
+  duration_ms: 0.447634
+  type: 'test'
+  ...
+1..65
+# tests 65
+# suites 0
+# pass 65
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 559.878527

@@ -69,7 +69,13 @@ def source_path(value):
 
 def sanitize(data, path):
     redactions = []
+    # 同一凭据还可能出现在断言或正则中；仅遮盖 URL 会留下可重建地址的标识。
+    identifiers = {match[0][len(match[1]):].lower() for match in HOOK.finditer(data)}
     data, count = HOOK.subn(lambda m: m[1] + b"REDACTED_HISTORICAL_FEISHU_WEBHOOK", data)
+    for identifier in sorted(identifiers):
+        data, copies = re.subn(re.escape(identifier), b"REDACTED_HISTORICAL_FEISHU_WEBHOOK",
+                               data, flags=re.IGNORECASE)
+        count += copies
     if count:
         redactions.append({"kind": "feishu-webhook-credential", "count": count})
     if path in LEGACY_PASSWORD_PATHS and b"/api/lock/unlock" in data:

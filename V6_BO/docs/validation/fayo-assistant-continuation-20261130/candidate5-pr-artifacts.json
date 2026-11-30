@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 15359296691,
+      "node_id": "MDg6QXJ0aWZhY3QxNTM1OTI5NjY5MQ==",
+      "name": "v6-isolated-ui-geometry-2656",
+      "size_in_bytes": 14174271,
+      "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/15359296691",
+      "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/15359296691/zip",
+      "expired": false,
+      "digest": "sha256:d780431e5c88d58dd33aba378e91e777200678f4b49b4fe4489d7bbae6f58c82",
+      "created_at": "2026-11-30T08:33:50Z",
+      "updated_at": "2026-11-30T08:33:50Z",
+      "expires_at": "2026-12-07T08:33:48Z",
+      "workflow_run": {
+        "id": 46382366792,
+        "repository_id": 1449079415,
+        "head_repository_id": 1449079415,
+        "head_branch": "work/fayo-assistant-closeout-20261130",
+        "head_sha": "ef7cc41482107f4f7ff53a599a39fdba818db49f"
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {consumeParticipationManualPlan,onParticipationManualPlan} from './participation-lifecycle.js';
 // Private manual evidence, rendered over the shared server journal on every device.
 export function renderManualLoop(ctx, ui) {
   const {
@@ -16,8 +17,8 @@ export function renderManualLoop(ctx, ui) {
   } = ui;
   if (ctx.role !== 'edit') return privateView();
   const endpoint = '/api/research/manual-loop',
-    money = (c) => (c === null ? '—' : (c / 100).toFixed(2)),
-    price = (n) => (n / 10000).toFixed(4);
+    money = (c) => typeof c === 'number' && Number.isFinite(c) ? (c / 100).toFixed(2) : '—',
+    price = (n) => typeof n === 'number' && Number.isFinite(n) ? (n / 10000).toFixed(4) : '尚未生成';
   const date = (n) =>
     new Date(n).toLocaleString('zh-CN', {
       timeZone: 'Asia/Shanghai',
@@ -32,6 +33,10 @@ export function renderManualLoop(ctx, ui) {
     freeze: '冻结建议',
     fill: '人工成交',
     'void-fill': '作废成交',
+    'correct-fill': '更正成交',
+    'freeze-participation': '冻结参与计划',
+    'revise-participation': '计划新版本',
+    'revise-plan': '计划新版本',
     'not-executed': '记为未执行',
     reconcile: '交割对账',
     review: '冻结复盘',
@@ -45,9 +50,11 @@ export function renderManualLoop(ctx, ui) {
     'needs-reconciliation': '待对账',
     reconciled: '已对账',
     reviewed: '已复盘',
+    'review-outdated': '原复盘依据已变化，请重开核对',
     'not-executed': '未执行',
   };
-  let selectedId = null;
+  let selectedId = consumeParticipationManualPlan(),reloadSelection=null;
+  onParticipationManualPlan(id=>{selectedId=id;reloadSelection?.();},ctx.signal);
   const region = asyncRegion(
     ctx,
     async () => {
@@ -56,6 +63,7 @@ export function renderManualLoop(ctx, ui) {
     },
     ({ loop }, reload) => {
       if (ctx.role !== 'edit') return privateView();
+      reloadSelection=reload;
       const host = el('div', {
         class: 'fy-stack',
         'data-manual-loop': true,
@@ -165,6 +173,23 @@ export function renderManualLoop(ctx, ui) {
         ),
         detail = el('div', { class: 'fy-stack' });
       host.append(field('选择建议', picker), detail);
+      function correctFill(p,f){
+        const submit=send();
+        const enteredAt=new Date(f.executedAt+8*3600000).toISOString().slice(0,19);
+        const correction=form('更正实际成交','原成交与更正理由继续保留；保存后需要重新对账。',[
+          field('更正原因',input('reason','','text',{required:true,maxlength:500})),
+          field('成交编号',input('reference',f.reference,'text',{required:true,maxlength:80,pattern:'[A-Za-z0-9_.:-]+'})),
+          field('方向',select('side',[['buy','买入'],['sell','卖出']],f.side)),
+          field('股数',input('quantity',f.quantity,'number',{required:true,min:1,max:10000000,step:1})),
+          field('成交价格',input('price',price(f.priceUnits),'number',{required:true,min:'0.0001',step:'0.0001'})),
+          field('全部费用/元',input('fee',money(f.feeCents),'number',{required:true,min:0,step:'0.01'})),
+          field('实际成交时间（北京时间）',input('executedAt',enteredAt,'datetime-local',{required:true,step:1}))
+        ],'保存更正',data=>submit({action:'correct-fill',planId:p.id,fillId:f.id,reason:String(data.get('reason')),
+          fill:{reference:String(data.get('reference')),side:String(data.get('side')),quantity:Number(data.get('quantity')),
+            price:String(data.get('price')),fee:String(data.get('fee')),
+            executedAt:String(data.get('executedAt')).replace(/^(.*T\d{2}:\d{2})$/,'$1:00')+'+08:00'}}));
+        correction.append(action('取消更正',()=>correction.remove()));detail.prepend(correction);
+      }
       function paint(p) {
         selectedId = p.id;
         detail.replaceChildren();
@@ -182,10 +207,10 @@ export function renderManualLoop(ctx, ui) {
             .join(' · ');
         detail.append(
           panel(
-            `${p.symbol} ${p.name} · ${labels[p.status]}`,
+            `${p.symbol} ${p.name} · ${labels[p.status] || p.status}`,
             '建议、原配置和研究版本已冻结',
             notice(
-              `计划 ${p.shares} 股 / 买价 ≤ ${price(p.limitPriceUnits)}；${policyText || '原配置缺失'}`,
+              `${p.shares == null ? '未填计划数量' : '计划 '+p.shares+' 股'} / 买价上限 ${price(p.limitPriceUnits)}；${policyText || '原配置缺失'}`,
             ),
             notice(p.risk.reason),
             notice(
@@ -211,6 +236,7 @@ export function renderManualLoop(ctx, ui) {
                   ['价格', (f) => price(f.priceUnits)],
                   ['全部费用/元', (f) => money(f.feeCents)],
                   ['成交时间', (f) => date(f.executedAt)],
+                  ['修改成交',(f)=>p.review?'复盘已冻结':action('更正此笔',()=>correctFill(p,f))],
                   [
                     '纠错',
                     (f) =>
@@ -249,12 +275,12 @@ export function renderManualLoop(ctx, ui) {
             ),
           );
         if (!p.review && !p.notExecuted) {
-          if (!p.fills.length || p.totals.quantity > 0) {
+          if (!p.fills.length || p.totals.quantity > 0 || p.participationPlan) {
             const submit = send();
             detail.append(
               form(
                 '登记人工成交',
-                '按时间顺序回填券商实际成交。费用填该笔佣金、税和其他费用合计；编号须全局唯一。',
+                '按时间顺序回填券商实际成交。费用填该笔佣金、税和其他费用合计；编号须全局唯一。参与计划清仓后重新买入会建立新的持仓周期。',
                 [
                   field(
                     '成交编号',
@@ -393,7 +419,9 @@ export function renderManualLoop(ctx, ui) {
         if (p.reconciliation)
           detail.append(
             notice(
-              p.reconciliation.matched
+              p.reconciliationCurrent === false
+                ? '原对账依据已有变化，请重新核对交割记录。'
+                : p.reconciliation.matched
                 ? '交割记录逐字段一致（用户申报）'
                 : '交割记录不一致，不能完成复盘。',
             ),
@@ -401,7 +429,7 @@ export function renderManualLoop(ctx, ui) {
         if (
           !p.review &&
           (p.notExecuted ||
-            (p.totals.quantity === 0 && p.reconciliation?.matched))
+            (p.totals.quantity === 0 && p.reconciliation?.matched && p.reconciliationCurrent !== false))
         ) {
           const submit = send();
           detail.append(
@@ -433,16 +461,17 @@ export function renderManualLoop(ctx, ui) {
         if (p.review) {
           detail.append(
             panel(
-              '已冻结复盘',
+              p.reviewCurrent === false ? '历史复盘 · 依据已变化' : '已冻结复盘',
               date(p.review.recordedAt),
               notice(p.review.note),
+              p.reviewCurrent === false && notice('原复盘依据已变化，请重开核对。下列净额和结论仅保留原历史，不代表当前验收结果。'),
               notice(
                 `净额 ${money(p.review.result.netPnlCents)} 元 · ${outcomes[p.review.result.outcome] || '证据不足'}`,
               ),
             ),
           );
           const submit = send();
-          detail.append(
+          if (p.reviewCurrent !== false) detail.append(
             form(
               '提交验证候选',
               '只研究样本数、先验强度和模型上行估计。估计尚未独立校准；训练末日不早于今天，验证和样本外须用新的未来区间；通过后仍需生产门禁。',
@@ -557,7 +586,7 @@ export function renderManualLoop(ctx, ui) {
                   [
                     '状态',
                     (c) =>
-                      c.reviewId !== p.review?.id
+                      c.reviewId !== p.review?.id || p.reviewCurrent === false
                         ? '原复盘已重开，候选失效'
                         : c.validation?.status === 'research-validated'
                           ? '研究验证通过，生产未放行'
@@ -568,7 +597,7 @@ export function renderManualLoop(ctx, ui) {
                   [
                     '验证',
                     (c) =>
-                      c.reviewId === p.review?.id && !c.validation
+                      c.reviewId === p.review?.id && p.reviewCurrent !== false && !c.validation
                         ? action('运行冻结验证', async () => {
                             const result = notice('验证中…');
                             detail.append(result);

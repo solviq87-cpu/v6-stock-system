@@ -44,8 +44,15 @@ function validateCatalog(catalog){
 function validateStyles(styles){
   for(const match of styles.matchAll(/(?:@import\s+(?:url\()?\s*|url\(\s*)(['"]?)([^'"\s)]+)\1/gi))if(!/^(?:data:|#)/i.test(match[2]))throw Error('FAYO artifact has an external CSS asset');
 }
+function validateSensitiveContent(text){
+  if(/(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9_]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}|\bsk-(?:proj-)?[A-Za-z0-9_-]{20,})/.test(text)||
+    /\b(?:api[_-]?key|access[_-]?token|password|secret)\s*[:=]\s*(['"])[^'"]+\1/i.test(text)||
+    /https?:\/\/[^\s/'"<>]+:[^\s/@'"<>]+@/i.test(text))throw Error('FAYO artifact contains a possible embedded credential');
+  if(/(?:api\.openai\.com|\bopenai[_-]api[_-]key\b)/i.test(text))throw Error('OpenAI runtime API access is forbidden');
+}
 function validateArtifact(html){
-  if(Buffer.byteLength(html)>MAX_BYTES||!/^\s*<!doctype html\s*>/i.test(html)||!html.includes('绯曜')||!html.includes('FAYO')||!html.includes('fayo-artifact-scope'))throw Error('FAYO artifact identity is invalid');
+  if(Buffer.byteLength(html)>MAX_BYTES)throw Error('FAYO artifact identity is invalid: exceeds '+MAX_BYTES+' byte limit ('+Buffer.byteLength(html)+' bytes)');
+  if(!/^\s*<!doctype html\s*>/i.test(html)||!html.includes('绯曜')||!html.includes('FAYO')||!html.includes('fayo-artifact-scope'))throw Error('FAYO artifact identity is invalid');
   // Validate markup, rather than rejecting functional source/download links
   // appearing as strings inside the bundle.
   const markup=html.replace(/<!--[^]*?-->/g,'').replace(/<(script|style)\b[^>]*>[^]*?<\/\1\s*>/gi,'');
@@ -53,10 +60,7 @@ function validateArtifact(html){
     for(const match of tag.matchAll(/\b(?:src|srcset|href|poster|data)\s*=\s*(['"])(.*?)\1/gi))if(!/^data:/i.test(match[2]))throw Error('FAYO artifact has an external asset');
   }
   if(/<iframe\b|<object\b|<embed\b/i.test(markup))throw Error('FAYO artifact must not embed another application');
-  if(/(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9_]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}|\bsk-(?:proj-)?[A-Za-z0-9_-]{20,})/.test(html)||
-    /\b(?:api[_-]?key|access[_-]?token|password|secret)\s*[:=]\s*(['"])[^'"]+\1/i.test(html)||
-    /https?:\/\/[^\s/'"<>]+:[^\s/@'"<>]+@/i.test(html))throw Error('FAYO artifact contains a possible embedded credential');
-  if(/(?:api\.openai\.com|\bopenai[_-]api[_-]key\b)/i.test(html))throw Error('OpenAI runtime API access is forbidden');
+  validateSensitiveContent(html);
   const styles=[...html.matchAll(/<style\b[^>]*>([^]*?)<\/style\s*>/gi)].map(match=>match[1]).join('\n');
   validateStyles(styles);
   return html;
@@ -90,15 +94,16 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
   const build=await esbuild.build({
     entryPoints:[path.join(sourceRoot,'app.js')],absWorkingDir:sourceRoot,
     bundle:true,write:false,metafile:true,format:'iife',platform:'browser',target:'es2020',
-    // Only compact whitespace/comments in the standalone artifact. Keep identifiers,
-    // expressions and native sources intact for review and credential validation.
-    charset:'utf8',sourcemap:false,legalComments:'none',minifyWhitespace:true,minifyIdentifiers:false,minifySyntax:false,logLevel:'silent',
+    // 只压缩发布副本；保留变量名及原源码哈希，语法等价压缩复用原固定版本编译器。
+    charset:'utf8',sourcemap:false,legalComments:'none',minifyWhitespace:true,minifyIdentifiers:false,minifySyntax:true,logLevel:'silent',
     plugins:[{name:'fayo-standalone-source',setup(builder){
       builder.onLoad({filter:/\.m?js$/},args=>{
         const real=fs.realpathSync(args.path);
         if(!inside(sourceRoot,real))throw Error('FAYO static entry may import only the independent frontend');
         let contents=regular(real);
         snapshots.set(path.relative(sourceRoot,real).split(path.sep).join('/'),hash(contents));
+        // 先审原始源码，防止注释或无效分支被压缩后掩盖凭据。
+        validateSensitiveContent(contents);
         contents=contents.replace(/(['"])\/nova\/mark\.svg\1/g,()=>safeJSON(icon));
         // Shadow-tree styles and the CSV download are loaded by JS on a running V6 server.
         // The single-file review artifact carries those same public bytes and source hashes.
@@ -125,7 +130,15 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
   if(/import\s*\(|navigator\.serviceWorker\.register\(/.test(bundle))throw Error('FAYO artifact contains an unresolved runtime asset');
   const wrapper=`(() => {\n'use strict';\nconst fayoPublicCatalog = ${safeJSON(catalog)};\nconst fayoNativeFetch = globalThis.fetch.bind(globalThis);\nconst fetch = (input,options={}) => {\n  const settings=options||{};\n  const address=typeof input==='string'?input:typeof input?.url==='string'?input.url:typeof input?.href==='string'?input.href:String(input);\n  const target=new URL(address,location.href);\n  const method=(settings.method||(typeof input?.method==='string'?input.method:'GET')).toUpperCase();\n  const signal=settings.signal||input?.signal;\n  if(target.origin===location.origin&&target.pathname==='/assets/model-library-catalog.json'&&method==='GET') {\n    if(signal?.aborted)return Promise.reject(new DOMException('Aborted','AbortError'));\n    return Promise.resolve(new Response(JSON.stringify(fayoPublicCatalog),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}}));\n  }\n  return fayoNativeFetch(input,options);\n};\n${bundle}\n})();`;
   const script=wrapper.replace(/<\/script/gi,'<\\/script');
-  let cssInline=css.replace(/url\(\s*(['"]?)\/nova\/mark\.svg\1\s*\)/g,'url("'+icon+'")').replace(/<\/style/gi,'<\\/style');
+  const cssSource=css.replace(/url\(\s*(['"]?)\/nova\/mark\.svg\1\s*\)/g,'url("'+icon+'")');
+  // Compact only artifact whitespace, with the same pinned tool as the JS
+  // bundle. Audit the original text first so discarded comments cannot hide
+  // forbidden resources or credentials. Source hashes and cascade stay intact.
+  validateStyles(cssSource);validateSensitiveContent(cssSource);
+  const compactStyles=await esbuild.transform(cssSource,{loader:'css',charset:'utf8',
+    minifyWhitespace:true,minifyIdentifiers:false,minifySyntax:false,legalComments:'inline',logLevel:'silent'});
+  if(compactStyles.warnings.length)throw Error('FAYO stylesheet cannot be compacted without warnings');
+  const cssInline=compactStyles.code.replace(/<\/style/gi,'<\\/style');
   const scripts=[...source.matchAll(/<script\b[^>]*\bsrc=['"][^'"]+['"][^>]*>[^]*?<\/script\s*>/gi)];
   if(scripts.length!==1)throw Error('FAYO canonical entry assets are ambiguous');
   let html=source.replace(cssTags[0][0],'<style data-fayo-inline="theme">\n'+cssInline+'\n</style>')

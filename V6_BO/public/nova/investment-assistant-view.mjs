@@ -1,0 +1,389 @@
+// Presentation and configuration drafts only. The existing backend owns every
+// source observation, policy verdict, private channel and delivery transition.
+export const ASSISTANT_CATEGORY_LABELS=Object.freeze({market:'市场提醒',sector:'板块与资金',stock:'智能个股',
+  portfolio:'持仓与账户通知',research:'AI 研究',operations:'系统运行',news:'新闻与政策',security:'账户安全'});
+export const ASSISTANT_REPORT_LABELS=Object.freeze({premarket:'盘前计划',auction:'集合竞价分析',noon:'午间总结',close:'收盘复盘',evening:'明日投资预案'});
+const MODE_LABELS=Object.freeze({'holdings-only':'只关注持仓','watchlist-only':'只关注自选股','industries-only':'关注指定行业',
+  'important-opportunities':'只接收重要机会','risk-only':'只接收风险提醒','market-summary':'完整市场摘要','ai-research':'AI 研究总结',custom:'自定义组合'});
+const HORIZONS=Object.freeze({unspecified:'暂不指定',intraday:'盘中观察',short:'短线',medium:'中期',long:'长期'});
+const PRIORITIES=Object.freeze({P0:'仅 P0 紧急消息',P1:'P0—P1 重要消息',P2:'P0—P2 重要及常规消息',P3:'P0—P3 全部获准消息'});
+const EVENT_CHANGE_LABELS=Object.freeze({first:'首次记录',update:'原事件更新',escalated:'风险升级',resolved:'风险解除',
+  correction:'原事件更正',retraction:'原事件撤回',reopened:'原事件重新开启'});
+const MODE_NOTES=Object.freeze({'holdings-only':'按后台已授权的真实持仓匹配；未知归属不纳入。',
+  'watchlist-only':'按后台保存的自选股匹配；不会扩大到无关股票。','industries-only':'仅匹配所填行业；缺少行业归属的资料不纳入。',
+  'important-opportunities':'仅保留通过原证据和独立风险审核的一级机会；没有机会时不强行推荐。',
+  'risk-only':'仅保留风险与原判断修正；原持仓巡检仍沿用原配置。','market-summary':'汇总市场、板块及相关新闻。',
+  'ai-research':'汇总现有研究和符合订阅范围的资料；训练日志不作为投资结论。',custom:'按下面的类别开关组合，正式规则继续决定是否允许发送。'});
+const PATHS=['enabled','mode','industries','investmentHorizon','includeLowConfidence','minimumPriority',
+  ...Object.keys(ASSISTANT_CATEGORY_LABELS).map(key=>'categories.'+key),
+  ...Object.keys(ASSISTANT_REPORT_LABELS).flatMap(key=>['schedule.'+key+'.enabled','schedule.'+key+'.time']),
+  'schedule.monitor','schedule.nonTradingResearch','schedule.weekendSummary',
+  'quietHours.enabled','quietHours.start','quietHours.end','maxOrdinaryPerDay','cooldownMinutes'];
+const clone=value=>JSON.parse(JSON.stringify(value));
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const get=(value,path)=>path.split('.').reduce((item,key)=>item?.[key],value);
+function put(value,path,next){const keys=path.split('.'),last=keys.pop();keys.reduce((item,key)=>item[key],value)[last]=clone(next);}
+const rows=value=>Array.isArray(value)?value.filter(item=>item&&typeof item==='object'):[];
+const label=value=>typeof value==='string'&&value.trim()?value:'未知';
+const time=value=>typeof value==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+const object=value=>value&&typeof value==='object'&&!Array.isArray(value);
+
+// Do not invent defaults when an older backend omits the canonical contract.
+export function assistantPreferencesForUI(value){
+  if(!object(value)||value.schemaVersion!==1||!object(value.categories)||!object(value.schedule)||!object(value.quietHours))
+    throw Error('后台未返回完整投资助理设置，请核对后台版本后重新读取。');
+  const boolPaths=['enabled','includeLowConfidence',...Object.keys(ASSISTANT_CATEGORY_LABELS).map(key=>'categories.'+key),
+    ...Object.keys(ASSISTANT_REPORT_LABELS).map(key=>'schedule.'+key+'.enabled'),
+    'schedule.monitor','schedule.nonTradingResearch','schedule.weekendSummary','quietHours.enabled'];
+  if(boolPaths.some(path=>typeof get(value,path)!=='boolean')||
+    !Object.hasOwn(MODE_LABELS,value.mode)||!Object.hasOwn(HORIZONS,value.investmentHorizon)||!Object.hasOwn(PRIORITIES,value.minimumPriority)||
+    !Array.isArray(value.industries)||value.industries.length>100||
+    value.industries.some(item=>typeof item!=='string'||!item.trim()||item.length>80||/[\u0000-\u001f\u007f]/.test(item))||
+    new Set(value.industries).size!==value.industries.length||
+    !Number.isSafeInteger(value.maxOrdinaryPerDay)||value.maxOrdinaryPerDay<0||value.maxOrdinaryPerDay>200||
+    !Number.isSafeInteger(value.cooldownMinutes)||value.cooldownMinutes<0||value.cooldownMinutes>10080||
+    !time(value.quietHours.start)||!time(value.quietHours.end)||
+    Object.keys(ASSISTANT_REPORT_LABELS).some(key=>!time(value.schedule[key]?.time)))
+    throw Error('投资助理设置字段无效，草稿未保存。');
+  const result={schemaVersion:1,categories:{},schedule:Object.fromEntries(Object.keys(ASSISTANT_REPORT_LABELS).map(key=>[key,{}])),quietHours:{}};
+  for(const path of PATHS)put(result,path,get(value,path));
+  return result;
+}
+function config(data){
+  if(data?.ok!==true||!Number.isSafeInteger(data.revision)||data.revision<0||typeof data.writable!=='boolean')
+    throw Error('缺少服务端配置版本与写入权限，请重新读取。');
+  return {revision:data.revision,writable:data.writable,preferences:assistantPreferencesForUI(data.investmentAssistant)};
+}
+export function rebaseAssistantDraft(previous,draft,next){
+  const original=assistantPreferencesForUI(previous),edited=assistantPreferencesForUI(draft),latest=assistantPreferencesForUI(next);
+  const merged=clone(latest),conflicts=[];
+  for(const path of PATHS)if(!same(get(original,path),get(edited,path))){
+    if(!same(get(original,path),get(latest,path))&&!same(get(edited,path),get(latest,path)))conflicts.push(path);
+    put(merged,path,get(edited,path));
+  }
+  return {merged,conflicts};
+}
+export function createAssistantSettingsSession(initial,{read,write}){
+  let current=config(initial),receipt=null;
+  return {
+    current:()=>clone(current),
+    async save(draft){
+      const wanted=assistantPreferencesForUI(draft);
+      if(!current.writable)throw Error('当前实例只读，设置未保存。');
+      if(receipt&&!same(receipt.preferences,wanted))throw Error('已有写入回执待核对，请先同步最新版本；当前草稿保留。');
+      if(!receipt)receipt=config(await write({expectedRevision:current.revision,investmentAssistant:wanted}));
+      const verified=config(await read());
+      if(receipt.revision!==verified.revision||!same(wanted,receipt.preferences)||!same(wanted,verified.preferences))
+        throw Error('写入回执与最新配置不一致，请同步最新版本核对；当前草稿保留。');
+      current=verified;receipt=null;return clone(current);
+    },
+    async inspectLatest(draft){
+      const latest=config(await read());
+      return {latest,...rebaseAssistantDraft(current.preferences,draft,latest.preferences)};
+    },
+    adopt(latest){current={...latest,preferences:assistantPreferencesForUI(latest.preferences)};receipt=null;return clone(current);}
+  };
+}
+export function assistantSaveError(error){
+  if(error?.status===409||error?.statusCode===409)return '另一端已修改配置（409）。当前草稿保留，请同步最新版本并核对后再保存。';
+  return (error?.message||'保存未完成')+' 当前草稿保留，未自动重试。';
+}
+export function assistantIntegerDraft(value,title){
+  if(typeof value!=='string'||!value.trim()||!Number.isSafeInteger(Number(value)))
+    throw Error(title+'须填写整数；不设上限时需明确输入 0。');
+  return Number(value);
+}
+export function assistantStageLabel(status){
+  const labels={generated:'已生成','pending-review':'待审核',approved:'已通过当前审核',queued:'已入队',sending:'正在发送',
+    'gateway-accepted':'网关已接受（接收未确认）',failed:'发送失败',unknown:'发送结果未知',
+    expired:'已失效',revoked:'已撤销',blocked:'被拦截',deduplicated:'已有消息，未重复生成',
+    unavailable:'资料或审核不可用'};
+  return typeof status==='string'&&Object.hasOwn(labels,status)?labels[status]:'状态待核验';
+}
+export function assistantReasonLabel(reason){
+  const labels={'report-unavailable':'原始资料不足，暂不能生成报告','report-expired':'报告已超过有效时段',
+    'policy-denied':'未通过统一推送审核','policy-unavailable':'统一推送审核暂不可用',
+    'priority-preference-denied':'低于已保存的接收优先级','preference-denied':'不符合已保存的订阅范围',
+    'history-unavailable':'历史记录无法核验，暂停发送','existing-message':'已有同一事件记录，未重复发送',
+    'storage-unavailable':'记录保存未获确认，暂停发送','dispatch-recheck-blocked':'发送前复核未通过',
+    'restart-unconfirmed':'重启前的发送结果未确认，未自动补发','gateway-accepted':'飞书网关已接受，手机接收仍未确认',
+    'gateway-rejected':'网关拒绝本次发送','transport-unknown':'发送结果未知，未自动重复发送',
+    'dispatch-expired-before-send':'出队前已过期，未继续发送','dispatch-clock-unverified':'发送时钟无法核验',
+    'queued':'已写入队列记录','dispatch-persisted':'发送状态已保存','reviewed':'已完成本次审核'};
+  return Object.hasOwn(labels,reason)?labels[reason]:label(reason);
+}
+export function assistantReadinessSummary(view){
+  const state=view?.deliveryReadiness;
+  if(state?.schemaVersion!==1||state.scope!=='assistant-scheduled-reports')
+    return {state:'unknown',title:'摘要发送条件尚未核验',details:['请重新读取后台状态。设置保存成功不代表摘要已经可以发送。']};
+  const titles={unconfigured:'尚未启用投资助理摘要',disabled:'投资助理摘要已关闭',
+    blocked:'设置已启用，摘要暂不能发送','awaiting-report-review':'等待报告时段与逐条审核'};
+  const labels={RULES_UNAVAILABLE:'统一推送规则未能读取',ISOLATED_RULES_NOT_PRODUCTION:'当前只有隔离测试规则',
+    POLICY_PREREQUISITES_INCOMPLETE:'正式审核条件尚未完整接通',RULE_MODULE_MISSING:'缺少正式规则文件',
+    RULE_EVENT_EVIDENCE_ADAPTER_MISSING:'原始事实与审核输入尚未接通',
+    ORIGINAL_DELIVERY_REVIEW_MISSING:'原推送检查尚未接通',
+    FINAL_MESSAGE_REVIEWS_MISSING:'尚无绑定最终摘要的来源、策略及独立风险审核',
+    FINAL_MESSAGE_REVIEWS_UNVERIFIED:'最终摘要审核记录仍待核验',
+    APPROVED_TIMING_POLICY_MISSING:'尚无正式批准的消息有效期规则',
+    APPROVED_TIMING_POLICY_UNVERIFIED:'消息有效期批准记录仍待核验',
+    RULE_ACTIVE_RESERVATION_UNSUPPORTED:'当前规则尚不支持同一消息完成排队后的复核',
+    RULE_ACTIVE_RESERVATION_UNVERIFIED:'排队后复核合同仍待核验',
+    PRIVATE_AUTHORITY_UNAVAILABLE:'主实例、当前授权或私密通道尚未就绪',
+    TRADING_CALENDAR_UNAVAILABLE:'交易日历尚未核实',DELIVERY_HISTORY_UNAVAILABLE:'历史记录当前无法核验'};
+  const codes=Array.isArray(state.blockerCodes)?state.blockerCodes:[];
+  const details=[...new Set(codes.map(code=>labels[code]||'另有审核条件待核验'))];
+  if(state.legacyDigestSuppressed===true)details.push('已保存的助理设置接管普通摘要；原摘要不会自动恢复发送。');
+  if(!details.length)details.push('到时仍按原始资料、订阅范围和当前权限审核；通过后才可进入原发送队列。');
+  return {state:Object.hasOwn(titles,state.state)?state.state:'unknown',
+    title:titles[state.state]||'摘要发送条件尚未核验',details};
+}
+function originalEventChange(row,policy){
+  const scope=policy.deliveryScope,source=policy.sourcePolicy;
+  if(!Object.hasOwn(row,'policy')||!object(scope)||!object(source)||scope.schemaVersion!==1||source.schemaVersion!==1||
+    !Number.isSafeInteger(scope.eventVersion)||scope.eventVersion<1||!Object.hasOwn(EVENT_CHANGE_LABELS,scope.change)||
+    source.eventVersion!==scope.eventVersion||source.phase!==scope.change||
+    !/^[a-f0-9]{64}$/.test(row.eventId||'')||!/^[a-f0-9]{64}$/.test(row.messageId||'')||
+    policy.eventId!==row.eventId||source.eventId!==row.eventId||
+    policy.sourceMessageId!==row.messageId||source.messageId!==row.messageId)return {};
+  // These scalar fields describe the original record. Do not expose its owner
+  // or infer a predecessor message, complete history or receiving-device proof.
+  return {eventVersion:scope.eventVersion,eventChange:scope.change};
+}
+export function assistantEventChangeLabel(row){
+  return Object.hasOwn(EVENT_CHANGE_LABELS,row?.eventChange)&&Number.isSafeInteger(row.eventVersion)&&row.eventVersion>0
+    ?EVENT_CHANGE_LABELS[row.eventChange]+' · 版本 '+row.eventVersion:'未记录';
+}
+export function assistantHistoryRows(snapshot){
+  const seen=new Set(),result=[];
+  for(const row of [...rows(snapshot?.dispatch),...rows(snapshot?.history)]){
+    const key=JSON.stringify([row.eventId,row.messageId,row.sequence,row.status,row.at]);
+    if(seen.has(key))continue;seen.add(key);
+    // Durable records keep these fields under policy. Legacy top-level fields
+    // apply only when policy is absent, never to repair a missing/invalid value.
+    const policy=Object.hasOwn(row,'policy')?(object(row.policy)?row.policy:{}):row;
+    const priority=['P0','P1','P2','P3'].includes(policy.priority)?policy.priority:undefined;
+    const ruleVersion=typeof policy.ruleVersion==='string'&&policy.ruleVersion.length>0&&
+      policy.ruleVersion.length<=180&&!/[^a-zA-Z0-9_.:/-]/.test(policy.ruleVersion)?policy.ruleVersion:undefined;
+    result.push({eventId:typeof row.eventId==='string'&&/^[a-f0-9]{64}$/.test(row.eventId)?row.eventId:null,
+      messageId:typeof row.messageId==='string'&&/^[a-f0-9]{64}$/.test(row.messageId)?row.messageId:null,reportKey:row.reportKey,
+      sequence:row.sequence,at:row.at,status:row.status,reason:typeof row.reason==='string'?row.reason:null,
+      priority,ruleVersion,...originalEventChange(row,policy),receiverConfirmed:false});
+  }
+  return result.sort((a,b)=>(Number.isSafeInteger(b.at)?b.at:0)-(Number.isSafeInteger(a.at)?a.at:0)).slice(0,100);
+}
+
+export function renderInvestmentAssistant(ctx,ui){
+  const {el,action,empty,panel,metric,notice,field,input,select,toggle,table,date,privateView,request,asyncRegion,settingForm}=ui;
+  if(ctx.role!=='edit')return privateView();
+  const host=el('div',{class:'fy-stack fy-assistant','data-investment-assistant':'true'});
+  const labels={...ASSISTANT_CATEGORY_LABELS,...ASSISTANT_REPORT_LABELS};
+  const describePath=path=>labels[path.split('.')[1]]||({enabled:'助理推送开关',mode:'订阅模式',industries:'关注行业',
+    maxOrdinaryPerDay:'每日上限',cooldownMinutes:'冷却时间',investmentHorizon:'投资周期',includeLowConfidence:'低置信度线索',minimumPriority:'接收优先级'})[path]||path;
+  function readView(data){
+    if(data?.ok!==true||data.readOnly!==true||data.canTrade!==false||!Number.isSafeInteger(data.revision))
+      throw Error('后台未返回可核验的助理概览，请核对版本后重新读取。');
+    return data;
+  }
+  host.append(panel('投资助理推送中心','此页管理投资助理报告。持仓巡检、独立风险提醒和验证码继续沿用原任务与安全设置。',
+    el('div',{class:'fy-toolbar'},action('飞书通道与测试',()=>ctx.navigate('settings','channels')),
+      action('账户验证与找回',()=>ctx.navigate('settings','security')),action('设备授权',()=>ctx.navigate('settings','devices')),
+      action('全部投递追踪',()=>ctx.navigate('inbox','push')))));
+  host.append(asyncRegion(ctx,async()=>{
+    const [configuration,view]=await Promise.all([request(ctx,'/api/config'),request(ctx,'/api/investment-assistant')]);
+    return {configuration,view:readView(view)};
+  },({configuration,view},reload)=>{
+    const session=createAssistantSettingsSession(configuration,{read:()=>request(ctx,'/api/config'),
+      write:body=>request(ctx,'/api/config',{method:'POST',body})});
+    const initial=session.current(),controls=new Map(),controlLabels=new Map();
+    const current=initial.preferences,wrap=el('div',{class:'fy-stack'});
+    const version=notice('设置版本 '+initial.revision+' · 预览版本 '+view.revision+
+      (initial.revision!==view.revision?' · 读取期间版本变化，保存将再次检查冲突':''));
+    function control(path,node,title,kind='value'){
+      node.setAttribute('aria-label',title);controls.set(path,{node,kind});controlLabels.set(path,title);return node;
+    }
+    function checked(path,title){const item=toggle(path,title,get(current,path));control(path,item.querySelector('input'),title,'checked');return item;}
+    function item(path,title,type='text',attrs={},hint=''){
+      return field(title,control(path,input(path,get(current,path),type,attrs),title),hint);
+    }
+    const mode=control('mode',select('mode',Object.entries(MODE_LABELS),current.mode),'订阅模式');
+    const modeNote=notice(MODE_NOTES[current.mode]);
+    mode.addEventListener('change',()=>{modeNote.textContent=MODE_NOTES[mode.value]||'订阅模式待核对';});
+    const industries=control('industries',input('industries',current.industries.join('，'),'text',{maxlength:8099}),'关注行业','industries');
+    const group=(title,...children)=>el('section',{class:'fy-assistant-fields'},el('h4',{},title),el('div',{class:'fy-form-grid'},children));
+    const formControls=[
+      group('订阅范围',checked('enabled','启用投资助理推送'),field('订阅模式',mode),modeNote,
+        field('指定行业（行业模式使用）',industries,'使用逗号分隔；沿用系统已有行业名称。'),
+        field('投资周期',control('investmentHorizon',select('investmentHorizon',Object.entries(HORIZONS),current.investmentHorizon),'投资周期')),
+        checked('includeLowConfidence','允许汇总三级研究线索')),
+      group('消息类别',Object.entries(ASSISTANT_CATEGORY_LABELS).map(([key,title])=>checked('categories.'+key,title))),
+      group('定时报告 · 北京时间',Object.entries(ASSISTANT_REPORT_LABELS).map(([key,title])=>el('div',{class:'fy-assistant-time'},
+        checked('schedule.'+key+'.enabled',title),item('schedule.'+key+'.time',title+'时间','time',
+          {required:true,...(key==='auction'?{min:'09:25',max:'09:29'}:key==='premarket'?{max:'09:24'}:key==='close'?{min:'15:00'}:{})}))),
+        checked('schedule.monitor','盘中监控推送'),checked('schedule.nonTradingResearch','非交易日研究报告'),
+        checked('schedule.weekendSummary','周末研究总结偏好')),
+      group('频率与免打扰',field('接收优先级',control('minimumPriority',select('minimumPriority',Object.entries(PRIORITIES),current.minimumPriority),'接收优先级'),
+          '当前仅筛选五类助理摘要报告，按正式审核等级缩小接收范围，P0 始终包含。其他提醒继续沿用各自规则；独立风险提醒和验证码保留原安全设置。'),
+        item('maxOrdinaryPerDay','普通消息每日上限','number',{required:true,min:0,max:200,step:1},'0 表示不设普通消息数量上限，平台限流与正式审核仍生效。'),
+        item('cooldownMinutes','普通消息冷却（分钟）','number',{required:true,min:0,max:10080,step:1}),
+        checked('quietHours.enabled','启用免打扰'),item('quietHours.start','免打扰开始','time',{required:true}),
+        item('quietHours.end','免打扰结束','time',{required:true}))
+    ];
+    function draft(){
+      const value=clone(current);
+      for(const [path,{node,kind}] of controls){
+        const next=kind==='checked'?node.checked:kind==='industries'?node.value.split(/[,，、\n]+/).map(x=>x.trim()).filter(Boolean):
+          node.type==='number'?assistantIntegerDraft(node.value,controlLabels.get(path)):node.value;
+        put(value,path,next);
+      }
+      return assistantPreferencesForUI(value);
+    }
+    function fill(values,baseline){
+      for(const [path,{node,kind}] of controls){
+        const value=get(values,path),original=baseline&&get(baseline,path);
+        if(kind==='checked'){if(baseline)node.defaultChecked=original;node.checked=value;}
+        else {
+          const formatted=kind==='industries'?value.join('，'):String(value);
+          if(baseline){
+            const saved=kind==='industries'?original.join('，'):String(original);
+            if(node.tagName==='SELECT')for(const option of node.options)option.defaultSelected=option.value===saved;
+            else node.defaultValue=saved;
+          }
+          node.value=formatted;
+        }
+      }
+      modeNote.textContent=MODE_NOTES[values.mode];
+    }
+    let form;
+    form=settingForm(ctx,{title:'助理订阅设置',description:'设置保存在当前后台，电脑与手机共享。预览使用已保存的设置；下方草稿保存前不影响后台。',
+      controls:formControls,cancel:()=>{modeNote.textContent=MODE_NOTES[mode.value];},
+      confirmText:'保存本次助理订阅设置？正式推送仍需通过来源、风险、权限与统一规则审核。',
+      save:async()=>{
+        try{const saved=await session.save(draft());if(ctx.signal?.aborted)return '';
+          fill(saved.preferences,saved.preferences);ctx.notify('投资助理设置已保存并读回。','success');await reload();return '已保存并读回。';
+        }catch(error){throw Error(assistantSaveError(error));}
+      },
+      secondary:{label:'同步最新版本并保留草稿',run:async()=>{
+        try{
+          const inspected=await session.inspectLatest(draft());if(ctx.signal?.aborted)return '';
+          if(inspected.conflicts.length&&!window.confirm('另一端也修改了以下设置：'+inspected.conflicts.map(path=>controlLabels.get(path)||describePath(path)).join('、')+'。保留这些字段的当前草稿，并同步其他最新设置？此操作尚不保存。'))
+            return '已读取最新版本，未覆盖当前草稿。';
+          const latest=session.adopt(inspected.latest);fill(inspected.merged,latest.preferences);
+          form.dataset.dirty=String(!same(inspected.merged,latest.preferences));
+          version.textContent='设置版本 '+latest.revision+' · 预览版本 '+view.revision+'，预览仍使用上次读取的已保存设置';
+          return form.dataset.dirty==='true'?'已同步最新版本，当前草稿仍未保存。':'已同步最新版本，没有未保存的修改。';
+        }catch(error){throw Error(assistantSaveError(error));}
+      }}
+    });
+    const reset=action('恢复默认设置到草稿',()=>{
+      if(form.querySelector('fieldset').disabled)return;
+      try{
+        fill(assistantPreferencesForUI(view.defaults));
+        form.dispatchEvent(new Event('change',{bubbles:true}));
+      }catch(error){ctx.notify(error.message,'error');}
+    });
+    if(!initial.writable){
+      form.querySelector('fieldset').disabled=true;
+      for(const button of form.querySelectorAll('button'))button.disabled=true;
+      reset.disabled=true;version.textContent+=' · 当前实例只读';
+    }
+    wrap.append(version,form,el('div',{class:'fy-toolbar'},reset,action('放弃草稿并重新读取',()=>{
+      if(form.dataset.dirty==='true'&&!window.confirm('放弃当前未保存的草稿并重新读取后台设置？'))return;
+      reload();
+    })));
+    const readiness=assistantReadinessSummary(view);
+    wrap.append(el('section',{class:'fy-assistant-readiness','data-assistant-readiness':readiness.state,'aria-live':'polite'},
+      panel('摘要发送状态',readiness.title,readiness.details.map(text=>notice(text)))));
+    const ruleState=view.rules?.available===true?(view.rules.sourceKind==='isolated-fixture'?'测试合同（待正式验收）':'已加载，仍需逐条审核'):'正式规则未就绪';
+    const calendar=view.session?.calendarKnown===true?(view.session.openDay===true?'交易日':view.session.openDay===false?'非交易日研究':'日历待核验'):'日历待核验，暂停定时报告';
+    wrap.append(panel('审核与通道状态','网关接受不代表手机已经收到；页面读取不会发送测试消息。',
+      el('div',{class:'fy-metrics'},metric('统一推送规则',ruleState,view.rules?.ruleVersion||view.rules?.reason||'未返回规则版本'),
+        metric('私密通道',view.channel?.privateConfigured===true?'已配置':view.channel?.privateConfigured===false?'未配置':'未知'),
+        metric('网关连接',view.channel?.gatewayVerified===true?'接口记录已核验':'尚无核验记录'),
+        metric('手机实际接收',view.channel?.receiverConfirmed===true?'确认标记待凭证核验':'尚无设备接收证据')),
+      notice(calendar+' · '+(view.preview?.authorityReady===true?'当前实例可进入发送复核':'实例身份、授权或通道未就绪')),
+      notice('消息优先级由正式规则裁决；偏好不会降低原风险门槛。')));
+    const reports=rows(view.preview?.reports);
+    wrap.append(panel('实际消息预览','仅展示后台在当前报告时段按已保存设置生成并审核的内容；发送前仍会复核。',
+      reports.length?el('div',{class:'fy-stack'},reports.map(row=>el('article',{class:'fy-assistant-message'},
+        el('div',{class:'fy-item-head'},el('h3',{},ASSISTANT_REPORT_LABELS[row.reportKey]||'当前报告'),
+          el('span',{class:'fy-tag'},assistantStageLabel(row.status))),
+        notice([assistantReasonLabel(row.reason),Array.isArray(row.policy?.reasonCodes)?row.policy.reasonCodes.filter(code=>typeof code==='string').join('、'):'',
+          row.policy?.priority,row.policy?.ruleVersion].filter(Boolean).join(' · ')||'后台未提供审核说明'),
+        typeof row.text==='string'?el('pre',{class:'fy-assistant-text'},row.text):notice('当前没有获准展示的消息正文。'),
+        row.eventId&&el('small',{},'事件编号 '+row.eventId)))):empty('当前没有到时报告',view.preview?.reason||'仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。')));
+    const cards=rows(view.center?.cards);
+    wrap.append(panel('六中心资料观察','保留原始时点和缺失项；资料可见不等于形成参与建议或取得发送许可。',
+      cards.length?el('div',{class:'fy-assistant-center-grid'},cards.map(card=>el('details',{class:'fy-details'},
+        el('summary',{},ASSISTANT_CATEGORY_LABELS[card.id]||label(card.title),' · ',card.ready===true?'已有原始资料':'资料待核验'),
+        notice(card.mode==='dated-observation'?'历史观察，不能作为当前参与条件':card.mode==='current-observation'?'原时点观察':'状态待核验'),
+        typeof card.message?.text==='string'?el('pre',{class:'fy-assistant-text'},card.message.text):notice('暂无可核验摘要')))):empty('暂无中心资料')));
+    let history=assistantHistoryRows(view),historyRequest=0,nextHistoryCursor=null;
+    const historyBox=el('div'),historyPageNotice=notice('当前显示近期记录；可按下面的条件查询已保存区间。');
+    const historyFilter=select('assistant-history-status',[['','全部阶段'],...['generated','pending-review','approved','queued','sending','gateway-accepted','failed','unknown','expired','revoked','blocked','deduplicated','unavailable'].map(key=>[key,assistantStageLabel(key)])],'');
+    historyFilter.setAttribute('aria-label','查询推送阶段');
+    const historySearch=input('assistant-history-search','','search',{'aria-label':'查询消息或事件编号',placeholder:'查询消息或事件编号'});
+    const paintHistory=()=>{
+      const query=historySearch.value.trim(),filtered=history.filter(row=>(!historyFilter.value||row.status===historyFilter.value)&&
+        (!query||row.eventId?.includes(query)||row.messageId?.includes(query)));
+      historyBox.replaceChildren(table([['记录时点',row=>date(row.at)],['报告',row=>ASSISTANT_REPORT_LABELS[row.reportKey]||'报告待核对'],
+        ['阶段',row=>assistantStageLabel(row.status)],['优先级',row=>row.priority||'未知'],
+        ['原事件变更与版本',assistantEventChangeLabel],
+        ['说明与审核版本',row=>el('div',{},el('span',{},assistantReasonLabel(row.reason)),row.ruleVersion&&el('small',{},row.ruleVersion))],
+        ['消息与事件编号',row=>el('div',{},el('div',{},'消息：',row.messageId?el('code',{},row.messageId):'未记录'),
+          el('div',{},'事件：',row.eventId?el('code',{},row.eventId):'未记录'))]],filtered));
+    };
+    const historyQueryButton=action('查询已保存历史',()=>loadHistoryPage(''));
+    const historyNextButton=action('下一页',()=>loadHistoryPage(nextHistoryCursor));historyNextButton.disabled=true;
+    async function loadHistoryPage(cursor){
+      if(cursor===null)return;
+      const requestId=++historyRequest,q=historySearch.value.trim(),status=historyFilter.value;
+      if(q&&!/^[a-f0-9]{1,64}$/.test(q)){
+        nextHistoryCursor=null;historyNextButton.disabled=true;
+        historyPageNotice.textContent='消息或事件编号须为 1 至 64 位小写十六进制字符。';return;
+      }
+      const params=new URLSearchParams({limit:'100',q,status});if(cursor)params.set('cursor',cursor);
+      historyQueryButton.disabled=true;historyNextButton.disabled=true;historyPageNotice.textContent='正在核验已保存历史…';
+      try{
+        const page=await request(ctx,'/api/investment-assistant/history?'+params);
+        if(ctx.signal?.aborted||requestId!==historyRequest)return;
+        if(page?.ok!==true||page.readOnly!==true||page.canTrade!==false||page.schemaVersion!==1||
+          page.scope!=='assistant-scheduled-reports-v1'||page.wholeHistoryComplete!==false||
+          !Array.isArray(page.rows)||page.rows.length>100||!Number.isSafeInteger(page.matchedTransitions)||
+          !Number.isSafeInteger(page.offset)||page.offset<0||page.matchedTransitions<page.offset+page.rows.length||
+          page.query?.q!==q||page.query?.status!==status||
+          !(page.nextCursor===null||typeof page.nextCursor==='string'&&page.nextCursor.length<=1024))
+          throw Error('后台未返回可核验的历史页。');
+        history=assistantHistoryRows({history:page.rows});nextHistoryCursor=page.nextCursor;paintHistory();
+        historyPageNotice.textContent='已保存区间匹配 '+page.matchedTransitions+' 条状态记录；'+
+          (page.rows.length?'本页 '+(page.offset+1)+'—'+(page.offset+page.rows.length)+' 条。':'当前条件没有匹配。')+
+          ' 更早历史完整性仍未知。';
+      }catch(error){
+        if(ctx.signal?.aborted||requestId!==historyRequest)return;
+        nextHistoryCursor=null;
+        historyPageNotice.textContent=(error?.status===409||error?.statusCode===409?
+          '历史记录已更新，请重新查询第一页。':error?.message||'历史查询未完成。')+' 原列表保留，未自动重试。';
+      }finally{
+        if(!ctx.signal?.aborted&&requestId===historyRequest){historyQueryButton.disabled=false;historyNextButton.disabled=!nextHistoryCursor;}
+      }
+    }
+    function historyFilterChanged(){
+      historyRequest++;nextHistoryCursor=null;historyNextButton.disabled=true;historyQueryButton.disabled=false;
+      historyPageNotice.textContent='筛选条件已变更；当前只筛选已显示记录，点击“查询已保存历史”可查询完整已保存区间。';paintHistory();
+    }
+    historyFilter.addEventListener('change',historyFilterChanged);historySearch.addEventListener('input',historyFilterChanged);paintHistory();
+    const captured=view.historyCoverage,coverage=captured?.coverage;
+    const coverageNotice=captured?.status==='captured-range'&&captured.scope==='assistant-scheduled-reports-v1'&&
+      Number.isSafeInteger(coverage?.fromAt)&&coverage.fromAt>0&&Number.isSafeInteger(coverage?.throughAt)&&
+      coverage.throughAt>=coverage.fromAt&&coverage.priorHistory==='unknown'
+      ?'五类定时报告已记录区间：'+date(coverage.fromAt)+' 至 '+date(coverage.throughAt)+'；更早历史完整性未知。支持查询整个已保存区间，每页最多 100 条状态记录。'
+      :'历史覆盖区间尚未核验，当前仅显示已有近期记录；空列表不证明从未发送。';
+    wrap.append(panel('助理推送历史','按消息、事件编号和阶段查询已保存记录。发送结果未知时不据此认定送达，也不提供重复发送按钮。',
+      view.historyStatus==='unavailable'?notice('历史存储当前不可用，不能把未读到的记录当作从未发送。'):null,
+      notice(coverageNotice),
+      notice('更正、撤回与版本仅按原记录展示；未记录不代表原判断仍有效。'),
+      el('div',{class:'fy-toolbar'},historyFilter,historySearch,historyQueryButton,historyNextButton),historyPageNotice,historyBox,
+      el('div',{class:'fy-toolbar'},action('查看全部投递追踪',()=>ctx.navigate('inbox','push')),action('历史研究与结果跟踪',()=>ctx.navigate('lab','records')))));
+    return wrap;
+  }));
+  return host;
+}

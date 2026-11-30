@@ -1,0 +1,10 @@
+test_complete_original_revision_and_reproducible (test_complete_engineering_bundle.BundleTests.test_complete_original_revision_and_reproducible) ... ok
+test_detects_changed_snapshot_reference (test_complete_engineering_bundle.BundleTests.test_detects_changed_snapshot_reference) ... ok
+test_detects_tampered_content_and_missing_path (test_complete_engineering_bundle.BundleTests.test_detects_tampered_content_and_missing_path) ... ok
+test_rejects_nonexact_revision_and_output_inside_repo (test_complete_engineering_bundle.BundleTests.test_rejects_nonexact_revision_and_output_inside_repo) ... ok
+test_rejects_private_git_tracked_files (test_complete_engineering_bundle.BundleTests.test_rejects_private_git_tracked_files) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.191s
+
+OK

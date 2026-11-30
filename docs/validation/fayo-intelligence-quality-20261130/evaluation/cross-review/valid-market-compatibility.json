@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "scope": "deterministic numeric valid-input compatibility; not economic evidence",
+  "comparisons": 729,
+  "originalRevision": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+  "inputGrid": [
+    0,
+    50,
+    100
+  ],
+  "fields": [
+    "breadthScore",
+    "indexTrendScore",
+    "marketVolumeScore",
+    "riskScore",
+    "volatilityScore",
+    "sentimentScore"
+  ],
+  "checked": [
+    "original regime classification",
+    "attack score",
+    "defensive score",
+    "strategy family multipliers",
+    "legacy diagnostic inputs"
+  ],
+  "differences": 0
+}

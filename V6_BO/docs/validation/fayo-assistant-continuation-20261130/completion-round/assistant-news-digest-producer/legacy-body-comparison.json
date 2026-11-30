@@ -1,0 +1,27 @@
+{
+  "baseline": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+  "source": "actual original and new buildNewsDigest against the same original journal/classifier/account projection and fixed clock",
+  "cases": [
+    {
+      "name": "daily",
+      "beforeSha256": "e4f2950af28e40fa17c5d5fc66dd2b354ae18ec20844a2d479fc221c110bd727",
+      "afterSha256": "e4f2950af28e40fa17c5d5fc66dd2b354ae18ec20844a2d479fc221c110bd727",
+      "bytes": 1149,
+      "byteIdentical": true
+    },
+    {
+      "name": "weekend",
+      "beforeSha256": "85c19b1b5f86e142cc9f24738db70c07bb65b4f6daedb0a78ba5420f15e5f354",
+      "afterSha256": "85c19b1b5f86e142cc9f24738db70c07bb65b4f6daedb0a78ba5420f15e5f354",
+      "bytes": 1333,
+      "byteIdentical": true
+    },
+    {
+      "name": "holiday",
+      "beforeSha256": "a15efe0ffd732b974296b98035b6a78f7a40e399891e075da06ef39ecac7d554",
+      "afterSha256": "a15efe0ffd732b974296b98035b6a78f7a40e399891e075da06ef39ecac7d554",
+      "bytes": 1338,
+      "byteIdentical": true
+    }
+  ]
+}

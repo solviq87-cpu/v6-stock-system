@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "candidate": "6adb3736107c0121cd4eae46e4b8d21030bcf6f0",
+  "tree": "193a6f81291bb1c105dd36c2eb7ea016994db748",
+  "testedMerge": "bbe2bac5233d826553e388528757766ad69fecfc",
+  "base": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+  "mainCi": {
+    "runId": 46361867729,
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46361867729",
+    "conclusion": "success",
+    "jobId": 141658612985,
+    "jobs": [
+      {
+        "id": 141658612760,
+        "name": "cloud-records-backup-preflight",
+        "conclusion": "success"
+      },
+      {
+        "id": 141658612865,
+        "name": "cloud-records-real-login",
+        "conclusion": "success"
+      },
+      {
+        "id": 141658612912,
+        "name": "cloud-records-cas-client",
+        "conclusion": "success"
+      },
+      {
+        "id": 141658612964,
+        "name": "cloud-records-http-auth",
+        "conclusion": "success"
+      },
+      {
+        "id": 141658612980,
+        "name": "cloud-records-ledger-anchor-audit",
+        "conclusion": "success"
+      },
+      {
+        "id": 141658612985,
+        "name": "verify",
+        "conclusion": "success"
+      },
+      {
+        "id": 141658612989,
+        "name": "cloud-records-cas",
+        "conclusion": "success"
+      },
+      {
+        "id": 141658613032,
+        "name": "cloud-ledger-failclosed",
+        "conclusion": "success"
+      },
+      {
+        "id": 141658613034,
+        "name": "workbuddy-readonly-audit",
+        "conclusion": "success"
+      },
+      {
+        "id": 141658613037,
+        "name": "multi-source-data-lineage",
+        "conclusion": "success"
+      },
+      {
+        "id": 141658613054,
+        "name": "verify-web",
+        "conclusion": "success"
+      },
+      {
+        "id": 141658613066,
+        "name": "a-share-session-data-quality",
+        "conclusion": "success"
+      }
+    ],
+    "native": {
+      "tests": 9919,
+      "passed": 9919,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "nativeSummary": [
+      "2026-11-30T05:51:57.5619797Z # tests 9919",
+      "2026-11-30T05:51:57.5619930Z # pass 9919",
+      "2026-11-30T05:51:57.5619987Z # fail 0",
+      "2026-11-30T05:51:57.5620056Z # cancelled 0",
+      "2026-11-30T05:51:57.5620121Z # skipped 0",
+      "2026-11-30T05:51:57.5620266Z # duration_ms 249520.598459"
+    ],
+    "sourceTreeAudit": "2026-11-30T05:48:30.2142657Z # {\"revision\":\"bbe2bac5233d826553e388528757766ad69fecfc\",\"tree\":\"193a6f81291bb1c105dd36c2eb7ea016994db748\",\"tracked\":5190,\"scanned\":2810,\"exactDuplicateGroups\":0,\"sameNameGroups\":221,\"directTestTargets\":707,\"reviewCandidates\":507,\"usageReview\":{\"entry-or-resource-candidate\":17,\"path-mention\":144,\"possible-reference\":61,\"unresolved\":15,\"unresolved-legacy-utility\":270},\"incomplete\":[],\"npm\":[{\"path\":\"V6_BO/package.json\",\"status\":\"lock-metadata-consistent\",\"locked\":2,\"invalidIntegrity\":[],\"weakIntegrity\":[],\"missingLicense\":[]},{\"path\":\"V6_WEB/package.json\",\"status\":\"lock-metadata-consistent\",\"locked\":75,\"invalidIntegrity\":[],\"weakIntegrity\":[],\"missingLicense\":[]},{\"path\":\"ashare-strategy-lab/package.json\",\"status\":\"no-external-declarations\",\"locked\":0,\"invalidIntegrity\":[],\"weakIntegrity\":[],\"missingLicense\":[]},{\"path\":\"package.json\",\"status\":\"no-external-declarations\",\"locked\":0,\"invalidIntegrity\":[],\"weakIntegrity\":[],\"missingLicense\":[]}],\"python\":[{\"path\":\"V6_BO/requirements-research-sources.txt\",\"declarations\":3},{\"path\":\"V6_BO/requirements-six-photo-sources.txt\",\"declarations\":4},{\"path\":\"V6_BO/tools/requirements-models-optional.txt\",\"declarations\":3},{\"path\":\"V6_BO/tools/requirements-models.txt\",\"declarations\":1},{\"path\":\"streamlit_readonly/requirements.txt\",\"declarations\":9}],\"modelCandidates\":0}"
+  },
+  "workflowRuns": [
+    {
+      "id": 46361867556,
+      "name": "V6 PR Commit Coverage",
+      "event": "pull_request",
+      "conclusion": "success",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46361867556"
+    },
+    {
+      "id": 46361867729,
+      "name": "V6 CI",
+      "event": "pull_request",
+      "conclusion": "success",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46361867729"
+    },
+    {
+      "id": 46361867718,
+      "name": "V6 UI Browser Geometry",
+      "event": "pull_request",
+      "conclusion": "failure",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46361867718"
+    },
+    {
+      "id": 46361861148,
+      "name": "V6 Per-Commit Smoke",
+      "event": "push",
+      "conclusion": "success",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46361861148"
+    },
+    {
+      "id": 46361861123,
+      "name": "V6 CI",
+      "event": "push",
+      "conclusion": "success",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46361861123"
+    },
+    {
+      "id": 46361861127,
+      "name": "V6 UI Browser Geometry",
+      "event": "push",
+      "conclusion": "failure",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46361861127"
+    }
+  ],
+  "browser": {
+    "status": "failed-at-kline-manual-freeze-form",
+    "settings": {
+      "status": "passed",
+      "widths": [
+        1440,
+        390
+      ]
+    },
+    "assistant": {
+      "status": "passed",
+      "widths": [
+        1440,
+        390
+      ]
+    },
+    "kline": {
+      "status": "failed",
+      "script": "V6_BO/scripts/fayo-kline-learning-browser-check.js",
+      "line": 185,
+      "operation": "manualForm.locator('[name=shares]').fill('200')",
+      "timeoutMs": 30000
+    },
+    "evidence": "candidate2-browser.json"
+  },
+  "scope": "This is an exact historical candidate receipt. Subsequent clock-fixture changes require their own full workflow results; no production deployment or real external delivery is certified."
+}

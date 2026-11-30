@@ -1,0 +1,97 @@
+{
+  "checkedAt": "2026-11-30T08:37:56.873921+00:00",
+  "worktree": "/workspace/scratch/0b55d9319a70/sector-observation-worktree",
+  "baselineSourceFingerprint": "8e4a506d0a1b3c2002cab0ea6de400cf1e941b194a69a902ec5c5097999a86d8",
+  "baselineVerifiedFiles": 3573,
+  "baselineMatches": 3573,
+  "ownedFiles": [
+    "V6_BO/server.js",
+    "V6_BO/src/server/assistant-sector-observation-producer.js",
+    "V6_BO/tests/assistant-sector-producer.test.js"
+  ],
+  "sourceHashes": {
+    "V6_BO/server.js": "94a7ddc50f279e45a7a863629ba2d860a04fd70bfbe528b804b307fb8761f2c6",
+    "V6_BO/src/server/assistant-sector-observation-producer.js": "1ca09e241a4efd13006f1338ca1bc51965de452fa4cfc050e91be6f8c9ed8908",
+    "V6_BO/tests/assistant-sector-producer.test.js": "8f7c9b90e6a1968cd679d26c470203535ff51045454981ff0aac6a28dc0006c2"
+  },
+  "patchSha256": "bf38e05b54311a50e94a0fad78c65f08d5e3acb2ab48a74cd829008e74e4a67a",
+  "baselineFilesChanged": [
+    "V6_BO/server.js"
+  ],
+  "newRuntimeAndTestFiles": [
+    "V6_BO/src/server/assistant-sector-observation-producer.js",
+    "V6_BO/tests/assistant-sector-producer.test.js"
+  ],
+  "results": {
+    "before.tap": {
+      "tests": 13,
+      "pass": 5,
+      "fail": 8,
+      "skipped": 0
+    },
+    "after-first.tap": {
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0
+    },
+    "related-first.tap": {
+      "tests": 62,
+      "pass": 62,
+      "fail": 0,
+      "skipped": 0
+    },
+    "dedupe-before.tap": {
+      "tests": 3,
+      "pass": 0,
+      "fail": 3,
+      "skipped": 0
+    },
+    "related-final.tap": {
+      "tests": 65,
+      "pass": 65,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "newTests": 16,
+  "existingRelatedTests": 49,
+  "finalCommand": "node --test --test-reporter=tap tests/assistant-sector-producer.test.js tests/assistant-stock-producer.test.js tests/recommendation-evidence-review.test.js",
+  "newDedupeCasesBeforeCommand": "FAYO_SECTOR_SERVER_SOURCE=/workspace/scratch/0b55d9319a70/validation/assistant-sector-producer/server-before.js node --test --test-reporter=tap --test-name-pattern='restarted sentinel|sector dedupe only' tests/assistant-sector-producer.test.js",
+  "syntaxChecks": [
+    "V6_BO/server.js",
+    "V6_BO/src/server/assistant-sector-observation-producer.js",
+    "V6_BO/tests/assistant-sector-producer.test.js"
+  ],
+  "rootGitApplyCheck": "passed-read-only-not-applied",
+  "worktreeReversePatchCheck": "passed",
+  "independentReview": {
+    "baselineRestartFinding": "reviewer-restart-before.json",
+    "findingPreexistedBaseline": true,
+    "otherNewGuardReview": "no-confirmed-new-defect-reported",
+    "finalDedupeFixValidatedByAuthor": true,
+    "independentFinalFixRerun": false
+  },
+  "diagnosticLogsNotAcceptance": [
+    "dedupe-before-initial-clock-mismatch.tap",
+    "related-dedupe-clock-mismatch.tap"
+  ],
+  "rootRuntimeEdited": false,
+  "realGateway": false,
+  "httpTestsRun": false,
+  "browserRun": false,
+  "fullSuiteRun": false,
+  "committed": false,
+  "appliedToRoot": false,
+  "sourceApprovalCreated": false,
+  "approvedTtlCreated": false,
+  "h01Bypassed": false,
+  "limitations": [
+    "Only the no-picks sectorSurgeSentinel subscription/fact branch; with-picks remains the original stock path.",
+    "The original local ten-minute first-seen window is not an approved source/news/report TTL.",
+    "Provider source/date checks and immutable in-process references are not independent source review or exchange-certified sealing times.",
+    "The original daily in-memory fired marker remains consumed once its original trigger fires; this layer does not invent retries or clear unknown reservations.",
+    "Original pushedToday date/accepted/unknown semantics and original historical records remain unchanged; only this producer title matcher accepts both exact sector headlines.",
+    "No runtime root integration or complete producer migration is claimed."
+  ]
+}

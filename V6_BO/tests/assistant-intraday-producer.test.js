@@ -1,0 +1,201 @@
+'use strict';
+
+// Execute the original server producer/buffer/render functions. Only the
+// original source/config readers, timer and final I/O boundary are isolated.
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto');
+const {createRequire}=require('node:module');
+const serverFile=require.resolve('../server.js'),source=fs.readFileSync(serverFile,'utf8');
+const {readAssistantPreferences}=require('../src/core/investment-assistant-preferences');
+const NOW=Date.parse('2026-11-30T10:00:00+08:00');
+const clean=value=>JSON.parse(JSON.stringify(value));
+function fn(name){const a=source.indexOf('function '+name+'('),b=source.indexOf('\n}\n',a)+2;
+  assert.ok(a>=0&&b>a,name);return source.slice(a,b);}
+function configuration(patch={}){
+  const base=readAssistantPreferences({enabled:true});
+  return {...base,...patch,categories:{...base.categories,...patch.categories},schedule:{...base.schedule,...patch.schedule}};
+}
+function row(code='000001',patch={}){return {code,name:'原股票'+code,type:'趋势票',price:10,pct:1,
+  ts:NOW,quoteAt:NOW-1000,receivedAt:NOW,quoteSource:'original-provider',mode:'public-live-unverified',
+  canNotify:true,amount:1e8,volume:10000,signalId:crypto.createHash('sha256').update(code).digest('hex'),
+  strategyVersion:'original-signal-v3',sector:'银行',prob:60,riseProb:60,logic:'原触发条件',...patch};}
+function harness(saved){
+  let at=NOW,watch=[{code:'000001'}],holdings=[{code:'000001'}],readFailure=false;
+  const jobs=[],logs=[],released=[],timers=[],traceLinks=[];
+  class Clock extends Date{constructor(...args){super(...(args.length?args:[at]));}static now(){return at;}}
+  const originalRequire=createRequire(serverFile);
+  const c=vm.createContext({Date:Clock,Buffer,structuredClone,console:{log(){},warn(){},error(){}},
+    S:{config:saved===undefined?{}:{investmentAssistant:clean(saved)}},HD:{raw:{items:holdings}},
+    fastStockWatch:{read:()=>{if(readFailure)throw Error('unavailable original watch');return watch;}},
+    userConfigStore:{verify(){if(readFailure)throw Error('unavailable original config');return 4;}},
+    require(name){
+      if(name==='./src/core/runtime-trace')return {associate:value=>value,contextOf:value=>({original:value.code||'part'}),
+        detached:run=>run(),withLinks:(links,run)=>{traceLinks.push(links);return run();},sync:(_name,run)=>run({mark(){}})};
+      return originalRequire(name);
+    },
+    setTimeout(run,wait){const timer={run,wait};timers.push(timer);return timer;},clearTimeout(){},
+    govReleaseAll:values=>{released.push(...clean(values));return values.length;},modDayRelease:value=>released.push(value),
+    pushLog:(...args)=>logs.push(clean(args)),
+    pushAll:(text,force,options)=>{jobs.push({text,force,options});return true;},
+    probDef:key=>key,fuseLine:()=>'',stopRefNote:()=>'',
+    reviewSnapshotFields:input=>({quoteAt:input.quoteAt,receivedAt:input.receivedAt,quoteSource:input.quoteSource,
+      mode:input.mode,canNotify:input.canNotify,amount:input.amount,volume:input.volume})});
+  for(const name of ['freezeRecommendationRows','freezeNewsRecommendationRows','recommendationSendOptions','buildAlertsReport'])
+    vm.runInContext(fn(name),c);
+  const start=source.indexOf('const INTRADAY = '),end=source.indexOf('\nfunction buildAlertsReport(',start);
+  assert.ok(start>=0&&end>start);vm.runInContext(source.slice(start,end),c);
+  const api=vm.runInContext('({enqueueIntraday,enqueueIntradayMsg,flushIntraday,state:INTRADAY})',c);
+  return {...api,c,jobs,logs,released,timers,traceLinks,
+    at(value){at=value;},save(value){c.S.config.investmentAssistant=clean(value);},removeSettings(){delete c.S.config.investmentAssistant;},
+    watch(value){watch=value;},holdings(value){holdings=value;c.HD.raw.items=value;},failReads(){readFailure=true;},
+    part(rows,text){return c.recommendationSendOptions(rows,{intradaySourceRows:rows,undo:rows.map(r=>({code:r.code,type:'pool'})),modDay:['pool']});}};
+}
+
+test('actual P03 preserves an unconfigured legacy user and original private renderer',()=>{
+  const h=harness();h.enqueueIntraday([row()]);h.flushIntraday();
+  assert.equal(h.jobs.length,1);assert.equal(h.jobs[0].options.private,true);
+  assert.match(h.jobs[0].text,/原股票000001\(000001\).*现价10/);
+  assert.equal(h.traceLinks.length,1);assert.equal(h.jobs[0].options.assistantAdmission,undefined);
+  assert.equal(h.jobs[0].options.priority,undefined);
+});
+
+for(const [name,patch] of [['disabled',{enabled:false}],['monitor off',{schedule:{monitor:false}}],['stock category off',{categories:{stock:false}}]])
+test('actual P03 obeys explicitly saved '+name+' on both entry points',()=>{
+  const h=harness(configuration(patch)),r=row();
+  h.enqueueIntraday([r]);h.enqueueIntradayMsg('原预拼股票段 000001',h.part([r]));h.flushIntraday();
+  assert.equal(h.jobs.length,0);assert.equal(h.state.buf.size,0);assert.equal(h.state.parts.length,0);
+  assert.equal(h.timers.length,0,'filtered content must not arm an empty timer');
+  assert.deepEqual(h.released,[{code:'000001',type:'pool'},'pool']);
+});
+
+test('actual P03 filters saved watch scope before ranking and the original four-item cap',()=>{
+  const h=harness(configuration({mode:'watchlist-only'}));
+  h.watch(['000001','000002','000003','000004','000005'].map(code=>({code})));
+  const rows=[row('600001',{prob:100}),row('600002',{prob:99}),row('600003',{prob:98}),row('600004',{prob:97}),
+    ...['000001','000002','000003','000004','000005'].map((code,i)=>row(code,{prob:50-i}))];
+  h.enqueueIntraday(rows);h.flushIntraday();
+  assert.equal(h.jobs.length,1);
+  assert.deepEqual(clean(h.jobs[0].options.signalRefs.map(r=>r.code)),['000001','000002','000003','000004']);
+  assert.doesNotMatch(h.jobs[0].text,/600001|600002|600003|600004|000005/);
+});
+
+test('actual P03 holdings scope uses the current original holdings reader',()=>{
+  const h=harness(configuration({mode:'holdings-only'}));h.holdings([{code:'000002'}]);
+  h.enqueueIntraday([row('000001'),row('000002')]);h.flushIntraday();
+  assert.deepEqual(clean(h.jobs[0].options.signalRefs.map(r=>r.code)),['000002']);
+});
+
+test('actual P03 industry scope refuses missing and mixed original industry membership',()=>{
+  const h=harness(configuration({mode:'industries-only',industries:['银行']}));
+  h.enqueueIntraday([row('000001'),row('000002',{sector:'',sectors:[]}),row('000003',{sector:'银行',sectors:['煤炭']})]);
+  h.flushIntraday();assert.deepEqual(clean(h.jobs[0].options.signalRefs.map(r=>r.code)),['000001']);
+});
+
+for(const mode of ['important-opportunities','risk-only','market-summary','ai-research'])
+test('actual P03 does not manufacture a different kind or approved opportunity for '+mode,()=>{
+  const h=harness(configuration({mode}));
+  h.enqueueIntraday([row('000001',{prob:100,score:100,opportunityLevel:1,approved:true,priority:'P0'})]);h.flushIntraday();
+  assert.equal(h.jobs.length,0);
+});
+
+test('actual P03 freezes the original row before buffering and retains unknown source fields',()=>{
+  const h=harness(configuration()),r=row(),unknown=row('000002',{signalId:null,ts:undefined,quoteAt:null,strategyVersion:null});
+  h.enqueueIntraday([r,unknown]);
+  r.code='600999';r.price=999;r.quoteAt=NOW+5000;r.strategyVersion='substituted';r.logic='changed after enqueue';
+  h.flushIntraday();const job=h.jobs[0];
+  assert.match(job.text,/原股票000001\(000001\).*现价10/);assert.doesNotMatch(job.text,/600999|999|changed after enqueue/);
+  assert.equal(job.options.recommendationRows[0].quoteAt,NOW-1000);
+  const source=job.options.intradayProducer.sources.find(r=>r.code==='000001');
+  assert.equal(source.signalId,crypto.createHash('sha256').update('000001').digest('hex'));
+  assert.equal(source.triggerAt,NOW);assert.equal(source.quoteAt,NOW-1000);assert.equal(source.strategyVersion,'original-signal-v3');
+  const missing=job.options.intradayProducer.sources.find(r=>r.code==='000002');
+  for(const key of ['signalId','triggerAt','quoteAt','strategyVersion'])assert.equal(missing[key],null,key);
+  assert.deepEqual(clean(missing.missing),['signalId','triggerAt','quoteAt','strategyVersion']);
+  assert.equal(job.options.intradayProducer.ruleApproval,'not-evaluated');
+  assert.equal(job.options.intradayProducer.textHash,crypto.createHash('sha256').update(job.text).digest('hex'));
+});
+
+test('actual P03 rejects a whole pre-rendered mixed-scope part and releases its original handles',()=>{
+  const h=harness(configuration({mode:'watchlist-only'})),rows=[row(),row('000002')];
+  h.enqueueIntradayMsg('原正文 000001 与 000002，不可剪接',h.part(rows));h.flushIntraday();
+  assert.equal(h.jobs.length,0);
+  assert.deepEqual(h.released,[{code:'000001',type:'pool'},{code:'000002',type:'pool'},'pool']);
+});
+
+test('actual P03 freezes queued pre-rendered source rows and composes an existing dispatch guard',()=>{
+  const h=harness(configuration({mode:'watchlist-only'})),r=row(),opt=h.part([r]);
+  let originalCurrent=true;opt.beforeSend=()=>({ok:originalCurrent,why:'original-plan-revoked'});
+  h.state.lastSent=NOW;h.enqueueIntradayMsg('原预拼正文 000001',opt);
+  r.code='600999';opt.recommendationRows[0]={code:'600999'};opt.undo.length=0;
+  h.flushIntraday();assert.equal(h.jobs.length,1);const job=h.jobs[0];
+  assert.equal(job.options.recommendationRows[0].code,'000001');
+  assert.equal(typeof job.options.beforeSend,'function');assert.equal(job.options.beforeSend().ok,true);
+  originalCurrent=false;assert.equal(job.options.beforeSend().ok,false);
+});
+
+for(const change of ['settings','watch','settings-removed','reader-failure'])
+test('actual P03 rechecks '+change+' after aggregation and before the original transport',()=>{
+  const h=harness(configuration({mode:'watchlist-only'}));h.enqueueIntraday([row()]);h.flushIntraday();
+  assert.equal(h.jobs.length,1);const job=h.jobs[0];assert.equal(typeof job.options.beforeSend,'function');
+  assert.equal(job.options.beforeSend().ok,true);
+  if(change==='settings')h.save(configuration({schedule:{monitor:false}}));
+  if(change==='watch')h.watch([]);
+  if(change==='settings-removed')h.removeSettings();
+  if(change==='reader-failure')h.failReads();
+  assert.equal(job.options.beforeSend().ok,false);
+  assert.deepEqual(h.released,[],'the original transport owns queued reservation settlement');
+});
+
+test('actual P03 rechecks saved settings before flush without manufacturing an empty send',()=>{
+  const h=harness(configuration()),r=row();h.enqueueIntraday([r]);h.save(configuration({enabled:false}));h.flushIntraday();
+  assert.equal(h.jobs.length,0);assert.equal(h.state.lastSent,0);
+});
+
+test('actual P03 does not downgrade a managed buffered event when saved settings disappear',()=>{
+  const h=harness(configuration());h.enqueueIntraday([row()]);h.removeSettings();h.flushIntraday();
+  assert.equal(h.jobs.length,0);
+});
+
+test('actual P03 higher-score replacement retains the original reservation without releasing its duplicate handle',()=>{
+  const h=harness(configuration()),first=row(),second=row('000001',{prob:90});
+  const handle={undo:[{code:'000001',type:'trendsig'}],modDay:['trendsig']};
+  h.enqueueIntraday([first],new Map([[first,handle]]));h.enqueueIntraday([second]);h.flushIntraday();
+  assert.equal(h.jobs.length,1);assert.deepEqual(h.released,[]);
+  assert.deepEqual(clean(h.jobs[0].options.undo),handle.undo);
+});
+
+test('actual P03 stronger replacement with its own handles cannot drop the managed buffer binding',()=>{
+  const h=harness(configuration()),first=row('000001',{prob:60}),second=row('000001',{prob:90});
+  const handles=()=>({undo:[{code:'000001',type:'trendsig'}],modDay:['trendsig']});
+  h.enqueueIntraday([first],new Map([[first,handles()]]));h.removeSettings();
+  h.enqueueIntraday([second],new Map([[second,handles()]]));h.flushIntraday();
+  assert.equal(h.jobs.length,0,'a replacement keeps the original saved-subscription requirement even with its own reservation');
+  assert.equal(h.state.lastSent,0);
+  assert.deepEqual(h.released,[{code:'000001',type:'trendsig'},'trendsig']);
+  assert.ok(h.logs.some(log=>log[2]?.note==='saved-settings-removed'));
+});
+
+test('actual P03 invalid explicit trigger time cannot be repaired with another original alias',()=>{
+  const h=harness(configuration());h.enqueueIntraday([row('000001',{triggerAt:null})]);h.flushIntraday();
+  assert.equal(h.jobs[0].options.intradayProducer.sources[0].triggerAt,null);
+});
+
+test('actual P03 renders a selected original repeat-flow signal in the same message as its source reference',()=>{
+  const h=harness(configuration()),r=row('000001',{type:'🔁 持续大单流入',pushNo:2,strong:true,
+    logic:'今日第2次原持续流入',riseProb:72});
+  h.enqueueIntraday([r]);h.flushIntraday();assert.equal(h.jobs.length,1);
+  assert.equal(h.jobs[0].options.signalRefs[0].type,r.type);
+  assert.match(h.jobs[0].text,/【大单流入】/);assert.match(h.jobs[0].text,/原股票000001\(000001\)/);
+  assert.match(h.jobs[0].text,/今日第2次原持续流入/);
+});
+
+test('actual P03 only passes original reservation handles for included signals and releases omitted ones',()=>{
+  const h=harness(configuration({mode:'watchlist-only'})),kept=row(),dropped=row('000002');
+  const reservations=new Map([[kept,{undo:[{code:'000001',type:'trendsig'}],modDay:['trendsig']}],
+    [dropped,{undo:[{code:'000002',type:'trendsig'}],modDay:['trendsig']}]]);
+  h.enqueueIntraday([kept,dropped],reservations);h.flushIntraday();
+  assert.deepEqual(h.released,[{code:'000002',type:'trendsig'},'trendsig']);
+  assert.deepEqual(clean(h.jobs[0].options.undo),[{code:'000001',type:'trendsig'}]);
+  assert.deepEqual(clean(h.jobs[0].options.modDay),['trendsig']);
+  assert.equal(h.jobs[0].options.onReceipt,undefined,'no second callback may release unknown in-flight results');
+});

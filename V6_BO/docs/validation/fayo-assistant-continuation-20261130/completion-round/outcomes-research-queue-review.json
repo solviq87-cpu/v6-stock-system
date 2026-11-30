@@ -1,0 +1,88 @@
+{
+  "checkedAt": "2026-11-30T09:20:22.806Z",
+  "root": "/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO",
+  "kind": "independent actual server generator + strict reader + real pushAll + original private queue; isolated gateway and files",
+  "files": [
+    {
+      "file": "server.js",
+      "sha256": "d1db9987ea248a733621d66fa6327dcccbfae8477bd2147e950927fc381a339b"
+    },
+    {
+      "file": "scripts/pushed-outcome-review.js",
+      "sha256": "23976b9230c3ce502702ed5a21b23600eaafe59fe24da2d0194aec95389d373b"
+    },
+    {
+      "file": "src/server/assistant-research-producer.js",
+      "sha256": "40ef1687415de626736a222c9109f9b020272dbc9a94e07d922f9f7dce2c2a1e"
+    }
+  ],
+  "relevantServerSectionSha256": "3b090bdffc8fa6ec46057ce6083d463e6bd38695364f3c2e7e61d46bdde7622d",
+  "tests": 6,
+  "pass": 6,
+  "results": [
+    {
+      "case": "disabled-still-generates-then-enable-original-private-queue",
+      "ok": true,
+      "generatedSamples": 1,
+      "gatewayCalls": 1,
+      "ordinaryQuota": 0,
+      "rewrite": false
+    },
+    {
+      "case": "writer-lock-after-admission-blocks-real-private-queue",
+      "ok": true,
+      "gatewayCalls": 0,
+      "writerLockPreserved": true,
+      "dailyReservationRetained": true
+    },
+    {
+      "case": "zero-accepted-samples-preserve-no-file-then-real-receipt-recovers",
+      "ok": true,
+      "gatewayCalls": 1,
+      "originalReceiptPreserved": true
+    },
+    {
+      "case": "unknown-original-gateway-result-is-not-retried-or-released",
+      "ok": true,
+      "gatewayCalls": 1,
+      "queueRetries": 0
+    },
+    {
+      "case": "learn-original-producer-reaches-original-private-queue",
+      "ok": true,
+      "gatewayCalls": 1,
+      "ordinaryQuota": 0
+    },
+    {
+      "case": "missed-original-producer-reaches-original-private-queue",
+      "ok": true,
+      "gatewayCalls": 1,
+      "ordinaryQuota": 0
+    }
+  ],
+  "realMessagesSent": false,
+  "readOnlyConclusion": "No confirmed defect in the inspected strict writer/reader and P08 integration. The six probes execute the original server functions and original private queue with isolated files/gateway. This is not full-regression or production evidence.",
+  "preservedReadOnlyChecks": [
+    "The existing exclusive wx lock, fsync+atomic rename and prior canonical-sample merge remain in the sole writer.",
+    "Zero accepted or zero mature samples throw before publishing; unchanged failures are memoized; source-file identity/size/nanosecond timestamps and original future-receipt instants permit a later original tick to retry.",
+    "The reader keeps the 32 MiB limit, symlink/file-identity checks, writer-lock checks and descriptor-close rejection. It recomputes summaries from strict samples and leaves complete coverage/receiver/read/strategy performance unknown.",
+    "Saved notification preferences are read after the original archive generation; original timer, source receipt and daily reservation behavior remain."
+  ],
+  "remainingOrdinaryGaps": [
+    {
+      "producer": "P02 wash branch only",
+      "entry": "V6_BO/server.js scanWashDistributeAlerts",
+      "confirmed": "The wash branch still calls pushAll with only private:true. It supplies no structured recommendation/news rows or assistant guard, so the common stock gate does not apply. The scheduled original caller and this function do not consume investmentAssistant.",
+      "existingEvidence": "heldCodes, original dated-observation review over the exact K-line snapshot, original washVsDistribute verdict, daily code/verdict marker.",
+      "boundary": "The adjacent distribute branch is explicitly a risk warning; do not blindly disable it with ordinary notification settings. No runtime probe or edit for this path was performed."
+    },
+    {
+      "producer": "P28 daily WebPush review only",
+      "entry": "server.js notifyResearch -> src/research/shortline-notice-scheduler.js -> src/research/shortline/store.mjs runBookNotices -> src/research/shortline/web-notices.mjs tickWebNotices",
+      "confirmed": "The production scheduler passes market session, researchPrimary and worker; researchPrimary reads only pushRole. The worker reads book dailyReviewTime/mutedAlertTypes and subscription/device state, with no saved global investmentAssistant preference bridge.",
+      "existingEvidence": "Original private book, lease/current-file identity, durable notice/device archive and pending-token gateway chain.",
+      "boundary": "makeNotices also emits factor-risk alerts; the daily review preference bridge must not suppress independent risk notices or erase their records. Explicit book subscriptions remain an independent required permission. No real WebPush or private book was accessed."
+    }
+  ],
+  "notFullMigration": "P14/P15 empty summaries and P17 are being handled by sibling agents. Explicit user-note/test actions, security/OTP, holding-risk and material operations notifications were not reclassified as ordinary. Original 99-call inventory remains a historical map, not migration evidence."
+}

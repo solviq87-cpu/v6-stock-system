@@ -1,0 +1,280 @@
+TAP version 13
+# Subtest: a category selection removes only its original report entries and source identities
+not ok 1 - a category selection removes only its original report entries and source identities
+  ---
+  duration_ms: 12.06068
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-report-preferences.test.js:19:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /银行：原涨跌幅|煤炭：原涨跌幅/. Input:
+    
+    '绯曜 FAYO · 市场 · 盘前计划\n' +
+      '结论：盘前计划 · 2026-11-30。按原始日期整理观察资料，当前参与条件等待重新核实。\n' +
+      '依据：原市场研究判断：原市场观察（2026-11-30 08:49:59 北京时间）\n' +
+      '银行：原涨跌幅 1%（2026-11-30 08:49:59 北京时间）；资金净流入未知\n' +
+      '煤炭：原涨跌幅 2%（2026-11-30 08:49:59 北京时间）；资金净流入未知\n' +
+      '已发布新闻：原甲公司公告（2026-11-30 08:49:00 北京时间）\n' +
+      '已发布新闻：原乙公司公告（2026-11-30 08:49:00 北京时间）\n' +
+      '条件：以原策略条件和独立风险裁决为准；缺少证据时保持观察。\n' +
+      '风险：旧报价及非连续竞价资料不能形成当前参与建议。\n' +
+      '未成熟样本不计算胜率，新闻分类不构成已核实的价格影响。\n' +
+      '信息不构成盈利保证；仍须通过原权限、时效与独立风险审核。'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    绯曜 FAYO · 市场 · 盘前计划
+    结论：盘前计划 · 2026-11-30。按原始日期整理观察资料，当前参与条件等待重新核实。
+    依据：原市场研究判断：原市场观察（2026-11-30 08:49:59 北京时间）
+    银行：原涨跌幅 1%（2026-11-30 08:49:59 北京时间）；资金净流入未知
+    煤炭：原涨跌幅 2%（2026-11-30 08:49:59 北京时间）；资金净流入未知
+    已发布新闻：原甲公司公告（2026-11-30 08:49:00 北京时间）
+    已发布新闻：原乙公司公告（2026-11-30 08:49:00 北京时间）
+    条件：以原策略条件和独立风险裁决为准；缺少证据时保持观察。
+    风险：旧报价及非连续竞价资料不能形成当前参与建议。
+    未成熟样本不计算胜率，新闻分类不构成已核实的价格影响。
+    信息不构成盈利保证；仍须通过原权限、时效与独立风险审核。
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-report-preferences.test.js:22:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: disabling market keeps a factual news summary without borrowing the omitted market source
+not ok 2 - disabling market keeps a factual news summary without borrowing the omitted market source
+  ---
+  duration_ms: 2.798337
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-report-preferences.test.js:28:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'summary' !== 'news'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'news'
+  actual: 'summary'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-report-preferences.test.js:30:42)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: a news category toggle cannot be bypassed by the containing research card
+not ok 3 - a news category toggle cannot be bypassed by the containing research card
+  ---
+  duration_ms: 2.108018
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-report-preferences.test.js:36:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /原甲公司公告|原乙公司公告/. Input:
+    
+    '绯曜 FAYO · 市场 · 盘前计划\n' +
+      '结论：盘前计划 · 2026-11-30。按原始日期整理观察资料，当前参与条件等待重新核实。\n' +
+      '依据：原市场研究判断：原市场观察（2026-11-30 08:49:59 北京时间）\n' +
+      '银行：原涨跌幅 1%（2026-11-30 08:49:59 北京时间）；资金净流入未知\n' +
+      '煤炭：原涨跌幅 2%（2026-11-30 08:49:59 北京时间）；资金净流入未知\n' +
+      '已发布新闻：原甲公司公告（2026-11-30 08:49:00 北京时间）\n' +
+      '已发布新闻：原乙公司公告（2026-11-30 08:49:00 北京时间）\n' +
+      '条件：以原策略条件和独立风险裁决为准；缺少证据时保持观察。\n' +
+      '风险：旧报价及非连续竞价资料不能形成当前参与建议。\n' +
+      '未成熟样本不计算胜率，新闻分类不构成已核实的价格影响。\n' +
+      '信息不构成盈利保证；仍须通过原权限、时效与独立风险审核。'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    绯曜 FAYO · 市场 · 盘前计划
+    结论：盘前计划 · 2026-11-30。按原始日期整理观察资料，当前参与条件等待重新核实。
+    依据：原市场研究判断：原市场观察（2026-11-30 08:49:59 北京时间）
+    银行：原涨跌幅 1%（2026-11-30 08:49:59 北京时间）；资金净流入未知
+    煤炭：原涨跌幅 2%（2026-11-30 08:49:59 北京时间）；资金净流入未知
+    已发布新闻：原甲公司公告（2026-11-30 08:49:00 北京时间）
+    已发布新闻：原乙公司公告（2026-11-30 08:49:00 北京时间）
+    条件：以原策略条件和独立风险裁决为准；缺少证据时保持观察。
+    风险：旧报价及非连续竞价资料不能形成当前参与建议。
+    未成熟样本不计算胜率，新闻分类不构成已核实的价格影响。
+    信息不构成盈利保证；仍须通过原权限、时效与独立风险审核。
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-report-preferences.test.js:38:42)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: industry mode clips original report entries instead of blocking the entire mixed report
+not ok 4 - industry mode clips original report entries instead of blocking the entire mixed report
+  ---
+  duration_ms: 2.315477
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-report-preferences.test.js:44:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /煤炭|原市场观察/. Input:
+    
+    '绯曜 FAYO · 市场 · 盘前计划\n' +
+      '结论：盘前计划 · 2026-11-30。按原始日期整理观察资料，当前参与条件等待重新核实。\n' +
+      '依据：原市场研究判断：原市场观察（2026-11-30 08:49:59 北京时间）\n' +
+      '银行：原涨跌幅 1%（2026-11-30 08:49:59 北京时间）；资金净流入未知\n' +
+      '煤炭：原涨跌幅 2%（2026-11-30 08:49:59 北京时间）；资金净流入未知\n' +
+      '已发布新闻：原甲公司公告（2026-11-30 08:49:00 北京时间）\n' +
+      '已发布新闻：原乙公司公告（2026-11-30 08:49:00 北京时间）\n' +
+      '条件：以原策略条件和独立风险裁决为准；缺少证据时保持观察。\n' +
+      '风险：旧报价及非连续竞价资料不能形成当前参与建议。\n' +
+      '未成熟样本不计算胜率，新闻分类不构成已核实的价格影响。\n' +
+      '信息不构成盈利保证；仍须通过原权限、时效与独立风险审核。'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    绯曜 FAYO · 市场 · 盘前计划
+    结论：盘前计划 · 2026-11-30。按原始日期整理观察资料，当前参与条件等待重新核实。
+    依据：原市场研究判断：原市场观察（2026-11-30 08:49:59 北京时间）
+    银行：原涨跌幅 1%（2026-11-30 08:49:59 北京时间）；资金净流入未知
+    煤炭：原涨跌幅 2%（2026-11-30 08:49:59 北京时间）；资金净流入未知
+    已发布新闻：原甲公司公告（2026-11-30 08:49:00 北京时间）
+    已发布新闻：原乙公司公告（2026-11-30 08:49:00 北京时间）
+    条件：以原策略条件和独立风险裁决为准；缺少证据时保持观察。
+    风险：旧报价及非连续竞价资料不能形成当前参与建议。
+    未成熟样本不计算胜率，新闻分类不构成已核实的价格影响。
+    信息不构成盈利保证；仍须通过原权限、时效与独立风险审核。
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-report-preferences.test.js:47:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: watchlist clipping preserves only the visible original headline codes and evidence hashes
+not ok 5 - watchlist clipping preserves only the visible original headline codes and evidence hashes
+  ---
+  duration_ms: 3.320836
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-report-preferences.test.js:52:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /原乙公司公告|原市场观察|银行：原涨跌幅/. Input:
+    
+    '绯曜 FAYO · 市场 · 盘前计划\n' +
+      '结论：盘前计划 · 2026-11-30。按原始日期整理观察资料，当前参与条件等待重新核实。\n' +
+      '依据：原市场研究判断：原市场观察（2026-11-30 08:49:59 北京时间）\n' +
+      '银行：原涨跌幅 1%（2026-11-30 08:49:59 北京时间）；资金净流入未知\n' +
+      '煤炭：原涨跌幅 2%（2026-11-30 08:49:59 北京时间）；资金净流入未知\n' +
+      '已发布新闻：原甲公司公告（2026-11-30 08:49:00 北京时间）\n' +
+      '已发布新闻：原乙公司公告（2026-11-30 08:49:00 北京时间）\n' +
+      '条件：以原策略条件和独立风险裁决为准；缺少证据时保持观察。\n' +
+      '风险：旧报价及非连续竞价资料不能形成当前参与建议。\n' +
+      '未成熟样本不计算胜率，新闻分类不构成已核实的价格影响。\n' +
+      '信息不构成盈利保证；仍须通过原权限、时效与独立风险审核。'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    绯曜 FAYO · 市场 · 盘前计划
+    结论：盘前计划 · 2026-11-30。按原始日期整理观察资料，当前参与条件等待重新核实。
+    依据：原市场研究判断：原市场观察（2026-11-30 08:49:59 北京时间）
+    银行：原涨跌幅 1%（2026-11-30 08:49:59 北京时间）；资金净流入未知
+    煤炭：原涨跌幅 2%（2026-11-30 08:49:59 北京时间）；资金净流入未知
+    已发布新闻：原甲公司公告（2026-11-30 08:49:00 北京时间）
+    已发布新闻：原乙公司公告（2026-11-30 08:49:00 北京时间）
+    条件：以原策略条件和独立风险裁决为准；缺少证据时保持观察。
+    风险：旧报价及非连续竞价资料不能形成当前参与建议。
+    未成熟样本不计算胜率，新闻分类不构成已核实的价格影响。
+    信息不构成盈利保证；仍须通过原权限、时效与独立风险审核。
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-report-preferences.test.js:56:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a personal mode with an unavailable original selection cannot infer it from one displayed stock
+not ok 6 - a personal mode with an unavailable original selection cannot infer it from one displayed stock
+  ---
+  duration_ms: 1.002363
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-report-preferences.test.js:61:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-report-preferences.test.js:63:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: saved disabled or unrelated modes produce no report while unspecified compatibility remains
+not ok 7 - saved disabled or unrelated modes produce no report while unspecified compatibility remains
+  ---
+  duration_ms: 1.084508
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-report-preferences.test.js:66:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-report-preferences.test.js:69:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: horizon preference keeps broad market, news and original holding risk observations
+ok 8 - horizon preference keeps broad market, news and original holding risk observations
+  ---
+  duration_ms: 5.07374
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 1
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 179.524433

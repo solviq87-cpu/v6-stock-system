@@ -10,6 +10,7 @@ const fs = require('fs'), path = require('path');
 const SRC = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
 const HSRC = fs.readFileSync(path.join(__dirname, 'holdings.js'), 'utf8');
 
+async function main() {
 let pass = 0, fail = 0;
 const ok = (c, n, g) => { if (c) { pass++; console.log('  ✅ ' + n + (g !== undefined ? '  → ' + g : '')); } else { fail++; console.log('  ❌ ' + n + '  → ' + g); } };
 
@@ -119,7 +120,7 @@ console.log('① 私密通道识别（未配置 / 合法 / 非法 / 打码）');
 
   const mk = state=>build(state,require('./src/server/feishu-settings'));
   let api = mk({ config: {} });
-  ok(api.feishuSecReady() === false, '未配置 → 不启用私密通道（退回群机器人，兼容老部署）');
+  ok(api.feishuSecReady() === false, '未配置 → 私密通道不可用，不能借此授权公共兜底');
   ok(api.privReady() === false, 'privReady 与 feishuSecReady 一致（未配置=false）');
   ok(api.feishuSecMask() === '(未配置)', '未配置 → 打码显示(未配置)', api.feishuSecMask());
 
@@ -137,16 +138,60 @@ console.log('① 私密通道识别（未配置 / 合法 / 非法 / 打码）');
 console.log('\n② 验证码：必须优先走私密通道，且绝不再落群');
 {
   const fn = grabFn('pushVerifyCode');
-  const iSec = fn.indexOf('feishuProbe(feishuSecId');
+  const queueFn=grabFn('feishuSecurityQueue'),authorityFn=grabFn('feishuProbeAuthority');
+  const iSec = fn.indexOf('feishuSecurityQueue().send(');
   const iUnavailable = fn.indexOf('if (!feishuSecReady())');
+  // The original direct probe was replaced by the bounded private security
+  // lane. Execute the current three server adapters and the REAL queue; only
+  // the final HTTP sender and shared platform slot are isolated test doubles.
+  function harness({ready=true,replica=false,configReplica=false,receipt={ok:true,status:'accepted'},reject=false,hold=false}={}) {
+    const calls=[],logs=[],publicCalls=[],states=[],scheduled=[];
+    const state={ready,replica,epoch:0,revision:0,channelRevision:0,current:true};
+    let complete,scheduledResolve,guardChecks=0;
+    const done=new Promise(resolve=>{complete=resolve;}),waiting=new Promise(resolve=>{scheduledResolve=resolve;});
+    const dependencies={
+      require:name=>name==='./src/server/feishu-security-queue'?require(name):
+        name==='./src/research/shortline-notice-scheduler'?{noticeAuthorityVersion:()=>state.epoch}:
+          (()=>{throw Error('unexpected isolated OTP dependency '+name);})(),
+      S:{config:{pushRole:configReplica?'replica':'primary'}},isReplica:()=>state.replica,feishuSecReady:()=>state.ready,
+      phoneStore:()=>({masked:'***1234'}),pushLog:(...args)=>logs.push(args),userConfigStore:{verify:()=>state.revision},
+      feishuChannel:kind=>{if(kind!=='private')throw Error('OTP attempted a nonprivate channel');return {id:'fixture-private-id',secret:'fixture-private-signature',revision:state.channelRevision};},
+      feishuProbeSend:(...args)=>{calls.push(args);return reject?Promise.reject(Error('isolated timeout')):Promise.resolve(receipt);},
+      feishuTransportScheduler:{schedule:job=>{scheduled.push(job);scheduledResolve();if(!hold)job.run();}},
+      pushAll:(...args)=>publicCalls.push(args),feishuSend:(...args)=>publicCalls.push(args),qqMail:(...args)=>publicCalls.push(args)
+    };
+    const send=new Function(...Object.keys(dependencies),'let _feishuSecurityQueue=null;\n'+authorityFn+'\n'+queueFn+'\n'+fn+'\nreturn pushVerifyCode;')(...Object.values(dependencies));
+    const admitted=send('123456',5,value=>{states.push(value);complete();},'隔离验证码检查',
+      {expiresAt:Date.now()+300000,isCurrent:()=>{guardChecks++;return state.current;}});
+    return {admitted,calls,logs,publicCalls,states,state,done,waiting,scheduled,checks:()=>guardChecks};
+  }
+  const accepted=harness();await accepted.done;
+  const unavailable=harness({ready:false});await unavailable.done;
+  const replica=harness({replica:true}),configReplica=harness({configReplica:true});await Promise.all([replica.done,configReplica.done]);
+  const rejected=harness({receipt:{ok:false,status:'rejected'}}),unknown=harness({reject:true}),ambiguous=harness({receipt:{ok:true,status:'unknown'}});
+  await Promise.all([rejected.done,unknown.done,ambiguous.done]);
+  const late=[];
+  for(const revoke of [h=>{h.state.replica=true;},h=>{h.state.epoch++;},h=>{h.state.revision++;},h=>{h.state.channelRevision++;},h=>{h.state.current=false;}]){
+    const h=harness({hold:true});await h.waiting;revoke(h);h.scheduled[0].run();await h.done;late.push(h);
+  }
+  const all=[accepted,unavailable,replica,configReplica,rejected,unknown,ambiguous,...late];
   ok(/feishuSecReady\(\)/.test(fn), '判据用 feishuSecReady()');
-  ok(iSec >= 0, '用 feishuProbe 直投私密机器人（不经过群机器人队列）');
-  ok(!/\bpushAll\s*\(/.test(fn), '⛔ 验证码绝不通过公共推送兜底');
-  ok(iUnavailable >= 0 && iUnavailable < iSec && /onDelivery\('unavailable'\)/.test(fn), '私密缺失先拒发并报告不可用');
-  ok(fn.indexOf('isReplica()') >= 0 && fn.indexOf('isReplica()') < iSec,
-    '副本拦截仍排在私密通道之前（副本一律不往手机外发，2026-10-02 老规矩不能破）');
-  ok(/onDelivery\(status\)/.test(fn) && /onDelivery\('unknown'\)/.test(fn) && /return true;/.test(fn),
-    '私密发送返回实际接受/失败/未知回执，绝不伪造送达');
+  ok(iSec>=0&&accepted.admitted===true&&accepted.calls.length===1&&accepted.calls[0][0]==='fixture-private-id'&&
+    accepted.calls[0][1]==='fixture-private-signature'&&/123456/.test(accepted.calls[0][2])&&accepted.checks()>=2,
+    '现有私密安全队列复核挑战后调用原运输入口，目标为私密机器人');
+  ok(!/\bpushAll\s*\(/.test(fn)&&all.every(h=>h.publicCalls.length===0),'⛔ 接受、拒绝、未知和撤权均不能公共兜底');
+  ok(iUnavailable>=0&&iUnavailable<iSec&&unavailable.admitted===false&&unavailable.calls.length===0&&
+    unavailable.scheduled.length===0&&JSON.stringify(unavailable.states)==='["unavailable"]',
+    '私密缺失先拒发并报告不可用，不入队也不外发');
+  ok(fn.indexOf('isReplica()')>=0&&fn.indexOf('isReplica()')<iSec&&[replica,configReplica].every(h=>h.admitted===false&&
+    h.calls.length===0&&h.scheduled.length===0&&JSON.stringify(h.states)==='["blocked"]')&&
+    late.every(h=>h.admitted===true&&h.calls.length===0&&JSON.stringify(h.states)==='["blocked"]'),
+    '副本入队前拒绝；排队后角色、epoch、配置、通道或挑战撤权均在运输前阻止');
+  ok(JSON.stringify(accepted.states)==='["accepted"]'&&JSON.stringify(rejected.states)==='["failed"]'&&
+    [unknown,ambiguous].every(h=>JSON.stringify(h.states)==='["unknown"]')&&
+    accepted.logs.some(row=>/网关已受理，设备送达待确认/.test(row[2]?.note||''))&&
+    all.every(h=>!JSON.stringify(h.logs).includes('123456')),
+    '真实队列分别返回网关受理、失败或未知，不伪造设备送达且日志不泄漏验证码');
 }
 
 console.log('\n③ pushAll 路由：opts.private 命中私密通道');
@@ -254,3 +299,5 @@ console.log('\n⑦ 行尾与版本');
 
 console.log(`\n──── 结果：${pass} 通过 / ${fail} 失败 ────`);
 process.exit(fail ? 1 : 0);
+}
+main().catch(error=>{console.error('私密通道检查未完成：',error?.stack||error);process.exit(1);});

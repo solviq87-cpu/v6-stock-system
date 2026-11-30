@@ -25,7 +25,7 @@ function adaptLegacyFrontendSource(source,legacyController){
  return source.replace(versionDeclaration,`const APP_VER = '${legacyVersions[0][1]}';`)
   .replace(nativeEntries,"  if (p === '/') p = '/index.html';\n");
 }
-async function createFixture({count=250,serverSource,legacyFrontend=false,clockFile,privateSettingsDir,loginPassword,defaultPhone}={}){
+async function createFixture({count=250,serverSource,legacyFrontend=false,clockFile,privateSettingsDir,loginPassword,loginToken,defaultPhone}={}){
  const root=path.resolve(__dirname,'../..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'v6-studio-')),port=await freePort();
  for(const name of ['server.js','src','scripts','strategies','public','package.json','package-lock.json'])if(fs.existsSync(path.join(root,name)))fs.cpSync(path.join(root,name),path.join(tmp,name),{recursive:true});
  for(const name of fs.readdirSync(root))if(name.endsWith('.js')&&name!=='server.js')fs.copyFileSync(path.join(root,name),path.join(tmp,name));
@@ -34,6 +34,11 @@ async function createFixture({count=250,serverSource,legacyFrontend=false,clockF
  const catalogDir=path.join(tmp,'config');fs.mkdirSync(catalogDir,{recursive:true});
  for(const name of ['data-source-catalog.json','data-source-registry-2026.json','six-photo-sources.json','research-calendar-2026.json','public-model-comparison-20261114.json'])
   fs.copyFileSync(path.join(root,'config',name),path.join(catalogDir,name));
+ // The installed pure catalog requires exactly these three public rule tables.
+ // Keep the fixture's explicit allowlist; never copy private/operator config.
+ const ruleCatalogDir=path.join(catalogDir,'push-rules');fs.mkdirSync(ruleCatalogDir,{recursive:true});
+ for(const name of ['mandatory.v1.json','conditional-prohibited.v1.json','workflow-priority.v1.json'])
+  fs.copyFileSync(path.join(root,'config','push-rules',name),path.join(ruleCatalogDir,name));
 
  const salt='studio-fixture-only-salt',password='studio-fixture-only-password';
  const viewerToken=crypto.randomBytes(32).toString('hex');
@@ -64,10 +69,10 @@ async function createFixture({count=250,serverSource,legacyFrontend=false,clockF
  try{
   let ready=false;for(let i=0;i<80;i++){if(child.exitCode!==null)throw Error('studio fixture exited '+logs.slice(-900));try{await request(port,'/api/lock/status');ready=true;break;}catch{}await wait(100);}
   if(!ready)throw Error('studio fixture not ready '+logs.slice(-900));
-  const login=await request(port,'/api/lock/unlock','POST',{role:'edit',password:loginPassword || password,fp:'studio-fixture-admin',name:'fixture-admin'});
+  const login=await request(port,'/api/lock/unlock','POST',{role:'edit',password:loginPassword || password,fp:'studio-fixture-admin',name:'fixture-admin'},loginToken);
   if(!login.body?.ok||!login.body.token)throw Error('studio fixture login failed');
   const token=login.body.token;
-  return {port,tmp,root,token,viewerToken,password,rows,stocks,request:(url,method='GET',body=null,tok=token)=>request(port,url,method,body,tok),
+  return {port,tmp,root,token,deviceToken:login.body.deviceToken,viewerToken,password,rows,stocks,request:(url,method='GET',body=null,tok=token)=>request(port,url,method,body,tok),
    scan:()=>request(port,'/api/quant-picks?board=all&max=50&force=1','GET',null,token),close,logs:()=>logs};
  }catch(e){await close();throw e;}
 }

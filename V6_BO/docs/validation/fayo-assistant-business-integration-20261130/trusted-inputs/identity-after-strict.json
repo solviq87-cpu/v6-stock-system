@@ -1,0 +1,35 @@
+{
+  "base": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/assistant-principal-identity.test.js",
+    "tests/device-access-persistence.test.js",
+    "tests/access-change-persistence.test.js",
+    "tests/password-reset-persistence-rollback.test.js",
+    "tests/owner-recovery.test.js"
+  ],
+  "exitCode": 0,
+  "files": [
+    {
+      "file": "V6_BO/src/server/assistant-principal-identity.js",
+      "syntaxExitCode": 0,
+      "sha256": "da232f936d2ae5cad27a9ef9f1366097c06b4f0602c0711975d4f4f598eb1836"
+    },
+    {
+      "file": "V6_BO/src/server/access-settings.js",
+      "syntaxExitCode": 0,
+      "sha256": "adb65cc542bbeee567f181eaf1bbfc08776af57f70e3c714f26adcd71ca03c60"
+    },
+    {
+      "file": "V6_BO/tests/assistant-principal-identity.test.js",
+      "syntaxExitCode": 0,
+      "sha256": "8b05765f8b6e889ca0772fa54bbde86d30e3ac8f7f38db8955e53bad79aa9cf8"
+    }
+  ],
+  "realExternalRequests": 0,
+  "privateProductionStateRead": false,
+  "serverEditedByThisAgent": false,
+  "feishuSettingsEditedByThisAgent": false
+}

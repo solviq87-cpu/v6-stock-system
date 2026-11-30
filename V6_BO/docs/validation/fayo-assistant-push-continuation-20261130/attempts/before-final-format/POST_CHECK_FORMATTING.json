@@ -1,0 +1,10 @@
+{
+  "reason": "git diff --check found one redundant final blank line in a new test",
+  "file": "V6_BO/tests/assistant-history-query.test.js",
+  "removedBytes": 1,
+  "beforeSha256": "c5c21cc6e0608033c60145b9b168a2b555f469aba33289a14710f7340fddc117",
+  "afterSha256": "115614fcef5ab99be35f8ce9621c953f62d8b9450714fe240750ca2b8d640074",
+  "runtimeProductUnchanged": true,
+  "fullGatesRerunForFinalExactBytes": true,
+  "newSourceFingerprint": "7758c1c24e2df205bfe639690b2bafe8d99b34fca3a3ac73c8b12196b8991c7b"
+}

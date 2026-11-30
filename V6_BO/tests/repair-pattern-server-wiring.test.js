@@ -67,7 +67,7 @@ function priorSignal({confirmed = false, priceBasis = 'qfq'} = {}) {
 function fixture({stocks = [stock()], tracked = [], newsBlocked = false, primary = false,
   flow = {today: 3e6, mainPct: 2, source: 'eastmoney'}, snapshotSource = 'em', extra = {}} = {}) {
   let now = initialTime;
-  const calls = {klines: [], klineRequests: [], relay: [], push: [], captures: [], joins: [], errors: []};
+  const calls = {klines: [], klineRequests: [], relay: [], push: [], captures: [], joins: [], errors: [], registeredPlans: []};
   class Clock extends Date {
     constructor(...args) { super(...(args.length ? args : [now])); }
     static now() { return now; }
@@ -118,6 +118,8 @@ function fixture({stocks = [stock()], tracked = [], newsBlocked = false, primary
     recommendationSendOptions: (_rows, options) => options,
     pushAll(...args) { calls.push.push(args); return true; },
     _washTrendPersist() {}, buzhangItems: () => [],
+    participationLifecycleRuntime: () => ({stateStore: {read: () => ({settings: {}})},
+      registerCandidates(plans) { calls.registeredPlans.push(...plans); }}),
     ...extra
   };
   vm.createContext(context);
@@ -207,6 +209,8 @@ test('actual retained unadjusted evidence reaches a bounded original planner dra
   assert.equal(planned.plan.repairResearch.drafts.length, 1);
   const draft = planned.plan.repairResearch.drafts[0];
   assert.equal(draft.repairSignalId, thesis.signalId); assert.equal(draft.canTrade, false);
+  assert.ok(x.calls.registeredPlans.every(p => p.code !== thesis.code), 'research-only draft never registers a formal participation candidate');
+  assert.equal(Object.hasOwn(draft, 'participationPlan'), false);
   const originalLevels = JSON.stringify([draft.entry, draft.stop, draft.target]);
   x.context.newsWarnsCode = () => true;
   x.advance(60000);

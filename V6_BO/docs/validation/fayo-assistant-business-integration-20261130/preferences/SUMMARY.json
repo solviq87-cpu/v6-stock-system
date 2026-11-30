@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "scope": "Investment horizon, saved summary preferences and existing Sunday weekly archive consumption",
+  "baselineGitCommit": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+  "frozenAt": "2026-11-30T13:25:05.320882+00:00",
+  "ownedFiles": {
+    "src/core/investment-assistant-preferences.js": {
+      "sha256": "ac335314a0e3051db47635bb8c983081ee90a22a8763a280a83c589a6a44ebe7",
+      "bytes": 13849
+    },
+    "src/core/investment-assistant-center.js": {
+      "sha256": "ca9b5e5cc6de17f40cc7f11ea36e58a1aeab8b4196e0601dccdc67f630a9a1fb",
+      "bytes": 23842
+    },
+    "src/core/investment-assistant-horizon.js": {
+      "sha256": "85c1e6fbb6f562e30408a907c0433d2fc42d92b5dd7636ea4f85edeaca730d52",
+      "bytes": 1050
+    },
+    "src/core/investment-assistant-weekly.js": {
+      "sha256": "e5a592421efad93922fb87f475e9d85172acb80d43158bb8295770a1f1bcdd4f",
+      "bytes": 7277
+    },
+    "src/core/investment-assistant-message.js": {
+      "sha256": "b9d7617d9fcd8a880e421f40c49f4abc58c2fe971ba78fd17f6807cd6d72dd2b",
+      "bytes": 24012
+    },
+    "src/server/assistant-intraday-producer.js": {
+      "sha256": "2e326bcd5cdebaeccb1395604ebe45062b07cc742223c56ebffcb941d999177a",
+      "bytes": 8287
+    },
+    "src/server/assistant-stock-producer.js": {
+      "sha256": "6e88131a04723f30d20816577eee83911e7f2d3447480f96d979e38556726ee3",
+      "bytes": 6432
+    },
+    "src/server/assistant-weekly-source.js": {
+      "sha256": "3dfd2d78b1c11993c8797ee5f03e9ce2cf6a4adfe898c9bd2d3a96df4025ffe0",
+      "bytes": 6773
+    },
+    "src/research/shortline/store.mjs": {
+      "sha256": "18413a821c1bd1d0c944d8c9250cafef9ac7cfdaaf8c804bd3b0037a209ccfce",
+      "bytes": 23018
+    },
+    "tests/investment-assistant-horizon-consumption.test.js": {
+      "sha256": "d834b6ec9f467a2553dc778fd9ac2b5b117895e3c7c9f14dff173a94d41f7b10",
+      "bytes": 5115
+    },
+    "tests/investment-assistant-report-preferences.test.js": {
+      "sha256": "5a19952d90134755d48281832996e62dab6b125884129593d6bc45909368a92e",
+      "bytes": 7649
+    },
+    "tests/investment-assistant-weekly.test.js": {
+      "sha256": "cacad40931d2a00c1d3e6df67cc8f34f08c2e35d169d55aae563808ecdb6bce1",
+      "bytes": 3715
+    },
+    "tests/assistant-weekly-source.test.js": {
+      "sha256": "feb1757604491e0dd87c92fe669dfc916f04e54c1cb5e8e152dde3266ef480b6",
+      "bytes": 14260
+    },
+    "tests/assistant-weekly-runtime-integration.test.js": {
+      "sha256": "071fd262fc9ee328ffc4a9e75a66a16c80a2c0b5552bbba5470c8db594fc1d66",
+      "bytes": 14672
+    }
+  },
+  "targetedValidation": {
+    "log": "/workspace/scratch/d1231d228727/assistant-business-integration-round/preferences/related.after.tap",
+    "summary": "/workspace/scratch/d1231d228727/assistant-business-integration-round/preferences/related-summary.json",
+    "testFiles": 13,
+    "counts": {
+      "tests": 170,
+      "pass": 170,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "ownedBytesUnchanged": true
+  },
+  "nativeReadContract": {
+    "file": "V6_BO/src/research/shortline/store.mjs",
+    "option": "includeReadReceipt:true only for full readonly calls without input/view",
+    "field": "readReceipt",
+    "fields": [
+      "schemaVersion",
+      "sha256",
+      "bytes",
+      "revision"
+    ],
+    "defaultResponseChanged": false,
+    "newWriter": false,
+    "newArchive": false
+  },
+  "weeklyContract": {
+    "file": "V6_BO/src/server/assistant-weekly-source.js",
+    "factory": "createAssistantWeeklySource({root,readCalendar,now})",
+    "archive": "path.join(privateRoot(root), research.json)",
+    "capture": "capture(at) => Promise<{status,weekly,evidenceId,revision,authorizesDelivery:false,canTrade:false}>; unavailable has weekly/evidenceId null",
+    "recheck": "recheck(evidenceId,at,optionalWeekly) => boolean; process-local receipt must match current original archive bytes and calendar window",
+    "calendar": "existing createTradingCalendar result: metadata.source, metadata.sha256, isOpen(day), next(day); capture rejects unknown current week or non-Sunday/closed mismatch",
+    "identity": "Original Sunday evening report key, due/expiry and event dedupe remain; no new timer or collector",
+    "usedDependency": "weeklyEvidenceUsed is based on rendered archive entries; all-archive-filtered/budget-excluded fallback removes archive-derived presentation and has no receipt"
+  },
+  "rootOwnedChangesTested": [
+    "Actual weekly calendar/source/runtime/review wiring in server.js",
+    "Original runtime schedule equality also compares mode and researchOnly; original authority/revision/epoch checks preserved"
+  ],
+  "counterexamples": [
+    {
+      "name": "Saved horizons previously unused",
+      "before": "horizon.before.tap: 3/10; original 10 assertions preserved, one later captured-kind mutation assertion added",
+      "after": "All 11 in related.after.tap"
+    },
+    {
+      "name": "Whole-line preferences and full security/industry scope",
+      "before": "report-preferences-expanded.before.tap: 1/12",
+      "after": "All 12 in related.after.tap"
+    },
+    {
+      "name": "Weekly report settings and truthful title/content",
+      "before": "weekly.before.tap: 1/5",
+      "after": "All 5 in related.after.tap"
+    },
+    {
+      "name": "Original reader A-to-B-to-A byte binding",
+      "before": "../independent-review/weekly-source-aba.before.json: B content accepted under A outer stamp",
+      "after": "../independent-review/weekly-source-aba.after.json: rejected early; assistant-weekly-source.test.js also restores exact A before checking and rejects B"
+    },
+    {
+      "name": "Weekly-to-daily mode switch while authority fixture stays unchanged",
+      "before": "weekly-runtime.before.tap: 6/7, prior queue accepted old weekly body after mode change",
+      "after": "All 7 in related.after.tap; standalone independent before/after probe retained",
+      "boundary": "Synthetic unchanged revision/epoch fixture isolates schedule contract; does not claim the real settings POST bypassed its existing authority revision gate"
+    }
+  ],
+  "remainingBoundaries": [
+    "No original trustworthy short/medium/long holding-period contract exists for these producers. Those ordinary stock observations stay unmatched rather than borrowing 5/20/60-session evaluation windows. unspecified preserves legacy behavior; original intraday contracts alone can match intraday.",
+    "Weekly coverage is never certified complete. Only visible, nonconflicting historical source records are summarized; no new news collection, model rerun, mature outcome statistic or strategy approval is created.",
+    "Only research-filtered generated original review notes are eligible. Mixed/all sample notes, unknown/future/test rows, same-identity conflicts and ambiguous same-code/intended-day plans are withheld.",
+    "Archived free prose and future plan logic have no complete personal/industry security membership. Current holdings/watchlist cannot retroactively authorize the whole line.",
+    "This is isolated engineering evidence only; production gateway, actual phone receipt, live configuration/account authority, real deployment and container persistence remain outside this scoped validation."
+  ],
+  "independentReview": {
+    "agent": "/root/push_audit",
+    "result": "No remaining blocker in the frozen 14-file group; reviewed native receipt, 170/170 targeted evidence and actual consumer tests"
+  },
+  "realGateway": false,
+  "realPhoneReceipt": false,
+  "fullRegressionRunByThisAgent": false,
+  "committedOrPushedByThisAgent": false
+}

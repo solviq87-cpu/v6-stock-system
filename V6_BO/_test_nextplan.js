@@ -70,12 +70,13 @@ sec('③ 每条候选都要能回答四个问题：为什么买/怎么动手/错
   ok('逻辑里包含量比解读（用户点名要学会看的）', r.reasons.some(s => s.indexOf('量比') === 0), JSON.stringify(r.reasons));
   ok('逻辑里包含板块效应', r.reasons.some(s => s.indexOf('所属板块') >= 0));
   ok('逻辑里包含资金连续性', r.reasons.some(s => s.indexOf('主力净') >= 0) && r.inflowDays === 3, String(r.inflowDays));
-  ok('给出了进场区间', Array.isArray(r.entry) && r.entry[0] > 0 && r.entry[1] > r.entry[0], JSON.stringify(r.entry));
-  ok('给出了止损且止损低于现价', r.stop && r.stop < r.price, `${r.stop} < ${r.price}`);
-  // 关键：止损必须在纪律区间内。MA5 远离现价时不能给出 -30% 这种「假止损」
-  ok('止损不窄于 -4.5%（给波动留空间）', r.stop <= r.price * 0.955 + 0.02, `${r.stop} vs ${(r.price * 0.955).toFixed(2)}`);
-  ok('止损不宽于 -8%（止损必须有执行意义）', r.stop >= r.price * 0.92 - 0.02, `${r.stop} vs ${(r.price * 0.92).toFixed(2)}`);
-  ok('给出了目标位且高于现价', r.target > r.price, String(r.target));
+  // 20261130 用户新要求：旧夹具没有原报价时点、未复权结构与费用依据，
+  // 应保留评分解释并观察，不能为满足旧断言硬凑统一百分比价位。
+  ok('缺可靠依据时保留进场字段但不编价格', Array.isArray(r.entry) && r.entry.length === 2 && r.entry.every(v => v === null), JSON.stringify(r.entry));
+  ok('缺结构依据时不伪造止损', r.stop === null && r.participationPlan.risk === null, String(r.stop));
+  ok('未默认套用 -4.5% 止损', r.participationPlan.entry === null && r.participationPlan.state === 'observe');
+  ok('缺项原因清晰且未授予参与权限', r.participationPlan.missing.length > 0 && r.canParticipate === false);
+  ok('缺阻力依据时不伪造目标', r.target === null && r.participationPlan.targets.length === 0, String(r.target));
   ok('给出了「什么情况算我错了」（失效条件）', r.invalid.length >= 2, JSON.stringify(r.invalid));
   ok('给出了次日验证条件', r.confirm.length >= 2, JSON.stringify(r.confirm));
   ok('评分在 0~100 之间', r.score >= 0 && r.score <= 100, String(r.score));
@@ -243,9 +244,9 @@ sec('⑧ 自主 review 修复项的回归锁 —— 这些改动极易被改回�
   ok('推送文案含【交易纪律】段落', msgA.indexOf('交易纪律') >= 0);
 }
 
-// ── 修复⑧：止损必须落在纪律区间，不许算出「假止损」 ──────────────
-// 高位加速票的 MA5 会被远远甩在下面，直接拿 MA5 当止损能算出 -30%，
-// 那等于告诉用户"跌到 -30% 才走"，实际早就亏穿了。护栏强制约束在 -4.5%~-8%。
+// ── 修复⑧：高位加速且缺有效结构，不许凑止损或随现价抬高区间 ──────
+// 保留原高位加速反例。新规则依据可验证结构/波动；不再为所有股票套
+// -4.5%~-8% 止损和±1.5%进场。完整结构与成本正例另见 participation-plan.test。
 {
   const sp = [];
   let px = 10;
@@ -254,10 +255,9 @@ sec('⑧ 自主 review 修复项的回归锁 —— 这些改动极易被改回�
     sp.push({ date: 'd' + i, open: px, close: px, high: px * 1.01, low: px * 0.99, volume: 10000 });
   }
   const r = N.evaluate({ stock: { code: '600206', name: '高位加速', price: 20, pct: 4, turnover: 9, mainInflow: 2e7 }, rows: sp, sector: { name: '同板块', ztCount: 4, pct: 3, mainInflow: 3e8 }, fundDays: fundDays(3, 2e7) }, {});
-  const dn = (r.price - r.stop) / r.price * 100;
-  ok('高位加速票止损不宽于 -8%（不许拿远离的MA5当止损）', dn <= 8.1, `止损 ${r.stop}，幅度 -${dn.toFixed(1)}%`);
-  ok('止损不严于 -4.5%（别把正常波动设成止损）', dn >= 4.4, `幅度 -${dn.toFixed(1)}%`);
-  ok('进场区间跨现价且不超过 ±1.5%', r.entry[0] < r.price && r.entry[1] > r.price && r.entry[1] / r.price < 1.02);
+  ok('高位加速且结构证据不足不拿远离MA5当止损', r.stop === null && r.participationPlan.risk === null);
+  ok('不为凑固定损失百分比缩窄风险', r.participationPlan.missing.length > 0 && r.participationPlan.state === 'observe');
+  ok('不随现价生成固定±1.5%参与区间', r.entry.every(v => v === null) && r.canParticipate === false);
 }
 
 // ── 修复⑨：模块必须真的被 server.js 挂载（2026-10-01 才补上） ──────
@@ -267,17 +267,20 @@ sec('⑧ 自主 review 修复项的回归锁 —— 这些改动极易被改回�
 {
   const fs = require('fs');
   const S = fs.readFileSync('./server.js', 'utf8');
-  const P = fs.readFileSync('./_publish.py', 'utf8');
+  // 原 _publish.py 已归档；验证现有完整工程打包器实际解析当前提交，
+  // 不以读取历史发布器或单纯源码关键字代替当前包的收录证明。
+  const packageCheck = require('child_process').spawnSync('python3', ['-c',
+    'import importlib.util,pathlib,subprocess; root=pathlib.Path.cwd().parent; spec=importlib.util.spec_from_file_location("bundle", "scripts/build-complete-engineering-bundle.py"); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); sha=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(); names={r[0] for r in m.tree_files(root,sha)}; assert "V6_BO/nextplan.js" in names'], {encoding:'utf8'});
   ok('server.js 必须 require nextplan', /const NP = require\('\.\/nextplan'\)/.test(S));
   ok('必须有 computeNextPlan 主入口', /async function computeNextPlan/.test(S));
   ok('必须有推送文案构建 buildNextPlanMessage', /function buildNextPlanMessage/.test(S));
   ok('必须有 /api/nextplan 路由（GET 看 + POST 重算）', /'\/api\/nextplan'/.test(S));
-  ok('state 必须输出 nextplan 供面板渲染', /nextplan: S\.nextplan \|\| null/.test(S));
+  ok('state 必须输出原同源 nextplan 供面板渲染', /nextplan: D\.nextplan \|\| null/.test(S));
   ok('必须有收盘后 15:45 的定时推送', /15 \* 60 \+ 45/.test(S));
   ok('必须有 nextPlanSentDate 每日只发一条的闭锁', /nextPlanSentDate/.test(S));
   ok('休市日不得拿昨天的池子编明日计划', /await dataTradeDay\(\)/.test(S) && /tradeDay !== todayDash/.test(S));
   ok('无票时明说宁可空仓，不许凑数', /宁可空仓，也不凑数/.test(S));
-  ok('nextplan.js 必须在发布清单 CODE_FILES 里', /nextplan\.js/.test(P));
+  ok('nextplan.js 必须由当前完整工程打包器实际收录', packageCheck.status === 0, packageCheck.stderr);
 }
 
 // ── 修复⑩：涨停票必须单独成段（用户问的就是"涨停的票明天能干吗"） ──────

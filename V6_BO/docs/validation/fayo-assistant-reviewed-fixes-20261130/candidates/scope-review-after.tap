@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: same-stock exact-quote candidates use one slot before the three-stock message cap
+ok 1 - same-stock exact-quote candidates use one slot before the three-stock message cap
+  ---
+  duration_ms: 11.783474
+  type: 'test'
+  ...
+# Subtest: merged strategy evidence preserves each original signal, conditions and opposing evidence
+ok 2 - merged strategy evidence preserves each original signal, conditions and opposing evidence
+  ---
+  duration_ms: 4.814329
+  type: 'test'
+  ...
+# Subtest: repeating an ordinary or partially verified candidate cannot upgrade its opportunity level
+ok 3 - repeating an ordinary or partially verified candidate cannot upgrade its opportunity level
+  ---
+  duration_ms: 10.708557
+  type: 'test'
+  ...
+# Subtest: a same-quote independent risk veto is retained even after three positive duplicates
+ok 4 - a same-quote independent risk veto is retained even after three positive duplicates
+  ---
+  duration_ms: 8.570018
+  type: 'test'
+  ...
+# Subtest: one fully reviewed signal cannot lend missing risk or strategy evidence to another member
+ok 5 - one fully reviewed signal cannot lend missing risk or strategy evidence to another member
+  ---
+  duration_ms: 1.54099
+  type: 'test'
+  ...
+# Subtest: different prices, providers, original times, receipt times or days never become a combined opportunity
+ok 6 - different prices, providers, original times, receipt times or days never become a combined opportunity
+  ---
+  duration_ms: 10.05472
+  type: 'test'
+  ...
+# Subtest: missing or contradictory quote provenance is preserved instead of borrowing another member source
+ok 7 - missing or contradictory quote provenance is preserved instead of borrowing another member source
+  ---
+  duration_ms: 9.650116
+  type: 'test'
+  ...
+# Subtest: merged projections retain every member evidence while excluding raw secrets and never mutate input
+ok 8 - merged projections retain every member evidence while excluding raw secrets and never mutate input
+  ---
+  duration_ms: 1.293273
+  type: 'test'
+  ...
+# Subtest: the six-center projection counts unique stocks before its own three-candidate cap
+ok 9 - the six-center projection counts unique stocks before its own three-candidate cap
+  ---
+  duration_ms: 1.956014
+  type: 'test'
+  ...
+# Subtest: the center keeps a source-invalid duplicate visible as a blocker instead of filtering it before merging
+ok 10 - the center keeps a source-invalid duplicate visible as a blocker instead of filtering it before merging
+  ---
+  duration_ms: 4.032556
+  type: 'test'
+  ...
+# Subtest: scheduled reports preserve all selected original strategies and unique symbol/source associations
+ok 11 - scheduled reports preserve all selected original strategies and unique symbol/source associations
+  ---
+  duration_ms: 7.21421
+  type: 'test'
+  ...
+# Subtest: conflicting model research values stay separate and are never averaged into a new score or probability
+ok 12 - conflicting model research values stay separate and are never averaged into a new score or probability
+  ---
+  duration_ms: 2.201425
+  type: 'test'
+  ...
+# Subtest: a same-stock veto beyond the projection budget cannot disappear from a bounded message
+ok 13 - a same-stock veto beyond the projection budget cannot disappear from a bounded message
+  ---
+  duration_ms: 10.21456
+  type: 'test'
+  ...
+# Subtest: the center and its message share truncated same-stock scope without clearing original observations
+ok 14 - the center and its message share truncated same-stock scope without clearing original observations
+  ---
+  duration_ms: 84.291917
+  type: 'test'
+  ...
+# Subtest: the full supported 32-row boundary retains the existing order, risk grade and original probability limits
+ok 15 - the full supported 32-row boundary retains the existing order, risk grade and original probability limits
+  ---
+  duration_ms: 31.880591
+  type: 'test'
+  ...
+# Subtest: retracted or explicitly conflicting duplicate source rows cannot borrow the valid member source
+ok 16 - retracted or explicitly conflicting duplicate source rows cannot borrow the valid member source
+  ---
+  duration_ms: 14.149193
+  type: 'test'
+  ...
+# Subtest: a single incomplete source binding has the same restriction as its repeated copies
+ok 17 - a single incomplete source binding has the same restriction as its repeated copies
+  ---
+  duration_ms: 3.960795
+  type: 'test'
+  ...
+# Subtest: explicit failure statuses and input order cannot hide an independent risk veto
+ok 18 - explicit failure statuses and input order cannot hide an independent risk veto
+  ---
+  duration_ms: 8.753698
+  type: 'test'
+  ...
+# Subtest: the actual production snapshot retains omitted same-stock scope through its existing 32-row cap
+ok 19 - the actual production snapshot retains omitted same-stock scope through its existing 32-row cap
+  ---
+  duration_ms: 29.212746
+  type: 'test'
+  ...
+# Subtest: a normal 50-stock production pool keeps the original first three valid observations and grades
+ok 20 - a normal 50-stock production pool keeps the original first three valid observations and grades
+  ---
+  duration_ms: 14.597454
+  type: 'test'
+  ...
+# Subtest: unknown omitted stock identity restricts current opportunities while keeping visible observations
+ok 21 - unknown omitted stock identity restricts current opportunities while keeping visible observations
+  ---
+  duration_ms: 63.327902
+  type: 'test'
+  ...
+# Subtest: contradictory or malformed inherited candidate scope cannot authorize a partial group
+ok 22 - contradictory or malformed inherited candidate scope cannot authorize a partial group
+  ---
+  duration_ms: 2.212074
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 513.233478

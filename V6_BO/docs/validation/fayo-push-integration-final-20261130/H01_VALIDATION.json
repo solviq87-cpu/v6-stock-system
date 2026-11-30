@@ -1,0 +1,82 @@
+{
+  "at": "2026-11-30T17:18:04.133960+00:00",
+  "baselineCommit": "52f5c15e354eefdf8c3897fb26eb82b7ff02ff4e",
+  "ruleSetVersion": "2026-11-30.3",
+  "relatedRegression": {
+    "tests": 278,
+    "passed": 278,
+    "failed": 0,
+    "skipped": 0,
+    "command": "node --test tests/assistant-active-reservation.test.js tests/assistant-installed-catalog.test.js tests/assistant-catalog-rule-adapter.test.js tests/investment-assistant-runtime.recovered-subset.test.js tests/assistant-dispatch-index.test.js tests/investment-assistant-http.test.js tests/push-rules-*.test.js"
+  },
+  "staticChecks": {
+    "command": "npm run check",
+    "exitCode": 0
+  },
+  "sourceFiles": [
+    {
+      "path": "V6_BO/config/push-rules/conditional-prohibited.v1.json",
+      "sha256": "4bbc6c22c748681186e5f3d576062b8cc4216c0617d37c2c4e8033c44520161f"
+    },
+    {
+      "path": "V6_BO/config/push-rules/mandatory.v1.json",
+      "sha256": "08896bbc200f230172e79c21b4fca4ec136367f5e05513c98269afc13b6e3512"
+    },
+    {
+      "path": "V6_BO/config/push-rules/workflow-priority.v1.json",
+      "sha256": "77e5008651e51d8bd828faca6699ea8be07beae04826a591adcfeb46097c0e1e"
+    },
+    {
+      "path": "V6_BO/docs/validation/fayo-push-integration-final-20261130/README.md",
+      "sha256": "589af7e3fa49ffc39cbc351ffd30437b200f34e03b8a9ff00302987aac4a0540"
+    },
+    {
+      "path": "V6_BO/src/core/push-rules/index.js",
+      "sha256": "ee0da4160331bf71ea6d6bc62af1c5cbbb8e7bce857fdfba5ecd39285d180d5a"
+    },
+    {
+      "path": "V6_BO/src/server/assistant-catalog-rule-adapter.js",
+      "sha256": "982fce749ec167b1e06f8bea5f879dedc4a2cf6187cc649699e7222cdc343d2d"
+    },
+    {
+      "path": "V6_BO/src/server/investment-assistant-policy.js",
+      "sha256": "d143df3fa99523060a6c5638706794ccbb2d168022c2d35aa0d857359fd9f9d1"
+    },
+    {
+      "path": "V6_BO/src/server/investment-assistant-runtime.js",
+      "sha256": "4be0b80d258023fb08c9fb89519f1e3809292296223a5ca07299bb560aab37e1"
+    },
+    {
+      "path": "V6_BO/tests/assistant-catalog-rule-adapter.test.js",
+      "sha256": "a2f89e1a2c814ae8665eda61ac0ec8634f82985c3955bac0e81ebd0382698eaf"
+    },
+    {
+      "path": "V6_BO/tests/assistant-installed-catalog.test.js",
+      "sha256": "04ea379c9fafd8ecbe34078d130bc012033f1e47bbee329c658eab3081657843"
+    },
+    {
+      "path": "V6_BO/tests/investment-assistant-http.test.js",
+      "sha256": "e8dfe121f6c4e1cb916f6dbe66626ad48546d3d3819daef9be5e5e0aa6fbefde"
+    },
+    {
+      "path": "V6_BO/tests/push-rules-contract.test.js",
+      "sha256": "f0dda55fec6ea6d9d213513dee73b662e1bbea49abcd0bee4b76527794c00d88"
+    },
+    {
+      "path": "V6_BO/tests/push-rules-scope.test.js",
+      "sha256": "d5f9640d7807bb80e817be76281d3552e00c55b4cb2c525ee38c0c2ef6dab4ac"
+    },
+    {
+      "path": "V6_BO/tests/assistant-active-reservation.test.js",
+      "sha256": "7f88f3e760786fd6ed6a30c2a4aa1611b8f87131b8a84ef4841fab51986c07e7"
+    },
+    {
+      "path": "V6_BO/docs/push-rules/CONTRACT_ACTIVE_RESERVATION_V1.md",
+      "sha256": "44c16457ea8b3984980f30e2b48ec1903d4c76feccbc65108137553c21fa937c"
+    }
+  ],
+  "fullRegressionForFinalIntegration": "pending",
+  "formalDeployment": false,
+  "realTransmission": false,
+  "deviceConfirmed": false
+}

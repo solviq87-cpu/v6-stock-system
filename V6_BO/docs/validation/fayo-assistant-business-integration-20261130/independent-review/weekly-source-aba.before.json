@@ -1,0 +1,15 @@
+{
+  "status": "available",
+  "returnedRevision": 2,
+  "retainedCurrentRevision": 1,
+  "projectedLines": [
+    "原日复盘 2026-11-27：B 中途替换资料。"
+  ],
+  "recheckAccepted": true,
+  "currentBytesEqualOriginalA": true,
+  "usedOnlyIsolatedFixture": true,
+  "realGateway": false,
+  "readerSha256": "a50bfb6dba5617a3551efcbe7bfaf3c84049290220887119484416ab48b28fa0",
+  "sourceEdited": false,
+  "probeExitCode": 0
+}

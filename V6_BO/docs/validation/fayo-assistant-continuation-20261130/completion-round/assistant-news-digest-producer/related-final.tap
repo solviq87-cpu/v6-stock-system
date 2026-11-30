@@ -1,0 +1,673 @@
+TAP version 13
+# Subtest: P17 original daily entry preserves private legacy delivery and its original selected body
+ok 1 - P17 original daily entry preserves private legacy delivery and its original selected body
+  ---
+  duration_ms: 101.81439
+  type: 'test'
+  ...
+# Subtest: P17 original daily entry cannot bypass a saved disabled assistant
+ok 2 - P17 original daily entry cannot bypass a saved disabled assistant
+  ---
+  duration_ms: 27.899187
+  type: 'test'
+  ...
+# Subtest: P17 original weekend entry preserves private legacy delivery and its original selected body
+ok 3 - P17 original weekend entry preserves private legacy delivery and its original selected body
+  ---
+  duration_ms: 23.519236
+  type: 'test'
+  ...
+# Subtest: P17 original weekend entry cannot bypass a saved disabled assistant
+ok 4 - P17 original weekend entry cannot bypass a saved disabled assistant
+  ---
+  duration_ms: 26.000293
+  type: 'test'
+  ...
+# Subtest: P17 original holiday entry preserves private legacy delivery and its original selected body
+ok 5 - P17 original holiday entry preserves private legacy delivery and its original selected body
+  ---
+  duration_ms: 29.416303
+  type: 'test'
+  ...
+# Subtest: P17 original holiday entry cannot bypass a saved disabled assistant
+ok 6 - P17 original holiday entry cannot bypass a saved disabled assistant
+  ---
+  duration_ms: 30.343845
+  type: 'test'
+  ...
+# Subtest: P17 original manual entry preserves private legacy delivery and its original selected body
+ok 7 - P17 original manual entry preserves private legacy delivery and its original selected body
+  ---
+  duration_ms: 22.594478
+  type: 'test'
+  ...
+# Subtest: P17 original manual entry cannot bypass a saved disabled assistant
+ok 8 - P17 original manual entry cannot bypass a saved disabled assistant
+  ---
+  duration_ms: 25.685128
+  type: 'test'
+  ...
+# Subtest: P17 original manual-holiday entry preserves private legacy delivery and its original selected body
+ok 9 - P17 original manual-holiday entry preserves private legacy delivery and its original selected body
+  ---
+  duration_ms: 24.260313
+  type: 'test'
+  ...
+# Subtest: P17 original manual-holiday entry cannot bypass a saved disabled assistant
+ok 10 - P17 original manual-holiday entry cannot bypass a saved disabled assistant
+  ---
+  duration_ms: 19.384261
+  type: 'test'
+  ...
+# Subtest: P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"categories":{"news":false}}
+ok 11 - P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"categories":{"news":false}}
+  ---
+  duration_ms: 18.415306
+  type: 'test'
+  ...
+# Subtest: P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"holdings-only"}
+ok 12 - P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"holdings-only"}
+  ---
+  duration_ms: 20.870517
+  type: 'test'
+  ...
+# Subtest: P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"watchlist-only"}
+ok 13 - P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"watchlist-only"}
+  ---
+  duration_ms: 18.618396
+  type: 'test'
+  ...
+# Subtest: P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"industries-only","industries":["银行"]}
+ok 14 - P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"industries-only","industries":["银行"]}
+  ---
+  duration_ms: 16.600407
+  type: 'test'
+  ...
+# Subtest: P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"risk-only"}
+ok 15 - P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"risk-only"}
+  ---
+  duration_ms: 16.523378
+  type: 'test'
+  ...
+# Subtest: P17 saved news-only custom renders and sends news without reading any account
+ok 16 - P17 saved news-only custom renders and sends news without reading any account
+  ---
+  duration_ms: 17.504696
+  type: 'test'
+  ...
+# Subtest: P17 saved news-only market-summary renders and sends news without reading any account
+ok 17 - P17 saved news-only market-summary renders and sends news without reading any account
+  ---
+  duration_ms: 15.879756
+  type: 'test'
+  ...
+# Subtest: P17 queued original summary rereads saved preferences: disabled
+ok 18 - P17 queued original summary rereads saved preferences: disabled
+  ---
+  duration_ms: 17.1202
+  type: 'test'
+  ...
+# Subtest: P17 queued original summary rereads saved preferences: removed
+ok 19 - P17 queued original summary rereads saved preferences: removed
+  ---
+  duration_ms: 16.061237
+  type: 'test'
+  ...
+# Subtest: P17 queued original summary rereads saved preferences: unreadable
+ok 20 - P17 queued original summary rereads saved preferences: unreadable
+  ---
+  duration_ms: 20.428324
+  type: 'test'
+  ...
+# Subtest: P17 every original aggregate contributor remains bound even beyond eight headline items
+ok 21 - P17 every original aggregate contributor remains bound even beyond eight headline items
+  ---
+  duration_ms: 26.47135
+  type: 'test'
+  ...
+# Subtest: P17 a wholly unrelated out-of-period event retraction does not invalidate this summary
+ok 22 - P17 a wholly unrelated out-of-period event retraction does not invalidate this summary
+  ---
+  duration_ms: 19.520667
+  type: 'test'
+  ...
+# Subtest: P17 the literal archive-count line stays bound even when a removed row is outside the requested dates
+ok 23 - P17 the literal archive-count line stays bound even when a removed row is outside the requested dates
+  ---
+  duration_ms: 15.769219
+  type: 'test'
+  ...
+# Subtest: P17 a current held negative outside the summary dates is an actual portfolio contributor
+ok 24 - P17 a current held negative outside the summary dates is an actual portfolio contributor
+  ---
+  duration_ms: 24.285218
+  type: 'test'
+  ...
+# Subtest: P17 the current portfolio predicate expires independently of historical summary evidence
+ok 25 - P17 the current portfolio predicate expires independently of historical summary evidence
+  ---
+  duration_ms: 27.455294
+  type: 'test'
+  ...
+# Subtest: P17 a deleted original account is not recreated or adopted by a digest
+ok 26 - P17 a deleted original account is not recreated or adopted by a digest
+  ---
+  duration_ms: 17.540448
+  type: 'test'
+  ...
+# Subtest: P17 a synchronous holiday subscription rejection leaves the original day available for a valid later attempt
+ok 27 - P17 a synchronous holiday subscription rejection leaves the original day available for a valid later attempt
+  ---
+  duration_ms: 17.193341
+  type: 'test'
+  ...
+# Subtest: P17 original historical holiday evidence retains its own dates rather than receiving a new current-news TTL
+ok 28 - P17 original historical holiday evidence retains its own dates rather than receiving a new current-news TTL
+  ---
+  duration_ms: 14.768163
+  type: 'test'
+  ...
+# Subtest: P17 an actual journal revision cannot lend its identity to an older queued body
+ok 29 - P17 an actual journal revision cannot lend its identity to an older queued body
+  ---
+  duration_ms: 19.160389
+  type: 'test'
+  ...
+# Subtest: P17 queued summary rejects an unreadable or changed original dependency: unknown-intake
+ok 30 - P17 queued summary rejects an unreadable or changed original dependency: unknown-intake
+  ---
+  duration_ms: 19.076611
+  type: 'test'
+  ...
+# Subtest: P17 queued summary rejects an unreadable or changed original dependency: damaged-journal
+ok 31 - P17 queued summary rejects an unreadable or changed original dependency: damaged-journal
+  ---
+  duration_ms: 16.884338
+  type: 'test'
+  ...
+# Subtest: P17 queued summary rejects an unreadable or changed original dependency: damaged-account
+ok 32 - P17 queued summary rejects an unreadable or changed original dependency: damaged-account
+  ---
+  duration_ms: 16.253195
+  type: 'test'
+  ...
+# Subtest: P17 queued summary rejects an unreadable or changed original dependency: reset-account
+ok 33 - P17 queued summary rejects an unreadable or changed original dependency: reset-account
+  ---
+  duration_ms: 18.904512
+  type: 'test'
+  ...
+# Subtest: P17 queued summary rejects an unreadable or changed original dependency: stale-projection
+ok 34 - P17 queued summary rejects an unreadable or changed original dependency: stale-projection
+  ---
+  duration_ms: 15.142824
+  type: 'test'
+  ...
+# Subtest: P17 an unknown gateway result keeps the original daily marker without public fallback or retry
+ok 35 - P17 an unknown gateway result keeps the original daily marker without public fallback or retry
+  ---
+  duration_ms: 21.35481
+  type: 'test'
+  ...
+# Subtest: P17 automatic replicas preserve the original terminal receipt and daily lock without external delivery
+ok 36 - P17 automatic replicas preserve the original terminal receipt and daily lock without external delivery
+  ---
+  duration_ms: 14.410808
+  type: 'test'
+  ...
+# Subtest: weekday market push remains trading-day gated while weekends never make old prices live
+ok 37 - weekday market push remains trading-day gated while weekends never make old prices live
+  ---
+  duration_ms: 5.145648
+  type: 'test'
+  ...
+# Subtest: daily news push stays independent of market holidays and weekend digest has dedup window
+ok 38 - daily news push stays independent of market holidays and weekend digest has dedup window
+  ---
+  duration_ms: 1.686419
+  type: 'test'
+  ...
+# Subtest: Feishu remains the cloud-side push path with private/public separation
+ok 39 - Feishu remains the cloud-side push path with private/public separation
+  ---
+  duration_ms: 2.697307
+  type: 'test'
+  ...
+# Subtest: unverified and private Feishu risk summary cannot be auto-sent from a client
+ok 40 - unverified and private Feishu risk summary cannot be auto-sent from a client
+  ---
+  duration_ms: 0.739496
+  type: 'test'
+  ...
+# Subtest: same-window news with ordered original receipt and archive is only a de-duplicated reference
+ok 41 - same-window news with ordered original receipt and archive is only a de-duplicated reference
+  ---
+  duration_ms: 2.251121
+  type: 'test'
+  ...
+# Subtest: a cached reference archived before its stated receipt cannot establish contemporaneous evidence
+ok 42 - a cached reference archived before its stated receipt cannot establish contemporaneous evidence
+  ---
+  duration_ms: 0.237114
+  type: 'test'
+  ...
+# Subtest: malformed or reversed market-event clocks withhold the entire investigation
+ok 43 - malformed or reversed market-event clocks withhold the entire investigation
+  ---
+  duration_ms: 0.325238
+  type: 'test'
+  ...
+# Subtest: receipt or archive after discovery cannot be backfilled, and an earlier public date is not enough
+ok 44 - receipt or archive after discovery cannot be backfilled, and an earlier public date is not enough
+  ---
+  duration_ms: 0.339818
+  type: 'test'
+  ...
+# Subtest: source-time boundary permits exact receipt/archive equality without asserting causal attribution
+ok 45 - source-time boundary permits exact receipt/archive equality without asserting causal attribution
+  ---
+  duration_ms: 0.350869
+  type: 'test'
+  ...
+# Subtest: actual refresh replaces the current category and cannot revive an old positive after retraction
+ok 46 - actual refresh replaces the current category and cannot revive an old positive after retraction
+  ---
+  duration_ms: 47.485462
+  type: 'test'
+  ...
+# Subtest: same-category and security revisions replace prior projections rather than accumulating old references
+ok 47 - same-category and security revisions replace prior projections rather than accumulating old references
+  ---
+  duration_ms: 14.004635
+  type: 'test'
+  ...
+# Subtest: referenced existing-file corruption and permission changes invalidate a warm cache immediately
+ok 48 - referenced existing-file corruption and permission changes invalidate a warm cache immediately
+  ---
+  duration_ms: 12.674319
+  type: 'test'
+  ...
+# Subtest: unreferenced mutation has a bounded one-second metadata audit window; append revocation is immediate
+ok 49 - unreferenced mutation has a bounded one-second metadata audit window; append revocation is immediate
+  ---
+  duration_ms: 11.367472
+  type: 'test'
+  ...
+# Subtest: unbound legacy cache and failed intake cannot retain positive support
+ok 50 - unbound legacy cache and failed intake cannot retain positive support
+  ---
+  duration_ms: 7.155409
+  type: 'test'
+  ...
+# Subtest: current raw content must match the classified cache even when the version hash remains intact
+ok 51 - current raw content must match the classified cache even when the version hash remains intact
+  ---
+  duration_ms: 10.466809
+  type: 'test'
+  ...
+# Subtest: real CLI retraction changes actual pre-buy filtering without a network refresh or stale negative flags
+ok 52 - real CLI retraction changes actual pre-buy filtering without a network refresh or stale negative flags
+  ---
+  duration_ms: 150.77463
+  type: 'test'
+  ...
+# actual CLI append: pre-buy excluded before withdrawal, admitted after withdrawal; no refresh or external dispatch
+# Subtest: bounded cache cost with 100 journal rows and 6000 actual support checks
+ok 53 - bounded cache cost with 100 journal rows and 6000 actual support checks
+  ---
+  duration_ms: 177.076711
+  type: 'test'
+  ...
+# {"journalRows":100,"supportChecks":6000,"elapsedMs":126.16,"reads":0,"inventories":0,"stats":18000,"pushes":0}
+# Subtest: bounded cache cost with 1000 journal rows and 6000 actual support checks
+ok 54 - bounded cache cost with 1000 journal rows and 6000 actual support checks
+  ---
+  duration_ms: 477.7323
+  type: 'test'
+  ...
+# {"journalRows":1000,"supportChecks":6000,"elapsedMs":99.59,"reads":0,"inventories":0,"stats":18000,"pushes":0}
+# Subtest: full body negative overrides a positive title and the 90-character display excerpt
+ok 55 - full body negative overrides a positive title and the 90-character display excerpt
+  ---
+  duration_ms: 7.561034
+  type: 'test'
+  ...
+# Subtest: source time expires positive, negative and sector decisions without a provider refresh; holiday history survives
+ok 56 - source time expires positive, negative and sector decisions without a provider refresh; holiday history survives
+  ---
+  duration_ms: 6.824846
+  type: 'test'
+  ...
+# Subtest: missing source time and future relative to the consumer clock cannot affect a candidate
+ok 57 - missing source time and future relative to the consumer clock cannot affect a candidate
+  ---
+  duration_ms: 4.706404
+  type: 'test'
+  ...
+# Subtest: startup repairs both sentiment directions from full evidence including holiday history without rewriting source
+ok 58 - startup repairs both sentiment directions from full evidence including holiday history without rewriting source
+  ---
+  duration_ms: 5.873579
+  type: 'test'
+  ...
+# Subtest: seed retains successful pages when one column fails and bounds repeated pagination cursors
+ok 59 - seed retains successful pages when one column fails and bounds repeated pagination cursors
+  ---
+  duration_ms: 5.178438
+  type: 'test'
+  ...
+# Subtest: incremental collection tolerates a failed/malformed column and retains prior evidence on all-failed
+ok 60 - incremental collection tolerates a failed/malformed column and retains prior evidence on all-failed
+  ---
+  duration_ms: 4.1424
+  type: 'test'
+  ...
+# Subtest: wrong archive category never turns a current negative into a positive and unbound history survives repair
+ok 61 - wrong archive category never turns a current negative into a positive and unbound history survives repair
+  ---
+  duration_ms: 3.8258
+  type: 'test'
+  ...
+# Subtest: actual three-day archive helper is invariant to UTC, Shanghai, Tokyo and New York host zones
+ok 62 - actual three-day archive helper is invariant to UTC, Shanghai, Tokyo and New York host zones
+  ---
+  duration_ms: 283.262289
+  type: 'test'
+  ...
+# Subtest: persisted original, two revisions and terminal retraction survive a separate process restart
+ok 63 - persisted original, two revisions and terminal retraction survive a separate process restart
+  ---
+  duration_ms: 107.398691
+  type: 'test'
+  ...
+# Subtest: revision identity dedupes repeated intake but conflicts never overwrite
+ok 64 - revision identity dedupes repeated intake but conflicts never overwrite
+  ---
+  duration_ms: 7.887257
+  type: 'test'
+  ...
+# Subtest: wrong supersedes, event/source, original clock and post-retraction edits fail closed
+ok 65 - wrong supersedes, event/source, original clock and post-retraction edits fail closed
+  ---
+  duration_ms: 13.268984
+  type: 'test'
+  ...
+# Subtest: future clocks are rejected and missing source time/link stays unknown rather than received time
+ok 66 - future clocks are rejected and missing source time/link stays unknown rather than received time
+  ---
+  duration_ms: 2.909633
+  type: 'test'
+  ...
+# Subtest: invalid batch validates before any publish; read-only empty query creates no directory
+ok 67 - invalid batch validates before any publish; read-only empty query creates no directory
+  ---
+  duration_ms: 3.87826
+  type: 'test'
+  ...
+# Subtest: mutation, chain gaps, symlinks, exposed output and active writers are observable failures
+ok 68 - mutation, chain gaps, symlinks, exposed output and active writers are observable failures
+  ---
+  duration_ms: 4.17913
+  type: 'test'
+  ...
+# Subtest: provider batches preserve source clocks, dedupe columns and mark un-timed revisions unknown
+ok 69 - provider batches preserve source clocks, dedupe columns and mark un-timed revisions unknown
+  ---
+  duration_ms: 12.698802
+  type: 'test'
+  ...
+# Subtest: provider time parsing uses explicit China zone, rejects ambiguity and invalid civil dates
+ok 70 - provider time parsing uses explicit China zone, rejects ambiguity and invalid civil dates
+  ---
+  duration_ms: 0.216948
+  type: 'test'
+  ...
+# Subtest: actual server producer metadata does not replace absent, invalid or future publication with receipt time
+ok 71 - actual server producer metadata does not replace absent, invalid or future publication with receipt time
+  ---
+  duration_ms: 21.099118
+  type: 'test'
+  ...
+# Subtest: existing server consumers refresh retractions after CLI append without process restart
+ok 72 - existing server consumers refresh retractions after CLI append without process restart
+  ---
+  duration_ms: 29.810709
+  type: 'test'
+  ...
+# Subtest: full provider seed batches over 200 rows are preserved rather than silently truncated
+ok 73 - full provider seed batches over 200 rows are preserved rather than silently truncated
+  ---
+  duration_ms: 76.63819
+  type: 'test'
+  ...
+# Subtest: read-only UI uses text nodes for titles/body and rejects script and credential links
+ok 74 - read-only UI uses text nodes for titles/body and rejects script and credential links
+  ---
+  duration_ms: 2.077629
+  type: 'test'
+  ...
+# Subtest: D65/D40 sparse securities are rejected before append and cannot poison journal recovery
+ok 75 - D65/D40 sparse securities are rejected before append and cannot poison journal recovery
+  ---
+  duration_ms: 2.129425
+  type: 'test'
+  ...
+# Subtest: D65 current and point-in-time news queries reject coerced security identities
+ok 76 - D65 current and point-in-time news queries reject coerced security identities
+  ---
+  duration_ms: 3.417778
+  type: 'test'
+  ...
+# Subtest: H05/H12 first news receipt timing uses the visible original records only
+ok 77 - H05/H12 first news receipt timing uses the visible original records only
+  ---
+  duration_ms: 4.323322
+  type: 'test'
+  ...
+# Subtest: H08 indexed news revision lookup retains source partition, replay idempotence and terminal history
+ok 78 - H08 indexed news revision lookup retains source partition, replay idempotence and terminal history
+  ---
+  duration_ms: 100.354178
+  type: 'test'
+  ...
+# Subtest: M integration keeps F point-in-time content groups and H receipt timing together after a source retraction
+ok 79 - M integration keeps F point-in-time content groups and H receipt timing together after a source retraction
+  ---
+  duration_ms: 3.419807
+  type: 'test'
+  ...
+# Subtest: P12 original legacy news without watch context keeps its private queue, dedup and honest acceptance result
+ok 80 - P12 original legacy news without watch context keeps its private queue, dedup and honest acceptance result
+  ---
+  duration_ms: 78.118332
+  type: 'test'
+  ...
+# Subtest: P12 news without watch context cannot dispatch after an original journal retraction
+ok 81 - P12 news without watch context cannot dispatch after an original journal retraction
+  ---
+  duration_ms: 20.065798
+  type: 'test'
+  ...
+# Subtest: P12 same-title original body revision invalidates the sealed queued news even if its mutable projection is replaced
+ok 82 - P12 same-title original body revision invalidates the sealed queued news even if its mutable projection is replaced
+  ---
+  duration_ms: 19.074849
+  type: 'test'
+  ...
+# Subtest: P12 original publication expiry cannot be renewed by another successful poll or receipt clock
+ok 83 - P12 original publication expiry cannot be renewed by another successful poll or receipt clock
+  ---
+  duration_ms: 10.207314
+  type: 'test'
+  ...
+# Subtest: P12 no-watch queued news fails closed for expired-source-snapshot
+ok 84 - P12 no-watch queued news fails closed for expired-source-snapshot
+  ---
+  duration_ms: 10.425777
+  type: 'test'
+  ...
+# Subtest: P12 no-watch queued news fails closed for unknown-source
+ok 85 - P12 no-watch queued news fails closed for unknown-source
+  ---
+  duration_ms: 9.325502
+  type: 'test'
+  ...
+# Subtest: P12 no-watch queued news fails closed for damaged-journal
+ok 86 - P12 no-watch queued news fails closed for damaged-journal
+  ---
+  duration_ms: 11.050128
+  type: 'test'
+  ...
+# Subtest: P12 an already saved news subscription narrows original producer admission: {"enabled":false}
+ok 87 - P12 an already saved news subscription narrows original producer admission: {"enabled":false}
+  ---
+  duration_ms: 12.3201
+  type: 'test'
+  ...
+# Subtest: P12 an already saved news subscription narrows original producer admission: {"enabled":true,"categories":{"news":false}}
+ok 88 - P12 an already saved news subscription narrows original producer admission: {"enabled":true,"categories":{"news":false}}
+  ---
+  duration_ms: 11.574135
+  type: 'test'
+  ...
+# Subtest: P12 an already saved news subscription narrows original producer admission: {"enabled":true,"mode":"risk-only"}
+ok 89 - P12 an already saved news subscription narrows original producer admission: {"enabled":true,"mode":"risk-only"}
+  ---
+  duration_ms: 14.126945
+  type: 'test'
+  ...
+# Subtest: P12 an already saved news subscription narrows original producer admission: {"enabled":true,"mode":"important-opportunities"}
+ok 90 - P12 an already saved news subscription narrows original producer admission: {"enabled":true,"mode":"important-opportunities"}
+  ---
+  duration_ms: 9.202256
+  type: 'test'
+  ...
+# Subtest: P12 an already saved news subscription narrows original producer admission: {"enabled":true,"mode":"ai-research"}
+ok 91 - P12 an already saved news subscription narrows original producer admission: {"enabled":true,"mode":"ai-research"}
+  ---
+  duration_ms: 9.653032
+  type: 'test'
+  ...
+# Subtest: P12 current news category is checked again after queueing
+ok 92 - P12 current news category is checked again after queueing
+  ---
+  duration_ms: 10.093188
+  type: 'test'
+  ...
+# Subtest: P12 current original holdings are reread rather than reusing the list at admission
+ok 93 - P12 current original holdings are reread rather than reusing the list at admission
+  ---
+  duration_ms: 9.529161
+  type: 'test'
+  ...
+# Subtest: P12 mixed direct securities are rejected for holdings-only instead of approving the matching subset
+ok 94 - P12 mixed direct securities are rejected for holdings-only instead of approving the matching subset
+  ---
+  duration_ms: 8.6384
+  type: 'test'
+  ...
+# Subtest: P12 mixed direct securities are rejected for watchlist-only instead of approving the matching subset
+ok 95 - P12 mixed direct securities are rejected for watchlist-only instead of approving the matching subset
+  ---
+  duration_ms: 11.201119
+  type: 'test'
+  ...
+# Subtest: P12 industry subscriptions apply to every original sector in an aggregated news body
+ok 96 - P12 industry subscriptions apply to every original sector in an aggregated news body
+  ---
+  duration_ms: 9.602596
+  type: 'test'
+  ...
+# Subtest: P12 indirect stock names rendered from the sector cache cannot bypass the subscribed symbol scope
+ok 97 - P12 indirect stock names rendered from the sector cache cannot bypass the subscribed symbol scope
+  ---
+  duration_ms: 9.228032
+  type: 'test'
+  ...
+# Subtest: P12 an extra security written in original summary text is part of the frozen message scope
+ok 98 - P12 an extra security written in original summary text is part of the frozen message scope
+  ---
+  duration_ms: 7.811161
+  type: 'test'
+  ...
+# Subtest: P12 a removed indirect watchlist member blocks a message whose original personalized direct match is unchanged
+ok 99 - P12 a removed indirect watchlist member blocks a message whose original personalized direct match is unchanged
+  ---
+  duration_ms: 10.497992
+  type: 'test'
+  ...
+# Subtest: P12 a persisted enabled matching subscription and unchanged original private relevance still send
+ok 100 - P12 a persisted enabled matching subscription and unchanged original private relevance still send
+  ---
+  duration_ms: 11.574145
+  type: 'test'
+  ...
+# Subtest: P12 an uncertain original private receipt retains the original producer dedup and quota hold
+ok 101 - P12 an uncertain original private receipt retains the original producer dedup and quota hold
+  ---
+  duration_ms: 13.875497
+  type: 'test'
+  ...
+# Subtest: P12 a matching saved scope still delivers: holdings-only
+ok 102 - P12 a matching saved scope still delivers: holdings-only
+  ---
+  duration_ms: 9.850545
+  type: 'test'
+  ...
+# Subtest: P12 a matching saved scope still delivers: industries-only
+ok 103 - P12 a matching saved scope still delivers: industries-only
+  ---
+  duration_ms: 8.441084
+  type: 'test'
+  ...
+# Subtest: P12 every actually selected event in a multi-news body is bound to the original journal revision
+ok 104 - P12 every actually selected event in a multi-news body is bound to the original journal revision
+  ---
+  duration_ms: 11.626149
+  type: 'test'
+  ...
+# Subtest: P12 rendered explicit sectors beyond the two-sector preview still belong to the subscription scope
+ok 105 - P12 rendered explicit sectors beyond the two-sector preview still belong to the subscription scope
+  ---
+  duration_ms: 7.481258
+  type: 'test'
+  ...
+# Subtest: P12 an original rate-limit retry repeats the sealed journal check before a second gateway request
+ok 106 - P12 an original rate-limit retry repeats the sealed journal check before a second gateway request
+  ---
+  duration_ms: 12.134838
+  type: 'test'
+  ...
+# Subtest: P12 saved assistant configuration cannot disappear into legacy allowance for an already queued news message
+ok 107 - P12 saved assistant configuration cannot disappear into legacy allowance for an already queued news message
+  ---
+  duration_ms: 7.838145
+  type: 'test'
+  ...
+# Subtest: P12 first observed saved preferences bind even a message originally admitted under legacy settings
+ok 108 - P12 first observed saved preferences bind even a message originally admitted under legacy settings
+  ---
+  duration_ms: 9.883256
+  type: 'test'
+  ...
+# Subtest: P12 personal review remains synchronous and drains an unsupported Promise: resolved-with-forged-ok
+ok 109 - P12 personal review remains synchronous and drains an unsupported Promise: resolved-with-forged-ok
+  ---
+  duration_ms: 96.381481
+  type: 'test'
+  ...
+# Subtest: P12 personal review remains synchronous and drains an unsupported Promise: rejected
+ok 110 - P12 personal review remains synchronous and drains an unsupported Promise: rejected
+  ---
+  duration_ms: 137.409642
+  type: 'test'
+  ...
+1..110
+# tests 110
+# suites 0
+# pass 110
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1461.093735

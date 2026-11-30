@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: original learn notification consumes explicit saved off without disabling statistics
+ok 1 - original learn notification consumes explicit saved off without disabling statistics
+  ---
+  duration_ms: 6.090498
+  type: 'test'
+  ...
+# Subtest: original learn notification honors research category and the original subscription modes
+ok 2 - original learn notification honors research category and the original subscription modes
+  ---
+  duration_ms: 18.569373
+  type: 'test'
+  ...
+# Subtest: original learn research summary keeps custom, research and legacy subscriptions private
+ok 3 - original learn research summary keeps custom, research and legacy subscriptions private
+  ---
+  duration_ms: 10.183281
+  type: 'test'
+  ...
+# Subtest: queued learn research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+ok 4 - queued learn research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+  ---
+  duration_ms: 8.30307
+  type: 'test'
+  ...
+# Subtest: queued learn research summary rejects changed original facts and a changed day
+ok 5 - queued learn research summary rejects changed original facts and a changed day
+  ---
+  duration_ms: 5.483732
+  type: 'test'
+  ...
+# Subtest: queued learn research summary retains current primary, private and verified configuration gates
+ok 6 - queued learn research summary retains current primary, private and verified configuration gates
+  ---
+  duration_ms: 6.686337
+  type: 'test'
+  ...
+# Subtest: original missed notification consumes explicit saved off without disabling statistics
+ok 7 - original missed notification consumes explicit saved off without disabling statistics
+  ---
+  duration_ms: 4.597512
+  type: 'test'
+  ...
+# Subtest: original missed notification honors research category and the original subscription modes
+ok 8 - original missed notification honors research category and the original subscription modes
+  ---
+  duration_ms: 14.470473
+  type: 'test'
+  ...
+# Subtest: original missed research summary keeps custom, research and legacy subscriptions private
+ok 9 - original missed research summary keeps custom, research and legacy subscriptions private
+  ---
+  duration_ms: 6.423715
+  type: 'test'
+  ...
+# Subtest: queued missed research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+ok 10 - queued missed research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+  ---
+  duration_ms: 7.359262
+  type: 'test'
+  ...
+# Subtest: queued missed research summary rejects changed original facts and a changed day
+ok 11 - queued missed research summary rejects changed original facts and a changed day
+  ---
+  duration_ms: 5.261158
+  type: 'test'
+  ...
+# Subtest: queued missed research summary retains current primary, private and verified configuration gates
+ok 12 - queued missed research summary retains current primary, private and verified configuration gates
+  ---
+  duration_ms: 7.195355
+  type: 'test'
+  ...
+# Subtest: original outcomes notification consumes explicit saved off without disabling statistics
+ok 13 - original outcomes notification consumes explicit saved off without disabling statistics
+  ---
+  duration_ms: 9.443117
+  type: 'test'
+  ...
+# Subtest: original outcomes notification honors research category and the original subscription modes
+ok 14 - original outcomes notification honors research category and the original subscription modes
+  ---
+  duration_ms: 16.993832
+  type: 'test'
+  ...
+# Subtest: original outcomes research summary keeps custom, research and legacy subscriptions private
+ok 15 - original outcomes research summary keeps custom, research and legacy subscriptions private
+  ---
+  duration_ms: 8.976455
+  type: 'test'
+  ...
+# Subtest: queued outcomes research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+ok 16 - queued outcomes research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+  ---
+  duration_ms: 11.948031
+  type: 'test'
+  ...
+# Subtest: queued outcomes research summary rejects changed original facts and a changed day
+ok 17 - queued outcomes research summary rejects changed original facts and a changed day
+  ---
+  duration_ms: 4.890827
+  type: 'test'
+  ...
+# Subtest: queued outcomes research summary retains current primary, private and verified configuration gates
+ok 18 - queued outcomes research summary retains current primary, private and verified configuration gates
+  ---
+  duration_ms: 8.03854
+  type: 'test'
+  ...
+# Subtest: non-trading research setting narrows original post-close research notifications only
+ok 19 - non-trading research setting narrows original post-close research notifications only
+  ---
+  duration_ms: 10.839544
+  type: 'test'
+  ...
+# Subtest: original learning timer delegates the same checked path without changing its window, once lock or retry
+ok 20 - original learning timer delegates the same checked path without changing its window, once lock or retry
+  ---
+  duration_ms: 2.765565
+  type: 'test'
+  ...
+# Subtest: original learning startup supplement keeps its old window and cannot report a disabled notification as queued
+ok 21 - original learning startup supplement keeps its old window and cannot report a disabled notification as queued
+  ---
+  duration_ms: 2.306003
+  type: 'test'
+  ...
+# Subtest: original synchronous queue refusal retains the daily retry for the two report producers
+ok 22 - original synchronous queue refusal retains the daily retry for the two report producers
+  ---
+  duration_ms: 9.282517
+  type: 'test'
+  ...
+# Subtest: read-only original report builders remain usable while saved notifications are off
+ok 23 - read-only original report builders remain usable while saved notifications are off
+  ---
+  duration_ms: 2.404181
+  type: 'test'
+  ...
+# Subtest: missed research queue rereads damaged original statistics without renaming or replacing them
+ok 24 - missed research queue rereads damaged original statistics without renaming or replacing them
+  ---
+  duration_ms: 1.875216
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 370.01888

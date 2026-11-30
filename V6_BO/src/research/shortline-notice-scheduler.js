@@ -3,7 +3,9 @@
 const fs=require('node:fs'),path=require('node:path');
 const {privateRoot}=require('../core/research-workspace-store');
 const {aShareCalendarDate}=require('../core/a-share-calendar');
+const {readReviewNoticeConfiguration,reviewNoticeMatches}=require('./shortline-review-notice-policy');
 const activeLeases=new Set();
+const activeReviewLeases=new Set();
 let authorityVersion=0;
 
 // Called synchronously by the configuration writer on demotion. A worker
@@ -15,6 +17,11 @@ function revokeNoticeAuthority(){
 // Public recovery shares the same primary-role revocation boundary. Returning
 // to primary must not resurrect work started before the revocation.
 function noticeAuthorityVersion(){return authorityVersion;}
+// A saved assistant change revokes only ordinary review notices. It must not
+// cancel factor-risk notifications or the original research/primary epoch.
+function revokeReviewNoticeAuthority(){
+  for(const flag of activeReviewLeases)Atomics.store(flag,0,0);
+}
 function noticeBooks(root){
   const base=privateRoot(root),books=[{book:'main',dir:base}],directory=path.join(base,'books');
   let handle;
@@ -29,8 +36,8 @@ function noticeBooks(root){
   }catch(e){if(e.code!=='ENOENT')throw e;}finally{handle?.closeSync();}
   return books.sort((a,b)=>a.book.localeCompare(b.book));
 }
-function createShortlineNoticeScheduler({root,getMarketSession,isPrimary,runJob,clock=Date.now,listBooks=noticeBooks,hasDue}){
-  let pending=false,nextScan=0,latch=null,cursor='',daySeen='';
+function createShortlineNoticeScheduler({root,getMarketSession,isPrimary,runJob,clock=Date.now,listBooks=noticeBooks,hasDue,readConfiguration}){
+  let pending=false,nextScan=0,latch=null,reviewLatch=null,cursor='',daySeen='',seenConfigured=false;
   const failures=new Map();
   const allowed=at=>{
     if(isPrimary()!==true||!Number.isSafeInteger(at))return null;
@@ -41,10 +48,21 @@ function createShortlineNoticeScheduler({root,getMarketSession,isPrimary,runJob,
   };
   return async function tick(){
     const now=clock(),day=allowed(now);
-    if(!day){if(latch)Atomics.store(latch,0,0);return {scheduled:0};}
+    if(!day){if(latch)Atomics.store(latch,0,0);if(reviewLatch)Atomics.store(reviewLatch,0,0);return {scheduled:0};}
     if(pending||now<nextScan)return {scheduled:0};
     pending=true;nextScan=now+30000;
     if(day!==daySeen){daySeen=day;cursor='';failures.clear();}
+    const review=readReviewNoticeConfiguration(readConfiguration,seenConfigured);
+    if(review.configured===true)seenConfigured=true;
+    // Register before the first await, so an off/on save during module loading
+    // cannot give this same tick a new ordinary notification authority.
+    reviewLatch=new Int32Array(new SharedArrayBuffer(4));Atomics.store(reviewLatch,0,review.allowed?1:0);activeReviewLeases.add(reviewLatch);
+    const checkReview=()=>{
+      if(!Atomics.load(reviewLatch,0))return;
+      const current=readReviewNoticeConfiguration(readConfiguration,seenConfigured);
+      if(current.configured===true)seenConfigured=true;
+      if(!reviewNoticeMatches(review,current))Atomics.store(reviewLatch,0,0);
+    };
     let scheduled=0,watch;
     try{
       const due=hasDue||(await import('./shortline/web-notices.mjs')).hasDueWebNotices;
@@ -61,13 +79,15 @@ function createShortlineNoticeScheduler({root,getMarketSession,isPrimary,runJob,
         if(!ready)continue;
         if(!latch){
           latch=new Int32Array(new SharedArrayBuffer(4));Atomics.store(latch,0,1);activeLeases.add(latch);
-          watch=setInterval(()=>{try{if(allowed(clock())!==day)Atomics.store(latch,0,0);}catch{Atomics.store(latch,0,0);}},250);
+          watch=setInterval(()=>{try{if(allowed(clock())!==day)Atomics.store(latch,0,0);}catch{Atomics.store(latch,0,0);}checkReview();},250);
           watch.unref();
         }
         if(!Atomics.load(latch,0)||allowed(clock())!==day)break;
+        checkReview();
         cursor=book;scheduled++;
         let result;
-        try{result=await runJob({action:'shortline-web-notices',root,book,day,now:time,primaryFlag:latch.buffer});}catch{}
+        try{result=await runJob({action:'shortline-web-notices',root,book,day,now:time,primaryFlag:latch.buffer,
+          reviewFlag:reviewLatch.buffer,reviewConfigured:review.configured,reviewRevision:review.revision});}catch{}
         if(!result?.ok){
           const count=(failures.get(book)?.count||0)+1;
           failures.set(book,{count,at:time+Math.min(300000,30000*2**Math.min(count,4))});
@@ -79,8 +99,9 @@ function createShortlineNoticeScheduler({root,getMarketSession,isPrimary,runJob,
     }finally{
       clearInterval(watch);
       if(latch){Atomics.store(latch,0,0);activeLeases.delete(latch);latch=null;}
+      if(reviewLatch){Atomics.store(reviewLatch,0,0);activeReviewLeases.delete(reviewLatch);reviewLatch=null;}
       pending=false;
     }
   };
 }
-module.exports={createShortlineNoticeScheduler,revokeNoticeAuthority,noticeAuthorityVersion,noticeBooks};
+module.exports={createShortlineNoticeScheduler,revokeNoticeAuthority,revokeReviewNoticeAuthority,noticeAuthorityVersion,noticeBooks};

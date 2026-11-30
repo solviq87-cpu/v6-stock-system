@@ -95,14 +95,25 @@ function block(startMarker, endMarker) {
     // ② sendOnce 同步抛异常
     {
       const sent = [];
-      const q = mk(() => { throw new Error('boom'); });
+      const privateReason = 'boom: webhook=PRIVATE_WEBHOOK_CANARY otp=PRIVATE_OTP_CANARY';
+      let attempts = 0;
+      const q = mk(() => { attempts++; throw new Error(privateReason); }, { retry: 3 });
       let got = null;
       q.send('X', (o, i) => { got = { o, i }; });
       q.send('Y', () => { sent.push('Y'); });
       await new Promise(r => setTimeout(r, sleep));
       ok('sendOnce 抛异常也要结算（不许带走队列）', !!got && got.o === false, JSON.stringify(got));
       ok('异常之后队列仍能继续发', sent.indexOf('Y') >= 0);
-      ok('异常原因被带到回调里', !!got && /boom/.test(String(got.i)), String(got && got.i));
+      // 同步异常可能发生在 request.end() 之后。公开回调须保留未知态，
+      // 并使用隐私化原因；原始异常可能带 webhook / OTP，不能要求回显。
+      ok('异常回调明确保留送达未知和请求异常原因',
+        !!got && got.i === '送达结果未知：发送请求异常', String(got && got.i));
+      ok('异常回调不泄露原始异常中的 webhook / OTP',
+        !!got && !/PRIVATE_|webhook=|otp=/.test(String(got.i)));
+      ok('异常结果未知不自动重发原消息（即使允许限频重试）',
+        attempts === 2 && q.stats().retried === 0, JSON.stringify(q.stats()));
+      ok('反证：直接把原始异常带回会泄露私密值',
+        /PRIVATE_WEBHOOK_CANARY/.test(String(new Error(privateReason).message)));
     }
     // ③ 正常回调不受影响：看门狗不能把成功的消息误判成失败
     {
@@ -152,37 +163,62 @@ function block(startMarker, endMarker) {
       ok('任一通道送到就不回滚', p1 >= 0 && p2 > p1 && /return/.test(seg.slice(p1, p2)));
     }
 
-    // 真跑四种组合：飞书×邮箱 的成功/失败
-    const run = (fsOk, mailOn, mailOk) => new Promise(resolve => {
+    // stripNoise 供静态扫描，会抹掉正则字面量；执行分类器须使用原始源码。
+    const unknownSource = (SV.match(/function sendResultUnknown\(info\) \{[\s\S]*?\n\}/) || [])[0];
+    ok('取得实际未知态分类器（不以恒 false 替代）', !!unknownSource);
+    const classifyUnknown = unknownSource ? new Function('return ' + unknownSource)() : () => false;
+    // 真跑四种原组合，并通过真实飞书队列验证发送前守门和未知态结算。
+    const run = async (fsOk, mailOn, mailOk, options = {}) => {
       const released = [];
+      const attempts = { feishu: 0, mail: 0 };
+      let reviewCalls = 0;
       let fsCb = null;
       // ⚠️ 段里会用到外层的 text —— 一并作为参数注入，否则 ReferenceError
       // ⚠️ 段里用到 mailReady()（2026-10-07 收口的邮箱唯一判据）—— 必须一并注入，
       //    否则 ReferenceError 直接把套件打崩（node --check 查不出来）。
       const cfg = { qqMail: mailOn ? { user: 'a', authCode: 'b', to: 'c' } : {} };
       const _mr = () => { const m = cfg.qqMail; return !!(m && m.user && m.authCode && m.to); };
-      // ⛔ fz 轮：段里多了一个 sendResultUnknown（区分"超时=结果未知"与"明确拒绝"），
-      //    少注入就会 ReferenceError 把套件打崩（node --check 查不出来）。
-      //    这里恒返回 false = 本组测的是「确认失败」路径；「结果未知」路径由 _test_push_unknown.js 覆盖。
-      // kb 轮：pushAll 内 pushLog 的 extra 经过 _extra 包装写入 codes，沙箱里注入一个 identity 即可
-      const f = new Function('text', 'S', 'feishuSend', 'sendQQMail', 'pushLog', '_release', 'mailReady', 'sendResultUnknown', '_extra', seg);
-      f('测试消息', { config: cfg },
-        (text, cb) => { fsCb = cb; },
-        async () => { if (!mailOk) throw new Error('mail fail'); },
-        () => {}, (why) => released.push(why), _mr, () => false, x => x);
-      setTimeout(() => {
-        fsCb(!!fsOk, fsOk ? 'ok' : 'feishu fail');
-        setTimeout(() => resolve(released), 60);
-      }, 20);
-    });
+      // _newsBeforeSend 是外层绑定，不注入就会掩盖后续所有回滚测试。
+      // 原四组不适用新闻审核时显式为 null；审核组运行真实队列的 beforeSend。
+      const beforeSend = options.review ? () => { reviewCalls++; return options.review(); } : null;
+      const queue = require('./feishuq.js').createQueue((text, cb) => {
+        attempts.feishu++; fsCb = cb;
+      }, { minGap: 0, retry: 0, guardMs: 1000, sleep: (ms, fn) => fn(), log: { warn() {}, error() {} } });
+      const f = new Function('text', 'S', 'feishuSend', 'sendQQMail', 'pushLog', '_release',
+        'mailReady', 'sendResultUnknown', '_extra', '_newsBeforeSend',
+        'let _pushLast;\n' + seg + '\nreturn () => _pushLast;');
+      const last = f('测试消息', { config: cfg },
+        (text, cb, opts) => queue.send(text, cb, opts),
+        async () => { attempts.mail++; if (!mailOk) throw new Error(options.mailInfo || 'mail fail'); },
+        () => {}, (why) => released.push(why), _mr, classifyUnknown, x => x, beforeSend);
+      if (fsCb) fsCb(!!fsOk, options.fsInfo || (fsOk ? 'ok' : 'feishu fail'));
+      await new Promise(resolve => setImmediate(resolve));
+      return { released, attempts, reviewCalls, last: last(), queueRunning: queue.running };
+    };
     const r1 = await run(false, true, true);    // 飞书失败 + 邮箱成功
-    ok('飞书失败但邮箱送到 → 不退占位（否则邮箱会收到两份）', r1.length === 0, JSON.stringify(r1));
+    ok('飞书失败但邮箱送到 → 不退占位（否则邮箱会收到两份）', r1.released.length === 0, JSON.stringify(r1));
     const r2 = await run(false, true, false);   // 两条都失败
-    ok('飞书与邮箱都没送到 → 退占位（下轮补推）', r2.length === 1 && /都没送到/.test(r2[0]), JSON.stringify(r2));
+    ok('飞书与邮箱都没送到 → 退占位（下轮补推）', r2.released.length === 1 && /都没送到/.test(r2.released[0]), JSON.stringify(r2));
     const r3 = await run(false, false, false);  // 只开飞书且失败
-    ok('只开飞书且失败 → 退占位', r3.length === 1 && /飞书未送达/.test(r3[0]), JSON.stringify(r3));
+    ok('只开飞书且失败 → 退占位', r3.released.length === 1 && /飞书未送达/.test(r3.released[0]), JSON.stringify(r3));
     const r4 = await run(true, true, false);    // 飞书成功
-    ok('飞书送到 → 不退占位', r4.length === 0, JSON.stringify(r4));
+    ok('飞书送到 → 不退占位', r4.released.length === 0, JSON.stringify(r4));
+    const r5 = await run(false, true, false, { fsInfo: '送达结果未知：发送请求异常' });
+    ok('飞书结果未知、邮箱明确失败 → 保留占位且不谎称成功',
+      r5.released.length === 0 && r5.last.sent === false && /结果未知/.test(r5.last.why), JSON.stringify(r5));
+    const r6 = await run(false, true, false, { mailInfo: 'ETIMEDOUT' });
+    ok('飞书明确失败、邮箱结果未知 → 同样保留占位',
+      r6.released.length === 0 && /结果未知/.test(r6.last.why), JSON.stringify(r6));
+    const blocked = await run(true, true, true, { review: () => ({ ok: false, why: '审核已撤销' }) });
+    ok('发送前审核撤销 → 真实队列与邮箱都不调用传输',
+      blocked.reviewCalls === 2 && blocked.attempts.feishu === 0 && blocked.attempts.mail === 0 &&
+      blocked.queueRunning === false, JSON.stringify(blocked));
+    ok('审核明确拒绝按两通道未发送结算一次',
+      blocked.released.length === 1 && blocked.last.sent === false, JSON.stringify(blocked));
+    const allowed = await run(true, true, true, { review: () => ({ ok: true }) });
+    ok('反证：同一真实守门允许时两个传输各执行一次',
+      allowed.reviewCalls === 2 && allowed.attempts.feishu === 1 && allowed.attempts.mail === 1 &&
+      allowed.released.length === 0 && allowed.last.sent === true, JSON.stringify(allowed));
     // 反证：旧写法在飞书回调里直接 _release，邮箱送到也会被误退
     const old = "feishuSend(text, (ok, info) => { if (ok) pushLog('ok'); else { pushLog('fail'); _release('飞书未送达'); } });";
     ok('反证：旧写法（飞书一失败就退）确实会在邮箱已送达时误退', /_release\('飞书未送达'\)/.test(old));

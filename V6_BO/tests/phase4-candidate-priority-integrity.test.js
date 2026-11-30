@@ -8,7 +8,9 @@ function item(symbol,score=75){return {symbol,name:symbol,score,tradable:true,bl
  quality:{usable:true,fresh:true,simulated:false,source:'eastmoney',timestamp:now},
  strategy:{pass:true,riskFilter:{pass:true,reasons:[]},topDrivers:[{strategy:'趋势',score:80,hits:['均线']}],playbookAnalysis:{playbooks:[]}},
  patterns:{matched:[]},issuerEvidence:{riskClues:[],conflicts:[],strengthClues:[]},
- linkageResearch:{marketStatus:'observed-unverified',marketBreadth:60,marketSource:'market',sectorStatus:'observed-unverified',sectorStrength:75,sectorSource:'sector',sector:'设备',risks:[]}}}
+ linkageResearch:{marketStatus:'observed-unverified',marketBreadth:60,marketSource:'market',sectorStatus:'observed-unverified',sectorStrength:75,sectorSource:'sector',sector:'设备',risks:[],
+  marketEvidence:{source:'market',tradeDate:'2026-11-27',observedAt:now-1000,availableAt:now-900,knownAt:now-800,recordedAt:now-700},
+  sectorEvidence:{source:'sector',tradeDate:'2026-11-27',observedAt:now-1000,availableAt:now-900,knownAt:now-800,recordedAt:now-700}}}}
 const explain=(i,s=stock(i.symbol))=>candidateRationale(i,{stock:s,asOf:now});
 const scan=(items,stocks)=>annotateScanReport({items,asOf:now,eligible:items.length},{stocks,now});
 test('risk evidence precedes rule count and high scores in research ordering, not the original ranking',()=>{

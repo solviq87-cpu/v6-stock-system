@@ -12,6 +12,7 @@ const zlib = require('zlib');
 const em = require('./em');
 const {classifyFeishuReceipt} = require('./src/core/feishu-receipt');
 const feishuSettings = require('./src/server/feishu-settings');
+const {readPrincipalIdentity,preparePrincipalIdentity}=require('./src/server/assistant-principal-identity');
 const probabilityContract = require('./src/core/probability-contract');
 const LearningIntegrity = require('./src/core/learning-outcome-integrity');
 const SignalEvidence = require('./src/core/signal-evidence-chain');
@@ -133,14 +134,17 @@ function researchQuoteFields(row) {
 // Freeze the original row before buffering; later delivery cannot borrow a new quote.
 function freezeRecommendationRows(rows, historical = false) {
   const now = Date.now();
-  return (Array.isArray(rows) ? rows : []).map(row => Object.freeze({
+  const originals=Array.isArray(rows)?rows:[];
+  const planned=typeof bindParticipationRows==='function'?bindParticipationRows(originals):originals;
+  return planned.map(row => Object.freeze({
     ...reviewSnapshotFields(row), code: row.code, name: row.name, price: row.price,
     sector:typeof row.sector==='string'?row.sector:null, industry:typeof row.industry==='string'?row.industry:null, sectors:Object.freeze(Array.isArray(row.sectors)?row.sectors.filter(x=>typeof x==='string').slice(0,16):[]),
     triggerAt: Number.isSafeInteger(row.ts) && row.ts > 0 ? row.ts : now,
     reviewedAt: Number.isSafeInteger(row.recommendationReviewedAt) && row.recommendationReviewedAt > 0 ? row.recommendationReviewedAt
       : historical && Number.isSafeInteger(row.ts) && row.ts > 0 ? row.ts
       : historical && Number.isSafeInteger(row.receivedAt) && row.receivedAt > 0 ? row.receivedAt : now,
-    signalId: row.signalId || null, type: row.type || null
+    signalId: row.signalId || null, type: row.type || null,
+    ...(row.participationPlan?{participationPlan:row.participationPlan}:{})
   }));
 }
 function freezeNewsRecommendationRows(rows) {
@@ -149,7 +153,9 @@ function freezeNewsRecommendationRows(rows) {
     sectorSource:typeof row?.sectorSource==='string'?row.sectorSource:null,sectorAsOf:Number.isSafeInteger(row?.sectorAsOf)?row.sectorAsOf:null,sectors:Object.freeze(Array.isArray(row?.sectors)?row.sectors.filter(x=>typeof x==='string').slice(0,16):[])})));
 }
 function newsRecommendationSendOptions(rows, options = {}) {
-  return {...options,newsRecommendationRows:freezeNewsRecommendationRows(rows)};
+  const planned=typeof bindParticipationRows==='function'?bindParticipationRows(Array.isArray(rows)?rows:[]):null;
+  return {...options,newsRecommendationRows:freezeNewsRecommendationRows(rows),
+    ...(planned?{participationRows:Object.freeze(planned.map(row=>Object.freeze({...row})))}:{})};
 }
 function recommendationSendOptions(rows, options = {}, historical = false) {
   return { ...options, recommendationRows: freezeRecommendationRows(rows, historical),
@@ -167,7 +173,11 @@ function prepareRecommendationDelivery(text, options, now = Date.now()) {
   const rejectNews=review=>({ok:false,text:'',kind:review.status==='blocked'?'negative-news-risk':'news-risk-unknown',canRecommend:false,newsReview:review});
   if(newsReview&&!newsReview.canRecommend)return rejectNews(newsReview);
   const newsMeta=newsRows?{requiresNewsReview:true,newsRows,newsReview}:{};
-  if (!options || !Array.isArray(options.recommendationRows)) return {ok: true, text, kind:newsRows?'dated-stock-observation':'other-purpose',canRecommend:false,...newsMeta};
+  if (!options || !Array.isArray(options.recommendationRows)) {
+    const participation=Array.isArray(options?.participationRows)&&typeof reviewParticipationDelivery==='function'
+      ?reviewParticipationDelivery(options.participationRows,now):null;
+    return {ok:true,text:participation?.text||text,kind:newsRows?'dated-stock-observation':'other-purpose',canRecommend:false,...newsMeta};
+  }
   const rows = options.recommendationRows;
   if (!rows.length) return {ok: false, text: '', kind: 'missing-recommendation-evidence', canRecommend: false};
   const current = rows.map(row => reviewRecommendation(row, 'intraday-recommendation', now));
@@ -182,7 +192,10 @@ function prepareRecommendationDelivery(text, options, now = Date.now()) {
   if (currentEligible && !priceChanged) {
     newsReview=newsReview||recommendationNewsReview(rows,now);
     if(!newsReview.canRecommend)return rejectNews(newsReview);
-    return {ok:true,text,kind:'intraday-recommendation',canRecommend:true,requiresNewsReview:true,newsRows:newsRows||freezeNewsRecommendationRows(rows),newsReview};
+    const participation=typeof reviewParticipationDelivery==='function'?reviewParticipationDelivery(rows,now):null;
+    if(participation&&participation.canParticipate!==true)return {ok:true,text:participation.text,
+      kind:'dated-stock-observation',canRecommend:false,participation,requiresNewsReview:true,newsRows:newsRows||freezeNewsRecommendationRows(rows),newsReview};
+    return {ok:true,text:participation?.text||text,kind:'intraday-recommendation',canRecommend:true,requiresNewsReview:true,newsRows:newsRows||freezeNewsRecommendationRows(rows),newsReview};
   }
   const originKnown = rows.every(row => Number.isSafeInteger(row.reviewedAt) && row.reviewedAt > 0 && row.reviewedAt <= now &&
     reviewRecommendation(row, 'intraday-recommendation', row.reviewedAt).canRecommend);
@@ -201,8 +214,15 @@ function auctionSendOptions(auction, message, historical = false) {
   const rows = (auction && auction.strong || []).concat(auction && auction.ztInfers || []);
   const codes = new Set(extractStockCodes(message));
   const selected = rows.filter(row => codes.has(String(row.code)));
-  const unique = [...new Map(selected.map(row => [String(row.code)+':'+row.price+':'+row.quoteAt, row])).values()];
-  return unique.length ? recommendationSendOptions(unique, {private:true}, historical || String(message).includes('历史触发观察')) : {private:true};
+  const unique = [...new Map(selected.map(row => [[row.code,row.price,row.quoteAt,
+    row.participationPlan?.planId,row.participationPlan?.planVersion,row.signal?.signalId||row.researchSignal?.signalId||row.signalId,
+    row.signal?.signalVersion||row.researchSignal?.signalVersion||row.signalVersion,
+    row.signal?.strategyId||row.researchSignal?.strategyId||row.researchContext?.strategyId||row.strategyId||row.type||row.from].join(':'),row])).values()];
+  if(unique.length)return recommendationSendOptions(unique, {private:true}, historical || String(message).includes('历史触发观察'));
+  return require('./src/server/assistant-stock-summary-producer').stockSummaryOptions({purpose:'auction-summary',snapshot:auction,
+    readSnapshot:()=>S.auction,includeSector:!historical,privateReady:()=>privReady(),
+    readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+      preferences:S.config?.investmentAssistant};}});
 }
 // Funds evidence: missing values remain unknown throughout display and aggregation.
 function fundsNumber(value) { return typeof value === 'number' && Number.isFinite(value) ? value : null; }
@@ -339,6 +359,11 @@ const APP_VER = '20261126ab'; // mv 轮（2026-10-29，10-28 抽查遗留清尾�
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
 const { openUserConfigStore, configError, favoriteWorkspaces } = require('./src/server/user-config-store');
+const assistantSettings = require('./src/server/investment-assistant-settings');
+const {createAssistantPolicyBridge} = require('./src/server/investment-assistant-policy');
+const {createInvestmentAssistantRuntime} = require('./src/server/investment-assistant-runtime');
+const {buildAssistantCenter,buildAssistantScheduledReport} = require('./src/core/investment-assistant-center');
+const {DEFAULT_INVESTMENT_ASSISTANT} = require('./src/core/investment-assistant-preferences');
 const CFG_FILE = userSettingsFile(__dirname, 'config.json');
 const KLINE_CACHE = path.join(__dirname, '.kline_cache');
 if (!fs.existsSync(KLINE_CACHE)) fs.mkdirSync(KLINE_CACHE);
@@ -995,9 +1020,11 @@ function atomicWrite(file, text, onFailure) {
 //    用户在面板上看到的是新值、接口回的是 ok:true，等哪天进程一重启，改动凭空消失。
 //    现在每次失败都留一条能看懂的日志并计次，至少让这件事有迹可循。
 const _diskFailN = {};
-function _diskFail(tag) {
+function _diskFail(tag, publicationPreserved = false) {
   _diskFailN[tag] = (_diskFailN[tag] || 0) + 1;
-  console.error('[落盘失败] ' + tag + '（第 ' + _diskFailN[tag] + ' 次）：内存已改、磁盘未变 —— 重启后这部分改动会丢失');
+  console.error('[落盘失败] ' + tag + '（第 ' + _diskFailN[tag] + ' 次）：' + (publicationPreserved
+    ? '保存未确认，未推进全A数据发布；请核验私有存储与备份'
+    : '内存已改、磁盘未变 —— 重启后这部分改动会丢失'));
   return false;
 }
 
@@ -3648,12 +3675,50 @@ function commitUserConfig(patch, {expectedRevision} = {}) {
   const next = {...S.config, ...patch};
   const revision = userConfigStore.persist(next, expectedRevision);
   Object.assign(S.config, patch, {userSettingsRevision:revision});
+  if(Object.hasOwn(patch,'investmentAssistant'))require('./src/research/shortline-notice-scheduler').revokeReviewNoticeAuthority();
   return {revision};
+}
+function researchNoticeConfiguration(){
+  const revision=userConfigStore.verify();
+  return {revision,configured:S.config.investmentAssistant!==undefined,preferences:S.config.investmentAssistant};
+}
+function operationsNoticeGuard(purpose,text,generatedAt,isCurrent){
+  return require('./src/server/assistant-operations-producer').createOperationsProducerGuard({
+    purpose,text,generatedAt,isCurrent,readConfiguration:researchNoticeConfiguration,
+    isPrimary:()=>!isReplica(),privateReady:privReady});
+}
+function pushOperationsNotice(purpose,text,generatedAt,isCurrent){
+  const notice=operationsNoticeGuard(purpose,text,generatedAt,isCurrent);
+  if(notice.beforeSend().ok!==true)return false;
+  return pushAll(notice.text,true,{private:true,beforeSend:notice.beforeSend});
+}
+function pushOriginalFailureNotice(purpose,text,record,authorized){
+  if(!record||!PUSH_LOG.includes(record)||typeof authorized!=='function')return false;
+  const status={'manual-review-failure':'❌ 复盘生成失败','manual-auction-failure':'❌ 竞价强势票生成失败'}[purpose];
+  if(!status||record.status!==status)return false;
+  const original=JSON.stringify(record);
+  return pushOperationsNotice(purpose,text,record.ts,()=>authorized()===true&&
+    PUSH_LOG.includes(record)&&JSON.stringify(record)===original);
+}
+function originalReportHealthExpected(key){
+  const state=researchNoticeConfiguration();
+  if(!state.configured)return true;
+  const prefs=require('./src/core/investment-assistant-preferences').readAssistantPreferences(state.preferences);
+  if(!prefs.enabled)return false;
+  // Saving assistant settings explicitly retires the old evening digest.
+  // Its old title/time cannot diagnose the new scheduler's distinct records.
+  if(key==='digest')return false;
+  return true;
 }
 function userConfigView() {
   const revision = userConfigStore.verify();
   return {ok:true, revision, writable:S.config.pushRole !== 'replica' && userConfigStore.writable(), cfgSet:cfgSetState(), cfgRange:cfgRangeState(),
-    mailReady:mailReady(), favoriteWorkspaces:favoriteWorkspaces(S.config.favoriteWorkspaces ?? [])};
+    mailReady:mailReady(), favoriteWorkspaces:favoriteWorkspaces(S.config.favoriteWorkspaces ?? []),
+    investmentAssistant:assistantSettings.readAssistantSettings(S.config,assistantLegacySettings())};
+}
+function assistantLegacySettings() {
+  return {pushDailyMsgs:_govCfg('pushDailyMsgs'),pushCooldownMin:_govCfg('pushCooldownMin'),
+    quietStart:cfgSetOf('quietStart'),quietEnd:cfgSetOf('quietEnd')};
 }
 function userConfigFailure(res, error) {
   const known = ['CONFIG_READ_ONLY','CONFIG_CONFLICT','CONFIG_UNAVAILABLE','CONFIG_INVALID'].includes(error?.code);
@@ -3898,17 +3963,28 @@ function loadAuctionSnapshot() {
 const STOCKS_SNAP_FILE = path.join(__dirname, 'stocks_snapshot.json');
 const ZTPOOL_SNAP_FILE = path.join(__dirname, 'ztPool_snapshot.json');
 const SECTORS_FILE = path.join(__dirname, 'sectors.json');
+let _stocksSnapshotRuntime = null;
 // 全市场快照写入唯一入口：⛔ 所有给 S.stocks 赋值的地方都必须走这里，
 //    否则基准时刻不更新 → 上面的标注全部失真（与 basisOf 同款"唯一构造"约束）。
 function setAllStocks(rows) {
-  if (!Array.isArray(rows) || rows.length < 100) return false;
-  S.stocks = rows;
-  S.stocksAt = Date.now();
-  ingestPx(rows);
-  // ⛔ fw 轮：落盘全A快照（含拉取时刻），供冷启动恢复，避免出网抖动时线上恒显 0
-  try { atomicWrite(STOCKS_SNAP_FILE, JSON.stringify({ at: S.stocksAt, rows })); }
-  catch (e) { _diskFail('stocks_snapshot.json'); }
-  return true;
+  return marketSnapshotRuntime().save(rows);
+}
+function marketSnapshotRuntime() {
+  return _stocksSnapshotRuntime || (_stocksSnapshotRuntime = require('./src/server/market-snapshot-runtime').createMarketSnapshotRuntime({
+    file: STOCKS_SNAP_FILE, fetchRows: () => em.fetchAllStocks(), now: () => Date.now(),
+    onWriteFailure: () => _diskFail('stocks_snapshot.json', true),
+    publish: (rows, at, version) => {
+      // Stage the synchronous price-cache update so a consumer exception cannot
+      // leave a partially published universe carrying a misleading version.
+      const previousPx = S.lastPx;
+      if (previousPx instanceof Map) S.lastPx = new Map(previousPx);
+      try { ingestPx(rows); } catch (error) { S.lastPx = previousPx; throw error; }
+      S.stocks = rows; S.stocksAt = at; S.stocksVersion = version;
+    }
+  }));
+}
+function refreshAllStocks() {
+  return marketSnapshotRuntime().refresh();
 }
 
 // 涨跌幅符号：正数补 +，负数自带 -。面板与推送文案统一用它，避免各处手写不一致。
@@ -4900,9 +4976,9 @@ async function rebuildPool({follow = false} = {}) {
   return trace.async('task.pool',async root=>{
   const factors=trace.batch('factor.evaluate'),strategies=trace.batch('strategy.evaluate');
   try {
-  if (!S.stocks.length) { setAllStocks(await trace.async('market.universe',async span=>{
-    const rows=await em.fetchAllStocks();if(!Array.isArray(rows)||!rows.length)span.mark('unknown','SOURCE_UNAVAILABLE');return rows;
-  })); }
+  if (!S.stocks.length) { await trace.async('market.universe',async span=>{
+    const rows=await refreshAllStocks();if(!Array.isArray(rows)||!rows.length)span.mark('unknown','SOURCE_UNAVAILABLE');return rows;
+  }); }
   const all = S.stocks.filter(s =>
     !A.isJunkName(s.name) && !s.name.includes('N') && !s.name.includes('C ') &&
     (!s.listedDate || listedDaysAgo(s.listedDate) == null || listedDaysAgo(s.listedDate) >= 30) && s.price > 0 && // 上市满30日；备用源无上市日期时放行
@@ -5635,7 +5711,8 @@ async function rebuildPool({follow = false} = {}) {
     //    同一点上各发一条「═══ 📊 量化看盘·盘中推送 ═══」。现在统一走 enqueueIntradayMsg：
     //    同一出口、同一节流、到点合并成一条（见该函数注释）。
     enqueueIntradayMsg(`═══ 📊 量化看盘·盘中推送 ═══\n${[poolMsgPart, trendMsgPart].filter(Boolean).join('\n')}${govFoot()}`,
-      recommendationSendOptions([..._poolRows, ..._trendRows], { undo: _u, modDay: _md }));
+      recommendationSendOptions([..._poolRows, ..._trendRows], { undo: _u, modDay: _md,
+        intradaySourceRows:[..._poolRows,..._trendRows] }));
   }
   // 统计被拦下的票里有多少是"市值不够"和"上蹿下跳"，写进 S 供面板/接口解释
   S.trendRej = trendRej;
@@ -5800,9 +5877,9 @@ async function captureAuction(force) {
       //    被限流时连拉只会把 IP 封得更死，见 EM_BACKOFF）。
       for (let _i = 0; _i < 2; _i++) {
         try {
-          const fresh = await em.fetchAllStocks();
-          if (fresh && fresh.length > 100) {
-            snaps = fresh; setAllStocks(fresh);
+          const fresh = await refreshAllStocks();
+          if (fresh && fresh.length >= 100) {
+            snaps = fresh;
             EM_BACKOFF.fail = 0; EM_BACKOFF.until = 0;
             const _v = fresh.filter(s => s.price > 0 && s.preClose > 0).length;
             if (_v >= 500 || _i === 1) break;
@@ -5810,6 +5887,10 @@ async function captureAuction(force) {
             await new Promise(r => setTimeout(r, 3000));
           } else break;
         } catch (e) {
+          if (String(e?.message||'').startsWith('MARKET_SNAPSHOT_') || e?.message === 'MARKET_CONSUMER_PUBLICATION_FAILED') {
+            console.error('[竞价] 全A保存或发布未完成，保留原竞价结果');
+            return;
+          }
           EM_BACKOFF.fail++;
           EM_BACKOFF.until = Date.now() + Math.min(EM_BACKOFF.fail * 30000, 120000);
           console.log('[竞价] 全量拉取失败(' + (e && e.message) + ')，退避 ' + Math.round(Math.min(EM_BACKOFF.fail * 30, 120)) + 's');
@@ -6686,7 +6767,7 @@ async function tick() {
     // 去重推送——同一轮触发的信号聚合为一条精美快报
     // ⚠️ 强势信号（封板/涨停概率≥90/主力净占比>8）用 3 分钟短窗口，允许重复推送，
     //    避免"最凶的那几只"被 10 分钟去重挡住后彻底失联。
-    const fired = [];
+    const fired = [], firedReservations = new Map();
     // 快报类型 → 学习样本类型（抽出成函数，节流器要用同一套映射，否则两边会对不上）
     const alertType = a => a.type === '后排涨停概率' ? 'ztprob'
       : a.type === '大单快速流入' ? 'fastin'
@@ -6758,6 +6839,7 @@ async function tick() {
       S.signals.unshift(frozenSignal);
       if (S.signals.length > dataCapOf('signals')) S.signals.pop();
       fired.push(frozenSignal);
+      firedReservations.set(frozenSignal,{undo:_gv.undo?[_gv.undo]:[],modDay:[alertType(a)]});
       // 🔁 持续大单流入特别提醒：同一只票今日第 2 次及以上命中大单快速流入
       //    用户原话「大单重复流入也可以特别提醒」—— 反复扫货 = 主力持续吸筹，
       //    是比单次更强的多头信号，值得单独再发一条。
@@ -6783,7 +6865,7 @@ async function tick() {
       }
     }
     if (fired.length) {
-      enqueueIntraday(fired);   // 不再一命中就发：攒一批合并成一条（降噪，见 enqueueIntraday）
+      enqueueIntraday(fired,firedReservations);   // 原占位随同一事件进入合并器；确定未发送才退回。
       // 实时触达面板（尤其"后排涨停概率"这类秒级机会）
       sseSend('signal', {
         time: new Date().toLocaleTimeString('zh-CN'),
@@ -7657,6 +7739,9 @@ async function scanWashDistributeAlerts() {
   for (const code of heldCodes()) {
     const key = ds + ':' + code;
     try {
+      // Remember a saved subscription before either original asynchronous read.
+      // Removing it while the observation is built must not enable legacy mode.
+      const washConfigured=S.config?.investmentAssistant!==undefined;
       const rows = await klineRows(code);
       if (!rows.length) continue;
       const observedSnapshot = S.klines.get(code);
@@ -7677,7 +7762,24 @@ async function scanWashDistributeAlerts() {
         pushAll(`═══ 🔻 持仓历史形态观察·出货特征 ═══\n${name}(${code})\n数据日期 ${datedRow.researchEvidence.tradeDate} · 来源 ${datedRow.researchEvidence.source}\n判定：出货特征（得分 ${w.score}）\n依据：${rs || '量价与资金流指向向下'}\n历史形态观察，不代表当前卖出指令。`, false, { private: true });
       } else if (w.verdict === 'wash') {
         // 洗盘观察：非卖出信号，仅提示
-        pushAll(`═══ 🧹 持仓历史形态观察·疑似洗盘 ═══\n${name}(${code})\n数据日期 ${datedRow.researchEvidence.tradeDate} · 来源 ${datedRow.researchEvidence.source}\n判定：洗盘（得分 +${w.score}）\n依据：${rs || '缩量回踩、下方有承接'}\n历史形态观察，不代表当前交易指令。`, false, { private: true });
+        const metadata=snapshot=>Object.fromEntries(['src','source','receivedAt','adjust','adjustment','priceBasis','frequency','period']
+          .map(field=>[field,snapshot?.[field]]));
+        const notice=require('./src/server/assistant-wash-producer').createWashObservationNotice({
+          purpose:'holding-wash-observation',configured:washConfigured,
+          source:{code,name,row:datedRow,rows:tail,flow:flowRec,result:w,snapshot:metadata(observedSnapshot)},
+          readSource:()=>{
+            const current=S.klines.get(code),currentFlow=_klFlowCache.get(code);
+            if(current!==observedSnapshot||current?.rows!==rows||
+              (currentFlow!==flowRec&&!(currentFlow===undefined&&flowRec?.data===null)))return null;
+            const currentTail=rows.slice(-30),last=rows[rows.length-1];
+            return {code,name:stockNameOf(code)||code,row:{price:last.close,...researchSnapshotFields(current,last)},
+              rows:currentTail,flow:flowRec,result:washVsDistribute(currentTail,flowRec),snapshot:metadata(current)};
+          },
+          readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+            preferences:S.config?.investmentAssistant};},
+          readHoldings:heldCodes,isAuthorized:()=>!isReplica()&&privReady()&&todayStr()===ds&&isDataWindow()&&isTradingTime(),
+          clock:()=>Date.now()});
+        pushAll(notice.text, false, {private:true,beforeSend:notice.beforeSend});
       }
     } catch (e) { console.error('[wash-alert] ' + code, e && e.message); }
   }
@@ -9040,7 +9142,7 @@ const MOD_DAY_CAP = {
   //   12 是折中：比原来更精简，又不至于让"改实时"变成"整天没推送"。
   buzhang: 6, fastin: 8, similar: 6, bigmoney: 12, bigmoney_repeat: 4,
   pre: 4, pool: 4, trendsig: 4, ztprob: 6, auczt: 4, buzhang_repeat: 2, steadyup: 3,
-  sector: 6, trend: 4                             // ← 2026-10-06 补：这两个模块原本漏登记
+  sector: 6, trend: 4, srcpkg: 1                  // 源码包沿用原每日一次限制，先持久占位再外发
 };
 const MOD_DAY_DEFAULT = 12;
 const _modDay = { day: '', n: {} };
@@ -9098,38 +9200,316 @@ function pushGovStat() {
 // 现在落盘，按 day 恢复；day 变了自动重置，与内存里原有的换日逻辑完全一致。
 // ⚠️ PUSH_GOV.dropped / lowProb 是纯统计（脚注里的数字），不落盘 —— 它们每轮都变，
 //    跟着一起写会把落盘频率拉高一个量级，而丢掉只影响文案里的计数、不影响闸门。
+// New candidate implementation. Replace the original PUSH_GOV_FILE block
+// through its immediate loadPushGov(); call; keep that first load in place.
 const PUSH_GOV_FILE = path.join(__dirname, 'pushgov.json');
-function savePushGov() {
-  // ⛔ 副本（本机开发实例，pushRole=replica）**不推送，就不该有额度可记**（2026-10-06）：
-  //    发布是整目录上传的，副本那份 pushgov.json 若被打进包里跟到线上，
-  //    线上启动时会读到「今天 = 副本记录的 0 条」→ 当天已推计数被冲成 0 → 又把今天推过的推一遍。
-  //    副本不落盘 = 这个文件在发布时根本不存在，从根上断掉这条污染链。
-  if (typeof isReplica === 'function' && isReplica()) return;
+// MSG_STAT is declared later. Stage its disk state here rather than reading a
+// lexical binding inside its temporal dead zone.
+const _pushGovPersistence = { loaded: false, text: null, document: null, error: '',
+  quota: null, quotaBlocked: '', legacyQuotaDay: '', quotaTarget: null,
+  assistantHistory: null, assistantHistoryBlocked: '' };
+function pushGovDay(value) {
+  if (typeof value !== 'string' || !/^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(value)) return '';
+  const raw = value.replace(/-/g, '');
+  const iso = raw.slice(0, 4) + '-' + raw.slice(4, 6) + '-' + raw.slice(6, 8);
+  const time = Date.parse(iso + 'T00:00:00.000Z');
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === iso ? raw : '';
+}
+function pushGovIsoDay(value) {
+  const day = pushGovDay(value);
+  return day ? day.slice(0, 4) + '-' + day.slice(4, 6) + '-' + day.slice(6, 8) : '';
+}
+function messageQuotaRecord(raw) {
   try {
-    atomicWrite(PUSH_GOV_FILE, JSON.stringify({
-      day: PUSH_GOV.day, total: PUSH_GOV.total,
-      // Map / Set 不能直接 JSON：摊成数组，恢复时再建回来
-      codes: [...PUSH_GOV.codes.entries()].map(([c, r]) => [c, { n: r.n, ts: r.ts, types: [...(r.types || [])] }]),
-      modDay: { day: _modDay.day, n: _modDay.n },
-      fastin: [...S.fastinRepeat.entries()]      // 大单重复流入：每日每票 3 条 + 30 分钟节流
-    }));
-  } catch (e) { console.error('[gov] 推送额度落盘失败（本次重启后额度会从 0 重新计数）:', e && e.message); }
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.version !== 1 || !pushGovDay(raw.day) ||
+      Object.keys(raw).sort().join(',') !== 'blocked,by,day,total,version' ||
+      !Number.isSafeInteger(raw.total) || raw.total < 0 || !Number.isSafeInteger(raw.blocked) || raw.blocked < 0 ||
+      !raw.by || typeof raw.by !== 'object' || Array.isArray(raw.by) || Object.keys(raw.by).length > 64) return null;
+    const by = {}; let total = 0;
+    for (const [key, count] of Object.entries(raw.by)) {
+      if (!key || key.length > 80 || /[\x00-\x1f\x7f]/.test(key) || ['__proto__', 'prototype', 'constructor'].includes(key) ||
+        !Number.isSafeInteger(count) || count < 0) return null;
+      total += count; if (!Number.isSafeInteger(total)) return null;
+      by[key] = count;
+    }
+    if (total !== raw.total) return null;
+    return { version: 1, day: raw.day, total: raw.total, by, blocked: raw.blocked };
+  } catch { return null; }
+}
+function assistantDispatchIndexRecord(state) {
+  try {
+    if (!state || Object.keys(state).some(key => !['version', 'day', 'entries', 'blocked', 'legacyUnknownDay'].includes(key))) return null;
+    return require('./src/server/assistant-dispatch-index').normalizeIndex({
+    version: state.version, day: state.day, entries: state.entries }); } catch { return null; }
+}
+function blockPushGovStorage(reason) {
+  _pushGovPersistence.error = reason;
+  if (PUSH_GOV.assistantMessages) PUSH_GOV.assistantMessages = { ...PUSH_GOV.assistantMessages, blocked: reason };
+  return false;
+}
+function verifyPushGovStorage() {
+  if (!_pushGovPersistence.loaded || _pushGovPersistence.error) return false;
+  try {
+    const disk = fs.readFileSync(PUSH_GOV_FILE, 'utf8');
+    return disk === _pushGovPersistence.text || blockPushGovStorage('pushgov-content-changed');
+  } catch (error) {
+    if (error?.code === 'ENOENT' && _pushGovPersistence.text === null) return true;
+    return blockPushGovStorage('pushgov-storage-unavailable');
+  }
+}
+function bindMessageQuota(target) {
+  _pushGovPersistence.quotaTarget = target;
+  const record = _pushGovPersistence.quota;
+  if (record) Object.assign(target, { day: record.day, total: record.total, by: { ...record.by }, blocked: record.blocked });
+}
+function ensureMessageQuotaCurrentDay(day) {
+  const current = pushGovDay(day);
+  if (!current || !verifyPushGovStorage()) return false;
+  const memory = _pushGovPersistence.quotaTarget;
+  if (!memory) return false;
+  if (_pushGovPersistence.quotaBlocked) {
+    if (!_pushGovPersistence.legacyQuotaDay || _pushGovPersistence.legacyQuotaDay >= current) return false;
+    // A missing pre-feature counter may start only on a provably later day.
+    _pushGovPersistence.quotaBlocked = ''; _pushGovPersistence.legacyQuotaDay = '';
+    Object.assign(memory, { day, total: 0, by: {}, blocked: 0 });
+  }
+  const recorded = pushGovDay(memory.day);
+  if (!recorded || recorded > current) return blockPushGovStorage('message-quota-clock-invalid');
+  if (recorded < current) Object.assign(memory, { day, total: 0, by: {}, blocked: 0 });
+  else memory.day = day;
+  return !!messageQuotaRecord({ version: 1, ...memory });
 }
 function loadPushGov() {
+  const today = typeof todayStr === 'function' ? todayStr() : '';
+  const day = pushGovDay(today), iso = pushGovIsoDay(today);
+  if (!day) return blockPushGovStorage('pushgov-clock-invalid');
+  if (_pushGovPersistence.loaded && !verifyPushGovStorage()) return false;
+  let raw = null, text = null;
+  try { text = fs.readFileSync(PUSH_GOV_FILE, 'utf8'); raw = JSON.parse(text); }
+  catch (error) {
+    if (error?.code !== 'ENOENT') { _pushGovPersistence.loaded = true; return blockPushGovStorage('pushgov-corrupt-or-unreadable'); }
+  }
+  if (text !== null) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !pushGovDay(raw.day) || pushGovDay(raw.day) > day ||
+      !Number.isSafeInteger(raw.total) || raw.total < 0 || !Array.isArray(raw.codes) || !Array.isArray(raw.fastin) ||
+      !raw.modDay || typeof raw.modDay !== 'object' || Array.isArray(raw.modDay) ||
+      !raw.modDay.n || typeof raw.modDay.n !== 'object' || Array.isArray(raw.modDay.n) ||
+      (raw.modDay.day && (!pushGovDay(raw.modDay.day) || pushGovDay(raw.modDay.day) > day))) {
+      _pushGovPersistence.loaded = true; return blockPushGovStorage('pushgov-record-invalid');
+    }
+    const seen = new Set();
+    for (const pair of raw.codes) {
+      const [code, item] = Array.isArray(pair) ? pair : [];
+      if (!Array.isArray(pair) || pair.length !== 2 || typeof code !== 'string' || !/^\d{6}$/.test(code) || seen.has(code) ||
+        !item || !Number.isSafeInteger(item.n) || item.n < 0 || !Number.isSafeInteger(item.ts) || item.ts < 0 ||
+        !Array.isArray(item.types) || item.types.some(type => typeof type !== 'string')) {
+        _pushGovPersistence.loaded = true; return blockPushGovStorage('pushgov-record-invalid');
+      }
+      seen.add(code);
+    }
+    if (Object.values(raw.modDay.n).some(value => !Number.isSafeInteger(value) || value < 0) ||
+      raw.fastin.some(pair => !Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== 'string' || !pair[1] || typeof pair[1] !== 'object')) {
+      _pushGovPersistence.loaded = true; return blockPushGovStorage('pushgov-record-invalid');
+    }
+  }
+  _pushGovPersistence.loaded = true; _pushGovPersistence.text = text; _pushGovPersistence.document = raw;
+  const oldDay = raw ? pushGovDay(raw.day) : '';
+  const quotaPresent = raw && Object.hasOwn(raw, 'messageQuota');
+  let quota = quotaPresent ? messageQuotaRecord(raw.messageQuota) : null;
+  _pushGovPersistence.quotaBlocked = ''; _pushGovPersistence.legacyQuotaDay = '';
+  if (quotaPresent && (!quota || pushGovDay(quota.day) > day)) {
+    _pushGovPersistence.quotaBlocked = 'message-quota-record-invalid'; quota = null;
+  } else if (!quotaPresent && raw && oldDay === day) {
+    _pushGovPersistence.quotaBlocked = 'message-quota-legacy-unknown';
+    _pushGovPersistence.legacyQuotaDay = oldDay;
+  } else if (!quota || pushGovDay(quota.day) < day) quota = { version: 1, day: today, total: 0, by: {}, blocked: 0 };
+  _pushGovPersistence.quota = quota;
+  if (_pushGovPersistence.quotaTarget && quota) bindMessageQuota(_pushGovPersistence.quotaTarget);
+
+  const indexPresent = raw && Object.hasOwn(raw, 'assistantMessages');
+  let index = null;
+  try { if (indexPresent) index = require('./src/server/assistant-dispatch-index').normalizeIndex(raw.assistantMessages); } catch {}
+  if (indexPresent && (!index || index.day > iso || Object.values(index.entries).some(row => row.at > Date.now()))) {
+    PUSH_GOV.assistantMessages = { blocked: 'assistant-history-invalid', legacyUnknownDay: '' };
+  } else if (!indexPresent && raw && oldDay === day) {
+    PUSH_GOV.assistantMessages = { blocked: 'assistant-history-legacy-unknown', legacyUnknownDay: iso };
+  } else {
+    PUSH_GOV.assistantMessages = { ...(index || { version: 1, day: iso, entries: {} }), blocked: '', legacyUnknownDay: '' };
+  }
+  // Capture only this writer's five scheduled reports. Earlier history remains
+  // unknown; neither the current index nor the trimmed display log proves it.
+  _pushGovPersistence.assistantHistory = null;
+  _pushGovPersistence.assistantHistoryBlocked = '';
+  const captureIndex = !PUSH_GOV.assistantMessages.blocked && assistantDispatchIndexRecord(PUSH_GOV.assistantMessages);
+  const capture = require('./src/server/assistant-delivery-history');
+  if (raw && Object.hasOwn(raw, 'assistantHistory')) {
+    const history = captureIndex && capture.normalizeAssistantDeliveryHistory(raw.assistantHistory, { index: captureIndex });
+    if (!history || history.coverage.throughAt > Date.now())
+      _pushGovPersistence.assistantHistoryBlocked = 'assistant-capture-history-invalid';
+    else _pushGovPersistence.assistantHistory = history;
+  } else if (captureIndex) {
+    const started = capture.beginAssistantDeliveryHistory({ index: captureIndex, at: Date.now() });
+    if (started.ok) _pushGovPersistence.assistantHistory = started.history;
+    else _pushGovPersistence.assistantHistoryBlocked = 'assistant-capture-source-unavailable';
+  }
+  // Preserve legacy counters on the same day. Only valid dated old records can
+  // take the existing daily-reset path; malformed storage never becomes zero.
+  PUSH_GOV.day = today; PUSH_GOV.total = oldDay === day ? raw.total : 0;
+  PUSH_GOV.codes = new Map(oldDay === day ? raw.codes.map(([code, item]) => [code, { ...item, types: new Set(item.types) }]) : []);
+  _modDay.day = today; _modDay.n = raw && pushGovDay(raw.modDay.day) === day ? { ...raw.modDay.n } : {};
+  if (raw) for (const [code, record] of raw.fastin) if (pushGovDay(record.d) === day) S.fastinRepeat.set(code, record);
+  return true;
+}
+function savePushGov() {
+  if (typeof isReplica === 'function' && isReplica()) return false;
+  if (!verifyPushGovStorage()) return false;
+  const today = typeof todayStr === 'function' ? todayStr() : '';
+  const day = pushGovDay(today), iso = pushGovIsoDay(today);
+  if (!day || pushGovDay(PUSH_GOV.day) > day || pushGovDay(_modDay.day) > day) return blockPushGovStorage('pushgov-clock-invalid');
   try {
-    const d = (typeof todayStr === 'function') ? todayStr() : '';
-    const o = JSON.parse(fs.readFileSync(PUSH_GOV_FILE, 'utf8'));
-    // 跨日 / 无数据 / 文件是昨天的 → 一律不动，保持归零，交给 govResetIfNewDay 自己初始化
-    if (!d || !o || o.day !== d) return;
-    PUSH_GOV.day = d;
-    PUSH_GOV.total = +o.total || 0;
-    PUSH_GOV.codes = new Map((o.codes || []).map(([c, r]) => [c, { n: +r.n || 0, ts: +r.ts || 0, types: new Set(r.types || []) }]));
-    if (o.modDay && o.modDay.day === d) { _modDay.day = d; _modDay.n = o.modDay.n || {}; }
-    for (const [c, r] of (o.fastin || [])) if (r && r.d === d) S.fastinRepeat.set(c, r);
-    console.log(`[gov] 恢复当日推送额度：已推 ${PUSH_GOV.total} 条 / ${PUSH_GOV.codes.size} 只票有记录（重启不重新计数）`);
-  } catch { }
+    const prior = _pushGovPersistence.document || {};
+    const sameDay = pushGovDay(PUSH_GOV.day) === day;
+    const doc = { ...prior, day: today, total: sameDay ? PUSH_GOV.total : 0,
+      codes: sameDay ? [...PUSH_GOV.codes.entries()].map(([code, item]) => [code, { n: item.n, ts: item.ts, types: [...(item.types || [])] }]) : [],
+      modDay: { day: today, n: pushGovDay(_modDay.day) === day ? { ..._modDay.n } : {} },
+      fastin: [...S.fastinRepeat.entries()] };
+    if (!_pushGovPersistence.quotaBlocked) {
+      const target = _pushGovPersistence.quotaTarget || _pushGovPersistence.quota;
+      const quota = target && messageQuotaRecord({ version: 1, day: target.day, total: target.total, by: target.by, blocked: target.blocked });
+      if (!quota || pushGovDay(quota.day) > day) return blockPushGovStorage('message-quota-record-invalid');
+      doc.messageQuota = quota;
+    }
+    let state = PUSH_GOV.assistantMessages;
+    if (state?.blocked === 'assistant-history-legacy-unknown' && state.legacyUnknownDay && state.legacyUnknownDay < iso) {
+      state = { version: 1, day: iso, entries: {}, blocked: '', legacyUnknownDay: '' };
+      PUSH_GOV.assistantMessages = state;
+    }
+    if (state && !state.blocked) {
+      const index = assistantDispatchIndexRecord(state);
+      if (!index || index.day > iso || Object.values(index.entries).some(row => row.at > Date.now()))
+        PUSH_GOV.assistantMessages = { ...state, blocked: 'assistant-history-invalid' };
+      else if (!_pushGovPersistence.assistantHistoryBlocked) {
+        const capture = require('./src/server/assistant-delivery-history');
+        let history = _pushGovPersistence.assistantHistory;
+        if (!history && !Object.hasOwn(prior, 'assistantHistory')) {
+          const started = capture.beginAssistantDeliveryHistory({ index, at: Date.now() });
+          if (started.ok) history = started.history;
+        }
+        history = capture.normalizeAssistantDeliveryHistory(history, { index });
+        if (!history || history.coverage.throughAt > Date.now())
+          _pushGovPersistence.assistantHistoryBlocked = 'assistant-capture-history-invalid';
+        else {
+          // Index and every retained transition are one atomic commit. A quota
+          // write must never advance the index while leaving its archive behind.
+          doc.assistantMessages = index;
+          doc.assistantHistory = history;
+          _pushGovPersistence.assistantHistory = history;
+        }
+      }
+    }
+    // If only an optional domain is unknown/corrupt, preserve its exact stored
+    // presence/value. Ordinary valid quotas must not erase or unlock that domain.
+    const text = JSON.stringify(doc);
+    if (atomicWrite(PUSH_GOV_FILE, text) !== true) return blockPushGovStorage('pushgov-write-unconfirmed');
+    const fd = fs.openSync(PUSH_GOV_FILE, 'r'); try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    const dir = fs.openSync(path.dirname(PUSH_GOV_FILE), 'r'); try { fs.fsyncSync(dir); } finally { fs.closeSync(dir); }
+    if (fs.readFileSync(PUSH_GOV_FILE, 'utf8') !== text) return blockPushGovStorage('pushgov-readback-unconfirmed');
+    _pushGovPersistence.text = text; _pushGovPersistence.document = doc;
+    if (doc.messageQuota && !_pushGovPersistence.quotaBlocked) _pushGovPersistence.quota = doc.messageQuota;
+    return true;
+  } catch { return blockPushGovStorage('pushgov-write-unconfirmed'); }
 }
 loadPushGov();
+
+// Insert these helpers beside the existing governance persistence block.
+function readAssistantDispatchLog({ day, eventId } = {}) {
+  const today = typeof todayStr === 'function' ? todayStr() : '';
+  if (!pushGovDay(day) || day !== pushGovIsoDay(day) || pushGovDay(day) !== pushGovDay(today) ||
+    eventId !== undefined && !/^[a-f0-9]{64}$/.test(eventId)) throw Error('assistant-history-request-invalid');
+  if (!verifyPushGovStorage()) throw Error('assistant-history-storage-unavailable');
+  if (_pushGovPersistence.assistantHistoryBlocked) throw Error(_pushGovPersistence.assistantHistoryBlocked);
+  let state = PUSH_GOV.assistantMessages;
+  if (state?.blocked && state.legacyUnknownDay && state.legacyUnknownDay < day) {
+    loadPushGov(); state = PUSH_GOV.assistantMessages;
+  }
+  if (!state || state.blocked) throw Error(state?.blocked || 'assistant-history-unavailable');
+  const index = assistantDispatchIndexRecord(state);
+  if (!index || index.day > day || Object.values(index.entries).some(row => row.at > Date.now())) throw Error('assistant-history-invalid');
+  if (index.day < day) return [];
+  return Object.values(index.entries).filter(row => eventId === undefined || row.eventId === eventId)
+    .map(row => JSON.parse(JSON.stringify(row)));
+}
+function storedAssistantDeliveryHistory() {
+  if (!verifyPushGovStorage() || _pushGovPersistence.assistantHistoryBlocked)
+    throw Error('assistant-capture-storage-unavailable');
+  const state = PUSH_GOV.assistantMessages;
+  const index = state && !state.blocked && assistantDispatchIndexRecord(state);
+  const history = index && require('./src/server/assistant-delivery-history').normalizeAssistantDeliveryHistory(
+    _pushGovPersistence.document?.assistantHistory, { index });
+  if (!history || history.coverage.throughAt > Date.now()) throw Error('assistant-capture-history-unavailable');
+  return { history, index };
+}
+function readAssistantDeliveryArchive(range) {
+  const capture = require('./src/server/assistant-delivery-history');
+  try {
+    const stored = storedAssistantDeliveryHistory();
+    return capture.readAssistantDeliveryHistory(stored.history, { ...range, index: stored.index });
+  } catch {
+    return { ok: false, reason: 'ASSISTANT_CAPTURE_STORAGE_UNAVAILABLE', scope: capture.SCOPE, wholeHistoryComplete: false };
+  }
+}
+function assistantDeliveryArchiveStatus() {
+  try {
+    const { history } = storedAssistantDeliveryHistory();
+    return { status: 'captured-range', scope: history.scope, coverage: { ...history.coverage },
+      transitions: history.records.length, legacyRecords: Object.keys(history.legacyIndex.entries).length,
+      wholeHistoryComplete: false };
+  } catch { return { status: 'unavailable', wholeHistoryComplete: false }; }
+}
+function appendAssistantDispatchRecord(record) {
+  if (typeof isReplica === 'function' && isReplica()) return false;
+  try {
+    const schema = require('./src/server/assistant-dispatch-index');
+    const row = schema.normalizeRecord(record);
+    if (!row || row.at > Date.now()) return false;
+    const today = pushGovIsoDay(typeof todayStr === 'function' ? todayStr() : '');
+    if (!today || row.day > today) return false;
+    const daily = readAssistantDispatchLog({ day: today, eventId: row.eventId });
+    const original = PUSH_GOV.assistantMessages;
+    const originalHistory = _pushGovPersistence.assistantHistory;
+    const previous = row.day === today ? daily[0] :
+      originalHistory?.records.findLast(item => item.eventId === row.eventId) ||
+      originalHistory?.legacyIndex.entries[row.eventId];
+    // A request already started yesterday may settle today. Record its known
+    // outcome without replacing today's index; never create a new old-day job.
+    if (row.day < today && !previous || !schema.nextRecord(previous, row)) return false;
+    let next = assistantDispatchIndexRecord(original);
+    if (!next) return false;
+    if (row.day >= next.day) {
+      const entries = row.day === next.day ? { ...next.entries } : {};
+      entries[row.eventId] = row;
+      next = schema.normalizeIndex({ version: 1, day: row.day, entries });
+      if (!next) return false;
+    }
+    const captured = require('./src/server/assistant-delivery-history').appendAssistantDeliveryHistory(originalHistory, {
+      previousIndex: assistantDispatchIndexRecord(original), nextIndex: next, record: row, at: Date.now(),
+      expected: { revision: originalHistory?.revision, digest: originalHistory?.digest }
+    });
+    if (!captured.ok) {
+      _pushGovPersistence.assistantHistoryBlocked = 'assistant-capture-append-unconfirmed';
+      return false;
+    }
+    PUSH_GOV.assistantMessages = { ...next, blocked: '', legacyUnknownDay: '' };
+    _pushGovPersistence.assistantHistory = captured.history;
+    if (savePushGov() === true && !PUSH_GOV.assistantMessages.blocked &&
+      !_pushGovPersistence.assistantHistoryBlocked &&
+      _pushGovPersistence.document?.assistantHistory?.digest === captured.history.digest &&
+      JSON.stringify(_pushGovPersistence.document?.assistantMessages) === JSON.stringify(next)) return true;
+    PUSH_GOV.assistantMessages = { ...original, blocked: 'assistant-history-write-unconfirmed' };
+    _pushGovPersistence.assistantHistory = originalHistory;
+    return false;
+  } catch { return false; }
+}
 function govResetIfNewDay() {
   const d = (typeof todayStr === 'function') ? todayStr() : '';
   if (PUSH_GOV.day !== d) {
@@ -10031,7 +10411,7 @@ const MSG_TYPE_RE = [
   // ⚠️ 必须放在 /涨停前埋伏/ 那条【之前】判断吗？不需要：那个正则要的是"涨停前埋伏"四字连写，
   //    "涨停前形态"不会命中它（实测过）。但顺序上放这里最直观，勿删。
   [/全市场趋势扫描|连续收涨|涨停前形态/, '趋势'],
-  [/持仓盯盘|加减仓风险|持仓风险预警|持仓观察/, '持仓'],
+  [/持仓盯盘|加减仓风险|持仓风险预警|持仓观察|参与计划与持仓提醒/, '持仓'],
   // kf 轮：洗盘趋势观察池推送单列一类（落「其它」每天 1 条额度会被开盘自检挤没）
   [/洗盘趋势/, '洗盘'],
   [/利好消息|利空/, '消息'],
@@ -10039,7 +10419,10 @@ const MSG_TYPE_RE = [
   [/一进二/, '一进二'],
   [/连板接力/, '连板接力'],
 ];
+// Retain the original literal so the existing isolated legacy gates can still
+// read their own counter. In production the earlier disk load binds here.
 const MSG_STAT = { day: '', total: 0, by: {}, blocked: 0 };
+if (typeof bindMessageQuota === 'function') bindMessageQuota(MSG_STAT);
 // 第二个参数 manual：面板/API 主动触发的推送（完成度见 inManualPush）——
 // ⛔ 2026-10-02 改（你要的：手动推送豁免闸门）：以前手动点的也会被「其它类每天1条」拦掉，
 //    实测 10/2 一天「持仓已清空」被拦 5 次，看起来就像推送坏了。
@@ -10049,33 +10432,39 @@ function msgGate(text, manual) {
   const head = String(text || '').split('\n')[0] || '';
   if (MSG_FREE_RE.test(head)) return { ok: true, kind: '日报' };
   const d = (typeof todayStr === 'function') ? todayStr() : '';
-  if (MSG_STAT.day !== d) { MSG_STAT.day = d; MSG_STAT.total = 0; MSG_STAT.by = {}; MSG_STAT.blocked = 0; }
   let kind = '其它';
   for (const [re, k] of MSG_TYPE_RE) { if (re.test(head)) { kind = k; break; } }
-  if (manual) return { ok: true, kind };   // 手动触发：不看额度（见上方说明）
-  // ⛔ go 轮 C2（用户决策「环境差就降级/少推」）：偏冷环境把总条数与各类条数减半（下限 1）。
-  //    只减半、不归零 —— 冰点环境下一条不放会漏掉真正的反转信号；免配额消息在上方已 return，不受影响。
-  //    0 = 不限的配置语义保持：capTotal/cap 为 0 时减半无意义，原样放行。
-  const _cold = (typeof envCold === 'function') ? envCold() : false;   // go 轮 C2；typeof 守卫：msgGate 也会被守门沙箱切出真跑
+  if (manual) return { ok: true, kind };
+  // The original isolated gate tests intentionally omit the storage block.
+  // Production always declares it, and any unavailable write is a rejection.
+  if (typeof ensureMessageQuotaCurrentDay === 'function') {
+    if (!ensureMessageQuotaCurrentDay(d)) return { ok: false, kind, why: '当日消息额度状态无法核验，暂停普通推送' };
+  } else if (MSG_STAT.day !== d) { MSG_STAT.day = d; MSG_STAT.total = 0; MSG_STAT.by = {}; MSG_STAT.blocked = 0; }
+  const _cold = (typeof envCold === 'function') ? envCold() : false;
   const capTotalRaw = _govCfg('pushDailyMsgs');
   const capTotal = (capTotalRaw > 0 && _cold) ? Math.max(1, Math.floor(capTotalRaw / 2)) : capTotalRaw;
   if (capTotal > 0 && MSG_STAT.total >= capTotal) return { ok: false, kind, why: `今日已推 ${MSG_STAT.total} 条，上限 ${capTotal} 条${_cold ? '（偏冷环境·额度减半）' : ''}` };
   const capRaw = MSG_CAP[kind] != null ? MSG_CAP[kind] : 1;
-  // ⛔ if 轮 D2/D4：偏冷减半，但「竞价/大单」有保底线（MSG_COLD_FLOOR）—— 见常量处注释。
-  //    typeof 守卫与 envCold 同款：守门套件把 msgGate 切出来真跑时不注入这个表，
-  //    缺表时按无保底（floor 1）走，绝不让沙箱因 ReferenceError 静默失效。
   const _floor = (typeof MSG_COLD_FLOOR !== 'undefined' && MSG_COLD_FLOOR[kind]) || 1;
   const cap = (_cold && capRaw > 0) ? Math.max(_floor, Math.floor(capRaw / 2)) : capRaw;
   const used = MSG_STAT.by[kind] || 0;
   if (used >= cap) return { ok: false, kind, why: `今日【${kind}】已推 ${used} 条，上限 ${cap} 条${_cold ? '（偏冷环境·额度减半）' : ''}` };
   MSG_STAT.total++; MSG_STAT.by[kind] = used + 1;
+  if (typeof savePushGov === 'function' && savePushGov() !== true)
+    return { ok: false, kind, why: '消息额度保存未确认，暂停普通推送' };
   let reserved = true;
   return { ok: true, kind, release() {
-    if (!reserved || MSG_STAT.day !== d) return;
-    reserved = false;
+    if (!reserved) return true;
+    if (MSG_STAT.day !== d) { reserved = false; return true; }
+    const total = MSG_STAT.total, count = MSG_STAT.by[kind];
+    if (!Number.isSafeInteger(total) || total < 1 || !Number.isSafeInteger(count) || count < 1) return false;
     MSG_STAT.total--;
-    if (MSG_STAT.by[kind] > 1) MSG_STAT.by[kind]--;
-    else delete MSG_STAT.by[kind];
+    if (count > 1) MSG_STAT.by[kind]--; else delete MSG_STAT.by[kind];
+    if (typeof savePushGov === 'function' && savePushGov() !== true) {
+      MSG_STAT.total = total; MSG_STAT.by[kind] = count;
+      return false;
+    }
+    reserved = false; return true;
   } };
 }
 
@@ -10134,6 +10523,20 @@ function pushAll(text, force, opts) {
   else if (!opts.private) opts = Object.assign({}, opts, { private: true });
   if (delivery.kind === 'historical-trigger-observation') opts = {...opts, forceHistoricalObservation:true};
   text = redactSecrets(text);   // ⛔ 凭据闸门：密码/令牌一律不许出网（2026-10-02）
+  // The assistant's serialized P0 label alone never bypasses governance. Only
+  // a one-use, in-process grant from the current shared rule review can do so.
+  let _assistantGrant=null;
+  if(opts.assistantEventId!==undefined||opts.assistantAdmission!==undefined){
+    if(opts.private===true&&opts.public!==true){
+      try{_assistantGrant=investmentAssistantSendAuthority.claim(opts.assistantAdmission,text);}catch{}
+    }
+    if(!_assistantGrant||_assistantGrant.eventId!==opts.assistantEventId){
+      _pushLast={ret:false,sent:false,why:'助理当前发送审核未通过',t:Date.now()};
+      return false;
+    }
+    opts={...opts,private:true,public:false,manual:false,priority:_assistantGrant.priority,
+      pushPolicy:_assistantGrant.policy.sourcePolicy,beforeSend:_assistantGrant.beforeSend};
+  }
   // kb 轮：把正文里的股票代码也写进 pushlog.extra，让每日收盘后能统一复盘各渠道命中率
   const _codes = extractStockCodes(text);
   const planNotice = opts.private && opts.planNotice &&
@@ -10146,7 +10549,7 @@ function pushAll(text, force, opts) {
   //    这些全是用户在【线上】面板触发的动作，线上(primary)实例自己会发，副本没有任何理由插手。
   //    → 现在副本对外发一律说不（验证码在副本上改为本机回显），只保留 manual（本机面板主动点的）例外。
   // 定时任务没有请求上下文，仍被拦截 → 只有线上推，手机不会一次来两份。
-  const _manual = !!(opts && opts.manual) || inManualPush();
+  const _manual = _assistantGrant ? false : !!(opts && opts.manual) || inManualPush();
   if (isReplica() && !_manual) {
     // 面板照样实时刷新，只是不往手机/邮箱外发
     console.log('[replica] 本实例为副本，拦截定时外发推送:', String(text).slice(0, 50).replace(/\n/g, ' '));
@@ -10156,18 +10559,39 @@ function pushAll(text, force, opts) {
       if (opts && (opts.private || opts.sseEdit)) sseSendEdit('alert', evt); else sseSend('alert', evt);
     } catch {}
     _pushLast = { ret: true, sent: false, why: '副本拦截（本实例不外发）', t: Date.now() };
-    try { if (typeof opts.onReceipt === 'function') opts.onReceipt({notSent: true}); } catch {}
+    try { if (typeof opts.onReceipt === 'function') opts.onReceipt({ok:false,status:'rejected',notSent:true,msg:'副本拦截（本实例不外发）'}); } catch {}
     return true;   // 副本：本轮终结（不对外发，但也不能让调用方无限重试烧数据源）
+  }
+  // Narrow only original validated stock deliveries. Bare risk/security
+  // messages and a valid assistant capability keep their own review chains.
+  let _stockSubscription=null;
+  if(!_assistantGrant&&['intraday-recommendation','historical-trigger-observation','dated-stock-observation'].includes(delivery.kind)){
+    _stockSubscription=require('./src/server/assistant-stock-producer').createStockProducerGuard({
+      delivery,options:opts,text,bodyCodes:_codes,namedStocks:S.stocks||[],
+      bodySectors:(S.sectors||[]).filter(row=>explicitNewsSectorMatch(text,row.name)).map(row=>row.name),
+      readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+        preferences:S.config?.investmentAssistant};},
+      readHoldings:()=>HD.raw?.items,readWatchlist:()=>fastStockWatch.read(),personalAllowed:()=>opts.private===true&&privReady()});
+    const checked=_stockSubscription?.beforeSend();
+    if(!checked?.ok){
+      govReleaseAll(opts.undo||[]);
+      for(const mod of (Array.isArray(opts.modDay)?opts.modDay:opts.modDay?[opts.modDay]:[]))modDayRelease(mod);
+      _pushLast={ret:false,sent:false,why:checked?.why||'原股票订阅无法复核',t:Date.now()};
+      pushLog('股票订阅未通过·不外发','[原结构化股票消息已暂停]',_extra({note:checked?.reason||'stock-subscription-unavailable'}));
+      return false;
+    }
+    opts=_stockSubscription.options;
   }
   // 「少而精」条数闸门：超限就只进面板流水、不往手机发。
   // 面板照样能查到被拦了什么（/api/push-log），免得"没收到"又说不清是被拦还是坏了。
-  const _mg = msgGate(text, _manual);   // 手动触发的不受"少而精"条数限制（定时任务照样管）
+  const _mg = _assistantGrant?.bypassOrdinaryQuota===true
+    ? {ok:true,kind:'已审核紧急通知'} : msgGate(text, _manual);
   if (!_mg.ok) {
     MSG_STAT.blocked++;
     console.log('[少而精] 拦截 ' + _mg.kind + '：' + _mg.why);
     pushLog('🚫 条数闸门', text, _extra({ note: _mg.why + '（内容已进面板推送流水，完整榜单见面板）' }));
     _pushLast = { ret: true, sent: false, why: '条数闸门：' + (_mg.why || ''), t: Date.now() };
-    try { if (typeof opts.onReceipt === 'function') opts.onReceipt({notSent: true}); } catch {}
+    try{if(typeof opts.onReceipt==='function')opts.onReceipt({ok:false,status:'rejected',notSent:true,msg:'条数闸门：'+(_mg.why||'本次未入队')});}catch{}
     return true;   // 额度按天重置，拦截后本轮终结（内容已进面板流水）
   }
   // 只有确认未发送时才撤销消息额度、个股占位和模块配额。回执未知时保留占位，避免重复投递。
@@ -10175,18 +10599,24 @@ function pushAll(text, force, opts) {
   let _released=false;
   const _release = (why) => {
     if (_released) return;
-    _released=true;
-    _mg.release?.();
+    _released = true;
+    let messageReleased = true, otherReleased = true;
+    try { if (typeof _mg.release === 'function') messageReleased = _mg.release() !== false; }
+    catch { messageReleased = false; }
+    try { govReleaseAll(_undo || []); }
+    catch { otherReleased = false; }
+    if (opts && opts.modDay) {
+      const ms = Array.isArray(opts.modDay) ? opts.modDay : [opts.modDay];
+      for (const mm of ms) { try { modDayRelease(mm); } catch { otherReleased = false; } }
+    }
     try {
-      govReleaseAll(_undo || []);
-      if (opts && opts.modDay) {
-        const ms = Array.isArray(opts.modDay) ? opts.modDay : [opts.modDay];
-        for (const mm of ms) modDayRelease(mm);
-      }
-      pushLog('↩️ 占位已退回', text, _extra({ note: '未发送（' + why + '），消息额度和相关占位已退回' }));
-    } catch (e) { console.error('[gov] 占位回滚失败:', e && e.message); }
+      if (messageReleased && otherReleased)
+        pushLog('↩️ 占位已退回', text, _extra({ note: '未发送（' + why + '），消息额度和相关占位已退回' }));
+      else pushLog('↩️ 占位退回待核验', text, _extra({ note: '未发送（' + why + '），' +
+        (!messageReleased ? '消息额度退回未确认；' : '') + (!otherReleased ? '部分相关占位退回未确认' : '其他占位已执行退回') }));
+    } catch (e) { console.error('[gov] 占位回滚记录失败:', e && e.message); }
   };
-  if (inQuietHours() && !force) {
+  if (inQuietHours() && !(_assistantGrant ? _assistantGrant.bypassQuietHours : force)) {
     const _q2 = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     const _q = quietWindow();
     const _qs = _hhmm(_q.start, 0 * 60 + 30), _qe = _hhmm(_q.end, 8 * 60 + 30);
@@ -10196,26 +10626,6 @@ function pushAll(text, force, opts) {
     _release('夜间静默');
     return false;   // 夜间静默拦下：没发出去
   }
-  if (typeof process!=='undefined'&&process.env.V6_AUTO_STOCK_OBSERVATIONS==='1'&&typeof queuePushedStockObservations==='function') {
-    try{queuePushedStockObservations(text,_codes,opts);}catch{console.error('[research-observation] 意图封存失败，推送继续');}
-  }
-  // 实时通道：任何一条推送同步触达面板，打开着的页面立即刷新（不用等轮询）
-  // opts.private=true 属于私密消息（如持仓风控），只推给开发者连接，观看(只读)连接收不到
-  // opts.sseEdit=true 只影响 SSE 分流（同样只发开发者连接），**不改变外发目的地** ——
-  //   给「该本人看见、但外发通道不该改」的消息用（如模拟盘动态：它照旧发主机器人，
-  //   但内容含账户金额与逐笔买卖，不能广播给只读观看者的面板）。
-  try {
-    const evt = {
-      time: new Date().toLocaleTimeString('zh-CN'),
-      preview: String(text).replace(/<[^>]+>/g, '').replace(/\n+/g, ' | ').slice(0, 260)
-    };
-    if (opts && (opts.private || opts.sseEdit)) sseSendEdit('alert', evt); else sseSend('alert', evt);
-  } catch {}
-  // ⛔ 2026-10-05 新增：私密消息（opts.private）在配了私密机器人后【只发私密机器人】，
-  //    不再往群里那个共享机器人发，也不发邮箱 —— 持仓的金额、验证码都只该本人看见。
-  //    没配私密通道则记录私密未送达，不改发公共通道。
-  //    ⚠️ 位置很讲究：必须排在副本拦截/条数闸门/夜间静默/面板推送【之后】，
-  //       这样私密化只是"换个收件人"，不会顺手把静默和额度一起绕过去。
   // The private worker already repeats the frozen-price review for each attempt.
   // Public Feishu retries and the optional email transport use the same contract.
   const publicQuoteOptions = !opts.private && delivery.canRecommend && Array.isArray(opts.recommendationRows)
@@ -10236,13 +10646,42 @@ function pushAll(text, force, opts) {
   } : null;
   // Preserve the original private queue entry point. An observation's dynamic
   // validity check can only add a restriction after the existing news review.
-  const _newsBeforeSend = opts.private&&typeof opts.beforeSend==='function'?()=>{
+  const _newsBeforeSend = _stockSubscription||opts.private&&typeof opts.beforeSend==='function'?()=>{
     const review=_newsReviewBeforeSend?_newsReviewBeforeSend():{ok:true};
     if(!review.ok)return review;
+    if(_stockSubscription){
+      const checked=_stockSubscription.beforeSend();if(!checked.ok)return checked;
+      // Original callbacks may invalidate news or advance the quote clock.
+      // Reuse the same evidence review after they complete, before any I/O.
+      return _newsReviewBeforeSend?_newsReviewBeforeSend():checked;
+    }
     try{const checked=opts.beforeSend();return checked===true?{ok:true}:
       checked&&typeof checked==='object'?checked:{ok:false,why:'私密消息出队条件未通过'};}
     catch{return {ok:false,why:'私密消息出队条件无法核验'};}
   }:_newsReviewBeforeSend;
+  // A private veto must precede editor alerts and push-attempt capture. The
+  // original private admission and every queue attempt still recheck below.
+  if(opts.private&&_newsBeforeSend){const checked=_newsBeforeSend();if(!checked.ok){_release(checked.why);return false;}}
+  if (typeof process!=='undefined'&&process.env.V6_AUTO_STOCK_OBSERVATIONS==='1'&&typeof queuePushedStockObservations==='function') {
+    try{queuePushedStockObservations(text,_codes,opts);}catch{console.error('[research-observation] 意图封存失败，推送继续');}
+  }
+  // 实时通道：任何一条推送同步触达面板，打开着的页面立即刷新（不用等轮询）
+  // opts.private=true 属于私密消息（如持仓风控），只推给开发者连接，观看(只读)连接收不到
+  // opts.sseEdit=true 只影响 SSE 分流（同样只发开发者连接），**不改变外发目的地** ——
+  //   给「该本人看见、但外发通道不该改」的消息用（如模拟盘动态：它照旧发主机器人，
+  //   但内容含账户金额与逐笔买卖，不能广播给只读观看者的面板）。
+  try {
+    const evt = {
+      time: new Date().toLocaleTimeString('zh-CN'),
+      preview: String(text).replace(/<[^>]+>/g, '').replace(/\n+/g, ' | ').slice(0, 260)
+    };
+    if (opts && (opts.private || opts.sseEdit)) sseSendEdit('alert', evt); else sseSend('alert', evt);
+  } catch {}
+  // ⛔ 2026-10-05 新增：私密消息（opts.private）在配了私密机器人后【只发私密机器人】，
+  //    不再往群里那个共享机器人发，也不发邮箱 —— 持仓的金额、验证码都只该本人看见。
+  //    没配私密通道则记录私密未送达，不改发公共通道。
+  //    ⚠️ 位置很讲究：必须排在副本拦截/条数闸门/夜间静默/面板推送【之后】，
+  //       这样私密化只是"换个收件人"，不会顺手把静默和额度一起绕过去。
   if (opts && opts.private) {
     if (!privReady()) {
       _pushLast = { ret: true, sent: false, why: '私密通道未配置', t: Date.now() };
@@ -10265,7 +10704,7 @@ function pushAll(text, force, opts) {
         _pushLast={ret:false,sent:false,why:r.localReview.why||'派发前新闻审核未通过',t:Date.now()};
         _release(_pushLast.why);return;
       }
-      if (r && r.ok) { _pushLast = { ret: true, sent: true, why: '', t: Date.now() }; pushLog('✅ 已送达(私密)', text, _extra({ channel: '飞书·私密', note: '仅本人可见：' + feishuSecMask() })); return; }
+      if (r && r.ok) { _pushLast = { ret: true, sent: true, why: '', t: Date.now() }; pushLog('✅ 网关已受理(私密)', text, _extra({ channel: '飞书·私密', note: '尚未确认接收端收到；仅本人可见：' + feishuSecMask() })); return; }
       // ⛔⛔ fz 轮：私密通道「结果未知」（超时/断连）时**不许退回群机器人**。
       //    消息很可能已经送到本人手上了，再往群里补一条 = 同一条内容来两遍（用户反复投诉的那种重复）；
       //    而且私密内容退回群发本身就是把"仅本人可见"的东西广播出去，两头都错。
@@ -10372,13 +10811,25 @@ const pushWecom = pushAll; // 兼容旧调用
 const PAPER_PUSH = { buf: [], timer: null, lastSent: 0 };
 const PAPER_PUSH_GAP = 5 * 60 * 1000;    // 两条模拟盘汇总最短间隔 5 分钟
 const PAPER_PUSH_WAIT = 90 * 1000;       // 命中后最多等 90 秒必发
-function pushPaperDigest(line) {
-  PAPER_PUSH.buf.push(line);
+let _assistantPaperDigest=null;
+function investmentAssistantPaperProducer(){
+  return _assistantPaperDigest??=require('./src/server/assistant-paper-producer').createPaperDigestProducer({
+    readBook:key=>({book:_paperAuthority[key].read(),expectedRevision:_paperAuthorityRevision[key]}),
+    preferences:()=>{userConfigStore.verify();return S.config.investmentAssistant;},
+    isPrimary:()=>!isReplica()
+  });
+}
+function pushPaperDigest(line, context) {
+  // The account commit is already complete. Failure here only suppresses the
+  // notification; it must never modify or replay the original trade.
+  const producer=investmentAssistantPaperProducer(),record=producer.capture(line,context);
+  if(!record){pushLog('模拟盘通知未入队','[原成交记录或订阅无法核验]');return false;}
+  PAPER_PUSH.buf.push(record);
   if (PAPER_PUSH.timer) return;
   const wait = Math.max(5000, Math.min(PAPER_PUSH_WAIT, PAPER_PUSH_GAP - (Date.now() - PAPER_PUSH.lastSent)));
   PAPER_PUSH.timer = setTimeout(() => {
     PAPER_PUSH.timer = null;
-    const items = PAPER_PUSH.buf; PAPER_PUSH.buf = []; PAPER_PUSH.lastSent = Date.now();
+    const items = PAPER_PUSH.buf.filter(item=>producer.review(item).ok); PAPER_PUSH.buf = []; PAPER_PUSH.lastSent = Date.now();
     if (!items.length) return;
     // ⛔ 2026-10-06 补：这条含【账户金额 + 逐笔买卖明细】，属于和持仓同级的私密数据。
     //    以前没打任何私密标记 → 走 sseSend('alert') **广播给所有 SSE 连接**，
@@ -10386,8 +10837,13 @@ function pushPaperDigest(line) {
     //    这里用 sseEdit 而不是 private：外发仍走当前主机器人（行为不变），只把面板广播收窄到开发者连接。
     // ⛔ go 轮 A10（2026-10-13）：用户决策「模拟盘动态 → 改私密」—— 外发也从群机器人改为私密机器人
     //    （sseEdit 保留：只读连接本来就不该看到账户明细，两个标记各管一头，不互相替代）。
-    pushAll(`═══ 💰 模拟盘动态 ═══\n` + items.join('\n') + '\n（模拟盘分笔操作每 5 分钟合并汇总一次，逐笔明细见面板）', false, { sseEdit: true, private: true });
+    const beforeSend=()=>{
+      for(const item of items){const checked=producer.review(item);if(!checked.ok)return checked;}
+      return {ok:true};
+    };
+    pushAll(`═══ 💰 模拟盘动态 ═══\n` + items.map(item=>item.text).join('\n') + '\n（模拟盘分笔操作每 5 分钟合并汇总一次，逐笔明细见面板）', false, { sseEdit: true, private: true, beforeSend });
   }, wait);
+  return true;
 }
 
 // ---------------- 飞书自定义机器人（唯一主通道，2026-09-28 取代企业微信）----------------
@@ -10445,7 +10901,7 @@ function privReady() { return feishuSecReady(); }
 // 一不留神就把字符串塞进了注入参数，表现为 "mod.request is not a function" ——
 // node --check 查不出，只有真发一次才炸。现在把注入口挪到最后，正常调用永远是
 // (机器人 id, 密钥, 文案)，注入只出现在测试里。
-function feishuProbe(id, secret, text, _https) {
+function feishuProbeSend(id, secret, text, _https) {
   return new Promise(resolve => {
     let settled = false;
     const done = r => { if (!settled) { settled = true; resolve(r); } };
@@ -10480,7 +10936,41 @@ function feishuProbe(id, secret, text, _https) {
     } catch (e) { return done({ ok: false, msg: '请求构造失败: ' + ((e && e.message) || e) }); }
     req.on('timeout', () => { try { req.destroy(); } catch (e) {} done({ ok: false, msg: '请求超时（8 秒无响应）' }); });
     req.on('error', e => done({ ok: false, msg: '网络异常: ' + ((e && e.message) || e) }));
-    try { req.end(buf); } catch (e) { done({ ok: false, msg: '发送失败: ' + ((e && e.message) || e) }); }
+    try { req.end(buf); } catch { done({ ok: false, status:'unknown', msg: '送达结果未知：飞书请求异常' }); }
+  });
+}
+
+function feishuProbeAuthority() {
+  try {
+    const revision=userConfigStore.verify(),epoch=require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion();
+    if(isReplica()||S.config?.pushRole==='replica'||!Number.isSafeInteger(revision)||revision<0||
+      !Number.isSafeInteger(epoch)||epoch<0)return null;
+    return {revision,epoch};
+  }catch{return null;}
+}
+function feishuProbe(id, secret, text, _https, beforeSend) {
+  const captured=feishuProbeAuthority();
+  const blocked=()=>({ok:false,status:'rejected',msg:'飞书通道或发送权限已变化，未发送'});
+  if(!captured)return Promise.resolve(blocked());
+  return new Promise(resolve=>{
+    feishuTransportScheduler.schedule({key:id,priority:'P1',
+      run(){
+        const current=feishuProbeAuthority();
+        if(!current||current.revision!==captured.revision||current.epoch!==captured.epoch){resolve(blocked());return;}
+        if(beforeSend!==undefined){
+          let checked;
+          try{checked=typeof beforeSend==='function'?beforeSend():false;}catch{checked=false;}
+          if(checked&&typeof checked.then==='function'){Promise.resolve(checked).catch(()=>{});checked=false;}
+          if(checked!==true){resolve(blocked());return;}
+        }
+        const finalAuthority=feishuProbeAuthority();
+        if(!finalAuthority||finalAuthority.revision!==captured.revision||finalAuthority.epoch!==captured.epoch){resolve(blocked());return;}
+        // No await between the shared platform slot, final authority check
+        // and the raw request; queue users already obtain their own slot.
+        return feishuProbeSend(id,secret,text,_https).then(resolve,
+          ()=>resolve({ok:false,status:'unknown',msg:'送达结果未知：飞书体检请求异常'}));
+      },reject(message,outcome){resolve({ok:false,status:outcome==='unknown'?'unknown':'rejected',msg:message});}
+    });
   });
 }
 
@@ -10537,9 +11027,12 @@ function sendResultUnknown(info) {
 // 队列有上限，极端堆积时丢最旧的并记日志 —— 宁可丢一条旧快报，也不能让内存被撑爆。
 // 调度实现放 feishuq.js（可注入假时钟做单测），下面只是接线。
 const FSQ = require('./feishuq.js');
+const feishuTransportScheduler=require('./src/server/feishu-transport-scheduler').createFeishuTransportScheduler({minGap:1200});
 const _fsQueue = FSQ.createQueue(
   (text, cb) => feishuSendOnce(text, cb),
-  { minGap: 1200, maxQ: 200, retry: 2, log: { warn: m => console.warn('[feishu] ' + m), error: m => console.error('[feishu] ' + m) } }
+  { minGap: 1200, maxQ: 200, retry: 2,
+    scheduleAttempt:(_text,attempt)=>feishuTransportScheduler.schedule({key:feishuId(),...attempt}),
+    log: { warn: m => console.warn('[feishu] ' + m), error: m => console.error('[feishu] ' + m) } }
 );
 // Default-private business messages use the same bounded scheduling guarantees.
 // Credentials are captured when queued so a config change cannot redirect an old message.
@@ -10553,16 +11046,23 @@ const _fsPrivateQueue = FSQ.createQueue(
       if (!checked.canRecommend) return cb(false, checked.reason==='CURRENT_PRICE_CHANGED'
         ? '排队期间价格已变化，等待重新核实，未发送' : '排队期间推荐证据失效，未发送');
     }
-    return feishuProbe(job.id, job.secret, job.text).then(r => cb(r.ok, r.msg), () => cb(false, '送达结果未知：私密请求异常'));
+    const currentAuthority=feishuProbeAuthority();
+    if(!job.authority||!currentAuthority||currentAuthority.epoch!==job.authority.epoch||
+      currentAuthority.revision!==job.authority.revision)
+      return cb(false,'发送权限或配置版本已变化，排队消息未发送');
+    return feishuProbeSend(job.id, job.secret, job.text).then(r => cb(r.ok, r.msg), () => cb(false, '送达结果未知：私密请求异常'));
   },
-  { minGap: 1200, maxQ: 200, retry: 2, log: { warn: m => console.warn('[feishu-private] ' + m), error: m => console.error('[feishu-private] ' + m) } }
+  { minGap: 1200, maxQ: 200, retry: 2,
+    scheduleAttempt:(job,attempt)=>feishuTransportScheduler.schedule({key:job.id,...attempt}),
+    log: { warn: m => console.warn('[feishu-private] ' + m), error: m => console.error('[feishu-private] ' + m) } }
 );
 function feishuSendPrivate(text, opts) {
   const options={...opts};
   if(Array.isArray(options.recommendationRows))options.recommendationRows=Object.freeze(options.recommendationRows.map(row=>Object.freeze({...row,
     sectors:Object.freeze(Array.isArray(row.sectors)?row.sectors.slice():[])})));
   if(Array.isArray(options.newsRecommendationRows))options.newsRecommendationRows=freezeNewsRecommendationRows(options.newsRecommendationRows);
-  const job = {id:feishuSecId(), secret:feishuChannel('private').secret, channelRevision:feishuChannel('private').revision, text, options};
+  const job = {id:feishuSecId(), secret:feishuChannel('private').secret, channelRevision:feishuChannel('private').revision,
+    authority:feishuProbeAuthority(),text, options};
   if (!job.id) return Promise.resolve({ok:false,msg:'私密通道未配置'});
   let localReview=null;
   const queueOptions={...options};
@@ -10576,11 +11076,17 @@ function feishuSendPrivate(text, opts) {
 // opts.priority = true 的消息插到队首：验证码 / 凭证卡这类有时效的东西不能排在一堆行情快报后面。
 function feishuSend(text, cb, opts) {
   const channel = feishuChannel('public');
+  const authority=feishuProbeAuthority();
   _fsQueue.send(text, cb, {...opts, beforeSend() {
+    const checked=opts?.beforeSend ? opts.beforeSend() : true;
+    if(checked!==true&&checked?.ok!==true)return checked;
+    const currentAuthority=feishuProbeAuthority();
+    if(!authority||!currentAuthority||currentAuthority.epoch!==authority.epoch||currentAuthority.revision!==authority.revision)
+      return {ok:false,why:'发送权限或配置版本已变化，排队消息未发送'};
     const current = feishuChannel('public');
     if (current.id !== channel.id || current.revision !== channel.revision || current.secret !== channel.secret)
       return {ok:false, why:'公共通道配置已变更，排队消息未发送'};
-    return opts?.beforeSend ? opts.beforeSend() : true;
+    return checked;
   }});
 }
 
@@ -10719,23 +11225,68 @@ const INTRADAY_MIN_GAP = 3 * 60 * 1000;   // 两份盘中快报最短间隔 3 �
 const INTRADAY_MAX_WAIT = 60 * 1000;      // 命中后最多等 60 秒必发，保证时效
 const INTRADAY_MAX_ITEMS = 4;             // 每份快报最多推 4 只
 const ALERT_RANK = { '涨停': 0, '后排涨停概率': 1, '大单快速流入': 2, '趋势票': 3 };
+let _assistantIntradayProducer = null;
+function assistantIntradayProducer() {
+  return _assistantIntradayProducer ||= require('./src/server/assistant-intraday-producer').createAssistantIntradayProducer({
+    readConfiguration:()=>{
+      userConfigStore.verify();
+      return {configured:Object.hasOwn(S.config,'investmentAssistant'),preferences:S.config.investmentAssistant};
+    },
+    readHoldings:()=>HD.raw?.items,readWatchlist:()=>fastStockWatch.read()
+  });
+}
+function releaseIntradayEntry(entry, retained = []) {
+  const handles=entry?.reservation;
+  if(!handles)return;
+  // Only caller-supplied, original reservation handles may be returned. A
+  // duplicate buffer row must not release a handle retained by its replacement.
+  const original=Array.isArray(handles.undo)?handles.undo:[];
+  const modules=Array.isArray(handles.modDay)?handles.modDay:handles.modDay?[handles.modDay]:[];
+  const protectedKeys=new Set(retained.flatMap(item=>item.reservation.undo).map(item=>JSON.stringify(item)));
+  const undo=original.filter(item=>!protectedKeys.has(JSON.stringify(item)));
+  if(undo.length)govReleaseAll(undo);
+  if(undo.length===original.length)for(const mod of modules)modDayRelease(mod);
+}
+function logIntradaySubscriptionBlock(reason, count) {
+  if(count>0)pushLog('盘中推送·订阅未纳入','[原盘中消息未进入发送]',
+    {note:reason,extra:{producerId:'p03-intraday',filteredItems:count,ruleApproval:'not-evaluated'}});
+}
+function intradaySendOptions(text, options, entries, configured) {
+  const producer=assistantIntradayProducer();
+  return {...options,private:true,public:false,
+    intradayProducer:producer.metadata(entries,text),
+    beforeSend:producer.beforeSend(entries,{requireConfigured:configured})};
+}
 function alertScore(a) {
   return (a.prob || 0) * 2 + (a.riseProb || 0) + (a.mainPct || 0) * 3 + (a.strong ? 30 : 0);
 }
-function enqueueIntraday(list) {
-  const trace=require('./src/core/runtime-trace');
+function enqueueIntraday(list, reservations) {
+  const trace=require('./src/core/runtime-trace'),producer=assistantIntradayProducer();
   for (const a of list) {
+    let captured;
+    try{captured=producer.captureRow(a,reservations?.get(a));}
+    catch{releaseIntradayEntry({reservation:reservations?.get(a)});logIntradaySubscriptionBlock('original-input-unavailable',1);continue;}
+    const selected=producer.select([captured]);
+    if(selected.rejected.length){releaseIntradayEntry(captured);logIntradaySubscriptionBlock(selected.rejected[0].reason,1);continue;}
     const k = a.type + ':' + a.code;
     const old = INTRADAY.buf.get(k);
     if (!old) {
-      INTRADAY.buf.set(k, trace.associate(a));
+      INTRADAY.buf.set(k, trace.associate(captured));
       if (!INTRADAY.firstAt) INTRADAY.firstAt = Date.now();
       continue;
     }
     // 同一窗口内重复命中：保留评分更高的那条，避免被后面一次弱信号覆盖掉
-    if (alertScore(a) >= alertScore(old)) INTRADAY.buf.set(k, trace.associate(a));
+    if (alertScore(captured.row) >= alertScore(old.row)) {
+      const reservation=captured.reservation.undo.length||captured.reservation.modDay.length
+        ?captured.reservation:old.reservation;
+      // A new reservation does not erase the buffered event's saved-settings
+      // requirement. Carry that binding independently of which handle survives.
+      captured=producer.captureRow(captured.row,reservation,[captured,old]);
+      releaseIntradayEntry(old,[captured]);
+      INTRADAY.buf.set(k, trace.associate(captured));
+    } else releaseIntradayEntry(captured,[old]);
   }
-  if (INTRADAY.timer) return;
+  if (INTRADAY.timer || !INTRADAY.buf.size) return;
   const since = Date.now() - INTRADAY.lastSent;
   const wait = Math.max(5000, Math.min(INTRADAY_MAX_WAIT, INTRADAY_MIN_GAP - since));
   INTRADAY.timer = setTimeout(() => { INTRADAY.timer = null; flushIntraday(); }, wait);
@@ -10745,40 +11296,53 @@ function enqueueIntraday(list) {
 // 距上一份不足 3 分钟就入队等下一场 flush（与信号缓冲合并成一条），够距就直接发。
 // ⛔ 这是 10-13「四秒连发两条盘中推送」的修法：直推段不再绕过 INTRADAY 自己发。
 function enqueueIntradayMsg(text, opt) {
+  const producer=assistantIntradayProducer();let captured;
+  try{captured=producer.capturePart(text,opt||{});}
+  catch{releaseIntradayEntry({reservation:{undo:opt?.undo||[],modDay:Array.isArray(opt?.modDay)?opt.modDay:opt?.modDay?[opt.modDay]:[]}});
+    logIntradaySubscriptionBlock('original-part-unavailable',1);return;}
+  const selected=producer.select([captured]);
+  if(selected.rejected.length){releaseIntradayEntry(captured);logIntradaySubscriptionBlock(selected.rejected[0].reason,1);return;}
   const since = Date.now() - INTRADAY.lastSent;
   if (!INTRADAY.timer && since >= INTRADAY_MIN_GAP) {
     INTRADAY.lastSent = Date.now();
-    pushAll(text, false, opt || {});
+    pushAll(captured.text, false, intradaySendOptions(captured.text,captured.options,[captured],selected.configured));
     return;
   }
-  INTRADAY.parts.push(require('./src/core/runtime-trace').associate({ text, opt: opt || {} }));
+  INTRADAY.parts.push(require('./src/core/runtime-trace').associate(captured));
   if (INTRADAY.timer) return;
   const wait = Math.max(5000, Math.min(INTRADAY_MAX_WAIT, INTRADAY_MIN_GAP - since));
   INTRADAY.timer = setTimeout(() => { INTRADAY.timer = null; flushIntraday(); }, wait);
   console.log('[盘中推送] 直推段入队，' + Math.round(wait / 1000) + ' 秒后与信号快报合并发出');
 }
 function flushIntraday() {
-  const list = [...INTRADAY.buf.values()];
-  const parts = INTRADAY.parts.splice(0);   // hg 轮：直推段与信号快报在同一场 flush 里合并
+  const buffered = [...INTRADAY.buf.values(),...INTRADAY.parts.splice(0)];
   const since = INTRADAY.firstAt;
-  INTRADAY.buf.clear(); INTRADAY.firstAt = 0; INTRADAY.lastSent = Date.now();
-  if (!list.length && !parts.length) return;
+  INTRADAY.buf.clear(); INTRADAY.firstAt = 0;
+  if(INTRADAY.timer){clearTimeout(INTRADAY.timer);INTRADAY.timer=null;}
+  if (!buffered.length) return;
+  const producer=assistantIntradayProducer(),selected=producer.select(buffered);
+  for(const denied of selected.rejected)releaseIntradayEntry(denied.entry,selected.accepted);
+  if(selected.rejected.length)logIntradaySubscriptionBlock(selected.rejected[0].reason,selected.rejected.length);
+  const list=selected.accepted.filter(entry=>entry.kind==='row'),parts=selected.accepted.filter(entry=>entry.kind==='part');
+  if(!list.length&&!parts.length)return;
   // go 轮 A6：盘中预警汇总改私密（hg 轮起直推段也合并进这一条，private 统一在这里）；
-  const trace=require('./src/core/runtime-trace'),origins=[];
+  const trace=require('./src/core/runtime-trace'),origins=[],included=[];
   let msg = '', opt = { private: true };
   if (list.length) {
-    list.sort((x, y) => (ALERT_RANK[x.type] ?? 9) - (ALERT_RANK[y.type] ?? 9) || alertScore(y) - alertScore(x));
-    const top = list.slice(0, INTRADAY_MAX_ITEMS);
-    origins.push(...top.map(trace.contextOf));
+    list.sort((x, y) => (ALERT_RANK[x.row.type] ?? 9) - (ALERT_RANK[y.row.type] ?? 9) || alertScore(y.row) - alertScore(x.row));
+    const chosen=list.slice(0,INTRADAY_MAX_ITEMS),top=chosen.map(entry=>entry.row);
+    for(const omitted of list.slice(INTRADAY_MAX_ITEMS))releaseIntradayEntry(omitted,[...chosen,...parts]);
+    included.push(...chosen);origins.push(...chosen.map(trace.contextOf));
     opt.recommendationRows = freezeRecommendationRows(top, true);
     opt.newsRecommendationRows = freezeNewsRecommendationRows(top);
+    opt.undo=chosen.flatMap(entry=>entry.reservation.undo);opt.modDay=chosen.flatMap(entry=>entry.reservation.modDay);
     // Persist only the exact signals included in this batch, never omitted rows.
     opt.signalRefs = top.map(a => ({ code: a.code, type: a.type, ts: a.ts, ...(/^[a-f0-9]{64}$/.test(a.signalId||'')?{signalId:a.signalId}:{}) }));
     // ⛔ 缓冲区是 (信号类型:代码) 键的 Map —— 同一只票在「涨停」与「大单流入」两个模块下各占一条。
     //    所以 list.length 是**信号条数**，不是股票只数；文案里那个"只"必须数去重后的代码。
     //    （旧写法直接把条数当只数报，命中 5 条里若有 1 只占两条，用户读到的是"共命中 5 只"—— 只有 4 只票。）
     const codesOf = arr => new Set(arr.map(a => a && a.code).filter(Boolean));
-    const allCodes = codesOf(list), topCodes = codesOf(top);
+    const allCodes = codesOf(list.map(entry=>entry.row)), topCodes = codesOf(top);
     msg = buildAlertsReport(top, {
       total: list.length,                       // 条
       rest: list.length - top.length,           // 条
@@ -10795,17 +11359,20 @@ function flushIntraday() {
   for (const p of parts) {
     const body = String(p.text || '').replace(/^═══ 📊 量化看盘·盘中推送 ═══\n?/, '');
     if (!body) continue;
-    origins.push(trace.contextOf(p));
+    origins.push(trace.contextOf(p));included.push(p);
     msg = msg ? msg + '\n' + body : body;
-    if (p.opt && p.opt.undo) opt.undo = (opt.undo || []).concat(p.opt.undo);
-    if (p.opt && Array.isArray(p.opt.recommendationRows)) opt.recommendationRows = (opt.recommendationRows || []).concat(p.opt.recommendationRows);
-    if (p.opt && Array.isArray(p.opt.newsRecommendationRows)) opt.newsRecommendationRows = (opt.newsRecommendationRows || []).concat(p.opt.newsRecommendationRows);
-    if (p.opt && p.opt.modDay) {
-      const ms = Array.isArray(p.opt.modDay) ? p.opt.modDay : [p.opt.modDay];
+    if (p.options && p.options.undo) opt.undo = (opt.undo || []).concat(p.options.undo);
+    if (p.options && Array.isArray(p.options.recommendationRows)) opt.recommendationRows = (opt.recommendationRows || []).concat(p.options.recommendationRows);
+    if (p.options && Array.isArray(p.options.newsRecommendationRows)) opt.newsRecommendationRows = (opt.newsRecommendationRows || []).concat(p.options.newsRecommendationRows);
+    if (p.options && Array.isArray(p.options.signalRefs)) opt.signalRefs=(opt.signalRefs||[]).concat(p.options.signalRefs);
+    if (p.options && p.options.modDay) {
+      const ms = Array.isArray(p.options.modDay) ? p.options.modDay : [p.options.modDay];
       opt.modDay = (opt.modDay || []).concat(ms);
     }
   }
   if (!msg) return;
+  INTRADAY.lastSent=Date.now();
+  opt=intradaySendOptions(msg,opt,included,selected.configured);
   trace.detached(()=>trace.withLinks(origins,()=>trace.sync('notification.digest',span=>{
     if(!pushAll(msg, false, opt))span.mark('blocked','NOTIFICATION_BLOCKED');
   })));
@@ -10813,7 +11380,7 @@ function flushIntraday() {
 
 function buildAlertsReport(list, opt) {
   const ORDER = ['涨停概率预警', '大单流入', '趋势票信号', '涨停封板'];
-  const GROUP = { '后排涨停概率': '涨停概率预警', '大单快速流入': '大单流入', '趋势票': '趋势票信号', '涨停': '涨停封板' };
+  const GROUP = { '后排涨停概率': '涨停概率预警', '大单快速流入': '大单流入', '🔁 持续大单流入': '大单流入', '趋势票': '趋势票信号', '涨停': '涨停封板' };
   const pct = v => `${(v || 0) >= 0 ? '+' : ''}${(v || 0).toFixed(2)}%`;
   // 强势信号会被重复推送，标上「第N次」让用户知道是加推而不是啰嗦
   const head = a => `${a.strong ? '🔥' : '▪'} ${a.name}(${a.code})`;
@@ -10929,7 +11496,7 @@ function buzhangItems() {
   return (b && b.items) || [];
 }
 
-function buildReviewMessage() {
+function buildReviewMessage(options) {
   const it = (S.review && S.review.items) || [];
   // ⛔ 本轮：**所有池子**都带「上涨原因」（用户：不是只加精选池，是全加，包括复盘趋势池啥的）。
   //    涨停股本就有【关注度Top8】的归因，这里把其余四个池补齐，共用同一套主线归并口径。
@@ -10956,8 +11523,20 @@ function buildReviewMessage() {
   // 复盘是哪一天的必须跟着快照一起说（见 mkReviewShell 注释）：以前只写 HH:MM:SS，
   //    读回来的旧档会被当成"刚刚算的"。日期取快照自带的 date，缺了就老老实实不写。
   const _rvDate = ((S.review && S.review.date) || '').replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
-  const tail = `\n复盘生成时间 ${_rvDate ? _rvDate + ' ' : ''}${(S.review && S.review.time) || '-'}（涨停池 ${_rvZtN} 只）${learnLine}${fusedEvoLine()}`;
-  if (!it.length) return `═══ 📋 每日复盘 ═══\n今日无涨停个股可复盘${tail}`;
+  const evolution = fusedEvoLine();
+  const tail = `\n复盘生成时间 ${_rvDate ? _rvDate + ' ' : ''}${(S.review && S.review.time) || '-'}（涨停池 ${_rvZtN} 只）${learnLine}${evolution}`;
+  // Declare scope at the actual builder, including its mixed market, stock,
+  // sector and model-study sections. Name-only peers cannot prove a private
+  // symbol envelope. The original string API remains available to callers.
+  const finish = text => options?.withSource===true ? {
+    text,contentCategories:it.length?['market','sector','stock','research']:
+      learnLine||evolution?['market','research']:['market'],
+    source:{review:S.review,
+      pools:it.length?_poolDefs.map(d=>({name:d[0],items:(d[1]||[]).slice(0,d[4])})):[],
+      learning:{samples:S.learn.samples,hits:S.learn.hits,scoreThreshold:S.learn.scoreThreshold,split:S.learn.split},
+      reasonCoverage:S.ztReasonHit,evolution}
+  } : text;
+  if (!it.length) return finish(`═══ 📋 每日复盘 ═══\n今日无涨停个股可复盘${tail}`);
   const cnt = k => it.filter(x => x[k]).length;
   // ⛔ 本轮（fy）：把「同花顺涨停原因覆盖了多少只」也写进统计 —— 取不到时要让人一眼看见是取数问题，
   //    而不是以为系统压根没有这项数据（实测本地 69/69、线上 12/69，云端取同花顺被限流）。
@@ -10977,7 +11556,24 @@ function buildReviewMessage() {
     const peers = (x.peers || []).length ? `\n  同板强势: ${(x.peers || []).map(p => typeof p === 'string' ? p : (p.role === 'leader' ? '🟥' : p.role === 'deputy' ? '🟧' : p.role === 'mid' ? '🟨' : '') + `${p.n}${p.lb > 1 ? `(${p.lb}板)` : ''}`).join('、')}` : '';
     return `▪ ${x.name}(${x.limitUpCount > 1 ? x.limitUpCount + '板' : '首板'}) ${probDef('ztNext')}概率${x.prob}% | ${shape} ${seal} ${brk}${_thsLine}${reason ? '\n  归因: ' + reason : ''}${peers}`;
   }).join('\n');
-  return `═══ 📋 每日复盘 · 涨停形态与归因 ═══\n${_rvHead}${stat}\n\n【关注度Top8】\n${top}${poolBlock}\n完整复盘见面板${tail}`;
+  return finish(`═══ 📋 每日复盘 · 涨停形态与归因 ═══\n${_rvHead}${stat}\n\n【关注度Top8】\n${top}${poolBlock}\n完整复盘见面板${tail}`);
+}
+
+function pushReviewMessage({manual=false,report}={}) {
+  const original=report||buildReviewMessage({withSource:true});
+  const notice=require('./src/server/assistant-review-producer').createReviewProducerNotice({
+    report:original,manual,clock:()=>Date.now(),
+    readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+      preferences:S.config?.investmentAssistant};},
+    readCurrentReport:()=>buildReviewMessage({withSource:true}),
+    readState:()=>{
+      const d=new Date(),minute=d.getHours()*60+d.getMinutes();
+      return {today:todayStr(),dataDay:reviewDataDay(),held:staleOf('review')==='held',
+        automaticWindow:isTradeDay(d)&&minute>=15*60+30,confirmedEmpty:poolConfirmedEmpty()};
+    },
+    isAuthorized:()=>!isReplica()&&privReady()
+  });
+  return pushAll(notice.text,true,{private:true,beforeSend:notice.beforeSend});
 }
 
 // ---------------- 次日作战计划（nextplan.js · 2026-10-01 正式挂载） ----------------
@@ -11037,6 +11633,7 @@ function nextPlanUniverse() {
 }
 
 async function computeNextPlan(limitN) {
+  const frozenPlans=[...((S.nextplan||{}).plan?.picked||[]),...((S.nextplan||{}).relay||[])].map(row=>row.participationPlan).filter(Boolean);
   const allCandidates = nextPlanUniverse();
   const cands = allCandidates.slice(0, limitN || 80);
   const included = new Set(cands.map(candidate => candidate.code));
@@ -11089,10 +11686,19 @@ async function computeNextPlan(limitN) {
       rowsPriceBasis: _klineReadMeta.get(c.code)?.snapshot?.priceBasis || _klineReadMeta.get(c.code)?.snapshot?.adjust || null,
       repairRows, repairRowsPriceBasis: repairInput?.priceBasis || null,
       repairRowsSource: repairInput?.source || null, repairRowsDataFingerprint,
+      frozenParticipationPlan:frozenPlans.find(p=>p.code===c.code&&Number.isSafeInteger(p.expiresAt)&&p.expiresAt>Date.now())||null,
+      expiresAt:/^\d{4}-\d{2}-\d{2}$/.test(nextTradeDay()||'')?Date.parse(nextTradeDay()+'T15:00:00+08:00'):null,
+      // Keep K-line basis/source unknown if the original cache did not retain
+      // it; raw quote metadata cannot certify adjusted historical prices.
+      klineMetadata:S.klines?.get?.(c.code)||null,
+      signal:c.fourteenRaw?.researchSignal||(c.fourteenRaw?.signal&&typeof c.fourteenRaw.signal==='object'?c.fourteenRaw.signal:undefined),
+      researchContext:c.fourteenRaw?.researchContext,
+      history:c.fourteenRaw?.historyEvidence,market:c.fourteenRaw?.marketEvidence,
+      confirmations:c.fourteenRaw?.researchSignal?.confirmations||c.fourteenRaw?.signal?.confirmations,
     };
   }, 8);
   const universe = built.filter(u => u && reviewRecommendation({...u.stock,...researchQuoteFields(u.stock)}, 'dated-observation').canObserve);
-  const plan = NP.buildPlan(universe.filter(u => !u.stock.repairResearchOnly), { maxPicks: 6, minScore: 55 });
+  const plan = NP.buildPlan(universe.filter(u => !u.stock.repairResearchOnly), { maxPicks: 6, minScore: 55,participation:participationLifecycleRuntime().stateStore.read().settings });
   plan.repairResearch = RepairPlans.buildRepairResearchPlans({universe, signals: S.washTrend?.repairSignals || [],
     now: Date.now(), buildPlan: NP.buildPlan});
   // 标出来路（涨停/补涨/大单/趋势）：同一只分不清来源，用户没法判断该信哪条逻辑
@@ -11105,12 +11711,12 @@ async function computeNextPlan(limitN) {
   //    全军覆没 = 用户根本看不到涨停票，等于没回答他的问题。所以这里用 45 分单独列一段，
   //    并明确写成「高风险·要盯盘才做」：不是推荐追板，是把接力的前置条件摆在他面前。
   const ztCodes = new Set(cands.filter(c => c.from === '涨停').map(c => c.code));
-  const relayRaw = NP.buildPlan(universe.filter(u => ztCodes.has(u.stock.code)), { maxPicks: 4, minScore: 45, allowLimitUp: true });   // lc：接力通道放行涨停票（主推已 drop）
+  const relayRaw = NP.buildPlan(universe.filter(u => ztCodes.has(u.stock.code)), { maxPicks: 4, minScore: 45, allowLimitUp: true,participation:participationLifecycleRuntime().stateStore.read().settings });   // lc：接力通道放行涨停票（主推已 drop）
   const relay = (relayRaw.picked || []).map(x => {
     const c = candMap.get(x.code) || {};
     return { code: x.code, name: x.name, price: x.price, score: x.score, grade: x.grade, sector: x.sector,
       limitUpCount: c.limitUpCount || 0, sealAmount: c.sealAmount || 0,
-      entry: x.entry, stop: x.stop, target: x.target,
+      entry: x.entry, stop: x.stop, target: x.target,participationPlan:x.participationPlan,canParticipate:x.canParticipate,
       reason: (x.reasons || [])[0] || '', risk: (x.risks || [])[0] || '', confirm: (x.confirm || []).slice(0, 2) };
   });
   // ⛔ 适用日必须在排版之前注入 plan —— NP.formatPlan(plan) 会把这个日期写进正文首行。
@@ -11122,6 +11728,7 @@ async function computeNextPlan(limitN) {
     plan, text: NP.formatPlan(plan), relay,
     cand: cands.length, universeN: universe.length, missKline: cands.length - universe.length,
   };
+  participationLifecycleRuntime().registerCandidates([...(plan.picked||[]),...relay].map(row=>row.participationPlan).filter(Boolean));
   staleMark('nextplan', 'fresh');
   console.log(`[nextplan] 候选${cands.length} → K线充足${universe.length} → 主推${(plan.picked || []).length} → 涨停接力${relay.length}`);
   return S.nextplan;
@@ -11232,7 +11839,8 @@ async function lhbMapCached() {
 async function computeMyRules(limitN) {
   const inputGate = require('./src/core/live-fourteen-evidence');
   const targetDate = latestTradeDate();
-  const cands = nextPlanUniverse().slice(0, limitN || 120);
+  // Newly appended formation research must not change the original fourteen-rule universe.
+  const cands = nextPlanUniverse().filter(c => !c.repairResearchOnly).slice(0, limitN || 120);
   if (!cands.length) {
     // ⛔ 同上：数据源没回来时保留上一次的自定义规则结果，别显示"候选池为空"
     if (marketReady()) { S.myrules = { date: NP.localDate(), time: new Date().toLocaleTimeString('zh-CN'), count: 0, scanned: 0, items: [], all: [], empty: emptyWhyOf('noCand') }; staleMark('myrules', 'empty'); }
@@ -11460,7 +12068,11 @@ async function auctionNextDayOutcome(code, name, dateStr) {
 
 function nextPlanNewsOptions(){
   const np=S.nextplan||{},rows=[...(Array.isArray(np.plan?.picked)?np.plan.picked:[]),...(Array.isArray(np.relay)?np.relay:[])];
-  return rows.length?newsRecommendationSendOptions(rows,{private:true}):{private:true};
+  if(rows.length)return newsRecommendationSendOptions(rows,{private:true});
+  return require('./src/server/assistant-stock-summary-producer').stockSummaryOptions({purpose:'next-plan-empty',snapshot:np,
+    readSnapshot:()=>S.nextplan,privateReady:()=>privReady(),
+    readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+      preferences:S.config?.investmentAssistant};}});
 }
 function buildNextPlanMessage() {
   const np = S.nextplan || {};
@@ -11534,6 +12146,14 @@ function todayHead() {
   } catch { return ''; }
 }
 
+function researchNotificationOptions(purpose,text,{day=todayStr(),source=text,readSource}={}) {
+  const guard=require('./src/server/assistant-research-producer').createResearchProducerGuard({purpose,text,day,source,readSource,
+    readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+      preferences:S.config?.investmentAssistant};},
+    currentDay:todayStr,isPrimary:()=>!isReplica(),privateReady:()=>privReady(),isOpenDay:()=>isTradeDay(new Date())});
+  return guard?.beforeSend().ok?{private:true,beforeSend:guard.beforeSend}:null;
+}
+
 // ── 学习日报：每日22点推送当日学习成果 ──────────────────────────────────────
 // 用户原话：「当日学习了啥列个大纲，每天22点前通过私密通道发我」
 // 内容：K线补齐统计、学习库规模、命中率变化、各策略表现、学习进化自检
@@ -11599,65 +12219,85 @@ function pushLearnReport() {
   const ds = todayStr();
   if (sentToday(learnReportSentDate, ds, /学习日报/, 21 * 60 + 55)) return;   // gn 轮：补 dueMin，收盘后被拉起的容器也能补发（必达）
   const msg = buildLearnReport();
-  if (pushAll(msg, true, { private: true }) !== false) learnReportSentDate = ds;
+  const options=researchNotificationOptions('learning-daily',msg,{day:ds,readSource:buildLearnReport});
+  if(!options)return false;
+  if (pushAll(msg, true, options) !== false) {learnReportSentDate = ds;return true;}
+  return false;
 }
 
-// ── 推送结果学习日报（2026-10-30）────────────────────────────────────────
-// 数据源：daily-brief/_all_outcomes_report_<ds>.json（_analyze_all_outcomes.js 收盘后生成，实测 16:43-16:49）。
-// 内容：今日推送 outcome 分布 + 上涨率 TOP 信号 + 涨/跌分水岭条件 + 涨停 vs  mere涨区分。
+// ── 推送结果学习日报：消费原严格收盘观测，不授予训练或交易资格 ────────────
+// The original CLI writer also serves the existing daily scheduler. This reader
+// only validates canonical samples and recomputes descriptive close statistics.
 function buildOutcomesReport() {
-  const ds = todayStr();
-  const _fmt = d => `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
-  const fp = path.join(__dirname, '..', 'stock-dashboard-artifacts', 'daily-brief', `_all_outcomes_report_${ds}.json`);
-  if (!fs.existsSync(fp)) return null;
-  let r;
-  try { r = JSON.parse(fs.readFileSync(fp, 'utf8')); } catch { return null; }
-  if (!r || !r.summary || !r.summary.total) return null;
-  const s = r.summary;
-  const pct = n => (n / s.total * 100).toFixed(1) + '%';
-  let m = `═══ 📈 推送结果学习日报 · ${_fmt(ds)} ═══\n`;
-  m += `推送 ${s.total} 只：涨停 ${s.zt}（${pct(s.zt)}）｜上涨 ${s.up}（${pct(s.up)}）｜下跌 ${s.down}（${pct(s.down)}）｜平盘 ${s.flat}\n`;
-  m += `整体上涨率 ${s.winRate}%（含涨停）\n`;
-  // 上涨率 TOP 信号（样本≥3，按样本量排序取前 5）
-  const top = (r.titleStats || []).filter(x => x.n >= 3).sort((a, b) => b.n - a.n).slice(0, 5);
-  if (top.length) {
-    m += `\n【上涨率 TOP 信号】\n`;
-    for (const x of top) {
-      const title = String(x.title).replace(/═/g, '').trim();
-      m += `${x.winRate}%  ${title}（${x.n}条`;
-      if (x.ztRate > 0) m += `·涨停率${x.ztRate}%`;
-      m += `）\n`;
+  const ds=todayStr(),now=Date.now();
+  const {dateKey,validateStoredReview,summarizeOutcomes}=require('./src/core/pushed-outcome-review');
+  let snapshot,fd;
+  try {
+    if(dateKey(ds)!==ds||!Number.isSafeInteger(now)||now<=0)return null;
+    const root=path.resolve(process.env.V6_PUSH_OUTCOME_ROOT||__dirname);
+    const directory=fs.lstatSync(root),file=path.join(root,'learn_pushed_outcomes_review.json');
+    if(!directory.isDirectory()||directory.isSymbolicLink()||fs.existsSync(file+'.lock'))return null;
+    const named=fs.lstatSync(file);
+    if(!named.isFile()||named.isSymbolicLink()||named.size<2||named.size>32*1024*1024)return null;
+    fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));
+    const before=fs.fstatSync(fd),raw=fs.readFileSync(fd),after=fs.fstatSync(fd),current=fs.lstatSync(file);
+    if(!before.isFile()||before.dev!==named.dev||before.ino!==named.ino||raw.length!==before.size||
+      before.size!==after.size||before.mtimeMs!==after.mtimeMs||before.ctimeMs!==after.ctimeMs||
+      !current.isFile()||current.isSymbolicLink()||current.dev!==before.dev||current.ino!==before.ino||
+      current.size!==after.size||current.mtimeMs!==after.mtimeMs||current.ctimeMs!==after.ctimeMs||
+      fs.existsSync(file+'.lock'))return null;
+    snapshot=JSON.parse(raw.toString('utf8'));
+    const closeAt=Date.parse(`${ds.slice(0,4)}-${ds.slice(4,6)}-${ds.slice(6,8)}T15:00:00+08:00`);
+    if(snapshot.date!==ds||!Number.isSafeInteger(snapshot.updatedAt)||snapshot.updatedAt<closeAt||snapshot.updatedAt>now)return null;
+    validateStoredReview(snapshot,snapshot.updatedAt);
+  } catch { return null; }
+  finally { if(fd!==undefined)try{fs.closeSync(fd);}catch{return null;} }
+  // Stored summaries/coverage are derived fields, not independently verified
+  // denominators. A research runId or an accepted gateway receipt is no read
+  // receipt, and the old outcome format must never be a fallback here.
+  const current=snapshot.samples.filter(row=>row.ds===ds);
+  if(!current.length)return null;
+  const today=summarizeOutcomes(current,{now}),summary=summarizeOutcomes(snapshot.samples,{now});
+  const counts=today.outcomeCounts,total=summary.outcomeCounts;
+  const limitUp=current.filter(row=>row.zt===1).length;
+  let m=`═══ 📈 推送结果学习日报 · ${ds.slice(0,4)}-${ds.slice(4,6)}-${ds.slice(6,8)} ═══\n`;
+  m+=`当日 ${current.length} 只证券收盘观测：上涨 ${counts.up}｜下跌 ${counts.down}｜平盘 ${counts.flat}\n`;
+  m+=`涨停标签：已知 ${counts.limitUpKnown}，未知 ${counts.limitUpUnknown}`;
+  if(counts.limitUpKnown)m+=`；已知样本中涨停 ${limitUp} 只`;
+  m+='。\n完整推送覆盖：未知；未观测数量未知。\n';
+  m+=`\n近 ${summary.observedDays} 个有观测日期：${summary.samples} 个证券日，收盘上涨 ${total.up}、下跌 ${total.down}、平盘 ${total.flat}。\n`;
+  const groups=summary.titleStats.filter(row=>row.n>=3).sort((a,b)=>b.n-a.n||a.title.localeCompare(b.title)).slice(0,5);
+  if(groups.length){
+    m+='\n【按原消息标题分组；各组证券日可能重叠】\n';
+    for(const row of groups){
+      const title=row.title.replace(/[\u0000-\u001f\u007f═]/g,' ').trim().slice(0,100)||'未命名提醒';
+      m+=`${title}：${row.n} 个证券日，收盘上涨 ${row.closeUpRate}%、下跌 ${row.closeDownRate}%、平盘 ${row.closeFlatRate}%；涨停标签未知 ${row.ztUnknown}。\n`;
     }
   }
-  // 涨 vs 跌 分水岭（topDiffs 前 4，翻译成中文条件名）
-  const FEAT_CN = { amp20: '20日振幅', dd60: '60日回撤', pct: '推送时涨幅', gap20: '20日缺口数', gap: '当日跳空', cum5: '5日累计涨幅', amt: '成交额', upCons: '连涨天数', zt20: '20日涨停次数', zt60: '60日涨停次数', vr: '量比', rangePos: '区间位置', volTrend: '量能趋势', runUp: '60日涨幅' };
-  const td = (r.topDiffs || []).slice(0, 4);
-  if (td.length) {
-    m += `\n【涨 vs 跌 分水岭】\n`;
-    for (const d of td) {
-      const cn = FEAT_CN[d.key] || d.key;
-      m += `${cn}：涨中位 ${d.upMedian} / 跌中位 ${d.downMedian}（${d.direction}）\n`;
-    }
-    m += `规律：${td.filter(d => d.direction === 'down更高').map(d => FEAT_CN[d.key] || d.key).join('、') || '—'}偏大的是易跌票（追高被套特征）；${td.filter(d => d.direction === 'up更高').map(d => FEAT_CN[d.key] || d.key).join('、') || '—'}占优的是易涨票\n`;
-  }
-  // 涨停 vs  mere涨
-  const zu = (r.ztUpDiffs || []).slice(0, 3);
-  if (zu.length) {
-    m += `\n【涨停 vs mere 涨】\n`;
-    for (const d of zu) {
-      const cn = FEAT_CN[d.key] || d.key;
-      m += `${cn}：涨停 ${d.ztMedian} / 仅涨 ${d.upMedian}（${d.direction}）\n`;
-    }
-  }
-  m += `\n完整报告：面板「推送流水」或 all-outcomes-${ds.slice(0,4)}-${ds.slice(4,6)}-${ds.slice(6,8)}.html`;
+  m+='\n统计目标是当日收盘相对昨收的方向，不代表推送后收益、净收益或策略效果。\n';
+  m+='对应原盘中网关受理记录；设备接收与阅读未确认。收盘来源未独立核验，样本不用于训练或策略晋级。';
   return m;
 }
+let outcomesReportReviewTask;
 function pushOutcomesReport() {
+  if(isReplica()||!privReady())return;
   const ds = todayStr();
   if (sentToday(outcomesReportSentDate, ds, /推送结果学习日报/, 16 * 60 + 30)) return;   // 收盘后任何时刻补发窗口
-  const msg = buildOutcomesReport();
-  if (!msg) return;   // 报告未生成（analyze 未跑）——下轮再试
-  if (pushAll(msg, true, { private: true }) !== false) outcomesReportSentDate = ds;
+  let msg = buildOutcomesReport();
+  if(!msg){
+    try{
+      outcomesReportReviewTask ||= require('./scripts/pushed-outcome-review').createPushedOutcomeReviewTask();
+      const result=outcomesReportReviewTask({date:ds,root:path.resolve(process.env.V6_PUSH_OUTCOME_ROOT||__dirname),now:Date.now()});
+      if(!result)return;
+      msg=buildOutcomesReport();
+    }catch(error){console.error('[推送结果日报] 生成未完成:',error&&error.message);return;}
+  }
+  if (!msg) return;   // 严格档案尚不可读；原下一轮调度保留重试机会
+  // Notification preferences never disable the original statistical archive.
+  const options=researchNotificationOptions('pushed-close-outcomes',msg,{day:ds,readSource:buildOutcomesReport});
+  if(!options)return false;
+  if (pushAll(msg, true, options) !== false) {outcomesReportSentDate = ds;return true;}
+  return false;
 }
 
 
@@ -11733,6 +12373,268 @@ function sharedDabanke(session,closedDay){
   if(closedDay||session.trading)void dabankeReview.refresh(day,{intraday:!closedDay}).catch(()=>{});
   return dabankeReview.summary(day,mode);
 }
+// One integration point for the assistant; it owns no collector, model, timer,
+// account or transport. The separate policy task supplies the reviewed rules.
+let _investmentAssistantRuntime=null;
+let _investmentAssistantWeeklySource=null;
+const investmentAssistantPolicy=createAssistantPolicyBridge({
+  config:()=>S.config,deliveryReview:prepareRecommendationDelivery
+});
+const investmentAssistantSendAuthority=require('./src/server/assistant-send-authority').createAssistantSendAuthority({
+  review:reviewInvestmentAssistantEvent
+});
+function investmentAssistantPreferences() {
+  userConfigStore.verify();
+  return assistantSettings.readAssistantSettings(S.config,assistantLegacySettings());
+}
+function investmentAssistantCalendar(now=Date.now(),original=marketDisplaySession(now)) {
+  const supplied=configuredTradingCalendar;
+  const recorded=supplied?null:require('./src/core/research-calendar-source').readResearchCalendar({asOf:now});
+  const calendar=supplied||(recorded?.status==='available'
+    ?require('./src/core/trading-calendar').createTradingCalendar(recorded.calendar):null);
+  const day=original.day.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
+  if(!calendar||calendar.isOpen(day)!==original.openDay)throw Error('calendar-unavailable-or-conflicting');
+  return calendar;
+}
+function investmentAssistantWeeklySource() {
+  return _investmentAssistantWeeklySource??=require('./src/server/assistant-weekly-source').createAssistantWeeklySource({
+    root:shortlineResearchDir(),readCalendar:investmentAssistantCalendar
+  });
+}
+function investmentAssistantSession(now=Date.now()) {
+  const original=marketDisplaySession(now),day=original.day.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
+  try {
+    const supplied=configuredTradingCalendar,calendar=investmentAssistantCalendar(now,original);
+    const openDay=calendar.isOpen(day);
+    if(openDay!==original.openDay)throw Error('calendar-conflict');
+    return {...original,day,openDay,calendarKnown:true,calendarStatus:openDay?'open':'closed',
+      calendarSource:calendar.metadata.source,calendarVersion:calendar.metadata.sha256,
+      calendarBasis:supplied?'operator-explicit-sessions':'recorded-research-sessions',
+      tradeEligible:false};
+  } catch {
+    return {...original,day,openDay:null,calendarKnown:false,calendarStatus:'unknown',tradeEligible:false};
+  }
+}
+function investmentAssistantSnapshot(now=Date.now(),preferences=investmentAssistantPreferences()) {
+  const rows=value=>Array.isArray(value)?value:[];
+  const holdings=rows(HD.raw?.items).map(row=>row?.code).filter(code=>/^\d{6}$/.test(code||''));
+  let watchlist=[];
+  try{watchlist=rows(fastStockWatch.read()).map(row=>row?.code).filter(code=>/^\d{6}$/.test(code||''));}catch{}
+  const symbols=preferences.mode==='holdings-only'?new Set(holdings):preferences.mode==='watchlist-only'?new Set(watchlist):null;
+  const industries=preferences.mode==='industries-only'?new Set(preferences.industries):null;
+  const sectorNames=row=>rows(row?.sectors).map(value=>typeof value==='string'?value:value?.name).filter(Boolean);
+  const inScope=row=>!symbols&&!industries||symbols?.has(row?.code)||industries&&sectorNames(row).some(name=>industries.has(name));
+  const candidateRows=preferences.categories.stock?rows(S.candidatePool).filter(inScope):[];
+  const candidates=candidateRows.slice(0,32);
+  const sectors=preferences.categories.sector&&!symbols?rows(S.sectors).filter(row=>!industries||industries.has(row?.name)).slice(0,32):[];
+  const newsAllowed=item=>{
+    if(!preferences.categories.news||!newsDecisionAllowsItem(item))return false;
+    if(symbols){const codes=rows(item.codes);return codes.length>0&&codes.every(code=>symbols.has(code));}
+    if(industries){const raw=rows(item.sectors),names=raw.map(value=>typeof value==='string'?value:value?.name);
+      return names.length>0&&names.every(name=>typeof name==='string'&&name.trim()&&industries.has(name));}
+    return true;
+  };
+  const newsEvidenceRows=[];
+  const newsRows=items=>rows(items).slice(0,96).filter(newsAllowed).slice(0,32).map(item=>{
+    newsEvidenceRows.push({id:item.id,type:item.type,title:item.title,summary:item.summary,
+      publishedAt:item.publishedAt,codes:rows(item.codes).slice(),newsEvidence:{...item.newsEvidence}});
+    return {title:item.title,publishedAt:item.publishedAt,receivedAt:item.receivedAt,
+    // S.news is the original Eastmoney fast-news intake, whose immutable
+    // event/revision/content is rechecked above; no new news fetch occurs here.
+    source:'eastmoney-fast-news',evidenceId:item.newsEvidence?.eventHash,
+    codes:rows(item.codes).filter(code=>/^\d{6}$/.test(code||'')),sectors:sectorNames(item)};
+  });
+  const operations=preferences.categories.operations?Object.values(taskState()).filter(row=>row.lastAttemptAt>0).slice(0,32).map(row=>({
+    title:row.name,status:row.ok===false?'原任务失败':row.done==='yield'?'原任务有产出':row.done==='empty'?'原任务本轮无产出':'原任务状态待核对',
+    source:'original-task-outcome',sourceAt:row.lastAttemptAt,receivedAt:row.lastAttemptAt
+  })):[];
+  const session=investmentAssistantSession(now);
+  const originalSources=require('./src/server/assistant-snapshot-sources');
+  let market=null,learning=null,portfolio=[];
+  if(preferences.categories.market&&['custom','market-summary'].includes(preferences.mode))try{
+    if(typeof dabankeReview!=='undefined'&&typeof dabankeReview?.originalRecord==='function'){
+      const day=session.day.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
+      const records=[dabankeReview.originalRecord(day,'盘中'),dabankeReview.originalRecord(day,'收盘')];
+      if(!records.some(Boolean)&&session.calendarKnown&&typeof previousResearchDay==='function')
+        records.push(dabankeReview.originalRecord(previousResearchDay(day),'收盘'));
+      market=originalSources.projectAssistantMarket(records,{now});
+    }
+  }catch{}
+  if(preferences.categories.research&&['custom','ai-research'].includes(preferences.mode)&&
+    typeof learningOperation!=='undefined')learning=originalSources.projectAssistantLearning(learningOperation,{now});
+  if(preferences.enabled&&preferences.categories.portfolio&&['custom','holdings-only'].includes(preferences.mode)){
+    const observations=[];
+    // Reuse only an already initialized original risk runtime and its stored
+    // observations. Manual holding edit time is never a broker/quote timestamp.
+    if(typeof _riskWorkbenchRuntime!=='undefined'&&typeof _riskWorkbenchRuntime?.originalObservations==='function')
+      for(const accountId of ['pool','pre'])try{observations.push(_riskWorkbenchRuntime.originalObservations(accountId));}catch{}
+    portfolio=originalSources.projectAssistantHoldings(observations,{now});
+  }
+  const input={now,session,market,learning,holdings:portfolio,
+    sectors,candidates,auction:preferences.categories.stock&&!symbols&&!industries?S.auction:null,
+    news:{good:newsRows(S.news?.goodAll||S.news?.good),bad:newsRows(S.news?.badAll||S.news?.bad),neutral:newsRows(S.news?.neutralAll)},operations};
+  if(preferences.mode==='market-summary'){input.candidates=[];input.holdings=[];input.learning=null;}
+  if(preferences.mode==='ai-research'){input.market=null;input.sectors=[];input.candidates=[];input.holdings=[];input.auction=null;}
+  if(preferences.mode==='important-opportunities'||preferences.mode==='risk-only'){
+    input.market=null;input.sectors=[];input.candidates=[];input.holdings=[];input.auction=null;input.learning=null;input.news={};
+  }
+  // Preserve the original bounded projection while retaining omitted same-stock
+  // identity. A later risk veto must not disappear merely because of this slice.
+  input.candidateScope=require('./src/core/investment-assistant-message').assistantCandidateScope(
+    input.candidates===candidates?candidateRows:[]);
+  return {input,holdings,watchlist,newsEvidenceRows,authorization:{authorized:preferences.enabled===true,
+    allowHoldings:preferences.enabled===true&&preferences.categories.portfolio===true,allowWatchlist:preferences.enabled===true}};
+}
+function appendInvestmentAssistantLog(record) {
+  if(isReplica()||!appendAssistantDispatchRecord(record))return false;
+  // The bounded daily index in the original governance file is the durable
+  // dedupe authority. The original log retains the full visible transitions.
+  const entry={time:new Date(record.at).toLocaleString('zh-CN'),ts:record.at,
+    status:'投资助理·'+record.status,title:'助理 '+record.reportKey+' '+record.eventId.slice(0,12)+' #'+record.sequence,
+    extra:{investmentAssistant:record}};
+  PUSH_LOG.unshift(entry);
+  if(PUSH_LOG.length>dataCapOf('pushLog'))PUSH_LOG.length=dataCapOf('pushLog');
+  try{
+    const data=JSON.stringify(PUSH_LOG);
+    if(!atomicWrite(PUSH_LOG_FILE,data))return false;
+    const fd=fs.openSync(PUSH_LOG_FILE,'r');try{fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+    if(fs.readFileSync(PUSH_LOG_FILE,'utf8')!==data)return false;
+    mirrorDurable();
+    return true;
+  }catch{return false;}
+}
+function reviewInvestmentAssistantEvent(event,context) {
+  const policy=investmentAssistantPolicy.review(event,context);
+  if(policy.decision!=='allow')return policy;
+  const originalSourceRequired=Array.isArray(event.sourceRefs)&&event.sourceRefs.some(ref=>ref?.kind==='portfolio'||
+    ref?.kind==='market'&&['打板客盘中涨跌分布','打板客收盘涨跌分布'].includes(ref.source)||
+    ref?.kind==='research'&&ref.source==='original-learning-operation');
+  if(originalSourceRequired||event.originalSourcesUsed!==undefined||event.originalSourceEvidence!==undefined){
+    let valid=false;
+    try{valid=event.originalSourcesUsed===true&&
+      require('./src/server/assistant-snapshot-sources').reviewAssistantSourceEvidence(event.originalSourceEvidence,event.sourceRefs,{
+        now:context.now,
+        readMarketRecord:recordId=>{
+          const match=/^(\d{4}-\d{2}-\d{2})\/(盘中|收盘)$/.exec(recordId);
+          if(!match)throw Error('original-market-record-invalid');
+          return dabankeReview.originalRecord(match[1],match[2]);
+        },
+        readLearningOperation:()=>learningOperation,
+        readRiskObservations:accountId=>{
+          if(!_riskWorkbenchRuntime)throw Error('original-risk-runtime-unavailable');
+          return _riskWorkbenchRuntime.originalObservations(accountId);
+        }
+      });}catch{}
+    if(!valid)return Object.freeze({...policy,decision:'deny',reasonCodes:['ORIGINAL_SOURCE_CHANGED_OR_UNAVAILABLE']});
+  }
+  if(event.weeklyEvidenceUsed===true||event.weeklyEvidenceId!==undefined){
+    let valid=false;
+    try{valid=event.weeklyEvidenceUsed===true&&investmentAssistantWeeklySource().recheck(event.weeklyEvidenceId,context.now);}catch{}
+    if(!valid)return Object.freeze({...policy,decision:'deny',reasonCodes:['WEEKLY_EVIDENCE_CHANGED_OR_UNAVAILABLE']});
+  }
+  // Reuse the same immutable-news check at preview, admission and every queue
+  // attempt. A withdrawal or edit cannot travel on an earlier summary verdict.
+  if(event.contentCategories?.includes('news')){
+    const ids=event.newsEvidenceIds,rows=event.newsEvidenceRows;
+    let valid=false;
+    try{valid=Array.isArray(ids)&&ids.length>0&&ids.length<=12&&new Set(ids).size===ids.length&&
+      ids.every(id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id))&&
+      Array.isArray(rows)&&rows.length===ids.length&&ids.every(id=>{
+        const matched=rows.filter(row=>row?.newsEvidence?.eventHash===id);
+        return matched.length===1&&newsDecisionAllowsItem(matched[0])===true;
+      });}catch{}
+    if(!valid)return Object.freeze({...policy,decision:'deny',reasonCodes:['NEWS_EVIDENCE_CHANGED_OR_UNAVAILABLE']});
+  }
+  // A holding or watchlist can change without a settings revision. Re-read the
+  // original authority on every preview/admission/queue attempt, not its frozen list.
+  if(['holdings-only','watchlist-only'].includes(event.subscriptionMode)){
+    let valid=false;
+    try{
+      const current=event.subscriptionMode==='holdings-only'?HD.raw?.items:fastStockWatch.read();
+      if(!Array.isArray(current))throw Error('personal-scope-unavailable');
+      const selected=new Set(current.map(row=>row?.code).filter(code=>/^\d{6}$/.test(code||'')));
+      valid=Array.isArray(event.codes)&&event.codes.length>0&&
+        event.codes.every(code=>typeof code==='string'&&/^\d{6}$/.test(code)&&selected.has(code));
+    }catch{}
+    if(!valid)return Object.freeze({...policy,decision:'deny',reasonCodes:['PERSONAL_SCOPE_CHANGED_OR_UNAVAILABLE']});
+  }
+  return policy;
+}
+function investmentAssistantRuntime() {
+  return _investmentAssistantRuntime??=createInvestmentAssistantRuntime({
+    preferences:investmentAssistantPreferences,session:investmentAssistantSession,
+    authority:()=>({primary:!isReplica(),privateReady:privReady(),revision:userConfigStore.verify(),
+      epoch:require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion()}),
+    buildReport:(report,now)=>{
+      const preferences=investmentAssistantPreferences(),snapshot=investmentAssistantSnapshot(now,preferences);
+      // Original individual-stock producers retain the 15-second quote/risk
+      // review. This summary path cannot promote a displayed candidate into a
+      // current recommendation without that producer's complete send context.
+      const build=weeklyReceipt=>{
+        if(JSON.stringify(preferences)!==JSON.stringify(investmentAssistantPreferences()))
+          return {ready:false,reason:'ASSISTANT_SETTINGS_CHANGED_DURING_REPORT'};
+        const built=buildAssistantScheduledReport(report,{...snapshot.input,candidates:[],candidateScope:undefined,
+          preferences,subscriptionHoldings:snapshot.holdings,subscriptionWatchlist:snapshot.watchlist,
+          weekly:weeklyReceipt?.status==='available'?weeklyReceipt.weekly:null});
+        return built.ready?{...built,event:{...built.event,subscriptionMode:preferences.mode,holdings:snapshot.holdings,watchlist:snapshot.watchlist,
+          ...(built.event.weeklyEvidenceUsed?{weeklyEvidenceId:weeklyReceipt?.evidenceId}:{}),
+          newsEvidenceRows:snapshot.newsEvidenceRows.filter(row=>built.event.newsEvidenceIds?.includes(row.newsEvidence?.eventHash)),
+          authorization:snapshot.authorization}}:built;
+      };
+      // Only the already-due original Sunday report reads original archives.
+      // Other reports keep their synchronous path; no new job or timer exists.
+      return report.mode==='weekly-research'?investmentAssistantWeeklySource().capture(now).then(build):build(null);
+    },
+    review:reviewInvestmentAssistantEvent,
+    readLog:readAssistantDispatchLog,appendLog:appendInvestmentAssistantLog,
+    send:(text,options)=>{
+      const onReceipt=receipt=>options.onReceipt({...receipt,status:receipt?.status||
+        (receipt?.ok===true?'accepted':receipt?.ok===false&&typeof receipt.msg==='string'&&receipt.msg.trim()&&!sendResultUnknown(receipt.msg)?'rejected':'unknown')});
+      const assistantAdmission=investmentAssistantSendAuthority.issue(text,options);
+      if(!assistantAdmission){
+        onReceipt({ok:false,status:'rejected',localReview:{ok:false,why:'assistant-send-approval-unavailable'}});
+        return false;
+      }
+      const result=pushAll(text,false,{...options,private:true,public:false,
+        assistantAdmission,
+        pushPolicy:options.assistantPolicy?.sourcePolicy,
+        priority:options.assistantPolicy?.priority,
+        sensitiveKind:options.assistantPolicy?.sourcePolicy?.sensitiveKind,onReceipt});
+      // pushAll's boolean means "this round terminated", never delivery.
+      if(result===false||_pushLast?.sent===false)
+        onReceipt({ok:false,status:'rejected',localReview:{ok:false,why:'original-sender-blocked'}});
+      return undefined;
+    }
+  });
+}
+async function investmentAssistantView() {
+  const revision=userConfigStore.verify();
+  const preferences=investmentAssistantPreferences(),snapshot=investmentAssistantSnapshot(Date.now(),preferences);
+  let dispatch=[],historyStatus='available',historyCoverage={status:'unavailable',wholeHistoryComplete:false};
+  try{dispatch=readAssistantDispatchLog({day:snapshot.input.session.day});}catch{historyStatus='unavailable';}
+  let history=PUSH_LOG.filter(row=>row?.extra?.investmentAssistant).slice(0,100).map(row=>row.extra.investmentAssistant);
+  try {
+    const { history: archive } = storedAssistantDeliveryHistory();
+    history=[...Object.values(archive.legacyIndex.entries),...archive.records].slice(-100).reverse().concat(history).slice(0,100);
+    historyCoverage={status:'captured-range',scope:archive.scope,coverage:{...archive.coverage},
+      transitions:archive.records.length,legacyRecords:Object.keys(archive.legacyIndex.entries).length,wholeHistoryComplete:false};
+  } catch {historyStatus='unavailable';}
+  const rules=investmentAssistantPolicy.status(),preview=await investmentAssistantRuntime().preview();
+  if(userConfigStore.verify()!==revision)
+    throw configError('CONFIG_CONFLICT',409,'助理读取期间设置已变化，请重新读取。');
+  const deliveryReadiness=require('./src/server/assistant-delivery-readiness').assistantDeliveryReadiness({
+    configured:S.config?.investmentAssistant!==undefined,preferences,rules,preview,
+    session:snapshot.input.session,historyStatus});
+  return {ok:true,readOnly:true,canTrade:false,revision,preferences,defaults:DEFAULT_INVESTMENT_ASSISTANT,
+    session:snapshot.input.session,center:buildAssistantCenter(snapshot.input),rules,deliveryReadiness,
+    preview,runtime:investmentAssistantRuntime().status(),
+    channel:{privateConfigured:privReady(),gatewayVerified:false,receiverConfirmed:false},
+    dispatch,history,historyStatus,historyCoverage,
+    integration:{scheduledReports:'connected-to-existing-digest-guard',individualStockEvents:'original-producers-retained',
+      holdingsRisk:'original-independent-risk-retained',rulesAcceptance:'requires-delivered-rule-integration',
+      productionDeployment:'not-certified-by-this-view',actualReceipt:'requires-device-evidence'}};
+}
+
 function marketDisplaySession(now=Date.now()) {
   const china=new Date(now+8*3600000),year=china.getUTCFullYear(),month=china.getUTCMonth(),date=china.getUTCDate();
   const minute=china.getUTCHours()*60+china.getUTCMinutes();
@@ -11756,6 +12658,7 @@ function systemReadinessFor(now=Date.now()){
   return require('./src/core/system-readiness').buildSystemReadiness({
     now,version:APP_VER,replica:isReplica(),session:marketDisplaySession(now),
     quoteRows:S.stocks,taskRows:taskState(),notificationConfigured,
+    marketPersistence:_stocksSnapshotRuntime?.status()||null,
     risk:readStatus(_riskWorkbenchRuntime),plans:readStatus(decisionEvidenceRuntime),
     background:readStatus(_decisionBackground),feedback:readStatus(_decisionFeedbackRuntime),
     model:readStatus(_approvedFactorCache),
@@ -12059,6 +12962,132 @@ function centerEvidenceRuntime(){
   });
 }
 function manualResearchLedgerDir(){return process.env.V6_MANUAL_DECISION_LOOP_DIR||path.join(__dirname,'data','manual-decision-loop');}
+// One actual execution journal; its derived plans/monitoring never enter PAPER.
+let _participationLifecycleRuntime=null;
+function participationQuotes(){
+  const result=paperAuthorityQuotes();
+  for(const row of [...Array.from(S.lastPx?.values?.()||[],tick=>tick?.wireQuote),...(S.stocks||[])]){
+    if(!row||!/^\d{6}$/.test(row.code||'')||result[row.code])continue;
+    result[row.code]={...row,symbol:row.symbol??row.code};
+  }
+  for(const [code,check] of decisionCrossChecks){
+    const at=typeof check.checkedAt==='number'?check.checkedAt:Date.parse(check.checkedAt||'');
+    if(result[code]&&/conflict|ambiguous/.test(check.status||'')&&Number.isFinite(at)&&at<=Date.now()&&Date.now()-at<=15000)
+      result[code]={...result[code],sourceConflict:true};
+  }
+  return result;
+}
+function participationCandidates(){
+  return [...((S.nextplan||{}).plan?.picked||[]),...((S.nextplan||{}).relay||[]),...(S.candidatePool||[]),...(S.trendPool||[])]
+    .map(row=>row.participationPlan).filter(plan=>plan&&require('./src/core/participation-plan').verifyPlanIntegrity(plan));
+}
+function participationSignals(){
+  const rows=[...((S.nextplan||{}).plan?.picked||[]),...((S.nextplan||{}).relay||[]),...(S.candidatePool||[]),...(S.trendPool||[])];
+  return rows.flatMap(row=>row.researchSignal?[row.researchSignal]:row.signal&&typeof row.signal==='object'?[row.signal]:[]);
+}
+function participationRiskFacts(now,manual){
+  const facts=[];
+  for(const p of manual.activePositions||[]){
+    const review=reviewRecommendationNews({code:p.symbol,name:p.name},now);
+    if(review.status!=='blocked')continue;
+    for(const match of review.matches||[]){
+      let original;try{original=newsEvidenceCurrent(match.eventId)?.latest?.get?.(match.eventId);}catch{}
+      const knownAt=original?.recordedAt,evidence=original?.evidence;
+      if(!Number.isSafeInteger(knownAt)||knownAt>now||!evidence)continue;
+      facts.push({id:match.eventHash,code:p.symbol,scope:match.association==='direct-security'?'company':'sector',
+        knownAt,dataAt:match.publishedAt,expiresAt:match.publishedAt+3*86400000,
+        description:'原新闻避险发现有效不利事件：'+String(evidence.title||'公司或板块事件'),
+        evidence:[{eventId:match.eventId,eventHash:match.eventHash,source:match.source}],
+        triggered:true,independent:true,reason:'原新闻避险条件触发',invalidates:true});
+    }
+  }
+  return facts;
+}
+function participationNotificationAllowed({risk,position,manual,state}){
+  userConfigStore.verify();
+  const raw=S.config?.investmentAssistant;if(raw===undefined)return {ok:true};
+  const p=require('./src/core/investment-assistant-preferences').readAssistantPreferences(raw);
+  const actual=risk.object.type==='actual-position',critical=risk.severity==='critical';
+  if(!p.enabled||!p.schedule.monitor||!p.categories[actual?'portfolio':'stock'])return {ok:false,reason:'用户已关闭此类提醒或后台订阅'};
+  if(!critical&&p.maxOrdinaryPerDay===0)return {ok:false,reason:'用户已关闭普通提醒'};
+  if(!critical){
+    const now=Date.now(),day=new Date(now+28800000).toISOString().slice(0,10),
+      ordinary=Object.values(state?.deliveryAdmissions||{}).filter(a=>a.severity!=='critical'&&a.riskId!==risk.id&&
+        a.status!=='not-queued'&&Number.isSafeInteger(a.reservedAt)&&new Date(a.reservedAt+28800000).toISOString().slice(0,10)===day);
+    if(ordinary.length>=p.maxOrdinaryPerDay)return {ok:false,reason:'用户设置的普通提醒当日额度已达到'};
+    const latest=Math.max(0,...ordinary.map(a=>a.reservedAt));
+    if(latest&&now-latest<p.cooldownMinutes*60000)return {ok:false,reason:'用户设置的普通提醒冷却期尚未结束'};
+  }
+  const priority=critical?'P0':risk.severity==='warning'?'P1':'P2';
+  if(Number(priority.slice(1))>Number(p.minimumPriority.slice(1)))return {ok:false,reason:'低于用户选择的提醒级别'};
+  if(p.mode==='risk-only'&&(!actual||risk.severity==='info'))return {ok:false,reason:'只接收风险提醒'};
+  if(['market-summary','ai-research'].includes(p.mode))return {ok:false,reason:'当前订阅未包含个人参与提醒'};
+  if(p.mode==='important-opportunities'&&!critical)return {ok:false,reason:'缺少重要机会的正式批准证据'};
+  if(p.mode==='holdings-only'&&!actual&&!manual.positions.some(x=>x.quantity>0&&x.symbol===risk.object.label))return {ok:false,reason:'只关注已确认持仓'};
+  if(p.mode==='watchlist-only'&&!fastStockWatch.read().some(x=>(typeof x==='string'?x:x.code)===(position?.symbol||risk.object.label)))return {ok:false,reason:'不在用户自选范围'};
+  if(p.mode==='industries-only'){
+    const sector=sectorOfStock({code:position?.symbol||risk.object.label,name:position?.name});
+    if(!sector||!p.industries.includes(sector))return {ok:false,reason:'缺少已订阅板块的明确归属'};
+  }
+  if(p.quietHours.enabled){
+    const at=new Date(Date.now()+28800000),minute=at.getUTCHours()*60+at.getUTCMinutes(),toMinute=s=>+s.slice(0,2)*60+(+s.slice(3)),
+      start=toMinute(p.quietHours.start),end=toMinute(p.quietHours.end);
+    if(start===end||(start<end?minute>=start&&minute<end:minute>=start||minute<end))return {ok:false,reason:'用户免打扰时段'};
+  }
+  return {ok:true};
+}
+function participationLifecycleRuntime(){
+  if(_participationLifecycleRuntime)return _participationLifecycleRuntime;
+  const root=process.env.V6_PARTICIPATION_LIFECYCLE_DIR||path.join(__dirname,'data','participation-lifecycle');
+  const readManual=async()=>{
+    const value=await require('./src/server/research-workspace-job').runWorkspaceJob({action:'manual-loop',root:manualResearchLedgerDir()});
+    if(value?.ok!==true)throw Error('原人工成交档案不可用');return value.result;
+  };
+  return _participationLifecycleRuntime=require('./src/server/participation-lifecycle-runtime').createParticipationLifecycleRuntime({
+    root,isPrimary:()=>!isReplica(),readManual,
+    readManualHead:()=>require('./src/core/research-workspace-store').readEvents(manualResearchLedgerDir()).at(-1)?.hash??null,
+    readCandidates:participationCandidates,readSignals:participationSignals,readQuotes:participationQuotes,
+    readRiskFacts:participationRiskFacts,readLegacyPreferences:()=>HD.raw?.items||[],calendar:paperAuthorityCalendar,
+    session:now=>({...marketDisplaySession(now),continuous:isContinuousTrading()}),privateReady:privReady,
+    notificationAllowed:participationNotificationAllowed,sendPrivate:(message,options)=>pushAll(message,false,options),
+    authorityVersion:require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion});
+}
+function bindParticipationRows(rows){
+  if(!Array.isArray(rows)||!rows.length)return rows||[];
+  const runtime=participationLifecycleRuntime(),existing=runtime.candidates(),settings=runtime.stateStore.read().settings,now=Date.now();
+  const out=rows.map(row=>{
+    if(!/^\d{6}$/.test(row?.code||''))return row;
+    const source=row.researchSignal||(row.signal&&typeof row.signal==='object'?row.signal:null)||row.researchContext||{},
+      supplied=row.participationPlan,strategy=supplied?.strategyId||source.strategyId||row.strategyId||row.type||row.from||'legacy-candidate-observation',
+      signalId=supplied?.signalId||source.signalId||row.signalId,
+      signalVersion=supplied?.signalVersion??source.signalVersion??row.signalVersion;
+    const same=existing.filter(p=>p.code===row.code&&p.strategyId===strategy&&(!signalId||p.signalId===signalId))
+      .sort((a,b)=>b.planVersion-a.planVersion),prior=same[0];
+    const changedSignal=prior&&signalVersion!==undefined&&signalVersion!==null&&String(prior.signalVersion)!==String(signalVersion);
+    const old=!changedSignal&&same.find(p=>Number.isSafeInteger(p.expiresAt)&&p.expiresAt>now);
+    const bridge=require('./src/core/participation-candidate-bridge');
+    let proposed;
+    if(changedSignal){
+      const reason='策略结构化信号版本由 '+prior.signalVersion+' 更新为 '+signalVersion+'；重新核验依据并保留旧持仓风险';
+      proposed=supplied?require('./src/core/participation-plan').reviseParticipationPlanFromCandidate(
+        bridge.candidatePlanFromRow(row,{now,settings}),prior,{reason,now}):
+        bridge.candidatePlanFromRow(row,{now,settings,previousPlan:prior,revisionReason:reason});
+    }else proposed=supplied?bridge.candidatePlanFromRow(row,{now,settings}):old||bridge.candidatePlanFromRow(row,{now,settings});
+    const plan=old||existing.find(p=>p.planId===proposed.planId&&p.planVersion===proposed.planVersion)||proposed;
+    return {...row,participationPlan:plan};
+  });
+  runtime.registerCandidates(out.map(row=>row.participationPlan).filter(Boolean));
+  return out;
+}
+function reviewParticipationDelivery(rows,now){
+  const runtime=participationLifecycleRuntime(),candidates=runtime.candidates(),signals=runtime.currentSignals(),sourceSignals=participationSignals();
+  const frozen=rows.map(row=>{
+    const original=row.participationPlan,persisted=original&&candidates.find(p=>p.planId===original.planId&&p.planVersion===original.planVersion);
+    return persisted?{...row,participationPlan:persisted}:row;
+  });
+  return require('./src/core/participation-candidate-bridge').reviewCandidateParticipation(frozen,{now,
+    readQuote:code=>participationQuotes()[code],readSignal:id=>signals[id]||sourceSignals.find(s=>s.signalId===id)});
+}
 function manualResearchProjection(){
   let lastSignature='',pending=false,nextAt=0;
   return async function tick(){
@@ -13522,7 +14551,8 @@ function learnMissedSeals() {
       chipPeakMedian: _median(missF.map(f => f.chipPeak && f.chipPeak.peakRatio != null ? f.chipPeak.peakRatio : null).filter(v => v != null)),
       volUpDnMedian: _median(missF.map(f => f.volTen && f.volTen.upDnRatio != null ? f.volTen.upDnRatio : null).filter(v => v != null))
     };
-    prev.days = (prev.days || []).concat([{ day, sealed: ztItems.length, discovered: disc.size, missed: missF.length, diff, missList: missF.map(f => f.code), summary }]).slice(-120);
+    const observation={day,sealed:ztItems.length,discovered:disc.size,missed:missF.length,diff,missList:missF.map(f=>f.code),summary};
+    prev.days = (prev.days || []).concat([observation]).slice(-120);
     prev.updatedAt = new Date().toISOString();
     atomicWrite(LEARN_MISSED_FILE, JSON.stringify(prev));
     const rc = {};
@@ -13533,7 +14563,16 @@ function learnMissedSeals() {
       const rcLine = Object.keys(rc).sort().map(k => `${k}类×${rc[k]}`).join(' ');
       const patternLine = summary.topPatterns.length ? `常见形态：${summary.topPatterns.join(' / ')}` : '';
       const chipLine = summary.chipDensePct != null ? `单峰密集：${summary.chipDensePct}%` : '';
-      pushAll(`═══ 📚 漏网治理日报 · ${day} ═══\n涨停 ${ztItems.length}：发现 ${disc.size} / 漏网 ${missF.length}\n漏因：${rcLine}${chipLine ? '｜' + chipLine : ''}${patternLine ? '｜' + patternLine : ''}\nA秒封→封板秒报(10s) | B暴动→前排名单 | C次强档→次日追溯 | D→人工归因\n${lines ? '区分条件（发现 vs 漏网 中位数）：\n' + lines : ''}`, false, { undo: null });
+      const message=`═══ 📚 漏网治理日报 · ${day} ═══\n涨停 ${ztItems.length}：发现 ${disc.size} / 漏网 ${missF.length}\n漏因：${rcLine}${chipLine ? '｜' + chipLine : ''}${patternLine ? '｜' + patternLine : ''}\nA秒封→封板秒报(10s) | B暴动→前排名单 | C次强档→次日追溯 | D→人工归因\n${lines ? '区分条件（发现 vs 漏网 中位数）：\n' + lines : ''}`;
+      const options=researchNotificationOptions('missed-seals-review',message,{day,source:observation,readSource:()=>{
+        // Queue review is read-only: readJsonSafe's corruption archival is a
+        // writer lifecycle action and must not run from a notification retry.
+        const st=fs.lstatSync(LEARN_MISSED_FILE);
+        if(!st.isFile()||st.isSymbolicLink()||st.size>32*1024*1024)return null;
+        const saved=JSON.parse(fs.readFileSync(LEARN_MISSED_FILE,'utf8'));
+        return Array.isArray(saved?.days)?saved.days.filter(row=>row?.day===day).at(-1):null;
+      }});
+      if(options)pushAll(message, false, {...options,undo:null});
     }
   } catch (e) { console.error('[learn-missed]', e && e.message); }
 }
@@ -13656,7 +14695,13 @@ try {
 const _fmtSealY = v => { const m = +(v || 0); return Math.abs(m) >= 1e8 ? (m / 1e8).toFixed(1) + '亿' : Math.round(m / 1e4) + '万'; };
 function ztSealPush(fresh, ztN) {
   const fmtY = _fmtSealY;
-  const ranked = fresh.map(z => { const sec = sectorOfStock({ code: z.code, name: z.name }) || z.sector || ''; return Object.assign({}, z, { sec, hot: (sectorHeat(sec) || {}).hot === true }); })
+  const sourceRows = new WeakMap();
+  const ranked = fresh.map(z => {
+    const sec = sectorOfStock({ code: z.code, name: z.name }) || z.sector || '';
+    const selected = Object.assign({}, z, { sec, hot: (sectorHeat(sec) || {}).hot === true });
+    sourceRows.set(selected, z);
+    return selected;
+  })
     .sort((a, b) => (b.sealAmount || 0) - (a.sealAmount || 0));
   // ll/lr：不再硬卡热门板块（弱市冷门封板也有复盘价值）——封单≥5000万（或缺失放行）按额排序每轮≤3
   // lr 实证：10-27 弱市封单普遍<2亿，2亿门槛把哨兵整沉默了；5000万=有真实封板强度即可报
@@ -13672,7 +14717,15 @@ function ztSealPush(fresh, ztN) {
     _ztSentPushed.add(x.code);
     const reason = (typeof ztReasonOf === 'function') ? (ztReasonOf(x.code) || '') : '';
     sentLogPush('seal', { code: x.code, name: x.name, text: `封单 ${fmtY(x.sealAmount)}${x.firstSeal ? ' · 首封 ' + x.firstSeal : ''} · ${x.sec || '未知板块'}` });
-    pushAll(`═══ 🔴 封板哨兵 · 来源记录观察 ═══\n${x.name}(${x.code})　池中记录价 ${x.price}\n记录日期 ${x.factEvidence.tradeDate} · 来源 ${x.factEvidence.source} · 本机观察 ${new Date(x.factEvidence.observedAt).toISOString()}\n板块：${x.sec || '未知'}（池中封板 ${ztN} 只）\n封单 ${fmtY(x.sealAmount)}${x.firstSeal ? ' · 首封 ' + x.firstSeal : ''}\n${reason ? '涨停原因：' + reason + '\n' : ''}封板池记录属于事实观察，不代表当前价格、可成交或买入建议。`, false, { private: true });
+    const notice = require('./src/server/assistant-seal-producer').createSealObservationNotice({
+      row:x,sourceRow:sourceRows.get(x),poolCount:ztN,reason,formatAmount:fmtY,clock:()=>Date.now(),
+      readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+        preferences:S.config?.investmentAssistant};},
+      readSourceState:()=>({...S.ztPoolSourceStatus,ready:S.ztPoolFetchOk===true,rows:S.ztPool}),
+      readReason:()=>typeof ztReasonOf==='function'?(ztReasonOf(x.code)||''):'',
+      isAuthorized:()=>!isReplica()&&privReady()
+    });
+    pushAll(notice.text, false, {private:true,beforeSend:notice.beforeSend});
     try { logSignal('ztsent', x.code, x.name, x.price, 50, learningSignalExtra(x, { seal: x.sealAmount, sec: x.sec })); } catch (e) {}
   }
 }
@@ -13720,6 +14773,9 @@ function ztRushScan() {
 const _secSurgeEv = new Map();      // sector -> [{at, code}]
 const _secSurgeFired = new Set();   // day|sector 当日只响一次
 let _secSurgeDay = '';
+function sectorSurgeWindow(events,now) {
+  return (events||[]).filter(event=>now-event.at<10*60*1000);
+}
 function sectorSurgeSentinel() {
   const day = todayStr();
   if (_secSurgeDay !== day) { _secSurgeDay = day; _secSurgeEv.clear(); _secSurgeFired.clear(); }
@@ -13732,8 +14788,8 @@ function sectorSurgeSentinel() {
     if (!sec) continue;
     let ev = _secSurgeEv.get(sec);
     if (!ev) { ev = []; _secSurgeEv.set(sec, ev); }
-    if (!ev.some(e => e.code === z.code)) ev.push({ at: now, code: z.code });
-    const win = ev.filter(e => now - e.at < 10 * 60 * 1000);
+    if (!ev.some(e => e.code === z.code)) ev.push(require('./src/server/assistant-sector-observation-producer').captureSectorObservation(z,now));
+    const win = sectorSurgeWindow(ev,now);
     // ⛔⛔ 2026-10-27 自检修（根因级，与 10-06 reviewSentDate 同款病根）：
     //    `_secSurgeFired` 是纯内存 Set，发布/重启/冷启动即清零；且首扫会把涨停池里所有在封
     //    个股当新事件(at=now)灌进窗口 → 每重启一次同一板块立即再触发。线上实测今天同一
@@ -13744,10 +14800,14 @@ function sectorSurgeSentinel() {
     //    语义代价与 pushedToday 全局口径一致：上次「送达结果未知」按已外发处理，当天不再
     //    自动补（宁可少一条，绝不重复）——用户既定偏好。
     const _surgeEsc = String(sec).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Both original headlines identify this same daily sector observation.
+    // Preserve accepted/unknown receipts across restarts without matching
+    // another sector whose name merely starts with this sector's name.
+    const _surgeTitle = new RegExp('(?:^|\\s)(?:板块暴动|板块观察) · ' + _surgeEsc + '(?:\\s+═+)?\\s*$');
     if (win.length >= 3 && !_secSurgeFired.has(day + '|' + sec)
-        && !(typeof pushedToday === 'function' && pushedToday(new RegExp('板块暴动 · ' + _surgeEsc)))) {
+        && !(typeof pushedToday === 'function' && pushedToday(_surgeTitle))) {
       _secSurgeFired.add(day + '|' + sec);
-      hit.push({ sec, n: win.length });
+      hit.push({ sec, n: win.length, events: Object.freeze(win.slice()) });
     }
   }
   // ⛔ 2026-10-30 回滚汇总缓冲（用户「看盘的所有推送不要改动」）：恢复每板块即时一张卡。
@@ -13761,7 +14821,22 @@ function sectorSurgeSentinel() {
     const lines = picks.map(p => `${p.name}(${p.code}) +${(+p.pct).toFixed(1)}% 净入${Math.round((p.mainInflow || 0) / 1e4)}万`);
     sentLogPush('sector', { code: picks[0] && picks[0].code, name: h.sec, text: `板块暴动：${h.n} 只封板` });
     const message = `═══ 🌋 板块观察 · ${h.sec} ═══\n本机10分钟观察窗口内首次见到${h.n}只封板记录（不是交易所封板发生时间）\n${lines.length ? '通过原行报价审核的未封前排：\n' + lines.join('\n') : '未封前排缺少合格报价，仅保留板块事实观察'}\n追高风险高，事实观察不授予买入资格。`;
-    pushAll(message, false, picks.length ? recommendationSendOptions(picks) : {});
+    if (picks.length) {
+      pushAll(message, false, recommendationSendOptions(picks));
+    } else {
+      const notice=require('./src/server/assistant-sector-observation-producer').createSectorObservationNotice({
+        sector:h.sec,events:h.events,text:message,clock:()=>Date.now(),
+        readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+          preferences:S.config?.investmentAssistant};},
+        readSourceState:()=>({...S.ztPoolSourceStatus,ready:S.ztPoolFetchOk===true}),
+        isAuthorized:()=>!isReplica()&&privReady(),
+        isCurrent:events=>_secSurgeDay===day&&todayStr()===day&&
+          events.every(event=>sectorSurgeWindow(_secSurgeEv.get(h.sec),Date.now()).includes(event))
+      });
+      const checked=notice.beforeSend();
+      if(!checked.ok){pushLog('板块订阅或原事实未通过·不外发','[原板块观察已暂停]',{note:checked.reason});continue;}
+      pushAll(notice.text, false, {private:true,beforeSend:notice.beforeSend});
+    }
   }
 }
 function ztSentinelTick() {
@@ -14554,17 +15629,19 @@ function decisionFinancialReader(){
 function decisionBackground(){
   return _decisionBackground||(_decisionBackground=require('./src/server/decision-center-background').createDecisionCenterBackground({
     enabled:decisionCenterEnabled,isPrimary:()=>!isReplica()&&researchPrimary(),session:marketDisplaySession,
+    getAuthorityVersion:require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion,
     candidates:()=>[...(S.candidatePool||[]),...(S.trendPool||[])],
     historyCandidates:({day,now,cursor})=>require('./src/server/research-workspace-job').runWorkspaceJob({
       action:'intelligence-history-pending',root:shortlineResearchDir(),historyRoot:centerHistoryDir(),day,now,cursor,replica:isReplica()}),
-    collectHistory:({code,day})=>require('./src/server/research-workspace-job').runWorkspaceJob({
+    collectHistory:({code,day},{authorize})=>require('./src/server/research-workspace-job').runWorkspaceJob({
       action:'intelligence-history-collect',root:shortlineResearchDir(),historyRoot:centerHistoryDir(),code,day,replica:isReplica()},
-      {authorize:()=>!isReplica()&&researchPrimary()&&decisionCenterEnabled()}),
-    collectFinancials:async({code})=>{
+      {authorize:()=>authorize()&&!isReplica()&&researchPrimary()&&decisionCenterEnabled()}),
+    collectFinancials:async({code},{authorize})=>{
+      if(!authorize())throw Error('后台采集权限已失效');
       const result=await require('./src/server/stock-observation-job').runStockObservationJob({symbol:code,provider:'auto',historyDays:120,
         includeContext:false,includeFinancials:true,trigger:'decision-center-financial-refresh'},
         {...stockObservationOptions(),jobGroup:'automatic'});
-      decisionFinancialReader().invalidate(code);return result;
+      if(authorize())decisionFinancialReader().invalidate(code);return result;
     }
   }));
 }
@@ -14795,8 +15872,21 @@ function pushDigest(kind) {
   if (kind === 'noon' && sentToday(digestNoonSentDate, ds, titleRe, dueMin)) return;
   if (kind === 'close' && sentToday(digestCloseSentDate, ds, titleRe, dueMin)) return;
   if (cfgSetOf('digestSilent')) { console.log('[digest] 摘要静默开关已开启，跳过定时推送'); return; }
+  // Once saved, the assistant setting owns this original schedule, including
+  // an explicit shutdown. A legacy report already in the private queue must
+  // not survive a switch to that setting or a later digest-silent change.
+  let paused=false;
+  const beforeSend=()=>{
+    if(paused)return {ok:false,why:'原盘面摘要已暂停'};
+    try{
+      investmentAssistantPreferences();
+      if(S.config?.investmentAssistant!==undefined||cfgSetOf('digestSilent'))paused=true;
+    }catch{paused=true;}
+    return paused?{ok:false,why:'助理设置或原摘要静默已接管，停止旧摘要'}:{ok:true};
+  };
+  if(!beforeSend().ok)return;
   const msg = buildDigestMessage(kind);
-  if (pushAll(msg, true, { private: true }) !== false) {
+  if (pushAll(msg, true, { private: true, beforeSend }) !== false) {
     if (kind === 'morning') digestMorningSentDate = ds;
     else if (kind === 'noon') digestNoonSentDate = ds;
     else digestCloseSentDate = ds;
@@ -15553,7 +16643,7 @@ function paperBuy(key, cands, pm, reasonOf) {
     pushPaperDigest(`【买入】${cfg.name} ` + bought.map(cd => {
       const p = committedAccount.positions[cd];
       return `▪ ${p.name}(${p.code}) ${p.shares}股 @ ${p.buyPrice}元 | ${p.reason}`;
-    }).join('\n') + `\n  持仓 ${Object.keys(committedAccount.positions).length}/${cfg.maxPos} · 剩余现金 ${committedAccount.cash.toFixed(0)}元`);
+    }).join('\n') + `\n  持仓 ${Object.keys(committedAccount.positions).length}/${cfg.maxPos} · 剩余现金 ${committedAccount.cash.toFixed(0)}元`,{accountKey:key,side:'buy',codes:bought});
   }
 }
 // ---------------- A股 T+1：当日买入的股票当日不可卖出 ----------------
@@ -15634,7 +16724,7 @@ function paperSell(key, code, price, reason) {
   if (acc.trades.length > dataCapOf('paperTrades')) { acc.trades.pop(); acc.tradesDropped = (Number(acc.tradesDropped) || 0) + 1; }
   const committed=savePaper('sync',key,executionQuotes);if(!committed)return;
   const pct = +((price / pos.buyPrice - 1) * 100).toFixed(2);
-  pushPaperDigest(`【卖出】${cfg.name} ▪ ${pos.name}(${code}) ${pos.shares}股 @ ${price}元 (${pct >= 0 ? '+' : ''}${pct}%)\n  理由: ${reason} | 本次盈亏 ${pnl >= 0 ? '+' : ''}${pnl}元 · 剩余现金 ${PAPER[key].cash.toFixed(0)}元`);
+  pushPaperDigest(`【卖出】${cfg.name} ▪ ${pos.name}(${code}) ${pos.shares}股 @ ${price}元 (${pct >= 0 ? '+' : ''}${pct}%)\n  理由: ${reason} | 本次盈亏 ${pnl >= 0 ? '+' : ''}${pnl}元 · 剩余现金 ${PAPER[key].cash.toFixed(0)}元`,{accountKey:key,side:'sell',codes:[code]});
 }
 // 收益联动（移动止损保护线）：盈利攀升时止损线同步上移锁定收益
 // ⛔ 2026-10-06 修：保护线必须用【收益峰值 peak】当锚，不能拿【当前收益 profit】当锚。
@@ -16391,9 +17481,11 @@ async function refreshNews() {
     }
     if (freshGood.length && newsSession) {
       for (const x of freshGood) S.news.goodPushed.add(x.id);
-      const list = freshGood.slice(0, 8);
+      const {sealNewsItems,newsProducerSendGuard}=require('./src/server/news-producer-send-guard');
+      const list = sealNewsItems(freshGood.slice(0, 8));
       const personal = privateNewsRelevance().prepare(list);
-      pushAll('═══ 📰 利好消息·关联个股 ═══\n快讯正向分类线索，未经独立核实，不作为入选或买卖依据。\n' + list.map(x => {
+      const contentCodes=new Set(list.flatMap(x=>x.codes));
+      const message='═══ 📰 利好消息·关联个股 ═══\n快讯正向分类线索，未经独立核实，不作为入选或买卖依据。\n' + list.map(x => {
         // 板块间接影响个股：新闻提到的板块成分股Top4（缓存有则显示）
         const ind = [];
         for (const nm of (x.sectors || [])) {
@@ -16402,6 +17494,7 @@ async function refreshNews() {
           for (const s of c.list) {
             if (x.codes.includes(s.code) || ind.some(i => i.code === s.code) || A.isJunkName(s.name)) continue;
             ind.push(s);
+            contentCodes.add(s.code);
             if (ind.length >= 4) break;
           }
           if (ind.length >= 4) break;
@@ -16409,8 +17502,16 @@ async function refreshNews() {
         return `▪ ${x.title}\n  关联: ${x.codes.map(c => (nameOf.get(c) || '') + '(' + c + ')').join('、')}\n  关键词归类（待核实）: ${x.why || '正向关键词线索'}` +
           `${ind.length ? `\n  板块关联线索（待核实）(${x.sectors.join('/')}): ${ind.map(s => `${s.name} ${s.pct > 0 ? '+' : ''}${s.pct}%`).join('、')}` : ''}` +
           `${x.summary ? '\n  摘要: ' + x.summary : ''}`;
-      }).join('\n') + (freshGood.length > 8 ? `\n…另有${freshGood.length - 8}条见面板` : '') + personal.suffix, false, {private:true,
-        beforeSend:personal.beforeSend||undefined,
+      }).join('\n') + (freshGood.length > 8 ? `\n…另有${freshGood.length - 8}条见面板` : '') + personal.suffix;
+      const beforeSend=newsProducerSendGuard({items:list,
+        contentCodes:[...new Set([...contentCodes,...extractStockCodes(message)])],
+        contentSectors:[...new Set([...list.flatMap(x=>x.sectors||[]),
+          ...(S.sectors||[]).filter(s=>explicitNewsSectorMatch(message,s.name)).map(s=>s.name)])],
+        allowOriginalNewsItem:newsDecisionAllowsItem,beforeSend:personal.beforeSend,
+        isAuthorized:()=>!isReplica()&&privReady(),sourceReady:()=>newsRiskSnapshotView().status==='available',
+        readPreferences:()=>S.config?.investmentAssistant===undefined?undefined:investmentAssistantPreferences(),
+        readHoldings:()=>HD.raw?.items,readWatchlist:()=>fastStockWatch.read()});
+      pushAll(message, false, {private:true,beforeSend,
         // The original news gate has already bound each displayed direct stock
         // to the current journal revision. Indirect sector clues stay unknown.
         signalRefs:list.filter(x=>newsDecisionAllowsItem(x)&&/^[a-f0-9]{64}$/.test(x.newsEvidence?.eventHash||'')&&Number.isSafeInteger(x.newsEvidence?.recordedAt)).flatMap(x=>x.codes.map(code=>({code,type:'news-evidence-revision',ts:x.newsEvidence.recordedAt,signalId:x.newsEvidence.eventHash})))});
@@ -16425,7 +17526,7 @@ async function refreshNews() {
 
 // 每日新闻汇总（工作日21:00推送 / 周日21:00周末汇总）：利好/利空分析归类 + 受益/受累板块个股 + 模拟盘避险
 // dates: 'YYYY-MM-DD' 数组（要汇总哪些天）；label: 推送标题；topN: 每类条数
-function buildNewsDigest(dates, label, topN, src) {
+function buildNewsDigest(dates, label, topN, src, options = {}) {
   topN = topN || 5;
   const title = label || '每日新闻汇总';
   // src：注入自定义数据源（假期全景汇总用 holidayBuf 拆出的 bad/good/neutral + arcLabel），不传则用近3日归档
@@ -16451,16 +17552,62 @@ function buildNewsDigest(dates, label, topN, src) {
     if (gs.length) msg += '\n\n【🔥 周末高频受益个股】\n' + gs.map(([s, n]) => `▪ ${s}（${n}条利好）`).join('\n');
     if (bs.length) msg += '\n【⛔ 周末避雷个股】\n' + bs.map(([s, n]) => `▪ ${s}（${n}条利空）`).join('\n');
   }
-  const badCodes = new Set(badAll.filter(newsDecisionAllowsItem).flatMap(x => x.codes));
-  const warn = [];
-  for (const [acc, cfg] of Object.entries(PAPER_CFG)) {
-    const hit = Object.values(PAPER[acc].positions || {}).filter(p => badCodes.has(p.code));
-    if (hit.length) warn.push(`${cfg.name}: ${hit.map(p => `${p.name}(${p.code})`).join('、')} ⚠️持仓踩利空`);
+  const includePortfolio = options.includePortfolio !== false, accounts = [];
+  let risk = [];
+  if (includePortfolio) {
+    const currentRisk = badAll.filter(newsDecisionAllowsItem), badCodes = new Set(currentRisk.flatMap(x => x.codes));
+    const warn = [];
+    for (const [acc, cfg] of Object.entries(PAPER_CFG)) {
+      const positions = Object.values(PAPER[acc].positions || {});
+      accounts.push({key:acc,name:cfg.name,positions:positions.map(p=>({code:p.code,name:p.name}))});
+      const hit = positions.filter(p => badCodes.has(p.code));
+      if (hit.length) warn.push(`${cfg.name}: ${hit.map(p => `${p.name}(${p.code})`).join('、')} ⚠️持仓踩利空`);
+    }
+    if (warn.length) msg += '\n\n【🛡 模拟盘避险】\n' + warn.join('\n');
+    else msg += '\n\n【🛡 模拟盘避险】当前持仓无利空标的，新进候选已自动避开利空股';
+    const held = new Set(accounts.flatMap(account=>account.positions.map(p=>p.code)));
+    risk = currentRisk.filter(item=>item.codes.some(code=>held.has(code)));
   }
-  if (warn.length) msg += '\n\n【🛡 模拟盘避险】\n' + warn.join('\n');
-  else msg += '\n\n【🛡 模拟盘避险】当前持仓无利空标的，新进候选已自动避开利空股';
   msg += `\n\n完整清单见面板 · 汇总时间 ${new Date().toLocaleTimeString('zh-CN')}`;
+  if(typeof options.capture==='function')options.capture({news:[...bad,...good,...neutral],risk,accounts,includePortfolio,
+    archiveCounts:{bad:badAll.length,good:goodAll.length,neutral:neutralAll.length}});
   return msg;
+}
+function newsDigestAccounts() {
+  // Read the existing authority only. A missing book must not be adopted,
+  // reset, traded or otherwise created as a side effect of a news digest.
+  return Object.entries(PAPER_CFG).map(([key,cfg])=>({key,name:cfg.name,
+    book:_paperAuthority[key].read(),expectedRevision:_paperAuthorityRevision[key],positions:PAPER[key].positions}));
+}
+function pushNewsDigest(dates, label, topN, src, force) {
+  let preferences,configured,contribution;
+  const stop=why=>{
+    _pushLast={ret:false,sent:false,why,t:Date.now()};
+    pushLog('新闻摘要·当前订阅或原证据未通过','[原摘要未进入发送]',{note:why});
+    return false;
+  };
+  try{
+    userConfigStore.verify();configured=S.config?.investmentAssistant!==undefined;
+    if(configured)preferences=require('./src/core/investment-assistant-preferences').readAssistantPreferences(S.config.investmentAssistant);
+    // A saved news-only choice renders no account section and reads no paper
+    // account. Unsaved users retain the complete original legacy body.
+    const text=buildNewsDigest(dates,label,topN,src,{includePortfolio:!configured||preferences.categories.portfolio!==false,
+      capture:value=>{contribution=value;}}),manual=inManualPush();
+    const beforeSend=require('./src/server/assistant-news-digest-producer').createNewsDigestGuard({contribution,configured,
+      readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+        preferences:S.config?.investmentAssistant};},
+      readAccounts:newsDigestAccounts,
+      readCurrentRisk:()=>((src?(S.news.holidayBuf||[]).filter(item=>item.type==='bad'):S.news.badAll)||[]).filter(newsDecisionAllowsItem),
+      readArchiveCounts:()=>Object.fromEntries(['bad','good','neutral'].map(type=>[type,
+        src?(S.news.holidayBuf||[]).filter(item=>item.type===type).length:(S.news[type+'All']||[]).length])),
+      allowHistorical:newsEvidenceAllowsItem,allowCurrent:newsDecisionAllowsItem,
+      readNewsState:newsEvidenceCurrent,isAuthorized:()=>privReady()&&(!isReplica()||manual)});
+    // Preserve the original automatic-replica terminal receipt and day lock.
+    // pushAll itself blocks all I/O before reaching this queued predicate.
+    if(isReplica()&&!manual)return pushWecom(text,force,{private:true,beforeSend});
+    const checked=beforeSend();if(!checked.ok)return stop(checked.why);
+    return pushWecom(text,force,{private:true,beforeSend});
+  }catch{return stop('原新闻摘要、当前订阅或模拟账户无法读取');}
 }
 
 // 假期辅助函数（开盘前夜汇总用）
@@ -16531,7 +17678,7 @@ let sanjinSiSentDate = sentLockFromPushLog(/三进四/, '三进四');
 let yierAuctionSentDate = sentLockFromPushLog(/一进二 · 竞价确认/, '一进二·竞价确认');
 let learnReportSentDate = sentLockFromPushLog(/学习日报/, '学习日报');
 // 推送结果学习日报（2026-10-30 用户「看一下上涨率高的都是哪些东西，改为飞书推送」）：
-// 每日收盘后读 all-outcomes 报告（16:43 由 automation 生成），把「推送命中率+涨跌分水岭条件」推飞书。
+// 原每日调度复用严格生成器读取已有流水与收盘缓存，私密推送收盘描述统计。
 let outcomesReportSentDate = sentLockFromPushLog(/推送结果学习日报/, '推送结果学习日报');
 // 盘面摘要三档（早盘/午盘/收盘）各查各的标题，互不当成"已发"
 let digestMorningSentDate = sentLockFromPushLog(/盘面摘要 · 早盘/, '盘面摘要·早盘');
@@ -18579,9 +19726,10 @@ function loadSnapshotsOnBoot() {
     if (!S.stocks.length) {
       const s = JSON.parse(fs.readFileSync(STOCKS_SNAP_FILE, 'utf8'));
       if (s && Array.isArray(s.rows) && s.rows.length >= 100) {
+        const version = marketSnapshotRuntime().observeRecovery(s);
         // Match setAllStocks' boundary; recovery preserves source times and never ingests live prices.
         const at = Number(s.at);
-        S.stocks = s.rows; S.stocksAt = Number.isFinite(at) && at > 0 ? at : 0;
+        S.stocks = s.rows; S.stocksAt = Number.isFinite(at) && at > 0 ? at : 0; S.stocksVersion = version;
         console.log('[boot] 从快照恢复全A ' + S.stocks.length + ' 只（可能滞后，待实时刷新覆盖）');
       }
     }
@@ -18673,8 +19821,8 @@ async function init() {
   for (let i = 1; i <= 40 && isTradingTime(); i++) {
     try {
       console.log(`[init] 第${i}次尝试：拉取全A列表...`);
-      const fresh = await em.fetchAllStocks();
-      if (fresh && fresh.length > 100) { setAllStocks(fresh); break; }   // ⛔ fw 轮：仅当本次 fetch 真有数据才 break（快照已恢复，不能因 S.stocks 非空就跳过实时拉取）
+      const fresh = await refreshAllStocks();
+      if (fresh && fresh.length >= 100) break;   // 只有本次采集、保存和发布均成功才结束启动重试。
       throw new Error('empty list');
     } catch (e) {
       console.error(`[init] 失败(${e.message})，2分钟后重试`);
@@ -18736,6 +19884,9 @@ async function init() {
   // 盘面摘要三档定时推送（早盘 9:30 / 午盘 11:30 / 收盘 15:00）：每分钟检查一次时点。
   // ⛔ 三重保险：guard 防重入 + sentToday 幂等（内存闭锁 + 落盘流水）+ 只在交易日触发。
   setInterval(guard('digest', async () => {
+    if(investmentAssistantPreferences().enabled){await investmentAssistantRuntime().tick();return;}
+    // An explicitly saved false is a shutdown, not an unsaved legacy user.
+    if(S.config?.investmentAssistant!==undefined)return;
     if (!isTradeDay(new Date())) return;
     const m = new Date().getHours() * 60 + new Date().getMinutes();
     if (m === 9 * 60 + 30) await pushDigest('morning');
@@ -18743,7 +19894,7 @@ async function init() {
     else if (m === 15 * 60) await pushDigest('close');
   }), 60 * 1000);
   // 每页 100 只、供应商至少间隔 1s。全 A 一轮需近一分钟，留出一轮间隔供其他任务和失败恢复。
-  setInterval(guard('allStocks', async () => { if (isTradingTime()) { try { setAllStocks(await em.fetchAllStocks()); } catch {} } }), 90 * 1000);
+  setInterval(guard('allStocks', async () => { if (isTradingTime()) await refreshAllStocks(); }), 90 * 1000);
   // ⛔ if 轮：A股四大指数 15s 实时 —— 市场情绪卡的秒级分量（全A快照 2 分钟一轮是数据源限制，
   //    指数不是；两路各标各的数据时刻，挂在情绪卡上让「实时到什么程度」可见）。
   // The independent exchange-session clock starts the index collector on listen.
@@ -18953,7 +20104,7 @@ async function init() {
       // ⛔ 复盘空池保护（2026-10-27）：只推【今天】的复盘。沿用旧档（held/旧日期）或数据未就绪时，
       //    绝不把昨天的复盘冒充今天推，也绝不发"今日无涨停"的谎报 —— 等数据回来下个 tick 再推。
       if (reviewIsStale()) { console.log('[复盘] 复盘非当日/未就绪（日期 ' + ((S.review && S.review.date) || '无') + '），跳过本次推送'); return; }
-      if (pushAll(buildReviewMessage(), true, { private: true }) !== false) reviewSentDate = ds;
+      if (pushReviewMessage() !== false) reviewSentDate = ds;
       else console.log('[复盘] 本轮推送被闸门拦下，保留今天重试机会');
     } catch (e) {
       console.error('[复盘] 推送异常:', e && e.message);
@@ -18995,7 +20146,7 @@ async function init() {
           //    绝不把昨天的复盘当今天的补发推给用户。
           if (it.length && !reviewIsStale()) {
             // ⛔ 同样按 pushAll 返回值闭锁：被闸门拦下就别把"今天已发"打上
-            if (pushAll(buildReviewMessage(), true, { private: true }) !== false) {
+            if (pushReviewMessage() !== false) {
               reviewSentDate = todayStr();
               remedyDone('reviewBoot', { ok: true }, it.length);   // dw：补发成功要登记，remedyState 才分得清「成了」还是「没跑」
               console.log('[复盘] 重启补发完成 items=' + it.length);
@@ -19440,7 +20591,12 @@ async function init() {
         //    且 9:25 之后窗口关闭再也不补。pushAll 被拦下时返回 true（不会自行解除的闸门），
         //    这里按「返回值 !== false 才置位」收口；夜间静默那种 false 才值得下轮重试。
         // ⛔ 2026-10-08 修：用户要求"竞价推送全部走私密通道" —— 竞价预览（9:20 早班车）改私密机器人
-        if (pushAll(m, true, strong.length ? recommendationSendOptions(strong, { private: true }) : {private:true}) !== false) auctionPrevDate = ds;
+        const options=strong.length?recommendationSendOptions(strong,{private:true}):
+          require('./src/server/assistant-stock-summary-producer').stockSummaryOptions({purpose:'auction-preview-empty',snapshot:au,
+            readSnapshot:()=>S.auction,includeSector:true,privateReady:()=>privReady(),
+            readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+              preferences:S.config?.investmentAssistant};}});
+        if (pushAll(m, true, options) !== false) auctionPrevDate = ds;
         else console.log('[竞价预览] 本轮推送被闸门拦下，保留今天重试机会');
         console.log('[竞价预览] 9:20 早班车已处理，样本 ' + rc + ' 只');
       } catch (e) { console.error('[竞价预览] 失败:', e && e.message); }
@@ -19824,7 +20980,7 @@ async function init() {
       //    若先把 digestSentDate 打成今天，当天就再也不会重试 —— 新闻汇总静默消失。
       //    （这条铁律已落实到 holiday/weekend/bootCheck 三处，此处是漏改的那个。）
       try {
-        if(pushWecom(buildNewsDigest([dsLabel()], digestLabel(), 5))!==false)digestSentDate = ds;
+        if(pushNewsDigest([dsLabel()], digestLabel(), 5)!==false)digestSentDate = ds;
       } catch (e) { console.error('[news] 每日汇总推送失败，保留今天重试机会:', (e && e.message) || e); }
     } else if (d.getDay() !== 0 && t >= 21 * 60 && t < 24 * 60 && !sentToday(digestSentDate, ds, /每日新闻汇总/, 21 * 60) && !newsReady()) {
       _digestDiag('每日新闻汇总', ds, S.news.badAll.length + S.news.goodAll.length + S.news.neutralAll.length);
@@ -19852,7 +21008,7 @@ async function init() {
       // 长假里的周日（如国庆 10/4）次日并不开盘，写成"开盘前必读"是误导 —— 按次日是否真开市决定措辞
       const wkLabel = isTradeDay(newsChinaClock(Date.now() + 86400000))
         ? '周末新闻汇总 · 开盘前必读' : '周末新闻汇总 · 休市要闻';
-      if(pushWecom(buildNewsDigest([sat, sun], wkLabel, 6), true)!==false)weekendSentDate = ds;
+      if(pushNewsDigest([sat, sun], wkLabel, 6, undefined, true)!==false)weekendSentDate = ds;
     } else if (d.getDay() === 0 && t >= 21 * 60 && t < 24 * 60 && !sentToday(weekendSentDate, ds, /周末新闻汇总/, 21 * 60) && !newsReady()) {
       _digestDiag('周末新闻汇总', ds, S.news.badAll.length + S.news.goodAll.length + S.news.neutralAll.length);
     }
@@ -19896,7 +21052,7 @@ async function init() {
       if (!it.length) { try { await computeReview(); } catch (e) { console.error('[health] 补推复盘 computeReview 失败:', e && e.message); } }
       it = (S.review && S.review.items) || [];
       if (!it.length) return { skip: 'reviewNoPool' };
-      if (pushAll(buildReviewMessage(), true, { private: true }) !== false) { reviewSentDate = todayStr(); return { ok: true, n: it.length }; }
+      if (pushReviewMessage() !== false) { reviewSentDate = todayStr(); return { ok: true, n: it.length }; }
       return { ok: false, error: '被闸门拦下' };
     } catch (e) { return { ok: false, error: (e && e.message) || String(e) }; }
     finally { reviewBusy = false; }
@@ -19941,6 +21097,7 @@ async function init() {
     const d = new Date(), t = d.getHours() * 60 + d.getMinutes(), ds = todayStr();
     for (const R of PUSH_HEALTH_RULE) {
       try {
+        if(!originalReportHealthExpected(R.key))continue;
         if (!R.dayOk()) continue;
         if (t < R.dueMin + 10) continue;                       // 刚过点 10 分钟内不算漏：定时器自己会发
         if (t >= 24 * 60) continue;                            // 跨午夜按设计不补（ds 换日天然挡住）
@@ -19950,6 +21107,7 @@ async function init() {
         let r = null;
         if (R.heal) {
           r = await R.heal();
+          if(!originalReportHealthExpected(R.key))continue;
           if (r && r.busy) continue;                            // 定时器正在发，下轮再看
           if (r && r.skip) { remedySkip(R.key === 'review' ? 'healReview' : 'healNextPlan', r.skip === 'reviewNoPool' ? 'reviewNoPool' : 'planEmpty'); }
           else if (r && r.ok) {
@@ -19961,10 +21119,11 @@ async function init() {
             remedyDone(R.key === 'review' ? 'healReview' : 'healNextPlan', { ok: false, error: r.error }, 0);
           }
         }
-        _healthAlert(R.key, R.label, `${R.label} 应发 ${due}，至今未收到送达记录。\n` +
+        if(!originalReportHealthExpected(R.key))continue;
+        _healthAlert(R.key, R.label, `${R.label} 原定 ${due}，尚未找到对应的网关受理或结果未知记录。\n` +
           (r && r.skip ? `自动补推未执行：${remedyWhyOf(r.skip === 'reviewNoPool' ? 'reviewNoPool' : 'planEmpty')}。` : '') +
           (r && r.ok === false ? `自动补推失败：${r.error || '未知原因'}。` : '') +
-          (R.note ? R.note : (!r ? '该模块由定时器每 20 秒重试，整晚无推送记录通常意味着线上实例在窗口内被回收。' : '')));
+          (R.note ? R.note : (!r ? '请核对原任务、数据状态和后台运行记录；缺少发送记录不能证明手机未收到或容器已被回收。' : '')));
       } catch (e) { console.error('[health] ' + R.key + ' 体检异常:', e && e.message); }
     }
   };
@@ -20017,11 +21176,11 @@ async function init() {
       const hb = S.news.holidayBuf || [];
       const f = ty => hb.filter(x => x.type === ty);
       const arc = `假期累计归档: 利空${f('bad').length}/利好${f('good').length}/中性${f('neutral').length}`;
-      const msg = buildNewsDigest(span, '假期要闻全景 · 开盘前必读', 8, { bad: f('bad'), good: f('good'), neutral: f('neutral'), arcLabel: arc });
       // ⛔ 先发后置位：反过来写的话，pushWecom 一旦抛错或被闸门拦下（条数/静默/副本），
       //    「今天已发」也被打上了 → 当天再也不会重试，整份假期汇总静默蒸发。
       //    复盘那处踩过一模一样的坑，这里别再踩第二次。
-      pushWecom(msg, true);
+      if(pushNewsDigest(span, '假期要闻全景 · 开盘前必读', 8,
+        { bad: f('bad'), good: f('good'), neutral: f('neutral'), arcLabel: arc }, true)===false)return;
       holidaySentDate = ds;
       console.log(`[news] 假期开盘前汇总已推送: 跨度${span.length}天 (${span[span.length - 1]}~${span[0]})`);
     } catch (e) { console.error('[news] holiday digest', e && e.message); }
@@ -20050,11 +21209,15 @@ async function init() {
       if (isTradeDay(d) && t >= 9 * 60 + 15 && t < 9 * 60 + 20 && !sentToday(bootCheckDate, ds, /开盘自检/)) {
         const dstr = `${ds.slice(0, 4)}-${ds.slice(4, 6)}-${ds.slice(6, 8)}`;
         const nPool = (S.candidatePool || []).length, nZt = (S.ztPool || []).length, nTrend = (S.trendPool || []).length;
-        pushAll(`═══ 📡 开盘自检 · ${dstr} ═══\n通道: 飞书已连通（收到本条即正常）\n`
-          + `今日候选: 精选池 ${nPool} 只 · 涨停池 ${nZt} 只 · 趋势池 ${nTrend} 只\n`
-          + `说明: 盘中符合条件的个股会逐条实时推送；若整场一条都没收到，`
-          + `请到面板点一次「推送自检」，或检查是否被夜间静默时段挡住。`, true, { private: true });  // go 轮 A11：开盘自检改私密
-        bootCheckDate = ds;   // 先发后置位（同上）
+        const sent=pushOperationsNotice('opening-diagnostic',`═══ 📡 开盘自检 · ${dstr} ═══\n`
+          + `后台已生成本条开盘检查；通道是否实际收到，请以飞书为准。\n`
+          + `原观察池数量：精选池 ${nPool} 只 · 涨停池 ${nZt} 只 · 趋势池 ${nTrend} 只。数据归属日与原始报价仍须逐项核对。\n`
+          + `盘中通知按已保存的订阅和原风险条件审核；没有符合条件的机会时不会强行推荐。`,d.getTime(),()=>{
+            const current=new Date(),minute=current.getHours()*60+current.getMinutes();
+            return todayStr()===ds&&isTradeDay(current)&&minute>=9*60+15&&minute<9*60+20&&
+              (S.candidatePool||[]).length===nPool&&(S.ztPool||[]).length===nZt&&(S.trendPool||[]).length===nTrend;
+          });
+        if(sent!==false)bootCheckDate=ds;
       }
     } catch {}
   }, 30000);
@@ -20098,8 +21261,7 @@ async function init() {
     if (!(isTradeDay(d) && t >= 21 * 60 + 55 && t < 22 * 60 + 5 && !sentToday(learnReportSentDate, ds, /学习日报/, 21 * 60 + 55))) return;
     learnReportBusy = true;
     try {
-      if (pushAll(buildLearnReport(), true, { private: true }) !== false) learnReportSentDate = ds;
-      else console.log('[学习日报] 本轮推送被闸门拦下，保留今天重试机会');
+      if (pushLearnReport() === false) console.log('[学习日报] 本轮推送被闸门拦下，保留今天重试机会');
     } catch (e) { console.error('[学习日报] 推送异常:', e && e.message); }
     finally { learnReportBusy = false; }
   }, 30000);
@@ -20111,7 +21273,7 @@ async function init() {
       if (!isTradeDay(d)) { remedySkip('learnReportBoot', 'notTradeDay'); return; }
       if (t < 15 * 60 + 30 || t >= 24 * 60) { remedySkip('learnReportBoot', 'notAfterClose'); return; }
       if (sentToday(learnReportSentDate, todayStr(), /学习日报/, 21 * 60 + 55)) { remedySkip('learnReportBoot', 'alreadySent'); return; }
-      pushLearnReport();
+      if(pushLearnReport()===false){remedySkip('learnReportBoot','notificationNotQueued');return;}
       remedyDone('learnReportBoot', { ok: true }, 1);
       console.log('[学习日报] 启动补发完成');
     } catch (e) { console.error('[学习日报] 启动补发异常:', e && e.message); }
@@ -20119,7 +21281,7 @@ async function init() {
   setTimeout(_learnReportStartupCheck, 5 * 60 * 1000);   // 启动 5 分钟后试一次
   setTimeout(_learnReportStartupCheck, 12 * 60 * 1000);  // 12 分钟后再兜一次
 
-  // ⛔ 推送结果学习日报（2026-10-30）：报告 JSON 16:43 左右生成，窗口 17:00-23:59 每分钟查，出现即推（sentToday 钉当天一次）
+  // 推送结果学习日报：原 17:00–23:59 窗口内生成并读取严格观测；sentToday 保持当天一次。
   let _outcomesBusy = false;
   setInterval(() => {
     if (_outcomesBusy) return;
@@ -20209,6 +21371,7 @@ function sseSendEdit(evt, data) { _write(SSE_EDIT, evt, data); }
 // isReplica 注入给持仓模块：清空这类"最重操作"的提醒【只由线上实例发】，
 // 副本那一份必须闭嘴（2026-10-06：副本连发导致手机一次操作收到两条）。
 const HD = createHoldings({ fs, path, dir: __dirname, S, em, sseSend, sseSendEdit, pushAll, privReady, isReplica, dataWindow: isDataWindow,
+  confirmedPositionContext:()=>({status:'available',positions:require('./src/core/manual-decision-loop').view(manualResearchLedgerDir()).activePositions}),
   newsContext: () => ({...newsEvidenceVisibleState(S).news,evidenceStatus:newsRiskSnapshotView().status}) });
 // ⛔ lc 轮（2026-10-27）：上一行 dataWindow 注入是风控"盘外不推送"闸的唯一开关 —— la/lb 发布时
 //    并行会话没带上这行，线上只有落盘去重、没有数据窗口闸（holdings.js 里 _inDataWindow 恒放行），
@@ -20235,18 +21398,37 @@ function kick() {
 // ---------------- 6 位授权码登录：给"粘贴不了密码"的设备一条不用粘贴的路 ----------------
 // ⚠️ 必须放在模块顶层！旧版把 AUTH_CODES 写在 createServer 的回调里，等于每个 HTTP 请求
 //    都重建一次 Map：生成请求一返回码就没了，另一台设备来兑换时必然查不到 → 一直提示
-//    「授权码无效」。挪到这里之后，码在进程生命周期内一直有效（10 分钟内）。
-const AUTH_CODES = new Map();   // code -> { role, exp, by, name }
+//    「授权码无效」。在原进程内保留请求，最长五分钟；重启不恢复在途授权。
+const AUTH_CODES = new Map();   // code -> original request and current authority guard
 function _genCode() {
   for (let i = 0; i < 50; i++) {
     const c = String(crypto.randomInt(100000, 1000000));
     if (!AUTH_CODES.has(c)) return c;
   }
-  return String(Date.now()).slice(-6);
+  // Collisions must never replace secure randomness with a predictable clock.
+  return '';
 }
 function _sweepCodes() {
   const now = Date.now();
-  for (const [c, v] of AUTH_CODES) if (v.exp < now) AUTH_CODES.delete(c);
+  for (const [c, v] of AUTH_CODES) if (!v || v.exp <= now) AUTH_CODES.delete(c);
+}
+function authCodeAccountBinding() {
+  userConfigStore.verify();
+  const channel = feishuChannel('private');
+  return privateOtp.hash('authorization-code', accessSecret?.hash, accessSecret?.gen,
+    accessSecret?.view?.hash, accessSecret?.view?.gen, phoneStore()?.hash,
+    channel.id, channel.secret, channel.revision);
+}
+function currentAuthCode(code) {
+  if (typeof code !== 'string' || !/^\d{6}$/.test(code)) return null;
+  const grant = AUTH_CODES.get(code), now = Date.now();
+  if (!grant || !Number.isSafeInteger(grant.issuedAt) || now < grant.issuedAt ||
+      !Number.isSafeInteger(grant.exp) || now >= grant.exp || grant.exp - grant.issuedAt !== 300000 ||
+      grant.purpose !== 'new-device' || typeof grant.isCurrent !== 'function') return null;
+  try {
+    const active = grant.isCurrent(), completedAt = Date.now();
+    return active === true && AUTH_CODES.get(code) === grant && completedAt >= now && completedAt < grant.exp ? grant : null;
+  } catch { return null; }
 }
 // 设备台账按 IP 归类：同一个 IP = 同一台电脑/同一个网络出口，统一折叠成一组，
 // 组内按最近活跃排序，前台只渲染组标题（默认收起），解决「IP 栏显示太多」。
@@ -20308,7 +21490,7 @@ const _httpBootstrap = createDashboardServer({
       setInterval(()=>{void runPaperConditionalOrders().catch(()=>console.error('[paper-conditions] 原条件意图未完成校验，保留原账户并等待下轮'));},5000).unref();
       setInterval(()=>{void decisionBackground().tick().catch(()=>console.error('[decision-research] 采集未完成，原证据保留'));},60000).unref();
       setInterval(()=>{void centerEvidenceRuntime().tick().catch(()=>{});},5000).unref();
-      setInterval(()=>{void riskWorkbenchRuntime().tick().catch(()=>{});},5000).unref();
+      setInterval(()=>{void riskWorkbenchRuntime().tick().catch(()=>{});void participationLifecycleRuntime().tick().catch(()=>{});},5000).unref();
       setInterval(()=>{void executionChecklistCache().tick().catch(()=>{});void executionReportRuntime().tick().catch(()=>{});},5000).unref();
       setInterval(()=>{void approvedFactorCache().tick().catch(()=>{});void decisionFeedbackRuntime().tick().catch(()=>{});},5000).unref();
       setInterval(()=>{void runtimeAcceptance().tick().catch(()=>{});},60000).unref();
@@ -20319,6 +21501,7 @@ const _httpBootstrap = createDashboardServer({
       });
       const syncManualResearch=manualResearchProjection();
       const notifyResearch=require('./src/research/shortline-notice-scheduler').createShortlineNoticeScheduler({
+        readConfiguration:researchNoticeConfiguration,
         root:shortlineResearchDir(),getMarketSession:marketDisplaySession,isPrimary:researchPrimary,
         runJob:require('./src/server/research-workspace-job').runWorkspaceJob});
       void marketRecovery().tick().catch(()=>{});
@@ -20429,10 +21612,10 @@ function srcPkgCard(v) {
     '文件：' + (v.name || '-') + '（' + (v.size / 1048576).toFixed(2) + ' MB）\n' +
     '时间：' + (v.time || '-') + '\n' +
     '👇 点开即可下载（链接带随机令牌，不外传就没人能下）\n' + srcPkgUrl(v.token) + '\n' +
-    '（已剔除 config/access 凭据、持仓与业务数据；本条只发你的私密机器人，群里没有）';
+    '（本条只发你的私密机器人，群里没有；上传文件仍须按原发布流程完成凭据与业务数据检查）';
 }
 // 落盘 + 只推私密通道。返回 { ok, sent, url }
-async function srcPkgShip(b64, ver, name) {
+async function srcPkgShip(b64, ver, name, authorized) {
   let buf = null;
   try { buf = Buffer.from(String(b64 || ''), 'base64'); }
   catch (e) { return { ok: false, error: 'base64 解码失败' }; }
@@ -20478,13 +21661,47 @@ async function srcPkgShip(b64, ver, name) {
     pushLog('副本拦截(不外发)', card, { channel: '飞书·私密', note: '副本只同步不主动外发：源码包链接（含 token）仅限主实例推送，面板「推送流水」可查' });
     return { ok: true, sent: false, url: srcPkgUrl(token), note: '副本实例不外发源码包（链接见面板「📋 推送流水」）' };
   }
-  const r = await feishuProbe(feishuSecId(), feishuChannel('private').secret, card);
-  if (r && r.ok) {
-    pushLog('✅ 已送达(私密)', card, { channel: '飞书·私密', note: '源码包链接仅本人可见：' + feishuSecMask() });
-    return { ok: true, sent: true, url: srcPkgUrl(token) };
+  const originalDigest=crypto.createHash('sha256').update(buf).digest('hex');
+  const notice=operationsNoticeGuard('source-package-ready',card,Date.now(),()=>{
+    if(typeof authorized!=='function'||authorized()!==true||_srcPkg!==v)return false;
+    const file=path.join(SRCPKG_DIR,fn),stat=fs.lstatSync(file);
+    return stat.isFile()&&!stat.isSymbolicLink()&&stat.size===v.size&&
+      crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')===originalDigest;
+  });
+  if(notice.beforeSend().ok!==true)return {ok:true,sent:false,url:srcPkgUrl(token),
+    note:'原普通系统通知已按当前设置、权限或原文件状态暂停，源码包仍可在面板查看'};
+
+  // Reuse the original atomic governance writer. Its confirmed daily slot
+  // survives a restart even when the request was in flight or its log was
+  // trimmed. Unknown outcomes keep it; a display log is not a write receipt.
+  const reservationDay=todayStr();
+  if(!verifyPushGovStorage()||!modDayTake('srcpkg'))return {ok:true,sent:false,url:srcPkgUrl(token),
+    note:'源码包本日发送记录不可核实或已有预留，未重复外发'};
+  const reservationCurrent=()=>todayStr()===reservationDay&&_modDay.day===reservationDay&&
+    _modDay.n.srcpkg===1&&verifyPushGovStorage()&&
+    _pushGovPersistence.document?.modDay?.day===reservationDay&&_pushGovPersistence.document.modDay.n.srcpkg===1;
+  if(!reservationCurrent())return {ok:true,sent:false,url:srcPkgUrl(token),
+    note:'源码包发送预留未取得持久保存确认，未外发'};
+  let r;
+  try{r=await feishuProbe(feishuSecId(),feishuChannel('private').secret,notice.text,undefined,
+    ()=>notice.beforeSend().ok===true&&reservationCurrent());}
+  catch{r={ok:false,status:'unknown'};}
+  if(r?.ok===true&&r.status==='accepted'){
+    pushLog('✅ 网关已受理(私密)',card,{channel:'飞书·私密',detail:'accepted',receiverConfirmed:false,
+      note:'源码包已获网关受理回执，手机实际接收尚未确认：'+feishuSecMask()});
+    return {ok:true,sent:true,url:srcPkgUrl(token),gatewayStatus:'accepted',receiverConfirmed:false};
   }
-  pushLog('❌ 源码包发送失败', card, { channel: '飞书·私密', error: (r && r.msg) || '' });
-  return { ok: true, sent: false, url: srcPkgUrl(token), error: '私密机器人发送失败：' + ((r && r.msg) || '未知') };
+  if(r?.ok===false&&r.status==='rejected'){
+    if(reservationDay===todayStr()&&_modDay.day===reservationDay)modDayRelease('srcpkg');
+    pushLog('❌ 源码包发送失败',card,{channel:'飞书·私密',detail:'rejected',receiverConfirmed:false,
+      error:'网关明确拒绝或发送前审核未通过'});
+    return {ok:true,sent:false,url:srcPkgUrl(token),gatewayStatus:'rejected',receiverConfirmed:false,
+      error:'网关明确拒绝或发送前审核未通过，请查看原通道和权限状态'};
+  }
+  pushLog('⚠️ 送达结果未知·源码包(私密)',card,{channel:'飞书·私密',detail:'unknown',receiverConfirmed:false,
+    note:'未取得有效网关回执；保留本日预留，不自动重发，请核对飞书实际消息'});
+  return {ok:true,sent:false,url:srcPkgUrl(token),gatewayStatus:'unknown',receiverConfirmed:false,
+    note:'发送结果未知，保留本日预留且不自动重发；请核对飞书实际消息'};
 }
 // ── 设备令牌「世代号」：口令每重设一次 +1，所有旧令牌立即失效 ────────────────
 // ⚠️ 为什么必须有这个：自证令牌只校验 HMAC 签名（密钥是 machineKey，不随口令变化）。
@@ -21005,6 +22222,12 @@ function otpPurpose(input) {
 }
 function sensitiveOtpScope(req, purpose, binding = '', res = null) {
   if (!otpPurpose(purpose) || !feishuSecReady() || S.config?.pushRole === 'replica' || isReplica()) return null;
+  let authorityEpoch;
+  try {
+    userConfigStore.verify();
+    authorityEpoch = require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion();
+    if (!Number.isSafeInteger(authorityEpoch) || authorityEpoch < 0) return null;
+  } catch { return null; }
   if (purpose === 'new-device' && (typeof binding !== 'string' || !binding || binding.length > 40)) return null;
   const ip = clientIp(req);
   const token = req.__tok || '';
@@ -21023,7 +22246,7 @@ function sensitiveOtpScope(req, purpose, binding = '', res = null) {
   if (!client) return null;
   const channel = feishuChannel('private');
   const account = privateOtp.hash(accessSecret?.hash, accessSecret?.gen, accessSecret?.view?.hash,
-    phoneStore()?.hash, channel.id, channel.secret, channel.revision);
+    phoneStore()?.hash, channel.id, channel.secret, channel.revision, authorityEpoch);
   return { account, purpose, ip, client: privateOtp.hash(client), binding: purpose === 'new-device' ? binding : '' };
 }
 function checkSensitiveOtp(req, body, purpose, binding = '') {
@@ -21099,7 +22322,19 @@ setInterval(() => {
   for (const t of _passwordOnlyEditSessions.keys()) if (!_tokens.has(t)) _passwordOnlyEditSessions.delete(t);
 }, 10 * 60 * 1000).unref();
 
-function pushVerifyCode(code, minutes, onDelivery, purposeLabel = '找回密码') {
+let _feishuSecurityQueue=null;
+function feishuSecurityQueue() {
+  return _feishuSecurityQueue??=require('./src/server/feishu-security-queue').createFeishuSecurityQueue({
+    channel:()=>feishuChannel('private'),
+    authority:()=>{
+      const current=feishuProbeAuthority();
+      return current?{primary:true,epoch:current.epoch,revision:current.revision}:{primary:false};
+    },
+    transportScheduler:feishuTransportScheduler,
+    send:(id,secret,text)=>feishuProbeSend(id,secret,text)
+  });
+}
+function pushVerifyCode(code, minutes, onDelivery, purposeLabel = '找回密码', dispatchGuard) {
   // OTP must never be routed to the public bot, even on delivery failure.
   if (S.config?.pushRole === 'replica' || isReplica()) {
     pushLog('副本拦截(验证码不外发)', '[验证码已隐藏]', { note: '副本禁止真实推送' });
@@ -21113,18 +22348,13 @@ function pushVerifyCode(code, minutes, onDelivery, purposeLabel = '找回密码'
   }
   const tail = (phoneStore() && phoneStore().masked) || '';
   const secText = `🔐 绯曜身份验证 · ${purposeLabel}\n账户找回标识：${tail || '未绑定'}\n本次验证码：${code}\n有效期 ${minutes} 分钟，仅可使用一次。`;
-  feishuProbe(feishuSecId(), feishuChannel('private').secret, secText)
-    .then(r => {
-      const status = r?.ok && r.status === 'accepted' ? 'accepted' : r?.status === 'rejected' ? 'failed' : 'unknown';
-      if (typeof onDelivery === 'function') onDelivery(status);
-      const note = status === 'accepted' ? '网关已受理，设备送达待确认' : status === 'failed' ? '网关已拒绝' : '网关状态未知';
-      pushLog('验证码(私密飞书)', '[验证码已隐藏]', { channel: '飞书·私密', note });
-    })
-    .catch(() => {
-      if (typeof onDelivery === 'function') onDelivery('unknown');
-      pushLog('🔒 验证码送达未知', '[验证码已隐藏]', { channel: '飞书·私密', note: '异常未退回公共群' });
-    });
-  return true;
+  return feishuSecurityQueue().send({text:secText,expiresAt:dispatchGuard?.expiresAt,isCurrent:dispatchGuard?.isCurrent},state => {
+    const status=['accepted','failed','blocked','unknown'].includes(state)?state:'unknown';
+    if (typeof onDelivery === 'function') onDelivery(status);
+    const note = status === 'accepted' ? '网关已受理，设备送达待确认' :
+      status === 'failed' ? '私密发送失败' : status === 'blocked' ? '请求、时效或私密通道已失效，未发送' : '网关状态未知';
+    pushLog('验证码(私密飞书)', '[验证码已隐藏]', { channel: '飞书·私密', note });
+  });
 }
 
 // 开发者口令的变更通知只报结果，不报明文；沿用专用私密机器人。
@@ -21302,12 +22532,25 @@ async function handleFeishuSettings(req, res, input) {
     if (req.method !== 'POST') return reply(405, {ok:false,error:'请求方法不支持'});
     const result = await feishuSettings.change(input, {
       authorized, binding, config:S.config, env:process.env, revision:() => userConfigStore.verify(),
+      readPrincipal:()=>readPrincipalIdentity(accessSecret,{now:Date.now()}),
+      confirmPrincipal({verifiedAt}) {
+        // Called only after the original staged candidate code is verified.
+        // Login, settings reads and gateway acceptance never enroll an owner.
+        const verifiedAccess=accessSecret;
+        const prepared=preparePrincipalIdentity(verifiedAccess,{verifiedAction:'private-channel-confirm',verifiedAt,
+          verify:()=>input?.action==='confirm'&&verifiedAt<=Date.now()&&authorized()&&accessSecret===verifiedAccess});
+        if(prepared.created){
+          accessSecret={...verifiedAccess,identity:prepared.identity};
+          if(!saveAccessOrRestore(verifiedAccess))throw feishuSettings.fault(503,'ACCESS_PERSIST_FAILED','账户身份未能保存。');
+        }
+        return prepared.identity;
+      },
       commit(patch, options) {
         const result = commitUserConfig(patch, options);
         recoveryCommitted = true;
         return result;
       },
-      probe:feishuProbe, invalidateOtp:invalidateSensitiveOtp,
+      probe:(id,secret,text)=>feishuProbe(id,secret,text,undefined,authorized), invalidateOtp:invalidateSensitiveOtp,
       verifyIdentity(requiresOtp) {
         if (authThrottle(req, path)) throw feishuSettings.fault(429,'RATE_LIMIT','尝试次数过多，请稍后重试。');
         if (typeof input.oldPassword !== 'string' || !pwdOk(input.oldPassword,'edit')) {
@@ -21482,10 +22725,16 @@ function handle(req, res, u, body) {
     const txt = `═══ 🔔 推送通道自检 ═══\n时间: ${t}\n体检通道: ${_ch}\n看到本条说明飞书通道正常；面板同时弹出实时通知并立即刷新，说明实时通道也正常。`;
     // 文案必须显式传进去：否则发出去的是 probe 的默认文案，而流水里记的是下面这段，
     // 两边对不上，回头翻流水排障会以为"发的是这条"。
-    feishuProbe(_pid, _psec, txt).then(r => {
-      pushLog(r.ok ? '网关已受理(私密)' : '❌ 发送失败', txt, { channel: _ch, detail:r.status || 'unknown' });
-      try { sseSendEdit('alert', { time:t, preview:'私密通道自检 · '+(r.ok?'网关已受理':'未获受理回执') }); } catch (e) {}
-      json(res, { ok:!!r.ok, time:t, detail:r.msg, gatewayStatus:r.status || 'unknown', mask:masked, channel:_ch, tip:r.ok?'':feishuErrTip(r.msg) });
+    feishuProbe(_pid, _psec, txt, undefined, ()=>isEditorReq(req,selTok)&&
+      feishuSecId()===_pid&&feishuChannel('private').secret===_psec).then(r => {
+      r = r || {};
+      const gatewayStatus=r.status==='accepted'&&r.ok===true?'accepted':r.status==='rejected'&&r.ok===false?'rejected':'unknown';
+      // Keep uncertain attempts in the original durable unknown-send evidence;
+      // a missing response is not a rejection or permission to repeat the test.
+      pushLog(gatewayStatus==='accepted' ? '✅ 网关已受理(私密)' : gatewayStatus==='rejected' ? '❌ 发送失败·网关拒绝·未发送(私密)' : '⚠️ 送达结果未知(私密)', txt, { channel: _ch, detail:gatewayStatus });
+      try { sseSendEdit('alert', { time:t, preview:'私密通道自检 · '+(gatewayStatus==='accepted'?'网关已受理 · 接收端未确认':gatewayStatus==='rejected'?'网关拒绝 · 未发送':'发送结果未知 · 请先核对飞书，勿重复发送') }); } catch (e) {}
+      json(res, { ok:!!r.ok&&gatewayStatus==='accepted', time:t, detail:r.msg, gatewayStatus, mask:masked, channel:_ch,
+        tip:gatewayStatus==='accepted'?'':gatewayStatus==='unknown'?'未取得有效回执，暂不自动重推。请先核对飞书消息和网络状态。':feishuErrTip(r.msg) });
     });
     return;
   }
@@ -21510,7 +22759,8 @@ function handle(req, res, u, body) {
     if (!id || id === feishuSettings.hookId(feishuChannel('private').webhook)) return json(res, {ok:false,error:'公共通道需要独立、有效的飞书机器人地址'});
     const isNew = id !== current.id;
     const sec = typeof b.secret === 'string' ? b.secret.trim() : isNew ? '' : current.secret;
-    feishuProbe(id, sec, (isNew ? '🔧 新通道体检：收到这条说明待换的新地址有效。' : '🔧 通道体检：收到这条说明当前生效的机器人正常。')).then(r => json(res, {
+    feishuProbe(id, sec, (isNew ? '🔧 新通道体检：收到这条说明待换的新地址有效。' : '🔧 通道体检：收到这条说明当前生效的机器人正常。'),
+      undefined, ()=>isEditorReq(req,pTok)).then(r => json(res, {
       ok: !!r.ok, mask: maskHook(addr), detail: r.msg, tip: r.ok ? '' : feishuErrTip(r.msg),
       desc: (r.ok ? '✅ ' : '❌ ') + (isNew ? '待换的新地址' : '当前生效的地址') + ' ' + maskHook(addr) + (r.ok ? ' 推通了' : ' 没推通')
     }));
@@ -21540,8 +22790,21 @@ function handle(req, res, u, body) {
     if (!nTok) nTok = (u.searchParams && u.searchParams.get('token')) || '';
     if (!requireEditor(res, nTok, req)) return;
     if (!text.trim()) return json(res, { ok: false, error: 'text 不能为空' });
-    pushAll(`═══ ${title} ═══\n${text}`, nForce, { manual: true, private: nPriv });
-    return json(res, { ok: true, time: new Date().toLocaleString('zh-CN'), len: text.length, private: nPriv, force: nForce });
+    // The editor explicitly approves this original note, not an automatic
+    // assistant classification. Overall pause and the original quiet gate
+    // remain effective; session expiry must also be checked after queue waits.
+    const notice=require('./src/server/manual-note-request').createManualNoteRequest({
+      createdAt:Date.now(),clock:()=>Date.now(),authorized:()=>isEditorReq(req,nTok),
+      readConfiguration:researchNoticeConfiguration,privateReady:privReady,
+      readAuthority:()=>{const authority=feishuProbeAuthority();return authority&&{...authority,channel:feishuChannel('private')};},
+      isUnknown:sendResultUnknown,record:receipt=>pushLog('手动通知回执','[用户主动提交通知]',{
+        note:{queued:'本条已排队，网关尚未确认。',accepted:'网关已受理，手机实际接收待确认。',
+          rejected:'网关明确拒绝，本条未获受理。',unknown:'本条结果待核对，请勿重复发送。',blocked:'本条已阻断，未发送。'}[receipt.status],
+        extra:{manualNote:receipt}})});
+    const admitted=notice.beforeSend().ok===true&&
+      pushAll(`═══ ${title} ═══\n${text}`, nForce, { manual: true, private: nPriv,
+        beforeSend:notice.beforeSend,onReceipt:notice.onReceipt });
+    return json(res, {...notice.admit(admitted),time:new Date().toLocaleString('zh-CN'),len:text.length,force:nForce});
   }
   // ── 发布看板移动端 API（2026-10-27 新增；2026-10-28 改手机指令/本地执行架构）──
   // ⛔ 架构背景：发布执行必须在本机（git/python/发布工具链都在 Windows 本地），
@@ -21765,7 +23028,9 @@ function handle(req, res, u, body) {
       const arc = `假期累计归档: 利空${f('bad').length}/利好${f('good').length}/中性${f('neutral').length}`;
       const span = holidaySpanUpToToday();
       const dates = span.length ? span : [fmtD(new Date())];
-      pushWecom(buildNewsDigest(dates, '假期要闻全景 · 开盘前必读', 8, { bad: f('bad'), good: f('good'), neutral: f('neutral'), arcLabel: arc }), true);
+      if(pushNewsDigest(dates, '假期要闻全景 · 开盘前必读', 8,
+        { bad: f('bad'), good: f('good'), neutral: f('neutral'), arcLabel: arc }, true)===false)
+        return json(res,{ok:false,error:'新闻摘要当前订阅或原证据未通过，未进入发送'});
       // ⛔ 2026-10-06 补：手动补发同样是"今天已经发过"，必须打上闭锁 ——
       //    否则当晚 21:00 的自动假期全景还会再发一份（一年只有几次的汇总，重复一次很扎眼）。
       holidaySentDate = todayStr();
@@ -21804,7 +23069,8 @@ function handle(req, res, u, body) {
     const label = isSun ? wkLabel : (digestFallback ? '昨日新闻汇总（补发）' : '每日新闻汇总');
     const n = (S.news.badAll.length || 0) + (S.news.goodAll.length || 0) + (S.news.neutralAll.length || 0);
     if (!n) return json(res, { ok: false, error: '当前新闻归档为空，没有可汇总的内容' });
-    pushWecom(buildNewsDigest(dates, label, isSun ? 6 : 5), true);
+    if(pushNewsDigest(dates, label, isSun ? 6 : 5, undefined, true)===false)
+      return json(res,{ok:false,error:'新闻摘要当前订阅或原证据未通过，未进入发送'});
     // 手动补发也算「今天已送达」：否则凌晨手动补的那份，当晚 21:00 自动任务还会再发一份一模一样的
     // ⛔ 2026-10-06 补：周日这一半以前漏了 —— `if (!isSun)` 只在【工作日】置位，
     //    周日手动补的周末汇总**什么闭锁都不打**（weekendSentDate 那时还在 init() 里，接口够不着）
@@ -22489,7 +23755,8 @@ function handle(req, res, u, body) {
         //    「算失败」与「算成功」必须分开：算失败绝不用旧内容顶包（宁缺毋滥 / 判不出不硬判）。
         let _crErr = '';
         try { await computeReview(); } catch (e) { _crErr = (e && e.message) || String(e); console.error('[复盘] computeReview 失败:', e && e.message); }
-        const msg = buildReviewMessage();
+        const reviewReport = buildReviewMessage({withSource:true});
+        const msg = reviewReport.text;
         if (!msg || !String(msg).trim()) throw new Error('复盘内容为空（可能未取到行情/K线）');
         // ⛔ 复盘模块修（2026-10-28）：原判据 reviewIsStale() =「date ≠ 今天」，把两种情况混为一谈：
         //    ①真未就绪（沿用旧档 held，数据没回来）②本轮刚算出来、但归属日是上一交易日
@@ -22532,8 +23799,14 @@ function handle(req, res, u, body) {
           //    ① 消息首行加「📌 补发 · 数据日 <date>」—— 不占今天自动复盘的流水名；
           //    ② 闭锁置【覆盖日】而非 todayStr()。
           //    覆盖日就是今天时（15:30 后补发）行为完全不变。
-          const _rdd = (typeof reviewDataDay === 'function') ? reviewDataDay() : todayStr();
-          pushWecom(_rdd === todayStr() ? msg : ('📌 补发 · 数据日 ' + _rdd + '\n' + msg), true, { private: true });  // go 轮 A12：手动复盘补发改私密
+          // Bind both the label and lock to the computed report's actual day.
+          // A morning recomputation may already contain today's pool even while
+          // reviewDataDay() still points at the previous completed session.
+          const _rdd = String(reviewReport.source.review.date);
+          if (pushReviewMessage({manual:true,report:reviewReport}) === false) {
+            remedyDone('reviewBoot', {ok:false,error:'原复盘发送条件未通过'}, 0);
+            return;
+          }
           // ⛔ 2026-10-06 修（本轮角度：同一件事的两个入口必须共用同一把锁）：
           //    手动补发以前**完全不碰** reviewSentDate，而那个闭锁又是 init() 里的局部变量，
           //    接口想碰都碰不到。后果：用户在 16:00 手动补了一份复盘，15:30 起的那个自动
@@ -22547,8 +23820,11 @@ function handle(req, res, u, body) {
       } catch (e) {
         const em = (e && e.message) || String(e);
         console.error('[复盘] 补发失败:', em);
+        const previousFailure=PUSH_LOG[0];
         pushLog('❌ 复盘生成失败', RVT, { error: em });
-        if (!sDry) pushWecom('⚠️ 每日复盘生成失败（不会静默跳过，便于你及时发现）\n原因：' + em + '\n可稍后在面板点「📋 推送流水」查看，或重试一次补发。', true);
+        if(!sDry&&PUSH_LOG[0]!==previousFailure)pushOriginalFailureNotice('manual-review-failure',
+          '⚠️ 每日复盘生成失败\n本次计算未完成，请到面板「推送流水」核对原失败记录和数据状态。',
+          PUSH_LOG[0],()=>isEditorReq(req,sTok));
         // ⛔ dy 轮：失败也要登记 remedy，让台账知道「这次机会用完了」
         remedyDone('reviewBoot', { ok: false, error: em }, 0);
       }
@@ -22592,8 +23868,11 @@ function handle(req, res, u, body) {
       } catch (e) {
         const em2 = (e && e.message) || String(e);
         console.error('[竞价强势票] 生成失败:', em2);
+        const previousFailure=PUSH_LOG[0];
         pushLog('❌ 竞价强势票生成失败', AST, { error: em2 });
-        pushWecom('⚠️ 竞价强势票推送失败（不会静默跳过）\n原因：' + em2, true);
+        if(PUSH_LOG[0]!==previousFailure)pushOriginalFailureNotice('manual-auction-failure',
+          '⚠️ 竞价强势票生成失败\n本次计算未完成，请到面板「推送流水」核对原失败记录和竞价快照。',
+          PUSH_LOG[0],()=>isEditorReq(req,aTok));
       }
     })();
     return;
@@ -22771,8 +24050,13 @@ function handle(req, res, u, body) {
     if (hasDev()) return json(res, { ok: false, error: '密码已设置，请走解锁流程' });
     const salt = crypto.randomBytes(16).toString('hex');
     const previousAccessSecret = accessSecret;
+    let identity;
+    try {
+      identity=preparePrincipalIdentity(accessSecret,{verifiedAction:'initial-setup',verifiedAt:Date.now(),
+        verify:()=>accessSecret===previousAccessSecret&&!hasDev()&&initialSetupAuthorized(req,JSON.parse(body||'{}'))}).identity;
+    } catch { return json(res,{ok:false,code:'ASSISTANT_IDENTITY_UNAVAILABLE',error:'账户身份记录未能核验，本次设置未保存。'}); }
     const keepPhone = (accessSecret && accessSecret.phone) || null;
-    accessSecret = { ...previousAccessSecret, salt, hash: hashPwd(pwd, salt), setAt: new Date().toISOString(), devices: previousAccessSecret?.devices || {}, view: (accessSecret && accessSecret.view) || null, phone: keepPhone, machineKey: (accessSecret && accessSecret.machineKey) || _runtimeMK || undefined, gen: Number((accessSecret && accessSecret.gen) || 0) };
+    accessSecret = { ...previousAccessSecret, identity, salt, hash: hashPwd(pwd, salt), setAt: new Date().toISOString(), devices: previousAccessSecret?.devices || {}, view: (accessSecret && accessSecret.view) || null, phone: keepPhone, machineKey: (accessSecret && accessSecret.machineKey) || _runtimeMK || undefined, gen: Number((accessSecret && accessSecret.gen) || 0) };
     if (!accessSecret.view) delete accessSecret.view;
     if (!accessSecret.phone) delete accessSecret.phone;
     if (!saveAccess()) {
@@ -22887,9 +24171,17 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     }
     const salt = crypto.randomBytes(16).toString('hex');
     const previousAccessSecret = structuredClone(accessSecret);
+    const verifiedAccess=accessSecret;
+    let identity;
+    try {
+      // confirmAccountSetting has already checked this request's original
+      // password, editor and private OTP. No await or second OTP consumption.
+      identity=preparePrincipalIdentity(accessSecret,{verifiedAction:'change-password',verifiedAt:Date.now(),
+        verify:()=>accessSecret===verifiedAccess}).identity;
+    } catch { return json(res,{ok:false,code:'ASSISTANT_IDENTITY_UNAVAILABLE',error:'账户身份记录未能核验，本次修改未保存。'}); }
     // Changing the editor password must retain recovery, revocation and viewer
     // policy fields. Only the editor credential and device generation change.
-    accessSecret = { ...previousAccessSecret, salt, hash: hashPwd(npwd, salt), setAt: new Date().toISOString(), devices: {}, view: (accessSecret && accessSecret.view) || null, machineKey: (accessSecret && accessSecret.machineKey) || _runtimeMK || undefined, gen: _devGenBump('edit') };
+    accessSecret = { ...previousAccessSecret, identity, salt, hash: hashPwd(npwd, salt), setAt: new Date().toISOString(), devices: {}, view: (accessSecret && accessSecret.view) || null, machineKey: (accessSecret && accessSecret.machineKey) || _runtimeMK || undefined, gen: _devGenBump('edit') };
     if (!accessSecret.view) delete accessSecret.view;
 
     //    这一步没落盘的话，重启后旧密码与旧令牌一并复活 —— 用户以为已经改掉，实际没有。
@@ -22928,12 +24220,57 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     const bag = _vpBag();
     return Object.prototype.hasOwnProperty.call(bag, req2) ? bag[req2] : null;
   }
+  function _vpLive(it, now = Date.now()) {
+    return !!it && typeof it === 'object' && !Array.isArray(it) &&
+      Number.isSafeInteger(it.ts) && it.ts > 0 && Number.isSafeInteger(now) &&
+      now >= it.ts && now - it.ts < 24 * 3600 * 1000;
+  }
+  // Native device notices retain their original security authority. Only the
+  // same live request/grant may leave the existing private queue; investment
+  // preferences cannot authorize or suppress these security events.
+  function _viewNoticeGuard(id, record, deviceToken = '') {
+    const view = viewStore(), createdAt = Date.now(), requestAt = record?.ts;
+    const accountHash = accessSecret?.hash, accountGen = _devGen('edit'), viewGen = _devGen('view');
+    const key = deviceToken ? devDigest(deviceToken) : null;
+    const device = key && view?.devices?.[key];
+    let lastAt = createdAt, blocked = false;
+    return () => {
+      const deny = () => { blocked = true; return {ok:false,why:'原设备申请或授权已失效，安全通知未发送'}; };
+      if (blocked) return deny();
+      try {
+        const now = Date.now(), currentView = viewStore();
+        if (!Number.isSafeInteger(now) || now < lastAt || !Number.isSafeInteger(createdAt) ||
+            currentView !== view || accessSecret?.hash !== accountHash ||
+            _devGen('edit') !== accountGen || _devGen('view') !== viewGen) return deny();
+        lastAt = now;
+        const current = currentView?.pending && Object.hasOwn(currentView.pending, id) ? currentView.pending[id] : null;
+        if (!deviceToken) {
+          // A repeated password submission may refresh pending.ts; it cannot
+          // renew the original notification's captured request deadline.
+          if (current !== record || record.state !== 'pending' || !_vpLive(record, now) ||
+              !Number.isSafeInteger(requestAt) || now < requestAt || now - requestAt >= 24 * 3600 * 1000) return deny();
+        } else if (record.state !== 'allowed' || current && current !== record ||
+            !device || currentView.devices?.[key] !== device || device.role !== 'view' ||
+            verifyDeviceToken(deviceToken) !== 'view' || isRevoked(deviceToken) ||
+            !Number.isSafeInteger(device.ts) || device.ts <= 0 || now < device.ts ||
+            viewIdleKeys({[key]:device}, now, viewIdleMs()).length) return deny();
+        // Successful one-time token pickup removes pending, but the original
+        // approved device remains the authority for its result notification.
+        return {ok:true};
+      } catch { return deny(); }
+    };
+  }
   function _vpSweep() {                       // 24 小时前的申请自动作废，防无界增长
     try {
       const bag = _vpBag(), cut = Date.now() - 24 * 3600 * 1000;
-      let n = 0;
-      for (const k of Object.keys(bag)) if (!bag[k] || bag[k].ts < cut) { delete bag[k]; n++; }
-      if (n) saveAccess();
+      const removed = new Map();
+      for (const k of Object.keys(bag)) if (!bag[k] || !Number.isSafeInteger(bag[k].ts) || bag[k].ts <= cut) {
+        removed.set(k, bag[k]); delete bag[k];
+      }
+      if (removed.size && !saveAccess()) {
+        for (const [key, value] of removed) Object.defineProperty(bag, key, {value,enumerable:true,writable:true,configurable:true});
+        throw Error('过期申请清理未能保存，已保留原记录');
+      }
     } catch (e) {
       // ⛔ 2026-10-06 修：过期申请清理后要落盘，写失败被静默吞掉 → 24 小时作废
       //    只在内存里生效，重启后过期申请又回来了，而台账看起来一切正常。
@@ -23002,7 +24339,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     }
     if (_isNew) {                                  // 只有真正的新申请才通知，重复提交不骚扰
       try {
-        pushAll(`🔐 只读设备申请访问\n设备：${_nm || '未命名'}\nIP：${ip || '-'}\n时间：${new Date().toLocaleString('zh-CN')}\n请到电脑端面板「待确认只读设备」里放行。`, true, { private: true });
+        pushAll(`🔐 只读设备申请访问\n设备：${_nm || '未命名'}\nIP：${ip || '-'}\n时间：${new Date().toLocaleString('zh-CN')}\n请到电脑端面板「待确认只读设备」里放行。`, true,
+          {private:true,beforeSend:_viewNoticeGuard(rid,bag[rid])});
       } catch {}
     }
     json(res, { ok: true, role: 'view', pending: true, req: rid, note: '口令正确，已通知开发者；等待确认后会自动进入，无需重复输入。' });
@@ -23013,9 +24351,14 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     const id = (u.searchParams && u.searchParams.get('req')) || '';
     // ⛔ 同 pending-approve：req 来自查询串，完全外部可控，必须只认自有属性
     const bag = _vpBag(), it = _vpGet(id);
-    if (!it) return json(res, { ok: false, state: 'gone', error: '申请已失效，请重新输入口令' });
+    if (!_vpLive(it)) return json(res, { ok: false, state: 'gone', error: '申请已失效，请重新输入口令' });
     if (it.state === 'allowed') {
       const tok = it.token;
+      const key = typeof tok === 'string' && devDigest(tok), device = key && viewStore()?.devices?.[key], now = Date.now();
+      if (!device || device.role !== 'view' || verifyDeviceToken(tok) !== 'view' || isRevoked(tok) ||
+          !Number.isSafeInteger(device.ts) || device.ts <= 0 || now < device.ts ||
+          viewIdleKeys({[key]:device}, now, viewIdleMs()).length)
+        return json(res, {ok:false,state:'gone',error:'原设备授权已失效，请重新申请'});
       delete bag[id];                          // 一次性取走：reqId 泄漏也不会被复用
       // ⛔ 2026-10-06 补（本轮角度：错误分支里的资源与状态回滚）：
       //    没写进磁盘就把刚删掉的那条**原样还回内存**，否则磁盘上这条仍是 allowed 且带着同一枚令牌 ——
@@ -23028,6 +24371,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       return json(res, { ok: true, state: 'allowed', token: tok, role: 'view' });
     }
     if (it.state === 'denied') return json(res, { ok: false, state: 'denied', error: '开发者拒绝了该设备的访问申请' });
+    if (it.state !== 'pending') return json(res, {ok:false,state:'gone',error:'原申请已被替换或失效，请重新申请'});
     return json(res, { ok: true, state: 'pending' });
   }
   if (p === '/api/lock/pending-list' && req.method === 'POST') {
@@ -23054,7 +24398,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     let b = {}; try { b = JSON.parse(body || '{}'); } catch {}
     if (!requireEditor(res, b.token, req)) return;
     const bag = _vpBag(), it = _vpGet(b.req);
-    if (!it) return json(res, { ok: false, error: '申请不存在或已处理' });
+    if (!_vpLive(it) || it.state !== 'pending') return json(res, { ok: false, error: '申请不存在、已处理或已过期' });
     if (b.allow === false) {
       const _pv = it.state, _pd = it.doneAt;
       it.state = 'denied'; it.doneAt = new Date().toLocaleString('zh-CN');
@@ -23084,7 +24428,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       it.state = _pv2.state; it.token = _pv2.token; it.doneAt = _pv2.doneAt;
       return json(res, { ok: false, error: '放行没能写入 access.json（这台设备实际上未被授权），请重试一次；若反复失败多为磁盘只读或空间不足。' });
     }
-    try { pushAll(`🔐 只读设备已放行\n设备：${it.name || '未命名'}\nIP：${it.ip || '-'}\n时间：${new Date().toLocaleString('zh-CN')}`, true, { private: true }); } catch {}
+    try { pushAll(`🔐 只读设备已放行\n设备：${it.name || '未命名'}\nIP：${it.ip || '-'}\n时间：${new Date().toLocaleString('zh-CN')}`, true,
+      {private:true,beforeSend:_viewNoticeGuard(b.req,it,dt)}); } catch {}
     return json(res, { ok: true, state: 'allowed', name: it.name });
   }
 
@@ -23109,8 +24454,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       return json(res, { ok: false, error: '请核对已绑定的找回标识' });
     }
     if (purpose === 'new-device') {
-      const codeRecord = typeof b.authCode === 'string' && /^\d{6}$/.test(b.authCode) && AUTH_CODES.get(b.authCode);
-      const issuedCode = codeRecord && codeRecord.exp > Date.now();
+      const issuedCode = currentAuthCode(b.authCode);
       const passwordMatches = typeof b.password === 'string' && b.password && (pwdOk(b.password, 'edit') || pwdOk(b.password, 'view'));
       if (!issuedCode && !passwordMatches && !(ph && phoneOk(ph))) {
         return json(res, { ok: false, error: '请先确认原密码、有效设备授权码或已绑定的找回标识' });
@@ -23181,8 +24525,19 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     //    名单一丢，被撤销过的旧令牌下次访问就会把自己"复活"回设备台账。
     const keepRevoked = (accessSecret && accessSecret.revoked) || null;
     const previousAccessSecret = structuredClone(accessSecret);
+    const verifiedAccess=accessSecret;
+    let identity;
+    try {
+      // The original reset grant/recovery reservation was verified above.
+      // Keep its no-await, save-before-consume contract and the same writer.
+      identity=preparePrincipalIdentity(accessSecret,{verifiedAction:'reset-password',verifiedAt:Date.now(),
+        verify:()=>accessSecret===verifiedAccess}).identity;
+    } catch {
+      try { recoveryReservation?.release(); } catch {}
+      return json(res,{ok:false,code:'ASSISTANT_IDENTITY_UNAVAILABLE',error:'账户身份记录未能核验，本次重置未保存。'});
+    }
     accessSecret = {
-      ...previousAccessSecret, salt, hash: hashPwd(npwd, salt), setAt: new Date().toISOString(),
+      ...previousAccessSecret, identity, salt, hash: hashPwd(npwd, salt), setAt: new Date().toISOString(),
       devices: kick ? {} : keepDevices,
       view: viewBefore || null, phone: oldPhone, revoked: keepRevoked || undefined,
       machineKey: (accessSecret && accessSecret.machineKey) || _runtimeMK || undefined,
@@ -23381,48 +24736,70 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     return json(res, { ok: true, removed, note: removed ? `已合并/清理 ${removed} 条重复或 ${days} 天未露面的记录` : '没有需要清理的记录' });
   }
     // ---------------- 6 位授权码登录：给"粘贴不了密码"的设备一条不用粘贴的路 ----------------
-  // 已登录的手机/电脑生成一个 6 位数字码，另一台设备手打这 6 位数就能授权登录（10 分钟内有效）
+  // 已登录的手机/电脑生成一个 6 位数字码，另一台设备手打这 6 位数就能授权登录（5 分钟内有效）
   // 生成授权码（需开发者权限）
   if (p === '/api/auth/code' && req.method === 'POST') {
     let tok = '', role = 'edit';
     try { const b = JSON.parse(body || '{}'); tok = b.token || ''; role = b.role === 'view' ? 'view' : 'edit'; } catch {}
     if (!requireEditor(res, tok, req)) return;
+    res.setHeader('Cache-Control', 'no-store');
+    if (S.config?.pushRole === 'replica' || isReplica())
+      return json(res, { ok: false, error: '请在正式主实例生成设备授权码' });
     _sweepCodes();
-    const code = _genCode();
-    AUTH_CODES.set(code, { role, exp: Date.now() + 10 * 60 * 1000, by: clientIp(req), name: '授权码登录' });
+    let code, account, authorityEpoch;
+    try {
+      code = _genCode(); account = authCodeAccountBinding();
+      authorityEpoch = require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion();
+    } catch {}
+    if (!code || !account || !Number.isSafeInteger(authorityEpoch))
+      return json(res, { ok: false, error: '当前无法安全生成授权码，请稍后重试' });
+    const issuedAt = Date.now(), expiresAt = issuedAt + 5 * 60 * 1000;
+    const grant = { role, issuedAt, exp: expiresAt, purpose:'new-device', by: clientIp(req), name: '授权码登录' };
+    grant.isCurrent = () => AUTH_CODES.get(code) === grant && grant.issuedAt === issuedAt &&
+      grant.exp === expiresAt && grant.role === role && grant.purpose === 'new-device' &&
+      Date.now() >= issuedAt && Date.now() < expiresAt && S.config?.pushRole !== 'replica' && !isReplica() &&
+      require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion() === authorityEpoch &&
+      authCodeAccountBinding() === account && isEditorReq(req, tok);
+    AUTH_CODES.set(code, grant);
     // 同时推到手机：人在电脑前操作时，手机上也能直接看到这 6 位数
     try {
-      // ⛔ 必须带 { private: true }：这 6 位数能在 10 分钟内直接兑换登录令牌，
-      //    缺这个标志就会发到【群里那个共享机器人】—— 任何看到码的人都能登录。
-      //    同类的验证码/密码重置/设备放行全都带了这个标志，唯独这条漏了。
-      pushAll(`🔢 登录授权码：${code}\n10 分钟内有效，在另一台设备的登录框输入这 6 位数字即可授权登录（用后即焚）。`, true, { private: true });
+      // Use the original private security lane, not ordinary message quotas or
+      // their outstanding network response. Delivery and redemption share this
+      // exact request's original five-minute deadline and account/issuer binding.
+      pushVerifyCode(code, 5, undefined, '授权码登录', {
+        expiresAt,
+        isCurrent: () => currentAuthCode(code) === grant
+      });
     } catch {}
-    return json(res, { ok: true, code, role, expMin: 10 });
+    return json(res, { ok: true, code, role, expMin: 5 });
   }
   // 用授权码兑换设备令牌（无需任何密码，也不用粘贴）
   if (p === '/api/auth/redeem' && req.method === 'POST') {
     let code = '', name = '', fp = '';
     try {
       const b = JSON.parse(body || '{}');
-      code = String(b.code || '').replace(/\D/g, '').slice(0, 6);
+      code = typeof b.code === 'string' && /^\d{6}$/.test(b.code) ? b.code : '';
       name = (b.name || '').trim(); fp = String(b.fp || '').slice(0, 40);
     } catch {}
+    res.setHeader('Cache-Control', 'no-store');
     _sweepCodes();
     const _w3 = authThrottle(req, p);
     if (_w3) return json(res, { ok: false, error: `尝试次数过多，本 IP 已临时锁定，请 ${_w3} 秒后再试` });
-    const hit = AUTH_CODES.get(code);
+    const hit = currentAuthCode(code);
     // ⛔ 2026-10-06 修：原话只给了一条路「在已登录的设备上重新生成一个」——
     //    可如果这台正是唯一设备、而用户恰恰是登不上才用授权码，这条路就不存在，
     //    提示到此为止等于把人晾死。补上不依赖"已有登录设备"的自救通道（绑定手机号收验证码）。
-    if (!hit) { authFail(req, p); return json(res, { ok: false, error: '授权码不存在或已过期（10 分钟）；请在任意一台已登录的设备上重新生成一个，或用绑定的找回手机号收验证码自救（这条不依赖授权码）' }); }
+    if (!hit) { authFail(req, p); return json(res, { ok: false, error: '授权码不存在、已失效或已过期（5 分钟）；请在任意一台已登录的设备上重新生成一个，或用绑定的找回标识经私密飞书验证身份' }); }
     authOk(req, p);
     // ⛔ 2026-10-06 补（本轮角度：错误分支里的资源与状态回滚）：
     //    原来是「先烧码、后签发令牌」。签发这一步要写设备台账、要签名，
     //    一旦抛异常，码已经被删掉而令牌一个也没签出来 —— 用户手里那 6 位数当场作废，
     //    设备上什么都没拿到，接口连个回包都没有（异常直接冒到外层，表现为点了兑换页面卡住）。
-    //    而生成一次授权码要往手机推一条私密消息、有效期只有 10 分钟，白烧一次就得再来一轮。
+    //    而生成一次授权码要往手机推一条私密消息、有效期只有 5 分钟，白烧一次就得再来一轮。
     //    现在改成「先签发、确认真拿到了再烧码」：签发失败就把码原样还回去，可以立刻重试。
     if (!confirmDevice(req, res, body, hit.role, fp)) return;
+    if (currentAuthCode(code) !== hit)
+      return json(res, { ok: false, error: '本次设备确认期间授权码或签发身份已失效，请重新生成' });
     let _dt = '', _tk = '';
     try {
       _dt = issueDevice({ name: (name || '授权码登录').slice(0, 40), ip: clientIp(req), fp }, hit.role);
@@ -23455,6 +24832,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   }
   if(p==='/api/research/shortline'){
     const options={body,url:u,root:process.env.V6_SHORTLINE_DIR||path.join(__dirname,'data','shortline-research'),
+      readConfiguration:researchNoticeConfiguration,
       authenticate:(bearer,request)=>roleOf(bearer,clientIp(request)),isReplica:()=>!researchPrimary(),
       previousTradingDay:previousResearchDay,latestClosedDay:latestResearchClose,isOpenDay:day=>isTradeDay(new Date(day+'T12:00:00')),
       job:require('./src/server/research-workspace-job').runWorkspaceJob,
@@ -23473,6 +24851,68 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         signalRoot:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence')},
       job:require('./src/server/research-workspace-job').runWorkspaceJob});
   }
+  if(p==='/api/participation-lifecycle'){
+    const bearer=sessionHeaderToken(req),epoch=require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion();
+    const authorize=()=>roleOf(bearer,clientIp(req))==='edit'&&!isReplica()&&epoch===require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion();
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,()=>roleOf(bearer,clientIp(req))==='edit');
+    if(roleOf(bearer,clientIp(req))!=='edit')return reply(403,{ok:false,error:'参与计划与真实成交记录仅供已授权编辑者查看'});
+    if([...u.searchParams].length)return reply(400,{ok:false,error:'私有参与记录接口不接受查询参数'});
+    if(!['GET','POST'].includes(req.method))return reply(405,{ok:false,error:'仅允许GET或POST'});
+    if(req.method==='GET'&&body)return reply(400,{ok:false,error:'只读请求不接受数据'});
+    if(Buffer.byteLength(body||'','utf8')>64*1024)return reply(413,{ok:false,error:'参与记录超过64KiB'});
+    const runtime=participationLifecycleRuntime();
+    if(req.method==='GET')return runtime.read().then(result=>reply(200,{ok:true,result})).catch(()=>reply(503,{ok:false,error:'原成交或计划档案不可核验，原记录保留'}));
+    if(!authorize()||!sameOriginOk(req))return reply(403,{ok:false,error:'当前实例或编辑授权不允许修改'});
+    let input;try{input=JSON.parse(body||'');if(!input||Array.isArray(input)||typeof input!=='object')throw Error();}catch{return reply(400,{ok:false,error:'参与记录格式无效'});}
+    const keys={freeze:['action','candidateKey','requestId','expectedRevision','shares'],
+      revise:['action','candidateKey','planId','reason','requestId','expectedRevision'],
+      preferences:['action','positionId','muted','locked','requestId','expectedRevision'],
+      settings:['action','settings','reason','requestId','expectedRevision'],
+      'confirm-received':['action','deliveryId','receiptId','receivedAt','confirmed'],
+      'withdraw-plan':['action','candidateKey','reason','requestId','expectedRevision']};
+    if(!keys[input.action]||Object.keys(input).some(k=>!keys[input.action].includes(k)))return reply(422,{ok:false,error:'未知参与动作或字段'});
+    try{
+      if(input.action==='preferences'){const saved=runtime.setPreferences(input,authorize);return reply(200,{ok:true,result:{revision:saved.state.revision}});}
+      if(input.action==='settings'){const saved=runtime.setSettings(input,authorize);return reply(200,{ok:true,result:{revision:saved.state.revision,settings:saved.state.settings}});}
+      if(input.action==='confirm-received')return reply(200,{ok:true,result:runtime.confirmReceived(input,authorize)});
+      // Retry the exact original command, including its server-frozen version.
+      // Re-evaluating a candidate or stamping a new createdAt on retry must not
+      // create a different command after a successful but unacknowledged write.
+      if(['freeze','revise'].includes(input.action)){
+        const store=require('./src/core/research-workspace-store'),events=store.readEvents(manualResearchLedgerDir()),
+          prior=events.find(e=>e.requestId===input.requestId);
+        if(prior){
+          const plan=input.action==='freeze'?prior.data.snapshot?.participationPlan:prior.data.participationPlan,
+            revision=input.action==='revise'?plan?.revision:null,
+            expectedKey=plan&&store.digest([revision?.sourceCandidatePlanId||plan.planId,revision?.sourceCandidateVersion||plan.planVersion,plan.signalId,plan.dataAt]),
+            command=input.action==='freeze'?{action:'freeze-participation',requestId:input.requestId,expectedRevision:input.expectedRevision,
+              participationPlan:plan,...(input.shares!==undefined?{shares:input.shares}:{})}:
+              {action:'revise-plan',planId:input.planId,requestId:input.requestId,expectedRevision:input.expectedRevision,participationPlan:plan,reason:input.reason};
+          if(!plan||expectedKey!==input.candidateKey||store.digest(command)!==prior.data.commandHash)
+            return reply(409,{ok:false,error:'同请求编号内容冲突，原保存记录保留'});
+          return reply(200,{ok:true,result:{revision:events.length,recordId:prior.hash,reused:true,canTrade:false,accountWrites:false}});
+        }
+      }
+      const candidate=runtime.candidates().find(p=>p.candidateKey===input.candidateKey);
+      if(!candidate)return reply(409,{ok:false,error:'候选计划已变化，请重新读取'});
+      if(input.action==='withdraw-plan'){
+        const saved=runtime.withdraw(input,candidate,authorize);kick();
+        return reply(200,{ok:true,result:{revision:saved.state.revision,reused:saved.reused===true}});
+      }
+      const finish=payload=>require('./src/server/research-workspace-job').runWorkspaceJob({action:'manual-loop',root:manualResearchLedgerDir(),
+        shortlineRoot:shortlineResearchDir(),input:payload},{authorize}).then(({httpStatus,...value})=>{
+          if(value.ok){runtime.invalidate();kick();}return reply(httpStatus||(value.ok?200:422),value);
+        }).catch(()=>reply(503,{ok:false,error:'参与计划保存未完成，原记录保留'}));
+      const {candidateKey,...frozen}=candidate;
+      if(input.action==='freeze')return finish({action:'freeze-participation',requestId:input.requestId,expectedRevision:input.expectedRevision,
+        participationPlan:frozen,...(input.shares!==undefined?{shares:input.shares}:{})});
+      const manual=require('./src/core/manual-decision-loop').view(manualResearchLedgerDir()),record=manual.plans.find(p=>p.id===input.planId);
+      if(!record?.participationPlan)throw Error('原版本化计划不存在');
+      const revised=require('./src/core/participation-plan').reviseParticipationPlanFromCandidate(frozen,record.participationPlan,{reason:input.reason,now:Date.now()});
+      return finish({action:'revise-plan',planId:record.id,requestId:input.requestId,expectedRevision:input.expectedRevision,
+        participationPlan:revised,reason:input.reason});
+    }catch(error){return reply(error.httpStatus||error.statusCode||(/CONFLICT/.test(error.code||'')?409:422),{ok:false,error:/^(?:LOOP_|PARTICIPATION_)/.test(error.code||'')?error.message:'参与记录或设置校验失败，原记录保留'});}
+  }
   if(p==='/api/research/manual-loop'){
     const bearer=sessionHeaderToken(req);
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,()=>roleOf(bearer,clientIp(req))==='edit');
@@ -23484,11 +24924,12 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if(req.method==='POST'&&isReplica())return reply(409,{ok:false,error:'副本实例禁止写入人工执行记录'});
     let input;
     if(req.method==='POST'){try{input=JSON.parse(body||'');if(!input||typeof input!=='object'||Array.isArray(input))throw Error();}catch{return reply(400,{ok:false,error:'执行记录格式无效'});}}
+    if(['freeze-participation','revise-plan'].includes(input?.action))return reply(422,{ok:false,error:'版本化参与计划必须从服务器候选入口保存，不能提交浏览器价位'});
     const raw=HD.raw,riskPolicy=Object.fromEntries(['stopPct','reducePct','takePct','maxPosPct'].filter(k=>raw[k]!==undefined).map(k=>[k,raw[k]]));
     return require('./src/server/research-workspace-job').runWorkspaceJob({action:'manual-loop',root:manualResearchLedgerDir(),shortlineRoot:shortlineResearchDir(),input,
       options:{workspaceRoot:stockObservationOptions().workspaceRoot,riskPolicy,validationFile:process.env.V6_MANUAL_LOOP_VALIDATION_INPUT||null}},
       {authorize:()=>roleOf(bearer,clientIp(req))==='edit'&&!isReplica()})
-      .then(({httpStatus,...value})=>reply(httpStatus||(value.ok?200:422),value)).catch(()=>reply(503,{ok:false,error:'执行记录任务未完成，原记录保留'}));
+      .then(({httpStatus,...value})=>{if(req.method==='POST'&&value.ok){_participationLifecycleRuntime?.invalidate();kick();}return reply(httpStatus||(value.ok?200:422),value);}).catch(()=>reply(503,{ok:false,error:'执行记录任务未完成，原记录保留'}));
   }
   if(p==='/api/research/workspace'){
     const reply=(value,status=200)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
@@ -24158,7 +25599,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     try { const b = JSON.parse(body || '{}'); tok = b.token || ''; b64 = b.b64 || ''; ver = String(b.ver || ''); name = String(b.name || ''); } catch {}
     if (!requireEditor(res, tok, req)) return;   // 只读/未授权一律不能塞包上来
     // ⚠️ handle() 不是 async（别在这里写 await，会直接语法错），upload 又是异步的 → 用 Promise 链
-    srcPkgShip(b64, ver, name)
+    srcPkgShip(b64,ver,name,()=>isEditorReq(req,tok))
       .then(r => json(res, r))
       .catch(e => json(res, { ok: false, error: (e && e.message) || '上传失败' }));
     return;
@@ -24219,11 +25660,12 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if (!payload || typeof payload!=='object' || Array.isArray(payload))
       return json(res,{ok:false,error:'研究参数必须为对象'});
     return (async()=>{try{
+      const inputScope=require('./src/core/live-candidate-bridge').freezeCandidateInputScope(S.candidatePool||[]);
       const result=await require('./src/core/live-market-research').researchLiveMarket({
         scores:payload.scores,scoreSource:payload.scoreSource,scoreDate:payload.scoreDate,
-        minCoverage:payload.minCoverage,candidates:(S.candidatePool||[]).slice(0,50)
+        minCoverage:payload.minCoverage,candidates:inputScope.candidates
       });
-      return reply(200,{ok:true,...result});
+      return reply(200,{ok:true,...result,candidateInputScope:inputScope.coverage});
     }catch(e){return reply(200,{ok:false,verifiedLive:false,error:'实时市场研究失败: '+String(e.message||e).slice(0,180)});}})();
   }
   // Auditable vertical slice: quote -> regime -> independent strategy evidence -> risk -> release gate.
@@ -24240,12 +25682,13 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if (!payload||typeof payload!=='object'||Array.isArray(payload))
       return json(res,{ok:false,error:'研究参数必须为对象'});
     return (async()=>{try{
+      const inputScope=require('./src/core/live-candidate-bridge').freezeCandidateInputScope(S.candidatePool||[]);
       const result=await require('./src/core/decision-research-pipeline').buildDecisionResearch({
-        candidates:(S.candidatePool||[]).slice(0,50),scores:payload.scores,
+        candidates:inputScope.candidates,scores:payload.scores,
         scoreSource:payload.scoreSource,scoreDate:payload.scoreDate,
         minCoverage:payload.minCoverage,ruleInputs:{scores:payload.scores}
       });
-      return reply(200,{ok:true,...result});
+      return reply(200,{ok:true,...result,candidateInputScope:inputScope.coverage});
     }catch(e){return reply(500,{ok:false,error:'研究主链路失败: '+String(e.message||e).slice(0,180)});}})();
   }
   if(p==='/api/research/automatic-evidence'){
@@ -25061,6 +26504,35 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         + '（可稍后重试一次；若反复失败，到面板「📋 推送流水」看最近一条记录）'
     });
   }
+  if (p === '/api/investment-assistant/history' && req.method === 'GET') {
+    if(!requireEditor(res,req.__tok,req))return;
+    res.setHeader('Cache-Control','no-store');
+    try{
+      const query={};
+      for(const [key,value] of u.searchParams){
+        if(key==='token')continue;
+        if(Object.hasOwn(query,key))throw Object.assign(Error('查询参数不能重复。'),{code:'ASSISTANT_HISTORY_QUERY_INVALID',statusCode:400});
+        Object.defineProperty(query,key,{value,enumerable:true});
+      }
+      const {history,index}=storedAssistantDeliveryHistory();
+      const result=require('./src/server/assistant-history-query').queryAssistantHistory(history,{index,query});
+      if(!requireEditor(res,req.__tok,req))return;
+      return json(res,result,req);
+    }catch(error){
+      const known=['ASSISTANT_HISTORY_QUERY_INVALID','ASSISTANT_HISTORY_QUERY_CHANGED','ASSISTANT_HISTORY_QUERY_UNAVAILABLE'].includes(error?.code);
+      res.writeHead(known?error.statusCode:503,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+      return res.end(JSON.stringify({ok:false,code:known?error.code:'ASSISTANT_HISTORY_QUERY_UNAVAILABLE',
+        error:known?error.message:'历史存储无法核验，未将读取失败当作空历史。',wholeHistoryComplete:false}));
+    }
+  }
+  if (p === '/api/investment-assistant' && req.method === 'GET') {
+    if (!requireEditor(res,req.__tok,req))return;
+    res.setHeader('Cache-Control','no-store');
+    return investmentAssistantView().then(value=>{
+      if(!requireEditor(res,req.__tok,req))return;
+      return json(res,value,req);
+    }).catch(error=>userConfigFailure(res,error));
+  }
   if (p === '/api/config' && req.method === 'GET') {
     if (!requireEditor(res, req.__tok, req)) return;
     try { return json(res, userConfigView(), req); }
@@ -25109,7 +26581,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         if (!Number.isSafeInteger(c.expectedRevision) || c.expectedRevision < 0 ||
             c.expectedRevision !== editorConfigRevision())
           throw configError('CONFIG_CONFLICT', 409, '设置版本已变化或页面过旧，请重新打开设置后保存');
-        const patch = {};
+        let patch = {};
         for (const k of Object.keys(_cfgIn)) patch[k] = Number(_cfgIn[k]);
         for (const [k,value] of Object.entries(_setIn)) {
           const kind = CFG_SET[k].kind;
@@ -25129,7 +26601,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
           patch.qqMail = {...S.config.qqMail, ...mail};
         }
         if (Object.hasOwn(c, 'favoriteWorkspaces')) patch.favoriteWorkspaces = favoriteWorkspaces(c.favoriteWorkspaces);
-        const supported = new Set(['expectedRevision','token','qqMail','favoriteWorkspaces', ...Object.keys(CFG_RANGE), ...Object.keys(CFG_SET)]);
+        patch = assistantSettings.assistantSettingsPatch(S.config,c,patch,assistantLegacySettings());
+        const supported = new Set(['expectedRevision','token','qqMail','favoriteWorkspaces','investmentAssistant', ...Object.keys(CFG_RANGE), ...Object.keys(CFG_SET)]);
         if (Object.hasOwn(c, 'qqMail')) for (const key of ['currentPassword','password','otpToken']) supported.add(key);
         if (!Object.keys(patch).length || Object.keys(c).some(k => !supported.has(k) || c[k] === null))
           throw configError('CONFIG_INVALID', 400, '提交内容缺少有效设置或包含未知字段');

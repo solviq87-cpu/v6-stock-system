@@ -65,7 +65,14 @@ function registerResearchProblem(workspace,request,{now=Date.now(),beforeCommit}
  const refs=references(request.evidence),fingerprint=S.digest({evidence:refs,hypothesis:request.hypothesis.trim(),validUntil:request.validUntil});
  const current=snapshot(workspace,refs,now),problems=problemEvents(current.events);
  const old=current.events.find(e=>e.requestId===request.requestId)||problems.find(e=>e.data.problemKey===current.problemKey);
- if(old){if(!validProblem(old)||old.data.requestFingerprint!==fingerprint)fail('CONFLICT');requireAuthority(beforeCommit);return {ok:true,problemId:old.hash,problemKey:old.data.problemKey,revision:old.revision,reused:true,...S.FLAGS};}
+ if(old){
+  if(!validProblem(old)||old.data.requestFingerprint!==fingerprint)fail('CONFLICT');
+  // Equivalent requests keep the original issue ID; they still confirm its
+  // durable commit under the existing writer lock and live authority guard.
+  const confirmed=S.appendEvent(workspace,'diagnostic',old.data,{requestId:old.requestId,now,
+   beforeCommit:()=>requireAuthority(beforeCommit),beforeCommitLocked:context=>context.reused&&context.existing?.hash===old.hash});
+  return {ok:true,problemId:confirmed.hash,problemKey:confirmed.data.problemKey,revision:confirmed.revision,reused:true,...S.FLAGS};
+ }
  if(problems.length>=MAX_PROBLEMS)fail('INPUT');
  const data={schemaVersion:1,mode:MODE,asOf:now,objective:OBJECTIVE,hypothesis:request.hypothesis.trim(),validUntil:request.validUntil,
   problemKey:current.problemKey,evidenceFingerprint:current.evidenceFingerprint,requestFingerprint:fingerprint,sourceEvidence:current.evidence,

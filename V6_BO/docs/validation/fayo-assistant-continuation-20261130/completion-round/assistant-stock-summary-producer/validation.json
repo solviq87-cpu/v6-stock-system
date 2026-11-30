@@ -1,0 +1,118 @@
+{
+  "checkedAt": "2026-11-30T09:31:38.740177+00:00",
+  "basePatchSha256": "77fd61ec52375993d17c75e5cbc447457276101de6f0165b243d3cf02b5bc40c",
+  "baseServerSha256": "1a5b91493fb6ad6d7bb3c57db84e9640211da65565ac5dd0da55451201be86e3",
+  "candidateChangedExisting": [
+    "V6_BO/server.js"
+  ],
+  "candidateNew": [
+    "V6_BO/src/server/assistant-stock-summary-producer.js",
+    "V6_BO/tests/assistant-stock-summary-producer.test.js"
+  ],
+  "files": [
+    {
+      "path": "V6_BO/server.js",
+      "sha256": "07594c8ab0f8709c08ad0e9448f25d0441d46eb5a368c2d727f668ac06a10669"
+    },
+    {
+      "path": "V6_BO/src/server/assistant-stock-summary-producer.js",
+      "sha256": "9ab4c908c35917e54b42eb760fc25af4a99a8a0506b29dd76914c59debba04cb"
+    },
+    {
+      "path": "V6_BO/tests/assistant-stock-summary-producer.test.js",
+      "sha256": "2dd604af70994c24f856d3edb7ba82d117aac7df2b2c89069b6f6196d5c44f88"
+    }
+  ],
+  "patch": {
+    "path": "stock-summary-producer.patch",
+    "sha256": "83bbfdac7f1eacf19c7aa4b98113d4b60fa6fbde9ce562560129fd2ab4774f82"
+  },
+  "logs": {
+    "before.tap": {
+      "tests": 20,
+      "pass": 6,
+      "fail": 14,
+      "cancelled": 0,
+      "skipped": 0,
+      "sha256": "ff322ad48326dc7b1331a92e1f7fabe463633d31d4d2444aa438f1b1edc3cebc"
+    },
+    "after-first.tap": {
+      "tests": 20,
+      "pass": 20,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "sha256": "1dfb3f61b757798f70ff14a76ff84b096a96789277e1cf5214706988c1a649a8"
+    },
+    "related-first.tap": {
+      "tests": 138,
+      "pass": 138,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "sha256": "fcd3f54652256577926e05d19177c16ce053579d6843bcf5b063f46ec273053f"
+    },
+    "source-related.tap": {
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "sha256": "d69b252e398c03ceb7f786a226102866d9df7c15112acdf644d7ec5038ab9351"
+    },
+    "sse-before.tap": {
+      "tests": 23,
+      "pass": 20,
+      "fail": 3,
+      "cancelled": 0,
+      "skipped": 0,
+      "sha256": "80aa65f1e9d44bd136d0d4be464a7e51509314edd29eca4db80b38baaf6fb9e0"
+    },
+    "sse-after.tap": {
+      "tests": 23,
+      "pass": 23,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "sha256": "fa256fcd9fd5db7b5a94730fc1bcc4e40829f3471d3b0cccce140039c4cc9578"
+    },
+    "related-final.tap": {
+      "tests": 154,
+      "pass": 154,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "sha256": "e5af3802ec1f8bfe3902a465cb985cef8cab169ddb717534078a7fa26e7d11d8"
+    },
+    "private-authority-related.tap": {
+      "tests": 23,
+      "pass": 23,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "sha256": "b7837067ce5b6aa668dc14ea91d00ab6f9a6b1b91b011a85918ce558ff84a9b1"
+    }
+  },
+  "sseBoundary": {
+    "before": "sse-before.json",
+    "after": "sse-after.json",
+    "status": "resolved in final patch; private guard precedes push-attempt capture and editor SSE; existing replica terminal branch unchanged"
+  },
+  "additionalEvidence": [
+    {
+      "path": "sse-before.json",
+      "sha256": "65eb6de6ea9680fb8bd04ef9a754c3d57f7f4c50fb0083df211f397db9dc1459"
+    },
+    {
+      "path": "sse-after.json",
+      "sha256": "5c6aed39c9b6587881832d90b91966eaed5883d9d893f1594aedf2392113f6ce"
+    }
+  ],
+  "syntaxCheck": "passed server.js and assistant-stock-summary-producer.js",
+  "diffCheck": "passed git diff --check",
+  "fullRegressionRun": false,
+  "browserRun": false,
+  "realMessagesSent": false,
+  "rootFilesModifiedByThisPatch": false,
+  "applyCheck": "passed read-only git apply --check against current root worktree"
+}

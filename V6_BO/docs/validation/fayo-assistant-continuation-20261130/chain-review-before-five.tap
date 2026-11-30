@@ -1,0 +1,138 @@
+TAP version 13
+# Subtest: a verified complete rejection chain projects only its terminal rejection
+not ok 1 - a verified complete rejection chain projects only its terminal rejection
+  ---
+  duration_ms: 4.999098
+  type: 'test'
+  location: '/workspace/scratch/63681256f5df/v6-stock-system/V6_BO/tests/assistant-delivery-ledger.test.js:133:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    3 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 3
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/63681256f5df/v6-stock-system/V6_BO/tests/assistant-delivery-ledger.test.js:135:39)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: identical repeated sequence records are idempotent
+not ok 2 - identical repeated sequence records are idempotent
+  ---
+  duration_ms: 0.707324
+  type: 'test'
+  location: '/workspace/scratch/63681256f5df/v6-stock-system/V6_BO/tests/assistant-delivery-ledger.test.js:141:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/63681256f5df/v6-stock-system/V6_BO/tests/assistant-delivery-ledger.test.js:144:37)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: same-sequence contradictory states or times are rejected as conflicts
+not ok 3 - same-sequence contradictory states or times are rejected as conflicts
+  ---
+  duration_ms: 0.659581
+  type: 'test'
+  location: '/workspace/scratch/63681256f5df/v6-stock-system/V6_BO/tests/assistant-delivery-ledger.test.js:147:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/63681256f5df/v6-stock-system/V6_BO/tests/assistant-delivery-ledger.test.js:151:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: missing sequence evidence and terminal-state rewrites cannot produce a permissive history
+not ok 4 - missing sequence evidence and terminal-state rewrites cannot produce a permissive history
+  ---
+  duration_ms: 0.843673
+  type: 'test'
+  location: '/workspace/scratch/63681256f5df/v6-stock-system/V6_BO/tests/assistant-delivery-ledger.test.js:156:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/63681256f5df/v6-stock-system/V6_BO/tests/assistant-delivery-ledger.test.js:165:58)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: state-chain verification preserves other owners and events and a standalone latest index entry
+not ok 5 - state-chain verification preserves other owners and events and a standalone latest index entry
+  ---
+  duration_ms: 1.177725
+  type: 'test'
+  location: '/workspace/scratch/63681256f5df/v6-stock-system/V6_BO/tests/assistant-delivery-ledger.test.js:170:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    5 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 5
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/63681256f5df/v6-stock-system/V6_BO/tests/assistant-delivery-ledger.test.js:177:39)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 0
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159.139041

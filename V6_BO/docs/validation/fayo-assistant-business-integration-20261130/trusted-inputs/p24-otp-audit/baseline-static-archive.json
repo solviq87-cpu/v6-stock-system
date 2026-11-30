@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "archive": "baseline-static.tar.gz",
+  "archiveBytes": 733226,
+  "archiveSha256": "017e74f66573082dc1a112924705f29a78ebd3e704b3f8d3add882adb85bc82a",
+  "originalRoot": "baseline-static",
+  "originalFiles": 7,
+  "originalBytes": 2039610,
+  "verifiedEveryMember": true,
+  "externalOriginalRetained": true,
+  "purpose": "Exact temporary investigation copies; not active implementation or additional completed features.",
+  "files": [
+    {
+      "path": "baseline-static/_codescan.js",
+      "bytes": 3251,
+      "sha256": "f3473b1eb5ad4e7f188590a0fe72f170d4ba29c6a6065579c92c1db40370687a"
+    },
+    {
+      "path": "baseline-static/_test_param_boundary.js",
+      "bytes": 13200,
+      "sha256": "3b49f0e4adb424d19c7f9d1c0e9c2245371d1ac3b716e54b4b2f85d2726a29cb"
+    },
+    {
+      "path": "baseline-static/_test_rollback.js",
+      "bytes": 18772,
+      "sha256": "06c0bc16ec7a6f43544de846b1236a19d8564ce54c11f353da10654de96b4a86"
+    },
+    {
+      "path": "baseline-static/feishuq.js",
+      "bytes": 11208,
+      "sha256": "6e9751eab0272f153bb5a084c268ea47f1e5eff58d9a2e629262564222d97cde"
+    },
+    {
+      "path": "baseline-static/holdings.js",
+      "bytes": 74832,
+      "sha256": "e60e300942347464d8eda98050522bf436e3f3728df63015b873d392dbf77b54"
+    },
+    {
+      "path": "baseline-static/server.js",
+      "bytes": 1892947,
+      "sha256": "5fbbcbd4bb52812e38fd7d50b260abd1963d220912ca86db8731936550f4a9d5"
+    },
+    {
+      "path": "baseline-static/src/core/runtime-trace.js",
+      "bytes": 25400,
+      "sha256": "f59ff094aa0c219d73c1aa3bb88ce3d451ec15bb1f6a2f06685ad66035ead14a"
+    }
+  ]
+}

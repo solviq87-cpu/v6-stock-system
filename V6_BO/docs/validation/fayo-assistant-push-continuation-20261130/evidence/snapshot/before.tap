@@ -1,0 +1,133 @@
+✖ original market distribution reaches the actual snapshot, center and scheduled report without a mood claim (10.015698ms)
+✖ GET and later clocks never renew original market or learning timestamps (7.232374ms)
+✖ the original completed learning event supplies its recorded result without recounting current signals (2.287149ms)
+✔ invalid original distribution clocks, counts, flags or record binding remain unknown (7.095423ms)
+✖ partial and failed learning runs retain uncertainty and do not synthesize final counts (8.341141ms)
+✔ disabled categories and scoped modes avoid reading unrelated original source or account stores (3.389794ms)
+✖ original persisted risk observations reach the actual center as paper-account facts without new risk work or writes (50.894983ms)
+✖ risk source reader rejects replicas, changed account periods and corrupt original archives (20.005518ms)
+✔ manual holdings edit clocks and arbitrary row alerts cannot create broker or account risk evidence (1.258276ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 3
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 342.870232
+
+✖ failing tests:
+
+test at tests/assistant-snapshot-sources.test.js:49:1
+✖ original market distribution reaches the actual snapshot, center and scheduled report without a mood claim (10.015698ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/workspace/scratch/fe6b8063ab0c/fayo-push/V6_BO/tests/assistant-snapshot-sources.test.js:52:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-snapshot-sources.test.js:65:1
+✖ GET and later clocks never renew original market or learning timestamps (7.232374ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(first.market)
+  
+      at TestContext.<anonymous> (/workspace/scratch/fe6b8063ab0c/fayo-push/V6_BO/tests/assistant-snapshot-sources.test.js:68:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/assistant-snapshot-sources.test.js:76:1
+✖ the original completed learning event supplies its recorded result without recounting current signals (2.287149ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/workspace/scratch/fe6b8063ab0c/fayo-push/V6_BO/tests/assistant-snapshot-sources.test.js:79:67)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-snapshot-sources.test.js:101:1
+✖ partial and failed learning runs retain uncertainty and do not synthesize final counts (8.341141ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(failed.input.learning)
+  
+      at TestContext.<anonymous> (/workspace/scratch/fe6b8063ab0c/fayo-push/V6_BO/tests/assistant-snapshot-sources.test.js:107:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/assistant-snapshot-sources.test.js:139:1
+✖ original persisted risk observations reach the actual center as paper-account facts without new risk work or writes (50.894983ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/workspace/scratch/fe6b8063ab0c/fayo-push/V6_BO/tests/assistant-snapshot-sources.test.js:143:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/assistant-snapshot-sources.test.js:153:1
+✖ risk source reader rejects replicas, changed account periods and corrupt original archives (20.005518ms)
+  TypeError [Error]: r.runtime.originalObservations is not a function
+      at TestContext.<anonymous> (/workspace/scratch/fe6b8063ab0c/fayo-push/V6_BO/tests/assistant-snapshot-sources.test.js:154:46)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

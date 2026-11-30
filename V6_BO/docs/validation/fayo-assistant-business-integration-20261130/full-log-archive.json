@@ -1,0 +1,11 @@
+{
+  "originalName": "full.tap",
+  "originalBytes": 2526979,
+  "originalSha256": "1dfab79a386655b3664f5c27c19531060f0cd149a5b823bc8e256551ff2506f3",
+  "archiveName": "full.tap.gz",
+  "archiveBytes": 500987,
+  "archiveSha256": "32acfbefb886adf882c777751ba57df25b0b9bdc43537f62cc2db1b6d31b8e5c",
+  "originalReceipt": "full.json",
+  "receiptUnchanged": true,
+  "note": "解压后恢复原始full.tap；测试命令、断言、原结果和计数不变。"
+}

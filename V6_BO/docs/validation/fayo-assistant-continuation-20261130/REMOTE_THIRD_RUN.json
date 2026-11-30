@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "candidate": "cdcb7513d160a9df61a60ddfe729aa79be728d53",
+  "tree": "7db3f4d8c8f21c3df91920ee0398fe8c1073e8c3",
+  "testedMerge": "9f9c94256447a52a0833c8af99cf49b16a4815a6",
+  "base": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+  "mainCI": {
+    "runId": 46364138792,
+    "jobId": 141665779554,
+    "jobs": [
+      {
+        "id": 141665779265,
+        "name": "workbuddy-readonly-audit",
+        "conclusion": "success"
+      },
+      {
+        "id": 141665779483,
+        "name": "cloud-records-cas-client",
+        "conclusion": "success"
+      },
+      {
+        "id": 141665779487,
+        "name": "multi-source-data-lineage",
+        "conclusion": "success"
+      },
+      {
+        "id": 141665779516,
+        "name": "cloud-ledger-failclosed",
+        "conclusion": "success"
+      },
+      {
+        "id": 141665779517,
+        "name": "cloud-records-cas",
+        "conclusion": "success"
+      },
+      {
+        "id": 141665779532,
+        "name": "verify-web",
+        "conclusion": "success"
+      },
+      {
+        "id": 141665779554,
+        "name": "verify",
+        "conclusion": "success"
+      },
+      {
+        "id": 141665779569,
+        "name": "cloud-records-http-auth",
+        "conclusion": "success"
+      },
+      {
+        "id": 141665779593,
+        "name": "cloud-records-ledger-anchor-audit",
+        "conclusion": "success"
+      },
+      {
+        "id": 141665779603,
+        "name": "cloud-records-backup-preflight",
+        "conclusion": "success"
+      },
+      {
+        "id": 141665779627,
+        "name": "cloud-records-real-login",
+        "conclusion": "success"
+      },
+      {
+        "id": 141665779686,
+        "name": "a-share-session-data-quality",
+        "conclusion": "success"
+      }
+    ],
+    "native": {
+      "tests": 9922,
+      "passed": 9922,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "nativeSummary": [
+      "2026-11-30T06:15:10.0033099Z # tests 9922",
+      "2026-11-30T06:15:10.0033748Z # pass 9922",
+      "2026-11-30T06:15:10.0034043Z # fail 0",
+      "2026-11-30T06:15:10.0034237Z # cancelled 0",
+      "2026-11-30T06:15:10.0034439Z # skipped 0"
+    ]
+  },
+  "workflowRuns": [
+    {
+      "id": 46364138796,
+      "name": "V6 PR Commit Coverage",
+      "event": "pull_request",
+      "conclusion": "success",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46364138796"
+    },
+    {
+      "id": 46364138790,
+      "name": "V6 UI Browser Geometry",
+      "event": "pull_request",
+      "conclusion": "success",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46364138790"
+    },
+    {
+      "id": 46364138792,
+      "name": "V6 CI",
+      "event": "pull_request",
+      "conclusion": "success",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46364138792"
+    },
+    {
+      "id": 46364134559,
+      "name": "V6 CI",
+      "event": "push",
+      "conclusion": "success",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46364134559"
+    },
+    {
+      "id": 46364133645,
+      "name": "V6 Per-Commit Smoke",
+      "event": "push",
+      "conclusion": "success",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46364133645"
+    },
+    {
+      "id": 46364133666,
+      "name": "V6 UI Browser Geometry",
+      "event": "push",
+      "conclusion": "success",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46364133666"
+    }
+  ],
+  "browserEvidence": "candidate3-browser.json",
+  "browser": {
+    "bothCompleteWorkflows": "success",
+    "settings": [
+      1440,
+      390
+    ],
+    "assistant": [
+      1440,
+      390
+    ],
+    "kline": [
+      320,
+      390,
+      1366
+    ],
+    "scriptEntrypoints": 47,
+    "legacyTests": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "staticWorkBuddy": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "scope": "Historical exact checkpoint only. The subsequent authorization-code and cross-day archive changes must obtain their own full CI and complete UI receipts."
+}

@@ -1,0 +1,35 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> v6-stock-workspace@1.0.0 context:resume
+> node scripts/resume-context.js
+
+部署交接（接手前先读）=DEPLOYMENT.md
+当前分支=work/fayo-assistant-integrated-20261130
+HEAD=dbed971a95c244435c51cd01e68fa6bfca26f116
+本地无 origin/dev；远端状态待查询
+工作区（19项，最多显示12项）：
+UU V6_BO/public/nova/investment-assistant-view.mjs
+M  V6_BO/public/nova/operations.js
+M  V6_BO/scripts/fayo-assistant-browser-check.js
+M  V6_BO/server.js
+M  V6_BO/src/core/investment-assistant-center.js
+M  V6_BO/src/core/investment-assistant-message.js
+M  V6_BO/src/core/investment-assistant-preferences.js
+M  V6_BO/src/server/investment-assistant-runtime.js
+A  V6_BO/tests/assistant-candidate-merge.test.js
+A  V6_BO/tests/auth-code-boundary.test.js
+A  V6_BO/tests/auth-code-http-boundary.test.js
+M  V6_BO/tests/feishu-otp-private-readiness.test.js
+上述 Git 状态为本地实读；本命令不联网，不能证明远端 CI、合并或生产发布。
+
+当前检查点（历史快照，先与上方实际 SHA 核对）：
+## 当前检查点 · 2026-11-30 · 第二份智能推送继续收尾
+
+继续补齐原板块无候选观察、封板事实、学习与回验、旧定时摘要、四条复盘、新闻汇总、空计划/竞价摘要、持仓洗盘观察及浏览器普通复盘通知的实际保存设置消费；严格历史统计由原定时器调用原writer生成，私密发送检查提前到页面提醒之前。
+
+- 原PR #641，父ef7cc414，dev仍15cbd518；第一份规则语义/总管部署权限保持。
+- 本轮冻结全量10275项：10271通过、0失败、0取消、4条件跳过，源码指纹31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820；静态、后台正常/禁网启动通过。新精确CI与完整UI另见原PR回执。
+- 父ef7两套原生各10064/10064但双套UI失败；原失败日志、初期夹具失败和全部阶段记录保留，不能借旧绿。当前只修改一个浏览器前置同步脚本，保留原5秒与3次150ms及断言。
+- 用户确认手机现有通知可收并授权单条测试，当前正式Node入口未取得，本轮未外发、未合dev、未部署。
+- 第一份8a54454b/2026-11-30.2的H01合法queued续接、生产事实审核/批准时效/稳定归属与全部历史仍待。99调用点不等于全量迁移，本轮记录见V6_BO/docs/validation/fayo-assistant-continuation-20261130/COMPLETION_ROUND.md。
+- 保全私有配置、账户/订单/账本、研究和完整pushgov archive/index；回退先停写并验证旧writer兼容，不删archive或用旧卷覆盖新记录。

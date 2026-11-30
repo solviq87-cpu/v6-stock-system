@@ -1,0 +1,54 @@
+✖ settings browser mailbox exercises real new-device HTTP, queue, shared gap and grant (995.031734ms)
+✖ settings browser mailbox exercises real reset-password HTTP, queue, shared gap and grant (583.873579ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2916.275413
+
+✖ failing tests:
+
+test at tests/feishu-settings-browser-fixture.test.js:42:54
+✖ settings browser mailbox exercises real new-device HTTP, queue, shared gap and grant (995.031734ms)
+  AssertionError [ERR_ASSERTION]: raw mailbox must cover security queue delivery
+  + actual - expected
+  
+  + 'unknown'
+  - 'accepted'
+  
+      at acceptedTicket (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/feishu-settings-browser-fixture.test.js:38:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/feishu-settings-browser-fixture.test.js:48:25)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'accepted',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/feishu-settings-browser-fixture.test.js:42:54
+✖ settings browser mailbox exercises real reset-password HTTP, queue, shared gap and grant (583.873579ms)
+  AssertionError [ERR_ASSERTION]: raw mailbox must cover security queue delivery
+  + actual - expected
+  
+  + 'unknown'
+  - 'accepted'
+  
+      at acceptedTicket (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/feishu-settings-browser-fixture.test.js:38:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/feishu-settings-browser-fixture.test.js:48:25)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'accepted',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

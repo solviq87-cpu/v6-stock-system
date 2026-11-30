@@ -18,6 +18,7 @@ const SRC = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
 const LEA = fs.readFileSync(path.join(__dirname, 'learnall.js'), 'utf8');
 const ZTP = fs.readFileSync(path.join(__dirname, 'ztpre.js'), 'utf8');
 const HLD = fs.readFileSync(path.join(__dirname, 'holdings.js'), 'utf8');
+const SETTINGS_WRITE = fs.readFileSync(path.join(__dirname, 'src/server/settings-paths.js'), 'utf8');
 
 // 去掉注释再匹配，避免把注释里引用的反例当成正例
 const strip = s => s.split('\n').map(l => {
@@ -139,7 +140,9 @@ ok('learnall.js 原子写', /function atomicWrite\(file, text\)/.test(LEA) && /f
 ok('learnall.js 解析失败留档（不再静默 freshDb）', /\.corrupt-/.test(LEA));
 ok('ztpre.js 原子写', /fs\.renameSync\(tmp, DB_FILE\)/.test(ZTP));
 ok('ztpre.js 解析失败留档', /\.corrupt-/.test(ZTP));
-ok('holdings.js 原子写', /fs\.renameSync\(tmp, HOLD_FILE\)/.test(HLD));
+ok('holdings.js 原子写', /writePrivateSettings\(HOLD_FILE, next, \{io:fs, temporary:tmp\}\)/.test(HLD) &&
+  /io\.fsyncSync\(fd\)/.test(SETTINGS_WRITE) && /io\.renameSync\(temp, file\)/.test(SETTINGS_WRITE) &&
+  /io\.fsyncSync\(dirFd\)/.test(SETTINGS_WRITE) && /io\.readFileSync\(file\)\.equals\(expected\)/.test(SETTINGS_WRITE));
 ok('holdings.js 坏文件留档（避免"持仓又没有了"）', /HOLD_FILE \+ '\.corrupt-'/.test(HLD));
 ok('holdings.js 审计流水原子写', /fs\.renameSync\(tmp, OPS_FILE\)/.test(HLD));
 

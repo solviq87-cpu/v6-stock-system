@@ -1,0 +1,57 @@
+{
+  "base": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+  "changedFiles": [
+    "V6_BO/server.js",
+    "V6_BO/src/core/notification-delivery-view.js",
+    "V6_BO/tests/notification-delivery-view.test.js",
+    "V6_BO/tests/feishu-self-test-history.test.js",
+    "V6_BO/_test_testpush_private.js"
+  ],
+  "unchangedOriginalFunctions": {
+    "feishuProbeSend": true,
+    "feishuProbeAuthority": true,
+    "feishuProbe": true,
+    "sendResultUnknown": true,
+    "pushLog": true,
+    "pushIsOutStatus": true,
+    "pushVerifyCode": true,
+    "feishuSecurityQueue": true,
+    "currentAuthCode": true,
+    "authCodeAccountBinding": true,
+    "sensitiveOtpScope": true
+  },
+  "hashes": {
+    "V6_BO/server.js": "5fbbcbd4bb52812e38fd7d50b260abd1963d220912ca86db8731936550f4a9d5",
+    "V6_BO/src/core/notification-delivery-view.js": "83a250eec086f4170fee21322f31e297daad7747365d44bffd019e48b38da6cc",
+    "V6_BO/tests/notification-delivery-view.test.js": "594592ca34b357aa0c1ff79de273ed6285d876ed39e4d7952c68861fbca007a4",
+    "V6_BO/tests/feishu-self-test-history.test.js": "7cbab0a59d9a9a41ea3be2bc103257934e6eae5c8123fd32e962a156bcd1eccd",
+    "V6_BO/_test_testpush_private.js": "5158f0ff3e2b6b3a93757ae8cfa1e1da07a562ac1649b8e54af35a95500f9dba"
+  },
+  "baseline": {
+    "tests": 14,
+    "passed": 3,
+    "failed": 11,
+    "skipped": 0
+  },
+  "after": {
+    "tests": 56,
+    "passed": 56,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "legacyChannel": {
+    "passed": 46,
+    "failed": 0
+  },
+  "legacyPrivateBaseline": {
+    "passed": 15,
+    "failed": 1
+  },
+  "legacyPrivateGuardedAfter": {
+    "passed": 16,
+    "failed": 0
+  },
+  "realExternalRequests": 0,
+  "realPhoneReception": "not-tested"
+}

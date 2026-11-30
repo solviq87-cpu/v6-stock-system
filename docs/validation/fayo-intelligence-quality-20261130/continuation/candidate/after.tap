@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: valid linkage keeps its original evidence lane, strategy score and archive semantics
+ok 1 - valid linkage keeps its original evidence lane, strategy score and archive semantics
+  ---
+  duration_ms: 9.351103
+  type: 'test'
+  ...
+# Subtest: unusable market declarations cannot become positive context or complete saved evidence
+ok 2 - unusable market declarations cannot become positive context or complete saved evidence
+  ---
+  duration_ms: 11.673767
+  type: 'test'
+  ...
+# Subtest: unusable sector declarations use the same rejection and retention path
+ok 3 - unusable sector declarations use the same rejection and retention path
+  ---
+  duration_ms: 6.519826
+  type: 'test'
+  ...
+# Subtest: explicit negative source statuses cannot be overwritten by a positive evidenceStatus
+ok 4 - explicit negative source statuses cannot be overwritten by a positive evidenceStatus
+  ---
+  duration_ms: 1.001427
+  type: 'test'
+  ...
+# Subtest: late and original acquisition clocks survive linkage explanation and screening
+ok 5 - late and original acquisition clocks survive linkage explanation and screening
+  ---
+  duration_ms: 1.535978
+  type: 'test'
+  ...
+# Subtest: index resilience cannot bypass source declaration rejection
+ok 6 - index resilience cannot bypass source declaration rejection
+  ---
+  duration_ms: 3.638868
+  type: 'test'
+  ...
+# Subtest: direct existing rationale input preserves a source rejection instead of erasing it
+ok 7 - direct existing rationale input preserves a source rejection instead of erasing it
+  ---
+  duration_ms: 0.823056
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 172.026647

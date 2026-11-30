@@ -1,0 +1,326 @@
+TAP version 13
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# Subtest: order-account rejects truncated-stage without advancing the authority; retry preserves one result
+ok 1 - order-account rejects truncated-stage without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 63.657386
+  type: 'test'
+  ...
+# Subtest: order-account rejects directory-sync without advancing the authority; retry preserves one result
+ok 2 - order-account rejects directory-sync without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 34.289261
+  type: 'test'
+  ...
+# Subtest: order-account rejects published-readback without advancing the authority; retry preserves one result
+ok 3 - order-account rejects published-readback without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 38.782176
+  type: 'test'
+  ...
+# Subtest: holdings rejects truncated-stage without advancing the authority; retry preserves one result
+ok 4 - holdings rejects truncated-stage without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 2.941779
+  type: 'test'
+  ...
+# Subtest: holdings rejects directory-sync without advancing the authority; retry preserves one result
+ok 5 - holdings rejects directory-sync without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 1.45522
+  type: 'test'
+  ...
+# Subtest: holdings rejects published-readback without advancing the authority; retry preserves one result
+ok 6 - holdings rejects published-readback without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 1.469665
+  type: 'test'
+  ...
+# Subtest: watchlist rejects truncated-stage without advancing the authority; retry preserves one result
+ok 7 - watchlist rejects truncated-stage without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 1.871767
+  type: 'test'
+  ...
+# Subtest: watchlist rejects directory-sync without advancing the authority; retry preserves one result
+ok 8 - watchlist rejects directory-sync without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 0.997567
+  type: 'test'
+  ...
+# Subtest: watchlist rejects published-readback without advancing the authority; retry preserves one result
+ok 9 - watchlist rejects published-readback without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 1.008899
+  type: 'test'
+  ...
+# Subtest: a stale ordinary holdings stage survives inspection while a restarted writer can save again
+ok 10 - a stale ordinary holdings stage survives inspection while a restarted writer can save again
+  ---
+  duration_ms: 1.420729
+  type: 'test'
+  ...
+# Subtest: journal withdrawal reaches actual holding advice and system follow without refreshing stale headline sets
+ok 11 - journal withdrawal reaches actual holding advice and system follow without refreshing stale headline sets
+  ---
+  duration_ms: 49.083854
+  type: 'test'
+  ...
+# Subtest: one receipt clock binds synthetic source revision, receipt and journal recording
+ok 12 - one receipt clock binds synthetic source revision, receipt and journal recording
+  ---
+  duration_ms: 7.501103
+  type: 'test'
+  ...
+# Subtest: revised company association and expiry cannot retain stale holding conclusions
+ok 13 - revised company association and expiry cannot retain stale holding conclusions
+  ---
+  duration_ms: 13.141065
+  type: 'test'
+  ...
+# Subtest: unbound or corrupted news is unknown and cannot drive holding reductions or permit system follow
+ok 14 - unbound or corrupted news is unknown and cannot drive holding reductions or permit system follow
+  ---
+  duration_ms: 6.200628
+  type: 'test'
+  ...
+# Subtest: the original explicit-sector news risk gate also applies to automatic system following
+ok 15 - the original explicit-sector news risk gate also applies to automatic system following
+  ---
+  duration_ms: 5.07473
+  type: 'test'
+  ...
+# Subtest: a current positive headline cannot suppress the original unchanged-position conclusion
+ok 16 - a current positive headline cannot suppress the original unchanged-position conclusion
+  ---
+  duration_ms: 6.602159
+  type: 'test'
+  ...
+# Subtest: server injects the same current news projection into its only holdings instance
+ok 17 - server injects the same current news projection into its only holdings instance
+  ---
+  duration_ms: 0.814713
+  type: 'test'
+  ...
+# Subtest: actual news-only message labels keyword classification instead of claiming selection logic
+ok 18 - actual news-only message labels keyword classification instead of claiming selection logic
+  ---
+  duration_ms: 31.341381
+  type: 'test'
+  ...
+# Subtest: positive headline classification cannot add auction, rise, yier or relay model points
+ok 19 - positive headline classification cannot add auction, rise, yier or relay model points
+  ---
+  duration_ms: 9.75407
+  type: 'test'
+  ...
+# Subtest: the actual intraday bullish guard never lowers its threshold for a positive headline
+ok 20 - the actual intraday bullish guard never lowers its threshold for a positive headline
+  ---
+  duration_ms: 1.531966
+  type: 'test'
+  ...
+# Subtest: acquisition, buyback and positive AI-like text cannot downgrade holding risk actions
+ok 21 - acquisition, buyback and positive AI-like text cannot downgrade holding risk actions
+  ---
+  duration_ms: 22.763488
+  type: 'test'
+  ...
+# Subtest: suspension needs an explicit original quote status; titles cannot invent or clear it
+ok 22 - suspension needs an explicit original quote status; titles cannot invent or clear it
+  ---
+  duration_ms: 1.13857
+  type: 'test'
+  ...
+# Subtest: original watch rejects truncated-stage, retries the unsent event and restores dedupe on restart
+ok 23 - original watch rejects truncated-stage, retries the unsent event and restores dedupe on restart
+  ---
+  duration_ms: 42.960676
+  type: 'test'
+  ...
+# Subtest: original watch rejects directory-sync, retries the unsent event and restores dedupe on restart
+ok 24 - original watch rejects directory-sync, retries the unsent event and restores dedupe on restart
+  ---
+  duration_ms: 3.965894
+  type: 'test'
+  ...
+# Subtest: an empty first boot reports an uninitialized optional dedupe file without a false load failure
+ok 25 - an empty first boot reports an uninitialized optional dedupe file without a false load failure
+  ---
+  duration_ms: 4.636174
+  type: 'test'
+  ...
+# Subtest: missing dedupe history with existing positions keeps the replay limitation visible
+ok 26 - missing dedupe history with existing positions keeps the replay limitation visible
+  ---
+  duration_ms: 0.863415
+  type: 'test'
+  ...
+# Subtest: a corrupt dedupe file is an actual error and is not replaced by an empty history
+ok 27 - a corrupt dedupe file is an actual error and is not replaced by an empty history
+  ---
+  duration_ms: 0.984382
+  type: 'test'
+  ...
+# Subtest: permission errors remain visible instead of being classified as a first boot
+ok 28 - permission errors remain visible instead of being classified as a first boot
+  ---
+  duration_ms: 0.984424
+  type: 'test'
+  ...
+# Subtest: a valid existing dedupe file is read without refresh, rewrite or reset
+ok 29 - a valid existing dedupe file is read without refresh, rewrite or reset
+  ---
+  duration_ms: 1.269454
+  type: 'test'
+  ...
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# Subtest: 失败的资产簿提交拒绝成功、回滚内存并保留原文件及流水；重试和重启读到同一份记录
+ok 30 - 失败的资产簿提交拒绝成功、回滚内存并保留原文件及流水；重试和重启读到同一份记录
+  ---
+  duration_ms: 9.432401
+  type: 'test'
+  ...
+# Subtest: 拒绝损坏的编辑输入后，随后的有效保存不会夹带先前修改
+ok 31 - 拒绝损坏的编辑输入后，随后的有效保存不会夹带先前修改
+  ---
+  duration_ms: 4.157807
+  type: 'test'
+  ...
+# Subtest: 两台隔离客户端通过同一 HTTP 资产簿保存与读回，写盘失败时保留上次资金及边界
+ok 32 - 两台隔离客户端通过同一 HTTP 资产簿保存与读回，写盘失败时保留上次资金及边界
+  ---
+  duration_ms: 735.255616
+  type: 'test'
+  ...
+# Subtest: use eligibility requires the original row, actual reception and explicit use permissions
+ok 33 - use eligibility requires the original row, actual reception and explicit use permissions
+  ---
+  duration_ms: 5.490139
+  type: 'test'
+  ...
+# Subtest: funds preserve a genuine zero and never borrow a price timestamp
+ok 34 - funds preserve a genuine zero and never borrow a price timestamp
+  ---
+  duration_ms: 1.169206
+  type: 'test'
+  ...
+# Subtest: sector funds require causal timestamps and keep stale observations dated
+ok 35 - sector funds require causal timestamps and keep stale observations dated
+  ---
+  duration_ms: 0.891977
+  type: 'test'
+  ...
+# Subtest: full-A EM uses its own f124 while price time never becomes funds time
+ok 36 - full-A EM uses its own f124 while price time never becomes funds time
+  ---
+  duration_ms: 3.343611
+  type: 'test'
+  ...
+# Subtest: Sina full-A cannot guess the original date from HH:MM or the local clock
+ok 37 - Sina full-A cannot guess the original date from HH:MM or the local clock
+  ---
+  duration_ms: 1.950451
+  type: 'test'
+  ...
+# Subtest: index collection retains Tencent original time, including old and unknown observations
+ok 38 - index collection retains Tencent original time, including old and unknown observations
+  ---
+  duration_ms: 45.559548
+  type: 'test'
+  ...
+# Subtest: index mood text cannot upgrade a new receipt of an old or unknown quote into live
+ok 39 - index mood text cannot upgrade a new receipt of an old or unknown quote into live
+  ---
+  duration_ms: 2.277492
+  type: 'test'
+  ...
+# Subtest: Kline metadata describes dated history and independent cache state without a 15-second expiry
+ok 40 - Kline metadata describes dated history and independent cache state without a 15-second expiry
+  ---
+  duration_ms: 2.192165
+  type: 'test'
+  ...
+# Subtest: actual Kline read reports memory, disk, fresh source and held-source-failure paths
+ok 41 - actual Kline read reports memory, disk, fresh source and held-source-failure paths
+  ---
+  duration_ms: 5.532412
+  type: 'test'
+  ...
+# Subtest: valuation follows the selected same-row price and labels carried/cost fallbacks
+ok 42 - valuation follows the selected same-row price and labels carried/cost fallbacks
+  ---
+  duration_ms: 0.911909
+  type: 'test'
+  ...
+# Subtest: paper snapshot exposes per-position quality and cannot manufacture a buy timestamp
+ok 43 - paper snapshot exposes per-position quality and cannot manufacture a buy timestamp
+  ---
+  duration_ms: 4.284939
+  type: 'test'
+  ...
+# Subtest: paper position UI distinguishes cost, carried, old and unknown marks in readable text
+ok 44 - paper position UI distinguishes cost, carried, old and unknown marks in readable text
+  ---
+  duration_ms: 36.849151
+  type: 'test'
+  ...
+# Subtest: ingest keeps actual receivedAt/mode separately from local ingestion time
+ok 45 - ingest keeps actual receivedAt/mode separately from local ingestion time
+  ---
+  duration_ms: 2.351447
+  type: 'test'
+  ...
+# Subtest: automatic paper authority rejects observation/simulated sources, including through its price cache
+ok 46 - automatic paper authority rejects observation/simulated sources, including through its price cache
+  ---
+  duration_ms: 4.181988
+  type: 'test'
+  ...
+# Subtest: imported, fixture, mock and synthetic evidence cannot enter automatic authority or reminders
+ok 47 - imported, fixture, mock and synthetic evidence cannot enter automatic authority or reminders
+  ---
+  duration_ms: 5.671563
+  type: 'test'
+  ...
+# Subtest: old full-A holding fallback remains valued and observed without trading advice or notifications
+ok 48 - old full-A holding fallback remains valued and observed without trading advice or notifications
+  ---
+  duration_ms: 19.373987
+  type: 'test'
+  ...
+# Subtest: THS fallback never claims its local retrieval is the original price time
+ok 49 - THS fallback never claims its local retrieval is the original price time
+  ---
+  duration_ms: 1.670629
+  type: 'test'
+  ...
+# Subtest: a fresh same-row allowed holding quote preserves the established risk action and mock notification
+ok 50 - a fresh same-row allowed holding quote preserves the established risk action and mock notification
+  ---
+  duration_ms: 2.102413
+  type: 'test'
+  ...
+# Subtest: valuation cache retains explicit conflicting source and trade date evidence even when price matches
+ok 51 - valuation cache retains explicit conflicting source and trade date evidence even when price matches
+  ---
+  duration_ms: 0.463343
+  type: 'test'
+  ...
+1..51
+# tests 51
+# suites 0
+# pass 51
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2285.945384

@@ -6,6 +6,7 @@ const crypto=require('node:crypto');
 const store=require('./research-workspace-store');
 const {summarizeConditions,summarizeRuleDisagreement}=require('./research-decision-review');
 const {aShareCalendarDate}=require('./a-share-calendar');
+const {researchInstant}=require('./observed-market-timing');
 const {validateObservation,alertsForRecord}=require('./paper-plan-observer');
 const FLAGS={...store.FLAGS,accountMutated:false,autoPromotion:false};
 const SCHEMA='fayo-evolution-workflow-v1';
@@ -141,6 +142,23 @@ function referenceOutcome(row,asOf,horizon,priceIndex){
   maxFavourablePct:round((Math.max(...b.map(x=>x.high))/b[0].open-1)*100),maxAdversePct:round((Math.min(...b.map(x=>x.low))/b[0].open-1)*100),
   reason:'同窗原始价格观察，入选与落选同口径；缺少完整成交限制和费用时不计算净收益'};
 }
+function signalLifecycleProjection(row,item,event,asOf){
+ const context=plain(item.researchContext)?store.canonical(item.researchContext):null;
+ const sourceAsOf=time(context?.sourceAsOf)?context.sourceAsOf:null;
+ const explicitClock=value=>['number','string'].includes(typeof value)?researchInstant(value):null;
+ const boundaries=[context?.expiresAt,context?.validUntil].filter(x=>x!=null).map(explicitClock);
+ const sourceKnown=context&&['recorded','partial','omitted-capacity'].includes(context.status)&&sourceAsOf!==null&&sourceAsOf<=event.recordedAt&&
+  sourceAsOf<=(time(event.data.asOf)?event.data.asOf:event.recordedAt);
+ const deadline=sourceKnown&&boundaries.length&&boundaries.every(x=>x!==null)?Math.min(...boundaries):null;
+ const expired=deadline!==null&&asOf>=deadline;
+ return {...row,signalId:typeof context?.signalId==='string'?context.signalId:null,
+  strategyVersion:typeof context?.strategyVersion==='string'?context.strategyVersion:null,sourceAsOf,
+  rationaleVersion:typeof context?.rationaleVersion==='string'?context.rationaleVersion:null,
+  expiresAt:context?.expiresAt??null,validUntil:context?.validUntil??null,horizon:context?.horizon??null,holdingPeriod:context?.holdingPeriod??null,
+  researchContext:context,lifecycle:{status:deadline===null?'unknown':expired?'expired':'within-explicit-window',
+   originalState:row.state,originalStatus:row.rawStatus,deadlineAt:deadline,expiredAt:expired?deadline:null,
+   reason:deadline===null?'NO_KNOWN_EXPLICIT_VALIDITY':expired?'EXPLICIT_VALIDITY_ELAPSED':'EXPLICIT_VALIDITY_NOT_ELAPSED'}};
+}
 function candidateLifecycle(events=[],{archive={},asOf=Date.now(),code}={}){
  atOf(asOf);bounded(events,10000,'研究历史');
  const states=new Map(),rows=[];
@@ -154,11 +172,11 @@ function candidateLifecycle(events=[],{archive={},asOf=Date.now(),code}={}){
    if(raw==='unknown'&&previous?.lastDefiniteStatus==='selected')state='invalidated';
    const reasons=arr(item.reasons).map(r=>text(r.reason||r.stage)).filter(Boolean);
    const reason=reasons.join('；')||({selected:'原筛选条件全部通过，首次入选',observe:'再次观察，原条件仍通过',upgraded:'原证据恢复或排名提高',downgraded:'仍在候选，但原排名下降',rejected:'原筛选条件未通过',reentered:'原淘汰或失效后重新通过筛选',invalidated:'原证据不足，暂停沿用旧结论',unknown:'尚无足够证据'}[state]);
-   const row={id:store.digest([event.hash,symbol]),sourceId:event.hash,sequence:event.sequence,code:symbol,name:text(item.name,80),state,rawStatus:raw,lastDefiniteStatus:raw==='unknown'?previous?.lastDefiniteStatus||null:raw,
+   const row=signalLifecycleProjection({id:store.digest([event.hash,symbol]),sourceId:event.hash,sequence:event.sequence,code:symbol,name:text(item.name,80),state,rawStatus:raw,lastDefiniteStatus:raw==='unknown'?previous?.lastDefiniteStatus||null:raw,
     previousState:previous?.state||null,previousId:previous?.id||null,rank:finite(item.rank)?item.rank:null,score:finite(item.score)?item.score:null,
     at:event.data.asOf,recordedAt:event.recordedAt,day:dateOk(item.tradeDate)?item.tradeDate:aShareCalendarDate(event.data.asOf||event.recordedAt),
     reason,version:event.data.codeVersion?.fingerprint||null,provenance:text(item.provenance||event.data.provenance,160),conditions:arr(item.conditions).slice(0,30),
-    evidenceIds:[event.hash],omittedFromLatest:false};
+    evidenceIds:[event.hash],omittedFromLatest:false},item,event,asOf);
    states.set(symbol,row);rows.push(row);
   }
   // A smaller supplied universe is not a rejection event. Keep the previous
@@ -166,15 +184,18 @@ function candidateLifecycle(events=[],{archive={},asOf=Date.now(),code}={}){
   for(const [symbol,old]of states)if(!seen.has(symbol))states.set(symbol,{...old,omittedFromLatest:true});
  }
  const priceIndex=followupEvidence(archive,asOf);
- const filtered=rows.filter(row=>!code||row.code===code).map(row=>({...row,outcomes:[1,5].map(h=>referenceOutcome(row,asOf,h,priceIndex))}));
+ const filtered=rows.filter(row=>!code||row.code===code).map(row=>({...row,outcomes:[1,5].map(h=>({...referenceOutcome(row,asOf,h,priceIndex),
+  signalId:row.signalId,screenRunId:row.sourceId,candidateId:row.id,strategyVersion:row.strategyVersion}))}));
  const current=[...states.values()];
+ const validity={expired:current.filter(r=>r.lifecycle.status==='expired').length,
+  withinExplicitWindow:current.filter(r=>r.lifecycle.status==='within-explicit-window').length,unknown:current.filter(r=>r.lifecycle.status==='unknown').length};
  const summary=Object.fromEntries(STATUSES.filter(s=>s!=='all').map(state=>[state,current.filter(r=>r.state===state).length]));
  const groups=['selected','rejected'].map(status=>{
   const samples=filtered.filter(r=>r.rawStatus===status),mature=samples.filter(r=>r.outcomes[1].status==='price-path-only');
   return {status,total:samples.length,pricePathObserved:mature.length,unavailable:samples.length-mature.length,
    meanPriceReturnPct:mature.length?round(mature.reduce((n,r)=>n+r.outcomes[1].priceReturnPct,0)/mature.length):null};
  });
- return {mode:'original-screening-history',scope:{current:'all-observed-symbols',historyCode:code||null,followupCode:code||null},currentTotal:current.length,total:filtered.length,rows:filtered.slice(-1000),truncated:filtered.length>1000,current,summary,followup:groups,
+ return {mode:'original-screening-history',scope:{current:'all-observed-symbols',historyCode:code||null,followupCode:code||null},currentTotal:current.length,total:filtered.length,rows:filtered.slice(-1000),truncated:filtered.length>1000,current,summary,validity,followup:groups,
   sourceCount:screenSnapshots(events,asOf).length,missing:filtered.length?[]:['尚无原筛选归档'],...FLAGS};
 }
 

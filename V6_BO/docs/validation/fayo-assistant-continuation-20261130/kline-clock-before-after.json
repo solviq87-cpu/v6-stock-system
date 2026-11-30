@@ -1,0 +1,45 @@
+{
+  "diagnostic": "real-http-manual-ledger-clock",
+  "observations": [
+    {
+      "mode": "before-parent-clock",
+      "manualStatus": 200,
+      "manualResearch": {
+        "status": "unavailable",
+        "total": null,
+        "rows": []
+      },
+      "ledgerRecordedAt": 1796018295763,
+      "ledgerAnalysisAt": 1775723400000,
+      "backendAt": 1795773600000,
+      "automaticStatus": 200,
+      "automaticCanTrade": false,
+      "automaticHistory": null,
+      "automaticKnownAtAligned": true
+    },
+    {
+      "mode": "after-backend-clock",
+      "manualStatus": 200,
+      "manualResearch": {
+        "status": "available",
+        "total": 1,
+        "rows": [
+          {
+            "id": "48e7be8e2c86cb2e0a1015f4f2f21433f00fe3466fd8ba4160e8269cb3ad65fa",
+            "symbol": "600000",
+            "name": "合成验证股票",
+            "tradeDate": "2026-04-09",
+            "recordedAt": 1795773600000
+          }
+        ]
+      },
+      "ledgerRecordedAt": 1795773600000,
+      "ledgerAnalysisAt": 1775723400000,
+      "backendAt": 1795773600000,
+      "automaticStatus": 200,
+      "automaticCanTrade": false,
+      "automaticHistory": null,
+      "automaticKnownAtAligned": true
+    }
+  ]
+}

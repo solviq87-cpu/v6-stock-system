@@ -16,3 +16,17 @@ test('same event ID at another source stays separate, and tampered latest record
  const bad=structuredClone(rows);bad[0].evidence.body='tampered';assert.equal(trackEventCandidates({journalRows:bad,workspaceEvents:[s],asOf:T+3000}).status,'unknown');
  const later=screen(T+2500);later.data.rows[0].status='rejected';r=trackEventCandidates({journalRows:rows,workspaceEvents:[s,later],asOf:T+3000});assert.equal(r.screen.status,'unavailable');assert.ok(r.rows.every(e=>e.candidates.length===0));});
 test('unknown original time or summary cannot become current event support; explicit empty scope is not proof of no risk',t=>{const f=fixture(t);f.append({publishedAt:null,bodyScope:'provider-summary'});const r=trackEventCandidates({journalRows:f.read(),workspaceEvents:[screen()],asOf:T+3000});assert.equal(r.rows[0].status,'source-evidence-unknown');assert.deepEqual(r.rows[0].candidates,[]);assert.equal(trackEventCandidates({asOf:T}).status,'no-visible-event-records');});
+
+test('late saving an old rationale cannot turn it into a candidate judgement after a news correction',t=>{
+ const f=fixture(t),original=f.append();f.append({kind:'revised',sourceRevisionId:'r2',supersedes:original.eventHash,revisedAt:T+1000,receivedAt:T+1000},T+1000);
+ const rows=[{symbol:'600000',status:'selected',researchContext:{status:'recorded',sourceAsOf:T,signalId:'original-signal-1'}},
+  {symbol:'600001',status:'rejected',researchContext:{status:'unknown',sourceAsOf:null,signalId:'original-signal-2'}}];
+ const stale=trackEventCandidates({journalRows:f.read(),workspaceEvents:[screen(T+2000,rows)],asOf:T+3000}).rows[0];
+ assert.equal(stale.candidateStatus,'needs-new-screen-after-revision');assert.deepEqual(stale.candidates,[]);assert.equal(stale.unresolvedCandidates.length,2);
+ assert.equal(stale.unresolvedCandidates[0].signalId,'original-signal-1');assert.equal(stale.unresolvedCandidates[0].reason,'RATIONALE_NOT_KNOWN_AFTER_EVENT_VERSION');
+ rows[0].researchContext.sourceAsOf=T+1500;
+ const current=trackEventCandidates({journalRows:f.read(),workspaceEvents:[screen(T+2000,rows)],asOf:T+3000}).rows[0];
+ assert.equal(current.candidates.length,1);assert.equal(current.candidates[0].signalId,'original-signal-1');assert.equal(current.candidates[0].sourceAsOf,T+1500);
+ assert.equal(current.candidates[0].association,'same-security-only');assert.equal(current.newsDependencyVerified,false);assert.equal(current.canNotify,false);
+ const prior=trackEventCandidates({journalRows:f.read(),workspaceEvents:[screen(T)],asOf:T}).rows[0];assert.equal(prior.revisionCount,1);assert.equal(prior.current.eventHash,original.eventHash);
+});

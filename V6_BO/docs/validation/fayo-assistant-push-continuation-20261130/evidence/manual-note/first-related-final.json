@@ -1,0 +1,21 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/manual-note-route.test.js",
+    "tests/manual-note-request.test.js",
+    "tests/manual-note-ui.test.js",
+    "tests/manual-note-http.test.js",
+    "tests/feishu-server-transport.test.js",
+    "tests/feishu-transport-scheduler.test.js",
+    "tests/feishu-private-config-guard.test.js",
+    "tests/notification-delivery-view.test.js",
+    "tests/request-security.test.js",
+    "tests/operations-producer-wiring.test.js",
+    "tests/source-package-notice.test.js"
+  ],
+  "exit": 0,
+  "durationSeconds": 3.844,
+  "log": "/workspace/scratch/fe6b8063ab0c/validation/manual-note/related-final.tap"
+}

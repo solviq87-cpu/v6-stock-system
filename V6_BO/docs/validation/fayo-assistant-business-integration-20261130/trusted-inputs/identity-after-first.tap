@@ -1,0 +1,232 @@
+TAP version 13
+# Subtest: failed phone binding restores complete account and preserves in-flight OTP/reset tickets
+ok 1 - failed phone binding restores complete account and preserves in-flight OTP/reset tickets
+  ---
+  duration_ms: 167.606722
+  type: 'test'
+  ...
+# Subtest: first phone binding failure does not create an in-memory account
+ok 2 - first phone binding failure does not create an in-memory account
+  ---
+  duration_ms: 34.673794
+  type: 'test'
+  ...
+# Subtest: successful phone binding clears old OTP only after persistence and preserves other policy
+ok 3 - successful phone binding clears old OTP only after persistence and preserves other policy
+  ---
+  duration_ms: 161.653847
+  type: 'test'
+  ...
+# Subtest: invalid phone does not mutate account, durable data, or OTP
+ok 4 - invalid phone does not mutate account, durable data, or OTP
+  ---
+  duration_ms: 71.479937
+  type: 'test'
+  ...
+# Subtest: failed edit password save restores hash, generation, devices and recovery state
+ok 5 - failed edit password save restores hash, generation, devices and recovery state
+  ---
+  duration_ms: 198.720682
+  type: 'test'
+  ...
+# Subtest: failed view password save restores hash, generation, devices and recovery state
+ok 6 - failed view password save restores hash, generation, devices and recovery state
+  ---
+  duration_ms: 227.209665
+  type: 'test'
+  ...
+# Subtest: successful editor password change keeps recovery phone, revocations, machine key, viewer and policy
+ok 7 - successful editor password change keeps recovery phone, revocations, machine key, viewer and policy
+  ---
+  duration_ms: 199.244963
+  type: 'test'
+  ...
+# Subtest: successful viewer password change revokes viewer devices while keeping editor and recovery fields
+ok 8 - successful viewer password change revokes viewer devices while keeping editor and recovery fields
+  ---
+  duration_ms: 220.876283
+  type: 'test'
+  ...
+# Subtest: unchanged viewer password keeps all devices and generation without a write
+ok 9 - unchanged viewer password keeps all devices and generation without a write
+  ---
+  duration_ms: 132.468558
+  type: 'test'
+  ...
+# Subtest: wrong editor password cannot mutate or persist account
+ok 10 - wrong editor password cannot mutate or persist account
+  ---
+  duration_ms: 94.249353
+  type: 'test'
+  ...
+# Subtest: failed password reset with kick preserves old generation, recovery state and one-time reset ticket
+ok 11 - failed password reset with kick preserves old generation, recovery state and one-time reset ticket
+  ---
+  duration_ms: 158.523478
+  type: 'test'
+  ...
+# Subtest: legacy access loads without enrollment or a write, including original path migration
+ok 12 - legacy access loads without enrollment or a write, including original path migration
+  ---
+  duration_ms: 4.361639
+  type: 'test'
+  ...
+# Subtest: verified preparation is side-effect free and survives the original atomic access writer and restart
+ok 13 - verified preparation is side-effect free and survives the original atomic access writer and restart
+  ---
+  duration_ms: 1.51247
+  type: 'test'
+  ...
+# Subtest: password, recovery, device and phone changes retain the established principal and system
+ok 14 - password, recovery, device and phone changes retain the established principal and system
+  ---
+  duration_ms: 0.657968
+  type: 'test'
+  ...
+# Subtest: all original verified action kinds may prepare first identity, ordinary reads and login are insufficient
+ok 15 - all original verified action kinds may prepare first identity, ordinary reads and login are insufficient
+  ---
+  duration_ms: 1.214448
+  type: 'test'
+  ...
+# Subtest: malformed established identity fails closed in the original loader and is never regenerated
+ok 16 - malformed established identity fails closed in the original loader and is never regenerated
+  ---
+  duration_ms: 1.661557
+  type: 'test'
+  ...
+# Subtest: UUID failure, authority revocation or input replacement cannot commit a new identity
+ok 17 - UUID failure, authority revocation or input replacement cannot commit a new identity
+  ---
+  duration_ms: 0.66942
+  type: 'test'
+  ...
+# Subtest: clock rollback does not erase a well-formed identity or authorize it before establishment
+ok 18 - clock rollback does not erase a well-formed identity or authorize it before establishment
+  ---
+  duration_ms: 1.735216
+  type: 'test'
+  ...
+# Subtest: private owner preparation binds a verified recipient revision without a secret or historical ownership claim
+ok 19 - private owner preparation binds a verified recipient revision without a secret or historical ownership claim
+  ---
+  duration_ms: 1.14014
+  type: 'test'
+  ...
+# Subtest: ordinary probe, async proof and changed authority cannot prepare a private-owner binding
+ok 20 - ordinary probe, async proof and changed authority cannot prepare a private-owner binding
+  ---
+  duration_ms: 0.962051
+  type: 'test'
+  ...
+# Subtest: private ownership refuses replaced routes, revisions, principals, systems, clocks and historical messages
+ok 21 - private ownership refuses replaced routes, revisions, principals, systems, clocks and historical messages
+  ---
+  duration_ms: 1.032107
+  type: 'test'
+  ...
+# Subtest: owner binding persists with the original config CAS writer and a changed config revision is not overwritten
+ok 22 - owner binding persists with the original config CAS writer and a changed config revision is not overwritten
+  ---
+  duration_ms: 9.285799
+  type: 'test'
+  ...
+# Subtest: a failed original access save leaves the existing owner bytes and prepared values unchanged
+ok 23 - a failed original access save leaves the existing owner bytes and prepared values unchanged
+  ---
+  duration_ms: 1.227126
+  type: 'test'
+  ...
+# Subtest: access state is reverted exactly if atomic save fails
+ok 24 - access state is reverted exactly if atomic save fails
+  ---
+  duration_ms: 2.785128
+  type: 'test'
+  ...
+# Subtest: successful device commit retains changed state
+ok 25 - successful device commit retains changed state
+  ---
+  duration_ms: 0.807545
+  type: 'test'
+  ...
+# Subtest: manual revoke and prune use durable commit before SSE/session invalidation
+ok 26 - manual revoke and prune use durable commit before SSE/session invalidation
+  ---
+  duration_ms: 1.897691
+  type: 'test'
+  ...
+# Subtest: OS owner enrollment stores only a private purpose-bound digest and preserves existing account
+ok 27 - OS owner enrollment stores only a private purpose-bound digest and preserves existing account
+  ---
+  duration_ms: 7.562156
+  type: 'test'
+  ...
+# Subtest: replacement and expiration retire old codes; purposes can be enrolled independently
+ok 28 - replacement and expiration retire old codes; purposes can be enrolled independently
+  ---
+  duration_ms: 2.263621
+  type: 'test'
+  ...
+# Subtest: enrollment rejects writable or linked authority paths and automatic non-TTY issuance
+ok 29 - enrollment rejects writable or linked authority paths and automatic non-TTY issuance
+  ---
+  duration_ms: 63.225805
+  type: 'test'
+  ...
+# Subtest: concurrent workers can consume a recovery credential only once across restarts
+ok 30 - concurrent workers can consume a recovery credential only once across restarts
+  ---
+  duration_ms: 92.749701
+  type: 'test'
+  ...
+# Subtest: actual reset route accepts an enrolled owner key without Feishu and keeps authorized devices across restart
+ok 31 - actual reset route accepts an enrolled owner key without Feishu and keeps authorized devices across restart
+  ---
+  duration_ms: 1502.238347
+  type: 'test'
+  ...
+# Subtest: known rolled-back writes release the reservation while concurrent use stays blocked
+ok 32 - known rolled-back writes release the reservation while concurrent use stays blocked
+  ---
+  duration_ms: 1.868023
+  type: 'test'
+  ...
+# Subtest: actual failed password save preserves the same owner recovery key for a safe retry
+ok 33 - actual failed password save preserves the same owner recovery key for a safe retry
+  ---
+  duration_ms: 607.981567
+  type: 'test'
+  ...
+# Subtest: password reset snapshots previous access state before mutation
+ok 34 - password reset snapshots previous access state before mutation
+  ---
+  duration_ms: 1.215179
+  type: 'test'
+  ...
+# Subtest: password reset restores previous access state on failed save
+ok 35 - password reset restores previous access state on failed save
+  ---
+  duration_ms: 0.235892
+  type: 'test'
+  ...
+# Subtest: reset token is consumed only after durable save
+ok 36 - reset token is consumed only after durable save
+  ---
+  duration_ms: 0.246581
+  type: 'test'
+  ...
+# Subtest: session invalidation follows durable save
+ok 37 - session invalidation follows durable save
+  ---
+  duration_ms: 0.132931
+  type: 'test'
+  ...
+1..37
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3655.390478

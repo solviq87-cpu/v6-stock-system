@@ -1,0 +1,58 @@
+{
+  "src/core/investment-assistant-preferences.js": {
+    "sha256": "ac335314a0e3051db47635bb8c983081ee90a22a8763a280a83c589a6a44ebe7",
+    "bytes": 13849
+  },
+  "src/core/investment-assistant-center.js": {
+    "sha256": "ca9b5e5cc6de17f40cc7f11ea36e58a1aeab8b4196e0601dccdc67f630a9a1fb",
+    "bytes": 23842
+  },
+  "src/core/investment-assistant-horizon.js": {
+    "sha256": "85c1e6fbb6f562e30408a907c0433d2fc42d92b5dd7636ea4f85edeaca730d52",
+    "bytes": 1050
+  },
+  "src/core/investment-assistant-weekly.js": {
+    "sha256": "e5a592421efad93922fb87f475e9d85172acb80d43158bb8295770a1f1bcdd4f",
+    "bytes": 7277
+  },
+  "src/core/investment-assistant-message.js": {
+    "sha256": "b9d7617d9fcd8a880e421f40c49f4abc58c2fe971ba78fd17f6807cd6d72dd2b",
+    "bytes": 24012
+  },
+  "src/server/assistant-intraday-producer.js": {
+    "sha256": "2e326bcd5cdebaeccb1395604ebe45062b07cc742223c56ebffcb941d999177a",
+    "bytes": 8287
+  },
+  "src/server/assistant-stock-producer.js": {
+    "sha256": "6e88131a04723f30d20816577eee83911e7f2d3447480f96d979e38556726ee3",
+    "bytes": 6432
+  },
+  "src/server/assistant-weekly-source.js": {
+    "sha256": "3dfd2d78b1c11993c8797ee5f03e9ce2cf6a4adfe898c9bd2d3a96df4025ffe0",
+    "bytes": 6773
+  },
+  "src/research/shortline/store.mjs": {
+    "sha256": "18413a821c1bd1d0c944d8c9250cafef9ac7cfdaaf8c804bd3b0037a209ccfce",
+    "bytes": 23018
+  },
+  "tests/investment-assistant-horizon-consumption.test.js": {
+    "sha256": "d834b6ec9f467a2553dc778fd9ac2b5b117895e3c7c9f14dff173a94d41f7b10",
+    "bytes": 5115
+  },
+  "tests/investment-assistant-report-preferences.test.js": {
+    "sha256": "5a19952d90134755d48281832996e62dab6b125884129593d6bc45909368a92e",
+    "bytes": 7649
+  },
+  "tests/investment-assistant-weekly.test.js": {
+    "sha256": "cacad40931d2a00c1d3e6df67cc8f34f08c2e35d169d55aae563808ecdb6bce1",
+    "bytes": 3715
+  },
+  "tests/assistant-weekly-source.test.js": {
+    "sha256": "feb1757604491e0dd87c92fe669dfc916f04e54c1cb5e8e152dde3266ef480b6",
+    "bytes": 14260
+  },
+  "tests/assistant-weekly-runtime-integration.test.js": {
+    "sha256": "071fd262fc9ee328ffc4a9e75a66a16c80a2c0b5552bbba5470c8db594fc1d66",
+    "bytes": 14672
+  }
+}

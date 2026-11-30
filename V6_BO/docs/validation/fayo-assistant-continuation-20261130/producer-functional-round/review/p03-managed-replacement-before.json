@@ -1,0 +1,20 @@
+{
+  "case": "configured buffer replaced by stronger new reservation after saved settings removal",
+  "jobs": 1,
+  "beforeSend": {
+    "ok": true
+  },
+  "released": [],
+  "logs": [],
+  "sources": [
+    {
+      "code": "000001",
+      "type": "趋势票",
+      "signalId": "a7fda0b61e2047f0f1057d1f5f064c272fd5d490961c531f4df64b0dd354683a",
+      "triggerAt": 1796004000000,
+      "quoteAt": 1796003999000,
+      "strategyVersion": "original-signal-v3",
+      "missing": []
+    }
+  ]
+}

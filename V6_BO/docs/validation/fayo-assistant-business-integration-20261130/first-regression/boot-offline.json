@@ -1,0 +1,33 @@
+{
+  "stage": "boot-offline",
+  "startedAtUTC": "2026-11-30T13:50:38.198790+00:00",
+  "command": [
+    "node",
+    "tests/full-server-isolated-smoke.js",
+    "--offline-normal-boot"
+  ],
+  "exitCode": 0,
+  "durationSeconds": 16.228,
+  "sourceBefore": {
+    "sha256": "d88554f7683509b6c28e0bdce7cfe89981b136595853d037bbdfb4ab1231344c",
+    "files": 2962,
+    "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+  },
+  "sourceAfter": {
+    "sha256": "d88554f7683509b6c28e0bdce7cfe89981b136595853d037bbdfb4ab1231344c",
+    "files": 2962,
+    "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+  },
+  "sourceUnchanged": true,
+  "counts": {},
+  "log": "boot-offline.log",
+  "environment": {
+    "TZ": "Asia/Shanghai",
+    "testConcurrency": "2",
+    "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "nativeTestSkipsRetained": true
+  },
+  "productionDeployed": false,
+  "realFeishuVerified": false,
+  "realDeviceReceipt": false
+}

@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: an approved P0 reaches the original private sender with ordinary quota exhausted and quiet hours active
+ok 1 - an approved P0 reaches the original private sender with ordinary quota exhausted and quiet hours active
+  ---
+  duration_ms: 25.98006
+  type: 'test'
+  ...
+# Subtest: P1 P2 P3 continue to obey ordinary quota even with caller supplied manual force and urgent flags
+ok 2 - P1 P2 P3 continue to obey ordinary quota even with caller supplied manual force and urgent flags
+  ---
+  duration_ms: 10.699867
+  type: 'test'
+  ...
+# Subtest: P1 cannot bypass quiet hours through force or manual and releases its unused ordinary reservation
+ok 3 - P1 cannot bypass quiet hours through force or manual and releases its unused ordinary reservation
+  ---
+  duration_ms: 2.195918
+  type: 'test'
+  ...
+# Subtest: fabricated, serialized, replayed or other-authority capabilities never acquire quota exemption
+ok 4 - fabricated, serialized, replayed or other-authority capabilities never acquire quota exemption
+  ---
+  duration_ms: 2.96372
+  type: 'test'
+  ...
+# Subtest: an issued capability is bound to exact original content and cannot be repurposed
+ok 5 - an issued capability is bound to exact original content and cannot be repurposed
+  ---
+  duration_ms: 1.475422
+  type: 'test'
+  ...
+# Subtest: a valid private capability cannot be redirected to a public route or a different event
+ok 6 - a valid private capability cannot be redirected to a public route or a different event
+  ---
+  duration_ms: 3.127054
+  type: 'test'
+  ...
+# Subtest: P0 labels without a current approving review or with altered source policy cannot issue a capability
+ok 7 - P0 labels without a current approving review or with altered source policy cannot issue a capability
+  ---
+  duration_ms: 6.093681
+  type: 'test'
+  ...
+# Subtest: revocation, changed rule version, changed ownership and expiry while queued block transport recheck
+ok 8 - revocation, changed rule version, changed ownership and expiry while queued block transport recheck
+  ---
+  duration_ms: 7.06812
+  type: 'test'
+  ...
+# Subtest: unknown receipt settlement guard and clock rollback cannot authorize another attempt
+ok 9 - unknown receipt settlement guard and clock rollback cannot authorize another attempt
+  ---
+  duration_ms: 2.64383
+  type: 'test'
+  ...
+# Subtest: expiry during the existing guard or synchronous policy evaluation is rejected at the later real clock
+ok 10 - expiry during the existing guard or synchronous policy evaluation is rejected at the later real clock
+  ---
+  duration_ms: 3.509484
+  type: 'test'
+  ...
+# Subtest: missing identity report private route or asynchronous original guards fail closed
+ok 11 - missing identity report private route or asynchronous original guards fail closed
+  ---
+  duration_ms: 16.168357
+  type: 'test'
+  ...
+# Subtest: primary role and private-channel readiness remain effective for approved P0
+ok 12 - primary role and private-channel readiness remain effective for approved P0
+  ---
+  duration_ms: 1.96319
+  type: 'test'
+  ...
+# Subtest: the real root preview and queue use one review hook and freeze only actually rendered news evidence
+ok 13 - the real root preview and queue use one review hook and freeze only actually rendered news evidence
+  ---
+  duration_ms: 24.772145
+  type: 'test'
+  ...
+# Subtest: a same-title journal revision blocks the already frozen queued summary without waiting for source refresh
+ok 14 - a same-title journal revision blocks the already frozen queued summary without waiting for source refresh
+  ---
+  duration_ms: 14.208371
+  type: 'test'
+  ...
+# Subtest: a terminal retraction invalidates the frozen queue even when the old title and positive cache remain
+ok 15 - a terminal retraction invalidates the frozen queue even when the old title and positive cache remain
+  ---
+  duration_ms: 11.505441
+  type: 'test'
+  ...
+# Subtest: unknown intake or a damaged original journal blocks dispatch of the earlier approved summary
+ok 16 - unknown intake or a damaged original journal blocks dispatch of the earlier approved summary
+  ---
+  duration_ms: 12.08385
+  type: 'test'
+  ...
+# Subtest: news identity sets cannot omit, duplicate, replace or carry extra unbound evidence rows
+ok 17 - news identity sets cannot omit, duplicate, replace or carry extra unbound evidence rows
+  ---
+  duration_ms: 9.608957
+  type: 'test'
+  ...
+# Subtest: a non-allow original rule result is never rescued or replaced by the news allowlist
+ok 18 - a non-allow original rule result is never rescued or replaced by the news allowlist
+  ---
+  duration_ms: 8.226116
+  type: 'test'
+  ...
+# Subtest: root forwards all four exact priorities and the same source policy; a true enqueue return is not receipt
+ok 19 - root forwards all four exact priorities and the same source policy; a true enqueue return is not receipt
+  ---
+  duration_ms: 4.022243
+  type: 'test'
+  ...
+# Subtest: removing the covered stock from current holdings revokes a previously reviewed personal summary
+ok 20 - removing the covered stock from current holdings revokes a previously reviewed personal summary
+  ---
+  duration_ms: 5.285833
+  type: 'test'
+  ...
+# Subtest: removing a watchlist stock or failing to read its authority stops queued dispatch without public fallback
+ok 21 - removing a watchlist stock or failing to read its authority stops queued dispatch without public fallback
+  ---
+  duration_ms: 8.285296
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 274.284258

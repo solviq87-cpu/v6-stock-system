@@ -1,0 +1,622 @@
+TAP version 13
+# Subtest: original scheduler sends selected legacy review once and retains its private inbox
+ok 1 - original scheduler sends selected legacy review once and retains its private inbox
+  ---
+  duration_ms: 46.475455
+  type: 'test'
+  ...
+# Subtest: original scheduler sends selected custom review once and retains its private inbox
+ok 2 - original scheduler sends selected custom review once and retains its private inbox
+  ---
+  duration_ms: 32.867644
+  type: 'test'
+  ...
+# Subtest: original scheduler sends selected ai-research review once and retains its private inbox
+ok 3 - original scheduler sends selected ai-research review once and retains its private inbox
+  ---
+  duration_ms: 22.142411
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for master off
+ok 4 - original scheduler keeps inbox but cancels ordinary review for master off
+  ---
+  duration_ms: 15.242969
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for research off
+ok 5 - original scheduler keeps inbox but cancels ordinary review for research off
+  ---
+  duration_ms: 17.667545
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for holdings-only
+ok 6 - original scheduler keeps inbox but cancels ordinary review for holdings-only
+  ---
+  duration_ms: 15.832178
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for watchlist-only
+ok 7 - original scheduler keeps inbox but cancels ordinary review for watchlist-only
+  ---
+  duration_ms: 15.660557
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for industries-only
+ok 8 - original scheduler keeps inbox but cancels ordinary review for industries-only
+  ---
+  duration_ms: 21.192092
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for important-opportunities
+ok 9 - original scheduler keeps inbox but cancels ordinary review for important-opportunities
+  ---
+  duration_ms: 17.776932
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for risk-only
+ok 10 - original scheduler keeps inbox but cancels ordinary review for risk-only
+  ---
+  duration_ms: 17.808621
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for market-summary
+ok 11 - original scheduler keeps inbox but cancels ordinary review for market-summary
+  ---
+  duration_ms: 17.38087
+  type: 'test'
+  ...
+# Subtest: disabled review preserves independent original factor risk and its retry types
+ok 12 - disabled review preserves independent original factor risk and its retry types
+  ---
+  duration_ms: 35.170003
+  type: 'test'
+  ...
+# Subtest: successful actual config save revokes only review immediately across off/on before second device
+ok 13 - successful actual config save revokes only review immediately across off/on before second device
+  ---
+  duration_ms: 37.855361
+  type: 'test'
+  ...
+# Subtest: a failed original config CAS cannot revoke an otherwise eligible ordinary notice
+ok 14 - a failed original config CAS cannot revoke an otherwise eligible ordinary notice
+  ---
+  duration_ms: 33.203718
+  type: 'test'
+  ...
+# Subtest: configured persisted review retry cannot revive across off/on between completed ticks
+ok 15 - configured persisted review retry cannot revive across off/on between completed ticks
+  ---
+  duration_ms: 32.212375
+  type: 'test'
+  ...
+# Subtest: same global configuration revision conservatively cancels configured old retries after other saves
+ok 16 - same global configuration revision conservatively cancels configured old retries after other saves
+  ---
+  duration_ms: 31.306875
+  type: 'test'
+  ...
+# Subtest: never-configured legacy retry survives unrelated original configuration saves
+ok 17 - never-configured legacy retry survives unrelated original configuration saves
+  ---
+  duration_ms: 37.833699
+  type: 'test'
+  ...
+# Subtest: old pending without revision preserves only never-configured legacy behavior
+ok 18 - old pending without revision preserves only never-configured legacy behavior
+  ---
+  duration_ms: 27.189454
+  type: 'test'
+  ...
+# Subtest: old pending without revision preserves only risk after assistant configuration
+ok 19 - old pending without revision preserves only risk after assistant configuration
+  ---
+  duration_ms: 18.816911
+  type: 'test'
+  ...
+# Subtest: review canceled during unknown gateway response is not retained as an ordinary retry; risk remains
+ok 20 - review canceled during unknown gateway response is not retained as an ordinary retry; risk remains
+  ---
+  duration_ms: 25.660243
+  type: 'test'
+  ...
+# Subtest: original watcher permanently revokes review after throw while primary remains
+ok 21 - original watcher permanently revokes review after throw while primary remains
+  ---
+  duration_ms: 336.755249
+  type: 'test'
+  ...
+# Subtest: original watcher permanently revokes review after promise while primary remains
+ok 22 - original watcher permanently revokes review after promise while primary remains
+  ---
+  duration_ms: 338.0002
+  type: 'test'
+  ...
+# Subtest: original watcher permanently revokes review after removed while primary remains
+ok 23 - original watcher permanently revokes review after removed while primary remains
+  ---
+  duration_ms: 336.665837
+  type: 'test'
+  ...
+# Subtest: original watcher permanently revokes review after mode while primary remains
+ok 24 - original watcher permanently revokes review after mode while primary remains
+  ---
+  duration_ms: 332.973016
+  type: 'test'
+  ...
+# Subtest: shutdown followed by restart cannot replay an inbox review generated while disabled
+ok 25 - shutdown followed by restart cannot replay an inbox review generated while disabled
+  ---
+  duration_ms: 16.911047
+  type: 'test'
+  ...
+# Subtest: final authorized HTTP projection reads current configuration after worker completion
+ok 26 - final authorized HTTP projection reads current configuration after worker completion
+  ---
+  duration_ms: 11.745733
+  type: 'test'
+  ...
+# Subtest: HTTP worker read cannot revive old review across configuration ABA and cannot hide its inbox
+ok 27 - HTTP worker read cannot revive old review across configuration ABA and cannot hide its inbox
+  ---
+  duration_ms: 12.653907
+  type: 'test'
+  ...
+# Subtest: configuration read failure mutes only ordinary review in the authenticated inbox
+ok 28 - configuration read failure mutes only ordinary review in the authenticated inbox
+  ---
+  duration_ms: 8.665236
+  type: 'test'
+  ...
+# Subtest: notices read does not return a private inbox after editor authority is withdrawn during worker read
+ok 29 - notices read does not return a private inbox after editor authority is withdrawn during worker read
+  ---
+  duration_ms: 8.343664
+  type: 'test'
+  ...
+# Subtest: actual workspace worker consumes shared review flag false with isolated original empty transport
+ok 30 - actual workspace worker consumes shared review flag false with isolated original empty transport
+  ---
+  duration_ms: 429.330163
+  type: 'test'
+  ...
+# Subtest: actual workspace worker consumes shared review flag true with isolated original empty transport
+ok 31 - actual workspace worker consumes shared review flag true with isolated original empty transport
+  ---
+  duration_ms: 332.657358
+  type: 'test'
+  ...
+# Subtest: original foreground polling keeps both page and system reminders from disabled/re-enabled old review
+ok 32 - original foreground polling keeps both page and system reminders from disabled/re-enabled old review
+  ---
+  duration_ms: 15.77831
+  type: 'test'
+  ...
+# Subtest: original foreground polling keeps risk while preventing disabled/re-enabled old review
+ok 33 - original foreground polling keeps risk while preventing disabled/re-enabled old review
+  ---
+  duration_ms: 14.121588
+  type: 'test'
+  ...
+# Subtest: real authenticated HTTP and actual workspace worker expose preserved inbox with current ordinary preference
+ok 34 - real authenticated HTTP and actual workspace worker expose preserved inbox with current ordinary preference
+  ---
+  duration_ms: 991.147858
+  type: 'test'
+  ...
+# Subtest: F49.3 actual single-account gross-risk event groups two holdings and remains in the original private notice lifecycle
+ok 35 - F49.3 actual single-account gross-risk event groups two holdings and remains in the original private notice lifecycle
+  ---
+  duration_ms: 260.999819
+  type: 'test'
+  ...
+# Subtest: F49.3 original holding notice cannot revive across primary replica primary ABA before real queue dispatch
+ok 36 - F49.3 original holding notice cannot revive across primary replica primary ABA before real queue dispatch
+  ---
+  duration_ms: 80.444616
+  type: 'test'
+  ...
+# Subtest: manual source refuses false permission before creating an archive
+ok 37 - manual source refuses false permission before creating an archive
+  ---
+  duration_ms: 10.020442
+  type: 'test'
+  ...
+# Subtest: manual source refuses nonboolean permission before creating an archive
+ok 38 - manual source refuses nonboolean permission before creating an archive
+  ---
+  duration_ms: 3.533515
+  type: 'test'
+  ...
+# Subtest: manual source refuses throws permission before creating an archive
+ok 39 - manual source refuses throws permission before creating an archive
+  ---
+  duration_ms: 3.535567
+  type: 'test'
+  ...
+# Subtest: manual source rechecks before idempotent replay and preserves the previously authorized record
+ok 40 - manual source rechecks before idempotent replay and preserves the previously authorized record
+  ---
+  duration_ms: 29.465429
+  type: 'test'
+  ...
+# Subtest: manual source refuses revocation during staged sync and removes unpublished staging files
+ok 41 - manual source refuses revocation during staged sync and removes unpublished staging files
+  ---
+  duration_ms: 18.579975
+  type: 'test'
+  ...
+# Subtest: manual source normal explicit authorization preserves exact ledger and replay semantics
+ok 42 - manual source normal explicit authorization preserves exact ledger and replay semantics
+  ---
+  duration_ms: 15.286088
+  type: 'test'
+  ...
+# Subtest: real manual worker intrinsically guards missing authorization without a caller flag
+ok 43 - real manual worker intrinsically guards missing authorization without a caller flag
+  ---
+  duration_ms: 7.732316
+  type: 'test'
+  ...
+# Subtest: real manual worker intrinsically guards false authorization without a caller flag
+ok 44 - real manual worker intrinsically guards false authorization without a caller flag
+  ---
+  duration_ms: 3.93515
+  type: 'test'
+  ...
+# Subtest: real manual worker intrinsically guards nonboolean authorization without a caller flag
+ok 45 - real manual worker intrinsically guards nonboolean authorization without a caller flag
+  ---
+  duration_ms: 4.045512
+  type: 'test'
+  ...
+# Subtest: real manual worker intrinsically guards throws authorization without a caller flag
+ok 46 - real manual worker intrinsically guards throws authorization without a caller flag
+  ---
+  duration_ms: 3.931068
+  type: 'test'
+  ...
+# Subtest: real manual worker fresh commit checkpoint blocks revocation
+ok 47 - real manual worker fresh commit checkpoint blocks revocation
+  ---
+  duration_ms: 228.127063
+  type: 'test'
+  ...
+# Subtest: real manual worker fresh commit checkpoint blocks role-ABA
+ok 48 - real manual worker fresh commit checkpoint blocks role-ABA
+  ---
+  duration_ms: 119.763686
+  type: 'test'
+  ...
+# Subtest: real authorized manual worker retains source and idempotence with the existing permit
+ok 49 - real authorized manual worker retains source and idempotence with the existing permit
+  ---
+  duration_ms: 258.68992
+  type: 'test'
+  ...
+# Subtest: manual read worker remains read-only without a write permit
+ok 50 - manual read worker remains read-only without a write permit
+  ---
+  duration_ms: 131.602651
+  type: 'test'
+  ...
+# Subtest: manual projection refuses revoked permission before creating its derived archive
+ok 51 - manual projection refuses revoked permission before creating its derived archive
+  ---
+  duration_ms: 46.811127
+  type: 'test'
+  ...
+# Subtest: manual projection rechecks after async imports and at publication, retaining its source
+ok 52 - manual projection rechecks after async imports and at publication, retaining its source
+  ---
+  duration_ms: 19.125428
+  type: 'test'
+  ...
+# Subtest: manual projection revocation during staging cannot replace the derived archive
+ok 53 - manual projection revocation during staging cannot replace the derived archive
+  ---
+  duration_ms: 19.177576
+  type: 'test'
+  ...
+# Subtest: revocation after the real authorized source commit preserves it and defers only its projection
+ok 54 - revocation after the real authorized source commit preserves it and defers only its projection
+  ---
+  duration_ms: 195.155898
+  type: 'test'
+  ...
+# Subtest: original manual HTTP route forwards live header editor and primary checks to its write worker
+ok 55 - original manual HTTP route forwards live header editor and primary checks to its write worker
+  ---
+  duration_ms: 45.202047
+  type: 'test'
+  ...
+# Subtest: deep request cannot start a write after the original snapshot crossed a restored role
+ok 56 - deep request cannot start a write after the original snapshot crossed a restored role
+  ---
+  duration_ms: 3.497098
+  type: 'test'
+  ...
+# Subtest: deep worker callback stays revoked and its late report cannot become current
+ok 57 - deep worker callback stays revoked and its late report cannot become current
+  ---
+  duration_ms: 0.611293
+  type: 'test'
+  ...
+# Subtest: queued original settings cannot start under a new authority after immediate revocation
+ok 58 - queued original settings cannot start under a new authority after immediate revocation
+  ---
+  duration_ms: 4.495527
+  type: 'test'
+  ...
+# Subtest: actual worker commit handshake cannot revive an authorize callback that returns true after revocation
+ok 59 - actual worker commit handshake cannot revive an authorize callback that returns true after revocation
+  ---
+  duration_ms: 154.175751
+  type: 'test'
+  ...
+# Subtest: identical readonly requests share within an authority but cannot join an older authority promise
+ok 60 - identical readonly requests share within an authority but cannot join an older authority promise
+  ---
+  duration_ms: 121.116372
+  type: 'test'
+  ...
+# Subtest: fresh authorized requests preserve normal HTTP reports, settings and original request idempotence
+ok 61 - fresh authorized requests preserve normal HTTP reports, settings and original request idempotence
+  ---
+  duration_ms: 164.947693
+  type: 'test'
+  ...
+# Subtest: a failed config write restores both bot addresses, mail and other fields in memory and on disk
+ok 62 - a failed config write restores both bot addresses, mail and other fields in memory and on disk
+  ---
+  duration_ms: 13.395564
+  type: 'test'
+  ...
+# Subtest: failed final readback restores the last committed authority file and its in-memory state
+ok 63 - failed final readback restores the last committed authority file and its in-memory state
+  ---
+  duration_ms: 3.765307
+  type: 'test'
+  ...
+# Subtest: written config preserves both channels and unrelated fields across restart and rejects stale device version
+ok 64 - written config preserves both channels and unrelated fields across restart and rejects stale device version
+  ---
+  duration_ms: 7.166184
+  type: 'test'
+  ...
+# Subtest: explicit private volume migrates legacy values once and fails closed on broken or deleted authority
+ok 65 - explicit private volume migrates legacy values once and fails closed on broken or deleted authority
+  ---
+  duration_ms: 10.411253
+  type: 'test'
+  ...
+# Subtest: new store detects an out-of-process edit before overwriting it and rejects an unavailable volume
+ok 66 - new store detects an out-of-process edit before overwriting it and rejects an unavailable volume
+  ---
+  duration_ms: 3.59876
+  type: 'test'
+  ...
+# Subtest: favorite workspaces keep ordering, reject unknown or duplicate keys and preserve other settings
+ok 67 - favorite workspaces keep ordering, reject unknown or duplicate keys and preserve other settings
+  ---
+  duration_ms: 6.605485
+  type: 'test'
+  ...
+# Subtest: legacy values project into disabled assistant defaults without changing legacy configuration
+ok 68 - legacy values project into disabled assistant defaults without changing legacy configuration
+  ---
+  duration_ms: 3.06354
+  type: 'test'
+  ...
+# Subtest: stored preferences are authoritative and independent returned snapshots cannot mutate settings
+ok 69 - stored preferences are authoritative and independent returned snapshots cannot mutate settings
+  ---
+  duration_ms: 0.806565
+  type: 'test'
+  ...
+# Subtest: assistant edits produce one complete patch for original limits, quiet hours and unrelated settings
+ok 70 - assistant edits produce one complete patch for original limits, quiet hours and unrelated settings
+  ---
+  duration_ms: 1.083881
+  type: 'test'
+  ...
+# Subtest: conflicting old and new values reject the whole patch while equal values are accepted
+ok 71 - conflicting old and new values reject the whole patch while equal values are accepted
+  ---
+  duration_ms: 2.694779
+  type: 'test'
+  ...
+# Subtest: old-client limit edits update stored assistant settings and preserve zero as unlimited
+ok 72 - old-client limit edits update stored assistant settings and preserve zero as unlimited
+  ---
+  duration_ms: 0.366661
+  type: 'test'
+  ...
+# Subtest: quiet disable and re-enable mirror the original equal-times convention without losing the saved end
+ok 73 - quiet disable and re-enable mirror the original equal-times convention without losing the saved end
+  ---
+  duration_ms: 1.090914
+  type: 'test'
+  ...
+# Subtest: a partial old-client quiet edit uses the effective other endpoint and does not change unrelated fields
+ok 74 - a partial old-client quiet edit uses the effective other endpoint and does not change unrelated fields
+  ---
+  duration_ms: 1.058538
+  type: 'test'
+  ...
+# Subtest: malformed settings, shared limits and containers reject without mutating any input
+ok 75 - malformed settings, shared limits and containers reject without mutating any input
+  ---
+  duration_ms: 6.222217
+  type: 'test'
+  ...
+# Subtest: an enabled empty quiet window cannot claim to be active while the original sender treats it as disabled
+ok 76 - an enabled empty quiet window cannot claim to be active while the original sender treats it as disabled
+  ---
+  duration_ms: 0.384016
+  type: 'test'
+  ...
+# Subtest: mirrored settings persist together in the original store and stale revisions cannot replace the winning edit
+ok 77 - mirrored settings persist together in the original store and stale revisions cannot replace the winning edit
+  ---
+  duration_ms: 16.364901
+  type: 'test'
+  ...
+# Subtest: session date/minute, exchange calendar, live role and scheduled receipt govern launch
+ok 78 - session date/minute, exchange calendar, live role and scheduled receipt govern launch
+  ---
+  duration_ms: 23.65759
+  type: 'test'
+  ...
+# Subtest: bounded directory inventory excludes demo, links and unrelated private directories
+ok 79 - bounded directory inventory excludes demo, links and unrelated private directories
+  ---
+  duration_ms: 11.66134
+  type: 'test'
+  ...
+# Subtest: one job at a time, immediate demotion permanently revokes the in-flight lease and can be re-promoted
+ok 80 - one job at a time, immediate demotion permanently revokes the in-flight lease and can be re-promoted
+  ---
+  duration_ms: 0.942822
+  type: 'test'
+  ...
+# Subtest: worker busy defers that book and other eligible books get a turn with bounded concurrency
+ok 81 - worker busy defers that book and other eligible books get a turn with bounded concurrency
+  ---
+  duration_ms: 1.259379
+  type: 'test'
+  ...
+# Subtest: V6 real private research route uses native account, revision CAS, durable observations and empty initialization
+ok 82 - V6 real private research route uses native account, revision CAS, durable observations and empty initialization
+  ---
+  duration_ms: 1661.522832
+  type: 'test'
+  ...
+# Subtest: 短线 API 副本及权限拒绝发生在外部行情读取与存档工作之前
+ok 83 - 短线 API 副本及权限拒绝发生在外部行情读取与存档工作之前
+  ---
+  duration_ms: 1.703382
+  type: 'test'
+  ...
+# Subtest: 真实同步事务去重，历史时点不采用今天读取时刻，新的成交与批注自动形成复盘
+ok 84 - 真实同步事务去重，历史时点不采用今天读取时刻，新的成交与批注自动形成复盘
+  ---
+  duration_ms: 146.382117
+  type: 'test'
+  ...
+# Subtest: 人工预设有生效时点；备份恢复只变更配置并保留命名预设
+ok 85 - 人工预设有生效时点；备份恢复只变更配置并保留命名预设
+  ---
+  duration_ms: 8.808587
+  type: 'test'
+  ...
+# Subtest: 无效数值、字段、标签、提醒时间及伪造历史恢复均拒绝且无部分写入
+ok 86 - 无效数值、字段、标签、提醒时间及伪造历史恢复均拒绝且无部分写入
+  ---
+  duration_ms: 1.248754
+  type: 'test'
+  ...
+# Subtest: 名单与三类特殊标的严格遵守证据可知时间，分类静默保留硬性风控
+ok 87 - 名单与三类特殊标的严格遵守证据可知时间，分类静默保留硬性风控
+  ---
+  duration_ms: 3.184306
+  type: 'test'
+  ...
+# Subtest: 日历风控仅使用相应窗口与可见资料，月底、季末、长假、披露分别可核对
+ok 88 - 日历风控仅使用相应窗口与可见资料，月底、季末、长假、披露分别可核对
+  ---
+  duration_ms: 0.834193
+  type: 'test'
+  ...
+# Subtest: 切换阈值实际改变历史证据，低流动性风险不会被激进模式解除
+ok 89 - 切换阈值实际改变历史证据，低流动性风险不会被激进模式解除
+  ---
+  duration_ms: 1.965415
+  type: 'test'
+  ...
+# Subtest: inactive or demo schedules, replicas, nontrading days and early times do not create a notification
+ok 90 - inactive or demo schedules, replicas, nontrading days and early times do not create a notification
+  ---
+  duration_ms: 16.553913
+  type: 'test'
+  ...
+# Subtest: due research review is a durable account-local inbox without devices; resuming a process does not repeat the day
+ok 91 - due research review is a durable account-local inbox without devices; resuming a process does not repeat the day
+  ---
+  duration_ms: 16.395984
+  type: 'test'
+  ...
+# Subtest: fixed push service endpoints, eight-device bound, redacted public view, mode 0600, VAPID signature and blank payload
+ok 92 - fixed push service endpoints, eight-device bound, redacted public view, mode 0600, VAPID signature and blank payload
+  ---
+  duration_ms: 39.805521
+  type: 'test'
+  ...
+# Subtest: concurrent ticks reserve one delivery, retry honours supplier delay, gone endpoint is removed
+ok 93 - concurrent ticks reserve one delivery, retry honours supplier delay, gone endpoint is removed
+  ---
+  duration_ms: 36.217311
+  type: 'test'
+  ...
+# Subtest: muted categories retain private facts without sending; withdrawing a subscription cancels retries
+ok 94 - muted categories retain private facts without sending; withdrawing a subscription cancels retries
+  ---
+  duration_ms: 25.426851
+  type: 'test'
+  ...
+# Subtest: authenticated replica inbox renders escaped private notes and never requests a device subscription
+ok 95 - authenticated replica inbox renders escaped private notes and never requests a device subscription
+  ---
+  duration_ms: 1.399786
+  type: 'test'
+  ...
+# Subtest: web push banner discards supplied payload and click opens a fixed same-origin authenticated route
+ok 96 - web push banner discards supplied payload and click opens a fixed same-origin authenticated route
+  ---
+  duration_ms: 3.303698
+  type: 'test'
+  ...
+# Subtest: matching consecutive-month risk becomes an account inbox item with its costs and support, once per warning period
+ok 97 - matching consecutive-month risk becomes an account inbox item with its costs and support, once per warning period
+  ---
+  duration_ms: 20.409281
+  type: 'test'
+  ...
+# Subtest: archive reset epoch hides stale bodies and suppresses writes when snapshot guard becomes stale
+ok 98 - archive reset epoch hides stale bodies and suppresses writes when snapshot guard becomes stale
+  ---
+  duration_ms: 82.683764
+  type: 'test'
+  ...
+# Subtest: editor passwords, recovery identifiers and device credentials survive an isolated server replacement
+ok 99 - editor passwords, recovery identifiers and device credentials survive an isolated server replacement
+  ---
+  duration_ms: 2043.701956
+  type: 'test'
+  ...
+# Subtest: partial legacy recovery state migrates once and an unreadable authority prevents initialization
+ok 100 - partial legacy recovery state migrates once and an unreadable authority prevents initialization
+  ---
+  duration_ms: 2.705392
+  type: 'test'
+  ...
+# Subtest: two authenticated clients share persisted settings across app replacement and stale writes cannot undo them
+ok 101 - two authenticated clients share persisted settings across app replacement and stale writes cannot undo them
+  ---
+  duration_ms: 996.110491
+  type: 'test'
+  ...
+# Subtest: real replica config can be read but refuses writes to the settings authority
+ok 102 - real replica config can be read but refuses writes to the settings authority
+  ---
+  duration_ms: 396.865657
+  type: 'test'
+  ...
+1..102
+# tests 102
+# suites 0
+# pass 102
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9009.914693

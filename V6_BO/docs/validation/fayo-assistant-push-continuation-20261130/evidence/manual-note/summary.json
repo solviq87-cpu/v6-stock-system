@@ -1,0 +1,124 @@
+{
+  "scope": "P22 original explicit editor manual note",
+  "changedFiles": [
+    "V6_BO/src/server/manual-note-request.js",
+    "V6_BO/tests/helpers/manual-note.js",
+    "V6_BO/tests/manual-note-http.test.js",
+    "V6_BO/tests/manual-note-request.test.js",
+    "V6_BO/tests/manual-note-route.test.js",
+    "V6_BO/tests/manual-note-ui.test.js",
+    "V6_BO/_test_push_note.js",
+    "V6_BO/server.js",
+    "V6_BO/public/nova/operations.js"
+  ],
+  "baselineRouteTests": {
+    "tests": 9,
+    "pass": 1,
+    "fail": 8,
+    "log": "route-before.tap"
+  },
+  "newTests": 20,
+  "relatedTests": {
+    "tests": 94,
+    "pass": 94,
+    "fail": 0,
+    "skipped": 0,
+    "log": "related-final.tap"
+  },
+  "legacyNote": {
+    "tests": 13,
+    "pass": 13
+  },
+  "legacyPrivacy": {
+    "tests": 22,
+    "pass": 22
+  },
+  "legacyWindow": {
+    "tests": 18,
+    "pass": 15,
+    "fail": 3,
+    "identicalToOriginalBaseline": true,
+    "log": "legacy-window-comparison.json"
+  },
+  "checks": [
+    {
+      "file": "V6_BO/src/server/manual-note-request.js",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "file": "V6_BO/tests/helpers/manual-note.js",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "file": "V6_BO/tests/manual-note-http.test.js",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "file": "V6_BO/tests/manual-note-request.test.js",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "file": "V6_BO/tests/manual-note-route.test.js",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "file": "V6_BO/tests/manual-note-ui.test.js",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "file": "V6_BO/_test_push_note.js",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "file": "V6_BO/server.js",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "file": "V6_BO/public/nova/operations.js",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "command": "git diff --check -- owned tracked files",
+      "exit": 0,
+      "output": ""
+    }
+  ],
+  "hashes": {
+    "V6_BO/src/server/manual-note-request.js": "211d7dbc9014b7cff5f104928e214032c9477a2b800d39fa11de5ccc385ff789",
+    "V6_BO/tests/helpers/manual-note.js": "ef6dc6d0502dbb138c617f7ac73383ed869b8c664ed612edda0dc52f60b3aa86",
+    "V6_BO/tests/manual-note-http.test.js": "ab4efd5c1d4a74c7b8c4a10f2c0f4a7d637c9bcedefe635be034be60cd67c537",
+    "V6_BO/tests/manual-note-request.test.js": "fd7e5ab6f8e5102eb33563b24e1f0851e1b642d098a5377355546b66ec07870e",
+    "V6_BO/tests/manual-note-route.test.js": "9c88d18a8096410ca72b2722347d97ef707e4adee58055ed31e543376ef2e4d7",
+    "V6_BO/tests/manual-note-ui.test.js": "fc3b4aecfb0965bef6b848e3536bceec7f3b5e025767e600552e8eb3f3141ba6",
+    "V6_BO/_test_push_note.js": "fe791a3de0d3faf94e854e2020b32b64bf2e15890f1d959593066be13702e4fa"
+  },
+  "serverRouteSha256": "4111e8b36683877723f0f64d12acf3786fd9e961123e796bee146743b2204efa",
+  "composerSha256": "cfef27111a26bddb3e65949050e8b37e1ce8fa1a441a6b6483e74b835538f77b",
+  "remoteCI": "not-run-by-subagent",
+  "production": "no-send-no-deployment",
+  "earlyReceiptCounterexample": {
+    "before": "early-receipt-before.tap",
+    "beforeFailed": 1,
+    "after": "related-final.tap",
+    "statuses": [
+      "accepted",
+      "unknown",
+      "rejected",
+      "blocked"
+    ],
+    "localReturn": [
+      true,
+      false
+    ]
+  },
+  "receiptPersistence": "best-effort original bounded pushLog; no per-request durability certification"
+}

@@ -62,19 +62,52 @@ test('real server projection preserves legacy next-plan fields while using raw e
  const S={ztPool:[raw({limitUpCount:undefined})],stocks:[],bigMoney:{items:[]},trendPool:[],sectors:[],ztBySector:{},ztDay:date,auction:auction(),myrules:{date:'2026-11-25',count:9}};
  let captured=null,marks=[];
  const DateFixture=class extends Date{static now(){return now;}};
- const deps={S,reviewSnapshotFields:require('../src/core/recommendation-evidence-review').reviewQuoteSnapshotFields,RepairPlans:require('../src/strategy/repair-pattern-plan'),A:{isJunkName:()=>false,calcProfitRatio:()=>null},capTooSmall:()=>false,buzhangItems:()=>[],latestTradeDate:()=>date,NP:{localDate:()=>date},
+ const actualRepairPlans=require('../src/strategy/repair-pattern-plan');
+ let appendResearchOnly=false;
+ const deps={S,RepairPlans:{...actualRepairPlans,joinRepairCandidates(...args){const rows=actualRepairPlans.joinRepairCandidates(...args);return appendResearchOnly?[...rows,{...rows[0],code:'600001',repairResearchOnly:true}]:rows;}},A:{isJunkName:()=>false,calcProfitRatio:()=>null},capTooSmall:()=>false,buzhangItems:()=>[],latestTradeDate:()=>date,NP:{localDate:()=>date},
   em:{pool:(items,fn)=>Promise.all(items.map(fn))},marketReady:()=>true,emptyWhyOf:()=>'',staleMark:(k,v)=>marks.push(v),
   klineRows:async()=>rows,_klineReadMeta:new Map([[code,meta()]]),sectorOfStock:()=>'银行',
   auctionTicksFor:async()=>null,lhbMapCached:async()=>new Map(),MYRULES:{DEFAULTS:MR.DEFAULTS,scan:list=>{captured=list;return MR.scan(list);}},
-  Date:DateFixture,console:{log(){},error(){}},require:id=>{assert.equal(id,'./src/core/live-fourteen-evidence');return gate;}};
- const f=new Function(...Object.keys(deps),body('function nextPlanUniverse() {','\nasync function computeNextPlan')+'\n'+body('async function computeMyRules(limitN) {','\n// 竞价分时缓存（按日）')+'\nreturn {nextPlanUniverse,computeMyRules};')(...Object.values(deps));
- assert.equal(f.nextPlanUniverse()[0].limitUpCount,0);
+  Date:DateFixture,console:{log(){},error(){}},require:id=>{
+   if(id==='./src/core/live-fourteen-evidence')return gate;
+   if(id==='./src/core/recommendation-evidence-review')return require('../src/core/recommendation-evidence-review');
+   assert.fail('unexpected projection dependency: '+id);
+  }};
+ // The production projection now preserves the original quote through this
+ // real server wrapper. Load its real implementation and module, not a stub
+ // that would erase provenance or weaken the fourteen-rule evidence gate.
+ const f=new Function(...Object.keys(deps),body('function reviewSnapshotFields(row) {','\nfunction researchSnapshotFields')+'\n'+
+  body('function nextPlanUniverse() {','\nasync function computeNextPlan')+'\n'+body('async function computeMyRules(limitN) {','\n// 竞价分时缓存（按日）')+'\nreturn {nextPlanUniverse,computeMyRules};')(...Object.values(deps));
+ const original=S.ztPool[0],projected=f.nextPlanUniverse()[0];
+ assert.equal(projected.limitUpCount,0);
+ for(const field of ['code','name','price','sealAmount','floatCap','amount','breakCount'])assert.equal(projected[field],original[field]);
+ assert.deepEqual(projected.fourteenRaw,original);assert.notEqual(projected.fourteenRaw,original);
+ assert.equal(projected.fourteenRaw.limitUpCount,undefined);
+ appendResearchOnly=true;
+ assert.equal(f.nextPlanUniverse().length,2);
+ assert.equal(projected.quoteAt,null);assert.equal(projected.quoteSource,null);
+ assert.equal(projected.receivedAt,original.receivedAt);assert.notEqual(projected.receivedAt,now);
+ assert.notEqual(projected.canNotify,true);assert.notEqual(projected.canTrade,true);
  await f.computeMyRules(120);
+ assert.equal(captured.length,1,'unreleased appended research must not enter original fourteen-rule scan');
+ appendResearchOnly=false;
  assert.equal(captured[0].stock.limitUpCount,null);assert.equal(captured[0].sector.ztCount,null);assert.equal(S.myrules.count,0);
  assert.equal(S.myrules.date,date);assert.equal(S.myrules.canTrade,false);
  const previous=S.myrules;
  deps._klineReadMeta.set(code,meta({cacheLayer:'held-after-source-failure'}));
  await f.computeMyRules(120);assert.equal(S.myrules,previous);assert.equal(marks.at(-1),'held');
+ // A later same-code source can supply the existing funds fallback, but must
+ // not lend its quote time/source to the price copied from the older pool row.
+ S.stocks=[{code,name:'同股较新快照',price:11,quoteAt:now,receivedAt:now,quoteSource:'eastmoney',mainInflow:5e7}];
+ const missingClock=f.nextPlanUniverse()[0];
+ assert.equal(missingClock.quoteAt,null);assert.equal(missingClock.quoteSource,null);
+ assert.equal(missingClock.receivedAt,original.receivedAt);assert.equal(missingClock.price,original.price);
+ assert.deepEqual(missingClock.fourteenRaw,original);
+ const dated={...original,quoteAt:at('15:00:00'),quoteSource:'eastmoney'};S.ztPool=[dated];
+ const datedProjection=f.nextPlanUniverse()[0];
+ assert.equal(datedProjection.quoteAt,dated.quoteAt);assert.equal(datedProjection.quoteSource,dated.quoteSource);
+ assert.equal(datedProjection.receivedAt,dated.receivedAt);assert.notEqual(datedProjection.quoteAt,dated.receivedAt);
+ assert.notEqual(datedProjection.quoteAt,now);assert.deepEqual(datedProjection.fourteenRaw,dated);
 });
 
 test('explicit imported, artificial or conflicting pool receipts never restore the exclusion gate',()=>{

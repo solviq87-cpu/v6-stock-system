@@ -1,0 +1,524 @@
+TAP version 13
+# Subtest: P17 original daily entry preserves private legacy delivery and its original selected body
+ok 1 - P17 original daily entry preserves private legacy delivery and its original selected body
+  ---
+  duration_ms: 60.871391
+  type: 'test'
+  ...
+# Subtest: P17 original daily entry cannot bypass a saved disabled assistant
+not ok 2 - P17 original daily entry cannot bypass a saved disabled assistant
+  ---
+  duration_ms: 26.608904
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:113:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:114:105)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 original weekend entry preserves private legacy delivery and its original selected body
+ok 3 - P17 original weekend entry preserves private legacy delivery and its original selected body
+  ---
+  duration_ms: 26.817358
+  type: 'test'
+  ...
+# Subtest: P17 original weekend entry cannot bypass a saved disabled assistant
+not ok 4 - P17 original weekend entry cannot bypass a saved disabled assistant
+  ---
+  duration_ms: 17.640837
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:113:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:114:105)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 original holiday entry preserves private legacy delivery and its original selected body
+ok 5 - P17 original holiday entry preserves private legacy delivery and its original selected body
+  ---
+  duration_ms: 17.698094
+  type: 'test'
+  ...
+# Subtest: P17 original holiday entry cannot bypass a saved disabled assistant
+not ok 6 - P17 original holiday entry cannot bypass a saved disabled assistant
+  ---
+  duration_ms: 17.023653
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:113:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:114:105)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 original manual entry preserves private legacy delivery and its original selected body
+ok 7 - P17 original manual entry preserves private legacy delivery and its original selected body
+  ---
+  duration_ms: 23.766183
+  type: 'test'
+  ...
+# Subtest: P17 original manual entry cannot bypass a saved disabled assistant
+not ok 8 - P17 original manual entry cannot bypass a saved disabled assistant
+  ---
+  duration_ms: 19.068021
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:113:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:114:105)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 original manual-holiday entry preserves private legacy delivery and its original selected body
+ok 9 - P17 original manual-holiday entry preserves private legacy delivery and its original selected body
+  ---
+  duration_ms: 20.702041
+  type: 'test'
+  ...
+# Subtest: P17 original manual-holiday entry cannot bypass a saved disabled assistant
+not ok 10 - P17 original manual-holiday entry cannot bypass a saved disabled assistant
+  ---
+  duration_ms: 16.159236
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:113:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:114:105)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"categories":{"news":false}}
+not ok 11 - P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"categories":{"news":false}}
+  ---
+  duration_ms: 15.520238
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:120:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:121:83)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"categories":{"portfolio":false}}
+not ok 12 - P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"categories":{"portfolio":false}}
+  ---
+  duration_ms: 16.472826
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:120:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:121:83)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"holdings-only"}
+not ok 13 - P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"holdings-only"}
+  ---
+  duration_ms: 17.726795
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:120:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:121:83)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"watchlist-only"}
+not ok 14 - P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"watchlist-only"}
+  ---
+  duration_ms: 15.777828
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:120:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:121:83)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"industries-only","industries":["银行"]}
+not ok 15 - P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"industries-only","industries":["银行"]}
+  ---
+  duration_ms: 19.987623
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:120:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:121:83)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"risk-only"}
+not ok 16 - P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"risk-only"}
+  ---
+  duration_ms: 19.401066
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:120:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:121:83)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 queued original summary rereads saved preferences: disabled
+not ok 17 - P17 queued original summary rereads saved preferences: disabled
+  ---
+  duration_ms: 17.473251
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:124:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:129:21)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 queued original summary rereads saved preferences: removed
+not ok 18 - P17 queued original summary rereads saved preferences: removed
+  ---
+  duration_ms: 22.704442
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:124:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:129:21)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 queued original summary rereads saved preferences: unreadable
+ok 19 - P17 queued original summary rereads saved preferences: unreadable
+  ---
+  duration_ms: 19.788337
+  type: 'test'
+  ...
+# Subtest: P17 every original aggregate contributor remains bound even beyond eight headline items
+not ok 20 - P17 every original aggregate contributor remains bound even beyond eight headline items
+  ---
+  duration_ms: 29.115346
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:131:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:134:42)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 a wholly unrelated out-of-period event retraction does not invalidate this summary
+ok 21 - P17 a wholly unrelated out-of-period event retraction does not invalidate this summary
+  ---
+  duration_ms: 16.067024
+  type: 'test'
+  ...
+# Subtest: P17 original historical holiday evidence retains its own dates rather than receiving a new current-news TTL
+ok 22 - P17 original historical holiday evidence retains its own dates rather than receiving a new current-news TTL
+  ---
+  duration_ms: 14.633447
+  type: 'test'
+  ...
+# Subtest: P17 an actual journal revision cannot lend its identity to an older queued body
+not ok 23 - P17 an actual journal revision cannot lend its identity to an older queued body
+  ---
+  duration_ms: 21.828427
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:146:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:150:72)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 queued summary rejects an unreadable or changed original dependency: unknown-intake
+not ok 24 - P17 queued summary rejects an unreadable or changed original dependency: unknown-intake
+  ---
+  duration_ms: 17.444496
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:153:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:161:21)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 queued summary rejects an unreadable or changed original dependency: damaged-journal
+not ok 25 - P17 queued summary rejects an unreadable or changed original dependency: damaged-journal
+  ---
+  duration_ms: 19.72988
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:153:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:161:21)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 queued summary rejects an unreadable or changed original dependency: damaged-account
+not ok 26 - P17 queued summary rejects an unreadable or changed original dependency: damaged-account
+  ---
+  duration_ms: 16.513634
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:153:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:161:21)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 queued summary rejects an unreadable or changed original dependency: reset-account
+not ok 27 - P17 queued summary rejects an unreadable or changed original dependency: reset-account
+  ---
+  duration_ms: 23.121029
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:153:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:161:21)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 queued summary rejects an unreadable or changed original dependency: stale-projection
+not ok 28 - P17 queued summary rejects an unreadable or changed original dependency: stale-projection
+  ---
+  duration_ms: 15.547468
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:153:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    blocked (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:103:28)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/news-digest-worktree/V6_BO/tests/assistant-news-digest-producer.test.js:161:21)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: P17 an unknown gateway result keeps the original daily marker without public fallback or retry
+ok 29 - P17 an unknown gateway result keeps the original daily marker without public fallback or retry
+  ---
+  duration_ms: 16.720672
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 9
+# fail 20
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 823.171173

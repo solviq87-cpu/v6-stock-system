@@ -3,13 +3,14 @@ const runtimeTrace=require('../core/runtime-trace');
 
 // One bounded research task per minute. Page reads never launch collectors and
 // neither collector can create executable quotes or modify the paper account.
-function createDecisionCenterBackground({enabled, isPrimary, session, candidates,
+function createDecisionCenterBackground({enabled, isPrimary, session, candidates, getAuthorityVersion=()=>0,
   collectHistory, collectFinancials, historyCandidates = async () => [], clock = Date.now, trace=runtimeTrace}) {
   let pending = false, nextAt = 0, day = '';
   let historyCache = {day:'',at:0,codes:[],cursor:0};
   const attempts = new Map();
   const state = {running:false,lastAttempt:null,lastResult:null,lastSuccessAt:null};
   const normalizeDay = value => String(value || '').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
+  const authorityVersion=()=>{try{const value=getAuthorityVersion();return Number.isSafeInteger(value)&&value>=0?value:null;}catch{return null;}};
   function due(kind, code, now) {
     const row = attempts.get(kind + '/' + code);
     if (!row) return true;
@@ -26,8 +27,8 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
     return typeof evidence.score==='number'&&Number.isFinite(evidence.score)&&evidence.missing.length===0;
   }
   async function tick() {
-    const now = clock(), current = session();
-    if (!Number.isSafeInteger(now)||now<=0||now>8e15||pending || now < nextAt || !enabled() || !isPrimary() || !current?.openDay) return null;
+    const now = clock(), current = session(), authority=authorityVersion();
+    if (authority===null||!Number.isSafeInteger(now)||now<=0||now>8e15||pending || now < nextAt || !enabled() || !isPrimary() || !current?.openDay) return null;
     const currentDay = normalizeDay(current.day);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(currentDay)) return null;
     if (day !== currentDay) { day=currentDay;attempts.clear();historyCache={day:'',at:0,codes:[],cursor:historyCache.cursor}; }
@@ -39,9 +40,12 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
     // signal still needs its outcome after it leaves today's candidate pool.
     nextAt=now+60000;pending=true;state.running=true;
     return trace.async('task.decision-background',async root=>{
-    const stillEligible=(at=clock(),notBefore=now)=>{const live=session();return enabled()&&isPrimary()&&live?.openDay&&
+    let currentRun=true;
+    // Re-promotion cannot authorize a lookup or collector from before the
+    // original demotion. The same closure guards the worker's write checkpoint.
+    const stillEligible=(at=clock(),notBefore=now)=>{try{const live=session();return currentRun&&authorityVersion()===authority&&enabled()&&isPrimary()&&live?.openDay&&
       normalizeDay(live.day)===currentDay&&Number.isSafeInteger(at)&&at>=notBefore&&at<=8e15&&
-      (live.minute>=960)===afterClose&&(afterClose||live.trading);};
+      (live.minute>=960)===afterClose&&(afterClose||live.trading)&&authorityVersion()===authority;}catch{return false;}};
     const lateResult=(at,dispatchAt)=>{
       root.mark('blocked','BUSINESS_REJECTED');
       state.lastResult={...state.lastAttempt,completedAt:Number.isSafeInteger(at)&&at>=dispatchAt&&at<=8e15?at:null,
@@ -78,7 +82,8 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
       let receiptAt=null,admitted=false;
       await trace.async(task.kind==='history'?'market.history':'market.financials',async span=>{
         try{
-          const result=await (task.kind === 'history' ? collectHistory : collectFinancials)({code:task.code,day,now:dispatchAt});
+          const result=await (task.kind === 'history' ? collectHistory : collectFinancials)({code:task.code,day,now:dispatchAt},
+            {authorize:()=>stillEligible(clock(),dispatchAt)});
           receiptAt=clock();
           if(!stillEligible(receiptAt,dispatchAt)){span.mark('blocked','BUSINESS_REJECTED');return;}
           admitted=true;row.success=successful(task.kind,result,task,receiptAt);
@@ -101,7 +106,7 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
       root.fail(error);
       state.lastResult={...state.lastAttempt,completedAt:clock(),status:'unavailable',reason:'研究采集暂不可用；原档案保留，15分钟后有限重试'};
       return state.lastResult;
-    } finally { pending=false;state.running=false; }
+    } finally { currentRun=false;pending=false;state.running=false; }
     });
   }
   return {tick,status:()=>({...state,lastAttempt:state.lastAttempt&&{...state.lastAttempt},lastResult:state.lastResult&&{...state.lastResult}})};

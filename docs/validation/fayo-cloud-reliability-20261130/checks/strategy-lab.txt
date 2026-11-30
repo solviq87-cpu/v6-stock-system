@@ -1,0 +1,33 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> ashare-strategy-lab@1.0.0 test
+> node --test
+
+✔ all 95 rules and every criterion survive the result with explicit missing state (6.1563ms)
+✔ sparse normalized records preserve zero and dates without retaining extra keys (1.972861ms)
+✔ all automatic fact keys resolve from complete inputs, with explicit provenance (2.154797ms)
+✔ ordinary match yields the smallest modeled remaining position allowance (6.200749ms)
+✔ a numeric comparison takes priority over contradictory manual evidence (1.656153ms)
+✔ stop controls take precedence and known independent hazards use OR logic (1.997775ms)
+✔ sharp high-volume index selloff blocks even with incomplete qualitative evidence (1.012862ms)
+✔ index trends, cross-index divergence, turnover and threshold reports use original values (1.298491ms)
+✔ illustrative stop loss rounds no boundary and a gap follows the recorded branch (1.033175ms)
+✔ a draft retains the exact evidence and resets safely on corrupt storage (7.033898ms)
+✔ records retain historical inputs and the matched risk branches at save time (3.487987ms)
+✔ corrupt nested case data never reaches the history views or replaces data on disk (1.326626ms)
+✔ no silent history replacement after a storage error or an update from another tab (1.85027ms)
+✔ history length and personal review outcomes are retained in JSON (15.181148ms)
+✔ CSV handles spreadsheet formulas, quotes, Unicode and negative numeric outcomes (0.729055ms)
+✔ serves the homepage and JavaScript modules with matching GET and HEAD metadata (41.878224ms)
+✔ uses the evaluator statelessly and keeps API errors and health boundaries explicit (14.201064ms)
+✔ the default production endpoint produces the same 95-rule evaluation as the browser (6.705163ms)
+✔ limits body size for declared and streamed requests and rejects non-JSON types (11.382ms)
+✔ exposes only allowed static files inside public/ (10.344009ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 230.491084

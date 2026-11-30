@@ -1,0 +1,2747 @@
+{
+  "synthetic": true,
+  "investmentPerformanceVerified": false,
+  "sourceHashes": {
+    "src/core/research-daily-conclusion.js": "b01f65e9c5a9a473c298c42f2ea2633acc1277a9c88272b6cbdd979e719c0639",
+    "src/core/research-workspace-decision.js": "5cec72cb52de7eddc90f61c3307ea66f86c8c41490033bcf55dc4d189c47065d",
+    "src/core/screening-research-context.js": "260c92bb93a7af4048b832afe1e6e529c97c9b792417dc6a0084e19f82da3b1d"
+  },
+  "rows": [
+    {
+      "id": "valid-control",
+      "input": {
+        "symbol": "600000",
+        "name": "独立合成检查",
+        "signalId": "review-signal",
+        "horizon": 5,
+        "expiresAt": 1775809800000,
+        "quality": {
+          "usable": true
+        },
+        "blockedBySafety": false,
+        "tradable": true,
+        "strategy": {
+          "version": "source-v1",
+          "pass": true,
+          "riskFilter": {
+            "pass": true
+          }
+        },
+        "rationale": {
+          "symbol": "600000",
+          "asOf": 1775723400000,
+          "rationaleVersion": "review-v1",
+          "strategyVersion": "source-v1",
+          "selection": {
+            "watchEligible": true
+          },
+          "reviewPriority": {
+            "lane": "observed-watch",
+            "order": 0,
+            "missing": [],
+            "riskReasons": [],
+            "sourceStatus": "unique"
+          },
+          "sector": {
+            "name": "合成行业",
+            "status": "imported-unverified"
+          },
+          "conditions": {
+            "satisfied": [
+              {
+                "id": "original",
+                "status": "reported-match"
+              }
+            ],
+            "waiting": [],
+            "invalidation": [
+              "原证据撤回则失效"
+            ]
+          },
+          "risks": [],
+          "evidenceReferences": [
+            {
+              "kind": "feed",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "market",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "sector",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            }
+          ],
+          "evidenceIndependence": {
+            "independenceCertified": false,
+            "independentConfirmations": null
+          }
+        }
+      },
+      "context": {
+        "schemaVersion": 1,
+        "status": "recorded",
+        "reason": null,
+        "sourceAsOf": 1775723400000,
+        "signalId": "review-signal",
+        "rationaleVersion": "review-v1",
+        "strategyVersion": "source-v1",
+        "horizon": 5,
+        "holdingPeriod": null,
+        "expiresAt": 1775809800000,
+        "validUntil": null,
+        "conditions": {
+          "satisfied": [
+            {
+              "id": "original",
+              "status": "reported-match"
+            }
+          ],
+          "waiting": [],
+          "invalidation": [
+            "原证据撤回则失效"
+          ]
+        },
+        "evidenceReferences": [
+          {
+            "kind": "feed",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "market",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "sector",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          }
+        ],
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "productionWeightsChanged": false,
+        "selection": {
+          "status": null,
+          "originalScannerPassed": null,
+          "officialCandidate": null,
+          "watchEligible": true,
+          "ruleCount": null,
+          "independentFamilyCount": null,
+          "explanation": null
+        },
+        "market": null,
+        "sector": {
+          "status": "imported-unverified",
+          "name": "合成行业",
+          "relativeStrength": null,
+          "source": null
+        },
+        "price": null,
+        "reviewPriority": {
+          "lane": "observed-watch",
+          "order": 0,
+          "missing": [],
+          "riskReasons": [],
+          "sourceStatus": "unique",
+          "rankingScope": null
+        },
+        "evidenceIndependence": {
+          "independenceCertified": false,
+          "independentConfirmations": null,
+          "matchedFamilyCount": null,
+          "sharedEvidenceGroups": null,
+          "meaning": null
+        },
+        "ruleCoverage": null,
+        "facts": null,
+        "risks": [],
+        "limitations": null,
+        "counterEvidence": null,
+        "truncation": {
+          "fields": []
+        }
+      },
+      "actual": {
+        "priority": 1,
+        "watch": 0,
+        "counterEvidence": [
+          []
+        ],
+        "risks": {
+          "total": 0,
+          "rows": [],
+          "omitted": 0
+        },
+        "reasons": [
+          []
+        ]
+      }
+    },
+    {
+      "id": "explicit-fixture-source",
+      "input": {
+        "symbol": "600000",
+        "name": "独立合成检查",
+        "signalId": "review-signal",
+        "horizon": 5,
+        "expiresAt": 1775809800000,
+        "quality": {
+          "usable": true
+        },
+        "blockedBySafety": false,
+        "tradable": true,
+        "strategy": {
+          "version": "source-v1",
+          "pass": true,
+          "riskFilter": {
+            "pass": true
+          }
+        },
+        "rationale": {
+          "symbol": "600000",
+          "asOf": 1775723400000,
+          "rationaleVersion": "review-v1",
+          "strategyVersion": "source-v1",
+          "selection": {
+            "watchEligible": true
+          },
+          "reviewPriority": {
+            "lane": "observed-watch",
+            "order": 0,
+            "missing": [],
+            "riskReasons": [],
+            "sourceStatus": "unique"
+          },
+          "sector": {
+            "name": "合成行业",
+            "status": "imported-unverified"
+          },
+          "conditions": {
+            "satisfied": [
+              {
+                "id": "original",
+                "status": "reported-match"
+              }
+            ],
+            "waiting": [],
+            "invalidation": [
+              "原证据撤回则失效"
+            ]
+          },
+          "risks": [],
+          "evidenceReferences": [
+            {
+              "kind": "feed",
+              "source": "provided-review-fixture",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "market",
+              "source": "provided-review-fixture",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "sector",
+              "source": "provided-review-fixture",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            }
+          ],
+          "evidenceIndependence": {
+            "independenceCertified": false,
+            "independentConfirmations": null
+          }
+        }
+      },
+      "context": {
+        "schemaVersion": 1,
+        "status": "recorded",
+        "reason": null,
+        "sourceAsOf": 1775723400000,
+        "signalId": "review-signal",
+        "rationaleVersion": "review-v1",
+        "strategyVersion": "source-v1",
+        "horizon": 5,
+        "holdingPeriod": null,
+        "expiresAt": 1775809800000,
+        "validUntil": null,
+        "conditions": {
+          "satisfied": [
+            {
+              "id": "original",
+              "status": "reported-match"
+            }
+          ],
+          "waiting": [],
+          "invalidation": [
+            "原证据撤回则失效"
+          ]
+        },
+        "evidenceReferences": [
+          {
+            "kind": "feed",
+            "source": "provided-review-fixture",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "market",
+            "source": "provided-review-fixture",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "sector",
+            "source": "provided-review-fixture",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          }
+        ],
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "productionWeightsChanged": false,
+        "selection": {
+          "status": null,
+          "originalScannerPassed": null,
+          "officialCandidate": null,
+          "watchEligible": true,
+          "ruleCount": null,
+          "independentFamilyCount": null,
+          "explanation": null
+        },
+        "market": null,
+        "sector": {
+          "status": "imported-unverified",
+          "name": "合成行业",
+          "relativeStrength": null,
+          "source": null
+        },
+        "price": null,
+        "reviewPriority": {
+          "lane": "observed-watch",
+          "order": 0,
+          "missing": [],
+          "riskReasons": [],
+          "sourceStatus": "unique",
+          "rankingScope": null
+        },
+        "evidenceIndependence": {
+          "independenceCertified": false,
+          "independentConfirmations": null,
+          "matchedFamilyCount": null,
+          "sharedEvidenceGroups": null,
+          "meaning": null
+        },
+        "ruleCoverage": null,
+        "facts": null,
+        "risks": [],
+        "limitations": null,
+        "counterEvidence": null,
+        "truncation": {
+          "fields": []
+        }
+      },
+      "actual": {
+        "priority": 0,
+        "watch": 1,
+        "counterEvidence": [
+          []
+        ],
+        "risks": {
+          "total": 0,
+          "rows": [],
+          "omitted": 0
+        },
+        "reasons": [
+          [
+            "来源或原始可知时点不完整",
+            "市场与板块同期证据未齐"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "no-known-or-receipt-clock",
+      "input": {
+        "symbol": "600000",
+        "name": "独立合成检查",
+        "signalId": "review-signal",
+        "horizon": 5,
+        "expiresAt": 1775809800000,
+        "quality": {
+          "usable": true
+        },
+        "blockedBySafety": false,
+        "tradable": true,
+        "strategy": {
+          "version": "source-v1",
+          "pass": true,
+          "riskFilter": {
+            "pass": true
+          }
+        },
+        "rationale": {
+          "symbol": "600000",
+          "asOf": 1775723400000,
+          "rationaleVersion": "review-v1",
+          "strategyVersion": "source-v1",
+          "selection": {
+            "watchEligible": true
+          },
+          "reviewPriority": {
+            "lane": "observed-watch",
+            "order": 0,
+            "missing": [],
+            "riskReasons": [],
+            "sourceStatus": "unique"
+          },
+          "sector": {
+            "name": "合成行业",
+            "status": "imported-unverified"
+          },
+          "conditions": {
+            "satisfied": [
+              {
+                "id": "original",
+                "status": "reported-match"
+              }
+            ],
+            "waiting": [],
+            "invalidation": [
+              "原证据撤回则失效"
+            ]
+          },
+          "risks": [],
+          "evidenceReferences": [
+            {
+              "kind": "feed",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "market",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "sector",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "status": "observed-unverified"
+            }
+          ],
+          "evidenceIndependence": {
+            "independenceCertified": false,
+            "independentConfirmations": null
+          }
+        }
+      },
+      "context": {
+        "schemaVersion": 1,
+        "status": "recorded",
+        "reason": null,
+        "sourceAsOf": 1775723400000,
+        "signalId": "review-signal",
+        "rationaleVersion": "review-v1",
+        "strategyVersion": "source-v1",
+        "horizon": 5,
+        "holdingPeriod": null,
+        "expiresAt": 1775809800000,
+        "validUntil": null,
+        "conditions": {
+          "satisfied": [
+            {
+              "id": "original",
+              "status": "reported-match"
+            }
+          ],
+          "waiting": [],
+          "invalidation": [
+            "原证据撤回则失效"
+          ]
+        },
+        "evidenceReferences": [
+          {
+            "kind": "feed",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": null,
+            "knownAt": null,
+            "recordedAt": null,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "market",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": null,
+            "knownAt": null,
+            "recordedAt": null,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "sector",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": null,
+            "knownAt": null,
+            "recordedAt": null,
+            "status": "observed-unverified"
+          }
+        ],
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "productionWeightsChanged": false,
+        "selection": {
+          "status": null,
+          "originalScannerPassed": null,
+          "officialCandidate": null,
+          "watchEligible": true,
+          "ruleCount": null,
+          "independentFamilyCount": null,
+          "explanation": null
+        },
+        "market": null,
+        "sector": {
+          "status": "imported-unverified",
+          "name": "合成行业",
+          "relativeStrength": null,
+          "source": null
+        },
+        "price": null,
+        "reviewPriority": {
+          "lane": "observed-watch",
+          "order": 0,
+          "missing": [],
+          "riskReasons": [],
+          "sourceStatus": "unique",
+          "rankingScope": null
+        },
+        "evidenceIndependence": {
+          "independenceCertified": false,
+          "independentConfirmations": null,
+          "matchedFamilyCount": null,
+          "sharedEvidenceGroups": null,
+          "meaning": null
+        },
+        "ruleCoverage": null,
+        "facts": null,
+        "risks": [],
+        "limitations": null,
+        "counterEvidence": null,
+        "truncation": {
+          "fields": []
+        }
+      },
+      "actual": {
+        "priority": 0,
+        "watch": 1,
+        "counterEvidence": [
+          []
+        ],
+        "risks": {
+          "total": 0,
+          "rows": [],
+          "omitted": 0
+        },
+        "reasons": [
+          [
+            "来源或原始可知时点不完整",
+            "市场与板块同期证据未齐"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "prior-day-references",
+      "input": {
+        "symbol": "600000",
+        "name": "独立合成检查",
+        "signalId": "review-signal",
+        "horizon": 5,
+        "expiresAt": 1775809800000,
+        "quality": {
+          "usable": true
+        },
+        "blockedBySafety": false,
+        "tradable": true,
+        "strategy": {
+          "version": "source-v1",
+          "pass": true,
+          "riskFilter": {
+            "pass": true
+          }
+        },
+        "rationale": {
+          "symbol": "600000",
+          "asOf": 1775723400000,
+          "rationaleVersion": "review-v1",
+          "strategyVersion": "source-v1",
+          "selection": {
+            "watchEligible": true
+          },
+          "reviewPriority": {
+            "lane": "observed-watch",
+            "order": 0,
+            "missing": [],
+            "riskReasons": [],
+            "sourceStatus": "unique"
+          },
+          "sector": {
+            "name": "合成行业",
+            "status": "imported-unverified"
+          },
+          "conditions": {
+            "satisfied": [
+              {
+                "id": "original",
+                "status": "reported-match"
+              }
+            ],
+            "waiting": [],
+            "invalidation": [
+              "原证据撤回则失效"
+            ]
+          },
+          "risks": [],
+          "evidenceReferences": [
+            {
+              "kind": "feed",
+              "source": "tencent",
+              "tradeDate": "2026-04-08",
+              "observedAt": 1775636999000,
+              "knownAt": 1775636999200,
+              "availableAt": 1775636999100,
+              "recordedAt": 1775636999300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "market",
+              "source": "tencent",
+              "tradeDate": "2026-04-08",
+              "observedAt": 1775636999000,
+              "knownAt": 1775636999200,
+              "availableAt": 1775636999100,
+              "recordedAt": 1775636999300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "sector",
+              "source": "tencent",
+              "tradeDate": "2026-04-08",
+              "observedAt": 1775636999000,
+              "knownAt": 1775636999200,
+              "availableAt": 1775636999100,
+              "recordedAt": 1775636999300,
+              "status": "observed-unverified"
+            }
+          ],
+          "evidenceIndependence": {
+            "independenceCertified": false,
+            "independentConfirmations": null
+          }
+        }
+      },
+      "context": {
+        "schemaVersion": 1,
+        "status": "recorded",
+        "reason": null,
+        "sourceAsOf": 1775723400000,
+        "signalId": "review-signal",
+        "rationaleVersion": "review-v1",
+        "strategyVersion": "source-v1",
+        "horizon": 5,
+        "holdingPeriod": null,
+        "expiresAt": 1775809800000,
+        "validUntil": null,
+        "conditions": {
+          "satisfied": [
+            {
+              "id": "original",
+              "status": "reported-match"
+            }
+          ],
+          "waiting": [],
+          "invalidation": [
+            "原证据撤回则失效"
+          ]
+        },
+        "evidenceReferences": [
+          {
+            "kind": "feed",
+            "source": "tencent",
+            "tradeDate": "2026-04-08",
+            "observedAt": 1775636999000,
+            "availableAt": 1775636999100,
+            "knownAt": 1775636999200,
+            "recordedAt": 1775636999300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "market",
+            "source": "tencent",
+            "tradeDate": "2026-04-08",
+            "observedAt": 1775636999000,
+            "availableAt": 1775636999100,
+            "knownAt": 1775636999200,
+            "recordedAt": 1775636999300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "sector",
+            "source": "tencent",
+            "tradeDate": "2026-04-08",
+            "observedAt": 1775636999000,
+            "availableAt": 1775636999100,
+            "knownAt": 1775636999200,
+            "recordedAt": 1775636999300,
+            "status": "observed-unverified"
+          }
+        ],
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "productionWeightsChanged": false,
+        "selection": {
+          "status": null,
+          "originalScannerPassed": null,
+          "officialCandidate": null,
+          "watchEligible": true,
+          "ruleCount": null,
+          "independentFamilyCount": null,
+          "explanation": null
+        },
+        "market": null,
+        "sector": {
+          "status": "imported-unverified",
+          "name": "合成行业",
+          "relativeStrength": null,
+          "source": null
+        },
+        "price": null,
+        "reviewPriority": {
+          "lane": "observed-watch",
+          "order": 0,
+          "missing": [],
+          "riskReasons": [],
+          "sourceStatus": "unique",
+          "rankingScope": null
+        },
+        "evidenceIndependence": {
+          "independenceCertified": false,
+          "independentConfirmations": null,
+          "matchedFamilyCount": null,
+          "sharedEvidenceGroups": null,
+          "meaning": null
+        },
+        "ruleCoverage": null,
+        "facts": null,
+        "risks": [],
+        "limitations": null,
+        "counterEvidence": null,
+        "truncation": {
+          "fields": []
+        }
+      },
+      "actual": {
+        "priority": 0,
+        "watch": 1,
+        "counterEvidence": [
+          []
+        ],
+        "risks": {
+          "total": 0,
+          "rows": [],
+          "omitted": 0
+        },
+        "reasons": [
+          [
+            "来源或原始可知时点不完整",
+            "市场与板块同期证据未齐"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "superseded-reference",
+      "input": {
+        "symbol": "600000",
+        "name": "独立合成检查",
+        "signalId": "review-signal",
+        "horizon": 5,
+        "expiresAt": 1775809800000,
+        "quality": {
+          "usable": true
+        },
+        "blockedBySafety": false,
+        "tradable": true,
+        "strategy": {
+          "version": "source-v1",
+          "pass": true,
+          "riskFilter": {
+            "pass": true
+          }
+        },
+        "rationale": {
+          "symbol": "600000",
+          "asOf": 1775723400000,
+          "rationaleVersion": "review-v1",
+          "strategyVersion": "source-v1",
+          "selection": {
+            "watchEligible": true
+          },
+          "reviewPriority": {
+            "lane": "observed-watch",
+            "order": 0,
+            "missing": [],
+            "riskReasons": [],
+            "sourceStatus": "unique"
+          },
+          "sector": {
+            "name": "合成行业",
+            "status": "imported-unverified"
+          },
+          "conditions": {
+            "satisfied": [
+              {
+                "id": "original",
+                "status": "reported-match"
+              }
+            ],
+            "waiting": [],
+            "invalidation": [
+              "原证据撤回则失效"
+            ]
+          },
+          "risks": [],
+          "evidenceReferences": [
+            {
+              "kind": "feed",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "market",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "superseded"
+            },
+            {
+              "kind": "sector",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            }
+          ],
+          "evidenceIndependence": {
+            "independenceCertified": false,
+            "independentConfirmations": null
+          }
+        }
+      },
+      "context": {
+        "schemaVersion": 1,
+        "status": "partial",
+        "reason": "EVIDENCE_DECLARED_UNUSABLE",
+        "sourceAsOf": 1775723400000,
+        "signalId": "review-signal",
+        "rationaleVersion": "review-v1",
+        "strategyVersion": "source-v1",
+        "horizon": 5,
+        "holdingPeriod": null,
+        "expiresAt": 1775809800000,
+        "validUntil": null,
+        "conditions": {
+          "satisfied": [
+            {
+              "id": "original",
+              "status": "reported-match"
+            }
+          ],
+          "waiting": [],
+          "invalidation": [
+            "原证据撤回则失效"
+          ]
+        },
+        "evidenceReferences": [
+          {
+            "kind": "feed",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "market",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "superseded"
+          },
+          {
+            "kind": "sector",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          }
+        ],
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "productionWeightsChanged": false,
+        "selection": {
+          "status": null,
+          "originalScannerPassed": null,
+          "officialCandidate": null,
+          "watchEligible": true,
+          "ruleCount": null,
+          "independentFamilyCount": null,
+          "explanation": null
+        },
+        "market": null,
+        "sector": {
+          "status": "imported-unverified",
+          "name": "合成行业",
+          "relativeStrength": null,
+          "source": null
+        },
+        "price": null,
+        "reviewPriority": {
+          "lane": "observed-watch",
+          "order": 0,
+          "missing": [],
+          "riskReasons": [],
+          "sourceStatus": "unique",
+          "rankingScope": null
+        },
+        "evidenceIndependence": {
+          "independenceCertified": false,
+          "independentConfirmations": null,
+          "matchedFamilyCount": null,
+          "sharedEvidenceGroups": null,
+          "meaning": null
+        },
+        "ruleCoverage": null,
+        "facts": null,
+        "risks": [],
+        "limitations": null,
+        "counterEvidence": null,
+        "truncation": {
+          "fields": []
+        }
+      },
+      "actual": {
+        "priority": 0,
+        "watch": 1,
+        "counterEvidence": [
+          []
+        ],
+        "risks": {
+          "total": 0,
+          "rows": [],
+          "omitted": 0
+        },
+        "reasons": [
+          [
+            "原判断上下文缺失、不完整或超过保存预算",
+            "来源或原始可知时点不完整",
+            "市场与板块同期证据未齐"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "missing-reference-status",
+      "input": {
+        "symbol": "600000",
+        "name": "独立合成检查",
+        "signalId": "review-signal",
+        "horizon": 5,
+        "expiresAt": 1775809800000,
+        "quality": {
+          "usable": true
+        },
+        "blockedBySafety": false,
+        "tradable": true,
+        "strategy": {
+          "version": "source-v1",
+          "pass": true,
+          "riskFilter": {
+            "pass": true
+          }
+        },
+        "rationale": {
+          "symbol": "600000",
+          "asOf": 1775723400000,
+          "rationaleVersion": "review-v1",
+          "strategyVersion": "source-v1",
+          "selection": {
+            "watchEligible": true
+          },
+          "reviewPriority": {
+            "lane": "observed-watch",
+            "order": 0,
+            "missing": [],
+            "riskReasons": [],
+            "sourceStatus": "unique"
+          },
+          "sector": {
+            "name": "合成行业",
+            "status": "imported-unverified"
+          },
+          "conditions": {
+            "satisfied": [
+              {
+                "id": "original",
+                "status": "reported-match"
+              }
+            ],
+            "waiting": [],
+            "invalidation": [
+              "原证据撤回则失效"
+            ]
+          },
+          "risks": [],
+          "evidenceReferences": [
+            {
+              "kind": "feed",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "market",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300
+            },
+            {
+              "kind": "sector",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            }
+          ],
+          "evidenceIndependence": {
+            "independenceCertified": false,
+            "independentConfirmations": null
+          }
+        }
+      },
+      "context": {
+        "schemaVersion": 1,
+        "status": "recorded",
+        "reason": null,
+        "sourceAsOf": 1775723400000,
+        "signalId": "review-signal",
+        "rationaleVersion": "review-v1",
+        "strategyVersion": "source-v1",
+        "horizon": 5,
+        "holdingPeriod": null,
+        "expiresAt": 1775809800000,
+        "validUntil": null,
+        "conditions": {
+          "satisfied": [
+            {
+              "id": "original",
+              "status": "reported-match"
+            }
+          ],
+          "waiting": [],
+          "invalidation": [
+            "原证据撤回则失效"
+          ]
+        },
+        "evidenceReferences": [
+          {
+            "kind": "feed",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "market",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": null
+          },
+          {
+            "kind": "sector",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          }
+        ],
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "productionWeightsChanged": false,
+        "selection": {
+          "status": null,
+          "originalScannerPassed": null,
+          "officialCandidate": null,
+          "watchEligible": true,
+          "ruleCount": null,
+          "independentFamilyCount": null,
+          "explanation": null
+        },
+        "market": null,
+        "sector": {
+          "status": "imported-unverified",
+          "name": "合成行业",
+          "relativeStrength": null,
+          "source": null
+        },
+        "price": null,
+        "reviewPriority": {
+          "lane": "observed-watch",
+          "order": 0,
+          "missing": [],
+          "riskReasons": [],
+          "sourceStatus": "unique",
+          "rankingScope": null
+        },
+        "evidenceIndependence": {
+          "independenceCertified": false,
+          "independentConfirmations": null,
+          "matchedFamilyCount": null,
+          "sharedEvidenceGroups": null,
+          "meaning": null
+        },
+        "ruleCoverage": null,
+        "facts": null,
+        "risks": [],
+        "limitations": null,
+        "counterEvidence": null,
+        "truncation": {
+          "fields": []
+        }
+      },
+      "actual": {
+        "priority": 0,
+        "watch": 1,
+        "counterEvidence": [
+          []
+        ],
+        "risks": {
+          "total": 0,
+          "rows": [],
+          "omitted": 0
+        },
+        "reasons": [
+          [
+            "来源或原始可知时点不完整",
+            "市场与板块同期证据未齐"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "explicit-counterevidence",
+      "input": {
+        "symbol": "600000",
+        "name": "独立合成检查",
+        "signalId": "review-signal",
+        "horizon": 5,
+        "expiresAt": 1775809800000,
+        "quality": {
+          "usable": true
+        },
+        "blockedBySafety": false,
+        "tradable": true,
+        "strategy": {
+          "version": "source-v1",
+          "pass": true,
+          "riskFilter": {
+            "pass": true
+          }
+        },
+        "rationale": {
+          "symbol": "600000",
+          "asOf": 1775723400000,
+          "rationaleVersion": "review-v1",
+          "strategyVersion": "source-v1",
+          "selection": {
+            "watchEligible": true
+          },
+          "reviewPriority": {
+            "lane": "observed-watch",
+            "order": 0,
+            "missing": [],
+            "riskReasons": [],
+            "sourceStatus": "unique"
+          },
+          "sector": {
+            "name": "合成行业",
+            "status": "imported-unverified"
+          },
+          "conditions": {
+            "satisfied": [
+              {
+                "id": "original",
+                "status": "reported-match"
+              }
+            ],
+            "waiting": [],
+            "invalidation": [
+              "原证据撤回则失效"
+            ]
+          },
+          "risks": [],
+          "evidenceReferences": [
+            {
+              "kind": "feed",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "market",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "sector",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            }
+          ],
+          "evidenceIndependence": {
+            "independenceCertified": false,
+            "independentConfirmations": null
+          },
+          "counterEvidence": [
+            "原公告已被撤回，支持依据不再有效"
+          ]
+        }
+      },
+      "context": {
+        "schemaVersion": 1,
+        "status": "recorded",
+        "reason": null,
+        "sourceAsOf": 1775723400000,
+        "signalId": "review-signal",
+        "rationaleVersion": "review-v1",
+        "strategyVersion": "source-v1",
+        "horizon": 5,
+        "holdingPeriod": null,
+        "expiresAt": 1775809800000,
+        "validUntil": null,
+        "conditions": {
+          "satisfied": [
+            {
+              "id": "original",
+              "status": "reported-match"
+            }
+          ],
+          "waiting": [],
+          "invalidation": [
+            "原证据撤回则失效"
+          ]
+        },
+        "evidenceReferences": [
+          {
+            "kind": "feed",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "market",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "sector",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          }
+        ],
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "productionWeightsChanged": false,
+        "selection": {
+          "status": null,
+          "originalScannerPassed": null,
+          "officialCandidate": null,
+          "watchEligible": true,
+          "ruleCount": null,
+          "independentFamilyCount": null,
+          "explanation": null
+        },
+        "market": null,
+        "sector": {
+          "status": "imported-unverified",
+          "name": "合成行业",
+          "relativeStrength": null,
+          "source": null
+        },
+        "price": null,
+        "reviewPriority": {
+          "lane": "observed-watch",
+          "order": 0,
+          "missing": [],
+          "riskReasons": [],
+          "sourceStatus": "unique",
+          "rankingScope": null
+        },
+        "evidenceIndependence": {
+          "independenceCertified": false,
+          "independentConfirmations": null,
+          "matchedFamilyCount": null,
+          "sharedEvidenceGroups": null,
+          "meaning": null
+        },
+        "ruleCoverage": null,
+        "facts": null,
+        "risks": [],
+        "limitations": null,
+        "counterEvidence": [
+          "原公告已被撤回，支持依据不再有效"
+        ],
+        "truncation": {
+          "fields": []
+        }
+      },
+      "actual": {
+        "priority": 0,
+        "watch": 1,
+        "counterEvidence": [
+          [
+            "原公告已被撤回，支持依据不再有效"
+          ]
+        ],
+        "risks": {
+          "total": 1,
+          "rows": [
+            "原公告已被撤回，支持依据不再有效"
+          ],
+          "omitted": 0
+        },
+        "reasons": [
+          [
+            "原判断保留反面证据或风险"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "invalid-horizon-0",
+      "input": {
+        "symbol": "600000",
+        "name": "独立合成检查",
+        "signalId": "review-signal",
+        "horizon": 0,
+        "expiresAt": 1775809800000,
+        "quality": {
+          "usable": true
+        },
+        "blockedBySafety": false,
+        "tradable": true,
+        "strategy": {
+          "version": "source-v1",
+          "pass": true,
+          "riskFilter": {
+            "pass": true
+          }
+        },
+        "rationale": {
+          "symbol": "600000",
+          "asOf": 1775723400000,
+          "rationaleVersion": "review-v1",
+          "strategyVersion": "source-v1",
+          "selection": {
+            "watchEligible": true
+          },
+          "reviewPriority": {
+            "lane": "observed-watch",
+            "order": 0,
+            "missing": [],
+            "riskReasons": [],
+            "sourceStatus": "unique"
+          },
+          "sector": {
+            "name": "合成行业",
+            "status": "imported-unverified"
+          },
+          "conditions": {
+            "satisfied": [
+              {
+                "id": "original",
+                "status": "reported-match"
+              }
+            ],
+            "waiting": [],
+            "invalidation": [
+              "原证据撤回则失效"
+            ]
+          },
+          "risks": [],
+          "evidenceReferences": [
+            {
+              "kind": "feed",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "market",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "sector",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            }
+          ],
+          "evidenceIndependence": {
+            "independenceCertified": false,
+            "independentConfirmations": null
+          }
+        }
+      },
+      "context": {
+        "schemaVersion": 1,
+        "status": "recorded",
+        "reason": null,
+        "sourceAsOf": 1775723400000,
+        "signalId": "review-signal",
+        "rationaleVersion": "review-v1",
+        "strategyVersion": "source-v1",
+        "horizon": 0,
+        "holdingPeriod": null,
+        "expiresAt": 1775809800000,
+        "validUntil": null,
+        "conditions": {
+          "satisfied": [
+            {
+              "id": "original",
+              "status": "reported-match"
+            }
+          ],
+          "waiting": [],
+          "invalidation": [
+            "原证据撤回则失效"
+          ]
+        },
+        "evidenceReferences": [
+          {
+            "kind": "feed",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "market",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "sector",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          }
+        ],
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "productionWeightsChanged": false,
+        "selection": {
+          "status": null,
+          "originalScannerPassed": null,
+          "officialCandidate": null,
+          "watchEligible": true,
+          "ruleCount": null,
+          "independentFamilyCount": null,
+          "explanation": null
+        },
+        "market": null,
+        "sector": {
+          "status": "imported-unverified",
+          "name": "合成行业",
+          "relativeStrength": null,
+          "source": null
+        },
+        "price": null,
+        "reviewPriority": {
+          "lane": "observed-watch",
+          "order": 0,
+          "missing": [],
+          "riskReasons": [],
+          "sourceStatus": "unique",
+          "rankingScope": null
+        },
+        "evidenceIndependence": {
+          "independenceCertified": false,
+          "independentConfirmations": null,
+          "matchedFamilyCount": null,
+          "sharedEvidenceGroups": null,
+          "meaning": null
+        },
+        "ruleCoverage": null,
+        "facts": null,
+        "risks": [],
+        "limitations": null,
+        "counterEvidence": null,
+        "truncation": {
+          "fields": []
+        }
+      },
+      "actual": {
+        "priority": 0,
+        "watch": 1,
+        "counterEvidence": [
+          []
+        ],
+        "risks": {
+          "total": 0,
+          "rows": [],
+          "omitted": 0
+        },
+        "reasons": [
+          [
+            "原适用期限缺失或不能核对交易日范围"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "invalid-horizon--1",
+      "input": {
+        "symbol": "600000",
+        "name": "独立合成检查",
+        "signalId": "review-signal",
+        "horizon": -1,
+        "expiresAt": 1775809800000,
+        "quality": {
+          "usable": true
+        },
+        "blockedBySafety": false,
+        "tradable": true,
+        "strategy": {
+          "version": "source-v1",
+          "pass": true,
+          "riskFilter": {
+            "pass": true
+          }
+        },
+        "rationale": {
+          "symbol": "600000",
+          "asOf": 1775723400000,
+          "rationaleVersion": "review-v1",
+          "strategyVersion": "source-v1",
+          "selection": {
+            "watchEligible": true
+          },
+          "reviewPriority": {
+            "lane": "observed-watch",
+            "order": 0,
+            "missing": [],
+            "riskReasons": [],
+            "sourceStatus": "unique"
+          },
+          "sector": {
+            "name": "合成行业",
+            "status": "imported-unverified"
+          },
+          "conditions": {
+            "satisfied": [
+              {
+                "id": "original",
+                "status": "reported-match"
+              }
+            ],
+            "waiting": [],
+            "invalidation": [
+              "原证据撤回则失效"
+            ]
+          },
+          "risks": [],
+          "evidenceReferences": [
+            {
+              "kind": "feed",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "market",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "sector",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            }
+          ],
+          "evidenceIndependence": {
+            "independenceCertified": false,
+            "independentConfirmations": null
+          }
+        }
+      },
+      "context": {
+        "schemaVersion": 1,
+        "status": "recorded",
+        "reason": null,
+        "sourceAsOf": 1775723400000,
+        "signalId": "review-signal",
+        "rationaleVersion": "review-v1",
+        "strategyVersion": "source-v1",
+        "horizon": -1,
+        "holdingPeriod": null,
+        "expiresAt": 1775809800000,
+        "validUntil": null,
+        "conditions": {
+          "satisfied": [
+            {
+              "id": "original",
+              "status": "reported-match"
+            }
+          ],
+          "waiting": [],
+          "invalidation": [
+            "原证据撤回则失效"
+          ]
+        },
+        "evidenceReferences": [
+          {
+            "kind": "feed",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "market",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "sector",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          }
+        ],
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "productionWeightsChanged": false,
+        "selection": {
+          "status": null,
+          "originalScannerPassed": null,
+          "officialCandidate": null,
+          "watchEligible": true,
+          "ruleCount": null,
+          "independentFamilyCount": null,
+          "explanation": null
+        },
+        "market": null,
+        "sector": {
+          "status": "imported-unverified",
+          "name": "合成行业",
+          "relativeStrength": null,
+          "source": null
+        },
+        "price": null,
+        "reviewPriority": {
+          "lane": "observed-watch",
+          "order": 0,
+          "missing": [],
+          "riskReasons": [],
+          "sourceStatus": "unique",
+          "rankingScope": null
+        },
+        "evidenceIndependence": {
+          "independenceCertified": false,
+          "independentConfirmations": null,
+          "matchedFamilyCount": null,
+          "sharedEvidenceGroups": null,
+          "meaning": null
+        },
+        "ruleCoverage": null,
+        "facts": null,
+        "risks": [],
+        "limitations": null,
+        "counterEvidence": null,
+        "truncation": {
+          "fields": []
+        }
+      },
+      "actual": {
+        "priority": 0,
+        "watch": 1,
+        "counterEvidence": [
+          []
+        ],
+        "risks": {
+          "total": 0,
+          "rows": [],
+          "omitted": 0
+        },
+        "reasons": [
+          [
+            "原适用期限缺失或不能核对交易日范围"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "invalid-horizon-false",
+      "input": {
+        "symbol": "600000",
+        "name": "独立合成检查",
+        "signalId": "review-signal",
+        "horizon": false,
+        "expiresAt": 1775809800000,
+        "quality": {
+          "usable": true
+        },
+        "blockedBySafety": false,
+        "tradable": true,
+        "strategy": {
+          "version": "source-v1",
+          "pass": true,
+          "riskFilter": {
+            "pass": true
+          }
+        },
+        "rationale": {
+          "symbol": "600000",
+          "asOf": 1775723400000,
+          "rationaleVersion": "review-v1",
+          "strategyVersion": "source-v1",
+          "selection": {
+            "watchEligible": true
+          },
+          "reviewPriority": {
+            "lane": "observed-watch",
+            "order": 0,
+            "missing": [],
+            "riskReasons": [],
+            "sourceStatus": "unique"
+          },
+          "sector": {
+            "name": "合成行业",
+            "status": "imported-unverified"
+          },
+          "conditions": {
+            "satisfied": [
+              {
+                "id": "original",
+                "status": "reported-match"
+              }
+            ],
+            "waiting": [],
+            "invalidation": [
+              "原证据撤回则失效"
+            ]
+          },
+          "risks": [],
+          "evidenceReferences": [
+            {
+              "kind": "feed",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "market",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "sector",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            }
+          ],
+          "evidenceIndependence": {
+            "independenceCertified": false,
+            "independentConfirmations": null
+          }
+        }
+      },
+      "context": {
+        "schemaVersion": 1,
+        "status": "recorded",
+        "reason": null,
+        "sourceAsOf": 1775723400000,
+        "signalId": "review-signal",
+        "rationaleVersion": "review-v1",
+        "strategyVersion": "source-v1",
+        "horizon": false,
+        "holdingPeriod": null,
+        "expiresAt": 1775809800000,
+        "validUntil": null,
+        "conditions": {
+          "satisfied": [
+            {
+              "id": "original",
+              "status": "reported-match"
+            }
+          ],
+          "waiting": [],
+          "invalidation": [
+            "原证据撤回则失效"
+          ]
+        },
+        "evidenceReferences": [
+          {
+            "kind": "feed",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "market",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "sector",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          }
+        ],
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "productionWeightsChanged": false,
+        "selection": {
+          "status": null,
+          "originalScannerPassed": null,
+          "officialCandidate": null,
+          "watchEligible": true,
+          "ruleCount": null,
+          "independentFamilyCount": null,
+          "explanation": null
+        },
+        "market": null,
+        "sector": {
+          "status": "imported-unverified",
+          "name": "合成行业",
+          "relativeStrength": null,
+          "source": null
+        },
+        "price": null,
+        "reviewPriority": {
+          "lane": "observed-watch",
+          "order": 0,
+          "missing": [],
+          "riskReasons": [],
+          "sourceStatus": "unique",
+          "rankingScope": null
+        },
+        "evidenceIndependence": {
+          "independenceCertified": false,
+          "independentConfirmations": null,
+          "matchedFamilyCount": null,
+          "sharedEvidenceGroups": null,
+          "meaning": null
+        },
+        "ruleCoverage": null,
+        "facts": null,
+        "risks": [],
+        "limitations": null,
+        "counterEvidence": null,
+        "truncation": {
+          "fields": []
+        }
+      },
+      "actual": {
+        "priority": 0,
+        "watch": 1,
+        "counterEvidence": [
+          []
+        ],
+        "risks": {
+          "total": 0,
+          "rows": [],
+          "omitted": 0
+        },
+        "reasons": [
+          [
+            "原适用期限缺失或不能核对交易日范围"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "invalid-horizon-{}",
+      "input": {
+        "symbol": "600000",
+        "name": "独立合成检查",
+        "signalId": "review-signal",
+        "horizon": {},
+        "expiresAt": 1775809800000,
+        "quality": {
+          "usable": true
+        },
+        "blockedBySafety": false,
+        "tradable": true,
+        "strategy": {
+          "version": "source-v1",
+          "pass": true,
+          "riskFilter": {
+            "pass": true
+          }
+        },
+        "rationale": {
+          "symbol": "600000",
+          "asOf": 1775723400000,
+          "rationaleVersion": "review-v1",
+          "strategyVersion": "source-v1",
+          "selection": {
+            "watchEligible": true
+          },
+          "reviewPriority": {
+            "lane": "observed-watch",
+            "order": 0,
+            "missing": [],
+            "riskReasons": [],
+            "sourceStatus": "unique"
+          },
+          "sector": {
+            "name": "合成行业",
+            "status": "imported-unverified"
+          },
+          "conditions": {
+            "satisfied": [
+              {
+                "id": "original",
+                "status": "reported-match"
+              }
+            ],
+            "waiting": [],
+            "invalidation": [
+              "原证据撤回则失效"
+            ]
+          },
+          "risks": [],
+          "evidenceReferences": [
+            {
+              "kind": "feed",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "market",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "sector",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            }
+          ],
+          "evidenceIndependence": {
+            "independenceCertified": false,
+            "independentConfirmations": null
+          }
+        }
+      },
+      "context": {
+        "schemaVersion": 1,
+        "status": "recorded",
+        "reason": null,
+        "sourceAsOf": 1775723400000,
+        "signalId": "review-signal",
+        "rationaleVersion": "review-v1",
+        "strategyVersion": "source-v1",
+        "horizon": {},
+        "holdingPeriod": null,
+        "expiresAt": 1775809800000,
+        "validUntil": null,
+        "conditions": {
+          "satisfied": [
+            {
+              "id": "original",
+              "status": "reported-match"
+            }
+          ],
+          "waiting": [],
+          "invalidation": [
+            "原证据撤回则失效"
+          ]
+        },
+        "evidenceReferences": [
+          {
+            "kind": "feed",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "market",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "sector",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          }
+        ],
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "productionWeightsChanged": false,
+        "selection": {
+          "status": null,
+          "originalScannerPassed": null,
+          "officialCandidate": null,
+          "watchEligible": true,
+          "ruleCount": null,
+          "independentFamilyCount": null,
+          "explanation": null
+        },
+        "market": null,
+        "sector": {
+          "status": "imported-unverified",
+          "name": "合成行业",
+          "relativeStrength": null,
+          "source": null
+        },
+        "price": null,
+        "reviewPriority": {
+          "lane": "observed-watch",
+          "order": 0,
+          "missing": [],
+          "riskReasons": [],
+          "sourceStatus": "unique",
+          "rankingScope": null
+        },
+        "evidenceIndependence": {
+          "independenceCertified": false,
+          "independentConfirmations": null,
+          "matchedFamilyCount": null,
+          "sharedEvidenceGroups": null,
+          "meaning": null
+        },
+        "ruleCoverage": null,
+        "facts": null,
+        "risks": [],
+        "limitations": null,
+        "counterEvidence": null,
+        "truncation": {
+          "fields": []
+        }
+      },
+      "actual": {
+        "priority": 0,
+        "watch": 1,
+        "counterEvidence": [
+          []
+        ],
+        "risks": {
+          "total": 0,
+          "rows": [],
+          "omitted": 0
+        },
+        "reasons": [
+          [
+            "原适用期限缺失或不能核对交易日范围"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "invalid-horizon-[]",
+      "input": {
+        "symbol": "600000",
+        "name": "独立合成检查",
+        "signalId": "review-signal",
+        "horizon": [],
+        "expiresAt": 1775809800000,
+        "quality": {
+          "usable": true
+        },
+        "blockedBySafety": false,
+        "tradable": true,
+        "strategy": {
+          "version": "source-v1",
+          "pass": true,
+          "riskFilter": {
+            "pass": true
+          }
+        },
+        "rationale": {
+          "symbol": "600000",
+          "asOf": 1775723400000,
+          "rationaleVersion": "review-v1",
+          "strategyVersion": "source-v1",
+          "selection": {
+            "watchEligible": true
+          },
+          "reviewPriority": {
+            "lane": "observed-watch",
+            "order": 0,
+            "missing": [],
+            "riskReasons": [],
+            "sourceStatus": "unique"
+          },
+          "sector": {
+            "name": "合成行业",
+            "status": "imported-unverified"
+          },
+          "conditions": {
+            "satisfied": [
+              {
+                "id": "original",
+                "status": "reported-match"
+              }
+            ],
+            "waiting": [],
+            "invalidation": [
+              "原证据撤回则失效"
+            ]
+          },
+          "risks": [],
+          "evidenceReferences": [
+            {
+              "kind": "feed",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "market",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "sector",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            }
+          ],
+          "evidenceIndependence": {
+            "independenceCertified": false,
+            "independentConfirmations": null
+          }
+        }
+      },
+      "context": {
+        "schemaVersion": 1,
+        "status": "recorded",
+        "reason": null,
+        "sourceAsOf": 1775723400000,
+        "signalId": "review-signal",
+        "rationaleVersion": "review-v1",
+        "strategyVersion": "source-v1",
+        "horizon": [],
+        "holdingPeriod": null,
+        "expiresAt": 1775809800000,
+        "validUntil": null,
+        "conditions": {
+          "satisfied": [
+            {
+              "id": "original",
+              "status": "reported-match"
+            }
+          ],
+          "waiting": [],
+          "invalidation": [
+            "原证据撤回则失效"
+          ]
+        },
+        "evidenceReferences": [
+          {
+            "kind": "feed",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "market",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "sector",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          }
+        ],
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "productionWeightsChanged": false,
+        "selection": {
+          "status": null,
+          "originalScannerPassed": null,
+          "officialCandidate": null,
+          "watchEligible": true,
+          "ruleCount": null,
+          "independentFamilyCount": null,
+          "explanation": null
+        },
+        "market": null,
+        "sector": {
+          "status": "imported-unverified",
+          "name": "合成行业",
+          "relativeStrength": null,
+          "source": null
+        },
+        "price": null,
+        "reviewPriority": {
+          "lane": "observed-watch",
+          "order": 0,
+          "missing": [],
+          "riskReasons": [],
+          "sourceStatus": "unique",
+          "rankingScope": null
+        },
+        "evidenceIndependence": {
+          "independenceCertified": false,
+          "independentConfirmations": null,
+          "matchedFamilyCount": null,
+          "sharedEvidenceGroups": null,
+          "meaning": null
+        },
+        "ruleCoverage": null,
+        "facts": null,
+        "risks": [],
+        "limitations": null,
+        "counterEvidence": null,
+        "truncation": {
+          "fields": []
+        }
+      },
+      "actual": {
+        "priority": 0,
+        "watch": 1,
+        "counterEvidence": [
+          []
+        ],
+        "risks": {
+          "total": 0,
+          "rows": [],
+          "omitted": 0
+        },
+        "reasons": [
+          [
+            "原适用期限缺失或不能核对交易日范围"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "conflicting-validity-bounds",
+      "input": {
+        "symbol": "600000",
+        "name": "独立合成检查",
+        "signalId": "review-signal",
+        "horizon": 5,
+        "expiresAt": 1775809800000,
+        "quality": {
+          "usable": true
+        },
+        "blockedBySafety": false,
+        "tradable": true,
+        "strategy": {
+          "version": "source-v1",
+          "pass": true,
+          "riskFilter": {
+            "pass": true
+          }
+        },
+        "rationale": {
+          "symbol": "600000",
+          "asOf": 1775723400000,
+          "rationaleVersion": "review-v1",
+          "strategyVersion": "source-v1",
+          "selection": {
+            "watchEligible": true
+          },
+          "reviewPriority": {
+            "lane": "observed-watch",
+            "order": 0,
+            "missing": [],
+            "riskReasons": [],
+            "sourceStatus": "unique"
+          },
+          "sector": {
+            "name": "合成行业",
+            "status": "imported-unverified"
+          },
+          "conditions": {
+            "satisfied": [
+              {
+                "id": "original",
+                "status": "reported-match"
+              }
+            ],
+            "waiting": [],
+            "invalidation": [
+              "原证据撤回则失效"
+            ]
+          },
+          "risks": [],
+          "evidenceReferences": [
+            {
+              "kind": "feed",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "market",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            },
+            {
+              "kind": "sector",
+              "source": "tencent",
+              "tradeDate": "2026-04-09",
+              "observedAt": 1775723399000,
+              "knownAt": 1775723399200,
+              "availableAt": 1775723399100,
+              "recordedAt": 1775723399300,
+              "status": "observed-unverified"
+            }
+          ],
+          "evidenceIndependence": {
+            "independenceCertified": false,
+            "independentConfirmations": null
+          }
+        },
+        "validUntil": 1775723399999
+      },
+      "context": {
+        "schemaVersion": 1,
+        "status": "recorded",
+        "reason": null,
+        "sourceAsOf": 1775723400000,
+        "signalId": "review-signal",
+        "rationaleVersion": "review-v1",
+        "strategyVersion": "source-v1",
+        "horizon": 5,
+        "holdingPeriod": null,
+        "expiresAt": 1775809800000,
+        "validUntil": 1775723399999,
+        "conditions": {
+          "satisfied": [
+            {
+              "id": "original",
+              "status": "reported-match"
+            }
+          ],
+          "waiting": [],
+          "invalidation": [
+            "原证据撤回则失效"
+          ]
+        },
+        "evidenceReferences": [
+          {
+            "kind": "feed",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "market",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          },
+          {
+            "kind": "sector",
+            "source": "tencent",
+            "tradeDate": "2026-04-09",
+            "observedAt": 1775723399000,
+            "availableAt": 1775723399100,
+            "knownAt": 1775723399200,
+            "recordedAt": 1775723399300,
+            "status": "observed-unverified"
+          }
+        ],
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "productionWeightsChanged": false,
+        "selection": {
+          "status": null,
+          "originalScannerPassed": null,
+          "officialCandidate": null,
+          "watchEligible": true,
+          "ruleCount": null,
+          "independentFamilyCount": null,
+          "explanation": null
+        },
+        "market": null,
+        "sector": {
+          "status": "imported-unverified",
+          "name": "合成行业",
+          "relativeStrength": null,
+          "source": null
+        },
+        "price": null,
+        "reviewPriority": {
+          "lane": "observed-watch",
+          "order": 0,
+          "missing": [],
+          "riskReasons": [],
+          "sourceStatus": "unique",
+          "rankingScope": null
+        },
+        "evidenceIndependence": {
+          "independenceCertified": false,
+          "independentConfirmations": null,
+          "matchedFamilyCount": null,
+          "sharedEvidenceGroups": null,
+          "meaning": null
+        },
+        "ruleCoverage": null,
+        "facts": null,
+        "risks": [],
+        "limitations": null,
+        "counterEvidence": null,
+        "truncation": {
+          "fields": []
+        }
+      },
+      "actual": {
+        "priority": 0,
+        "watch": 0,
+        "counterEvidence": [],
+        "risks": {
+          "total": 0,
+          "rows": [],
+          "omitted": 0
+        },
+        "reasons": []
+      }
+    },
+    {
+      "id": "changed-expiry",
+      "before": 1775809800000,
+      "after": 1775723400100,
+      "actual": {
+        "status": "compared",
+        "previousScreenId": "45e2823fcd0df24fdef2ec93e7b7c396bc97aa70bb7b02cd922f9bedfca83677",
+        "currentScreenId": "4750d2f521f940df791bab2ad3554ba1f683d73e8f5d5835034cf5d7fb362f68",
+        "total": 1,
+        "rows": [
+          {
+            "symbol": "600000",
+            "before": "selected",
+            "after": "selected",
+            "kind": "judgment-changed",
+            "reason": "原状态、证据或策略版本变化"
+          }
+        ],
+        "omitted": 0
+      }
+    }
+  ]
+}

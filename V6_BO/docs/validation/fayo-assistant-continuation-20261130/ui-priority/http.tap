@@ -1,0 +1,12 @@
+✔ assistant settings persist across authenticated devices, relogin and process replacement; stale edits cannot overwrite them (2340.28341ms)
+✔ a failed physical settings write preserves the last valid assistant configuration and reports failure (705.29719ms)
+✔ assistant preview/defaults/history require editor access and reset reuses the original configuration CAS (776.766145ms)
+✔ an unrecorded future calendar remains unknown at the actual HTTP adapter (652.192579ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5869.289319

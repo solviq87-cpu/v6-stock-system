@@ -1,0 +1,370 @@
+{
+  "schemaVersion": 1,
+  "scope": "one-symbol-real-source-current-research",
+  "asOf": 1796043998199,
+  "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+  "symbol": "600000",
+  "provider": "tencent",
+  "tradeDate": "2026-11-30",
+  "barCount": 120,
+  "inputCoverage": {
+    "admittedClosedBars": 120,
+    "excludedBars": 0,
+    "providedBars": 120
+  },
+  "sourceStatus": "observed-unverified",
+  "sourceRefs": [
+    {
+      "hash": "09ab85e218d013a5f7cebd7185d825d712d0223ee7b10c795f7790cad8ef6b94",
+      "receivedAt": 1796043925304,
+      "source": "eastmoney:stockFlow",
+      "url": "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get"
+    },
+    {
+      "hash": "2b1eb0c7e8ac35135b9227a0b0fc0fa4191290d4a39ae887ccb27756ca8efa9f",
+      "receivedAt": 1796043918582,
+      "source": "eastmoney:marketFlow",
+      "url": "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get"
+    },
+    {
+      "hash": "d29b1d1ecbcfa1742179390b60a6cff7cd59043ed41b326a14e043f78ae1ed07",
+      "receivedAt": 1796043931745,
+      "source": "eastmoney:dividendEvents",
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get"
+    },
+    {
+      "hash": "341a64328448cf7f8ed594d15403bddb5195cf514b39b459f10234e1d6f66c50",
+      "receivedAt": 1796043938196,
+      "source": "eastmoney:suspensionAnnouncements",
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get"
+    },
+    {
+      "hash": "86cfbacf6453f3c75ae7516700ddb2195458dc1e781951ead0c0f1eb1fe86e3f",
+      "receivedAt": 1796043936775,
+      "source": "tencent:priceLimits",
+      "url": "https://qt.gtimg.cn/q=sh600000"
+    },
+    {
+      "hash": "75b4b616e328f8c0f5a36ddee7f016ac5c2b75b697d21381f38dcaa60484d6b3",
+      "receivedAt": 1796043945083,
+      "source": "eastmoney:sealed",
+      "url": "https://push2ex.eastmoney.com/getTopicZTPool"
+    },
+    {
+      "hash": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+      "receivedAt": 1796043917596,
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get"
+    },
+    {
+      "hash": "a9e2d017d1a3a89977a36652710c889ea210ccef61d605e2fa0bee8acc7b658a",
+      "receivedAt": 1796043950782,
+      "source": "eastmoney:broken",
+      "url": "https://push2ex.eastmoney.com/getTopicZBPool"
+    }
+  ],
+  "evaluation": {
+    "protocolPresent": true,
+    "registeredAt": 1796043950980,
+    "preregistered": true,
+    "entryDeadline": 1796088600000,
+    "attemptTotal": 16,
+    "evaluation": {
+      "version": "frozen-paper-evaluation-v1",
+      "mode": "original-protocol-or-legacy-descriptive",
+      "legacySpecification": {
+        "version": "frozen-paper-evaluation-v1",
+        "objective": "costed-next-open-holding-window",
+        "horizons": [
+          1,
+          5,
+          20,
+          60
+        ],
+        "entry": "next-session-open",
+        "exit": "entry-plus-horizon-session-open",
+        "outcomeAvailability": "closed-session-evidence-at-or-after-15:10-Asia-Shanghai",
+        "successCriteria": {
+          "absolute": "netReturnPct>0",
+          "relative": "matchedCostExcessReturnPct>0"
+        },
+        "relativeEligibility": "original-protocol-benchmark-identity-required",
+        "costs": {
+          "feeBps": 8,
+          "slippageBps": 10,
+          "sellTaxBps": 5
+        },
+        "costBasis": "proportional-fees-slippage-sell-tax; no-minimum-commission-or-capacity-certification",
+        "missingPolicy": "retain-all-attempts; unknown-is-not-zero",
+        "executionPolicy": "original-T+1-limits-suspension-liquidity-and-action-gates",
+        "probabilityOutput": "none",
+        "trainingEligible": false,
+        "autoPromotion": false
+      },
+      "preregisteredAttempts": 16,
+      "legacyAttempts": 0,
+      "invalidProtocolAttempts": 0,
+      "effectVerified": false,
+      "trainingEligible": false,
+      "autoPromotion": false
+    },
+    "groups": [
+      {
+        "system": "fourteen",
+        "horizon": 1,
+        "total": 1,
+        "passed": 0,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeledCount": 0,
+        "evaluationMode": "preregistered-primary"
+      },
+      {
+        "system": "fourteen",
+        "horizon": 5,
+        "total": 1,
+        "passed": 0,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeledCount": 0,
+        "evaluationMode": "preregistered-primary"
+      },
+      {
+        "system": "fourteen",
+        "horizon": 20,
+        "total": 1,
+        "passed": 0,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeledCount": 0,
+        "evaluationMode": "preregistered-primary"
+      },
+      {
+        "system": "fourteen",
+        "horizon": 60,
+        "total": 1,
+        "passed": 0,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeledCount": 0,
+        "evaluationMode": "preregistered-primary"
+      },
+      {
+        "system": "bazi",
+        "horizon": 1,
+        "total": 1,
+        "passed": 0,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeledCount": 0,
+        "evaluationMode": "preregistered-primary"
+      },
+      {
+        "system": "bazi",
+        "horizon": 5,
+        "total": 1,
+        "passed": 0,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeledCount": 0,
+        "evaluationMode": "preregistered-primary"
+      },
+      {
+        "system": "bazi",
+        "horizon": 20,
+        "total": 1,
+        "passed": 0,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeledCount": 0,
+        "evaluationMode": "preregistered-primary"
+      },
+      {
+        "system": "bazi",
+        "horizon": 60,
+        "total": 1,
+        "passed": 0,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeledCount": 0,
+        "evaluationMode": "preregistered-primary"
+      },
+      {
+        "system": "gpt",
+        "horizon": 1,
+        "total": 1,
+        "passed": 0,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeledCount": 0,
+        "evaluationMode": "preregistered-primary"
+      },
+      {
+        "system": "gpt",
+        "horizon": 5,
+        "total": 1,
+        "passed": 0,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeledCount": 0,
+        "evaluationMode": "preregistered-primary"
+      },
+      {
+        "system": "gpt",
+        "horizon": 20,
+        "total": 1,
+        "passed": 0,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeledCount": 0,
+        "evaluationMode": "preregistered-primary"
+      },
+      {
+        "system": "gpt",
+        "horizon": 60,
+        "total": 1,
+        "passed": 0,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeledCount": 0,
+        "evaluationMode": "preregistered-primary"
+      },
+      {
+        "system": "python",
+        "horizon": 1,
+        "total": 1,
+        "passed": 0,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeledCount": 0,
+        "evaluationMode": "preregistered-primary"
+      },
+      {
+        "system": "python",
+        "horizon": 5,
+        "total": 1,
+        "passed": 0,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeledCount": 0,
+        "evaluationMode": "preregistered-primary"
+      },
+      {
+        "system": "python",
+        "horizon": 20,
+        "total": 1,
+        "passed": 0,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeledCount": 0,
+        "evaluationMode": "preregistered-primary"
+      },
+      {
+        "system": "python",
+        "horizon": 60,
+        "total": 1,
+        "passed": 0,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeledCount": 0,
+        "evaluationMode": "preregistered-primary"
+      }
+    ]
+  },
+  "dailyConclusion": {
+    "schemaVersion": 1,
+    "mode": "frozen-daily-research-conclusion",
+    "asOf": 1796043998199,
+    "viewDate": "2026-11-30",
+    "sourceScreenId": null,
+    "sourceScreenAsOf": null,
+    "sourceRunId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+    "scope": "original-screen-and-selected-analysis; no-cross-time-candidate-enrichment",
+    "market": {
+      "status": "observed-unverified",
+      "regime": "index-up",
+      "sourceRunId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+      "sourceAsOf": 1796043950783,
+      "tradeDate": "2026-11-30",
+      "scope": "selected-frozen-index-direction-only",
+      "meaning": "同日上证涨跌方向分组，不是行情因果或生产市场择时",
+      "conclusion": "已封存的同期指数方向向上"
+    },
+    "directions": [],
+    "priority": [],
+    "watch": [],
+    "noOpportunityReason": "没有已封存的筛选结果",
+    "risks": {
+      "total": 2,
+      "rows": [
+        "原归档证据未绑定",
+        "四体系存在未完成证据或观察结论"
+      ],
+      "omitted": 0
+    },
+    "changes": {
+      "screen": {
+        "status": "first-observation",
+        "previousScreenId": null,
+        "currentScreenId": null,
+        "total": 0,
+        "rows": []
+      },
+      "analysis": {
+        "sourceRunId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+        "previousRunId": null,
+        "status": "first-observation",
+        "changes": [],
+        "systemChanges": [],
+        "assessmentChanges": []
+      }
+    },
+    "coverage": {
+      "input": 0,
+      "eligible": 0,
+      "priority": 0,
+      "watch": 0,
+      "omitted": 0,
+      "rejected": 0,
+      "expired": 0,
+      "unknown": 0,
+      "priorityLimit": 3,
+      "watchLimit": 5,
+      "context": null
+    },
+    "dispositions": [],
+    "delivery": {
+      "status": "report-only",
+      "messageId": null,
+      "originalSignalIds": [],
+      "policy": "existing-queue-and-A/B/C-subscription-admission-required; no-send-authority"
+    },
+    "limitations": [
+      "仅整理原封存观察，数据不足保持未知；没有当日完整资料时不会把历史判断包装成今天的事实",
+      "优先列表表示研究核查顺序；不构成交易许可、独立支持份数或上涨概率",
+      "扫描未覆盖与撤销分别记录；更正及通知必须关联原消息并经过原授权规则"
+    ],
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "productionWeightsChanged": false
+  },
+  "canTrade": false,
+  "canNotify": false
+}

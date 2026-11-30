@@ -178,14 +178,21 @@ function registerResearchWatch(root,input){
   return {registered:false,blocked:true,reason:'WATCH_PUBLICATION_CONFLICT',...FLAGS};
  }catch{throw Error('股票研究关注参数、私有存储或完整性校验失败');}
 }
-function readResearchWatchlist(root){
- try{const state=readState(root),rows=[...state.latest.values()],completed=rows.filter(e=>e.status==='completed'),
-  pending=rows.filter(e=>e.status==='pending'),unknown=rows.filter(e=>e.status==='unknown');
-  return {watches:state.watches.map(e=>({id:e.id,...e.watch})),completed,pending,unknown,
-   lastSuccess:completed.at(-1)||null,lastFailure:state.history.filter(e=>e.reason).at(-1)||null,
-   counts:{symbols:new Set(state.watches.map(e=>e.watch.symbol)).size,watches:state.watches.length,
-    sessions:rows.length,completed:completed.length,pending:pending.length,unknown:unknown.length,
-    attempts:state.history.length},bytes:state.bytes,...FLAGS};
+function readResearchWatchlist(root,{now=Date.now()}={}){
+ try{const state=readState(root),time=clock(now),watches=state.watches.filter(e=>e.recordedAt<=time&&e.watch.registeredAt<=time),
+  visibleIds=new Set(watches.map(e=>e.id)),history=state.history.filter(e=>visibleIds.has(e.watchId)&&e.completedAt<=time),latest=new Map();
+  // As-of projection follows full chain validation, preserving old failures
+  // even when a later retry succeeded. No sealed record is rewritten.
+  for(const event of history)latest.set(event.id,event);
+  const rows=[...latest.values()],completed=rows.filter(e=>e.status==='completed'),
+   pending=rows.filter(e=>e.status==='pending'&&time<e.job.nextSessionOpenAt),unknown=rows.filter(e=>e.status==='unknown'),
+   expired=rows.filter(e=>e.status==='pending'&&time>=e.job.nextSessionOpenAt).map(e=>({...e,
+    lifecycle:{status:'expired',expiredAt:e.job.nextSessionOpenAt,reason:'OBSERVATION_WINDOW_ELAPSED'}}));
+  return {watches:watches.map(e=>({id:e.id,...e.watch})),completed,pending,unknown,expired,
+   lastSuccess:history.filter(e=>e.status==='completed').at(-1)||null,lastFailure:history.filter(e=>e.reason).at(-1)||null,
+   counts:{symbols:new Set(watches.map(e=>e.watch.symbol)).size,watches:watches.length,
+    sessions:rows.length,completed:completed.length,pending:pending.length,unknown:unknown.length,expired:expired.length,
+    attempts:history.length},bytes:state.bytes,...FLAGS};
  }catch{throw Error('股票研究关注私有存储或完整性校验失败');}
 }
 async function processResearchWatchlist(root,{capture,now=Date.now,calendarFile,readCalendar=readResearchCalendar,maxJobs=1,authorize}={}){

@@ -1,0 +1,118 @@
+✖ actual queued OTP refuses an unavailable configuration store after enqueue (16.532068ms)
+✖ actual queued OTP refuses a changed persisted configuration revision after enqueue (6.552453ms)
+✖ actual queued OTP refuses expiry changed during its challenge guard (6.592591ms)
+✖ actual queued OTP refuses epoch changed during its challenge guard (6.17758ms)
+✖ actual queued OTP refuses replica changed during its challenge guard (6.613168ms)
+✖ actual queued OTP refuses channel changed during its challenge guard (5.742061ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 205.943396
+
+✖ failing tests:
+
+test at tests/feishu-server-transport.test.js:193:1
+✖ actual queued OTP refuses an unavailable configuration store after enqueue (16.532068ms)
+  AssertionError [ERR_ASSERTION]: an unverifiable configuration must not authorize another request
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/feishu-server-transport.test.js:197:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/feishu-server-transport.test.js:201:1
+✖ actual queued OTP refuses a changed persisted configuration revision after enqueue (6.552453ms)
+  AssertionError [ERR_ASSERTION]: the captured configuration revision must still be authoritative
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/feishu-server-transport.test.js:205:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/feishu-server-transport.test.js:210:3
+✖ actual queued OTP refuses expiry changed during its challenge guard (6.592591ms)
+  AssertionError [ERR_ASSERTION]: challenge evaluation must not authorize a stale lease
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/feishu-server-transport.test.js:223:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/feishu-server-transport.test.js:210:3
+✖ actual queued OTP refuses epoch changed during its challenge guard (6.17758ms)
+  AssertionError [ERR_ASSERTION]: challenge evaluation must not authorize a stale lease
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/feishu-server-transport.test.js:223:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/feishu-server-transport.test.js:210:3
+✖ actual queued OTP refuses replica changed during its challenge guard (6.613168ms)
+  AssertionError [ERR_ASSERTION]: challenge evaluation must not authorize a stale lease
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/feishu-server-transport.test.js:223:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/feishu-server-transport.test.js:210:3
+✖ actual queued OTP refuses channel changed during its challenge guard (5.742061ms)
+  AssertionError [ERR_ASSERTION]: challenge evaluation must not authorize a stale lease
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/feishu-server-transport.test.js:223:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

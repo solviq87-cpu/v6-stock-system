@@ -11,7 +11,13 @@ function runStockObservationJob(payload,options={}){
  return new Promise(resolve=>{
   let worker,timer,done=false,progress=null;
   const finish=async result=>{if(done)return;done=true;clearTimeout(timer);try{await lease.stop();}finally{
-   if(!options.action&&options.workspaceRoot&&!result.ok)result.diagnosticId=require('../core/research-workspace').saveDiagnostic(options,{symbol:payload?.symbol||null,provider:payload?.provider||null,status:'failed',stages:progress||[],errorCode:'CAPTURE_JOB_FAILED',retry:'原始档案保留；检查最后阶段后使用原入口重试'});
+   // A failed diagnostic write must not turn an already-stopped worker into a
+   // permanently busy group, or replace its original failure with a rejection.
+   if(!options.action&&options.workspaceRoot&&!result.ok){
+    try{result.diagnosticId=require('../core/research-workspace').saveDiagnostic(options,{symbol:payload?.symbol||null,provider:payload?.provider||null,status:'failed',stages:progress||[],errorCode:'CAPTURE_JOB_FAILED',retry:'原始档案保留；检查最后阶段后使用原入口重试'});
+     if(!result.diagnosticId)result.diagnosticStatus='unavailable';}
+    catch{result={...result,diagnosticStatus:'unavailable'};}
+   }
    active.delete(group);resolve(result);}};
   try{worker=lease.watch(new Worker(__filename,lease.options({payload,options,__v6StockObservationJob:true})));
    worker.on('message',message=>{if(message?.progress){progress=message.progress;return;}void finish(message);});worker.once('error',()=>finish({ok:false,error:'股票观察任务未完成'}));

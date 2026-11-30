@@ -1,0 +1,292 @@
+TAP version 13
+# Subtest: unsaved original seal facts still reach only the private queue with their original source time and quota exemption
+ok 1 - unsaved original seal facts still reach only the private queue with their original source time and quota exemption
+  ---
+  duration_ms: 57.01401
+  type: 'test'
+  ...
+# Subtest: saved assistant and stock shutdown each block the actual original seal sender
+ok 2 - saved assistant and stock shutdown each block the actual original seal sender
+  ---
+  duration_ms: 12.696092
+  type: 'test'
+  ...
+# Subtest: a saved custom subscription preserves the source fact and cannot acquire an opportunity, risk or research label
+ok 3 - a saved custom subscription preserves the source fact and cannot acquire an opportunity, risk or research label
+  ---
+  duration_ms: 24.148629
+  type: 'test'
+  ...
+# Subtest: full-pool context and unstructured reasons do not inherit a principal stock personal or industry permission
+ok 4 - full-pool context and unstructured reasons do not inherit a principal stock personal or industry permission
+  ---
+  duration_ms: 14.879157
+  type: 'test'
+  ...
+# Subtest: the original queue rereads saved shutdown, mode changes and deletion rather than reverting to legacy
+ok 5 - the original queue rereads saved shutdown, mode changes and deletion rather than reverting to legacy
+  ---
+  duration_ms: 25.349142
+  type: 'test'
+  ...
+# Subtest: a legacy queued observation starts respecting a newly saved shutdown
+ok 6 - a legacy queued observation starts respecting a newly saved shutdown
+  ---
+  duration_ms: 5.561717
+  type: 'test'
+  ...
+# Subtest: current source failure, changed count or changed source period invalidates the waiting original body
+ok 7 - current source failure, changed count or changed source period invalidates the waiting original body
+  ---
+  duration_ms: 18.417209
+  type: 'test'
+  ...
+# Subtest: a revised, replaced or withdrawn original selected record cannot silently replace a sealed message
+ok 8 - a revised, replaced or withdrawn original selected record cannot silently replace a sealed message
+  ---
+  duration_ms: 25.058629
+  type: 'test'
+  ...
+# Subtest: a reason revision while waiting does not authorize the already rendered original free text
+ok 9 - a reason revision while waiting does not authorize the already rendered original free text
+  ---
+  duration_ms: 6.505104
+  type: 'test'
+  ...
+# Subtest: the original dated fact purpose does not become a fabricated fifteen-second quote or approved TTL
+ok 10 - the original dated fact purpose does not become a fabricated fifteen-second quote or approved TTL
+  ---
+  duration_ms: 19.901364
+  type: 'test'
+  ...
+# Subtest: unavailable saved configuration or private authority prevents the original waiting send
+ok 11 - unavailable saved configuration or private authority prevents the original waiting send
+  ---
+  duration_ms: 15.108769
+  type: 'test'
+  ...
+# Subtest: an unknown original gateway receipt preserves the daily marker without retry or public fallback
+ok 12 - an unknown original gateway receipt preserves the daily marker without retry or public fallback
+  ---
+  duration_ms: 6.265248
+  type: 'test'
+  ...
+# Subtest: live recommendation uses the real same-row gate and reports bounded support without changing the row
+ok 13 - live recommendation uses the real same-row gate and reports bounded support without changing the row
+  ---
+  duration_ms: 7.747766
+  type: 'test'
+  ...
+# Subtest: true zero activity is a known rejection while absent activity remains unknown
+ok 14 - true zero activity is a known rejection while absent activity remains unknown
+  ---
+  duration_ms: 1.696657
+  type: 'test'
+  ...
+# Subtest: a missing original mode is unknown and cannot inherit the display projection default
+ok 15 - a missing original mode is unknown and cannot inherit the display projection default
+  ---
+  duration_ms: 0.345761
+  type: 'test'
+  ...
+# Subtest: missing price/time/source/receipt never become valid through a local timestamp or another row
+ok 16 - missing price/time/source/receipt never become valid through a local timestamp or another row
+  ---
+  duration_ms: 0.950426
+  type: 'test'
+  ...
+# Subtest: stale, future, cross-date and misordered original quotes cannot authorize recommendation
+ok 17 - stale, future, cross-date and misordered original quotes cannot authorize recommendation
+  ---
+  duration_ms: 0.636158
+  type: 'test'
+  ...
+# Subtest: source simulation/research/history/read-only modes and explicit denied permissions stay blocked
+ok 18 - source simulation/research/history/read-only modes and explicit denied permissions stay blocked
+  ---
+  duration_ms: 1.70083
+  type: 'test'
+  ...
+# Subtest: ST, delisting, explicit warning, halt and untradable evidence reject an otherwise recent quote
+ok 19 - ST, delisting, explicit warning, halt and untradable evidence reject an otherwise recent quote
+  ---
+  duration_ms: 2.238838
+  type: 'test'
+  ...
+# Subtest: copied provenance retains false permissions, activity and simulation flags without granting trade permission
+ok 20 - copied provenance retains false permissions, activity and simulation flags without granting trade permission
+  ---
+  duration_ms: 0.958047
+  type: 'test'
+  ...
+# Subtest: dated observations use their own date and receipt and never inherit instantaneous recommendation rights
+ok 21 - dated observations use their own date and receipt and never inherit instantaneous recommendation rights
+  ---
+  duration_ms: 1.330146
+  type: 'test'
+  ...
+# Subtest: dated evidence rejects unknown/invalid/future dates, bad receipts, nonpositive price and simulation origins
+ok 22 - dated evidence rejects unknown/invalid/future dates, bad receipts, nonpositive price and simulation origins
+  ---
+  duration_ms: 1.347355
+  type: 'test'
+  ...
+# Subtest: fact broadcasts need their own source/kind/time/date and can retain unknown or stale attached prices
+ok 23 - fact broadcasts need their own source/kind/time/date and can retain unknown or stale attached prices
+  ---
+  duration_ms: 0.918748
+  type: 'test'
+  ...
+# Subtest: fact identity failures and synthetic observations cannot be promoted to broadcasts
+ok 24 - fact identity failures and synthetic observations cannot be promoted to broadcasts
+  ---
+  duration_ms: 0.717016
+  type: 'test'
+  ...
+# Subtest: purposes remain separate and invalid clocks cannot silently use a substitute timestamp
+ok 25 - purposes remain separate and invalid clocks cannot silently use a substitute timestamp
+  ---
+  duration_ms: 1.217753
+  type: 'test'
+  ...
+# Subtest: dated evidence rejects fixture/test/backtest origins and either explicit simulation mode
+ok 26 - dated evidence rejects fixture/test/backtest origins and either explicit simulation mode
+  ---
+  duration_ms: 1.035382
+  type: 'test'
+  ...
+# Subtest: a positive quote mode cannot hide a negative research price provenance alias
+ok 27 - a positive quote mode cannot hide a negative research price provenance alias
+  ---
+  duration_ms: 0.796683
+  type: 'test'
+  ...
+# Subtest: conflicted exact dated evidence is rejected even when dates and prices are valid
+ok 28 - conflicted exact dated evidence is rejected even when dates and prices are valid
+  ---
+  duration_ms: 1.332065
+  type: 'test'
+  ...
+# Subtest: legitimate historical research and an independent sourced fact retain their original read-only scope
+ok 29 - legitimate historical research and an independent sourced fact retain their original read-only scope
+  ---
+  duration_ms: 0.490986
+  type: 'test'
+  ...
+# Subtest: actual post-close relay producers retain dated observations rather than requiring a fifteen-second daily quote
+ok 30 - actual post-close relay producers retain dated observations rather than requiring a fifteen-second daily quote
+  ---
+  duration_ms: 36.404786
+  type: 'test'
+  ...
+# Subtest: actual daily-bar research broadcasts label the originating close and date, never a current quote
+ok 31 - actual daily-bar research broadcasts label the originating close and date, never a current quote
+  ---
+  duration_ms: 26.253034
+  type: 'test'
+  ...
+# Subtest: the actual seal broadcaster preserves sourced facts without claiming a stale price is current
+ok 32 - the actual seal broadcaster preserves sourced facts without claiming a stale price is current
+  ---
+  duration_ms: 12.580508
+  type: 'test'
+  ...
+# Subtest: actual auction resonance and morning relay outputs require each candidate own price evidence before dedup writes
+ok 33 - actual auction resonance and morning relay outputs require each candidate own price evidence before dedup writes
+  ---
+  duration_ms: 39.006398
+  type: 'test'
+  ...
+# Subtest: actual sector scan shares its normalized key with message construction and does not consume cooldown for missing evidence
+ok 34 - actual sector scan shares its normalized key with message construction and does not consume cooldown for missing evidence
+  ---
+  duration_ms: 17.611243
+  type: 'test'
+  ...
+# Subtest: production coverage is explicitly partial even when every captured comparison is present
+ok 35 - production coverage is explicitly partial even when every captured comparison is present
+  ---
+  duration_ms: 34.393718
+  type: 'test'
+  ...
+# Subtest: condition snapshots are bounded without changing a candidate when evidence is too large
+ok 36 - condition snapshots are bounded without changing a candidate when evidence is too large
+  ---
+  duration_ms: 17.543247
+  type: 'test'
+  ...
+# Subtest: actual yier and lianban scanners retain original selection and freeze their ranking gates
+ok 37 - actual yier and lianban scanners retain original selection and freeze their ranking gates
+  ---
+  duration_ms: 28.078777
+  type: 'test'
+  ...
+# Subtest: actual auction inference preserves the original curve and freezes multipliers and phase inputs
+ok 38 - actual auction inference preserves the original curve and freezes multipliers and phase inputs
+  ---
+  duration_ms: 10.326293
+  type: 'test'
+  ...
+# Subtest: actual similar scanner freezes the effective dynamic similarity gate without changing membership
+ok 39 - actual similar scanner freezes the effective dynamic similarity gate without changing membership
+  ---
+  duration_ms: 8.244335
+  type: 'test'
+  ...
+# Subtest: actual pre and buzhang scanners preserve membership while recording original range and exception gates
+ok 40 - actual pre and buzhang scanners preserve membership while recording original range and exception gates
+  ---
+  duration_ms: 37.720026
+  type: 'test'
+  ...
+# Subtest: actual seal broadcaster keeps selected records and snapshots the pre-mutation dedup marker
+ok 41 - actual seal broadcaster keeps selected records and snapshots the pre-mutation dedup marker
+  ---
+  duration_ms: 15.852866
+  type: 'test'
+  ...
+# Subtest: actual bigmoney scanner freezes unrounded funds and the dynamic strict threshold
+ok 42 - actual bigmoney scanner freezes unrounded funds and the dynamic strict threshold
+  ---
+  duration_ms: 9.124818
+  type: 'test'
+  ...
+# Subtest: actual resonance scanner preserves sector-only candidates and records its genuine disjunction
+ok 43 - actual resonance scanner preserves sector-only candidates and records its genuine disjunction
+  ---
+  duration_ms: 11.751487
+  type: 'test'
+  ...
+# Subtest: actual pool selection retains the legacy missing-funds branch and freezes the effective 58/65/70 floors
+ok 44 - actual pool selection retains the legacy missing-funds branch and freezes the effective 58/65/70 floors
+  ---
+  duration_ms: 8.728259
+  type: 'test'
+  ...
+# Subtest: actual sector scanner records its surge branch without pretending the unused strength branch was required
+ok 45 - actual sector scanner records its surge branch without pretending the unused strength branch was required
+  ---
+  duration_ms: 18.514915
+  type: 'test'
+  ...
+# Subtest: actual A/B bigmoney selection freezes the same raw hot-factor and cutoff gates for both groups
+ok 46 - actual A/B bigmoney selection freezes the same raw hot-factor and cutoff gates for both groups
+  ---
+  duration_ms: 8.210779
+  type: 'test'
+  ...
+# Subtest: actual trend consumer preserves the external rule result and does not claim its hidden thresholds
+ok 47 - actual trend consumer preserves the external rule result and does not claim its hidden thresholds
+  ---
+  duration_ms: 6.707911
+  type: 'test'
+  ...
+1..47
+# tests 47
+# suites 0
+# pass 47
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 450.904302

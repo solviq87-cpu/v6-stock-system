@@ -1,0 +1,672 @@
+TAP version 13
+# Subtest: original scheduler sends selected legacy review once and retains its private inbox
+ok 1 - original scheduler sends selected legacy review once and retains its private inbox
+  ---
+  duration_ms: 38.022079
+  type: 'test'
+  ...
+# Subtest: original scheduler sends selected custom review once and retains its private inbox
+ok 2 - original scheduler sends selected custom review once and retains its private inbox
+  ---
+  duration_ms: 23.058148
+  type: 'test'
+  ...
+# Subtest: original scheduler sends selected ai-research review once and retains its private inbox
+ok 3 - original scheduler sends selected ai-research review once and retains its private inbox
+  ---
+  duration_ms: 22.188831
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for master off
+not ok 4 - original scheduler keeps inbox but cancels ordinary review for master off
+  ---
+  duration_ms: 22.978101
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:57:139'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:58:64)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for research off
+not ok 5 - original scheduler keeps inbox but cancels ordinary review for research off
+  ---
+  duration_ms: 23.950514
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:57:139'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:58:64)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for holdings-only
+not ok 6 - original scheduler keeps inbox but cancels ordinary review for holdings-only
+  ---
+  duration_ms: 21.104575
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:57:139'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:58:64)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for watchlist-only
+not ok 7 - original scheduler keeps inbox but cancels ordinary review for watchlist-only
+  ---
+  duration_ms: 22.527493
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:57:139'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:58:64)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for industries-only
+not ok 8 - original scheduler keeps inbox but cancels ordinary review for industries-only
+  ---
+  duration_ms: 21.695122
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:57:139'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:58:64)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for important-opportunities
+not ok 9 - original scheduler keeps inbox but cancels ordinary review for important-opportunities
+  ---
+  duration_ms: 21.99984
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:57:139'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:58:64)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for risk-only
+not ok 10 - original scheduler keeps inbox but cancels ordinary review for risk-only
+  ---
+  duration_ms: 23.524122
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:57:139'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:58:64)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for market-summary
+not ok 11 - original scheduler keeps inbox but cancels ordinary review for market-summary
+  ---
+  duration_ms: 18.815102
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:57:139'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:58:64)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: disabled review preserves independent original factor risk and its retry types
+not ok 12 - disabled review preserves independent original factor risk and its retry types
+  ---
+  duration_ms: 43.43341
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:61:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'review',
+        'risk'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'risk'
+  actual:
+    0: 'review'
+    1: 'risk'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:64:40)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: successful actual config save revokes only review immediately across off/on before second device
+not ok 13 - successful actual config save revokes only review immediately across off/on before second device
+  ---
+  duration_ms: 56.624101
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:68:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:71:24)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a failed original config CAS cannot revoke an otherwise eligible ordinary notice
+ok 14 - a failed original config CAS cannot revoke an otherwise eligible ordinary notice
+  ---
+  duration_ms: 19.05404
+  type: 'test'
+  ...
+# Subtest: configured persisted review retry cannot revive across off/on between completed ticks
+not ok 15 - configured persisted review retry cannot revive across off/on between completed ticks
+  ---
+  duration_ms: 30.613748
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:78:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:81:24)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: same global configuration revision conservatively cancels configured old retries after other saves
+not ok 16 - same global configuration revision conservatively cancels configured old retries after other saves
+  ---
+  duration_ms: 23.942484
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:84:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:86:24)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: never-configured legacy retry survives unrelated original configuration saves
+ok 17 - never-configured legacy retry survives unrelated original configuration saves
+  ---
+  duration_ms: 23.838451
+  type: 'test'
+  ...
+# Subtest: old pending without revision preserves only never-configured legacy behavior
+ok 18 - old pending without revision preserves only never-configured legacy behavior
+  ---
+  duration_ms: 21.014765
+  type: 'test'
+  ...
+# Subtest: old pending without revision preserves only risk after assistant configuration
+not ok 19 - old pending without revision preserves only risk after assistant configuration
+  ---
+  duration_ms: 18.811528
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:92:38'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'review',
+        'risk'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'risk'
+  actual:
+    0: 'review'
+    1: 'risk'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:95:40)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: review canceled during unknown gateway response is not retained as an ordinary retry; risk remains
+not ok 20 - review canceled during unknown gateway response is not retained as an ordinary retry; risk remains
+  ---
+  duration_ms: 23.815467
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:97:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'review',
+        'risk'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'risk'
+  actual:
+    0: 'review'
+    1: 'risk'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:99:70)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: original watcher permanently revokes review after throw while primary remains
+not ok 21 - original watcher permanently revokes review after throw while primary remains
+  ---
+  duration_ms: 339.659017
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:102:58'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:111:24)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: original watcher permanently revokes review after promise while primary remains
+not ok 22 - original watcher permanently revokes review after promise while primary remains
+  ---
+  duration_ms: 339.427521
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:102:58'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:111:24)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: original watcher permanently revokes review after removed while primary remains
+not ok 23 - original watcher permanently revokes review after removed while primary remains
+  ---
+  duration_ms: 339.714297
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:102:58'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:111:24)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: original watcher permanently revokes review after mode while primary remains
+not ok 24 - original watcher permanently revokes review after mode while primary remains
+  ---
+  duration_ms: 339.626199
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:102:58'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:111:24)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: shutdown followed by restart cannot replay an inbox review generated while disabled
+not ok 25 - shutdown followed by restart cannot replay an inbox review generated while disabled
+  ---
+  duration_ms: 11.268113
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:113:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:115:116)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: final authorized HTTP projection reads current configuration after worker completion
+not ok 26 - final authorized HTTP projection reads current configuration after worker completion
+  ---
+  duration_ms: 11.715773
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:118:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:121:41)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: HTTP worker read cannot revive old review across configuration ABA and cannot hide its inbox
+not ok 27 - HTTP worker read cannot revive old review across configuration ABA and cannot hide its inbox
+  ---
+  duration_ms: 12.278767
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:124:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:126:59)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: configuration read failure mutes only ordinary review in the authenticated inbox
+not ok 28 - configuration read failure mutes only ordinary review in the authenticated inbox
+  ---
+  duration_ms: 11.293813
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:128:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:130:72)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: notices read does not return a private inbox after editor authority is withdrawn during worker read
+not ok 29 - notices read does not return a private inbox after editor authority is withdrawn during worker read
+  ---
+  duration_ms: 7.099653
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:132:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    200 !== 403
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 403
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:134:9)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: actual workspace worker consumes shared review flag false with isolated original empty transport
+not ok 30 - actual workspace worker consumes shared review flag false with isolated original empty transport
+  ---
+  duration_ms: 352.123144
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:136:35'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:143:78)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: actual workspace worker consumes shared review flag true with isolated original empty transport
+ok 31 - actual workspace worker consumes shared review flag true with isolated original empty transport
+  ---
+  duration_ms: 349.571436
+  type: 'test'
+  ...
+# Subtest: original foreground polling keeps both page and system reminders from disabled/re-enabled old review
+not ok 32 - original foreground polling keeps both page and system reminders from disabled/re-enabled old review
+  ---
+  duration_ms: 15.560188
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:160:32'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:162:47)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: original foreground polling keeps risk while preventing disabled/re-enabled old review
+not ok 33 - original foreground polling keeps risk while preventing disabled/re-enabled old review
+  ---
+  duration_ms: 9.507177
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:160:32'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /1 条/. Input:
+    
+    '研究账户有 2 条新提醒，可在网页通知中查看'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '研究账户有 2 条新提醒，可在网页通知中查看'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:163:17)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: real authenticated HTTP and actual workspace worker expose preserved inbox with current ordinary preference
+not ok 34 - real authenticated HTTP and actual workspace worker expose preserved inbox with current ordinary preference
+  ---
+  duration_ms: 700.686595
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:167:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/review-notice-baseline/V6_BO/tests/assistant-web-notices.test.js:179:58)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 7
+# fail 27
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4804.296098

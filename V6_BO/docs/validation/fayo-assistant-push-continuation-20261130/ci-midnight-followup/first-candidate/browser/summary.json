@@ -1,0 +1,975 @@
+{
+  "recorded_at": "2026-11-30T16:12:19.349833+00:00",
+  "repository": "solviq87-cpu/v6-stock-system",
+  "pull_request": 641,
+  "expected_head_sha": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
+  "expected_tree_sha": "62cafd7ffbd2258464c6f21979b4db500975ebf2",
+  "read_only_verification": true,
+  "workflows_rerun": false,
+  "source_modified": false,
+  "browser_workflow": ".github/workflows/v6-ui-browser.yml",
+  "scripts_per_run": 47,
+  "runs": [
+    {
+      "run_id": 46456444617,
+      "event": "pull_request",
+      "run_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46456444617",
+      "job_id": 141980642177,
+      "job_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46456444617/job/141980642177",
+      "head_sha": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
+      "tree_sha": "62cafd7ffbd2258464c6f21979b4db500975ebf2",
+      "attempt": 1,
+      "checkout_commit": "11e480a07d5e8807bb8e1c30cde7a152389904cd",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-30T15:58:33Z",
+      "completed_at": "2026-11-30T16:09:37Z",
+      "all_steps_successful": true,
+      "scripts_count": 47,
+      "scripts": [
+        {
+          "script": "scripts/verify-browser-clock.js",
+          "step": 7,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-unified-workspace-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-original-workspace-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-reference-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-learning-workbench-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-command-evidence-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-replay-boundaries-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-research-discipline-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-decision-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-execution-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-risk-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-advanced-safety-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-intelligence-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-deep-research-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-evolution-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-operations-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-settings-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-assistant-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-product-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-source-review-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-manual-loop-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-kline-learning-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-close-freeze-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-mobile-roles-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-cache-upgrade-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-offline-entry-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-pending-evidence-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-picks-three-k-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-stream-recovery-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-stock-list-import-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research-decision-review-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research-workspace-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-model-forecast-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-model-library-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research-summary-cards-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research-selection-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research-navigation-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research-tab-race-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research-recovery-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research-context-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-market-linkage-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-model-library-context-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research36-check.js",
+          "step": 9,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/workbuddy-static-browser-check.js",
+          "step": 10,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/workbuddy-module-browser-check.js",
+          "step": 10,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/workbuddy-news-browser-check.js",
+          "step": 10,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        }
+      ],
+      "assistant": {
+        "line": 1057,
+        "result": {
+          "status": "passed-isolated-ui",
+          "viewports": [
+            1440,
+            390
+          ],
+          "observations": [
+            "desktop-save-and-mobile-readback",
+            "cross-device-409-keeps-draft-and-explicit-rebase",
+            "defaults-only-change-draft-and-cancel-restores-saved-value",
+            "network-write-failure-keeps-draft-without-automatic-retry",
+            "accepted-write-readback-retry-with-one-post",
+            "settings-entry-and-both-viewports",
+            "priority-setting-desktop-save-mobile-readback-and-default-draft",
+            "saved-enabled-settings-show-real-policy-blockers-at-both-widths",
+            "full-captured-archive-pagination-and-old-unknown-event-query-at-both-widths"
+          ],
+          "screenshots": [
+            "isolated-assistant-1440.png",
+            "isolated-assistant-390.png"
+          ],
+          "productionDeployed": false,
+          "realGatewayVerified": false,
+          "realDeviceReceipt": false,
+          "externalMessagesSent": false,
+          "output": "/home/runner/work/_temp/v6-ui-report/investment-assistant"
+        }
+      },
+      "settings": {
+        "line": 1056,
+        "text": "Nova settings browser passed at 1440 and 390: bind, cancel, real persisted preference, invalid-channel rejection, candidate receipt, new-device and recovery OTP via isolated mailbox. Captures: /home/runner/work/_temp/v6-ui-report/settings"
+      },
+      "kline": {
+        "line": 1062,
+        "result": {
+          "ok": true,
+          "checks": [
+            {
+              "width": 320,
+              "initial": {
+                "width": 320,
+                "scrollWidth": 320,
+                "duplicateIds": [],
+                "iframes": 0
+              },
+              "final": {
+                "width": 320,
+                "scrollWidth": 320,
+                "duplicateIds": [],
+                "iframes": 0
+              },
+              "imported": 60,
+              "appended": 5,
+              "correctionEvents": 2,
+              "actualAppRoute": true,
+              "actualManualHttp": true,
+              "allFourTabs": true
+            },
+            {
+              "width": 390,
+              "initial": {
+                "width": 390,
+                "scrollWidth": 390,
+                "duplicateIds": [],
+                "iframes": 0
+              },
+              "final": {
+                "width": 390,
+                "scrollWidth": 390,
+                "duplicateIds": [],
+                "iframes": 0
+              },
+              "imported": 60,
+              "appended": 5,
+              "correctionEvents": 2,
+              "actualAppRoute": true,
+              "actualManualHttp": true,
+              "allFourTabs": true
+            },
+            {
+              "width": 1366,
+              "initial": {
+                "width": 1366,
+                "scrollWidth": 1366,
+                "duplicateIds": [],
+                "iframes": 0
+              },
+              "final": {
+                "width": 1366,
+                "scrollWidth": 1366,
+                "duplicateIds": [],
+                "iframes": 0
+              },
+              "imported": 60,
+              "appended": 5,
+              "correctionEvents": 2,
+              "actualAppRoute": true,
+              "actualManualHttp": true,
+              "allFourTabs": true
+            }
+          ],
+          "productionReleased": false
+        }
+      },
+      "tap_summaries": [
+        {
+          "line": 900,
+          "text": "2026-11-30T16:03:03.4918935Z # tests 4"
+        },
+        {
+          "line": 902,
+          "text": "2026-11-30T16:03:03.4920090Z # pass 4"
+        },
+        {
+          "line": 903,
+          "text": "2026-11-30T16:03:03.4920882Z # fail 0"
+        },
+        {
+          "line": 904,
+          "text": "2026-11-30T16:03:03.4921784Z # cancelled 0"
+        },
+        {
+          "line": 905,
+          "text": "2026-11-30T16:03:03.4922589Z # skipped 0"
+        },
+        {
+          "line": 1267,
+          "text": "2026-11-30T16:09:30.3794128Z # tests 13"
+        },
+        {
+          "line": 1269,
+          "text": "2026-11-30T16:09:30.3794757Z # pass 13"
+        },
+        {
+          "line": 1270,
+          "text": "2026-11-30T16:09:30.3795057Z # fail 0"
+        },
+        {
+          "line": 1271,
+          "text": "2026-11-30T16:09:30.3795362Z # cancelled 0"
+        },
+        {
+          "line": 1272,
+          "text": "2026-11-30T16:09:30.3795702Z # skipped 0"
+        }
+      ],
+      "artifact_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46456444617/artifacts/15396734993",
+      "artifact": {
+        "id": 15396734993,
+        "name": "v6-isolated-ui-geometry-2685",
+        "size_in_bytes": 91345772,
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/15396734993",
+        "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/15396734993/zip",
+        "expired": false,
+        "created_at": "2026-11-30T16:09:34Z",
+        "expires_at": "2026-12-07T16:09:30Z",
+        "updated_at": "2026-11-30T16:09:34Z",
+        "digest": "sha256:145cccbf3f7fb44a46185255fef0d04b9c117d2c0face25c9430d19c42b23f57",
+        "workflow_run": {
+          "id": 46456444617,
+          "repository_id": 1449079415,
+          "head_repository_id": 1449079415,
+          "head_branch": "work/fayo-assistant-closeout-20261130",
+          "head_sha": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76"
+        }
+      },
+      "log_integrity": {
+        "run_id": 46456444617,
+        "job_id": 141980642177,
+        "encoding": "UTF-8 GitHub decoded job log; BOM and trailing newline preserved",
+        "raw_bytes": 156672,
+        "raw_sha256": "20a8905aa03faba268619ca67929ad36d82c327d1460f360cc1b7a2045aecae9",
+        "gzip_bytes": 28114,
+        "gzip_sha256": "1ad4d1f60879033af42d7bb4a047770b9fc9bcf0e8564d00ab54c52a3c4ddffb"
+      },
+      "raw_log_file": "46456444617-job-141980642177.log",
+      "gzip_log_file": "46456444617-job-141980642177.log.gz"
+    },
+    {
+      "run_id": 46456424577,
+      "event": "push",
+      "run_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46456424577",
+      "job_id": 141980572212,
+      "job_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46456424577/job/141980572212",
+      "head_sha": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
+      "tree_sha": "62cafd7ffbd2258464c6f21979b4db500975ebf2",
+      "attempt": 1,
+      "checkout_commit": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-30T15:58:23Z",
+      "completed_at": "2026-11-30T16:08:20Z",
+      "all_steps_successful": true,
+      "scripts_count": 47,
+      "scripts": [
+        {
+          "script": "scripts/verify-browser-clock.js",
+          "step": 7,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-unified-workspace-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-original-workspace-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-reference-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-learning-workbench-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-command-evidence-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-replay-boundaries-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-research-discipline-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-decision-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-execution-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-risk-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-advanced-safety-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-intelligence-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-deep-research-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-evolution-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-operations-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-settings-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-assistant-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-product-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-source-review-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-manual-loop-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-kline-learning-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-close-freeze-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-mobile-roles-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-cache-upgrade-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-offline-entry-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/fayo-pending-evidence-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-picks-three-k-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-stream-recovery-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-stock-list-import-browser-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research-decision-review-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research-workspace-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-model-forecast-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-model-library-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research-summary-cards-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research-selection-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research-navigation-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research-tab-race-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research-recovery-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research-context-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-market-linkage-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-model-library-context-check.js",
+          "step": 8,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/ui-research36-check.js",
+          "step": 9,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/workbuddy-static-browser-check.js",
+          "step": 10,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/workbuddy-module-browser-check.js",
+          "step": 10,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        },
+        {
+          "script": "scripts/workbuddy-news-browser-check.js",
+          "step": 10,
+          "command_recorded": true,
+          "execution": "successful enclosing step with set-e and required background wait"
+        }
+      ],
+      "assistant": {
+        "line": 1041,
+        "result": {
+          "status": "passed-isolated-ui",
+          "viewports": [
+            1440,
+            390
+          ],
+          "observations": [
+            "desktop-save-and-mobile-readback",
+            "cross-device-409-keeps-draft-and-explicit-rebase",
+            "defaults-only-change-draft-and-cancel-restores-saved-value",
+            "network-write-failure-keeps-draft-without-automatic-retry",
+            "accepted-write-readback-retry-with-one-post",
+            "settings-entry-and-both-viewports",
+            "priority-setting-desktop-save-mobile-readback-and-default-draft",
+            "saved-enabled-settings-show-real-policy-blockers-at-both-widths",
+            "full-captured-archive-pagination-and-old-unknown-event-query-at-both-widths"
+          ],
+          "screenshots": [
+            "isolated-assistant-1440.png",
+            "isolated-assistant-390.png"
+          ],
+          "productionDeployed": false,
+          "realGatewayVerified": false,
+          "realDeviceReceipt": false,
+          "externalMessagesSent": false,
+          "output": "/home/runner/work/_temp/v6-ui-report/investment-assistant"
+        }
+      },
+      "settings": {
+        "line": 1040,
+        "text": "Nova settings browser passed at 1440 and 390: bind, cancel, real persisted preference, invalid-channel rejection, candidate receipt, new-device and recovery OTP via isolated mailbox. Captures: /home/runner/work/_temp/v6-ui-report/settings"
+      },
+      "kline": {
+        "line": 1046,
+        "result": {
+          "ok": true,
+          "checks": [
+            {
+              "width": 320,
+              "initial": {
+                "width": 320,
+                "scrollWidth": 320,
+                "duplicateIds": [],
+                "iframes": 0
+              },
+              "final": {
+                "width": 320,
+                "scrollWidth": 320,
+                "duplicateIds": [],
+                "iframes": 0
+              },
+              "imported": 60,
+              "appended": 5,
+              "correctionEvents": 2,
+              "actualAppRoute": true,
+              "actualManualHttp": true,
+              "allFourTabs": true
+            },
+            {
+              "width": 390,
+              "initial": {
+                "width": 390,
+                "scrollWidth": 390,
+                "duplicateIds": [],
+                "iframes": 0
+              },
+              "final": {
+                "width": 390,
+                "scrollWidth": 390,
+                "duplicateIds": [],
+                "iframes": 0
+              },
+              "imported": 60,
+              "appended": 5,
+              "correctionEvents": 2,
+              "actualAppRoute": true,
+              "actualManualHttp": true,
+              "allFourTabs": true
+            },
+            {
+              "width": 1366,
+              "initial": {
+                "width": 1366,
+                "scrollWidth": 1366,
+                "duplicateIds": [],
+                "iframes": 0
+              },
+              "final": {
+                "width": 1366,
+                "scrollWidth": 1366,
+                "duplicateIds": [],
+                "iframes": 0
+              },
+              "imported": 60,
+              "appended": 5,
+              "correctionEvents": 2,
+              "actualAppRoute": true,
+              "actualManualHttp": true,
+              "allFourTabs": true
+            }
+          ],
+          "productionReleased": false
+        }
+      },
+      "tap_summaries": [
+        {
+          "line": 847,
+          "text": "2026-11-30T16:02:23.1239016Z # tests 4"
+        },
+        {
+          "line": 849,
+          "text": "2026-11-30T16:02:23.1239378Z # pass 4"
+        },
+        {
+          "line": 850,
+          "text": "2026-11-30T16:02:23.1240969Z # fail 0"
+        },
+        {
+          "line": 851,
+          "text": "2026-11-30T16:02:23.1241288Z # cancelled 0"
+        },
+        {
+          "line": 852,
+          "text": "2026-11-30T16:02:23.1241498Z # skipped 0"
+        },
+        {
+          "line": 1251,
+          "text": "2026-11-30T16:08:13.5557472Z # tests 13"
+        },
+        {
+          "line": 1253,
+          "text": "2026-11-30T16:08:13.5557998Z # pass 13"
+        },
+        {
+          "line": 1254,
+          "text": "2026-11-30T16:08:13.5558163Z # fail 0"
+        },
+        {
+          "line": 1255,
+          "text": "2026-11-30T16:08:13.5558318Z # cancelled 0"
+        },
+        {
+          "line": 1256,
+          "text": "2026-11-30T16:08:13.5558438Z # skipped 0"
+        }
+      ],
+      "artifact_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46456424577/artifacts/15396609911",
+      "artifact": {
+        "id": 15396609911,
+        "name": "v6-isolated-ui-geometry-2684",
+        "size_in_bytes": 91356713,
+        "url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/15396609911",
+        "archive_download_url": "https://api.github.com/repos/solviq87-cpu/v6-stock-system/actions/artifacts/15396609911/zip",
+        "expired": false,
+        "created_at": "2026-11-30T16:08:16Z",
+        "expires_at": "2026-12-07T16:08:13Z",
+        "updated_at": "2026-11-30T16:08:16Z",
+        "digest": "sha256:f5bbd0c21c1df011c5018564a5627852861df5f95f6fcd74e3636c6df1f5bdb7",
+        "workflow_run": {
+          "id": 46456424577,
+          "repository_id": 1449079415,
+          "head_repository_id": 1449079415,
+          "head_branch": "work/fayo-assistant-closeout-20261130",
+          "head_sha": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76"
+        }
+      },
+      "log_integrity": {
+        "run_id": 46456424577,
+        "job_id": 141980572212,
+        "encoding": "UTF-8 GitHub decoded job log; BOM and trailing newline preserved",
+        "raw_bytes": 155817,
+        "raw_sha256": "d203cc588e49353051fdf8b826685eaf89ba1ba4b3d112d50f40f3d064ebcca3",
+        "gzip_bytes": 27542,
+        "gzip_sha256": "158d327b8de51e4e33a7e81ad3302742ccde0ec454ea25b2e74926dd68b182b8"
+      },
+      "raw_log_file": "46456424577-job-141980572212.log",
+      "gzip_log_file": "46456424577-job-141980572212.log.gz"
+    }
+  ],
+  "scope": "Actual GitHub Actions Chrome/Playwright runs against isolated fixture applications; no production deployment, real external message, gateway verification or real-device receipt."
+}

@@ -1,0 +1,298 @@
+[
+  {
+    "id": 46456444625,
+    "checkedAt": "2026-11-30T16:03:54.808Z",
+    "headSha": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
+    "attempt": 1,
+    "status": "in_progress",
+    "conclusion": null,
+    "createdAt": "2026-11-30T15:58:26Z",
+    "updatedAt": "2026-11-30T15:58:46Z",
+    "identityVerified": true,
+    "counts": {
+      "completed": 11,
+      "success": 11
+    },
+    "problems": [],
+    "pending": [
+      {
+        "id": 141980642931,
+        "name": "verify",
+        "status": "in_progress",
+        "active": [
+          {
+            "name": "Verify source and run tests",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 12,
+            "started_at": "2026-11-30T15:59:43Z",
+            "completed_at": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 46456424812,
+    "checkedAt": "2026-11-30T16:03:54.823Z",
+    "headSha": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
+    "attempt": 1,
+    "status": "in_progress",
+    "conclusion": null,
+    "createdAt": "2026-11-30T15:58:20Z",
+    "updatedAt": "2026-11-30T15:58:33Z",
+    "identityVerified": true,
+    "counts": {
+      "completed": 11,
+      "success": 11
+    },
+    "problems": [],
+    "pending": [
+      {
+        "id": 141980573016,
+        "name": "verify",
+        "status": "in_progress",
+        "active": [
+          {
+            "name": "Verify source and run tests",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 12,
+            "started_at": "2026-11-30T15:59:17Z",
+            "completed_at": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 46456444625,
+    "checkedAt": "2026-11-30T16:04:59.067Z",
+    "headSha": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "identityVerified": true,
+    "counts": {
+      "completed": 12,
+      "success": 12
+    },
+    "problems": [],
+    "pending": []
+  },
+  {
+    "id": 46456424812,
+    "checkedAt": "2026-11-30T16:04:58.443Z",
+    "headSha": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "identityVerified": true,
+    "counts": {
+      "completed": 12,
+      "success": 11
+    },
+    "problems": [
+      {
+        "id": 141980573016,
+        "name": "verify",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T15:58:24Z",
+            "completed_at": "2026-11-30T15:58:26Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T15:58:26Z",
+            "completed_at": "2026-11-30T15:58:32Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T15:58:32Z",
+            "completed_at": "2026-11-30T15:58:35Z"
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T15:58:35Z",
+            "completed_at": "2026-11-30T15:58:36Z"
+          },
+          {
+            "name": "Validate workflow syntax and Actions context availability",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T15:58:36Z",
+            "completed_at": "2026-11-30T15:58:36Z"
+          },
+          {
+            "name": "Audit cloud model dependencies and shipped page resources",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T15:58:36Z",
+            "completed_at": "2026-11-30T15:58:48Z"
+          },
+          {
+            "name": "Verify archived source intake guards (offline fixtures only)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-11-30T15:58:48Z",
+            "completed_at": "2026-11-30T15:58:50Z"
+          },
+          {
+            "name": "Install Python ML test dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-11-30T15:58:50Z",
+            "completed_at": "2026-11-30T15:59:06Z"
+          },
+          {
+            "name": "Verify Windows local-host bundle uses exact Git source and excludes runtime state",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-11-30T15:59:06Z",
+            "completed_at": "2026-11-30T15:59:06Z"
+          },
+          {
+            "name": "Verify complete engineering archive integrity, reproducibility and privacy guards",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-11-30T15:59:06Z",
+            "completed_at": "2026-11-30T15:59:07Z"
+          },
+          {
+            "name": "Build and verify the full real source tree without deploying",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T15:59:07Z",
+            "completed_at": "2026-11-30T15:59:17Z"
+          },
+          {
+            "name": "Verify source and run tests",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 12,
+            "started_at": "2026-11-30T15:59:17Z",
+            "completed_at": "2026-11-30T16:03:57Z"
+          },
+          {
+            "name": "Verify independent A-share strategy lab",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 13,
+            "started_at": "2026-11-30T16:03:57Z",
+            "completed_at": "2026-11-30T16:03:57Z"
+          },
+          {
+            "name": "Eight-point integration regression (offline evidence only)",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 14,
+            "started_at": "2026-11-30T16:03:57Z",
+            "completed_at": "2026-11-30T16:03:57Z"
+          },
+          {
+            "name": "Four-yellow remediation regression (network is mocked, never deliver externally)",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 15,
+            "started_at": "2026-11-30T16:03:57Z",
+            "completed_at": "2026-11-30T16:03:57Z"
+          },
+          {
+            "name": "Audit fourteen market-source registrations (offline only)",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 16,
+            "started_at": "2026-11-30T16:03:57Z",
+            "completed_at": "2026-11-30T16:03:57Z"
+          },
+          {
+            "name": "Eleven-workstream release structure preflight (not production approval)",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 17,
+            "started_at": "2026-11-30T16:03:57Z",
+            "completed_at": "2026-11-30T16:03:57Z"
+          },
+          {
+            "name": "Isolated full-server HTTP startup smoke",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 18,
+            "started_at": "2026-11-30T16:03:57Z",
+            "completed_at": "2026-11-30T16:03:57Z"
+          },
+          {
+            "name": "Normal initialization and offline research with kernel-enforced egress denial",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 19,
+            "started_at": "2026-11-30T16:03:57Z",
+            "completed_at": "2026-11-30T16:03:57Z"
+          },
+          {
+            "name": "Record backend CI evidence in workflow summary",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20,
+            "started_at": "2026-11-30T16:03:57Z",
+            "completed_at": "2026-11-30T16:03:57Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 38,
+            "started_at": "2026-11-30T16:03:57Z",
+            "completed_at": "2026-11-30T16:03:57Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 39,
+            "started_at": "2026-11-30T16:03:57Z",
+            "completed_at": "2026-11-30T16:03:57Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 40,
+            "started_at": "2026-11-30T16:03:57Z",
+            "completed_at": "2026-11-30T16:03:58Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 41,
+            "started_at": "2026-11-30T16:03:58Z",
+            "completed_at": "2026-11-30T16:03:58Z"
+          }
+        ]
+      }
+    ],
+    "pending": []
+  }
+]

@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: manual note reports queued and the effective private route, never gateway or device acceptance
+ok 1 - manual note reports queued and the effective private route, never gateway or device acceptance
+  ---
+  duration_ms: 39.401017
+  type: 'test'
+  ...
+# Subtest: manual note preserves viewer denial, empty body and original size bounds
+ok 2 - manual note preserves viewer denial, empty body and original size bounds
+  ---
+  duration_ms: 13.420441
+  type: 'test'
+  ...
+# Subtest: saved overall pause blocks manual notes while explicit manual content is never guessed into a category
+ok 3 - saved overall pause blocks manual notes while explicit manual content is never guessed into a category
+  ---
+  duration_ms: 17.46904
+  type: 'test'
+  ...
+# Subtest: quiet hours and missing channel return blocked instead of a false successful submission
+ok 4 - quiet hours and missing channel return blocked instead of a false successful submission
+  ---
+  duration_ms: 37.857714
+  type: 'test'
+  ...
+# Subtest: native private queue rechecks the actual editor session after natural expiry or logout
+ok 5 - native private queue rechecks the actual editor session after natural expiry or logout
+  ---
+  duration_ms: 23.307698
+  type: 'test'
+  ...
+# Subtest: queued notes retain original configuration, route, role generation and overall pause checks
+ok 6 - queued notes retain original configuration, route, role generation and overall pause checks
+  ---
+  duration_ms: 59.649605
+  type: 'test'
+  ...
+# Subtest: manual note unknown transport stays unknown without automatic retry or public fallback
+ok 7 - manual note unknown transport stays unknown without automatic retry or public fallback
+  ---
+  duration_ms: 4.850688
+  type: 'test'
+  ...
+# Subtest: manual note definite rejection is recorded separately from unknown and accepted
+ok 8 - manual note definite rejection is recorded separately from unknown and accepted
+  ---
+  duration_ms: 5.720148
+  type: 'test'
+  ...
+# Subtest: manual note receipt metadata excludes editor credentials, channel secrets and user prose
+ok 9 - manual note receipt metadata excludes editor credentials, channel secrets and user prose
+  ---
+  duration_ms: 5.300394
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 361.861882

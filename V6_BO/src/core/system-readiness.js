@@ -64,6 +64,29 @@ function quotes(rows,session,now){
   ...(stats.conflictingRows?{missing:['原报价证据存在明确来源冲突；冲突行不计入当前或历史有效观察'],nextAction:'核对原来源与原始时间，等待无冲突的新证据'}:{}),
   extra:{coverage:stats,diagnosticReasonCounts:reasonCounts,diagnosticScope:'inspected-original-rows-only',latestOriginalQuoteAt:latestQuoteAt,lastSuccessAtKind:'observed-receipt',tradePermissionCertified:false}});
 }
+function marketPersistenceComponent(receipt,now){
+ const hash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)?value:null;
+ const count=value=>Number.isSafeInteger(value)&&value>=0?value:null;
+ const persistedVersion=hash(receipt.persistedVersion),consumerVersion=hash(receipt.consumerVersion);
+ const saved=ts(receipt.lastSaveSuccessAt,now),saveAttempt=ts(receipt.lastSaveAttemptAt,now);
+ const matched=persistedVersion!==null&&persistedVersion===consumerVersion;
+ const validReceipt=receipt.scope==='original-universe-acquisition-save-publication';
+ const status=!validReceipt?'unverified':receipt.status==='failed'?'failed':receipt.inFlight===true?'unverified':
+  receipt.status==='normal'&&matched&&saved&&saveAttempt&&saved>=saveAttempt?'normal':
+  receipt.status==='historical-snapshot'&&matched?'historical-snapshot':receipt.status==='missing-data'?'missing-data':'unverified';
+ const reasons=['MARKET_UNIVERSE_INCOMPLETE','MARKET_SNAPSHOT_SAVE_FAILED','MARKET_CONSUMER_PUBLICATION_FAILED',
+  'MARKET_SOURCE_UNAVAILABLE','RECOVERED_SNAPSHOT_REQUIRES_CURRENT_SOURCE'];
+ return component('market-storage','全A采集、保存与消费版本',status,['行情快照','策略输入','价格缓存'],now,{
+  attempt:receipt.lastAttemptAt,success:saved,reason:reasons.includes(receipt.reasonCode)?receipt.reasonCode:undefined,
+  extra:{lastCollectionSuccessAt:ts(receipt.lastCollectionSuccessAt,now),lastSaveAttemptAt:saveAttempt,lastSaveSuccessAt:saved,
+   lastFailureAt:ts(receipt.lastFailureAt,now),recoveredAt:ts(receipt.recoveredAt,now),
+   latestOriginalQuoteAt:ts(receipt.latestOriginalQuoteAt,now),unknownOriginalRows:count(receipt.unknownOriginalRows),
+   persistedVersion,consumerVersion,consumerKind:['live-collection','historical-recovery'].includes(receipt.consumerKind)?receipt.consumerKind:null,
+   consumerScope:'stocks-and-price-ingest-publication',consecutiveFailures:count(receipt.consecutiveFailures),
+   pendingFetches:count(receipt.pendingFetches),queuedFetches:count(receipt.queuedFetches),
+   coalescedRequests:count(receipt.coalescedRequests),acceptedRows:count(receipt.acceptedRows),
+   tradePermissionCertified:false,productionDurabilityCertified:false}});
+}
 // A bounded, read-only overview of the original component receipts. These
 // groups are not a second health collector or a certificate of production.
 const SELF_CHECK_GROUPS=[
@@ -86,7 +109,8 @@ function selfCheckState(states){
  return states.length&&states.every(s=>s==='normal')?'normal':'unchecked';
 }
 function buildSelfCheck(components){
- const modules=SELF_CHECK_GROUPS.map(([id,label,componentIds])=>{
+ const modules=SELF_CHECK_GROUPS.map(([id,label,originalIds])=>{
+  const componentIds=id==='market'&&components.some(row=>row.id==='market-storage')?[...originalIds,'market-storage']:originalIds;
   const states=componentIds.map(key=>{
    const matches=components.filter(row=>row.id===key);
    if(matches.length!==1)return 'unchecked';
@@ -103,10 +127,11 @@ function buildSelfCheck(components){
  return {scope:'original-runtime-receipts-only',status:selfCheckState(modules.map(m=>m.status)),
   modules,counts,productionCertified:false,tradePermissionCertified:false};
 }
-function buildSystemReadiness({now=Date.now(),version=null,replica=false,session=null,quoteRows,taskRows,
+function buildSystemReadiness({now=Date.now(),version=null,replica=false,session=null,quoteRows,taskRows,marketPersistence=null,
  risk=null,plans=null,background=null,feedback=null,model=null,worker=null,notificationConfigured=null,trace=null}={}){
  if(!Number.isSafeInteger(now)||now<=0||now>8e15)throw Error('运行就绪度查询时钟无效');
  const components=[quotes(quoteRows,session,now)];
+ if(marketPersistence)components.push(marketPersistenceComponent(marketPersistence,now));
  for(const [id,label] of Object.entries(TASKS)){
   const row=taskRows?.[id],attempt=ts(row?.lastAttemptAt,now);
   // taskSet records attempt and successful yield at the same writer time.

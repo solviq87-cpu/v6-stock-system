@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: saved ordinary operations preferences stop source-package notices without hiding the original upload
+ok 1 - saved ordinary operations preferences stop source-package notices without hiding the original upload
+  ---
+  duration_ms: 28.519972
+  type: 'test'
+  ...
+# Subtest: source-package accepted receipt proves only gateway acceptance and reserves through the original writer before dispatch
+ok 2 - source-package accepted receipt proves only gateway acceptance and reserves through the original writer before dispatch
+  ---
+  duration_ms: 5.501844
+  type: 'test'
+  ...
+# Subtest: unknown and malformed gateway results keep the daily reservation across a fresh producer lifetime without display history
+ok 3 - unknown and malformed gateway results keep the daily reservation across a fresh producer lifetime without display history
+  ---
+  duration_ms: 8.82064
+  type: 'test'
+  ...
+# Subtest: simultaneous original uploads cannot both enter the private provider while the first request is in flight
+ok 4 - simultaneous original uploads cannot both enter the private provider while the first request is in flight
+  ---
+  duration_ms: 2.298658
+  type: 'test'
+  ...
+# Subtest: unconfirmed original quota writes or syncs prevent any outbound source-package request
+ok 5 - unconfirmed original quota writes or syncs prevent any outbound source-package request
+  ---
+  duration_ms: 2.621414
+  type: 'test'
+  ...
+# Subtest: only explicit rejection releases a current-day reservation for a subsequent authorized upload
+ok 6 - only explicit rejection releases a current-day reservation for a subsequent authorized upload
+  ---
+  duration_ms: 2.966053
+  type: 'test'
+  ...
+# Subtest: queued settings changes, request revocation and source replacement are rechecked at the actual private dispatch
+ok 7 - queued settings changes, request revocation and source replacement are rechecked at the actual private dispatch
+  ---
+  duration_ms: 7.947063
+  type: 'test'
+  ...
+# Subtest: a late rejection from the preceding day cannot release the new day reservation
+ok 8 - a late rejection from the preceding day cannot release the new day reservation
+  ---
+  duration_ms: 1.904135
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 320.924444

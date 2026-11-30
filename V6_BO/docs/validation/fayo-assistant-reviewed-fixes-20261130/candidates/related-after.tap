@@ -1,0 +1,598 @@
+TAP version 13
+# Subtest: same-stock exact-quote candidates use one slot before the three-stock message cap
+ok 1 - same-stock exact-quote candidates use one slot before the three-stock message cap
+  ---
+  duration_ms: 15.161447
+  type: 'test'
+  ...
+# Subtest: merged strategy evidence preserves each original signal, conditions and opposing evidence
+ok 2 - merged strategy evidence preserves each original signal, conditions and opposing evidence
+  ---
+  duration_ms: 5.901645
+  type: 'test'
+  ...
+# Subtest: repeating an ordinary or partially verified candidate cannot upgrade its opportunity level
+ok 3 - repeating an ordinary or partially verified candidate cannot upgrade its opportunity level
+  ---
+  duration_ms: 12.694039
+  type: 'test'
+  ...
+# Subtest: a same-quote independent risk veto is retained even after three positive duplicates
+ok 4 - a same-quote independent risk veto is retained even after three positive duplicates
+  ---
+  duration_ms: 12.317278
+  type: 'test'
+  ...
+# Subtest: one fully reviewed signal cannot lend missing risk or strategy evidence to another member
+ok 5 - one fully reviewed signal cannot lend missing risk or strategy evidence to another member
+  ---
+  duration_ms: 1.971373
+  type: 'test'
+  ...
+# Subtest: different prices, providers, original times, receipt times or days never become a combined opportunity
+ok 6 - different prices, providers, original times, receipt times or days never become a combined opportunity
+  ---
+  duration_ms: 13.446827
+  type: 'test'
+  ...
+# Subtest: missing or contradictory quote provenance is preserved instead of borrowing another member source
+ok 7 - missing or contradictory quote provenance is preserved instead of borrowing another member source
+  ---
+  duration_ms: 11.369364
+  type: 'test'
+  ...
+# Subtest: merged projections retain every member evidence while excluding raw secrets and never mutate input
+ok 8 - merged projections retain every member evidence while excluding raw secrets and never mutate input
+  ---
+  duration_ms: 11.6062
+  type: 'test'
+  ...
+# Subtest: the six-center projection counts unique stocks before its own three-candidate cap
+ok 9 - the six-center projection counts unique stocks before its own three-candidate cap
+  ---
+  duration_ms: 3.073483
+  type: 'test'
+  ...
+# Subtest: the center keeps a source-invalid duplicate visible as a blocker instead of filtering it before merging
+ok 10 - the center keeps a source-invalid duplicate visible as a blocker instead of filtering it before merging
+  ---
+  duration_ms: 7.478943
+  type: 'test'
+  ...
+# Subtest: scheduled reports preserve all selected original strategies and unique symbol/source associations
+ok 11 - scheduled reports preserve all selected original strategies and unique symbol/source associations
+  ---
+  duration_ms: 12.966248
+  type: 'test'
+  ...
+# Subtest: conflicting model research values stay separate and are never averaged into a new score or probability
+ok 12 - conflicting model research values stay separate and are never averaged into a new score or probability
+  ---
+  duration_ms: 2.688021
+  type: 'test'
+  ...
+# Subtest: a same-stock veto beyond the projection budget cannot disappear from a bounded message
+ok 13 - a same-stock veto beyond the projection budget cannot disappear from a bounded message
+  ---
+  duration_ms: 13.85743
+  type: 'test'
+  ...
+# Subtest: the center and its message share truncated same-stock scope without clearing original observations
+ok 14 - the center and its message share truncated same-stock scope without clearing original observations
+  ---
+  duration_ms: 123.233049
+  type: 'test'
+  ...
+# Subtest: the full supported 32-row boundary retains the existing order, risk grade and original probability limits
+ok 15 - the full supported 32-row boundary retains the existing order, risk grade and original probability limits
+  ---
+  duration_ms: 38.147462
+  type: 'test'
+  ...
+# Subtest: retracted or explicitly conflicting duplicate source rows cannot borrow the valid member source
+ok 16 - retracted or explicitly conflicting duplicate source rows cannot borrow the valid member source
+  ---
+  duration_ms: 17.223
+  type: 'test'
+  ...
+# Subtest: a single incomplete source binding has the same restriction as its repeated copies
+ok 17 - a single incomplete source binding has the same restriction as its repeated copies
+  ---
+  duration_ms: 6.686923
+  type: 'test'
+  ...
+# Subtest: explicit failure statuses and input order cannot hide an independent risk veto
+ok 18 - explicit failure statuses and input order cannot hide an independent risk veto
+  ---
+  duration_ms: 10.592404
+  type: 'test'
+  ...
+# Subtest: the actual production snapshot retains omitted same-stock scope through its existing 32-row cap
+ok 19 - the actual production snapshot retains omitted same-stock scope through its existing 32-row cap
+  ---
+  duration_ms: 43.933741
+  type: 'test'
+  ...
+# Subtest: a normal 50-stock production pool keeps the original first three valid observations and grades
+ok 20 - a normal 50-stock production pool keeps the original first three valid observations and grades
+  ---
+  duration_ms: 20.276211
+  type: 'test'
+  ...
+# Subtest: unknown omitted stock identity restricts current opportunities while keeping visible observations
+ok 21 - unknown omitted stock identity restricts current opportunities while keeping visible observations
+  ---
+  duration_ms: 65.289339
+  type: 'test'
+  ...
+# Subtest: contradictory or malformed inherited candidate scope cannot authorize a partial group
+ok 22 - contradictory or malformed inherited candidate scope cannot authorize a partial group
+  ---
+  duration_ms: 1.964331
+  type: 'test'
+  ...
+# Subtest: an empty snapshot has all six honest unknown previews and cannot produce a scheduled report
+ok 23 - an empty snapshot has all six honest unknown previews and cannot produce a scheduled report
+  ---
+  duration_ms: 17.624709
+  type: 'test'
+  ...
+# Subtest: only existing original source and ordered times make a market fact available
+ok 24 - only existing original source and ordered times make a market fact available
+  ---
+  duration_ms: 13.448763
+  type: 'test'
+  ...
+# Subtest: stale and previous-day snapshots retain original dates and are explicitly historical
+ok 25 - stale and previous-day snapshots retain original dates and are explicitly historical
+  ---
+  duration_ms: 1.824239
+  type: 'test'
+  ...
+# Subtest: sector missing values do not become zero and supplied amounts do not become net capital flow
+ok 26 - sector missing values do not become zero and supplied amounts do not become net capital flow
+  ---
+  duration_ms: 2.242073
+  type: 'test'
+  ...
+# Subtest: sector funds never borrow the price clock and historical estimates keep their own original time
+ok 27 - sector funds never borrow the price clock and historical estimates keep their own original time
+  ---
+  duration_ms: 4.157642
+  type: 'test'
+  ...
+# Subtest: an ordinary live candidate remains preview-only and raw input fields are not exposed
+ok 28 - an ordinary live candidate remains preview-only and raw input fields are not exposed
+  ---
+  duration_ms: 7.885768
+  type: 'test'
+  ...
+# Subtest: outside continuous trading no candidate is presented as a current participation opportunity
+ok 29 - outside continuous trading no candidate is presented as a current participation opportunity
+  ---
+  duration_ms: 7.778173
+  type: 'test'
+  ...
+# Subtest: news preserves publication time, merges duplicate headlines and does not certify keyword sentiment
+ok 30 - news preserves publication time, merges duplicate headlines and does not certify keyword sentiment
+  ---
+  duration_ms: 1.181731
+  type: 'test'
+  ...
+# Subtest: learning does not copy premature win rates or reinterpret registered samples as mature outcomes
+ok 31 - learning does not copy premature win rates or reinterpret registered samples as mature outcomes
+  ---
+  duration_ms: 0.871594
+  type: 'test'
+  ...
+# Subtest: five report kinds use the original snapshots with bounded common message structure
+ok 32 - five report kinds use the original snapshots with bounded common message structure
+  ---
+  duration_ms: 3.785537
+  type: 'test'
+  ...
+# Subtest: closed-day evening research excludes market prices and accepts only originally dated research/news
+ok 33 - closed-day evening research excludes market prices and accepts only originally dated research/news
+  ---
+  duration_ms: 4.653654
+  type: 'test'
+  ...
+# Subtest: missing calendar identity or expired reports remain unavailable without creating fresh clocks
+ok 34 - missing calendar identity or expired reports remain unavailable without creating fresh clocks
+  ---
+  duration_ms: 5.381262
+  type: 'test'
+  ...
+# Subtest: holdings and operations require their own original evidence and do not borrow market timestamps
+ok 35 - holdings and operations require their own original evidence and do not borrow market timestamps
+  ---
+  duration_ms: 5.628517
+  type: 'test'
+  ...
+# Subtest: operations never become scheduled market evidence and dated news remains a news summary
+ok 36 - operations never become scheduled market evidence and dated news remains a news summary
+  ---
+  duration_ms: 1.565801
+  type: 'test'
+  ...
+# Subtest: scheduled identity uses the runtime SHA-256 contract and cannot be overridden
+ok 37 - scheduled identity uses the runtime SHA-256 contract and cannot be overridden
+  ---
+  duration_ms: 1.033131
+  type: 'test'
+  ...
+# Subtest: only completely rendered news may contribute symbols, sectors and original evidence identities
+ok 38 - only completely rendered news may contribute symbols, sectors and original evidence identities
+  ---
+  duration_ms: 2.616631
+  type: 'test'
+  ...
+# Subtest: personal news summaries reach the unchanged subscription only with actual selected symbols or industries
+ok 39 - personal news summaries reach the unchanged subscription only with actual selected symbols or industries
+  ---
+  duration_ms: 16.364828
+  type: 'test'
+  ...
+# Subtest: real center/schedule/runtime composition reaches review with matching identity and enforces actual subscription
+ok 40 - real center/schedule/runtime composition reaches review with matching identity and enforces actual subscription
+  ---
+  duration_ms: 10.154473
+  type: 'test'
+  ...
+# Subtest: source fields never mutate and invalid clocks fail visibly
+ok 41 - source fields never mutate and invalid clocks fail visibly
+  ---
+  duration_ms: 2.497874
+  type: 'test'
+  ...
+# Subtest: assistant settings persist across authenticated devices, relogin and process replacement; stale edits cannot overwrite them
+ok 42 - assistant settings persist across authenticated devices, relogin and process replacement; stale edits cannot overwrite them
+  ---
+  duration_ms: 1297.353816
+  type: 'test'
+  ...
+# Subtest: a failed physical settings write preserves the last valid assistant configuration and reports failure
+ok 43 - a failed physical settings write preserves the last valid assistant configuration and reports failure
+  ---
+  duration_ms: 499.334391
+  type: 'test'
+  ...
+# Subtest: assistant preview/defaults/history require editor access and reset reuses the original configuration CAS
+ok 44 - assistant preview/defaults/history require editor access and reset reuses the original configuration CAS
+  ---
+  duration_ms: 603.546709
+  type: 'test'
+  ...
+# Subtest: an unrecorded future calendar remains unknown at the actual HTTP adapter
+ok 45 - an unrecorded future calendar remains unknown at the actual HTTP adapter
+  ---
+  duration_ms: 501.763208
+  type: 'test'
+  ...
+# Subtest: the four opportunity levels depend on actual bound evidence and retain independent execution limits
+ok 46 - the four opportunity levels depend on actual bound evidence and retain independent execution limits
+  ---
+  duration_ms: 11.679944
+  type: 'test'
+  ...
+# Subtest: a recent receipt cannot rescue an old, missing, future, conflicting or simulated original quote
+ok 47 - a recent receipt cannot rescue an old, missing, future, conflicting or simulated original quote
+  ---
+  duration_ms: 5.402145
+  type: 'test'
+  ...
+# Subtest: a risk pass bound to a different signal, price or original time cannot promote a candidate
+ok 48 - a risk pass bound to a different signal, price or original time cannot promote a candidate
+  ---
+  duration_ms: 5.346985
+  type: 'test'
+  ...
+# Subtest: displayed scores and caller probability claims never become independently calibrated probabilities
+ok 49 - displayed scores and caller probability claims never become independently calibrated probabilities
+  ---
+  duration_ms: 0.748414
+  type: 'test'
+  ...
+# Subtest: projection provides evidence and missing fields without serializing opaque payloads or secret URLs
+ok 50 - projection provides evidence and missing fields without serializing opaque payloads or secret URLs
+  ---
+  duration_ms: 4.274353
+  type: 'test'
+  ...
+# Subtest: messages preserve source order, use four readable sections and enforce a bounded body without inventing new picks
+ok 51 - messages preserve source order, use four readable sections and enforce a bounded body without inventing new picks
+  ---
+  duration_ms: 10.701014
+  type: 'test'
+  ...
+# Subtest: truncated evidence never displays a partial title as a fully attributed source
+ok 52 - truncated evidence never displays a partial title as a fully attributed source
+  ---
+  duration_ms: 1.066644
+  type: 'test'
+  ...
+# Subtest: unknown inputs remain unknown and invalid message clocks, centers, titles and length budgets are rejected
+ok 53 - unknown inputs remain unknown and invalid message clocks, centers, titles and length budgets are rejected
+  ---
+  duration_ms: 1.240667
+  type: 'test'
+  ...
+# Subtest: rewriting a partial envelope status and recomputing its hash cannot hide missing original inputs
+ok 54 - rewriting a partial envelope status and recomputing its hash cannot hide missing original inputs
+  ---
+  duration_ms: 2.416775
+  type: 'test'
+  ...
+# Subtest: explicit risk veto or invalidation dominates a previously valid high quality opportunity
+ok 55 - explicit risk veto or invalidation dominates a previously valid high quality opportunity
+  ---
+  duration_ms: 6.573248
+  type: 'test'
+  ...
+# Subtest: funds retain actual zero with original provenance and distinguish estimates from turnover proxy
+ok 56 - funds retain actual zero with original provenance and distinguish estimates from turnover proxy
+  ---
+  duration_ms: 2.05931
+  type: 'test'
+  ...
+# Subtest: the real root preview and queue use one review hook and freeze only actually rendered news evidence
+ok 57 - the real root preview and queue use one review hook and freeze only actually rendered news evidence
+  ---
+  duration_ms: 46.801216
+  type: 'test'
+  ...
+# Subtest: a same-title journal revision blocks the already frozen queued summary without waiting for source refresh
+ok 58 - a same-title journal revision blocks the already frozen queued summary without waiting for source refresh
+  ---
+  duration_ms: 13.129785
+  type: 'test'
+  ...
+# Subtest: a terminal retraction invalidates the frozen queue even when the old title and positive cache remain
+ok 59 - a terminal retraction invalidates the frozen queue even when the old title and positive cache remain
+  ---
+  duration_ms: 13.159195
+  type: 'test'
+  ...
+# Subtest: unknown intake or a damaged original journal blocks dispatch of the earlier approved summary
+ok 60 - unknown intake or a damaged original journal blocks dispatch of the earlier approved summary
+  ---
+  duration_ms: 14.381821
+  type: 'test'
+  ...
+# Subtest: news identity sets cannot omit, duplicate, replace or carry extra unbound evidence rows
+ok 61 - news identity sets cannot omit, duplicate, replace or carry extra unbound evidence rows
+  ---
+  duration_ms: 8.414634
+  type: 'test'
+  ...
+# Subtest: a non-allow original rule result is never rescued or replaced by the news allowlist
+ok 62 - a non-allow original rule result is never rescued or replaced by the news allowlist
+  ---
+  duration_ms: 6.365879
+  type: 'test'
+  ...
+# Subtest: root forwards all four exact priorities and the same source policy; a true enqueue return is not receipt
+ok 63 - root forwards all four exact priorities and the same source policy; a true enqueue return is not receipt
+  ---
+  duration_ms: 3.193604
+  type: 'test'
+  ...
+# Subtest: removing the covered stock from current holdings revokes a previously reviewed personal summary
+ok 64 - removing the covered stock from current holdings revokes a previously reviewed personal summary
+  ---
+  duration_ms: 7.512359
+  type: 'test'
+  ...
+# Subtest: removing a watchlist stock or failing to read its authority stops queued dispatch without public fallback
+ok 65 - removing a watchlist stock or failing to read its authority stops queued dispatch without public fallback
+  ---
+  duration_ms: 11.058902
+  type: 'test'
+  ...
+# Subtest: a reviewed sample preserves original arguments while returning only immutable source-policy scalars
+ok 66 - a reviewed sample preserves original arguments while returning only immutable source-policy scalars
+  ---
+  duration_ms: 6.202687
+  type: 'test'
+  ...
+# Subtest: missing, unreadable and invalid rule loaders fail closed without calling original review or content
+ok 67 - missing, unreadable and invalid rule loaders fail closed without calling original review or content
+  ---
+  duration_ms: 3.959833
+  type: 'test'
+  ...
+# Subtest: rule exceptions and rejected, ambiguous or asynchronous stage results never authorize a message
+ok 68 - rule exceptions and rejected, ambiguous or asynchronous stage results never authorize a message
+  ---
+  duration_ms: 2.643313
+  type: 'test'
+  ...
+# Subtest: unknown or asynchronous original configuration cannot be treated as approved review input
+ok 69 - unknown or asynchronous original configuration cannot be treated as approved review input
+  ---
+  duration_ms: 0.644713
+  type: 'test'
+  ...
+# Subtest: expired, invalid, conflicting and future event context is blocked before rules run
+ok 70 - expired, invalid, conflicting and future event context is blocked before rules run
+  ---
+  duration_ms: 0.721658
+  type: 'test'
+  ...
+# Subtest: every original source-policy scalar must match the reviewed private event contract
+ok 71 - every original source-policy scalar must match the reviewed private event contract
+  ---
+  duration_ms: 2.560443
+  type: 'test'
+  ...
+# Subtest: content sanitization may not silently change the text approved for preview and send
+ok 72 - content sanitization may not silently change the text approved for preview and send
+  ---
+  duration_ms: 0.476198
+  type: 'test'
+  ...
+# Subtest: original quote or delivery downgrades must not replace the body approved by preview
+ok 73 - original quote or delivery downgrades must not replace the body approved by preview
+  ---
+  duration_ms: 0.419764
+  type: 'test'
+  ...
+# Subtest: rejected asynchronous rule/config results are denied without unhandled rejection side effects
+ok 74 - rejected asynchronous rule/config results are denied without unhandled rejection side effects
+  ---
+  duration_ms: 15.515802
+  type: 'test'
+  ...
+# Subtest: changed rule bytes or rule version revoke the pinned process until a fresh bridge is created
+ok 75 - changed rule bytes or rule version revoke the pinned process until a fresh bridge is created
+  ---
+  duration_ms: 8.098285
+  type: 'test'
+  ...
+# Subtest: source files changing between fingerprint and require are rejected by the real loader contract
+ok 76 - source files changing between fingerprint and require are rejected by the real loader contract
+  ---
+  duration_ms: 5.25968
+  type: 'test'
+  ...
+# Subtest: review callbacks cannot change the validated policy or mutate an already returned decision
+ok 77 - review callbacks cannot change the validated policy or mutate an already returned decision
+  ---
+  duration_ms: 0.543291
+  type: 'test'
+  ...
+# Subtest: preview applies the same real report and policy hooks but never writes or sends
+ok 78 - preview applies the same real report and policy hooks but never writes or sends
+  ---
+  duration_ms: 9.885821
+  type: 'test'
+  ...
+# Subtest: a rules-approved preview does not claim dispatch availability without the original private authority
+ok 79 - a rules-approved preview does not claim dispatch availability without the original private authority
+  ---
+  duration_ms: 3.87714
+  type: 'test'
+  ...
+# Subtest: structured source references retain original instants and types without storing private source labels
+ok 80 - structured source references retain original instants and types without storing private source labels
+  ---
+  duration_ms: 7.88126
+  type: 'test'
+  ...
+# Subtest: bad or conflicting source structures block both preview and enqueue without silently dropping evidence
+ok 81 - bad or conflicting source structures block both preview and enqueue without silently dropping evidence
+  ---
+  duration_ms: 5.768104
+  type: 'test'
+  ...
+# Subtest: rejected async policy and persistence implementations fail closed without process-level rejection
+ok 82 - rejected async policy and persistence implementations fail closed without process-level rejection
+  ---
+  duration_ms: 19.525841
+  type: 'test'
+  ...
+# Subtest: queued and sending records are durable before the original sender is invoked
+ok 83 - queued and sending records are durable before the original sender is invoked
+  ---
+  duration_ms: 2.772342
+  type: 'test'
+  ...
+# Subtest: normal in-process ticks never replay an accepted or still pending scheduled report
+ok 84 - normal in-process ticks never replay an accepted or still pending scheduled report
+  ---
+  duration_ms: 2.211704
+  type: 'test'
+  ...
+# Subtest: timeout and ambiguous receipts remain unknown through restart without automatic resend
+ok 85 - timeout and ambiguous receipts remain unknown through restart without automatic resend
+  ---
+  duration_ms: 2.418005
+  type: 'test'
+  ...
+# Subtest: restart pending records project unknown read-only, then conservatively record unknown without replay
+ok 86 - restart pending records project unknown read-only, then conservatively record unknown without replay
+  ---
+  duration_ms: 2.415247
+  type: 'test'
+  ...
+# Subtest: storage failure before reservation or sending blocks all sender access, including later ticks
+ok 87 - storage failure before reservation or sending blocks all sender access, including later ticks
+  ---
+  duration_ms: 3.586297
+  type: 'test'
+  ...
+# Subtest: corrupt or unreadable existing history fails closed before building a new report
+ok 88 - corrupt or unreadable existing history fails closed before building a new report
+  ---
+  duration_ms: 3.509422
+  type: 'test'
+  ...
+# Subtest: data-unavailable reports leave no repetitive log or send trail
+ok 89 - data-unavailable reports leave no repetitive log or send trail
+  ---
+  duration_ms: 0.800495
+  type: 'test'
+  ...
+# Subtest: missing, unknown, malformed and forbidden policy outcomes never create an outgoing job
+ok 90 - missing, unknown, malformed and forbidden policy outcomes never create an outgoing job
+  ---
+  duration_ms: 2.669515
+  type: 'test'
+  ...
+# Subtest: queued policy version changes, revoked preference and role ABA are blocked on actual dispatch
+ok 91 - queued policy version changes, revoked preference and role ABA are blocked on actual dispatch
+  ---
+  duration_ms: 6.628426
+  type: 'test'
+  ...
+# Subtest: policy expiry is frozen and never extended by a later allowed decision
+ok 92 - policy expiry is frozen and never extended by a later allowed decision
+  ---
+  duration_ms: 1.437118
+  type: 'test'
+  ...
+# Subtest: the original queue records expired only when waiting past deadline prevented the transport
+ok 93 - the original queue records expired only when waiting past deadline prevented the transport
+  ---
+  duration_ms: 3.780576
+  type: 'test'
+  ...
+# Subtest: a clock rollback blocks the original queued dispatch without inventing a proven expiration
+ok 94 - a clock rollback blocks the original queued dispatch without inventing a proven expiration
+  ---
+  duration_ms: 2.293004
+  type: 'test'
+  ...
+# Subtest: authority or time changes during durable writing cannot call the sender
+ok 95 - authority or time changes during durable writing cannot call the sender
+  ---
+  duration_ms: 2.407672
+  type: 'test'
+  ...
+# Subtest: delayed report completion is checked against authority and original expiry
+ok 96 - delayed report completion is checked against authority and original expiry
+  ---
+  duration_ms: 1.489726
+  type: 'test'
+  ...
+# Subtest: concurrent ticks share the original invocation and do not duplicate build or reservation
+ok 97 - concurrent ticks share the original invocation and do not duplicate build or reservation
+  ---
+  duration_ms: 1.653378
+  type: 'test'
+  ...
+# Subtest: sender rejection, throw and rejected promise retain reservations and never certify a device
+ok 98 - sender rejection, throw and rejected promise retain reservations and never certify a device
+  ---
+  duration_ms: 1.602954
+  type: 'test'
+  ...
+1..98
+# tests 98
+# suites 0
+# pass 98
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4291.373857

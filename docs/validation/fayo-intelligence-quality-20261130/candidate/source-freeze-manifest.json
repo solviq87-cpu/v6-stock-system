@@ -1,0 +1,104 @@
+{
+  "baseCommit": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+  "branch": "work/fayo-intelligence-quality-20261130",
+  "state": "agent-files-frozen-before-root-commit",
+  "sourceFiles": [
+    {
+      "file": "V6_BO/src/core/market-regime.js",
+      "sha256": "772489e65153b817a28b7b6b8b51058bd76fb78e7a63b2384df61d65dfe33f87",
+      "bytes": 3328,
+      "syntaxExit": 0,
+      "error": null
+    },
+    {
+      "file": "V6_BO/src/core/strategy-report.js",
+      "sha256": "e578226ffc7ec60800699925f5cea5362c5b4b79dfa72a726543e15ffe4674f4",
+      "bytes": 762,
+      "syntaxExit": 0,
+      "error": null
+    },
+    {
+      "file": "V6_BO/src/core/research-explanation-projection.js",
+      "sha256": "4ba07c3f2e020c9635a057cc1f33fbf3fb437255cde3f7c7743c6068f548f419",
+      "bytes": 10436,
+      "syntaxExit": 0,
+      "error": null
+    },
+    {
+      "file": "V6_BO/src/strategy/candidate-rationale.js",
+      "sha256": "b5111d85531298285903d5b457fefd75f7ffca44a17e61e261334aa754246303",
+      "bytes": 16802,
+      "syntaxExit": 0,
+      "error": null
+    },
+    {
+      "file": "V6_BO/src/strategy/scan-with-rationale.js",
+      "sha256": "96d698d48bb662d63301e3fc338c5c997e0642e5f6b21eb8e84d205f1169b9c5",
+      "bytes": 3311,
+      "syntaxExit": 0,
+      "error": null
+    },
+    {
+      "file": "V6_BO/src/strategy/market-sector-pattern-linkage.js",
+      "sha256": "d307f0daa4bddd6e60fe9f3360186d7810b74227c3f2c46b910b7c16285fc9eb",
+      "bytes": 5449,
+      "syntaxExit": 0,
+      "error": null
+    },
+    {
+      "file": "V6_BO/src/strategy/market-sector-resilience.js",
+      "sha256": "6fabb91703613ece2e13d8d6dc58ab515d01bbc50c318bf0231fa5fa06d9f923",
+      "bytes": 5184,
+      "syntaxExit": 0,
+      "error": null
+    },
+    {
+      "file": "V6_BO/src/strategy/research-context-evidence.js",
+      "sha256": "994508117c216fd1d16cec3be3a3517446c2e4c9a328b175eb597d1a80dfec0f",
+      "bytes": 1967,
+      "syntaxExit": 0,
+      "error": null
+    },
+    {
+      "file": "V6_BO/src/strategy/strategy-service.js",
+      "sha256": "80b49f945b803960282bc893bb1ab1b78c0122e73bb057c1ff6de66c40078d61",
+      "bytes": 5181,
+      "syntaxExit": 0,
+      "error": null
+    },
+    {
+      "file": "V6_BO/src/strategy/universe-scanner.js",
+      "sha256": "c7bbc55142951935d020677dfb89edc0dc397143f1483055f3e1c303e11aa738",
+      "bytes": 4449,
+      "syntaxExit": 0,
+      "error": null
+    },
+    {
+      "file": "V6_BO/tests/fayo-intelligence-candidate-quality.test.js",
+      "sha256": "538ebb25ec5e4de47412a9ee7fadbd436d126b297b2614e5be6e17ec5c2f2aa6",
+      "bytes": 12950,
+      "syntaxExit": 0,
+      "error": null
+    },
+    {
+      "file": "V6_BO/tests/phase4-candidate-priority-integrity.test.js",
+      "sha256": "889cfced2ee2ebb31a1e5412ea0fc9bc638b7c6ccdb0d21b125ca704237fd14e",
+      "bytes": 5761,
+      "syntaxExit": 0,
+      "error": null
+    },
+    {
+      "file": "V6_BO/tests/strategy-pack-metadata-consumption.test.js",
+      "sha256": "7db40b0687bea957b9bfedba9f9538eb64f231717895d0d4504a901e92b19f75",
+      "bytes": 4348,
+      "syntaxExit": 0,
+      "error": null
+    }
+  ],
+  "diffCheck": {
+    "exit": 0,
+    "output": ""
+  },
+  "syntaxPassed": true,
+  "investmentPerformanceVerified": false
+}

@@ -24,23 +24,28 @@ function environmentEvidence(group){
 // Reconcile only the selected analysis receipt against existing modeled rows.
 // A missing row cannot be interpreted as a trade, zero P&L or abstention.
 function selectedRunReview(run,observations,{asOf}={}){
- const base={status:'unknown',runId:null,symbol:null,rows:[],missing:0,counts:{modeled:0,blocked:0,missing:0,rejected:0,unknown:0},canTrade:false,canNotify:false};
+ const base={status:'unknown',runId:null,symbol:null,rows:[],missing:0,pendingCount:0,counts:{modeled:0,blocked:0,missing:0,rejected:0,unknown:0},canTrade:false,canNotify:false};
  if(!time(asOf)||!run||run.kind!=='analysis'||!hash(run.hash)||!time(run.recordedAt)||run.recordedAt>asOf||!time(run.data?.asOf)||run.data.asOf>run.recordedAt||!day(run.data.tradeDate)||!/^\d{6}$/.test(run.data.symbol||'')||!Array.isArray(run.data.systems)||!Array.isArray(observations)||observations.length>100000)return base;
  const systems=run.data.systems,ids=new Set(systems.map(s=>s?.id));
  if(systems.length!==4||ids.size!==4||!['fourteen','bazi','gpt','python'].every(id=>ids.has(id))||systems.some(s=>!['pass','fail','unknown'].includes(s.verdict)))return base;
- const horizons=[1,5,20,60],counts={...base.counts},rows=[];
+ const horizons=[1,5,20,60],counts={...base.counts},rows=[];let pendingCount=0;
  for(const s of systems)for(const h of horizons){
   const matches=observations.filter(o=>o?.runId===run.hash&&o.system===s.id&&o.horizon===h);
   let status=s.verdict==='fail'?'rejected':s.verdict==='unknown'?'unknown':'missing',net=null,receipt=null;
   if(s.verdict==='pass'&&matches.length===1){const o=matches[0];
-   if(o.symbol===run.data.symbol&&o.signalDate===run.data.tradeDate&&day(o.entryDate)&&day(o.exitDate)&&o.signalDate<o.entryDate&&o.entryDate<o.exitDate){
+   if(o.symbol===run.data.symbol&&o.signalDate===run.data.tradeDate){
+    if(o.status==='invalid-evaluation-protocol'&&o.evaluationMode==='invalid-protocol'&&o.netReturnPct===null)status='blocked';
+    else if(day(o.entryDate)&&day(o.exitDate)&&o.signalDate<o.entryDate&&o.entryDate<o.exitDate){
     if(o.status==='paper-estimate'&&run.recordedAt<open(o.entryDate)&&finite(o.netReturnPct)&&o.netReturnPct>=-100&&hash(o.entryOutcomeRunId)&&hash(o.exitOutcomeRunId)&&time(o.entryOutcomeRecordedAt)&&time(o.exitOutcomeRecordedAt)&&o.entryOutcomeRecordedAt>=close(o.entryDate)&&o.exitOutcomeRecordedAt>=close(o.exitDate)&&o.entryOutcomeRecordedAt<=asOf&&o.exitOutcomeRecordedAt<=asOf){status='modeled';net=o.netReturnPct;receipt={entry:o.entryOutcomeRunId,exit:o.exitOutcomeRunId};}
-    else if(['signal-frozen-after-entry','unverified-execution','invalid-cost-estimate'].includes(o.status))status='blocked';
+    else if(o.status==='pending'&&o.evaluationDueAt===close(o.exitDate)&&asOf<o.evaluationDueAt&&o.netReturnPct===null)status='pending';
+    else if(['signal-frozen-after-entry','unverified-execution','invalid-cost-estimate','calendar-revision-conflict'].includes(o.status))status='blocked';
+    }else if(o.status==='pending'&&o.evaluationReason==='original-calendar-window-incomplete'&&o.exitDate===null&&o.netReturnPct===null)status='pending';
    }
   }
-  counts[status]++;rows.push({system:s.id,horizon:h,status,netReturnPct:net,outcomeReceipt:receipt});
+  if(status==='pending')pendingCount++;else counts[status]++;
+  rows.push({system:s.id,horizon:h,status,netReturnPct:net,outcomeReceipt:receipt});
  }
- return {...base,status:'selected-run-descriptive-review',runId:run.hash,symbol:run.data.symbol,signalDate:run.data.tradeDate,rows,counts,missing:counts.missing,scope:'selected-run-only; missing includes not-yet-observed or another frozen run; not actual fills'};
+ return {...base,status:'selected-run-descriptive-review',runId:run.hash,symbol:run.data.symbol,signalDate:run.data.tradeDate,rows,counts,pendingCount,missing:counts.missing,scope:'selected-run-only; pendingCount is immature, missing is unavailable or another frozen run; not actual fills'};
 }
 function terminalOverview(linkage,review){
  const m=linkage?.mainlineComparison,known=m?.status==='observed-unverified'&&m.canTrade===false&&m.canNotify===false&&count(m.totalIndustries)&&count(m.eligibleIndustries)&&m.totalIndustries>=m.eligibleIndustries&&m.eligibleIndustries>=2&&Array.isArray(m.rows)&&m.rows.length===m.eligibleIndustries&&new Set(m.rows.map(r=>r?.code)).size===m.rows.length&&m.rows.every(r=>r&&typeof r.code==='string'&&r.code&&typeof r.name==='string'&&finite(r.relativeReturn)&&finite(r.coverage)&&r.coverage>=.8&&r.coverage<=1&&r.rank===1+m.rows.filter(q=>q?.relativeReturn>r.relativeReturn).length);

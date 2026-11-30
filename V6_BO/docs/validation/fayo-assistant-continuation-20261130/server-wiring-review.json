@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "reviewedFiles": [
+    "V6_BO/server.js",
+    "V6_BO/src/server/assistant-delivery-history.js",
+    "V6_BO/src/server/feishu-security-queue.js",
+    "V6_BO/src/server/assistant-dispatch-index.js"
+  ],
+  "serverBeforeFixSha256": "c55c8739d2a73339bc5419da3f2a04bc55120377b11f37f4dcde33e68cf0f0bf",
+  "serverAfterFixReviewedSha256": "8430fcc0806fc49feabd3faa4b5f4d9bb1292aa3f83c2d5f53287e7c54d1d0fd",
+  "historyHelperReviewedSha256": "e81c6baf0285b8e010216d6966b109a6f1172173fb1cf707762c8abe5f42b43a",
+  "conclusion": "one confirmed integration defect was reported and fixed; no additional confirmed blocking defect found in the scoped review",
+  "confirmedFinding": {
+    "id": "old-day-terminal-receipt-not-captured",
+    "before": "appendAssistantDispatchRecord passed row.day into readAssistantDispatchLog, whose contract accepts today's date only. A valid previous-day receipt therefore failed before archive append.",
+    "reproduction": {
+      "type": "actual server persistence functions extracted from current production source; real temporary pushgov file; no sender/network; temporary directory removed",
+      "day1QueuedAndSending": [
+        true,
+        true
+      ],
+      "day2Queued": true,
+      "serverAcceptedLateReceipt": false,
+      "helperAcceptedSameLateReceipt": true,
+      "day2Sending": true,
+      "oldAcceptedReceiptPresentOnDisk": false,
+      "rangeRead": {
+        "ok": true,
+        "completeForRequestedRange": true,
+        "oldEventStatus": "unknown"
+      }
+    },
+    "consequence": "The old unknown reservation stayed occupied, but a known terminal receipt was omitted while subsequent records could advance the captured range.",
+    "correctionReviewed": "Validate today's daily index first; for an old-day transition obtain the existing prior state from captured records or legacyIndex, enforce the original nextRecord chain, preserve a newer daily index, and confirm the whole nextIndex plus archive digest after the original atomic write.",
+    "newOldDayQueued": "rejected when no prior captured event exists",
+    "afterVerification": "Source reviewed independently. Root reported its two actual-server midnight cases failed before and passed after; this agent did not rerun the full or targeted suite after that report.",
+    "status": "fixed-in-reviewed-working-tree"
+  },
+  "authCodeReview": {
+    "status": "no confirmed new bypass found",
+    "redemptionMinutes": 10,
+    "dispatchMaximumMinutes": 5,
+    "guards": [
+      "same AUTH_CODES grant object",
+      "unchanged original expiry",
+      "unchanged requested role",
+      "current original request editor authorization",
+      "original private security queue primary/config revision/epoch lease rechecked after challenge guard",
+      "shared original 1200ms transport scheduler"
+    ],
+    "behavior": [
+      "uses private pushVerifyCode lane",
+      "no ordinary message quota or pending ordinary response dependency",
+      "no public fallback",
+      "no automatic delivery retry",
+      "unknown delivery does not consume or replace the original authorization grant"
+    ],
+    "verificationType": "read-only source and existing scoped-test review; no new auth test executed by this agent"
+  },
+  "persistenceReview": {
+    "status": "no additional confirmed blocker found after old-day correction",
+    "writeFailure": "Original savePushGov failure blocks the storage domain; append restores the prior memory index/history and leaves the original durable reservation or the atomically written candidate intact. Ordinary quota saves cannot silently repair a blocked writer.",
+    "corruptOptionalHistory": "Original stored history/index values are preserved while assistant reads/writes fail closed; valid ordinary quota saves retain the optional domain.",
+    "scope": "only the five scheduled-report producers; pre-capture history remains unknown; wholeHistoryComplete remains false",
+    "readBehavior": "No read creates a stored archive. Uncommitted in-memory cutover is not presented as a durable captured-range receipt."
+  },
+  "actions": {
+    "repositoryFilesEdited": false,
+    "fullSuiteRun": false,
+    "githubWrites": false,
+    "externalMessagesSent": false
+  },
+  "knownBoundaries": [
+    "No production-instance, real-gateway or real-device certification",
+    "No proof of complete pre-capture history, all-producer history or external rollback prevention",
+    "This review does not replace the root agent's new exact-head full regression and CI"
+  ]
+}

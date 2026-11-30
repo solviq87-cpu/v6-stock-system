@@ -1,0 +1,27 @@
+TAP version 13
+# Subtest: asynchronous challenge guards are rejected without an unhandled rejection or a later send
+not ok 1 - asynchronous challenge guards are rejected without an unhandled rejection or a later send
+  ---
+  duration_ms: 4.818504
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-security-queue.test.js:120:1'
+  failureType: 'unhandledRejection'
+  error: 'isolated async guard failure'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    /workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-security-queue.test.js:121:72
+    beforeSend (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/src/server/feishu-security-queue.js:44:57)
+    Object.enqueue [as send] (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/src/server/feishu-security-queue.js:50:9)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-security-queue.test.js:123:26)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143.442415

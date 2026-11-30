@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "stage": "candidate merge reviewed fixes; scoped local evidence only",
+  "capturedAt": "2026-11-30T07:36:08.133505+00:00",
+  "baseCommit": "28abdbbc67ba9909dab8ef5317f8ad2eac3d41f2",
+  "sourceFrozen": true,
+  "fullRegressionClaim": false,
+  "productionDeploymentClaim": false,
+  "realFeishuSend": false,
+  "phoneReceiptConfirmed": false,
+  "sourceSha256": {
+    "src/core/investment-assistant-message.js": "a97c08423947ff017e6b75c8c154b8178071104c507394d07cb2125cbfa0d19d",
+    "src/core/investment-assistant-center.js": "1664500b9e4b1f0f99c6a2f15d302514ce2854da6190df65fefe19bca2f225a3",
+    "server.js": "0d1a688b550f91fbd663c2a830ab9832b0768e0942c7572e76feeda180493de9",
+    "tests/assistant-candidate-merge.test.js": "d82ce85ce85b74265ed798dd0209f2c41f85c8259bf18f5e965bf38575351a9f",
+    "tests/investment-assistant-news-recheck.test.js": "6d056704923d38041a6930ff90e692ba428814253bab1719759fbd4808a62d1f"
+  },
+  "results": {
+    "historicalInitialBefore": {
+      "tests": 12,
+      "pass": 0,
+      "fail": 12,
+      "file": "initial-before.log",
+      "format": "node spec reporter"
+    },
+    "historicalInitialAfter": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "file": "initial-after.tap"
+    },
+    "historicalRelated": {
+      "tests": 84,
+      "pass": 84,
+      "fail": 0,
+      "file": "initial-related.tap"
+    },
+    "reviewBefore": {
+      "tests": 22,
+      "pass": 13,
+      "fail": 9,
+      "file": "scope-review-before.tap.gz",
+      "stage": "before scope and veto follow-up fixes; further explicit quote-separation and fingerprint assertions were added afterwards"
+    },
+    "reviewFixtureError": {
+      "tests": 22,
+      "pass": 21,
+      "fail": 1,
+      "file": "scope-review-fixture-error.tap",
+      "reason": "fingerprint assertion referenced undefined local input; corrected to call productionSnapshot(candidates)"
+    },
+    "reviewAfter": {
+      "tests": 22,
+      "pass": 22,
+      "fail": 0,
+      "file": "scope-review-after.tap"
+    },
+    "relatedFixtureBefore": {
+      "tests": 98,
+      "pass": 90,
+      "fail": 8,
+      "file": "related-fixture-before.tap.gz",
+      "reason": "existing extracted snapshot fixture had no require dependency; added existing serverRequire without changing assertions"
+    },
+    "relatedAfter": {
+      "tests": 98,
+      "pass": 98,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "file": "related-after.tap"
+    }
+  },
+  "commands": [
+    "node --test --test-reporter=tap tests/assistant-candidate-merge.test.js",
+    "node --test --test-reporter=tap tests/assistant-candidate-merge.test.js tests/investment-assistant-message.test.js tests/investment-assistant-center.test.js tests/investment-assistant-policy.test.js tests/investment-assistant-runtime.recovered-subset.test.js tests/investment-assistant-news-recheck.test.js tests/investment-assistant-http.test.js",
+    "node --check src/core/investment-assistant-message.js",
+    "node --check src/core/investment-assistant-center.js",
+    "node --check server.js",
+    "git diff --check"
+  ],
+  "artifactSha256": {
+    "initial-after.tap": "2046547df5fb9ac9b58aa077191a5a20ad7c74b02d539d82565558de69b2b574",
+    "initial-before.log": "b7165de904417fd42626ddc538207c64e0beff2847763f6897c9b63d4e6b33f5",
+    "initial-related.tap": "b7b0f9f2d2059a9af86a5ec87f3048e9d073a8b19dbaa64aaad27275f03d633e",
+    "related-after.tap": "4868063daf74d9bbc381979bfd5765877fec7de74b61cc93c6d5ecf26449db33",
+    "related-fixture-before.tap.gz": "fc4a83e055aa69ae404921d6a18f3b5d13e1c25a870a30f19753e07f7ea19558",
+    "scope-review-after.tap": "c125416937ba6304374e57f5806362b51616494c3b4221947b53cc0239fe4db6",
+    "scope-review-before.tap.gz": "fc83dfe85f092181dd4b54d906d95f7f78ecfdc6fc85704ea0ab5bff458556d6",
+    "scope-review-fixture-error.tap": "812b17d0add5c3c1e9240503cae5ea660c26d8838b512e3312a5fb0677ec81c1"
+  }
+}

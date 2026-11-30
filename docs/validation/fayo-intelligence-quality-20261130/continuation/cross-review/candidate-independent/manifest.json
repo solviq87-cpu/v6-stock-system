@@ -1,0 +1,59 @@
+{
+  "scope": "independent-review-of-candidate-declaration-fix",
+  "command": "node docs/validation/fayo-intelligence-quality-20261130/continuation/cross-review/candidate-independent/replay.cjs",
+  "result": {
+    "checks": 11,
+    "pass": 11
+  },
+  "sourceFiles": [
+    {
+      "path": "V6_BO/src/strategy/research-context-evidence.js",
+      "bytes": 3347,
+      "sha256": "42d59bed11dcc3c8928c7ccddca0a40de68a9454c6abd876b5ac93dc0846a31b"
+    },
+    {
+      "path": "V6_BO/src/strategy/candidate-rationale.js",
+      "bytes": 16752,
+      "sha256": "66dbae6cb84fa7e25cd5ab72e6addab6d8be4ae4f93a016310b510e9df275ee7"
+    },
+    {
+      "path": "V6_BO/src/strategy/market-sector-pattern-linkage.js",
+      "bytes": 5449,
+      "sha256": "d307f0daa4bddd6e60fe9f3360186d7810b74227c3f2c46b910b7c16285fc9eb"
+    },
+    {
+      "path": "V6_BO/src/strategy/market-sector-resilience.js",
+      "bytes": 5184,
+      "sha256": "6fabb91703613ece2e13d8d6dc58ab515d01bbc50c318bf0231fa5fa06d9f923"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-decision.js",
+      "bytes": 31473,
+      "sha256": "bff8b89834201e4053f4b563b78a02982c5d7c41e275297733e1a63c7197b53f"
+    },
+    {
+      "path": "V6_BO/src/core/screening-research-context.js",
+      "bytes": 10969,
+      "sha256": "8f169a5e9e05da90be125063038431b0147723bd4c1c807c2b75a281c73f1cbc"
+    }
+  ],
+  "evidenceFiles": [
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/cross-review/candidate-independent/README.md",
+      "bytes": 2082,
+      "sha256": "0a74dc9f09f50fce2fd6fccd5b2a670036948a3bb8c93586c97319271e03a0d1"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/cross-review/candidate-independent/replay.cjs",
+      "bytes": 2890,
+      "sha256": "03f73ce50aa255c240ec4a9089c6ce62c3eb395d60678902720c2f5b5e42486a"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/continuation/cross-review/candidate-independent/results.json",
+      "bytes": 1475,
+      "sha256": "07bc1ec596bcdfc89e467a86bd1ccd699866499b626559b709686ff1d4872664"
+    }
+  ],
+  "sourceModified": false,
+  "fixtureCorrection": "Initial temporary fixture omitted blockedBySafety:false; original fail-closed gate returned blocked. Fixture corrected, no source or assertion relaxation."
+}

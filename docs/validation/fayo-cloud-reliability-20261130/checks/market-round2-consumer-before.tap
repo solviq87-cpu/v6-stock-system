@@ -1,0 +1,2336 @@
+TAP version 13
+# Subtest: actual server consumer failure preserves both the stock publication and price cache
+not ok 1 - actual server consumer failure preserves both the stock publication and price cache
+  ---
+  duration_ms: 17.227008
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-market-publication.test.js:104:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected "actual" to be reference-equal to "expected":
+    + actual - expected
+    
+      [
+        {
+          canTrade: false,
+          code: '600000',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600001',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600002',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600003',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600004',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600005',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600006',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600007',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600008',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600009',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600010',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600011',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600012',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600013',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600014',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600015',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600016',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600017',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600018',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600019',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600020',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600021',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600022',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600023',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600024',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600025',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600026',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600027',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600028',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600029',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600030',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600031',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600032',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600033',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600034',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600035',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600036',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600037',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600038',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600039',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600040',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600041',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600042',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600043',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600044',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600045',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600046',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600047',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600048',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600049',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600050',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600051',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600052',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600053',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600054',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600055',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600056',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600057',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600058',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600059',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600060',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600061',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600062',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600063',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600064',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600065',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600066',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600067',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600068',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600069',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600070',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600071',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600072',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600073',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600074',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600075',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600076',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600077',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600078',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600079',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600080',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600081',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600082',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600083',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600084',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600085',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600086',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600087',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600088',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600089',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600090',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600091',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600092',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600093',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600094',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600095',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600096',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600097',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600098',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        },
+        {
+          canTrade: false,
+          code: '600099',
+    +     price: 10,
+    -     price: 9,
+          quoteAt: 1796003940000,
+          quoteSource: 'fixture',
+          receivedAt: 1796003999000
+        }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      code: '600000'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    1:
+      code: '600001'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    2:
+      code: '600002'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    3:
+      code: '600003'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    4:
+      code: '600004'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    5:
+      code: '600005'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    6:
+      code: '600006'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    7:
+      code: '600007'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    8:
+      code: '600008'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    9:
+      code: '600009'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    10:
+      code: '600010'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    11:
+      code: '600011'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    12:
+      code: '600012'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    13:
+      code: '600013'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    14:
+      code: '600014'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    15:
+      code: '600015'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    16:
+      code: '600016'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    17:
+      code: '600017'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    18:
+      code: '600018'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    19:
+      code: '600019'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    20:
+      code: '600020'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    21:
+      code: '600021'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    22:
+      code: '600022'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    23:
+      code: '600023'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    24:
+      code: '600024'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    25:
+      code: '600025'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    26:
+      code: '600026'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    27:
+      code: '600027'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    28:
+      code: '600028'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    29:
+      code: '600029'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    30:
+      code: '600030'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    31:
+      code: '600031'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    32:
+      code: '600032'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    33:
+      code: '600033'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    34:
+      code: '600034'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    35:
+      code: '600035'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    36:
+      code: '600036'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    37:
+      code: '600037'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    38:
+      code: '600038'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    39:
+      code: '600039'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    40:
+      code: '600040'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    41:
+      code: '600041'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    42:
+      code: '600042'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    43:
+      code: '600043'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    44:
+      code: '600044'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    45:
+      code: '600045'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    46:
+      code: '600046'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    47:
+      code: '600047'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    48:
+      code: '600048'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    49:
+      code: '600049'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    50:
+      code: '600050'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    51:
+      code: '600051'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    52:
+      code: '600052'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    53:
+      code: '600053'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    54:
+      code: '600054'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    55:
+      code: '600055'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    56:
+      code: '600056'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    57:
+      code: '600057'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    58:
+      code: '600058'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    59:
+      code: '600059'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    60:
+      code: '600060'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    61:
+      code: '600061'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    62:
+      code: '600062'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    63:
+      code: '600063'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    64:
+      code: '600064'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    65:
+      code: '600065'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    66:
+      code: '600066'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    67:
+      code: '600067'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    68:
+      code: '600068'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    69:
+      code: '600069'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    70:
+      code: '600070'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    71:
+      code: '600071'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    72:
+      code: '600072'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    73:
+      code: '600073'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    74:
+      code: '600074'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    75:
+      code: '600075'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    76:
+      code: '600076'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    77:
+      code: '600077'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    78:
+      code: '600078'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    79:
+      code: '600079'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    80:
+      code: '600080'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    81:
+      code: '600081'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    82:
+      code: '600082'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    83:
+      code: '600083'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    84:
+      code: '600084'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    85:
+      code: '600085'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    86:
+      code: '600086'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    87:
+      code: '600087'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    88:
+      code: '600088'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    89:
+      code: '600089'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    90:
+      code: '600090'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    91:
+      code: '600091'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    92:
+      code: '600092'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    93:
+      code: '600093'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    94:
+      code: '600094'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    95:
+      code: '600095'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    96:
+      code: '600096'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    97:
+      code: '600097'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    98:
+      code: '600098'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    99:
+      code: '600099'
+      price: 9
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+  actual:
+    0:
+      code: '600000'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    1:
+      code: '600001'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    2:
+      code: '600002'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    3:
+      code: '600003'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    4:
+      code: '600004'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    5:
+      code: '600005'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    6:
+      code: '600006'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    7:
+      code: '600007'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    8:
+      code: '600008'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    9:
+      code: '600009'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    10:
+      code: '600010'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    11:
+      code: '600011'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    12:
+      code: '600012'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    13:
+      code: '600013'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    14:
+      code: '600014'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    15:
+      code: '600015'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    16:
+      code: '600016'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    17:
+      code: '600017'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    18:
+      code: '600018'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    19:
+      code: '600019'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    20:
+      code: '600020'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    21:
+      code: '600021'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    22:
+      code: '600022'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    23:
+      code: '600023'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    24:
+      code: '600024'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    25:
+      code: '600025'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    26:
+      code: '600026'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    27:
+      code: '600027'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    28:
+      code: '600028'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    29:
+      code: '600029'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    30:
+      code: '600030'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    31:
+      code: '600031'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    32:
+      code: '600032'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    33:
+      code: '600033'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    34:
+      code: '600034'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    35:
+      code: '600035'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    36:
+      code: '600036'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    37:
+      code: '600037'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    38:
+      code: '600038'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    39:
+      code: '600039'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    40:
+      code: '600040'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    41:
+      code: '600041'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    42:
+      code: '600042'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    43:
+      code: '600043'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    44:
+      code: '600044'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    45:
+      code: '600045'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    46:
+      code: '600046'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    47:
+      code: '600047'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    48:
+      code: '600048'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    49:
+      code: '600049'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    50:
+      code: '600050'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    51:
+      code: '600051'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    52:
+      code: '600052'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    53:
+      code: '600053'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    54:
+      code: '600054'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    55:
+      code: '600055'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    56:
+      code: '600056'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    57:
+      code: '600057'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    58:
+      code: '600058'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    59:
+      code: '600059'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    60:
+      code: '600060'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    61:
+      code: '600061'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    62:
+      code: '600062'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    63:
+      code: '600063'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    64:
+      code: '600064'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    65:
+      code: '600065'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    66:
+      code: '600066'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    67:
+      code: '600067'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    68:
+      code: '600068'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    69:
+      code: '600069'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    70:
+      code: '600070'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    71:
+      code: '600071'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    72:
+      code: '600072'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    73:
+      code: '600073'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    74:
+      code: '600074'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    75:
+      code: '600075'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    76:
+      code: '600076'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    77:
+      code: '600077'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    78:
+      code: '600078'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    79:
+      code: '600079'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    80:
+      code: '600080'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    81:
+      code: '600081'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    82:
+      code: '600082'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    83:
+      code: '600083'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    84:
+      code: '600084'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    85:
+      code: '600085'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    86:
+      code: '600086'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    87:
+      code: '600087'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    88:
+      code: '600088'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    89:
+      code: '600089'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    90:
+      code: '600090'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    91:
+      code: '600091'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    92:
+      code: '600092'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    93:
+      code: '600093'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    94:
+      code: '600094'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    95:
+      code: '600095'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    96:
+      code: '600096'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    97:
+      code: '600097'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    98:
+      code: '600098'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+    99:
+      code: '600099'
+      price: 10
+      quoteAt: 1796003940000
+      receivedAt: 1796003999000
+      quoteSource: 'fixture'
+      canTrade: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-market-publication.test.js:108:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159.54947

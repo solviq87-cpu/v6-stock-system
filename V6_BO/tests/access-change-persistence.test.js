@@ -29,6 +29,7 @@ function fixture({ durable = true, initial = undefined } = {}) {
     recoveryPolicy: { fixture: true }
   } : initial;
   const x = { accessSecret: structuredClone(account), crypto, Date, structuredClone,
+    preparePrincipalIdentity: require('../src/server/assistant-principal-identity').preparePrincipalIdentity,
     normPhone: value => String(value || '').replace(/[^\d]/g, ''),
     phoneMasked: value => value.slice(0, 3) + '******' + value.slice(-2),
     _otp: new Map([['fixture-ticket', { code: 'fixture-code', reset: true }]]),

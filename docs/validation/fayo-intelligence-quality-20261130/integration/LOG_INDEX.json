@@ -1,0 +1,121 @@
+[
+  {
+    "source": "integration/full-regression-round2.log",
+    "artifact": "full-regression-round2.log.gz",
+    "bytes": 2335124,
+    "sha256": "10a0dbf576ebfe348f56a6934773ef50c829fc88ee8bd48db59319180743ed8b",
+    "compressedSha256": "79556e0f272b644847791d9d505e3f900dbcb106cf42573a42e95be3202d0348"
+  },
+  {
+    "source": "integration/full-regression-final.log",
+    "artifact": "full-regression-final.log.gz",
+    "bytes": 2339076,
+    "sha256": "c61230ec5e06a1e90d1d63494692807ea502274e4f7932e56c00b0499b8b308a",
+    "compressedSha256": "9fe540a0a9dc5cccdefd81c6f4d535ee2b6296c2cee65f5d0ae311ffb48896d8"
+  },
+  {
+    "source": "integration/check-final.log",
+    "artifact": "check-final.log.gz",
+    "bytes": 2099,
+    "sha256": "1c1aea6090ecacfc0e0264b85df2d36bc4084ec65f54b9fe90bd77caa27434d9",
+    "compressedSha256": "302bdc4fdafc43188eb4f4f9ff60e2be8ba3bf878d002041855b3c8669765e71"
+  },
+  {
+    "source": "integration/browser-original.log",
+    "artifact": "browser-original.log.gz",
+    "bytes": 7391,
+    "sha256": "df5063c0dea79ffd39892f4468542e98b82f64784f0cd8567a6b99b8b2948307",
+    "compressedSha256": "ead088abbcfc8b76ae9b9e9cb7dd5070099edea7ab72321811d281046c153915"
+  },
+  {
+    "source": "integration/calendar-with-exchange-time.tap",
+    "artifact": "calendar-with-exchange-time.tap.gz",
+    "bytes": 1139,
+    "sha256": "5403fef2e73bee9bd6221e5fef2bc519867e499ad9a81ad55292201644d51d8b",
+    "compressedSha256": "e85480f89edf05458ee8ea772ddbe255e8ff70009904413ff7fb222d7c8f0f55"
+  },
+  {
+    "source": "integration/coverage-before.tap",
+    "artifact": "coverage-before.tap.gz",
+    "bytes": 1905,
+    "sha256": "6c840eff73b5eaffc2901ff04c49867d9a450f78181c34a0f4221bff3ed9753c",
+    "compressedSha256": "19295325f660964b6ead970530c3723932c847394a644095ce70901f1406b13e"
+  },
+  {
+    "source": "integration/coverage-after.tap",
+    "artifact": "coverage-after.tap.gz",
+    "bytes": 4201,
+    "sha256": "ebd769a0ec8327c21d7ad3a77ce2b2f3a5c5558fcae642f4d334dcdba1f4bf3a",
+    "compressedSha256": "6fcc816ef165b7f3da7d624ca1db3613ae5be7f9de54a2118f596290b17d7047"
+  },
+  {
+    "source": "integration/coverage-second.tap",
+    "artifact": "coverage-second.tap.gz",
+    "bytes": 3306,
+    "sha256": "153e374ec6f3fb89b1b7960bab002c1fd8edf69b198085e9e3f593250086daae",
+    "compressedSha256": "77db3833f96ac1f484ce2267d081063666adefb67b3f17446656d6504d60eb33"
+  },
+  {
+    "source": "integration/daily-first.tap",
+    "artifact": "daily-first.tap.gz",
+    "bytes": 3609,
+    "sha256": "407b5a50e61ff982c757f94bb4fb3a4a3ad357ad06b5358fb2cef19aa3108375",
+    "compressedSha256": "ebc0b3ee201d2eb90573797177350ac625ffe40001f236795d0a4996eb522e79"
+  },
+  {
+    "source": "integration/promoted-independent-regressions.tap",
+    "artifact": "promoted-independent-regressions.tap.gz",
+    "bytes": 2528,
+    "sha256": "f5efe41040e56c28ed8bf13adcf38d4b571b7b9d89407ff86904aecd59741a74",
+    "compressedSha256": "4c7b48a04646e6ca32e9f355dd75345dd7df8f82ec3fb2e6a84793e8dce9af60"
+  },
+  {
+    "source": "cross-review/daily-priority-before.tap",
+    "artifact": "daily-priority-before.tap.gz",
+    "bytes": 8484,
+    "sha256": "f89e881950ac74296d4dfe9fe1e59fe5103bd9f2d98cf2fb2d35b6094345f178",
+    "compressedSha256": "7e8276e15e114a83c18eebf3a11852f473518f93b7da1a7d266d425f76934290"
+  },
+  {
+    "source": "cross-review/daily-priority-after.tap",
+    "artifact": "daily-priority-after.tap.gz",
+    "bytes": 2277,
+    "sha256": "e24160c9b033cbe838f074a9742de5ff33b5c9c5337ae7c8fa3662ed9fa54212",
+    "compressedSha256": "37a9d6828df110746c1c9b20235d957b7fc5a8e79d8444aec2c04de4b173b0b9"
+  },
+  {
+    "source": "cross-review/protocol-race-before.tap",
+    "artifact": "protocol-race-before.tap.gz",
+    "bytes": 947,
+    "sha256": "3f561814dea7347e25bf29f97b4be9705ea1000689cb418f4ea79cae7c31440b",
+    "compressedSha256": "646326496b6260424529a10d4dafd65ff55b6d8811e9666aae7464dbd76a3ecf"
+  },
+  {
+    "source": "cross-review/protocol-race-after.tap",
+    "artifact": "protocol-race-after.tap.gz",
+    "bytes": 369,
+    "sha256": "a0333a594ce7b97c6ce6eb8f776e8732f5e10f02985edf4f9b12c716f9c67859",
+    "compressedSha256": "d64afb555c8dc451e608ccd46adabecedc2a688520c503db2b10471fe7cf5236"
+  },
+  {
+    "source": "cross-review/bridge-identity-before.tap",
+    "artifact": "bridge-identity-before.tap.gz",
+    "bytes": 1051,
+    "sha256": "3c85a007dd730f628e9e9fc4bc405e2558aa8b70610bfd7b12b6f8dc4c2415ac",
+    "compressedSha256": "484c42c56c8e7d1d23eeeedf89e5413070d02c585c1046dc8f2f8fa0e51b1614"
+  },
+  {
+    "source": "cross-review/bridge-identity-after.tap",
+    "artifact": "bridge-identity-after.tap.gz",
+    "bytes": 376,
+    "sha256": "c9e6ec483966c1ce67d2a7847d4637566f91ac70538cb9e3193eb3ee010390f5",
+    "compressedSha256": "1b4cb9f7ddc74b75d22493cc552e294a0bf2d61e55f5721300d0470e35a0f862"
+  },
+  {
+    "source": "cross-review/workspace-budget-review.tap",
+    "artifact": "workspace-budget-review.tap.gz",
+    "bytes": 379,
+    "sha256": "0c381730b27eb24636ae498796bf8a7c6d432ec7c9c6a44c6fc9213750f34d02",
+    "compressedSha256": "922f15771db37c9648e94189e4e8353a297b6b43b5416a8b4ce7aaf2e9e68e05"
+  }
+]

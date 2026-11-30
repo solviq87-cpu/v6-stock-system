@@ -1,0 +1,409 @@
+{
+  "schemaVersion": 1,
+  "candidateHead": "6adb3736107c0121cd4eae46e4b8d21030bcf6f0",
+  "candidateTree": "193a6f81291bb1c105dd36c2eb7ea016994db748",
+  "repository": "solviq87-cpu/v6-stock-system",
+  "pullRequest": 641,
+  "conclusion": "both-ui-runs-failed-at-kline-fixture-clock",
+  "runs": [
+    {
+      "event": "pull_request",
+      "runId": 46361867718,
+      "jobId": 141658612596,
+      "headSha": "6adb3736107c0121cd4eae46e4b8d21030bcf6f0",
+      "runAttempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46361867718",
+      "logs": "remote-second-pr-browser.log.gz",
+      "settings": {
+        "status": "passed-isolated-ui",
+        "viewports": [
+          1440,
+          390
+        ],
+        "flows": [
+          "bind",
+          "cancel",
+          "real persisted preference",
+          "invalid-channel rejection",
+          "candidate receipt",
+          "new-device OTP via isolated mailbox",
+          "recovery OTP via isolated mailbox"
+        ],
+        "stdout": "2026-11-30T05:51:56.9460035Z Nova settings browser passed at 1440 and 390: bind, cancel, real persisted preference, invalid-channel rejection, candidate receipt, new-device and recovery OTP via isolated mailbox. Captures: /home/runner/work/_temp/v6-ui-report/settings"
+      },
+      "assistant": {
+        "status": "passed-isolated-ui",
+        "viewports": [
+          1440,
+          390
+        ],
+        "observations": [
+          "desktop-save-and-mobile-readback",
+          "cross-device-409-keeps-draft-and-explicit-rebase",
+          "defaults-only-change-draft-and-cancel-restores-saved-value",
+          "network-write-failure-keeps-draft-without-automatic-retry",
+          "accepted-write-readback-retry-with-one-post",
+          "settings-entry-and-both-viewports"
+        ],
+        "screenshots": [
+          "isolated-assistant-1440.png",
+          "isolated-assistant-390.png"
+        ],
+        "productionDeployed": false,
+        "realGatewayVerified": false,
+        "realDeviceReceipt": false,
+        "externalMessagesSent": false,
+        "output": "/home/runner/work/_temp/v6-ui-report/investment-assistant",
+        "stdout": "2026-11-30T05:52:05.9362532Z {\"status\":\"passed-isolated-ui\",\"viewports\":[1440,390],\"observations\":[\"desktop-save-and-mobile-readback\",\"cross-device-409-keeps-draft-and-explicit-rebase\",\"defaults-only-change-draft-and-cancel-restores-saved-value\",\"network-write-failure-keeps-draft-without-automatic-retry\",\"accepted-write-readback-retry-with-one-post\",\"settings-entry-and-both-viewports\"],\"screenshots\":[\"isolated-assistant-1440.png\",\"isolated-assistant-390.png\"],\"productionDeployed\":false,\"realGatewayVerified\":false,\"realDeviceReceipt\":false,\"externalMessagesSent\":false,\"output\":\"/home/runner/work/_temp/v6-ui-report/investment-assistant\"}"
+      },
+      "kline": {
+        "status": "failed",
+        "requestedViewports": [
+          320,
+          390,
+          1366
+        ],
+        "completeViewportEvidence": [],
+        "failureViewportInferred": 320,
+        "viewportInference": "The same future-dated workspace is unavailable at the first sequential width; the failure log itself does not print a width.",
+        "script": "V6_BO/scripts/fayo-kline-learning-browser-check.js",
+        "line": 185,
+        "column": 49,
+        "operation": "manualForm.locator('[name=shares]').fill('200')",
+        "failure": "locator.fill: Timeout 30000ms exceeded",
+        "stdout": "2026-11-30T05:53:33.7506531Z locator.fill: Timeout 30000ms exceeded."
+      },
+      "downstream": {
+        "step8AfterKline": "not-executed-because-set-euo-pipefail",
+        "research36Step9": "skipped",
+        "workbuddyStaticStep10": "skipped",
+        "artifactUploadStep11": "success"
+      },
+      "artifacts": [
+        {
+          "id": 15350777619,
+          "name": "v6-isolated-ui-geometry-2650",
+          "sizeInBytes": 66489817,
+          "digest": "sha256:3fd52a654d64711759f37eb288cb3ad88a81098ad42386afb4e8164346b3855b",
+          "headSha": "6adb3736107c0121cd4eae46e4b8d21030bcf6f0",
+          "downloaded": false
+        }
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Find pre-installed Chromium/Google Chrome",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Install free Chinese fonts for accurate visual review",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Install pinned Playwright driver (no browser download, no app dependencies)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Reject a browser test clock that moves backward",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 8
+        },
+        {
+          "name": "Verify research36 evidence import, configuration, privacy and responsive layout",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9
+        },
+        {
+          "name": "Verify the WorkBuddy static artifact preserves current page interactions",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10
+        },
+        {
+          "name": "Save temporary fixture screenshots and geometry for reviewers",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "State QA boundaries",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 23
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        }
+      ]
+    },
+    {
+      "event": "push",
+      "runId": 46361861127,
+      "jobId": 141658591477,
+      "headSha": "6adb3736107c0121cd4eae46e4b8d21030bcf6f0",
+      "runAttempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46361861127",
+      "logs": "remote-second-push-browser.log.gz",
+      "settings": {
+        "status": "passed-isolated-ui",
+        "viewports": [
+          1440,
+          390
+        ],
+        "flows": [
+          "bind",
+          "cancel",
+          "real persisted preference",
+          "invalid-channel rejection",
+          "candidate receipt",
+          "new-device OTP via isolated mailbox",
+          "recovery OTP via isolated mailbox"
+        ],
+        "stdout": "2026-11-30T05:51:42.0509912Z Nova settings browser passed at 1440 and 390: bind, cancel, real persisted preference, invalid-channel rejection, candidate receipt, new-device and recovery OTP via isolated mailbox. Captures: /home/runner/work/_temp/v6-ui-report/settings"
+      },
+      "assistant": {
+        "status": "passed-isolated-ui",
+        "viewports": [
+          1440,
+          390
+        ],
+        "observations": [
+          "desktop-save-and-mobile-readback",
+          "cross-device-409-keeps-draft-and-explicit-rebase",
+          "defaults-only-change-draft-and-cancel-restores-saved-value",
+          "network-write-failure-keeps-draft-without-automatic-retry",
+          "accepted-write-readback-retry-with-one-post",
+          "settings-entry-and-both-viewports"
+        ],
+        "screenshots": [
+          "isolated-assistant-1440.png",
+          "isolated-assistant-390.png"
+        ],
+        "productionDeployed": false,
+        "realGatewayVerified": false,
+        "realDeviceReceipt": false,
+        "externalMessagesSent": false,
+        "output": "/home/runner/work/_temp/v6-ui-report/investment-assistant",
+        "stdout": "2026-11-30T05:51:51.2958156Z {\"status\":\"passed-isolated-ui\",\"viewports\":[1440,390],\"observations\":[\"desktop-save-and-mobile-readback\",\"cross-device-409-keeps-draft-and-explicit-rebase\",\"defaults-only-change-draft-and-cancel-restores-saved-value\",\"network-write-failure-keeps-draft-without-automatic-retry\",\"accepted-write-readback-retry-with-one-post\",\"settings-entry-and-both-viewports\"],\"screenshots\":[\"isolated-assistant-1440.png\",\"isolated-assistant-390.png\"],\"productionDeployed\":false,\"realGatewayVerified\":false,\"realDeviceReceipt\":false,\"externalMessagesSent\":false,\"output\":\"/home/runner/work/_temp/v6-ui-report/investment-assistant\"}"
+      },
+      "kline": {
+        "status": "failed",
+        "requestedViewports": [
+          320,
+          390,
+          1366
+        ],
+        "completeViewportEvidence": [],
+        "failureViewportInferred": 320,
+        "viewportInference": "The same future-dated workspace is unavailable at the first sequential width; the failure log itself does not print a width.",
+        "script": "V6_BO/scripts/fayo-kline-learning-browser-check.js",
+        "line": 185,
+        "column": 49,
+        "operation": "manualForm.locator('[name=shares]').fill('200')",
+        "failure": "locator.fill: Timeout 30000ms exceeded",
+        "stdout": "2026-11-30T05:53:19.1736633Z locator.fill: Timeout 30000ms exceeded."
+      },
+      "downstream": {
+        "step8AfterKline": "not-executed-because-set-euo-pipefail",
+        "research36Step9": "skipped",
+        "workbuddyStaticStep10": "skipped",
+        "artifactUploadStep11": "success"
+      },
+      "artifacts": [
+        {
+          "id": 15351366583,
+          "name": "v6-isolated-ui-geometry-2649",
+          "sizeInBytes": 66472762,
+          "digest": "sha256:b9a4d57b5e48c37098319c8aa97ccd1ba7de7d554e5a2e5b98b1f8617548d8ca",
+          "headSha": "6adb3736107c0121cd4eae46e4b8d21030bcf6f0",
+          "downloaded": false
+        }
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Find pre-installed Chromium/Google Chrome",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Install free Chinese fonts for accurate visual review",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Install pinned Playwright driver (no browser download, no app dependencies)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Reject a browser test clock that moves backward",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 8
+        },
+        {
+          "name": "Verify research36 evidence import, configuration, privacy and responsive layout",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9
+        },
+        {
+          "name": "Verify the WorkBuddy static artifact preserves current page interactions",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10
+        },
+        {
+          "name": "Save temporary fixture screenshots and geometry for reviewers",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "State QA boundaries",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 23
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        }
+      ]
+    }
+  ],
+  "confirmedCause": {
+    "backendClock": "2026-11-27T10:00:00.000Z",
+    "parentClockAtReproduction": "2026-11-30T05:56:35.803Z",
+    "codePath": [
+      "W.saveObservation in the parent browser runner writes a real-current recordedAt",
+      "research-workspace-store.readEvents rejects recordedAt later than backend Date.now",
+      "manual-decision-loop.sourceList returns unavailable and no rows",
+      "public/nova/manual-loop.js omits the freeze form when research rows are empty"
+    ],
+    "before": "Actual loopback HTTP 200; research.status=unavailable; rows=[]",
+    "after": "Actual loopback HTTP 200; research.status=available; total=1; recordedAt=1795773600000",
+    "reproduction": "kline-clock-repro.cjs",
+    "evidence": "kline-clock-before-after.json"
+  },
+  "fix": {
+    "file": "V6_BO/scripts/fayo-kline-learning-browser-check.js",
+    "sourceSha256": "2893bf804733c13530ec969d5477671a8ad34da99c709a763803eff84b0c0f3d",
+    "change": "Move the same synthetic workspace save into the existing temporary server boot seed, using its already configured clock; add actual manual-loop HTTP preflight.",
+    "preserved": [
+      "26 original UI/geometry assertions",
+      "9 original waitFor calls",
+      "320/390/1366 widths",
+      "original browser body and geometry byte-for-byte",
+      "all original timeouts",
+      "automatic evidence history:null and canTrade:false",
+      "actual raw observation knownAt at the shared backend receipt time",
+      "production server and evidence rejection code unchanged"
+    ],
+    "checks": [
+      "node --check scripts/fayo-kline-learning-browser-check.js: exit 0",
+      "node scripts/fayo-kline-learning-browser-check.js --preflight-only: exit 0",
+      "node validation/remote-browser-final/kline-clock-repro.cjs: before fails manual availability; after available, all explicit assertions pass",
+      "kline-body-comparison.json: original browser body and geometry byte identical"
+    ],
+    "browserExecutedLocallyAfterFix": false,
+    "remoteNewCandidateRequired": true
+  },
+  "scope": {
+    "productionDeployed": false,
+    "realGatewayVerified": false,
+    "realDeviceReceipt": false,
+    "externalMessagesSent": false
+  }
+}

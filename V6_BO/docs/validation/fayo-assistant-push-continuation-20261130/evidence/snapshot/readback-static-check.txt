@@ -1,0 +1,13 @@
+V6_BO/server.js: exit=0
+
+V6_BO/src/research/dabanke-review.js: exit=0
+
+V6_BO/src/server/assistant-snapshot-sources.js: exit=0
+
+V6_BO/src/server/risk-workbench-runtime.js: exit=0
+
+V6_BO/src/core/investment-assistant-center.js: exit=0
+
+V6_BO/tests/assistant-snapshot-sources.test.js: exit=0
+
+git diff --check: exit=0

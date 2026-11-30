@@ -1,0 +1,29 @@
+{
+  "command": [
+    "node",
+    "/workspace/scratch/d1231d228727/assistant-business-integration-round/independent-review/weekly-mode-revocation-probe.cjs",
+    "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO"
+  ],
+  "exitCode": 0,
+  "stdout": "{\"beforeMode\":\"weekly-research\",\"afterMode\":\"non-trading-research\",\"weeklyBodyRetained\":true,\"beforeCheck\":{\"ok\":true},\"afterDisablingWeekly\":{\"ok\":true},\"ordinaryNonTradingStillEnabled\":true,\"originalBuilderAndRuntime\":true,\"fixturePolicyOnly\":true,\"realGateway\":false,\"realPhone\":false}\n",
+  "stderr": "",
+  "recordedAt": "2026-11-30T13:19:51.042287+00:00",
+  "runtimeSha256": "a34d0e65f9cbb31f4862211f97af8d70a87bc44df8cc0f6921b850fb4a605150",
+  "scope": "Original builder/scheduler/runtime lifecycle in isolation. Fixture policy and sender are not formal approval or real delivery.",
+  "observation": {
+    "beforeMode": "weekly-research",
+    "afterMode": "non-trading-research",
+    "weeklyBodyRetained": true,
+    "beforeCheck": {
+      "ok": true
+    },
+    "afterDisablingWeekly": {
+      "ok": true
+    },
+    "ordinaryNonTradingStillEnabled": true,
+    "originalBuilderAndRuntime": true,
+    "fixturePolicyOnly": true,
+    "realGateway": false,
+    "realPhone": false
+  }
+}

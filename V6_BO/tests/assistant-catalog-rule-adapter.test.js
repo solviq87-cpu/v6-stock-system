@@ -1,0 +1,129 @@
+'use strict';
+
+// Explicit isolated contract doubles, not the other task's production rule
+// implementation or evidence store. Missing original fact/review bindings in
+// production remain fail-closed; these tests only verify engineering mapping.
+const test=require('node:test'),assert=require('node:assert/strict');
+const {createAssistantPolicyBridge}=require('../src/server/investment-assistant-policy');
+const {normalizeAssistantDispatchPolicy}=require('../src/server/investment-assistant-runtime');
+const at=Date.parse('2026-11-30T08:50:00+08:00'),eventId='a'.repeat(64),messageId='b'.repeat(64);
+function fixture(){
+  const f={event:{eventId,judgedAt:at,center:'market'},
+    context:{eventId,now:at,text:'隔离契约摘要',report:{expiresAt:at+300000}},calls:[],decision:'allow'};
+  f.input={schemaVersion:1,message:{id:messageId,eventId,eventVersion:1,ruleIds:['B01.01'],purpose:'report',
+    generatedAt:at,expiresAt:at+300000,change:'first',sensitivity:'private',text:f.context.text},
+    context:{userId:'isolated-user',accountId:'isolated-account',severity:'info',
+      channel:{visibility:'private',authorized:true,ownerId:'isolated-user'}}};
+  f.catalog={SCHEMA_VERSION:1,RULE_SET_VERSION:'isolated-contract-v1',payloadDigest:()=>messageId,getRuleCatalog:()=>({}),
+    evaluatePushRules(input,options){
+      f.calls.push({input,options});
+      return {schemaVersion:1,ruleSetVersion:'isolated-contract-v1',decision:f.decision,
+        scopeCategory:'B',priority:'P3',matchedRules:['B01.01'],freshness:{expiresAt:at+60000},
+        reasons:[{code:f.decision==='allow'?'RULE_ALLOWED':'ORIGINAL_EVIDENCE_REQUIRED',message:'fixture prose must not enter logs'}],
+        canExecute:false,deliveryVerified:false,requiresFinalRecheck:true,...f.resultPatch};
+    }};
+  f.record={id:'original-record-id',kind:'fact',observedAt:at};
+  f.deps={loadRules:()=>({catalog:f.catalog,ruleVersion:'sha256:'+'c'.repeat(64),fingerprint:'c'.repeat(64),sourceKind:'isolated-fixture'}),
+    deliveryReview:text=>({ok:true,text}),buildRuleInput:()=>f.input,resolveEvidence:()=>f.record,
+    timingPolicies:()=>({report:{maxAgeMs:60000}})};
+  f.review=()=>createAssistantPolicyBridge(f.deps).review(f.event,f.context);
+  return f;
+}
+
+test('a discovered catalog without trusted event/evidence/timing adapters stays blocked and advertises the actual gap',()=>{
+  const f=fixture();delete f.deps.buildRuleInput;
+  const bridge=createAssistantPolicyBridge(f.deps),status=bridge.status();
+  assert.equal(status.available,true);assert.equal(status.contract,'rule-catalog-v1');assert.equal(status.evidenceAdapterReady,false);
+  assert.equal(bridge.review(f.event,f.context).decision,'unknown');
+  assert.deepEqual(bridge.review(f.event,f.context).reasonCodes,['RULE_EVENT_EVIDENCE_ADAPTER_MISSING']);
+  assert.equal(f.calls.length,0);
+});
+
+test('a complete schema-v1 allow becomes only a bounded private transport policy that the runtime can validate',()=>{
+  const f=fixture(),result=f.review();
+  assert.equal(result.decision,'allow');assert.equal(result.category,'B');assert.equal(result.categoryCode,'B01');
+  assert.equal(result.priority,'P3');assert.equal(result.expiresAt,at+60000);
+  assert.equal(result.sourcePolicy.messageId,messageId);assert.equal(result.sourcePolicy.privateChannel,true);
+  assert.equal(result.sourcePolicy.urgent,false);assert.equal(result.sourcePolicy.bypassOrdinaryQuota,false);
+  assert.equal(normalizeAssistantDispatchPolicy(result,eventId,at).decision,'allow');
+  assert.equal(Object.isFrozen(f.calls[0].input.message),true);
+  assert.equal(JSON.stringify(result).includes('fixture prose'),false);
+});
+
+test('digest and insufficient never become a send allow, and explicit rejection reasons survive mapping',()=>{
+  for(const decision of ['digest','insufficient','deny']){
+    const f=fixture();f.decision=decision;const result=f.review();
+    assert.equal(result.decision,decision==='deny'?'deny':'unknown');
+    assert.deepEqual(result.reasonCodes,['ORIGINAL_EVIDENCE_REQUIRED']);
+    assert.equal(result.sourcePolicy,undefined);
+  }
+});
+
+test('the event adapter cannot change reviewed body, identity, original time, privacy or reuse the investment path for OTP',()=>{
+  const patches=[{text:'changed'},{eventId:'d'.repeat(64)},{id:'not-a-stable-id'},{generatedAt:at-1},
+    {expiresAt:at+300001},{expiresAt:at},{purpose:'account_otp'},{eventVersion:0},{ruleIds:[]}];
+  for(const patch of patches){
+    const f=fixture();Object.assign(f.input.message,patch);
+    assert.equal(f.review().decision,'deny');assert.equal(f.calls.length,0);
+  }
+  const f=fixture();f.input.context.channel.visibility='public';
+  assert.equal(f.review().decision,'deny');assert.equal(f.calls.length,0);
+});
+
+test('trusted evidence resolution rejects async, wrong identity and fixture-only records',()=>{
+  for(const record of [Promise.resolve({id:'original-record-id'}),{id:'wrong-id'},
+    {id:'original-record-id',fixtureOnly:true},null]){
+    const f=fixture();f.record=record;f.review();
+    assert.equal(f.calls[0].options.resolveEvidence('original-record-id'),undefined);
+  }
+  const f=fixture();f.review();const resolved=f.calls[0].options.resolveEvidence('original-record-id');
+  assert.equal(resolved.id,'original-record-id');assert.equal(Object.isFrozen(resolved),true);
+  assert.notEqual(resolved,f.record);
+});
+
+test('only the original runtime context can supply the reservation continuation capability',()=>{
+  const f=fixture(),verify=()=>false;
+  f.input.context.activeReservation=true;f.input.context.verifyReservationContinuation=true;
+  f.review();assert.equal(f.calls[0].options.verifyReservationContinuation,undefined);
+  f.context.verifyReservationContinuation=verify;
+  f.review();assert.equal(f.calls[1].options.verifyReservationContinuation,verify);
+});
+
+test('version drift, expiry inflation, execution claims, unrecognized decisions or async outcomes cannot create an allow',()=>{
+  for(const resultPatch of [{ruleSetVersion:'another'}, {freshness:{expiresAt:at+300001}},
+    {freshness:{expiresAt:null}},{canExecute:true},{deliveryVerified:true},{requiresFinalRecheck:false},
+    {decision:'approved'},{priority:'P9'},{scopeCategory:'C'},{matchedRules:[]},
+    {reasons:[{code:'secret text not a bounded reason'}]}]){
+    const f=fixture();f.resultPatch=resultPatch;assert.notEqual(f.review().decision,'allow',JSON.stringify(resultPatch));
+  }
+  const f=fixture();f.catalog.evaluatePushRules=()=>Promise.resolve({decision:'allow'});
+  assert.equal(f.review().decision,'unknown');
+});
+
+test('simultaneously supplied legacy and catalog rule sources are rejected as ambiguous',()=>{
+  const f=fixture(),load=f.deps.loadRules;
+  f.deps.loadRules=()=>({...load(),admission:{preparePushPolicy(){},reviewPushPolicy(){}},content:{reviewPushContent(){}}});
+  assert.equal(f.review().decision,'unknown');assert.equal(f.calls.length,0);
+});
+
+test('a known prohibited category and matched rule IDs survive as diagnostics without an allow policy',()=>{
+  const f=fixture();f.decision='deny';f.resultPatch={scopeCategory:'C',priority:null,matchedRules:['C01.01']};
+  const result=f.review();assert.equal(result.category,'C');
+  assert.deepEqual(result.matchedRules,['C01.01']);assert.equal(result.sourcePolicy,undefined);
+  assert.equal(result.ruleVersion,'sha256:'+'c'.repeat(64));
+});
+
+test('catalog allow preserves original owner/account identity and cannot invent missing delivery scope',()=>{
+  const f=fixture(),result=f.review();
+  assert.deepEqual(result.deliveryScope,{schemaVersion:1,userId:'isolated-user',accountId:'isolated-account',
+    eventVersion:1,change:'first'});
+  assert.equal(Object.isFrozen(result.deliveryScope),true);
+  assert.deepEqual(normalizeAssistantDispatchPolicy(result,eventId,at).deliveryScope,result.deliveryScope);
+  for(const mutate of [input=>delete input.context.userId,input=>{input.context.userId='';},
+    input=>{input.context.accountId='';},input=>{input.context.channel.ownerId='another-user';}]){
+    const g=fixture();mutate(g.input);const denied=g.review();
+    assert.equal(denied.decision,'unknown');
+    assert.deepEqual(denied.reasonCodes,['RULE_CATALOG_DELIVERY_SCOPE_UNAVAILABLE']);
+    assert.equal(denied.sourcePolicy,undefined);
+  }
+});

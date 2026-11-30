@@ -14,6 +14,10 @@ test('private/public webhook environment overrides are wired', () => {
 test('OTP never uses public fallback', () => {
  const section=s.slice(s.indexOf('function pushVerifyCode('), s.indexOf('function pushVerifyCode(')+1450);
  assert.match(section, /feishuSecReady\(\)/);
- assert.match(section, /feishuProbe\(feishuSecId\(\)/);
+ assert.match(section, /feishuSecurityQueue\(\)\.send/);
+ const factory=s.slice(s.indexOf('function feishuSecurityQueue('),s.indexOf('function pushVerifyCode('));
+ assert.match(factory, /channel:\(\)=>feishuChannel\('private'\)/);
+ assert.match(factory, /transportScheduler:feishuTransportScheduler/);
+ assert.match(factory, /send:\(id,secret,text\)=>feishuProbeSend\(id,secret,text\)/);
  assert.doesNotMatch(section, /feishuSend\(|pushAll\(/);
 });
