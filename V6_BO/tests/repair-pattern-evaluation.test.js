@@ -158,6 +158,29 @@ test('limit, suspension, unknown status and prior liquidity produce no invented 
   assert.equal(run(f,[scan(f,30,[missing])]).rows[0].executionReason,'unknown-prior-liquidity');
 });
 
+test('opening prices contradicting known limits cannot create impossible paper profits',()=>{
+  for(const [i,limit,delta] of [[31,'limitDownPrice',.02],[36,'limitUpPrice',-.02],
+    [31,'limitUpPrice',-.02],[36,'limitDownPrice',.02]]){
+    const f=fixture(),s=scan(f,30),bar=f.bars[i];bar[limit]=bar.open+delta;
+    const report=run(f,[s]),r=report.rows.find(row=>row.horizon===5);
+    assert.equal(r.selected,true);
+    assert.equal(r.labelStatus,'mature');
+    assert.equal(r.executionStatus,'nonexecutable-or-unknown');
+    assert.equal(r.executionReason,'open-outside-price-limit');
+    assert.equal(r.netReturnPct,null);
+    assert.equal(report.byHorizon[5].all.nonexecutableOrUnknown,1);
+  }
+  // Preserve the original opposite-side paper assumptions and documented
+  // no-price-limit sessions; these are not proof of real executable orders.
+  const f=fixture(),s=scan(f,30);
+  f.bars[31].limitDownPrice=f.bars[31].open;
+  f.bars[36].limitUpPrice=f.bars[36].open;
+  assert.equal(run(f,[s]).rows[0].executionStatus,'paper-assumption');
+  f.bars[31].noPriceLimit=true;
+  delete f.bars[31].limitUpPrice;delete f.bars[31].limitDownPrice;
+  assert.equal(run(f,[s]).rows[0].executionStatus,'paper-assumption');
+});
+
 test('corporate action and missing action evidence cannot become a successful raw-price label',()=>{
   const f=fixture(),s=scan(f,30);f.bars[32].corporateAction=true;
   assert.equal(run(f,[s]).rows[0].reason,'corporate-action-needs-point-in-time-adjustment');

@@ -234,6 +234,8 @@ function executionReason(bar, side, priceBasis) {
   if (bar.noPriceLimit!==false || !stamp(bar.limitKnownAt) || bar.limitKnownAt>openAt(bar.date) ||
     !finite(bar.limitUpPrice) || !finite(bar.limitDownPrice) || bar.limitDownPrice<=0 || bar.limitUpPrice<=bar.limitDownPrice)
     return 'missing-price-limit-evidence';
+  // Contradictory raw opening prices are not executable on either side.
+  if (bar.open<bar.limitDownPrice-0.005 || bar.open>bar.limitUpPrice+0.005) return 'open-outside-price-limit';
   if (side==='buy' && bar.open>=bar.limitUpPrice-0.005) return 'limit-up-at-entry';
   if (side==='sell' && bar.open<=bar.limitDownPrice+0.005) return 'limit-down-at-exit';
   return null;
