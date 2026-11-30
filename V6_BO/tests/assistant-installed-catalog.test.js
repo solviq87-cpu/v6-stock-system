@@ -12,6 +12,7 @@ const {createInvestmentAssistantRuntime,normalizeAssistantDispatchPolicy}=requir
 const {nextRecord,projectRuleDeliveryHistory}=require('../src/server/assistant-dispatch-index');
 const {validateAssistantPreferences}=require('../src/core/investment-assistant-preferences');
 const provenance=require('../docs/push-rules/IMPORT_PROVENANCE_20261130.json');
+const derivation=require('../docs/validation/fayo-push-integration-final-20261130/original-rules/manifest.json');
 const root=path.resolve(__dirname,'../..');
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 const AT=Date.parse('2026-11-30T08:50:00+08:00'),DAY='2026-11-30';
@@ -49,29 +50,37 @@ function runtimeFixture(review){
   return f;
 }
 
-test('installed rule files, original tests and contract docs match the delivered Git object bytes',()=>{
+test('all original rule files remain recoverable with exact delivered bytes after the versioned continuation fix',()=>{
   assert.equal(provenance.sourceCommit,'8a54454bb86aa60c4bcf77c4a4dca9ca9ceb30fb');
-  assert.equal(provenance.ruleSetVersion,catalog.RULE_SET_VERSION);
+  assert.equal(provenance.ruleSetVersion,derivation.sourceRuleSetVersion);
+  assert.equal(catalog.RULE_SET_VERSION,derivation.derivedRuleSetVersion);
   assert.equal(provenance.files.length,19);
   assert.equal(provenance.rootHandoffAndDeploymentImported,false);
   for(const row of provenance.files){
-    const bytes=fs.readFileSync(path.join(root,row.path));
+    const preserved=derivation.files.find(item=>item.path===row.path);
+    let bytes;
+    if(preserved){
+      const stored=fs.readFileSync(path.join(root,preserved.preservedPath));
+      assert.equal(hash(stored),preserved.storedSha256);
+      bytes=require('node:zlib').gunzipSync(stored);
+      assert.equal(hash(bytes),preserved.originalSha256);assert.equal(bytes.length,preserved.originalBytes);
+    }else bytes=fs.readFileSync(path.join(root,row.path));
     assert.equal(bytes.length,row.bytes,row.path);assert.equal(hash(bytes),row.sha256,row.path);
   }
 });
 
-test('installed .2 catalog status distinguishes readable rules from missing production prerequisites',()=>{
+test('derived .3 catalog status distinguishes H01 support from missing production prerequisites',()=>{
   const status=createAssistantPolicyBridge().status();
-  assert.equal(status.available,true);assert.equal(status.ruleSetVersion,'2026-11-30.2');
-  assert.equal(status.fingerprint,provenance.catalogFingerprint);
+  assert.equal(status.available,true);assert.equal(status.ruleSetVersion,'2026-11-30.3');
+  assert.equal(status.fingerprint,derivation.derivedCatalogFingerprint);
   assert.equal(status.evidenceAdapterReady,false);
   assert.equal(status.readiness.ready,false);
   assert.equal(status.readiness.checks.rules.status,'ready');
   assert.deepEqual(status.readiness.checks.inputAdapters.missing,['buildRuleInput','resolveEvidence','timingPolicies']);
   assert.equal(status.readiness.checks.messageReviews.status,'missing');
   assert.equal(status.readiness.checks.timingApproval.status,'missing');
-  assert.equal(status.readiness.checks.reservationContinuation.status,'unsupported');
-  assert.ok(status.readiness.blockerCodes.includes('RULE_ACTIVE_RESERVATION_UNSUPPORTED'));
+  assert.equal(status.readiness.checks.reservationContinuation.status,'supported');
+  assert.equal(status.readiness.blockerCodes.includes('RULE_ACTIVE_RESERVATION_UNSUPPORTED'),false);
   assert.ok(status.readiness.blockerCodes.includes('RULE_EVENT_EVIDENCE_ADAPTER_MISSING'));
 });
 
@@ -84,7 +93,7 @@ test('function wiring alone cannot certify final message reviews, approved TTLs 
   assert.equal(status.readiness.checks.inputAdapters.status,'ready');
   assert.equal(status.readiness.checks.messageReviews.status,'unverified');
   assert.equal(status.readiness.checks.timingApproval.status,'unverified');
-  assert.equal(status.readiness.checks.reservationContinuation.status,'unsupported');
+  assert.equal(status.readiness.checks.reservationContinuation.status,'supported');
   assert.ok(status.readiness.blockerCodes.includes('FINAL_MESSAGE_REVIEWS_UNVERIFIED'));
   assert.ok(status.readiness.blockerCodes.includes('APPROVED_TIMING_POLICY_UNVERIFIED'));
 });

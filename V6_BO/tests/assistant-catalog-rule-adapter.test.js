@@ -81,6 +81,14 @@ test('trusted evidence resolution rejects async, wrong identity and fixture-only
   assert.notEqual(resolved,f.record);
 });
 
+test('only the original runtime context can supply the reservation continuation capability',()=>{
+  const f=fixture(),verify=()=>false;
+  f.input.context.activeReservation=true;f.input.context.verifyReservationContinuation=true;
+  f.review();assert.equal(f.calls[0].options.verifyReservationContinuation,undefined);
+  f.context.verifyReservationContinuation=verify;
+  f.review();assert.equal(f.calls[1].options.verifyReservationContinuation,verify);
+});
+
 test('version drift, expiry inflation, execution claims, unrecognized decisions or async outcomes cannot create an allow',()=>{
   for(const resultPatch of [{ruleSetVersion:'another'}, {freshness:{expiresAt:at+300001}},
     {freshness:{expiresAt:null}},{canExecute:true},{deliveryVerified:true},{requiresFinalRecheck:false},

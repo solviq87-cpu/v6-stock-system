@@ -10,7 +10,7 @@ const conditional = require('../../../config/push-rules/conditional-prohibited.v
 const workflow = require('../../../config/push-rules/workflow-priority.v1.json');
 
 const SCHEMA_VERSION = 1;
-const RULE_SET_VERSION = '2026-11-30.2';
+const RULE_SET_VERSION = '2026-11-30.3';
 const catalog = [...mandatory.rules, ...conditional.rules, ...workflow.rules];
 const byId = new Map(catalog.map(rule => [rule.id, rule]));
 const purposes = new Set(['execution_hint', 'historical_research', 'news_digest', 'account_otp',
@@ -328,9 +328,28 @@ function evaluate(input, options) {
     return insufficient('D08', 'DELIVERY_ACCOUNT_SCOPE_REQUIRED', '同一用户事件的历史账户范围缺失。');
   const history = c.previousDeliveries.filter(row => row.userId === c.userId && (!c.accountId || row.accountId === c.accountId));
   const prior = history.filter(row => row.eventId === m.eventId && reservedStatuses.has(row.status));
-  if (prior.some(row => row.eventVersion === m.eventVersion)) return deny('C03.01', 'DUPLICATE_EVENT_VERSION', '相同事件版本已排队、受理或结果未知，不重复发送。');
+  const sameVersion = prior.filter(row => row.eventVersion === m.eventVersion);
+  if (sameVersion.length) {
+    let continued = false;
+    // 只能由原发送器的本次闭包证明合法续审；输入中的布尔标记不能授权。
+    // 保留完整台账，已受理、多个占位及其他消息均不能用此接口豁免。
+    if (sameVersion.length === 1 && sameVersion[0].messageId === m.id &&
+        ['queued', 'unknown'].includes(sameVersion[0].status) &&
+        typeof options.verifyReservationContinuation === 'function') {
+      try {
+        const verified = options.verifyReservationContinuation(Object.freeze({schemaVersion: 1,
+          ruleSetVersion: RULE_SET_VERSION, messageId: m.id, eventId: m.eventId,
+          eventVersion: m.eventVersion, userId: c.userId, accountId: c.accountId ?? null,
+          payloadDigest: payloadDigest(input), reservedStatus: sameVersion[0].status, now}));
+        if (verified && typeof verified.then === 'function') Promise.resolve(verified).catch(() => {});
+        else continued = verified === true;
+      } catch { /* 无法核实本次占位时仍按原重复规则拒绝。 */ }
+    }
+    if (!continued) return deny('C03.01', 'DUPLICATE_EVENT_VERSION', '相同事件版本已排队、受理或结果未知，不重复发送。');
+  }
   if (prior.some(row => row.eventVersion > m.eventVersion)) return deny('C02.04', 'SUPERSEDED_EVENT_VERSION', '此消息版本已落后于原事件记录。');
-  const latest = prior.reduce((a, b) => !a || b.eventVersion > a.eventVersion ? b : a, null);
+  const latest = prior.filter(row => row.eventVersion < m.eventVersion)
+    .reduce((a, b) => !a || b.eventVersion > a.eventVersion ? b : a, null);
   if (m.change === 'resolved' && latest) {
     if (!changes.has(latest.change)) return insufficient('D08', 'PRIOR_EVENT_PHASE_REQUIRED', '原事件阶段缺失，无法判断是否重复恢复。');
     if (latest.change === 'resolved' && !(c.materialChange === true && records.some(row =>

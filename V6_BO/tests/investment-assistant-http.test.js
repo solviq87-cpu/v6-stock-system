@@ -67,13 +67,14 @@ test('assistant settings persist across authenticated devices, relogin and proce
   assert.equal(view.status,200);assert.equal(view.body.canTrade,false);
   assert.deepEqual(view.body.preferences,expected);
   assert.equal(view.body.rules.available,true);
-  assert.equal(view.body.rules.ruleSetVersion,'2026-11-30.2');
+  assert.equal(view.body.rules.ruleSetVersion,'2026-11-30.3');
   assert.equal(view.body.rules.evidenceAdapterReady,false);
   assert.equal(view.body.rules.readiness.ready,false);
   assert.equal(view.body.deliveryReadiness.state,'blocked');
   assert.equal(view.body.deliveryReadiness.legacyDigestSuppressed,true);
   assert.ok(view.body.deliveryReadiness.blockerCodes.includes('FINAL_MESSAGE_REVIEWS_MISSING'));
-  assert.ok(view.body.deliveryReadiness.blockerCodes.includes('RULE_ACTIVE_RESERVATION_UNSUPPORTED'));
+  assert.equal(view.body.rules.readiness.checks.reservationContinuation.status,'supported');
+  assert.equal(view.body.deliveryReadiness.blockerCodes.includes('RULE_ACTIVE_RESERVATION_UNSUPPORTED'),false);
   assert.equal(view.body.deliveryReadiness.messageApproved,false);
   assert.equal(view.body.channel.gatewayVerified,false);
   assert.equal(view.body.channel.receiverConfirmed,false);

@@ -1,3 +1,5 @@
+本轮 H01 增量：规则 `.3` 与原运行器合法续审已完成，278 项关联（含真实 HTTP）及原静态检查通过；原 `.2` 的 19 文件可恢复核验。生产事实/最终审核/时效及其余原 36 项继续分轴待办，未合并或部署。[补充合同](V6_BO/docs/push-rules/CONTRACT_ACTIVE_RESERVATION_V1.md) · [本次证据](V6_BO/docs/validation/fayo-push-integration-final-20261130/H01_VALIDATION.json)。
+
 # 本轮集成状态 · PR #641 / 52f5c15e
 
 本轮继续总管接收与业务补齐，目标 dev；尚未合并、部署或真实发送。原私有卷、配置、账户、授权及未知结果占位全部保留。当前凭据归档清理不等同于历史风险消除，通道轮换需在飞书验证新通道后完成。[当前批次、证据与回退](V6_BO/docs/validation/fayo-push-integration-final-20261130/README.md)。以下按各自版本保留为历史发布记录。

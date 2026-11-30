@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto=require('node:crypto');
+const {isDeepStrictEqual}=require('node:util');
 const {MAX_MARKET_INSTANT,aShareCalendarDate}=require('../core/a-share-calendar');
 const {assistantSchedule,assistantSubscription,assistantPrioritySubscription,ASSISTANT_REPORTS}=require('../core/investment-assistant-preferences');
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
@@ -73,10 +74,12 @@ function safePolicy(value,eventId,now){
   // journal and dispatch. Older unscoped records remain readable for duplicate
   // protection, but cannot be projected into the catalog as trusted history.
   if(value.sourceKind==='repository-rule-catalog'&&!deliveryScope)return null;
+  if(value.reviewDigest!==undefined&&!digest(value.reviewDigest))return null;
   return frozen({decision:value.decision,ruleVersion:value.ruleVersion,eventId,category:value.category,
     priority:value.priority,expiresAt:value.expiresAt,privacy:value.privacy,reasonCodes:value.reasonCodes.slice(),
     ...(original?{sourcePolicy:original,sourceMessageId:original.messageId,categoryCode:original.category}:{}),
     ...(deliveryScope?{deliveryScope}:{}),
+    ...(value.reviewDigest!==undefined?{reviewDigest:value.reviewDigest}:{}),
     ...(safeCode(value.sourceKind)?{sourceKind:value.sourceKind}:{})});
 }
 function normalizeAssistantDispatchSourceRefs(raw,at){
@@ -131,10 +134,10 @@ function createInvestmentAssistantRuntime(deps){
 
   function readAuthority(){try{return authorityValue(deps.authority());}catch{return null;}}
   function getSchedule(at){return assistantSchedule(deps.preferences(),{now:at,session:deps.session(at)});}
-  function readPolicy(event,text,at,report){
+  function readPolicy(event,text,at,report,verifyReservationContinuation){
     if(typeof deps.review!=='function')return null;
     try{
-      const verdict=deps.review(event,{text,now:at,eventId:event.eventId,report});
+      const verdict=deps.review(event,{text,now:at,eventId:event.eventId,report,verifyReservationContinuation});
       if(verdict&&typeof verdict.then==='function'){Promise.resolve(verdict).catch(()=>{});return null;}
       const policy=safePolicy(verdict,event.eventId,at);
       if(policy)return policy;
@@ -273,6 +276,36 @@ function createInvestmentAssistantRuntime(deps){
           if(!stamp(time)||time<base.createdAt||status==='expired'&&time<expiresAt){lastError='clock-invalid';return false;}
           return append({...base,sequence:++sequence,at:time,status,reason,gatewayAccepted});
         };
+        const verifyReservationContinuation=proof=>{
+          // 证明只存在于本次发送闭包；重启后不能为旧占位重建授权。
+          const scope=base.policy.deliveryScope,time=now();
+          if(settled||sequence<1||!scope||!digest(base.policy.reviewDigest)||
+              !stamp(time)||proof?.schemaVersion!==1||!stamp(proof.now)||proof.now<lastCheckedAt||
+              proof.now>time||time>=expiresAt||
+              !sameAuthority(initial,readAuthority())||proof.messageId!==base.messageId||
+              proof.eventId!==eventId||proof.eventVersion!==scope.eventVersion||
+              proof.userId!==scope.userId||proof.accountId!==scope.accountId||
+              proof.payloadDigest!==base.policy.reviewDigest)return false;
+          try{
+            // 不以进程缓存掩盖落盘丢失、未知回执或另一实例的状态变化。
+            const rows=deps.readLog({day:report.day,eventId});
+            const index=require('./assistant-dispatch-index');
+            if(!Array.isArray(rows)||rows.length>64||!rows.length)return false;
+            const canonical=rows.map(index.normalizeRecord);
+            if(canonical.some(row=>!row)||!index.projectRuleDeliveryHistory(canonical).ok)return false;
+            const matching=canonical.filter(row=>row.eventId===eventId).sort((a,b)=>b.sequence-a.sequence);
+            const current=matching[0],local=reserved.get(eventId);
+            if(!current||current.sequence!==sequence||!['queued','sending'].includes(current.status)||
+                current.messageId!==base.messageId||current.expiresAt!==base.expiresAt||
+                JSON.stringify(current.policy)!==JSON.stringify(base.policy)||
+                JSON.stringify(current.sourceRefs)!==JSON.stringify(base.sourceRefs)||
+                !isDeepStrictEqual(current,local))return false;
+            const checkedAt=now();
+            return !settled&&stamp(checkedAt)&&checkedAt>=time&&checkedAt<expiresAt&&
+              sameAuthority(initial,readAuthority())&&
+              proof.reservedStatus===(current.status==='queued'?'queued':'unknown');
+          }catch{return false;}
+        };
         const beforeSend=()=>{
           const time=now();
           const deny=reason=>{lastBlock={reason,at:time};return {ok:false,why:reason};};
@@ -287,9 +320,10 @@ function createInvestmentAssistantRuntime(deps){
               item.mode===report.mode&&item.researchOnly===report.researchOnly))
             return deny('assistant-schedule-revoked');
           if(checkSubscription(candidate.event,base.policy).matches!==true)return deny('assistant-preference-revoked');
-          const review=readPolicy(candidate.event,candidate.text,time,report);
+          const review=readPolicy(candidate.event,candidate.text,time,report,verifyReservationContinuation);
           if(!maySend(review)||review.ruleVersion!==base.policy.ruleVersion||review.eventId!==eventId||
               review.category!==base.policy.category||review.priority!==base.policy.priority||review.privacy!==base.policy.privacy||
+              review.reviewDigest!==base.policy.reviewDigest||
               JSON.stringify(review.sourcePolicy)!==JSON.stringify(base.policy.sourcePolicy)||
               JSON.stringify(review.deliveryScope)!==JSON.stringify(base.policy.deliveryScope))
             return deny('assistant-policy-revoked');

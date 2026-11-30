@@ -19,7 +19,7 @@ test('four conclusions preserve the separate scope/priority contract and pending
   for (const [f, decision] of cases) {
     const before = JSON.stringify([f.input, f.records, f.options.timingPolicies]);
     const r = expect(f, decision);
-    assert.equal(r.schemaVersion, 1); assert.equal(r.ruleSetVersion, '2026-11-30.2');
+    assert.equal(r.schemaVersion, 1); assert.equal(r.ruleSetVersion, '2026-11-30.3');
     assert.equal(r.canExecute, false); assert.equal(r.deliveryVerified, false); assert.equal(r.requiresFinalRecheck, true);
     assert.deepEqual(r.requiredActions.map(row => row.id), ['D10', 'D11']);
     assert.ok(r.requiredActions.every(row => row.status === 'pending-integration'));

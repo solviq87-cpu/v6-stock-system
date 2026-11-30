@@ -15,6 +15,7 @@ const CATALOG_RULE_FILES=Object.freeze(['../core/push-rules/index.js','../core/p
 // queued reservation. Pin that diagnostic to the exact reviewed runtime files,
 // not just a version string. A different catalog remains unverified until its
 // original contract has been reviewed; no status probe changes admission.
+const CONTINUATION_CATALOG_FINGERPRINT='e0074607c5cdd5a0a0284d6754559d17749eb00be1ca4b5b1610f64b52e91c14';
 const DELIVERED_CATALOG_FINGERPRINT='4b35791b94fdc4e54b56b5c69bd7bc3b2123bfbc12f5bf02f331ab0f68b4ba1c';
 const time = value => Number.isSafeInteger(value) && value > 0 && value <= MAX_MARKET_INSTANT;
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
@@ -80,6 +81,8 @@ function createAssistantPolicyBridge({loadRules=loadRepositoryRules, config=()=>
     const knownContinuationGap=loadRules===loadRepositoryRules&&current?.catalog&&
       current.sourceKind==='repository-rule-catalog'&&current.catalog.RULE_SET_VERSION==='2026-11-30.2'&&
       current.fingerprint===DELIVERED_CATALOG_FINGERPRINT;
+    const knownContinuationSupport=loadRules===loadRepositoryRules&&current?.catalog&&
+      current.catalog.RULE_SET_VERSION==='2026-11-30.3'&&current.fingerprint===CONTINUATION_CATALOG_FINGERPRINT;
     const checks=Object.freeze({
       rules:current?item('ready'):item(failureCode==='RULE_MODULE_MISSING'?'missing':'unavailable',failureCode),
       inputAdapters:item(missing.length?'missing':'ready',missing.length?'RULE_EVENT_EVIDENCE_ADAPTER_MISSING':null,
@@ -92,7 +95,8 @@ function createAssistantPolicyBridge({loadRules=loadRepositoryRules, config=()=>
         :item('missing','FINAL_MESSAGE_REVIEWS_MISSING'),
       timingApproval:typeof timingPolicies==='function'?item('unverified','APPROVED_TIMING_POLICY_UNVERIFIED')
         :item('missing','APPROVED_TIMING_POLICY_MISSING'),
-      reservationContinuation:knownContinuationGap?item('unsupported','RULE_ACTIVE_RESERVATION_UNSUPPORTED')
+      reservationContinuation:knownContinuationSupport?item('supported'):
+        knownContinuationGap?item('unsupported','RULE_ACTIVE_RESERVATION_UNSUPPORTED')
         :item('unverified','RULE_ACTIVE_RESERVATION_UNVERIFIED')
     });
     return Object.freeze({schemaVersion:1,ready:false,scope:'scheduled-report-policy-prerequisites',checks,

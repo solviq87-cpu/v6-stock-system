@@ -1,3 +1,5 @@
+本轮 H01 增量：规则 `.3` 与原运行器合法续审已完成，278 项关联（含真实 HTTP）及原静态检查通过；原 `.2` 的 19 文件可恢复核验。生产事实/最终审核/时效及其余原 36 项继续分轴待办，未合并或部署。[补充合同](V6_BO/docs/push-rules/CONTRACT_ACTIVE_RESERVATION_V1.md) · [本次证据](V6_BO/docs/validation/fayo-push-integration-final-20261130/H01_VALIDATION.json)。
+
 ## 当前检查点 · 推送专项总管接收 · 52f5c15e
 
 以 PR #641 最终交接 52f5c15e354eefdf8c3897fb26eb82b7ff02ff4e 为基线，第一份规则保留。174 原文件可恢复、规则 19 文件原字节及本轮 228 专项通过；未将父版 CI 作为新版本通过。当前隔离分支 work/fayo-assistant-integration-final-20261130，未合并、未部署、未外发。旧归档凭据标识按原机制脱敏并保留恢复证据，公开历史轮换仍待真实通道方处理。H01、可信最终审核/时效/生产适配及完整业务与现场余项继续补齐，整体视觉重构放在其后。详见 [本轮台账](V6_BO/docs/validation/fayo-push-integration-final-20261130/README.md)。下方检查点保留为历史。

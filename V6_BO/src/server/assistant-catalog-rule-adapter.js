@@ -40,6 +40,7 @@ function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidenc
     const approvedPolicies=freeze(structuredClone(policies));
     const boundInput=freeze(input);
     const result=current.catalog.evaluatePushRules(boundInput,{now,timingPolicies:approvedPolicies,
+      verifyReservationContinuation:context.verifyReservationContinuation,
       resolveEvidence:id=>{
         const record=resolveEvidence(id);
         if(!synchronous(record)||record.id!==id||record.fixtureOnly===true)return undefined;
@@ -76,7 +77,8 @@ function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidenc
     if(!deliveryScope||input.context?.channel?.ownerId!==deliveryScope.userId)
       return reject('RULE_CATALOG_DELIVERY_SCOPE_UNAVAILABLE');
     return Object.freeze({...base,decision:'allow',category:result.scopeCategory,categoryCode,priority:result.priority,
-      expiresAt:until,reasonCodes:reasons,sourceMessageId:message.id,sourcePolicy,deliveryScope});
+      expiresAt:until,reasonCodes:reasons,sourceMessageId:message.id,sourcePolicy,deliveryScope,
+      reviewDigest:current.catalog.payloadDigest(boundInput)});
   }catch{return reject('RULE_CATALOG_EVALUATION_UNAVAILABLE');}
 }
 

@@ -71,9 +71,9 @@ test('getRuleCatalog returns a deep clone that cannot mutate the real catalog', 
   assert.equal(evaluate(fixture('A05.01')).decision, 'allow');
 });
 
-test('all catalog packages and all four decision results use schema 1 and rules 2026-11-30.2', () => {
+test('all catalog packages and all four decision results use schema 1 and rules 2026-11-30.3', () => {
   assert.equal(SCHEMA_VERSION, 1);
-  assert.equal(RULE_SET_VERSION, '2026-11-30.2');
+  assert.equal(RULE_SET_VERSION, '2026-11-30.3');
   for (const file of ['mandatory.v1.json', 'conditional-prohibited.v1.json', 'workflow-priority.v1.json']) {
     const data = require('../config/push-rules/' + file);
     assert.equal(data.schemaVersion, SCHEMA_VERSION, file);
