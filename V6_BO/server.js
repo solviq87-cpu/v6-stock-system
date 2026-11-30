@@ -461,6 +461,17 @@ function guard(name, fn) {
     finally { _taskBusy.delete(name); }
   };
 }
+// All formerly unguarded full-sector callers use the original sectorsZT lock.
+// Do not queue work across dates or claim a read-only evidence refresh is a full refresh.
+async function guardedSectorRefresh() {
+  if (_taskBusy.has('sectorsZT')) return {ok:false,reason:'busy'};
+  let completed = false;
+  await guard('sectorsZT', async () => {
+    await refreshSectorsZT();
+    completed = true;
+  })();
+  return completed ? {ok:true,reason:null} : {ok:false,reason:'failed'};
+}
 // ⛔ 调用约定：传给 guard 的 async 函数体里，重任务【必须 await】。
 //    写成 `async () => { someAsyncTask(); }`（块体不 await）时，fn() 返回的是已 resolve 的
 //    undefined，guard 的 finally 当场释放锁 —— 守卫等于不存在，重入照旧。历史上
@@ -18498,7 +18509,10 @@ async function init() {
   //    面板看上去只是「没数据」，实际是整套自动化都没在跑）。
   (async () => {
     compactDeviceRegistry(); // hz 轮：启动时自动清理设备台账垃圾（access.json 不进发布包，只能靠代码自净）
-    if (isTradingTime()) await initStep('板块涨停', () => refreshSectorsZT(), 90000);
+    if (isTradingTime()) await initStep('板块涨停', async () => {
+      const result = await guardedSectorRefresh();
+      if (!result.ok) throw Error(result.reason === 'busy' ? '板块刷新仍在运行' : '板块刷新失败');
+    }, 90000);
     else await initStep('复盘资料核验',guard('sectorsZT',()=>refreshLimitReviewEvidence()),90000);
     if (S.stocks.length || isTradingTime()) {
       await initStep('精选池', () => rebuildPool({follow:true}), 300000); // 实测冷启动约 149s，别卡在临界值上
@@ -18689,7 +18703,12 @@ async function init() {
     try {
       // ⚠️ 每一步都必须 try：原来的 resolveSignals() 没包异常，它一抛，整条复盘推送就静默丢失
       //    （而 reviewSentDate 已经先标记了 → 当天再也不会重试，和新闻那次一模一样的坑）
-      try { await refreshSectorsZT(); } catch (e) { console.error('[复盘] 涨停池刷新失败:', e && e.message); }
+      const _sectorRun = await guardedSectorRefresh();
+      if (!_sectorRun.ok) {
+        console.warn('[复盘] 涨停池刷新' + (_sectorRun.reason === 'busy' ? '仍在运行' : '失败') + '，保留下一轮重试');
+        return;
+      }
+      if (todayStr() !== ds) return;
       // ⚠️ 必须重算：S.review 启动时是从 review.json 读的，不重算会把【昨天】的涨停股当今天推给你
       try { await computeReview(); } catch (e) { console.error('[复盘] computeReview 失败:', e && e.message); }
       // ⛔ date 不再在这里补（2026-10-07）：它原本只写进内存、没进 review.json，
@@ -22264,7 +22283,13 @@ function handle(req, res, u, body) {
       //       接口已经秒回 pending 了，异常只落进服务器日志，手机上完全无感（静默失败）。
       //       现在失败也要「发声」：既记流水，也往手机发一条明确的失败提示。
       try {
-        try { await refreshSectorsZT(); } catch (e) { console.error('[复盘] 刷新失败:', e && e.message); }
+        const _sectorRun = await guardedSectorRefresh();
+        if (!_sectorRun.ok) {
+          const why = _sectorRun.reason === 'busy' ? '板块刷新仍在运行' : '板块刷新失败';
+          pushLog('⏳ 复盘数据未就绪（' + why + '），本次不推送', RVT, {note:'待原任务结束或恢复后重新请求'});
+          remedyDone('reviewBoot', {ok:false,error:why}, 0);
+          return;
+        }
         // ⛔ 复盘模块修（2026-10-28）：这里原来只 console.error 把异常吞掉，然后照旧往下 buildReviewMessage()
         //    → 计算中途抛错时，推出去的是 S.review 里【上一轮残留】的内容（可能是昨天的），
         //      而下面 📌 前缀取 reviewDataDay()=今天 → 昨天的复盘被当成今天的发出去。
@@ -24497,6 +24522,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     //   现在每个模块都接同一把锁（任务名与定时器对齐，能对齐的对齐），手动刷新和定时器互斥。
     const _skipped = [];
     const _cached = [];
+    const _refreshErrors = [];
     let _refreshNote = '';   // 降级说明（如副本上点模拟盘刷新 → 改为回拉线上），必须回给前端
     const _g = (name, fn) => {
       if (_taskBusy.has(name)) { _skipped.push(name); return Promise.resolve(); }
@@ -24510,7 +24536,15 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if (_want('sectors')) tasks.push(_g('sectorsZT', () => refreshSectorsZT()));
     if (mod === 'review-evidence') tasks.push(_g('sectorsZT',()=>refreshLimitReviewEvidence(reviewDateRequest)));
     if (_want('pre')) tasks.push(_g('pre', () => scanPreBreakout(true)));
-    if (mod === 'review') tasks.push(_g('review', async () => { await refreshSectorsZT(); await computeReview(); }));
+    if (mod === 'review') tasks.push(_g('review', async () => {
+      const _sectorRun = await guardedSectorRefresh();
+      if (!_sectorRun.ok) {
+        if (_sectorRun.reason === 'busy') _skipped.push('sectorsZT');
+        else _refreshErrors.push('板块刷新失败，本轮未重算复盘');
+        return;
+      }
+      await computeReview();
+    }));
     // 次日作战计划：只在手动点🔄时重算（要补拉K线，很重）。
     // ⚠️ 别挂到 'all' 上：每次打开页面都会触发 module:'all'，80只补拉K线会把开页直接拖慢。
     if (mod === 'nextplan') tasks.push(_g('nextplan', () => computeNextPlan(80)));
@@ -24551,9 +24585,9 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     }
     if (!tasks.length) return json(res, { ok: false, error: 'unknown module' });
     Promise.allSettled(tasks).then(rs => {
-      const errs = rs.filter(r => r.status === 'rejected').map(r => (r.reason && r.reason.message) || 'err');
+      const errs = _refreshErrors.concat(rs.filter(r => r.status === 'rejected').map(r => (r.reason && r.reason.message) || 'err'));
       // 复盘刷新：computeReview 若尚未被 refreshSectorsZT 触发（周末窗口外），这里补跑
-      if (mod === 'all' && _rfEdit && !S.review && S.ztPool.length) _g('review', () => computeReview());
+      if (mod === 'all' && _rfEdit && !S.review && S.ztPool.length && !_taskBusy.has('sectorsZT')) _g('review', () => computeReview());
       // ⛔ 被锁跳过的模块要如实回给前端：否则用户点了🔄没反应，只会以为"刷新坏了"
       json(res, { ok: true, module: mod, errors: errs, skipped: _skipped,cached:_cached,
         ...(mod==='review-evidence'?{reviewVerification:S.ztReviewVerification}:{}),
