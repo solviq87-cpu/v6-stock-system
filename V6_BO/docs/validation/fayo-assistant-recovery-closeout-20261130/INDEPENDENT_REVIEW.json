@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "assistant_ui",
+  "reviewKind": "independent source and original test-receipt inspection",
+  "testsRerunByReviewer": false,
+  "files": {
+    "V6_BO/server.js": "5fbbcbd4bb52812e38fd7d50b260abd1963d220912ca86db8731936550f4a9d5",
+    "V6_BO/src/core/notification-delivery-view.js": "83a250eec086f4170fee21322f31e297daad7747365d44bffd019e48b38da6cc",
+    "V6_BO/_test_testpush_private.js": "5158f0ff3e2b6b3a93757ae8cfa1e1da07a562ac1649b8e54af35a95500f9dba",
+    "V6_BO/tests/notification-delivery-view.test.js": "594592ca34b357aa0c1ff79de273ed6285d876ed39e4d7952c68861fbca007a4",
+    "V6_BO/tests/feishu-self-test-history.test.js": "7cbab0a59d9a9a41ea3be2bc103257934e6eae5c8123fd32e962a156bcd1eccd",
+    "V6_BO/scripts/disaster-recovery.js": "81d8951d6c72c5fab679880e5afb24edacfbfc6ab900ce3bb2423ba3c5535fa7",
+    "V6_BO/scripts/secure-backup.js": "fc15dfe4bd5657bea1ea5d07959b9bbd6d2e90940811383c669a77f17344c015",
+    "V6_BO/tests/secure-backup-integrity.test.js": "0e9eb1222967ef7d79a56f377fb7a57e0a1a24446f17f9c695fd1a3214c850d6"
+  },
+  "notification": {
+    "status": "no remaining blocking finding within authorized scope",
+    "findingsFixed": [
+      "private self-test accepted status bypassed original immediate durable log preservation",
+      "accepted and unknown original records were not truthfully projected"
+    ],
+    "retained": [
+      "original private route and request checks",
+      "same original sender and security queue",
+      "old durable identity",
+      "receiverConfirmed always false"
+    ],
+    "authorEvidence": "self-test-history/summary.json"
+  },
+  "backup": {
+    "status": "no remaining blocking finding within authorized scope",
+    "findingsFixed": [
+      "encryption reread bytes after manifest verification without binding",
+      "final directory membership check omitted from first extracted verify/encrypt implementation",
+      "output destination race and failure cleanup",
+      "directory fsync compatibility regression"
+    ],
+    "finalMinorHunkAlsoReviewed": "close the opened directory fd if its initial stat fails",
+    "authorEvidence": "recovery-integrity/EVIDENCE.json",
+    "platformBoundary": "Linux directory-fd anchored cases verified; portable compatibility branch simulated only, not native Windows field validation"
+  },
+  "fieldCertified": false,
+  "realMessagesSent": false
+}

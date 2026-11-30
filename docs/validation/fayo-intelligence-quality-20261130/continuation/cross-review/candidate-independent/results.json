@@ -1,0 +1,78 @@
+{
+  "checks": 11,
+  "pass": 11,
+  "results": [
+    {
+      "patch": {},
+      "lane": "observed-watch",
+      "savedStatus": "recorded"
+    },
+    {
+      "patch": {
+        "sourceConflict": "是"
+      },
+      "lane": "evidence-review",
+      "savedStatus": "partial"
+    },
+    {
+      "patch": {
+        "quality": {
+          "simulated": "1"
+        }
+      },
+      "lane": "evidence-review",
+      "savedStatus": "partial"
+    },
+    {
+      "patch": {
+        "quality": " UNAVAILABLE "
+      },
+      "lane": "evidence-review",
+      "savedStatus": "partial"
+    },
+    {
+      "patch": {
+        "invalidatedAt": 0
+      },
+      "lane": "evidence-review",
+      "savedStatus": "partial"
+    },
+    {
+      "patch": {
+        "superseded": "1"
+      },
+      "lane": "evidence-review",
+      "savedStatus": "partial"
+    },
+    {
+      "patch": {
+        "sourceTimestamp": 1795763100001
+      },
+      "lane": "evidence-review",
+      "savedStatus": "partial"
+    },
+    {
+      "patch": {
+        "knownAt": 1795763099999
+      },
+      "lane": "evidence-review",
+      "savedStatus": "partial"
+    },
+    {
+      "patch": {
+        "retrievedAt": 1795763400000,
+        "recordedAt": 1795763399999
+      },
+      "lane": "evidence-review",
+      "savedStatus": "partial"
+    },
+    {
+      "patch": {
+        "availableAt": "not-a-time"
+      },
+      "lane": "evidence-review",
+      "savedStatus": "partial"
+    }
+  ],
+  "projectionCloneIndependent": true
+}

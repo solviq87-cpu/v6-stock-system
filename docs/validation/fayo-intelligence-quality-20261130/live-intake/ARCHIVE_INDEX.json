@@ -1,0 +1,22 @@
+{
+  "scope": "single-security-isolated-public-research-no-account-or-credentials",
+  "items": [
+    {
+      "path": "archive/000001.json.gz",
+      "originalBytes": 220957,
+      "sha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+      "compressedSha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8"
+    },
+    {
+      "path": "archive/000002.json.gz",
+      "originalBytes": 1375,
+      "sha256": "e9a45038b11ecef9ebd21fc85590af9e3c752d2476588c53cffbc16c30977363",
+      "compressedSha256": "636f0b488d43f449a13fd63be00e73db5155b1c191afe38ee3a0c2a5d14ce174"
+    },
+    {
+      "path": "history-response.json",
+      "originalBytes": 9018,
+      "sha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b"
+    }
+  ]
+}

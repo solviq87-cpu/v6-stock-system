@@ -15,7 +15,8 @@ function harness(t) {
   t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
   const S = {stocks:[], stocksAt:0, ztPool:[], sectors:[], sectorsInd:[]};
   const errors = [], ingested = [];
-  const c = {S, A, fs, path, Date:{now:()=>now},
+  const c = {S, A, fs, path, Date:{now:()=>now},_stocksSnapshotRuntime:null,
+    require:require('node:module').createRequire(require.resolve('../server.js')),em:{},
     STOCKS_SNAP_FILE:path.join(dir,'stocks_snapshot.json'),
     ZTPOOL_SNAP_FILE:path.join(dir,'ztPool_snapshot.json'), SECTORS_FILE:path.join(dir,'sectors.json'),
     atomicWrite:(file, text)=>{fs.writeFileSync(file+'.tmp',text); fs.renameSync(file+'.tmp',file);},

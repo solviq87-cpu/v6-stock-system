@@ -1,0 +1,340 @@
+TAP version 13
+# Subtest: the actual existing minute scheduler retains three legacy reports only for an unsaved user
+ok 1 - the actual existing minute scheduler retains three legacy reports only for an unsaved user
+  ---
+  duration_ms: 58.394428
+  type: 'test'
+  ...
+# Subtest: a saved disabled assistant does not fall back to the old three-report scheduler
+ok 2 - a saved disabled assistant does not fall back to the old three-report scheduler
+  ---
+  duration_ms: 8.751497
+  type: 'test'
+  ...
+# Subtest: a saved enabled assistant continues to own the single original scheduler
+ok 3 - a saved enabled assistant continues to own the single original scheduler
+  ---
+  duration_ms: 8.569192
+  type: 'test'
+  ...
+# Subtest: the original direct digest entry cannot bypass a saved shutdown or an assistant-owned schedule
+ok 4 - the original direct digest entry cannot bypass a saved shutdown or an assistant-owned schedule
+  ---
+  duration_ms: 11.406388
+  type: 'test'
+  ...
+# Subtest: saving shutdown while an old report waits cancels its real private delivery
+ok 5 - saving shutdown while an old report waits cancels its real private delivery
+  ---
+  duration_ms: 8.657342
+  type: 'test'
+  ...
+# Subtest: enabling the assistant while an old report waits cannot send both generations of report
+ok 6 - enabling the assistant while an old report waits cannot send both generations of report
+  ---
+  duration_ms: 7.653559
+  type: 'test'
+  ...
+# Subtest: the original digest-silent switch is reread before gateway I/O
+ok 7 - the original digest-silent switch is reread before gateway I/O
+  ---
+  duration_ms: 6.834542
+  type: 'test'
+  ...
+# Subtest: verification refresh of the original config is consumed by the actual direct producer
+ok 8 - verification refresh of the original config is consumed by the actual direct producer
+  ---
+  duration_ms: 6.397279
+  type: 'test'
+  ...
+# Subtest: the old force flag and an authorized manual context cannot reopen disabled digest routing
+ok 9 - the old force flag and an authorized manual context cannot reopen disabled digest routing
+  ---
+  duration_ms: 7.157388
+  type: 'test'
+  ...
+# Subtest: an unknown real queue result retains the original day marker and never retries
+ok 10 - an unknown real queue result retains the original day marker and never retries
+  ---
+  duration_ms: 12.730039
+  type: 'test'
+  ...
+# Subtest: unsaved original seal facts still reach only the private queue with their original source time and quota exemption
+ok 11 - unsaved original seal facts still reach only the private queue with their original source time and quota exemption
+  ---
+  duration_ms: 91.906135
+  type: 'test'
+  ...
+# Subtest: saved assistant and stock shutdown each block the actual original seal sender
+ok 12 - saved assistant and stock shutdown each block the actual original seal sender
+  ---
+  duration_ms: 24.474351
+  type: 'test'
+  ...
+# Subtest: a saved custom subscription preserves the source fact and cannot acquire an opportunity, risk or research label
+ok 13 - a saved custom subscription preserves the source fact and cannot acquire an opportunity, risk or research label
+  ---
+  duration_ms: 43.264241
+  type: 'test'
+  ...
+# Subtest: full-pool context and unstructured reasons do not inherit a principal stock personal or industry permission
+ok 14 - full-pool context and unstructured reasons do not inherit a principal stock personal or industry permission
+  ---
+  duration_ms: 26.034156
+  type: 'test'
+  ...
+# Subtest: the original queue rereads saved shutdown, mode changes and deletion rather than reverting to legacy
+ok 15 - the original queue rereads saved shutdown, mode changes and deletion rather than reverting to legacy
+  ---
+  duration_ms: 45.081478
+  type: 'test'
+  ...
+# Subtest: a legacy queued observation starts respecting a newly saved shutdown
+ok 16 - a legacy queued observation starts respecting a newly saved shutdown
+  ---
+  duration_ms: 7.801758
+  type: 'test'
+  ...
+# Subtest: current source failure, changed count or changed source period invalidates the waiting original body
+ok 17 - current source failure, changed count or changed source period invalidates the waiting original body
+  ---
+  duration_ms: 30.206328
+  type: 'test'
+  ...
+# Subtest: a revised, replaced or withdrawn original selected record cannot silently replace a sealed message
+ok 18 - a revised, replaced or withdrawn original selected record cannot silently replace a sealed message
+  ---
+  duration_ms: 28.062888
+  type: 'test'
+  ...
+# Subtest: a reason revision while waiting does not authorize the already rendered original free text
+ok 19 - a reason revision while waiting does not authorize the already rendered original free text
+  ---
+  duration_ms: 6.34809
+  type: 'test'
+  ...
+# Subtest: the original dated fact purpose does not become a fabricated fifteen-second quote or approved TTL
+ok 20 - the original dated fact purpose does not become a fabricated fifteen-second quote or approved TTL
+  ---
+  duration_ms: 20.805714
+  type: 'test'
+  ...
+# Subtest: unavailable saved configuration or private authority prevents the original waiting send
+ok 21 - unavailable saved configuration or private authority prevents the original waiting send
+  ---
+  duration_ms: 20.245242
+  type: 'test'
+  ...
+# Subtest: an unknown original gateway receipt preserves the daily marker without retry or public fallback
+ok 22 - an unknown original gateway receipt preserves the daily marker without retry or public fallback
+  ---
+  duration_ms: 9.353236
+  type: 'test'
+  ...
+# Subtest: the original no-picks sector observation still reaches the private queue for an unsaved legacy user
+ok 23 - the original no-picks sector observation still reaches the private queue for an unsaved legacy user
+  ---
+  duration_ms: 73.576848
+  type: 'test'
+  ...
+# Subtest: explicit saved assistant or sector shutdown blocks the actual no-picks producer before quota
+ok 24 - explicit saved assistant or sector shutdown blocks the actual no-picks producer before quota
+  ---
+  duration_ms: 20.393313
+  type: 'test'
+  ...
+# Subtest: custom, market summary and a matching original industry preserve the same sector body
+ok 25 - custom, market summary and a matching original industry preserve the same sector body
+  ---
+  duration_ms: 41.032533
+  type: 'test'
+  ...
+# Subtest: a pure sector observation cannot acquire personal, opportunity, risk or research semantics
+ok 26 - a pure sector observation cannot acquire personal, opportunity, risk or research semantics
+  ---
+  duration_ms: 39.660646
+  type: 'test'
+  ...
+# Subtest: the original sector name must match a saved industry subscription
+ok 27 - the original sector name must match a saved industry subscription
+  ---
+  duration_ms: 6.716654
+  type: 'test'
+  ...
+# Subtest: queue wait rereads shutdown, scope change and deletion of an already saved record
+ok 28 - queue wait rereads shutdown, scope change and deletion of an already saved record
+  ---
+  duration_ms: 29.496276
+  type: 'test'
+  ...
+# Subtest: missing, future or conflicting original fact evidence cannot become a sector source approval
+ok 29 - missing, future or conflicting original fact evidence cannot become a sector source approval
+  ---
+  duration_ms: 22.516582
+  type: 'test'
+  ...
+# Subtest: an original source record changed while waiting cannot silently replace the sealed first observation
+ok 30 - an original source record changed while waiting cannot silently replace the sealed first observation
+  ---
+  duration_ms: 8.121298
+  type: 'test'
+  ...
+# Subtest: a source becoming unavailable after queueing stops the original sender
+ok 31 - a source becoming unavailable after queueing stops the original sender
+  ---
+  duration_ms: 14.385985
+  type: 'test'
+  ...
+# Subtest: the original ten-minute local observation window and original day remain final send conditions
+ok 32 - the original ten-minute local observation window and original day remain final send conditions
+  ---
+  duration_ms: 16.646638
+  type: 'test'
+  ...
+# Subtest: only the original selected three first observations bind the sealed message
+ok 33 - only the original selected three first observations bind the sealed message
+  ---
+  duration_ms: 9.764603
+  type: 'test'
+  ...
+# Subtest: the original picks branch keeps its existing stock guard and fifteen-second quote review
+ok 34 - the original picks branch keeps its existing stock guard and fifteen-second quote review
+  ---
+  duration_ms: 27.493116
+  type: 'test'
+  ...
+# Subtest: a no-picks unknown gateway result retains the original quota and daily marker without retry
+ok 35 - a no-picks unknown gateway result retains the original quota and daily marker without retry
+  ---
+  duration_ms: 11.716089
+  type: 'test'
+  ...
+# Subtest: a restarted sentinel preserves the actual accepted current-title record through original pushedToday
+ok 36 - a restarted sentinel preserves the actual accepted current-title record through original pushedToday
+  ---
+  duration_ms: 16.197956
+  type: 'test'
+  ...
+# Subtest: a restarted sentinel preserves the actual unknown current-title reservation through original pushedToday
+ok 37 - a restarted sentinel preserves the actual unknown current-title reservation through original pushedToday
+  ---
+  duration_ms: 14.088671
+  type: 'test'
+  ...
+# Subtest: sector dedupe only recognizes exact old or current sector titles and the original same-day receipt states
+ok 38 - sector dedupe only recognizes exact old or current sector titles and the original same-day receipt states
+  ---
+  duration_ms: 29.193768
+  type: 'test'
+  ...
+# Subtest: live recommendation uses the real same-row gate and reports bounded support without changing the row
+ok 39 - live recommendation uses the real same-row gate and reports bounded support without changing the row
+  ---
+  duration_ms: 5.954047
+  type: 'test'
+  ...
+# Subtest: true zero activity is a known rejection while absent activity remains unknown
+ok 40 - true zero activity is a known rejection while absent activity remains unknown
+  ---
+  duration_ms: 1.808667
+  type: 'test'
+  ...
+# Subtest: a missing original mode is unknown and cannot inherit the display projection default
+ok 41 - a missing original mode is unknown and cannot inherit the display projection default
+  ---
+  duration_ms: 0.319257
+  type: 'test'
+  ...
+# Subtest: missing price/time/source/receipt never become valid through a local timestamp or another row
+ok 42 - missing price/time/source/receipt never become valid through a local timestamp or another row
+  ---
+  duration_ms: 1.047035
+  type: 'test'
+  ...
+# Subtest: stale, future, cross-date and misordered original quotes cannot authorize recommendation
+ok 43 - stale, future, cross-date and misordered original quotes cannot authorize recommendation
+  ---
+  duration_ms: 0.679589
+  type: 'test'
+  ...
+# Subtest: source simulation/research/history/read-only modes and explicit denied permissions stay blocked
+ok 44 - source simulation/research/history/read-only modes and explicit denied permissions stay blocked
+  ---
+  duration_ms: 3.303272
+  type: 'test'
+  ...
+# Subtest: ST, delisting, explicit warning, halt and untradable evidence reject an otherwise recent quote
+ok 45 - ST, delisting, explicit warning, halt and untradable evidence reject an otherwise recent quote
+  ---
+  duration_ms: 0.899972
+  type: 'test'
+  ...
+# Subtest: copied provenance retains false permissions, activity and simulation flags without granting trade permission
+ok 46 - copied provenance retains false permissions, activity and simulation flags without granting trade permission
+  ---
+  duration_ms: 1.103987
+  type: 'test'
+  ...
+# Subtest: dated observations use their own date and receipt and never inherit instantaneous recommendation rights
+ok 47 - dated observations use their own date and receipt and never inherit instantaneous recommendation rights
+  ---
+  duration_ms: 1.636256
+  type: 'test'
+  ...
+# Subtest: dated evidence rejects unknown/invalid/future dates, bad receipts, nonpositive price and simulation origins
+ok 48 - dated evidence rejects unknown/invalid/future dates, bad receipts, nonpositive price and simulation origins
+  ---
+  duration_ms: 1.381697
+  type: 'test'
+  ...
+# Subtest: fact broadcasts need their own source/kind/time/date and can retain unknown or stale attached prices
+ok 49 - fact broadcasts need their own source/kind/time/date and can retain unknown or stale attached prices
+  ---
+  duration_ms: 0.927205
+  type: 'test'
+  ...
+# Subtest: fact identity failures and synthetic observations cannot be promoted to broadcasts
+ok 50 - fact identity failures and synthetic observations cannot be promoted to broadcasts
+  ---
+  duration_ms: 1.028638
+  type: 'test'
+  ...
+# Subtest: purposes remain separate and invalid clocks cannot silently use a substitute timestamp
+ok 51 - purposes remain separate and invalid clocks cannot silently use a substitute timestamp
+  ---
+  duration_ms: 3.17316
+  type: 'test'
+  ...
+# Subtest: dated evidence rejects fixture/test/backtest origins and either explicit simulation mode
+ok 52 - dated evidence rejects fixture/test/backtest origins and either explicit simulation mode
+  ---
+  duration_ms: 1.098891
+  type: 'test'
+  ...
+# Subtest: a positive quote mode cannot hide a negative research price provenance alias
+ok 53 - a positive quote mode cannot hide a negative research price provenance alias
+  ---
+  duration_ms: 0.525749
+  type: 'test'
+  ...
+# Subtest: conflicted exact dated evidence is rejected even when dates and prices are valid
+ok 54 - conflicted exact dated evidence is rejected even when dates and prices are valid
+  ---
+  duration_ms: 1.461341
+  type: 'test'
+  ...
+# Subtest: legitimate historical research and an independent sourced fact retain their original read-only scope
+ok 55 - legitimate historical research and an independent sourced fact retain their original read-only scope
+  ---
+  duration_ms: 0.43566
+  type: 'test'
+  ...
+1..55
+# tests 55
+# suites 0
+# pass 55
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 594.915899

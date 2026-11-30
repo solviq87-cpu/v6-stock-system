@@ -1,0 +1,59 @@
+{
+  "checkedAt": "2026-11-30T07:14:09.624007+00:00",
+  "base": "28abdbbc67ba9909dab8ef5317f8ad2eac3d41f2",
+  "scope": "P12 refreshNews original producer final-dispatch evidence and saved assistant subscriptions",
+  "tests": {
+    "boundaries-before.tap": {
+      "tests": 4,
+      "pass": 0,
+      "fail": 4,
+      "skipped": 0
+    },
+    "after-final.tap": {
+      "tests": 143,
+      "pass": 143,
+      "fail": 0,
+      "skipped": 0
+    },
+    "before-original-27-filtered.tap": {
+      "tests": 27,
+      "pass": 5,
+      "fail": 22,
+      "skipped": 0
+    }
+  },
+  "newTests": 31,
+  "existingRelatedTests": 112,
+  "checks": [
+    "node --check server.js",
+    "node --check src/server/news-producer-send-guard.js",
+    "node --check tests/news-producer-dispatch-recheck.test.js",
+    "git diff --check (owned paths)"
+  ],
+  "sourceHashes": {
+    "V6_BO/src/server/news-producer-send-guard.js": "676f6fa089b60c507874a88b62b3eba8fed30b84d79373b4569e50170000b20d",
+    "V6_BO/tests/news-producer-dispatch-recheck.test.js": "eecfc3f25a477acc22c04ad870c67938518a74d648e6b6fc631b4b157b9c243b",
+    "V6_BO/tests/fayo-f493-private-news-context.test.js": "cc79bd9a28766b5c0c1cebdfa801bb0e3ce7dc779282c42aa2a0b8fee50e2d44",
+    "V6_BO/tests/fayo-evidence-continuation-authority.test.js": "62bbbaf7d3083e89446295a319eb390dcbde8e74a68229cec4730ea9bf993820",
+    "V6_BO/server.js#refreshNews": "a5fb3f2bd729a43e96ff3636f0ecd43ba8636e20561e1a5654d2cc031ef56d0b"
+  },
+  "realServerFunctions": true,
+  "realOriginalNewsJournal": true,
+  "realPrivateQueue": true,
+  "realGateway": false,
+  "realUserData": false,
+  "productionDeployment": false,
+  "sourceReviewApprovalCreated": false,
+  "ttlApprovalCreated": false,
+  "h01Bypassed": false,
+  "allProducersMigrated": false,
+  "notes": [
+    "Original counterexamples 27: 5 passed and 22 failed on exact baseline server; initial multi-event fixture sorting assumption was corrected by binding the explicit source eventId.",
+    "Root-requested configuration disappearance and asynchronous personal callback boundaries: 0/4 before the guard fix.",
+    "Final 143 includes 31 new P12 tests and 112 unchanged associated assertions.",
+    "Only fixture loading of the actual original extractStockCodes function was added to two existing test files.",
+    "Current server.js also contains other agents changes; the scope hash covers refreshNews only.",
+    "The non-filtered before-original-27.tap was a test selection diagnostic; only before-original-27-filtered.tap is the authoritative 27-case baseline counterfactual."
+  ],
+  "readme": "/workspace/scratch/0b55d9319a70/validation/news-producer-dispatch/README.md"
+}

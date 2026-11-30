@@ -1,0 +1,60 @@
+{
+  "review": "P12 selected-body scope versus original journal",
+  "actualFunctions": true,
+  "gateway": "isolated only",
+  "cases": [
+    {
+      "case": "selected-eighth",
+      "includedEventNumbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "omittedEventNumbers": [
+        0
+      ],
+      "retractedEventNumber": 8,
+      "gatewayCalls": 0,
+      "publicCalls": 0,
+      "retries": 0,
+      "messageQuota": 1,
+      "releasedQuota": 1,
+      "expectedGatewayCalls": 0,
+      "pass": true
+    },
+    {
+      "case": "omitted-ninth",
+      "includedEventNumbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "omittedEventNumbers": [
+        0
+      ],
+      "retractedEventNumber": 0,
+      "gatewayCalls": 1,
+      "publicCalls": 0,
+      "retries": 0,
+      "messageQuota": 1,
+      "releasedQuota": 0,
+      "expectedGatewayCalls": 1,
+      "pass": true
+    }
+  ],
+  "sourceHashes": {
+    "V6_BO/server.js": "ca4d8407e4a053fa12dc2706fd8cb83f32e902028cee2b78ce4ee8c1b8e7c8e9",
+    "V6_BO/src/server/news-producer-send-guard.js": "676f6fa089b60c507874a88b62b3eba8fed30b84d79373b4569e50170000b20d",
+    "V6_BO/tests/news-producer-dispatch-recheck.test.js": "eecfc3f25a477acc22c04ad870c67938518a74d648e6b6fc631b4b157b9c243b"
+  }
+}

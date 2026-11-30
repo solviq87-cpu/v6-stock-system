@@ -24,6 +24,32 @@ module.exports = function createHoldings(dep) {
   // privReady：私密通道（只有本人的机器人）是否已配置。2026-10-05 用户要求：
   //   持仓推到单独机器人群里看不到，才敢把成本/金额/股数写出来；没配就必须继续脱敏。
   const { fs, path, dir, S, em, sseSend, sseSendEdit, pushAll, privReady, isReplica, nowDate, dataWindow, newsContext } = dep;
+  const DECLARED_RECORD = Object.freeze({recordKind:'legacy-declared-estimate',userConfirmed:false,brokerVerified:false,
+    pnlBasis:'declared-aggregate-cost-and-quantity-without-confirmed-fees',holdingPeriodKnown:false,canTrade:false});
+  function readConfirmedPositionContext() {
+    if(typeof dep.confirmedPositionContext!=='function')return {status:'not-configured',positions:[]};
+    try {
+      const value=dep.confirmedPositionContext();
+      if(value?.status==='available'&&Array.isArray(value.positions)&&value.positions.every(p=>
+        p&&typeof p.positionId==='string'&&/^[a-f0-9]{64}$/.test(p.positionId)&&
+        /^\d{6}$/.test(p.symbol||p.code||'')&&(p.symbol==null||p.code==null||p.symbol===p.code)&&
+        p.userConfirmed===true&&Number.isSafeInteger(p.quantity)&&p.quantity>=0))return value;
+    } catch {}
+    // A broken authoritative journal must not silently put the legacy route
+    // back in charge of alerts for a possibly confirmed position.
+    return {status:'unknown',positions:[]};
+  }
+  function notificationContext(code,context) {
+    const positions=context.positions.filter(p=>(p.symbol||p.code)===code&&p.quantity>0),managed=positions.length>0;
+    return {confirmedPositionContextStatus:context.status,confirmedPositionIds:positions.map(p=>p.positionId),
+      notificationOwner:managed?'confirmed-participation-monitor':context.status==='unknown'?'unverified':'legacy-declared-estimate',
+      legacyNotificationSuppressed:managed||context.status==='unknown'};
+  }
+  const declaredAct=a=>({...a,...DECLARED_RECORD,text:'申报估算：'+String(a.text||''),
+    why:'按手工申报成本和数量核对，未确认本期成交及实际费用；'+String(a.why||'')});
+  function declaredVerdict(code,result,context) {
+    return {...result,...DECLARED_RECORD,...notificationContext(code,context),acts:result.acts.map(declaredAct)};
+  }
   // Reuse the server's current journal projection. Legacy headline caches are
   // not evidence: an out-of-band correction must take effect without a poll.
   const readNewsContext = () => {
@@ -107,13 +133,17 @@ module.exports = function createHoldings(dep) {
     //    落盘前必须整体回写 —— 只写初始化时的 _pushState.rep 会永远存出空表（首轮实测踩中）。
     //    savePushState 只在 watch 初始化完成后被调用，此处引用后声明的 const 无 TDZ 风险。
     const now = Date.now();
-    _pushState.rep = {};
-    for (const [k, v] of pushed) { if (now - (v || 0) < PUSH_STATE_TTL) _pushState.rep[k] = v; }
-    _pushState.once = [...oncePushed];
-    if (_pushState.once.length > 500) _pushState.once = _pushState.once.slice(-500);
+    const next = {rep:{}, once:[...oncePushed].slice(-500)};
+    for (const [k, v] of pushed) { if (now - (v || 0) < PUSH_STATE_TTL) next.rep[k] = v; }
     const tmp = HOLD_PUSH_FILE + '.tmp';
-    try { fs.writeFileSync(tmp, JSON.stringify(_pushState)); fs.renameSync(tmp, HOLD_PUSH_FILE); }
-    catch (e) { console.error('[holdings] 风控去重状态落盘失败（下次重启可能重推）:', e && e.message); }
+    try {
+      require('./src/server/settings-paths').writePrivateSettings(HOLD_PUSH_FILE, JSON.stringify(next), {io:fs, temporary:tmp});
+      Object.assign(_pushState, next);
+      return true;
+    } catch {
+      console.error('[holdings] 风控去重记录保存失败，本轮提醒未发送，保留原记录后重试');
+      return false;
+    }
   };
   // 原子写：先写 .tmp 再 rename，进程被 kill 时不会留下半截 JSON
   let committedHold = JSON.stringify(HOLD);
@@ -121,12 +151,10 @@ module.exports = function createHoldings(dep) {
     const tmp = HOLD_FILE + '.tmp';
     try {
       const next = JSON.stringify(HOLD);
-      fs.writeFileSync(tmp, next, { mode: 0o600 });
-      fs.renameSync(tmp, HOLD_FILE);
+      require('./src/server/settings-paths').writePrivateSettings(HOLD_FILE, next, {io:fs, temporary:tmp});
       committedHold = next;
     } catch (error) {
       Object.assign(HOLD, JSON.parse(committedHold));
-      try { fs.unlinkSync(tmp); } catch {}
       bust();
       throw new Error('持仓保存失败，请核对存储权限与可用空间', { cause: error });
     }
@@ -585,10 +613,12 @@ module.exports = function createHoldings(dep) {
   // ---------- 判定：每一条都写明「触发了什么条件」 ----------
   // ctx: {positionPct} 总仓位占比，用于约束加仓建议
   function verdict(code, snap, rows, ctx) {
+    const confirmedContext=ctx?.confirmedPositionContext||readConfirmedPositionContext();
+    const finish=result=>declaredVerdict(code,result,confirmedContext);
     const it = (HOLD.items || []).find(h => h.code === code) || {};
     const cost = num(it.cost), shares = num(it.shares);
     const price = num(snap && snap.price);
-    if (!price || !cost) return { level: 'none', acts: [], note: '缺少行情或成本价，无法判定' };
+    if (!price || !cost) return finish({ level: 'none', acts: [], note: '缺少行情或申报成本价，无法估算' });
     const pct = num(snap && snap.pct);
     const floatPct = +(((price - cost) / cost) * 100).toFixed(2);
     const profitAmt = Math.round((price - cost) * shares);
@@ -628,8 +658,8 @@ module.exports = function createHoldings(dep) {
     //   拿停牌前的 K 线催「从高点回撤 5.3%，建议分批止盈」—— 停牌期间根本没有成交，
     //   这条建议在物理上无法执行，逻辑上也不成立。现在遇到停牌一律中止技术面判定。
     if (suspended) {
-      const side = floatPct > 0 ? `浮盈 ${floatPct}%（+${profitAmt} 元）` : `浮亏 ${Math.abs(floatPct)}%（${profitAmt} 元）`;
-      return {
+      const side = floatPct > 0 ? `申报浮盈估算 ${floatPct}%（+${profitAmt} 元）` : `申报浮亏估算 ${Math.abs(floatPct)}%（${profitAmt} 元）`;
+      return finish({
         level: 'info',
         acts: [{
           type: '停牌中', urgent: false, color: 'info', once: true,
@@ -643,7 +673,7 @@ module.exports = function createHoldings(dep) {
         floatPct, profitAmt, ma5, aboveMa5, mainIn, mainPct, badNews, isLimitUp,
         locked: !!it.locked, tags: it.tags || [], drawdown: 0, hiRef: price,
         goodNews, goodNote, newsStatus:news.evidenceStatus, suspended: true
-      };
+      });
     }
 
     const stop = HOLD.stopPct, reduce = HOLD.reducePct, take = HOLD.takePct, maxPos = HOLD.maxPosPct;
@@ -676,34 +706,29 @@ module.exports = function createHoldings(dep) {
           why: `触发条件：浮亏 ${Math.abs(floatPct)}% ＞ 预警线 ${Math.abs(reduce)}%；走弱证据 0 项（未跌破5日线 / 主力未净流出 / 当日跌幅未超过3% / 无利空）`
         });
     }
-    // ── 止盈提醒：到线要提醒一次（否则不知道该动手），之后交给「回撤」按级催 ──
-    // 参考高点：近 10 个交易日的最高价，并与当前实时价取大，用来算「冲高回落」的回撤
+    // These ten bars can precede the user's actual entry. Keep their structure
+    // as an add-risk veto, never as a confirmed holding peak/profit protection.
     const _win = (rows || []).slice(-10);
     let hiRef = price;
     for (const r of _win) { const h = num(r && r.high); if (h > hiRef) hiRef = h; }
     const drawdown = hiRef > 0 ? +(((hiRef - price) / hiRef) * 100).toFixed(2) : 0;
-    const DD_WARN = 3, DD_URGENT = 5;   // 回撤 3% 提醒一次；回撤 5% 起每 30 分钟提醒一次
-    const ddHit = floatPct > 0 && drawdown >= DD_WARN;   // 已进入回撤区间
-
-    // ③-1 回撤止盈：有浮盈且从高点回落 → 利润在缩水，这时才值得反复催
-    //      3%~5% 只提醒一次（处理了或回到 3% 以内就不再打扰）；≥5% 每 30 分钟提醒一次
+    const DD_WARN = 3;
+    const ddHit = drawdown >= DD_WARN;
     if (ddHit) {
-      const urgent = drawdown >= DD_URGENT;
       acts.push({
-        type: urgent ? '回撤止盈' : '回撤提醒',
-        urgent: true, once: !urgent, color: urgent ? 'warn' : 'good',
-        text: `从近期高点 ${hiRef} 回撤 ${drawdown}%${urgent ? '（≥5%，利润明显缩水）' : '（≥3%）'}，当前浮盈 ${floatPct}%，建议分批止盈锁定利润`,
-        why: `触发条件：浮盈为正 ${floatPct}% 且 现价 ${price} 较近10日高点 ${hiRef} 回撤 ${drawdown}% ≥ ${urgent ? DD_URGENT : DD_WARN}%` +
-          (urgent ? '；≥5% 每30分钟提醒一次' : '；3%~5% 只提醒一次，回到3%以内不再打扰')
+        type:'历史高点回落观察',urgent:false,quiet:true,canNotify:false,blocksAdding:true,color:'info',
+        basis:'last-10-bars-not-confirmed-holding-period',
+        text:`现价 ${price} 较近10根K线高点 ${hiRef} 回落 ${drawdown}%，保留为形态风险，暂停据此增加仓位。`,
+        why:'历史高点可能发生在真实建仓之前，不能推断本期持仓利润回撤；本期利润保护仅由确认成交持仓监测维护'
       });
     }
-    // ③-2 越过止盈线（还没回撤）：推一次让你知道「该动了」，不再是长期静音
-    //      只提醒一次：卖掉一半或删除持仓后重新买入会重新提醒，不会一直催
-    else if (floatPct > take) {
+    // Preserve the user's fixed threshold as a declared-cost estimate. The
+    // historical-shape observation above cannot replace or rearm this rule.
+    if (floatPct > take) {
       acts.push({
         type: '止盈', urgent: true, once: true, color: 'good',
-        text: `浮盈 ${floatPct}% 越过 ${take}% 止盈线，建议分批止盈（先卖一半锁定利润，剩余看5日线）`,
-        why: `触发条件：浮动盈利 ${floatPct}% ＞ 止盈线 ${take}%（当前 +${profitAmt} 元）。到线只提醒一次；之后若从高点回撤 ≥3% 会再提醒，≥5% 每30分钟催一次`
+        text:`按申报成本估算的价格涨幅 ${floatPct}% 越过已配置的 ${take}% 止盈提示线；请核对真实成交、费用和可卖数量后评估。`,
+        why:`申报浮动盈利估算 ${floatPct}% ＞ 止盈线 ${take}%（估算 +${profitAmt} 元）；申报参考成本 ${cost}，现价 ${price}。到线只提醒一次，不代表已确认收益或已经卖出`
       });
     }
     // ④ 加仓：盈利中 + 站上5日线 + 当日温和上涨 + 资金净流入 + 总仓位未超限
@@ -728,7 +753,7 @@ module.exports = function createHoldings(dep) {
       if (!quality.canNotify || !number(snap?.pct)) reasons.push('原量价或时点未核实');
       if (!funds.analysisEligible || !(funds.analysisValue > 0)) reasons.push('当前资金流入证据未核实');
       if (news.evidenceStatus !== 'available' || badNews) reasons.push('新闻风险尚未排除');
-      if (acts.some(a => ['止损','减仓','清仓','止盈','回撤止盈','回撤提醒','风险'].includes(a.type)))
+      if (acts.some(a => a.blocksAdding===true || ['止损','减仓','清仓','止盈','风险'].includes(a.type)))
         reasons.push('已有退出或风险提示');
       if (!validBudget || !number(maxAddPct)) reasons.push('申报资金或组合仓位证据不足');
       else if (Math.floor(maxAddPct * 100) <= 0) reasons.push('已达总仓位上限或剩余额度不足');
@@ -836,13 +861,15 @@ module.exports = function createHoldings(dep) {
 
     // 等级只由"风控类"建议决定：止盈/持有/加仓这类中性提示不再把整仓标成「需关注」，
     // 否则一张赚钱的票会一直挂着一个提醒状态，等于变相的持续打扰。
-    // 注意：止盈虽然会推送一次手机（once），但它属中性，不把卡片标黄——
-    //      真正标黄的是「回撤提醒 / 回撤止盈」，那是利润在实打实缩水。
+    // Historical-shape warnings remain inspectable but cannot claim a loss of
+    // the user's actual holding profit or create a second protection engine.
     const NEUTRAL = new Set(['止盈', '持有', '加仓', '已锁仓', '锁仓提示', '利好在案', '新闻待核实', '持有观察', '停牌中', '复牌待办']);
     const level = acts.some(a => a.color === 'danger') ? 'danger'
       : acts.some(a => a.urgent && !NEUTRAL.has(a.type)) ? 'warn'
         : acts.some(a => !NEUTRAL.has(a.type)) ? 'info' : 'ok';
-    return { level, acts, floatPct, profitAmt, ma5, aboveMa5, mainIn, mainPct, badNews, isLimitUp, locked: !!it.locked, tags: it.tags || [], drawdown, hiRef, goodNews, goodNote: goodNote || '', newsStatus:news.evidenceStatus, suspended: false };
+    return finish({ level, acts, floatPct, profitAmt, ma5, aboveMa5, mainIn, mainPct, badNews, isLimitUp, locked: !!it.locked, tags: it.tags || [],
+      drawdown,hiRef,historicalDrawdownPct:drawdown,historicalHigh:hiRef,drawdownBasis:'historical-last-10-bars',holdingDrawdownPct:null,
+      goodNews, goodNote: goodNote || '', newsStatus:news.evidenceStatus, suspended: false });
   }
 
   // ---------- 汇总计算（20秒结果缓存：面板5秒轮询不会打爆行情接口） ----------
@@ -886,8 +913,9 @@ module.exports = function createHoldings(dep) {
     const items = HOLD.items || [];
     if (!items.length) {
       const empty = {
+        ...DECLARED_RECORD,
         items: [], level: 'empty', time: new Date().toLocaleTimeString('zh-CN'), allTags: [],
-        summary: { market: 0, cost: 0, profit: 0, floatPct: 0, dayPnl: 0, capital: HOLD.capital || 0, positionPct: 0, count: 0 },
+        summary: { ...DECLARED_RECORD, market: 0, cost: 0, profit: 0, floatPct: 0, dayPnl: 0, capital: HOLD.capital || 0, positionPct: 0, count: 0 },
         cfg: { stopPct: HOLD.stopPct, reducePct: HOLD.reducePct, takePct: HOLD.takePct, maxPosPct: HOLD.maxPosPct }
       };
       if (gen == null || gen === _gen) _cache = { t: Date.now(), data: empty };
@@ -903,6 +931,7 @@ module.exports = function createHoldings(dep) {
     const rowMap = new Map();
     for (const h of items) rowMap.set(h.code, await klineOf(h.code));
     const currentNews = readNewsContext();
+    const confirmedContext=readConfirmedPositionContext();
     // Recheck the complete set after asynchronous K-line reads. Missing/stale
     // marks must not silently reduce the portfolio valuation for add advice.
     const observedAt = _nowDate().getTime();
@@ -921,14 +950,14 @@ module.exports = function createHoldings(dep) {
       const snap = q.get(h.code) || {};
       const quoteQuality=quoteUseEligibility(snap,observedAt);
       const rows = rowMap.get(h.code) || [];
-      const v = verdict(h.code, snap, rows, { positionPct:rawPositionPct, observedAt, newsContext:currentNews });
+      const v = verdict(h.code, snap, rows, { positionPct:rawPositionPct, observedAt, newsContext:currentNews,confirmedPositionContext:confirmedContext });
       const researchRisk=holdingEvidence({code:h.code,bars:rows,quote:snap,
         announcements:[...currentNews.badAll,...currentNews.goodAll],
         now:observedAt});
       const patternAct=asHoldingsAct(researchRisk,{locked:!!h.locked});
       // Unlike the established price-based rules, invalid/stale pattern signals
       // remain visible ONLY, never enter the notification stream.
-      const observedActs=patternAct?[...v.acts,patternAct]:v.acts;
+      const observedActs=patternAct?[...v.acts,declaredAct(patternAct)]:v.acts;
       const acts=quoteQuality.canNotify?observedActs.map(a=>({...a,canNotify:a.canNotify!==false})):[{
         type:'观察',urgent:false,quiet:true,canNotify:false,color:'info',
         text:'行情来源或原始时点证据不足，暂不给出交易动作',
@@ -952,6 +981,7 @@ module.exports = function createHoldings(dep) {
       // 浮动盈亏：缺行情或缺成本时不做"假装计算"（原来会拿 price=0 算出巨额假亏损、显示 null%）
       const okP = price > 0 && cost > 0;
       return {
+        ...DECLARED_RECORD,...notificationContext(h.code,confirmedContext),
         code: h.code, name: nm || snap.name || '',
         cost, shares, note: h.note || '', tags: h.tags || [], locked: !!h.locked, muted: !!h.mute,
         price, pct: num(snap.pct), proxy: !!snap.proxy,quoteQuality,fundsQuality:fundsObservationView(snap,observedAt),
@@ -965,8 +995,10 @@ module.exports = function createHoldings(dep) {
         mainIn:typeof snap.mainInflow==='number'&&Number.isFinite(snap.mainInflow)?Math.round(snap.mainInflow):null,
         mainPct:typeof snap.mainPct==='number'&&Number.isFinite(snap.mainPct)?snap.mainPct:null,
         badNews: v.badNews, isLimitUp: v.isLimitUp,
-        // 回撤：现价距近10日高点的回落幅度，止盈提醒的触发依据（3%提醒一次 / ≥5%每30分钟）
-        drawdown: v.drawdown, hiRef: v.hiRef,
+        // Compatibility aliases stay historical-only; no actual-period peak
+        // or profit drawdown can be derived from this aggregate manual book.
+        drawdown:v.drawdown,hiRef:v.hiRef,historicalDrawdownPct:v.historicalDrawdownPct??null,
+        historicalHigh:v.historicalHigh??null,drawdownBasis:'historical-last-10-bars',holdingDrawdownPct:null,
         // 新闻为当前有效版本的待核实线索；停牌来自原报价状态。
         goodNews: !!v.goodNews, goodNote: v.goodNote || '', newsStatus:v.newsStatus, suspended: !!v.suspended,
         level:quoteQuality.canNotify?v.level:'info', researchRisk, acts
@@ -978,8 +1010,10 @@ module.exports = function createHoldings(dep) {
     summary.capital = HOLD.capital || 0;
     summary.positionPct = positionPct;
     summary.count = list.length;
+    Object.assign(summary,DECLARED_RECORD);
     const level = list.some(x => x.level === 'danger') ? 'danger' : list.some(x => x.level === 'warn') ? 'warn' : 'ok';
     const ret = {
+      ...DECLARED_RECORD,
       items: list, summary, level, time: new Date().toLocaleTimeString('zh-CN'),
       // 标签总表：面板据此渲染筛选 chip（预设标签在前，自定义标签追加在后）
       allTags: (() => {
@@ -1020,13 +1054,13 @@ module.exports = function createHoldings(dep) {
   function amtLine(x) {
     const p = [];
     if (num(x.price) > 0) p.push(`现价 ${num(x.price)}`);
-    if (num(x.cost) > 0) p.push(`成本 ${num(x.cost)}`);
-    if (num(x.shares) > 0) p.push(`${num(x.shares)} 股`);
-    if (num(x.market) > 0) p.push(`市值 ${num(x.market)} 元`);
-    if (num(x.cost) > 0 && num(x.shares) > 0) p.push(`投入 ${num(x.costAmt)} 元`);
-    if (num(x.cost) > 0 && num(x.price) > 0) p.push(x.profitAmt >= 0 ? `浮盈 +${x.profitAmt} 元` : `浮亏 ${x.profitAmt} 元`);
+    if (num(x.cost) > 0) p.push(`申报成本 ${num(x.cost)}`);
+    if (num(x.shares) > 0) p.push(`申报 ${num(x.shares)} 股`);
+    if (num(x.market) > 0) p.push(`估算市值 ${num(x.market)} 元`);
+    if (num(x.cost) > 0 && num(x.shares) > 0) p.push(`申报投入 ${num(x.costAmt)} 元`);
+    if (num(x.cost) > 0 && num(x.price) > 0) p.push(x.profitAmt >= 0 ? `估算浮盈 +${x.profitAmt} 元` : `估算浮亏 ${x.profitAmt} 元`);
     if (x.floatPct != null && isFinite(x.floatPct)) p.push(`${x.floatPct > 0 ? '+' : ''}${x.floatPct}%`);
-    if (num(x.dayPnl) !== 0) p.push(x.dayPnl > 0 ? `当日 +${x.dayPnl} 元` : `当日 ${x.dayPnl} 元`);
+    if (num(x.dayPnl) !== 0) p.push(x.dayPnl > 0 ? `当日估算 +${x.dayPnl} 元` : `当日估算 ${x.dayPnl} 元`);
     return p.length ? `  💰 ${p.join(' · ')}` : '';
   }
   // ⚠️ 脱敏只跟"发到哪里"走：配了私密机器人 → 写全；没配（仍发群里）→ 照旧用 stripAmt 抹掉。
@@ -1036,7 +1070,7 @@ module.exports = function createHoldings(dep) {
     const t = priv ? String(a.text || '') : stripAmt(a.text);
     const w = priv ? String(a.why || '') : stripAmt(a.why);
     const amt = priv ? amtLine(x) : '';
-    return `▪ ${x.name}(${x.code}) ${RISK_TAG(a.type)}｜风险等级 ${lvlName(x.level)}\n` +
+    return `▪ ${x.name}(${x.code}) ${RISK_TAG(a.type)}｜风险等级 ${lvlName(x.level)}｜申报估算（未经逐笔成交确认）\n` +
       `  【${a.type}】${t}\n` +
       `  依据：${w}` + (amt ? '\n' + amt : '');
   };
@@ -1055,6 +1089,8 @@ module.exports = function createHoldings(dep) {
     busy = true;
     try {
       const r = await compute(true);
+      const confirmedContext=readConfirmedPositionContext();
+      const suppressed=x=>x.legacyNotificationSuppressed||notificationContext(x.code,confirmedContext).legacyNotificationSuppressed;
       const now = Date.now();
       const fired = [];
       // 「只提醒一次」的类型：条件消失（回到阈值内）就清除标记，下次再触发可以再提醒
@@ -1064,11 +1100,12 @@ module.exports = function createHoldings(dep) {
       const weekend = (_wd === 0 || _wd === 6);
       const weekendSkip = t => weekend && (t === '止盈' || t === '回撤提醒' || t === '回撤止盈');
       const curOnce = new Set();
-      for (const x of r.items) { if (x.muted) continue; for (const a of (x.acts || [])) if (a.once && !weekendSkip(a.type)) curOnce.add(a.type + ':' + x.code); }
+      for (const x of r.items) { if (x.muted||suppressed(x)) continue; for (const a of (x.acts || [])) if (a.once && !weekendSkip(a.type)) curOnce.add(a.type + ':' + x.code); }
+      const previousPushed = new Map(pushed), previousOnce = new Set(oncePushed);
       let _stateDirty = false;
       for (const k of [...oncePushed]) if (!curOnce.has(k)) { oncePushed.delete(k); _stateDirty = true; }
       for (const x of r.items) {
-        if (x.muted) continue;   // 🔇 暂停推送：面板照常显示，但不打扰手机
+        if (x.muted||suppressed(x)) continue;   // Keep facts; the confirmed-position monitor owns its external alerts.
         for (const a of (x.acts || [])) {
           if (weekendSkip(a.type)) continue;   // 周末不提醒止盈/回撤
           if (!pushable(a)) continue;          // quiet=只面板；加仓靠 once 走一次性提醒
@@ -1085,10 +1122,17 @@ module.exports = function createHoldings(dep) {
       }
       // 无论是否推送都实时刷新面板（手机端能实时看到估值与建议变动）
       sseSendEdit('holding', {
+        ...DECLARED_RECORD,
         time: r.time, level: r.level,
         items: r.items.map(i => ({ code: i.code, name: i.name, level: i.level, acts: (i.acts || []).map(a => a.type) }))
       });
-      if (_stateDirty) savePushState();   // la 轮：去重标记变了就落盘（跨重启有效）
+      if (_stateDirty && !savePushState()) {
+        // No dispatch occurred. Restore the original in-memory dedupe view so
+        // a storage recovery can retry this event instead of suppressing it.
+        pushed.clear(); for (const [key, value] of previousPushed) pushed.set(key, value);
+        oncePushed.clear(); for (const key of previousOnce) oncePushed.add(key);
+        return {ok:false, reason:'holding-notice-state-save-failed', fired:0};
+      }
       if (!fired.length) return;
       // la 轮：盘外不自动打扰 —— A 股价格只在数据窗口（9:15–15:40）内变动，凌晨/深夜的
       // 「风控警报」用的是上一收盘价，零增量信息、纯属重复轰炸（用户"两天弹了将近20次"）。
@@ -1098,9 +1142,9 @@ module.exports = function createHoldings(dep) {
       if (!_inDataWindow()) return;
       const hasAddReduce = fired.some(f => f.a.type === '加仓');
       const head = fired.some(f => f.a.type === '止损' || f.a.type === '减仓' || f.a.type === '清仓' || f.a.type === '回撤止盈')
-        ? '═══ 🚨 持仓风控警报 · 建议立即处理 ═══'
-        : hasAddReduce ? '═══ ⚖️ 加减仓风险提醒 ═══'
-          : '═══ 📦 持仓盯盘提醒 ═══';
+        ? '═══ 🚨 持仓风控警报 · 申报估算 ═══'
+        : hasAddReduce ? '═══ ⚖️ 加减仓风险提醒 · 申报估算 ═══'
+          : '═══ 📦 持仓盯盘提醒 · 申报估算 ═══';
       pushAll(head + '\n' + fired.map(riskLine).join('\n') + pushTail(), false, { private: true });
     } catch (e) { console.error('[holdings]', e && e.message); }
     finally { busy = false; }
@@ -1109,10 +1153,11 @@ module.exports = function createHoldings(dep) {
   // 手动点「立即盯一次」时可复用：忽略30分钟去重，只看当下有没有该处理的
   async function checkNow() {
     const r = await compute(true);
-    sseSendEdit('holding', { time: r.time, level: r.level, items: r.items.map(i => ({ code: i.code, name: i.name, level: i.level, acts: (i.acts || []).map(a => a.type) })) });
+    const confirmedContext=readConfirmedPositionContext();
+    sseSendEdit('holding', { ...DECLARED_RECORD,time: r.time, level: r.level, items: r.items.map(i => ({ code: i.code, name: i.name, level: i.level, acts: (i.acts || []).map(a => a.type) })) });
     const urgent = [];
     // 手动巡检同样只报 urgent 动作（面板提示类的 quiet 不占手机消息额度）；静音的票跳过
-    for (const x of r.items) { if (x.muted) continue; for (const a of (x.acts || [])) if (pushable(a)) urgent.push({ x, a }); }
+    for (const x of r.items) { if (x.muted||x.legacyNotificationSuppressed||notificationContext(x.code,confirmedContext).legacyNotificationSuppressed) continue; for (const a of (x.acts || [])) if (pushable(a)) urgent.push({ x, a }); }
     const hasAddReduce = urgent.some(u => u.a.type === '加仓');
     if (urgent.length) {
       // 是否带金额由私密通道决定（_priv 里判），此处不再写死"一律脱敏"

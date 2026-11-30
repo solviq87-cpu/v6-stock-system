@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "mode": "unaltered-specialty-test-log-archives",
+  "baseline": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+  "archives": [
+    {
+      "file": "before.zip",
+      "bytes": 10500,
+      "sha256": "db52e008a6faab4c2c9d5b51edebed304db75a5aab7337bce2c6ac8090da204e",
+      "entries": [
+        {
+          "path": "cutoff-before.tap",
+          "bytes": 3494,
+          "sha256": "1640d4aec4f7db91d7abfc853397a5bdbf8b7a50d7657af51c89a2bbea2602dc",
+          "summary": {
+            "tests": 6,
+            "pass": 2,
+            "fail": 4,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "path": "context-before.tap",
+          "bytes": 4676,
+          "sha256": "e90a34f4cf65834dea9ff38b1e882d5dfc1bf977f2935bcab60132e51f50ac80",
+          "summary": {
+            "tests": 5,
+            "pass": 0,
+            "fail": 5,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "path": "identity-before.tap",
+          "bytes": 2946,
+          "sha256": "c82ec23e2c7e24172e887e1c5950666bfcf5c16c0b30e06090cda77fcc9bf11d",
+          "summary": {
+            "tests": 3,
+            "pass": 0,
+            "fail": 3,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "path": "event-cutoff-before.tap",
+          "bytes": 1801,
+          "sha256": "d519cc83bd67bab145f2b663b23a1f9cf28dc1eadf3e09a029afa9ce375c414c",
+          "summary": {
+            "tests": 5,
+            "pass": 4,
+            "fail": 1,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "path": "intermediate/context-module-not-yet-created.tap",
+          "bytes": 4307,
+          "sha256": "187a2218393e9ac01dfead7ce6a6f295a02fb570ab7d69291d40ef632bae2f68",
+          "summary": {
+            "tests": 13,
+            "pass": 11,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "path": "cross-review/fair-evaluation-before.tap",
+          "bytes": 4575,
+          "sha256": "7061ec789ce12357771a3432d1f5a4663e70d33290b006b8b69d189023aa428a",
+          "summary": {
+            "tests": 3,
+            "pass": 0,
+            "fail": 3,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "path": "cross-review/fair-evaluation-expanded-before.tap",
+          "bytes": 4783,
+          "sha256": "4dac43819ccda4d592f6ba2a6352b67196641ac5f73b539b3290b781595b310c",
+          "summary": {
+            "tests": 5,
+            "pass": 3,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "path": "cross-review/lifecycle-evaluation-before.tap",
+          "bytes": 16819,
+          "sha256": "b2f26ac334cb78c89a5e2a1a2444b6a6988ab3ef95349e9eaad8e5b27a887075",
+          "summary": {
+            "tests": 3,
+            "pass": 0,
+            "fail": 3,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      ]
+    },
+    {
+      "file": "after.zip",
+      "bytes": 23770,
+      "sha256": "535c93b6185cef29bd36ca9b33cd2a26e6f60b36d902a678ba21fedd374b2f6d",
+      "entries": [
+        {
+          "path": "cutoff-after.tap",
+          "bytes": 5074,
+          "sha256": "a141bccc62b26118f29e18bd5b9979c992f41e340c7f21468faf0187f99f4bb6",
+          "summary": {
+            "tests": 45,
+            "pass": 45,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "path": "final-specialty-after-cross-review.tap",
+          "bytes": 14181,
+          "sha256": "33a63a02a5c5fcf3f60bff5c6b550473deafaedcd799f2b8efa482c33103c7d2",
+          "summary": {
+            "tests": 126,
+            "pass": 126,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "path": "final-boundaries.tap",
+          "bytes": 3309,
+          "sha256": "c8210b606ca8e4a25ba62fac4402896b7010e6d93fa3fae2d4d088102b633d8b",
+          "summary": {
+            "tests": 27,
+            "pass": 27,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "path": "cross-review-fix.tap",
+          "bytes": 1919,
+          "sha256": "c21e14d3e7382b8001d2e7e815afc6cfede7bf6c29e243c6fee35ba1f54b4b52",
+          "summary": {
+            "tests": 15,
+            "pass": 15,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "path": "declaration-fix.tap",
+          "bytes": 3994,
+          "sha256": "7362ec6c6d1595a33106b0d4cc754d5364c9dcfa570e471106e212050aea9591",
+          "summary": {
+            "tests": 35,
+            "pass": 35,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "path": "strategy-metadata-after.tap",
+          "bytes": 1320,
+          "sha256": "c3a85ddc33f1f4e53542dadded1be0bb3bbc32f8f9af6f6e66a2f4d8e3331e53",
+          "summary": {
+            "tests": 10,
+            "pass": 10,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "path": "independent-counterexamples-after.tap",
+          "bytes": 2923,
+          "sha256": "68bd33cadc21772354c5cc86174f663877f06de961195e4089b5992d32493f1d",
+          "summary": {
+            "tests": 5,
+            "pass": 5,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "path": "cross-review/lifecycle-evaluation-after.tap",
+          "bytes": 594,
+          "sha256": "a76a71c6be862145b8667b1e689724568d739b4862354e1ac7fcbd8a855c8e9c",
+          "summary": {
+            "tests": 3,
+            "pass": 3,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "path": "cross-review/lifecycle-evaluation-regression.tap",
+          "bytes": 3805,
+          "sha256": "9a1ef9649a540d51ab21fc41732a6b19fb16846928735a1e948a55b0411d78ec",
+          "summary": {
+            "tests": 38,
+            "pass": 38,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "path": "cross-review/fair-evaluation-after.tap",
+          "bytes": 28155,
+          "sha256": "117db8859ab7e68a51d807e3899f19b5498bf6e9e9070852270e059d66383514",
+          "summary": {
+            "tests": 103,
+            "pass": 103,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,458 @@
+{
+  "schemaVersion": 1,
+  "baselineCommit": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+  "branch": "work/fayo-intelligence-quality-20261130",
+  "scope": "evaluation logic and read-only consumer evidence; not investment-effect certification",
+  "independentMaturedMarketSamples": 0,
+  "economicEffect": "unknown",
+  "probabilityCalibration": "not-certified",
+  "testRuns": {
+    "evaluationFinal": {
+      "passed": 263,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "independentEvaluationReview": {
+      "passed": 38,
+      "failed": 0,
+      "counterexampleGroups": 3,
+      "counterexampleGroupsPassed": 3
+    },
+    "candidateLifecycleCrossReview": {
+      "passed": 103,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "liveEndpointCrossReview": {
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    }
+  },
+  "syntheticComparisonScenarios": 11,
+  "logs": [
+    {
+      "originalName": "evaluation/scorecard-before.tap",
+      "path": "logs/scorecard-before.tap.gz",
+      "uncompressedSha256": "fc9de0edbe31fddd89a684ad857e8cd115bd37700c200ee7f2480e1519976079",
+      "uncompressedBytes": 7354,
+      "sha256": "55ad5b42e441841d1f4ca36c7edda0d6e13a0ed1bcdd92a3f2db961f140313fc",
+      "bytes": 1232
+    },
+    {
+      "originalName": "evaluation/scorecard-after-first.tap",
+      "path": "logs/scorecard-after-first.tap.gz",
+      "uncompressedSha256": "4a22e27320aeb80797b002539fb74af268efeb85d527183dd3c40756fa028081",
+      "uncompressedBytes": 11696,
+      "sha256": "64ff30f0de6a18f54164e60ca2cdf641483b0adcf264f8dc901e62d4c796a3cb",
+      "bytes": 2404
+    },
+    {
+      "originalName": "evaluation/protocol-second-round.tap",
+      "path": "logs/protocol-second-round.tap.gz",
+      "uncompressedSha256": "f76272a9cbafc3f09411dbfb64478c1ba08b0db39239d87945b60ab96d350b6d",
+      "uncompressedBytes": 16919,
+      "sha256": "b712f941eb5fc1c2dde5840bc67160e85c20a869c4fb46a958c742a29082c2e2",
+      "bytes": 3323
+    },
+    {
+      "originalName": "evaluation/evaluation-consumers-cross-review-fixed.tap",
+      "path": "logs/evaluation-consumers-cross-review-fixed.tap.gz",
+      "uncompressedSha256": "b9f40e8b6e8c62c170bbda91650d58b3320f6db02e58c030e46305c6ea21ae03",
+      "uncompressedBytes": 60421,
+      "sha256": "50725002ac0bfe8c61a20b51cb20058baa1f6675ab604b0b400706d59fbb34ee",
+      "bytes": 11687
+    },
+    {
+      "originalName": "cross-review/lifecycle-evaluation-before.tap",
+      "path": "logs/lifecycle-evaluation-before.tap.gz",
+      "uncompressedSha256": "b2f26ac334cb78c89a5e2a1a2444b6a6988ab3ef95349e9eaad8e5b27a887075",
+      "uncompressedBytes": 16819,
+      "sha256": "bbd75628f655cc1cdfe543351e2434a851e246c73482f27008621ab4832486d6",
+      "bytes": 1777
+    },
+    {
+      "originalName": "cross-review/lifecycle-evaluation-after.tap",
+      "path": "logs/lifecycle-evaluation-after.tap.gz",
+      "uncompressedSha256": "a76a71c6be862145b8667b1e689724568d739b4862354e1ac7fcbd8a855c8e9c",
+      "uncompressedBytes": 594,
+      "sha256": "19ee4a3ae1caa3fe6a44a85aae4c2d1d7202ccdda9821e73b986e667fea23f5d",
+      "bytes": 363
+    },
+    {
+      "originalName": "cross-review/lifecycle-evaluation-regression.tap",
+      "path": "logs/lifecycle-evaluation-regression.tap.gz",
+      "uncompressedSha256": "9a1ef9649a540d51ab21fc41732a6b19fb16846928735a1e948a55b0411d78ec",
+      "uncompressedBytes": 3805,
+      "sha256": "85d3d9191f746e1fef8ce561ce19fe6ee1c6fc1425e0b83ab4cb85494db2923e",
+      "bytes": 1602
+    },
+    {
+      "originalName": "cross-review/fair-evaluation-before.tap",
+      "path": "logs/fair-evaluation-before.tap.gz",
+      "uncompressedSha256": "7061ec789ce12357771a3432d1f5a4663e70d33290b006b8b69d189023aa428a",
+      "uncompressedBytes": 4575,
+      "sha256": "4835becf0e1c069652633b855e6faf15aec74ba6844d13e3c774b38b56f5c81b",
+      "bytes": 1321
+    },
+    {
+      "originalName": "cross-review/fair-evaluation-after.tap",
+      "path": "logs/fair-evaluation-after.tap.gz",
+      "uncompressedSha256": "117db8859ab7e68a51d807e3899f19b5498bf6e9e9070852270e059d66383514",
+      "uncompressedBytes": 28155,
+      "sha256": "2ed0888a1ea9fe1e886a07e0347259a4464c1f81475b1b6d3f1b5236b9c0f0c4",
+      "bytes": 6350
+    },
+    {
+      "originalName": "cross-review/live-candidate-endpoint-freeze.tap",
+      "path": "logs/live-candidate-endpoint-freeze.tap.gz",
+      "uncompressedSha256": "eb6c6d1c1dbe932fc5404477370afc9b57ea0ce57dffe09a45e7e19100a753ad",
+      "uncompressedBytes": 5146,
+      "sha256": "6ea3526bb5caafed94919e37bd0ca2e36b42ff6ab533597ecfba5cb1cb736ff9",
+      "bytes": 1208
+    }
+  ],
+  "hashSummariesOnly": [
+    {
+      "originalName": "evaluation/evaluation-consumers-second-review.tap",
+      "sha256": "697c8e843141fe427c2accacc6297d94e5586b42dfec523ec696933e65df86ad",
+      "bytes": 59839,
+      "storage": "hash-summary-only; superseded or fixture-debug log not duplicated"
+    },
+    {
+      "originalName": "evaluation/protocol-after.tap",
+      "sha256": "74a4f02a4ba266c56340fb4b31807363e5f3afae89b38cfd83c8532ba41b6a79",
+      "bytes": 15391,
+      "storage": "hash-summary-only; superseded or fixture-debug log not duplicated"
+    },
+    {
+      "originalName": "cross-review/fair-evaluation-expanded-before.tap",
+      "sha256": "4dac43819ccda4d592f6ba2a6352b67196641ac5f73b539b3290b781595b310c",
+      "bytes": 4783,
+      "storage": "hash-summary-only; superseded or fixture-debug log not duplicated"
+    },
+    {
+      "originalName": "cross-review/live-candidate-endpoint-freeze-fixture-debug.tap",
+      "sha256": "e70be22ff5ed8909290118ea4f919e464eef1a890cf51ee0716ba4182c77c57d",
+      "bytes": 4287,
+      "storage": "hash-summary-only; superseded or fixture-debug log not duplicated"
+    }
+  ],
+  "originalEvaluationReceipt": {
+    "baseCommit": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+    "evaluationTests": {
+      "passed": 263,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "crossReviewTests": {
+      "passed": 103,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "syntheticComparisonScenarios": 11,
+    "economicEffect": "unknown",
+    "independentMaturedMarketSamples": 0,
+    "files": [
+      {
+        "path": "v6-intelligence/V6_BO/src/core/research-evaluation-protocol.js",
+        "sha256": "791aa9f8d371df3adc4ae508ce5f8d388b6fd764a6ac40a582baa9a8565a1240",
+        "bytes": 4524
+      },
+      {
+        "path": "v6-intelligence/V6_BO/src/core/research-workspace-analytics.js",
+        "sha256": "87ad344af8a0ac3ec6098cd2cbbbaf801ba2cf8779d6b65377f60965f6217fce",
+        "bytes": 28706
+      },
+      {
+        "path": "v6-intelligence/V6_BO/src/core/research-review-metrics.js",
+        "sha256": "3ed7772c763495c2bd7cd1a0745dba9a734723de62a93ee367850acffa3b01ab",
+        "bytes": 7035
+      },
+      {
+        "path": "v6-intelligence/V6_BO/tests/research-evaluation-protocol.test.js",
+        "sha256": "db5365324f6f0450639c784c7a25fc0ac170ef619febd2a096121aa942f61d1d",
+        "bytes": 9237
+      },
+      {
+        "path": "v6-intelligence/V6_BO/tests/research-scorecard-evaluation-causality.test.js",
+        "sha256": "fd7e2e892fa25b93a5019dc26bfa5fa8da0c09f65c2816bf3948383c50bb97ab",
+        "bytes": 7083
+      },
+      {
+        "path": "v6-intelligence/V6_BO/tests/research-review-metrics.test.js",
+        "sha256": "bb4e7bc22e47cdf55bbb682986a6683500a2edcbea7d02e483f41c85add5e0ce",
+        "bytes": 5273
+      },
+      {
+        "path": "evidence/evaluation/same-conditions-comparison.json",
+        "sha256": "0faacc42365386d0d4bf9c1e6807ba1f4b9c693e4afe0df747eed3a994100564",
+        "bytes": 17250
+      },
+      {
+        "path": "evidence/evaluation/evaluation-consumers-cross-review-fixed.tap",
+        "sha256": "b9f40e8b6e8c62c170bbda91650d58b3320f6db02e58c030e46305c6ea21ae03",
+        "bytes": 60421
+      },
+      {
+        "path": "evidence/cross-review/fair-evaluation-after.tap",
+        "sha256": "117db8859ab7e68a51d807e3899f19b5498bf6e9e9070852270e059d66383514",
+        "bytes": 28155
+      },
+      {
+        "path": "evidence/cross-review/valid-market-compatibility.json",
+        "sha256": "8d76d56849c380b5f492d32b75a285258274f19de22102263be471680074f62a",
+        "bytes": 578
+      }
+    ],
+    "independentEvaluationReview": {
+      "tests": 38,
+      "passed": 38,
+      "counterexampleGroups": 3,
+      "counterexampleGroupsPassed": 3,
+      "log": "evidence/cross-review/lifecycle-evaluation-after.tap"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "EVALUATION_HANDOFF.md",
+      "bytes": 11611,
+      "sha256": "ba59ae1c9e2f835c10e6d468b507ca823d9b9276aa22c2edf4ba45c09454597a"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5501,
+      "sha256": "cbd8b40636b6114236f33846a5f1faa55c95261c9b04a5a5a44dde50622fabaf"
+    },
+    {
+      "path": "comparison-evidence.cjs",
+      "bytes": 10409,
+      "sha256": "59e2d5e9091f0d6a45e1d7d85b4f95d0f3baf2876e9b0d1127e79c6ac6fb1b6d"
+    },
+    {
+      "path": "cross-review/FAIR_EVALUATION_REVIEW.md",
+      "bytes": 4046,
+      "sha256": "42d664e12dbc7de3f480cff5d96d7e562a7579a926351a89ada468af54616a09"
+    },
+    {
+      "path": "cross-review/LIVE_CANDIDATE_ENDPOINT_REVIEW.md",
+      "bytes": 3113,
+      "sha256": "8fd942c43c74b22d70b8ff363d067c61e1c7558022ef711f1bf7a6758905813c"
+    },
+    {
+      "path": "cross-review/fair-evaluation-cross-check.test.cjs",
+      "bytes": 5995,
+      "sha256": "cfbc046706a3cdb9340b517e20e2af4be5df7d1c78236b3a9eaea3c65b9be482"
+    },
+    {
+      "path": "cross-review/live-candidate-endpoint-freeze.test.cjs",
+      "bytes": 8547,
+      "sha256": "63494788cda7e8013a16d92d3233aac2d728e615c0d0edf571d8aeefbdcb9fb1"
+    },
+    {
+      "path": "cross-review/live-candidate-endpoint-review.json",
+      "bytes": 2774,
+      "sha256": "3aaa34bfe8558898ce312aeb19975c1910999cfc9c7524b540a594b7abbd2367"
+    },
+    {
+      "path": "cross-review/valid-market-compatibility.cjs",
+      "bytes": 1658,
+      "sha256": "44cc5033f2d73801668066ff578819e056f91a09e50b77fe33497bb08fd2ce2b"
+    },
+    {
+      "path": "cross-review/valid-market-compatibility.json",
+      "bytes": 578,
+      "sha256": "8d76d56849c380b5f492d32b75a285258274f19de22102263be471680074f62a"
+    },
+    {
+      "path": "logs/evaluation-consumers-cross-review-fixed.tap.gz",
+      "bytes": 11687,
+      "sha256": "50725002ac0bfe8c61a20b51cb20058baa1f6675ab604b0b400706d59fbb34ee"
+    },
+    {
+      "path": "logs/fair-evaluation-after.tap.gz",
+      "bytes": 6350,
+      "sha256": "2ed0888a1ea9fe1e886a07e0347259a4464c1f81475b1b6d3f1b5236b9c0f0c4"
+    },
+    {
+      "path": "logs/fair-evaluation-before.tap.gz",
+      "bytes": 1321,
+      "sha256": "4835becf0e1c069652633b855e6faf15aec74ba6844d13e3c774b38b56f5c81b"
+    },
+    {
+      "path": "logs/lifecycle-evaluation-after.tap.gz",
+      "bytes": 363,
+      "sha256": "19ee4a3ae1caa3fe6a44a85aae4c2d1d7202ccdda9821e73b986e667fea23f5d"
+    },
+    {
+      "path": "logs/lifecycle-evaluation-before.tap.gz",
+      "bytes": 1777,
+      "sha256": "bbd75628f655cc1cdfe543351e2434a851e246c73482f27008621ab4832486d6"
+    },
+    {
+      "path": "logs/lifecycle-evaluation-regression.tap.gz",
+      "bytes": 1602,
+      "sha256": "85d3d9191f746e1fef8ce561ce19fe6ee1c6fc1425e0b83ab4cb85494db2923e"
+    },
+    {
+      "path": "logs/live-candidate-endpoint-freeze.tap.gz",
+      "bytes": 1208,
+      "sha256": "6ea3526bb5caafed94919e37bd0ca2e36b42ff6ab533597ecfba5cb1cb736ff9"
+    },
+    {
+      "path": "logs/protocol-second-round.tap.gz",
+      "bytes": 3323,
+      "sha256": "b712f941eb5fc1c2dde5840bc67160e85c20a869c4fb46a958c742a29082c2e2"
+    },
+    {
+      "path": "logs/scorecard-after-first.tap.gz",
+      "bytes": 2404,
+      "sha256": "64ff30f0de6a18f54164e60ca2cdf641483b0adcf264f8dc901e62d4c796a3cb"
+    },
+    {
+      "path": "logs/scorecard-before.tap.gz",
+      "bytes": 1232,
+      "sha256": "55ad5b42e441841d1f4ca36c7edda0d6e13a0ed1bcdd92a3f2db961f140313fc"
+    },
+    {
+      "path": "packaging-endpoint-replay.json",
+      "bytes": 599,
+      "sha256": "470546235e10571acec7bce9c386c741965dea018ee79759532536ea71c46f99"
+    },
+    {
+      "path": "packaging-reproduction.json",
+      "bytes": 1854,
+      "sha256": "ca5b736d14fac2ecec605f2e244c07f56b6fbb6b50bf88e4ab8acb06fa36d95a"
+    },
+    {
+      "path": "same-conditions-comparison.json",
+      "bytes": 17250,
+      "sha256": "0faacc42365386d0d4bf9c1e6807ba1f4b9c693e4afe0df747eed3a994100564"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "V6_BO/src/core/research-evaluation-protocol.js",
+      "sha256": "791aa9f8d371df3adc4ae508ce5f8d388b6fd764a6ac40a582baa9a8565a1240",
+      "matchesFinalEvaluationReceipt": true
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-analytics.js",
+      "sha256": "87ad344af8a0ac3ec6098cd2cbbbaf801ba2cf8779d6b65377f60965f6217fce",
+      "matchesFinalEvaluationReceipt": true
+    },
+    {
+      "path": "V6_BO/src/core/research-review-metrics.js",
+      "sha256": "3ed7772c763495c2bd7cd1a0745dba9a734723de62a93ee367850acffa3b01ab",
+      "matchesFinalEvaluationReceipt": true
+    },
+    {
+      "path": "V6_BO/tests/research-evaluation-protocol.test.js",
+      "sha256": "db5365324f6f0450639c784c7a25fc0ac170ef619febd2a096121aa942f61d1d",
+      "matchesFinalEvaluationReceipt": true
+    },
+    {
+      "path": "V6_BO/tests/research-scorecard-evaluation-causality.test.js",
+      "sha256": "fd7e2e892fa25b93a5019dc26bfa5fa8da0c09f65c2816bf3948383c50bb97ab",
+      "matchesFinalEvaluationReceipt": true
+    },
+    {
+      "path": "V6_BO/tests/research-review-metrics.test.js",
+      "sha256": "bb4e7bc22e47cdf55bbb682986a6683500a2edcbea7d02e483f41c85add5e0ce",
+      "matchesFinalEvaluationReceipt": true
+    }
+  ],
+  "packagingReproduction": {
+    "runs": [
+      {
+        "id": "comparison-env-override",
+        "exitCode": 0,
+        "cwd": "evaluation-directory",
+        "FAYO_REPO_ROOT": "repository-root",
+        "stdoutSha256": "bbeae3b5add0135f8bc2de79ca99d6d014f99bcd19ae58562b8933591a15d48d",
+        "summary": {
+          "ok": true,
+          "scenarios": 11,
+          "evidenceType": "synthetic-logic-comparison-only",
+          "investmentValue": "unknown",
+          "baselineRevision": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb"
+        }
+      },
+      {
+        "id": "candidate-lifecycle-cross-check",
+        "exitCode": 0,
+        "cwd": "repository-root",
+        "FAYO_REPO_ROOT": "not-set",
+        "stdoutSha256": "f66e2655392f73f0b11c3e937ae6ae6ef7bd8b519ffa0bb570b7a21fdfd62bf4",
+        "summary": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "valid-market-compatibility",
+        "exitCode": 0,
+        "cwd": "repository-root",
+        "FAYO_REPO_ROOT": "not-set",
+        "stdoutSha256": "130510c03a9141aa4aa30d82987e240ff179f76e5a84591f98942810eb6d23c0",
+        "summary": {
+          "status": "passed",
+          "scope": "deterministic numeric valid-input compatibility; not economic evidence",
+          "comparisons": 729,
+          "originalRevision": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+          "inputGrid": [
+            0,
+            50,
+            100
+          ],
+          "fields": [
+            "breadthScore",
+            "indexTrendScore",
+            "marketVolumeScore",
+            "riskScore",
+            "volatilityScore",
+            "sentimentScore"
+          ],
+          "checked": [
+            "original regime classification",
+            "attack score",
+            "defensive score",
+            "strategy family multipliers",
+            "legacy diagnostic inputs"
+          ],
+          "differences": 0
+        }
+      }
+    ],
+    "liveEndpoint": {
+      "command": "node --test --test-concurrency=1 --test-reporter=tap docs/validation/fayo-intelligence-quality-20261130/evaluation/cross-review/live-candidate-endpoint-freeze.test.cjs V6_BO/tests/live-candidate-coverage.test.js V6_BO/tests/live-candidate-bridge.test.js",
+      "cwd": "repository-root",
+      "exitCode": 0,
+      "summary": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "stdoutSha256": "dd33ed902e89342e41e32a7464c2b1e7f719d6e6ac94fbad742b1512a0ea5258",
+      "logPolicy": "summary and SHA only; archived complete passing log retained separately"
+    }
+  },
+  "artifactCount": 23,
+  "verificationNotes": [
+    "All paths under artifacts are relative to this evaluation directory.",
+    "sourceFiles paths are relative to the repository root.",
+    "originalEvaluationReceipt retains original collection path labels; scripts do not use those paths.",
+    "Overlapping test runs must not be summed into a unique-test count.",
+    "Default-root and explicit FAYO_REPO_ROOT comparison runs passed; no production code was modified during packaging."
+  ]
+}

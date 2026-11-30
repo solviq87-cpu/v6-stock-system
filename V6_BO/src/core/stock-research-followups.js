@@ -110,7 +110,17 @@ function scheduleStockResearchFollowup(root,input){
  }catch{throw Error('研究复访参数、私有存储或完整性校验失败');}
 }
 function readStockResearchFollowups(root,{now=Date.now()}={}){
- try{const state=readState(root),time=clock(now),rows=state.jobs.map(view),pending=rows.filter(r=>r.status==='pending'),completed=rows.filter(r=>r.status==='completed'),unknown=rows.filter(r=>r.status==='unknown');return {pending,completed,unknown,lastSuccess:completed.sort((a,b)=>a.completedAt-b.completedAt).at(-1)||null,lastFailure:rows.filter(r=>r.reason).sort((a,b)=>a.completedAt-b.completedAt).at(-1)||null,counts:{total:rows.length,pending:pending.length,completed:completed.length,unknown:unknown.length,due:pending.filter(r=>r.nextAttemptAt<=time).length,attempts:rows.reduce((n,r)=>n+r.attempts,0)},bytes:state.bytes,...flags};}catch{throw Error('研究复访私有存储或完整性校验失败');}
+ try{const state=readState(root),time=clock(now),rows=state.jobs
+   // Validate the whole immutable archive first. A historical view must not
+   // hide corruption, nor learn a result that was recorded after its cutoff.
+   .filter(({event})=>event.enqueuedAt<=time)
+   .map(({event,attempts})=>view({event,attempts:attempts.filter(a=>a.completedAt<=time)})),
+  pending=rows.filter(r=>r.status==='pending'),completed=rows.filter(r=>r.status==='completed'),unknown=rows.filter(r=>r.status==='unknown');
+  return {pending,completed,unknown,lastSuccess:completed.sort((a,b)=>a.completedAt-b.completedAt).at(-1)||null,
+   lastFailure:rows.filter(r=>r.reason).sort((a,b)=>a.completedAt-b.completedAt).at(-1)||null,
+   counts:{total:rows.length,pending:pending.length,completed:completed.length,unknown:unknown.length,
+    due:pending.filter(r=>r.nextAttemptAt<=time).length,attempts:rows.reduce((n,r)=>n+r.attempts,0)},bytes:state.bytes,...flags};
+ }catch{throw Error('研究复访私有存储或完整性校验失败');}
 }
 async function processStockResearchFollowups(root,{capture,now=Date.now,maxJobs=1,authorize}={}){
  const allowed=()=>{try{return authorize===undefined||typeof authorize==='function'&&authorize()===true;}catch{return false;}};

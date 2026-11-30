@@ -1,0 +1,322 @@
+TAP version 13
+# Subtest: P02 actual wash scan preserves legacy observation and original private sender
+ok 1 - P02 actual wash scan preserves legacy observation and original private sender
+  ---
+  duration_ms: 54.095908
+  type: 'test'
+  ...
+# Subtest: P02 actual wash scan preserves custom observation and original private sender
+ok 2 - P02 actual wash scan preserves custom observation and original private sender
+  ---
+  duration_ms: 11.955194
+  type: 'test'
+  ...
+# Subtest: P02 actual wash scan preserves holdings-only observation and original private sender
+ok 3 - P02 actual wash scan preserves holdings-only observation and original private sender
+  ---
+  duration_ms: 11.187317
+  type: 'test'
+  ...
+# Subtest: P02 saved shutdown blocks the actual nonempty wash producer
+ok 4 - P02 saved shutdown blocks the actual nonempty wash producer
+  ---
+  duration_ms: 8.22302
+  type: 'test'
+  ...
+# Subtest: P02 actual stock and portfolio categories plus monitor switch narrow the original wash observation
+ok 5 - P02 actual stock and portfolio categories plus monitor switch narrow the original wash observation
+  ---
+  duration_ms: 20.999403
+  type: 'test'
+  ...
+# Subtest: P02 a holding observation acquires no watchlist, industry, risk or approved-opportunity scope
+ok 6 - P02 a holding observation acquires no watchlist, industry, risk or approved-opportunity scope
+  ---
+  duration_ms: 39.163787
+  type: 'test'
+  ...
+# Subtest: P02 deletion during the original asynchronous flow read cannot turn saved settings into legacy permission
+ok 7 - P02 deletion during the original asynchronous flow read cannot turn saved settings into legacy permission
+  ---
+  duration_ms: 7.025499
+  type: 'test'
+  ...
+# Subtest: P02 unreadable saved configuration fails closed in the original sender
+ok 8 - P02 unreadable saved configuration fails closed in the original sender
+  ---
+  duration_ms: 7.574996
+  type: 'test'
+  ...
+# Subtest: P02 queued wash observations recheck shutdown, category, mode and saved-setting removal
+ok 9 - P02 queued wash observations recheck shutdown, category, mode and saved-setting removal
+  ---
+  duration_ms: 23.280672
+  type: 'test'
+  ...
+# Subtest: P02 the original selected K-line tail is frozen even if an earlier bar is revised before dispatch
+ok 10 - P02 the original selected K-line tail is frozen even if an earlier bar is revised before dispatch
+  ---
+  duration_ms: 7.881749
+  type: 'test'
+  ...
+# Subtest: P02 source replacement, original receive time and basis changes cannot refresh an older queued body
+ok 11 - P02 source replacement, original receive time and basis changes cannot refresh an older queued body
+  ---
+  duration_ms: 17.052201
+  type: 'test'
+  ...
+# Subtest: P02 the original funding record is rechecked without another provider request
+ok 12 - P02 the original funding record is rechecked without another provider request
+  ---
+  duration_ms: 5.63028
+  type: 'test'
+  ...
+# Subtest: P02 removing the original held symbol while waiting blocks the portfolio body
+ok 13 - P02 removing the original held symbol while waiting blocks the portfolio body
+  ---
+  duration_ms: 5.944052
+  type: 'test'
+  ...
+# Subtest: P02 queued observations retain the original trading window, day and monotonic clock
+ok 14 - P02 queued observations retain the original trading window, day and monotonic clock
+  ---
+  duration_ms: 15.335816
+  type: 'test'
+  ...
+# Subtest: P02 a missing funding observation keeps the original price-volume-only positive path
+ok 15 - P02 a missing funding observation keeps the original price-volume-only positive path
+  ---
+  duration_ms: 7.551332
+  type: 'test'
+  ...
+# Subtest: P02 an unknown original gateway result retains the day lock without retry or public fallback
+ok 16 - P02 an unknown original gateway result retains the day lock without retry or public fallback
+  ---
+  duration_ms: 11.774339
+  type: 'test'
+  ...
+# Subtest: P02 the adjacent distribute risk branch remains independent of ordinary assistant preferences
+ok 17 - P02 the adjacent distribute risk branch remains independent of ordinary assistant preferences
+  ---
+  duration_ms: 7.09431
+  type: 'test'
+  ...
+# Subtest: an unconfigured assistant is opt-in and defaults cannot be mutated across reads
+ok 18 - an unconfigured assistant is opt-in and defaults cannot be mutated across reads
+  ---
+  duration_ms: 5.671528
+  type: 'test'
+  ...
+# Subtest: partial edits preserve unrelated categories, schedule and user preferences
+ok 19 - partial edits preserve unrelated categories, schedule and user preferences
+  ---
+  duration_ms: 0.894996
+  type: 'test'
+  ...
+# Subtest: unknown keys, coercions, unsafe structures, dates and versions fail before persistence
+ok 20 - unknown keys, coercions, unsafe structures, dates and versions fail before persistence
+  ---
+  duration_ms: 5.473848
+  type: 'test'
+  ...
+# Subtest: the five configured default times select only their own existing report type
+ok 21 - the five configured default times select only their own existing report type
+  ---
+  duration_ms: 1.045768
+  type: 'test'
+  ...
+# Subtest: catchup expires at five minutes and auction never crosses continuous-session opening
+ok 22 - catchup expires at five minutes and auction never crosses continuous-session opening
+  ---
+  duration_ms: 2.113865
+  type: 'test'
+  ...
+# Subtest: schedule changes do not invent a second per-day report identity
+ok 23 - schedule changes do not invent a second per-day report identity
+  ---
+  duration_ms: 1.034847
+  type: 'test'
+  ...
+# Subtest: custom report time and disable state are the effective values
+ok 24 - custom report time and disable state are the effective values
+  ---
+  duration_ms: 0.83909
+  type: 'test'
+  ...
+# Subtest: intraday monitoring is bounded by the two original windows and grants no trading permission
+ok 25 - intraday monitoring is bounded by the two original windows and grants no trading permission
+  ---
+  duration_ms: 2.438823
+  type: 'test'
+  ...
+# Subtest: a real closed holiday permits research evening only, with optional Sunday summary
+ok 26 - a real closed holiday permits research evening only, with optional Sunday summary
+  ---
+  duration_ms: 1.836198
+  type: 'test'
+  ...
+# Subtest: unknown calendars, stale session days, wrong minutes and invalid clocks fail closed
+ok 27 - unknown calendars, stale session days, wrong minutes and invalid clocks fail closed
+  ---
+  duration_ms: 3.823435
+  type: 'test'
+  ...
+# Subtest: Shanghai midnight cannot replay yesterday and output is independent of host timezone
+ok 28 - Shanghai midnight cannot replay yesterday and output is independent of host timezone
+  ---
+  duration_ms: 288.478151
+  type: 'test'
+  ...
+# Subtest: explicit category and sender authorization are required even for high-priority or force-like input
+ok 29 - explicit category and sender authorization are required even for high-priority or force-like input
+  ---
+  duration_ms: 0.783851
+  type: 'test'
+  ...
+# Subtest: the eight modes only narrow categories and never create risk or trading authority
+ok 30 - the eight modes only narrow categories and never create risk or trading authority
+  ---
+  duration_ms: 1.27286
+  type: 'test'
+  ...
+# Subtest: personal modes require their own authorized source and cannot leak unrelated symbols in a mixed message
+ok 31 - personal modes require their own authorized source and cannot leak unrelated symbols in a mixed message
+  ---
+  duration_ms: 0.612959
+  type: 'test'
+  ...
+# Subtest: low-confidence opt-in cannot turn level four, absent grade or a score into a usable opportunity
+ok 32 - low-confidence opt-in cannot turn level four, absent grade or a score into a usable opportunity
+  ---
+  duration_ms: 0.419185
+  type: 'test'
+  ...
+# Subtest: security subscriptions remain independent but cannot bypass their own switch or authorization
+ok 33 - security subscriptions remain independent but cannot bypass their own switch or authorization
+  ---
+  duration_ms: 0.285587
+  type: 'test'
+  ...
+# Subtest: mixed reports must satisfy every actual category, personal authorization and selected subscription scope
+ok 34 - mixed reports must satisfy every actual category, personal authorization and selected subscription scope
+  ---
+  duration_ms: 0.730371
+  type: 'test'
+  ...
+# Subtest: validated preferences survive the existing private config store and preserve revision conflict protection
+ok 35 - validated preferences survive the existing private config store and preserve revision conflict protection
+  ---
+  duration_ms: 10.467872
+  type: 'test'
+  ...
+# Subtest: live recommendation uses the real same-row gate and reports bounded support without changing the row
+ok 36 - live recommendation uses the real same-row gate and reports bounded support without changing the row
+  ---
+  duration_ms: 4.366298
+  type: 'test'
+  ...
+# Subtest: true zero activity is a known rejection while absent activity remains unknown
+ok 37 - true zero activity is a known rejection while absent activity remains unknown
+  ---
+  duration_ms: 1.290295
+  type: 'test'
+  ...
+# Subtest: a missing original mode is unknown and cannot inherit the display projection default
+ok 38 - a missing original mode is unknown and cannot inherit the display projection default
+  ---
+  duration_ms: 0.361159
+  type: 'test'
+  ...
+# Subtest: missing price/time/source/receipt never become valid through a local timestamp or another row
+ok 39 - missing price/time/source/receipt never become valid through a local timestamp or another row
+  ---
+  duration_ms: 0.912331
+  type: 'test'
+  ...
+# Subtest: stale, future, cross-date and misordered original quotes cannot authorize recommendation
+ok 40 - stale, future, cross-date and misordered original quotes cannot authorize recommendation
+  ---
+  duration_ms: 0.481368
+  type: 'test'
+  ...
+# Subtest: source simulation/research/history/read-only modes and explicit denied permissions stay blocked
+ok 41 - source simulation/research/history/read-only modes and explicit denied permissions stay blocked
+  ---
+  duration_ms: 1.884409
+  type: 'test'
+  ...
+# Subtest: ST, delisting, explicit warning, halt and untradable evidence reject an otherwise recent quote
+ok 42 - ST, delisting, explicit warning, halt and untradable evidence reject an otherwise recent quote
+  ---
+  duration_ms: 0.597548
+  type: 'test'
+  ...
+# Subtest: copied provenance retains false permissions, activity and simulation flags without granting trade permission
+ok 43 - copied provenance retains false permissions, activity and simulation flags without granting trade permission
+  ---
+  duration_ms: 0.553237
+  type: 'test'
+  ...
+# Subtest: dated observations use their own date and receipt and never inherit instantaneous recommendation rights
+ok 44 - dated observations use their own date and receipt and never inherit instantaneous recommendation rights
+  ---
+  duration_ms: 1.102344
+  type: 'test'
+  ...
+# Subtest: dated evidence rejects unknown/invalid/future dates, bad receipts, nonpositive price and simulation origins
+ok 45 - dated evidence rejects unknown/invalid/future dates, bad receipts, nonpositive price and simulation origins
+  ---
+  duration_ms: 1.062645
+  type: 'test'
+  ...
+# Subtest: fact broadcasts need their own source/kind/time/date and can retain unknown or stale attached prices
+ok 46 - fact broadcasts need their own source/kind/time/date and can retain unknown or stale attached prices
+  ---
+  duration_ms: 0.620811
+  type: 'test'
+  ...
+# Subtest: fact identity failures and synthetic observations cannot be promoted to broadcasts
+ok 47 - fact identity failures and synthetic observations cannot be promoted to broadcasts
+  ---
+  duration_ms: 0.659182
+  type: 'test'
+  ...
+# Subtest: purposes remain separate and invalid clocks cannot silently use a substitute timestamp
+ok 48 - purposes remain separate and invalid clocks cannot silently use a substitute timestamp
+  ---
+  duration_ms: 1.081388
+  type: 'test'
+  ...
+# Subtest: dated evidence rejects fixture/test/backtest origins and either explicit simulation mode
+ok 49 - dated evidence rejects fixture/test/backtest origins and either explicit simulation mode
+  ---
+  duration_ms: 0.795366
+  type: 'test'
+  ...
+# Subtest: a positive quote mode cannot hide a negative research price provenance alias
+ok 50 - a positive quote mode cannot hide a negative research price provenance alias
+  ---
+  duration_ms: 0.377371
+  type: 'test'
+  ...
+# Subtest: conflicted exact dated evidence is rejected even when dates and prices are valid
+ok 51 - conflicted exact dated evidence is rejected even when dates and prices are valid
+  ---
+  duration_ms: 1.005395
+  type: 'test'
+  ...
+# Subtest: legitimate historical research and an independent sourced fact retain their original read-only scope
+ok 52 - legitimate historical research and an independent sourced fact retain their original read-only scope
+  ---
+  duration_ms: 0.521431
+  type: 'test'
+  ...
+1..52
+# tests 52
+# suites 0
+# pass 52
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 459.397268

@@ -1,0 +1,406 @@
+TAP version 13
+# Subtest: actual server report consumes strict stored observations and states the descriptive target
+ok 1 - actual server report consumes strict stored observations and states the descriptive target
+  ---
+  duration_ms: 22.885476
+  type: 'test'
+  ...
+# Subtest: actual server has no fallback to the older unvalidated outcomes report
+ok 2 - actual server has no fallback to the older unvalidated outcomes report
+  ---
+  duration_ms: 3.090984
+  type: 'test'
+  ...
+# Subtest: actual report recomputes summaries from canonical samples and leaves full coverage unknown
+ok 3 - actual report recomputes summaries from canonical samples and leaves full coverage unknown
+  ---
+  duration_ms: 7.341621
+  type: 'test'
+  ...
+# Subtest: actual report retains the existing latest thirty observed-date summary without changing sample labels
+ok 4 - actual report retains the existing latest thirty observed-date summary without changing sample labels
+  ---
+  duration_ms: 22.622539
+  type: 'test'
+  ...
+# Subtest: actual report rejects invalid sample identity, duplicate records and invented maturity flags
+ok 5 - actual report rejects invalid sample identity, duplicate records and invented maturity flags
+  ---
+  duration_ms: 11.148861
+  type: 'test'
+  ...
+# Subtest: actual report refuses wrong date, missing current samples, future generation and unclosed observations
+ok 6 - actual report refuses wrong date, missing current samples, future generation and unclosed observations
+  ---
+  duration_ms: 6.496685
+  type: 'test'
+  ...
+# Subtest: actual report keeps unknown limit-up evidence separate from known denominators
+ok 7 - actual report keeps unknown limit-up evidence separate from known denominators
+  ---
+  duration_ms: 3.140373
+  type: 'test'
+  ...
+# Subtest: actual report rejects invalid JSON, writer locks, symlinks and oversized snapshots without moving them
+ok 8 - actual report rejects invalid JSON, writer locks, symlinks and oversized snapshots without moving them
+  ---
+  duration_ms: 3.2927
+  type: 'test'
+  ...
+# Subtest: actual report reads the default strict CLI location and preserves every original file
+ok 9 - actual report reads the default strict CLI location and preserves every original file
+  ---
+  duration_ms: 4.832175
+  type: 'test'
+  ...
+# Subtest: actual scheduled consumer sends the strict report through the original private path only once
+ok 10 - actual scheduled consumer sends the strict report through the original private path only once
+  ---
+  duration_ms: 3.41178
+  type: 'test'
+  ...
+# Subtest: actual scheduled consumer leaves missing or invalid strict reports unsent and unmarked
+ok 11 - actual scheduled consumer leaves missing or invalid strict reports unsent and unmarked
+  ---
+  duration_ms: 5.515665
+  type: 'test'
+  ...
+# Subtest: original daily timer generates the strict archive from original files and queues one private report
+ok 12 - original daily timer generates the strict archive from original files and queues one private report
+  ---
+  duration_ms: 4.330314
+  type: 'test'
+  ...
+# Subtest: read-only report preview never invokes the original writer even when valid source files exist
+ok 13 - read-only report preview never invokes the original writer even when valid source files exist
+  ---
+  duration_ms: 2.347521
+  type: 'test'
+  ...
+# Subtest: original timer time and trade-day gates plus primary/private gates precede generation
+ok 14 - original timer time and trade-day gates plus primary/private gates precede generation
+  ---
+  duration_ms: 3.734687
+  type: 'test'
+  ...
+# Subtest: unchanged missing inputs are not regenerated every minute and recover through the existing timer
+ok 15 - unchanged missing inputs are not regenerated every minute and recover through the existing timer
+  ---
+  duration_ms: 6.38697
+  type: 'test'
+  ...
+# Subtest: zero accepted samples never become an empty valid report and an original receipt update can recover
+ok 16 - zero accepted samples never become an empty valid report and an original receipt update can recover
+  ---
+  duration_ms: 3.204582
+  type: 'test'
+  ...
+# Subtest: the existing writer lock is preserved and its release permits the next original timer attempt
+ok 17 - the existing writer lock is preserved and its release permits the next original timer attempt
+  ---
+  duration_ms: 2.853988
+  type: 'test'
+  ...
+# Subtest: scheduled generation preserves canonical prior-day history and leaves legacy reports untouched
+ok 18 - scheduled generation preserves canonical prior-day history and leaves legacy reports untouched
+  ---
+  duration_ms: 3.609116
+  type: 'test'
+  ...
+# Subtest: invalid existing strict history is never overwritten or replaced by the old summary
+ok 19 - invalid existing strict history is never overwritten or replaced by the old summary
+  ---
+  duration_ms: 3.468869
+  type: 'test'
+  ...
+# Subtest: a pre-close cached receipt does not mature by waiting and requires changed original evidence
+ok 20 - a pre-close cached receipt does not mature by waiting and requires changed original evidence
+  ---
+  duration_ms: 3.122978
+  type: 'test'
+  ...
+# Subtest: a future original receipt stays rejected until its own timestamp and is then revalidated
+ok 21 - a future original receipt stays rejected until its own timestamp and is then revalidated
+  ---
+  duration_ms: 3.997943
+  type: 'test'
+  ...
+# Subtest: a private queue refusal preserves the strict archive and permits the next original tick without a rewrite
+ok 22 - a private queue refusal preserves the strict archive and permits the next original tick without a rewrite
+  ---
+  duration_ms: 3.749479
+  type: 'test'
+  ...
+# Subtest: actual read-only report fails closed if closing the snapshot descriptor reports an IO failure
+ok 23 - actual read-only report fails closed if closing the snapshot descriptor reports an IO failure
+  ---
+  duration_ms: 3.831228
+  type: 'test'
+  ...
+# Subtest: unsafe integer business codes cannot establish a rejection
+ok 24 - unsafe integer business codes cannot establish a rejection
+  ---
+  duration_ms: 3.503159
+  type: 'test'
+  ...
+# Subtest: both business aliases must be valid when supplied
+ok 25 - both business aliases must be valid when supplied
+  ---
+  duration_ms: 0.398009
+  type: 'test'
+  ...
+# Subtest: conflicting nonzero codes cannot authorize a retry
+ok 26 - conflicting nonzero codes cannot authorize a retry
+  ---
+  duration_ms: 0.362977
+  type: 'test'
+  ...
+# Subtest: matching numeric aliases and original zero-versus-rejection behavior remain intact
+ok 27 - matching numeric aliases and original zero-versus-rejection behavior remain intact
+  ---
+  duration_ms: 0.324823
+  type: 'test'
+  ...
+# Subtest: HTTP 4xx cannot authorize rejection when the supplied body claims acceptance
+ok 28 - HTTP 4xx cannot authorize rejection when the supplied body claims acceptance
+  ---
+  duration_ms: 0.689896
+  type: 'test'
+  ...
+# Subtest: a genuine status-only HTTP rejection remains supported, with uncertain statuses separate
+ok 29 - a genuine status-only HTTP rejection remains supported, with uncertain statuses separate
+  ---
+  duration_ms: 1.823754
+  type: 'test'
+  ...
+# Subtest: rate limit text must not be manufactured by coercing a non-string message
+ok 30 - rate limit text must not be manufactured by coercing a non-string message
+  ---
+  duration_ms: 0.620611
+  type: 'test'
+  ...
+# Subtest: competing rate-limit and non-rate message aliases remain uncertain
+ok 31 - competing rate-limit and non-rate message aliases remain uncertain
+  ---
+  duration_ms: 0.958026
+  type: 'test'
+  ...
+# Subtest: transport uncertainty cannot be erased by a numeric rejection or acceptance code
+ok 32 - transport uncertainty cannot be erased by a numeric rejection or acceptance code
+  ---
+  duration_ms: 0.827748
+  type: 'test'
+  ...
+# Subtest: a positive code with an explicit rate rejection message is contradictory
+ok 33 - a positive code with an explicit rate rejection message is contradictory
+  ---
+  duration_ms: 0.462872
+  type: 'test'
+  ...
+# Subtest: genuine rate-limit and normal business errors retain original behavior without echoing raw bodies
+ok 34 - genuine rate-limit and normal business errors retain original behavior without echoing raw bodies
+  ---
+  duration_ms: 0.378831
+  type: 'test'
+  ...
+# Subtest: a benign error alias cannot hide a contradictory detail
+ok 35 - a benign error alias cannot hide a contradictory detail
+  ---
+  duration_ms: 1.240012
+  type: 'test'
+  ...
+# Subtest: accepted legacy status with a definite negative or malformed error stays uncertain
+ok 36 - accepted legacy status with a definite negative or malformed error stays uncertain
+  ---
+  duration_ms: 0.397664
+  type: 'test'
+  ...
+# Subtest: a malformed detail cannot certify accepted delivery or receiver confirmation
+ok 37 - a malformed detail cannot certify accepted delivery or receiver confirmation
+  ---
+  duration_ms: 0.222837
+  type: 'test'
+  ...
+# Subtest: projection preserves original status, durable key, source row, and normal receipt semantics
+ok 38 - projection preserves original status, durable key, source row, and normal receipt semantics
+  ---
+  duration_ms: 0.777892
+  type: 'test'
+  ...
+# Subtest: valid legacy and current gateway acceptance retain historical-only boundaries
+ok 39 - valid legacy and current gateway acceptance retain historical-only boundaries
+  ---
+  duration_ms: 5.286402
+  type: 'test'
+  ...
+# Subtest: strict dates reject disguised strings and preserve compact legacy integers
+ok 40 - strict dates reject disguised strings and preserve compact legacy integers
+  ---
+  duration_ms: 0.578954
+  type: 'test'
+  ...
+# Subtest: contradictory accepted labels cannot enter the review population
+ok 41 - contradictory accepted labels cannot enter the review population
+  ---
+  duration_ms: 2.441299
+  type: 'test'
+  ...
+# Subtest: top-level explicit code field does not resurrect older nested evidence
+ok 42 - top-level explicit code field does not resurrect older nested evidence
+  ---
+  duration_ms: 0.723976
+  type: 'test'
+  ...
+# Subtest: close data cannot be attributed to a different security
+ok 43 - close data cannot be attributed to a different security
+  ---
+  duration_ms: 1.385915
+  type: 'test'
+  ...
+# Subtest: impossible price changes are not accepted as loss observations
+ok 44 - impossible price changes are not accepted as loss observations
+  ---
+  duration_ms: 0.965358
+  type: 'test'
+  ...
+# Subtest: explicit malformed finality is not a final close and cannot be overwritten by wrapper metadata
+ok 45 - explicit malformed finality is not a final close and cannot be overwritten by wrapper metadata
+  ---
+  duration_ms: 1.337873
+  type: 'test'
+  ...
+# Subtest: explicit unknown or inconsistent receipt clocks cannot be replaced by a newer cache timestamp
+ok 46 - explicit unknown or inconsistent receipt clocks cannot be replaced by a newer cache timestamp
+  ---
+  duration_ms: 2.678754
+  type: 'test'
+  ...
+# Subtest: contradictory or malformed limit-up labels remain unknown
+ok 47 - contradictory or malformed limit-up labels remain unknown
+  ---
+  duration_ms: 0.800834
+  type: 'test'
+  ...
+# Subtest: duplicate sample identities and title labels cannot inflate review summaries or stored history
+ok 48 - duplicate sample identities and title labels cannot inflate review summaries or stored history
+  ---
+  duration_ms: 4.142662
+  type: 'test'
+  ...
+# Subtest: stored and direct summary inputs reject conflicting outcomes and invalid clocks
+ok 49 - stored and direct summary inputs reject conflicting outcomes and invalid clocks
+  ---
+  duration_ms: 0.870482
+  type: 'test'
+  ...
+# Subtest: coverage and directional feedback reconcile only the observed population, not trading returns
+ok 50 - coverage and directional feedback reconcile only the observed population, not trading returns
+  ---
+  duration_ms: 20.183353
+  type: 'test'
+  ...
+# Subtest: repeated legitimate receipts still deduplicate by security and earliest acceptance
+ok 51 - repeated legitimate receipts still deduplicate by security and earliest acceptance
+  ---
+  duration_ms: 0.765935
+  type: 'test'
+  ...
+# Subtest: legacy success projects gateway acceptance without rewriting durable dedup identity or asserting receipt
+ok 52 - legacy success projects gateway acceptance without rewriting durable dedup identity or asserting receipt
+  ---
+  duration_ms: 2.189564
+  type: 'test'
+  ...
+# Subtest: uncertain, queued and locally blocked records retain different truthful delivery states
+ok 53 - uncertain, queued and locally blocked records retain different truthful delivery states
+  ---
+  duration_ms: 0.888395
+  type: 'test'
+  ...
+# Subtest: plain log text, viewer state and unverified receiver labels cannot fabricate device confirmation
+ok 54 - plain log text, viewer state and unverified receiver labels cannot fabricate device confirmation
+  ---
+  duration_ms: 0.521399
+  type: 'test'
+  ...
+# Subtest: review uses exact historical day, never latest price or same-day close features for training
+ok 55 - review uses exact historical day, never latest price or same-day close features for training
+  ---
+  duration_ms: 3.484288
+  type: 'test'
+  ...
+# Subtest: unknown, queued, failed and replica logs do not count as accepted notifications
+ok 56 - unknown, queued, failed and replica logs do not count as accepted notifications
+  ---
+  duration_ms: 1.061438
+  type: 'test'
+  ...
+# Subtest: same-day post-close messages cannot claim earlier close as a later outcome
+ok 57 - same-day post-close messages cannot claim earlier close as a later outcome
+  ---
+  duration_ms: 0.414321
+  type: 'test'
+  ...
+# Subtest: missing or duplicate target bars cannot overwrite valid results with empty success
+ok 58 - missing or duplicate target bars cannot overwrite valid results with empty success
+  ---
+  duration_ms: 0.53892
+  type: 'test'
+  ...
+# Subtest: receipt deduplication and explicit close-limit observations have separate denominators
+ok 59 - receipt deduplication and explicit close-limit observations have separate denominators
+  ---
+  duration_ms: 8.823302
+  type: 'test'
+  ...
+# Subtest: legacy CLI preserves v1 and prior v2 on missing data, is idempotent, rejects revisions
+ok 60 - legacy CLI preserves v1 and prior v2 on missing data, is idempotent, rejects revisions
+  ---
+  duration_ms: 220.191587
+  type: 'test'
+  ...
+# Subtest: intraday cache cannot become a final close just because the clock moved past close
+ok 61 - intraday cache cannot become a final close just because the clock moved past close
+  ---
+  duration_ms: 0.532081
+  type: 'test'
+  ...
+# Subtest: real production pushLog records are consumable without moving codes into extra
+ok 62 - real production pushLog records are consumable without moving codes into extra
+  ---
+  duration_ms: 40.610898
+  type: 'test'
+  ...
+# Subtest: root codes are authoritative and old nested/string formats remain compatible
+ok 63 - root codes are authoritative and old nested/string formats remain compatible
+  ---
+  duration_ms: 1.89694
+  type: 'test'
+  ...
+# Subtest: explicit unfinished bars cannot become closing outcomes at a later receive time
+ok 64 - explicit unfinished bars cannot become closing outcomes at a later receive time
+  ---
+  duration_ms: 0.731763
+  type: 'test'
+  ...
+# Subtest: contradictory acceptance and rejection codes remain unknown to preserve deduplication
+ok 65 - contradictory acceptance and rejection codes remain unknown to preserve deduplication
+  ---
+  duration_ms: 1.061909
+  type: 'test'
+  ...
+# Subtest: CLI isolates bad stock caches and refuses corrupted stored results without overwriting
+ok 66 - CLI isolates bad stock caches and refuses corrupted stored results without overwriting
+  ---
+  duration_ms: 169.248014
+  type: 'test'
+  ...
+1..66
+# tests 66
+# suites 0
+# pass 66
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 455.502834

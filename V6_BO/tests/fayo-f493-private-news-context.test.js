@@ -22,6 +22,8 @@ function fixture(t){
  vm.runInContext(section('const NEWS_EVIDENCE_ROOT=','const HOLIDAY_BUF_CAP'),c);
  vm.runInContext(section('const NEWS_BAD_KW =','function saveNews()'),c);
  vm.runInContext(section('function classifyNews(','async function fetchNewsPage('),c);
+ // The producer now binds the complete rendered stock scope using its original parser.
+ vm.runInContext(section('function extractStockCodes(text) {','// ⛔ 2026-10-29：手机端'),c);
  vm.runInContext(section('async function refreshNews()','// 每日新闻汇总'),c);
  let adapter;
  if(source.includes('function privateNewsRelevance()')){

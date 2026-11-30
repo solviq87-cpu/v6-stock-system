@@ -1,0 +1,96 @@
+TAP version 13
+# Subtest: native password changes establish one durable principal, keep old rollback semantics and preserve it after restart
+ok 1 - native password changes establish one durable principal, keep old rollback semantics and preserve it after restart
+  ---
+  duration_ms: 1516.855262
+  type: 'test'
+  ...
+# Subtest: native private confirmation saves owner with the route, rejects config injection and survives process replacement
+not ok 2 - native private confirmation saves owner with the route, rejects config injection and survives process replacement
+  ---
+  duration_ms: 1225.966552
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/assistant-principal-http.test.js:37:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/assistant-principal-http.test.js:76:88)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: settings browser mailbox exercises real new-device HTTP, queue, shared gap and grant
+ok 3 - settings browser mailbox exercises real new-device HTTP, queue, shared gap and grant
+  ---
+  duration_ms: 2038.680187
+  type: 'test'
+  ...
+# {"firstObservedStatus":"pending","polls":23,"actualSharedGapMs":1203,"realHttp":true,"realGateway":false}
+# Subtest: settings browser mailbox exercises real reset-password HTTP, queue, shared gap and grant
+ok 4 - settings browser mailbox exercises real reset-password HTTP, queue, shared gap and grant
+  ---
+  duration_ms: 1795.440552
+  type: 'test'
+  ...
+# {"firstObservedStatus":"pending","polls":23,"actualSharedGapMs":1201,"realHttp":true,"realGateway":false}
+# Subtest: authorization code HTTP uses the same private security mailbox and the original five-minute grant
+ok 5 - authorization code HTTP uses the same private security mailbox and the original five-minute grant
+  ---
+  duration_ms: 1763.548783
+  type: 'test'
+  ...
+# {"actualSharedGapMs":1218,"originalGrantMinutes":5,"realHttp":true,"realGateway":false}
+# Subtest: password reset snapshots previous access state before mutation
+ok 6 - password reset snapshots previous access state before mutation
+  ---
+  duration_ms: 1.234759
+  type: 'test'
+  ...
+# Subtest: password reset restores previous access state on failed save
+ok 7 - password reset restores previous access state on failed save
+  ---
+  duration_ms: 0.310416
+  type: 'test'
+  ...
+# Subtest: reset token is consumed only after durable save
+ok 8 - reset token is consumed only after durable save
+  ---
+  duration_ms: 0.27388
+  type: 'test'
+  ...
+# Subtest: session invalidation follows durable save
+ok 9 - session invalidation follows durable save
+  ---
+  duration_ms: 0.170698
+  type: 'test'
+  ...
+# Subtest: editor passwords, recovery identifiers and device credentials survive an isolated server replacement
+ok 10 - editor passwords, recovery identifiers and device credentials survive an isolated server replacement
+  ---
+  duration_ms: 2379.971938
+  type: 'test'
+  ...
+# Subtest: partial legacy recovery state migrates once and an unreadable authority prevents initialization
+ok 11 - partial legacy recovery state migrates once and an unreadable authority prevents initialization
+  ---
+  duration_ms: 4.034084
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 10
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6903.858434

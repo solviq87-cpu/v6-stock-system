@@ -1,0 +1,44 @@
+✔ P17 original daily entry preserves private legacy delivery and its original selected body (71.78589ms)
+✔ P17 original daily entry cannot bypass a saved disabled assistant (21.214224ms)
+✔ P17 original weekend entry preserves private legacy delivery and its original selected body (17.068275ms)
+✔ P17 original weekend entry cannot bypass a saved disabled assistant (18.506269ms)
+✔ P17 original holiday entry preserves private legacy delivery and its original selected body (23.713391ms)
+✔ P17 original holiday entry cannot bypass a saved disabled assistant (21.777829ms)
+✔ P17 original manual entry preserves private legacy delivery and its original selected body (17.17473ms)
+✔ P17 original manual entry cannot bypass a saved disabled assistant (18.512402ms)
+✔ P17 original manual-holiday entry preserves private legacy delivery and its original selected body (21.028127ms)
+✔ P17 original manual-holiday entry cannot bypass a saved disabled assistant (16.764066ms)
+✔ P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"categories":{"news":false}} (17.136568ms)
+✔ P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"holdings-only"} (14.962708ms)
+✔ P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"watchlist-only"} (17.349441ms)
+✔ P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"industries-only","industries":["银行"]} (18.142929ms)
+✔ P17 whole aggregate and portfolio body respects the saved content scope {"enabled":true,"mode":"risk-only"} (19.221979ms)
+✔ P17 saved news-only custom renders and sends news without reading any account (18.998945ms)
+✔ P17 saved news-only market-summary renders and sends news without reading any account (20.645152ms)
+✔ P17 queued original summary rereads saved preferences: disabled (19.697529ms)
+✔ P17 queued original summary rereads saved preferences: removed (16.321633ms)
+✔ P17 queued original summary rereads saved preferences: unreadable (18.904798ms)
+✔ P17 every original aggregate contributor remains bound even beyond eight headline items (37.253489ms)
+✔ P17 a wholly unrelated out-of-period event retraction does not invalidate this summary (23.214159ms)
+✔ P17 the literal archive-count line stays bound even when a removed row is outside the requested dates (16.438802ms)
+✔ P17 a current held negative outside the summary dates is an actual portfolio contributor (24.579989ms)
+✔ P17 the current portfolio predicate expires independently of historical summary evidence (19.79871ms)
+✔ P17 a deleted original account is not recreated or adopted by a digest (16.319614ms)
+✔ P17 a synchronous holiday subscription rejection leaves the original day available for a valid later attempt (15.999055ms)
+✔ P17 original historical holiday evidence retains its own dates rather than receiving a new current-news TTL (15.111591ms)
+✔ P17 an actual journal revision cannot lend its identity to an older queued body (19.562695ms)
+✔ P17 queued summary rejects an unreadable or changed original dependency: unknown-intake (16.941025ms)
+✔ P17 queued summary rejects an unreadable or changed original dependency: damaged-journal (16.628888ms)
+✔ P17 queued summary rejects an unreadable or changed original dependency: damaged-account (17.692661ms)
+✔ P17 queued summary rejects an unreadable or changed original dependency: reset-account (19.241545ms)
+✔ P17 queued summary rejects an unreadable or changed original dependency: stale-projection (15.621407ms)
+✔ P17 an unknown gateway result keeps the original daily marker without public fallback or retry (20.569767ms)
+✔ P17 automatic replicas preserve the original terminal receipt and daily lock without external delivery (19.351353ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 945.274734

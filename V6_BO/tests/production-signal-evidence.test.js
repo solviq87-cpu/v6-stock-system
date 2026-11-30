@@ -245,14 +245,15 @@ test('actual archive failure is explicit and never overwrites the first sample',
 test('actual batch sender carries immutable IDs only for selected signals without any external dispatch',()=>{
  const first={code:'000001',name:'正常股票',price:10,quoteAt:at-1000,receivedAt:at,quoteSource:'vendor-original',mode:'public-live-unverified',canNotify:true,amount:1e8,type:'趋势票',ts:at,signalId:'a'.repeat(64)},omitted={code:'000002',type:'大单快速流入',ts:at,signalId:'b'.repeat(64)},logs=[];
  class Clock extends Date{constructor(...args){super(...(args.length?args:[at+1000]));}static now(){return at+1000;}}
- const context=vm.createContext({Date:Clock,require:module=>module.startsWith('./')?require(path.resolve(__dirname,'..',module)):require(module),INTRADAY:{buf:new Map([['first',first],['omitted',omitted]]),parts:[],firstAt:at},
+ const context=vm.createContext({Date:Clock,require:module=>module.startsWith('./')?require(path.resolve(__dirname,'..',module)):require(module),INTRADAY:{buf:new Map(),parts:[],firstAt:at},
   INTRADAY_MAX_ITEMS:1,ALERT_RANK:{},alertScore:()=>0,buildAlertsReport:()=> '000001',
   redactSecrets:x=>x,extractStockCodes:()=>['000001'],inManualPush:()=>false,isReplica:()=>true,
   pushLog:(status,title,data)=>logs.push({status,title,...data}),console:{log(){}},sseSendEdit(){},_pushLast:null});
  require('./helpers/news-known-empty-fixture').install(context);
- for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions','prepareRecommendationDelivery','pushAll','flushIntraday']){
+ for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions','prepareRecommendationDelivery','pushAll']){
   const start=source.indexOf('function '+name+'('),end=source.indexOf('\n}\n',start)+2;
   assert.ok(start>=0&&end>start);vm.runInContext(source.slice(start,end),context);
  }
+ require('./helpers/intraday-producer-fixture').install(context);context.enqueueIntraday([first,omitted]);
  context.flushIntraday();assert.equal(logs.length,1);assert.deepEqual(JSON.parse(JSON.stringify(logs[0].extra.signalRefs)),[{code:first.code,type:first.type,ts:first.ts,signalId:first.signalId}]);
 });

@@ -1,0 +1,7 @@
+{
+  "base": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+  "exitCode": 1,
+  "log": "/workspace/scratch/d1231d228727/assistant-business-integration-round/trusted-inputs/p24-otp-audit/baseline-rollback-with-dependency.log",
+  "initialHarnessErrorPreserved": "baseline-rollback.log",
+  "dependency": "src/core/runtime-trace.js copied exactly from base"
+}

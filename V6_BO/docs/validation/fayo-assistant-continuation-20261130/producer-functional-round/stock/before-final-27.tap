@@ -1,0 +1,509 @@
+TAP version 13
+# Subtest: shared stock boundary preserves all three original delivery kinds for a legacy user
+ok 1 - shared stock boundary preserves all three original delivery kinds for a legacy user
+  ---
+  duration_ms: 70.133083
+  type: 'test'
+  ...
+# Subtest: saved assistant disabled blocks each structurally identified stock delivery before message quota
+not ok 2 - saved assistant disabled blocks each structurally identified stock delivery before message quota
+  ---
+  duration_ms: 7.461971
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:72:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    early (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:64:19)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:74:95)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: saved stock category is consumed by the actual common sender
+not ok 3 - saved stock category is consumed by the actual common sender
+  ---
+  duration_ms: 8.248458
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:77:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    early (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:64:19)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:78:102)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: unmapped stock modes cannot borrow a score, caller approval or opportunity level
+not ok 4 - unmapped stock modes cannot borrow a score, caller approval or opportunity level
+  ---
+  duration_ms: 7.313229
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:80:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    early (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:64:19)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:83:79)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a matching complete holdings stock message still sends through the original queue
+ok 5 - a matching complete holdings stock message still sends through the original queue
+  ---
+  duration_ms: 7.051124
+  type: 'test'
+  ...
+# Subtest: the common holdings filter checks all original rows and all codes in the body
+not ok 6 - the common holdings filter checks all original rows and all codes in the body
+  ---
+  duration_ms: 6.80238
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:90:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    early (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:64:19)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:93:22)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: an extra body code cannot escape watch scope through a shorter recommendationRows array
+not ok 7 - an extra body code cannot escape watch scope through a shorter recommendationRows array
+  ---
+  duration_ms: 10.280655
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:95:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    early (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:64:19)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:97:64)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a known extra stock name in the rendered message is part of its scope
+not ok 8 - a known extra stock name in the rendered message is part of its scope
+  ---
+  duration_ms: 6.341332
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:99:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    early (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:64:19)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:101:62)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a name-only historical producer without complete rendered identities stays unknown in a personal mode
+not ok 9 - a name-only historical producer without complete rendered identities stays unknown in a personal mode
+  ---
+  duration_ms: 6.710048
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:103:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    early (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:64:19)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:105:68)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: matching original industry evidence allows the complete structured stock message
+ok 10 - matching original industry evidence allows the complete structured stock message
+  ---
+  duration_ms: 6.165076
+  type: 'test'
+  ...
+# Subtest: an extra body stock without an original frozen industry cannot inherit another stocks industry
+not ok 11 - an extra body stock without an original frozen industry cannot inherit another stocks industry
+  ---
+  duration_ms: 4.85962
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:111:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    early (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:64:19)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:113:64)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: conflicting or missing original industry rows cannot be replaced by current market classification
+not ok 12 - conflicting or missing original industry rows cannot be replaced by current market classification
+  ---
+  duration_ms: 5.821139
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:115:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    early (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:64:19)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:118:71)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: explicit industry references in the complete body are included in the subscription check
+not ok 13 - explicit industry references in the complete body are included in the subscription check
+  ---
+  duration_ms: 6.455314
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:121:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    early (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:64:19)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:123:60)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a current holdings withdrawal during queue wait blocks the frozen message and releases once
+not ok 14 - a current holdings withdrawal during queue wait blocks the frozen message and releases once
+  ---
+  duration_ms: 6.441325
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:125:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:127:22)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a current watchlist withdrawal during queue wait blocks the original dispatch
+not ok 15 - a current watchlist withdrawal during queue wait blocks the original dispatch
+  ---
+  duration_ms: 6.79608
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:129:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:131:22)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: saved preferences removed after admission cannot restore legacy allowance
+not ok 16 - saved preferences removed after admission cannot restore legacy allowance
+  ---
+  duration_ms: 8.01852
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:133:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:135:22)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the original beforeSend callback is followed by another current subscription check
+not ok 17 - the original beforeSend callback is followed by another current subscription check
+  ---
+  duration_ms: 7.537032
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:137:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    early (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:64:19)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:140:22)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: an original Promise with a forged ok field cannot serve as a synchronous stock callback
+not ok 18 - an original Promise with a forged ok field cannot serve as a synchronous stock callback
+  ---
+  duration_ms: 7.535469
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:142:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    early (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:64:19)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:145:22)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: an original synchronous veto is preserved by the shared stock guard
+ok 19 - an original synchronous veto is preserved by the shared stock guard
+  ---
+  duration_ms: 5.649143
+  type: 'test'
+  ...
+# Subtest: force and existing manual permission cannot turn a disabled stock subscription into approval
+not ok 20 - force and existing manual permission cannot turn a disabled stock subscription into approval
+  ---
+  duration_ms: 6.544264
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:151:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    early (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:64:19)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:153:103)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the shared stock layer retains the original final quote and news vetoes
+ok 21 - the shared stock layer retains the original final quote and news vetoes
+  ---
+  duration_ms: 12.603326
+  type: 'test'
+  ...
+# Subtest: an I/O outcome unknown keeps every original reservation and does not retry
+ok 22 - an I/O outcome unknown keeps every original reservation and does not retry
+  ---
+  duration_ms: 7.258517
+  type: 'test'
+  ...
+# Subtest: an original risk message without a structured stock delivery is not classified by its title or security code
+ok 23 - an original risk message without a structured stock delivery is not classified by its title or security code
+  ---
+  duration_ms: 9.018282
+  type: 'test'
+  ...
+# Subtest: fabricated assistant capability flags cannot bypass either original grant validation or stock preferences
+ok 24 - fabricated assistant capability flags cannot bypass either original grant validation or stock preferences
+  ---
+  duration_ms: 6.234613
+  type: 'test'
+  ...
+# Subtest: a common public stock queue repeats subscription review before its actual gateway attempt
+not ok 25 - a common public stock queue repeats subscription review before its actual gateway attempt
+  ---
+  duration_ms: 5.471552
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:177:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:179:76)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: public and optional email dispatch cannot skip changes made inside the original stock callback
+not ok 26 - public and optional email dispatch cannot skip changes made inside the original stock callback
+  ---
+  duration_ms: 6.096603
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:182:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    early (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:64:19)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:186:22)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: mutating caller arrays after queueing cannot move a previously rendered stock into the new selected scope
+not ok 27 - mutating caller arrays after queueing cannot move a previously rendered stock into the new selected scope
+  ---
+  duration_ms: 6.921052
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:188:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    none (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:63:25)
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-stock-producer.test.js:192:22)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 8
+# fail 19
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 441.302422

@@ -1,0 +1,33 @@
+{
+  "stage": "static",
+  "startedAtUTC": "2026-11-30T13:57:47.743611+00:00",
+  "command": [
+    "npm",
+    "run",
+    "check"
+  ],
+  "exitCode": 0,
+  "durationSeconds": 7.773,
+  "sourceBefore": {
+    "sha256": "c547d6074f2530e474065817e113e0a5871741bdbc914abd3cd3f94b22643523",
+    "files": 2962,
+    "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+  },
+  "sourceAfter": {
+    "sha256": "c547d6074f2530e474065817e113e0a5871741bdbc914abd3cd3f94b22643523",
+    "files": 2962,
+    "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+  },
+  "sourceUnchanged": true,
+  "counts": {},
+  "log": "static.log",
+  "environment": {
+    "TZ": "Asia/Shanghai",
+    "testConcurrency": "2",
+    "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "nativeTestSkipsRetained": true
+  },
+  "productionDeployed": false,
+  "realFeishuVerified": false,
+  "realDeviceReceipt": false
+}

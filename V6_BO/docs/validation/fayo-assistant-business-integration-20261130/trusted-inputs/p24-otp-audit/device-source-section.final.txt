@@ -1,0 +1,232 @@
+  function _vpBag() {
+    accessSecret = accessSecret || {};
+    accessSecret.view = accessSecret.view || {};
+    accessSecret.view.pending = accessSecret.view.pending || {};
+    return accessSecret.view.pending;
+  }
+  // ⛔ 2026-10-06 补（本轮角度：外部可控参数的边界）：申请号 req 是请求体里**原样带来**的字符串，
+  //    直接 `bag[req]` 取值的写法有两个洞：
+  //      ① 原型链：传 '__proto__' / 'constructor' / 'valueOf' 会命中原型链上的东西（恒为真值），
+  //         于是"放行"分支会把它当成一条真实申请往下走 —— 签发一枚只读设备令牌后执行
+  //         `it.state='allowed'; it.token=dt;`，等于往 Object.prototype 上挂属性，
+  //         **全进程每一个对象都凭空多出一个 token**（任何一处 `xxx.token` 读到的都是它）；
+  //      ② 类型混淆：传对象或数组时键会被强转成字符串 '[object Object]'，同样取不到真东西。
+  //    现在只认自有属性，且只认字符串键。
+  function _vpGet(req2) {
+    if (typeof req2 !== 'string' || !req2) return null;
+    const bag = _vpBag();
+    return Object.prototype.hasOwnProperty.call(bag, req2) ? bag[req2] : null;
+  }
+  function _vpLive(it, now = Date.now()) {
+    return !!it && typeof it === 'object' && !Array.isArray(it) &&
+      Number.isSafeInteger(it.ts) && it.ts > 0 && Number.isSafeInteger(now) &&
+      now >= it.ts && now - it.ts < 24 * 3600 * 1000;
+  }
+  // Native device notices retain their original security authority. Only the
+  // same live request/grant may leave the existing private queue; investment
+  // preferences cannot authorize or suppress these security events.
+  function _viewNoticeGuard(id, record, deviceToken = '') {
+    const view = viewStore(), createdAt = Date.now(), requestAt = record?.ts;
+    const accountHash = accessSecret?.hash, accountGen = _devGen('edit'), viewGen = _devGen('view');
+    const key = deviceToken ? devDigest(deviceToken) : null;
+    const device = key && view?.devices?.[key];
+    let lastAt = createdAt, blocked = false;
+    return () => {
+      const deny = () => { blocked = true; return {ok:false,why:'原设备申请或授权已失效，安全通知未发送'}; };
+      if (blocked) return deny();
+      try {
+        const now = Date.now(), currentView = viewStore();
+        if (!Number.isSafeInteger(now) || now < lastAt || !Number.isSafeInteger(createdAt) ||
+            currentView !== view || accessSecret?.hash !== accountHash ||
+            _devGen('edit') !== accountGen || _devGen('view') !== viewGen) return deny();
+        lastAt = now;
+        const current = currentView?.pending && Object.hasOwn(currentView.pending, id) ? currentView.pending[id] : null;
+        if (!deviceToken) {
+          // A repeated password submission may refresh pending.ts; it cannot
+          // renew the original notification's captured request deadline.
+          if (current !== record || record.state !== 'pending' || !_vpLive(record, now) ||
+              !Number.isSafeInteger(requestAt) || now < requestAt || now - requestAt >= 24 * 3600 * 1000) return deny();
+        } else if (record.state !== 'allowed' || current && current !== record ||
+            !device || currentView.devices?.[key] !== device || device.role !== 'view' ||
+            verifyDeviceToken(deviceToken) !== 'view' || isRevoked(deviceToken) ||
+            !Number.isSafeInteger(device.ts) || device.ts <= 0 || now < device.ts ||
+            viewIdleKeys({[key]:device}, now, viewIdleMs()).length) return deny();
+        // Successful one-time token pickup removes pending, but the original
+        // approved device remains the authority for its result notification.
+        return {ok:true};
+      } catch { return deny(); }
+    };
+  }
+  function _vpSweep() {                       // 24 小时前的申请自动作废，防无界增长
+    try {
+      const bag = _vpBag(), cut = Date.now() - 24 * 3600 * 1000;
+      const removed = new Map();
+      for (const k of Object.keys(bag)) if (!bag[k] || !Number.isSafeInteger(bag[k].ts) || bag[k].ts <= cut) {
+        removed.set(k, bag[k]); delete bag[k];
+      }
+      if (removed.size && !saveAccess()) {
+        for (const [key, value] of removed) Object.defineProperty(bag, key, {value,enumerable:true,writable:true,configurable:true});
+        throw Error('过期申请清理未能保存，已保留原记录');
+      }
+    } catch (e) {
+      // ⛔ 2026-10-06 修：过期申请清理后要落盘，写失败被静默吞掉 → 24 小时作废
+      //    只在内存里生效，重启后过期申请又回来了，而台账看起来一切正常。
+      console.error('[lock] 过期只读申请清理失败:', (e && e.message) || e);
+    }
+  }
+  function _viewFpApproved(fp) {              // 该指纹是否已被放行过
+    if (!fp) return false;
+    const bag = (viewStore() && viewStore().devices) || {};
+    for (const k of Object.keys(bag)) if (bag[k] && bag[k].fp === fp) return true;
+    return false;
+  }
+  // 统一处理"口令正确、但需要开发者放行"的只读登录；返回 true 表示已响应
+  function _viewGate(req, res, body) {
+    let _fp = '', _nm = '';
+    try { const b2 = JSON.parse(body || '{}'); _fp = String(b2.fp || '').slice(0, 40); _nm = String(b2.name || '').slice(0, 40); } catch {}
+    if (_viewFpApproved(_fp)) return false;   // 这台设备放行过 → 走原来的直接登录
+    _vpSweep();
+    const previousAccess = structuredClone(accessSecret);
+    const bag = _vpBag(), ip = clientIp(req) || '';
+    // ⚠️ 去重必须「指纹优先」：手机网络的出口 IP 每次请求都可能变（实测同一台手机
+    //    连续请求分别是 117.85.x / 1.71.x / 117.40.x），只按 IP 认设备的话，
+    //    同一个人点一次登录会被当成好几台新设备 → 每新建一条就给开发者推一条通知，
+    //    表现为「点一次弹出好多申请通知」。所以只要指纹对得上，就一定是同一台设备。
+    const _sameDev = it => (_fp && it.fp === _fp) || (ip && it.ip === ip);
+    // ① 已放行、但令牌还没被取走的：直接复用这一条，不再生成新申请
+    for (const k of Object.keys(bag)) {
+      const it = bag[k];
+      if (it && it.state === 'allowed' && _sameDev(it)) {
+        json(res, { ok: true, role: 'view', pending: true, req: k, note: '你已通过确认，正在进入…' });
+        return true;
+      }
+    }
+    // ①b 刚被拒绝过（30 分钟内）：直接回绝，不再新建、不再骚扰开发者。
+    //     否则对方每点一次登录就生成一条新申请 + 一条推送，等于被刷屏。
+    for (const k of Object.keys(bag)) {
+      const it = bag[k];
+      if (it && it.state === 'denied' && _sameDev(it) && Date.now() - (it.ts || 0) < 30 * 60 * 1000) {
+        json(res, { ok: false, role: 'view', denied: true, error: '开发者已拒绝过这台设备，30 分钟后可再次申请' });
+        return true;
+      }
+    }
+    // ② 同一指纹（或同一 IP）重复提交只更新那一条，避免刷出一堆待确认
+    let rid = '', _isNew = false;
+    for (const k of Object.keys(bag)) {
+      const it = bag[k];
+      if (it && it.state === 'pending' && _sameDev(it)) { rid = k; break; }
+    }
+    if (!rid) {
+      // ③ 同一 IP 只保留最新一条：更早的申请自动作废。
+      //    否则同一台手机换个浏览器 / 清了缓存，面板里就会堆出好几条同 IP 的申请，
+      //    根本分不清该放行哪一个（用户实际反馈过这个现象）。
+      for (const k of Object.keys(bag)) {
+        const it = bag[k];
+        if (it && it.state === 'pending' && ip && it.ip === ip) {
+          it.state = 'superseded'; it.doneAt = new Date().toLocaleString('zh-CN');
+        }
+      }
+      rid = crypto.randomBytes(12).toString('hex');
+      bag[rid] = { name: _nm || '只读设备', ip, fp: _fp || undefined, at: new Date().toLocaleString('zh-CN'), ts: Date.now(), state: 'pending' };
+      _isNew = true;
+    } else { bag[rid].ts = Date.now(); bag[rid].at = new Date().toLocaleString('zh-CN'); if (ip) bag[rid].ip = ip; }
+    if (!saveAccessOrRestore(previousAccess)) {
+      json(res, { ok: false, error: '只读设备申请保存失败，请重试' });
+      return true;
+    }
+    if (_isNew) {                                  // 只有真正的新申请才通知，重复提交不骚扰
+      try {
+        pushAll(`🔐 只读设备申请访问\n设备：${_nm || '未命名'}\nIP：${ip || '-'}\n时间：${new Date().toLocaleString('zh-CN')}\n请到电脑端面板「待确认只读设备」里放行。`, true,
+          {private:true,beforeSend:_viewNoticeGuard(rid,bag[rid])});
+      } catch {}
+    }
+    json(res, { ok: true, role: 'view', pending: true, req: rid, note: '口令正确，已通知开发者；等待确认后会自动进入，无需重复输入。' });
+    return true;
+  }
+  // 只读端轮询申请结果（外网未持令牌也能查，故必须进 isAuth 白名单）
+  if (p === '/api/lock/pending-status' && req.method === 'GET') {
+    const id = (u.searchParams && u.searchParams.get('req')) || '';
+    // ⛔ 同 pending-approve：req 来自查询串，完全外部可控，必须只认自有属性
+    const bag = _vpBag(), it = _vpGet(id);
+    if (!_vpLive(it)) return json(res, { ok: false, state: 'gone', error: '申请已失效，请重新输入口令' });
+    if (it.state === 'allowed') {
+      const tok = it.token;
+      const key = typeof tok === 'string' && devDigest(tok), device = key && viewStore()?.devices?.[key], now = Date.now();
+      if (!device || device.role !== 'view' || verifyDeviceToken(tok) !== 'view' || isRevoked(tok) ||
+          !Number.isSafeInteger(device.ts) || device.ts <= 0 || now < device.ts ||
+          viewIdleKeys({[key]:device}, now, viewIdleMs()).length)
+        return json(res, {ok:false,state:'gone',error:'原设备授权已失效，请重新申请'});
+      delete bag[id];                          // 一次性取走：reqId 泄漏也不会被复用
+      // ⛔ 2026-10-06 补（本轮角度：错误分支里的资源与状态回滚）：
+      //    没写进磁盘就把刚删掉的那条**原样还回内存**，否则磁盘上这条仍是 allowed 且带着同一枚令牌 ——
+      //    重启之后同一个申请号还能再取一次**同一枚只读令牌**，"一次性取走"的语义当场失效
+      //    （一个人拿到、另一个人照着同一个链接也能拿到）。内存与磁盘必须一起变，要不就都不变。
+      if (!saveAccess()) {
+        bag[id] = it;
+        return json(res, { ok: false, state: 'gone', error: '取走令牌没能写入 access.json（本次未生效，请重试一次）；若反复失败多为磁盘只读或空间不足。' });
+      }
+      return json(res, { ok: true, state: 'allowed', token: tok, role: 'view' });
+    }
+    if (it.state === 'denied') return json(res, { ok: false, state: 'denied', error: '开发者拒绝了该设备的访问申请' });
+    if (it.state !== 'pending') return json(res, {ok:false,state:'gone',error:'原申请已被替换或失效，请重新申请'});
+    return json(res, { ok: true, state: 'pending' });
+  }
+  if (p === '/api/lock/pending-list' && req.method === 'POST') {
+    let tok = ''; try { tok = (JSON.parse(body || '{}').token || ''); } catch {}
+    if (!requireEditor(res, tok, req)) return;
+    _vpSweep();
+    const bag = _vpBag();
+    const list = Object.keys(bag).filter(k => bag[k] && bag[k].state === 'pending')
+      .map(k => ({ req: k, name: bag[k].name, ip: bag[k].ip, at: bag[k].at, ts: bag[k].ts }))
+      .sort((a, b) => b.ts - a.ts);
+    // 状态一览：pending 待确认 / allowed 已放行(令牌被取走即删除) / denied 已拒绝 /
+    //           superseded 被同一设备的新申请取代而作废 / 超过 24h 由 _vpSweep 直接清除
+    const stats = { pending: 0, allowed: 0, denied: 0, superseded: 0 };
+    const recent = [];
+    for (const k of Object.keys(bag)) {
+      const it = bag[k]; if (!it) continue;
+      stats[it.state] = (stats[it.state] || 0) + 1;
+      if (it.state !== 'pending') recent.push({ name: it.name, ip: it.ip, state: it.state, at: it.doneAt || it.at || '' });
+    }
+    recent.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    return json(res, { ok: true, list, stats, recent: recent.slice(0, 5) });
+  }
+  if (p === '/api/lock/pending-approve' && req.method === 'POST') {
+    let b = {}; try { b = JSON.parse(body || '{}'); } catch {}
+    if (!requireEditor(res, b.token, req)) return;
+    const bag = _vpBag(), it = _vpGet(b.req);
+    if (!_vpLive(it) || it.state !== 'pending') return json(res, { ok: false, error: '申请不存在、已处理或已过期' });
+    if (b.allow === false) {
+      const _pv = it.state, _pd = it.doneAt;
+      it.state = 'denied'; it.doneAt = new Date().toLocaleString('zh-CN');
+      // ⛔ 同上：没落盘就把状态还回去，别让内存里"已拒绝"、磁盘上还挂着待确认
+      if (!saveAccess()) {
+        it.state = _pv; it.doneAt = _pd;
+        return json(res, { ok: false, error: '拒绝没能写入 access.json（申请仍是待确认状态），请重试一次；若反复失败多为磁盘只读或空间不足。' });
+      }
+      return json(res, { ok: true, state: 'denied' });
+    }
+    // 放行：签发长期只读令牌并登记进只读台账（带指纹 → 以后这台设备免二次确认）
+    const dt = mkDeviceToken('view');
+    const vs = accessSecret.view = accessSecret.view || {};
+    if (!vs.devices) vs.devices = {};
+    const _dkey = devDigest(dt);
+    vs.devices[_dkey] = {
+      name: it.name || '只读设备', ip: it.ip || '', at: new Date().toLocaleString('zh-CN'),
+      ts: Date.now(), fp: it.fp || undefined, role: 'view'
+    };
+    const _pv2 = { state: it.state, token: it.token, doneAt: it.doneAt };
+    it.state = 'allowed'; it.token = dt; it.doneAt = new Date().toLocaleString('zh-CN');
+    // ⛔ 同上：放行是"改了三处内存"（只读台账多一台 + 申请状态改 allowed + 挂上令牌），
+    //    没落盘就必须把这三处**全部撤回** —— 否则面板显示"已放行"、对方也真能进
+    //    （自证令牌不查台账），可磁盘上根本没有这台设备：重启后面板看不见、也永远撤销不掉。
+    if (!saveAccess()) {
+      delete vs.devices[_dkey];
+      it.state = _pv2.state; it.token = _pv2.token; it.doneAt = _pv2.doneAt;
+      return json(res, { ok: false, error: '放行没能写入 access.json（这台设备实际上未被授权），请重试一次；若反复失败多为磁盘只读或空间不足。' });
+    }
+    try { pushAll(`🔐 只读设备已放行\n设备：${it.name || '未命名'}\nIP：${it.ip || '-'}\n时间：${new Date().toLocaleString('zh-CN')}`, true,
+      {private:true,beforeSend:_viewNoticeGuard(b.req,it,dt)}); } catch {}
+    return json(res, { ok: true, state: 'allowed', name: it.name });
+  }
+

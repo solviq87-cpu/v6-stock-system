@@ -1,0 +1,80 @@
+TAP version 13
+# Subtest: invalid date cannot be an open trading session
+ok 1 - invalid date cannot be an open trading session
+  ---
+  duration_ms: 2.88081
+  type: 'test'
+  ...
+# Subtest: uncovered future weekdays are unknown, not open sessions
+ok 2 - uncovered future weekdays are unknown, not open sessions
+  ---
+  duration_ms: 1.286802
+  type: 'test'
+  ...
+# Subtest: bundled known-year weekday, holiday and weekend behavior is retained
+not ok 3 - bundled known-year weekday, holiday and weekend behavior is retained
+  ---
+  duration_ms: 2.277156
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/legacy-calendar-fallback-boundaries.test.js:24:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/legacy-calendar-fallback-boundaries.test.js:26:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: explicit original calendar may declare a later session and still owns its failures
+not ok 4 - explicit original calendar may declare a later session and still owns its failures
+  ---
+  duration_ms: 1.203315
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/legacy-calendar-fallback-boundaries.test.js:28:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/legacy-calendar-fallback-boundaries.test.js:30:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: invalid date never reaches the configured calendar, even if its stub returns open
+ok 5 - invalid date never reaches the configured calendar, even if its stub returns open
+  ---
+  duration_ms: 1.076987
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 3
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 239.013462

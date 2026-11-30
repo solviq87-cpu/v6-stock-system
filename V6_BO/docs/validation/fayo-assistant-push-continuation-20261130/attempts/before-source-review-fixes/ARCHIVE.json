@@ -1,0 +1,66 @@
+{
+  "role": "preserved-first-frozen-run-before-two-source-review-fixes",
+  "sourceFingerprint": "d8f5ea8eba71d02db4e2b2818e23acbbca2473a26501cfc9b9a9b0a4f445355a",
+  "tests": 10774,
+  "pass": 10770,
+  "fail": 0,
+  "skipped": 4,
+  "files": [
+    {
+      "sourceName": "full.json",
+      "archivedPath": "full.json",
+      "originalBytes": 1093,
+      "originalSha256": "d56f2dbcc9510bfa23fb853da1564f4c95acb1a5492070f33ecd2ff82141e5fa",
+      "archivedSha256": "d56f2dbcc9510bfa23fb853da1564f4c95acb1a5492070f33ecd2ff82141e5fa"
+    },
+    {
+      "sourceName": "full.tap",
+      "archivedPath": "full.tap.gz",
+      "originalBytes": 2606976,
+      "originalSha256": "034ca7144957a89cdbe7281f536792b11e8bd08d7d92c9dad8a3ebe525056805",
+      "archivedSha256": "926f285e309d70ba65c9e717ed1877e8bdf3c1ae48ed2cd5f2c6b124a67542f1"
+    },
+    {
+      "sourceName": "static.json",
+      "archivedPath": "static.json",
+      "originalBytes": 998,
+      "originalSha256": "803bb1332978e350366f1ad5a9ec9eab4028773c529ffca907bd999e491ef693",
+      "archivedSha256": "803bb1332978e350366f1ad5a9ec9eab4028773c529ffca907bd999e491ef693"
+    },
+    {
+      "sourceName": "static.log",
+      "archivedPath": "static.log",
+      "originalBytes": 1922,
+      "originalSha256": "c25238fe95f4393b90b4261268e974451eb3463e928ec5c6e7e5bc33669514fd",
+      "archivedSha256": "c25238fe95f4393b90b4261268e974451eb3463e928ec5c6e7e5bc33669514fd"
+    },
+    {
+      "sourceName": "boot-isolated.json",
+      "archivedPath": "boot-isolated.json",
+      "originalBytes": 1032,
+      "originalSha256": "a696fb80750e3f30749130bd13767bb513956473256b5cfdeb350938bfc12af4",
+      "archivedSha256": "a696fb80750e3f30749130bd13767bb513956473256b5cfdeb350938bfc12af4"
+    },
+    {
+      "sourceName": "boot-isolated.log",
+      "archivedPath": "boot-isolated.log",
+      "originalBytes": 200,
+      "originalSha256": "34bdb20db658c23f0025fed165136ac2d975660f36a6593f292f4201f4660aa9",
+      "archivedSha256": "34bdb20db658c23f0025fed165136ac2d975660f36a6593f292f4201f4660aa9"
+    },
+    {
+      "sourceName": "boot-offline.json",
+      "archivedPath": "boot-offline.json",
+      "originalBytes": 1060,
+      "originalSha256": "6628bfa7a40143b5c5d7dad59c1a73433a547a3987f028166c9ed191bec2ae0a",
+      "archivedSha256": "6628bfa7a40143b5c5d7dad59c1a73433a547a3987f028166c9ed191bec2ae0a"
+    },
+    {
+      "sourceName": "boot-offline.log",
+      "archivedPath": "boot-offline.log",
+      "originalBytes": 294,
+      "originalSha256": "8144c44df473ebdde3e3a1cb09145daf49d657ce372e055524dc8d5c375aa97d",
+      "archivedSha256": "8144c44df473ebdde3e3a1cb09145daf49d657ce372e055524dc8d5c375aa97d"
+    }
+  ]
+}

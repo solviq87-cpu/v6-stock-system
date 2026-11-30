@@ -52,17 +52,18 @@ test('real batch sender persists exact signal references only for included rows,
   quoteSource:'vendor-original',quoteMode:'public-live-unverified',canNotify:true,volume:10000,amount:90000};
  const logs=[];
  class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
- const context={Date:Clock,require:productionRequire,INTRADAY:{buf:new Map([['first',originalRow],['omitted',omitted]]),parts:[],firstAt:now-60000},
+ const context={Date:Clock,require:productionRequire,INTRADAY:{buf:new Map(),parts:[],firstAt:now-60000},
   INTRADAY_MAX_ITEMS:1,ALERT_RANK:{},alertScore:()=>0,buildAlertsReport:()=> '000001',
   redactSecrets:x=>x,extractStockCodes:()=>['000001'],inManualPush:()=>false,isReplica:()=>true,
   pushLog:(status,title,data)=>logs.push({ts:now,status,title,...data}),console:{log(){}},sseSendEdit(){},_pushLast:null};
  vm.createContext(context);
  require('./helpers/news-known-empty-fixture').install(context);
  for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows',
-  'recommendationSendOptions','prepareRecommendationDelivery','pushAll','flushIntraday']){
+  'recommendationSendOptions','prepareRecommendationDelivery','pushAll']){
   const start=src.indexOf('function '+name+'('),end=src.indexOf('\n}\n',start)+2;
   assert.ok(start>=0&&end>start);vm.runInContext(src.slice(start,end),context);
  }
+ require('./helpers/intraday-producer-fixture').install(context);context.enqueueIntraday([originalRow,omitted]);
  context.flushIntraday();
  assert.equal(logs.length,1);
  assert.deepEqual(JSON.parse(JSON.stringify(logs[0].extra.signalRefs)),[first]);

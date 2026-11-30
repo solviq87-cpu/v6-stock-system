@@ -1,0 +1,23 @@
+{
+  "scope": "actual producer/options/pushAll/private queue with isolated raw transport; editor SSE boundary observed",
+  "results": [
+    {
+      "kind": "nextplan",
+      "privateTransportCalls": 0,
+      "privateSseEvents": 0,
+      "assistantEnabled": false
+    },
+    {
+      "kind": "auction",
+      "privateTransportCalls": 0,
+      "privateSseEvents": 0,
+      "assistantEnabled": false
+    },
+    {
+      "kind": "preview",
+      "privateTransportCalls": 0,
+      "privateSseEvents": 0,
+      "assistantEnabled": false
+    }
+  ]
+}

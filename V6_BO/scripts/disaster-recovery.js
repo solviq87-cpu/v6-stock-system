@@ -6,9 +6,9 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 function safeName(name){return typeof name==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/.test(name)&&name!=='.'&&name!=='..'}
-function regularFile(p){const s=fs.lstatSync(p);if(!s.isFile()||s.size>64*1024*1024)throw Error('not a regular state file or too large: '+p);return s}
+function regularFile(p,maxBytes=64*1024*1024){const s=fs.lstatSync(p);if(!s.isFile()||s.size>maxBytes)throw Error('not a regular state file or too large: '+p);return s}
 function noSymlinkAncestors(target){let current=path.resolve(target);while(true){{try{const stat=fs.lstatSync(current);if(stat.isSymbolicLink())throw Error('symlink in backup/restore path: '+current)}catch(e){if(e.code!=='ENOENT')throw e}}const parent=path.dirname(current);if(parent===current)break;current=parent}}
-function syncDirectory(dir){let fd;try{fd=fs.openSync(dir,'r');fs.fsyncSync(fd)}catch(e){if(!['EINVAL','ENOTSUP','EISDIR','EPERM'].includes(e.code))throw e}finally{if(fd!==undefined)fs.closeSync(fd)}}
+function syncDirectory(dir){let fd;try{fd=typeof dir==='number'?dir:fs.openSync(dir,'r');fs.fsyncSync(fd)}catch(e){if(!['EINVAL','ENOTSUP','EISDIR','EPERM'].includes(e.code))throw e}finally{if(fd!==undefined&&typeof dir!=='number')fs.closeSync(fd)}}
 function writeAtomic(dest,bytes){fs.mkdirSync(path.dirname(dest),{recursive:true});const tmp=dest+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';let fd;try{fd=fs.openSync(tmp,'wx',0o600);fs.writeFileSync(fd,bytes);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;fs.renameSync(tmp,dest);syncDirectory(path.dirname(dest))}finally{if(fd!==undefined)try{fs.closeSync(fd)}catch{};try{fs.unlinkSync(tmp)}catch{}}}
 function captureFailure(code){const error=Error(code);error.code=code;throw error}
 function captureOptions(options){
@@ -28,8 +28,8 @@ function captureOptions(options){
  return {maxTotalBytes,expected};
 }
 function sameFile(a,b){return a.isFile()&&b.isFile()&&['dev','ino','size','mtimeMs','ctimeMs','mode'].every(key=>a[key]===b[key])}
-function captureBytes(file,expected,remaining){
- const initial=regularFile(file);noSymlinkAncestors(file);
+function captureBytes(file,expected,remaining,maxFileBytes=64*1024*1024){
+ const initial=regularFile(file,maxFileBytes);noSymlinkAncestors(file);
  if(expected&&initial.size!==expected.size)captureFailure('BACKUP_SOURCE_CHANGED');
  if(initial.size>remaining)captureFailure('BACKUP_BYTE_BUDGET_EXCEEDED');
  const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
@@ -63,11 +63,27 @@ function checkedBackupBytes(directory,item){
  try{return captureBytes(path.join(directory,item.name),item,item.size);}
  catch(error){throw Error('backup integrity mismatch: '+item.name,{cause:error});}
 }
-function verify(backupDir){
+function validateBackupManifest(manifest){
+ if(!manifest||manifest.schema!==1||!Array.isArray(manifest.files)||!manifest.files.length||typeof manifest.createdAt!=='string'||!Number.isFinite(Date.parse(manifest.createdAt))||new Date(manifest.createdAt).toISOString()!==manifest.createdAt)throw Error('invalid backup manifest');
+ const seen=new Set();for(const item of manifest.files){if(!item||!safeName(item.name)||item.name==='manifest.json'||seen.has(item.name)||!Number.isSafeInteger(item.size)||item.size<0||item.size>64*1024*1024||typeof item.sha256!=='string'||!/^[a-f0-9]{64}$/.test(item.sha256))throw Error('unsafe or duplicate backup entry');seen.add(item.name);}
+ return manifest;
+}
+function checkBackupContents(dir,manifest){
+ const actual=fs.readdirSync(dir).sort(),expected=['manifest.json',...manifest.files.map(item=>item.name)].sort();
+ if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error('unexpected backup contents');
+}
+// Metadata first lets encrypted consumers enforce their encoded-byte budget
+// before allocating file contents. verify() retains the original full check.
+function readBackupManifest(backupDir){
  const dir=path.resolve(backupDir),manifestFile=path.join(dir,'manifest.json');noSymlinkAncestors(dir);regularFile(manifestFile);
- const manifest=JSON.parse(captureBytes(manifestFile,null,64*1024*1024).toString('utf8'));if(manifest.schema!==1||!Array.isArray(manifest.files)||!manifest.files.length||typeof manifest.createdAt!=='string'||!Number.isFinite(Date.parse(manifest.createdAt))||new Date(manifest.createdAt).toISOString()!==manifest.createdAt)throw Error('invalid backup manifest');
- const seen=new Set();for(const item of manifest.files){if(!item||!safeName(item.name)||item.name==='manifest.json'||seen.has(item.name)||!Number.isSafeInteger(item.size)||item.size<0||item.size>64*1024*1024||typeof item.sha256!=='string'||!/^[a-f0-9]{64}$/.test(item.sha256))throw Error('unsafe or duplicate backup entry');seen.add(item.name);checkedBackupBytes(dir,item)}
- const actual=fs.readdirSync(dir).sort();const expected=['manifest.json',...seen].sort();if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error('unexpected backup contents');
+ const manifest=validateBackupManifest(JSON.parse(captureBytes(manifestFile,null,64*1024*1024).toString('utf8')));
+ checkBackupContents(dir,manifest);
+ return manifest;
+}
+function verify(backupDir){
+ const dir=path.resolve(backupDir),manifest=readBackupManifest(dir);
+ for(const item of manifest.files)checkedBackupBytes(dir,item);
+ checkBackupContents(dir,manifest);
  return manifest;
 }
 function restore(backupDir,destination,{apply=false}={}){
@@ -92,4 +108,4 @@ function restore(backupDir,destination,{apply=false}={}){
  return {verified:true,restored:true,files:manifest.files.map(x=>x.name)};
 }
 if(require.main===module){try{const [action,...args]=process.argv.slice(2);let result;if(action==='backup'&&args.length>=2)result=backup(args.slice(1),args[0]);else if(action==='verify'&&args.length===1)result=verify(args[0]);else if(action==='restore'&&(args.length===2||args.length===3&&args[2]==='--apply'))result=restore(args[0],args[1],{apply:args[2]==='--apply'});else throw Error('usage: backup <new-dir> <state-file...> | verify <backup-dir> | restore <backup-dir> <empty-dir> [--apply]');console.log(JSON.stringify(result,null,2))}catch(e){console.error(e.message);process.exitCode=1}}
-module.exports={backup,verify,restore};
+module.exports={backup,verify,restore,readBackupManifest,validateBackupManifest,checkBackupContents,captureBytes,noSymlinkAncestors,syncDirectory};

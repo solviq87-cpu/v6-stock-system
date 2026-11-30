@@ -10,6 +10,8 @@
 //   4) 对外只暴露纯函数，便于离线回测（沙箱无行情时也能 learn/verify）。
 
 const A = require('./analysis.js');   // 复用统一的涨停口径（纯函数模块，无副作用）
+const {createParticipationPlan,evaluateParticipationPlan,verifyPlanIntegrity}=require('./src/core/participation-plan');
+const {digest}=require('./src/core/research-workspace-store');
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pct1 = v => (v == null || !isFinite(v) ? null : +(+v).toFixed(1));
@@ -259,17 +261,12 @@ function evaluate(o, cfg) {
   for (const k of Object.keys(D)) raw += D[k] * (Number(W[k]) || 0);
   score = clamp(Math.round(raw), 0, 100);
 
-  // ── 进出场计划 ─────────────────────────────────────────────
+  // ── 冻结参与计划 ────────────────────────────────────────────
+  // 评分不能证明价格合理或已经确认。缺原时点、结构、费用或市场证据时
+  // 保留候选解释，但所有可执行价位明确为空，不再套用固定百分比。
   const price = +(stock.price || t.close || 0);
-  // 止损取 MA5 与 -4.5% 两者更严格者，但**不能宽于 8%**：
-  // MA5 远离现价时（例如高位加速票）会算出 -30% 的止损，那等于没有止损，
-  // 属于"假止损"，会让人亏到不可收拾。这里强制约束在 -4.5%~-8% 的纪律区间。
-  let stopRef = Math.min(t.ma5 != null ? t.ma5 : price * 0.95, price * 0.955);
-  stopRef = Math.max(stopRef, price * 0.92);
-  const stop = +stopRef.toFixed(2);
-  const invalid = [];
-  if (t.ma5) invalid.push(`次日跌破MA5(${t.ma5.toFixed(2)}) 且不能快速收回 → 形态失效`);
-  invalid.push(`跌破止损位 ${stop}（约-${((price - stop) / price * 100).toFixed(1)}%）无条件走`);
+  const invalid = ['原确认条件失效或独立风险升级时重新评估，触发风险不代表已成交退出'];
+  if (t.ma5) invalid.push(`次日跌破MA5(${t.ma5.toFixed(2)}) 且不能快速收回 → 形态需重新评估`);
   if (vr != null && vr >= 3) invalid.push('次日若缩量回落至均价下方，视为资金撤退');
   if (f.cont >= 2) invalid.push('次日资金转为净流出且板块转弱 → 逻辑证伪');
 
@@ -278,10 +275,31 @@ function evaluate(o, cfg) {
   if (sector) confirm.push(`板块【${sector.name}】次日仍有涨停/领涨股出现`);
   confirm.push('不出现"高开低走且放量"的分时形态');
 
-  let grade = '观望';
-  if (score >= 75) grade = '可主动布局';
-  else if (score >= 60) grade = '可轻仓试';
-  else if (score >= 45) grade = '列入观察';
+  const quote=o.quote||stock,now=Number.isSafeInteger(o.now)?o.now:Date.now();
+  const history=o.history||{rows,source:o.klineMetadata?.source||o.klineMetadata?.src||null,
+    priceBasis:o.klineMetadata?.priceBasis||o.klineMetadata?.adjust||null,
+    availableAt:o.klineMetadata?.availableAt||o.klineMetadata?.receivedAt||null};
+  const dataAt=Number.isSafeInteger(o.dataAt)?o.dataAt:Number.isSafeInteger(o.asOf)?o.asOf:
+    Number.isSafeInteger(quote.quoteAt)?quote.quoteAt:null;
+  const mode=t.breakout20?'breakout':'pullback';
+  const conditionFields=mode==='pullback'?['supportHeld','reboundConfirmed']:['breakoutHeld','volumeConfirmed'];
+  const signal=o.signal||(o.researchContext?{code:stock.code,name:stock.name,researchContext:o.researchContext}:null)||{
+    signalId:'nextplan-'+digest({code:stock.code,dataAt,rule:'nextplan-score-20261130.1'}).slice(0,32),signalVersion:1,
+    code:stock.code,name:stock.name,strategyId:'nextplan',strategyName:'次日条件参与研究',strategyVersion:'nextplan-score-20261130.1',
+    dataAt,expiresAt:o.expiresAt??cfg.planExpiresAt??null,horizon:{tradingDays:1},stage:'candidate',
+    evidence:[{source:quote.quoteSource??null,dataAt:quote.quoteAt??null,availableAt:quote.receivedAt??null,
+      description:'原评分使用的同一逐票报价；接收时刻不替代原报价时刻'}],counterEvidence:risks,risks,
+    confirmation:{mode,conditions:conditionFields.map(field=>({id:field,field,operator:'eq',value:true,
+      description:field==='supportHeld'?'参考支撑仍有效':field==='reboundConfirmed'?'回调后已有回升确认':
+        field==='breakoutHeld'?'突破后已站稳冻结触发位':'量能达到事前约定的确认条件'}))},invalidation:invalid};
+  const frozen=o.frozenParticipationPlan;
+  if(frozen&&(!verifyPlanIntegrity(frozen)||frozen.code!==stock.code))throw Error('原冻结计划身份或完整性不一致');
+  const participationPlan=frozen?evaluateParticipationPlan(frozen,{quote,confirmations:o.confirmations||null,
+    signal:o.signal||undefined,riskFacts:o.riskFacts||[],now}):
+    createParticipationPlan({signal,quote,history,market:o.market||{},settings:cfg.participation||{},
+      previousPlan:o.previousPlan||null,revisionReason:o.revisionReason||null,now});
+  const grade=participationPlan.stateLabel;
+  if(participationPlan.missing.length)risks.push('参与计划依据不足，保持观察：'+participationPlan.missing.join('、'));
 
   return {
     code: stock.code, name: stock.name, price, pct: pct1(dp), turnover: pct1(to),
@@ -293,8 +311,9 @@ function evaluate(o, cfg) {
       'A股T+1：次日买入的当天【不能卖出】，所以盘中跌破止损也只能下一交易日处理 → 仓位必须留出余地',
       '次日若一字/大幅高开超过计划进场区间上沿，宁可放弃不追（追高会直接破坏赔率）'
     ],
-    entry: [+(price * 0.995).toFixed(2), +(price * 1.015).toFixed(2)],
-    stop, target: +(Math.max(t.hi20 || price, price) * 1.03).toFixed(2),
+    entry: participationPlan.entry?[participationPlan.entry.low,participationPlan.entry.high]:[null,null],
+    stop:participationPlan.risk?.initialStop??null,target:participationPlan.targets[0]?.high??null,
+    participationPlan,canParticipate:participationPlan.canParticipate,canTrade:false,
     reasons, risks, invalid, confirm
   };
 }
@@ -339,7 +358,9 @@ function formatPlan(p) {
     if (x.sector) L.push(`  板块：${x.sector}`);
     L.push(`  【为什么选它】`);
     x.reasons.slice(0, 4).forEach(s => L.push(`    · ${s}`));
-    L.push(`  【怎么动手】参考进场 ${x.entry[0]}~${x.entry[1]}；止损 ${x.stop}；上方目标 ${x.target}`);
+    if(x.entry?.every(value=>typeof value==='number'&&Number.isFinite(value)))
+      L.push(`  【怎么动手】条件计划：参考区间 ${x.entry[0]}~${x.entry[1]}；不追高上限 ${x.participationPlan?.entry?.noChase??x.entry[1]}；风险线 ${x.stop}；阶段目标 ${x.target}；进入区间仍需确认`);
+    else L.push('  【怎么动手】仅观察；原时点、结构、波动、成本或风险空间不足，尚未生成价位');
     L.push(`  【什么情况算我错了】`);
     x.invalid.slice(0, 2).forEach(s => L.push(`    · ${s}`));
     L.push(`  【次日怎么验证】`);

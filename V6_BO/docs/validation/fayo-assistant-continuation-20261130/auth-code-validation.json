@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "baseCandidate": "cdcb7513d160a9df61a60ddfe729aa79be728d53",
+  "scope": "Original /api/auth/code authorization-code notification",
+  "problem": "The original ten-minute code was still notified through pushAll and the ordinary response queue, without binding the queued message to the continued grant or request authority.",
+  "change": "Use the existing pushVerifyCode private security lane and shared 1200ms scheduler. Keep the original ten-minute redemption grant. Dispatch uses the security lane's existing maximum five-minute window and checks exact AUTH_CODES object, original exp and role, plus current editor authority.",
+  "newCounterexamples": 8,
+  "before": {
+    "tests": 8,
+    "passed": 0,
+    "failed": 8,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "after": {
+    "tests": 48,
+    "passed": 48,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "realHttp": {
+    "tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "newLegacyAuthorizationCodeCase": 1,
+    "observedGapMs": 1203,
+    "originalGrantMinutes": 10,
+    "realGateway": false
+  },
+  "commands": {
+    "before": "node --test --test-name-pattern='actual authorization code' V6_BO/tests/feishu-server-transport.test.js",
+    "after": "node --test V6_BO/tests/feishu-server-transport.test.js V6_BO/tests/feishu-security-queue.test.js V6_BO/tests/feishu-transport-scheduler.test.js",
+    "realHttp": "node --test --test-reporter=tap V6_BO/tests/feishu-settings-browser-fixture.test.js"
+  },
+  "receiptSemantics": "Unknown remains unknown and is not automatically replayed. A notification failure does not silently create, consume or replace the original HTTP grant. Logs contain redacted fixed text.",
+  "newCases": [
+    "ordinary request hangs",
+    "redeemed grant",
+    "replacement grant",
+    "expired grant",
+    "revoked request authority",
+    "changed role",
+    "extended expiry",
+    "unknown after I/O"
+  ],
+  "evidence": {
+    "before": "auth-code-before.log.gz",
+    "after": "auth-code-after.log.gz",
+    "http": "auth-code-http-after.tap"
+  },
+  "realExternalMessages": 0,
+  "productionReleased": false
+}

@@ -306,6 +306,7 @@ function privatePushHarness({requiresNewsReview = false} = {}) {
   const queued = [], checks = [], logs = []; let newsAllowed = true, releases = 0;
   const context = {
     require:serverRequire, process: {env: {}}, S: {config: {}}, Date, console: {log() {}, error() {}},
+    userConfigStore: {verify:()=>0},
     prepareRecommendationDelivery: text => ({ok: true, text, kind: 'current-recommendation', requiresNewsReview,
       ...(requiresNewsReview ? {newsRows: [{code: '600000'}]} : {})}),
     redactSecrets: text => text, extractStockCodes: () => ['600000'], inManualPush: () => false, isReplica: () => false,
@@ -329,7 +330,7 @@ function privatePushHarness({requiresNewsReview = false} = {}) {
     assert.ok(a >= 0 && b > a); return source.slice(a, b);
   };
   vm.createContext(context);
-  vm.runInContext([extract('freezeNewsRecommendationRows'), extract('feishuSendPrivate'), source.slice(start, end)].join('\n'),
+  vm.runInContext([extract('freezeNewsRecommendationRows'), extract('feishuProbeAuthority'), extract('feishuSendPrivate'), source.slice(start, end)].join('\n'),
     context, {filename: 'production-pushAll-contract.js'});
   return {context, queued, checks, logs, releases: () => releases, setNews: value => { newsAllowed = value; }};
 }
@@ -399,7 +400,12 @@ test('same decision travels from persisted trigger and private receipt to read-o
   const alert=await x.commitObservation();
   assert.equal(await x.options.sendPrivate(alert),true);
   push.queued[0].callback(true,'ok');await Promise.resolve();
-  const saved=push.logs.find(row=>row[0]==='✅ 已送达(私密)')[2].extra;
+  const accepted=push.logs.find(row=>row[0]==='✅ 网关已受理(私密)');
+  assert.ok(accepted,'the actual private sender must retain its gateway receipt');
+  assert.match(accepted[2].note,/尚未确认接收端收到/);
+  assert.equal(push.logs.some(row=>row[0]==='✅ 已送达(私密)'),false,
+    'a gateway acceptance must not claim that the user device received the message');
+  const saved=accepted[2].extra;
   const {noticeRef}=require('../src/core/paper-plan-notice-review');
   const ref=noticeRef(saved.planNotice,saved.signalRefs);
   assert.equal(ref.alertId,alert.id);assert.equal(noticeRef(ref,[{...saved.signalRefs[0],ts:0}]),null);

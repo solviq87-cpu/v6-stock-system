@@ -17,7 +17,7 @@ let pass = 0, fail = 0;
 const ok = (c, n, g) => { if (c) { pass++; console.log('  ✅ ' + n + (g !== undefined ? '  → ' + g : '')); } else { fail++; console.log('  ❌ ' + n + '  → ' + g); } };
 const sec = t => console.log('\n' + t);
 
-// ── 把 server.js 里的四个函数抠出来跑真的行为测试（不是对着源码做字符串断言）──
+// ── 提取实际发送器、授权包装和展示函数做隔离行为测试 ──
 function grabFn(name) {
   const i = SV.indexOf('function ' + name + '(');
   if (i < 0) return '';
@@ -27,14 +27,41 @@ function grabFn(name) {
 const FULL = 'https://open.feishu.cn/open-apis/bot/v2/hook/00000000-0000-4000-8000-000000000001';
 const _S = { config: { feishuWebhook: FULL, feishuSecret: '' } };
 const _crypto = { createHmac: () => ({ update: () => ({ digest: () => 'FAKESIGN' }) }) };
+// Run the actual shared scheduler on a deterministic clock. Only the transport
+// below is replaced; advancing an actual timer is not an admission bypass.
+let probeClock=0,probeTimerId=0;
+const probeTimers=new Map();
+const probeScheduler=require('./src/server/feishu-transport-scheduler').createFeishuTransportScheduler({
+  minGap:1200,now:()=>probeClock,
+  setTimer:(run,delay)=>{const id=++probeTimerId;probeTimers.set(id,{at:probeClock+delay,run});return id;},
+  clearTimer:id=>probeTimers.delete(id)
+});
+function probeFixture(...args){
+  const result=api.feishuProbe(...args);
+  for(let n=0;probeScheduler.stats().queued;n++){
+    if(n>=100)throw Error('isolated probe scheduler did not make bounded progress');
+    const next=[...probeTimers].sort((a,b)=>a[1].at-b[1].at||a[0]-b[0])[0];
+    if(!next)throw Error('isolated probe has no scheduled dispatch');
+    probeTimers.delete(next[0]);probeClock=next[1].at;next[1].run();
+  }
+  return result;
+}
 let api;
 try {
   // hw 轮：飞书 text 载荷过 stripHtmlTags（纯文本通道不许带 <b>），沙箱必须一起带上
-  const src = ['feishuChannel','maskHook', 'feishuMask', 'feishuProbe', 'feishuErrTip', 'stripHtmlTags'].map(grabFn).join('\n');
-  // ⚠️ require 必须显式注入：new Function 造出的作用域里没有 require，
-  //    feishuProbe 那句 `_https || require('https')` 会直接 ReferenceError。
-  //    注入真实的 require 也不影响隔离 —— 下面所有用例都传了假 https，短路不求值。
-  api = new Function('crypto', 'S', 'require', 'classifyFeishuReceipt', 'feishuSettings', src + '\nreturn { maskHook, feishuMask, feishuProbe, feishuErrTip };')(_crypto, _S, require, require('./src/core/feishu-receipt').classifyFeishuReceipt, require('./src/server/feishu-settings'));
+  const src = ['feishuChannel','maskHook', 'feishuMask', 'feishuProbeSend','feishuProbeAuthority','feishuProbe', 'feishuErrTip', 'stripHtmlTags'].map(grabFn).join('\n');
+  // Explicit dependencies keep the real wrapper and raw sender together.
+  // HTTPS is always supplied by a fixture; unexpected module/network access
+  // rejects instead of falling through to a real external transport.
+  const isolatedRequire=name=>{
+    if(name==='./src/research/shortline-notice-scheduler')return {noticeAuthorityVersion:()=>0};
+    throw Error('unexpected module/network request in isolated probe: '+name);
+  };
+  api = new Function('crypto', 'S', 'require', 'classifyFeishuReceipt', 'feishuSettings',
+    'feishuTransportScheduler','userConfigStore','isReplica','process',
+    src + '\nreturn { maskHook, feishuMask, feishuProbeSend, feishuProbe, feishuErrTip };')(
+      _crypto,_S,isolatedRequire,require('./src/core/feishu-receipt').classifyFeishuReceipt,
+      require('./src/server/feishu-settings'),probeScheduler,{verify:()=>0},()=>false,{env:{}});
 } catch (e) { console.log('  ❌ 无法提取函数：' + e.message); fail++; }
 
 sec('① 打码：要认得出是哪一台，又不能泄露完整地址');
@@ -67,26 +94,29 @@ if (api) {
     }
   });
   const run = async () => {
-    const good = await api.feishuProbe('abc123', '', null, stub({ code: 0, msg: 'success' }));
+    const good = await probeFixture('abc123', '', null, stub({ code: 0, msg: 'success' }));
     ok(good.ok === true, 'code=0 → 判定成功', JSON.stringify(good));
-    const limited = await api.feishuProbe('abc123', '', null, stub({ code: 9499, msg: 'too many request' }));
+    const limited = await probeFixture('abc123', '', null, stub({ code: 9499, msg: 'too many request' }));
     ok(limited.ok === false && /9499/.test(limited.msg), '9499 限流 → 失败且带回飞书原话', limited.msg);
-    const killed = await api.feishuProbe('abc123', '', null, stub({ code: 19001, msg: 'bot not exist' }));
+    const killed = await probeFixture('abc123', '', null, stub({ code: 19001, msg: 'bot not exist' }));
     ok(killed.ok === false && /19001/.test(killed.msg), '机器人不存在 → 失败', killed.msg);
-    const net = await api.feishuProbe('abc123', '', null, stub(null, 'error'));
+    const net = await probeFixture('abc123', '', null, stub(null, 'error'));
     ok(net.ok === false && /ENOTFOUND/.test(net.msg), '网络异常 → 失败并说清原因', net.msg);
-    const to = await api.feishuProbe('abc123', '', null, stub(null, 'timeout'));
+    const to = await probeFixture('abc123', '', null, stub(null, 'timeout'));
     ok(to.ok === false && /超时/.test(to.msg), '超时 → 失败并说超时', to.msg);
     // 参数顺序回归：业务侧的自然写法是 (id, 密钥, 文案)。曾经把注入用的假 https
     // 排在第三位，业务侧一传文案就把字符串灌进注入口 → mod.request is not a function。
-    const biz = await api.feishuProbe('abc123', '', '这是一条正常的体检文案', stub({ code: 0 }));
+    const biz = await probeFixture('abc123', '', '这是一条正常的体检文案', stub({ code: 0 }));
     ok(biz.ok === true, '业务侧按 (id,密钥,文案) 调用必须成功（注入口只能排最后）', JSON.stringify(biz));
     // 体检只许 STAT：不能把候选地址写进 S.config（体检归体检，落盘归落盘）
     ok(_S.config.feishuWebhook === FULL, '体检不改动当前配置', _S.config.feishuWebhook.slice(-8));
     // 路径里必须带机器人 ID，别把消息推到别人的机器人上
     let seenPath = '';
-    await api.feishuProbe('TARGETID9', '', null, { request: (o, cb) => { seenPath = o.path; return { on() { return this; }, destroy() {}, end() { setTimeout(() => { cb({ on(ev, fn) { if (ev === 'end') setTimeout(fn, 0); } }); }, 0); } }; } });
+    await probeFixture('TARGETID9', '', null, { request: (o, cb) => { seenPath = o.path; return { on() { return this; }, destroy() {}, end() { setTimeout(() => { cb({ on(ev, fn) { if (ev === 'end') setTimeout(fn, 0); } }); }, 0); } }; } });
     ok(/\/hook\/TARGETID9$/.test(seenPath), '请求路径指向被体检的那个机器人', seenPath);
+    const raw=await api.feishuProbeSend('raw-isolated-id','','raw isolated card',stub({code:0,msg:'success'}));
+    ok(raw.ok===true&&raw.status==='accepted','已获调度时隙的原始发送器保持结构化网关回执');
+    ok(probeClock===6000&&probeScheduler.stats().granted===7,'同机器人六次体检实际经过共享1200ms间隔，异机器人独立');
   };
   (async () => {
     await run();

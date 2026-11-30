@@ -1,0 +1,14 @@
+[
+  {
+    "kind": "public-quote",
+    "privateCalls": 0,
+    "publicCalls": 1,
+    "quota": 1
+  },
+  {
+    "kind": "private-dated-news",
+    "privateCalls": 1,
+    "publicCalls": 0,
+    "quota": 1
+  }
+]

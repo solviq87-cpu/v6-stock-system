@@ -5,8 +5,10 @@ import {priceLine} from './stock-timeline.js';
 import {newsRows} from './market-evidence.js';
 import {renderDailyReview} from './market.js';
 import {renderManualLoop} from './manual-loop.js';
+import {renderParticipationLifecycle} from './participation-lifecycle.js';
 import {executionDay,paperEvidenceDay,readExecutionChecklist,readExecutionReport,readExecutionReportHistory} from './execution-evidence.mjs';
 import {renderRiskWorkbench} from './risk-workbench-view.mjs';
+import {renderInvestmentAssistant} from './investment-assistant-view.mjs';
 /* FAYO operations: independent presentation over the existing account authority.
    No old page, controller, stylesheet or account replica is embedded here. */
 const number = value => typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -76,7 +78,7 @@ function form(title, description, fields, submitLabel, submit) {
 function holdingForm(ctx,host,reload,item) {
   const editing=!!item;
   const fields=[field('股票代码',input('code',item?.code||'','text',{required:true,pattern:'[0-9]{6}',maxlength:6,inputmode:'numeric',readonly:editing})),field('股票名称',input('name',item?.name||'')),field('成本价',input('cost',item?.cost??'','number',{required:true,min:'0.001',step:'0.001'})),field('股数',input('shares',item?.shares??'','number',{required:true,min:1,step:1})),field('标签',input('tags',arr(item?.tags).join('，')),'用逗号分隔，可同时属于多个分组'),field('备注',input('note',item?.note||'')),toggle('locked','锁定仓位',!!item?.locked),toggle('mute','暂停该股推送',!!item?.muted)];
-  const node=form(editing?'调整持仓':'记录一笔持仓','这里记录实际持仓，不会向券商提交交易。',fields,editing?'保存调整':'加入资产簿',async data=>{
+  const node=form(editing?'调整持仓':'记录一笔持仓','这里保留原手工申报资产。逐笔成交确认请使用上方“登记成交与复盘”；申报不会自动进入确认成交持仓。',fields,editing?'保存调整':'加入资产簿',async data=>{
     const entry={code:String(data.get('code')),name:String(data.get('name')),cost:Number(data.get('cost')),shares:Number(data.get('shares')),tags:String(data.get('tags')).split(/[,，、\s]+/).filter(Boolean),note:String(data.get('note')),locked:data.has('locked'),mute:data.has('mute')};
     const response=await mutation(ctx,'/api/holdings',editing?{action:'update',code:item.code,data:entry}:{action:'add',item:entry},reload);
     if(!ctx.signal?.aborted){node.remove();ctx.notify(response.msg||'持仓已保存','success');}return response;
@@ -88,7 +90,7 @@ function holdingCards(ctx,host,items,reload,selected) {
     const card=el('article',{class:'fy-holding-card','data-holding-code':item.code});
     const choose=input('pick-'+item.code,'','checkbox',{'aria-label':'选择'+text(item.name||item.code)});choose.checked=selected.has(item.code);choose.addEventListener('change',()=>choose.checked?selected.add(item.code):selected.delete(item.code));
     card.append(el('div',{class:'fy-item-head'},choose,action(text(item.name||item.code),()=>ctx.selectStock(item.code,item),'text'),el('code',{},item.code),el('strong',{class:number(item.floatPct)>0?'fy-up':number(item.floatPct)<0?'fy-down':''},pct(item.floatPct))),el('div',{class:'fy-tagline'},arr(item.tags).map(tag=>el('span',{class:'fy-tag'},tag)),item.locked&&el('span',{class:'fy-tag'},'锁定'),item.muted&&el('span',{class:'fy-tag'},'静音'),item.valuationOnly&&el('span',{class:'fy-tag'},'仅估值')));
-    card.append(el('dl',{class:'fy-detail-grid'},[['当前估值',yuan(item.price)],['成本价',yuan(item.cost)],['持有股数',fmt(item.shares,0)],['仓位比例',pct(item.weight)],['浮动盈亏',yuan(item.profitAmt)],['当日盈亏',yuan(item.dayPnl)],['主力净额',yuan(item.mainIn)],['近高回撤',pct(item.drawdown)]].map(([label,value])=>el('div',{},el('dt',{},label),el('dd',{},value)))));
+    card.append(el('dl',{class:'fy-detail-grid'},[['申报资产估值',yuan(item.price)],['申报成本价',yuan(item.cost)],['申报股数',fmt(item.shares,0)],['申报仓位比例',pct(item.weight)],['申报估算盈亏',yuan(item.profitAmt)],['申报当日估算',yuan(item.dayPnl)],['主力净额',yuan(item.mainIn)],['行情近高回撤',pct(item.drawdown)]].map(([label,value])=>el('div',{},el('dt',{},label),el('dd',{},value)))));
     if(item.note)card.append(el('p',{class:'fy-muted'},item.note));
     card.append(el('div',{class:'fy-action-reasons'},arr(item.acts).length?arr(item.acts).map(a=>el('p',{},el('strong',{},a.type||'观察'),a.text&&' · '+a.text,el('small',{},a.why||''))):notice('未触发持仓处理条件')));
     card.append(el('div',{class:'fy-toolbar'},action('编辑',()=>holdingForm(ctx,host,reload,item)),action(item.muted?'恢复提醒':'暂停提醒',async()=>{try{await mutation(ctx,'/api/holdings',{action:'mute',code:item.code,muted:!item.muted},reload);}catch(e){ctx.notify(e.message,'error');}}),action(item.locked?'解除锁定':'锁定仓位',async()=>{try{await mutation(ctx,'/api/holdings',{action:'setlocked',code:item.code,locked:!item.locked},reload);}catch(e){ctx.notify(e.message,'error');}}),action('移除',()=>review(ctx,host,'移除 '+text(item.name||item.code),'只移除资产簿记录，不会向券商卖出股票。',()=>mutation(ctx,'/api/holdings',{action:'remove',code:item.code},reload)),'danger')));
@@ -97,9 +99,10 @@ function holdingCards(ctx,host,items,reload,selected) {
 }
 function holdings(ctx,risk=false) {
   const host=el('div',{class:'fy-stack'});if(!editor(ctx))return privateView();
+  if(!risk)host.append(renderParticipationLifecycle(ctx,{scope:'positions'}));
   host.append(asyncRegion(ctx,()=>request(ctx,'/api/holdings'),(data,reload)=>{
     const items=arr(data.items),summary=data.summary||{},cfg=data.cfg||{},selected=new Set();
-    const wrap=el('div',{class:'fy-stack'},el('div',{class:'fy-metrics'},metric('持仓市值',yuan(summary.market)),metric('浮动盈亏',yuan(summary.profit),pct(summary.floatPct)),metric('仓位',pct(summary.positionPct)),metric('总资金',yuan(summary.capital))));
+    const wrap=el('div',{class:'fy-stack'},notice('原手工申报资产簿：保留既有录入与偏好。以下估值和盈亏按申报计算，不计入上方逐笔确认成交持仓；行情近高也不是本次持仓高点。'),el('div',{class:'fy-metrics'},metric('申报资产估值',yuan(summary.market)),metric('申报估算盈亏',yuan(summary.profit),pct(summary.floatPct)),metric('申报仓位',pct(summary.positionPct)),metric('申报总资金',yuan(summary.capital))));
     const list=el('div');const search=input('holding-search','','search',{placeholder:'搜索股票、代码或标签','aria-label':'筛选资产'});const tags=select('holding-tag',[['','全部标签'],...arr(data.allTags).map(tag=>[tag,tag]),['__locked','只看锁仓'],['__muted','只看静音']]);
     const render=()=>{const q=search.value.trim().toLowerCase(),tag=tags.value;const rows=items.filter(item=>(!q||[item.name,item.code,...arr(item.tags)].join(' ').toLowerCase().includes(q))&&(!tag||tag==='__locked'?(!tag||item.locked):tag==='__muted'?item.muted:arr(item.tags).includes(tag)));list.replaceChildren(rows.length?holdingCards(ctx,host,rows,reload,selected):empty('当前分组没有资产','调整筛选，或记录第一笔持仓。'));};
     search.addEventListener('input',render);tags.addEventListener('change',render);
@@ -478,7 +481,17 @@ function pushLog(ctx) {
 }
 function messageComposer(ctx) {
   if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});const title=input('title','','text',{required:true,maxlength:40});const content=el('textarea',{class:'fy-input',name:'text',required:true,maxlength:4000,rows:7});const channel=select('channel',[['private','个人私密通道']],'private');
-  host.append(form('写一条通知','发送前会展示内容与目标通道。',[field('标题',title),field('正文',content),field('送达范围',channel),toggle('force','允许穿过静默时段',false)],'预览通知',async data=>{const body={title:String(data.get('title')),text:String(data.get('text')),private:true,force:data.has('force')};review(ctx,host,'发送到'+(body.private?'私密通道':'公共通道'),body.title+'\n\n'+body.text+(body.force?'\n将穿过静默时段。':''),async()=>{await mutation(ctx,'/api/push-note',body);return{msg:'通知已提交；实际送达请查看投递追踪。'};});return{note:'请在上方预览中确认发送。'};}));return host;
+  host.append(form('写一条通知','发送前会展示内容与目标通道。',[field('标题',title),field('正文',content),field('送达范围',channel),toggle('force','允许穿过静默时段',false)],'预览通知',async data=>{const body={title:String(data.get('title')),text:String(data.get('text')),private:true,force:data.has('force')};review(ctx,host,'发送到'+(body.private?'私密通道':'公共通道'),body.title+'\n\n'+body.text+(body.force?'\n将穿过静默时段。':''),async()=>{
+    // A lost HTTP response cannot prove that the private queue rejected this
+    // request. Close this confirmation without offering an automatic resend.
+    let result;try{result=await ctx.api('/api/push-note',{method:'POST',body,signal:ctx.signal});}catch{}
+    if(result?.ok===false||result?.status==='blocked')throw Error(result.error||'本条通知已阻断，未发送。');
+    if(result?.status==='queued'&&result.gatewayAccepted===null&&result.receiverConfirmed===false)
+      return{msg:'通知已排队，尚未确认网关受理；请查看投递追踪。'};
+    if(result?.status==='accepted'&&result.gatewayAccepted===true&&result.receiverConfirmed===false)
+      return{msg:'网关已受理；手机实际接收仍待确认，请查看投递追踪。'};
+    return{msg:'通知状态待核对，请查看投递追踪，勿重复发送。'};
+  });return{note:'请在上方预览中确认发送。'};}));return host;
 }
 // Load editor-only state once per visit so polling cannot overwrite a draft.
 function settingsRead(ctx,read,render) {
@@ -551,6 +564,10 @@ function configSnapshot(data) {
   if(data?.ok!==true||!Number.isSafeInteger(data.revision)||data.revision<0)throw Error('当前入口无法读取服务端配置。请连接已登录的完整后台。');
   return data;
 }
+function investmentAssistant(ctx) {
+  return renderInvestmentAssistant(ctx,{el,action,empty,panel,metric,notice,field,input,select,toggle,table,date,
+    privateView,request,asyncRegion,settingForm});
+}
 function preferences(ctx) {
   return settingsRead(ctx,async()=>configSnapshot(await request(ctx,'/api/config')),(data,reload)=>{
     if(data.writable!==true)return empty('此实例只读','请从有写入权限的主实例修改设置。');
@@ -579,7 +596,8 @@ function preferences(ctx) {
       }
       ctx.notify('自动化偏好已保存并读回。','success');await reload();return '已保存并读回。';
     }});
-    return el('div',{class:'fy-stack'},form,action('放弃草稿并重新读取',reload));
+    return el('div',{class:'fy-stack'},action('投资助理推送管理',()=>ctx.navigate('inbox','assistant')),
+      form,action('放弃草稿并重新读取',reload));
   });
 }
 
@@ -787,7 +805,7 @@ function security(ctx) {
       }}));
     const role=select('role',[['view','只读观看'],['edit','编辑管理']],'view');
     const codeBox=notice('');
-    host.append(panel('另一台设备登录','授权码十分钟内有效，可使用一次。',field('授权身份',role),
+    host.append(panel('另一台设备登录','授权码五分钟内有效，可使用一次。',field('授权身份',role),
       action('生成一次性授权码',()=>{
         const requestedRole=role.value;
         review(ctx,host,'生成设备授权码','将签发'+(requestedRole==='edit'?'编辑':'只读')+'授权码。',async()=>{
@@ -884,19 +902,20 @@ function diagnostics(ctx){
 }
 
 export function renderManualLearning(ctx) {
-  return renderManualLoop(ctx,{el,action,panel,field,input,select,notice,table,privateView,request,form,asyncRegion});
+  return el('div',{class:'fy-stack'},renderParticipationLifecycle(ctx,{scope:'plans'}),
+    renderManualLoop(ctx,{el,action,panel,field,input,select,notice,table,privateView,request,form,asyncRegion}));
 }
 
 export function renderOperations(route,ctx) {
   const view=route.view,sub=route.sub||({assets:'overview',inbox:'all',settings:'preferences'}[view]);
   const host=el('div',{class:'fy-operations fy-stack','data-operations-view':view,'data-operations-sub':sub});
-  const categories={assets:[['overview','资产总览'],['holdings','资产簿'],['risk','风险边界'],['paper','模拟跟踪'],['ledger','账务证据'],['daily-review','今日复盘'],['closure','人工执行记录'],['authority','主账户风控'],['history','变更与恢复']],inbox:[['all','资讯时间线'],['alerts','风险线索'],['signals','信号轨迹'],['push','投递追踪'],['compose','写通知']],settings:[['preferences','自动化偏好'],['diagnostics','运行状态'],['channels','通知路由'],['devices','设备'],['security','访问安全'],['source','受控源文件'],['release','发布收件箱']]};
+  const categories={assets:[['overview','资产总览'],['holdings','资产簿'],['risk','风险边界'],['paper','模拟跟踪'],['ledger','账务证据'],['daily-review','今日复盘'],['closure','人工执行记录'],['authority','主账户风控'],['history','变更与恢复']],inbox:[['all','资讯时间线'],['assistant','投资助理'],['alerts','风险线索'],['signals','信号轨迹'],['push','投递追踪'],['compose','写通知']],settings:[['preferences','自动化偏好'],['diagnostics','运行状态'],['channels','通知路由'],['devices','设备'],['security','访问安全'],['source','受控源文件'],['release','发布收件箱']]};
   if(!ctx.workspaceNavigation)host.append(subnav(ctx,view,categories[view]||[],sub));
   let content;
   if(view==='assets')content=sub==='daily-review'?renderDailyReview(ctx):sub==='closure'?renderManualLearning(ctx):sub==='holdings'?holdings(ctx):sub==='risk'?el('div',{class:'fy-stack'},renderRiskWorkbench(ctx),
     editor(ctx)?el('details',{class:'fy-details',id:'fy-manual-risk-original'},el('summary',{},'手工申报持仓 · 原提醒规则与巡检'),
       notice('此处为手工申报资料与原提醒配置，不代表权威账户持仓或账户交易限额。'),holdings(ctx,true)):null):sub==='paper'?paper(ctx):sub==='ledger'?paper(ctx,true):sub==='authority'?authority(ctx):sub==='history'?holdingHistory(ctx):overview(ctx);
-  else if(view==='inbox')content=sub==='push'?pushLog(ctx):sub==='compose'?messageComposer(ctx):newsFeed(ctx,sub);
+  else if(view==='inbox')content=sub==='assistant'?investmentAssistant(ctx):sub==='push'?pushLog(ctx):sub==='compose'?messageComposer(ctx):newsFeed(ctx,sub);
   else if(view==='settings')content=sub==='diagnostics'?diagnostics(ctx):sub==='channels'?channels(ctx):sub==='devices'?devices(ctx):sub==='security'?security(ctx):sub==='source'?sourceTools(ctx):sub==='release'?releaseTools(ctx):preferences(ctx);
   else content=empty('工作区不存在','从主导航选择一个功能继续。');
   host.append(content);return host;

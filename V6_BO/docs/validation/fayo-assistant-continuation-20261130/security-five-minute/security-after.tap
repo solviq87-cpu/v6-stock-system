@@ -1,0 +1,598 @@
+TAP version 13
+# Subtest: security traffic has a bounded independent lane while the ordinary queue is blocked
+ok 1 - security traffic has a bounded independent lane while the ordinary queue is blocked
+  ---
+  duration_ms: 23.343756
+  type: 'test'
+  ...
+# Subtest: expiry, backwards clock, role epoch, channel replacement and request revocation block before any transport
+ok 2 - expiry, backwards clock, role epoch, channel replacement and request revocation block before any transport
+  ---
+  duration_ms: 4.442858
+  type: 'test'
+  ...
+# Subtest: unknown transport results never become accepted and are not automatically retried
+ok 3 - unknown transport results never become accepted and are not automatically retried
+  ---
+  duration_ms: 5.281013
+  type: 'test'
+  ...
+# Subtest: a clock rollback after an already observed admission time revokes the queued request
+ok 4 - a clock rollback after an already observed admission time revokes the queued request
+  ---
+  duration_ms: 1.738047
+  type: 'test'
+  ...
+# Subtest: a late transport acceptance cannot change a watchdog unknown result into delivery success
+ok 5 - a late transport acceptance cannot change a watchdog unknown result into delivery success
+  ---
+  duration_ms: 1.843784
+  type: 'test'
+  ...
+# Subtest: a full security lane rejects excess work without exposing or dropping existing pending codes
+ok 6 - a full security lane rejects excess work without exposing or dropping existing pending codes
+  ---
+  duration_ms: 10.309069
+  type: 'test'
+  ...
+# Subtest: the original OTP issuer supplies exact expiry and revokes queued codes on rotation and successful redemption
+ok 7 - the original OTP issuer supplies exact expiry and revokes queued codes on rotation and successful redemption
+  ---
+  duration_ms: 4.225716
+  type: 'test'
+  ...
+# Subtest: original OTP lockout and security-state invalidation revoke a still queued challenge
+ok 8 - original OTP lockout and security-state invalidation revoke a still queued challenge
+  ---
+  duration_ms: 1.726837
+  type: 'test'
+  ...
+# Subtest: security admission requires a live challenge contract and does not round expiry from the displayed minute count
+ok 9 - security admission requires a live challenge contract and does not round expiry from the displayed minute count
+  ---
+  duration_ms: 1.343145
+  type: 'test'
+  ...
+# Subtest: asynchronous challenge guards are rejected without an unhandled rejection or a later send
+ok 10 - asynchronous challenge guards are rejected without an unhandled rejection or a later send
+  ---
+  duration_ms: 1.899332
+  type: 'test'
+  ...
+# Subtest: authorization code has one original five-minute deadline in response and private notification
+ok 11 - authorization code has one original five-minute deadline in response and private notification
+  ---
+  duration_ms: 8.274285
+  type: 'test'
+  ...
+# Subtest: authorization code is expired at the exact five-minute boundary
+ok 12 - authorization code is expired at the exact five-minute boundary
+  ---
+  duration_ms: 2.709953
+  type: 'test'
+  ...
+# Subtest: valid code is redeemable just before expiry, then cannot be replayed
+ok 13 - valid code is redeemable just before expiry, then cannot be replayed
+  ---
+  duration_ms: 4.427469
+  type: 'test'
+  ...
+# Subtest: authorization redemption rejects changed password
+ok 14 - authorization redemption rejects changed password
+  ---
+  duration_ms: 2.428434
+  type: 'test'
+  ...
+# Subtest: authorization redemption rejects changed account-generation
+ok 15 - authorization redemption rejects changed account-generation
+  ---
+  duration_ms: 3.771722
+  type: 'test'
+  ...
+# Subtest: authorization redemption rejects changed issuer-revoked
+ok 16 - authorization redemption rejects changed issuer-revoked
+  ---
+  duration_ms: 4.742315
+  type: 'test'
+  ...
+# Subtest: authorization redemption rejects changed primary-generation
+ok 17 - authorization redemption rejects changed primary-generation
+  ---
+  duration_ms: 6.563978
+  type: 'test'
+  ...
+# Subtest: authorization redemption rejects changed replica
+ok 18 - authorization redemption rejects changed replica
+  ---
+  duration_ms: 3.631215
+  type: 'test'
+  ...
+# Subtest: authorization redemption rejects changed role
+ok 19 - authorization redemption rejects changed role
+  ---
+  duration_ms: 3.842011
+  type: 'test'
+  ...
+# Subtest: authorization redemption rejects changed purpose
+ok 20 - authorization redemption rejects changed purpose
+  ---
+  duration_ms: 5.207066
+  type: 'test'
+  ...
+# Subtest: authorization redemption rejects changed deadline
+ok 21 - authorization redemption rejects changed deadline
+  ---
+  duration_ms: 6.308012
+  type: 'test'
+  ...
+# Subtest: authorization redemption rejects changed channel
+ok 22 - authorization redemption rejects changed channel
+  ---
+  duration_ms: 3.753655
+  type: 'test'
+  ...
+# Subtest: malformed longer or decorated values do not get normalized into a valid six-digit code
+ok 23 - malformed longer or decorated values do not get normalized into a valid six-digit code
+  ---
+  duration_ms: 10.249669
+  type: 'test'
+  ...
+# Subtest: authorization code issuance fails closed on random collisions without timestamp fallback
+ok 24 - authorization code issuance fails closed on random collisions without timestamp fallback
+  ---
+  duration_ms: 4.346865
+  type: 'test'
+  ...
+# Subtest: authorization code issuance fails closed if secure randomness is unavailable
+ok 25 - authorization code issuance fails closed if secure randomness is unavailable
+  ---
+  duration_ms: 2.331271
+  type: 'test'
+  ...
+# Subtest: final redemption check does not outlive expiry during device confirmation
+ok 26 - final redemption check does not outlive expiry during device confirmation
+  ---
+  duration_ms: 2.141225
+  type: 'test'
+  ...
+# Subtest: clock rollback cannot extend a captured authorization request
+ok 27 - clock rollback cannot extend a captured authorization request
+  ---
+  duration_ms: 2.70357
+  type: 'test'
+  ...
+# Subtest: persist failure preserves unexpired authorization for retry and never duplicates a successful grant
+ok 28 - persist failure preserves unexpired authorization for retry and never duplicates a successful grant
+  ---
+  duration_ms: 2.303405
+  type: 'test'
+  ...
+# Subtest: wrong authorization attempts remain rate limited and never issue a device
+ok 29 - wrong authorization attempts remain rate limited and never issue a device
+  ---
+  duration_ms: 2.887368
+  type: 'test'
+  ...
+# Subtest: third input may be correct and consumes the OTP once
+ok 30 - third input may be correct and consumes the OTP once
+  ---
+  duration_ms: 5.350004
+  type: 'test'
+  ...
+# Subtest: three incorrect inputs invalidate the ticket
+ok 31 - three incorrect inputs invalidate the ticket
+  ---
+  duration_ms: 0.686503
+  type: 'test'
+  ...
+# Subtest: failed attempts advance only on incorrect input in the original request scope
+ok 32 - failed attempts advance only on incorrect input in the original request scope
+  ---
+  duration_ms: 0.646965
+  type: 'test'
+  ...
+# Subtest: OTP and generated reset passwords use crypto.randomInt
+ok 33 - OTP and generated reset passwords use crypto.randomInt
+  ---
+  duration_ms: 27.833794
+  type: 'test'
+  ...
+# Subtest: request budgets block repeated wrong identity and private sends across origins
+ok 34 - request budgets block repeated wrong identity and private sends across origins
+  ---
+  duration_ms: 15.669744
+  type: 'test'
+  ...
+# Subtest: actual authorization code notification uses the security lane while ordinary I/O is hung
+ok 35 - actual authorization code notification uses the security lane while ordinary I/O is hung
+  ---
+  duration_ms: 44.323593
+  type: 'test'
+  ...
+# Subtest: actual authorization code notification refuses redeemed while waiting for a transport slot
+ok 36 - actual authorization code notification refuses redeemed while waiting for a transport slot
+  ---
+  duration_ms: 9.864073
+  type: 'test'
+  ...
+# Subtest: actual authorization code notification refuses replaced while waiting for a transport slot
+ok 37 - actual authorization code notification refuses replaced while waiting for a transport slot
+  ---
+  duration_ms: 9.270668
+  type: 'test'
+  ...
+# Subtest: actual authorization code notification refuses expired while waiting for a transport slot
+ok 38 - actual authorization code notification refuses expired while waiting for a transport slot
+  ---
+  duration_ms: 9.375156
+  type: 'test'
+  ...
+# Subtest: actual authorization code notification refuses permission while waiting for a transport slot
+ok 39 - actual authorization code notification refuses permission while waiting for a transport slot
+  ---
+  duration_ms: 10.550267
+  type: 'test'
+  ...
+# Subtest: actual authorization code notification refuses role while waiting for a transport slot
+ok 40 - actual authorization code notification refuses role while waiting for a transport slot
+  ---
+  duration_ms: 11.920441
+  type: 'test'
+  ...
+# Subtest: actual authorization code notification refuses expiry-extended while waiting for a transport slot
+ok 41 - actual authorization code notification refuses expiry-extended while waiting for a transport slot
+  ---
+  duration_ms: 11.202687
+  type: 'test'
+  ...
+# Subtest: actual authorization code notification keeps uncertain transport unknown and does not replay
+ok 42 - actual authorization code notification keeps uncertain transport unknown and does not replay
+  ---
+  duration_ms: 8.71284
+  type: 'test'
+  ...
+# Subtest: actual private, OTP and direct probe use one scheduler with one 1200ms slot per request
+ok 43 - actual private, OTP and direct probe use one scheduler with one 1200ms slot per request
+  ---
+  duration_ms: 10.936864
+  type: 'test'
+  ...
+# Subtest: actual queued public messages use the shared scheduler and wait exactly one interval
+ok 44 - actual queued public messages use the shared scheduler and wait exactly one interval
+  ---
+  duration_ms: 6.669162
+  type: 'test'
+  ...
+# Subtest: actual private waiting job refuses changed channel or replica before the raw request
+ok 45 - actual private waiting job refuses changed channel or replica before the raw request
+  ---
+  duration_ms: 21.778284
+  type: 'test'
+  ...
+# Subtest: actual public guard cannot redirect an old slot by changing channel inside beforeSend
+ok 46 - actual public guard cannot redirect an old slot by changing channel inside beforeSend
+  ---
+  duration_ms: 4.605677
+  type: 'test'
+  ...
+# Subtest: actual OTP lane rechecks expiry, challenge, role epoch and channel while waiting for shared capacity
+ok 47 - actual OTP lane rechecks expiry, challenge, role epoch and channel while waiting for shared capacity
+  ---
+  duration_ms: 20.851182
+  type: 'test'
+  ...
+# Subtest: actual direct probe rejects changed persisted revision, role epoch, replica and unavailable store while waiting
+ok 48 - actual direct probe rejects changed persisted revision, role epoch, replica and unavailable store while waiting
+  ---
+  duration_ms: 21.015891
+  type: 'test'
+  ...
+# Subtest: actual direct probe rechecks its request guard after waiting and accepts only synchronous true
+ok 49 - actual direct probe rechecks its request guard after waiting and accepts only synchronous true
+  ---
+  duration_ms: 22.236035
+  type: 'test'
+  ...
+# Subtest: actual direct probe repeats authority review after the request guard mutates the role epoch
+ok 50 - actual direct probe repeats authority review after the request guard mutates the role epoch
+  ---
+  duration_ms: 4.162062
+  type: 'test'
+  ...
+# Subtest: actual direct guarded probe still sends an authorized unchanged request through the raw signature path
+ok 51 - actual direct guarded probe still sends an authorized unchanged request through the raw signature path
+  ---
+  duration_ms: 3.632156
+  type: 'test'
+  ...
+# Subtest: actual raw private request that throws after starting preserves the unknown outcome
+ok 52 - actual raw private request that throws after starting preserves the unknown outcome
+  ---
+  duration_ms: 4.980692
+  type: 'test'
+  ...
+# Subtest: actual pending public message must not send after its primary authority is revoked
+ok 53 - actual pending public message must not send after its primary authority is revoked
+  ---
+  duration_ms: 6.169726
+  type: 'test'
+  ...
+# Subtest: actual public queue rejects an old authority generation after return to primary
+ok 54 - actual public queue rejects an old authority generation after return to primary
+  ---
+  duration_ms: 5.040117
+  type: 'test'
+  ...
+# Subtest: actual private queue rejects an old authority generation after return to primary
+ok 55 - actual private queue rejects an old authority generation after return to primary
+  ---
+  duration_ms: 5.272573
+  type: 'test'
+  ...
+# Subtest: actual queued OTP refuses an unavailable configuration store after enqueue
+ok 56 - actual queued OTP refuses an unavailable configuration store after enqueue
+  ---
+  duration_ms: 6.185633
+  type: 'test'
+  ...
+# Subtest: actual queued OTP refuses a changed persisted configuration revision after enqueue
+ok 57 - actual queued OTP refuses a changed persisted configuration revision after enqueue
+  ---
+  duration_ms: 4.507188
+  type: 'test'
+  ...
+# Subtest: actual queued OTP refuses expiry changed during its challenge guard
+ok 58 - actual queued OTP refuses expiry changed during its challenge guard
+  ---
+  duration_ms: 4.548618
+  type: 'test'
+  ...
+# Subtest: actual queued OTP refuses epoch changed during its challenge guard
+ok 59 - actual queued OTP refuses epoch changed during its challenge guard
+  ---
+  duration_ms: 4.987802
+  type: 'test'
+  ...
+# Subtest: actual queued OTP refuses replica changed during its challenge guard
+ok 60 - actual queued OTP refuses replica changed during its challenge guard
+  ---
+  duration_ms: 4.458229
+  type: 'test'
+  ...
+# Subtest: actual queued OTP refuses channel changed during its challenge guard
+ok 61 - actual queued OTP refuses channel changed during its challenge guard
+  ---
+  duration_ms: 5.083229
+  type: 'test'
+  ...
+# Subtest: same-bot ordinary and OTP lanes share the 1200ms start interval without waiting for an ordinary receipt
+ok 62 - same-bot ordinary and OTP lanes share the 1200ms start interval without waiting for an ordinary receipt
+  ---
+  duration_ms: 17.076145
+  type: 'test'
+  ...
+# Subtest: different bots have independent start capacity and shared stats disclose neither keys nor OTP text
+ok 63 - different bots have independent start capacity and shared stats disclose neither keys nor OTP text
+  ---
+  duration_ms: 3.544252
+  type: 'test'
+  ...
+# Subtest: waiting P0 takes the next safe slot ahead of ordinary backlog, with FIFO within a priority
+ok 64 - waiting P0 takes the next safe slot ahead of ordinary backlog, with FIFO within a priority
+  ---
+  duration_ms: 1.318148
+  type: 'test'
+  ...
+# Subtest: security expiry is rechecked after the shared wait, including the exact expiry boundary
+ok 65 - security expiry is rechecked after the shared wait, including the exact expiry boundary
+  ---
+  duration_ms: 3.772175
+  type: 'test'
+  ...
+# Subtest: role, authority epoch, channel revision, destination, signing key and request changes revoke a waiting OTP
+ok 66 - role, authority epoch, channel revision, destination, signing key and request changes revoke a waiting OTP
+  ---
+  duration_ms: 5.811748
+  type: 'test'
+  ...
+# Subtest: ordinary authorization and evidence checks run at the platform slot, after the queued wait
+ok 67 - ordinary authorization and evidence checks run at the platform slot, after the queued wait
+  ---
+  duration_ms: 5.429249
+  type: 'test'
+  ...
+# Subtest: receipt watchdog begins only after the shared slot and cannot cause a ghost send while waiting
+ok 68 - receipt watchdog begins only after the shared slot and cannot cause a ghost send while waiting
+  ---
+  duration_ms: 2.415917
+  type: 'test'
+  ...
+# Subtest: dispatch hooks reject once and ignore a delayed or duplicated permit after cancellation
+ok 69 - dispatch hooks reject once and ignore a delayed or duplicated permit after cancellation
+  ---
+  duration_ms: 1.208951
+  type: 'test'
+  ...
+# Subtest: a throwing scheduling hook cannot cause a late send and a throw after permit cannot resettle the receipt
+ok 70 - a throwing scheduling hook cannot cause a late send and a throw after permit cannot resettle the receipt
+  ---
+  duration_ms: 1.53138
+  type: 'test'
+  ...
+# Subtest: unknown ordinary results are never retried and late successful callbacks do not duplicate a settlement
+ok 71 - unknown ordinary results are never retried and late successful callbacks do not duplicate a settlement
+  ---
+  duration_ms: 1.824804
+  type: 'test'
+  ...
+# Subtest: a delayed security acceptance cannot overwrite a watchdog unknown after shared admission
+ok 72 - a delayed security acceptance cannot overwrite a watchdog unknown after shared admission
+  ---
+  duration_ms: 1.514893
+  type: 'test'
+  ...
+# Subtest: definite rate-limit retry reacquires shared capacity and rechecks evidence before another request
+ok 73 - definite rate-limit retry reacquires shared capacity and rechecks evidence before another request
+  ---
+  duration_ms: 1.446176
+  type: 'test'
+  ...
+# Subtest: full shared queue preserves existing P0 and admits security ahead of the lowest ordinary job
+ok 74 - full shared queue preserves existing P0 and admits security ahead of the lowest ordinary job
+  ---
+  duration_ms: 1.592323
+  type: 'test'
+  ...
+# Subtest: reentrant overflow callback cannot grow the queue beyond its bound or repeat a rejection
+ok 75 - reentrant overflow callback cannot grow the queue beyond its bound or repeat a rejection
+  ---
+  duration_ms: 1.551051
+  type: 'test'
+  ...
+# Subtest: idle bot history is retained until the interval and then released instead of growing without bound
+ok 76 - idle bot history is retained until the interval and then released instead of growing without bound
+  ---
+  duration_ms: 1.399669
+  type: 'test'
+  ...
+# Subtest: invalid or backward clocks fail closed, cancel pending slots and ignore stale timer callbacks
+ok 77 - invalid or backward clocks fail closed, cancel pending slots and ignore stale timer callbacks
+  ---
+  duration_ms: 0.864573
+  type: 'test'
+  ...
+# Subtest: timer installation failure rejects pending work and cannot release an unsafe later slot
+ok 78 - timer installation failure rejects pending work and cannot release an unsafe later slot
+  ---
+  duration_ms: 0.759233
+  type: 'test'
+  ...
+# Subtest: unexpected throwing dispatch is unknown, consumes its interval and never auto-retries
+ok 79 - unexpected throwing dispatch is unknown, consumes its interval and never auto-retries
+  ---
+  duration_ms: 2.896228
+  type: 'test'
+  ...
+# Subtest: synchronous evidence or transport work cannot shorten the next actual request-start interval
+ok 80 - synchronous evidence or transport work cannot shorten the next actual request-start interval
+  ---
+  duration_ms: 1.400502
+  type: 'test'
+  ...
+# Subtest: a transport that starts then throws a plain error reports unknown to upstream callbacks without leaking error text
+ok 81 - a transport that starts then throws a plain error reports unknown to upstream callbacks without leaking error text
+  ---
+  duration_ms: 1.50059
+  type: 'test'
+  ...
+# Subtest: invalid scheduler requests and unsafe limits reject without evaluating arbitrary priority objects
+ok 82 - invalid scheduler requests and unsafe limits reject without evaluating arbitrary priority objects
+  ---
+  duration_ms: 1.139521
+  type: 'test'
+  ...
+# Subtest: delivered private challenge cannot be exchanged after primary role was revoked and restored
+ok 83 - delivered private challenge cannot be exchanged after primary role was revoked and restored
+  ---
+  duration_ms: 41.821142
+  type: 'test'
+  ...
+# Subtest: verified private grant cannot revive when primary role returns after revocation
+ok 84 - verified private grant cannot revive when primary role returns after revocation
+  ---
+  duration_ms: 39.172599
+  type: 'test'
+  ...
+# Subtest: unverifiable original configuration cannot authorize private challenge exchange or grant use
+ok 85 - unverifiable original configuration cannot authorize private challenge exchange or grant use
+  ---
+  duration_ms: 36.99014
+  type: 'test'
+  ...
+# Subtest: ordinary configuration revision change does not renew or invalidate unrelated private challenge
+ok 86 - ordinary configuration revision change does not renew or invalidate unrelated private challenge
+  ---
+  duration_ms: 31.59122
+  type: 'test'
+  ...
+# Subtest: reused OTP response reports remaining validity
+ok 87 - reused OTP response reports remaining validity
+  ---
+  duration_ms: 2.58143
+  type: 'test'
+  ...
+# Subtest: resending and exchanging the challenge cannot extend its original five-minute deadline
+ok 88 - resending and exchanging the challenge cannot extend its original five-minute deadline
+  ---
+  duration_ms: 0.858601
+  type: 'test'
+  ...
+# Subtest: resends by the same browser reuse its ticket; separate browsers on one IP stay isolated
+ok 89 - resends by the same browser reuse its ticket; separate browsers on one IP stay isolated
+  ---
+  duration_ms: 63.051916
+  type: 'test'
+  ...
+# Subtest: verification consumes only the matching origin slot
+ok 90 - verification consumes only the matching origin slot
+  ---
+  duration_ms: 2.01104
+  type: 'test'
+  ...
+# Subtest: issue records contain neither raw code nor raw origin or session
+ok 91 - issue records contain neither raw code nor raw origin or session
+  ---
+  duration_ms: 0.701547
+  type: 'test'
+  ...
+# Subtest: OTP reuse is restricted to account, purpose, device, origin and session
+ok 92 - OTP reuse is restricted to account, purpose, device, origin and session
+  ---
+  duration_ms: 2.864627
+  type: 'test'
+  ...
+# Subtest: original request cookie is required to poll and exchange the reset ticket
+ok 93 - original request cookie is required to poll and exchange the reset ticket
+  ---
+  duration_ms: 23.1438
+  type: 'test'
+  ...
+# Subtest: one-time grant remains bound to original account, purpose, client and request scope
+ok 94 - one-time grant remains bound to original account, purpose, client and request scope
+  ---
+  duration_ms: 0.709865
+  type: 'test'
+  ...
+# Subtest: editing grants require a live session; changing channel generation retires grants
+ok 95 - editing grants require a live session; changing channel generation retires grants
+  ---
+  duration_ms: 26.087376
+  type: 'test'
+  ...
+# Subtest: repeated requests reuse the ticket without resetting failed attempts
+ok 96 - repeated requests reuse the ticket without resetting failed attempts
+  ---
+  duration_ms: 4.823097
+  type: 'test'
+  ...
+# Subtest: resending rotates the code and retains its original expiry and attempt count
+ok 97 - resending rotates the code and retains its original expiry and attempt count
+  ---
+  duration_ms: 1.236506
+  type: 'test'
+  ...
+# Subtest: three failed attempts invalidate the ticket and its reuse slot
+ok 98 - three failed attempts invalidate the ticket and its reuse slot
+  ---
+  duration_ms: 1.502935
+  type: 'test'
+  ...
+1..98
+# tests 98
+# suites 0
+# pass 98
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 610.096327

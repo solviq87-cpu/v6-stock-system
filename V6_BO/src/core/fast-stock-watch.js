@@ -2,7 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { randomUUID } = require('node:crypto');
+const {writePrivateSettings} = require('../server/settings-paths');
 
 const MAX_WATCH = 20;
 const isWatchCode = code => typeof code === 'string' && /^(?:00|30|60|68|43|83|87|88|92)\d{4}$/.test(code);
@@ -35,22 +35,7 @@ function createFastStockWatch(file) {
     const name = typeof officialName === 'string' ? officialName.trim().slice(0, 50) : '';
     const next = enabled ? [...items, { code, name }] : items.filter(item => item.code !== code);
     fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-    const temporary = file + '.' + randomUUID() + '.tmp';
-    let descriptor;
-    try {
-      descriptor = fs.openSync(temporary, 'wx', 0o600);
-      fs.writeFileSync(descriptor, JSON.stringify({ schemaVersion: 1, items: next }));
-      fs.fsyncSync(descriptor);
-      fs.closeSync(descriptor);
-      descriptor = undefined;
-      fs.renameSync(temporary, file);
-      const directory = fs.openSync(path.dirname(file), 'r');
-      try { fs.fsyncSync(directory); }
-      finally { fs.closeSync(directory); }
-    } finally {
-      if (descriptor !== undefined) fs.closeSync(descriptor);
-      fs.rmSync(temporary, { force: true });
-    }
+    writePrivateSettings(file, JSON.stringify({schemaVersion:1, items:next}));
     return next;
   }
 

@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-30T13:24:11.977299+00:00",
+  "reviewer": "/root/push_audit",
+  "repository": "/workspace/scratch/d1231d228727/fayo-integrated",
+  "baselineCommit": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+  "scope": "Independent read-only review of horizon, per-entry preferences, Sunday weekly source/body/runtime, native optional archive receipt, and principal/Feishu identity wiring. Operations P18/P19 are outside this snapshot and will receive a separate review.",
+  "sourceEditsByReviewer": false,
+  "fullRegressionRunByReviewer": false,
+  "remainingBlockersInReviewedFrozenScope": [],
+  "ownedSourceHashChecks": {
+    "src/core/investment-assistant-preferences.js": {
+      "expectedSha256": "ac335314a0e3051db47635bb8c983081ee90a22a8763a280a83c589a6a44ebe7",
+      "actualSha256": "ac335314a0e3051db47635bb8c983081ee90a22a8763a280a83c589a6a44ebe7",
+      "matches": true
+    },
+    "src/core/investment-assistant-center.js": {
+      "expectedSha256": "ca9b5e5cc6de17f40cc7f11ea36e58a1aeab8b4196e0601dccdc67f630a9a1fb",
+      "actualSha256": "ca9b5e5cc6de17f40cc7f11ea36e58a1aeab8b4196e0601dccdc67f630a9a1fb",
+      "matches": true
+    },
+    "src/core/investment-assistant-horizon.js": {
+      "expectedSha256": "85c1e6fbb6f562e30408a907c0433d2fc42d92b5dd7636ea4f85edeaca730d52",
+      "actualSha256": "85c1e6fbb6f562e30408a907c0433d2fc42d92b5dd7636ea4f85edeaca730d52",
+      "matches": true
+    },
+    "src/core/investment-assistant-weekly.js": {
+      "expectedSha256": "e5a592421efad93922fb87f475e9d85172acb80d43158bb8295770a1f1bcdd4f",
+      "actualSha256": "e5a592421efad93922fb87f475e9d85172acb80d43158bb8295770a1f1bcdd4f",
+      "matches": true
+    },
+    "src/core/investment-assistant-message.js": {
+      "expectedSha256": "b9d7617d9fcd8a880e421f40c49f4abc58c2fe971ba78fd17f6807cd6d72dd2b",
+      "actualSha256": "b9d7617d9fcd8a880e421f40c49f4abc58c2fe971ba78fd17f6807cd6d72dd2b",
+      "matches": true
+    },
+    "src/server/assistant-intraday-producer.js": {
+      "expectedSha256": "2e326bcd5cdebaeccb1395604ebe45062b07cc742223c56ebffcb941d999177a",
+      "actualSha256": "2e326bcd5cdebaeccb1395604ebe45062b07cc742223c56ebffcb941d999177a",
+      "matches": true
+    },
+    "src/server/assistant-stock-producer.js": {
+      "expectedSha256": "6e88131a04723f30d20816577eee83911e7f2d3447480f96d979e38556726ee3",
+      "actualSha256": "6e88131a04723f30d20816577eee83911e7f2d3447480f96d979e38556726ee3",
+      "matches": true
+    },
+    "src/server/assistant-weekly-source.js": {
+      "expectedSha256": "3dfd2d78b1c11993c8797ee5f03e9ce2cf6a4adfe898c9bd2d3a96df4025ffe0",
+      "actualSha256": "3dfd2d78b1c11993c8797ee5f03e9ce2cf6a4adfe898c9bd2d3a96df4025ffe0",
+      "matches": true
+    },
+    "src/research/shortline/store.mjs": {
+      "expectedSha256": "18413a821c1bd1d0c944d8c9250cafef9ac7cfdaaf8c804bd3b0037a209ccfce",
+      "actualSha256": "18413a821c1bd1d0c944d8c9250cafef9ac7cfdaaf8c804bd3b0037a209ccfce",
+      "matches": true
+    },
+    "tests/investment-assistant-horizon-consumption.test.js": {
+      "expectedSha256": "d834b6ec9f467a2553dc778fd9ac2b5b117895e3c7c9f14dff173a94d41f7b10",
+      "actualSha256": "d834b6ec9f467a2553dc778fd9ac2b5b117895e3c7c9f14dff173a94d41f7b10",
+      "matches": true
+    },
+    "tests/investment-assistant-report-preferences.test.js": {
+      "expectedSha256": "5a19952d90134755d48281832996e62dab6b125884129593d6bc45909368a92e",
+      "actualSha256": "5a19952d90134755d48281832996e62dab6b125884129593d6bc45909368a92e",
+      "matches": true
+    },
+    "tests/investment-assistant-weekly.test.js": {
+      "expectedSha256": "cacad40931d2a00c1d3e6df67cc8f34f08c2e35d169d55aae563808ecdb6bce1",
+      "actualSha256": "cacad40931d2a00c1d3e6df67cc8f34f08c2e35d169d55aae563808ecdb6bce1",
+      "matches": true
+    },
+    "tests/assistant-weekly-source.test.js": {
+      "expectedSha256": "feb1757604491e0dd87c92fe669dfc916f04e54c1cb5e8e152dde3266ef480b6",
+      "actualSha256": "feb1757604491e0dd87c92fe669dfc916f04e54c1cb5e8e152dde3266ef480b6",
+      "matches": true
+    },
+    "tests/assistant-weekly-runtime-integration.test.js": {
+      "expectedSha256": "071fd262fc9ee328ffc4a9e75a66a16c80a2c0b5552bbba5470c8db594fc1d66",
+      "actualSha256": "071fd262fc9ee328ffc4a9e75a66a16c80a2c0b5552bbba5470c8db594fc1d66",
+      "matches": true
+    }
+  },
+  "principalSourceHashes": {
+    "src/server/assistant-principal-identity.js": "da232f936d2ae5cad27a9ef9f1366097c06b4f0602c0711975d4f4f598eb1836",
+    "src/server/access-settings.js": "adb65cc542bbeee567f181eaf1bbfc08776af57f70e3c714f26adcd71ca03c60",
+    "src/server/feishu-settings.js": "550a966927a07644b1029fb790c657dca8c7972cbeb796d2ed09b8d35900264c",
+    "tests/assistant-principal-http.test.js": "87e268a644d82c7ca3caafcd5594335d4e4e24b86081f0595e020cc868e1eb17",
+    "tests/assistant-principal-identity.test.js": "8b05765f8b6e889ca0772fa54bbde86d30e3ac8f7f38db8955e53bad79aa9cf8",
+    "tests/feishu-principal-binding.test.js": "5c7d82ba26744cc6505cf09cfe9ea08959885eef0a7bc7ff2b51257ed5954abc"
+  },
+  "findings": [
+    {
+      "id": "FULL_NEWS_SCOPE",
+      "status": "fixed-and-reviewed",
+      "observation": "Original full headline symbol/industry scope cannot be truncated to first 32 or drop unknown members before personal matching.",
+      "evidence": "/workspace/scratch/d1231d228727/assistant-business-integration-round/preferences/report-preferences-expanded.after.tap"
+    },
+    {
+      "id": "FINAL_CONTENT_CATEGORY",
+      "status": "fixed-and-reviewed",
+      "observation": "Final report center/categories derive from retained entries, so a sector-only or portfolio-only summary does not require unrelated research/market categories. Final assistantSubscription consumer assertions retained.",
+      "evidence": "/workspace/scratch/d1231d228727/assistant-business-integration-round/preferences/report-preferences-expanded.after.tap"
+    },
+    {
+      "id": "NATIVE_ARCHIVE_ABA",
+      "status": "fixed-and-reproduced",
+      "before": "A stamp, native B read, A restored produced B prose under unchanged A receipt; recheck accepted.",
+      "after": "Actual native fd Buffer sha256/bytes/revision is bound through an opt-in WeakMap receipt; before/native/after bytes must match. Same original probe rejects immediately; repository regression also restores A before rejection and asserts no receipt/body.",
+      "beforeEvidence": "/workspace/scratch/d1231d228727/assistant-business-integration-round/independent-review/weekly-source-aba.before.json",
+      "afterEvidence": "/workspace/scratch/d1231d228727/assistant-business-integration-round/independent-review/weekly-source-aba.after.json",
+      "additionalRegression": "/workspace/scratch/d1231d228727/assistant-business-integration-round/preferences/weekly-source-expanded.after.tap"
+    },
+    {
+      "id": "FINAL_WEEKLY_SCOPE",
+      "status": "fixed-and-reviewed",
+      "observation": "Plan-only final prose does not quote removed market coverage. When archive entries are entirely filtered or budget-omitted, final event/body/source refs drop the archive-dependent conditions and receipt; a pure-news report has no hidden dependency on unrelated archive bytes.",
+      "evidence": "/workspace/scratch/d1231d228727/assistant-business-integration-round/preferences/weekly-source-expanded.after.tap"
+    },
+    {
+      "id": "WEEKLY_MODE_REVOCATION",
+      "status": "fixed-and-reproduced",
+      "before": "With an intentionally constant fixture authority revision/epoch, turning weekendSummary off while ordinary nonTradingResearch remains true leaves the same key/time window; old runtime beforeSend accepted the weekly body.",
+      "after": "Original runtime also compares mode and researchOnly; same probe now denies assistant-schedule-revoked. Original sameAuthority gate is retained.",
+      "limitation": "This is a runtime schedule identity counterexample, not evidence that an actual settings POST bypassed authority. The real config save separately changes revision/epoch.",
+      "beforeEvidence": "/workspace/scratch/d1231d228727/assistant-business-integration-round/independent-review/weekly-mode-revocation.before.json",
+      "afterEvidence": "/workspace/scratch/d1231d228727/assistant-business-integration-round/independent-review/weekly-mode-revocation.after.json"
+    }
+  ],
+  "preservedContracts": [
+    "Horizon labels and evaluation windows (5/20/60) are not independent strategy/holding-period approval; only original intraday producer identity matches intraday. Original risk/security paths are not narrowed by this stock-only helper.",
+    "Weekly source reuses original private shortline reader, digest/schema validation, original record times, original calendar, existing Sunday evening schedule and existing queue. No new collector, model calculation or sender.",
+    "Optional native archive receipt is outside state and the default response; default read/write behavior and original digest validation stay intact. includeReadReceipt is rejected for mutations or projected views.",
+    "Weekly original plans remain historical conditional research; no mature win rate, probability calibration, trading authority or model promotion is created.",
+    "Principal creation occurs only after original successful initial setup/password change/password reset/private candidate confirmation; login and read routes do not enroll. Established malformed identity fails closed instead of being silently replaced.",
+    "Private route and owner binding commit together through original config CAS. Old channel is preserved on binding/config failure. Historical ownership is not backfilled.",
+    "If access identity persisted after successful verification but subsequent channel config commit fails, the principal remains, original route remains, and a new challenge is required. This is not claimed as an all-files byte rollback.",
+    "Unknown outcomes, existing dispatch journal deduplication and independent original risk/send authorization were not removed or bypassed."
+  ],
+  "existingLogsReviewed": [
+    {
+      "path": "/workspace/scratch/d1231d228727/assistant-business-integration-round/preferences/related.after.tap",
+      "counts": {
+        "tests": 170,
+        "pass": 170,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "executedByReviewer": false,
+      "reviewedExistingLog": true
+    },
+    {
+      "path": "/workspace/scratch/d1231d228727/assistant-business-integration-round/principal-wire/feishu-after.tap",
+      "counts": {
+        "tests": 14,
+        "pass": 14,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "executedByReviewer": false,
+      "reviewedExistingLog": true
+    },
+    {
+      "path": "/workspace/scratch/d1231d228727/assistant-business-integration-round/principal-wire/setup-original-related.tap",
+      "counts": {
+        "tests": 31,
+        "pass": 31,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "executedByReviewer": false,
+      "reviewedExistingLog": true
+    },
+    {
+      "path": "/workspace/scratch/d1231d228727/assistant-business-integration-round/principal-wire/report-wire-related-first.tap",
+      "counts": {
+        "tests": 42,
+        "pass": 42,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "executedByReviewer": false,
+      "reviewedExistingLog": true
+    },
+    {
+      "path": "/workspace/scratch/d1231d228727/assistant-business-integration-round/principal-wire/http-after.tap",
+      "counts": {
+        "tests": 11,
+        "pass": 10,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "executedByReviewer": false,
+      "reviewedExistingLog": true
+    },
+    {
+      "path": "/workspace/scratch/d1231d228727/assistant-business-integration-round/principal-wire/http-after-correct-recovery-input.tap",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "executedByReviewer": false,
+      "reviewedExistingLog": true
+    },
+    {
+      "path": "/workspace/scratch/d1231d228727/assistant-business-integration-round/trusted-inputs/identity-after-strict.tap",
+      "counts": {
+        "tests": 39,
+        "pass": 39,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "executedByReviewer": false,
+      "reviewedExistingLog": true
+    }
+  ],
+  "testAccounting": "Counts are per recorded invocation, with overlap, and must not be summed as unique or full-regression tests. The earlier HTTP invocation had 10/11 because of a wrong isolated recovery identifier; its corrected new HTTP pair later passed 2/2. This review did not rerun those suites.",
+  "reviewerExecutedProbes": [
+    "weekly-source-aba-probe.cjs before/after",
+    "weekly-mode-revocation-probe.cjs before/after"
+  ],
+  "limitations": [
+    "coverage.reviewDays describes selected bounded archive prose rather than complete archive coverage. Final message uses an explicit incomplete-coverage statement, not a numeric full-week coverage claim; completeWeekCertified remains false.",
+    "First-task formal H01 active queued reservation contract and message-specific production source/strategy/risk approval remain independently required. This review does not supply or simulate their authority.",
+    "No production gateway, actual phone receipt, production container recovery, live deployment, merge, commit or push was performed by this review.",
+    "170/170 is targeted isolated regression from the owning agent; it is not the next full-source workflow acceptance or completion of all 36 business/field requirements."
+  ]
+}

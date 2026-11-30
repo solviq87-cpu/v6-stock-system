@@ -1,0 +1,305 @@
+diff --git a/V6_BO/server.js b/V6_BO/server.js
+--- a/V6_BO/server.js
++++ b/V6_BO/server.js
+@@ -14285,6 +14285,9 @@
+ const _secSurgeEv = new Map();      // sector -> [{at, code}]
+ const _secSurgeFired = new Set();   // day|sector 当日只响一次
+ let _secSurgeDay = '';
++function sectorSurgeWindow(events,now) {
++  return (events||[]).filter(event=>now-event.at<10*60*1000);
++}
+ function sectorSurgeSentinel() {
+   const day = todayStr();
+   if (_secSurgeDay !== day) { _secSurgeDay = day; _secSurgeEv.clear(); _secSurgeFired.clear(); }
+@@ -14297,8 +14300,8 @@
+     if (!sec) continue;
+     let ev = _secSurgeEv.get(sec);
+     if (!ev) { ev = []; _secSurgeEv.set(sec, ev); }
+-    if (!ev.some(e => e.code === z.code)) ev.push({ at: now, code: z.code });
+-    const win = ev.filter(e => now - e.at < 10 * 60 * 1000);
++    if (!ev.some(e => e.code === z.code)) ev.push(require('./src/server/assistant-sector-observation-producer').captureSectorObservation(z,now));
++    const win = sectorSurgeWindow(ev,now);
+     // ⛔⛔ 2026-10-27 自检修（根因级，与 10-06 reviewSentDate 同款病根）：
+     //    `_secSurgeFired` 是纯内存 Set，发布/重启/冷启动即清零；且首扫会把涨停池里所有在封
+     //    个股当新事件(at=now)灌进窗口 → 每重启一次同一板块立即再触发。线上实测今天同一
+@@ -14309,10 +14312,14 @@
+     //    语义代价与 pushedToday 全局口径一致：上次「送达结果未知」按已外发处理，当天不再
+     //    自动补（宁可少一条，绝不重复）——用户既定偏好。
+     const _surgeEsc = String(sec).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
++    // Both original headlines identify this same daily sector observation.
++    // Preserve accepted/unknown receipts across restarts without matching
++    // another sector whose name merely starts with this sector's name.
++    const _surgeTitle = new RegExp('(?:^|\\s)(?:板块暴动|板块观察) · ' + _surgeEsc + '(?:\\s+═+)?\\s*$');
+     if (win.length >= 3 && !_secSurgeFired.has(day + '|' + sec)
+-        && !(typeof pushedToday === 'function' && pushedToday(new RegExp('板块暴动 · ' + _surgeEsc)))) {
++        && !(typeof pushedToday === 'function' && pushedToday(_surgeTitle))) {
+       _secSurgeFired.add(day + '|' + sec);
+-      hit.push({ sec, n: win.length });
++      hit.push({ sec, n: win.length, events: Object.freeze(win.slice()) });
+     }
+   }
+   // ⛔ 2026-10-30 回滚汇总缓冲（用户「看盘的所有推送不要改动」）：恢复每板块即时一张卡。
+@@ -14326,7 +14333,22 @@
+     const lines = picks.map(p => `${p.name}(${p.code}) +${(+p.pct).toFixed(1)}% 净入${Math.round((p.mainInflow || 0) / 1e4)}万`);
+     sentLogPush('sector', { code: picks[0] && picks[0].code, name: h.sec, text: `板块暴动：${h.n} 只封板` });
+     const message = `═══ 🌋 板块观察 · ${h.sec} ═══\n本机10分钟观察窗口内首次见到${h.n}只封板记录（不是交易所封板发生时间）\n${lines.length ? '通过原行报价审核的未封前排：\n' + lines.join('\n') : '未封前排缺少合格报价，仅保留板块事实观察'}\n追高风险高，事实观察不授予买入资格。`;
+-    pushAll(message, false, picks.length ? recommendationSendOptions(picks) : {});
++    if (picks.length) {
++      pushAll(message, false, recommendationSendOptions(picks));
++    } else {
++      const notice=require('./src/server/assistant-sector-observation-producer').createSectorObservationNotice({
++        sector:h.sec,events:h.events,text:message,clock:()=>Date.now(),
++        readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
++          preferences:S.config?.investmentAssistant};},
++        readSourceState:()=>({...S.ztPoolSourceStatus,ready:S.ztPoolFetchOk===true}),
++        isAuthorized:()=>!isReplica()&&privReady(),
++        isCurrent:events=>_secSurgeDay===day&&todayStr()===day&&
++          events.every(event=>sectorSurgeWindow(_secSurgeEv.get(h.sec),Date.now()).includes(event))
++      });
++      const checked=notice.beforeSend();
++      if(!checked.ok){pushLog('板块订阅或原事实未通过·不外发','[原板块观察已暂停]',{note:checked.reason});continue;}
++      pushAll(notice.text, false, {private:true,beforeSend:notice.beforeSend});
++    }
+   }
+ }
+ function ztSentinelTick() {
+diff --git a/V6_BO/src/server/assistant-sector-observation-producer.js b/V6_BO/src/server/assistant-sector-observation-producer.js
+new file mode 100644
+--- /dev/null
++++ b/V6_BO/src/server/assistant-sector-observation-producer.js
+@@ -0,0 +1,74 @@
++'use strict';
++
++const {assistantSubscription}=require('../core/investment-assistant-preferences');
++const {reviewRecommendationEvidence}=require('../core/recommendation-evidence-review');
++
++// Keep the original provider row distinct from the local first-seen clock.
++// These references live only with the existing daily sentinel entries.
++const sources=new WeakMap();
++function freeze(value){
++  if(value&&typeof value==='object'){
++    for(const child of Object.values(value))freeze(child);
++    Object.freeze(value);
++  }
++  return value;
++}
++function captureSectorObservation(row,at){
++  const event=Object.freeze({at,code:row?.code});
++  try{
++    const snapshot=freeze(structuredClone(row));
++    sources.set(event,{original:row,snapshot,signature:JSON.stringify(snapshot)});
++  }catch{}
++  return event;
++}
++
++// Only the no-picks, one-sector original observation calls this adapter.
++// It narrows subscriptions and rechecks original facts; it grants no rule,
++// source certification, opportunity grade, P0 priority or approved TTL.
++function createSectorObservationNotice({sector,events,text,readConfiguration,readSourceState,isCurrent,isAuthorized,clock}={}){
++  const originalEvents=Object.freeze(Array.isArray(events)?events.slice():[]);
++  let blocked=null,requireConfigured=false,lastClock=0;
++  const deny=reason=>blocked||(blocked=Object.freeze({ok:false,why:'原板块观察已暂停：'+reason,reason}));
++  if(typeof sector!=='string'||!sector.trim()||sector.length>80||typeof text!=='string'||!text||
++      originalEvents.length<3||new Set(originalEvents.map(event=>event?.code)).size!==originalEvents.length)
++    deny('sector-observation-scope-unavailable');
++  function beforeSend(){
++    if(blocked)return blocked;
++    try{
++      const now=clock();
++      if(!Number.isSafeInteger(now)||now<=0||now<lastClock)return deny('original-observation-clock-invalid');
++      lastClock=now;
++      if(isAuthorized()!==true)return deny('original-private-authority-unavailable');
++      const current=readConfiguration();
++      if(!current||typeof current.configured!=='boolean'||current.configured!==(current.preferences!==undefined))
++        return deny('saved-settings-unavailable');
++      if(!current.configured&&requireConfigured)return deny('saved-settings-removed');
++      if(current.configured){
++        requireConfigured=true;
++        const selected=assistantSubscription(current.preferences,{center:'sector',kind:'summary',
++          contentCategories:['sector'],codes:[],sectors:[sector],authorization:{authorized:true}});
++        if(selected.matches!==true)return deny(selected.reason||'sector-subscription-mismatch');
++      }
++      if(isCurrent(originalEvents)!==true)return deny('original-sector-window-changed');
++      const state=readSourceState();
++      if(state?.ready!==true||state.status!=='ready'||!state.sourceTradeDate||
++          state.sourceTradeDate!==state.requestedTradeDate)return deny('original-pool-source-unavailable');
++      for(const event of originalEvents){
++        const source=sources.get(event);
++        if(!source||!/^\d{6}$/.test(event.code||'')||!Number.isSafeInteger(event.at)||event.at<=0||event.at>now||
++            source.snapshot?.code!==event.code||JSON.stringify(source.original)!==source.signature)
++          return deny('original-pool-record-changed');
++        const fact=source.snapshot.factEvidence;
++        if(fact?.tradeDate!==state.sourceTradeDate||
++            reviewRecommendationEvidence(source.snapshot,{purpose:'fact-broadcast',now:event.at}).canBroadcast!==true||
++            reviewRecommendationEvidence(source.snapshot,{purpose:'fact-broadcast',now}).canBroadcast!==true)
++          return deny('original-pool-fact-unavailable');
++      }
++      if(isAuthorized()!==true)return deny('original-private-authority-unavailable');
++      return {ok:true};
++    }catch{return deny('original-sector-observation-unavailable');}
++  }
++  return Object.freeze({text,beforeSend});
++}
++
++module.exports={captureSectorObservation,createSectorObservationNotice};
+diff --git a/V6_BO/tests/assistant-sector-producer.test.js b/V6_BO/tests/assistant-sector-producer.test.js
+new file mode 100644
+--- /dev/null
++++ b/V6_BO/tests/assistant-sector-producer.test.js
+@@ -0,0 +1,156 @@
++'use strict';
++
++// server.js sets this before constructing any legacy day keys in production.
++process.env.TZ='Asia/Shanghai';
++
++// The actual sector sentinel, pushAll, fact review and original private queue.
++// Only source records, clock, private configuration and gateway are isolated.
++const test=require('node:test'),assert=require('node:assert/strict');
++const fs=require('node:fs'),vm=require('node:vm');
++const {createRequire}=require('node:module');
++const {createQueue}=require('../feishuq');
++const {readAssistantPreferences}=require('../src/core/investment-assistant-preferences');
++const serverPath=require.resolve('../server.js'),realRequire=createRequire(serverPath);
++const source=fs.readFileSync(process.env.FAYO_SECTOR_SERVER_SOURCE||serverPath,'utf8');
++const NOW=Date.parse('2026-11-30T02:00:00Z');
++function fn(name){const a=source.indexOf('function '+name+'('),b=source.indexOf('\n}\n',a)+2;assert.ok(a>=0&&b>a,name);return source.slice(a,b);}
++function section(start,end){const a=source.indexOf(start),b=source.indexOf(end,a);assert.ok(a>=0&&b>a,start);return source.slice(a,b);}
++function fixture({preferences,withPicks=false,priorLog=[]}={}){
++  const f={now:NOW,waits:[],slots:[],sent:[],publicSent:[],logs:[],releases:[],queues:[],primary:true,ready:true,
++    sourceReady:true,transport:{ok:true,msg:'isolated acceptance'},configReads:0,privateReads:0,records:structuredClone(priorLog)};
++  class Clock extends Date{constructor(...args){super(...(args.length?args:[f.now]));}static now(){return f.now;}}
++  f.row=code=>({code,name:'原池证券'+code,sector:'银行',price:10,
++    factEvidence:{kind:'provider-limit-up-pool-record',tradeDate:'2026-11-30',source:'em',observedAt:NOW-1000}});
++  const S={config:preferences===undefined?{}:{investmentAssistant:readAssistantPreferences(preferences)},
++    lastPx:new Map(),sectors:[{name:'银行'},{name:'新能源'}],ztPool:['000001','000002','000003'].map(f.row),
++    ztPoolFetchOk:true,ztPoolSourceStatus:{status:'ready',requestedTradeDate:'2026-11-30',sourceTradeDate:'2026-11-30',receivedAt:NOW-1000},stocks:[]};
++  if(withPicks)S.stocks=[{code:'000004',name:'原未封前排',sector:'银行',price:10,pct:3,mainInflow:1e8,quoteAt:NOW-1000,
++    receivedAt:NOW,mode:'public-live-unverified',quoteSource:'isolated-original',canNotify:true,amount:1e8,volume:10000,ts:NOW}];
++  const queue=(send,options={})=>{const q=createQueue(send,{...options,now:()=>f.now,minGap:0,
++    sleep:(_ms,callback)=>f.waits.push(callback),setTimer:()=>1,clearTimer(){}});f.queues.push(q);return q;};
++  const c=vm.createContext({Date:Clock,require:realRequire,structuredClone,process:{env:{}},S,
++    userConfigStore:{verify(){f.configReads++;return 1;}},
++    HD:{get raw(){f.privateReads++;return {items:[]};}},fastStockWatch:{read(){f.privateReads++;return [];}},
++    FSQ:{createQueue:queue},feishuTransportScheduler:{schedule:slot=>f.slots.push(slot)},
++    redactSecrets:text=>text,inManualPush:()=>false,isReplica:()=>!f.primary,inQuietHours:()=>false,
++    todayStr:()=>new Date(f.now+8*3600000).toISOString().slice(0,10).replaceAll('-',''),
++    _govCfg:key=>key==='pushDailyMsgs'?100:0,sseSendEdit(){},sseSend(){},privReady:()=>f.ready,
++    sectorOfStock:row=>(S.stocks.find(s=>s.code===row.code)||S.ztPool.find(s=>s.code===row.code))?.sector||'',
++    capTooSmall:()=>false,sentLogPush(){},PUSH_LOG:f.records,dataCapOf:()=>1000,
++    feishuChannel:kind=>({id:kind==='public'?'isolated-public':'isolated-private',secret:'',revision:1}),
++    feishuSecId:()=> 'isolated-private',feishuSecMask:()=> 'isolated',feishuReady:()=>true,mailReady:()=>false,
++    feishuProbeSend:async(_id,_secret,text)=>{f.sent.push(text);return f.transport;},
++    pushLog:(status,text,meta)=>{f.logs.push([status,text,meta]);f.records.unshift({ts:f.now,status,title:c.pushTitle(text)});},
++    _pushLast:{},govReleaseAll:rows=>f.releases.push(...rows),modDayRelease:key=>f.releases.push(key),
++    console:{log(){},warn(){},error(){}}});
++  require('./helpers/news-known-empty-fixture').install(c);
++  for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions',
++    'prepareRecommendationDelivery','extractStockCodes','pushAll','sendResultUnknown','feishuProbeAuthority','feishuSend',
++    'pushTitle','pushIsOutStatus','pushLogCoversToday','pushedToday','dayKeyOf'])vm.runInContext(fn(name),c);
++  vm.runInContext("let _pushLogCapWarnDate='';",c);
++  vm.runInContext(section('const MSG_CAP =','// ⛔⛔ 返回值语义'),c);
++  vm.runInContext(section('const _fsPrivateQueue =','// opts.priority'),c);
++  vm.runInContext(section('const _secSurgeEv =','function ztSentinelTick'),c);
++  c._fsQueue=queue((text,done)=>{f.publicSent.push(text);done(f.transport.ok,f.transport.msg);});
++  f.dispatch=async()=>{
++    for(let turn=0;turn<20;turn++){
++      while(f.waits.length)f.waits.shift()();while(f.slots.length)f.slots.shift().run();
++      await new Promise(setImmediate);if(!f.waits.length&&!f.slots.length)break;
++    }
++  };
++  f.run=()=>c.sectorSurgeSentinel();f.quota=vm.runInContext('MSG_STAT',c);f.c=c;f.S=S;
++  return f;
++}
++function none(f){assert.equal(f.sent.length,0);assert.equal(f.publicSent.length,0);}
++
++test('the original no-picks sector observation still reaches the private queue for an unsaved legacy user',async()=>{
++  const f=fixture();f.run();assert.equal(f.sent.length,0);await f.dispatch();assert.equal(f.sent.length,1);
++  assert.match(f.sent[0],/银行/);assert.match(f.sent[0],/首次见到3只封板记录/);assert.match(f.sent[0],/不是交易所封板发生时间/);
++  assert.equal(f.publicSent.length,0);assert.equal(f.quota.total,1);
++});
++test('explicit saved assistant or sector shutdown blocks the actual no-picks producer before quota',async()=>{
++  for(const preferences of [{enabled:false},{enabled:true,categories:{sector:false}}]){
++    const f=fixture({preferences});f.run();await f.dispatch();none(f);assert.equal(f.quota.total,0);
++  }
++});
++test('custom, market summary and a matching original industry preserve the same sector body',async()=>{
++  for(const preferences of [{enabled:true},{enabled:true,mode:'market-summary'},
++    {enabled:true,mode:'industries-only',industries:['银行']}]){
++    const f=fixture({preferences});f.run();await f.dispatch();assert.equal(f.sent.length,1);assert.equal(f.privateReads,0);
++  }
++});
++test('a pure sector observation cannot acquire personal, opportunity, risk or research semantics',async()=>{
++  for(const mode of ['holdings-only','watchlist-only','important-opportunities','risk-only','ai-research']){
++    const f=fixture({preferences:{enabled:true,mode}});f.run();await f.dispatch();none(f);assert.equal(f.quota.total,0);assert.equal(f.privateReads,0);
++  }
++});
++test('the original sector name must match a saved industry subscription',async()=>{
++  const f=fixture({preferences:{enabled:true,mode:'industries-only',industries:['新能源']}});f.run();await f.dispatch();none(f);assert.equal(f.quota.total,0);
++});
++test('queue wait rereads shutdown, scope change and deletion of an already saved record',async()=>{
++  for(const change of ['enabled','sector','mode','removed']){
++    const f=fixture({preferences:{enabled:true}});f.run();
++    if(change==='enabled')f.S.config.investmentAssistant.enabled=false;
++    else if(change==='sector')f.S.config.investmentAssistant.categories.sector=false;
++    else if(change==='mode')f.S.config.investmentAssistant.mode='holdings-only';
++    else delete f.S.config.investmentAssistant;
++    await f.dispatch();none(f);assert.equal(f.quota.total,0);
++  }
++});
++test('missing, future or conflicting original fact evidence cannot become a sector source approval',async()=>{
++  for(const patch of [null,{observedAt:NOW+1},{sourceConflict:true}]){
++    const f=fixture({preferences:{enabled:true}});
++    f.S.ztPool[0].factEvidence=patch===null?null:{...f.S.ztPool[0].factEvidence,...patch};
++    f.run();await f.dispatch();none(f);assert.equal(f.quota.total,0);
++  }
++});
++test('an original source record changed while waiting cannot silently replace the sealed first observation',async()=>{
++  const f=fixture({preferences:{enabled:true}});f.run();f.S.ztPool[0].factEvidence.source='changed-source';
++  await f.dispatch();none(f);assert.equal(f.quota.total,0);
++});
++test('a source becoming unavailable after queueing stops the original sender',async()=>{
++  const f=fixture({preferences:{enabled:true}});f.run();f.S.ztPoolFetchOk=false;f.S.ztPoolSourceStatus.status='unavailable';
++  await f.dispatch();none(f);assert.equal(f.quota.total,0);
++});
++test('the original ten-minute local observation window and original day remain final send conditions',async()=>{
++  for(const advance of [10*60*1000,24*60*60*1000]){
++    const f=fixture({preferences:{enabled:true}});f.run();f.now+=advance;await f.dispatch();none(f);assert.equal(f.quota.total,0);
++  }
++});
++test('only the original selected three first observations bind the sealed message',async()=>{
++  const f=fixture({preferences:{enabled:true}});f.S.ztPool.push({...f.row('000005'),factEvidence:null});
++  f.run();await f.dispatch();assert.equal(f.sent.length,1);assert.match(f.sent[0],/首次见到3只封板记录/);
++});
++test('the original picks branch keeps its existing stock guard and fifteen-second quote review',async()=>{
++  for(const expire of [false,true]){
++    const f=fixture({preferences:{enabled:true},withPicks:true});f.run();if(expire)f.now+=16000;
++    await f.dispatch();assert.equal(f.sent.length,expire?0:1);if(!expire)assert.match(f.sent[0],/原未封前排\(000004\)/);
++  }
++});
++test('a no-picks unknown gateway result retains the original quota and daily marker without retry',async()=>{
++  const f=fixture({preferences:{enabled:true}});f.transport={ok:false,msg:'送达结果未知：socket timeout'};
++  f.run();await f.dispatch();assert.equal(f.sent.length,1);assert.equal(f.quota.total,1);
++  f.run();await f.dispatch();assert.equal(f.sent.length,1);assert.equal(f.publicSent.length,0);
++  assert.equal(f.queues.reduce((n,q)=>n+q.stats().retried,0),0);assert.deepEqual(f.releases,[]);
++});
++test('a restarted sentinel preserves the actual accepted current-title record through original pushedToday',async()=>{
++  const first=fixture({preferences:{enabled:true}});first.run();await first.dispatch();assert.equal(first.sent.length,1);
++  const second=fixture({preferences:{enabled:true},priorLog:first.records});second.run();await second.dispatch();none(second);assert.equal(second.quota.total,0);
++});
++test('a restarted sentinel preserves the actual unknown current-title reservation through original pushedToday',async()=>{
++  const first=fixture({preferences:{enabled:true}});first.transport={ok:false,msg:'送达结果未知：socket timeout'};
++  first.run();await first.dispatch();assert.equal(first.sent.length,1);
++  const second=fixture({preferences:{enabled:true},priorLog:first.records});second.run();await second.dispatch();none(second);assert.equal(second.quota.total,0);
++});
++test('sector dedupe only recognizes exact old or current sector titles and the original same-day receipt states',async()=>{
++  for(const row of [
++    {title:'═══ 🌋 板块暴动 · 银行 ═══',status:'✅ 已送达(私密)',blocked:true},
++    {title:'═══ 🌋 板块观察 · 银行 ═══',status:'⚠️ 送达结果未知(私密)',blocked:true},
++    {title:'═══ 🌋 板块观察 · 银行地产 ═══',status:'✅ 已送达(私密)',blocked:false},
++    {title:'═══ 🌋 板块观察 · 银行 ═══',status:'✅ 已送达(私密)',ts:NOW-86400000,blocked:false},
++    {title:'═══ 🌋 板块观察 · 银行 ═══',status:'✅ 计算完成(dry 未发送)',blocked:false}
++  ]){
++    const {blocked,...record}=row,f=fixture({preferences:{enabled:true},priorLog:[{ts:NOW,...record}]});
++    f.run();await f.dispatch();assert.equal(f.sent.length,blocked?0:1,JSON.stringify(record));
++  }
++});

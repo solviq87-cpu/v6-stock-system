@@ -1,0 +1,79 @@
+{
+  "createdAt": "2026-11-30T09:13:41.758502+00:00",
+  "baseline": {
+    "head": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+    "comparedAt": "2026-11-30T09:03:30.825693+00:00",
+    "manifest": "/workspace/scratch/0b55d9319a70/validation/producer-functional-round/frozen-source.json",
+    "sourceFingerprint": "8e4a506d0a1b3c2002cab0ea6de400cf1e941b194a69a902ec5c5097999a86d8",
+    "matched": 3573,
+    "total": 3573,
+    "mismatches": [],
+    "worktree": "/workspace/scratch/0b55d9319a70/review-observation-worktree"
+  },
+  "scope": "P13 original automatic/startup/healing/manual review messages only",
+  "files": [
+    {
+      "path": "V6_BO/server.js",
+      "sha256": "2889ac2133e02e6adce6c8798f9c013977306458a56d30f7e44627390acabefb"
+    },
+    {
+      "path": "V6_BO/src/server/assistant-review-producer.js",
+      "sha256": "cebdb5b7ac5b0955c12d014172b0aaa260a92a006f6b5a81e51214f5f4dc06d8"
+    },
+    {
+      "path": "V6_BO/tests/assistant-review-producer.test.js",
+      "sha256": "77e8944f12f1ac18de6f04a3219498d4107b149afc2f95ec54dc99d4539baa64"
+    }
+  ],
+  "patch": {
+    "path": "review-observation.patch",
+    "sha256": "16fa044226bd2bcf94eb14456e7b2a513cc51334f5b7a39921229b8aa4e6163f"
+  },
+  "validation": {
+    "before": {
+      "command": "node --test --test-reporter=tap tests/assistant-review-producer.test.js",
+      "tests": 16,
+      "pass": 4,
+      "fail": 12,
+      "log": "before-final.tap",
+      "earlierLog": "before.tap (15 cases before adding the existing manual immediate-rejection lock case)"
+    },
+    "after": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "log": "after-first.tap"
+    },
+    "related": {
+      "command": "node --test --test-reporter=tap tests/assistant-review-producer.test.js tests/review-pool-coverage.test.js tests/pool-linkage-review.test.js tests/investment-assistant-preferences.test.js",
+      "tests": 47,
+      "new": 16,
+      "existing": 31,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0,
+      "log": "related-final.tap"
+    },
+    "nodeCheck": [
+      "V6_BO/server.js",
+      "V6_BO/src/server/assistant-review-producer.js",
+      "V6_BO/tests/assistant-review-producer.test.js"
+    ],
+    "diffCheck": true,
+    "independentReview": "Root notified; pending"
+  },
+  "behavior": [
+    "The original builder string API remains; only its consumed withSource interface declares the actual original input snapshot and mixed categories.",
+    "Saved enabled/categories/close-report toggle and mode are rechecked before the original private send; never-saved legacy users retain original behavior.",
+    "The original review, selected auxiliary pools, original learning summary fields and rendered body must still agree; held or misaligned records cannot replace the frozen report.",
+    "All original computation, editor/dry gates, source-time semantics, private sender, force handling and daily locks remain; only initial explicit rejection keeps the manual lock unclaimed.",
+    "Manual prefix and lock bind the actual computed report date, including a current-day morning recomputation; unknown or already admitted daily reservations are not released."
+  ],
+  "limits": [
+    "No whole-suite, browser, production deployment or real send run.",
+    "System health/failure alerts, P04/P05/P11/P17 and outcome consumers unchanged in this patch.",
+    "Mixed market/sector/stock/research text and name-only peers provide no complete personal or industry scope; those modes cannot acquire permission from the principal row.",
+    "Source verification, strategy/risk/model approval, opportunity level and approved report TTL remain uncreated.",
+    "No new timer, sender, durable ledger, disk schema or configuration mutation."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "stage": "static",
+  "startedAtUTC": "2026-11-30T11:46:27.398052+00:00",
+  "command": [
+    "npm",
+    "run",
+    "check"
+  ],
+  "exitCode": 0,
+  "durationSeconds": 7.154,
+  "sourceBefore": {
+    "sha256": "aa8312d47cd32302f9781c3a3bc93111ea45d6b5d34114eaa5c02c390496ecdb",
+    "files": 2942,
+    "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+  },
+  "sourceAfter": {
+    "sha256": "aa8312d47cd32302f9781c3a3bc93111ea45d6b5d34114eaa5c02c390496ecdb",
+    "files": 2942,
+    "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+  },
+  "sourceUnchanged": true,
+  "counts": {},
+  "log": "static.log.gz",
+  "environment": {
+    "TZ": "Asia/Shanghai",
+    "testConcurrency": "2",
+    "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "nativeTestSkipsRetained": true
+  },
+  "productionDeployed": false,
+  "realFeishuVerified": false,
+  "realDeviceReceipt": false,
+  "originalLog": "static.log",
+  "logPackaging": {
+    "original": "static.log",
+    "originalSize": 1922,
+    "originalSha256": "c25238fe95f4393b90b4261268e974451eb3463e928ec5c6e7e5bc33669514fd",
+    "compressed": "static.log.gz",
+    "compressedSize": 729,
+    "compressedSha256": "f4d7eb7ff7995a4bfd1c03fd57f0ffd4c3fb172a25aba8171f046aa3dc5abbdc"
+  }
+}

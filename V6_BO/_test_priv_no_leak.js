@@ -41,8 +41,10 @@ check('私密通道不可用时阻止外发并回滚',/if\s*\(!privReady\(\)\)/.
 const privateQueue=between(src,'const _fsPrivateQueue =','// opts.priority');
 check('私密分支只向私密机器人发送',/feishuSendPrivate\(text, \{\.\.\.opts, manual:_manual,/.test(priv)&&
  /beforeSend:_newsBeforeSend\|\|undefined\}\)\.then\(r =>/.test(priv)&&
- /id:feishuSecId\(\)/.test(privateQueue)&&/feishuProbe\(job\.id, job\.secret, job\.text\)/.test(privateQueue)&&
+ /id:feishuSecId\(\)/.test(privateQueue)&&/feishuProbeSend\(job\.id, job\.secret, job\.text\)/.test(privateQueue)&&
  !/\b(?:feishuSend|feishuId|sendMail|mailSend)\s*\(/.test(privateQueue));
+check('私密队列共享限流始终绑定捕获的私密机器人',
+ /scheduleAttempt:\(job,attempt\)=>feishuTransportScheduler\.schedule\(\{key:job\.id,\.\.\.attempt\}\)/.test(privateQueue));
 check('私密分支没有公共飞书发送',!/\bfeishuSend\s*\(/.test(priv));
 check('私密分支没有邮件或旧群直发',!/\b(?:sendMail|mailSend|pushWecom|sendWecom)\s*\(/.test(priv));
 check('明确拒绝和异常都写脱敏私密失败流水',

@@ -39,8 +39,18 @@ function trackEventCandidates({journalRows=[],workspaceEvents=[],asOf}={}){
   const first=chain[0],last=chain.at(-1),e=last.evidence,removed=[...new Set(chain.flatMap(r=>r.evidence.securities))].filter(s=>!e.securities.includes(s)||e.kind==='retracted').sort();
   const unavailable=e.uncertainty.some(s=>s.startsWith('UNKNOWN_')||s.startsWith('MISSING_')||s==='SUMMARY_ONLY'),screenReady=!!byCode&&screen.asOf>=last.recordedAt;
   const active=e.kind!=='retracted'&&!unavailable;
-  const candidates=active&&screenReady?e.securities.map(symbol=>({symbol,screenStatus:byCode.get(symbol)?.status??'not-evaluated-in-screen',screenRunId:screen.runId,association:'same-security-only'})):[];
-  return {source:e.source,eventId:e.eventId,title:e.title,status:e.kind==='retracted'?'retracted':unavailable?'source-evidence-unknown':!e.securities.length?'no-current-security-association':'source-declared-unverified',original:reference(first),current:reference(last),revisionCount:chain.length,revisions:chain.slice(-20).map(reference),truncatedRevisions:Math.max(0,chain.length-20),removedSecurities:removed,candidates,candidateStatus:!active?'no-current-support':!e.securities.length?'no-current-security-association':!screenReady?'needs-new-screen-after-revision':'same-day-frozen-screen-association',newsDependencyVerified:false,canTrade:false,canNotify:false};
+  const candidates=[],unresolvedCandidates=[];
+  if(active&&screenReady)for(const symbol of e.securities){
+   const item=byCode.get(symbol),context=item?.researchContext,signalId=typeof context?.signalId==='string'&&context.signalId.length<=160?context.signalId:null;
+   const association={symbol,screenStatus:item?.status??'not-evaluated-in-screen',screenRunId:screen.runId,
+    signalId,sourceAsOf:time(context?.sourceAsOf)?context.sourceAsOf:null,association:'same-security-only'};
+   // A newly saved screen does not make its earlier rationale responsive to a
+   // later correction. Legacy receipts retain their original, weaker scope.
+   if(context&&(!['recorded','partial'].includes(context.status)||!time(context.sourceAsOf)||context.sourceAsOf<last.recordedAt||context.sourceAsOf>screen.asOf))
+    unresolvedCandidates.push({...association,reason:'RATIONALE_NOT_KNOWN_AFTER_EVENT_VERSION'});
+   else candidates.push(association);
+  }
+  return {source:e.source,eventId:e.eventId,title:e.title,status:e.kind==='retracted'?'retracted':unavailable?'source-evidence-unknown':!e.securities.length?'no-current-security-association':'source-declared-unverified',original:reference(first),current:reference(last),revisionCount:chain.length,revisions:chain.slice(-20).map(reference),truncatedRevisions:Math.max(0,chain.length-20),removedSecurities:removed,candidates,unresolvedCandidates,candidateStatus:!active?'no-current-support':!e.securities.length?'no-current-security-association':!screenReady||!candidates.length&&unresolvedCandidates.length?'needs-new-screen-after-revision':unresolvedCandidates.length?'partial-screen-after-revision':'same-day-frozen-screen-association',newsDependencyVerified:false,canTrade:false,canNotify:false};
  });
  return {...base,status:rows.length?'observed-readonly':'no-visible-event-records',totalEvents:chains.size,truncatedEvents:Math.max(0,chains.size-100),screen,rows};
 }

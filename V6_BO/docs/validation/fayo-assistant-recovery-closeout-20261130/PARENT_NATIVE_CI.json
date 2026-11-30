@@ -1,0 +1,229 @@
+{
+  "headSha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+  "checkedAt": "2026-11-30T11:06:57.192004+00:00",
+  "repository": "solviq87-cpu/v6-stock-system",
+  "readOnly": true,
+  "rerunOrCancel": false,
+  "sourceChanged": false,
+  "productionDeployment": false,
+  "runs": [
+    {
+      "runId": 46404880103,
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880103",
+      "completedStatusUpdatedAt": "2026-11-30T11:03:56Z",
+      "jobCount": 12,
+      "jobs": [
+        {
+          "id": 141800519303,
+          "name": "cloud-records-backup-preflight",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880103/job/141800519303"
+        },
+        {
+          "id": 141800519701,
+          "name": "cloud-records-http-auth",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880103/job/141800519701"
+        },
+        {
+          "id": 141800519712,
+          "name": "verify-web",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880103/job/141800519712"
+        },
+        {
+          "id": 141800519781,
+          "name": "cloud-records-cas",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880103/job/141800519781"
+        },
+        {
+          "id": 141800519793,
+          "name": "cloud-records-real-login",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880103/job/141800519793"
+        },
+        {
+          "id": 141800519874,
+          "name": "a-share-session-data-quality",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880103/job/141800519874"
+        },
+        {
+          "id": 141800519897,
+          "name": "cloud-records-cas-client",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880103/job/141800519897"
+        },
+        {
+          "id": 141800519911,
+          "name": "workbuddy-readonly-audit",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880103/job/141800519911"
+        },
+        {
+          "id": 141800519914,
+          "name": "multi-source-data-lineage",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880103/job/141800519914"
+        },
+        {
+          "id": 141800519988,
+          "name": "cloud-records-ledger-anchor-audit",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880103/job/141800519988"
+        },
+        {
+          "id": 141800520012,
+          "name": "cloud-ledger-failclosed",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880103/job/141800520012"
+        },
+        {
+          "id": 141800520177,
+          "name": "verify",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880103/job/141800520177"
+        }
+      ],
+      "nativeTests": {
+        "tests": 10332,
+        "pass": 10332,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "nativeJobId": 141800520177,
+      "nativeLog": "46404880103-verify.log",
+      "nativeLogSha256": "c0364eee30c3a07d8cbf946da9d9bfefdc42123420bd579986fffca24474db51",
+      "nativeLogBytes": 4420698,
+      "nativeSummary": "46404880103-native-summary.txt",
+      "unexpectedFailureLines": []
+    },
+    {
+      "runId": 46404871817,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871817",
+      "completedStatusUpdatedAt": "2026-11-30T11:03:35Z",
+      "jobCount": 12,
+      "jobs": [
+        {
+          "id": 141800490842,
+          "name": "cloud-records-cas",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871817/job/141800490842"
+        },
+        {
+          "id": 141800491170,
+          "name": "cloud-records-cas-client",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871817/job/141800491170"
+        },
+        {
+          "id": 141800491230,
+          "name": "cloud-records-ledger-anchor-audit",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871817/job/141800491230"
+        },
+        {
+          "id": 141800491278,
+          "name": "cloud-records-real-login",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871817/job/141800491278"
+        },
+        {
+          "id": 141800491294,
+          "name": "a-share-session-data-quality",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871817/job/141800491294"
+        },
+        {
+          "id": 141800491346,
+          "name": "cloud-ledger-failclosed",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871817/job/141800491346"
+        },
+        {
+          "id": 141800491389,
+          "name": "multi-source-data-lineage",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871817/job/141800491389"
+        },
+        {
+          "id": 141800491420,
+          "name": "workbuddy-readonly-audit",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871817/job/141800491420"
+        },
+        {
+          "id": 141800491429,
+          "name": "cloud-records-http-auth",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871817/job/141800491429"
+        },
+        {
+          "id": 141800491463,
+          "name": "verify-web",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871817/job/141800491463"
+        },
+        {
+          "id": 141800491606,
+          "name": "cloud-records-backup-preflight",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871817/job/141800491606"
+        },
+        {
+          "id": 141800491676,
+          "name": "verify",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871817/job/141800491676"
+        }
+      ],
+      "nativeTests": {
+        "tests": 10332,
+        "pass": 10332,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "nativeJobId": 141800491676,
+      "nativeLog": "46404871817-verify.log",
+      "nativeLogSha256": "3d67e914bec9e20dff74fd41b15c92dff2079b8fcbc83a1b62b7062872487a12",
+      "nativeLogBytes": 4419853,
+      "nativeSummary": "46404871817-native-summary.txt",
+      "unexpectedFailureLines": []
+    }
+  ]
+}

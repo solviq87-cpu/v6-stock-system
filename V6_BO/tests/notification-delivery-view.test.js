@@ -34,3 +34,27 @@ test('plain log text, viewer state and unverified receiver labels cannot fabrica
     assert.doesNotMatch(view.deliveryLabel,/已送达|送达成功/);
   }
 });
+
+test('original private self-test receipt fields recover accepted and unknown history without rewriting it',()=>{
+  for(const [status,detail,expected,accepted] of [
+    ['网关已受理(私密)','accepted','gateway-accepted',true],
+    ['✅ 网关已受理(私密)','accepted','gateway-accepted',true],
+    ['❌ 发送失败','unknown','unconfirmed',null],
+    ['⚠️ 送达结果未知(私密)','unknown','unconfirmed',null]]){
+    const original={status,detail,ts:1800000000000,title:'推送通道自检',channel:'飞书·私密'},before=JSON.stringify(original);
+    const view=projectPushLogDelivery(original);
+    assert.equal(view.deliveryStatus,expected);assert.equal(view.gatewayAccepted,accepted);assert.equal(view.receiverConfirmed,false);
+    assert.equal(view.status,status);assert.equal(view.detail,detail);assert.equal(JSON.stringify(original),before);
+    assert.equal(pushLogKey(view),pushLogKey(original));assert.equal(mergePushLogs([view],[original],500).length,1);
+    if(detail==='unknown')assert.match(view.deliveryBasis,/不据此重发/);
+  }
+});
+
+test('private self-test success text cannot override missing, malformed or contradictory gateway evidence',()=>{
+  for(const status of ['网关已受理(私密)','✅ 网关已受理(私密)'])for(const patch of [{},{detail:'unknown'},{detail:'rejected'},{detail:null},{detail:['accepted']},
+    {detail:'accepted',error:'HTTP 502'},{detail:'accepted',gatewayAccepted:false}]){
+    const view=projectPushLogDelivery({status,...patch});
+    assert.equal(view.deliveryStatus,'unconfirmed');assert.equal(view.gatewayAccepted,null);assert.equal(view.receiverConfirmed,false);
+    assert.doesNotMatch(view.deliveryLabel,/已受理|已送达|送达成功/);
+  }
+});

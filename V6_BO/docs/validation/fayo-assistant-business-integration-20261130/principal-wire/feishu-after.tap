@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: private owner is established only by candidate code confirmation and shares the original route commit
+ok 1 - private owner is established only by candidate code confirmation and shares the original route commit
+  ---
+  duration_ms: 14.997079
+  type: 'test'
+  ...
+# Subtest: wrong code, probe-only and public changes cannot enroll a principal or bind a private recipient
+ok 2 - wrong code, probe-only and public changes cannot enroll a principal or bind a private recipient
+  ---
+  duration_ms: 11.217728
+  type: 'test'
+  ...
+# Subtest: principal changes while the gateway waits prevent staging despite an unchanged session token
+ok 3 - principal changes while the gateway waits prevent staging despite an unchanged session token
+  ---
+  duration_ms: 1.529797
+  type: 'test'
+  ...
+# Subtest: confirmation cannot attach a staged challenge to another stable principal
+ok 4 - confirmation cannot attach a staged challenge to another stable principal
+  ---
+  duration_ms: 4.628965
+  type: 'test'
+  ...
+# Subtest: an older unscoped candidate challenge cannot become a trusted owner during an upgrade
+ok 5 - an older unscoped candidate challenge cannot become a trusted owner during an upgrade
+  ---
+  duration_ms: 3.738755
+  type: 'test'
+  ...
+# Subtest: failed identity persistence retains the original recipient and the original challenge
+ok 6 - failed identity persistence retains the original recipient and the original challenge
+  ---
+  duration_ms: 3.991815
+  type: 'test'
+  ...
+# Subtest: failed route persistence never publishes a partial owner binding or replaces the old recipient
+ok 7 - failed route persistence never publishes a partial owner binding or replaces the old recipient
+  ---
+  duration_ms: 4.805735
+  type: 'test'
+  ...
+# Subtest: disabling a private route clears only that route binding and preserves its stable principal
+ok 8 - disabling a private route clears only that route binding and preserves its stable principal
+  ---
+  duration_ms: 12.063797
+  type: 'test'
+  ...
+# Subtest: partial principal dependencies cannot downgrade a private confirmation to the legacy unowned path
+ok 9 - partial principal dependencies cannot downgrade a private confirmation to the legacy unowned path
+  ---
+  duration_ms: 0.756703
+  type: 'test'
+  ...
+# Subtest: old channel continues across candidate acceptance and restart until independently verified private proof
+ok 10 - old channel continues across candidate acceptance and restart until independently verified private proof
+  ---
+  duration_ms: 11.830515
+  type: 'test'
+  ...
+# Subtest: public and private are independent on first linking, disabling and legacy same-bot configurations
+ok 11 - public and private are independent on first linking, disabling and legacy same-bot configurations
+  ---
+  duration_ms: 6.6679
+  type: 'test'
+  ...
+# Subtest: private challenge cannot be used after expiry or three incorrect attempts, including across restart
+ok 12 - private challenge cannot be used after expiry or three incorrect attempts, including across restart
+  ---
+  duration_ms: 14.355332
+  type: 'test'
+  ...
+# Subtest: late gateway response cannot mutate on CAS conflict, failed probe, revoked device or failed persistence
+ok 13 - late gateway response cannot mutate on CAS conflict, failed probe, revoked device or failed persistence
+  ---
+  duration_ms: 6.167541
+  type: 'test'
+  ...
+# Subtest: private acceptance is staged; stale attempts, duplicate sends and unconfirmed probes never promote candidates
+ok 14 - private acceptance is staged; stale attempts, duplicate sends and unconfirmed probes never promote candidates
+  ---
+  duration_ms: 3.667358
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163.333987

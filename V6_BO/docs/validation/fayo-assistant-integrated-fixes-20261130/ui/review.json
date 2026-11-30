@@ -1,0 +1,63 @@
+{
+  "base": "dbed971a95c244435c51cd01e68fa6bfca26f116",
+  "worktree": "/workspace/scratch/d1231d228727/fayo-integrated",
+  "scope": "Resolve assistant UI three-way conflict; preserve latest labels and existing priority/history fixes; inspect producer compatibility without adding producer integration.",
+  "resolved_file": "V6_BO/public/nova/investment-assistant-view.mjs",
+  "preserved_labels": [
+    "持仓与账户通知",
+    "助理推送开关",
+    "启用投资助理推送",
+    "盘中监控推送"
+  ],
+  "priority_scope": "Only the five assistant summary reports consume independently reviewed minimumPriority; other producer notification rules remain unchanged. UI states this limitation.",
+  "tests": [
+    {
+      "log": "assistant-priority.tap.gz",
+      "total": 71,
+      "pass": 71,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "files": [
+        "investment-assistant-preferences.test.js",
+        "investment-assistant-settings.test.js",
+        "investment-assistant-ui.test.js",
+        "investment-assistant-runtime.recovered-subset.test.js",
+        "investment-assistant-priority.test.js"
+      ]
+    },
+    {
+      "log": "producer-compatibility.tap.gz",
+      "total": 254,
+      "pass": 254,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "files": [
+        "assistant-*-producer.test.js",
+        "assistant-legacy-digest-routing.test.js",
+        "news-producer-dispatch-recheck.test.js"
+      ]
+    },
+    {
+      "log": "assistant-http.tap.gz",
+      "total": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "files": [
+        "investment-assistant-http.test.js"
+      ]
+    }
+  ],
+  "syntax": "Passed for view, preferences, runtime, browser-check; view syntax rechecked after final scope wording.",
+  "diff_check": "Passed staged and unstaged diff checks; no unmerged files after resolving and staging this file.",
+  "limitations": [
+    "These are targeted integration checks, not the final frozen full regression.",
+    "HTTP checks precede any subsequent root-owned candidateScope adapter fix.",
+    "Browser not run in this environment; no UI screenshot, live gateway or device receipt is claimed.",
+    "No server.js or producer source changes by this agent.",
+    "No commit, push, PR creation or deployment by this agent."
+  ]
+}

@@ -1,0 +1,196 @@
+TAP version 13
+# Subtest: browser source must match scheme, hostname and effective port
+ok 1 - browser source must match scheme, hostname and effective port
+  ---
+  duration_ms: 1.497924
+  type: 'test'
+  ...
+# Subtest: untrusted forwarding headers and retired default domains cannot open CORS
+ok 2 - untrusted forwarding headers and retired default domains cannot open CORS
+  ---
+  duration_ms: 0.324456
+  type: 'test'
+  ...
+# Subtest: operator-configured TLS public origins work behind proxies, including Tailscale and Render
+ok 3 - operator-configured TLS public origins work behind proxies, including Tailscale and Render
+  ---
+  duration_ms: 0.174092
+  type: 'test'
+  ...
+# Subtest: public initial setup requires a private capability and cannot be disabled on Render
+ok 4 - public initial setup requires a private capability and cannot be disabled on Render
+  ---
+  duration_ms: 0.347833
+  type: 'test'
+  ...
+# Subtest: actual setup route blocks anonymous public account takeover before memory or disk mutation
+ok 5 - actual setup route blocks anonymous public account takeover before memory or disk mutation
+  ---
+  duration_ms: 38.362762
+  type: 'test'
+  ...
+# Subtest: failed initial editor or viewer setup restores the previously durable account and issues no session
+ok 6 - failed initial editor or viewer setup restores the previously durable account and issues no session
+  ---
+  duration_ms: 18.390723
+  type: 'test'
+  ...
+# Subtest: restart fixture retries unknown inspection and live identity until exit is confirmed
+ok 7 - restart fixture retries unknown inspection and live identity until exit is confirmed
+  ---
+  duration_ms: 1.596307
+  type: 'test'
+  ...
+# Subtest: restart fixture never treats persistent unknown or live identity as stopped
+ok 8 - restart fixture never treats persistent unknown or live identity as stopped
+  ---
+  duration_ms: 1.412113
+  type: 'test'
+  ...
+# Subtest: restart fixture propagates other inspection errors without retrying or confirming exit
+ok 9 - restart fixture propagates other inspection errors without retrying or confirming exit
+  ---
+  duration_ms: 0.459979
+  type: 'test'
+  ...
+# Subtest: health slow response is bounded and leaves the owned service controllable
+ok 10 - health slow response is bounded and leaves the owned service controllable
+  ---
+  duration_ms: 1304.251411
+  type: 'test'
+  ...
+# Subtest: health abort response is bounded and leaves the owned service controllable
+ok 11 - health abort response is bounded and leaves the owned service controllable
+  ---
+  duration_ms: 261.731395
+  type: 'test'
+  ...
+# Subtest: startup deadline bounds a trickling probe and keeps a recoverable owned PID record
+ok 12 - startup deadline bounds a trickling probe and keeps a recoverable owned PID record
+  ---
+  duration_ms: 365.397795
+  type: 'test'
+  ...
+# Subtest: FIFO installation metadata is rejected promptly without blocking the controller
+ok 13 - FIFO installation metadata is rejected promptly without blocking the controller
+  ---
+  duration_ms: 116.034463
+  type: 'test'
+  ...
+# Subtest: preexisting shared or nonprivate logs cannot receive daemon output
+ok 14 - preexisting shared or nonprivate logs cannot receive daemon output
+  ---
+  duration_ms: 75.48611
+  type: 'test'
+  ...
+# Subtest: initialization verifies source then creates private replica configuration and disabled empty papers
+ok 15 - initialization verifies source then creates private replica configuration and disabled empty papers
+  ---
+  duration_ms: 21.050866
+  type: 'test'
+  ...
+# Subtest: existing installation is never overwritten or adopted
+ok 16 - existing installation is never overwritten or adopted
+  ---
+  duration_ms: 16.107519
+  type: 'test'
+  ...
+# Subtest: tampered payload, extra files, symlinks and private data are rejected before any destination exists
+ok 17 - tampered payload, extra files, symlinks and private data are rejected before any destination exists
+  ---
+  duration_ms: 66.800666
+  type: 'test'
+  ...
+# Subtest: path traversal, duplicate manifest entries and invalid source SHA never reach copying
+ok 18 - path traversal, duplicate manifest entries and invalid source SHA never reach copying
+  ---
+  duration_ms: 53.395274
+  type: 'test'
+  ...
+# Subtest: check has no initialization side effect and missing dependencies do not install anything
+ok 19 - check has no initialization side effect and missing dependencies do not install anything
+  ---
+  duration_ms: 23.809978
+  type: 'test'
+  ...
+# Subtest: unsafe private root and ancestor links fail closed
+ok 20 - unsafe private root and ancestor links fail closed
+  ---
+  duration_ms: 1.081275
+  type: 'test'
+  ...
+# Subtest: smoke start uses exact loopback health and a credential-free child environment, then safely stops
+ok 21 - smoke start uses exact loopback health and a credential-free child environment, then safely stops
+  ---
+  duration_ms: 236.905798
+  type: 'test'
+  ...
+# Subtest: normal mode does not retain the isolated smoke flag but still passes replica/paper safety checks
+ok 22 - normal mode does not retain the isolated smoke flag but still passes replica/paper safety checks
+  ---
+  duration_ms: 0.360995
+  type: 'test'
+  ...
+# Subtest: daemon console stdout and stderr really reach the private writable log
+ok 23 - daemon console stdout and stderr really reach the private writable log
+  ---
+  duration_ms: 151.90622
+  type: 'test'
+  ...
+# Subtest: changed external delivery, paper enabled or executable bytes refuse startup
+ok 24 - changed external delivery, paper enabled or executable bytes refuse startup
+  ---
+  duration_ms: 162.337455
+  type: 'test'
+  ...
+# Subtest: forged PID record cannot stop an unrelated process with the same account UID
+ok 25 - forged PID record cannot stop an unrelated process with the same account UID
+  ---
+  duration_ms: 30.121436
+  type: 'test'
+  ...
+# Subtest: a previously exited owned daemon can restart without deleting any account or killing another PID
+ok 26 - a previously exited owned daemon can restart without deleting any account or killing another PID
+  ---
+  duration_ms: 287.465083
+  type: 'test'
+  ...
+# Subtest: a record from an earlier boot is archived without signaling the unrelated live reused PID
+ok 27 - a record from an earlier boot is archived without signaling the unrelated live reused PID
+  ---
+  duration_ms: 25.501251
+  type: 'test'
+  ...
+# Subtest: explicit smoke guard blocks outbound transports and subprocesses while allowing the exact kernel flock helper
+ok 28 - explicit smoke guard blocks outbound transports and subprocesses while allowing the exact kernel flock helper
+  ---
+  duration_ms: 149.5826
+  type: 'test'
+  ...
+# Subtest: modified smoke preload is never executed
+ok 29 - modified smoke preload is never executed
+  ---
+  duration_ms: 40.97262
+  type: 'test'
+  ...
+# Subtest: actual shell entrypoints init/start/check/stop preserve an explicit Node PATH and perform the complete smoke lifecycle
+ok 30 - actual shell entrypoints init/start/check/stop preserve an explicit Node PATH and perform the complete smoke lifecycle
+  ---
+  duration_ms: 508.338191
+  type: 'test'
+  ...
+# Subtest: approved server really boots in isolated mode without any production state or network access
+ok 31 - approved server really boots in isolated mode without any production state or network access
+  ---
+  duration_ms: 3033.384537
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7057.689612

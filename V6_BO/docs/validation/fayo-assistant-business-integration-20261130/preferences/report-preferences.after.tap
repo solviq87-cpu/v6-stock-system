@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: a category selection removes only its original report entries and source identities
+ok 1 - a category selection removes only its original report entries and source identities
+  ---
+  duration_ms: 11.978495
+  type: 'test'
+  ...
+# Subtest: disabling market keeps a factual news summary without borrowing the omitted market source
+ok 2 - disabling market keeps a factual news summary without borrowing the omitted market source
+  ---
+  duration_ms: 6.139838
+  type: 'test'
+  ...
+# Subtest: a news category toggle cannot be bypassed by the containing research card
+ok 3 - a news category toggle cannot be bypassed by the containing research card
+  ---
+  duration_ms: 2.555703
+  type: 'test'
+  ...
+# Subtest: industry mode clips original report entries instead of blocking the entire mixed report
+ok 4 - industry mode clips original report entries instead of blocking the entire mixed report
+  ---
+  duration_ms: 3.230334
+  type: 'test'
+  ...
+# Subtest: watchlist clipping preserves only the visible original headline codes and evidence hashes
+ok 5 - watchlist clipping preserves only the visible original headline codes and evidence hashes
+  ---
+  duration_ms: 1.306129
+  type: 'test'
+  ...
+# Subtest: a personal mode with an unavailable original selection cannot infer it from one displayed stock
+ok 6 - a personal mode with an unavailable original selection cannot infer it from one displayed stock
+  ---
+  duration_ms: 0.904537
+  type: 'test'
+  ...
+# Subtest: saved disabled or unrelated modes produce no report while unspecified compatibility remains
+ok 7 - saved disabled or unrelated modes produce no report while unspecified compatibility remains
+  ---
+  duration_ms: 5.463143
+  type: 'test'
+  ...
+# Subtest: horizon preference keeps broad market, news and original holding risk observations
+ok 8 - horizon preference keeps broad market, news and original holding risk observations
+  ---
+  duration_ms: 7.354408
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 198.280683

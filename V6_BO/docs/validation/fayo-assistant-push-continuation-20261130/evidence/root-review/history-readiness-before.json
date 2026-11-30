@@ -1,0 +1,12 @@
+{
+  "historyStatus": "available",
+  "historyCoverage": {
+    "status": "unavailable",
+    "wholeHistoryComplete": false
+  },
+  "readinessBlockers": [
+    "POLICY_PREREQUISITES_INCOMPLETE",
+    "FINAL_MESSAGE_REVIEWS_MISSING"
+  ],
+  "historyUnavailableVisible": false
+}

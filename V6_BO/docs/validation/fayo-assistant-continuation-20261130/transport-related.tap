@@ -1,0 +1,358 @@
+TAP version 13
+# Subtest: all four priorities dispatch in order, preserving FIFO within each priority
+ok 1 - all four priorities dispatch in order, preserving FIFO within each priority
+  ---
+  duration_ms: 4.737277
+  type: 'test'
+  ...
+# Subtest: legacy booleans remain urgent/ordinary and unknown priority values never gain urgency
+ok 2 - legacy booleans remain urgent/ordinary and unknown priority values never gain urgency
+  ---
+  duration_ms: 2.396653
+  type: 'test'
+  ...
+# Subtest: overflow evicts the oldest message in the lowest eligible priority, not the next higher-priority message
+ok 3 - overflow evicts the oldest message in the lowest eligible priority, not the next higher-priority message
+  ---
+  duration_ms: 1.312812
+  type: 'test'
+  ...
+# Subtest: a full queue never evicts a higher-priority message for a lower-priority arrival
+ok 4 - a full queue never evicts a higher-priority message for a lower-priority arrival
+  ---
+  duration_ms: 2.106472
+  type: 'test'
+  ...
+# Subtest: pending P0 and legacy urgent messages are never evicted, including by another P0
+ok 5 - pending P0 and legacy urgent messages are never evicted, including by another P0
+  ---
+  duration_ms: 1.152866
+  type: 'test'
+  ...
+# Subtest: equal ordinary priorities retain the original explicit oldest-drop behavior when full
+ok 6 - equal ordinary priorities retain the original explicit oldest-drop behavior when full
+  ---
+  duration_ms: 3.024689
+  type: 'test'
+  ...
+# Subtest: reentrant eviction callbacks keep the queue bounded and cannot hide a later callback failure
+ok 7 - reentrant eviction callbacks keep the queue bounded and cannot hide a later callback failure
+  ---
+  duration_ms: 1.411399
+  type: 'test'
+  ...
+# Subtest: priority never bypasses the original minimum interval after the previous attempt settles
+ok 8 - priority never bypasses the original minimum interval after the previous attempt settles
+  ---
+  duration_ms: 0.926708
+  type: 'test'
+  ...
+# Subtest: a confirmed rate-limit retry preserves its active job, rechecks approval, and settles once
+ok 9 - a confirmed rate-limit retry preserves its active job, rechecks approval, and settles once
+  ---
+  duration_ms: 1.37353
+  type: 'test'
+  ...
+# Subtest: revocation while waiting for a retry blocks transport even if the review reason contains HTTP 429
+ok 10 - revocation while waiting for a retry blocks transport even if the review reason contains HTTP 429
+  ---
+  duration_ms: 1.113575
+  type: 'test'
+  ...
+# Subtest: unknown transport outcomes do not retry despite rate-limit words or a P0 priority
+ok 11 - unknown transport outcomes do not retry despite rate-limit words or a P0 priority
+  ---
+  duration_ms: 4.598352
+  type: 'test'
+  ...
+# Subtest: a watchdog releases the queue as unknown and late callbacks cannot resettle or retry the message
+ok 12 - a watchdog releases the queue as unknown and late callbacks cannot resettle or retry the message
+  ---
+  duration_ms: 1.180139
+  type: 'test'
+  ...
+# Subtest: security traffic has a bounded independent lane while the ordinary queue is blocked
+ok 13 - security traffic has a bounded independent lane while the ordinary queue is blocked
+  ---
+  duration_ms: 10.463407
+  type: 'test'
+  ...
+# Subtest: expiry, backwards clock, role epoch, channel replacement and request revocation block before any transport
+ok 14 - expiry, backwards clock, role epoch, channel replacement and request revocation block before any transport
+  ---
+  duration_ms: 1.942263
+  type: 'test'
+  ...
+# Subtest: unknown transport results never become accepted and are not automatically retried
+ok 15 - unknown transport results never become accepted and are not automatically retried
+  ---
+  duration_ms: 2.152878
+  type: 'test'
+  ...
+# Subtest: a clock rollback after an already observed admission time revokes the queued request
+ok 16 - a clock rollback after an already observed admission time revokes the queued request
+  ---
+  duration_ms: 0.662731
+  type: 'test'
+  ...
+# Subtest: a late transport acceptance cannot change a watchdog unknown result into delivery success
+ok 17 - a late transport acceptance cannot change a watchdog unknown result into delivery success
+  ---
+  duration_ms: 0.901911
+  type: 'test'
+  ...
+# Subtest: a full security lane rejects excess work without exposing or dropping existing pending codes
+ok 18 - a full security lane rejects excess work without exposing or dropping existing pending codes
+  ---
+  duration_ms: 4.324077
+  type: 'test'
+  ...
+# Subtest: the original OTP issuer supplies exact expiry and revokes queued codes on rotation and successful redemption
+ok 19 - the original OTP issuer supplies exact expiry and revokes queued codes on rotation and successful redemption
+  ---
+  duration_ms: 2.606695
+  type: 'test'
+  ...
+# Subtest: original OTP lockout and security-state invalidation revoke a still queued challenge
+ok 20 - original OTP lockout and security-state invalidation revoke a still queued challenge
+  ---
+  duration_ms: 1.755326
+  type: 'test'
+  ...
+# Subtest: security admission requires a live challenge contract and does not round expiry from the displayed minute count
+ok 21 - security admission requires a live challenge contract and does not round expiry from the displayed minute count
+  ---
+  duration_ms: 0.552542
+  type: 'test'
+  ...
+# Subtest: same-bot ordinary and OTP lanes share the 1200ms start interval without waiting for an ordinary receipt
+ok 22 - same-bot ordinary and OTP lanes share the 1200ms start interval without waiting for an ordinary receipt
+  ---
+  duration_ms: 16.087904
+  type: 'test'
+  ...
+# Subtest: different bots have independent start capacity and shared stats disclose neither keys nor OTP text
+ok 23 - different bots have independent start capacity and shared stats disclose neither keys nor OTP text
+  ---
+  duration_ms: 2.192265
+  type: 'test'
+  ...
+# Subtest: waiting P0 takes the next safe slot ahead of ordinary backlog, with FIFO within a priority
+ok 24 - waiting P0 takes the next safe slot ahead of ordinary backlog, with FIFO within a priority
+  ---
+  duration_ms: 1.154278
+  type: 'test'
+  ...
+# Subtest: security expiry is rechecked after the shared wait, including the exact expiry boundary
+ok 25 - security expiry is rechecked after the shared wait, including the exact expiry boundary
+  ---
+  duration_ms: 2.106009
+  type: 'test'
+  ...
+# Subtest: role, authority epoch, channel revision, destination, signing key and request changes revoke a waiting OTP
+ok 26 - role, authority epoch, channel revision, destination, signing key and request changes revoke a waiting OTP
+  ---
+  duration_ms: 3.704121
+  type: 'test'
+  ...
+# Subtest: ordinary authorization and evidence checks run at the platform slot, after the queued wait
+ok 27 - ordinary authorization and evidence checks run at the platform slot, after the queued wait
+  ---
+  duration_ms: 2.225685
+  type: 'test'
+  ...
+# Subtest: receipt watchdog begins only after the shared slot and cannot cause a ghost send while waiting
+ok 28 - receipt watchdog begins only after the shared slot and cannot cause a ghost send while waiting
+  ---
+  duration_ms: 1.297703
+  type: 'test'
+  ...
+# Subtest: dispatch hooks reject once and ignore a delayed or duplicated permit after cancellation
+ok 29 - dispatch hooks reject once and ignore a delayed or duplicated permit after cancellation
+  ---
+  duration_ms: 0.845313
+  type: 'test'
+  ...
+# Subtest: a throwing scheduling hook cannot cause a late send and a throw after permit cannot resettle the receipt
+ok 30 - a throwing scheduling hook cannot cause a late send and a throw after permit cannot resettle the receipt
+  ---
+  duration_ms: 0.913926
+  type: 'test'
+  ...
+# Subtest: unknown ordinary results are never retried and late successful callbacks do not duplicate a settlement
+ok 31 - unknown ordinary results are never retried and late successful callbacks do not duplicate a settlement
+  ---
+  duration_ms: 1.309309
+  type: 'test'
+  ...
+# Subtest: a delayed security acceptance cannot overwrite a watchdog unknown after shared admission
+ok 32 - a delayed security acceptance cannot overwrite a watchdog unknown after shared admission
+  ---
+  duration_ms: 0.729534
+  type: 'test'
+  ...
+# Subtest: definite rate-limit retry reacquires shared capacity and rechecks evidence before another request
+ok 33 - definite rate-limit retry reacquires shared capacity and rechecks evidence before another request
+  ---
+  duration_ms: 0.874327
+  type: 'test'
+  ...
+# Subtest: full shared queue preserves existing P0 and admits security ahead of the lowest ordinary job
+ok 34 - full shared queue preserves existing P0 and admits security ahead of the lowest ordinary job
+  ---
+  duration_ms: 0.776051
+  type: 'test'
+  ...
+# Subtest: reentrant overflow callback cannot grow the queue beyond its bound or repeat a rejection
+ok 35 - reentrant overflow callback cannot grow the queue beyond its bound or repeat a rejection
+  ---
+  duration_ms: 0.476037
+  type: 'test'
+  ...
+# Subtest: idle bot history is retained until the interval and then released instead of growing without bound
+ok 36 - idle bot history is retained until the interval and then released instead of growing without bound
+  ---
+  duration_ms: 0.759091
+  type: 'test'
+  ...
+# Subtest: invalid or backward clocks fail closed, cancel pending slots and ignore stale timer callbacks
+ok 37 - invalid or backward clocks fail closed, cancel pending slots and ignore stale timer callbacks
+  ---
+  duration_ms: 0.611543
+  type: 'test'
+  ...
+# Subtest: timer installation failure rejects pending work and cannot release an unsafe later slot
+ok 38 - timer installation failure rejects pending work and cannot release an unsafe later slot
+  ---
+  duration_ms: 0.371773
+  type: 'test'
+  ...
+# Subtest: unexpected throwing dispatch is unknown, consumes its interval and never auto-retries
+ok 39 - unexpected throwing dispatch is unknown, consumes its interval and never auto-retries
+  ---
+  duration_ms: 0.719035
+  type: 'test'
+  ...
+# Subtest: synchronous evidence or transport work cannot shorten the next actual request-start interval
+ok 40 - synchronous evidence or transport work cannot shorten the next actual request-start interval
+  ---
+  duration_ms: 0.919802
+  type: 'test'
+  ...
+# Subtest: a transport that starts then throws a plain error reports unknown to upstream callbacks without leaking error text
+ok 41 - a transport that starts then throws a plain error reports unknown to upstream callbacks without leaking error text
+  ---
+  duration_ms: 1.536818
+  type: 'test'
+  ...
+# Subtest: invalid scheduler requests and unsafe limits reject without evaluating arbitrary priority objects
+ok 42 - invalid scheduler requests and unsafe limits reject without evaluating arbitrary priority objects
+  ---
+  duration_ms: 0.991473
+  type: 'test'
+  ...
+# Subtest: observations preserve return values, exceptions and hashed allowlisted metadata
+ok 43 - observations preserve return values, exceptions and hashed allowlisted metadata
+  ---
+  duration_ms: 2.826058
+  type: 'test'
+  ...
+# Subtest: overlapping async roots and dropped stages stay isolated
+ok 44 - overlapping async roots and dropped stages stay isolated
+  ---
+  duration_ms: 0.742748
+  type: 'test'
+  ...
+# Subtest: original per-operation stages survive ring saturation and actual exceptions
+ok 45 - original per-operation stages survive ring saturation and actual exceptions
+  ---
+  duration_ms: 4.493532
+  type: 'test'
+  ...
+# Subtest: allowlisted skips and queue links reflect executed spans only; forged contexts are ignored
+ok 46 - allowlisted skips and queue links reflect executed spans only; forged contexts are ignored
+  ---
+  duration_ms: 2.829055
+  type: 'test'
+  ...
+# Subtest: invalid diagnostic clocks never change results or invent durations
+ok 47 - invalid diagnostic clocks never change results or invent durations
+  ---
+  duration_ms: 0.896489
+  type: 'test'
+  ...
+# Subtest: 48 original queued notifications preserve separate roots through wait, retry, and reentrant callbacks
+ok 48 - 48 original queued notifications preserve separate roots through wait, retry, and reentrant callbacks
+  ---
+  duration_ms: 6.113267
+  type: 'test'
+  ...
+# Subtest: 48 queue eviction and rejection are not attempts, and guard/late callbacks stay unknown
+ok 49 - 48 queue eviction and rejection are not attempts, and guard/late callbacks stay unknown
+  ---
+  duration_ms: 1.413203
+  type: 'test'
+  ...
+# Subtest: 48 pre-dispatch denial and thrown transport retain original callbacks without false delivery or retry
+ok 50 - 48 pre-dispatch denial and thrown transport retain original callbacks without false delivery or retry
+  ---
+  duration_ms: 0.829585
+  type: 'test'
+  ...
+# Subtest: 48 saturated diagnostic budget never changes queue behavior or leaves active spans
+ok 51 - 48 saturated diagnostic budget never changes queue behavior or leaves active spans
+  ---
+  duration_ms: 0.572321
+  type: 'test'
+  ...
+# Subtest: H05 separate local span duration from batch total without changing legacy counters
+ok 52 - H05 separate local span duration from batch total without changing legacy counters
+  ---
+  duration_ms: 4.484895
+  type: 'test'
+  ...
+# Subtest: H05 unknown batch timing stays unknown instead of becoming zero
+ok 53 - H05 unknown batch timing stays unknown instead of becoming zero
+  ---
+  duration_ms: 0.395465
+  type: 'test'
+  ...
+# Subtest: H05 worker receipt retains validated batch timing metadata
+ok 54 - H05 worker receipt retains validated batch timing metadata
+  ---
+  duration_ms: 0.80794
+  type: 'test'
+  ...
+# Subtest: H05 malformed batch timing cannot poison the original dispatch receipt
+ok 55 - H05 malformed batch timing cannot poison the original dispatch receipt
+  ---
+  duration_ms: 0.668092
+  type: 'test'
+  ...
+# Subtest: H05 legacy elapsed worker receipts keep their original durations
+ok 56 - H05 legacy elapsed worker receipts keep their original durations
+  ---
+  duration_ms: 0.449744
+  type: 'test'
+  ...
+# Subtest: H05 actual cold pool universe-to-candidate publication requires one complete sibling pair and parent
+ok 57 - H05 actual cold pool universe-to-candidate publication requires one complete sibling pair and parent
+  ---
+  duration_ms: 8.773987
+  type: 'test'
+  ...
+# Subtest: H05 pool publication elapsed time ignores a forward wall-clock jump and rejects regressed monotonic time
+ok 58 - H05 pool publication elapsed time ignores a forward wall-clock jump and rejects regressed monotonic time
+  ---
+  duration_ms: 1.231755
+  type: 'test'
+  ...
+1..58
+# tests 58
+# suites 0
+# pass 58
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 164.163044

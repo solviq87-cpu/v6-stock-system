@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "ruleSetVersion": "2026-11-30.2",
+  "baseCommit": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+  "branch": "feat/fayo-push-rules-v1-recovery-20261130",
+  "sourceFilesSha256": {
+    "V6_BO/config/push-rules/conditional-prohibited.v1.json": "173d89a4c46bc8f32910ddd164b185d857642264346a7ef205a394ad1e183a03",
+    "V6_BO/config/push-rules/mandatory.v1.json": "032e8ade5655d3b013f078bab0ed6a6018664a98e77cfb516577d2b5d9742ce9",
+    "V6_BO/config/push-rules/workflow-priority.v1.json": "6f162271d024c4bf1a61a37291df1abdb03afc579e8afd0696fe3327f4ce1c67",
+    "V6_BO/src/core/push-rules/content-safety.js": "c93a0ce9f44a8d949837cc7ebb7366a4606c1c08811584772abeb410c862f174",
+    "V6_BO/src/core/push-rules/index.js": "0ffc6827eb226fcdb676c2f0de0391f02ba1ec09d5e6d02d7fd6f5fc08dab7a4",
+    "V6_BO/tests/helpers/push-rule-fixture.js": "dfc348b228e6790387edc754d09c7d612bcf2bcd017fcf4c594d07cda6ac55e2",
+    "V6_BO/tests/push-rules-boundaries.test.js": "4c4dae2235858b8a881a77df2d0359b8f25bb516828e4e5bec62ca09f5bd49a6",
+    "V6_BO/tests/push-rules-content-safety.test.js": "590e0f4816c9caf4082370e400494a6d7212a2854db72146436ed13c1b213e60",
+    "V6_BO/tests/push-rules-contract.test.js": "7fd1c40dba05e350540d8a8b4a21fa3c29601021186b72084fd60ceb18e08bb7",
+    "V6_BO/tests/push-rules-scope.test.js": "a85916339a1a19c2fd6f6c78a7d64db7702fc723346d2d6bd902b2ba393e6b9f"
+  },
+  "environment": {
+    "node": "v24.22.3",
+    "timeZone": "Asia/Shanghai",
+    "testConcurrency": 2,
+    "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "scikitLearn": "1.8.0"
+  },
+  "runs": {
+    "baselineQuote": {
+      "exitCode": 0,
+      "logSha256": "9c0e296951464dda5105fa3c2d1243f9c2a1f930e9c58e5d0e207568566a56d4",
+      "logBytes": 6234,
+      "tests": 24,
+      "pass": 24,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "duration_ms": 198.081753,
+      "failedTests": [],
+      "skippedTests": []
+    },
+    "focused": {
+      "exitCode": 0,
+      "logSha256": "6b2277d591af5ba27ecfe7dd6f948a702b098d95a8558610f587255b97e4b7d5",
+      "logBytes": 62905,
+      "tests": 228,
+      "pass": 228,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "duration_ms": 473.239339,
+      "failedTests": [],
+      "skippedTests": []
+    },
+    "full": {
+      "exitCode": 0,
+      "logSha256": "117dfaadd510f7462ab4128e55e1fcc423fc955bdc2d1cb946e8fa1136fcc38f",
+      "logBytes": 2379570,
+      "tests": 9891,
+      "pass": 9887,
+      "fail": 0,
+      "skipped": 4,
+      "cancelled": 0,
+      "duration_ms": 350145.02737,
+      "failedTests": [],
+      "skippedTests": [
+        "actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+        "五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+        "可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+        "可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+      ]
+    },
+    "static": {
+      "exitCode": 0,
+      "logSha256": "63352fdbf731fa518d69c518e0c16b3e216d5624a402ed8697fdeeefcef6c444",
+      "logBytes": 1883,
+      "failedTests": [],
+      "skippedTests": []
+    },
+    "isolatedService": {
+      "exitCode": 0,
+      "logSha256": "34bdb20db658c23f0025fed165136ac2d975660f36a6593f292f4201f4660aa9",
+      "logBytes": 200,
+      "failedTests": [],
+      "skippedTests": []
+    },
+    "examples": {
+      "exitCode": 0,
+      "logSha256": "547668a18ea23dd6f3b8204979d8f8849316a62816d8407b23374fa417620743",
+      "logBytes": 624,
+      "failedTests": [],
+      "skippedTests": [],
+      "examples": 24,
+      "pass": 24,
+      "fail": 0,
+      "decisions": {
+        "allow": 9,
+        "deny": 10,
+        "insufficient": 3,
+        "digest": 2
+      }
+    }
+  },
+  "catalog": {
+    "rules": 157,
+    "modules": 19,
+    "A": 63,
+    "B": 43,
+    "C": 36,
+    "workflow": 11,
+    "priority": 4,
+    "round1": 79,
+    "round2": 78
+  },
+  "scopeTestCases": {
+    "A": 63,
+    "B": 43,
+    "C": 36,
+    "catalogContracts": 3
+  },
+  "delivery": {
+    "rulesImplemented": true,
+    "liveIntegrationVerified": false,
+    "realSendVerified": false,
+    "deployed": false,
+    "remotePublished": false
+  },
+  "historicalArtifacts": {
+    "oldRulesCommit": "90457e1b01841a85712bf4df6948c3894805294c",
+    "oldIntegrationCommit": "5bdd02a3f92af750e672e53935eeba140ba7e08d",
+    "sourceRecovered": false,
+    "historicalTestsReused": false
+  }
+}

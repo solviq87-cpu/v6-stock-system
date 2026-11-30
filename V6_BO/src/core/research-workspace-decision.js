@@ -97,6 +97,20 @@ function assessResearchAlignment(groups,{linked=false,marketRegime='unknown'}={}
 const array=x=>Array.isArray(x)?x:[];
 const known=(x,at)=>time(x)&&x<=at;
 const day=at=>new Date(at+28800000).toISOString().slice(0,10);
+const observationFlags=['retracted','withdrawn','revoked','superseded','conflict','sourceConflict','simulated','synthetic','mock','fixture','testSample','stale','expired','invalidated'];
+const observationClocks=['sourceTimestamp','observedAt','knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt'];
+const observationMetadata=[...observationFlags,...observationClocks,'symbol','code','source','provider','priceBasis','currency','closed','isClosed','status','evidenceStatus'];
+function declaredObservationProblem(row,identity,at){
+ if(!row||typeof row!=='object'||Array.isArray(row))return true;
+ const unavailable=x=>typeof x==='string'&&/^(?:unknown|unavailable|partial-evidence|retracted|withdrawn|revoked|superseded|conflict|stale|expired|invalidated|simulation|simulated|synthetic|mock|fixture)$/i.test(x.trim());
+ if(observationFlags.some(k=>[true,1,'true','1','是'].includes(row[k]))||unavailable(row.status)||unavailable(row.evidenceStatus)||
+  row.mode==='simulation'||row.closed===false||row.isClosed===false||row.quality?.usable===false||row.quality?.fresh===false||row.quality?.simulated===true||
+  ['retractedAt','supersededAt','invalidatedAt'].some(k=>row[k]!=null))return true;
+ if(['symbol','code'].some(k=>row[k]!=null&&row[k]!==identity.symbol)||
+  ['source','provider','priceBasis','currency'].some(k=>row[k]!=null&&identity[k]!=null&&row[k]!==identity[k]))return true;
+ if(row.tradeDate!=null&&row.date!=null&&row.tradeDate!==row.date)return true;
+ return observationClocks.some(k=>row[k]!=null&&!known(row[k],at));
+}
 function sourceLink(value){try{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password)return null;u.search='';u.hash='';return u.href;}catch{return null;}}
 function strategyVersions(){
  const files={fourteen:['../../myrules.js','../../analysis.js'],bazi:['../../bazi.js','../../analysis.js'],gpt:['multi-strategy-engine.js','strategy-engine.js','market-regime.js','../../strategies/a-share-strategy-pack.json'],python:['python-three-round-evidence.js']};
@@ -109,6 +123,11 @@ function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvide
  if(at>Date.now()||stock.bars.some((b,i)=>!b||!dayValid(b.date)||i&&stock.bars[i-1].date>=b.date||
   !['open','high','low','close'].every(k=>finite(b[k])&&b[k]>0)||b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close,b.high)||!finite(b.volume)||b.volume<0))throw Error('归档K线顺序、价格或成交量无效');
  const bars=stock.bars.filter(b=>known(b.knownAt,at)&&b.date<=day(at)&&Date.parse(b.date+'T15:10:00+08:00')<=at&&b.knownAt>=Date.parse(b.date+'T15:10:00+08:00'));
+ const identity={symbol:stock.symbol,provider:stock.provider,source:stock.provider,priceBasis:stock.priceBasis,currency:'CNY'};
+ // Do not erase an explicit source rejection or silently remove that bar to
+ // evaluate a different historical window under the same signal identity.
+ if(declaredObservationProblem(stock,identity,at)||bars.some(b=>declaredObservationProblem(b,identity,at)))
+  throw Error('归档K线有撤回、冲突、模拟、未闭合或身份/时点矛盾，原始档案保留');
  const last=bars.at(-1);if(!last)throw Error('没有截止研究时点的闭合日K');
  const marketLinkage=marketLinkageEvidence===undefined?null:normalizeMarketLinkageEvidence(marketLinkageEvidence,{asOf:at,tradeDate:last.date,provider:stock.provider,symbol:stock.symbol});
  let benchmarkSeries=null;
@@ -116,7 +135,11 @@ function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvide
   const b=benchmarkEvidence;
   if(b?.provider!==stock.provider||b.priceBasis!=='unadjusted'||b.frequency!=='1d'||typeof b.symbol!=='string'||!/^\d{6}$/.test(b.symbol)||
    typeof b.source!=='string'||!b.source.trim()||!Array.isArray(b.bars)||b.bars.length>500||b.bars.some((x,i)=>!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||!Number.isFinite(Date.parse(x.date))||new Date(x.date).toISOString().slice(0,10)!==x.date||x.date>day(at)||i&&b.bars[i-1].date>=x.date||!finite(x.open)||x.open<=0||!known(x.knownAt,at)||x.knownAt<Date.parse(x.date+'T09:30:00+08:00')))throw Error('基准必须提供同来源、同未复权口径的已知开盘价序列');
-  benchmarkSeries={provider:b.provider,symbol:b.symbol,source:b.source,priceBasis:b.priceBasis,frequency:b.frequency,bars:b.bars.map(x=>({date:x.date,open:x.open,knownAt:x.knownAt}))};
+  const benchmarkIdentity={symbol:b.symbol,provider:b.provider,source:b.source,priceBasis:b.priceBasis,currency:'CNY'};
+  if(declaredObservationProblem(b,benchmarkIdentity,at)||b.bars.some(x=>declaredObservationProblem(x,benchmarkIdentity,at)))
+   throw Error('基准有撤回、冲突、模拟、未闭合或身份/时点矛盾，原始档案保留');
+  benchmarkSeries={provider:b.provider,symbol:b.symbol,source:b.source,priceBasis:b.priceBasis,frequency:b.frequency,
+   bars:b.bars.map(x=>Object.fromEntries([...new Set(['date','open','knownAt',...observationMetadata])].filter(k=>x[k]!==undefined).map(k=>[k,x[k]])))};
  }
  const linked=hash(bundle?.hash)&&hash(r.observation?.observationHash)&&
   bundle.symbol===stock.symbol&&bundle.provider===stock.provider&&bundle.priceBasis===stock.priceBasis&&bundle.observationHash===r.observation.observationHash&&
@@ -243,7 +266,7 @@ function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvide
   nativeInputs:{fourteen:fourteenEvidence||null,gpt:gptEvidence?{symbol:stock.symbol,date:last.date,knownAt:gptEvidence.knownAt,source:gptEvidence.source,scores,market:gptMarket}:null,python:pythonEvidence||null},
   context:{linkage:linked?r.linkage||null:null,sectorContext:linked?bundle.sectorContext:null,financials:linked?bundle.marketContext?.financials:null,
    indices:linked?bundle.marketContext?.indices:null,marketLinkageEvidence:marketLinkage},
-  bars:bars.map(b=>Object.fromEntries(['date','open','high','low','close','volume','amount','knownAt','statusKnownAt','suspended','tradable','isST','corporateAction','corporateActionKnownAt','limitUpPrice','limitReferencePrice','limitPct','noPriceLimit','limitKnownAt'].filter(k=>b[k]!==undefined).map(k=>[k,b[k]]))),
+  bars:bars.map(b=>Object.fromEntries([...new Set(['date','open','high','low','close','volume','amount','knownAt','statusKnownAt','suspended','tradable','isST','corporateAction','corporateActionKnownAt','limitUpPrice','limitReferencePrice','limitPct','noPriceLimit','limitKnownAt',...observationMetadata])].filter(k=>b[k]!==undefined).map(k=>[k,b[k]]))),
   tradeDates:array(r.analysis?.tradeDates),calendarEvidence:r.calendar?.metadata||null,benchmarkSeries,targetDate:r.calendar?.nextTradeDate||null,dueAt:r.priceEventResearch?.currentHypothesis?.dueAt||null,
   originalResearch:r.decisionReview||null,sourceStatus:r.history?.status||'unknown',statusEvidence:statusRows.length,
   diagnostics:array(r.decisionReview?.diagnostics),
@@ -299,6 +322,7 @@ function screeningRecord(result,{provenance='provided-unverified',asOf=Date.now(
    firstReason:rejected[0]?.[0]||null,reasons:rejected.map(([stage,p,reason])=>({stage,status:p===false?'failed':'unknown',reason:reason||({quality:'来源或数据证据不足',risk:'风险过滤未通过或未知',strategy:'原策略条件未满足或未知',eligibility:'候选资格或时效未满足'}[stage])})),
    stages:checks.map(([stage,p])=>({stage,status:p===true?'pass':p===false?'fail':'unknown'})),conditions:r.strategy?.topDrivers||[],provenance};
  });
- return {asOf,provenance,total:rows.length,rows,funnel:result.screeningFunnel||require('./research-decision-review').buildScreeningFunnel(items),...FLAGS};
+ return require('./screening-research-context').attachScreenResearchContexts(
+  {asOf,provenance,total:rows.length,rows,funnel:result.screeningFunnel||require('./research-decision-review').buildScreeningFunnel(items),...FLAGS},items);
 }
 module.exports={buildWorkspaceDecision,conditionChanges,screeningRecord,sourceLink,strategyVersions,assessResearchAlignment};

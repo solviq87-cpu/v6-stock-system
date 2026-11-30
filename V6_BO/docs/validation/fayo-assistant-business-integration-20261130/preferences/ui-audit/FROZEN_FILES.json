@@ -1,0 +1,30 @@
+{
+  "ownedFiles": {
+    "public/nova/investment-assistant-view.mjs": {
+      "sha256": "6babd6e4419dcf0cfb5ab2ec978608599f40a10c351c9c32962773447011bc80",
+      "bytes": 27562
+    },
+    "tests/investment-assistant-ui.test.js": {
+      "sha256": "df508180d83883d39df574f954c87850a5c3550e91dba8c865faa5704d4d5a84",
+      "bytes": 17817
+    }
+  },
+  "original13UiAssertionsPreservedByteForByte": true,
+  "previousFrozen14FilesUnchanged": true,
+  "counts": {
+    "before": {
+      "tests": 16,
+      "pass": 14,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "after": {
+      "tests": 35,
+      "pass": 35,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  }
+}

@@ -97,12 +97,15 @@ function freezeForecast(workspace,events,request,{now=Date.now(),beforeCommit}={
  };
  let old;try{old=S.readEvents(root).find(e=>e.requestId===request.requestId);}catch{fail('ARCHIVE');}
  if(old){
-  // A replay is read-only, but must still respect the supplied authorization
-  // guard and cannot return a receipt from a future or invalid archive.
+  // A replay preserves its original data and deadline. Confirm the original
+  // commit as well as its current authorization before acknowledging it.
   if(beforeCommit!==undefined&&(typeof beforeCommit!=='function'||beforeCommit()!==true))
    throw Object.assign(Error('编辑授权或主实例角色已变化，研究写入取消'),{code:'WORKSPACE_AUTHORIZATION',httpStatus:403});
   checkReplay(old);
-  return {ok:true,forecastId:old.hash,reused:true,...S.FLAGS};
+  let confirmed;try{confirmed=S.appendEvent(root,'analysis',old.data,{requestId:request.requestId,now,beforeCommit,
+   beforeCommitLocked:context=>{if(!context.reused||context.existing?.hash!==old.hash)fail('ARCHIVE');checkReplay(context.existing);return true;}});}
+  catch(error){if(['WORKSPACE_AUTHORIZATION','FORECAST_TIME','FORECAST_REQUEST'].includes(error?.code))throw error;fail('ARCHIVE');}
+  return {ok:true,forecastId:confirmed.hash,reused:true,...S.FLAGS};
  }
  const event=events.find(e=>e.kind==='analysis'&&e.hash===request.runId&&e.recordedAt<=now&&e.data.asOf<=now);
  const input=prepareInput(event),{model,forecasts}=validatePrediction(input,request.prediction,now);

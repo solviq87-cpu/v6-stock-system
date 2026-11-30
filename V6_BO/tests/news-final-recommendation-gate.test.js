@@ -18,10 +18,14 @@ function fixture(t,{deferPrivate=false}={}){
  const journal={...Journal,captureProviderBatch:(p,raw)=>Journal.captureProviderBatch(p,raw,{now:clock}),
   readJournal:p=>Journal.readJournal(p,{now:clock})};
  const c=vm.createContext({Date:Clock,fs,path,__dirname:baseDir,process:{env:{V6_NEWS_EVIDENCE_DIR:root}},
+  userConfigStore:{verify:()=>0},
   require:name=>name==='./src/core/news-evidence-journal'?journal:realRequire(name),console:{log(){},warn(){},error(){}},
   S:{config:{},stocks:[],sectors:[{name:'示例板块'},{name:'其他板块'}],secStocks:new Map(),
    news:{good:[],bad:[],goodAll:[],badAll:[],neutralAll:[],goodCodes:new Set(),badCodes:new Set(),badSectors:new Set(),goodPushed:new Set(),holidayBuf:[]}},
   FSQ:{createQueue:(send,options)=>{const q=Queue.createQueue(send,{...options,minGap:0,sleep:(_ms,run)=>deferPrivate?privateTimers.push(run):run()});privateQueues.push(q);return q;}},
+  // Keep this news-evidence fixture's original controlled queue boundary;
+  // shared platform capacity is independently covered by the actual server test.
+  feishuTransportScheduler:{schedule:({run})=>run()},
   HOLIDAY_BUF_CAP:1200,NEWS_ARCHIVE_CAP:300,within3Days:value=>{
    const parsed=Date.parse(value);return Number.isFinite(parsed)&&parsed<=clock&&clock-parsed<=3*86400000;
   },isTradeDay:()=>true,isTradingTime:()=>false,
@@ -31,7 +35,7 @@ function fixture(t,{deferPrivate=false}={}){
   redactSecrets:value=>value,inManualPush:()=>false,isReplica:()=>false,msgGate:()=>({ok:true}),inQuietHours:()=>false,
   sseSendEdit(){},sseSend(){},privReady:()=>true,feishuChannel:()=>({secret:'',revision:0}), feishuSecId:()=> 'fixture-only',feishuSecMask:()=> 'fixture-only',
   feishuReady:()=>true,mailReady:()=>false,
-  feishuProbe:async(_id,_secret,text)=>{sends.push(text);return {ok:true};},
+  feishuProbeSend:async(_id,_secret,text)=>{sends.push(text);return {ok:true};},
   feishuSend:(text,callback)=>{sends.push(text);callback(true,'memory-only');},
   sendQQMail:async()=>{throw Error('unexpected email sender');},
   pushLog:(...args)=>logs.push(args),_pushLast:{},
@@ -42,7 +46,7 @@ function fixture(t,{deferPrivate=false}={}){
  vm.runInContext(section('function classifyNews(','async function fetchNewsPage('),c);
  vm.runInContext(section('async function refreshNews()','// 每日新闻汇总'),c);
  for(const name of ['reviewRecommendation','reviewSnapshotFields','freezeRecommendationRows','freezeNewsRecommendationRows','newsRecommendationSendOptions','recommendationSendOptions',
-  'recommendationNewsReview','prepareRecommendationDelivery','extractStockCodes','sendResultUnknown','pushAll','govTake','nextPlanNewsOptions'])vm.runInContext(fn(name),c);
+  'recommendationNewsReview','prepareRecommendationDelivery','extractStockCodes','sendResultUnknown','pushAll','govTake','nextPlanNewsOptions','feishuProbeAuthority'])vm.runInContext(fn(name),c);
  vm.runInContext(section('const _fsPrivateQueue =','// opts.priority'),c);
  const raw=(patch={})=>({code:'event-1',title:'利空减持',summary:'原始消息摘要',showTime:new Date(clock-1000).toISOString(),stockList:['0.000001'],...patch});
  const row=(patch={})=>({code:'000001',name:'正常股票',sector:'其他板块',price:10,quoteAt:clock-1000,receivedAt:clock,

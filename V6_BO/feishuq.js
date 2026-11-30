@@ -31,6 +31,17 @@ const runtimeTrace = require('./src/core/runtime-trace');
 const RETRYABLE = /too many requests?|\b429\b|\b11232\b/i;
 const UNKNOWN = /结果未知|未确认|超时|未回调|timeout|timed?\s*out|ETIMEDOUT|ESOCKETTIMEDOUT|socket|ECONN|EPIPE|ENOTFOUND|EAI_AGAIN|EHOST|ENET|网络异常|请求失败|Premature|aborted|断连|回执.*矛盾|HTTP\s+(?:408|5\d\d)\b/i;
 
+// Lower numbers dispatch first. Keep the original boolean callers compatible;
+// unknown values must not become urgent merely because they are truthy.
+function queuePriority(value) {
+  switch (value) {
+    case true: case 'P0': return 0;
+    case 'P1': return 1;
+    case false: case undefined: case 'P2': return 2;
+    case 'P3': default: return 3;
+  }
+}
+
 function createQueue(sendOnce, opt) {
   const o = opt || {};
   const trace = o.trace || runtimeTrace;
@@ -42,6 +53,7 @@ function createQueue(sendOnce, opt) {
   const now = o.now || Date.now;
   const setTimer = o.setTimer || setTimeout;
   const clearTimer = o.clearTimer || clearTimeout;
+  const scheduleAttempt = typeof o.scheduleAttempt === 'function' ? o.scheduleAttempt : null;
   // 看门狗时限：超过这么久还没回调就按失败结算，把 running 还回去（可用 guardMs 覆盖做测试）
   const guardMs = Number.isFinite(o.guardMs) ? o.guardMs : 25000;
 
@@ -78,10 +90,11 @@ function createQueue(sendOnce, opt) {
   function runAttempt(job, attempt) {
     let settled = false;
     let guard = null;
+    let admitted = false;
     const finish = (ok, info, noRetry = false, outcome = null) => {
       if (settled) return;                 // 只认第一次结果：真实回调与看门狗可能都来
       settled = true;
-      if (guard !== null) { clearTimer(guard); guard = null; }
+      if (guard !== null) { try { clearTimer(guard); } catch {} guard = null; }
       st.lastAt = now();
       // An uncertain transport outcome may include a copied 429/rate-limit
       // message. Only a definite rejection can release this attempt for retry.
@@ -105,34 +118,53 @@ function createQueue(sendOnce, opt) {
       st.running = false;                  // ⛔ 唯一把互斥资源还回去的地方
       try { notify(job, ok, info); } finally { drain(); }
     };
-    // Re-evaluate a recommendation at every dispatch/retry. A denied review
-    // is terminal even when its explanatory text contains a rate-limit code.
-    if (typeof job.beforeSend === 'function') {
+    const run = () => {
+      if (settled || admitted) return;
+      admitted = true;
+      // Recheck only after a shared platform slot is available. The receipt
+      // watchdog must not expire while waiting and permit a later ghost send.
+      if (typeof job.beforeSend === 'function') {
+        try {
+          const reviewed=job.beforeSend();
+          if(reviewed!==true && (!reviewed || reviewed.ok!==true)) { finish(false,reviewed&&reviewed.why||'派发前审核未通过',true,'blocked');return; }
+        } catch (_) { finish(false,'派发前审核不可用',true,'blocked');return; }
+      }
       try {
-        const reviewed=job.beforeSend();
-        if(reviewed!==true && (!reviewed || reviewed.ok!==true)) { finish(false,reviewed&&reviewed.why||'派发前审核未通过',true,'blocked');return; }
-      } catch (_) { finish(false,'派发前审核不可用',true,'blocked');return; }
-    }
-    guard = setTimer(() => {
-      if (settled) return;
-      st.guarded++;
-      report('error', `发送超过 ${guardMs}ms 没有回音，强制放行队列（结果未知）`);
-      finish(false, `送达结果未知：发送超时（${guardMs}ms 未回调）`);
-    }, guardMs);
-    try {
-      sendOnce(job.text, finish);
-    } catch (e) {
-      finish(false, (e && e.message) || String(e), true, 'unknown');   // 抛异常不能证明尚未外发，不据异常文本重试
-    }
+        guard = setTimer(() => {
+          if (settled) return;
+          st.guarded++;
+          report('error', `发送超过 ${guardMs}ms 没有回音，强制放行队列（结果未知）`);
+          finish(false, `送达结果未知：发送超时（${guardMs}ms 未回调）`);
+        }, guardMs);
+      } catch { finish(false,'发送回执看门狗不可用，未发送',true,'blocked');return; }
+      try {
+        sendOnce(job.text, finish);
+      } catch (_) {
+        // A synchronous throw can occur after request.end(). Keep the public
+        // callback unknown as well as its trace, so callers retain dedup holds.
+        finish(false, '送达结果未知：发送请求异常', true, 'unknown');
+      }
+    };
+    const reject = (reason, outcome) => {
+      if (settled || admitted) return;
+      finish(false,typeof reason==='string'?reason:'发送调度不可用，未发送',true,outcome==='unknown'?'unknown':'blocked');
+    };
+    if (!scheduleAttempt) { run();return; }
+    try { scheduleAttempt(job.text,{priority:'P'+job.priority,run,reject}); }
+    catch { reject('发送调度不可用，未发送'); }
   }
 
   function send(text, cb, opts) {
     // Do not pass message text, webhook credentials, OTPs or callback payloads
     // into trace metadata. The existing bounded ring controls diagnostic cost.
-    const job = { text, cb, priority: !!(opts && opts.priority),beforeSend:opts&&typeof opts.beforeSend==='function'?opts.beforeSend:null,
+    const job = { text, cb, priority: queuePriority(opts ? opts.priority : undefined),beforeSend:opts&&typeof opts.beforeSend==='function'?opts.beforeSend:null,
       queueSpan:trace.begin('notification.queue') };
     if (st.q.length >= maxQ) {
-      const index = st.q.findIndex(item => !item.priority);
+      // The queue is ordered by priority and then arrival. Evict the oldest
+      // member of the lowest eligible level, never a higher-priority job or P0.
+      const lowest = st.q[st.q.length - 1].priority;
+      const index = lowest > 0 && lowest >= job.priority
+        ? st.q.findIndex(item => item.priority === lowest) : -1;
       st.dropped++;
       report('error', '发送队列已满，拒绝或移除一条尚未发送的消息');
       // Do not evict a pending OTP/risk alert to accommodate a routine bulletin.
@@ -141,11 +173,22 @@ function createQueue(sendOnce, opt) {
       // Insert first, then notify: a reentrant callback must still see a bounded queue.
       job.droppedJob = drop;
     }
-    // priority：验证码 / 凭证卡有时效，不能排在几十条行情快报后面，否则用户以为没收到。
-    if (job.priority) {
-      const index = st.q.findIndex(item => !item.priority);
-      st.q.splice(index < 0 ? st.q.length : index, 0, job);
-    } else st.q.push(job);
+    // Insert after every existing job at the same level: P0 > P1 > P2 > P3,
+    // FIFO within each level. An active attempt/retry retains its original slot.
+    const index = st.q.findIndex(item => item.priority > job.priority);
+    st.q.splice(index < 0 ? st.q.length : index, 0, job);
+    // A durable risk reservation is not evidence of queue admission. Report
+    // actual insertion before dispatch; if its archive cannot be saved, stop
+    // this job without claiming an external attempt or bypassing any review.
+    if(typeof opts?.onQueued==='function'){
+      let recorded=false;try{recorded=opts.onQueued({queuedAt:now()})!==false;}catch{}
+      if(!recorded){
+        st.q.splice(st.q.indexOf(job),1);
+        job.queueSpan.end('blocked','NOTIFICATION_BLOCKED');
+        if(job.droppedJob){const drop=job.droppedJob;delete job.droppedJob;drop.queueSpan.end('blocked','QUEUE_FULL');notify(drop,false,'发送队列已满，该条被丢弃');}
+        notify(job,false,'入队记录未确认，该条未发送');drain();return st.q.length;
+      }
+    }
     if (job.droppedJob) { const drop = job.droppedJob; delete job.droppedJob; drop.queueSpan.end('blocked','QUEUE_FULL');notify(drop, false, '发送队列已满，该条被丢弃'); }
     drain();
     return st.q.length;

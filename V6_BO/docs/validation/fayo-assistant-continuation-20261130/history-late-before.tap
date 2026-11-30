@@ -1,0 +1,60 @@
+TAP version 13
+# Subtest: actual writer captures a prior-day receipt with today index false
+not ok 1 - actual writer captures a prior-day receipt with today index false
+  ---
+  duration_ms: 17.4141
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-message-quota-persistence.test.js:139:43'
+  failureType: 'testCodeFailure'
+  error: |-
+    a known old request can finish after midnight without starting another send
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-message-quota-persistence.test.js:147:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: actual writer captures a prior-day receipt with today index true
+not ok 2 - actual writer captures a prior-day receipt with today index true
+  ---
+  duration_ms: 13.185038
+  type: 'test'
+  location: '/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-message-quota-persistence.test.js:139:43'
+  failureType: 'testCodeFailure'
+  error: |-
+    a known old request can finish after midnight without starting another send
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO/tests/assistant-message-quota-persistence.test.js:147:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 208.159259

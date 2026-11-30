@@ -1,0 +1,135 @@
+TAP version 13
+# Subtest: the existing Sunday evening event builds a real weekly-labelled bounded research summary
+not ok 1 - the existing Sunday evening event builds a real weekly-labelled bounded research summary
+  ---
+  duration_ms: 10.483555
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-weekly.test.js:15:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /本周总结与下周观察/. Input:
+    
+    '绯曜 FAYO · AI研究 · 明日投资预案\n' +
+      '结论：明日投资预案 · 2026-11-29。仅整理已发布新闻，市场状态和参与条件仍待核实。\n' +
+      '依据：已发布新闻：本周已经发布的公告（2026-11-28 18:00:00 北京时间）\n' +
+      '已发布新闻：前周旧公告不可当作本周新增（2026-11-20 18:00:00 北京时间）\n' +
+      '条件：以原策略条件和独立风险裁决为准；缺少证据时保持观察。\n' +
+      '风险：旧报价及非连续竞价资料不能形成当前参与建议。\n' +
+      '未成熟样本不计算胜率，新闻分类不构成已核实的价格影响。\n' +
+      '信息不构成盈利保证；仍须通过原权限、时效与独立风险审核。'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    绯曜 FAYO · AI研究 · 明日投资预案
+    结论：明日投资预案 · 2026-11-29。仅整理已发布新闻，市场状态和参与条件仍待核实。
+    依据：已发布新闻：本周已经发布的公告（2026-11-28 18:00:00 北京时间）
+    已发布新闻：前周旧公告不可当作本周新增（2026-11-20 18:00:00 北京时间）
+    条件：以原策略条件和独立风险裁决为准；缺少证据时保持观察。
+    风险：旧报价及非连续竞价资料不能形成当前参与建议。
+    未成熟样本不计算胜率，新闻分类不构成已核实的价格影响。
+    信息不构成盈利保证；仍须通过原权限、时效与独立风险审核。
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-weekly.test.js:18:42)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: the explicit weekly switch works independently from ordinary non-trading daily research
+not ok 2 - the explicit weekly switch works independently from ordinary non-trading daily research
+  ---
+  duration_ms: 0.768811
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-weekly.test.js:27:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-weekly.test.js:30:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: a forged weekly mode cannot relabel a trading report or a non-Sunday report
+not ok 3 - a forged weekly mode cannot relabel a trading report or a non-Sunday report
+  ---
+  duration_ms: 1.999228
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-weekly.test.js:35:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'NO_VERIFIABLE_SOURCE_SNAPSHOT'
+    - 'WEEKLY_REPORT_CALENDAR_OR_MODE_INVALID'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'WEEKLY_REPORT_CALENDAR_OR_MODE_INVALID'
+  actual: 'NO_VERIFIABLE_SOURCE_SNAPSHOT'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-weekly.test.js:40:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a weekly mode cannot bypass its explicitly saved switch or become an empty message
+not ok 4 - a weekly mode cannot bypass its explicitly saved switch or become an empty message
+  ---
+  duration_ms: 2.08014
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-weekly.test.js:44:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-weekly.test.js:47:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: turning off weekend summary keeps the original daily non-trading report identity and title
+ok 5 - turning off weekend summary keeps the original daily non-trading report identity and title
+  ---
+  duration_ms: 2.02782
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 1
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 166.717177

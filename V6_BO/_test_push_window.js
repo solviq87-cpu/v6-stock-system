@@ -10,6 +10,7 @@
 // （复盘那处踩过一模一样的坑，注释里写得清清楚楚。）
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 const ROOT = __dirname;
 const s = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
 
@@ -35,13 +36,76 @@ ok('开盘自检不再用放宽版 11:30 窗口', !/t >= 9 \* 60 \+ 15 && t < 11
 ok('旧自检窄窗 09:15-09:35 已移除', !/t >= 9 \* 60 \+ 15 && t < 9 \* 60 \+ 35/.test(s));
 
 // ---- 置位顺序：先发后标记 ----
-ok('假期全景：先 pushWecom 后置 holidaySentDate',
-  /pushWecom\(msg, true\);[\s\S]{0,80}holidaySentDate = ds;/.test(s)
-  && !/holidaySentDate = ds;[\s\S]{0,200}pushWecom/.test(s));
-ok('周末汇总：先 pushWecom 后置 weekendSentDate',
-  /pushWecom\(buildNewsDigest\(\[sat, sun\], wkLabel, 6\), true\);[\s\S]{0,80}weekendSentDate = ds;/.test(s));
-ok('开盘自检：先 pushAll 后置 bootCheckDate',
-  /请到面板点一次「推送自检」[\s\S]{0,120}bootCheckDate = ds;/.test(s));
+// 定时器已接入 pushNewsDigest / pushOperationsNotice 的原守门入口。
+// 直接执行原定时器，控制发送入口的接受/拒绝结果，验证锁和重试；
+// 不再以旧函数名、消息文案或 80 字符窗口代替发送语义。
+function timerSource(marker) {
+  const at = s.indexOf(marker);
+  const start = s.lastIndexOf('  setInterval(() => {', at);
+  const end = at >= 0 ? /\n  \}, \d+\);/.exec(s.slice(at)) : null;
+  if (at < 0 || start < 0 || !end) throw new Error('未找到原定时器: ' + marker);
+  return s.slice(start, at + end.index + end[0].length);
+}
+function timerProbe({ lock, marker, parts }, alternateSource) {
+  let accept = false, throwOnSend = false, timer;
+  const calls = [];
+  class Clock extends Date {
+    constructor(...args) { super(...(args.length ? args : parts)); }
+    static now() { return new Clock().getTime(); }
+  }
+  const date = new Clock(), iso = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((value, index) => String(value).padStart(index === 0 ? 4 : 2, '0')).join('-');
+  const day = iso.replaceAll('-', '');
+  const context = vm.createContext({
+    Date: Clock, S: { news: { holidayBuf: [] }, candidatePool: [], ztPool: [], trendPool: [] },
+    [lock]: '', todayStr: () => day, isTradeDay: () => true,
+    newsChinaClock: () => Object.assign(new Clock(), {
+      dayKey: day, isoDay: iso, previousIsoDay: '2026-11-28'
+    }),
+    sentToday: (value, current) => value === current, newsReady: () => true,
+    holidayDigestShouldFire: () => ({ fire: lock === 'holidaySentDate', span: ['2026-10-07', '2026-10-06', '2026-10-05'] }),
+    setInterval: callback => { timer = callback; },
+    console: { log() {}, warn() {}, error() {} }
+  });
+  const send = (...args) => {
+    calls.push({ lockBeforeSend: context[lock], args });
+    if (throwOnSend) throw new Error('isolated sender failure');
+    return accept;
+  };
+  context.pushNewsDigest = send;
+  context.pushOperationsNotice = send;
+  vm.runInContext(alternateSource || timerSource(marker), context);
+  return {
+    calls, day, locked: () => context[lock],
+    accept(value) { accept = value; }, throwOnSend(value) { throwOnSend = value; },
+    tick() { try { timer(); } catch (error) { if (!throwOnSend) throw error; } }
+  };
+}
+for (const spec of [
+  { label: '假期全景', lock: 'holidaySentDate', marker: 'if (sentToday(holidaySentDate, ds, /假期要闻全景/)) return;', parts: [2026, 9, 7, 21, 0] },
+  { label: '周末汇总', lock: 'weekendSentDate', marker: 'if (d.getDay() === 0 && t >= 21 * 60 && t < 24 * 60 && !sentToday(weekendSentDate', parts: [2026, 10, 29, 21, 0] },
+  { label: '开盘自检', lock: 'bootCheckDate', marker: 'if (isTradeDay(d) && t >= 9 * 60 + 15 && t < 9 * 60 + 20 && !sentToday(bootCheckDate', parts: [2026, 10, 30, 9, 15] }
+]) {
+  const probe = timerProbe(spec);
+  probe.tick();
+  ok(spec.label + '：原发送入口拒绝时不置已发锁',
+    probe.calls.length === 1 && probe.calls[0].lockBeforeSend === '' && probe.locked() === '');
+  probe.accept(true); probe.tick();
+  ok(spec.label + '：保留再次尝试机会，接受后才置 ' + spec.lock,
+    probe.calls.length === 2 && probe.calls[1].lockBeforeSend === '' && probe.locked() === probe.day);
+  probe.tick();
+  ok(spec.label + '：同日接受后不重复派发', probe.calls.length === 2);
+  const thrown = timerProbe(spec);
+  thrown.throwOnSend(true); thrown.tick();
+  ok(spec.label + '：发送入口抛错也不提前置锁', thrown.calls.length === 1 && thrown.locked() === '');
+  thrown.throwOnSend(false); thrown.accept(true); thrown.tick();
+  ok(spec.label + '：异常后仍可再次尝试', thrown.calls.length === 2 && thrown.locked() === thrown.day);
+  const old = timerProbe(spec,
+    'setInterval(() => { ' + spec.lock + '=todayStr(); pushNewsDigest([], "旧先置位", 1); }, 20000);');
+  old.tick();
+  ok('反证：' + spec.label + ' 旧先置位写法在拒绝后仍误锁当天',
+    old.calls.length === 1 && old.calls[0].lockBeforeSend === old.day && old.locked() === old.day);
+}
 
 // ---- 竞价「早班车」预览（2026-10-06 用户要求"竞价能不能早点推送"）----
 ok('竞价预览：9:20:30 起（不可撤单阶段后）', /if \(sod < 9 \* 3600 \+ 20 \* 60 \+ 30\) return;/.test(s));

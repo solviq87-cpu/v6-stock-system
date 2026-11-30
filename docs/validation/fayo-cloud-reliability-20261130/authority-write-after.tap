@@ -1,0 +1,439 @@
+TAP version 13
+# Subtest: a missing established private authority never reimports revoked devices from the code directory
+ok 1 - a missing established private authority never reimports revoked devices from the code directory
+  ---
+  duration_ms: 10.463431
+  type: 'test'
+  ...
+# Subtest: first initialization with no password or prior settings remains empty until the original writer saves
+ok 2 - first initialization with no password or prior settings remains empty until the original writer saves
+  ---
+  duration_ms: 1.662296
+  type: 'test'
+  ...
+# Subtest: an already marked authority remains readable by a replica with no write access
+ok 3 - an already marked authority remains readable by a replica with no write access
+  ---
+  duration_ms: 1.94268
+  type: 'test'
+  ...
+# Subtest: an existing local authority gains a durable marker on upgrade and cannot silently initialize after loss
+ok 4 - an existing local authority gains a durable marker on upgrade and cannot silently initialize after loss
+  ---
+  duration_ms: 1.586341
+  type: 'test'
+  ...
+# Subtest: a dangling marker cannot be treated as a new empty installation or revive a legacy account
+ok 5 - a dangling marker cannot be treated as a new empty installation or revive a legacy account
+  ---
+  duration_ms: 6.050201
+  type: 'test'
+  ...
+# Subtest: authentication reads refuse symlinks without copying or changing the target authority
+ok 6 - authentication reads refuse symlinks without copying or changing the target authority
+  ---
+  duration_ms: 1.29258
+  type: 'test'
+  ...
+# Subtest: a failed migration keeps the initialization marker and cannot retry by restoring an older account
+ok 7 - a failed migration keeps the initialization marker and cannot retry by restoring an older account
+  ---
+  duration_ms: 2.615776
+  type: 'test'
+  ...
+# Subtest: a marker sync fault prevents access publication while ordinary snapshot saves keep their original behavior
+ok 8 - a marker sync fault prevents access publication while ordinary snapshot saves keep their original behavior
+  ---
+  duration_ms: 3.848502
+  type: 'test'
+  ...
+# Subtest: authoritative snapshot before-open SIGKILL is old-or-new and retry never duplicates a financial event
+ok 9 - authoritative snapshot before-open SIGKILL is old-or-new and retry never duplicates a financial event
+  ---
+  duration_ms: 539.814674
+  type: 'test'
+  ...
+# Subtest: authoritative snapshot during-write SIGKILL is old-or-new and retry never duplicates a financial event
+ok 10 - authoritative snapshot during-write SIGKILL is old-or-new and retry never duplicates a financial event
+  ---
+  duration_ms: 269.868157
+  type: 'test'
+  ...
+# Subtest: authoritative snapshot before-rename SIGKILL is old-or-new and retry never duplicates a financial event
+ok 11 - authoritative snapshot before-rename SIGKILL is old-or-new and retry never duplicates a financial event
+  ---
+  duration_ms: 191.388439
+  type: 'test'
+  ...
+# Subtest: authoritative snapshot after-rename SIGKILL is old-or-new and retry never duplicates a financial event
+ok 12 - authoritative snapshot after-rename SIGKILL is old-or-new and retry never duplicates a financial event
+  ---
+  duration_ms: 171.060911
+  type: 'test'
+  ...
+# Subtest: two independent main-service writers replay the same fill exactly once
+ok 13 - two independent main-service writers replay the same fill exactly once
+  ---
+  duration_ms: 202.47185
+  type: 'test'
+  ...
+# Subtest: competing main-service orders cannot spend the same cash and corrupt snapshot never resets
+ok 14 - competing main-service orders cannot spend the same cash and corrupt snapshot never resets
+  ---
+  duration_ms: 245.299185
+  type: 'test'
+  ...
+# Subtest: new automatic buys and sells accept exactly 15 seconds but reject 15001 ms and older original quotes
+ok 15 - new automatic buys and sells accept exactly 15 seconds but reject 15001 ms and older original quotes
+  ---
+  duration_ms: 299.904141
+  type: 'test'
+  ...
+# Subtest: a fresh receive time cannot refresh the provider quote clock at the authoritative commit
+ok 16 - a fresh receive time cannot refresh the provider quote clock at the authoritative commit
+  ---
+  duration_ms: 24.833377
+  type: 'test'
+  ...
+# Subtest: missing, future and conflicting original clocks fail without changing the account
+ok 17 - missing, future and conflicting original clocks fail without changing the account
+  ---
+  duration_ms: 134.130585
+  type: 'test'
+  ...
+# Subtest: explicit read-only quotes reject both automatic buys and sells with a separate audit reason
+ok 18 - explicit read-only quotes reject both automatic buys and sells with a separate audit reason
+  ---
+  duration_ms: 63.839306
+  type: 'test'
+  ...
+# Subtest: one read-only quote rolls back a whole automatic batch after an earlier fill was staged
+ok 19 - one read-only quote rolls back a whole automatic batch after an earlier fill was staged
+  ---
+  duration_ms: 22.797472
+  type: 'test'
+  ...
+# Subtest: the legacy timestamp alias is still original quote time when quoteAt was never present
+ok 20 - the legacy timestamp alias is still original quote time when quoteAt was never present
+  ---
+  duration_ms: 18.362536
+  type: 'test'
+  ...
+# Subtest: a quote crossing midnight is not eligible even within 15 seconds and an old trade time cannot hide the new day
+ok 21 - a quote crossing midnight is not eligible even within 15 seconds and an old trade time cannot hide the new day
+  ---
+  duration_ms: 26.291646
+  type: 'test'
+  ...
+# Subtest: clock time consumed while obtaining the account lock is checked inside the locked operation
+ok 22 - clock time consumed while obtaining the account lock is checked inside the locked operation
+  ---
+  duration_ms: 8.609094
+  type: 'test'
+  ...
+# Subtest: processing a staged fill cannot publish after its quote expires
+ok 23 - processing a staged fill cannot publish after its quote expires
+  ---
+  duration_ms: 16.726813
+  type: 'test'
+  ...
+# Subtest: automatic buy remains eligible at exactly 15 seconds after final snapshot fsync
+ok 24 - automatic buy remains eligible at exactly 15 seconds after final snapshot fsync
+  ---
+  duration_ms: 40.800051
+  type: 'test'
+  ...
+# Subtest: automatic buy cannot publish when final snapshot fsync takes the quote to 15001 ms
+ok 25 - automatic buy cannot publish when final snapshot fsync takes the quote to 15001 ms
+  ---
+  duration_ms: 48.523548
+  type: 'test'
+  ...
+# Subtest: automatic buy cannot publish across midnight during final snapshot fsync
+ok 26 - automatic buy cannot publish across midnight during final snapshot fsync
+  ---
+  duration_ms: 14.427052
+  type: 'test'
+  ...
+# Subtest: automatic sell remains eligible at exactly 15 seconds after final snapshot fsync
+ok 27 - automatic sell remains eligible at exactly 15 seconds after final snapshot fsync
+  ---
+  duration_ms: 17.356739
+  type: 'test'
+  ...
+# Subtest: automatic sell cannot publish when final snapshot fsync takes the quote to 15001 ms
+ok 28 - automatic sell cannot publish when final snapshot fsync takes the quote to 15001 ms
+  ---
+  duration_ms: 28.406487
+  type: 'test'
+  ...
+# Subtest: automatic sell cannot publish across midnight during final snapshot fsync
+ok 29 - automatic sell cannot publish across midnight during final snapshot fsync
+  ---
+  duration_ms: 20.298938
+  type: 'test'
+  ...
+# Subtest: a final snapshot fsync failure preserves the old account and removes the temporary file
+ok 30 - a final snapshot fsync failure preserves the old account and removes the temporary file
+  ---
+  duration_ms: 15.548762
+  type: 'test'
+  ...
+# Subtest: restarting and retrying an already committed event does not require a fresh quote or duplicate cash
+ok 31 - restarting and retrying an already committed event does not require a fresh quote or duplicate cash
+  ---
+  duration_ms: 16.921732
+  type: 'test'
+  ...
+# Subtest: previously persisted automatic evidence keeps its old validation window and is not rewritten on read
+ok 32 - previously persisted automatic evidence keeps its old validation window and is not rewritten on read
+  ---
+  duration_ms: 13.315811
+  type: 'test'
+  ...
+# Subtest: explicit imported or simulated manual research retains its separate 180-second contract
+ok 33 - explicit imported or simulated manual research retains its separate 180-second contract
+  ---
+  duration_ms: 39.42466
+  type: 'test'
+  ...
+# Subtest: a nearby legacy fill price cannot hide an original quote at or beyond either price limit
+ok 34 - a nearby legacy fill price cannot hide an original quote at or beyond either price limit
+  ---
+  duration_ms: 90.649372
+  type: 'test'
+  ...
+# Subtest: interior quotes retain the existing legacy price tolerance and committed retries keep their historical evidence
+ok 35 - interior quotes retain the existing legacy price tolerance and committed retries keep their historical evidence
+  ---
+  duration_ms: 60.664664
+  type: 'test'
+  ...
+# Subtest: a limit quote in a later automatic fill rolls back earlier staged fills
+ok 36 - a limit quote in a later automatic fill rolls back earlier staged fills
+  ---
+  duration_ms: 15.037605
+  type: 'test'
+  ...
+# Subtest: an original quote changed to its limit during final snapshot staging cannot publish a fill
+ok 37 - an original quote changed to its limit during final snapshot staging cannot publish a fill
+  ---
+  duration_ms: 14.608318
+  type: 'test'
+  ...
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# Subtest: order-account rejects truncated-stage without advancing the authority; retry preserves one result
+ok 38 - order-account rejects truncated-stage without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 155.951558
+  type: 'test'
+  ...
+# Subtest: order-account rejects directory-sync without advancing the authority; retry preserves one result
+ok 39 - order-account rejects directory-sync without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 138.790728
+  type: 'test'
+  ...
+# Subtest: order-account rejects published-readback without advancing the authority; retry preserves one result
+ok 40 - order-account rejects published-readback without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 95.923785
+  type: 'test'
+  ...
+# Subtest: holdings rejects truncated-stage without advancing the authority; retry preserves one result
+ok 41 - holdings rejects truncated-stage without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 3.827066
+  type: 'test'
+  ...
+# Subtest: holdings rejects directory-sync without advancing the authority; retry preserves one result
+ok 42 - holdings rejects directory-sync without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 2.377196
+  type: 'test'
+  ...
+# Subtest: holdings rejects published-readback without advancing the authority; retry preserves one result
+ok 43 - holdings rejects published-readback without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 1.973546
+  type: 'test'
+  ...
+# Subtest: watchlist rejects truncated-stage without advancing the authority; retry preserves one result
+ok 44 - watchlist rejects truncated-stage without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 3.316845
+  type: 'test'
+  ...
+# Subtest: watchlist rejects directory-sync without advancing the authority; retry preserves one result
+ok 45 - watchlist rejects directory-sync without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 1.416687
+  type: 'test'
+  ...
+# Subtest: watchlist rejects published-readback without advancing the authority; retry preserves one result
+ok 46 - watchlist rejects published-readback without advancing the authority; retry preserves one result
+  ---
+  duration_ms: 2.376295
+  type: 'test'
+  ...
+# Subtest: original backup restores configuration, revocations, watchlist, reconciled account, research, candidates and evaluation
+ok 47 - original backup restores configuration, revocations, watchlist, reconciled account, research, candidates and evaluation
+  ---
+  duration_ms: 777.784622
+  type: 'test'
+  ...
+# 15 synthetic files in 4 stopped-writer packages: hashes, permissions, original consumers and duplicate fill checked; no production volume or notifications used
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# [holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+# Subtest: 失败的资产簿提交拒绝成功、回滚内存并保留原文件及流水；重试和重启读到同一份记录
+ok 48 - 失败的资产簿提交拒绝成功、回滚内存并保留原文件及流水；重试和重启读到同一份记录
+  ---
+  duration_ms: 10.527112
+  type: 'test'
+  ...
+# Subtest: 拒绝损坏的编辑输入后，随后的有效保存不会夹带先前修改
+ok 49 - 拒绝损坏的编辑输入后，随后的有效保存不会夹带先前修改
+  ---
+  duration_ms: 9.085226
+  type: 'test'
+  ...
+# Subtest: 两台隔离客户端通过同一 HTTP 资产簿保存与读回，写盘失败时保留上次资金及边界
+ok 50 - 两台隔离客户端通过同一 HTTP 资产簿保存与读回，写盘失败时保留上次资金及边界
+  ---
+  duration_ms: 1340.028184
+  type: 'test'
+  ...
+# Subtest: imported verified-shape history is saved atomically and unchanged import is idempotent
+ok 51 - imported verified-shape history is saved atomically and unchanged import is idempotent
+  ---
+  duration_ms: 90.279134
+  type: 'test'
+  ...
+# Subtest: append-only import accepts new bars and rejects historical rewrites without corrupting saved file
+ok 52 - append-only import accepts new bars and rejects historical rewrites without corrupting saved file
+  ---
+  duration_ms: 66.325067
+  type: 'test'
+  ...
+# Subtest: network errors, invalid provenance and malformed response never overwrite previous dataset
+ok 53 - network errors, invalid provenance and malformed response never overwrite previous dataset
+  ---
+  duration_ms: 65.571158
+  type: 'test'
+  ...
+# Subtest: large streaming response is rejected even without content-length
+ok 54 - large streaming response is rejected even without content-length
+  ---
+  duration_ms: 109.951754
+  type: 'test'
+  ...
+# Subtest: source address rejects insecure, credentialed, localhost and IP targets
+ok 55 - source address rejects insecure, credentialed, localhost and IP targets
+  ---
+  duration_ms: 0.952904
+  type: 'test'
+  ...
+# Subtest: feed can be consumed by the existing persistent paper account and research monitor
+ok 56 - feed can be consumed by the existing persistent paper account and research monitor
+  ---
+  duration_ms: 103.706697
+  type: 'test'
+  ...
+# Subtest: future-dated imported snapshot is rejected without replacing prior good history
+ok 57 - future-dated imported snapshot is rejected without replacing prior good history
+  ---
+  duration_ms: 23.602406
+  type: 'test'
+  ...
+# Subtest: market import rejects unfinished same-day bars and accepts them only after the China-market close gate
+ok 58 - market import rejects unfinished same-day bars and accepts them only after the China-market close gate
+  ---
+  duration_ms: 32.077844
+  type: 'test'
+  ...
+# Subtest: market import rejects an invalid clock instead of accepting an unverified same-day bar
+ok 59 - market import rejects an invalid clock instead of accepting an unverified same-day bar
+  ---
+  duration_ms: 1.362329
+  type: 'test'
+  ...
+# Subtest: atomic service commits partial order and ledger together; duplicate fills survive restart
+ok 60 - atomic service commits partial order and ledger together; duplicate fills survive restart
+  ---
+  duration_ms: 94.340396
+  type: 'test'
+  ...
+# Subtest: cancel releases pending cash reservation and does not change filled cash
+ok 61 - cancel releases pending cash reservation and does not change filled cash
+  ---
+  duration_ms: 91.488251
+  type: 'test'
+  ...
+# Subtest: T+1 rejection leaves the combined snapshot unchanged; next day sale reconciles
+ok 62 - T+1 rejection leaves the combined snapshot unchanged; next day sale reconciles
+  ---
+  duration_ms: 117.707546
+  type: 'test'
+  ...
+# Subtest: unknown calendar, stale data and writer lock fail without writing
+ok 63 - unknown calendar, stale data and writer lock fail without writing
+  ---
+  duration_ms: 56.660241
+  type: 'test'
+  ...
+# Subtest: kernel writer lock rejects another process and releases after abnormal exit
+ok 64 - kernel writer lock rejects another process and releases after abnormal exit
+  ---
+  duration_ms: 255.621571
+  type: 'test'
+  ...
+# Subtest: manual same-day clock rollback cannot append an earlier execution even across symbols
+ok 65 - manual same-day clock rollback cannot append an earlier execution even across symbols
+  ---
+  duration_ms: 91.873711
+  type: 'test'
+  ...
+# Subtest: manual final publication rejects a clock rollback after staging without losing original order
+ok 66 - manual final publication rejects a clock rollback after staging without losing original order
+  ---
+  duration_ms: 45.583802
+  type: 'test'
+  ...
+# Subtest: automatic new fill cannot backdate a previous same-day account execution
+ok 67 - automatic new fill cannot backdate a previous same-day account execution
+  ---
+  duration_ms: 69.016293
+  type: 'test'
+  ...
+# Subtest: automatic final publication must reject a rollback even when quote remains inside 15 seconds
+ok 68 - automatic final publication must reject a rollback even when quote remains inside 15 seconds
+  ---
+  duration_ms: 26.8578
+  type: 'test'
+  ...
+# Subtest: new manual and automatic fills reject fractional or unsafe integer share volumes
+ok 69 - new manual and automatic fills reject fractional or unsafe integer share volumes
+  ---
+  duration_ms: 73.305853
+  type: 'test'
+  ...
+# Subtest: same-time partial fills, original retry after rollback, and next-day T+1 retain existing account semantics
+ok 70 - same-time partial fills, original retry after rollback, and next-day T+1 retain existing account semantics
+  ---
+  duration_ms: 85.551814
+  type: 'test'
+  ...
+1..70
+# tests 70
+# suites 0
+# pass 70
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3027.715819

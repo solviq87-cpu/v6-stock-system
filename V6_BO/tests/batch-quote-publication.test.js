@@ -22,7 +22,7 @@ function timestamp(ms) {
 }
 function wire(code, at, extra = {}) {
   const fields = Array(60).fill('0');
-  Object.assign(fields, {1: 'fixture', 3: '10', 4: '9', 6: '100', 30: timestamp(at),
+  Object.assign(fields, {1: 'fixture', 2: code, 3: '10', 4: '9', 6: '100', 30: timestamp(at),
     32: '1', 33: '11', 34: '9', 37: '100', 38: '1', 44: '1', 45: '1'}, extra);
   return `v_sz${code}="${fields.join('~')}";`;
 }

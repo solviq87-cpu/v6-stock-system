@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T00:23:30.531514+08:00",
+  "timeZone": "Asia/Shanghai",
+  "repository": "solviq87-cpu/v6-stock-system",
+  "branch": "work/fayo-assistant-closeout-20261130",
+  "pr": 641,
+  "parentCommit": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
+  "identity": "Pre-commit frozen follow-up; exact containing commit and final six-workflow/47-entry UI receipts are recorded in PR #641 and final copyable chat handoff.",
+  "sourceFingerprint": "cf7a907529a24ff4334f0a3af3354ef921b75d6030535f2ab106c186b58617b0",
+  "sourceFiles": 2988,
+  "sourceManifest": "SOURCE_MANIFEST.json",
+  "change": {
+    "file": "V6_BO/tests/deep-research-workspace.test.js",
+    "beforeSha256": "2acd5118f49ccd5cec1e339e68696987c7106e1287a30873e65b61d44319c8fd",
+    "afterSha256": "5764bf566eb24eb60515550610f09cfc6ddb61d891434b5a2a07ab74ad54a8ca",
+    "onlyActiveSourceChange": true,
+    "description": "One positive quote fixture replaces Date.now() with Date.parse('2026-11-26T10:00:00+08:00') and a comment; original assertions remain byte-identical.",
+    "runtimeProductBytesChanged": false,
+    "original15000And15001AndNegativeAssertionsPreserved": true
+  },
+  "nativeRegression": {
+    "status": "not-run-full-for-current-followup-source",
+    "fullNativePassClaimed": false,
+    "localRelated": {
+      "tests": 33,
+      "pass": 33,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "evidence": "first-candidate/native/midnight-fixture/after-related.tap"
+    },
+    "realBoundaryCases": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "evidence": "first-candidate/native/midnight-fixture/production-boundaries.json"
+    },
+    "midnightCounterexample": {
+      "before": {
+        "tests": 10,
+        "pass": 9,
+        "fail": 1
+      },
+      "after": {
+        "tests": 10,
+        "pass": 10,
+        "fail": 0
+      },
+      "evidence": "first-candidate/native/midnight-fixture/README.md"
+    }
+  },
+  "supportingChecks": [
+    {
+      "stage": "static",
+      "exitCode": 0,
+      "sourceFingerprint": "cf7a907529a24ff4334f0a3af3354ef921b75d6030535f2ab106c186b58617b0",
+      "sourceUnchanged": true,
+      "evidence": "local/static.json"
+    },
+    {
+      "stage": "boot-isolated",
+      "exitCode": 0,
+      "sourceFingerprint": "cf7a907529a24ff4334f0a3af3354ef921b75d6030535f2ab106c186b58617b0",
+      "sourceUnchanged": true,
+      "evidence": "local/boot-isolated.json"
+    },
+    {
+      "stage": "boot-offline",
+      "exitCode": 0,
+      "sourceFingerprint": "cf7a907529a24ff4334f0a3af3354ef921b75d6030535f2ab106c186b58617b0",
+      "sourceUnchanged": true,
+      "evidence": "local/boot-offline.json"
+    }
+  ],
+  "remoteValidation": {
+    "status": "pending-exact-followup-commit",
+    "required": "Original six workflows and both complete 47-entry UI runs for the exact containing follow-up commit",
+    "receiptLocation": "https://github.com/solviq87-cpu/v6-stock-system/pull/641",
+    "finalChatHandoffRecordsExactResult": true,
+    "priorCommitResultsAreNotCurrentProof": true
+  },
+  "firstCandidateHistory": {
+    "sha": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
+    "tree": "62cafd7ffbd2258464c6f21979b4db500975ebf2",
+    "sourceFingerprint": "7758c1c24e2df205bfe639690b2bafe8d99b34fca3a3ac73c8b12196b8991c7b",
+    "role": "historical-first-candidate-only",
+    "localNative": {
+      "tests": 10777,
+      "pass": 10773,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 4,
+      "todo": 0,
+      "durationSeconds": 450.182,
+      "evidence": "../VALIDATION.json"
+    },
+    "sixWorkflowConclusions": {
+      "success": 5,
+      "failure": 1,
+      "evidence": "first-candidate/first-candidate-runs.json"
+    },
+    "native": {
+      "pull_request": {
+        "tests": 10777,
+        "pass": 10777,
+        "fail": 0,
+        "skipped": 0
+      },
+      "push": {
+        "tests": 10777,
+        "pass": 10776,
+        "fail": 1,
+        "skipped": 0
+      },
+      "evidence": "first-candidate/native/SUMMARY.json"
+    },
+    "browser": {
+      "runs": 2,
+      "scriptsPerRun": 47,
+      "conclusions": [
+        "success",
+        "success"
+      ],
+      "evidence": "first-candidate/browser/summary.json"
+    },
+    "failure": {
+      "scope": "one positive test fixture depended on wall clock at Beijing midnight",
+      "utcLogWindow": "2026-11-30T16:00:11.300Z",
+      "productionSameDayGuardCorrect": true,
+      "evidence": "first-candidate/native/midnight-fixture/README.md"
+    }
+  },
+  "remaining": [
+    {
+      "id": "final-message-approval",
+      "detail": "正式最终正文/最终事件绑定的来源、策略和独立风险三份审核及批准用途有效期仍缺原可信写者/读取者，不从预览、回调存在或测试夹具签发批准。"
+    },
+    {
+      "id": "production-adapters",
+      "detail": "正式 buildRuleInput、同步 resolveEvidence、已批准 timingPolicies 尚未完整接线。稳定身份和私密通道新绑定已补，不回填历史归属。"
+    },
+    {
+      "id": "H01",
+      "detail": "原规则 2026-11-30.2 对本次已落盘 queued 活动预留仍判同版本重复，须由原规则专项协同完成合法续接合同；不删除历史、不伪造失败、不提高事件版本。"
+    },
+    {
+      "id": "all-producer-history",
+      "detail": "五类摘要原 archive/index 支持已捕获区间完整分页；更早历史、所有其他生产者的可靠档案及全部更正/撤回/恢复仍未闭环。手动备注原 pushLog 仍为有界尽力记录。"
+    },
+    {
+      "id": "horizons",
+      "detail": "原可信 intraday/unspecified 与周日原资料消费已补；真实短/中/长期策略期限合同、完整周覆盖仍缺原证据。"
+    },
+    {
+      "id": "message-linked-outcomes",
+      "detail": "须关联同一消息的成熟、取消、失败和未知结果，按原费用、T+1、停牌/涨跌停与可成交性统计；现有日报不当作推送后收益。"
+    },
+    {
+      "id": "production-runtime",
+      "detail": "尚缺可操作的正式完整 Node/管理入口与管理会话；唯一主实例、最新代次依据、全私有卷、重启/容器回收/升级需现场证据。WorkBuddy 只有静态页面。"
+    },
+    {
+      "id": "real-device",
+      "detail": "用户已有一次私密自检授权且报告现有手机可收。本轮没有发送关联测试；取得原正式入口后调用原自检一次，分别记录网关结果与同条手机确认，unknown 不自动重发。"
+    }
+  ],
+  "original36IdsPreserved": true,
+  "inherited174PreservationUnchanged": "../recovery/PRESERVATION.json",
+  "evidenceManifest": "EVIDENCE_MANIFEST.json",
+  "productionDeployed": false,
+  "realNotificationsSent": false,
+  "deviceReceiptVerified": false
+}

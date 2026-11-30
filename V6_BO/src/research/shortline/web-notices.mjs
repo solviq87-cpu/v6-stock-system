@@ -8,6 +8,7 @@ import files from '../../core/market-data-center.js';
 import {settingsAt} from '../../../public/nova/shortline/settings.mjs';
 import {buildReview} from '../../../public/nova/shortline/review.mjs';
 import {learningSnapshot} from '../../../public/nova/shortline/learning.mjs';
+import reviewPolicy from '../shortline-review-notice-policy.js';
 
 const dayClock=t=>new Date(t+8*3600000).toISOString().slice(0,16);
 const minuteOK=t=>/^(?:1[5-9]|2[0-3]):[0-5]\d$/.test(t);
@@ -143,11 +144,28 @@ function sendEmptyPush(endpoint,keys,topic,now){
     req.on('close',()=>clearTimeout(timer));req.on('error',reject);req.end();
   });
 }
-export async function tickWebNotices({root,dir,book,state,day,tradingDay,primary,now=Date.now(),isPrimary=()=>primary,isCurrent=()=>true,sendPush=sendEmptyPush}){
+export async function tickWebNotices({root,dir,book,state,day,tradingDay,primary,now=Date.now(),isPrimary=()=>primary,isCurrent=()=>true,sendPush=sendEmptyPush,
+  isReviewAllowed=()=>true,reviewConfigured=false,reviewRevision=null}){
   const idle={generated:0,sent:0};
   if(primary!==true||tradingDay!==true||!isPrimary()||!isCurrent()||book==='demo'||state.scope==='demo'||!Number.isFinite(now)||day!==dayClock(now).slice(0,10))return idle;
   const s=settingsAt(state,now),time=s.dailyReviewTime,muted=s.mutedAlertTypes||[];
   if(!minuteOK(time)||dayClock(now).slice(11)<time)return idle;
+  let reviewRevoked=false;
+  const reviewAuthority=()=>{
+    if(!reviewRevoked)try{
+      const allowed=isReviewAllowed();
+      if(allowed&&typeof allowed.then==='function')Promise.resolve(allowed).catch(()=>{});
+      if(allowed!==true||typeof reviewConfigured!=='boolean'||reviewConfigured&&(!Number.isSafeInteger(reviewRevision)||reviewRevision<0))reviewRevoked=true;
+    }catch{reviewRevoked=true;}
+    return {allowed:!reviewRevoked,configured:reviewConfigured,revision:reviewConfigured?reviewRevision:null};
+  };
+  const retainTypes=device=>{
+    const p=device.pending;if(!p)return;
+    const current=reviewAuthority();
+    p.types=p.types.filter(type=>!muted.includes(type)&&(type!=='review'||reviewPolicy.reviewNoticeMatches(p.reviewAuthority,current)));
+    if(!p.types.includes('review'))delete p.reviewAuthority;
+    if(!p.types.length)delete device.pending;
+  };
   const safe=workspace.privateRoot(dir,true),keyfile=ledger(safe);
   const batch=guarded(safe,()=>{
     if(!isPrimary()||!isCurrent())return {generated:0,deliveries:[]};
@@ -157,13 +175,15 @@ export async function tickWebNotices({root,dir,book,state,day,tradingDay,primary
       for(const d of data.devices){delete d.pending;delete d.lastGatewayReceipt;}
     }
     const fresh=data.checkedDay===day?[]:makeNotices(state,day,now).filter(n=>!data.notices.some(p=>p.id===n.id));
+    const capturedReview=reviewAuthority();
+    for(const n of fresh)if(n.type==='review')n.reviewAuthority={...capturedReview};
     data.checkedDay=day;data.notices.push(...fresh);
     data.notices=data.notices.filter(n=>n.createdAt>=now-90*86400000).slice(-240);
     const types=[...new Set(fresh.map(n=>n.type).filter(t=>!muted.includes(t)))];
     for(const d of data.devices){
       if(d.pending?.day!==day)delete d.pending;
-      if(types.length)d.pending={day,types,attempts:0,at:now,lease:0};
-      if(d.pending?.types.every(t=>muted.includes(t)))delete d.pending;
+      if(types.length)d.pending={day,types:[...types],attempts:0,at:now,lease:0,...(types.includes('review')?{reviewAuthority:{...capturedReview}}:{})};
+      retainTypes(d);
     }
     // Reserve delivery before network I/O. Expired leases recover after a crash.
     const deliveries=data.devices.filter(d=>d.pending?.at<=now&&(d.pending.lease||0)<=now).slice(0,2);
@@ -177,7 +197,16 @@ export async function tickWebNotices({root,dir,book,state,day,tradingDay,primary
     let status=0,retryAt=0;
     try{
       // Recheck role and subscription immediately before dispatch.
-      if(!isPrimary()||!isCurrent()||!load(safe).devices.some(d=>d.id===task.id&&d.pending?.token===task.token))return;
+      if(!isPrimary()||!isCurrent())return;
+      const permitted=guarded(safe,()=>{
+        if(!isPrimary()||!isCurrent())return false;
+        const data=load(safe),device=data.devices.find(d=>d.id===task.id&&d.pending?.token===task.token);
+        if(!device)return false;
+        retainTypes(device);
+        write(keyfile,data);retryMarker(safe,time,data,day);
+        return Boolean(device.pending)&&isPrimary()&&isCurrent();
+      });
+      if(!permitted)return;
       const res=await sendPush(task.endpoint,keyFor(root,false),hash(book+'/'+day),now);
       status=typeof res==='number'?res:res?.status;if(!Number.isInteger(status)||status<100||status>599)status=0;retryAt=Number.isFinite(res?.retryAt)?res.retryAt:0;
     }catch{status=0;}
@@ -195,6 +224,7 @@ export async function tickWebNotices({root,dir,book,state,day,tradingDay,primary
         if(p.attempts>=5)delete device.pending;
         else{p.at=Math.max(retryAt,now+Math.min(3600000,60000*2**(p.attempts-1)));delete p.token;delete p.lease;}
       }
+      retainTypes(device);
       write(keyfile,data);retryMarker(safe,time,data,day);
     });
   }));

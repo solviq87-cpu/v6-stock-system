@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUTC": "2026-11-30T11:33:01.591922+00:00",
+  "baselineSha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+  "purpose": "Original acceptance 21/22/29/30/31/32 field prerequisites",
+  "authorizedSinglePrivateTest": true,
+  "formalNodeUrlAvailable": false,
+  "cloudStudioManagementEntryAvailable": false,
+  "openBrowserTabs": 0,
+  "formalGatewayRequestsMade": 0,
+  "productionChangesMade": false,
+  "knownFormalDeploymentFromHandoff": {
+    "sha": "bfbd9a84",
+    "version": "20261126ab",
+    "verifiedLiveThisRound": false
+  },
+  "neededNonSecretInputs": [
+    "current full Node application URL or already-open authorized application page",
+    "existing Cloud Studio workspace management entry for its persistent storage and backup inspection"
+  ],
+  "existingPrivateProbe": "POST /api/test-push with the original signed-in editor session",
+  "receiptMeaning": {
+    "gatewayAccepted": "gateway response only",
+    "userPhoneConfirmation": "requires the user to confirm this exact one test message and count/time",
+    "unknown": "retain unknown; do not automatically resend"
+  },
+  "noNewBackendOrPaidService": true
+}

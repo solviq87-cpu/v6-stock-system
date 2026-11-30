@@ -18,12 +18,40 @@ const money=n=>Number.isSafeInteger(n)&&n>=0;
 const fact=(rule,status,evidence)=>({rule,status,evidence});
 const idOf=p=>'v6-manual-'+p.id;
 
-function readiness(plan,now){
+function participationLineage(plan){
+  const versions=plan.planVersions||[],initial=versions[0]?.plan;
+  try{
+    const {verifyPlanIntegrity}=require('../core/participation-plan');
+    if(!initial||versions[0].recordId!==plan.id||!verifyPlanIntegrity(initial)||initial.code!==plan.symbol||
+      digest(initial)!==plan.sourceHash||initial.dataAt!==plan.sourceAsOf)return null;
+    const refs=[];
+    for(const f of plan.fills){
+      const version=plan.fillMeta?.[f.id]?.planVersion,record=versions.find(v=>v.plan.planVersion===version),p=record?.plan;
+      if(!p||!verifyPlanIntegrity(p)||p.code!==plan.symbol||p.planId!==initial.planId||
+        !validTime(record.recordedAt,Date.now())||p.createdAt>record.recordedAt)return null;
+      refs.push({fillId:f.id,planId:p.planId,planVersion:p.planVersion,signalId:p.signalId,signalVersion:p.signalVersion,
+        strategyVersion:p.strategyVersion,termsHash:p.termsHash,recordedAt:record.recordedAt,
+        noChase:p.entry?.noChase??null});
+    }
+    return {planId:initial.planId,originalVersion:initial.planVersion,originalTermsHash:initial.termsHash,
+      fillPlanReferences:refs,performanceValidated:false,attributionCertified:false};
+  }catch{return null;}
+}
+function readiness(plan,now,positions=[]){
   if(!hashId(plan.id)||!/^\d{6}$/.test(plan.symbol)||!validTime(plan.frozenAt,now)||
-    !hashId(plan.runId)||!hashId(plan.sourceHash)||!validTime(plan.sourceAsOf,plan.frozenAt))return '原始研究及建议快照缺失';
+    (!plan.participationPlan&&!hashId(plan.runId))||!hashId(plan.sourceHash)||!validTime(plan.sourceAsOf,plan.frozenAt))return '原始研究及建议快照缺失';
+  if(plan.participationPlan&&!participationLineage(plan))return '参与计划冻结版本与实际成交关联未通过核验';
   if(plan.notExecuted)return '已记录未执行';
   if(!plan.fills.length)return '尚无本人实际成交';
   if(plan.totals.quantity!==0)return '尚有未平仓数量';
+  if(plan.participationPlan){
+    const periods=positions.filter(p=>p.planRefs?.some(r=>r.recordId===plan.id));
+    if(periods.length!==1)return '同计划包含多个持仓期，须逐期核验归因；不合并成一个策略样本';
+    if(periods[0].planRefs.some(r=>r.recordId!==plan.id)||digest(plan.settlementFills)!==digest(plan.fills))
+      return '多计划同股成交含跨计划批次分摊，保留实际持仓复盘但不认证单策略样本';
+    if(periods[0].adjustments?.length)return '存在公司行为换算，保留实际现金与成本记录，策略样本结算口径待独立核验';
+    if(plan.reviewCurrent===false)return '原复盘依据已变化，等待重开和重新核对';
+  }
   const rec=plan.reconciliation;
   if(!rec)return '已登记买卖，等待原账本对账';
   if(!rec.matched)return '原账本交割记录与成交不一致';
@@ -41,7 +69,13 @@ function settlement(plan,now){
   let position=0,peak=0,highestBuy=0,entry=0,exit=0,last=0;
   const fills=[];
   for(const f of plan.fills){
-    const original=statement.get(f.reference),recordedAt=history.get(f.id);
+    const original=statement.get(f.reference),meta=plan.fillMeta?.[f.id];
+    let recordedAt=history.get(f.id);
+    if(meta?.correctionId){
+      const correction=plan.history.find(h=>h.id===meta.correctionId&&h.type==='correct-fill');
+      if(!correction||correction.recordedAt!==meta.recordedAt)return null;
+      recordedAt=correction.recordedAt;
+    }
     if(!original||!hashId(f.id)||!['buy','sell'].includes(f.side)||
        !Number.isSafeInteger(f.quantity)||f.quantity<1||!Number.isSafeInteger(f.priceUnits)||f.priceUnits<1||
        !money(f.feeCents)||!money(f.amountCents)||!validTime(f.executedAt,recordedAt)||
@@ -64,11 +98,20 @@ function settlement(plan,now){
   if(!entry||exit<=entry||position!==0||!buyQty||buyQty!==sellQty||!basis||statement.size||
      ![basis,credit,net].every(Number.isSafeInteger)||plan.totals.buyCents!==basis||
      plan.totals.sellCents!==credit||plan.totals.netPnlCents!==net)return null;
-  const before=plan.frozenAt<=entry;
+  const participation=plan.participationPlan?participationLineage(plan):null;
+  const before=plan.frozenAt<=entry&&(!participation||participation.fillPlanReferences.every(ref=>
+    ref.recordedAt<=plan.fills.find(f=>f.id===ref.fillId).executedAt));
+  const knownLimit=Number.isSafeInteger(plan.limitPriceUnits)&&plan.limitPriceUnits>0;
+  const knownShares=Number.isSafeInteger(plan.shares)&&plan.shares>0;
+  const boundLimits=participation?.fillPlanReferences.filter(r=>plan.fills.find(f=>f.id===r.fillId)?.side==='buy');
+  const allBoundLimits=boundLimits?.length&&boundLimits.every(r=>typeof r.noChase==='number'&&Number.isFinite(r.noChase)&&r.noChase>0);
+  const chased=participation?allBoundLimits&&boundLimits.some(r=>plan.fills.find(f=>f.id===r.fillId).priceUnits>r.noChase*10000):highestBuy>plan.limitPriceUnits;
   const facts=before?[
     fact('计划关联','符合','成交标的 '+plan.symbol+' 对应成交前已冻结的原建议'),
-    fact('追高',highestBuy>plan.limitPriceUnits?'触发':'符合','最高买入价 '+highestBuy/10000+' 元，冻结上限 '+plan.limitPriceUnits/10000+' 元'),
-    fact('数量上限',peak>plan.shares?'触发':'符合','峰值持股 '+peak+' 股，冻结计划 '+plan.shares+' 股')
+    fact('追高',(participation?allBoundLimits:knownLimit)?chased?'触发':'符合':'资料不足',participation?
+      '逐笔对照实际成交绑定的冻结计划版本；缺少价格区间时不补造上限':'最高买入价 '+highestBuy/10000+' 元，冻结上限 '+plan.limitPriceUnits/10000+' 元'),
+    fact('数量上限',knownShares?peak>plan.shares?'触发':'符合':'资料不足',knownShares?
+      '峰值持股 '+peak+' 股，冻结计划 '+plan.shares+' 股':'未提供个性化计划数量，保留实际成交但不推算超仓')
   ]:[fact('计划关联','资料不足','首笔成交早于原建议冻结时点')];
   facts.push(fact('超仓','资料不足','未记录成交时完整组合权益及仓位比例'),
     fact('违反止损','资料不足','未记录止损触发时的可成交窗口和执行过程'),
@@ -81,7 +124,8 @@ function settlement(plan,now){
     frozenAt:plan.frozenAt,limitPriceUnits:plan.limitPriceUnits,plannedShares:plan.shares,
     reconciliationId:reconciled.id,statementHash:reconciled.statementHash,fillsHash:reconciled.fillsHash,
     reconciledAt:reconciled.recordedAt,brokerVerified:false,fills,
-    buyAmountCents:buyAmount,buyFeeCents:buyFees,sellAmountCents:sellAmount,sellFeeCents:sellFees,netPnlCents:net};
+    buyAmountCents:buyAmount,buyFeeCents:buyFees,sellAmountCents:sellAmount,sellFeeCents:sellFees,netPnlCents:net,
+    ...(participation?{participation}: {})};
   const date=wall(entry).slice(0,10),exitDate=wall(exit).slice(0,10);
   return {id:idOf(plan),source:SOURCE,sourceSet:'本人人工实录',code:plan.symbol,name:clean(plan.name)||plan.symbol,
     date,entryTime:wall(entry),exitTime:wall(exit),exitDate,holdDays:(Date.parse(exitDate)-Date.parse(date))/86400000,
@@ -120,12 +164,12 @@ function importManualDecisionLoop(state,{root=process.env.V6_MANUAL_DECISION_LOO
     if(old && !(old.source===SOURCE&&old.manualDecision?.planId===p.id)){
       report.issues.push('原生计划编号与其他来源样本冲突，原投影保留');return report;
     }
-    let gap=readiness(p,now),row;
+    let gap=readiness(p,now,view.positions),row;
     if(!gap){row=settlement(p,now);if(!row)gap='成交数量、净成本、时间或对账金额无法逐笔核对';}
     const link={source:SOURCE,planId:p.id,runId:p.runId,code:p.symbol,name:clean(p.name)||p.symbol,
-      frozenAt:p.frozenAt,plannedShares:p.shares,limitPrice:p.limitPriceUnits/10000,fillCount:p.fills.length,
+      frozenAt:p.frozenAt,plannedShares:p.shares,limitPrice:Number.isSafeInteger(p.limitPriceUnits)?p.limitPriceUnits/10000:null,fillCount:p.fills.length,
       currentShares:p.totals.quantity,status:p.status,missing:gap?[gap]:[],tradeId:row?.id||null,
-      brokerVerified:false};
+      brokerVerified:false,...(p.participationPlan?{participationPlanId:p.participationPlan.planId,participationPlanVersion:p.participationPlan.planVersion}: {})};
     links.push(link);
     if(row){
       if(old?.sourceFingerprint===row.sourceFingerprint)report.unchanged++;

@@ -1,0 +1,623 @@
+{
+  "capturedAt": "2026-11-30T14:10:48.626746+00:00",
+  "base": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+  "branch": "work/fayo-intelligence-quality-20261130",
+  "fileCount": 123,
+  "files": [
+    {
+      "path": "V6_BO/public/nova/research-records.js",
+      "bytes": 37607,
+      "sha256": "56d7a8d82546524d250de3b56c490250c2e8cd54e7878262eef042d2312f6cc1"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-research-discipline-browser-check.js",
+      "bytes": 20852,
+      "sha256": "841b7e565ca1c9e1d17a58774275a1379947b9db6fb336f247039a7f3a5b272d"
+    },
+    {
+      "path": "V6_BO/server.js",
+      "bytes": 1831456,
+      "sha256": "0836b14e3a96a89824b1b86e2c27a7982552c59a0ef27005c9ef967edc0bbd58"
+    },
+    {
+      "path": "V6_BO/src/core/event-candidate-tracking.js",
+      "bytes": 6880,
+      "sha256": "43d62c151e1f282f2c0727b54396d1e01572c4222b62271deae29d34374648c9"
+    },
+    {
+      "path": "V6_BO/src/core/evolution-workflow.js",
+      "bytes": 62365,
+      "sha256": "2d94a521a11a490e395830fdc89509dcd2d2fb480d2825cbd1dc60a56b6c7f5c"
+    },
+    {
+      "path": "V6_BO/src/core/live-candidate-bridge.js",
+      "bytes": 8145,
+      "sha256": "1eb8e105397867bfd2508d701bc91d8e288e3e361d668a3c0947c403f9358a26"
+    },
+    {
+      "path": "V6_BO/src/core/market-regime.js",
+      "bytes": 3328,
+      "sha256": "772489e65153b817a28b7b6b8b51058bd76fb78e7a63b2384df61d65dfe33f87"
+    },
+    {
+      "path": "V6_BO/src/core/research-daily-conclusion.js",
+      "bytes": 13699,
+      "sha256": "113baf152166aa0902543d83af3d888634b6206efe0980c2a5f52c8a54437209"
+    },
+    {
+      "path": "V6_BO/src/core/research-evaluation-protocol.js",
+      "bytes": 4524,
+      "sha256": "791aa9f8d371df3adc4ae508ce5f8d388b6fd764a6ac40a582baa9a8565a1240"
+    },
+    {
+      "path": "V6_BO/src/core/research-explanation-projection.js",
+      "bytes": 10436,
+      "sha256": "4ba07c3f2e020c9635a057cc1f33fbf3fb437255cde3f7c7743c6068f548f419"
+    },
+    {
+      "path": "V6_BO/src/core/research-review-metrics.js",
+      "bytes": 7035,
+      "sha256": "3ed7772c763495c2bd7cd1a0745dba9a734723de62a93ee367850acffa3b01ab"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-analytics.js",
+      "bytes": 28706,
+      "sha256": "87ad344af8a0ac3ec6098cd2cbbbaf801ba2cf8779d6b65377f60965f6217fce"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-decision.js",
+      "bytes": 31473,
+      "sha256": "bff8b89834201e4053f4b563b78a02982c5d7c41e275297733e1a63c7197b53f"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace.js",
+      "bytes": 17498,
+      "sha256": "a90014de4308c2beeb8239b3fe8e09677fe4789e853a65cfe292554d523a0c0d"
+    },
+    {
+      "path": "V6_BO/src/core/screening-research-context.js",
+      "bytes": 10969,
+      "sha256": "8f169a5e9e05da90be125063038431b0147723bd4c1c807c2b75a281c73f1cbc"
+    },
+    {
+      "path": "V6_BO/src/core/stock-observation-monitor.js",
+      "bytes": 6155,
+      "sha256": "3893cf4d270f60086b5623c7dd0542c084f7ee9d750bf495e75748fc282aba3b"
+    },
+    {
+      "path": "V6_BO/src/core/stock-research-followups.js",
+      "bytes": 16518,
+      "sha256": "0dbf7dbe33daedd743d5d1ec0f2b4b2f5d5064f9488493f9a45fb1b478786f2d"
+    },
+    {
+      "path": "V6_BO/src/core/stock-research-watchlist.js",
+      "bytes": 18631,
+      "sha256": "1b5804208854a9775e4afb72ab9fbf7fc6eb58d5b6cad7bad0d75ba8b7c509ca"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-report.js",
+      "bytes": 762,
+      "sha256": "e578226ffc7ec60800699925f5cea5362c5b4b79dfa72a726543e15ffe4674f4"
+    },
+    {
+      "path": "V6_BO/src/strategy/candidate-rationale.js",
+      "bytes": 16802,
+      "sha256": "b5111d85531298285903d5b457fefd75f7ffca44a17e61e261334aa754246303"
+    },
+    {
+      "path": "V6_BO/src/strategy/market-sector-pattern-linkage.js",
+      "bytes": 5449,
+      "sha256": "d307f0daa4bddd6e60fe9f3360186d7810b74227c3f2c46b910b7c16285fc9eb"
+    },
+    {
+      "path": "V6_BO/src/strategy/market-sector-resilience.js",
+      "bytes": 5184,
+      "sha256": "6fabb91703613ece2e13d8d6dc58ab515d01bbc50c318bf0231fa5fa06d9f923"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-context-evidence.js",
+      "bytes": 1967,
+      "sha256": "994508117c216fd1d16cec3be3a3517446c2e4c9a328b175eb597d1a80dfec0f"
+    },
+    {
+      "path": "V6_BO/src/strategy/scan-with-rationale.js",
+      "bytes": 3311,
+      "sha256": "96d698d48bb662d63301e3fc338c5c997e0642e5f6b21eb8e84d205f1169b9c5"
+    },
+    {
+      "path": "V6_BO/src/strategy/strategy-service.js",
+      "bytes": 5181,
+      "sha256": "80b49f945b803960282bc893bb1ab1b78c0122e73bb057c1ff6de66c40078d61"
+    },
+    {
+      "path": "V6_BO/src/strategy/universe-scanner.js",
+      "bytes": 4449,
+      "sha256": "c7bbc55142951935d020677dfb89edc0dc397143f1483055f3e1c303e11aa738"
+    },
+    {
+      "path": "V6_BO/tests/event-candidate-tracking.test.js",
+      "bytes": 6520,
+      "sha256": "9b86b0ff2118cfdc5c95908b4eeb4e5e676437d4d8c8b0f82363326a34e9afbb"
+    },
+    {
+      "path": "V6_BO/tests/fayo-intelligence-candidate-quality.test.js",
+      "bytes": 12950,
+      "sha256": "538ebb25ec5e4de47412a9ee7fadbd436d126b297b2614e5be6e17ec5c2f2aa6"
+    },
+    {
+      "path": "V6_BO/tests/live-candidate-bridge.test.js",
+      "bytes": 3436,
+      "sha256": "e7766f4e8f146804f6e49eada6f1984638b0711e6cb4c65ff2e8dde615fc39fc"
+    },
+    {
+      "path": "V6_BO/tests/live-candidate-coverage.test.js",
+      "bytes": 3155,
+      "sha256": "adae3eae6e02144d80db27173529328bd4a29919d3edae48ba06316f2301f89d"
+    },
+    {
+      "path": "V6_BO/tests/phase4-candidate-priority-integrity.test.js",
+      "bytes": 5761,
+      "sha256": "889cfced2ee2ebb31a1e5412ea0fc9bc638b7c6ccdb0d21b125ca704237fd14e"
+    },
+    {
+      "path": "V6_BO/tests/research-daily-conclusion.test.js",
+      "bytes": 6641,
+      "sha256": "b4951708d6a6af93c0479c7dd2e77164c9e1408cb5041f48500928bca67439fd"
+    },
+    {
+      "path": "V6_BO/tests/research-daily-priority-boundaries.test.js",
+      "bytes": 4879,
+      "sha256": "133d1466e109807b91177da7bb83fe2a387c03fae92bdb0302e29b3fcb8204d9"
+    },
+    {
+      "path": "V6_BO/tests/research-decision-evidence-declarations.test.js",
+      "bytes": 2275,
+      "sha256": "2a0da02ee9c8ea31e2d5b2120d919d5d3d0c763e7080785c8debe61b08b69215"
+    },
+    {
+      "path": "V6_BO/tests/research-evaluation-capture-race.test.js",
+      "bytes": 2832,
+      "sha256": "d59d748fcc9632f8058853171920d11971503c44b95be5600daf9ee19bfb7a3a"
+    },
+    {
+      "path": "V6_BO/tests/research-evaluation-protocol.test.js",
+      "bytes": 9237,
+      "sha256": "db5365324f6f0450639c784c7a25fc0ac170ef619febd2a096121aa942f61d1d"
+    },
+    {
+      "path": "V6_BO/tests/research-lifecycle-cutoff.test.js",
+      "bytes": 7481,
+      "sha256": "9a8a16c36e6b9e18e6a5ff5af65f6ecb67f2127e49f8e34f819f8e0389b7fce7"
+    },
+    {
+      "path": "V6_BO/tests/research-review-metrics.test.js",
+      "bytes": 5273,
+      "sha256": "bb4e7bc22e47cdf55bbb682986a6683500a2edcbea7d02e483f41c85add5e0ce"
+    },
+    {
+      "path": "V6_BO/tests/research-scorecard-evaluation-causality.test.js",
+      "bytes": 7083,
+      "sha256": "fd7e2e892fa25b93a5019dc26bfa5fa8da0c09f65c2816bf3948383c50bb97ab"
+    },
+    {
+      "path": "V6_BO/tests/research-signal-identity.test.js",
+      "bytes": 3930,
+      "sha256": "952fb1d100113c2189e804ec05158f699754005480628ec2685153e539174524"
+    },
+    {
+      "path": "V6_BO/tests/screening-research-context.test.js",
+      "bytes": 9787,
+      "sha256": "bb7823ed301030d22dd5cb9572d0b837488cf49eff26c474fa63fc969e24721e"
+    },
+    {
+      "path": "V6_BO/tests/strategy-pack-metadata-consumption.test.js",
+      "bytes": 4348,
+      "sha256": "7db40b0687bea957b9bfedba9f9538eb64f231717895d0d4504a901e92b19f75"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/INTERFACES.md",
+      "bytes": 7658,
+      "sha256": "c3fd995c4f25ee23dfa8350b94f61c36dfcb68b0beef31852b68fd443011b249"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/NATURAL_OBSERVATION.md",
+      "bytes": 4478,
+      "sha256": "586248f35ea16e487db1b871b68dd90c8fb181a25327b36e57b93de4788bb539"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/README.md",
+      "bytes": 9381,
+      "sha256": "4afc7a2adce5f31bbac5126ae602da730d66512315604dd11c3dd58763c8a596"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/VALIDATION.md",
+      "bytes": 6130,
+      "sha256": "8405029736531217e55cdedb6caa585b51b916fd076b624ca4a2c93cf5730149"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/WORKSPACE_PRESERVATION.json",
+      "bytes": 21002,
+      "sha256": "657e06154675db153b1222ab193e84cfa7d4353ef77097c623b34033765f3407"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/candidate/HANDOFF.md",
+      "bytes": 14929,
+      "sha256": "9d37ee0c96d5bf368a1fa2d38ea245d785a71598124a558b622a9411286c7177"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/candidate/compare-same-input.cjs",
+      "bytes": 15985,
+      "sha256": "3434508d6f063e57e99276cfe6d2912130c7895c7336206f46ea8f85ef56a29c"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/candidate/evidence-index.json",
+      "bytes": 8065,
+      "sha256": "cf7d66fbec2d11a6c596fcb4e5f9fd689d6f8d925c62b4c75222c5186b9b870c"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/candidate/historical-validation.tar.gz",
+      "bytes": 40508,
+      "sha256": "068f2a0ce8e88faee5c99f527505526fccc8d7deb752dc98542cadaf79959ffa"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/candidate/pack-metadata-baseline.cjs",
+      "bytes": 4150,
+      "sha256": "209bed3b4c8ea4a95bf83061e6087c55f14775b35b4e4743a179448df4e20e2d"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/candidate/pack-metadata-baseline.json",
+      "bytes": 46299,
+      "sha256": "6814e41d97f2ea141be9d3ae3f2f1a0ebd663aa53de3b95b413ed84f1bd36514"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/candidate/reproduction-verification.json",
+      "bytes": 3102,
+      "sha256": "cf073031255a7b510ef8930a33fb9cb8d3947a9d1c6f6c97ce46fe54a90ee024"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/candidate/same-input-comparison.json",
+      "bytes": 112708,
+      "sha256": "710ef05a6a75ab9045e7481b387c79f30a530ca01c2f8d97cc5466cac9879bdc"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/candidate/source-freeze-manifest.json",
+      "bytes": 3221,
+      "sha256": "d6fb75b818ea5d45bb1fe45bae907c1375fcacb1aedabf920bd4a1e2a843968d"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/EVALUATION_HANDOFF.md",
+      "bytes": 11611,
+      "sha256": "ba59ae1c9e2f835c10e6d468b507ca823d9b9276aa22c2edf4ba45c09454597a"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/EVIDENCE_INDEX.json",
+      "bytes": 16905,
+      "sha256": "3057b728237293ecdbf2318fd58e39b656f7b12f97b4c184c6af611277f0dade"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/README.md",
+      "bytes": 5501,
+      "sha256": "cbd8b40636b6114236f33846a5f1faa55c95261c9b04a5a5a44dde50622fabaf"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/comparison-evidence.cjs",
+      "bytes": 10409,
+      "sha256": "59e2d5e9091f0d6a45e1d7d85b4f95d0f3baf2876e9b0d1127e79c6ac6fb1b6d"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/cross-review/FAIR_EVALUATION_REVIEW.md",
+      "bytes": 4046,
+      "sha256": "42d664e12dbc7de3f480cff5d96d7e562a7579a926351a89ada468af54616a09"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/cross-review/LIVE_CANDIDATE_ENDPOINT_REVIEW.md",
+      "bytes": 3113,
+      "sha256": "8fd942c43c74b22d70b8ff363d067c61e1c7558022ef711f1bf7a6758905813c"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/cross-review/fair-evaluation-cross-check.test.cjs",
+      "bytes": 5995,
+      "sha256": "cfbc046706a3cdb9340b517e20e2af4be5df7d1c78236b3a9eaea3c65b9be482"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/cross-review/live-candidate-endpoint-freeze.test.cjs",
+      "bytes": 8547,
+      "sha256": "63494788cda7e8013a16d92d3233aac2d728e615c0d0edf571d8aeefbdcb9fb1"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/cross-review/live-candidate-endpoint-review.json",
+      "bytes": 2774,
+      "sha256": "3aaa34bfe8558898ce312aeb19975c1910999cfc9c7524b540a594b7abbd2367"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/cross-review/valid-market-compatibility.cjs",
+      "bytes": 1658,
+      "sha256": "44cc5033f2d73801668066ff578819e056f91a09e50b77fe33497bb08fd2ce2b"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/cross-review/valid-market-compatibility.json",
+      "bytes": 578,
+      "sha256": "8d76d56849c380b5f492d32b75a285258274f19de22102263be471680074f62a"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/logs/evaluation-consumers-cross-review-fixed.tap.gz",
+      "bytes": 11687,
+      "sha256": "50725002ac0bfe8c61a20b51cb20058baa1f6675ab604b0b400706d59fbb34ee"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/logs/fair-evaluation-after.tap.gz",
+      "bytes": 6350,
+      "sha256": "2ed0888a1ea9fe1e886a07e0347259a4464c1f81475b1b6d3f1b5236b9c0f0c4"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/logs/fair-evaluation-before.tap.gz",
+      "bytes": 1321,
+      "sha256": "4835becf0e1c069652633b855e6faf15aec74ba6844d13e3c774b38b56f5c81b"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/logs/lifecycle-evaluation-after.tap.gz",
+      "bytes": 363,
+      "sha256": "19ee4a3ae1caa3fe6a44a85aae4c2d1d7202ccdda9821e73b986e667fea23f5d"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/logs/lifecycle-evaluation-before.tap.gz",
+      "bytes": 1777,
+      "sha256": "bbd75628f655cc1cdfe543351e2434a851e246c73482f27008621ab4832486d6"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/logs/lifecycle-evaluation-regression.tap.gz",
+      "bytes": 1602,
+      "sha256": "85d3d9191f746e1fef8ce561ce19fe6ee1c6fc1425e0b83ab4cb85494db2923e"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/logs/live-candidate-endpoint-freeze.tap.gz",
+      "bytes": 1208,
+      "sha256": "6ea3526bb5caafed94919e37bd0ca2e36b42ff6ab533597ecfba5cb1cb736ff9"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/logs/protocol-second-round.tap.gz",
+      "bytes": 3323,
+      "sha256": "b712f941eb5fc1c2dde5840bc67160e85c20a869c4fb46a958c742a29082c2e2"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/logs/scorecard-after-first.tap.gz",
+      "bytes": 2404,
+      "sha256": "64ff30f0de6a18f54164e60ca2cdf641483b0adcf264f8dc901e62d4c796a3cb"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/logs/scorecard-before.tap.gz",
+      "bytes": 1232,
+      "sha256": "55ad5b42e441841d1f4ca36c7edda0d6e13a0ed1bcdd92a3f2db961f140313fc"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/packaging-endpoint-replay.json",
+      "bytes": 599,
+      "sha256": "470546235e10571acec7bce9c386c741965dea018ee79759532536ea71c46f99"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/packaging-reproduction.json",
+      "bytes": 1854,
+      "sha256": "ca5b736d14fac2ecec605f2e244c07f56b6fbb6b50bf88e4ab8acb06fa36d95a"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/evaluation/same-conditions-comparison.json",
+      "bytes": 17250,
+      "sha256": "0faacc42365386d0d4bf9c1e6807ba1f4b9c693e4afe0df747eed3a994100564"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/LOG_INDEX.json",
+      "bytes": 5126,
+      "sha256": "60f2df0b096d0da5e8d2e0bfa044637c5106f803cd62cf88bbb4ca977b947443"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/ROOT_REVIEW.md",
+      "bytes": 7569,
+      "sha256": "e084c1d82a9a0a3767b6e358185c78e0a71ff25335e3cdd072f25c0a49bedd04"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/bridge-identity-after.tap.gz",
+      "bytes": 222,
+      "sha256": "1b4cb9f7ddc74b75d22493cc552e294a0bf2d61e55f5721300d0470e35a0f862"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/bridge-identity-before.tap.gz",
+      "bytes": 529,
+      "sha256": "484c42c56c8e7d1d23eeeedf89e5413070d02c585c1046dc8f2f8fa0e51b1614"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/bridge-identity-review-after.json",
+      "bytes": 1023,
+      "sha256": "6005dcd84024dfa6276bfc822f21ace7e94a31953480ebbddbc549b500b34fdf"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/bridge-identity-review-before.json",
+      "bytes": 1674,
+      "sha256": "aeb43cc00ac1d94473e5c8271480f8002cf54131c07ae765e8b4a67585d8acb5"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/browser-original.log.gz",
+      "bytes": 1486,
+      "sha256": "ead088abbcfc8b76ae9b9e9cb7dd5070099edea7ab72321811d281046c153915"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/calendar-with-exchange-time.tap.gz",
+      "bytes": 422,
+      "sha256": "e85480f89edf05458ee8ea772ddbe255e8ff70009904413ff7fb222d7c8f0f55"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/check-final.log.gz",
+      "bytes": 757,
+      "sha256": "302bdc4fdafc43188eb4f4f9ff60e2be8ba3bf878d002041855b3c8669765e71"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/coverage-after.tap.gz",
+      "bytes": 1108,
+      "sha256": "6fcc816ef165b7f3da7d624ca1db3613ae5be7f9de54a2118f596290b17d7047"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/coverage-before.tap.gz",
+      "bytes": 709,
+      "sha256": "19295325f660964b6ead970530c3723932c847394a644095ce70901f1406b13e"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/coverage-second.tap.gz",
+      "bytes": 956,
+      "sha256": "77db3833f96ac1f484ce2267d081063666adefb67b3f17446656d6504d60eb33"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/daily-first.tap.gz",
+      "bytes": 1021,
+      "sha256": "ebc0b3ee201d2eb90573797177350ac625ffe40001f236795d0a4996eb522e79"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/daily-priority-after.tap.gz",
+      "bytes": 673,
+      "sha256": "37a9d6828df110746c1c9b20235d957b7fc5a8e79d8444aec2c04de4b173b0b9"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/daily-priority-before.tap.gz",
+      "bytes": 1121,
+      "sha256": "7e8276e15e114a83c18eebf3a11852f473518f93b7da1a7d266d425f76934290"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/daily-priority-review-after.json",
+      "bytes": 78325,
+      "sha256": "4a165d6e28354143b7f990edd77e5dfc5b781c879cd11f7dda6ebd97cfe37e68"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/daily-priority-review-before.json",
+      "bytes": 74024,
+      "sha256": "5673daa23536f48f0601fb09b340462f676ff48144bb00b2d5260a8ee59755d8"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/full-regression-final.log.gz",
+      "bytes": 468063,
+      "sha256": "9fe540a0a9dc5cccdefd81c6f4d535ee2b6296c2cee65f5d0ae311ffb48896d8"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/full-regression-round2.log.gz",
+      "bytes": 467384,
+      "sha256": "79556e0f272b644847791d9d505e3f900dbcb106cf42573a42e95be3202d0348"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/promoted-independent-regressions.tap.gz",
+      "bytes": 748,
+      "sha256": "4c7b48a04646e6ca32e9f355dd75345dd7df8f82ec3fb2e6a84793e8dce9af60"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/protocol-race-after.tap.gz",
+      "bytes": 219,
+      "sha256": "d64afb555c8dc451e608ccd46adabecedc2a688520c503db2b10471fe7cf5236"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/protocol-race-before.tap.gz",
+      "bytes": 527,
+      "sha256": "646326496b6260424529a10d4dafd65ff55b6d8811e9666aae7464dbd76a3ecf"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/protocol-race-review-after.json",
+      "bytes": 1162,
+      "sha256": "312547ec72eab7ca231278360e56ec205cd43df1102a954d2320c40b8b3a73f8"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/protocol-race-review-before.json",
+      "bytes": 1162,
+      "sha256": "c5cbf240efd8ddff190a204d48491198965b841666631bf3e0e91d1b36f682c6"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/workspace-budget-review.json",
+      "bytes": 1170,
+      "sha256": "ce9533ed9f643c14a79a7130758e80825a1f79ef785b0ba398d9fd5498bdd438"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/integration/workspace-budget-review.tap.gz",
+      "bytes": 220,
+      "sha256": "922f15771db37c9648e94189e4e8353a297b6b43b5416a8b4ce7aaf2e9e68e05"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/lifecycle/README.md",
+      "bytes": 12965,
+      "sha256": "c318faf90381b40bf565c845486990d025c0cb6d3986558db7261f029c68f53a"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/lifecycle/after.zip",
+      "bytes": 23770,
+      "sha256": "535c93b6185cef29bd36ca9b33cd2a26e6f60b36d902a678ba21fedd374b2f6d"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/lifecycle/before.zip",
+      "bytes": 10500,
+      "sha256": "db52e008a6faab4c2c9d5b51edebed304db75a5aab7337bce2c6ac8090da204e"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/lifecycle/evidence-manifest.json",
+      "bytes": 7150,
+      "sha256": "f7aeaeab2e2d5f0cffbd655500d982bc52648084c342c9357da2e870662b153e"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/ARCHIVE_INDEX.json",
+      "bytes": 785,
+      "sha256": "2babd25026b6e35f3240862206de2dd06ffab5198beaf9f0a8f4a1310defce3a"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/README.md",
+      "bytes": 1383,
+      "sha256": "4bf103be67ac04b4c1fb781dd0053e48e925b229e72bf84bed1bc07fd7005527"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+      "bytes": 40538,
+      "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000002.json.gz",
+      "bytes": 741,
+      "sha256": "636f0b488d43f449a13fd63be00e73db5155b1c191afe38ee3a0c2a5d14ce174"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/consumer-receipt.json",
+      "bytes": 10580,
+      "sha256": "4b17378ffffce82e4a64141fb6719172b9826c0f5a86af22d721a2eb0116decd"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+      "bytes": 9018,
+      "sha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json",
+      "bytes": 12031,
+      "sha256": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/replay.cjs",
+      "bytes": 2491,
+      "sha256": "b258cf2ed681688026cd95fc1f2ff2fd00f58f2930a81e5b4b27d3d820f3120f"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/push-interop/README.md",
+      "bytes": 10590,
+      "sha256": "f4ca323c8e97cdb1ca92a3c71376f77c29b7eb9aa90a1897509d685287162515"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/push-interop/missing-dependency-env.tap",
+      "bytes": 1789,
+      "sha256": "2bea584a881e206db1aa8fe60c51bb81dfcf03d7db09c875bdd9f07c7896726f"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/push-interop/results.json",
+      "bytes": 21663,
+      "sha256": "83aff81ac36bf459ba65aefd83b596f5142e216c4435e7a50c66c64d929bf556"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/push-interop/verification.tap",
+      "bytes": 21807,
+      "sha256": "5029518566c37860d91d086e0183d001ba4ce854728a442d0f95894eb27e6aff"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/push-interop/verify.cjs",
+      "bytes": 16393,
+      "sha256": "c21ce6e798fdad26ac05dd8b08d3a83dedfceb87dda7998d25dbe3f6004d6350"
+    }
+  ]
+}

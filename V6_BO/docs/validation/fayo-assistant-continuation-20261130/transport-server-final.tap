@@ -1,0 +1,676 @@
+TAP version 13
+# Subtest: production YYYYMMDD market session is normalized before reaching the core, preserving original continuous and primary gates
+ok 1 - production YYYYMMDD market session is normalized before reaching the core, preserving original continuous and primary gates
+  ---
+  duration_ms: 28.621466
+  type: 'test'
+  ...
+# Subtest: production observer delegates history to the single bounded background collector
+ok 2 - production observer delegates history to the single bounded background collector
+  ---
+  duration_ms: 10.625215
+  type: 'test'
+  ...
+# Subtest: real server readContext shares its post-await clock with original quote evidence, entry/exit checks and the real observer
+ok 3 - real server readContext shares its post-await clock with original quote evidence, entry/exit checks and the real observer
+  ---
+  duration_ms: 44.939454
+  type: 'test'
+  ...
+# Subtest: production exit receipts retain paused-account and original limit-down exclusions instead of certifying a window
+ok 4 - production exit receipts retain paused-account and original limit-down exclusions instead of certifying a window
+  ---
+  duration_ms: 19.368117
+  type: 'test'
+  ...
+# Subtest: production readContext prechecks only today or the historical plan bound to a currently held original purchase lot
+ok 5 - production readContext prechecks only today or the historical plan bound to a currently held original purchase lot
+  ---
+  duration_ms: 26.851218
+  type: 'test'
+  ...
+# Subtest: queued production alerts recheck enablement, original quote age, session, date and primary status before delivery
+ok 6 - queued production alerts recheck enablement, original quote age, session, date and primary status before delivery
+  ---
+  duration_ms: 153.863163
+  type: 'test'
+  ...
+# Subtest: production holding-risk classification requires a committed stop or target tied to the actual authoritative entry
+ok 7 - production holding-risk classification requires a committed stop or target tied to the actual authoritative entry
+  ---
+  duration_ms: 148.148182
+  type: 'test'
+  ...
+# Subtest: actual factory binds private research, delegates history and keeps notifications on original primary private channel
+ok 8 - actual factory binds private research, delegates history and keeps notifications on original primary private channel
+  ---
+  duration_ms: 33.574087
+  type: 'test'
+  ...
+# Subtest: production conditional queue delegates every notification to the common plan observer
+ok 9 - production conditional queue delegates every notification to the common plan observer
+  ---
+  duration_ms: 1.283346
+  type: 'test'
+  ...
+# Subtest: real factory hook survives actual pushAll composition and reaches the private queue with live validity and truthful receipt evidence
+ok 10 - real factory hook survives actual pushAll composition and reaches the private queue with live validity and truthful receipt evidence
+  ---
+  duration_ms: 123.204596
+  type: 'test'
+  ...
+# Subtest: actual pushAll preserves original news rejection before the caller hook, both at enqueue and queue retry
+ok 11 - actual pushAll preserves original news rejection before the caller hook, both at enqueue and queue retry
+  ---
+  duration_ms: 4.194146
+  type: 'test'
+  ...
+# Subtest: private plan alert binds the actual queued receipt to the immutable observation and account period
+ok 12 - private plan alert binds the actual queued receipt to the immutable observation and account period
+  ---
+  duration_ms: 28.141454
+  type: 'test'
+  ...
+# Subtest: same decision travels from persisted trigger and private receipt to read-only price review and original paper execution veto
+ok 13 - same decision travels from persisted trigger and private receipt to read-only price review and original paper execution veto
+  ---
+  duration_ms: 49.135927
+  type: 'test'
+  ...
+# Subtest: private plan review drops the historical payload upon revocation and limits concurrent reads
+ok 14 - private plan review drops the historical payload upon revocation and limits concurrent reads
+  ---
+  duration_ms: 27.727168
+  type: 'test'
+  ...
+# Subtest: current read declines conflicting simultaneous prices and declines a different plan for the same stock
+ok 15 - current read declines conflicting simultaneous prices and declines a different plan for the same stock
+  ---
+  duration_ms: 30.299523
+  type: 'test'
+  ...
+# Subtest: private/public webhook environment overrides are wired
+ok 16 - private/public webhook environment overrides are wired
+  ---
+  duration_ms: 3.289287
+  type: 'test'
+  ...
+# Subtest: OTP never uses public fallback
+ok 17 - OTP never uses public fallback
+  ---
+  duration_ms: 7.855947
+  type: 'test'
+  ...
+# Subtest: actual private, OTP and direct probe use one scheduler with one 1200ms slot per request
+ok 18 - actual private, OTP and direct probe use one scheduler with one 1200ms slot per request
+  ---
+  duration_ms: 42.190396
+  type: 'test'
+  ...
+# Subtest: actual queued public messages use the shared scheduler and wait exactly one interval
+ok 19 - actual queued public messages use the shared scheduler and wait exactly one interval
+  ---
+  duration_ms: 9.059669
+  type: 'test'
+  ...
+# Subtest: actual private waiting job refuses changed channel or replica before the raw request
+ok 20 - actual private waiting job refuses changed channel or replica before the raw request
+  ---
+  duration_ms: 30.139855
+  type: 'test'
+  ...
+# Subtest: actual public guard cannot redirect an old slot by changing channel inside beforeSend
+ok 21 - actual public guard cannot redirect an old slot by changing channel inside beforeSend
+  ---
+  duration_ms: 7.574515
+  type: 'test'
+  ...
+# Subtest: actual OTP lane rechecks expiry, challenge, role epoch and channel while waiting for shared capacity
+ok 22 - actual OTP lane rechecks expiry, challenge, role epoch and channel while waiting for shared capacity
+  ---
+  duration_ms: 46.006957
+  type: 'test'
+  ...
+# Subtest: actual direct probe rejects changed persisted revision, role epoch, replica and unavailable store while waiting
+ok 23 - actual direct probe rejects changed persisted revision, role epoch, replica and unavailable store while waiting
+  ---
+  duration_ms: 26.835253
+  type: 'test'
+  ...
+# Subtest: actual direct probe rechecks its request guard after waiting and accepts only synchronous true
+ok 24 - actual direct probe rechecks its request guard after waiting and accepts only synchronous true
+  ---
+  duration_ms: 29.794189
+  type: 'test'
+  ...
+# Subtest: actual direct probe repeats authority review after the request guard mutates the role epoch
+ok 25 - actual direct probe repeats authority review after the request guard mutates the role epoch
+  ---
+  duration_ms: 5.931053
+  type: 'test'
+  ...
+# Subtest: actual direct guarded probe still sends an authorized unchanged request through the raw signature path
+ok 26 - actual direct guarded probe still sends an authorized unchanged request through the raw signature path
+  ---
+  duration_ms: 5.964939
+  type: 'test'
+  ...
+# Subtest: actual raw private request that throws after starting preserves the unknown outcome
+ok 27 - actual raw private request that throws after starting preserves the unknown outcome
+  ---
+  duration_ms: 9.565699
+  type: 'test'
+  ...
+# Subtest: actual pending public message must not send after its primary authority is revoked
+ok 28 - actual pending public message must not send after its primary authority is revoked
+  ---
+  duration_ms: 7.363852
+  type: 'test'
+  ...
+# Subtest: actual public queue rejects an old authority generation after return to primary
+ok 29 - actual public queue rejects an old authority generation after return to primary
+  ---
+  duration_ms: 6.75789
+  type: 'test'
+  ...
+# Subtest: actual private queue rejects an old authority generation after return to primary
+ok 30 - actual private queue rejects an old authority generation after return to primary
+  ---
+  duration_ms: 6.039094
+  type: 'test'
+  ...
+# Subtest: signed private probe follows the official empty-message HMAC protocol
+ok 31 - signed private probe follows the official empty-message HMAC protocol
+  ---
+  duration_ms: 17.050805
+  type: 'test'
+  ...
+# Subtest: public sender uses runtime webhook and secret ahead of stored configuration
+ok 32 - public sender uses runtime webhook and secret ahead of stored configuration
+  ---
+  duration_ms: 6.032122
+  type: 'test'
+  ...
+# Subtest: unsigned robots stay compatible and legacy configured secrets still work
+ok 33 - unsigned robots stay compatible and legacy configured secrets still work
+  ---
+  duration_ms: 4.285216
+  type: 'test'
+  ...
+# Subtest: ordinary default-private selection push consumes runtime secret without public or email delivery
+ok 34 - ordinary default-private selection push consumes runtime secret without public or email delivery
+  ---
+  duration_ms: 11.269237
+  type: 'test'
+  ...
+# Subtest: probing a replacement bot never silently reuses the current bot signing key
+ok 35 - probing a replacement bot never silently reuses the current bot signing key
+  ---
+  duration_ms: 4.098429
+  type: 'test'
+  ...
+# Subtest: diagnostics judge the actual private route, independent of public/email setup
+ok 36 - diagnostics judge the actual private route, independent of public/email setup
+  ---
+  duration_ms: 2.734513
+  type: 'test'
+  ...
+# Subtest: uninitialized empty news is unknown, while an actual complete empty poll is an available no-hit
+ok 37 - uninitialized empty news is unknown, while an actual complete empty poll is an available no-hit
+  ---
+  duration_ms: 19.163547
+  type: 'test'
+  ...
+# Subtest: a failed source column cannot be relabeled a complete empty or complete positive result
+ok 38 - a failed source column cannot be relabeled a complete empty or complete positive result
+  ---
+  duration_ms: 49.564429
+  type: 'test'
+  ...
+# Subtest: the exact current negative security blocks while an unrelated security remains available
+ok 39 - the exact current negative security blocks while an unrelated security remains available
+  ---
+  duration_ms: 8.820147
+  type: 'test'
+  ...
+# Subtest: current positive support never cancels a separate current negative event
+ok 40 - current positive support never cancels a separate current negative event
+  ---
+  duration_ms: 10.454404
+  type: 'test'
+  ...
+# Subtest: explicit sector association blocks indirectly affected recommendations without generalizing to other sectors
+ok 41 - explicit sector association blocks indirectly affected recommendations without generalizing to other sectors
+  ---
+  duration_ms: 8.572816
+  type: 'test'
+  ...
+# Subtest: a successful refreshed revision from positive to negative is used by the final gate
+ok 42 - a successful refreshed revision from positive to negative is used by the final gate
+  ---
+  duration_ms: 13.203883
+  type: 'test'
+  ...
+# Subtest: a real journal-only negative revision blocks without waiting for another source refresh
+ok 43 - a real journal-only negative revision blocks without waiting for another source refresh
+  ---
+  duration_ms: 13.102781
+  type: 'test'
+  ...
+# Subtest: journal retraction invalidates the old negative projection without another source refresh
+ok 44 - journal retraction invalidates the old negative projection without another source refresh
+  ---
+  duration_ms: 15.182228
+  type: 'test'
+  ...
+# Subtest: an invalid private journal keeps current recommendations unknown: content
+ok 45 - an invalid private journal keeps current recommendations unknown: content
+  ---
+  duration_ms: 10.246031
+  type: 'test'
+  ...
+# Subtest: an invalid private journal keeps current recommendations unknown: permissions
+ok 46 - an invalid private journal keeps current recommendations unknown: permissions
+  ---
+  duration_ms: 7.834086
+  type: 'test'
+  ...
+# Subtest: a negative event with unknown publication time cannot be used as a passed risk check
+ok 47 - a negative event with unknown publication time cannot be used as a passed risk check
+  ---
+  duration_ms: 8.076944
+  type: 'test'
+  ...
+# Subtest: expired or future coverage clocks cannot authorize recommendations
+ok 48 - expired or future coverage clocks cannot authorize recommendations
+  ---
+  duration_ms: 4.729113
+  type: 'test'
+  ...
+# Subtest: a rejected provider event cannot make a partial intake appear available
+ok 49 - a rejected provider event cannot make a partial intake appear available
+  ---
+  duration_ms: 6.006135
+  type: 'test'
+  ...
+# Subtest: actual pushAll rejects the previously reproducible valid-quote negative-news leak and releases reservations
+ok 50 - actual pushAll rejects the previously reproducible valid-quote negative-news leak and releases reservations
+  ---
+  duration_ms: 27.876513
+  type: 'test'
+  ...
+# Subtest: high model value and caller overrides do not bypass current negative news: {"force":true}
+ok 51 - high model value and caller overrides do not bypass current negative news: {"force":true}
+  ---
+  duration_ms: 8.993702
+  type: 'test'
+  ...
+# Subtest: high model value and caller overrides do not bypass current negative news: {"manual":true}
+ok 52 - high model value and caller overrides do not bypass current negative news: {"manual":true}
+  ---
+  duration_ms: 9.521937
+  type: 'test'
+  ...
+# Subtest: high model value and caller overrides do not bypass current negative news: {"force":true,"manual":true}
+ok 53 - high model value and caller overrides do not bypass current negative news: {"force":true,"manual":true}
+  ---
+  duration_ms: 8.541176
+  type: 'test'
+  ...
+# Subtest: a mixed recommendation batch is held as one batch when one structured row is affected
+ok 54 - a mixed recommendation batch is held as one batch when one structured row is affected
+  ---
+  duration_ms: 10.674034
+  type: 'test'
+  ...
+# Subtest: the central reservation gate rejects current news before modifying stock or daily quotas
+ok 55 - the central reservation gate rejects current news before modifying stock or daily quotas
+  ---
+  duration_ms: 11.276153
+  type: 'test'
+  ...
+# Subtest: an actual queued public recommendation rechecks news at dispatch and drops a newly negative row
+ok 56 - an actual queued public recommendation rechecks news at dispatch and drops a newly negative row
+  ---
+  duration_ms: 13.044505
+  type: 'test'
+  ...
+# Subtest: the actual queue rechecks the same news guard before a rate-limit retry
+ok 57 - the actual queue rechecks the same news guard before a rate-limit retry
+  ---
+  duration_ms: 9.856304
+  type: 'test'
+  ...
+# Subtest: risk warnings, holding sells and news broadcasts retain their non-recommendation purpose even with unknown news
+ok 58 - risk warnings, holding sells and news broadcasts retain their non-recommendation purpose even with unknown news
+  ---
+  duration_ms: 7.634274
+  type: 'test'
+  ...
+# Subtest: risk association uses structured security rows rather than incidental money numbers in message text
+ok 59 - risk association uses structured security rows rather than incidental money numbers in message text
+  ---
+  duration_ms: 6.985183
+  type: 'test'
+  ...
+# Subtest: explicit historical resend cannot preserve current-buy language as a news-gate override
+ok 60 - explicit historical resend cannot preserve current-buy language as a news-gate override
+  ---
+  duration_ms: 6.737471
+  type: 'test'
+  ...
+# Subtest: a negative term after the display summary boundary is classified and still blocks
+ok 61 - a negative term after the display summary boundary is classified and still blocks
+  ---
+  duration_ms: 5.991757
+  type: 'test'
+  ...
+# Subtest: a sector association after the display summary boundary is not lost by the risk gate
+ok 62 - a sector association after the display summary boundary is not lost by the risk gate
+  ---
+  duration_ms: 5.784807
+  type: 'test'
+  ...
+# Subtest: a news-only dated stock observation still checks current risk without inventing an intraday quotation
+ok 63 - a news-only dated stock observation still checks current risk without inventing an intraday quotation
+  ---
+  duration_ms: 7.085506
+  type: 'test'
+  ...
+# Subtest: news-only recommendation rows are immutable and missing rows cannot authorize a send
+ok 64 - news-only recommendation rows are immutable and missing rows cannot authorize a send
+  ---
+  duration_ms: 5.976798
+  type: 'test'
+  ...
+# Subtest: a local dispatch refusal is never retried merely because its explanation contains a rate-limit number
+ok 65 - a local dispatch refusal is never retried merely because its explanation contains a rate-limit number
+  ---
+  duration_ms: 0.613055
+  type: 'test'
+  ...
+# Subtest: a later queued-news veto does not release reservations for a batch already delivered by email
+ok 66 - a later queued-news veto does not release reservations for a batch already delivered by email
+  ---
+  duration_ms: 8.976825
+  type: 'test'
+  ...
+# Subtest: a named bank company adverse event is not generalized to every bank stock
+ok 67 - a named bank company adverse event is not generalized to every bank stock
+  ---
+  duration_ms: 5.718146
+  type: 'test'
+  ...
+# Subtest: an electrical-equipment sector warning is not generalized to the shorter electricity industry
+ok 68 - an electrical-equipment sector warning is not generalized to the shorter electricity industry
+  ---
+  duration_ms: 7.678081
+  type: 'test'
+  ...
+# Subtest: queued immutable news identity stays attached to its original message after options replacement: 000001
+ok 69 - queued immutable news identity stays attached to its original message after options replacement: 000001
+  ---
+  duration_ms: 8.08158
+  type: 'test'
+  ...
+# Subtest: queued immutable news identity stays attached to its original message after options replacement: 600000
+ok 70 - queued immutable news identity stays attached to its original message after options replacement: 600000
+  ---
+  duration_ms: 31.543589
+  type: 'test'
+  ...
+# Subtest: actual next-plan metadata carries picked and relay securities into the news-only final boundary
+ok 71 - actual next-plan metadata carries picked and relay securities into the news-only final boundary
+  ---
+  duration_ms: 8.56139
+  type: 'test'
+  ...
+# Subtest: positive keywords with a missing original publication time remain unknown and cannot authorize a high-score push
+ok 72 - positive keywords with a missing original publication time remain unknown and cannot authorize a high-score push
+  ---
+  duration_ms: 9.313547
+  type: 'test'
+  ...
+# Subtest: the status view exposes bounded source coverage rather than a passed investment decision and becomes unknown when stale or damaged
+ok 73 - the status view exposes bounded source coverage rather than a passed investment decision and becomes unknown when stale or damaged
+  ---
+  duration_ms: 7.75083
+  type: 'test'
+  ...
+# Subtest: a news-held attempt does not reuse an earlier successful delivery status
+ok 74 - a news-held attempt does not reuse an earlier successful delivery status
+  ---
+  duration_ms: 8.000391
+  type: 'test'
+  ...
+# Subtest: the actual private queue rechecks current news immediately before sending: negative
+ok 75 - the actual private queue rechecks current news immediately before sending: negative
+  ---
+  duration_ms: 9.302964
+  type: 'test'
+  ...
+# Subtest: the actual private queue rechecks current news immediately before sending: unknown
+ok 76 - the actual private queue rechecks current news immediately before sending: unknown
+  ---
+  duration_ms: 5.930036
+  type: 'test'
+  ...
+# Subtest: the private dispatch checks the captured stock identity after callers replace recommendation arrays
+ok 77 - the private dispatch checks the captured stock identity after callers replace recommendation arrays
+  ---
+  duration_ms: 12.91727
+  type: 'test'
+  ...
+# Subtest: the merged private queue preserves the current recommendation quote expiry check
+ok 78 - the merged private queue preserves the current recommendation quote expiry check
+  ---
+  duration_ms: 6.597154
+  type: 'test'
+  ...
+# Subtest: private bot accepts OTP without public delivery, and only reports accepted
+ok 79 - private bot accepts OTP without public delivery, and only reports accepted
+  ---
+  duration_ms: 12.026889
+  type: 'test'
+  ...
+# Subtest: rejected private delivery reports failed without public fallback
+ok 80 - rejected private delivery reports failed without public fallback
+  ---
+  duration_ms: 4.336753
+  type: 'test'
+  ...
+# Subtest: network error is unknown, never silently requeued to public bot
+ok 81 - network error is unknown, never silently requeued to public bot
+  ---
+  duration_ms: 3.586676
+  type: 'test'
+  ...
+# Subtest: unavailable and replica paths do not send a private or public request
+ok 82 - unavailable and replica paths do not send a private or public request
+  ---
+  duration_ms: 3.229907
+  type: 'test'
+  ...
+# Subtest: forgot flow marks pending before dispatch and preserves synchronous rejection
+ok 83 - forgot flow marks pending before dispatch and preserves synchronous rejection
+  ---
+  duration_ms: 2.40248
+  type: 'test'
+  ...
+# Subtest: an ambiguous gateway receipt remains unknown
+ok 84 - an ambiguous gateway receipt remains unknown
+  ---
+  duration_ms: 5.102381
+  type: 'test'
+  ...
+# Subtest: actual final sender rechecks same original row, and a fresh approved recommendation still sends
+ok 85 - actual final sender rechecks same original row, and a fresh approved recommendation still sends
+  ---
+  duration_ms: 68.466338
+  type: 'test'
+  ...
+# Subtest: actual 60000ms batch keeps the trigger observation without stale current-price recommendations
+ok 86 - actual 60000ms batch keeps the trigger observation without stale current-price recommendations
+  ---
+  duration_ms: 9.355226
+  type: 'test'
+  ...
+# Subtest: actual 180000ms batch keeps the trigger observation without stale current-price recommendations
+ok 87 - actual 180000ms batch keeps the trigger observation without stale current-price recommendations
+  ---
+  duration_ms: 9.667298
+  type: 'test'
+  ...
+# Subtest: buffered text sections carry immutable original rows through the same actual flush
+ok 88 - buffered text sections carry immutable original rows through the same actual flush
+  ---
+  duration_ms: 7.738691
+  type: 'test'
+  ...
+# Subtest: an originally missing or prohibited row never becomes an approved historical trigger, including force send
+ok 89 - an originally missing or prohibited row never becomes an approved historical trigger, including force send
+  ---
+  duration_ms: 25.355087
+  type: 'test'
+  ...
+# Subtest: manual resend is an explicit historical observation even when its original row remains fresh
+ok 90 - manual resend is an explicit historical observation even when its original row remains fresh
+  ---
+  duration_ms: 6.474614
+  type: 'test'
+  ...
+# Subtest: missing private channel returns message quota so another approved recommendation can send
+ok 91 - missing private channel returns message quota so another approved recommendation can send
+  ---
+  duration_ms: 5.91176
+  type: 'test'
+  ...
+# Subtest: quiet hours returns message quota so another approved recommendation can send
+ok 92 - quiet hours returns message quota so another approved recommendation can send
+  ---
+  duration_ms: 6.76449
+  type: 'test'
+  ...
+# Subtest: definitive refusal returns message quota so another approved recommendation can send
+ok 93 - definitive refusal returns message quota so another approved recommendation can send
+  ---
+  duration_ms: 10.471151
+  type: 'test'
+  ...
+# Subtest: an unknown private receipt retains the quota and cannot trigger an automatic duplicate
+ok 94 - an unknown private receipt retains the quota and cannot trigger an automatic duplicate
+  ---
+  duration_ms: 4.786538
+  type: 'test'
+  ...
+# Subtest: a late refusal leaves the next day quota intact
+ok 95 - a late refusal leaves the next day quota intact
+  ---
+  duration_ms: 4.948165
+  type: 'test'
+  ...
+# Subtest: private queue rechecks a newer native price while the frozen signal is still fresh
+ok 96 - private queue rechecks a newer native price while the frozen signal is still fresh
+  ---
+  duration_ms: 6.937633
+  type: 'test'
+  ...
+# Subtest: only a qualified changed quote can supersede current wording, never the original decision
+ok 97 - only a qualified changed quote can supersede current wording, never the original decision
+  ---
+  duration_ms: 4.202815
+  type: 'test'
+  ...
+# Subtest: explicit public transport rechecks the frozen text on retry and before email dispatch
+ok 98 - explicit public transport rechecks the frozen text on retry and before email dispatch
+  ---
+  duration_ms: 5.651256
+  type: 'test'
+  ...
+# Subtest: bazi missing funds never become zero or get replaced by a favorable fallback
+ok 99 - bazi missing funds never become zero or get replaced by a favorable fallback
+  ---
+  duration_ms: 6.254585
+  type: 'test'
+  ...
+# Subtest: partial history uses an observed fallback but cannot claim continuous inflow
+ok 100 - partial history uses an observed fallback but cannot claim continuous inflow
+  ---
+  duration_ms: 0.288876
+  type: 'test'
+  ...
+# Subtest: bazi coverage and critical missing data prevent intervention advice without removing observation
+ok 101 - bazi coverage and critical missing data prevent intervention advice without removing observation
+  ---
+  duration_ms: 3.57011
+  type: 'test'
+  ...
+# Subtest: missing candidate evidence survives buffering and blocks fresh-quote recommendation
+ok 102 - missing candidate evidence survives buffering and blocks fresh-quote recommendation
+  ---
+  duration_ms: 16.474773
+  type: 'test'
+  ...
+# Subtest: overflow retains urgent FIFO jobs and never logs private content
+ok 103 - overflow retains urgent FIFO jobs and never logs private content
+  ---
+  duration_ms: 4.115182
+  type: 'test'
+  ...
+# Subtest: full urgent queue explicitly rejects routine arrival without evicting risk messages
+ok 104 - full urgent queue explicitly rejects routine arrival without evicting risk messages
+  ---
+  duration_ms: 0.995089
+  type: 'test'
+  ...
+# Subtest: throwing completion or logger cannot strand subsequent messages
+ok 105 - throwing completion or logger cannot strand subsequent messages
+  ---
+  duration_ms: 0.649306
+  type: 'test'
+  ...
+# Subtest: watchdog and late callbacks settle once and never retry unknown delivery
+ok 106 - watchdog and late callbacks settle once and never retry unknown delivery
+  ---
+  duration_ms: 3.472598
+  type: 'test'
+  ...
+# Subtest: retry honors minimum gap and only retries actual rate-limit responses
+ok 107 - retry honors minimum gap and only retries actual rate-limit responses
+  ---
+  duration_ms: 1.296473
+  type: 'test'
+  ...
+# Subtest: Feishu receipt requires HTTP success and consistent numeric codes
+ok 108 - Feishu receipt requires HTTP success and consistent numeric codes
+  ---
+  duration_ms: 1.019699
+  type: 'test'
+  ...
+# Subtest: default private queue serializes actual probes and rechecks queued evidence and channel changes
+ok 109 - default private queue serializes actual probes and rechecks queued evidence and channel changes
+  ---
+  duration_ms: 6.658662
+  type: 'test'
+  ...
+# Subtest: unknown receipt preserves the existing send-result-unknown contract
+ok 110 - unknown receipt preserves the existing send-result-unknown contract
+  ---
+  duration_ms: 1.174034
+  type: 'test'
+  ...
+# Subtest: essential flag cannot bypass replica exclusion and historical observation keeps its purpose
+ok 111 - essential flag cannot bypass replica exclusion and historical observation keeps its purpose
+  ---
+  duration_ms: 16.307491
+  type: 'test'
+  ...
+1..111
+# tests 111
+# suites 0
+# pass 111
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 962.118347

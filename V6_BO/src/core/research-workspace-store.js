@@ -49,6 +49,23 @@ function readEvents(root,{asOf=Date.now()}={}){
   previous=e;if(e.recordedAt<=asOf&&(!Number.isSafeInteger(e.data?.asOf)||e.data.asOf<=asOf))out.push(e);
  }return out;
 }
+function confirmEventFile(file,event){
+ const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
+ try{
+  const st=fs.fstatSync(fd);
+  if(!st.isFile()||st.mode&0o077||st.size<=0||st.size>MAX_EVENT)throw Error('研究保存文件权限或容量无效');
+  let stored;try{stored=JSON.parse(fs.readFileSync(fd,'utf8'));}catch(e){if(e instanceof SyntaxError)throw Error('研究保存读回无效');throw e;}
+  if(encode(stored)!==encode(event))throw Error('研究保存读回不一致');
+  fs.fsyncSync(fd);
+ }finally{fs.closeSync(fd);}
+}
+function confirmCommit(dir,event){
+ // A previous attempt may have published the inode but failed its directory
+ // sync. Exact replays must confirm that commit, not merely find its request ID.
+ const file=path.join(dir,String(event.sequence).padStart(6,'0')+'.json');
+ confirmEventFile(file,event);
+ const fd=fs.openSync(dir,'r');try{fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+}
 function appendEvent(root,kind,data,{requestId,expectedRevision,now=Date.now(),beforeCommit,beforeCommitLocked}={}){
  if(!EVENT_KINDS.includes(kind)||!Number.isSafeInteger(now)||now<=0||now>Date.now())throw Error('研究记录类型或时点无效');
  if(typeof requestId!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(requestId))throw Error('需要有效的研究请求ID');
@@ -64,7 +81,7 @@ function appendEvent(root,kind,data,{requestId,expectedRevision,now=Date.now(),b
  const dir=privateRoot(root,true);
  return withAccountLock(path.join(dir,'workspace'),()=>{
   const events=readEvents(dir),old=events.find(e=>e.requestId===requestId);
-  if(old){if(old.inputHash!==inputHash)throw Error('同请求ID内容冲突');authorized({events,now,reused:true,existing:old});return {...old,reused:true};}
+  if(old){if(old.inputHash!==inputHash)throw Error('同请求ID内容冲突');authorized({events,now,reused:true,existing:old});confirmCommit(dir,old);return {...old,reused:true};}
   const revision=events.filter(e=>e.kind===kind&&(kind!=='preset'||e.data.name===clean.name)).length;
   if(expectedRevision!==undefined&&expectedRevision!==revision)throw Error('研究设置版本冲突，请重新读取');
   if(events.length>=MAX_EVENTS)throw Error('研究档案达到容量，请归档后继续');
@@ -80,10 +97,16 @@ function appendEvent(root,kind,data,{requestId,expectedRevision,now=Date.now(),b
   authorized(context);
   const temp=path.join(dir,'.stage-'+crypto.randomBytes(12).toString('hex')),target=path.join(dir,String(event.sequence).padStart(6,'0')+'.json');let fd;
   try{fd=fs.openSync(temp,'wx',0o600);fs.writeFileSync(fd,raw);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;
+   confirmEventFile(temp,event);
    // Recheck after disk I/O, immediately before publishing the immutable event.
    authorized(context);fs.linkSync(temp,target);
-   const d=fs.openSync(dir,'r');try{fs.fsyncSync(d);}finally{fs.closeSync(d);}
-  }finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(temp);}catch(e){if(e.code!=='ENOENT')throw e;}}
+   confirmCommit(dir,event);
+  }finally{
+   if(fd!==undefined)fs.closeSync(fd);
+   // A leftover private stage is already excluded by the original reader.
+   // Cleanup cannot turn a confirmed commit into failure or hide its real error.
+   try{fs.unlinkSync(temp);}catch(e){if(e.code!=='ENOENT')console.warn('[研究保存] 暂存文件清理失败，请在私有目录核验');}
+  }
   return {...event,reused:false};
  });
 }

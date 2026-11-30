@@ -1,0 +1,19 @@
+{
+  "base": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+  "scope": "isolated original access loader; no production state read",
+  "sourceSha256": "0e091624eac44e6029e6bc573ab7427ec5012dd0f96787fde0f9f46d6e58e848",
+  "rows": [
+    {
+      "case": "legacy-without-identity",
+      "expected": "legacy-unknown",
+      "actual": "legacy-unknown",
+      "unchangedBytes": true
+    },
+    {
+      "case": "malformed-established-identity",
+      "expected": "reject",
+      "actual": "accepted-unvalidated-identity",
+      "unchangedBytes": true
+    }
+  ]
+}

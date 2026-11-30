@@ -32,18 +32,28 @@ function createDabankeReview({directory,canPersist=()=>true,clock=Date.now,reque
     if(days.size>=10&&!days.has(key))days.delete(days.keys().next().value);
     days.set(key,report);
   }
-  function peek(day,mode='收盘'){
+  function originalRecord(day,mode='收盘'){
     if(!dayOk(day))return null;
-    const cached=days.get(day+'/'+mode);
-    if(cached)return cached;
+    // Intraday events intentionally exist only in the original collector's
+    // memory. Closing evidence must still be readable from its original file;
+    // a warm display cache cannot conceal a removed or replaced archive.
+    if(mode==='盘中')return days.get(day+'/'+mode)||null;
     if(mode!=='收盘'||!directory)return null;
     try{
       const file=path.join(directory,day+'.json'),info=fs.lstatSync(file);
       if(!info.isFile()||info.size>2*1024*1024)return null;
       const r=JSON.parse(fs.readFileSync(file,'utf8'));
       if(r.version!==1||r.day!==day||r.mode!==mode||!Number.isSafeInteger(r.knownAt)||r.knownAt>clock()||!r.revision)return null;
-      remember(r);return r;
+      return r;
     }catch{return null;}
+  }
+  function peek(day,mode='收盘'){
+    if(!dayOk(day))return null;
+    const cached=days.get(day+'/'+mode);
+    if(cached)return cached;
+    const report=originalRecord(day,mode);
+    if(report)remember(report);
+    return report;
   }
   function persist(report){
     if(!directory||!canPersist()||report.mode!=='收盘')return;
@@ -107,6 +117,6 @@ function createDabankeReview({directory,canPersist=()=>true,clock=Date.now,reque
     if(!summaries.has(r))summaries.set(r,{day,mode:r.mode,knownAt:r.knownAt,revision:r.revision,market:r.index?.market,ecology:r.index?.ecology,facts:stockFacts(r,clock())});
     return summaries.get(r);
   }
-  return {peek,refresh,summary};
+  return {peek,originalRecord,refresh,summary};
 }
 module.exports={createDabankeReview,stockFacts};

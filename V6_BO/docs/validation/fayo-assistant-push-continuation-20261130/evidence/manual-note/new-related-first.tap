@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: native manual-note HTTP preserves permission, pause and private accepted-versus-receiver boundaries
+ok 1 - native manual-note HTTP preserves permission, pause and private accepted-versus-receiver boundaries
+  ---
+  duration_ms: 2188.190299
+  type: 'test'
+  ...
+# Subtest: manual note async, throwing and malformed authority inputs cannot permit an attempt
+ok 2 - manual note async, throwing and malformed authority inputs cannot permit an attempt
+  ---
+  duration_ms: 5.974312
+  type: 'test'
+  ...
+# Subtest: observed request revocation remains denied after restoration instead of reviving the queued note
+ok 3 - observed request revocation remains denied after restoration instead of reviving the queued note
+  ---
+  duration_ms: 2.988568
+  type: 'test'
+  ...
+# Subtest: callback-side revocation during the final authority read is checked before admitting the native attempt
+ok 4 - callback-side revocation during the final authority read is checked before admitting the native attempt
+  ---
+  duration_ms: 0.98141
+  type: 'test'
+  ...
+# Subtest: contradictory and unverifiable receipt claims remain unknown and terminal unknown never becomes success
+ok 5 - contradictory and unverifiable receipt claims remain unknown and terminal unknown never becomes success
+  ---
+  duration_ms: 2.844294
+  type: 'test'
+  ...
+# Subtest: an explicit rejected admission cannot be rewritten by a later transport callback or duplicate caller
+ok 6 - an explicit rejected admission cannot be rewritten by a later transport callback or duplicate caller
+  ---
+  duration_ms: 0.916449
+  type: 'test'
+  ...
+# Subtest: manual note reports queued and the effective private route, never gateway or device acceptance
+ok 7 - manual note reports queued and the effective private route, never gateway or device acceptance
+  ---
+  duration_ms: 53.537259
+  type: 'test'
+  ...
+# Subtest: manual note preserves viewer denial, empty body and original size bounds
+ok 8 - manual note preserves viewer denial, empty body and original size bounds
+  ---
+  duration_ms: 15.565356
+  type: 'test'
+  ...
+# Subtest: saved overall pause blocks manual notes while explicit manual content is never guessed into a category
+ok 9 - saved overall pause blocks manual notes while explicit manual content is never guessed into a category
+  ---
+  duration_ms: 27.657919
+  type: 'test'
+  ...
+# Subtest: quiet hours and missing channel return blocked instead of a false successful submission
+ok 10 - quiet hours and missing channel return blocked instead of a false successful submission
+  ---
+  duration_ms: 42.767064
+  type: 'test'
+  ...
+# Subtest: native private queue rechecks the actual editor session after natural expiry or logout
+ok 11 - native private queue rechecks the actual editor session after natural expiry or logout
+  ---
+  duration_ms: 27.076734
+  type: 'test'
+  ...
+# Subtest: queued notes retain original configuration, route, role generation and overall pause checks
+ok 12 - queued notes retain original configuration, route, role generation and overall pause checks
+  ---
+  duration_ms: 108.375347
+  type: 'test'
+  ...
+# Subtest: manual note unknown transport stays unknown without automatic retry or public fallback
+ok 13 - manual note unknown transport stays unknown without automatic retry or public fallback
+  ---
+  duration_ms: 8.438926
+  type: 'test'
+  ...
+# Subtest: manual note definite rejection is recorded separately from unknown and accepted
+ok 14 - manual note definite rejection is recorded separately from unknown and accepted
+  ---
+  duration_ms: 5.480693
+  type: 'test'
+  ...
+# Subtest: manual note receipt metadata excludes editor credentials, channel secrets and user prose
+ok 15 - manual note receipt metadata excludes editor credentials, channel secrets and user prose
+  ---
+  duration_ms: 9.714772
+  type: 'test'
+  ...
+# Subtest: manual composer previews exact private content and displays a queued receipt without a delivery claim
+ok 16 - manual composer previews exact private content and displays a queued receipt without a delivery claim
+  ---
+  duration_ms: 1.949097
+  type: 'test'
+  ...
+# Subtest: manual composer keeps a definite blocked response visible instead of claiming a successful submission
+ok 17 - manual composer keeps a definite blocked response visible instead of claiming a successful submission
+  ---
+  duration_ms: 2.142526
+  type: 'test'
+  ...
+# Subtest: lost or ambiguous manual-note responses close the send confirmation with no automatic resend
+ok 18 - lost or ambiguous manual-note responses close the send confirmation with no automatic resend
+  ---
+  duration_ms: 0.762493
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3588.843193

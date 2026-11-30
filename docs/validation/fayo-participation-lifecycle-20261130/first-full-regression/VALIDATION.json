@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-30",
+  "timeZone": "Asia/Shanghai",
+  "branch": "work/fayo-position-lifecycle-20261130",
+  "parentSha": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+  "sourceIdentity": {
+    "sha256": "06a23bae6d75ef0c7087fd3203d037d87e1833ebd2c2f095bac2870ca6ba1668",
+    "files": 2977,
+    "scope": "code, configuration and tests; excludes documentation, archive, private data and dependencies"
+  },
+  "checks": [
+    {
+      "stage": "static",
+      "command": [
+        "npm",
+        "run",
+        "check"
+      ],
+      "startedAtUTC": "2026-11-30T14:26:26.379156+00:00",
+      "exitCode": 0,
+      "durationSeconds": 7.324,
+      "sourceBefore": "06a23bae6d75ef0c7087fd3203d037d87e1833ebd2c2f095bac2870ca6ba1668",
+      "sourceAfter": "06a23bae6d75ef0c7087fd3203d037d87e1833ebd2c2f095bac2870ca6ba1668",
+      "sourceUnchanged": true,
+      "counts": {},
+      "skipReasons": [],
+      "log": "static.log.gz",
+      "originalLogSha256": "279614f7cf85f753cd12e2057b6f7cb86c83b9f531d40636581dd6247bc01180"
+    },
+    {
+      "stage": "boot-normal",
+      "command": [
+        "node",
+        "tests/full-server-isolated-smoke.js"
+      ],
+      "startedAtUTC": "2026-11-30T14:26:33.818400+00:00",
+      "exitCode": 0,
+      "durationSeconds": 0.833,
+      "sourceBefore": "06a23bae6d75ef0c7087fd3203d037d87e1833ebd2c2f095bac2870ca6ba1668",
+      "sourceAfter": "06a23bae6d75ef0c7087fd3203d037d87e1833ebd2c2f095bac2870ca6ba1668",
+      "sourceUnchanged": true,
+      "counts": {},
+      "skipReasons": [],
+      "log": "boot-normal.log.gz",
+      "originalLogSha256": "34bdb20db658c23f0025fed165136ac2d975660f36a6593f292f4201f4660aa9"
+    },
+    {
+      "stage": "boot-offline",
+      "command": [
+        "node",
+        "tests/full-server-isolated-smoke.js",
+        "--offline-normal-boot"
+      ],
+      "startedAtUTC": "2026-11-30T14:26:34.763160+00:00",
+      "exitCode": 0,
+      "durationSeconds": 15.662,
+      "sourceBefore": "06a23bae6d75ef0c7087fd3203d037d87e1833ebd2c2f095bac2870ca6ba1668",
+      "sourceAfter": "06a23bae6d75ef0c7087fd3203d037d87e1833ebd2c2f095bac2870ca6ba1668",
+      "sourceUnchanged": true,
+      "counts": {},
+      "skipReasons": [],
+      "log": "boot-offline.log.gz",
+      "originalLogSha256": "8144c44df473ebdde3e3a1cb09145daf49d657ce372e055524dc8d5c375aa97d"
+    },
+    {
+      "stage": "full",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "startedAtUTC": "2026-11-30T14:26:50.572659+00:00",
+      "exitCode": 1,
+      "durationSeconds": 415.158,
+      "sourceBefore": "06a23bae6d75ef0c7087fd3203d037d87e1833ebd2c2f095bac2870ca6ba1668",
+      "sourceAfter": "06a23bae6d75ef0c7087fd3203d037d87e1833ebd2c2f095bac2870ca6ba1668",
+      "sourceUnchanged": true,
+      "counts": {
+        "tests": 10511,
+        "pass": 10502,
+        "fail": 5,
+        "cancelled": 0,
+        "skipped": 4,
+        "todo": 0
+      },
+      "skipReasons": [
+        "ok 4735 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+        "ok 6166 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+        "ok 6478 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+        "ok 6480 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+      ],
+      "log": "full.tap.gz",
+      "originalLogSha256": "1f405fb728b50176473ffa8c518cf0b1941d70b760d5f7087d00a69e46e8be0b"
+    }
+  ],
+  "productionDeployed": false,
+  "formalGatewayRequestMade": false,
+  "realDeviceReceiptVerified": false,
+  "strategyPerformanceCertified": false,
+  "sourceScopeCountsOverlap": true,
+  "sourceUnchanged": true
+}

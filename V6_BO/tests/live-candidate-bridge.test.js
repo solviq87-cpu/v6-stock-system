@@ -49,7 +49,9 @@ test('live market HTTP endpoint passes existing candidate pool without mutating 
  const fs=require('node:fs'),path=require('node:path');
  const source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
  const p=source.indexOf("if (p === '/api/research/live-market')");
- const block=source.slice(p,p+1100);
+ const block=source.slice(p,p+1500);
  assert.match(block,/requireEditor\(res,req\.__tok,req\)/);
- assert.match(block,/candidates:\(S\.candidatePool\|\|\[\]\)\.slice\(0,50\)/);
+ assert.match(block,/freezeCandidateInputScope\(S\.candidatePool\|\|\[\]\)/);
+ assert.match(block,/candidates:inputScope\.candidates/);
+ assert.match(block,/candidateInputScope:inputScope\.coverage/);
 });

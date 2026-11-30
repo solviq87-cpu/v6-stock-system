@@ -55,7 +55,9 @@ ok('自检不会将消息转到公共地址',!block.includes('feishuId()'));
 console.log('\n=== B. 旧写法反证（改回去即失守）===');
 ok('没有 `const _pid = feishuId()` 硬编码公开通道', !/const\s+_pid\s*=\s*feishuId\(\)/.test(block));
 ok('没有硬编码 channel: \'飞书\'', !/channel:\s*'飞书'/.test(block));
-ok('probe 用的是 _psec 而非 feishuSecret 直取', /feishuProbe\(_pid,\s*_psec,\s*txt\)/.test(block));
+// The original guarded probe now has explicit transport and before-send slots;
+// keep the private-secret assertion and require all existing authority checks.
+ok('probe 用的是 _psec 而非 feishuSecret 直取', /feishuProbe\(_pid,\s*_psec,\s*txt,\s*undefined,\s*\(\)\s*=>\s*isEditorReq\(req,\s*selTok\)\s*&&\s*feishuSecId\(\)===_pid\s*&&\s*feishuChannel\('private'\)\.secret===_psec\)/.test(block));
 ok('probe 不再直接写 (S.config && S.config.feishuSecret)', !/feishuProbe\(_pid,\s*\(S\.config\s*&&\s*S\.config\.feishuSecret\)/.test(block));
 
 console.log('\n=== C. 通道名与掩码如实标注 ===');

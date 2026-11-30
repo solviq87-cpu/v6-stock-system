@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: same-stock exact-quote candidates use one slot before the three-stock message cap
+ok 1 - same-stock exact-quote candidates use one slot before the three-stock message cap
+  ---
+  duration_ms: 8.528597
+  type: 'test'
+  ...
+# Subtest: merged strategy evidence preserves each original signal, conditions and opposing evidence
+ok 2 - merged strategy evidence preserves each original signal, conditions and opposing evidence
+  ---
+  duration_ms: 4.123912
+  type: 'test'
+  ...
+# Subtest: repeating an ordinary or partially verified candidate cannot upgrade its opportunity level
+ok 3 - repeating an ordinary or partially verified candidate cannot upgrade its opportunity level
+  ---
+  duration_ms: 8.15803
+  type: 'test'
+  ...
+# Subtest: a same-quote independent risk veto is retained even after three positive duplicates
+ok 4 - a same-quote independent risk veto is retained even after three positive duplicates
+  ---
+  duration_ms: 7.264788
+  type: 'test'
+  ...
+# Subtest: one fully reviewed signal cannot lend missing risk or strategy evidence to another member
+ok 5 - one fully reviewed signal cannot lend missing risk or strategy evidence to another member
+  ---
+  duration_ms: 1.821716
+  type: 'test'
+  ...
+# Subtest: different prices, providers, original times, receipt times or days never become a combined opportunity
+ok 6 - different prices, providers, original times, receipt times or days never become a combined opportunity
+  ---
+  duration_ms: 7.741684
+  type: 'test'
+  ...
+# Subtest: missing or contradictory quote provenance is preserved instead of borrowing another member source
+ok 7 - missing or contradictory quote provenance is preserved instead of borrowing another member source
+  ---
+  duration_ms: 7.529852
+  type: 'test'
+  ...
+# Subtest: merged projections retain every member evidence while excluding raw secrets and never mutate input
+ok 8 - merged projections retain every member evidence while excluding raw secrets and never mutate input
+  ---
+  duration_ms: 2.394187
+  type: 'test'
+  ...
+# Subtest: the six-center projection counts unique stocks before its own three-candidate cap
+ok 9 - the six-center projection counts unique stocks before its own three-candidate cap
+  ---
+  duration_ms: 1.935841
+  type: 'test'
+  ...
+# Subtest: the center keeps a source-invalid duplicate visible as a blocker instead of filtering it before merging
+ok 10 - the center keeps a source-invalid duplicate visible as a blocker instead of filtering it before merging
+  ---
+  duration_ms: 3.777709
+  type: 'test'
+  ...
+# Subtest: scheduled reports preserve all selected original strategies and unique symbol/source associations
+ok 11 - scheduled reports preserve all selected original strategies and unique symbol/source associations
+  ---
+  duration_ms: 7.754403
+  type: 'test'
+  ...
+# Subtest: conflicting model research values stay separate and are never averaged into a new score or probability
+ok 12 - conflicting model research values stay separate and are never averaged into a new score or probability
+  ---
+  duration_ms: 2.265873
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 234.698656

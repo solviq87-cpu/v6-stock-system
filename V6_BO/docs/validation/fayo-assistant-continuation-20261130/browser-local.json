@@ -1,0 +1,67 @@
+{
+  "baseline": "d86d0c091960d4dcdcd569e5b60ad85913833a94",
+  "changedFile": "V6_BO/scripts/fayo-kline-learning-browser-check.js",
+  "changedFileSha256": "f04d1a5c2afa660f50eb9724e75928cdca0ecd0d3a1e48da6d3117d7f62bb131",
+  "change": "Seed the actual isolated automatic-research archive and close-watch with explicitly synthetic inputs and a fixed backend clock; preserve all original browser assertions.",
+  "httpPreflight": {
+    "status": "passed",
+    "exitCode": 0,
+    "checks": [
+      "HTTP 200",
+      "bound symbol and session",
+      "fixed original receipt time",
+      "canTrade false",
+      "late receipts never create causal history",
+      "all observed bar knownAt values retain receipt clock"
+    ]
+  },
+  "syntaxCheck": {
+    "command": "node --check V6_BO/scripts/fayo-kline-learning-browser-check.js",
+    "exitCode": 0
+  },
+  "localBrowser": {
+    "status": "blocked-by-execution-environment",
+    "version": "Chromium 156.0.8078.108",
+    "reason": "process_singleton_posix.cc socket() failed: Operation not permitted",
+    "newScreenshots": 0
+  },
+  "priorAttempts": [
+    {
+      "log": "kline.log",
+      "result": "test fixture preflight failed; synthetic source/provider fields did not match existing archival contract"
+    },
+    {
+      "log": "kline-preflight-second.log",
+      "result": "same initial fixture defect diagnostic; corrected only test source to existing provider schema"
+    }
+  ],
+  "ciRequired": [
+    "original fayo-assistant-browser-check.js",
+    "modified fayo-kline-learning-browser-check.js default path at 320/390/1366"
+  ],
+  "productionDeployed": false,
+  "realDeviceReceipt": false,
+  "externalMessagesSent": false,
+  "files": {
+    "assistant.log": {
+      "bytes": 4910,
+      "sha256": "310d8219ddd4781d764600f0a30657769f61ac355431122e3dcd06a6580f7485"
+    },
+    "assistant/report.json": {
+      "bytes": 5217,
+      "sha256": "575f261668e7c15f7f76479d0fbda4aa2fcd954990f60f459a1fc0cee2157d9e"
+    },
+    "kline.log": {
+      "bytes": 569,
+      "sha256": "aa3f8f4d5d0bbdaa8c84c9d232353adf0c7e954cd5730c99079ef2e20e4f1ecf"
+    },
+    "kline-preflight-second.log": {
+      "bytes": 636,
+      "sha256": "c6fbe949653fd2bbb1351fc665bebec2a2f830606019786b5b15311128e8aa03"
+    },
+    "kline-preflight.log": {
+      "bytes": 145,
+      "sha256": "d273a3ccf9dbae32316375eb8258838d940dfe9c2001c7e176274b4b9e20d65b"
+    }
+  }
+}

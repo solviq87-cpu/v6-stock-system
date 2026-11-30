@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: actual server report consumes strict stored observations and states the descriptive target
+ok 1 - actual server report consumes strict stored observations and states the descriptive target
+  ---
+  duration_ms: 13.872893
+  type: 'test'
+  ...
+# Subtest: actual server has no fallback to the older unvalidated outcomes report
+ok 2 - actual server has no fallback to the older unvalidated outcomes report
+  ---
+  duration_ms: 1.37963
+  type: 'test'
+  ...
+# Subtest: actual report recomputes summaries from canonical samples and leaves full coverage unknown
+ok 3 - actual report recomputes summaries from canonical samples and leaves full coverage unknown
+  ---
+  duration_ms: 6.060214
+  type: 'test'
+  ...
+# Subtest: actual report retains the existing latest thirty observed-date summary without changing sample labels
+ok 4 - actual report retains the existing latest thirty observed-date summary without changing sample labels
+  ---
+  duration_ms: 7.29016
+  type: 'test'
+  ...
+# Subtest: actual report rejects invalid sample identity, duplicate records and invented maturity flags
+ok 5 - actual report rejects invalid sample identity, duplicate records and invented maturity flags
+  ---
+  duration_ms: 8.163193
+  type: 'test'
+  ...
+# Subtest: actual report refuses wrong date, missing current samples, future generation and unclosed observations
+ok 6 - actual report refuses wrong date, missing current samples, future generation and unclosed observations
+  ---
+  duration_ms: 6.352367
+  type: 'test'
+  ...
+# Subtest: actual report keeps unknown limit-up evidence separate from known denominators
+ok 7 - actual report keeps unknown limit-up evidence separate from known denominators
+  ---
+  duration_ms: 3.003515
+  type: 'test'
+  ...
+# Subtest: actual report rejects invalid JSON, writer locks, symlinks and oversized snapshots without moving them
+ok 8 - actual report rejects invalid JSON, writer locks, symlinks and oversized snapshots without moving them
+  ---
+  duration_ms: 2.626824
+  type: 'test'
+  ...
+# Subtest: actual report reads the default strict CLI location and preserves every original file
+ok 9 - actual report reads the default strict CLI location and preserves every original file
+  ---
+  duration_ms: 3.942075
+  type: 'test'
+  ...
+# Subtest: actual scheduled consumer sends the strict report through the original private path only once
+ok 10 - actual scheduled consumer sends the strict report through the original private path only once
+  ---
+  duration_ms: 3.414469
+  type: 'test'
+  ...
+# Subtest: actual scheduled consumer leaves missing or invalid strict reports unsent and unmarked
+ok 11 - actual scheduled consumer leaves missing or invalid strict reports unsent and unmarked
+  ---
+  duration_ms: 4.888038
+  type: 'test'
+  ...
+# Subtest: original daily timer generates the strict archive from original files and queues one private report
+ok 12 - original daily timer generates the strict archive from original files and queues one private report
+  ---
+  duration_ms: 3.470486
+  type: 'test'
+  ...
+# Subtest: read-only report preview never invokes the original writer even when valid source files exist
+ok 13 - read-only report preview never invokes the original writer even when valid source files exist
+  ---
+  duration_ms: 1.980798
+  type: 'test'
+  ...
+# Subtest: original timer time and trade-day gates plus primary/private gates precede generation
+ok 14 - original timer time and trade-day gates plus primary/private gates precede generation
+  ---
+  duration_ms: 3.097652
+  type: 'test'
+  ...
+# Subtest: unchanged missing inputs are not regenerated every minute and recover through the existing timer
+ok 15 - unchanged missing inputs are not regenerated every minute and recover through the existing timer
+  ---
+  duration_ms: 5.836221
+  type: 'test'
+  ...
+# Subtest: zero accepted samples never become an empty valid report and an original receipt update can recover
+ok 16 - zero accepted samples never become an empty valid report and an original receipt update can recover
+  ---
+  duration_ms: 2.952871
+  type: 'test'
+  ...
+# Subtest: the existing writer lock is preserved and its release permits the next original timer attempt
+ok 17 - the existing writer lock is preserved and its release permits the next original timer attempt
+  ---
+  duration_ms: 2.210931
+  type: 'test'
+  ...
+# Subtest: scheduled generation preserves canonical prior-day history and leaves legacy reports untouched
+ok 18 - scheduled generation preserves canonical prior-day history and leaves legacy reports untouched
+  ---
+  duration_ms: 2.78002
+  type: 'test'
+  ...
+# Subtest: invalid existing strict history is never overwritten or replaced by the old summary
+ok 19 - invalid existing strict history is never overwritten or replaced by the old summary
+  ---
+  duration_ms: 3.46526
+  type: 'test'
+  ...
+# Subtest: a pre-close cached receipt does not mature by waiting and requires changed original evidence
+ok 20 - a pre-close cached receipt does not mature by waiting and requires changed original evidence
+  ---
+  duration_ms: 2.826143
+  type: 'test'
+  ...
+# Subtest: a future original receipt stays rejected until its own timestamp and is then revalidated
+ok 21 - a future original receipt stays rejected until its own timestamp and is then revalidated
+  ---
+  duration_ms: 3.657339
+  type: 'test'
+  ...
+# Subtest: a private queue refusal preserves the strict archive and permits the next original tick without a rewrite
+ok 22 - a private queue refusal preserves the strict archive and permits the next original tick without a rewrite
+  ---
+  duration_ms: 3.159628
+  type: 'test'
+  ...
+# Subtest: actual read-only report fails closed if closing the snapshot descriptor reports an IO failure
+ok 23 - actual read-only report fails closed if closing the snapshot descriptor reports an IO failure
+  ---
+  duration_ms: 2.830092
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 250.453284

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "scope": "final local frozen source after daily research content adapter; no production delivery or investment-effect certification",
+  "sourceFingerprint": "7937b9bb4d6d596b6f610b50c7184b70621e9cb28a0d8e1541c1182e2884afa4",
+  "sourceFiles": 2852,
+  "sourceUnchanged": true,
+  "fullRegression": {
+    "tests": 9783,
+    "pass": 9782,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 1,
+    "todo": 0,
+    "exitCode": 0,
+    "durationMs": 399313.725711,
+    "tapCountsAndPlan": "passed"
+  },
+  "process": {
+    "exitCode": 0,
+    "startedAt": "2026-11-30T15:00:55.704898+00:00",
+    "completedAt": "2026-11-30T15:07:35.756141+00:00",
+    "elapsedSeconds": 400.0516824599981,
+    "sourceFingerprint": "7937b9bb4d6d596b6f610b50c7184b70621e9cb28a0d8e1541c1182e2884afa4"
+  },
+  "staticCheck": "passed",
+  "specialty": {
+    "dailyNoticeAndAdjacent": 45,
+    "independentSourceReview": 11,
+    "originalReviewInterop": 9,
+    "candidateComparison": 31,
+    "evaluationComparison": 11
+  },
+  "naturalIndependentMatureSamples": 0,
+  "notificationSent": false,
+  "deployed": false,
+  "currentExactRemoteCI": "pending on final PR #643 head; do not substitute historical 2fd results"
+}

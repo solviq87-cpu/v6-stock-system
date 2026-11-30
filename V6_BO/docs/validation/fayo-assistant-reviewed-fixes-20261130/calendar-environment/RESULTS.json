@@ -1,0 +1,42 @@
+{
+  "defaultNodeTimezone": "America/Los_Angeles",
+  "sourceChanged": false,
+  "results": [
+    {
+      "source": "base",
+      "TZ": null,
+      "exitCode": 1,
+      "log": "base-default.tap.gz"
+    },
+    {
+      "source": "base",
+      "TZ": "UTC",
+      "exitCode": 0,
+      "log": "base-UTC.tap"
+    },
+    {
+      "source": "base",
+      "TZ": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "base-Asia-Shanghai.tap"
+    },
+    {
+      "source": "candidate",
+      "TZ": null,
+      "exitCode": 1,
+      "log": "candidate-default.tap.gz"
+    },
+    {
+      "source": "candidate",
+      "TZ": "UTC",
+      "exitCode": 0,
+      "log": "candidate-UTC.tap"
+    },
+    {
+      "source": "candidate",
+      "TZ": "Asia/Shanghai",
+      "exitCode": 0,
+      "log": "candidate-Asia-Shanghai.tap"
+    }
+  ]
+}

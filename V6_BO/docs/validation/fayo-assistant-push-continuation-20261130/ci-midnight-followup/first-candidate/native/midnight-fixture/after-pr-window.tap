@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: same declaration keeps its original receipt on network retry and duplicate revision
+ok 1 - same declaration keeps its original receipt on network retry and duplicate revision
+  ---
+  duration_ms: 22.794369
+  type: 'test'
+  ...
+# Subtest: same request with different source material is rejected without writing a revision
+ok 2 - same request with different source material is rejected without writing a revision
+  ---
+  duration_ms: 5.225997
+  type: 'test'
+  ...
+# Subtest: retry and first write recheck current authorization under the original research lock
+ok 3 - retry and first write recheck current authorization under the original research lock
+  ---
+  duration_ms: 9.680535
+  type: 'test'
+  ...
+# Subtest: a concurrent same-content winner is reused with its original server time
+ok 4 - a concurrent same-content winner is reused with its original server time
+  ---
+  duration_ms: 23.614494
+  type: 'test'
+  ...
+# Subtest: authority quote projection may value holdings without granting an execution permission
+ok 5 - authority quote projection may value holdings without granting an execution permission
+  ---
+  duration_ms: 4.200632
+  type: 'test'
+  ...
+# Subtest: authority projection subtracts open sell remainders and preserves T+1 and lot reservations
+ok 6 - authority projection subtracts open sell remainders and preserves T+1 and lot reservations
+  ---
+  duration_ms: 0.668705
+  type: 'test'
+  ...
+# Subtest: open buy orders keep total cash but leave free cash unknown without duplicating authority fee calculations
+ok 7 - open buy orders keep total cash but leave free cash unknown without duplicating authority fee calculations
+  ---
+  duration_ms: 0.222697
+  type: 'test'
+  ...
+# Subtest: secret-shaped fields, Basic headers and private webhook URLs cannot enter research evidence
+ok 8 - secret-shaped fields, Basic headers and private webhook URLs cannot enter research evidence
+  ---
+  duration_ms: 1.643608
+  type: 'test'
+  ...
+# Subtest: research participation never widens the original service configuration or equates it with execution capacity
+ok 9 - research participation never widens the original service configuration or equates it with execution capacity
+  ---
+  duration_ms: 28.564534
+  type: 'test'
+  ...
+# Subtest: F39/F43 declarations use original immutable authorized workspace import; client cannot forge actual receipt
+ok 10 - F39/F43 declarations use original immutable authorized workspace import; client cannot forge actual receipt
+  ---
+  duration_ms: 8.508867
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 222.326621

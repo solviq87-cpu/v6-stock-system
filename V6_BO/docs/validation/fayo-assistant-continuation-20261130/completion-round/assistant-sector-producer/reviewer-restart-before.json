@@ -1,0 +1,22 @@
+{
+  "case": "actual pushedToday with original unknown receipt in a restarted in-memory sentinel",
+  "diagnostics": {
+    "day": "20261130",
+    "recordDay": "20261129",
+    "eligibleStatus": true,
+    "rowCount": 1,
+    "errors": []
+  },
+  "priorReceipt": {
+    "ts": 1796004000000,
+    "status": "⚠️ 送达结果未知(私密)",
+    "title": "═══ 🌋 板块观察 · 银行 ═══"
+  },
+  "oldMatcherRecognizesPriorReceipt": false,
+  "newMatcherRecognizesPriorReceipt": true,
+  "afterRestartGatewayCalls": 1,
+  "expectedAfterRestartGatewayCalls": 0,
+  "confirmed": true,
+  "httpCalls": 0,
+  "baselineDefect": true
+}

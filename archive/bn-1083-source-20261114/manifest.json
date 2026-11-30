@@ -20,7 +20,7 @@
     "uniqueOriginalVersions": 1578,
     "uniqueStoredVersions": 1578,
     "newSourceFiles": 589,
-    "newSourceBytes": 120847992,
+    "newSourceBytes": 120847988,
     "redactedOriginalVersions": 8,
     "topLevelCodeStatus": {
       "different": 102,
@@ -6295,13 +6295,13 @@
       "bytes": 13001,
       "baselineStatus": "different",
       "sourceCount": 1,
-      "storedSha256": "9032c7e8532c14c78ece4abe84daa1b9aac3fb18970fc98a3003ae84cceb503a",
-      "storedBytes": 12999,
+      "storedSha256": "7e354361ff867be391150649400e4ac95b59b3af087deac14a10403b6dd65416",
+      "storedBytes": 12997,
       "repositoryPath": "archive/bn-1083-source-20261114/source-versions/d543122b7cb4eec73618e7426620da178a6404f658a35ed6438fab34bc4c4387/_test_feishu_channel.js",
       "redactions": [
         {
           "kind": "feishu-webhook-credential",
-          "count": 1
+          "count": 2
         }
       ],
       "disposition": "redacted-source",
@@ -7630,13 +7630,13 @@
       "bytes": 14895,
       "baselineStatus": "identical",
       "sourceCount": 1,
-      "storedSha256": "7f24b9a9b11b285af10daf59fb494d4315837b4e63dbcf1aadd51ac089ddcbf2",
-      "storedBytes": 14893,
+      "storedSha256": "f26784b46a9c7c2b78b6ebbcd6166b2142fff6fd097993c69ba8a2da26207b1a",
+      "storedBytes": 14891,
       "repositoryPath": "archive/bn-1083-source-20261114/source-versions/768aafd6c3e384ae05bc1c6620cb33933ef8783f62cbe08d95fd49d8c871d123/_test_priv_channel.js",
       "redactions": [
         {
           "kind": "feishu-webhook-credential",
-          "count": 1
+          "count": 2
         }
       ],
       "disposition": "redacted-source",
@@ -21599,13 +21599,13 @@
       "originalSha256": "d543122b7cb4eec73618e7426620da178a6404f658a35ed6438fab34bc4c4387",
       "bytes": 13001,
       "sourceCount": 247,
-      "storedSha256": "9032c7e8532c14c78ece4abe84daa1b9aac3fb18970fc98a3003ae84cceb503a",
-      "storedBytes": 12999,
+      "storedSha256": "7e354361ff867be391150649400e4ac95b59b3af087deac14a10403b6dd65416",
+      "storedBytes": 12997,
       "repositoryPath": "archive/bn-1083-source-20261114/source-versions/d543122b7cb4eec73618e7426620da178a6404f658a35ed6438fab34bc4c4387/_test_feishu_channel.js",
       "redactions": [
         {
           "kind": "feishu-webhook-credential",
-          "count": 1
+          "count": 2
         }
       ],
       "disposition": "redacted-source",
@@ -22852,13 +22852,13 @@
       "originalSha256": "768aafd6c3e384ae05bc1c6620cb33933ef8783f62cbe08d95fd49d8c871d123",
       "bytes": 14895,
       "sourceCount": 247,
-      "storedSha256": "7f24b9a9b11b285af10daf59fb494d4315837b4e63dbcf1aadd51ac089ddcbf2",
-      "storedBytes": 14893,
+      "storedSha256": "f26784b46a9c7c2b78b6ebbcd6166b2142fff6fd097993c69ba8a2da26207b1a",
+      "storedBytes": 14891,
       "repositoryPath": "archive/bn-1083-source-20261114/source-versions/768aafd6c3e384ae05bc1c6620cb33933ef8783f62cbe08d95fd49d8c871d123/_test_priv_channel.js",
       "redactions": [
         {
           "kind": "feishu-webhook-credential",
-          "count": 1
+          "count": 2
         }
       ],
       "disposition": "redacted-source",
@@ -35454,8 +35454,8 @@
       "repositoryPath": "archive/bn-1083-source-20261114/source-versions/d543122b7cb4eec73618e7426620da178a6404f658a35ed6438fab34bc4c4387/_test_feishu_channel.js",
       "canonicalPath": "_test_feishu_channel.js",
       "originalSha256": "d543122b7cb4eec73618e7426620da178a6404f658a35ed6438fab34bc4c4387",
-      "storedSha256": "9032c7e8532c14c78ece4abe84daa1b9aac3fb18970fc98a3003ae84cceb503a",
-      "storedBytes": 12999,
+      "storedSha256": "7e354361ff867be391150649400e4ac95b59b3af087deac14a10403b6dd65416",
+      "storedBytes": 12997,
       "mode": "100644"
     },
     {
@@ -35518,8 +35518,8 @@
       "repositoryPath": "archive/bn-1083-source-20261114/source-versions/768aafd6c3e384ae05bc1c6620cb33933ef8783f62cbe08d95fd49d8c871d123/_test_priv_channel.js",
       "canonicalPath": "_test_priv_channel.js",
       "originalSha256": "768aafd6c3e384ae05bc1c6620cb33933ef8783f62cbe08d95fd49d8c871d123",
-      "storedSha256": "7f24b9a9b11b285af10daf59fb494d4315837b4e63dbcf1aadd51ac089ddcbf2",
-      "storedBytes": 14893,
+      "storedSha256": "f26784b46a9c7c2b78b6ebbcd6166b2142fff6fd097993c69ba8a2da26207b1a",
+      "storedBytes": 14891,
       "mode": "100644"
     },
     {

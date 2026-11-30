@@ -1,0 +1,70 @@
+{
+  "scope": "delivered .2 catalog installation and honest prerequisite diagnostics; isolated engineering only",
+  "ruleSetVersion": "2026-11-30.2",
+  "sourceCommit": "8a54454bb86aa60c4bcf77c4a4dca9ca9ceb30fb",
+  "importedOriginalFiles": 19,
+  "ruleSemanticsChanged": false,
+  "preChangeNewTests": {
+    "tests": 8,
+    "pass": 4,
+    "fail": 4,
+    "reason": "readiness field was absent"
+  },
+  "focusedAfter": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "tests/assistant-installed-catalog.test.js",
+      "tests/push-rules-boundaries.test.js",
+      "tests/push-rules-content-safety.test.js",
+      "tests/push-rules-contract.test.js",
+      "tests/push-rules-scope.test.js",
+      "tests/investment-assistant-policy.test.js",
+      "tests/assistant-catalog-rule-adapter.test.js",
+      "tests/investment-assistant-runtime.missing-rules-new.test.js",
+      "tests/assistant-delivery-ledger.test.js",
+      "tests/assistant-delivery-history.test.js",
+      "tests/assistant-send-authority.test.js"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 9.122,
+    "logSha256": "481db863a73168eb01dd4c7339aad7f953f0f4b29fbc745c02a84e293675c252",
+    "tests": 314,
+    "pass": 314,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "originalExamples": {
+    "examples": 24,
+    "pass": 24,
+    "fail": 0,
+    "exitCode": 0,
+    "logSha256": "547668a18ea23dd6f3b8204979d8f8849316a62816d8407b23374fa417620743"
+  },
+  "syntax": [
+    {
+      "file": "V6_BO/src/server/investment-assistant-policy.js",
+      "exitCode": 0,
+      "sha256": "af15847efaf199502443090b4debd0c64f01497c132e4d4e2b19a024d5e42741"
+    },
+    {
+      "file": "V6_BO/tests/assistant-installed-catalog.test.js",
+      "exitCode": 0,
+      "sha256": "c7bdf0f81f18cc699a65b15801e617ce7c3a551cce2f93f53c35cac795206d52"
+    },
+    {
+      "file": "V6_BO/tests/helpers/v6-studio-fixture.js",
+      "exitCode": 0,
+      "sha256": "2240438dc1b2cd35943c94df195a558c70ed11c24e5be21d076411a4179909cf"
+    }
+  ],
+  "productionReadiness": false,
+  "actualMessagesSent": false,
+  "realPhoneReceipt": false,
+  "h01": "same-event-version queued reservation remains a duplicate under delivered contract",
+  "completeMessageReviewRecords": "not available in original runtime",
+  "approvedPurposeTtlRecords": "not available in original runtime",
+  "fixtureNote": "synthetic approvals remain fixtureOnly and are rejected by production adapter; direct pure-catalog/runtime injection demonstrates the integration blocker only"
+}

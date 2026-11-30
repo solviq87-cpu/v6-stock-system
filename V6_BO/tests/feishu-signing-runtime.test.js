@@ -1,6 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto');
+const {createRequire}=require('node:module'),serverRequire=createRequire(require.resolve('../server'));
+const {createFeishuTransportScheduler}=require('../src/server/feishu-transport-scheduler');
 const source=fs.readFileSync(require.resolve('../server'),'utf8');
 const signature='dS97l9LWRDQR1VIj5lOPettZgMRsMjo0vQOh3/zjbbY='; // Independent Python hmac fixture.
 function fn(name){const start=source.indexOf('function '+name+'(');assert.ok(start>=0);return source.slice(start,source.indexOf('\n}\n',start)+2);}
@@ -12,17 +14,25 @@ function harness(env={},config={}){
   handlers.data?.(JSON.stringify({code:0,msg:'success'}));handlers.end?.();
  } };}};
  const context={feishuSettings:require('../src/server/feishu-settings'),process:{env},S:{config},crypto,Buffer,Date:{now:()=>1599360473000},
+  userConfigStore:{verify:()=>0},isReplica:()=>false,
+  feishuTransportScheduler:createFeishuTransportScheduler({setTimer:(run,ms)=>{const timer=setTimeout(run,ms);timer.unref();return timer;}}),
+  FSQ:{createQueue:(send,options)=>require('../feishuq').createQueue(send,{...options,
+   sleep:(ms,run)=>ms===0?run():setTimeout(run,ms)})},
   classifyFeishuReceipt:require('../src/core/feishu-receipt').classifyFeishuReceipt,
-  console:{log(){},error(){}},require:name=>{assert.equal(name,'https');return https;},stripHtmlTags:x=>x};
+  console:{log(){},error(){}},require:name=>name==='https'?https:
+   name==='./src/research/shortline-notice-scheduler'?{noticeAuthorityVersion:()=>0}:serverRequire(name),stripHtmlTags:x=>x};
  vm.createContext(context);
- for(const name of ['feishuChannel','feishuId','feishuSecId','feishuProbe','feishuSendOnce','feishuSendPrivate'])vm.runInContext(fn(name),context);
- context._fsPrivateQueue={send:(job,cb)=>context.feishuProbe(job.id,job.secret,job.text).then(r=>cb(r.ok,r.msg))};
+ for(const name of ['feishuChannel','feishuId','feishuSecId','feishuProbeSend','feishuProbeAuthority','feishuProbe','feishuSendOnce','sendResultUnknown'])vm.runInContext(fn(name),context);
+ const start=source.indexOf('const _fsPrivateQueue ='),end=source.indexOf('// opts.priority',start);
+ assert.ok(start>=0&&end>start);vm.runInContext(source.slice(start,end),context);
  return {context,sent,https};
 }
 test('signed private probe follows the official empty-message HMAC protocol',async()=>{
- const h=harness();const result=await h.context.feishuProbe('fixture-private-id','fixture-signing-key','测试卡片',h.https);
- assert.equal(result.ok,true);assert.equal(h.sent[0].payload.timestamp,'1599360473');assert.equal(h.sent[0].payload.sign,signature);
- assert.equal(h.sent[0].payload.content.text,'测试卡片');assert.equal(h.sent[0].options.hostname,'open.feishu.cn');
+ for(const sender of ['feishuProbeSend','feishuProbe']){
+  const h=harness();const result=await h.context[sender]('fixture-private-id','fixture-signing-key','测试卡片',h.https);
+  assert.equal(result.ok,true);assert.equal(h.sent[0].payload.timestamp,'1599360473');assert.equal(h.sent[0].payload.sign,signature);
+  assert.equal(h.sent[0].payload.content.text,'测试卡片');assert.equal(h.sent[0].options.hostname,'open.feishu.cn');
+ }
 });
 test('public sender uses runtime webhook and secret ahead of stored configuration',()=>{
  const h=harness({V6_FEISHU_PUBLIC_WEBHOOK:'https://open.feishu.cn/open-apis/bot/v2/hook/runtime-public-id',V6_FEISHU_PUBLIC_SECRET:'fixture-signing-key'},

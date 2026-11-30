@@ -1,0 +1,38 @@
+{
+  "snapshots": [
+    {
+      "createdUtc": "2026-11-30T10:41:12.655144+00:00",
+      "source": "/workspace/scratch/d1231d228727/fayo-reviewed",
+      "head": "28abdbbc67ba9909dab8ef5317f8ad2eac3d41f2",
+      "sourceUnchangedDuringCapture": true,
+      "archive": "reviewed.tar.gz",
+      "bytes": 2696908,
+      "sha256": "9b9315210f8bca78d129b37a4554d1323d09f47336fbfb7eb45f3536091e6b90",
+      "capturedFiles": 64
+    },
+    {
+      "createdUtc": "2026-11-30T10:41:12.962500+00:00",
+      "source": "/workspace/scratch/d1231d228727/fayo",
+      "head": "28abdbbc67ba9909dab8ef5317f8ad2eac3d41f2",
+      "sourceUnchangedDuringCapture": true,
+      "archive": "original-local.tar.gz",
+      "bytes": 841725,
+      "sha256": "131f5247c5fd205bd85b7eb967969ee6ac4bb3ef90c17aaa06a318e4b9221826",
+      "capturedFiles": 29
+    },
+    {
+      "createdUtc": "2026-11-30T10:41:13.782817+00:00",
+      "source": "/workspace/scratch/0b55d9319a70/v6-stock-system",
+      "head": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+      "sourceUnchangedDuringCapture": true,
+      "archive": "producer-handoff.tar.gz",
+      "bytes": 5575547,
+      "sha256": "9314c6b00125e8a4c75341abbb0cb6514e0696f4449069ef12d0fb8fd36b38dd",
+      "capturedFiles": 182
+    }
+  ],
+  "originalWorkspacesOverwritten": false,
+  "originalDirtyProducerScratchApplied": false,
+  "integrationBase": "dbed971a95c244435c51cd01e68fa6bfca26f116",
+  "note": "The newer committed producer implementation is reused; the earlier unfinished local original-assistant-subscriptions draft is preserved separately and excluded."
+}

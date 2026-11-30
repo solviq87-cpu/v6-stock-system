@@ -12,7 +12,9 @@ function harness(calendar=null){
  vm.runInContext(holidays+maxYear+workdays+tradingDay+continuous+'\nthis.knownYear=HOLIDAY_MAX_YEAR;this.continuous=isContinuousTrading;',c);
  return c;
 }
-const at=s=>new Date(s+'T10:00:00+08:00');
+// server.js fixes its timezone before using local calendar methods. This
+// extracted function receives the same wall-calendar date on every test host.
+const at=s=>{const [year,month,day]=s.split('-').map(Number);return new Date(year,month-1,day,10);};
 test('invalid date cannot be an open trading session',()=>{
  const c=harness();assert.equal(c.isTradeDay(new Date(NaN)),false);
 });

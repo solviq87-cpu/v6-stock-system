@@ -1,0 +1,214 @@
+TAP version 13
+# Subtest: original scheduler sends selected legacy review once and retains its private inbox
+ok 1 - original scheduler sends selected legacy review once and retains its private inbox
+  ---
+  duration_ms: 37.645241
+  type: 'test'
+  ...
+# Subtest: original scheduler sends selected custom review once and retains its private inbox
+ok 2 - original scheduler sends selected custom review once and retains its private inbox
+  ---
+  duration_ms: 29.035119
+  type: 'test'
+  ...
+# Subtest: original scheduler sends selected ai-research review once and retains its private inbox
+ok 3 - original scheduler sends selected ai-research review once and retains its private inbox
+  ---
+  duration_ms: 24.403568
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for master off
+ok 4 - original scheduler keeps inbox but cancels ordinary review for master off
+  ---
+  duration_ms: 18.485159
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for research off
+ok 5 - original scheduler keeps inbox but cancels ordinary review for research off
+  ---
+  duration_ms: 16.383382
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for holdings-only
+ok 6 - original scheduler keeps inbox but cancels ordinary review for holdings-only
+  ---
+  duration_ms: 18.319094
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for watchlist-only
+ok 7 - original scheduler keeps inbox but cancels ordinary review for watchlist-only
+  ---
+  duration_ms: 17.54549
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for industries-only
+ok 8 - original scheduler keeps inbox but cancels ordinary review for industries-only
+  ---
+  duration_ms: 15.539109
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for important-opportunities
+ok 9 - original scheduler keeps inbox but cancels ordinary review for important-opportunities
+  ---
+  duration_ms: 17.634897
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for risk-only
+ok 10 - original scheduler keeps inbox but cancels ordinary review for risk-only
+  ---
+  duration_ms: 16.160731
+  type: 'test'
+  ...
+# Subtest: original scheduler keeps inbox but cancels ordinary review for market-summary
+ok 11 - original scheduler keeps inbox but cancels ordinary review for market-summary
+  ---
+  duration_ms: 17.687572
+  type: 'test'
+  ...
+# Subtest: disabled review preserves independent original factor risk and its retry types
+ok 12 - disabled review preserves independent original factor risk and its retry types
+  ---
+  duration_ms: 36.370686
+  type: 'test'
+  ...
+# Subtest: successful actual config save revokes only review immediately across off/on before second device
+ok 13 - successful actual config save revokes only review immediately across off/on before second device
+  ---
+  duration_ms: 33.198924
+  type: 'test'
+  ...
+# Subtest: a failed original config CAS cannot revoke an otherwise eligible ordinary notice
+ok 14 - a failed original config CAS cannot revoke an otherwise eligible ordinary notice
+  ---
+  duration_ms: 21.48278
+  type: 'test'
+  ...
+# Subtest: configured persisted review retry cannot revive across off/on between completed ticks
+ok 15 - configured persisted review retry cannot revive across off/on between completed ticks
+  ---
+  duration_ms: 32.822436
+  type: 'test'
+  ...
+# Subtest: same global configuration revision conservatively cancels configured old retries after other saves
+ok 16 - same global configuration revision conservatively cancels configured old retries after other saves
+  ---
+  duration_ms: 30.107099
+  type: 'test'
+  ...
+# Subtest: never-configured legacy retry survives unrelated original configuration saves
+ok 17 - never-configured legacy retry survives unrelated original configuration saves
+  ---
+  duration_ms: 33.980426
+  type: 'test'
+  ...
+# Subtest: old pending without revision preserves only never-configured legacy behavior
+ok 18 - old pending without revision preserves only never-configured legacy behavior
+  ---
+  duration_ms: 20.553775
+  type: 'test'
+  ...
+# Subtest: old pending without revision preserves only risk after assistant configuration
+ok 19 - old pending without revision preserves only risk after assistant configuration
+  ---
+  duration_ms: 17.685557
+  type: 'test'
+  ...
+# Subtest: review canceled during unknown gateway response is not retained as an ordinary retry; risk remains
+ok 20 - review canceled during unknown gateway response is not retained as an ordinary retry; risk remains
+  ---
+  duration_ms: 20.313702
+  type: 'test'
+  ...
+# Subtest: original watcher permanently revokes review after throw while primary remains
+ok 21 - original watcher permanently revokes review after throw while primary remains
+  ---
+  duration_ms: 334.494785
+  type: 'test'
+  ...
+# Subtest: original watcher permanently revokes review after promise while primary remains
+ok 22 - original watcher permanently revokes review after promise while primary remains
+  ---
+  duration_ms: 335.254756
+  type: 'test'
+  ...
+# Subtest: original watcher permanently revokes review after removed while primary remains
+ok 23 - original watcher permanently revokes review after removed while primary remains
+  ---
+  duration_ms: 335.212824
+  type: 'test'
+  ...
+# Subtest: original watcher permanently revokes review after mode while primary remains
+ok 24 - original watcher permanently revokes review after mode while primary remains
+  ---
+  duration_ms: 335.444625
+  type: 'test'
+  ...
+# Subtest: shutdown followed by restart cannot replay an inbox review generated while disabled
+ok 25 - shutdown followed by restart cannot replay an inbox review generated while disabled
+  ---
+  duration_ms: 21.607359
+  type: 'test'
+  ...
+# Subtest: final authorized HTTP projection reads current configuration after worker completion
+ok 26 - final authorized HTTP projection reads current configuration after worker completion
+  ---
+  duration_ms: 21.215499
+  type: 'test'
+  ...
+# Subtest: HTTP worker read cannot revive old review across configuration ABA and cannot hide its inbox
+ok 27 - HTTP worker read cannot revive old review across configuration ABA and cannot hide its inbox
+  ---
+  duration_ms: 13.814271
+  type: 'test'
+  ...
+# Subtest: configuration read failure mutes only ordinary review in the authenticated inbox
+ok 28 - configuration read failure mutes only ordinary review in the authenticated inbox
+  ---
+  duration_ms: 8.622344
+  type: 'test'
+  ...
+# Subtest: notices read does not return a private inbox after editor authority is withdrawn during worker read
+ok 29 - notices read does not return a private inbox after editor authority is withdrawn during worker read
+  ---
+  duration_ms: 7.342538
+  type: 'test'
+  ...
+# Subtest: actual workspace worker consumes shared review flag false with isolated original empty transport
+ok 30 - actual workspace worker consumes shared review flag false with isolated original empty transport
+  ---
+  duration_ms: 399.079739
+  type: 'test'
+  ...
+# Subtest: actual workspace worker consumes shared review flag true with isolated original empty transport
+ok 31 - actual workspace worker consumes shared review flag true with isolated original empty transport
+  ---
+  duration_ms: 381.012961
+  type: 'test'
+  ...
+# Subtest: original foreground polling keeps both page and system reminders from disabled/re-enabled old review
+ok 32 - original foreground polling keeps both page and system reminders from disabled/re-enabled old review
+  ---
+  duration_ms: 16.881209
+  type: 'test'
+  ...
+# Subtest: original foreground polling keeps risk while preventing disabled/re-enabled old review
+ok 33 - original foreground polling keeps risk while preventing disabled/re-enabled old review
+  ---
+  duration_ms: 12.771451
+  type: 'test'
+  ...
+# Subtest: real authenticated HTTP and actual workspace worker expose preserved inbox with current ordinary preference
+ok 34 - real authenticated HTTP and actual workspace worker expose preserved inbox with current ordinary preference
+  ---
+  duration_ms: 1108.896815
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5228.695918

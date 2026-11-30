@@ -1,0 +1,12 @@
+{
+  "baselineHead": "d1b78cf9f704b63ecf7d75f7cb0793de29ac3f76",
+  "testBeforeSha256": "2acd5118f49ccd5cec1e339e68696987c7106e1287a30873e65b61d44319c8fd",
+  "productSha256": {
+    "V6_BO/src/core/deep-research-workspace.js": "dedd62e87b510b256b24adf4dd3374ca9e12ecafdba55dfaf5d1556f66808fd1",
+    "V6_BO/src/core/account-equity-evidence.js": "75969a54c3ab64d4a4a3745a5b665a45495c59e668a17e32f654898f61f89d35",
+    "V6_BO/src/core/quote-observation-view.js": "ae535f928140813622285c4162b137066431db406e59e6e1914ebabaf9d1b32e",
+    "V6_BO/src/core/a-share-calendar.js": "70d99e71c41afe49eff19339548682122f81335ae002c52070e4ce65c97e2402"
+  },
+  "testRelativePath": "V6_BO/tests/deep-research-workspace.test.js",
+  "node": "v24.22.3"
+}

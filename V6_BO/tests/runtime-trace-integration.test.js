@@ -34,13 +34,13 @@ test('actual tick retains failure, missing quote and busy outcomes without runni
  const stale=tickFixture({rows:[{...quote,quoteAt:now-15001}]});await stale.c.tick();assert.equal(stale.calls().strategies,0);assert.equal(stale.calls().patrol,1);
 });
 test('actual rebuild root records provider failure and leaves original exception intact',async()=>{
- const error=Error('private original error'),h=harness({S:{stocks:[]},setAllStocks(){},em:{fetchAllStocks:async()=>{throw error;}}});h.load('rebuildPool');
+ const error=Error('private original error'),h=harness({S:{stocks:[]},refreshAllStocks:async()=>{throw error;}});h.load('rebuildPool');
  await assert.rejects(h.c.rebuildPool(),e=>e===error);const [provider,root]=h.trace.read().spans;assert.equal(provider.stage,'market.universe');assert.equal(root.stage,'task.pool');assert.equal(provider.parentSpanId,root.spanId);assert.equal(root.status,'failed');assert.equal(h.trace.read().active,0);
 });
 test('actual merged digest links selected origins only, not dropped signals or ambient timer root',()=>{
  const sends=[],h=harness({INTRADAY:{buf:new Map(),parts:[],timer:1,firstAt:0,lastSent:now},INTRADAY_MAX_ITEMS:1,ALERT_RANK:{},alertScore:r=>r.score,
   freezeRecommendationRows:rows=>rows,freezeNewsRecommendationRows:()=>[],buildAlertsReport:()=> 'fixture digest',pushAll:(msg,force,opt)=>{sends.push({msg,force,opt});return true;}});
- h.load('enqueueIntraday','enqueueIntradayMsg','flushIntraday');const contexts={};
+ require('./helpers/intraday-producer-fixture').install(h.c);const contexts={};
  h.trace.sync('task.tick',()=>{contexts.keep=h.trace.capture();h.c.enqueueIntraday([{code:'600001',type:'a',score:5,ts:now}]);});
  h.trace.sync('task.tick',()=>{contexts.drop=h.trace.capture();h.c.enqueueIntraday([{code:'600002',type:'b',score:1,ts:now}]);});
  h.trace.sync('task.pool',()=>{contexts.part=h.trace.capture();h.c.enqueueIntradayMsg('fixture part',{});});
@@ -60,7 +60,8 @@ test('original editor readiness receives aggregate executed hooks but neither pr
 test('H05 publication projection follows actual rebuildPool cold universe acquisition and not the periodic holding tick',()=>{
  const pool=fn('rebuildPool'),tick=fn('tick');
  assert.match(pool,/trace\.async\('task\.pool'/);
- assert.match(pool,/if \(!S\.stocks\.length\) \{ setAllStocks\(await trace\.async\('market\.universe'/);
+ assert.match(pool,/if \(!S\.stocks\.length\) \{ await trace\.async\('market\.universe'/);
+ assert.match(pool,/await refreshAllStocks\(\)/);
  assert.match(pool,/trace\.sync\('candidate\.publish',span=>\{S\.candidatePool = picked;/);
  assert.match(tick,/trace\.async\('market\.snapshot'/);assert.doesNotMatch(tick,/trace\.sync\('candidate\.publish'/);
 });

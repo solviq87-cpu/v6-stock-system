@@ -1,0 +1,16 @@
+{
+  "scope": "archived-real-public-source-replay",
+  "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+  "asOf": 1796043998199,
+  "bars": 120,
+  "attempts": 16,
+  "modeledOutcomes": 0,
+  "matureIndependentEffectSamples": 0,
+  "sourceStatus": "observed-unverified",
+  "archiveIntegrity": true,
+  "networkCalls": 0,
+  "messagesSent": 0,
+  "canTrade": false,
+  "canNotify": false,
+  "effectVerified": false
+}

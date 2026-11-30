@@ -46,7 +46,11 @@ test('exit advice and unresolved news cannot coexist with a positive add recomme
  const f=fixture({cost:8}),v=f.run(30);
  assert.ok(v.acts.some(a=>a.type==='止盈'));assert.equal(add(v),undefined);
  const drawdown=fixture().run(30,{},rows.map(x=>({...x,high:11})));
- assert.ok(drawdown.acts.some(a=>a.type==='回撤止盈'));assert.equal(add(drawdown),undefined);
+ const observation=drawdown.acts.find(a=>a.type==='历史高点回落观察');
+ assert.ok(observation);assert.equal(observation.quiet,true);assert.equal(observation.canNotify,false);
+ assert.equal(observation.blocksAdding,true);assert.equal(drawdown.userConfirmed,false);
+ assert.equal(drawdown.holdingDrawdownPct,null);assert.ok(!drawdown.acts.some(a=>/回撤止盈|回撤提醒/.test(a.type)));
+ assert.equal(add(drawdown),undefined);
  for(const x of [fixture({newsStatus:'unknown'}),fixture({bad:true})])assert.equal(add(x.run(30)),undefined);
 });
 test('missing, stale and read-only holdings never create portfolio headroom for another stock',async()=>{

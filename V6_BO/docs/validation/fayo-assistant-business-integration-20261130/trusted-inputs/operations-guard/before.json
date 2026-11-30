@@ -1,0 +1,20 @@
+{
+  "head": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+  "scope": "read-only current original source before helper implementation",
+  "helperExisted": false,
+  "serverSha256": "34ff2d29d7f8ff1c549ef3ff9be5c1d099dbe89b07f32da10acee4edc0c17f21",
+  "behaviorReproductionByParent": "parent owns server original-entry reproduction; this file claims source inspection only",
+  "ordinaryOriginalEntries": [
+    "opening 09:15 diagnostic",
+    "manual review-generation failure",
+    "manual auction-generation failure",
+    "srcPkgShip ordinary package status"
+  ],
+  "separateNotModified": [
+    "major _healthAlert",
+    "P24 security",
+    "P22 arbitrary manual note",
+    "P27 isolated CLI",
+    "P28 already integrated WebPush review"
+  ]
+}
