@@ -167,5 +167,12 @@ test('production bridge rejects the original fixture-only facts despite a pure-c
   const verdict=bridge.review({eventId:EVENT,judgedAt:AT,center:'market'},
     {now:AT,eventId:EVENT,text:source.input.message.text,report:{expiresAt:AT+60000}});
   assert.notEqual(verdict.decision,'allow');assert.equal(verdict.sourcePolicy,undefined);
-  assert.ok(verdict.reasonCodes.includes('SOURCE_REVIEW_REQUIRED'));
+  assert.ok(verdict.reasonCodes.includes('RULE_FIXTURE_INPUT_REJECTED'));
+  // Remove only the envelope marker to exercise the original record-level guard.
+  // The records remain fixtureOnly; do not manufacture production approvals.
+  delete source.input.fixtureOnly;
+  const recordVerdict=bridge.review({eventId:EVENT,judgedAt:AT,center:'market'},
+    {now:AT,eventId:EVENT,text:source.input.message.text,report:{expiresAt:AT+60000}});
+  assert.notEqual(recordVerdict.decision,'allow');assert.equal(recordVerdict.sourcePolicy,undefined);
+  assert.ok(recordVerdict.reasonCodes.includes('SOURCE_REVIEW_REQUIRED'));
 });

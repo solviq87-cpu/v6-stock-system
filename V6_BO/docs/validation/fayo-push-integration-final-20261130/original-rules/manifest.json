@@ -46,5 +46,7 @@
       "storedSha256": "08827047203be7be036aab32f0ba598ad7c1764f9e0886c6c8b3cbbd74a4ad56"
     }
   ],
-  "derivedCatalogFingerprint": "e0074607c5cdd5a0a0284d6754559d17749eb00be1ca4b5b1610f64b52e91c14"
+  "derivedCatalogFingerprint": "c65e696f3a0036148e2c1704c32eb202a47ad0fb85459b6f382efe7b0e337e76",
+  "previousDerivedCatalogFingerprint": "e0074607c5cdd5a0a0284d6754559d17749eb00be1ca4b5b1610f64b52e91c14",
+  "derivedFingerprintParentCommit": "270918693ee01bcc3dde9572addf623d0fcd98ee"
 }

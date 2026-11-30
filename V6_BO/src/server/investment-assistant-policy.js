@@ -15,7 +15,7 @@ const CATALOG_RULE_FILES=Object.freeze(['../core/push-rules/index.js','../core/p
 // queued reservation. Pin that diagnostic to the exact reviewed runtime files,
 // not just a version string. A different catalog remains unverified until its
 // original contract has been reviewed; no status probe changes admission.
-const CONTINUATION_CATALOG_FINGERPRINT='e0074607c5cdd5a0a0284d6754559d17749eb00be1ca4b5b1610f64b52e91c14';
+const CONTINUATION_CATALOG_FINGERPRINT='c65e696f3a0036148e2c1704c32eb202a47ad0fb85459b6f382efe7b0e337e76';
 const DELIVERED_CATALOG_FINGERPRINT='4b35791b94fdc4e54b56b5c69bd7bc3b2123bfbc12f5bf02f331ab0f68b4ba1c';
 const time = value => Number.isSafeInteger(value) && value > 0 && value <= MAX_MARKET_INSTANT;
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
@@ -72,11 +72,12 @@ function reason(value, fallback) {
 }
 
 function createAssistantPolicyBridge({loadRules=loadRepositoryRules, config=()=>({}), deliveryReview,
-  buildRuleInput,resolveEvidence,timingPolicies}={}) {
+  buildRuleInput,resolveEvidence,timingPolicies,readDeliveryHistory,readDeliveryIdentity,prepareOriginalFacts}={}) {
   let pinned = null;
   function readiness(current,failureCode=null) {
     const missing=Object.entries({buildRuleInput,resolveEvidence,timingPolicies})
-      .filter(([,value])=>typeof value!=='function').map(([name])=>name);
+      .filter(([name,value])=>typeof value!=='function'&&!(name==='buildRuleInput'&&typeof prepareOriginalFacts==='function'))
+      .map(([name])=>name);
     const item=(status,reasonCode=null,extra={})=>Object.freeze({status,reasonCode,...extra});
     const knownContinuationGap=loadRules===loadRepositoryRules&&current?.catalog&&
       current.sourceKind==='repository-rule-catalog'&&current.catalog.RULE_SET_VERSION==='2026-11-30.2'&&
@@ -125,7 +126,10 @@ function createAssistantPolicyBridge({loadRules=loadRepositoryRules, config=()=>
       return {available:true,ruleVersion:current.ruleVersion,sourceKind:current.sourceKind || 'isolated-fixture',
         sourceFiles:(current.sourceFiles||RULE_FILES).slice(),fingerprint:current.fingerprint,
         ...(current.catalog?{contract:'rule-catalog-v1',ruleSetVersion:current.catalog.RULE_SET_VERSION,
-          evidenceAdapterReady:[buildRuleInput,resolveEvidence,timingPolicies].every(value=>typeof value==='function')}:{} ),
+          evidenceAdapterReady:[buildRuleInput,resolveEvidence,timingPolicies].every(value=>typeof value==='function'),
+          originalHistoryAdapterConnected:typeof readDeliveryHistory==='function',
+          originalIdentityAdapterConnected:typeof readDeliveryIdentity==='function',
+          originalFactAdapterConnected:typeof prepareOriginalFacts==='function'}:{} ),
         readiness:readiness(current)};
     } catch (error) {
       const failureCode=error?.code === 'ENOENT' || error?.code === 'MODULE_NOT_FOUND' ? 'RULE_MODULE_MISSING'
@@ -168,7 +172,7 @@ function createAssistantPolicyBridge({loadRules=loadRepositoryRules, config=()=>
       if (typeof delivery.text !== 'string' || delivery.text !== context.text)
         return answer('deny','ORIGINAL_DELIVERY_TEXT_CHANGED',version);
       if(current.catalog)return require('./assistant-catalog-rule-adapter').reviewCatalogRules(current,event,
-        {...context,eventId,now,delivery},{buildRuleInput,resolveEvidence,timingPolicies});
+        {...context,eventId,now,delivery},{buildRuleInput,resolveEvidence,timingPolicies,readDeliveryHistory,readDeliveryIdentity,prepareOriginalFacts});
       const prepared = current.admission.preparePushPolicy(context.text,options,delivery,now);
       if (!prepared || asynchronous(prepared)) return answer('unknown','RULE_RESULT_UNCLEAR',version);
       if (prepared.ok !== true) return answer(prepared.ok === false?'deny':'unknown',reason(prepared.reason,'RULE_PREPARATION_DENIED'),version);
