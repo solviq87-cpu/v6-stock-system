@@ -119,7 +119,8 @@ function buildVolumeProfile(input={}){
   if(!usableEdges(binEdges))throw Error('成交分布必须使用预先固定的正值递增分箱边界');
   if(!METHODS.includes(method))throw Error('成交分布分配方法无效');
   if(!window||!date(window.startDate)||!date(window.endDate)||window.startDate>window.endDate)throw Error('成交分布固定窗口无效');
-  const edges=binEdges.slice(),base={schemaVersion:1,version:VERSION,evidenceFamily:'price-volume',asOf,source:text(source)?source:null,priceBasis:priceBasis??null,
+  const code=typeof input.code==='string'&&/^\d{6}$/.test(input.code)?input.code:null;
+  const edges=binEdges.slice(),base={schemaVersion:1,version:VERSION,evidenceFamily:'price-volume',code,asOf,source:text(source)?source:null,priceBasis:priceBasis??null,
     method,binEdges:edges,window:{...window},volumeUnit:input.volumeUnit??null,
     adjustmentRef:input.adjustmentRef??null,adjustmentKnownAt:input.adjustmentKnownAt??null,
     actualHoldings:false,actualCost:false,calibratedProbability:false,canTrade:false};
@@ -149,7 +150,12 @@ function buildVolumeProfile(input={}){
   if(valid.some(r=>r.source!=null&&r.source!==source||r.priceBasis!=null&&r.priceBasis!==priceBasis||
       r.volumeUnit!=null&&r.volumeUnit!=='shares'||r.adjustmentRef!=null&&r.adjustmentRef!==input.adjustmentRef))gaps.push('mixed-source-price-basis-or-volume-unit');
   if(method==='price-level'&&valid.some(r=>r.priceLevelsSource!==source))gaps.push('price-level-source-conflict');
-  const priceValid=finite(input.currentPrice)&&input.currentPrice>0&&stamp(input.currentPriceAt)&&input.currentPriceAt<=asOf,
+  // Raw profiles preserve the legacy implicit raw-price contract. Adjusted
+  // profiles need the same explicit adjustment identity for a reference quote.
+  const priceBasisMatched=priceBasis==='unadjusted'
+    ? input.currentPriceBasis==null||input.currentPriceBasis===priceBasis
+    : input.currentPriceBasis===priceBasis&&text(input.adjustmentRef)&&input.currentPriceAdjustmentRef===input.adjustmentRef;
+  const priceValid=priceBasisMatched&&finite(input.currentPrice)&&input.currentPrice>0&&stamp(input.currentPriceAt)&&input.currentPriceAt<=asOf,
     fresh=priceValid&&asOf-input.currentPriceAt<=15000,referencePrice=fresh?input.currentPrice:null;
   base.referencePrice={value:priceValid?input.currentPrice:null,at:stamp(input.currentPriceAt)?input.currentPriceAt:null,
     status:fresh?'fresh-original-price':priceValid?'stale':'unknown',maxAgeMs:15000};
@@ -181,6 +187,7 @@ function buildVolumeProfile(input={}){
 function compareVolumeProfiles(previous,current){
   if(!isSealed(previous)||!isSealed(current))throw Error('成交分布快照缺失或指纹不一致');
   const reasons=[];
+  if(!/^\d{6}$/.test(previous.code||'')||previous.code!==current.code)reasons.push('security-identity-missing-or-changed');
   if(previous.version!==current.version||previous.source!==current.source||previous.priceBasis!==current.priceBasis||
       previous.adjustmentRef!==current.adjustmentRef||previous.method!==current.method||previous.volumeUnit!==current.volumeUnit)reasons.push('method-source-or-price-basis-changed');
   if(JSON.stringify(previous.binEdges)!==JSON.stringify(current.binEdges))reasons.push('bin-edges-changed');

@@ -321,3 +321,16 @@ test('daily, minute and capital evidence honor the later receipt alias and rejec
   const cap={effectiveDate:dates[0],source:'issuer',floatShares:100000000,knownAt:Date.parse(dates[0]+'T08:00:00+08:00'),availableAt:asOf+1};
   assert.equal(evaluate(undefined,{freeFloatHistory:[cap]}).metrics.turnover20.value,null);
 });
+
+test('anchored VWAP rejects a later or malformed evidence receipt alias without losing ordinary VWAP',()=>{
+  const rows=baseline(), at=Date.parse(rows[50].date+'T15:05:00+08:00');
+  const anchor={date:rows[50].date,knownAt:at,declaredAt:at,source:'frozen-breakout-journal',evidenceId:'anchor-clock',selection:'rule-breakout'};
+  for(const availableAt of [at+1,'invalid-clock']){
+    const r=evaluate(rows,{anchor:{...anchor,availableAt}});
+    assert.equal(r.metrics.anchoredVwap.value,null);
+    assert.ok(r.metrics.vwap20.value>0);
+  }
+  assert.ok(evaluate(rows,{anchor:{...anchor,availableAt:at}}).metrics.anchoredVwap.value>0);
+  const alternate={...anchor,availableAt:at};delete alternate.knownAt;
+  assert.ok(evaluate(rows,{anchor:alternate}).metrics.anchoredVwap.value>0);
+});

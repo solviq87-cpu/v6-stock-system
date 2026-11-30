@@ -255,14 +255,16 @@ function profileForSignal(input, rows, { source, priceBasis, availableAt, origin
   const scale = input.volumeUnit === 'shares' ? 1 : input.volumeUnit === 'lots' && Number.isSafeInteger(input.sharesPerLot) && input.sharesPerLot > 0 && input.sharesPerLot <= 10000 ? input.sharesPerLot : null;
   const profileRows = rows.slice(-20).map(row => ({ ...originals.get(row.date), ...row,
     volume: scale !== null ? row.volume * scale : row.volume, volumeUnit: scale === null ? undefined : 'shares' }));
-  const compatiblePrice = input.currentPriceBasis === priceBasis;
+  const compatiblePrice = input.currentPriceBasis === priceBasis && (priceBasis === 'unadjusted' ||
+    typeof input.adjustmentRef === 'string' && input.adjustmentRef.trim().length > 0 && input.currentPriceAdjustmentRef === input.adjustmentRef);
   try {
     const result = buildVolumeProfile({ code: input.code ?? input.symbol, rows: profileRows, asOf: input.asOf, source, priceBasis,
       volumeUnit: scale === null ? undefined : 'shares', amountUnit: input.amountUnit,
       binEdges: spec.binEdges, window: { startDate: profileRows[0].date, endDate: profileRows.at(-1).date },
       tradeDates: input.tradeDates, allocation: spec.method, adjustmentRef: input.adjustmentRef,
       adjustmentKnownAt: input.adjustmentKnownAt, currentPrice: compatiblePrice ? input.currentPrice : undefined,
-      currentPriceAt: compatiblePrice ? input.currentPriceAt : undefined, freeFloatHistory: input.freeFloatHistory,
+      currentPriceAt: compatiblePrice ? input.currentPriceAt : undefined, currentPriceBasis: input.currentPriceBasis,
+      currentPriceAdjustmentRef: input.currentPriceAdjustmentRef, freeFloatHistory: input.freeFloatHistory,
       estimateHoldings: input.estimateHoldings === true });
     return { spec, summary: { ...summarizeVolumeProfile(result), specHash: spec.specHash,
       evidenceContribution: 'shared-with-price-patterns', currentPriceBasisMatched: compatiblePrice } };

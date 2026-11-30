@@ -8,7 +8,7 @@ function fixture(){
   const rows=tradeDates.map((date,i)=>({date,open:9.5+i*.25,close:9.8+i*.4,high:10.5+i*.4,low:9+i*.2,
     volume:1000000*(i+1),knownAt:at(date),turnoverPct:i+1,turnoverKnownAt:at(date),turnoverSource:'public-turnover',
     corporateAction:false,corporateActionKnownAt:at(date,'08:00:00')}));
-  return {rows,tradeDates,source:'public-archived-prices',asOf:at(tradeDates.at(-1)),priceBasis:'unadjusted',volumeUnit:'shares',
+  return {code:'600000',rows,tradeDates,source:'public-archived-prices',asOf:at(tradeDates.at(-1)),priceBasis:'unadjusted',volumeUnit:'shares',
     binEdges:[8,9,10,11,12,13],window:{startDate:tradeDates[0],endDate:tradeDates[2]},allocation:'close-allocation',
     currentPrice:10.5,currentPriceAt:at(tradeDates.at(-1))-10000,
     freeFloatHistory:[{effectiveDate:'2026-11-20',floatShares:100000000,knownAt:at('2026-11-20'),source:'public-capital',verified:true}],estimateHoldings:true};
@@ -137,4 +137,31 @@ test('a later receipt alias or invalid clock cannot authorize a historical volum
     assert.equal(result.A.status,'approximation-only');
     assert.equal(result.B.status,'unavailable');
   }
+});
+
+test('frozen profile migration requires the same explicit security identity',()=>{
+  const f=fixture(), first=P.buildVolumeProfile(f);
+  const later={...f,window:{startDate:f.tradeDates[1],endDate:f.tradeDates[3]}};
+  assert.equal(P.compareVolumeProfiles(first,P.buildVolumeProfile(later)).status,'descriptive-comparison');
+  for(const code of ['600001',undefined]){
+    const comparison=P.compareVolumeProfiles(first,P.buildVolumeProfile({...later,code}));
+    assert.equal(comparison.status,'not-comparable');
+    assert.ok(comparison.reasons.includes('security-identity-missing-or-changed'));
+    assert.equal(comparison.migration,null);
+  }
+  assert.equal(P.compareVolumeProfiles(P.buildVolumeProfile({...f,code:undefined}),P.buildVolumeProfile({...later,code:undefined})).status,'not-comparable');
+});
+test('raw reference prices cannot be compared with differently adjusted profile bins',()=>{
+  const f=fixture();
+  assert.equal(P.buildVolumeProfile({...f,currentPriceBasis:'qfq'}).A.distribution.abovePriceShare,null);
+  const adjusted={...f,priceBasis:'qfq',adjustmentRef:'qfq-frozen-v1',adjustmentKnownAt:f.asOf};
+  for(const patch of [{},{currentPriceBasis:'unadjusted'},{currentPriceBasis:'qfq',currentPriceAdjustmentRef:'other-vintage'}]){
+    const r=P.buildVolumeProfile({...adjusted,...patch});
+    assert.equal(r.status,'approximation-only');
+    assert.equal(r.referencePrice.status,'unknown');
+    assert.equal(r.A.distribution.abovePriceShare,null);
+  }
+  const matched=P.buildVolumeProfile({...adjusted,currentPriceBasis:'qfq',currentPriceAdjustmentRef:'qfq-frozen-v1'});
+  assert.equal(matched.referencePrice.status,'fresh-original-price');
+  assert.notEqual(matched.A.distribution.abovePriceShare,null);
 });

@@ -464,3 +464,13 @@ test('later declared original-strategy, regime and ablation evidence cannot ente
   assert.equal(record.originalSelected,null);assert.equal(record.regime,'unknown');assert.equal(record.ablationBaselineSelected,null);
   assert.equal(run(f,[frozen]).byHorizon[5].pairedAblation.train.pairedSamples,0);
 });
+
+test('an explicitly mismatched signal price basis cannot enter a frozen evaluation selection',()=>{
+  const f=fixture(),item=input(f,30);
+  item.signal.priceBasis='qfq';
+  const record=scan(f,30,[item]).records[0];
+  assert.equal(record.selected,null);
+  assert.equal(record.qualityReason,'signal-evidence-identity-or-time');
+  item.signal.priceBasis='unadjusted';
+  assert.equal(scan(f,30,[item]).records[0].selected,true);
+});

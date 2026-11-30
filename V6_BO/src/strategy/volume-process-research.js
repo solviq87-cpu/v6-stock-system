@@ -159,7 +159,7 @@ function vwapFor(rows, input) {
     bars: rows.length, method: 'sum-cny-turnover/sum-shares', priceBasis: 'unadjusted', actualHolderCost: false };
 }
 function anchoredVwap(rows, input) {
-  const anchor = input.anchor, knownAt = stamp(anchor?.knownAt), declaredAt = stamp(anchor?.declaredAt);
+  const anchor = input.anchor, knownAt = latestEvidenceTime(anchor, stamp), declaredAt = stamp(anchor?.declaredAt);
   if (!anchor || !isAShareCalendarDate(anchor.date) || !['predeclared-event', 'rule-breakout', 'session-open'].includes(anchor.selection) ||
     typeof anchor.source !== 'string' || !anchor.source.trim() || typeof anchor.evidenceId !== 'string' || !anchor.evidenceId.trim() ||
     knownAt === null || declaredAt === null || knownAt > declaredAt || declaredAt > input.asOf ||

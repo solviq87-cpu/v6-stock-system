@@ -93,6 +93,7 @@ function qualitySnapshot(item, asOf, tradeDate, calendarIndex, protocol) {
   if (signal && (!stamp(signalAt) || signalAt>asOf || signal.strategyVersion==null ||
       signal.code!==item.code || !stamp(signal.availableAt) || signal.availableAt>asOf ||
       !stamp(signal.dataAt) || signal.dataAt>asOf || signal.source!==source ||
+      signal.priceBasis!=null && signal.priceBasis!==priceBasis ||
       signal.dataAt>signal.availableAt || signal.availableAt>signalAt ||
       chinaDay(signal.dataAt)===tradeDate && window.some(b=>stamp(knownAt(b))&&knownAt(b)>signal.availableAt)))
     reason ||= 'signal-evidence-identity-or-time';
