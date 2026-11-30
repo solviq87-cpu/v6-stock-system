@@ -48,4 +48,13 @@ function contextReference(e,status){
   if(declared(e,key))reference[key]=structuredClone(e[key]);
  return reference;
 }
-module.exports={contextVisible,contextReference};
+// Freshness is measured from the original source clock when supplied.
+// The observation clock is not allowed to make an old source current.
+function contextFresh(e,{asOf,tradeDate,maxAgeMs=1200000}={}){
+ if(!contextVisible(e,asOf)||!Number.isSafeInteger(maxAgeMs)||maxAgeMs<1||maxAgeMs>86400000)return false;
+ const cutoff=researchInstant(asOf),observed=researchInstant(e.observedAt);
+ const source=declared(e,'sourceTimestamp')?researchInstant(e.sourceTimestamp):observed;
+ const onDay=t=>t!==null&&new Date(t+8*3600000).toISOString().slice(0,10)===tradeDate;
+ return onDay(cutoff)&&onDay(observed)&&onDay(source)&&cutoff-observed<=maxAgeMs&&cutoff-source<=maxAgeMs;
+}
+module.exports={contextVisible,contextReference,contextFresh};

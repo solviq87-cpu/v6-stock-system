@@ -2,7 +2,7 @@
 // Research-only explanation based exclusively on the scanner's own evidence.
 // No causal return attribution, guessed quotes, score mutation or trading action.
 const {summarizeConditions}=require('../core/research-decision-review');
-const {contextVisible,contextReference}=require('./research-context-evidence');
+const {contextFresh,contextReference}=require('./research-context-evidence');
 const finite = v => typeof v === 'number' && Number.isFinite(v);
 const text = (v, size = 160) => typeof v === 'string' ? v.slice(0, size) : '';
 const unique = values => [...new Set(values.filter(Boolean))];
@@ -147,7 +147,7 @@ function candidateRationale(item = {}, {stock = null, evaluated = null, asOf = D
   for (const news of item?.issuerEvidence?.riskClues || []) risks.push('公告风险标题待核对：' + text(news.title, 100));
   if ((item?.issuerEvidence?.conflicts || []).length) risks.push('公告标题存在正负面冲突，需核对原文');
   const price=identityOK&&binding!=='ambiguous'?priceObservation(stock,safe,asOf):null;
-  const boundContext=(e,source)=>e===undefined||e===null||contextVisible(e,asOf)&&
+  const boundContext=(e,source)=>e===undefined||e===null||contextFresh(e,{asOf,tradeDate:e.tradeDate})&&
     validTime(e.observedAt)&&e.source===source&&validTime(safe.timestamp)&&e.tradeDate===chinaDay(safe.timestamp);
   const marketKnown=l.marketStatus==='observed-unverified'&&score(l.marketBreadth)&&!!text(l.marketSource,120).trim()&&
     boundContext(l.marketEvidence,l.marketSource);

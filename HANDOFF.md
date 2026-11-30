@@ -10,6 +10,12 @@
 - [本轮台账](V6_BO/docs/validation/fayo-push-integration-final-20261130/README.md) · [CI失败及修复](V6_BO/docs/validation/fayo-push-integration-final-20261130/CI_FOLLOWUP.json)。以下全部保留为各原提交历史。
 <!-- CURRENT_CHECKPOINT_END -->
 
+## 八项智能能力专项独立分支 · 2026-12-01
+
+基于 dev 110c609ee6c7a0854f7fbb51bb3f27bf52b6d074；第一批修复市场/板块/指数原始研究时点及候选解释的旧证据准入。隔离逻辑对照14/22→22/22，新增22项Node用例待精确提交CI；未执行完整回归，不改变正式权重、15秒执行门禁、发布者、数据卷或正式版本，不部署/外发。回退本专项代码即可，无账本迁移。原六专项及下列历史不变。见 [本轮证据](docs/validation/fayo-eight-core-intelligence-20261201/ROUND1_CONTEXT_FRESHNESS.md)。
+
+
+
 ## 当前本地集成检查点 · 推送与并行专项
 
 基线 #641/52f5c15e；精确接收 #642/a2cbd607、#643/b548feec、#644/f78a00fb，已在隔离分支依次合并。共享认证/持仓冲突保留双方保护及历史证据；组合检查146、154、233及最新H01关联278分别通过，不累计。本轮原全量、双端与启动门禁待统一冻结验证；尚未合 dev、未部署、未外发。原36项和最终审核/生产证据/真实期限/成熟效果等余项不因合并解除。[接收与合并证据](V6_BO/docs/validation/fayo-push-integration-final-20261130/INTEGRATION.json) · [当前36项](V6_BO/docs/validation/fayo-push-integration-final-20261130/ACCEPTANCE_MATRIX.json)。下方记录按原版本保留。

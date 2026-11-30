@@ -1,6 +1,6 @@
 'use strict';
 const {evaluateMarketSectorResilience}=require('./market-sector-resilience');
-const {contextVisible,contextReference}=require('./research-context-evidence');
+const {contextFresh,contextReference}=require('./research-context-evidence');
 // All market/sector context is imported, time-scoped and unverified.
 // This module never alters official stock selection, position alerts or paper orders.
 const dateOk=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&
@@ -10,7 +10,7 @@ const scoreOk=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&
 const chinaDate=now=>new Date(now+8*3600000).toISOString().slice(0,10);
 const safeName=value=>typeof value==='string'?value.slice(0,80):'';
 const validObserved=(e,{asOf,date,maxAgeMs=1200000})=>
- e&&typeof e==='object'&&!Array.isArray(e)&&contextVisible(e,asOf)&&dateOk(e.tradeDate)&&e.tradeDate===date&&
+ e&&typeof e==='object'&&!Array.isArray(e)&&contextFresh(e,{asOf,tradeDate:date,maxAgeMs})&&dateOk(e.tradeDate)&&e.tradeDate===date&&
  typeof e.source==='string'&&e.source.trim().length>0&&e.source.length<=120&&
  Number.isSafeInteger(e.observedAt)&&e.observedAt>0&&
  e.observedAt<=asOf&&asOf-e.observedAt<=maxAgeMs&&chinaDate(e.observedAt)===date;
