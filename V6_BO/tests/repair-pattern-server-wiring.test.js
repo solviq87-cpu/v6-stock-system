@@ -607,3 +607,95 @@ test('confirmation regression uses the original correction priority and only byp
   assert.ok(checked.some(row => row.eventId === event.eventId && row.allowed && row.current));
   assert.equal(sent.includes(runtime.read().changes.find(row => row.code === quotes[0].code && row.kind === 'confirmed').eventId), false);
 });
+
+test('real klineRows rejects cross-stock metadata and rows on every cache or source path', async () => {
+  const good = {...snapshot(), code: '600001', symbol: '600001'};
+  const badInputs = [
+    {...snapshot(), code: '600002'},
+    {...snapshot(), symbol: '600002'},
+    {...snapshot(), code: '600001', symbol: '600002'},
+    snapshot(history().map((row, index) => index === 20 ? {...row, symbol: '600002'} : row))
+  ];
+  for (const bad of badInputs) {
+    for (const layer of ['memory', 'disk', 'response']) {
+      const x = historyReader({[layer]: bad, response: layer === 'response' ? bad : null});
+      assert.equal((await x.read('600001', 80)).length, 0, layer);
+      assert.equal(x.calls.writes.length, 0, 'a contradictory snapshot is never persisted');
+      assert.equal(x.calls.fetch.length, 1);
+    }
+    const recovered = historyReader({memory: bad, disk: bad, response: good});
+    assert.equal((await recovered.read('600001', 80)).length, 80);
+    assert.equal(recovered.calls.writes.length, 1);
+    assert.equal(recovered.context._klineReadMeta.get('600001').snapshot.code, '600001');
+    assert.equal(recovered.context._klineReadMeta.get('600001').snapshot.symbol, '600001');
+  }
+  const memory = historyReader({memory: good, response: null});
+  assert.equal((await memory.read('600001', 80)).length, 80);
+  assert.equal(memory.calls.fetch.length, 0);
+  assert.equal(memory.context._klineReadMeta.get('600001').snapshot.code, '600001');
+  const disk = historyReader({disk: good, response: null});
+  assert.equal((await disk.read('600001', 80)).length, 80);
+  assert.equal(disk.calls.fetch.length, 0);
+  assert.equal(disk.context._klineReadMeta.get('600001').snapshot.symbol, '600001');
+});
+
+test('real candidate and plan projections preserve explicit quote identity and basis for both universes', async () => {
+  const R = serverRequire('./src/strategy/repair-pattern-research');
+  const RT = serverRequire('./src/server/repair-pattern-runtime');
+  const NP = serverRequire('./nextplan');
+  for (const originalCandidate of [true, false]) {
+    for (const [patch, allowed] of [
+      [{symbol: '600001', priceBasis: 'unadjusted'}, true],
+      [{symbol: '600001', priceBasis: 'qfq'}, false],
+      [{symbol: '600002', priceBasis: 'unadjusted'}, false]
+    ]) {
+      const clean = stock({price: 13.7, pct: 3, turnover: 6, mainInflow: 2e7});
+      const quote = {...clean, ...patch};
+      const rows = history(true);
+      const readMeta = {snapshot: {source: 'em', priceBasis: 'unadjusted', receivedAt: initialTime - 500}};
+      const signal = R.evaluateRepairPattern(RT.repairInputFromCachedBars({
+        stock: clean, rows, readMeta, now: initialTime}));
+      assert.equal(signal.state, 'repair_confirmed');
+      assert.equal(signal.eligibleForPlanReview, true);
+      const x = fixture({stocks: [quote], tracked: [signal]});
+      x.bars.splice(0, x.bars.length, ...rows);
+      if (originalCandidate) x.state.trendPool = [quote];
+      x.state.sectors = [{name: '电子', pct: 3}];
+      x.state.fundDays = new Map([['600001', rows.slice(-3).map(row => ({date: row.date,
+        main: 2e7, super: 1e7, big: 1e7, mid: -1e7, small: -1e7}))]]);
+      x.context.getRepairObservationReader = () => ({read: () => ({
+        rows, readMeta, observationHash: 'fixture-observation-hash'})});
+      const planCalls = [];
+      const originalPlans = serverRequire('./src/strategy/repair-pattern-plan');
+      let repairUniverse;
+      x.context.RepairPlans.buildRepairResearchPlans = options => {
+        repairUniverse = options.universe;
+        return originalPlans.buildRepairResearchPlans(options);
+      };
+      Object.assign(x.context, {
+        NP: {...NP, buildPlan(universe, options) {
+          planCalls.push({universe, options}); return NP.buildPlan(universe, options);
+        }},
+        em: {pool: (items, worker) => Promise.all(items.map(worker))},
+        themeStrengthOf: () => ({theme: '电子', sectorZT: 4, inflowSum: 1e8}),
+        researchQuoteFields: row => row, nextTradeDay: () => '2026-12-01',
+        staleMark() {}, marketReady: () => true
+      });
+      const candidates = x.nextPlan();
+      assert.equal(candidates.length, 1);
+      assert.equal(candidates[0].symbol, patch.symbol);
+      assert.equal(candidates[0].priceBasis, patch.priceBasis);
+      vm.runInContext(productionFunction('computeNextPlan'), x.context);
+      const planned = await x.context.computeNextPlan(80);
+      assert.equal(repairUniverse.length, 1);
+      assert.equal(repairUniverse[0].stock.symbol, patch.symbol);
+      assert.equal(repairUniverse[0].stock.priceBasis, patch.priceBasis);
+      assert.equal(planCalls[1].universe.length, allowed ? 1 : 0);
+      if (!allowed) {
+        assert.equal(planned.plan.repairResearch.drafts.length, 0);
+        assert.ok(planned.plan.repairResearch.blocked.some(row => row.code === '600001'));
+      }
+      assert.equal(x.calls.push.length, 0);
+    }
+  }
+});

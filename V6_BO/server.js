@@ -7245,6 +7245,7 @@ async function klineRows(code) {
     if(typeof _klineReadMeta!=='undefined'){
       if(_klineReadMeta.size>1500)_klineReadMeta.clear();
       _klineReadMeta.set(code,{snapshot:{src:snapshot?.src,source:snapshot?.source,
+        ...(snapshot?.code!=null?{code:snapshot.code}:{}),...(snapshot?.symbol!=null?{symbol:snapshot.symbol}:{}),
         adjust:snapshot?.adjust,adjustment:snapshot?.adjustment,priceBasis:snapshot?.priceBasis,frequency:snapshot?.frequency,period:snapshot?.period,receivedAt:snapshot?.receivedAt,
         amountUnit:snapshot?.amountUnit,amountMethod:snapshot?.amountMethod,
         volumeUnit:snapshot?.volumeUnit,sharesPerLot:snapshot?.sharesPerLot},cacheLayer,cacheAt,lastAttemptAt,targetDate:target});
@@ -7258,6 +7259,13 @@ async function klineRows(code) {
   //   写成**局部**函数（不引顶层符号）：多个套件用 new Function 注入本函数体，顶层新符号会缺。
   const valid = k => {
     if(!k||!Array.isArray(k.rows)||!k.rows.length)return false;
+    // Preserve legacy code-less daily rows; explicitly contradictory stock
+    // identities must not reach any consumer or be rewritten into this cache.
+    // Exchange-prefixed index contracts remain unchanged.
+    if(typeof code==='string'&&/^\d{6}$/.test(code)){
+      const sameSecurity=row=>row&&['code','symbol'].every(key=>row[key]==null||row[key]===code);
+      if(!sameSecurity(k)||!k.rows.every(sameSecurity))return false;
+    }
     const basis=[k.adjust,k.adjustment,k.priceBasis].filter(v=>v!=null);
     const expected=/^[01]\.\d{6}$/.test(code)?['qfq','unadjusted']:['qfq'];
     if(basis.some(v=>!expected.includes(v))||new Set(basis).size>1||
@@ -11004,6 +11012,9 @@ function nextPlanUniverse() {
     const _sn = _npSnap.get(s.code);
     out.push({
       ...reviewSnapshotFields(s),
+      // The repair gate checks the original quote; do not drop explicit
+      // identity or price-basis contradictions in this projection.
+      ...(s.symbol!=null?{symbol:s.symbol}:{}),...(s.priceBasis!=null?{priceBasis:s.priceBasis}:{}),
       code: s.code, name: s.name, price: s.price, pct: s.pct, turnover: s.turnover,
       mainInflow: (s.mainInflow != null) ? s.mainInflow : (_sn ? _sn.mainInflow : undefined),
       from,
@@ -11070,7 +11081,9 @@ async function computeNextPlan(limitN) {
     } : null;
     const fd = (S.fundDays && S.fundDays.get) ? (S.fundDays.get(c.code) || []) : [];
     return {
-      stock: { ...reviewSnapshotFields(c), code: c.code, name: c.name, price: c.price, pct: c.pct, turnover: c.turnover, mainInflow: c.mainInflow,
+      stock: { ...reviewSnapshotFields(c),
+        ...(c.symbol!=null?{symbol:c.symbol}:{}),...(c.priceBasis!=null?{priceBasis:c.priceBasis}:{}),
+        code: c.code, name: c.name, price: c.price, pct: c.pct, turnover: c.turnover, mainInflow: c.mainInflow,
         repairResearchOnly: c.repairResearchOnly === true, repairSignal: c.repairSignal || null },
       rows: rows || [], sector, fundDays: fd, elapsedMin: 240, priceBasis: 'unadjusted',
       rowsPriceBasis: _klineReadMeta.get(c.code)?.snapshot?.priceBasis || _klineReadMeta.get(c.code)?.snapshot?.adjust || null,
