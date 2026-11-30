@@ -29,6 +29,8 @@ const validCalendar = a => Array.isArray(a) && a.length >= 2 && a.length <= 1000
 const validCode = code => typeof code === 'string' && /^\d{6}$/.test(code);
 const benchmarkIdentityOk = v => !!v && /^[A-Za-z0-9_.-]{1,32}$/.test(v.code||'') && text(v.source) && basisOk(v.priceBasis);
 const knownAt = b => latestEvidenceTime(b,v=>stamp(v)?v:null);
+// Explicit date aliases must describe this scan, not a prior decision.
+const sameDeclaredTradeDate=(v,d)=> (v.date==null||v.date===d) && (v.tradeDate==null||v.tradeDate===d);
 const artificial = v => /synthetic|fixture|mock|demo|test-sample/i.test(String(v || ''));
 const basisOk = b => b === 'unadjusted' || b === 'split-adjusted-point-in-time';
 function check(condition, message) { if (!condition) throw new Error(message); }
@@ -104,7 +106,7 @@ function qualitySnapshot(item, asOf, tradeDate, calendarIndex, protocol) {
   const closes=window.slice(-20).map(b=>b?.close), amount=window.slice(-20).map(b=>b?.amount);
   const original=item?.originalStrategy;
   const originalUsable=matchesDeclaredSecurity(original,item.code) && typeof original.selected==='boolean' && text(original.version) && original.version===protocol.originalStrategyVersion &&
-    stamp(original.availableAt) && stamp(knownAt(original)) && knownAt(original)<=asOf;
+    sameDeclaredTradeDate(original,tradeDate) && stamp(original.availableAt) && stamp(knownAt(original)) && knownAt(original)<=asOf;
   const context=item?.marketContext;
   const regime=contextVisible(context,asOf) && ['up','sideways','down'].includes(context.regime) &&
     (context.date==null||context.date===tradeDate) && (context.tradeDate==null||context.tradeDate===tradeDate) &&
@@ -169,7 +171,8 @@ function freezeRepairScan({scanId, protocol, asOf, frozenAt=asOf, tradeDate, exp
     const extreme=signal?.cohort==='extreme' || signal?.riskBucket==='extreme-or-extended' || item.cohort==='extreme';
     const baseline=item.ablationBaseline,baselineUsable=protocol.ablation && baseline &&
       baseline.version===protocol.ablation.baselineVersion && typeof baseline.selected==='boolean' &&
-      stamp(baseline.availableAt) && stamp(knownAt(baseline)) && knownAt(baseline)<=asOf && baseline.inputFingerprint===quality.featureFingerprint &&
+      sameDeclaredTradeDate(baseline,tradeDate) && stamp(baseline.availableAt) && stamp(knownAt(baseline)) && knownAt(baseline)<=asOf &&
+      stamp(quality.featureAvailableAt) && knownAt(baseline)>=quality.featureAvailableAt && baseline.inputFingerprint===quality.featureFingerprint &&
       baseline.code===code && matchesDeclaredSecurity(baseline,code) && baseline.source===quality.source;
     return {code,state,signalId:typeof signal?.signalId==='string'?signal.signalId:null,
       selected:selection.planReviewSelected, ...selection, ...quality,

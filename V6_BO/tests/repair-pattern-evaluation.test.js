@@ -539,3 +539,34 @@ test('explicit benchmark, original-strategy and signal identity contradictions s
   const report=run(f,[frozen],{marketSeries:{code:'000300',source:'market',priceBasis:'unadjusted',bars:marketBars}});
   assert.equal(report.rows[0].marketNetReturnPct,null);
 });
+
+test('explicit original and ablation decision dates cannot cross the frozen scan date',()=>{
+  const f=withAblation(fixture()),d=f.dates[30],prior=f.dates[29],future=f.dates[31];
+  for(const patch of [{date:prior},{tradeDate:future},{date:d,tradeDate:prior}]){
+    const original=baseline(input(f,30));Object.assign(original.originalStrategy,patch);
+    const s=scan(f,30,[original]);assert.equal(s.records[0].selected,true);
+    assert.equal(s.records[0].originalSelected,null);
+    assert.equal(run(f,[s]).byHorizon[5].comparisons.train.summary.original.pairedDates,0);
+    const ablated=baseline(input(f,30),patch),a=scan(f,30,[ablated]);
+    assert.equal(a.records[0].selected,true);assert.equal(a.records[0].ablationBaselineSelected,null);
+    assert.equal(run(f,[a]).byHorizon[5].pairedAblation.train.pairedSamples,0);
+  }
+  const both=baseline(input(f,30),{date:d,tradeDate:d});
+  Object.assign(both.originalStrategy,{date:d,tradeDate:d});
+  const good=scan(f,30,[both]).records[0];
+  assert.equal(good.originalSelected,true);assert.equal(good.ablationBaselineSelected,false);
+});
+
+test('ablation decision availability cannot precede its identical frozen input window',()=>{
+  const f=withAblation(fixture()),d=f.dates[30],availableAt=at(d);
+  const early=scan(f,30,[baseline(input(f,30),{availableAt:availableAt-1})]);
+  assert.equal(early.records[0].selected,true);assert.equal(early.records[0].ablationBaselineSelected,null);
+  const report=run(f,[early]).byHorizon[5].pairedAblation.train;
+  assert.equal(report.pairedSamples,0);assert.equal(report.missingBaseline,1);
+  const same=scan(f,30,[baseline(input(f,30),{availableAt})]);
+  assert.equal(same.records[0].ablationBaselineSelected,false);
+  const latestAlias=scan(f,30,[baseline(input(f,30),{availableAt:availableAt-1,knownAt:availableAt})]);
+  assert.equal(latestAlias.records[0].ablationBaselineSelected,false);
+  const future=scan(f,30,[baseline(input(f,30),{availableAt,knownAt:availableAt+1})]);
+  assert.equal(future.records[0].ablationBaselineSelected,null);
+});
