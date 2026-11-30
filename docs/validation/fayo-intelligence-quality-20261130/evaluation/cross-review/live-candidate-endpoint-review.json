@@ -1,0 +1,86 @@
+{
+  "reviewer": "fair_evaluation",
+  "scope": "actual server route bodies in VM; actual bridge/research/reply; injected market I/O and editor-session predicate",
+  "status": "passed",
+  "tests": 16,
+  "passed": 16,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "routes": [
+    "/api/research/live-market",
+    "/api/research/decision-pipeline"
+  ],
+  "observations": {
+    "candidatePoolMutationIsolation": true,
+    "provided": 73,
+    "selected": 50,
+    "omitted": 23,
+    "initialDeniedStatus": 403,
+    "wrongMethodStatus": 405,
+    "revokedDuringAwaitStatus": 403,
+    "privateResultDisclosedAfterRevocation": false,
+    "accountSentinelUnchanged": true,
+    "newOutboundOrTradingAuthority": false,
+    "realProviderOrDeployedHttpVerified": false
+  },
+  "sources": [
+    {
+      "path": "V6_BO/server.js",
+      "sha256": "0836b14e3a96a89824b1b86e2c27a7982552c59a0ef27005c9ef967edc0bbd58"
+    },
+    {
+      "path": "V6_BO/src/core/live-candidate-bridge.js",
+      "sha256": "1eb8e105397867bfd2508d701bc91d8e288e3e361d668a3c0947c403f9358a26"
+    },
+    {
+      "path": "V6_BO/src/core/live-market-research.js",
+      "sha256": "1ef7f7e916261fa77ef0e96934e29eb279854362b58758978c715e6a8e431db8"
+    },
+    {
+      "path": "V6_BO/src/core/decision-research-pipeline.js",
+      "sha256": "08f6017d90eb4d1d9de083ad530637b960bda1f117510474ceb9d20925444cea"
+    },
+    {
+      "path": "V6_BO/src/server/research-read-reply.js",
+      "sha256": "47252679dd728dfbdebd4efa13cf73a9c4b55bb89134dee8f5dc9045b0c3e34e"
+    }
+  ],
+  "packagedReproduction": {
+    "summary": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "stdoutSha256": "dd33ed902e89342e41e32a7464c2b1e7f719d6e6ac94fbad742b1512a0ea5258",
+    "sourceFiles": [
+      {
+        "path": "V6_BO/server.js",
+        "sha256": "0836b14e3a96a89824b1b86e2c27a7982552c59a0ef27005c9ef967edc0bbd58",
+        "matchesOriginalReview": true
+      },
+      {
+        "path": "V6_BO/src/core/live-candidate-bridge.js",
+        "sha256": "1eb8e105397867bfd2508d701bc91d8e288e3e361d668a3c0947c403f9358a26",
+        "matchesOriginalReview": true
+      },
+      {
+        "path": "V6_BO/src/core/live-market-research.js",
+        "sha256": "1ef7f7e916261fa77ef0e96934e29eb279854362b58758978c715e6a8e431db8",
+        "matchesOriginalReview": true
+      },
+      {
+        "path": "V6_BO/src/core/decision-research-pipeline.js",
+        "sha256": "08f6017d90eb4d1d9de083ad530637b960bda1f117510474ceb9d20925444cea",
+        "matchesOriginalReview": true
+      },
+      {
+        "path": "V6_BO/src/server/research-read-reply.js",
+        "sha256": "47252679dd728dfbdebd4efa13cf73a9c4b55bb89134dee8f5dc9045b0c3e34e",
+        "matchesOriginalReview": true
+      }
+    ]
+  }
+}

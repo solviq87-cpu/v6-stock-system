@@ -25204,11 +25204,12 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if (!payload || typeof payload!=='object' || Array.isArray(payload))
       return json(res,{ok:false,error:'研究参数必须为对象'});
     return (async()=>{try{
+      const inputScope=require('./src/core/live-candidate-bridge').freezeCandidateInputScope(S.candidatePool||[]);
       const result=await require('./src/core/live-market-research').researchLiveMarket({
         scores:payload.scores,scoreSource:payload.scoreSource,scoreDate:payload.scoreDate,
-        minCoverage:payload.minCoverage,candidates:(S.candidatePool||[]).slice(0,50)
+        minCoverage:payload.minCoverage,candidates:inputScope.candidates
       });
-      return reply(200,{ok:true,...result});
+      return reply(200,{ok:true,...result,candidateInputScope:inputScope.coverage});
     }catch(e){return reply(200,{ok:false,verifiedLive:false,error:'实时市场研究失败: '+String(e.message||e).slice(0,180)});}})();
   }
   // Auditable vertical slice: quote -> regime -> independent strategy evidence -> risk -> release gate.
@@ -25225,12 +25226,13 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if (!payload||typeof payload!=='object'||Array.isArray(payload))
       return json(res,{ok:false,error:'研究参数必须为对象'});
     return (async()=>{try{
+      const inputScope=require('./src/core/live-candidate-bridge').freezeCandidateInputScope(S.candidatePool||[]);
       const result=await require('./src/core/decision-research-pipeline').buildDecisionResearch({
-        candidates:(S.candidatePool||[]).slice(0,50),scores:payload.scores,
+        candidates:inputScope.candidates,scores:payload.scores,
         scoreSource:payload.scoreSource,scoreDate:payload.scoreDate,
         minCoverage:payload.minCoverage,ruleInputs:{scores:payload.scores}
       });
-      return reply(200,{ok:true,...result});
+      return reply(200,{ok:true,...result,candidateInputScope:inputScope.coverage});
     }catch(e){return reply(500,{ok:false,error:'研究主链路失败: '+String(e.message||e).slice(0,180)});}})();
   }
   if(p==='/api/research/automatic-evidence'){

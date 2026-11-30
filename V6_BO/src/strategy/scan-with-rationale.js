@@ -24,6 +24,7 @@ function annotateScanReport(report, {stocks = [], now = report?.asOf} = {}) {
       officialCandidate:item.rationale.selection.officialCandidate,
       matchedRuleCount:item.rationale.selection.ruleCount,
       independentFamilyCount:item.rationale.selection.independentFamilyCount,
+      evidenceIndependence:item.rationale.evidenceIndependence,
       matchedRules:item.rationale.selection.rules.map(rule => ({id:rule.id,name:rule.name})),
       explanation:item.rationale.selection.explanation,
       riskCount:item.rationale.risks.length,reviewPriority:item.rationale.reviewPriority,
@@ -31,7 +32,16 @@ function annotateScanReport(report, {stocks = [], now = report?.asOf} = {}) {
       asOf: item.rationale.asOf,
       note:'研究观察池，不承诺上涨或交易可执行'}));
   return {...report, items, researchWatchlist,
-    rationaleVersion:'20261127-research2',
+    researchSelectionAudit:{inputRows:items.length,selectedRows:researchWatchlist.length,
+      scope:'provided-scanner-items',fullMarketCoverage:false,
+      ranking:'risk-and-evidence-review-lane-then-existing-score',ruleCountsAffectRanking:false,
+      rows:items.map((item,index)=>({inputIndex:index,symbol:item.symbol,
+        selected:item.rationale.selection.watchEligible,lane:item.rationale.reviewPriority.lane,
+        reasons:item.rationale.selection.watchEligible?[]:[...new Set([
+          ...item.rationale.reviewPriority.riskReasons,...item.rationale.reviewPriority.missing,
+          ...(!item.rationale.selection.ruleCount?['无可追溯命中规则']:[]),
+          '原候选研究资格未通过'])]}))},
+    rationaleVersion:'20261130-research-quality-1',
     rationaleNote:'按已提供的原策略、K线、板块、公告和风险证据解释；价格上涨原因未独立证实，不对外实盘下单'};
 }
 function scanUniverseWithRationale(input = {}) {

@@ -2,7 +2,7 @@
 // Only dated historical research inputs can supply a dated explanation.
 // Reuse existing strategy/linkage engines; never grant a live/official trading status.
 const {scanUniverseWithRationale}=require('../strategy/scan-with-rationale');
-const {candidateReviewPriority,compareResearchPriority}=require('../strategy/candidate-rationale');
+const {attachCandidateReview,compareResearchPriority}=require('../strategy/candidate-rationale');
 const {catalog:openSourceCatalog,evaluateOpenSourceRules}=require('../strategy/open-source-research-signals');
 const {catalog:linkedResearchCatalog,evaluateLinkedResearch}=require('../strategy/linked-factor-research');
 const {catalog:qualityResearchCatalog,evaluateQualityMomentumResearch}=require('../strategy/quality-volume-reversal-research');
@@ -84,7 +84,7 @@ function historicalExplanations(history,{market={},announcements=[]}={}){
   const issuerRiskNotes=[...issuer.riskClues,...issuer.conflicts].map(x=>'公告标题风险待核对：'+x.title);
   const cohortEvidence=cohort.bySymbol[item.symbol]||{status:'unknown',
    reason:cohort.reason||'个股所属板块不在本次可比横向研究集合中'};
-  const rationale={...item.rationale,pointInTimeUniverse,openSourceResearch:research,
+  let rationale={...item.rationale,pointInTimeUniverse,openSourceResearch:research,
    linkedFactorResearch:linked,linkedFactors:linked.factors,
    qualityResearch:quality,qualityFactors:quality.factors,
    sectorCohortRps:cohortEvidence,
@@ -101,7 +101,9 @@ function historicalExplanations(history,{market={},announcements=[]}={}){
     watchEligible,officialCandidate:false,status:'historical-research-only',historicalOnly:true,
     researchDeprioritized:preference.researchDeprioritized,
     preferenceReason:preference.researchDeprioritized?preference.reason:null}};
-  rationale.reviewPriority=candidateReviewPriority(item,rationale,{
+  rationale=attachCandidateReview(item,{...rationale,ruleCoverage:{...rationale.ruleCoverage,
+   providedMatchedRules:rules.length+(item.rationale.ruleCoverage?.omittedRuleIds?.length||0),displayedMatchedRules:rules.length,
+   upstreamScope:'provided-scanner-and-historical-research-matches'}},{
    sourceStatus:stocksByCode.has(item.symbol)?'unique':'ambiguous',studyBlocked});
   return {
    symbol:item.symbol,name:item.name,score:item.score,
@@ -124,6 +126,7 @@ function historicalExplanations(history,{market={},announcements=[]}={}){
     .map(x=>({symbol:x.symbol,name:x.name,officialCandidate:false,historicalOnly:true,
       matchedRuleCount:x.rationale.selection.ruleCount,
       independentFamilyCount:x.rationale.selection.independentFamilyCount,
+      evidenceIndependence:x.rationale.evidenceIndependence,
       matchedRules:x.rationale.selection.rules.map(r=>({id:r.id,name:r.name})),
       riskCount:x.rationale.risks.length,reviewPriority:x.rationale.reviewPriority,asOf:date,dataStatus:x.dataStatus,
       researchDeprioritized:x.rationale.selection.researchDeprioritized,

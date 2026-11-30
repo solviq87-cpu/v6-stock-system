@@ -1,0 +1,56 @@
+{
+  "retrievedAt": "2026-11-30T14:46:16.562Z",
+  "run": {
+    "id": 46442298299,
+    "name": "V6 PR Commit Coverage",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "2fd4d0d9973c859841ffd74a10fe2b20257756a3",
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46442298299",
+    "startedAt": "2026-11-30T14:44:20Z",
+    "updatedAt": "2026-11-30T14:45:19Z"
+  },
+  "jobs": [
+    {
+      "id": 141930305204,
+      "name": "commit-status-coverage",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check exact PR head against each real per-SHA test result",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "testedCheckout": {
+    "sha": "cd9f7d07677909c397968812f7fd79baec3a160e",
+    "tree": "1a6998085aaee3e908abb286db342c5ddc55d3d8",
+    "checkoutEvidence": "Original job 141930305204 checkout and git log -1 output",
+    "treeEvidence": "Same exact checkout SHA as independently retrieved main CI engineering inventory",
+    "scope": "coverage job; verifies real per-SHA statuses, not a second native regression"
+  }
+}

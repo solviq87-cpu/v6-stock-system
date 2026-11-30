@@ -2,11 +2,24 @@
 const {FLAGS,digest}=require('./research-workspace-store');
 const {conditionChanges}=require('./research-workspace-decision');
 const {describeTail,environmentEvidence}=require('./research-review-metrics');
+const evaluationProtocol=require('./research-evaluation-protocol');
 const {quoteUseEligibility,quoteObservationView}=require('./quote-observation-view');
 const finite=x=>typeof x==='number'&&Number.isFinite(x),array=x=>Array.isArray(x)?x:[];
 const average=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
 const round=x=>finite(x)?+x.toFixed(4):null;
 const day=at=>new Date(at+28800000).toISOString().slice(0,10);
+// Legacy archived observations can predate the current builder's validation.
+// A later valid numeric price cannot erase explicit source/quality objections.
+const unusableObservation=row=>!row||['retracted','withdrawn','superseded','sourceConflict','conflict','simulated','synthetic','fixture','mock','invalidated','expired'].some(k=>row[k]===true)||
+ row.closed===false||row.isClosed===false||row.valid===false||row.mode==='simulation'||
+ ['status','evidenceStatus','qualityStatus','dataStatus'].some(k=>typeof row[k]==='string'&&/retract|withdraw|supersed|conflict|simulat|synthetic|fixture|mock|invalid|expired|unavailable/i.test(row[k]))||
+ typeof row.source==='string'&&['simulated','synthetic','fixture','mock'].includes(row.source.trim().toLowerCase());
+const declaredIdentityMatches=(row,identity)=>Object.entries(identity).every(([key,value])=>!Object.hasOwn(row,key)||row[key]===value);
+const declaredClocksVisible=(row,cutoff)=>{
+ const keys=['observedAt','sourceTimestamp','availableAt','knownAt','receivedAt','retrievedAt','recordedAt'];
+ if(keys.some(k=>row[k]!=null&&(!Number.isSafeInteger(row[k])||row[k]<=0||row[k]>cutoff)))return false;
+ return keys.slice(2).every(k=>row[k]==null||['observedAt','sourceTimestamp'].every(o=>row[o]==null||row[o]<=row[k]));
+};
 function analysisEvents(events,asOf){return events.filter(e=>e.kind==='analysis'&&e.recordedAt<=asOf&&e.data.asOf<=asOf).sort((a,b)=>a.data.asOf-b.data.asOf||a.sequence-b.sequence);}
 function marketPosition(events,symbol,asOf){
  const clock=x=>Number.isSafeInteger(x)&&x>0&&x<=8e15;
@@ -91,8 +104,12 @@ function timeline(events,symbol,asOf){
    changes,changeDetected:!!prior&&(changes.changes.length>0||changes.systemChanges.length>0||changes.assessmentChanges.length>0),status:e.data.dueAt&&e.data.dueAt<=asOf?'awaiting-evidence':'observed'};
  });
 }
-function scorecards(events,{asOf=Date.now(),feeBps=8,slippageBps=10,sellTaxBps=5}={}){
+function scorecards(events,options={}){
+ const {asOf=Date.now(),feeBps=8,slippageBps=10,sellTaxBps=5}=options;
+ if(!Number.isSafeInteger(asOf)||asOf<=0)throw Error('成绩单观察时点无效');
  if(![feeBps,slippageBps,sellTaxBps].every(x=>finite(x)&&x>=0&&x<=1000))throw Error('成绩单费用假设无效');
+ const sensitivity=['feeBps','slippageBps','sellTaxBps'].some(k=>Object.hasOwn(options,k));
+ const requestedCosts={feeBps,slippageBps,sellTaxBps},legacySpec=evaluationProtocol.specification(requestedCosts);
  const runs=analysisEvents(events,asOf),latest=new Map(),first=new Map(),prices=new Map();
  const priceIdentity=d=>{
   // Version-one workspace decisions predate the currency field and contain
@@ -103,65 +120,118 @@ function scorecards(events,{asOf=Date.now(),feeBps=8,slippageBps=10,sellTaxBps=5
  };
  // Keep the existing latest analysis-time correction policy per date. A rolling
  // snapshot omitting a date does not erase older evidence for that date.
- for(const e of runs){const identity=priceIdentity(e.data);if(!identity)continue;latest.set(identity,e.data);if(!prices.has(identity))prices.set(identity,new Map());
-  for(const bar of array(e.data.bars))if(typeof bar.date==='string')prices.get(identity).set(bar.date,{bar,event:e});
+ for(const e of runs){const identity=priceIdentity(e.data);if(!identity)continue;latest.set(identity,e);if(!prices.has(identity))prices.set(identity,new Map());
+  const counts=new Map();for(const bar of array(e.data.bars))if(typeof bar?.date==='string')counts.set(bar.date,(counts.get(bar.date)||0)+1);
+  for(const bar of array(e.data.bars))if(typeof bar?.date==='string')prices.get(identity).set(bar.date,{bar,event:e,duplicate:counts.get(bar.date)>1});
  }
- const validPrice=row=>{if(!row)return false;const {bar:b,event:e}=row,closed=Date.parse(b.date+'T15:10:00+08:00');
+ const validPrice=row=>{if(!row||row.duplicate)return false;const {bar:b,event:e}=row,closed=Date.parse(b.date+'T15:10:00+08:00');
   return /^\d{4}-\d{2}-\d{2}$/.test(b.date)&&Number.isFinite(closed)&&day(closed)===b.date&&Number.isSafeInteger(b.knownAt)&&b.knownAt>=closed&&b.knownAt<=Math.min(asOf,e.data.asOf,e.recordedAt)&&
+   !unusableObservation(b)&&declaredIdentityMatches(b,{symbol:e.data.symbol,code:e.data.symbol,provider:e.data.provider,source:e.data.provider,priceBasis:e.data.priceBasis,currency:'CNY'})&&
+   declaredClocksVisible(b,Math.min(asOf,e.data.asOf,e.recordedAt))&&
    ['open','high','low','close'].every(k=>finite(b[k])&&b[k]>0)&&b.high>=Math.max(b.open,b.close,b.low)&&b.low<=Math.min(b.open,b.close,b.high)&&finite(b.volume)&&b.volume>=0;
  };
  // The first server receipt owns the signal; a later backdated analysis must
  // not replace an already frozen pass/fail or remove its outcome sample.
  for(const e of runs.slice().sort((a,b)=>a.recordedAt-b.recordedAt||a.sequence-b.sequence)){const d=e.data;for(const s of d.systems){const key=[d.symbol,d.provider,d.tradeDate,s.id,s.version].join('|');if(!first.has(key))first.set(key,{run:e,data:d,system:s});}}
- const buckets=new Map(),observations=[];
+ const buckets=new Map(),observations=[],attempts=[],protocolContexts=new Map(),calendarValidity=new Map();
+ const calendarFor=data=>{if(!calendarValidity.has(data))calendarValidity.set(data,evaluationProtocol.validCalendar(data?.tradeDates)?data.tradeDates:[]);return calendarValidity.get(data);};
  for(const {run,data:d,system:s}of first.values())for(const horizon of [1,5,20,60]){
-  const key=[s.id,s.version,d.regime,horizon,d.provider].join('|');
-  if(!buckets.has(key))buckets.set(key,{system:s.id,version:s.version,regime:d.regime,horizon,provider:d.provider,total:0,passed:0,rejected:0,unknown:0,pending:0,missing:0,blocked:0,price:[],net:[],excess:[],dates:new Set(),symbols:new Set(),windows:[]});
+  if(!protocolContexts.has(run)){
+   const declared=Object.hasOwn(d,'evaluationProtocol'),p=d.evaluationProtocol;
+   const protocolValid=declared&&evaluationProtocol.validateEvaluationProtocol(p,d,{recordedAt:run.recordedAt});
+   const evaluationMode=declared&&!protocolValid?'invalid-protocol':sensitivity?'sensitivity':protocolValid?p.preregistered?'preregistered-primary':'late-registration':'legacy-descriptive';
+   const costs=protocolValid?{...p.specification.costs,...Object.fromEntries(Object.keys(requestedCosts).filter(k=>Object.hasOwn(options,k)).map(k=>[k,requestedCosts[k]]))}:requestedCosts;
+   const dates=calendarFor(d);
+   protocolContexts.set(run,{declared,p,protocolValid,evaluationMode,costs,specificationHash:digest(evaluationProtocol.specification(costs)),dates,calendarHash:dates.length?digest(dates):null});
+  }
+  const {declared,p,protocolValid,evaluationMode,costs,specificationHash,dates,calendarHash}=protocolContexts.get(run);
+  const benchmarkScope=protocolValid?p.scope.benchmark:null,benchmarkScopeHash=protocolValid?digest(benchmarkScope):null;
+  const key=[s.id,s.version,d.regime,horizon,d.provider,evaluationMode,specificationHash,benchmarkScopeHash].join('|');
+  if(!buckets.has(key))buckets.set(key,{system:s.id,version:s.version,regime:d.regime,horizon,provider:d.provider,evaluationMode,specificationHash,costs,benchmarkScope,benchmarkScopeHash,
+   total:0,passed:0,rejected:0,unknown:0,pending:0,missing:0,blocked:0,price:[],net:[],excess:[],matchedExcess:[],dates:new Set(),symbols:new Set(),windows:[]});
   const b=buckets.get(key);b.total++;
-  if(s.verdict!=='pass'){b[s.verdict==='fail'?'rejected':'unknown']++;continue;}b.passed++;
-  const identity=priceIdentity(d),current=latest.get(identity),evidence=prices.get(identity),dates=array(current?.tradeDates),index=dates.indexOf(d.tradeDate);
-  const entryDate=dates[index+1],exitDate=dates[index+1+horizon];
-  if(index<0||!exitDate&&dates.at(-1)<day(asOf)){b.missing++;continue;}
-  if(!exitDate||exitDate>day(asOf)){b.pending++;continue;}
+  const identity=priceIdentity(d),currentEvent=latest.get(identity),current=currentEvent?.data,evidence=prices.get(identity);
+  const index=dates.indexOf(d.tradeDate);
+  const entryDate=index>=0?dates[index+1]||null:null,exitDate=index>=0?dates[index+1+horizon]||null:null;
+  const evaluationDueAt=exitDate?Date.parse(exitDate+'T15:10:00+08:00'):null;
+  const obs={sampleId:digest({runId:run.hash,system:s.id,version:s.version,horizon}),runId:run.hash,symbol:d.symbol,system:s.id,strategyVersion:s.version,
+   horizon,signalDate:d.tradeDate,signalAt:d.asOf,signalRecordedAt:run.recordedAt,entryDate,exitDate,evaluationDueAt,status:'missing',netReturnPct:null,
+   evaluationMode,protocolHash:protocolValid?p.fingerprint:null,specificationHash,costs:declared&&!protocolValid?null:costs,
+   preregistered:protocolValid&&p.preregistered&&!sensitivity,calendarHash,evaluationReason:null,
+   benchmarkNetReturnPct:null,matchedCostExcessReturnPct:null,benchmarkScope,benchmarkScopeHash,
+   outcomePolicy:'latest-available-snapshot-containing-date',entryOutcomeRunId:null,exitOutcomeRunId:null,entryOutcomeRecordedAt:null,exitOutcomeRecordedAt:null};
+  attempts.push(obs);
+  if(s.verdict!=='pass'){obs.status=s.verdict==='fail'?'rejected':'unknown';b[obs.status]++;continue;}b.passed++;
+  if(declared&&!protocolValid){b.blocked++;obs.status='invalid-evaluation-protocol';obs.evaluationReason='declared-protocol-does-not-match-original-signal';observations.push(obs);continue;}
+  if(index<0){b.missing++;obs.evaluationReason='original-calendar-unavailable';continue;}
+  const currentDates=calendarFor(current),currentIndex=currentDates.indexOf(d.tradeDate);
+  if(currentIndex<0){b.missing++;obs.evaluationReason='current-calendar-unavailable';continue;}
+  if(!exitDate){const state=dates.at(-1)>=day(asOf)?'pending':'missing';b[state]++;obs.status=state;obs.evaluationReason='original-calendar-window-incomplete';continue;}
+  // Never shift a historical holding window after a provider calendar revision.
+  // An incomplete or conflicting current calendar remains visible and unscored.
+  if(digest(dates.slice(index,index+horizon+2))!==digest(currentDates.slice(currentIndex,currentIndex+horizon+2))){
+   b.blocked++;obs.status='calendar-revision-conflict';obs.evaluationReason='current-calendar-differs-from-frozen-window';observations.push(obs);continue;
+  }
+  if(asOf<evaluationDueAt){b.pending++;obs.status='pending';continue;}
   const entrySource=evidence?.get(entryDate),exitSource=evidence?.get(exitDate),entry=entrySource?.bar,exit=exitSource?.bar;
-  const obs={runId:run.hash,symbol:d.symbol,system:s.id,horizon,signalDate:d.tradeDate,entryDate,exitDate,status:'missing',netReturnPct:null,
-   outcomePolicy:'latest-available-snapshot-containing-date',entryOutcomeRunId:entrySource?.event.hash??null,exitOutcomeRunId:exitSource?.event.hash??null,
-   entryOutcomeRecordedAt:entrySource?.event.recordedAt??null,exitOutcomeRecordedAt:exitSource?.event.recordedAt??null};
-  if(!validPrice(entrySource)||!validPrice(exitSource)){b.missing++;observations.push(obs);continue;}
+  Object.assign(obs,{entryOutcomeRunId:entrySource?.event.hash??null,exitOutcomeRunId:exitSource?.event.hash??null,
+   entryOutcomeRecordedAt:entrySource?.event.recordedAt??null,exitOutcomeRecordedAt:exitSource?.event.recordedAt??null});
+  if(!validPrice(entrySource)||!validPrice(exitSource)){b.missing++;obs.evaluationReason='entry-or-exit-outcome-invalid-or-unavailable';observations.push(obs);continue;}
   if(!(entry.open>0&&exit.open>0)){b.missing++;observations.push(obs);continue;}
   const entryOpen=Date.parse(entryDate+'T09:30:00+08:00');
   if(d.asOf>=entryOpen||run.recordedAt>=entryOpen){b.blocked++;obs.status='signal-frozen-after-entry';observations.push(obs);continue;}
   const priceReturn=100*(exit.open/entry.open-1);if(!finite(priceReturn)){b.missing++;observations.push(obs);continue;}b.price.push(priceReturn);
+  // Zero/negative sentinels are unknown, not evidence available before entry.
+  const knownAtOpen=(value,date)=>Number.isSafeInteger(value)&&value>0&&value<=Date.parse(date+'T09:30:00+08:00');
   const usable=x=>x.volume>0&&x.suspended===false&&x.tradable===true&&x.isST===false&&x.corporateAction===false&&
-   Number.isSafeInteger(x.statusKnownAt)&&x.statusKnownAt<=Date.parse(x.date+'T09:30:00+08:00')&&
-   Number.isSafeInteger(x.corporateActionKnownAt)&&x.corporateActionKnownAt<=Date.parse(x.date+'T09:30:00+08:00')&&x.high!==x.low;
-  const limits=x=>{if(x.noPriceLimit!==false||!(x.limitReferencePrice>0)||!finite(x.limitPct)||x.limitPct<=0||x.limitPct>30||!Number.isSafeInteger(x.limitKnownAt)||x.limitKnownAt>Date.parse(x.date+'T09:30:00+08:00'))return null;
+   knownAtOpen(x.statusKnownAt,x.date)&&knownAtOpen(x.corporateActionKnownAt,x.date)&&x.high!==x.low;
+  const limits=x=>{if(x.noPriceLimit!==false||!(x.limitReferencePrice>0)||!finite(x.limitPct)||x.limitPct<=0||x.limitPct>30||!knownAtOpen(x.limitKnownAt,x.date))return null;
    const up=Math.round(x.limitReferencePrice*(1+x.limitPct/100)*100)/100,down=Math.round(x.limitReferencePrice*(1-x.limitPct/100)*100)/100;
    return finite(x.limitUpPrice)&&Math.abs(x.limitUpPrice-up)<.011&&x.high<=up+.011&&x.low>=down-.011?{up,down}:null;};
   const entryLimit=limits(entry),exitLimit=limits(exit),windowDates=dates.slice(index+1,index+2+horizon),windowBars=windowDates.map(date=>evidence?.get(date));
-  const actionVerified=windowBars.length===windowDates.length&&windowBars.every(row=>validPrice(row)&&row.bar.corporateAction===false&&Number.isSafeInteger(row.bar.corporateActionKnownAt)&&row.bar.corporateActionKnownAt<=Date.parse(row.bar.date+'T09:30:00+08:00'));
+  const actionVerified=windowBars.length===windowDates.length&&windowBars.every(row=>validPrice(row)&&row.bar.corporateAction===false&&knownAtOpen(row.bar.corporateActionKnownAt,row.bar.date));
   if(!usable(entry)||!usable(exit)||!actionVerified||!entryLimit||!exitLimit||entry.open>=entryLimit.up-.005||exit.open<=exitLimit.down+.005){b.blocked++;obs.status='unverified-execution';obs.priceReturnPct=round(priceReturn);observations.push(obs);continue;}
-  const net=100*((exit.open*(1-slippageBps/10000)*(1-(feeBps+sellTaxBps)/10000))/(entry.open*(1+slippageBps/10000)*(1+feeBps/10000))-1);
+  const estimate=(entryPrice,exitPrice)=>100*((exitPrice*(1-costs.slippageBps/10000)*(1-(costs.feeBps+costs.sellTaxBps)/10000))/(entryPrice*(1+costs.slippageBps/10000)*(1+costs.feeBps/10000))-1);
+  const net=estimate(entry.open,exit.open);
   if(!finite(net)){b.blocked++;obs.status='invalid-cost-estimate';observations.push(obs);continue;}
   b.net.push(net);b.dates.add(d.tradeDate);b.symbols.add(d.symbol);b.windows.push({from:entryDate,to:exitDate});obs.status='paper-estimate';obs.netReturnPct=round(net);obs.priceReturnPct=round(priceReturn);
-  const benchmark=current.benchmarkSeries,indexRows=array(benchmark?.bars),be=indexRows.find(x=>x.date===entryDate),bx=indexRows.find(x=>x.date===exitDate);
-  obs.benchmarkStatus='missing-matching-open-series';
-  if(benchmark?.provider===d.provider&&benchmark.priceBasis===d.priceBasis&&benchmark.frequency==='1d'&&be&&bx&&be.knownAt<=asOf&&bx.knownAt<=asOf&&be.open>0&&bx.open>0){obs.benchmarkReturnPct=100*(bx.open/be.open-1);obs.benchmarkStatus='matched-open-to-open';b.excess.push(net-obs.benchmarkReturnPct);}
+  const benchmark=current.benchmarkSeries,indexRows=array(benchmark?.bars),entryRows=indexRows.filter(x=>x?.date===entryDate),exitRows=indexRows.filter(x=>x?.date===exitDate),be=entryRows[0],bx=exitRows[0];
+  const benchmarkSelectionValid=!protocolValid||benchmarkScope&&digest(benchmarkScope)===digest(evaluationProtocol.benchmarkIdentity(benchmark,d));
+  obs.benchmarkStatus=protocolValid&&!benchmarkScope?'benchmark-not-preregistered':!benchmarkSelectionValid?'benchmark-identity-conflict':'missing-matching-open-series';
+  const benchmarkCutoff=Math.min(asOf,current.asOf,currentEvent.recordedAt);
+  const validBenchmark=row=>row&&!unusableObservation(row)&&finite(row.open)&&row.open>0&&Number.isSafeInteger(row.knownAt)&&row.knownAt>=Date.parse(row.date+'T09:30:00+08:00')&&
+   row.knownAt<=benchmarkCutoff&&row.date<=current.tradeDate&&declaredClocksVisible(row,benchmarkCutoff)&&
+   declaredIdentityMatches(row,{symbol:benchmark.symbol,code:benchmark.symbol,provider:benchmark.provider,source:benchmark.source,priceBasis:benchmark.priceBasis,currency:'CNY'});
+  if(benchmarkSelectionValid&&!unusableObservation(benchmark)&&declaredClocksVisible(benchmark,benchmarkCutoff)&&
+   declaredIdentityMatches(benchmark,{code:benchmark.symbol,currency:'CNY'})&&benchmark?.provider===d.provider&&benchmark.priceBasis===d.priceBasis&&benchmark.frequency==='1d'&&/^\d{6}$/.test(benchmark.symbol||'')&&
+   typeof benchmark.source==='string'&&benchmark.source.trim()&&entryRows.length===1&&exitRows.length===1&&validBenchmark(be)&&validBenchmark(bx)){
+   const gross=100*(bx.open/be.open-1),benchmarkNet=estimate(be.open,bx.open);
+   if(finite(gross)&&finite(benchmarkNet)){
+    obs.benchmarkReturnPct=gross;obs.benchmarkStatus='matched-open-to-open';b.excess.push(net-gross);
+    obs.benchmarkNetReturnPct=round(benchmarkNet);obs.matchedCostExcessReturnPct=round(net-benchmarkNet);
+    obs.benchmarkComparisonBasis='same-window-same-proportional-costs';b.matchedExcess.push(net-benchmarkNet);
+   }
+  }
   observations.push(obs);
  }
  const systems=['fourteen','bazi','gpt','python'];
  const groups=[...buckets.values()].map(b=>{let nonOverlappingWindows=0,end='';for(const w of b.windows.slice().sort((a,b)=>a.to.localeCompare(b.to)))if(w.from>end){nonOverlappingWindows++;end=w.to;}
- return {system:b.system,version:b.version,regime:b.regime,horizon:b.horizon,provider:b.provider,
+ return {system:b.system,version:b.version,regime:b.regime,horizon:b.horizon,provider:b.provider,evaluationMode:b.evaluationMode,specificationHash:b.specificationHash,costs:b.costs,benchmarkScope:b.benchmarkScope,benchmarkScopeHash:b.benchmarkScopeHash,
   total:b.total,passed:b.passed,rejected:b.rejected,unknown:b.unknown,pending:b.pending,missing:b.missing,blocked:b.blocked,
   observedPriceCount:b.price.length,modeledCount:b.net.length,independentSignalDays:b.dates.size,nonOverlappingWindows,distinctSymbols:b.symbols.size,
   averagePriceReturnPct:round(average(b.price)),averageNetReturnPct:round(average(b.net)),benchmarkMatched:b.excess.length,
-  excessReturnPct:round(average(b.excess)),positiveFractionPct:b.net.length?round(100*b.net.filter(n=>n>0).length/b.net.length):null,
+  excessReturnPct:round(average(b.excess)),matchedCostExcessReturnPct:round(average(b.matchedExcess)),positiveFractionPct:b.net.length?round(100*b.net.filter(n=>n>0).length/b.net.length):null,
   tailRisk:describeTail(b.net,b.passed),
   status:b.net.length>=30&&nonOverlappingWindows>=10&&b.symbols.size>=10?'descriptive-only':'insufficient-independent-samples'};}).map(g=>({...g,environmentEvidence:environmentEvidence(g)}));
- return {groups,observations,systems:systems.map(id=>({id,groups:groups.filter(g=>g.system===id).length,status:groups.some(g=>g.system===id)?'observed':'not-evaluated'})),
-  assumptions:{feeBps,slippageBps,sellTaxBps,entry:'next-session-open',exit:'entry-plus-horizon-session-open',quantityMode:'percentage-paper-estimate-not-account-ledger',signalSelection:'first-server-receipt',outcomeSelection:'latest-available-snapshot-containing-date'},
+ return {groups,observations,attempts,attemptTotal:attempts.length,systems:systems.map(id=>({id,groups:groups.filter(g=>g.system===id).length,status:groups.some(g=>g.system===id)?'observed':'not-evaluated'})),
+  evaluation:{version:evaluationProtocol.VERSION,mode:sensitivity?'sensitivity':'original-protocol-or-legacy-descriptive',legacySpecification:legacySpec,
+   preregisteredAttempts:attempts.filter(o=>o.preregistered).length,legacyAttempts:attempts.filter(o=>o.evaluationMode==='legacy-descriptive').length,
+   invalidProtocolAttempts:attempts.filter(o=>o.evaluationMode==='invalid-protocol').length,effectVerified:false,trainingEligible:false,autoPromotion:false},
+  assumptions:{feeBps,slippageBps,sellTaxBps,costSelection:sensitivity?'explicit-sensitivity-overrides':'frozen-per-signal; defaults-for-legacy-only',entry:'next-session-open',exit:'entry-plus-horizon-session-open',quantityMode:'percentage-paper-estimate-not-account-ledger',signalSelection:'first-server-receipt',outcomeSelection:'latest-available-snapshot-containing-date',calendarSelection:'original-frozen-analysis-window'},
   limitations:['含成本估计不是权威模拟账本收益；不报告没有成交证据的净收益','同股连续信号和重叠周期非独立样本；不按收益自动调权','缺同日期/口径基准时超额保持未知',
-   '同日信号取首次服务端接收；逐日期价格沿用截至查看时点最新分析快照中的修订，滚动窗口省略不删除旧证据'],...FLAGS};
+   '同日信号取首次服务端接收；逐日期价格沿用截至查看时点最新分析快照中的修订，滚动窗口省略不删除旧证据',
+   '旧档案没有事前协议，保持描述性；显式费用改动仅为敏感性分析，不能回写原成功口径',
+   '原超额列为个股成本后减基准毛收益；同成本超额单列，均不认证指数可交易性、最低佣金或真实容量'],...FLAGS};
 }
 function holdingDefense(events,accounts,quotes,asOf,preferences={}){
  const runs=analysisEvents(events,asOf),rows=[];
@@ -200,4 +270,5 @@ function qualityReport(decision){
  const gaps=new Map();for(const c of array(decision?.conditions).filter(c=>c.status==='unknown')){const g=gaps.get(c.field)||{field:c.field,strategies:new Set(),reason:c.reason};g.strategies.add(c.system);gaps.set(c.field,g);}
  return {sources:[...bySource.values()],gaps:[...gaps.values()].map(g=>({...g,strategies:[...g.strategies],affectedStrategies:g.strategies.size})).sort((a,b)=>b.affectedStrategies-a.affectedStrategies||a.field.localeCompare(b.field)),...FLAGS};
 }
-module.exports={analysisEvents,marketPosition,timeline,scorecards,holdingDefense,qualityReport};
+module.exports={analysisEvents,marketPosition,timeline,scorecards,holdingDefense,qualityReport,
+ buildEvaluationProtocol:evaluationProtocol.buildEvaluationProtocol,validateEvaluationProtocol:evaluationProtocol.validateEvaluationProtocol};

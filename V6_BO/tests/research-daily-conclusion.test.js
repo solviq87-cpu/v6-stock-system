@@ -1,0 +1,65 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {buildDailyConclusion:build,renderDailyConclusion:render}=require('../src/core/research-daily-conclusion');
+const D=require('../src/core/research-workspace-decision'),W=require('../src/core/research-workspace'),S=require('../src/core/research-workspace-store');
+const {at,dates,fixture,native,event}=require('./helpers/research-workspace-fixtures');
+const A=require('../src/core/research-workspace-analytics');
+function item(symbol='600000'){
+ return {symbol,name:'合成验证',signalId:'signal-'+symbol,horizon:5,expiresAt:at(71),quality:{usable:true},blockedBySafety:false,tradable:true,
+  strategy:{version:'synthetic-v1',pass:true,riskFilter:{pass:true}},
+  rationale:{symbol,asOf:at(70),rationaleVersion:'synthetic-rationale-v1',strategyVersion:'synthetic-v1',
+   selection:{watchEligible:true,officialCandidate:false},reviewPriority:{lane:'observed-watch',order:0,missing:[],riskReasons:[],sourceStatus:'unique'},
+   sector:{name:'合成行业',status:'imported-unverified'},conditions:{satisfied:[{id:'test',status:'reported-match'}],waiting:[],invalidation:['原证据失效']},risks:[],
+   evidenceReferences:['feed','market','sector'].map(kind=>({kind,source:'tencent',tradeDate:dates[70],observedAt:at(70),knownAt:at(70),status:'observed-unverified'})),
+   evidenceIndependence:{independenceCertified:false,independentConfirmations:null},limitations:['合成验证，不是市场效果证据']}};
+}
+function screen(items,sequence=1,time=at(70)){const data=D.screeningRecord({items},{asOf:time,provenance:'synthetic-test-only'});return {kind:'screen',data,sequence,recordedAt:time+sequence,hash:S.digest({data,sequence})};}
+function root(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v6-daily-conclusion-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return {workspaceRoot:path.join(dir,'workspace'),observationRoot:path.join(dir,'observations')};}
+test('daily conclusion consumes frozen scanner evidence, retains full denominator and applies ceilings without a quota',()=>{
+ const rows=Array.from({length:6},(_,i)=>item(String(600000+i)));
+ rows[4].rationale.conditions.waiting=['等待原公告核验'];rows[5].tradable=false;
+ const e=screen(rows),summary=build([e],{asOf:at(70)+10});
+ assert.equal(e.data.rows[0].researchContext.status,'recorded');
+ assert.equal(summary.priority.length,3);assert.equal(summary.watch.length,1);assert.equal(summary.coverage.eligible,4);
+ assert.equal(summary.coverage.input,6);assert.equal(summary.coverage.omitted,1);assert.equal(summary.coverage.rejected,1);
+ assert.equal(summary.priority[0].signalId,'signal-600000');assert.equal(summary.priority[0].evidenceIndependence.independentConfirmations,null);
+ assert.equal(summary.priority[0].sourceScreenId,e.hash);assert.equal(summary.canTrade,false);assert.equal(summary.canNotify,false);
+ assert.equal(summary.delivery.messageId,null);assert.match(render(summary),/研究观察不提供成交许可或上涨概率/);
+ const no=build([screen([rows[4]])],{asOf:at(70)+10});assert.equal(no.priority.length,0);assert.ok(no.noOpportunityReason);
+});
+test('historical, incomplete, future-clock and expired candidates never appear as current qualified opportunities',()=>{
+ const old=screen([item()]);assert.equal(build([old],{asOf:at(69)}).coverage.input,0);
+ const expired=build([old],{asOf:at(71)});assert.equal(expired.priority.length,0);assert.equal(expired.coverage.expired,1);
+ const missing=item();delete missing.horizon;assert.equal(build([screen([missing])],{asOf:at(70)+5}).priority.length,0);
+ const future=item();future.rationale.evidenceReferences[1].knownAt=at(71);
+ const summary=build([screen([future])],{asOf:at(70)+5});assert.equal(summary.priority.length,0);assert.equal(summary.watch.length,1);
+ assert.ok(summary.watch[0].reasons.some(x=>/上下文/.test(x)));
+});
+test('changed screen membership is not fabricated withdrawal; later records cannot enter an earlier summary',()=>{
+ const first=screen([item('600000'),item('600001')]),second=screen([item('600001')],2,at(70)+1);
+ const before=build([first],{asOf:at(70)+2}),replay=build([first,second],{asOf:at(70)+2});assert.deepEqual(replay,before);
+ const latest=build([first,second],{asOf:at(70)+4});
+ assert.equal(latest.changes.screen.rows[0].kind,'not-reobserved');assert.match(latest.changes.screen.rows[0].reason,/不自动视为撤销/);
+});
+test('existing workspace view, pagination and export share one original daily conclusion',t=>{
+ const options=root(t),e=screen(Array.from({length:7},(_,i)=>item(String(600000+i))));
+ S.appendEvent(options.workspaceRoot,'screen',e.data,{requestId:'daily_source_screen',now:at(70)+1});
+ const first=W.workspaceView(options.workspaceRoot,{asOf:at(70)+2,limit:1});
+ const paged=W.workspaceView(options.workspaceRoot,{asOf:at(70)+2,offset:6,limit:1,symbol:'600006'});
+ assert.equal(paged.screening.rows.length,0);assert.equal(paged.dailyConclusion.coverage.input,7);
+ assert.deepEqual(paged.dailyConclusion,first.dailyConclusion);
+ assert.deepEqual(W.exportResearch(first).dailyConclusion,first.dailyConclusion);
+});
+test('analysis saves freeze the original protocol and retain it on repeat without retrospectively preregistering legacy signals',async t=>{
+ const options=root(t),saved=W.saveObservation(fixture(),options,{requestId:'original_daily_capture'});
+ const repeated=W.saveObservation(fixture(),options,{requestId:'original_daily_capture'});assert.equal(repeated.runId,saved.runId);assert.equal(repeated.reused,true);
+ const e=S.readEvents(options.workspaceRoot).find(x=>x.kind==='analysis');assert.ok(e.data.evaluationProtocol);
+ assert.equal(A.validateEvaluationProtocol(e.data.evaluationProtocol,e.data,{recordedAt:e.recordedAt}),true);
+ assert.equal(e.data.evaluationProtocol.preregistered,false);assert.equal(e.data.evaluationProtocol.registrationStatus,'after-entry');
+ const input={symbol:'600000',provider:'tencent',requestId:'review_original_protocol',nativeEvidence:native()};
+ const reviewed=await W.reviewStored(input,options,{read:async()=>({ok:true,result:fixture()})});assert.equal(reviewed.ok,true);
+ const v=W.workspaceView(options.workspaceRoot,{limit:1});assert.equal(v.scorecard.attempts.length,1);assert.ok(v.scorecard.attemptTotal>=16);
+ assert.equal(v.dailyConclusion.market.status,'historical-or-unknown');
+ const legacy=event(D.buildWorkspaceDecision(fixture()));assert.equal(Object.hasOwn(legacy.data,'evaluationProtocol'),false);
+ assert.equal(A.scorecards([legacy],{asOf:at(71)}).evaluation.legacyAttempts,16);
+});

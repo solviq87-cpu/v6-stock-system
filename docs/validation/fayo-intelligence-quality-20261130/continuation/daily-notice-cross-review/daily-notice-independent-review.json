@@ -1,0 +1,74 @@
+{
+  "scope": "independent daily research content adapter review",
+  "sourceHashes": {
+    "V6_BO/src/core/research-daily-notice.js": "0b973527dc53ec3c4eb1108eb71e37f9f89573cc60e1b6ee5d0e2a82d798c169",
+    "V6_BO/src/core/research-workspace.js": "c510a2ae190ad15c01279611dd338ee96f00304678e6691dc70d8a92a170044d",
+    "V6_BO/tests/research-daily-notice.test.js": "47ef9441a11c3c9d1b1e5455db6c25941155cf8ae30f59f5db782d6a1bc71cd5"
+  },
+  "sourceUnchanged": true,
+  "results": [
+    {
+      "name": "actual hash-chain source produces a frozen classified attachment",
+      "status": "passed",
+      "codes": [
+        "600001",
+        "600002",
+        "600003"
+      ],
+      "categories": [
+        "market",
+        "sector",
+        "stock",
+        "research"
+      ]
+    },
+    {
+      "name": "same frozen input at a later same-day read keeps identity and body stable",
+      "status": "passed",
+      "fingerprint": "3ae3b95f6f325a1490277dfa6d81f6a5955edd2fa549b26f36b77556bccc82e7"
+    },
+    {
+      "name": "historical and explicit historical requests are unavailable",
+      "status": "passed"
+    },
+    {
+      "name": "future summary and future source receipt are unavailable",
+      "status": "passed"
+    },
+    {
+      "name": "withdrawn and incomplete original evidence remains watch-only in attachment",
+      "status": "passed"
+    },
+    {
+      "name": "composition preserves original source and report while binding both complete texts",
+      "status": "passed"
+    },
+    {
+      "name": "altered attachment body and source are rejected without reusing old digests",
+      "status": "passed"
+    },
+    {
+      "name": "original message identity and admission flags cannot be borrowed for new body",
+      "status": "passed"
+    },
+    {
+      "name": "queued candidate expiry and next day composition are rejected",
+      "status": "passed"
+    },
+    {
+      "name": "same original source cannot relabel a withdrawn observation as an eligible priority",
+      "status": "passed"
+    },
+    {
+      "name": "supplied source event content must match its immutable hash",
+      "status": "passed"
+    }
+  ],
+  "failures": [],
+  "checks": 11,
+  "passed": 11,
+  "failed": 0,
+  "networkCalls": 0,
+  "sourceCodeModified": false,
+  "realMessagesSent": 0
+}

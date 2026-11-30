@@ -1,5 +1,6 @@
 'use strict';
 const {evaluateMarketSectorResilience}=require('./market-sector-resilience');
+const {contextVisible,contextReference}=require('./research-context-evidence');
 // All market/sector context is imported, time-scoped and unverified.
 // This module never alters official stock selection, position alerts or paper orders.
 const dateOk=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&
@@ -9,9 +10,9 @@ const scoreOk=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&
 const chinaDate=now=>new Date(now+8*3600000).toISOString().slice(0,10);
 const safeName=value=>typeof value==='string'?value.slice(0,80):'';
 const validObserved=(e,{asOf,date,maxAgeMs=1200000})=>
- e&&typeof e==='object'&&!Array.isArray(e)&&dateOk(e.tradeDate)&&e.tradeDate===date&&
+ e&&typeof e==='object'&&!Array.isArray(e)&&contextVisible(e,asOf)&&dateOk(e.tradeDate)&&e.tradeDate===date&&
  typeof e.source==='string'&&e.source.trim().length>0&&e.source.length<=120&&
- typeof e.observedAt==='number'&&Number.isFinite(e.observedAt)&&e.observedAt>0&&
+ Number.isSafeInteger(e.observedAt)&&e.observedAt>0&&
  e.observedAt<=asOf&&asOf-e.observedAt<=maxAgeMs&&chinaDate(e.observedAt)===date;
 function evaluateLinkage({symbol,patterns,issuerEvidence,quality,bars,linkage,asOf=Date.now()}={}){
  const empty={mode:'research-only',symbol:String(symbol||''),marketStatus:'unknown',sectorStatus:'unknown',
@@ -57,6 +58,8 @@ function evaluateLinkage({symbol,patterns,issuerEvidence,quality,bars,linkage,as
  out.sourceStatus='研究样本独立输入，非经认证实时行情';
  out.sectorSource=sectorValid?sector.source:null;
  out.marketSource=marketValid?m.source:null;
+ out.marketEvidence=contextReference(m,marketValid?'observed-unverified':out.marketStatus);
+ out.sectorEvidence=contextReference(sector,sectorValid?'observed-unverified':out.sectorStatus);
  return out;
 }
 function buildLinkagePools(items=[]){

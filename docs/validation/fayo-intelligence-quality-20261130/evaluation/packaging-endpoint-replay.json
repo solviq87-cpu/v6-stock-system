@@ -1,0 +1,14 @@
+{
+  "command": "node --test --test-concurrency=1 --test-reporter=tap docs/validation/fayo-intelligence-quality-20261130/evaluation/cross-review/live-candidate-endpoint-freeze.test.cjs V6_BO/tests/live-candidate-coverage.test.js V6_BO/tests/live-candidate-bridge.test.js",
+  "cwd": "repository-root",
+  "exitCode": 0,
+  "summary": {
+    "tests": 16,
+    "pass": 16,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "stdoutSha256": "dd33ed902e89342e41e32a7464c2b1e7f719d6e6ac94fbad742b1512a0ea5258",
+  "logPolicy": "summary and SHA only; archived complete passing log retained separately"
+}

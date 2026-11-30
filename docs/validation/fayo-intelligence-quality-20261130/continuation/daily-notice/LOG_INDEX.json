@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "scope": "exact frozen daily notice source validation",
+  "logs": [
+    {
+      "path": "full-regression-daily-notice.log.gz",
+      "originalBytes": 2345597,
+      "sha256": "5fb596fe40b8d9666b25592f60a262c1c61929fdd02be6a93231ec214bc68854",
+      "compressedBytes": 469240,
+      "compressedSha256": "325c7321de7bc97ff7a5d9811a16a37cecc5fb7a02893c8a41d0e521e61edca9"
+    },
+    {
+      "path": "check-daily-notice.log.gz",
+      "originalBytes": 2099,
+      "sha256": "1c1aea6090ecacfc0e0264b85df2d36bc4084ec65f54b9fe90bd77caa27434d9",
+      "compressedBytes": 757,
+      "compressedSha256": "302bdc4fdafc43188eb4f4f9ff60e2be8ba3bf878d002041855b3c8669765e71"
+    }
+  ]
+}
