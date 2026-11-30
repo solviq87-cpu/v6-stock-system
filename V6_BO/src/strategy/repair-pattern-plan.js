@@ -88,11 +88,64 @@ function joinRepairCandidates(original = [], signals = [], {now, stocks = []} = 
     // applies its own quality and score gates. No missing cap becomes zero.
     if (!stock || /ST|退/.test(stock.name || '') || stock.suspended || !finite(stock.floatCap) || stock.floatCap < 4e9 ||
         !finite(stock.amount) || stock.amount < 1e8 || !finite(stock.price) || stock.price <= 0) continue;
-    output.push({...stock, code: signal.code, name: stock.name || signal.name, from: '修复研究',
-      repairResearchOnly: true, repairSignal: clone(signal), fourteenRaw: {...stock}});
+    const quoteStock = stripFormalPlanFields(stock);
+    output.push({...quoteStock, code: signal.code, name: stock.name || signal.name, from: '修复研究',
+      repairResearchOnly: true, repairSignal: clone(signal), fourteenRaw: {...quoteStock}});
     present.add(signal.code);
   }
   return output;
+}
+
+// The formal participation planner may return a nested integrity-checked plan
+// (or reuse a frozen plan) after integration with the lifecycle workstream.
+// Research observation must never inherit that separate authorization.
+function stripFormalPlanFields(row) {
+  const display = {...row};
+  for (const key of ['participationPlan', 'candidateKey', 'planId', 'planVersion',
+    'termsHash', 'schema', 'signal', 'researchSignal', 'researchContext', 'signalId', 'signalVersion']) delete display[key];
+  return display;
+}
+
+function researchPlannerInput(input, signal, hasSeparateHistory, now) {
+  const scoped = {...input, stock: stripFormalPlanFields(input.stock),
+    ...(hasSeparateHistory ? {rows: input.repairRows, rowsPriceBasis: input.repairRowsPriceBasis} : {}),
+    now, expiresAt: signal.validUntil};
+  scoped.quote = scoped.stock;
+  for (const key of ['frozenParticipationPlan', 'previousPlan', 'revisionReason',
+    'confirmations', 'researchContext']) delete scoped[key];
+  // Deliberately do not fabricate a formal signalVersion, holding horizon,
+  // structured confirmation or approved evidence. The original research
+  // thesis remains available separately; missing plan inputs stay missing.
+  scoped.signal = {code: signal.code, name: signal.name, signalId: signal.signalId,
+    strategyId: 'fayo-repair-pattern-research', strategyName: '形态修复研究',
+    strategyVersion: signal.strategyVersion, dataAt: signal.dataAt,
+    expiresAt: signal.validUntil, stage: 'repair-observation',
+    invalidation: clone(signal.invalidationConditions)};
+  if (hasSeparateHistory) {
+    // The gate already matched the raw research archive and fingerprint.
+    // Do not let the formal planner silently pick the old adjusted history.
+    scoped.history = {rows: scoped.rows, source: signal.source,
+      priceBasis: scoped.rowsPriceBasis, availableAt: signal.availableAt};
+    delete scoped.klineMetadata;
+  }
+  return scoped;
+}
+
+function projectResearchDraft(plan) {
+  const display = stripFormalPlanFields(plan);
+  const nested = plan.participationPlan;
+  if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+    // Keep only audit references; this is not a complete frozen-plan object
+    // and cannot be reused by the formal candidate adapter.
+    display.repairPlannerReference = {
+      sourcePlanId: typeof nested.planId === 'string' ? nested.planId : null,
+      sourcePlanVersion: Number.isSafeInteger(nested.planVersion) ? nested.planVersion : null,
+      sourceTermsHash: typeof nested.termsHash === 'string' ? nested.termsHash : null,
+      referenceOnly: true};
+    display.grade = '修复研究 · 仅观察';
+  }
+  return {...display, researchOnly: true, repairResearchOnly: true,
+    canParticipate: false, canTrade: false, canNotify: false};
 }
 
 function buildRepairResearchPlans({universe = [], signals = [], now, buildPlan} = {}) {
@@ -120,7 +173,7 @@ function buildRepairResearchPlans({universe = [], signals = [], now, buildPlan} 
     if (!gate.canReview) { blocked.push({code, signalId: signal?.signalId || null, ...gate}); continue; }
     // Original plan candidates retain their original qfq rows. Only this
     // separate, unreleased research draft uses the matching unadjusted archive.
-    ready.push(hasSeparateHistory ? {...input, rows: input.repairRows, rowsPriceBasis: input.repairRowsPriceBasis} : input);
+    ready.push(researchPlannerInput(input, signal, hasSeparateHistory, now));
     gates.set(code, gate);
   }
   const original = buildPlan(ready, {maxPicks: 6, minScore: 55});
@@ -130,7 +183,7 @@ function buildRepairResearchPlans({universe = [], signals = [], now, buildPlan} 
     canReview: false, canParticipate: false});
   const drafts = (original?.picked || []).map(plan => {
     const signal = byCode.get(plan.code);
-    return {...plan, repairSignalId: signal.signalId, repairStrategyVersion: signal.strategyVersion,
+    return {...projectResearchDraft(plan), repairSignalId: signal.signalId, repairStrategyVersion: signal.strategyVersion,
       repairDependency: true, repairSignal: clone(signal), repairGate: gates.get(plan.code),
       repairSupports: clone(signal.supports), repairCounterEvidence: clone(signal.counterEvidence),
       validUntil: signal.validUntil, status: 'research-draft', canParticipate: false, canTrade: false,
@@ -144,7 +197,8 @@ function reconcileRepairPlans(research, signals = [], {now} = {}) {
   if (!research || !Array.isArray(research.drafts)) return research;
   const {byCode, conflicts} = indexRepairSignals(signals);
   const updates = [];
-  const drafts = research.drafts.map(plan => {
+  const drafts = research.drafts.map(originalPlan => {
+    const plan = projectResearchDraft(originalPlan);
     const signal = byCode.get(plan.code), expired = !validClock(now) || now >= plan.validUntil;
     let reason = null;
     if (conflicts.has(plan.code)) reason = '同股修复依据存在冲突';

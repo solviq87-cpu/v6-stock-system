@@ -226,3 +226,97 @@ test('stored signal expiry creates one journal event and restart keeps the failu
   const restored = Runtime.createRepairPatternRuntime(x.options).read();
   assert.equal(restored.pendingExpiry.length, 0); assert.equal(restored.changes[0].signal.state, 'repair_confirmed');
 });
+
+test('cross-workstream planner cannot reuse formal frozen plans or expose nested ready participation in research drafts', () => {
+  const current = signal(), input = originalInput(current);
+  const oldRows = input.rows.map(row => ({...row, close: row.close * .9}));
+  const nested = {schema: 'fayo-participation-plan/v1', planId: 'existing-formal-plan',
+    planVersion: 7, termsHash: 'a'.repeat(64), signalId: 'other-strategy',
+    state: 'ready', canParticipate: true, canNotify: true, canTrade: false,
+    signal: {stage: 'candidate'}};
+  const linked = {...input, stock: {...input.stock, participationPlan: nested, candidateKey: 'formal-key'},
+    rows: oldRows, rowsPriceBasis: 'qfq', repairRows: input.rows, repairRowsPriceBasis: 'unadjusted',
+    repairRowsSource: current.source, repairRowsDataFingerprint: current.dataFingerprint,
+    frozenParticipationPlan: nested, previousPlan: nested, revisionReason: 'old formal plan',
+    confirmations: {values: {supportHeld: true, reboundConfirmed: true}},
+    signal: nested.signal, researchContext: {stage: 'candidate'},
+    quote: {...input.stock, code: '000001'},
+    history: {rows: oldRows, priceBasis: 'qfq'}, klineMetadata: {priceBasis: 'qfq'}};
+  const prior = JSON.stringify(linked);
+  const result = P.buildRepairResearchPlans({universe: [linked], signals: [current], now: current.evaluatedAt,
+    buildPlan(universe, options) {
+      assert.equal(universe.length, 1);
+      const u = universe[0];
+      assert.equal(options.minScore, 55);
+      assert.equal(u.signal.stage, 'repair-observation');
+      assert.equal(u.signal.signalId, current.signalId);
+      assert.equal(u.signal.dataAt, current.dataAt);
+      assert.equal(u.signal.expiresAt, current.validUntil);
+      for (const key of ['frozenParticipationPlan', 'previousPlan', 'confirmations', 'researchContext', 'revisionReason']) {
+        assert.equal(Object.hasOwn(u, key), false, key);
+      }
+      assert.equal(Object.hasOwn(u.signal, 'signalVersion'), false);
+      assert.equal(Object.hasOwn(u.signal, 'confirmation'), false);
+      assert.equal(Object.hasOwn(u.stock, 'participationPlan'), false);
+      assert.equal(u.quote.code, current.code);
+      assert.equal(u.rows, input.rows);
+      assert.equal(u.history.rows, input.rows);
+      assert.equal(u.history.priceBasis, 'unadjusted');
+      assert.equal(u.history.availableAt, current.availableAt);
+      assert.equal(Object.hasOwn(u, 'klineMetadata'), false);
+      return {picked: [{code: current.code, name: current.name, grade: '满足参与条件', score: 90,
+        entry: [13.5, 13.8], stop: 12.8, target: 14.2, participationPlan: nested,
+        candidateKey: 'formal-key', canParticipate: true, canNotify: true, canTrade: true}]};
+    }});
+  const draft = result.drafts[0];
+  assert.equal(draft.grade, '修复研究 · 仅观察');
+  assert.equal(draft.repairResearchOnly, true);
+  assert.equal(draft.canParticipate, false);
+  assert.equal(draft.canTrade, false);
+  assert.equal(draft.canNotify, false);
+  assert.equal(Object.hasOwn(draft, 'participationPlan'), false);
+  assert.equal(Object.hasOwn(draft, 'candidateKey'), false);
+  assert.deepEqual(draft.repairPlannerReference, {sourcePlanId: nested.planId,
+    sourcePlanVersion: 7, sourceTermsHash: nested.termsHash, referenceOnly: true});
+  assert.deepEqual(draft.entry, [13.5, 13.8]);
+  assert.equal(draft.stop, 12.8);
+  assert.equal(draft.target, 14.2);
+  assert.equal(JSON.stringify(linked), prior, 'formal plan and original inputs remain untouched');
+  const added = P.joinRepairCandidates([], [current], {now: current.evaluatedAt, stocks: [linked.stock]})[0];
+  assert.equal(added.repairResearchOnly, true);
+  assert.equal(Object.hasOwn(added, 'participationPlan'), false);
+  assert.equal(Object.hasOwn(added.fourteenRaw, 'participationPlan'), false);
+  const original = P.joinRepairCandidates([linked.stock], [current], {now: current.evaluatedAt, stocks: [linked.stock]})[0];
+  assert.equal(original.participationPlan, nested, 'original candidate remains independent');
+});
+
+test('cached research draft with nested formal authority is projected on recheck, including an already invalid draft', () => {
+  const current = signal();
+  const cached = {code: current.code, status: 'research-draft', repairSignalId: current.signalId,
+    validUntil: current.validUntil, entry: [13.5, 13.8], stop: 12.8, target: 14.2,
+    participationPlan: {planId: 'cached-formal', planVersion: 2, termsHash: 'b'.repeat(64), canParticipate: true},
+    candidateKey: 'cached-key', canParticipate: true, canNotify: true, canTrade: true};
+  const snapshot = JSON.stringify(cached);
+  const kept = P.reconcileRepairPlans({drafts: [cached]}, [current], {now: current.evaluatedAt});
+  const projected = kept.drafts[0];
+  assert.equal(projected.status, 'research-draft');
+  assert.equal(kept.updates.length, 0);
+  assert.equal(Object.hasOwn(projected, 'participationPlan'), false);
+  assert.equal(Object.hasOwn(projected, 'candidateKey'), false);
+  assert.equal(projected.canParticipate, false);
+  assert.equal(projected.canNotify, false);
+  assert.equal(projected.canTrade, false);
+  const invalid = P.reconcileRepairPlans({drafts: [cached]}, [], {now: current.evaluatedAt});
+  assert.equal(invalid.drafts[0].status, 'invalidated');
+  assert.deepEqual(invalid.drafts[0].entry, cached.entry);
+  assert.equal(invalid.drafts[0].stop, cached.stop);
+  assert.equal(invalid.drafts[0].target, cached.target);
+  assert.equal(invalid.drafts[0].repairPlannerReference.sourceTermsHash, cached.participationPlan.termsHash);
+  assert.equal(Object.hasOwn(invalid.drafts[0], 'participationPlan'), false);
+  const again = P.reconcileRepairPlans({drafts: [{...cached, status: 'invalidated'}]}, [], {now: current.evaluatedAt});
+  assert.equal(again.drafts[0].status, 'invalidated');
+  assert.equal(Object.hasOwn(again.drafts[0], 'participationPlan'), false);
+  assert.equal(again.drafts[0].canParticipate, false);
+  assert.equal(again.updates.length, 0);
+  assert.equal(JSON.stringify(cached), snapshot);
+});
