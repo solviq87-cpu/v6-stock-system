@@ -156,6 +156,22 @@ class BNSourceTests(unittest.TestCase):
         self.assertNotIn(HOOK, (self.repo / row['repositoryPath']).read_bytes())
         self.assertEqual((self.repo / 'V6_BO/tracked-secret.js').read_bytes(), code)
 
+    def test_webhook_identifier_copies_cannot_reconstruct_redacted_url(self):
+        identifier = HOOK.rsplit(b'/', 1)[1]
+        unrelated = b'87654321-4321-4321-8321-cba987654321'
+        code = (b'const hook = "' + HOOK + b'";\n'
+                b'assert(id === "' + identifier + b'");\n'
+                b'assert(!/' + identifier.upper() + b'/.test(masked));\n'
+                b'const unrelated = "' + unrelated + b'";\n')
+        result = self.extract(self.fixture(top={'channel.js': code}, historical={}))
+        row = result['files'][0]
+        stored = (self.repo / row['repositoryPath']).read_bytes()
+        self.assertNotIn(identifier.lower(), stored.lower())
+        self.assertIn(unrelated, stored)
+        self.assertEqual(row['redactions'], [{'kind': 'feishu-webhook-credential', 'count': 3}])
+        self.assertEqual(row['originalSha256'], sha(code))
+        tool.verify(self.repo, self.output)
+
     def test_reviewed_legacy_password_redaction_requires_both_path_and_endpoint(self):
         code = b"payload = {'password': 'sample123'}\nendpoint = '/api/lock/unlock'\n"
         ordinary = b"payload = {'password': 'sample123'}\n"

@@ -1,3 +1,7 @@
+## 当前检查点 · 推送专项总管接收 · 52f5c15e
+
+以 PR #641 最终交接 52f5c15e354eefdf8c3897fb26eb82b7ff02ff4e 为基线，第一份规则保留。174 原文件可恢复、规则 19 文件原字节及本轮 228 专项通过；未将父版 CI 作为新版本通过。当前隔离分支 work/fayo-assistant-integration-final-20261130，未合并、未部署、未外发。旧归档凭据标识按原机制脱敏并保留恢复证据，公开历史轮换仍待真实通道方处理。H01、可信最终审核/时效/生产适配及完整业务与现场余项继续补齐，整体视觉重构放在其后。详见 [本轮台账](V6_BO/docs/validation/fayo-push-integration-final-20261130/README.md)。下方检查点保留为历史。
+
 # 开发交接记录
 
 <!-- CURRENT_CHECKPOINT_START -->

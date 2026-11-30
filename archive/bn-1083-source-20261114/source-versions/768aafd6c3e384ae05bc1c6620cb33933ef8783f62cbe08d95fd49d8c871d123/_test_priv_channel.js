@@ -125,7 +125,7 @@ console.log('① 私密通道识别（未配置 / 合法 / 非法 / 打码）');
   api = mk({ config: { feishuSecWebhook: SEC_URL } });
   ok(api.feishuSecReady() === true, '配置合法地址 → 启用私密通道');
   ok(api.privReady() === true, 'privReady=true（持仓据此敢写金额）');
-  ok(api.feishuSecId() === '19e12011-9cf9-4322-b5b2-59409d2b64f1', '机器人 id 解析正确', api.feishuSecId());
+  ok(api.feishuSecId() === 'REDACTED_HISTORICAL_FEISHU_WEBHOOK', '机器人 id 解析正确', api.feishuSecId());
   ok(api.feishuSecMask() === '19e1****64f1', '⛔ 打码只露首尾4位（面板可见但不泄露完整地址）', api.feishuSecMask());
 
   api = mk({ config: { feishuSecWebhook: 'https://example.com/not-a-bot' } });
