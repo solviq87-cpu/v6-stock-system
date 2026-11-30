@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: production wash scan supplies enough history for its original relay consumer
+ok 1 - production wash scan supplies enough history for its original relay consumer
+  ---
+  duration_ms: 32.979905
+  type: 'test'
+  ...
+# Subtest: production wash scan continues tracking a prior repair candidate on a positive confirmation day
+ok 2 - production wash scan continues tracking a prior repair candidate on a positive confirmation day
+  ---
+  duration_ms: 21.63195
+  type: 'test'
+  ...
+# Subtest: production wash scan continues tracking a broken candidate with adverse news and outflow
+ok 3 - production wash scan continues tracking a broken candidate with adverse news and outflow
+  ---
+  duration_ms: 10.922343
+  type: 'test'
+  ...
+# Subtest: production plan source passes repair signals and unchanged legacy candidates to the shared adapter
+ok 4 - production plan source passes repair signals and unchanged legacy candidates to the shared adapter
+  ---
+  duration_ms: 6.974042
+  type: 'test'
+  ...
+# Subtest: untracked low liquidity, small capitalization and ST still fail the original wash admission gates
+ok 5 - untracked low liquidity, small capitalization and ST still fail the original wash admission gates
+  ---
+  duration_ms: 7.724534
+  type: 'test'
+  ...
+# Subtest: original next-plan junk-name and capitalization gates remain effective
+ok 6 - original next-plan junk-name and capitalization gates remain effective
+  ---
+  duration_ms: 2.434756
+  type: 'test'
+  ...
+# Subtest: original replica scan does not dispatch and row quote time remains the source time
+ok 7 - original replica scan does not dispatch and row quote time remains the source time
+  ---
+  duration_ms: 6.836021
+  type: 'test'
+  ...
+# Subtest: an adverse original flow gate still rejects a research-observable candidate and preserves its sample
+ok 8 - an adverse original flow gate still rejects a research-observable candidate and preserves its sample
+  ---
+  duration_ms: 8.205698
+  type: 'test'
+  ...
+# Subtest: an approximate daily amount source is retained as insufficient and cannot enter recommendation rows
+ok 9 - an approximate daily amount source is retained as insufficient and cannot enter recommendation rows
+  ---
+  duration_ms: 6.215607
+  type: 'test'
+  ...
+# Subtest: archive write failure prevents publishing the freshly computed repair thesis
+ok 10 - archive write failure prevents publishing the freshly computed repair thesis
+  ---
+  duration_ms: 6.743771
+  type: 'test'
+  ...
+# Subtest: archive read failure blocks publication and invalidates dependent drafts without changing price boundaries
+ok 11 - archive read failure blocks publication and invalidates dependent drafts without changing price boundaries
+  ---
+  duration_ms: 2.526323
+  type: 'test'
+  ...
+# Subtest: a frozen legacy pool cannot preserve an expired research thesis or dependent plan as active
+ok 12 - a frozen legacy pool cannot preserve an expired research thesis or dependent plan as active
+  ---
+  duration_ms: 6.078076
+  type: 'test'
+  ...
+# Subtest: round2: 15:02 legacy freezing preserves prices while later final daily bars still update repair research
+ok 13 - round2: 15:02 legacy freezing preserves prices while later final daily bars still update repair research
+  ---
+  duration_ms: 122.990944
+  type: 'test'
+  ...
+# Subtest: round2: a failed capture pauses an existing dependent draft without rewriting its original boundaries or archive
+ok 14 - round2: a failed capture pauses an existing dependent draft without rewriting its original boundaries or archive
+  ---
+  duration_ms: 22.370096
+  type: 'test'
+  ...
+# Subtest: round2: a missing tracked quote records loss of evidence and withdraws the dependent draft
+ok 15 - round2: a missing tracked quote records loss of evidence and withdraws the dependent draft
+  ---
+  duration_ms: 61.918903
+  type: 'test'
+  ...
+# Subtest: real klineRows upgrades a fresh 30-row memory cache when repair asks for 80
+ok 16 - real klineRows upgrades a fresh 30-row memory cache when repair asks for 80
+  ---
+  duration_ms: 3.123308
+  type: 'test'
+  ...
+# Subtest: real klineRows upgrades a 30-row disk cache instead of calling it sufficient
+ok 17 - real klineRows upgrades a 30-row disk cache instead of calling it sufficient
+  ---
+  duration_ms: 2.286905
+  type: 'test'
+  ...
+# Subtest: real klineRows does not let an earlier 30-row source failure suppress the first 80-row request
+ok 18 - real klineRows does not let an earlier 30-row source failure suppress the first 80-row request
+  ---
+  duration_ms: 1.917007
+  type: 'test'
+  ...
+# Subtest: real klineRows default caller retains its existing 30-row memory behavior
+ok 19 - real klineRows default caller retains its existing 30-row memory behavior
+  ---
+  duration_ms: 1.261155
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 446.04506

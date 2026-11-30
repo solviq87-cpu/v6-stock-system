@@ -1,0 +1,24 @@
+{
+  "phase": "第一轮开发与专项检查",
+  "baseline": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+  "command": "node --test --test-reporter=tap --test-concurrency=2 tests/repair-pattern-research.test.js tests/volume-process-research.test.js tests/repair-pattern-evaluation.test.js tests/volume-profile-research.test.js tests/repair-pattern-runtime-plan.test.js tests/repair-pattern-server-wiring.test.js tests/volume-chip-contract.test.js tests/phase4-live-fourteen-evidence.test.js tests/signal-condition-producers.test.js tests/fayo-third-batch-kline.test.js tests/fayo-third-batch-kline-read.test.js",
+  "result": {
+    "tests": 181,
+    "pass": 181,
+    "fail": 0,
+    "skip": 0
+  },
+  "logSha256": "92c5662f067571b1566432bd44fbfcf799fb7995be1be97c76050ff345d5d830",
+  "limitations": [
+    "此回执只对应该轮测试运行；随后交叉检查修复需重新验证",
+    "未部署、未真实发送，不代表生产持续运行",
+    "真实策略效果、时间外比较及前向观察尚未验证"
+  ],
+  "secondRoundIssues": [
+    "前复权结构价与未复权现价不能直接混用",
+    "消息入队/条数拦截不等同送达，必须复用原回执判定",
+    "同状态但计划准入被撤回需单独纠正事件",
+    "保存失败时关联计划须暂停并保留原价位",
+    "旧硬维度回归函数体解析器需修复"
+  ]
+}

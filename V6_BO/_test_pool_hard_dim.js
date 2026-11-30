@@ -20,7 +20,17 @@ function ok(cond, name, detail) {
 function group(t) { console.log('\n── ' + t + ' ──'); }
 // 花括号配平取函数体
 function bodyAt(src, idx) {
-  const b = src.indexOf('{', idx);
+  // A destructured default parameter is not the function body. Skip the
+  // complete parameter list before balancing the production body's braces.
+  const p = src.indexOf('(', idx);
+  if (p < 0) return '';
+  let parens = 0, paramsEnd = -1;
+  for (let k = p; k < src.length; k++) {
+    if (src[k] === '(') parens++;
+    else if (src[k] === ')' && --parens === 0) { paramsEnd = k; break; }
+  }
+  if (paramsEnd < 0) return '';
+  const b = src.indexOf('{', paramsEnd + 1);
   let d = 0;
   for (let k = b; k < src.length; k++) {
     if (src[k] === '{') d++;
@@ -35,15 +45,15 @@ const poolIdx = SV.indexOf('async function rebuildPool(');
 ok(poolIdx > 0, 'H1 rebuildPool 存在');
 const poolBody = bodyAt(SV, poolIdx);
 ok(poolBody.length > 1000, 'H2 取到 rebuildPool 函数体');
-ok(/A\.chipPeakOf\(k\.rows\)/.test(poolBody), 'H3 精选池接了筹码峰 chipPeakOf');
+ok(/A\.chipPeakOf\(k\.rows(?:,|\))/.test(poolBody), 'H3 精选池接了筹码峰 chipPeakOf');
 ok(/A\.volTenOf\(k\.rows\)/.test(poolBody), 'H4 精选池接了十日量能 volTenOf');
 ok(/scoreAdj\s*=\s*Math\.max\(0,\s*Math\.min\(100/.test(poolBody) && /score:\s*scoreAdj/.test(poolBody),
   'H5 硬维度结果真的进了入选分数（不是算完扔掉）');
 
 // ── ② 判不出不硬判 ──
 group('[2] 样本不足 → 不加不减（判不出不硬判）');
-ok(/if \(_chip\) \{/.test(poolBody), 'H6 筹码结论有 null 守卫（芯片=chipPeakOf 返回 null 时不得动分）');
-ok(/if \(_vol\) \{/.test(poolBody), 'H7 量能结论有 null 守卫（volTenOf 返回 null 时不得动分）');
+ok(/if \(_chip\?\.usable\) \{/.test(poolBody), 'H6 筹码结论有 null 与 usable 守卫（null 或证据不足时不得动分）');
+ok(/if \(_vol\?\.usable\) \{/.test(poolBody), 'H7 量能结论有 null 与 usable 守卫（null 或证据不足时不得动分）');
 ok(/chipVolMiss:/.test(poolBody), 'H8 判不出的票带 chipVolMiss 留痕字段');
 ok(/\[pool\] 硬维度（筹码峰\+十日量能）/.test(poolBody), 'H9 池收尾有硬维度日志（扣分/未作结论都看得见）');
 ok(!/chipAdj \+= chipPeakOf|_chip.*\?\?\s*0/.test(poolBody), 'H10 无「缺失按 0 处理」类的静默兜底');
@@ -64,9 +74,14 @@ if (A && typeof A.chipPeakOf === 'function') {
 if (A && typeof A.volTenOf === 'function') {
   ok(A.volTenOf([mkRow(10, 1, 1000)]) === null, 'H13 volTenOf 样本<12根 返回 null（不硬判）');
   const down = [];
-  for (let i = 0; i < 20; i++) down.push(mkRow(10 - i * 0.05, -1.2, 5000 + i * 50));
+  // A directional comparison requires observed days on both sides. The old
+  // all-down fixture had no up-day denominator and could not prove this claim.
+  for (let i = 0; i < 20; i++) down.push(mkRow(10 - i * 0.05, i % 2 ? -1.2 : 1, i % 2 ? 6000 : 1000));
   const vr = A.volTenOf(down);
   ok(vr && vr.verdict === 'bad', 'H14 十日红瘦绿肥能被判 bad（$$下跌放量$$要被扣）', vr ? vr.verdict : 'null');
+  const oneSide = A.volTenOf(down.map(row => ({...row, pct: -1.2})));
+  ok(oneSide && oneSide.verdict === 'unknown' && oneSide.upDnRatio === null,
+    'H14b 全跌样本无上涨日均量分母，保持 unknown，不伪造方向性量比');
 } else {
   ok(false, 'H13/H14 volTenOf 不可达（analysis.js 导出丢了）');
 }

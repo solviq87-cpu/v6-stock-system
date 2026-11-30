@@ -10,6 +10,22 @@
 - [本轮台账](V6_BO/docs/validation/fayo-push-integration-final-20261130/README.md) · [CI失败及修复](V6_BO/docs/validation/fayo-push-integration-final-20261130/CI_FOLLOWUP.json)。以下全部保留为各原提交历史。
 <!-- CURRENT_CHECKPOINT_END -->
 
+## 历史检查点（上涨形态独立分支原记录） · 2026-11-30 · 上涨前形态、量价与修复研究两批交付，未合并/部署
+
+- 本次继续已获用户对指定仓库上传及草稿PR的确认。命令行缺写凭据，使用原已连接GitHub应用完成两批相同对象上传，创建草稿PR #645：https://github.com/solviq87-cpu/v6-stock-system/pull/645 。代码头98f867b7对应本地e482bd12，完整源码树472717f28b02a59edd6bf545a964ad79439601e2逐项一致；第一轮远端f0220e70对应本地5888ea17。101 blob哈希一致，fetch回读diff为空；原两开发提交和bundle保留。未合并/部署。随后交接记录提交只改文档，运行/测试指纹不变；远端CI以精确PR头另查，不移用旧绿灯。
+- 再核共享成果：intelligence b548feec、cloud a2cbd607已冻结且clean，重点文件与原对齐快照一致；assistant-integrated仍3eb96d9a且有未提交改动，不能复制整棵dirty树。原额度/冷却/免打扰已有assistantSettingsPatch映射，应复用，pushDailyMsgs=0原意为不限额。仍缺单股事件统一入口、正式规则证据/时效回调和H01活动预留合同。原真实市场/板块/新闻运行档案在本clone不可得，不能用synthetic基准或发布时间缺失的摘要补齐。详见本专项REMOTE_DELIVERY.json与PR交接。
+
+- 用户原任务与补充已并入同一清单，16模块48验收点，第一批01—05及11—13、第二批06—10及14—16，各24项。策略组研究/开发/验证，参与计划组接收及统一审核，总管合并后检查；UI整体重构继续最后。
+- 本独立分支 work/fayo-pattern-repair-20261130 基于 dev@15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb；远端dev已重新核对仍同基线。第一轮5888ea17；第二轮以本交付最新commit为准。其他会话工作树仅只读对照，未覆盖未提交成果。
+- 已修volTen完整窗口/缺失/总量与日均量，chip现价上下方及复权合同，healthy消费者、bazi假设观察；新增可解释六形态、五状态、不可变历史、量价过程与固定口径成交分布/假设成本、时间拆分及配对评价器。
+- 实际扫描复用原kline/cache与公开未复权观察档案，只读核对原响应/时点/单位；研究请求80根且普通消费者短缓存兼容。修复30/35根不可达、正向确认日丢失、旧观察占满128预算、原80候选截断研究、15:02冻结阻塞15:10判断、逐股异常仍沿用旧确认、128撤回容量和积压正向阻塞纠正等问题。
+- 原nextplan保留55门槛/原普通历史，只为研究草案使用匹配原信号的独立未复权历史；确认→原计划草案→负面失效实际函数联调通过，持仓止损独立有效。新规则尚未正式晋级，canTrade/canParticipate=false。
+- 第一轮181定向通过；第二轮最终208/208无失败跳过。最终原生9871项，9867通过、0失败、0取消、4原PowerShell/可选ML依赖跳过，原TAP完整性门禁及静态通过。首次完整回归3失败已保留：1短缓存兼容修复、2原日历夹具宿主时区；使用服务器同一TZ后复验。隔离原Node服务三个HTTP200与只读权限通过，外网阻断、真实外发0。
+- 新修复提醒明确 assistant-policy-integration-pending：原pending助理仅tick/preview/status，无单股事件统一审核入口，规则桥RULE_MODULE_MISSING。范围合同41/41不构成发信许可；结构化交接、beforeReview、原权限代次和回执合同已提供，beforeSend拒绝，禁止绕过优先级/个人额度/安静时段。
+- 真实公开盘点1票120日线、0成熟前向/独立/配对效果；市场/板块/事件同时点供数及历史分钟/股本仍有缺口。效果尚未验证，不报胜率、不自动加权。未合dev、未部署、未验证真实送达/持续运行；总管合并后检查与原CI需针对最终组合精确SHA重跑。
+- 完整交付 docs/validation/fayo-pattern-repair-20261130/README.md；任务 docs/FAYO_PATTERN_REPAIR_TASKBOOK_20261130.md；精确源码 FINAL_SOURCE_MANIFEST.json，最终 FULL_REGRESSION.json。回滚仅切代码，保留新增研究/通知证据与原配置、账户、账本和数据卷。
+
+
 ## 当前本地集成检查点 · 推送与并行专项
 
 基线 #641/52f5c15e；精确接收 #642/a2cbd607、#643/b548feec、#644/f78a00fb，已在隔离分支依次合并。共享认证/持仓冲突保留双方保护及历史证据；组合检查146、154、233及最新H01关联278分别通过，不累计。本轮原全量、双端与启动门禁待统一冻结验证；尚未合 dev、未部署、未外发。原36项和最终审核/生产证据/真实期限/成熟效果等余项不因合并解除。[接收与合并证据](V6_BO/docs/validation/fayo-push-integration-final-20261130/INTEGRATION.json) · [当前36项](V6_BO/docs/validation/fayo-push-integration-final-20261130/ACCEPTANCE_MATRIX.json)。下方记录按原版本保留。

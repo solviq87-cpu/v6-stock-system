@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "base": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+  "sourceManifest": "FINAL_SOURCE_MANIFEST.json",
+  "command": "TZ=Asia/Shanghai V6_TEST_CONCURRENCY=4 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 V6_MODEL_PYTHON=/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 npm test",
+  "exitCode": 0,
+  "final": {
+    "tests": 9871,
+    "pass": 9867,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 4,
+    "todo": 0
+  },
+  "originalTapCompletenessGate": "passed",
+  "firstCheck": {
+    "tests": 9871,
+    "pass": 9864,
+    "fail": 3,
+    "cancelled": 0,
+    "skipped": 4,
+    "todo": 0
+  },
+  "firstCheckExitCode": 1,
+  "repairs": [
+    {
+      "kind": "code",
+      "reason": "optional formation minimum must not force every legacy caller to refetch a short valid cache",
+      "file": "V6_BO/server.js",
+      "change": "default cached minimum 30 to original compatible 1; explicit 80 still enforced and source requests remain at least 30"
+    },
+    {
+      "kind": "environment",
+      "reason": "two unchanged original extracted calendar function fixtures need the exchange timezone, matching server startup",
+      "change": "TZ=Asia/Shanghai; no date/holiday/assertion weakened"
+    }
+  ],
+  "targetedRepair": {
+    "tests": 46,
+    "pass": 46,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "skips": [
+    "ok 4266 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+    "ok 5499 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+    "ok 5778 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+    "ok 5780 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+  ],
+  "staticCheck": {
+    "command": "TZ=Asia/Shanghai npm run check",
+    "exitCode": 0,
+    "log": "static-final.txt"
+  },
+  "mergedDev": false,
+  "productionDeployed": false,
+  "strategyEffectVerified": false,
+  "unchangedCalendarFunctionSha256": "20dec6f496cd45ef83ad3259bfcf5f4cb3259d763970f8f20bc2ef3f4ea93890",
+  "logs": [
+    {
+      "file": "full-first-check.tap.gz",
+      "uncompressedSha256": "fba3ae333102237417c79e128b0ea1309118d1ed0a5c08f7b02199ef877e7805",
+      "uncompressedBytes": 2370345
+    },
+    {
+      "file": "full-final.tap.gz",
+      "uncompressedSha256": "de9a8da542168104cae10a508c3d631cd4ebc2f866498dbf8892a1676c824fe0",
+      "uncompressedBytes": 2367930
+    }
+  ]
+}
