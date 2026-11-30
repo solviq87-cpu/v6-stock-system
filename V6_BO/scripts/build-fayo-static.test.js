@@ -71,6 +71,10 @@ test('external CSS resources, active logo markup and ambiguous source assets fai
  const f=fixture();try{
   fs.writeFileSync(path.join(f.frontendDir,'fayo.css'),'@import "https://external.example/theme.css";');
   await assert.rejects(buildFayoStatic(f),/external CSS asset/);assert.equal(fs.existsSync(f.outputFile),false);
+  fs.writeFileSync(path.join(f.frontendDir,'fayo.css'),'/* url(https://external.example/removed-comment.png) */ body{color:white}');
+  await assert.rejects(buildFayoStatic(f),/external CSS asset/);assert.equal(fs.existsSync(f.outputFile),false,'compaction must not hide a forbidden source resource');
+  fs.writeFileSync(path.join(f.frontendDir,'fayo.css'),'body{color:rgb(1, 2, 3)');
+  await assert.rejects(buildFayoStatic(f),/cannot be compacted without warnings/);assert.equal(fs.existsSync(f.outputFile),false);
   fs.writeFileSync(path.join(f.frontendDir,'fayo.css'),'body{color:white}');
   fs.writeFileSync(path.join(f.frontendDir,'mark.svg'),'<svg onload="unsafe()"></svg>');
   await assert.rejects(buildFayoStatic(f),/passive self-contained SVG/);
@@ -87,6 +91,17 @@ test('embedded credential literals and private catalog fields are rejected witho
   await assert.rejects(buildFayoStatic(f),error=>/embedded credential/.test(error.message)&&!error.message.includes('synthetic-credential'));
   assert.equal(fs.readFileSync(f.outputFile,'utf8'),'previous-artifact');
   fs.writeFileSync(path.join(f.frontendDir,'app.js'),"globalThis.identity='绯曜 FAYO';");
+  const stylesheet=path.join(f.frontendDir,'fayo.css'),originalStyles=fs.readFileSync(stylesheet,'utf8');
+  fs.writeFileSync(stylesheet,originalStyles+"/* api_key='synthetic-css-credential-must-not-publish' */");
+  await assert.rejects(buildFayoStatic(f),error=>/embedded credential/.test(error.message)&&!error.message.includes('synthetic-css-credential'));
+  assert.equal(fs.readFileSync(f.outputFile,'utf8'),'previous-artifact','removed comments cannot bypass the original credential gate');
+  // Pure rejection fixture: these declared host labels become only a temporary
+  // CSS comment. This test never requests the host or adds a runtime dependency.
+  const forbiddenHost=['api','openai','com'].join('.');
+  fs.writeFileSync(stylesheet,originalStyles+'/* '+forbiddenHost+' */');
+  await assert.rejects(buildFayoStatic(f),/OpenAI runtime API access is forbidden/);
+  assert.equal(fs.readFileSync(f.outputFile,'utf8'),'previous-artifact');
+  fs.writeFileSync(stylesheet,originalStyles);
   fs.writeFileSync(f.catalogFile,JSON.stringify({schemaVersion:1,reviewDate:'2026-11-15',entries:[{id:'A01',name:'公开项',privateToken:'synthetic-sensitive-value'}]}));
   await assert.rejects(buildFayoStatic(f),/catalog must not contain credentials/);
   assert.equal(fs.readFileSync(f.outputFile,'utf8'),'previous-artifact');
@@ -106,8 +121,13 @@ test('source files and hard links to canonical bytes cannot be used as output ta
 test('standalone review reserves publisher attestation space before replacing output',async()=>{
  const f=fixture();try{
   const original=await buildFayoStatic(f);
-  fs.appendFileSync(path.join(f.frontendDir,'fayo.css'),'/*'+'x'.repeat(MAX_BYTES-original.sizeBytes-512-4)+'*/');
+  // Legal comments remain inline during whitespace compaction, so this still
+  // exercises the final artifact's exact byte boundary and publication reserve.
+  fs.appendFileSync(path.join(f.frontendDir,'fayo.css'),'/*!'+'x'.repeat(MAX_BYTES-original.sizeBytes-512-5)+'*/');
   await assert.rejects(buildFayoStatic(f),/insufficient release metadata headroom/);
+  assert.equal(fs.readFileSync(f.outputFile,'utf8'),original.html);
+  fs.appendFileSync(path.join(f.frontendDir,'fayo.css'),'/*!'+'x'.repeat(1019)+'*/');
+  await assert.rejects(buildFayoStatic(f),/artifact identity is invalid/,'the original 2 MiB hard limit remains independent of release headroom');
   assert.equal(fs.readFileSync(f.outputFile,'utf8'),original.html);
  }finally{f.close();}
 });
@@ -180,15 +200,35 @@ test('actual standalone models page renders the embedded catalog when network as
 
 test('approved product styles retain cascade order, source hashes and publisher asset guards',async()=>{
  const f=fixture();try{
+  const {JSDOM}=require('../../V6_WEB/node_modules/jsdom');
   const shell='.fy-product-shell{background:#fffefa}';
   const brief='.fy-brief-hero{color:#ffffff}';
-  fs.writeFileSync(path.join(f.frontendDir,'product-shell.css'),shell);
+  const layout='\n\n  .fy-wrap .fy-equivalence { margin-left: calc(100% - 1px); --research-label: "two  spaces"; padding: 2px 4px; }\n\n';
+  fs.writeFileSync(path.join(f.frontendDir,'product-shell.css'),shell+layout);
   fs.writeFileSync(path.join(f.frontendDir,'decision-brief.css'),brief);
   const links='<link rel="stylesheet" href="/nova/product-shell.css"><link rel="stylesheet" href="/nova/decision-brief.css">';
   fs.writeFileSync(path.join(f.frontendDir,'index.html'),f.source.replace('</head>',links+'</head>'));
   const built=await buildFayoStatic(f);
   assert.ok(built.html.indexOf(shell)<built.html.indexOf(brief),'preserve canonical cascade order');
-  for(const file of ['fayo.css','product-shell.css','decision-brief.css'])assert.ok(built.sources.some(row=>row.file===file));
+  for(const file of ['fayo.css','product-shell.css','decision-brief.css']){
+   const raw=fs.readFileSync(path.join(f.frontendDir,file));
+   assert.equal(built.sources.find(row=>row.file===file)?.sha256,require('node:crypto').createHash('sha256').update(raw).digest('hex'),'source hash remains bound to original '+file);
+  }
+  const compact=built.html.match(/<style data-fayo-inline="theme">([^]*?)<\/style>/)[1];
+  assert.ok(compact.includes('"two  spaces"'),'whitespace inside a CSS value remains significant');
+  assert.ok(!compact.includes(layout),'only the emitted stylesheet is compacted');
+  assert.equal(fs.readFileSync(path.join(f.frontendDir,'product-shell.css'),'utf8'),shell+layout);
+  const markup='<div class="fy-wrap"><div class="fy-product-shell fy-brief-hero fy-equivalence"></div></div>';
+  const originalDOM=new JSDOM('<style>'+shell+layout+brief+'</style>'+markup);
+  const compactDOM=new JSDOM('<style>'+compact+'</style>'+markup);
+  try{
+   const before=originalDOM.window.getComputedStyle(originalDOM.window.document.querySelector('.fy-equivalence'));
+   const after=compactDOM.window.getComputedStyle(compactDOM.window.document.querySelector('.fy-equivalence'));
+   for(const name of ['background-color','color','margin-left','padding','--research-label']){
+    assert.notEqual(before.getPropertyValue(name),'','the original fixture actually applies '+name);
+    assert.equal(after.getPropertyValue(name),before.getPropertyValue(name),'compaction preserves computed '+name);
+   }
+  }finally{originalDOM.window.close();compactDOM.window.close();}
   assert.doesNotMatch(built.html,/<link[^>]*rel=["']stylesheet/);
   fs.appendFileSync(path.join(f.frontendDir,'decision-brief.css'),' body{background:url(https://unapproved.example/image.png)}');
   await assert.rejects(buildFayoStatic(f),/external CSS/);

@@ -44,7 +44,13 @@ for(const delay of [60000,180000])test('actual '+delay+'ms batch keeps the trigg
  assert.match(e.sends[0],/历史触发观察 · 非当前推荐/);assert.match(e.sends[0],/当时报价10/);
  assert.ok(e.sends[0].includes(new Date(at-1000).toISOString()));assert.ok(e.sends[0].includes('a'.repeat(64)));
  assert.doesNotMatch(e.sends[0],/现价10|当前可买|参考止损9\.7/);
- assert.ok(e.logs.some(entry=>entry[0]==='✅ 已送达(私密)'));
+ const receipt=e.logs.find(entry=>entry[0]==='✅ 网关已受理(私密)');
+ assert.ok(receipt,'the private gateway acceptance must remain visible');
+ assert.equal(receipt[1],e.sends[0],'the acceptance belongs to the historical observation actually sent');
+ assert.equal(receipt[2]?.channel,'飞书·私密');
+ assert.match(receipt[2]?.note||'',/尚未确认接收端收到/,'gateway acceptance must explicitly leave device receipt unconfirmed');
+ assert.ok(!e.logs.some(entry=>/已送达\(私密\)|用户已确认收到|接收端已收到|设备已收到|receiver-confirmed/.test(String(entry[0]))),
+  'a successful gateway response is not evidence of user or device receipt');
 });
 test('buffered text sections carry immutable original rows through the same actual flush',async()=>{
  const e=engine(),opts=e.c.recommendationSendOptions([row()],{undo:[{code:'000001',type:'pool'}],modDay:'pool'});

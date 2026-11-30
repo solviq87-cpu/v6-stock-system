@@ -400,7 +400,12 @@ test('same decision travels from persisted trigger and private receipt to read-o
   const alert=await x.commitObservation();
   assert.equal(await x.options.sendPrivate(alert),true);
   push.queued[0].callback(true,'ok');await Promise.resolve();
-  const saved=push.logs.find(row=>row[0]==='✅ 已送达(私密)')[2].extra;
+  const accepted=push.logs.find(row=>row[0]==='✅ 网关已受理(私密)');
+  assert.ok(accepted,'the actual private sender must retain its gateway receipt');
+  assert.match(accepted[2].note,/尚未确认接收端收到/);
+  assert.equal(push.logs.some(row=>row[0]==='✅ 已送达(私密)'),false,
+    'a gateway acceptance must not claim that the user device received the message');
+  const saved=accepted[2].extra;
   const {noticeRef}=require('../src/core/paper-plan-notice-review');
   const ref=noticeRef(saved.planNotice,saved.signalRefs);
   assert.equal(ref.alertId,alert.id);assert.equal(noticeRef(ref,[{...saved.signalRefs[0],ts:0}]),null);

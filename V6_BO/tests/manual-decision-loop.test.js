@@ -281,6 +281,8 @@ test('statement must match fees, side, quantity, price and timestamps; mismatche
       },
     });
     assert.equal(x.plan().reconciliation.matched, false);
+    assert.equal(x.plan().reconciliationCurrent, true, 'a newly checked mismatch still refers to the current fills');
+    assert.equal(x.plan().status, 'needs-reconciliation');
     assert.throws(() => x.run('review', { planId, note: '不能通过' }));
   }
   x.run('reconcile', {
@@ -288,6 +290,7 @@ test('statement must match fees, side, quantity, price and timestamps; mismatche
     statement: { sourceLabel: 'synthetic matched', rows: [sell, buy] },
   });
   assert.equal(x.plan().reconciliation.matched, true);
+  assert.equal(x.plan().reconciliationCurrent, true);
   assert.equal(x.plan().reconciliations.length, 6);
 });
 test('reopen retains prior review and candidate but makes candidate inapplicable', (t) => {

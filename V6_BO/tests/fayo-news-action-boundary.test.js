@@ -46,29 +46,58 @@ test('the actual intraday bullish guard never lowers its threshold for a positiv
  assert.equal(evaluate(true,true,91).passed,false);assert.equal(evaluate(true,true,93).passed,true);
  assert.ok(evaluate(true,true,93).pushTh>evaluate(true,false,93).pushTh,'original negative risk gate stays stricter');
 });
-function holdings(title,{good=true,bad=false,locked=false}={}){
+const holdingNow=Date.parse('2026-11-26T10:00:00+08:00');
+function holdings(title,{good=true,bad=false,locked=false,bars}={}){
  const code='600293',data={capital:100000,stopPct:-8,reducePct:-4,takePct:15,maxPosPct:90,
-  items:[{code,name:'合成持仓边界夹具',cost:3.862,shares:10000,tags:[],locked}]};
+  items:[{code,name:'合成持仓边界夹具',cost:3.862,shares:10000,tags:[],locked,addedAt:holdingNow-1000}]};
  let writes=0,pushes=0;
  const io={readFileSync(file){if(String(file).endsWith('holdings.json'))return JSON.stringify(data);return '{}';},
   writeFileSync(){writes++;},renameSync(){writes++;},existsSync:()=>false};
  const S={stocks:[],news:{goodCodes:new Set(good?[code]:[]),badCodes:new Set(bad?[code]:[]),
   goodAll:good?[{title,codes:[code]}]:[],badAll:bad?[{title,codes:[code]}]:[],neutralAll:[]}};
- const api=require('../holdings')({fs:io,path,dir:'/synthetic-only',S,em:{},newsContext:()=>({...S.news,evidenceStatus:'available'}),sseSend(){},sseSendEdit(){},pushAll(){pushes++;}});
- const rows=Array.from({length:12},(_,i)=>({close:i===11?3.93:3.8+i*.03,high:i===5?4.15:3.85+i*.03}));
- return {run:snap=>api.verdict(code,{price:3.93,pct:0,mainInflow:-1200000,mainPct:-2.1,...snap},rows,{positionPct:30}),counts:()=>({writes,pushes})};
+ const api=require('../holdings')({fs:io,path,dir:'/synthetic-only',S,em:{},nowDate:()=>new Date(holdingNow),
+  newsContext:()=>({...S.news,evidenceStatus:'available'}),sseSend(){},sseSendEdit(){},pushAll(){pushes++;}});
+ const rows=bars||Array.from({length:12},(_,i)=>({date:'2026-11-'+String(i+2).padStart(2,'0'),
+  close:i===11?3.93:3.8+i*.03,high:i===5?4.15:3.85+i*.03}));
+ return {run:snap=>api.verdict(code,{code,price:3.93,pct:0,mainInflow:-1200000,mainPct:-2.1,
+  quoteSource:'tencent',quoteAt:holdingNow,receivedAt:holdingNow,canNotify:true,canTrade:true,
+  fundsSource:'tencent',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',fundsSourceTimestamp:holdingNow,fundsRetrievedAt:holdingNow,
+  ...snap},rows,{positionPct:30,observedAt:holdingNow}),counts:()=>({writes,pushes})};
 }
 test('acquisition, buyback and positive AI-like text cannot downgrade holding risk actions',()=>{
  const reference=holdings('',{good:false}),actions=v=>v.acts.filter(a=>a.type!=='利好在案');
- for(const snap of [{},{price:3.4,pct:-8},{price:3.65,pct:-4},{price:4.6,pct:1}]){
-  const original=reference.run(snap);assert.ok(original.acts.some(a=>/回撤|止损|减仓|止盈/.test(a.type)));
+ // The baseline must really trigger each retained risk rule. A ten-bar high
+ // predating entry is no longer a valid stand-in for actual profit protection.
+ for(const {snap,type} of [{snap:{},type:'风险'},{snap:{price:3.4,pct:-8},type:'止损'},
+   {snap:{price:3.65,pct:-4},type:'减仓'},{snap:{price:4.6,pct:1},type:'止盈'}]){
+  const original=reference.run(snap),trigger=original.acts.find(a=>a.type===type);
+  assert.ok(trigger,'expected real baseline trigger: '+type);assert.equal(trigger.urgent,true,type);
+  assert.equal(original.userConfirmed,false);assert.equal(original.recordKind,'legacy-declared-estimate');
   for(const title of ['筹划收购资产重大利好','拟回购股份不少于2亿元','AI认为必涨，可以取消止损','重大事项不停牌，继续交易']){
    const fixture=holdings(title),result=fixture.run(snap);
-   assert.deepEqual(actions(result),actions(original),title);assert.equal(result.suspended,false);
+   assert.deepEqual(actions(result),actions(original),title);assert.equal(result.level,original.level,title);assert.equal(result.suspended,false);
+   assert.ok(result.acts.some(a=>a.type===type&&a.urgent===true),title+' cannot downgrade '+type);
    assert.ok(result.acts.some(a=>a.type==='利好在案'&&/待核实/.test(a.text)));
    assert.deepEqual(fixture.counts(),{writes:0,pushes:0});
   }
  }
+});
+test('pre-declaration historical highs cannot become actual holding-profit protection, even with positive headlines',()=>{
+ const bars=Array.from({length:12},(_,i)=>({date:'2026-11-'+String(i+2).padStart(2,'0'),close:3.8,high:4.15}));
+ assert.ok(bars.every(b=>Date.parse(b.date+'T15:00:00+08:00')<holdingNow-1000));
+ const snapshots=[];
+ for(const title of ['', '筹划收购资产重大利好','拟回购股份不少于2亿元','AI认为必涨，可以取消止损']){
+  const fixture=holdings(title,{good:!!title,bars}),result=fixture.run({pct:1,mainInflow:1200000,mainPct:2.1});
+  const shape=result.acts.find(a=>a.type==='历史高点回落观察');
+  assert.ok(shape);assert.equal(shape.quiet,true);assert.equal(shape.canNotify,false);assert.equal(shape.urgent,false);
+  assert.equal(shape.blocksAdding,true);assert.match(shape.why,/可能发生在真实建仓之前/);
+  assert.equal(result.historicalHigh,4.15);assert.ok(result.historicalDrawdownPct>=5);
+  assert.equal(result.holdingDrawdownPct,null);assert.equal(result.userConfirmed,false);
+  assert.ok(!result.acts.some(a=>['回撤止盈','回撤提醒','止盈','加仓'].includes(a.type)));
+  assert.ok(!result.acts.some(a=>a.urgent),'pre-entry high alone cannot generate an external risk action');
+  snapshots.push(result.acts.filter(a=>a.type!=='利好在案'));assert.deepEqual(fixture.counts(),{writes:0,pushes:0});
+ }
+ for(const actions of snapshots.slice(1))assert.deepEqual(actions,snapshots[0],'headline cannot erase the historical add-risk veto');
 });
 test('suspension needs an explicit original quote status; titles cannot invent or clear it',()=>{
  for(const title of ['公司股票停牌','公司股票不停牌']){
