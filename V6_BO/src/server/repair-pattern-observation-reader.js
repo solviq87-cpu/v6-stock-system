@@ -201,4 +201,21 @@ function createRepairObservationReader({root, clock = Date.now} = {}) {
   return {read};
 }
 
-module.exports = {createRepairObservationReader, MIN_BARS, MAX_BARS, CACHE_TTL_MS, MAX_CACHE_ENTRIES};
+// Read-only decoder for retained public responses used by the offline source
+// audit. It deliberately does not grant runtime archive or trade eligibility.
+function inspectRetainedDailyResponse({raw, provider, code, evidence, units} = {}) {
+  if (!Buffer.isBuffer(raw) || raw.length < 1 || raw.length > 2 * 1024 * 1024 ||
+      !Object.hasOwn(ENDPOINTS, provider) || !/^\d{6}$/.test(code || '') ||
+      evidence?.source !== provider || evidence?.provider !== provider ||
+      evidence.hashBasis !== 'raw-response-bytes' || evidence.sourceTimestamp !== null ||
+      !timeOk(evidence.retrievedAt) || evidence.firstObservedAt !== evidence.retrievedAt ||
+      raw.length !== evidence.rawByteLength || !hashOk(evidence.rawHash) ||
+      crypto.createHash('sha256').update(raw).digest('hex') !== evidence.rawHash ||
+      units?.price !== 'CNY' || units.volume !== 'shares' || units.sourceVolume !== 'lots-of-100-shares' ||
+      units.volumeMultiplier !== 100 || units.amount !== (provider === 'eastmoney' ? 'CNY' : null))
+    throw Error('原公开响应证据、原字节或单位无效');
+  verifyRequest(evidence, provider, code);
+  return [...sourceRows(raw, provider, code).values()].map(({signature, ...row}) => row);
+}
+
+module.exports = {createRepairObservationReader, inspectRetainedDailyResponse, MIN_BARS, MAX_BARS, CACHE_TTL_MS, MAX_CACHE_ENTRIES};

@@ -7,6 +7,7 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const E=require('../src/strategy/repair-pattern-evaluation');
 const {validateHistoricalBars}=require('../src/strategy/feed-quality');
+const {auditRetainedHistorySources}=require('../src/strategy/repair-history-source-audit');
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const close=d=>Date.parse(d+'T23:59:59.999+08:00');
 const localDay=t=>Number.isSafeInteger(t)?new Date(t+8*3600000).toISOString().slice(0,10):null;
@@ -65,9 +66,10 @@ function inventoryFiles(root=repoRoot,{asOf=Date.now()}={}) {
     if(Array.isArray(data.rows))file.rows=data.rows.length;
     file.effectEligible=false;files.push(file);
   }
-  const actual=files.filter(f=>f.classification==='public-provider-receipt').flatMap(f=>f.stocks||[]);
-  return {schemaVersion:1,version:E.VERSION,asOf,scope:'four existing repository evidence sources; no private runtime data read',
-    files,actualPublicStocks:actual.length,actualPublicBars:actual.reduce((n,s)=>n+s.bars,0),
+  const sourceAudit=auditRetainedHistorySources(root,{asOf});
+  return {schemaVersion:1,version:E.VERSION,asOf,scope:'original repository evidence sources plus retained public cross-source audit; no private runtime data read',
+    files,sourceAudit,actualPublicStocks:sourceAudit.actualPublicStocks,
+    actualPublicBars:sourceAudit.uniqueStockDates,actualPublicProviderRows:sourceAudit.providerRows,
     frozenWholeUniverseScans:0,marketBenchmarkSeries:0,sectorBenchmarkSeries:0,
     originalStrategyFrozenDecisions:0,matureRepairSignalOutcomes:0,effectStatus:'unverified',
     gaps:['真实归档为单票回补日线；原收件时间不等于过去各日已知时间',
@@ -80,6 +82,7 @@ function inventoryEvaluation(inventory) {
   return {schemaVersion:1,version:E.VERSION,asOf:inventory.asOf,evidence:'existing-public-archive-inventory',
     status:'unverified',effectVerified:false,forwardObservationComplete:false,autoPromotion:false,
     actualPublicStocks:inventory.actualPublicStocks,actualPublicBars:inventory.actualPublicBars,
+    actualPublicProviderRows:inventory.actualPublicProviderRows,sourceAudit:inventory.sourceAudit,
     eligibleFrozenScans:0,matureOutcomes:0,independentTestSamples:0,
     fakeSignalRate:null,missRate:null,netReturnPct:null,maximumDrawdownPct:null,signalLeadSessions:null,confirmationDelaySessions:null,
     comparison:{market:'missing-matched-series',sector:'missing-matched-series',original:'missing-frozen-decisions',simpleTrend:'descriptive-features-only'},
@@ -98,7 +101,9 @@ function inventoryEvaluation(inventory) {
 }
 function archiveVolumeReplay(root,inventory){
   const entry=inventory.files.find(f=>f.classification==='public-provider-receipt');
-  if(!entry?.present||!entry.rawBytesVerified)return {status:'unavailable',reason:'verified-source-bytes-not-present',effectVerified:false};
+  if(!entry?.present||!entry.rawBytesVerified||
+    !inventory.sourceAudit?.verifiedSources?.some(source=>source.source==='sina'&&source.rawHash===entry.originalRawHash&&source.fileHashes[0]===entry.sha256))
+    return {status:'unavailable',reason:'verified-source-bytes-not-present',effectVerified:false};
   const data=readJson(path.join(root,entry.file)).value,receipt=readJson(path.join(root,entry.receipt)).value,
     stock=data.stocks[0],bars=stock?.bars??[];
   if(bars.length<20||receipt.units?.volume!=='shares')return {status:'unavailable',reason:'source-history-or-volume-unit-missing',effectVerified:false};
