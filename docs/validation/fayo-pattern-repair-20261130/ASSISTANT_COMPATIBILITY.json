@@ -1,75 +1,438 @@
 {
-  "kind": "isolated-compatibility-with-existing-pending-assistant",
-  "sourceFile": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/core/investment-assistant-preferences.js",
-  "sourceSha256": "ac335314a0e3051db47635bb8c983081ee90a22a8763a280a83c589a6a44ebe7",
-  "cases": [
+  "schemaVersion": 1,
+  "scope": "existing assistant preference contract compatibility only",
+  "checkedAt": 1796050150755,
+  "module": {
+    "path": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/core/investment-assistant-preferences.js",
+    "sha256": "ac335314a0e3051db47635bb8c983081ee90a22a8763a280a83c589a6a44ebe7"
+  },
+  "producer": {
+    "path": "/workspace/scratch/efe976623be8/fayo-patterns/V6_BO/src/server/assistant-repair-pattern-producer.js",
+    "sha256": "e4d6ebfd3cbe656928175e9e123b4d94f3b5cd3fa7371084b051332fc08f6680"
+  },
+  "cases": 41,
+  "passed": 41,
+  "failed": 0,
+  "rows": [
     {
-      "name": "custom enabled",
-      "expected": true,
-      "actual": true,
-      "reason": null,
-      "passed": true
+      "id": "custom/candidate",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
     },
     {
-      "name": "holdings selected",
-      "expected": true,
-      "actual": true,
-      "reason": null,
-      "passed": true
+      "id": "custom/confirmed",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
     },
     {
-      "name": "holdings different",
-      "expected": false,
-      "actual": false,
+      "id": "custom/withdrawn",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "custom/expired",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "custom/weakening",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "custom/plan-review-blocked",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "ai-research/candidate",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "ai-research/confirmed",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "ai-research/withdrawn",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "ai-research/expired",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "ai-research/weakening",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "ai-research/plan-review-blocked",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "holdings-only/candidate",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "holdings-only/confirmed",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "holdings-only/withdrawn",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "holdings-only/expired",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "holdings-only/weakening",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "holdings-only/plan-review-blocked",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "watchlist-only/candidate",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "watchlist-only/confirmed",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "watchlist-only/withdrawn",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "watchlist-only/expired",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "watchlist-only/weakening",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "watchlist-only/plan-review-blocked",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "holdings-only/outside-symbol",
+      "expectedScopeMatch": false,
+      "actualScopeMatch": false,
       "reason": "personal-symbol-filter",
-      "passed": true
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
     },
     {
-      "name": "watch selected",
-      "expected": true,
-      "actual": true,
-      "reason": null,
-      "passed": true
+      "id": "watchlist-only/outside-symbol",
+      "expectedScopeMatch": false,
+      "actualScopeMatch": false,
+      "reason": "personal-symbol-filter",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
     },
     {
-      "name": "risk-only correction",
-      "expected": true,
-      "actual": true,
-      "reason": null,
-      "passed": true
-    },
-    {
-      "name": "risk-only candidate",
-      "expected": false,
-      "actual": false,
+      "id": "risk-only/candidate",
+      "expectedScopeMatch": false,
+      "actualScopeMatch": false,
       "reason": "risk-filter",
-      "passed": true
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
     },
     {
-      "name": "disabled",
-      "expected": false,
-      "actual": false,
+      "id": "risk-only/confirmed",
+      "expectedScopeMatch": false,
+      "actualScopeMatch": false,
+      "reason": "risk-filter",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "risk-only/withdrawn",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "risk-only/expired",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "risk-only/weakening",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "risk-only/plan-review-blocked",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "important-opportunities/no-eligible-scope",
+      "expectedScopeMatch": false,
+      "actualScopeMatch": false,
+      "reason": "verified-opportunity-filter",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "market-summary/no-eligible-scope",
+      "expectedScopeMatch": false,
+      "actualScopeMatch": false,
+      "reason": "market-summary-filter",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "industries-only/no-eligible-scope",
+      "expectedScopeMatch": false,
+      "actualScopeMatch": false,
+      "reason": "industry-filter",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "not-configured",
+      "expectedScopeMatch": false,
+      "actualScopeMatch": false,
+      "reason": "repair-subscription-not-configured",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "disabled-by-default",
+      "expectedScopeMatch": false,
+      "actualScopeMatch": false,
       "reason": "assistant-disabled",
-      "passed": true
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
     },
     {
-      "name": "stock category disabled",
-      "expected": false,
-      "actual": false,
-      "reason": "content-category-disabled",
-      "passed": true
-    },
-    {
-      "name": "monitor disabled",
-      "expected": false,
-      "actual": false,
+      "id": "monitor-off",
+      "expectedScopeMatch": false,
+      "actualScopeMatch": false,
       "reason": "ordinary-monitor-disabled",
-      "passed": true
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "research-category-off",
+      "expectedScopeMatch": false,
+      "actualScopeMatch": false,
+      "reason": "category-disabled",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "stock-subscription-with-research-off",
+      "expectedScopeMatch": true,
+      "actualScopeMatch": true,
+      "reason": "matched",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
+    },
+    {
+      "id": "malformed-saved-preferences",
+      "expectedScopeMatch": false,
+      "actualScopeMatch": false,
+      "reason": "saved-repair-subscription-unavailable",
+      "scopeOnly": true,
+      "canNotify": false,
+      "policyStatus": "assistant-policy-integration-pending",
+      "pass": true
     }
   ],
-  "passed": 9,
-  "total": 9,
-  "outboundMessages": 0,
-  "production": false,
-  "limitation": "The assistant branch is pending manager integration; this verifies its real preference consumer with synthetic selections, not delivery."
+  "actualNetworkMessages": 0,
+  "actualDeliveryVerified": false,
+  "strategyEffectVerified": false,
+  "policyIntegration": "assistant-policy-integration-pending",
+  "canNotify": false,
+  "limitations": [
+    "不证明完整助理发送审核、生产配置、私密通道或接收端送达",
+    "行业模式缺少可靠所属行业证据时保持拒绝；研究形态不冒充已验证机会",
+    "指定模块只在本次检查临时注入，不复制到项目或修改其偏好"
+  ]
 }

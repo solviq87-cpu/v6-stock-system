@@ -36,8 +36,8 @@
 - `volTenOf` 兼容极短历史返回 null；12–19 根返回 `usable:false/verdict:'unknown'`；完整窗口返回 `samples`、日均量与总量比各自字段。`healthy/warn/bad` 只在可用证据上赋值。消费者不得将 unknown 当 healthy，也不得把未校准研究分叫上涨概率。
 - `chipPeakOf` 保留函数名与历史字段，新增 `method/approximate/samples/referenceKind/priceBasisUnknown`；对象第二参为 `{price,priceBasis,historicalPriceBasis}`。数字第二参接受但因缺价基证明降级；无第二参只说明历史末收盘参照。
 - `bazi.dimSupport` 不再把缺失跌日成交量当零并奖励“抛压衰竭”。“洗盘位”保留旧研究分数，但 `hypothesisOnly:true`、`confirmationRequired:true` 且不直接 `actionable`；高位加速/破位否决保留。
-- 本次新增 `volume-chip-contract.test.js` 实跑17项通过；首12项原实现全部失败，原始 before 留存。新增价基反例修改前失败记录为 `chip-price-basis-before.tap`。结果只验证计算合同。
-- 旧 `_test_pool_hard_dim.js` H14 原来把全跌样本解释成“红瘦绿肥”。已改为实际涨跌参与且跌日均量更高，另加全跌 unknown 反例。H14/H14b通过；其余8项失败源自基线已有 `bodyAt` 误取 `rebuildPool({follow=false}={})` 的16字符参数对象，基线及工作区相同，未冒充整套通过。
+- 本次新增 `volume-chip-contract.test.js` 实跑17项通过；首12项原实现全部失败，原始 before 留存。新增价基反例修改前失败记录为 `chip-price-basis-before.tap.gz`。结果只验证计算合同。
+- 旧 `_test_pool_hard_dim.js` H14 原来把全跌样本解释成“红瘦绿肥”。已改为实际涨跌参与且跌日均量更高，另加全跌 unknown 反例。修前11过8败，8项失败源自基线已有 `bodyAt` 误取 `rebuildPool({follow=false}={})` 的16字符参数对象；修正定位函数体后19/19通过。原断言目的保留，空值守卫加强为 null+usable，新参数调用断言相应兼容。原始回执为 `legacy-pool-before.txt/legacy-pool-after.txt`。
 - 实际 `server.js` 提取函数 VM 证明80根回源、原relay >=35、正日/破坏日连续跟踪及原准入门槛，具体运行回执见 `after-wiring.tap`。该测试隔离网络、私有档案和外发边界，不代表生产执行或设备收件。
 
 ## 尚未具备的效果证据与集成边界

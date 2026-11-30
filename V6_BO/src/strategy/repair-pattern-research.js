@@ -13,6 +13,7 @@ const { buildVolumeProfile, summarizeVolumeProfile } = require('./volume-profile
 const VERSION = 'fayo-repair-patterns-20261130-v1';
 const MIN_BARS = 40;
 const MAX_FEATURE_BARS = 240;
+const MAX_REPAIR_BATCH_SIGNALS = 128;
 const SIGNAL_TTL_MS = 72 * 60 * 60 * 1000;
 const finite = n => typeof n === 'number' && Number.isFinite(n);
 const validClock = n => Number.isSafeInteger(n) && n > 0 && n < 8e15;
@@ -470,35 +471,36 @@ function resultWith(state, byCode, events, asOf, reason) {
   return { state: freeze({ schemaVersion: 1, revision: state.revision + events.length, updatedAt: asOf, byCode,
     events: [...state.events, ...events] }), events: freeze(events), changed: true, reason };
 }
-function expireRepairSignals(state = emptyRepairState(), { asOf } = {}) {
-  checkedState(state, asOf);
-  const byCode = { ...state.byCode }, events = [];
+function expireInto(byCode, events, asOf) {
   for (const [code, prior] of Object.entries(byCode)) {
     if (prior.lifecycle !== 'active' || prior.validUntil === null || asOf < prior.validUntil) continue;
     const signal = { ...copy(prior), lifecycle: 'expired', eligibleForPlanReview: false };
     byCode[code] = freeze(signal);
     events.push(eventFor(signal, prior, 'expired', asOf, '原始数据锚定的72小时有效期已到；原信号保留，关联计划需要暂停或重核'));
   }
+}
+function expireRepairSignals(state = emptyRepairState(), { asOf } = {}) {
+  checkedState(state, asOf);
+  const byCode = { ...state.byCode }, events = [];
+  expireInto(byCode, events, asOf);
   return resultWith(state, byCode, events, asOf, events.length ? 'expired' : 'unchanged');
 }
 
-function reduceRepairSignal(state = emptyRepairState(), { signal, asOf } = {}) {
-  checkedState(state, asOf);
-  validateRepairSignal(signal);
-  if (signal.evaluatedAt > asOf) throw Error('尚未发生的研究判断不能写入状态');
-  const expired = expireRepairSignals(state, { asOf }), initial = expired.state;
-  const prior = initial.byCode[signal.code] ?? null;
+// The caller validates the whole batch before changing this private accumulator.
+// No existing signal is re-hashed while another member of the batch is applied.
+function applyRepairSignal(byCode, signal, asOf, didExpire) {
+  const prior = byCode[signal.code] ?? null;
   if (prior && prior.dataAt !== null && signal.dataAt !== null && signal.dataAt < prior.dataAt) {
-    return { ...expired, reason: 'older-observation-rejected' };
+    return { event: null, reason: 'older-observation-rejected' };
   }
   if (prior?.signalId === signal.signalId) {
     if (prior.evidenceFingerprint !== signal.evidenceFingerprint || prior.state !== signal.state || prior.validUntil !== signal.validUntil) throw Error('同信号ID的不可变证据发生冲突');
-    return { ...expired, reason: expired.changed ? 'expired' : 'duplicate' };
+    return { event: null, reason: didExpire ? 'expired' : 'duplicate' };
   }
   // A re-read of the same original evidence cannot resurrect an invalidated or
   // expired decision merely because its receiver clock is newer.
   if (prior && prior.lifecycle !== 'active' && signal.dataAt !== null && signal.dataAt <= prior.dataAt && signal.state !== 'weakening') {
-    return { ...expired, reason: 'terminal-observation-not-renewed' };
+    return { event: null, reason: 'terminal-observation-not-renewed' };
   }
   const next = copy(signal);
   next.supersedesSignalId = prior?.signalId ?? signal.supersedesSignalId;
@@ -513,9 +515,36 @@ function reduceRepairSignal(state = emptyRepairState(), { signal, asOf } = {}) {
     kind === 'withdrawn' ? '支持原判断的关键证据不足或不再成立，撤回原判断并保留完整历史' :
       kind === 'plan_review_blocked' ? next.independentRisks.length ? '原独立风险优先，参与计划依据暂停；形态确认不能解除已有风险' :
         '参与计划依据暂停：' + next.planReviewBlockers.join('；') : next.stateLabel);
-  const applied = resultWith(initial, { ...initial.byCode, [next.code]: freeze(next) }, [event], asOf, kind);
-  return { ...applied, events: freeze([...expired.events, ...applied.events]) };
+  byCode[next.code] = freeze(next);
+  return { event, reason: kind };
 }
 
-module.exports = { VERSION, MIN_BARS, MAX_FEATURE_BARS, SIGNAL_TTL_MS, catalog, repairRuleManifest,
-  evaluateRepairPattern, validateRepairSignal, emptyRepairState, reduceRepairSignal, expireRepairSignals };
+function reduceRepairSignals(state = emptyRepairState(), { signals, asOf } = {}) {
+  checkedState(state, asOf);
+  if (!Array.isArray(signals) || signals.length > MAX_REPAIR_BATCH_SIGNALS) throw TypeError('修复研究批量信号须为最多128条的数组');
+  const codes = new Set(), ids = new Set();
+  for (const signal of signals) {
+    validateRepairSignal(signal);
+    if (signal.evaluatedAt > asOf) throw Error('尚未发生的研究判断不能写入状态');
+    if (codes.has(signal.code) || ids.has(signal.signalId)) throw Error('同一批次不能包含重复证券或信号ID');
+    codes.add(signal.code); ids.add(signal.signalId);
+  }
+  const byCode = { ...state.byCode }, events = [], outcomes = [];
+  expireInto(byCode, events, asOf);
+  const didExpire = events.length > 0;
+  for (const signal of signals) {
+    const applied = applyRepairSignal(byCode, signal, asOf, didExpire && outcomes.length === 0);
+    if (applied.event) events.push(applied.event);
+    outcomes.push({ code: signal.code, signalId: signal.signalId, changed: !!applied.event, reason: applied.reason });
+  }
+  const reason = signals.length === 1 ? outcomes[0].reason : signals.length === 0 ? didExpire ? 'expired' : 'unchanged' : events.length ? 'batch-applied' : 'batch-unchanged';
+  return { ...resultWith(state, byCode, events, asOf, reason), outcomes: freeze(outcomes) };
+}
+
+function reduceRepairSignal(state = emptyRepairState(), { signal, asOf } = {}) {
+  const { outcomes, ...result } = reduceRepairSignals(state, { signals: [signal], asOf });
+  return result;
+}
+
+module.exports = { VERSION, MIN_BARS, MAX_FEATURE_BARS, MAX_REPAIR_BATCH_SIGNALS, SIGNAL_TTL_MS, catalog, repairRuleManifest,
+  evaluateRepairPattern, validateRepairSignal, emptyRepairState, reduceRepairSignal, reduceRepairSignals, expireRepairSignals };

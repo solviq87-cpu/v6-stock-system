@@ -22,6 +22,9 @@ function repairInputFromCachedBars({stock, rows, readMeta, now, previousSignal =
   const reportedLegacy = ['em', 'ths', 'eastmoney', 'tonghuashun'].includes(source);
   const exactAmount = (snapshot.amountUnit == null || snapshot.amountUnit === 'CNY') &&
     (snapshot.amountMethod === 'reported' || snapshot.amountMethod == null && reportedLegacy);
+  let tradeDates;
+  try { tradeDates = require('../../config/research-calendar-2026.json').sessions.filter(session => session.open).map(session => session.date); }
+  catch { /* An unavailable calendar stays unknown; never infer weekdays. */ }
   const adapted = (Array.isArray(rows) ? rows : []).map(row => {
     const clocks = [row.availableAt, row.knownAt, usableReceipt ? observedAt : null].filter(validClock);
     const knownAt = clocks.length && usableReceipt ? Math.max(...clocks) : null;
@@ -40,6 +43,10 @@ function repairInputFromCachedBars({stock, rows, readMeta, now, previousSignal =
     volumeUnit: ['shares', 'lots'].includes(snapshot.volumeUnit) ? snapshot.volumeUnit : null,
     sharesPerLot: snapshot.volumeUnit === 'lots' && Number.isSafeInteger(snapshot.sharesPerLot) && snapshot.sharesPerLot > 0
       ? snapshot.sharesPerLot : null,
+    tradeDates, currentPrice: stock?.price, currentPriceAt: stock?.quoteAt,
+    currentPriceBasis: stock?.priceBasis || 'unadjusted',
+    availabilityIssues: readMeta?.cacheLayer === 'held-after-source-failure'
+      ? ['本轮历史行情回源失败，旧档案不能当作已经完成的最新核验'] : [],
     previousSignal, riskFacts,
     suspended: stock?.suspended === true, limitUp: stock?.limitUp === true,
     limitDown: stock?.limitDown === true};
@@ -68,19 +75,29 @@ function createRepairPatternRuntime({root, clock = Date.now, isPrimary = () => f
     for (const record of records) {
       if (record.kind !== 'candidate-lifecycle' || record.data?.domain !== DOMAIN ||
           !record.data.snapshots || !Array.isArray(record.data.samples) || !Array.isArray(record.data.changes)) throw Error('修复研究档案类型无效');
+      const version = record.data.snapshotFormat || 1;
+      if (![1, 2].includes(version)) throw Error('修复研究快照格式未知');
       for (const [hash, signal] of Object.entries(record.data.snapshots)) {
-        R.validateRepairSignal(signal);
+        if (version === 1) R.validateRepairSignal(signal);
         if (store.digest(signal) !== hash) throw Error('修复研究信号引用不一致');
       }
+      const restore = reference => {
+        const body = record.data.snapshots[reference.snapshotHash];
+        if (!body) throw Error('修复研究信号内容缺失');
+        const signal = version === 1 ? body : {...body, lifecycle: reference.lifecycle,
+          eligibleForPlanReview: reference.eligibleForPlanReview, supersedesSignalId: reference.supersedesSignalId};
+        R.validateRepairSignal(signal);
+        return signal;
+      };
       for (const event of record.data.changes) {
-        const signal = record.data.snapshots[event.snapshotHash];
+        const signal = restore(event);
         if (!signal || signal.code !== event.code || signal.signalId !== event.signalId) throw Error('修复研究事件快照缺失');
-        const {snapshotHash, ...metadata} = event;
+        const {snapshotHash, lifecycle, eligibleForPlanReview, supersedesSignalId, ...metadata} = event;
         state.byCode[signal.code] = copy(signal);
         changes.push({...metadata, signal: copy(signal)});
       }
       for (const sample of record.data.samples) {
-        const signal = record.data.snapshots[sample.snapshotHash];
+        const signal = restore(sample);
         if (!signal || sample.code !== signal.code || sample.signalId !== signal.signalId) throw Error('修复研究扫描样本缺失');
       }
       state.updatedAt = record.recordedAt;
@@ -97,7 +114,7 @@ function createRepairPatternRuntime({root, clock = Date.now, isPrimary = () => f
   }
   function capture({signals = [], scan = {}, asOf = clock()} = {}) {
     if (!validClock(asOf) || asOf > clock()) throw Error('修复研究保存时点无效');
-    if (!Array.isArray(signals) || signals.length > 160) throw Error('修复研究单次扫描超限');
+    if (!Array.isArray(signals) || signals.length > 128) throw Error('修复研究单次扫描超限');
     if (!isPrimary()) return {...read({asOf}), persisted: false, reason: 'replica-read-only'};
     const cleanScan = store.canonical(scan);
     signals.forEach(R.validateRepairSignal);
@@ -113,28 +130,24 @@ function createRepairPatternRuntime({root, clock = Date.now, isPrimary = () => f
     const prior = store.readEvents(dayRoot, {asOf}).find(r => r.requestId === requestId);
     if (prior) return {...read({asOf}), changes: [], persisted: true, reused: true,
       archiveHash: prior.hash, sampleCount: signals.length};
-    let state = before.state;
-    const changes = [...before.pendingExpiry];
-    const seen = new Set();
-    for (const signal of signals) {
-      R.validateRepairSignal(signal);
-      if (seen.has(signal.code)) throw Error('修复研究同次扫描重复证券');
-      seen.add(signal.code);
-      const next = R.reduceRepairSignal(state, {signal, asOf});
-      state = next.state;
-      changes.push(...next.events);
-    }
+    const next = R.reduceRepairSignals(before.state, {signals, asOf});
+    const changes = [...before.pendingExpiry, ...next.events];
     // Keep every evaluated row, including misses and unavailable inputs. The
     // scanner's deterministic key makes a retry idempotent without erasing a
     // later failed signal or shortening the original observation population.
     const snapshots = {};
     const remember = signal => {
-      const hash = store.digest(signal); snapshots[hash] = signal; return hash;
+      // Lifecycle metadata is an immutable reference to the common evidence,
+      // not a second 13KB copy. A 128-stock withdrawal batch must fit the same
+      // store limit as its original 128-stock scan, without dropping failures.
+      const {lifecycle, eligibleForPlanReview, supersedesSignalId, ...body} = signal;
+      const hash = store.digest(body); snapshots[hash] = body;
+      return {snapshotHash: hash, lifecycle, eligibleForPlanReview, supersedesSignalId};
     };
-    const payload = {domain: DOMAIN, asOf, scan: cleanScan,
+    const payload = {domain: DOMAIN, snapshotFormat: 2, asOf, scan: cleanScan,
       samples: signals.map(signal => ({code: signal.code, signalId: signal.signalId,
-        snapshotHash: remember(signal)})),
-      changes: changes.map(({signal, ...event}) => ({...event, snapshotHash: remember(signal)})), snapshots};
+        ...remember(signal)})),
+      changes: changes.map(({signal, ...event}) => ({...event, ...remember(signal)})), snapshots};
     store.privateRoot(rootPath, true);
     const receipt = store.appendEvent(dayRoot, 'candidate-lifecycle', payload,
       {requestId, expectedRevision: before.revision, now: asOf, beforeCommit: () => isPrimary() === true});
@@ -149,7 +162,7 @@ function createRepairPatternRuntime({root, clock = Date.now, isPrimary = () => f
 // Existing quotes only; previously observed stocks continue through positive
 // confirmation days and negative failure days independently of the entry scan.
 function continueRepairCandidates(stocks, initial, signals, {limit = 128} = {}) {
-  if (!Number.isInteger(limit) || limit < 1 || limit > 160) throw Error('修复跟踪预算无效');
+  if (!Number.isInteger(limit) || limit < 1 || limit > 128) throw Error('修复跟踪预算无效');
   const quotes = new Map();
   const ambiguous = new Set();
   for (const stock of stocks || []) {
@@ -159,18 +172,46 @@ function continueRepairCandidates(stocks, initial, signals, {limit = 128} = {}) 
     else quotes.set(code, stock);
   }
   const result = [], seen = new Set();
-  for (const signal of signals || []) {
-    if (!signal || !['active', 'invalidated'].includes(signal.lifecycle) ||
-        !['observing', 'repair_candidate', 'repair_confirmed', 'weakening'].includes(signal.state)) continue;
+  const priority = {repair_confirmed: 0, repair_candidate: 1, observing: 2, weakening: 3, insufficient_evidence: 4};
+  const tracked = [...(signals || [])].filter(signal => signal &&
+    ['active', 'invalidated', 'expired'].includes(signal.lifecycle) && Object.hasOwn(priority, signal.state))
+    .sort((a, b) => (a.lifecycle === 'active' ? 0 : 1) - (b.lifecycle === 'active' ? 0 : 1) ||
+    priority[a.state] - priority[b.state] ||
+    (b?.dataAt || 0) - (a?.dataAt || 0) || String(a?.code).localeCompare(String(b?.code)));
+  const needsContinuity = signal => signal.lifecycle === 'active' &&
+    ['repair_candidate', 'repair_confirmed'].includes(signal.state);
+  const appendTracked = signal => {
+    if (result.length >= limit) return;
     const quote = quotes.get(signal.code);
     if (quote && !seen.has(signal.code)) { result.push(quote); seen.add(signal.code); }
-    if (result.length >= limit) break;
-  }
+  };
+  // Confirmations and candidates must reach failure/confirmation checks even
+  // when they leave the entry screen. Ordinary observations and terminal
+  // history cannot occupy every future slot and permanently exclude new names.
+  for (const signal of tracked) if (needsContinuity(signal)) appendTracked(signal);
   for (const stock of initial || []) {
     if (result.length >= limit) break;
     if (quotes.get(stock?.code) === stock && !seen.has(stock.code)) { result.push(stock); seen.add(stock.code); }
   }
+  for (const signal of tracked) if (!needsContinuity(signal)) appendTracked(signal);
   return result;
 }
 
-module.exports = {DOMAIN, repairInputFromCachedBars, createRepairPatternRuntime, continueRepairCandidates};
+function missingRepairQuoteSignals(stocks, signals, {asOf, limit = 128} = {}) {
+  if (!validClock(asOf) || !Number.isInteger(limit) || limit < 0 || limit > 128) throw Error('修复报价连续性输入无效');
+  const counts = new Map();
+  for (const stock of stocks || []) if (/^\d{6}$/.test(stock?.code || '')) counts.set(stock.code, (counts.get(stock.code) || 0) + 1);
+  const output = [];
+  for (const previousSignal of signals || []) {
+    if (output.length >= limit) break;
+    R.validateRepairSignal(previousSignal);
+    if (previousSignal.lifecycle !== 'active' || previousSignal.validUntil === null || asOf >= previousSignal.validUntil ||
+        !['observing', 'repair_candidate', 'repair_confirmed'].includes(previousSignal.state) || counts.get(previousSignal.code) === 1) continue;
+    output.push(R.evaluateRepairPattern({code: previousSignal.code, name: previousSignal.name,
+      rows: [], asOf, source: previousSignal.source, priceBasis: previousSignal.priceBasis, previousSignal,
+      availabilityIssues: [counts.get(previousSignal.code) > 1 ? '同一证券存在冲突报价，暂停修复判断' : '已跟踪证券的原始报价缺失，暂停修复判断']}));
+  }
+  return output;
+}
+
+module.exports = {DOMAIN, repairInputFromCachedBars, createRepairPatternRuntime, continueRepairCandidates, missingRepairQuoteSignals};

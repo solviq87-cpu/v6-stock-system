@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": 1796050274737,
+  "scope": "read-only existing pending assistant API and rule-source inventory",
+  "files": [
+    {
+      "file": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/core/investment-assistant-preferences.js",
+      "sha256": "ac335314a0e3051db47635bb8c983081ee90a22a8763a280a83c589a6a44ebe7",
+      "exports": [
+        "ASSISTANT_CATEGORIES",
+        "ASSISTANT_HORIZONS",
+        "ASSISTANT_MODES",
+        "ASSISTANT_PRIORITIES",
+        "ASSISTANT_REPORTS",
+        "DEFAULT_INVESTMENT_ASSISTANT",
+        "assistantPrioritySubscription",
+        "assistantSchedule",
+        "assistantSubscription",
+        "readAssistantPreferences",
+        "validateAssistantPreferences"
+      ]
+    },
+    {
+      "file": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/server/investment-assistant-runtime.js",
+      "sha256": "51ea843efe3cfadeda80a1abf739e67d272f97cc03b6f73f794c4d03fdac2a0c",
+      "exports": [
+        "createInvestmentAssistantRuntime",
+        "normalizeAssistantDeliveryScope",
+        "normalizeAssistantDispatchPolicy",
+        "normalizeAssistantDispatchSourceRefs"
+      ]
+    },
+    {
+      "file": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/server/investment-assistant-policy.js",
+      "sha256": "f3cf6ebf9525b930aa37b621cc0ed1630ce5fa2ec479f1c8b50c0370ec3540de",
+      "exports": [
+        "CATALOG_RULE_FILES",
+        "RULE_FILES",
+        "createAssistantPolicyBridge"
+      ]
+    },
+    {
+      "file": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/server/assistant-send-authority.js",
+      "sha256": "67edbc0c9749270d8fcff0ab51c4328a84c48ada8ffd54357d2429dfb284e443",
+      "exports": [
+        "createAssistantSendAuthority"
+      ]
+    },
+    {
+      "file": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/server/assistant-dispatch-index.js",
+      "sha256": "2e9813c8c5076913bcca04980ae18d1a6d79a4642d037a24a29f672d6bf5a795",
+      "exports": [
+        "nextRecord",
+        "normalizeIndex",
+        "normalizeRecord",
+        "projectRuleDeliveryHistory",
+        "readRuleDeliveryHistory"
+      ]
+    },
+    {
+      "file": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/server/assistant-catalog-rule-adapter.js",
+      "sha256": "9beb69d137a978d915385f60c5b495c57f1cc2f55f4ddce8b3abadb40663b170",
+      "exports": [
+        "reviewCatalogRules"
+      ]
+    }
+  ],
+  "runtimeMethods": [
+    "preview",
+    "status",
+    "tick"
+  ],
+  "runtimeAdHocSubmitAvailable": false,
+  "supportedScheduledReports": [
+    "premarket",
+    "auction",
+    "noon",
+    "close",
+    "evening"
+  ],
+  "existingPolicyBridgeStatus": {
+    "available": false,
+    "ruleVersion": null,
+    "sourceKind": "unavailable",
+    "sourceFiles": [
+      "../core/push-rules/index.js",
+      "../core/push-rules/content-safety.js",
+      "../../config/push-rules/mandatory.v1.json",
+      "../../config/push-rules/conditional-prohibited.v1.json",
+      "../../config/push-rules/workflow-priority.v1.json"
+    ],
+    "reason": "RULE_MODULE_MISSING"
+  },
+  "repairIntegration": "assistant-policy-integration-pending",
+  "newRuleIdsAssigned": false,
+  "notificationTtlInvented": false,
+  "actualNetworkMessages": 0,
+  "productionSettingsRead": false
+}

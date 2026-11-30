@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "phase": "second development and second check, including final compatibility repair",
+  "sourceManifest": "FINAL_SOURCE_MANIFEST.json",
+  "command": "TZ=Asia/Shanghai node --test --test-reporter=tap --test-concurrency=2 tests/repair-pattern*.test.js tests/volume-chip-contract.test.js tests/volume-process-research.test.js tests/volume-profile-research.test.js",
+  "cwd": "V6_BO",
+  "exitCode": 0,
+  "result": {
+    "tests": 208,
+    "pass": 208,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "fullRegression": "FULL_REGRESSION.json",
+  "smoke": "ISOLATED_HTTP_SMOKE.json",
+  "coverage": [
+    "success and false repair",
+    "continued decline and low liquidity",
+    "high-position expansion and market alternative",
+    "event shock and false breakout",
+    "expiry withdrawal missing data and duplicates",
+    "cross-process reservations and receipts",
+    "original unadjusted raw archive to original planner and invalidation",
+    "full original candidate budget and new review budget",
+    "independent actual holdings stop preserved",
+    "correction priority and source-read exceptions"
+  ],
+  "realNetworkMessages": 0,
+  "effectVerified": false
+}

@@ -27,6 +27,7 @@ function input(f,i,{code='600000',state='repair_confirmed',original=true,rows,so
   return {code,source,priceBasis:'unadjusted',rows:rows??copy(f.bars.slice(Math.max(0,i-59),i+1)),sectorId:'bank',sectorKnownAt:at(f.dates[i]),
     signal:{code,signalId:`signal-${code}-${f.dates[i]}`,state,asOf:at(f.dates[i]),dataAt:at(f.dates[i],'15:10:00'),
       availableAt:at(f.dates[i]),source,strategyVersion:f.protocol.strategyVersion,lifecycle:'active',
+      signalDate:f.dates[i],validUntil:at(f.dates[i],'15:10:00')+72*3600000,eligibleForPlanReview:state==='repair_confirmed',
       firstCandidateDate:f.dates[i-2],confirmedDate:state==='repair_confirmed'?f.dates[i]:null,
       patterns:[{id:'trend-pullback',matched:true}]},
     originalStrategy:original===null?null:{selected:original,version:'original-v1',availableAt:at(f.dates[i])},
@@ -214,8 +215,72 @@ test('attempt history is immutable and reuse of a final test by another paramete
   const r=run(f,[scan(f,80)],{attempts:history});assert.equal(r.testReuseDetected,true);assert.equal(r.effectVerified,false);
 });
 
+test('geometry remains in the sample while expired, invalidated, risk-blocked and projected old confirmations are not fresh selections',()=>{
+  const patches=[
+    {lifecycle:'expired',eligibleForPlanReview:false,validUntil:0},
+    {lifecycle:'invalidated',eligibleForPlanReview:false},
+    {eligibleForPlanReview:false,planReviewBlockers:['historical-traded-volume-overhead']},
+    {independentRisks:[{id:'triggered-stop'}]},
+    {planReviewBlockers:['historical-traded-volume-overhead']},
+  ];
+  for(const patch of patches){
+    const f=fixture(),item=input(f,30);Object.assign(item.signal,patch);
+    if(patch.validUntil===0)item.signal.validUntil=at(f.dates[29]);
+    const frozen=scan(f,30,[item]),report=run(f,[frozen]),record=frozen.records[0];
+    assert.equal(record.qualityReason,null);assert.equal(record.geometrySelected,true);
+    assert.equal(record.planReviewSelected,false);assert.equal(record.selected,false);
+    assert.ok(record.selectionReasons.length>0);
+    assert.equal(report.byHorizon[5].all.geometricConfirmations,1);
+    assert.equal(report.byHorizon[5].all.geometryBlockedFromPlanReview,1);
+    assert.equal(report.byHorizon[5].all.selected,0);assert.equal(report.byHorizon[5].all.paperReturns,0);
+    assert.equal(report.rows[0].labelStatus,'mature');
+  }
+  const f=fixture(),old=input(f,30);
+  old.signal.signalDate=f.dates[29];old.signal.dataAt=at(f.dates[29],'15:10:00');
+  const record=scan(f,30,[old]).records[0];
+  assert.equal(record.geometrySelected,true);assert.equal(record.selected,false);
+  assert.ok(record.selectionReasons.includes('projected-prior-or-mismatched-signal-date'));
+  const dayOnly=input(f,30);dayOnly.signal.signalDate=f.dates[29];
+  assert.equal(scan(f,30,[dayOnly]).records[0].selected,false);
+});
+
+test('unknown plan eligibility and validity remain unknown instead of manufacturing selection or a missed winner',()=>{
+  for(const key of ['eligibleForPlanReview','validUntil','lifecycle']){
+    const f=fixture(),item=input(f,30);delete item.signal[key];
+    const report=run(f,[scan(f,30,[item])]);
+    assert.equal(report.rows[0].geometrySelected,true);assert.equal(report.rows[0].selected,null);
+    assert.equal(report.byHorizon[5].all.unknownPlanReviewEligibility,1);
+    assert.equal(report.byHorizon[5].all.missedWithinScannedUniverse,0);
+  }
+  const f=fixture(),item=input(f,30);item.signal.validUntil=at(f.dates[30]);
+  assert.equal(scan(f,30,[item]).records[0].selected,false);
+  assert.equal(scan(f,30).records[0].selected,true);
+});
+
+test('a shifted final-test boundary cannot hide overlapping holdout reuse, but disjoint tests remain distinct',()=>{
+  const f=fixture(),original=f.protocol;
+  const attempts=E.registerRepairAttempt([],{attemptId:'holdout-already-used',protocol:original,
+    registeredAt:original.registeredAt,finalTestUsed:true});
+  const shifted=E.createRepairEvaluationProtocol({...original,experimentId:'one-day-shift',
+    split:{...original.split,validationEnd:f.dates[75]}});
+  const r=E.evaluateRepairStudy({protocol:shifted,scans:[],asOf:f.asOf,attempts});
+  assert.equal(r.testReuseDetected,true);assert.equal(r.missingReadiness.sameTestReused,true);
+  assert.deepEqual(r.testReuse[0],{attemptId:'holdout-already-used',protocolFingerprint:original.fingerprint,
+    firstSharedDate:f.dates[76],lastSharedDate:f.dates[109],sharedTradingSessions:34});
+  const touching=E.createRepairEvaluationProtocol({...original,experimentId:'one-common-trading-day',
+    split:{trainEnd:f.dates[25],validationEnd:f.dates[55],testEnd:f.dates[75]}});
+  assert.equal(E.evaluateRepairStudy({protocol:touching,scans:[],asOf:f.asOf,attempts}).testReuse[0].sharedTradingSessions,1);
+  const separate=E.createRepairEvaluationProtocol({...original,experimentId:'disjoint-holdout',
+    split:{trainEnd:f.dates[25],validationEnd:f.dates[44],testEnd:f.dates[74]}});
+  assert.equal(E.evaluateRepairStudy({protocol:separate,scans:[],asOf:f.asOf,attempts}).testReuseDetected,false);
+  assert.equal(r.effectVerified,false);assert.equal(r.autoPromotion,false);
+});
+
 test('late freeze, late protocol registration and unripe observations are retained without certification',()=>{
   const f=fixture(),item=input(f,30);
+  const notYetFrozen=E.freezeRepairScan({scanId:'not-yet-frozen',protocol:f.protocol,asOf:at(f.dates[30]),frozenAt:at(f.dates[30],'17:00:00'),
+    tradeDate:f.dates[30],expectedSymbols:['600000'],items:[item]});
+  assert.throws(()=>E.evaluateRepairStudy({protocol:f.protocol,scans:[notYetFrozen],series:[f.stock],asOf:at(f.dates[30],'16:30:00')}),/未来/);
   const late=E.freezeRepairScan({scanId:'late-freeze',protocol:f.protocol,asOf:at(f.dates[30]),frozenAt:at(f.dates[31]),
     tradeDate:f.dates[30],expectedSymbols:['600000'],items:[item]});
   assert.equal(run(f,[late]).rows[0].exclusion,'late-scan-freeze');

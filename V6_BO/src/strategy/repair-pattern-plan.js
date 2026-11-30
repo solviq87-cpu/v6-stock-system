@@ -4,6 +4,7 @@
 // holds. A research draft cannot promote a new strategy into formal picks.
 const R = require('./repair-pattern-research');
 const digest = require('../core/research-workspace-store').digest;
+const {reviewRecommendationEvidence} = require('../core/recommendation-evidence-review');
 const validClock = value => Number.isSafeInteger(value) && value > 0;
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -23,7 +24,8 @@ function indexRepairSignals(signals = []) {
   return {byCode, conflicts};
 }
 
-function assessRepairPlan(signal, {now, price, priceBasis = 'unadjusted', riskTriggered = false} = {}) {
+function assessRepairPlan(signal, {now, price, priceBasis = 'unadjusted', rowsPriceBasis = null,
+  quote = null, riskTriggered = false} = {}) {
   const blocked = (status, reason) => ({status, reason, canReview: false, canParticipate: false,
     researchOnly: true, canTrade: false, strategyEffectVerified: false});
   try { R.validateRepairSignal(signal); } catch { return blocked('invalid-evidence', '修复信号合同缺失或不完整'); }
@@ -44,7 +46,23 @@ function assessRepairPlan(signal, {now, price, priceBasis = 'unadjusted', riskTr
   if (price > confirmation * (1 + R.repairRuleManifest.thresholds.maximumChaseOverStructurePct / 100)) {
     return blocked('missed-zone', '现价已离开预设结构观察范围，等待新的合理区间');
   }
+  if (rowsPriceBasis !== priceBasis) return blocked('plan-history-basis-unverified', '原计划使用的历史K线与结构价、现价口径未核对');
+  if (!quote || quote.code !== signal.code || quote.price !== price || !validClock(quote.quoteAt) ||
+      !validClock(quote.receivedAt) || quote.receivedAt < quote.quoteAt || quote.receivedAt > now || quote.quoteAt < signal.dataAt) {
+    return blocked('reference-quote-unavailable', '缺少同一原始价格行的证券、来源和时点，不能把旧结构价当当前参考价');
+  }
+  const quoteDate = new Date(quote.quoteAt + 28800000).toISOString().slice(0, 10);
+  if (quote.tradeDate != null && String(quote.tradeDate).replaceAll('-', '') !== quoteDate.replaceAll('-', '')) {
+    return blocked('reference-quote-conflict', '原始报价日期与报价时点冲突');
+  }
+  const evidence = {...quote, researchEvidence: {tradeDate: quoteDate,
+    source: quote.quoteSource, receivedAt: quote.receivedAt}};
+  const dated = reviewRecommendationEvidence(evidence, {purpose: 'dated-observation', now});
+  if (!dated.canObserve) return blocked('reference-quote-unavailable', '原报价未通过已有带日期观察用途审核');
+  const live = reviewRecommendationEvidence(quote, {purpose: 'intraday-recommendation', now});
   return {status: 'research-draft', reason: '形态条件可交原计划模块核查；策略效果与前向观察尚未验收',
+    referenceQuote: {price, quoteAt: quote.quoteAt, receivedAt: quote.receivedAt, source: quote.quoteSource,
+      status: live.canRecommend ? 'fresh-original-quote' : 'dated-original-quote', requiresLiveRecheck: true},
     canReview: true, canParticipate: false, researchOnly: true, canTrade: false, strategyEffectVerified: false};
 }
 
@@ -88,10 +106,22 @@ function buildRepairResearchPlans({universe = [], signals = [], now, buildPlan} 
     seen.add(code);
     const signal = byCode.get(code);
     if (!signal && !conflicts.has(code)) continue;
+    const hasSeparateHistory = Array.isArray(input.repairRows);
+    if (hasSeparateHistory && (input.repairRowsSource !== signal?.source ||
+        input.repairRowsDataFingerprint !== signal?.dataFingerprint)) {
+      blocked.push({code, signalId: signal?.signalId || null, status: 'research-history-mismatch',
+        reason: '计划研究历史与原冻结信号来源或数据内容不一致，等待同版本复核',
+        canReview: false, canParticipate: false});
+      continue;
+    }
     const gate = conflicts.has(code) ? {status: 'evidence-conflict', reason: '同股修复证据版本冲突', canReview: false} :
-      assessRepairPlan(signal, {now, price: input.stock.price, priceBasis: input.priceBasis || input.stock.priceBasis || 'unadjusted'});
+      assessRepairPlan(signal, {now, price: input.stock.price, priceBasis: input.priceBasis || input.stock.priceBasis || 'unadjusted',
+        rowsPriceBasis: hasSeparateHistory ? input.repairRowsPriceBasis : input.rowsPriceBasis, quote: input.stock});
     if (!gate.canReview) { blocked.push({code, signalId: signal?.signalId || null, ...gate}); continue; }
-    ready.push(input); gates.set(code, gate);
+    // Original plan candidates retain their original qfq rows. Only this
+    // separate, unreleased research draft uses the matching unadjusted archive.
+    ready.push(hasSeparateHistory ? {...input, rows: input.repairRows, rowsPriceBasis: input.repairRowsPriceBasis} : input);
+    gates.set(code, gate);
   }
   const original = buildPlan(ready, {maxPicks: 6, minScore: 55});
   const chosen = new Set((original?.picked || []).map(row => row.code));
@@ -120,7 +150,8 @@ function reconcileRepairPlans(research, signals = [], {now} = {}) {
     if (conflicts.has(plan.code)) reason = '同股修复依据存在冲突';
     else if (expired) reason = '原修复依据已到期';
     else if (!signal) reason = '原修复依据当前无法核实';
-    else if (signal.signalId !== plan.repairSignalId || signal.lifecycle !== 'active' || signal.independentRisks.length || signal.state !== 'repair_confirmed') reason = '原修复依据已替代、失效或出现优先风险';
+    else if (signal.signalId !== plan.repairSignalId || signal.lifecycle !== 'active' || signal.independentRisks.length ||
+        signal.eligibleForPlanReview !== true || signal.state !== 'repair_confirmed') reason = '原修复依据已替代、失效或出现优先风险';
     if (!reason || plan.status === 'invalidated') return plan;
     updates.push({code: plan.code, oldSignalId: plan.repairSignalId, signalId: signal?.signalId || null,
       status: 'invalidated', at: now, reason});
@@ -135,13 +166,18 @@ function reconcileRepairPlans(research, signals = [], {now} = {}) {
 function repairChangeMessage(event) {
   const signal = event?.signal;
   try { R.validateRepairSignal(signal); } catch { return null; }
-  if (!['candidate', 'confirmed', 'weakened', 'withdrawn', 'expired'].includes(event.kind)) return null;
+  if (!['candidate', 'confirmed', 'weakened', 'withdrawn', 'expired', 'plan_review_blocked'].includes(event.kind)) return null;
   if (['candidate', 'confirmed'].includes(event.kind) && event.fromState === event.toState) return null;
-  const label = event.kind === 'expired' ? '信号到期' : event.kind === 'withdrawn' ? '原判断撤回' : stateLabels[signal.state];
+  const label = event.kind === 'expired' ? '信号到期' : event.kind === 'withdrawn' ? '原判断撤回' :
+    event.kind === 'plan_review_blocked' ? '计划依据暂停' : stateLabels[signal.state];
   const evidenceText = list => list.slice(0, 3).map(item => item.description).join('；') || '暂无充分证据';
+  const level = value => finite(value) ? value.toFixed(3) : '未知';
+  const planImpact = ['expired', 'withdrawn', 'weakened', 'plan_review_blocked'].includes(event.kind)
+    ? '原研究依据已暂停，依赖它的参与草案需要重核；已有持仓风险继续独立生效'
+    : event.kind === 'confirmed' ? '可交原参与计划检查，尚未放行参与' : '仍在提前观察，不构成已确认参与计划';
   return {code: signal.code, signalId: signal.signalId, supersedesSignalId: event.previousSignalId,
     kind: event.kind, at: event.at, state: signal.state,
-    text: `═══ 洗盘趋势 · ${label} ═══\n${signal.name}(${signal.code})\n数据日期 ${signal.signalDate || '未知'} · 来源 ${signal.source || '未知'}\n支持：${evidenceText(signal.supports)}\n反面：${evidenceText(signal.counterEvidence)}\n待确认：${signal.confirmationConditions.join('；')}\n失效：${signal.invalidationConditions.join('；')}\n${signal.independentRisks.length ? '原风险已触发，风险处置优先，修复假设不解除止损。\n' : ''}修复确认仅表示预设形态成立；效果尚未验证，当前价格及不追高条件由参与计划另检。`,
+    text: `═══ 洗盘趋势 · ${label} ═══\n${signal.name}(${signal.code})\n数据日期 ${signal.signalDate || '未知'} · 来源 ${signal.source || '未知'}\n支持：${evidenceText(signal.supports)}\n反面：${evidenceText(signal.counterEvidence)}\n参考结构：支撑 ${level(signal.levels.support)} / 确认 ${level(signal.levels.confirmation)} / 失效 ${level(signal.levels.invalidation)}（${signal.priceBasis || '价基未知'}，需核对现价口径）\n计划影响：${planImpact}\n待确认：${signal.confirmationConditions.join('；')}\n失效：${signal.invalidationConditions.join('；')}\n${signal.independentRisks.length ? '原风险已触发，风险处置优先，修复假设不解除止损。\n' : ''}修复确认仅表示预设形态成立；效果尚未验证，当前价格及不追高条件由参与计划另检。`,
     researchOnly: true, canTrade: false};
 }
 

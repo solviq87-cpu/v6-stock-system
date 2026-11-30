@@ -35,11 +35,54 @@ function fixture(t) {
 function originalInput(s = signal()) {
   const rows = bars();
   return {stock: {code: s.code, name: s.name, price: rows.at(-1).close, pct: 3.8,
-    turnover: 6, mainInflow: 2e7, floatCap: 8e9, amount: 2e8}, rows,
+    turnover: 6, mainInflow: 2e7, floatCap: 8e9, amount: 2e8,
+    quoteAt: s.evaluatedAt - 1000, receivedAt: s.evaluatedAt - 500,
+    quoteSource: 'tencent', quoteMode: 'public-live-unverified', canTrade: true}, rows,
   sector: {name: '隔离板块', ztCount: 4, pct: 2.8, mainInflow: 1e8},
   fundDays: rows.slice(-3).map(row => ({date: row.date, main: 2e7, super: 1e7, big: 1e7, mid: -1e7, small: -1e7})),
-  elapsedMin: 240, priceBasis: 'unadjusted'};
+  elapsedMin: 240, priceBasis: 'unadjusted', rowsPriceBasis: 'unadjusted'};
 }
+
+test('separate unadjusted plan history must match the frozen signal and leaves legacy rows intact', () => {
+  const good = signal(), input = originalInput(good), originalRows = input.rows.map(row => ({...row, close: row.close * .9}));
+  const linked = {...input, rows: originalRows, rowsPriceBasis: 'qfq', repairRows: input.rows,
+    repairRowsPriceBasis: 'unadjusted', repairRowsSource: good.source, repairRowsDataFingerprint: good.dataFingerprint};
+  let reviewed;
+  const result = P.buildRepairResearchPlans({universe: [linked], signals: [good], now: good.evaluatedAt,
+    buildPlan(universe, options) { reviewed = universe; return NP.buildPlan(universe, options); }});
+  assert.equal(result.drafts.length, 1);
+  assert.equal(reviewed[0].rowsPriceBasis, 'unadjusted');
+  assert.equal(reviewed[0].rows, input.rows);
+  assert.equal(linked.rows, originalRows);
+  assert.equal(linked.rowsPriceBasis, 'qfq');
+  for (const patch of [{repairRowsSource: 'other'}, {repairRowsDataFingerprint: '0'.repeat(64)}]) {
+    const rejected = P.buildRepairResearchPlans({universe: [{...linked, ...patch}], signals: [good],
+      now: good.evaluatedAt, buildPlan: NP.buildPlan});
+    assert.equal(rejected.drafts.length, 0);
+    assert.equal(rejected.blocked[0].status, 'research-history-mismatch');
+  }
+});
+
+test('the actual holding stop survives a confirmed repair thesis and its later withdrawal without account writes', () => {
+  const good = signal(), input = originalInput(good);
+  const data = {capital: 100000, items: [{code: good.code, name: good.name, cost: 16, shares: 1000}],
+    stopPct: -8, reducePct: -4, takePct: 15, maxPosPct: 90};
+  let writes = 0, sends = 0;
+  const io = {readFileSync(file) { return String(file).endsWith('holdings.json') ? JSON.stringify(data) : '{}'; },
+    writeFileSync() { writes++; }, renameSync() { writes++; }, existsSync: () => false};
+  const api = require('../holdings')({fs: io, path, dir: '/synthetic-repair-risk-only',
+    S: {stocks: [], klines: new Map()}, em: {}, sseSend() {}, sseSendEdit() {},
+    pushAll() { sends++; }, newsContext: () => ({goodCodes: new Set(), badCodes: new Set()})});
+  const before = api.verdict(good.code, {...input.stock, repairSignal: good}, input.rows, {positionPct: 10});
+  assert.ok(before.acts.some(action => action.type === '止损'));
+  const original = P.buildRepairResearchPlans({universe: [input], signals: [good], now: good.evaluatedAt, buildPlan: NP.buildPlan});
+  const withdrawn = P.reconcileRepairPlans(original, [], {now: good.evaluatedAt});
+  assert.equal(withdrawn.drafts[0].status, 'invalidated');
+  const after = api.verdict(good.code, {...input.stock, repairSignal: null}, input.rows, {positionPct: 10});
+  assert.deepEqual(after.acts.filter(action => action.type === '止损'), before.acts.filter(action => action.type === '止损'));
+  assert.deepEqual({writes, sends}, {writes: 0, sends: 0});
+  assert.equal(data.stopPct, -8);
+});
 
 test('original journal restores immutable signal transitions and all scanned negative samples', t => {
   const x = fixture(t), good = signal(), absent = signal([], {code: '600001', asOf: good.evaluatedAt});
@@ -162,12 +205,14 @@ test('notification producer rechecks subscription, source replacement, expiry an
   let latest = current, selected = true, primary = true, now = current.evaluatedAt;
   const notice = Producer.createRepairPatternNotice({event, clock: () => now,
     readSignal: () => latest, readSubscription: () => ({ok: selected}), isAuthorized: () => primary});
-  assert.ok(notice); assert.equal(notice.beforeSend().ok, true);
+  assert.ok(notice); assert.equal(notice.beforeReview().ok, true);
+  assert.equal(notice.beforeSend().ok, false);
+  assert.equal(notice.policyStatus, 'assistant-policy-integration-pending');
   assert.match(notice.text, /效果尚未验证/); assert.equal(notice.options.private, true);
-  selected = false; assert.equal(notice.beforeSend().ok, false); selected = true;
-  primary = false; assert.equal(notice.beforeSend().ok, false); primary = true;
-  latest = signal(bars(false)); assert.equal(notice.beforeSend().ok, false); latest = current;
-  now = current.validUntil; assert.equal(notice.beforeSend().ok, false);
+  selected = false; assert.equal(notice.beforeReview().ok, false); selected = true;
+  primary = false; assert.equal(notice.beforeReview().ok, false); primary = true;
+  latest = signal(bars(false)); assert.equal(notice.beforeReview().ok, false); latest = current;
+  now = current.validUntil; assert.equal(notice.beforeReview().ok, false);
   assert.equal(Producer.readRepairSubscription({configuration: {configured: false}, signal: current}).ok, false);
 });
 

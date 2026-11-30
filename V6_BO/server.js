@@ -20,12 +20,21 @@ const RepairPatterns = require('./src/strategy/repair-pattern-research');
 const RepairRuntime = require('./src/server/repair-pattern-runtime');
 const RepairPlans = require('./src/strategy/repair-pattern-plan');
 let _repairPatternRuntime = null;
+let _repairNoticeJournal = null;
+let _repairObservationReader = null;
 function getRepairPatternRuntime() {
   if (!_repairPatternRuntime) _repairPatternRuntime = RepairRuntime.createRepairPatternRuntime({
     root: process.env.V6_REPAIR_PATTERN_DIR || path.join(__dirname, 'data', 'repair-pattern-research'),
     isPrimary: () => !isReplica()
   });
   return _repairPatternRuntime;
+}
+function getRepairNoticeJournal() {
+  if (!_repairNoticeJournal) _repairNoticeJournal = require('./src/server/repair-pattern-delivery').createRepairNoticeJournal({
+    root: path.join(process.env.V6_REPAIR_PATTERN_DIR || path.join(__dirname, 'data', 'repair-pattern-research'), 'notice-receipts'),
+    isPrimary: () => !isReplica()
+  });
+  return _repairNoticeJournal;
 }
 const SIGNAL_RULE_SOURCE_MANIFEST = require('./src/core/signal-rule-manifest').buildSignalRuleSourceManifest(__dirname);
 const SIGNAL_RULE_SOURCE_HASH = SIGNAL_RULE_SOURCE_MANIFEST.fingerprint;
@@ -43,6 +52,26 @@ function stockObservationOptions(){
     calendarFile:process.env.V6_RESEARCH_CALENDAR_FILE||undefined,
     sectorCaptureRoot:process.env.V6_RESEARCH_SECTOR_CAPTURE_DIR||undefined,
     sectorIds:process.env.V6_RESEARCH_SECTOR_IDS?process.env.V6_RESEARCH_SECTOR_IDS.split(',').map(s=>s.trim()):undefined};
+}
+function getRepairObservationReader() {
+  if (!_repairObservationReader) _repairObservationReader = require('./src/server/repair-pattern-observation-reader').createRepairObservationReader({
+    root: stockObservationOptions().observationRoot
+  });
+  return _repairObservationReader;
+}
+function repairHistoryInput(stock, rows, readMeta, now, previousSignal, riskFacts = []) {
+  const legacy = RepairRuntime.repairInputFromCachedBars({stock, rows, readMeta, now, previousSignal, riskFacts});
+  const minimumDate = legacy.rows.filter(row => row.complete).at(-1)?.date;
+  // Read the existing immutable public research archive. Never rename the
+  // legacy qfq history as unadjusted, acquire another feed, or hide newer bars
+  // behind an older unadjusted observation.
+  let retained = null;
+  try { retained = getRepairObservationReader().read(stock.code, {asOf: now, minimumDate}); }
+  catch { /* A missing or unverifiable retained source stays unavailable. */ }
+  return retained ? {...RepairRuntime.repairInputFromCachedBars({stock, rows: retained.rows,
+    readMeta: retained.readMeta, now, previousSignal, riskFacts}),
+    observationEvidence: {observationHash: retained.observationHash, provider: retained.readMeta.snapshot.provider,
+      receivedAt: retained.readMeta.snapshot.receivedAt}} : legacy;
 }
 function saveWorkspaceScan(result,provenance){
   result.workspace=require('./src/core/research-workspace').saveScreen(stockObservationOptions().workspaceRoot,result,provenance);
@@ -7207,9 +7236,9 @@ function isMarketOpenNow() {
 const _klineFreshGate = new Map();            // code -> {date, failed, at}：当天回源仍取不到最新则不再空转
 const _klineReadMeta = new Map(); // Last read path, separate from provider availability time.
 async function klineRows(code) {
-  // The optional second argument extends only callers that need a longer
-  // formation window; existing consumers retain their original 30-bar request.
-  const minimumBars = arguments.length > 1 ? arguments[1] : 30;
+  // Only explicit callers require a longer cached formation window. Legacy
+  // callers may inspect shorter retained history and still request 30 on miss.
+  const minimumBars = arguments.length > 1 ? arguments[1] : 1;
   if (!Number.isInteger(minimumBars) || minimumBars < 1 || minimumBars > 240) throw Error('日K请求窗口无效');
   const target = latestTradeDate();
   const read=(rows,snapshot,cacheLayer,cacheAt=null,lastAttemptAt=null)=>{
@@ -7273,8 +7302,9 @@ async function klineRows(code) {
   let gate = _klineFreshGate.get(code);
   if (gate && gate.date === target && gate.failed) {
     const now = new Date();
-    const cut = new Date(now); cut.setHours(15, 0, 0, 0);
-    if (now.getHours() * 60 + now.getMinutes() >= 15 * 60 + 5 && (Number(gate.at) || 0) < cut.getTime()) gate = null;
+    const cut = new Date(now); cut.setHours(15, 10, 0, 0);
+    if (now.getHours() * 60 + now.getMinutes() >= 15 * 60 + 10 &&
+        ((Number(gate.at) || 0) < cut.getTime() || minimumBars >= 40 && Date.now() - gate.at >= 5 * 60000)) gate = null;
   }
   if (gate && gate.date === target && gate.failed && (gate.minimumBars || 30) >= minimumBars) return read((mem && mem.rows && mem.rows.length)?mem.rows:(disk?disk.rows:[]),mem||disk,'held-after-source-failure',_klineAt.get(code)||diskAt,gate.at);
   // ④ 回源取数
@@ -10118,6 +10148,7 @@ function pushAll(text, force, opts) {
       if (opts && (opts.private || opts.sseEdit)) sseSendEdit('alert', evt); else sseSend('alert', evt);
     } catch {}
     _pushLast = { ret: true, sent: false, why: '副本拦截（本实例不外发）', t: Date.now() };
+    try { if (typeof opts.onReceipt === 'function') opts.onReceipt({notSent: true}); } catch {}
     return true;   // 副本：本轮终结（不对外发，但也不能让调用方无限重试烧数据源）
   }
   // 「少而精」条数闸门：超限就只进面板流水、不往手机发。
@@ -10128,6 +10159,7 @@ function pushAll(text, force, opts) {
     console.log('[少而精] 拦截 ' + _mg.kind + '：' + _mg.why);
     pushLog('🚫 条数闸门', text, _extra({ note: _mg.why + '（内容已进面板推送流水，完整榜单见面板）' }));
     _pushLast = { ret: true, sent: false, why: '条数闸门：' + (_mg.why || ''), t: Date.now() };
+    try { if (typeof opts.onReceipt === 'function') opts.onReceipt({notSent: true}); } catch {}
     return true;   // 额度按天重置，拦截后本轮终结（内容已进面板流水）
   }
   // 只有确认未发送时才撤销消息额度、个股占位和模块配额。回执未知时保留占位，避免重复投递。
@@ -10994,7 +11026,17 @@ function nextPlanUniverse() {
 }
 
 async function computeNextPlan(limitN) {
-  const cands = nextPlanUniverse().slice(0, limitN || 80);
+  const allCandidates = nextPlanUniverse();
+  const cands = allCandidates.slice(0, limitN || 80);
+  const included = new Set(cands.map(candidate => candidate.code));
+  // Keep the original planner budget and add a bounded separate review budget
+  // so four full legacy pools cannot starve every appended repair candidate.
+  for (const candidate of allCandidates) {
+    if (cands.length >= Math.min(128, (limitN || 80) + 32)) break;
+    if (included.has(candidate.code) || candidate.repairSignal?.state !== 'repair_confirmed' ||
+        candidate.repairSignal?.eligibleForPlanReview !== true) continue;
+    cands.push({...candidate, repairResearchOnly: true}); included.add(candidate.code);
+  }
   if (!cands.length) {
     // ⛔ 同上：候选池为空若是因为行情源没回来，别把上一版的作战计划抹成"候选池为空"
     if (marketReady()) { S.nextplan = { date: NP.localDate(), time: new Date().toLocaleTimeString('zh-CN'), plan: null, text: null, cand: 0, universeN: 0, missKline: 0, empty: emptyWhyOf('noCand') }; staleMark('nextplan', 'empty'); }
@@ -11004,7 +11046,12 @@ async function computeNextPlan(limitN) {
   // K线是硬门槛（techOf 要 25 根）：内存 → 磁盘缓存 → 网络补拉，并发 8 避免拖死网关
   const built = await em.pool(cands, async c => {
     const rows = await klineRows(c.code);
-    if (!rows || rows.length < 25) return null;
+    const repairSignal = c.repairSignal || null;
+    const repairInput = repairSignal ? repairHistoryInput(c, rows,
+      _klineReadMeta.get(c.code), Date.now(), repairSignal) : null;
+    const repairRows = repairInput?.priceBasis === 'unadjusted' ? repairInput.rows.filter(row => row.complete) : null;
+    if ((!rows || rows.length < 25) && (!repairRows || repairRows.length < 25)) return null;
+    const repairRowsDataFingerprint = repairRows ? RepairPatterns.evaluateRepairPattern(repairInput).dataFingerprint : null;
     const secName = (c.sector && c.sector !== '未知') ? c.sector : sectorOfStock({ code: c.code, name: c.name });
     const sec = (S.sectors || []).find(x => x.name === secName);
     // ⛔ 2026-10-08 修：与板块强度同一个病根 —— S.sectors 是东财BK涨幅榜（固态电池BK0968／钠离子电池BK0988…），
@@ -11025,8 +11072,10 @@ async function computeNextPlan(limitN) {
     return {
       stock: { ...reviewSnapshotFields(c), code: c.code, name: c.name, price: c.price, pct: c.pct, turnover: c.turnover, mainInflow: c.mainInflow,
         repairResearchOnly: c.repairResearchOnly === true, repairSignal: c.repairSignal || null },
-      rows, sector, fundDays: fd, elapsedMin: 240, priceBasis: 'unadjusted',
+      rows: rows || [], sector, fundDays: fd, elapsedMin: 240, priceBasis: 'unadjusted',
       rowsPriceBasis: _klineReadMeta.get(c.code)?.snapshot?.priceBasis || _klineReadMeta.get(c.code)?.snapshot?.adjust || null,
+      repairRows, repairRowsPriceBasis: repairInput?.priceBasis || null,
+      repairRowsSource: repairInput?.source || null, repairRowsDataFingerprint,
     };
   }, 8);
   const universe = built.filter(u => u && reviewRecommendation({...u.stock,...researchQuoteFields(u.stock)}, 'dated-observation').canObserve);
@@ -13001,7 +13050,7 @@ const num = v => { const x = Number(v); return isFinite(x) ? x : 0; };
   const dnVol = tail10.filter(r => num(r.pct) < -0.3).map(r => num(r.volume));
   const upAvg = upVol.length ? upVol.reduce((a, b) => a + b, 0) / upVol.length : 0;
   const dnAvg = dnVol.length ? dnVol.reduce((a, b) => a + b, 0) / dnVol.length : 0;
-  const upDnRatio = dnAvg > 0 ? upAvg / dnAvg : (upAvg > 0 ? 99 : null);     // 涨日均量/跌日均量（涨放量跌缩量指标）
+  const upDnRatio = upVol.length && dnVol.length && dnAvg > 0 ? upAvg / dnAvg : null;     // 涨日均量/跌日均量（涨放量跌缩量指标）
   const pct3 = rows.slice(-3).reduce((a, r) => a + num(r.pct), 0);
   const vol3 = vol.slice(-3).reduce((a, b) => a + b, 0) / 3;
   const volPrev3 = vol.slice(-6, -3).reduce((a, b) => a + b, 0) / 3;
@@ -13021,7 +13070,7 @@ const num = v => { const x = Number(v); return isFinite(x) ? x : 0; };
   // ③ 价跌量缩后回稳：近3日缩量、跌幅收敛
   if (pct3 < 0 && pct3 > -7 && volPrev3 > 0 && vol3 < volPrev3 * 0.85) { score++; reasons.push({ side: 'accumulate', text: `近3日跌 ${pctStr(pct3)} 但量缩到前三日的 ${Math.round(vol3 / volPrev3 * 100)}%——卖盘枯竭后低位回稳` }); }
   // ④ 涨放量跌缩量结构：跌难涨易
-  if (upDnRatio != null && upDnRatio > 1.3 && upVol.length >= 2 && dnVol.length >= 2) { score++; reasons.push({ side: 'accumulate', text: `近10日涨日量/跌日量 = ${upDnRatio.toFixed(1)} 倍（涨 ${upVol.length} 次放量、跌 ${dnVol.length} 次缩量）——跌难涨易的吸筹量价结构` }); }
+  if (upDnRatio != null && upDnRatio > 1.3 && upVol.length >= 2 && dnVol.length >= 2) { score++; reasons.push({ side: 'accumulate', text: `近10日上涨日均量/下跌日均量 = ${upDnRatio.toFixed(1)} 倍（上涨 ${upVol.length} 日、下跌 ${dnVol.length} 日）；不是总量比或真实账户承接证明` }); }
   // ⑤ 长下影承接：盘中砸盘被接回
   if (rng > 0 && lower > 1.5 * bodyPct && lower > 0.3) { score++; reasons.push({ side: 'accumulate', text: '长下影线：盘中砸盘被低接，主力护盘成本区' }); }
   // ⑥ 资金证据（前提项）：当日主力净买入，或【多日持续吸筹】（kq：单日吸筹可能是对倒脉冲，看5日窗口）
@@ -13204,9 +13253,9 @@ function relayWashOf(rows, dayRef, env) {
   if (ma10 != null && cl >= ma10 && (() => { for (let i = n - 2; i >= Math.max(0, n - 8); i--) if (ma.ma10[i] != null) return ma10 >= ma.ma10[i]; return true; })()) { score++; reasons.push({ side: 'relay', text: '收盘站上10日线且10日线向上——短线强势洗盘形态（调研补充）' }); }
   // lr：筹码峰维度（用户点题）——单峰密集且站上峰顶=上方套牢轻（+1）；上方≤5%有压力峰=抛压重（-1）
   const _chip = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(rows) : null;
-  if (_chip) {
-    if (_chip.dense && cl >= _chip.mainPeak * 1.02) { score++; reasons.push({ side: 'relay', text: _chip.chipText }); }
-    else if (_chip.aboveGapPct != null && _chip.aboveGapPct <= 5) { score--; reasons.push({ side: 'note', text: _chip.chipText }); }
+  if (_chip?.usable) {
+    if (_chip.aboveGapPct != null && _chip.aboveGapPct <= 5) { score--; reasons.push({ side: 'note', text: _chip.chipText }); }
+    else if (_chip.dense && cl >= _chip.mainPeak * 1.02) { score++; reasons.push({ side: 'relay', text: _chip.chipText }); }
   }
   const capYiR = Number(E.capYi);   // ks/kt：小市值加分、权重股降分（同 accumulateOf 口径）
   if (isFinite(capYiR) && capYiR > 0 && capYiR < 100) { score++; reasons.push({ side: 'relay', text: `流通市值 ${capYiR} 亿——小市值弹性` }); }
@@ -13798,15 +13847,34 @@ async function washTrendScan(opts = {}) {
           configuration: {configured: Object.hasOwn(S.config || {}, 'investmentAssistant'), preferences: S.config?.investmentAssistant},
           holdings: typeof heldCodes === 'function' ? heldCodes() : [],
           watchlist: typeof fastStockWatch !== 'undefined' ? fastStockWatch.read() : []}),
-        isAuthorized: () => !isReplica() && isDataWindow()});
-      if (!notice || _washTrendPushed.has(event.eventId) || !notice.beforeSend().ok) continue;
-      if (pushAll(notice.text, false, notice.options)) { _washTrendPushed.add(event.eventId); pushed++; }
+        isAuthorized: () => !isReplica() && isDataWindow() && privReady() &&
+          (!['candidate', 'confirmed'].includes(event.kind) || !newsWarnsCode(event.code))});
+      if (!notice || !notice.beforeSend().ok) continue;
+      try {
+        const journal = getRepairNoticeJournal();
+        const reservation = journal.reserve(event, {asOf: Date.now()});
+        if (!reservation.reserved) continue;
+        const onReceipt = receipt => {
+          try { journal.recordReceipt(reservation, receipt, {asOf: Date.now()}); }
+          catch (error) { console.error('[repair-receipt] 原回执保存失败，保留未确认占位:', error.message); }
+        };
+        try {
+          if (!pushAll(notice.text, false, {...notice.options, onReceipt})) onReceipt({notSent: true});
+        } catch { onReceipt({status: 'unknown'}); }
+        pushed++; // Attempts are bounded. A queued attempt is never labelled delivery.
+      } catch (error) { console.error('[repair-receipt] 原事件未预留，不外发:', error.message); }
     }
     return pushed;
   };
-  // Retry an original event only while its exact thesis is still current. The
-  // original sender remains responsible for durable delivery and deduplication.
-  const previouslyPushed = publishRepairChanges(repairBefore.state?.events || repairBefore.changes || []);
+  // Retry only a definite original rejection, after its durable cooldown and
+  // another producer review. Queued/unknown/accepted receipts never auto-retry.
+  const pendingRepairChanges = repairBefore.state?.events || repairBefore.changes || [];
+  const flushRepairChanges = (changes = []) => {
+    const corrections = new Set(['expired', 'withdrawn', 'weakened', 'plan_review_blocked']);
+    const events = [...changes, ...pendingRepairChanges].sort((a, b) =>
+      Number(corrections.has(b.kind)) - Number(corrections.has(a.kind)) || b.at - a.at);
+    return publishRepairChanges(events);
+  };
   const priorRepairByCode = new Map(repairBefore.signals.map(signal => [signal.code, signal]));
   if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
     S.nextplan.plan.repairResearch, repairBefore.signals, {now});
@@ -13816,27 +13884,32 @@ async function washTrendScan(opts = {}) {
   // lu：午休（11:30-13:00）不算收盘——只在真收盘（15:02 后）才允许冻结，否则午休冷启动会锁死下午整段
   const _hh = new Date(now).getHours(), _mm = new Date(now).getMinutes();
   const afterClose = !inTrade && (_hh > 15 || (_hh === 15 && _mm >= 2));
+  const normalizedDay = String(day).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
+  const closeResearchDue = afterClose && _hh * 60 + _mm >= 15 * 60 + 10 &&
+    cache.repairCloseCompletedDay !== normalizedDay && (!cache.repairCloseAttemptAt || now - cache.repairCloseAttemptAt >= WASH_TREND_CACHE_MS);
+  let preserveFrozen = null;
   // ⛔ 收盘锁死（用户 2026-10-23 明确要求）：当日最后一次盘中刷新冻结到次日开盘前，
   //    期间任何调用（含 force 手动刷新）都只返回冻结数据，不重建。
   if (cache.data && cache.data.day === day) {
-    if (cache.data.frozen) {
-      cache.data = {...cache.data, repairSignals: repairBefore.signals};
+    if (cache.data.frozen || afterClose) {
+      cache.data = {...cache.data, frozen: true, repairSignals: repairBefore.signals,
+        repairNotificationStatus: require('./src/server/assistant-repair-pattern-producer').NOTIFICATION_STATUS,
+        items: (cache.data.items || []).map(item => ({...item, repairSignal: repairBefore.signals.find(signal => signal.code === item.code) || null}))};
       S.washTrend = cache.data;
-      return cache.data;
-    }
-    if (afterClose) {
-      cache.data.frozen = true;
-      S.washTrend = cache.data;
-      _washTrendPersist();                 // kj：冻结即落盘
-      return cache.data;
+      _washTrendPersist();
+      // Preserve the original closing pool and quote dates. Research still
+      // gets one completed-close evaluation after the independent 15:10 gate.
+      if (!closeResearchDue) { flushRepairChanges(); return cache.data; }
+      preserveFrozen = cache.data;
     }
   }
-  if (!force && cache.data && cache.data.day === day && (now - cache.ts) < WASH_TREND_CACHE_MS) {
+  if (!preserveFrozen && !force && cache.data && cache.data.day === day && (now - cache.ts) < WASH_TREND_CACHE_MS) {
+    flushRepairChanges();
     return cache.data;
   }
   // ky：stale-while-revalidate——TTL 过期且非手动时，先返回旧池并后台重算（手机 15 秒轮询不再傻等 ~30s 扫描）；
   // 手动 force（用户点🔄）仍同步等最新结果。冻结锁优先级更高，在前面已返回。
-  if (!force && cache.data && cache.data.day === day && !cache.busy) {
+  if (!preserveFrozen && !force && cache.data && cache.data.day === day && !cache.busy) {
     washTrendScan(Object.assign({}, opts, { force: true })).catch(() => {});
     return cache.data;
   }
@@ -13844,11 +13917,21 @@ async function washTrendScan(opts = {}) {
     return cache.data || { asOf: now, count: 0, total: 0, items: [], note: '正在计算...' };
   }
   cache.busy = true;
+  if (preserveFrozen) cache.repairCloseAttemptAt = now;
   try {
+    const missingQuotes = RepairRuntime.missingRepairQuoteSignals(S.stocks || [], repairBefore.signals, {asOf: now, limit: 128});
     const stocks = (S.stocks || []).filter(s => s && s.code && s.name && s.price > 0 && !A.isJunkName(s.name));
     if (!stocks.length) {
+      const missing = repairRuntime.capture({signals: missingQuotes, scan: {board, reason: 'quote-population-unavailable'}, asOf: now});
+      if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
+        S.nextplan.plan.repairResearch, missing.signals, {now});
+      flushRepairChanges(missing.changes);
       cache.ts = now;
-      cache.data = { asOf: now, count: 0, total: 0, items: [], day, frozen: afterClose, board, note: '行情未就绪' };
+      cache.data = {...(preserveFrozen || {asOf: now, count: 0, total: 0, items: [], day, frozen: afterClose, board}),
+        repairSignals: missing.signals, repairChanges: missing.changes,
+        repairNotificationStatus: require('./src/server/assistant-repair-pattern-producer').NOTIFICATION_STATUS,
+        note: '行情未就绪，已跟踪判断暂停核验'};
+      S.washTrend = cache.data;
       return cache.data;   // busy 释放走外层 finally（⛔ 不许在这里单独写 cache.busy=false——锁配对守门只认 finally）
     }
     // 候选预筛（快照层）：板块口径 + 当日回调、未崩、有成交、有厚度
@@ -13907,9 +13990,10 @@ async function washTrendScan(opts = {}) {
       accCands.push(s);
     }
     accCands.sort((a, b) => (+b.amount || 0) - (+a.amount || 0));
-    const deepList = RepairRuntime.continueRepairCandidates(S.stocks || [], shortlist.concat(accCands.slice(0, 30)),
-      repairBefore.signals, {limit: 128});
-    const repairEvaluations = new Map();
+    const deepList = missingQuotes.length < 128 ? RepairRuntime.continueRepairCandidates(S.stocks || [], shortlist.concat(accCands.slice(0, 30)),
+      repairBefore.signals, {limit: 128 - missingQuotes.length}) : [];
+    const repairEvaluations = new Map(missingQuotes.map(signal => [signal.code, signal]));
+    const repairHistoryEvidence = {};
 
     // kx：单进程有界并发深判（WASH_TREND_CONC 路）——串行等网络 ~2min → ~30s；不加端口/不加实例/不动令牌闸
     //（用户：只保留一个端口 + 多开需许可，并发在进程内解决）。JS 单线程：idx 自增与计数器 ++ 均为同步段，无竞态；
@@ -13926,11 +14010,13 @@ async function washTrendScan(opts = {}) {
         const riskFacts = [];
         if (negativeNews) riskFacts.push({id: 'original-news-risk', triggered: true, knownAt: evaluatedAt, description: '原新闻风险门禁已触发'});
         if (s.suspended === true || A.isJunkName(s.name)) riskFacts.push({id: 'security-status', triggered: true, knownAt: evaluatedAt, description: '停牌或原证券风险排除条件已触发'});
-        const input = RepairRuntime.repairInputFromCachedBars({stock: s, rows,
-          readMeta: typeof _klineReadMeta !== 'undefined' ? _klineReadMeta.get(s.code) : null,
-          now: evaluatedAt, previousSignal: priorRepairByCode.get(s.code) || null, riskFacts});
+        const input = repairHistoryInput(s, rows,
+          typeof _klineReadMeta !== 'undefined' ? _klineReadMeta.get(s.code) : null,
+          evaluatedAt, priorRepairByCode.get(s.code) || null, riskFacts);
+        if (input.observationEvidence) repairHistoryEvidence[s.code] = input.observationEvidence;
         const repairSignal = RepairPatterns.evaluateRepairPattern(input);
         repairEvaluations.set(s.code, repairSignal);
+        if (preserveFrozen) return null;
         // Store the changed evidence even when the original risk gate rejects
         // the stock. Otherwise a bad day would leave yesterday's thesis active.
         if (negativeNews || s.suspended || A.isJunkName(s.name) || rows.length < 15) return;
@@ -13986,7 +14072,15 @@ async function washTrendScan(opts = {}) {
           ...(wStruct || {}),
           reasons: wReasons || [], repairSignal,
         };
-      } catch (e) { console.error('[wash-trend] ' + s.code, e && e.message); return null; }
+      } catch (e) {
+        console.error('[wash-trend] ' + s.code, e && e.message);
+        const previousSignal = priorRepairByCode.get(s.code) || null;
+        repairEvaluations.set(s.code, RepairPatterns.evaluateRepairPattern({code: String(s.code), name: s.name || '',
+          rows: [], asOf: Date.now(), source: previousSignal?.source || null,
+          priceBasis: previousSignal?.priceBasis || 'unknown', previousSignal,
+          availabilityIssues: ['本轮修复核验异常，暂停沿用原判断，等待原数据重新核实']}));
+        return null;
+      }
     };
     const _worker = async () => { while (_next < deepList.length) { const i = _next++; _results[i] = await judgeOne(deepList[i]); } };
     await Promise.all(Array.from({ length: WASH_TREND_CONC }, _worker));
@@ -13997,6 +14091,7 @@ async function washTrendScan(opts = {}) {
         deferredCodes: eligibleCodes.filter(code => !repairEvaluations.has(code)),
         trackingDeferredCodes: repairBefore.signals.filter(signal => signal.lifecycle === 'active' &&
           !repairEvaluations.has(signal.code)).map(signal => signal.code).sort(),
+        historyEvidence: repairHistoryEvidence,
         ruleVersion: RepairPatterns.VERSION, candidateCount: candidates.length, maximumDeepScan: 128}, asOf: Date.now()});
     const storedRepair = new Map(captured.signals.map(signal => [signal.code, signal]));
     for (const r of _results) if (r) items.push(r);
@@ -14013,12 +14108,23 @@ async function washTrendScan(opts = {}) {
     const nAcc = items.length - nWash;
     const nBreak = items.filter(x => x.breakout && x.breakout.fired).length;
     const boardTag = board === 'main' ? '【主板】' : board === 'gem' ? '【创业板】' : '';
-    const data = {
+    let data = {
       asOf: now, count: top.length, total: candidates.length, scanned: judged, keptFlow, nWash, nAcc, nBreak, nCold, nHeatTight, items: top, day, frozen: afterClose, board,
       repairSignals: captured.signals, repairChanges: captured.changes, repairSampleCount: repairEvaluations.size,
+      repairNotificationStatus: require('./src/server/assistant-repair-pattern-producer').NOTIFICATION_STATUS,
       repairStrategyVersion: RepairPatterns.VERSION, repairPersisted: captured.persisted === true,
       note: `${boardTag}预筛 ${candidates.length} 只（回调+活跃+厚度；另并低位横盘吸筹候选）${panicDay ? '【情绪极端·板块闸放开】' : ''}，板块闸拦冷门 ${nCold} 只（预闸资金前50）${nHeatTight ? `、洗盘再收紧 ${nHeatTight} 只（须前25/有涨停）` : ''}${nBroker ? `、证券类排除 ${nBroker} 只` : ''}，实取资金流深判 ${judged} 只、大单未撤 ${keptFlow} 只，命中 洗盘 ${nWash} · 吸筹 ${nAcc}${nBreak ? ` · ⏫预设修复信号 ${nBreak}` : ''}，展示 TOP ${top.length}；判定同口径 washVsDistribute / relayWashOf（上升中继模型） / accumulateOf。`
     };
+    if (preserveFrozen) {
+      data = {...preserveFrozen, repairSignals: captured.signals, repairChanges: captured.changes,
+        repairNotificationStatus: require('./src/server/assistant-repair-pattern-producer').NOTIFICATION_STATUS,
+        items: (preserveFrozen.items || []).map(item => ({...item, repairSignal: storedRepair.get(item.code) || null})),
+        repairSampleCount: repairEvaluations.size, repairStrategyVersion: RepairPatterns.VERSION,
+        repairPersisted: captured.persisted === true, repairEvaluatedAt: Date.now()};
+      if (repairEvaluations.size && [...repairEvaluations.values()].every(signal => signal.signalDate === normalizedDay)) {
+        cache.repairCloseCompletedDay = normalizedDay;
+      }
+    }
     S.washTrend = data;
     if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
       S.nextplan.plan.repairResearch, captured.signals, {now: Date.now()});
@@ -14028,7 +14134,7 @@ async function washTrendScan(opts = {}) {
     // 新命中私密推送（当日按代码去重、单次限量、仅主实例+数据窗口内；观察池提示非买入建议）
     // ⛔ 只在「全部」口径推送（ki 轮）：板块切换扫描不重复外发，与竞价共振 Top3 只在默认口径同纪律
     if (board === 'all' && !isReplica() && isDataWindow()) {
-      let pushed = previouslyPushed + publishRepairChanges(captured.changes, WASH_TREND_MAX_PUSH - previouslyPushed);
+      let pushed = flushRepairChanges(captured.changes);
       for (const x of top) {
         if (pushed >= WASH_TREND_MAX_PUSH) break;
         if (!reviewRecommendation(x).canRecommend) continue;
@@ -14048,7 +14154,9 @@ async function washTrendScan(opts = {}) {
     return data;
   } catch (e) {
     console.error('[washTrendScan]', e && e.message);
-    return { asOf: now, count: 0, total: 0, items: [], note: '计算异常：' + (e && e.message) };
+    if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
+      S.nextplan.plan.repairResearch, [], {now: Date.now()});
+    return { asOf: now, count: 0, total: 0, items: [], repairStatus: 'evaluation-unavailable', note: '计算异常：' + (e && e.message) };
   } finally {
     cache.busy = false;
   }

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "isolated": true,
+  "externalNetwork": "blocked-by-original-fixture",
+  "productionDeployment": false,
+  "realNotificationDelivered": false,
+  "realHoldingsRead": false,
+  "outcomes": [
+    {
+      "route": "/api/lock/status",
+      "status": 200,
+      "structuredResponse": true,
+      "repairStatus": null,
+      "notificationStatus": null
+    },
+    {
+      "route": "/api/wash-trend?force=1&max=1",
+      "status": 200,
+      "structuredResponse": true,
+      "repairStatus": null,
+      "notificationStatus": "assistant-policy-integration-pending"
+    },
+    {
+      "route": "/api/nextplan",
+      "status": 200,
+      "structuredResponse": true,
+      "repairStatus": null,
+      "notificationStatus": null
+    }
+  ],
+  "viewerStillRestricted": true,
+  "quoteClock": "2026-11-16T14:00:00+08:00"
+}

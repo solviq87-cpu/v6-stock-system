@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const {summarizeTemporalSignalEpisodes} = require('./research-signal-episodes');
 const {validateHistoricalBars} = require('./feed-quality');
 
-const VERSION = 'repair-pattern-evaluation-v1';
+const VERSION = 'repair-pattern-evaluation-v2';
 const DEFAULT_COSTS = Object.freeze({feeBps:8, slippageBps:10, sellTaxBps:5});
 const DEFAULT_CRITERIA = Object.freeze({cumulativeGainPct:3, consecutiveUpDays:3,
   popGainPct:3, popFinalMaxPct:0.5, maxCloseDrawdownPct:8});
@@ -18,6 +18,7 @@ const clone = v => JSON.parse(JSON.stringify(v));
 const digest = v => crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const closeAt = d => Date.parse(d+'T15:10:00+08:00');
 const openAt = d => Date.parse(d+'T09:30:00+08:00');
+const chinaDay = t => stamp(t) ? new Date(t+8*3600000).toISOString().slice(0,10) : null;
 const mean = values => values.length ? values.reduce((a,b)=>a+b,0)/values.length : null;
 const rounded = v => finite(v) ? +v.toFixed(6) : null;
 const validCalendar = a => Array.isArray(a) && a.length >= 2 && a.length <= 10000 &&
@@ -64,6 +65,7 @@ function createRepairEvaluationProtocol({strategyVersion, registeredAt, experime
     drawdown:'maximum observed close-to-close drawdown within each sample; not a portfolio equity curve',
     overlap:'earliest scheduled symbol window retained; later overlapping rows preserved but excluded from aggregates',
     missingPolicy:'keep every frozen scan member, including no signal, missing, nonexecutable and immature',
+    selectionPolicy:'geometric confirmation is reported separately; only active, current-day, unexpired and explicitly plan-review-eligible confirmations are selected',
     benchmarks:['same-date-market','same-date-sector','original-strategy','simple-close-above-ma20'],
     benchmarkIdentities:clone(benchmarkIdentities), originalStrategyVersion, simpleTrendVersion:'frozen-close-above-ma20-v1',
     ablation:ablation?clone(ablation):null,
@@ -107,6 +109,27 @@ function qualitySnapshot(item, asOf, tradeDate, calendarIndex, protocol) {
     sectorId:text(item?.sectorId) && stamp(item?.sectorKnownAt) && item.sectorKnownAt<=asOf?item.sectorId:null, regime};
 }
 
+function selectionSnapshot(signal, state, qualityReason, tradeDate, asOf) {
+  const geometrySelected = qualityReason ? null : state==='repair_confirmed';
+  const selectionReasons = [];
+  if (qualityReason) return {geometrySelected,planReviewSelected:null,selectionReasons:['unavailable-feature-or-signal-evidence']};
+  if (!geometrySelected) return {geometrySelected:false,planReviewSelected:false,selectionReasons:['formation-not-confirmed']};
+  let blocked=false, unknown=false;
+  const block = reason => {blocked=true;selectionReasons.push(reason);};
+  const miss = reason => {unknown=true;selectionReasons.push(reason);};
+  if (signal?.lifecycle==='expired' || signal?.lifecycle==='invalidated') block('signal-'+signal.lifecycle);
+  else if (signal?.lifecycle!=='active') miss('unknown-signal-lifecycle');
+  if (!stamp(signal?.validUntil)) miss('unknown-signal-validity');
+  else if (signal.validUntil<=asOf) block('signal-expired-at-scan');
+  if (chinaDay(signal?.dataAt)!==tradeDate || signal?.signalDate!=null && signal.signalDate!==tradeDate)
+    block('projected-prior-or-mismatched-signal-date');
+  if (signal?.eligibleForPlanReview===false) block('plan-review-ineligible');
+  else if (signal?.eligibleForPlanReview!==true) miss('unknown-plan-review-eligibility');
+  if (Array.isArray(signal?.independentRisks) && signal.independentRisks.length) block('independent-risk-priority');
+  if (Array.isArray(signal?.planReviewBlockers) && signal.planReviewBlockers.length) block('explicit-plan-review-blocker');
+  return {geometrySelected,planReviewSelected:blocked?false:unknown?null:true,selectionReasons};
+}
+
 // expectedSymbols is the original scanner denominator, frozen before outcomes.
 // Missing supplied items remain visible and cannot quietly become no-signal cases.
 function freezeRepairScan({scanId, protocol, asOf, frozenAt=asOf, tradeDate, expectedSymbols, items=[]}={}) {
@@ -124,24 +147,27 @@ function freezeRepairScan({scanId, protocol, asOf, frozenAt=asOf, tradeDate, exp
   const idx=protocol.tradeDates.indexOf(tradeDate), deadline=protocol.tradeDates[idx+1]?openAt(protocol.tradeDates[idx+1]):null;
   const records=expectedSymbols.map(code=>{
     const item=supplied.get(code);
-    if (!item) return {code,state:'insufficient_evidence',signalId:null,selected:null,qualityReason:'missing-scan-member',
+    if (!item) return {code,state:'insufficient_evidence',signalId:null,selected:null,geometrySelected:null,planReviewSelected:null,
+      selectionReasons:['missing-scan-member'],qualityReason:'missing-scan-member',
       source:null,priceBasis:null,synthetic:false,originalSelected:null,simpleTrendSelected:null,regime:'unknown',sectorId:null};
     const signal=item.signal, quality=qualitySnapshot(item,asOf,tradeDate,calendarIndex,protocol);
     if (signal && signal.strategyVersion!==protocol.strategyVersion) quality.qualityReason ||= 'strategy-version-mismatch';
     const state=signal?.state??'no_signal';
     check(['observing','repair_candidate','repair_confirmed','weakening','insufficient_evidence','no_signal'].includes(state), '扫描信号状态无效');
+    const selection=selectionSnapshot(signal,state,quality.qualityReason,tradeDate,asOf);
     const extreme=signal?.cohort==='extreme' || signal?.riskBucket==='extreme-or-extended' || item.cohort==='extreme';
     const baseline=item.ablationBaseline,baselineUsable=protocol.ablation && baseline &&
       baseline.version===protocol.ablation.baselineVersion && typeof baseline.selected==='boolean' &&
       stamp(baseline.availableAt) && baseline.availableAt<=asOf && baseline.inputFingerprint===quality.featureFingerprint &&
       baseline.code===code && baseline.source===quality.source;
     return {code,state,signalId:typeof signal?.signalId==='string'?signal.signalId:null,
-      selected:quality.qualityReason?null:state==='repair_confirmed', ...quality,
+      selected:selection.planReviewSelected, ...selection, ...quality,
       cohort:extreme?'extreme':'ordinary',
       ablationBaselineSelected:baselineUsable?baseline.selected:null,
       ablationBaselineFirstCandidateDate:baselineUsable&&date(baseline.firstCandidateDate)?baseline.firstCandidateDate:null,
       ablationBaselineConfirmedDate:baselineUsable&&date(baseline.confirmedDate)?baseline.confirmedDate:null,
-      lifecycle:signal?.lifecycle??'active',
+      lifecycle:signal?.lifecycle??null,
+      signalDataAt:stamp(signal?.dataAt)?signal.dataAt:null,signalValidUntil:stamp(signal?.validUntil)?signal.validUntil:null,
       firstCandidateDate:date(signal?.firstCandidateDate)?signal.firstCandidateDate:null,
       confirmedDate:date(signal?.confirmedDate)?signal.confirmedDate:(state==='repair_confirmed'?tradeDate:null),
       patternIds:Array.isArray(signal?.patterns)?signal.patterns.filter(p=>p.matched).map(p=>String(p.id)).sort():[]};
@@ -254,6 +280,9 @@ function summarize(rows) {
     selected=mature.filter(r=>r.selected===true),unselected=mature.filter(r=>r.selected===false),
     executed=selected.filter(r=>finite(r.netReturnPct));
   return {scheduled:rows.length,eligible:eligible.length,mature:mature.length,selected:selected.length,
+    geometricConfirmations:eligible.some(r=>typeof r.geometrySelected==='boolean')?mature.filter(r=>r.geometrySelected===true).length:null,
+    geometryBlockedFromPlanReview:eligible.some(r=>typeof r.geometrySelected==='boolean')?mature.filter(r=>r.geometrySelected===true && r.planReviewSelected===false).length:null,
+    unknownPlanReviewEligibility:eligible.filter(r=>r.planReviewSelected===null).length,
     falseSignals:selected.filter(r=>r.success===false).length,
     missedWithinScannedUniverse:unselected.filter(r=>r.success===true).length,
     popThenRetreat:selected.filter(r=>r.popThenRetreat).length,
@@ -294,7 +323,7 @@ function matchedComparisons(rows) {
 function pairedAblation(rows,protocol){
   if(!protocol.ablation)return {status:'not-prespecified',pairedSamples:0,effectVerified:false,autoPromotion:false};
   const paired=rows.filter(r=>!r.exclusion && typeof r.selected==='boolean' && typeof r.ablationBaselineSelected==='boolean');
-  const baseline=paired.map(r=>({...r,selected:r.ablationBaselineSelected,candidateLeadSessions:r.baselineCandidateLeadSessions,
+  const baseline=paired.map(r=>({...r,selected:r.ablationBaselineSelected,planReviewSelected:r.ablationBaselineSelected,geometrySelected:null,candidateLeadSessions:r.baselineCandidateLeadSessions,
     confirmationDelaySessions:r.baselineConfirmationDelaySessions})),prior=summarize(baseline),augmented=summarize(paired),byDate=new Map();
   for(const row of paired){if(!byDate.has(row.signalDate))byDate.set(row.signalDate,[]);byDate.get(row.signalDate).push(row);}
   const daily=[];
@@ -321,7 +350,7 @@ function pairedAblation(rows,protocol){
 
 function evaluateRepairStudy({protocol,scans=[],series=[],marketSeries=null,sectorSeries={},asOf,attempts=[]}={}) {
   check(verified(protocol) && protocol.version===VERSION && stamp(asOf) && asOf<=Date.now(), '评价协议或截止时点无效');
-  check(Array.isArray(scans) && scans.length<=20000 && scans.every(s=>verified(s) && s.protocolFingerprint===protocol.fingerprint && s.asOf<=asOf), '冻结扫描缺失、篡改、未来时点或协议不匹配');
+  check(Array.isArray(scans) && scans.length<=20000 && scans.every(s=>verified(s) && s.protocolFingerprint===protocol.fingerprint && s.asOf<=asOf && s.frozenAt<=asOf), '冻结扫描缺失、篡改、未来时点或协议不匹配');
   check(Array.isArray(series) && series.length<=10000 && Array.isArray(attempts) && attempts.every(verified), '历史行情或试验登记无效');
   check(sectorSeries && typeof sectorSeries==='object' && !Array.isArray(sectorSeries) && Object.keys(sectorSeries).length<=1000, '板块历史输入无效');
   const scansById=new Map(),scanDates=new Set();
@@ -355,6 +384,8 @@ function evaluateRepairStudy({protocol,scans=[],series=[],marketSeries=null,sect
       baselineConfirmed=protocol.tradeDates.indexOf(record.ablationBaselineConfirmedDate);
     const row={scanId:scan.scanId,code:record.code,signalId:record.signalId,signalDate:scan.tradeDate,horizon,partition:part,
       state:record.state,selected:record.selected,regime:record.regime,cohort:record.cohort||'ordinary',synthetic:record.synthetic,
+      geometrySelected:record.geometrySelected,planReviewSelected:record.planReviewSelected,selectionReasons:record.selectionReasons,
+      lifecycle:record.lifecycle,signalDataAt:record.signalDataAt,signalValidUntil:record.signalValidUntil,
       originalSelected:record.originalSelected,simpleTrendSelected:record.simpleTrendSelected,exclusion,...out,
       ablationBaselineSelected:record.ablationBaselineSelected??null,
       baselineCandidateLeadSessions:baselineCandidate>=0&&baselineCandidate<=i?i-baselineCandidate:null,
@@ -379,8 +410,21 @@ function evaluateRepairStudy({protocol,scans=[],series=[],marketSeries=null,sect
     for(const regime of ['up','sideways','down','unknown'])byHorizon[horizon].byRegime[regime]=summarize(group.filter(r=>r.regime===regime));
   }
   const excluded={};for(const row of rows)if(row.exclusion)excluded[row.exclusion]=(excluded[row.exclusion]||0)+1;
-  const testReuse=attempts.filter(a=>a.finalTestUsed && a.protocolFingerprint!==protocol.fingerprint &&
-    a.split.validationEnd===protocol.split.validationEnd && a.split.testEnd===protocol.split.testEnd);
+  const finalTestDates=protocol.tradeDates.filter(d=>partition(d,protocol.split)==='test');
+  // A one-day boundary change does not make an already inspected holdout new.
+  // Binary upper bounds keep this bounded even when the attempt ledger is long.
+  const after = value => {
+    let left=0,right=finalTestDates.length;
+    while(left<right){const mid=(left+right)>>>1;if(finalTestDates[mid]<=value)left=mid+1;else right=mid;}
+    return left;
+  };
+  const testReuse=[];
+  for(const attempt of attempts){
+    if(!attempt.finalTestUsed || attempt.protocolFingerprint===protocol.fingerprint)continue;
+    const first=after(attempt.split.validationEnd),end=after(attempt.split.testEnd);
+    if(first<end)testReuse.push({attemptId:attempt.attemptId,protocolFingerprint:attempt.protocolFingerprint,
+      firstSharedDate:finalTestDates[first],lastSharedDate:finalTestDates[end-1],sharedTradingSessions:end-first});
+  }
   const testRows=rows.filter(r=>r.partition==='test' && !r.exclusion),minReady=protocol.horizons.every(h=>byHorizon[h].byPartition.test.paperReturns>=protocol.minTestSamples),
     comparisonReady=protocol.horizons.every(h=>Object.values(byHorizon[h].comparisons.test.summary).every(v=>v.pairedDates>=5)),
     regimesReady=protocol.horizons.every(h=>['up','sideways','down'].every(regime=>testRows.filter(r=>r.horizon===h && r.regime===regime && finite(r.netReturnPct)).length>=5));
@@ -390,13 +434,14 @@ function evaluateRepairStudy({protocol,scans=[],series=[],marketSeries=null,sect
     '不可成交不延期择价；缺失/未成熟/失败/未触发与极端形态均保留在原始结果',
     '未知市场或板块基准不补零；未知原策略不视作未命中；比较只用同日期同期限完整共同样本',
     '漏选仅指本次冻结扫描股票池，不代表全市场召回率；描述性分段不证明统计独立',
+    '形态确认单列；到期、失效、旧日确认投影或计划门禁未通过不算当日选股，未知准入不补成未命中',
     '最终测试被其他参数版本使用时明确登记，不因本次成绩好自动选择最好版本'];
   const body={schemaVersion:1,version:VERSION,protocolFingerprint:protocol.fingerprint,strategyVersion:protocol.strategyVersion,asOf,
     status:minReady && comparisonReady && regimesReady && !testRows.some(r=>r.synthetic) && !testReuse.length?'independent-review-required':'unverified',
     effectVerified:false,forwardObservationComplete:false,autoPromotion:false,canTrade:false,
     scans:ordered.length,scannedMembers:ordered.reduce((n,s)=>n+s.records.length,0),rows,excluded,byHorizon,
     episodes:summarizeTemporalSignalEpisodes(events,[{id:'repair-confirmation',family:'repair'}],protocol.horizons,protocol.tradeDates),
-    attempts:clone(attempts),testReuseDetected:testReuse.length>0,attemptCount:attempts.length,
+    attempts:clone(attempts),testReuseDetected:testReuse.length>0,testReuse,attemptCount:attempts.length,
     missingReadiness:{minimumIndependentPaperSamples:!minReady,syntheticSamples:testRows.some(r=>r.synthetic),
       matchedBenchmarkCoverage:!comparisonReady,marketRegimeCoverage:!regimesReady,sameTestReused:testReuse.length>0,forwardObservation:true},limitations};
   return seal(body);

@@ -116,13 +116,13 @@ FAYO_REPAIR_BASELINE_REF=15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb \
   node --test --test-reporter=tap V6_BO/tests/repair-pattern-server-wiring.test.js
 ```
 
-初版实际 **7 项，3 通过、4 失败、0 跳过**（进程退出 1），原始结果 `before.tap`。
+初版实际 **7 项，3 通过、4 失败、0 跳过**（进程退出 1），原始结果 `before.tap.gz`。
 四个失败分别为 30/35 根输入、+3% 确认日失去追踪、-8% 且负面事件/流出的破坏日失去追踪、
 `nextPlanUniverse` 未把信号交给参与计划适配器。三个正常对照验证低流动性/小市值/ST 旧门槛、
 原计划市值/名称过滤、副本不外发及原报价时点保留。它们不证明策略收益或实盘成功。
 
 初版测试 SHA-256：`068e4307193dd33ca7ab5070ecb966a2052ff055963f1ae00a4d2814f3162e04`。
-原始 `before.tap` SHA-256：`7245364a2e28192b4440b2418abd5a7a4d6ce1a5bd1efcddac284aad38c7e271`。
+原始 `before.tap.gz` SHA-256：`7245364a2e28192b4440b2418abd5a7a4d6ce1a5bd1efcddac284aad38c7e271`。
 后续运行时契约稳定后可以扩展夹具和断言，但不得覆盖该初版失败记录。
 
 ### 回源窗口的追加反例
@@ -132,6 +132,26 @@ FAYO_REPAIR_BASELINE_REF=15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb \
 新增原函数内存 30→80、磁盘 30→80、30 根请求失败后首次 80 根请求三项反例，
 以及未指定长度时保留旧 30 根缓存行为的正常对照。
 
-相同基线及命令实际 **11 项，4 通过、7 失败、0 跳过**，退出 1，原始结果 `before-history.tap`。
+相同基线及命令实际 **11 项，4 通过、7 失败、0 跳过**，退出 1，原始结果 `before-history.tap.gz`。
 此扩展测试 SHA-256：`23e95f0f1c7454a3e7ea4e337348f73f1f8c75b118399be3271c7e314f8aa512`；
-`before-history.tap` SHA-256：`595174e8bd8cdb59840d81acf259947a870b38d5baca58800d2b870f95b6621b`。
+`before-history.tap.gz` SHA-256：`595174e8bd8cdb59840d81acf259947a870b38d5baca58800d2b870f95b6621b`。
+
+## 第一轮基础修复与第二轮接线检查回执
+
+本节记录工作区增量，不反写前述基线。完整11类体系、数据需求和新方法补强位置见 `STRATEGY_MAP.md`。
+
+| 实跑范围 | 修前 | 修后 | 回执与含义 |
+| --- | --- | --- | --- |
+| `volume-chip-contract.test.js` 首12个量能/成交峰边界 | 0过12败 | 包含新增bazi/价基反例后17/17通过 | `volume-chip-before.tap.gz` / `volume-chip-after.tap`；只证明计算合同 |
+| bazi 缺失量能、洗盘位越过确认层等新增反例 | 选中5项，2过3败 | 包含在上述17项通过 | `bazi-before.tap.gz`；原72.6分“可介入”现保持分数、明确观察 |
+| chip 外部参考价格基准 | 选中4项，2过2败 | 包含在上述17项通过 | `chip-price-basis-before.tap.gz`；前复权历史与未复权现价不混用 |
+| 真实 `washTrendScan/nextPlanUniverse/klineRows` VM | 最初7项3过4败；扩展11项4过7败 | 再扩展16/16通过 | `before.tap.gz` / `before-history.tap.gz` / `after-wiring.tap`；实际函数执行、合成数据、无网络/外发 |
+| 旧精选池硬维度守门 | 修H14夹具后11过8败 | 19/19通过 | `legacy-pool-before.txt` / `legacy-pool-after.txt`；原解析器误取参数对象，修复且不删除旧断言 |
+
+实际修复：完整20日窗口、未知/零/异常量分离、涨跌日均量与总量比及参与天数分离、上方峰相对已核对参考价、消费者 usable/unknown、风险方向与解释一致。默认历史末收盘参考不宣称已核对当前报价；日线 volume-at-close 始终标粗略近似，不称真实持仓成本。
+
+真实 VM 另外验证：低资金流仍不入池但保留扫描样本；腾讯价格乘量估算额不能通过流动性证据；档案写入失败不发布新判断；读档失败使依赖草案失效且保留原entry/stop；冻结旧池前处理信号到期并同步草案；80根回源不被30根内存、磁盘或旧失败缓存拦住。
+
+实测边界：盘中跟踪使用当时已获得的完整日线。+3% 与 -8% 当日测试证明原候选继续进入评估和负面事实保存，不能称为未收盘K线已经形态确认。真实行情源的前复权历史无法直接对未复权现价生成参与价；计划的同价基校验必须继续有效。原通知队列与另一组订阅、持久回执去重的完整联调仍须总管验收，不以内存Set或 `pushAll` 接受入队作为实际送达证据。
+
+失败TAP使用无损gzip留存；本文件记录的原始TAP SHA-256均针对解压后的原始字节。对应压缩文件与原始哈希映射见 EVIDENCE_ARCHIVES.json。空白、断言和失败堆栈均未修改。

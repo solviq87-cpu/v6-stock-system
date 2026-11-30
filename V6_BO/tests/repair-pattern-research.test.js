@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { VERSION, catalog, repairRuleManifest, SIGNAL_TTL_MS, evaluateRepairPattern, validateRepairSignal,
-  emptyRepairState, reduceRepairSignal, expireRepairSignals } = require('../src/strategy/repair-pattern-research');
+  emptyRepairState, reduceRepairSignal, reduceRepairSignals, expireRepairSignals } = require('../src/strategy/repair-pattern-research');
 
 function sessions(count = 80) {
   const dates = [];
@@ -503,4 +503,73 @@ test('loss of plan eligibility within the same geometric stage emits exactly one
     riskFacts: [{ id: 'existing-stop', triggered: true, description: '原风险止损仍触发', knownAt: blocked.evaluatedAt + 1000 }] });
   const revised = reduceRepairSignal(next.state, { signal: stillBlocked, asOf: stillBlocked.evaluatedAt });
   assert.equal(revised.events[0].kind, 'evidence_changed');
+});
+
+test('a batch preserves ordered single-signal transitions, risk priority, withdrawal and immutable history', () => {
+  const first = evaluate(), other = evaluate(undefined, { code: '600001' });
+  const initial = reduceRepairSignals(emptyRepairState(), { signals: [first, other], asOf: first.evaluatedAt }).state;
+  const before = JSON.stringify(initial), asOf = first.evaluatedAt + 1000;
+  const blocked = evaluate(undefined, { asOf, previousSignal: first,
+    riskFacts: [{ id: 'stop', triggered: true, description: '原止损风险', knownAt: asOf }] });
+  const missing = evaluateRepairPattern({ code: other.code, rows: [], asOf, source: other.source,
+    priceBasis: other.priceBasis, previousSignal: other, availabilityIssues: ['当前报价缺失'] });
+  const incoming = evaluate(repairRows({ confirmed: false }), { code: '600002', asOf });
+  const signals = [blocked, missing, incoming], sequentialEvents = [];
+  let sequential = initial;
+  for (const signal of signals) {
+    const result = reduceRepairSignal(sequential, { signal, asOf });
+    sequential = result.state; sequentialEvents.push(...result.events);
+  }
+  const batch = reduceRepairSignals(initial, { signals, asOf });
+  assert.deepEqual(batch.state, sequential);
+  assert.deepEqual(batch.events, sequentialEvents);
+  assert.deepEqual(batch.events.map(event => event.kind), ['plan_review_blocked', 'withdrawn', 'candidate']);
+  assert.equal(batch.state.byCode[first.code].state, 'repair_confirmed');
+  assert.equal(batch.state.byCode[other.code].lifecycle, 'invalidated');
+  assert.equal(JSON.stringify(initial), before);
+  assert.ok(Object.isFrozen(batch.outcomes));
+});
+
+test('batch expiry runs once and never renews duplicate or terminal observations', () => {
+  const signals = [evaluate(), evaluate(undefined, { code: '600001' })];
+  const initial = reduceRepairSignals(emptyRepairState(), { signals, asOf: signals[0].evaluatedAt }).state;
+  const asOf = signals[0].validUntil, expired = reduceRepairSignals(initial, { signals, asOf });
+  assert.deepEqual(expired.events.map(event => event.kind), ['expired', 'expired']);
+  assert.equal(expired.state.revision, 4);
+  assert.equal(expired.outcomes.every(outcome => outcome.changed === false), true);
+  assert.equal(expired.state.byCode['600000'].validUntil, signals[0].validUntil);
+  assert.equal(reduceRepairSignals(expired.state, { signals, asOf: asOf + 1 }).changed, false);
+  const expiryOnly = reduceRepairSignals(initial, { signals: [], asOf });
+  assert.deepEqual(expiryOnly.state, expired.state);
+  assert.equal(expiryOnly.reason, 'expired');
+});
+
+test('invalid, future, duplicate-code and over-budget batches reject atomically before expiry', () => {
+  const first = evaluate(), other = evaluate(undefined, { code: '600001' });
+  const initial = reduceRepairSignal(emptyRepairState(), { signal: first, asOf: first.evaluatedAt }).state;
+  const before = JSON.stringify(initial), asOf = first.validUntil;
+  assert.throws(() => reduceRepairSignals(initial, { signals: [other, { ...first, evidenceFingerprint: '0'.repeat(64) }], asOf }), /不可变/);
+  assert.throws(() => reduceRepairSignals(initial, { signals: [first, first], asOf }), /重复/);
+  const revised = evaluate(undefined, { previousSignal: first,
+    riskFacts: [{ id: 'risk', triggered: true, description: '风险事实' }] });
+  assert.throws(() => reduceRepairSignals(initial, { signals: [first, revised], asOf }), /重复/);
+  const future = evaluate(append(repairRows(), 13.8), { code: other.code });
+  assert.throws(() => reduceRepairSignals(initial, { signals: [other, future], asOf: first.evaluatedAt }), /尚未发生/);
+  assert.throws(() => reduceRepairSignals(initial, { signals: Array(129).fill(first), asOf }), /最多128/);
+  assert.equal(JSON.stringify(initial), before);
+});
+
+test('the bounded 128-member batch keeps every code and repeated capture remains idempotent', t => {
+  const signals = Array.from({ length: 128 }, (_, i) => evaluate(undefined, {
+    code: String(600000 + i), volumeUnit: 'shares', tradeDates: dates }));
+  const asOf = signals[0].evaluatedAt, started = performance.now();
+  const applied = reduceRepairSignals(emptyRepairState(), { signals, asOf });
+  const repeated = reduceRepairSignals(applied.state, { signals, asOf: asOf + 1 });
+  t.diagnostic('128 new signals plus idempotent replay: ' + (performance.now() - started).toFixed(1) + 'ms; descriptive timing only');
+  assert.equal(Object.keys(applied.state.byCode).length, 128);
+  assert.equal(applied.events.length, 128);
+  assert.equal(applied.state.revision, 128);
+  assert.equal(repeated.changed, false);
+  assert.equal(repeated.state, applied.state);
+  assert.equal(repeated.outcomes.every(outcome => outcome.reason === 'duplicate'), true);
 });

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "repair-pattern-evaluation-v1",
-  "asOf": 1796047587730,
+  "version": "repair-pattern-evaluation-v2",
+  "asOf": 1796049079531,
   "evidence": "existing-public-archive-inventory",
   "status": "unverified",
   "effectVerified": false,

@@ -16,7 +16,7 @@
     "schemaVersion": 1,
     "version": "fayo-volume-profile-20261130-v1",
     "evidenceFamily": "price-volume",
-    "asOf": 1796047587730,
+    "asOf": 1796049079531,
     "source": "sina",
     "priceBasis": "unadjusted",
     "method": "close-allocation",
@@ -191,11 +191,11 @@
       "上方/下方分布只在原始参考价格15秒内可用时给出；跨越参考价的箱单独列出",
       "B是显式随机换手模型；未知初始成本、股本变化和数据不足不生成精确成本结论"
     ],
-    "fingerprint": "9ce41a88c5587b4d57fa7c244fd9d3ce5ca471c3ca4581282d70ac85ff1b1f4c"
+    "fingerprint": "4f34d1957d86cfda3a72e1e099c8932f04a000ed244243bf58ab05ae933f83bb"
   },
   "summary": {
     "version": "fayo-volume-profile-20261130-v1",
-    "profileFingerprint": "9ce41a88c5587b4d57fa7c244fd9d3ce5ca471c3ca4581282d70ac85ff1b1f4c",
+    "profileFingerprint": "4f34d1957d86cfda3a72e1e099c8932f04a000ed244243bf58ab05ae933f83bb",
     "evidenceFamily": "price-volume",
     "independentEvidenceCount": 1,
     "status": "approximation-only",
