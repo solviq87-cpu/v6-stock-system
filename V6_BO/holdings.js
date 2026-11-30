@@ -107,13 +107,17 @@ module.exports = function createHoldings(dep) {
     //    落盘前必须整体回写 —— 只写初始化时的 _pushState.rep 会永远存出空表（首轮实测踩中）。
     //    savePushState 只在 watch 初始化完成后被调用，此处引用后声明的 const 无 TDZ 风险。
     const now = Date.now();
-    _pushState.rep = {};
-    for (const [k, v] of pushed) { if (now - (v || 0) < PUSH_STATE_TTL) _pushState.rep[k] = v; }
-    _pushState.once = [...oncePushed];
-    if (_pushState.once.length > 500) _pushState.once = _pushState.once.slice(-500);
+    const next = {rep:{}, once:[...oncePushed].slice(-500)};
+    for (const [k, v] of pushed) { if (now - (v || 0) < PUSH_STATE_TTL) next.rep[k] = v; }
     const tmp = HOLD_PUSH_FILE + '.tmp';
-    try { fs.writeFileSync(tmp, JSON.stringify(_pushState)); fs.renameSync(tmp, HOLD_PUSH_FILE); }
-    catch (e) { console.error('[holdings] 风控去重状态落盘失败（下次重启可能重推）:', e && e.message); }
+    try {
+      require('./src/server/settings-paths').writePrivateSettings(HOLD_PUSH_FILE, JSON.stringify(next), {io:fs, temporary:tmp});
+      Object.assign(_pushState, next);
+      return true;
+    } catch {
+      console.error('[holdings] 风控去重记录保存失败，本轮提醒未发送，保留原记录后重试');
+      return false;
+    }
   };
   // 原子写：先写 .tmp 再 rename，进程被 kill 时不会留下半截 JSON
   let committedHold = JSON.stringify(HOLD);
@@ -121,12 +125,10 @@ module.exports = function createHoldings(dep) {
     const tmp = HOLD_FILE + '.tmp';
     try {
       const next = JSON.stringify(HOLD);
-      fs.writeFileSync(tmp, next, { mode: 0o600 });
-      fs.renameSync(tmp, HOLD_FILE);
+      require('./src/server/settings-paths').writePrivateSettings(HOLD_FILE, next, {io:fs, temporary:tmp});
       committedHold = next;
     } catch (error) {
       Object.assign(HOLD, JSON.parse(committedHold));
-      try { fs.unlinkSync(tmp); } catch {}
       bust();
       throw new Error('持仓保存失败，请核对存储权限与可用空间', { cause: error });
     }
@@ -1065,6 +1067,7 @@ module.exports = function createHoldings(dep) {
       const weekendSkip = t => weekend && (t === '止盈' || t === '回撤提醒' || t === '回撤止盈');
       const curOnce = new Set();
       for (const x of r.items) { if (x.muted) continue; for (const a of (x.acts || [])) if (a.once && !weekendSkip(a.type)) curOnce.add(a.type + ':' + x.code); }
+      const previousPushed = new Map(pushed), previousOnce = new Set(oncePushed);
       let _stateDirty = false;
       for (const k of [...oncePushed]) if (!curOnce.has(k)) { oncePushed.delete(k); _stateDirty = true; }
       for (const x of r.items) {
@@ -1088,7 +1091,13 @@ module.exports = function createHoldings(dep) {
         time: r.time, level: r.level,
         items: r.items.map(i => ({ code: i.code, name: i.name, level: i.level, acts: (i.acts || []).map(a => a.type) }))
       });
-      if (_stateDirty) savePushState();   // la 轮：去重标记变了就落盘（跨重启有效）
+      if (_stateDirty && !savePushState()) {
+        // No dispatch occurred. Restore the original in-memory dedupe view so
+        // a storage recovery can retry this event instead of suppressing it.
+        pushed.clear(); for (const [key, value] of previousPushed) pushed.set(key, value);
+        oncePushed.clear(); for (const key of previousOnce) oncePushed.add(key);
+        return {ok:false, reason:'holding-notice-state-save-failed', fired:0};
+      }
       if (!fired.length) return;
       // la 轮：盘外不自动打扰 —— A 股价格只在数据窗口（9:15–15:40）内变动，凌晨/深夜的
       // 「风控警报」用的是上一收盘价，零增量信息、纯属重复轰炸（用户"两天弹了将近20次"）。

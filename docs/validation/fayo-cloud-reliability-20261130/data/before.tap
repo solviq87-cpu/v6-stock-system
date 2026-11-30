@@ -1,0 +1,320 @@
+TAP version 13
+# Subtest: raw Tencent equal-time price conflicts stay observable but cannot authorize use in either order
+not ok 1 - raw Tencent equal-time price conflicts stay observable but cannot authorize use in either order
+  ---
+  duration_ms: 25.676519
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:74:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:78:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: equal-time contradictions in an execution or analysis field cannot disappear during Tencent deduplication
+not ok 2 - equal-time contradictions in an execution or analysis field cannot disappear during Tencent deduplication
+  ---
+  duration_ms: 1.322351
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:84:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    wire field 4
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:87:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the original batch consumer cannot publish a conflict that the real Tencent parser previously hid
+not ok 3 - the original batch consumer cannot publish a conflict that the real Tencent parser previously hid
+  ---
+  duration_ms: 2.204143
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:90:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:92:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a same-time clean copy cannot cancel an explicitly conflicting primary observation
+ok 4 - a same-time clean copy cannot cancel an explicitly conflicting primary observation
+  ---
+  duration_ms: 2.63394
+  type: 'test'
+  ...
+# Subtest: full-A publication preserves the raw conflict instead of renewing its quality or permissions
+not ok 5 - full-A publication preserves the raw conflict instead of renewing its quality or permissions
+  ---
+  duration_ms: 3.441391
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:102:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:107:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: the actual account price cache and authority reader reject the original parsed conflicting row
+not ok 6 - the actual account price cache and authority reader reject the original parsed conflicting row
+  ---
+  duration_ms: 4.98031
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:111:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:114:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a third identical duplicate cannot erase conflict and a strictly newer clean tick can supersede it
+not ok 7 - a third identical duplicate cannot erase conflict and a strictly newer clean tick can supersede it
+  ---
+  duration_ms: 1.80341
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:116:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:119:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: identical raw duplicates preserve one exact tick and original account eligibility
+ok 8 - identical raw duplicates preserve one exact tick and original account eligibility
+  ---
+  duration_ms: 2.775834
+  type: 'test'
+  ...
+# Subtest: quoteSourceConflict is retained by the shared observation and pool-copy consumers
+not ok 9 - quoteSourceConflict is retained by the shared observation and pool-copy consumers
+  ---
+  duration_ms: 0.565454
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:131:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:134:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: quoteSourceConflict cannot enter either original account cache or stock-list fallback
+not ok 10 - quoteSourceConflict cannot enter either original account cache or stock-list fallback
+  ---
+  duration_ms: 1.743688
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:139:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:141:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: original holdings risk consumer retains valuation while suppressing conflict-based notification
+not ok 11 - original holdings risk consumer retains valuation while suppressing conflict-based notification
+  ---
+  duration_ms: 24.990797
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:143:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:154:36)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: blank and malformed optional Tencent numbers remain unknown while genuine zero remains zero
+not ok 12 - blank and malformed optional Tencent numbers remain unknown while genuine zero remains zero
+  ---
+  duration_ms: 1.313552
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:157:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    preClose
+    
+    0 !== null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:160:115)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: Tencent response market identity must match the requested security
+not ok 13 - Tencent response market identity must match the requested security
+  ---
+  duration_ms: 1.149033
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:165:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Shanghai index identity cannot become Shenzhen equity
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:167:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a correct Tencent envelope cannot conceal a different or missing payload security identity
+not ok 14 - a correct Tencent envelope cannot conceal a different or missing payload security identity
+  ---
+  duration_ms: 1.160856
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:172:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    payload code "600519"
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:176:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: existing Eastmoney quote, history, auction, board and funds routes preserve Beijing 92 identity
+not ok 15 - existing Eastmoney quote, history, auction, board and funds routes preserve Beijing 92 identity
+  ---
+  duration_ms: 2.152883
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:180:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    _fetchStockBoardsCore 920001
+    + actual - expected
+    
+    + '1.920001'
+    - '0.920001'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '0.920001'
+  actual: '1.920001'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-quote-consumption-integrity.test.js:186:14)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 2
+# fail 13
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 224.276355

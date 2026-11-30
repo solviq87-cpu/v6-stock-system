@@ -1,0 +1,10 @@
+[
+  {
+    "name": "static-check",
+    "exitCode": 0
+  },
+  {
+    "name": "workflow-lint",
+    "exitCode": 0
+  }
+]

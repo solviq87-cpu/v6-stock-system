@@ -965,9 +965,11 @@ function atomicWrite(file, text, onFailure) {
 //    用户在面板上看到的是新值、接口回的是 ok:true，等哪天进程一重启，改动凭空消失。
 //    现在每次失败都留一条能看懂的日志并计次，至少让这件事有迹可循。
 const _diskFailN = {};
-function _diskFail(tag) {
+function _diskFail(tag, publicationPreserved = false) {
   _diskFailN[tag] = (_diskFailN[tag] || 0) + 1;
-  console.error('[落盘失败] ' + tag + '（第 ' + _diskFailN[tag] + ' 次）：内存已改、磁盘未变 —— 重启后这部分改动会丢失');
+  console.error('[落盘失败] ' + tag + '（第 ' + _diskFailN[tag] + ' 次）：' + (publicationPreserved
+    ? '保存未确认，未推进全A数据发布；请核验私有存储与备份'
+    : '内存已改、磁盘未变 —— 重启后这部分改动会丢失'));
   return false;
 }
 
@@ -3906,17 +3908,28 @@ function loadAuctionSnapshot() {
 const STOCKS_SNAP_FILE = path.join(__dirname, 'stocks_snapshot.json');
 const ZTPOOL_SNAP_FILE = path.join(__dirname, 'ztPool_snapshot.json');
 const SECTORS_FILE = path.join(__dirname, 'sectors.json');
+let _stocksSnapshotRuntime = null;
 // 全市场快照写入唯一入口：⛔ 所有给 S.stocks 赋值的地方都必须走这里，
 //    否则基准时刻不更新 → 上面的标注全部失真（与 basisOf 同款"唯一构造"约束）。
 function setAllStocks(rows) {
-  if (!Array.isArray(rows) || rows.length < 100) return false;
-  S.stocks = rows;
-  S.stocksAt = Date.now();
-  ingestPx(rows);
-  // ⛔ fw 轮：落盘全A快照（含拉取时刻），供冷启动恢复，避免出网抖动时线上恒显 0
-  try { atomicWrite(STOCKS_SNAP_FILE, JSON.stringify({ at: S.stocksAt, rows })); }
-  catch (e) { _diskFail('stocks_snapshot.json'); }
-  return true;
+  return marketSnapshotRuntime().save(rows);
+}
+function marketSnapshotRuntime() {
+  return _stocksSnapshotRuntime || (_stocksSnapshotRuntime = require('./src/server/market-snapshot-runtime').createMarketSnapshotRuntime({
+    file: STOCKS_SNAP_FILE, fetchRows: () => em.fetchAllStocks(), now: () => Date.now(),
+    onWriteFailure: () => _diskFail('stocks_snapshot.json', true),
+    publish: (rows, at, version) => {
+      // Stage the synchronous price-cache update so a consumer exception cannot
+      // leave a partially published universe carrying a misleading version.
+      const previousPx = S.lastPx;
+      if (previousPx instanceof Map) S.lastPx = new Map(previousPx);
+      try { ingestPx(rows); } catch (error) { S.lastPx = previousPx; throw error; }
+      S.stocks = rows; S.stocksAt = at; S.stocksVersion = version;
+    }
+  }));
+}
+function refreshAllStocks() {
+  return marketSnapshotRuntime().refresh();
 }
 
 // 涨跌幅符号：正数补 +，负数自带 -。面板与推送文案统一用它，避免各处手写不一致。
@@ -4908,9 +4921,9 @@ async function rebuildPool({follow = false} = {}) {
   return trace.async('task.pool',async root=>{
   const factors=trace.batch('factor.evaluate'),strategies=trace.batch('strategy.evaluate');
   try {
-  if (!S.stocks.length) { setAllStocks(await trace.async('market.universe',async span=>{
-    const rows=await em.fetchAllStocks();if(!Array.isArray(rows)||!rows.length)span.mark('unknown','SOURCE_UNAVAILABLE');return rows;
-  })); }
+  if (!S.stocks.length) { await trace.async('market.universe',async span=>{
+    const rows=await refreshAllStocks();if(!Array.isArray(rows)||!rows.length)span.mark('unknown','SOURCE_UNAVAILABLE');return rows;
+  }); }
   const all = S.stocks.filter(s =>
     !A.isJunkName(s.name) && !s.name.includes('N') && !s.name.includes('C ') &&
     (!s.listedDate || listedDaysAgo(s.listedDate) == null || listedDaysAgo(s.listedDate) >= 30) && s.price > 0 && // 上市满30日；备用源无上市日期时放行
@@ -5809,9 +5822,9 @@ async function captureAuction(force) {
       //    被限流时连拉只会把 IP 封得更死，见 EM_BACKOFF）。
       for (let _i = 0; _i < 2; _i++) {
         try {
-          const fresh = await em.fetchAllStocks();
-          if (fresh && fresh.length > 100) {
-            snaps = fresh; setAllStocks(fresh);
+          const fresh = await refreshAllStocks();
+          if (fresh && fresh.length >= 100) {
+            snaps = fresh;
             EM_BACKOFF.fail = 0; EM_BACKOFF.until = 0;
             const _v = fresh.filter(s => s.price > 0 && s.preClose > 0).length;
             if (_v >= 500 || _i === 1) break;
@@ -5819,6 +5832,10 @@ async function captureAuction(force) {
             await new Promise(r => setTimeout(r, 3000));
           } else break;
         } catch (e) {
+          if (String(e?.message||'').startsWith('MARKET_SNAPSHOT_') || e?.message === 'MARKET_CONSUMER_PUBLICATION_FAILED') {
+            console.error('[竞价] 全A保存或发布未完成，保留原竞价结果');
+            return;
+          }
           EM_BACKOFF.fail++;
           EM_BACKOFF.until = Date.now() + Math.min(EM_BACKOFF.fail * 30000, 120000);
           console.log('[竞价] 全量拉取失败(' + (e && e.message) + ')，退避 ' + Math.round(Math.min(EM_BACKOFF.fail * 30, 120)) + 's');
@@ -12527,6 +12544,7 @@ function systemReadinessFor(now=Date.now()){
   return require('./src/core/system-readiness').buildSystemReadiness({
     now,version:APP_VER,replica:isReplica(),session:marketDisplaySession(now),
     quoteRows:S.stocks,taskRows:taskState(),notificationConfigured,
+    marketPersistence:_stocksSnapshotRuntime?.status()||null,
     risk:readStatus(_riskWorkbenchRuntime),plans:readStatus(decisionEvidenceRuntime),
     background:readStatus(_decisionBackground),feedback:readStatus(_decisionFeedbackRuntime),
     model:readStatus(_approvedFactorCache),
@@ -15223,17 +15241,19 @@ function decisionFinancialReader(){
 function decisionBackground(){
   return _decisionBackground||(_decisionBackground=require('./src/server/decision-center-background').createDecisionCenterBackground({
     enabled:decisionCenterEnabled,isPrimary:()=>!isReplica()&&researchPrimary(),session:marketDisplaySession,
+    getAuthorityVersion:require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion,
     candidates:()=>[...(S.candidatePool||[]),...(S.trendPool||[])],
     historyCandidates:({day,now,cursor})=>require('./src/server/research-workspace-job').runWorkspaceJob({
       action:'intelligence-history-pending',root:shortlineResearchDir(),historyRoot:centerHistoryDir(),day,now,cursor,replica:isReplica()}),
-    collectHistory:({code,day})=>require('./src/server/research-workspace-job').runWorkspaceJob({
+    collectHistory:({code,day},{authorize})=>require('./src/server/research-workspace-job').runWorkspaceJob({
       action:'intelligence-history-collect',root:shortlineResearchDir(),historyRoot:centerHistoryDir(),code,day,replica:isReplica()},
-      {authorize:()=>!isReplica()&&researchPrimary()&&decisionCenterEnabled()}),
-    collectFinancials:async({code})=>{
+      {authorize:()=>authorize()&&!isReplica()&&researchPrimary()&&decisionCenterEnabled()}),
+    collectFinancials:async({code},{authorize})=>{
+      if(!authorize())throw Error('后台采集权限已失效');
       const result=await require('./src/server/stock-observation-job').runStockObservationJob({symbol:code,provider:'auto',historyDays:120,
         includeContext:false,includeFinancials:true,trigger:'decision-center-financial-refresh'},
         {...stockObservationOptions(),jobGroup:'automatic'});
-      decisionFinancialReader().invalidate(code);return result;
+      if(authorize())decisionFinancialReader().invalidate(code);return result;
     }
   }));
 }
@@ -19314,9 +19334,10 @@ function loadSnapshotsOnBoot() {
     if (!S.stocks.length) {
       const s = JSON.parse(fs.readFileSync(STOCKS_SNAP_FILE, 'utf8'));
       if (s && Array.isArray(s.rows) && s.rows.length >= 100) {
+        const version = marketSnapshotRuntime().observeRecovery(s);
         // Match setAllStocks' boundary; recovery preserves source times and never ingests live prices.
         const at = Number(s.at);
-        S.stocks = s.rows; S.stocksAt = Number.isFinite(at) && at > 0 ? at : 0;
+        S.stocks = s.rows; S.stocksAt = Number.isFinite(at) && at > 0 ? at : 0; S.stocksVersion = version;
         console.log('[boot] 从快照恢复全A ' + S.stocks.length + ' 只（可能滞后，待实时刷新覆盖）');
       }
     }
@@ -19408,8 +19429,8 @@ async function init() {
   for (let i = 1; i <= 40 && isTradingTime(); i++) {
     try {
       console.log(`[init] 第${i}次尝试：拉取全A列表...`);
-      const fresh = await em.fetchAllStocks();
-      if (fresh && fresh.length > 100) { setAllStocks(fresh); break; }   // ⛔ fw 轮：仅当本次 fetch 真有数据才 break（快照已恢复，不能因 S.stocks 非空就跳过实时拉取）
+      const fresh = await refreshAllStocks();
+      if (fresh && fresh.length >= 100) break;   // 只有本次采集、保存和发布均成功才结束启动重试。
       throw new Error('empty list');
     } catch (e) {
       console.error(`[init] 失败(${e.message})，2分钟后重试`);
@@ -19481,7 +19502,7 @@ async function init() {
     else if (m === 15 * 60) await pushDigest('close');
   }), 60 * 1000);
   // 每页 100 只、供应商至少间隔 1s。全 A 一轮需近一分钟，留出一轮间隔供其他任务和失败恢复。
-  setInterval(guard('allStocks', async () => { if (isTradingTime()) { try { setAllStocks(await em.fetchAllStocks()); } catch {} } }), 90 * 1000);
+  setInterval(guard('allStocks', async () => { if (isTradingTime()) await refreshAllStocks(); }), 90 * 1000);
   // ⛔ if 轮：A股四大指数 15s 实时 —— 市场情绪卡的秒级分量（全A快照 2 分钟一轮是数据源限制，
   //    指数不是；两路各标各的数据时刻，挂在情绪卡上让「实时到什么程度」可见）。
   // The independent exchange-session clock starts the index collector on listen.

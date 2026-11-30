@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "auditType": "offline-registry-only",
+  "verifiedLiveFeeds": null,
+  "note": "Registry presence is not provider connectivity, authorization, or realtime certification.",
+  "registered": 14,
+  "byAccess": {
+    "enabled-private-research": 1,
+    "permission-pending": 7,
+    "credentials-required": 2,
+    "credentials-and-plan-required": 3,
+    "provider-dependent": 1
+  },
+  "errors": []
+}

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "scope": "offline-synthetic-shared-universe-acquisition",
+  "baseline": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "arch": "x64",
+    "kernel": "6.18.57",
+    "logicalCpus": 9
+  },
+  "productionPerformanceCertified": false,
+  "notes": [
+    "20ms fixture transport, identical rows and six overlapping server entry patterns",
+    "Changed case includes file fsync, directory fsync and staged/published readback; baseline uses original atomicWrite",
+    "Both cases execute the actual server publisher and original ingestPx; the 15-second gate rejects every stale sample",
+    "CPU excludes process startup; peak RSS covers each fresh process including its warmup; timings are this host only"
+  ],
+  "cases": [
+    {
+      "mode": "baseline",
+      "fixture": {
+        "rows": 5000,
+        "rounds": 12,
+        "concurrentCallers": 6,
+        "providerDelayMs": 20,
+        "now": 1796004000000
+      },
+      "inputSha256": "2f41fbb439bfe181d6890b32737e21e7dba7e25da7e5de7d387561ebd7d6244e",
+      "payloadBytes": 901449,
+      "requests": 72,
+      "parses": 72,
+      "writes": 72,
+      "publications": 72,
+      "elapsedMs": 1944.928385,
+      "p50WaveMs": 160.76623300000006,
+      "p95WaveMs": 205.30563899999993,
+      "cpuUserMs": 1602.086,
+      "cpuSystemMs": 263.146,
+      "processPeakRssKiB": 232740,
+      "quality": {
+        "rowsPreserved": true,
+        "originalTimePreserved": true,
+        "permissionsPreserved": true,
+        "persistedRowsIdentical": true,
+        "staleExecutionCacheEmpty": true
+      }
+    },
+    {
+      "mode": "changed",
+      "fixture": {
+        "rows": 5000,
+        "rounds": 12,
+        "concurrentCallers": 6,
+        "providerDelayMs": 20,
+        "now": 1796004000000
+      },
+      "inputSha256": "2f41fbb439bfe181d6890b32737e21e7dba7e25da7e5de7d387561ebd7d6244e",
+      "payloadBytes": 901449,
+      "requests": 12,
+      "parses": 12,
+      "writes": 12,
+      "publications": 12,
+      "elapsedMs": 554.005375,
+      "p50WaveMs": 46.11098400000003,
+      "p95WaveMs": 54.32177100000001,
+      "cpuUserMs": 349.739,
+      "cpuSystemMs": 29.936,
+      "processPeakRssKiB": 103340,
+      "quality": {
+        "rowsPreserved": true,
+        "originalTimePreserved": true,
+        "permissionsPreserved": true,
+        "persistedRowsIdentical": true,
+        "staleExecutionCacheEmpty": true
+      }
+    }
+  ]
+}

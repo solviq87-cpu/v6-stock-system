@@ -1,0 +1,84 @@
+✖ research save rejects a truncated stage before publishing or advancing the original history (13.313201ms)
+✖ a directory sync failure cannot turn into a successful duplicate acknowledgement until sync recovers (13.152276ms)
+✖ published event readback failure reports failure and the same request resumes without another event (6.140637ms)
+✖ cleanup failure does not misreport an already verified immutable research save (5.774068ms)
+✔ an interrupted save remains subject to live authorization before its duplicate can be confirmed (8.693356ms)
+✔ original preferences consumer receives no success on failed save, retains prior value, and can retry (29.308371ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 2
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 233.664428
+
+✖ failing tests:
+
+test at V6_BO/tests/research-workspace-durability.test.js:25:1
+✖ research save rejects a truncated stage before publishing or advancing the original history (13.313201ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/research-workspace-durability.test.js:32:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /研究.*(读回|保存|完整性)/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/research-workspace-durability.test.js:38:1
+✖ a directory sync failure cannot turn into a successful duplicate acknowledgement until sync recovers (13.152276ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/research-workspace-durability.test.js:49:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /sync fault/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/research-workspace-durability.test.js:59:1
+✖ published event readback failure reports failure and the same request resumes without another event (6.140637ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/research-workspace-durability.test.js:75:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /readback fault/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/research-workspace-durability.test.js:83:1
+✖ cleanup failure does not misreport an already verified immutable research save (5.774068ms)
+  Error: isolated cleanup fault
+      at Object.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/research-workspace-durability.test.js:88:80)
+      at Object.apply (node:internal/test_runner/mock/mock:805:20)
+      at /workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/src/core/research-workspace-store.js:86:54
+      at withAccountLock (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/src/core/account-process-lock.js:25:10)
+      at Object.appendEvent (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/src/core/research-workspace-store.js:65:9)
+      at append (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/research-workspace-durability.test.js:19:16)
+      at TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/research-workspace-durability.test.js:91:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    code: 'EACCES'
+  }

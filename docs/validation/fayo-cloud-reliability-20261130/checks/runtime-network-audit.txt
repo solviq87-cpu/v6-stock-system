@@ -1,0 +1,1 @@
+PASS: checked 1674 tracked runtime files; no configured hosted-model/third-party telemetry indicators or external page resources found. Static scan only; not proof of all runtime network behavior.

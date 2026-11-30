@@ -1,0 +1,12 @@
+{
+  "exitCode": 1,
+  "durationSeconds": 403.113,
+  "sourceUnchanged": true,
+  "changedPaths": [],
+  "frozenFiles": 3477,
+  "fingerprint": "82454fff8c97d8a463a5a9e4ecf9df7a68301fad6e3689dbbd1c1e8e9fec3c8e",
+  "excludedStandaloneVerification": [
+    "V6_BO/scripts/check-cloud-detached-background.js",
+    "V6_BO/tests/helpers/cloud-center-history-fixture.cjs"
+  ]
+}
