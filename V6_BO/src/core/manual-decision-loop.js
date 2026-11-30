@@ -750,7 +750,7 @@ function execute(root, input, options = {}) {
   } catch (error) {
     if (error.code === 'WORKSPACE_AUTHORIZATION') throw error;
     // 原内核锁仍由原写者持有；并发请求返回可识别的冲突，不能冒充保存成功。
-    if (error.code === 'ACCOUNT_BUSY')
+    if (error.lockCode === 'ACCOUNT_BUSY')
       fail('另一端正在保存，请重新读取后再操作', 'LOOP_CONFLICT');
     const current = S.readEvents(root),
       prior = current.find((e) => e.requestId === input.requestId);

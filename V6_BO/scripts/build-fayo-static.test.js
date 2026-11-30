@@ -91,6 +91,11 @@ test('embedded credential literals and private catalog fields are rejected witho
   await assert.rejects(buildFayoStatic(f),error=>/embedded credential/.test(error.message)&&!error.message.includes('synthetic-credential'));
   assert.equal(fs.readFileSync(f.outputFile,'utf8'),'previous-artifact');
   fs.writeFileSync(path.join(f.frontendDir,'app.js'),"globalThis.identity='绯曜 FAYO';");
+  fs.appendFileSync(path.join(f.frontendDir,'app.js'),"\n/* api_key='synthetic-discarded-js-credential' */\n");
+  await assert.rejects(buildFayoStatic(f),error=>/embedded credential/.test(error.message)&&
+    !error.message.includes('synthetic-discarded-js-credential'));
+  assert.equal(fs.readFileSync(f.outputFile,'utf8'),'previous-artifact','discarded JS comments cannot hide credentials');
+  fs.writeFileSync(path.join(f.frontendDir,'app.js'),"globalThis.identity='绯曜 FAYO';");
   const stylesheet=path.join(f.frontendDir,'fayo.css'),originalStyles=fs.readFileSync(stylesheet,'utf8');
   fs.writeFileSync(stylesheet,originalStyles+"/* api_key='synthetic-css-credential-must-not-publish' */");
   await assert.rejects(buildFayoStatic(f),error=>/embedded credential/.test(error.message)&&!error.message.includes('synthetic-css-credential'));
