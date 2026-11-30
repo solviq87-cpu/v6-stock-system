@@ -51,7 +51,8 @@ function validateSensitiveContent(text){
   if(/(?:api\.openai\.com|\bopenai[_-]api[_-]key\b)/i.test(text))throw Error('OpenAI runtime API access is forbidden');
 }
 function validateArtifact(html){
-  if(Buffer.byteLength(html)>MAX_BYTES||!/^\s*<!doctype html\s*>/i.test(html)||!html.includes('绯曜')||!html.includes('FAYO')||!html.includes('fayo-artifact-scope'))throw Error('FAYO artifact identity is invalid');
+  if(Buffer.byteLength(html)>MAX_BYTES)throw Error('FAYO artifact identity is invalid: exceeds '+MAX_BYTES+' byte limit ('+Buffer.byteLength(html)+' bytes)');
+  if(!/^\s*<!doctype html\s*>/i.test(html)||!html.includes('绯曜')||!html.includes('FAYO')||!html.includes('fayo-artifact-scope'))throw Error('FAYO artifact identity is invalid');
   // Validate markup, rather than rejecting functional source/download links
   // appearing as strings inside the bundle.
   const markup=html.replace(/<!--[^]*?-->/g,'').replace(/<(script|style)\b[^>]*>[^]*?<\/\1\s*>/gi,'');
@@ -93,15 +94,16 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
   const build=await esbuild.build({
     entryPoints:[path.join(sourceRoot,'app.js')],absWorkingDir:sourceRoot,
     bundle:true,write:false,metafile:true,format:'iife',platform:'browser',target:'es2020',
-    // Only compact whitespace/comments in the standalone artifact. Keep identifiers,
-    // expressions and native sources intact for review and credential validation.
-    charset:'utf8',sourcemap:false,legalComments:'none',minifyWhitespace:true,minifyIdentifiers:false,minifySyntax:false,logLevel:'silent',
+    // 只压缩发布副本；保留变量名及原源码哈希，语法等价压缩复用原固定版本编译器。
+    charset:'utf8',sourcemap:false,legalComments:'none',minifyWhitespace:true,minifyIdentifiers:false,minifySyntax:true,logLevel:'silent',
     plugins:[{name:'fayo-standalone-source',setup(builder){
       builder.onLoad({filter:/\.m?js$/},args=>{
         const real=fs.realpathSync(args.path);
         if(!inside(sourceRoot,real))throw Error('FAYO static entry may import only the independent frontend');
         let contents=regular(real);
         snapshots.set(path.relative(sourceRoot,real).split(path.sep).join('/'),hash(contents));
+        // 先审原始源码，防止注释或无效分支被压缩后掩盖凭据。
+        validateSensitiveContent(contents);
         contents=contents.replace(/(['"])\/nova\/mark\.svg\1/g,()=>safeJSON(icon));
         // Shadow-tree styles and the CSV download are loaded by JS on a running V6 server.
         // The single-file review artifact carries those same public bytes and source hashes.

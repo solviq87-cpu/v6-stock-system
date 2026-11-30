@@ -104,6 +104,16 @@ test('two independent child processes cannot both commit the same expected revis
  assert.ok(results.some(r=>r.exit!==0 && /REVISION_CONFLICT|账户正在处理其他请求/.test(r.err)),JSON.stringify(results));
  assert.equal(f.store.read().revision,2);
 });
+test('a held common guard preserves the existing CAS error contract and unchanged retry',t=>{
+ const f=fixture(t);seed(f);
+ const input={expectedRevision:1,requestId:'held_guard_0001',record:ledger(account(1,90000))};
+ const fd=require('../src/core/account-process-lock').acquireAccountGuard(path.join(f.root,'records'));
+ try{assert.throws(()=>f.store.upsert(input),error=>error.lockCode==='ACCOUNT_BUSY'&&
+   !error.code&&error.message==='账户正在处理其他请求');}
+ finally{fs.closeSync(fd);}
+ assert.equal(f.store.read().revision,1);
+ f.store.upsert(input);assert.equal(f.store.read().revision,2);
+});
 test('structured market/news cache remains unchanged without altering the account',t=>{
  const f=fixture(t);seed(f);
  const payload={v:1,encoding:'json',data:{title:'公开新闻',items:[{id:'a',seenAt:null}]}};

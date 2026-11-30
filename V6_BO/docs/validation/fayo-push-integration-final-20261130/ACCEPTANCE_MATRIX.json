@@ -11,7 +11,7 @@
     {
       "id": "01",
       "name": "三类推送范围及审核标准",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -35,24 +35,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "02",
       "name": "四级优先级",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "validated-component",
@@ -79,24 +83,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "03",
       "name": "高质量个股机会准入",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -121,24 +129,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "04",
       "name": "重大市场事件",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -162,24 +174,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "05",
       "name": "板块重要变化",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -203,24 +219,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "06",
       "name": "持仓重大风险",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -246,24 +266,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "07",
       "name": "原判断失效提醒",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -291,24 +315,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "08",
       "name": "低价值信息拦截",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -337,24 +365,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "09",
       "name": "不真实信息拦截",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -383,24 +415,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "10",
       "name": "过期行情拦截",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -432,24 +468,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "11",
       "name": "数据冲突拦截",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -478,24 +518,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "12",
       "name": "重复消息去重",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "validated-component",
@@ -526,24 +570,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "13",
       "name": "多策略候选合并",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -569,24 +617,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "14",
       "name": "免打扰及频率控制",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "validated-component",
@@ -618,24 +670,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "15",
       "name": "定时推送",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -661,24 +717,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "16",
       "name": "盘中事件推送",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -705,24 +765,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "17",
       "name": "非交易日推送",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -748,24 +812,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "18",
       "name": "个性化设置",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -797,24 +865,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "19",
       "name": "公共与私密通道隔离",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "validated-component",
@@ -845,24 +917,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "20",
       "name": "飞书链接及密钥保存",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -887,24 +963,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "21",
       "name": "飞书真实网关连接",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -928,24 +1008,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "22",
       "name": "用户手机实际接收消息",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "pending",
@@ -969,24 +1053,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "23",
       "name": "验证码发送及输入验证",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "validated-component",
@@ -1010,24 +1098,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "24",
       "name": "密码修改及找回",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -1051,24 +1143,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "25",
       "name": "设备授权",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "passed-scoped-engineering",
@@ -1096,24 +1192,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "26",
       "name": "双端设置同步",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "passed-scoped-engineering",
@@ -1151,24 +1251,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "27",
       "name": "网络中断及恢复",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -1195,24 +1299,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "28",
       "name": "发送失败及未知结果处理",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "validated-component",
@@ -1246,24 +1354,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "29",
       "name": "后台重启恢复",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -1292,24 +1404,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "30",
       "name": "容器回收及持久化恢复",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "validated-component",
@@ -1335,24 +1451,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "31",
       "name": "正常升级后配置保留",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -1380,24 +1500,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "32",
       "name": "唯一推送主实例检查",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -1421,24 +1545,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "33",
       "name": "历史推送效果统计",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -1463,24 +1591,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "34",
       "name": "敏感信息保护",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "validated-component",
@@ -1517,24 +1649,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "35",
       "name": "双端完整 UI 及业务联动",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "partial",
@@ -1575,24 +1711,28 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     },
     {
       "id": "36",
       "name": "全量回归测试",
-      "owner": "总管",
+      "owner": "总管（代码集成与工程验收）",
       "status": "partial",
       "inheritedEngineering": {
         "status": "passed-scoped-followup-full-ci-pending",
@@ -1631,19 +1771,24 @@
       },
       "cloudDeployment": {
         "status": "waiting",
-        "detail": "未部署；需真实 Node 管理入口与有效管理会话。"
+        "detail": "按用户最新分工交原部署软件接手；总管不连接正式后台、不启动重复实例。",
+        "owner": "原部署软件"
       },
       "realChannelSend": {
-        "status": "not-sent"
+        "status": "not-sent",
+        "owner": "原部署软件"
       },
       "userReceipt": {
-        "status": "unverified"
+        "status": "unverified",
+        "owner": "原部署软件"
       },
       "productionPersistenceRecovery": {
         "status": "waiting",
-        "detail": "正式卷、停启、升级及回收验证尚未发生。"
+        "detail": "正式停启、升级、持久卷与容器回收恢复由原部署软件实测，不作为代码集成阻塞。",
+        "owner": "原部署软件"
       },
       "complete": false
     }
-  ]
+  ],
+  "scope": "总管负责代码成果集成、冲突处理、功能复核及工程回归；正式部署与真实环境验证由原部署软件负责。"
 }
