@@ -58,6 +58,7 @@ function setupFixture({ persisted = true, access = null, env = { RENDER: 'true',
   const context = {
     accessSecret: access, PWD_MAXLEN: 200, ACCESS_FILE: 'fixture-access.json', _runtimeMK: '', writes: 0,
     crypto: require('node:crypto'), hashPwd: () => 'synthetic-password-hash',
+    preparePrincipalIdentity:require('../src/server/assistant-principal-identity').preparePrincipalIdentity,
     hasDev: () => !!context.accessSecret?.hash, hasView: () => !!context.accessSecret?.view,
     isLocalReq: () => true, roleOf: () => 'edit', issueToken: () => 'synthetic-session-token',
     confirmAccountSetting: () => true, invalidateSensitiveOtp() {},
@@ -99,6 +100,9 @@ test('actual setup route blocks anonymous public account takeover before memory 
   assert.equal(denied.headers['referrer-policy'], 'no-referrer');
   const authorized = await serveSetup(fixture, { password: 'fixture-password' }, { 'x-v6-setup-token': setupSecret });
   assert.equal(authorized.body.ok, true); assert.equal(fixture.writes, 1);
+  assert.equal(fixture.accessSecret.identity.establishedBy,'initial-setup');
+  assert.match(fixture.accessSecret.identity.principalId,/^principal-/);
+  assert.ok(!JSON.stringify(authorized.body).includes(fixture.accessSecret.identity.principalId));
   const again = await serveSetup(fixture, { password: 'fixture-password' });
   assert.equal(again.body.ok, false, 'bootstrap cannot reset an existing account');
   assert.equal(fixture.writes, 1);

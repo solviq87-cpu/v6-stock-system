@@ -1,0 +1,27 @@
+[
+  {
+    "file": "_test_param_boundary.js",
+    "exitCode": 1,
+    "seconds": 0.438,
+    "sha256": "3b49f0e4adb424d19c7f9d1c0e9c2245371d1ac3b716e54b4b2f85d2726a29cb",
+    "logSha256": "de68c7ed67d270d31ac5fd62bcc4f45acebb3eeeb9e5cf611c2b2adbea14b0a2",
+    "failLines": [
+      "❌ POST 分支里做了长度判定",
+      "❌ 超限后回 413",
+      "❌ 超限后不再调用 handle（本次请求不执行任何操作）",
+      "❌ 超限留了日志（否则事后无法解释为什么那个请求没生效）",
+      "51 通过 / 4 失败"
+    ]
+  },
+  {
+    "file": "_test_rollback.js",
+    "exitCode": 1,
+    "seconds": 1.476,
+    "sha256": "06c0bc16ec7a6f43544de846b1236a19d8564ce54c11f353da10654de96b4a86",
+    "logSha256": "2b0ad6513a67786d74351c99f5273e8f9232437fadcf2739bb2d23a19ebe4406",
+    "failLines": [
+      "❌ 异常原因被带到回调里  → 送达结果未知：发送请求异常",
+      "ReferenceError: _newsBeforeSend is not defined"
+    ]
+  }
+]

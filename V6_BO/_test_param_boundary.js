@@ -19,6 +19,8 @@
 // 所以本测试尽量做交叉校验（拿常量去比对文案 / 把判据切进沙箱真跑），而不只是钉死源码字符串。
 const fs = require('fs');
 const path = require('path');
+const { EventEmitter } = require('events');
+const { createRequire } = require('module');
 const ROOT = __dirname;
 const SV = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
 // ⛔ 一律在剥掉注释的版本上判"活代码"：本项目注释里会逐字引用旧写法来解释历史 bug（已踩 12 次）
@@ -55,17 +57,102 @@ group('[1] 请求体体积：必须有上限，超限必须回 413 且不进业�
   ok('上限容得下 server.js 全文（发布包里最大的一份可编辑源码）', mb > svBytes * 2,
     `${mb} vs ${svBytes}`);
 
-  // ⛔ 只认 POST 那一支：createServer 回调里 GET 那一支同样会经过 'end'
-  const post = block("if (req.method === 'POST') {");
-  ok('POST 分支里做了长度判定', /body\.length\s*>\s*BODY_LIMIT/.test(post));
-  ok('超限后回 413', /writeHead\(413/.test(post));
-  ok('超限后不再调用 handle（本次请求不执行任何操作）',
-    /if\s*\(_bodyOver\)\s*\{[\s\S]{0,400}return;?\s*\}/.test(post));
-  ok('超限留了日志（否则事后无法解释为什么那个请求没生效）', /\[http\][^\n]{0,40}超限/.test(post));
+  // 请求入口已抽到 bootstrap；运行原模块的 HTTP listener，仅替换网络监听，
+  // 不复制限流实现。用 Buffer 流检查实际字节边界，而不是旧 body.length 锚点。
+  const bootstrapPath = path.join(ROOT, 'src/server/bootstrap.js');
+  const bootstrapSource = fs.readFileSync(bootstrapPath, 'utf8');
+  const nativeRequire = createRequire(bootstrapPath);
+  const moduleUnderTest = { exports: {} };
+  let listener;
+  new Function('require', 'module', 'exports', bootstrapSource)(
+    id => id === 'http' ? {
+      createServer(fn) { listener = fn; return { listen() {} }; }
+    } : nativeRequire(id), moduleUnderTest, moduleUnderTest.exports);
+  const probe = (limit = 32, headers = {}) => {
+    const calls = [];
+    moduleUnderTest.exports.createDashboardServer({
+      handle(req, res, u, body) { calls.push({ body }); res.writeHead(200); res.end('ok'); },
+      sameOriginOk: () => true, bodyLimit: limit, port: 0, host: '127.0.0.1'
+    });
+    const req = Object.assign(new EventEmitter(), {
+      method: 'POST', url: '/api/probe?secret=URL_PRIVATE_CANARY',
+      headers: { authorization: 'Bearer HEADER_PRIVATE_CANARY', ...headers }
+    });
+    const res = {
+      headers: {}, headersSent: false, writableEnded: false, destroyed: false, endCount: 0,
+      setHeader(key, value) { this.headers[key.toLowerCase()] = value; },
+      writeHead(status, values = {}) {
+        this.statusCode = status; this.headersSent = true;
+        Object.entries(values).forEach(([key, value]) => this.setHeader(key, value));
+      },
+      end(value) { this.body = String(value || ''); this.writableEnded = true; this.endCount++; }
+    };
+    listener(req, res);
+    return { req, res, calls };
+  };
+  ok('真实入口把 BODY_LIMIT 交给 bootstrap',
+    /require\('\.\/src\/server\/bootstrap'\)/.test(CODE_K) &&
+    /createDashboardServer\(\{[\s\S]*?bodyLimit:\s*BODY_LIMIT\b/.test(CODE_K));
+  const exact = probe(mb);
+  exact.req.emit('data', Buffer.alloc(mb, 'a'));
+  ok('恰好上限也须等完整正文后再进业务', exact.calls.length === 0);
+  exact.req.emit('end');
+  ok('当前真实上限的完整正文可以进入业务一次',
+    exact.res.statusCode === 200 && exact.calls.length === 1 &&
+    Buffer.byteLength(exact.calls[0].body) === mb);
+  const over = probe(mb);
+  const privateOversizeBody = Buffer.alloc(mb + 1, 'a');
+  privateOversizeBody.write('BODY_PRIVATE_CANARY');
+  over.req.emit('data', privateOversizeBody);
+  ok('实际字节数超过上限 1 字节立即回 413（不等 end）',
+    over.res.statusCode === 413 && over.res.writableEnded === true);
+  over.req.emit('data', Buffer.from('BODY_PRIVATE_CANARY'));
+  over.req.emit('end');
+  ok('超限后不再调用 handle 且只回应一次（本次请求不执行任何操作）',
+    over.calls.length === 0 && over.res.endCount === 1);
+  ok('超限关闭连接，未消费正文不得复用为下一个请求', over.res.headers.connection === 'close');
+
+  const declared = probe(32, { 'content-length': '33' });
+  ok('声明超限在读取正文之前拒绝，且不挂业务读取回调',
+    declared.res.statusCode === 413 && declared.req.listenerCount('data') === 0 &&
+    declared.calls.length === 0 && declared.res.headers.connection === 'close');
+  const chunked = probe();
+  chunked.req.emit('data', Buffer.alloc(16, 'a'));
+  chunked.req.emit('data', Buffer.alloc(16, 'b'));
+  ok('分块累计恰好上限时不误拒也不提前执行',
+    !chunked.res.writableEnded && chunked.calls.length === 0);
+  chunked.req.emit('data', Buffer.from('c'));
+  chunked.req.emit('end');
+  ok('分块累计超过上限也回 413 且不进业务', chunked.res.statusCode === 413 && chunked.calls.length === 0);
+  const unicodeText = '中'.repeat(10) + 'ab'; // 12 个字符，32 个 UTF-8 字节
+  const unicode = probe();
+  const unicodeBytes = Buffer.from(unicodeText);
+  unicode.req.emit('data', unicodeBytes.subarray(0, 1)); // 故意从汉字中间切块
+  unicode.req.emit('data', unicodeBytes.subarray(1));
+  unicode.req.emit('end');
+  ok('UTF-8 字节恰好上限且跨字符分块时正文不损坏',
+    unicode.res.statusCode === 200 && unicode.calls.length === 1 && unicode.calls[0].body === unicodeText);
+  const unicodeOver = probe();
+  unicodeOver.req.emit('data', Buffer.from('中'.repeat(11))); // 字符数 11 < 32，字节数 33 > 32
+  unicodeOver.req.emit('end');
+  ok('按 UTF-8 字节而不是字符数拒绝超限正文',
+    unicodeOver.res.statusCode === 413 && unicodeOver.calls.length === 0);
+  const rejection = JSON.parse(over.res.body);
+  ok('拒绝提供可解释的隐私化错误，不回显正文、令牌或查询参数',
+    rejection.ok === false && /超过.*上限.*拒绝/.test(rejection.error) &&
+    !/PRIVATE_CANARY|Bearer|secret=/.test(over.res.body));
   // 反证：旧写法 `req.on('end', () => ...handle(...))` 完全没有长度判定
   const old = "let body = '';\n    req.on('data', d => body += d);\n    req.on('end', () => _pushCtx.run({ manual: true }, () => handle(req, res, u, body)));";
   ok('反证：旧写法（无长度判定、无 413）应当判不合格',
     !/BODY_LIMIT/.test(old) && !/413/.test(old));
+  const oldReq = new EventEmitter();
+  const oldCalls = [];
+  new Function('req', 'res', 'u', '_pushCtx', 'handle', old)(oldReq, {}, {},
+    { run(context, fn) { return fn(); } }, (req, res, u, body) => oldCalls.push(body));
+  oldReq.emit('data', Buffer.from('中'.repeat(11)));
+  oldReq.emit('end');
+  ok('反证：同一个多字节超限正文在旧写法下确实进入业务',
+    oldCalls.length === 1 && Buffer.byteLength(oldCalls[0]) === 33);
 }
 
 // ============================================================

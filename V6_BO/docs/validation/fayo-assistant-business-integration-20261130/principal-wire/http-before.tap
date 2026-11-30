@@ -1,0 +1,56 @@
+TAP version 13
+# Subtest: native password changes establish one durable principal, keep old rollback semantics and preserve it after restart
+not ok 1 - native password changes establish one durable principal, keep old rollback semantics and preserve it after restart
+  ---
+  duration_ms: 1353.246972
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/assistant-principal-http.test.js:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(identity)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/assistant-principal-http.test.js:27:59)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: native private confirmation saves owner with the route, rejects config injection and survives process replacement
+not ok 2 - native private confirmation saves owner with the route, rejects config injection and survives process replacement
+  ---
+  duration_ms: 747.474522
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/assistant-principal-http.test.js:37:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/assistant-principal-http.test.js:52:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3519.509171

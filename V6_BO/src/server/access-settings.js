@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { writePrivateSettings } = require('./settings-paths');
+const { readPrincipalIdentity } = require('./assistant-principal-identity');
 
 function readAccess(file) {
   let source;
@@ -15,6 +16,9 @@ function readAccess(file) {
       if (entry == null) continue;
       if (typeof entry !== 'object' || Array.isArray(entry) || Boolean(entry.salt) !== Boolean(entry.hash)) throw Error();
     }
+    // Legacy accounts remain unbound; startup must never manufacture identity.
+    // An existing corrupt identity cannot be regenerated as a different owner.
+    readPrincipalIdentity(data);
     return data;
   } catch {
     throw new Error('私有认证配置无效，请从受控备份恢复后启动');

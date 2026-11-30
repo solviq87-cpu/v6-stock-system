@@ -1,0 +1,196 @@
+{
+  "base": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+  "frozenAt": "2026-11-30T13:50:36.398953+00:00",
+  "sourceScope": {
+    "file": "V6_BO/server.js",
+    "from": "function _vpBag",
+    "to": "before forgot-password comment",
+    "sharedServerSha256": "d0e1dfd51db522e884a4c86a3acdb116be29b342f1a2262150c106c825fca774",
+    "deviceSectionSha256": "6fe7fde918ffb6b74249321f23006e212e6bf0dbd1c315f1aa5d60169c704446",
+    "otherConcurrentServerChangesOwnedByParent": true
+  },
+  "newFiles": [
+    {
+      "file": "V6_BO/tests/helpers/view-device-notice.js",
+      "sha256": "efddfcea757b6691d62de1cb851366c06e182a6092f69fd13c19a2b0af172744"
+    },
+    {
+      "file": "V6_BO/tests/view-device-notice-lifecycle.test.js",
+      "sha256": "700282c59160347500dd24e1b0a7fb2f1b7dd2c810e7749daed46344147a481a"
+    },
+    {
+      "file": "V6_BO/tests/view-device-notice-http.test.js",
+      "sha256": "e43d4357125c15dc36ce70d0e360d44591f657e4e542176ed0ecba38a7ccaf01"
+    }
+  ],
+  "before": {
+    "actualHttpRegressions": 3,
+    "normalSinglePickupControlPassed": true,
+    "originalQueueStaleEventsReachingIsolatedTransport": 7,
+    "originalQueueAuthorityControlsPassed": 2,
+    "validApprovedAfterPickupControlPassed": true,
+    "httpEvidence": "http-before.json",
+    "queueEvidence": "queue-before.json"
+  },
+  "after": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "tests/view-device-notice-lifecycle.test.js",
+      "tests/view-device-notice-http.test.js",
+      "tests/device-access-persistence.test.js",
+      "tests/view-idle-24h.test.js",
+      "tests/view-idle-token-guard.test.js",
+      "tests/assistant-security-queue.test.js",
+      "tests/auth-code-boundary.test.js",
+      "tests/otp-authority-generation.test.js",
+      "tests/password-reset-persistence-rollback.test.js"
+    ],
+    "exitCode": 0,
+    "counts": {
+      "tests": 65,
+      "suites": 0,
+      "pass": 65,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": "after-final.tap",
+    "newTestCases": 14,
+    "unchangedRelatedTestCases": 51,
+    "syntaxExitCode": 0,
+    "diffCheckExitCode": 0
+  },
+  "legacyStatic": {
+    "paramBoundary": {
+      "passed": 51,
+      "failed": 4,
+      "exitCode": 1,
+      "exactSameOutputAsBase": true,
+      "log": "original-param-boundary.log",
+      "baseLog": "baseline-param_boundary.log"
+    },
+    "rollback": {
+      "exitCode": 1,
+      "passedBeforeAbort": 23,
+      "failedBeforeAbort": 1,
+      "sameFailureLinesAsBase": true,
+      "failures": [
+        "❌ 异常原因被带到回调里  → 送达结果未知：发送请求异常",
+        "ReferenceError: _newsBeforeSend is not defined"
+      ],
+      "log": "original-rollback.log",
+      "baseLog": "baseline-rollback-with-dependency.log",
+      "initialBaselineHarnessMissingDependencyPreserved": "baseline-rollback.log",
+      "allOriginalAssertionsUnchanged": true
+    }
+  },
+  "boundaries": {
+    "realExternalRequests": 0,
+    "productionPrivateStateRead": false,
+    "realPhoneReceipt": false,
+    "gatewayAcceptanceIsDeviceReceipt": false,
+    "ordinaryAssistantPreferencesApplyToDeviceSecurity": false,
+    "otpPurposeQueueOrTtlChanged": false,
+    "nativeAuthorizationWriterReused": true,
+    "originalDeviceIdlePolicyReused": "viewIdleKeys continuous time, including weekends",
+    "approvedPickupDeadline": "original request timestamp plus 24h",
+    "approvedNoticeAfterPickup": "original still-valid registered device grant",
+    "productionDeployed": false
+  },
+  "identityEvidenceFreezeCheck": "../identity-freeze-check.json",
+  "artifacts": [
+    {
+      "file": "http-before.cjs",
+      "sha256": "675004c4ffb4cd835f284dc005b02b703df451d7925d86e7c88c923d909563e2",
+      "bytes": 3860
+    },
+    {
+      "file": "http-before.json",
+      "sha256": "dc4c3533e9de8bacb6e3104299f65b2703e555b5e41bdb39d82256f0310526ee",
+      "bytes": 1473
+    },
+    {
+      "file": "http-before.log",
+      "sha256": "497f0df4d6aae07f8ab8ce940f197f10605d8b62f4c388fa6e6902d31759667c",
+      "bytes": 1060
+    },
+    {
+      "file": "queue-before.cjs",
+      "sha256": "662435c2b956fef80471ef219fcecdc0a8f2a7adbf73ea11045a51c83818e0fe",
+      "bytes": 6102
+    },
+    {
+      "file": "queue-before.json",
+      "sha256": "402c3f8223412073857e429c2dcc9ef0934dac6f21c20f152856edd276249618",
+      "bytes": 1632
+    },
+    {
+      "file": "queue-before.log",
+      "sha256": "1b07fce6de4e9cc0b6d1d069a26c615fe9fb9140e28a646ad92f83305e708634",
+      "bytes": 1256
+    },
+    {
+      "file": "after-first.tap",
+      "sha256": "e1b1e9413840247f7f0404fb27f5c509d947f36a80d618ac36db58143abaee68",
+      "bytes": 5486
+    },
+    {
+      "file": "after-final.tap",
+      "sha256": "1b307e571b8ad0d7301e9a5b1c9a6e84584438e621f7403c56a8d85be8a64f7a",
+      "bytes": 13878
+    },
+    {
+      "file": "original-param-boundary.log",
+      "sha256": "de68c7ed67d270d31ac5fd62bcc4f45acebb3eeeb9e5cf611c2b2adbea14b0a2",
+      "bytes": 3340
+    },
+    {
+      "file": "original-rollback.log",
+      "sha256": "39d235f2afdeca82dfc69b792ca27170ab9066eee5e25dc77cb9294269f3df6d",
+      "bytes": 2007
+    },
+    {
+      "file": "baseline-static-source.json",
+      "sha256": "d0a1a4b91173fc2713340fd36cd44ea41aa23b3a13f2a40e6dc17dfb1a92a337",
+      "bytes": 138
+    },
+    {
+      "file": "baseline-static-results.json",
+      "sha256": "47068c256d55c1bc08426dbba475229c6ef9cea2aa11b8488b8d3b66c6d69c2d",
+      "bytes": 403
+    },
+    {
+      "file": "baseline-param_boundary.log",
+      "sha256": "de68c7ed67d270d31ac5fd62bcc4f45acebb3eeeb9e5cf611c2b2adbea14b0a2",
+      "bytes": 3340
+    },
+    {
+      "file": "baseline-rollback.log",
+      "sha256": "d922a810d6d0b0611219b5b04ac0c2728aa649a150bd8e9d2206458285171969",
+      "bytes": 1611
+    },
+    {
+      "file": "baseline-rollback-with-dependency.log",
+      "sha256": "467aacf71789a2f45fe3a9b967f1641f332e05ce353817644b50e035a7cdeb7b",
+      "bytes": 2247
+    },
+    {
+      "file": "baseline-rollback-with-dependency.json",
+      "sha256": "2fc2a86b821b6028d2b3c8ee479177a1711aac3e03a9515a4e342c3b0fcf48a5",
+      "bytes": 351
+    },
+    {
+      "file": "device-source-section.final.txt",
+      "sha256": "6fe7fde918ffb6b74249321f23006e212e6bf0dbd1c315f1aa5d60169c704446",
+      "bytes": 15034
+    },
+    {
+      "file": "README.md",
+      "sha256": "1700112c9df272def1f40da397950e1d5faae5530ea712882e964ce5da461dc2",
+      "bytes": 5179
+    }
+  ]
+}

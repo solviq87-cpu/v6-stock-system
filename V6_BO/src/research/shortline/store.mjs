@@ -21,11 +21,14 @@ const catalogFile=fileURLToPath(new URL('../../../public/nova/shortline/catalog.
 const arrays=['market','marketHistory','checks','plans','trades','explanations','candidates','versions','notes','bars','corrections','checkins'];
 const archiveLimit=64*1024*1024;
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+// Optional internal read evidence stays outside the research state and public
+// response. It describes the exact bytes accepted by this native reader.
+const readReceipts=new WeakMap();
 const error=(message,httpStatus)=>Object.assign(new Error(message),{httpStatus});
 function initial(scope='live'){
   return {scope,revision:0,schemaVersion:1,researchOnly:true,canTrade:false,canNotify:false,...Object.fromEntries(arrays.map(k=>[k,[]]))};
 }
-function load(root,scope='live'){
+function load(root,scope='live',includeReadReceipt=false){
   const file=path.join(workspaceStore.privateRoot(root),'research.json');
   let fd;
   try {
@@ -34,11 +37,13 @@ function load(root,scope='live'){
   try{
     const stat=fs.fstatSync(fd);
     if(!stat.isFile()||stat.mode&0o077||stat.size>archiveLimit)throw Error();
-    const {digest,state}=JSON.parse(fs.readFileSync(fd,'utf8'));
+    const raw=fs.readFileSync(fd),{digest,state}=JSON.parse(raw.toString('utf8'));
     if(hash(state)!==digest||state.schemaVersion!==1||!Number.isSafeInteger(state.revision)||state.revision<1||arrays.some(k=>!Array.isArray(state[k])))throw Error();
     if((state.scope||'live')!==scope)throw Error();
     state.scope=scope;
     attachMinuteBars(root,state);
+    if(includeReadReceipt)readReceipts.set(state,Object.freeze({schemaVersion:1,
+      sha256:createHash('sha256').update(raw).digest('hex'),bytes:raw.length,revision:state.revision}));
     return state;
   }catch{throw error('私有研究档案校验失败，请检查受控备份',503);}finally{fs.closeSync(fd);}
 }
@@ -186,10 +191,11 @@ export async function saveRecoveredMarket(root,rows,day){
 }
 // The main account keeps its original path. Named books and fixtures can never
 // select an upstream ledger or a filesystem path supplied by the client.
-export async function shortlineJob({root,book='main',replica=false,input,snapshot,view,knownDictionary,selection='standard',degraded,decisionPlan,centerFeedback,beforeCenterCommit,beforeDecisionCommit,readProspectiveReview}){
+export async function shortlineJob({root,book='main',replica=false,input,snapshot,view,knownDictionary,selection='standard',degraded,decisionPlan,centerFeedback,beforeCenterCommit,beforeDecisionCommit,readProspectiveReview,includeReadReceipt=false}){
   if(!bookIdOk(book))throw error('无效研究账户',400);
+  if(includeReadReceipt===true&&(input||view))throw error('原档案读取凭据仅用于完整只读查询',400);
   const scope=book==='demo'?'demo':'live',main=book==='main';
-  const master=load(root),books=booksOf(master),current=books.find(b=>b.id===book);
+  const master=load(root,'live',includeReadReceipt===true&&main),books=booksOf(master),current=books.find(b=>b.id===book);
   if(!current)throw error('研究账户不存在',404);
   const dir=workspaceStore.privateRoot(bookPath(root,book),Boolean(input)&&!replica);
   const catalog=JSON.parse(fs.readFileSync(catalogFile,'utf8'));
@@ -200,7 +206,7 @@ export async function shortlineJob({root,book='main',replica=false,input,snapsho
     return out;
   };
   if(!input){
-    const state=main?master:load(dir,scope);
+    const state=main?master:load(dir,scope,includeReadReceipt===true);
     if(view==='model'){
       const packet=factorPacket({...state,catalog});
       if(knownDictionary!==dictionaryVersion)packet.mapping=factorDictionary(catalog).entries;
@@ -215,7 +221,7 @@ export async function shortlineJob({root,book='main',replica=false,input,snapsho
       const {noticeView}=await import('./web-notices.mjs');
       return {ok:true,result:noticeView({root,dir,book,state})};
     }
-    return {ok:true,state:present(state)};
+    return {ok:true,state:present(state),...(includeReadReceipt===true?{readReceipt:readReceipts.get(state)||null}:{})};
   }
   if(replica)throw error('副本只读，请在主实例保存研究记录',409);
   if(book==='demo'&&input.action==='v6:sync')throw error('演示库仅使用教学行情',422);

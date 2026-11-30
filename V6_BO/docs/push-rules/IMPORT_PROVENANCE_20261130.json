@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "sourceRepository": "solviq87-cpu/v6-stock-system",
+  "sourceCommit": "8a54454bb86aa60c4bcf77c4a4dca9ca9ceb30fb",
+  "ruleSetVersion": "2026-11-30.2",
+  "catalogFingerprint": "4b35791b94fdc4e54b56b5c69bd7bc3b2123bfbc12f5bf02f331ab0f68b4ba1c",
+  "importMode": "exact-git-object-bytes",
+  "rootHandoffAndDeploymentImported": false,
+  "formalProductionApproval": false,
+  "activeReservationContinuation": "unsupported-by-delivered-catalog",
+  "historicalValidationNotReexecutedAtImport": true,
+  "files": [
+    {
+      "path": "V6_BO/config/push-rules/conditional-prohibited.v1.json",
+      "bytes": 105399,
+      "gitBlob": "3f4fda61625d8d9b27bc5fbcc3d7392e37817f07",
+      "sha256": "173d89a4c46bc8f32910ddd164b185d857642264346a7ef205a394ad1e183a03"
+    },
+    {
+      "path": "V6_BO/config/push-rules/mandatory.v1.json",
+      "bytes": 82247,
+      "gitBlob": "4aa092da08ccc17d242e5b324701a05025e54b06",
+      "sha256": "032e8ade5655d3b013f078bab0ed6a6018664a98e77cfb516577d2b5d9742ce9"
+    },
+    {
+      "path": "V6_BO/config/push-rules/workflow-priority.v1.json",
+      "bytes": 21340,
+      "gitBlob": "559f345075e8bcedc36195e920139667bc7ab49c",
+      "sha256": "6f162271d024c4bf1a61a37291df1abdb03afc579e8afd0696fe3327f4ce1c67"
+    },
+    {
+      "path": "V6_BO/docs/push-rules/CHANGELOG.md",
+      "bytes": 2050,
+      "gitBlob": "702f43b34c2b211fe220ffa09e30236abfcdf20e",
+      "sha256": "9245d9d899bd4be367118da3e64c559a1be68dba2aee63ecb4ac28251898a796"
+    },
+    {
+      "path": "V6_BO/docs/push-rules/CONTRACT_V1.md",
+      "bytes": 14345,
+      "gitBlob": "d45b3a3e8ba27c78c53b67b3e4b5462e71ba4e1b",
+      "sha256": "b0e2e939e7606f4a02d1a4cf020a7f0e033c1389c3674fdc4cf568bbb2e97517"
+    },
+    {
+      "path": "V6_BO/docs/push-rules/README.md",
+      "bytes": 7373,
+      "gitBlob": "23aef64c3145d3892c8f1377f4db84a3d365a613",
+      "sha256": "65cc66b10bcc8cff748e34cfaad5e90139609bc8b1b5d7245056cf57252ef5e5"
+    },
+    {
+      "path": "V6_BO/docs/push-rules/RULE_TABLE_V1.md",
+      "bytes": 172783,
+      "gitBlob": "a47a09e893d5c6dd53b6fb58dcd0892d32b45c10",
+      "sha256": "57255121968d495f046e74e697b9b1e0359d39d6d5ea1a2338e781437d8015d4"
+    },
+    {
+      "path": "V6_BO/docs/push-rules/TRACEABILITY_V1.md",
+      "bytes": 105791,
+      "gitBlob": "55bd91210709adf74f88ff068638b1cc9d1c3bfa",
+      "sha256": "401a054e12b58f6aa228ec2b27df2d202a0992be7afbb39a90b065f218c0767f"
+    },
+    {
+      "path": "V6_BO/docs/push-rules/VALIDATION.md",
+      "bytes": 4595,
+      "gitBlob": "ef6f92a5f89cd6735c061565b281365099a74fdd",
+      "sha256": "9ec71d2df0fd4a916daf5b3acad86aca6f68f54fb6ec099622e12b1b8fb2feb5"
+    },
+    {
+      "path": "V6_BO/docs/push-rules/acceptance-examples.v1.json",
+      "bytes": 207682,
+      "gitBlob": "aab4c8402a0dd50eff303f44e23452e24b038c93",
+      "sha256": "191bfeb3c2b7571ba234f79280109ab984cd3d54ea1279108c90f206e27f8fe1"
+    },
+    {
+      "path": "V6_BO/docs/push-rules/run-examples.js",
+      "bytes": 2396,
+      "gitBlob": "f65e5f0a28d42bdd61ec5aeb7f07835a81e49343",
+      "sha256": "ce7b458be87310fbca5c2f807358d757f11c880f54ed926272c284df2bc6a99a"
+    },
+    {
+      "path": "V6_BO/docs/push-rules/validation.json",
+      "bytes": 4737,
+      "gitBlob": "7c6033af8bb336e417b7399b7344199bf4e8c8bd",
+      "sha256": "8c85e798a5a87f1977b0d85d8add7b4cce2c6b41bf43346c4140f248c8449fc8"
+    },
+    {
+      "path": "V6_BO/src/core/push-rules/content-safety.js",
+      "bytes": 9180,
+      "gitBlob": "1507b9e1924155aceb66fe5e1fcc6a7e2021be81",
+      "sha256": "c93a0ce9f44a8d949837cc7ebb7366a4606c1c08811584772abeb410c862f174"
+    },
+    {
+      "path": "V6_BO/src/core/push-rules/index.js",
+      "bytes": 28975,
+      "gitBlob": "251840167f32f76e1eecd9b6f031be3d4f3e7fb1",
+      "sha256": "0ffc6827eb226fcdb676c2f0de0391f02ba1ec09d5e6d02d7fd6f5fc08dab7a4"
+    },
+    {
+      "path": "V6_BO/tests/helpers/push-rule-fixture.js",
+      "bytes": 6482,
+      "gitBlob": "7b8e1bea99499362163cde15060e1bd0c78da010",
+      "sha256": "dfc348b228e6790387edc754d09c7d612bcf2bcd017fcf4c594d07cda6ac55e2"
+    },
+    {
+      "path": "V6_BO/tests/push-rules-boundaries.test.js",
+      "bytes": 11295,
+      "gitBlob": "dfaea0dc2c0e753fbe3f60f83941357c6f05a730",
+      "sha256": "4c4dae2235858b8a881a77df2d0359b8f25bb516828e4e5bec62ca09f5bd49a6"
+    },
+    {
+      "path": "V6_BO/tests/push-rules-content-safety.test.js",
+      "bytes": 10473,
+      "gitBlob": "85b6db8d8b4c67a7a770b5bd73503ab9e362410a",
+      "sha256": "590e0f4816c9caf4082370e400494a6d7212a2854db72146436ed13c1b213e60"
+    },
+    {
+      "path": "V6_BO/tests/push-rules-contract.test.js",
+      "bytes": 17327,
+      "gitBlob": "87a775831eed0ce469e1dc24a0d80eb6083aef54",
+      "sha256": "7fd1c40dba05e350540d8a8b4a21fa3c29601021186b72084fd60ceb18e08bb7"
+    },
+    {
+      "path": "V6_BO/tests/push-rules-scope.test.js",
+      "bytes": 8618,
+      "gitBlob": "ad171548bae9ab764b74703365518d1d7e032156",
+      "sha256": "a85916339a1a19c2fd6f6c78a7d64db7702fc723346d2d6bd902b2ba393e6b9f"
+    }
+  ]
+}

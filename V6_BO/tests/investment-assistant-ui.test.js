@@ -202,3 +202,68 @@ test('a viewer cannot start any assistant settings or private preview request',a
   });
   assert.equal(result,denied);assert.equal(calls,0);
 });
+
+// These are validated original record contracts, not a fabricated production
+// correction, receipt or relationship to an earlier investment judgment.
+function originalChangedRecord(change='correction',eventVersion=2){
+  const {createHash}=require('node:crypto');
+  const {normalizeAssistantDispatchPolicy}=require('../src/server/investment-assistant-runtime');
+  const {normalizeRecord}=require('../src/server/assistant-dispatch-index');
+  const hash=value=>createHash('sha256').update(value).digest('hex');
+  const at=Date.parse('2026-11-30T08:50:00+08:00'),day='2026-11-30',expiresAt=at+60000;
+  const eventId=hash('investment-assistant:'+day+':premarket'),messageId=hash('isolated-change:'+change+':'+eventVersion);
+  const policy=normalizeAssistantDispatchPolicy({decision:'allow',ruleVersion:'isolated-ui-change-v1',eventId,
+    category:'B',priority:'P3',expiresAt,privacy:'private',reasonCodes:[],sourceKind:'repository-rule-catalog',sourcePolicy:{
+      schemaVersion:1,messageId,category:'B01',priority:'P3',generatedAt:at,expiresAt,eventId,eventVersion,
+      phase:change,severity:'info',privateChannel:true,sensitiveKind:'private',bypassOrdinaryQuota:false,urgent:false,purpose:'report'},
+    deliveryScope:{schemaVersion:1,userId:'private-owner-not-for-ui',accountId:'private-account-not-for-ui',eventVersion,change}},eventId,at);
+  const record=normalizeRecord({schemaVersion:1,eventId,messageId,reportKey:'premarket',day,createdAt:at,at,expiresAt,
+    sourceRefs:[],policy,gatewayAccepted:true,receiverConfirmed:false,sequence:3,status:'gateway-accepted',reason:'gateway-accepted'});
+  assert.ok(record,'the sample must pass the existing original persistent record validator');return record;
+}
+
+test('history retains an original bound event change and version without manufacturing a predecessor or receipt',async()=>{
+  const {assistantHistoryRows}=await view;
+  for(const change of ['first','update','escalated','resolved','correction','retraction','reopened']){
+    const original=originalChangedRecord(change),before=JSON.stringify(original);
+    const result=assistantHistoryRows({dispatch:[original],history:[original]});
+    assert.equal(result.length,1);assert.equal(result[0].eventVersion,2);assert.equal(result[0].eventChange,change);
+    assert.equal(result[0].eventId,original.eventId);assert.equal(result[0].messageId,original.messageId);
+    assert.equal(result[0].status,'gateway-accepted');assert.equal(result[0].receiverConfirmed,false);
+    assert.equal(result[0].supersedes,undefined);assert.equal(result[0].previousMessageId,undefined);
+    assert.doesNotMatch(JSON.stringify(result),/private-owner-not-for-ui|private-account-not-for-ui|sourcePolicy|deliveryScope/);
+    assert.equal(JSON.stringify(original),before);
+  }
+});
+
+test('history refuses caller labels, incomplete scope and conflicting original event bindings',async()=>{
+  const {assistantHistoryRows}=await view,original=originalChangedRecord();
+  const changes=[
+    row=>{delete row.policy;row.eventVersion=2;row.eventChange='correction';},
+    row=>{delete row.policy.sourcePolicy;},row=>{delete row.policy.deliveryScope;},
+    row=>{row.policy.eventId='d'.repeat(64);},row=>{row.policy.sourcePolicy.eventId='d'.repeat(64);},
+    row=>{row.policy.sourcePolicy.messageId='d'.repeat(64);},row=>{row.policy.sourceMessageId='d'.repeat(64);},
+    row=>{row.policy.sourcePolicy.phase='retraction';},row=>{row.policy.sourcePolicy.eventVersion=3;},
+    row=>{row.policy.deliveryScope.schemaVersion=99;},row=>{row.policy.sourcePolicy.schemaVersion=99;},
+    row=>{row.policy.deliveryScope.change='unverified-correction';row.policy.sourcePolicy.phase='unverified-correction';},
+    row=>{row.policy.deliveryScope.eventVersion=0;row.policy.sourcePolicy.eventVersion=0;},
+    row=>{row.policy.deliveryScope.eventVersion='2';row.policy.sourcePolicy.eventVersion='2';},
+    row=>{row.eventId='invalid-event';row.policy.eventId='invalid-event';row.policy.sourcePolicy.eventId='invalid-event';}
+  ];
+  for(const mutate of changes){
+    const row=clone(original);mutate(row);const projected=assistantHistoryRows({history:[row]})[0];
+    assert.equal(projected.eventVersion,undefined);assert.equal(projected.eventChange,undefined);
+    assert.equal(projected.receiverConfirmed,false);
+  }
+});
+
+test('the history cell distinguishes original corrections and retractions from missing change evidence',async()=>{
+  const {assistantHistoryRows,assistantEventChangeLabel}=await view;
+  for(const [change,label] of [['correction','原事件更正'],['retraction','原事件撤回']]){
+    const row=assistantHistoryRows({history:[originalChangedRecord(change,3)]})[0];
+    assert.equal(assistantEventChangeLabel(row),label+' · 版本 3');
+  }
+  for(const row of [{},{eventChange:'correction'},{eventChange:'unverified',eventVersion:2},
+    {eventChange:'correction',eventVersion:'2'},{eventChange:'correction',eventVersion:0}])
+    assert.equal(assistantEventChangeLabel(row),'未记录');
+});

@@ -1,0 +1,28 @@
+{
+  "baseline": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+  "sourceTests": {
+    "total": 24,
+    "pass": 24,
+    "fail": 0,
+    "includedIn": "readback-related.tap"
+  },
+  "relatedTests": {
+    "files": 10,
+    "total": 133,
+    "pass": 133,
+    "fail": 0,
+    "skips": 0,
+    "log": "readback-related.tap"
+  },
+  "files": {
+    "V6_BO/src/research/dabanke-review.js": "3408de2706007955ab7cd503033c4a80d93e7117c7850a9dafa8dcf11914326f",
+    "V6_BO/src/server/assistant-snapshot-sources.js": "128169e5d18f449d016ab809a0331c74176d591821c88f3bc557d4f8e83d6b3c",
+    "V6_BO/src/server/risk-workbench-runtime.js": "99c6b306b107cf2568e2f3ee44cb9e69e1d56807758a7e826837847c52b5efa0",
+    "V6_BO/src/core/investment-assistant-center.js": "337199fd20c740f666f7b6df14914a8879c136039e374697a4c6c445a6d4cb11",
+    "V6_BO/tests/assistant-snapshot-sources.test.js": "5e2410b3191031ee113a55d499b3d0448facd8b3175248a759e9386ea527310d"
+  },
+  "serverFunctions": {
+    "investmentAssistantSnapshot": "1f0237329ca7a65b19c9b51a973f89579cc0d9bb8b48f41c317c5517cba9d39f",
+    "reviewInvestmentAssistantEvent": "0c52ea91be883100600876ddeb99a5346643ca994e1436a4edaee4111ee62424"
+  }
+}

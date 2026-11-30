@@ -283,7 +283,8 @@ function createInvestmentAssistantRuntime(deps){
           if(!sameAuthority(initial,readAuthority()))return deny('assistant-authority-revoked');
           let active;
           try{active=getSchedule(time);}catch{return deny('assistant-settings-unavailable');}
-          if(!active.reports.some(item=>item.key===report.key&&item.day===report.day&&item.dueAt===report.dueAt&&item.expiresAt===report.expiresAt))
+          if(!active.reports.some(item=>item.key===report.key&&item.day===report.day&&item.dueAt===report.dueAt&&item.expiresAt===report.expiresAt&&
+              item.mode===report.mode&&item.researchOnly===report.researchOnly))
             return deny('assistant-schedule-revoked');
           if(checkSubscription(candidate.event,base.policy).matches!==true)return deny('assistant-preference-revoked');
           const review=readPolicy(candidate.event,candidate.text,time,report);

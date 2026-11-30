@@ -1,0 +1,95 @@
+{
+  "head": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+  "source": "current shared working tree; historical labels only; no historical call count reused",
+  "readOnlyAudit": true,
+  "testsRun": 0,
+  "realExternalRequests": 0,
+  "privateProductionStateRead": false,
+  "groups": [
+    {
+      "id": "P18",
+      "ordinaryPreferenceConsumed": false,
+      "scope": "ordinary diagnostics only; major health alerts retain original authority",
+      "candidate": "explicit-purpose operations guard; suppress old schedule missing alerts only for provably deselected/rescheduled obligations"
+    },
+    {
+      "id": "P19",
+      "ordinaryPreferenceConsumed": false,
+      "candidate": "existing feishuProbe beforeSend operations guard",
+      "receiptFinding": "srcPkgShip accepted still labeled delivered; unknown mislabeled definite failure"
+    },
+    {
+      "id": "P22",
+      "ordinaryPreferenceConsumed": false,
+      "scope": "arbitrary text; no verified native content-category contract"
+    },
+    {
+      "id": "P24",
+      "ordinaryPreferenceConsumed": false,
+      "scope": "independent native device-security notices; preserve original safety chain"
+    },
+    {
+      "id": "P27",
+      "ordinaryPreferenceConsumed": false,
+      "scope": "explicit isolated CLI; original private consent and receipt journal; no single-server admission"
+    },
+    {
+      "id": "P28",
+      "ordinaryReviewPreferenceConsumed": true,
+      "source": "shortline-review-notice-policy + scheduler + worker + HTTP projection",
+      "scope": "factor-risk remains independent; catalog approval not claimed"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "file": "V6_BO/server.js",
+      "sha256": "34ff2d29d7f8ff1c549ef3ff9be5c1d099dbe89b07f32da10acee4edc0c17f21"
+    },
+    {
+      "file": "V6_BO/src/research/shortline-review-notice-policy.js",
+      "sha256": "4e8c0eeeb9f3604369b022f88658fb840a978d79ff451d7a7d911c07fea8d09a"
+    },
+    {
+      "file": "V6_BO/src/research/shortline-notice-scheduler.js",
+      "sha256": "2c4fccee316f0099e4d3febf133cc8a910e5465dc8ff1867875e456138af1647"
+    },
+    {
+      "file": "V6_BO/src/research/shortline/web-notices.mjs",
+      "sha256": "a77465c49a1c5ab7b4642ada038a352b239fbef612bb2866afc7dca5b4db059f"
+    },
+    {
+      "file": "V6_BO/src/research/shortline/store.mjs",
+      "sha256": "18413a821c1bd1d0c944d8c9250cafef9ac7cfdaaf8c804bd3b0037a209ccfce"
+    },
+    {
+      "file": "V6_BO/src/server/shortline-http.js",
+      "sha256": "82ff06e64d716731f77ec5dbbb6f6e586ca098a2d0dab9605c85cbbed8bf57d6"
+    },
+    {
+      "file": "V6_BO/scripts/private-risk-notify.js",
+      "sha256": "e5f0df580e51fcb35564495c458c5b96112e2769c6ae589425a127b4ab7bcae7"
+    },
+    {
+      "file": "V6_BO/src/core/private-risk-feishu-delivery.js",
+      "sha256": "a3affd3bc3bd48ee65e4cf1744a21025817e9941794741e327f22b347c7a0138"
+    },
+    {
+      "file": "V6_BO/src/server/assistant-review-producer.js",
+      "sha256": "cebdb5b7ac5b0955c12d014172b0aaa260a92a006f6b5a81e51214f5f4dc06d8"
+    },
+    {
+      "file": "V6_BO/src/server/assistant-stock-summary-producer.js",
+      "sha256": "9ab4c908c35917e54b42eb760fc25af4a99a8a0506b29dd76914c59debba04cb"
+    },
+    {
+      "file": "V6_BO/src/server/assistant-news-digest-producer.js",
+      "sha256": "3c96a940980a3f85ef3cdde12b1a8562afb06c6422144a48f6c16c5c5de6bad9"
+    },
+    {
+      "file": "V6_BO/tests/assistant-web-notices.test.js",
+      "sha256": "a9b8077c4d39ae963f0f9b5f82878469ac69a9a7c413022170ccac98c969cb02"
+    }
+  ],
+  "report": "current-producer-preferences-audit.md",
+  "reportSha256": "839e4d5c4e7c49a77c8807f677a7e285ed9522af4001e0fad9c5e2eb8fbf881a"
+}

@@ -1,0 +1,100 @@
+{
+  "base": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+  "ownedFiles": [
+    {
+      "file": "V6_BO/src/server/assistant-operations-producer.js",
+      "sha256": "c0ed6f92a06c870e2dda6800632c8aa22723cf813a501a987be8385becbcec56",
+      "syntaxExitCode": 0
+    },
+    {
+      "file": "V6_BO/tests/assistant-operations-producer.test.js",
+      "sha256": "7f51a61105d400bf9ab454e00b3258927afc0237c74a994edd36905d7acc059a",
+      "syntaxExitCode": 0
+    }
+  ],
+  "export": "createOperationsProducerGuard({purpose,text,generatedAt,readConfiguration,isCurrent,isPrimary,privateReady,clock=Date.now})",
+  "purposes": [
+    "opening-diagnostic",
+    "manual-review-failure",
+    "manual-auction-failure",
+    "source-package-ready"
+  ],
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/assistant-operations-producer.test.js",
+    "tests/investment-assistant-preferences.test.js"
+  ],
+  "iterations": [
+    {
+      "log": "after-first.tap",
+      "exitCode": 0,
+      "tests": 30,
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    {
+      "log": "async-before.tap",
+      "exitCode": 1,
+      "tests": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "cancelled": 0,
+      "failure": "unhandledRejection from async clock; retained original evidence"
+    },
+    {
+      "log": "after-final.tap",
+      "exitCode": 0,
+      "tests": 31,
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    }
+  ],
+  "finalValidation": {
+    "newTests": 14,
+    "originalPreferencesTests": 17,
+    "diffCheckExitCode": 0
+  },
+  "boundaries": {
+    "serverEditedByThisAgent": false,
+    "realExternalRequests": 0,
+    "privateProductionStateRead": false,
+    "newRuleApproval": false,
+    "ttlInvented": false,
+    "safetyOrOtpModified": false,
+    "parentOwnsOriginalEntryIntegration": true
+  },
+  "artifacts": [
+    {
+      "file": "before.json",
+      "bytes": 740,
+      "sha256": "b8329e96dc09c3f09c880f9cad7620a0fb0a14898782334d2668601243345751"
+    },
+    {
+      "file": "after-first.tap",
+      "bytes": 7602,
+      "sha256": "d081c34d8803a7d2165a314139e9be35ba9e14fd99b7d974d02b39c5d7897aa2"
+    },
+    {
+      "file": "async-before.tap",
+      "bytes": 1635,
+      "sha256": "8fc4733bb1132faee0fb7ed7a6d5203e0ad21bc24a235f981ab7433dbb9aa64e"
+    },
+    {
+      "file": "after-final.tap",
+      "bytes": 7858,
+      "sha256": "da799b78018b8f60f67815de51e93425480307f9da1d0212a1fd1522ec4c9f0d"
+    },
+    {
+      "file": "README.md",
+      "bytes": 4087,
+      "sha256": "54a5efead2ea973fa157b53fc61e781217854a0a93c40c126df910cb9abe2774"
+    }
+  ]
+}

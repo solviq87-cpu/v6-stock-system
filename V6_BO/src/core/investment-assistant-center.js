@@ -4,7 +4,10 @@
 // neither collects data nor decides A/B/C admission, priority or delivery rights.
 const {aShareCalendarDate,isAShareCalendarDate,MAX_MARKET_INSTANT}=require('./a-share-calendar');
 const {buildAssistantMessage,assistantCandidateScope,groupAssistantCandidates,projectAssistantFunds,CENTERS}=require('./investment-assistant-message');
-const {ASSISTANT_REPORTS}=require('./investment-assistant-preferences');
+const {ASSISTANT_REPORTS,ASSISTANT_CATEGORIES,readAssistantPreferences,assistantSubscription}=require('./investment-assistant-preferences');
+const {assistantOriginalHorizonPreference}=require('./investment-assistant-horizon');
+const {assistantWeeklyPresentation}=require('./investment-assistant-weekly');
+const {validAssistantSourceEvidence,assistantSourceEvidenceMatchesProjection}=require('../server/assistant-snapshot-sources');
 const {createHash}=require('node:crypto');
 const TITLES=Object.freeze({premarket:'盘前计划',auction:'集合竞价分析',noon:'午间总结',close:'收盘复盘',evening:'明日投资预案'});
 const MAX_ROWS=32;
@@ -17,9 +20,12 @@ const date=x=>{const s=typeof x==='string'?x.replace(/^(\d{4})(\d{2})(\d{2})$/,'
 const strings=x=>list(Array.isArray(x)?x:[x]).map(v=>text(v)).filter(Boolean);
 const stamp=at=>new Date(at+28800000).toISOString().slice(0,19).replace('T',' ')+' 北京时间';
 const simulated=x=>typeof x==='string'&&/simulat|synthetic|fixture|mock|(?:^|[-_:/.\s])(?:test|demo)(?:$|[-_:/.\s])/i.test(x);
-const newsCodes=x=>[...new Set(list(x).filter(code=>typeof code==='string'&&/^\d{6}$/.test(code)))];
-const newsSectors=x=>[...new Set(list(x).filter(name=>typeof name==='string'&&name.trim()&&name.length<=80&&
-  !/[<>\u0000-\u001f\u007f]/.test(name)).map(name=>name.trim()))];
+// A rendered headline cannot inherit only a truncated or valid-looking subset
+// of its original scope. Personal/industry matching must see the whole list.
+const newsCodes=x=>Array.isArray(x)&&x.length<=1000&&x.every(code=>typeof code==='string'&&/^\d{6}$/.test(code))
+  ?[...new Set(x)]:[];
+const newsSectors=x=>Array.isArray(x)&&x.length<=1000&&x.every(name=>typeof name==='string'&&name.trim()&&name.length<=80&&
+  !/[<>\u0000-\u001f\u007f]/.test(name))?[...new Set(x.map(name=>name.trim()))]:[];
 const basisLine=line=>[...line.slice(0,480).trim()].slice(0,240).join('');
 const displayedCandidateScope=(scope,rows)=>({...scope,
   omittedCodes:scope.omittedCodes.filter(code=>rows.some(row=>row?.code===code))});
@@ -34,6 +40,8 @@ function currentSession(session,now) {
 
 function sourceReference(input,now,{kind='market',day}={}) {
   const row=object(input);
+  if(row.originalSourceEvidence!==undefined&&!assistantSourceEvidenceMatchesProjection(row,kind,now))
+    return {status:'unknown',ref:null};
   const sources=[row.source,row.quoteSource].filter(v=>v!==undefined&&v!==null&&v!=='');
   const source=sources.length?text(sources[0],160):null;
   const instants=[row.sourceAt,row.quoteAt].filter(v=>v!==undefined&&v!==null);
@@ -102,16 +110,26 @@ function composeAssistantCenter(input={}) {
       originalDates:[...new Set(refs.map(ref=>ref.tradeDate))]};
     cards.push(result);
     details[center]=observations;
-    detailEntries[center]=observations.map((line,index)=>({line,
+    detailEntries[center]=observations.map((line,index)=>({line,center,kind:center==='research'?'research':'summary',
       sourceRefs:refs.length===1?refs:refs[index]?[refs[index]]:[],codes:[],sectors:[],...metadata[index]}));
     return result;
   }
   const market=object(x.market),mood=object(market.mood);
   const marketSource=sourceReference(market,now,{kind:'market',day:market.snapshotDay});
-  const marketLines=marketSource.ref&&text(mood.mood)
-    ? ['原市场研究判断：'+text(mood.mood)+'（'+stamp(marketSource.ref.sourceAt)+'）',
+  const facts=object(market.sourceFacts),count=value=>Number.isSafeInteger(value)&&value>=0&&value<=20000;
+  const originalDistribution=facts.schemaVersion===1&&facts.kind==='market-distribution'&&text(facts.scope,100)&&
+    ['adv','dec','flat','observed','total','upLimit','downLimit'].every(key=>count(facts[key]))&&
+    facts.total>=3000&&facts.observed>0&&facts.observed<=facts.total&&facts.adv+facts.dec+facts.flat===facts.observed&&
+    facts.upLimit<=facts.adv&&facts.downLimit<=facts.dec&&facts.complete===(facts.observed===facts.total);
+  const marketLines=marketSource.ref&&originalDistribution
+    ? ['原盘面记录：'+text(facts.scope,100)+'；涨'+facts.adv+' / 跌'+facts.dec+' / 平'+facts.flat+
+      '；有效覆盖 '+facts.observed+'/'+facts.total+'（'+stamp(marketSource.ref.sourceAt)+'）',
+      '同一来源记录涨停'+facts.upLimit+' / 跌停'+facts.downLimit+'；'+(facts.complete?'该来源所列范围已齐':'该来源范围仍有缺项')]
+    : marketSource.ref&&text(mood.mood)?['原市场研究判断：'+text(mood.mood)+'（'+stamp(marketSource.ref.sourceAt)+'）',
       ...strings(mood.note)] : [];
-  card('market',marketLines,marketLines.length?[marketSource.ref]:[],{conditions:strings(mood.advice)});
+  const marketEvidence=validAssistantSourceEvidence(market.originalSourceEvidence,now)?market.originalSourceEvidence:null;
+  card('market',marketLines,marketLines.length?[marketSource.ref]:[],{conditions:strings(mood.advice),
+    metadata:marketLines.map(()=>marketEvidence?{originalSourceEvidence:marketEvidence}:{})});
 
   const sectorLines=[],sectorRefs=[],sectorNames=[],sectorMetadata=[];
   for(const row of list(x.sectors)) {
@@ -151,19 +169,22 @@ function composeAssistantCenter(input={}) {
   card('stock',stockLines,candidateRefs,{stocks:candidates.flatMap(row=>row.raws),candidateScope,
     risks:['仅投影原策略证据等级；最终推送准入由统一规则和独立风险机制裁决。']});
 
-  const holdingLines=[],holdingRefs=[],holdingCodes=[];
+  const holdingLines=[],holdingRefs=[],holdingCodes=[],holdingMetadata=[];
   for(const row of list(x.holdings)) {
     const q=sourceReference(row,now,{kind:'portfolio'});
     const alerts=strings(row?.alerts).concat(strings(row?.riskSummary)).slice(0,3);
     if(!q.ref||!/^\d{6}$/.test(row?.code||'')||!alerts.length) continue;
-    holdingLines.push((text(row.name,80)||row.code)+'：原账户风险观察 '+alerts.join('；')+'（'+stamp(q.ref.sourceAt)+'）');
+    const account=row.accountKind==='paper'?'模拟账户'+(row.accountId==='pool'?' A·跟单盘':row.accountId==='pre'?' B·预选盘':'')+' · ':'';
+    holdingLines.push(account+(text(row.name,80)||row.code)+'：原账户风险观察 '+alerts.join('；')+'（'+stamp(q.ref.sourceAt)+'）');
     holdingRefs.push(q.ref);holdingCodes.push(row.code);
+    holdingMetadata.push({codes:[row.code],...(validAssistantSourceEvidence(row.originalSourceEvidence,now)
+      ?{originalSourceEvidence:row.originalSourceEvidence}:{})});
   }
-  card('portfolio',holdingLines,holdingRefs,{metadata:holdingCodes.map(code=>({codes:[code]})),
+  card('portfolio',holdingLines,holdingRefs,{metadata:holdingMetadata,
     risks:['仅展示已授权账户的原风险结果，不触发交易，不改变原独立风险裁决。']});
 
   const news=newsRecords(x.news,now),researchLines=news.map(row=>row.line),researchRefs=news.map(row=>row.sourceRef);
-  const researchMetadata=news.map(row=>({codes:row.codes,sectors:row.sectors,news:true,newsEvidenceId:row.evidenceId}));
+  const researchMetadata=news.map(row=>({codes:row.codes,sectors:row.sectors,kind:'news',news:true,newsEvidenceId:row.evidenceId}));
   const learning=object(x.learning),learningSource=sourceReference(learning,now,{kind:'research',day:learning.snapshotDay});
   if(learningSource.ref&&(text(learning.status)||numeric(learning.sampleCount))) {
     const status=text(learning.status,80);
@@ -171,6 +192,8 @@ function composeAssistantCenter(input={}) {
       (Number.isSafeInteger(learning.sampleCount)&&learning.sampleCount>=0?'；登记样本 '+learning.sampleCount+'，不等同成熟有效样本':'')+
       '（'+stamp(learningSource.ref.sourceAt)+'）');
     researchRefs.push(learningSource.ref);
+    researchMetadata.push(validAssistantSourceEvidence(learning.originalSourceEvidence,now)
+      ?{originalSourceEvidence:learning.originalSourceEvidence}:{});
   }
   card('research',researchLines,researchRefs,{metadata:researchMetadata,risks:['新闻分类不等于核实利好或利空；未成熟结果不计算胜率，正式模型仍须独立验证。']});
 
@@ -218,20 +241,58 @@ function buildAssistantScheduledReport(report,input={}) {
   if(!center.session.openDay&&(plan.key!=='evening'||plan.researchOnly!==true))
     return rejected('NON_TRADING_RESEARCH_REPORT_REQUIRED');
   const researchOnly=plan.researchOnly===true||!center.session.openDay;
+  const preferences=input.preferences===undefined?null:readAssistantPreferences(input.preferences);
+  const weekly=plan.mode==='weekly-research';
+  if(weekly&&(plan.key!=='evening'||center.session.openDay||!researchOnly||
+      new Date(date(plan.day)+'T00:00:00Z').getUTCDay()!==0||preferences&&!preferences.schedule.weekendSummary))
+    return rejected('WEEKLY_REPORT_CALENDAR_OR_MODE_INVALID');
+  const week=weekly?assistantWeeklyPresentation(date(plan.day),input.weekly):null;
+  const entryCategories=entry=>entry.contentCategories||[...new Set(entry.sourceRefs.map(ref=>ref.kind==='auction'?'market':ref.kind))];
+  const selectedEntry=entry=>!preferences||(!entry.unscopedText||!['holdings-only','watchlist-only','industries-only'].includes(preferences.mode))&&
+    (!entry.requiresStrategyHorizon||preferences.investmentHorizon==='unspecified')&&assistantSubscription(preferences,{
+    center:entry.center,kind:entry.kind,codes:entry.codes,sectors:entry.sectors,
+    contentCategories:entryCategories(entry),
+    holdings:input.subscriptionHoldings,watchlist:input.subscriptionWatchlist,
+    // Content selection only. The original runtime independently checks its
+    // current authority and policy at admission and every transport attempt.
+    authorization:{authorized:true,allowHoldings:true,allowWatchlist:true}
+  }).matches===true;
   const included=researchOnly?['research']:plan.key==='evening'?['research','market','sector']:
     plan.key==='close'?['market','sector','research','portfolio']:['market','sector','portfolio','research'];
   const cards=center.cards.filter(card=>included.includes(card.id)&&card.ready);
   let entries=cards.flatMap(card=>center.detailEntries[card.id]);
-  if(plan.key==='auction'&&!researchOnly&&center.auctionSource) {
-    entries.unshift(...center.details.auction.map(line=>({line,sourceRefs:[center.auctionSource],codes:[],sectors:[]})));
+  if(week){
+    entries=entries.filter(entry=>entry.sourceRefs.every(ref=>ref.tradeDate>=week.from&&ref.tradeDate<=week.to));
+    const archived=week.entries.filter(entry=>typeof entry?.line==='string'&&entry.line.length<=480&&
+      Object.hasOwn(CENTERS,entry.center)&&['summary','research'].includes(entry.kind)&&
+      Array.isArray(entry.contentCategories)&&entry.contentCategories.length>0&&
+      entry.contentCategories.length<=ASSISTANT_CATEGORIES.length&&new Set(entry.contentCategories).size===entry.contentCategories.length&&
+      entry.contentCategories.every(category=>ASSISTANT_CATEGORIES.includes(category))&&
+      Array.isArray(entry.codes)&&entry.codes.length<=1000&&entry.codes.every(code=>/^\d{6}$/.test(code))&&
+      Array.isArray(entry.sectors)&&entry.sectors.length<=1000&&entry.sectors.every(name=>typeof name==='string'&&name.trim())&&
+      Array.isArray(entry.sourceRefs)&&entry.sourceRefs.length>0&&entry.sourceRefs.length<=4&&
+      entry.sourceRefs.every(ref=>sourceReference(ref,now,{kind:'research'}).ref));
+    entries.push(...archived.map(entry=>({...entry,weeklyArchive:true})));
   }
+  if(plan.key==='auction'&&!researchOnly&&center.auctionSource) {
+    entries.unshift(...center.details.auction.map(line=>({line,center:'market',kind:'summary',sourceRefs:[center.auctionSource],codes:[],sectors:[]})));
+  }
+  if(preferences)entries=entries.filter(selectedEntry);
   // Summary-only content never promotes ordinary, low-confidence or stale
   // candidates into an investment opportunity. Individual senders retain their rules.
-  const selected=!researchOnly&&center.session.continuous
-    ?center.candidates.filter(item=>item.view.opportunity.level<=2):[];
+  const selected=!researchOnly&&center.session.continuous&&(!preferences||
+    assistantOriginalHorizonPreference(preferences,'continuous-stock-observation').matches)
+    ?center.candidates.filter(item=>item.view.opportunity.level<=2&&(!preferences||assistantSubscription(preferences,{
+      center:'stock',kind:'opportunity',codes:[item.view.identity.code],
+      sectors:[...new Set(item.raws.flatMap(row=>[row.sector,row.industry,...(Array.isArray(row.sectors)?row.sectors:[])])
+        .filter(value=>typeof value==='string'&&value.trim()))],
+      opportunityLevel:item.view.opportunity.level,contentCategories:['stock'],
+      holdings:input.subscriptionHoldings,watchlist:input.subscriptionWatchlist,
+      authorization:{authorized:true,allowHoldings:true,allowWatchlist:true}
+    }).matches)) :[];
   const stocks=selected.flatMap(item=>item.raws);
   const stockRefs=selected.flatMap(item=>item.sourceRefs);
-  let message,sourceRefs,sourceAt,historical,contentCategories,settled=false;
+  let message,sourceRefs,sourceAt,historical,contentCategories,weeklyEvidenceUsed=false,settled=false;
   // Whole basis lines retain their original metadata. Removing omitted entries
   // is monotonic; no omitted headline may lend its codes or evidence hash to a
   // different visible report. A failed scope reconciliation stays unavailable.
@@ -240,18 +301,25 @@ function buildAssistantScheduledReport(report,input={}) {
     if(!sourceRefs.length||!entries.length&&!stocks.length)return rejected('NO_VERIFIABLE_SOURCE_SNAPSHOT');
     const sources=[...new Set(sourceRefs.map(ref=>ref.source))];sourceAt=Math.min(...sourceRefs.map(ref=>ref.sourceAt));
     historical=researchOnly||!center.session.continuous||sourceRefs.some(ref=>ref.tradeDate!==center.day||ref.kind!=='news'&&now-ref.sourceAt>15000);
-    contentCategories=[...new Set(sourceRefs.map(ref=>ref.kind==='auction'?'market':ref.kind))];
+    contentCategories=[...new Set([...entries.flatMap(entryCategories),...stockRefs.map(ref=>ref.kind)])];
     const onlyNews=contentCategories.length===1&&contentCategories[0]==='news';
     const hasMarketObservation=contentCategories.some(category=>['market','sector','stock'].includes(category));
-    const reportCenter=onlyNews||researchOnly||plan.key==='evening'||!hasMarketObservation?'research':'market';
+    const reportCenter=onlyNews?'research':contentCategories.includes('market')?'market':
+      contentCategories.includes('sector')?'sector':contentCategories.includes('portfolio')?'portfolio':
+        contentCategories.includes('stock')?'stock':'research';
     const scope=onlyNews?'仅整理已发布新闻，市场状态和参与条件仍待核实。':
       !hasMarketObservation?'仅整理已有研究或账户风险资料，市场状态和参与条件仍待核实。':
       historical?'按原始日期整理观察资料，当前参与条件等待重新核实。':'汇总现有市场、板块及账户观察。';
+    weeklyEvidenceUsed=weekly&&entries.some(entry=>entry.weeklyArchive===true);
+    // If all archive prose was excluded by scope or the message budget, its
+    // calendar/plan presentation must also disappear. Pure-news fallback has
+    // no hidden dependency on an unrelated private archive snapshot.
+    const weekView=weekly?assistantWeeklyPresentation(date(plan.day),weeklyEvidenceUsed?input.weekly:null):null;
     message=buildAssistantMessage({center:reportCenter,kind:onlyNews?'news':reportCenter==='research'?'research':'summary',eventId,
-      reportTitle:TITLES[plan.key],judgedAt:now,source:sources.join(' / '),sourceAt,
-      conclusion:TITLES[plan.key]+' · '+center.day+'。'+scope,basis:entries.map(entry=>entry.line),
-      conditions:['以原策略条件和独立风险裁决为准；缺少证据时保持观察。'],
-      risks:['旧报价及非连续竞价资料不能形成当前参与建议。','未成熟样本不计算胜率，新闻分类不构成已核实的价格影响。'],stocks,
+      reportTitle:weekView?.title||TITLES[plan.key],judgedAt:now,source:sources.join(' / '),sourceAt,
+      conclusion:weekView?weekView.conclusion:TITLES[plan.key]+' · '+center.day+'。'+scope,basis:entries.map(entry=>entry.line),
+      conditions:weekView?.conditions||['以原策略条件和独立风险裁决为准；缺少证据时保持观察。'],
+      risks:weekView?.risks||['旧报价及非连续竞价资料不能形成当前参与建议。','未成熟样本不计算胜率，新闻分类不构成已核实的价格影响。'],stocks,
       candidateScope:displayedCandidateScope(center.candidateScope,stocks)
     },{now});
     const visible=new Set(message.renderedSections.basis.split('\n'));
@@ -265,10 +333,13 @@ function buildAssistantScheduledReport(report,input={}) {
   const visibleNews=entries.filter(entry=>entry.news);
   const newsEvidenceIds=visibleNews.every(entry=>entry.newsEvidenceId)
     ?[...new Set(visibleNews.map(entry=>entry.newsEvidenceId))]:[];
+  const originalSourceEvidence=[...new Map(entries.filter(entry=>entry.originalSourceEvidence)
+    .map(entry=>[entry.originalSourceEvidence.fingerprint,entry.originalSourceEvidence])).values()];
   const event={center:message.center,kind:message.kind,codes,sectors,newsEvidenceIds,
     eventId:message.eventId,judgedAt:now,sourceAt,sourceRefs,contentCategories,
     dataQualityStatus:historical?'historical':'documented',privacy:'private',
-    researchOnly,authorizesDelivery:false,canTrade:false};
+    researchOnly,weeklyEvidenceUsed,...(originalSourceEvidence.length?{originalSourcesUsed:true,originalSourceEvidence}:{}),
+    authorizesDelivery:false,canTrade:false};
   return {ready:true,text:message.text,event,message,authorizesDelivery:false,canTrade:false};
 }
 

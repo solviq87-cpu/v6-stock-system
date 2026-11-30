@@ -479,7 +479,17 @@ function pushLog(ctx) {
 }
 function messageComposer(ctx) {
   if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});const title=input('title','','text',{required:true,maxlength:40});const content=el('textarea',{class:'fy-input',name:'text',required:true,maxlength:4000,rows:7});const channel=select('channel',[['private','个人私密通道']],'private');
-  host.append(form('写一条通知','发送前会展示内容与目标通道。',[field('标题',title),field('正文',content),field('送达范围',channel),toggle('force','允许穿过静默时段',false)],'预览通知',async data=>{const body={title:String(data.get('title')),text:String(data.get('text')),private:true,force:data.has('force')};review(ctx,host,'发送到'+(body.private?'私密通道':'公共通道'),body.title+'\n\n'+body.text+(body.force?'\n将穿过静默时段。':''),async()=>{await mutation(ctx,'/api/push-note',body);return{msg:'通知已提交；实际送达请查看投递追踪。'};});return{note:'请在上方预览中确认发送。'};}));return host;
+  host.append(form('写一条通知','发送前会展示内容与目标通道。',[field('标题',title),field('正文',content),field('送达范围',channel),toggle('force','允许穿过静默时段',false)],'预览通知',async data=>{const body={title:String(data.get('title')),text:String(data.get('text')),private:true,force:data.has('force')};review(ctx,host,'发送到'+(body.private?'私密通道':'公共通道'),body.title+'\n\n'+body.text+(body.force?'\n将穿过静默时段。':''),async()=>{
+    // A lost HTTP response cannot prove that the private queue rejected this
+    // request. Close this confirmation without offering an automatic resend.
+    let result;try{result=await ctx.api('/api/push-note',{method:'POST',body,signal:ctx.signal});}catch{}
+    if(result?.ok===false||result?.status==='blocked')throw Error(result.error||'本条通知已阻断，未发送。');
+    if(result?.status==='queued'&&result.gatewayAccepted===null&&result.receiverConfirmed===false)
+      return{msg:'通知已排队，尚未确认网关受理；请查看投递追踪。'};
+    if(result?.status==='accepted'&&result.gatewayAccepted===true&&result.receiverConfirmed===false)
+      return{msg:'网关已受理；手机实际接收仍待确认，请查看投递追踪。'};
+    return{msg:'通知状态待核对，请查看投递追踪，勿重复发送。'};
+  });return{note:'请在上方预览中确认发送。'};}));return host;
 }
 // Load editor-only state once per visit so polling cannot overwrite a draft.
 function settingsRead(ctx,read,render) {

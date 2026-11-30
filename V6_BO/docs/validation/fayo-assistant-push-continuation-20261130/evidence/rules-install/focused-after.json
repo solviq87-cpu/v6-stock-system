@@ -1,0 +1,26 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/assistant-installed-catalog.test.js",
+    "tests/push-rules-boundaries.test.js",
+    "tests/push-rules-content-safety.test.js",
+    "tests/push-rules-contract.test.js",
+    "tests/push-rules-scope.test.js",
+    "tests/investment-assistant-policy.test.js",
+    "tests/assistant-catalog-rule-adapter.test.js",
+    "tests/investment-assistant-runtime.missing-rules-new.test.js",
+    "tests/assistant-delivery-ledger.test.js",
+    "tests/assistant-delivery-history.test.js",
+    "tests/assistant-send-authority.test.js"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 9.122,
+  "logSha256": "481db863a73168eb01dd4c7339aad7f953f0f4b29fbc745c02a84e293675c252",
+  "tests": 314,
+  "pass": 314,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0
+}

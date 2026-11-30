@@ -403,6 +403,23 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
     if(input.action==='view')return notifications.markViewed({...common,rootCauseId:input.rootCauseId});
     return notifications.setMuted({...common,rootCauseId:input.rootCauseId,classification:input.classification,mutedUntil:input.mutedUntil});
   }
-  return {read,tick,update,observePlans,sendPlanAlert,invalidate:()=>{plansAt=0;planGeneration++;plansError='原冻结计划已失效，须重新读取';},status:snapshotStatus};
+  function originalObservations(accountId) {
+    if(!['pool','pre'].includes(accountId)||!isPrimary())throw Error('原主实例账户观察不可用');
+    const authority=noticeAuthorityVersion(),book=readBook(accountId);
+    const {accountEpochOf}=require('../core/account-equity-evidence');
+    const accountEpoch=accountEpochOf(book,accountId);
+    // This is the original validated lifecycle reader, not read(), refresh,
+    // tick or a new valuation. A page read cannot create a risk observation.
+    const view=notifications.read({accountId,accountEpoch});
+    const current=readBook(accountId);
+    if(!isPrimary()||noticeAuthorityVersion()!==authority||accountEpochOf(current,accountId)!==accountEpoch||
+      current.fingerprint!==book.fingerprint)throw Error('读取期间原账户或主实例授权已变化');
+    const positionCodes=Object.entries(book.account.positions).filter(([code,row])=>/^\d{6}$/.test(code)&&
+      Number.isSafeInteger(row?.quantity)&&row.quantity>0).map(([code])=>code);
+    return {accountKind:'paper',accountId,accountEpoch,accountRevision:book.revision,positionCodes,
+      updatedAt:view.updatedAt,groups:view.groups,authorizesDelivery:false,canTrade:false};
+  }
+  return {read,tick,update,observePlans,sendPlanAlert,originalObservations,
+    invalidate:()=>{plansAt=0;planGeneration++;plansError='原冻结计划已失效，须重新读取';},status:snapshotStatus};
 }
 module.exports={createRiskWorkbenchRuntime};

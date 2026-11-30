@@ -1,0 +1,137 @@
+✖ private owner is established only by candidate code confirmation and shares the original route commit (15.277337ms)
+✔ wrong code, probe-only and public changes cannot enroll a principal or bind a private recipient (11.672662ms)
+✖ principal changes while the gateway waits prevent staging despite an unchanged session token (6.402587ms)
+✖ confirmation cannot attach a staged challenge to another stable principal (7.059067ms)
+✖ an older unscoped candidate challenge cannot become a trusted owner during an upgrade (7.484206ms)
+✖ failed identity persistence retains the original recipient and the original challenge (8.457236ms)
+✖ failed route persistence never publishes a partial owner binding or replaces the old recipient (3.499897ms)
+✖ disabling a private route clears only that route binding and preserves its stable principal (11.305297ms)
+✖ partial principal dependencies cannot downgrade a private confirmation to the legacy unowned path (3.922705ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 1
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 213.247855
+
+✖ failing tests:
+
+test at V6_BO/tests/feishu-principal-binding.test.js:30:1
+✖ private owner is established only by candidate code confirmation and shares the original route commit (15.277337ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/feishu-principal-binding.test.js:36:45)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/feishu-principal-binding.test.js:60:1
+✖ principal changes while the gateway waits prevent staging despite an unchanged session token (6.402587ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/feishu-principal-binding.test.js:63:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: 'FEISHU_PRINCIPAL_CHANGED' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/feishu-principal-binding.test.js:68:1
+✖ confirmation cannot attach a staged challenge to another stable principal (7.059067ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/feishu-principal-binding.test.js:71:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: 'FEISHU_PRINCIPAL_CHANGED' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/feishu-principal-binding.test.js:76:1
+✖ an older unscoped candidate challenge cannot become a trusted owner during an upgrade (7.484206ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/feishu-principal-binding.test.js:78:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: 'FEISHU_PRINCIPAL_CHANGED' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/feishu-principal-binding.test.js:83:1
+✖ failed identity persistence retains the original recipient and the original challenge (8.457236ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/feishu-principal-binding.test.js:86:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: 'ACCESS_PERSIST_FAILED' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/feishu-principal-binding.test.js:91:1
+✖ failed route persistence never publishes a partial owner binding or replaces the old recipient (3.499897ms)
+  AssertionError [ERR_ASSERTION]: successfully established identity remains stable after route save failure
+      at TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/feishu-principal-binding.test.js:95:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/feishu-principal-binding.test.js:100:1
+✖ disabling a private route clears only that route binding and preserves its stable principal (11.305297ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/feishu-principal-binding.test.js:104:71)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/feishu-principal-binding.test.js:108:1
+✖ partial principal dependencies cannot downgrade a private confirmation to the legacy unowned path (3.922705ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/feishu-principal-binding.test.js:110:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: 'FEISHU_PRINCIPAL_UNAVAILABLE' },
+    operator: 'rejects',
+    diff: 'simple'
+  }

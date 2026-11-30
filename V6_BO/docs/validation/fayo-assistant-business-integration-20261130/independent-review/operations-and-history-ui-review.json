@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "/root/push_audit",
+  "mode": "independent read-only review",
+  "recordedAt": "2026-11-30T13:45:18.553881+00:00",
+  "repo": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO",
+  "baseCommit": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+  "result": "No remaining blocker found within the reviewed P18/P19 ordinary-notice, minimal health-obligation and original-history-display changes.",
+  "actions": {
+    "sourceEdited": false,
+    "testsEdited": false,
+    "testsExecutedByReviewer": false,
+    "backendStarted": false,
+    "externalMessagesSent": false,
+    "commitOrPush": false
+  },
+  "reviewedFileBytes": [
+    {
+      "file": "server.js",
+      "bytes": 1905954,
+      "sha256": "af26cb24a2b77c1039e46be9bae7ad5dd00f9f670c89374692328f9626902b71"
+    },
+    {
+      "file": "src/server/assistant-operations-producer.js",
+      "bytes": 4244,
+      "sha256": "c0ed6f92a06c870e2dda6800632c8aa22723cf813a501a987be8385becbcec56"
+    },
+    {
+      "file": "tests/assistant-operations-producer.test.js",
+      "bytes": 10311,
+      "sha256": "7f51a61105d400bf9ab454e00b3258927afc0237c74a994edd36905d7acc059a"
+    },
+    {
+      "file": "tests/operations-producer-wiring.test.js",
+      "bytes": 5622,
+      "sha256": "5ddfca1919d9ae1d46f8b2804619cea026a394b875e5eb672aba5b741ffd3a61"
+    },
+    {
+      "file": "tests/source-package-notice.test.js",
+      "bytes": 8347,
+      "sha256": "8c30b55e54b74c963173f0cccd4fbab426de9f9d1b7c276d0fc7684798104ef3"
+    },
+    {
+      "file": "tests/source-package-http.test.js",
+      "bytes": 2770,
+      "sha256": "c9900037bb2ec741469cdc20bd85a1eb5dc85950b06eacfcb76eb2f277e6747b"
+    },
+    {
+      "file": "public/nova/investment-assistant-view.mjs",
+      "bytes": 27562,
+      "sha256": "6babd6e4419dcf0cfb5ab2ec978608599f40a10c351c9c32962773447011bc80"
+    },
+    {
+      "file": "tests/investment-assistant-ui.test.js",
+      "bytes": 17817,
+      "sha256": "df508180d83883d39df574f954c87850a5c3550e91dba8c865faa5704d4d5a84"
+    }
+  ],
+  "byteScopeNote": "These are the bytes read when recording this review. Root owns the ongoing whole-tree freeze, regression and final source fingerprint; this file does not certify unrelated source changes.",
+  "findings": [
+    {
+      "id": "P18-original-ordinary-operations",
+      "status": "reviewed-no-blocker",
+      "evidence": [
+        "Only four explicit original purposes are accepted: opening-diagnostic, manual-review-failure, manual-auction-failure, source-package-ready. The helper cannot classify arbitrary text as urgency, A/B/C approval, risk or account security.",
+        "The helper captures original text, purpose, generation time and saved configuration revision; sticky rejection, synchronous callbacks, current primary/private authority and current source checks apply again at original queue dispatch.",
+        "Opening diagnostic rechecks its original day/window and observed pool counts; its body no longer claims confirmed gateway/device health or current investment candidates from those counts.",
+        "Manual failures require the unchanged original PUSH_LOG record with the exact corresponding failure status and the original request authorization. Raw diagnostic errors are not copied into the ordinary notice.",
+        "The server passes beforeSend into the original private pushAll/queue path; no second sender or backend is added."
+      ],
+      "limits": [
+        "This is a further restriction of original producers, not the first-task message-specific source/risk/strategy approval contract.",
+        "The helper does not invent a P-level or expiry; unified first-task rule linkage is still separate."
+      ]
+    },
+    {
+      "id": "P19-source-package",
+      "status": "reviewed-no-blocker",
+      "evidence": [
+        "The actual HTTP route retains original requireEditor and passes a dynamic original-request authorization callback to srcPkgShip.",
+        "The original current package object, file type, original byte length and SHA-256 are checked before admission and again by the original feishuProbe final callback.",
+        "srcpkg cap 1 reuses the original modDay and atomic pushgov writer. A slot is taken synchronously before awaiting transport and must be present in both current memory and the verified persisted document.",
+        "Accepted and unknown/malformed outcomes retain the slot. Only explicit rejected outcomes release it, and only on the captured same day. A late previous-day rejection cannot release a new-day slot.",
+        "The actual feishuProbe consumes its fifth callback inside the original platform scheduler and rechecks configuration revision/notice epoch immediately before the raw request.",
+        "Gateway acceptance is reported as gatewayStatus accepted with receiverConfirmed false; ambiguous results remain unknown and are not blindly retried.",
+        "Existing private-only and replica guards remain. Push display logs are not treated as persistence receipts."
+      ],
+      "limits": [
+        "Same original primary process and normal restart with retained pushgov storage are covered; this is not a distributed multi-primary locking proof.",
+        "No independent volume, stale snapshot freshness, production container recycle or real phone reception has been verified by this review.",
+        "Original source-package latest-link/lifecycle behavior is not upgraded into a long-term backup guarantee."
+      ]
+    },
+    {
+      "id": "ordinary-report-health-obligation",
+      "status": "reviewed-no-blocker",
+      "evidence": [
+        "Only an actually saved disabled assistant clears all original ordinary report obligations; any saved assistant config retires the already-retired old digest expectation.",
+        "Other original review/nextplan/auction obligations are not guessed from unrelated categories or schedules. Unreadable settings throw rather than masquerading as user opt-out.",
+        "The tick rechecks before the rule, after awaited heal, and before alert; missing records are no longer phrased as proof of missing phone reception or recycled container.",
+        "The independent dataStale and _healthAlert security/risk paths remain unchanged by this scope."
+      ],
+      "retractedHypothesis": "An earlier suspicion that the next-plan empty branch lacked preference checks relied on stale documentation. Current nextPlanNewsOptions already uses stockSummaryOptions and final beforeSend. No proven heal-send bypass was found or claimed; no patch was requested on that hypothesis."
+    },
+    {
+      "id": "original-event-history-ui",
+      "status": "reviewed-no-blocker",
+      "evidence": [
+        "The actual original normalizeRecord and normalizeAssistantDispatchPolicy contracts were checked; new tests create samples through those validators.",
+        "The UI displays eventVersion/change only when original deliveryScope and sourcePolicy schema/version/phase agree and policy/source IDs bind the same original event and message.",
+        "Missing, conflicting or caller-invented top-level labels do not create change evidence; owner/account and opaque policies are excluded from projection.",
+        "No predecessor relationship, opportunity evaluation, receive confirmation or complete history is manufactured. Existing 13 test bodies are retained and 3 tests appended.",
+        "The UI explicitly says that missing correction/retraction data does not establish that the old judgment remains valid."
+      ],
+      "limits": [
+        "Display of existing original metadata does not implement a missing production correction/invalidation producer or mature outcome evaluation."
+      ]
+    }
+  ],
+  "evidenceReviewed": [
+    {
+      "file": "/workspace/scratch/d1231d228727/assistant-business-integration-round/trusted-inputs/operations-guard/after-final.tap",
+      "sha256": "da799b78018b8f60f67815de51e93425480307f9da1d0212a1fd1522ec4c9f0d",
+      "counts": {
+        "tests": 31,
+        "pass": 31,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "note": "31/31 helper and existing preference-related tests; no duplicate aggregate claim.",
+      "reviewerReran": false
+    },
+    {
+      "file": "/workspace/scratch/d1231d228727/assistant-business-integration-round/operations-wire/source-package.before-bounded.tap",
+      "sha256": "a244a71ea53042fa75625e7a381fc19c2e4eb50ebb3265a87bc225cc1f08b228",
+      "counts": {
+        "tests": 8,
+        "pass": 0,
+        "fail": 8,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "note": "The bounded same-eight pre-change counterexamples fail 0/8; earlier unbounded interrupted before log is retained separately and not counted.",
+      "reviewerReran": false
+    },
+    {
+      "file": "/workspace/scratch/d1231d228727/assistant-business-integration-round/operations-wire/source-package.after.tap",
+      "sha256": "82a62a663d439603dc33f7302fe0c0a893c0ebb92e905ea6fe24d5d03f1897ad",
+      "counts": {
+        "tests": 8,
+        "pass": 7,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "note": "Intermediate 7/8: the added cross-midnight test had not injected its fake clock into the new helper. This failure is preserved; production checks were not relaxed.",
+      "reviewerReran": false
+    },
+    {
+      "file": "/workspace/scratch/d1231d228727/assistant-business-integration-round/operations-wire/source-package.after-clock-fixture.tap",
+      "sha256": "5f0cfdb192de053d81228b54412975e56adeeca02e45d0370e00b9365e4f3339",
+      "counts": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "note": "Same 8 tests after correcting only the test clock injection pass 8/8.",
+      "reviewerReran": false
+    },
+    {
+      "file": "/workspace/scratch/d1231d228727/assistant-business-integration-round/operations-wire/related.first.tap",
+      "sha256": "72d64618f0919c17984c7a3d86bfbd8f6aa8982944c2d8b09bc6aa63e1fce067",
+      "counts": {
+        "tests": 67,
+        "pass": 67,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "note": "Combined targeted related invocation passes 67/67; not added to overlapping component runs.",
+      "reviewerReran": false
+    },
+    {
+      "file": "/workspace/scratch/d1231d228727/assistant-business-integration-round/operations-wire/source-package-http.first.tap",
+      "sha256": "9c36fa4a2c5bbb1dd2531fd8d06aa79eb58a03b85e5e311f5091a95210013937",
+      "counts": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "note": "Initial added HTTP test expected 403, while the original route returns legacy 200/ok:false. Original authorization was not changed.",
+      "reviewerReran": false
+    },
+    {
+      "file": "/workspace/scratch/d1231d228727/assistant-business-integration-round/operations-wire/source-package-http.original-status.tap",
+      "sha256": "f873061f848cdeb98ab14343cf87f0c42cfd118af5b84b308e1e0a316befe235",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "note": "Corrected added HTTP expectation passes 1/1; still asserts denial payload, no send when disabled, accepted gateway-only result, duplicate suppression and actual original persisted daily slot. Private transport is an isolated fixture, not the live gateway.",
+      "reviewerReran": false
+    },
+    {
+      "file": "/workspace/scratch/d1231d228727/assistant-business-integration-round/preferences/ui-audit/history-change.before.tap",
+      "sha256": "659baed49eb4b84671d118bc7219e4bff3b2a880cff68373d08f8070cf395e19",
+      "counts": {
+        "tests": 16,
+        "pass": 14,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "note": "New history tests on previous UI: 14/16 pass, 2 fail.",
+      "reviewerReran": false
+    },
+    {
+      "file": "/workspace/scratch/d1231d228727/assistant-business-integration-round/preferences/ui-audit/history-change.after.tap",
+      "sha256": "f8d5ce6f999082f54ea780a682dedfc2b9b673cae1506374bbaba00752be0983",
+      "counts": {
+        "tests": 35,
+        "pass": 35,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "note": "History UI and original record-related invocation: 35/35. This does not certify complete investment-business UI or reception.",
+      "reviewerReran": false
+    }
+  ],
+  "countsPolicy": "All invocations are reported separately. Overlapping helper, source-package, UI, validator and full-related tests are not summed into an invented unique test total.",
+  "remainingOrdinaryCandidates": {
+    "P16": [
+      "server.js original release-complete notice",
+      "_release_publish.js onlineOk release confirmation",
+      "_post_publish_check.js successful release verification"
+    ],
+    "reasonNotBlindlyWired": "Existing authorized publisher paths include replica/manual roles; the current ordinary helper requires primary and has four explicit purposes. P16 needs its original request/version/target/receipt authority bound first. Reusing the helper unchanged would wrongly suppress an existing authorized publisher.",
+    "excludedFromOrdinaryToggle": [
+      "deployment fault/circuit-breaker/timeout",
+      "independent _healthAlert and data stale",
+      "password/device security",
+      "explicit user channel probe",
+      "arbitrary custom message",
+      "demo output"
+    ],
+    "claim": "This review does not claim every operations producer has completed migration."
+  },
+  "handoffLimits": [
+    "First-task H01 legitimate active queued-reservation and message-specific approval linkage remain separate work; no filtering of own queued history, clearing unknown or synthetic approval is justified here.",
+    "No real Feishu gateway, user phone, cloud container recovery, full regression, merge, release or complete 36-item acceptance is certified by this review."
+  ]
+}

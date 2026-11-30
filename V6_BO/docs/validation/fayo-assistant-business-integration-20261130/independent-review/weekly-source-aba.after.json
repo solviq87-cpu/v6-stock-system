@@ -1,0 +1,24 @@
+{
+  "command": [
+    "node",
+    "/workspace/scratch/d1231d228727/assistant-business-integration-round/independent-review/weekly-source-aba-probe.cjs",
+    "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO"
+  ],
+  "exitCode": 0,
+  "stdout": "{\"status\":\"unavailable\",\"retainedCurrentRevision\":2,\"recheckAccepted\":false,\"currentBytesEqualOriginalA\":false,\"usedOnlyIsolatedFixture\":true,\"realGateway\":false}\n",
+  "stderr": "",
+  "recordedAt": "2026-11-30T13:17:13.512461+00:00",
+  "sourceSha256": {
+    "src/server/assistant-weekly-source.js": "3dfd2d78b1c11993c8797ee5f03e9ce2cf6a4adfe898c9bd2d3a96df4025ffe0",
+    "src/research/shortline/store.mjs": "18413a821c1bd1d0c944d8c9250cafef9ac7cfdaaf8c804bd3b0037a209ccfce"
+  },
+  "scope": "Isolated original-reader counterexample only; no production gateway, phone, approval or full-regression claim.",
+  "observation": {
+    "status": "unavailable",
+    "retainedCurrentRevision": 2,
+    "recheckAccepted": false,
+    "currentBytesEqualOriginalA": false,
+    "usedOnlyIsolatedFixture": true,
+    "realGateway": false
+  }
+}

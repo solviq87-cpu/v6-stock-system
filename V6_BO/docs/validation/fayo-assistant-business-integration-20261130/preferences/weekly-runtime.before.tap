@@ -1,0 +1,68 @@
+TAP version 13
+# Subtest: the original Sunday slot captures the original archive, clips saved categories and carries its receipt to dispatch
+ok 1 - the original Sunday slot captures the original archive, clips saved categories and carries its receipt to dispatch
+  ---
+  duration_ms: 148.897296
+  type: 'test'
+  ...
+# Subtest: an archive edit after enqueue revokes the original queue without a transport or recipient confirmation
+ok 2 - an archive edit after enqueue revokes the original queue without a transport or recipient confirmation
+  ---
+  duration_ms: 17.195469
+  type: 'test'
+  ...
+# Subtest: saved preferences changing during asynchronous archive capture cancel that original report build
+ok 3 - saved preferences changing during asynchronous archive capture cancel that original report build
+  ---
+  duration_ms: 6.737301
+  type: 'test'
+  ...
+# Subtest: the normal daily path remains synchronous and never opens the weekly archive source
+ok 4 - the normal daily path remains synchronous and never opens the weekly archive source
+  ---
+  duration_ms: 7.802381
+  type: 'test'
+  ...
+# Subtest: a saved personal-only scope cannot relabel unscoped original review prose or future plans
+ok 5 - a saved personal-only scope cannot relabel unscoped original review prose or future plans
+  ---
+  duration_ms: 24.598226
+  type: 'test'
+  ...
+# Subtest: a fully filtered archive creates a news-only fallback with no residual private-archive receipt or conditions
+ok 6 - a fully filtered archive creates a news-only fallback with no residual private-archive receipt or conditions
+  ---
+  duration_ms: 16.138559
+  type: 'test'
+  ...
+# Subtest: turning off the saved weekly switch after enqueue revokes the old weekly body even when the daily slot remains
+not ok 7 - turning off the saved weekly switch after enqueue revokes the old weekly body even when the daily slot remains
+  ---
+  duration_ms: 22.126935
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/assistant-weekly-runtime-integration.test.js:171:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/assistant-weekly-runtime-integration.test.js:177:23)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 6
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 494.709802

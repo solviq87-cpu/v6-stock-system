@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 1,
+  "auditedAt": "2026-11-30T13:42:17.982772+00:00",
+  "baselineGitCommit": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+  "scope": "25 original UI management requirements, source/API review and authorized item22 display fix only",
+  "sources": {
+    "UI": {
+      "path": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/public/nova/investment-assistant-view.mjs",
+      "functions": [
+        "renderInvestmentAssistant",
+        "createAssistantSettingsSession",
+        "assistantHistoryRows",
+        "assistantEventChangeLabel"
+      ],
+      "sha256AtAudit": "6babd6e4419dcf0cfb5ab2ec978608599f40a10c351c9c32962773447011bc80"
+    },
+    "API": {
+      "path": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/server.js",
+      "functions": [
+        "investmentAssistantView",
+        "userConfigView",
+        "commitUserConfig",
+        "GET /api/investment-assistant",
+        "GET/POST /api/config",
+        "GET /api/push-log"
+      ],
+      "sha256AtAudit": "af26cb24a2b77c1039e46be9bae7ad5dd00f9f670c89374692328f9626902b71"
+    },
+    "PREF": {
+      "path": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/core/investment-assistant-preferences.js",
+      "functions": [
+        "assistantSchedule",
+        "assistantSubscription",
+        "assistantPrioritySubscription"
+      ],
+      "sha256AtAudit": "ac335314a0e3051db47635bb8c983081ee90a22a8763a280a83c589a6a44ebe7"
+    },
+    "SAVE": {
+      "path": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/server/investment-assistant-settings.js",
+      "functions": [
+        "readAssistantSettings",
+        "assistantSettingsPatch"
+      ],
+      "sha256AtAudit": "14f7330eef2a25741e6bd06c4e80ca68d3ee556725025e3462d59658e2ae8751"
+    },
+    "CENTER": {
+      "path": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/core/investment-assistant-center.js",
+      "functions": [
+        "buildAssistantScheduledReport"
+      ],
+      "sha256AtAudit": "ca9b5e5cc6de17f40cc7f11ea36e58a1aeab8b4196e0601dccdc67f630a9a1fb"
+    },
+    "RUNTIME": {
+      "path": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/server/investment-assistant-runtime.js",
+      "functions": [
+        "createInvestmentAssistantRuntime",
+        "normalizeAssistantDeliveryScope"
+      ],
+      "sha256AtAudit": "51ea843efe3cfadeda80a1abf739e67d272f97cc03b6f73f794c4d03fdac2a0c"
+    },
+    "OPS_UI": {
+      "path": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/public/nova/operations.js",
+      "functions": [
+        "investmentAssistant",
+        "preferences",
+        "settingForm",
+        "channelCard",
+        "pushLog"
+      ],
+      "sha256AtAudit": "1732fbd0899c2f0d715745f9d1056da6a6a29a19d73f3c1ba87346d7c4fa9110"
+    },
+    "FEISHU": {
+      "path": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/server/feishu-settings.js",
+      "functions": [
+        "view",
+        "change",
+        "confirmPrivate"
+      ],
+      "sha256AtAudit": "550a966927a07644b1029fb790c657dca8c7972cbeb796d2ed09b8d35900264c"
+    },
+    "DELIVERY": {
+      "path": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/core/notification-delivery-view.js",
+      "functions": [
+        "projectPushLogDelivery"
+      ],
+      "sha256AtAudit": "83a250eec086f4170fee21322f31e297daad7747365d44bffd019e48b38da6cc"
+    },
+    "INDEX": {
+      "path": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/server/assistant-dispatch-index.js",
+      "functions": [
+        "normalizeRecord",
+        "OUTCOMES",
+        "NEXT"
+      ],
+      "sha256AtAudit": "2e9813c8c5076913bcca04980ae18d1a6d79a4642d037a24a29f672d6bf5a795"
+    },
+    "RESEARCH_UI": {
+      "path": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/public/nova/research-records.js",
+      "functions": [
+        "renderRecords",
+        "/api/research/workspace"
+      ],
+      "sha256AtAudit": "e48fb2cb7f081f2ea71149480524898f15952f693e2858429166a7183254b9f5"
+    },
+    "OUTCOMES": {
+      "path": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/core/pushed-outcome-review.js",
+      "functions": [
+        "collectAcceptedGroups",
+        "reviewPushedOutcomes",
+        "summarizeOutcomes"
+      ],
+      "sha256AtAudit": "3adf502e395e45536d0bc953e136e9ab93577ab2e81669ea32923c7f78325a9c"
+    },
+    "HTTP_TEST": {
+      "path": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/investment-assistant-http.test.js",
+      "functions": [
+        "authenticated devices/relogin/process replacement",
+        "defaults via original configuration CAS"
+      ],
+      "sha256AtAudit": "16763041a209865c529a2b7bd8abc901cd712313ec7e3fa99c5a183dc5d49150"
+    },
+    "BROWSER": {
+      "path": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/scripts/fayo-assistant-browser-check.js",
+      "functions": [
+        "1440/390 actual UI",
+        "desktop-save/mobile-readback",
+        "409 draft rebase",
+        "default draft/cancel",
+        "readback failure without duplicate POST"
+      ],
+      "sha256AtAudit": "41fffd063abd19be3863247f259e43bb2a7308a3666155b08a663a4f217c9760"
+    }
+  },
+  "items": [
+    {
+      "number": 1,
+      "name": "推送总开关",
+      "engineeringStatus": "工程已接线（范围明确）",
+      "implementation": "enabled 经原配置 CAS 保存，调度、摘要和原已接入 producer 消费。页头明确独立风险巡检、验证码仍沿原安全规则。",
+      "evidence": [
+        "UI",
+        "API",
+        "PREF"
+      ],
+      "remainingBoundary": "不能把助理开关当作绕过或关闭强制风险、安全规则。"
+    },
+    {
+      "number": 2,
+      "name": "分类推送开关",
+      "engineeringStatus": "工程已接线（范围明确）",
+      "implementation": "八类字段完整读回；摘要按实际正文类别过滤，原 producer 继续独立审批。",
+      "evidence": [
+        "UI",
+        "PREF",
+        "CENTER"
+      ],
+      "remainingBoundary": "不据前端开关声称全部历史 producer 已统一。"
+    },
+    {
+      "number": 3,
+      "name": "市场提醒",
+      "engineeringStatus": "工程已接线",
+      "implementation": "市场类别与摘要范围有实际消费者；原始来源缺失时保持未知。",
+      "evidence": [
+        "UI",
+        "PREF",
+        "CENTER"
+      ],
+      "remainingBoundary": "真实市场数据可用性不是 UI 缺陷。"
+    },
+    {
+      "number": 4,
+      "name": "板块提醒",
+      "engineeringStatus": "工程已接线",
+      "implementation": "sector 开关参与整条资料筛选和最终事件类别。",
+      "evidence": [
+        "UI",
+        "PREF",
+        "CENTER"
+      ],
+      "remainingBoundary": "原资金证据和独立规则仍必需。"
+    },
+    {
+      "number": 5,
+      "name": "智能个股提醒",
+      "engineeringStatus": "工程已接线（证据约束）",
+      "implementation": "stock 开关、原股票 producer 和已保存周期共同收窄；没有原批准不能升级机会。",
+      "evidence": [
+        "UI",
+        "PREF",
+        "CENTER"
+      ],
+      "remainingBoundary": "短中长期无可信原周期合同的限制已在本轮核心交接保留。"
+    },
+    {
+      "number": 6,
+      "name": "自选股提醒",
+      "engineeringStatus": "工程已接线（模式入口）",
+      "implementation": "watchlist-only 模式引用原后台自选列表，出队复查；不是另一份本地名单。",
+      "evidence": [
+        "UI",
+        "PREF",
+        "API"
+      ],
+      "remainingBoundary": "整条资料范围不明时不纳入，不凭当前名单倒推旧归属。"
+    },
+    {
+      "number": 7,
+      "name": "持仓风险提醒",
+      "engineeringStatus": "工程已接线（保留原独立风险）",
+      "implementation": "portfolio 类别及 holdings-only 模式真实保存；原持仓巡检、独立风险规则继续保留。",
+      "evidence": [
+        "UI",
+        "PREF",
+        "API"
+      ],
+      "remainingBoundary": "此页不承诺接管原全部风险任务。"
+    },
+    {
+      "number": 8,
+      "name": "新闻及政策提醒",
+      "engineeringStatus": "工程已接线",
+      "implementation": "news 开关过滤原已核验新闻，最终事件与可见新闻身份对应。",
+      "evidence": [
+        "UI",
+        "PREF",
+        "CENTER"
+      ],
+      "remainingBoundary": "缺少原新闻证据时拒绝形成正文，属于正确门禁。"
+    },
+    {
+      "number": 9,
+      "name": "AI研究提醒",
+      "engineeringStatus": "工程已接线（证据约束）",
+      "implementation": "research 开关与 AI 研究模式沿原研究来源，训练日志不能构成投资结论。",
+      "evidence": [
+        "UI",
+        "PREF",
+        "CENTER"
+      ],
+      "remainingBoundary": "不承诺有成熟样本、模型晋级或新周期证明。"
+    },
+    {
+      "number": 10,
+      "name": "系统运行提醒",
+      "engineeringStatus": "入口与后端消费已接",
+      "implementation": "operations 类别已保存；本轮总管接入原运维 producer 的复查链。",
+      "evidence": [
+        "UI",
+        "PREF",
+        "API"
+      ],
+      "remainingBoundary": "本轮运维组合完整门禁由总管统一验证，不能引用父提交绿替代。"
+    },
+    {
+      "number": 11,
+      "name": "推送时间设置",
+      "engineeringStatus": "工程已接线",
+      "implementation": "五个北京时间报告时刻、盘中监控、非交易日和周末偏好均由实际调度消费。",
+      "evidence": [
+        "UI",
+        "PREF",
+        "CENTER"
+      ],
+      "remainingBoundary": "仅在实际日历和到时时段生成，不补造休市交易窗口。"
+    },
+    {
+      "number": 12,
+      "name": "推送频率设置",
+      "engineeringStatus": "工程已接线",
+      "implementation": "cooldownMinutes 双向映射原 pushCooldownMin；原频率门禁消费。",
+      "evidence": [
+        "UI",
+        "SAVE",
+        "API"
+      ],
+      "remainingBoundary": "仍执行各原 producer 和平台限制。"
+    },
+    {
+      "number": 13,
+      "name": "消息优先级设置",
+      "engineeringStatus": "工程已接线（五摘要范围）",
+      "implementation": "minimumPriority 仅按已审核等级筛选五类摘要，P0 不被等级偏好删除；UI 明示范围。",
+      "evidence": [
+        "UI",
+        "PREF",
+        "RUNTIME"
+      ],
+      "remainingBoundary": "不是全生产者优先级统一完成证明。"
+    },
+    {
+      "number": 14,
+      "name": "普通消息数量限制",
+      "engineeringStatus": "工程已接线",
+      "implementation": "maxOrdinaryPerDay 映射原 pushDailyMsgs；0 明确表示不设普通数量上限。",
+      "evidence": [
+        "UI",
+        "SAVE",
+        "API"
+      ],
+      "remainingBoundary": "紧急规则、平台限流和权限门禁不受此偏好替代。"
+    },
+    {
+      "number": 15,
+      "name": "免打扰模式",
+      "engineeringStatus": "工程已接线",
+      "implementation": "起止时间与启用状态保存到原 quietStart/quietEnd；冲突和无效值拒绝。",
+      "evidence": [
+        "UI",
+        "SAVE",
+        "API"
+      ],
+      "remainingBoundary": "原强制安全和重要风险例外保持原规则。"
+    },
+    {
+      "number": 16,
+      "name": "飞书链接添加",
+      "engineeringStatus": "工程已接线，现场另验",
+      "implementation": "原通道管理入口，私密候选先验身份和新通道；确认后才替换原路由。",
+      "evidence": [
+        "UI",
+        "OPS_UI",
+        "FEISHU"
+      ],
+      "remainingBoundary": "真实机器人配置及接收需现场授权条件。"
+    },
+    {
+      "number": 17,
+      "name": "签名密钥管理",
+      "engineeringStatus": "工程已接线",
+      "implementation": "密码输入，留空保留；读取只返回 hasSecret/掩码，使用原私有设置持久化。",
+      "evidence": [
+        "OPS_UI",
+        "FEISHU",
+        "API"
+      ],
+      "remainingBoundary": "不将私有文件保护表述成不存在的全链路加密保证。"
+    },
+    {
+      "number": 18,
+      "name": "通道验证及测试",
+      "engineeringStatus": "工程已接线，现场另验",
+      "implementation": "实际 settings/feishu 测试/候选确认路径区分网关拒绝、未知、受理；UI 明示终端待确认。",
+      "evidence": [
+        "OPS_UI",
+        "FEISHU",
+        "API"
+      ],
+      "remainingBoundary": "概览 gatewayVerified/receiverConfirmed 仍保守 false；真实网关和手机回执不由浏览器夹具证明。"
+    },
+    {
+      "number": 19,
+      "name": "实际消息预览",
+      "engineeringStatus": "工程已接线（当前时段/已保存配置）",
+      "implementation": "GET investment-assistant 调用原 runtime.preview，显示当前到时且获准的实际正文；草稿与六中心观察明确另列。",
+      "evidence": [
+        "UI",
+        "API",
+        "CENTER",
+        "RUNTIME"
+      ],
+      "remainingBoundary": "未到时/数据或审批不足会无正文；不是 UI 静态假预览，也不是草稿发送模拟。"
+    },
+    {
+      "number": 20,
+      "name": "历史推送查询",
+      "engineeringStatus": "工程部分完成（覆盖明确）",
+      "implementation": "助理历史按状态和 event/message ID 查询近期100条；原投递追踪展示200条、API上限500。",
+      "evidence": [
+        "UI",
+        "OPS_UI",
+        "API",
+        "INDEX"
+      ],
+      "remainingBoundary": "不等于全 producer/全时间段持久历史检索；原 H01 覆盖缺口继续保留。"
+    },
+    {
+      "number": 21,
+      "name": "发送失败原因",
+      "engineeringStatus": "工程已展示现有返回原因",
+      "implementation": "助理 reason 与审核版本、原流水 error/note 和投递依据可见；未知与失败不写成设备收到。",
+      "evidence": [
+        "UI",
+        "OPS_UI",
+        "DELIVERY",
+        "INDEX"
+      ],
+      "remainingBoundary": "后台只记录概括原因时，前端不补造更细原因或自动重发。"
+    },
+    {
+      "number": 22,
+      "name": "原消息修正及失效状态",
+      "engineeringStatus": "本轮修复前端投影；整项仍部分完成",
+      "implementation": "已显示 expired/revoked。新增仅从同一 event/message 绑定且 scope/sourcePolicy 一致的原 change/version 展示更正、撤回和版本；未记录明确未知。",
+      "evidence": [
+        "UI",
+        "RUNTIME",
+        "INDEX"
+      ],
+      "remainingBoundary": "不补造前一消息关联、不证明每个 producer 已发出更正事件、不宣称全生产链完成。"
+    },
+    {
+      "number": 23,
+      "name": "历史机会表现",
+      "engineeringStatus": "仍有实质工程缺口",
+      "implementation": "当前按钮只导航 lab/records；该页查询研究 workspace，并未携带消息或事件身份。旧 pushed-outcome-review 是按日/证券的收盘方向描述统计。",
+      "evidence": [
+        "UI",
+        "RESEARCH_UI",
+        "OUTCOMES"
+      ],
+      "remainingBoundary": "缺同消息到原研究/成熟结果的可信关联；不能把通用研究页或收盘上涨率当推送后收益/胜率。"
+    },
+    {
+      "number": 24,
+      "name": "恢复默认设置",
+      "engineeringStatus": "工程已接线",
+      "implementation": "默认值来自后台 defaults，先进入草稿；确认保存复用原 CAS，取消恢复已存值，读取默认不会清除历史。",
+      "evidence": [
+        "UI",
+        "API",
+        "HTTP_TEST",
+        "BROWSER"
+      ],
+      "remainingBoundary": "这是明确的草稿工作流，不是未实现保存。"
+    },
+    {
+      "number": 25,
+      "name": "配置保存及跨设备同步",
+      "engineeringStatus": "工程已接线，有原真实后端证据",
+      "implementation": "同 GET/POST config、expectedRevision、持久存储读回；409 保草稿并显式合并，读回失败不重复 POST。原 HTTP 覆盖双登录/进程替换。",
+      "evidence": [
+        "UI",
+        "API",
+        "SAVE",
+        "HTTP_TEST",
+        "BROWSER"
+      ],
+      "remainingBoundary": "3eb 的1440/390隔离浏览器已通过；本轮新增列和新组合完整UI由总管CI再验，不称真机或借父绿。"
+    }
+  ],
+  "ownedFiles": {
+    "public/nova/investment-assistant-view.mjs": {
+      "sha256": "6babd6e4419dcf0cfb5ab2ec978608599f40a10c351c9c32962773447011bc80",
+      "bytes": 27562
+    },
+    "tests/investment-assistant-ui.test.js": {
+      "sha256": "df508180d83883d39df574f954c87850a5c3550e91dba8c865faa5704d4d5a84",
+      "bytes": 17817
+    }
+  },
+  "previousFrozen14FilesUnchanged": true,
+  "original13UiAssertionsPreservedByteForByte": true,
+  "validation": {
+    "before": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/investment-assistant-ui.test.js"
+      ],
+      "counts": {
+        "tests": 16,
+        "pass": 14,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "log": "/workspace/scratch/d1231d228727/assistant-business-integration-round/preferences/ui-audit/history-change.before.tap"
+    },
+    "after": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/investment-assistant-ui.test.js",
+        "tests/investment-assistant-priority.test.js",
+        "tests/investment-assistant-settings.test.js"
+      ],
+      "counts": {
+        "tests": 35,
+        "pass": 35,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "log": "/workspace/scratch/d1231d228727/assistant-business-integration-round/preferences/ui-audit/history-change.after.tap"
+    },
+    "diffCheck": "passed"
+  },
+  "priorBrowserEvidence": {
+    "path": "/workspace/scratch/d1231d228727/recovery-closeout-remote-validation/ui/browser-evidence-summary.json",
+    "exactHead": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+    "prRun": 46414859569,
+    "pushRun": 46414852407,
+    "viewports": [
+      1440,
+      390
+    ],
+    "usedAsCurrentChangeValidation": false
+  },
+  "remainingEngineering": [
+    "Item20 original all-producer historical coverage and comprehensive historical query scope remain incomplete.",
+    "Item22 producer-wide correction/invalidated judgment generation and truthful previous-message linkage remain outside this UI-only fix.",
+    "Item23 no trusted same-message link to original research/mature outcomes; do not derive new win-rate statistics or claim the generic research link closes it."
+  ],
+  "realGateway": false,
+  "realDeviceReceipt": false,
+  "newBrowserRun": false,
+  "sourceFilesOtherThanOwnedModifiedByThisTask": false
+}

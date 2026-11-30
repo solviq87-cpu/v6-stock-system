@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: saved ordinary operations preferences stop source-package notices without hiding the original upload
+not ok 1 - saved ordinary operations preferences stop source-package notices without hiding the original upload
+  ---
+  duration_ms: 26.037854
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:53:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:55:69)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: source-package accepted receipt proves only gateway acceptance and reserves through the original writer before dispatch
+not ok 2 - source-package accepted receipt proves only gateway acceptance and reserves through the original writer before dispatch
+  ---
+  duration_ms: 3.436526
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:59:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'accepted'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'accepted'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:61:41)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: unknown and malformed gateway results keep the daily reservation across a fresh producer lifetime without display history
+not ok 3 - unknown and malformed gateway results keep the daily reservation across a fresh producer lifetime without display history
+  ---
+  duration_ms: 1.106916
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:67:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'unknown'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unknown'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:70:72)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: simultaneous original uploads cannot both enter the private provider while the first request is in flight
+not ok 4 - simultaneous original uploads cannot both enter the private provider while the first request is in flight
+  ---
+  duration_ms: 1.323075
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:77:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:82:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: unconfirmed original quota writes or syncs prevent any outbound source-package request
+not ok 5 - unconfirmed original quota writes or syncs prevent any outbound source-package request
+  ---
+  duration_ms: 1.185196
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:86:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:89:42)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: only explicit rejection releases a current-day reservation for a subsequent authorized upload
+not ok 6 - only explicit rejection releases a current-day reservation for a subsequent authorized upload
+  ---
+  duration_ms: 1.167033
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:94:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'rejected'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'rejected'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:96:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: queued settings changes, request revocation and source replacement are rechecked at the actual private dispatch
+not ok 7 - queued settings changes, request revocation and source replacement are rechecked at the actual private dispatch
+  ---
+  duration_ms: 2.080585
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:100:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'rejected'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'rejected'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:108:39)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a late rejection from the preceding day cannot release the new day reservation
+not ok 8 - a late rejection from the preceding day cannot release the new day reservation
+  ---
+  duration_ms: 2.369479
+  type: 'test'
+  location: '/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:113:1'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open '/tmp/fayo-srcpkg-notice-xpPM5O/pushgov.json'"
+  code: 'ENOENT'
+  stack: |-
+    Object.readFileSync (node:fs:483:20)
+    h.disk (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:49:28)
+    TestContext.<anonymous> (/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/tests/source-package-notice.test.js:118:18)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 0
+# fail 8
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 266.308385

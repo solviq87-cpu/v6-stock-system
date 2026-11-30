@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-30",
+  "timeZone": "Asia/Shanghai",
+  "parent": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+  "branch": "work/fayo-assistant-closeout-20261130",
+  "pullRequest": "https://github.com/solviq87-cpu/v6-stock-system/pull/641",
+  "identity": "本文件所在提交；源码指纹不是提交SHA。该提交自己的远端回执在原PR和独立回执包继续追加。",
+  "sourceFingerprint": {
+    "sha256": "c547d6074f2530e474065817e113e0a5871741bdbc914abd3cd3f94b22643523",
+    "files": 2962,
+    "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+  },
+  "sourceManifest": "SOURCE_MANIFEST.json",
+  "nativeRegression": {
+    "stage": "full",
+    "startedAtUTC": "2026-11-30T13:57:47.743705+00:00",
+    "command": [
+      "npm",
+      "test"
+    ],
+    "exitCode": 0,
+    "durationSeconds": 418.708,
+    "sourceBefore": {
+      "sha256": "c547d6074f2530e474065817e113e0a5871741bdbc914abd3cd3f94b22643523",
+      "files": 2962,
+      "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+    },
+    "sourceAfter": {
+      "sha256": "c547d6074f2530e474065817e113e0a5871741bdbc914abd3cd3f94b22643523",
+      "files": 2962,
+      "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+    },
+    "sourceUnchanged": true,
+    "counts": {
+      "tests": 10480,
+      "pass": 10476,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 4,
+      "todo": 0
+    },
+    "log": "full.tap",
+    "environment": {
+      "TZ": "Asia/Shanghai",
+      "testConcurrency": "2",
+      "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "nativeTestSkipsRetained": true
+    },
+    "productionDeployed": false,
+    "realFeishuVerified": false,
+    "realDeviceReceipt": false
+  },
+  "nativeLogArchive": "full.tap.gz",
+  "skipReasons": [
+    "ok 4766 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+    "ok 6229 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+    "ok 6545 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+    "ok 6547 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+  ],
+  "supportingChecks": {
+    "static": {
+      "stage": "static",
+      "startedAtUTC": "2026-11-30T13:57:47.743611+00:00",
+      "command": [
+        "npm",
+        "run",
+        "check"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 7.773,
+      "sourceBefore": {
+        "sha256": "c547d6074f2530e474065817e113e0a5871741bdbc914abd3cd3f94b22643523",
+        "files": 2962,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceAfter": {
+        "sha256": "c547d6074f2530e474065817e113e0a5871741bdbc914abd3cd3f94b22643523",
+        "files": 2962,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceUnchanged": true,
+      "counts": {},
+      "log": "static.log",
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "testConcurrency": "2",
+        "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "nativeTestSkipsRetained": true
+      },
+      "productionDeployed": false,
+      "realFeishuVerified": false,
+      "realDeviceReceipt": false
+    },
+    "boot-isolated": {
+      "stage": "boot-isolated",
+      "startedAtUTC": "2026-11-30T13:57:47.708555+00:00",
+      "command": [
+        "node",
+        "tests/full-server-isolated-smoke.js"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 1.345,
+      "sourceBefore": {
+        "sha256": "c547d6074f2530e474065817e113e0a5871741bdbc914abd3cd3f94b22643523",
+        "files": 2962,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceAfter": {
+        "sha256": "c547d6074f2530e474065817e113e0a5871741bdbc914abd3cd3f94b22643523",
+        "files": 2962,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceUnchanged": true,
+      "counts": {},
+      "log": "boot-isolated.log",
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "testConcurrency": "2",
+        "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "nativeTestSkipsRetained": true
+      },
+      "productionDeployed": false,
+      "realFeishuVerified": false,
+      "realDeviceReceipt": false
+    },
+    "boot-offline": {
+      "stage": "boot-offline",
+      "startedAtUTC": "2026-11-30T13:57:47.726469+00:00",
+      "command": [
+        "node",
+        "tests/full-server-isolated-smoke.js",
+        "--offline-normal-boot"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 16.112,
+      "sourceBefore": {
+        "sha256": "c547d6074f2530e474065817e113e0a5871741bdbc914abd3cd3f94b22643523",
+        "files": 2962,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceAfter": {
+        "sha256": "c547d6074f2530e474065817e113e0a5871741bdbc914abd3cd3f94b22643523",
+        "files": 2962,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceUnchanged": true,
+      "counts": {},
+      "log": "boot-offline.log",
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "testConcurrency": "2",
+        "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "nativeTestSkipsRetained": true
+      },
+      "productionDeployed": false,
+      "realFeishuVerified": false,
+      "realDeviceReceipt": false
+    }
+  },
+  "firstFrozenRegression": {
+    "stage": "full",
+    "startedAtUTC": "2026-11-30T13:50:38.198753+00:00",
+    "command": [
+      "npm",
+      "test"
+    ],
+    "exitCode": 1,
+    "durationSeconds": 391.492,
+    "sourceBefore": {
+      "sha256": "d88554f7683509b6c28e0bdce7cfe89981b136595853d037bbdfb4ab1231344c",
+      "files": 2962,
+      "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+    },
+    "sourceAfter": {
+      "sha256": "d88554f7683509b6c28e0bdce7cfe89981b136595853d037bbdfb4ab1231344c",
+      "files": 2962,
+      "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+    },
+    "sourceUnchanged": true,
+    "counts": {
+      "tests": 10480,
+      "pass": 10475,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 4,
+      "todo": 0
+    },
+    "log": "full.tap",
+    "environment": {
+      "TZ": "Asia/Shanghai",
+      "testConcurrency": "2",
+      "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "nativeTestSkipsRetained": true
+    },
+    "productionDeployed": false,
+    "realFeishuVerified": false,
+    "realDeviceReceipt": false
+  },
+  "firstFailureRepair": {
+    "file": "V6_BO/tests/access-change-persistence.test.js",
+    "change": "原VM仅补真实preparePrincipalIdentity依赖，全部原断言保留。",
+    "evidence": "trusted-inputs/access-change-fixture-audit/summary.json"
+  },
+  "stageEvidence": {
+    "horizonWeekly": "preferences/SUMMARY.json",
+    "principal": "trusted-inputs/trusted-input-summary.json",
+    "principalHttp": "principal-wire/http-after-correct-recovery-input.tap",
+    "operations": "operations-wire/related.first.tap",
+    "operationsHttp": "operations-wire/source-package-http.original-status.tap",
+    "device": "trusted-inputs/p24-otp-audit/final-summary.json",
+    "historyUi": "preferences/ui-audit/FROZEN_FILES.json",
+    "ui25Mapping": "preferences/ui-audit/UI_API_MATRIX.json"
+  },
+  "countsPolicy": "各专项与原关联有重叠，执行阶段不同，不相加为全量；当前全量仅采用本次冻结npm test。",
+  "independentReviews": [
+    "independent-review/weekly-principal-review.json",
+    "independent-review/operations-and-history-ui-review.json",
+    "trusted-inputs/p24-otp-audit/final-summary.json"
+  ],
+  "legacyAdditionalChecks": {
+    "status": "baseline-identical-failures-retained",
+    "evidence": "trusted-inputs/p24-otp-audit/final-summary.json",
+    "note": "额外旧_param_boundary和_rollback脚本在精确3eb基线同败，不属于npm test的成功声明；未改断言或抹除失败。"
+  },
+  "previousRemoteCheckpoint": {
+    "sha": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+    "nativeEach": 10363,
+    "nativeRuns": 2,
+    "fullUiEntrancesEach": 47,
+    "fullUiRuns": 2,
+    "sixWorkflows": "success",
+    "evidence": [
+      "PARENT_SIX_RUNS.json",
+      "PARENT_NATIVE_CI.json",
+      "PARENT_BROWSER_CI.json"
+    ],
+    "proofOfCurrentCommit": false
+  },
+  "currentCommitRemote": {
+    "status": "pending-containing-commit",
+    "requiredWorkflows": 6,
+    "fullUiEntrancesEach": 47,
+    "assistantAndSettingsViewports": [
+      1440,
+      390
+    ],
+    "klineViewports": [
+      320,
+      390,
+      1366
+    ],
+    "receiptLocation": "原PR #641精确HEAD及独立回执包"
+  },
+  "remainingEngineering": [
+    "可信生产buildRuleInput/resolveEvidence/批准timingPolicies",
+    "H01合法活动预留续接合同",
+    "全部生产者的原事件、完整归属和全部类别优先级/历史/更正恢复",
+    "真实短中长期策略期限及完整周资料覆盖",
+    "同消息后续表现、成熟评价和原审批学习闭环"
+  ],
+  "productionDeployed": false,
+  "realNotificationsSent": false,
+  "gatewayAcceptedVerified": false,
+  "deviceReceiptVerified": false,
+  "userReportedDeviceStatus": "用户明确报告现有手机可收，并已授权单次原私密测试；本轮因缺正式完整Node入口和管理会话尚未发送。",
+  "rollback": "先停写并保全完整私有账户/订单/账本/配置/稳定身份/通道绑定/推送索引与归档；未知占位不清除，旧卷不覆盖最新。",
+  "firstFrozenRegressionEvidence": "first-regression/full.json",
+  "firstFrozenLogArchive": "first-regression/full.tap.gz",
+  "evidenceManifest": "EVIDENCE_MANIFEST.json",
+  "archiveGuide": "ARCHIVES.md"
+}

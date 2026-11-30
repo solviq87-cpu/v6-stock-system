@@ -2,6 +2,7 @@
 
 const {createHash}=require('node:crypto');
 const {readAssistantPreferences}=require('../core/investment-assistant-preferences');
+const {assistantOriginalHorizonPreference}=require('../core/investment-assistant-horizon');
 const {MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
 const symbol=value=>typeof value==='string'&&/^\d{6}$/.test(value);
 const time=value=>Number.isSafeInteger(value)&&value>0&&value<=MAX_MARKET_INSTANT;
@@ -80,6 +81,8 @@ function createAssistantIntradayProducer({readConfiguration,readHoldings,readWat
     if(!p.enabled)return 'assistant-disabled';
     if(!p.schedule.monitor)return 'intraday-monitor-disabled';
     if(!p.categories.stock)return 'stock-category-disabled';
+    const horizon=assistantOriginalHorizonPreference(p,'p03-intraday');
+    if(!horizon.matches)return horizon.reason;
     if(!entry.rows.length||entry.rows.some(row=>!symbol(row.code)))return 'original-symbol-scope-unavailable';
     // Legacy P03 has no authoritative level-one opportunity receipt. A score,
     // probability, row.approved or caller-provided level cannot create one.

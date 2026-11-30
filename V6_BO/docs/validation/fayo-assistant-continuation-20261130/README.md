@@ -1,3 +1,21 @@
+# 最新推送续接入口
+
+本轮完整交接、原36项逐项接续、源指纹和精确本地门禁见 [HANDOFF_COMPLETE.md](../fayo-assistant-push-continuation-20261130/HANDOFF_COMPLETE.md)。远端本提交回执按原PR #641精确SHA记录；下方保留历史记录。
+
+# 最新推送续接入口
+
+本轮完整交接、原36项逐项接续、源指纹和精确本地门禁见 [HANDOFF_COMPLETE.md](../fayo-assistant-push-continuation-20261130/HANDOFF_COMPLETE.md)。远端本提交回执按原PR #641精确SHA记录；下方保留历史记录。
+
+## 本轮继续集成（2026-11-30）
+
+父提交 `3eb96d9a3e055deaf7b224cd3afa825f64fb1aab`，继续原PR #641。当前2962文件冻结源 `c547d6074f2530e474065817e113e0a5871741bdbc914abd3cd3f94b22643523`，完整本地10480项：10476通过、0失败/取消、4原条件跳过；静态、正常与禁网完整启动通过。首轮失败、修正及源码指纹独立保留。
+
+本轮补原周期/周资料、稳定身份与新私密归属、普通运维/源码包预留、设备审批当前性及原历史更正显示。完整规则、全生产者历史/同消息评价与正式现场仍有明确余项，不能写成全部完成。新提交自己的六CI及完整47入口UI见原PR精确回执。
+
+[本轮说明](../fayo-assistant-business-integration-20261130/README.md) · [原36项验收](ACCEPTANCE_MATRIX.md) · [续接与具体余项](../fayo-assistant-business-integration-20261130/HANDOFF.md) · [部署交接](../fayo-assistant-business-integration-20261130/DEPLOYMENT.md)。
+
+## 以下为此前各阶段原交接记录
+
 # 第二份任务续接：统一推送工程与验证
 
 ## 当前检查点：新源码本地门禁与已完成远端证据

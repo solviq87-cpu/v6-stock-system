@@ -1,0 +1,31 @@
+{
+  "command": [
+    "node",
+    "/workspace/scratch/d1231d228727/assistant-business-integration-round/independent-review/weekly-mode-revocation-probe.cjs",
+    "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO"
+  ],
+  "exitCode": 0,
+  "stdout": "{\"beforeMode\":\"weekly-research\",\"afterMode\":\"non-trading-research\",\"weeklyBodyRetained\":true,\"beforeCheck\":{\"ok\":true},\"afterDisablingWeekly\":{\"ok\":false,\"why\":\"assistant-schedule-revoked\"},\"ordinaryNonTradingStillEnabled\":true,\"originalBuilderAndRuntime\":true,\"fixturePolicyOnly\":true,\"realGateway\":false,\"realPhone\":false}\n",
+  "stderr": "",
+  "recordedAt": "2026-11-30T13:21:28.394457+00:00",
+  "runtimeSha256": "51ea843efe3cfadeda80a1abf739e67d272f97cc03b6f73f794c4d03fdac2a0c",
+  "originalAuthorityCheckRetained": true,
+  "scope": "Original builder/scheduler/runtime in isolation, fixed authority revision/epoch. This proves the runtime schedule check only; real settings POST independently changes authority revision/epoch and was not shown to bypass those gates. Fixture policy/sender are not formal approval or actual delivery.",
+  "observation": {
+    "beforeMode": "weekly-research",
+    "afterMode": "non-trading-research",
+    "weeklyBodyRetained": true,
+    "beforeCheck": {
+      "ok": true
+    },
+    "afterDisablingWeekly": {
+      "ok": false,
+      "why": "assistant-schedule-revoked"
+    },
+    "ordinaryNonTradingStillEnabled": true,
+    "originalBuilderAndRuntime": true,
+    "fixturePolicyOnly": true,
+    "realGateway": false,
+    "realPhone": false
+  }
+}

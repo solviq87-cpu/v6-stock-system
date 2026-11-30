@@ -132,7 +132,8 @@ function assistantSchedule(preferences,{now=Date.now(),session}={}){
   }
   for(const key of ASSISTANT_REPORTS){
     const plan=config.schedule[key];
-    if(!plan.enabled||(!s.openDay&&(key!=='evening'||!config.schedule.nonTradingResearch)))continue;
+    const weekly=!s.openDay&&s.weekday===0&&config.schedule.weekendSummary;
+    if(!plan.enabled||(!s.openDay&&(key!=='evening'||!config.schedule.nonTradingResearch&&!weekly)))continue;
     const dueMinute=minute(plan.time,'报告时间');
     const endMinute=Math.min(1440,dueMinute+5,key==='auction'?570:key==='premarket'?565:1440);
     if(s.minute<dueMinute||s.minute>=endMinute)continue;

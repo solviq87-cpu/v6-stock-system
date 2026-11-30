@@ -1,6 +1,7 @@
 'use strict';
 
 const {readAssistantPreferences}=require('../core/investment-assistant-preferences');
+const {assistantOriginalHorizonPreference}=require('../core/investment-assistant-horizon');
 const KINDS=new Set(['intraday-recommendation','historical-trigger-observation','dated-stock-observation']);
 const symbol=value=>typeof value==='string'&&/^\d{6}$/.test(value);
 const label=value=>typeof value==='string'&&value.trim()&&value.length<=180;
@@ -15,6 +16,7 @@ const unknownIndustry=value=>['未知','其他','行业待核实','全A','全市
 function createStockProducerGuard({delivery,options={},text,bodyCodes,bodySectors=[],namedStocks=[],
   readConfiguration,readHoldings,readWatchlist,personalAllowed}={}){
   if(delivery?.ok!==true||!KINDS.has(delivery.kind))return null;
+  const originalKind=delivery.kind;
   let frozenOptions,rows,codes,rendered,sectors,blocked=null,requireConfigured=false;
   const originalBeforeSend=options.beforeSend;
   const deny=reason=>{blocked||=Object.freeze({ok:false,reason,why:'股票消息订阅未通过：'+reason});return blocked;};
@@ -47,6 +49,8 @@ function createStockProducerGuard({delivery,options={},text,bodyCodes,bodySector
       const p=readAssistantPreferences(state.preferences);
       if(!p.enabled)return deny('assistant-disabled');
       if(!p.categories.stock)return deny('stock-category-disabled');
+      const horizon=assistantOriginalHorizonPreference(p,originalKind);
+      if(!horizon.matches)return deny(horizon.reason);
       // The original rows prove eligibility for their old use, not a new
       // level-one opportunity or a risk/research/market-summary classification.
       if(p.mode==='important-opportunities')return deny('approved-opportunity-level-unavailable');

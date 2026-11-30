@@ -11,6 +11,11 @@ const RULE_FILES = Object.freeze(['push-admission-policy.js', 'push-content-safe
 const CATALOG_RULE_FILES=Object.freeze(['../core/push-rules/index.js','../core/push-rules/content-safety.js',
   '../../config/push-rules/mandatory.v1.json','../../config/push-rules/conditional-prohibited.v1.json',
   '../../config/push-rules/workflow-priority.v1.json']);
+// The delivered .2 bytes have no legal continuation for an already-persisted
+// queued reservation. Pin that diagnostic to the exact reviewed runtime files,
+// not just a version string. A different catalog remains unverified until its
+// original contract has been reviewed; no status probe changes admission.
+const DELIVERED_CATALOG_FINGERPRINT='4b35791b94fdc4e54b56b5c69bd7bc3b2123bfbc12f5bf02f331ab0f68b4ba1c';
 const time = value => Number.isSafeInteger(value) && value > 0 && value <= MAX_MARKET_INSTANT;
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const safeCode = value => typeof value === 'string' && /^[a-zA-Z0-9_.:/-]{1,180}$/.test(value);
@@ -68,6 +73,31 @@ function reason(value, fallback) {
 function createAssistantPolicyBridge({loadRules=loadRepositoryRules, config=()=>({}), deliveryReview,
   buildRuleInput,resolveEvidence,timingPolicies}={}) {
   let pinned = null;
+  function readiness(current,failureCode=null) {
+    const missing=Object.entries({buildRuleInput,resolveEvidence,timingPolicies})
+      .filter(([,value])=>typeof value!=='function').map(([name])=>name);
+    const item=(status,reasonCode=null,extra={})=>Object.freeze({status,reasonCode,...extra});
+    const knownContinuationGap=loadRules===loadRepositoryRules&&current?.catalog&&
+      current.sourceKind==='repository-rule-catalog'&&current.catalog.RULE_SET_VERSION==='2026-11-30.2'&&
+      current.fingerprint===DELIVERED_CATALOG_FINGERPRINT;
+    const checks=Object.freeze({
+      rules:current?item('ready'):item(failureCode==='RULE_MODULE_MISSING'?'missing':'unavailable',failureCode),
+      inputAdapters:item(missing.length?'missing':'ready',missing.length?'RULE_EVENT_EVIDENCE_ADAPTER_MISSING':null,
+        {missing:Object.freeze(missing)}),
+      deliveryReview:typeof deliveryReview==='function'?item('ready'):item('missing','ORIGINAL_DELIVERY_REVIEW_MISSING'),
+      // No event or final body is supplied to status. Merely having a resolver
+      // cannot prove any message's complete source/strategy/independent-risk
+      // reviews, and a timing callback cannot prove its records are approved.
+      messageReviews:typeof resolveEvidence==='function'?item('unverified','FINAL_MESSAGE_REVIEWS_UNVERIFIED')
+        :item('missing','FINAL_MESSAGE_REVIEWS_MISSING'),
+      timingApproval:typeof timingPolicies==='function'?item('unverified','APPROVED_TIMING_POLICY_UNVERIFIED')
+        :item('missing','APPROVED_TIMING_POLICY_MISSING'),
+      reservationContinuation:knownContinuationGap?item('unsupported','RULE_ACTIVE_RESERVATION_UNSUPPORTED')
+        :item('unverified','RULE_ACTIVE_RESERVATION_UNVERIFIED')
+    });
+    return Object.freeze({schemaVersion:1,ready:false,scope:'scheduled-report-policy-prerequisites',checks,
+      blockerCodes:Object.freeze([...new Set(Object.values(checks).map(check=>check.reasonCode).filter(Boolean))])});
+  }
   function rules() {
     const loaded = loadRules();
     const legacy=typeof loaded?.admission?.preparePushPolicy==='function'&&
@@ -91,12 +121,14 @@ function createAssistantPolicyBridge({loadRules=loadRepositoryRules, config=()=>
       return {available:true,ruleVersion:current.ruleVersion,sourceKind:current.sourceKind || 'isolated-fixture',
         sourceFiles:(current.sourceFiles||RULE_FILES).slice(),fingerprint:current.fingerprint,
         ...(current.catalog?{contract:'rule-catalog-v1',ruleSetVersion:current.catalog.RULE_SET_VERSION,
-          evidenceAdapterReady:[buildRuleInput,resolveEvidence,timingPolicies].every(value=>typeof value==='function')}:{} )};
+          evidenceAdapterReady:[buildRuleInput,resolveEvidence,timingPolicies].every(value=>typeof value==='function')}:{} ),
+        readiness:readiness(current)};
     } catch (error) {
+      const failureCode=error?.code === 'ENOENT' || error?.code === 'MODULE_NOT_FOUND' ? 'RULE_MODULE_MISSING'
+        : reason(error?.code,'RULE_READ_FAILED');
       return {available:false,ruleVersion:null,sourceKind:'unavailable',
         sourceFiles:(loadRules===loadRepositoryRules?CATALOG_RULE_FILES:RULE_FILES).slice(),
-        reason:error?.code === 'ENOENT' || error?.code === 'MODULE_NOT_FOUND' ? 'RULE_MODULE_MISSING'
-          : reason(error?.code,'RULE_READ_FAILED')};
+        reason:failureCode,readiness:readiness(null,failureCode)};
     }
   }
   function review(event, context={}) {

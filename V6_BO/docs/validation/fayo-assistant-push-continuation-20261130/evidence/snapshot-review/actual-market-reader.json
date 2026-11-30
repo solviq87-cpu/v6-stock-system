@@ -1,0 +1,14 @@
+{
+  "before": true,
+  "sameVersionChangedDisk": {
+    "review": true,
+    "cachedAdv": 2500,
+    "diskAdv": 2501
+  },
+  "afterDelete": {
+    "review": true,
+    "cachedRecordPresent": true,
+    "diskExists": false
+  },
+  "restartedRecordPresent": false
+}

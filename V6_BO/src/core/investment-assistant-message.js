@@ -14,7 +14,7 @@ const CENTERS = Object.freeze({
 const MAX_STOCKS = 3;
 const MAX_CANDIDATE_ROWS = 32;
 const MAX_MESSAGE_CHARS = 1800;
-const REPORT_TITLES = new Set(['盘前计划','集合竞价分析','午间总结','收盘复盘','明日投资预案']);
+const REPORT_TITLES = new Set(['盘前计划','集合竞价分析','午间总结','收盘复盘','明日投资预案','本周总结与下周观察']);
 const validTime = value => Number.isSafeInteger(value) && value > 0 && value <= 253402271999999;
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 const record = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};

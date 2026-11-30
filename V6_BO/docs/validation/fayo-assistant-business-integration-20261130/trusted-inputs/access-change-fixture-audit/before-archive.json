@@ -1,0 +1,2564 @@
+{
+  "schemaVersion": 1,
+  "archive": "before.tar.gz",
+  "archiveBytes": 2365443,
+  "archiveSha256": "185bbe6132ab480d970192b426ee76d13a933002e51bc774e258ffc03a90d2f0",
+  "originalRoot": "before",
+  "originalFiles": 510,
+  "originalBytes": 7252476,
+  "verifiedEveryMember": true,
+  "externalOriginalRetained": true,
+  "purpose": "Exact temporary investigation copies; not active implementation or additional completed features.",
+  "files": [
+    {
+      "path": "before/server.js",
+      "bytes": 1906040,
+      "sha256": "d0e1dfd51db522e884a4c86a3acdb116be29b342f1a2262150c106c825fca774"
+    },
+    {
+      "path": "before/src/core/a-share-calendar.js",
+      "bytes": 4893,
+      "sha256": "70d99e71c41afe49eff19339548682122f81335ae002c52070e4ce65c97e2402"
+    },
+    {
+      "path": "before/src/core/a-share-session-coverage.js",
+      "bytes": 13318,
+      "sha256": "651e72c2d841e5b408bb500d623d2fa96665c0d37b3f92a2680a8d9206aabc17"
+    },
+    {
+      "path": "before/src/core/account-equity-evidence.js",
+      "bytes": 29232,
+      "sha256": "75969a54c3ab64d4a4a3745a5b665a45495c59e668a17e32f654898f61f89d35"
+    },
+    {
+      "path": "before/src/core/account-process-lock.js",
+      "bytes": 1418,
+      "sha256": "5ab79944a6e5259f4df9ea150620560f865cdede05b88f5d08fa3738fe69e95c"
+    },
+    {
+      "path": "before/src/core/account-reconciliation.js",
+      "bytes": 766,
+      "sha256": "31ae861a26b5b9faef15e846b2a8e3c8144a703ce6ac67647ab0d01b2b8dcbc7"
+    },
+    {
+      "path": "before/src/core/account-safety-risk-evidence.js",
+      "bytes": 8084,
+      "sha256": "505b4949f1fba66349f1cfa7e30396e8cd30a051552978d7b6fd2d1a0ca0bae3"
+    },
+    {
+      "path": "before/src/core/account-safety-state.js",
+      "bytes": 14029,
+      "sha256": "5643ed2deb5db549f72441a952fe7e5113dad8af9ff9466241ca97e98b61f469"
+    },
+    {
+      "path": "before/src/core/adaptive-market-lab.js",
+      "bytes": 20079,
+      "sha256": "3b88c1a0a8fc063ee6c09dd1044986913a304a78837120243d5137877814c299"
+    },
+    {
+      "path": "before/src/core/adaptive-monitor-archive.js",
+      "bytes": 13941,
+      "sha256": "92dc79c1d663c55ff4b5a650a98220a094cfc461a610a700f06a74cc9bb7c980"
+    },
+    {
+      "path": "before/src/core/adaptive-research-monitor.js",
+      "bytes": 11879,
+      "sha256": "12c9d38f9d2da7e6a52a6f521c0ddbb0f3d982ce0d16090364352e34fc31b255"
+    },
+    {
+      "path": "before/src/core/advanced-account-risk.js",
+      "bytes": 12991,
+      "sha256": "63bc5a7ece959799d2466f8b0e2763a6499cdf55d8fa10fad6f9f3ec6ff723a1"
+    },
+    {
+      "path": "before/src/core/advanced-portfolio-evidence.js",
+      "bytes": 45615,
+      "sha256": "19f3ea9ee9ca146509adaa8df390fd54356eca24bc04c0b5736b35e4540dd217"
+    },
+    {
+      "path": "before/src/core/advanced-portfolio-runtime.js",
+      "bytes": 34045,
+      "sha256": "268656390cc86398b301e5ee6c2509ad43efea2d9315e9d80c1fdd6d3ecc12ff"
+    },
+    {
+      "path": "before/src/core/asset-transmission-review.js",
+      "bytes": 16865,
+      "sha256": "c04c3ce773a10f5809d00474783fb03a0c0b15af1a642fccc5d6cd62bb5c335c"
+    },
+    {
+      "path": "before/src/core/auction-resonance-basis.js",
+      "bytes": 3355,
+      "sha256": "35fae826fc3e4df7f15f1defc1587de5958c55653a719c8484c3e675b75e17a2"
+    },
+    {
+      "path": "before/src/core/authority-audit-backup.js",
+      "bytes": 7291,
+      "sha256": "fb3a94a1a1425a5736fbf87a5cfa41cb1e0092b6c1aaaed662ccedfe8779ac46"
+    },
+    {
+      "path": "before/src/core/baostock-eod-research-bridge.js",
+      "bytes": 7086,
+      "sha256": "e61284903eda887b239029af64112fca95598eb865bdb908a7b3ba121517694e"
+    },
+    {
+      "path": "before/src/core/baostock-historical-normalizer.js",
+      "bytes": 4376,
+      "sha256": "8d72f471bb133fd41b27b549ab4de5cdffee53bf56078bc176c3177c5e528619"
+    },
+    {
+      "path": "before/src/core/baostock-industry-membership-adapter.js",
+      "bytes": 5907,
+      "sha256": "db1dcd6ea59d4724afaab55fcda34a7fe60ae34cd87380d8aebd491446f26d06"
+    },
+    {
+      "path": "before/src/core/bounded-evidence-json.js",
+      "bytes": 3047,
+      "sha256": "5820b36f2ed965dee985f0496dba36bdf084a1743a635d610f9aa2dee19297bb"
+    },
+    {
+      "path": "before/src/core/capital-policy-readout.js",
+      "bytes": 3675,
+      "sha256": "03b5d9ee4379e8aeff9b850ece4a9da31496a62ac9e74e1f2b7889c27cbbe189"
+    },
+    {
+      "path": "before/src/core/catalyst-window-review.js",
+      "bytes": 11426,
+      "sha256": "787691bc96fbca564e7e0df411892345a745670811180b0e4de50b4d6a7e5d0c"
+    },
+    {
+      "path": "before/src/core/center-history.js",
+      "bytes": 45763,
+      "sha256": "814c821ce661e455ce90bdb89f24a0bac0d8be3ca6d20fef36e016b35907479e"
+    },
+    {
+      "path": "before/src/core/close-review-evidence.js",
+      "bytes": 15629,
+      "sha256": "bd7bef5f748d2178b90d0485f86e74ec997496b1a6b49cb7ae3f22398f85ddf5"
+    },
+    {
+      "path": "before/src/core/close-review-history.js",
+      "bytes": 3158,
+      "sha256": "32aaeaedf01ebd30e23b70729d7b6732d814d8f5c34321624e793c0fffafdcf4"
+    },
+    {
+      "path": "before/src/core/closing-card-snapshot.js",
+      "bytes": 10214,
+      "sha256": "6394c5fa743ad1a25dcc7b5e8365aaf52cd3eb6b1ddad69ab55b54dc45662fa4"
+    },
+    {
+      "path": "before/src/core/cloud-records-cas-store.js",
+      "bytes": 15053,
+      "sha256": "db09449385c8b18fd178d1e0b9cb0f91dd888085a2a65126f0b596f3a63e82b0"
+    },
+    {
+      "path": "before/src/core/cls-limit-up-pool.js",
+      "bytes": 9485,
+      "sha256": "331d26594c112137ce61234dc0b82001af1a22f744e815c3ffb295835eccef7a"
+    },
+    {
+      "path": "before/src/core/command-selection-view.js",
+      "bytes": 5049,
+      "sha256": "0df00d23a096b2800155a458d4c4d5f78ebc472e1e084b34fc428b8044454ecf"
+    },
+    {
+      "path": "before/src/core/common-entry-risk.js",
+      "bytes": 5745,
+      "sha256": "a253e77ecf96ea2fb1fafa3548630108741040fb9d617fea8e323c2a85094036"
+    },
+    {
+      "path": "before/src/core/complete-workbench.js",
+      "bytes": 5776,
+      "sha256": "4edf6671b2ca387a3b641cc638ebc3734e30bc314e6fe2811299b0ae021991e8"
+    },
+    {
+      "path": "before/src/core/conditional-market-research.js",
+      "bytes": 10178,
+      "sha256": "1cbd1a0e24a66b7097074237d87800006844eb1ec0c3fac2753834e9d2f6334e"
+    },
+    {
+      "path": "before/src/core/conditional-model-research.js",
+      "bytes": 5921,
+      "sha256": "d0fa066c8f30e31bf16fc7c4d4eadd5e52721f94c6106371c49133a6af4ed8bc"
+    },
+    {
+      "path": "before/src/core/continuous-research-ops.js",
+      "bytes": 12659,
+      "sha256": "df17d2e1dfda9bf927fca0389e81fbe185b7044406619fd36776edba50976903"
+    },
+    {
+      "path": "before/src/core/corporate-actions.js",
+      "bytes": 2025,
+      "sha256": "4744bc20f3329410a1d2ecd45bff605c86a7f008362aa33f0d55066c7198cf26"
+    },
+    {
+      "path": "before/src/core/corporate-settlements.js",
+      "bytes": 5794,
+      "sha256": "70df4014f22782a0c44a41b9b05195e16c3ac4d3db88db1282fb84c11233cea0"
+    },
+    {
+      "path": "before/src/core/corporate-source-linkage.js",
+      "bytes": 13071,
+      "sha256": "dbcc114d1f03430fbd3a3779189dc644f43020fc095183f87be531bffa46fa5c"
+    },
+    {
+      "path": "before/src/core/cross-market-lead-review.js",
+      "bytes": 10217,
+      "sha256": "8b573fceb4bfaf551df474f64dd6cf5147fc4ca5c16e7f12bc0c94401f1657b7"
+    },
+    {
+      "path": "before/src/core/crowding-close-path-evidence.js",
+      "bytes": 9012,
+      "sha256": "9f6b5d76b64cf557fa0be8edc3f761274b0ebd379161fad7ed338be50f1ceeda"
+    },
+    {
+      "path": "before/src/core/crowding-risk-replay-audit.js",
+      "bytes": 14255,
+      "sha256": "3a0f4a8b1e73c541b4e677e3853462d1c60031034e49fc6562f9b218bbf61069"
+    },
+    {
+      "path": "before/src/core/crowding-shadow-review.js",
+      "bytes": 22207,
+      "sha256": "52f25a7cb8b0059e3d730f84c1a4dfcca3e53e639f8ebe104efffd6f53e1eee9"
+    },
+    {
+      "path": "before/src/core/daily-research.js",
+      "bytes": 2762,
+      "sha256": "2c6a9c89079c6a3a1911a3336415f8f09847b46ed5c88783d466aa66ba231e6b"
+    },
+    {
+      "path": "before/src/core/daily-turnover-sanity.js",
+      "bytes": 1392,
+      "sha256": "1cc58d39ad9dbe1cc1c29942708cd89b9e5e1ef5dc0f599bce6f01c3be1e37f2"
+    },
+    {
+      "path": "before/src/core/dashboard-view.js",
+      "bytes": 19973,
+      "sha256": "525758ea4d8e9d80050bf9b6a309f907cc2ad2438386e9ba08edceb277093142"
+    },
+    {
+      "path": "before/src/core/data-source-lineage.js",
+      "bytes": 5648,
+      "sha256": "891a1815612a59ed6602bf5847d3d410963fe41f6ec425958a72e722b8cc5ac9"
+    },
+    {
+      "path": "before/src/core/data-source-readiness-audit.js",
+      "bytes": 28259,
+      "sha256": "5b33687d635898556ef946782f56820f45de05d8e8e95f093332b0d626f4ca3e"
+    },
+    {
+      "path": "before/src/core/decision-center.js",
+      "bytes": 20282,
+      "sha256": "085ff0cafbf894874bc0c3978d5d3bab64f7de457c0d2a4d2072d8e7851dce1c"
+    },
+    {
+      "path": "before/src/core/decision-evidence.js",
+      "bytes": 19240,
+      "sha256": "3df68925efbefbf88b0bb39191b1ccb4e58ddde445f3de92f18dde4d7ee93234"
+    },
+    {
+      "path": "before/src/core/decision-model.mjs",
+      "bytes": 28848,
+      "sha256": "028cc99ac6ae37e88623dd6200b5c88f32f22028d1b2cbe911e438500f1aa5a1"
+    },
+    {
+      "path": "before/src/core/decision-plan-research.js",
+      "bytes": 10023,
+      "sha256": "3a9387617f6f2d38fc8480204ee2f173357f473197be0e2de6896d553db0fbc6"
+    },
+    {
+      "path": "before/src/core/decision-quality.js",
+      "bytes": 7355,
+      "sha256": "99fad14f7f3a738464a2dbedf7e944f2174a05725bf0b77d1e7ef44430e10368"
+    },
+    {
+      "path": "before/src/core/decision-research-pipeline.js",
+      "bytes": 2810,
+      "sha256": "08f6017d90eb4d1d9de083ad530637b960bda1f117510474ceb9d20925444cea"
+    },
+    {
+      "path": "before/src/core/decision-sector-context.js",
+      "bytes": 8387,
+      "sha256": "9f8ba850bc8dacadf5f18758d651608b02b3b1843c133b94841a2408789c2d8b"
+    },
+    {
+      "path": "before/src/core/deep-decision-research.js",
+      "bytes": 76703,
+      "sha256": "4d02e1fe80b6ccc7401b942e79e7fae1438f6a88d793fc92b7554420eebaab9c"
+    },
+    {
+      "path": "before/src/core/deep-research-evidence.js",
+      "bytes": 72757,
+      "sha256": "b85a86a6dd2cd3399e9a41045e96e676e1c7cb6cbbaf2abb2646fa991bb3a078"
+    },
+    {
+      "path": "before/src/core/deep-research-workspace.js",
+      "bytes": 20806,
+      "sha256": "dedd62e87b510b256b24adf4dd3374ca9e12ecafdba55dfaf5d1556f66808fd1"
+    },
+    {
+      "path": "before/src/core/derivative-risk-research.js",
+      "bytes": 11420,
+      "sha256": "88f0c5121aa6b3d1e508131dca6c66f7cf7c1eeef5933d862ace9ae169cad1f0"
+    },
+    {
+      "path": "before/src/core/dormant-activity-review.js",
+      "bytes": 8910,
+      "sha256": "5e419d9138491d1afcbcc0a6e9d7c8b15774fadff4df60f4b081856c3ede1061"
+    },
+    {
+      "path": "before/src/core/eastmoney-current-board-members.js",
+      "bytes": 18142,
+      "sha256": "04e4c648a263118364d6a710060b5fe23d3a02cf7ecf5e9ce2eb7baf7eb3571a"
+    },
+    {
+      "path": "before/src/core/eastmoney-historical-feed.js",
+      "bytes": 8757,
+      "sha256": "b7f32c5290af47efe2eb9a1e0665fac059deb646cbe9d9030cb61b2b2de7737b"
+    },
+    {
+      "path": "before/src/core/eastmoney-market-snapshot.js",
+      "bytes": 8609,
+      "sha256": "12f182cda654a7ef41d136ca545deded368771e62b9eb55379455143ff0806a9"
+    },
+    {
+      "path": "before/src/core/ecb-cross-reference.js",
+      "bytes": 2306,
+      "sha256": "d77130b8486a288969fb28ee3eb4ebb90f6759f3a80c5d8af3c28cd51ea32303"
+    },
+    {
+      "path": "before/src/core/ecb-fx-daily.js",
+      "bytes": 9882,
+      "sha256": "02fe8e06f2ebb7555de16d84d0878dfea194b232730c0b2249279f2872160cbf"
+    },
+    {
+      "path": "before/src/core/effective-risk-evidence.js",
+      "bytes": 17975,
+      "sha256": "f172c87ecd29aa228afc1874cd3aa1effbe785890e66edf62611d42f988d5661"
+    },
+    {
+      "path": "before/src/core/eia-spot-daily.js",
+      "bytes": 9274,
+      "sha256": "e2106f1bf42ed9adec67c7b32e736dc2d7bc1806a0a1768cd1f439331186824c"
+    },
+    {
+      "path": "before/src/core/eight-point-research-pipeline.js",
+      "bytes": 13124,
+      "sha256": "fc57dc68ee343e6da53cd1c44944d94a668a82df97d3f48f0b7e2a79f27e6081"
+    },
+    {
+      "path": "before/src/core/event-candidate-tracking.js",
+      "bytes": 6012,
+      "sha256": "5d1aeb20e8b378700e1920e7059f86b188c6d857d93eae3b23018c71a7bcd414"
+    },
+    {
+      "path": "before/src/core/event-path-review.js",
+      "bytes": 9978,
+      "sha256": "2456f00af0f224006ccbe6471d790a76aa623df45531982948cf57a5ccab9674"
+    },
+    {
+      "path": "before/src/core/event-prewindow-research.js",
+      "bytes": 8062,
+      "sha256": "0b1b4e09e235fed476655f72328747f4e2cd3c5d942c2adb342c4b57be7236b2"
+    },
+    {
+      "path": "before/src/core/evolution-diagnostic-version.js",
+      "bytes": 8572,
+      "sha256": "5b4fa4074562e5b1d5c8319ebaf01f253a938e4e6d630607b868f5b4b71e0bf6"
+    },
+    {
+      "path": "before/src/core/evolution-market-evidence.js",
+      "bytes": 49675,
+      "sha256": "54bf2ae7118229b7be193decfa42425b3ddc481b857802f3e26bc01163950262"
+    },
+    {
+      "path": "before/src/core/evolution-model-causality.js",
+      "bytes": 17648,
+      "sha256": "98549e347c7d2a237a85ffeaa7aec16866806462d6f80b38ddae142bd2481979"
+    },
+    {
+      "path": "before/src/core/evolution-operating-evidence.js",
+      "bytes": 3204,
+      "sha256": "e1e6dfb68fd86e5feeead6bb9c16ee1a75389c0c1a2c63b14735f2af51e3650d"
+    },
+    {
+      "path": "before/src/core/evolution-research-statistics.js",
+      "bytes": 75051,
+      "sha256": "a91771c5861ba0d8ea0fa8ae991d3125428153ea7bf26561a7e71d92e8d6a951"
+    },
+    {
+      "path": "before/src/core/evolution-workflow.js",
+      "bytes": 60330,
+      "sha256": "368c64bf11cf1e147aa159bf9bbcdeae492fbc5af401372609508b6dbb48fc2a"
+    },
+    {
+      "path": "before/src/core/execution-risk.js",
+      "bytes": 1685,
+      "sha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51"
+    },
+    {
+      "path": "before/src/core/factor-authorized-market-bridge.js",
+      "bytes": 4169,
+      "sha256": "3c789262bbcc99e8a02b617440ced0f5510c2b729a5ac159b44cc920582d2f57"
+    },
+    {
+      "path": "before/src/core/factor-candidate-prereg.js",
+      "bytes": 24633,
+      "sha256": "6e082d5864cc1d515b05ac0ddc3be56c7a6cd010d8209ca6c6b50e71c0a676ba"
+    },
+    {
+      "path": "before/src/core/factor-chain-readiness.js",
+      "bytes": 5725,
+      "sha256": "0f1663ded4bc965bbd286f056d87894bf08c08debbde3d0fa218cfa8e74890bd"
+    },
+    {
+      "path": "before/src/core/factor-daily-research-cycle.js",
+      "bytes": 10997,
+      "sha256": "24ba48863e922cfd0c371027c7732baf651eb9c44d573fe1f8d32d8a9ef6ecc5"
+    },
+    {
+      "path": "before/src/core/factor-evidence-capture.js",
+      "bytes": 6657,
+      "sha256": "8e8edd9fbff1f0ac2cf0643105212410a6de2cc1ef1516e1e45393130a1a0a63"
+    },
+    {
+      "path": "before/src/core/factor-global-trial-budget.js",
+      "bytes": 12226,
+      "sha256": "b8c068a98f36c401b14fe02801f69150854e52275eb9a062601d1e70077cc1e3"
+    },
+    {
+      "path": "before/src/core/factor-health.js",
+      "bytes": 8444,
+      "sha256": "5c2dd7904b0ff082ee3c7021ec2bb78e1b1428cc9b08097431794c84fbe2f372"
+    },
+    {
+      "path": "before/src/core/factor-industry-multihorizon.js",
+      "bytes": 16983,
+      "sha256": "a34b17f24b077b43ebcab64d55a38dabdb24c3f618e48fa4c6826c27753f770e"
+    },
+    {
+      "path": "before/src/core/factor-learning-reliability.js",
+      "bytes": 17662,
+      "sha256": "25d918e311804be7af5ba1f4d70569d99ae1bd06074cbee3bd2f27f28b1fbb81"
+    },
+    {
+      "path": "before/src/core/factor-marginal-contribution.js",
+      "bytes": 11243,
+      "sha256": "8da61db39556a65c0c37049e712ba63fe73e5b76f74d9f3cf5e6613a6cefe8f9"
+    },
+    {
+      "path": "before/src/core/factor-maturity-manifest.js",
+      "bytes": 9140,
+      "sha256": "412279c5ae8dd7a168d4d5cffd78622f26cd7650abc37b541b85d36085e0cd2a"
+    },
+    {
+      "path": "before/src/core/factor-model-comparison.js",
+      "bytes": 15224,
+      "sha256": "a6e4590fae58d6778f02be49b8b3a729cec7707456378f3dbf7e500d01de6b14"
+    },
+    {
+      "path": "before/src/core/factor-rank-baselines.js",
+      "bytes": 9372,
+      "sha256": "b0bf380826401218080a215593901573016d1ec55aec3a5c52740e7cf31c0dba"
+    },
+    {
+      "path": "before/src/core/factor-redundancy.js",
+      "bytes": 8172,
+      "sha256": "62492094e6a4a6353e901aca41fe3b3aba0b775808ff29753037d59df17a8fec"
+    },
+    {
+      "path": "before/src/core/factor-research-agent.js",
+      "bytes": 23460,
+      "sha256": "298fef4ff2c940d24d10edb23874ea398137e4c0d62360470d826a2492a404af"
+    },
+    {
+      "path": "before/src/core/factor-shadow-candidate-proposer.js",
+      "bytes": 11171,
+      "sha256": "e08eb736b9292c0965035ba69e8e420b6ba30cc21188a9cfd89dad8bd85ff74e"
+    },
+    {
+      "path": "before/src/core/factor-shadow-evolution.js",
+      "bytes": 45186,
+      "sha256": "5d2b1af5d3633fafeadb7e820b292606e063ab149ae0cf3597fe2984e607d438"
+    },
+    {
+      "path": "before/src/core/factor-shadow-runtime-health.js",
+      "bytes": 5182,
+      "sha256": "87b6569a02691a23464d218ec85d7ea147ef6cc05ba950e6895be4a4bfe3abc1"
+    },
+    {
+      "path": "before/src/core/factor-size-style-evidence.js",
+      "bytes": 7448,
+      "sha256": "3f66f65d980aeeb12fd9c1bcec3865dba1d713a7aa88d6ee295e2829f3623cef"
+    },
+    {
+      "path": "before/src/core/fast-stock-moves.js",
+      "bytes": 5782,
+      "sha256": "d7f6949d570a9fcfb5e5dd4a675d48206de8add6dc4636b91b8ef847c5a2fb65"
+    },
+    {
+      "path": "before/src/core/fast-stock-watch.js",
+      "bytes": 2554,
+      "sha256": "d91fb04b1bb4172bbb43d7d36e1024c60a3f0d39bdefb70c2ca87a5d3e0ed97a"
+    },
+    {
+      "path": "before/src/core/fayo-attention-pair.js",
+      "bytes": 5465,
+      "sha256": "dec80134d934442ddf3581c67165d81cff56e9749dd6f1a91a5fe8817a19f71c"
+    },
+    {
+      "path": "before/src/core/fayo-final-model-review.js",
+      "bytes": 13615,
+      "sha256": "8f92a66ab460c5fd8be94241bd5ff7e29fc4364202e7d888c26e23f3820b9bfa"
+    },
+    {
+      "path": "before/src/core/fayo-institutional-review.js",
+      "bytes": 8534,
+      "sha256": "583ab3e3b530b6ab4336392b749e612d1fbcc7cd877a77a2c25641f989b69343"
+    },
+    {
+      "path": "before/src/core/fayo-joint-outcomes.js",
+      "bytes": 5646,
+      "sha256": "ad1b270438fe247eb88b5c657d3f61d365e7a9af622594f0a155c438d035d2aa"
+    },
+    {
+      "path": "before/src/core/fayo-model-evidence-audit.js",
+      "bytes": 10265,
+      "sha256": "c1d82a48cbb042c2c472bf0295d88f2017cdabc2826f1b250b5694e985fe38a7"
+    },
+    {
+      "path": "before/src/core/fayo-news-attention.js",
+      "bytes": 3243,
+      "sha256": "85f0669db4a48d47a3a934163fcad695cdd20eb84257a68ecceaeec218a9a30e"
+    },
+    {
+      "path": "before/src/core/fayo-policy-macro-study.js",
+      "bytes": 28073,
+      "sha256": "032e61f7c4fb9b1d2c06b558a2027b4a6ddc11a53bb72e54a41f452e9baaafac"
+    },
+    {
+      "path": "before/src/core/fayo-queued-plan-evidence.js",
+      "bytes": 2112,
+      "sha256": "8a0ff7381d3c4f41ff403117dbf2579bb25c31ee027c1cd8ab8ba5458c8264b7"
+    },
+    {
+      "path": "before/src/core/fayo-research-governance.js",
+      "bytes": 32924,
+      "sha256": "59ead09a7989974e3546e12b10c09c5d315d83405bfd8ff32d0c5ffab50941ce"
+    },
+    {
+      "path": "before/src/core/fayo-review-feedback.js",
+      "bytes": 3612,
+      "sha256": "f9ecda1f0daddf9321744470209fd1fb5a4d927331b0d24dddc4365f4289b604"
+    },
+    {
+      "path": "before/src/core/fayo-risk-replay-review.js",
+      "bytes": 13425,
+      "sha256": "1b1ba458b89c00f02a98e3c5e04e952ea9d3f15870c96e3563fc2a6c3475a6ca"
+    },
+    {
+      "path": "before/src/core/feed-discrepancy-quarantine.js",
+      "bytes": 5205,
+      "sha256": "63645df1ce4bbcca1e04dd17f0137aad2bc8c64d1a980f88bf2bea1a03894656"
+    },
+    {
+      "path": "before/src/core/feishu-receipt.js",
+      "bytes": 2619,
+      "sha256": "d1a46ca1296428ab264063ae303037f04c975391be845301bd3844c09153d3b1"
+    },
+    {
+      "path": "before/src/core/forward-rule-audit.js",
+      "bytes": 5006,
+      "sha256": "ef3ea328ee0727673270cb558a5d8cf4f5208ae01e4d19aedc7cbe2522c0505d"
+    },
+    {
+      "path": "before/src/core/forward-signal-observer.js",
+      "bytes": 6380,
+      "sha256": "4f45f0f266981eded9fd631b8f5896749b2f74b109ec5e23ab5d672779d6dac2"
+    },
+    {
+      "path": "before/src/core/forward-tracking-store.js",
+      "bytes": 7353,
+      "sha256": "ae1cc7f14dfa5c8dc8ceafe3acaaf8f709888f5eddce2c136b4a14f63ebacc4c"
+    },
+    {
+      "path": "before/src/core/fund-history-cache.js",
+      "bytes": 11881,
+      "sha256": "05c3f82376b1774f6993832e429f845e7646a22da91a96d0641a7f416fe2b656"
+    },
+    {
+      "path": "before/src/core/github-update-source.js",
+      "bytes": 12910,
+      "sha256": "5b9277423f5951bc3d464752c34b4e8abba58145bb7fc276e2373ae80ba2b4da"
+    },
+    {
+      "path": "before/src/core/historical-execution-price-basis.js",
+      "bytes": 2087,
+      "sha256": "fd532b90381ca867a41097c9feff2cbb5c9ba19b3e0221685e957e2c9248a958"
+    },
+    {
+      "path": "before/src/core/historical-universe.js",
+      "bytes": 10641,
+      "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006"
+    },
+    {
+      "path": "before/src/core/historical-validation.js",
+      "bytes": 8397,
+      "sha256": "ea53ad83690885313b499488c655104cb7724a59f2cac428482da21dbd96948b"
+    },
+    {
+      "path": "before/src/core/holding-period-comparison.js",
+      "bytes": 23386,
+      "sha256": "f6cae2d1cd4982121ed7e47cfbecc8541307d680d15e81983aef3015214d592c"
+    },
+    {
+      "path": "before/src/core/imported-risk-evidence.js",
+      "bytes": 5568,
+      "sha256": "d7499f2d978897258a5480a55714cbbc7c7a7dbe2d7285b940e93a2967aeff90"
+    },
+    {
+      "path": "before/src/core/independent-strategy-attribution.js",
+      "bytes": 5029,
+      "sha256": "92897d72b834d7efa56b9f16b4542c3a236d669c0e7a15ce596530d5ea888a7c"
+    },
+    {
+      "path": "before/src/core/index-news-association.js",
+      "bytes": 7468,
+      "sha256": "d028517d2a3db0b75848a95b20f09312a788c2ca91a0ea5952adfd00636ab0f7"
+    },
+    {
+      "path": "before/src/core/index-window-history.js",
+      "bytes": 5161,
+      "sha256": "d0156b373069ee3a8e4d1ee116792901527db2cb148a219e00032bceeb211de5"
+    },
+    {
+      "path": "before/src/core/index-window-research.js",
+      "bytes": 17436,
+      "sha256": "227c9d71f0c28626514868e3147ef816ca13f19fa9c7a4ee7bb0d9016b853f00"
+    },
+    {
+      "path": "before/src/core/industry-catalyst-review.js",
+      "bytes": 8456,
+      "sha256": "a213eed3b464b04c56a36347888a6ae790abfdbd3134299e7cd842b85f4521f7"
+    },
+    {
+      "path": "before/src/core/integrated-run-bundle.js",
+      "bytes": 5893,
+      "sha256": "f6d6d727b1c0be2b4c6bda69fa40b663b3e1e4b9045f7c7253daf63256d71a52"
+    },
+    {
+      "path": "before/src/core/intelligence-evolution.js",
+      "bytes": 22080,
+      "sha256": "d7961c2118a12bc9c50a6a92c0fb56eb656084a3f28bdb298e9b9f9bf9ee62d2"
+    },
+    {
+      "path": "before/src/core/intelligence-execution-validation.js",
+      "bytes": 20946,
+      "sha256": "59540ee8ab42a1ec954ef2eba6bd8c968f392f3711d79e15a7f8ad103b14a3a8"
+    },
+    {
+      "path": "before/src/core/intelligence-history.js",
+      "bytes": 24780,
+      "sha256": "a7d41ed319f09af35c543d976fa5da84a67e71a7ad496b50e7b7e942b201c2a7"
+    },
+    {
+      "path": "before/src/core/intelligence-research.js",
+      "bytes": 88563,
+      "sha256": "e7a2e597d0a8d51fc1696be166924a3bc76fa5b817bdbbe861b4a7a82265e7f7"
+    },
+    {
+      "path": "before/src/core/intelligence-templates.js",
+      "bytes": 26202,
+      "sha256": "1f7e2d5876c8085bfe4b8cbd11154e9d6b1d2dbbef7b9a870a7f54496bbc7f13"
+    },
+    {
+      "path": "before/src/core/intelligence-visuals.js",
+      "bytes": 8744,
+      "sha256": "ac70ddf56066ffe7215f3255b42ea21ea5fc2e1c40e0e2c493f89fbd27ca4004"
+    },
+    {
+      "path": "before/src/core/investment-assistant-center.js",
+      "bytes": 23842,
+      "sha256": "ca9b5e5cc6de17f40cc7f11ea36e58a1aeab8b4196e0601dccdc67f630a9a1fb"
+    },
+    {
+      "path": "before/src/core/investment-assistant-horizon.js",
+      "bytes": 1050,
+      "sha256": "85c1e6fbb6f562e30408a907c0433d2fc42d92b5dd7636ea4f85edeaca730d52"
+    },
+    {
+      "path": "before/src/core/investment-assistant-message.js",
+      "bytes": 24012,
+      "sha256": "b9d7617d9fcd8a880e421f40c49f4abc58c2fe971ba78fd17f6807cd6d72dd2b"
+    },
+    {
+      "path": "before/src/core/investment-assistant-preferences.js",
+      "bytes": 13849,
+      "sha256": "ac335314a0e3051db47635bb8c983081ee90a22a8763a280a83c589a6a44ebe7"
+    },
+    {
+      "path": "before/src/core/investment-assistant-weekly.js",
+      "bytes": 7277,
+      "sha256": "e5a592421efad93922fb87f475e9d85172acb80d43158bb8295770a1f1bcdd4f"
+    },
+    {
+      "path": "before/src/core/itick-stock-quote.js",
+      "bytes": 10177,
+      "sha256": "98041522e1a8b31fdfdb2db0b2dd64f571fd99aa7ad1e424c0bb1903a72e771c"
+    },
+    {
+      "path": "before/src/core/kline-read-pagination.js",
+      "bytes": 1674,
+      "sha256": "b6e45d86e587d63f589b76682c57f5792944efc99b52627024bc35af8b576e8c"
+    },
+    {
+      "path": "before/src/core/kline-source-continuity.js",
+      "bytes": 7911,
+      "sha256": "ff57c2de35a7976e48c9dd3a39531f5eef9da048a1643526f40251fc47ad5d88"
+    },
+    {
+      "path": "before/src/core/learning-outcome-integrity.js",
+      "bytes": 3682,
+      "sha256": "3f7959a1071ccf149e07d9560fa5efe4568cd9eac4b76584fb4d36e7525c25e3"
+    },
+    {
+      "path": "before/src/core/learning-profile-registry.js",
+      "bytes": 25709,
+      "sha256": "c6bb47cd4b3e7411dab6ffe36e017d07473d2c123e95cb4b28c38de9494ec0a6"
+    },
+    {
+      "path": "before/src/core/learning-runtime-preflight.js",
+      "bytes": 10440,
+      "sha256": "7923c9f7e5b9162020e76c01c0cebf7facb06e5330d65394791b4bf3d6797150"
+    },
+    {
+      "path": "before/src/core/legacy-paper-projection.js",
+      "bytes": 3245,
+      "sha256": "dc3fe4ec1e1318082c415f9b9a7ae629e13e64f9748e178bfb4a750a9eaf034f"
+    },
+    {
+      "path": "before/src/core/lhb-evidence.js",
+      "bytes": 7348,
+      "sha256": "101b3af1ce4e2f1848d04825f4053fa749150a2808c8ba290e819b957c46d4fe"
+    },
+    {
+      "path": "before/src/core/limit-reason-evidence.js",
+      "bytes": 2956,
+      "sha256": "6fef880a67ae58b0631efe52c9f41d9fc9ba9526ca7d5b4f8005252c98fd92c6"
+    },
+    {
+      "path": "before/src/core/limit-review-pool.js",
+      "bytes": 11375,
+      "sha256": "71287c4aead6c0f7b02097bfcbd5960ef79c91cb643aca0da896316e188306b2"
+    },
+    {
+      "path": "before/src/core/limit-review-verification.js",
+      "bytes": 1901,
+      "sha256": "0b02a539329108e4dfbdff60ff3dde2a5d12b0872e8b5cd244a9464fba0d06ee"
+    },
+    {
+      "path": "before/src/core/limit-up-supplement.js",
+      "bytes": 1313,
+      "sha256": "7ad70ff25bc26f4352048d27fe39ea6696ba03115bc92201fdfea6922a7d242c"
+    },
+    {
+      "path": "before/src/core/linked-market-intelligence.js",
+      "bytes": 14541,
+      "sha256": "799c3d928221cabc112c6638bf616e62b56b956637803576cde7b09b77715860"
+    },
+    {
+      "path": "before/src/core/live-candidate-bridge.js",
+      "bytes": 5744,
+      "sha256": "17a35e95d8ea6d078417ea034306fcdf9588d8f64091e0744d1fdbe32cb036bd"
+    },
+    {
+      "path": "before/src/core/live-fourteen-evidence.js",
+      "bytes": 5638,
+      "sha256": "c1199dd5fdb048d6fa6bc1430e0a6a3980a16cdcb754013ea4fc51b0eef32afb"
+    },
+    {
+      "path": "before/src/core/live-market-research.js",
+      "bytes": 5090,
+      "sha256": "1ef7f7e916261fa77ef0e96934e29eb279854362b58758978c715e6a8e431db8"
+    },
+    {
+      "path": "before/src/core/local-model-learning-proposer.js",
+      "bytes": 12424,
+      "sha256": "5eb407844a2084bc16f149115f39fd3e3ef196643b352d8fc66f6bde2eca0027"
+    },
+    {
+      "path": "before/src/core/manual-decision-loop.js",
+      "bytes": 21525,
+      "sha256": "bf8d6748217a3b3e05711a0e43eb899e96789fb3b750696e816ae2789a25c584"
+    },
+    {
+      "path": "before/src/core/manual-holding-risk-watch.js",
+      "bytes": 8641,
+      "sha256": "40d4f390f8a150995209fdae543fed701418713baa038cbd2fddd4372ccc0770"
+    },
+    {
+      "path": "before/src/core/market-breadth.js",
+      "bytes": 8000,
+      "sha256": "069658a649f7670fe7bf47a0bcc2193cd46811a79b8de6e548df23179aee7f12"
+    },
+    {
+      "path": "before/src/core/market-data-center.js",
+      "bytes": 13777,
+      "sha256": "b6aef0e09d87788db09087858330f8ea5971829e56b3ac08876d2f70cd6a2469"
+    },
+    {
+      "path": "before/src/core/market-data-evidence.js",
+      "bytes": 32478,
+      "sha256": "9779308fde446be369e11159062a1f025b844605b0f36c512faec7509d428350"
+    },
+    {
+      "path": "before/src/core/market-data-quality.js",
+      "bytes": 12665,
+      "sha256": "aaba50bb38dfefc9453eb69fbad35dbed5ded2651b5587ccff52d88f2890dfa7"
+    },
+    {
+      "path": "before/src/core/market-display-snapshot.js",
+      "bytes": 12273,
+      "sha256": "b5f0abcbe6456262c4f997e04755e6aa6f5ee5021ad39c93079c85e83274455b"
+    },
+    {
+      "path": "before/src/core/market-evidence-quality.js",
+      "bytes": 2614,
+      "sha256": "873609b94cbd6b1a4e4908136ea2817360427b19d08550563fde6b2e12dbfc6a"
+    },
+    {
+      "path": "before/src/core/market-failover.js",
+      "bytes": 10965,
+      "sha256": "a00e9dc347d625e701f9791e680b8da4ae10259c4c335ff83555860dad50ed8e"
+    },
+    {
+      "path": "before/src/core/market-feed-consensus.js",
+      "bytes": 14068,
+      "sha256": "b8eaeb04e1dd6bed7ba676d8a260b698981953267644344d2418a3cf2c389363"
+    },
+    {
+      "path": "before/src/core/market-linkage-history.js",
+      "bytes": 20856,
+      "sha256": "4522552cb322064f159175009e8c9aa6b29632e59a8555b52c2a351f0cd6e4d3"
+    },
+    {
+      "path": "before/src/core/market-regime.js",
+      "bytes": 1951,
+      "sha256": "535be5134354c904da77c78e9e9e0792338e475181d71c6a61d457186be81afd"
+    },
+    {
+      "path": "before/src/core/market-request-governor.js",
+      "bytes": 17681,
+      "sha256": "864eb8c729881e0c15cb3097b066381b43540267b00ec9faa7b0e3c15aa8a54e"
+    },
+    {
+      "path": "before/src/core/market-response-snapshot.js",
+      "bytes": 8707,
+      "sha256": "94009b4e0310f212369411975914cd5324cffe215833854af332b2f307f50069"
+    },
+    {
+      "path": "before/src/core/market-sector-stock-linkage.js",
+      "bytes": 16717,
+      "sha256": "dd2703afe74a34fe4279458556a58ae4c47184c0ee47dbf116086372d8ca0cbc"
+    },
+    {
+      "path": "before/src/core/market-shock-learning-gate.js",
+      "bytes": 5767,
+      "sha256": "00e17def779259f810bee7699ba9fac5184275097aa9f57ffe0240dcee214714"
+    },
+    {
+      "path": "before/src/core/market-snapshot-quote-time.js",
+      "bytes": 6059,
+      "sha256": "29e881a8822c4f358f97c8438d687352d36499d32e1120f04d7e7e57574b45dc"
+    },
+    {
+      "path": "before/src/core/market-source-cadence.js",
+      "bytes": 2385,
+      "sha256": "6e3cb1725fbdfcde917994cfafbd9cecd97b603822a33303ef4c62b2052560d9"
+    },
+    {
+      "path": "before/src/core/microstructure-cost-review.js",
+      "bytes": 5715,
+      "sha256": "1518828daba9be582bffb690c5626509225f76c2e7c5ab6be933d42e5e2654c7"
+    },
+    {
+      "path": "before/src/core/microstructure-evidence-review.js",
+      "bytes": 5887,
+      "sha256": "3df5d1fbbf3172c16c0c40d47179f98cfa9e2ecccbce4e3bfaffe74d4f60dc90"
+    },
+    {
+      "path": "before/src/core/model-forward-evaluation.js",
+      "bytes": 35318,
+      "sha256": "eb9445920d65cd425da0398095ebbcc757b1a244f9575356b9404399dfab647d"
+    },
+    {
+      "path": "before/src/core/monitor-capacity.js",
+      "bytes": 5948,
+      "sha256": "9b1f8f2afb2c9000782cc6ad67900bcc8619558bb39797fa2c746a9506d562ac"
+    },
+    {
+      "path": "before/src/core/multi-source-price-consensus.js",
+      "bytes": 13605,
+      "sha256": "6cad939f4c5b06957ad162939014dda9840ddfd4db77525ba323acf21f671a67"
+    },
+    {
+      "path": "before/src/core/multi-strategy-engine.js",
+      "bytes": 2319,
+      "sha256": "ec068961eae91ad210dc7df63cd2df124eac2e8b00c79e5a54580085195db4cf"
+    },
+    {
+      "path": "before/src/core/native-adaptive-adapter.js",
+      "bytes": 5331,
+      "sha256": "4b9c8aa68444ab327f722c239e4fc26c99242dcbcdca1bd4fd60f485dad6fea7"
+    },
+    {
+      "path": "before/src/core/native-fourteen-evidence.js",
+      "bytes": 3535,
+      "sha256": "8dded3f5fed3cc48d54dea7ab37d95eac88e2495d4611b3d97633fbbd0800fd3"
+    },
+    {
+      "path": "before/src/core/native-strategy-daily-runner.js",
+      "bytes": 16465,
+      "sha256": "04e243e7e7ff0f2e5a88f1938926e63720e0c95b873812d66207f24da7d30142"
+    },
+    {
+      "path": "before/src/core/news-china-clock.js",
+      "bytes": 1146,
+      "sha256": "2be48d727c7a6c24699b1e7a850a612c9ed6c5e0169ac6133a58e1994181241c"
+    },
+    {
+      "path": "before/src/core/news-evidence-journal.js",
+      "bytes": 19220,
+      "sha256": "19fe32c2c863e800458abed2a3b8540c5027907126f8716bb01f514df04cf543"
+    },
+    {
+      "path": "before/src/core/news-sentiment.js",
+      "bytes": 6914,
+      "sha256": "4a95df5d53439ec49b96211c6f70b6b1e1f886fa0cac830398a537492fdfc8ee"
+    },
+    {
+      "path": "before/src/core/news-signal-evidence.js",
+      "bytes": 9405,
+      "sha256": "47af36918ff4a92451a8192d413cfa76f56035b4ca5b0016a6c15ba2b9254409"
+    },
+    {
+      "path": "before/src/core/notification-delivery-view.js",
+      "bytes": 3228,
+      "sha256": "83a250eec086f4170fee21322f31e297daad7747365d44bffd019e48b38da6cc"
+    },
+    {
+      "path": "before/src/core/observed-market-regime.js",
+      "bytes": 2410,
+      "sha256": "77072eea030c8751a7e21a8c229b7d577aecee981bdd1fa8c7ad16e7beabdcb2"
+    },
+    {
+      "path": "before/src/core/observed-market-timing.js",
+      "bytes": 5854,
+      "sha256": "64f2fd4dd5246f4d4e505cede2e6149fb484f99fc0f66bc0e4245bd9efddc42e"
+    },
+    {
+      "path": "before/src/core/offline-research-closure.js",
+      "bytes": 2706,
+      "sha256": "8c6526140138cea76dfa2541beaec3de4f4c647f24ac2a387a68efc50503d270"
+    },
+    {
+      "path": "before/src/core/optional-research-view.js",
+      "bytes": 2809,
+      "sha256": "bdb84f2fc5ad536d8e7a35f53f56eacb9ebcfae95dc2ca8b5065ec61123f60d9"
+    },
+    {
+      "path": "before/src/core/panel-refresh-policy.js",
+      "bytes": 981,
+      "sha256": "6e3ddf06aa7ab741381140b93ceed71418bc356d2458b443af22695766ec281d"
+    },
+    {
+      "path": "before/src/core/paper-account-ledger.js",
+      "bytes": 11593,
+      "sha256": "34449be4d824da7e1be85c23df266fd2011352092654122d55a6a50ba8efe7d5"
+    },
+    {
+      "path": "before/src/core/paper-account-reconciliation.js",
+      "bytes": 11749,
+      "sha256": "83f7992303d99caef440ea2596c33de5541afdd7134439904d5074c3e34ca569"
+    },
+    {
+      "path": "before/src/core/paper-application-service.js",
+      "bytes": 45882,
+      "sha256": "a19cedc3aed74be4972ee35f52b1d06033e5a96445cb0d5e898cc670d57942be"
+    },
+    {
+      "path": "before/src/core/paper-audit.js",
+      "bytes": 6857,
+      "sha256": "d06727c18b2cc27cfa97c3dadf5a7a98be0740b8208932a43155172200470997"
+    },
+    {
+      "path": "before/src/core/paper-conditional-authorization.js",
+      "bytes": 4268,
+      "sha256": "2c053e7dd5d06509188bdb6547110ae083f281d569e95364b805870abf79b182"
+    },
+    {
+      "path": "before/src/core/paper-conditional-orders.js",
+      "bytes": 22486,
+      "sha256": "1d45beec6c84f4466018bae7ff6e4453ef5730e52ec691a7ed3115899bba4052"
+    },
+    {
+      "path": "before/src/core/paper-decision-plan.js",
+      "bytes": 27809,
+      "sha256": "0737bc0b7c5c151da6f16438062e09ef325dfd72100b2fba5395d842b84863fe"
+    },
+    {
+      "path": "before/src/core/paper-durable-order-service.js",
+      "bytes": 5800,
+      "sha256": "1f344c9abcedb334eb8d22bebf9cede4f153620e55a0844e184201de7a166989"
+    },
+    {
+      "path": "before/src/core/paper-execution-checklist.js",
+      "bytes": 17167,
+      "sha256": "f95e6bc795633f4c57465cb1010ef72f983f86b797b847529f6296693d3b349f"
+    },
+    {
+      "path": "before/src/core/paper-execution-preflight.js",
+      "bytes": 4956,
+      "sha256": "8760716553729a277b965ca1b0baf229c224d8027f50dceb6c3b7ef529b6eaeb"
+    },
+    {
+      "path": "before/src/core/paper-execution-report-store.js",
+      "bytes": 12579,
+      "sha256": "65c0a57ae6e041bdde45132b2f408318c6656802683c093e804b490286e62467"
+    },
+    {
+      "path": "before/src/core/paper-fill-evidence.js",
+      "bytes": 5652,
+      "sha256": "c48dd925f5ae4d4722cacd61fda5d3db6e0c389567394dc4ecc9a1de4d794180"
+    },
+    {
+      "path": "before/src/core/paper-input-provenance.js",
+      "bytes": 7902,
+      "sha256": "fcf8c2b761834d86cbfb15b00b9b2af6846571907cb0f2a58d487e4f0ef0484f"
+    },
+    {
+      "path": "before/src/core/paper-intent-simulator.js",
+      "bytes": 5295,
+      "sha256": "f746ca44336d2bfc380219e7c7e6aabebda021adc5a5829287c4fa9530d3cb41"
+    },
+    {
+      "path": "before/src/core/paper-ledger-reconciliation.js",
+      "bytes": 4634,
+      "sha256": "7d297a9365820216281770e92395fb1dd16f5458573ea6cae03cbc9f14fb8681"
+    },
+    {
+      "path": "before/src/core/paper-monitor.js",
+      "bytes": 11519,
+      "sha256": "1c008e3a12abc0acec044d2fdcf49b619f4b6504708f176f63c47f47e44f9f96"
+    },
+    {
+      "path": "before/src/core/paper-order-lifecycle.js",
+      "bytes": 11116,
+      "sha256": "d0c09d997f1b35eb19c2b343fa71c25de03d89d40d253920f823139daf904e31"
+    },
+    {
+      "path": "before/src/core/paper-order-state-machine.js",
+      "bytes": 4965,
+      "sha256": "9d374a9e516e91ea6c1e70894d1b12abbb6e8002a346a89a5e3f08b40bfe0b71"
+    },
+    {
+      "path": "before/src/core/paper-order-store.js",
+      "bytes": 4338,
+      "sha256": "15f89c1f9eda2dcc0066726cd66de9898410dcd6f444ef9011439ecdb5ddbbc8"
+    },
+    {
+      "path": "before/src/core/paper-plan-entry-binding.js",
+      "bytes": 2865,
+      "sha256": "b566afc5830abd3b5de837f8602eab11d4ee42f3fa6eee09c956f0a9225676b5"
+    },
+    {
+      "path": "before/src/core/paper-plan-entry-check.js",
+      "bytes": 7815,
+      "sha256": "59cdac51caf94f18fceed701a18b17ff5c5b33506ea704a503f3bc08d16fbc88"
+    },
+    {
+      "path": "before/src/core/paper-plan-notice-review.js",
+      "bytes": 12263,
+      "sha256": "59c2b4fc221fbdc180bd2f4e51b6cb93554590c351e071a62d07ec89f9d18eac"
+    },
+    {
+      "path": "before/src/core/paper-plan-observation-store.js",
+      "bytes": 13212,
+      "sha256": "e1408842e44903d86713af886e3e35376fbbb85c6d9f88df129e52bd31e30f59"
+    },
+    {
+      "path": "before/src/core/paper-plan-observer.js",
+      "bytes": 23776,
+      "sha256": "cf20821874d16a63d1b6926d43fea3aceff7e7b56b0d98484b2a2d7145824f17"
+    },
+    {
+      "path": "before/src/core/paper-realized-series.js",
+      "bytes": 1196,
+      "sha256": "78d6676e41830b82f89153f9aa53e95e1ea50a6d43eb44025b2c602f562458cc"
+    },
+    {
+      "path": "before/src/core/paper-replay.js",
+      "bytes": 12439,
+      "sha256": "64fe35131c6a2b3bb7620a85166217318e91ec31ef3c2840d44b8e89c4d7657f"
+    },
+    {
+      "path": "before/src/core/paper-service.js",
+      "bytes": 2459,
+      "sha256": "e20970856de52ac6ccbb006a281b073b2e1f192f7e86f22350fb48dfcc56966a"
+    },
+    {
+      "path": "before/src/core/paper-session.js",
+      "bytes": 13927,
+      "sha256": "30ca3a33e023af498cb2a1817f872ced0e6b8fb8ebfb5147053b479e04cad39b"
+    },
+    {
+      "path": "before/src/core/paper-shadow-reconciliation.js",
+      "bytes": 6072,
+      "sha256": "9b36b1632342396c5e04577535b6f97e59a8ea6ecfdc74cec7e8adb4c2c76a83"
+    },
+    {
+      "path": "before/src/core/paper-transaction-coordinator.js",
+      "bytes": 7338,
+      "sha256": "fa36f1ed5e8c6a2a920ecf62abd71bb4689fcde0eb5d1a9f1ca6bb07779a63f2"
+    },
+    {
+      "path": "before/src/core/paper-unified-view.js",
+      "bytes": 4043,
+      "sha256": "0d2a4f0a4b6f1074e494ca95d1f83ae9afe538cb52b9f537ba5459287e708352"
+    },
+    {
+      "path": "before/src/core/parallel-market.js",
+      "bytes": 6496,
+      "sha256": "81fc4e08830e2e3e06ad79b5679dbe7766f0c3856fc70bae4d0ead8c4bf3278b"
+    },
+    {
+      "path": "before/src/core/performance-statistics.js",
+      "bytes": 2560,
+      "sha256": "bb1f3a76ae4708af49faa97ea85e5121827c99d5273afdf861cd03e6570d2c82"
+    },
+    {
+      "path": "before/src/core/portfolio-adverse-path-evidence.js",
+      "bytes": 23117,
+      "sha256": "2a6e8e492ad593f1dca7860fb736ec5de2f8c70de46d64330e3877e13acc290a"
+    },
+    {
+      "path": "before/src/core/portfolio-defense-evidence.js",
+      "bytes": 21078,
+      "sha256": "d70fd2de5190abbad2c3f4edb2daf7a86ce19a95152a0c47ec22851a680b5c3d"
+    },
+    {
+      "path": "before/src/core/portfolio-risk-gate.js",
+      "bytes": 2020,
+      "sha256": "f7f2404c3da8ee740204b86626568be3723028ef2c87a8f1872f86d079cbfd04"
+    },
+    {
+      "path": "before/src/core/portfolio-stress-evidence.js",
+      "bytes": 15019,
+      "sha256": "be89990ec0bdb57a2893e0958bb0d22d60db4158fce6602718ceeb455591d204"
+    },
+    {
+      "path": "before/src/core/price-event-research-agent.js",
+      "bytes": 15406,
+      "sha256": "8507def45d0d0d03f5ffdf6dcbc70844dce1b8ab0e2730f4f476d8391ec167e5"
+    },
+    {
+      "path": "before/src/core/private-news-relevance.js",
+      "bytes": 4627,
+      "sha256": "6b03bc4a281599cb0651a906fc94742d188e24a1b6ec16e681c0b41026a3bf3d"
+    },
+    {
+      "path": "before/src/core/private-risk-feishu-delivery.js",
+      "bytes": 13277,
+      "sha256": "a3affd3bc3bd48ee65e4cf1744a21025817e9941794741e327f22b347c7a0138"
+    },
+    {
+      "path": "before/src/core/probability-contract.js",
+      "bytes": 1683,
+      "sha256": "49209c3605db816b62d931abeb2655af5cf5ac379eeb0c5efcc08b8ac53918aa"
+    },
+    {
+      "path": "before/src/core/probability-reliability-sources.js",
+      "bytes": 9194,
+      "sha256": "b2c68b6e5d5431fafb46dd65838ff8fe57be771c27ea7a2adae6957949f27527"
+    },
+    {
+      "path": "before/src/core/probability-reliability-store.js",
+      "bytes": 19527,
+      "sha256": "51ce5e7bb92f1686fe3079ff0d6bd5bcd9b1dd0e9e3ea21cd6505dc7f49739dc"
+    },
+    {
+      "path": "before/src/core/probability-reliability.js",
+      "bytes": 21719,
+      "sha256": "3e737a6a8ddc5b3e37f4fd149b07ccc4d33fdf8108f7cb2254e7cacffe442bfb"
+    },
+    {
+      "path": "before/src/core/process-file-lock.js",
+      "bytes": 3202,
+      "sha256": "8993f685382d7ebd2a93d87ad692f52f75cd33afe19f01c7beb20ceff1bb36b3"
+    },
+    {
+      "path": "before/src/core/product-quality-evaluation.js",
+      "bytes": 13570,
+      "sha256": "d199eff1a74d658681cb891af4f484f51092160072234f4afc58b5e02a6f01b3"
+    },
+    {
+      "path": "before/src/core/production-signal-journal.js",
+      "bytes": 5486,
+      "sha256": "b1a2269b49e1a1558d7194a849093a4949fb9128d20d0de1811c500ca120e797"
+    },
+    {
+      "path": "before/src/core/public-market-context.js",
+      "bytes": 13377,
+      "sha256": "f8cca8b1148c0636986446ef3af7c99c33af077c21aadadb58c0663ec5c02c27"
+    },
+    {
+      "path": "before/src/core/public-market.js",
+      "bytes": 9964,
+      "sha256": "6cb6e26537de29501040a0ccebbb494ee61327c4314a4129cd2fab0614c687b1"
+    },
+    {
+      "path": "before/src/core/public-quote-endpoint-health.js",
+      "bytes": 6439,
+      "sha256": "bb83a795cbd89c1de0007cfbcf4d18ed9459a0245db5240d0e335b065a02dbf7"
+    },
+    {
+      "path": "before/src/core/public-quote-probe.js",
+      "bytes": 6542,
+      "sha256": "617ab7268ceac871c74b9c22009993aa583ace70223e05e4fed73a01755ebc75"
+    },
+    {
+      "path": "before/src/core/public-quote-redirect-policy.js",
+      "bytes": 685,
+      "sha256": "d4b9167804900a917409dde01ee1e0d14f7192518175d17af48ed0709f2fd19a"
+    },
+    {
+      "path": "before/src/core/public-sector-research.js",
+      "bytes": 20925,
+      "sha256": "b76fadb24b8d974fa175cf0b0e26252f1dff31e17f8cf93673e7e661ed3ccbef"
+    },
+    {
+      "path": "before/src/core/public-stock-financials.js",
+      "bytes": 11147,
+      "sha256": "b18ad7ec4b34ff94a7ecee2790f2218e2b8142468b4e39d727c436af4e3c8280"
+    },
+    {
+      "path": "before/src/core/public-stock-history.js",
+      "bytes": 17399,
+      "sha256": "d1254f1efa28588e809928d7209a08c6eb5c116c1f1e49cb6c593a2afccb2655"
+    },
+    {
+      "path": "before/src/core/public-stock-status-evidence.js",
+      "bytes": 14952,
+      "sha256": "c9f432103bf17bf926d41234b72b396e1098f38c3335ffd19e8117269fbf014c"
+    },
+    {
+      "path": "before/src/core/pushed-outcome-review.js",
+      "bytes": 8738,
+      "sha256": "3adf502e395e45536d0bc953e136e9ab93577ab2e81669ea32923c7f78325a9c"
+    },
+    {
+      "path": "before/src/core/python-native-bridge.js",
+      "bytes": 3910,
+      "sha256": "afd963c3f7ac42219174b9ed1eb681a073ee4a68d83be6edd0a83a88196f1393"
+    },
+    {
+      "path": "before/src/core/python-three-round-evidence.js",
+      "bytes": 1663,
+      "sha256": "ccd7b053be9a502eaba01e90d304a2e349a15d98520e57313c2d48d23207b574"
+    },
+    {
+      "path": "before/src/core/quant-picks-eod-freeze.js",
+      "bytes": 5106,
+      "sha256": "c889707d78379330fa0c5635f185fcaed7d9b6376a58b1f64516d4acd6a020e6"
+    },
+    {
+      "path": "before/src/core/quote-cross-check.js",
+      "bytes": 4054,
+      "sha256": "c7b748519e616086df192a46cc1d0d11fe99e4c230c032ad39b57369fb31b776"
+    },
+    {
+      "path": "before/src/core/quote-dual-source-diagnostic.js",
+      "bytes": 3587,
+      "sha256": "bf80bf85b6f39a363252af6321caec437b4d2efb9bf38bf2ec4282a1909318d6"
+    },
+    {
+      "path": "before/src/core/quote-observation-view.js",
+      "bytes": 13938,
+      "sha256": "ae535f928140813622285c4162b137066431db406e59e6e1914ebabaf9d1b32e"
+    },
+    {
+      "path": "before/src/core/quote-source-window-quality.js",
+      "bytes": 19602,
+      "sha256": "e8de9c4972017cfea2ae2a4e4fc79842c1aa5277dc90b8eb7ab75a7c7e244497"
+    },
+    {
+      "path": "before/src/core/recent-market-expansion.js",
+      "bytes": 5883,
+      "sha256": "cce0a9bb5a8ff3dd1e2e048870d58ec72d92795f1424240ac933e931bfe9c4de"
+    },
+    {
+      "path": "before/src/core/recommendation-evidence-review.js",
+      "bytes": 9767,
+      "sha256": "f1a19db21bc8ee3e37f24615d4744c12896e6b65a3f3f5f5d8fa39b021e3e013"
+    },
+    {
+      "path": "before/src/core/rejection-audit.js",
+      "bytes": 5745,
+      "sha256": "eeb0c54dac59dd705359f5823551a3b16ad96f8728e62e33adb4e2d27f2c1256"
+    },
+    {
+      "path": "before/src/core/release-provenance.js",
+      "bytes": 13788,
+      "sha256": "15770cf7d0d2e560533fa6039875adfb50f59e8f0d26ff95302b2c8022e44c21"
+    },
+    {
+      "path": "before/src/core/repository-auto-update.js",
+      "bytes": 14912,
+      "sha256": "2dd39b701a96660813abe2687e1d1d2b17a3065ae6fb848e140a63107ddb14ec"
+    },
+    {
+      "path": "before/src/core/research-calendar-source.js",
+      "bytes": 8256,
+      "sha256": "4d2f2ecc240f483a642777cbfcf5023a6e67f4c7979caa6e127a4aba623397c5"
+    },
+    {
+      "path": "before/src/core/research-causal-diagnostics.js",
+      "bytes": 16177,
+      "sha256": "15516a12312fc80008a41413bce4c38b63fc556a14a75a606f30f683cc141fd0"
+    },
+    {
+      "path": "before/src/core/research-cohort-coverage.js",
+      "bytes": 2996,
+      "sha256": "8f9f1c8f3cebb7b1b9bb8e04cc2a919000afb168aeb91318ec50ea8d42064a35"
+    },
+    {
+      "path": "before/src/core/research-curl-bytes.js",
+      "bytes": 5432,
+      "sha256": "305434d74a36558a7699b09365eff582f367d8621a4286d04f5a41e273b10d46"
+    },
+    {
+      "path": "before/src/core/research-decision-review.js",
+      "bytes": 18026,
+      "sha256": "337bce1926f21e60cd1688c3c94f781cc7eb9f579292e16cdc3c2d066f44a393"
+    },
+    {
+      "path": "before/src/core/research-evidence-bundle.js",
+      "bytes": 15366,
+      "sha256": "71e112722ca437ebf25da35796cbee5aa7cfcf738a4354169b027412e1150f75"
+    },
+    {
+      "path": "before/src/core/research-explanation-projection.js",
+      "bytes": 10151,
+      "sha256": "b61e6886944b765d74708d52c10a598eb2ba38f2caeb5023fae5e261004ef7f0"
+    },
+    {
+      "path": "before/src/core/research-governance-cache.js",
+      "bytes": 4904,
+      "sha256": "1827bad475785d4a1ea7422e7b94d519e7beadd9d49d3089dfedac6358d88527"
+    },
+    {
+      "path": "before/src/core/research-interaction-workbench.js",
+      "bytes": 55147,
+      "sha256": "9caa1adc4f64db9c6cc9aed10b9400b9c7913c034c36d44376e96b21f04afde2"
+    },
+    {
+      "path": "before/src/core/research-opportunity-review.js",
+      "bytes": 6593,
+      "sha256": "cf95e9b6b34b9ce9028db8ad79c6f3064918913e7452aaad4412e2c709af88a8"
+    },
+    {
+      "path": "before/src/core/research-problem-intake.js",
+      "bytes": 14405,
+      "sha256": "c7c95a66c3a38f1b98cb1e6d6821ee23d7f5a24a18512867ad44b950d6e80ccc"
+    },
+    {
+      "path": "before/src/core/research-review-metrics.js",
+      "bytes": 6467,
+      "sha256": "c203200578d7ed41296d6d340821bccadcd8d7fedf3546720f71ec1847c53430"
+    },
+    {
+      "path": "before/src/core/research-risk-center.js",
+      "bytes": 8444,
+      "sha256": "cbc47f8ca9ca8c7fc208c4fada9a26b0b3587457577be8a63a01543dca5a8642"
+    },
+    {
+      "path": "before/src/core/research-risk-gate.js",
+      "bytes": 9333,
+      "sha256": "73dcc6f33024563919fcdd4612e461765eacf86df0bcfeb03e931edf9f5805bf"
+    },
+    {
+      "path": "before/src/core/research-state-review.js",
+      "bytes": 9150,
+      "sha256": "5a5715061bdab0c95f49cb09c566265fae9802f672e9fc3039ba6391416ad612"
+    },
+    {
+      "path": "before/src/core/research-validation-suite.js",
+      "bytes": 6039,
+      "sha256": "d1f4bbd7ee830130b19256f1b9cc4b34e412ce059116119e7d3ce5a7d797804c"
+    },
+    {
+      "path": "before/src/core/research-watch-journal.js",
+      "bytes": 5481,
+      "sha256": "f993269db374ec17bc137020dcf2523aa8da0f2c8e1edaf49e1b80c6575ed602"
+    },
+    {
+      "path": "before/src/core/research-workspace-analytics.js",
+      "bytes": 20389,
+      "sha256": "7cc09bde5f5625ad442fc3ee401c0b69e2f921a9bb26e85e20cea9dde4038026"
+    },
+    {
+      "path": "before/src/core/research-workspace-decision.js",
+      "bytes": 28857,
+      "sha256": "3efa52d3ca089774db9f62af059d654d0b67761cfd66a6f3d3ff350dc076e60d"
+    },
+    {
+      "path": "before/src/core/research-workspace-diagnostics.js",
+      "bytes": 4208,
+      "sha256": "33da30c866807cc64c80608774c472d373a3a321cb6fe7e172307072754c5dfc"
+    },
+    {
+      "path": "before/src/core/research-workspace-store.js",
+      "bytes": 8378,
+      "sha256": "cd4ff8b5edaa3e5d7ae5acb8a61515abcc360a3a6ffe07d8cb6c158bfb8ee7bb"
+    },
+    {
+      "path": "before/src/core/research-workspace.js",
+      "bytes": 15377,
+      "sha256": "eb3245f5a14ebe0cde253c4fb7ae616f241ebd734af480dcbfe3aef7ca9725ea"
+    },
+    {
+      "path": "before/src/core/risk-action-evidence.js",
+      "bytes": 24006,
+      "sha256": "6ac8628c9e6462759dce0291da164c80947137a0cee6bb454561645207310998"
+    },
+    {
+      "path": "before/src/core/risk-alert-lifecycle.js",
+      "bytes": 42001,
+      "sha256": "3dcb76a6680922ca78eeff396792e88c14994fa21541dc43d111433455c105da"
+    },
+    {
+      "path": "before/src/core/risk-evidence-view.js",
+      "bytes": 3545,
+      "sha256": "9321a5d9aae178b94ade21224931f8d1d54ec6673c6fdd300619077bd7a9f7cf"
+    },
+    {
+      "path": "before/src/core/risk-filter.js",
+      "bytes": 779,
+      "sha256": "dbc9d84d9b28393b6ca753a89c176d9818b6a53ea4177500d8ebc92e268b9bd8"
+    },
+    {
+      "path": "before/src/core/risk-state-contract.js",
+      "bytes": 16456,
+      "sha256": "b5236e249f3e768cbe5ef2f53c949fefda5d70b51e31bc603737591bbeed512d"
+    },
+    {
+      "path": "before/src/core/risk-workbench.js",
+      "bytes": 44267,
+      "sha256": "266b13bfa5e49c22a997a5a846a56b56d62e4b4e4efa85f311fbd75ae1812798"
+    },
+    {
+      "path": "before/src/core/runtime-acceptance.js",
+      "bytes": 63312,
+      "sha256": "9724647f2f832f3f2f2438e538c8e1801c3a15399782ecdc8b463094abd1a805"
+    },
+    {
+      "path": "before/src/core/runtime-trace.js",
+      "bytes": 25400,
+      "sha256": "f59ff094aa0c219d73c1aa3bb88ce3d451ec15bb1f6a2f06685ad66035ead14a"
+    },
+    {
+      "path": "before/src/core/sandbox-rule-priority-learning.js",
+      "bytes": 2326,
+      "sha256": "28c0ba34dcca4da925ea784aae6bafca8829c9a91e3cd809590ede1c02f94888"
+    },
+    {
+      "path": "before/src/core/sec-companyfacts.js",
+      "bytes": 7405,
+      "sha256": "4d88be0366e81f2829338aa69f7931ca045ed0ffe6f1f8ef974db9da1b26a179"
+    },
+    {
+      "path": "before/src/core/sector-adjusted-benchmark-reconcile.js",
+      "bytes": 11901,
+      "sha256": "3f50c4058b4a623757b283d39e39a0e3f441ee9935d882b80828a0a1edda3b09"
+    },
+    {
+      "path": "before/src/core/sector-breadth-market-bridge.js",
+      "bytes": 8269,
+      "sha256": "db6027b43855503a924e1122d91529be4a58deaa0ae4aa70e811572817a538f0"
+    },
+    {
+      "path": "before/src/core/sector-dual-adjusted-source-audit.js",
+      "bytes": 9673,
+      "sha256": "0c5bf2e83d033cadafcfe1098c221ad95a47e78ecb1503f128f7b8582bd8bc97"
+    },
+    {
+      "path": "before/src/core/sector-frozen-forward-prices.js",
+      "bytes": 12553,
+      "sha256": "e11ae702b6211769dcf07098ed9303b15ca1a4e179e2425842955a96fe59e1de"
+    },
+    {
+      "path": "before/src/core/sector-h5-evidence-readiness.js",
+      "bytes": 9277,
+      "sha256": "58864303b8d24d1d820dc1583f8a39a43418eb5b198f7a1ed6f8283e4f08d6a6"
+    },
+    {
+      "path": "before/src/core/sector-h5-full-member-close-freeze.js",
+      "bytes": 7609,
+      "sha256": "8e04b89abc81433892a21a9a75cf12946444cf6d56410f1bac484392f0ec1934"
+    },
+    {
+      "path": "before/src/core/sector-h5-market-regime-stress.js",
+      "bytes": 6675,
+      "sha256": "8a77469eaf2a30061b4f87c8faf8668c700fec1d2d37514c387d51d225e91273"
+    },
+    {
+      "path": "before/src/core/sector-h5-raw-evidence-replay.js",
+      "bytes": 6291,
+      "sha256": "5bb44047a55ab1dd48b7a473e95b08bb6352bff6ee85d18e80e5c3cf53b5b69d"
+    },
+    {
+      "path": "before/src/core/sector-h5-walkforward-cost-audit.js",
+      "bytes": 10286,
+      "sha256": "1c54ce04730f6756ddc5404cb6c55a2fecbf5a44c6fe39275c49ba38f023f5a8"
+    },
+    {
+      "path": "before/src/core/sector-member-identity-proof.js",
+      "bytes": 4826,
+      "sha256": "2760a0a0971bd6c1250d8ab0f07a86ebe0140808d21d774cde0607fc6f5bcf39"
+    },
+    {
+      "path": "before/src/core/sector-provider-pair-registration.js",
+      "bytes": 9309,
+      "sha256": "1ba9bc0f41cf4ea775644d7e5306e465154ae8bd2de4fb81e7ec72fef20f8f04"
+    },
+    {
+      "path": "before/src/core/sector-provider-pair-rolling-quality.js",
+      "bytes": 9420,
+      "sha256": "d9c9e2ac0eb669e096460835ff90be5e180a7da3a0fc8a09eabc7c47df05fae2"
+    },
+    {
+      "path": "before/src/core/sector-relations-capture-bridge.js",
+      "bytes": 14185,
+      "sha256": "82de7ef6933c5792e484d502c4b2cbcd46e7f6285b8fded46177d5f4d1776bbd"
+    },
+    {
+      "path": "before/src/core/sector-research-evidence-audit.js",
+      "bytes": 3906,
+      "sha256": "32822a1cb3d8c1913a0cccd81585a06778e21411b6745c59449cbd02fa94ffb2"
+    },
+    {
+      "path": "before/src/core/sector-shadow-candidate-capture.js",
+      "bytes": 3536,
+      "sha256": "bdee2568be519ea0d133dcdad96729a85453ca4e3ed23cb941f636f9747c42cc"
+    },
+    {
+      "path": "before/src/core/sector-shadow-forward-observer.js",
+      "bytes": 11381,
+      "sha256": "3e87c9d22323c8f50952e1a5639bccf83a81cd97b9d33bf25cdfefbd33f36c32"
+    },
+    {
+      "path": "before/src/core/sector-shadow-h5-price-label.js",
+      "bytes": 9319,
+      "sha256": "eb1867aceb9622349fdd231f600cc1c44100008514785ef0c20e3267da407c51"
+    },
+    {
+      "path": "before/src/core/sector-shadow-learning-preflight.js",
+      "bytes": 3478,
+      "sha256": "963b25d3bd5037562efdaf4628a6c1522974c27e564171431f50a3e19efecee1"
+    },
+    {
+      "path": "before/src/core/sector-walkforward-leakage-audit.js",
+      "bytes": 11405,
+      "sha256": "b19be1d02f08122e2159912ae192b1669b4c0202f0f531f99e1ae11a210d9f0d"
+    },
+    {
+      "path": "before/src/core/sector-walkforward-oos-audit.js",
+      "bytes": 11780,
+      "sha256": "c69ffb0ba61e642df9a32284a7d99a82b9917e40885c4a259aa6c56ecc1a97b3"
+    },
+    {
+      "path": "before/src/core/security-lifecycle-evidence.js",
+      "bytes": 7467,
+      "sha256": "b11a534921f058a95e816c6f4a43403bc5e32a28242f77ede30d8d4d476c4c49"
+    },
+    {
+      "path": "before/src/core/segmented-audit-store.js",
+      "bytes": 9091,
+      "sha256": "4c4ff21b54fbca158d13c2005b97b1986e6a6c7657310df01a5ded21a4a1b9a7"
+    },
+    {
+      "path": "before/src/core/session-index-feed.js",
+      "bytes": 9917,
+      "sha256": "d4bf83878d34ec44742a327a2c5b834129965d12fcf415457b0d66fbc213fb88"
+    },
+    {
+      "path": "before/src/core/signal-evidence-chain.js",
+      "bytes": 11823,
+      "sha256": "0739879dbd906423e81677e1c3345e83159fe8c9b8e561f8e002704240ccbbb4"
+    },
+    {
+      "path": "before/src/core/signal-rule-manifest.js",
+      "bytes": 1620,
+      "sha256": "5f3c417e593d5a5edcbaafced7b356b90c433c24e8ea4951d75a7cdbb49acf08"
+    },
+    {
+      "path": "before/src/core/single-model-interface.js",
+      "bytes": 1011,
+      "sha256": "e0f860b17fe18cfa373cd4df56a1e482e81c9bc448e004c1249f24856db02d6b"
+    },
+    {
+      "path": "before/src/core/six-linkage-research-runner.js",
+      "bytes": 4050,
+      "sha256": "fc1dd7f2df97245da3a674bb8cb6b32c1c5716450243319604581ffade4c19b7"
+    },
+    {
+      "path": "before/src/core/six-photo-backups.js",
+      "bytes": 13336,
+      "sha256": "ddab7ed3c7b93b66c597753c9f0ec9b08f11f78fbcb9a4d34f0e36812d783e2a"
+    },
+    {
+      "path": "before/src/core/source-commercial-evidence.js",
+      "bytes": 5606,
+      "sha256": "2b5b67823d89da3fe76f43e22ad2f26eac5eb7650c3d8ea979002ec44f7c2e5a"
+    },
+    {
+      "path": "before/src/core/stock-intelligence-memory.js",
+      "bytes": 21079,
+      "sha256": "e495309b2104614c250ad18bb434c5b83ce14106a0e1a60df77fbe95dc803ed9"
+    },
+    {
+      "path": "before/src/core/stock-observation-monitor.js",
+      "bytes": 6144,
+      "sha256": "7d71d07ea4ebeaca41ac38d1e0df37b45d492b3b0474f58e36f5fbb0e03cd3ea"
+    },
+    {
+      "path": "before/src/core/stock-observation-queue.js",
+      "bytes": 18161,
+      "sha256": "50c45f0ad5464c132a6f87755a7fa94e25dab9e362ced81c8e226488ed0a965c"
+    },
+    {
+      "path": "before/src/core/stock-observation-research.js",
+      "bytes": 21691,
+      "sha256": "7e921a7f297d137581bb072b7f5d8b80123f1a9c2b2f7a3efc5816c871576f6c"
+    },
+    {
+      "path": "before/src/core/stock-observation-store.js",
+      "bytes": 16697,
+      "sha256": "bc974646a7f011f1f5327983e5c1df8e41768295b981cc4b78af97bd76275dca"
+    },
+    {
+      "path": "before/src/core/stock-research-followups.js",
+      "bytes": 16214,
+      "sha256": "49b0785200b798ef2891019511e08aa4cc513e57400db436ebba08a0a2611213"
+    },
+    {
+      "path": "before/src/core/stock-research-watchlist.js",
+      "bytes": 17901,
+      "sha256": "353809deff158338cbea2e62254ecbe97ef9dc3edbb505486128a99dce4133d3"
+    },
+    {
+      "path": "before/src/core/strategy-engine.js",
+      "bytes": 3635,
+      "sha256": "bff5cc23c73fcf41c80c119c2750213c70b44a5672a01901a321684d528768ba"
+    },
+    {
+      "path": "before/src/core/strategy-evidence-replay.js",
+      "bytes": 7005,
+      "sha256": "1254a20281999e7724c800a323f83e0fb93956d3b0598e58afd97e4bb503e295"
+    },
+    {
+      "path": "before/src/core/strategy-health-monitor.js",
+      "bytes": 16693,
+      "sha256": "d7e0a5f5248b836acb7d068dd78c9428aa52f2b5c7950978a832dab5206cf3a0"
+    },
+    {
+      "path": "before/src/core/strategy-paper-intent-plan.js",
+      "bytes": 4394,
+      "sha256": "78438503f47f0e25464d3240ea3a249e5250271c1346c3586960bc0353233d42"
+    },
+    {
+      "path": "before/src/core/strategy-paper-reconciliation.js",
+      "bytes": 5938,
+      "sha256": "6793000fa697b7736dacab1bfb473a8678ec5f7fad1d84524871f5e9d40461b4"
+    },
+    {
+      "path": "before/src/core/strategy-portfolio-lab.js",
+      "bytes": 22408,
+      "sha256": "6ab04d2bfd4612f2fb953fe740a3911eba15ed0103ac24be45f6d540d8908fba"
+    },
+    {
+      "path": "before/src/core/strategy-report.js",
+      "bytes": 524,
+      "sha256": "d5eb69cf699bfb4a661d72af191d47b054f29c3c04f38909296b9ad217a28310"
+    },
+    {
+      "path": "before/src/core/system-readiness.js",
+      "bytes": 27186,
+      "sha256": "c41c73928c88d677d078c8afcd3dcd4cba28eba03c4c82310bb1362d4e2d249d"
+    },
+    {
+      "path": "before/src/core/szse-etf-monthly.js",
+      "bytes": 7850,
+      "sha256": "f804eba506c9b4c2dc4554661510ebddc8b4b91150c5dbf9f5cfb939b0aac494"
+    },
+    {
+      "path": "before/src/core/ths-snapshot-evidence.js",
+      "bytes": 1118,
+      "sha256": "e0360c4b263f2b11cdcb96d308569cfe5a40235b8374f47a1d212446beba4192"
+    },
+    {
+      "path": "before/src/core/trading-calendar.js",
+      "bytes": 1875,
+      "sha256": "c09992f58875ed69fde2f062f5bf2e94ec872dde22549a02361d73e61e0c2162"
+    },
+    {
+      "path": "before/src/core/trading-fees.js",
+      "bytes": 7328,
+      "sha256": "a6c92a72dea2e6d6502887a8354da805505ae34cef6a8b858e0a8617e551d7f7"
+    },
+    {
+      "path": "before/src/core/turnover-crowding.js",
+      "bytes": 14410,
+      "sha256": "c3fbe19aa3a0eaaff84d04099c8777bb78509d22b0a57815d078e9a304ae8cb9"
+    },
+    {
+      "path": "before/src/core/unified-run-audit.js",
+      "bytes": 1802,
+      "sha256": "beecf0aff05505d06e24f54478881f0869df98d2fdf577d010350dae10425434"
+    },
+    {
+      "path": "before/src/core/unified-strategy-project.js",
+      "bytes": 2706,
+      "sha256": "7921502189edeff1beeafb4fd5cd3e75f71c10bcaed819fa3e91737831e19b29"
+    },
+    {
+      "path": "before/src/core/v6-matches-snapshot.js",
+      "bytes": 6087,
+      "sha256": "2244616b9b54abb98f8a34b32e75888143b78ebd10855706207e744b2f90ba80"
+    },
+    {
+      "path": "before/src/core/workbuddy-static-publisher.js",
+      "bytes": 20605,
+      "sha256": "3ce1fb6aff6e5174720ae8bf721d78cd78f47765f6c382a9ae41bd010a8206f0"
+    },
+    {
+      "path": "before/src/core/worldbank-indicators.js",
+      "bytes": 7218,
+      "sha256": "b4f2fcacf3d5e2c5752e65387797a6d66d63a63ef88ba10ae2722f6b3ea65ca2"
+    },
+    {
+      "path": "before/src/data/tactics.ts",
+      "bytes": 19161,
+      "sha256": "b159ee5f7ee5837464e44b6b351d54aad1a65d2b443dbdd9956aca6bd3e9b25a"
+    },
+    {
+      "path": "before/src/research/auction-display.js",
+      "bytes": 10825,
+      "sha256": "687219272fa6547c8e41e146db62a0e162f45fb437f2c77c930ef52f03dedcc6"
+    },
+    {
+      "path": "before/src/research/automatic-research.js",
+      "bytes": 8151,
+      "sha256": "04c913b2c0d7d70cb832ed33c72fc590fdd154ccad1153a5b694abe4d2fcedd4"
+    },
+    {
+      "path": "before/src/research/close-stock-details.js",
+      "bytes": 3205,
+      "sha256": "b9a13726789dc6686d8c92487c66dc2c09263be00504f27c972d884071f0898e"
+    },
+    {
+      "path": "before/src/research/dabanke-disclosures.js",
+      "bytes": 7889,
+      "sha256": "454d288378817a49151f4a48aa1ad6860e98e4e1ab970a65faccc5e04785c6ef"
+    },
+    {
+      "path": "before/src/research/dabanke-html.js",
+      "bytes": 3985,
+      "sha256": "2e5836ef232741adc4e42716cd636f82df6d4389a2aaa1b45e097741ef81ea54"
+    },
+    {
+      "path": "before/src/research/dabanke-index.js",
+      "bytes": 8038,
+      "sha256": "ad91ee719fa7f09f0a61e3bd3d0ce66cb115112fc6260f31510c3a1e15e1a619"
+    },
+    {
+      "path": "before/src/research/dabanke-requests.js",
+      "bytes": 1157,
+      "sha256": "31450f943c91aceb0e83e7b4b0239acdbcb2f27bca39232bfe2a1553d110ad47"
+    },
+    {
+      "path": "before/src/research/dabanke-review.js",
+      "bytes": 6445,
+      "sha256": "a5784c28ca882dbab5c53bc3e3655ff6c5efdd86644037aa6c9d9bc666ba278b"
+    },
+    {
+      "path": "before/src/research/drawer-minutes.js",
+      "bytes": 5176,
+      "sha256": "c0276491ac4250fa27937782ef41047fa9cadfa4749f3bd3cdeab8d3ddcb5330"
+    },
+    {
+      "path": "before/src/research/market-recovery.js",
+      "bytes": 19010,
+      "sha256": "f0e95fbbb69f63e4c3a4be72e2bd71ee02a8ee8e57a1711b7bfc2f9431273754"
+    },
+    {
+      "path": "before/src/research/public-history-fallback.js",
+      "bytes": 2594,
+      "sha256": "e53cc31ba4652d0a604042aab36a948052b888bf68b7e0ee8a6f1dc4d4ccfb4d"
+    },
+    {
+      "path": "before/src/research/shortline/center-feedback.mjs",
+      "bytes": 4331,
+      "sha256": "29b723aef61cda4b120dfbb3786cc89b5fc3e8ce7807afa5dbb821ab9118c886"
+    },
+    {
+      "path": "before/src/research/shortline/demo.mjs",
+      "bytes": 5909,
+      "sha256": "d4fe625ec6e1a207b726bf9f1a4db470203d44e18757b987aeaf811e365282f4"
+    },
+    {
+      "path": "before/src/research/shortline/engine.mjs",
+      "bytes": 2230,
+      "sha256": "13d9a3771a6f99f334fb06f0e20a1035aeff8cc590e1fd3e9eee80483c13430c"
+    },
+    {
+      "path": "before/src/research/shortline/store.mjs",
+      "bytes": 23018,
+      "sha256": "18413a821c1bd1d0c944d8c9250cafef9ac7cfdaaf8c804bd3b0037a209ccfce"
+    },
+    {
+      "path": "before/src/research/shortline/web-notices.mjs",
+      "bytes": 14242,
+      "sha256": "a77465c49a1c5ab7b4642ada038a352b239fbef612bb2866afc7dca5b4db059f"
+    },
+    {
+      "path": "before/src/research/shortline/workbooks.mjs",
+      "bytes": 1003,
+      "sha256": "2cccab433979a6ff81a97c5887d07c8e07454fb04928fb37024d1674af84651b"
+    },
+    {
+      "path": "before/src/research/shortline-auction-observation.js",
+      "bytes": 2700,
+      "sha256": "903a708b9a448bd57003ed7a8bad90265f082d59218630085d76cbd3e41c61eb"
+    },
+    {
+      "path": "before/src/research/shortline-breadth-fallback.js",
+      "bytes": 27212,
+      "sha256": "a74dc035101c1250ed4d794e9a61ed4e426ae37037cb0832af304e1377764b50"
+    },
+    {
+      "path": "before/src/research/shortline-close-runner.js",
+      "bytes": 2462,
+      "sha256": "26793ceecceba0c7811445ec33a6ac530385601f24884d9a4335251d0519245e"
+    },
+    {
+      "path": "before/src/research/shortline-manual-import.js",
+      "bytes": 11253,
+      "sha256": "02865d3a30d5ebe40d950b6ecf0a2f90548ac968140491b19f95f487ce5cd647"
+    },
+    {
+      "path": "before/src/research/shortline-market-backfill.js",
+      "bytes": 26049,
+      "sha256": "f49868fc2c07e56c3fd3da1dd611d6f3742efbf7c4850346b9d94bffe8559cb6"
+    },
+    {
+      "path": "before/src/research/shortline-minute-archive.js",
+      "bytes": 9198,
+      "sha256": "b60a77a5d3d98685bebd5beb75d2d69f71f0a7d125f92142005e2ee0d117762d"
+    },
+    {
+      "path": "before/src/research/shortline-notice-scheduler.js",
+      "bytes": 5801,
+      "sha256": "2c4fccee316f0099e4d3febf133cc8a910e5465dc8ff1867875e456138af1647"
+    },
+    {
+      "path": "before/src/research/shortline-paper-import.js",
+      "bytes": 16399,
+      "sha256": "bc4e630a30bb6e10d37bd618f64f164aecf6444755067fff4d06a339e76d5434"
+    },
+    {
+      "path": "before/src/research/shortline-pressure.js",
+      "bytes": 13351,
+      "sha256": "974a826bbb5763c9553984620aa1c6ba436c08282ccfc11c059118bd5929627d"
+    },
+    {
+      "path": "before/src/research/shortline-quote-fallback.js",
+      "bytes": 16085,
+      "sha256": "1a222bde87705bc7e41d0f01f3b5c14baff39a2d00f6cf1d8f36bcedf371190a"
+    },
+    {
+      "path": "before/src/research/shortline-review-notice-policy.js",
+      "bytes": 2297,
+      "sha256": "4e8c0eeeb9f3604369b022f88658fb840a978d79ff451d7a7d911c07fea8d09a"
+    },
+    {
+      "path": "before/src/research/shortline-runtime.js",
+      "bytes": 1887,
+      "sha256": "c08b813e3dd393b492c880aa2e023c1bfc817f587618e1216196c4cc2b681528"
+    },
+    {
+      "path": "before/src/research/shortline-v6-data.js",
+      "bytes": 46588,
+      "sha256": "894306f9a914540a577ba95a6d9091f2552d2986b1ebc41cafd456f129ed248c"
+    },
+    {
+      "path": "before/src/research/shortline-window-turnover.js",
+      "bytes": 4460,
+      "sha256": "90d13043a1415cfcdc42fdccb5485764f9c7cd813146c850f4bc4c5fee4b2038"
+    },
+    {
+      "path": "before/src/server/access-settings.js",
+      "bytes": 1474,
+      "sha256": "adb65cc542bbeee567f181eaf1bbfc08776af57f70e3c714f26adcd71ca03c60"
+    },
+    {
+      "path": "before/src/server/adaptive-monitor-view.js",
+      "bytes": 1609,
+      "sha256": "3679d79532fcdf6d66a834c792793775727602cc2b4207bbaaa00271a73c2116"
+    },
+    {
+      "path": "before/src/server/adaptive-research-job.js",
+      "bytes": 1339,
+      "sha256": "b3114bfb2fa16a3ee7baf18d9316b45c6d7ed320ec9aa3e9f9ac4768e71034ac"
+    },
+    {
+      "path": "before/src/server/advanced-account-risk-job.js",
+      "bytes": 11377,
+      "sha256": "709546bd08557d649fc2c5951e0d512face9806823882695e249b6aad39b6343"
+    },
+    {
+      "path": "before/src/server/approved-factor-cache.js",
+      "bytes": 9000,
+      "sha256": "bd24c1f63e0b29834c33ac9e156717ce0bdd10b88cf67e738943fcdf679fae2d"
+    },
+    {
+      "path": "before/src/server/assistant-catalog-rule-adapter.js",
+      "bytes": 6125,
+      "sha256": "9beb69d137a978d915385f60c5b495c57f1cc2f55f4ddce8b3abadb40663b170"
+    },
+    {
+      "path": "before/src/server/assistant-delivery-history.js",
+      "bytes": 11156,
+      "sha256": "e81c6baf0285b8e010216d6966b109a6f1172173fb1cf707762c8abe5f42b43a"
+    },
+    {
+      "path": "before/src/server/assistant-dispatch-index.js",
+      "bytes": 9159,
+      "sha256": "2e9813c8c5076913bcca04980ae18d1a6d79a4642d037a24a29f672d6bf5a795"
+    },
+    {
+      "path": "before/src/server/assistant-intraday-producer.js",
+      "bytes": 8287,
+      "sha256": "2e326bcd5cdebaeccb1395604ebe45062b07cc742223c56ebffcb941d999177a"
+    },
+    {
+      "path": "before/src/server/assistant-news-digest-producer.js",
+      "bytes": 5685,
+      "sha256": "3c96a940980a3f85ef3cdde12b1a8562afb06c6422144a48f6c16c5c5de6bad9"
+    },
+    {
+      "path": "before/src/server/assistant-operations-producer.js",
+      "bytes": 4244,
+      "sha256": "c0ed6f92a06c870e2dda6800632c8aa22723cf813a501a987be8385becbcec56"
+    },
+    {
+      "path": "before/src/server/assistant-paper-producer.js",
+      "bytes": 6232,
+      "sha256": "890edf03f3e89cb9b9159925ace4da8efc1a65912689a26c5ee0233ef28a3561"
+    },
+    {
+      "path": "before/src/server/assistant-principal-identity.js",
+      "bytes": 7176,
+      "sha256": "da232f936d2ae5cad27a9ef9f1366097c06b4f0602c0711975d4f4f598eb1836"
+    },
+    {
+      "path": "before/src/server/assistant-research-producer.js",
+      "bytes": 3438,
+      "sha256": "40ef1687415de626736a222c9109f9b020272dbc9a94e07d922f9f7dce2c2a1e"
+    },
+    {
+      "path": "before/src/server/assistant-review-producer.js",
+      "bytes": 3558,
+      "sha256": "cebdb5b7ac5b0955c12d014172b0aaa260a92a006f6b5a81e51214f5f4dc06d8"
+    },
+    {
+      "path": "before/src/server/assistant-seal-producer.js",
+      "bytes": 5093,
+      "sha256": "fa503011935b4f20a88910b8f995f50dd66a1a796136c7fa0de8b35b04e66b17"
+    },
+    {
+      "path": "before/src/server/assistant-sector-observation-producer.js",
+      "bytes": 3980,
+      "sha256": "1ca09e241a4efd13006f1338ca1bc51965de452fa4cfc050e91be6f8c9ed8908"
+    },
+    {
+      "path": "before/src/server/assistant-send-authority.js",
+      "bytes": 4380,
+      "sha256": "67edbc0c9749270d8fcff0ab51c4328a84c48ada8ffd54357d2429dfb284e443"
+    },
+    {
+      "path": "before/src/server/assistant-stock-producer.js",
+      "bytes": 6432,
+      "sha256": "6e88131a04723f30d20816577eee83911e7f2d3447480f96d979e38556726ee3"
+    },
+    {
+      "path": "before/src/server/assistant-stock-summary-producer.js",
+      "bytes": 3138,
+      "sha256": "9ab4c908c35917e54b42eb760fc25af4a99a8a0506b29dd76914c59debba04cb"
+    },
+    {
+      "path": "before/src/server/assistant-wash-producer.js",
+      "bytes": 4548,
+      "sha256": "5ad3c6f9d5714155806c4cbaf91727c84250fa77e8975ddfd589c32eb6762667"
+    },
+    {
+      "path": "before/src/server/assistant-weekly-source.js",
+      "bytes": 6773,
+      "sha256": "3dfd2d78b1c11993c8797ee5f03e9ce2cf6a4adfe898c9bd2d3a96df4025ffe0"
+    },
+    {
+      "path": "before/src/server/bootstrap.js",
+      "bytes": 5188,
+      "sha256": "ca26ba0929a5e86d93a41d9d3c08fa6d40774c4f7c71b22c4a63c7ff83673bd2"
+    },
+    {
+      "path": "before/src/server/client-error-diagnostics.js",
+      "bytes": 1499,
+      "sha256": "ae1bdc79e3cb4af223842ab3a3982c358affe8bd0f09d633d1f7fb6e7823912d"
+    },
+    {
+      "path": "before/src/server/cloud-records-http.js",
+      "bytes": 4777,
+      "sha256": "5d726a8f27bfee7e1f136386728bfc843552e0b7a3815fa4f8220f8c569388da"
+    },
+    {
+      "path": "before/src/server/decision-center-background.js",
+      "bytes": 7286,
+      "sha256": "85816476c5c799f2188a084aa10da0c890d831dae760347f5a37e824d2fcf9f4"
+    },
+    {
+      "path": "before/src/server/decision-evidence-runtime.js",
+      "bytes": 9972,
+      "sha256": "7280504c84c85a7f1516425ce7c1d5b11e4cd1289bbaf6c7ada2325892720b29"
+    },
+    {
+      "path": "before/src/server/decision-feedback-http.js",
+      "bytes": 5967,
+      "sha256": "442d3ecaa2461858e4a6107179d3cfccdcd09bb192de72dd70649ad1b4d59c2e"
+    },
+    {
+      "path": "before/src/server/decision-feedback-runtime.js",
+      "bytes": 14777,
+      "sha256": "f55b486bfec2ca4ae919556ad080714f7fc480a89b5a75d7a11d20e4c3303f2c"
+    },
+    {
+      "path": "before/src/server/decision-financial-cache.js",
+      "bytes": 9050,
+      "sha256": "ba7c9c70a69a95974155476f42c3e9f290574654ca417de237b9dbfc85e9c9d0"
+    },
+    {
+      "path": "before/src/server/deep-research-http.js",
+      "bytes": 4125,
+      "sha256": "108ac617c44594baddb95992ce2822a84688fdb7af7834b25cfba3eb228b7ebb"
+    },
+    {
+      "path": "before/src/server/evolution-http.js",
+      "bytes": 4457,
+      "sha256": "300286f56f97099e1754e913e8fc4189d23b05b30dfe10518b2e4e6a9b16de8f"
+    },
+    {
+      "path": "before/src/server/feishu-security-queue.js",
+      "bytes": 4768,
+      "sha256": "409d9af7ba36eaaccb4f422322748d723fae3161cc4b92a06a48dfbeda279f0b"
+    },
+    {
+      "path": "before/src/server/feishu-settings.js",
+      "bytes": 12258,
+      "sha256": "550a966927a07644b1029fb790c657dca8c7972cbeb796d2ed09b8d35900264c"
+    },
+    {
+      "path": "before/src/server/feishu-transport-scheduler.js",
+      "bytes": 5148,
+      "sha256": "4e11415ef25ce99ed9b5fdba6b1e1a9fbbcb690cc16b8b8c3e373f591b79957d"
+    },
+    {
+      "path": "before/src/server/forward-tracking-projection.js",
+      "bytes": 4376,
+      "sha256": "df3c4eb6b9f64ced0b564e0db7364292ad59517f8a1bfa107faa0b0bd27d21a6"
+    },
+    {
+      "path": "before/src/server/investment-assistant-policy.js",
+      "bytes": 11118,
+      "sha256": "f3cf6ebf9525b930aa37b621cc0ed1630ce5fa2ec479f1c8b50c0370ec3540de"
+    },
+    {
+      "path": "before/src/server/investment-assistant-runtime.js",
+      "bytes": 23233,
+      "sha256": "51ea843efe3cfadeda80a1abf739e67d272f97cc03b6f73f794c4d03fdac2a0c"
+    },
+    {
+      "path": "before/src/server/investment-assistant-settings.js",
+      "bytes": 3266,
+      "sha256": "14f7330eef2a25741e6bd06c4e80ca68d3ee556725025e3462d59658e2ae8751"
+    },
+    {
+      "path": "before/src/server/learning-runtime-job.js",
+      "bytes": 1950,
+      "sha256": "aba08f1f19c04a1e6719703712c681b301b86648b96cfe7b167b89907223fb18"
+    },
+    {
+      "path": "before/src/server/linked-intelligence-job.js",
+      "bytes": 1693,
+      "sha256": "8b648300f9b4d72cabde685608abcd0cab47dde2b5641f45113083140ba45e3d"
+    },
+    {
+      "path": "before/src/server/news-producer-send-guard.js",
+      "bytes": 3657,
+      "sha256": "676f6fa089b60c507874a88b62b3eba8fed30b84d79373b4569e50170000b20d"
+    },
+    {
+      "path": "before/src/server/owner-recovery.js",
+      "bytes": 5061,
+      "sha256": "1c000a998d57c7afef62841952d8beefe0a36d82acc0f689de2b1aa3d32b95b5"
+    },
+    {
+      "path": "before/src/server/paper-execution-checklist-cache.js",
+      "bytes": 7053,
+      "sha256": "6e84020e4d66dd3c84d669eead1ff884de5741f59a2ffe9cc444c45a5307295d"
+    },
+    {
+      "path": "before/src/server/paper-execution-report-runtime.js",
+      "bytes": 7582,
+      "sha256": "b64aa023008a547ce470f9a6954c6e332d577c0cfde543b302d3fead08eac30b"
+    },
+    {
+      "path": "before/src/server/private-otp.js",
+      "bytes": 6373,
+      "sha256": "0a1c5131172339352de6ebc825a1f8b744f1aa9ded109feca6b81d424d3fc3e6"
+    },
+    {
+      "path": "before/src/server/public-factor-job.js",
+      "bytes": 2614,
+      "sha256": "20a74bdc99e4572358e88ce5f347831277a7b8f20d1c777fc574dfb49e652ea2"
+    },
+    {
+      "path": "before/src/server/request-security.js",
+      "bytes": 2745,
+      "sha256": "de0fed93913a946e257ce074b9dbd4e5f625cb5dca66dd59a79bf4b72266a58a"
+    },
+    {
+      "path": "before/src/server/research-interaction-http.js",
+      "bytes": 2226,
+      "sha256": "6114113b8e1ba8d41269d341cbc06d9016edae2fcf7feb9ab5f23d306de0f1a8"
+    },
+    {
+      "path": "before/src/server/research-job.js",
+      "bytes": 1167,
+      "sha256": "ed5520ac579c3a637322d8a0ab6407257e43755e98e0cd3ba68035624599f6c3"
+    },
+    {
+      "path": "before/src/server/research-read-reply.js",
+      "bytes": 1793,
+      "sha256": "47252679dd728dfbdebd4efa13cf73a9c4b55bb89134dee8f5dc9045b0c3e34e"
+    },
+    {
+      "path": "before/src/server/research-worker.js",
+      "bytes": 315,
+      "sha256": "4441b0217a80b57d6b495b5896b6fc5e3f9d65f44d598aaa1565cea4696ff648"
+    },
+    {
+      "path": "before/src/server/research-workspace-job.js",
+      "bytes": 16426,
+      "sha256": "c0ad5d65ffe6a37c8c764ef28ee5961dcbda6b126a66b0ed75e30b419df06bf4"
+    },
+    {
+      "path": "before/src/server/risk-workbench-runtime.js",
+      "bytes": 32770,
+      "sha256": "999ff07d450a6e9fa35011d9100b71f9efe3a176253d39ab7b3fbacb097daec2"
+    },
+    {
+      "path": "before/src/server/session-header-token.js",
+      "bytes": 662,
+      "sha256": "6b4e0fbb2084cab6d669230cb3e62dfd5bcc83e77d7d6eec0e0c6e81691b01eb"
+    },
+    {
+      "path": "before/src/server/settings-paths.js",
+      "bytes": 2661,
+      "sha256": "1b654beb0f20673ae1c604985a931e6f4c4b141cf9c6f7988e0026581a4f5faa"
+    },
+    {
+      "path": "before/src/server/shortline-http.js",
+      "bytes": 4736,
+      "sha256": "82ff06e64d716731f77ec5dbbb6f6e586ca098a2d0dab9605c85cbbed8bf57d6"
+    },
+    {
+      "path": "before/src/server/sms-otp.js",
+      "bytes": 1430,
+      "sha256": "039863f0e018efb7facbdf7e0c0069a35d4866d1a9efecc2518e7f3df382b299"
+    },
+    {
+      "path": "before/src/server/stock-observation-job.js",
+      "bytes": 4204,
+      "sha256": "27c8d38362af0fc94e1db0c7badba693125638e197dfbeb50716333a8b32cd13"
+    },
+    {
+      "path": "before/src/server/stock-workbook-job.js",
+      "bytes": 3009,
+      "sha256": "bdefae8b083e39c49db1040e212980e20f6ecb724788a86017de05869199fa8c"
+    },
+    {
+      "path": "before/src/server/trusted-proxy-ip.js",
+      "bytes": 1715,
+      "sha256": "fde362876d4db9caa3dc09f399e7f6dead8243c7e7550ea6f3edd0d73b22007e"
+    },
+    {
+      "path": "before/src/server/user-config-store.js",
+      "bytes": 3816,
+      "sha256": "1c922f7146f5a2f7284d312a5a32d3181ad08e79ddd892b41cb817e2bbae2ae3"
+    },
+    {
+      "path": "before/src/server/worker-admission-budget.js",
+      "bytes": 8287,
+      "sha256": "0469b88b2f308ad5e9787ca679b2c8cf8088518ad4bd112739f21c6b2743be91"
+    },
+    {
+      "path": "before/src/server/worker-runtime-trace.js",
+      "bytes": 1320,
+      "sha256": "b75ca4ab11a21cb73729d9c9396a559f904a814d8441c396a192869959abf54e"
+    },
+    {
+      "path": "before/src/strategy/README.md",
+      "bytes": 422,
+      "sha256": "11b67537f59513f95f4812d99c83b71c2cde50b9550b542c9a73cdd7bce9f761"
+    },
+    {
+      "path": "before/src/strategy/a-share-patterns.js",
+      "bytes": 11318,
+      "sha256": "ec88ccc11f221bbca8df725d2b56ce9311828f82fb688325ef0ddbaa88803398"
+    },
+    {
+      "path": "before/src/strategy/auction-evidence-rules.js",
+      "bytes": 10225,
+      "sha256": "37eb3e8f3e033ec06fdea743b195c7c2f89b4ced6efac8439cb8ec5170814182"
+    },
+    {
+      "path": "before/src/strategy/cached-kline-adapter.js",
+      "bytes": 3850,
+      "sha256": "2b3a37bf3bd736c318dae463a0fb763e03331749254e817c18869807f84c7237"
+    },
+    {
+      "path": "before/src/strategy/candidate-rationale.js",
+      "bytes": 13263,
+      "sha256": "9096f7c91a5cdb79def2e37effa50f366ab2a2036b238e2ac85e615093809f31"
+    },
+    {
+      "path": "before/src/strategy/china-value.js",
+      "bytes": 870,
+      "sha256": "27736793becc0fcdc0ba3ebf9e9203db09a65cdb2074620f0e4eb380ac3346b3"
+    },
+    {
+      "path": "before/src/strategy/cost-stress.js",
+      "bytes": 3064,
+      "sha256": "d278a3afd4d0168669e47352ba66e4dcc7566fff7b70adb8dd2c413152858dd8"
+    },
+    {
+      "path": "before/src/strategy/daily-sector-strength.js",
+      "bytes": 8363,
+      "sha256": "1e3b3003f99fd98da256fed7d5f0cb5154f3ea212a98cbf4162e171a418f5e26"
+    },
+    {
+      "path": "before/src/strategy/extended-factor-engine.js",
+      "bytes": 6487,
+      "sha256": "51c40517d4a9b1d59c06df64833afaf26598c1754dc8588dc02648f3921a9e38"
+    },
+    {
+      "path": "before/src/strategy/feed-quality.js",
+      "bytes": 6056,
+      "sha256": "4fc88441a1ba6129a5364c3355b4249e6d45ca8fd7475adaad99767da8c06491"
+    },
+    {
+      "path": "before/src/strategy/historical-indicators.js",
+      "bytes": 2836,
+      "sha256": "5044ccaf932fa6c7784f5d1fdc2f0f45cda100eb7041fe4a6464b75ca8837eaf"
+    },
+    {
+      "path": "before/src/strategy/historical-refresh.js",
+      "bytes": 3832,
+      "sha256": "7bc23946ec896e7a66b624b61128ad751a72bb882628c755efcafc2de5eb83dd"
+    },
+    {
+      "path": "before/src/strategy/historical-session.js",
+      "bytes": 4974,
+      "sha256": "063e38dd440ca6cf50b278ecf4a9e4c30b25400c81dea9ec4a74431af92b4b21"
+    },
+    {
+      "path": "before/src/strategy/history-backfill-budget.js",
+      "bytes": 7795,
+      "sha256": "142b5c723e8175b755dad72a230b2e79958eb0d96224a030fd06aed3a92fa2ab"
+    },
+    {
+      "path": "before/src/strategy/holding-signal-evidence.js",
+      "bytes": 3625,
+      "sha256": "faef623cb1b4b039d4a20e2effedb10392a003288663dae4a901e07ae624f9de"
+    },
+    {
+      "path": "before/src/strategy/holdout-backtest.js",
+      "bytes": 808,
+      "sha256": "1b088076c715342ad91c80b638715220acff657824686f6e3f8491615383b218"
+    },
+    {
+      "path": "before/src/strategy/issuer-event-linkage.js",
+      "bytes": 11888,
+      "sha256": "9ed9850b04066bf097bd6de646f04c59c888559d64e2ad889d400e838dde48e0"
+    },
+    {
+      "path": "before/src/strategy/kline-bar-validation.js",
+      "bytes": 551,
+      "sha256": "5dab4d1b1c9792b4f50ed5e5dfc56122959f8bd744c7f40e1f99d9d9fe349235"
+    },
+    {
+      "path": "before/src/strategy/limit-ladder-engine.js",
+      "bytes": 220,
+      "sha256": "ed957cca63c6f96ab60e43d6b874895377ae3819d67ffc2ed474d99fd907eb9f"
+    },
+    {
+      "path": "before/src/strategy/linked-factor-research.js",
+      "bytes": 8525,
+      "sha256": "64284322bab38b526ee90f41a6b7ab475d342f976f859b8bfcf3399dc56ee27c"
+    },
+    {
+      "path": "before/src/strategy/market-sector-pattern-linkage.js",
+      "bytes": 5183,
+      "sha256": "5c73d2a041edc13861b713a961b4bfa3766e5097d021eb996dc56ae17bb2bad4"
+    },
+    {
+      "path": "before/src/strategy/market-sector-resilience.js",
+      "bytes": 5083,
+      "sha256": "1528375d0406cd81649f6245019f7f9d7e1c074a07d960f2cf84a9f655358840"
+    },
+    {
+      "path": "before/src/strategy/model-experiment.js",
+      "bytes": 13211,
+      "sha256": "2c8a000b0cf540224ecec783464e8234587ac018f1f7aa458ac7e8e158c24fbe"
+    },
+    {
+      "path": "before/src/strategy/model-features.js",
+      "bytes": 1277,
+      "sha256": "0ae39307b545963521176aac79ba6f4d676d14ab022793ed2159406af4aa372c"
+    },
+    {
+      "path": "before/src/strategy/model-public-features.js",
+      "bytes": 1535,
+      "sha256": "24b1587615d07b47df4ea68cfc88545c2c1274939192c3fdee7c816b6a2f5e2b"
+    },
+    {
+      "path": "before/src/strategy/model-selection-conditions.js",
+      "bytes": 2095,
+      "sha256": "4d221b23b1062ab4f4c0b1ce64a780fbc40975b004f9a9d2f8e140bb22076f83"
+    },
+    {
+      "path": "before/src/strategy/open-source-research-signals.js",
+      "bytes": 6506,
+      "sha256": "644b772f25a00ed4454a515ba7e43a6e32ce395f621e04431b41232c5919c076"
+    },
+    {
+      "path": "before/src/strategy/pattern-outcome-study.js",
+      "bytes": 9394,
+      "sha256": "9005beb2fc38f40463bb63fe6f72ae25eb082a24d2fa52c78c7677e80dbc84c9"
+    },
+    {
+      "path": "before/src/strategy/persistent-research-cache.js",
+      "bytes": 3254,
+      "sha256": "5f3ad60850c202787dcbc90eaf6715de1f2bf9cd5996632fd5384772dbd39bd8"
+    },
+    {
+      "path": "before/src/strategy/position-ledger-backtest.js",
+      "bytes": 13682,
+      "sha256": "de6c1885b3e1d2c82e006c0d07e052c36eb696d5542ef9ed53986b5672f92fad"
+    },
+    {
+      "path": "before/src/strategy/preopen-watch.js",
+      "bytes": 1614,
+      "sha256": "58c262e1532c3a2b7dd5eeeb3e482291191445d2e9dde6d4a76e4af12cdcc584"
+    },
+    {
+      "path": "before/src/strategy/public-factor-features.js",
+      "bytes": 8673,
+      "sha256": "f550a1abadd0d1a9efb70b55d3b8c1a01ac1ff0d8d5f6073d517cbbcc6fb13a3"
+    },
+    {
+      "path": "before/src/strategy/public-rule-forward-audit.js",
+      "bytes": 16347,
+      "sha256": "6d815c281b7e8bbf9750d055e134f61be72f3ec640a266c34b244c0b68bd7ab6"
+    },
+    {
+      "path": "before/src/strategy/quality-volume-reversal-research.js",
+      "bytes": 8235,
+      "sha256": "a19234ba9137eb3342edc9d10de74dc2d49aca2b28addd3a3311f14ead12fcfa"
+    },
+    {
+      "path": "before/src/strategy/research-playbook-engine.js",
+      "bytes": 3485,
+      "sha256": "8799e49684eda355384d68d2b4ff0d71fd9568788253d7a8c5e10cee86cec8bf"
+    },
+    {
+      "path": "before/src/strategy/research-rule-weight-review.js",
+      "bytes": 12390,
+      "sha256": "9c66f827f08cf8c2a272b31954b325b1afbfe3e16b4077cfea1c9d6fb5defb25"
+    },
+    {
+      "path": "before/src/strategy/research-signal-episodes.js",
+      "bytes": 3082,
+      "sha256": "48a56a00bfababf890c6b58376bdf3ea6013d5ea1ffdfdca5bc9693d18a63975"
+    },
+    {
+      "path": "before/src/strategy/research-upload-validator.js",
+      "bytes": 2968,
+      "sha256": "7a697025c7b90e51d104a29e404dc75daead519dec0046a07d3c8f01c5884257"
+    },
+    {
+      "path": "before/src/strategy/research-v2-cached-kline-adapter.js",
+      "bytes": 201,
+      "sha256": "4c71d46e19b42a40516cde884ddc6e1ff374606b8c9d133504e1f1d6001c42e0"
+    },
+    {
+      "path": "before/src/strategy/research-v2-limit-ladder-engine.js",
+      "bytes": 2796,
+      "sha256": "ec500a58c357ad82895217950fc2f6d1607eb84561c440e155df2b6bb8a7f307"
+    },
+    {
+      "path": "before/src/strategy/research-v2-persistent-research-cache.js",
+      "bytes": 3350,
+      "sha256": "9310c0ff9eed66127adea503c2589ceabdf35de4fd92c9c6ab01039bd1dc0612"
+    },
+    {
+      "path": "before/src/strategy/research-v2-position-ledger-backtest.js",
+      "bytes": 17642,
+      "sha256": "f81ef3f056c1a06347b563f8e9b7d34aa797abca76dd2cf2ef8e344dc2165871"
+    },
+    {
+      "path": "before/src/strategy/research-v2-research-playbook-engine.js",
+      "bytes": 3903,
+      "sha256": "1e0456fa88a39135c27db179503353838a3ffa8cfb7245c3dfff2f1e06edd424"
+    },
+    {
+      "path": "before/src/strategy/research-v2-strategy-service.js",
+      "bytes": 1612,
+      "sha256": "9083be71513dce4105193f97a8043b243a960263d4de584c1ae153843cdfff5b"
+    },
+    {
+      "path": "before/src/strategy/research-v2-universe-scanner.js",
+      "bytes": 4713,
+      "sha256": "9e41da6f45c1a615f306bf8d366c819756595ed45412a4dcb77c7205f3e287a9"
+    },
+    {
+      "path": "before/src/strategy/research-v2-walk-forward-backtest.js",
+      "bytes": 2699,
+      "sha256": "68ae67e78e721b265394cb970161774a031ad347cf613e703346074cca503c69"
+    },
+    {
+      "path": "before/src/strategy/research36-family-comparison.js",
+      "bytes": 10992,
+      "sha256": "26dc9916e5b1d1b1bef222fe1940c4a62b1c89d7f498251d87be080b44d78ae3"
+    },
+    {
+      "path": "before/src/strategy/research36-observation.js",
+      "bytes": 8198,
+      "sha256": "7979758168f2ffc75da2fd16a055c6567cfcabae495ab2a24b34657767f91436"
+    },
+    {
+      "path": "before/src/strategy/research36.js",
+      "bytes": 27709,
+      "sha256": "ed0057e3f27f4e7957862999ccea6baa6e86c9e68a5fa9a6657381008dc87be1"
+    },
+    {
+      "path": "before/src/strategy/risk-filter.js",
+      "bytes": 4034,
+      "sha256": "b5a9fdc37efd687beb35ec8f33f127bf552c63335a0f0c359985aa2be80b4f9d"
+    },
+    {
+      "path": "before/src/strategy/rule-comparison.js",
+      "bytes": 7926,
+      "sha256": "90ef9d8d3f4c3aad0ce2aa13148378a296144156b76530b88e0c4dd03c407c6f"
+    },
+    {
+      "path": "before/src/strategy/scan-with-rationale.js",
+      "bytes": 2513,
+      "sha256": "3300a2c24d316a1a6aaa38db502564fd857b354a95307a22377bf26d12ac93dd"
+    },
+    {
+      "path": "before/src/strategy/sector-cohort-rps.js",
+      "bytes": 5102,
+      "sha256": "815a86003b3797de09620e79355ba65afdbaa042db8346e9a32b568ebc74e502"
+    },
+    {
+      "path": "before/src/strategy/sector-relations.js",
+      "bytes": 21317,
+      "sha256": "757c91bcd6b1893f6bed510a381043c47bf7b86fd1fddd96c2017c514ba0a1a6"
+    },
+    {
+      "path": "before/src/strategy/sector-rotation-history.js",
+      "bytes": 11204,
+      "sha256": "3e34575c04924f35c9f3739b791768bdc6cf899da1689692ee86dff403c725ea"
+    },
+    {
+      "path": "before/src/strategy/signal-confirmation-research.js",
+      "bytes": 3772,
+      "sha256": "3d8128dd747837f33252bf9f5c7b7b5a4cd629a84597c81b6c16d39a6eb3ac88"
+    },
+    {
+      "path": "before/src/strategy/signal-outcome-journal.js",
+      "bytes": 5279,
+      "sha256": "4be71b783df3e2d80dc410facdb6e678fefac896d67f8b579f79a9e175515d60"
+    },
+    {
+      "path": "before/src/strategy/signal-pool-lifecycle.js",
+      "bytes": 9998,
+      "sha256": "efe7a1c2b5831277f02a8a3862500f716f6dfa19b166b77d19a74912f0efa671"
+    },
+    {
+      "path": "before/src/strategy/snapshot-normalizer.js",
+      "bytes": 3017,
+      "sha256": "afa31aa8e61b141dc899a6221c57cafbaec020cb825dc5a09752c8199170c0a9"
+    },
+    {
+      "path": "before/src/strategy/strategy-input-provenance.js",
+      "bytes": 2893,
+      "sha256": "2fec3a17246447865b8783c926c32524fda62e7638bb75e0dc290dcdc6e6c7af"
+    },
+    {
+      "path": "before/src/strategy/strategy-service.js",
+      "bytes": 4672,
+      "sha256": "52da4f08bb5825a3fee28fb540489ee3b31ab2df84b7eb450747e03fa70c8e8e"
+    },
+    {
+      "path": "before/src/strategy/universe-scanner.js",
+      "bytes": 4370,
+      "sha256": "2e21d7ed2f17a6493f26f5071e1311332f5c19cb6842bb3fbf9761929bc552c7"
+    },
+    {
+      "path": "before/src/strategy/walk-forward-backtest.js",
+      "bytes": 6724,
+      "sha256": "8b78c0c1077e7a5a45de46eca986f1775dec79b3062c37a7412391e8f967a89c"
+    },
+    {
+      "path": "before/src/strategy/walk-forward-policy-adapter.js",
+      "bytes": 1869,
+      "sha256": "e202b32ced7609a0215d9d90ce7e5296508b9b3aabe12a7579b586ca5b0d2e0c"
+    },
+    {
+      "path": "before/src/strategy/weak-market-sector-preference.js",
+      "bytes": 2247,
+      "sha256": "c04d13cb8432b38f0bbeb5ab4f10ec85c054a45ba41d830b30514ccfdd4da140"
+    },
+    {
+      "path": "before/src/ui/reference-strategy-stats.js",
+      "bytes": 1660,
+      "sha256": "73dc36378f1435019ad2bb14535e39761da4fc677df79f9dc737bb1e52ac1357"
+    },
+    {
+      "path": "before/tests/access-change-persistence.test.js",
+      "bytes": 9328,
+      "sha256": "607e0e08ad7a63ec30844ddda6acc36e461d0f7da05ee61e2be414a62b4a8e0b"
+    }
+  ]
+}

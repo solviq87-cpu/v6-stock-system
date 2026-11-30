@@ -7,7 +7,16 @@ const {createFixture}=require('../tests/helpers/v6-studio-fixture');
 // controls. The original fixture blocks external traffic; no bot/device receipt
 // is simulated or counted as production acceptance.
 async function run(){
-  const server=await createFixture({count:0});
+  const archived=require('../tests/helpers/assistant-history-fixture').dataset();
+  const original=fs.readFileSync(path.resolve(__dirname,'../server.js'),'utf8'),anchor='\nloadPushGov();';
+  assert.equal(original.split(anchor).length,2);
+  const seed={day:archived.index.day.replace(/-/g,''),total:0,codes:[],fastin:[],modDay:{day:archived.index.day.replace(/-/g,''),n:{}},
+    messageQuota:{version:1,day:archived.index.day.replace(/-/g,''),total:0,by:{},blocked:0},
+    assistantMessages:archived.index,assistantHistory:archived.history};
+  const clockDirectory=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-assistant-browser-clock-')),clockFile=path.join(clockDirectory,'clock');
+  fs.writeFileSync(clockFile,String(Date.parse('2026-11-30T08:50:00+08:00')));
+  const server=await createFixture({count:0,clockFile,
+    serverSource:original.replace(anchor,'\nfs.writeFileSync(PUSH_GOV_FILE,'+JSON.stringify(JSON.stringify(seed))+');'+anchor)});
   let browser,phase='http-preflight';
   const output=process.env.FAYO_ASSISTANT_QA_DIR||fs.mkdtempSync(path.join(os.tmpdir(),'fayo-assistant-browser-'));
   fs.mkdirSync(output,{recursive:true});
@@ -120,11 +129,27 @@ async function run(){
     await desktop.page.unroute('**/api/config');
     observations.push('accepted-write-readback-retry-with-one-post');
 
+    await desktop.form.getByLabel('启用投资助理推送',{exact:true}).check();
+    await save(desktop);await saved(desktop);
+    assert.equal((await serverPrefs()).enabled,true);
+
     for(const item of pages){
       await item.page.reload();await item.form.getByRole('heading',{name:'助理订阅设置',exact:true}).waitFor();
       assert.equal(await item.form.getByLabel('普通消息冷却（分钟）',{exact:true}).inputValue(),'21');
       assert.equal(await item.form.getByLabel('接收优先级',{exact:true}).inputValue(),'P1');
       await item.page.getByText('尚无设备接收证据',{exact:true}).waitFor();
+      await item.page.locator('[data-assistant-readiness="blocked"]').waitFor();
+      await item.page.getByText('设置已启用，摘要暂不能发送',{exact:true}).waitFor();
+      await item.page.getByText('尚无绑定最终摘要的来源、策略及独立风险审核',{exact:true}).waitFor();
+      await item.page.getByRole('button',{name:'查询已保存历史',exact:true}).click();
+      await item.page.getByText('已保存区间匹配 120 条状态记录；本页 1—100 条。 更早历史完整性仍未知。',{exact:true}).waitFor();
+      await item.page.getByRole('button',{name:'下一页',exact:true}).click();
+      await item.page.getByText('已保存区间匹配 120 条状态记录；本页 101—120 条。 更早历史完整性仍未知。',{exact:true}).waitFor();
+      assert.equal(await item.page.getByRole('button',{name:'下一页',exact:true}).isDisabled(),true);
+      await item.page.getByLabel('查询消息或事件编号',{exact:true}).fill(archived.all[2].messageId);
+      await item.page.getByLabel('查询推送阶段',{exact:true}).selectOption('unknown');
+      await item.page.getByRole('button',{name:'查询已保存历史',exact:true}).click();
+      await item.page.getByText('已保存区间匹配 1 条状态记录；本页 1—1 条。 更早历史完整性仍未知。',{exact:true}).waitFor();
       assert.equal(await item.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'no page overflow at '+item.width);
       assert.equal(await item.page.evaluate(()=>Object.keys(localStorage).some(key=>/investmentAssistant|assistant.*preferences/i.test(key))),false);
       const file='isolated-assistant-'+item.width+'.png';await item.page.screenshot({path:path.join(output,file),fullPage:true});screenshots.push(file);
@@ -135,6 +160,8 @@ async function run(){
     await desktop.form.getByRole('heading',{name:'助理订阅设置',exact:true}).waitFor();
     observations.push('settings-entry-and-both-viewports');
     observations.push('priority-setting-desktop-save-mobile-readback-and-default-draft');
+    observations.push('saved-enabled-settings-show-real-policy-blockers-at-both-widths');
+    observations.push('full-captured-archive-pagination-and-old-unknown-event-query-at-both-widths');
     const result={status:'passed-isolated-ui',viewports:[1440,390],observations,screenshots,
       productionDeployed:false,realGatewayVerified:false,realDeviceReceipt:false,externalMessagesSent:false};
     fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(result,null,2)+'\n');
@@ -146,7 +173,7 @@ async function run(){
     throw error;
   }finally{
     if(browser)await browser.close();
-    await server.close();
+    await server.close();fs.rmSync(clockDirectory,{recursive:true,force:true});
   }
 }
 run().catch(error=>{process.stderr.write(error.stack+'\n');process.exitCode=1;});

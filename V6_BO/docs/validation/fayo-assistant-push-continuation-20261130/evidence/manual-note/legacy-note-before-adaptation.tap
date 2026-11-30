@@ -1,0 +1,27 @@
+
+=== /api/push-note 私密推送开关守门 ===
+
+  ✅ 能定位 /api/push-note 路由
+  ✅ 能取到 push-note 完整路由体
+
+【① private 是显式 opt-in】
+  ✅ private 由请求体显式打开（b.private === true），不是默认就走私密
+  ✅ nPriv 默认 false —— 不给老调用方换收件人（行为不变）
+
+【② private 真的传进了 pushAll】
+  ❌ pushAll 收到 { manual: true, private: nPriv }（声明了不用 = 没接）
+  ✅ force 默认 false（不许写死 true 穿透夜间静默）
+  ✅ 没有残留"只传 manual"的旧调用（否则 private 是个没人看的参数）
+
+【③ 原有闸门一行没少】
+  ✅ requireEditor 鉴权还在（这条是直接推到手机的，不许裸奔）
+  ✅ 正文仍封顶 4000 字（飞书单条有上限，超了整条发不出去）
+  ✅ 标题仍封顶 40 字
+  ✅ 空正文仍被拒绝
+  ❌ 返回值带 private 字段（调用方能确认这条到底走了哪条通道）
+
+【④ 反证：把 private 传参删掉，断言必须红】
+  ❌ 反证：删掉 private 传参后 pushAll 的 opts 里再也找不到它（证明②不是恒绿）
+
+合计 13 项：通过 10、失败 3
+
