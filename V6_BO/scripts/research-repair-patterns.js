@@ -7,7 +7,7 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const E=require('../src/strategy/repair-pattern-evaluation');
 const {validateHistoricalBars}=require('../src/strategy/feed-quality');
-const {auditRetainedHistorySources}=require('../src/strategy/repair-history-source-audit');
+const {auditRetainedHistorySources,readBoundedResearchFile}=require('../src/strategy/repair-history-source-audit');
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const close=d=>Date.parse(d+'T23:59:59.999+08:00');
 const localDay=t=>Number.isSafeInteger(t)?new Date(t+8*3600000).toISOString().slice(0,10):null;
@@ -18,53 +18,85 @@ const SOURCES=Object.freeze([
   {file:'V6_WEB/dist/assets/kline-600519.json',classification:'five-row-ui-asset-without-provenance'},
   {file:'V6_BO/public/nova/shortline/sample-kline.csv',classification:'explicit-synthetic-teaching-sample'}
 ]);
+const INVENTORY_MAX_BYTES=30*1024*1024;
+function decodeText(bytes) {
+  const text=bytes.toString('utf8');
+  if(!Buffer.from(text,'utf8').equals(bytes))throw Error('retained-response-encoding');
+  return text;
+}
+function decodeJson(bytes) {
+  const value=JSON.parse(decodeText(bytes));
+  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('retained-response-shape');
+  return value;
+}
 function readJson(file) {
-  const bytes=fs.readFileSync(file);
-  if(bytes.length>30*1024*1024)throw Error('输入文件超过30MiB离线预算，请先按固定范围分批');
-  return {bytes,value:JSON.parse(bytes.toString('utf8'))};
+  const bytes=readBoundedResearchFile(file,INVENTORY_MAX_BYTES);
+  return {bytes,value:decodeJson(bytes)};
+}
+function inventoryFailure(error) {
+  if(error.code==='ENOENT')return 'inventory-file-missing';
+  if(error instanceof SyntaxError)return 'inventory-json-invalid';
+  const known=['retained-response-size','retained-response-not-regular-file','retained-response-encoding',
+    'retained-response-shape','retained-response-changed-during-read'];
+  return known.includes(error.message)?error.message:'inventory-file-invalid';
 }
 function inventoryFiles(root=repoRoot,{asOf=Date.now()}={}) {
   const files=[];
   for(const item of SOURCES){
     const p=path.join(root,item.file);
-    if(!fs.existsSync(p)){files.push({...item,present:false});continue;}
-    const bytes=fs.readFileSync(p),file={...item,present:true,byteLength:bytes.length,sha256:sha(bytes)};
-    if(p.endsWith('.csv')){
-      const lines=bytes.toString('utf8').trim().split(/\r?\n/);file.rows=lines.length-1;
-      file.explicitTeachingMarker=bytes.toString('utf8').includes('合成教学样本');file.effectEligible=false;files.push(file);continue;
-    }
-    const data=JSON.parse(bytes.toString('utf8'));file.source=data.source??null;file.priceBasis=data.priceBasis??null;
-    file.retrievedAt=data.retrievedAt??null;file.originalRawHash=data.rawHash??null;
-    if(item.receipt){
-      const receiptPath=path.join(root,item.receipt);
-      if(fs.existsSync(receiptPath)){
-        const receipt=readJson(receiptPath),raw=receipt.value.raw;
-        file.receiptSha256=sha(receipt.bytes);
-        // Existing archive layouts are inspected explicitly; absence remains unknown.
-        const payload=raw?.base64??receipt.value.bodyBase64??receipt.value.rawResponse?.base64??
-          (receipt.value.rawEvidence?.encoding==='base64'?receipt.value.rawEvidence.data:null);
-        file.rawBytesVerified=typeof payload==='string' && sha(Buffer.from(payload,'base64'))===data.rawHash;
+    let file;
+    try {
+      const bytes=readBoundedResearchFile(p,INVENTORY_MAX_BYTES);
+      file={...item,present:true,byteLength:bytes.length,sha256:sha(bytes)};
+      if(p.endsWith('.csv')){
+        const text=decodeText(bytes),lines=text.trim().split(/\r?\n/);file.rows=lines.length-1;
+        file.explicitTeachingMarker=text.includes('合成教学样本');file.effectEligible=false;files.push(file);continue;
       }
+      const data=decodeJson(bytes);
+      if((data.stocks!==undefined&&!Array.isArray(data.stocks))||
+        (data.rows!==undefined&&!Array.isArray(data.rows))||
+        (!Array.isArray(data.stocks)&&!Array.isArray(data.rows)))throw Error('retained-response-shape');
+      file.source=data.source??null;file.priceBasis=data.priceBasis??null;
+      file.retrievedAt=data.retrievedAt??null;file.originalRawHash=data.rawHash??null;
+      if(item.receipt){
+        const receiptPath=path.join(root,item.receipt);
+        let receipt;
+        try{receipt=readJson(receiptPath);}
+        catch(error){if(error.code!=='ENOENT')throw error;file.receiptStatus='missing';}
+        if(receipt){
+          const raw=receipt.value.raw;
+          file.receiptSha256=sha(receipt.bytes);
+          // Existing archive layouts are inspected explicitly; absence remains unknown.
+          const payload=raw?.base64??receipt.value.bodyBase64??receipt.value.rawResponse?.base64??
+            (receipt.value.rawEvidence?.encoding==='base64'?receipt.value.rawEvidence.data:null);
+          file.rawBytesVerified=typeof payload==='string' && sha(Buffer.from(payload,'base64'))===data.rawHash;
+        }
+      }
+      file.stocks=(data.stocks||[]).map(stock=>{
+        const bars=Array.isArray(stock.bars)?stock.bars:[],known=bars.map(b=>b.knownAt??b.availableAt),
+          availableDates=[...new Set(known.map(localDay).filter(Boolean))].sort();
+        const coverage={};
+        for(const k of ['open','high','low','close','volume','amount','knownAt','statusKnownAt','tradable','suspended','corporateAction','corporateActionKnownAt','limitKnownAt','limitUpPrice','limitDownPrice'])
+          coverage[k]=bars.filter(b=>b[k]!==undefined&&b[k]!==null).length;
+        let pointInTimeSixtyBarWindows=0;
+        for(let i=59;i<bars.length;i++)if(bars.slice(i-59,i+1).every(b=>Number.isSafeInteger(b.knownAt)&&b.knownAt<=close(bars[i].date)))pointInTimeSixtyBarWindows++;
+        return {code:stock.symbol??stock.code??null,source:stock.source??data.source??null,priceBasis:stock.priceBasis??data.priceBasis??null,
+          bars:bars.length,firstDate:bars[0]?.date??null,lastDate:bars.at(-1)?.date??null,
+          fields:[...new Set(bars.flatMap(b=>Object.keys(b)))].sort(),fieldCoverage:coverage,ohlcvUsable:validateHistoricalBars(bars,{requireDates:true}).usable,
+          knownAtDistinct:new Set(known.filter(Number.isSafeInteger)).size,availableDates,
+          barsKnownOnOriginalDay:bars.filter(b=>Number.isSafeInteger(b.knownAt)&&localDay(b.knownAt)===b.date).length,
+          pointInTimeSixtyBarWindows,
+          futureSessionsAfterFirstActualAvailability:bars.filter(b=>availableDates[0]&&b.date>availableDates[0]).length,
+          effectEligible:false};
+      });
+      if(Array.isArray(data.rows))file.rows=data.rows.length;
+      file.effectEligible=false;files.push(file);
+    }catch(error){
+      // A malformed fixture/receipt must not prevent auditing the other source.
+      // Do not publish partial fields from a failed inventory entry.
+      files.push({...item,present:file?.present===true||error.code!=='ENOENT',
+        status:error.code==='ENOENT'?'missing':'rejected',reason:inventoryFailure(error),effectEligible:false});
     }
-    file.stocks=(data.stocks||[]).map(stock=>{
-      const bars=Array.isArray(stock.bars)?stock.bars:[],known=bars.map(b=>b.knownAt??b.availableAt),
-        availableDates=[...new Set(known.map(localDay).filter(Boolean))].sort();
-      const coverage={};
-      for(const k of ['open','high','low','close','volume','amount','knownAt','statusKnownAt','tradable','suspended','corporateAction','corporateActionKnownAt','limitKnownAt','limitUpPrice','limitDownPrice'])
-        coverage[k]=bars.filter(b=>b[k]!==undefined&&b[k]!==null).length;
-      let pointInTimeSixtyBarWindows=0;
-      for(let i=59;i<bars.length;i++)if(bars.slice(i-59,i+1).every(b=>Number.isSafeInteger(b.knownAt)&&b.knownAt<=close(bars[i].date)))pointInTimeSixtyBarWindows++;
-      return {code:stock.symbol??stock.code??null,source:stock.source??data.source??null,priceBasis:stock.priceBasis??data.priceBasis??null,
-        bars:bars.length,firstDate:bars[0]?.date??null,lastDate:bars.at(-1)?.date??null,
-        fields:[...new Set(bars.flatMap(b=>Object.keys(b)))].sort(),fieldCoverage:coverage,ohlcvUsable:validateHistoricalBars(bars,{requireDates:true}).usable,
-        knownAtDistinct:new Set(known.filter(Number.isSafeInteger)).size,availableDates,
-        barsKnownOnOriginalDay:bars.filter(b=>Number.isSafeInteger(b.knownAt)&&localDay(b.knownAt)===b.date).length,
-        pointInTimeSixtyBarWindows,
-        futureSessionsAfterFirstActualAvailability:bars.filter(b=>availableDates[0]&&b.date>availableDates[0]).length,
-        effectEligible:false};
-    });
-    if(Array.isArray(data.rows))file.rows=data.rows.length;
-    file.effectEligible=false;files.push(file);
   }
   const sourceAudit=auditRetainedHistorySources(root,{asOf});
   return {schemaVersion:1,version:E.VERSION,asOf,scope:'original repository evidence sources plus retained public cross-source audit; no private runtime data read',

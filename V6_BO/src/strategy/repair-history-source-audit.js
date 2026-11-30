@@ -13,10 +13,31 @@ const CODE = '600000';
 const sha = raw => createHash('sha256').update(raw).digest('hex');
 const instant = v => Number.isSafeInteger(v) && v > 0 && v < 8e15;
 const fields = ['open','high','low','close','volume'];
+// Bound memory and reject non-regular files before reading untrusted archives.
+// An extra byte and a second stat catch growth, truncation and ordinary writes
+// while reading. The original response/receipt hashes still establish identity.
+function readBoundedResearchFile(file, maximum) {
+  ensure(Number.isSafeInteger(maximum) && maximum > 0 && maximum <= 30 * 1024 * 1024, 'retained-read-budget');
+  const fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NONBLOCK || 0));
+  try {
+    const before = fs.fstatSync(fd);
+    ensure(before.isFile(), 'retained-response-not-regular-file');
+    ensure(before.size > 0 && before.size <= maximum, 'retained-response-size');
+    const raw = Buffer.alloc(before.size + 1);
+    let offset = 0;
+    while (offset < raw.length) {
+      const count = fs.readSync(fd, raw, offset, raw.length - offset, null);
+      if (!count) break;
+      offset += count;
+    }
+    const after = fs.fstatSync(fd);
+    ensure(offset === before.size && after.size === before.size &&
+      after.mtimeMs === before.mtimeMs && after.ctimeMs === before.ctimeMs, 'retained-response-changed-during-read');
+    return raw.subarray(0, offset);
+  } finally { fs.closeSync(fd); }
+}
 function bytes(root, file) {
-  const raw = fs.readFileSync(path.join(root, file));
-  if (!raw.length || raw.length > 2 * 1024 * 1024) throw Error('retained-response-size');
-  return raw;
+  return readBoundedResearchFile(path.join(root, file), 2 * 1024 * 1024);
 }
 const json = raw => {
   const text = raw.toString('utf8');
@@ -131,4 +152,4 @@ function auditRetainedHistorySources(root,{asOf=Date.now()}={}) {
     limitations:['同一证券的重叠日期不构成独立样本','原采集时间不能回填为每个历史交易日已知时点',
       '成交额、历史股本、证券状态与公司行为原时点仍缺失','双源核对不证明供应商最终确认、真实性认证或选股效果']};
 }
-module.exports={auditRetainedHistorySources};
+module.exports={auditRetainedHistorySources,readBoundedResearchFile};

@@ -84,3 +84,43 @@ test('volume replay binds both files to the exact audited snapshots and rejects 
   fs.unlinkSync(path.join(dir,paths[1]));
   expectRejected();
 });
+
+test('malformed retained history or receipt stays isolated and never yields a replay',t=>{
+  const dir=temporary(t);
+  for(const file of paths.slice(0,2)){
+    fs.writeFileSync(path.join(dir,file),'{broken-json');
+    const inventory=inventoryFiles(dir,{asOf}),entry=inventory.files.find(x=>x.file===paths[0]);
+    assert.equal(entry.present,true);assert.equal(entry.status,'rejected');
+    assert.equal(entry.reason,'inventory-json-invalid');assert.equal(entry.effectEligible,false);
+    assert.equal(inventory.sourceAudit.status,'partial');
+    assert.equal(inventory.actualPublicProviderRows,120);
+    assert.equal(inventory.sourceAudit.verifiedSources[0].source,'tencent');
+    assert.equal(archiveVolumeReplay(dir,inventory).status,'unavailable');
+    assert.equal(inventoryEvaluation(inventory).independentTestSamples,0);
+    fs.copyFileSync(path.join(root,file),path.join(dir,file));
+  }
+});
+
+test('corrupted non-provider inventory files do not erase the verified dual-source counts',t=>{
+  const dir=temporary(t),fixture='docs/validation/fayo-dated-rules-20261127/history.json';
+  const csv='V6_BO/public/nova/shortline/sample-kline.csv';
+  fs.mkdirSync(path.dirname(path.join(dir,fixture)),{recursive:true});
+  fs.writeFileSync(path.join(dir,fixture),'{"stocks":{}}');
+  fs.mkdirSync(path.join(dir,csv),{recursive:true});
+  const inventory=inventoryFiles(dir,{asOf});
+  assert.equal(inventory.sourceAudit.status,'compared');assert.equal(inventory.actualPublicBars,121);
+  assert.equal(inventory.files.find(x=>x.file===fixture).reason,'retained-response-shape');
+  assert.equal(inventory.files.find(x=>x.file===csv).reason,'retained-response-not-regular-file');
+  assert.equal(inventoryEvaluation(inventory).effectVerified,false);
+});
+
+test('oversized retained files are rejected within the read budget, leaving the other provider intact',t=>{
+  const dir=temporary(t);
+  fs.truncateSync(path.join(dir,paths[0]),31*1024*1024);
+  const inventory=inventoryFiles(dir,{asOf}),entry=inventory.files.find(x=>x.file===paths[0]);
+  assert.equal(entry.status,'rejected');assert.equal(entry.reason,'retained-response-size');
+  assert.equal(inventory.sourceAudit.status,'partial');
+  assert.equal(inventory.sourceAudit.rejectedSources.find(x=>x.source==='sina').reason,'retained-response-size');
+  assert.equal(inventory.actualPublicProviderRows,120);
+  assert.equal(inventoryEvaluation(inventory).effectVerified,false);
+});
