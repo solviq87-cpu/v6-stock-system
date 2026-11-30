@@ -25,17 +25,36 @@ function deliveryIdentitySnapshot(value,event,now){
   return Object.freeze(Object.fromEntries(['schemaVersion','principalId','systemId','configRevision',
     'identityRevision','channelRevision','channelDigest','validFrom'].map(key=>[key,value[key]])));
 }
-function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidence,timingPolicies,readDeliveryHistory,readDeliveryIdentity}={}){
+function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidence,timingPolicies,readDeliveryHistory,readDeliveryIdentity,prepareOriginalFacts}={}){
   const {now,eventId,text,report,delivery}=context;
   const expiresAt=report?.expiresAt??event.expiresAt;
   const base={decision:'unknown',ruleVersion:current.ruleVersion,eventId,category:null,categoryCode:null,
     priority:null,expiresAt,privacy:'private',reasonCodes:[],sourceKind:current.sourceKind,
     gatewayAccepted:false,receiverConfirmed:false};
   const reject=(reason,decision='unknown')=>Object.freeze({...base,decision,reasonCodes:[reason]});
-  if(typeof buildRuleInput!=='function'||typeof resolveEvidence!=='function'||typeof timingPolicies!=='function')
+  const originalFacts=typeof prepareOriginalFacts==='function';
+  if(typeof timingPolicies!=='function'||!originalFacts&&
+      (typeof buildRuleInput!=='function'||typeof resolveEvidence!=='function'))
     return reject('RULE_EVENT_EVIDENCE_ADAPTER_MISSING');
   try{
-    const prepared=buildRuleInput(event,{...context,delivery});
+    // This separate, narrow production path supplies original facts only.
+    // It cannot manufacture a final source, strategy or risk approval.
+    let factRecords=null,prepared;
+    if(originalFacts){
+      const bundle=prepareOriginalFacts(event,{...context,delivery});
+      if(!synchronous(bundle)||!synchronous(bundle.input)||!Array.isArray(bundle.records)||
+          !bundle.records.length||bundle.records.length>64||
+          bundle.input.reviews!==undefined&&(!synchronous(bundle.input.reviews)||Object.keys(bundle.input.reviews).length))
+        return reject('RULE_ORIGINAL_FACTS_UNAVAILABLE');
+      factRecords=new Map();
+      for(const record of bundle.records){
+        if(!synchronous(record)||record.kind!=='fact'||!digest(record.id)||
+            record.fixtureOnly===true||factRecords.has(record.id))
+          return reject('RULE_ORIGINAL_FACTS_UNAVAILABLE');
+        factRecords.set(record.id,freeze(structuredClone(record)));
+      }
+      prepared=bundle.input;
+    }else prepared=buildRuleInput(event,{...context,delivery});
     if(!synchronous(prepared))return reject('RULE_EVENT_ADAPTER_UNAVAILABLE');
     const input=structuredClone(prepared),message=input.message;
     // Test envelopes cannot enter the live rule/evidence path, even when
@@ -106,7 +125,7 @@ function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidenc
     const result=current.catalog.evaluatePushRules(boundInput,{now,timingPolicies:approvedPolicies,
       verifyReservationContinuation:context.verifyReservationContinuation,
       resolveEvidence:id=>{
-        const record=resolveEvidence(id);
+        const record=factRecords?factRecords.get(id):resolveEvidence(id);
         if(!synchronous(record)||record.id!==id||record.fixtureOnly===true)return undefined;
         return freeze(structuredClone(record));
       }});
@@ -124,6 +143,7 @@ function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidenc
       category:['A','B','C'].includes(result.scopeCategory)?result.scopeCategory:null,
       priority:['P0','P1','P2','P3'].includes(result.priority)?result.priority:null,matchedRules,
       reasonCodes:reasons.length?reasons:[result.decision==='digest'?'RULE_AWAITING_DIGEST':'RULE_EVIDENCE_INSUFFICIENT']});
+    if(factRecords)return reject('FINAL_MESSAGE_REVIEWS_MISSING');
     // A resolver can synchronously change the current route/configuration
     // while the catalog runs. The same durable owner must still be current.
     if(identity){

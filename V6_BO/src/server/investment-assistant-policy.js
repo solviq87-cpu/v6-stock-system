@@ -72,11 +72,12 @@ function reason(value, fallback) {
 }
 
 function createAssistantPolicyBridge({loadRules=loadRepositoryRules, config=()=>({}), deliveryReview,
-  buildRuleInput,resolveEvidence,timingPolicies,readDeliveryHistory,readDeliveryIdentity}={}) {
+  buildRuleInput,resolveEvidence,timingPolicies,readDeliveryHistory,readDeliveryIdentity,prepareOriginalFacts}={}) {
   let pinned = null;
   function readiness(current,failureCode=null) {
     const missing=Object.entries({buildRuleInput,resolveEvidence,timingPolicies})
-      .filter(([,value])=>typeof value!=='function').map(([name])=>name);
+      .filter(([name,value])=>typeof value!=='function'&&!(name==='buildRuleInput'&&typeof prepareOriginalFacts==='function'))
+      .map(([name])=>name);
     const item=(status,reasonCode=null,extra={})=>Object.freeze({status,reasonCode,...extra});
     const knownContinuationGap=loadRules===loadRepositoryRules&&current?.catalog&&
       current.sourceKind==='repository-rule-catalog'&&current.catalog.RULE_SET_VERSION==='2026-11-30.2'&&
@@ -127,7 +128,8 @@ function createAssistantPolicyBridge({loadRules=loadRepositoryRules, config=()=>
         ...(current.catalog?{contract:'rule-catalog-v1',ruleSetVersion:current.catalog.RULE_SET_VERSION,
           evidenceAdapterReady:[buildRuleInput,resolveEvidence,timingPolicies].every(value=>typeof value==='function'),
           originalHistoryAdapterConnected:typeof readDeliveryHistory==='function',
-          originalIdentityAdapterConnected:typeof readDeliveryIdentity==='function'}:{} ),
+          originalIdentityAdapterConnected:typeof readDeliveryIdentity==='function',
+          originalFactAdapterConnected:typeof prepareOriginalFacts==='function'}:{} ),
         readiness:readiness(current)};
     } catch (error) {
       const failureCode=error?.code === 'ENOENT' || error?.code === 'MODULE_NOT_FOUND' ? 'RULE_MODULE_MISSING'
@@ -170,7 +172,7 @@ function createAssistantPolicyBridge({loadRules=loadRepositoryRules, config=()=>
       if (typeof delivery.text !== 'string' || delivery.text !== context.text)
         return answer('deny','ORIGINAL_DELIVERY_TEXT_CHANGED',version);
       if(current.catalog)return require('./assistant-catalog-rule-adapter').reviewCatalogRules(current,event,
-        {...context,eventId,now,delivery},{buildRuleInput,resolveEvidence,timingPolicies,readDeliveryHistory,readDeliveryIdentity});
+        {...context,eventId,now,delivery},{buildRuleInput,resolveEvidence,timingPolicies,readDeliveryHistory,readDeliveryIdentity,prepareOriginalFacts});
       const prepared = current.admission.preparePushPolicy(context.text,options,delivery,now);
       if (!prepared || asynchronous(prepared)) return answer('unknown','RULE_RESULT_UNCLEAR',version);
       if (prepared.ok !== true) return answer(prepared.ok === false?'deny':'unknown',reason(prepared.reason,'RULE_PREPARATION_DENIED'),version);
