@@ -1,0 +1,37 @@
+{
+  "baseline": "d86d0c091960d4dcdcd569e5b60ad85913833a94",
+  "sourceSha256": {
+    "V6_BO/src/server/assistant-catalog-rule-adapter.js": "9beb69d137a978d915385f60c5b495c57f1cc2f55f4ddce8b3abadb40663b170",
+    "V6_BO/src/server/assistant-dispatch-index.js": "2e9813c8c5076913bcca04980ae18d1a6d79a4642d037a24a29f672d6bf5a795",
+    "V6_BO/src/server/investment-assistant-runtime.js": "f8dbc715b9a458bfdc4f7205acbf3cbf9d24b24c361f1fb470291da15af22682",
+    "V6_BO/tests/assistant-catalog-rule-adapter.test.js": "6cd294c318a89759b466966b81167f8527b5bbce6588d752be7694d0fa8e9a2f",
+    "V6_BO/tests/assistant-delivery-ledger.test.js": "2b198f373a4b11e46e4676554e2763e05d7ed46beb6218e6092161794644b142",
+    "V6_BO/tests/fixtures/assistant-catalog-ledger-handoff.js": "5f0fbed67f77ad7775b28972cc9d41626cacae3eb45abc893838e81d2b72a49c"
+  },
+  "targeted": {
+    "tests": 83,
+    "pass": 83,
+    "fail": 0,
+    "skip": 0
+  },
+  "baselineOwnerRecheck": {
+    "tests": 2,
+    "pass": 0,
+    "fail": 2
+  },
+  "h01": "pending-rules-reservation-contract",
+  "h02": "partial-engineering-validated",
+  "productionEvidenceReady": false,
+  "realMessagesSent": false,
+  "chainReviewBefore": {
+    "tests": 5,
+    "pass": 0,
+    "fail": 5
+  },
+  "chainReviewAfter": {
+    "tests": 5,
+    "pass": 5,
+    "fail": 0
+  },
+  "chainProjection": "verify-all-group-by-scope-and-project-last-proven-state"
+}

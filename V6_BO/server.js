@@ -10289,6 +10289,20 @@ function pushAll(text, force, opts) {
   else if (!opts.private) opts = Object.assign({}, opts, { private: true });
   if (delivery.kind === 'historical-trigger-observation') opts = {...opts, forceHistoricalObservation:true};
   text = redactSecrets(text);   // ⛔ 凭据闸门：密码/令牌一律不许出网（2026-10-02）
+  // The assistant's serialized P0 label alone never bypasses governance. Only
+  // a one-use, in-process grant from the current shared rule review can do so.
+  let _assistantGrant=null;
+  if(opts.assistantEventId!==undefined||opts.assistantAdmission!==undefined){
+    if(opts.private===true&&opts.public!==true){
+      try{_assistantGrant=investmentAssistantSendAuthority.claim(opts.assistantAdmission,text);}catch{}
+    }
+    if(!_assistantGrant||_assistantGrant.eventId!==opts.assistantEventId){
+      _pushLast={ret:false,sent:false,why:'助理当前发送审核未通过',t:Date.now()};
+      return false;
+    }
+    opts={...opts,private:true,public:false,manual:false,priority:_assistantGrant.priority,
+      pushPolicy:_assistantGrant.policy.sourcePolicy,beforeSend:_assistantGrant.beforeSend};
+  }
   // kb 轮：把正文里的股票代码也写进 pushlog.extra，让每日收盘后能统一复盘各渠道命中率
   const _codes = extractStockCodes(text);
   const planNotice = opts.private && opts.planNotice &&
@@ -10301,7 +10315,7 @@ function pushAll(text, force, opts) {
   //    这些全是用户在【线上】面板触发的动作，线上(primary)实例自己会发，副本没有任何理由插手。
   //    → 现在副本对外发一律说不（验证码在副本上改为本机回显），只保留 manual（本机面板主动点的）例外。
   // 定时任务没有请求上下文，仍被拦截 → 只有线上推，手机不会一次来两份。
-  const _manual = !!(opts && opts.manual) || inManualPush();
+  const _manual = _assistantGrant ? false : !!(opts && opts.manual) || inManualPush();
   if (isReplica() && !_manual) {
     // 面板照样实时刷新，只是不往手机/邮箱外发
     console.log('[replica] 本实例为副本，拦截定时外发推送:', String(text).slice(0, 50).replace(/\n/g, ' '));
@@ -10315,7 +10329,8 @@ function pushAll(text, force, opts) {
   }
   // 「少而精」条数闸门：超限就只进面板流水、不往手机发。
   // 面板照样能查到被拦了什么（/api/push-log），免得"没收到"又说不清是被拦还是坏了。
-  const _mg = msgGate(text, _manual);   // 手动触发的不受"少而精"条数限制（定时任务照样管）
+  const _mg = _assistantGrant?.bypassOrdinaryQuota===true
+    ? {ok:true,kind:'已审核紧急通知'} : msgGate(text, _manual);
   if (!_mg.ok) {
     MSG_STAT.blocked++;
     console.log('[少而精] 拦截 ' + _mg.kind + '：' + _mg.why);
@@ -10345,7 +10360,7 @@ function pushAll(text, force, opts) {
         (!messageReleased ? '消息额度退回未确认；' : '') + (!otherReleased ? '部分相关占位退回未确认' : '其他占位已执行退回') }));
     } catch (e) { console.error('[gov] 占位回滚记录失败:', e && e.message); }
   };
-  if (inQuietHours() && !force) {
+  if (inQuietHours() && !(_assistantGrant ? _assistantGrant.bypassQuietHours : force)) {
     const _q2 = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     const _q = quietWindow();
     const _qs = _hhmm(_q.start, 0 * 60 + 30), _qe = _hhmm(_q.end, 8 * 60 + 30);
@@ -10604,7 +10619,7 @@ function privReady() { return feishuSecReady(); }
 // 一不留神就把字符串塞进了注入参数，表现为 "mod.request is not a function" ——
 // node --check 查不出，只有真发一次才炸。现在把注入口挪到最后，正常调用永远是
 // (机器人 id, 密钥, 文案)，注入只出现在测试里。
-function feishuProbe(id, secret, text, _https) {
+function feishuProbeSend(id, secret, text, _https) {
   return new Promise(resolve => {
     let settled = false;
     const done = r => { if (!settled) { settled = true; resolve(r); } };
@@ -10639,7 +10654,41 @@ function feishuProbe(id, secret, text, _https) {
     } catch (e) { return done({ ok: false, msg: '请求构造失败: ' + ((e && e.message) || e) }); }
     req.on('timeout', () => { try { req.destroy(); } catch (e) {} done({ ok: false, msg: '请求超时（8 秒无响应）' }); });
     req.on('error', e => done({ ok: false, msg: '网络异常: ' + ((e && e.message) || e) }));
-    try { req.end(buf); } catch (e) { done({ ok: false, msg: '发送失败: ' + ((e && e.message) || e) }); }
+    try { req.end(buf); } catch { done({ ok: false, status:'unknown', msg: '送达结果未知：飞书请求异常' }); }
+  });
+}
+
+function feishuProbeAuthority() {
+  try {
+    const revision=userConfigStore.verify(),epoch=require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion();
+    if(isReplica()||S.config?.pushRole==='replica'||!Number.isSafeInteger(revision)||revision<0||
+      !Number.isSafeInteger(epoch)||epoch<0)return null;
+    return {revision,epoch};
+  }catch{return null;}
+}
+function feishuProbe(id, secret, text, _https, beforeSend) {
+  const captured=feishuProbeAuthority();
+  const blocked=()=>({ok:false,status:'rejected',msg:'飞书通道或发送权限已变化，未发送'});
+  if(!captured)return Promise.resolve(blocked());
+  return new Promise(resolve=>{
+    feishuTransportScheduler.schedule({key:id,priority:'P1',
+      run(){
+        const current=feishuProbeAuthority();
+        if(!current||current.revision!==captured.revision||current.epoch!==captured.epoch){resolve(blocked());return;}
+        if(beforeSend!==undefined){
+          let checked;
+          try{checked=typeof beforeSend==='function'?beforeSend():false;}catch{checked=false;}
+          if(checked&&typeof checked.then==='function'){Promise.resolve(checked).catch(()=>{});checked=false;}
+          if(checked!==true){resolve(blocked());return;}
+        }
+        const finalAuthority=feishuProbeAuthority();
+        if(!finalAuthority||finalAuthority.revision!==captured.revision||finalAuthority.epoch!==captured.epoch){resolve(blocked());return;}
+        // No await between the shared platform slot, final authority check
+        // and the raw request; queue users already obtain their own slot.
+        return feishuProbeSend(id,secret,text,_https).then(resolve,
+          ()=>resolve({ok:false,status:'unknown',msg:'送达结果未知：飞书体检请求异常'}));
+      },reject(message,outcome){resolve({ok:false,status:outcome==='unknown'?'unknown':'rejected',msg:message});}
+    });
   });
 }
 
@@ -10696,9 +10745,12 @@ function sendResultUnknown(info) {
 // 队列有上限，极端堆积时丢最旧的并记日志 —— 宁可丢一条旧快报，也不能让内存被撑爆。
 // 调度实现放 feishuq.js（可注入假时钟做单测），下面只是接线。
 const FSQ = require('./feishuq.js');
+const feishuTransportScheduler=require('./src/server/feishu-transport-scheduler').createFeishuTransportScheduler({minGap:1200});
 const _fsQueue = FSQ.createQueue(
   (text, cb) => feishuSendOnce(text, cb),
-  { minGap: 1200, maxQ: 200, retry: 2, log: { warn: m => console.warn('[feishu] ' + m), error: m => console.error('[feishu] ' + m) } }
+  { minGap: 1200, maxQ: 200, retry: 2,
+    scheduleAttempt:(_text,attempt)=>feishuTransportScheduler.schedule({key:feishuId(),...attempt}),
+    log: { warn: m => console.warn('[feishu] ' + m), error: m => console.error('[feishu] ' + m) } }
 );
 // Default-private business messages use the same bounded scheduling guarantees.
 // Credentials are captured when queued so a config change cannot redirect an old message.
@@ -10712,16 +10764,23 @@ const _fsPrivateQueue = FSQ.createQueue(
       if (!checked.canRecommend) return cb(false, checked.reason==='CURRENT_PRICE_CHANGED'
         ? '排队期间价格已变化，等待重新核实，未发送' : '排队期间推荐证据失效，未发送');
     }
-    return feishuProbe(job.id, job.secret, job.text).then(r => cb(r.ok, r.msg), () => cb(false, '送达结果未知：私密请求异常'));
+    const currentAuthority=feishuProbeAuthority();
+    if(!job.authority||!currentAuthority||currentAuthority.epoch!==job.authority.epoch||
+      currentAuthority.revision!==job.authority.revision)
+      return cb(false,'发送权限或配置版本已变化，排队消息未发送');
+    return feishuProbeSend(job.id, job.secret, job.text).then(r => cb(r.ok, r.msg), () => cb(false, '送达结果未知：私密请求异常'));
   },
-  { minGap: 1200, maxQ: 200, retry: 2, log: { warn: m => console.warn('[feishu-private] ' + m), error: m => console.error('[feishu-private] ' + m) } }
+  { minGap: 1200, maxQ: 200, retry: 2,
+    scheduleAttempt:(job,attempt)=>feishuTransportScheduler.schedule({key:job.id,...attempt}),
+    log: { warn: m => console.warn('[feishu-private] ' + m), error: m => console.error('[feishu-private] ' + m) } }
 );
 function feishuSendPrivate(text, opts) {
   const options={...opts};
   if(Array.isArray(options.recommendationRows))options.recommendationRows=Object.freeze(options.recommendationRows.map(row=>Object.freeze({...row,
     sectors:Object.freeze(Array.isArray(row.sectors)?row.sectors.slice():[])})));
   if(Array.isArray(options.newsRecommendationRows))options.newsRecommendationRows=freezeNewsRecommendationRows(options.newsRecommendationRows);
-  const job = {id:feishuSecId(), secret:feishuChannel('private').secret, channelRevision:feishuChannel('private').revision, text, options};
+  const job = {id:feishuSecId(), secret:feishuChannel('private').secret, channelRevision:feishuChannel('private').revision,
+    authority:feishuProbeAuthority(),text, options};
   if (!job.id) return Promise.resolve({ok:false,msg:'私密通道未配置'});
   let localReview=null;
   const queueOptions={...options};
@@ -10735,11 +10794,17 @@ function feishuSendPrivate(text, opts) {
 // opts.priority = true 的消息插到队首：验证码 / 凭证卡这类有时效的东西不能排在一堆行情快报后面。
 function feishuSend(text, cb, opts) {
   const channel = feishuChannel('public');
+  const authority=feishuProbeAuthority();
   _fsQueue.send(text, cb, {...opts, beforeSend() {
+    const checked=opts?.beforeSend ? opts.beforeSend() : true;
+    if(checked!==true&&checked?.ok!==true)return checked;
+    const currentAuthority=feishuProbeAuthority();
+    if(!authority||!currentAuthority||currentAuthority.epoch!==authority.epoch||currentAuthority.revision!==authority.revision)
+      return {ok:false,why:'发送权限或配置版本已变化，排队消息未发送'};
     const current = feishuChannel('public');
     if (current.id !== channel.id || current.revision !== channel.revision || current.secret !== channel.secret)
       return {ok:false, why:'公共通道配置已变更，排队消息未发送'};
-    return opts?.beforeSend ? opts.beforeSend() : true;
+    return checked;
   }});
 }
 
@@ -11869,6 +11934,9 @@ let _investmentAssistantRuntime=null;
 const investmentAssistantPolicy=createAssistantPolicyBridge({
   config:()=>S.config,deliveryReview:prepareRecommendationDelivery
 });
+const investmentAssistantSendAuthority=require('./src/server/assistant-send-authority').createAssistantSendAuthority({
+  review:reviewInvestmentAssistantEvent
+});
 function investmentAssistantPreferences() {
   userConfigStore.verify();
   return assistantSettings.readAssistantSettings(S.config,assistantLegacySettings());
@@ -12005,7 +12073,13 @@ function investmentAssistantRuntime() {
     send:(text,options)=>{
       const onReceipt=receipt=>options.onReceipt({...receipt,status:receipt?.status||
         (receipt?.ok===true?'accepted':receipt?.ok===false&&typeof receipt.msg==='string'&&receipt.msg.trim()&&!sendResultUnknown(receipt.msg)?'rejected':'unknown')});
+      const assistantAdmission=investmentAssistantSendAuthority.issue(text,options);
+      if(!assistantAdmission){
+        onReceipt({ok:false,status:'rejected',localReview:{ok:false,why:'assistant-send-approval-unavailable'}});
+        return false;
+      }
       const result=pushAll(text,false,{...options,private:true,public:false,
+        assistantAdmission,
         pushPolicy:options.assistantPolicy?.sourcePolicy,
         priority:options.assistantPolicy?.priority,
         sensitiveKind:options.assistantPolicy?.sourcePolicy?.sensitiveKind,onReceipt});
@@ -21250,9 +21324,12 @@ let _feishuSecurityQueue=null;
 function feishuSecurityQueue() {
   return _feishuSecurityQueue??=require('./src/server/feishu-security-queue').createFeishuSecurityQueue({
     channel:()=>feishuChannel('private'),
-    authority:()=>({primary:S.config?.pushRole!=='replica'&&!isReplica(),
-      epoch:require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion()}),
-    send:(id,secret,text)=>feishuProbe(id,secret,text)
+    authority:()=>{
+      const current=feishuProbeAuthority();
+      return current?{primary:true,epoch:current.epoch,revision:current.revision}:{primary:false};
+    },
+    transportScheduler:feishuTransportScheduler,
+    send:(id,secret,text)=>feishuProbeSend(id,secret,text)
   });
 }
 function pushVerifyCode(code, minutes, onDelivery, purposeLabel = '找回密码', dispatchGuard) {
@@ -21458,7 +21535,7 @@ async function handleFeishuSettings(req, res, input) {
         recoveryCommitted = true;
         return result;
       },
-      probe:feishuProbe, invalidateOtp:invalidateSensitiveOtp,
+      probe:(id,secret,text)=>feishuProbe(id,secret,text,undefined,authorized), invalidateOtp:invalidateSensitiveOtp,
       verifyIdentity(requiresOtp) {
         if (authThrottle(req, path)) throw feishuSettings.fault(429,'RATE_LIMIT','尝试次数过多，请稍后重试。');
         if (typeof input.oldPassword !== 'string' || !pwdOk(input.oldPassword,'edit')) {
@@ -21633,7 +21710,8 @@ function handle(req, res, u, body) {
     const txt = `═══ 🔔 推送通道自检 ═══\n时间: ${t}\n体检通道: ${_ch}\n看到本条说明飞书通道正常；面板同时弹出实时通知并立即刷新，说明实时通道也正常。`;
     // 文案必须显式传进去：否则发出去的是 probe 的默认文案，而流水里记的是下面这段，
     // 两边对不上，回头翻流水排障会以为"发的是这条"。
-    feishuProbe(_pid, _psec, txt).then(r => {
+    feishuProbe(_pid, _psec, txt, undefined, ()=>isEditorReq(req,selTok)&&
+      feishuSecId()===_pid&&feishuChannel('private').secret===_psec).then(r => {
       pushLog(r.ok ? '网关已受理(私密)' : '❌ 发送失败', txt, { channel: _ch, detail:r.status || 'unknown' });
       try { sseSendEdit('alert', { time:t, preview:'私密通道自检 · '+(r.ok?'网关已受理':'未获受理回执') }); } catch (e) {}
       json(res, { ok:!!r.ok, time:t, detail:r.msg, gatewayStatus:r.status || 'unknown', mask:masked, channel:_ch, tip:r.ok?'':feishuErrTip(r.msg) });
@@ -21661,7 +21739,8 @@ function handle(req, res, u, body) {
     if (!id || id === feishuSettings.hookId(feishuChannel('private').webhook)) return json(res, {ok:false,error:'公共通道需要独立、有效的飞书机器人地址'});
     const isNew = id !== current.id;
     const sec = typeof b.secret === 'string' ? b.secret.trim() : isNew ? '' : current.secret;
-    feishuProbe(id, sec, (isNew ? '🔧 新通道体检：收到这条说明待换的新地址有效。' : '🔧 通道体检：收到这条说明当前生效的机器人正常。')).then(r => json(res, {
+    feishuProbe(id, sec, (isNew ? '🔧 新通道体检：收到这条说明待换的新地址有效。' : '🔧 通道体检：收到这条说明当前生效的机器人正常。'),
+      undefined, ()=>isEditorReq(req,pTok)).then(r => json(res, {
       ok: !!r.ok, mask: maskHook(addr), detail: r.msg, tip: r.ok ? '' : feishuErrTip(r.msg),
       desc: (r.ok ? '✅ ' : '❌ ') + (isNew ? '待换的新地址' : '当前生效的地址') + ' ' + maskHook(addr) + (r.ok ? ' 推通了' : ' 没推通')
     }));

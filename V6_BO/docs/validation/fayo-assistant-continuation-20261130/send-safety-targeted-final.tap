@@ -1,0 +1,628 @@
+TAP version 13
+# Subtest: security traffic has a bounded independent lane while the ordinary queue is blocked
+ok 1 - security traffic has a bounded independent lane while the ordinary queue is blocked
+  ---
+  duration_ms: 20.023401
+  type: 'test'
+  ...
+# Subtest: expiry, backwards clock, role epoch, channel replacement and request revocation block before any transport
+ok 2 - expiry, backwards clock, role epoch, channel replacement and request revocation block before any transport
+  ---
+  duration_ms: 3.769709
+  type: 'test'
+  ...
+# Subtest: unknown transport results never become accepted and are not automatically retried
+ok 3 - unknown transport results never become accepted and are not automatically retried
+  ---
+  duration_ms: 4.502227
+  type: 'test'
+  ...
+# Subtest: a clock rollback after an already observed admission time revokes the queued request
+ok 4 - a clock rollback after an already observed admission time revokes the queued request
+  ---
+  duration_ms: 5.506321
+  type: 'test'
+  ...
+# Subtest: a late transport acceptance cannot change a watchdog unknown result into delivery success
+ok 5 - a late transport acceptance cannot change a watchdog unknown result into delivery success
+  ---
+  duration_ms: 2.959064
+  type: 'test'
+  ...
+# Subtest: a full security lane rejects excess work without exposing or dropping existing pending codes
+ok 6 - a full security lane rejects excess work without exposing or dropping existing pending codes
+  ---
+  duration_ms: 6.367503
+  type: 'test'
+  ...
+# Subtest: the original OTP issuer supplies exact expiry and revokes queued codes on rotation and successful redemption
+ok 7 - the original OTP issuer supplies exact expiry and revokes queued codes on rotation and successful redemption
+  ---
+  duration_ms: 3.679522
+  type: 'test'
+  ...
+# Subtest: original OTP lockout and security-state invalidation revoke a still queued challenge
+ok 8 - original OTP lockout and security-state invalidation revoke a still queued challenge
+  ---
+  duration_ms: 1.849469
+  type: 'test'
+  ...
+# Subtest: security admission requires a live challenge contract and does not round expiry from the displayed minute count
+ok 9 - security admission requires a live challenge contract and does not round expiry from the displayed minute count
+  ---
+  duration_ms: 0.702748
+  type: 'test'
+  ...
+# Subtest: asynchronous challenge guards are rejected without an unhandled rejection or a later send
+ok 10 - asynchronous challenge guards are rejected without an unhandled rejection or a later send
+  ---
+  duration_ms: 2.614127
+  type: 'test'
+  ...
+# Subtest: an approved P0 reaches the original private sender with ordinary quota exhausted and quiet hours active
+ok 11 - an approved P0 reaches the original private sender with ordinary quota exhausted and quiet hours active
+  ---
+  duration_ms: 34.162329
+  type: 'test'
+  ...
+# Subtest: P1 P2 P3 continue to obey ordinary quota even with caller supplied manual force and urgent flags
+ok 12 - P1 P2 P3 continue to obey ordinary quota even with caller supplied manual force and urgent flags
+  ---
+  duration_ms: 10.778081
+  type: 'test'
+  ...
+# Subtest: P1 cannot bypass quiet hours through force or manual and releases its unused ordinary reservation
+ok 13 - P1 cannot bypass quiet hours through force or manual and releases its unused ordinary reservation
+  ---
+  duration_ms: 2.339018
+  type: 'test'
+  ...
+# Subtest: fabricated, serialized, replayed or other-authority capabilities never acquire quota exemption
+ok 14 - fabricated, serialized, replayed or other-authority capabilities never acquire quota exemption
+  ---
+  duration_ms: 3.194075
+  type: 'test'
+  ...
+# Subtest: an issued capability is bound to exact original content and cannot be repurposed
+ok 15 - an issued capability is bound to exact original content and cannot be repurposed
+  ---
+  duration_ms: 1.639022
+  type: 'test'
+  ...
+# Subtest: a valid private capability cannot be redirected to a public route or a different event
+ok 16 - a valid private capability cannot be redirected to a public route or a different event
+  ---
+  duration_ms: 2.976932
+  type: 'test'
+  ...
+# Subtest: P0 labels without a current approving review or with altered source policy cannot issue a capability
+ok 17 - P0 labels without a current approving review or with altered source policy cannot issue a capability
+  ---
+  duration_ms: 5.747234
+  type: 'test'
+  ...
+# Subtest: revocation, changed rule version, changed ownership and expiry while queued block transport recheck
+ok 18 - revocation, changed rule version, changed ownership and expiry while queued block transport recheck
+  ---
+  duration_ms: 8.488325
+  type: 'test'
+  ...
+# Subtest: unknown receipt settlement guard and clock rollback cannot authorize another attempt
+ok 19 - unknown receipt settlement guard and clock rollback cannot authorize another attempt
+  ---
+  duration_ms: 3.169923
+  type: 'test'
+  ...
+# Subtest: expiry during the existing guard or synchronous policy evaluation is rejected at the later real clock
+ok 20 - expiry during the existing guard or synchronous policy evaluation is rejected at the later real clock
+  ---
+  duration_ms: 3.163877
+  type: 'test'
+  ...
+# Subtest: missing identity report private route or asynchronous original guards fail closed
+ok 21 - missing identity report private route or asynchronous original guards fail closed
+  ---
+  duration_ms: 19.823102
+  type: 'test'
+  ...
+# Subtest: primary role and private-channel readiness remain effective for approved P0
+ok 22 - primary role and private-channel readiness remain effective for approved P0
+  ---
+  duration_ms: 2.189452
+  type: 'test'
+  ...
+# Subtest: private/public webhook environment overrides are wired
+ok 23 - private/public webhook environment overrides are wired
+  ---
+  duration_ms: 4.273756
+  type: 'test'
+  ...
+# Subtest: OTP never uses public fallback
+ok 24 - OTP never uses public fallback
+  ---
+  duration_ms: 2.163035
+  type: 'test'
+  ...
+# Subtest: actual private, OTP and direct probe use one scheduler with one 1200ms slot per request
+ok 25 - actual private, OTP and direct probe use one scheduler with one 1200ms slot per request
+  ---
+  duration_ms: 25.007231
+  type: 'test'
+  ...
+# Subtest: actual queued public messages use the shared scheduler and wait exactly one interval
+ok 26 - actual queued public messages use the shared scheduler and wait exactly one interval
+  ---
+  duration_ms: 7.63442
+  type: 'test'
+  ...
+# Subtest: actual private waiting job refuses changed channel or replica before the raw request
+ok 27 - actual private waiting job refuses changed channel or replica before the raw request
+  ---
+  duration_ms: 26.88779
+  type: 'test'
+  ...
+# Subtest: actual public guard cannot redirect an old slot by changing channel inside beforeSend
+ok 28 - actual public guard cannot redirect an old slot by changing channel inside beforeSend
+  ---
+  duration_ms: 7.395104
+  type: 'test'
+  ...
+# Subtest: actual OTP lane rechecks expiry, challenge, role epoch and channel while waiting for shared capacity
+ok 29 - actual OTP lane rechecks expiry, challenge, role epoch and channel while waiting for shared capacity
+  ---
+  duration_ms: 39.420842
+  type: 'test'
+  ...
+# Subtest: actual direct probe rejects changed persisted revision, role epoch, replica and unavailable store while waiting
+ok 30 - actual direct probe rejects changed persisted revision, role epoch, replica and unavailable store while waiting
+  ---
+  duration_ms: 30.493336
+  type: 'test'
+  ...
+# Subtest: actual direct probe rechecks its request guard after waiting and accepts only synchronous true
+ok 31 - actual direct probe rechecks its request guard after waiting and accepts only synchronous true
+  ---
+  duration_ms: 30.297053
+  type: 'test'
+  ...
+# Subtest: actual direct probe repeats authority review after the request guard mutates the role epoch
+ok 32 - actual direct probe repeats authority review after the request guard mutates the role epoch
+  ---
+  duration_ms: 5.180188
+  type: 'test'
+  ...
+# Subtest: actual direct guarded probe still sends an authorized unchanged request through the raw signature path
+ok 33 - actual direct guarded probe still sends an authorized unchanged request through the raw signature path
+  ---
+  duration_ms: 4.704732
+  type: 'test'
+  ...
+# Subtest: actual raw private request that throws after starting preserves the unknown outcome
+ok 34 - actual raw private request that throws after starting preserves the unknown outcome
+  ---
+  duration_ms: 6.475113
+  type: 'test'
+  ...
+# Subtest: actual pending public message must not send after its primary authority is revoked
+ok 35 - actual pending public message must not send after its primary authority is revoked
+  ---
+  duration_ms: 5.398411
+  type: 'test'
+  ...
+# Subtest: actual public queue rejects an old authority generation after return to primary
+ok 36 - actual public queue rejects an old authority generation after return to primary
+  ---
+  duration_ms: 5.638927
+  type: 'test'
+  ...
+# Subtest: actual private queue rejects an old authority generation after return to primary
+ok 37 - actual private queue rejects an old authority generation after return to primary
+  ---
+  duration_ms: 4.616356
+  type: 'test'
+  ...
+# Subtest: actual queued OTP refuses an unavailable configuration store after enqueue
+ok 38 - actual queued OTP refuses an unavailable configuration store after enqueue
+  ---
+  duration_ms: 4.993694
+  type: 'test'
+  ...
+# Subtest: actual queued OTP refuses a changed persisted configuration revision after enqueue
+ok 39 - actual queued OTP refuses a changed persisted configuration revision after enqueue
+  ---
+  duration_ms: 4.290854
+  type: 'test'
+  ...
+# Subtest: actual queued OTP refuses expiry changed during its challenge guard
+ok 40 - actual queued OTP refuses expiry changed during its challenge guard
+  ---
+  duration_ms: 4.501445
+  type: 'test'
+  ...
+# Subtest: actual queued OTP refuses epoch changed during its challenge guard
+ok 41 - actual queued OTP refuses epoch changed during its challenge guard
+  ---
+  duration_ms: 4.143937
+  type: 'test'
+  ...
+# Subtest: actual queued OTP refuses replica changed during its challenge guard
+ok 42 - actual queued OTP refuses replica changed during its challenge guard
+  ---
+  duration_ms: 4.442942
+  type: 'test'
+  ...
+# Subtest: actual queued OTP refuses channel changed during its challenge guard
+ok 43 - actual queued OTP refuses channel changed during its challenge guard
+  ---
+  duration_ms: 4.50416
+  type: 'test'
+  ...
+# Subtest: signed private probe follows the official empty-message HMAC protocol
+ok 44 - signed private probe follows the official empty-message HMAC protocol
+  ---
+  duration_ms: 20.821002
+  type: 'test'
+  ...
+# Subtest: public sender uses runtime webhook and secret ahead of stored configuration
+ok 45 - public sender uses runtime webhook and secret ahead of stored configuration
+  ---
+  duration_ms: 4.826141
+  type: 'test'
+  ...
+# Subtest: unsigned robots stay compatible and legacy configured secrets still work
+ok 46 - unsigned robots stay compatible and legacy configured secrets still work
+  ---
+  duration_ms: 3.879679
+  type: 'test'
+  ...
+# Subtest: ordinary default-private selection push consumes runtime secret without public or email delivery
+ok 47 - ordinary default-private selection push consumes runtime secret without public or email delivery
+  ---
+  duration_ms: 10.904209
+  type: 'test'
+  ...
+# Subtest: probing a replacement bot never silently reuses the current bot signing key
+ok 48 - probing a replacement bot never silently reuses the current bot signing key
+  ---
+  duration_ms: 4.439775
+  type: 'test'
+  ...
+# Subtest: diagnostics judge the actual private route, independent of public/email setup
+ok 49 - diagnostics judge the actual private route, independent of public/email setup
+  ---
+  duration_ms: 2.639038
+  type: 'test'
+  ...
+# Subtest: same-bot ordinary and OTP lanes share the 1200ms start interval without waiting for an ordinary receipt
+ok 50 - same-bot ordinary and OTP lanes share the 1200ms start interval without waiting for an ordinary receipt
+  ---
+  duration_ms: 24.870806
+  type: 'test'
+  ...
+# Subtest: different bots have independent start capacity and shared stats disclose neither keys nor OTP text
+ok 51 - different bots have independent start capacity and shared stats disclose neither keys nor OTP text
+  ---
+  duration_ms: 2.152844
+  type: 'test'
+  ...
+# Subtest: waiting P0 takes the next safe slot ahead of ordinary backlog, with FIFO within a priority
+ok 52 - waiting P0 takes the next safe slot ahead of ordinary backlog, with FIFO within a priority
+  ---
+  duration_ms: 1.446427
+  type: 'test'
+  ...
+# Subtest: security expiry is rechecked after the shared wait, including the exact expiry boundary
+ok 53 - security expiry is rechecked after the shared wait, including the exact expiry boundary
+  ---
+  duration_ms: 2.421673
+  type: 'test'
+  ...
+# Subtest: role, authority epoch, channel revision, destination, signing key and request changes revoke a waiting OTP
+ok 54 - role, authority epoch, channel revision, destination, signing key and request changes revoke a waiting OTP
+  ---
+  duration_ms: 4.772568
+  type: 'test'
+  ...
+# Subtest: ordinary authorization and evidence checks run at the platform slot, after the queued wait
+ok 55 - ordinary authorization and evidence checks run at the platform slot, after the queued wait
+  ---
+  duration_ms: 1.604685
+  type: 'test'
+  ...
+# Subtest: receipt watchdog begins only after the shared slot and cannot cause a ghost send while waiting
+ok 56 - receipt watchdog begins only after the shared slot and cannot cause a ghost send while waiting
+  ---
+  duration_ms: 5.799485
+  type: 'test'
+  ...
+# Subtest: dispatch hooks reject once and ignore a delayed or duplicated permit after cancellation
+ok 57 - dispatch hooks reject once and ignore a delayed or duplicated permit after cancellation
+  ---
+  duration_ms: 1.593544
+  type: 'test'
+  ...
+# Subtest: a throwing scheduling hook cannot cause a late send and a throw after permit cannot resettle the receipt
+ok 58 - a throwing scheduling hook cannot cause a late send and a throw after permit cannot resettle the receipt
+  ---
+  duration_ms: 0.999521
+  type: 'test'
+  ...
+# Subtest: unknown ordinary results are never retried and late successful callbacks do not duplicate a settlement
+ok 59 - unknown ordinary results are never retried and late successful callbacks do not duplicate a settlement
+  ---
+  duration_ms: 1.668528
+  type: 'test'
+  ...
+# Subtest: a delayed security acceptance cannot overwrite a watchdog unknown after shared admission
+ok 60 - a delayed security acceptance cannot overwrite a watchdog unknown after shared admission
+  ---
+  duration_ms: 1.017848
+  type: 'test'
+  ...
+# Subtest: definite rate-limit retry reacquires shared capacity and rechecks evidence before another request
+ok 61 - definite rate-limit retry reacquires shared capacity and rechecks evidence before another request
+  ---
+  duration_ms: 1.789277
+  type: 'test'
+  ...
+# Subtest: full shared queue preserves existing P0 and admits security ahead of the lowest ordinary job
+ok 62 - full shared queue preserves existing P0 and admits security ahead of the lowest ordinary job
+  ---
+  duration_ms: 0.763712
+  type: 'test'
+  ...
+# Subtest: reentrant overflow callback cannot grow the queue beyond its bound or repeat a rejection
+ok 63 - reentrant overflow callback cannot grow the queue beyond its bound or repeat a rejection
+  ---
+  duration_ms: 1.635935
+  type: 'test'
+  ...
+# Subtest: idle bot history is retained until the interval and then released instead of growing without bound
+ok 64 - idle bot history is retained until the interval and then released instead of growing without bound
+  ---
+  duration_ms: 0.846094
+  type: 'test'
+  ...
+# Subtest: invalid or backward clocks fail closed, cancel pending slots and ignore stale timer callbacks
+ok 65 - invalid or backward clocks fail closed, cancel pending slots and ignore stale timer callbacks
+  ---
+  duration_ms: 1.399836
+  type: 'test'
+  ...
+# Subtest: timer installation failure rejects pending work and cannot release an unsafe later slot
+ok 66 - timer installation failure rejects pending work and cannot release an unsafe later slot
+  ---
+  duration_ms: 0.468416
+  type: 'test'
+  ...
+# Subtest: unexpected throwing dispatch is unknown, consumes its interval and never auto-retries
+ok 67 - unexpected throwing dispatch is unknown, consumes its interval and never auto-retries
+  ---
+  duration_ms: 0.842511
+  type: 'test'
+  ...
+# Subtest: synchronous evidence or transport work cannot shorten the next actual request-start interval
+ok 68 - synchronous evidence or transport work cannot shorten the next actual request-start interval
+  ---
+  duration_ms: 0.68557
+  type: 'test'
+  ...
+# Subtest: a transport that starts then throws a plain error reports unknown to upstream callbacks without leaking error text
+ok 69 - a transport that starts then throws a plain error reports unknown to upstream callbacks without leaking error text
+  ---
+  duration_ms: 3.12817
+  type: 'test'
+  ...
+# Subtest: invalid scheduler requests and unsafe limits reject without evaluating arbitrary priority objects
+ok 70 - invalid scheduler requests and unsafe limits reject without evaluating arbitrary priority objects
+  ---
+  duration_ms: 1.155278
+  type: 'test'
+  ...
+# Subtest: the real root preview and queue use one review hook and freeze only actually rendered news evidence
+ok 71 - the real root preview and queue use one review hook and freeze only actually rendered news evidence
+  ---
+  duration_ms: 42.962241
+  type: 'test'
+  ...
+# Subtest: a same-title journal revision blocks the already frozen queued summary without waiting for source refresh
+ok 72 - a same-title journal revision blocks the already frozen queued summary without waiting for source refresh
+  ---
+  duration_ms: 19.23857
+  type: 'test'
+  ...
+# Subtest: a terminal retraction invalidates the frozen queue even when the old title and positive cache remain
+ok 73 - a terminal retraction invalidates the frozen queue even when the old title and positive cache remain
+  ---
+  duration_ms: 10.130889
+  type: 'test'
+  ...
+# Subtest: unknown intake or a damaged original journal blocks dispatch of the earlier approved summary
+ok 74 - unknown intake or a damaged original journal blocks dispatch of the earlier approved summary
+  ---
+  duration_ms: 11.708731
+  type: 'test'
+  ...
+# Subtest: news identity sets cannot omit, duplicate, replace or carry extra unbound evidence rows
+ok 75 - news identity sets cannot omit, duplicate, replace or carry extra unbound evidence rows
+  ---
+  duration_ms: 6.788054
+  type: 'test'
+  ...
+# Subtest: a non-allow original rule result is never rescued or replaced by the news allowlist
+ok 76 - a non-allow original rule result is never rescued or replaced by the news allowlist
+  ---
+  duration_ms: 5.758793
+  type: 'test'
+  ...
+# Subtest: root forwards all four exact priorities and the same source policy; a true enqueue return is not receipt
+ok 77 - root forwards all four exact priorities and the same source policy; a true enqueue return is not receipt
+  ---
+  duration_ms: 3.858088
+  type: 'test'
+  ...
+# Subtest: removing the covered stock from current holdings revokes a previously reviewed personal summary
+ok 78 - removing the covered stock from current holdings revokes a previously reviewed personal summary
+  ---
+  duration_ms: 5.959352
+  type: 'test'
+  ...
+# Subtest: removing a watchlist stock or failing to read its authority stops queued dispatch without public fallback
+ok 79 - removing a watchlist stock or failing to read its authority stops queued dispatch without public fallback
+  ---
+  duration_ms: 12.118886
+  type: 'test'
+  ...
+# Subtest: private bot accepts OTP without public delivery, and only reports accepted
+ok 80 - private bot accepts OTP without public delivery, and only reports accepted
+  ---
+  duration_ms: 27.339764
+  type: 'test'
+  ...
+# Subtest: rejected private delivery reports failed without public fallback
+ok 81 - rejected private delivery reports failed without public fallback
+  ---
+  duration_ms: 2.193647
+  type: 'test'
+  ...
+# Subtest: network error is unknown, never silently requeued to public bot
+ok 82 - network error is unknown, never silently requeued to public bot
+  ---
+  duration_ms: 1.73886
+  type: 'test'
+  ...
+# Subtest: unavailable and replica paths do not send a private or public request
+ok 83 - unavailable and replica paths do not send a private or public request
+  ---
+  duration_ms: 1.611866
+  type: 'test'
+  ...
+# Subtest: forgot flow marks pending before dispatch and preserves synchronous rejection
+ok 84 - forgot flow marks pending before dispatch and preserves synchronous rejection
+  ---
+  duration_ms: 3.483544
+  type: 'test'
+  ...
+# Subtest: an ambiguous gateway receipt remains unknown
+ok 85 - an ambiguous gateway receipt remains unknown
+  ---
+  duration_ms: 1.80684
+  type: 'test'
+  ...
+# Subtest: OTP private delivery reports pending/accepted/failed/unknown without public fallback
+ok 86 - OTP private delivery reports pending/accepted/failed/unknown without public fallback
+  ---
+  duration_ms: 1.33301
+  type: 'test'
+  ...
+# Subtest: OTP delivery state follows only the current challenge and returns no OTP code
+ok 87 - OTP delivery state follows only the current challenge and returns no OTP code
+  ---
+  duration_ms: 4.435185
+  type: 'test'
+  ...
+# Subtest: OTP delivery route included in authentication request handling
+ok 88 - OTP delivery route included in authentication request handling
+  ---
+  duration_ms: 0.568744
+  type: 'test'
+  ...
+# Subtest: offline privacy gate enforces current fail-closed private-notification policy
+ok 89 - offline privacy gate enforces current fail-closed private-notification policy
+  ---
+  duration_ms: 78.696973
+  type: 'test'
+  ...
+# Subtest: actual final sender rechecks same original row, and a fresh approved recommendation still sends
+ok 90 - actual final sender rechecks same original row, and a fresh approved recommendation still sends
+  ---
+  duration_ms: 52.205815
+  type: 'test'
+  ...
+# Subtest: actual 60000ms batch keeps the trigger observation without stale current-price recommendations
+ok 91 - actual 60000ms batch keeps the trigger observation without stale current-price recommendations
+  ---
+  duration_ms: 6.866118
+  type: 'test'
+  ...
+# Subtest: actual 180000ms batch keeps the trigger observation without stale current-price recommendations
+ok 92 - actual 180000ms batch keeps the trigger observation without stale current-price recommendations
+  ---
+  duration_ms: 4.884909
+  type: 'test'
+  ...
+# Subtest: buffered text sections carry immutable original rows through the same actual flush
+ok 93 - buffered text sections carry immutable original rows through the same actual flush
+  ---
+  duration_ms: 4.778205
+  type: 'test'
+  ...
+# Subtest: an originally missing or prohibited row never becomes an approved historical trigger, including force send
+ok 94 - an originally missing or prohibited row never becomes an approved historical trigger, including force send
+  ---
+  duration_ms: 17.514216
+  type: 'test'
+  ...
+# Subtest: manual resend is an explicit historical observation even when its original row remains fresh
+ok 95 - manual resend is an explicit historical observation even when its original row remains fresh
+  ---
+  duration_ms: 5.248975
+  type: 'test'
+  ...
+# Subtest: missing private channel returns message quota so another approved recommendation can send
+ok 96 - missing private channel returns message quota so another approved recommendation can send
+  ---
+  duration_ms: 6.204862
+  type: 'test'
+  ...
+# Subtest: quiet hours returns message quota so another approved recommendation can send
+ok 97 - quiet hours returns message quota so another approved recommendation can send
+  ---
+  duration_ms: 6.686331
+  type: 'test'
+  ...
+# Subtest: definitive refusal returns message quota so another approved recommendation can send
+ok 98 - definitive refusal returns message quota so another approved recommendation can send
+  ---
+  duration_ms: 7.968669
+  type: 'test'
+  ...
+# Subtest: an unknown private receipt retains the quota and cannot trigger an automatic duplicate
+ok 99 - an unknown private receipt retains the quota and cannot trigger an automatic duplicate
+  ---
+  duration_ms: 4.990233
+  type: 'test'
+  ...
+# Subtest: a late refusal leaves the next day quota intact
+ok 100 - a late refusal leaves the next day quota intact
+  ---
+  duration_ms: 5.003973
+  type: 'test'
+  ...
+# Subtest: private queue rechecks a newer native price while the frozen signal is still fresh
+ok 101 - private queue rechecks a newer native price while the frozen signal is still fresh
+  ---
+  duration_ms: 6.359725
+  type: 'test'
+  ...
+# Subtest: only a qualified changed quote can supersede current wording, never the original decision
+ok 102 - only a qualified changed quote can supersede current wording, never the original decision
+  ---
+  duration_ms: 4.770923
+  type: 'test'
+  ...
+# Subtest: explicit public transport rechecks the frozen text on retry and before email dispatch
+ok 103 - explicit public transport rechecks the frozen text on retry and before email dispatch
+  ---
+  duration_ms: 5.377946
+  type: 'test'
+  ...
+1..103
+# tests 103
+# suites 0
+# pass 103
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 486.246208

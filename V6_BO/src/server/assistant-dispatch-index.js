@@ -101,4 +101,65 @@ function nextRecord(previous, candidate) {
   return IDENTITY_FIELDS.every(key => same(prior[key], next[key]));
 }
 
-module.exports = { normalizeRecord, normalizeIndex, nextRecord };
+function projectRuleDeliveryHistory(raw) {
+  const unavailable = reason => freeze({ ok: false, reason });
+  try {
+    if (!Array.isArray(raw) || raw.length > 10000)
+      return unavailable('ASSISTANT_DELIVERY_HISTORY_UNAVAILABLE');
+    const rows = [], groups = new Map();
+    for (const item of raw) {
+      const record = normalizeRecord(item);
+      if (!record) return unavailable('ASSISTANT_DELIVERY_HISTORY_INVALID');
+      const scope = record.policy.deliveryScope;
+      if (!scope) return unavailable('ASSISTANT_DELIVERY_SCOPE_MISSING');
+      // Retain the complete successfully read scope. A caller must not discard
+      // missing/foreign owners or filter out its own queued reservation. The
+      // separately owned rules decide which valid records belong to this user.
+      const identity = [scope.userId, scope.accountId, record.eventId, scope.eventVersion];
+      const key = JSON.stringify(identity);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(record);
+    }
+    for (const group of groups.values()) {
+      group.sort((a, b) => a.sequence - b.sequence);
+      let record = group[0];
+      for (const candidate of group.slice(1)) {
+        // Identical reads of one durable sequence are idempotent. Different
+        // content at the same sequence, a skipped transition, or an attempted
+        // rewrite of a terminal outcome cannot provide trusted history.
+        if (candidate.sequence === record.sequence) {
+          if (!same(record, candidate)) return unavailable('ASSISTANT_DELIVERY_HISTORY_CONFLICT');
+        } else {
+          if (!nextRecord(record, candidate)) return unavailable('ASSISTANT_DELIVERY_HISTORY_CONFLICT');
+          record = candidate;
+        }
+      }
+      // A standalone latest entry is the original index's normal snapshot.
+      // When a complete/partial history is supplied, only the last verified
+      // state is projected; an earlier queued row must not override a later
+      // confirmed rejection. Current queued/unknown reservations still remain.
+      const scope = record.policy.deliveryScope;
+      const status = record.status === 'gateway-accepted' ? 'accepted'
+        : ['sending', 'unknown'].includes(record.status) ? 'unknown'
+        : record.status === 'queued' ? 'queued' : 'rejected';
+      rows.push({ messageId: record.messageId, eventId: record.eventId, eventVersion: scope.eventVersion,
+        userId: scope.userId, ...(scope.accountId === null ? {} : { accountId: scope.accountId }),
+        change: scope.change, status });
+    }
+    return freeze({ ok: true, rows });
+  } catch { return unavailable('ASSISTANT_DELIVERY_HISTORY_INVALID'); }
+}
+
+function readRuleDeliveryHistory(readLog, query) {
+  try {
+    if (typeof readLog !== 'function') return freeze({ ok: false, reason: 'ASSISTANT_DELIVERY_HISTORY_UNAVAILABLE' });
+    const rows = readLog(query);
+    if (rows && typeof rows.then === 'function') {
+      Promise.resolve(rows).catch(() => {});
+      return freeze({ ok: false, reason: 'ASSISTANT_DELIVERY_HISTORY_UNAVAILABLE' });
+    }
+    return projectRuleDeliveryHistory(rows);
+  } catch { return freeze({ ok: false, reason: 'ASSISTANT_DELIVERY_HISTORY_UNAVAILABLE' }); }
+}
+
+module.exports = { normalizeRecord, normalizeIndex, nextRecord, projectRuleDeliveryHistory, readRuleDeliveryHistory };

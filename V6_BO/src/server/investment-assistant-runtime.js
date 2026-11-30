@@ -8,6 +8,8 @@ const stamp=value=>Number.isSafeInteger(value)&&value>0&&value<=MAX_MARKET_INSTA
 const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const stages=new Set(['queued','sending','gateway-accepted','failed','unknown','expired','revoked']);
 const safeCode=value=>typeof value==='string'&&/^[a-zA-Z0-9_.:/-]{1,180}$/.test(value);
+const deliveryChanges=new Set(['first','update','escalated','resolved','correction','retraction','reopened']);
+const deliveryScopeFields=['schemaVersion','userId','accountId','eventVersion','change'];
 const sourceKinds=new Set(['market','sector','stock','portfolio','research','operations','auction','news']);
 const uncertain=/结果未知|未确认|超时|timeout|timed?\s*out|ETIMEDOUT|socket|ECONN|EPIPE|ENOTFOUND|EAI_AGAIN|EHOST|ENET|网络异常|请求失败|aborted|断连|回执.*矛盾|HTTP\s+(?:408|5\d\d)\b/i;
 function frozen(value){
@@ -38,6 +40,20 @@ function sourcePolicy(value,parent,now){
   return Object.fromEntries(['schemaVersion','messageId','category','priority','generatedAt','expiresAt','eventId',
     'eventVersion','phase','severity','privateChannel','sensitiveKind','bypassOrdinaryQuota','urgent','purpose'].map(key=>[key,value[key]]));
 }
+function normalizeAssistantDeliveryScope(value,original){
+  if(!value||typeof value!=='object'||Array.isArray(value)||
+      ![Object.prototype,null].includes(Object.getPrototypeOf(value))||
+      Reflect.ownKeys(value).length!==deliveryScopeFields.length||
+      deliveryScopeFields.some(key=>{
+        const descriptor=Object.getOwnPropertyDescriptor(value,key);
+        return !descriptor||!Object.hasOwn(descriptor,'value')||!descriptor.enumerable;
+      })||value.schemaVersion!==1||!safeCode(value.userId)||
+      !(value.accountId===null||safeCode(value.accountId))||
+      !Number.isSafeInteger(value.eventVersion)||value.eventVersion<1||
+      !deliveryChanges.has(value.change)||!original||
+      value.eventVersion!==original.eventVersion||value.change!==original.phase)return null;
+  return frozen(Object.fromEntries(deliveryScopeFields.map(key=>[key,value[key]])));
+}
 function safePolicy(value,eventId,now){
   if(!value||typeof value!=='object'||Array.isArray(value)||
       value.diagnosticOnly===true||
@@ -48,9 +64,19 @@ function safePolicy(value,eventId,now){
       !Array.isArray(value.reasonCodes)||value.reasonCodes.length>32||value.reasonCodes.some(code=>!safeCode(code)))return null;
   let original;
   if(value.sourcePolicy!==undefined){original=sourcePolicy(value.sourcePolicy,value,now);if(!original)return null;}
+  let deliveryScope;
+  if(value.deliveryScope!==undefined){
+    deliveryScope=normalizeAssistantDeliveryScope(value.deliveryScope,original);
+    if(!deliveryScope)return null;
+  }
+  // A catalog-approved message carries the same owner/account throughout the
+  // journal and dispatch. Older unscoped records remain readable for duplicate
+  // protection, but cannot be projected into the catalog as trusted history.
+  if(value.sourceKind==='repository-rule-catalog'&&!deliveryScope)return null;
   return frozen({decision:value.decision,ruleVersion:value.ruleVersion,eventId,category:value.category,
     priority:value.priority,expiresAt:value.expiresAt,privacy:value.privacy,reasonCodes:value.reasonCodes.slice(),
     ...(original?{sourcePolicy:original,sourceMessageId:original.messageId,categoryCode:original.category}:{}),
+    ...(deliveryScope?{deliveryScope}:{}),
     ...(safeCode(value.sourceKind)?{sourceKind:value.sourceKind}:{})});
 }
 function normalizeAssistantDispatchSourceRefs(raw,at){
@@ -158,7 +184,8 @@ function createInvestmentAssistantRuntime(deps){
     matches.sort((a,b)=>b.sequence-a.sequence);
     const latest=matches[0];
     if(latest&&matches.some(row=>row.sequence===latest.sequence&&
-        (row.messageId!==latest.messageId||row.status!==latest.status)))throw Error('history-conflict');
+        (row.messageId!==latest.messageId||row.status!==latest.status||
+          JSON.stringify(row.policy)!==JSON.stringify(latest.policy))))throw Error('history-conflict');
     return latest||null;
   }
   function eventIdFor(report){return hash(report.dedupeKey);}
@@ -257,7 +284,8 @@ function createInvestmentAssistantRuntime(deps){
           const review=readPolicy(candidate.event,candidate.text,time,report);
           if(!maySend(review)||review.ruleVersion!==base.policy.ruleVersion||review.eventId!==eventId||
               review.category!==base.policy.category||review.priority!==base.policy.priority||review.privacy!==base.policy.privacy||
-              JSON.stringify(review.sourcePolicy)!==JSON.stringify(base.policy.sourcePolicy))
+              JSON.stringify(review.sourcePolicy)!==JSON.stringify(base.policy.sourcePolicy)||
+              JSON.stringify(review.deliveryScope)!==JSON.stringify(base.policy.deliveryScope))
             return deny('assistant-policy-revoked');
           return {ok:true};
         };
@@ -286,7 +314,7 @@ function createInvestmentAssistantRuntime(deps){
         if(!dispatchReview.ok){onReceipt({ok:false,localReview:dispatchReview});result.reports.push({eventId,reportKey:report.key,status:reserved.get(eventId)?.status||'unknown',reason:'dispatch-recheck-blocked'});continue;}
         inFlight.add(eventId);
         const opts={private:true,eventId,assistantEventId:eventId,assistantEvent:candidate.event,assistantPolicy:base.policy,
-          expiresAt,beforeSend,onReceipt};
+          assistantReport:frozen(structuredClone(report)),expiresAt,beforeSend,onReceipt};
         try{
           const sent=deps.send(candidate.text,opts);
           result.dispatched++;totals.dispatched++;
@@ -304,4 +332,5 @@ function createInvestmentAssistantRuntime(deps){
   return {tick,preview,status:()=>({pending,inFlight:inFlight.size,...totals,lastError,canTrade:false,receiverConfirmed:false})};
 }
 
-module.exports={createInvestmentAssistantRuntime,normalizeAssistantDispatchPolicy:safePolicy,normalizeAssistantDispatchSourceRefs};
+module.exports={createInvestmentAssistantRuntime,normalizeAssistantDispatchPolicy:safePolicy,
+  normalizeAssistantDispatchSourceRefs,normalizeAssistantDeliveryScope};

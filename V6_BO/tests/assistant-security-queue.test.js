@@ -55,7 +55,7 @@ test('unknown transport results never become accepted and are not automatically 
 });
 
 test('a clock rollback after an already observed admission time revokes the queued request',async()=>{
-  const f=fixture();f.clockReads=[START,START+1000];f.enqueue();
+  const f=fixture();f.clockReads=[START,START+1000,START+1000];f.enqueue();
   f.time=START+500;await f.dispatch();
   assert.equal(f.calls.length,0);assert.deepEqual(f.states,['blocked']);
 });
@@ -114,4 +114,14 @@ test('security admission requires a live challenge contract and does not round e
   assert.equal(f.queue.send({text:'123456',expiresAt:START+300001,isCurrent:()=>true},s=>f.states.push(s)),false);
   assert.equal(f.queue.send({text:'123456',expiresAt:START+300000},s=>f.states.push(s)),false);
   assert.deepEqual(f.states,['blocked','blocked']);assert.equal(f.calls.length,0);assert.equal(f.tasks.length,0);
+});
+
+
+test('asynchronous challenge guards are rejected without an unhandled rejection or a later send',async()=>{
+  for(const isCurrent of [()=>Promise.resolve(true),()=>Promise.reject(Error('isolated async guard failure'))]){
+    const f=fixture();
+    assert.equal(f.queue.send({text:'isolated code',expiresAt:START+300000,isCurrent},status=>f.states.push(status)),false);
+    await settle();
+    assert.deepEqual(f.states,['blocked']);assert.equal(f.calls.length,0);assert.equal(f.tasks.length,0);
+  }
 });

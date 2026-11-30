@@ -10,6 +10,7 @@ const Journal=require('../src/core/news-evidence-journal');
 const {assessNews}=require('../src/core/news-sentiment');
 const {createQueue}=require('../feishuq');
 const {createAssistantPolicyBridge}=require('../src/server/investment-assistant-policy');
+const {createAssistantSendAuthority}=require('../src/server/assistant-send-authority');
 const {createInvestmentAssistantRuntime}=require('../src/server/investment-assistant-runtime');
 const {buildAssistantScheduledReport}=require('../src/core/investment-assistant-center');
 const {validateAssistantPreferences}=require('../src/core/investment-assistant-preferences');
@@ -24,7 +25,7 @@ function actual(name,deps){return new Function(...Object.keys(deps),fn(name)+'\n
 function fixture(t){
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),'assistant-news-recheck-')),root=path.join(directory,'private');
   t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
-  const f={time:NOW,rows:[],pushes:[],transports:[],waits:[],newsChecks:[],policyCalls:[],ruleDecision:'allow',captured:null};
+  const f={time:NOW,rows:[],pushes:[],transports:[],waits:[],newsChecks:[],policyCalls:[],ruleDecision:'allow',rulePriority:'P3',captured:null};
   class Clock extends Date{constructor(...args){super(...(args.length?args:[f.time]));}static now(){return f.time;}}
   const original={schemaVersion:1,source:'eastmoney-fast-news',eventId:'isolated-news-1',sourceRevisionId:'edition-1',
     kind:'original',supersedes:null,url:'https://example.test/isolated-news',title:'公司中标项目（隔离样例）',
@@ -48,10 +49,10 @@ function fixture(t){
       admission:{preparePushPolicy(text,options){
         f.policyCalls.push({text,options});
         if(f.ruleDecision==='unknown')return {};
-        return {ok:true,policy:{schemaVersion:1,messageId:'b'.repeat(64),category:'B01',priority:'P3',
+        return {ok:true,policy:{schemaVersion:1,messageId:'b'.repeat(64),category:'B01',priority:f.rulePriority,
           generatedAt:options.pushPolicy.generatedAt,expiresAt:options.pushPolicy.expiresAt,
           eventId:options.pushPolicy.eventId,eventVersion:null,phase:'first',severity:'info',
-          privateChannel:true,sensitiveKind:options.sensitiveKind,bypassOrdinaryQuota:false,urgent:false,purpose:'assistant-summary'}};
+          privateChannel:true,sensitiveKind:options.sensitiveKind,bypassOrdinaryQuota:f.rulePriority==='P0',urgent:f.rulePriority==='P0',purpose:'assistant-summary'}};
       },reviewPushPolicy:()=>f.ruleDecision==='deny'?{ok:false,reason:'ISOLATED_RULE_DENIAL'}:{ok:true}},
       content:{reviewPushContent:text=>({ok:true,text})}})});
   const preferences=validateAssistantPreferences({enabled:true});
@@ -74,6 +75,7 @@ function fixture(t){
     investmentAssistantPreferences:()=>preferences,investmentAssistantSession:session,isReplica:()=>false,privReady:()=>true,
     userConfigStore:{verify:()=>1},require:()=>({noticeAuthorityVersion:()=>1}),investmentAssistantSnapshot:snapshot,
     buildAssistantScheduledReport,reviewInvestmentAssistantEvent:review,
+    investmentAssistantSendAuthority:createAssistantSendAuthority({review,now:()=>f.time}),
     readAssistantDispatchLog:({day,eventId})=>f.rows.filter(row=>row.day===day&&row.eventId===eventId),
     appendInvestmentAssistantLog:record=>{f.rows.push(structuredClone(record));return true;},
     pushAll,_pushLast:{},sendResultUnknown:actual('sendResultUnknown',{})});
@@ -162,8 +164,13 @@ test('a non-allow original rule result is never rescued or replaced by the news 
 test('root forwards all four exact priorities and the same source policy; a true enqueue return is not receipt',t=>{
   const f=fixture(t),receipts=[];
   for(const priority of ['P0','P1','P2','P3']){
-    const sourcePolicy={messageId:'a'.repeat(64),priority,sensitiveKind:'private'};
-    const result=f.captured.send('隔离契约正文',{assistantPolicy:{priority,sourcePolicy},beforeSend:()=>({ok:true}),onReceipt:r=>receipts.push(r)});
+    f.rulePriority=priority;
+    const event={eventId:'a'.repeat(64),judgedAt:NOW,center:'market'},report={expiresAt:NOW+300000};
+    const text='隔离契约正文',policy=f.review(event,{text,report,now:NOW,eventId:event.eventId});
+    const sourcePolicy=policy.sourcePolicy;
+    const result=f.captured.send(text,{private:true,assistantEventId:event.eventId,assistantEvent:event,
+      assistantReport:report,assistantPolicy:policy,expiresAt:report.expiresAt,
+      beforeSend:()=>({ok:true}),onReceipt:r=>receipts.push(r)});
     const sent=f.pushes.at(-1);assert.equal(result,undefined);assert.equal(sent.force,false);
     assert.equal(sent.options.priority,priority);assert.equal(sent.options.pushPolicy,sourcePolicy);
     assert.equal(sent.options.sensitiveKind,sourcePolicy.sensitiveKind);

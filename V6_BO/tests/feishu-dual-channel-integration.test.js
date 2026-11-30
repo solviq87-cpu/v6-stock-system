@@ -17,6 +17,7 @@ test('OTP never uses public fallback', () => {
  assert.match(section, /feishuSecurityQueue\(\)\.send/);
  const factory=s.slice(s.indexOf('function feishuSecurityQueue('),s.indexOf('function pushVerifyCode('));
  assert.match(factory, /channel:\(\)=>feishuChannel\('private'\)/);
- assert.match(factory, /send:\(id,secret,text\)=>feishuProbe\(id,secret,text\)/);
+ assert.match(factory, /transportScheduler:feishuTransportScheduler/);
+ assert.match(factory, /send:\(id,secret,text\)=>feishuProbeSend\(id,secret,text\)/);
  assert.doesNotMatch(section, /feishuSend\(|pushAll\(/);
 });

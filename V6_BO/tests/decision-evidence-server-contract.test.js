@@ -306,6 +306,7 @@ function privatePushHarness({requiresNewsReview = false} = {}) {
   const queued = [], checks = [], logs = []; let newsAllowed = true, releases = 0;
   const context = {
     require:serverRequire, process: {env: {}}, S: {config: {}}, Date, console: {log() {}, error() {}},
+    userConfigStore: {verify:()=>0},
     prepareRecommendationDelivery: text => ({ok: true, text, kind: 'current-recommendation', requiresNewsReview,
       ...(requiresNewsReview ? {newsRows: [{code: '600000'}]} : {})}),
     redactSecrets: text => text, extractStockCodes: () => ['600000'], inManualPush: () => false, isReplica: () => false,
@@ -329,7 +330,7 @@ function privatePushHarness({requiresNewsReview = false} = {}) {
     assert.ok(a >= 0 && b > a); return source.slice(a, b);
   };
   vm.createContext(context);
-  vm.runInContext([extract('freezeNewsRecommendationRows'), extract('feishuSendPrivate'), source.slice(start, end)].join('\n'),
+  vm.runInContext([extract('freezeNewsRecommendationRows'), extract('feishuProbeAuthority'), extract('feishuSendPrivate'), source.slice(start, end)].join('\n'),
     context, {filename: 'production-pushAll-contract.js'});
   return {context, queued, checks, logs, releases: () => releases, setNews: value => { newsAllowed = value; }};
 }

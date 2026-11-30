@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-30",
+  "timeZone": "Asia/Shanghai",
+  "baseDev": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+  "continuationParent": "d86d0c091960d4dcdcd569e5b60ad85913833a94",
+  "candidateBranch": "work/fayo-assistant-closeout-20261130",
+  "identity": "Final candidate SHA is the containing commit / draft PR head. Source fingerprint is independently verified below.",
+  "nativeRegression": {
+    "command": "npm test",
+    "env": {
+      "TZ": "Asia/Shanghai",
+      "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "V6_TEST_CONCURRENCY": "4",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    },
+    "exitCode": 0,
+    "startedAt": "2026-11-30T05:25:31.946415+00:00",
+    "finishedAt": "2026-11-30T05:29:18.134865+00:00",
+    "sourceFingerprint": "d2ddfcd8539b1b02b9d5514399a8aba68ba21218ace1ba591664139ac2d45b43",
+    "sourceUnchanged": true,
+    "counts": {
+      "tests": 9917,
+      "pass": 9913,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 4,
+      "todo": 0
+    },
+    "skipReasons": [
+      "ok 4362 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+      "ok 5753 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+      "ok 6032 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+      "ok 6034 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+    ],
+    "log": "full-regression-final.tap.gz",
+    "uncompressedLogSha256": "cced9702b84ceac179c9186947a53334f121c18839b77fa4fd4098e5fa3595d4"
+  },
+  "sourceManifest": {
+    "file": "frozen-source.json.gz",
+    "fingerprint": "d2ddfcd8539b1b02b9d5514399a8aba68ba21218ace1ba591664139ac2d45b43",
+    "fileCount": 3560,
+    "scope": "tracked and new non-document files; HANDOFF DEPLOYMENT markdown and docs excluded"
+  },
+  "supportingChecks": [
+    {
+      "name": "static-check",
+      "command": [
+        "npm",
+        "run",
+        "check"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "full-server-smoke",
+      "command": [
+        "node",
+        "V6_BO/tests/full-server-isolated-smoke.js"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "offline-normal-boot",
+      "command": [
+        "node",
+        "V6_BO/tests/full-server-isolated-smoke.js",
+        "--offline-normal-boot"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "independentReviews": {
+    "sendSafety": {
+      "tests": 103,
+      "pass": 103,
+      "fail": 0,
+      "newCounterexamples": 7,
+      "report": "SEND_SAFETY_REVIEW.md"
+    },
+    "ledger": {
+      "tests": 83,
+      "pass": 83,
+      "fail": 0,
+      "fixedRuleCommit": "8a54454bb86aa60c4bcf77c4a4dca9ca9ceb30fb",
+      "fixedRuleVersion": "2026-11-30.2",
+      "H01": "blocked-by-current-active-reservation-contract"
+    },
+    "browser": {
+      "local": "blocked-by-execution-environment",
+      "klineHttpPreflight": "passed",
+      "report": "browser-review.json",
+      "remote": "pending-at-document-generation"
+    }
+  },
+  "remoteValidation": {
+    "status": "pending-at-document-generation",
+    "authoritativeReceipts": "Draft PR final head, check runs and job logs; do not infer current remote results from this local snapshot."
+  },
+  "openIntegrationItems": [
+    "H01 current legitimate reservation continuation contract",
+    "production buildRuleInput / synchronous resolveEvidence / approved timingPolicies",
+    "complete cross-day delivery history and all original event producers"
+  ],
+  "productionDeployed": false,
+  "realNotificationsSent": false,
+  "gatewayAcceptedVerified": false,
+  "deviceReceiptVerified": false,
+  "rollback": "Switch code only after preserving the current private configuration, account/order/ledger, research and notification records; never replace new records with an old volume.",
+  "evidenceFiles": {
+    "ACCEPTANCE_MATRIX.json": {
+      "bytes": 42558,
+      "sha256": "b779cd73f9ea011f5ce3396c8feb28f9f510a31d786194b3dd91461b63b21364"
+    },
+    "ACCEPTANCE_MATRIX.md": {
+      "bytes": 28423,
+      "sha256": "94e98a326625048b5f791f76408a3deb937c6154285f76c41992d56b62d17fb7"
+    },
+    "README.md": {
+      "bytes": 9747,
+      "sha256": "8e850dad5a179ece1fc15514d1d5d298d3e491b296feebd6bd90d09d26e19577"
+    },
+    "RULE_LEDGER.md": {
+      "bytes": 7001,
+      "sha256": "e2b7c864240399d7208b1b8b26130c6ffc7b162bc714d518c485c8190274deac"
+    },
+    "SEND_SAFETY_REVIEW.md": {
+      "bytes": 3495,
+      "sha256": "5ec0416eb4e3f47e2510d547989503cef550534492ba3db39252ebfb407d7fcc"
+    },
+    "admission-baseline-p0.tap": {
+      "bytes": 1097,
+      "sha256": "0386f2a45750deae7f08019dc337a77006b98b5ffcfc99a352e9b73e50a5f121"
+    },
+    "admission-current.tap": {
+      "bytes": 5558,
+      "sha256": "5b4ccc1fde84f9eeb8d081e32be7a8428257d5c1aa499967b982f54f7e3ad076"
+    },
+    "authority-review.json": {
+      "bytes": 2567,
+      "sha256": "cdd6dd2131aff89b910297013d52f7b04a842d106f915f312cdba6f1fc1b78b3"
+    },
+    "baseline-owner-recheck-confirmed.tap": {
+      "bytes": 1718,
+      "sha256": "1ed12bfa88c41af06577323d53c73ba4ac082c1bcf9b291495133f0dc3fd9a0c"
+    },
+    "browser-local.json": {
+      "bytes": 2383,
+      "sha256": "808f5483793b5428e345281f500920474117b8de3cfae4b5c39861e65a5053af"
+    },
+    "browser-preflight-final.log": {
+      "bytes": 145,
+      "sha256": "d273a3ccf9dbae32316375eb8258838d940dfe9c2001c7e176274b4b9e20d65b"
+    },
+    "browser-review.json": {
+      "bytes": 2806,
+      "sha256": "cd82b416c05660b2d65023bdbdff0e1fba81030f60afda3e62a5c6653451db3a"
+    },
+    "chain-review-before-five.tap": {
+      "bytes": 5306,
+      "sha256": "33168689a52af21b5fe774bba606f3c7800462898149db84c57007bf179d1b91"
+    },
+    "fixed-rules-chain-probe.json": {
+      "bytes": 2146,
+      "sha256": "5c2128ee3db28ab81161c0332f98d125fd8e19662cd3ccc1a85274f752ad83cc"
+    },
+    "fixed-rules-probe.json": {
+      "bytes": 1451,
+      "sha256": "b37370c0c85b67de91fee985677d7bea24158330c687d1fdf772e8747613462f"
+    },
+    "frozen-source.json.gz": {
+      "bytes": 180096,
+      "sha256": "a1f6b98eb41a9c25766794c061181ee42ab3a62e654c187ba475fcc938db6f88"
+    },
+    "full-regression-final.tap.gz": {
+      "bytes": 476269,
+      "sha256": "d9350ab14cb93bc6f3f56ddb3465f6394650d2e5313e76bbf0ca8cf907b0ad8f"
+    },
+    "full-regression-first-failures.tap": {
+      "bytes": 6625,
+      "sha256": "28283d73fa848f1635610670791249ed45624dcd57025c69dae6210c2c3c7d26"
+    },
+    "full-regression-targeted-repair.tap": {
+      "bytes": 1367,
+      "sha256": "3e0626a79e08c24249a9df99139d32e84aa6dc345a0132d2b6fc743a04762918"
+    },
+    "full-server-smoke.log": {
+      "bytes": 200,
+      "sha256": "34bdb20db658c23f0025fed165136ac2d975660f36a6593f292f4201f4660aa9"
+    },
+    "ledger-chain-targeted.tap": {
+      "bytes": 19498,
+      "sha256": "ffcde7e8d251724a324dd8f36ae36da2eaba1924aab2da7eaa6c4fd4409cfb97"
+    },
+    "ledger-targeted-final.tap": {
+      "bytes": 18398,
+      "sha256": "615527840bee6439a6562ba7b51d8812d5e8fe2feededb85696497c3820a9b7d"
+    },
+    "ledger-validation.json": {
+      "bytes": 1378,
+      "sha256": "3d466c484927efac4cdc20ffe837a355bc0935bc8ff6617054e1d57de6db4d93"
+    },
+    "offline-normal-boot.log": {
+      "bytes": 294,
+      "sha256": "8144c44df473ebdde3e3a1cb09145daf49d657ce372e055524dc8d5c375aa97d"
+    },
+    "otp-async-guard-before.tap": {
+      "bytes": 1211,
+      "sha256": "587464cda828823c1532f4017fda438805a00241aca5f82a3ea6cd037ea6acbf"
+    },
+    "otp-late-authorization-before.tap": {
+      "bytes": 4698,
+      "sha256": "69dac9b5f08e52a8d46172a584d930363cf1a3cc31866f99e38666059aea431a"
+    },
+    "previous-full-regression-final.tap.gz": {
+      "bytes": 475755,
+      "sha256": "6cfd456fb11520d1d59d49e6823ebc93531d027697902ee1ff596a7f70581f82"
+    },
+    "publication-precheck.json": {
+      "bytes": 168,
+      "sha256": "5eb0cbbd71c87120463b3ad812176d44421438c74bf71e2684c553d11b935afe"
+    },
+    "send-safety-review.json": {
+      "bytes": 3432,
+      "sha256": "744dfac8dc483c49d75e2008431d8abb1d8cfa43458a92e51e01b4895a7dc386"
+    },
+    "send-safety-targeted-final.tap": {
+      "bytes": 25376,
+      "sha256": "cd18c7fa7d7493fee66f86a27e1573710e1c9d7943a47a919f1182eadad3097e"
+    },
+    "send-safety-targeted-first.tap": {
+      "bytes": 16752,
+      "sha256": "00fd12411931eb321d058babad83976dcaf44f2e962974b934c3313f9cfd765a"
+    },
+    "static-check.log": {
+      "bytes": 2138,
+      "sha256": "35331636124d49c083c6dc129b4cd641b6209de4ebf556c9ca46575598308098"
+    },
+    "supporting-checks.json": {
+      "bytes": 450,
+      "sha256": "545ed3ab2178e3eb241f413ea601ad20d93c6bdf683f43e9b02b60f9a413d741"
+    },
+    "transport-REPORT.md": {
+      "bytes": 4584,
+      "sha256": "bef17dc71675ac59bfa049a7e8b76eeaac2779df4be4933ece0a51e6a8dae61e"
+    },
+    "transport-SERVER_REPORT.md": {
+      "bytes": 4944,
+      "sha256": "3fca90df916be91b855436452c339febe3240a2b6fb7835cfc73432bed42b250"
+    },
+    "transport-pre-hardening.tap": {
+      "bytes": 4018,
+      "sha256": "7d0fedd9a572571654bd15c5c964d105416ff849c71ce0067978bb7643916be9"
+    },
+    "transport-related.tap": {
+      "bytes": 14611,
+      "sha256": "1d2648b603da03f82f28e5121def50eb8524e2b96258d5ce98dc7323688c27e2"
+    },
+    "transport-server-final.tap": {
+      "bytes": 27567,
+      "sha256": "1d5a213a4ce772dba3dd88bd2136e95251bf77cd027da697122470737c2c6b2a"
+    },
+    "transport-server-verification.json": {
+      "bytes": 2703,
+      "sha256": "cc4e5e77e2b9a634602bbabb0327a21d4d21b96a702f467994a540bb82eefd1c"
+    },
+    "transport-server-wiring-aba-independent-before.tap": {
+      "bytes": 1783,
+      "sha256": "c55877d60d87d22e0c7ed4a1359bd0b300181a817d7c212659567f425458940b"
+    },
+    "transport-server-wiring-first.tap": {
+      "bytes": 4240,
+      "sha256": "df611446049951d0801214edd38e467e44a5bf9ae84b5b91a17cc48c49aee8b4"
+    },
+    "transport-verification.json": {
+      "bytes": 1157,
+      "sha256": "0d1bd9e276525e60f80a57b6e60e058dcd70db1e9884cbf027ba3d023631d6d8"
+    }
+  }
+}

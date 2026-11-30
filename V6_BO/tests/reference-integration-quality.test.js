@@ -10,7 +10,11 @@ function clock(){let now=1000,id=0;const timers=new Map();return {now:()=>now,
  setTimer:(delay,handler)=>{const key=++id;timers.set(key,{at:now+delay,handler});return key;},
  clearTimer:key=>timers.delete(key),
  step(){const next=[...timers].sort((a,b)=>a[1].at-b[1].at||a[0]-b[0])[0];if(!next)return false;timers.delete(next[0]);now=next[1].at;next[1].handler();return true;},
- run(){for(let i=0;timers.size;i++){assert.ok(i<1000,'timer loop');this.step();}}};}
+ run(){for(let i=0;timers.size;i++){assert.ok(i<1000,'timer loop');this.step();}},
+ advance(ms){const target=now+ms;for(let i=0;i<1000;i++){
+  const next=[...timers.values()].sort((a,b)=>a.at-b.at)[0];
+  if(!next||next.at>target){now=target;return;}this.step();
+ }assert.fail('bounded clock advance');}};}
 function queue(send,options={}){const c=clock();return {c,q:Q.createQueue(send,{now:c.now,sleep:c.setTimer,setTimer:(handler,ms)=>c.setTimer(ms,handler),clearTimer:c.clearTimer,...options})};}
 const bars=()=>Array.from({length:65},(_,i)=>({date:'2026-10-'+i,open:10+i*.01,close:10.05+i*.01,high:10.1+i*.01,low:9.9+i*.01,pct:i%3===0?-1:1,volume:1000}));
 function fund(extra={}){return B.dimFund({rows:bars(),code:'600000',name:'合成样本',...extra});}
@@ -89,14 +93,19 @@ test('Feishu receipt requires HTTP success and consistent numeric codes',()=>{
 });
 test('default private queue serializes actual probes and rechecks queued evidence and channel changes',async()=>{
  const c=clock(),sent=[],pending=[];
- const context=vm.createContext({FSQ:{createQueue:send=>Q.createQueue(send,{minGap:1200,now:c.now,sleep:c.setTimer,setTimer:(fn,ms)=>c.setTimer(ms,fn),clearTimer:c.clearTimer})},
+ const scheduler=require('../src/server/feishu-transport-scheduler').createFeishuTransportScheduler({
+  now:c.now,setTimer:(fn,ms)=>c.setTimer(ms,fn),clearTimer:c.clearTimer});
+ const context=vm.createContext({FSQ:{createQueue:(send,options)=>Q.createQueue(send,{...options,minGap:1200,now:c.now,sleep:c.setTimer,setTimer:(fn,ms)=>c.setTimer(ms,fn),clearTimer:c.clearTimer})},
+  feishuTransportScheduler:scheduler,
+  userConfigStore:{verify:()=>0},require:name=>{assert.equal(name,'./src/research/shortline-notice-scheduler');return require('../src/research/shortline-notice-scheduler');},
   process:{env:{V6_FEISHU_PRIVATE_SECRET:'key'}},S:{config:{}},feishuChannel:()=>({secret:'key',revision:0}), feishuSecId:()=> 'original',isReplica:()=>false,console:{warn(){},error(){}},
-  prepareRecommendationDelivery:()=>({canRecommend:true}),feishuProbe:(id,key,text)=>{sent.push({id,key,text,at:c.now()});return new Promise(resolve=>pending.push(resolve));}});
+  prepareRecommendationDelivery:()=>({canRecommend:true}),feishuProbeSend:(id,key,text)=>{sent.push({id,key,text,at:c.now()});return new Promise(resolve=>pending.push(resolve));}});
  const a=source.indexOf('const _fsPrivateQueue ='),b=source.indexOf('// opts.priority',a);
+ vm.runInContext(fn('feishuProbeAuthority'),context);
  vm.runInContext(source.slice(a,b),context);
  const one=context.feishuSendPrivate('first',{}),two=context.feishuSendPrivate('second',{});
  c.step();assert.equal(sent.length,1);pending.shift()({ok:true,msg:'ok'});await Promise.resolve();await Promise.resolve();
- c.step();assert.equal(sent.length,2);assert.ok(sent[1].at-sent[0].at>=1200);pending.shift()({ok:true,msg:'ok'});await one;await two;
+ c.advance(1200);assert.equal(sent.length,2);assert.ok(sent[1].at-sent[0].at>=1200);pending.shift()({ok:true,msg:'ok'});await one;await two;
  const third=context.feishuSendPrivate('stale',{recommendationRows:[{}]});context.prepareRecommendationDelivery=()=>({canRecommend:false});c.run();assert.equal((await third).ok,false);assert.equal(sent.length,2);
  const fourth=context.feishuSendPrivate('wrong recipient',{});context.feishuSecId=()=> 'replacement';c.run();assert.equal((await fourth).ok,false);assert.equal(sent.length,2);
  const fifth=context.feishuSendPrivate('old primary',{});context.isReplica=()=>true;c.run();assert.equal((await fifth).ok,false);assert.equal(sent.length,2);

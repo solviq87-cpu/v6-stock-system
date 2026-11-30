@@ -12,7 +12,8 @@ function fixture(){
     context:{eventId,now:at,text:'隔离契约摘要',report:{expiresAt:at+300000}},calls:[],decision:'allow'};
   f.input={schemaVersion:1,message:{id:messageId,eventId,eventVersion:1,ruleIds:['B01.01'],purpose:'report',
     generatedAt:at,expiresAt:at+300000,change:'first',sensitivity:'private',text:f.context.text},
-    context:{severity:'info',channel:{visibility:'private',authorized:true}}};
+    context:{userId:'isolated-user',accountId:'isolated-account',severity:'info',
+      channel:{visibility:'private',authorized:true,ownerId:'isolated-user'}}};
   f.catalog={SCHEMA_VERSION:1,RULE_SET_VERSION:'isolated-contract-v1',payloadDigest:()=>messageId,getRuleCatalog:()=>({}),
     evaluatePushRules(input,options){
       f.calls.push({input,options});
@@ -102,4 +103,19 @@ test('a known prohibited category and matched rule IDs survive as diagnostics wi
   const result=f.review();assert.equal(result.category,'C');
   assert.deepEqual(result.matchedRules,['C01.01']);assert.equal(result.sourcePolicy,undefined);
   assert.equal(result.ruleVersion,'sha256:'+'c'.repeat(64));
+});
+
+test('catalog allow preserves original owner/account identity and cannot invent missing delivery scope',()=>{
+  const f=fixture(),result=f.review();
+  assert.deepEqual(result.deliveryScope,{schemaVersion:1,userId:'isolated-user',accountId:'isolated-account',
+    eventVersion:1,change:'first'});
+  assert.equal(Object.isFrozen(result.deliveryScope),true);
+  assert.deepEqual(normalizeAssistantDispatchPolicy(result,eventId,at).deliveryScope,result.deliveryScope);
+  for(const mutate of [input=>delete input.context.userId,input=>{input.context.userId='';},
+    input=>{input.context.accountId='';},input=>{input.context.channel.ownerId='another-user';}]){
+    const g=fixture();mutate(g.input);const denied=g.review();
+    assert.equal(denied.decision,'unknown');
+    assert.deepEqual(denied.reasonCodes,['RULE_CATALOG_DELIVERY_SCOPE_UNAVAILABLE']);
+    assert.equal(denied.sourcePolicy,undefined);
+  }
 });

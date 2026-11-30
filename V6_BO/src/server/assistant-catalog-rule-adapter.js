@@ -3,6 +3,7 @@
 // Engineering adapter for the separately owned schema-v1 rule catalog. It does
 // not choose A/B/C rules or invent approved facts, strategy/risk reviews or TTLs.
 const {MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
+const {normalizeAssistantDeliveryScope}=require('./investment-assistant-runtime');
 const time=value=>Number.isSafeInteger(value)&&value>0&&value<=MAX_MARKET_INSTANT;
 const code=value=>typeof value==='string'&&/^[a-zA-Z0-9_.:/-]{1,180}$/.test(value);
 const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
@@ -70,8 +71,12 @@ function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidenc
       priority:result.priority,generatedAt:message.generatedAt,expiresAt:until,eventId,eventVersion:message.eventVersion,
       phase:message.change,severity:input.context.severity,privateChannel:true,sensitiveKind:message.sensitivity,
       bypassOrdinaryQuota:result.priority==='P0',urgent:result.priority==='P0',purpose:message.purpose});
+    const deliveryScope=normalizeAssistantDeliveryScope({schemaVersion:1,userId:input.context?.userId,
+      accountId:input.context?.accountId??null,eventVersion:message.eventVersion,change:message.change},sourcePolicy);
+    if(!deliveryScope||input.context?.channel?.ownerId!==deliveryScope.userId)
+      return reject('RULE_CATALOG_DELIVERY_SCOPE_UNAVAILABLE');
     return Object.freeze({...base,decision:'allow',category:result.scopeCategory,categoryCode,priority:result.priority,
-      expiresAt:until,reasonCodes:reasons,sourceMessageId:message.id,sourcePolicy});
+      expiresAt:until,reasonCodes:reasons,sourceMessageId:message.id,sourcePolicy,deliveryScope});
   }catch{return reject('RULE_CATALOG_EVALUATION_UNAVAILABLE');}
 }
 

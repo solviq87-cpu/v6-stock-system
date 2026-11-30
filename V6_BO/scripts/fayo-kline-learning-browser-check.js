@@ -5,6 +5,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const { chromium } = require('playwright');
 const { createFixture } = require('../tests/helpers/v6-studio-fixture');
 const W = require('../src/core/research-workspace');
@@ -29,6 +30,58 @@ const marketCSV = '日期,收盘,全A趋势,来源,数据截至\n' +
   dates.map((date, index) => `${date},${1000 + index},多头,synthetic-market,${date}T15:10:00+08:00`).join('\n');
 const file = (name, contents) => ({ name, mimeType: 'text/csv', buffer: Buffer.from(contents) });
 
+async function createLearningFixture() {
+  // The learning tabs also read automatic research. That path consumes the
+  // retained close-watch and stock-observation stores, not S.stocks or the
+  // workspace ledger seeded below. Supply its actual, explicitly synthetic
+  // inputs before boot so late 422 responses cannot depend on viewport timing.
+  const day = '2026-11-27', now = Date.parse(day + 'T18:00:00+08:00');
+  const clockDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kline-browser-clock-'));
+  const clockFile = path.join(clockDir, 'clock');
+  fs.writeFileSync(clockFile, String(now));
+  const bars = [];
+  for (let at = Date.parse(day + 'T00:00:00Z'); bars.length < 40; at -= 86400000) {
+    if (![0, 6].includes(new Date(at).getUTCDay())) bars.unshift({
+      date: new Date(at).toISOString().slice(0, 10), open: 10, high: 10.2,
+      low: 9.9, close: 10.1, volume: 100000,
+    });
+  }
+  // Source/provider use the original archive schema; the private test directory,
+  // synthetic name and fixtureOnly receipt identify these as manufactured inputs.
+  const stock = { symbol: '600000', name: '合成浏览器收盘', source: 'tencent',
+    provider: 'tencent', priceBasis: 'unadjusted', bars };
+  const watch = { format: 1, state: { history: [], sources: [], referenceDay: day,
+    closeWatch: { day, knownAt: now, complete: true, source: 'synthetic-browser-fixture',
+      scope: 'isolated browser fixture, one synthetic symbol',
+      items: [{ code: stock.symbol, name: stock.name }] } } };
+  const source = fs.readFileSync(path.join(__dirname, '../server.js'), 'utf8');
+  const anchor = 'let _quantPicksCache = { ts: 0, data: null, busy: false };';
+  assert.equal(source.split(anchor).length, 2, 'one isolated fixture seed anchor');
+  const seed = `require('./src/core/stock-observation-store').retainStockObservation(
+    path.join(__dirname,'data','stock-observations'),
+    {stock:${JSON.stringify(stock)},observedAt:Date.now(),context:{fixtureOnly:true}});
+    fs.writeFileSync(path.join(__dirname,'data','market-recovery-public.json'),${JSON.stringify(JSON.stringify(watch))});\n`;
+  let f;
+  try {
+    f = await createFixture({ count: 1, clockFile, serverSource: source.replace(anchor, seed + anchor) });
+    const close = f.close;
+    f.close = async () => { try { await close(); } finally { fs.rmSync(clockDir, { recursive: true, force: true }); } };
+    const preflight = await f.request('/api/research/automatic-evidence');
+    assert.equal(preflight.status, 200, 'automatic research consumes retained synthetic inputs: ' + JSON.stringify(preflight.body));
+    assert.equal(preflight.body.result.symbol, stock.symbol);
+    assert.equal(preflight.body.result.tradeDate, day);
+    assert.equal(preflight.body.result.canTrade, false);
+    assert.equal(preflight.body.result.asOf, now);
+    assert.equal(preflight.body.result.history, null, 'late synthetic receipt is not historical availability');
+    assert.ok(preflight.body.result.stock.bars.every(bar => bar.knownAt === now));
+    return f;
+  } catch (error) {
+    if (f) await f.close();
+    else fs.rmSync(clockDir, { recursive: true, force: true });
+    throw error;
+  }
+}
+
 async function geometry(page, label) {
   const result = await page.evaluate(() => ({
     width: innerWidth,
@@ -45,9 +98,14 @@ async function geometry(page, label) {
 }
 
 (async () => {
-  const f = await createFixture({ count: 1 });
+  const f = await createLearningFixture();
   let browser;
   try {
+    if (process.argv.includes('--preflight-only')) {
+      console.log(JSON.stringify({ status: 'passed-isolated-http-fixture', browserExecuted: false,
+        automaticResearchRead: true, syntheticInputs: true, productionReleased: false }));
+      return;
+    }
     W.saveObservation(fixture(), { workspaceRoot: path.join(f.tmp, 'data', 'research-workspace') },
       { requestId: 'synthetic_kline_browser_source' });
     browser = await chromium.launch({ headless: true,

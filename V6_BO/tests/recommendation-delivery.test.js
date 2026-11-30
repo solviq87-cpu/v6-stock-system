@@ -9,17 +9,21 @@ function engine(){
  let now=at;const sends=[],logs=[],releases=[];
  class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
  const c=vm.createContext({Date:Clock,require:createRequire(serverPath),process:{env:{}},console:{log(){},error(){},warn(){}},S:{config:{}},
-  FSQ:{createQueue:send=>require('../feishuq').createQueue(send,{minGap:0,sleep:(_ms,callback)=>callback()})},
+  userConfigStore:{verify:()=>0},
+  FSQ:{createQueue:(send,options)=>require('../feishuq').createQueue(send,{...options,minGap:0,sleep:(_ms,callback)=>callback()})},
+  // This existing evidence fixture isolates platform capacity. The real shared
+  // scheduler plus all server lanes are exercised by feishu-server-transport.
+  feishuTransportScheduler:{schedule:({run})=>run()},
   redactSecrets:x=>x,extractStockCodes:()=>['000001'],inManualPush:()=>false,isReplica:()=>false,inQuietHours:()=>false,
   todayStr:()=>new Clock().toISOString().slice(0,10),_govCfg:key=>key==='pushDailyMsgs'?1:0,
   quietWindow:()=>({}),_hhmm:(_value,defaultValue)=>defaultValue,
   sseSendEdit(){},sseSend(){},privReady:()=>true,feishuChannel:()=>({secret:'',revision:0}), feishuSecId:()=> 'send-mock',feishuSecMask:()=> 'send-mock',
-  feishuProbe:async(_id,_secret,text)=>{sends.push(text);return {ok:true};},pushLog:(...args)=>logs.push(args),_pushLast:{},
+  feishuProbeSend:async(_id,_secret,text)=>{sends.push(text);return {ok:true};},pushLog:(...args)=>logs.push(args),_pushLast:{},
   govReleaseAll:list=>releases.push(...list),modDayRelease:mod=>releases.push(mod),
   INTRADAY:{buf:new Map(),parts:[],firstAt:at,lastSent:0},INTRADAY_MAX_ITEMS:4,ALERT_RANK:{},alertScore:()=>1,
   buildAlertsReport:()=> '现价10 · 当前可买 · 参考止损9.7'});
  require('./helpers/news-known-empty-fixture').install(c);
- for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions','prepareRecommendationDelivery','pushAll','flushIntraday','sendResultUnknown'])vm.runInContext(fn(name),c);
+ for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions','prepareRecommendationDelivery','pushAll','flushIntraday','sendResultUnknown','feishuProbeAuthority'])vm.runInContext(fn(name),c);
  vm.runInContext(source.slice(source.indexOf('const MSG_CAP ='),source.indexOf('// ⛔⛔ 返回值语义')),c);
  const queueStart=source.indexOf('const _fsPrivateQueue ='),queueEnd=source.indexOf('// opts.priority',queueStart);
  vm.runInContext(source.slice(queueStart,queueEnd),c);
@@ -58,12 +62,12 @@ test('manual resend is an explicit historical observation even when its original
 });
 for(const stoppedBy of ['missing private channel','quiet hours','definitive refusal']){
  test(stoppedBy+' returns message quota so another approved recommendation can send',async()=>{
-  const e=engine(),{c,quota}=e,accepted=c.feishuProbe;
+  const e=engine(),{c,quota}=e,accepted=c.feishuProbeSend;
   const message='盘中推送 · 已审核候选';
   const opts=c.recommendationSendOptions([row()],{undo:['stock'],modDay:'pool'});
   c.privReady=()=>stoppedBy!=='missing private channel';
   c.inQuietHours=()=>stoppedBy==='quiet hours';
-  c.feishuProbe=async()=>({ok:false,msg:'code=19021'});
+  c.feishuProbeSend=async()=>({ok:false,msg:'code=19021'});
   assert.equal(c.pushAll(message,false,opts),stoppedBy==='definitive refusal');
   await new Promise(setImmediate);
   assert.equal(quota.total,0);
@@ -72,7 +76,7 @@ for(const stoppedBy of ['missing private channel','quiet hours','definitive refu
 
   c.privReady=()=>true;
   c.inQuietHours=()=>false;
-  c.feishuProbe=accepted;
+  c.feishuProbeSend=accepted;
   assert.equal(c.pushAll(message,false,opts),true);
   await new Promise(setImmediate);
   assert.deepEqual(e.sends,[message]);
@@ -83,7 +87,7 @@ for(const stoppedBy of ['missing private channel','quiet hours','definitive refu
 test('an unknown private receipt retains the quota and cannot trigger an automatic duplicate',async()=>{
  const e=engine(),{c,quota}=e;
  let attempts=0;
- c.feishuProbe=async()=>{attempts++;return {ok:false,msg:'ETIMEDOUT'};};
+ c.feishuProbeSend=async()=>{attempts++;return {ok:false,msg:'ETIMEDOUT'};};
  const opts=c.recommendationSendOptions([row()],{undo:['stock'],modDay:'pool'});
  assert.equal(c.pushAll('盘中推送 · 已审核候选',false,opts),true);
  await new Promise(setImmediate);
@@ -96,7 +100,7 @@ test('an unknown private receipt retains the quota and cannot trigger an automat
 test('a late refusal leaves the next day quota intact',async()=>{
  const e=engine(),{c,quota}=e;
  let refuse;
- c.feishuProbe=()=>new Promise(resolve=>{refuse=resolve;});
+ c.feishuProbeSend=()=>new Promise(resolve=>{refuse=resolve;});
  assert.equal(c.pushAll('盘中推送 · 已审核候选',false,c.recommendationSendOptions([row()],{})),true);
  await new Promise(setImmediate);
  e.set(at+86400000);
@@ -113,7 +117,7 @@ test('private queue rechecks a newer native price while the frozen signal is sti
  e.c.S.lastPx=new Map();
  const opts=e.c.recommendationSendOptions([initial],{private:true,undo:['original-slot']});
  let unblock;
- e.c.feishuProbe=async (_id,_secret,body)=>{
+ e.c.feishuProbeSend=async (_id,_secret,body)=>{
   if(body==='占用队列') return new Promise(resolve=>{unblock=resolve;});
   e.sends.push(body);return {ok:true};
  };

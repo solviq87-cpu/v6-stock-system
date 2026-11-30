@@ -1,0 +1,54 @@
+TAP version 13
+# Subtest: actual public queue rejects an old authority generation after return to primary
+not ok 1 - actual public queue rejects an old authority generation after return to primary
+  ---
+  duration_ms: 20.039615
+  type: 'test'
+  location: '/workspace/scratch/63681256f5df/v6-stock-system/V6_BO/tests/feishu-server-transport.test.js:183:40'
+  failureType: 'testCodeFailure'
+  error: |-
+    public must reject old generation
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/63681256f5df/v6-stock-system/V6_BO/tests/feishu-server-transport.test.js:188:34)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: actual private queue rejects an old authority generation after return to primary
+not ok 2 - actual private queue rejects an old authority generation after return to primary
+  ---
+  duration_ms: 6.540684
+  type: 'test'
+  location: '/workspace/scratch/63681256f5df/v6-stock-system/V6_BO/tests/feishu-server-transport.test.js:183:40'
+  failureType: 'testCodeFailure'
+  error: |-
+    private must reject old generation
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/63681256f5df/v6-stock-system/V6_BO/tests/feishu-server-transport.test.js:188:34)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 178.241086

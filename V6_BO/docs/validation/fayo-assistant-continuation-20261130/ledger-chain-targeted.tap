@@ -1,0 +1,508 @@
+TAP version 13
+# Subtest: a discovered catalog without trusted event/evidence/timing adapters stays blocked and advertises the actual gap
+ok 1 - a discovered catalog without trusted event/evidence/timing adapters stays blocked and advertises the actual gap
+  ---
+  duration_ms: 2.922676
+  type: 'test'
+  ...
+# Subtest: a complete schema-v1 allow becomes only a bounded private transport policy that the runtime can validate
+ok 2 - a complete schema-v1 allow becomes only a bounded private transport policy that the runtime can validate
+  ---
+  duration_ms: 1.502987
+  type: 'test'
+  ...
+# Subtest: digest and insufficient never become a send allow, and explicit rejection reasons survive mapping
+ok 3 - digest and insufficient never become a send allow, and explicit rejection reasons survive mapping
+  ---
+  duration_ms: 0.556617
+  type: 'test'
+  ...
+# Subtest: the event adapter cannot change reviewed body, identity, original time, privacy or reuse the investment path for OTP
+ok 4 - the event adapter cannot change reviewed body, identity, original time, privacy or reuse the investment path for OTP
+  ---
+  duration_ms: 0.773978
+  type: 'test'
+  ...
+# Subtest: trusted evidence resolution rejects async, wrong identity and fixture-only records
+ok 5 - trusted evidence resolution rejects async, wrong identity and fixture-only records
+  ---
+  duration_ms: 0.799393
+  type: 'test'
+  ...
+# Subtest: version drift, expiry inflation, execution claims, unrecognized decisions or async outcomes cannot create an allow
+ok 6 - version drift, expiry inflation, execution claims, unrecognized decisions or async outcomes cannot create an allow
+  ---
+  duration_ms: 1.847465
+  type: 'test'
+  ...
+# Subtest: simultaneously supplied legacy and catalog rule sources are rejected as ambiguous
+ok 7 - simultaneously supplied legacy and catalog rule sources are rejected as ambiguous
+  ---
+  duration_ms: 0.33852
+  type: 'test'
+  ...
+# Subtest: a known prohibited category and matched rule IDs survive as diagnostics without an allow policy
+ok 8 - a known prohibited category and matched rule IDs survive as diagnostics without an allow policy
+  ---
+  duration_ms: 0.249809
+  type: 'test'
+  ...
+# Subtest: catalog allow preserves original owner/account identity and cannot invent missing delivery scope
+ok 9 - catalog allow preserves original owner/account identity and cannot invent missing delivery scope
+  ---
+  duration_ms: 0.701272
+  type: 'test'
+  ...
+# Subtest: scoped policy survives the original index without raw bodies or unbounded extensions
+ok 10 - scoped policy survives the original index without raw bodies or unbounded extensions
+  ---
+  duration_ms: 4.245103
+  type: 'test'
+  ...
+# Subtest: scope cannot invent missing users, accounts, versions or event stages
+ok 11 - scope cannot invent missing users, accounts, versions or event stages
+  ---
+  duration_ms: 0.416701
+  type: 'test'
+  ...
+# Subtest: catalog policies cannot drop their scope while legacy metadata stays readable
+ok 12 - catalog policies cannot drop their scope while legacy metadata stays readable
+  ---
+  duration_ms: 0.94347
+  type: 'test'
+  ...
+# Subtest: a durable state transition cannot change user, account or event version
+ok 13 - a durable state transition cannot change user, account or event version
+  ---
+  duration_ms: 2.241464
+  type: 'test'
+  ...
+# Subtest: all original outcomes project conservatively, never granting a device receipt
+ok 14 - all original outcomes project conservatively, never granting a device receipt
+  ---
+  duration_ms: 1.566931
+  type: 'test'
+  ...
+# Subtest: queued self-reservations remain in the rule history without a catalog continuation contract
+ok 15 - queued self-reservations remain in the rule history without a catalog continuation contract
+  ---
+  duration_ms: 0.32232
+  type: 'test'
+  ...
+# Subtest: valid foreign owners and accounts are preserved for the rule engine to compare
+ok 16 - valid foreign owners and accounts are preserved for the rule engine to compare
+  ---
+  duration_ms: 0.716339
+  type: 'test'
+  ...
+# Subtest: damaged or conflicting history cannot be discarded to manufacture empty history
+ok 17 - damaged or conflicting history cannot be discarded to manufacture empty history
+  ---
+  duration_ms: 0.824547
+  type: 'test'
+  ...
+# Subtest: a verified complete rejection chain projects only its terminal rejection
+ok 18 - a verified complete rejection chain projects only its terminal rejection
+  ---
+  duration_ms: 1.381823
+  type: 'test'
+  ...
+# Subtest: identical repeated sequence records are idempotent
+ok 19 - identical repeated sequence records are idempotent
+  ---
+  duration_ms: 0.519134
+  type: 'test'
+  ...
+# Subtest: same-sequence contradictory states or times are rejected as conflicts
+ok 20 - same-sequence contradictory states or times are rejected as conflicts
+  ---
+  duration_ms: 0.527251
+  type: 'test'
+  ...
+# Subtest: missing sequence evidence and terminal-state rewrites cannot produce a permissive history
+ok 21 - missing sequence evidence and terminal-state rewrites cannot produce a permissive history
+  ---
+  duration_ms: 3.195667
+  type: 'test'
+  ...
+# Subtest: state-chain verification preserves other owners and events and a standalone latest index entry
+ok 22 - state-chain verification preserves other owners and events and a standalone latest index entry
+  ---
+  duration_ms: 0.614928
+  type: 'test'
+  ...
+# Subtest: only a successful synchronous empty read produces an empty catalog history
+ok 23 - only a successful synchronous empty read produces an empty catalog history
+  ---
+  duration_ms: 8.188098
+  type: 'test'
+  ...
+# Subtest: runtime freezes the catalog identity and report into original journal and sender options
+ok 24 - runtime freezes the catalog identity and report into original journal and sender options
+  ---
+  duration_ms: 5.561041
+  type: 'test'
+  ...
+# Subtest: the original queued dispatch rejects changed userId
+ok 25 - the original queued dispatch rejects changed userId
+  ---
+  duration_ms: 2.684143
+  type: 'test'
+  ...
+# Subtest: the original queued dispatch rejects changed accountId
+ok 26 - the original queued dispatch rejects changed accountId
+  ---
+  duration_ms: 1.8825
+  type: 'test'
+  ...
+# Subtest: restart keeps a scoped pending message unknown and never replays it
+ok 27 - restart keeps a scoped pending message unknown and never replays it
+  ---
+  duration_ms: 2.012196
+  type: 'test'
+  ...
+# Subtest: same-sequence history with conflicting ownership blocks preview and enqueue
+ok 28 - same-sequence history with conflicting ownership blocks preview and enqueue
+  ---
+  duration_ms: 2.313885
+  type: 'test'
+  ...
+# Subtest: ordinary quota is written to the original file and survives a new process
+ok 29 - ordinary quota is written to the original file and survives a new process
+  ---
+  duration_ms: 89.228378
+  type: 'test'
+  ...
+# Subtest: confirmed rejection releases and persists once, while a prior-day handle cannot release today
+ok 30 - confirmed rejection releases and persists once, while a prior-day handle cannot release today
+  ---
+  duration_ms: 4.563493
+  type: 'test'
+  ...
+# Subtest: an unconfirmed transport retains its reserved quota through restart
+ok 31 - an unconfirmed transport retains its reserved quota through restart
+  ---
+  duration_ms: 1.876337
+  type: 'test'
+  ...
+# Subtest: total and separate category counters both survive reload and enforce the same aggregate cap
+ok 32 - total and separate category counters both survive reload and enforce the same aggregate cap
+  ---
+  duration_ms: 2.727032
+  type: 'test'
+  ...
+# Subtest: ordinary admission fails closed on write
+ok 33 - ordinary admission fails closed on write
+  ---
+  duration_ms: 2.097406
+  type: 'test'
+  ...
+# Subtest: ordinary admission fails closed on write-after-rename
+ok 34 - ordinary admission fails closed on write-after-rename
+  ---
+  duration_ms: 1.728634
+  type: 'test'
+  ...
+# Subtest: ordinary admission fails closed on file-sync
+ok 35 - ordinary admission fails closed on file-sync
+  ---
+  duration_ms: 1.727192
+  type: 'test'
+  ...
+# Subtest: ordinary admission fails closed on directory-sync
+ok 36 - ordinary admission fails closed on directory-sync
+  ---
+  duration_ms: 1.600221
+  type: 'test'
+  ...
+# Subtest: ordinary admission fails closed on readback
+ok 37 - ordinary admission fails closed on readback
+  ---
+  duration_ms: 1.190901
+  type: 'test'
+  ...
+# Subtest: failed release preserves memory reservation and reports false
+ok 38 - failed release preserves memory reservation and reports false
+  ---
+  duration_ms: 1.397379
+  type: 'test'
+  ...
+# Subtest: same-day pre-feature counters do not silently start from zero; known next day can initialize
+ok 39 - same-day pre-feature counters do not silently start from zero; known next day can initialize
+  ---
+  duration_ms: 2.026381
+  type: 'test'
+  ...
+# Subtest: a valid older-day legacy file initializes both new domains at restart
+ok 40 - a valid older-day legacy file initializes both new domains at restart
+  ---
+  duration_ms: 1.23079
+  type: 'test'
+  ...
+# Subtest: corrupt original file {broken is not overwritten or reset on a later day
+ok 41 - corrupt original file {broken is not overwritten or reset on a later day
+  ---
+  duration_ms: 0.895907
+  type: 'test'
+  ...
+# Subtest: corrupt original file null is not overwritten or reset on a later day
+ok 42 - corrupt original file null is not overwritten or reset on a later day
+  ---
+  duration_ms: 0.49691
+  type: 'test'
+  ...
+# Subtest: corrupt original file [] is not overwritten or reset on a later day
+ok 43 - corrupt original file [] is not overwritten or reset on a later day
+  ---
+  duration_ms: 0.295553
+  type: 'test'
+  ...
+# Subtest: corrupt original file {} is not overwritten or reset on a later day
+ok 44 - corrupt original file {} is not overwritten or reset on a later day
+  ---
+  duration_ms: 0.271798
+  type: 'test'
+  ...
+# Subtest: inconsistent and future ordinary counters stay blocked without erasing valid stock counters
+ok 45 - inconsistent and future ordinary counters stay blocked without erasing valid stock counters
+  ---
+  duration_ms: 1.198572
+  type: 'test'
+  ...
+# Subtest: missing or damaged assistant index never disables a valid ordinary quota
+ok 46 - missing or damaged assistant index never disables a valid ordinary quota
+  ---
+  duration_ms: 2.959214
+  type: 'test'
+  ...
+# Subtest: observed external rollback or deletion cannot be overwritten by stale in-memory state
+ok 47 - observed external rollback or deletion cannot be overwritten by stale in-memory state
+  ---
+  duration_ms: 0.916902
+  type: 'test'
+  ...
+# Subtest: a future original day or backward process day cannot be reset and saved
+ok 48 - a future original day or backward process day cannot be reset and saved
+  ---
+  duration_ms: 0.671242
+  type: 'test'
+  ...
+# Subtest: replica cannot persist ordinary admission or assistant reservation
+ok 49 - replica cannot persist ordinary admission or assistant reservation
+  ---
+  duration_ms: 1.118896
+  type: 'test'
+  ...
+# Subtest: assistant reservation, dispatch and unknown survive restart even when the ordinary log is empty
+ok 50 - assistant reservation, dispatch and unknown survive restart even when the ordinary log is empty
+  ---
+  duration_ms: 3.04717
+  type: 'test'
+  ...
+# Subtest: assistant append only acknowledges actual durable metadata and keeps old sending on receipt-write failure
+ok 51 - assistant append only acknowledges actual durable metadata and keeps old sending on receipt-write failure
+  ---
+  duration_ms: 1.90477
+  type: 'test'
+  ...
+# Subtest: the actual runtime consumes durable restart history without a duplicate send after pending transport
+ok 52 - the actual runtime consumes durable restart history without a duplicate send after pending transport
+  ---
+  duration_ms: 7.252195
+  type: 'test'
+  ...
+# Subtest: the actual runtime consumes durable restart history without a duplicate send after write-after-rename
+ok 53 - the actual runtime consumes durable restart history without a duplicate send after write-after-rename
+  ---
+  duration_ms: 3.122008
+  type: 'test'
+  ...
+# Subtest: private body and OTP extensions are rejected before any index file is created
+ok 54 - private body and OTP extensions are rejected before any index file is created
+  ---
+  duration_ms: 0.508053
+  type: 'test'
+  ...
+# Subtest: an unknown assistant history retains its block across a valid next-day ordinary reset
+ok 55 - an unknown assistant history retains its block across a valid next-day ordinary reset
+  ---
+  duration_ms: 1.46516
+  type: 'test'
+  ...
+# Subtest: assistant same-day read is detached and only the five fixed reports can occupy the index
+ok 56 - assistant same-day read is detached and only the five fixed reports can occupy the index
+  ---
+  duration_ms: 4.140847
+  type: 'test'
+  ...
+# Subtest: future day/clock records block the assistant domain while ordinary valid counters continue
+ok 57 - future day/clock records block the assistant domain while ordinary valid counters continue
+  ---
+  duration_ms: 2.027574
+  type: 'test'
+  ...
+# Subtest: record validators reject body, OTP, source extension, identity conflict and invalid state evidence
+ok 58 - record validators reject body, OTP, source extension, identity conflict and invalid state evidence
+  ---
+  duration_ms: 0.958329
+  type: 'test'
+  ...
+# Subtest: canonical structured sources and distinct expired/revoked reasons remain valid metadata
+ok 59 - canonical structured sources and distinct expired/revoked reasons remain valid metadata
+  ---
+  duration_ms: 0.888154
+  type: 'test'
+  ...
+# Subtest: sequence, immutable policy, timestamp rollback and terminal resurrection are rejected
+ok 60 - sequence, immutable policy, timestamp rollback and terminal resurrection are rejected
+  ---
+  duration_ms: 0.267752
+  type: 'test'
+  ...
+# Subtest: index read rejects hidden metadata and mismatched event keys
+ok 61 - index read rejects hidden metadata and mismatched event keys
+  ---
+  duration_ms: 0.227256
+  type: 'test'
+  ...
+# Subtest: quota release error still releases other handles and logs the unconfirmed result honestly
+ok 62 - quota release error still releases other handles and logs the unconfirmed result honestly
+  ---
+  duration_ms: 1.035324
+  type: 'test'
+  ...
+# Subtest: preview applies the same real report and policy hooks but never writes or sends
+ok 63 - preview applies the same real report and policy hooks but never writes or sends
+  ---
+  duration_ms: 8.802721
+  type: 'test'
+  ...
+# Subtest: a rules-approved preview does not claim dispatch availability without the original private authority
+ok 64 - a rules-approved preview does not claim dispatch availability without the original private authority
+  ---
+  duration_ms: 0.737114
+  type: 'test'
+  ...
+# Subtest: structured source references retain original instants and types without storing private source labels
+ok 65 - structured source references retain original instants and types without storing private source labels
+  ---
+  duration_ms: 8.090199
+  type: 'test'
+  ...
+# Subtest: bad or conflicting source structures block both preview and enqueue without silently dropping evidence
+ok 66 - bad or conflicting source structures block both preview and enqueue without silently dropping evidence
+  ---
+  duration_ms: 3.446254
+  type: 'test'
+  ...
+# Subtest: rejected async policy and persistence implementations fail closed without process-level rejection
+ok 67 - rejected async policy and persistence implementations fail closed without process-level rejection
+  ---
+  duration_ms: 8.695434
+  type: 'test'
+  ...
+# Subtest: queued and sending records are durable before the original sender is invoked
+ok 68 - queued and sending records are durable before the original sender is invoked
+  ---
+  duration_ms: 1.244528
+  type: 'test'
+  ...
+# Subtest: normal in-process ticks never replay an accepted or still pending scheduled report
+ok 69 - normal in-process ticks never replay an accepted or still pending scheduled report
+  ---
+  duration_ms: 1.38593
+  type: 'test'
+  ...
+# Subtest: timeout and ambiguous receipts remain unknown through restart without automatic resend
+ok 70 - timeout and ambiguous receipts remain unknown through restart without automatic resend
+  ---
+  duration_ms: 1.680632
+  type: 'test'
+  ...
+# Subtest: restart pending records project unknown read-only, then conservatively record unknown without replay
+ok 71 - restart pending records project unknown read-only, then conservatively record unknown without replay
+  ---
+  duration_ms: 1.01079
+  type: 'test'
+  ...
+# Subtest: storage failure before reservation or sending blocks all sender access, including later ticks
+ok 72 - storage failure before reservation or sending blocks all sender access, including later ticks
+  ---
+  duration_ms: 1.24304
+  type: 'test'
+  ...
+# Subtest: corrupt or unreadable existing history fails closed before building a new report
+ok 73 - corrupt or unreadable existing history fails closed before building a new report
+  ---
+  duration_ms: 1.246796
+  type: 'test'
+  ...
+# Subtest: data-unavailable reports leave no repetitive log or send trail
+ok 74 - data-unavailable reports leave no repetitive log or send trail
+  ---
+  duration_ms: 0.537797
+  type: 'test'
+  ...
+# Subtest: missing, unknown, malformed and forbidden policy outcomes never create an outgoing job
+ok 75 - missing, unknown, malformed and forbidden policy outcomes never create an outgoing job
+  ---
+  duration_ms: 2.399323
+  type: 'test'
+  ...
+# Subtest: queued policy version changes, revoked preference and role ABA are blocked on actual dispatch
+ok 76 - queued policy version changes, revoked preference and role ABA are blocked on actual dispatch
+  ---
+  duration_ms: 5.535509
+  type: 'test'
+  ...
+# Subtest: policy expiry is frozen and never extended by a later allowed decision
+ok 77 - policy expiry is frozen and never extended by a later allowed decision
+  ---
+  duration_ms: 0.74004
+  type: 'test'
+  ...
+# Subtest: the original queue records expired only when waiting past deadline prevented the transport
+ok 78 - the original queue records expired only when waiting past deadline prevented the transport
+  ---
+  duration_ms: 2.254572
+  type: 'test'
+  ...
+# Subtest: a clock rollback blocks the original queued dispatch without inventing a proven expiration
+ok 79 - a clock rollback blocks the original queued dispatch without inventing a proven expiration
+  ---
+  duration_ms: 1.102271
+  type: 'test'
+  ...
+# Subtest: authority or time changes during durable writing cannot call the sender
+ok 80 - authority or time changes during durable writing cannot call the sender
+  ---
+  duration_ms: 1.228847
+  type: 'test'
+  ...
+# Subtest: delayed report completion is checked against authority and original expiry
+ok 81 - delayed report completion is checked against authority and original expiry
+  ---
+  duration_ms: 0.704675
+  type: 'test'
+  ...
+# Subtest: concurrent ticks share the original invocation and do not duplicate build or reservation
+ok 82 - concurrent ticks share the original invocation and do not duplicate build or reservation
+  ---
+  duration_ms: 0.788331
+  type: 'test'
+  ...
+# Subtest: sender rejection, throw and rejected promise retain reservations and never certify a device
+ok 83 - sender rejection, throw and rejected promise retain reservations and never certify a device
+  ---
+  duration_ms: 2.583931
+  type: 'test'
+  ...
+1..83
+# tests 83
+# suites 0
+# pass 83
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 334.905073

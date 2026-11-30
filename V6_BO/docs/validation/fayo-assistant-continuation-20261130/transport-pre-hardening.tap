@@ -1,0 +1,65 @@
+✔ same-bot ordinary and OTP lanes share the 1200ms start interval without waiting for an ordinary receipt (11.960572ms)
+✔ different bots have independent start capacity and shared stats disclose neither keys nor OTP text (2.12928ms)
+✔ waiting P0 takes the next safe slot ahead of ordinary backlog, with FIFO within a priority (1.075995ms)
+✔ security expiry is rechecked after the shared wait, including the exact expiry boundary (1.813614ms)
+✔ role, authority epoch, channel revision, destination, signing key and request changes revoke a waiting OTP (3.397894ms)
+✔ ordinary authorization and evidence checks run at the platform slot, after the queued wait (2.624751ms)
+✔ receipt watchdog begins only after the shared slot and cannot cause a ghost send while waiting (1.342747ms)
+✔ dispatch hooks reject once and ignore a delayed or duplicated permit after cancellation (0.785736ms)
+✔ a throwing scheduling hook cannot cause a late send and a throw after permit cannot resettle the receipt (0.984866ms)
+✔ unknown ordinary results are never retried and late successful callbacks do not duplicate a settlement (1.506626ms)
+✔ a delayed security acceptance cannot overwrite a watchdog unknown after shared admission (0.637009ms)
+✔ definite rate-limit retry reacquires shared capacity and rechecks evidence before another request (1.007459ms)
+✔ full shared queue preserves existing P0 and admits security ahead of the lowest ordinary job (0.808199ms)
+✔ reentrant overflow callback cannot grow the queue beyond its bound or repeat a rejection (1.035625ms)
+✔ idle bot history is retained until the interval and then released instead of growing without bound (0.883594ms)
+✔ invalid or backward clocks fail closed, cancel pending slots and ignore stale timer callbacks (0.535016ms)
+✔ timer installation failure rejects pending work and cannot release an unsafe later slot (0.423898ms)
+✔ unexpected throwing dispatch is unknown, consumes its interval and never auto-retries (0.772634ms)
+✖ synchronous evidence or transport work cannot shorten the next actual request-start interval (1.578381ms)
+✖ a transport that starts then throws a plain error reports unknown to upstream callbacks without leaking error text (1.910062ms)
+✔ invalid scheduler requests and unsafe limits reject without evaluating arbitrary priority objects (0.814919ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 19
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 187.413505
+
+✖ failing tests:
+
+test at V6_BO/tests/feishu-transport-scheduler.test.js:230:1
+✖ synchronous evidence or transport work cannot shorten the next actual request-start interval (1.578381ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/workspace/scratch/63681256f5df/v6-stock-system/V6_BO/tests/feishu-transport-scheduler.test.js:233:69)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/feishu-transport-scheduler.test.js:237:1
+✖ a transport that starts then throws a plain error reports unknown to upstream callbacks without leaking error text (1.910062ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /送达结果未知/. Input:
+  
+  'plain failure private-secret-sentinel'
+  
+      at TestContext.<anonymous> (/workspace/scratch/63681256f5df/v6-stock-system/V6_BO/tests/feishu-transport-scheduler.test.js:245:49)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'plain failure private-secret-sentinel',
+    expected: /送达结果未知/,
+    operator: 'match',
+    diff: 'simple'
+  }
