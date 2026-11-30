@@ -59,7 +59,8 @@ function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidenc
         return reject('RULE_DELIVERY_HISTORY_UNAVAILABLE');
       input.context.previousDeliveries=structuredClone(history.rows);
     }
-    const policies=timingPolicies();
+    const policies=timingPolicies(Object.freeze({now,ruleVersion:current.ruleVersion,
+      ruleSetVersion:current.catalog.RULE_SET_VERSION}));
     if(!synchronous(policies))return reject('APPROVED_TIMING_POLICY_UNAVAILABLE');
     const policySnapshot=structuredClone(policies);
     // An explicit fixture marker is never a production timing approval.
