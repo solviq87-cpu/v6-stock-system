@@ -1,5 +1,5 @@
 {
-  "sha256": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+  "sha256": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
   "files": 2977,
   "scope": "code, configuration and tests; excludes documentation, archive, private data and dependencies",
   "entries": [
@@ -4025,11 +4025,11 @@
     ],
     [
       "V6_BO/scripts/build-fayo-static.js",
-      "49888e9b967472ba6b19e70e519f3e509219a662ad2f494543e19e3499000a8d"
+      "a6c44a679f5ff51377608a099b5e7097a0004fd24e3d87af556534bf983bca6e"
     ],
     [
       "V6_BO/scripts/build-fayo-static.test.js",
-      "5c5a1830c8aaefdb3a17d1f3fd4dcfa009b524f339f68fad16c641bd231acf15"
+      "4cc079c816fd65908f9debe3761cc050faf227e1bbd31f0e67e9e558ef1cbea5"
     ],
     [
       "V6_BO/scripts/build-fayo-upgrade-entry.js",
@@ -4225,7 +4225,7 @@
     ],
     [
       "V6_BO/scripts/fayo-manual-loop-browser-check.js",
-      "e68d2abfe1e50ff3cb44f31f376f2268809b50ed977a1a0faae989d015e14924"
+      "86fd4fa807f3518ad1dd0f0fb956c514eb60a9a7856b343543e1a5121e2df78d"
     ],
     [
       "V6_BO/scripts/fayo-offline-entry-browser-check.js",
@@ -5373,7 +5373,7 @@
     ],
     [
       "V6_BO/src/core/manual-decision-loop.js",
-      "3b6376f1016542aac13a9cf6ecc016853e8b91bc7f40ac833ab936359017b423"
+      "c75fbc1afdc82864d13ec28fc24e4f8499636cf44a7b5fa753c9eae1efe75c96"
     ],
     [
       "V6_BO/src/core/manual-holding-risk-watch.js",
@@ -9273,11 +9273,11 @@
     ],
     [
       "V6_BO/tests/manual-decision-loop-http.test.js",
-      "367dcf6c90d8818a5078da32f3ecfcfaa0b315e58da110a04dba434e78a44cb9"
+      "4196051a29d166e980151e156c65ca84928dc6bcf008738e27197b51dc084cb9"
     ],
     [
       "V6_BO/tests/manual-decision-loop.test.js",
-      "e010fcadc65e71a6cc26d7ca356035961721471ba4194c622e16c2432d96c783"
+      "065969719d6ad0e3ccfc1713b273e79dcd077c7ba0df2f145ad3d68a4d531851"
     ],
     [
       "V6_BO/tests/manual-holding-cross-source.test.js",
@@ -9813,7 +9813,7 @@
     ],
     [
       "V6_BO/tests/participation-manual-import.test.js",
-      "88db8285c6916d6501d5a2289c392b87a204388bf094d3e801cdf242fc47c873"
+      "b0723264dbd49bf640f3ddab53762bfbab8593d57245472735bcdc0849f24057"
     ],
     [
       "V6_BO/tests/participation-monitor.test.js",

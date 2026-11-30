@@ -142,13 +142,21 @@ const W = require('../src/core/research-workspace'),
         before + 1,
       );
       const prefix = 'synthetic-ui-' + width;
+      // These are three independent holding periods in one real journal.
+      // Reusing the first period's dates would backfill a new buy into an
+      // already closed period instead of testing a fresh round trip.
+      const [buyDay, sellDay] = [
+        ['2026-11-12', '2026-11-13'],
+        ['2026-11-16', '2026-11-17'],
+        ['2026-11-18', '2026-11-19'],
+      ][experimentIndex];
       const buy = {
           reference: prefix + '-buy',
           side: 'buy',
           quantity: 100,
           price: '10',
           fee: '5',
-          executedAt: '2026-11-12T10:00:00+08:00',
+          executedAt: buyDay + 'T10:00:00+08:00',
         },
         sell = {
           reference: prefix + '-sell',
@@ -156,7 +164,7 @@ const W = require('../src/core/research-workspace'),
           quantity: 100,
           price: '11',
           fee: '6',
-          executedAt: '2026-11-13T10:00:00+08:00',
+          executedAt: sellDay + 'T10:00:00+08:00',
         };
       for (const row of [buy, sell]) {
         await submit('登记人工成交', {

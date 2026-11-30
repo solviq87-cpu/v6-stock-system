@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-30",
+  "timeZone": "Asia/Shanghai",
+  "branch": "work/fayo-position-lifecycle-20261130",
+  "parentSha": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
+  "sourceIdentity": {
+    "sha256": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+    "files": 2977,
+    "scope": "code, configuration and tests; excludes documentation, archive, private data and dependencies"
+  },
+  "checks": [
+    {
+      "stage": "static",
+      "command": [
+        "npm",
+        "run",
+        "check"
+      ],
+      "startedAtUTC": "2026-11-30T14:38:58.509654+00:00",
+      "exitCode": 0,
+      "durationSeconds": 7.574,
+      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceUnchanged": true,
+      "counts": {},
+      "skipReasons": [],
+      "log": "static.log.gz",
+      "originalLogSha256": "279614f7cf85f753cd12e2057b6f7cb86c83b9f531d40636581dd6247bc01180"
+    },
+    {
+      "stage": "boot-normal",
+      "command": [
+        "node",
+        "tests/full-server-isolated-smoke.js"
+      ],
+      "startedAtUTC": "2026-11-30T14:39:06.189453+00:00",
+      "exitCode": 0,
+      "durationSeconds": 0.669,
+      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceUnchanged": true,
+      "counts": {},
+      "skipReasons": [],
+      "log": "boot-normal.log.gz",
+      "originalLogSha256": "34bdb20db658c23f0025fed165136ac2d975660f36a6593f292f4201f4660aa9"
+    },
+    {
+      "stage": "boot-offline",
+      "command": [
+        "node",
+        "tests/full-server-isolated-smoke.js",
+        "--offline-normal-boot"
+      ],
+      "startedAtUTC": "2026-11-30T14:39:06.964330+00:00",
+      "exitCode": 0,
+      "durationSeconds": 15.621,
+      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceUnchanged": true,
+      "counts": {},
+      "skipReasons": [],
+      "log": "boot-offline.log.gz",
+      "originalLogSha256": "8144c44df473ebdde3e3a1cb09145daf49d657ce372e055524dc8d5c375aa97d"
+    },
+    {
+      "stage": "full",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "startedAtUTC": "2026-11-30T14:39:22.689596+00:00",
+      "exitCode": 0,
+      "durationSeconds": 406.983,
+      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceUnchanged": true,
+      "counts": {
+        "tests": 10512,
+        "pass": 10508,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 4,
+        "todo": 0
+      },
+      "skipReasons": [
+        "ok 4736 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+        "ok 6167 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+        "ok 6479 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+        "ok 6481 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+      ],
+      "log": "full.tap.gz",
+      "originalLogSha256": "82514a0ae8940f162ad3041740107a339aa94a9b65c2ec70342ebbd27670f682"
+    },
+    {
+      "stage": "legacy-nextplan",
+      "command": [
+        "node",
+        "_test_nextplan.js"
+      ],
+      "startedAtUTC": "2026-11-30T14:46:09.878460+00:00",
+      "exitCode": 0,
+      "durationSeconds": 0.402,
+      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceUnchanged": true,
+      "counts": {
+        "tests": 87,
+        "pass": 87,
+        "fail": 0
+      },
+      "skipReasons": [],
+      "log": "legacy-nextplan.log.gz",
+      "originalLogSha256": "80da944f8131bf58935091cf82aad37a9603a626b2a2e0f9d6b939ab00da6415",
+      "countsSource": "original legacy script summary; not TAP and not added to native total"
+    },
+    {
+      "stage": "legacy-holdings-profit",
+      "command": [
+        "node",
+        "_test_take.js"
+      ],
+      "startedAtUTC": "2026-11-30T14:46:10.388571+00:00",
+      "exitCode": 0,
+      "durationSeconds": 0.174,
+      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceUnchanged": true,
+      "counts": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0
+      },
+      "skipReasons": [],
+      "log": "legacy-holdings-profit.log.gz",
+      "originalLogSha256": "c4404aa3aeb099aeef83ffa488b452537d09682c908f92ab7280135c2a79727d",
+      "countsSource": "original legacy script summary; not TAP and not added to native total"
+    },
+    {
+      "stage": "legacy-holdings-privacy",
+      "command": [
+        "node",
+        "_test_holdings_push_privacy.js"
+      ],
+      "startedAtUTC": "2026-11-30T14:46:10.668480+00:00",
+      "exitCode": 0,
+      "durationSeconds": 0.195,
+      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceUnchanged": true,
+      "counts": {
+        "tests": 62,
+        "pass": 62,
+        "fail": 0
+      },
+      "skipReasons": [],
+      "log": "legacy-holdings-privacy.log.gz",
+      "originalLogSha256": "6d407f609984735148141306666c68d324d02ea62bdea7aa90adae62c411a367",
+      "countsSource": "original legacy script summary; not TAP and not added to native total"
+    },
+    {
+      "stage": "legacy-holdings-watch",
+      "command": [
+        "node",
+        "_test_holdings_watch_gate.js"
+      ],
+      "startedAtUTC": "2026-11-30T14:46:10.965518+00:00",
+      "exitCode": 0,
+      "durationSeconds": 0.208,
+      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceUnchanged": true,
+      "counts": {
+        "tests": 17,
+        "pass": 17,
+        "fail": 0
+      },
+      "skipReasons": [],
+      "log": "legacy-holdings-watch.log.gz",
+      "originalLogSha256": "3f869a112afa455b0d1c26b137b9eabc470b8123db9a7e404cc713c5074fd893",
+      "countsSource": "original legacy script summary; not TAP and not added to native total"
+    },
+    {
+      "stage": "legacy-holdings-news",
+      "command": [
+        "node",
+        "_test_fix0929.js"
+      ],
+      "startedAtUTC": "2026-11-30T14:46:11.369333+00:00",
+      "exitCode": 0,
+      "durationSeconds": 0.199,
+      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceUnchanged": true,
+      "counts": {
+        "tests": 18,
+        "pass": 18,
+        "fail": 0
+      },
+      "skipReasons": [],
+      "log": "legacy-holdings-news.log.gz",
+      "originalLogSha256": "f4e0cb72bff35c9dafc2e3ba531f86a37d4d45ee6324fd6f67511dbd4fa0948c",
+      "countsSource": "original legacy script summary; not TAP and not added to native total"
+    },
+    {
+      "stage": "legacy-private-channel",
+      "command": [
+        "node",
+        "_test_priv_channel.js"
+      ],
+      "startedAtUTC": "2026-11-30T14:46:11.676650+00:00",
+      "exitCode": 0,
+      "durationSeconds": 0.438,
+      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "sourceUnchanged": true,
+      "counts": {
+        "tests": 50,
+        "pass": 50,
+        "fail": 0
+      },
+      "skipReasons": [],
+      "log": "legacy-private-channel.log.gz",
+      "originalLogSha256": "07e53b3a5260fb7774e6ec2ea61c9ee9261be650fdc1b33c5638a08e9290a3c6",
+      "countsSource": "original legacy script summary; not TAP and not added to native total"
+    }
+  ],
+  "productionDeployed": false,
+  "formalGatewayRequestMade": false,
+  "realDeviceReceiptVerified": false,
+  "strategyPerformanceCertified": false,
+  "sourceScopeCountsOverlap": true,
+  "sourceUnchanged": true,
+  "completed": true
+}

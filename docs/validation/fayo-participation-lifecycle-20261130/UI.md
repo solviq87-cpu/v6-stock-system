@@ -119,6 +119,27 @@ node --test tests/recommendation-delivery.test.js tests/participation-push-integ
 
 结果为 55 项通过、0 失败、0 跳过、0 取消：原推荐发送 17 项、生命周期接入原推送 11 项、原飞书真实服务端接线 27 项。测试使用实际服务端函数、原队列和共享调度器，最后网络 I/O 使用隔离夹具；没有向真实飞书发送，也没有取得设备实收证据。完成此项后本组再次冻结修改，未追加其他可选测试。
 
+### PR #644 静态构建失败修复
+
+基于 `1e44052f3abf2dba63973a8bcf6319a95434608a`，原 `scripts/build-fayo-static.test.js` 在补齐锁文件规定的本地构建依赖后复现 8 项通过、3 项失败。错误“FAYO artifact identity is invalid”由产物超出原 2 MiB 上限引起：doctype、绯曜/FAYO 品牌和产物 scope 均完整，`fayo-root` 恰好一个，并未丢失根节点或身份信息。
+
+仅修改 `V6_BO/scripts/build-fayo-static.js` 的产物样式处理：复用固定的 esbuild 0.25.12，压缩三份顶层 CSS 的空白和普通注释，关闭标识符和语法优化，保留法律注释、原声明先后及原始源码哈希。原始 CSS 在压缩前执行原资源和敏感内容规则，压缩警告直接拒绝，完成后继续执行完整产物和发布者校验。正式 CSS、JS 和参与闭环页面内容未修改，2 MiB 硬上限及 1,024 字节发布信息预留均未调整。
+
+| 实测指标 | 字节 |
+| --- | ---: |
+| 修复前原产物 | 2,101,975 |
+| 原硬上限 | 2,097,152 |
+| 压缩后产物 | 2,091,835 |
+| 减少 | 10,140 |
+| 扣除发布信息预留后的余量 | 4,293 |
+| 经原发布构建器加入隔离校验用身份信息后 | 2,092,249 |
+
+压缩后产物 SHA-256 为 `94965f29dd7032d839658d59ed11925893ea77fa3d2eb15b436e591e53f3cf63`，包含 96 项原始来源记录及 `participation-lifecycle.js`。上述发布构建器仅使用隔离的合成 SHA 进行校验，没有执行网络发布。
+
+原 11 项静态构建测试全部保留并通过。增加的必要检查包括：CSS 原始文件与哈希不变、选择器和层叠先后、计算样式等价、字符串中的两个空格仍保留、压缩前发现被注释包裹的外部资源/凭据/禁止运行接口、语法警告阻断，以及预留不足和超过 2 MiB 时都不得替换已有产物。边界填充改为压缩后仍保留的 `/*! ... */`，继续验证真实最终字节边界。原登录入口与离线公共模型目录仍在实际单文件产物的 JSDOM 执行中通过。
+
+本轮实际执行 `node --test scripts/build-fayo-static.test.js`（11/11）、`node --test tests/participation-lifecycle-ui.test.js`（26/26）及根目录 `npm run check`（88 个原生模块与原集成门禁通过）。三者均无失败。源码完成后再次冻结，由总管对新组合重新执行完整回归、完整构建和准确提交的远端门禁；原全量结果不作为本次构建修改后的新头证明。
+
 ## 浏览器检查阻塞与未验证范围
 
 实际尝试运行既有 `scripts/fayo-manual-loop-browser-check.js`：
@@ -138,4 +159,5 @@ node --test tests/recommendation-delivery.test.js tests/participation-push-integ
 - `V6_BO/tests/participation-lifecycle-ui.test.js`
 - `V6_BO/tests/participation-runtime-adversarial.test.js`
 - `V6_BO/tests/recommendation-delivery.test.js`（仅修正旧回执断言并增加非设备实收检查）
+- `V6_BO/scripts/build-fayo-static.js`、`V6_BO/scripts/build-fayo-static.test.js`（仅产物 CSS 空白压缩及对应原门禁回归）
 - 本说明文件 `docs/validation/fayo-participation-lifecycle-20261130/UI.md`

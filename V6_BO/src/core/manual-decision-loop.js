@@ -309,8 +309,10 @@ function project(events, asOf=Date.now()) {
       realizedPnlCents:derived.realizedPnlCents,corporateCashCents:derived.corporateCashCents,
       netPnlCents:derived.netPnlCents,deviations:derived.deviations} : totals(p);
     p.settlementFills=p.participationPlan?derived.relatedFills:p.fills;
-    p.reconciliationCurrent=!!(p.reconciliation?.matched&&p.reconciliation.fillsHash===S.digest(p.settlementFills));
-    p.reviewCurrent=p.review?!!(p.notExecuted||p.reconciliationCurrent&&
+    // Freshness and agreement are independent: a newly checked mismatch still
+    // describes the current fills, but cannot authorize review or research.
+    p.reconciliationCurrent=!!(p.reconciliation&&p.reconciliation.fillsHash===S.digest(p.settlementFills));
+    p.reviewCurrent=p.review?!!(p.notExecuted||p.reconciliation?.matched&&p.reconciliationCurrent&&
       Object.keys(p.totals).every(key=>S.digest(p.review.result[key]??null)===S.digest(p.totals[key]))):null;
     p.status = p.review
       ? p.reviewCurrent ? 'reviewed':'review-outdated'
@@ -319,7 +321,7 @@ function project(events, asOf=Date.now()) {
         : p.fills.length
           ? p.totals.quantity
             ? 'holding'
-            : p.reconciliation?.matched
+            : p.reconciliation?.matched&&p.reconciliationCurrent
               ? 'reconciled'
               : 'needs-reconciliation'
           : 'frozen';

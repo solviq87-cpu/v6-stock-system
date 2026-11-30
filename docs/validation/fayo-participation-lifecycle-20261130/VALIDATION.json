@@ -5,7 +5,7 @@
   "branch": "work/fayo-position-lifecycle-20261130",
   "parentSha": "3eb96d9a3e055deaf7b224cd3afa825f64fb1aab",
   "sourceIdentity": {
-    "sha256": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+    "sha256": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
     "files": 2977,
     "scope": "code, configuration and tests; excludes documentation, archive, private data and dependencies"
   },
@@ -17,11 +17,11 @@
         "run",
         "check"
       ],
-      "startedAtUTC": "2026-11-30T14:38:58.509654+00:00",
+      "startedAtUTC": "2026-11-30T15:09:52.033516+00:00",
       "exitCode": 0,
-      "durationSeconds": 7.574,
-      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
-      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "durationSeconds": 7.486,
+      "sourceBefore": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
+      "sourceAfter": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
       "sourceUnchanged": true,
       "counts": {},
       "skipReasons": [],
@@ -29,16 +29,42 @@
       "originalLogSha256": "279614f7cf85f753cd12e2057b6f7cb86c83b9f531d40636581dd6247bc01180"
     },
     {
+      "stage": "static-artifact",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "scripts/build-fayo-static.test.js"
+      ],
+      "startedAtUTC": "2026-11-30T15:09:59.642982+00:00",
+      "exitCode": 0,
+      "durationSeconds": 3.228,
+      "sourceBefore": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
+      "sourceAfter": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
+      "sourceUnchanged": true,
+      "counts": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "skipReasons": [],
+      "log": "static-artifact.log.gz",
+      "originalLogSha256": "be5c714f43c59315ecb60335ffff7baf98a3d5c850ec6a0062beb3582174e236"
+    },
+    {
       "stage": "boot-normal",
       "command": [
         "node",
         "tests/full-server-isolated-smoke.js"
       ],
-      "startedAtUTC": "2026-11-30T14:39:06.189453+00:00",
+      "startedAtUTC": "2026-11-30T15:10:03.004446+00:00",
       "exitCode": 0,
-      "durationSeconds": 0.669,
-      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
-      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "durationSeconds": 0.936,
+      "sourceBefore": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
+      "sourceAfter": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
       "sourceUnchanged": true,
       "counts": {},
       "skipReasons": [],
@@ -52,11 +78,11 @@
         "tests/full-server-isolated-smoke.js",
         "--offline-normal-boot"
       ],
-      "startedAtUTC": "2026-11-30T14:39:06.964330+00:00",
+      "startedAtUTC": "2026-11-30T15:10:04.068614+00:00",
       "exitCode": 0,
-      "durationSeconds": 15.621,
-      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
-      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "durationSeconds": 15.707,
+      "sourceBefore": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
+      "sourceAfter": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
       "sourceUnchanged": true,
       "counts": {},
       "skipReasons": [],
@@ -69,15 +95,15 @@
         "npm",
         "test"
       ],
-      "startedAtUTC": "2026-11-30T14:39:22.689596+00:00",
+      "startedAtUTC": "2026-11-30T15:10:19.898567+00:00",
       "exitCode": 0,
-      "durationSeconds": 406.983,
-      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
-      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "durationSeconds": 410.008,
+      "sourceBefore": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
+      "sourceAfter": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
       "sourceUnchanged": true,
       "counts": {
-        "tests": 10512,
-        "pass": 10508,
+        "tests": 10514,
+        "pass": 10510,
         "fail": 0,
         "cancelled": 0,
         "skipped": 4,
@@ -85,12 +111,12 @@
       },
       "skipReasons": [
         "ok 4736 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
-        "ok 6167 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
-        "ok 6479 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
-        "ok 6481 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+        "ok 6168 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+        "ok 6480 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+        "ok 6482 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
       ],
       "log": "full.tap.gz",
-      "originalLogSha256": "82514a0ae8940f162ad3041740107a339aa94a9b65c2ec70342ebbd27670f682"
+      "originalLogSha256": "da81e7d6b0c428dc305a3927d28168747d3967776305c5b8e6938e47b4d28624"
     },
     {
       "stage": "legacy-nextplan",
@@ -98,11 +124,11 @@
         "node",
         "_test_nextplan.js"
       ],
-      "startedAtUTC": "2026-11-30T14:46:09.878460+00:00",
+      "startedAtUTC": "2026-11-30T15:17:10.166178+00:00",
       "exitCode": 0,
-      "durationSeconds": 0.402,
-      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
-      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "durationSeconds": 0.397,
+      "sourceBefore": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
+      "sourceAfter": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
       "sourceUnchanged": true,
       "counts": {
         "tests": 87,
@@ -120,11 +146,11 @@
         "node",
         "_test_take.js"
       ],
-      "startedAtUTC": "2026-11-30T14:46:10.388571+00:00",
+      "startedAtUTC": "2026-11-30T15:17:10.674113+00:00",
       "exitCode": 0,
-      "durationSeconds": 0.174,
-      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
-      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "durationSeconds": 0.182,
+      "sourceBefore": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
+      "sourceAfter": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
       "sourceUnchanged": true,
       "counts": {
         "tests": 8,
@@ -142,11 +168,11 @@
         "node",
         "_test_holdings_push_privacy.js"
       ],
-      "startedAtUTC": "2026-11-30T14:46:10.668480+00:00",
+      "startedAtUTC": "2026-11-30T15:17:10.960238+00:00",
       "exitCode": 0,
-      "durationSeconds": 0.195,
-      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
-      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "durationSeconds": 0.196,
+      "sourceBefore": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
+      "sourceAfter": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
       "sourceUnchanged": true,
       "counts": {
         "tests": 62,
@@ -164,11 +190,11 @@
         "node",
         "_test_holdings_watch_gate.js"
       ],
-      "startedAtUTC": "2026-11-30T14:46:10.965518+00:00",
+      "startedAtUTC": "2026-11-30T15:17:11.263107+00:00",
       "exitCode": 0,
-      "durationSeconds": 0.208,
-      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
-      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "durationSeconds": 0.221,
+      "sourceBefore": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
+      "sourceAfter": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
       "sourceUnchanged": true,
       "counts": {
         "tests": 17,
@@ -186,11 +212,11 @@
         "node",
         "_test_fix0929.js"
       ],
-      "startedAtUTC": "2026-11-30T14:46:11.369333+00:00",
+      "startedAtUTC": "2026-11-30T15:17:11.590123+00:00",
       "exitCode": 0,
-      "durationSeconds": 0.199,
-      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
-      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "durationSeconds": 0.195,
+      "sourceBefore": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
+      "sourceAfter": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
       "sourceUnchanged": true,
       "counts": {
         "tests": 18,
@@ -208,11 +234,11 @@
         "node",
         "_test_priv_channel.js"
       ],
-      "startedAtUTC": "2026-11-30T14:46:11.676650+00:00",
+      "startedAtUTC": "2026-11-30T15:17:11.890984+00:00",
       "exitCode": 0,
-      "durationSeconds": 0.438,
-      "sourceBefore": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
-      "sourceAfter": "67d8afbbf7f3289afada25e39192c52fcf1dfa6b8d50bdfbffb3794e0f368f6e",
+      "durationSeconds": 0.589,
+      "sourceBefore": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
+      "sourceAfter": "5f4f187f27396a03ba26d0aebdbf628c3f94e8fd1af7518184605255993e4d24",
       "sourceUnchanged": true,
       "counts": {
         "tests": 50,
@@ -231,5 +257,7 @@
   "strategyPerformanceCertified": false,
   "sourceScopeCountsOverlap": true,
   "sourceUnchanged": true,
-  "completed": true
+  "completed": true,
+  "supersedesCandidate": "1e44052f3abf2dba63973a8bcf6319a95434608a",
+  "finalRemoteEvidence": "PR #644 exact final head workflows; separate from this local report"
 }

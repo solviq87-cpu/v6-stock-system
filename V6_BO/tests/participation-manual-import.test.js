@@ -21,6 +21,17 @@ const sell={reference:'participation-sell',side:'sell',quantity:100,price:'11.00
 function record(x,id){x.time('2026-11-02T10:02:00');x.run('fill',{planId:id,fill:buy});x.time('2026-11-03T10:02:00');return x.run('fill',{planId:id,fill:sell});}
 function match(x,id,rows=[buy,sell]){x.run('reconcile',{planId:id,statement:{sourceLabel:'合成本人完整交割核对',rows}});}
 
+test('a current but mismatched statement cannot authorize a review or become a research sample',t=>{
+  const x=setup(t),id=x.freeze();record(x,id);match(x,id,[buy,{...sell,fee:'7.00'}]);
+  const plan=x.view().plans[0];
+  assert.equal(plan.reconciliationCurrent,true);assert.equal(plan.reconciliation.matched,false);
+  assert.equal(plan.status,'needs-reconciliation');
+  assert.throws(()=>x.run('review',{planId:id,note:'不一致记录不得复盘'}),/逐字段对账一致/);
+  const report=x.sync();
+  assert.equal(report.imported,0);assert.equal(x.state.trades.length,0);
+  assert.match(x.state.manualLoopLinks[0].missing[0],/交割记录与成交不一致/);
+});
+
 test('original manual importer receives a verified participation snapshot and actual reconciled fills without claiming strategy effectiveness',t=>{
   const x=setup(t),id=x.freeze();record(x,id);x.sync();assert.equal(x.state.trades.length,0);
   match(x,id);x.run('review',{planId:id,note:'按实际成交与费用复盘'});
