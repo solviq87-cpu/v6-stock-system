@@ -350,3 +350,89 @@ test('bounded source metadata cannot exceed the byte budget before reaching the 
   assert.equal(result.ok, false); assert.equal(result.reason, 'ASSISTANT_CAPTURE_CAPACITY_EXCEEDED');
   assert.equal(prior.value.records.length, low); assert.equal(result.history, undefined);
 });
+
+
+test('scheduled rule history requires the entire original China day and an explicit durable checkpoint', t => {
+  const {prepareScheduledRuleHistoryCheckpoint:checkpoint,readScheduledReportRuleHistory:readReport}=require(historyModule);
+  const {store}=capture(t);
+  const day='2026-12-01',now=AT+DAY_MS,report={key:'premarket',day,dueAt:now,expiresAt:now+300000,
+    dedupeKey:'investment-assistant:'+day+':premarket'},eventId=hash(report.dedupeKey);
+  const readStored=()=>{const doc=store.document();return readReport(doc.assistantHistory,{index:doc.assistantMessages,report,eventId,now});};
+  assert.equal(readStored().ok,false,'no persisted daily coverage checkpoint');
+  const original=store.document(),candidate=checkpoint(original.assistantHistory,{index:original.assistantMessages,report,eventId,now});
+  assert.equal(candidate.ok,true);assert.equal(candidate.idempotent,undefined);
+  assert.equal(candidate.history.records.length,0);
+  assert.deepEqual(store.document(),original,'preparation is read-only until original writer commits');
+  assert.equal(store.commit(candidate),true);
+  const verified=readStored();assert.equal(verified.ok,true);assert.equal(verified.eventId,eventId);
+  assert.equal(verified.reportDay,day);assert.equal(verified.readAt,now);
+  assert.deepEqual(verified.rows,[]);assert.equal(verified.wholeHistoryComplete,false);
+  const persisted=store.document(),again=checkpoint(persisted.assistantHistory,{index:persisted.assistantMessages,report,eventId,now:now+1});
+  assert.equal(again.idempotent,true);assert.equal(again.history.digest,persisted.assistantHistory.digest);
+  assert.deepEqual(store.document(),persisted);
+  const first=record({day,at:now+1}),next=index(day,[first]);
+  const appended=add(persisted.assistantHistory,persisted.assistantMessages,first,next);
+  assert.equal(store.commit(appended),true);
+  const after=store.document(),projected=readReport(after.assistantHistory,{index:after.assistantMessages,report,eventId,now:now+2});
+  assert.equal(projected.ok,true);assert.equal(projected.rows.length,1);assert.equal(projected.rows[0].status,'queued');
+  assert.equal(projected.requestedRange.throughAt,now+1,'read does not inflate captured cutoff');
+  assert.equal(projected.readAt,now+2);assert.deepEqual(store.document(),after);
+});
+
+test('scheduled history never treats a midday cutover, mismatched event or damaged original index as complete', t => {
+  const {prepareScheduledRuleHistoryCheckpoint:checkpoint,readScheduledReportRuleHistory:readReport}=require(historyModule);
+  const {store}=capture(t),doc=store.document();
+  const report={key:'premarket',day:DAY,dueAt:AT,expiresAt:AT+300000,dedupeKey:'investment-assistant:'+DAY+':premarket'};
+  const eventId=hash(report.dedupeKey),args={index:doc.assistantMessages,report,eventId,now:AT};
+  for(const run of [checkpoint,readReport]){
+    assert.equal(run(doc.assistantHistory,args).ok,false,'midday cutover must not prove earlier shifted schedule');
+    assert.equal(run(doc.assistantHistory,{...args,eventId:'a'.repeat(64)}).ok,false);
+    assert.equal(run(doc.assistantHistory,{...args,now:report.expiresAt}).ok,false);
+    assert.equal(run(doc.assistantHistory,{...args,index:{...doc.assistantMessages,day:'2026-12-01'}}).ok,false);
+    assert.equal(run(doc.assistantHistory,{...args,index:undefined}).ok,false);
+  }
+  assert.deepEqual(store.document(),doc);
+});
+
+
+test('original server history adapter persists only an explicit scheduler checkpoint and rejects unconfirmed writes or clock rollback',t=>{
+  const source=serverSource.slice(serverSource.indexOf('function readInvestmentAssistantRuleHistory('),
+    serverSource.indexOf('function assistantDeliveryArchiveStatus()'));
+  assert.ok(source.includes('function prepareInvestmentAssistantRuleHistory('));
+  const day='2026-12-01',now=AT+DAY_MS,report={key:'premarket',day,dueAt:now,expiresAt:now+300000,
+    dedupeKey:'investment-assistant:'+day+':premarket'},eventId=hash(report.dedupeKey);
+  function actualHelpers(store,{replica=false,unconfirmed=false,clock=now}={}){
+    const doc=store.document(),state={assistantHistory:doc.assistantHistory,document:doc};let writes=0;
+    const readStored=()=>{
+      if(state.assistantHistoryBlocked)throw Error('blocked');
+      const saved=store.document();return {history:saved.assistantHistory,index:saved.assistantMessages};
+    };
+    const save=()=>{
+      writes++;
+      if(unconfirmed)return false;
+      const candidate={ok:true,history:state.assistantHistory,index:state.document.assistantMessages,
+        expected:expected(state.document.assistantHistory)};
+      if(!store.commit(candidate))return false;
+      state.document=store.document();return true;
+    };
+    const helpers=new Function('require','isReplica','storedAssistantDeliveryHistory','_pushGovPersistence','savePushGov','Date',
+      source+'\nreturn {read:readInvestmentAssistantRuleHistory,prepare:prepareInvestmentAssistantRuleHistory};')(
+        ()=>require(historyModule),()=>replica,readStored,state,save,{now:()=>clock});
+    return {...helpers,state,writes:()=>writes};
+  }
+  const {store}=capture(t),h=actualHelpers(store);
+  assert.equal(h.read({eventId},{report,now}).ok,false);assert.equal(h.writes(),0);
+  assert.equal(h.prepare(report,eventId,now),true);assert.equal(h.writes(),1);
+  assert.equal(h.read({eventId},{report,now}).ok,true);assert.equal(h.writes(),1);
+  assert.equal(h.prepare(report,eventId,now),true);assert.equal(h.writes(),1);
+  for(const options of [{replica:true},{clock:now-1},{unconfirmed:true}]){
+    const isolated=capture(t).store,prior=isolated.document(),g=actualHelpers(isolated,options);
+    assert.equal(g.prepare(report,eventId,now),false);assert.deepEqual(isolated.document(),prior);
+    assert.equal(g.writes(),options.unconfirmed?1:0);
+    if(options.unconfirmed){
+      assert.equal(g.state.assistantHistory.digest,prior.assistantHistory.digest);
+      assert.equal(g.state.assistantHistoryBlocked,'assistant-capture-checkpoint-unconfirmed');
+      assert.equal(g.read({eventId},{report,now}).ok,false);
+    }
+  }
+});

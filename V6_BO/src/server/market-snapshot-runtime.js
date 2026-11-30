@@ -1,6 +1,6 @@
 'use strict';
 const {createHash}=require('node:crypto');
-const {writePrivateSettings}=require('./settings-paths');
+const {writeRecoverableMarketSnapshot,assertMarketSnapshotRecoverable}=require('./market-snapshot-commit');
 
 const digest=text=>createHash('sha256').update(text).digest('hex');
 const accepted=rows=>Array.isArray(rows)&&rows.length>=100;
@@ -17,7 +17,7 @@ function originalTimes(rows,at){
 // One existing universe file and one in-process acquisition. No second ledger,
 // scheduler, source permission or trade permission is created by this adapter.
 function createMarketSnapshotRuntime({file,fetchRows,publish,now=Date.now,
- write=writePrivateSettings,onWriteFailure=()=>{}}){
+ write=writeRecoverableMarketSnapshot,onWriteFailure=()=>{}}){
  let flight=null;
  const state={status:'unverified',lastAttemptAt:null,lastCollectionSuccessAt:null,
   lastSaveAttemptAt:null,lastSaveSuccessAt:null,lastFailureAt:null,recoveredAt:null,
@@ -66,6 +66,9 @@ function createMarketSnapshotRuntime({file,fetchRows,publish,now=Date.now,
   return flight;
  }
  function observeRecovery(snapshot){
+  try{assertMarketSnapshotRecoverable(file);}catch(error){
+   fail('failed','MARKET_SNAPSHOT_SAVE_FAILED');throw error;
+  }
   if(!accepted(snapshot?.rows))throw Error('MARKET_SNAPSHOT_INVALID');
   const version=digest(JSON.stringify({at:snapshot.at,rows:snapshot.rows}));
   if(snapshot.snapshotVersion!=null&&snapshot.snapshotVersion!==version)throw Error('MARKET_SNAPSHOT_VERSION_MISMATCH');

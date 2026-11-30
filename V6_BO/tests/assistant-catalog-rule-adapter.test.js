@@ -70,6 +70,37 @@ test('the event adapter cannot change reviewed body, identity, original time, pr
   assert.equal(f.review().decision,'deny');assert.equal(f.calls.length,0);
 });
 
+test('an explicitly fixture-only input envelope is denied before catalog or timing callbacks',()=>{
+  const f=fixture();f.input.fixtureOnly=true;let timingCalls=0,evidenceCalls=0;
+  f.deps.timingPolicies=()=>{timingCalls++;return {report:{maxAgeMs:60000}};};
+  f.deps.resolveEvidence=()=>{evidenceCalls++;return f.record;};
+  const result=f.review();
+  assert.equal(result.decision,'deny');
+  assert.deepEqual(result.reasonCodes,['RULE_FIXTURE_INPUT_REJECTED']);
+  assert.equal(result.sourcePolicy,undefined);assert.equal(f.calls.length,0);
+  assert.equal(timingCalls,0);assert.equal(evidenceCalls,0);
+  f.input.fixtureOnly=false;assert.equal(f.review().decision,'allow');
+});
+
+test('explicitly fixture-only timing policy bundles and active-purpose policies cannot approve a message',()=>{
+  for(const policies of [
+    {fixtureOnly:true,report:{maxAgeMs:60000}},
+    {report:{fixtureOnly:true,maxAgeMs:60000}}
+  ]){
+    const f=fixture();let evidenceCalls=0;
+    f.deps.timingPolicies=()=>policies;
+    f.deps.resolveEvidence=()=>{evidenceCalls++;return f.record;};
+    const result=f.review();
+    assert.equal(result.decision,'deny');
+    assert.deepEqual(result.reasonCodes,['RULE_FIXTURE_TIMING_POLICY_REJECTED']);
+    assert.equal(result.sourcePolicy,undefined);
+    assert.equal(f.calls.length,0);assert.equal(evidenceCalls,0);
+  }
+  const f=fixture();
+  f.deps.timingPolicies=()=>({fixtureOnly:false,report:{fixtureOnly:false,maxAgeMs:60000}});
+  assert.equal(f.review().decision,'allow');
+});
+
 test('trusted evidence resolution rejects async, wrong identity and fixture-only records',()=>{
   for(const record of [Promise.resolve({id:'original-record-id'}),{id:'wrong-id'},
     {id:'original-record-id',fixtureOnly:true},null]){
@@ -125,5 +156,91 @@ test('catalog allow preserves original owner/account identity and cannot invent 
     assert.equal(denied.decision,'unknown');
     assert.deepEqual(denied.reasonCodes,['RULE_CATALOG_DELIVERY_SCOPE_UNAVAILABLE']);
     assert.equal(denied.sourcePolicy,undefined);
+  }
+});
+
+
+test('the production archive callback replaces builder history and rejects incomplete or asynchronous original coverage',()=>{
+  const f=fixture(),day='2026-11-30',start=Date.parse(day+'T00:00:00+08:00');
+  f.context.report={key:'premarket',day,dueAt:at,expiresAt:at+300000,dedupeKey:'investment-assistant:'+day+':premarket'};
+  const originalRow={messageId:'prior-message',eventId:'prior-event',eventVersion:1,userId:'isolated-user',status:'unknown',change:'first'};
+  const history={ok:true,scope:'assistant-scheduled-reports-v1',eventId,reportDay:day,readAt:at,
+    wholeHistoryComplete:false,completeForRequestedRange:true,coverage:{fromAt:start-1,throughAt:at,priorHistory:'unknown'},
+    requestedRange:{fromAt:start,throughAt:at},rows:[originalRow]};
+  f.input.context.previousDeliveries=[];
+  f.deps.readDeliveryHistory=()=>history;
+  assert.equal(f.review().decision,'allow');
+  assert.deepEqual(f.calls[0].input.context.previousDeliveries,[originalRow]);
+  assert.deepEqual(f.input.context.previousDeliveries,[],'original builder input remains unchanged');
+  for(const bad of [null,{...history,ok:false},{...history,completeForRequestedRange:false},{...history,wholeHistoryComplete:true},
+    {...history,readAt:at-1},{...history,eventId:'wrong'},{...history,requestedRange:{fromAt:start+1,throughAt:at}},
+    {...history,coverage:{...history.coverage,fromAt:start+1}},{...history,rows:null},Promise.resolve(history)]){
+    f.calls.length=0;f.deps.readDeliveryHistory=()=>bad;
+    assert.equal(f.review().decision,'unknown');assert.equal(f.calls.length,0);
+  }
+  f.deps.readDeliveryHistory=()=>{throw Error('private archive error');};
+  assert.equal(f.review().decision,'unknown');assert.equal(f.calls.length,0);
+});
+
+function ownedFixture(){
+  const f=fixture();
+  Object.assign(f.event,{privacy:'private',authorization:{authorized:true},contentCategories:['market'],
+    sourceRefs:[{kind:'market',source:'original-market',sourceAt:at-1000,receivedAt:at-500,tradeDate:'2026-11-30'}]});
+  Object.assign(f.input.context,{authorized:true,systemId:'isolated-system',accountId:null});
+  f.identity={schemaVersion:1,principalId:'isolated-user',systemId:'isolated-system',identityRevision:1,
+    configRevision:2,channelRevision:1,channelDigest:'d'.repeat(64),validFrom:at-2000};
+  f.deps.readDeliveryIdentity=()=>({...f.identity});
+  return f;
+}
+test('the production identity callback binds accountless scheduled content to its current private owner',()=>{
+  const f=ownedFixture(),result=f.review();
+  assert.equal(result.decision,'allow');
+  assert.equal(result.deliveryScope.userId,f.identity.principalId);
+  assert.equal(result.deliveryScope.accountId,null);
+  assert.ok(!JSON.stringify(result).includes(f.identity.channelDigest));
+  assert.equal(createAssistantPolicyBridge(f.deps).status().originalIdentityAdapterConnected,true);
+});
+test('foreign owners, systems, unauthorized routes and missing original identity cannot reach catalog review',()=>{
+  for(const change of [
+    f=>{f.input.context.userId='other-user';f.input.context.channel.ownerId='other-user';},
+    f=>{f.input.context.channel.ownerId='other-user';},
+    f=>{f.input.context.systemId='other-system';},
+    f=>{f.input.context.authorized=false;},
+    f=>{f.input.context.channel.authorized=false;},
+    f=>{f.identity.validFrom=at+1;},
+    f=>{f.deps.readDeliveryIdentity=()=>null;},
+    f=>{f.deps.readDeliveryIdentity=()=>Promise.reject(Error('isolated-reader-failure'));},
+    f=>{f.deps.readDeliveryIdentity=false;}
+  ]){
+    const f=ownedFixture();change(f);
+    const result=f.review();
+    assert.notEqual(result.decision,'allow');assert.equal(f.calls.length,0);
+    assert.equal(result.sourcePolicy,undefined);
+  }
+});
+test('the accountless identity contract cannot lend a private owner to portfolio or account content',()=>{
+  for(const change of [
+    f=>{f.input.context.accountId='paper-account';},
+    f=>{f.event.contentCategories.push('portfolio');},
+    f=>{f.event.sourceRefs[0].kind='portfolio';},
+    f=>{f.event.center='portfolio';},
+    f=>{f.event.accountId='paper-account';},
+    f=>{f.input.message.sensitivity='holdings';},
+    f=>{f.input.message.purpose='execution_hint';},
+    f=>{f.event.authorization.authorized=false;}
+  ]){
+    const f=ownedFixture();change(f);
+    const result=f.review();assert.equal(result.decision,'unknown');
+    assert.deepEqual(result.reasonCodes,['RULE_ACCOUNT_OWNERSHIP_UNVERIFIED']);
+    assert.equal(f.calls.length,0);
+  }
+});
+test('the private recipient authority is checked again after a catalog allowance',()=>{
+  for(const key of ['principalId','systemId','identityRevision','configRevision','channelRevision','channelDigest','validFrom']){
+    const f=ownedFixture(),evaluate=f.catalog.evaluatePushRules;
+    f.catalog.evaluatePushRules=(...args)=>{const out=evaluate(...args);f.identity[key]=typeof f.identity[key]==='number'?f.identity[key]+1:'other';return out;};
+    const result=f.review();assert.equal(result.decision,'deny',key);
+    assert.deepEqual(result.reasonCodes,['RULE_DELIVERY_IDENTITY_CHANGED']);
+    assert.equal(result.sourcePolicy,undefined);
   }
 });

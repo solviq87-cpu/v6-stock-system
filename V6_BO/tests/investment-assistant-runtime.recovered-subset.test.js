@@ -272,3 +272,19 @@ test('sender rejection, throw and rejected promise retain reservations and never
     const writes=f.writes.length;await f.create().tick();assert.equal(f.writes.length,writes);
   }
 });
+
+
+test('only a real tick may prepare original rule history; missing coverage never builds or sends',async()=>{
+  const f=fixture();let checkpoints=0;
+  f.deps.prepareHistory=()=>{checkpoints++;return false;};
+  await f.runtime.preview();assert.equal(checkpoints,0);
+  const built=f.builds,result=await f.runtime.tick();
+  assert.equal(checkpoints,1);assert.equal(f.builds,built);assert.equal(f.writes.length,0);assert.equal(f.sends.length,0);
+  assert.equal(result.reports[0].reason,'rule-history-coverage-unavailable');
+  f.deps.prepareHistory=()=>Promise.resolve(true);
+  await f.runtime.tick();assert.equal(f.writes.length,0);assert.equal(f.sends.length,0);
+  f.deps.prepareHistory=()=>true;
+  await f.runtime.tick();assert.equal(f.sends.length,1);
+  f.deps.prepareHistory=()=>{throw Error('must not prepare already reserved event');};
+  await f.runtime.tick();assert.equal(f.sends.length,1);
+});

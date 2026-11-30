@@ -1,0 +1,1096 @@
+TAP version 13
+# Subtest: touching an intraday cache after close cannot suppress an actual refresh
+ok 1 - touching an intraday cache after close cannot suppress an actual refresh
+  ---
+  duration_ms: 5.888729
+  type: 'test'
+  ...
+# Subtest: future, duplicate and wrong-period series cannot replace the last valid history
+ok 2 - future, duplicate and wrong-period series cannot replace the last valid history
+  ---
+  duration_ms: 1.227344
+  type: 'test'
+  ...
+# Subtest: an original intraday daily bar is not finalized by midnight or later cache rewrites
+ok 3 - an original intraday daily bar is not finalized by midnight or later cache rewrites
+  ---
+  duration_ms: 4.553883
+  type: 'test'
+  ...
+# Subtest: explicitly incompatible adjustment, aliases and minute intervals cannot enter daily research
+ok 4 - explicitly incompatible adjustment, aliases and minute intervals cannot enter daily research
+  ---
+  duration_ms: 0.711572
+  type: 'test'
+  ...
+# Subtest: daily provider rows reject duplicates, descending dates, minute labels and future dates
+ok 5 - daily provider rows reject duplicates, descending dates, minute labels and future dates
+  ---
+  duration_ms: 0.514123
+  type: 'test'
+  ...
+# Subtest: missing exchange sessions remain explicit without fabricated bars
+ok 6 - missing exchange sessions remain explicit without fabricated bars
+  ---
+  duration_ms: 3.202034
+  type: 'test'
+  ...
+# Subtest: Tencent raw day response cannot impersonate adjusted stock history
+ok 7 - Tencent raw day response cannot impersonate adjusted stock history
+  ---
+  duration_ms: 2.755298
+  type: 'test'
+  ...
+# Subtest: live candidate cannot convert missing original streak to a known exclusion pass
+ok 8 - live candidate cannot convert missing original streak to a known exclusion pass
+  ---
+  duration_ms: 3.269673
+  type: 'test'
+  ...
+# Subtest: old, derived, wrong-stock or unsupported original streak is unknown
+ok 9 - old, derived, wrong-stock or unsupported original streak is unknown
+  ---
+  duration_ms: 1.059633
+  type: 'test'
+  ...
+# Subtest: sector missing and wrong-day rows are not zero; partial positive group retains support
+ok 10 - sector missing and wrong-day rows are not zero; partial positive group retains support
+  ---
+  duration_ms: 0.646732
+  type: 'test'
+  ...
+# Subtest: old, non-auction, unbound and missing original amount cannot support auction rules
+ok 11 - old, non-auction, unbound and missing original amount cannot support auction rules
+  ---
+  duration_ms: 1.177603
+  type: 'test'
+  ...
+# Subtest: postclose Kline rejects lagging, failed or unfinalized data without changing intraday contract
+ok 12 - postclose Kline rejects lagging, failed or unfinalized data without changing intraday contract
+  ---
+  duration_ms: 0.347606
+  type: 'test'
+  ...
+# Subtest: auction ticks must belong to the same stock and original trading date
+ok 13 - auction ticks must belong to the same stock and original trading date
+  ---
+  duration_ms: 0.171793
+  type: 'test'
+  ...
+# Subtest: real server projection preserves legacy next-plan fields while using raw evidence in fourteen scan
+ok 14 - real server projection preserves legacy next-plan fields while using raw evidence in fourteen scan
+  ---
+  duration_ms: 22.623292
+  type: 'test'
+  ...
+# Subtest: explicit imported, artificial or conflicting pool receipts never restore the exclusion gate
+ok 15 - explicit imported, artificial or conflicting pool receipts never restore the exclusion gate
+  ---
+  duration_ms: 0.588563
+  type: 'test'
+  ...
+# Subtest: same-day but preclose receipts cannot be promoted to the closing stock observation
+ok 16 - same-day but preclose receipts cannot be promoted to the closing stock observation
+  ---
+  duration_ms: 0.442835
+  type: 'test'
+  ...
+# Subtest: auction and stock reject explicit quote identity conflict, import markers and unsupported providers
+ok 17 - auction and stock reject explicit quote identity conflict, import markers and unsupported providers
+  ---
+  duration_ms: 4.109216
+  type: 'test'
+  ...
+# Subtest: a complete market review union does not establish a complete sector below the positive threshold
+ok 18 - a complete market review union does not establish a complete sector below the positive threshold
+  ---
+  duration_ms: 0.534873
+  type: 'test'
+  ...
+# Subtest: auction capture carries original provenance flags into its dedicated receipt
+ok 19 - auction capture carries original provenance flags into its dedicated receipt
+  ---
+  duration_ms: 0.331627
+  type: 'test'
+  ...
+# Subtest: protocol fixes horizons, costs and result definitions before outcomes
+ok 20 - protocol fixes horizons, costs and result definitions before outcomes
+  ---
+  duration_ms: 7.073306
+  type: 'test'
+  ...
+# Subtest: full scanner denominator retains missing, no-signal and insufficient records
+ok 21 - full scanner denominator retains missing, no-signal and insufficient records
+  ---
+  duration_ms: 5.460212
+  type: 'test'
+  ...
+# Subtest: late or future feature observations cannot become old signals
+ok 22 - late or future feature observations cannot become old signals
+  ---
+  duration_ms: 5.936489
+  type: 'test'
+  ...
+# Subtest: unknown source, basis, trading date and raw volume stay unknown
+ok 23 - unknown source, basis, trading date and raw volume stay unknown
+  ---
+  duration_ms: 2.868369
+  type: 'test'
+  ...
+# Subtest: future prices change outcome only and never mutate frozen decisions
+ok 24 - future prices change outcome only and never mutate frozen decisions
+  ---
+  duration_ms: 8.494826
+  type: 'test'
+  ...
+# Subtest: up-day streak, cumulative rise and pop-then-retreat are different labels
+ok 25 - up-day streak, cumulative rise and pop-then-retreat are different labels
+  ---
+  duration_ms: 2.727507
+  type: 'test'
+  ...
+# Subtest: train, validation and final-test labels cannot cross a time boundary
+ok 26 - train, validation and final-test labels cannot cross a time boundary
+  ---
+  duration_ms: 14.290551
+  type: 'test'
+  ...
+# Subtest: same-symbol overlap purges after a fixed schedule, including nonselected windows
+ok 27 - same-symbol overlap purges after a fixed schedule, including nonselected windows
+  ---
+  duration_ms: 3.379421
+  type: 'test'
+  ...
+# Subtest: duplicate identical scans are idempotent; conflicting IDs and multiple same-day scans reject
+ok 28 - duplicate identical scans are idempotent; conflicting IDs and multiple same-day scans reject
+  ---
+  duration_ms: 4.332064
+  type: 'test'
+  ...
+# Subtest: missing calendar session and late outcome receipt remain unknown rather than compressing the horizon
+ok 29 - missing calendar session and late outcome receipt remain unknown rather than compressing the horizon
+  ---
+  duration_ms: 4.039928
+  type: 'test'
+  ...
+# Subtest: conflicting outcome prices cannot rewrite the frozen origin
+ok 30 - conflicting outcome prices cannot rewrite the frozen origin
+  ---
+  duration_ms: 5.332324
+  type: 'test'
+  ...
+# Subtest: fees and slippage are charged on both sides and T+1 uses a later session exit
+ok 31 - fees and slippage are charged on both sides and T+1 uses a later session exit
+  ---
+  duration_ms: 2.37649
+  type: 'test'
+  ...
+# Subtest: limit, suspension, unknown status and prior liquidity produce no invented fill
+ok 32 - limit, suspension, unknown status and prior liquidity produce no invented fill
+  ---
+  duration_ms: 14.346282
+  type: 'test'
+  ...
+# Subtest: corporate action and missing action evidence cannot become a successful raw-price label
+ok 33 - corporate action and missing action evidence cannot become a successful raw-price label
+  ---
+  duration_ms: 3.421673
+  type: 'test'
+  ...
+# Subtest: all attempted samples survive including false signals, missed winners and isolated extremes
+ok 34 - all attempted samples survive including false signals, missed winners and isolated extremes
+  ---
+  duration_ms: 2.830745
+  type: 'test'
+  ...
+# Subtest: benchmarks use exactly the same dates and absent comparisons remain null
+ok 35 - benchmarks use exactly the same dates and absent comparisons remain null
+  ---
+  duration_ms: 3.83594
+  type: 'test'
+  ...
+# Subtest: a blocked selected member cannot disappear from a flattering matched daily comparison
+ok 36 - a blocked selected member cannot disappear from a flattering matched daily comparison
+  ---
+  duration_ms: 3.018883
+  type: 'test'
+  ...
+# Subtest: unknown market regimes do not backfill later market classifications
+ok 37 - unknown market regimes do not backfill later market classifications
+  ---
+  duration_ms: 2.158289
+  type: 'test'
+  ...
+# Subtest: candidate lead and confirmation delay use recorded dates, never hindsight lows
+ok 38 - candidate lead and confirmation delay use recorded dates, never hindsight lows
+  ---
+  duration_ms: 3.767964
+  type: 'test'
+  ...
+# Subtest: attempt history is immutable and reuse of a final test by another parameter version stays visible
+ok 39 - attempt history is immutable and reuse of a final test by another parameter version stays visible
+  ---
+  duration_ms: 3.03081
+  type: 'test'
+  ...
+# Subtest: late freeze, late protocol registration and unripe observations are retained without certification
+ok 40 - late freeze, late protocol registration and unripe observations are retained without certification
+  ---
+  duration_ms: 4.295082
+  type: 'test'
+  ...
+# Subtest: actual repair-pattern engine output freezes without renaming its evaluatedAt clock
+ok 41 - actual repair-pattern engine output freezes without renaming its evaluatedAt clock
+  ---
+  duration_ms: 16.042128
+  type: 'test'
+  ...
+# Subtest: the original feature-quality gate and explicit calendar reject malformed volume and omitted sessions
+ok 42 - the original feature-quality gate and explicit calendar reject malformed volume and omitted sessions
+  ---
+  duration_ms: 1.451123
+  type: 'test'
+  ...
+# Subtest: benchmark identity and original strategy version cannot be chosen after results
+ok 43 - benchmark identity and original strategy version cannot be chosen after results
+  ---
+  duration_ms: 3.777055
+  type: 'test'
+  ...
+# Subtest: current sector membership cannot be backfilled into an old sector comparison
+ok 44 - current sector membership cannot be backfilled into an old sector comparison
+  ---
+  duration_ms: 3.857153
+  type: 'test'
+  ...
+# Subtest: paired ablation preserves both avoided misses and additional false signals without choosing a winner
+ok 45 - paired ablation preserves both avoided misses and additional false signals without choosing a winner
+  ---
+  duration_ms: 3.866012
+  type: 'test'
+  ...
+# Subtest: paired ablation rejects late, wrong-version and different-feature baseline decisions
+ok 46 - paired ablation rejects late, wrong-version and different-feature baseline decisions
+  ---
+  duration_ms: 5.024881
+  type: 'test'
+  ...
+# Subtest: nonexecutable ablation selections remain unknown, while an explicit no-selection baseline is cash
+ok 47 - nonexecutable ablation selections remain unknown, while an explicit no-selection baseline is cash
+  ---
+  duration_ms: 2.515885
+  type: 'test'
+  ...
+# Subtest: the offline CLI consumes the same frozen study and exports the full immutable report
+ok 48 - the offline CLI consumes the same frozen study and exports the full immutable report
+  ---
+  duration_ms: 99.621291
+  type: 'test'
+  ...
+# Subtest: six frozen computable hypotheses and explicit unverified validity contract
+ok 49 - six frozen computable hypotheses and explicit unverified validity contract
+  ---
+  duration_ms: 1.545789
+  type: 'test'
+  ...
+# Subtest: successful repair requires completed price and volume confirmation and keeps limitations
+ok 50 - successful repair requires completed price and volume confirmation and keeps limitations
+  ---
+  duration_ms: 13.338382
+  type: 'test'
+  ...
+# Subtest: repair candidate is an early observation, and lack of confirmation remains explicit
+ok 51 - repair candidate is an early observation, and lack of confirmation remains explicit
+  ---
+  duration_ms: 2.908732
+  type: 'test'
+  ...
+# Subtest: ordinary observation has no manufactured setup or probability
+ok 52 - ordinary observation has no manufactured setup or probability
+  ---
+  duration_ms: 3.117768
+  type: 'test'
+  ...
+# Subtest: false repair breaks the previous frozen level and retracts with old evidence intact
+ok 53 - false repair breaks the previous frozen level and retracts with old evidence intact
+  ---
+  duration_ms: 11.622668
+  type: 'test'
+  ...
+# Subtest: continuous grinding decline is not rescued by shrinking volume
+ok 54 - continuous grinding decline is not rescued by shrinking volume
+  ---
+  duration_ms: 2.776279
+  type: 'test'
+  ...
+# Subtest: low liquidity shrinkage and missing amount unit cannot confirm repair
+ok 55 - low liquidity shrinkage and missing amount unit cannot confirm repair
+  ---
+  duration_ms: 4.165162
+  type: 'test'
+  ...
+# Subtest: high-position heavy decline retains distribution evidence and alternate explanations
+ok 56 - high-position heavy decline retains distribution evidence and alternate explanations
+  ---
+  duration_ms: 3.430254
+  type: 'test'
+  ...
+# Subtest: market decline is recorded as an alternative without overriding a broken structure
+ok 57 - market decline is recorded as an alternative without overriding a broken structure
+  ---
+  duration_ms: 2.358212
+  type: 'test'
+  ...
+# Subtest: verified material event shock defeats a geometrically confirmed repair
+ok 58 - verified material event shock defeats a geometrically confirmed repair
+  ---
+  duration_ms: 2.936974
+  type: 'test'
+  ...
+# Subtest: unverified or future event cannot be invented as positive or negative current evidence
+ok 59 - unverified or future event cannot be invented as positive or negative current evidence
+  ---
+  duration_ms: 2.625862
+  type: 'test'
+  ...
+# Subtest: intraday spike with weak close or volume stays unconfirmed
+ok 60 - intraday spike with weak close or volume stays unconfirmed
+  ---
+  duration_ms: 3.52601
+  type: 'test'
+  ...
+# Subtest: later outcome prices and unfinished bars cannot alter an earlier completed signal
+ok 61 - later outcome prices and unfinished bars cannot alter an earlier completed signal
+  ---
+  duration_ms: 5.421051
+  type: 'test'
+  ...
+# Subtest: late historical correction cannot compress a missing session into a shorter causal window
+ok 62 - late historical correction cannot compress a missing session into a shorter causal window
+  ---
+  duration_ms: 2.084766
+  type: 'test'
+  ...
+# Subtest: current snapshot receipt is permitted but never backfilled to a historical cutoff
+ok 63 - current snapshot receipt is permitted but never backfilled to a historical cutoff
+  ---
+  duration_ms: 2.871195
+  type: 'test'
+  ...
+# Subtest: missing source, timestamps, mixed basis and contradictory volume fail closed
+ok 64 - missing source, timestamps, mixed basis and contradictory volume fail closed
+  ---
+  duration_ms: 8.204736
+  type: 'test'
+  ...
+# Subtest: daily bar known before close is rejected rather than treated as completed
+ok 65 - daily bar known before close is rejected rather than treated as completed
+  ---
+  duration_ms: 1.734647
+  type: 'test'
+  ...
+# Subtest: source corrections that change actual price evidence produce a distinct immutable signal
+ok 66 - source corrections that change actual price evidence produce a distinct immutable signal
+  ---
+  duration_ms: 4.537468
+  type: 'test'
+  ...
+# Subtest: re-reading unchanged data never mints a new signal or extends validity
+ok 67 - re-reading unchanged data never mints a new signal or extends validity
+  ---
+  duration_ms: 7.410281
+  type: 'test'
+  ...
+# Subtest: signal expiry is anchored to original data, idempotent and cannot be renewed by refresh
+ok 68 - signal expiry is anchored to original data, idempotent and cannot be renewed by refresh
+  ---
+  duration_ms: 4.68897
+  type: 'test'
+  ...
+# Subtest: a confirmed repair and an existing stop risk remain simultaneously visible
+ok 69 - a confirmed repair and an existing stop risk remain simultaneously visible
+  ---
+  duration_ms: 1.827465
+  type: 'test'
+  ...
+# Subtest: same stock overlapping patterns remain one signal with conflict evidence
+ok 70 - same stock overlapping patterns remain one signal with conflict evidence
+  ---
+  duration_ms: 2.796598
+  type: 'test'
+  ...
+# Subtest: extreme acceleration and consecutive limits are isolated from ordinary confirmations
+ok 71 - extreme acceleration and consecutive limits are isolated from ordinary confirmations
+  ---
+  duration_ms: 3.092427
+  type: 'test'
+  ...
+# Subtest: adjusted levels explicitly require a price-basis check before plan use
+ok 72 - adjusted levels explicitly require a price-basis check before plan use
+  ---
+  duration_ms: 1.769353
+  type: 'test'
+  ...
+# Subtest: suspension or zero-volume cannot manufacture a repair
+ok 73 - suspension or zero-volume cannot manufacture a repair
+  ---
+  duration_ms: 3.811162
+  type: 'test'
+  ...
+# Subtest: sector relative strength requires matching date and available exact-horizon comparisons
+ok 74 - sector relative strength requires matching date and available exact-horizon comparisons
+  ---
+  duration_ms: 4.68035
+  type: 'test'
+  ...
+# Subtest: failed evidence withdraws a prior candidate without deleting its original record
+ok 75 - failed evidence withdraws a prior candidate without deleting its original record
+  ---
+  duration_ms: 8.141241
+  type: 'test'
+  ...
+# Subtest: altering immutable content, permissions, clocks or identity is rejected
+ok 76 - altering immutable content, permissions, clocks or identity is rejected
+  ---
+  duration_ms: 5.127349
+  type: 'test'
+  ...
+# Subtest: older observation cannot replace a newer recorded signal
+ok 77 - older observation cannot replace a newer recorded signal
+  ---
+  duration_ms: 6.28511
+  type: 'test'
+  ...
+# Subtest: duplicate or invalid dates and an explicit calendar gap cannot pass
+ok 78 - duplicate or invalid dates and an explicit calendar gap cannot pass
+  ---
+  duration_ms: 3.731728
+  type: 'test'
+  ...
+# Subtest: same-day revised close cannot move the prior frozen invalidation level lower
+ok 79 - same-day revised close cannot move the prior frozen invalidation level lower
+  ---
+  duration_ms: 3.529253
+  type: 'test'
+  ...
+# Subtest: same completed evidence evaluated with its previous signal remains idempotent
+ok 80 - same completed evidence evaluated with its previous signal remains idempotent
+  ---
+  duration_ms: 3.929836
+  type: 'test'
+  ...
+# Subtest: new evidence within the same candidate stage records history without a repeated stage alert
+ok 81 - new evidence within the same candidate stage records history without a repeated stage alert
+  ---
+  duration_ms: 5.823582
+  type: 'test'
+  ...
+# Subtest: persistent weakening records a new observation without repeatedly declaring a new failure
+ok 82 - persistent weakening records a new observation without repeatedly declaring a new failure
+  ---
+  duration_ms: 5.155486
+  type: 'test'
+  ...
+# Subtest: all six hypothesis routes have realizable setups and confirmation rather than unreachable labels
+ok 83 - all six hypothesis routes have realizable setups and confirmation rather than unreachable labels
+  ---
+  duration_ms: 5.13611
+  type: 'test'
+  ...
+# Subtest: missing live observation withdraws a tracked decision, repeated absence deduplicates, and recovery preserves history
+ok 84 - missing live observation withdraws a tracked decision, repeated absence deduplicates, and recovery preserves history
+  ---
+  duration_ms: 7.927399
+  type: 'test'
+  ...
+# Subtest: availability reasons are bounded and cannot be silently interpreted as portfolio risk facts
+ok 85 - availability reasons are bounded and cannot be silently interpreted as portfolio risk facts
+  ---
+  duration_ms: 1.759217
+  type: 'test'
+  ...
+# Subtest: reported volume process enters the real repair decision and indicators remain one evidence family
+ok 86 - reported volume process enters the real repair decision and indicators remain one evidence family
+  ---
+  duration_ms: 9.446739
+  type: 'test'
+  ...
+# Subtest: estimated turnover cannot pass actual liquidity eligibility even with a favorable shape
+ok 87 - estimated turnover cannot pass actual liquidity eligibility even with a favorable shape
+  ---
+  duration_ms: 4.79819
+  type: 'test'
+  ...
+# Subtest: fixed historical volume bins are inherited, not re-fit after an unfavorable new observation
+ok 88 - fixed historical volume bins are inherited, not re-fit after an unfavorable new observation
+  ---
+  duration_ms: 6.487542
+  type: 'test'
+  ...
+# Subtest: nearby upper historical volume concentration blocks plan review without pretending to identify distribution
+ok 89 - nearby upper historical volume concentration blocks plan review without pretending to identify distribution
+  ---
+  duration_ms: 5.794921
+  type: 'test'
+  ...
+# Subtest: stale, absent, or adjusted-incompatible reference prices do not manufacture upper-volume resistance
+ok 90 - stale, absent, or adjusted-incompatible reference prices do not manufacture upper-volume resistance
+  ---
+  duration_ms: 7.399426
+  type: 'test'
+  ...
+# Subtest: positive profile and volume re-fetches keep signal identity and compact history stable
+ok 91 - positive profile and volume re-fetches keep signal identity and compact history stable
+  ---
+  duration_ms: 6.037796
+  type: 'test'
+  ...
+# Subtest: original journal restores immutable signal transitions and all scanned negative samples
+ok 92 - original journal restores immutable signal transitions and all scanned negative samples
+  ---
+  duration_ms: 38.72672
+  type: 'test'
+  ...
+# Subtest: exact replay is idempotent, rereceiving unchanged daily bars cannot renew a signal
+ok 93 - exact replay is idempotent, rereceiving unchanged daily bars cannot renew a signal
+  ---
+  duration_ms: 34.251155
+  type: 'test'
+  ...
+# Subtest: capture failure, lost primary role and corrupt archives cannot publish a new accepted state
+ok 94 - capture failure, lost primary role and corrupt archives cannot publish a new accepted state
+  ---
+  duration_ms: 18.193365
+  type: 'test'
+  ...
+# Subtest: source time and completed bars remain separate, and estimated turnover is never certified
+ok 95 - source time and completed bars remain separate, and estimated turnover is never certified
+  ---
+  duration_ms: 9.485071
+  type: 'test'
+  ...
+# Subtest: real nextplan produces a research draft with original thresholds, never a released opportunity
+ok 96 - real nextplan produces a research draft with original thresholds, never a released opportunity
+  ---
+  duration_ms: 6.91464
+  type: 'test'
+  ...
+# Subtest: repair candidate waits, adjusted levels and chasing prices fail closed without weakening stops
+ok 97 - repair candidate waits, adjusted levels and chasing prices fail closed without weakening stops
+  ---
+  duration_ms: 8.779131
+  type: 'test'
+  ...
+# Subtest: failure and expiry update the linked plan while preserving its original levels and thesis
+ok 98 - failure and expiry update the linked plan while preserving its original levels and thesis
+  ---
+  duration_ms: 29.588813
+  type: 'test'
+  ...
+# Subtest: duplicate identities and conflicting same-stock opinions cannot silently pick the favourable version
+ok 99 - duplicate identities and conflicting same-stock opinions cannot silently pick the favourable version
+  ---
+  duration_ms: 8.878484
+  type: 'test'
+  ...
+# Subtest: notification producer rechecks subscription, source replacement, expiry and original authority
+ok 100 - notification producer rechecks subscription, source replacement, expiry and original authority
+  ---
+  duration_ms: 5.33614
+  type: 'test'
+  ...
+# Subtest: stored signal expiry creates one journal event and restart keeps the failure history
+ok 101 - stored signal expiry creates one journal event and restart keeps the failure history
+  ---
+  duration_ms: 29.891716
+  type: 'test'
+  ...
+# Subtest: production wash scan supplies enough history for its original relay consumer
+ok 102 - production wash scan supplies enough history for its original relay consumer
+  ---
+  duration_ms: 36.924148
+  type: 'test'
+  ...
+# Subtest: production wash scan continues tracking a prior repair candidate on a positive confirmation day
+ok 103 - production wash scan continues tracking a prior repair candidate on a positive confirmation day
+  ---
+  duration_ms: 7.551045
+  type: 'test'
+  ...
+# Subtest: production wash scan continues tracking a broken candidate with adverse news and outflow
+ok 104 - production wash scan continues tracking a broken candidate with adverse news and outflow
+  ---
+  duration_ms: 6.418876
+  type: 'test'
+  ...
+# Subtest: production plan source passes repair signals and unchanged legacy candidates to the shared adapter
+ok 105 - production plan source passes repair signals and unchanged legacy candidates to the shared adapter
+  ---
+  duration_ms: 3.573299
+  type: 'test'
+  ...
+# Subtest: untracked low liquidity, small capitalization and ST still fail the original wash admission gates
+ok 106 - untracked low liquidity, small capitalization and ST still fail the original wash admission gates
+  ---
+  duration_ms: 8.770545
+  type: 'test'
+  ...
+# Subtest: original next-plan junk-name and capitalization gates remain effective
+ok 107 - original next-plan junk-name and capitalization gates remain effective
+  ---
+  duration_ms: 2.908686
+  type: 'test'
+  ...
+# Subtest: original replica scan does not dispatch and row quote time remains the source time
+ok 108 - original replica scan does not dispatch and row quote time remains the source time
+  ---
+  duration_ms: 6.729966
+  type: 'test'
+  ...
+# Subtest: real klineRows upgrades a fresh 30-row memory cache when repair asks for 80
+ok 109 - real klineRows upgrades a fresh 30-row memory cache when repair asks for 80
+  ---
+  duration_ms: 2.819436
+  type: 'test'
+  ...
+# Subtest: real klineRows upgrades a 30-row disk cache instead of calling it sufficient
+ok 110 - real klineRows upgrades a 30-row disk cache instead of calling it sufficient
+  ---
+  duration_ms: 1.788271
+  type: 'test'
+  ...
+# Subtest: real klineRows does not let an earlier 30-row source failure suppress the first 80-row request
+ok 111 - real klineRows does not let an earlier 30-row source failure suppress the first 80-row request
+  ---
+  duration_ms: 1.631851
+  type: 'test'
+  ...
+# Subtest: real klineRows default caller retains its existing 30-row memory behavior
+ok 112 - real klineRows default caller retains its existing 30-row memory behavior
+  ---
+  duration_ms: 1.226539
+  type: 'test'
+  ...
+# Subtest: production coverage is explicitly partial even when every captured comparison is present
+ok 113 - production coverage is explicitly partial even when every captured comparison is present
+  ---
+  duration_ms: 14.037533
+  type: 'test'
+  ...
+# Subtest: condition snapshots are bounded without changing a candidate when evidence is too large
+ok 114 - condition snapshots are bounded without changing a candidate when evidence is too large
+  ---
+  duration_ms: 7.824991
+  type: 'test'
+  ...
+# Subtest: actual yier and lianban scanners retain original selection and freeze their ranking gates
+ok 115 - actual yier and lianban scanners retain original selection and freeze their ranking gates
+  ---
+  duration_ms: 15.849571
+  type: 'test'
+  ...
+# Subtest: actual auction inference preserves the original curve and freezes multipliers and phase inputs
+ok 116 - actual auction inference preserves the original curve and freezes multipliers and phase inputs
+  ---
+  duration_ms: 7.015731
+  type: 'test'
+  ...
+# Subtest: actual similar scanner freezes the effective dynamic similarity gate without changing membership
+ok 117 - actual similar scanner freezes the effective dynamic similarity gate without changing membership
+  ---
+  duration_ms: 5.20988
+  type: 'test'
+  ...
+# Subtest: actual pre and buzhang scanners preserve membership while recording original range and exception gates
+ok 118 - actual pre and buzhang scanners preserve membership while recording original range and exception gates
+  ---
+  duration_ms: 31.042583
+  type: 'test'
+  ...
+# Subtest: actual seal broadcaster keeps selected records and snapshots the pre-mutation dedup marker
+ok 119 - actual seal broadcaster keeps selected records and snapshots the pre-mutation dedup marker
+  ---
+  duration_ms: 7.753303
+  type: 'test'
+  ...
+# Subtest: actual bigmoney scanner freezes unrounded funds and the dynamic strict threshold
+ok 120 - actual bigmoney scanner freezes unrounded funds and the dynamic strict threshold
+  ---
+  duration_ms: 5.779688
+  type: 'test'
+  ...
+# Subtest: actual resonance scanner preserves sector-only candidates and records its genuine disjunction
+ok 121 - actual resonance scanner preserves sector-only candidates and records its genuine disjunction
+  ---
+  duration_ms: 8.137496
+  type: 'test'
+  ...
+# Subtest: actual pool selection retains the legacy missing-funds branch and freezes the effective 58/65/70 floors
+ok 122 - actual pool selection retains the legacy missing-funds branch and freezes the effective 58/65/70 floors
+  ---
+  duration_ms: 8.715306
+  type: 'test'
+  ...
+# Subtest: actual sector scanner records its surge branch without pretending the unused strength branch was required
+ok 123 - actual sector scanner records its surge branch without pretending the unused strength branch was required
+  ---
+  duration_ms: 13.951762
+  type: 'test'
+  ...
+# Subtest: actual A/B bigmoney selection freezes the same raw hot-factor and cutoff gates for both groups
+ok 124 - actual A/B bigmoney selection freezes the same raw hot-factor and cutoff gates for both groups
+  ---
+  duration_ms: 6.498595
+  type: 'test'
+  ...
+# Subtest: actual trend consumer preserves the external rule result and does not claim its hidden thresholds
+ok 125 - actual trend consumer preserves the external rule result and does not claim its hidden thresholds
+  ---
+  duration_ms: 4.796801
+  type: 'test'
+  ...
+# Subtest: legacy very short history stays null; 12 to 19 rows cannot claim a 20-session average
+ok 126 - legacy very short history stays null; 12 to 19 rows cannot claim a 20-session average
+  ---
+  duration_ms: 1.477794
+  type: 'test'
+  ...
+# Subtest: twenty complete rows provide the original 5 over 20 comparison without padding
+ok 127 - twenty complete rows provide the original 5 over 20 comparison without padding
+  ---
+  duration_ms: 0.242554
+  type: 'test'
+  ...
+# Subtest: missing, malformed and impossible volumes cannot become observed zero or healthy evidence
+ok 128 - missing, malformed and impossible volumes cannot become observed zero or healthy evidence
+  ---
+  duration_ms: 0.282483
+  type: 'test'
+  ...
+# Subtest: unknown daily direction and zero trading volume never become neutral healthy sessions
+ok 129 - unknown daily direction and zero trading volume never become neutral healthy sessions
+  ---
+  duration_ms: 0.443398
+  type: 'test'
+  ...
+# Subtest: unequal up and down day counts use daily means and retain the separate total-volume ratio
+ok 130 - unequal up and down day counts use daily means and retain the separate total-volume ratio
+  ---
+  duration_ms: 0.441593
+  type: 'test'
+  ...
+# Subtest: equal daily means remain equal when one direction occurred nine times as often
+ok 131 - equal daily means remain equal when one direction occurred nine times as often
+  ---
+  duration_ms: 0.426982
+  type: 'test'
+  ...
+# Subtest: a missing comparison side has no artificial ratio of 99 and cannot certify healthy volume
+ok 132 - a missing comparison side has no artificial ratio of 99 and cannot certify healthy volume
+  ---
+  duration_ms: 0.258952
+  type: 'test'
+  ...
+# Subtest: historical volume peaks below the current reference cannot appear as overhead pressure
+ok 133 - historical volume peaks below the current reference cannot appear as overhead pressure
+  ---
+  duration_ms: 0.906888
+  type: 'test'
+  ...
+# Subtest: the dominant historical peak is overhead when the reference price is below it
+ok 134 - the dominant historical peak is overhead when the reference price is below it
+  ---
+  duration_ms: 0.383964
+  type: 'test'
+  ...
+# Subtest: an explicit comparable reference price changes pressure selection without changing the profile
+ok 135 - an explicit comparable reference price changes pressure selection without changing the profile
+  ---
+  duration_ms: 0.567743
+  type: 'test'
+  ...
+# Subtest: unverified or mismatched price bases cannot label an external quote as current overhead pressure
+ok 136 - unverified or mismatched price bases cannot label an external quote as current overhead pressure
+  ---
+  duration_ms: 1.33577
+  type: 'test'
+  ...
+# Subtest: invalid volume-profile rows invalidate the result rather than disappear from its denominator
+ok 137 - invalid volume-profile rows invalidate the result rather than disappear from its denominator
+  ---
+  duration_ms: 0.596352
+  type: 'test'
+  ...
+# Subtest: zero volume and flat price windows disclose unavailable profile geometry without holding claims
+ok 138 - zero volume and flat price windows disclose unavailable profile geometry without holding claims
+  ---
+  duration_ms: 0.543041
+  type: 'test'
+  ...
+# Subtest: bazi missing down-day volume is not evidence of exhausted selling
+ok 139 - bazi missing down-day volume is not evidence of exhausted selling
+  ---
+  duration_ms: 0.863673
+  type: 'test'
+  ...
+# Subtest: legacy wash-position score stays a hypothesis and cannot authorize an unconfirmed participation
+ok 140 - legacy wash-position score stays a hypothesis and cannot authorize an unconfirmed participation
+  ---
+  duration_ms: 1.8641
+  type: 'test'
+  ...
+# Subtest: malformed or zero volume cannot establish legacy wash-position contraction
+ok 141 - malformed or zero volume cannot establish legacy wash-position contraction
+  ---
+  duration_ms: 0.526935
+  type: 'test'
+  ...
+# Subtest: position hypotheses never soften existing broken-trend or high-acceleration vetoes
+ok 142 - position hypotheses never soften existing broken-trend or high-acceleration vetoes
+  ---
+  duration_ms: 1.180686
+  type: 'test'
+  ...
+# Subtest: frozen formulas, sources and one price-volume family have no probability or account interpretation
+ok 143 - frozen formulas, sources and one price-volume family have no probability or account interpretation
+  ---
+  duration_ms: 5.787595
+  type: 'test'
+  ...
+# Subtest: averages require the whole stated window and never fill unknown volume with zero
+ok 144 - averages require the whole stated window and never fill unknown volume with zero
+  ---
+  duration_ms: 1.201747
+  type: 'test'
+  ...
+# Subtest: volume shares and explicitly declared lots agree; unknown units cannot be guessed
+ok 145 - volume shares and explicitly declared lots agree; unknown units cannot be guessed
+  ---
+  duration_ms: 3.566532
+  type: 'test'
+  ...
+# Subtest: inconsistent source or mixed volume units fail closed
+ok 146 - inconsistent source or mixed volume units fail closed
+  ---
+  duration_ms: 0.79447
+  type: 'test'
+  ...
+# Subtest: signal-day volume is excluded from prior mean and empirical rank is not a probability
+ok 147 - signal-day volume is excluded from prior mean and empirical rank is not a probability
+  ---
+  duration_ms: 1.293648
+  type: 'test'
+  ...
+# Subtest: up-day and down-day totals and per-day averages are separate with zero-count means unknown
+ok 148 - up-day and down-day totals and per-day averages are separate with zero-count means unknown
+  ---
+  duration_ms: 0.769109
+  type: 'test'
+  ...
+# Subtest: VWAP uses actual reported turnover, checks ranges, and never compares raw turnover with qfq
+ok 149 - VWAP uses actual reported turnover, checks ranges, and never compares raw turnover with qfq
+  ---
+  duration_ms: 2.781861
+  type: 'test'
+  ...
+# Subtest: close-times-volume estimates are not actual turnover or VWAP evidence
+ok 150 - close-times-volume estimates are not actual turnover or VWAP evidence
+  ---
+  duration_ms: 0.940169
+  type: 'test'
+  ...
+# Subtest: causal VWAP anchor must be declared by that date with known evidence, not retrospectively selected lows
+ok 151 - causal VWAP anchor must be declared by that date with known evidence, not retrospectively selected lows
+  ---
+  duration_ms: 2.094028
+  type: 'test'
+  ...
+# Subtest: OBV reuses existing signed-volume diagnostic and CMF remains a location-weighted proxy
+ok 152 - OBV reuses existing signed-volume diagnostic and CMF remains a location-weighted proxy
+  ---
+  duration_ms: 1.043838
+  type: 'test'
+  ...
+# Subtest: zero-range CMF contribution is formula-defined, while zero-volume windows are unknown
+ok 153 - zero-range CMF contribution is formula-defined, while zero-volume windows are unknown
+  ---
+  duration_ms: 1.796573
+  type: 'test'
+  ...
+# Subtest: turnover requires historical free float known before the relevant date and keeps repeated-turnover meaning
+ok 154 - turnover requires historical free float known before the relevant date and keeps repeated-turnover meaning
+  ---
+  duration_ms: 1.62497
+  type: 'test'
+  ...
+# Subtest: conflicting free float denominators are not chosen to create favorable turnover
+ok 155 - conflicting free float denominators are not chosen to create favorable turnover
+  ---
+  duration_ms: 7.195119
+  type: 'test'
+  ...
+# Subtest: same-time cumulative and segment ratios use five actual matched checkpoints
+ok 156 - same-time cumulative and segment ratios use five actual matched checkpoints
+  ---
+  duration_ms: 1.498412
+  type: 'test'
+  ...
+# Subtest: missing same-time minute history stays unknown; daily volume is never linearly extrapolated
+ok 157 - missing same-time minute history stays unknown; daily volume is never linearly extrapolated
+  ---
+  duration_ms: 1.625472
+  type: 'test'
+  ...
+# Subtest: auction, lunch, incomplete buckets and halt/locked-limit interference cannot be compared as ordinary minutes
+ok 158 - auction, lunch, incomplete buckets and halt/locked-limit interference cannot be compared as ordinary minutes
+  ---
+  duration_ms: 10.05489
+  type: 'test'
+  ...
+# Subtest: the afternoon segment cannot silently cross lunch and needs a calendar-bound open date
+ok 159 - the afternoon segment cannot silently cross lunch and needs a calendar-bound open date
+  ---
+  duration_ms: 3.067338
+  type: 'test'
+  ...
+# Subtest: historical same-time duplicates and wrong source are not cherry-picked
+ok 160 - historical same-time duplicates and wrong source are not cherry-picked
+  ---
+  duration_ms: 4.741661
+  type: 'test'
+  ...
+# Subtest: stale or future intraday observations do not qualify as current volume evidence
+ok 161 - stale or future intraday observations do not qualify as current volume evidence
+  ---
+  duration_ms: 4.225743
+  type: 'test'
+  ...
+# Subtest: later prices and late-received bars cannot alter a prior volume diagnosis
+ok 162 - later prices and late-received bars cannot alter a prior volume diagnosis
+  ---
+  duration_ms: 3.158768
+  type: 'test'
+  ...
+# Subtest: known suspension and one-price locked-limit days remain noncomparable despite numeric data
+ok 163 - known suspension and one-price locked-limit days remain noncomparable despite numeric data
+  ---
+  duration_ms: 0.650752
+  type: 'test'
+  ...
+# Subtest: breakout followed by failure carries the original observed boundary without looking for a later low
+ok 164 - breakout followed by failure carries the original observed boundary without looking for a later low
+  ---
+  duration_ms: 0.709836
+  type: 'test'
+  ...
+# Subtest: breakout-retest with held boundary is an observation and does not itself authorize execution
+ok 165 - breakout-retest with held boundary is an observation and does not itself authorize execution
+  ---
+  duration_ms: 0.671425
+  type: 'test'
+  ...
+# Subtest: compact output carries no bars or unbounded tapes and cannot count each indicator as independent evidence
+ok 166 - compact output carries no bars or unbounded tapes and cannot count each indicator as independent evidence
+  ---
+  duration_ms: 0.891257
+  type: 'test'
+  ...
+# Subtest: input is never mutated and malformed clocks, dates, volume aliases and over-budget history are rejected
+ok 167 - input is never mutated and malformed clocks, dates, volume aliases and over-budget history are rejected
+  ---
+  duration_ms: 1.789238
+  type: 'test'
+  ...
+# Subtest: A reports historical traded volume; B stays a named assumption with unknown initial holdings
+ok 168 - A reports historical traded volume; B stays a named assumption with unknown initial holdings
+  ---
+  duration_ms: 4.025429
+  type: 'test'
+  ...
+# Subtest: bins and input window are fixed and never silently expanded to accommodate prices
+ok 169 - bins and input window are fixed and never silently expanded to accommodate prices
+  ---
+  duration_ms: 1.300138
+  type: 'test'
+  ...
+# Subtest: different daily approximations are explicit and preserve total allocated volume
+ok 170 - different daily approximations are explicit and preserve total allocated volume
+  ---
+  duration_ms: 0.987144
+  type: 'test'
+  ...
+# Subtest: price-level mode needs source-bound original observations and reconciled totals
+ok 171 - price-level mode needs source-bound original observations and reconciled totals
+  ---
+  duration_ms: 0.697548
+  type: 'test'
+  ...
+# Subtest: stale, future and unknown reference prices never produce current above/below cost claims
+ok 172 - stale, future and unknown reference prices never produce current above/below cost claims
+  ---
+  duration_ms: 2.137589
+  type: 'test'
+  ...
+# Subtest: bins crossing the reference price are kept separate rather than claiming exact support or resistance
+ok 173 - bins crossing the reference price are kept separate rather than claiming exact support or resistance
+  ---
+  duration_ms: 0.32472
+  type: 'test'
+  ...
+# Subtest: unknown units, mixed prices, unavailable bars and missing sessions degrade the profile
+ok 174 - unknown units, mixed prices, unavailable bars and missing sessions degrade the profile
+  ---
+  duration_ms: 0.654806
+  type: 'test'
+  ...
+# Subtest: a future day outside the frozen window cannot affect the earlier distribution
+ok 175 - a future day outside the frozen window cannot affect the earlier distribution
+  ---
+  duration_ms: 0.734541
+  type: 'test'
+  ...
+# Subtest: missing or unverified historical free float suppresses only B, leaving A visible
+ok 176 - missing or unverified historical free float suppresses only B, leaving A visible
+  ---
+  duration_ms: 1.080271
+  type: 'test'
+  ...
+# Subtest: free-float changes, unknown corporate actions and contradictory turnover never create a true cost
+ok 177 - free-float changes, unknown corporate actions and contradictory turnover never create a true cost
+  ---
+  duration_ms: 1.681316
+  type: 'test'
+  ...
+# Subtest: a future capital-history revision does not alter an earlier holding model
+ok 178 - a future capital-history revision does not alter an earlier holding model
+  ---
+  duration_ms: 0.576418
+  type: 'test'
+  ...
+# Subtest: adjusted prices need a frozen adjustment reference and never become actual account cost
+ok 179 - adjusted prices need a frozen adjustment reference and never become actual account cost
+  ---
+  duration_ms: 0.411197
+  type: 'test'
+  ...
+# Subtest: comparisons reject changed bins, unequal windows and mixed price basis
+ok 180 - comparisons reject changed bins, unequal windows and mixed price basis
+  ---
+  duration_ms: 1.440376
+  type: 'test'
+  ...
+# Subtest: peak and concentration summaries remain one price-volume evidence family
+ok 181 - peak and concentration summaries remain one price-volume evidence family
+  ---
+  duration_ms: 0.838525
+  type: 'test'
+  ...
+1..181
+# tests 181
+# suites 0
+# pass 181
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1088.991902

@@ -87,7 +87,14 @@ function openUserConfigStore(file, legacyFile) {
       throw unavailable();
     }
   }
-  return {initial:saved ? structuredClone(saved) : {}, verify, writable, persist};
+  // Read only the selected original durable field, never the mutable merged
+  // runtime configuration. This is a server-only read, not a public view.
+  function readVerifiedField(key) {
+    if(typeof key!=='string'||!key||['__proto__','constructor','prototype'].includes(key))throw unavailable();
+    const revision=verify();
+    return {revision,value:saved&&Object.hasOwn(saved,key)?structuredClone(saved[key]):undefined};
+  }
+  return {initial:saved ? structuredClone(saved) : {}, verify, writable, persist, readVerifiedField};
 }
 
 module.exports = {openUserConfigStore, configError, favoriteWorkspaces};

@@ -302,7 +302,10 @@ test('the actual scheduled summary adapter excludes stock scope with its deliber
       investmentAssistantSession:()=>session,buildAssistantScheduledReport,
       investmentAssistantSnapshot:()=>({input,holdings:[],watchlist:[],newsEvidenceRows:[],
         authorization:{authorized:true,allowHoldings:true,allowWatchlist:true}}),
-      reviewInvestmentAssistantEvent:()=>null,readAssistantDispatchLog:()=>[],appendInvestmentAssistantLog:()=>false});
+      reviewInvestmentAssistantEvent:()=>null,readAssistantDispatchLog:()=>[],appendInvestmentAssistantLog:()=>false,
+      // This fixture only extracts report construction; it must not prepare
+      // or write a real production delivery archive.
+      prepareInvestmentAssistantRuleHistory:()=>assert.fail('building a report must not prepare delivery history')});
     vm.runInContext(source.slice(start,end),context);
     const adapter=context.investmentAssistantRuntime(),built=adapter.buildReport(plan,now);
     assert.equal(built.ready,true,'unrelated verified news must survive the stock-only exclusion');

@@ -1,6 +1,6 @@
 'use strict';
 
-const {normalizeAssistantDispatchPolicy}=require('./investment-assistant-runtime');
+const {normalizeAssistantDispatchPolicy,takeAssistantReservationContinuation}=require('./investment-assistant-runtime');
 const {MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
 const stamp=value=>Number.isSafeInteger(value)&&value>0&&value<=MAX_MARKET_INSTANT;
 const object=value=>value&&typeof value==='object'&&!Array.isArray(value);
@@ -30,8 +30,14 @@ function createAssistantSendAuthority({review,now=Date.now}={}){
       const reviewedAt=now();
       if(!stamp(reviewedAt)||reviewedAt<grant.lastAt||reviewedAt>=grant.expiresAt)return false;
       grant.lastAt=reviewedAt;
-      const value=review(grant.event,{text,now:reviewedAt,eventId:grant.eventId,report:grant.report});
-      if(!synchronous(value))return false;
+      let continuationVerified=false;
+      const value=review(grant.event,{text,now:reviewedAt,eventId:grant.eventId,report:grant.report,
+        ...(grant.continuation?{verifyReservationContinuation:proof=>{
+          const accepted=grant.continuation(proof);
+          if(accepted===true)continuationVerified=true;
+          return accepted;
+        }}:{})});
+      if(!synchronous(value)||grant.continuation&&!continuationVerified)return false;
       const completedAt=now();
       if(!stamp(completedAt)||completedAt<grant.lastAt||completedAt>=grant.expiresAt)return false;
       grant.lastAt=completedAt;
@@ -53,9 +59,11 @@ function createAssistantSendAuthority({review,now=Date.now}={}){
       if(policy?.decision!=='allow'||policy.privacy!=='private'||policy.category==='C'||
         !policy.sourcePolicy||policy.sourcePolicy.purpose==='account_otp'||
         options.expiresAt>policy.expiresAt||options.expiresAt>options.assistantReport.expiresAt)return null;
+      const continuation=takeAssistantReservationContinuation(options.beforeSend);
+      if(continuation===false)return null;
       const grant={text,eventId:options.assistantEventId,event:freeze(structuredClone(options.assistantEvent)),
         report:freeze(structuredClone(options.assistantReport)),expiresAt:options.expiresAt,
-        policy,policyJson:JSON.stringify(policy),priority:policy.priority,beforeSend:options.beforeSend,lastAt:at,
+        policy,policyJson:JSON.stringify(policy),priority:policy.priority,beforeSend:options.beforeSend,continuation,lastAt:at,
         exempt:policy.priority==='P0'&&policy.sourcePolicy.priority==='P0'&&
           policy.sourcePolicy.urgent===true&&policy.sourcePolicy.bypassOrdinaryQuota===true};
       if(!current(grant,text))return null;

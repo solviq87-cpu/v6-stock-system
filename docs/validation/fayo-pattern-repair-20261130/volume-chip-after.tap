@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: legacy very short history stays null; 12 to 19 rows cannot claim a 20-session average
+ok 1 - legacy very short history stays null; 12 to 19 rows cannot claim a 20-session average
+  ---
+  duration_ms: 3.79173
+  type: 'test'
+  ...
+# Subtest: twenty complete rows provide the original 5 over 20 comparison without padding
+ok 2 - twenty complete rows provide the original 5 over 20 comparison without padding
+  ---
+  duration_ms: 0.385959
+  type: 'test'
+  ...
+# Subtest: missing, malformed and impossible volumes cannot become observed zero or healthy evidence
+ok 3 - missing, malformed and impossible volumes cannot become observed zero or healthy evidence
+  ---
+  duration_ms: 0.700701
+  type: 'test'
+  ...
+# Subtest: unknown daily direction and zero trading volume never become neutral healthy sessions
+ok 4 - unknown daily direction and zero trading volume never become neutral healthy sessions
+  ---
+  duration_ms: 0.636336
+  type: 'test'
+  ...
+# Subtest: unequal up and down day counts use daily means and retain the separate total-volume ratio
+ok 5 - unequal up and down day counts use daily means and retain the separate total-volume ratio
+  ---
+  duration_ms: 0.60356
+  type: 'test'
+  ...
+# Subtest: equal daily means remain equal when one direction occurred nine times as often
+ok 6 - equal daily means remain equal when one direction occurred nine times as often
+  ---
+  duration_ms: 0.64297
+  type: 'test'
+  ...
+# Subtest: a missing comparison side has no artificial ratio of 99 and cannot certify healthy volume
+ok 7 - a missing comparison side has no artificial ratio of 99 and cannot certify healthy volume
+  ---
+  duration_ms: 0.560004
+  type: 'test'
+  ...
+# Subtest: historical volume peaks below the current reference cannot appear as overhead pressure
+ok 8 - historical volume peaks below the current reference cannot appear as overhead pressure
+  ---
+  duration_ms: 1.272399
+  type: 'test'
+  ...
+# Subtest: the dominant historical peak is overhead when the reference price is below it
+ok 9 - the dominant historical peak is overhead when the reference price is below it
+  ---
+  duration_ms: 0.960247
+  type: 'test'
+  ...
+# Subtest: an explicit comparable reference price changes pressure selection without changing the profile
+ok 10 - an explicit comparable reference price changes pressure selection without changing the profile
+  ---
+  duration_ms: 0.772723
+  type: 'test'
+  ...
+# Subtest: unverified or mismatched price bases cannot label an external quote as current overhead pressure
+ok 11 - unverified or mismatched price bases cannot label an external quote as current overhead pressure
+  ---
+  duration_ms: 0.975113
+  type: 'test'
+  ...
+# Subtest: invalid volume-profile rows invalidate the result rather than disappear from its denominator
+ok 12 - invalid volume-profile rows invalidate the result rather than disappear from its denominator
+  ---
+  duration_ms: 0.554507
+  type: 'test'
+  ...
+# Subtest: zero volume and flat price windows disclose unavailable profile geometry without holding claims
+ok 13 - zero volume and flat price windows disclose unavailable profile geometry without holding claims
+  ---
+  duration_ms: 0.612662
+  type: 'test'
+  ...
+# Subtest: bazi missing down-day volume is not evidence of exhausted selling
+ok 14 - bazi missing down-day volume is not evidence of exhausted selling
+  ---
+  duration_ms: 1.669924
+  type: 'test'
+  ...
+# Subtest: legacy wash-position score stays a hypothesis and cannot authorize an unconfirmed participation
+ok 15 - legacy wash-position score stays a hypothesis and cannot authorize an unconfirmed participation
+  ---
+  duration_ms: 4.678358
+  type: 'test'
+  ...
+# Subtest: malformed or zero volume cannot establish legacy wash-position contraction
+ok 16 - malformed or zero volume cannot establish legacy wash-position contraction
+  ---
+  duration_ms: 1.227517
+  type: 'test'
+  ...
+# Subtest: position hypotheses never soften existing broken-trend or high-acceleration vetoes
+ok 17 - position hypotheses never soften existing broken-trend or high-acceleration vetoes
+  ---
+  duration_ms: 2.984277
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 209.378294

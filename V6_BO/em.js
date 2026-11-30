@@ -1205,7 +1205,8 @@ async function fetchKlineEM(code, days = 95) {
     };
   });
   if(!require('./src/core/kline-source-continuity').dailyProviderRowsValid(rows,Date.now()))return null;
-  return { name: j.data.name, rows,src:'em',adjust:'qfq',frequency:'1d',receivedAt:Date.now() };
+  return { name: j.data.name, rows,src:'em',adjust:'qfq',frequency:'1d',receivedAt:Date.now(),
+    volumeUnit:'lots',sharesPerLot:100,amountUnit:'CNY',amountMethod:'reported' };
 }
 
 // 集合竞价分时（东财 trends2 iscr=1）：取 09:15–09:25 每分钟的价/量，
@@ -1596,7 +1597,8 @@ async function fetchKlineTx(code, days = 95) {
     rows[i].amount = rows[i].volume * rows[i].close * 100;
   }
   if(!require('./src/core/kline-source-continuity').dailyProviderRowsValid(rows,Date.now()))return null;
-  return { name: '', rows, src: 'tx', adjust: adjusted?'qfq':'unadjusted',frequency:'1d',receivedAt:Date.now() };
+  return { name: '', rows, src: 'tx', adjust: adjusted?'qfq':'unadjusted',frequency:'1d',receivedAt:Date.now(),
+    volumeUnit:'lots',sharesPerLot:100,amountUnit:'CNY',amountMethod:'close-times-volume-estimate' };
 }
 
 // ---------------- 同花顺日K（数据源第二梯队，腾讯之外再兜一层）----------------
@@ -1644,7 +1646,8 @@ async function fetchKlineThs(code, days = 95) {
     }
     if(!require('./src/core/kline-source-continuity').dailyProviderRowsValid(arr,Date.now()))return null;
     _thsKFail = 0;
-    return { name: o.name || '', rows: arr, src: 'ths', adjust: 'qfq',frequency:'1d',receivedAt:Date.now() };
+    return { name: o.name || '', rows: arr, src: 'ths', adjust: 'qfq',frequency:'1d',receivedAt:Date.now(),
+      volumeUnit:'lots',sharesPerLot:100,amountUnit:'CNY',amountMethod:'reported' };
   } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;
     if (++_thsKFail >= THS_K_FAIL_MAX) {
       _thsKDownUntil = Date.now() + THS_K_DOWN_MS;

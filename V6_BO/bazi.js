@@ -9,6 +9,8 @@
 //      启动位=刚突破+放量；洗盘位=涨一波后震荡调整、散户被洗出，是二次上车机会；
 //      高位加速=连续大涨、情绪一致，大概率接最后一棒。
 //   ④ 看承接：下跌缩量（抛压衰竭）、回调不破关键支撑、分时被砸能快速拉回。
+// 2026-11-30：以上为历史需求原文；下方实现只描述可观测形态假设，
+// 不由缩量推断交易者身份或洗盘结束，原「洗盘位」兼容字段只进入观察。
 //
 // ⛔ 设计铁律（与「不喂假数据」一致）：
 //   1) **不另起炉灶算一套指标**。四维度全部复用 analysis.js 已有结论
@@ -21,6 +23,14 @@ const A = require('./analysis.js');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const N = (r, ns) => { for (const n of ns) { const v = r && r[n]; if (v != null && isFinite(+v)) return +v; } return 0; };
 const observedNumber = value => typeof value === 'number' && Number.isFinite(value) ? value : null;
+const observedAlias = (row, names) => {
+  for (const name of names) if (row && Object.prototype.hasOwnProperty.call(row, name)) return observedNumber(row[name]);
+  return null;
+};
+const completeVolumeWindow = rows => rows.length >= 20 && rows.slice(-20).every(row => {
+  const volume = observedAlias(row, ['volume', 'vol', 'v']);
+  return volume !== null && volume > 0;
+});
 
 // ---------- 维度一：趋势（均线多头 + 稳步抬升 + 回踩不破 + 板块节奏）----------
 function dimTrend(ctx) {
@@ -99,7 +109,7 @@ function dimFund(ctx) {
   else if (observedNumber(thsNetAmt) !== null) { inflow = thsNetAmt; src = '同花顺主动净买'; }
   if (inflow != null) {
     const wan = +(inflow / 1e4).toFixed(0);
-    if (inflow > 0) { s += 16; why.push(`${src} +${wan}万（主力在进）`); }
+    if (inflow > 0) { s += 16; why.push(`${src} +${wan}万（供应商统计口径为正，不能据此确认主力身份）`); }
     else if (inflow < 0) { s -= 18; why.push(`${src} ${wan}万（该口径净流出，注意承接风险）`); }
     else why.push(`${src} 0万（已观测净额为零，不作流入或流出加减分）`);
     // 持续性：逐日都为正才算"持续流入"
@@ -132,7 +142,7 @@ function dimFund(ctx) {
   if (recover >= 1) { s += 8; why.push(`近10日${recover}次回调后拉起（有资金接）`); }
 
   // ④ 异动伴随放量
-  const vp = A.volPricePattern(rows);
+  const vp = completeVolumeWindow(rows) ? A.volPricePattern(rows) : null;
   if (vp) {
     const lastPct = N(rows[rows.length - 1], ['pct']);
     // ⚠️ 涨停（尤其一字/封死）当日成交量天然极小 —— 那是"没人卖"不是"没人关注"，
@@ -188,7 +198,9 @@ function dimPosition(ctx) {
   // ② 启动位：刚突破平台 + 放量 +（上方还有空间 或 刚创新高但尚未加速）
   const hi20prev = Math.max(...rows.slice(-21, -1).map(r => N(r, ['high', 'h']) || 0));
   const breakout = hi20prev > 0 && price > hi20prev * 1.005;
-  const vp = A.volPricePattern(rows);
+  const volumeUsable = completeVolumeWindow(rows);
+  const vp = volumeUsable ? A.volPricePattern(rows) : null;
+  if (!volumeUsable) miss.push('量价形态');
   const roomAbove = dd60 == null || dd60 > 12;
   const freshHighNotAccel = atTop && !accelerating;   // 刚创新高、但还没走出加速形态
   if (breakout && (roomAbove || freshHighNotAccel)) {
@@ -204,7 +216,7 @@ function dimPosition(ctx) {
     else if (vp && vp.vr < 1 && !A.isLimitUp(code, ctx.name, N(rows[rows.length - 1], ['pct']))) { s -= 6; why.push(`突破但量能仅${vp.vr}倍（无量突破，需确认）`); }
   }
 
-  // ③ 洗盘位：涨过一波后震荡调整、缩量、不破关键支撑 → 二次上车
+  // ③ 兼容「洗盘位」标签：涨后窄幅整理的观察假设，不代表整理结束或交易者意图。
   if (stage === '趋势中继' && r20 != null && r20 >= 8 && ma20) {
     const last10 = rows.slice(-10);
     const inRange = Math.max(...last10.map(r => N(r, ['high', 'h']))) / Math.min(...last10.map(r => N(r, ['low', 'l']))) - 1;
@@ -213,7 +225,7 @@ function dimPosition(ctx) {
     const shrink = vp && vp.vr < 1.1;
     if (inRange <= 0.18 && holdMa20 && shrink) {
       stage = '洗盘位'; s += 14;
-      why.push(`近20日涨${r20}%后进入${(inRange * 100).toFixed(0)}%窄幅震荡、缩量且不破20日线 —— 洗盘位（二次上车机会）`);
+      why.push(`近20日涨${r20}%后进入${(inRange * 100).toFixed(0)}%窄幅震荡、量能收缩且近10日低点未低于20日线95% —— 回撤整理观察，修复尚待确认`);
     }
   }
 
@@ -233,7 +245,8 @@ function dimPosition(ctx) {
   else miss.push('乖离');
   if (dd60 == null) miss.push('回撤');
 
-  return { score: clamp(Math.round(s), 0, 100), label: scoreLabel(s), stage, why: why.join('；') || '无可判据', miss, bias, dd60, r5 };
+  return { score: clamp(Math.round(s), 0, 100), label: scoreLabel(s), stage, why: why.join('；') || '无可判据', miss, bias, dd60, r5,
+    hypothesisOnly: stage === '洗盘位', confirmationRequired: stage === '洗盘位' };
 }
 
 // ---------- 维度四：承接（下跌缩量 + 不破支撑 + 被砸能拉回）----------
@@ -243,25 +256,32 @@ function dimSupport(ctx) {
   let s = 50;
   if (!rows || rows.length < 15 || !price) return { score: null, label: '数据不足', why: 'K线不足15日，承接判不出来', insufficient: true };
 
-  // ① 下跌缩量：近10日"跌的那几天"平均量 < "涨的那几天"平均量 → 抛压衰竭
+  // ① 分别比较涨跌日的日均成交量；缺失、零量和异常不能冒充缩量。
   const last10 = rows.slice(-10);
   let downVol = 0, downN = 0, upVol = 0, upN = 0;
-  for (const r of last10) {
-    const v = N(r, ['volume', 'vol', 'v']), p = N(r, ['pct']);
+  const validVolume = last10.every(r => {
+    const v = observedAlias(r, ['volume', 'vol', 'v']), p = observedNumber(r?.pct);
+    return v !== null && v > 0 && p !== null && p >= -100 && p <= 100;
+  });
+  for (const r of validVolume ? last10 : []) {
+    const v = observedAlias(r, ['volume', 'vol', 'v']), p = r.pct;
     if (p < -0.5) { downVol += v; downN++; }
     else if (p > 0.5) { upVol += v; upN++; }
   }
-  if (downN >= 2 && upN >= 2) {
+  const volumeEvidence = {usable: validVolume && downN >= 2 && upN >= 2,
+    window: 10, upDays: upN, downDays: downN,
+    upDayMeanVolume: upN ? upVol / upN : null, downDayMeanVolume: downN ? downVol / downN : null};
+  if (volumeEvidence.usable) {
     const dv = downVol / downN, uv = upVol / upN;
-    if (dv < uv * 0.8) { s += 16; why.push(`跌日均量仅为涨日的${(dv / uv).toFixed(2)}倍 —— 下跌缩量，抛压衰竭`); }
-    else if (dv > uv * 1.2) { s -= 14; why.push(`跌日均量是涨日的${(dv / uv).toFixed(2)}倍 —— 下跌放量，抛压未竭`); }
-    else why.push('涨跌量能相当，抛压中性');
-  } else miss.push('涨跌量能');
+    if (dv < uv * 0.8) { s += 16; why.push(`跌日均量为涨日的${(dv / uv).toFixed(2)}倍（跌${downN}日/涨${upN}日），仅支持量能收缩，仍需排查流动性和市场整体影响`); }
+    else if (dv > uv * 1.2) { s -= 14; why.push(`跌日均量为涨日的${(dv / uv).toFixed(2)}倍（跌${downN}日/涨${upN}日），下跌量能偏高，不能单独认定派发`); }
+    else why.push(`涨跌日日均量相近（跌${downN}日/涨${upN}日），无方向性量能结论`);
+  } else { miss.push('涨跌量能'); why.push('涨跌量能证据不足：需要完整非零成交量、有效涨跌幅及至少各2个涨跌日'); }
 
   // ② 回调不破关键支撑：近10日最低 vs ma20 / ma60
   const low10 = Math.min(...last10.map(r => N(r, ['low', 'l']) || Infinity));
   if (isFinite(low10) && bmc && bmc.ma20 != null) {
-    if (low10 >= bmc.ma20 * 0.98) { s += 12; why.push('近10日最低价守住20日线（下方有资金托底）'); }
+    if (low10 >= bmc.ma20 * 0.98) { s += 12; why.push('近10日最低价未低于20日线98%（结构支撑暂未明显破坏）'); }
     else if (low10 < bmc.ma20 * 0.92) { s -= 10; why.push('近10日最低价跌破20日线超8%（托底不牢）'); }
     else why.push('近10日最低价贴近20日线（勉强守住）');
   } else miss.push('支撑位');
@@ -285,7 +305,7 @@ function dimSupport(ctx) {
   }
   if (shadowDays >= 3) { s += 10; why.push(`近10日${shadowDays}天留长下影（反复被砸都被接住）`); }
 
-  return { score: clamp(Math.round(s), 0, 100), label: scoreLabel(s), why: why.join('；') || '无可判据', miss };
+  return { score: clamp(Math.round(s), 0, 100), label: scoreLabel(s), why: why.join('；') || '无可判据', miss, volumeEvidence };
 }
 
 function scoreLabel(s) {
@@ -331,6 +351,9 @@ function evaluate(ctx) {
   if (fund && fund.score != null && fund.score < 35 && verdict === '可介入') {
     verdict = '观察'; advise = '资金维度偏弱（持续撤离），即使形态好看也先观察，别急着接';
   }
+  if (stage === '洗盘位' && verdict === '可介入') {
+    verdict = '观察'; advise = adviceFor(stage, base);
+  }
 
   const dims = { trend, fund, position, support };
   // ⚠️ 必须把"整个维度判不出来"（insufficient）也算进 miss：
@@ -361,7 +384,7 @@ function evaluate(ctx) {
     total: Math.round(total * 10) / 10,
     dims, stage, verdict, advise, line,
     insufficient: miss.length > 0 ? miss : null,
-    scoreKind: 'research-score', calibrationCertified: false,
+    scoreKind: 'research-score', calibrationCertified: false, hypothesisOnly: stage === '洗盘位',
     evidenceComplete, actionable: !criticalMissing.length && verdict === '可介入',
     coverage: { totalDimensions: 4, knownDimensions, completeDimensions,
       completeRate: completeDimensions / 4, missing: miss, criticalMissing },
@@ -375,7 +398,7 @@ function evaluate(ctx) {
 function adviceFor(stage, ctx) {
   const price = ctx.price;
   if (stage === '启动位') return `启动位：现价${price}附近可轻仓，回踩不破20日线${(ctx.ctx && ctx.ctx.ma20) || '-'}加仓，跌破则走`;
-  if (stage === '洗盘位') return `洗盘位：震荡下沿分批低吸，放量突破震荡上沿再顺势加 —— 二次上车机会`;
+  if (stage === '洗盘位') return `回撤整理观察：缩量和支撑仅为候选证据，等待预设修复确认；确认后仍须由参与计划检查现价、风险空间和不追高条件`;
   if (stage === '底部蓄势') return `底部蓄势：左侧位置，等放量站上20日线再动，别急着抄底`;
   if (stage === '拉升中') return `拉升中：已有涨幅，只做回踩不追高，止损贴5日线`;
   return `趋势中继：沿20日线${(ctx.ctx && ctx.ctx.ma20) || '-'}持有，回踩缩量企稳可加，破线离场`;
