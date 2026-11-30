@@ -6,12 +6,13 @@ export const ASSISTANT_REPORT_LABELS=Object.freeze({premarket:'盘前计划',auc
 const MODE_LABELS=Object.freeze({'holdings-only':'只关注持仓','watchlist-only':'只关注自选股','industries-only':'关注指定行业',
   'important-opportunities':'只接收重要机会','risk-only':'只接收风险提醒','market-summary':'完整市场摘要','ai-research':'AI 研究总结',custom:'自定义组合'});
 const HORIZONS=Object.freeze({unspecified:'暂不指定',intraday:'盘中观察',short:'短线',medium:'中期',long:'长期'});
+const PRIORITIES=Object.freeze({P0:'仅 P0 紧急消息',P1:'P0—P1 重要消息',P2:'P0—P2 重要及常规消息',P3:'P0—P3 全部获准消息'});
 const MODE_NOTES=Object.freeze({'holdings-only':'按后台已授权的真实持仓匹配；未知归属不纳入。',
   'watchlist-only':'按后台保存的自选股匹配；不会扩大到无关股票。','industries-only':'仅匹配所填行业；缺少行业归属的资料不纳入。',
   'important-opportunities':'仅保留通过原证据和独立风险审核的一级机会；没有机会时不强行推荐。',
   'risk-only':'仅保留风险与原判断修正；原持仓巡检仍沿用原配置。','market-summary':'汇总市场、板块及相关新闻。',
   'ai-research':'汇总现有研究和符合订阅范围的资料；训练日志不作为投资结论。',custom:'按下面的类别开关组合，正式规则继续决定是否允许发送。'});
-const PATHS=['enabled','mode','industries','investmentHorizon','includeLowConfidence',
+const PATHS=['enabled','mode','industries','investmentHorizon','includeLowConfidence','minimumPriority',
   ...Object.keys(ASSISTANT_CATEGORY_LABELS).map(key=>'categories.'+key),
   ...Object.keys(ASSISTANT_REPORT_LABELS).flatMap(key=>['schedule.'+key+'.enabled','schedule.'+key+'.time']),
   'schedule.monitor','schedule.nonTradingResearch','schedule.weekendSummary',
@@ -33,7 +34,7 @@ export function assistantPreferencesForUI(value){
     ...Object.keys(ASSISTANT_REPORT_LABELS).map(key=>'schedule.'+key+'.enabled'),
     'schedule.monitor','schedule.nonTradingResearch','schedule.weekendSummary','quietHours.enabled'];
   if(boolPaths.some(path=>typeof get(value,path)!=='boolean')||
-    !Object.hasOwn(MODE_LABELS,value.mode)||!Object.hasOwn(HORIZONS,value.investmentHorizon)||
+    !Object.hasOwn(MODE_LABELS,value.mode)||!Object.hasOwn(HORIZONS,value.investmentHorizon)||!Object.hasOwn(PRIORITIES,value.minimumPriority)||
     !Array.isArray(value.industries)||value.industries.length>100||
     value.industries.some(item=>typeof item!=='string'||!item.trim()||item.length>80||/[\u0000-\u001f\u007f]/.test(item))||
     new Set(value.industries).size!==value.industries.length||
@@ -91,15 +92,28 @@ export function assistantIntegerDraft(value,title){
   return Number(value);
 }
 export function assistantStageLabel(status){
-  return ({generated:'已生成','pending-review':'待审核',approved:'已通过当前审核',queued:'已入队',sending:'正在发送',
+  const labels={generated:'已生成','pending-review':'待审核',approved:'已通过当前审核',queued:'已入队',sending:'正在发送',
     'gateway-accepted':'网关已接受（接收未确认）',failed:'发送失败',unknown:'发送结果未知',
     expired:'已失效',revoked:'已撤销',blocked:'被拦截',deduplicated:'已有消息，未重复生成',
-    unavailable:'资料或审核不可用'})[status]||'状态待核验';
+    unavailable:'资料或审核不可用'};
+  return typeof status==='string'&&Object.hasOwn(labels,status)?labels[status]:'状态待核验';
+}
+export function assistantReasonLabel(reason){
+  const labels={'report-unavailable':'原始资料不足，暂不能生成报告','report-expired':'报告已超过有效时段',
+    'policy-denied':'未通过统一推送审核','policy-unavailable':'统一推送审核暂不可用',
+    'priority-preference-denied':'低于已保存的接收优先级','preference-denied':'不符合已保存的订阅范围',
+    'history-unavailable':'历史记录无法核验，暂停发送','existing-message':'已有同一事件记录，未重复发送',
+    'storage-unavailable':'记录保存未获确认，暂停发送','dispatch-recheck-blocked':'发送前复核未通过',
+    'restart-unconfirmed':'重启前的发送结果未确认，未自动补发','gateway-accepted':'飞书网关已接受，手机接收仍未确认',
+    'gateway-rejected':'网关拒绝本次发送','transport-unknown':'发送结果未知，未自动重复发送',
+    'dispatch-expired-before-send':'出队前已过期，未继续发送','dispatch-clock-unverified':'发送时钟无法核验',
+    'queued':'已写入队列记录','dispatch-persisted':'发送状态已保存','reviewed':'已完成本次审核'};
+  return Object.hasOwn(labels,reason)?labels[reason]:label(reason);
 }
 export function assistantHistoryRows(snapshot){
   const seen=new Set(),result=[];
   for(const row of [...rows(snapshot?.dispatch),...rows(snapshot?.history)]){
-    const key=JSON.stringify([row.eventId,row.sequence,row.status,row.at]);
+    const key=JSON.stringify([row.eventId,row.messageId,row.sequence,row.status,row.at]);
     if(seen.has(key))continue;seen.add(key);
     // Durable records keep these fields under policy. Legacy top-level fields
     // apply only when policy is absent, never to repair a missing/invalid value.
@@ -107,7 +121,8 @@ export function assistantHistoryRows(snapshot){
     const priority=['P0','P1','P2','P3'].includes(policy.priority)?policy.priority:undefined;
     const ruleVersion=typeof policy.ruleVersion==='string'&&policy.ruleVersion.length>0&&
       policy.ruleVersion.length<=180&&!/[^a-zA-Z0-9_.:/-]/.test(policy.ruleVersion)?policy.ruleVersion:undefined;
-    result.push({eventId:typeof row.eventId==='string'?row.eventId:null,reportKey:row.reportKey,
+    result.push({eventId:typeof row.eventId==='string'&&/^[a-f0-9]{64}$/.test(row.eventId)?row.eventId:null,
+      messageId:typeof row.messageId==='string'&&/^[a-f0-9]{64}$/.test(row.messageId)?row.messageId:null,reportKey:row.reportKey,
       sequence:row.sequence,at:row.at,status:row.status,reason:typeof row.reason==='string'?row.reason:null,
       priority,ruleVersion,receiverConfirmed:false});
   }
@@ -120,7 +135,7 @@ export function renderInvestmentAssistant(ctx,ui){
   const host=el('div',{class:'fy-stack fy-assistant','data-investment-assistant':'true'});
   const labels={...ASSISTANT_CATEGORY_LABELS,...ASSISTANT_REPORT_LABELS};
   const describePath=path=>labels[path.split('.')[1]]||({enabled:'助理推送开关',mode:'订阅模式',industries:'关注行业',
-    maxOrdinaryPerDay:'每日上限',cooldownMinutes:'冷却时间',investmentHorizon:'投资周期',includeLowConfidence:'低置信度线索'})[path]||path;
+    maxOrdinaryPerDay:'每日上限',cooldownMinutes:'冷却时间',investmentHorizon:'投资周期',includeLowConfidence:'低置信度线索',minimumPriority:'接收优先级'})[path]||path;
   function readView(data){
     if(data?.ok!==true||data.readOnly!==true||data.canTrade!==false||!Number.isSafeInteger(data.revision))
       throw Error('后台未返回可核验的助理概览，请核对版本后重新读取。');
@@ -163,7 +178,9 @@ export function renderInvestmentAssistant(ctx,ui){
           {required:true,...(key==='auction'?{min:'09:25',max:'09:29'}:key==='premarket'?{max:'09:24'}:key==='close'?{min:'15:00'}:{})}))),
         checked('schedule.monitor','盘中监控推送'),checked('schedule.nonTradingResearch','非交易日研究报告'),
         checked('schedule.weekendSummary','周末研究总结偏好')),
-      group('频率与免打扰',item('maxOrdinaryPerDay','普通消息每日上限','number',{required:true,min:0,max:200,step:1},'0 表示不设普通消息数量上限，平台限流与正式审核仍生效。'),
+      group('频率与免打扰',field('接收优先级',control('minimumPriority',select('minimumPriority',Object.entries(PRIORITIES),current.minimumPriority),'接收优先级'),
+          '当前仅筛选五类助理摘要报告，按正式审核等级缩小接收范围，P0 始终包含。其他提醒继续沿用各自规则；独立风险提醒和验证码保留原安全设置。'),
+        item('maxOrdinaryPerDay','普通消息每日上限','number',{required:true,min:0,max:200,step:1},'0 表示不设普通消息数量上限，平台限流与正式审核仍生效。'),
         item('cooldownMinutes','普通消息冷却（分钟）','number',{required:true,min:0,max:10080,step:1}),
         checked('quietHours.enabled','启用免打扰'),item('quietHours.start','免打扰开始','time',{required:true}),
         item('quietHours.end','免打扰结束','time',{required:true}))
@@ -244,10 +261,10 @@ export function renderInvestmentAssistant(ctx,ui){
       reports.length?el('div',{class:'fy-stack'},reports.map(row=>el('article',{class:'fy-assistant-message'},
         el('div',{class:'fy-item-head'},el('h3',{},ASSISTANT_REPORT_LABELS[row.reportKey]||'当前报告'),
           el('span',{class:'fy-tag'},assistantStageLabel(row.status))),
-        notice([row.reason,Array.isArray(row.policy?.reasonCodes)?row.policy.reasonCodes.filter(code=>typeof code==='string').join('、'):'',
+        notice([assistantReasonLabel(row.reason),Array.isArray(row.policy?.reasonCodes)?row.policy.reasonCodes.filter(code=>typeof code==='string').join('、'):'',
           row.policy?.priority,row.policy?.ruleVersion].filter(Boolean).join(' · ')||'后台未提供审核说明'),
         typeof row.text==='string'?el('pre',{class:'fy-assistant-text'},row.text):notice('当前没有获准展示的消息正文。'),
-        row.eventId&&el('small',{},'消息编号 '+row.eventId)))):empty('当前没有到时报告',view.preview?.reason||'仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。')));
+        row.eventId&&el('small',{},'事件编号 '+row.eventId)))):empty('当前没有到时报告',view.preview?.reason||'仅在所设时段且具备有效来源时生成；日历未知、资料缺失或审核未通过时保持暂停。')));
     const cards=rows(view.center?.cards);
     wrap.append(panel('六中心资料观察','保留原始时点和缺失项；资料可见不等于形成参与建议或取得发送许可。',
       cards.length?el('div',{class:'fy-assistant-center-grid'},cards.map(card=>el('details',{class:'fy-details'},
@@ -255,17 +272,28 @@ export function renderInvestmentAssistant(ctx,ui){
         notice(card.mode==='dated-observation'?'历史观察，不能作为当前参与条件':card.mode==='current-observation'?'原时点观察':'状态待核验'),
         typeof card.message?.text==='string'?el('pre',{class:'fy-assistant-text'},card.message.text):notice('暂无可核验摘要')))):empty('暂无中心资料')));
     const history=assistantHistoryRows(view),historyBox=el('div');
-    const historyFilter=select('assistant-history-status',[['','全部阶段'],...['queued','sending','gateway-accepted','failed','unknown','expired','revoked','blocked'].map(key=>[key,assistantStageLabel(key)])],'');
-    const historySearch=input('assistant-history-search','','search',{'aria-label':'查询消息编号',placeholder:'查询消息编号'});
+    const historyFilter=select('assistant-history-status',[['','全部阶段'],...['generated','pending-review','approved','queued','sending','gateway-accepted','failed','unknown','expired','revoked','blocked','deduplicated','unavailable'].map(key=>[key,assistantStageLabel(key)])],'');
+    historyFilter.setAttribute('aria-label','查询推送阶段');
+    const historySearch=input('assistant-history-search','','search',{'aria-label':'查询消息或事件编号',placeholder:'查询消息或事件编号'});
     const paintHistory=()=>{
-      const query=historySearch.value.trim(),filtered=history.filter(row=>(!historyFilter.value||row.status===historyFilter.value)&&(!query||row.eventId?.includes(query)));
+      const query=historySearch.value.trim(),filtered=history.filter(row=>(!historyFilter.value||row.status===historyFilter.value)&&
+        (!query||row.eventId?.includes(query)||row.messageId?.includes(query)));
       historyBox.replaceChildren(table([['记录时点',row=>date(row.at)],['报告',row=>ASSISTANT_REPORT_LABELS[row.reportKey]||'报告待核对'],
-        ['阶段',row=>assistantStageLabel(row.status)],['说明',row=>row.reason||'未返回'],
-        ['消息编号',row=>row.eventId?el('code',{},row.eventId):'未返回']],filtered));
+        ['阶段',row=>assistantStageLabel(row.status)],['优先级',row=>row.priority||'未知'],
+        ['说明与审核版本',row=>el('div',{},el('span',{},assistantReasonLabel(row.reason)),row.ruleVersion&&el('small',{},row.ruleVersion))],
+        ['消息与事件编号',row=>el('div',{},el('div',{},'消息：',row.messageId?el('code',{},row.messageId):'未记录'),
+          el('div',{},'事件：',row.eventId?el('code',{},row.eventId):'未记录'))]],filtered));
     };
     historyFilter.addEventListener('change',paintHistory);historySearch.addEventListener('input',paintHistory);paintHistory();
+    const captured=view.historyCoverage,coverage=captured?.coverage;
+    const coverageNotice=captured?.status==='captured-range'&&captured.scope==='assistant-scheduled-reports-v1'&&
+      Number.isSafeInteger(coverage?.fromAt)&&coverage.fromAt>0&&Number.isSafeInteger(coverage?.throughAt)&&
+      coverage.throughAt>=coverage.fromAt&&coverage.priorHistory==='unknown'
+      ?'五类定时报告已记录区间：'+date(coverage.fromAt)+' 至 '+date(coverage.throughAt)+'；更早历史完整性未知。本页最多展示近期 100 条状态记录。'
+      :'历史覆盖区间尚未核验，本页最多展示近期 100 条状态记录；空列表不证明从未发送。';
     wrap.append(panel('助理推送历史','查询当前后台返回的近期助理记录。发送结果未知时不据此认定送达，也不提供重复发送按钮。',
       view.historyStatus==='unavailable'?notice('历史存储当前不可用，不能把未读到的记录当作从未发送。'):null,
+      notice(coverageNotice),
       el('div',{class:'fy-toolbar'},historyFilter,historySearch),historyBox,
       el('div',{class:'fy-toolbar'},action('查看全部投递追踪',()=>ctx.navigate('inbox','push')),action('历史研究与结果跟踪',()=>ctx.navigate('lab','records')))));
     return wrap;

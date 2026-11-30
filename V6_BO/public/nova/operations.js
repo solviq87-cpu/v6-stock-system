@@ -793,7 +793,7 @@ function security(ctx) {
       }}));
     const role=select('role',[['view','只读观看'],['edit','编辑管理']],'view');
     const codeBox=notice('');
-    host.append(panel('另一台设备登录','授权码十分钟内有效，可使用一次。',field('授权身份',role),
+    host.append(panel('另一台设备登录','授权码五分钟内有效，可使用一次。',field('授权身份',role),
       action('生成一次性授权码',()=>{
         const requestedRole=role.value;
         review(ctx,host,'生成设备授权码','将签发'+(requestedRole==='edit'?'编辑':'只读')+'授权码。',async()=>{

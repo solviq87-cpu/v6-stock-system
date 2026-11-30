@@ -35,6 +35,7 @@ async function run(){
       const form=page.locator('[data-investment-assistant] form[data-setting-form]');
       await form.getByRole('heading',{name:'助理订阅设置',exact:true}).waitFor();
       assert.equal(await form.getByLabel('普通消息每日上限',{exact:true}).inputValue(),String(config.investmentAssistant.maxOrdinaryPerDay));
+      assert.equal(await form.getByLabel('接收优先级',{exact:true}).inputValue(),config.investmentAssistant.minimumPriority);
       await page.getByText('尚无设备接收证据',{exact:true}).waitFor();
       assert.equal(await page.locator('[data-investment-assistant] input[name^="categories."]').count(),8);
       assert.equal(await page.locator('[data-investment-assistant] input[name^="schedule."][type=time]').count(),5);
@@ -52,12 +53,15 @@ async function run(){
     async function serverPrefs(){return (await server.request('/api/config')).body.investmentAssistant;}
     await desktop.form.getByLabel('普通消息每日上限',{exact:true}).fill('0');
     await desktop.form.getByLabel('普通消息冷却（分钟）',{exact:true}).fill('17');
+    await desktop.form.getByLabel('接收优先级',{exact:true}).selectOption('P1');
     await save(desktop);await saved(desktop);
     assert.equal((await serverPrefs()).maxOrdinaryPerDay,0);assert.equal((await serverPrefs()).cooldownMinutes,17);
+    assert.equal((await serverPrefs()).minimumPriority,'P1');
     await mobile.page.reload();
     await mobile.form.getByRole('heading',{name:'助理订阅设置',exact:true}).waitFor();
     assert.equal(await mobile.form.getByLabel('普通消息每日上限',{exact:true}).inputValue(),'0');
     assert.equal(await mobile.form.getByLabel('普通消息冷却（分钟）',{exact:true}).inputValue(),'17');
+    assert.equal(await mobile.form.getByLabel('接收优先级',{exact:true}).inputValue(),'P1');
     observations.push('desktop-save-and-mobile-readback');
 
     await desktop.form.getByLabel('普通消息每日上限',{exact:true}).fill('10');
@@ -81,9 +85,12 @@ async function run(){
 
     await desktop.page.getByRole('button',{name:'恢复默认设置到草稿',exact:true}).click();
     assert.equal(await desktop.form.getByLabel('普通消息每日上限',{exact:true}).inputValue(),String(view.defaults.maxOrdinaryPerDay));
+    assert.equal(await desktop.form.getByLabel('接收优先级',{exact:true}).inputValue(),'P3');
+    assert.equal((await serverPrefs()).minimumPriority,'P1');
     assert.equal((await serverPrefs()).maxOrdinaryPerDay,10);
     await desktop.form.getByRole('button',{name:'取消修改',exact:true}).click();
     assert.equal(await desktop.form.getByLabel('普通消息每日上限',{exact:true}).inputValue(),'10');
+    assert.equal(await desktop.form.getByLabel('接收优先级',{exact:true}).inputValue(),'P1');
     observations.push('defaults-only-change-draft-and-cancel-restores-saved-value');
 
     await desktop.page.route('**/api/config',route=>route.request().method()==='POST'?route.abort('connectionfailed'):route.continue());
@@ -116,6 +123,7 @@ async function run(){
     for(const item of pages){
       await item.page.reload();await item.form.getByRole('heading',{name:'助理订阅设置',exact:true}).waitFor();
       assert.equal(await item.form.getByLabel('普通消息冷却（分钟）',{exact:true}).inputValue(),'21');
+      assert.equal(await item.form.getByLabel('接收优先级',{exact:true}).inputValue(),'P1');
       await item.page.getByText('尚无设备接收证据',{exact:true}).waitFor();
       assert.equal(await item.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'no page overflow at '+item.width);
       assert.equal(await item.page.evaluate(()=>Object.keys(localStorage).some(key=>/investmentAssistant|assistant.*preferences/i.test(key))),false);
@@ -126,6 +134,7 @@ async function run(){
     await desktop.page.getByRole('button',{name:'投资助理推送管理',exact:true}).click();
     await desktop.form.getByRole('heading',{name:'助理订阅设置',exact:true}).waitFor();
     observations.push('settings-entry-and-both-viewports');
+    observations.push('priority-setting-desktop-save-mobile-readback-and-default-draft');
     const result={status:'passed-isolated-ui',viewports:[1440,390],observations,screenshots,
       productionDeployed:false,realGatewayVerified:false,realDeviceReceipt:false,externalMessagesSent:false};
     fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(result,null,2)+'\n');

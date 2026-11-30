@@ -76,13 +76,13 @@ for(const purpose of ['new-device','reset-password'])test(`settings browser mail
     actualSharedGapMs:events[1].at-events[0].at,realHttp:true,realGateway:false}));
 });
 
-test('legacy authorization code HTTP uses the same private security mailbox and keeps its ten-minute grant',async t=>{
+test('authorization code HTTP uses the same private security mailbox and the original five-minute grant',async t=>{
   const server=await createPrivateMailboxFixture({defaultPhone:phone});
   t.after(()=>server.close());
   await installChannel(server);
   const issued=await server.request('/api/auth/code','POST',{role:'view'});
   assert.equal(issued.status,200);assert.equal(issued.body.ok,true);
-  assert.equal(issued.body.role,'view');assert.equal(issued.body.expMin,10);
+  assert.equal(issued.body.role,'view');assert.equal(issued.body.expMin,5);
   assert.match(issued.body.code,/^\d{6}$/);
   const deadline=Date.now()+5000;
   while(server.readDeliveries().length<2&&Date.now()<deadline)await pause(50);

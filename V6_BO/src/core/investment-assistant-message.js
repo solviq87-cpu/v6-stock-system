@@ -12,6 +12,7 @@ const CENTERS = Object.freeze({
   research:'AI研究', operations:'系统运维与账户安全'
 });
 const MAX_STOCKS = 3;
+const MAX_CANDIDATE_ROWS = 32;
 const MAX_MESSAGE_CHARS = 1800;
 const REPORT_TITLES = new Set(['盘前计划','集合竞价分析','午间总结','收盘复盘','明日投资预案']);
 const validTime = value => Number.isSafeInteger(value) && value > 0 && value <= 253402271999999;
@@ -92,8 +93,8 @@ function classifyWithReview(row, review, provenance, now) {
     reasons:[],authorizesDelivery:false,canTrade:false};
   const suppliedRisk=record(row.riskReview);
   const veto=row.invalidated===true || row.riskBlocked===true || row.blocked===true ||
-    ['blocked','rejected','failed'].includes(suppliedRisk.status) ||
-    ['blocked','fail','rejected'].includes(suppliedRisk.riskCheck?.status);
+    ['blocked','rejected','fail','failed'].includes(suppliedRisk.status) ||
+    ['blocked','fail','failed','rejected'].includes(suppliedRisk.riskCheck?.status);
   if(veto) return {...base,reasons:['原判断已失效或原风险审核明确阻止']};
   if(!/^\d{6}$/.test(row.code||'') || !review.canRecommend)
     return {...base,reasons:lines(review.reasons,'原始报价或必要数据未通过已有推荐证据审核')};
@@ -193,6 +194,103 @@ function projectAssistantStock(input, {now=Date.now()}={}) {
   };
 }
 
+function candidateQuoteIdentity(row,view,now) {
+  const source=typeof row.quoteSource==='string'?row.quoteSource.trim():null;
+  const quote=view.quote,day=validTime(row.quoteAt)?chinaDay(row.quoteAt):null;
+  const simulated=value=>typeof value==='string'&&/simulat|synthetic|fixture|mock|(?:^|[-_:/.\s])(?:test|demo)(?:$|[-_:/.\s])/i.test(value);
+  if(typeof view.identity.code!=='string'||!finite(row.price)||row.price<=0||!source||source.length>100||
+    source!==quote.source||!validTime(row.quoteAt)||!validTime(row.receivedAt)||
+    row.quoteAt>row.receivedAt||row.receivedAt>now||['unknown','future','conflict'].includes(quote.status)||
+    row.retracted===true||['conflict','conflicting'].includes(row.quoteStatus)||
+    ['conflict','conflicting'].includes(row.evidenceStatus)||[source,row.mode,row.quoteMode].some(simulated)||
+    row.sourceAt!=null&&row.sourceAt!==row.quoteAt||
+    row.source!=null&&row.source!==row.quoteSource||
+    [row.tradeDate,row.snapshotDay].some(value=>value!=null&&value!==day))return null;
+  return JSON.stringify([view.identity.code,row.price,source,row.quoteAt,row.receivedAt,day]);
+}
+
+// Keep the original 32-row strategy/quote work budget. A lightweight identity
+// scan records only omitted codes also present in that prefix (at most 32),
+// so a later same-stock veto cannot vanish at an upstream slice. Distinct
+// omitted stocks do not weaken an already complete displayed stock group.
+function assistantCandidateScope(input,inherited) {
+  const rows=Array.isArray(input)?input:[],validCode=code=>typeof code==='string'&&/^\d{6}$/.test(code);
+  const prefixCodes=new Set(rows.slice(0,MAX_CANDIDATE_ROWS).map(row=>row?.code).filter(validCode));
+  const omittedCodes=new Set();let omittedRows=Math.max(0,rows.length-MAX_CANDIDATE_ROWS),unknownCodes=false;
+  if(inherited!==undefined){
+    if(!inherited||typeof inherited!=='object'||Array.isArray(inherited)||
+      Object.keys(inherited).some(key=>!['omittedRows','omittedCodes','unknownCodes'].includes(key))||
+      !Number.isSafeInteger(inherited.omittedRows)||inherited.omittedRows<0||
+      !Array.isArray(inherited.omittedCodes)||inherited.omittedCodes.length>MAX_CANDIDATE_ROWS||
+      inherited.omittedCodes.length>inherited.omittedRows||
+      new Set(inherited.omittedCodes).size!==inherited.omittedCodes.length||
+      inherited.omittedCodes.some(code=>!validCode(code)||!prefixCodes.has(code))||
+      typeof inherited.unknownCodes!=='boolean'||!inherited.omittedRows&&inherited.unknownCodes)
+      throw Error('候选范围证据无效或与原候选冲突');
+    omittedRows+=inherited.omittedRows;unknownCodes=inherited.unknownCodes;
+    for(const code of inherited.omittedCodes)omittedCodes.add(code);
+  }
+  if(!Number.isSafeInteger(omittedRows))throw Error('候选范围数量无效');
+  for(let index=MAX_CANDIDATE_ROWS;index<rows.length;index++){
+    const code=rows[index]?.code;
+    if(!validCode(code))unknownCodes=true;
+    else if(prefixCodes.has(code))omittedCodes.add(code);
+  }
+  return Object.freeze({omittedRows,omittedCodes:Object.freeze([...omittedCodes]),unknownCodes});
+}
+
+// One display slot per stock, without constructing a new strategy or quote.
+// Each original row is reviewed on its own before combining its presentation.
+// A missing/conflicting quote or a veto stays visible even when it occurs after
+// several positive duplicates; it cannot borrow another member's approval.
+function groupAssistantCandidates(input,{now=Date.now(),candidateScope}={}) {
+  clock(now);
+  const scope=assistantCandidateScope(input,candidateScope);
+  const groups=[],byCode=new Map();
+  for(const original of (Array.isArray(input)?input:[]).slice(0,MAX_CANDIDATE_ROWS)){
+    const row=record(original),view=projectAssistantStock(row,{now});
+    let group=view.identity.code?byCode.get(view.identity.code):null;
+    if(!group){group={rows:[],views:[],keys:[]};groups.push(group);if(view.identity.code)byCode.set(view.identity.code,group);}
+    group.rows.push(row);group.views.push(view);group.keys.push(candidateQuoteIdentity(row,view,now));
+  }
+  return groups.map(group=>{
+    const {rows,views,keys}=group,first=views[0];
+    const strategySignals=[...new Map(views.map(view=>[JSON.stringify(view),view])).values()];
+    const incomplete=keys.some(key=>key===null),conflict=!incomplete&&new Set(keys).size>1;
+    const scopeIncomplete=scope.unknownCodes||scope.omittedCodes.includes(first.identity.code);
+    const status=scopeIncomplete?'scope-incomplete':incomplete?'quote-incomplete':conflict?'quote-conflict':rows.length===1?'single':'merged';
+    const sameQuote=!incomplete&&!conflict;
+    const blocker=lines(scopeIncomplete?'候选范围仍有未检查的同股记录或未知股票归属，不能确认完整策略和风险结果。':null,
+      incomplete?'同股候选缺少一致的原始报价绑定，不能拼接策略或审核证据。':null,
+      conflict?'同股候选的价格、来源或原始时点不同，保留原记录等待核对。':null).join(' ')||null;
+    // The most restrictive original result governs a combined observation.
+    // Counting repeated inputs never improves a score, probability or tier.
+    const restrictive=views.reduce((prior,view)=>view.opportunity.level>prior.opportunity.level?view:prior,first);
+    const opportunity=blocker?{...restrictive.opportunity,level:4,label:'四级 · 风险或证据不足',
+      disposition:'no-opportunity',reasons:lines(blocker,views.flatMap(view=>view.opportunity.reasons))}:
+      {...restrictive.opportunity,reasons:lines(restrictive.opportunity.reasons,views.flatMap(view=>view.opportunity.reasons))};
+    const sameModel=views.every(view=>JSON.stringify(view.modelValue)===JSON.stringify(first.modelValue));
+    const modelValue=sameModel?first.modelValue:{value:null,kind:'multiple-original-research-values',
+      target:views.every(view=>view.modelValue.target===first.modelValue.target)?first.modelValue.target:null,
+      calibrationCertified:false,label:'各原策略研究值分别保留，不合成新评分'};
+    const view=rows.length===1&&!blocker?first:{...first,
+      quote:sameQuote?first.quote:{price:null,quoteAt:null,receivedAt:null,source:null,
+        status:conflict?'conflict':'unknown',missingReason:status},
+      selectionReasons:sameQuote?lines(views.flatMap(view=>view.selectionReasons)):[],
+      participationConditions:sameQuote&&!scopeIncomplete?lines(views.flatMap(view=>view.participationConditions)):[],
+      invalidationConditions:lines(views.flatMap(view=>view.invalidationConditions)),
+      opposingEvidence:lines(blocker,restrictive.opposingEvidence,views.flatMap(view=>view.opposingEvidence)),
+      risk:{...restrictive.risk,description:lines(blocker,restrictive.risk.description,views.map(view=>view.risk.description)).join('；')||null,
+        independentReviewRecorded:sameQuote&&opportunity.level!==4&&views.every(view=>view.risk.independentReviewRecorded)},
+      dataQuality:{...restrictive.dataQuality,status:!sameQuote?'contra':scopeIncomplete?'missing':restrictive.dataQuality.status,
+        source:!sameQuote?null:restrictive.dataQuality.source,quoteAt:!sameQuote?null:restrictive.dataQuality.quoteAt,
+        missing:lines(blocker,views.flatMap(view=>view.dataQuality.missing))},opportunity,modelValue};
+    return {rows,view:{...view,candidateMerge:{status,sourceRows:rows.length,
+      scopeComplete:!scopeIncomplete,
+      distinctSignalIds:new Set(views.map(view=>view.strategyEvidence.signalId).filter(Boolean)).size},strategySignals}};
+  });
+}
+
 function formatTime(at) {
   return validTime(at)?new Date(at+28800000).toISOString().slice(0,19).replace('T',' ')+' 北京时间':'未知';
 }
@@ -223,9 +321,11 @@ function buildAssistantMessage(input, {now=Date.now(),maxChars=MAX_MESSAGE_CHARS
   if(event.reportTitle!=null&&!REPORT_TITLES.has(event.reportTitle))throw Error('助理报告标题无效');
   const reportTitle=event.reportTitle??null;
   const sourceRows=Array.isArray(event.stocks)?event.stocks:[];
-  // Preserve input order from the existing ranked producer. This adapter does
-  // not select winners, fetch replacements or merge conflicting quote rows.
-  const stocks=sourceRows.slice(0,MAX_STOCKS).map(row=>projectAssistantStock(row,{now}));
+  const candidateScope=assistantCandidateScope(sourceRows,event.candidateScope);
+  // Preserve the first occurrence order from the existing ranked producer.
+  // The stock budget is applied after grouping; conflicts are never blended.
+  const groups=groupAssistantCandidates(sourceRows.slice(0,MAX_CANDIDATE_ROWS),{now,candidateScope});
+  const stocks=groups.slice(0,MAX_STOCKS).map(group=>group.view);
   const stockConclusion=stocks.map(stock=>(stock.identity.name||'未知名称')+'（'+(stock.identity.code||'未知代码')+'） · '+
     stock.opportunity.label+'；原价 '+(stock.quote.price===null?'未知':stock.quote.price)+'，报价 '+formatTime(stock.quote.quoteAt));
   const basis=lines(event.basis,stocks.flatMap(stock=>stock.selectionReasons));
@@ -252,10 +352,12 @@ function buildAssistantMessage(input, {now=Date.now(),maxChars=MAX_MESSAGE_CHARS
   const result={schemaVersion:1,center:event.center,kind:short(event.kind,80),
     eventId:short(event.eventId,160),judgedAt,source:short(event.source,160),sourceAt,
     evidenceStatus:judgedAt!==null&&sourceAt!==null&&sourceAt<=judgedAt&&short(event.source)&&basis.length?'documented':'unknown',
-    stocks,omittedStocks:Math.max(0,sourceRows.length-stocks.length),sections,renderedSections,reportTitle,text,
+    stocks,omittedStocks:Math.max(0,groups.length-stocks.length),
+    unprocessedCandidateRows:candidateScope.omittedRows,sections,renderedSections,reportTitle,text,
     researchLink:link,authorizesDelivery:false,canTrade:false};
   result.contentFingerprint=createHash('sha256').update(JSON.stringify(result)).digest('hex');
   return result;
 }
 
-module.exports={CENTERS,MAX_STOCKS,MAX_MESSAGE_CHARS,buildAssistantMessage,projectAssistantStock,classifyAssistantOpportunity,projectAssistantFunds};
+module.exports={CENTERS,MAX_STOCKS,MAX_MESSAGE_CHARS,buildAssistantMessage,projectAssistantStock,
+  assistantCandidateScope,groupAssistantCandidates,classifyAssistantOpportunity,projectAssistantFunds};

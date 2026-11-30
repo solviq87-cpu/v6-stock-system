@@ -59,7 +59,7 @@ function fixture(t){
   const HD={raw:{items:[]}},fastStockWatch={read:()=>f.watchlist};f.watchlist=[];
   const review=actual('reviewInvestmentAssistantEvent',{investmentAssistantPolicy:bridge,newsDecisionAllowsItem,HD,fastStockWatch});
   const session=now=>{const d=new Date(now+28800000);return {day:d.toISOString().slice(0,10),minute:d.getUTCHours()*60+d.getUTCMinutes(),openDay:true,calendarKnown:true};};
-  const snapshot=actual('investmentAssistantSnapshot',{Date:Clock,S,HD,fastStockWatch,
+  const snapshot=actual('investmentAssistantSnapshot',{Date:Clock,S,HD,fastStockWatch,require:serverRequire,
     investmentAssistantPreferences:()=>preferences,investmentAssistantSession:session,newsDecisionAllowsItem,taskState:()=>({})});
   const queue=createQueue((text,done)=>{f.transports.push(text);done(true,'ok');},{now:()=>f.time,minGap:0,
     sleep:(_delay,callback)=>f.waits.push(callback),setTimer:()=>1,clearTimer:()=>{}});

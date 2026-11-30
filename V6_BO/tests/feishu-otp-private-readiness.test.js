@@ -43,8 +43,11 @@ test('sensitive-setting OTP without a recovery phone requires an authorized edit
 test('a valid unredeemed device code permits challenge dispatch without prematurely consuming the code', () => {
   const authCodes = new Map([['123456',{exp:Date.now()+60000}],['654321',{exp:Date.now()-1}]]);
   const h=routeFixture({authCodes}), client=h.client(), body={purpose:'new-device',fp:'fixture-device'};
+  const issued=h.issueAuthCode('view');
+  assert.equal(issued.ok,true);assert.equal(issued.expMin,5);assert.equal(h.outbox.length,1);
   assert.equal(client.request('forgot',{...body,authCode:'654321'}).ok,false);
-  assert.equal(client.request('forgot',{...body,authCode:'123456'}).ok,true);
-  assert.equal(authCodes.has('123456'),true);
-  assert.equal(h.outbox.length,1);
+  assert.equal(client.request('forgot',{...body,authCode:'123456'}).ok,false,'expiry alone is not an original bound authorization');
+  assert.equal(client.request('forgot',{...body,authCode:issued.code}).ok,true);
+  assert.equal(authCodes.has(issued.code),true);
+  assert.equal(h.outbox.length,2,'one original authorization notice and exactly one private OTP challenge');
 });

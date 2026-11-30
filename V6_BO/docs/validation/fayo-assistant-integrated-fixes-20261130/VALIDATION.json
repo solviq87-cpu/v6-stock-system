@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-30",
+  "timeZone": "Asia/Shanghai",
+  "parent": "dbed971a95c244435c51cd01e68fa6bfca26f116",
+  "baseDev": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+  "targetBranch": "work/fayo-assistant-closeout-20261130",
+  "targetPr": 641,
+  "identity": "containing commit / exact PR head; new candidate checks must use that SHA",
+  "scope": [
+    "same-stock candidate evidence merge",
+    "five-report minimum priority and history identities",
+    "five-minute authorization code and current authority binding",
+    "one actual summary adapter scope mismatch fix"
+  ],
+  "source": {
+    "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+    "files": 2940,
+    "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+  },
+  "sourceManifest": "SOURCE_MANIFEST.json",
+  "nonDocumentInventory": {
+    "file": "SOURCE_INVENTORY.json.gz",
+    "files": 3597,
+    "fingerprint": "6c89524ac150326a2b1e3851c21d0df00415c43491509fa9c8844d5ab0f64c9b",
+    "note": "Includes legacy archive source and non-code assets; not the narrower 2940 active code/config/test fingerprint used during the run."
+  },
+  "nativeRegression": {
+    "stage": "full",
+    "startedAtUTC": "2026-11-30T10:45:48.285328+00:00",
+    "command": [
+      "npm",
+      "test"
+    ],
+    "exitCode": 0,
+    "durationSeconds": 368.495,
+    "sourceBefore": {
+      "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+      "files": 2940,
+      "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+    },
+    "sourceAfter": {
+      "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+      "files": 2940,
+      "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+    },
+    "sourceUnchanged": true,
+    "counts": {
+      "tests": 10332,
+      "pass": 10328,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 4,
+      "todo": 0
+    },
+    "log": "full.tap.gz",
+    "environment": {
+      "TZ": "Asia/Shanghai",
+      "testConcurrency": "2",
+      "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "nativeTestSkipsRetained": true
+    },
+    "productionDeployed": false,
+    "realFeishuVerified": false,
+    "realDeviceReceipt": false,
+    "logSha256": "dca4654a8e20f7f6a5bc0101122c684ef6b898741905b81afe64fa1d31ca744c",
+    "rawLogSha256": "96fbb8b355bd9bb1471b731d6b8b1e3f9ef9ab26108869a5ad7f734cca0fca76",
+    "skipReasons": [
+      "ok 4716 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+      "ok 6130 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+      "ok 6440 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+      "ok 6442 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+    ],
+    "exactCommandEnvironment": {
+      "TZ": "Asia/Shanghai",
+      "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "V6_TEST_CONCURRENCY": "2",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    }
+  },
+  "supportingChecks": [
+    {
+      "stage": "static",
+      "startedAtUTC": "2026-11-30T10:45:04.837699+00:00",
+      "command": [
+        "npm",
+        "run",
+        "check"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 6.592,
+      "sourceBefore": {
+        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+        "files": 2940,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceAfter": {
+        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+        "files": 2940,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceUnchanged": true,
+      "counts": {},
+      "log": "static.log.gz",
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "testConcurrency": "2",
+        "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "nativeTestSkipsRetained": true
+      },
+      "productionDeployed": false,
+      "realFeishuVerified": false,
+      "realDeviceReceipt": false,
+      "exactCommandEnvironment": {
+        "TZ": "Asia/Shanghai",
+        "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "V6_TEST_CONCURRENCY": "2",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1"
+      }
+    },
+    {
+      "stage": "boot-isolated",
+      "startedAtUTC": "2026-11-30T10:45:04.837662+00:00",
+      "command": [
+        "node",
+        "tests/full-server-isolated-smoke.js"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 1.037,
+      "sourceBefore": {
+        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+        "files": 2940,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceAfter": {
+        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+        "files": 2940,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceUnchanged": true,
+      "counts": {},
+      "log": "boot-isolated.log.gz",
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "testConcurrency": "2",
+        "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "nativeTestSkipsRetained": true
+      },
+      "productionDeployed": false,
+      "realFeishuVerified": false,
+      "realDeviceReceipt": false,
+      "exactCommandEnvironment": {
+        "TZ": "Asia/Shanghai",
+        "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "V6_TEST_CONCURRENCY": "2",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1"
+      }
+    },
+    {
+      "stage": "boot-offline",
+      "startedAtUTC": "2026-11-30T10:45:31.801920+00:00",
+      "command": [
+        "node",
+        "tests/full-server-isolated-smoke.js",
+        "--offline-normal-boot"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 15.76,
+      "sourceBefore": {
+        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+        "files": 2940,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceAfter": {
+        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+        "files": 2940,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceUnchanged": true,
+      "counts": {},
+      "log": "boot-offline.log.gz",
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "testConcurrency": "2",
+        "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "nativeTestSkipsRetained": true
+      },
+      "productionDeployed": false,
+      "realFeishuVerified": false,
+      "realDeviceReceipt": false,
+      "exactCommandEnvironment": {
+        "TZ": "Asia/Shanghai",
+        "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "V6_TEST_CONCURRENCY": "2",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1"
+      }
+    }
+  ],
+  "specialistEvidence": [
+    "candidates/EVIDENCE.json",
+    "ui/review.json",
+    "security/scope-and-results.json"
+  ],
+  "specialistCountsOverlap": true,
+  "parentCi": {
+    "parent": "dbed971a95c244435c51cd01e68fa6bfca26f116",
+    "scope": "historical parent only; not validation of the integrated candidate",
+    "runs": [
+      {
+        "id": 46397965206,
+        "name": "V6 UI Browser Geometry",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "dbed971a95c244435c51cd01e68fa6bfca26f116",
+        "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46397965206",
+        "attempt": 1
+      },
+      {
+        "id": 46397965133,
+        "name": "V6 PR Commit Coverage",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "dbed971a95c244435c51cd01e68fa6bfca26f116",
+        "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46397965133",
+        "attempt": 1
+      },
+      {
+        "id": 46397965071,
+        "name": "V6 CI",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "dbed971a95c244435c51cd01e68fa6bfca26f116",
+        "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46397965071",
+        "attempt": 1
+      },
+      {
+        "id": 46397956809,
+        "name": "V6 Per-Commit Smoke",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "dbed971a95c244435c51cd01e68fa6bfca26f116",
+        "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46397956809",
+        "attempt": 1
+      },
+      {
+        "id": 46397956803,
+        "name": "V6 CI",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "dbed971a95c244435c51cd01e68fa6bfca26f116",
+        "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46397956803",
+        "attempt": 1
+      },
+      {
+        "id": 46397956784,
+        "name": "V6 UI Browser Geometry",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "dbed971a95c244435c51cd01e68fa6bfca26f116",
+        "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46397956784",
+        "attempt": 1
+      }
+    ]
+  },
+  "remoteValidation": {
+    "status": "pending-containing-commit",
+    "required": [
+      "V6 CI on pull_request and push",
+      "V6 UI Browser Geometry on pull_request and push",
+      "V6 PR Commit Coverage",
+      "V6 Per-Commit Smoke"
+    ],
+    "fullBrowserScriptCount": 47,
+    "assistantViewports": [
+      1440,
+      390
+    ],
+    "klineViewports": [
+      320,
+      390,
+      1366
+    ],
+    "oldShaResultsAreNotCurrentProof": true
+  },
+  "rulesIntegration": {
+    "knownLocalRuleCommit": "8a54454bb86aa60c4bcf77c4a4dca9ca9ceb30fb",
+    "knownVersion": "2026-11-30.2",
+    "newFormalRemoteDeliveryObserved": false,
+    "h01": "pending trusted active reservation continuation contract",
+    "producerApprovalsAndStableOwnership": "pending original specialist integration"
+  },
+  "productionDeployed": false,
+  "realNotificationsSent": false,
+  "gatewayAcceptedVerified": false,
+  "deviceReceiptVerified": false,
+  "fullBusinessAcceptance": 0,
+  "artifactIndex": "ARTIFACTS.json"
+}

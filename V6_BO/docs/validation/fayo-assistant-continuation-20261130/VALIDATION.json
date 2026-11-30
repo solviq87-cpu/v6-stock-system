@@ -3,10 +3,11 @@
   "date": "2026-11-30",
   "timeZone": "Asia/Shanghai",
   "baseDev": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
-  "continuationParent": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+  "continuationParent": "dbed971a95c244435c51cd01e68fa6bfca26f116",
   "candidateBranch": "work/fayo-assistant-closeout-20261130",
   "identity": "Final candidate SHA is the containing commit / draft PR head. Source fingerprint is independently verified below.",
   "nativeRegression": {
+    "status": "passed-current-local-frozen-source",
     "command": "npm test",
     "env": {
       "TZ": "Asia/Shanghai",
@@ -16,67 +17,159 @@
       "OPENBLAS_NUM_THREADS": "1",
       "MKL_NUM_THREADS": "1"
     },
-    "startedAt": "2026-11-30T09:56:49.433746+00:00",
-    "finishedAt": "2026-11-30T10:03:07.199071+00:00",
+    "startedAt": "2026-11-30T10:45:48.285328+00:00",
     "exitCode": 0,
-    "sourceFingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
+    "sourceFingerprint": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
     "sourceUnchanged": true,
-    "fileCount": 3592,
+    "fileCount": 2940,
+    "scope": "code, configuration and tests; excludes docs, archive and dependencies",
     "counts": {
-      "tests": 10275,
-      "pass": 10271,
+      "tests": 10332,
+      "pass": 10328,
       "fail": 0,
       "cancelled": 0,
       "skipped": 4,
       "todo": 0
     },
     "skipReasons": [
-      "ok 4672 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
-      "ok 6077 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
-      "ok 6387 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
-      "ok 6389 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+      "ok 4716 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+      "ok 6130 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+      "ok 6440 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+      "ok 6442 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
     ],
-    "logSha256": "176963233708d83bb8565ad61dd894aca3ded6e4eed505e5ad7c4536a4bf22ed",
-    "sourceCandidate": "containing commit / exact PR #641 head",
-    "status": "passed-current-local-frozen-source",
-    "log": "completion-round/full-regression.tap.gz"
+    "log": "../fayo-assistant-integrated-fixes-20261130/full.tap.gz",
+    "logSha256": "dca4654a8e20f7f6a5bc0101122c684ef6b898741905b81afe64fa1d31ca744c"
   },
   "sourceManifest": {
-    "file": "current-source.json.gz",
-    "fingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
-    "fileCount": 3592,
-    "scope": "tracked and new non-document files; same filter as prior frozen source"
+    "file": "../fayo-assistant-integrated-fixes-20261130/SOURCE_MANIFEST.json",
+    "fingerprint": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+    "fileCount": 2940,
+    "scope": "code, configuration and tests; excludes docs, archive and dependencies",
+    "fullNonDocumentInventory": "../fayo-assistant-integrated-fixes-20261130/SOURCE_INVENTORY.json.gz",
+    "fullNonDocumentFileCount": 3597
   },
   "supportingChecks": [
     {
-      "command": "npm run check",
-      "cwd": "/workspace/scratch/0b55d9319a70/v6-stock-system/V6_BO",
-      "startedAt": "2026-11-30T10:03:30.544898+00:00",
-      "finishedAt": "2026-11-30T10:03:37.061752+00:00",
+      "stage": "static",
+      "startedAtUTC": "2026-11-30T10:45:04.837699+00:00",
+      "command": [
+        "npm",
+        "run",
+        "check"
+      ],
       "exitCode": 0,
-      "sourceFingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
-      "log": "completion-round/static-check.log.gz",
-      "logSha256": "c25238fe95f4393b90b4261268e974451eb3463e928ec5c6e7e5bc33669514fd"
+      "durationSeconds": 6.592,
+      "sourceBefore": {
+        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+        "files": 2940,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceAfter": {
+        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+        "files": 2940,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceUnchanged": true,
+      "counts": {},
+      "log": "../fayo-assistant-integrated-fixes-20261130/static.log.gz",
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "testConcurrency": "2",
+        "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "nativeTestSkipsRetained": true
+      },
+      "productionDeployed": false,
+      "realFeishuVerified": false,
+      "realDeviceReceipt": false,
+      "exactCommandEnvironment": {
+        "TZ": "Asia/Shanghai",
+        "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "V6_TEST_CONCURRENCY": "2",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1"
+      }
     },
     {
-      "command": "node V6_BO/tests/full-server-isolated-smoke.js",
-      "cwd": "/workspace/scratch/0b55d9319a70/v6-stock-system",
-      "startedAt": "2026-11-30T10:03:37.062306+00:00",
-      "finishedAt": "2026-11-30T10:03:37.850514+00:00",
+      "stage": "boot-isolated",
+      "startedAtUTC": "2026-11-30T10:45:04.837662+00:00",
+      "command": [
+        "node",
+        "tests/full-server-isolated-smoke.js"
+      ],
       "exitCode": 0,
-      "sourceFingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
-      "log": "completion-round/full-server-smoke.log.gz",
-      "logSha256": "34bdb20db658c23f0025fed165136ac2d975660f36a6593f292f4201f4660aa9"
+      "durationSeconds": 1.037,
+      "sourceBefore": {
+        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+        "files": 2940,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceAfter": {
+        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+        "files": 2940,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceUnchanged": true,
+      "counts": {},
+      "log": "../fayo-assistant-integrated-fixes-20261130/boot-isolated.log.gz",
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "testConcurrency": "2",
+        "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "nativeTestSkipsRetained": true
+      },
+      "productionDeployed": false,
+      "realFeishuVerified": false,
+      "realDeviceReceipt": false,
+      "exactCommandEnvironment": {
+        "TZ": "Asia/Shanghai",
+        "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "V6_TEST_CONCURRENCY": "2",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1"
+      }
     },
     {
-      "command": "node V6_BO/tests/full-server-isolated-smoke.js --offline-normal-boot",
-      "cwd": "/workspace/scratch/0b55d9319a70/v6-stock-system",
-      "startedAt": "2026-11-30T10:03:37.850965+00:00",
-      "finishedAt": "2026-11-30T10:03:53.355581+00:00",
+      "stage": "boot-offline",
+      "startedAtUTC": "2026-11-30T10:45:31.801920+00:00",
+      "command": [
+        "node",
+        "tests/full-server-isolated-smoke.js",
+        "--offline-normal-boot"
+      ],
       "exitCode": 0,
-      "sourceFingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
-      "log": "completion-round/offline-normal-boot.log.gz",
-      "logSha256": "8144c44df473ebdde3e3a1cb09145daf49d657ce372e055524dc8d5c375aa97d"
+      "durationSeconds": 15.76,
+      "sourceBefore": {
+        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+        "files": 2940,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceAfter": {
+        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+        "files": 2940,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+      },
+      "sourceUnchanged": true,
+      "counts": {},
+      "log": "../fayo-assistant-integrated-fixes-20261130/boot-offline.log.gz",
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "testConcurrency": "2",
+        "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "nativeTestSkipsRetained": true
+      },
+      "productionDeployed": false,
+      "realFeishuVerified": false,
+      "realDeviceReceipt": false,
+      "exactCommandEnvironment": {
+        "TZ": "Asia/Shanghai",
+        "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "V6_TEST_CONCURRENCY": "2",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1"
+      }
     }
   ],
   "independentReviews": {
@@ -114,11 +207,24 @@
     }
   },
   "remoteValidation": {
-    "status": "pending-current-containing-commit",
-    "previousCandidate": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
-    "previousStatus": "four-passed-two-browser-failed",
-    "previousEvidence": "REMOTE_FIFTH_RUN.json",
-    "authoritativeReceipts": "Original PR/push CI and all 47 browser scripts on the exact new PR head. Prior native 10064/10064 is historical."
+    "status": "pending-containing-commit",
+    "required": [
+      "V6 CI on pull_request and push",
+      "V6 UI Browser Geometry on pull_request and push",
+      "V6 PR Commit Coverage",
+      "V6 Per-Commit Smoke"
+    ],
+    "fullBrowserScriptCount": 47,
+    "assistantViewports": [
+      1440,
+      390
+    ],
+    "klineViewports": [
+      320,
+      390,
+      1366
+    ],
+    "oldShaResultsAreNotCurrentProof": true
   },
   "openIntegrationItems": [
     "H01 current legitimate reservation continuation contract",
@@ -1340,95 +1446,7 @@
       "sha256": "0d1bd9e276525e60f80a57b6e60e058dcd70db1e9884cbf027ba3d023631d6d8"
     }
   },
-  "currentChange": {
-    "lead": "继续补齐原板块无候选观察、封板事实、学习与回验、旧定时摘要、四条复盘、新闻汇总、空计划/竞价摘要、持仓洗盘观察及浏览器普通复盘通知的实际保存设置消费；严格历史统计由原定时器调用原writer生成，私密发送检查提前到页面提醒之前。",
-    "scope": "第二份《智能推送与个人投资助理中心统一开发任务书》原36项；本轮原入口工程与验证，不改第一份规则语义，不把99个调用点清单当作全部规则迁移。",
-    "independentRulesVersion": "2026-11-30.2 / 8a54454bb86aa60c4bcf77c4a4dca9ca9ceb30fb; no later formal remote handoff observed",
-    "matrixUpdates": {
-      "05": {
-        "appendEstablished": "本轮P04无候选板块观察绑定原factEvidence及首次观察时点，按实际sector范围复核保存偏好与原10分钟窗口；修复板块观察/板块暴动两种原标题跨重启去重遗漏。P05封板事实绑定实际原池记录、选中行和全池计数，不提升为当前报价或机会批准。",
-        "pending": "正式重要性与独立来源批准、统一消息历史及实际生产事件链仍待。"
-      },
-      "07": {
-        "appendEstablished": "本轮学习/回验/复盘/摘要复查原正文来源；新闻汇总绑定全部计数与频次贡献、当期持仓风险和原账户代次。浏览器普通复盘在保存关闭后撤销旧普通发送许可，风险告警保留。",
-        "pending": "本轮阻断失效旧正文，全类独立更正/解除/恢复事件及真实规则联调仍待。"
-      },
-      "08": {
-        "appendEstablished": "本轮继续覆盖P02洗盘普通观察、P04无候选板块、P05封板、P08研究、P11旧摘要、P13四条复盘、P14/P15空结果摘要、P17新闻汇总及P28普通WebPush。各路径按实际内容范围收窄，不按标题生成一级机会或风险批准。",
-        "pending": "正式规则目录的完整低价值判断、全生产者可信准入和现场验证仍待。"
-      },
-      "09": {
-        "appendEstablished": "封板与板块观察保留原事实行；历史汇总使用原新闻证据判定，当前持仓风险使用原当前新闻判定。统计reader拒绝旧非规范summary，仅从原严格样本重算；没有把网关或描述性涨跌当独立真实性/收益认证。",
-        "pending": "本条正文绑定的正式source-review、strategy-review、risk-review等可信事实合同仍待，不由本轮局部保护补成通过。"
-      },
-      "10": {
-        "appendEstablished": "板块和持仓观察保留原窗口，复盘按原报告日期与收盘窗口，竞价空结果保持原阶段；历史新闻不套新三日TTL，当前持仓新闻仍沿原时效。原收盘时点到达且原接收记录已可知后才使用成熟结果，保留原首次可知时间，不用当前读取时钟补历史。",
-        "pending": "第一份正式批准timingPolicies及所有真实事件用途的期限联调仍待；本轮没有自定批准TTL。"
-      },
-      "11": {
-        "appendEstablished": "复盘绑定原review、使用的池/学习数据；新闻摘要复核真实贡献行、原归档计数、账户代次及正文投影。原writer锁、样本格式与同文件读取检查阻止冲突或不完整统计进入摘要。",
-        "pending": "全类真实来源冲突、正式审核绑定及全部原生产者覆盖仍待。"
-      },
-      "12": {
-        "appendEstablished": "修复板块观察原标题日去重遗漏；各新路径保留原日锁与未知占位。浏览器继续沿原空push的独立有界重试合同，不把它混写成飞书unknown不重发的同一协议。",
-        "pending": "完整历史只覆盖已有明确捕获范围；全部原生产者正式归属历史和H01合法queued续接仍待。"
-      },
-      "15": {
-        "appendEstablished": "P11显式保存enabled=false不再掉入旧早/午/收盘三报告；旧排队报告见到保存设置后停止。P08沿原定时器调用原writer和原私密队列，通知关闭仍生成原研究档案。P13/P17与空计划/竞价仍用原定时窗口和日锁，无新定时器。",
-        "pending": "五时段统一规则的可信生产输入、H01与实际主实例按时接收仍待。"
-      },
-      "16": {
-        "appendEstablished": "本轮补齐原无候选板块/封板与持仓洗盘观察、空竞价摘要分支的保存偏好和等待后原事实核对，非空原报价/新闻路径保留。",
-        "pending": "全盘中生产者到正式目录可信输入、完整台账和H01的迁移仍待；99个调用点是历史清单。"
-      },
-      "17": {
-        "appendEstablished": "每日/周末/假期新闻原五个入口共用同一原私密队列守卫；冻结原日期内所有统计贡献，历史摘要保留原证据用途；学习通知消费原非交易日研究偏好。",
-        "pending": "非交易日正式新闻/公告的独立审核及实际发送/接收仍待。"
-      },
-      "18": {
-        "appendEstablished": "本轮多个原裸摘要分支开始消费保存设置；news=true、portfolio=false可生成并发送纯新闻正文，零账户读取。私密beforeSend提前到页面提醒/观察封存前，同时保留原入队及逐次检查。WebPush普通review与独立risk按原类型分别处理，研究档案不因关闭通知而抹除。",
-        "pending": "本轮只据可证明范围收窄；无完整个人/行业正文身份时拒绝整条，正式规则、全原生产者和现场设置生效仍待。"
-      },
-      "19": {
-        "appendEstablished": "新接线继续走原私密队列；初始私密守卫拒绝时不再先产生编辑者页面alert。WebPush保留原空payload、同源入口及独立订阅，不转成飞书或公共消息。",
-        "pending": "正式通道及设备归属、实际网关与收件人仍需现场核验。"
-      },
-      "26": {
-        "appendEstablished": "本轮新接线使用同一原配置正本；WebPush普通许可由原配置提交同步撤销，其他原生产者在实际发送前重读保存值。",
-        "pending": "当前精确提交的完整双端浏览器与用户实际设备同步另验；后台组件通过不代表真机收到。"
-      },
-      "28": {
-        "appendEstablished": "新增实际路径保留原私密unknown不释放/不重试；原WebPush单独保留有界重试及unknown网关状态。初始守卫拒绝在页面alert之前返回原未发送状态；统计writer失败保全旧档并按原输入变化再试。",
-        "pending": "完整生产者回执统一迁移及真实网络故障场景仍待。"
-      },
-      "29": {
-        "appendEstablished": "本轮严格统计仅通过原writer的锁、fsync与原子替换持久化；板块旧标题去重补核。新普通通知事实封存仍为进程内，不声称重启后自动恢复发送许可。",
-        "pending": "正式后台/私有卷停启、所有历史连续性和唯一实例待现场验证。"
-      },
-      "31": {
-        "appendEstablished": "新接线继续区分从未保存与在途已见保存配置；关闭通知不清空研究档案/设备记录。原严格结果文件格式与writer不另建；旧不可信派生summary保留文件但不再用于消息结论。",
-        "pending": "正式升级与回退须保全私有配置、全部账本和pushgov archive/index；旧版本可能忽略新增消费的偏好，需验证实际行为。"
-      },
-      "33": {
-        "status": "partial",
-        "established": "原pushOutcomesReport定时路径已调用同一严格writer，从原pushlog与已有K线缓存生成并保全规范样本；reader校验原文件及锁并重算当日和最近30个实际观察日。无成熟样本不写空有效档，输入变化后可恢复；关闭通知不阻止档案生成。仅描述收盘相对前收变化，覆盖/真实设备接收/推送后收益/净收益及策略效果均不据此认证。",
-        "pending": "真实生产历史覆盖、完整归属与成熟样本连续性、实际消息后的统计效应及现场签收仍待。"
-      },
-      "34": {
-        "appendEstablished": "纯新闻配置不会读取或带出账户；共用私密守卫先于编辑者SSE和观察封存。浏览器原风险与普通通知区分，仍发送空payload，私有研究内容不出现在推送载荷。",
-        "pending": "正式私有配置、实际日志/通道及设备权限仍需现场验证。"
-      },
-      "35": {
-        "status": "pending-exact-candidate",
-        "established": "ef7双套完整UI失败已保存原日志；仅修复其中首页三条既有后台读取与模板检查的先后同步，保留原5秒总预算、模板3次150ms及原断言，其他46个脚本与8个工作流保持。新接线已由原发送路径消费共享设置。",
-        "pending": "当前精确提交的完整47脚本双套回执及真实双端现场待验；旧候选绿灯不能挪用。"
-      }
-    },
-    "parent": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
-    "sourceFingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
-    "sourceManifest": "current-source.json.gz",
-    "wholeTaskComplete": false
-  },
+  "currentChange": "Integrate three independently reviewed fixes onto the latest original-producer implementation; preserve all existing producer paths, evidence and safety gates.",
   "historicalNativeRegressions": [
     {
       "command": "npm test",
@@ -1532,6 +1550,51 @@
       "log": "producer-functional-round/full-regression.tap.gz",
       "sourceCandidate": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
       "status": "historical-fifth-candidate-local-frozen-source"
+    },
+    {
+      "sha": "dbed971a95c244435c51cd01e68fa6bfca26f116",
+      "nativeRegression": {
+        "command": "npm test",
+        "env": {
+          "TZ": "Asia/Shanghai",
+          "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "V6_TEST_CONCURRENCY": "2",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1"
+        },
+        "startedAt": "2026-11-30T09:56:49.433746+00:00",
+        "finishedAt": "2026-11-30T10:03:07.199071+00:00",
+        "exitCode": 0,
+        "sourceFingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
+        "sourceUnchanged": true,
+        "fileCount": 3592,
+        "counts": {
+          "tests": 10275,
+          "pass": 10271,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 4,
+          "todo": 0
+        },
+        "skipReasons": [
+          "ok 4672 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+          "ok 6077 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+          "ok 6387 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+          "ok 6389 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+        ],
+        "logSha256": "176963233708d83bb8565ad61dd894aca3ded6e4eed505e5ad7c4536a4bf22ed",
+        "sourceCandidate": "containing commit / exact PR #641 head",
+        "status": "passed-current-local-frozen-source",
+        "log": "completion-round/full-regression.tap.gz"
+      },
+      "sourceManifest": {
+        "file": "current-source.json.gz",
+        "fingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
+        "fileCount": 3592,
+        "scope": "tracked and new non-document files; same filter as prior frozen source"
+      },
+      "remoteRunsEvidence": "../fayo-assistant-integrated-fixes-20261130/BASE_CI.json"
     }
   ],
   "firstProducerRegression": {
@@ -1627,5 +1690,6 @@
     "source": "User explicitly reported phone reception and authorized one private test.",
     "correlatedCurrentCandidateTestSent": false,
     "pending": "Current full Node application URL / authorized management session is absent; no new test has been sent."
-  }
+  },
+  "integratedFixesEvidence": "../fayo-assistant-integrated-fixes-20261130/VALIDATION.json"
 }

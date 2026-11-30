@@ -6,6 +6,7 @@ const ASSISTANT_CATEGORIES=Object.freeze(['market','sector','stock','portfolio',
 const ASSISTANT_MODES=Object.freeze(['holdings-only','watchlist-only','industries-only','important-opportunities','risk-only','market-summary','ai-research','custom']);
 const ASSISTANT_HORIZONS=Object.freeze(['unspecified','intraday','short','medium','long']);
 const ASSISTANT_REPORTS=Object.freeze(['premarket','auction','noon','close','evening']);
+const ASSISTANT_PRIORITIES=Object.freeze(['P0','P1','P2','P3']);
 const REPORT_TIMES=Object.freeze({premarket:'08:50',auction:'09:25',noon:'11:35',close:'15:15',evening:'21:00'});
 const CENTERS=new Set(ASSISTANT_CATEGORIES.slice(0,6));
 const KINDS=new Set(['opportunity','risk','summary','research','news','security','recovery','correction','operations']);
@@ -21,7 +22,7 @@ function freeze(value){
 const DEFAULT_INVESTMENT_ASSISTANT=freeze({
   schemaVersion:1,enabled:false,
   categories:Object.fromEntries(ASSISTANT_CATEGORIES.map(key=>[key,true])),
-  mode:'custom',industries:[],investmentHorizon:'unspecified',includeLowConfidence:false,
+  mode:'custom',industries:[],investmentHorizon:'unspecified',includeLowConfidence:false,minimumPriority:'P3',
   schedule:{...Object.fromEntries(ASSISTANT_REPORTS.map(key=>[key,{enabled:true,time:REPORT_TIMES[key]}])),
     monitor:true,nonTradingResearch:true,weekendSummary:false},
   quietHours:{enabled:true,start:'00:30',end:'08:30'},maxOrdinaryPerDay:15,cooldownMinutes:30
@@ -87,6 +88,7 @@ function apply(base,patch){
         else {minute(item,'免打扰时间');out.quietHours[name]=item;}
       }
     }else if(key==='mode')out.mode=enumValue(value,ASSISTANT_MODES,'订阅模式');
+    else if(key==='minimumPriority')out[key]=enumValue(value,ASSISTANT_PRIORITIES,'接收优先级');
     else if(key==='investmentHorizon')out.investmentHorizon=enumValue(value,ASSISTANT_HORIZONS,'投资周期');
     else if(key==='industries')out.industries=labels(value,'关注行业');
     else if(key==='maxOrdinaryPerDay')out[key]=integer(value,0,200,'普通消息每日上限');
@@ -155,6 +157,18 @@ function codesOf(values){
   return new Set(result);
 }
 
+// The producer's priority claim is not used here. Call this only with the
+// independently reviewed policy; preferences can exclude a lower level but
+// never relabel a message, waive a review or suppress an allowed P0 by level.
+function assistantPrioritySubscription(preferences,reviewedPolicy){
+  const config=readAssistantPreferences(preferences);
+  const answer=(matches,reason)=>({applies:config.enabled,matches,reason,canTrade:false});
+  if(!config.enabled)return answer(false,'assistant-disabled');
+  if(reviewedPolicy?.decision!=='allow'||!ASSISTANT_PRIORITIES.includes(reviewedPolicy.priority))
+    return answer(false,'reviewed-priority-required');
+  return answer(ASSISTANT_PRIORITIES.indexOf(reviewedPolicy.priority)<=ASSISTANT_PRIORITIES.indexOf(config.minimumPriority),'priority-filter');
+}
+
 // Preference matching only narrows an independently reviewed message. A match
 // never changes quote freshness, independent risk verdicts or send authority.
 function assistantSubscription(preferences,{center,kind,codes=[],sectors=[],opportunityLevel,
@@ -208,5 +222,5 @@ function assistantSubscription(preferences,{center,kind,codes=[],sectors=[],oppo
     (kind==='research'||kind==='summary'),'research-filter');
 }
 
-module.exports={DEFAULT_INVESTMENT_ASSISTANT,ASSISTANT_CATEGORIES,ASSISTANT_MODES,ASSISTANT_HORIZONS,ASSISTANT_REPORTS,
-  readAssistantPreferences,validateAssistantPreferences,assistantSchedule,assistantSubscription};
+module.exports={DEFAULT_INVESTMENT_ASSISTANT,ASSISTANT_CATEGORIES,ASSISTANT_MODES,ASSISTANT_HORIZONS,ASSISTANT_REPORTS,ASSISTANT_PRIORITIES,
+  readAssistantPreferences,validateAssistantPreferences,assistantSchedule,assistantSubscription,assistantPrioritySubscription};

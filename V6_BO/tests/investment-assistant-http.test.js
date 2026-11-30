@@ -29,13 +29,14 @@ test('assistant settings persist across authenticated devices, relogin and proce
   },'');
   assert.ok(login.body.token);
   const changed={enabled:true,mode:'watchlist-only',categories:{research:false,operations:false},
-    investmentHorizon:'short',maxOrdinaryPerDay:0,cooldownMinutes:45,
+    investmentHorizon:'short',minimumPriority:'P1',maxOrdinaryPerDay:0,cooldownMinutes:45,
     quietHours:{enabled:true,start:'23:00',end:'08:15'},
     schedule:{premarket:{time:'08:55'},close:{time:'15:20'},weekendSummary:true}};
   const saved=await f.app.request('/api/config','POST',{expectedRevision:first.revision,investmentAssistant:changed});
   assert.equal(saved.status,200);assert.equal(saved.body.ok,true);
   assert.equal(saved.body.revision,first.revision+1);
   const expected=saved.body.investmentAssistant;
+  assert.equal(expected.minimumPriority,'P1');
   assert.equal(expected.maxOrdinaryPerDay,0);assert.equal(expected.schedule.premarket.time,'08:55');
   assert.equal(saved.body.cfgRange.pushDailyMsgs.cur,0);
   assert.equal(saved.body.cfgRange.pushCooldownMin.cur,45);
@@ -48,11 +49,16 @@ test('assistant settings persist across authenticated devices, relogin and proce
     expectedRevision:saved.body.revision,investmentAssistant:{schedule:{auction:{time:'10:00'}}}
   });
   assert.equal(invalid.status,400);assert.equal(invalid.body.code,'CONFIG_INVALID');
+  const invalidPriority=await f.app.request('/api/config','POST',{
+    expectedRevision:saved.body.revision,investmentAssistant:{minimumPriority:'P9'}
+  });
+  assert.equal(invalidPriority.status,400);assert.equal(invalidPriority.body.code,'CONFIG_INVALID');
   assert.deepEqual((await f.app.request('/api/config')).body.investmentAssistant,expected);
   await f.replace();
   const restored=(await f.app.request('/api/config')).body;
   assert.equal(restored.revision,saved.body.revision);
   assert.deepEqual(restored.investmentAssistant,expected);
+  assert.equal(restored.investmentAssistant.minimumPriority,'P1');
   const onDisk=JSON.parse(fs.readFileSync(f.file,'utf8'));
   assert.deepEqual(onDisk.investmentAssistant,expected);
   assert.deepEqual(onDisk.custom,{kept:true});

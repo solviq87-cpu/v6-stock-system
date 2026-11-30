@@ -3,7 +3,7 @@
 // Compose only snapshots already obtained by the original runtime. This module
 // neither collects data nor decides A/B/C admission, priority or delivery rights.
 const {aShareCalendarDate,isAShareCalendarDate,MAX_MARKET_INSTANT}=require('./a-share-calendar');
-const {buildAssistantMessage,projectAssistantStock,projectAssistantFunds,CENTERS}=require('./investment-assistant-message');
+const {buildAssistantMessage,assistantCandidateScope,groupAssistantCandidates,projectAssistantFunds,CENTERS}=require('./investment-assistant-message');
 const {ASSISTANT_REPORTS}=require('./investment-assistant-preferences');
 const {createHash}=require('node:crypto');
 const TITLES=Object.freeze({premarket:'盘前计划',auction:'集合竞价分析',noon:'午间总结',close:'收盘复盘',evening:'明日投资预案'});
@@ -21,6 +21,8 @@ const newsCodes=x=>[...new Set(list(x).filter(code=>typeof code==='string'&&/^\d
 const newsSectors=x=>[...new Set(list(x).filter(name=>typeof name==='string'&&name.trim()&&name.length<=80&&
   !/[<>\u0000-\u001f\u007f]/.test(name)).map(name=>name.trim()))];
 const basisLine=line=>[...line.slice(0,480).trim()].slice(0,240).join('');
+const displayedCandidateScope=(scope,rows)=>({...scope,
+  omittedCodes:scope.omittedCodes.filter(code=>rows.some(row=>row?.code===code))});
 
 function currentSession(session,now) {
   const s=object(session),d=new Date(now+28800000),minute=d.getUTCHours()*60+d.getUTCMinutes();
@@ -81,7 +83,7 @@ function composeAssistantCenter(input={}) {
   if(!instant(now)) throw Error('助理中心时钟无效');
   const day=aShareCalendarDate(now),session=currentSession(x.session,now);
   const cards=[],sourceQuality={},details={market:[],sector:[],stock:[],portfolio:[],research:[],operations:[],auction:[]},detailEntries={};
-  function card(center,observations,refs,{stocks=[],risks=[],conditions=[],metadata=[]}={}) {
+  function card(center,observations,refs,{stocks=[],risks=[],conditions=[],metadata=[],candidateScope}={}) {
     const available=observations.length>0&&refs.length>0;
     const historical=refs.some(ref=>ref.tradeDate!==day||ref.kind!=='news'&&now-ref.sourceAt>15000)||!session.continuous;
     const mode=available?(historical?'dated-observation':'current-observation'):'unknown';
@@ -91,7 +93,8 @@ function composeAssistantCenter(input={}) {
       sourceAt:refs.length?Math.min(...refs.map(ref=>ref.sourceAt)):null,
       conclusion:available?(historical?'按原日期及原始时点展示观察资料。':'展示原系统当前观察结果。'):'该中心资料尚未取得可核对的来源和原始时点。',
       basis:observations,conditions,risks:[...risks,...(historical?['历史或非连续竞价资料不能形成当前参与机会。']:[])],
-      stocks:session.continuous?stocks:[]},{now});
+      stocks:session.continuous?stocks:[],
+      ...(candidateScope?{candidateScope:displayedCandidateScope(candidateScope,session.continuous?stocks:[])}:{})},{now});
     const result={id:center,label:CENTERS[center],ready:available,mode,
       sourceRefs:refs,dataQualityStatus:available?(historical?'historical':'documented'):'unknown',
       message,authorizesDelivery:false,canTrade:false};
@@ -130,17 +133,22 @@ function composeAssistantCenter(input={}) {
   card('sector',sectorLines,sectorRefs,{metadata:sectorMetadata,risks:['成交与资金估算不能互相替代，拥挤及持续性沿用原研究审核。']});
 
   const candidates=[],candidateRefs=[],stockLines=[];
-  for(const row of list(x.candidates)) {
-    const q=sourceReference(row,now,{kind:'stock'});
-    if(!q.ref||!/^\d{6}$/.test(row?.code||'')||!numeric(row.price)||row.price<=0) continue;
-    const view=projectAssistantStock(row,{now});
-    candidates.push({raw:row,view,sourceRef:q.ref});
-    candidateRefs.push(q.ref);
-    stockLines.push((text(row.name,80)||row.code)+'：原观察价格 '+row.price+'（'+stamp(q.ref.sourceAt)+'）'+
+  const candidateScope=assistantCandidateScope(x.candidates,x.candidateScope);
+  for(const group of groupAssistantCandidates(list(x.candidates),{now,candidateScope})) {
+    const row=group.rows[0],view=group.view;
+    // Group before filtering: a source-invalid duplicate must not disappear
+    // while a different member contributes the successful quote or risk pass.
+    const refs=[...new Map(group.rows.map(value=>sourceReference(value,now,{kind:'stock'}).ref)
+      .filter(Boolean).map(ref=>[JSON.stringify(ref),ref])).values()];
+    if(!refs.length||!view.identity.code) continue;
+    candidates.push({raw:row,raws:group.rows,view,sourceRef:refs[0],sourceRefs:refs});
+    candidateRefs.push(...refs);
+    stockLines.push((text(row.name,80)||row.code)+(view.quote.price===null?'：原观察报价存在冲突或缺少绑定':
+      '：原观察价格 '+view.quote.price+'（'+stamp(view.quote.quoteAt)+'）')+
       (session.continuous?'；'+view.opportunity.label:'；历史观察'));
     if(candidates.length>=3) break;
   }
-  card('stock',stockLines,candidateRefs,{stocks:candidates.map(row=>row.raw),
+  card('stock',stockLines,candidateRefs,{stocks:candidates.flatMap(row=>row.raws),candidateScope,
     risks:['仅投影原策略证据等级；最终推送准入由统一规则和独立风险机制裁决。']});
 
   const holdingLines=[],holdingRefs=[],holdingCodes=[];
@@ -180,15 +188,15 @@ function composeAssistantCenter(input={}) {
     '（'+stamp(auctionSource.ref.sourceAt)+'）'];
   return {schemaVersion:1,day,asOf:now,session,cards,
     messages:Object.fromEntries(cards.map(item=>[item.id,item.message])),
-    sourceQuality,details,detailEntries,news,candidates,sectorNames,holdingCodes,
+    sourceQuality,details,detailEntries,news,candidates,candidateScope,sectorNames,holdingCodes,
     auctionSource:details.auction.length?auctionSource.ref:null,
     ready:cards.some(item=>item.ready),authorizesDelivery:false,canTrade:false};
 }
 
 function buildAssistantCenter(input={}) {
-  const {detailEntries,...result}=composeAssistantCenter(input);
+  const {detailEntries,candidateScope,...result}=composeAssistantCenter(input);
   // Never return whole candidate/source records through the read-only API.
-  return {...result,candidates:result.candidates.map(item=>({...item.view,sourceRef:item.sourceRef}))};
+  return {...result,candidates:result.candidates.map(item=>({...item.view,sourceRef:item.sourceRef,sourceRefs:item.sourceRefs}))};
 }
 
 function buildAssistantScheduledReport(report,input={}) {
@@ -219,9 +227,10 @@ function buildAssistantScheduledReport(report,input={}) {
   }
   // Summary-only content never promotes ordinary, low-confidence or stale
   // candidates into an investment opportunity. Individual senders retain their rules.
-  const stocks=!researchOnly&&center.session.continuous
-    ?center.candidates.filter(item=>item.view.opportunity.level<=2).map(item=>item.raw):[];
-  const stockRefs=stocks.map(row=>center.candidates.find(item=>item.raw===row).sourceRef);
+  const selected=!researchOnly&&center.session.continuous
+    ?center.candidates.filter(item=>item.view.opportunity.level<=2):[];
+  const stocks=selected.flatMap(item=>item.raws);
+  const stockRefs=selected.flatMap(item=>item.sourceRefs);
   let message,sourceRefs,sourceAt,historical,contentCategories,settled=false;
   // Whole basis lines retain their original metadata. Removing omitted entries
   // is monotonic; no omitted headline may lend its codes or evidence hash to a
@@ -242,7 +251,8 @@ function buildAssistantScheduledReport(report,input={}) {
       reportTitle:TITLES[plan.key],judgedAt:now,source:sources.join(' / '),sourceAt,
       conclusion:TITLES[plan.key]+' · '+center.day+'。'+scope,basis:entries.map(entry=>entry.line),
       conditions:['以原策略条件和独立风险裁决为准；缺少证据时保持观察。'],
-      risks:['旧报价及非连续竞价资料不能形成当前参与建议。','未成熟样本不计算胜率，新闻分类不构成已核实的价格影响。'],stocks
+      risks:['旧报价及非连续竞价资料不能形成当前参与建议。','未成熟样本不计算胜率，新闻分类不构成已核实的价格影响。'],stocks,
+      candidateScope:displayedCandidateScope(center.candidateScope,stocks)
     },{now});
     const visible=new Set(message.renderedSections.basis.split('\n'));
     const retained=entries.filter(entry=>visible.has(basisLine(entry.line)));

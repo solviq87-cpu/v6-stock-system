@@ -25,16 +25,23 @@ function routeFixture(options = {}) {
   const helpers = between('function otpPurpose(', '// 绑定（或改绑）手机号');
   const routes = between("  if (p === '/api/lock/forgot'", "  if (p === '/api/lock/reset-pwd'");
   const h = otpFixture();
-  const state = { role: 'edit', primary: true, privateId: 'fixture-private', password: 'fixture-password', phone: 'fixture-phone', revision: 0, ...options };
+  const state = { role: 'edit', primary: true, privateId: 'fixture-private', password: 'fixture-password', phone: 'fixture-phone', revision: 0, epoch:0, storeRevision:0, storeAvailable:true, ...options };
   const c = { crypto: require('node:crypto'), privateOtp: h.otp, privateOtpPurposes: PURPOSES, process: {env:{}},
     accessSecret: {hash:'fixture-hash',gen:0}, S: {config:{}}, AUTH_CODES: state.authCodes || new Map(), clientIp: req => req.ip,
     phoneStore: () => ({ hash:state.phone }), phoneOk: value => value === state.phone,
     pwdOk: (value,role) => value === state.password && role === 'edit', roleOf: tok => tok === 'editor' ? state.role : null,
+    requireEditor: (_res,tok,req) => (tok || req.__tok) === 'editor' && state.role === 'edit',
+    isEditorReq: (req,tok) => (tok || req.__tok) === 'editor' && state.role === 'edit',
     feishuSecReady: () => !!state.privateId, isReplica: () => !state.primary,
+    userConfigStore:{verify:()=>{if(!state.storeAvailable)throw Error('isolated configuration unavailable');return state.storeRevision;}},
+    require(name){if(name==='./src/research/shortline-notice-scheduler')return {noticeAuthorityVersion:()=>state.epoch};throw Error('unexpected dependency '+name);},
     feishuChannel: () => ({ id:state.privateId, secret:'fixture-signing-key', revision:state.revision }),
     pushVerifyCode: (code,minutes,callback,label) => { h.outbox.push({ code, minutes, callback, label }); return true; },
     json: (_, value) => value };
   vm.createContext(c); vm.runInContext(helpers,c);
+  vm.runInContext(between('function _genCode(', '// 设备台账按 IP 归类'),c);
+  const authRoute=between("  if (p === '/api/auth/code' && req.method === 'POST') {", '  // 用授权码兑换设备令牌');
+  const authHandler=vm.runInContext('(function(req,res,body){const p="/api/auth/code";'+authRoute+'})',c);
   const handler = vm.runInContext('(function(req,res,p,body) {' + routes + '})',c);
   function client({ ip = 'fixture-origin', token = '' } = {}) {
     let cookie = '';
@@ -51,7 +58,8 @@ function routeFixture(options = {}) {
       }
     };
   }
-  return { ...h, state, client };
+  return { ...h, state, client, issueAuthCode: (role='view') => authHandler(
+    {method:'POST',__tok:'editor',ip:'fixture-origin'}, {setHeader(){}}, JSON.stringify({role,token:'editor'})) };
 }
 
 module.exports = { otpFixture, routeFixture };

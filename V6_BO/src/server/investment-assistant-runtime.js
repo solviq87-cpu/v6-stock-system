@@ -2,7 +2,7 @@
 
 const crypto=require('node:crypto');
 const {MAX_MARKET_INSTANT,aShareCalendarDate}=require('../core/a-share-calendar');
-const {assistantSchedule,assistantSubscription,ASSISTANT_REPORTS}=require('../core/investment-assistant-preferences');
+const {assistantSchedule,assistantSubscription,assistantPrioritySubscription,ASSISTANT_REPORTS}=require('../core/investment-assistant-preferences');
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 const stamp=value=>Number.isSafeInteger(value)&&value>0&&value<=MAX_MARKET_INSTANT;
 const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
@@ -156,8 +156,11 @@ function createInvestmentAssistantRuntime(deps){
       return null;
     }catch{return null;}
   }
-  function checkSubscription(event){
-    try{return assistantSubscription(deps.preferences(),event).matches===true;}catch{return false;}
+  function checkSubscription(event,policy){
+    try{
+      const preferences=deps.preferences(),selected=assistantSubscription(preferences,event);
+      return selected.matches===true?assistantPrioritySubscription(preferences,policy):selected;
+    }catch{return {matches:false,reason:'settings-unavailable'};}
   }
   function append(record){
     try{
@@ -207,7 +210,9 @@ function createInvestmentAssistantRuntime(deps){
     if(!sourceRefs)return {eventId,status:'blocked',reason:'source-references-invalid'};
     const policy=readPolicy(event,built.text,checkedAt,report);
     if(!maySend(policy))return {eventId,status:'blocked',reason:policy?'policy-denied':'policy-unavailable',policy};
-    if(!checkSubscription(event))return {eventId,status:'blocked',reason:'preference-denied',policy};
+    const subscription=checkSubscription(event,policy);
+    if(subscription.matches!==true)return {eventId,status:'blocked',
+      reason:subscription.reason==='priority-filter'?'priority-preference-denied':'preference-denied',policy};
     return {eventId,status:'approved',text:built.text,event,policy,checkedAt,sourceRefs};
   }
 
@@ -280,7 +285,7 @@ function createInvestmentAssistantRuntime(deps){
           try{active=getSchedule(time);}catch{return deny('assistant-settings-unavailable');}
           if(!active.reports.some(item=>item.key===report.key&&item.day===report.day&&item.dueAt===report.dueAt&&item.expiresAt===report.expiresAt))
             return deny('assistant-schedule-revoked');
-          if(!checkSubscription(candidate.event))return deny('assistant-preference-revoked');
+          if(checkSubscription(candidate.event,base.policy).matches!==true)return deny('assistant-preference-revoked');
           const review=readPolicy(candidate.event,candidate.text,time,report);
           if(!maySend(review)||review.ruleVersion!==base.policy.ruleVersion||review.eventId!==eventId||
               review.category!==base.policy.category||review.priority!==base.policy.priority||review.privacy!==base.policy.privacy||

@@ -5,7 +5,7 @@
   "timeZone": "Asia/Shanghai",
   "scope": "第二份工程续接；第一份规则定义由规则专项负责，总管统一合并、部署与验收。保留原36项，不增加任务。",
   "baseline": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
-  "continuationParent": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+  "continuationParent": "dbed971a95c244435c51cd01e68fa6bfca26f116",
   "originalMatrix": {
     "path": "V6_BO/docs/validation/fayo-assistant-recovery-20261130/ACCEPTANCE_MATRIX.json",
     "sha256": "20bf01f11839be9c2decea407e690e32a9d26b3f2f6802cbb954b2acae1a0b8f",
@@ -15,34 +15,31 @@
   "verification": {
     "currentCandidate": {
       "sha": null,
+      "identity": "containing commit / exact PR head",
       "nativeRegression": {
         "status": "passed-current-local-frozen-source",
-        "tests": 10275,
-        "passed": 10271,
+        "tests": 10332,
+        "passed": 10328,
         "failed": 0,
         "skipped": 4,
         "cancelled": 0,
-        "evidence": "VALIDATION.json"
+        "evidence": "../fayo-assistant-integrated-fixes-20261130/VALIDATION.json"
       },
       "staticChecks": {
-        "status": "passed-current-source",
+        "status": "passed",
         "fullServerSmoke": "passed",
-        "offlineNormalBoot": "passed",
-        "evidence": "VALIDATION.json"
+        "offlineNormalBoot": "passed"
       },
+      "sourceFingerprint": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+      "sourceScope": "code, configuration and tests; excludes docs, archive and dependencies",
+      "nonDocumentInventoryFingerprint": "6c89524ac150326a2b1e3851c21d0df00415c43491509fa9c8844d5ab0f64c9b",
       "remoteWorkflowRuns": [],
       "browser": {
         "status": "pending-current-containing-commit",
-        "previousCandidate": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
-        "previousCompleteWorkflows": "both failed at shared-template busy",
-        "previousEvidence": "REMOTE_FIFTH_RUN.json",
-        "repairEvidence": [
-          "completion-round/browser/home-read-synchronization-review.json"
-        ]
-      },
-      "identity": "containing commit / exact PR head; frozen non-document source manifest",
-      "sourceFingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
-      "priorNativeSourceFingerprint": "860506faf7e1a203fec867e924883d443b9fd669892bd6af95d86e18d5d59c18"
+        "previousCandidate": "dbed971a95c244435c51cd01e68fa6bfca26f116",
+        "previousCompleteWorkflows": "PR and push success, historical only",
+        "previousEvidence": "../fayo-assistant-integrated-fixes-20261130/BASE_CI.json"
+      }
     },
     "historicalOnly": {
       "parentNative": {
@@ -86,6 +83,41 @@
         "allWorkflows": "6/6 success",
         "native": "9922/9922, no failure/cancellation/skip",
         "browser": "both complete workflows; 47 script entrypoints; see REMOTE_THIRD_RUN.json"
+      },
+      "previousProducerCandidate": {
+        "sha": "dbed971a95c244435c51cd01e68fa6bfca26f116",
+        "verification": {
+          "sha": null,
+          "nativeRegression": {
+            "status": "passed-current-local-frozen-source",
+            "tests": 10275,
+            "passed": 10271,
+            "failed": 0,
+            "skipped": 4,
+            "cancelled": 0,
+            "evidence": "VALIDATION.json"
+          },
+          "staticChecks": {
+            "status": "passed-current-source",
+            "fullServerSmoke": "passed",
+            "offlineNormalBoot": "passed",
+            "evidence": "VALIDATION.json"
+          },
+          "remoteWorkflowRuns": [],
+          "browser": {
+            "status": "pending-current-containing-commit",
+            "previousCandidate": "ef7cc41482107f4f7ff53a599a39fdba818db49f",
+            "previousCompleteWorkflows": "both failed at shared-template busy",
+            "previousEvidence": "REMOTE_FIFTH_RUN.json",
+            "repairEvidence": [
+              "completion-round/browser/home-read-synchronization-review.json"
+            ]
+          },
+          "identity": "containing commit / exact PR head; frozen non-document source manifest",
+          "sourceFingerprint": "31c9e6604c4b6135e8a436e68cd1bf560679f74ac6447f7530da254632bc9820",
+          "priorNativeSourceFingerprint": "860506faf7e1a203fec867e924883d443b9fd669892bd6af95d86e18d5d59c18"
+        },
+        "remoteRunsEvidence": "../fayo-assistant-integrated-fixes-20261130/BASE_CI.json"
       }
     },
     "localBrowserReview": {
@@ -325,6 +357,13 @@
         "V6_BO/docs/validation/fayo-assistant-continuation-20261130/COMPLETION_ROUND.md",
         "V6_BO/docs/validation/fayo-assistant-continuation-20261130/VALIDATION.json"
       ]
+    },
+    "integratedFixes": {
+      "scope": "同股证据、五类摘要优先级/历史身份、五分钟授权码与实际摘要适配修复；组件与精确版本门禁，不代替生产或真机。",
+      "paths": [
+        "V6_BO/docs/validation/fayo-assistant-integrated-fixes-20261130/README.md",
+        "V6_BO/docs/validation/fayo-assistant-integrated-fixes-20261130/VALIDATION.json"
+      ]
     }
   },
   "items": [
@@ -359,12 +398,13 @@
       "name": "四级优先级",
       "engineering": {
         "status": "validated-component",
-        "established": "P0—P3、同级FIFO、有界队列及一次性P0普通额度/免打扰豁免已有隔离验证；伪造优先级、force、manual不能授予豁免。",
+        "established": "P0—P3、同级FIFO、有界队列及一次性P0普通额度/免打扰豁免已有隔离验证；伪造优先级、force、manual不能授予豁免。 新增原配置最低摘要优先级，预览/排队/发送前按真实批准的优先级消费；默认P3，不能用调用方P0或偏好授予豁免。当前仅作用于五类助理摘要。",
         "pending": "精确最终候选复验另记；真实规则批准仍待接。",
         "evidenceRefs": [
           "priority",
           "authority",
-          "transport"
+          "transport",
+          "integratedFixes"
         ]
       },
       "rulesIntegration": {
@@ -687,13 +727,14 @@
       "name": "多策略候选合并",
       "engineering": {
         "status": "partial",
-        "established": "原四套策略保留；P03在原合并器先筛选再排序取最多4个信号，来源引用与最终入选一致，补持续大单流入原正文分组；预拼多股正文不能安全重排时整段拒绝。P12只绑定实际入选最多8条原新闻。",
+        "established": "原四套策略保留；P03在原合并器先筛选再排序取最多4个信号，来源引用与最终入选一致，补持续大单流入原正文分组；预拼多股正文不能安全重排时整段拒绝。P12只绑定实际入选最多8条原新闻。 最新原生产者完整保留；另按同股同原报价证据合并展示前候选，保留32行预算外同股否决及冲突限制，不用命中数升级。实际摘要适配清空股票时同步清空范围，新增反例修前0/1、关联189/189。",
         "pending": "全部正式候选到统一事实、目录裁决和完整台账的合并链仍未完成。",
         "evidenceRefs": [
           "message",
           "recovery",
           "producerIntraday",
-          "producerNews"
+          "producerNews",
+          "integratedFixes"
         ]
       },
       "rulesIntegration": {
@@ -833,7 +874,7 @@
       "name": "个性化设置",
       "engineering": {
         "status": "partial",
-        "established": "既有八种模式、八类分类和五时段设置保留；P03/P12/P07开始由原实际发送入口消费已保存开关及相应范围。已受保存配置约束的在途消息，在配置消失后不退回旧用户兼容。共用股票核对冻结行和可绑定的实际正文范围；P06 name-only 无法证明全文身份时，在持仓/自选/行业模式整条拒发。保存设置撤销、回调内变更及Promise拒绝已纳入最终282/282，独立组合2/2。 本轮多个原裸摘要分支开始消费保存设置；news=true、portfolio=false可生成并发送纯新闻正文，零账户读取。私密beforeSend提前到页面提醒/观察封存前，同时保留原入队及逐次检查。WebPush普通review与独立risk按原类型分别处理，研究档案不因关闭通知而抹除。",
+        "established": "既有八种模式、八类分类和五时段设置保留；P03/P12/P07开始由原实际发送入口消费已保存开关及相应范围。已受保存配置约束的在途消息，在配置消失后不退回旧用户兼容。共用股票核对冻结行和可绑定的实际正文范围；P06 name-only 无法证明全文身份时，在持仓/自选/行业模式整条拒发。保存设置撤销、回调内变更及Promise拒绝已纳入最终282/282，独立组合2/2。 本轮多个原裸摘要分支开始消费保存设置；news=true、portfolio=false可生成并发送纯新闻正文，零账户读取。私密beforeSend提前到页面提醒/观察封存前，同时保留原入队及逐次检查。WebPush普通review与独立risk按原类型分别处理，研究档案不因关闭通知而抹除。 五类摘要新增最低优先级保存与重新发送复核；原其他生产者仍消费各自已接的分类/模式，不宣称已经全类统一消费minimumPriority。",
         "pending": "本轮只据可证明范围收窄；无完整个人/行业正文身份时拒绝整条，正式规则、全原生产者和现场设置生效仍待。",
         "evidenceRefs": [
           "preferences",
@@ -843,7 +884,8 @@
           "producerNews",
           "producerPaper",
           "producerStock",
-          "completionRound"
+          "completionRound",
+          "integratedFixes"
         ]
       },
       "rulesIntegration": {
@@ -976,11 +1018,12 @@
       "name": "验证码发送及输入验证",
       "engineering": {
         "status": "validated-component",
-        "established": "原/api/auth/code六位授权码通知已复用独立私密安全队列；原10分钟兑换、最长5分钟派发、当前grant/权限复核。8反例0/8→8/8，关联48/48及HTTP3/3。",
+        "established": "原私密OTP和独立安全队列保留。/api/auth/code签发、派发及兑换统一原五分钟期限，严格六位随机码、碰撞耗尽拒绝、原用途/账户/通道/签发者/主实例代次绑定；确认设备后再复核。安全98/98、HTTP及持久化17/17、OTP及最新WebPush消费者51/51为隔离关联证据。",
         "pending": "真实网关、手机输入及全部安全用途仍分别待现场。",
         "evidenceRefs": [
           "security",
-          "transport"
+          "transport",
+          "integratedFixes"
         ]
       },
       "rulesIntegration": {
@@ -1028,13 +1071,14 @@
       "name": "设备授权",
       "engineering": {
         "status": "partial",
-        "established": "原授权码通知与grant存活、角色、原到期及当前请求权限绑定，已兑/撤权/替换后不再外发。",
+        "established": "原授权码通知与grant存活、角色、原到期及当前请求权限绑定，已兑/撤权/替换后不再外发。 授权码签发/发送/兑换绑定原用途、账户、私密通道、签发者与主实例代次；设备确认后再次复核，撤权再恢复不会复活旧授权。",
         "pending": "正式跨设备签发/兑换和设备接收仍待现场，原授权流程保持。",
         "evidenceRefs": [
           "security",
           "persistence",
           "transport",
-          "authority"
+          "authority",
+          "integratedFixes"
         ]
       },
       "rulesIntegration": {
@@ -1056,7 +1100,7 @@
       "name": "双端设置同步",
       "engineering": {
         "status": "partial",
-        "established": "两个已登录HTTP客户端共享原配置的CAS/冲突/读回证据保留；本轮P03/P12/P07及共用结构化股票入口消费同一后台保存值并在等待后重读。四处标签改名不改变配置字段。 本轮新接线使用同一原配置正本；WebPush普通许可由原配置提交同步撤销，其他原生产者在实际发送前重读保存值。",
+        "established": "两个已登录HTTP客户端共享原配置的CAS/冲突/读回证据保留；本轮P03/P12/P07及共用结构化股票入口消费同一后台保存值并在等待后重读。四处标签改名不改变配置字段。 本轮新接线使用同一原配置正本；WebPush普通许可由原配置提交同步撤销，其他原生产者在实际发送前重读保存值。 原HTTP覆盖最低优先级的共享保存、旧客户端省略字段保留已有值与修订冲突；页面保留最新四处行为标签。",
         "pending": "当前精确提交的完整双端浏览器与用户实际设备同步另验；后台组件通过不代表真机收到。",
         "evidenceRefs": [
           "preferences",
@@ -1067,7 +1111,8 @@
           "producerPaper",
           "producerLabels",
           "producerStock",
-          "completionRound"
+          "completionRound",
+          "integratedFixes"
         ]
       },
       "rulesIntegration": {
@@ -1295,7 +1340,7 @@
       "name": "敏感信息保护",
       "engineering": {
         "status": "validated-component",
-        "established": "原配置脱敏、日志白名单及安全队列隔离保留；P03/P12/P07沿原私密通道，P07编辑者SSE不扩大。完整正文及原事实封存为内存消费，未新增公开账本或泄露凭据。共用股票仅在原结构化推荐/观察类型收窄偏好，个人模式不向公共/邮箱路径读取私密持仓；原风险/安全用途和grant审核链保留。 纯新闻配置不会读取或带出账户；共用私密守卫先于编辑者SSE和观察封存。浏览器原风险与普通通知区分，仍发送空payload，私有研究内容不出现在推送载荷。",
+        "established": "原配置脱敏、日志白名单及安全队列隔离保留；P03/P12/P07沿原私密通道，P07编辑者SSE不扩大。完整正文及原事实封存为内存消费，未新增公开账本或泄露凭据。共用股票仅在原结构化推荐/观察类型收窄偏好，个人模式不向公共/邮箱路径读取私密持仓；原风险/安全用途和grant审核链保留。 纯新闻配置不会读取或带出账户；共用私密守卫先于编辑者SSE和观察封存。浏览器原风险与普通通知区分，仍发送空payload，私有研究内容不出现在推送载荷。 授权码返回和兑换接口no-store；历史显示消息/事件身份，不包含验证码明文；安全队列及原限流保持。",
         "pending": "正式私有配置、实际日志/通道及设备权限仍需现场验证。",
         "evidenceRefs": [
           "security",
@@ -1307,7 +1352,8 @@
           "producerNews",
           "producerPaper",
           "producerStock",
-          "completionRound"
+          "completionRound",
+          "integratedFixes"
         ]
       },
       "rulesIntegration": {
@@ -1329,7 +1375,7 @@
       "name": "双端完整 UI 及业务联动",
       "engineering": {
         "status": "pending-exact-candidate",
-        "established": "ef7双套完整UI失败已保存原日志；仅修复其中首页三条既有后台读取与模板检查的先后同步，保留原5秒总预算、模板3次150ms及原断言，其他46个脚本与8个工作流保持。新接线已由原发送路径消费共享设置。",
+        "established": "ef7双套完整UI失败已保存原日志；仅修复其中首页三条既有后台读取与模板检查的先后同步，保留原5秒总预算、模板3次150ms及原断言，其他46个脚本与8个工作流保持。新接线已由原发送路径消费共享设置。 本次在dbed971a已通过的完整UI基础上保留原47入口，新增摘要优先级及历史查询验证；三方标签冲突已解决，最终新SHA完整浏览器结果单独取证。",
         "pending": "当前精确提交的完整47脚本双套回执及真实双端现场待验；旧候选绿灯不能挪用。",
         "evidenceRefs": [
           "ui",
@@ -1338,7 +1384,8 @@
           "producerLabels",
           "producerRound",
           "producerStock",
-          "completionRound"
+          "completionRound",
+          "integratedFixes"
         ]
       },
       "rulesIntegration": {
@@ -1360,7 +1407,7 @@
       "name": "全量回归测试",
       "engineering": {
         "status": "pending-exact-candidate",
-        "established": "本轮冻结全量10275项：10271通过、0失败、0取消、4条件跳过；源码指纹前后相同，静态、完整后台正常与禁网启动通过。父ef7两套原生各10064/10064，仅作历史。",
+        "established": "本次组合冻结全量10332项：10328通过、0失败、0取消、4条件跳过；2940项活动代码/配置/测试指纹前后相同，另存完整非文档文件清单；静态、后台正常及禁网启动通过。父dbed971a六工作流成功仅作为历史。",
         "pending": "本轮精确提交原CI及完整双端UI待远端回执；正式规则接入、生产及现场另验。",
         "evidenceRefs": [
           "recovery",
@@ -1371,7 +1418,8 @@
           "producerIntraday",
           "producerNews",
           "producerPaper",
-          "producerStock"
+          "producerStock",
+          "integratedFixes"
         ]
       },
       "rulesIntegration": {

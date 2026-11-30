@@ -90,19 +90,20 @@ function authorizationCodeEndpoint(f){
   const route=section("  if (p === '/api/auth/code' && req.method === 'POST') {",'  // 用授权码兑换设备令牌');
   f.editor=true;f.ordinaryCodeAttempts=0;
   Object.assign(f.c,{AUTH_CODES:new Map(),clientIp:()=> 'isolated-address',
+    accessSecret:{hash:'isolated-account-hash',gen:1},privateOtp:require('../src/server/private-otp').createPrivateOtp(),
     requireEditor:()=>f.editor,isEditorReq:()=>f.editor,json:(_res,value)=>value,
     pushAll:(text,_force,options)=>{f.ordinaryCodeAttempts++;void f.private(text,options);return true;}});
-  for(const name of ['_genCode','_sweepCodes'])vm.runInContext(fn(name),f.c);
+  for(const name of ['_genCode','_sweepCodes','authCodeAccountBinding','currentAuthCode'])vm.runInContext(fn(name),f.c);
   const handle=vm.runInContext('(function(req,res,body){const p="/api/auth/code";'+route+'})',f.c);
-  return role=>handle({method:'POST'},{},JSON.stringify({token:'isolated-editor',role:role||'edit'}));
+  return role=>handle({method:'POST'},{setHeader(){}},JSON.stringify({token:'isolated-editor',role:role||'edit'}));
 }
 
 test('actual authorization code notification uses the security lane while ordinary I/O is hung',async()=>{
   const f=fixture(),issue=authorizationCodeEndpoint(f);
   f.mode=call=>call.text==='hung ordinary'?'hang':'accepted';
   void f.private('hung ordinary');await f.advance(0);
-  const issued=issue();assert.equal(issued.ok,true);assert.equal(issued.expMin,10);
-  assert.equal(f.c.AUTH_CODES.get(issued.code).exp,START+600000,'original ten-minute redemption is preserved');
+  const issued=issue();assert.equal(issued.ok,true);assert.equal(issued.expMin,5);
+  assert.equal(f.c.AUTH_CODES.get(issued.code).exp,START+300000,'redemption uses the requested original five-minute deadline');
   await f.advance(1200);
   assert.equal(f.ordinaryCodeAttempts,0,'credentials must not enter pushAll ordinary quotas or response queue');
   assert.equal(f.calls.length,2);assert.equal(f.calls[1].id,'private-fixture');

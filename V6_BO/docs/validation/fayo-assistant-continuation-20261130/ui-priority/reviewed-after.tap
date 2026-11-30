@@ -1,0 +1,436 @@
+TAP version 13
+# Subtest: an unconfigured assistant is opt-in and defaults cannot be mutated across reads
+ok 1 - an unconfigured assistant is opt-in and defaults cannot be mutated across reads
+  ---
+  duration_ms: 5.967628
+  type: 'test'
+  ...
+# Subtest: partial edits preserve unrelated categories, schedule and user preferences
+ok 2 - partial edits preserve unrelated categories, schedule and user preferences
+  ---
+  duration_ms: 0.792604
+  type: 'test'
+  ...
+# Subtest: unknown keys, coercions, unsafe structures, dates and versions fail before persistence
+ok 3 - unknown keys, coercions, unsafe structures, dates and versions fail before persistence
+  ---
+  duration_ms: 6.557876
+  type: 'test'
+  ...
+# Subtest: the five configured default times select only their own existing report type
+ok 4 - the five configured default times select only their own existing report type
+  ---
+  duration_ms: 1.378358
+  type: 'test'
+  ...
+# Subtest: catchup expires at five minutes and auction never crosses continuous-session opening
+ok 5 - catchup expires at five minutes and auction never crosses continuous-session opening
+  ---
+  duration_ms: 2.322586
+  type: 'test'
+  ...
+# Subtest: schedule changes do not invent a second per-day report identity
+ok 6 - schedule changes do not invent a second per-day report identity
+  ---
+  duration_ms: 1.750898
+  type: 'test'
+  ...
+# Subtest: custom report time and disable state are the effective values
+ok 7 - custom report time and disable state are the effective values
+  ---
+  duration_ms: 1.860122
+  type: 'test'
+  ...
+# Subtest: intraday monitoring is bounded by the two original windows and grants no trading permission
+ok 8 - intraday monitoring is bounded by the two original windows and grants no trading permission
+  ---
+  duration_ms: 3.553491
+  type: 'test'
+  ...
+# Subtest: a real closed holiday permits research evening only, with optional Sunday summary
+ok 9 - a real closed holiday permits research evening only, with optional Sunday summary
+  ---
+  duration_ms: 1.884095
+  type: 'test'
+  ...
+# Subtest: unknown calendars, stale session days, wrong minutes and invalid clocks fail closed
+ok 10 - unknown calendars, stale session days, wrong minutes and invalid clocks fail closed
+  ---
+  duration_ms: 3.924785
+  type: 'test'
+  ...
+# Subtest: Shanghai midnight cannot replay yesterday and output is independent of host timezone
+ok 11 - Shanghai midnight cannot replay yesterday and output is independent of host timezone
+  ---
+  duration_ms: 316.379807
+  type: 'test'
+  ...
+# Subtest: explicit category and sender authorization are required even for high-priority or force-like input
+ok 12 - explicit category and sender authorization are required even for high-priority or force-like input
+  ---
+  duration_ms: 0.928077
+  type: 'test'
+  ...
+# Subtest: the eight modes only narrow categories and never create risk or trading authority
+ok 13 - the eight modes only narrow categories and never create risk or trading authority
+  ---
+  duration_ms: 5.523797
+  type: 'test'
+  ...
+# Subtest: personal modes require their own authorized source and cannot leak unrelated symbols in a mixed message
+ok 14 - personal modes require their own authorized source and cannot leak unrelated symbols in a mixed message
+  ---
+  duration_ms: 1.215618
+  type: 'test'
+  ...
+# Subtest: low-confidence opt-in cannot turn level four, absent grade or a score into a usable opportunity
+ok 15 - low-confidence opt-in cannot turn level four, absent grade or a score into a usable opportunity
+  ---
+  duration_ms: 0.88802
+  type: 'test'
+  ...
+# Subtest: security subscriptions remain independent but cannot bypass their own switch or authorization
+ok 16 - security subscriptions remain independent but cannot bypass their own switch or authorization
+  ---
+  duration_ms: 0.686679
+  type: 'test'
+  ...
+# Subtest: mixed reports must satisfy every actual category, personal authorization and selected subscription scope
+ok 17 - mixed reports must satisfy every actual category, personal authorization and selected subscription scope
+  ---
+  duration_ms: 1.163233
+  type: 'test'
+  ...
+# Subtest: validated preferences survive the existing private config store and preserve revision conflict protection
+ok 18 - validated preferences survive the existing private config store and preserve revision conflict protection
+  ---
+  duration_ms: 16.161981
+  type: 'test'
+  ...
+# Subtest: priority preferences migrate old settings, validate exact levels and remain a narrowing filter
+ok 19 - priority preferences migrate old settings, validate exact levels and remain a narrowing filter
+  ---
+  duration_ms: 10.976993
+  type: 'test'
+  ...
+# Subtest: preview, enqueue and final dispatch all consume the independently reviewed priority
+ok 20 - preview, enqueue and final dispatch all consume the independently reviewed priority
+  ---
+  duration_ms: 9.475407
+  type: 'test'
+  ...
+# Subtest: P0 remains selected at every threshold and an invalid or disabled preference never authorizes it
+ok 21 - P0 remains selected at every threshold and an invalid or disabled preference never authorizes it
+  ---
+  duration_ms: 11.978133
+  type: 'test'
+  ...
+# Subtest: priority saves through the original configuration CAS and survives a fresh store read
+ok 22 - priority saves through the original configuration CAS and survives a fresh store read
+  ---
+  duration_ms: 23.848784
+  type: 'test'
+  ...
+# Subtest: older clients omitting priority preserve the saved threshold through both configuration paths
+ok 23 - older clients omitting priority preserve the saved threshold through both configuration paths
+  ---
+  duration_ms: 1.50036
+  type: 'test'
+  ...
+# Subtest: a changed independent priority verdict revokes the queued message instead of promoting it
+ok 24 - a changed independent priority verdict revokes the queued message instead of promoting it
+  ---
+  duration_ms: 2.318743
+  type: 'test'
+  ...
+# Subtest: both device drafts preserve priority, detect competing edits, and distinguish message and event identifiers
+ok 25 - both device drafts preserve priority, detect competing edits, and distinguish message and event identifiers
+  ---
+  duration_ms: 2.071602
+  type: 'test'
+  ...
+# Subtest: history preserves distinct message identities without exposing invalid identifiers
+ok 26 - history preserves distinct message identities without exposing invalid identifiers
+  ---
+  duration_ms: 0.64633
+  type: 'test'
+  ...
+# Subtest: history labels recognize only documented stage and reason names
+ok 27 - history labels recognize only documented stage and reason names
+  ---
+  duration_ms: 0.581475
+  type: 'test'
+  ...
+# Subtest: preview applies the same real report and policy hooks but never writes or sends
+ok 28 - preview applies the same real report and policy hooks but never writes or sends
+  ---
+  duration_ms: 11.695778
+  type: 'test'
+  ...
+# Subtest: a rules-approved preview does not claim dispatch availability without the original private authority
+ok 29 - a rules-approved preview does not claim dispatch availability without the original private authority
+  ---
+  duration_ms: 1.948355
+  type: 'test'
+  ...
+# Subtest: structured source references retain original instants and types without storing private source labels
+ok 30 - structured source references retain original instants and types without storing private source labels
+  ---
+  duration_ms: 8.797615
+  type: 'test'
+  ...
+# Subtest: bad or conflicting source structures block both preview and enqueue without silently dropping evidence
+ok 31 - bad or conflicting source structures block both preview and enqueue without silently dropping evidence
+  ---
+  duration_ms: 5.486027
+  type: 'test'
+  ...
+# Subtest: rejected async policy and persistence implementations fail closed without process-level rejection
+ok 32 - rejected async policy and persistence implementations fail closed without process-level rejection
+  ---
+  duration_ms: 13.484248
+  type: 'test'
+  ...
+# Subtest: queued and sending records are durable before the original sender is invoked
+ok 33 - queued and sending records are durable before the original sender is invoked
+  ---
+  duration_ms: 2.096269
+  type: 'test'
+  ...
+# Subtest: normal in-process ticks never replay an accepted or still pending scheduled report
+ok 34 - normal in-process ticks never replay an accepted or still pending scheduled report
+  ---
+  duration_ms: 3.114734
+  type: 'test'
+  ...
+# Subtest: timeout and ambiguous receipts remain unknown through restart without automatic resend
+ok 35 - timeout and ambiguous receipts remain unknown through restart without automatic resend
+  ---
+  duration_ms: 2.686181
+  type: 'test'
+  ...
+# Subtest: restart pending records project unknown read-only, then conservatively record unknown without replay
+ok 36 - restart pending records project unknown read-only, then conservatively record unknown without replay
+  ---
+  duration_ms: 3.731385
+  type: 'test'
+  ...
+# Subtest: storage failure before reservation or sending blocks all sender access, including later ticks
+ok 37 - storage failure before reservation or sending blocks all sender access, including later ticks
+  ---
+  duration_ms: 6.155366
+  type: 'test'
+  ...
+# Subtest: corrupt or unreadable existing history fails closed before building a new report
+ok 38 - corrupt or unreadable existing history fails closed before building a new report
+  ---
+  duration_ms: 4.571452
+  type: 'test'
+  ...
+# Subtest: data-unavailable reports leave no repetitive log or send trail
+ok 39 - data-unavailable reports leave no repetitive log or send trail
+  ---
+  duration_ms: 0.758783
+  type: 'test'
+  ...
+# Subtest: missing, unknown, malformed and forbidden policy outcomes never create an outgoing job
+ok 40 - missing, unknown, malformed and forbidden policy outcomes never create an outgoing job
+  ---
+  duration_ms: 4.184714
+  type: 'test'
+  ...
+# Subtest: queued policy version changes, revoked preference and role ABA are blocked on actual dispatch
+ok 41 - queued policy version changes, revoked preference and role ABA are blocked on actual dispatch
+  ---
+  duration_ms: 9.9409
+  type: 'test'
+  ...
+# Subtest: policy expiry is frozen and never extended by a later allowed decision
+ok 42 - policy expiry is frozen and never extended by a later allowed decision
+  ---
+  duration_ms: 1.253916
+  type: 'test'
+  ...
+# Subtest: the original queue records expired only when waiting past deadline prevented the transport
+ok 43 - the original queue records expired only when waiting past deadline prevented the transport
+  ---
+  duration_ms: 2.868883
+  type: 'test'
+  ...
+# Subtest: a clock rollback blocks the original queued dispatch without inventing a proven expiration
+ok 44 - a clock rollback blocks the original queued dispatch without inventing a proven expiration
+  ---
+  duration_ms: 2.410418
+  type: 'test'
+  ...
+# Subtest: authority or time changes during durable writing cannot call the sender
+ok 45 - authority or time changes during durable writing cannot call the sender
+  ---
+  duration_ms: 1.351675
+  type: 'test'
+  ...
+# Subtest: delayed report completion is checked against authority and original expiry
+ok 46 - delayed report completion is checked against authority and original expiry
+  ---
+  duration_ms: 2.375773
+  type: 'test'
+  ...
+# Subtest: concurrent ticks share the original invocation and do not duplicate build or reservation
+ok 47 - concurrent ticks share the original invocation and do not duplicate build or reservation
+  ---
+  duration_ms: 0.503589
+  type: 'test'
+  ...
+# Subtest: sender rejection, throw and rejected promise retain reservations and never certify a device
+ok 48 - sender rejection, throw and rejected promise retain reservations and never certify a device
+  ---
+  duration_ms: 2.545648
+  type: 'test'
+  ...
+# Subtest: legacy values project into disabled assistant defaults without changing legacy configuration
+ok 49 - legacy values project into disabled assistant defaults without changing legacy configuration
+  ---
+  duration_ms: 5.237185
+  type: 'test'
+  ...
+# Subtest: stored preferences are authoritative and independent returned snapshots cannot mutate settings
+ok 50 - stored preferences are authoritative and independent returned snapshots cannot mutate settings
+  ---
+  duration_ms: 1.336689
+  type: 'test'
+  ...
+# Subtest: assistant edits produce one complete patch for original limits, quiet hours and unrelated settings
+ok 51 - assistant edits produce one complete patch for original limits, quiet hours and unrelated settings
+  ---
+  duration_ms: 1.10637
+  type: 'test'
+  ...
+# Subtest: conflicting old and new values reject the whole patch while equal values are accepted
+ok 52 - conflicting old and new values reject the whole patch while equal values are accepted
+  ---
+  duration_ms: 3.79293
+  type: 'test'
+  ...
+# Subtest: old-client limit edits update stored assistant settings and preserve zero as unlimited
+ok 53 - old-client limit edits update stored assistant settings and preserve zero as unlimited
+  ---
+  duration_ms: 0.571843
+  type: 'test'
+  ...
+# Subtest: quiet disable and re-enable mirror the original equal-times convention without losing the saved end
+ok 54 - quiet disable and re-enable mirror the original equal-times convention without losing the saved end
+  ---
+  duration_ms: 1.462208
+  type: 'test'
+  ...
+# Subtest: a partial old-client quiet edit uses the effective other endpoint and does not change unrelated fields
+ok 55 - a partial old-client quiet edit uses the effective other endpoint and does not change unrelated fields
+  ---
+  duration_ms: 1.060386
+  type: 'test'
+  ...
+# Subtest: malformed settings, shared limits and containers reject without mutating any input
+ok 56 - malformed settings, shared limits and containers reject without mutating any input
+  ---
+  duration_ms: 11.818475
+  type: 'test'
+  ...
+# Subtest: an enabled empty quiet window cannot claim to be active while the original sender treats it as disabled
+ok 57 - an enabled empty quiet window cannot claim to be active while the original sender treats it as disabled
+  ---
+  duration_ms: 0.7771
+  type: 'test'
+  ...
+# Subtest: mirrored settings persist together in the original store and stale revisions cannot replace the winning edit
+ok 58 - mirrored settings persist together in the original store and stale revisions cannot replace the winning edit
+  ---
+  duration_ms: 24.558443
+  type: 'test'
+  ...
+# Subtest: assistant UI reads canonical booleans and zero limits without inventing an incomplete default
+ok 59 - assistant UI reads canonical booleans and zero limits without inventing an incomplete default
+  ---
+  duration_ms: 11.804886
+  type: 'test'
+  ...
+# Subtest: assistant settings use the original revision CAS and verify the persisted readback
+ok 60 - assistant settings use the original revision CAS and verify the persisted readback
+  ---
+  duration_ms: 5.358608
+  type: 'test'
+  ...
+# Subtest: empty numeric drafts never silently become zero or an unlimited message budget during sync
+ok 61 - empty numeric drafts never silently become zero or an unlimited message budget during sync
+  ---
+  duration_ms: 2.397107
+  type: 'test'
+  ...
+# Subtest: a concurrent 409 leaves the draft and baseline intact and does not retry the write
+ok 62 - a concurrent 409 leaves the draft and baseline intact and does not retry the write
+  ---
+  duration_ms: 2.473417
+  type: 'test'
+  ...
+# Subtest: an accepted setting write with failed readback is only reread on an explicit retry
+ok 63 - an accepted setting write with failed readback is only reread on an explicit retry
+  ---
+  duration_ms: 2.535815
+  type: 'test'
+  ...
+# Subtest: a later concurrent update cannot be mistaken for the saved draft
+ok 64 - a later concurrent update cannot be mistaken for the saved draft
+  ---
+  duration_ms: 3.624976
+  type: 'test'
+  ...
+# Subtest: explicit draft rebase preserves the other device edits and identifies only actual conflicts
+ok 65 - explicit draft rebase preserves the other device edits and identifies only actual conflicts
+  ---
+  duration_ms: 1.334502
+  type: 'test'
+  ...
+# Subtest: replica settings remain read-only and defaults only form an in-memory draft
+ok 66 - replica settings remain read-only and defaults only form an in-memory draft
+  ---
+  duration_ms: 1.030642
+  type: 'test'
+  ...
+# Subtest: history uses only message metadata and never turns gateway acceptance into a device receipt
+ok 67 - history uses only message metadata and never turns gateway acceptance into a device receipt
+  ---
+  duration_ms: 0.66578
+  type: 'test'
+  ...
+# Subtest: history preserves the priority and rule version from the original durable policy contract
+ok 68 - history preserves the priority and rule version from the original durable policy contract
+  ---
+  duration_ms: 6.881634
+  type: 'test'
+  ...
+# Subtest: history uses stored policy metadata before legacy top-level fields and never fills an invalid policy
+ok 69 - history uses stored policy metadata before legacy top-level fields and never fills an invalid policy
+  ---
+  duration_ms: 0.544508
+  type: 'test'
+  ...
+# Subtest: history retains only bounded valid legacy metadata when no stored policy exists
+ok 70 - history retains only bounded valid legacy metadata when no stored policy exists
+  ---
+  duration_ms: 0.467784
+  type: 'test'
+  ...
+# Subtest: a viewer cannot start any assistant settings or private preview request
+ok 71 - a viewer cannot start any assistant settings or private preview request
+  ---
+  duration_ms: 1.785792
+  type: 'test'
+  ...
+1..71
+# tests 71
+# suites 0
+# pass 71
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 558.051755

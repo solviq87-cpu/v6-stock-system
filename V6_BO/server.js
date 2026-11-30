@@ -12253,7 +12253,8 @@ function investmentAssistantSnapshot(now=Date.now(),preferences=investmentAssist
   const industries=preferences.mode==='industries-only'?new Set(preferences.industries):null;
   const sectorNames=row=>rows(row?.sectors).map(value=>typeof value==='string'?value:value?.name).filter(Boolean);
   const inScope=row=>!symbols&&!industries||symbols?.has(row?.code)||industries&&sectorNames(row).some(name=>industries.has(name));
-  const candidates=preferences.categories.stock?rows(S.candidatePool).filter(inScope).slice(0,32):[];
+  const candidateRows=preferences.categories.stock?rows(S.candidatePool).filter(inScope):[];
+  const candidates=candidateRows.slice(0,32);
   const sectors=preferences.categories.sector&&!symbols?rows(S.sectors).filter(row=>!industries||industries.has(row?.name)).slice(0,32):[];
   const newsAllowed=item=>{
     if(!preferences.categories.news||!newsDecisionAllowsItem(item))return false;
@@ -12286,6 +12287,10 @@ function investmentAssistantSnapshot(now=Date.now(),preferences=investmentAssist
   if(preferences.mode==='important-opportunities'||preferences.mode==='risk-only'){
     input.market=null;input.sectors=[];input.candidates=[];input.holdings=[];input.auction=null;input.learning=null;input.news={};
   }
+  // Preserve the original bounded projection while retaining omitted same-stock
+  // identity. A later risk veto must not disappear merely because of this slice.
+  input.candidateScope=require('./src/core/investment-assistant-message').assistantCandidateScope(
+    input.candidates===candidates?candidateRows:[]);
   return {input,holdings,watchlist,newsEvidenceRows,authorization:{authorized:preferences.enabled===true,
     allowHoldings:preferences.enabled===true&&preferences.categories.portfolio===true,allowWatchlist:preferences.enabled===true}};
 }
@@ -12348,7 +12353,7 @@ function investmentAssistantRuntime() {
       // Original individual-stock producers retain the 15-second quote/risk
       // review. This summary path cannot promote a displayed candidate into a
       // current recommendation without that producer's complete send context.
-      const built=buildAssistantScheduledReport(report,{...snapshot.input,candidates:[]});
+      const built=buildAssistantScheduledReport(report,{...snapshot.input,candidates:[],candidateScope:undefined});
       return built.ready?{...built,event:{...built.event,subscriptionMode:preferences.mode,holdings:snapshot.holdings,watchlist:snapshot.watchlist,
         newsEvidenceRows:snapshot.newsEvidenceRows.filter(row=>built.event.newsEvidenceIds?.includes(row.newsEvidence?.eventHash)),
         authorization:snapshot.authorization}}:built;
@@ -20867,18 +20872,37 @@ function kick() {
 // ---------------- 6 位授权码登录：给"粘贴不了密码"的设备一条不用粘贴的路 ----------------
 // ⚠️ 必须放在模块顶层！旧版把 AUTH_CODES 写在 createServer 的回调里，等于每个 HTTP 请求
 //    都重建一次 Map：生成请求一返回码就没了，另一台设备来兑换时必然查不到 → 一直提示
-//    「授权码无效」。挪到这里之后，码在进程生命周期内一直有效（10 分钟内）。
-const AUTH_CODES = new Map();   // code -> { role, exp, by, name }
+//    「授权码无效」。在原进程内保留请求，最长五分钟；重启不恢复在途授权。
+const AUTH_CODES = new Map();   // code -> original request and current authority guard
 function _genCode() {
   for (let i = 0; i < 50; i++) {
     const c = String(crypto.randomInt(100000, 1000000));
     if (!AUTH_CODES.has(c)) return c;
   }
-  return String(Date.now()).slice(-6);
+  // Collisions must never replace secure randomness with a predictable clock.
+  return '';
 }
 function _sweepCodes() {
   const now = Date.now();
-  for (const [c, v] of AUTH_CODES) if (v.exp < now) AUTH_CODES.delete(c);
+  for (const [c, v] of AUTH_CODES) if (!v || v.exp <= now) AUTH_CODES.delete(c);
+}
+function authCodeAccountBinding() {
+  userConfigStore.verify();
+  const channel = feishuChannel('private');
+  return privateOtp.hash('authorization-code', accessSecret?.hash, accessSecret?.gen,
+    accessSecret?.view?.hash, accessSecret?.view?.gen, phoneStore()?.hash,
+    channel.id, channel.secret, channel.revision);
+}
+function currentAuthCode(code) {
+  if (typeof code !== 'string' || !/^\d{6}$/.test(code)) return null;
+  const grant = AUTH_CODES.get(code), now = Date.now();
+  if (!grant || !Number.isSafeInteger(grant.issuedAt) || now < grant.issuedAt ||
+      !Number.isSafeInteger(grant.exp) || now >= grant.exp || grant.exp - grant.issuedAt !== 300000 ||
+      grant.purpose !== 'new-device' || typeof grant.isCurrent !== 'function') return null;
+  try {
+    const active = grant.isCurrent(), completedAt = Date.now();
+    return active === true && AUTH_CODES.get(code) === grant && completedAt >= now && completedAt < grant.exp ? grant : null;
+  } catch { return null; }
 }
 // 设备台账按 IP 归类：同一个 IP = 同一台电脑/同一个网络出口，统一折叠成一组，
 // 组内按最近活跃排序，前台只渲染组标题（默认收起），解决「IP 栏显示太多」。
@@ -21638,6 +21662,12 @@ function otpPurpose(input) {
 }
 function sensitiveOtpScope(req, purpose, binding = '', res = null) {
   if (!otpPurpose(purpose) || !feishuSecReady() || S.config?.pushRole === 'replica' || isReplica()) return null;
+  let authorityEpoch;
+  try {
+    userConfigStore.verify();
+    authorityEpoch = require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion();
+    if (!Number.isSafeInteger(authorityEpoch) || authorityEpoch < 0) return null;
+  } catch { return null; }
   if (purpose === 'new-device' && (typeof binding !== 'string' || !binding || binding.length > 40)) return null;
   const ip = clientIp(req);
   const token = req.__tok || '';
@@ -21656,7 +21686,7 @@ function sensitiveOtpScope(req, purpose, binding = '', res = null) {
   if (!client) return null;
   const channel = feishuChannel('private');
   const account = privateOtp.hash(accessSecret?.hash, accessSecret?.gen, accessSecret?.view?.hash,
-    phoneStore()?.hash, channel.id, channel.secret, channel.revision);
+    phoneStore()?.hash, channel.id, channel.secret, channel.revision, authorityEpoch);
   return { account, purpose, ip, client: privateOtp.hash(client), binding: purpose === 'new-device' ? binding : '' };
 }
 function checkSensitiveOtp(req, body, purpose, binding = '') {
@@ -23761,8 +23791,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       return json(res, { ok: false, error: '请核对已绑定的找回标识' });
     }
     if (purpose === 'new-device') {
-      const codeRecord = typeof b.authCode === 'string' && /^\d{6}$/.test(b.authCode) && AUTH_CODES.get(b.authCode);
-      const issuedCode = codeRecord && codeRecord.exp > Date.now();
+      const issuedCode = currentAuthCode(b.authCode);
       const passwordMatches = typeof b.password === 'string' && b.password && (pwdOk(b.password, 'edit') || pwdOk(b.password, 'view'));
       if (!issuedCode && !passwordMatches && !(ph && phoneOk(ph))) {
         return json(res, { ok: false, error: '请先确认原密码、有效设备授权码或已绑定的找回标识' });
@@ -24033,54 +24062,70 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     return json(res, { ok: true, removed, note: removed ? `已合并/清理 ${removed} 条重复或 ${days} 天未露面的记录` : '没有需要清理的记录' });
   }
     // ---------------- 6 位授权码登录：给"粘贴不了密码"的设备一条不用粘贴的路 ----------------
-  // 已登录的手机/电脑生成一个 6 位数字码，另一台设备手打这 6 位数就能授权登录（10 分钟内有效）
+  // 已登录的手机/电脑生成一个 6 位数字码，另一台设备手打这 6 位数就能授权登录（5 分钟内有效）
   // 生成授权码（需开发者权限）
   if (p === '/api/auth/code' && req.method === 'POST') {
     let tok = '', role = 'edit';
     try { const b = JSON.parse(body || '{}'); tok = b.token || ''; role = b.role === 'view' ? 'view' : 'edit'; } catch {}
     if (!requireEditor(res, tok, req)) return;
+    res.setHeader('Cache-Control', 'no-store');
+    if (S.config?.pushRole === 'replica' || isReplica())
+      return json(res, { ok: false, error: '请在正式主实例生成设备授权码' });
     _sweepCodes();
-    const code = _genCode();
-    const issuedAt = Date.now(), expiresAt = issuedAt + 10 * 60 * 1000;
-    const grant = { role, exp: expiresAt, by: clientIp(req), name: '授权码登录' };
+    let code, account, authorityEpoch;
+    try {
+      code = _genCode(); account = authCodeAccountBinding();
+      authorityEpoch = require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion();
+    } catch {}
+    if (!code || !account || !Number.isSafeInteger(authorityEpoch))
+      return json(res, { ok: false, error: '当前无法安全生成授权码，请稍后重试' });
+    const issuedAt = Date.now(), expiresAt = issuedAt + 5 * 60 * 1000;
+    const grant = { role, issuedAt, exp: expiresAt, purpose:'new-device', by: clientIp(req), name: '授权码登录' };
+    grant.isCurrent = () => AUTH_CODES.get(code) === grant && grant.issuedAt === issuedAt &&
+      grant.exp === expiresAt && grant.role === role && grant.purpose === 'new-device' &&
+      Date.now() >= issuedAt && Date.now() < expiresAt && S.config?.pushRole !== 'replica' && !isReplica() &&
+      require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion() === authorityEpoch &&
+      authCodeAccountBinding() === account && isEditorReq(req, tok);
     AUTH_CODES.set(code, grant);
     // 同时推到手机：人在电脑前操作时，手机上也能直接看到这 6 位数
     try {
       // Use the original private security lane, not ordinary message quotas or
-      // their outstanding network response. Redemption still lasts ten minutes;
-      // dispatch uses the security lane's existing five-minute maximum window.
-      pushVerifyCode(code, 10, undefined, '授权码登录', {
-        expiresAt: Math.min(expiresAt, issuedAt + 5 * 60 * 1000),
-        isCurrent: () => AUTH_CODES.get(code) === grant && grant.exp === expiresAt &&
-          grant.role === role && isEditorReq(req, tok)
+      // their outstanding network response. Delivery and redemption share this
+      // exact request's original five-minute deadline and account/issuer binding.
+      pushVerifyCode(code, 5, undefined, '授权码登录', {
+        expiresAt,
+        isCurrent: () => currentAuthCode(code) === grant
       });
     } catch {}
-    return json(res, { ok: true, code, role, expMin: 10 });
+    return json(res, { ok: true, code, role, expMin: 5 });
   }
   // 用授权码兑换设备令牌（无需任何密码，也不用粘贴）
   if (p === '/api/auth/redeem' && req.method === 'POST') {
     let code = '', name = '', fp = '';
     try {
       const b = JSON.parse(body || '{}');
-      code = String(b.code || '').replace(/\D/g, '').slice(0, 6);
+      code = typeof b.code === 'string' && /^\d{6}$/.test(b.code) ? b.code : '';
       name = (b.name || '').trim(); fp = String(b.fp || '').slice(0, 40);
     } catch {}
+    res.setHeader('Cache-Control', 'no-store');
     _sweepCodes();
     const _w3 = authThrottle(req, p);
     if (_w3) return json(res, { ok: false, error: `尝试次数过多，本 IP 已临时锁定，请 ${_w3} 秒后再试` });
-    const hit = AUTH_CODES.get(code);
+    const hit = currentAuthCode(code);
     // ⛔ 2026-10-06 修：原话只给了一条路「在已登录的设备上重新生成一个」——
     //    可如果这台正是唯一设备、而用户恰恰是登不上才用授权码，这条路就不存在，
     //    提示到此为止等于把人晾死。补上不依赖"已有登录设备"的自救通道（绑定手机号收验证码）。
-    if (!hit) { authFail(req, p); return json(res, { ok: false, error: '授权码不存在或已过期（10 分钟）；请在任意一台已登录的设备上重新生成一个，或用绑定的找回手机号收验证码自救（这条不依赖授权码）' }); }
+    if (!hit) { authFail(req, p); return json(res, { ok: false, error: '授权码不存在、已失效或已过期（5 分钟）；请在任意一台已登录的设备上重新生成一个，或用绑定的找回标识经私密飞书验证身份' }); }
     authOk(req, p);
     // ⛔ 2026-10-06 补（本轮角度：错误分支里的资源与状态回滚）：
     //    原来是「先烧码、后签发令牌」。签发这一步要写设备台账、要签名，
     //    一旦抛异常，码已经被删掉而令牌一个也没签出来 —— 用户手里那 6 位数当场作废，
     //    设备上什么都没拿到，接口连个回包都没有（异常直接冒到外层，表现为点了兑换页面卡住）。
-    //    而生成一次授权码要往手机推一条私密消息、有效期只有 10 分钟，白烧一次就得再来一轮。
+    //    而生成一次授权码要往手机推一条私密消息、有效期只有 5 分钟，白烧一次就得再来一轮。
     //    现在改成「先签发、确认真拿到了再烧码」：签发失败就把码原样还回去，可以立刻重试。
     if (!confirmDevice(req, res, body, hit.role, fp)) return;
+    if (currentAuthCode(code) !== hit)
+      return json(res, { ok: false, error: '本次设备确认期间授权码或签发身份已失效，请重新生成' });
     let _dt = '', _tk = '';
     try {
       _dt = issueDevice({ name: (name || '授权码登录').slice(0, 40), ip: clientIp(req), fp }, hit.role);
