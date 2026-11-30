@@ -1,0 +1,286 @@
+TAP version 13
+# Subtest: invalid date cannot be an open trading session
+ok 1 - invalid date cannot be an open trading session
+  ---
+  duration_ms: 2.34345
+  type: 'test'
+  ...
+# Subtest: uncovered future weekdays are unknown, not open sessions
+ok 2 - uncovered future weekdays are unknown, not open sessions
+  ---
+  duration_ms: 1.146173
+  type: 'test'
+  ...
+# Subtest: bundled known-year weekday, holiday and weekend behavior is retained
+ok 3 - bundled known-year weekday, holiday and weekend behavior is retained
+  ---
+  duration_ms: 0.712483
+  type: 'test'
+  ...
+# Subtest: explicit original calendar may declare a later session and still owns its failures
+ok 4 - explicit original calendar may declare a later session and still owns its failures
+  ---
+  duration_ms: 2.440576
+  type: 'test'
+  ...
+# Subtest: invalid date never reaches the configured calendar, even if its stub returns open
+ok 5 - invalid date never reaches the configured calendar, even if its stub returns open
+  ---
+  duration_ms: 0.690749
+  type: 'test'
+  ...
+# Subtest: use eligibility requires the original row, actual reception and explicit use permissions
+ok 6 - use eligibility requires the original row, actual reception and explicit use permissions
+  ---
+  duration_ms: 4.082538
+  type: 'test'
+  ...
+# Subtest: funds preserve a genuine zero and never borrow a price timestamp
+ok 7 - funds preserve a genuine zero and never borrow a price timestamp
+  ---
+  duration_ms: 0.839766
+  type: 'test'
+  ...
+# Subtest: sector funds require causal timestamps and keep stale observations dated
+ok 8 - sector funds require causal timestamps and keep stale observations dated
+  ---
+  duration_ms: 0.351215
+  type: 'test'
+  ...
+# Subtest: full-A EM uses its own f124 while price time never becomes funds time
+ok 9 - full-A EM uses its own f124 while price time never becomes funds time
+  ---
+  duration_ms: 1.840397
+  type: 'test'
+  ...
+# Subtest: Sina full-A cannot guess the original date from HH:MM or the local clock
+ok 10 - Sina full-A cannot guess the original date from HH:MM or the local clock
+  ---
+  duration_ms: 1.363106
+  type: 'test'
+  ...
+# Subtest: index collection retains Tencent original time, including old and unknown observations
+ok 11 - index collection retains Tencent original time, including old and unknown observations
+  ---
+  duration_ms: 26.168313
+  type: 'test'
+  ...
+# Subtest: index mood text cannot upgrade a new receipt of an old or unknown quote into live
+ok 12 - index mood text cannot upgrade a new receipt of an old or unknown quote into live
+  ---
+  duration_ms: 1.037467
+  type: 'test'
+  ...
+# Subtest: Kline metadata describes dated history and independent cache state without a 15-second expiry
+ok 13 - Kline metadata describes dated history and independent cache state without a 15-second expiry
+  ---
+  duration_ms: 1.241045
+  type: 'test'
+  ...
+# Subtest: actual Kline read reports memory, disk, fresh source and held-source-failure paths
+ok 14 - actual Kline read reports memory, disk, fresh source and held-source-failure paths
+  ---
+  duration_ms: 2.267194
+  type: 'test'
+  ...
+# Subtest: valuation follows the selected same-row price and labels carried/cost fallbacks
+ok 15 - valuation follows the selected same-row price and labels carried/cost fallbacks
+  ---
+  duration_ms: 0.71826
+  type: 'test'
+  ...
+# Subtest: paper snapshot exposes per-position quality and cannot manufacture a buy timestamp
+ok 16 - paper snapshot exposes per-position quality and cannot manufacture a buy timestamp
+  ---
+  duration_ms: 2.417073
+  type: 'test'
+  ...
+# Subtest: paper position UI distinguishes cost, carried, old and unknown marks in readable text
+ok 17 - paper position UI distinguishes cost, carried, old and unknown marks in readable text
+  ---
+  duration_ms: 14.218001
+  type: 'test'
+  ...
+# Subtest: ingest keeps actual receivedAt/mode separately from local ingestion time
+ok 18 - ingest keeps actual receivedAt/mode separately from local ingestion time
+  ---
+  duration_ms: 1.788541
+  type: 'test'
+  ...
+# Subtest: automatic paper authority rejects observation/simulated sources, including through its price cache
+ok 19 - automatic paper authority rejects observation/simulated sources, including through its price cache
+  ---
+  duration_ms: 3.31812
+  type: 'test'
+  ...
+# Subtest: imported, fixture, mock and synthetic evidence cannot enter automatic authority or reminders
+ok 20 - imported, fixture, mock and synthetic evidence cannot enter automatic authority or reminders
+  ---
+  duration_ms: 3.201287
+  type: 'test'
+  ...
+# Subtest: old full-A holding fallback remains valued and observed without trading advice or notifications
+ok 21 - old full-A holding fallback remains valued and observed without trading advice or notifications
+  ---
+  duration_ms: 16.442368
+  type: 'test'
+  ...
+# Subtest: THS fallback never claims its local retrieval is the original price time
+ok 22 - THS fallback never claims its local retrieval is the original price time
+  ---
+  duration_ms: 0.878023
+  type: 'test'
+  ...
+# Subtest: a fresh same-row allowed holding quote preserves the established risk action and mock notification
+ok 23 - a fresh same-row allowed holding quote preserves the established risk action and mock notification
+  ---
+  duration_ms: 1.428243
+  type: 'test'
+  ...
+# Subtest: valuation cache retains explicit conflicting source and trade date evidence even when price matches
+ok 24 - valuation cache retains explicit conflicting source and trade date evidence even when price matches
+  ---
+  duration_ms: 0.346221
+  type: 'test'
+  ...
+# Subtest: actual retained unadjusted evidence reaches a bounded original planner draft and later withdrawal
+ok 25 - actual retained unadjusted evidence reaches a bounded original planner draft and later withdrawal
+  ---
+  duration_ms: 221.940058
+  type: 'test'
+  ...
+# Subtest: production wash scan supplies enough history for its original relay consumer
+ok 26 - production wash scan supplies enough history for its original relay consumer
+  ---
+  duration_ms: 8.269688
+  type: 'test'
+  ...
+# Subtest: production wash scan continues tracking a prior repair candidate on a positive confirmation day
+ok 27 - production wash scan continues tracking a prior repair candidate on a positive confirmation day
+  ---
+  duration_ms: 12.310999
+  type: 'test'
+  ...
+# Subtest: production wash scan continues tracking a broken candidate with adverse news and outflow
+ok 28 - production wash scan continues tracking a broken candidate with adverse news and outflow
+  ---
+  duration_ms: 11.092512
+  type: 'test'
+  ...
+# Subtest: production plan source passes repair signals and unchanged legacy candidates to the shared adapter
+ok 29 - production plan source passes repair signals and unchanged legacy candidates to the shared adapter
+  ---
+  duration_ms: 6.862238
+  type: 'test'
+  ...
+# Subtest: untracked low liquidity, small capitalization and ST still fail the original wash admission gates
+ok 30 - untracked low liquidity, small capitalization and ST still fail the original wash admission gates
+  ---
+  duration_ms: 9.108752
+  type: 'test'
+  ...
+# Subtest: original next-plan junk-name and capitalization gates remain effective
+ok 31 - original next-plan junk-name and capitalization gates remain effective
+  ---
+  duration_ms: 3.71763
+  type: 'test'
+  ...
+# Subtest: original replica scan does not dispatch and row quote time remains the source time
+ok 32 - original replica scan does not dispatch and row quote time remains the source time
+  ---
+  duration_ms: 6.594338
+  type: 'test'
+  ...
+# Subtest: an adverse original flow gate still rejects a research-observable candidate and preserves its sample
+ok 33 - an adverse original flow gate still rejects a research-observable candidate and preserves its sample
+  ---
+  duration_ms: 6.532247
+  type: 'test'
+  ...
+# Subtest: an approximate daily amount source is retained as insufficient and cannot enter recommendation rows
+ok 34 - an approximate daily amount source is retained as insufficient and cannot enter recommendation rows
+  ---
+  duration_ms: 6.627199
+  type: 'test'
+  ...
+# Subtest: archive write failure prevents publishing the freshly computed repair thesis
+ok 35 - archive write failure prevents publishing the freshly computed repair thesis
+  ---
+  duration_ms: 7.200309
+  type: 'test'
+  ...
+# Subtest: archive read failure blocks publication and invalidates dependent drafts without changing price boundaries
+ok 36 - archive read failure blocks publication and invalidates dependent drafts without changing price boundaries
+  ---
+  duration_ms: 3.218395
+  type: 'test'
+  ...
+# Subtest: a frozen legacy pool cannot preserve an expired research thesis or dependent plan as active
+ok 37 - a frozen legacy pool cannot preserve an expired research thesis or dependent plan as active
+  ---
+  duration_ms: 8.9161
+  type: 'test'
+  ...
+# Subtest: round2: 15:02 legacy freezing preserves prices while later final daily bars still update repair research
+ok 38 - round2: 15:02 legacy freezing preserves prices while later final daily bars still update repair research
+  ---
+  duration_ms: 125.079766
+  type: 'test'
+  ...
+# Subtest: round2: a failed capture pauses an existing dependent draft without rewriting its original boundaries or archive
+ok 39 - round2: a failed capture pauses an existing dependent draft without rewriting its original boundaries or archive
+  ---
+  duration_ms: 27.70711
+  type: 'test'
+  ...
+# Subtest: round2: a missing tracked quote records loss of evidence and withdraws the dependent draft
+ok 40 - round2: a missing tracked quote records loss of evidence and withdraws the dependent draft
+  ---
+  duration_ms: 101.991677
+  type: 'test'
+  ...
+# Subtest: real klineRows upgrades a fresh 30-row memory cache when repair asks for 80
+ok 41 - real klineRows upgrades a fresh 30-row memory cache when repair asks for 80
+  ---
+  duration_ms: 3.244164
+  type: 'test'
+  ...
+# Subtest: real klineRows upgrades a 30-row disk cache instead of calling it sufficient
+ok 42 - real klineRows upgrades a 30-row disk cache instead of calling it sufficient
+  ---
+  duration_ms: 2.10825
+  type: 'test'
+  ...
+# Subtest: real klineRows does not let an earlier 30-row source failure suppress the first 80-row request
+ok 43 - real klineRows does not let an earlier 30-row source failure suppress the first 80-row request
+  ---
+  duration_ms: 1.891782
+  type: 'test'
+  ...
+# Subtest: real klineRows default caller retains its existing 30-row memory behavior
+ok 44 - real klineRows default caller retains its existing 30-row memory behavior
+  ---
+  duration_ms: 1.39478
+  type: 'test'
+  ...
+# Subtest: round2: three pending positive notices cannot consume the current withdrawal correction budget
+ok 45 - round2: three pending positive notices cannot consume the current withdrawal correction budget
+  ---
+  duration_ms: 146.271791
+  type: 'test'
+  ...
+# Subtest: round2: an exception reading tracked history records insufficient evidence and withdraws the dependent draft
+ok 46 - round2: an exception reading tracked history records insufficient evidence and withdraws the dependent draft
+  ---
+  duration_ms: 44.127505
+  type: 'test'
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1019.877477

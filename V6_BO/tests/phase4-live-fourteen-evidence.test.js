@@ -62,7 +62,9 @@ test('real server projection preserves legacy next-plan fields while using raw e
  const S={ztPool:[raw({limitUpCount:undefined})],stocks:[],bigMoney:{items:[]},trendPool:[],sectors:[],ztBySector:{},ztDay:date,auction:auction(),myrules:{date:'2026-11-25',count:9}};
  let captured=null,marks=[];
  const DateFixture=class extends Date{static now(){return now;}};
- const deps={S,A:{isJunkName:()=>false,calcProfitRatio:()=>null},capTooSmall:()=>false,buzhangItems:()=>[],latestTradeDate:()=>date,NP:{localDate:()=>date},
+ const actualRepairPlans=require('../src/strategy/repair-pattern-plan');
+ let appendResearchOnly=false;
+ const deps={S,RepairPlans:{...actualRepairPlans,joinRepairCandidates(...args){const rows=actualRepairPlans.joinRepairCandidates(...args);return appendResearchOnly?[...rows,{...rows[0],code:'600001',repairResearchOnly:true}]:rows;}},A:{isJunkName:()=>false,calcProfitRatio:()=>null},capTooSmall:()=>false,buzhangItems:()=>[],latestTradeDate:()=>date,NP:{localDate:()=>date},
   em:{pool:(items,fn)=>Promise.all(items.map(fn))},marketReady:()=>true,emptyWhyOf:()=>'',staleMark:(k,v)=>marks.push(v),
   klineRows:async()=>rows,_klineReadMeta:new Map([[code,meta()]]),sectorOfStock:()=>'银行',
   auctionTicksFor:async()=>null,lhbMapCached:async()=>new Map(),MYRULES:{DEFAULTS:MR.DEFAULTS,scan:list=>{captured=list;return MR.scan(list);}},
@@ -81,10 +83,14 @@ test('real server projection preserves legacy next-plan fields while using raw e
  for(const field of ['code','name','price','sealAmount','floatCap','amount','breakCount'])assert.equal(projected[field],original[field]);
  assert.deepEqual(projected.fourteenRaw,original);assert.notEqual(projected.fourteenRaw,original);
  assert.equal(projected.fourteenRaw.limitUpCount,undefined);
+ appendResearchOnly=true;
+ assert.equal(f.nextPlanUniverse().length,2);
  assert.equal(projected.quoteAt,null);assert.equal(projected.quoteSource,null);
  assert.equal(projected.receivedAt,original.receivedAt);assert.notEqual(projected.receivedAt,now);
  assert.notEqual(projected.canNotify,true);assert.notEqual(projected.canTrade,true);
  await f.computeMyRules(120);
+ assert.equal(captured.length,1,'unreleased appended research must not enter original fourteen-rule scan');
+ appendResearchOnly=false;
  assert.equal(captured[0].stock.limitUpCount,null);assert.equal(captured[0].sector.ztCount,null);assert.equal(S.myrules.count,0);
  assert.equal(S.myrules.date,date);assert.equal(S.myrules.canTrade,false);
  const previous=S.myrules;

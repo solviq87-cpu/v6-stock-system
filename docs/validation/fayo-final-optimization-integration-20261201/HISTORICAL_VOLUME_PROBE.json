@@ -1,0 +1,99 @@
+{
+  "baseline": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
+  "input": "synthetic; actual original functions, no source replacements",
+  "baselineObserved": {
+    "short15": {
+      "v5v20": 1.33,
+      "verdict": "healthy",
+      "upDnRatio": 1
+    },
+    "missingVolume": {
+      "v5v20": 1.05,
+      "verdict": "healthy",
+      "upDnRatio": 1
+    },
+    "unequalDirection": {
+      "v5v20": 1.14,
+      "verdict": "healthy",
+      "upDnRatio": 4.5
+    },
+    "belowCurrentPeak": {
+      "abovePeak": 11.03,
+      "aboveGapPct": -8.1,
+      "chipText": "筹码单峰密集（主峰 59.3% @10.03），现价已站上峰顶——上方套牢轻"
+    }
+  },
+  "integratedObserved": {
+    "short15": {
+      "usable": false,
+      "status": "insufficient-history",
+      "samples": {
+        "requested": 20,
+        "available": 15,
+        "valid": 15,
+        "compared": 10,
+        "upDays": null,
+        "downDays": null,
+        "flatDays": null,
+        "zeroVolumeDays": 0
+      },
+      "v20": null,
+      "v5v20": null,
+      "verdict": "unknown",
+      "upDnRatio": null,
+      "upDownTotalRatio": null
+    },
+    "missingVolume": {
+      "usable": false,
+      "status": "invalid-evidence",
+      "samples": {
+        "requested": 20,
+        "available": 20,
+        "valid": 19,
+        "compared": 10,
+        "upDays": null,
+        "downDays": null,
+        "flatDays": null,
+        "zeroVolumeDays": 0
+      },
+      "v20": null,
+      "v5v20": null,
+      "verdict": "unknown",
+      "upDnRatio": null,
+      "upDownTotalRatio": null
+    },
+    "unequalDirection": {
+      "usable": true,
+      "status": "observed",
+      "samples": {
+        "requested": 20,
+        "available": 20,
+        "valid": 20,
+        "compared": 10,
+        "upDays": 9,
+        "downDays": 1,
+        "flatDays": 0,
+        "zeroVolumeDays": 0
+      },
+      "v20": 1050,
+      "v5v20": 1.1429,
+      "verdict": "bad",
+      "upDnRatio": 0.5,
+      "upDownTotalRatio": 4.5
+    },
+    "belowCurrentPeak": {
+      "usable": true,
+      "status": "observed-approximation",
+      "samples": {
+        "requested": 60,
+        "minimum": 30,
+        "available": 60,
+        "valid": 60
+      },
+      "referencePrice": 12,
+      "abovePeak": null,
+      "aboveGapPct": null,
+      "chipText": "近60日成交量按收盘价分桶近似：最大桶59.3% @10.03；参考价12上方未检出达到12%量占比的桶，不等于没有卖压；仅相对本窗口末收盘，尚未核对现价口径；不代表真实筹码、主力持仓或账户成本"
+    }
+  }
+}
