@@ -1,0 +1,78 @@
+'use strict';
+
+// Engineering adapter for the separately owned schema-v1 rule catalog. It does
+// not choose A/B/C rules or invent approved facts, strategy/risk reviews or TTLs.
+const {MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
+const time=value=>Number.isSafeInteger(value)&&value>0&&value<=MAX_MARKET_INSTANT;
+const code=value=>typeof value==='string'&&/^[a-zA-Z0-9_.:/-]{1,180}$/.test(value);
+const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+function synchronous(value){
+  if(value&&typeof value.then==='function'){Promise.resolve(value).catch(()=>{});return false;}
+  return !!value&&typeof value==='object'&&!Array.isArray(value);
+}
+function freeze(value){if(value&&typeof value==='object'){for(const item of Object.values(value))freeze(item);Object.freeze(value);}return value;}
+
+function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidence,timingPolicies}={}){
+  const {now,eventId,text,report,delivery}=context;
+  const expiresAt=report?.expiresAt??event.expiresAt;
+  const base={decision:'unknown',ruleVersion:current.ruleVersion,eventId,category:null,categoryCode:null,
+    priority:null,expiresAt,privacy:'private',reasonCodes:[],sourceKind:current.sourceKind,
+    gatewayAccepted:false,receiverConfirmed:false};
+  const reject=(reason,decision='unknown')=>Object.freeze({...base,decision,reasonCodes:[reason]});
+  if(typeof buildRuleInput!=='function'||typeof resolveEvidence!=='function'||typeof timingPolicies!=='function')
+    return reject('RULE_EVENT_EVIDENCE_ADAPTER_MISSING');
+  try{
+    const prepared=buildRuleInput(event,{...context,delivery});
+    if(!synchronous(prepared))return reject('RULE_EVENT_ADAPTER_UNAVAILABLE');
+    const input=structuredClone(prepared),message=input.message;
+    // The rule input must bind the exact same reviewed text and original event.
+    // A frontend preview payload or a timestamp substituted at dispatch is not a binding.
+    if(input.schemaVersion!==1||!message||message.eventId!==eventId||!digest(message.id)||
+      message.text!==text||!time(message.generatedAt)||message.generatedAt!==(event.judgedAt??now)||
+      !Number.isSafeInteger(message.eventVersion)||message.eventVersion<1||
+      !time(message.expiresAt)||message.expiresAt>expiresAt||message.expiresAt<=now||
+      !Array.isArray(message.ruleIds)||message.ruleIds.length<1||message.ruleIds.length>100||
+      input.context?.channel?.visibility!=='private'||message.purpose==='account_otp')
+      return reject('RULE_EVENT_PAYLOAD_MISMATCH','deny');
+    const policies=timingPolicies();
+    if(!synchronous(policies))return reject('APPROVED_TIMING_POLICY_UNAVAILABLE');
+    const approvedPolicies=freeze(structuredClone(policies));
+    const boundInput=freeze(input);
+    const result=current.catalog.evaluatePushRules(boundInput,{now,timingPolicies:approvedPolicies,
+      resolveEvidence:id=>{
+        const record=resolveEvidence(id);
+        if(!synchronous(record)||record.id!==id||record.fixtureOnly===true)return undefined;
+        return freeze(structuredClone(record));
+      }});
+    if(!synchronous(result)||result.schemaVersion!==1||result.ruleSetVersion!==current.catalog.RULE_SET_VERSION||
+      !['allow','deny','insufficient','digest'].includes(result.decision)||result.canExecute!==false||
+      result.deliveryVerified!==false||result.requiresFinalRecheck!==true||
+      !Array.isArray(result.reasons)||result.reasons.length>100||result.reasons.some(item=>!code(item?.code)))
+      return reject('RULE_CATALOG_RESULT_UNCLEAR');
+    const reasons=[...new Set(result.reasons.map(item=>item.code))].slice(0,32);
+    const matchedRules=Array.isArray(result.matchedRules)&&result.matchedRules.length<=100&&
+      Array.from(result.matchedRules).every(id=>typeof id==='string'&&/^[ABC]\d{2}\.\d{2}$/.test(id))
+      ?result.matchedRules.slice():[];
+    if(result.decision!=='allow')return Object.freeze({...base,
+      decision:result.decision==='deny'?'deny':'unknown',
+      category:['A','B','C'].includes(result.scopeCategory)?result.scopeCategory:null,
+      priority:['P0','P1','P2','P3'].includes(result.priority)?result.priority:null,matchedRules,
+      reasonCodes:reasons.length?reasons:[result.decision==='digest'?'RULE_AWAITING_DIGEST':'RULE_EVIDENCE_INSUFFICIENT']});
+    const until=result.freshness?.expiresAt;
+    const categoryCode=Array.isArray(result.matchedRules)&&result.matchedRules
+      .filter(id=>typeof id==='string'&&/^[AB]\d{2}\.\d{2}$/.test(id)&&id[0]===result.scopeCategory)
+      .map(id=>id.slice(0,3))[0];
+    if(!['A','B'].includes(result.scopeCategory)||!['P0','P1','P2','P3'].includes(result.priority)||!categoryCode||
+      !time(until)||until<=now||until>message.expiresAt||!code(message.change)||!code(message.purpose)||
+      !code(message.sensitivity)||!['info','warning','critical'].includes(input.context?.severity))
+      return reject('RULE_CATALOG_ALLOW_INCOMPLETE');
+    const sourcePolicy=Object.freeze({schemaVersion:1,messageId:message.id,category:categoryCode,
+      priority:result.priority,generatedAt:message.generatedAt,expiresAt:until,eventId,eventVersion:message.eventVersion,
+      phase:message.change,severity:input.context.severity,privateChannel:true,sensitiveKind:message.sensitivity,
+      bypassOrdinaryQuota:result.priority==='P0',urgent:result.priority==='P0',purpose:message.purpose});
+    return Object.freeze({...base,decision:'allow',category:result.scopeCategory,categoryCode,priority:result.priority,
+      expiresAt:until,reasonCodes:reasons,sourceMessageId:message.id,sourcePolicy});
+  }catch{return reject('RULE_CATALOG_EVALUATION_UNAVAILABLE');}
+}
+
+module.exports={reviewCatalogRules};

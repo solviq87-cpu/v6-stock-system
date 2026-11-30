@@ -69,7 +69,12 @@ function createPrivateOtp({ records = new Map(), hits = new Map(), now = Date.no
         const sent = send(code, Math.max(1, Math.ceil(remaining(record.exp) / 60)), state => {
           const current = records.get(ticket);
           if (current === record && current.digest === digest && current.exp > now()) current.deliveryStatus = state;
-        }, PURPOSES[scope.purpose]);
+        }, PURPOSES[scope.purpose], Object.freeze({
+          expiresAt:record.exp,
+          // Queue admission cannot extend the challenge's original deadline.
+          // Rotation, redemption, lockout and invalidation revoke queued codes.
+          isCurrent:()=>records.get(ticket)===record && record.digest===digest && record.exp>now()
+        }));
         if (!sent && record.deliveryStatus === 'pending') record.deliveryStatus = 'not_sent';
       } catch {
         record.deliveryStatus = 'failed';

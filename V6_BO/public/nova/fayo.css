@@ -2506,6 +2506,21 @@ body{background:linear-gradient(165deg,#051026 0%,#08142b 55%,#050e20 100%);colo
 [data-setting-form] .fy-form-grid { border: 0; margin: 0; padding: 0; min-width: 0; }
 [data-setting-form][data-dirty="true"] > [role="status"] { font-weight: 600; }
 
+/* One assistant workspace uses the existing responsive settings and panels. */
+[data-investment-assistant] .fy-status:not(:empty){display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.7;font-size:.875rem}
+[data-investment-assistant] .fy-status:empty{display:none}
+[data-investment-assistant] .fy-status::before{display:none}
+[data-investment-assistant] .fy-assistant-fields{grid-column:1/-1;min-width:0;margin:0}
+[data-investment-assistant] .fy-assistant-fields h4{margin:8px 0 14px;font-size:14px}
+[data-investment-assistant] .fy-assistant-fields .fy-status{grid-column:1/-1;margin:0}
+[data-investment-assistant] .fy-assistant-time{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,1fr);gap:10px;align-items:end}
+[data-investment-assistant] .fy-assistant-text{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font:inherit;font-size:13px;line-height:1.8;margin:12px 0}
+[data-investment-assistant] .fy-assistant-center-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+[data-investment-assistant] .fy-assistant-message{min-width:0;border-top:1px solid #52325f;padding:12px 0}
+[data-investment-assistant] .fy-assistant-message small,[data-investment-assistant] code{overflow-wrap:anywhere;white-space:normal}
+[data-investment-assistant] .fy-metric strong{font-size:17px;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:600px){[data-investment-assistant] .fy-assistant-center-grid{grid-template-columns:minmax(0,1fr)}[data-investment-assistant] .fy-toolbar{flex-wrap:wrap}[data-investment-assistant] .fy-toolbar>.fy-input{min-width:0;width:100%}}
+
 /* FAYO shared pink-purple interaction palette (desktop + phone).
    Keep reference surface geometry and all market/risk semantic colors. */
 .fy-reference-shell {

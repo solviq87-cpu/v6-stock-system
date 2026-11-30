@@ -299,6 +299,11 @@ const APP_VER = '20261126ab'; // mv 轮（2026-10-29，10-28 抽查遗留清尾�
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
 const { openUserConfigStore, configError, favoriteWorkspaces } = require('./src/server/user-config-store');
+const assistantSettings = require('./src/server/investment-assistant-settings');
+const {createAssistantPolicyBridge} = require('./src/server/investment-assistant-policy');
+const {createInvestmentAssistantRuntime} = require('./src/server/investment-assistant-runtime');
+const {buildAssistantCenter,buildAssistantScheduledReport} = require('./src/core/investment-assistant-center');
+const {DEFAULT_INVESTMENT_ASSISTANT} = require('./src/core/investment-assistant-preferences');
 const CFG_FILE = userSettingsFile(__dirname, 'config.json');
 const KLINE_CACHE = path.join(__dirname, '.kline_cache');
 if (!fs.existsSync(KLINE_CACHE)) fs.mkdirSync(KLINE_CACHE);
@@ -3613,7 +3618,12 @@ function commitUserConfig(patch, {expectedRevision} = {}) {
 function userConfigView() {
   const revision = userConfigStore.verify();
   return {ok:true, revision, writable:S.config.pushRole !== 'replica' && userConfigStore.writable(), cfgSet:cfgSetState(), cfgRange:cfgRangeState(),
-    mailReady:mailReady(), favoriteWorkspaces:favoriteWorkspaces(S.config.favoriteWorkspaces ?? [])};
+    mailReady:mailReady(), favoriteWorkspaces:favoriteWorkspaces(S.config.favoriteWorkspaces ?? []),
+    investmentAssistant:assistantSettings.readAssistantSettings(S.config,assistantLegacySettings())};
+}
+function assistantLegacySettings() {
+  return {pushDailyMsgs:_govCfg('pushDailyMsgs'),pushCooldownMin:_govCfg('pushCooldownMin'),
+    quietStart:cfgSetOf('quietStart'),quietEnd:cfgSetOf('quietEnd')};
 }
 function userConfigFailure(res, error) {
   const known = ['CONFIG_READ_ONLY','CONFIG_CONFLICT','CONFIG_UNAVAILABLE','CONFIG_INVALID'].includes(error?.code);
@@ -9042,38 +9052,230 @@ function pushGovStat() {
 // 现在落盘，按 day 恢复；day 变了自动重置，与内存里原有的换日逻辑完全一致。
 // ⚠️ PUSH_GOV.dropped / lowProb 是纯统计（脚注里的数字），不落盘 —— 它们每轮都变，
 //    跟着一起写会把落盘频率拉高一个量级，而丢掉只影响文案里的计数、不影响闸门。
+// New candidate implementation. Replace the original PUSH_GOV_FILE block
+// through its immediate loadPushGov(); call; keep that first load in place.
 const PUSH_GOV_FILE = path.join(__dirname, 'pushgov.json');
-function savePushGov() {
-  // ⛔ 副本（本机开发实例，pushRole=replica）**不推送，就不该有额度可记**（2026-10-06）：
-  //    发布是整目录上传的，副本那份 pushgov.json 若被打进包里跟到线上，
-  //    线上启动时会读到「今天 = 副本记录的 0 条」→ 当天已推计数被冲成 0 → 又把今天推过的推一遍。
-  //    副本不落盘 = 这个文件在发布时根本不存在，从根上断掉这条污染链。
-  if (typeof isReplica === 'function' && isReplica()) return;
+// MSG_STAT is declared later. Stage its disk state here rather than reading a
+// lexical binding inside its temporal dead zone.
+const _pushGovPersistence = { loaded: false, text: null, document: null, error: '',
+  quota: null, quotaBlocked: '', legacyQuotaDay: '', quotaTarget: null };
+function pushGovDay(value) {
+  if (typeof value !== 'string' || !/^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(value)) return '';
+  const raw = value.replace(/-/g, '');
+  const iso = raw.slice(0, 4) + '-' + raw.slice(4, 6) + '-' + raw.slice(6, 8);
+  const time = Date.parse(iso + 'T00:00:00.000Z');
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === iso ? raw : '';
+}
+function pushGovIsoDay(value) {
+  const day = pushGovDay(value);
+  return day ? day.slice(0, 4) + '-' + day.slice(4, 6) + '-' + day.slice(6, 8) : '';
+}
+function messageQuotaRecord(raw) {
   try {
-    atomicWrite(PUSH_GOV_FILE, JSON.stringify({
-      day: PUSH_GOV.day, total: PUSH_GOV.total,
-      // Map / Set 不能直接 JSON：摊成数组，恢复时再建回来
-      codes: [...PUSH_GOV.codes.entries()].map(([c, r]) => [c, { n: r.n, ts: r.ts, types: [...(r.types || [])] }]),
-      modDay: { day: _modDay.day, n: _modDay.n },
-      fastin: [...S.fastinRepeat.entries()]      // 大单重复流入：每日每票 3 条 + 30 分钟节流
-    }));
-  } catch (e) { console.error('[gov] 推送额度落盘失败（本次重启后额度会从 0 重新计数）:', e && e.message); }
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.version !== 1 || !pushGovDay(raw.day) ||
+      Object.keys(raw).sort().join(',') !== 'blocked,by,day,total,version' ||
+      !Number.isSafeInteger(raw.total) || raw.total < 0 || !Number.isSafeInteger(raw.blocked) || raw.blocked < 0 ||
+      !raw.by || typeof raw.by !== 'object' || Array.isArray(raw.by) || Object.keys(raw.by).length > 64) return null;
+    const by = {}; let total = 0;
+    for (const [key, count] of Object.entries(raw.by)) {
+      if (!key || key.length > 80 || /[\x00-\x1f\x7f]/.test(key) || ['__proto__', 'prototype', 'constructor'].includes(key) ||
+        !Number.isSafeInteger(count) || count < 0) return null;
+      total += count; if (!Number.isSafeInteger(total)) return null;
+      by[key] = count;
+    }
+    if (total !== raw.total) return null;
+    return { version: 1, day: raw.day, total: raw.total, by, blocked: raw.blocked };
+  } catch { return null; }
+}
+function assistantDispatchIndexRecord(state) {
+  try {
+    if (!state || Object.keys(state).some(key => !['version', 'day', 'entries', 'blocked', 'legacyUnknownDay'].includes(key))) return null;
+    return require('./src/server/assistant-dispatch-index').normalizeIndex({
+    version: state.version, day: state.day, entries: state.entries }); } catch { return null; }
+}
+function blockPushGovStorage(reason) {
+  _pushGovPersistence.error = reason;
+  if (PUSH_GOV.assistantMessages) PUSH_GOV.assistantMessages = { ...PUSH_GOV.assistantMessages, blocked: reason };
+  return false;
+}
+function verifyPushGovStorage() {
+  if (!_pushGovPersistence.loaded || _pushGovPersistence.error) return false;
+  try {
+    const disk = fs.readFileSync(PUSH_GOV_FILE, 'utf8');
+    return disk === _pushGovPersistence.text || blockPushGovStorage('pushgov-content-changed');
+  } catch (error) {
+    if (error?.code === 'ENOENT' && _pushGovPersistence.text === null) return true;
+    return blockPushGovStorage('pushgov-storage-unavailable');
+  }
+}
+function bindMessageQuota(target) {
+  _pushGovPersistence.quotaTarget = target;
+  const record = _pushGovPersistence.quota;
+  if (record) Object.assign(target, { day: record.day, total: record.total, by: { ...record.by }, blocked: record.blocked });
+}
+function ensureMessageQuotaCurrentDay(day) {
+  const current = pushGovDay(day);
+  if (!current || !verifyPushGovStorage()) return false;
+  const memory = _pushGovPersistence.quotaTarget;
+  if (!memory) return false;
+  if (_pushGovPersistence.quotaBlocked) {
+    if (!_pushGovPersistence.legacyQuotaDay || _pushGovPersistence.legacyQuotaDay >= current) return false;
+    // A missing pre-feature counter may start only on a provably later day.
+    _pushGovPersistence.quotaBlocked = ''; _pushGovPersistence.legacyQuotaDay = '';
+    Object.assign(memory, { day, total: 0, by: {}, blocked: 0 });
+  }
+  const recorded = pushGovDay(memory.day);
+  if (!recorded || recorded > current) return blockPushGovStorage('message-quota-clock-invalid');
+  if (recorded < current) Object.assign(memory, { day, total: 0, by: {}, blocked: 0 });
+  else memory.day = day;
+  return !!messageQuotaRecord({ version: 1, ...memory });
 }
 function loadPushGov() {
+  const today = typeof todayStr === 'function' ? todayStr() : '';
+  const day = pushGovDay(today), iso = pushGovIsoDay(today);
+  if (!day) return blockPushGovStorage('pushgov-clock-invalid');
+  if (_pushGovPersistence.loaded && !verifyPushGovStorage()) return false;
+  let raw = null, text = null;
+  try { text = fs.readFileSync(PUSH_GOV_FILE, 'utf8'); raw = JSON.parse(text); }
+  catch (error) {
+    if (error?.code !== 'ENOENT') { _pushGovPersistence.loaded = true; return blockPushGovStorage('pushgov-corrupt-or-unreadable'); }
+  }
+  if (text !== null) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !pushGovDay(raw.day) || pushGovDay(raw.day) > day ||
+      !Number.isSafeInteger(raw.total) || raw.total < 0 || !Array.isArray(raw.codes) || !Array.isArray(raw.fastin) ||
+      !raw.modDay || typeof raw.modDay !== 'object' || Array.isArray(raw.modDay) ||
+      !raw.modDay.n || typeof raw.modDay.n !== 'object' || Array.isArray(raw.modDay.n) ||
+      (raw.modDay.day && (!pushGovDay(raw.modDay.day) || pushGovDay(raw.modDay.day) > day))) {
+      _pushGovPersistence.loaded = true; return blockPushGovStorage('pushgov-record-invalid');
+    }
+    const seen = new Set();
+    for (const pair of raw.codes) {
+      const [code, item] = Array.isArray(pair) ? pair : [];
+      if (!Array.isArray(pair) || pair.length !== 2 || typeof code !== 'string' || !/^\d{6}$/.test(code) || seen.has(code) ||
+        !item || !Number.isSafeInteger(item.n) || item.n < 0 || !Number.isSafeInteger(item.ts) || item.ts < 0 ||
+        !Array.isArray(item.types) || item.types.some(type => typeof type !== 'string')) {
+        _pushGovPersistence.loaded = true; return blockPushGovStorage('pushgov-record-invalid');
+      }
+      seen.add(code);
+    }
+    if (Object.values(raw.modDay.n).some(value => !Number.isSafeInteger(value) || value < 0) ||
+      raw.fastin.some(pair => !Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== 'string' || !pair[1] || typeof pair[1] !== 'object')) {
+      _pushGovPersistence.loaded = true; return blockPushGovStorage('pushgov-record-invalid');
+    }
+  }
+  _pushGovPersistence.loaded = true; _pushGovPersistence.text = text; _pushGovPersistence.document = raw;
+  const oldDay = raw ? pushGovDay(raw.day) : '';
+  const quotaPresent = raw && Object.hasOwn(raw, 'messageQuota');
+  let quota = quotaPresent ? messageQuotaRecord(raw.messageQuota) : null;
+  _pushGovPersistence.quotaBlocked = ''; _pushGovPersistence.legacyQuotaDay = '';
+  if (quotaPresent && (!quota || pushGovDay(quota.day) > day)) {
+    _pushGovPersistence.quotaBlocked = 'message-quota-record-invalid'; quota = null;
+  } else if (!quotaPresent && raw && oldDay === day) {
+    _pushGovPersistence.quotaBlocked = 'message-quota-legacy-unknown';
+    _pushGovPersistence.legacyQuotaDay = oldDay;
+  } else if (!quota || pushGovDay(quota.day) < day) quota = { version: 1, day: today, total: 0, by: {}, blocked: 0 };
+  _pushGovPersistence.quota = quota;
+  if (_pushGovPersistence.quotaTarget && quota) bindMessageQuota(_pushGovPersistence.quotaTarget);
+
+  const indexPresent = raw && Object.hasOwn(raw, 'assistantMessages');
+  let index = null;
+  try { if (indexPresent) index = require('./src/server/assistant-dispatch-index').normalizeIndex(raw.assistantMessages); } catch {}
+  if (indexPresent && (!index || index.day > iso || Object.values(index.entries).some(row => row.at > Date.now()))) {
+    PUSH_GOV.assistantMessages = { blocked: 'assistant-history-invalid', legacyUnknownDay: '' };
+  } else if (!indexPresent && raw && oldDay === day) {
+    PUSH_GOV.assistantMessages = { blocked: 'assistant-history-legacy-unknown', legacyUnknownDay: iso };
+  } else {
+    PUSH_GOV.assistantMessages = { ...(index || { version: 1, day: iso, entries: {} }), blocked: '', legacyUnknownDay: '' };
+  }
+  // Preserve legacy counters on the same day. Only valid dated old records can
+  // take the existing daily-reset path; malformed storage never becomes zero.
+  PUSH_GOV.day = today; PUSH_GOV.total = oldDay === day ? raw.total : 0;
+  PUSH_GOV.codes = new Map(oldDay === day ? raw.codes.map(([code, item]) => [code, { ...item, types: new Set(item.types) }]) : []);
+  _modDay.day = today; _modDay.n = raw && pushGovDay(raw.modDay.day) === day ? { ...raw.modDay.n } : {};
+  if (raw) for (const [code, record] of raw.fastin) if (pushGovDay(record.d) === day) S.fastinRepeat.set(code, record);
+  return true;
+}
+function savePushGov() {
+  if (typeof isReplica === 'function' && isReplica()) return false;
+  if (!verifyPushGovStorage()) return false;
+  const today = typeof todayStr === 'function' ? todayStr() : '';
+  const day = pushGovDay(today), iso = pushGovIsoDay(today);
+  if (!day || pushGovDay(PUSH_GOV.day) > day || pushGovDay(_modDay.day) > day) return blockPushGovStorage('pushgov-clock-invalid');
   try {
-    const d = (typeof todayStr === 'function') ? todayStr() : '';
-    const o = JSON.parse(fs.readFileSync(PUSH_GOV_FILE, 'utf8'));
-    // 跨日 / 无数据 / 文件是昨天的 → 一律不动，保持归零，交给 govResetIfNewDay 自己初始化
-    if (!d || !o || o.day !== d) return;
-    PUSH_GOV.day = d;
-    PUSH_GOV.total = +o.total || 0;
-    PUSH_GOV.codes = new Map((o.codes || []).map(([c, r]) => [c, { n: +r.n || 0, ts: +r.ts || 0, types: new Set(r.types || []) }]));
-    if (o.modDay && o.modDay.day === d) { _modDay.day = d; _modDay.n = o.modDay.n || {}; }
-    for (const [c, r] of (o.fastin || [])) if (r && r.d === d) S.fastinRepeat.set(c, r);
-    console.log(`[gov] 恢复当日推送额度：已推 ${PUSH_GOV.total} 条 / ${PUSH_GOV.codes.size} 只票有记录（重启不重新计数）`);
-  } catch { }
+    const prior = _pushGovPersistence.document || {};
+    const sameDay = pushGovDay(PUSH_GOV.day) === day;
+    const doc = { ...prior, day: today, total: sameDay ? PUSH_GOV.total : 0,
+      codes: sameDay ? [...PUSH_GOV.codes.entries()].map(([code, item]) => [code, { n: item.n, ts: item.ts, types: [...(item.types || [])] }]) : [],
+      modDay: { day: today, n: pushGovDay(_modDay.day) === day ? { ..._modDay.n } : {} },
+      fastin: [...S.fastinRepeat.entries()] };
+    if (!_pushGovPersistence.quotaBlocked) {
+      const target = _pushGovPersistence.quotaTarget || _pushGovPersistence.quota;
+      const quota = target && messageQuotaRecord({ version: 1, day: target.day, total: target.total, by: target.by, blocked: target.blocked });
+      if (!quota || pushGovDay(quota.day) > day) return blockPushGovStorage('message-quota-record-invalid');
+      doc.messageQuota = quota;
+    }
+    let state = PUSH_GOV.assistantMessages;
+    if (state?.blocked === 'assistant-history-legacy-unknown' && state.legacyUnknownDay && state.legacyUnknownDay < iso) {
+      state = { version: 1, day: iso, entries: {}, blocked: '', legacyUnknownDay: '' };
+      PUSH_GOV.assistantMessages = state;
+    }
+    if (state && !state.blocked) {
+      const index = assistantDispatchIndexRecord(state);
+      if (!index || index.day > iso || Object.values(index.entries).some(row => row.at > Date.now()))
+        PUSH_GOV.assistantMessages = { ...state, blocked: 'assistant-history-invalid' };
+      else doc.assistantMessages = index;
+    }
+    // If only an optional domain is unknown/corrupt, preserve its exact stored
+    // presence/value. Ordinary valid quotas must not erase or unlock that domain.
+    const text = JSON.stringify(doc);
+    if (atomicWrite(PUSH_GOV_FILE, text) !== true) return blockPushGovStorage('pushgov-write-unconfirmed');
+    const fd = fs.openSync(PUSH_GOV_FILE, 'r'); try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    const dir = fs.openSync(path.dirname(PUSH_GOV_FILE), 'r'); try { fs.fsyncSync(dir); } finally { fs.closeSync(dir); }
+    if (fs.readFileSync(PUSH_GOV_FILE, 'utf8') !== text) return blockPushGovStorage('pushgov-readback-unconfirmed');
+    _pushGovPersistence.text = text; _pushGovPersistence.document = doc;
+    if (doc.messageQuota && !_pushGovPersistence.quotaBlocked) _pushGovPersistence.quota = doc.messageQuota;
+    return true;
+  } catch { return blockPushGovStorage('pushgov-write-unconfirmed'); }
 }
 loadPushGov();
+
+// Insert these helpers beside the existing governance persistence block.
+function readAssistantDispatchLog({ day, eventId } = {}) {
+  const today = typeof todayStr === 'function' ? todayStr() : '';
+  if (!pushGovDay(day) || day !== pushGovIsoDay(day) || pushGovDay(day) !== pushGovDay(today) ||
+    eventId !== undefined && !/^[a-f0-9]{64}$/.test(eventId)) throw Error('assistant-history-request-invalid');
+  if (!verifyPushGovStorage()) throw Error('assistant-history-storage-unavailable');
+  let state = PUSH_GOV.assistantMessages;
+  if (state?.blocked && state.legacyUnknownDay && state.legacyUnknownDay < day) {
+    loadPushGov(); state = PUSH_GOV.assistantMessages;
+  }
+  if (!state || state.blocked) throw Error(state?.blocked || 'assistant-history-unavailable');
+  const index = assistantDispatchIndexRecord(state);
+  if (!index || index.day > day || Object.values(index.entries).some(row => row.at > Date.now())) throw Error('assistant-history-invalid');
+  if (index.day < day) return [];
+  return Object.values(index.entries).filter(row => eventId === undefined || row.eventId === eventId)
+    .map(row => JSON.parse(JSON.stringify(row)));
+}
+function appendAssistantDispatchRecord(record) {
+  if (typeof isReplica === 'function' && isReplica()) return false;
+  try {
+    const schema = require('./src/server/assistant-dispatch-index');
+    const row = schema.normalizeRecord(record);
+    if (!row || row.at > Date.now()) return false;
+    const history = readAssistantDispatchLog({ day: row.day, eventId: row.eventId });
+    if (!schema.nextRecord(history[0], row)) return false;
+    const original = PUSH_GOV.assistantMessages;
+    const entries = original.day === row.day ? { ...original.entries } : {};
+    entries[row.eventId] = row;
+    const next = schema.normalizeIndex({ version: 1, day: row.day, entries });
+    if (!next) return false;
+    PUSH_GOV.assistantMessages = { ...next, blocked: '', legacyUnknownDay: '' };
+    if (savePushGov() === true && !PUSH_GOV.assistantMessages.blocked &&
+      JSON.stringify(_pushGovPersistence.document?.assistantMessages?.entries?.[row.eventId]) === JSON.stringify(row)) return true;
+    PUSH_GOV.assistantMessages = { ...original, blocked: 'assistant-history-write-unconfirmed' };
+    return false;
+  } catch { return false; }
+}
 function govResetIfNewDay() {
   const d = (typeof todayStr === 'function') ? todayStr() : '';
   if (PUSH_GOV.day !== d) {
@@ -9983,7 +10185,10 @@ const MSG_TYPE_RE = [
   [/一进二/, '一进二'],
   [/连板接力/, '连板接力'],
 ];
+// Retain the original literal so the existing isolated legacy gates can still
+// read their own counter. In production the earlier disk load binds here.
 const MSG_STAT = { day: '', total: 0, by: {}, blocked: 0 };
+if (typeof bindMessageQuota === 'function') bindMessageQuota(MSG_STAT);
 // 第二个参数 manual：面板/API 主动触发的推送（完成度见 inManualPush）——
 // ⛔ 2026-10-02 改（你要的：手动推送豁免闸门）：以前手动点的也会被「其它类每天1条」拦掉，
 //    实测 10/2 一天「持仓已清空」被拦 5 次，看起来就像推送坏了。
@@ -9993,33 +10198,39 @@ function msgGate(text, manual) {
   const head = String(text || '').split('\n')[0] || '';
   if (MSG_FREE_RE.test(head)) return { ok: true, kind: '日报' };
   const d = (typeof todayStr === 'function') ? todayStr() : '';
-  if (MSG_STAT.day !== d) { MSG_STAT.day = d; MSG_STAT.total = 0; MSG_STAT.by = {}; MSG_STAT.blocked = 0; }
   let kind = '其它';
   for (const [re, k] of MSG_TYPE_RE) { if (re.test(head)) { kind = k; break; } }
-  if (manual) return { ok: true, kind };   // 手动触发：不看额度（见上方说明）
-  // ⛔ go 轮 C2（用户决策「环境差就降级/少推」）：偏冷环境把总条数与各类条数减半（下限 1）。
-  //    只减半、不归零 —— 冰点环境下一条不放会漏掉真正的反转信号；免配额消息在上方已 return，不受影响。
-  //    0 = 不限的配置语义保持：capTotal/cap 为 0 时减半无意义，原样放行。
-  const _cold = (typeof envCold === 'function') ? envCold() : false;   // go 轮 C2；typeof 守卫：msgGate 也会被守门沙箱切出真跑
+  if (manual) return { ok: true, kind };
+  // The original isolated gate tests intentionally omit the storage block.
+  // Production always declares it, and any unavailable write is a rejection.
+  if (typeof ensureMessageQuotaCurrentDay === 'function') {
+    if (!ensureMessageQuotaCurrentDay(d)) return { ok: false, kind, why: '当日消息额度状态无法核验，暂停普通推送' };
+  } else if (MSG_STAT.day !== d) { MSG_STAT.day = d; MSG_STAT.total = 0; MSG_STAT.by = {}; MSG_STAT.blocked = 0; }
+  const _cold = (typeof envCold === 'function') ? envCold() : false;
   const capTotalRaw = _govCfg('pushDailyMsgs');
   const capTotal = (capTotalRaw > 0 && _cold) ? Math.max(1, Math.floor(capTotalRaw / 2)) : capTotalRaw;
   if (capTotal > 0 && MSG_STAT.total >= capTotal) return { ok: false, kind, why: `今日已推 ${MSG_STAT.total} 条，上限 ${capTotal} 条${_cold ? '（偏冷环境·额度减半）' : ''}` };
   const capRaw = MSG_CAP[kind] != null ? MSG_CAP[kind] : 1;
-  // ⛔ if 轮 D2/D4：偏冷减半，但「竞价/大单」有保底线（MSG_COLD_FLOOR）—— 见常量处注释。
-  //    typeof 守卫与 envCold 同款：守门套件把 msgGate 切出来真跑时不注入这个表，
-  //    缺表时按无保底（floor 1）走，绝不让沙箱因 ReferenceError 静默失效。
   const _floor = (typeof MSG_COLD_FLOOR !== 'undefined' && MSG_COLD_FLOOR[kind]) || 1;
   const cap = (_cold && capRaw > 0) ? Math.max(_floor, Math.floor(capRaw / 2)) : capRaw;
   const used = MSG_STAT.by[kind] || 0;
   if (used >= cap) return { ok: false, kind, why: `今日【${kind}】已推 ${used} 条，上限 ${cap} 条${_cold ? '（偏冷环境·额度减半）' : ''}` };
   MSG_STAT.total++; MSG_STAT.by[kind] = used + 1;
+  if (typeof savePushGov === 'function' && savePushGov() !== true)
+    return { ok: false, kind, why: '消息额度保存未确认，暂停普通推送' };
   let reserved = true;
   return { ok: true, kind, release() {
-    if (!reserved || MSG_STAT.day !== d) return;
-    reserved = false;
+    if (!reserved) return true;
+    if (MSG_STAT.day !== d) { reserved = false; return true; }
+    const total = MSG_STAT.total, count = MSG_STAT.by[kind];
+    if (!Number.isSafeInteger(total) || total < 1 || !Number.isSafeInteger(count) || count < 1) return false;
     MSG_STAT.total--;
-    if (MSG_STAT.by[kind] > 1) MSG_STAT.by[kind]--;
-    else delete MSG_STAT.by[kind];
+    if (count > 1) MSG_STAT.by[kind]--; else delete MSG_STAT.by[kind];
+    if (typeof savePushGov === 'function' && savePushGov() !== true) {
+      MSG_STAT.total = total; MSG_STAT.by[kind] = count;
+      return false;
+    }
+    reserved = false; return true;
   } };
 }
 
@@ -10117,16 +10328,22 @@ function pushAll(text, force, opts) {
   let _released=false;
   const _release = (why) => {
     if (_released) return;
-    _released=true;
-    _mg.release?.();
+    _released = true;
+    let messageReleased = true, otherReleased = true;
+    try { if (typeof _mg.release === 'function') messageReleased = _mg.release() !== false; }
+    catch { messageReleased = false; }
+    try { govReleaseAll(_undo || []); }
+    catch { otherReleased = false; }
+    if (opts && opts.modDay) {
+      const ms = Array.isArray(opts.modDay) ? opts.modDay : [opts.modDay];
+      for (const mm of ms) { try { modDayRelease(mm); } catch { otherReleased = false; } }
+    }
     try {
-      govReleaseAll(_undo || []);
-      if (opts && opts.modDay) {
-        const ms = Array.isArray(opts.modDay) ? opts.modDay : [opts.modDay];
-        for (const mm of ms) modDayRelease(mm);
-      }
-      pushLog('↩️ 占位已退回', text, _extra({ note: '未发送（' + why + '），消息额度和相关占位已退回' }));
-    } catch (e) { console.error('[gov] 占位回滚失败:', e && e.message); }
+      if (messageReleased && otherReleased)
+        pushLog('↩️ 占位已退回', text, _extra({ note: '未发送（' + why + '），消息额度和相关占位已退回' }));
+      else pushLog('↩️ 占位退回待核验', text, _extra({ note: '未发送（' + why + '），' +
+        (!messageReleased ? '消息额度退回未确认；' : '') + (!otherReleased ? '部分相关占位退回未确认' : '其他占位已执行退回') }));
+    } catch (e) { console.error('[gov] 占位回滚记录失败:', e && e.message); }
   };
   if (inQuietHours() && !force) {
     const _q2 = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
@@ -11646,6 +11863,174 @@ function sharedDabanke(session,closedDay){
   if(closedDay||session.trading)void dabankeReview.refresh(day,{intraday:!closedDay}).catch(()=>{});
   return dabankeReview.summary(day,mode);
 }
+// One integration point for the assistant; it owns no collector, model, timer,
+// account or transport. The separate policy task supplies the reviewed rules.
+let _investmentAssistantRuntime=null;
+const investmentAssistantPolicy=createAssistantPolicyBridge({
+  config:()=>S.config,deliveryReview:prepareRecommendationDelivery
+});
+function investmentAssistantPreferences() {
+  userConfigStore.verify();
+  return assistantSettings.readAssistantSettings(S.config,assistantLegacySettings());
+}
+function investmentAssistantSession(now=Date.now()) {
+  const original=marketDisplaySession(now),day=original.day.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
+  try {
+    const supplied=configuredTradingCalendar;
+    const recorded=supplied?null:require('./src/core/research-calendar-source').readResearchCalendar({asOf:now});
+    const calendar=supplied||(recorded?.status==='available'
+      ?require('./src/core/trading-calendar').createTradingCalendar(recorded.calendar):null);
+    if(!calendar)throw Error('calendar-unavailable');
+    const openDay=calendar.isOpen(day);
+    if(openDay!==original.openDay)throw Error('calendar-conflict');
+    return {...original,day,openDay,calendarKnown:true,calendarStatus:openDay?'open':'closed',
+      calendarSource:calendar.metadata.source,calendarVersion:calendar.metadata.sha256,
+      calendarBasis:supplied?'operator-explicit-sessions':'recorded-research-sessions',
+      tradeEligible:false};
+  } catch {
+    return {...original,day,openDay:null,calendarKnown:false,calendarStatus:'unknown',tradeEligible:false};
+  }
+}
+function investmentAssistantSnapshot(now=Date.now(),preferences=investmentAssistantPreferences()) {
+  const rows=value=>Array.isArray(value)?value:[];
+  const holdings=rows(HD.raw?.items).map(row=>row?.code).filter(code=>/^\d{6}$/.test(code||''));
+  let watchlist=[];
+  try{watchlist=rows(fastStockWatch.read()).map(row=>row?.code).filter(code=>/^\d{6}$/.test(code||''));}catch{}
+  const symbols=preferences.mode==='holdings-only'?new Set(holdings):preferences.mode==='watchlist-only'?new Set(watchlist):null;
+  const industries=preferences.mode==='industries-only'?new Set(preferences.industries):null;
+  const sectorNames=row=>rows(row?.sectors).map(value=>typeof value==='string'?value:value?.name).filter(Boolean);
+  const inScope=row=>!symbols&&!industries||symbols?.has(row?.code)||industries&&sectorNames(row).some(name=>industries.has(name));
+  const candidates=preferences.categories.stock?rows(S.candidatePool).filter(inScope).slice(0,32):[];
+  const sectors=preferences.categories.sector&&!symbols?rows(S.sectors).filter(row=>!industries||industries.has(row?.name)).slice(0,32):[];
+  const newsAllowed=item=>{
+    if(!preferences.categories.news||!newsDecisionAllowsItem(item))return false;
+    if(symbols){const codes=rows(item.codes);return codes.length>0&&codes.every(code=>symbols.has(code));}
+    if(industries){const names=sectorNames(item);return names.length>0&&names.every(name=>industries.has(name));}
+    return true;
+  };
+  const newsEvidenceRows=[];
+  const newsRows=items=>rows(items).slice(0,96).filter(newsAllowed).slice(0,32).map(item=>{
+    newsEvidenceRows.push({id:item.id,type:item.type,title:item.title,summary:item.summary,
+      publishedAt:item.publishedAt,codes:rows(item.codes).slice(),newsEvidence:{...item.newsEvidence}});
+    return {title:item.title,publishedAt:item.publishedAt,receivedAt:item.receivedAt,
+    // S.news is the original Eastmoney fast-news intake, whose immutable
+    // event/revision/content is rechecked above; no new news fetch occurs here.
+    source:'eastmoney-fast-news',evidenceId:item.newsEvidence?.eventHash,
+    codes:rows(item.codes).filter(code=>/^\d{6}$/.test(code||'')),sectors:sectorNames(item)};
+  });
+  const operations=preferences.categories.operations?Object.values(taskState()).filter(row=>row.lastAttemptAt>0).slice(0,32).map(row=>({
+    title:row.name,status:row.ok===false?'原任务失败':row.done==='yield'?'原任务有产出':row.done==='empty'?'原任务本轮无产出':'原任务状态待核对',
+    source:'original-task-outcome',sourceAt:row.lastAttemptAt,receivedAt:row.lastAttemptAt
+  })):[];
+  // Aggregate market/learning and manually entered holdings currently lack a
+  // sealed aggregate original-time contract. Do not label stock receipt time,
+  // account edit time or this GET's clock as their market observation time.
+  const input={now,session:investmentAssistantSession(now),market:null,learning:null,holdings:[],
+    sectors,candidates,auction:preferences.categories.stock&&!symbols&&!industries?S.auction:null,
+    news:{good:newsRows(S.news?.goodAll||S.news?.good),bad:newsRows(S.news?.badAll||S.news?.bad),neutral:newsRows(S.news?.neutralAll)},operations};
+  if(preferences.mode==='market-summary'){input.candidates=[];input.holdings=[];input.learning=null;}
+  if(preferences.mode==='ai-research'){input.market=null;input.sectors=[];input.candidates=[];input.holdings=[];input.auction=null;}
+  if(preferences.mode==='important-opportunities'||preferences.mode==='risk-only'){
+    input.market=null;input.sectors=[];input.candidates=[];input.holdings=[];input.auction=null;input.learning=null;input.news={};
+  }
+  return {input,holdings,watchlist,newsEvidenceRows,authorization:{authorized:preferences.enabled===true,
+    allowHoldings:preferences.enabled===true&&preferences.categories.portfolio===true,allowWatchlist:preferences.enabled===true}};
+}
+function appendInvestmentAssistantLog(record) {
+  if(isReplica()||!appendAssistantDispatchRecord(record))return false;
+  // The bounded daily index in the original governance file is the durable
+  // dedupe authority. The original log retains the full visible transitions.
+  const entry={time:new Date(record.at).toLocaleString('zh-CN'),ts:record.at,
+    status:'投资助理·'+record.status,title:'助理 '+record.reportKey+' '+record.eventId.slice(0,12)+' #'+record.sequence,
+    extra:{investmentAssistant:record}};
+  PUSH_LOG.unshift(entry);
+  if(PUSH_LOG.length>dataCapOf('pushLog'))PUSH_LOG.length=dataCapOf('pushLog');
+  try{
+    const data=JSON.stringify(PUSH_LOG);
+    if(!atomicWrite(PUSH_LOG_FILE,data))return false;
+    const fd=fs.openSync(PUSH_LOG_FILE,'r');try{fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+    if(fs.readFileSync(PUSH_LOG_FILE,'utf8')!==data)return false;
+    mirrorDurable();
+    return true;
+  }catch{return false;}
+}
+function reviewInvestmentAssistantEvent(event,context) {
+  const policy=investmentAssistantPolicy.review(event,context);
+  if(policy.decision!=='allow')return policy;
+  // Reuse the same immutable-news check at preview, admission and every queue
+  // attempt. A withdrawal or edit cannot travel on an earlier summary verdict.
+  if(event.contentCategories?.includes('news')){
+    const ids=event.newsEvidenceIds,rows=event.newsEvidenceRows;
+    let valid=false;
+    try{valid=Array.isArray(ids)&&ids.length>0&&ids.length<=12&&new Set(ids).size===ids.length&&
+      ids.every(id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id))&&
+      Array.isArray(rows)&&rows.length===ids.length&&ids.every(id=>{
+        const matched=rows.filter(row=>row?.newsEvidence?.eventHash===id);
+        return matched.length===1&&newsDecisionAllowsItem(matched[0])===true;
+      });}catch{}
+    if(!valid)return Object.freeze({...policy,decision:'deny',reasonCodes:['NEWS_EVIDENCE_CHANGED_OR_UNAVAILABLE']});
+  }
+  // A holding or watchlist can change without a settings revision. Re-read the
+  // original authority on every preview/admission/queue attempt, not its frozen list.
+  if(['holdings-only','watchlist-only'].includes(event.subscriptionMode)){
+    let valid=false;
+    try{
+      const current=event.subscriptionMode==='holdings-only'?HD.raw?.items:fastStockWatch.read();
+      if(!Array.isArray(current))throw Error('personal-scope-unavailable');
+      const selected=new Set(current.map(row=>row?.code).filter(code=>/^\d{6}$/.test(code||'')));
+      valid=Array.isArray(event.codes)&&event.codes.length>0&&
+        event.codes.every(code=>typeof code==='string'&&/^\d{6}$/.test(code)&&selected.has(code));
+    }catch{}
+    if(!valid)return Object.freeze({...policy,decision:'deny',reasonCodes:['PERSONAL_SCOPE_CHANGED_OR_UNAVAILABLE']});
+  }
+  return policy;
+}
+function investmentAssistantRuntime() {
+  return _investmentAssistantRuntime??=createInvestmentAssistantRuntime({
+    preferences:investmentAssistantPreferences,session:investmentAssistantSession,
+    authority:()=>({primary:!isReplica(),privateReady:privReady(),revision:userConfigStore.verify(),
+      epoch:require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion()}),
+    buildReport:(report,now)=>{
+      const preferences=investmentAssistantPreferences(),snapshot=investmentAssistantSnapshot(now,preferences);
+      // Original individual-stock producers retain the 15-second quote/risk
+      // review. This summary path cannot promote a displayed candidate into a
+      // current recommendation without that producer's complete send context.
+      const built=buildAssistantScheduledReport(report,{...snapshot.input,candidates:[]});
+      return built.ready?{...built,event:{...built.event,subscriptionMode:preferences.mode,holdings:snapshot.holdings,watchlist:snapshot.watchlist,
+        newsEvidenceRows:snapshot.newsEvidenceRows.filter(row=>built.event.newsEvidenceIds?.includes(row.newsEvidence?.eventHash)),
+        authorization:snapshot.authorization}}:built;
+    },
+    review:reviewInvestmentAssistantEvent,
+    readLog:readAssistantDispatchLog,appendLog:appendInvestmentAssistantLog,
+    send:(text,options)=>{
+      const onReceipt=receipt=>options.onReceipt({...receipt,status:receipt?.status||
+        (receipt?.ok===true?'accepted':receipt?.ok===false&&typeof receipt.msg==='string'&&receipt.msg.trim()&&!sendResultUnknown(receipt.msg)?'rejected':'unknown')});
+      const result=pushAll(text,false,{...options,private:true,public:false,
+        pushPolicy:options.assistantPolicy?.sourcePolicy,
+        priority:options.assistantPolicy?.priority,
+        sensitiveKind:options.assistantPolicy?.sourcePolicy?.sensitiveKind,onReceipt});
+      // pushAll's boolean means "this round terminated", never delivery.
+      if(result===false||_pushLast?.sent===false)
+        onReceipt({ok:false,status:'rejected',localReview:{ok:false,why:'original-sender-blocked'}});
+      return undefined;
+    }
+  });
+}
+async function investmentAssistantView() {
+  const preferences=investmentAssistantPreferences(),snapshot=investmentAssistantSnapshot(Date.now(),preferences);
+  let dispatch=[],historyStatus='available';
+  try{dispatch=readAssistantDispatchLog({day:snapshot.input.session.day});}catch{historyStatus='unavailable';}
+  const history=PUSH_LOG.filter(row=>row?.extra?.investmentAssistant).slice(0,100).map(row=>row.extra.investmentAssistant);
+  return {ok:true,readOnly:true,canTrade:false,revision:userConfigStore.verify(),preferences,defaults:DEFAULT_INVESTMENT_ASSISTANT,
+    session:snapshot.input.session,center:buildAssistantCenter(snapshot.input),rules:investmentAssistantPolicy.status(),
+    preview:await investmentAssistantRuntime().preview(),runtime:investmentAssistantRuntime().status(),
+    channel:{privateConfigured:privReady(),gatewayVerified:false,receiverConfirmed:false},
+    dispatch,history,historyStatus,
+    integration:{scheduledReports:'connected-to-existing-digest-guard',individualStockEvents:'original-producers-retained',
+      holdingsRisk:'original-independent-risk-retained',rulesAcceptance:'requires-delivered-rule-integration',
+      productionDeployment:'not-certified-by-this-view',actualReceipt:'requires-device-evidence'}};
+}
+
 function marketDisplaySession(now=Date.now()) {
   const china=new Date(now+8*3600000),year=china.getUTCFullYear(),month=china.getUTCMonth(),date=china.getUTCDate();
   const minute=china.getUTCHours()*60+china.getUTCMinutes();
@@ -18497,6 +18882,7 @@ async function init() {
   // 盘面摘要三档定时推送（早盘 9:30 / 午盘 11:30 / 收盘 15:00）：每分钟检查一次时点。
   // ⛔ 三重保险：guard 防重入 + sentToday 幂等（内存闭锁 + 落盘流水）+ 只在交易日触发。
   setInterval(guard('digest', async () => {
+    if(investmentAssistantPreferences().enabled){await investmentAssistantRuntime().tick();return;}
     if (!isTradeDay(new Date())) return;
     const m = new Date().getHours() * 60 + new Date().getMinutes();
     if (m === 9 * 60 + 30) await pushDigest('morning');
@@ -20860,7 +21246,16 @@ setInterval(() => {
   for (const t of _passwordOnlyEditSessions.keys()) if (!_tokens.has(t)) _passwordOnlyEditSessions.delete(t);
 }, 10 * 60 * 1000).unref();
 
-function pushVerifyCode(code, minutes, onDelivery, purposeLabel = '找回密码') {
+let _feishuSecurityQueue=null;
+function feishuSecurityQueue() {
+  return _feishuSecurityQueue??=require('./src/server/feishu-security-queue').createFeishuSecurityQueue({
+    channel:()=>feishuChannel('private'),
+    authority:()=>({primary:S.config?.pushRole!=='replica'&&!isReplica(),
+      epoch:require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion()}),
+    send:(id,secret,text)=>feishuProbe(id,secret,text)
+  });
+}
+function pushVerifyCode(code, minutes, onDelivery, purposeLabel = '找回密码', dispatchGuard) {
   // OTP must never be routed to the public bot, even on delivery failure.
   if (S.config?.pushRole === 'replica' || isReplica()) {
     pushLog('副本拦截(验证码不外发)', '[验证码已隐藏]', { note: '副本禁止真实推送' });
@@ -20874,18 +21269,13 @@ function pushVerifyCode(code, minutes, onDelivery, purposeLabel = '找回密码'
   }
   const tail = (phoneStore() && phoneStore().masked) || '';
   const secText = `🔐 绯曜身份验证 · ${purposeLabel}\n账户找回标识：${tail || '未绑定'}\n本次验证码：${code}\n有效期 ${minutes} 分钟，仅可使用一次。`;
-  feishuProbe(feishuSecId(), feishuChannel('private').secret, secText)
-    .then(r => {
-      const status = r?.ok && r.status === 'accepted' ? 'accepted' : r?.status === 'rejected' ? 'failed' : 'unknown';
-      if (typeof onDelivery === 'function') onDelivery(status);
-      const note = status === 'accepted' ? '网关已受理，设备送达待确认' : status === 'failed' ? '网关已拒绝' : '网关状态未知';
-      pushLog('验证码(私密飞书)', '[验证码已隐藏]', { channel: '飞书·私密', note });
-    })
-    .catch(() => {
-      if (typeof onDelivery === 'function') onDelivery('unknown');
-      pushLog('🔒 验证码送达未知', '[验证码已隐藏]', { channel: '飞书·私密', note: '异常未退回公共群' });
-    });
-  return true;
+  return feishuSecurityQueue().send({text:secText,expiresAt:dispatchGuard?.expiresAt,isCurrent:dispatchGuard?.isCurrent},state => {
+    const status=['accepted','failed','blocked','unknown'].includes(state)?state:'unknown';
+    if (typeof onDelivery === 'function') onDelivery(status);
+    const note = status === 'accepted' ? '网关已受理，设备送达待确认' :
+      status === 'failed' ? '私密发送失败' : status === 'blocked' ? '请求、时效或私密通道已失效，未发送' : '网关状态未知';
+    pushLog('验证码(私密飞书)', '[验证码已隐藏]', { channel: '飞书·私密', note });
+  });
 }
 
 // 开发者口令的变更通知只报结果，不报明文；沿用专用私密机器人。
@@ -24822,6 +25212,14 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         + '（可稍后重试一次；若反复失败，到面板「📋 推送流水」看最近一条记录）'
     });
   }
+  if (p === '/api/investment-assistant' && req.method === 'GET') {
+    if (!requireEditor(res,req.__tok,req))return;
+    res.setHeader('Cache-Control','no-store');
+    return investmentAssistantView().then(value=>{
+      if(!requireEditor(res,req.__tok,req))return;
+      return json(res,value,req);
+    }).catch(error=>userConfigFailure(res,error));
+  }
   if (p === '/api/config' && req.method === 'GET') {
     if (!requireEditor(res, req.__tok, req)) return;
     try { return json(res, userConfigView(), req); }
@@ -24870,7 +25268,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         if (!Number.isSafeInteger(c.expectedRevision) || c.expectedRevision < 0 ||
             c.expectedRevision !== editorConfigRevision())
           throw configError('CONFIG_CONFLICT', 409, '设置版本已变化或页面过旧，请重新打开设置后保存');
-        const patch = {};
+        let patch = {};
         for (const k of Object.keys(_cfgIn)) patch[k] = Number(_cfgIn[k]);
         for (const [k,value] of Object.entries(_setIn)) {
           const kind = CFG_SET[k].kind;
@@ -24890,7 +25288,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
           patch.qqMail = {...S.config.qqMail, ...mail};
         }
         if (Object.hasOwn(c, 'favoriteWorkspaces')) patch.favoriteWorkspaces = favoriteWorkspaces(c.favoriteWorkspaces);
-        const supported = new Set(['expectedRevision','token','qqMail','favoriteWorkspaces', ...Object.keys(CFG_RANGE), ...Object.keys(CFG_SET)]);
+        patch = assistantSettings.assistantSettingsPatch(S.config,c,patch,assistantLegacySettings());
+        const supported = new Set(['expectedRevision','token','qqMail','favoriteWorkspaces','investmentAssistant', ...Object.keys(CFG_RANGE), ...Object.keys(CFG_SET)]);
         if (Object.hasOwn(c, 'qqMail')) for (const key of ['currentPassword','password','otpToken']) supported.add(key);
         if (!Object.keys(patch).length || Object.keys(c).some(k => !supported.has(k) || c[k] === null))
           throw configError('CONFIG_INVALID', 400, '提交内容缺少有效设置或包含未知字段');

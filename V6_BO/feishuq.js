@@ -31,6 +31,17 @@ const runtimeTrace = require('./src/core/runtime-trace');
 const RETRYABLE = /too many requests?|\b429\b|\b11232\b/i;
 const UNKNOWN = /结果未知|未确认|超时|未回调|timeout|timed?\s*out|ETIMEDOUT|ESOCKETTIMEDOUT|socket|ECONN|EPIPE|ENOTFOUND|EAI_AGAIN|EHOST|ENET|网络异常|请求失败|Premature|aborted|断连|回执.*矛盾|HTTP\s+(?:408|5\d\d)\b/i;
 
+// Lower numbers dispatch first. Keep the original boolean callers compatible;
+// unknown values must not become urgent merely because they are truthy.
+function queuePriority(value) {
+  switch (value) {
+    case true: case 'P0': return 0;
+    case 'P1': return 1;
+    case false: case undefined: case 'P2': return 2;
+    case 'P3': default: return 3;
+  }
+}
+
 function createQueue(sendOnce, opt) {
   const o = opt || {};
   const trace = o.trace || runtimeTrace;
@@ -129,10 +140,14 @@ function createQueue(sendOnce, opt) {
   function send(text, cb, opts) {
     // Do not pass message text, webhook credentials, OTPs or callback payloads
     // into trace metadata. The existing bounded ring controls diagnostic cost.
-    const job = { text, cb, priority: !!(opts && opts.priority),beforeSend:opts&&typeof opts.beforeSend==='function'?opts.beforeSend:null,
+    const job = { text, cb, priority: queuePriority(opts ? opts.priority : undefined),beforeSend:opts&&typeof opts.beforeSend==='function'?opts.beforeSend:null,
       queueSpan:trace.begin('notification.queue') };
     if (st.q.length >= maxQ) {
-      const index = st.q.findIndex(item => !item.priority);
+      // The queue is ordered by priority and then arrival. Evict the oldest
+      // member of the lowest eligible level, never a higher-priority job or P0.
+      const lowest = st.q[st.q.length - 1].priority;
+      const index = lowest > 0 && lowest >= job.priority
+        ? st.q.findIndex(item => item.priority === lowest) : -1;
       st.dropped++;
       report('error', '发送队列已满，拒绝或移除一条尚未发送的消息');
       // Do not evict a pending OTP/risk alert to accommodate a routine bulletin.
@@ -141,11 +156,10 @@ function createQueue(sendOnce, opt) {
       // Insert first, then notify: a reentrant callback must still see a bounded queue.
       job.droppedJob = drop;
     }
-    // priority：验证码 / 凭证卡有时效，不能排在几十条行情快报后面，否则用户以为没收到。
-    if (job.priority) {
-      const index = st.q.findIndex(item => !item.priority);
-      st.q.splice(index < 0 ? st.q.length : index, 0, job);
-    } else st.q.push(job);
+    // Insert after every existing job at the same level: P0 > P1 > P2 > P3,
+    // FIFO within each level. An active attempt/retry retains its original slot.
+    const index = st.q.findIndex(item => item.priority > job.priority);
+    st.q.splice(index < 0 ? st.q.length : index, 0, job);
     if (job.droppedJob) { const drop = job.droppedJob; delete job.droppedJob; drop.queueSpan.end('blocked','QUEUE_FULL');notify(drop, false, '发送队列已满，该条被丢弃'); }
     drain();
     return st.q.length;

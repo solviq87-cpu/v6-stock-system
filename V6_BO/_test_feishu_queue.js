@@ -21,6 +21,7 @@ function makeHarness(opt) {
     now: () => now,
     q: Q.createQueue(opt.send, Object.assign({
       minGap: 1200, maxQ: 200, retry: 2,
+      now: () => now,
       sleep: (ms, fn) => timers.push({ at: now + ms, fn }),
       log: { warn: () => {}, error: () => {} }
     }, opt.cfg || {})),

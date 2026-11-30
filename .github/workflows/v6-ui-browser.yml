@@ -99,6 +99,7 @@ jobs:
           FAYO_EXECUTION_QA_DIR: ${{ runner.temp }}/v6-ui-report/execution
           FAYO_PRODUCT_QA_DIR: ${{ runner.temp }}/v6-ui-report/product
           FAYO_SETTINGS_QA_DIR: ${{ runner.temp }}/v6-ui-report/settings
+          FAYO_ASSISTANT_QA_DIR: ${{ runner.temp }}/v6-ui-report/investment-assistant
           FAYO_RISK_QA_DIR: ${{ runner.temp }}/v6-ui-report/risk
           FAYO_ADVANCED_QA_DIR: ${{ runner.temp }}/v6-ui-report/advanced-safety
           FAYO_COMMAND_QA_DIR: ${{ runner.temp }}/v6-ui-report/command-evidence
@@ -124,6 +125,7 @@ jobs:
           node scripts/fayo-evolution-browser-check.js
           node scripts/fayo-operations-browser-check.js
           node scripts/fayo-settings-browser-check.js
+          node scripts/fayo-assistant-browser-check.js
           node scripts/fayo-product-browser-check.js
           node scripts/fayo-source-review-browser-check.js
           node scripts/fayo-manual-loop-browser-check.js
@@ -178,6 +180,7 @@ jobs:
             echo ''
             echo 'Chrome 真实排版 + 隔离本地测试数据；320/375/390/393/430/1024 手机及 1366/1536/1920 电脑 CSS 视口。'
             echo '新FAYO独立应用：17个共享工作区、原业务路由、机会看板、股票抽屉、登录/撤权、休市空响应保留及确认计划冻结；新增1440/390正常服务导航与用户设置持久化专项。'
+            echo '投资助理页：1440/390共享配置、409草稿保留、写入后读回、默认草稿与接收证据边界；仅隔离后台，不作为真实飞书或手机接收验收。'
             echo '随后运行保留旧页面的历史回归（含原七项底栏）；历史通过不作为新产品认证。截图见本次 Artifacts（7天保留）。'
             echo ''
             echo '现场待验：生产节点部署及正常升级、iOS Safari/Android 真机触摸、真实行情和飞书设备收码。整体设计已获用户确认，隔离邮箱只验证软件流程。'

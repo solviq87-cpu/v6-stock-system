@@ -1,0 +1,143 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {chromium}=require('playwright');
+const {createFixture}=require('../tests/helpers/v6-studio-fixture');
+
+// Disposable original backend, original HTTP/config persistence and real Nova
+// controls. The original fixture blocks external traffic; no bot/device receipt
+// is simulated or counted as production acceptance.
+async function run(){
+  const server=await createFixture({count:0});
+  let browser,phase='http-preflight';
+  const output=process.env.FAYO_ASSISTANT_QA_DIR||fs.mkdtempSync(path.join(os.tmpdir(),'fayo-assistant-browser-'));
+  fs.mkdirSync(output,{recursive:true});
+  const observations=[],screenshots=[];
+  try{
+    const config=(await server.request('/api/config')).body;
+    const view=(await server.request('/api/investment-assistant')).body;
+    assert.equal(config?.ok,true);assert.equal(config.investmentAssistant?.schemaVersion,1);
+    assert.equal(view?.ok,true);assert.equal(view.defaults?.schemaVersion,1);
+    assert.equal(view.channel.receiverConfirmed,false);assert.equal(view.channel.gatewayVerified,false);
+    phase='browser-launch';
+    const executablePath=process.env.V6_UI_BROWSER||(fs.existsSync(chromium.executablePath())?chromium.executablePath():'/usr/bin/chromium');
+    browser=await chromium.launch({headless:true,executablePath,
+      args:['--no-sandbox','--disable-dev-shm-usage']});
+    phase='actual-ui-flows';
+    const url='http://127.0.0.1:'+server.port,pages=[];
+    for(const width of [1440,390]){
+      const context=await browser.newContext({viewport:{width,height:1000},serviceWorkers:'block'});
+      const page=await context.newPage();page.setDefaultTimeout(12000);
+      const errors=[],posts=[];page.on('pageerror',error=>errors.push(error.name+': '+error.message));
+      page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname==='/api/config')posts.push(request.postDataJSON());});
+      await page.goto(url+(width===390?'/m':'/')+'#/inbox/assistant');
+      await page.locator('.fy-gate input[name=password]').fill(server.password);
+      await page.getByRole('button',{name:'进入绯曜',exact:true}).click();
+      const form=page.locator('[data-investment-assistant] form[data-setting-form]');
+      await form.getByRole('heading',{name:'助理订阅设置',exact:true}).waitFor();
+      assert.equal(await form.getByLabel('普通消息每日上限',{exact:true}).inputValue(),String(config.investmentAssistant.maxOrdinaryPerDay));
+      await page.getByText('尚无设备接收证据',{exact:true}).waitFor();
+      assert.equal(await page.locator('[data-investment-assistant] input[name^="categories."]').count(),8);
+      assert.equal(await page.locator('[data-investment-assistant] input[name^="schedule."][type=time]').count(),5);
+      pages.push({page,form,context,width,posts,errors});
+    }
+    const desktop=pages[0],mobile=pages[1];
+    async function save(item){
+      await item.form.getByRole('button',{name:'保存',exact:true}).click();
+      await item.form.getByRole('button',{name:'确认保存',exact:true}).click();
+    }
+    async function saved(item){
+      await item.page.locator('[data-investment-assistant] form[data-dirty="false"]').waitFor();
+      await item.page.getByText('投资助理设置已保存并读回。',{exact:true}).waitFor();
+    }
+    async function serverPrefs(){return (await server.request('/api/config')).body.investmentAssistant;}
+    await desktop.form.getByLabel('普通消息每日上限',{exact:true}).fill('0');
+    await desktop.form.getByLabel('普通消息冷却（分钟）',{exact:true}).fill('17');
+    await save(desktop);await saved(desktop);
+    assert.equal((await serverPrefs()).maxOrdinaryPerDay,0);assert.equal((await serverPrefs()).cooldownMinutes,17);
+    await mobile.page.reload();
+    await mobile.form.getByRole('heading',{name:'助理订阅设置',exact:true}).waitFor();
+    assert.equal(await mobile.form.getByLabel('普通消息每日上限',{exact:true}).inputValue(),'0');
+    assert.equal(await mobile.form.getByLabel('普通消息冷却（分钟）',{exact:true}).inputValue(),'17');
+    observations.push('desktop-save-and-mobile-readback');
+
+    await desktop.form.getByLabel('普通消息每日上限',{exact:true}).fill('10');
+    await desktop.form.getByLabel('普通消息冷却（分钟）',{exact:true}).fill('19');
+    await mobile.form.getByLabel('普通消息每日上限',{exact:true}).fill('9');
+    await save(mobile);await saved(mobile);
+    const beforeConflict=desktop.posts.length;
+    await save(desktop);
+    await desktop.form.getByText(/另一端已修改配置（409）/).waitFor();
+    assert.equal(desktop.posts.length,beforeConflict+1);
+    assert.equal(await desktop.form.getByLabel('普通消息每日上限',{exact:true}).inputValue(),'10');
+    assert.equal(await desktop.form.getAttribute('data-dirty'),'true');
+    desktop.page.once('dialog',dialog=>dialog.accept());
+    await desktop.form.getByRole('button',{name:'同步最新版本并保留草稿',exact:true}).click();
+    await desktop.form.getByText('已同步最新版本，当前草稿仍未保存。',{exact:true}).waitFor();
+    assert.equal((await serverPrefs()).maxOrdinaryPerDay,9,'rebase never writes the config');
+    assert.equal(desktop.posts.length,beforeConflict+1);
+    await save(desktop);await saved(desktop);
+    assert.equal((await serverPrefs()).maxOrdinaryPerDay,10);assert.equal((await serverPrefs()).cooldownMinutes,19);
+    observations.push('cross-device-409-keeps-draft-and-explicit-rebase');
+
+    await desktop.page.getByRole('button',{name:'恢复默认设置到草稿',exact:true}).click();
+    assert.equal(await desktop.form.getByLabel('普通消息每日上限',{exact:true}).inputValue(),String(view.defaults.maxOrdinaryPerDay));
+    assert.equal((await serverPrefs()).maxOrdinaryPerDay,10);
+    await desktop.form.getByRole('button',{name:'取消修改',exact:true}).click();
+    assert.equal(await desktop.form.getByLabel('普通消息每日上限',{exact:true}).inputValue(),'10');
+    observations.push('defaults-only-change-draft-and-cancel-restores-saved-value');
+
+    await desktop.page.route('**/api/config',route=>route.request().method()==='POST'?route.abort('connectionfailed'):route.continue());
+    await desktop.form.getByLabel('普通消息冷却（分钟）',{exact:true}).fill('22');
+    const beforeNetwork=desktop.posts.length;
+    await save(desktop);await desktop.form.getByText(/当前草稿保留，未自动重试/).waitFor();
+    assert.equal(desktop.posts.length,beforeNetwork+1);
+    assert.equal(await desktop.form.getByLabel('普通消息冷却（分钟）',{exact:true}).inputValue(),'22');
+    assert.equal((await serverPrefs()).cooldownMinutes,19);
+    await desktop.page.unroute('**/api/config');
+    await desktop.form.getByRole('button',{name:'取消修改',exact:true}).click();
+    observations.push('network-write-failure-keeps-draft-without-automatic-retry');
+
+    let sawWrite=false,failedRead=false;
+    await desktop.page.route('**/api/config',route=>{
+      if(route.request().method()==='POST'){sawWrite=true;return route.continue();}
+      if(sawWrite&&!failedRead){failedRead=true;return route.abort('connectionfailed');}
+      return route.continue();
+    });
+    await desktop.form.getByLabel('普通消息冷却（分钟）',{exact:true}).fill('21');
+    const beforeReadback=desktop.posts.length;
+    await save(desktop);await desktop.form.getByText(/当前草稿保留，未自动重试/).waitFor();
+    assert.equal((await serverPrefs()).cooldownMinutes,21);
+    assert.equal(await desktop.form.getByLabel('普通消息冷却（分钟）',{exact:true}).inputValue(),'21');
+    await save(desktop);await saved(desktop);
+    assert.equal(desktop.posts.length,beforeReadback+1,'accepted write is not repeated after readback failure');
+    await desktop.page.unroute('**/api/config');
+    observations.push('accepted-write-readback-retry-with-one-post');
+
+    for(const item of pages){
+      await item.page.reload();await item.form.getByRole('heading',{name:'助理订阅设置',exact:true}).waitFor();
+      assert.equal(await item.form.getByLabel('普通消息冷却（分钟）',{exact:true}).inputValue(),'21');
+      await item.page.getByText('尚无设备接收证据',{exact:true}).waitFor();
+      assert.equal(await item.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'no page overflow at '+item.width);
+      assert.equal(await item.page.evaluate(()=>Object.keys(localStorage).some(key=>/investmentAssistant|assistant.*preferences/i.test(key))),false);
+      const file='isolated-assistant-'+item.width+'.png';await item.page.screenshot({path:path.join(output,file),fullPage:true});screenshots.push(file);
+      assert.deepEqual(item.errors,[],'no browser runtime errors at '+item.width);
+    }
+    await desktop.page.evaluate(()=>{location.hash='/settings/preferences';});
+    await desktop.page.getByRole('button',{name:'投资助理推送管理',exact:true}).click();
+    await desktop.form.getByRole('heading',{name:'助理订阅设置',exact:true}).waitFor();
+    observations.push('settings-entry-and-both-viewports');
+    const result={status:'passed-isolated-ui',viewports:[1440,390],observations,screenshots,
+      productionDeployed:false,realGatewayVerified:false,realDeviceReceipt:false,externalMessagesSent:false};
+    fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(result,null,2)+'\n');
+    process.stdout.write(JSON.stringify({...result,output})+'\n');
+  }catch(error){
+    fs.writeFileSync(path.join(output,'report.json'),JSON.stringify({status:'failed-isolated-ui',phase,
+      observations,screenshots,error:{name:error.name,message:error.message},
+      productionDeployed:false,realGatewayVerified:false,realDeviceReceipt:false,externalMessagesSent:false},null,2)+'\n');
+    throw error;
+  }finally{
+    if(browser)await browser.close();
+    await server.close();
+  }
+}
+run().catch(error=>{process.stderr.write(error.stack+'\n');process.exitCode=1;});
