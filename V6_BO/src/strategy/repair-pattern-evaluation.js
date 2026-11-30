@@ -91,7 +91,10 @@ function qualitySnapshot(item, asOf, tradeDate, calendarIndex, protocol) {
   if (window.at(-1)?.date!==tradeDate) reason ||= 'feature-date-mismatch';
   if (signal && (!stamp(signalAt) || signalAt>asOf || signal.strategyVersion==null ||
       signal.code!==item.code || !stamp(signal.availableAt) || signal.availableAt>asOf ||
-      !stamp(signal.dataAt) || signal.dataAt>asOf || signal.source!==source)) reason ||= 'signal-evidence-identity-or-time';
+      !stamp(signal.dataAt) || signal.dataAt>asOf || signal.source!==source ||
+      signal.dataAt>signal.availableAt || signal.availableAt>signalAt ||
+      chinaDay(signal.dataAt)===tradeDate && window.some(b=>stamp(knownAt(b))&&knownAt(b)>signal.availableAt)))
+    reason ||= 'signal-evidence-identity-or-time';
   const closes=window.slice(-20).map(b=>b?.close), amount=window.slice(-20).map(b=>b?.amount);
   const original=item?.originalStrategy;
   const originalUsable=original && typeof original.selected==='boolean' && text(original.version) && original.version===protocol.originalStrategyVersion &&
@@ -110,9 +113,10 @@ function qualitySnapshot(item, asOf, tradeDate, calendarIndex, protocol) {
 }
 
 function selectionSnapshot(signal, state, qualityReason, tradeDate, asOf) {
-  const geometrySelected = qualityReason ? null : state==='repair_confirmed';
+  const geometrySelected = qualityReason || state==='insufficient_evidence' ? null : state==='repair_confirmed';
   const selectionReasons = [];
   if (qualityReason) return {geometrySelected,planReviewSelected:null,selectionReasons:['unavailable-feature-or-signal-evidence']};
+  if (state==='insufficient_evidence') return {geometrySelected:null,planReviewSelected:null,selectionReasons:['formation-evidence-insufficient']};
   if (!geometrySelected) return {geometrySelected:false,planReviewSelected:false,selectionReasons:['formation-not-confirmed']};
   let blocked=false, unknown=false;
   const block = reason => {blocked=true;selectionReasons.push(reason);};
@@ -296,17 +300,33 @@ function summarize(rows) {
     meanConfirmationDelaySessions:rounded(mean(selected.map(r=>r.confirmationDelaySessions).filter(finite))),
     portfolioMaxDrawdownPct:null,executionVerified:false};
 }
+// Comparisons use the scheduled denominator, not a convenient subset that
+// happened to have data. Prespecified design exclusions remain separate from
+// missing decisions/observations, which invalidate a complete-date comparison.
+function scheduledByDate(rows) {
+  const byDate=new Map();
+  for(const row of rows){
+    if(row.designExclusion)continue;
+    if(!byDate.has(row.signalDate))byDate.set(row.signalDate,[]);
+    byDate.get(row.signalDate).push(row);
+  }
+  return byDate;
+}
+const knownSelection=r=>!r.exclusion&&typeof r.selected==='boolean';
 function matchedComparisons(rows) {
-  const valid=rows.filter(r=>!r.exclusion),byDate=new Map();
-  for (const row of valid) {if(!byDate.has(row.signalDate))byDate.set(row.signalDate,[]);byDate.get(row.signalDate).push(row);}
   const daily=[];
-  for (const [signalDate,group] of byDate) {
-    const selected=group.filter(r=>r.selected===true);if(!selected.length)continue;
-    const complete=selected.every(r=>finite(r.netReturnPct)),value=complete?mean(selected.map(r=>r.netReturnPct)):null,
+  for (const [signalDate,group] of scheduledByDate(rows)) {
+    const selected=group.filter(r=>knownSelection(r)&&r.selected===true);
+    if(!selected.length&&group.every(knownSelection))continue;
+    const selectionCoverageComplete=group.every(knownSelection);
+    const complete=selectionCoverageComplete&&selected.length>0&&selected.every(r=>finite(r.netReturnPct)),
+      value=complete?mean(selected.map(r=>r.netReturnPct)):null,
       market=selected.filter(r=>finite(r.marketNetReturnPct)),sector=selected.filter(r=>finite(r.sectorNetReturnPct));
-    const originalKnown=group.every(r=>r.originalSelected!==null),trendKnown=group.every(r=>r.simpleTrendSelected!==null),
+    const originalKnown=group.every(r=>!r.exclusion&&typeof r.originalSelected==='boolean'),
+      trendKnown=group.every(r=>!r.exclusion&&typeof r.simpleTrendSelected==='boolean'),
       original=group.filter(r=>r.originalSelected===true),trend=group.filter(r=>r.simpleTrendSelected===true);
-    daily.push({signalDate,selected:selected.length,executable:selected.filter(r=>finite(r.netReturnPct)).length,netReturnPct:rounded(value),
+    daily.push({signalDate,scheduledSymbols:group.length,unknownDecisions:group.filter(r=>!knownSelection(r)).length,
+      selectionCoverageComplete,selected:selected.length,executable:selected.filter(r=>finite(r.netReturnPct)).length,netReturnPct:rounded(value),
       marketExcessPct:complete && market.length===selected.length?rounded(value-mean(market.map(r=>r.marketNetReturnPct))):null,
       sectorExcessPct:complete && sector.length===selected.length?rounded(value-mean(sector.map(r=>r.sectorNetReturnPct))):null,
       originalExcessPct:complete && originalKnown && original.length && original.every(r=>finite(r.netReturnPct))?rounded(value-mean(original.map(r=>r.netReturnPct))):null,
@@ -320,17 +340,21 @@ function matchedComparisons(rows) {
   return {summary,daily,weighting:'equal-weight securities per common signal date and horizon; no portfolio compounding'};
 }
 
-function pairedAblation(rows,protocol){
+function pairedAblation(rows,protocol,asOf){
   if(!protocol.ablation)return {status:'not-prespecified',pairedSamples:0,effectVerified:false,autoPromotion:false};
-  const paired=rows.filter(r=>!r.exclusion && typeof r.selected==='boolean' && typeof r.ablationBaselineSelected==='boolean');
+  const knownPair=r=>knownSelection(r)&&typeof r.ablationBaselineSelected==='boolean';
+  const paired=rows.filter(knownPair);
   const baseline=paired.map(r=>({...r,selected:r.ablationBaselineSelected,planReviewSelected:r.ablationBaselineSelected,geometrySelected:null,candidateLeadSessions:r.baselineCandidateLeadSessions,
-    confirmationDelaySessions:r.baselineConfirmationDelaySessions})),prior=summarize(baseline),augmented=summarize(paired),byDate=new Map();
-  for(const row of paired){if(!byDate.has(row.signalDate))byDate.set(row.signalDate,[]);byDate.get(row.signalDate).push(row);}
+    confirmationDelaySessions:r.baselineConfirmationDelaySessions})),prior=summarize(baseline),augmented=summarize(paired);
   const daily=[];
-  for(const [signalDate,group]of byDate){
-    const old=group.filter(r=>r.ablationBaselineSelected),next=group.filter(r=>r.selected),
-      complete=old.every(r=>finite(r.netReturnPct))&&next.every(r=>finite(r.netReturnPct));
-    daily.push({signalDate,pairedSymbols:group.length,baselineSelections:old.length,augmentedSelections:next.length,
+  for(const [signalDate,group]of scheduledByDate(rows)){
+    const common=group.filter(knownPair),
+      old=common.filter(r=>r.ablationBaselineSelected),next=common.filter(r=>r.selected),
+      pairingComplete=common.length===group.length,
+      exitMature=group.every(r=>r.exitDate&&closeAt(r.exitDate)<=asOf),
+      complete=pairingComplete&&exitMature&&old.every(r=>finite(r.netReturnPct))&&next.every(r=>finite(r.netReturnPct));
+    daily.push({signalDate,scheduledSymbols:group.length,pairedSymbols:common.length,missingPairs:group.length-common.length,
+      pairingComplete,exitMature,baselineSelections:old.length,augmentedSelections:next.length,
       paperDeltaPct:complete?rounded((next.length?mean(next.map(r=>r.netReturnPct)):0)-(old.length?mean(old.map(r=>r.netReturnPct)):0)):null});
   }
   const deltas={};
@@ -338,13 +362,15 @@ function pairedAblation(rows,protocol){
     'maximumSampleCloseDrawdownPct','meanCandidateLeadSessions','meanConfirmationDelaySessions'])
     deltas[field]=finite(prior[field])&&finite(augmented[field])?rounded(augmented[field]-prior[field]):null;
   return {status:paired.length?'descriptive-paired-ablation':'unverified',specification:clone(protocol.ablation),
-    pairedSamples:paired.length,missingBaseline:rows.filter(r=>!r.exclusion&&r.ablationBaselineSelected==null).length,
+    pairedSamples:paired.length,missingBaseline:rows.filter(r=>!r.designExclusion&&r.ablationBaselineSelected==null).length,
+    incompleteDecisionRows:rows.filter(r=>!r.designExclusion&&!knownPair(r)).length,
+    completeDecisionDays:daily.filter(d=>d.pairingComplete).length,
     baseline:prior,augmented,deltas,daily,matchedPaperDays:daily.filter(d=>finite(d.paperDeltaPct)).length,
     meanMatchedPaperDayDeltaPct:rounded(mean(daily.map(d=>d.paperDeltaPct).filter(finite))),
     addedSelections:paired.filter(r=>!r.ablationBaselineSelected&&r.selected).length,
     removedSelections:paired.filter(r=>r.ablationBaselineSelected&&!r.selected).length,
     scope:'identical frozen stock-date pairs, horizon, costs, availability gates and nonoverlap schedule',
-    dailyCashConvention:'zero only when a version explicitly selected no securities; unexecutable selected trades remain unknown',
+    dailyCashConvention:'zero only after a mature exit window and complete decisions for the scheduled universe explicitly show no selection; partial coverage and unexecutable selected trades remain unknown',
     effectVerified:false,autoPromotion:false,winnerSelected:false};
 }
 
@@ -371,22 +397,28 @@ function evaluateRepairStudy({protocol,scans=[],series=[],marketSeries=null,sect
   for (const scan of ordered) for (const record of scan.records) for (const horizon of protocol.horizons) {
     const part=partition(scan.tradeDate,protocol.split),out=outcome(record,scan,horizon,protocol,indexes.get(record.code),asOf),
       i=protocol.tradeDates.indexOf(scan.tradeDate),end=i+horizon+1,key=record.code+'|'+horizon;
-    let exclusion=record.qualityReason || (!scan.preregistered?'unregistered-scan':!scan.beforeEntry?'late-scan-freeze':null);
-    if(part==='outside')exclusion ||= 'outside-split';
+    let designExclusion=!scan.preregistered?'unregistered-scan':!scan.beforeEntry?'late-scan-freeze':null;
+    if(part==='outside')designExclusion ||= 'outside-split';
     const boundary=part==='train'?protocol.split.trainEnd:part==='validation'?protocol.split.validationEnd:protocol.split.testEnd;
-    if(out.exitDate && out.exitDate>boundary)exclusion ||= 'cross-boundary-label-purged';
-    if(record.cohort==='extreme')exclusion ||= 'extreme-cohort-isolated';
-    if(!exclusion && i<=(previous.get(key)??-1))exclusion='same-symbol-overlap-purged';
-    // Selection and outcomes have no influence on the nonoverlap schedule.
-    if(!exclusion)previous.set(key,end);
+    if(out.exitDate && out.exitDate>boundary)designExclusion ||= 'cross-boundary-label-purged';
+    if(record.cohort==='extreme')designExclusion ||= 'extreme-cohort-isolated';
+    if(!designExclusion && i<=(previous.get(key)??-1))designExclusion='same-symbol-overlap-purged';
+    // Reserve the earliest scheduled window even when its data is missing.
+    // Neither availability nor later outcomes may choose the overlap schedule.
+    if(!designExclusion)previous.set(key,end);
+    const exclusion=record.qualityReason||designExclusion;
+    // Preserve historical frozen bytes: older snapshots could label explicit
+    // insufficient evidence as false. The report treats this as unknown.
+    const insufficient=record.state==='insufficient_evidence';
     const candidateIndex=protocol.tradeDates.indexOf(record.firstCandidateDate),confirmedIndex=protocol.tradeDates.indexOf(record.confirmedDate);
     const baselineCandidate=protocol.tradeDates.indexOf(record.ablationBaselineFirstCandidateDate),
       baselineConfirmed=protocol.tradeDates.indexOf(record.ablationBaselineConfirmedDate);
     const row={scanId:scan.scanId,code:record.code,signalId:record.signalId,signalDate:scan.tradeDate,horizon,partition:part,
-      state:record.state,selected:record.selected,regime:record.regime,cohort:record.cohort||'ordinary',synthetic:record.synthetic,
-      geometrySelected:record.geometrySelected,planReviewSelected:record.planReviewSelected,selectionReasons:record.selectionReasons,
+      state:record.state,selected:insufficient?null:record.selected,regime:record.regime,cohort:record.cohort||'ordinary',synthetic:record.synthetic,
+      geometrySelected:insufficient?null:record.geometrySelected,planReviewSelected:insufficient?null:record.planReviewSelected,
+      selectionReasons:insufficient?[...new Set([...(record.selectionReasons||[]),'formation-evidence-insufficient'])]:record.selectionReasons,
       lifecycle:record.lifecycle,signalDataAt:record.signalDataAt,signalValidUntil:record.signalValidUntil,
-      originalSelected:record.originalSelected,simpleTrendSelected:record.simpleTrendSelected,exclusion,...out,
+      originalSelected:record.originalSelected,simpleTrendSelected:record.simpleTrendSelected,designExclusion,exclusion,...out,
       ablationBaselineSelected:record.ablationBaselineSelected??null,
       baselineCandidateLeadSessions:baselineCandidate>=0&&baselineCandidate<=i?i-baselineCandidate:null,
       baselineConfirmationDelaySessions:baselineCandidate>=0&&baselineConfirmed>=baselineCandidate&&baselineConfirmed<=i?baselineConfirmed-baselineCandidate:null,
@@ -395,7 +427,7 @@ function evaluateRepairStudy({protocol,scans=[],series=[],marketSeries=null,sect
       marketNetReturnPct:benchmarkReturn(market,out,asOf,protocol.costs),
       sectorNetReturnPct:benchmarkReturn(sectors.get(record.sectorId),out,asOf,protocol.costs)};
     rows.push(row);
-    if(record.selected)events.push({symbol:record.code,ruleId:'repair-confirmation',signalDate:scan.tradeDate,horizon});
+    if(row.selected===true)events.push({symbol:record.code,ruleId:'repair-confirmation',signalDate:scan.tradeDate,horizon});
   }
   const byHorizon={};
   for (const horizon of protocol.horizons) {
@@ -405,7 +437,7 @@ function evaluateRepairStudy({protocol,scans=[],series=[],marketSeries=null,sect
       const subset=group.filter(r=>r.partition===part);
       byHorizon[horizon].byPartition[part]=summarize(subset);
       byHorizon[horizon].comparisons[part]=matchedComparisons(subset);
-      byHorizon[horizon].pairedAblation[part]=pairedAblation(subset,protocol);
+      byHorizon[horizon].pairedAblation[part]=pairedAblation(subset,protocol,asOf);
     }
     for(const regime of ['up','sideways','down','unknown'])byHorizon[horizon].byRegime[regime]=summarize(group.filter(r=>r.regime===regime));
   }
@@ -427,7 +459,8 @@ function evaluateRepairStudy({protocol,scans=[],series=[],marketSeries=null,sect
   }
   const testRows=rows.filter(r=>r.partition==='test' && !r.exclusion),minReady=protocol.horizons.every(h=>byHorizon[h].byPartition.test.paperReturns>=protocol.minTestSamples),
     comparisonReady=protocol.horizons.every(h=>Object.values(byHorizon[h].comparisons.test.summary).every(v=>v.pairedDates>=5)),
-    regimesReady=protocol.horizons.every(h=>['up','sideways','down'].every(regime=>testRows.filter(r=>r.horizon===h && r.regime===regime && finite(r.netReturnPct)).length>=5));
+    regimesReady=protocol.horizons.every(h=>['up','sideways','down'].every(regime=>testRows.filter(r=>r.horizon===h && r.regime===regime && r.selected===true && finite(r.netReturnPct)).length>=5)),
+    decisionCoverageReady=rows.filter(r=>r.partition==='test'&&!r.designExclusion).every(knownSelection);
   const limitations=['工程测试与策略真实效果分开；本报告不自动晋级、改权重、发送提醒或改变持仓风险',
     '最大回撤为每个样本内实际已观察收盘路径的最大回撤；未模拟资金重叠的组合净值回撤',
     '费用和滑点是预先冻结的比例假设，不包含最低佣金、成交容量、排队及冲击成本认证',
@@ -436,14 +469,15 @@ function evaluateRepairStudy({protocol,scans=[],series=[],marketSeries=null,sect
     '漏选仅指本次冻结扫描股票池，不代表全市场召回率；描述性分段不证明统计独立',
     '形态确认单列；到期、失效、旧日确认投影或计划门禁未通过不算当日选股，未知准入不补成未命中',
     '最终测试被其他参数版本使用时明确登记，不因本次成绩好自动选择最好版本'];
-  const body={schemaVersion:1,version:VERSION,protocolFingerprint:protocol.fingerprint,strategyVersion:protocol.strategyVersion,asOf,
-    status:minReady && comparisonReady && regimesReady && !testRows.some(r=>r.synthetic) && !testReuse.length?'independent-review-required':'unverified',
+  const body={schemaVersion:1,version:VERSION,evaluationRevision:'complete-scheduled-universe-20261201-v1',protocolFingerprint:protocol.fingerprint,strategyVersion:protocol.strategyVersion,asOf,
+    status:minReady && comparisonReady && regimesReady && decisionCoverageReady && !testRows.some(r=>r.synthetic) && !testReuse.length?'independent-review-required':'unverified',
     effectVerified:false,forwardObservationComplete:false,autoPromotion:false,canTrade:false,
     scans:ordered.length,scannedMembers:ordered.reduce((n,s)=>n+s.records.length,0),rows,excluded,byHorizon,
     episodes:summarizeTemporalSignalEpisodes(events,[{id:'repair-confirmation',family:'repair'}],protocol.horizons,protocol.tradeDates),
     attempts:clone(attempts),testReuseDetected:testReuse.length>0,testReuse,attemptCount:attempts.length,
     missingReadiness:{minimumIndependentPaperSamples:!minReady,syntheticSamples:testRows.some(r=>r.synthetic),
-      matchedBenchmarkCoverage:!comparisonReady,marketRegimeCoverage:!regimesReady,sameTestReused:testReuse.length>0,forwardObservation:true},limitations};
+      matchedBenchmarkCoverage:!comparisonReady,marketRegimeCoverage:!regimesReady,incompleteFinalTestDecisions:!decisionCoverageReady,
+      sameTestReused:testReuse.length>0,forwardObservation:true},limitations};
   return seal(body);
 }
 

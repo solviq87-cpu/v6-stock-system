@@ -374,3 +374,71 @@ test('the offline CLI consumes the same frozen study and exports the full immuta
     assert.equal(JSON.parse(child.stdout).effectVerified,false);
   }finally{fs.rmSync(tmp,{recursive:true,force:true});}
 });
+
+test('explicit insufficient evidence stays unknown, including legacy frozen decisions, without rewriting the scan',()=>{
+  const f=fixture(),s=scan(f,30,[input(f,30,{state:'insufficient_evidence'})]),r=run(f,[s]);
+  assert.equal(s.records[0].selected,null);
+  assert.equal(s.records[0].geometrySelected,null);
+  assert.equal(r.byHorizon[5].all.missedWithinScannedUniverse,0);
+  assert.equal(r.byHorizon[5].all.unknownPlanReviewEligibility,1);
+  const legacy=copy(s);Object.assign(legacy.records[0],{selected:false,geometrySelected:false,planReviewSelected:false,selectionReasons:['formation-not-confirmed']});
+  delete legacy.fingerprint;legacy.fingerprint=E.digest(legacy);
+  const before=copy(legacy),report=run(f,[legacy]);
+  assert.deepEqual(legacy,before);
+  assert.equal(report.rows[0].selected,null);
+  assert.equal(report.byHorizon[5].all.missedWithinScannedUniverse,0);
+});
+
+test('signal cannot precede its evidence or claim a refreshed feature window as its original input',()=>{
+  const f=fixture(),i=30,d=f.dates[i];
+  for(const patch of [
+    {dataAt:at(d,'16:10:00'),availableAt:at(d,'15:40:00')},
+    {asOf:at(d,'15:30:00')},
+    {availableAt:at(d,'15:45:00')}
+  ]){
+    const item=input(f,i);Object.assign(item.signal,patch);
+    const r=scan(f,i,[item]).records[0];
+    assert.equal(r.qualityReason,'signal-evidence-identity-or-time');
+    assert.equal(r.selected,null);
+  }
+});
+
+test('earliest scheduled window reserves overlap even when the first stock observation is missing',()=>{
+  const f=fixture(),d=f.dates[25],first=E.freezeRepairScan({scanId:'missing-first',protocol:f.protocol,asOf:at(d),tradeDate:d,expectedSymbols:['600000'],items:[]});
+  const r=run(f,[scan(f,26),first]);
+  assert.equal(r.rows.find(x=>x.signalDate===d&&x.horizon===5).exclusion,'missing-scan-member');
+  assert.equal(r.rows.find(x=>x.signalDate===f.dates[26]&&x.horizon===5).exclusion,'same-symbol-overlap-purged');
+});
+
+test('missing scheduled decisions invalidate full-date benchmarks and paired cash without deleting descriptive pairs',()=>{
+  const f=withAblation(fixture()),i=30,d=f.dates[i];
+  const frozen=E.freezeRepairScan({scanId:'partial-universe',protocol:f.protocol,asOf:at(d),tradeDate:d,
+    expectedSymbols:['600000','000001'],items:[baseline(input(f,i))]});
+  const r=run(f,[frozen]),h=r.byHorizon[5],daily=h.comparisons.train.daily[0],p=h.pairedAblation.train;
+  assert.equal(daily.scheduledSymbols,2);assert.equal(daily.unknownDecisions,1);
+  assert.equal(daily.selectionCoverageComplete,false);assert.equal(daily.netReturnPct,null);
+  assert.equal(h.comparisons.train.summary.market.pairedDates,0);
+  assert.equal(h.comparisons.train.summary.original.pairedDates,0);
+  assert.equal(p.pairedSamples,1);assert.equal(p.incompleteDecisionRows,1);
+  assert.equal(p.daily[0].missingPairs,1);assert.equal(p.daily[0].pairingComplete,false);
+  assert.equal(p.daily[0].paperDeltaPct,null);assert.equal(p.matchedPaperDays,0);
+});
+
+test('paired date with an unknown old decision is not all-cash and future cash cannot be mature',()=>{
+  const f=withAblation(fixture()),i=30,s=scan(f,i,[baseline(input(f,i)),input(f,i,{code:'000001',state:'observing'})]);
+  const p=run(f,[s]).byHorizon[5].pairedAblation.train;
+  assert.equal(p.pairedSamples,1);assert.equal(p.daily[0].missingPairs,1);
+  assert.equal(p.daily[0].paperDeltaPct,null);
+  const later=scan(f,106,[baseline(input(f,106,{state:'observing'}))]);
+  const future=run(f,[later]).byHorizon[5].pairedAblation.test;
+  assert.equal(future.daily[0].pairingComplete,true);assert.equal(future.daily[0].exitMature,false);
+  assert.equal(future.daily[0].paperDeltaPct,null);
+  const noSelection=scan(f,30,[baseline(input(f,30,{state:'observing'}))]);
+  assert.equal(run(f,[noSelection]).byHorizon[5].pairedAblation.train.daily[0].paperDeltaPct,0);
+});
+
+test('unknown final-test decisions are explicitly reported as not ready',()=>{
+  const f=fixture(),d=f.dates[80],s=E.freezeRepairScan({scanId:'test-missing',protocol:f.protocol,asOf:at(d),tradeDate:d,expectedSymbols:['600000','000001'],items:[input(f,80)]});
+  const r=run(f,[s]);assert.equal(r.missingReadiness.incompleteFinalTestDecisions,true);
+  assert.equal(r.status,'unverified');assert.equal(r.effectVerified,false);
+});
