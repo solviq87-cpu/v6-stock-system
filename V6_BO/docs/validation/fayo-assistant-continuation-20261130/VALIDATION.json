@@ -3,173 +3,105 @@
   "date": "2026-11-30",
   "timeZone": "Asia/Shanghai",
   "baseDev": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb",
-  "continuationParent": "dbed971a95c244435c51cd01e68fa6bfca26f116",
+  "continuationParent": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
   "candidateBranch": "work/fayo-assistant-closeout-20261130",
-  "identity": "Final candidate SHA is the containing commit / draft PR head. Source fingerprint is independently verified below.",
+  "identity": "当前本地源码由aa8312d47cd32302f9781c3a3bc93111ea45d6b5d34114eaa5c02c390496ecdb冻结指纹识别；最近完整远端检查点为c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff。两者分别记录，后续精确SHA仍沿原PR #641追加。",
   "nativeRegression": {
     "status": "passed-current-local-frozen-source",
-    "command": "npm test",
-    "env": {
-      "TZ": "Asia/Shanghai",
-      "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
-      "V6_TEST_CONCURRENCY": "2",
-      "OMP_NUM_THREADS": "1",
-      "OPENBLAS_NUM_THREADS": "1",
-      "MKL_NUM_THREADS": "1"
-    },
-    "startedAt": "2026-11-30T10:45:48.285328+00:00",
+    "command": [
+      "npm",
+      "test"
+    ],
+    "startedAtUTC": "2026-11-30T11:47:02.131734+00:00",
     "exitCode": 0,
-    "sourceFingerprint": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+    "durationSeconds": 373.169,
+    "sourceFingerprint": "aa8312d47cd32302f9781c3a3bc93111ea45d6b5d34114eaa5c02c390496ecdb",
     "sourceUnchanged": true,
-    "fileCount": 2940,
+    "fileCount": 2942,
     "scope": "code, configuration and tests; excludes docs, archive and dependencies",
     "counts": {
-      "tests": 10332,
-      "pass": 10328,
+      "tests": 10363,
+      "pass": 10359,
       "fail": 0,
       "cancelled": 0,
       "skipped": 4,
       "todo": 0
     },
-    "skipReasons": [
-      "ok 4716 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
-      "ok 6130 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
-      "ok 6440 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
-      "ok 6442 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
-    ],
-    "log": "../fayo-assistant-integrated-fixes-20261130/full.tap.gz",
-    "logSha256": "dca4654a8e20f7f6a5bc0101122c684ef6b898741905b81afe64fa1d31ca744c"
+    "conditionalSkipsAreNotPassed": true,
+    "evidence": "../fayo-assistant-recovery-closeout-20261130/full.json",
+    "validation": "../fayo-assistant-recovery-closeout-20261130/VALIDATION.json"
   },
   "sourceManifest": {
-    "file": "../fayo-assistant-integrated-fixes-20261130/SOURCE_MANIFEST.json",
-    "fingerprint": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
-    "fileCount": 2940,
-    "scope": "code, configuration and tests; excludes docs, archive and dependencies",
-    "fullNonDocumentInventory": "../fayo-assistant-integrated-fixes-20261130/SOURCE_INVENTORY.json.gz",
-    "fullNonDocumentFileCount": 3597
+    "file": "../fayo-assistant-recovery-closeout-20261130/SOURCE_MANIFEST.json",
+    "fingerprint": "aa8312d47cd32302f9781c3a3bc93111ea45d6b5d34114eaa5c02c390496ecdb",
+    "fileCount": 2942,
+    "scope": "code, configuration and tests; excludes docs, archive and dependencies"
   },
   "supportingChecks": [
     {
       "stage": "static",
-      "startedAtUTC": "2026-11-30T10:45:04.837699+00:00",
       "command": [
         "npm",
         "run",
         "check"
       ],
       "exitCode": 0,
-      "durationSeconds": 6.592,
+      "durationSeconds": 7.154,
       "sourceBefore": {
-        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
-        "files": 2940,
+        "sha256": "aa8312d47cd32302f9781c3a3bc93111ea45d6b5d34114eaa5c02c390496ecdb",
+        "files": 2942,
         "scope": "code, configuration and tests; excludes docs, archive and dependencies"
       },
       "sourceAfter": {
-        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
-        "files": 2940,
+        "sha256": "aa8312d47cd32302f9781c3a3bc93111ea45d6b5d34114eaa5c02c390496ecdb",
+        "files": 2942,
         "scope": "code, configuration and tests; excludes docs, archive and dependencies"
       },
       "sourceUnchanged": true,
-      "counts": {},
-      "log": "../fayo-assistant-integrated-fixes-20261130/static.log.gz",
-      "environment": {
-        "TZ": "Asia/Shanghai",
-        "testConcurrency": "2",
-        "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
-        "nativeTestSkipsRetained": true
-      },
-      "productionDeployed": false,
-      "realFeishuVerified": false,
-      "realDeviceReceipt": false,
-      "exactCommandEnvironment": {
-        "TZ": "Asia/Shanghai",
-        "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
-        "V6_TEST_CONCURRENCY": "2",
-        "OMP_NUM_THREADS": "1",
-        "OPENBLAS_NUM_THREADS": "1",
-        "MKL_NUM_THREADS": "1"
-      }
+      "evidence": "../fayo-assistant-recovery-closeout-20261130/static.json"
     },
     {
       "stage": "boot-isolated",
-      "startedAtUTC": "2026-11-30T10:45:04.837662+00:00",
       "command": [
         "node",
         "tests/full-server-isolated-smoke.js"
       ],
       "exitCode": 0,
-      "durationSeconds": 1.037,
+      "durationSeconds": 0.782,
       "sourceBefore": {
-        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
-        "files": 2940,
+        "sha256": "aa8312d47cd32302f9781c3a3bc93111ea45d6b5d34114eaa5c02c390496ecdb",
+        "files": 2942,
         "scope": "code, configuration and tests; excludes docs, archive and dependencies"
       },
       "sourceAfter": {
-        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
-        "files": 2940,
+        "sha256": "aa8312d47cd32302f9781c3a3bc93111ea45d6b5d34114eaa5c02c390496ecdb",
+        "files": 2942,
         "scope": "code, configuration and tests; excludes docs, archive and dependencies"
       },
       "sourceUnchanged": true,
-      "counts": {},
-      "log": "../fayo-assistant-integrated-fixes-20261130/boot-isolated.log.gz",
-      "environment": {
-        "TZ": "Asia/Shanghai",
-        "testConcurrency": "2",
-        "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
-        "nativeTestSkipsRetained": true
-      },
-      "productionDeployed": false,
-      "realFeishuVerified": false,
-      "realDeviceReceipt": false,
-      "exactCommandEnvironment": {
-        "TZ": "Asia/Shanghai",
-        "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
-        "V6_TEST_CONCURRENCY": "2",
-        "OMP_NUM_THREADS": "1",
-        "OPENBLAS_NUM_THREADS": "1",
-        "MKL_NUM_THREADS": "1"
-      }
+      "evidence": "../fayo-assistant-recovery-closeout-20261130/boot-isolated.json"
     },
     {
       "stage": "boot-offline",
-      "startedAtUTC": "2026-11-30T10:45:31.801920+00:00",
       "command": [
         "node",
         "tests/full-server-isolated-smoke.js",
         "--offline-normal-boot"
       ],
       "exitCode": 0,
-      "durationSeconds": 15.76,
+      "durationSeconds": 15.845,
       "sourceBefore": {
-        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
-        "files": 2940,
+        "sha256": "aa8312d47cd32302f9781c3a3bc93111ea45d6b5d34114eaa5c02c390496ecdb",
+        "files": 2942,
         "scope": "code, configuration and tests; excludes docs, archive and dependencies"
       },
       "sourceAfter": {
-        "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
-        "files": 2940,
+        "sha256": "aa8312d47cd32302f9781c3a3bc93111ea45d6b5d34114eaa5c02c390496ecdb",
+        "files": 2942,
         "scope": "code, configuration and tests; excludes docs, archive and dependencies"
       },
       "sourceUnchanged": true,
-      "counts": {},
-      "log": "../fayo-assistant-integrated-fixes-20261130/boot-offline.log.gz",
-      "environment": {
-        "TZ": "Asia/Shanghai",
-        "testConcurrency": "2",
-        "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
-        "nativeTestSkipsRetained": true
-      },
-      "productionDeployed": false,
-      "realFeishuVerified": false,
-      "realDeviceReceipt": false,
-      "exactCommandEnvironment": {
-        "TZ": "Asia/Shanghai",
-        "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
-        "V6_TEST_CONCURRENCY": "2",
-        "OMP_NUM_THREADS": "1",
-        "OPENBLAS_NUM_THREADS": "1",
-        "MKL_NUM_THREADS": "1"
-      }
+      "evidence": "../fayo-assistant-recovery-closeout-20261130/boot-offline.json"
     }
   ],
   "independentReviews": {
@@ -192,7 +124,7 @@
       "local": "blocked-by-execution-environment",
       "klineHttpPreflight": "passed",
       "report": "browser-review.json",
-      "remote": "ef7: both original complete UI workflows failed at shared-template busy. Only the affected fixture synchronization changed; current exact full UI pending."
+      "remote": "最近已完成精确c9的PR/push两套完整47入口UI均成功，助理/设置1440/390及K线320/390/1366通过；ef7等旧失败完整保留。本轮aa8312d冻结源码的精确远端回执另登记。"
     },
     "followupServer": {
       "report": "server-wiring-review.json",
@@ -204,18 +136,98 @@
       "report": "producer-functional-round/review/shared-stock-review.json",
       "actualCombinations": 2,
       "passed": 2
+    },
+    "selfTestHistory": {
+      "status": "reviewed-current-frozen-source",
+      "evidence": "../fayo-assistant-recovery-closeout-20261130/self-test-history/summary.json",
+      "relatedTests": 56,
+      "passed": 56,
+      "legacyChannelPassed": 46,
+      "legacyPrivatePassed": 16,
+      "receiverConfirmed": false
+    },
+    "encryptedBackup": {
+      "status": "reviewed-current-frozen-source",
+      "evidence": "../fayo-assistant-recovery-closeout-20261130/recovery-integrity/EVIDENCE.json",
+      "relatedTests": 52,
+      "passed": 52,
+      "secureBackupSha256": "fc15dfe4bd5657bea1ea5d07959b9bbd6d2e90940811383c669a77f17344c015",
+      "platformBoundary": "Linux/WSL目录句柄增强；portable分支保留原可用流程，不宣称同等任意父目录置换保护，也不代表native Windows现场。"
     }
   },
   "remoteValidation": {
-    "status": "pending-containing-commit",
-    "required": [
-      "V6 CI on pull_request and push",
-      "V6 UI Browser Geometry on pull_request and push",
-      "V6 PR Commit Coverage",
-      "V6 Per-Commit Smoke"
+    "status": "passed-exact-commit",
+    "role": "last-completed-remote-checkpoint",
+    "sha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+    "allSixSuccess": true,
+    "runs": [
+      {
+        "id": 46404880083,
+        "name": "V6 PR Commit Coverage",
+        "event": "pull_request",
+        "head_sha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880083"
+      },
+      {
+        "id": 46404880103,
+        "name": "V6 CI",
+        "event": "pull_request",
+        "head_sha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880103"
+      },
+      {
+        "id": 46404880089,
+        "name": "V6 UI Browser Geometry",
+        "event": "pull_request",
+        "head_sha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880089"
+      },
+      {
+        "id": 46404871846,
+        "name": "V6 Per-Commit Smoke",
+        "event": "push",
+        "head_sha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871846"
+      },
+      {
+        "id": 46404871817,
+        "name": "V6 CI",
+        "event": "push",
+        "head_sha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871817"
+      },
+      {
+        "id": 46404871796,
+        "name": "V6 UI Browser Geometry",
+        "event": "push",
+        "head_sha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871796"
+      }
     ],
     "fullBrowserScriptCount": 47,
     "assistantViewports": [
+      1440,
+      390
+    ],
+    "settingsViewports": [
       1440,
       390
     ],
@@ -224,7 +236,13 @@
       390,
       1366
     ],
-    "oldShaResultsAreNotCurrentProof": true
+    "evidence": [
+      "../fayo-assistant-recovery-closeout-20261130/PARENT_SIX_RUNS.json",
+      "../fayo-assistant-recovery-closeout-20261130/PARENT_NATIVE_CI.json",
+      "../fayo-assistant-recovery-closeout-20261130/PARENT_BROWSER_CI.json"
+    ],
+    "appliesToCurrentFrozenSource": false,
+    "currentSourceValidation": "../fayo-assistant-recovery-closeout-20261130/VALIDATION.json"
   },
   "openIntegrationItems": [
     "H01 current legitimate reservation continuation contract",
@@ -238,12 +256,12 @@
   "rollback": "Stop the writer and preserve complete same-version pushgov plus private settings, account/order/ledger, research and notification records. Older writers that update only the index break the archive binding; validate a compatible rollback or remain stopped. Never delete archive, re-seal missing history or replace new data with an old volume.",
   "evidenceFiles": {
     "ACCEPTANCE_MATRIX.json": {
-      "bytes": 62291,
-      "sha256": "1ebb5677fc42278df0d0f7a5940faa4cc9831d91e99861a1e0facc49500d81dd"
+      "bytes": 80621,
+      "sha256": "6613b2992a55ada0288886423e4d9943f56e64f0f6d31bec615a70addd724f4b"
     },
     "ACCEPTANCE_MATRIX.md": {
-      "bytes": 47515,
-      "sha256": "446ddf92a5c2c56569c30b49f6242c77fb30962a68c4d898095a14c0600b2779"
+      "bytes": 52571,
+      "sha256": "3f5c990b2bafd4c73d72a932f9c6224af742cc45c8e16a51ec06274f6962996d"
     },
     "COMPLETION_ROUND.md": {
       "bytes": 12998,
@@ -258,8 +276,8 @@
       "sha256": "555f29cdd066ed7170fddf7324a7f210fa634960a531df58d44f3122f6b9d762"
     },
     "README.md": {
-      "bytes": 14897,
-      "sha256": "c031a5e4bbf5139023cfcbf3d0ee6fd41f0d76f7fde4cb172e5a05112efcd8bf"
+      "bytes": 17698,
+      "sha256": "4c18939fe4acc3f65f149aa7974c57458bf36005948329b37f5928aeca3f9066"
     },
     "REMOTE_FIFTH_RUN.json": {
       "bytes": 4428,
@@ -1444,9 +1462,21 @@
     "transport-verification.json": {
       "bytes": 1157,
       "sha256": "0d1bd9e276525e60f80a57b6e60e058dcd70db1e9884cbf027ba3d023631d6d8"
+    },
+    "../fayo-assistant-recovery-closeout-20261130/PARENT_SIX_RUNS.json": {
+      "bytes": 100783,
+      "sha256": "5b716fcc1a309c12299cfcf51cd54d183e072023df15a84bcee29c7d6440b777"
+    },
+    "../fayo-assistant-recovery-closeout-20261130/PARENT_NATIVE_CI.json": {
+      "bytes": 8378,
+      "sha256": "c48074cbb4a9e85f7f888b870fef56b62839d398dbdea3997f3c4fe46b7e98eb"
+    },
+    "../fayo-assistant-recovery-closeout-20261130/PARENT_BROWSER_CI.json": {
+      "bytes": 7878,
+      "sha256": "f46ff7801b30b52d94751e36aa42a9365879a7dbf7f3c8be135ff1ef44a9b2c8"
     }
   },
-  "currentChange": "Integrate three independently reviewed fixes onto the latest original-producer implementation; preserve all existing producer paths, evidence and safety gates.",
+  "currentChange": "Repair original private self-test receipt history and encrypted backup integrity; preserve original producer/rule scope and separate completed c9 remote evidence from the new frozen-source validation.",
   "historicalNativeRegressions": [
     {
       "command": "npm test",
@@ -1595,6 +1625,177 @@
         "scope": "tracked and new non-document files; same filter as prior frozen source"
       },
       "remoteRunsEvidence": "../fayo-assistant-integrated-fixes-20261130/BASE_CI.json"
+    },
+    {
+      "sha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+      "nativeRegression": {
+        "status": "passed-current-local-frozen-source",
+        "command": "npm test",
+        "env": {
+          "TZ": "Asia/Shanghai",
+          "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "V6_TEST_CONCURRENCY": "2",
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1"
+        },
+        "startedAt": "2026-11-30T10:45:48.285328+00:00",
+        "exitCode": 0,
+        "sourceFingerprint": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+        "sourceUnchanged": true,
+        "fileCount": 2940,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies",
+        "counts": {
+          "tests": 10332,
+          "pass": 10328,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 4,
+          "todo": 0
+        },
+        "skipReasons": [
+          "ok 4716 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+          "ok 6130 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+          "ok 6440 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+          "ok 6442 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+        ],
+        "log": "../fayo-assistant-integrated-fixes-20261130/full.tap.gz",
+        "logSha256": "dca4654a8e20f7f6a5bc0101122c684ef6b898741905b81afe64fa1d31ca744c"
+      },
+      "sourceManifest": {
+        "file": "../fayo-assistant-integrated-fixes-20261130/SOURCE_MANIFEST.json",
+        "fingerprint": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+        "fileCount": 2940,
+        "scope": "code, configuration and tests; excludes docs, archive and dependencies",
+        "fullNonDocumentInventory": "../fayo-assistant-integrated-fixes-20261130/SOURCE_INVENTORY.json.gz",
+        "fullNonDocumentFileCount": 3597
+      },
+      "supportingChecks": [
+        {
+          "stage": "static",
+          "startedAtUTC": "2026-11-30T10:45:04.837699+00:00",
+          "command": [
+            "npm",
+            "run",
+            "check"
+          ],
+          "exitCode": 0,
+          "durationSeconds": 6.592,
+          "sourceBefore": {
+            "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+            "files": 2940,
+            "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+          },
+          "sourceAfter": {
+            "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+            "files": 2940,
+            "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+          },
+          "sourceUnchanged": true,
+          "counts": {},
+          "log": "../fayo-assistant-integrated-fixes-20261130/static.log.gz",
+          "environment": {
+            "TZ": "Asia/Shanghai",
+            "testConcurrency": "2",
+            "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "nativeTestSkipsRetained": true
+          },
+          "productionDeployed": false,
+          "realFeishuVerified": false,
+          "realDeviceReceipt": false,
+          "exactCommandEnvironment": {
+            "TZ": "Asia/Shanghai",
+            "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "V6_TEST_CONCURRENCY": "2",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "stage": "boot-isolated",
+          "startedAtUTC": "2026-11-30T10:45:04.837662+00:00",
+          "command": [
+            "node",
+            "tests/full-server-isolated-smoke.js"
+          ],
+          "exitCode": 0,
+          "durationSeconds": 1.037,
+          "sourceBefore": {
+            "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+            "files": 2940,
+            "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+          },
+          "sourceAfter": {
+            "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+            "files": 2940,
+            "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+          },
+          "sourceUnchanged": true,
+          "counts": {},
+          "log": "../fayo-assistant-integrated-fixes-20261130/boot-isolated.log.gz",
+          "environment": {
+            "TZ": "Asia/Shanghai",
+            "testConcurrency": "2",
+            "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "nativeTestSkipsRetained": true
+          },
+          "productionDeployed": false,
+          "realFeishuVerified": false,
+          "realDeviceReceipt": false,
+          "exactCommandEnvironment": {
+            "TZ": "Asia/Shanghai",
+            "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "V6_TEST_CONCURRENCY": "2",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "stage": "boot-offline",
+          "startedAtUTC": "2026-11-30T10:45:31.801920+00:00",
+          "command": [
+            "node",
+            "tests/full-server-isolated-smoke.js",
+            "--offline-normal-boot"
+          ],
+          "exitCode": 0,
+          "durationSeconds": 15.76,
+          "sourceBefore": {
+            "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+            "files": 2940,
+            "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+          },
+          "sourceAfter": {
+            "sha256": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+            "files": 2940,
+            "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+          },
+          "sourceUnchanged": true,
+          "counts": {},
+          "log": "../fayo-assistant-integrated-fixes-20261130/boot-offline.log.gz",
+          "environment": {
+            "TZ": "Asia/Shanghai",
+            "testConcurrency": "2",
+            "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "nativeTestSkipsRetained": true
+          },
+          "productionDeployed": false,
+          "realFeishuVerified": false,
+          "realDeviceReceipt": false,
+          "exactCommandEnvironment": {
+            "TZ": "Asia/Shanghai",
+            "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "V6_TEST_CONCURRENCY": "2",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        }
+      ],
+      "status": "historical-c9-local-frozen-source",
+      "remoteReceipts": "../fayo-assistant-recovery-closeout-20261130/PARENT_SIX_RUNS.json"
     }
   ],
   "firstProducerRegression": {
@@ -1691,5 +1892,159 @@
     "correlatedCurrentCandidateTestSent": false,
     "pending": "Current full Node application URL / authorized management session is absent; no new test has been sent."
   },
-  "integratedFixesEvidence": "../fayo-assistant-integrated-fixes-20261130/VALIDATION.json"
+  "integratedFixesEvidence": "../fayo-assistant-integrated-fixes-20261130/VALIDATION.json",
+  "latestCompletedRemoteCandidate": {
+    "sha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+    "identity": "最近已完成全部远端门禁的精确提交；本轮新源码另见currentSourceValidation。",
+    "role": "last-completed-remote-checkpoint",
+    "nativeRegression": {
+      "status": "passed-exact-commit",
+      "tests": 10332,
+      "passed": 10332,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "runs": 2,
+      "jobsPerRun": 12,
+      "evidence": "../fayo-assistant-recovery-closeout-20261130/PARENT_NATIVE_CI.json"
+    },
+    "sourceFingerprint": "11d04da379c47c92cc68343211bf61edb1426c0e78139667cf38c7a482440f28",
+    "sourceScope": "code, configuration and tests; excludes docs, archive and dependencies",
+    "remoteWorkflowRuns": [
+      {
+        "id": 46404880083,
+        "name": "V6 PR Commit Coverage",
+        "event": "pull_request",
+        "head_sha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880083"
+      },
+      {
+        "id": 46404880103,
+        "name": "V6 CI",
+        "event": "pull_request",
+        "head_sha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880103"
+      },
+      {
+        "id": 46404880089,
+        "name": "V6 UI Browser Geometry",
+        "event": "pull_request",
+        "head_sha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404880089"
+      },
+      {
+        "id": 46404871846,
+        "name": "V6 Per-Commit Smoke",
+        "event": "push",
+        "head_sha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871846"
+      },
+      {
+        "id": 46404871817,
+        "name": "V6 CI",
+        "event": "push",
+        "head_sha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871817"
+      },
+      {
+        "id": 46404871796,
+        "name": "V6 UI Browser Geometry",
+        "event": "push",
+        "head_sha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46404871796"
+      }
+    ],
+    "browser": {
+      "status": "passed-exact-commit",
+      "scriptEntrances": 47,
+      "runs": 2,
+      "assistantViewports": [
+        1440,
+        390
+      ],
+      "settingsViewports": [
+        1440,
+        390
+      ],
+      "klineViewports": [
+        320,
+        390,
+        1366
+      ],
+      "realBackendHttp": true,
+      "isolatedSyntheticData": true,
+      "productionOrDeviceAcceptance": false,
+      "evidence": "../fayo-assistant-recovery-closeout-20261130/PARENT_BROWSER_CI.json"
+    },
+    "evidence": "../fayo-assistant-recovery-closeout-20261130/PARENT_SIX_RUNS.json",
+    "proofOfCurrentFrozenSource": false
+  },
+  "currentSourceValidation": {
+    "parentSha": "c9c091053798dbbe6ac07aeeb49f3ca9d869a5ff",
+    "identity": "当前源码以冻结指纹识别；提交SHA由原PR #641后续精确回执登记，不由父提交代替。",
+    "sourceFingerprint": "aa8312d47cd32302f9781c3a3bc93111ea45d6b5d34114eaa5c02c390496ecdb",
+    "fileCount": 2942,
+    "sourceManifest": "../fayo-assistant-recovery-closeout-20261130/SOURCE_MANIFEST.json",
+    "nativeRegression": {
+      "status": "passed-current-local-frozen-source",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "startedAtUTC": "2026-11-30T11:47:02.131734+00:00",
+      "exitCode": 0,
+      "durationSeconds": 373.169,
+      "sourceFingerprint": "aa8312d47cd32302f9781c3a3bc93111ea45d6b5d34114eaa5c02c390496ecdb",
+      "sourceUnchanged": true,
+      "fileCount": 2942,
+      "scope": "code, configuration and tests; excludes docs, archive and dependencies",
+      "counts": {
+        "tests": 10363,
+        "pass": 10359,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 4,
+        "todo": 0
+      },
+      "conditionalSkipsAreNotPassed": true,
+      "evidence": "../fayo-assistant-recovery-closeout-20261130/full.json",
+      "validation": "../fayo-assistant-recovery-closeout-20261130/VALIDATION.json"
+    },
+    "staticChecks": {
+      "status": "passed-current-local-frozen-source",
+      "evidence": [
+        "../fayo-assistant-recovery-closeout-20261130/static.json",
+        "../fayo-assistant-recovery-closeout-20261130/boot-isolated.json",
+        "../fayo-assistant-recovery-closeout-20261130/boot-offline.json"
+      ]
+    },
+    "remoteValidation": {
+      "status": "pending-exact-current-commit",
+      "requiredWorkflowCount": 6,
+      "fullBrowserScriptCount": 47,
+      "samePullRequest": 641,
+      "parentResultsAreNotCurrentProof": true,
+      "evidence": "../fayo-assistant-recovery-closeout-20261130/VALIDATION.json"
+    },
+    "validation": "../fayo-assistant-recovery-closeout-20261130/VALIDATION.json"
+  },
+  "recoveryCloseoutEvidence": "../fayo-assistant-recovery-closeout-20261130/VALIDATION.json"
 }

@@ -22154,9 +22154,14 @@ function handle(req, res, u, body) {
     // 两边对不上，回头翻流水排障会以为"发的是这条"。
     feishuProbe(_pid, _psec, txt, undefined, ()=>isEditorReq(req,selTok)&&
       feishuSecId()===_pid&&feishuChannel('private').secret===_psec).then(r => {
-      pushLog(r.ok ? '网关已受理(私密)' : '❌ 发送失败', txt, { channel: _ch, detail:r.status || 'unknown' });
-      try { sseSendEdit('alert', { time:t, preview:'私密通道自检 · '+(r.ok?'网关已受理':'未获受理回执') }); } catch (e) {}
-      json(res, { ok:!!r.ok, time:t, detail:r.msg, gatewayStatus:r.status || 'unknown', mask:masked, channel:_ch, tip:r.ok?'':feishuErrTip(r.msg) });
+      r = r || {};
+      const gatewayStatus=r.status==='accepted'&&r.ok===true?'accepted':r.status==='rejected'&&r.ok===false?'rejected':'unknown';
+      // Keep uncertain attempts in the original durable unknown-send evidence;
+      // a missing response is not a rejection or permission to repeat the test.
+      pushLog(gatewayStatus==='accepted' ? '✅ 网关已受理(私密)' : gatewayStatus==='rejected' ? '❌ 发送失败·网关拒绝·未发送(私密)' : '⚠️ 送达结果未知(私密)', txt, { channel: _ch, detail:gatewayStatus });
+      try { sseSendEdit('alert', { time:t, preview:'私密通道自检 · '+(gatewayStatus==='accepted'?'网关已受理 · 接收端未确认':gatewayStatus==='rejected'?'网关拒绝 · 未发送':'发送结果未知 · 请先核对飞书，勿重复发送') }); } catch (e) {}
+      json(res, { ok:!!r.ok&&gatewayStatus==='accepted', time:t, detail:r.msg, gatewayStatus, mask:masked, channel:_ch,
+        tip:gatewayStatus==='accepted'?'':gatewayStatus==='unknown'?'未取得有效回执，暂不自动重推。请先核对飞书消息和网络状态。':feishuErrTip(r.msg) });
     });
     return;
   }

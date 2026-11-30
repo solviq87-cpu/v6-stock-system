@@ -1,0 +1,41 @@
+{
+  "stage": "boot-isolated",
+  "startedAtUTC": "2026-11-30T11:46:44.712161+00:00",
+  "command": [
+    "node",
+    "tests/full-server-isolated-smoke.js"
+  ],
+  "exitCode": 0,
+  "durationSeconds": 0.782,
+  "sourceBefore": {
+    "sha256": "aa8312d47cd32302f9781c3a3bc93111ea45d6b5d34114eaa5c02c390496ecdb",
+    "files": 2942,
+    "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+  },
+  "sourceAfter": {
+    "sha256": "aa8312d47cd32302f9781c3a3bc93111ea45d6b5d34114eaa5c02c390496ecdb",
+    "files": 2942,
+    "scope": "code, configuration and tests; excludes docs, archive and dependencies"
+  },
+  "sourceUnchanged": true,
+  "counts": {},
+  "log": "boot-isolated.log.gz",
+  "environment": {
+    "TZ": "Asia/Shanghai",
+    "testConcurrency": "2",
+    "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "nativeTestSkipsRetained": true
+  },
+  "productionDeployed": false,
+  "realFeishuVerified": false,
+  "realDeviceReceipt": false,
+  "originalLog": "boot-isolated.log",
+  "logPackaging": {
+    "original": "boot-isolated.log",
+    "originalSize": 200,
+    "originalSha256": "34bdb20db658c23f0025fed165136ac2d975660f36a6593f292f4201f4660aa9",
+    "compressed": "boot-isolated.log.gz",
+    "compressedSize": 205,
+    "compressedSha256": "534ec708ce19df0ac6744038877881e7a73dfd6020eb7db52cf620c24742753e"
+  }
+}
