@@ -101,10 +101,23 @@ function inventoryEvaluation(inventory) {
 }
 function archiveVolumeReplay(root,inventory){
   const entry=inventory.files.find(f=>f.classification==='public-provider-receipt');
-  if(!entry?.present||!entry.rawBytesVerified||
-    !inventory.sourceAudit?.verifiedSources?.some(source=>source.source==='sina'&&source.rawHash===entry.originalRawHash&&source.fileHashes[0]===entry.sha256))
+  const audited=inventory.sourceAudit?.verifiedSources?.find(source=>source.source==='sina'&&
+    source.rawHash===entry?.originalRawHash&&source.paths[0]===entry?.file&&source.paths[1]===entry?.receipt&&
+    source.fileHashes[0]===entry?.sha256&&source.fileHashes[1]===entry?.receiptSha256);
+  if(!entry?.present||!entry.rawBytesVerified||!audited)
     return {status:'unavailable',reason:'verified-source-bytes-not-present',effectVerified:false};
-  const data=readJson(path.join(root,entry.file)).value,receipt=readJson(path.join(root,entry.receipt)).value,
+  // Both exact files were audited. Never replay a changed history or receipt
+  // after inventory creation, even when the replacement has valid JSON/units.
+  let historySnapshot,receiptSnapshot;
+  try {
+    historySnapshot=readJson(path.join(root,entry.file));
+    receiptSnapshot=readJson(path.join(root,entry.receipt));
+  } catch {
+    return {status:'unavailable',reason:'retained-source-changed-after-audit',effectVerified:false};
+  }
+  if(sha(historySnapshot.bytes)!==audited.fileHashes[0]||sha(receiptSnapshot.bytes)!==audited.fileHashes[1])
+    return {status:'unavailable',reason:'retained-source-changed-after-audit',effectVerified:false};
+  const data=historySnapshot.value,receipt=receiptSnapshot.value,
     stock=data.stocks[0],bars=stock?.bars??[];
   if(bars.length<20||receipt.units?.volume!=='shares')return {status:'unavailable',reason:'source-history-or-volume-unit-missing',effectVerified:false};
   const P=require('../src/strategy/volume-profile-research'),selected=bars.slice(-20),

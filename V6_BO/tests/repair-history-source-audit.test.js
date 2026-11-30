@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
 const {auditRetainedHistorySources}=require('../src/strategy/repair-history-source-audit');
-const {inventoryFiles,inventoryEvaluation}=require('../scripts/research-repair-patterns');
+const {inventoryFiles,inventoryEvaluation,archiveVolumeReplay}=require('../scripts/research-repair-patterns');
 const root=path.resolve(__dirname,'../..'),asOf=Date.parse('2026-12-01T00:00:00+08:00');
 const sina='docs/validation/fayo-strategy-comparison-20261128/',tx='docs/validation/fayo-intelligence-quality-20261130/live-intake/';
 const paths=[sina+'history.json',sina+'source-receipt.json',tx+'history-response.json',tx+'receipt.json'];
@@ -61,4 +61,26 @@ test('future retrieval or an absent provider is never filled from the other sour
   r=auditRetainedHistorySources(dir,{asOf});
   assert.equal(r.status,'partial');assert.equal(r.rejectedSources.find(x=>x.source==='sina').status,'missing');
   assert.equal(r.comparison.overlapDates,0);assert.equal(r.independentEffectSamples,0);
+});
+
+test('volume replay binds both files to the exact audited snapshots and rejects post-inventory changes',t=>{
+  const dir=temporary(t),i=inventoryFiles(dir,{asOf});
+  const baseline=archiveVolumeReplay(dir,i);
+  assert.equal(baseline.evidence,'actual-existing-public-provider-bytes; current descriptive replay');
+  assert.equal(baseline.effectVerified,false);
+  const expectRejected=()=>{
+    const replay=archiveVolumeReplay(dir,i);
+    assert.equal(replay.status,'unavailable');
+    assert.equal(replay.reason,'retained-source-changed-after-audit');
+    assert.equal(replay.effectVerified,false);
+    assert.equal(replay.profile,undefined);
+  };
+  edit(dir,paths[0],v=>v.stocks[0].bars.at(-1).volume+=100);
+  expectRejected();
+  fs.copyFileSync(path.join(root,paths[0]),path.join(dir,paths[0]));
+  edit(dir,paths[1],v=>v.provenance.requestUrl=v.provenance.requestUrl.replace('sh600000','sh600001'));
+  expectRejected();
+  fs.copyFileSync(path.join(root,paths[1]),path.join(dir,paths[1]));
+  fs.unlinkSync(path.join(dir,paths[1]));
+  expectRejected();
 });
