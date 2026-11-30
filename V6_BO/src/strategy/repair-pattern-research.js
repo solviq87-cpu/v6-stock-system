@@ -154,6 +154,27 @@ function normalizeRows(input) {
   return { rows: normalized.slice(-MAX_FEATURE_BARS), gaps: unique(gaps), ignored };
 }
 
+// Recheck actual planning history rather than trusting a caller's prior
+// fingerprint. Re-reception clocks do not change the frozen research identity;
+// the planning input must still be complete and available at its own cutoff.
+function verifyRepairHistory(signal, rows, {asOf} = {}) {
+  try { validateRepairSignal(signal); } catch { return {ok: false, reason: 'invalid-frozen-signal'}; }
+  if (!validClock(asOf) || asOf < signal.evaluatedAt ||
+      !Array.isArray(rows) || rows.length < MIN_BARS || rows.length > MAX_FEATURE_BARS) {
+    return {ok: false, reason: 'invalid-planning-window'};
+  }
+  const normalized = normalizeRows({rows, asOf, source: signal.source, priceBasis: signal.priceBasis});
+  if (normalized.gaps.length || normalized.ignored || normalized.rows.length !== rows.length) {
+    return {ok: false, reason: 'incomplete-or-unavailable-planning-history'};
+  }
+  const fingerprint = digest(normalized.rows.map(({knownAt, ...row}) => row));
+  if (fingerprint !== signal.dataFingerprint || normalized.rows.at(-1).date !== signal.signalDate ||
+      rows.some(row => !finite(row.volume) || row.volume < 0)) {
+    return {ok: false, reason: 'planning-history-content-mismatch'};
+  }
+  return {ok: true, fingerprint, availableAt: Math.max(...normalized.rows.map(row => row.knownAt))};
+}
+
 function contextEvidence(context, date, asOf) {
   if (!context || typeof context !== 'object') return null;
   const knownAt = stamp(context.knownAt ?? context.availableAt);
@@ -569,4 +590,4 @@ function reduceRepairSignal(state = emptyRepairState(), { signal, asOf } = {}) {
 }
 
 module.exports = { VERSION, MIN_BARS, MAX_FEATURE_BARS, MAX_REPAIR_BATCH_SIGNALS, SIGNAL_TTL_MS, catalog, repairRuleManifest,
-  evaluateRepairPattern, validateRepairSignal, emptyRepairState, reduceRepairSignal, reduceRepairSignals, expireRepairSignals };
+  evaluateRepairPattern, validateRepairSignal, verifyRepairHistory, emptyRepairState, reduceRepairSignal, reduceRepairSignals, expireRepairSignals };

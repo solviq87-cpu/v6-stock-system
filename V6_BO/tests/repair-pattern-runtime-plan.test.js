@@ -412,3 +412,43 @@ test('initial confirmed geometry with an independent risk never claims participa
   assert.match(message.text, /风险处置优先/);
   assert.equal(Producer.buildRepairAssistantHandoff(event).event.planReviewEligible, false);
 });
+
+test('planning history rechecks real row content even when the supplied frozen fingerprint is unchanged', () => {
+  const current = signal(), input = originalInput(current), now = current.evaluatedAt;
+  const linked = {...input, repairRows: input.rows, repairRowsPriceBasis: 'unadjusted',
+    repairRowsSource: current.source, repairRowsDataFingerprint: current.dataFingerprint};
+  let calls = 0;
+  const run = candidate => P.buildRepairResearchPlans({universe: [candidate], signals: [current], now,
+    buildPlan(rows, options) { calls += rows.length; return NP.buildPlan(rows, options); }});
+  assert.equal(run(linked).drafts.length, 1);
+  const changed = input.rows.map((row, index) => index === 0 ? {...row, close: row.close + .01} : row);
+  const future = [...input.rows, {...input.rows.at(-1), date: sessions[60], knownAt: at(sessions[60])}];
+  const late = input.rows.map((row, index) => index === 0 ? {...row, knownAt: now + 1} : row);
+  const incomplete = input.rows.map((row, index) => index === 59 ? {...row, complete: false} : row);
+  for (const rows of [changed, future, late, incomplete]) {
+    const rejected = run({...linked, repairRows: rows});
+    assert.equal(rejected.drafts.length, 0);
+    assert.equal(rejected.blocked[0].status, 'research-history-mismatch');
+    assert.ok(rejected.blocked[0].historyVerificationReason);
+  }
+  assert.equal(run({...input, rows: changed}).drafts.length, 0, 'direct unadjusted input is checked too');
+  assert.equal(calls, 1, 'unverified history never reaches the original planner');
+});
+
+test('identical history re-received later retains original signal expiry but uses its real planning receipt', () => {
+  const current = signal(), input = originalInput(current), now = current.evaluatedAt + 60000;
+  const rows = input.rows.map(row => ({...row, knownAt: now}));
+  const linked = {...input, rows, history: {rows: input.rows, priceBasis: 'qfq', availableAt: current.availableAt},
+    klineMetadata: {priceBasis: 'qfq'}};
+  let received;
+  const result = P.buildRepairResearchPlans({universe: [linked], signals: [current], now,
+    buildPlan(universe, options) { received = universe[0]; return NP.buildPlan(universe, options); }});
+  assert.equal(result.drafts.length, 1, JSON.stringify(result.blocked));
+  assert.equal(received.history.rows, rows);
+  assert.equal(received.history.availableAt, now);
+  assert.equal(received.history.priceBasis, 'unadjusted');
+  assert.equal(Object.hasOwn(received, 'klineMetadata'), false);
+  assert.equal(result.drafts[0].repairSignal.availableAt, current.availableAt);
+  assert.equal(result.drafts[0].validUntil, current.validUntil);
+  assert.equal(linked.history.priceBasis, 'qfq');
+});

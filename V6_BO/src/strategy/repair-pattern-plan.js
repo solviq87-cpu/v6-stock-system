@@ -106,7 +106,7 @@ function stripFormalPlanFields(row) {
   return display;
 }
 
-function researchPlannerInput(input, signal, hasSeparateHistory, now) {
+function researchPlannerInput(input, signal, hasSeparateHistory, now, historyReview) {
   const scoped = {...input, stock: stripFormalPlanFields(input.stock),
     ...(hasSeparateHistory ? {rows: input.repairRows, rowsPriceBasis: input.repairRowsPriceBasis} : {}),
     now, expiresAt: signal.validUntil};
@@ -121,13 +121,11 @@ function researchPlannerInput(input, signal, hasSeparateHistory, now) {
     strategyVersion: signal.strategyVersion, dataAt: signal.dataAt,
     expiresAt: signal.validUntil, stage: 'repair-observation',
     invalidation: clone(signal.invalidationConditions)};
-  if (hasSeparateHistory) {
-    // The gate already matched the raw research archive and fingerprint.
-    // Do not let the formal planner silently pick the old adjusted history.
-    scoped.history = {rows: scoped.rows, source: signal.source,
-      priceBasis: scoped.rowsPriceBasis, availableAt: signal.availableAt};
-    delete scoped.klineMetadata;
-  }
+  // Both paths use exactly the rechecked rows. An inherited history or
+  // legacy cache receipt cannot substitute a different price basis or clock.
+  scoped.history = {rows: scoped.rows, source: signal.source,
+    priceBasis: scoped.rowsPriceBasis, availableAt: historyReview.availableAt};
+  delete scoped.klineMetadata;
   return scoped;
 }
 
@@ -173,7 +171,14 @@ function buildRepairResearchPlans({universe = [], signals = [], now, buildPlan} 
     if (!gate.canReview) { blocked.push({code, signalId: signal?.signalId || null, ...gate}); continue; }
     // Original plan candidates retain their original qfq rows. Only this
     // separate, unreleased research draft uses the matching unadjusted archive.
-    ready.push(researchPlannerInput(input, signal, hasSeparateHistory, now));
+    const historyReview = R.verifyRepairHistory(signal, hasSeparateHistory ? input.repairRows : input.rows, {asOf: now});
+    if (!historyReview.ok) {
+      blocked.push({code, signalId: signal.signalId, status: 'research-history-mismatch',
+        reason: '实际计划K线未通过原冻结内容与当前可得时点核验',
+        historyVerificationReason: historyReview.reason, canReview: false, canParticipate: false});
+      continue;
+    }
+    ready.push(researchPlannerInput(input, signal, hasSeparateHistory, now, historyReview));
     gates.set(code, gate);
   }
   const original = buildPlan(ready, {maxPicks: 6, minScore: 55});
