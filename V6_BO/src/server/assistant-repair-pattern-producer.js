@@ -56,14 +56,15 @@ function buildRepairAssistantHandoff(event) {
     time(signal.dataAt) && time(signal.availableAt) && signal.dataAt <= signal.availableAt && signal.availableAt <= event.at;
   const sourceRefs = hasSource ? [{kind: 'research', source: signal.source, sourceAt: signal.dataAt,
     receivedAt: signal.availableAt, tradeDate: signal.signalDate}] : [];
-  const correction = ['withdrawn', 'expired', 'weakened', 'plan_review_blocked'].includes(event.kind);
+  const correction = originalMessage.correction === true;
   return freeze({schemaVersion: 1, status: POLICY_INTEGRATION_STATUS, text: originalMessage.text,
     event: {schemaVersion: 1, eventId: digest(['fayo-repair-assistant-event-v1', event.eventId]),
       originalEventId: event.eventId, producerId: 'fayo-repair-pattern-research',
       center: 'research', kind: correction ? 'correction' : 'research', codes: [signal.code],
       contentCategories: ['stock', 'research'], judgedAt: event.at, sourceRefs,
       originalSignalId: signal.signalId, originalSignalValidUntil: signal.validUntil,
-      originalChangeKind: event.kind, supersedesSignalId: event.previousSignalId ?? null,
+      originalChangeKind: event.kind, planReviewEligible: originalMessage.planReviewEligible,
+      supersedesSignalId: event.previousSignalId ?? null,
       signal, researchOnly: true, canTrade: false},
     sourceReferencesStatus: hasSource ? 'original-times-retained' : 'insufficient-original-source-references',
     unresolved: ['unified-ad-hoc-review-and-dispatch-entry', 'original-user-and-account-delivery-scope',
@@ -94,7 +95,7 @@ function createRepairPatternNotice({event, readSignal, readSubscription, isAutho
       if (!current || current.signalId !== signal.signalId || current.state !== signal.state || current.lifecycle !== signal.lifecycle) {
         return {ok: false, why: '修复观察已被替代或撤回'};
       }
-      if (['candidate', 'confirmed'].includes(event.kind) && (current.validUntil === null || now >= current.validUntil || current.independentRisks.length)) {
+      if (!message.correction && ['candidate', 'confirmed'].includes(event.kind) && (current.validUntil === null || now >= current.validUntil || current.independentRisks.length)) {
         return {ok: false, why: '修复观察已过期或原风险优先'};
       }
       if (!authorized()) return {ok: false, why: '原私密发送授权已变化'};

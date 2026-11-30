@@ -222,15 +222,25 @@ function repairChangeMessage(event) {
   try { R.validateRepairSignal(signal); } catch { return null; }
   if (!['candidate', 'confirmed', 'weakened', 'withdrawn', 'expired', 'plan_review_blocked'].includes(event.kind)) return null;
   if (['candidate', 'confirmed'].includes(event.kind) && event.fromState === event.toState) return null;
-  const label = event.kind === 'expired' ? '信号到期' : event.kind === 'withdrawn' ? '原判断撤回' :
+  // A geometric confirmation can regress to a candidate without a complete
+  // structural breakdown. That is a correction of the old confirmation,
+  // not a new bullish notice. Keep the stored event kind/ID unchanged.
+  const confirmationRegressed = event.kind === 'candidate' && event.fromState === 'repair_confirmed';
+  const correction = confirmationRegressed || ['expired', 'withdrawn', 'weakened', 'plan_review_blocked'].includes(event.kind);
+  const blockedConfirmation = event.kind === 'confirmed' && signal.eligibleForPlanReview !== true;
+  const label = confirmationRegressed ? '原修复确认撤回 · 继续观察' :
+    blockedConfirmation ? '修复确认 · 计划暂停' :
+    event.kind === 'expired' ? '信号到期' : event.kind === 'withdrawn' ? '原判断撤回' :
     event.kind === 'plan_review_blocked' ? '计划依据暂停' : stateLabels[signal.state];
   const evidenceText = list => list.slice(0, 3).map(item => item.description).join('；') || '暂无充分证据';
   const level = value => finite(value) ? value.toFixed(3) : '未知';
-  const planImpact = ['expired', 'withdrawn', 'weakened', 'plan_review_blocked'].includes(event.kind)
+  const planImpact = correction
     ? '原研究依据已暂停，依赖它的参与草案需要重核；已有持仓风险继续独立生效'
+    : blockedConfirmation ? '形态条件成立，但计划审核条件未通过，继续暂停；已有持仓风险独立有效'
     : event.kind === 'confirmed' ? '可交原参与计划检查，尚未放行参与' : '仍在提前观察，不构成已确认参与计划';
   return {code: signal.code, signalId: signal.signalId, supersedesSignalId: event.previousSignalId,
     kind: event.kind, at: event.at, state: signal.state,
+    correction, planReviewEligible: signal.eligibleForPlanReview === true,
     text: `═══ 洗盘趋势 · ${label} ═══\n${signal.name}(${signal.code})\n数据日期 ${signal.signalDate || '未知'} · 来源 ${signal.source || '未知'}\n支持：${evidenceText(signal.supports)}\n反面：${evidenceText(signal.counterEvidence)}\n参考结构：支撑 ${level(signal.levels.support)} / 确认 ${level(signal.levels.confirmation)} / 失效 ${level(signal.levels.invalidation)}（${signal.priceBasis || '价基未知'}，需核对现价口径）\n计划影响：${planImpact}\n待确认：${signal.confirmationConditions.join('；')}\n失效：${signal.invalidationConditions.join('；')}\n${signal.independentRisks.length ? '原风险已触发，风险处置优先，修复假设不解除止损。\n' : ''}修复确认仅表示预设形态成立；效果尚未验证，当前价格及不追高条件由参与计划另检。`,
     researchOnly: true, canTrade: false};
 }

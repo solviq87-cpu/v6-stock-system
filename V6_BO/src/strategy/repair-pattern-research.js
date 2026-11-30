@@ -468,8 +468,25 @@ function eventFor(signal, prior, kind, at, reason) {
 }
 function resultWith(state, byCode, events, asOf, reason) {
   if (!events.length) return { state, events: [], changed: false, reason };
-  return { state: freeze({ schemaVersion: 1, revision: state.revision + events.length, updatedAt: asOf, byCode,
-    events: [...state.events, ...events] }), events: freeze(events), changed: true, reason };
+  // A real outage/recovery cycle can revisit exactly the same pair of
+  // evidence IDs. Preserve the first occurrence's legacy identity, but do
+  // not let a later occurrence inherit the first notification's receipt.
+  const seen = new Set(state.events.map(event => event.eventId));
+  const distinct = events.map((event, index) => {
+    if (seen.has(event.eventId)) {
+      const baseEventId = event.eventId;
+      let occurrence = state.revision + index + 1;
+      let eventId;
+      do {
+        eventId = 'repair-event-' + digest({baseEventId, occurrence: occurrence++, at: event.at}).slice(0, 28);
+      } while (seen.has(eventId));
+      event = {...event, eventId};
+    }
+    seen.add(event.eventId);
+    return event;
+  });
+  return { state: freeze({ schemaVersion: 1, revision: state.revision + distinct.length, updatedAt: asOf, byCode,
+    events: [...state.events, ...distinct] }), events: freeze(distinct), changed: true, reason };
 }
 function expireInto(byCode, events, asOf) {
   for (const [code, prior] of Object.entries(byCode)) {
@@ -492,6 +509,11 @@ function applyRepairSignal(byCode, signal, asOf, didExpire) {
   const prior = byCode[signal.code] ?? null;
   if (prior && prior.dataAt !== null && signal.dataAt !== null && signal.dataAt < prior.dataAt) {
     return { event: null, reason: 'older-observation-rejected' };
+  }
+  // A delayed worker must not replace a more recent evaluation, even when
+  // the recent observation had no usable bar (and thus no dataAt).
+  if (prior && signal.evaluatedAt < prior.evaluatedAt) {
+    return {event: null, reason: 'older-evaluation-rejected'};
   }
   if (prior?.signalId === signal.signalId) {
     if (prior.evidenceFingerprint !== signal.evidenceFingerprint || prior.state !== signal.state || prior.validUntil !== signal.validUntil) throw Error('同信号ID的不可变证据发生冲突');

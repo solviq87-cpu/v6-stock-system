@@ -122,16 +122,23 @@ function createRepairPatternRuntime({root, clock = Date.now, isPrimary = () => f
     // Re-fetching unchanged facts is not a new independent sample. Keep the
     // first durable receipt, while changed evidence, population, day or expiry
     // has a distinct key. This bounds intraday storage without dropping misses.
-    const requestId = 'repair-' + store.digest({day: dayOf(asOf), scan: cleanScan,
+    const scanIdentity = 'repair-' + store.digest({day: dayOf(asOf), scan: cleanScan,
       signals: signals.map(signal => ({code: signal.code, signalId: signal.signalId,
         state: signal.state, lifecycle: signal.lifecycle})),
       expired: before.signals.filter(signal => signal.lifecycle === 'expired').map(signal => signal.signalId).sort()});
     const dayRoot = path.join(rootPath, dayOf(asOf));
-    const prior = store.readEvents(dayRoot, {asOf}).find(r => r.requestId === requestId);
-    if (prior) return {...read({asOf}), changes: [], persisted: true, reused: true,
-      archiveHash: prior.hash, sampleCount: signals.length};
+    const prior = store.readEvents(dayRoot, {asOf})
+      .filter(r => r.requestId === scanIdentity || r.data?.scanIdentity === scanIdentity).at(-1);
     const next = R.reduceRepairSignals(before.state, {signals, asOf});
     const changes = [...before.pendingExpiry, ...next.events];
+    // Deduplicate an exact retry only if applying it to CURRENT state yields
+    // no transition. A -> unavailable -> A is a distinct current evaluation
+    // (not a new price or an extension of the original signal expiry).
+    if (prior && !changes.length) return {...read({asOf}), changes: [], persisted: true, reused: true,
+      archiveHash: prior.hash, sampleCount: signals.length};
+    const requestId = prior ? 'repair-' + store.digest({scanIdentity,
+      precedingRevision: before.state.revision, precedingEventId: before.state.events.at(-1)?.eventId ?? null,
+      transitions: changes.map(event => event.eventId)}) : scanIdentity;
     // Keep every evaluated row, including misses and unavailable inputs. The
     // scanner's deterministic key makes a retry idempotent without erasing a
     // later failed signal or shortening the original observation population.
@@ -144,7 +151,7 @@ function createRepairPatternRuntime({root, clock = Date.now, isPrimary = () => f
       const hash = store.digest(body); snapshots[hash] = body;
       return {snapshotHash: hash, lifecycle, eligibleForPlanReview, supersedesSignalId};
     };
-    const payload = {domain: DOMAIN, snapshotFormat: 2, asOf, scan: cleanScan,
+    const payload = {domain: DOMAIN, snapshotFormat: 2, asOf, scan: cleanScan, scanIdentity,
       samples: signals.map(signal => ({code: signal.code, signalId: signal.signalId,
         ...remember(signal)})),
       changes: changes.map(({signal, ...event}) => ({...event, ...remember(signal)})), snapshots};

@@ -320,3 +320,95 @@ test('cached research draft with nested formal authority is projected on recheck
   assert.equal(again.updates.length, 0);
   assert.equal(JSON.stringify(cached), snapshot);
 });
+
+test('durable same-day outage/recovery cycles preserve distinct transitions and reject delayed stale evaluations', t => {
+  const x = fixture(t), first = signal(), scan = {codes: [first.code]};
+  const t0 = first.evaluatedAt;
+  const absenceAt = now => R.evaluateRepairPattern({code: first.code, rows: [], source: first.source,
+    priceBasis: first.priceBasis, asOf: now, availabilityIssues: ['当前全A缓存缺少该证券原始报价']});
+  const receive = (thesis, now) => {
+    x.setNow(now);
+    return x.runtime.capture({signals: [thesis], scan, asOf: now});
+  };
+  const a = receive(first, t0);
+  assert.equal(a.changes[0].kind, 'confirmed');
+  const absent1 = absenceAt(t0 + 1000);
+  const b = receive(absent1, t0 + 1000);
+  assert.equal(b.changes[0].kind, 'withdrawn');
+  assert.equal(b.signals[0].state, 'insufficient_evidence');
+  // A delayed response from before the withdrawal is not a fresh recovery.
+  const stale = receive(first, t0 + 2000);
+  assert.equal(stale.signals[0].state, 'insufficient_evidence');
+  assert.equal(stale.changes.length, 0);
+  const fresh1 = signal(bars(), {asOf: t0 + 3000});
+  assert.equal(fresh1.signalId, first.signalId);
+  const c = receive(fresh1, t0 + 3000);
+  assert.equal(c.reused, false);
+  assert.equal(c.changes[0].kind, 'confirmed');
+  assert.equal(c.signals[0].validUntil, first.validUntil);
+  assert.notEqual(c.archiveHash, a.archiveHash);
+  const retry = receive(fresh1, t0 + 4000);
+  assert.equal(retry.reused, true);
+  assert.equal(retry.archiveHash, c.archiveHash);
+  assert.equal(retry.changes.length, 0);
+  const absent2 = absenceAt(t0 + 5000);
+  assert.equal(absent2.signalId, absent1.signalId);
+  const d = receive(absent2, t0 + 5000);
+  assert.equal(d.changes[0].kind, 'withdrawn');
+  assert.notEqual(d.changes[0].eventId, b.changes[0].eventId);
+  const fresh2 = signal(bars(), {asOf: t0 + 6000});
+  const e = receive(fresh2, t0 + 6000);
+  assert.equal(e.changes[0].kind, 'confirmed');
+  assert.notEqual(e.changes[0].eventId, c.changes[0].eventId);
+  const latest = Runtime.createRepairPatternRuntime(x.options).read();
+  assert.equal(latest.signals[0].signalId, first.signalId);
+  assert.equal(latest.signals[0].validUntil, first.validUntil);
+  assert.deepEqual(latest.changes.map(v => v.kind), ['confirmed','withdrawn','confirmed','withdrawn','confirmed']);
+  assert.equal(new Set(latest.changes.map(v => v.eventId)).size, 5);
+  assert.equal(latest.recordCount, 5);
+  // A delayed failure from the first outage must not cancel the new state.
+  const delayed = receive(absent1, t0 + 7000);
+  assert.equal(delayed.signals[0].state, 'repair_confirmed');
+  assert.equal(delayed.changes.length, 0);
+  assert.equal(delayed.recordCount, 5);
+});
+
+test('a confirmed-to-candidate transition is a corrective observation and cannot imply a current participation plan', () => {
+  const previous = signal(), candidate = signal(bars(false), {asOf: previous.evaluatedAt + 1000});
+  assert.equal(candidate.state, 'repair_candidate');
+  const state = R.reduceRepairSignal(R.emptyRepairState(), {signal: previous, asOf: previous.evaluatedAt}).state;
+  const result = R.reduceRepairSignal(state, {signal: candidate, asOf: candidate.evaluatedAt});
+  const event = result.events[0];
+  assert.equal(event.kind, 'candidate');
+  assert.equal(event.fromState, 'repair_confirmed');
+  const message = P.repairChangeMessage(event);
+  assert.equal(message.correction, true);
+  assert.equal(message.planReviewEligible, false);
+  assert.match(message.text, /原修复确认撤回/);
+  assert.match(message.text, /参与草案需要重核/);
+  const handoff = Producer.buildRepairAssistantHandoff(event);
+  assert.equal(handoff.event.kind, 'correction');
+  assert.equal(handoff.event.originalChangeKind, 'candidate');
+  assert.equal(handoff.event.originalEventId, event.eventId);
+  assert.equal(handoff.event.planReviewEligible, false);
+  assert.equal(handoff.canNotify, false);
+  const notice = Producer.createRepairPatternNotice({event, clock: () => candidate.evaluatedAt,
+    readSignal: () => candidate, readSubscription: () => ({ok: true}), isAuthorized: () => true});
+  assert.equal(notice.beforeSend().reason, 'assistant-policy-integration-pending');
+  const initial = R.reduceRepairSignal(R.emptyRepairState(), {signal: candidate, asOf: candidate.evaluatedAt}).events[0];
+  assert.equal(P.repairChangeMessage(initial).correction, false);
+});
+
+test('initial confirmed geometry with an independent risk never claims participation eligibility in the notice', () => {
+  const current = signal(bars(), {riskFacts: [{id: 'original-stop', triggered: true,
+    description: '原独立止损', knownAt: at(sessions[59])}]});
+  assert.equal(current.state, 'repair_confirmed');
+  assert.equal(current.eligibleForPlanReview, false);
+  const event = R.reduceRepairSignal(R.emptyRepairState(), {signal: current, asOf: current.evaluatedAt}).events[0];
+  const message = P.repairChangeMessage(event);
+  assert.equal(message.planReviewEligible, false);
+  assert.match(message.text, /计划审核条件未通过/);
+  assert.doesNotMatch(message.text, /可交原参与计划检查/);
+  assert.match(message.text, /风险处置优先/);
+  assert.equal(Producer.buildRepairAssistantHandoff(event).event.planReviewEligible, false);
+});
