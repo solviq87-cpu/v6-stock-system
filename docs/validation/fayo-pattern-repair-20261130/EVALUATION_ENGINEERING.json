@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "scope": "repair evaluation and volume-profile only",
+  "command": "node --test --test-reporter=tap tests/repair-pattern-evaluation.test.js tests/volume-profile-research.test.js",
+  "tests": 43,
+  "passed": 43,
+  "failed": 0,
+  "skipped": 0,
+  "receiptSha256": "3e558b457967d6e139db7b4d5a2a3c4d5cc355abf2f6ad281d6668cbf5d71af6",
+  "realStrategyEffect": "unverified",
+  "realMatureRepairSamples": 0,
+  "fullProjectRegression": "root execution group",
+  "files": {
+    "src/strategy/repair-pattern-evaluation.js": "f9dcf16f5f7aef15859f679d05d878507c994acc57efff5a5bf560291067a022",
+    "src/strategy/volume-profile-research.js": "2f06933fd3072741cb1c3ed277faa0f42d760da3f4e7642eabe5b2963478757f",
+    "scripts/research-repair-patterns.js": "830a034397ab07a71b0e74c7af36ff39efbca20ad3d5c851054a9088b46cb588",
+    "tests/repair-pattern-evaluation.test.js": "6db347c63a275be2c3d2a0b3a6cda955e4fc183bd3af6dca958ddafbc8e87c0b",
+    "tests/volume-profile-research.test.js": "3b58b6edc736521b9801678f252d1e148352b4cf723128f4da6a56556c6d0a6f"
+  }
+}

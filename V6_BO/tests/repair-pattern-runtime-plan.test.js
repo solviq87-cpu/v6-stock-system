@@ -1,0 +1,183 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const R = require('../src/strategy/repair-pattern-research');
+const P = require('../src/strategy/repair-pattern-plan');
+const Runtime = require('../src/server/repair-pattern-runtime');
+const Producer = require('../src/server/assistant-repair-pattern-producer');
+const NP = require('../nextplan');
+const sessions = require('../config/research-calendar-2026.json').sessions.filter(s => s.open && s.date <= '2026-11-17').map(s => s.date).slice(-70);
+const at = day => Date.parse(day + 'T15:20:00+08:00');
+function bars(confirmed = true) {
+  const tail = [13.6, 13.5, 13.4, 13.3, 13.2, 13.1, 13, 13, 13.02, 13.05, 13.08, 13.1, 13.15, 13.2, confirmed ? 13.7 : 13.22];
+  return Array.from({length: 60}, (_, i) => {
+    const close = i < 45 ? +(10 + i * .08).toFixed(4) : tail[i - 45];
+    return {date: sessions[i], open: close - .06, close, high: close + .02, low: close - .12,
+      volume: i === 59 && confirmed ? 1500000 : i >= 45 ? 500000 : 1000000,
+      amount: 8e7, knownAt: at(sessions[i]), complete: true};
+  });
+}
+function signal(rows = bars(), patch = {}) {
+  return R.evaluateRepairPattern({code: '600000', name: '隔离研究', rows,
+    source: 'em', priceBasis: 'unadjusted', amountUnit: 'CNY', asOf: at(rows.at(-1)?.date || sessions[59]), ...patch});
+}
+function fixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'fayo-repair-runtime-'));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  let now = at(sessions[59]), primary = true;
+  const options = {root: path.join(root, 'research'), clock: () => now, isPrimary: () => primary};
+  const runtime = Runtime.createRepairPatternRuntime(options);
+  return {root, options, runtime, setNow: value => { now = value; }, setPrimary: value => { primary = value; }};
+}
+function originalInput(s = signal()) {
+  const rows = bars();
+  return {stock: {code: s.code, name: s.name, price: rows.at(-1).close, pct: 3.8,
+    turnover: 6, mainInflow: 2e7, floatCap: 8e9, amount: 2e8}, rows,
+  sector: {name: '隔离板块', ztCount: 4, pct: 2.8, mainInflow: 1e8},
+  fundDays: rows.slice(-3).map(row => ({date: row.date, main: 2e7, super: 1e7, big: 1e7, mid: -1e7, small: -1e7})),
+  elapsedMin: 240, priceBasis: 'unadjusted'};
+}
+
+test('original journal restores immutable signal transitions and all scanned negative samples', t => {
+  const x = fixture(t), good = signal(), absent = signal([], {code: '600001', asOf: good.evaluatedAt});
+  const first = x.runtime.capture({signals: [good, absent], scan: {codes: ['600000', '600001']}, asOf: good.evaluatedAt});
+  assert.equal(first.persisted, true); assert.equal(first.sampleCount, 2); assert.equal(first.signals.length, 2);
+  const restored = Runtime.createRepairPatternRuntime(x.options).read();
+  assert.equal(restored.state.byCode['600000'].signalId, good.signalId);
+  assert.equal(restored.state.byCode['600001'].state, 'insufficient_evidence');
+  const file = path.join(x.options.root, sessions[59], '000001.json');
+  const event = JSON.parse(fs.readFileSync(file));
+  assert.equal(event.data.samples.length, 2); assert.equal(event.kind, 'candidate-lifecycle');
+  assert.ok(event.data.samples.every(row => event.data.snapshots[row.snapshotHash]));
+  assert.equal(event.canTrade, false);
+});
+
+test('exact replay is idempotent, rereceiving unchanged daily bars cannot renew a signal', t => {
+  const x = fixture(t), original = signal(), scan = {codes: ['600000']};
+  x.runtime.capture({signals: [original], scan, asOf: original.evaluatedAt});
+  const retry = x.runtime.capture({signals: [original], scan, asOf: original.evaluatedAt});
+  assert.equal(retry.reused, true); assert.equal(retry.recordCount, 1); assert.equal(retry.changes.length, 0);
+  const later = original.evaluatedAt + 600000; x.setNow(later);
+  const refreshed = signal(bars().map(row => ({...row, knownAt: later})), {asOf: later});
+  assert.equal(refreshed.signalId, original.signalId);
+  const result = x.runtime.capture({signals: [refreshed], scan, asOf: later});
+  assert.equal(result.changes.length, 0); assert.equal(result.signals[0].validUntil, original.validUntil);
+  assert.equal(result.signals[0].availableAt, original.availableAt);
+});
+
+test('capture failure, lost primary role and corrupt archives cannot publish a new accepted state', t => {
+  const x = fixture(t), original = signal();
+  x.setPrimary(false);
+  assert.equal(x.runtime.capture({signals: [original], asOf: original.evaluatedAt}).persisted, false);
+  assert.equal(fs.existsSync(x.options.root), false);
+  x.setPrimary(true);
+  const link = fs.linkSync;
+  fs.linkSync = (from, to) => {
+    if (to.startsWith(x.options.root)) throw Object.assign(Error('isolated full disk'), {code: 'ENOSPC'});
+    return link(from, to);
+  };
+  try { assert.throws(() => x.runtime.capture({signals: [original], asOf: original.evaluatedAt}), /full disk/); }
+  finally { fs.linkSync = link; }
+  assert.equal(x.runtime.read().signals.length, 0);
+  x.runtime.capture({signals: [original], asOf: original.evaluatedAt});
+  const file = path.join(x.options.root, sessions[59], '000001.json');
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('repair_confirmed', 'repair_candidate'));
+  assert.throws(() => Runtime.createRepairPatternRuntime(x.options).read(), /完整性/);
+});
+
+test('source time and completed bars remain separate, and estimated turnover is never certified', () => {
+  const rows = bars(), now = at(sessions[59]);
+  const stock = {code: '600000', name: '隔离研究'};
+  const valid = Runtime.repairInputFromCachedBars({stock, rows, now,
+    readMeta: {snapshot: {source: 'em', adjust: 'qfq', receivedAt: now}}});
+  assert.equal(valid.amountUnit, 'CNY'); assert.equal(valid.priceBasis, 'qfq');
+  assert.equal(valid.rows.at(-1).knownAt, now); assert.equal(valid.rows.at(-1).complete, true);
+  assert.equal(signal(valid.rows, valid).state, 'repair_confirmed');
+  const approximate = Runtime.repairInputFromCachedBars({stock, rows, now,
+    readMeta: {snapshot: {src: 'tx', adjust: 'qfq', receivedAt: now}}});
+  assert.equal(approximate.amountUnit, null); assert.equal(approximate.rows.at(-1).amount, null);
+  assert.equal(signal(approximate.rows, approximate).state, 'insufficient_evidence');
+  const mid = Date.parse(sessions[59] + 'T10:00:00+08:00');
+  const unfinished = Runtime.repairInputFromCachedBars({stock, rows, now: mid,
+    readMeta: {snapshot: {src: 'em', adjust: 'qfq', receivedAt: mid}}});
+  assert.equal(unfinished.rows.at(-1).complete, false);
+  assert.notEqual(signal(unfinished.rows, {...unfinished, asOf: mid}).signalDate, sessions[59]);
+});
+
+test('real nextplan produces a research draft with original thresholds, never a released opportunity', () => {
+  const current = signal(), input = originalInput(current);
+  const plan = P.buildRepairResearchPlans({universe: [input], signals: [current], now: current.evaluatedAt, buildPlan: NP.buildPlan});
+  assert.equal(plan.drafts.length, 1, JSON.stringify(plan.blocked));
+  const draft = plan.drafts[0];
+  const original = NP.buildPlan([input], {maxPicks: 6, minScore: 55}).picked[0];
+  assert.deepEqual(draft.entry, original.entry); assert.equal(draft.stop, original.stop); assert.equal(draft.target, original.target);
+  assert.equal(draft.repairSignalId, current.signalId); assert.equal(draft.canParticipate, false);
+  assert.equal(draft.canTrade, false); assert.equal(plan.promotionStatus, 'awaiting-independent-and-forward-evidence');
+});
+
+test('repair candidate waits, adjusted levels and chasing prices fail closed without weakening stops', () => {
+  const current = signal(), now = current.evaluatedAt;
+  assert.equal(P.assessRepairPlan(signal(bars(false)), {now, price: 13.22}).canReview, false);
+  assert.equal(P.assessRepairPlan(signal(bars(), {priceBasis: 'qfq'}), {now, price: 13.7}).status, 'price-basis-unverified');
+  assert.equal(P.assessRepairPlan(current, {now, price: current.levels.confirmation * 1.06}).status, 'missed-zone');
+  assert.equal(P.assessRepairPlan(current, {now, price: 13.7, riskTriggered: true}).status, 'independent-risk');
+  assert.equal(P.assessRepairPlan(current, {now, price: current.levels.invalidation * .99}).status, 'structure-invalidated');
+});
+
+test('failure and expiry update the linked plan while preserving its original levels and thesis', t => {
+  const x = fixture(t), current = signal();
+  x.runtime.capture({signals: [current], asOf: current.evaluatedAt});
+  const plan = P.buildRepairResearchPlans({universe: [originalInput()], signals: [current], now: current.evaluatedAt, buildPlan: NP.buildPlan});
+  const laterRows = [...bars(), {...bars().at(-1), date: sessions[60], close: 12.7, open: 13.5, high: 13.6, low: 12.6,
+    knownAt: at(sessions[60]), volume: 3e6}];
+  const failed = signal(laterRows, {previousSignal: current}); x.setNow(failed.evaluatedAt);
+  const saved = x.runtime.capture({signals: [failed], asOf: failed.evaluatedAt});
+  const updated = P.reconcileRepairPlans(plan, saved.signals, {now: failed.evaluatedAt});
+  assert.equal(updated.drafts[0].status, 'invalidated'); assert.equal(updated.drafts[0].stop, plan.drafts[0].stop);
+  assert.deepEqual(updated.drafts[0].entry, plan.drafts[0].entry);
+  assert.equal(updated.drafts[0].repairSignalId, current.signalId);
+  assert.equal(updated.drafts[0].replacementSignalId, failed.signalId);
+  assert.ok(saved.changes.some(e => e.previousSignalId === current.signalId));
+  const expired = P.reconcileRepairPlans(plan, [current], {now: current.validUntil});
+  assert.equal(expired.drafts[0].status, 'invalidated');
+  assert.equal(P.reconcileRepairPlans(expired, [current], {now: current.validUntil + 1000}).updates.length, 1);
+});
+
+test('duplicate identities and conflicting same-stock opinions cannot silently pick the favourable version', () => {
+  const current = signal(), different = signal(bars(false));
+  const original = [{...originalInput().stock, from: '趋势'}];
+  const joined = P.joinRepairCandidates(original, [current], {now: current.evaluatedAt, stocks: [original[0]]});
+  assert.equal(joined.length, 1); assert.equal(joined[0].from, '趋势'); assert.equal(joined[0].repairSignal.signalId, current.signalId);
+  const conflict = P.joinRepairCandidates(original, [current, different], {now: current.evaluatedAt, stocks: original});
+  assert.equal(conflict.length, 1); assert.equal(conflict[0].repairSignalConflict, true);
+  const allNew = P.joinRepairCandidates([], [current], {now: current.evaluatedAt, stocks: original});
+  assert.equal(allNew[0].repairResearchOnly, true);
+});
+
+test('notification producer rechecks subscription, source replacement, expiry and original authority', () => {
+  const current = signal(), event = R.reduceRepairSignal(R.emptyRepairState(), {signal: current, asOf: current.evaluatedAt}).events[0];
+  let latest = current, selected = true, primary = true, now = current.evaluatedAt;
+  const notice = Producer.createRepairPatternNotice({event, clock: () => now,
+    readSignal: () => latest, readSubscription: () => ({ok: selected}), isAuthorized: () => primary});
+  assert.ok(notice); assert.equal(notice.beforeSend().ok, true);
+  assert.match(notice.text, /效果尚未验证/); assert.equal(notice.options.private, true);
+  selected = false; assert.equal(notice.beforeSend().ok, false); selected = true;
+  primary = false; assert.equal(notice.beforeSend().ok, false); primary = true;
+  latest = signal(bars(false)); assert.equal(notice.beforeSend().ok, false); latest = current;
+  now = current.validUntil; assert.equal(notice.beforeSend().ok, false);
+  assert.equal(Producer.readRepairSubscription({configuration: {configured: false}, signal: current}).ok, false);
+});
+
+test('stored signal expiry creates one journal event and restart keeps the failure history', t => {
+  const x = fixture(t), current = signal();
+  x.runtime.capture({signals: [current], asOf: current.evaluatedAt});
+  x.setNow(current.validUntil);
+  assert.equal(x.runtime.read().pendingExpiry.length, 1);
+  const saved = x.runtime.capture({signals: [], scan: {reason: 'scheduled-expiry'}, asOf: current.validUntil});
+  assert.equal(saved.signals[0].lifecycle, 'expired'); assert.equal(saved.changes.filter(e => e.kind === 'expired').length, 1);
+  const restored = Runtime.createRepairPatternRuntime(x.options).read();
+  assert.equal(restored.pendingExpiry.length, 0); assert.equal(restored.changes[0].signal.state, 'repair_confirmed');
+});

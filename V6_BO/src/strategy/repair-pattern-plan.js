@@ -1,0 +1,149 @@
+'use strict';
+// The original planner still owns prices, stops and targets. This contract
+// carries a research thesis to it and withdraws that thesis when it no longer
+// holds. A research draft cannot promote a new strategy into formal picks.
+const R = require('./repair-pattern-research');
+const digest = require('../core/research-workspace-store').digest;
+const validClock = value => Number.isSafeInteger(value) && value > 0;
+const finite = value => typeof value === 'number' && Number.isFinite(value);
+const clone = value => JSON.parse(JSON.stringify(value));
+const stateLabels = {observing: '回撤整理观察', repair_candidate: '修复候选',
+  repair_confirmed: '修复确认', weakening: '转弱或疑似派发风险', insufficient_evidence: '证据不足'};
+
+function indexRepairSignals(signals = []) {
+  const byCode = new Map(), conflicts = new Set();
+  for (const signal of signals) {
+    try { R.validateRepairSignal(signal); } catch { continue; }
+    if (conflicts.has(signal.code)) continue;
+    const previous = byCode.get(signal.code);
+    if (previous && digest(previous) !== digest(signal)) {
+      byCode.delete(signal.code); conflicts.add(signal.code);
+    } else byCode.set(signal.code, signal);
+  }
+  return {byCode, conflicts};
+}
+
+function assessRepairPlan(signal, {now, price, priceBasis = 'unadjusted', riskTriggered = false} = {}) {
+  const blocked = (status, reason) => ({status, reason, canReview: false, canParticipate: false,
+    researchOnly: true, canTrade: false, strategyEffectVerified: false});
+  try { R.validateRepairSignal(signal); } catch { return blocked('invalid-evidence', '修复信号合同缺失或不完整'); }
+  if (!validClock(now) || signal.evaluatedAt > now || signal.availableAt > now) return blocked('unavailable', '修复判断在当前时点尚不可得');
+  if (riskTriggered || signal.independentRisks.length) return blocked('independent-risk', '原持仓/重大事实风险独立优先；修复假设不能解除风险');
+  if (signal.validUntil === null || now >= signal.validUntil || signal.lifecycle === 'expired') return blocked('expired', '原信号已到期，计划等待新证据复核');
+  if (signal.lifecycle === 'invalidated' || signal.state === 'weakening') return blocked('withdrawn', '原结构或证据已失效，撤回修复依据');
+  if (signal.state !== 'repair_confirmed' || signal.eligibleForPlanReview !== true) return blocked('waiting-confirmation', '尚未同时满足预设修复确认和数据条件');
+  if (signal.priceBasis !== priceBasis || signal.levels.priceBasis !== priceBasis || priceBasis !== 'unadjusted') {
+    return blocked('price-basis-unverified', '结构价与当前未复权报价尚未完成口径核对，不据此生成参与价位');
+  }
+  const {confirmation, invalidation} = signal.levels;
+  if (!finite(price) || price <= 0 || !finite(confirmation) || !finite(invalidation) || invalidation <= 0 || confirmation <= invalidation) {
+    return blocked('price-unavailable', '当前价格或参考结构价位缺失');
+  }
+  if (price <= invalidation) return blocked('structure-invalidated', '当前价格已跌破原冻结失效位');
+  if (price < confirmation) return blocked('waiting-price-check', '当前价格尚未站回冻结确认位');
+  if (price > confirmation * (1 + R.repairRuleManifest.thresholds.maximumChaseOverStructurePct / 100)) {
+    return blocked('missed-zone', '现价已离开预设结构观察范围，等待新的合理区间');
+  }
+  return {status: 'research-draft', reason: '形态条件可交原计划模块核查；策略效果与前向观察尚未验收',
+    canReview: true, canParticipate: false, researchOnly: true, canTrade: false, strategyEffectVerified: false};
+}
+
+function joinRepairCandidates(original = [], signals = [], {now, stocks = []} = {}) {
+  const {byCode, conflicts} = indexRepairSignals(signals);
+  const output = original.map(row => ({...row})), present = new Set(output.map(row => row.code));
+  for (const row of output) {
+    if (conflicts.has(row.code)) row.repairSignalConflict = true;
+    const signal = byCode.get(row.code);
+    if (signal) row.repairSignal = clone(signal);
+  }
+  const quoteMap = new Map(), duplicateQuotes = new Set();
+  for (const stock of stocks) {
+    if (!stock || !/^\d{6}$/.test(stock.code || '') || duplicateQuotes.has(stock.code)) continue;
+    if (quoteMap.has(stock.code)) { quoteMap.delete(stock.code); duplicateQuotes.add(stock.code); }
+    else quoteMap.set(stock.code, stock);
+  }
+  for (const signal of byCode.values()) {
+    if (present.has(signal.code) || signal.state !== 'repair_confirmed' || signal.lifecycle !== 'active' ||
+        signal.eligibleForPlanReview !== true || !validClock(now) || signal.validUntil <= now || signal.evaluatedAt > now) continue;
+    const stock = quoteMap.get(signal.code);
+    // Preserve the original universe restrictions before the original planner
+    // applies its own quality and score gates. No missing cap becomes zero.
+    if (!stock || /ST|退/.test(stock.name || '') || stock.suspended || !finite(stock.floatCap) || stock.floatCap < 4e9 ||
+        !finite(stock.amount) || stock.amount < 1e8 || !finite(stock.price) || stock.price <= 0) continue;
+    output.push({...stock, code: signal.code, name: stock.name || signal.name, from: '修复研究',
+      repairResearchOnly: true, repairSignal: clone(signal), fourteenRaw: {...stock}});
+    present.add(signal.code);
+  }
+  return output;
+}
+
+function buildRepairResearchPlans({universe = [], signals = [], now, buildPlan} = {}) {
+  if (!validClock(now) || typeof buildPlan !== 'function') throw TypeError('修复参与计划输入无效');
+  const {byCode, conflicts} = indexRepairSignals(signals);
+  const blocked = [], ready = [], gates = new Map();
+  const seen = new Set();
+  for (const input of universe) {
+    const code = input?.stock?.code;
+    if (seen.has(code)) continue;
+    seen.add(code);
+    const signal = byCode.get(code);
+    if (!signal && !conflicts.has(code)) continue;
+    const gate = conflicts.has(code) ? {status: 'evidence-conflict', reason: '同股修复证据版本冲突', canReview: false} :
+      assessRepairPlan(signal, {now, price: input.stock.price, priceBasis: input.priceBasis || input.stock.priceBasis || 'unadjusted'});
+    if (!gate.canReview) { blocked.push({code, signalId: signal?.signalId || null, ...gate}); continue; }
+    ready.push(input); gates.set(code, gate);
+  }
+  const original = buildPlan(ready, {maxPicks: 6, minScore: 55});
+  const chosen = new Set((original?.picked || []).map(row => row.code));
+  for (const input of ready) if (!chosen.has(input.stock.code)) blocked.push({code: input.stock.code,
+    signalId: byCode.get(input.stock.code).signalId, status: 'original-plan-gate', reason: '原参与计划评分、流动性或风险条件未通过',
+    canReview: false, canParticipate: false});
+  const drafts = (original?.picked || []).map(plan => {
+    const signal = byCode.get(plan.code);
+    return {...plan, repairSignalId: signal.signalId, repairStrategyVersion: signal.strategyVersion,
+      repairDependency: true, repairSignal: clone(signal), repairGate: gates.get(plan.code),
+      repairSupports: clone(signal.supports), repairCounterEvidence: clone(signal.counterEvidence),
+      validUntil: signal.validUntil, status: 'research-draft', canParticipate: false, canTrade: false,
+      researchOnly: true, note: '价位由原nextplan生成；未通过策略发布和当前报价/风险门禁，不是成交或下单授权'};
+  });
+  return {schemaVersion: 1, asOf: now, strategyVersion: R.VERSION, drafts, blocked,
+    researchOnly: true, canTrade: false, promotionStatus: 'awaiting-independent-and-forward-evidence'};
+}
+
+function reconcileRepairPlans(research, signals = [], {now} = {}) {
+  if (!research || !Array.isArray(research.drafts)) return research;
+  const {byCode, conflicts} = indexRepairSignals(signals);
+  const updates = [];
+  const drafts = research.drafts.map(plan => {
+    const signal = byCode.get(plan.code), expired = !validClock(now) || now >= plan.validUntil;
+    let reason = null;
+    if (conflicts.has(plan.code)) reason = '同股修复依据存在冲突';
+    else if (expired) reason = '原修复依据已到期';
+    else if (!signal) reason = '原修复依据当前无法核实';
+    else if (signal.signalId !== plan.repairSignalId || signal.lifecycle !== 'active' || signal.independentRisks.length || signal.state !== 'repair_confirmed') reason = '原修复依据已替代、失效或出现优先风险';
+    if (!reason || plan.status === 'invalidated') return plan;
+    updates.push({code: plan.code, oldSignalId: plan.repairSignalId, signalId: signal?.signalId || null,
+      status: 'invalidated', at: now, reason});
+    // Keep all original entry/stop/target values and the original thesis. A
+    // failed plan is retained for review instead of being rewritten as a win.
+    return {...plan, status: 'invalidated', invalidatedAt: now, invalidationReason: reason,
+      replacementSignalId: signal?.signalId || null, canParticipate: false, canTrade: false};
+  });
+  return {...research, checkedAt: now, drafts, updates: [...(research.updates || []), ...updates]};
+}
+
+function repairChangeMessage(event) {
+  const signal = event?.signal;
+  try { R.validateRepairSignal(signal); } catch { return null; }
+  if (!['candidate', 'confirmed', 'weakened', 'withdrawn', 'expired'].includes(event.kind)) return null;
+  if (['candidate', 'confirmed'].includes(event.kind) && event.fromState === event.toState) return null;
+  const label = event.kind === 'expired' ? '信号到期' : event.kind === 'withdrawn' ? '原判断撤回' : stateLabels[signal.state];
+  const evidenceText = list => list.slice(0, 3).map(item => item.description).join('；') || '暂无充分证据';
+  return {code: signal.code, signalId: signal.signalId, supersedesSignalId: event.previousSignalId,
+    kind: event.kind, at: event.at, state: signal.state,
+    text: `═══ 洗盘趋势 · ${label} ═══\n${signal.name}(${signal.code})\n数据日期 ${signal.signalDate || '未知'} · 来源 ${signal.source || '未知'}\n支持：${evidenceText(signal.supports)}\n反面：${evidenceText(signal.counterEvidence)}\n待确认：${signal.confirmationConditions.join('；')}\n失效：${signal.invalidationConditions.join('；')}\n${signal.independentRisks.length ? '原风险已触发，风险处置优先，修复假设不解除止损。\n' : ''}修复确认仅表示预设形态成立；效果尚未验证，当前价格及不追高条件由参与计划另检。`,
+    researchOnly: true, canTrade: false};
+}
+
+module.exports = {indexRepairSignals, assessRepairPlan, joinRepairCandidates, buildRepairResearchPlans,
+  reconcileRepairPlans, repairChangeMessage};

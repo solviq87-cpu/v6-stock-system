@@ -1,0 +1,268 @@
+TAP version 13
+# Subtest: protocol fixes horizons, costs and result definitions before outcomes
+ok 1 - protocol fixes horizons, costs and result definitions before outcomes
+  ---
+  duration_ms: 11.553982
+  type: 'test'
+  ...
+# Subtest: full scanner denominator retains missing, no-signal and insufficient records
+ok 2 - full scanner denominator retains missing, no-signal and insufficient records
+  ---
+  duration_ms: 7.784237
+  type: 'test'
+  ...
+# Subtest: late or future feature observations cannot become old signals
+ok 3 - late or future feature observations cannot become old signals
+  ---
+  duration_ms: 9.229962
+  type: 'test'
+  ...
+# Subtest: unknown source, basis, trading date and raw volume stay unknown
+ok 4 - unknown source, basis, trading date and raw volume stay unknown
+  ---
+  duration_ms: 4.216793
+  type: 'test'
+  ...
+# Subtest: future prices change outcome only and never mutate frozen decisions
+ok 5 - future prices change outcome only and never mutate frozen decisions
+  ---
+  duration_ms: 13.041636
+  type: 'test'
+  ...
+# Subtest: up-day streak, cumulative rise and pop-then-retreat are different labels
+ok 6 - up-day streak, cumulative rise and pop-then-retreat are different labels
+  ---
+  duration_ms: 7.858442
+  type: 'test'
+  ...
+# Subtest: train, validation and final-test labels cannot cross a time boundary
+ok 7 - train, validation and final-test labels cannot cross a time boundary
+  ---
+  duration_ms: 14.907117
+  type: 'test'
+  ...
+# Subtest: same-symbol overlap purges after a fixed schedule, including nonselected windows
+ok 8 - same-symbol overlap purges after a fixed schedule, including nonselected windows
+  ---
+  duration_ms: 2.568878
+  type: 'test'
+  ...
+# Subtest: duplicate identical scans are idempotent; conflicting IDs and multiple same-day scans reject
+ok 9 - duplicate identical scans are idempotent; conflicting IDs and multiple same-day scans reject
+  ---
+  duration_ms: 4.03731
+  type: 'test'
+  ...
+# Subtest: missing calendar session and late outcome receipt remain unknown rather than compressing the horizon
+ok 10 - missing calendar session and late outcome receipt remain unknown rather than compressing the horizon
+  ---
+  duration_ms: 10.293437
+  type: 'test'
+  ...
+# Subtest: conflicting outcome prices cannot rewrite the frozen origin
+ok 11 - conflicting outcome prices cannot rewrite the frozen origin
+  ---
+  duration_ms: 8.693298
+  type: 'test'
+  ...
+# Subtest: fees and slippage are charged on both sides and T+1 uses a later session exit
+ok 12 - fees and slippage are charged on both sides and T+1 uses a later session exit
+  ---
+  duration_ms: 3.374253
+  type: 'test'
+  ...
+# Subtest: limit, suspension, unknown status and prior liquidity produce no invented fill
+ok 13 - limit, suspension, unknown status and prior liquidity produce no invented fill
+  ---
+  duration_ms: 17.227383
+  type: 'test'
+  ...
+# Subtest: corporate action and missing action evidence cannot become a successful raw-price label
+ok 14 - corporate action and missing action evidence cannot become a successful raw-price label
+  ---
+  duration_ms: 3.641007
+  type: 'test'
+  ...
+# Subtest: all attempted samples survive including false signals, missed winners and isolated extremes
+ok 15 - all attempted samples survive including false signals, missed winners and isolated extremes
+  ---
+  duration_ms: 2.633394
+  type: 'test'
+  ...
+# Subtest: benchmarks use exactly the same dates and absent comparisons remain null
+ok 16 - benchmarks use exactly the same dates and absent comparisons remain null
+  ---
+  duration_ms: 3.693255
+  type: 'test'
+  ...
+# Subtest: a blocked selected member cannot disappear from a flattering matched daily comparison
+ok 17 - a blocked selected member cannot disappear from a flattering matched daily comparison
+  ---
+  duration_ms: 2.924622
+  type: 'test'
+  ...
+# Subtest: unknown market regimes do not backfill later market classifications
+ok 18 - unknown market regimes do not backfill later market classifications
+  ---
+  duration_ms: 2.309525
+  type: 'test'
+  ...
+# Subtest: candidate lead and confirmation delay use recorded dates, never hindsight lows
+ok 19 - candidate lead and confirmation delay use recorded dates, never hindsight lows
+  ---
+  duration_ms: 2.734867
+  type: 'test'
+  ...
+# Subtest: attempt history is immutable and reuse of a final test by another parameter version stays visible
+ok 20 - attempt history is immutable and reuse of a final test by another parameter version stays visible
+  ---
+  duration_ms: 3.348446
+  type: 'test'
+  ...
+# Subtest: late freeze, late protocol registration and unripe observations are retained without certification
+ok 21 - late freeze, late protocol registration and unripe observations are retained without certification
+  ---
+  duration_ms: 4.69772
+  type: 'test'
+  ...
+# Subtest: actual repair-pattern engine output freezes without renaming its evaluatedAt clock
+ok 22 - actual repair-pattern engine output freezes without renaming its evaluatedAt clock
+  ---
+  duration_ms: 8.213336
+  type: 'test'
+  ...
+# Subtest: the original feature-quality gate and explicit calendar reject malformed volume and omitted sessions
+ok 23 - the original feature-quality gate and explicit calendar reject malformed volume and omitted sessions
+  ---
+  duration_ms: 1.182601
+  type: 'test'
+  ...
+# Subtest: benchmark identity and original strategy version cannot be chosen after results
+ok 24 - benchmark identity and original strategy version cannot be chosen after results
+  ---
+  duration_ms: 3.315773
+  type: 'test'
+  ...
+# Subtest: current sector membership cannot be backfilled into an old sector comparison
+ok 25 - current sector membership cannot be backfilled into an old sector comparison
+  ---
+  duration_ms: 1.518012
+  type: 'test'
+  ...
+# Subtest: paired ablation preserves both avoided misses and additional false signals without choosing a winner
+ok 26 - paired ablation preserves both avoided misses and additional false signals without choosing a winner
+  ---
+  duration_ms: 3.38031
+  type: 'test'
+  ...
+# Subtest: paired ablation rejects late, wrong-version and different-feature baseline decisions
+ok 27 - paired ablation rejects late, wrong-version and different-feature baseline decisions
+  ---
+  duration_ms: 6.422626
+  type: 'test'
+  ...
+# Subtest: nonexecutable ablation selections remain unknown, while an explicit no-selection baseline is cash
+ok 28 - nonexecutable ablation selections remain unknown, while an explicit no-selection baseline is cash
+  ---
+  duration_ms: 2.134964
+  type: 'test'
+  ...
+# Subtest: the offline CLI consumes the same frozen study and exports the full immutable report
+ok 29 - the offline CLI consumes the same frozen study and exports the full immutable report
+  ---
+  duration_ms: 87.832441
+  type: 'test'
+  ...
+# Subtest: A reports historical traded volume; B stays a named assumption with unknown initial holdings
+ok 30 - A reports historical traded volume; B stays a named assumption with unknown initial holdings
+  ---
+  duration_ms: 8.376685
+  type: 'test'
+  ...
+# Subtest: bins and input window are fixed and never silently expanded to accommodate prices
+ok 31 - bins and input window are fixed and never silently expanded to accommodate prices
+  ---
+  duration_ms: 2.665364
+  type: 'test'
+  ...
+# Subtest: different daily approximations are explicit and preserve total allocated volume
+ok 32 - different daily approximations are explicit and preserve total allocated volume
+  ---
+  duration_ms: 2.215169
+  type: 'test'
+  ...
+# Subtest: price-level mode needs source-bound original observations and reconciled totals
+ok 33 - price-level mode needs source-bound original observations and reconciled totals
+  ---
+  duration_ms: 1.7693
+  type: 'test'
+  ...
+# Subtest: stale, future and unknown reference prices never produce current above/below cost claims
+ok 34 - stale, future and unknown reference prices never produce current above/below cost claims
+  ---
+  duration_ms: 4.148963
+  type: 'test'
+  ...
+# Subtest: bins crossing the reference price are kept separate rather than claiming exact support or resistance
+ok 35 - bins crossing the reference price are kept separate rather than claiming exact support or resistance
+  ---
+  duration_ms: 0.489348
+  type: 'test'
+  ...
+# Subtest: unknown units, mixed prices, unavailable bars and missing sessions degrade the profile
+ok 36 - unknown units, mixed prices, unavailable bars and missing sessions degrade the profile
+  ---
+  duration_ms: 1.261941
+  type: 'test'
+  ...
+# Subtest: a future day outside the frozen window cannot affect the earlier distribution
+ok 37 - a future day outside the frozen window cannot affect the earlier distribution
+  ---
+  duration_ms: 1.690662
+  type: 'test'
+  ...
+# Subtest: missing or unverified historical free float suppresses only B, leaving A visible
+ok 38 - missing or unverified historical free float suppresses only B, leaving A visible
+  ---
+  duration_ms: 2.055076
+  type: 'test'
+  ...
+# Subtest: free-float changes, unknown corporate actions and contradictory turnover never create a true cost
+ok 39 - free-float changes, unknown corporate actions and contradictory turnover never create a true cost
+  ---
+  duration_ms: 2.180181
+  type: 'test'
+  ...
+# Subtest: a future capital-history revision does not alter an earlier holding model
+ok 40 - a future capital-history revision does not alter an earlier holding model
+  ---
+  duration_ms: 1.351034
+  type: 'test'
+  ...
+# Subtest: adjusted prices need a frozen adjustment reference and never become actual account cost
+ok 41 - adjusted prices need a frozen adjustment reference and never become actual account cost
+  ---
+  duration_ms: 0.905656
+  type: 'test'
+  ...
+# Subtest: comparisons reject changed bins, unequal windows and mixed price basis
+ok 42 - comparisons reject changed bins, unequal windows and mixed price basis
+  ---
+  duration_ms: 3.592712
+  type: 'test'
+  ...
+# Subtest: peak and concentration summaries remain one price-volume evidence family
+ok 43 - peak and concentration summaries remain one price-volume evidence family
+  ---
+  duration_ms: 1.792338
+  type: 'test'
+  ...
+1..43
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 459.792057

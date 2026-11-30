@@ -1,0 +1,75 @@
+{
+  "kind": "isolated-compatibility-with-existing-pending-assistant",
+  "sourceFile": "/workspace/scratch/d1231d228727/fayo-integrated/V6_BO/src/core/investment-assistant-preferences.js",
+  "sourceSha256": "ac335314a0e3051db47635bb8c983081ee90a22a8763a280a83c589a6a44ebe7",
+  "cases": [
+    {
+      "name": "custom enabled",
+      "expected": true,
+      "actual": true,
+      "reason": null,
+      "passed": true
+    },
+    {
+      "name": "holdings selected",
+      "expected": true,
+      "actual": true,
+      "reason": null,
+      "passed": true
+    },
+    {
+      "name": "holdings different",
+      "expected": false,
+      "actual": false,
+      "reason": "personal-symbol-filter",
+      "passed": true
+    },
+    {
+      "name": "watch selected",
+      "expected": true,
+      "actual": true,
+      "reason": null,
+      "passed": true
+    },
+    {
+      "name": "risk-only correction",
+      "expected": true,
+      "actual": true,
+      "reason": null,
+      "passed": true
+    },
+    {
+      "name": "risk-only candidate",
+      "expected": false,
+      "actual": false,
+      "reason": "risk-filter",
+      "passed": true
+    },
+    {
+      "name": "disabled",
+      "expected": false,
+      "actual": false,
+      "reason": "assistant-disabled",
+      "passed": true
+    },
+    {
+      "name": "stock category disabled",
+      "expected": false,
+      "actual": false,
+      "reason": "content-category-disabled",
+      "passed": true
+    },
+    {
+      "name": "monitor disabled",
+      "expected": false,
+      "actual": false,
+      "reason": "ordinary-monitor-disabled",
+      "passed": true
+    }
+  ],
+  "passed": 9,
+  "total": 9,
+  "outboundMessages": 0,
+  "production": false,
+  "limitation": "The assistant branch is pending manager integration; this verifies its real preference consumer with synthetic selections, not delivery."
+}

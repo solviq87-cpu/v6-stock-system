@@ -16,6 +16,17 @@ const probabilityContract = require('./src/core/probability-contract');
 const LearningIntegrity = require('./src/core/learning-outcome-integrity');
 const SignalEvidence = require('./src/core/signal-evidence-chain');
 const SignalJournal = require('./src/core/production-signal-journal');
+const RepairPatterns = require('./src/strategy/repair-pattern-research');
+const RepairRuntime = require('./src/server/repair-pattern-runtime');
+const RepairPlans = require('./src/strategy/repair-pattern-plan');
+let _repairPatternRuntime = null;
+function getRepairPatternRuntime() {
+  if (!_repairPatternRuntime) _repairPatternRuntime = RepairRuntime.createRepairPatternRuntime({
+    root: process.env.V6_REPAIR_PATTERN_DIR || path.join(__dirname, 'data', 'repair-pattern-research'),
+    isPrimary: () => !isReplica()
+  });
+  return _repairPatternRuntime;
+}
 const SIGNAL_RULE_SOURCE_MANIFEST = require('./src/core/signal-rule-manifest').buildSignalRuleSourceManifest(__dirname);
 const SIGNAL_RULE_SOURCE_HASH = SIGNAL_RULE_SOURCE_MANIFEST.fingerprint;
 // Opt-in durable research observer. Push delivery, ranking and accounts remain independent.
@@ -5093,13 +5104,13 @@ async function rebuildPool({follow = false} = {}) {
     let chipAdj = 0, chipVolTxt = '';
     try {
       const _lastRow = k.rows[k.rows.length - 1];
-      const _chip = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(k.rows) : null;
+      const _chip = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(k.rows, {price: s.price, priceBasis: 'unadjusted', historicalPriceBasis: k.priceBasis || k.adjust || null}) : null;
       const _vol = (typeof A.volTenOf === 'function') ? A.volTenOf(k.rows) : null;
-      if (_chip) {
-        if (_chip.dense && +_lastRow.close >= _chip.mainPeak * 1.02) chipAdj += 2;
-        else if (_chip.aboveGapPct != null && _chip.aboveGapPct <= 5) chipAdj -= 2;
+      if (_chip?.usable) {
+        if (_chip.aboveGapPct != null && _chip.aboveGapPct <= 5) chipAdj -= 2;
+        else if (_chip.dense && s.price >= _chip.mainPeak * 1.02) chipAdj += 2;
       }
-      if (_vol) { if (_vol.verdict === 'bad') chipAdj -= 4; else if (_vol.verdict === 'warn') chipAdj -= 2; }
+      if (_vol?.usable) { if (_vol.verdict === 'bad') chipAdj -= 4; else if (_vol.verdict === 'warn') chipAdj -= 2; }
       chipVolTxt = [_chip ? _chip.chipText : '', _vol ? _vol.text : ''].filter(Boolean).join('；');
     } catch (e) { /* 单只算不出来不影响整池，且绝不伪造结论 */ }
     const scoreAdj = Math.max(0, Math.min(100, Math.round((score + chipAdj) * 10) / 10));
@@ -7196,12 +7207,18 @@ function isMarketOpenNow() {
 const _klineFreshGate = new Map();            // code -> {date, failed, at}：当天回源仍取不到最新则不再空转
 const _klineReadMeta = new Map(); // Last read path, separate from provider availability time.
 async function klineRows(code) {
+  // The optional second argument extends only callers that need a longer
+  // formation window; existing consumers retain their original 30-bar request.
+  const minimumBars = arguments.length > 1 ? arguments[1] : 30;
+  if (!Number.isInteger(minimumBars) || minimumBars < 1 || minimumBars > 240) throw Error('日K请求窗口无效');
   const target = latestTradeDate();
   const read=(rows,snapshot,cacheLayer,cacheAt=null,lastAttemptAt=null)=>{
     if(typeof _klineReadMeta!=='undefined'){
       if(_klineReadMeta.size>1500)_klineReadMeta.clear();
       _klineReadMeta.set(code,{snapshot:{src:snapshot?.src,source:snapshot?.source,
-        adjust:snapshot?.adjust,adjustment:snapshot?.adjustment,priceBasis:snapshot?.priceBasis,frequency:snapshot?.frequency,period:snapshot?.period,receivedAt:snapshot?.receivedAt},cacheLayer,cacheAt,lastAttemptAt,targetDate:target});
+        adjust:snapshot?.adjust,adjustment:snapshot?.adjustment,priceBasis:snapshot?.priceBasis,frequency:snapshot?.frequency,period:snapshot?.period,receivedAt:snapshot?.receivedAt,
+        amountUnit:snapshot?.amountUnit,amountMethod:snapshot?.amountMethod,
+        volumeUnit:snapshot?.volumeUnit,sharesPerLot:snapshot?.sharesPerLot},cacheLayer,cacheAt,lastAttemptAt,targetDate:target});
     }
     return rows;
   };
@@ -7234,7 +7251,7 @@ async function klineRows(code) {
   // ① 内存层：最新交易日以内且当日行已定稿即可返回；交易时段内超过节流时长则回落回源保持盘中实时
   if (mem && mem.rows && mem.rows.length) {
     const ld = klineLastDate(mem.rows);
-    if (ld === target && _settled(mem.rows, mem.receivedAt)) {
+    if (mem.rows.length >= minimumBars && ld === target && _settled(mem.rows, mem.receivedAt)) {
       const age = Date.now() - (mem.receivedAt || 0);
       if (!isMarketOpenNow() || age < KLINE_INTRADAY_TTL) return read(mem.rows,mem,'memory',_klineAt.get(code)||null);
     }
@@ -7248,7 +7265,7 @@ async function klineRows(code) {
       disk = k;
       let mt = 0; try { mt = fs.statSync(cf).mtimeMs; } catch {}
       diskAt=mt||null;
-      if (klineLastDate(k.rows) === target && _settled(k.rows, k.receivedAt)) { klineSet(code, k); return read(k.rows,k,'disk',mt||null); }
+      if (k.rows.length >= minimumBars && klineLastDate(k.rows) === target && _settled(k.rows, k.receivedAt)) { klineSet(code, k); return read(k.rows,k,'disk',mt||null); }
     }
   } catch {}
   // ③ 当天已回源但源无更优数据（周末/节假日/源滞后）：直接返回缓存，不空转
@@ -7259,10 +7276,10 @@ async function klineRows(code) {
     const cut = new Date(now); cut.setHours(15, 0, 0, 0);
     if (now.getHours() * 60 + now.getMinutes() >= 15 * 60 + 5 && (Number(gate.at) || 0) < cut.getTime()) gate = null;
   }
-  if (gate && gate.date === target && gate.failed) return read((mem && mem.rows && mem.rows.length)?mem.rows:(disk?disk.rows:[]),mem||disk,'held-after-source-failure',_klineAt.get(code)||diskAt,gate.at);
+  if (gate && gate.date === target && gate.failed && (gate.minimumBars || 30) >= minimumBars) return read((mem && mem.rows && mem.rows.length)?mem.rows:(disk?disk.rows:[]),mem||disk,'held-after-source-failure',_klineAt.get(code)||diskAt,gate.at);
   // ④ 回源取数
   try {
-    const k = await em.fetchKline(code, 30);
+    const k = await em.fetchKline(code, Math.max(30, minimumBars));
     if (valid(k)) {
       const ld = klineLastDate(k.rows);
       const curBest = (mem && mem.rows && mem.rows.length) ? mem.rows : (disk ? disk.rows : null);
@@ -7270,23 +7287,24 @@ async function klineRows(code) {
       if (ld === target && _settled(k.rows,k.receivedAt)) {                      // 取到最新交易日 → 落盘并返回
         klineSet(code, k);
         try { fs.writeFileSync(cf, JSON.stringify(k)); } catch (e) { _klineWriteErr(code, e); }
-        _klineFreshGate.delete(code);
+        if (k.rows.length >= minimumBars) _klineFreshGate.delete(code);
+        else _klineFreshGate.set(code, {date: target, failed: true, at: Date.now(), minimumBars});
         return read(k.rows,k,'source',k.receivedAt||null);
       }
       if (ld > curLast && _settled(k.rows,k.receivedAt)) {                      // 比缓存新但仍非最新（源滞后）→ 升级缓存，标记当天失败
         klineSet(code, k);
         try { fs.writeFileSync(cf, JSON.stringify(k)); } catch (e) { _klineWriteErr(code, e); }
-        _klineFreshGate.set(code, { date: target, failed: true, at: Date.now() });
+        _klineFreshGate.set(code, { date: target, failed: true, at: Date.now(), minimumBars });
         return read(k.rows,k,'source-lagging',k.receivedAt||null);
       }
       if(ld===target&&!_settled(k.rows,k.receivedAt)&&!curBest){
         return read(k.rows,k,'unsettled-source-display',k.receivedAt||null,Date.now());
       }
-      _klineFreshGate.set(code, { date: target, failed: true, at: Date.now() });   // 源返回不比缓存新 → 不降级，标记当天失败
+      _klineFreshGate.set(code, { date: target, failed: true, at: Date.now(), minimumBars });   // 源返回不比缓存新 → 不降级，标记当天失败
       return read(curBest||k.rows,curBest?(mem||disk):k,'held-source-not-newer',_klineAt.get(code)||diskAt,Date.now());
     }
   } catch {}
-  _klineFreshGate.set(code, { date: target, failed: true, at: Date.now() });
+  _klineFreshGate.set(code, { date: target, failed: true, at: Date.now(), minimumBars });
   return read((mem&&mem.rows&&mem.rows.length)?mem.rows:(disk?disk.rows:[]),mem||disk,'held-after-source-failure',_klineAt.get(code)||diskAt,Date.now());
 }
 
@@ -7544,8 +7562,8 @@ function washVsDistribute(rows, flowRec, dayRef) {
   if (pct3 < 0 && volRatio != null && volRatio < 0.85) { score++; reasons.push({ side: 'wash', text: `近3日跌 ${pctStr(pct3)}，但量能仅为20日均量的 ${Math.round(volRatio * 100)}%——缩量回调，抛压不重` }); }
   if (pct < 0 && closePos != null && closePos > 0.6) { score++; reasons.push({ side: 'wash', text: `当日收跌，却收在日内高点区（${Math.round(closePos * 100)}% 位置）——下方有资金承接` }); }
   if (aboveMa && maUp === true) { score++; reasons.push({ side: 'wash', text: `收盘 ${cl.toFixed(2)} 站稳 20 日线 ${ma20.toFixed(2)} 且均线仍上行——趋势未破` }); }
-  if (fl && fl.mainPct > 1) { score++; reasons.push({ side: 'wash', text: `当日主力净流入占比 +${fl.mainPct}%——大资金在买不在撤` }); }
-  if (pct < 0 && lower > 1.5 * bodyPct && lower > 0.3 && lower - upper > 0.1) { score++; reasons.push({ side: 'wash', text: '长下影线：盘中砸盘被接回，不是真实抛压' }); }
+  if (fl && fl.mainPct > 1) { score++; reasons.push({ side: 'wash', text: `当日主力净流入占比 +${fl.mainPct}%——供应商按订单口径统计为净流入，不能据此识别真实账户意图` }); }
+  if (pct < 0 && lower > 1.5 * bodyPct && lower > 0.3 && lower - upper > 0.1) { score++; reasons.push({ side: 'wash', text: '长下影线：价格从日内低位回升；单独不能排除后续卖压' }); }
   // ── 出货证据（-1/条）──
   if (pct < -1 && volRatio != null && volRatio > 1.3) { score--; reasons.push({ side: 'distribute', text: `放量下跌：跌 ${pctStr(pct)} 而量能是 20 日均量的 ${Math.round(volRatio * 100)}%——量价背离向下` }); }
   if (fl && fl.mainPct < -1) { score--; reasons.push({ side: 'distribute', text: `当日主力净流出占比 ${fl.mainPct}%——大资金在撤` }); }
@@ -7556,10 +7574,10 @@ function washVsDistribute(rows, flowRec, dayRef) {
   // ls+：十日量能逻辑接入裁判本体（用户「成交量逻辑别忘了接」）——红瘦绿肥/爆量出货→出货证据；红肥绿瘦→洗盘证据
   if (typeof A !== 'undefined' && A && typeof A.volTenOf === 'function') {
     const _v10 = A.volTenOf(rows);
-    if (_v10) {
+    if (_v10?.usable) {
       if (_v10.verdict === 'bad') { score--; reasons.push({ side: 'distribute', text: '十日量能：' + _v10.text }); }
       else if (_v10.verdict === 'warn') { score--; reasons.push({ side: 'distribute', text: '十日量能：' + _v10.text }); }
-      else if (_v10.upDnRatio != null && _v10.upDnRatio >= 1.2) { score++; reasons.push({ side: 'wash', text: '十日红肥绿瘦（涨日量/跌日量=' + _v10.upDnRatio + '）——跌时无量，洗而非出' }); }
+      else if (_v10.upDnRatio != null && _v10.upDnRatio >= 1.2) { score++; reasons.push({ side: 'wash', text: '近10日上涨日均量/下跌日均量=' + _v10.upDnRatio + '（上涨' + _v10.samples.upDays + '日、下跌' + _v10.samples.downDays + '日），非总量比；仍须核查结构、流动性与市场影响' }); }
     }
   }
   // ── 数据缺口声明（铁律：判不出不硬判，缺什么说什么）──
@@ -10953,6 +10971,7 @@ function nextPlanUniverse() {
     //    漏一个，对应那条就变成"缺数据"——看起来像系统不会算，实际是自己没传。
     const _sn = _npSnap.get(s.code);
     out.push({
+      ...reviewSnapshotFields(s),
       code: s.code, name: s.name, price: s.price, pct: s.pct, turnover: s.turnover,
       mainInflow: (s.mainInflow != null) ? s.mainInflow : (_sn ? _sn.mainInflow : undefined),
       from,
@@ -10969,7 +10988,9 @@ function nextPlanUniverse() {
   buzhangItems().forEach(s => add(s, '补涨'));
   ((S.bigMoney && S.bigMoney.items) || []).forEach(s => add(s, '大单'));
   (S.trendPool || []).forEach(s => add(s, '趋势'));
-  return out;
+  // The research bridge deduplicates against the original four pools. New
+  // unreleased formations carry repairResearchOnly and cannot become picks.
+  return RepairPlans.joinRepairCandidates(out, S.washTrend?.repairSignals || [], {now: Date.now(), stocks: S.stocks || []});
 }
 
 async function computeNextPlan(limitN) {
@@ -11002,12 +11023,16 @@ async function computeNextPlan(limitN) {
     } : null;
     const fd = (S.fundDays && S.fundDays.get) ? (S.fundDays.get(c.code) || []) : [];
     return {
-      stock: { ...reviewSnapshotFields(c), code: c.code, name: c.name, price: c.price, pct: c.pct, turnover: c.turnover, mainInflow: c.mainInflow },
-      rows, sector, fundDays: fd, elapsedMin: 240,
+      stock: { ...reviewSnapshotFields(c), code: c.code, name: c.name, price: c.price, pct: c.pct, turnover: c.turnover, mainInflow: c.mainInflow,
+        repairResearchOnly: c.repairResearchOnly === true, repairSignal: c.repairSignal || null },
+      rows, sector, fundDays: fd, elapsedMin: 240, priceBasis: 'unadjusted',
+      rowsPriceBasis: _klineReadMeta.get(c.code)?.snapshot?.priceBasis || _klineReadMeta.get(c.code)?.snapshot?.adjust || null,
     };
   }, 8);
   const universe = built.filter(u => u && reviewRecommendation({...u.stock,...researchQuoteFields(u.stock)}, 'dated-observation').canObserve);
-  const plan = NP.buildPlan(universe, { maxPicks: 6, minScore: 55 });
+  const plan = NP.buildPlan(universe.filter(u => !u.stock.repairResearchOnly), { maxPicks: 6, minScore: 55 });
+  plan.repairResearch = RepairPlans.buildRepairResearchPlans({universe, signals: S.washTrend?.repairSignals || [],
+    now: Date.now(), buildPlan: NP.buildPlan});
   // 标出来路（涨停/补涨/大单/趋势）：同一只分不清来源，用户没法判断该信哪条逻辑
   const candMap = new Map(cands.map(c => [c.code, c]));
   for (const p of (plan.picked || [])) p.from = (candMap.get(p.code) || {}).from || null;
@@ -12253,13 +12278,14 @@ async function quantPicksScan(opts = {}) {
         // ls：筹码+十日量能硬维度（用户要求全页面统一）
         let _chipVol = '';
         try {
-          const chip = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(rows) : null;
+          const chip = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(rows, {price: price, priceBasis: 'unadjusted', historicalPriceBasis: typeof _klineReadMeta === 'undefined' ? null :
+            (_klineReadMeta.get(code)?.snapshot?.priceBasis || _klineReadMeta.get(code)?.snapshot?.adjust || null)}) : null;
           const vol = (typeof A.volTenOf === 'function') ? A.volTenOf(rows) : null;
-          if (chip) { if (chip.dense && +last.close >= chip.mainPeak * 1.02) _raw += 2; else if (chip.aboveGapPct != null && chip.aboveGapPct <= 5) _raw -= 2; }
+          if (chip?.usable) { if (chip.aboveGapPct != null && chip.aboveGapPct <= 5) _raw -= 2; else if (chip.dense && price >= chip.mainPeak * 1.02) _raw += 2; }
           // ⛔ chipVol 原来写在上一行 if (vol) 体内 —— 十日量能样本不足(rows<12)时整行不执行，
           //    明明算得出的筹码结论被连带吃掉；另一头 chip 为 null 时它又写进空串。
           //    现在两维各自成句：谁算得出谁显示，判不出的留空不冒充。
-          if (vol) { if (vol.verdict === 'bad') _raw -= 4; else if (vol.verdict === 'warn') _raw -= 2; }
+          if (vol?.usable) { if (vol.verdict === 'bad') _raw -= 4; else if (vol.verdict === 'warn') _raw -= 2; }
           _chipVol = [chip ? chip.chipText : '', vol ? vol.text : ''].filter(Boolean).join('；');
         } catch (e) {}
         const _sm = scoreSmoothOf(code, _raw);
@@ -12535,14 +12561,15 @@ async function auctionResonanceScan(opts = {}) {
         const cached = S.klines?.get?.(it.code);
         const rows = internal ? await klineRows(it.code) : (cached?.rows || []);
         if (!rows || rows.length < 15) continue;
-        const chip = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(rows) : null;
+        const chip = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(rows, {price: it.price, priceBasis: 'unadjusted', historicalPriceBasis: typeof _klineReadMeta === 'undefined' ? null :
+            (_klineReadMeta.get(it.code)?.snapshot?.priceBasis || _klineReadMeta.get(it.code)?.snapshot?.adjust || null)}) : null;
         const vol = (typeof A.volTenOf === 'function') ? A.volTenOf(rows) : null;
         const pat = (typeof A.candlePatternOf === 'function') ? A.candlePatternOf(rows) : null;
-        if (chip) { it.reasons.push(chip.chipText); if (chip.dense && chip.mainPeak && it.price >= chip.mainPeak * 1.02) it.score = Math.min(100, it.score + 2); else if (chip.aboveGapPct != null && chip.aboveGapPct <= 5) it.score = Math.max(0, it.score - 2); }
+        if (chip) { it.reasons.push(chip.chipText); if (chip.usable && chip.aboveGapPct != null && chip.aboveGapPct <= 5) it.score = Math.max(0, it.score - 2); else if (chip.usable && chip.dense && chip.mainPeak && it.price >= chip.mainPeak * 1.02) it.score = Math.min(100, it.score + 2); }
         // ⛔ chipVol 原来写在下面 if (vol) 体内 —— 十日量能样本不足时整行不执行，
         //    算得出的筹码结论被连带吃掉（chipText 虽在 reasons 里，卡片那一列却是空的）。
         //    现在两维各自成句：谁算得出谁显示，判不出的留空不冒充。
-        if (vol) { it.reasons.push('十日量能：' + vol.text); if (vol.verdict === 'bad') it.score = Math.max(0, it.score - 4); else if (vol.verdict === 'warn') it.score = Math.max(0, it.score - 2); }
+        if (vol) { it.reasons.push('十日量能：' + vol.text); if (vol.usable && vol.verdict === 'bad') it.score = Math.max(0, it.score - 4); else if (vol.usable && vol.verdict === 'warn') it.score = Math.max(0, it.score - 2); }
         if (pat && pat.names && pat.names.length) it.reasons.push('K线形态：' + pat.text);
         it.chipPeak = chip || null;
         it.volTen = vol || null;
@@ -12869,10 +12896,11 @@ async function intradayStrongScan(opts = {}) {
       try {
         const rows = await klineRows(it.code);
         if (!rows || rows.length < 15) continue;
-        const chip = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(rows) : null;
+        const chip = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(rows, {price: it.price, priceBasis: 'unadjusted', historicalPriceBasis: typeof _klineReadMeta === 'undefined' ? null :
+            (_klineReadMeta.get(it.code)?.snapshot?.priceBasis || _klineReadMeta.get(it.code)?.snapshot?.adjust || null)}) : null;
         const vol = (typeof A.volTenOf === 'function') ? A.volTenOf(rows) : null;
-        if (chip) { it.reasons = (it.reasons || []).concat([chip.chipText]); if (chip.dense && it.price >= chip.mainPeak * 1.02) it.score = Math.min(100, it.score + 2); else if (chip.aboveGapPct != null && chip.aboveGapPct <= 5) it.score = Math.max(0, it.score - 2); }
-        if (vol) { it.reasons = (it.reasons || []).concat(['十日量能：' + vol.text]); if (vol.verdict === 'bad') it.score = Math.max(0, it.score - 4); else if (vol.verdict === 'warn') it.score = Math.max(0, it.score - 2); }
+        if (chip) { it.reasons = (it.reasons || []).concat([chip.chipText]); if (chip.usable && chip.aboveGapPct != null && chip.aboveGapPct <= 5) it.score = Math.max(0, it.score - 2); else if (chip.usable && chip.dense && it.price >= chip.mainPeak * 1.02) it.score = Math.min(100, it.score + 2); }
+        if (vol) { it.reasons = (it.reasons || []).concat(['十日量能：' + vol.text]); if (vol.usable && vol.verdict === 'bad') it.score = Math.max(0, it.score - 4); else if (vol.usable && vol.verdict === 'warn') it.score = Math.max(0, it.score - 2); }
         // ⛔ 同上（chipVol 原被塞在 if (vol) 体内，量能判不出时筹码结论一并丢失）
         it.chipVol = [chip ? chip.chipText : '', vol ? vol.text : ''].filter(Boolean).join('；');
       } catch (e) {}
@@ -13140,7 +13168,7 @@ function relayWashOf(rows, dayRef, env) {
   const b1 = shrinkRatio != null && shrinkRatio <= 0.65 && shrinkRatio >= 0.35
     && vPre3 > 0 && v3 < vPre3 && (turnover > 0 ? turnover <= 6 : true);
   if (!b1) return mkNone(`缩量结构不达标（${b1Bits.join('；') || '峰值缩量比缺失'}）——基础项不过关，不硬判`);
-  reasons.push({ side: 'relay', text: `缩量结构达标：${b1Bits.join('；')}——浮筹充分交换、抛压衰竭` });
+  reasons.push({ side: 'relay', text: `缩量结构达标：${b1Bits.join('；')}——成交量收缩，不能单独认定抛压衰竭` });
   // ── 基础项 B2 回踩不破（必须项；守20=强，回踩量未放大；破20看30）──
   // 放量突破日看前一日的回踩状态（突破日收在5日线上方，回踩是否守住以突破前一日为准）
   // lg（调研共识·九方/财云/微信五源）：「有效破位=收盘连续3日破均线下5%」——单日/双日砸破快速收回是
@@ -13155,7 +13183,7 @@ function relayWashOf(rows, dayRef, env) {
   if (effBroke || !((hold20 && pullbackNoVol) || hold30)) {
     return mkNone(`回踩击穿 20/30 日线支撑区${effBroke ? '（近3日连续有效破位）' : ''}（收 ${refCl.toFixed(2)} vs MA20 ${refMa20 ? refMa20.toFixed(2) : '-'} / MA30 ${ma30.toFixed(2)}）——基础项不过关，不硬判`);
   }
-  reasons.push({ side: 'relay', text: `回踩${hold20 ? '20' : '30'}日线（${(hold20 ? refMa20 : ma30).toFixed(2)}）${hold20 && pullbackNoVol ? '、回踩日量未放大（未放量破位）' : ''}快速止跌——主力成本区支撑有效` });
+  reasons.push({ side: 'relay', text: `回踩${hold20 ? '20' : '30'}日线（${(hold20 ? refMa20 : ma30).toFixed(2)}）${hold20 && pullbackNoVol ? '、回踩日量未放大（未放量破位）' : ''}出现企稳迹象——均线位置是参考结构，不是真实持仓成本` });
   let score = 2;   // 基础两项 = 入场资格
   // ── 加强项（用户排序：波动收敛/MACD改善/相对抗跌 + 价格结构/周线共振）──
   if (amp20 > 0 && amp5 < amp20 * 0.8) { score++; reasons.push({ side: 'relay', text: `波动率收敛（近5日均振幅 ${amp5.toFixed(1)}% vs 20日 ${amp20.toFixed(1)}%）——面临方向选择` }); }
@@ -13170,7 +13198,7 @@ function relayWashOf(rows, dayRef, env) {
   const lowNow = Math.min(...cls.slice(-10));
   const lowPrev = Math.min(...cls.slice(-40, -10));
   if (lowNow >= lowPrev * 0.99) { score++; reasons.push({ side: 'relay', text: '回踩不破前低（双底/平台结构雏形）——抛压一层比一层轻' }); }
-  if (isFinite(mktAvg) && pct >= mktAvg + 1) { score++; reasons.push({ side: 'relay', text: `当日 ${pct >= 0 ? '+' : ''}${pct}% 跑赢全A均值 ${mktAvg}%（+${(pct - mktAvg).toFixed(1)}pt）——相对抗跌，主力控盘强` }); }
+  if (isFinite(mktAvg) && pct >= mktAvg + 1) { score++; reasons.push({ side: 'relay', text: `当日 ${pct >= 0 ? '+' : ''}${pct}% 跑赢全A均值 ${mktAvg}%（+${(pct - mktAvg).toFixed(1)}pt）——当日相对抗跌，不能识别真实持有人` }); }
   if (wMA10 != null && cl >= wMA10 * 0.97) { score++; reasons.push({ side: 'relay', text: '周线仍处上升通道（收盘守住10周均线）——日线信号有周线背书' }); }
   // lp（调研补充·短线强势洗盘）：收盘站上10日线且10日线向上——比守20日线更强的中继形态
   if (ma10 != null && cl >= ma10 && (() => { for (let i = n - 2; i >= Math.max(0, n - 8); i--) if (ma.ma10[i] != null) return ma10 >= ma.ma10[i]; return true; })()) { score++; reasons.push({ side: 'relay', text: '收盘站上10日线且10日线向上——短线强势洗盘形态（调研补充）' }); }
@@ -13207,10 +13235,10 @@ function relayWashOf(rows, dayRef, env) {
     const why = (liangBi != null && liangBi >= dynTh)
       ? `量比 ${liangBi.toFixed(1)} ≥ 动态阈值 ${dynTh}（${isFinite(mktAvg) ? (mktAvg >= 1.5 ? '偏热市放宽' : mktAvg <= -1 ? '偏冷市收紧' : '常态') : '常态'}）`
       : `突破量为前波峰值量的 ${Math.round(volVsPeak * 100)}%（个股攻击量回归 ≥60%）`;
-    breakout = { fired: true, level: 'red', suspect: false, text: `放量站上5/10日线（${why}）——洗盘结束·红灯，升势确认` };
+    breakout = { fired: true, level: 'red', suspect: false, text: `放量站上5/10日线（${why}）——预设量价修复条件成立，后续走势仍待验证` };
   } else if (yellow) {
     const warn = suspect ? `⚠️假突破嫌疑：${fakeBits.join('；')}——红灯暂缓，等次日站稳确认` : '';
-    breakout = { fired: true, level: 'yellow', suspect, text: `放量阳线站上5日线（量比 ${liangBi != null ? liangBi.toFixed(1) : '-'}${volVsPeak != null ? ` · 峰值回归 ${Math.round(volVsPeak * 100)}%` : ''}）——洗盘结束·黄灯${suspect ? '（存疑）' : '，待站稳10日线升级红灯'}${warn ? '\n' + warn : ''}` };
+    breakout = { fired: true, level: 'yellow', suspect, text: `放量阳线站上5日线（量比 ${liangBi != null ? liangBi.toFixed(1) : '-'}${volVsPeak != null ? ` · 峰值回归 ${Math.round(volVsPeak * 100)}%` : ''}）——修复候选观察${suspect ? '（存疑）' : '，待站稳10日线及完整量价条件确认'}${warn ? '\n' + warn : ''}` };
   }
   let verdict = 'none';
   if (score >= 6) verdict = 'relay-wash';
@@ -13724,7 +13752,7 @@ const WASH_TREND_MAX_SCAN = 48;          // 逐个过 K 线，限上限防事件
 const WASH_TREND_CONC = 6;               // kx：深判有界并发路数（东财/同花顺限流友好，6 路≈30s 扫完）
 const WASH_TREND_MAX_PUSH = 3;           // 单次扫描最多外发 3 条新命中，防爆屏
 let _washTrendCache = {};                // ki 轮：按 board 隔离（全部/主板/创业板各自缓存+冻结）
-const _washTrendPushed = new Set();      // 'ds:code' 当日已推送去重
+const _washTrendPushed = new Set();      // 原观察键与结构化事件ID分别去重
 let _washTrendPushDay = '';
 const WASH_TREND_FILE = path.join(__dirname, 'wash_trend.json');   // kj 轮：冻结池落盘（容器回收/发布后重启不清空用户看到的池子）
 function _washTrendPersist() {
@@ -13743,6 +13771,45 @@ async function washTrendScan(opts = {}) {
   const board = ['main', 'gem'].includes(opts.board) ? opts.board : 'all';
   const cache = _washTrendCache[board] || (_washTrendCache[board] = { ts: 0, data: null, busy: false });
   const now = Date.now();
+  const repairRuntime = getRepairPatternRuntime();
+  let repairBefore;
+  try {
+    repairBefore = repairRuntime.read({asOf: now});
+    if (!isReplica() && repairBefore.pendingExpiry?.length) repairBefore = repairRuntime.capture({
+      signals: [], scan: {reason: 'original-signal-expiry'}, asOf: now});
+  } catch (error) {
+    if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
+      S.nextplan.plan.repairResearch, [], {now});
+    return {asOf: now, count: 0, total: 0, items: [], board, researchOnly: true,
+      repairStatus: 'archive-unavailable', note: '修复研究档案当前无法核验，暂停发布新判断'};
+  }
+  if (S.washTrend) S.washTrend.repairSignals = repairBefore.signals;
+  const ds = todayStr();
+  if (_washTrendPushDay !== ds) { _washTrendPushDay = ds; _washTrendPushed.clear(); }
+  const publishRepairChanges = (events, limit = WASH_TREND_MAX_PUSH) => {
+    if (board !== 'all' || isReplica() || !isDataWindow()) return 0;
+    let pushed = 0;
+    const producer = require('./src/server/assistant-repair-pattern-producer');
+    for (const event of events || []) {
+      if (pushed >= limit) break;
+      const notice = producer.createRepairPatternNotice({event,
+        readSignal: (code, at) => repairRuntime.read({asOf: at}).signals.find(signal => signal.code === code),
+        readSubscription: signal => producer.readRepairSubscription({signal,
+          configuration: {configured: Object.hasOwn(S.config || {}, 'investmentAssistant'), preferences: S.config?.investmentAssistant},
+          holdings: typeof heldCodes === 'function' ? heldCodes() : [],
+          watchlist: typeof fastStockWatch !== 'undefined' ? fastStockWatch.read() : []}),
+        isAuthorized: () => !isReplica() && isDataWindow()});
+      if (!notice || _washTrendPushed.has(event.eventId) || !notice.beforeSend().ok) continue;
+      if (pushAll(notice.text, false, notice.options)) { _washTrendPushed.add(event.eventId); pushed++; }
+    }
+    return pushed;
+  };
+  // Retry an original event only while its exact thesis is still current. The
+  // original sender remains responsible for durable delivery and deduplication.
+  const previouslyPushed = publishRepairChanges(repairBefore.state?.events || repairBefore.changes || []);
+  const priorRepairByCode = new Map(repairBefore.signals.map(signal => [signal.code, signal]));
+  if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
+    S.nextplan.plan.repairResearch, repairBefore.signals, {now});
   // kh 轮：归属日按 quoteDayOf（收盘后/周末都归到最后交易日）——「次日开盘前」= 次日 09:15 前
   const day = (typeof quoteDayOf === 'function') ? quoteDayOf(Date.now()) : todayStr();
   const inTrade = isTradingTime();
@@ -13752,7 +13819,11 @@ async function washTrendScan(opts = {}) {
   // ⛔ 收盘锁死（用户 2026-10-23 明确要求）：当日最后一次盘中刷新冻结到次日开盘前，
   //    期间任何调用（含 force 手动刷新）都只返回冻结数据，不重建。
   if (cache.data && cache.data.day === day) {
-    if (cache.data.frozen) return cache.data;
+    if (cache.data.frozen) {
+      cache.data = {...cache.data, repairSignals: repairBefore.signals};
+      S.washTrend = cache.data;
+      return cache.data;
+    }
     if (afterClose) {
       cache.data.frozen = true;
       S.washTrend = cache.data;
@@ -13836,7 +13907,9 @@ async function washTrendScan(opts = {}) {
       accCands.push(s);
     }
     accCands.sort((a, b) => (+b.amount || 0) - (+a.amount || 0));
-    const deepList = shortlist.concat(accCands.slice(0, 30));   // kt/kw：吸筹深判位 20→30（池子偏少，适度扩容）
+    const deepList = RepairRuntime.continueRepairCandidates(S.stocks || [], shortlist.concat(accCands.slice(0, 30)),
+      repairBefore.signals, {limit: 128});
+    const repairEvaluations = new Map();
 
     // kx：单进程有界并发深判（WASH_TREND_CONC 路）——串行等网络 ~2min → ~30s；不加端口/不加实例/不动令牌闸
     //（用户：只保留一个端口 + 多开需许可，并发在进程内解决）。JS 单线程：idx 自增与计数器 ++ 均为同步段，无竞态；
@@ -13845,11 +13918,24 @@ async function washTrendScan(opts = {}) {
     let _next = 0;
     const judgeOne = async s => {
       try {
-        if (newsWarnsCode(String(s.code))) return;   // 只按当前同版利空排除，CLI撤稿后立即停止沿用旧集合
+        const negativeNews = newsWarnsCode(String(s.code));
         const _sec = sectorOfStock(s) || s.sector || '';
         const _heat = sectorHeat(_sec);
-        const rows = await klineRows(s.code);
-        if (rows.length < 15) return;
+        const rows = await klineRows(s.code, 80);
+        const evaluatedAt = Date.now();
+        const riskFacts = [];
+        if (negativeNews) riskFacts.push({id: 'original-news-risk', triggered: true, knownAt: evaluatedAt, description: '原新闻风险门禁已触发'});
+        if (s.suspended === true || A.isJunkName(s.name)) riskFacts.push({id: 'security-status', triggered: true, knownAt: evaluatedAt, description: '停牌或原证券风险排除条件已触发'});
+        const input = RepairRuntime.repairInputFromCachedBars({stock: s, rows,
+          readMeta: typeof _klineReadMeta !== 'undefined' ? _klineReadMeta.get(s.code) : null,
+          now: evaluatedAt, previousSignal: priorRepairByCode.get(s.code) || null, riskFacts});
+        const repairSignal = RepairPatterns.evaluateRepairPattern(input);
+        repairEvaluations.set(s.code, repairSignal);
+        // Store the changed evidence even when the original risk gate rejects
+        // the stock. Otherwise a bad day would leave yesterday's thesis active.
+        if (negativeNews || s.suspended || A.isJunkName(s.name) || rows.length < 15) return;
+        if (repairSignal.state === 'weakening' || repairSignal.state === 'insufficient_evidence' ||
+            repairSignal.lifecycle !== 'active' || repairSignal.independentRisks.length || repairSignal.riskBucket !== 'ordinary-trend') return;
         const tail = rows.slice(-30);
         // 实取四级资金流（东财主源/同花顺兜底，取不到 data=null 不拿 0 冒充）
         const flowRec = await klineFlowOf(s.code);
@@ -13860,7 +13946,7 @@ async function washTrendScan(opts = {}) {
         // 双判定（kk 轮+kl 轮增强）：先洗盘（washVsDistribute 或用户「上升中继洗盘」relayWashOf 模型任一成立），
         // 不中再吸筹（低位量缩+资金进场）；资金硬闸（大单未撤）在更外层，所有信号共用。
         const w = washVsDistribute(tail, flowRec, day);   // kj：归属日传给 freshness 校验（周末数据=最后交易日，不判陈旧）
-        const rw = relayWashOf(tail, day, { mktAvgPct, turnover: +s.turnover || 0, sectorHot: !!(_heat && _heat.hot), sectorZtN: _heat ? _heat.ztN : 0, capYi: s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : null });   // km/ko/ks：换手+相对强度+板块+市值env
+        const rw = relayWashOf(rows.slice(-120), day, { mktAvgPct, turnover: +s.turnover || 0, sectorHot: !!(_heat && _heat.hot), sectorZtN: _heat ? _heat.ztN : 0, capYi: s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : null });
         let signal = '', wScore = 0, wReasons = null, wStruct = null, wBreak = null;
         if (w.verdict === 'wash' || rw.verdict === 'relay-wash' || rw.verdict === 'probable') {   // kt：probable 也准入治池小
           signal = '洗盘';
@@ -13885,11 +13971,12 @@ async function washTrendScan(opts = {}) {
         const _ak = aKillOf(tail);
         if (_ak) (wReasons = wReasons || []).push(`⚠️ 近10日 A杀形态：急涨 +${_ak.rise}% 后回撤 ${_ak.dd}%——上方套牢盘重，反弹空间受制`);
         // lr：筹码结构备注（用户点题「结合筹码峰」）——K线是 30 根截段，筹码峰用全量 rows
-        const _chipAll = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(rows) : null;
+        const _chipAll = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(rows, {price: s.price, priceBasis: 'unadjusted', historicalPriceBasis: typeof _klineReadMeta === 'undefined' ? null :
+            (_klineReadMeta.get(s.code)?.snapshot?.priceBasis || _klineReadMeta.get(s.code)?.snapshot?.adjust || null)}) : null;
         if (_chipAll) (wReasons = wReasons || []).push('🧱 筹码：' + _chipAll.chipText);
         // ls：十日量能硬维度（用户：结合至少十日成交量判断能不能干）——bad 降 2 分
         const _volAll = (typeof A.volTenOf === 'function') ? A.volTenOf(rows) : null;
-        if (_volAll) { (wReasons = wReasons || []).push('📊 十日量能：' + _volAll.text); if (_volAll.verdict === 'bad') wScore = Math.max(0, wScore - 2); }
+        if (_volAll) { (wReasons = wReasons || []).push('📊 十日量能：' + _volAll.text); if (_volAll.usable && _volAll.verdict === 'bad') wScore = Math.max(0, wScore - 2); }
         return {
           ...reviewSnapshotFields(s),
           code: s.code, name: s.name, price: +s.price || 0, pct: +s.pct || 0,
@@ -13897,13 +13984,29 @@ async function washTrendScan(opts = {}) {
           mainPct: fl.mainPct != null ? fl.mainPct : null, mainInflow: fundsNumber(fl.today), flowSrc: fl.source || '',
           relayScore: rw.score || 0, breakout: wBreak || null, aKill: _ak,
           ...(wStruct || {}),
-          reasons: wReasons || [],
+          reasons: wReasons || [], repairSignal,
         };
       } catch (e) { console.error('[wash-trend] ' + s.code, e && e.message); return null; }
     };
     const _worker = async () => { while (_next < deepList.length) { const i = _next++; _results[i] = await judgeOne(deepList[i]); } };
     await Promise.all(Array.from({ length: WASH_TREND_CONC }, _worker));
+    const eligibleCodes = [...new Set(candidates.concat(accCands).map(s => s.code))].sort();
+    const assessedCodes = [...repairEvaluations.keys()].sort();
+    const captured = repairRuntime.capture({signals: [...repairEvaluations.values()].sort((a, b) => a.code.localeCompare(b.code)),
+      scan: {board, scannedCodes: deepList.map(s => s.code).sort(), assessedCodes, eligibleCodes,
+        deferredCodes: eligibleCodes.filter(code => !repairEvaluations.has(code)),
+        trackingDeferredCodes: repairBefore.signals.filter(signal => signal.lifecycle === 'active' &&
+          !repairEvaluations.has(signal.code)).map(signal => signal.code).sort(),
+        ruleVersion: RepairPatterns.VERSION, candidateCount: candidates.length, maximumDeepScan: 128}, asOf: Date.now()});
+    const storedRepair = new Map(captured.signals.map(signal => [signal.code, signal]));
     for (const r of _results) if (r) items.push(r);
+    // A derived result is exposed only after the original journal committed.
+    // Replicas may display the matching archived signal, never a new write.
+    for (let i = items.length - 1; i >= 0; i--) {
+      const saved = storedRepair.get(items[i].code);
+      if (!saved || saved.signalId !== items[i].repairSignal.signalId || saved.lifecycle !== 'active') items.splice(i, 1);
+      else items[i].repairSignal = saved;
+    }
     items.sort((a, b) => (b.score - a.score) || (b.mainInflow - a.mainInflow));
     const top = items.slice(0, max);
     const nWash = items.filter(x => x.signal === '洗盘').length;
@@ -13912,22 +14015,27 @@ async function washTrendScan(opts = {}) {
     const boardTag = board === 'main' ? '【主板】' : board === 'gem' ? '【创业板】' : '';
     const data = {
       asOf: now, count: top.length, total: candidates.length, scanned: judged, keptFlow, nWash, nAcc, nBreak, nCold, nHeatTight, items: top, day, frozen: afterClose, board,
-      note: `${boardTag}预筛 ${candidates.length} 只（回调+活跃+厚度；另并低位横盘吸筹候选）${panicDay ? '【情绪极端·板块闸放开】' : ''}，板块闸拦冷门 ${nCold} 只（预闸资金前50）${nHeatTight ? `、洗盘再收紧 ${nHeatTight} 只（须前25/有涨停）` : ''}${nBroker ? `、证券类排除 ${nBroker} 只` : ''}，实取资金流深判 ${judged} 只、大单未撤 ${keptFlow} 只，命中 洗盘 ${nWash} · 吸筹 ${nAcc}${nBreak ? ` · ⏫洗盘结束信号 ${nBreak}` : ''}，展示 TOP ${top.length}；判定同口径 washVsDistribute / relayWashOf（上升中继模型） / accumulateOf。`
+      repairSignals: captured.signals, repairChanges: captured.changes, repairSampleCount: repairEvaluations.size,
+      repairStrategyVersion: RepairPatterns.VERSION, repairPersisted: captured.persisted === true,
+      note: `${boardTag}预筛 ${candidates.length} 只（回调+活跃+厚度；另并低位横盘吸筹候选）${panicDay ? '【情绪极端·板块闸放开】' : ''}，板块闸拦冷门 ${nCold} 只（预闸资金前50）${nHeatTight ? `、洗盘再收紧 ${nHeatTight} 只（须前25/有涨停）` : ''}${nBroker ? `、证券类排除 ${nBroker} 只` : ''}，实取资金流深判 ${judged} 只、大单未撤 ${keptFlow} 只，命中 洗盘 ${nWash} · 吸筹 ${nAcc}${nBreak ? ` · ⏫预设修复信号 ${nBreak}` : ''}，展示 TOP ${top.length}；判定同口径 washVsDistribute / relayWashOf（上升中继模型） / accumulateOf。`
     };
     S.washTrend = data;
+    if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
+      S.nextplan.plan.repairResearch, captured.signals, {now: Date.now()});
     cache.ts = now; cache.data = data;   // busy 释放走外层 finally（锁配对守门只认 finally）
     if (data.frozen) _washTrendPersist();   // kj：收盘后冷启动补算的冻结结果直接落盘
 
     // 新命中私密推送（当日按代码去重、单次限量、仅主实例+数据窗口内；观察池提示非买入建议）
     // ⛔ 只在「全部」口径推送（ki 轮）：板块切换扫描不重复外发，与竞价共振 Top3 只在默认口径同纪律
-    const ds = todayStr();
-    if (_washTrendPushDay !== ds) { _washTrendPushDay = ds; _washTrendPushed.clear(); }
     if (board === 'all' && !isReplica() && isDataWindow()) {
-      let pushed = 0;
+      let pushed = previouslyPushed + publishRepairChanges(captured.changes, WASH_TREND_MAX_PUSH - previouslyPushed);
       for (const x of top) {
         if (pushed >= WASH_TREND_MAX_PUSH) break;
         if (!reviewRecommendation(x).canRecommend) continue;
-        const key = ds + ':' + x.code;
+        // Candidate/confirmation changes use the structured producer above;
+        // retain the original absorption observation path without duplicating it.
+        if (x.signal === '洗盘' && ['repair_candidate', 'repair_confirmed'].includes(x.repairSignal?.state)) continue;
+        const key = ds + ':' + x.code + ':' + (x.repairSignal?.state || 'legacy');
         if (_washTrendPushed.has(key)) continue;
         _washTrendPushed.add(key);
         pushed++;
@@ -14500,7 +14608,7 @@ function buildMobileDigest(includePrivate = false) {
             return {
               name: i.name, code: i.code,
               chip: z.chipPeak ? (z.chipPeak.dense ? '单峰' + z.chipPeak.peakRatio + '%' : '分散' + z.chipPeak.peakRatio + '%') : '',
-              vol: z.volTen ? ({ healthy: '量健康', warn: '量warn', bad: '量bad' }[z.volTen.verdict] || '') : '',
+              vol: z.volTen ? ({ healthy: '量能条件正常', warn: '量能待核查', bad: '量能风险', unknown: '量能证据不足' }[z.volTen.verdict] || '') : '',
               pattern: (z.candlePattern && z.candlePattern.names && z.candlePattern.names.length) ? z.candlePattern.names.slice(0, 2).join('/') : ''
             };
           }),
@@ -17991,15 +18099,19 @@ async function preBreakoutInner() {
         // ---- 硬维度：筹码峰 + 十日量能（用户铁律：选股全部页面强制过这两维，缺则不下结论）----
         let chipScore = 0, chipVolTxt = '';
         try {
-          const chip = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(rows) : null;
+          const chip = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(rows, {price: s.price, priceBasis: 'unadjusted', historicalPriceBasis: typeof _klineReadMeta === 'undefined' ? null :
+            (_klineReadMeta.get(s.code)?.snapshot?.priceBasis || _klineReadMeta.get(s.code)?.snapshot?.adjust || null)}) : null;
           const vol = (typeof A.volTenOf === 'function') ? A.volTenOf(rows) : null;
           if (chip) {
-            if (chip.dense && s.price >= chip.mainPeak * 1.02) { chipScore += 3; chipVolTxt += '筹码站上密集峰 '; }
-            else if (chip.aboveGapPct != null && chip.aboveGapPct <= 5) { chipScore -= 4; chipVolTxt += '上方抛压轻 '; }
+            if (!chip.usable) chipVolTxt += chip.chipText + ' ';
+            else if (chip.aboveGapPct != null && chip.aboveGapPct <= 5) { chipScore -= 4; chipVolTxt += '现价上方近距离存在历史成交密集区，压力需核查 '; }
+            else if (chip.dense && s.price >= chip.mainPeak * 1.02) { chipScore += 3; chipVolTxt += '价格站上历史成交密集峰（近似） '; }
           }
           if (vol) {
-            if (vol.verdict === 'good') { chipScore += 2; chipVolTxt += '十日量能健康'; }
-            else if (vol.verdict === 'bad') { chipScore -= 4; chipVolTxt += '十日量能不良'; }
+            if (vol.usable && vol.verdict === 'healthy') { chipScore += 2; chipVolTxt += '完整20日窗口下的量能条件正常'; }
+            else if (vol.usable && vol.verdict === 'bad') { chipScore -= 4; chipVolTxt += '量能风险：' + vol.text; }
+            else if (!vol.usable) chipVolTxt += '量能证据不足：' + vol.text;
+            else if (vol.verdict === 'warn') { chipScore -= 2; chipVolTxt += '量能待核查：' + vol.text; }
           }
         } catch {}
         prob += chipScore;
