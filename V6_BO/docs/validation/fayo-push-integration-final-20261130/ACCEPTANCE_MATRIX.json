@@ -26,7 +26,8 @@
       "currentUpdate": "H01 原闭包合法续审及版本绑定已补齐；完整生产适配、最终审核和本项其余业务不得因此标记完成。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "H01尚未解除；buildRuleInput、resolveEvidence、timingPolicies及完整历史待真实接入。"
+        "inheritedDetail": "H01尚未解除；buildRuleInput、resolveEvidence、timingPolicies及完整历史待真实接入。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -69,7 +70,8 @@
       "currentUpdate": "H01 原闭包合法续审及版本绑定已补齐；完整生产适配、最终审核和本项其余业务不得因此标记完成。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "H03工程接线已验；H01和可信审批未完成，不能宣称真实P0已联通。"
+        "inheritedDetail": "H03工程接线已验；H01和可信审批未完成，不能宣称真实P0已联通。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -110,7 +112,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "机会事实、原策略批准和规则目录须绑定同一事件/版本；H01仍阻断。"
+        "inheritedDetail": "机会事实、原策略批准和规则目录须绑定同一事件/版本；H01仍阻断。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -150,7 +153,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "重大事件可信记录、时效政策与准入判断待接。"
+        "inheritedDetail": "重大事件可信记录、时效政策与准入判断待接。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -190,7 +194,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "板块重要变化的可信证据和正式规则准入待接。"
+        "inheritedDetail": "板块重要变化的可信证据和正式规则准入待接。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -232,7 +237,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "真实账户归属、风险审批及H01预留续接合同待接。"
+        "inheritedDetail": "真实账户归属、风险审批及H01预留续接合同待接。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -276,7 +282,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "更正/恢复阶段与原消息事实、版本及完整历史待统一。"
+        "inheritedDetail": "更正/恢复阶段与原消息事实、版本及完整历史待统一。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -321,7 +328,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "真实内容证据与A/B/C准入需由第一份规则统一判定。"
+        "inheritedDetail": "真实内容证据与A/B/C准入需由第一份规则统一判定。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -366,7 +374,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "正式resolveEvidence不得用隔离证据、前端标签或缺失审核代替。"
+        "inheritedDetail": "正式resolveEvidence不得用隔离证据、前端标签或缺失审核代替。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -414,7 +423,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "批准的timingPolicies与原事实时点待接；不能重写接收时间续期。"
+        "inheritedDetail": "批准的timingPolicies与原事实时点待接；不能重写接收时间续期。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -459,7 +469,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "可信来源/审核记录及跨日完整历史尚未接通。"
+        "inheritedDetail": "可信来源/审核记录及跨日完整历史尚未接通。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -506,7 +517,8 @@
       "currentUpdate": "H01 原闭包合法续审及版本绑定已补齐；完整生产适配、最终审核和本项其余业务不得因此标记完成。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "固定规则仍把自身合法queued预留判重复；未过滤自身历史、伪造拒绝或提升事件版本绕过。"
+        "inheritedDetail": "固定规则仍把自身合法queued预留判重复；未过滤自身历史、伪造拒绝或提升事件版本绕过。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -548,7 +560,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "合并后的同一事件、正文、来源和风险审核待真实规则联调。"
+        "inheritedDetail": "合并后的同一事件、正文、来源和风险审核待真实规则联调。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -596,7 +609,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "P0豁免需真实规则批准；H01及可信事实未解除，普通P1—P3原约束保持。"
+        "inheritedDetail": "P0豁免需真实规则批准；H01及可信事实未解除，普通P1—P3原约束保持。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -638,7 +652,8 @@
       "currentUpdate": "H01 原闭包合法续审及版本绑定已补齐；完整生产适配、最终审核和本项其余业务不得因此标记完成。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "原schedule、dueAt/expiresAt和当前用户偏好需与真实规则绑定；H01仍待。"
+        "inheritedDetail": "原schedule、dueAt/expiresAt和当前用户偏好需与真实规则绑定；H01仍待。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -681,7 +696,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "全部盘中生产者的可信证据、规则判断与活动预留续接待接。"
+        "inheritedDetail": "全部盘中生产者的可信证据、规则判断与活动预留续接待接。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -723,7 +739,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "非交易日原事实/时效和正式规则准入待接；休市旧价不能改为执行信号。"
+        "inheritedDetail": "非交易日原事实/时效和正式规则准入待接；休市旧价不能改为执行信号。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -771,7 +788,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "偏好仅约束已审核消息，不能代替可信事实/独立风险或H01。"
+        "inheritedDetail": "偏好仅约束已审核消息，不能代替可信事实/独立风险或H01。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -818,7 +836,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "真实规则的隐私级别与已核验通道归属待接；工程不能放宽裁决。"
+        "inheritedDetail": "真实规则的隐私级别与已核验通道归属待接；工程不能放宽裁决。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -859,7 +878,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "密钥保存本身不由A/B/C规则授权；真实消息仍须通过统一规则。"
+        "inheritedDetail": "密钥保存本身不由A/B/C规则授权；真实消息仍须通过统一规则。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -899,7 +919,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "投资消息需先解除H01并接真实审批；自检仍受原请求授权。"
+        "inheritedDetail": "投资消息需先解除H01并接真实审批；自检仍受原请求授权。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -939,7 +960,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "工程不伪造receiver-confirmed；若有正式设备证据须依真实契约接入。"
+        "inheritedDetail": "工程不伪造receiver-confirmed；若有正式设备证据须依真实契约接入。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -979,7 +1001,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "验证码沿原独立安全流程，不借投资P0或A/B/C规则权限。"
+        "inheritedDetail": "验证码沿原独立安全流程，不借投资P0或A/B/C规则权限。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -1019,7 +1042,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "密码身份流程沿原安全授权，不因投资订阅或P0扩大权限。"
+        "inheritedDetail": "密码身份流程沿原安全授权，不因投资订阅或P0扩大权限。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -1063,7 +1087,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "设备身份流程沿原授权；投资消息仍按当前身份和规则复核。"
+        "inheritedDetail": "设备身份流程沿原授权；投资消息仍按当前身份和规则复核。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -1117,7 +1142,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "设置同步不等于规则事实接通；保存后的偏好须由同一原发送流程消费。"
+        "inheritedDetail": "设置同步不等于规则事实接通；保存后的偏好须由同一原发送流程消费。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -1160,7 +1186,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "未知历史仍交规则拒绝重复；H01不能使未知或重启遗留恢复发送。"
+        "inheritedDetail": "未知历史仍交规则拒绝重复；H01不能使未知或重启遗留恢复发送。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -1210,7 +1237,8 @@
       "currentUpdate": "H01 原闭包合法续审及版本绑定已补齐；完整生产适配、最终审核和本项其余业务不得因此标记完成。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "仅完整证明的明确失败链可投影rejected；实际批准重试还需H01及真实规则。"
+        "inheritedDetail": "仅完整证明的明确失败链可投影rejected；实际批准重试还需H01及真实规则。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -1255,7 +1283,8 @@
       "currentUpdate": "H01 原闭包合法续审及版本绑定已补齐；完整生产适配、最终审核和本项其余业务不得因此标记完成。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "重启不恢复旧进程发送许可；跨日完整历史和可信生产接线仍待。"
+        "inheritedDetail": "重启不恢复旧进程发送许可；跨日完整历史和可信生产接线仍待。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -1297,7 +1326,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "规则完整历史与活动预留不得因容器恢复归零或复活；真实接线仍待。"
+        "inheritedDetail": "规则完整历史与活动预留不得因容器恢复归零或复活；真实接线仍待。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -1341,7 +1371,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "升级后的规则版本固定、旧预留处理及真实事实接线待总管集成。"
+        "inheritedDetail": "升级后的规则版本固定、旧预留处理及真实事实接线待总管集成。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -1381,7 +1412,8 @@
       "currentUpdate": "H01 原闭包合法续审及版本绑定已补齐；完整生产适配、最终审核和本项其余业务不得因此标记完成。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "规则或P0批准不授予主实例身份；原实例授权及H01仍需正式集成。"
+        "inheritedDetail": "规则或P0批准不授予主实例身份；原实例授权及H01仍需正式集成。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -1422,7 +1454,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "历史消息身份、完整归属/时点与真实结果关联待核实。"
+        "inheritedDetail": "历史消息身份、完整归属/时点与真实结果关联待核实。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -1475,7 +1508,8 @@
       "currentUpdate": "保留原实现及证据；本轮统一版本和现场逐项另验。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "真实规则隐私等级、用户/账户和通道归属需可信输入，缺失不得放行。"
+        "inheritedDetail": "真实规则隐私等级、用户/账户和通道归属需可信输入，缺失不得放行。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -1532,7 +1566,8 @@
       "currentUpdate": "H01 原闭包合法续审及版本绑定已补齐；完整生产适配、最终审核和本项其余业务不得因此标记完成。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "UI预览/诊断存在不等于H01、可信事实或全部生产者已接通。"
+        "inheritedDetail": "UI预览/诊断存在不等于H01、可信事实或全部生产者已接通。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",
@@ -1587,7 +1622,8 @@
       "currentUpdate": "H01 原闭包合法续审及版本绑定已补齐；完整生产适配、最终审核和本项其余业务不得因此标记完成。",
       "rulesIntegration": {
         "status": "partial",
-        "detail": "规则真实业务接线仍在相关条目待验；本项判断源码测试门禁，保留H01反例不等于先要求其业务闭环完成。"
+        "inheritedDetail": "规则真实业务接线仍在相关条目待验；本项判断源码测试门禁，保留H01反例不等于先要求其业务闭环完成。",
+        "detail": "本轮 H01 续审与版本绑定已补齐；生产事实、最终审核、用途批准时效及本项其余原依赖继续待办。"
       },
       "mergedVersionValidation": {
         "status": "pending",

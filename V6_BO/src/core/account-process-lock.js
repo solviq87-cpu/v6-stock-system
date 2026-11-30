@@ -9,7 +9,8 @@ function acquireAccountGuard(file,message='账户正在处理其他请求'){
   if(!fs.fstatSync(fd).isFile())throw Error('账户锁路径无效');
   const result=spawnSync('flock',['-n','3'],{stdio:['ignore','ignore','ignore',fd],timeout:5000});
   if(result.error)throw Error('账户锁需要可用的系统util-linux flock工具');
-  if(result.status!==0)throw Error(message);
+  if(result.status===1)throw Object.assign(Error(message),{code:'ACCOUNT_BUSY'});
+  if(result.status!==0)throw Object.assign(Error('账户锁无法确认，请核验系统锁工具'),{code:'ACCOUNT_LOCK_FAILED'});
   return fd;
  }catch(error){fs.closeSync(fd);throw error;}
 }

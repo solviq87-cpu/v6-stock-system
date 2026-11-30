@@ -1,0 +1,50 @@
+{
+  "at": "2026-11-30T17:33:49.663965+00:00",
+  "integratedBaseline": "5b75991c009ebbe746af5998d3dcde1ca169e3fe",
+  "firstFullRegression": {
+    "tests": 11127,
+    "passed": 11121,
+    "failed": 2,
+    "skipped": 4,
+    "complete": false,
+    "failures": [
+      "confirmed-participation-ledger: loser can receive a held process lock before winner advances revision",
+      "resume-context: merging parallel handoffs duplicated CURRENT_CHECKPOINT markers"
+    ],
+    "conditionalSkips": [
+      "PowerShell executable unavailable",
+      "optional five-model comparison dependencies",
+      "LightGBM not installed",
+      "XGBoost not installed"
+    ]
+  },
+  "repairs": [
+    "Original kernel guard now emits typed ACCOUNT_BUSY only for flock contention and ACCOUNT_LOCK_FAILED for other exit results",
+    "Original manual-loop maps genuine guard contention to LOOP_CONFLICT and HTTP409, without waiting, relaxing lock or acknowledging a save",
+    "Deterministic held-lock and ENOSPC tests preserve original revision and permit unchanged explicit retry after recovery",
+    "Real HTTP409, unchanged draft retry and idempotent duplicate verify one fill only",
+    "One bounded current checkpoint replaces active marker duplication; all historical text retained with historical marker names"
+  ],
+  "checks": [
+    {
+      "scope": "lock/conflict, original multi-process and manual/participation HTTP, account lock races and paper durability",
+      "tests": 51,
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "deterministic lock/ENOSPC retry plus original resume-context",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "standardsLowered": false,
+  "oldFailuresRetained": true,
+  "finalFullRegression": "pending new exact source",
+  "browser": "original integrated source checks still running; final exact candidate CI separately required",
+  "deployed": false,
+  "sent": false
+}

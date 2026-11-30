@@ -1,3 +1,5 @@
+本轮并发整改：原进程锁竞争改为明确冲突码，由原手动账本接口返回409；磁盘错误仍保留真实失败，不写入或自动重试。首轮集成11127项含2失败/4条件跳过，两个实际问题已修复，待新精确提交重新完整验收；并非上线证明。唯一当前检查点标记已修复，历史交接内容全部保留。[失败及修复证据](V6_BO/docs/validation/fayo-push-integration-final-20261130/REGRESSION_REPAIRS.json)。
+
 ## 当前本地集成检查点 · 推送与并行专项
 
 基线 #641/52f5c15e；精确接收 #642/a2cbd607、#643/b548feec、#644/f78a00fb，已在隔离分支依次合并。共享认证/持仓冲突保留双方保护及历史证据；组合检查146、154、233及最新H01关联278分别通过，不累计。本轮原全量、双端与启动门禁待统一冻结验证；尚未合 dev、未部署、未外发。原36项和最终审核/生产证据/真实期限/成熟效果等余项不因合并解除。[接收与合并证据](V6_BO/docs/validation/fayo-push-integration-final-20261130/INTEGRATION.json) · [当前36项](V6_BO/docs/validation/fayo-push-integration-final-20261130/ACCEPTANCE_MATRIX.json)。下方记录按原版本保留。

@@ -10,6 +10,30 @@ const { createFixture } = require('./helpers/v6-studio-fixture'),
   { fixture } = require('./helpers/research-workspace-fixtures');
 const endpoint = '/api/research/manual-loop';
 
+test('real HTTP reports a held writer as 409 and permits the unchanged draft after release',
+  {timeout:45000},async t=>{
+    const f=await createFixture({count:1});t.after(()=>f.close());
+    const source=W.saveObservation(fixture(),{workspaceRoot:path.join(f.tmp,'data','research-workspace')},
+      {requestId:'synthetic_lock_http_source'});
+    const frozen=await f.request(endpoint,'POST',{action:'freeze',requestId:'synthetic_lock_http_freeze',
+      expectedRevision:0,runId:source.runId,shares:100,limitPrice:'10'});
+    assert.equal(frozen.status,200,JSON.stringify(frozen.body));
+    const read=async()=>(await f.request(endpoint)).body.result;
+    const before=await read(),draft={action:'fill',requestId:'synthetic_lock_http_fill',expectedRevision:before.revision,
+      planId:frozen.body.result.recordId,fill:{reference:'synthetic_lock_http_reference',side:'buy',quantity:100,
+        price:'10',fee:'5',executedAt:'2026-11-12T10:00:00+08:00'}};
+    const guard=require('../src/core/account-process-lock').acquireAccountGuard(path.join(f.tmp,'data','manual-decision-loop','workspace'));
+    try{
+      const blocked=await f.request(endpoint,'POST',draft);
+      assert.equal(blocked.status,409,JSON.stringify(blocked.body));assert.equal(blocked.body.ok,false);
+    }finally{fs.closeSync(guard);}
+    assert.deepEqual(await read(),before);
+    const saved=await f.request(endpoint,'POST',draft);assert.equal(saved.status,200,JSON.stringify(saved.body));
+    const after=await read();assert.equal(after.revision,before.revision+1);assert.equal(after.activePositions[0].quantity,100);
+    const repeated=await f.request(endpoint,'POST',draft);assert.equal(repeated.status,200);
+    assert.equal(repeated.body.result.reused,true);assert.deepEqual(await read(),after);
+  });
+
 // Exercise the production renderer against a real HTTP journal response. This
 // lightweight DOM does not claim to replace the independent Chromium gate.
 class Element {
