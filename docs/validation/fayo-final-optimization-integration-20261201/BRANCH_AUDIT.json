@@ -69811,5 +69811,8 @@
       "decisionReason": "精确head为原dev祖先，跳过重复合并",
       "businessCompleteCertified": false
     }
-  ]
+  ],
+  "comparisonCommit": "efc787edc879d98c98ad646d267eb1b3bf7975b4",
+  "comparisonTree": "5ee4cee40f7a05e8c132142ec2aa6548afecba3a",
+  "comparisonMeaning": "Branch disposition evidence was captured before final audit/docs and compatible daily increment; exact final source and functional validation have separate immutable commit receipts."
 }
