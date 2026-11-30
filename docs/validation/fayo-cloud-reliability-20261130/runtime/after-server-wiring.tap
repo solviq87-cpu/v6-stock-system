@@ -1,0 +1,292 @@
+TAP version 13
+# Subtest: cloud background archive read cannot resurrect its original role after demotion and promotion
+ok 1 - cloud background archive read cannot resurrect its original role after demotion and promotion
+  ---
+  duration_ms: 9.507782
+  type: 'test'
+  ...
+# Subtest: cloud background delayed collector receipt keeps superseded status across a role ABA
+ok 2 - cloud background delayed collector receipt keeps superseded status across a role ABA
+  ---
+  duration_ms: 2.018102
+  type: 'test'
+  ...
+# Subtest: cloud background supplies a live original-attempt permission to the actual collector boundary
+ok 3 - cloud background supplies a live original-attempt permission to the actual collector boundary
+  ---
+  duration_ms: 1.286648
+  type: 'test'
+  ...
+# Subtest: cloud background original-attempt permission expires on session, enablement and wall-clock changes
+ok 4 - cloud background original-attempt permission expires on session, enablement and wall-clock changes
+  ---
+  duration_ms: 2.012381
+  type: 'test'
+  ...
+# Subtest: cloud background refuses unknown authority without allocating retries or work
+ok 5 - cloud background refuses unknown authority without allocating retries or work
+  ---
+  duration_ms: 0.50496
+  type: 'test'
+  ...
+# Subtest: cloud background same-role repeated ticks preserve one attempt and useful result
+ok 6 - cloud background same-role repeated ticks preserve one attempt and useful result
+  ---
+  duration_ms: 1.708714
+  type: 'test'
+  ...
+# Subtest: cloud actual server wiring rejects pre-demotion archive work after promotion
+ok 7 - cloud actual server wiring rejects pre-demotion archive work after promotion
+  ---
+  duration_ms: 22.806596
+  type: 'test'
+  ...
+# Subtest: cloud actual server wiring passes the original attempt to the workspace commit guard
+ok 8 - cloud actual server wiring passes the original attempt to the workspace commit guard
+  ---
+  duration_ms: 9.945434
+  type: 'test'
+  ...
+# Subtest: cloud actual server wiring does not invalidate current financial evidence on a revoked old receipt
+ok 9 - cloud actual server wiring does not invalidate current financial evidence on a revoked old receipt
+  ---
+  duration_ms: 9.989397
+  type: 'test'
+  ...
+# Subtest: cloud stock worker unexpected diagnostic writer exception preserves its original failure and permits the next job
+ok 10 - cloud stock worker unexpected diagnostic writer exception preserves its original failure and permits the next job
+  ---
+  duration_ms: 228.264534
+  type: 'test'
+  ...
+# Subtest: cloud stock worker waits for actual worker stop before releasing the active group after diagnostic exception
+ok 11 - cloud stock worker waits for actual worker stop before releasing the active group after diagnostic exception
+  ---
+  duration_ms: 205.011979
+  type: 'test'
+  ...
+# Subtest: cloud stock worker retains a successfully persisted diagnostic id on its original failure
+ok 12 - cloud stock worker retains a successfully persisted diagnostic id on its original failure
+  ---
+  duration_ms: 196.79911
+  type: 'test'
+  ...
+# Subtest: cloud real Worker reports unavailable diagnostic storage and continues with a fresh read-only job
+ok 13 - cloud real Worker reports unavailable diagnostic storage and continues with a fresh read-only job
+  ---
+  duration_ms: 207.299964
+  type: 'test'
+  ...
+# Subtest: only the primary collects, one research task per minute and no history before close
+ok 14 - only the primary collects, one research task per minute and no history before close
+  ---
+  duration_ms: 21.732419
+  type: 'test'
+  ...
+# Subtest: failed evidence stays missing and retries are bounded; a busy collector never overlaps
+ok 15 - failed evidence stays missing and retries are bounded; a busy collector never overlaps
+  ---
+  duration_ms: 6.073506
+  type: 'test'
+  ...
+# Subtest: holidays and lunch never start collection and next day has its own close evidence
+ok 16 - holidays and lunch never start collection and next day has its own close evidence
+  ---
+  duration_ms: 0.986186
+  type: 'test'
+  ...
+# Subtest: a prior frozen signal keeps its outcome collection after it leaves every current pool
+ok 17 - a prior frozen signal keeps its outcome collection after it leaves every current pool
+  ---
+  duration_ms: 0.947166
+  type: 'test'
+  ...
+# Subtest: pending history is paged and retains unresolved codes without confusing per-code retries
+ok 18 - pending history is paged and retains unresolved codes without confusing per-code retries
+  ---
+  duration_ms: 1.896862
+  type: 'test'
+  ...
+# Subtest: an archive lookup cannot overlap and a role change during the lookup cannot dispatch collectors
+ok 19 - an archive lookup cannot overlap and a role change during the lookup cannot dispatch collectors
+  ---
+  duration_ms: 0.48156
+  type: 'test'
+  ...
+# Subtest: a partial financial capture remains incomplete and retries instead of entering the six-hour success cache
+ok 20 - a partial financial capture remains incomplete and retries instead of entering the six-hour success cache
+  ---
+  duration_ms: 2.158252
+  type: 'test'
+  ...
+# Subtest: a new trading day clears retries but continues the bounded archive scan cursor
+ok 21 - a new trading day clears retries but continues the bounded archive scan cursor
+  ---
+  duration_ms: 0.545511
+  type: 'test'
+  ...
+# Subtest: actual background collection and incomplete receipts use one bounded parent trace without extra dispatch
+ok 22 - actual background collection and incomplete receipts use one bounded parent trace without extra dispatch
+  ---
+  duration_ms: 1.349965
+  type: 'test'
+  ...
+# Subtest: late history lookup cannot dispatch or advance its cursor across the trading-day boundary
+ok 23 - late history lookup cannot dispatch or advance its cursor across the trading-day boundary
+  ---
+  duration_ms: 6.96747
+  type: 'test'
+  ...
+# Subtest: disabled collector while awaiting archive does not consume its real attempt budget
+ok 24 - disabled collector while awaiting archive does not consume its real attempt budget
+  ---
+  duration_ms: 1.231149
+  type: 'test'
+  ...
+# Subtest: F25 delayed collector receipt cannot report current success across day, role, permission, phase or clock change
+ok 25 - F25 delayed collector receipt cannot report current success across day, role, permission, phase or clock change
+  ---
+  duration_ms: 2.154157
+  type: 'test'
+  ...
+# Subtest: F25 superseded history does not enter success cache and next trading day remains independent
+ok 26 - F25 superseded history does not enter success cache and next trading day remains independent
+  ---
+  duration_ms: 1.090188
+  type: 'test'
+  ...
+# Subtest: F25 a rejected late callback is historical, not a current failure or success
+ok 27 - F25 a rejected late callback is historical, not a current failure or success
+  ---
+  duration_ms: 1.087903
+  type: 'test'
+  ...
+# Subtest: long-running task keeps exclusive ownership after fifteen minutes and warns once
+ok 28 - long-running task keeps exclusive ownership after fifteen minutes and warns once
+  ---
+  duration_ms: 4.249574
+  type: 'test'
+  ...
+# Subtest: old completion cannot release ownership of another still-running job
+ok 29 - old completion cannot release ownership of another still-running job
+  ---
+  duration_ms: 1.719621
+  type: 'test'
+  ...
+# Subtest: manual and scheduled wrappers share the name lock; unrelated tasks proceed
+ok 30 - manual and scheduled wrappers share the name lock; unrelated tasks proceed
+  ---
+  duration_ms: 1.571131
+  type: 'test'
+  ...
+# Subtest: rejection is logged, releases the name and permits a later retry
+ok 31 - rejection is logged, releases the name and permits a later retry
+  ---
+  duration_ms: 1.664623
+  type: 'test'
+  ...
+# Subtest: zero and backward wall clocks never release a pending task
+ok 32 - zero and backward wall clocks never release a pending task
+  ---
+  duration_ms: 1.960419
+  type: 'test'
+  ...
+# Subtest: two background declarations cannot consume the independent risk reservation
+ok 33 - two background declarations cannot consume the independent risk reservation
+  ---
+  duration_ms: 4.886388
+  type: 'test'
+  ...
+# Subtest: uncertain termination retains admission until exit and a late stop cannot clear a reused slot
+ok 34 - uncertain termination retains admission until exit and a late stop cannot clear a reused slot
+  ---
+  duration_ms: 11.023303
+  type: 'test'
+  ...
+# Subtest: real nested workers share the same admission and parent termination reclaims orphaned child leases
+ok 35 - real nested workers share the same admission and parent termination reclaims orphaned child leases
+  ---
+  duration_ms: 169.987852
+  type: 'test'
+  ...
+# Subtest: simultaneous child admissions use atomic shared slots, not a budget per worker
+ok 36 - simultaneous child admissions use atomic shared slots, not a budget per worker
+  ---
+  duration_ms: 161.092539
+  type: 'test'
+  ...
+# Subtest: an unbound child cannot manufacture a new independent budget
+ok 37 - an unbound child cannot manufacture a new independent budget
+  ---
+  duration_ms: 49.864064
+  type: 'test'
+  ...
+# Subtest: release provenance shares the original bounded background slots and cannot borrow the risk slot
+ok 38 - release provenance shares the original bounded background slots and cannot borrow the risk slot
+  ---
+  duration_ms: 0.402095
+  type: 'test'
+  ...
+# Subtest: H06 adaptive admission applies pressure threshold and sixty-second recovery cooldown
+ok 39 - H06 adaptive admission applies pressure threshold and sixty-second recovery cooldown
+  ---
+  duration_ms: 0.553363
+  type: 'test'
+  ...
+# Subtest: H06 resource unknown and regressed clock do not clear the limited mode
+ok 40 - H06 resource unknown and regressed clock do not clear the limited mode
+  ---
+  duration_ms: 0.205783
+  type: 'test'
+  ...
+# Subtest: H06 local resource probe uses only actual bounded OS/process readings
+ok 41 - H06 local resource probe uses only actual bounded OS/process readings
+  ---
+  duration_ms: 0.202699
+  type: 'test'
+  ...
+# Subtest: H06 opt-in adaptive budget limits new background work without borrowing risk slot
+ok 42 - H06 opt-in adaptive budget limits new background work without borrowing risk slot
+  ---
+  duration_ms: 88.938796
+  type: 'test'
+  ...
+# Subtest: different existing job wrappers share two background slots and keep risk independently available
+ok 43 - different existing job wrappers share two background slots and keep risk independently available
+  ---
+  duration_ms: 25.500422
+  type: 'test'
+  ...
+# Subtest: constructor failure, worker error, exit and original timeout release every existing wrapper
+ok 44 - constructor failure, worker error, exit and original timeout release every existing wrapper
+  ---
+  duration_ms: 26.404307
+  type: 'test'
+  ...
+# Subtest: a successful result cannot return its slot before the worker has stopped
+ok 45 - a successful result cannot return its slot before the worker has stopped
+  ---
+  duration_ms: 1.064118
+  type: 'test'
+  ...
+# Subtest: workspace keeps its bounded local queue and authorization without reserving waiting workers
+ok 46 - workspace keeps its bounded local queue and authorization without reserving waiting workers
+  ---
+  duration_ms: 2.241613
+  type: 'test'
+  ...
+# Subtest: busy admission preserves original private account bytes and creates no research artifacts
+ok 47 - busy admission preserves original private account bytes and creates no research artifacts
+  ---
+  duration_ms: 32.747956
+  type: 'test'
+  ...
+1..47
+# tests 47
+# suites 0
+# pass 47
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 966.657332

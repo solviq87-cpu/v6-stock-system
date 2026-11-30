@@ -29,11 +29,12 @@ test('day quotas retain dates when possible and drop reporting counts every excl
 });
 async function txRows(time){
  const source=fs.readFileSync(require.resolve('../em.js'),'utf8'),start=source.indexOf('async function fetchBatchSnapshotTx(codes)'),end=source.indexOf('// 新浪全A列表',start);
- const f=Array(60).fill('0');Object.assign(f,{1:'fixture',3:'10',4:'9',6:'100',30:time,32:'1',33:'11',34:'9',37:'100',38:'1',44:'1',45:'1'});
+ const f=Array(60).fill('0');Object.assign(f,{1:'fixture',2:'600519',3:'10',4:'9',6:'100',30:time,32:'1',33:'11',34:'9',37:'100',38:'1',44:'1',45:'1'});
  const now=Date.parse('2026-11-06T02:00:00Z');class Clock extends Date{static now(){return now;}}
  const context={Date:Clock,TextDecoder,txMarket:()=> 'sh',txGet:async()=>Buffer.from('v_sh600519="'+f.join('~')+'";'),require:x=>require(require('node:path').resolve(__dirname,'..',x))};
  const helpers=source.slice(source.indexOf('function batchQuoteAtPublication('),source.indexOf('async function fetchBatchSnapshotEM(codes)'));
- vm.createContext(context);vm.runInContext(helpers+source.slice(start,end),context);return JSON.parse(JSON.stringify(await context.fetchBatchSnapshotTx(['600519'])));
+ const numberStart=source.indexOf('function observedFlowNumber('),numberEnd=source.indexOf('\n}',numberStart)+2;
+ vm.createContext(context);vm.runInContext(source.slice(numberStart,numberEnd)+'\n'+helpers+source.slice(start,end),context);return JSON.parse(JSON.stringify(await context.fetchBatchSnapshotTx(['600519'])));
 }
 test('existing Tencent batch path preserves vendor time separately from reception time',async()=>{
  const [r]=await txRows('20261106095900');assert.equal(r.quoteAt,Date.parse('2026-11-06T01:59:00Z'));assert.equal(r.receivedAt,Date.parse('2026-11-06T02:00:00Z'));assert.equal(r.quoteFreshness,'stale');assert.equal(r.price,10);

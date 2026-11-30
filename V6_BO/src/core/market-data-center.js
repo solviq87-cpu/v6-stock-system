@@ -14,14 +14,9 @@ const digest=x=>crypto.createHash('sha256').update(x).digest('hex');
 const stable=x=>JSON.stringify(x);
 function atomicWrite(file,content,{beforeRename}={}){
  const dest=path.resolve(file),dir=path.dirname(dest);fs.mkdirSync(dir,{recursive:true});
- const tmp=path.join(dir,'.'+path.basename(dest)+'.'+crypto.randomBytes(8).toString('hex')+'.tmp');
- let fd;try{fd=fs.openSync(tmp,'wx',0o600);fs.writeFileSync(fd,content);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;
- // Recheck time-sensitive invariants after staging I/O, while the authoritative
- // destination is still untouched. A rejected synchronous guard uses the same cleanup.
- if(beforeRename!==undefined)beforeRename();
- fs.renameSync(tmp,dest);
- try{const d=fs.openSync(dir,'r');fs.fsyncSync(d);fs.closeSync(d);}catch{}}
- finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(tmp);}catch{}}
+ // The same verified atomic writer serves the original account and data paths.
+ // A failed directory sync/readback must preserve the previous valid snapshot.
+ return require('../server/settings-paths').writePrivateSettings(dest,content,{beforeRename});
 }
 function validateSourceUrl(value){
  const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||u.hash||u.port&&u.port!=='443')throw Error('外部行情接口必须是无凭据的标准 HTTPS 地址');

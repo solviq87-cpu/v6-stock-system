@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: actual auction acquisition consumes the smallest committed universe instead of its prior local snapshot
+not ok 1 - actual auction acquisition consumes the smallest committed universe instead of its prior local snapshot
+  ---
+  duration_ms: 11.758303
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-market-consumer-integration.test.js:11:1'
+  failureType: 'testCodeFailure'
+  error: 'auction must consume the generation committed by its own source call'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/cloud-market-consumer-integration.test.js:34:9)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 151.542245

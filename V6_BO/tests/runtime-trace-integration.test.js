@@ -34,7 +34,7 @@ test('actual tick retains failure, missing quote and busy outcomes without runni
  const stale=tickFixture({rows:[{...quote,quoteAt:now-15001}]});await stale.c.tick();assert.equal(stale.calls().strategies,0);assert.equal(stale.calls().patrol,1);
 });
 test('actual rebuild root records provider failure and leaves original exception intact',async()=>{
- const error=Error('private original error'),h=harness({S:{stocks:[]},setAllStocks(){},em:{fetchAllStocks:async()=>{throw error;}}});h.load('rebuildPool');
+ const error=Error('private original error'),h=harness({S:{stocks:[]},refreshAllStocks:async()=>{throw error;}});h.load('rebuildPool');
  await assert.rejects(h.c.rebuildPool(),e=>e===error);const [provider,root]=h.trace.read().spans;assert.equal(provider.stage,'market.universe');assert.equal(root.stage,'task.pool');assert.equal(provider.parentSpanId,root.spanId);assert.equal(root.status,'failed');assert.equal(h.trace.read().active,0);
 });
 test('actual merged digest links selected origins only, not dropped signals or ambient timer root',()=>{
@@ -60,7 +60,8 @@ test('original editor readiness receives aggregate executed hooks but neither pr
 test('H05 publication projection follows actual rebuildPool cold universe acquisition and not the periodic holding tick',()=>{
  const pool=fn('rebuildPool'),tick=fn('tick');
  assert.match(pool,/trace\.async\('task\.pool'/);
- assert.match(pool,/if \(!S\.stocks\.length\) \{ setAllStocks\(await trace\.async\('market\.universe'/);
+ assert.match(pool,/if \(!S\.stocks\.length\) \{ await trace\.async\('market\.universe'/);
+ assert.match(pool,/await refreshAllStocks\(\)/);
  assert.match(pool,/trace\.sync\('candidate\.publish',span=>\{S\.candidatePool = picked;/);
  assert.match(tick,/trace\.async\('market\.snapshot'/);assert.doesNotMatch(tick,/trace\.sync\('candidate\.publish'/);
 });

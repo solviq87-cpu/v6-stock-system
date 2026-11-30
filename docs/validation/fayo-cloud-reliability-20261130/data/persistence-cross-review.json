@@ -1,0 +1,108 @@
+{
+  "reviewer": "data-consumption-agent",
+  "mode": "independent-readonly-cross-review",
+  "scope": "access initialization guard and research idempotent acknowledgement",
+  "sourceHashes": {
+    "V6_BO/src/server/access-settings.js": "19c46238a890c8c1bf27bc9b59cbee2aaee18d8182824b64d667433ebf317a6c",
+    "V6_BO/src/server/settings-paths.js": "b3fd4db6a229ee5f397d04cfeecbec9b76432e64b6a46a8afc738f9466b39f00",
+    "V6_BO/src/core/research-workspace-store.js": "fa9626668828124f3beff1268cd515b6818b4e5e5936639122c2f3ec22c69cb1",
+    "V6_BO/src/core/research-workspace.js": "566d1b5c715f3c1d9efff360ce5f0a81a678868225d4f96763bc4ecec93d3f69",
+    "V6_BO/src/core/model-forward-evaluation.js": "aa545e1dd98c0a9270773e9f21a7ca8d03e90a4d8025c400d9638d05e852cc75",
+    "V6_BO/src/core/research-problem-intake.js": "3152ce10525d20bf1929833e92c186c3bbf692557a7086ff6960e24c8315895f"
+  },
+  "results": {
+    "persistence-cross-review.tap": {
+      "tests": 26,
+      "pass": 26,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "persistence-consumer-cross-review.tap": {
+      "tests": 68,
+      "pass": 68,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    }
+  },
+  "blockingFindings": [],
+  "verifiedInCode": [
+    "known authority absence never imports legacy when marker exists",
+    "dangling/nonregular markers and symlink authority reject",
+    "fresh migration claims marker exclusively before publishing authority",
+    "read-only replica uses existing marker without write",
+    "stored review replay passes original beforeCommit and lock-time matching hash to appendEvent",
+    "forecast replay retains original timestamp/deadline and validates original record before durable acknowledgement",
+    "research problem equivalent replay uses original request and checks current authority",
+    "appendEvent duplicate path confirms event bytes plus file and directory fsync under the original lock"
+  ],
+  "limits": [
+    "entire private-volume and marker loss cannot be distinguished from a new installation using only these files; deployment mount identity and controlled backup recovery must prevent stale code-bundle imports",
+    "not a production outage or power-loss test",
+    "not a new authorization or source-entitlement certification"
+  ],
+  "secondRound": {
+    "sourceHashes": {
+      "V6_BO/src/server/settings-paths.js": "e1423e1a2712579c20306ef9bc9f92844e53370c86bac4f7cd6eb119aa65c607",
+      "V6_BO/src/core/market-data-center.js": "f3449464227d167ee113883a583270b767c103e7e3a28d4b015d534de566a55e",
+      "V6_BO/holdings.js": "ac2b7413d3dacd4713217172b9fb64b590714524f3c98a244885c1da7272b96e",
+      "V6_BO/src/core/fast-stock-watch.js": "5252efc7d26d37c11fd1670c5f0858d57c3125d4bf6dc23e40eb511c2d49f024",
+      "V6_BO/tests/cloud-authority-write-durability.test.js": "e8ec1c9b1a732742213b7df48d12f8cde1a020b924f4a1e3b9f3f6e4bf2976d1"
+    },
+    "results": {
+      "tests": 56,
+      "pass": 56,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "finding": {
+      "id": "holdings-existing-regular-stage",
+      "before": "actual service restarted twice; both saves fail EEXIST on fixed interrupted .tmp",
+      "resolvedBy": "persistent writer preserves existing regular stage and creates a unique stage for this attempt; nonregular stage remains rejected",
+      "beforeEvidence": "holdings-stale-stage-cross-review.json",
+      "afterEvidence": "holdings-stale-stage-cross-review-after.json",
+      "after": "actual service saves 2000 then rebuilt service saves 3000; both durable; original stage bytes untouched",
+      "status": "verified-fixed"
+    },
+    "finalGuardReview": "beforeRename remains after stage fsync/readback and old-inode backup, immediately before authoritative rename; original quotation and authority rejection callbacks unchanged; directory fsync/readback failures restore original valid authority or return explicit recovery failure",
+    "blockingFindings": []
+  },
+  "holdingsNoticeFinalReview": {
+    "scope": "read-only review of durable notification dedupe failure path",
+    "sourceHashes": {
+      "V6_BO/holdings.js": "9b0d86b69586a6c93ebbf003452ccecc3d9c3d4efc1c0791cf2803d72e275b21",
+      "V6_BO/src/server/settings-paths.js": "e1423e1a2712579c20306ef9bc9f92844e53370c86bac4f7cd6eb119aa65c607",
+      "V6_BO/tests/holdings-push-state-durability.test.js": "45b3b1ec52438d7e687125b737b2b2464e8e4d6feff36be90787ed44f1600b0e"
+    },
+    "testFiles": [
+      "holdings-push-state-durability.test.js",
+      "holdings-push-state-startup.test.js",
+      "market-consumer-contract.test.js",
+      "phase4-holdings-add-risk.test.js"
+    ],
+    "results": {
+      "tests": 32,
+      "pass": 32,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "checks": [
+      "savePushState updates its memory snapshot only after shared writer confirms success",
+      "truncated stage and directory fsync faults return failure and invoke pushAll zero times",
+      "watch restores both repeated and once-only dedupe collections before returning failure",
+      "storage recovery retries the unsent event; one captured private notification; restarted original service does not repeat",
+      "existing type:code identity, 30-minute repeat window, TTL, once cap, muted/quiet/weekend/quote gates and private dispatch options are unchanged",
+      "checkNow intentional manual semantics unchanged; no role or private-route code added or relaxed"
+    ],
+    "productionDispatchPerformed": false,
+    "blockingFindings": []
+  },
+  "gitHistoryCheck": {
+    "reportedMissingParentResolvedByRoot": true,
+    "independentGitLogOneSucceeded": true,
+    "head": "15cbd5186c54ee3c84359bcba5c2d9d56d4d24bb"
+  }
+}

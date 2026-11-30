@@ -1,0 +1,196 @@
+TAP version 13
+# Subtest: the smallest accepted live snapshot survives a cold restart without restamping rows
+ok 1 - the smallest accepted live snapshot survives a cold restart without restamping rows
+  ---
+  duration_ms: 9.490015
+  type: 'test'
+  ...
+# Subtest: an entirely delisted saved pool remains empty after the tally filter
+ok 2 - an entirely delisted saved pool remains empty after the tally filter
+  ---
+  duration_ms: 2.585903
+  type: 'test'
+  ...
+# Subtest: mixed saved pool retains ST stocks and excludes only delisting names
+ok 3 - mixed saved pool retains ST stocks and excludes only delisting names
+  ---
+  duration_ms: 2.538786
+  type: 'test'
+  ...
+# Subtest: future and non-finite snapshot clocks never qualify as fresh
+ok 4 - future and non-finite snapshot clocks never qualify as fresh
+  ---
+  duration_ms: 3.468829
+  type: 'test'
+  ...
+# Subtest: unknown saved time preserves historical rows without inventing a clock
+ok 5 - unknown saved time preserves historical rows without inventing a clock
+  ---
+  duration_ms: 4.716521
+  type: 'test'
+  ...
+# Subtest: disk snapshots cannot replace already populated live state
+ok 6 - disk snapshots cannot replace already populated live state
+  ---
+  duration_ms: 2.572142
+  type: 'test'
+  ...
+# Subtest: corrupt stock JSON reports a bounded diagnostic and does not prevent other recovery
+ok 7 - corrupt stock JSON reports a bounded diagnostic and does not prevent other recovery
+  ---
+  duration_ms: 2.348395
+  type: 'test'
+  ...
+# Subtest: missing first-boot files are normal and partial universes remain rejected
+ok 8 - missing first-boot files are normal and partial universes remain rejected
+  ---
+  duration_ms: 2.389276
+  type: 'test'
+  ...
+# Subtest: actual setAllStocks reports failed saving and retains the last committed consumer rows
+ok 9 - actual setAllStocks reports failed saving and retains the last committed consumer rows
+  ---
+  duration_ms: 4.099705
+  type: 'test'
+  ...
+# Subtest: actual setAllStocks commits before ingesting and preserves stale original quote times
+ok 10 - actual setAllStocks commits before ingesting and preserves stale original quote times
+  ---
+  duration_ms: 4.357049
+  type: 'test'
+  ...
+# Subtest: actual server refresh merges concurrent callers and retries after their shared failure
+ok 11 - actual server refresh merges concurrent callers and retries after their shared failure
+  ---
+  duration_ms: 4.354089
+  type: 'test'
+  ...
+# Subtest: real post-rename directory sync failure restores the original snapshot before reporting failure
+ok 12 - real post-rename directory sync failure restores the original snapshot before reporting failure
+  ---
+  duration_ms: 4.203087
+  type: 'test'
+  ...
+# Subtest: staged readback corruption cannot publish rows or replace the prior snapshot
+ok 13 - staged readback corruption cannot publish rows or replace the prior snapshot
+  ---
+  duration_ms: 2.838082
+  type: 'test'
+  ...
+# Subtest: invalid filesystem destination produces an explicit save failure and remains recoverable
+ok 14 - invalid filesystem destination produces an explicit save failure and remains recoverable
+  ---
+  duration_ms: 3.718965
+  type: 'test'
+  ...
+# Subtest: a failed consumer retains its committed file without falsely acknowledging a consumed version
+ok 15 - a failed consumer retains its committed file without falsely acknowledging a consumed version
+  ---
+  duration_ms: 2.840029
+  type: 'test'
+  ...
+# Subtest: restart receipts preserve source time, detect changed bytes and never invent a current save
+ok 16 - restart receipts preserve source time, detect changed bytes and never invent a current save
+  ---
+  duration_ms: 2.348551
+  type: 'test'
+  ...
+# Subtest: management readiness projects actual persistence failure and recovery without exposing internals
+ok 17 - management readiness projects actual persistence failure and recovery without exposing internals
+  ---
+  duration_ms: 7.321613
+  type: 'test'
+  ...
+# Subtest: a partial universe cannot advance the prior collection or saved generation
+ok 18 - a partial universe cannot advance the prior collection or saved generation
+  ---
+  duration_ms: 2.086102
+  type: 'test'
+  ...
+# Subtest: readiness retains actual writer times, does not expose private details or create success on reads
+ok 19 - readiness retains actual writer times, does not expose private details or create success on reads
+  ---
+  duration_ms: 7.373038
+  type: 'test'
+  ...
+# Subtest: exact original quote age boundary, invalid reception, fake or readonly observations and closed snapshots stay distinct
+ok 20 - exact original quote age boundary, invalid reception, fake or readonly observations and closed snapshots stay distinct
+  ---
+  duration_ms: 10.707671
+  type: 'test'
+  ...
+# Subtest: shared worker diagnostic exposes fixed declarations without promising RSS, load or delivery
+ok 21 - shared worker diagnostic exposes fixed declarations without promising RSS, load or delivery
+  ---
+  duration_ms: 0.557846
+  type: 'test'
+  ...
+# Subtest: replica, absent inputs, future writer times and insufficient samples cannot claim operational success
+ok 22 - replica, absent inputs, future writer times and insufficient samples cannot claim operational success
+  ---
+  duration_ms: 0.280261
+  type: 'test'
+  ...
+# Subtest: explicit source conflicts cannot certify current or closed-session observations
+ok 23 - explicit source conflicts cannot certify current or closed-session observations
+  ---
+  duration_ms: 2.958489
+  type: 'test'
+  ...
+# Subtest: a completed yielding periodic task needs its own success receipt, not an older or impossible timestamp
+ok 24 - a completed yielding periodic task needs its own success receipt, not an older or impossible timestamp
+  ---
+  duration_ms: 3.726777
+  type: 'test'
+  ...
+# Subtest: risk health requires both original account checks to belong to the completed observation
+ok 25 - risk health requires both original account checks to belong to the completed observation
+  ---
+  duration_ms: 2.004039
+  type: 'test'
+  ...
+# Subtest: historical completion receipts cannot certify an in-flight or mismatched current task
+ok 26 - historical completion receipts cannot certify an in-flight or mismatched current task
+  ---
+  duration_ms: 2.125607
+  type: 'test'
+  ...
+# Subtest: eight receipt groups retain missing, fault, degraded and unconfigured states without certifying production
+ok 27 - eight receipt groups retain missing, fault, degraded and unconfigured states without certifying production
+  ---
+  duration_ms: 1.256359
+  type: 'test'
+  ...
+# Subtest: H11 readiness keeps elapsed and batch timing populations separate and verifies counts
+ok 28 - H11 readiness keeps elapsed and batch timing populations separate and verifies counts
+  ---
+  duration_ms: 8.444401
+  type: 'test'
+  ...
+# Subtest: H09 impossible worker occupancy is unknown; full slots do not certify host exhaustion
+ok 29 - H09 impossible worker occupancy is unknown; full slots do not certify host exhaustion
+  ---
+  duration_ms: 2.459748
+  type: 'test'
+  ...
+# Subtest: H05 readiness only exposes reconciled local market-to-publication samples
+ok 30 - H05 readiness only exposes reconciled local market-to-publication samples
+  ---
+  duration_ms: 5.286713
+  type: 'test'
+  ...
+# Subtest: H09/H11 readiness respects the shared adaptive limit and existing draining workers
+ok 31 - H09/H11 readiness respects the shared adaptive limit and existing draining workers
+  ---
+  duration_ms: 1.583182
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 215.413729

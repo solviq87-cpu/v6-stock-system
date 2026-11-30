@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: stored research replay rechecks commit sync without rereading the source
+not ok 1 - stored research replay rechecks commit sync without rereading the source
+  ---
+  duration_ms: 46.611219
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/research-replay-durability.test.js:38:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/research-replay-durability.test.js:45:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: the actual stored review consumer cannot return success to a revoked replay
+not ok 2 - the actual stored review consumer cannot return success to a revoked replay
+  ---
+  duration_ms: 27.579006
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/research-replay-durability.test.js:53:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    code: 'WORKSPACE_AUTHORIZATION'
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/research-replay-durability.test.js:57:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: forecast replay checks the original committed bytes even after its freeze deadline
+not ok 3 - forecast replay checks the original committed bytes even after its freeze deadline
+  ---
+  duration_ms: 18.177861
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/research-replay-durability.test.js:61:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    code: 'FORECAST_ARCHIVE'
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/research-replay-durability.test.js:66:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: research problem replay and equivalent new request both confirm the one original issue
+not ok 4 - research problem replay and equivalent new request both confirm the one original issue
+  ---
+  duration_ms: 213.702846
+  type: 'test'
+  location: '/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/research-replay-durability.test.js:74:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/2a3b876906bf/fayo-cloud/V6_BO/tests/research-replay-durability.test.js:94:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 0
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 446.233483

@@ -30,7 +30,12 @@ async function reviewStored(input,options,{read,beforeCommit}={}){
  if(!/^\d{6}$/.test(symbol||'')||!['eastmoney','tencent'].includes(provider)||typeof requestId!=='string'||!/^[A-Za-z0-9_-]{8,100}$/.test(requestId))throw Error('需要六位代码、明确档案来源和请求ID');
  if(nativeEvidence!==undefined&&(!nativeEvidence||Array.isArray(nativeEvidence)||Object.keys(nativeEvidence).some(k=>!['pythonEvidence','gptEvidence','fourteenEvidence','benchmarkEvidence','marketLinkageEvidence'].includes(k))))throw Error('原生策略证据字段无效');
  const root=rootOf(options),fingerprint=store.digest({symbol,provider,nativeEvidence:nativeEvidence||null}),prior=store.readEvents(root).find(e=>e.requestId===requestId);
- if(prior){if(prior.kind!=='analysis'||prior.data.requestFingerprint!==fingerprint)throw Error('请求ID与内容冲突');return {ok:true,runId:prior.hash,reused:true,...store.FLAGS};}
+ if(prior){
+  if(prior.kind!=='analysis'||prior.data.requestFingerprint!==fingerprint)throw Error('请求ID与内容冲突');
+  const saved=store.appendEvent(root,'analysis',prior.data,{requestId,beforeCommit,
+   beforeCommitLocked:context=>context.reused&&context.existing?.hash===prior.hash});
+  return {ok:true,runId:saved.hash,reused:true,...store.FLAGS};
+ }
  const t=trace();
  try{
   const result=await t.asyncStage('读取封存行情',async()=>{
