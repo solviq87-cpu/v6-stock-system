@@ -8,8 +8,9 @@ function fn(name){const a=source.indexOf('function '+name+'('),b=source.indexOf(
 function engine(){
  let now=at;const sends=[],logs=[],releases=[];
  class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
- const c=vm.createContext({Date:Clock,require:createRequire(serverPath),process:{env:{}},console:{log(){},error(){},warn(){}},S:{config:{}},
+ const c=vm.createContext({Date:Clock,require:createRequire(serverPath),structuredClone,process:{env:{}},console:{log(){},error(){},warn(){}},S:{config:{}},
   userConfigStore:{verify:()=>0},
+  HD:{raw:{items:[]}},fastStockWatch:{read:()=>[]},setTimeout:()=>({isolated:true}),clearTimeout(){},
   FSQ:{createQueue:(send,options)=>require('../feishuq').createQueue(send,{...options,minGap:0,sleep:(_ms,callback)=>callback()})},
   // This existing evidence fixture isolates platform capacity. The real shared
   // scheduler plus all server lanes are exercised by feishu-server-transport.
@@ -23,7 +24,9 @@ function engine(){
   INTRADAY:{buf:new Map(),parts:[],firstAt:at,lastSent:0},INTRADAY_MAX_ITEMS:4,ALERT_RANK:{},alertScore:()=>1,
   buildAlertsReport:()=> '现价10 · 当前可买 · 参考止损9.7'});
  require('./helpers/news-known-empty-fixture').install(c);
- for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions','prepareRecommendationDelivery','pushAll','flushIntraday','sendResultUnknown','feishuProbeAuthority'])vm.runInContext(fn(name),c);
+ for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions','prepareRecommendationDelivery','pushAll','sendResultUnknown','feishuProbeAuthority'])vm.runInContext(fn(name),c);
+ vm.runInContext(source.slice(source.indexOf('const INTRADAY = '),source.indexOf('\nfunction buildAlertsReport(')),c);
+ c.INTRADAY=vm.runInContext('INTRADAY',c);
  vm.runInContext(source.slice(source.indexOf('const MSG_CAP ='),source.indexOf('// ⛔⛔ 返回值语义')),c);
  const queueStart=source.indexOf('const _fsPrivateQueue ='),queueEnd=source.indexOf('// opts.priority',queueStart);
  vm.runInContext(source.slice(queueStart,queueEnd),c);
@@ -36,7 +39,7 @@ test('actual final sender rechecks same original row, and a fresh approved recom
  assert.deepEqual(e.sends,['当前价格10 · 已审核候选']);assert.equal(opts.recommendationRows[0].price,10);assert.ok(Object.isFrozen(opts.recommendationRows[0]));
 });
 for(const delay of [60000,180000])test('actual '+delay+'ms batch keeps the trigger observation without stale current-price recommendations',async()=>{
- const e=engine();e.c.INTRADAY.buf.set('signal',row());e.set(at+delay);e.c.flushIntraday();await new Promise(setImmediate);
+ const e=engine();e.c.enqueueIntraday([row()]);e.set(at+delay);e.c.flushIntraday();await new Promise(setImmediate);
  assert.equal(e.sends.length,1,'buffered functionality remains available');
  assert.match(e.sends[0],/历史触发观察 · 非当前推荐/);assert.match(e.sends[0],/当时报价10/);
  assert.ok(e.sends[0].includes(new Date(at-1000).toISOString()));assert.ok(e.sends[0].includes('a'.repeat(64)));
@@ -45,8 +48,40 @@ for(const delay of [60000,180000])test('actual '+delay+'ms batch keeps the trigg
 });
 test('buffered text sections carry immutable original rows through the same actual flush',async()=>{
  const e=engine(),opts=e.c.recommendationSendOptions([row()],{undo:[{code:'000001',type:'pool'}],modDay:'pool'});
- e.c.INTRADAY.parts.push({text:'现价10 当前可买 参考止损9.7',opt:opts});e.set(at+180000);e.c.flushIntraday();await new Promise(setImmediate);
+ e.c.INTRADAY.lastSent=at;e.c.enqueueIntradayMsg('现价10 当前可买 参考止损9.7',opts);
+ e.set(at+180000);e.c.flushIntraday();await new Promise(setImmediate);
  assert.equal(e.sends.length,1);assert.match(e.sends[0],/当时报价10/);assert.doesNotMatch(e.sends[0],/当前可买|参考止损9\.7/);
+});
+test('actual P03 saved subscription revocation stops its queued message before private I/O and releases only original handles',async()=>{
+ const e=engine(),c=e.c,r=row();
+ c.S.config.investmentAssistant=require('../src/core/investment-assistant-preferences').readAssistantPreferences({enabled:true});
+ let unblock;c.feishuProbeSend=async(_id,_secret,text)=>{
+  if(text==='占用队列')return new Promise(resolve=>{unblock=resolve;});
+  e.sends.push(text);return {ok:true};
+ };
+ const first=c.feishuSendPrivate('占用队列',{});
+ c.enqueueIntraday([r],new Map([[r,{undo:['original-signal'],modDay:['trendsig']}]]));c.flushIntraday();
+ c.S.config.investmentAssistant.schedule.monitor=false;
+ unblock({ok:true});await first;await new Promise(setImmediate);
+ assert.deepEqual(e.sends,[]);assert.equal(e.quota.total,0);
+ assert.deepEqual(e.releases,['original-signal','trendsig']);
+});
+test('actual P03 still executes the original current-news veto before private dispatch',async()=>{
+ const e=engine(),c=e.c,r=row();
+ c.S.config.investmentAssistant=require('../src/core/investment-assistant-preferences').readAssistantPreferences({enabled:true});
+ c.enqueueIntraday([r],new Map([[r,{undo:['original-signal'],modDay:['trendsig']}]]));
+ c.newsEvidenceCurrent=()=>({unknown:true,latest:new Map()});c.flushIntraday();await new Promise(setImmediate);
+ assert.deepEqual(e.sends,[]);assert.equal(e.quota.total,0);
+ assert.deepEqual(e.releases,['original-signal','trendsig']);
+});
+test('actual P03 unknown private result retains the original signal and message reservations',async()=>{
+ const e=engine(),c=e.c,r=row();let attempts=0;
+ c.S.config.investmentAssistant=require('../src/core/investment-assistant-preferences').readAssistantPreferences({enabled:true});
+ c.feishuProbeSend=async()=>{attempts++;return {ok:false,msg:'ETIMEDOUT'};};
+ c.enqueueIntraday([r],new Map([[r,{undo:['original-signal'],modDay:['trendsig']}]]));c.flushIntraday();
+ await new Promise(setImmediate);
+ assert.equal(attempts,1);assert.equal(e.quota.total,1);assert.deepEqual(e.releases,[]);
+ assert.ok(e.logs.some(entry=>String(entry[0]).includes('未知')));
 });
 test('an originally missing or prohibited row never becomes an approved historical trigger, including force send',()=>{
  for(const patch of [{quoteAt:null},{canNotify:false},{mode:'simulated'},{volume:0},{receivedAt:at-2000}]){

@@ -127,6 +127,7 @@ test('actual news-only message labels keyword classification instead of claiming
   fastStockWatch:{read(){assert.fail('unconfigured private channel must not read private interests');}}});
  vm.runInContext('let _privateNewsRelevance=null;\n'+section('function privateNewsRelevance()','const observeFastStockMoves ='),x.c);
  x.c.S.news.goodPushed=new Set();
+ vm.runInContext(section('function extractStockCodes(text) {','// ⛔ 2026-10-29：手机端'),x.c);
  vm.runInContext(section('async function refreshNews()','// 每日新闻汇总'),x.c);
  await x.c.refreshNews();
  assert.equal(messages.length,1);assert.match(messages[0],/关键词归类（待核实）/);

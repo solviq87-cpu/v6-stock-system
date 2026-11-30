@@ -11,59 +11,63 @@
     "env": {
       "TZ": "Asia/Shanghai",
       "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
-      "V6_TEST_CONCURRENCY": "4",
+      "V6_TEST_CONCURRENCY": "2",
       "OMP_NUM_THREADS": "1",
       "OPENBLAS_NUM_THREADS": "1",
       "MKL_NUM_THREADS": "1"
     },
-    "startedAt": "2026-11-30T06:28:54.960911+00:00",
-    "finishedAt": "2026-11-30T06:32:35.557652+00:00",
+    "startedAt": "2026-11-30T08:19:40.280008+00:00",
+    "finishedAt": "2026-11-30T08:26:00.486626+00:00",
     "exitCode": 0,
-    "sourceFingerprint": "3fc01fc45d744fb970a7b883e313bfe62ca5fd54fabf4493429024639915a582",
+    "sourceFingerprint": "8e4a506d0a1b3c2002cab0ea6de400cf1e941b194a69a902ec5c5097999a86d8",
     "sourceUnchanged": true,
+    "fileCount": 3573,
     "counts": {
-      "tests": 9961,
-      "pass": 9957,
+      "tests": 10064,
+      "pass": 10060,
       "fail": 0,
       "cancelled": 0,
       "skipped": 4,
       "todo": 0
     },
     "skipReasons": [
-      "ok 4392 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
-      "ok 5797 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
-      "ok 6076 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
-      "ok 6078 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+      "ok 4461 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+      "ok 5866 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+      "ok 6176 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+      "ok 6178 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
     ],
-    "logSha256": "5ee42fcbd44ced8d5989bdd3436d7d3ca5ee855b00f65f2416d369478efd112f",
-    "log": "full-regression-followup.tap.gz",
+    "logSha256": "f176904c59c7c8f72e3a5753a8a0786a1509a06c0ad635b56d26a9c72c824677",
+    "log": "producer-functional-round/full-regression.tap.gz",
     "sourceCandidate": "containing commit / PR #641 head",
     "status": "passed-current-local-frozen-source"
   },
   "sourceManifest": {
     "file": "current-source.json.gz",
-    "fingerprint": "3fc01fc45d744fb970a7b883e313bfe62ca5fd54fabf4493429024639915a582",
-    "fileCount": 3564,
-    "scope": "tracked and new non-document files; HANDOFF DEPLOYMENT markdown and docs excluded"
+    "fingerprint": "8e4a506d0a1b3c2002cab0ea6de400cf1e941b194a69a902ec5c5097999a86d8",
+    "fileCount": 3573,
+    "scope": "tracked and new non-document files; same filter as prior frozen source"
   },
   "supportingChecks": [
     {
       "name": "static-check",
       "command": "npm run check",
       "exitCode": 0,
-      "log": "followup-static.log.gz"
+      "log": "producer-functional-round/static-check.log.gz",
+      "sha256": "c25238fe95f4393b90b4261268e974451eb3463e928ec5c6e7e5bc33669514fd"
     },
     {
       "name": "full-server-smoke",
       "command": "node V6_BO/tests/full-server-isolated-smoke.js",
       "exitCode": 0,
-      "log": "followup-full-server.log.gz"
+      "log": "producer-functional-round/full-server-smoke.log.gz",
+      "sha256": "34bdb20db658c23f0025fed165136ac2d975660f36a6593f292f4201f4660aa9"
     },
     {
       "name": "offline-normal-boot",
       "command": "node V6_BO/tests/full-server-isolated-smoke.js --offline-normal-boot",
       "exitCode": 0,
-      "log": "followup-offline-boot.log.gz"
+      "log": "producer-functional-round/offline-normal-boot.log.gz",
+      "sha256": "8144c44df473ebdde3e3a1cb09145daf49d657ce372e055524dc8d5c375aa97d"
     }
   ],
   "independentReviews": {
@@ -86,21 +90,29 @@
       "local": "blocked-by-execution-environment",
       "klineHttpPreflight": "passed",
       "report": "browser-review.json",
-      "remote": "historical second candidate: settings and assistant passed, later K-line failed; historical third candidate cdcb7513: both complete UI workflows passed; current cross-day/auth-code candidate: pending exact-head remote results"
+      "remote": "Previous 28ab candidate: both complete UI workflows passed; current four-producer candidate: pending its exact-head original workflows."
     },
     "followupServer": {
       "report": "server-wiring-review.json",
       "found": "prior-day receipt was blocked by today-only index entry",
       "status": "fixed-and-re-reviewed",
       "sourceSha256": "8430fcc0806fc49feabd3faa4b5f4d9bb1292aa3f83c2d5f53287e7c54d1d0fd"
+    },
+    "producerStock": {
+      "report": "producer-functional-round/review/shared-stock-review.json",
+      "actualCombinations": 2,
+      "passed": 2
     }
   },
   "remoteValidation": {
-    "status": "pending-current-cross-day-and-auth-code-candidate",
+    "status": "pending-current-four-producer-candidate",
+    "previousCandidate": "28abdbbc67ba9909dab8ef5317f8ad2eac3d41f2",
+    "previousStatus": "all-six-original-workflows-passed",
     "firstCandidateEvidence": "REMOTE_FIRST_RUN.json",
     "secondCandidateEvidence": "REMOTE_SECOND_RUN.json",
     "thirdCandidateEvidence": "REMOTE_THIRD_RUN.json",
-    "authoritativeReceipts": "PR #641 latest exact head, its original CI/UI runs and logs; cdcb full 6 workflows and 9922/9922 are historical checkpoints."
+    "fourthCandidateEvidence": "REMOTE_FOURTH_RUN.json",
+    "authoritativeReceipts": "PR #641 exact new head, original PR and push CI/UI; previous 9961/9961 remains historical."
   },
   "openIntegrationItems": [
     "H01 current legitimate reservation continuation contract",
@@ -114,24 +126,32 @@
   "rollback": "Stop the writer and preserve complete same-version pushgov plus private settings, account/order/ledger, research and notification records. Older writers that update only the index break the archive binding; validate a compatible rollback or remain stopped. Never delete archive, re-seal missing history or replace new data with an old volume.",
   "evidenceFiles": {
     "ACCEPTANCE_MATRIX.json": {
-      "bytes": 44777,
-      "sha256": "17aaf1190d9731398cec8f6954b4548282245b5c1058588a7070d6e636f11e38"
+      "bytes": 56630,
+      "sha256": "b2dc959edaf892615a6b3cc8e29963a0befc56aa72c6798e6a7e71577bc5bc2f"
     },
     "ACCEPTANCE_MATRIX.md": {
-      "bytes": 29446,
-      "sha256": "3e869e6e78337d83ca2e4673b28b245e24bcdf82f782d518ead125b1fde795ec"
+      "bytes": 42336,
+      "sha256": "d8f4c874953be7f5505b2187f4112d1b78b419528379364d14779ae7faaf6198"
     },
     "FOLLOWUP.md": {
       "bytes": 5935,
       "sha256": "3b798799e766204a446d78d12c994ca9294013ddbcbfb7c981367c6f0216aa2e"
     },
+    "PRODUCER_PATHS.md": {
+      "bytes": 18859,
+      "sha256": "9da43bbc6be04951507d83aed210e3d477595de9af6cbee34b5adcf92a526787"
+    },
     "README.md": {
-      "bytes": 14753,
-      "sha256": "1ca1031062d85a241fe1dbb2c2fbe6b9c50914f5830fa63db4101a11a7fcd988"
+      "bytes": 15558,
+      "sha256": "86a098e7a0edfa7e391ba180451784535113a953bba5315000cc249c32520022"
     },
     "REMOTE_FIRST_RUN.json": {
       "bytes": 4293,
       "sha256": "2257e3b6c95e0eb7b71e01ea28974bdea681987f54baeda8b37879c02021c530"
+    },
+    "REMOTE_FOURTH_RUN.json": {
+      "bytes": 3940,
+      "sha256": "231ace1191ba12caca9c191139472f6b4effd824a95be226297d12ef1617ee71"
     },
     "REMOTE_SECOND_RUN.json": {
       "bytes": 5960,
@@ -221,13 +241,45 @@
       "bytes": 2138,
       "sha256": "35331636124d49c083c6dc129b4cd641b6209de4ebf556c9ca46575598308098"
     },
+    "candidate4-SHA256SUMS.json": {
+      "bytes": 1046,
+      "sha256": "ff66d2ac8fcc6eb1299f765fa13998e8b5bf95d47fdf6407f7d0a299bc02d80c"
+    },
+    "candidate4-browser.json": {
+      "bytes": 29917,
+      "sha256": "e0934aa006dd2250735c99becb3b3b488b14f5ad497a63ae28e2c9e2bc153ebf"
+    },
+    "candidate4-expected-script-inventory.json": {
+      "bytes": 9541,
+      "sha256": "1c243ca580ab91e32526caf8969823b14730f44b3b05e15631857f0e568c04f9"
+    },
+    "candidate4-pr-artifacts.json": {
+      "bytes": 882,
+      "sha256": "c06832801dce3b6d152256437855f18b70e6486ea098247b52c4256c323c8314"
+    },
+    "candidate4-pr-job-141679267961.log.gz": {
+      "bytes": 27149,
+      "sha256": "d63c0a9dd8fe4a5a232b7655a6d705f07e66e962573fa2126224fd73b34c0740"
+    },
+    "candidate4-push-artifacts.json": {
+      "bytes": 882,
+      "sha256": "708798861117832cc4bb6e44393f4e9c045c0c9009b51566cb8c0f2b9e71fce8"
+    },
+    "candidate4-push-job-141679246954.log.gz": {
+      "bytes": 26799,
+      "sha256": "0d25c01a31b5e9691df32b02829a57cfc7369c150ee5be55ee074e7974f30929"
+    },
+    "candidate4-source.json.gz": {
+      "bytes": 180214,
+      "sha256": "0e631e7f57795fd65fdd1aa486150c7c443a0927b7e69f31ed3a3e47cbf1e8a9"
+    },
     "chain-review-before-five.tap": {
       "bytes": 5306,
       "sha256": "33168689a52af21b5fe774bba606f3c7800462898149db84c57007bf179d1b91"
     },
     "current-source.json.gz": {
-      "bytes": 180214,
-      "sha256": "0e631e7f57795fd65fdd1aa486150c7c443a0927b7e69f31ed3a3e47cbf1e8a9"
+      "bytes": 180685,
+      "sha256": "c9a7be0ef5eb31ed79335502a5ae8d8f5f6cb332929a07ba0bed5233d3e6a217"
     },
     "fixed-rules-chain-probe.json": {
       "bytes": 2146,
@@ -352,6 +404,218 @@
     "previous-full-regression-final.tap.gz": {
       "bytes": 475755,
       "sha256": "6cfd456fb11520d1d59d49e6823ebc93531d027697902ee1ff596a7f70581f82"
+    },
+    "producer-functional-round/first-frozen-source.json.gz": {
+      "bytes": 180682,
+      "sha256": "bcb8e9d64ea14315700f9f0be7497b64773a9b05558388331a9e2271cf414ef5"
+    },
+    "producer-functional-round/first-full-regression-result.json": {
+      "bytes": 1419,
+      "sha256": "dd02f4cb23283cf22bf707f74b61e630cbd4cd93917dca034b056f6e3cacae1c"
+    },
+    "producer-functional-round/first-full-regression.tap.gz": {
+      "bytes": 482808,
+      "sha256": "2792375574bccf7ab0bfbd21a64d97310666cdd01488a37e84d19187a895093e"
+    },
+    "producer-functional-round/full-regression-result.json": {
+      "bytes": 1419,
+      "sha256": "41c7654f0bbc722f9a64d6a897c8f34382e90682d1cf0df5a23b5dfd0eeaf8f7"
+    },
+    "producer-functional-round/full-regression.tap.gz": {
+      "bytes": 481648,
+      "sha256": "2da84e62c3abc565e7dc19544477fd415ec7e4a9067827e1d5ac6b70c23c20c5"
+    },
+    "producer-functional-round/full-server-smoke.log.gz": {
+      "bytes": 205,
+      "sha256": "534ec708ce19df0ac6744038877881e7a73dfd6020eb7db52cf620c24742753e"
+    },
+    "producer-functional-round/intraday/README.md": {
+      "bytes": 8599,
+      "sha256": "73113371247c0a32ba0078ed89c4dfe8bc6c0b842f18f4b444f688868e842c31"
+    },
+    "producer-functional-round/intraday/after-first.tap": {
+      "bytes": 4853,
+      "sha256": "e1f6189071a834e94c185298dd94f540fe9a66b5ae50cd3b8e6c62760e32d45a"
+    },
+    "producer-functional-round/intraday/before.tap": {
+      "bytes": 23416,
+      "sha256": "01d274a44b7c6266c12791472c15ec96328b872d9ddbc711d502af99f451dfa4"
+    },
+    "producer-functional-round/intraday/managed-replacement-after.tap": {
+      "bytes": 6156,
+      "sha256": "f62ba1b688a841fbdedbfafa21a01d48370458b95eb4b39d2a841bc4c2c0f483"
+    },
+    "producer-functional-round/intraday/managed-replacement-before.tap": {
+      "bytes": 1138,
+      "sha256": "d2b0604f2f8e16255d60f01946f90ccff76e7ccacbd36605ad0c82702ef15c10"
+    },
+    "producer-functional-round/intraday/related-final.tap": {
+      "bytes": 50748,
+      "sha256": "cc0505387050a1f3f347844588e4cc95766b194c8f22e4167be7825373040591"
+    },
+    "producer-functional-round/intraday/related-first.tap": {
+      "bytes": 47389,
+      "sha256": "9d4a94e3898b946a0473a68097db8cb22549bd80df242dcc2d007621fdad7238"
+    },
+    "producer-functional-round/intraday/repeat-flow-before.tap": {
+      "bytes": 1839,
+      "sha256": "b5852336fa1030a4dd42f6895b454ec99de070d0567f7b7213e50402fbb71c03"
+    },
+    "producer-functional-round/news/README.md": {
+      "bytes": 4992,
+      "sha256": "44ba73aad772a64c1ed7ca88117b5460df52d45cfa0cfb97e944d0980667aa4c"
+    },
+    "producer-functional-round/news/after-final.tap": {
+      "bytes": 37116,
+      "sha256": "1f606fbba6b142e730c0d49d63b36c7a58adf8473487baa5c2859d9329301e0d"
+    },
+    "producer-functional-round/news/after-first.tap": {
+      "bytes": 5798,
+      "sha256": "25f1ad2ff6962b5dd73e4710b3d53cefd3512ed93c0df54b34c760a81b9bbca0"
+    },
+    "producer-functional-round/news/after-related.tap": {
+      "bytes": 36710,
+      "sha256": "82a3b8043e7f40dd720068e08efc9de93eb33a7e739e247e3fcbe6fc6a828074"
+    },
+    "producer-functional-round/news/before-complete.tap": {
+      "bytes": 23061,
+      "sha256": "6b80e2dc1dc63a330d393bfe4f183498633c2b2f993b69bebb1d0ba699b44a77"
+    },
+    "producer-functional-round/news/before-original-27-filtered.tap": {
+      "bytes": 23159,
+      "sha256": "a1ef0d89670905ecafdabbe5054a9234a18c0b0f920ae17d588a453237173354"
+    },
+    "producer-functional-round/news/before-original-27.tap": {
+      "bytes": 25511,
+      "sha256": "6152a3521b1cc5f2f3ff00c065d572d25e9de691767f44753b7c8a2c0f759dad"
+    },
+    "producer-functional-round/news/before.spec.txt": {
+      "bytes": 18091,
+      "sha256": "92bccc43841e46a0d42a0ef1dcf4b12f6da755425429cd3afd6be69a40b7d4de"
+    },
+    "producer-functional-round/news/before.tap": {
+      "bytes": 19888,
+      "sha256": "177d1f95abe85cf34218a9415a8bdae6732e9eb66b546f137b21ece60e6aebe9"
+    },
+    "producer-functional-round/news/boundaries-before.tap": {
+      "bytes": 6668,
+      "sha256": "71c966ae86f5e8b82ff616c4b6dedfae61ab083405021d755775d15c3ab5f6bf"
+    },
+    "producer-functional-round/news/related-first.tap": {
+      "bytes": 36554,
+      "sha256": "684f347a0ae2d4e69cabb3e5c5c0279d5be242982519214263d23b7b0ed62b7f"
+    },
+    "producer-functional-round/news/validation.json": {
+      "bytes": 2651,
+      "sha256": "d5f133b7a1f65d1b36895d2fb0c553016125a44a5cde3075c192c7f6092f1383"
+    },
+    "producer-functional-round/offline-normal-boot.log.gz": {
+      "bytes": 270,
+      "sha256": "24d4014abe307f44f6eefb2a4c3f4fc5a57846e2bc94a98784613cc8126cbcb4"
+    },
+    "producer-functional-round/paper/after.tap": {
+      "bytes": 2615,
+      "sha256": "2fdf9efb0d69d86bc42545fabfb9a98b31cf777948263c7121a9247f6f320201"
+    },
+    "producer-functional-round/paper/before.tap": {
+      "bytes": 8535,
+      "sha256": "47ac372c573e88a503c1cc4d2a3b77cd84684702f89bfa07879463ebf9584e65"
+    },
+    "producer-functional-round/paper/related-final.tap": {
+      "bytes": 13546,
+      "sha256": "d728321a248c7c93ad23e60d6f28c45b449f0f114644d56be28c67c755f327b9"
+    },
+    "producer-functional-round/paper/related.tap": {
+      "bytes": 13322,
+      "sha256": "92fa16a5c1cc21408607df2d7778ae3fa7f2aad82cf084e7dc47cee32130705e"
+    },
+    "producer-functional-round/paper/settings-removal-before.tap": {
+      "bytes": 1055,
+      "sha256": "0be10950cae686e9b45bd66216de38fe9a2249f1e344848817fc04dede232b48"
+    },
+    "producer-functional-round/paper/ui-labels.tap": {
+      "bytes": 3223,
+      "sha256": "b36eabe84200cff868c3f9de1fd09ba6005f78dd222ad8ab22fa31393537c95f"
+    },
+    "producer-functional-round/reference-fixture-fix.tap.gz": {
+      "bytes": 2539,
+      "sha256": "ab0474b700376b58124c6d2c585bd1ce16a822d0c18e4c91ce40103474a3d3c0"
+    },
+    "producer-functional-round/review/p03-managed-replacement-after.json": {
+      "bytes": 1013,
+      "sha256": "5c800c033aa6c83d06da3a5dfababa5200a230ff169fd650039b8b4bdc88aa96"
+    },
+    "producer-functional-round/review/p03-managed-replacement-before.json": {
+      "bytes": 485,
+      "sha256": "de8e1e12b2960fa07a0463115933988ae01898a009bc45a8772f7a73a4f22a3b"
+    },
+    "producer-functional-round/review/p12-selected-body-journal.json": {
+      "bytes": 1357,
+      "sha256": "608deae38f682bbe6bb0ed77bf98d0f91d6b1a763c0a638680aa4c036e568634"
+    },
+    "producer-functional-round/review/paper-producer-review.json": {
+      "bytes": 3052,
+      "sha256": "4001f82c5721d7b6be5f8c20a683cfa9bb8655a21fa3da9ca656296d78b8861f"
+    },
+    "producer-functional-round/review/shared-stock-review.json": {
+      "bytes": 2617,
+      "sha256": "d8e0726010ff682c0c9d6d3e4f6533694abc6c7e9e349d68a040b69813960216"
+    },
+    "producer-functional-round/risk-http-isolated.tap.gz": {
+      "bytes": 718,
+      "sha256": "f84ea5f06a4641c4ccb5a01e7a49e7b55af5bc8fd1adc09494178d7d111fc20c"
+    },
+    "producer-functional-round/second-full-regression-result.json": {
+      "bytes": 1419,
+      "sha256": "50a812365d0df5b04455efac78ef0c64ee920c7837b24c400b60a90b40cdc820"
+    },
+    "producer-functional-round/second-full-regression.tap.gz": {
+      "bytes": 483206,
+      "sha256": "4a4f8f9ad9f80b180cf9476ab6cfc68b13f00831732d1579ae35f70d12e08372"
+    },
+    "producer-functional-round/static-check.log.gz": {
+      "bytes": 729,
+      "sha256": "f4d7eb7ff7995a4bfd1c03fd57f0ffd4c3fb172a25aba8171f046aa3dc5abbdc"
+    },
+    "producer-functional-round/stock/README.md": {
+      "bytes": 7432,
+      "sha256": "4ef54eeb6662c100b635b1146eb9f40dc0496e91fb147aadfe93f7ff781e26f9"
+    },
+    "producer-functional-round/stock/after-first.tap": {
+      "bytes": 6679,
+      "sha256": "4cce9b974455e5c49460acfab01fa13604f707ece6fb7abc3dd1bdbce864c439"
+    },
+    "producer-functional-round/stock/before-final-27.tap": {
+      "bytes": 21802,
+      "sha256": "5c72521abade0b8462b277e82c8bf7f210f1aa661f5a252a4454c3b81629fc1a"
+    },
+    "producer-functional-round/stock/before.tap": {
+      "bytes": 20975,
+      "sha256": "846876e565bab17d0c3bf80cdafff1ee84c3f72f3e958f563a227d5b65b86c3b"
+    },
+    "producer-functional-round/stock/final-source-probe-before.json": {
+      "bytes": 203,
+      "sha256": "4caf12f7c5359e6dc54384f9b0fb721e081fb1a65024e9efbb48065888243f9e"
+    },
+    "producer-functional-round/stock/related-final.tap": {
+      "bytes": 68443,
+      "sha256": "c9628d772df8bfafd29019329b61541f277cf42c4b9e08b2fdd31ea1da773bf8"
+    },
+    "producer-functional-round/stock/related-first.tap": {
+      "bytes": 34672,
+      "sha256": "41297703ee3af46a65d9307c3e673305e3612ad64215699af6ba35542d25098f"
+    },
+    "producer-functional-round/stock/source-boundaries-before.tap": {
+      "bytes": 2110,
+      "sha256": "a021a375306b666478976a8ae025343105fc00b9af7a1ef37d22eabba55761c5"
+    },
+    "producer-functional-round/stock/transport-related-first.tap": {
+      "bytes": 33176,
+      "sha256": "f49ed9758de271382a235f0eda213a038308f8500f81cd7ce1d8439b4526d102"
+    },
+    "producer-functional-round/stock/validation.json": {
+      "bytes": 3741,
+      "sha256": "4d733e65eed2cace118dc04f27acb4048c5402e8d335af071a0c5de503139ebe"
     },
     "producer-integration/CALLSITES.md": {
       "bytes": 9219,
@@ -479,50 +743,23 @@
     }
   },
   "currentChange": {
-    "parent": "cdcb7513d160a9df61a60ddfe729aa79be728d53",
-    "scope": "Original pushgov atomic cross-day capture for five scheduled reports, prior-day late receipts, and legacy authorization-code private security lane",
-    "productionRuntimeUnchanged": false,
-    "sourceFingerprint": "3fc01fc45d744fb970a7b883e313bfe62ca5fd54fabf4493429024639915a582",
+    "parent": "28abdbbc67ba9909dab8ef5317f8ad2eac3d41f2",
+    "scope": "Saved assistant preferences and original evidence rechecks in intraday, instant news, paper fills and the original structured stock sender",
+    "sourceFingerprint": "8e4a506d0a1b3c2002cab0ea6de400cf1e941b194a69a902ec5c5097999a86d8",
     "sourceManifest": "current-source.json.gz",
     "evidence": [
-      "FOLLOWUP.md",
-      "SERVER_INTEGRATION.md",
-      "auth-code-validation.json",
-      "server-wiring-review.json"
+      "PRODUCER_PATHS.md",
+      "producer-functional-round/stock/validation.json",
+      "producer-functional-round/review/shared-stock-review.json"
     ],
     "targeted": {
-      "archiveRelated": {
-        "tests": 83,
-        "passed": 83,
-        "failed": 0
-      },
-      "actualArchiveBefore": {
-        "tests": 6,
-        "passed": 0,
-        "failed": 6
-      },
-      "lateReceiptBefore": {
-        "tests": 2,
-        "passed": 0,
-        "failed": 2
-      },
-      "authCodeBefore": {
-        "tests": 8,
-        "passed": 0,
-        "failed": 8
-      },
-      "authCodeRelated": {
-        "tests": 48,
-        "passed": 48,
-        "failed": 0
-      },
-      "realHttp": {
-        "tests": 3,
-        "passed": 3,
-        "failed": 0
-      }
+      "intradayLatest": 25,
+      "newsRelated": 143,
+      "paperRelated": 51,
+      "stockRelated": 282,
+      "independentStockCombinations": 2
     },
-    "scopeLimit": "wholeHistoryComplete=false; original five scheduled reports only; all event producers and real rule evidence remain pending"
+    "scopeLimit": "Original four producer boundaries; no complete catalog approval, whole-history certification, all-99 migration or production/device certification."
   },
   "historicalNativeRegressions": [
     {
@@ -558,6 +795,134 @@
       "uncompressedLogSha256": "cced9702b84ceac179c9186947a53334f121c18839b77fa4fd4098e5fa3595d4",
       "sourceCandidate": "bd95e2799b92394898472e14c6aecd4a9daf7a08",
       "status": "previous-candidate-local-frozen-source"
+    },
+    {
+      "command": "npm test",
+      "env": {
+        "TZ": "Asia/Shanghai",
+        "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "V6_TEST_CONCURRENCY": "4",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1"
+      },
+      "startedAt": "2026-11-30T06:28:54.960911+00:00",
+      "finishedAt": "2026-11-30T06:32:35.557652+00:00",
+      "exitCode": 0,
+      "sourceFingerprint": "3fc01fc45d744fb970a7b883e313bfe62ca5fd54fabf4493429024639915a582",
+      "sourceUnchanged": true,
+      "counts": {
+        "tests": 9961,
+        "pass": 9957,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 4,
+        "todo": 0
+      },
+      "skipReasons": [
+        "ok 4392 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+        "ok 5797 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+        "ok 6076 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+        "ok 6078 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+      ],
+      "logSha256": "5ee42fcbd44ced8d5989bdd3436d7d3ca5ee855b00f65f2416d369478efd112f",
+      "log": "full-regression-followup.tap.gz",
+      "sourceCandidate": "28abdbbc67ba9909dab8ef5317f8ad2eac3d41f2",
+      "status": "historical-fourth-candidate-local-frozen-source"
     }
-  ]
+  ],
+  "firstProducerRegression": {
+    "command": "npm test",
+    "env": {
+      "TZ": "Asia/Shanghai",
+      "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "V6_TEST_CONCURRENCY": "4",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    },
+    "startedAt": "2026-11-30T08:06:11.908607+00:00",
+    "finishedAt": "2026-11-30T08:09:59.915863+00:00",
+    "exitCode": 1,
+    "sourceFingerprint": "2688811e19a65f3e6cd44c2a7867d711f40479dfa0886fef9d37668912056f6b",
+    "sourceUnchanged": true,
+    "fileCount": 3573,
+    "counts": {
+      "tests": 10064,
+      "pass": 10059,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 4,
+      "todo": 0
+    },
+    "skipReasons": [
+      "ok 4461 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+      "ok 5866 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+      "ok 6176 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+      "ok 6178 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+    ],
+    "logSha256": "9f0d268a9d0bcce608be9852c5ee0e36ae5f7bd32f1c450dc6284077051bbcf0",
+    "log": "producer-functional-round/first-full-regression.tap.gz",
+    "sourceManifest": "producer-functional-round/first-frozen-source.json.gz",
+    "failure": "reference-integration-quality.test.js old extracted pushAll fixture omitted real require and stock/config dependencies",
+    "fix": "Load original createRequire, original configuration dependencies and a valid original stock code; retain existing assertions; runtime unchanged.",
+    "targetedAfter": {
+      "tests": 45,
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "log": "producer-functional-round/reference-fixture-fix.tap.gz"
+    }
+  },
+  "secondProducerRegression": {
+    "command": "npm test",
+    "env": {
+      "TZ": "Asia/Shanghai",
+      "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "V6_TEST_CONCURRENCY": "4",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    },
+    "startedAt": "2026-11-30T08:11:13.322188+00:00",
+    "finishedAt": "2026-11-30T08:16:29.912618+00:00",
+    "exitCode": 1,
+    "sourceFingerprint": "8e4a506d0a1b3c2002cab0ea6de400cf1e941b194a69a902ec5c5097999a86d8",
+    "sourceUnchanged": true,
+    "fileCount": 3573,
+    "counts": {
+      "tests": 10064,
+      "pass": 10059,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 4,
+      "todo": 0
+    },
+    "skipReasons": [
+      "ok 4461 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+      "ok 5866 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+      "ok 6176 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+      "ok 6178 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+    ],
+    "logSha256": "c2018b1e659dfc3c5dae381b58c79b0a4233366290371132e1dee29ce9901f87",
+    "log": "producer-functional-round/second-full-regression.tap.gz",
+    "failure": "Original risk-workbench-http forged receipt/epoch case hit studio fixture timeout; HTTP request limit 5000 ms, test limit 45000 ms.",
+    "cause": "Not established. Same unmodified file passed 8/8 independently; no source, assertions or timeouts were changed.",
+    "targetedAfter": {
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "log": "producer-functional-round/risk-http-isolated.tap.gz"
+    },
+    "finalRun": "Same frozen source rerun with local test concurrency 2; complete result is nativeRegression."
+  },
+  "userReportedDeviceStatus": {
+    "date": "2026-11-30",
+    "timeZone": "Asia/Shanghai",
+    "currentApplicationCanReceive": true,
+    "source": "User explicitly reported their phone can receive and authorized one private test message.",
+    "correlatedCurrentCandidateTestSent": false,
+    "pending": "Current official application URL and authorized management session are not available in this workspace."
+  }
 }

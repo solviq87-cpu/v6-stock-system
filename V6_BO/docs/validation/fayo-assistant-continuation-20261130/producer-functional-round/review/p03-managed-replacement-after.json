@@ -1,0 +1,32 @@
+{
+  "case": "configured buffer replaced by stronger new reservation after saved settings removal",
+  "jobs": 0,
+  "released": [
+    {
+      "code": "000001",
+      "type": "trendsig"
+    },
+    "trendsig"
+  ],
+  "logs": [
+    [
+      "盘中推送·订阅未纳入",
+      "[原盘中消息未进入发送]",
+      {
+        "note": "saved-settings-removed",
+        "extra": {
+          "producerId": "p03-intraday",
+          "filteredItems": 1,
+          "ruleApproval": "not-evaluated"
+        }
+      }
+    ]
+  ],
+  "pass": true,
+  "scope": "Actual enqueue/flush interface composition; upstream govTake same-type guard remains; no real network",
+  "sourceHashes": {
+    "V6_BO/server.js": "ca4d8407e4a053fa12dc2706fd8cb83f32e902028cee2b78ce4ee8c1b8e7c8e9",
+    "V6_BO/src/server/assistant-intraday-producer.js": "a811c1cd09a645689c8250aee0595da0e5027a37d959e1713299aded92661c2c",
+    "V6_BO/tests/assistant-intraday-producer.test.js": "ea39b470240862da6aceb335c296d4224d3f2aafa6913246203d692892b23d60"
+  }
+}

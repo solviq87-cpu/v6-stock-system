@@ -5605,7 +5605,8 @@ async function rebuildPool({follow = false} = {}) {
     //    同一点上各发一条「═══ 📊 量化看盘·盘中推送 ═══」。现在统一走 enqueueIntradayMsg：
     //    同一出口、同一节流、到点合并成一条（见该函数注释）。
     enqueueIntradayMsg(`═══ 📊 量化看盘·盘中推送 ═══\n${[poolMsgPart, trendMsgPart].filter(Boolean).join('\n')}${govFoot()}`,
-      recommendationSendOptions([..._poolRows, ..._trendRows], { undo: _u, modDay: _md }));
+      recommendationSendOptions([..._poolRows, ..._trendRows], { undo: _u, modDay: _md,
+        intradaySourceRows:[..._poolRows,..._trendRows] }));
   }
   // 统计被拦下的票里有多少是"市值不够"和"上蹿下跳"，写进 S 供面板/接口解释
   S.trendRej = trendRej;
@@ -6656,7 +6657,7 @@ async function tick() {
     // 去重推送——同一轮触发的信号聚合为一条精美快报
     // ⚠️ 强势信号（封板/涨停概率≥90/主力净占比>8）用 3 分钟短窗口，允许重复推送，
     //    避免"最凶的那几只"被 10 分钟去重挡住后彻底失联。
-    const fired = [];
+    const fired = [], firedReservations = new Map();
     // 快报类型 → 学习样本类型（抽出成函数，节流器要用同一套映射，否则两边会对不上）
     const alertType = a => a.type === '后排涨停概率' ? 'ztprob'
       : a.type === '大单快速流入' ? 'fastin'
@@ -6728,6 +6729,7 @@ async function tick() {
       S.signals.unshift(frozenSignal);
       if (S.signals.length > dataCapOf('signals')) S.signals.pop();
       fired.push(frozenSignal);
+      firedReservations.set(frozenSignal,{undo:_gv.undo?[_gv.undo]:[],modDay:[alertType(a)]});
       // 🔁 持续大单流入特别提醒：同一只票今日第 2 次及以上命中大单快速流入
       //    用户原话「大单重复流入也可以特别提醒」—— 反复扫货 = 主力持续吸筹，
       //    是比单次更强的多头信号，值得单独再发一条。
@@ -6753,7 +6755,7 @@ async function tick() {
       }
     }
     if (fired.length) {
-      enqueueIntraday(fired);   // 不再一命中就发：攒一批合并成一条（降噪，见 enqueueIntraday）
+      enqueueIntraday(fired,firedReservations);   // 原占位随同一事件进入合并器；确定未发送才退回。
       // 实时触达面板（尤其"后排涨停概率"这类秒级机会）
       sseSend('signal', {
         time: new Date().toLocaleTimeString('zh-CN'),
@@ -10413,6 +10415,26 @@ function pushAll(text, force, opts) {
     _pushLast = { ret: true, sent: false, why: '副本拦截（本实例不外发）', t: Date.now() };
     return true;   // 副本：本轮终结（不对外发，但也不能让调用方无限重试烧数据源）
   }
+  // Narrow only original validated stock deliveries. Bare risk/security
+  // messages and a valid assistant capability keep their own review chains.
+  let _stockSubscription=null;
+  if(!_assistantGrant&&['intraday-recommendation','historical-trigger-observation','dated-stock-observation'].includes(delivery.kind)){
+    _stockSubscription=require('./src/server/assistant-stock-producer').createStockProducerGuard({
+      delivery,options:opts,text,bodyCodes:_codes,namedStocks:S.stocks||[],
+      bodySectors:(S.sectors||[]).filter(row=>explicitNewsSectorMatch(text,row.name)).map(row=>row.name),
+      readConfiguration:()=>{userConfigStore.verify();return {configured:S.config?.investmentAssistant!==undefined,
+        preferences:S.config?.investmentAssistant};},
+      readHoldings:()=>HD.raw?.items,readWatchlist:()=>fastStockWatch.read(),personalAllowed:()=>opts.private===true&&privReady()});
+    const checked=_stockSubscription?.beforeSend();
+    if(!checked?.ok){
+      govReleaseAll(opts.undo||[]);
+      for(const mod of (Array.isArray(opts.modDay)?opts.modDay:opts.modDay?[opts.modDay]:[]))modDayRelease(mod);
+      _pushLast={ret:false,sent:false,why:checked?.why||'原股票订阅无法复核',t:Date.now()};
+      pushLog('股票订阅未通过·不外发','[原结构化股票消息已暂停]',_extra({note:checked?.reason||'stock-subscription-unavailable'}));
+      return false;
+    }
+    opts=_stockSubscription.options;
+  }
   // 「少而精」条数闸门：超限就只进面板流水、不往手机发。
   // 面板照样能查到被拦了什么（/api/push-log），免得"没收到"又说不清是被拦还是坏了。
   const _mg = _assistantGrant?.bypassOrdinaryQuota===true
@@ -10496,9 +10518,15 @@ function pushAll(text, force, opts) {
   } : null;
   // Preserve the original private queue entry point. An observation's dynamic
   // validity check can only add a restriction after the existing news review.
-  const _newsBeforeSend = opts.private&&typeof opts.beforeSend==='function'?()=>{
+  const _newsBeforeSend = _stockSubscription||opts.private&&typeof opts.beforeSend==='function'?()=>{
     const review=_newsReviewBeforeSend?_newsReviewBeforeSend():{ok:true};
     if(!review.ok)return review;
+    if(_stockSubscription){
+      const checked=_stockSubscription.beforeSend();if(!checked.ok)return checked;
+      // Original callbacks may invalidate news or advance the quote clock.
+      // Reuse the same evidence review after they complete, before any I/O.
+      return _newsReviewBeforeSend?_newsReviewBeforeSend():checked;
+    }
     try{const checked=opts.beforeSend();return checked===true?{ok:true}:
       checked&&typeof checked==='object'?checked:{ok:false,why:'私密消息出队条件未通过'};}
     catch{return {ok:false,why:'私密消息出队条件无法核验'};}
@@ -10632,13 +10660,25 @@ const pushWecom = pushAll; // 兼容旧调用
 const PAPER_PUSH = { buf: [], timer: null, lastSent: 0 };
 const PAPER_PUSH_GAP = 5 * 60 * 1000;    // 两条模拟盘汇总最短间隔 5 分钟
 const PAPER_PUSH_WAIT = 90 * 1000;       // 命中后最多等 90 秒必发
-function pushPaperDigest(line) {
-  PAPER_PUSH.buf.push(line);
+let _assistantPaperDigest=null;
+function investmentAssistantPaperProducer(){
+  return _assistantPaperDigest??=require('./src/server/assistant-paper-producer').createPaperDigestProducer({
+    readBook:key=>({book:_paperAuthority[key].read(),expectedRevision:_paperAuthorityRevision[key]}),
+    preferences:()=>{userConfigStore.verify();return S.config.investmentAssistant;},
+    isPrimary:()=>!isReplica()
+  });
+}
+function pushPaperDigest(line, context) {
+  // The account commit is already complete. Failure here only suppresses the
+  // notification; it must never modify or replay the original trade.
+  const producer=investmentAssistantPaperProducer(),record=producer.capture(line,context);
+  if(!record){pushLog('模拟盘通知未入队','[原成交记录或订阅无法核验]');return false;}
+  PAPER_PUSH.buf.push(record);
   if (PAPER_PUSH.timer) return;
   const wait = Math.max(5000, Math.min(PAPER_PUSH_WAIT, PAPER_PUSH_GAP - (Date.now() - PAPER_PUSH.lastSent)));
   PAPER_PUSH.timer = setTimeout(() => {
     PAPER_PUSH.timer = null;
-    const items = PAPER_PUSH.buf; PAPER_PUSH.buf = []; PAPER_PUSH.lastSent = Date.now();
+    const items = PAPER_PUSH.buf.filter(item=>producer.review(item).ok); PAPER_PUSH.buf = []; PAPER_PUSH.lastSent = Date.now();
     if (!items.length) return;
     // ⛔ 2026-10-06 补：这条含【账户金额 + 逐笔买卖明细】，属于和持仓同级的私密数据。
     //    以前没打任何私密标记 → 走 sseSend('alert') **广播给所有 SSE 连接**，
@@ -10646,8 +10686,13 @@ function pushPaperDigest(line) {
     //    这里用 sseEdit 而不是 private：外发仍走当前主机器人（行为不变），只把面板广播收窄到开发者连接。
     // ⛔ go 轮 A10（2026-10-13）：用户决策「模拟盘动态 → 改私密」—— 外发也从群机器人改为私密机器人
     //    （sseEdit 保留：只读连接本来就不该看到账户明细，两个标记各管一头，不互相替代）。
-    pushAll(`═══ 💰 模拟盘动态 ═══\n` + items.join('\n') + '\n（模拟盘分笔操作每 5 分钟合并汇总一次，逐笔明细见面板）', false, { sseEdit: true, private: true });
+    const beforeSend=()=>{
+      for(const item of items){const checked=producer.review(item);if(!checked.ok)return checked;}
+      return {ok:true};
+    };
+    pushAll(`═══ 💰 模拟盘动态 ═══\n` + items.map(item=>item.text).join('\n') + '\n（模拟盘分笔操作每 5 分钟合并汇总一次，逐笔明细见面板）', false, { sseEdit: true, private: true, beforeSend });
   }, wait);
+  return true;
 }
 
 // ---------------- 飞书自定义机器人（唯一主通道，2026-09-28 取代企业微信）----------------
@@ -11029,23 +11074,68 @@ const INTRADAY_MIN_GAP = 3 * 60 * 1000;   // 两份盘中快报最短间隔 3 �
 const INTRADAY_MAX_WAIT = 60 * 1000;      // 命中后最多等 60 秒必发，保证时效
 const INTRADAY_MAX_ITEMS = 4;             // 每份快报最多推 4 只
 const ALERT_RANK = { '涨停': 0, '后排涨停概率': 1, '大单快速流入': 2, '趋势票': 3 };
+let _assistantIntradayProducer = null;
+function assistantIntradayProducer() {
+  return _assistantIntradayProducer ||= require('./src/server/assistant-intraday-producer').createAssistantIntradayProducer({
+    readConfiguration:()=>{
+      userConfigStore.verify();
+      return {configured:Object.hasOwn(S.config,'investmentAssistant'),preferences:S.config.investmentAssistant};
+    },
+    readHoldings:()=>HD.raw?.items,readWatchlist:()=>fastStockWatch.read()
+  });
+}
+function releaseIntradayEntry(entry, retained = []) {
+  const handles=entry?.reservation;
+  if(!handles)return;
+  // Only caller-supplied, original reservation handles may be returned. A
+  // duplicate buffer row must not release a handle retained by its replacement.
+  const original=Array.isArray(handles.undo)?handles.undo:[];
+  const modules=Array.isArray(handles.modDay)?handles.modDay:handles.modDay?[handles.modDay]:[];
+  const protectedKeys=new Set(retained.flatMap(item=>item.reservation.undo).map(item=>JSON.stringify(item)));
+  const undo=original.filter(item=>!protectedKeys.has(JSON.stringify(item)));
+  if(undo.length)govReleaseAll(undo);
+  if(undo.length===original.length)for(const mod of modules)modDayRelease(mod);
+}
+function logIntradaySubscriptionBlock(reason, count) {
+  if(count>0)pushLog('盘中推送·订阅未纳入','[原盘中消息未进入发送]',
+    {note:reason,extra:{producerId:'p03-intraday',filteredItems:count,ruleApproval:'not-evaluated'}});
+}
+function intradaySendOptions(text, options, entries, configured) {
+  const producer=assistantIntradayProducer();
+  return {...options,private:true,public:false,
+    intradayProducer:producer.metadata(entries,text),
+    beforeSend:producer.beforeSend(entries,{requireConfigured:configured})};
+}
 function alertScore(a) {
   return (a.prob || 0) * 2 + (a.riseProb || 0) + (a.mainPct || 0) * 3 + (a.strong ? 30 : 0);
 }
-function enqueueIntraday(list) {
-  const trace=require('./src/core/runtime-trace');
+function enqueueIntraday(list, reservations) {
+  const trace=require('./src/core/runtime-trace'),producer=assistantIntradayProducer();
   for (const a of list) {
+    let captured;
+    try{captured=producer.captureRow(a,reservations?.get(a));}
+    catch{releaseIntradayEntry({reservation:reservations?.get(a)});logIntradaySubscriptionBlock('original-input-unavailable',1);continue;}
+    const selected=producer.select([captured]);
+    if(selected.rejected.length){releaseIntradayEntry(captured);logIntradaySubscriptionBlock(selected.rejected[0].reason,1);continue;}
     const k = a.type + ':' + a.code;
     const old = INTRADAY.buf.get(k);
     if (!old) {
-      INTRADAY.buf.set(k, trace.associate(a));
+      INTRADAY.buf.set(k, trace.associate(captured));
       if (!INTRADAY.firstAt) INTRADAY.firstAt = Date.now();
       continue;
     }
     // 同一窗口内重复命中：保留评分更高的那条，避免被后面一次弱信号覆盖掉
-    if (alertScore(a) >= alertScore(old)) INTRADAY.buf.set(k, trace.associate(a));
+    if (alertScore(captured.row) >= alertScore(old.row)) {
+      const reservation=captured.reservation.undo.length||captured.reservation.modDay.length
+        ?captured.reservation:old.reservation;
+      // A new reservation does not erase the buffered event's saved-settings
+      // requirement. Carry that binding independently of which handle survives.
+      captured=producer.captureRow(captured.row,reservation,[captured,old]);
+      releaseIntradayEntry(old,[captured]);
+      INTRADAY.buf.set(k, trace.associate(captured));
+    } else releaseIntradayEntry(captured,[old]);
   }
-  if (INTRADAY.timer) return;
+  if (INTRADAY.timer || !INTRADAY.buf.size) return;
   const since = Date.now() - INTRADAY.lastSent;
   const wait = Math.max(5000, Math.min(INTRADAY_MAX_WAIT, INTRADAY_MIN_GAP - since));
   INTRADAY.timer = setTimeout(() => { INTRADAY.timer = null; flushIntraday(); }, wait);
@@ -11055,40 +11145,53 @@ function enqueueIntraday(list) {
 // 距上一份不足 3 分钟就入队等下一场 flush（与信号缓冲合并成一条），够距就直接发。
 // ⛔ 这是 10-13「四秒连发两条盘中推送」的修法：直推段不再绕过 INTRADAY 自己发。
 function enqueueIntradayMsg(text, opt) {
+  const producer=assistantIntradayProducer();let captured;
+  try{captured=producer.capturePart(text,opt||{});}
+  catch{releaseIntradayEntry({reservation:{undo:opt?.undo||[],modDay:Array.isArray(opt?.modDay)?opt.modDay:opt?.modDay?[opt.modDay]:[]}});
+    logIntradaySubscriptionBlock('original-part-unavailable',1);return;}
+  const selected=producer.select([captured]);
+  if(selected.rejected.length){releaseIntradayEntry(captured);logIntradaySubscriptionBlock(selected.rejected[0].reason,1);return;}
   const since = Date.now() - INTRADAY.lastSent;
   if (!INTRADAY.timer && since >= INTRADAY_MIN_GAP) {
     INTRADAY.lastSent = Date.now();
-    pushAll(text, false, opt || {});
+    pushAll(captured.text, false, intradaySendOptions(captured.text,captured.options,[captured],selected.configured));
     return;
   }
-  INTRADAY.parts.push(require('./src/core/runtime-trace').associate({ text, opt: opt || {} }));
+  INTRADAY.parts.push(require('./src/core/runtime-trace').associate(captured));
   if (INTRADAY.timer) return;
   const wait = Math.max(5000, Math.min(INTRADAY_MAX_WAIT, INTRADAY_MIN_GAP - since));
   INTRADAY.timer = setTimeout(() => { INTRADAY.timer = null; flushIntraday(); }, wait);
   console.log('[盘中推送] 直推段入队，' + Math.round(wait / 1000) + ' 秒后与信号快报合并发出');
 }
 function flushIntraday() {
-  const list = [...INTRADAY.buf.values()];
-  const parts = INTRADAY.parts.splice(0);   // hg 轮：直推段与信号快报在同一场 flush 里合并
+  const buffered = [...INTRADAY.buf.values(),...INTRADAY.parts.splice(0)];
   const since = INTRADAY.firstAt;
-  INTRADAY.buf.clear(); INTRADAY.firstAt = 0; INTRADAY.lastSent = Date.now();
-  if (!list.length && !parts.length) return;
+  INTRADAY.buf.clear(); INTRADAY.firstAt = 0;
+  if(INTRADAY.timer){clearTimeout(INTRADAY.timer);INTRADAY.timer=null;}
+  if (!buffered.length) return;
+  const producer=assistantIntradayProducer(),selected=producer.select(buffered);
+  for(const denied of selected.rejected)releaseIntradayEntry(denied.entry,selected.accepted);
+  if(selected.rejected.length)logIntradaySubscriptionBlock(selected.rejected[0].reason,selected.rejected.length);
+  const list=selected.accepted.filter(entry=>entry.kind==='row'),parts=selected.accepted.filter(entry=>entry.kind==='part');
+  if(!list.length&&!parts.length)return;
   // go 轮 A6：盘中预警汇总改私密（hg 轮起直推段也合并进这一条，private 统一在这里）；
-  const trace=require('./src/core/runtime-trace'),origins=[];
+  const trace=require('./src/core/runtime-trace'),origins=[],included=[];
   let msg = '', opt = { private: true };
   if (list.length) {
-    list.sort((x, y) => (ALERT_RANK[x.type] ?? 9) - (ALERT_RANK[y.type] ?? 9) || alertScore(y) - alertScore(x));
-    const top = list.slice(0, INTRADAY_MAX_ITEMS);
-    origins.push(...top.map(trace.contextOf));
+    list.sort((x, y) => (ALERT_RANK[x.row.type] ?? 9) - (ALERT_RANK[y.row.type] ?? 9) || alertScore(y.row) - alertScore(x.row));
+    const chosen=list.slice(0,INTRADAY_MAX_ITEMS),top=chosen.map(entry=>entry.row);
+    for(const omitted of list.slice(INTRADAY_MAX_ITEMS))releaseIntradayEntry(omitted,[...chosen,...parts]);
+    included.push(...chosen);origins.push(...chosen.map(trace.contextOf));
     opt.recommendationRows = freezeRecommendationRows(top, true);
     opt.newsRecommendationRows = freezeNewsRecommendationRows(top);
+    opt.undo=chosen.flatMap(entry=>entry.reservation.undo);opt.modDay=chosen.flatMap(entry=>entry.reservation.modDay);
     // Persist only the exact signals included in this batch, never omitted rows.
     opt.signalRefs = top.map(a => ({ code: a.code, type: a.type, ts: a.ts, ...(/^[a-f0-9]{64}$/.test(a.signalId||'')?{signalId:a.signalId}:{}) }));
     // ⛔ 缓冲区是 (信号类型:代码) 键的 Map —— 同一只票在「涨停」与「大单流入」两个模块下各占一条。
     //    所以 list.length 是**信号条数**，不是股票只数；文案里那个"只"必须数去重后的代码。
     //    （旧写法直接把条数当只数报，命中 5 条里若有 1 只占两条，用户读到的是"共命中 5 只"—— 只有 4 只票。）
     const codesOf = arr => new Set(arr.map(a => a && a.code).filter(Boolean));
-    const allCodes = codesOf(list), topCodes = codesOf(top);
+    const allCodes = codesOf(list.map(entry=>entry.row)), topCodes = codesOf(top);
     msg = buildAlertsReport(top, {
       total: list.length,                       // 条
       rest: list.length - top.length,           // 条
@@ -11105,17 +11208,20 @@ function flushIntraday() {
   for (const p of parts) {
     const body = String(p.text || '').replace(/^═══ 📊 量化看盘·盘中推送 ═══\n?/, '');
     if (!body) continue;
-    origins.push(trace.contextOf(p));
+    origins.push(trace.contextOf(p));included.push(p);
     msg = msg ? msg + '\n' + body : body;
-    if (p.opt && p.opt.undo) opt.undo = (opt.undo || []).concat(p.opt.undo);
-    if (p.opt && Array.isArray(p.opt.recommendationRows)) opt.recommendationRows = (opt.recommendationRows || []).concat(p.opt.recommendationRows);
-    if (p.opt && Array.isArray(p.opt.newsRecommendationRows)) opt.newsRecommendationRows = (opt.newsRecommendationRows || []).concat(p.opt.newsRecommendationRows);
-    if (p.opt && p.opt.modDay) {
-      const ms = Array.isArray(p.opt.modDay) ? p.opt.modDay : [p.opt.modDay];
+    if (p.options && p.options.undo) opt.undo = (opt.undo || []).concat(p.options.undo);
+    if (p.options && Array.isArray(p.options.recommendationRows)) opt.recommendationRows = (opt.recommendationRows || []).concat(p.options.recommendationRows);
+    if (p.options && Array.isArray(p.options.newsRecommendationRows)) opt.newsRecommendationRows = (opt.newsRecommendationRows || []).concat(p.options.newsRecommendationRows);
+    if (p.options && Array.isArray(p.options.signalRefs)) opt.signalRefs=(opt.signalRefs||[]).concat(p.options.signalRefs);
+    if (p.options && p.options.modDay) {
+      const ms = Array.isArray(p.options.modDay) ? p.options.modDay : [p.options.modDay];
       opt.modDay = (opt.modDay || []).concat(ms);
     }
   }
   if (!msg) return;
+  INTRADAY.lastSent=Date.now();
+  opt=intradaySendOptions(msg,opt,included,selected.configured);
   trace.detached(()=>trace.withLinks(origins,()=>trace.sync('notification.digest',span=>{
     if(!pushAll(msg, false, opt))span.mark('blocked','NOTIFICATION_BLOCKED');
   })));
@@ -11123,7 +11229,7 @@ function flushIntraday() {
 
 function buildAlertsReport(list, opt) {
   const ORDER = ['涨停概率预警', '大单流入', '趋势票信号', '涨停封板'];
-  const GROUP = { '后排涨停概率': '涨停概率预警', '大单快速流入': '大单流入', '趋势票': '趋势票信号', '涨停': '涨停封板' };
+  const GROUP = { '后排涨停概率': '涨停概率预警', '大单快速流入': '大单流入', '🔁 持续大单流入': '大单流入', '趋势票': '趋势票信号', '涨停': '涨停封板' };
   const pct = v => `${(v || 0) >= 0 ? '+' : ''}${(v || 0).toFixed(2)}%`;
   // 强势信号会被重复推送，标上「第N次」让用户知道是加推而不是啰嗦
   const head = a => `${a.strong ? '🔥' : '▪'} ${a.name}(${a.code})`;
@@ -15867,7 +15973,7 @@ function paperBuy(key, cands, pm, reasonOf) {
     pushPaperDigest(`【买入】${cfg.name} ` + bought.map(cd => {
       const p = committedAccount.positions[cd];
       return `▪ ${p.name}(${p.code}) ${p.shares}股 @ ${p.buyPrice}元 | ${p.reason}`;
-    }).join('\n') + `\n  持仓 ${Object.keys(committedAccount.positions).length}/${cfg.maxPos} · 剩余现金 ${committedAccount.cash.toFixed(0)}元`);
+    }).join('\n') + `\n  持仓 ${Object.keys(committedAccount.positions).length}/${cfg.maxPos} · 剩余现金 ${committedAccount.cash.toFixed(0)}元`,{accountKey:key,side:'buy',codes:bought});
   }
 }
 // ---------------- A股 T+1：当日买入的股票当日不可卖出 ----------------
@@ -15948,7 +16054,7 @@ function paperSell(key, code, price, reason) {
   if (acc.trades.length > dataCapOf('paperTrades')) { acc.trades.pop(); acc.tradesDropped = (Number(acc.tradesDropped) || 0) + 1; }
   const committed=savePaper('sync',key,executionQuotes);if(!committed)return;
   const pct = +((price / pos.buyPrice - 1) * 100).toFixed(2);
-  pushPaperDigest(`【卖出】${cfg.name} ▪ ${pos.name}(${code}) ${pos.shares}股 @ ${price}元 (${pct >= 0 ? '+' : ''}${pct}%)\n  理由: ${reason} | 本次盈亏 ${pnl >= 0 ? '+' : ''}${pnl}元 · 剩余现金 ${PAPER[key].cash.toFixed(0)}元`);
+  pushPaperDigest(`【卖出】${cfg.name} ▪ ${pos.name}(${code}) ${pos.shares}股 @ ${price}元 (${pct >= 0 ? '+' : ''}${pct}%)\n  理由: ${reason} | 本次盈亏 ${pnl >= 0 ? '+' : ''}${pnl}元 · 剩余现金 ${PAPER[key].cash.toFixed(0)}元`,{accountKey:key,side:'sell',codes:[code]});
 }
 // 收益联动（移动止损保护线）：盈利攀升时止损线同步上移锁定收益
 // ⛔ 2026-10-06 修：保护线必须用【收益峰值 peak】当锚，不能拿【当前收益 profit】当锚。
@@ -16705,9 +16811,11 @@ async function refreshNews() {
     }
     if (freshGood.length && newsSession) {
       for (const x of freshGood) S.news.goodPushed.add(x.id);
-      const list = freshGood.slice(0, 8);
+      const {sealNewsItems,newsProducerSendGuard}=require('./src/server/news-producer-send-guard');
+      const list = sealNewsItems(freshGood.slice(0, 8));
       const personal = privateNewsRelevance().prepare(list);
-      pushAll('═══ 📰 利好消息·关联个股 ═══\n快讯正向分类线索，未经独立核实，不作为入选或买卖依据。\n' + list.map(x => {
+      const contentCodes=new Set(list.flatMap(x=>x.codes));
+      const message='═══ 📰 利好消息·关联个股 ═══\n快讯正向分类线索，未经独立核实，不作为入选或买卖依据。\n' + list.map(x => {
         // 板块间接影响个股：新闻提到的板块成分股Top4（缓存有则显示）
         const ind = [];
         for (const nm of (x.sectors || [])) {
@@ -16716,6 +16824,7 @@ async function refreshNews() {
           for (const s of c.list) {
             if (x.codes.includes(s.code) || ind.some(i => i.code === s.code) || A.isJunkName(s.name)) continue;
             ind.push(s);
+            contentCodes.add(s.code);
             if (ind.length >= 4) break;
           }
           if (ind.length >= 4) break;
@@ -16723,8 +16832,16 @@ async function refreshNews() {
         return `▪ ${x.title}\n  关联: ${x.codes.map(c => (nameOf.get(c) || '') + '(' + c + ')').join('、')}\n  关键词归类（待核实）: ${x.why || '正向关键词线索'}` +
           `${ind.length ? `\n  板块关联线索（待核实）(${x.sectors.join('/')}): ${ind.map(s => `${s.name} ${s.pct > 0 ? '+' : ''}${s.pct}%`).join('、')}` : ''}` +
           `${x.summary ? '\n  摘要: ' + x.summary : ''}`;
-      }).join('\n') + (freshGood.length > 8 ? `\n…另有${freshGood.length - 8}条见面板` : '') + personal.suffix, false, {private:true,
-        beforeSend:personal.beforeSend||undefined,
+      }).join('\n') + (freshGood.length > 8 ? `\n…另有${freshGood.length - 8}条见面板` : '') + personal.suffix;
+      const beforeSend=newsProducerSendGuard({items:list,
+        contentCodes:[...new Set([...contentCodes,...extractStockCodes(message)])],
+        contentSectors:[...new Set([...list.flatMap(x=>x.sectors||[]),
+          ...(S.sectors||[]).filter(s=>explicitNewsSectorMatch(message,s.name)).map(s=>s.name)])],
+        allowOriginalNewsItem:newsDecisionAllowsItem,beforeSend:personal.beforeSend,
+        isAuthorized:()=>!isReplica()&&privReady(),sourceReady:()=>newsRiskSnapshotView().status==='available',
+        readPreferences:()=>S.config?.investmentAssistant===undefined?undefined:investmentAssistantPreferences(),
+        readHoldings:()=>HD.raw?.items,readWatchlist:()=>fastStockWatch.read()});
+      pushAll(message, false, {private:true,beforeSend,
         // The original news gate has already bound each displayed direct stock
         // to the current journal revision. Indirect sector clues stay unknown.
         signalRefs:list.filter(x=>newsDecisionAllowsItem(x)&&/^[a-f0-9]{64}$/.test(x.newsEvidence?.eventHash||'')&&Number.isSafeInteger(x.newsEvidence?.recordedAt)).flatMap(x=>x.codes.map(code=>({code,type:'news-evidence-revision',ts:x.newsEvidence.recordedAt,signalId:x.newsEvidence.eventHash})))});

@@ -117,7 +117,9 @@ test('unknown receipt preserves the existing send-result-unknown contract',()=>{
 });
 test('essential flag cannot bypass replica exclusion and historical observation keeps its purpose',()=>{
  const logs=[],sends=[];
- const c=vm.createContext({prepareRecommendationDelivery:text=>({ok:true,text,kind:'historical-trigger-observation'}),
+ const c=vm.createContext({require:require('node:module').createRequire(require.resolve('../server')),
+  S:{config:{},stocks:[],sectors:[]},userConfigStore:{verify(){}},
+  prepareRecommendationDelivery:text=>({ok:true,text,kind:'historical-trigger-observation'}),
   redactSecrets:x=>x,extractStockCodes:()=>[],inManualPush:()=>false,isReplica:()=>true,
   console:{log(){}},pushLog:(...args)=>logs.push(args),sseSendEdit(){},sseSend(){},
   feishuSendPrivate:()=>{sends.push('private');return Promise.resolve({ok:true});}});
@@ -125,5 +127,5 @@ test('essential flag cannot bypass replica exclusion and historical observation 
  assert.equal(sends.length,0);assert.match(logs[0][0],/副本拦截/);
  c.isReplica=()=>false;Object.assign(c,{msgGate:()=>({ok:true}),inQuietHours:()=>false,privReady:()=>true,
   feishuSendPrivate:(_text,opts)=>{assert.equal(opts.forceHistoricalObservation,true);return new Promise(()=>{});}});
- assert.equal(c.pushAll('historical observation',false,{recommendationRows:[{}]}),true);
+ assert.equal(c.pushAll('historical observation',false,{recommendationRows:[{code:'600000'}]}),true);
 });

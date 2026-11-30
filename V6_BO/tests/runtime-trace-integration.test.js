@@ -40,7 +40,7 @@ test('actual rebuild root records provider failure and leaves original exception
 test('actual merged digest links selected origins only, not dropped signals or ambient timer root',()=>{
  const sends=[],h=harness({INTRADAY:{buf:new Map(),parts:[],timer:1,firstAt:0,lastSent:now},INTRADAY_MAX_ITEMS:1,ALERT_RANK:{},alertScore:r=>r.score,
   freezeRecommendationRows:rows=>rows,freezeNewsRecommendationRows:()=>[],buildAlertsReport:()=> 'fixture digest',pushAll:(msg,force,opt)=>{sends.push({msg,force,opt});return true;}});
- h.load('enqueueIntraday','enqueueIntradayMsg','flushIntraday');const contexts={};
+ require('./helpers/intraday-producer-fixture').install(h.c);const contexts={};
  h.trace.sync('task.tick',()=>{contexts.keep=h.trace.capture();h.c.enqueueIntraday([{code:'600001',type:'a',score:5,ts:now}]);});
  h.trace.sync('task.tick',()=>{contexts.drop=h.trace.capture();h.c.enqueueIntraday([{code:'600002',type:'b',score:1,ts:now}]);});
  h.trace.sync('task.pool',()=>{contexts.part=h.trace.capture();h.c.enqueueIntradayMsg('fixture part',{});});

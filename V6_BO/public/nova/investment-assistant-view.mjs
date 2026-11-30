@@ -1,7 +1,7 @@
 // Presentation and configuration drafts only. The existing backend owns every
 // source observation, policy verdict, private channel and delivery transition.
 export const ASSISTANT_CATEGORY_LABELS=Object.freeze({market:'市场提醒',sector:'板块与资金',stock:'智能个股',
-  portfolio:'持仓与账户风险',research:'AI 研究',operations:'系统运行',news:'新闻与政策',security:'账户安全'});
+  portfolio:'持仓与账户通知',research:'AI 研究',operations:'系统运行',news:'新闻与政策',security:'账户安全'});
 export const ASSISTANT_REPORT_LABELS=Object.freeze({premarket:'盘前计划',auction:'集合竞价分析',noon:'午间总结',close:'收盘复盘',evening:'明日投资预案'});
 const MODE_LABELS=Object.freeze({'holdings-only':'只关注持仓','watchlist-only':'只关注自选股','industries-only':'关注指定行业',
   'important-opportunities':'只接收重要机会','risk-only':'只接收风险提醒','market-summary':'完整市场摘要','ai-research':'AI 研究总结',custom:'自定义组合'});
@@ -119,7 +119,7 @@ export function renderInvestmentAssistant(ctx,ui){
   if(ctx.role!=='edit')return privateView();
   const host=el('div',{class:'fy-stack fy-assistant','data-investment-assistant':'true'});
   const labels={...ASSISTANT_CATEGORY_LABELS,...ASSISTANT_REPORT_LABELS};
-  const describePath=path=>labels[path.split('.')[1]]||({enabled:'助理报告开关',mode:'订阅模式',industries:'关注行业',
+  const describePath=path=>labels[path.split('.')[1]]||({enabled:'助理推送开关',mode:'订阅模式',industries:'关注行业',
     maxOrdinaryPerDay:'每日上限',cooldownMinutes:'冷却时间',investmentHorizon:'投资周期',includeLowConfidence:'低置信度线索'})[path]||path;
   function readView(data){
     if(data?.ok!==true||data.readOnly!==true||data.canTrade!==false||!Number.isSafeInteger(data.revision))
@@ -153,7 +153,7 @@ export function renderInvestmentAssistant(ctx,ui){
     const industries=control('industries',input('industries',current.industries.join('，'),'text',{maxlength:8099}),'关注行业','industries');
     const group=(title,...children)=>el('section',{class:'fy-assistant-fields'},el('h4',{},title),el('div',{class:'fy-form-grid'},children));
     const formControls=[
-      group('订阅范围',checked('enabled','启用投资助理报告'),field('订阅模式',mode),modeNote,
+      group('订阅范围',checked('enabled','启用投资助理推送'),field('订阅模式',mode),modeNote,
         field('指定行业（行业模式使用）',industries,'使用逗号分隔；沿用系统已有行业名称。'),
         field('投资周期',control('investmentHorizon',select('investmentHorizon',Object.entries(HORIZONS),current.investmentHorizon),'投资周期')),
         checked('includeLowConfidence','允许汇总三级研究线索')),
@@ -161,7 +161,7 @@ export function renderInvestmentAssistant(ctx,ui){
       group('定时报告 · 北京时间',Object.entries(ASSISTANT_REPORT_LABELS).map(([key,title])=>el('div',{class:'fy-assistant-time'},
         checked('schedule.'+key+'.enabled',title),item('schedule.'+key+'.time',title+'时间','time',
           {required:true,...(key==='auction'?{min:'09:25',max:'09:29'}:key==='premarket'?{max:'09:24'}:key==='close'?{min:'15:00'}:{})}))),
-        checked('schedule.monitor','盘中监控偏好'),checked('schedule.nonTradingResearch','非交易日研究报告'),
+        checked('schedule.monitor','盘中监控推送'),checked('schedule.nonTradingResearch','非交易日研究报告'),
         checked('schedule.weekendSummary','周末研究总结偏好')),
       group('频率与免打扰',item('maxOrdinaryPerDay','普通消息每日上限','number',{required:true,min:0,max:200,step:1},'0 表示不设普通消息数量上限，平台限流与正式审核仍生效。'),
         item('cooldownMinutes','普通消息冷却（分钟）','number',{required:true,min:0,max:10080,step:1}),

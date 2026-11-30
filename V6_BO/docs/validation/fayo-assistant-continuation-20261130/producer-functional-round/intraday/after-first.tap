@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: actual P03 preserves an unconfigured legacy user and original private renderer
+ok 1 - actual P03 preserves an unconfigured legacy user and original private renderer
+  ---
+  duration_ms: 7.1469
+  type: 'test'
+  ...
+# Subtest: actual P03 obeys explicitly saved disabled on both entry points
+ok 2 - actual P03 obeys explicitly saved disabled on both entry points
+  ---
+  duration_ms: 4.029051
+  type: 'test'
+  ...
+# Subtest: actual P03 obeys explicitly saved monitor off on both entry points
+ok 3 - actual P03 obeys explicitly saved monitor off on both entry points
+  ---
+  duration_ms: 4.006962
+  type: 'test'
+  ...
+# Subtest: actual P03 obeys explicitly saved stock category off on both entry points
+ok 4 - actual P03 obeys explicitly saved stock category off on both entry points
+  ---
+  duration_ms: 3.450386
+  type: 'test'
+  ...
+# Subtest: actual P03 filters saved watch scope before ranking and the original four-item cap
+ok 5 - actual P03 filters saved watch scope before ranking and the original four-item cap
+  ---
+  duration_ms: 27.981219
+  type: 'test'
+  ...
+# Subtest: actual P03 holdings scope uses the current original holdings reader
+ok 6 - actual P03 holdings scope uses the current original holdings reader
+  ---
+  duration_ms: 3.108131
+  type: 'test'
+  ...
+# Subtest: actual P03 industry scope refuses missing and mixed original industry membership
+ok 7 - actual P03 industry scope refuses missing and mixed original industry membership
+  ---
+  duration_ms: 3.564388
+  type: 'test'
+  ...
+# Subtest: actual P03 does not manufacture a different kind or approved opportunity for important-opportunities
+ok 8 - actual P03 does not manufacture a different kind or approved opportunity for important-opportunities
+  ---
+  duration_ms: 3.35859
+  type: 'test'
+  ...
+# Subtest: actual P03 does not manufacture a different kind or approved opportunity for risk-only
+ok 9 - actual P03 does not manufacture a different kind or approved opportunity for risk-only
+  ---
+  duration_ms: 2.29901
+  type: 'test'
+  ...
+# Subtest: actual P03 does not manufacture a different kind or approved opportunity for market-summary
+ok 10 - actual P03 does not manufacture a different kind or approved opportunity for market-summary
+  ---
+  duration_ms: 2.879802
+  type: 'test'
+  ...
+# Subtest: actual P03 does not manufacture a different kind or approved opportunity for ai-research
+ok 11 - actual P03 does not manufacture a different kind or approved opportunity for ai-research
+  ---
+  duration_ms: 2.504237
+  type: 'test'
+  ...
+# Subtest: actual P03 freezes the original row before buffering and retains unknown source fields
+ok 12 - actual P03 freezes the original row before buffering and retains unknown source fields
+  ---
+  duration_ms: 3.24857
+  type: 'test'
+  ...
+# Subtest: actual P03 rejects a whole pre-rendered mixed-scope part and releases its original handles
+ok 13 - actual P03 rejects a whole pre-rendered mixed-scope part and releases its original handles
+  ---
+  duration_ms: 2.376861
+  type: 'test'
+  ...
+# Subtest: actual P03 freezes queued pre-rendered source rows and composes an existing dispatch guard
+ok 14 - actual P03 freezes queued pre-rendered source rows and composes an existing dispatch guard
+  ---
+  duration_ms: 3.368327
+  type: 'test'
+  ...
+# Subtest: actual P03 rechecks settings after aggregation and before the original transport
+ok 15 - actual P03 rechecks settings after aggregation and before the original transport
+  ---
+  duration_ms: 3.214627
+  type: 'test'
+  ...
+# Subtest: actual P03 rechecks watch after aggregation and before the original transport
+ok 16 - actual P03 rechecks watch after aggregation and before the original transport
+  ---
+  duration_ms: 2.773289
+  type: 'test'
+  ...
+# Subtest: actual P03 rechecks settings-removed after aggregation and before the original transport
+ok 17 - actual P03 rechecks settings-removed after aggregation and before the original transport
+  ---
+  duration_ms: 2.715693
+  type: 'test'
+  ...
+# Subtest: actual P03 rechecks reader-failure after aggregation and before the original transport
+ok 18 - actual P03 rechecks reader-failure after aggregation and before the original transport
+  ---
+  duration_ms: 2.814779
+  type: 'test'
+  ...
+# Subtest: actual P03 rechecks saved settings before flush without manufacturing an empty send
+ok 19 - actual P03 rechecks saved settings before flush without manufacturing an empty send
+  ---
+  duration_ms: 2.585646
+  type: 'test'
+  ...
+# Subtest: actual P03 only passes original reservation handles for included signals and releases omitted ones
+ok 20 - actual P03 only passes original reservation handles for included signals and releases omitted ones
+  ---
+  duration_ms: 4.434996
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 259.304975
