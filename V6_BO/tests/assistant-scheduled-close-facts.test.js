@@ -82,3 +82,77 @@ test('production uses the original market archive callback and not a substitute 
       req,f.deps.readIdentity,f.deps.readPreferences,f.deps.readSession,{originalRecord:f.deps.readMarketRecord});
   assert.deepEqual(read(f.event,f.context),f.prepare());
 });
+
+
+function pendingDraftFixture(){
+  const f=fixture(),{createInvestmentAssistantRuntime}=require('../src/server/investment-assistant-runtime');
+  f.time=AT;f.revision=1;f.builds=0;f.rows=[];f.sends=0;
+  f.deps.readIdentity=()=>({schemaVersion:1,principalId:'principal-isolated',systemId:'system-isolated',
+    identityRevision:1,configRevision:f.revision,channelRevision:1,channelDigest:'c'.repeat(64),validFrom:AT-1000000});
+  const start=Date.parse(DAY+'T00:00:00+08:00');
+  f.bridge=createAssistantPolicyBridge({deliveryReview:text=>({ok:true,text}),
+    prepareOriginalFacts:(event,context)=>prepare(event,context,f.deps),
+    timingPolicies:()=>({report:{maxAgeMs:3600000}}),
+    readDeliveryIdentity:f.deps.readIdentity,
+    readDeliveryHistory:(event,context)=>({ok:true,scope:'assistant-scheduled-reports-v1',
+      eventId:event.eventId,reportDay:DAY,readAt:context.now,wholeHistoryComplete:false,completeForRequestedRange:true,
+      coverage:{fromAt:start-1,throughAt:context.now,priorHistory:'unknown'},
+      requestedRange:{fromAt:start,throughAt:context.now},rows:[]})});
+  f.runtime=createInvestmentAssistantRuntime({now:()=>f.time,preferences:()=>f.prefs,session:f.deps.readSession,
+    authority:()=>({primary:true,privateReady:true,revision:f.revision,epoch:1}),
+    buildReport:(report,at)=>{
+      f.builds++;
+      const built=buildAssistantScheduledReport(report,{now:at,session:f.deps.readSession(at),preferences:f.prefs,
+        market:projectAssistantMarket([f.raw],{now:at})});
+      f.built={...built,event:{...built.event,subscriptionMode:f.prefs.mode,authorization:{authorized:true}}};
+      return f.built;
+    },review:f.bridge.review,readLog:()=>f.rows,appendLog:row=>{f.rows.push(row);return true;},
+    send:()=>{f.sends++;return true;}});
+  return f;
+}
+test('a scheduler captures the exact close review draft; repeated previews and ticks retain its original body and digest',async()=>{
+  const f=pendingDraftFixture();
+  const before=await f.runtime.preview();
+  assert.equal(before.reports[0].reviewDraft,undefined);
+  assert.equal(f.builds,1);assert.equal(f.rows.length,0);
+  await f.runtime.tick();assert.equal(f.builds,2);
+  const original=f.built,first=(await f.runtime.preview()).reports[0];
+  assert.equal(first.status,'blocked');assert.equal(first.policyApproved,false);assert.equal(first.dispatchEligible,false);
+  assert.ok(first.reviewDraft);assert.equal(first.reviewDraft.text,original.text);
+  const facts=prepare(original.event,{...f.context,text:original.text},f.deps);
+  assert.ok(facts);assert.equal(first.reviewDraft.payloadDigest,catalog.payloadDigest(facts.input));
+  assert.equal(first.reviewDraft.messageId,facts.input.message.id);
+  assert.equal(first.reviewDraft.authorizesDelivery,false);
+  assert.equal(first.reviewDraft.bindingDigest,undefined);
+  assert.equal(first.policy.reviewDraft,undefined);
+  f.time+=1000;await f.runtime.tick();
+  const next=(await f.runtime.preview()).reports[0];
+  assert.deepEqual(next.reviewDraft,first.reviewDraft);assert.equal(f.builds,2);
+  assert.equal(f.rows.length,0);assert.equal(f.sends,0);
+});
+test('the pending draft is not shown or sent after archive revision or recipient configuration changes',async()=>{
+  const f=pendingDraftFixture();await f.runtime.tick();
+  const first=(await f.runtime.preview()).reports[0].reviewDraft;assert.ok(first);
+  f.raw.revision='b'.repeat(16);f.time+=1000;
+  assert.equal((await f.runtime.preview()).reports[0].reviewDraft,undefined);
+  await f.runtime.tick();await f.runtime.tick();
+  const changed=(await f.runtime.preview()).reports[0].reviewDraft;
+  assert.ok(changed);assert.notEqual(changed.messageId,first.messageId);
+  f.revision++;f.time+=1000;
+  assert.equal((await f.runtime.preview()).reports[0].reviewDraft,undefined);
+  await f.runtime.tick();
+  const owned=(await f.runtime.preview()).reports[0].reviewDraft;
+  assert.ok(owned);assert.notEqual(owned.messageId,changed.messageId);
+  f.time=f.context.report.expiresAt;
+  assert.equal((await f.runtime.preview()).reports.length,0);
+  assert.equal(f.rows.length,0);assert.equal(f.sends,0);
+});
+test('unverified history or private identity cannot produce a pending review draft',()=>{
+  const f=fixture();
+  for(const deps of [{},{readDeliveryIdentity:()=>null},{readDeliveryHistory:()=>null}]){
+    const bridge=createAssistantPolicyBridge({deliveryReview:text=>({ok:true,text}),
+      prepareOriginalFacts:f.prepare,timingPolicies:()=>({report:{maxAgeMs:3600000}}),...deps});
+    const result=bridge.review(f.event,f.context);
+    assert.notEqual(result.decision,'allow');assert.equal(result.reviewDraft,undefined);
+  }
+});

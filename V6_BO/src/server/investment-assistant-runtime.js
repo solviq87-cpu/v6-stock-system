@@ -3,6 +3,7 @@
 const crypto=require('node:crypto');
 const {isDeepStrictEqual}=require('node:util');
 const {MAX_MARKET_INSTANT,aShareCalendarDate}=require('../core/a-share-calendar');
+const {normalizeCloseReviewDraft,publicCloseReviewDraft}=require('./assistant-close-review-draft');
 const {assistantSchedule,assistantSubscription,assistantPrioritySubscription,ASSISTANT_REPORTS}=require('../core/investment-assistant-preferences');
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 const stamp=value=>Number.isSafeInteger(value)&&value>0&&value<=MAX_MARKET_INSTANT;
@@ -142,16 +143,18 @@ function createInvestmentAssistantRuntime(deps){
   const required=['preferences','session','authority','buildReport','readLog','appendLog','send'];
   if(required.some(key=>typeof deps[key]!=='function'))throw TypeError('投资助理运行依赖缺失');
   let pending=false,lastError=null;
-  const reserved=new Map(),inFlight=new Set();
+  const reserved=new Map(),inFlight=new Set(),reviewDrafts=new Map();
   const totals={queued:0,dispatched:0,duplicates:0,blocked:0};
 
   function readAuthority(){try{return authorityValue(deps.authority());}catch{return null;}}
   function getSchedule(at){return assistantSchedule(deps.preferences(),{now:at,session:deps.session(at)});}
-  function readPolicy(event,text,at,report,verifyReservationContinuation){
+  function readPolicy(event,text,at,report,verifyReservationContinuation,draftSink){
     if(typeof deps.review!=='function')return null;
     try{
       const verdict=deps.review(event,{text,now:at,eventId:event.eventId,report,verifyReservationContinuation});
       if(verdict&&typeof verdict.then==='function'){Promise.resolve(verdict).catch(()=>{});return null;}
+      if(draftSink&&verdict?.decision==='unknown')
+        draftSink.value=normalizeCloseReviewDraft(verdict.reviewDraft,{event,report,text,now:at,ruleVersion:verdict.ruleVersion});
       const policy=safePolicy(verdict,event.eventId,at);
       if(policy)return policy;
       // NEW recovery repair: preserve bounded denial diagnostics from the
@@ -208,10 +211,17 @@ function createInvestmentAssistantRuntime(deps){
     return latest||null;
   }
   function eventIdFor(report){return hash(report.dedupeKey);}
-  async function prepare(report,at){
+  async function prepare(report,at,{retainDraft=false,authority}={}){
     const eventId=eventIdFor(report);
-    let built;
-    try{built=await deps.buildReport(report,at);}catch{return {eventId,status:'unavailable',reason:'report-unavailable'};}
+    let built,cached=reviewDrafts.get(eventId);
+    // A preview never creates or modifies a pending snapshot. Only the actual
+    // scheduler captures one, within its original enabled window and owner.
+    if(cached&&(!sameAuthority(cached.authority,authority)||!sameAuthority(authority,readAuthority())||
+        !isDeepStrictEqual(cached.report,report)||at<cached.draft.generatedAt||at>=cached.draft.expiresAt)){
+      if(retainDraft)reviewDrafts.delete(eventId);
+      cached=null;
+    }
+    try{built=cached?cached.built:await deps.buildReport(report,at);}catch{return {eventId,status:'unavailable',reason:'report-unavailable'};}
     if(built?.ready!==true||typeof built.text!=='string'||!built.text.trim()||built.text.length>12000||
         !built.event||typeof built.event!=='object'||Array.isArray(built.event))
       return {eventId,status:'unavailable',reason:'report-unavailable'};
@@ -224,8 +234,33 @@ function createInvestmentAssistantRuntime(deps){
     if(!stamp(checkedAt)||checkedAt<at||checkedAt>=report.expiresAt)return {eventId,status:'expired',reason:'report-expired'};
     const sourceRefs=normalizeAssistantDispatchSourceRefs(event.sourceRefs??[],checkedAt);
     if(!sourceRefs)return {eventId,status:'blocked',reason:'source-references-invalid'};
-    const policy=readPolicy(event,built.text,checkedAt,report);
-    if(!maySend(policy))return {eventId,status:'blocked',reason:policy?'policy-denied':'policy-unavailable',policy};
+    const draftSink={},policy=readPolicy(event,built.text,checkedAt,report,undefined,draftSink);
+    if(!maySend(policy)){
+      const draft=draftSink.value;
+      const current=policy?.decision==='unknown'&&draft&&sameAuthority(authority,readAuthority())&&
+        (!cached||isDeepStrictEqual(draft,cached.draft));
+      if(retainDraft){
+        if(current&&!cached){
+          // Bounded memory only. The full original event remains private;
+          // no new journal, sender, approval record or disk write is created.
+          try{
+            const copy=frozen(structuredClone({ready:true,text:built.text,event}));
+            if(Buffer.byteLength(JSON.stringify(copy),'utf8')<=262144&&reviewDrafts.size<ASSISTANT_REPORTS.length)
+              reviewDrafts.set(eventId,frozen({built:copy,report:structuredClone(report),draft,authority:{...authority}}));
+          }catch{/* An unrepresentable draft never becomes a cached candidate. */}
+        }else if(!current)reviewDrafts.delete(eventId);
+      }
+      return {eventId,status:'blocked',reason:policy?'policy-denied':'policy-unavailable',policy,
+        ...(current&&cached?{reviewDraft:publicCloseReviewDraft(draft,built.text)}:{})};
+    }
+    // If a future independent reviewer approves a retained draft, the
+    // original rule decision still has to bind that same immutable payload.
+    if(cached&&(policy.sourceMessageId!==cached.draft.messageId||policy.reviewDigest!==cached.draft.payloadDigest||
+        policy.ruleVersion!==cached.draft.ruleVersion||policy.sourcePolicy?.generatedAt!==cached.draft.generatedAt)){
+      if(retainDraft)reviewDrafts.delete(eventId);
+      return {eventId,status:'blocked',reason:'review-draft-binding-changed'};
+    }
+    if(retainDraft)reviewDrafts.delete(eventId);
     const subscription=checkSubscription(event,policy);
     if(subscription.matches!==true)return {eventId,status:'blocked',
       reason:subscription.reason==='priority-filter'?'priority-preference-denied':'preference-denied',policy};
@@ -239,11 +274,13 @@ function createInvestmentAssistantRuntime(deps){
     for(const report of schedule.reports){
       const eventId=eventIdFor(report);let prior;
       try{prior=history(report.day,eventId);}catch{reports.push({reportKey:report.key,eventId,status:'blocked',reason:'history-unavailable'});continue;}
-      const candidate=await prepare(report,at);
+      const candidate=await prepare(report,at,{authority:initial});
       reports.push({reportKey:report.key,eventId,status:prior?['queued','sending'].includes(prior.status)&&!inFlight.has(eventId)?'unknown':prior.status:candidate.status,
         reason:prior?'existing-message':candidate.reason||'reviewed',policy:candidate.policy||null,
         policyApproved:candidate.status==='approved',dispatchEligible:!prior&&candidate.status==='approved'&&sameAuthority(initial,readAuthority()),
-        ...(candidate.status==='approved'?{text:candidate.text}:{}),receiverConfirmed:false});
+        ...(candidate.status==='approved'?{text:candidate.text}:{}),
+        ...(!prior&&candidate.status==='blocked'&&candidate.reviewDraft&&sameAuthority(initial,readAuthority())?
+          {reviewDraft:candidate.reviewDraft}:{}),receiverConfirmed:false});
     }
     return {readOnly:true,requiresDispatchReview:true,authorityReady:sameAuthority(initial,readAuthority()),canTrade:false,status:'ready',schedule,reports};
   }
@@ -258,11 +295,14 @@ function createInvestmentAssistantRuntime(deps){
       let schedule;
       try{schedule=getSchedule(at);}catch{result.reason='settings-or-calendar-unavailable';return result;}
       for(const [id,entry] of reserved)if(entry.day!==schedule.day&&!inFlight.has(id))reserved.delete(id);
+      for(const [id,entry] of reviewDrafts)
+        if(at>=entry.draft.expiresAt||!schedule.reports.some(report=>eventIdFor(report)===id))reviewDrafts.delete(id);
       for(const report of schedule.reports){
         const eventId=eventIdFor(report);
         let prior;
         try{prior=history(report.day,eventId);}catch{totals.blocked++;result.reports.push({eventId,reportKey:report.key,status:'blocked',reason:'history-unavailable'});continue;}
         if(prior){
+          reviewDrafts.delete(eventId);
           if(['queued','sending'].includes(prior.status)&&!inFlight.has(eventId)){
             const time=now();
             if(stamp(time)&&time>=prior.at)append({...prior,sequence:prior.sequence+1,at:time,status:'unknown',reason:'restart-unconfirmed',gatewayAccepted:null,receiverConfirmed:false});
@@ -284,7 +324,7 @@ function createInvestmentAssistantRuntime(deps){
           if(!ready){totals.blocked++;result.reports.push({eventId,reportKey:report.key,status:'blocked',
             reason:'rule-history-coverage-unavailable'});continue;}
         }
-        const candidate=await prepare(report,at);
+        const candidate=await prepare(report,at,{retainDraft:true,authority:initial});
         if(candidate.status!=='approved'){
           totals.blocked++;
           result.reports.push({eventId,reportKey:report.key,status:candidate.status,reason:candidate.reason,policy:candidate.policy||null});continue;

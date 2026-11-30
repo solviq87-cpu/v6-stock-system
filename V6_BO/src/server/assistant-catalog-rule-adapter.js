@@ -5,6 +5,7 @@
 const {MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
 const {normalizeAssistantDeliveryScope}=require('./investment-assistant-runtime');
 const {SCOPE:scheduledHistoryScope}=require('./assistant-delivery-history');
+const {createCloseReviewDraft}=require('./assistant-close-review-draft');
 const time=value=>Number.isSafeInteger(value)&&value>0&&value<=MAX_MARKET_INSTANT;
 const code=value=>typeof value==='string'&&/^[a-zA-Z0-9_.:/-]{1,180}$/.test(value);
 const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
@@ -138,11 +139,24 @@ function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidenc
     const matchedRules=Array.isArray(result.matchedRules)&&result.matchedRules.length<=100&&
       Array.from(result.matchedRules).every(id=>typeof id==='string'&&/^[ABC]\d{2}\.\d{2}$/.test(id))
       ?result.matchedRules.slice():[];
-    if(result.decision!=='allow')return Object.freeze({...base,
-      decision:result.decision==='deny'?'deny':'unknown',
-      category:['A','B','C'].includes(result.scopeCategory)?result.scopeCategory:null,
-      priority:['P0','P1','P2','P3'].includes(result.priority)?result.priority:null,matchedRules,
-      reasonCodes:reasons.length?reasons:[result.decision==='digest'?'RULE_AWAITING_DIGEST':'RULE_EVIDENCE_INSUFFICIENT']});
+    if(result.decision!=='allow'){
+      let reviewDraft=null;
+      // An exact fact-backed draft is useful to a separate reviewer, but is
+      // not an allow. Recheck the real owner after the catalog has run.
+      if(factRecords?.size===1&&identity&&typeof readDeliveryHistory==='function'&&
+          result.decision==='insufficient'&&reasons.includes('SOURCE_REVIEW_REQUIRED')){
+        const rechecked=deliveryIdentitySnapshot(readDeliveryIdentity(event,context),event,now);
+        if(rechecked&&JSON.stringify(rechecked)===JSON.stringify(identity))
+          reviewDraft=createCloseReviewDraft({current,input:boundInput,record:factRecords.values().next().value,
+            identity,event,report,now});
+      }
+      return Object.freeze({...base,
+        decision:result.decision==='deny'?'deny':'unknown',
+        category:['A','B','C'].includes(result.scopeCategory)?result.scopeCategory:null,
+        priority:['P0','P1','P2','P3'].includes(result.priority)?result.priority:null,matchedRules,
+        reasonCodes:reasons.length?reasons:[result.decision==='digest'?'RULE_AWAITING_DIGEST':'RULE_EVIDENCE_INSUFFICIENT'],
+        ...(reviewDraft?{reviewDraft}:{})});
+    }
     if(factRecords)return reject('FINAL_MESSAGE_REVIEWS_MISSING');
     // A resolver can synchronously change the current route/configuration
     // while the catalog runs. The same durable owner must still be current.
