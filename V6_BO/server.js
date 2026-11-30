@@ -9058,7 +9058,8 @@ const PUSH_GOV_FILE = path.join(__dirname, 'pushgov.json');
 // MSG_STAT is declared later. Stage its disk state here rather than reading a
 // lexical binding inside its temporal dead zone.
 const _pushGovPersistence = { loaded: false, text: null, document: null, error: '',
-  quota: null, quotaBlocked: '', legacyQuotaDay: '', quotaTarget: null };
+  quota: null, quotaBlocked: '', legacyQuotaDay: '', quotaTarget: null,
+  assistantHistory: null, assistantHistoryBlocked: '' };
 function pushGovDay(value) {
   if (typeof value !== 'string' || !/^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(value)) return '';
   const raw = value.replace(/-/g, '');
@@ -9187,6 +9188,22 @@ function loadPushGov() {
   } else {
     PUSH_GOV.assistantMessages = { ...(index || { version: 1, day: iso, entries: {} }), blocked: '', legacyUnknownDay: '' };
   }
+  // Capture only this writer's five scheduled reports. Earlier history remains
+  // unknown; neither the current index nor the trimmed display log proves it.
+  _pushGovPersistence.assistantHistory = null;
+  _pushGovPersistence.assistantHistoryBlocked = '';
+  const captureIndex = !PUSH_GOV.assistantMessages.blocked && assistantDispatchIndexRecord(PUSH_GOV.assistantMessages);
+  const capture = require('./src/server/assistant-delivery-history');
+  if (raw && Object.hasOwn(raw, 'assistantHistory')) {
+    const history = captureIndex && capture.normalizeAssistantDeliveryHistory(raw.assistantHistory, { index: captureIndex });
+    if (!history || history.coverage.throughAt > Date.now())
+      _pushGovPersistence.assistantHistoryBlocked = 'assistant-capture-history-invalid';
+    else _pushGovPersistence.assistantHistory = history;
+  } else if (captureIndex) {
+    const started = capture.beginAssistantDeliveryHistory({ index: captureIndex, at: Date.now() });
+    if (started.ok) _pushGovPersistence.assistantHistory = started.history;
+    else _pushGovPersistence.assistantHistoryBlocked = 'assistant-capture-source-unavailable';
+  }
   // Preserve legacy counters on the same day. Only valid dated old records can
   // take the existing daily-reset path; malformed storage never becomes zero.
   PUSH_GOV.day = today; PUSH_GOV.total = oldDay === day ? raw.total : 0;
@@ -9223,7 +9240,24 @@ function savePushGov() {
       const index = assistantDispatchIndexRecord(state);
       if (!index || index.day > iso || Object.values(index.entries).some(row => row.at > Date.now()))
         PUSH_GOV.assistantMessages = { ...state, blocked: 'assistant-history-invalid' };
-      else doc.assistantMessages = index;
+      else if (!_pushGovPersistence.assistantHistoryBlocked) {
+        const capture = require('./src/server/assistant-delivery-history');
+        let history = _pushGovPersistence.assistantHistory;
+        if (!history && !Object.hasOwn(prior, 'assistantHistory')) {
+          const started = capture.beginAssistantDeliveryHistory({ index, at: Date.now() });
+          if (started.ok) history = started.history;
+        }
+        history = capture.normalizeAssistantDeliveryHistory(history, { index });
+        if (!history || history.coverage.throughAt > Date.now())
+          _pushGovPersistence.assistantHistoryBlocked = 'assistant-capture-history-invalid';
+        else {
+          // Index and every retained transition are one atomic commit. A quota
+          // write must never advance the index while leaving its archive behind.
+          doc.assistantMessages = index;
+          doc.assistantHistory = history;
+          _pushGovPersistence.assistantHistory = history;
+        }
+      }
     }
     // If only an optional domain is unknown/corrupt, preserve its exact stored
     // presence/value. Ordinary valid quotas must not erase or unlock that domain.
@@ -9245,6 +9279,7 @@ function readAssistantDispatchLog({ day, eventId } = {}) {
   if (!pushGovDay(day) || day !== pushGovIsoDay(day) || pushGovDay(day) !== pushGovDay(today) ||
     eventId !== undefined && !/^[a-f0-9]{64}$/.test(eventId)) throw Error('assistant-history-request-invalid');
   if (!verifyPushGovStorage()) throw Error('assistant-history-storage-unavailable');
+  if (_pushGovPersistence.assistantHistoryBlocked) throw Error(_pushGovPersistence.assistantHistoryBlocked);
   let state = PUSH_GOV.assistantMessages;
   if (state?.blocked && state.legacyUnknownDay && state.legacyUnknownDay < day) {
     loadPushGov(); state = PUSH_GOV.assistantMessages;
@@ -9256,23 +9291,74 @@ function readAssistantDispatchLog({ day, eventId } = {}) {
   return Object.values(index.entries).filter(row => eventId === undefined || row.eventId === eventId)
     .map(row => JSON.parse(JSON.stringify(row)));
 }
+function storedAssistantDeliveryHistory() {
+  if (!verifyPushGovStorage() || _pushGovPersistence.assistantHistoryBlocked)
+    throw Error('assistant-capture-storage-unavailable');
+  const state = PUSH_GOV.assistantMessages;
+  const index = state && !state.blocked && assistantDispatchIndexRecord(state);
+  const history = index && require('./src/server/assistant-delivery-history').normalizeAssistantDeliveryHistory(
+    _pushGovPersistence.document?.assistantHistory, { index });
+  if (!history || history.coverage.throughAt > Date.now()) throw Error('assistant-capture-history-unavailable');
+  return { history, index };
+}
+function readAssistantDeliveryArchive(range) {
+  const capture = require('./src/server/assistant-delivery-history');
+  try {
+    const stored = storedAssistantDeliveryHistory();
+    return capture.readAssistantDeliveryHistory(stored.history, { ...range, index: stored.index });
+  } catch {
+    return { ok: false, reason: 'ASSISTANT_CAPTURE_STORAGE_UNAVAILABLE', scope: capture.SCOPE, wholeHistoryComplete: false };
+  }
+}
+function assistantDeliveryArchiveStatus() {
+  try {
+    const { history } = storedAssistantDeliveryHistory();
+    return { status: 'captured-range', scope: history.scope, coverage: { ...history.coverage },
+      transitions: history.records.length, legacyRecords: Object.keys(history.legacyIndex.entries).length,
+      wholeHistoryComplete: false };
+  } catch { return { status: 'unavailable', wholeHistoryComplete: false }; }
+}
 function appendAssistantDispatchRecord(record) {
   if (typeof isReplica === 'function' && isReplica()) return false;
   try {
     const schema = require('./src/server/assistant-dispatch-index');
     const row = schema.normalizeRecord(record);
     if (!row || row.at > Date.now()) return false;
-    const history = readAssistantDispatchLog({ day: row.day, eventId: row.eventId });
-    if (!schema.nextRecord(history[0], row)) return false;
+    const today = pushGovIsoDay(typeof todayStr === 'function' ? todayStr() : '');
+    if (!today || row.day > today) return false;
+    const daily = readAssistantDispatchLog({ day: today, eventId: row.eventId });
     const original = PUSH_GOV.assistantMessages;
-    const entries = original.day === row.day ? { ...original.entries } : {};
-    entries[row.eventId] = row;
-    const next = schema.normalizeIndex({ version: 1, day: row.day, entries });
+    const originalHistory = _pushGovPersistence.assistantHistory;
+    const previous = row.day === today ? daily[0] :
+      originalHistory?.records.findLast(item => item.eventId === row.eventId) ||
+      originalHistory?.legacyIndex.entries[row.eventId];
+    // A request already started yesterday may settle today. Record its known
+    // outcome without replacing today's index; never create a new old-day job.
+    if (row.day < today && !previous || !schema.nextRecord(previous, row)) return false;
+    let next = assistantDispatchIndexRecord(original);
     if (!next) return false;
+    if (row.day >= next.day) {
+      const entries = row.day === next.day ? { ...next.entries } : {};
+      entries[row.eventId] = row;
+      next = schema.normalizeIndex({ version: 1, day: row.day, entries });
+      if (!next) return false;
+    }
+    const captured = require('./src/server/assistant-delivery-history').appendAssistantDeliveryHistory(originalHistory, {
+      previousIndex: assistantDispatchIndexRecord(original), nextIndex: next, record: row, at: Date.now(),
+      expected: { revision: originalHistory?.revision, digest: originalHistory?.digest }
+    });
+    if (!captured.ok) {
+      _pushGovPersistence.assistantHistoryBlocked = 'assistant-capture-append-unconfirmed';
+      return false;
+    }
     PUSH_GOV.assistantMessages = { ...next, blocked: '', legacyUnknownDay: '' };
+    _pushGovPersistence.assistantHistory = captured.history;
     if (savePushGov() === true && !PUSH_GOV.assistantMessages.blocked &&
-      JSON.stringify(_pushGovPersistence.document?.assistantMessages?.entries?.[row.eventId]) === JSON.stringify(row)) return true;
+      !_pushGovPersistence.assistantHistoryBlocked &&
+      _pushGovPersistence.document?.assistantHistory?.digest === captured.history.digest &&
+      JSON.stringify(_pushGovPersistence.document?.assistantMessages) === JSON.stringify(next)) return true;
     PUSH_GOV.assistantMessages = { ...original, blocked: 'assistant-history-write-unconfirmed' };
+    _pushGovPersistence.assistantHistory = originalHistory;
     return false;
   } catch { return false; }
 }
@@ -12094,12 +12180,16 @@ async function investmentAssistantView() {
   const preferences=investmentAssistantPreferences(),snapshot=investmentAssistantSnapshot(Date.now(),preferences);
   let dispatch=[],historyStatus='available';
   try{dispatch=readAssistantDispatchLog({day:snapshot.input.session.day});}catch{historyStatus='unavailable';}
-  const history=PUSH_LOG.filter(row=>row?.extra?.investmentAssistant).slice(0,100).map(row=>row.extra.investmentAssistant);
+  let history=PUSH_LOG.filter(row=>row?.extra?.investmentAssistant).slice(0,100).map(row=>row.extra.investmentAssistant);
+  try {
+    const { history: archive } = storedAssistantDeliveryHistory();
+    history=[...Object.values(archive.legacyIndex.entries),...archive.records].slice(-100).reverse().concat(history).slice(0,100);
+  } catch {}
   return {ok:true,readOnly:true,canTrade:false,revision:userConfigStore.verify(),preferences,defaults:DEFAULT_INVESTMENT_ASSISTANT,
     session:snapshot.input.session,center:buildAssistantCenter(snapshot.input),rules:investmentAssistantPolicy.status(),
     preview:await investmentAssistantRuntime().preview(),runtime:investmentAssistantRuntime().status(),
     channel:{privateConfigured:privReady(),gatewayVerified:false,receiverConfirmed:false},
-    dispatch,history,historyStatus,
+    dispatch,history,historyStatus,historyCoverage:assistantDeliveryArchiveStatus(),
     integration:{scheduledReports:'connected-to-existing-digest-guard',individualStockEvents:'original-producers-retained',
       holdingsRisk:'original-independent-risk-retained',rulesAcceptance:'requires-delivered-rule-integration',
       productionDeployment:'not-certified-by-this-view',actualReceipt:'requires-device-evidence'}};
@@ -23619,13 +23709,19 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if (!requireEditor(res, tok, req)) return;
     _sweepCodes();
     const code = _genCode();
-    AUTH_CODES.set(code, { role, exp: Date.now() + 10 * 60 * 1000, by: clientIp(req), name: '授权码登录' });
+    const issuedAt = Date.now(), expiresAt = issuedAt + 10 * 60 * 1000;
+    const grant = { role, exp: expiresAt, by: clientIp(req), name: '授权码登录' };
+    AUTH_CODES.set(code, grant);
     // 同时推到手机：人在电脑前操作时，手机上也能直接看到这 6 位数
     try {
-      // ⛔ 必须带 { private: true }：这 6 位数能在 10 分钟内直接兑换登录令牌，
-      //    缺这个标志就会发到【群里那个共享机器人】—— 任何看到码的人都能登录。
-      //    同类的验证码/密码重置/设备放行全都带了这个标志，唯独这条漏了。
-      pushAll(`🔢 登录授权码：${code}\n10 分钟内有效，在另一台设备的登录框输入这 6 位数字即可授权登录（用后即焚）。`, true, { private: true });
+      // Use the original private security lane, not ordinary message quotas or
+      // their outstanding network response. Redemption still lasts ten minutes;
+      // dispatch uses the security lane's existing five-minute maximum window.
+      pushVerifyCode(code, 10, undefined, '授权码登录', {
+        expiresAt: Math.min(expiresAt, issuedAt + 5 * 60 * 1000),
+        isCurrent: () => AUTH_CODES.get(code) === grant && grant.exp === expiresAt &&
+          grant.role === role && isEditorReq(req, tok)
+      });
     } catch {}
     return json(res, { ok: true, code, role, expMin: 10 });
   }

@@ -16,41 +16,39 @@
     "currentCandidate": {
       "sha": null,
       "nativeRegression": {
-        "status": "prior-6adb3736-exact-remote-source",
-        "tests": 9919,
-        "passed": 9919,
+        "status": "passed-current-local-frozen-source",
+        "tests": 9961,
+        "passed": 9957,
         "failed": 0,
-        "skipped": 0,
+        "skipped": 4,
         "cancelled": 0,
-        "sourceSha": "6adb3736107c0121cd4eae46e4b8d21030bcf6f0",
-        "evidence": "REMOTE_SECOND_RUN.json"
+        "evidence": "VALIDATION.json"
       },
       "staticChecks": {
-        "status": "passed-local-frozen-source",
+        "status": "passed-current-local-frozen-source",
         "fullServerSmoke": "passed",
         "offlineNormalBoot": "passed",
-        "evidence": "supporting-checks.json",
-        "sourceSha": "bd95e2799b92394898472e14c6aecd4a9daf7a08"
+        "evidence": "VALIDATION.json"
       },
       "remoteWorkflowRuns": [],
       "browser": {
-        "status": "pending-after-kline-clock-fixture-repair",
-        "previousCandidate": "6adb3736107c0121cd4eae46e4b8d21030bcf6f0",
-        "previousConclusion": "settings-and-assistant-passed-full-workflow-failed-at-kline-manual-form",
-        "previousViewports": [
-          1440,
-          390
-        ],
+        "status": "pending-current-archive-and-auth-code-candidate",
+        "previousCandidate": "cdcb7513d160a9df61a60ddfe729aa79be728d53",
+        "previousCompleteWorkflows": "PR and push success",
+        "previousNative": {
+          "passed": 9922,
+          "failed": 0,
+          "skipped": 0
+        },
+        "previousEvidence": "REMOTE_THIRD_RUN.json",
         "repairEvidence": [
-          "kline-clock-fix.md",
-          "history-ui-fix.json"
-        ],
-        "targetedHttp": "manual unavailable/0 rows before; available/1 row after; automatic research invariants preserved",
-        "productionRuntimeUnchanged": false,
-        "backendRuntimeUnchanged": true
+          "FOLLOWUP.md",
+          "SERVER_INTEGRATION.md",
+          "auth-code-validation.json"
+        ]
       },
       "identity": "containing commit and draft PR head; source fingerprint binds frozen runtime and tests",
-      "sourceFingerprint": "99d1cc423763cb458bcfca7ab8a99b867e4173e4be4f56aa2d501102b4817318",
+      "sourceFingerprint": "3fc01fc45d744fb970a7b883e313bfe62ca5fd54fabf4493429024639915a582",
       "priorNativeSourceFingerprint": "860506faf7e1a203fec867e924883d443b9fd669892bd6af95d86e18d5d59c18"
     },
     "historicalOnly": {
@@ -89,6 +87,12 @@
         "mainCI": "PR and push each 12/12 successful",
         "native": "9919/9919, zero failure/cancellation/skip",
         "browser": "settings and assistant 1440/390 passed in both; full workflow failed at kline manual form; see REMOTE_SECOND_RUN.json"
+      },
+      "thirdRemoteCandidate": {
+        "sha": "cdcb7513d160a9df61a60ddfe729aa79be728d53",
+        "allWorkflows": "6/6 success",
+        "native": "9922/9922, no failure/cancellation/skip",
+        "browser": "both complete workflows; 47 script entrypoints; see REMOTE_THIRD_RUN.json"
       }
     },
     "localBrowserReview": {
@@ -101,7 +105,7 @@
       "klineManualHttpPreflight": "passed",
       "repairEvidence": "kline-body-comparison.json"
     },
-    "note": "当前在6adb3736上修K线隔离档案时钟与助理历史policy字段投影；后端运行代码和第一份规则保持，UI新增3反例修前0/3、修后相关32/32。历史6adb原生9919/9919及settings/assistant双端通过不替代新SHA完整门禁，最终结果由PR #641精确HEAD回执认证。"
+    "note": "当前冻结9961项9957过/0败/4条件跳过，源码前后不变；后续精确远端门禁由同一PR HEAD回执认证。五报告归档及原授权码安全队列新增39项，与旧cdcb完整CI/UI分开记录。"
   },
   "statusDefinitions": {
     "validated-component": "列明的组件范围已有隔离工程验证，不表示整项业务、真实规则或现场完成。",
@@ -114,7 +118,7 @@
   "sharedOpenItems": {
     "H01": "规则2026-11-30.2对自身合法queued预留仍判同版本重复；活动预留续接合同待规则专项与总管确认实现。",
     "trustedInputs": "真实buildRuleInput、同步可信resolveEvidence、原批准timingPolicies以及用户/账户归属待生产接入。",
-    "fullHistoryAndProducers": "跨日完整历史、全部原生产者及全类更正/恢复消息接线未证实。",
+    "fullHistoryAndProducers": "五类定时报告的原写者跨日捕获已接线，旧日迟到回执已覆盖；更早历史未知、全部生产者和全类更正/恢复仍未完成。",
     "fieldAcceptance": "真实网关、手机接收、验证码输入、正式唯一主实例、独立持久卷、重启/容器回收/升级逐项待验。"
   },
   "summary": {
@@ -244,6 +248,15 @@
         "V6_BO/tests/fayo-f493-private-news-context.test.js"
       ],
       "scope": "保留原风险/私密新闻消费者的工程保护，真实账户及新统一规则仍另验。"
+    },
+    "capture": {
+      "description": "原pushgov同一原子提交的有界跨日状态保全，旧日回执、损坏及恢复；不是全部生产者或完整既往历史。",
+      "paths": [
+        "V6_BO/src/server/assistant-delivery-history.js",
+        "V6_BO/tests/assistant-delivery-history.test.js",
+        "V6_BO/tests/assistant-message-quota-persistence.test.js",
+        "V6_BO/docs/validation/fayo-assistant-continuation-20261130/SERVER_INTEGRATION.md"
+      ]
     }
   },
   "items": [
@@ -546,12 +559,13 @@
       "name": "重复消息去重",
       "engineering": {
         "status": "validated-component",
-        "established": "统一事件身份、原持久索引、未知占位、新进程恢复，以及用户/账户归属和完整状态链投影已有隔离验证。",
-        "pending": "跨日完整历史、所有生产者及H01尚未接通。",
+        "established": "五报告跨日捕获已接原pushgov原子写者；裁剪UI日志、新进程、索引错位、迟到回执与保存失败均有实际反例，相关83/83。",
+        "pending": "更早历史未知；全部生产者、完整归属历史及H01仍待。",
         "evidenceRefs": [
           "ledger",
           "persistence",
-          "runtime"
+          "runtime",
+          "capture"
         ]
       },
       "rulesIntegration": {
@@ -840,8 +854,8 @@
       "name": "验证码发送及输入验证",
       "engineering": {
         "status": "validated-component",
-        "established": "验证码走独立有界安全队列，保留请求/用途/设备/期限、轮换/三次错误/单次兑换，且共享出站间隔并在等待后重核授权。 新增7项反例验证配置正本不可核验/修订变化、挑战核验期间到期或撤权均阻断；异步拒绝不产生未处理异常。",
-        "pending": "真实收码及输入验证待验；精确候选复验另记。",
+        "established": "原/api/auth/code六位授权码通知已复用独立私密安全队列；原10分钟兑换、最长5分钟派发、当前grant/权限复核。8反例0/8→8/8，关联48/48及HTTP3/3。",
+        "pending": "真实网关、手机输入及全部安全用途仍分别待现场。",
         "evidenceRefs": [
           "security",
           "transport"
@@ -892,8 +906,8 @@
       "name": "设备授权",
       "engineering": {
         "status": "partial",
-        "established": "原设备用途、请求绑定及授权持久化保留；排队撤权/角色ABA阻断有隔离证据。",
-        "pending": "正式设备授权和撤权全过程待验。",
+        "established": "原授权码通知与grant存活、角色、原到期及当前请求权限绑定，已兑/撤权/替换后不再外发。",
+        "pending": "正式跨设备签发/兑换和设备接收仍待现场，原授权流程保持。",
         "evidenceRefs": [
           "security",
           "persistence",
@@ -974,12 +988,13 @@
       "name": "发送失败及未知结果处理",
       "engineering": {
         "status": "validated-component",
-        "established": "明确拒绝与未知分开；请求开始后抛异常保持unknown并使用脱敏原因，未知占位不释放，晚到回调只结算一次。",
-        "pending": "真实网关及精确候选复验另验。",
+        "established": "旧日已启动消息的合法迟到回执可归档且不覆盖当天索引；未知不重发，2个午夜反例0/2→2/2。",
+        "pending": "全部producer回执迁移及真实断网现场仍待。",
         "evidenceRefs": [
           "transport",
           "ledger",
-          "runtime"
+          "runtime",
+          "capture"
         ]
       },
       "rulesIntegration": {
@@ -1001,12 +1016,13 @@
       "name": "后台重启恢复",
       "engineering": {
         "status": "partial",
-        "established": "原私有配置、普通配额及去重索引的临时文件/新进程恢复已有隔离证据；旧在途继续保守占位。",
-        "pending": "正式后台重启及全部私有目录恢复待验。",
+        "established": "五报告跨日记录在实际原写者、真实临时文件和新Node进程读回通过；旧unknown/accepted占位保留，相关83/83。",
+        "pending": "真实容器/私有卷/唯一正式实例仍待；一致旧快照回退不能由内部摘要认证。",
         "evidenceRefs": [
           "persistence",
           "ledger",
-          "authority"
+          "authority",
+          "capture"
         ]
       },
       "rulesIntegration": {
@@ -1055,12 +1071,13 @@
       "name": "正常升级后配置保留",
       "engineering": {
         "status": "partial",
-        "established": "隔离进程替换保留原配置及修订CAS；回退要求保全新私有记录。",
-        "pending": "正式正常升级及升级后配置/数据保留待验。",
+        "established": "旧索引与缺归属记录原样保留；新增history与index绑定，失败不抹成空历史。",
+        "pending": "回退须停写保全同版pushgov并核验旧写者兼容，不能直接旧代码继续写或删archive。",
         "evidenceRefs": [
           "persistence",
           "recovery",
-          "catalog"
+          "catalog",
+          "capture"
         ]
       },
       "rulesIntegration": {
@@ -1164,8 +1181,8 @@
       "name": "双端完整 UI 及业务联动",
       "engineering": {
         "status": "pending-exact-candidate",
-        "established": "6adb3736两套settings与assistant1440/390真实浏览器通过，后续K线人工研究表单失败。隔离写档时钟已修，真实HTTP前置通过，原26断言及320/390/1366主体字节保留。 助理历史policy优先级/规则版本显示缺陷已修，新增3反例修前0/3，修后相关32/32。",
-        "pending": "新精确候选完整UI待原远端门禁；本机仍受socket EPERM限制，HTTP前置不替代浏览器。",
+        "established": "cdcb精确检查点两套完整UI通过，settings/assistant1440/390、K线320/390/1366及所有后续47脚本入口实测成功。",
+        "pending": "本轮新增后台归档/授权码后的新精确SHA仍须完整UI；真机现场另验。",
         "evidenceRefs": [
           "ui",
           "kline",
@@ -1191,8 +1208,8 @@
       "name": "全量回归测试",
       "engineering": {
         "status": "pending-exact-candidate",
-        "established": "6adb3736远端原生9919/9919无失败/取消/跳过，PR和push主CI各12/12成功；本候选追加K线隔离脚本与助理历史显示修复，相关UI/ledger32/32；后端发送代码不变。",
-        "pending": "新提交自己的全量和完整UI仍须取得；历史settings与K线失败分别保留。",
+        "established": "本轮冻结全量9961项：9957过、0败/取消、4条件跳过；源码前后相同。前检查点cdcb远端9922/9922及6工作流完整成功。",
+        "pending": "新SHA自己的远端全量和完整UI仍须回读；历史结果不挪用。",
         "evidenceRefs": [
           "recovery",
           "ledger",

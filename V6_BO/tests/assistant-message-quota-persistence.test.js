@@ -29,7 +29,9 @@ ${persistentSource}
 ${gateSource}
 return {gate:msgGate,stat:MSG_STAT,gov:PUSH_GOV,mods:_modDay,save:savePushGov,load:loadPushGov,
 read:typeof readAssistantDispatchLog==='function'?readAssistantDispatchLog:null,
-append:typeof appendAssistantDispatchRecord==='function'?appendAssistantDispatchRecord:null};`;
+append:typeof appendAssistantDispatchRecord==='function'?appendAssistantDispatchRecord:null,
+readArchive:typeof readAssistantDeliveryArchive==='function'?readAssistantDeliveryArchive:null,
+archiveStatus:typeof assistantDeliveryArchiveStatus==='function'?assistantDeliveryArchiveStatus:null};`;
 function temporary(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'fayo-pushgov-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -83,6 +85,126 @@ function record(patch = {}) {
     sourceRefs: [], policy, gatewayAccepted: null, receiverConfirmed: false, sequence: 1, status: 'queued', reason: 'queued', ...patch };
 }
 function next(row, patch = {}) { return { ...row, sequence: row.sequence + 1, status: 'sending', reason: 'dispatch-persisted', ...patch }; }
+
+function scopedRecord(patch = {}) {
+  const row = record(patch), sourcePolicy = { schemaVersion: 1, messageId: row.messageId,
+    category: 'B01', priority: row.policy.priority, generatedAt: row.createdAt, expiresAt: row.policy.expiresAt,
+    eventId: row.eventId, eventVersion: 1, phase: 'first', severity: 'info', privateChannel: true,
+    sensitiveKind: 'private', bypassOrdinaryQuota: false, urgent: false, purpose: 'report' };
+  row.policy = runtime.normalizeAssistantDispatchPolicy({ ...row.policy, sourceKind: 'repository-rule-catalog', sourcePolicy,
+    deliveryScope: { schemaVersion: 1, userId: 'isolated-capture-owner', accountId: null, eventVersion: 1, change: 'first' }
+  }, row.eventId, row.createdAt);
+  return row;
+}
+
+test('actual writer retains cross-day transitions despite display-log trimming and a new process', t => {
+  const root = temporary(t), h = harness(root), first = scopedRecord(), sending = next(first);
+  assert.equal(h.append(first), true); assert.equal(h.append(sending), true);
+  assert.equal(h.append(next(sending, { status: 'gateway-accepted', reason: 'gateway-accepted', gatewayAccepted: true })), true);
+  h.setClock(NOW + 86400000);
+  const second = scopedRecord({ day: '2026-12-01', createdAt: NOW + 86400000 });
+  assert.equal(h.append(second), true);
+  fs.writeFileSync(path.join(root, 'pushlog.json'), '[]');
+  assert.equal(h.disk().assistantHistory.records.length, 4, 'the original file retains every transition across daily resets');
+  assert.equal(Object.keys(h.disk().assistantMessages.entries).length, 1, 'daily quota/index semantics stay daily');
+  const range = { fromAt: NOW, throughAt: NOW + 86400000 };
+  const read = h.readArchive(range);
+  assert.equal(read.ok, true); assert.equal(read.completeForRequestedRange, true); assert.equal(read.wholeHistoryComplete, false);
+  assert.deepEqual(read.rows.map(row => row.status), ['accepted', 'queued']);
+  assert.equal(read.coverage.priorHistory, 'unknown');
+  const child = spawnSync(process.execPath, ['-e', `
+    const fs=require('node:fs'),path=require('node:path'),{createRequire}=require('node:module');
+    const req=createRequire(${JSON.stringify(serverFile)});
+    class Clock extends Date{static now(){return ${NOW + 86400000};}}
+    const api=new Function('require','fs','path','__dirname','todayStr','Date','atomicWrite',
+      'isReplica','S','_govCfg','envCold','console',${JSON.stringify(code)})(req,fs,path,${JSON.stringify(root)},
+      ()=>'20261201',Clock,()=>{throw Error('read-only restart must not write');},()=>false,
+      {fastinRepeat:new Map()},()=>20,()=>false,{log(){},warn(){},error(){}});
+    process.stdout.write(JSON.stringify(api.readArchive(${JSON.stringify(range)})));`], { encoding: 'utf8' });
+  assert.equal(child.status, 0, child.stderr); assert.deepEqual(JSON.parse(child.stdout), read);
+});
+
+test('actual archive reads never manufacture empty complete history outside the captured range', t => {
+  const h = harness(temporary(t));
+  assert.equal(h.archiveStatus().status, 'unavailable', 'an uncommitted in-memory cutover is not a persisted receipt');
+  assert.equal(h.readArchive({ fromAt: NOW, throughAt: NOW }).ok, false);
+  assert.equal(h.append(scopedRecord()), true);
+  for (const range of [{}, { fromAt: NOW - 1, throughAt: NOW }, { fromAt: NOW, throughAt: NOW + 1 }]) {
+    const result = h.readArchive(range); assert.equal(result.ok, false); assert.equal(result.rows, undefined);
+    assert.equal(result.wholeHistoryComplete, false);
+  }
+  assert.equal(h.archiveStatus().coverage.fromAt, NOW);
+});
+
+for (const todayIndexed of [false, true]) test('actual writer captures a prior-day receipt with today index '+todayIndexed, t => {
+  const root = temporary(t), h = harness(root), queued = scopedRecord(), sending = next(queued);
+  assert.equal(h.append(queued), true); assert.equal(h.append(sending), true);
+  h.setClock(NOW + 86400000);
+  if (todayIndexed) assert.equal(h.append(scopedRecord({ day: '2026-12-01', createdAt: NOW + 86400000 })), true);
+  const before = h.disk().assistantMessages;
+  h.setClock(NOW + 86400001);
+  const receipt = next(sending, { at: NOW + 86400001, status: 'gateway-accepted', reason: 'gateway-accepted', gatewayAccepted: true });
+  assert.equal(h.append(receipt), true, 'a known old request can finish after midnight without starting another send');
+  if (todayIndexed) assert.deepEqual(h.disk().assistantMessages, before, 'late receipt must not replace today index');
+  const read = h.readArchive({ fromAt: NOW, throughAt: NOW + 86400001 });
+  assert.equal(read.ok, true); assert.equal(read.rows.find(row => row.eventId === queued.eventId).status, 'accepted');
+  const count = h.disk().assistantHistory.records.length;
+  assert.equal(h.append(scopedRecord({ reportKey: 'noon', at: NOW + 86400001 })), false,
+    'an unseen old-day event cannot create a new reservation through the receipt path');
+  assert.equal(h.disk().assistantHistory.records.length, count);
+  assert.equal(h.append(receipt), false, 'terminal duplicate receipt is not another transition');
+});
+
+test('actual archive corruption blocks assistant writes without erasing the domain during ordinary quota saves', t => {
+  const root = temporary(t), first = harness(root); assert.equal(first.append(scopedRecord()), true);
+  const damaged = first.disk(); damaged.assistantHistory.records = [];
+  seed(root, damaged); const h = harness(root);
+  assert.equal(h.readArchive({ fromAt: NOW, throughAt: NOW }).ok, false);
+  assert.throws(() => h.read({ day: DAY })); assert.equal(h.append(scopedRecord({ reportKey: 'noon' })), false);
+  assert.equal(h.gate('普通资料').ok, true, 'a damaged optional archive does not reset or poison ordinary quotas');
+  assert.deepEqual(h.disk().assistantHistory, damaged.assistantHistory);
+  assert.deepEqual(h.disk().assistantMessages, damaged.assistantMessages);
+});
+
+test('actual writer detects a previous writer advancing only the daily index', t => {
+  const root = temporary(t), first = harness(root), queued = scopedRecord();
+  assert.equal(first.append(queued), true);
+  const changed = first.disk(); changed.assistantMessages.entries[queued.eventId] = next(queued);
+  seed(root, changed); const h = harness(root);
+  assert.throws(() => h.read({ day: DAY })); assert.equal(h.readArchive({ fromAt: NOW, throughAt: NOW }).rows, undefined);
+  assert.equal(h.gate('普通资料').ok, true);
+  assert.deepEqual(h.disk().assistantMessages, changed.assistantMessages);
+  assert.deepEqual(h.disk().assistantHistory, changed.assistantHistory);
+});
+
+test('actual writer preserves pre-capture pending and unscoped legacy records without inventing earlier certainty', t => {
+  for (const scoped of [true, false]) {
+    const root = temporary(t), pending = next(scoped ? scopedRecord() : record());
+    seed(root, legacy('20261130', { messageQuota: quota('20261130', 0),
+      assistantMessages: { version: 1, day: DAY, entries: { [pending.eventId]: pending } } }));
+    const h = harness(root, { now: NOW + 1000 });
+    assert.equal(h.append(next(pending, { at: NOW + 1000, status: 'failed', reason: 'gateway-rejected', gatewayAccepted: false })), true);
+    assert.deepEqual(h.disk().assistantHistory.legacyIndex.entries[pending.eventId], pending);
+    const result = h.readArchive({ fromAt: NOW + 1000, throughAt: NOW + 1000 });
+    if (scoped) { assert.equal(result.ok, true); assert.equal(result.rows[0].status, 'unknown'); }
+    else { assert.equal(result.ok, false); assert.equal(result.rows, undefined); }
+    assert.equal(result.wholeHistoryComplete, false);
+  }
+});
+
+test('actual archive commit failures preserve reservations and never repair themselves through a quota write', t => {
+  for (const fault of ['write', 'write-after-rename', 'file-sync', 'directory-sync', 'readback']) {
+    const root = temporary(t), h = harness(root), queued = scopedRecord(); h.fault(fault);
+    assert.equal(h.append(queued), false, fault); assert.throws(() => h.read({ day: DAY }));
+    assert.equal(h.readArchive({ fromAt: NOW, throughAt: NOW }).ok, false);
+    h.fault(''); assert.equal(h.gate('ordinary after failed write').ok, false);
+    if (fault !== 'write') {
+      const reopened = harness(root); assert.equal(reopened.append(queued), false);
+      assert.equal(reopened.readArchive({ fromAt: NOW, throughAt: NOW }).rows[0].status, 'queued');
+      assert.equal(reopened.disk().assistantHistory.records.length, 1);
+    }
+  }
+});
 
 test('ordinary quota is written to the original file and survives a new process', t => {
   const root = temporary(t), h = harness(root);

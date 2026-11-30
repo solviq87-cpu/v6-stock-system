@@ -16,63 +16,54 @@
       "OPENBLAS_NUM_THREADS": "1",
       "MKL_NUM_THREADS": "1"
     },
+    "startedAt": "2026-11-30T06:28:54.960911+00:00",
+    "finishedAt": "2026-11-30T06:32:35.557652+00:00",
     "exitCode": 0,
-    "startedAt": "2026-11-30T05:25:31.946415+00:00",
-    "finishedAt": "2026-11-30T05:29:18.134865+00:00",
-    "sourceFingerprint": "d2ddfcd8539b1b02b9d5514399a8aba68ba21218ace1ba591664139ac2d45b43",
+    "sourceFingerprint": "3fc01fc45d744fb970a7b883e313bfe62ca5fd54fabf4493429024639915a582",
     "sourceUnchanged": true,
     "counts": {
-      "tests": 9917,
-      "pass": 9913,
+      "tests": 9961,
+      "pass": 9957,
       "fail": 0,
       "cancelled": 0,
       "skipped": 4,
       "todo": 0
     },
     "skipReasons": [
-      "ok 4362 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
-      "ok 5753 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
-      "ok 6032 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
-      "ok 6034 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+      "ok 4392 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+      "ok 5797 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+      "ok 6076 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+      "ok 6078 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
     ],
-    "log": "full-regression-final.tap.gz",
-    "uncompressedLogSha256": "cced9702b84ceac179c9186947a53334f121c18839b77fa4fd4098e5fa3595d4",
-    "sourceCandidate": "bd95e2799b92394898472e14c6aecd4a9daf7a08",
-    "status": "previous-candidate-local-frozen-source"
+    "logSha256": "5ee42fcbd44ced8d5989bdd3436d7d3ca5ee855b00f65f2416d369478efd112f",
+    "log": "full-regression-followup.tap.gz",
+    "sourceCandidate": "containing commit / PR #641 head",
+    "status": "passed-current-local-frozen-source"
   },
   "sourceManifest": {
-    "file": "frozen-source.json.gz",
-    "fingerprint": "d2ddfcd8539b1b02b9d5514399a8aba68ba21218ace1ba591664139ac2d45b43",
-    "fileCount": 3560,
-    "scope": "tracked and new non-document files; HANDOFF DEPLOYMENT markdown and docs excluded",
-    "sourceCandidate": "bd95e2799b92394898472e14c6aecd4a9daf7a08"
+    "file": "current-source.json.gz",
+    "fingerprint": "3fc01fc45d744fb970a7b883e313bfe62ca5fd54fabf4493429024639915a582",
+    "fileCount": 3564,
+    "scope": "tracked and new non-document files; HANDOFF DEPLOYMENT markdown and docs excluded"
   },
   "supportingChecks": [
     {
       "name": "static-check",
-      "command": [
-        "npm",
-        "run",
-        "check"
-      ],
-      "exitCode": 0
+      "command": "npm run check",
+      "exitCode": 0,
+      "log": "followup-static.log.gz"
     },
     {
       "name": "full-server-smoke",
-      "command": [
-        "node",
-        "V6_BO/tests/full-server-isolated-smoke.js"
-      ],
-      "exitCode": 0
+      "command": "node V6_BO/tests/full-server-isolated-smoke.js",
+      "exitCode": 0,
+      "log": "followup-full-server.log.gz"
     },
     {
       "name": "offline-normal-boot",
-      "command": [
-        "node",
-        "V6_BO/tests/full-server-isolated-smoke.js",
-        "--offline-normal-boot"
-      ],
-      "exitCode": 0
+      "command": "node V6_BO/tests/full-server-isolated-smoke.js --offline-normal-boot",
+      "exitCode": 0,
+      "log": "followup-offline-boot.log.gz"
     }
   ],
   "independentReviews": {
@@ -95,37 +86,48 @@
       "local": "blocked-by-execution-environment",
       "klineHttpPreflight": "passed",
       "report": "browser-review.json",
-      "remote": "second-candidate-settings-and-assistant-pass-full-ui-kline-failure; latest-repair-pending"
+      "remote": "historical second candidate: settings and assistant passed, later K-line failed; historical third candidate cdcb7513: both complete UI workflows passed; current cross-day/auth-code candidate: pending exact-head remote results"
+    },
+    "followupServer": {
+      "report": "server-wiring-review.json",
+      "found": "prior-day receipt was blocked by today-only index entry",
+      "status": "fixed-and-re-reviewed",
+      "sourceSha256": "8430fcc0806fc49feabd3faa4b5f4d9bb1292aa3f83c2d5f53287e7c54d1d0fd"
     }
   },
   "remoteValidation": {
-    "status": "pending-after-kline-clock-fixture-repair",
+    "status": "pending-current-cross-day-and-auth-code-candidate",
     "firstCandidateEvidence": "REMOTE_FIRST_RUN.json",
-    "authoritativeReceipts": "PR #641 final head, its original CI/UI runs and job logs; prior candidate results are retained separately.",
-    "secondCandidateEvidence": "REMOTE_SECOND_RUN.json"
+    "secondCandidateEvidence": "REMOTE_SECOND_RUN.json",
+    "thirdCandidateEvidence": "REMOTE_THIRD_RUN.json",
+    "authoritativeReceipts": "PR #641 latest exact head, its original CI/UI runs and logs; cdcb full 6 workflows and 9922/9922 are historical checkpoints."
   },
   "openIntegrationItems": [
     "H01 current legitimate reservation continuation contract",
-    "production buildRuleInput / synchronous resolveEvidence / approved timingPolicies",
-    "complete cross-day delivery history and all original event producers"
+    "production buildRuleInput / synchronous resolveEvidence / actual approval records / approved timingPolicies / stable ownership",
+    "all original event producers; pre-capture history remains unknown; five-report captured ranges are not whole-history certification"
   ],
   "productionDeployed": false,
   "realNotificationsSent": false,
   "gatewayAcceptedVerified": false,
   "deviceReceiptVerified": false,
-  "rollback": "Switch code only after preserving the current private configuration, account/order/ledger, research and notification records; never replace new records with an old volume.",
+  "rollback": "Stop the writer and preserve complete same-version pushgov plus private settings, account/order/ledger, research and notification records. Older writers that update only the index break the archive binding; validate a compatible rollback or remain stopped. Never delete archive, re-seal missing history or replace new data with an old volume.",
   "evidenceFiles": {
     "ACCEPTANCE_MATRIX.json": {
-      "bytes": 44366,
-      "sha256": "dce7f7ec61aeb95967cba3071e2cd48c1d589a45fa72971ef203b7fb85751438"
+      "bytes": 44777,
+      "sha256": "17aaf1190d9731398cec8f6954b4548282245b5c1058588a7070d6e636f11e38"
     },
     "ACCEPTANCE_MATRIX.md": {
-      "bytes": 29150,
-      "sha256": "742b946a6fd7d85c0db01881322badda0f7728d178d65d6827fd4f977c304d08"
+      "bytes": 29446,
+      "sha256": "3e869e6e78337d83ca2e4673b28b245e24bcdf82f782d518ead125b1fde795ec"
+    },
+    "FOLLOWUP.md": {
+      "bytes": 5935,
+      "sha256": "3b798799e766204a446d78d12c994ca9294013ddbcbfb7c981367c6f0216aa2e"
     },
     "README.md": {
-      "bytes": 13541,
-      "sha256": "89abbfaa6695c5c0640e5fb3e5be1df3af703436a931c66b2c256d96a625b64d"
+      "bytes": 14753,
+      "sha256": "1ca1031062d85a241fe1dbb2c2fbe6b9c50914f5830fa63db4101a11a7fcd988"
     },
     "REMOTE_FIRST_RUN.json": {
       "bytes": 4293,
@@ -135,6 +137,10 @@
       "bytes": 5960,
       "sha256": "07980d1c7594b89c11dfc12ace3915a6a2d1b71937c858c444b8e2166633611b"
     },
+    "REMOTE_THIRD_RUN.json": {
+      "bytes": 4139,
+      "sha256": "1e0a2e864aa2d2b50e086f59c51aa69093a837252d2b8f046b15f76f59795e53"
+    },
     "RULE_LEDGER.md": {
       "bytes": 7001,
       "sha256": "e2b7c864240399d7208b1b8b26130c6ffc7b162bc714d518c485c8190274deac"
@@ -143,6 +149,10 @@
       "bytes": 3495,
       "sha256": "5ec0416eb4e3f47e2510d547989503cef550534492ba3db39252ebfb407d7fcc"
     },
+    "SERVER_INTEGRATION.md": {
+      "bytes": 7792,
+      "sha256": "086ada4d63c4ba7f335f688a168d1e0542e0ebf6d0884866bf490ec63fe01e79"
+    },
     "admission-baseline-p0.tap": {
       "bytes": 1097,
       "sha256": "0386f2a45750deae7f08019dc337a77006b98b5ffcfc99a352e9b73e50a5f121"
@@ -150,6 +160,22 @@
     "admission-current.tap": {
       "bytes": 5558,
       "sha256": "5b4ccc1fde84f9eeb8d081e32be7a8428257d5c1aa499967b982f54f7e3ad076"
+    },
+    "auth-code-after.log.gz": {
+      "bytes": 1938,
+      "sha256": "4501172d2b8ec9c9e1fb0a5b0c043f10dac58d59a1424d38aab878b701bc169c"
+    },
+    "auth-code-before.log.gz": {
+      "bytes": 873,
+      "sha256": "e29a7309674183cf725668ac1b1cf70698f0ab9cfbd0e529db3dc142b1bd838f"
+    },
+    "auth-code-http-after.tap": {
+      "bytes": 1192,
+      "sha256": "25cbc4f2cd6bf744e11a63bb814db72bc3dbab43f63be2e3989221dde212e987"
+    },
+    "auth-code-validation.json": {
+      "bytes": 2127,
+      "sha256": "238aee496657b93be630d31717d51d15bf4d976c2017194f19a93bdf2f1a1686"
     },
     "authority-review.json": {
       "bytes": 2567,
@@ -179,6 +205,18 @@
       "bytes": 180133,
       "sha256": "166381e74b972e6d225d3a11764d83313000257c8ba3b5fc460964c8751fd2df"
     },
+    "candidate3-browser-scripts.json": {
+      "bytes": 17292,
+      "sha256": "24d05f74d33372f22f48e61adb521763e7335fc99f3e838b299c42257b535ac8"
+    },
+    "candidate3-browser.json": {
+      "bytes": 32943,
+      "sha256": "8a04f1ae84cba696324775dd4a0ee58cfd2ad423322f35cdd99d6c1587ab6f92"
+    },
+    "candidate3-source.json.gz": {
+      "bytes": 180134,
+      "sha256": "f67405156395a546901a73abd9d0193c9ba88c815e9822f7ad23559ab9bdf0d5"
+    },
     "candidate3-static-check.log": {
       "bytes": 2138,
       "sha256": "35331636124d49c083c6dc129b4cd641b6209de4ebf556c9ca46575598308098"
@@ -188,8 +226,8 @@
       "sha256": "33168689a52af21b5fe774bba606f3c7800462898149db84c57007bf179d1b91"
     },
     "current-source.json.gz": {
-      "bytes": 180134,
-      "sha256": "f67405156395a546901a73abd9d0193c9ba88c815e9822f7ad23559ab9bdf0d5"
+      "bytes": 180214,
+      "sha256": "0e631e7f57795fd65fdd1aa486150c7c443a0927b7e69f31ed3a3e47cbf1e8a9"
     },
     "fixed-rules-chain-probe.json": {
       "bytes": 2146,
@@ -198,6 +236,18 @@
     "fixed-rules-probe.json": {
       "bytes": 1451,
       "sha256": "b37370c0c85b67de91fee985677d7bea24158330c687d1fdf772e8747613462f"
+    },
+    "followup-full-server.log.gz": {
+      "bytes": 205,
+      "sha256": "534ec708ce19df0ac6744038877881e7a73dfd6020eb7db52cf620c24742753e"
+    },
+    "followup-offline-boot.log.gz": {
+      "bytes": 270,
+      "sha256": "24d4014abe307f44f6eefb2a4c3f4fc5a57846e2bc94a98784613cc8126cbcb4"
+    },
+    "followup-static.log.gz": {
+      "bytes": 764,
+      "sha256": "f58f227fa4d74d288c3cbbe50fc54cb5a754180c6578a2f94b645d0db9eb6cf7"
     },
     "frozen-source.json.gz": {
       "bytes": 180096,
@@ -211,6 +261,10 @@
       "bytes": 6625,
       "sha256": "28283d73fa848f1635610670791249ed45624dcd57025c69dae6210c2c3c7d26"
     },
+    "full-regression-followup.tap.gz": {
+      "bytes": 478021,
+      "sha256": "be2a61f1c29bb1f3d1d51ed65a5cec3f77aea19066618d8e16b10d1d9981bfc4"
+    },
     "full-regression-targeted-repair.tap": {
       "bytes": 1367,
       "sha256": "3e0626a79e08c24249a9df99139d32e84aa6dc345a0132d2b6fc743a04762918"
@@ -218,6 +272,30 @@
     "full-server-smoke.log": {
       "bytes": 200,
       "sha256": "34bdb20db658c23f0025fed165136ac2d975660f36a6593f292f4201f4660aa9"
+    },
+    "history-helper-first.tap.gz": {
+      "bytes": 1216,
+      "sha256": "bcccfcf297815d64978b1c7e52b3f09c10d06e2d0ef60e23417ca534bcb8203c"
+    },
+    "history-helper-related.tap.gz": {
+      "bytes": 3619,
+      "sha256": "3418449fc18eec16374262139c3649effa9be7ed0c5c3f0082efabc0f6d72781"
+    },
+    "history-helper-validation.json": {
+      "bytes": 1837,
+      "sha256": "4c44c86ebf3a9539cc84d4649005e25cc2752c0ff13df2754705ca8d21aeac52"
+    },
+    "history-late-before.tap": {
+      "bytes": 2210,
+      "sha256": "24e519555ca73456d8261efee9f8deadb4a942c108214e736cfc249450038089"
+    },
+    "history-server-before.tap": {
+      "bytes": 6252,
+      "sha256": "3b8bc10b7678a3cb03e4db998db598495e6d45b27425837554ac4f27d351dcf5"
+    },
+    "history-server-final.tap": {
+      "bytes": 19421,
+      "sha256": "cefbca16bece5f091ed93249ea9d12fb50023154c64954e20dcec3d1e1b50c8b"
     },
     "history-ui-after.tap": {
       "bytes": 7410,
@@ -275,6 +353,30 @@
       "bytes": 475755,
       "sha256": "6cfd456fb11520d1d59d49e6823ebc93531d027697902ee1ff596a7f70581f82"
     },
+    "producer-integration/CALLSITES.md": {
+      "bytes": 9219,
+      "sha256": "ce380e2afd36aa509dadc530def25a73e4f8198c88739e924cf487e2d3326a4a"
+    },
+    "producer-integration/INTEGRATION_BLOCKERS.md": {
+      "bytes": 6606,
+      "sha256": "09bffada232c78deaf24954f49b4a63188acc3092a1164d354b3c41d94a2c8ce"
+    },
+    "producer-integration/MIGRATION_TABLE.md": {
+      "bytes": 24042,
+      "sha256": "60ade7e4373f728e3e6116294c816d4645a8461aec2a7dfeb0d534e3f5017142"
+    },
+    "producer-integration/README.md": {
+      "bytes": 22344,
+      "sha256": "7ea7b0ab711bb444cbe419b4bba401fda0de74055219c478ed7fb092c7a5c56e"
+    },
+    "producer-integration/callsites.json": {
+      "bytes": 40476,
+      "sha256": "7078b79a544cecb7d97b386ee6c368d00ac916f46c830684736867ee75360482"
+    },
+    "producer-integration/producer-groups.json": {
+      "bytes": 29301,
+      "sha256": "feeb71aec1d1cf1e1b866ca445692a256a21242ad2cb056222c4fd87040016ca"
+    },
     "publication-precheck.json": {
       "bytes": 168,
       "sha256": "5eb0cbbd71c87120463b3ad812176d44421438c74bf71e2684c553d11b935afe"
@@ -291,6 +393,14 @@
       "bytes": 23234,
       "sha256": "c5f7f6b9cd4c7af257eb556569c33f3a83594e4288ffaffbbce4855ae4e57fe0"
     },
+    "remote-third-pr-browser.log.gz": {
+      "bytes": 27163,
+      "sha256": "5d0ba03d5314e7155341f006664aa924210613c60f040fe4182aba3a45078caa"
+    },
+    "remote-third-push-browser.log.gz": {
+      "bytes": 26941,
+      "sha256": "e251b6980b1e90934f143ef1aea17a160816440da2023c2dfb72f9c56b388e02"
+    },
     "send-safety-review.json": {
       "bytes": 3432,
       "sha256": "744dfac8dc483c49d75e2008431d8abb1d8cfa43458a92e51e01b4895a7dc386"
@@ -302,6 +412,10 @@
     "send-safety-targeted-first.tap": {
       "bytes": 16752,
       "sha256": "00fd12411931eb321d058babad83976dcaf44f2e962974b934c3313f9cfd765a"
+    },
+    "server-wiring-review.json": {
+      "bytes": 4514,
+      "sha256": "81be4ec4b6ad153989ea5d7742fa813269018c1a24b0c12d57f0a396991c3a9b"
     },
     "settings-fix.json": {
       "bytes": 2354,
@@ -365,29 +479,85 @@
     }
   },
   "currentChange": {
-    "parent": "6adb3736107c0121cd4eae46e4b8d21030bcf6f0",
+    "parent": "cdcb7513d160a9df61a60ddfe729aa79be728d53",
+    "scope": "Original pushgov atomic cross-day capture for five scheduled reports, prior-day late receipts, and legacy authorization-code private security lane",
     "productionRuntimeUnchanged": false,
-    "scope": "K-line isolated research clock and assistant history metadata projection; backend dispatch/rules and original browser assertions unchanged",
+    "sourceFingerprint": "3fc01fc45d744fb970a7b883e313bfe62ca5fd54fabf4493429024639915a582",
+    "sourceManifest": "current-source.json.gz",
     "evidence": [
-      "kline-clock-fix.md",
-      "history-ui-fix.json"
+      "FOLLOWUP.md",
+      "SERVER_INTEGRATION.md",
+      "auth-code-validation.json",
+      "server-wiring-review.json"
     ],
     "targeted": {
-      "manualBefore": "unavailable/0 rows",
-      "manualAfter": "available/1 row",
-      "automatic": "200, canTrade:false, history:null, receipt time preserved",
-      "browserBody": "byte-identical",
-      "staticCheck": "passed",
-      "historyUI": {
-        "newCounterexamples": 3,
-        "beforePassed": 0,
-        "afterTests": 32,
-        "afterPassed": 32,
+      "archiveRelated": {
+        "tests": 83,
+        "passed": 83,
+        "failed": 0
+      },
+      "actualArchiveBefore": {
+        "tests": 6,
+        "passed": 0,
+        "failed": 6
+      },
+      "lateReceiptBefore": {
+        "tests": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "authCodeBefore": {
+        "tests": 8,
+        "passed": 0,
+        "failed": 8
+      },
+      "authCodeRelated": {
+        "tests": 48,
+        "passed": 48,
+        "failed": 0
+      },
+      "realHttp": {
+        "tests": 3,
+        "passed": 3,
         "failed": 0
       }
     },
-    "sourceFingerprint": "99d1cc423763cb458bcfca7ab8a99b867e4173e4be4f56aa2d501102b4817318",
-    "sourceManifest": "current-source.json.gz",
-    "backendRuntimeUnchanged": true
-  }
+    "scopeLimit": "wholeHistoryComplete=false; original five scheduled reports only; all event producers and real rule evidence remain pending"
+  },
+  "historicalNativeRegressions": [
+    {
+      "command": "npm test",
+      "env": {
+        "TZ": "Asia/Shanghai",
+        "V6_MODEL_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "V6_TEST_CONCURRENCY": "4",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1"
+      },
+      "exitCode": 0,
+      "startedAt": "2026-11-30T05:25:31.946415+00:00",
+      "finishedAt": "2026-11-30T05:29:18.134865+00:00",
+      "sourceFingerprint": "d2ddfcd8539b1b02b9d5514399a8aba68ba21218ace1ba591664139ac2d45b43",
+      "sourceUnchanged": true,
+      "counts": {
+        "tests": 9917,
+        "pass": 9913,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 4,
+        "todo": 0
+      },
+      "skipReasons": [
+        "ok 4362 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+        "ok 5753 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt",
+        "ok 6032 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行",
+        "ok 6034 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行"
+      ],
+      "log": "full-regression-final.tap.gz",
+      "uncompressedLogSha256": "cced9702b84ceac179c9186947a53334f121c18839b77fa4fd4098e5fa3595d4",
+      "sourceCandidate": "bd95e2799b92394898472e14c6aecd4a9daf7a08",
+      "status": "previous-candidate-local-frozen-source"
+    }
+  ]
 }

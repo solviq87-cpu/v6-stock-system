@@ -75,3 +75,22 @@ for(const purpose of ['new-device','reset-password'])test(`settings browser mail
   t.diagnostic(JSON.stringify({firstObservedStatus:states[0],polls:states.length,
     actualSharedGapMs:events[1].at-events[0].at,realHttp:true,realGateway:false}));
 });
+
+test('legacy authorization code HTTP uses the same private security mailbox and keeps its ten-minute grant',async t=>{
+  const server=await createPrivateMailboxFixture({defaultPhone:phone});
+  t.after(()=>server.close());
+  await installChannel(server);
+  const issued=await server.request('/api/auth/code','POST',{role:'view'});
+  assert.equal(issued.status,200);assert.equal(issued.body.ok,true);
+  assert.equal(issued.body.role,'view');assert.equal(issued.body.expMin,10);
+  assert.match(issued.body.code,/^\d{6}$/);
+  const deadline=Date.now()+5000;
+  while(server.readDeliveries().length<2&&Date.now()<deadline)await pause(50);
+  const events=server.readDeliveries();
+  assert.deepEqual(events.map(event=>event.kind),['candidate','otp']);
+  assert.ok(events[1].at-events[0].at>=1200);
+  assert.equal(server.readCode(),issued.body.code,'the original HTTP grant is the only notified code');
+  assert.equal((await server.request('/api/settings/feishu')).body.private.configured,true);
+  t.diagnostic(JSON.stringify({actualSharedGapMs:events[1].at-events[0].at,
+    originalGrantMinutes:issued.body.expMin,realHttp:true,realGateway:false}));
+});

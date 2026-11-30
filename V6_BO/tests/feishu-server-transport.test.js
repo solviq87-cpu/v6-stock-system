@@ -86,6 +86,55 @@ function fixture(){
   return f;
 }
 
+function authorizationCodeEndpoint(f){
+  const route=section("  if (p === '/api/auth/code' && req.method === 'POST') {",'  // 用授权码兑换设备令牌');
+  f.editor=true;f.ordinaryCodeAttempts=0;
+  Object.assign(f.c,{AUTH_CODES:new Map(),clientIp:()=> 'isolated-address',
+    requireEditor:()=>f.editor,isEditorReq:()=>f.editor,json:(_res,value)=>value,
+    pushAll:(text,_force,options)=>{f.ordinaryCodeAttempts++;void f.private(text,options);return true;}});
+  for(const name of ['_genCode','_sweepCodes'])vm.runInContext(fn(name),f.c);
+  const handle=vm.runInContext('(function(req,res,body){const p="/api/auth/code";'+route+'})',f.c);
+  return role=>handle({method:'POST'},{},JSON.stringify({token:'isolated-editor',role:role||'edit'}));
+}
+
+test('actual authorization code notification uses the security lane while ordinary I/O is hung',async()=>{
+  const f=fixture(),issue=authorizationCodeEndpoint(f);
+  f.mode=call=>call.text==='hung ordinary'?'hang':'accepted';
+  void f.private('hung ordinary');await f.advance(0);
+  const issued=issue();assert.equal(issued.ok,true);assert.equal(issued.expMin,10);
+  assert.equal(f.c.AUTH_CODES.get(issued.code).exp,START+600000,'original ten-minute redemption is preserved');
+  await f.advance(1200);
+  assert.equal(f.ordinaryCodeAttempts,0,'credentials must not enter pushAll ordinary quotas or response queue');
+  assert.equal(f.calls.length,2);assert.equal(f.calls[1].id,'private-fixture');
+  assert.ok(f.calls[1].text.includes(issued.code));assert.equal(f.calls[1].at,1200);
+  assert.equal(f.queues.ordinary.running,true);assert.doesNotMatch(JSON.stringify(f.logs),new RegExp(issued.code));
+});
+
+for(const change of ['redeemed','replaced','expired','permission','role','expiry-extended'])
+  test('actual authorization code notification refuses '+change+' while waiting for a transport slot',async()=>{
+    const f=fixture(),issue=authorizationCodeEndpoint(f);await f.probe('occupy');
+    const issued=issue(),grant=f.c.AUTH_CODES.get(issued.code);await f.advance(0);
+    if(change==='redeemed')f.c.AUTH_CODES.delete(issued.code);
+    if(change==='replaced')f.c.AUTH_CODES.set(issued.code,{...grant});
+    if(change==='expired')grant.exp=START+1;
+    if(change==='permission')f.editor=false;
+    if(change==='role')grant.role='view';
+    if(change==='expiry-extended')grant.exp+=600000;
+    await f.advance(1200);
+    assert.equal(f.calls.length,1,'stale authorization code must not start a private request');
+    assert.equal(f.ordinaryCodeAttempts,0);
+    assert.doesNotMatch(JSON.stringify(f.logs),new RegExp(issued.code));
+  });
+
+test('actual authorization code notification keeps uncertain transport unknown and does not replay',async()=>{
+  const f=fixture(),issue=authorizationCodeEndpoint(f);f.mode='throw-after-end';
+  const issued=issue();await f.advance(15000);
+  assert.equal(f.ordinaryCodeAttempts,0);assert.equal(f.calls.length,1);
+  assert.equal(f.c.AUTH_CODES.has(issued.code),true,'unknown delivery does not issue or consume a replacement grant');
+  assert.ok(f.logs.some(row=>row[2]?.note==='网关状态未知'));
+  assert.doesNotMatch(JSON.stringify(f.logs),new RegExp(issued.code));
+});
+
 test('actual private, OTP and direct probe use one scheduler with one 1200ms slot per request',async()=>{
   const f=fixture();f.mode=call=>call.text==='hung ordinary'?'hang':'accepted';
   f.private('hung ordinary');await f.advance(0);

@@ -1,0 +1,40 @@
+{
+  "baseline": "cdcb7513d160a9df61a60ddfe729aa79be728d53",
+  "scope": "assistant-scheduled-reports-v1",
+  "status": "reviewable-candidate-helper-frozen",
+  "files": {
+    "src/server/assistant-delivery-history.js": "e81c6baf0285b8e010216d6966b109a6f1172173fb1cf707762c8abe5f42b43a",
+    "tests/assistant-delivery-history.test.js": "aebb9686f8b81ca838a7500cde3336eab0d027c62a3b0473db559aac34c39aff"
+  },
+  "command": "node --test --test-reporter=tap tests/assistant-delivery-history.test.js tests/assistant-delivery-ledger.test.js tests/assistant-message-quota-persistence.test.js",
+  "result": {
+    "tests": 75,
+    "pass": 75,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "newHelperTests": 22
+  },
+  "log": "/workspace/scratch/0b55d9319a70/validation/assistant-delivery-history/related.tap",
+  "logSha256": "74d35bdb5ebd32f2ddb52b3b41605e00c921f9a3dd61d03dbfb6fca1256af9c4",
+  "syntaxChecks": [
+    "node --check src/server/assistant-delivery-history.js",
+    "node --check tests/assistant-delivery-history.test.js"
+  ],
+  "wholeHistoryComplete": false,
+  "productionEvidence": false,
+  "realMessagesSent": false,
+  "limits": {
+    "canonicalRowsIncludingLegacy": 10000,
+    "archiveBytes": 16777216
+  },
+  "boundaries": [
+    "Earlier history remains unknown; no reconstruction from a trimmed display log.",
+    "Only five scheduled reports are captured; other producers are outside this schema.",
+    "Raw legacy ownership is preserved; missing scope blocks rule projection.",
+    "Pre-cutover pending reservations remain unknown after local rejection.",
+    "File checksum proves consistency, not cold-start rollback authenticity.",
+    "The temporary writer guard test is not proof of actual server multiprocess locking.",
+    "Parent-owned server integration and its exact-candidate verification are separate."
+  ]
+}
