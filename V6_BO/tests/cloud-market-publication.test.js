@@ -69,9 +69,10 @@ test('actual server refresh merges concurrent callers and retries after their sh
  assert.equal(recovered.recoveredAt,now);assert.equal(recovered.consumerVersion,recovered.persistedVersion);
 });
 test('real post-rename directory sync failure restores the original snapshot before reporting failure',t=>{
- const h=harness(t),sync=fs.fsyncSync;let failed=false;
- fs.fsyncSync=fd=>{if(!failed&&fs.fstatSync(fd).isDirectory()){failed=true;throw Error('injected directory sync failure');}return sync(fd);};
- try{assert.equal(h.c.setAllStocks(rows()),false);}finally{fs.fsyncSync=sync;}
+ const h=harness(t),sync=fs.fsyncSync,rename=fs.renameSync;let failed=false,replaced=false;
+ fs.renameSync=(from,to)=>{const result=rename(from,to);if(to===h.file)replaced=true;return result;};
+ fs.fsyncSync=fd=>{if(replaced&&!failed&&fs.fstatSync(fd).isDirectory()){failed=true;throw Error('injected directory sync failure');}return sync(fd);};
+ try{assert.equal(h.c.setAllStocks(rows()),false);}finally{fs.fsyncSync=sync;fs.renameSync=rename;}
  assert.equal(failed,true);assert.equal(fs.readFileSync(h.file,'utf8'),h.oldText);
  assert.equal(h.S.stocks,h.original);assert.equal(h.ingested.length,0);
  const receipt=h.c.marketSnapshotRuntime().status();assert.equal(receipt.reasonCode,'MARKET_SNAPSHOT_SAVE_FAILED');
