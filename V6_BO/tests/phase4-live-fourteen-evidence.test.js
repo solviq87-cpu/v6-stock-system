@@ -40,7 +40,8 @@ test('old, non-auction, unbound and missing original amount cannot support aucti
  assert.deepEqual(gate.projectAuction(auction(),code,date,now),{auctionAmount:3e7,auctionPct:4});
  assert.equal(gate.projectAuction(auction({}, {amount:0}),code,date,now).auctionAmount,0);
 });
-const rows=Array.from({length:60},(_,i)=>({date:i===59?date:'2026-11-25',close:10}));
+// Use 60 distinct dates rather than duplicating the same date 59 times.
+const rows=Array.from({length:60},(_,i)=>({date:new Date(Date.parse(date+'T00:00:00Z')-(59-i)*86400000).toISOString().slice(0,10),close:10}));
 const meta=(patch={})=>({targetDate:date,cacheLayer:'source',snapshot:{receivedAt:at('15:20:00')},...patch});
 test('postclose Kline rejects lagging, failed or unfinalized data without changing intraday contract',()=>{
  assert.equal(gate.usableKline(rows,meta(),date,now),true);
@@ -143,4 +144,16 @@ test('a complete market review union does not establish a complete sector below 
 });
 test('auction capture carries original provenance flags into its dedicated receipt',()=>{
  assert.ok(/fourteenAuctionEvidence:\s*\{\s*\.\.\.reviewSnapshotFields\(s\)/.test(source));
+});
+
+test('fourteen input adapter rejects duplicate, future, reversed, invalid and explicitly revoked bar observations',()=>{
+ for(const change of [
+  a=>{a[1].date=a[0].date;},a=>{a[5].date='2026-11-27';},
+  a=>{[a[1],a[2]]=[a[2],a[1]];},a=>{a[8].date='2026-02-30';},
+  a=>{a[7].close=null;},a=>{a[9].revoked=true;},a=>{a[8].simulated=true;}
+ ]){
+  const a=rows.map(r=>({...r}));change(a);
+  assert.equal(gate.usableKline(a,meta(),date,now),false);
+ }
+ assert.equal(gate.usableKline(rows,meta(),date,now),true);
 });

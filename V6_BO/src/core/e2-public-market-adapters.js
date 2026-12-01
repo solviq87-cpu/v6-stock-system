@@ -81,7 +81,7 @@ function projectMarginDisclosure(input){
     // SDK's flattened workbook lacks native unit/header evidence here.
     amountUnit:ex==='SH'?'CNY':null,quantityUnit:ex==='SH'?'shares':null,unitBasis:ex==='SH'?'sse-public-schema-unverified-response':'unverified-workbook-unit',
     ...SAFE};
-   if(Object.values(row).every(x=>x===null))throw Error('empty row');
+   if(['financingBalance','financingBuy','financingRepayment','lendingBalanceQuantity','lendingSellQuantity','lendingRepaymentQuantity','lendingBalanceAmount','combinedBalance'].every(k=>row[k]===null))throw Error('empty financial row');
    rows.push(row);
   }catch{rejected++;}
  }

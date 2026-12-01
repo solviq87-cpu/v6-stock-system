@@ -70,6 +70,15 @@ function projectAuction(snapshot,code,date,now){
 function usableKline(rows,meta,date,now){
  if(!bounds(date,now)||!Array.isArray(rows)||rows.length<60||rows.at(-1)?.date!==date||meta?.targetDate!==date||
   !['memory','disk','source'].includes(meta.cacheLayer))return false;
+ // Each historical bar must itself have a distinct, ordered original day.
+ // Checking only the tail admitted repeated or future-dated rows as 60 bars.
+ let previous=null;
+ for(const row of rows){
+  if(!row||day(row.date)!==row.date||row.date>date||previous!==null&&row.date<=previous||
+     !finite(row.close)||row.close<=0||rejected(row)||
+     ['withdrawn','retracted','revoked','expired','invalidated','superseded'].some(k=>row[k]===true))return false;
+  previous=row.date;
+ }
  const at=meta.snapshot?.receivedAt,final=Date.parse(date+'T15:10:00+08:00');
  if(!stamp(at)||at>now||chinaDay(at)<date)return false;
  if(now>=final&&(at<final||rows.at(-1).complete===false||rows.at(-1).finalized===false))return false;
