@@ -41,7 +41,7 @@ function identityCodes(item){
 }
 function knownMetadata(item,published,now){
  const times={};
- for(const key of ['knownAt','availableAt','receivedAt','recordedAt','observedAt','retrievedAt','firstObservedAt','revisedAt','retractedAt','revokedAt','withdrawnAt']){
+ for(const key of ['knownAt','availableAt','receivedAt','recordedAt','observedAt','retrievedAt','firstObservedAt','revisedAt','retractedAt','revokedAt','withdrawnAt','supersededAt']){
   if(!declared(item,key))continue;
   const t=timeOf(item[key],now);
   if(t===null||t<published)return null;

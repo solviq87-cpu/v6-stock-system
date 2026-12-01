@@ -10,6 +10,21 @@ def code_check(code):
     if not re.fullmatch(r'(60|68|00|30)\d{4}',code): raise ValueError('只支持沪深A股')
     return code
 
+def review_metadata(record):
+    """Preserve the bounded review fields on both an envelope and each row."""
+    result = {}
+    for key in ('retracted', 'revoked', 'withdrawn', 'kind', 'status', 'simulated', 'synthetic',
+                'mock', 'testSample', 'sampleSet', 'mode', 'demo', 'isTest', 'evidenceType',
+                'retractedAt', 'revokedAt', 'withdrawnAt', 'supersededAt', 'sourceConflict', 'conflict',
+                'dataMode', 'sampleSource', 'provenance'):
+        if key not in record:
+            continue
+        value = record[key]
+        if not isinstance(value, (str, int, float, bool, type(None))) or isinstance(value, str) and len(value) > 80:
+            raise ValueError('公告状态格式无效')
+        result[key] = value
+    return result
+
 def announcements(data,code,observed):
     if not isinstance(data,dict) or not isinstance(data.get('announcements'),list): raise ValueError('公告结构无效')
     result={}
@@ -21,15 +36,7 @@ def announcements(data,code,observed):
         if not isinstance(url,str) or not url.lower().endswith('/'+ident+'.pdf') or not re.fullmatch(r'finalpage/\d{4}-\d{2}-\d{2}/\d+\.pdf',url,re.I): raise ValueError('公告文件路径无效')
         if not isinstance(title,str) or not title.strip() or len(title)>1000: raise ValueError('公告标题无效')
         item={'id':ident,'code':code,'title':re.sub('<[^>]*>','',title),'publishedAt':at,'firstObservedAt':observed,'url':'https://static.cninfo.com.cn/'+url,'source':'巨潮资讯','direction':'中性','sentimentStatus':'unassessed','reason':'公告目录及附件链接，正文及影响待核对','evidenceLevel':'headline-unverified','bodyVerified':False,'publicationPrecision':'provider-value-not-certified'}
-        # Carry explicit adverse metadata through the bounded worker protocol.
-        # A later field projection must not turn a revoked or test row into a clue.
-        for key in ('retracted','revoked','withdrawn','kind','status','simulated','synthetic','mock','testSample',
-                    'sampleSet','mode','demo','isTest','evidenceType','retractedAt','revokedAt','withdrawnAt','sourceConflict','conflict'):
-            if key in x:
-                value=x[key]
-                if not isinstance(value,(str,int,float,bool,type(None))) or isinstance(value,str) and len(value)>80:
-                    raise ValueError('公告状态格式无效')
-                item[key]=value
+        item.update(review_metadata(x))
         if ident in result and result[ident]!=item: raise ValueError('重复公告ID内容冲突')
         result[ident]=item
     return list(result.values())
@@ -48,7 +55,7 @@ def worker(provider,code,start,end):
             raw=r.read(2*1024*1024+1)
             if len(raw)>2*1024*1024: raise ValueError('公告响应过大')
             data=json.loads(raw)
-        return {'upstream':'cninfo','announcements':announcements(data,code,int(time.time()*1000)),'publicationNotSentiment':True}
+        return {'upstream':'cninfo','announcements':announcements(data,code,int(time.time()*1000)),'publicationNotSentiment':True,**review_metadata(data)}
     if provider=='efinance':
         import efinance as ef
         # Explicit unadjusted daily bars; do not mix unfinished current bar into backtests.

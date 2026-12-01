@@ -6,11 +6,14 @@ const instant=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
 function disputed(row){
  return row.sourceConflict===true||row.conflict===true||['conflict','conflicting'].includes(row.status);
 }
+function hasWithdrawal(row){
+ return revoked(row)||['retractedAt','revokedAt','withdrawnAt','supersededAt'].some(field=>row[field]!=null);
+}
 function announcementView(source,report){
  const rows=source?.data?.announcements;
  if(!source)return {announcements:[],withdrawnAnnouncements:[]};
  if(!Array.isArray(rows)||rows.length>20||!source.data||
-    [report,source,source.data].some(item=>negativeMetadata(item)||revoked(item)||disputed(item)))throw Error('announcements');
+    [report,source,source.data].some(item=>negativeMetadata(item)||hasWithdrawal(item)||disputed(item)))throw Error('announcements');
  const documents=[],byId=new Map(),withdrawn=new Set();
  for(const row of rows){
   if(!row||row.code!==report.code||!identityCodes(row)?.includes(report.code)||
@@ -21,7 +24,7 @@ function announcementView(source,report){
   if(!key||!key.endsWith('/'+row.id+'.pdf')||!clocks||disputed(row)||byId.has(row.id)&&byId.get(row.id)!==key)throw Error('document metadata');
   if(negativeMetadata(row))continue;
   byId.set(row.id,key);
-  const retracted=revoked(row)||['retractedAt','revokedAt','withdrawnAt'].some(field=>row[field]!=null);
+  const retracted=hasWithdrawal(row);
   if(retracted)withdrawn.add(key);
   const entry={id:row.id,title:row.title.slice(0,240),direction:'中性',sentimentStatus:'unassessed',reason:'巨潮公告目录记录，正文及影响待核对',
    evidenceLevel:'headline-unverified',bodyVerified:false,...publicationFields(row.publishedAt),

@@ -76,3 +76,23 @@ test('midnight catalogue dates stay searchable without certifying an intraday pu
   assert.equal(entry.knownAt,now);
  }
 });
+
+test('CNINFO worker preserves adverse declarations on the original directory response',t=>{
+ const file=setup(t),report=fixture();
+ const catalogue={synthetic:true,announcements:[{secCode:report.code,announcementId:'123',
+  announcementTitle:'股份回购公告',announcementTime:now-1000,adjunctUrl:'finalpage/2026-11-06/123.PDF'}]};
+ const program=[
+  'import sys,runpy,json,io',
+  'from unittest.mock import patch',
+  'n=runpy.run_path('+JSON.stringify(script)+')',
+  'raw=sys.stdin.buffer.read()',
+  'with patch.dict(n["worker"].__globals__,{"permitted":lambda p:True}), patch("urllib.request.urlopen",return_value=io.BytesIO(raw)), patch("time.time",return_value='+now+'/1000):',
+  ' print(json.dumps(n["worker"]("cninfo","600519","2026-11-01","2026-11-07")))',
+ ].join('\n');
+ const r=spawnSync(py,['-c',program],{input:JSON.stringify(catalogue),encoding:'utf8'});
+ assert.equal(r.status,0,r.stderr);
+ report.sources[2].data=JSON.parse(r.stdout);
+ fs.writeFileSync(file,JSON.stringify(report));
+ assert.equal(read(file,now).status,'invalid-or-stale');
+ assert.deepEqual(read(file,now).announcements,[]);
+});
