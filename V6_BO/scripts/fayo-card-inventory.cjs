@@ -11,6 +11,16 @@ for(const m of src.matchAll(/\['[^']+','(lab|pulse|settings|inbox|opportunities|
  const {productRows}=await import(path.join(repo,'V6_BO/public/nova/product-workspaces.mjs'));
  for(const row of productRows)routes.add(row[2]+'/'+row[3]);
  const server=await createFixture({count:0}),origin='http://127.0.0.1:'+server.port;
+ // Record the real component call site in this disposable fixture, including cards with no upstream records.
+ const ui=path.join(server.tmp,'public/nova/ui.js'),source=fs.readFileSync(ui,'utf8');
+ const hook='const node = document.createElement(tag);';
+ if(source.split(hook).length!==2)throw Error('无法定位原生组件构造入口');
+ fs.writeFileSync(ui,source.replace(hook,hook+`
+  if(['section','article','details','button','h1','h2','h3','h4','a'].includes(tag)||String(attrs?.class||'').includes('card')){
+   const origin=new Error().stack.split('\\n').filter(line=>line.includes('/nova/')&&!line.includes('/nova/ui.js:'))[0];
+   const loc=origin?.match(/(?:https?:\/\/[^/]+)(\/nova\/[^?)\s:]+)(?:\?[^:)\s]*)?:(\d+):(\d+)/);
+   if(loc)node.dataset.qaComponent=loc[1]+':'+loc[2];
+  }`));
  let browser;const reports=[];
  try{
   browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -40,7 +50,7 @@ for(const m of src.matchAll(/\['[^']+','(lab|pulse|settings|inbox|opportunities|
      const cards=[...elements].map((el,index)=>{
       const label=el.querySelector(':scope > summary,.fy-brief-tile-label,h1,h2,h3,h4,button')?.textContent?.trim()||
         (el.matches('button,a')?el.textContent.trim():'');
-      return {index,kind:el.tagName.toLowerCase(),class:el.className,label:(el.getAttribute('aria-label')||label||'未标名').slice(0,100),
+      return {index,component:el.dataset.qaComponent||el.querySelector('[data-qa-component]')?.dataset.qaComponent||null,kind:el.tagName.toLowerCase(),class:el.className,label:(el.getAttribute('aria-label')||label||'未标名').slice(0,100),
        action:el.matches('button,a')?'操作或跳转':el.querySelector('button,a')?'包含操作':'展示',
        hasDisclosure:el.matches('details')||!!el.querySelector('details'),visible:!!el.getClientRects().length,
        excerpt:(el.innerText||el.textContent||'').trim().replace(/\s+/g,' ').slice(0,180)};

@@ -1,6 +1,6 @@
 'use strict';
 // Compare original simultaneous decision receipts. Multiple stocks in a session do not become independent days.
-function dailyDiagnostics(frozen,rows){
+function dailyDiagnostics(frozen,rows,prior=null){
  const warnings=[],first=frozen[0],last=frozen.at(-1);
  const coverage=e=>e?.data.scan?.examined>0?e.data.scan.validQuotes/e.data.scan.examined:null;
  const start=coverage(first),end=coverage(last);
@@ -31,8 +31,17 @@ function dailyDiagnostics(frozen,rows){
   comparisons.push({at:event.data.at,freezeHash:event.hash,weather:event.data.weather,baseline:describe(study.baseline),
    without:study.without.map(s=>({remove:s.remove,...describe(s.codes)}))});
  }
+ const lags=picked.map(r=>r.receivedAt-r.quoteAt).filter(t=>Number.isFinite(t)&&t>=0).sort((a,b)=>a-b);
+ const peakLagMs=lags.at(-1)??null,priced=picked.filter(row=>row.windows[0].status==='observed');
+ const currentDown=priced.filter(r=>r.windows[0].changePct<0).length;
+ const recent={day:last.data.day,zeroObservedSessions:picked.length?0:1+(prior?.zeroObservedSessions||0),
+  peakLagMs,coverage:end,selected:picked.length,down:currentDown,observed:priced.length};
+ if(prior?.coverage!=null&&end!==null&&end<prior.coverage)add('有效报价覆盖低于上一交易日最后留存时段',last);
+ if(prior?.peakLagMs!=null&&peakLagMs!==null&&peakLagMs>prior.peakLagMs)add('最大报价接收延迟高于上一交易日已冻结样本',last);
+ if(recent.zeroObservedSessions>1)add('连续 '+recent.zeroObservedSessions+' 个相邻交易日的留存时段零入选',last);
+ if(currentDown&&prior?.down>0)add('相邻交易日均有入选后收低样本，需复核原判断',last);
  const controls=rows.filter(r=>r.role==='blocked'||r.role==='near'),observed=controls.filter(r=>r.windows[0].status==='observed');
- return {warnings,coverage:{first:start,last:end},sectorsKnown:firstSectors.length,distinctSectors:sectorCount,
+ return {warnings,recent,coverage:{first:start,last:end},sectorsKnown:firstSectors.length,distinctSectors:sectorCount,
   controls:{total:controls.length,observed:observed.length,up:observed.filter(r=>r.windows[0].changePct>0).length,
    down:observed.filter(r=>r.windows[0].changePct<0).length},comparisons,
   cohortDays:1,independentEffect:null,netEffect:null,changesWeights:false};

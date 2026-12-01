@@ -31,15 +31,34 @@ async function run(){
    await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==origin){external.push(u.hostname);return r.abort();}if(r.request().method()!=='GET')writes.push(u.pathname);return r.continue();});
    await context.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');},server.token);
    await page.goto(origin+route);const section=page.locator('.fy-pick-review');
-   await section.getByText(/已冻结入选 1.*下跌 1/).waitFor();
+   try{await section.getByText(/已冻结入选 1.*下跌 1/).waitFor({timeout:12000});}catch(error){
+    console.error({width,card:await section.innerText(),receipt:(await server.request('/api/decision-center/account-summary')).body.summary?.pickReview});throw error;
+   }
    await section.getByText('逐股依据和后续走势',{exact:true}).click();
    await section.getByRole('heading',{name:/600000.*首次入选/}).waitFor();
    assert.match(await section.innerText(),/原始量价观察/);assert.match(await section.innerText(),/先后未知/);
    await section.getByRole('searchbox').fill('无此策略');await section.getByText('当前筛选没有匹配记录').waitFor();
    await section.getByRole('searchbox').fill('精选');await section.getByRole('heading',{name:/600000/}).waitFor();
-   await section.scrollIntoViewIfNeeded();await section.screenshot({path:path.join(out,'逐股复盘-'+width+'.png')});
+   await section.evaluate(el=>el.scrollIntoView({block:'start'}));await section.screenshot({path:path.join(out,'逐股复盘-'+width+'.png')});
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
-   views.push({route,width,summaryClicks:0,detailClicks:1,external,writes});assert.deepEqual(external,[]);
+   let release;
+   const pending=new Promise(resolve=>{release=resolve;});
+   let intercepted;
+   const seen=new Promise(resolve=>{intercepted=resolve;});
+   await page.route('**/api/decision-center/pick-review?day=2026-11-19',async r=>{
+    const response=await r.fetch();intercepted();await pending;
+    try{await r.fulfill({response});}catch{}
+   });
+   const dateInput=section.getByLabel('冻结名单日期');
+   await dateInput.fill('2026-11-19');await seen;
+   await dateInput.fill(day);await section.getByRole('heading',{name:/600000.*首次入选/}).waitFor();release();
+   await page.waitForFunction(()=>document.querySelector('.fy-pick-review h2').textContent.includes('2026-11-20'));
+   await page.route('**/api/decision-center/account-summary',r=>r.abort('failed'));await page.reload();
+   await page.getByRole('button',{name:/确认成交持仓.*原档案无法读取/}).waitFor();
+   await page.getByRole('button',{name:/行情来源/}).waitFor();
+   const privateKeys=await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.includes('pick-review')||k.includes('account-summary')));
+   assert.deepEqual(privateKeys,[]);
+   views.push({route,width,summaryClicks:0,detailClicks:1,outOfOrder:'selected day retained',failedPrivateRead:'isolated card failure',external,writes});assert.deepEqual(external,[]);
    assert.equal(writes.some(p=>/paper|push|save|order|trade/.test(p)),false);await context.close();
   }
   fs.writeFileSync(path.join(out,'隔离逐股复盘.json'),JSON.stringify({source:'isolated-native-journal-and-browser-fixture',freezeHash:freeze.hash,

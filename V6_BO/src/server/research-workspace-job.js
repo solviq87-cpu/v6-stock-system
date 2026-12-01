@@ -31,7 +31,7 @@ function runWorkspaceJob(payload,{authorize}={}){
  const sameAuthority=()=>authority===noticeAuthorityVersion();
  const boundAuthorize=()=>{try{return sameAuthority()&&typeof authorize==='function'&&authorize()===true&&sameAuthority();}catch{return false;}};
  const revoked=()=>({ok:false,httpStatus:403,error:'原实例角色已撤销，本次研究结果不再用于当前请求，已存档案保留'});
- const readOnly=!payload.input&&['daily-pick-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background'].includes(payload.action);
+ const readOnly=!payload.input&&['home-account-read','daily-pick-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background'].includes(payload.action);
  const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['daily-pick-freeze','daily-pick-update','intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
  const key=readOnly?authority+'/'+epoch+'/'+JSON.stringify(payload):null;
  if(key&&reads.has(key))return reads.get(key);
@@ -82,6 +82,14 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     Atomics.wait(control,0,0,5000);
     return Atomics.load(control,0)===1;
   };
+  if(p.action==='home-account-read'){
+    let manual=null,pickReview=null;
+    try{const ledger=require('../core/manual-decision-loop').view(p.manualRoot);
+      manual={revision:ledger.revision,positions:ledger.positions};}catch{}
+    try{pickReview=require('../core/daily-pick-review').dailyReview(p);
+      delete pickReview.rows;delete pickReview.diagnostics;}catch{}
+    return {ok:true,result:{manual,pickReview}};
+  }
   if(['daily-pick-read','daily-pick-freeze','daily-pick-update'].includes(p.action)){
     const api=require('../core/daily-pick-review');
     if(p.action==='daily-pick-read'){

@@ -26033,12 +26033,20 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     res.setHeader('Cache-Control','private, no-store');
     if(!requireEditor(res,req.__tok,req))return;
     let refreshed=false;
+    const readArchive=async()=>{
+      const job=require('./src/server/research-workspace-job').runWorkspaceJob;
+      for(const delay of [0,150,350,700,1200]){
+        if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+        if(res.destroyed||!isEditorReq(req,''))return null;
+        const reply=await job({...dailyPickOptions(),action:'home-account-read'});
+        if(reply.ok)return reply.result;
+        if(reply.code!=='WORKSPACE_BUSY')return null;
+      }
+      return null;
+    };
+    const archived=readArchive();
     return require('./src/core/home-account-readout').homeAccountReadout({
-      readManual:async()=>{
-        const result=await require('./src/server/research-workspace-job').runWorkspaceJob({action:'manual-loop',root:manualResearchLedgerDir()});
-        if(!result.ok)throw Error('人工成交档案无法核对');
-        return result.result;
-      },
+      readManual:async()=>(await archived)?.manual,
       readAccount:id=>{
         if(!refreshed){refreshPaperAuthority();refreshed=true;}
         return V6ProjectPaperAccount(PAPER[id],{accountId:id,initialCash:PAPER_CFG[id].initial,audit:paperAudit(id),replica:isReplica()});
@@ -26049,8 +26057,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       }
     }).then(async summary=>{
       if(!requireEditor(res,req.__tok,req))return;
-      const review=await require('./src/server/research-workspace-job').runWorkspaceJob({...dailyPickOptions(),action:'daily-pick-read',summaryOnly:true});
-      summary.pickReview=review.ok?review.result:null;
+      summary.pickReview=(await archived)?.pickReview??null;
       if(!requireEditor(res,req.__tok,req))return;
       return json(res,{ok:true,summary},req);
     });

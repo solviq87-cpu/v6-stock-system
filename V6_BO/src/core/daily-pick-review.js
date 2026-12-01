@@ -46,7 +46,7 @@ function freezeBoard(root,board,{now=Date.now(),authorize}={}){
  const complete=board.scan.status==='finished'&&board.scan.validQuotes===board.scan.examined&&board.weather.canConsider===true;
  const status=selected.length?'selected':complete?'screened-empty':'unavailable';
  for(const row of [...selected,...controls])row.benchmarkAnchor=benchmark.forPick(board.reviewIndices||[],row.code,row.quoteAt);
- const value={at,status,study:board.reviewStudy||null,rule:board.ruleVersion,scan:board.scan,reasons:board.reasons,weather:board.weather.status,selected,controls};
+ const value={at,status,study:board.reviewStudy||null,rule:board.ruleVersion,scan:board.scan,blockedCounts:board.blockedCounts||{},reasons:board.reasons,weather:board.weather.status,selected,controls};
  // Preserve the first quote and append changed plans, membership, evidence or controls. Read time alone cannot create a revision.
  const key=store.digest({status,study:value.study,rule:value.rule,weather:value.weather,scanStatus:board.scan.status,
   selected:selected.map(s=>[s.decisionId,s.reason,s.strategies,s.opposition,s.evidence]),controls:controls.map(r=>[r.code,r.role,r.reason])});
@@ -140,14 +140,16 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   else {counts.observed++;counts[w.changePct>0?'up':w.changePct<0?'down':'flat']++;}
  }
  const status=picked.length?'selected':frozen.some(e=>e.data.status==='unavailable')?'coverage-incomplete':'screened-empty';
- const diagnostics=require('./pick-review-diagnostics').dailyDiagnostics(frozen,rows);
+ const priorDay=calendar.tradeDates.filter(d=>d<day).at(-1);
+ const prior=save&&priorDay?store.readEvents(dayDir(root,priorDay),{asOf:now}).filter(e=>e.data.type==='daily-pick-outcomes').at(-1)?.data.health:null;
+ const diagnostics=require('./pick-review-diagnostics').dailyDiagnostics(frozen,rows,save?prior:latest?.data.priorHealth);
  const result={day,status,counts,rows,diagnostics,freezeCount:frozen.length,lastFreezeHash:last.hash,fullSessionCertified:false};
  if(save){
   const facts=rows.map(r=>[r.freezeHash,r.code,r.role,r.windows]);
   const scenarios=rows.filter(r=>r.scenario).map(r=>({code:r.code,freezeHash:r.freezeHash,value:r.scenario}));
   const fills=rows.filter(r=>r.decisionId).map(r=>({id:r.decisionId,evidence:r.execution}));
-  const key=store.digest([last.hash,facts,scenarios,fills]);
-  result.reviewHash=appendChanged(root,day,'daily-pick-outcomes',key,{at:now,lastFreezeHash:last.hash,counts,facts,scenarios,fills},authorize,now).hash;
+  const key=store.digest([last.hash,facts,scenarios,fills,diagnostics.recent,prior||null]);
+  result.reviewHash=appendChanged(root,day,'daily-pick-outcomes',key,{at:now,lastFreezeHash:last.hash,counts,facts,scenarios,fills,health:diagnostics.recent,priorHealth:prior||null},authorize,now).hash;
  }else result.reviewHash=latest?.data.lastFreezeHash===last.hash?latest.hash:null;
  return result;
 }
