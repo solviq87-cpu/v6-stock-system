@@ -438,6 +438,33 @@ const runChecks=async()=>{
    assert.match(await visibleBrand.innerText(),/(?=.*绯曜)(?=.*FAYO)/is);
    assert.equal(await visibleBrand.getAttribute('href'),'#/pulse/overview');
    await page.locator('.fy-home-opportunity .fy-home-stock').first().waitFor({state:'visible'});
+   // Actual rendered stock facts must occupy independent rows, not the old shared grid-row:3.
+   const factGeometry=await page.locator('.fy-home-stock').evaluateAll(cards=>cards.flatMap(card=>{
+    const lines=[...card.querySelectorAll(':scope > .fy-home-pick-source,:scope > .fy-home-pick-why')].map(n=>n.getBoundingClientRect()).filter(r=>r.height>0);
+    return lines.slice(1).map((r,i)=>({previousBottom:lines[i].bottom,top:r.top}));
+   }));
+   assert.ok(factGeometry.length>0,'fixture exercises multiple stock facts');
+   for(const r of factGeometry)assert.ok(r.top>=r.previousBottom-1,'stock facts overlap at '+width+'px');
+   if(width<=820){
+    // Headless Chromium has zero native iOS insets. Inject nonzero values to
+    // exercise the same production CSS, without claiming a real iPhone test.
+    const safe=await page.evaluate(()=>{
+     const root=document.documentElement;
+     root.style.setProperty('--fy-safe-top','47px');root.style.setProperty('--fy-safe-bottom','34px');
+     const header=document.querySelector('.fy-header').getBoundingClientRect();
+     const buttons=[...document.querySelectorAll('.fy-header .fy-actions button')].map(el=>{
+      const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height,
+       hit:el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
+     });
+     const dock=[...document.querySelectorAll('.fy-dock button')].map(el=>el.getBoundingClientRect().bottom);
+     const view={width:innerWidth,height:innerHeight,headerBottom:header.bottom,buttons,dock};
+     root.style.removeProperty('--fy-safe-top');root.style.removeProperty('--fy-safe-bottom');
+     return view;
+    });
+    assert.ok(safe.buttons.length>=4,'all header actions present');
+    for(const b of safe.buttons)assert.ok(b.top>=47&&b.bottom<=safe.headerBottom+1&&b.left>=-1&&b.right<=safe.width+1&&b.width>=44&&b.height>=44&&b.hit,'header action is not safe or clickable at '+width+'px');
+    assert.ok(safe.dock.every(y=>y<=safe.height-34+1),'bottom gesture region remains clear at '+width+'px');
+   }
    const deployment=page.getByRole('link',{name:'部署交接文档',exact:true});
    assert.equal(await deployment.getAttribute('href'),'https://github.com/solviq87-cpu/v6-stock-system/blob/dev/DEPLOYMENT.md');
    assert.equal(await deployment.getAttribute('rel'),'noopener noreferrer');

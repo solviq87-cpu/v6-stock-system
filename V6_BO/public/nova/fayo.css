@@ -2270,7 +2270,7 @@ body{background:linear-gradient(165deg,#051026 0%,#08142b 55%,#050e20 100%);colo
 .fy-home-opportunity-detail {margin-top:9px}
 .fy-home-section button.fy-home-stock {width:100%;display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:2px 8px;padding:10px 12px;text-align:left;background:#172b41;border:1px solid #354e69;border-radius:8px;color:#e4edf9;cursor:pointer;font:inherit}
 .fy-home-stock>strong {font-size:18px}
-.fy-home-stock>.fy-home-pick-source {grid-column:1/-1;grid-row:3;font-size:11px;color:#adc1d8}
+.fy-home-stock>.fy-home-pick-source {grid-column:1/-1;grid-row:auto;font-size:11px;color:#adc1d8}
 .fy-home-stock>.fy-home-pick-why {grid-column:1/-1;line-height:1.45;color:#c8dbed}
 .fy-home-other {margin-top:4px}
 .fy-home-other summary {color:#a8c6e5;font-size:12px;cursor:pointer;padding:4px 1px}

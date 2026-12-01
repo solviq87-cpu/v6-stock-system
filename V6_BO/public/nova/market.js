@@ -615,9 +615,17 @@ export function renderOpportunities(route,ctx) {
   if(curated){
    const picks=selectResearchPicks(ctx.state,{board,query});
    expiry.watch(quoteExpiries(picks.items));
-   status.textContent='系统精选 · '+picks.items.length+' 只'+(picks.day?' · 原始交易日 '+picks.day:'')+' · '+picks.label;
-   replaceList(picks.items.length?h('div',{class:'fy-stock-grid','aria-label':'系统精选股票'},picks.items.map(row=>stockCard(row,ctx))):
-    empty(query||board!=='all'?'没有符合筛选条件的精选':'本期没有符合条件的标的','行情刷新后会自动重新核对入选依据。'));
+   // Display-only partition: do not promote the fallback observation pool to strategy picks.
+   const selected=picks.items.filter(row=>row.pickSource==='V6 策略命中');
+   const observed=picks.items.filter(row=>row.pickSource!=='V6 策略命中');
+   status.textContent='系统精选 · '+selected.length+' 只'+(picks.day?' · 原始交易日 '+picks.day:'')+
+    (observed.length?' · 收盘研究候选 '+observed.length+' 只':'');
+   replaceList(selected.length?h('div',{class:'fy-stock-grid','aria-label':'系统精选股票'},selected.map(row=>stockCard(row,ctx))):
+    empty(query||board!=='all'?'没有符合筛选条件的精选':'本期没有符合条件的标的','行情刷新后会自动重新核对入选依据。'),
+    ...(observed.length?[h('section',{class:'fy-curated-observation','aria-label':'收盘研究候选'},
+     h('h2',{},'收盘观察 · 研究候选（'+observed.length+' 只）'),
+     h('p',{},'历史观察结果，不属于系统精选，不代表当前有效报价或交易建议。'),
+     h('div',{class:'fy-stock-grid'},observed.map(row=>stockCard(row,ctx))))]:[]));
    return;
   }
   const observation=closingWatchPanel(closeWatch,ctx,{board,query});

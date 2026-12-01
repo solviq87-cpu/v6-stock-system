@@ -81,3 +81,12 @@ test('integrated pick readout preserves original quote time at expiry and never 
  assert.equal(projectHomePick({...row,code:600000},{dataDay:day,now}),null);
  assert.equal(Object.hasOwn(fresh,'canTrade'),false);assert.equal(JSON.stringify(row),before);
 });
+
+test('closing observations are shown separately while system selected remains zero',()=>{
+ const f=fixture({memory:{homeChannel:'ranked'}});
+ f.paint({day,items:[{code:'600001',name:'收盘观察样本',poolDay:day,pickSource:'收盘观察精选',selectionWhy:'隔离测试'}]});
+ assert.match(f.home.opportunity.textContent,/系统精选 · 0 只/);
+ assert.match(f.detail().textContent,/收盘观察 · 研究候选/);
+ assert.match(f.detail().textContent,/收盘观察样本/);
+ f.abort();
+});
