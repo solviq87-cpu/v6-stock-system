@@ -2,7 +2,7 @@
 // Shadow-only: never replaces official strategy weights, permissions or score.
 const {classifyObservedMarket}=require('./observed-market-regime');
 const {researchInstant}=require('./observed-market-timing');
-const {aShareCalendarDate}=require('./a-share-calendar');
+const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
 const {evaluateRule,evaluateStrategy,validMinScore}=require('./strategy-engine');
 const {contextVisible}=require('../strategy/research-context-evidence');
 const {auditStrategyInputProvenance,inspectStrategyScore}=require('../strategy/strategy-input-provenance');
@@ -43,7 +43,7 @@ function prepareStrategyResearch(input,asOf){
  let transition={status:'unknown',from:null,to:marketPhase,reason:'previous-aligned-session-required'};
  const dates=input.tradeDates,previous=input.previousMarketEvidence,priorAt=researchInstant(previous?.decisionAt);
  if(policy&&Array.isArray(dates)&&dates.length>=2&&dates.length<=3000&&dates.at(-1)===d&&
-  dates.every((x,i)=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&(!i||x>dates[i-1]))&&
+  dates.every((x,i)=>isAShareCalendarDate(x)&&(!i||x>dates[i-1]))&&
   priorAt!==null&&priorAt<t&&aShareCalendarDate(priorAt)===dates.at(-2)){
   const old=prepareStrategyResearch({snapshot:previous.snapshot,scores:previous.scores,scoreDate:previous.scoreDate,scoreSource:previous.scoreSource},priorAt);
   if(old.status==='declared-aligned-unverified'&&old.marketSource===snapshot.source&&old.scoreSource===scoreSource){

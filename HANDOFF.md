@@ -1644,3 +1644,6 @@ PR head `1e52cb9` 的 [V6 CI](https://github.com/solviq87-cpu/v6-stock-system/ac
 
 
 ##
+
+
+2026-12-01 · PR #650 第七专项集中续接：以 f76c442f94cde4b33a4480ab42f2269961b68290 为基线，修复原公告多证券/原档案消费、复盘截点与未来样本污染、动态对照原收盘可知时间与全证券日历对齐、研究偏好证券身份冲突。原两批48项不改；原20项逐项清单未恢复，不把代码修复或测试数替代业务验收。七项隔离源码探针通过，原生回归及精确提交CI待验证；不部署、不发送、不变更权重/权限/账户及原15秒门禁。详见 [集中续接记录](docs/validation/fayo-eight-core-intelligence-20261201/CONCENTRATED_CONTINUATION.md)。回滚只revert本次提交，无数据迁移。

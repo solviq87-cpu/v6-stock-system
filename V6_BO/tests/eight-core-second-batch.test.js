@@ -18,3 +18,13 @@ function portfolio(){
 }
 test('whole-account comparison retains locked holdings and reserved cash in every scenario',()=>{const r=comparePortfolioScenarios(portfolio());assert.equal(r.status,'estimated-unverified');assert.deepEqual(r.scenarios.map(s=>s.id),['hold','reduce-to-cash','sellable-to-cash','replace-sellable']);assert.ok(r.scenarios.every(s=>s.lockedHoldingNotional===3000&&s.reservedCashUnchanged===1000));assert.equal(r.scenarios[3].cashAfter,2080);assert.equal(r.automaticSwitch,false);});
 test('missing portfolio return or selling more than held abstains',()=>{const p=portfolio();delete p.observations[0].returns['600003'];assert.equal(comparePortfolioScenarios(p).status,'unknown');const q=portfolio();q.hold.notional=9000;assert.equal(comparePortfolioScenarios(q).status,'unknown');});
+
+test('personal research focus abstains on duplicate and non-string identities without consuming unique slots',()=>{
+ const view=code=>({identity:{code},opportunity:{level:1},risk:{independentReviewRecorded:true}});
+ const p=validateAssistantPreferences({researchFocus:{riskStyle:'conservative',maxCandidates:1}});
+ const r=assistantResearchFocus(p,[view('600001'),view('600001'),view(600002),view('600003')]);
+ assert.deepEqual(r.selected.map(x=>x.identity.code),['600003']);
+ assert.equal(r.excluded.filter(x=>x.reason==='ambiguous-security-identity').length,2);
+ assert.equal(r.excluded.filter(x=>x.reason==='unknown-security').length,1);
+ assert.equal(r.canNotify,false);
+});

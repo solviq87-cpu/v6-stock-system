@@ -3,7 +3,7 @@
 const {validateHistoricalBars}=require('./feed-quality');
 const {contextVisible,closedResearchBarClock}=require('./research-context-evidence');
 const {researchInstant}=require('../core/observed-market-timing');
-const {aShareCalendarDate}=require('../core/a-share-calendar');
+const {aShareCalendarDate,isAShareCalendarDate}=require('../core/a-share-calendar');
 const RULE_VERSION='early-opportunity-v1';
 const flags=()=>({researchOnly:true,canTrade:false,canNotify:false,effectVerified:false,probability:null});
 const digest=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -120,18 +120,24 @@ function opportunityLifecycleItems(items){
 function replayEarlyOpportunity({stock,tradeDates,horizon=5,targetPct=6,asOf:replayCutoff}={}){
  if(!stock||!Array.isArray(stock.bars)||stock.bars.length>3000||!Array.isArray(tradeDates)||tradeDates.length!==stock.bars.length||
   !Number.isSafeInteger(horizon)||horizon<1||horizon>20||!finite(targetPct)||targetPct<=0||targetPct>100||
-  tradeDates.some((d,i)=>d!==stock.bars[i]?.date||typeof d!=='string'||i>0&&d<=tradeDates[i-1])||
-  !validateHistoricalBars(stock.bars,{requireDates:true}).usable)
+  tradeDates.some((d,i)=>d!==stock.bars[i]?.date||!isAShareCalendarDate(d)||i>0&&d<=tradeDates[i-1]))
   return {status:'unknown',reason:'explicit-aligned-history-required',samples:[],...flags()};
  const cutoff=replayCutoff===undefined?Date.parse(tradeDates.at(-1)+'T23:59:59+08:00'):researchInstant(replayCutoff);
  if(cutoff===null||!Number.isFinite(cutoff))return {status:'unknown',reason:'invalid-replay-cutoff',samples:[],...flags()};
+ // Future sessions must not inflate attempts, alter window boundaries or
+ // invalidate the previously visible OHLC history. A closed session can
+ // supply an outcome only when its original receipt is visible at cutoff.
+ const bars=stock.bars.filter(b=>Date.parse(b.date+'T15:00:00+08:00')<=cutoff);
+ if(!validateHistoricalBars(bars,{requireDates:true}).usable)
+  return {status:'unknown',reason:'explicit-aligned-history-required',samples:[],...flags()};
  const samples=[];
- for(let i=59;i<stock.bars.length;i++){
-  const b=stock.bars[i],asOf=Date.parse(b.date+'T15:30:00+08:00'),prefix=stock.bars.slice(0,i+1);
+ for(let i=59;i<bars.length;i++){
+  const b=bars[i],asOf=Date.parse(b.date+'T15:30:00+08:00'),prefix=bars.slice(0,i+1);
+  if(asOf>cutoff)break;
   const raw={symbol:stock.symbol??stock.code,priceBasis:stock.priceBasis,bars:prefix,isST:b.isST,suspended:b.suspended,tradable:b.tradable};
   const evidence=asOf<=cutoff&&contextVisible(stock,asOf)&&['isST','suspended','tradable'].every(k=>typeof b[k]==='boolean')?
    evaluateEarlyOpportunity({stock:raw,quality:{usable:true,fresh:true,simulated:false,source:'imported',timestamp:visibleTime(b,asOf)},issuerEvidence:require('./issuer-event-linkage').linkIssuerEvents({symbol:raw.symbol,announcements:stock.announcements??[],now:asOf}),asOf}):{stage:'unknown',signals:[],riskSignals:[]};
-  const selected=['observe','confirmation-candidate'].includes(evidence.stage),future=stock.bars.slice(i+1,i+1+horizon);
+  const selected=['observe','confirmation-candidate'].includes(evidence.stage),future=bars.slice(i+1,i+1+horizon);
   const labelReady=future.length===horizon&&future.every(x=>visibleTime(x,Math.min(cutoff,Date.parse(x.date+'T23:59:59+08:00'))) !== null&&
    ['isST','suspended','tradable'].every(k=>typeof x[k]==='boolean')&&
    (x.priceBasis==null||x.priceBasis===(stock.priceBasis??prefix[0].priceBasis))&&(x.corporateAction==null||x.corporateAction===false)&&x.exRights!==true&&x.volume>0&&x.suspended!==true);

@@ -9,6 +9,14 @@ const {universeObservation}=require('./historical-universe');
 const {assertUnadjustedExecutionPriceBasis}=require('./historical-execution-price-basis');
 const flags=()=>({researchOnly:true,verifiedLive:false,effectVerified:false,canTrade:false,canNotify:false,canTrain:false,weightsChanged:false,autoPromotion:false});
 const unavailable=reason=>({status:'unavailable',reason,rows:[],...flags()});
+// Preserve original per-security documents and externally supplied multi-security
+// documents. The original issuer linker still owns identity, revision, time,
+// conflict and source validation; never truncate conflicting revisions here.
+function issuerDocumentsForStock(stock,announcements){
+ const symbol=stock?.symbol??stock?.code;
+ return [...(Array.isArray(stock?.announcements)?stock.announcements:[]),...(Array.isArray(announcements)?announcements:[])]
+  .filter(x=>x&&typeof x==='object'&&(x.symbol===symbol||x.code===symbol||Array.isArray(x.codes)&&x.codes.includes(symbol)));
+}
 function runEightCoreOpportunityReview(history,input,{calendar,market={},announcements=[],previousWatchStates=[]}={}){
  if(!input||typeof input!=='object'||Array.isArray(input)||history?.source!=='imported')return unavailable('explicit-imported-research-required');
  const allowed=new Set(['asOf','marketEvidenceByDate','familyCaps','sectorRotation','compareDynamic','replayEarly','horizon','targetPct','includeVolumeResearch','estimateHoldings','adaptivePolicy']);
@@ -25,7 +33,7 @@ function runEightCoreOpportunityReview(history,input,{calendar,market={},announc
   const raw=prepareDatedResearchStock(s,s.bars.length-1,history.source,t);
   const membership=universeObservation(history.universeHistory,raw.symbol,day,{at:'close'});
   if(!membership.eligible)raw.tradable=false;
-  if(Array.isArray(announcements))raw.announcements=announcements.filter(a=>a?.symbol===raw.symbol||a?.code===raw.symbol);
+  raw.announcements=issuerDocumentsForStock(s,announcements);
   return raw;
  });
  const volumeResearchBySymbol=Object.create(null);
@@ -45,14 +53,14 @@ function runEightCoreOpportunityReview(history,input,{calendar,market={},announc
  let replay=null,dynamicComparison=null;
  if(input.replayEarly===true){
   if(calendar?.valid!==true)replay=unavailable('explicit-exchange-calendar-required');
-  else replay={status:'descriptive-replay',stocks:stocks.map(s=>({symbol:s.symbol??s.code,...replayEarlyOpportunity({stock:{...s,announcements:Array.isArray(announcements)?announcements.filter(a=>a?.symbol===(s.symbol??s.code)||a?.code===(s.symbol??s.code)||Array.isArray(a?.codes)&&a.codes.includes(s.symbol??s.code)):[]},tradeDates:dates,horizon:input.horizon??5,targetPct:input.targetPct??6,asOf:t})})),...flags()};
+  else replay={status:'descriptive-replay',stocks:stocks.map(s=>({symbol:s.symbol??s.code,...replayEarlyOpportunity({stock:{...s,announcements:issuerDocumentsForStock(s,announcements)},tradeDates:dates,horizon:input.horizon??5,targetPct:input.targetPct??6,asOf:t})})),...flags()};
  }
  if(input.compareDynamic===true){
   try{
    if(calendar?.valid!==true||!Array.isArray(history.universeHistory)||!history.universeHistory.length)throw Error('缺少明确交易日历或历史时点股票池');
    assertUnadjustedExecutionPriceBasis(history);
    const cfg=Object.fromEntries(['start','end','initialCash','topN','holdDays','feeBps','slippageBps','sellTaxBps','lotSize','stopLossPct','maxPositionPct','drawdownAlertPct','maxDrawdownPausePct','maxDailyLossPausePct','maxParticipationPct','minPriorTurnover','feeSchedules','riskPolicy','universeHistory','settlements'].filter(k=>history[k]!==undefined).map(k=>[k,history[k]]));
-   dynamicComparison=compareStrategyResearch({...cfg,stocks,source:'imported',tradingDates:dates,marketEvidenceByDate:records,familyCaps:input.familyCaps??{},adaptivePolicy:input.adaptivePolicy===true});
+   dynamicComparison=compareStrategyResearch({...cfg,stocks,asOf:t,source:'imported',tradingDates:dates,marketEvidenceByDate:records,familyCaps:input.familyCaps??{},adaptivePolicy:input.adaptivePolicy===true});
    const count=['fixed','dynamic'].reduce((n,k)=>n+['orders','trades','equity','openPositions','decisions'].reduce((s,f)=>s+(dynamicComparison[k][f]?.length||0),0),0);
    if(count>40000)throw Error('完整比较证据超过交互预算；未作有利截断');
    for(const k of ['fixed','dynamic']){

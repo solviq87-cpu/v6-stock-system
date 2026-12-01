@@ -46,12 +46,17 @@ function runWalkForward(options,comparison){
  return {...result,dataProvenance:{...result.dataProvenance,mode:comparison?'dated-shadow-strategy-comparison':'strategy-scanner'},trades:result.trades.map(t=>({...t,signalDay:t.buyDay-1,netReturnPct:+(t.netPnl/t.costBasis*100).toFixed(4)})),skipped:result.orders.filter(o=>o.status==='blocked'||o.status==='risk-paused'),metrics:{...result.metrics,trades:result.trades.length},executionModel:'ledger-with-explicit-policy'};
 }
 function walkForwardWithPolicy(options){return runWalkForward(options);}
-function compareStrategyResearch({marketEvidenceByDate=[],familyCaps={},adaptivePolicy=false,...options}={}){
+function compareStrategyResearch({marketEvidenceByDate=[],familyCaps={},adaptivePolicy=false,asOf:researchCutoff,...options}={}){
  if(!Array.isArray(marketEvidenceByDate)||marketEvidenceByDate.length>2000)throw Error('非法逐日市场研究证据');
+ const {isAShareCalendarDate}=require('../core/a-share-calendar');
+ const {researchInstant}=require('../core/observed-market-timing');
+ const cutoff=researchCutoff===undefined?null:researchInstant(researchCutoff);
+ if(researchCutoff!==undefined&&cutoff===null)throw Error('历史比较截点无效');
  const marketByDate=new Map();
  for(const evidence of marketEvidenceByDate){
   const date=evidence?.date;
-  if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date!==evidence.snapshot?.date||date!==evidence.scoreDate||marketByDate.has(date))throw Error('市场研究证据日期冲突');
+  if(!isAShareCalendarDate(date)||date!==evidence.snapshot?.date||date!==evidence.scoreDate||marketByDate.has(date))throw Error('市场研究证据日期冲突');
+  if(cutoff!==null&&(researchInstant(evidence.decisionAt)===null||researchInstant(evidence.decisionAt)>cutoff))throw Error('市场研究决策晚于比较截点或无效');
   marketByDate.set(date,{...evidence,familyCaps});
  }
  const fixed={lane:'fixed',marketByDate,decisions:[]},dynamic={lane:'dynamic',marketByDate,decisions:[]};
@@ -60,6 +65,17 @@ function compareStrategyResearch({marketEvidenceByDate=[],familyCaps={},adaptive
   throw Error('动态比较必须使用带逐日状态和未复权价格声明的导入历史');
  if(!Array.isArray(options.tradingDates)||options.tradingDates.length!==options.stocks[0].bars.length||!Array.isArray(options.universeHistory)||!options.universeHistory.length)
   throw Error('动态比较必须提供交易日历和时点股票池');
+ if(options.tradingDates.some((d,i)=>!isAShareCalendarDate(d)||(i>0&&d<=options.tradingDates[i-1]))||
+  options.stocks.some(s=>s.bars.length!==options.tradingDates.length||s.bars.some((b,i)=>b.date!==options.tradingDates[i])))
+  throw Error('历史股票与交易日历不完全对齐');
+ // The optional workbench supplies its evaluation cutoff. Never let the
+ // ledger value positions or calculate outcomes using bars not yet known
+ // at that cutoff. Reject rather than silently change the comparison range.
+ if(cutoff!==null){
+  const {closedResearchBarClock}=require('./research-context-evidence');
+  if(options.stocks.some(s=>s.bars.some(b=>closedResearchBarClock(b,cutoff)===null)))
+   throw Error('历史比较包含截点后或未确认收盘的行情');
+ }
  if(typeof adaptivePolicy!=='boolean')throw Error('adaptivePolicy必须为布尔值');
  for(const [date,e] of marketByDate){
   const i=options.tradingDates.indexOf(date),prior=marketByDate.get(options.tradingDates[i-1]);

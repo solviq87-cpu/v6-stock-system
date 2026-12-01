@@ -241,10 +241,12 @@ function assistantResearchFocus(preferences,views){
  const config=readAssistantPreferences(preferences),focus=config.researchFocus;
  if(!Array.isArray(views)||views.length>1000)return {status:'unknown',selected:[],canTrade:false,canNotify:false};
  if(!focus)return {status:'not-configured',selected:views.slice(),canTrade:false,canNotify:false};
- const selected=[],excluded=[];
+ const selected=[],excluded=[],identities=new Map();
+ for(const view of views){const code=view?.identity?.code;if(typeof code==='string'&&/^\d{6}$/.test(code))identities.set(code,(identities.get(code)||0)+1);}
  for(const view of views){
   const code=view?.identity?.code,level=view?.opportunity?.level;
-  const reason=!/^\d{6}$/.test(code||'')?'unknown-security':
+  const reason=typeof code!=='string'||!/^\d{6}$/.test(code)?'unknown-security':
+   identities.get(code)!==1?'ambiguous-security-identity':
    view?.risk?.independentReviewRecorded!==true?'independent-risk-unconfirmed':
    !Number.isInteger(level)||level<1||level>(focus.riskStyle==='conservative'?1:2)?'risk-or-confidence-filter':
    focus.entryStyle!=='observe'?'original-typed-entry-style-unavailable':
