@@ -195,6 +195,11 @@ function prepareSectorRotationResearch(input,asOf){
  const {records,tradeDates}=input,day=aShareCalendarDate(t);
  if(tradeDates.at(-1)!==day||records.some(r=>!contextVisible(r,t)||!contextVisible(r.data,t)||!contextVisible(r.data?.study,t)||
   researchInstant(r.knownAt??r.recordedAt)===null||researchInstant(r.knownAt??r.recordedAt)<r.observedAt))return fail('sector-knowledge-clock-unconfirmed');
+ for(const r of records)for(const x of [r,r.data,r.data.study]){
+  if(x.sourceTimestamp!=null){const raw=researchInstant(x.sourceTimestamp),observed=researchInstant(r.observedAt);
+   if(raw===null||observed===null||raw>observed||observed-raw>1200000||aShareCalendarDate(raw)!==r.tradeDate)return fail('stale-original-sector-archive');
+  }
+ }
  const result=evaluateSectorRotation(records,{tradeDates,asOf:t});
  if(result.status!=='imported-unverified'||result.tradeDate!==day||t-result.observedAt>1200000)return fail(result.reason||'sector-archive-not-current');
  const latest=records.find(r=>r.tradeDate===day),phases=[];

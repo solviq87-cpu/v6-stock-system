@@ -34,7 +34,10 @@ function prepareStrategyResearch(input,asOf){
  if(rows.length/snapshot.universeSize<.8||rows.length>snapshot.universeSize)return unknown('fresh-unique-market-coverage-insufficient');
  const o=classifyObservedMarket({...snapshot,stocks:rows},{asOf:t,scores,scoreDate,scoreSource,minCoverage:.8});
  if(!o.usable||o.timingEvidence?.status!=='declared-aligned')return unknown(o.timingEvidence?.reason||o.reason||'market-timing-unconfirmed');
- return freeze({status:'declared-aligned-unverified',asOf:t,date:d,marketAsOf:o.timingEvidence.marketAsOf,regime:o.regime,coverage:rows.length/snapshot.universeSize,
+ const v=o.inputs,marketPhase=o.regime==='risk_off'?(v.sentiment<40?'sentiment-retreat':'weak'):
+  v.breadth>=65&&v.trend>=60?'broad-advance':v.trend>=60&&v.breadth<52?'structural':
+  v.volatility>=65&&v.trend<50?'range-reversion-research':o.regime==='trend'?'trend':'mixed-range';
+ return freeze({status:'declared-aligned-unverified',asOf:t,date:d,marketAsOf:o.timingEvidence.marketAsOf,regime:o.regime,marketPhase,marketPhaseVerified:false,coverage:rows.length/snapshot.universeSize,
   marketSource:snapshot.source,scoreSource,weights:Object.freeze({...o.weights}),caps:Object.freeze(Object.fromEntries(families.map(k=>[k,Object.hasOwn(familyCaps,k)?familyCaps[k]:1]))),...flags()});
 }
 const clamp=v=>Math.max(0,Math.min(100,v)),round=v=>Math.round(v*100)/100;
@@ -73,7 +76,7 @@ function compareStrategyEnsemble({raw={},strategies=[],prepared}={}){
  if(!denominator)return fail('no-weighted-strategy');
  const riskPenalty=direct.riskScore*.22;
  const lane=k=>{const score=round(clamp(rows.reduce((a,r)=>a+r[k]*r.weight,0)/denominator-riskPenalty));return {score,pass:score>=45&&rows.some(r=>r.passed&&r[k]>0)};};
- return {status:'research-comparison',asOf:prepared.asOf,date:prepared.date,marketAsOf:prepared.marketAsOf,regime:prepared.regime,coverage:prepared.coverage,
+ return {status:'research-comparison',asOf:prepared.asOf,date:prepared.date,marketAsOf:prepared.marketAsOf,regime:prepared.regime,marketPhase:prepared.marketPhase,marketPhaseVerified:false,coverage:prepared.coverage,
   fixed:lane('fixed'),dynamic:lane('dynamic'),riskPenalty:round(riskPenalty),directObserved:audit.rawObserved,
   overlapFields:[...counts].filter(([,v])=>v>1).map(([k])=>k).sort(),strategies:rows,evidenceStatus:'declared-unverified',...flags()};
 }

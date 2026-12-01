@@ -92,19 +92,24 @@ function opportunityLifecycleItems(items){
    ...(sectorRisk?[{id:'early_sector_phase_risk',side:'bearish',status:'matched',label:'板块阶段风险'}]:[])]}};
  });
 }
-function replayEarlyOpportunity({stock,tradeDates,horizon=5,targetPct=6}={}){
+function replayEarlyOpportunity({stock,tradeDates,horizon=5,targetPct=6,asOf:replayCutoff}={}){
  if(!stock||!Array.isArray(stock.bars)||stock.bars.length>3000||!Array.isArray(tradeDates)||tradeDates.length!==stock.bars.length||
   !Number.isSafeInteger(horizon)||horizon<1||horizon>20||!finite(targetPct)||targetPct<=0||targetPct>100||
   tradeDates.some((d,i)=>d!==stock.bars[i]?.date||typeof d!=='string'||i>0&&d<=tradeDates[i-1])||
   !validateHistoricalBars(stock.bars,{requireDates:true}).usable)
   return {status:'unknown',reason:'explicit-aligned-history-required',samples:[],...flags()};
+ const cutoff=replayCutoff===undefined?Date.parse(tradeDates.at(-1)+'T23:59:59+08:00'):researchInstant(replayCutoff);
+ if(cutoff===null||!Number.isFinite(cutoff))return {status:'unknown',reason:'invalid-replay-cutoff',samples:[],...flags()};
  const samples=[];
  for(let i=59;i<stock.bars.length;i++){
   const b=stock.bars[i],asOf=Date.parse(b.date+'T15:30:00+08:00'),prefix=stock.bars.slice(0,i+1);
   const raw={symbol:stock.symbol??stock.code,priceBasis:stock.priceBasis,bars:prefix,isST:b.isST,suspended:b.suspended,tradable:b.tradable};
-  const evidence=contextVisible(stock,asOf)?evaluateEarlyOpportunity({stock:raw,quality:{usable:true,fresh:true,simulated:false,source:'imported',timestamp:asOf},asOf}):{stage:'unknown',signals:[],riskSignals:[]};
+  const evidence=asOf<=cutoff&&contextVisible(stock,asOf)&&['isST','suspended','tradable'].every(k=>typeof b[k]==='boolean')?
+   evaluateEarlyOpportunity({stock:raw,quality:{usable:true,fresh:true,simulated:false,source:'imported',timestamp:researchInstant(visibleTime(b))},asOf}):{stage:'unknown',signals:[],riskSignals:[]};
   const selected=['observe','confirmation-candidate'].includes(evidence.stage),future=stock.bars.slice(i+1,i+1+horizon);
-  const labelReady=future.length===horizon&&future.every(x=>(x.closed===true||x.isClosed===true)&&contextVisible(x,Date.parse(x.date+'T23:59:59+08:00'))&&
+  const labelReady=future.length===horizon&&future.every(x=>(x.closed===true||x.isClosed===true)&&researchInstant(visibleTime(x))!==null&&
+   researchInstant(visibleTime(x))>=Date.parse(x.date+'T15:00:00+08:00')&&contextVisible(x,Math.min(cutoff,Date.parse(x.date+'T23:59:59+08:00')))&&
+   ['isST','suspended','tradable'].every(k=>typeof x[k]==='boolean')&&
    (x.priceBasis==null||x.priceBasis===(stock.priceBasis??prefix[0].priceBasis))&&x.corporateAction!==true&&x.exRights!==true&&x.volume>0&&x.suspended!==true);
   const lead=labelReady?future.findIndex(x=>returnPct(b.close,x.close)>=targetPct):-1;
   samples.push({date:b.date,asOf,stage:evidence.stage,selected,signalIds:evidence.signals.map(x=>x.id),riskIds:evidence.riskSignals.map(x=>x.id),
@@ -112,7 +117,7 @@ function replayEarlyOpportunity({stock,tradeDates,horizon=5,targetPct=6}={}){
  }
  const mature=samples.filter(x=>x.outcome!=='unknown'&&x.stage!=='unknown'),events=mature.filter(x=>x.outcome==='event'),selected=mature.filter(x=>x.selected);
  const hits=selected.filter(x=>x.outcome==='event'),falsePositives=selected.length-hits.length,misses=events.length-hits.length;
- return {status:'descriptive-replay',samples,protocol:{horizon,targetPct,decisionClock:'15:30 Asia/Shanghai',label:'future-close-rise-from-signal-close',overlappingWindows:true,executionVerified:false},
+ return {status:'descriptive-replay',samples,protocol:{horizon,targetPct,replayCutoff:cutoff,decisionClock:'15:30 Asia/Shanghai',label:'future-close-rise-from-signal-close',overlappingWindows:true,executionVerified:false},
   metrics:{mature:mature.length,unknown:samples.length-mature.length,events:events.length,selected:selected.length,hits,falsePositives,misses,
    precision:selected.length?round(hits.length/selected.length):null,falseDiscoveryRate:selected.length?round(falsePositives/selected.length):null,
    missRate:events.length?round(misses/events.length):null,meanLeadSessions:hits.length?round(avg(hits.map(x=>x.leadSessions))):null},...flags()};
