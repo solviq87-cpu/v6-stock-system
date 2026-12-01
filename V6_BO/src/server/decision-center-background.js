@@ -5,7 +5,7 @@ const runtimeTrace=require('../core/runtime-trace');
 // neither collector can create executable quotes or modify the paper account.
 function createDecisionCenterBackground({enabled, isPrimary, session, candidates, getAuthorityVersion=()=>0,
   collectHistory, collectFinancials, historyCandidates = async () => [], readExistingFinancials, clock = Date.now, trace=runtimeTrace}) {
-  let pending = false, nextAt = 0, day = '';
+  let pending = false, nextAt = 0, day = '', financialCursor=0;
   let historyCache = {day:'',at:0,codes:[],cursor:0};
   const attempts = new Map();
   const state = {running:false,lastAttempt:null,lastResult:null,lastSuccessAt:null,supplyReview:null};
@@ -20,9 +20,11 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
   // Consume the original worker-validated, bounded cache before reserving a
   // supplier attempt. A pending or corrupt local receipt is not a reason to
   // repeatedly call the network. An archive reuse is not a new capture.
-  function financialNeeds(codes,now,currentDay){
-    if(typeof readExistingFinancials!=='function')return codes;
-    let result;try{result=readExistingFinancials(codes,{now});}catch{}
+  async function financialNeeds(codes,requestedAt,currentDay){
+    if(typeof readExistingFinancials!=='function')return {codes,stats:null};
+    let result;try{result=await readExistingFinancials(codes,{now:requestedAt});}catch{}
+    const now=clock();
+    if(!Number.isSafeInteger(now)||now<requestedAt||now>8e15)return {codes:[],stats:null};
     const ready=[],stats={asOf:now,considered:codes.length,reused:0,pending:0,blocked:0,needsCollection:0,latestOriginalReceiptAt:null};
     for(const code of codes){
       const validation=result?.validationByCode?.[code],data=result?.byCode?.[code];
@@ -48,8 +50,7 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
         // must continue to recheck raw receipts, and corrections may invalidate.
       }else{ready.push(code);stats.needsCollection++;}
     }
-    state.supplyReview=stats;
-    return ready;
+    return {codes:ready,stats};
   }
   function successful(kind, result, task, now) {
     if (!result || result.ok === false) return false;
@@ -65,7 +66,7 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
     if (authority===null||!Number.isSafeInteger(now)||now<=0||now>8e15||pending || now < nextAt || !enabled() || !isPrimary() || !current?.openDay) return null;
     const currentDay = normalizeDay(current.day);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(currentDay)) return null;
-    if (day !== currentDay) { day=currentDay;attempts.clear();historyCache={day:'',at:0,codes:[],cursor:historyCache.cursor}; }
+    if (day !== currentDay) { day=currentDay;attempts.clear();financialCursor=0;historyCache={day:'',at:0,codes:[],cursor:historyCache.cursor}; }
     const codesOf = (rows,limit=30) => [...new Set((Array.isArray(rows)?rows:[]).map(row => typeof row === 'string' ? row : row?.code)
       .filter(code => typeof code === 'string' && /^\d{6}$/.test(code)))].slice(0,limit);
     const codes=codesOf(candidates() || []), afterClose=current.minute>=960;
@@ -110,7 +111,17 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
       // Retain the original history priority. Only read financial archives when
       // their lane could run, using the existing cache/worker admission budget.
       const dueFinancials=historyCodes.length?[]:codes.filter(code=>due('financials',code,now));
-      const financialCodes=dueFinancials.length?financialNeeds(dueFinancials,now,currentDay):[];
+      let financialCodes=[];
+      if(dueFinancials.length){
+       const start=financialCursor%dueFinancials.length;
+       const selected=typeof readExistingFinancials==='function'?
+        [...dueFinancials.slice(start),...dueFinancials.slice(0,start)].slice(0,10):dueFinancials;
+       const review=await financialNeeds(selected,now,currentDay);
+       if(!stillEligible()){root.mark('blocked','BUSINESS_REJECTED');return null;}
+       financialCursor=(start+selected.length)%dueFinancials.length;
+       state.supplyReview=review.stats;
+       financialCodes=review.codes;
+      }
       const tasks=[...historyCodes.map(code=>({kind:'history',code})),...financialCodes.map(code=>({kind:'financials',code}))];
       if(!tasks.length){root.mark('skipped','NO_CANDIDATE');return null;}
       const task=tasks[0],key=task.kind+'/'+task.code,prior=attempts.get(key);

@@ -15768,7 +15768,7 @@ function decisionBackground(){
     enabled:decisionCenterEnabled,isPrimary:()=>!isReplica()&&researchPrimary(),session:marketDisplaySession,
     getAuthorityVersion:require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion,
     candidates:()=>[...(S.candidatePool||[]),...(S.trendPool||[])],
-    readExistingFinancials:(codes,{now})=>decisionFinancialReader().read(codes,{now}),
+    readExistingFinancials:(codes,{now})=>decisionFinancialReader().readReady(codes,{now}),
     historyCandidates:({day,now,cursor})=>require('./src/server/research-workspace-job').runWorkspaceJob({
       action:'intelligence-history-pending',root:shortlineResearchDir(),historyRoot:centerHistoryDir(),day,now,cursor,replica:isReplica()}),
     collectHistory:({code,day},{authorize})=>require('./src/server/research-workspace-job').runWorkspaceJob({
