@@ -795,3 +795,8 @@ python3 V6_BO/scripts/build-complete-engineering-bundle.py verify --repo . --sha
 2026-11-28 H组恢复链补充（独立草稿，未部署）：原 market-recovery 的异步日期/主副实例边界及归档失败后的提前成功投影，新增7项定向隔离源码用例修前1/7、修后7/7。复用原归档、退避及请求合并机制；不新增采集、服务、UI、API或权限，不更改账户/风险/发布权威。原生Node/HTTP及真实现场待验，已调用的外部归档不能由只读投影撤销；同日角色切换后又切回需上游单调epoch支持。详见[H组任务台账](docs/FAYO_H_OPERATIONS_TASK_REGISTER_20261128.md)。
 
 2026-11-28 H组独立专项第1轮（未部署）：[176项台账及验证边界](docs/FAYO_H_OPERATIONS_TASK_REGISTER_20261128.md)。原 runtime-trace/readiness 复用并补有界故障分类、分组、时间及报价缺项证据，新增原生测试待 CI；隔离同步专项 8/8、原就绪度 9/9。H01 8项局部/8待核，专项完整验收0/176。未合并、未部署，原账户、权限、15秒门禁、UI及唯一发布机制不变。
+
+
+## 第九专项第一批增量 · 2026-12-01 · D03
+
+学习日历缓存修复独立候选，隔离反例原版0/6、修复后6/6，未跑全量或部署；实际年度日历、其他消费者与剩余任务待验证。见 `V6_BO/docs/validation/fayo-deep-audit-20261201/D03_CALENDAR_RELOAD.md`。本增量不替换统一集成主线与其他专项交接。
