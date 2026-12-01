@@ -1,0 +1,14 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {createHash}=require('node:crypto');
+const {decodePdfOutput,parsePdfDocument,sandboxArgs}=require('../src/core/fayo-e3-pdf-pages');
+const sha=x=>createHash('sha256').update(x).digest('hex'),asOf=Date.parse('2026-11-30T18:00:00+08:00');
+const raw=Buffer.from('%PDF-1.4\ninvalid fixture, not a real PDF\n%%EOF');
+const meta={sourceUrl:'https://static.cninfo.com.cn/finalpage/2026-11-11/1225664838.PDF',rawSha256:sha(raw),receivedAt:asOf-1,knownAt:asOf,asOf};
+const parse=(output,metadata=meta,opts={})=>decodePdfOutput(raw,Buffer.from(output),metadata,opts);
+test('per-page exact text hashes and scanned page gaps',()=>{const r=parse('第一页\n\f \n\f第三页\n\f');assert.equal(r.pages.length,3);assert.equal(r.pages[0].textHash,sha('第一页\n'));assert.equal(r.pages[1].status,'text-empty-or-scanned');assert.equal(r.completeTextExtraction,false);assert.equal(r.canNotify,false);});
+test('one extra page detects truncation without inventing document completeness',()=>{const r=parse('p\f'.repeat(101));assert.equal(r.status,'page-limit-reached');assert.equal(r.pages.length,100);assert.equal(r.limited,true);});
+test('malformed page boundaries and control input fail closed',()=>{assert.throws(()=>parse('not page delimited'));assert.throws(()=>parse('p\f'.repeat(102)));assert.throws(()=>parse('a\0\f'));assert.throws(()=>decodePdfOutput(raw,Buffer.from([255]),meta));});
+test('byte hash, actual known time, scheme and source path checked',()=>{for(const x of [{rawSha256:'a'.repeat(64)},{knownAt:asOf+1},{sourceUrl:'https://static.cninfo.com.cn.evil.org/finalpage/2026-11-11/1.pdf'},{sourceUrl:'https://static.cninfo.com.cn/finalpage/2026-11-11/1.pdf?file=x'},{sourceUrl:'file:///tmp/a.pdf'},{sourceUrl:'https://static.cninfo.com.cn/finalpage/2026-11-31/1.pdf'},{sourceUrl:'https://static.cninfo.com.cn/finalpage/2027-01-01/1.pdf'},{sourceUrl:'https://static.cninfo.com.cn/x/../finalpage/2026-11-11/1.pdf'}])assert.throws(()=>parse('p\f',{...meta,...x}));});
+test('warnings are not treated as clean extraction',()=>assert.equal(parse('p\f',meta,{warnings:true}).status,'parser-warning-review'));
+test('fixed sandbox has no host root/home/env and no unsandboxed fallback',()=>{const args=sandboxArgs();for(const x of ['--unshare-all','--die-with-parent','--clearenv','--cap-drop','ALL','--cpu=8','--as=536870912'])assert.ok(args.includes(x));assert.ok(!args.includes('/'));assert.ok(!args.includes('/home'));assert.ok(!args.includes('--share-net'));const r=parsePdfDocument(raw,meta);assert.ok(['sandbox-unavailable','sandbox-or-parser-failed','invalid-parser-output'].includes(r.status));assert.equal(r.pages.length,0);});
