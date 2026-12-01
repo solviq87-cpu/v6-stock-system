@@ -27,7 +27,7 @@ function catalogueIssue(registry,legacy){
  for(const r of registry.sources){
   if(!r||typeof r.id!=='string'||!safe.test(r.id)||typeof r.upstreamGroup!=='string'||
      !(safe.test(r.upstreamGroup)||/^multi:[a-z][a-z0-9-]*$/.test(r.upstreamGroup))||
-     !legalAccess.has(r.access)||typeof r.dataClass!=='string'||!r.dataClass||
+     !legalAccess.has(r.access)||typeof r.dataClass!=='string'||!safe.test(r.dataClass)||
      !['CN','HK','US','KR','JP','GLOBAL'].includes(r.market)||
      typeof r.evidenceUrl!=='string'||!/^https:\/\//.test(r.evidenceUrl)||typeof r.adapter!=='string')
    return '数据源目录字段非法';
@@ -81,15 +81,16 @@ function resolveUpstream(id,declaredGroup){
 function sourceSummary(){
  requireCatalogue();
  const upstreams=new Set();
- const byAccess={};const byClass={};
+ // Registry labels are data, not object prototype members.
+ const byAccess=new Map(),byClass=new Map();
  for(const s of routes.values()){
   upstreams.add(s.upstreamGroup);
-  byAccess[s.access]=(byAccess[s.access]||0)+1;
-  byClass[s.dataClass]=(byClass[s.dataClass]||0)+1;
+  byAccess.set(s.access,(byAccess.get(s.access)||0)+1);
+  byClass.set(s.dataClass,(byClass.get(s.dataClass)||0)+1);
  }
  return {schemaVersion:1,routeCount:routes.size,claimedUpstreamGroups:upstreams.size,
   underlyingProvidersVerified:0,authorizedLiveFeedsVerified:0,
-  autoEnableNewProviders:false,canTrade:false,byAccess,byClass};
+  autoEnableNewProviders:false,canTrade:false,byAccess:Object.fromEntries(byAccess),byClass:Object.fromEntries(byClass)};
 }
 function validateRegistry(){
  // The same validated immutable snapshot is used for resolution and audit.

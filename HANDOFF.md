@@ -1659,3 +1659,7 @@ PR head `1e52cb9` 的 [V6 CI](https://github.com/solviq87-cpu/v6-stock-system/ac
 
 ## 第九专项第一批调度兼容增量 · 2026-12-01
 父17ffb8b1原生11532项、11519通过、13失败；修正旧VM入口定位与原逻辑审计的调度包装器合同，保留原断言及新增绕过反例。新候选需自己的CI，未部署。完整证据见 V6_BO/docs/validation/fayo-deep-audit-20261201/D06_SCHEDULER_LIVENESS.md。原60任务/两批不变，第一批未闭环。
+
+
+## 第九专项第一批来源、金融记忆与资源增量 · 2026-12-01
+原来源交叉身份门禁、金融记忆有界读取与记录时点语义、可选资源准入未知状态收紧已修改并新增10个反例。新提交CI未确认，未部署，第一批仍未闭环。旧回执与记忆若不满足门禁必须保全原始证据并独立对账。见 `V6_BO/docs/validation/fayo-deep-audit-20261201/A_GROUP_DATA_MEMORY_RESOURCES.md`。

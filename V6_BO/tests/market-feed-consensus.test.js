@@ -150,3 +150,37 @@ test('matching impossible amount-volume pairs cannot manufacture independent agr
  assert.equal(r.displayedDiscrepancies.length,2);
  assert.ok(r.displayedDiscrepancies.every(x=>x.field==='amount-volume-integrity'));
 });
+
+test('historical source comparison rejects an overlap between declared and canonical publisher names',()=>{
+ const a=amountFeed('eastmoney'),b=amountFeed('tencent');
+ a.upstreamGroup='tencent';b.upstreamGroup='sina';
+ assert.throws(()=>compareMarketFeeds(a,b),/同一原始上游/);
+});
+test('a registered multi-provider route with an operator-declared group is not a catalogue publisher',()=>{
+ const a=amountFeed('ashare'),b=amountFeed('baostock');
+ a.upstreamGroup='operator-claims-independent';
+ a.observedAt=b.observedAt=Date.parse('2025-02-10T08:00:00Z');
+ const r=compareMarketFeeds(a,b);
+ assert.equal(r.consensus,true);
+ assert.equal(r.upstreamIdentityCatalogued,false);
+ assert.equal(r.evidenceQuality.status,'incomplete-evidence');
+ assert.ok(r.evidenceQuality.findings.includes('UPSTREAM_IDENTITY_NOT_CATALOGUED'));
+ assert.equal(r.releaseReady,false);
+});
+test('native publisher override cannot satisfy the history admission completeness gate',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v6-publisher-admission-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const outputFile=path.join(dir,'history.json'),secondaryFile=path.join(dir,'independent.json');
+ const primary=amountFeed('eastmoney'),secondary=amountFeed('baostock');
+ primary.observedAt=secondary.observedAt=Date.parse('2025-02-10T08:00:00Z');
+ fs.writeFileSync(secondaryFile,JSON.stringify(secondary));
+ const center=createMarketDataCenter({url:'https://data.example.org/history',outputFile,
+  provider:'eastmoney',datasetId:'dataset-101',secondaryFile,fetchImpl:async()=>response(primary)});
+ assert.equal((await center.sync()).updated,true);
+ const saved=fs.readFileSync(outputFile,'utf8');
+ primary.upstreamGroup='unproven-alias';
+ const r=compareMarketFeeds(primary,secondary);
+ assert.equal(r.consensus,true);assert.equal(r.upstreamIdentityCatalogued,false);
+ const result=await center.sync();
+ assert.match(result.error,/证据不足/);
+ assert.equal(fs.readFileSync(outputFile,'utf8'),saved);
+});

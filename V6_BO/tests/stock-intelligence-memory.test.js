@@ -265,3 +265,47 @@ test('v2 recovered limit scores select the earliest complete receipt across dupl
  clock+=1000;next.stock.observedAt=clock;appendSnapshot(root,{stock:next.stock,decisionAt:clock});
  assert.deepEqual(readStockMemory(root,'600001').frozenPredictionOutcomes,frozen);
 }));
+
+function resealMemoryFixture(event){
+ const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
+ delete event.eventHash;
+ event.eventHash=require('node:crypto').createHash('sha256').update(JSON.stringify(canonical(event))).digest('hex');
+ return JSON.stringify(event);
+}
+test('re-sealed memory records cannot bypass receipt time and research-only authority invariants',()=>temp(root=>{
+ const f=fixture(),args={stock:f.stock,forecast:analyze(f),decisionAt:f.asOf};
+ appendSnapshot(root,args);
+ const file=path.join(root,'600001','000001.json'),original=fs.readFileSync(file,'utf8');
+ for(const mutate of [
+  e=>{e.recordedAt=e.decisionAt-1;},
+  e=>{e.recordedAt=null;},
+  e=>{e.stock.observedAt=e.decisionAt+1;},
+  e=>{e.canNotify=true;},
+  e=>{e.verifiedLive=true;},
+  e=>{e.forecast.direction.probability=1.25;}
+ ]){
+  const e=JSON.parse(original);mutate(e);const raw=resealMemoryFixture(e);fs.writeFileSync(file,raw);
+  assert.throws(()=>readStockMemory(root,'600001'),/完整性/);
+  assert.throws(()=>appendSnapshot(root,args),/完整性/);
+  assert.equal(fs.readFileSync(file,'utf8'),raw);
+ }
+ fs.writeFileSync(file,original);assert.equal(readStockMemory(root,'600001').totalRevisions,1);
+}));
+test('a re-sealed revision cannot move recorded time behind its predecessor',t=>temp(root=>{
+ const f=fixture();let clock=f.asOf+1000;t.mock.method(Date,'now',()=>clock);
+ appendSnapshot(root,{stock:f.stock,decisionAt:f.asOf});
+ clock+=1000;appendSnapshot(root,{stock:f.stock,decisionAt:f.asOf,context:{revision:2}});
+ const file=path.join(root,'600001','000002.json'),event=JSON.parse(fs.readFileSync(file,'utf8'));
+ event.recordedAt=f.asOf+500;fs.writeFileSync(file,resealMemoryFixture(event));
+ assert.throws(()=>readStockMemory(root,'600001'),/完整性/);
+}));
+test('a published nonregular memory file never blocks the reader',{skip:process.platform==='win32'},()=>temp(root=>{
+ const dir=path.join(root,'600001');fs.mkdirSync(dir);
+ const file=path.join(dir,'000001.json'),{spawnSync}=require('node:child_process');
+ const mk=spawnSync('mkfifo',[file],{encoding:'utf8'});assert.equal(mk.status,0,mk.stderr);
+ const mod=require.resolve('../src/core/stock-intelligence-memory');
+ const child=spawnSync(process.execPath,['-e',
+  'const assert=require("node:assert/strict");assert.throws(()=>require('+JSON.stringify(mod)+').readStockMemory('+JSON.stringify(root)+',"600001"),/文件类型|普通JSON|证据文件/);'
+ ],{encoding:'utf8',timeout:2500});
+ assert.equal(child.status,0,child.error?.message||child.stderr);
+}));
