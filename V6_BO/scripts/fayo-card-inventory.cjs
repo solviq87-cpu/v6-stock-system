@@ -17,7 +17,8 @@ for(const m of src.matchAll(/\['[^']+','(lab|pulse|settings|inbox|opportunities|
   const sweep=async(width,role)=>{
    const context=await browser.newContext({viewport:{width,height:width===390?844:1000},serviceWorkers:'block'}),p=await context.newPage();
    const rows=[],faults=[],external=[],responses=[],inFlight=new Set();let route='login',activity=0;
-   p.on('request',req=>{if(new URL(req.url()).pathname.startsWith('/api/')){inFlight.add(req);activity=Date.now();}});
+   p.on('request',req=>{const pathname=new URL(req.url()).pathname;
+    if(pathname.startsWith('/api/')&&pathname!=='/api/stream'){inFlight.add(req);activity=Date.now();}});
    for(const event of ['requestfinished','requestfailed'])p.on(event,req=>{if(inFlight.delete(req))activity=Date.now();});
    await context.addInitScript(()=>{
     const origins=new WeakMap(),reads=new Map(),prepared=new WeakSet();

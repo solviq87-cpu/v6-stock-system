@@ -59,3 +59,13 @@ test('the native research card distinguishes an absent market from a genuine zer
  assert.equal(zero.market.indexTrendScore,0);assert.deepEqual(zero.evidence.missing,[]);
  const saved=await get('/api/backtest/result');assert.equal(saved.总样本,0);assert.equal(saved.recordedAt,1234567890);assert.equal(saved.pending,true);
 });
+
+test('transient archive contention retries the read alone and rechecks the original authorization',async()=>{
+ const {readWorkspaceReceipt}=require('../src/server/research-workspace-job');
+ const data={action:'shortline'},busy={ok:false,code:'WORKSPACE_BUSY'};let calls=0,allowed=true;
+ const recovered=await readWorkspaceReceipt(data,{active:()=>true,read:async()=>++calls===1?busy:{ok:true,state:{revision:7}}});
+ assert.equal(recovered.state.revision,7);assert.equal(calls,2);
+ const revoked=await readWorkspaceReceipt(data,{active:()=>allowed,read:async()=>{allowed=false;return busy;}});
+ assert.equal(revoked.httpStatus,403);
+ await assert.rejects(readWorkspaceReceipt({...data,input:{action:'learn:plan'}},{active:()=>true}),/只支持读取/);
+});

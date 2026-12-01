@@ -15793,6 +15793,11 @@ function paperConditionalAuth(){
       devDigest(token)===principal&&_passwordOnlyEditSessions.get(token)===generation)
   }));
 }
+function readPaperPlanArchive(req,res,token){
+  return require('./src/server/research-workspace-job').readWorkspaceReceipt(
+    {action:'shortline',root:shortlineResearchDir(),book:'main',replica:false},
+    {active:()=>!res.destroyed&&isEditorReq(req,token)&&!isReplica()&&decisionCenterEnabled()});
+}
 function paperConditionalAuthorization(req,token,planId){
   const credential=token||req.__tok||'',editor=isEditorReq(req,credential),local=isLocalReq(req);
   const bound=_editSessionDevices.get(credential);
@@ -26047,18 +26052,9 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     res.setHeader('Cache-Control','private, no-store');
     if(!requireEditor(res,req.__tok,req))return;
     let refreshed=false;
-    const readArchive=async()=>{
-      const job=require('./src/server/research-workspace-job').runWorkspaceJob;
-      for(const delay of [0,150,350,700,1200]){
-        if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
-        if(res.destroyed||!isEditorReq(req,''))return null;
-        const reply=await job({...dailyPickOptions(),action:'home-account-read'});
-        if(reply.ok)return reply.result;
-        if(reply.code!=='WORKSPACE_BUSY')return null;
-      }
-      return null;
-    };
-    const archived=readArchive();
+    const archived=require('./src/server/research-workspace-job').readWorkspaceReceipt(
+      {...dailyPickOptions(),action:'home-account-read'},{active:()=>!res.destroyed&&isEditorReq(req,'')}
+    ).then(reply=>reply.ok?reply.result:null);
     return require('./src/core/home-account-readout').homeAccountReadout({
       readManual:async()=>(await archived)?.manual,
       readAccount:id=>{
@@ -26553,7 +26549,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
           if(Object.keys(c).some(k=>!['action','account','planId','requestId','token'].includes(k))||
              !/^plan-[a-f0-9-]{36}$/.test(c.planId||'')||!/^[A-Za-z0-9_-]{8,100}$/.test(c.requestId||''))
             throw Error('条件计划只接受冻结计划编号与幂等请求编号，不接受客户端价格');
-          const archive=await require('./src/server/research-workspace-job').runWorkspaceJob({action:'shortline',root:shortlineResearchDir(),book:'main',replica:false});
+          const archive=await readPaperPlanArchive(req,res,c.token);
           if(!archive.ok||!archive.state)throw Error('原冻结计划档案暂不可用');
           if(!requireEditor(res,c.token,req))return;
           if(isReplica()||!decisionCenterEnabled())throw Error('实例角色或中心状态已变化，未创建条件意图');
@@ -26575,8 +26571,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
           const card=decisions.cards.find(value=>value.code===c.code&&value.day===c.day&&value.decisionId===c.decisionId);
           if(!card)throw Error('后端决策已变化或失效，请刷新今日作战台');
           const job=require('./src/server/research-workspace-job').runWorkspaceJob;
-          const archive=await job({action:'shortline',root:shortlineResearchDir(),book:'main',replica:false});
-          if(!archive.ok||!archive.state)throw Error('原研究计划档案暂不可用');
+          const archive=await readPaperPlanArchive(req,res,c.token);
+          if(!archive.ok||!archive.state)throw Error(archive.error||'原研究计划档案暂不可用');
           if(!requireEditor(res,c.token,req))return;
           if(isReplica())throw Error('实例角色已变化，未冻结计划');
           const model=require('./src/core/paper-decision-plan');
