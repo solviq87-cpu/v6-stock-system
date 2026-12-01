@@ -42,10 +42,10 @@ const server=http.createServer((req,res)=>{
       if(p==='/api/research/order-account')return{ok:true,result:{revision:1,account:{cash:100000,positions:{},events:window.orderAccountEvents||[]},riskPolicy:{...window.accountPolicyFixture}}};
       return{ok:true,msg:'合成服务已确认'};
      }
-     if(p==='/api/holdings')return holdings;
+     if(p==='/api/holdings')return window.assetMode==='missing'?{...holdings,items:null}:window.assetMode==='no-risk-receipt'?{...holdings,items:holdings.items.map(({acts,...row})=>row)}:holdings;
      if(p.startsWith('/api/holdings/ops'))return{ok:true,ops:[],snapshots:[]};
-     if(p==='/api/paper')return{ok:true,paper:{pool:account,pre:account}};
-     if(p==='/api/paper/ledger')return{ok:true,paper:{pool:{accounting:{cash:100000,realizedPnl:0,positions:[],auditStatus:'passed'},events:[]},pre:{accounting:{cash:500000,positions:[],auditStatus:'passed'},events:[]}}};
+     if(p==='/api/paper')return{ok:true,paper:{pool:window.assetMode==='missing'?{...account,enabled:null,positions:null,trades:null}:account,pre:account}};
+     if(p==='/api/paper/ledger')return{ok:true,paper:{pool:window.assetMode==='missing'?{accounting:{cash:0,realizedPnl:0,positions:null,auditStatus:'incomplete'},positions:[],events:null,ledger:[],audit:{ok:true}}:{accounting:{cash:100000,realizedPnl:0,positions:[],auditStatus:'passed'},events:[]},pre:{accounting:{cash:500000,positions:[],auditStatus:'passed'},events:[]}}};
      if(p.startsWith('/api/source?'))return{ok:true,file:new URL(p,location.origin).searchParams.get('file'),content:'const first = 1;'};
      if(p==='/api/release/requests')return{ok:true,requests:[{file:'a.json',summary:'合成请求甲'},{file:'b.json',summary:'合成请求乙'}]};
      if(p==='/api/lock/status')return{ok:true,role:'edit',hasPassword:!window.setupMode,hasViewPassword:true};
@@ -80,6 +80,27 @@ const server=http.createServer((req,res)=>{
    await page.getByText('私密推送 · 未配置',{exact:true}).waitFor();
    assert.ok(await page.getByText('主推送 · 已配置',{exact:true}).isVisible());
   }
+  for(const width of [1366,390]){
+   await page.setViewportSize({width,height:900});
+   await page.evaluate(()=>{window.assetMode='missing';window.renderRoute('assets','ledger');});
+   await page.getByText('账本持仓待核验',{exact:true}).waitFor();
+   await page.getByText('账务事件待核验',{exact:true}).waitFor();
+   assert.match(await page.locator('#mount').innerText(),/对账证据不完整/);
+   assert.match(await page.locator('#mount').innerText(),/500,000\.00/,'the other authoritative account remains visible');
+   await page.evaluate(()=>window.renderRoute('assets','holdings'));
+   await page.getByText('资产簿状态待核验',{exact:true}).waitFor();
+   assert.equal(await page.getByRole('button',{name:'清空资产簿',exact:true}).count(),0,'missing holdings do not offer a misleading zero-count destructive preview');
+   await page.evaluate(()=>{window.assetMode='no-risk-receipt';window.renderRoute('assets','holdings');});
+   await page.getByText('持仓处理条件待核验',{exact:true}).first().waitFor();
+   await page.evaluate(()=>{window.assetMode='missing';window.renderRoute('assets','paper');});
+   await page.getByText('模拟持仓待核验',{exact:true}).waitFor();
+   await page.getByText('模拟成交记录待核验',{exact:true}).waitFor();
+   await page.getByText('自动跟踪状态待核验',{exact:true}).waitFor();
+   assert.equal(await page.getByRole('button',{name:'暂停策略跟踪',exact:true}).count(),1,'only the explicitly enabled account offers pause');
+   await page.evaluate(()=>{window.assetMode=null;window.renderRoute('assets','overview');window.activeContext.state.paper={pre:{equity:76543.21,totalPct:0}};window.stateListeners.forEach(fn=>fn());});
+   await page.getByText('部分账户状态待核验；缺失数值不代表零。',{exact:true}).waitFor();
+   assert.match(await page.locator('#mount').innerText(),/76,543\.21/);
+  }
   await page.setViewportSize({width:1366,height:900});
   await page.evaluate(()=>{window.channelConfigured=true;window.channelRevision=3;});
   assert.deepEqual(await page.evaluate(()=>window.calls.filter(c=>c.method!=='GET')),[],'navigation must never mutate or send');
@@ -96,7 +117,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.getByText('更新后的任务状态',{exact:true}).isVisible(),true,'diagnostics do not freeze at route-open time');
   await page.evaluate(()=>window.renderRoute('opportunities','ranked'));
   const datedStatus=await page.locator('#mount .fy-note').innerText();
-  assert.match(datedStatus,/系统精选.*0 只/);
+  assert.match(datedStatus,/系统精选.*待核验/,'an undated result is not an observed zero');
   assert.doesNotMatch(datedStatus,/\d{4}[-/]?\d{2}[-/]?\d{2}|实时行情/,'an undated result cannot acquire the latest read date or a live label');
   assert.doesNotMatch(await page.locator('#mount .fy-note').innerText(),/2026[-/]11[-/]16/);
   await page.evaluate(()=>window.renderRoute('settings','preferences'));
