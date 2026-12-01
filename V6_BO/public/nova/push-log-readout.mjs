@@ -61,9 +61,21 @@ export function projectChannelOverview(settings,kind,replica,rows=[]){
  return {status,label:({unknown:'配置状态待核验',invalid:'配置异常',configured:'已配置',missing:'未配置'})[status],
   read:valid?'已读取配置接口':'配置读取待核验',source:Object.hasOwn(configSources,diagnostic?.source)?configSources[diagnostic.source]:'来源未知',
   reason:Object.hasOwn(configReasons,diagnostic?.reason)?configReasons[diagnostic.reason]:'当前连接未核验',
-  connection:'尚未验证当前连接',persistence:'生产卷生命周期待核验',migration:'迁移结果待核验',
+  connection:'尚未验证当前连接',persistence:valid&&settings.continuity?.strictRequired===true?'已启用连续性门禁；生产卷生命周期待核验':'生产卷生命周期待核验',migration:'迁移结果待核验',
   instance:replica===true?'副本（禁止外发）':replica===false?'主实例':'实例身份待核验',
   lastAcceptedLogAt:accepted?.view.recordedAt??null,lastProbeLogAt:probe?.view.recordedAt??null,
   lastSentAt:accepted?.view.sentAt??null,lastFailureLogAt:failed?.view.recordedAt??null,
   lastDeviceReceiptAt:null};
+}
+
+export function projectConfigurationHealth(settings,state,replica){
+ const pub=projectChannelOverview(settings,'public',replica),priv=projectChannelOverview(settings,'private',replica);
+ const ready=typeof state?.feishuSecReady==='boolean'?state.feishuSecReady:null;
+ const conflict=ready!==null&&priv.status!=='unknown'&&(ready!==(priv.status==='configured'));
+ const issues=[];
+ if(pub.status!=='configured')issues.push('主推送 · '+pub.label);
+ if(priv.status!=='configured')issues.push('私密推送 · '+priv.label);
+ if(conflict)issues.push('共享运行状态与当前配置读取不一致，需核对实例、存储和配置修订');
+ return {public:pub,private:priv,conflict,issues,ready,healthy:false,
+  label:issues.length?'配置需核对':'配置已读取；连接、持久化及设备送达仍待现场验证'};
 }

@@ -1,5 +1,5 @@
 import {privateChallenge} from './ui.js';
-import {projectPushLogReadout,projectChannelOverview} from './push-log-readout.mjs';
+import {projectPushLogReadout,projectChannelOverview,projectConfigurationHealth} from './push-log-readout.mjs';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
 import {projectDiscipline} from './research-review.mjs';
 import {priceLine} from './stock-timeline.js';
@@ -934,7 +934,36 @@ function diagnostics(ctx){
  if(!editor(ctx))return privateView();
  const fields=[['taskState','后台任务'],['staleState','更新时效'],['poolBasis','候选口径'],['needRule','条件门槛'],['empSkip','模型跳过原因'],['ztPreRules','形态规则'],['trendScanProg','扫描进度'],['ztPreBasis','形态来源'],['trendScanBasis','扫描来源'],['steadyUpBasis','稳态来源']];
  function record(value,depth=0){if(value==null)return el('span',{class:'fy-muted'},'尚无记录');if(typeof value!=='object')return el('span',{},String(value));if(depth>5)return el('span',{},'深层记录');if(Array.isArray(value))return el('div',{class:'fy-list'},value.map(item=>el('div',{class:'fy-item'},record(item,depth+1))));return el('dl',{class:'fy-facts'},Object.entries(value).filter(([key])=>!/(?:token|secret|password|webhook|credential)/i.test(key)).map(([key,item])=>el('div',{},el('dt',{},key),el('dd',{},typeof item==='object'&&item?el('details',{class:'fy-details'},el('summary',{},'查看记录'),record(item,depth+1)):record(item,depth+1)))));}
- const host=el('div',{class:'fy-stack'}),paint=()=>{if(!ctx.signal?.aborted)host.replaceChildren(...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key]))));};paint();ctx.onState?.(paint);return host;
+ const details=el('div',{class:'fy-stack'}),health=el('div',{'aria-live':'polite'});
+ let config=null,pending=false,readAt=0,previousReady,requestedReady;
+ const active=()=>editor(ctx)&&!ctx.signal?.aborted;
+ function paintHealth(){
+  if(!active()){health.replaceChildren(privateView());return;}
+  const replica=ctx.auth?.pushRole==='replica'?true:ctx.auth?.pushRole==='primary'?false:null;
+  const v=projectConfigurationHealth(config,ctx.state,replica);
+  health.replaceChildren(el('strong',{},pending?'正在核对当前配置':v.label),
+   el('p',{class:'fy-muted'},'主推送：'+v.public.label+' · 私密推送：'+v.private.label+' · '+v.private.instance),
+   ...(v.issues.length?[el('div',{class:'fy-note warning',role:'status'},v.issues.map(issue=>el('p',{},issue)))]:[]),
+   el('p',{class:'fy-muted'},v.private.persistence+'。当前状态由原设置接口和共享状态读取；此处不发送消息，不证明服务商或手机已接收。'));
+ }
+ const readConfig=async()=>{
+  if(!active()||pending)return;pending=true;readAt=Date.now();requestedReady=ctx.state?.feishuSecReady;config=null;paintHealth();
+  try{const value=await request(ctx,'/api/settings/feishu');if(active())config=value;}
+  catch{/* Read failure stays unknown; never infer missing or send a fallback. */}
+  finally{pending=false;if(active())paintHealth();}
+ };
+ const host=el('div',{class:'fy-stack'},panel('配置与私密通道健康','独立于飞书送达的站内诊断。',health,
+  el('div',{class:'fy-toolbar'},action('重新核对配置',readConfig),action('查看通知路由',()=>{if(active())ctx.navigate('settings','channels');}))),details);
+ const paint=()=>{
+  if(!active())return;
+  details.replaceChildren(...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key]))));
+  const ready=ctx.state?.feishuSecReady;
+  if(ready!==previousReady){previousReady=ready;paintHealth();}
+  // No independent polling loop. Recheck changed readiness using the existing
+  // state stream, with bounded reads and the original editor/abort gate.
+  if(ready!==requestedReady&&Date.now()-readAt>=60000)void readConfig();
+ };
+ paint();paintHealth();queueMicrotask(readConfig);ctx.onState?.(paint);return host;
 }
 
 export function renderManualLearning(ctx) {

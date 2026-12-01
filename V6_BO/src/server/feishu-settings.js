@@ -90,6 +90,7 @@ function view(config, env, revision, binding = '', now = Date.now()) {
     public:publicView(channelValues(config, env, 'public')),
     private:publicView(channelValues(config, env, 'private')),
     diagnostics:{public:routeDiagnostics(config,env,'public'),private:routeDiagnostics(config,env,'private')},
+    continuity:{strictRequired:env.V6_REQUIRE_EXISTING_USER_SETTINGS==='1',explicitDirectory:typeof env.V6_USER_SETTINGS_DIR==='string'&&!!env.V6_USER_SETTINGS_DIR},
     pending:pending ? {ticket:pending.ticket, expiresAt:pending.expiresAt,
       masked:publicView({id:hookId(pending.webhook)}).masked} : null
   };

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projectPushLogReadout,projectPrivateChannel,projectChannelOverview,pushLogDay,pushLogTimestamp} from '../public/nova/push-log-readout.mjs';
+import {projectPushLogReadout,projectPrivateChannel,projectChannelOverview,projectConfigurationHealth,pushLogDay,pushLogTimestamp} from '../public/nova/push-log-readout.mjs';
 
 test('authoritative gateway acceptance is distinct from device receipt and raw success text',()=>{
  const row={status:'✅ 已送达(私密)',deliveryStatus:'gateway-accepted',gatewayAccepted:true,receiverConfirmed:true};
@@ -52,4 +52,16 @@ test('dual route overview never upgrades historical acceptance or unavailable se
  assert.doesNotMatch(JSON.stringify(v),/synthetic-redact-me/);
  assert.equal(projectChannelOverview(null,'private',false,rows).status,'unknown');
  assert.equal(projectChannelOverview(settings,'public',false,rows).lastAcceptedLogAt,2000);
+});
+
+test('configuration health signals a mismatch without replacing authoritative readiness or inferring delivery',()=>{
+ const settings={ok:true,revision:1,public:{configured:true},private:{configured:true},continuity:{strictRequired:true,explicitDirectory:true}};
+ const h=projectConfigurationHealth(settings,{feishuSecReady:false},false);
+ assert.equal(h.conflict,true);assert.equal(h.private.status,'configured');assert.match(h.private.persistence,/已启用连续性门禁/);
+ assert.equal(h.healthy,false);assert.match(h.label,/核对/);assert.equal(h.private.lastDeviceReceiptAt,null);
+ const unknown=projectConfigurationHealth(null,{},true);
+ assert.equal(unknown.conflict,false);assert.equal(unknown.private.status,'unknown');assert.equal(unknown.ready,null);
+ assert.match(unknown.private.instance,/副本/);
+ const compatible=projectConfigurationHealth(settings,{feishuSecReady:true},false);
+ assert.equal(compatible.issues.length,0);assert.equal(compatible.healthy,false);
 });
