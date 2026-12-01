@@ -2,9 +2,15 @@
 process.env.TZ = 'Asia/Shanghai';
 // 量化看盘平台 - 主服务
 // 流水线: 基础筛选评分 → 竞价/板块/龙头 → 5秒资金监控 → 涨停概率>80%信号 → 飞书推送
-// ── 崩溃兜底（根治 Windows 崩溃弹窗）：任何未捕获异常/未处理拒绝只记录日志，进程继续存活 ──
-process.on('uncaughtException', e => { try { console.error('[uncaught]', (e && e.stack) || e); } catch {} });
-process.on('unhandledRejection', e => { try { console.error('[unhandledRejection]', (e && e.stack) || e); } catch {} });
+// Unhandled faults leave process state untrusted. Do not flush possibly corrupt
+// in-memory state or allow subsequent decisions, writes or outbound messages.
+// Expected task errors remain handled at the original local catch boundaries.
+function exitAfterFatalRuntimeFault(kind) {
+  try { require('node:fs').writeSync(2, '[fatal-runtime] ' + kind + '; exiting for independent recovery\n'); } catch {}
+  process.exit(1);
+}
+process.on('uncaughtException', () => exitAfterFatalRuntimeFault('uncaughtException'));
+process.on('unhandledRejection', () => exitAfterFatalRuntimeFault('unhandledRejection'));
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -519,7 +525,7 @@ function guard(name, fn) {
     }
     _taskBusy.set(name, { startedAt: Date.now(), warned: false });
     // ⛔ catch 不能省：setInterval 回调返回的 promise 没有任何人接，
-    //    任务一抛错就是 unhandledRejection（全局兜底只打一行日志，周期任务从此静默停摆）。
+    //    任务未在本地捕获异常就可能触发全局致命退出；必须保留任务级捕获。
     //    周期性任务的正确语义是"这轮失败、下轮再来"，不是把异常抛给空气。
     try { return await fn(...a); }
     catch (e) { console.error(`[guard:${name}]`, (e && e.stack) || e); }

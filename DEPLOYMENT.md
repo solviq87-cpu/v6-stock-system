@@ -800,3 +800,8 @@ python3 V6_BO/scripts/build-complete-engineering-bundle.py verify --repo . --sha
 ## 第九专项第一批增量 · 2026-12-01 · D03
 
 学习日历缓存修复独立候选，隔离反例原版0/6、修复后6/6，未跑全量或部署；实际年度日历、其他消费者与剩余任务待验证。见 `V6_BO/docs/validation/fayo-deep-audit-20261201/D03_CALENDAR_RELOAD.md`。本增量不替换统一集成主线与其他专项交接。
+
+
+## 第九专项第一批增量 · D01/D02及市场预期差范围增补
+
+原60项、两批不变。D01启动头子进程4/4，D02隔离7/7，新增原业务入口集成用例待完整工程CI。未部署、未全量回归、未验证真实策略价值。见 V6_BO/docs/validation/fayo-deep-audit-20261201/D01_D02_RUNTIME_MARKET_FACTS.md 与 V6_BO/docs/validation/fayo-deep-audit-20261201/MARKET_EXPECTATION_SCOPE.md。
