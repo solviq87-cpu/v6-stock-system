@@ -36,6 +36,11 @@ test('resonance counts independent same-day strategies and takes priority over s
  const result=buildDecisionBoard(s,{now});assert.equal(result.cards[0].code,b.code);assert.equal(result.cards[0].resonanceScore,4);
  assert.deepEqual(result.cards[0].resonanceStrategies.map(x=>x.id),['ranked','relay-first','relay-next','auction']);
  assert.equal(decisionResonance(s,{day,now,ranked:s.pool}).get(a.code).length,1);
+ assert.ok(result.cards[0].sharedQuoteGroups.some(g=>g.includes('ranked')&&g.includes('relay-first')));
+ s.collectRankingStudy=true;
+ const diagnostic=buildDecisionBoard(s,{now});
+ assert.ok(diagnostic.reviewStudy.without.some(x=>x.remove.includes('ranked')&&x.remove.includes('relay-first')));
+ assert.deepEqual(diagnostic.cards.map(c=>c.code),result.cards.map(c=>c.code));
 });
 
 test('observations, proxy auction inputs, failed responses, future receipts and old strategy lists do not become resonance',async()=>{

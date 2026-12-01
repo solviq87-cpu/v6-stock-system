@@ -274,13 +274,21 @@ function readyPool(pool){
   !/计算(?:失败|异常)|行情未就绪|正在计算|数据(?:不可用|未就绪)|采集失败/.test(String(pool.note||''));
 }
 
-export function decisionResonance(state={}, {day,now=Date.now(),ranked=[]}={}){
+export function decisionResonance(state={}, {day,now=Date.now(),ranked=[],quoteInputs}={}){
  const target=decisionDay(day)||chinaDay(now),byCode=new Map();
  const add=(rows,id,label,declared,predicate=()=>true)=>{
   for(const row of array(rows)){
    if(!code(row?.code)||!eligiblePick(row)||!predicate(row)||systemPickDay(row,decisionDay(declared),now)!==target)continue;
    if(!byCode.has(row.code))byCode.set(row.code,new Map());
    byCode.get(row.code).set(id,{id,label});
+   if(quoteInputs&&decisionQuoteGate(row,{day:target,now,poolDay:target}).ok){
+    // Same original print may feed several rules. Keep membership counts for the existing ranker.
+    const identity=JSON.stringify([row.quoteSource,row.quoteAt,row.price,row.volume??null,row.amount??null]);
+    if(!quoteInputs.has(row.code))quoteInputs.set(row.code,new Map());
+    const samples=quoteInputs.get(row.code);
+    if(!samples.has(identity))samples.set(identity,new Set());
+    samples.get(identity).add(id);
+   }
   }
  };
  add(ranked,'ranked','精选',target);
@@ -346,7 +354,7 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
   if(!previous||(row.quoteAt||0)>(previous.quoteAt||0))byCode.set(row.code,row);
   else if(row.quoteAt===previous.quoteAt&&row.price!==previous.price)byCode.set(row.code,{...previous,blocked:true});
  }
- const resonance=decisionResonance(state,{day,now,ranked:[...byCode.values()]});
+ const quoteInputs=new Map(),resonance=decisionResonance(state,{day,now,ranked:[...byCode.values()],quoteInputs});
  let validQuotes=0,unassessed=0;
  const controls=[];
  function control(row,reasons){
@@ -371,6 +379,7 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
   if(conclusion.label!=='可关注'){control(row,[conclusion.reason]);block(conclusion.reason);continue;}
   const strategies=resonance.get(row.code)||[];
   qualified.push({...row,day,reason:reasons.slice(0,2).join('；'),themes:themesOf(row),plan,
+   sharedQuoteGroups:[...(quoteInputs.get(row.code)?.values()||[])].filter(group=>group.size>1).map(group=>[...group].sort()),
    resonanceScore:strategies.length,resonanceStrategies:strategies,conclusion});
  }
  const ranked=rankDecisionCandidates(qualified,state.decisionApprovedRanking,{day,now});
@@ -402,6 +411,11 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
   const removals=memberships.map(id=>[id]);
   const relay=memberships.filter(id=>id==='relay-first'||id==='relay-next');
   if(relay.length>1)removals.push(relay);
+  const seenGroups=new Set(removals.map(ids=>ids.join('/')));
+  for(const row of qualified)for(const group of row.sharedQuoteGroups){
+   const key=group.join('/');
+   if(!seenGroups.has(key)){seenGroups.add(key);removals.push(group);}
+  }
   for(const remove of removals){
    const alternative=qualified.map(row=>{
     const strategies=row.resonanceStrategies.filter(s=>!remove.includes(s.id));

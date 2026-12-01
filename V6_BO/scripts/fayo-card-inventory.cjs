@@ -16,7 +16,10 @@ for(const m of src.matchAll(/\['[^']+','(lab|pulse|settings|inbox|opportunities|
   browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   const sweep=async(width,role)=>{
    const context=await browser.newContext({viewport:{width,height:width===390?844:1000},serviceWorkers:'block'}),p=await context.newPage();
-   const rows=[],faults=[],external=[],responses=[];let route='login';
+   const rows=[],faults=[],external=[],responses=[],inFlight=new Set();let route='login',activity=0;
+   p.on('request',req=>{const pathname=new URL(req.url()).pathname;
+    if(pathname.startsWith('/api/')&&pathname!=='/api/stream'){inFlight.add(req);activity=Date.now();}});
+   for(const event of ['requestfinished','requestfailed'])p.on(event,req=>{if(inFlight.delete(req))activity=Date.now();});
    await context.addInitScript(()=>{
     const origins=new WeakMap(),reads=new Map(),prepared=new WeakSet();
     function frames(){
@@ -68,12 +71,14 @@ for(const m of src.matchAll(/\['[^']+','(lab|pulse|settings|inbox|opportunities|
    const base=origin+(width===390?'/m':'/');
    await p.goto(base);await p.locator('.fy-product-title h1').waitFor();
    for(const r of routes){
-    route=r; const since=responses.length;
+    route=r; activity=Date.now();const since=responses.length;
     await p.goto(base+'#/'+r,{waitUntil:'domcontentloaded'});
     await p.waitForFunction(()=>document.querySelector('.fy-main>:not(.fy-loading)')&&document.querySelector('.fy-product-title h1')?.textContent.trim());
     await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     for(const target of await p.locator('[data-workspace-route]').evaluateAll(nodes=>nodes.map(n=>n.dataset.workspaceRoute)))routes.add(target);
     await p.locator('.fy-main > [data-pending-route]').waitFor({state:'detached',timeout:4000}).catch(()=>{});
+    const until=Date.now()+1800;
+    while((inFlight.size||Date.now()-activity<90)&&Date.now()<until)await new Promise(resolve=>setTimeout(resolve,30));
     const row=await p.evaluate(expected=>{
      const body=document.querySelector('.fy-main').innerText;
      const active=document.querySelector('[data-workspace-route][aria-current="page"]')?.dataset.workspaceRoute||null;
@@ -92,7 +97,7 @@ for(const m of src.matchAll(/\['[^']+','(lab|pulse|settings|inbox|opportunities|
      });
      return {cards,route:expected,hash:location.hash,active,primary:document.querySelector('.fy-product-title h1').textContent,firstHeading:main.querySelector('h1,h2,h3')?.textContent||null,textLength:body.trim().length,loadError:body.includes('该工作空间暂时未能打开'),errorDetail:body.includes('该工作空间暂时未能打开')?body.slice(0,500):null,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)};
     },r);
-    row.responsePaths=responses.slice(since);rows.push(row);
+    row.pendingApiAtCapture=inFlight.size;row.responsePaths=responses.slice(since);rows.push(row);
    }
    reports.push({width,role,rows,faults,external});await context.close();
   };
