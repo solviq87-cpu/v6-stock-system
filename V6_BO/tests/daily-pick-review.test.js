@@ -27,6 +27,11 @@ test('the actual native journal freezes once, retains changed and withdrawn sele
  assert.equal(freezeBoard(cfg.root,b,{now:at,authorize}).hash,f.hash);
  const changed=board(at+1000);changed.cards[0].decisionId='b'.repeat(64);changed.cards[0].plan.decisionId=changed.cards[0].decisionId;
  const v=freezeBoard(cfg.root,changed,{now:at+1000,authorize});assert.notEqual(v.hash,f.hash);
+ const {frozenRevision}=require('../src/core/daily-pick-review');
+ const version={...cfg,code:'600000',revision:v.hash};
+ assert.equal(frozenRevision({...version,now:at}).status,'unavailable');
+ assert.equal(frozenRevision({...version,now:at+1000}).rule,'native-test-rule');
+ assert.equal(frozenRevision({...version,now:at+1000,code:'000001'}).status,'unavailable');
  const empty={...board(at+2000),cards:[]};freezeBoard(cfg.root,empty,{now:at+2000,authorize});
  const early=dailyReview({...cfg,now:at+3000});assert.equal(early.rows[0].windows[0].target,target);assert.equal(early.counts.pending,1);
  observe(cfg.workspaceRoot,{});const done=dailyReview({...cfg,now:after+1000,save:true});
@@ -101,4 +106,24 @@ test('an opening receipt visible by 09:30 may describe a gap; a later close or a
  assert.equal(read([print]).stages[2].facts[0].openingGapPct,-7);
  assert.equal(read([{...print,knownAt:cut+1}]).stages[2].status,'unavailable-at-cutoff');
  assert.equal(read([print]).stages[3].status,'pending');assert.equal(read([print]).cause,'unknown');
+});
+test('backfill prioritizes the newly due 1, 3 and 5-session cohorts and reserves one slot for older missed dates',()=>{
+ const {dueReviewDay}=require('../src/core/daily-pick-review');
+ const dates=['2026-11-16','2026-11-17','2026-11-18','2026-11-19','2026-11-20','2026-11-23'];
+ for(const [slot,expected] of [[0,'2026-11-20'],[1,'2026-11-18'],[2,'2026-11-16'],[3,'2026-11-17']]){
+  assert.equal(dueReviewDay(dates,dates,{through:target,after:dates[0],prioritySlot:slot}).day,expected);
+ }
+});
+
+test('the original selection preregisters disjoint exchange windows with embargo and never substitutes a later matched pair',()=>{
+ const {registration,pairedDay}=require('../src/core/pick-review-protocol');
+ const original=registration(day,at,'1'.repeat(64));
+ assert.ok(original);assert.equal(original.spec.purgeSessions,5);
+ assert.ok(original.spec.training[1]<original.spec.validation[0]&&original.spec.validation[1]<original.spec.holdout[0]);
+ assert.equal(registration(day,at,null),null);
+ const event={hash:'a',data:{day,selected:[{code:'600000'}],protocol:original,weather:'green'}};
+ const later={...event,hash:'b'};
+ const paired={paired:true,selectedGross:3,comparisonGross:1};
+ assert.equal(pairedDay([event,later],[{freezeHash:'b',baseline:paired}]).matchedGrossDeltaPct,null);
+ assert.equal(pairedDay([event],[{freezeHash:'a',baseline:paired}]).matchedGrossDeltaPct,2);
 });

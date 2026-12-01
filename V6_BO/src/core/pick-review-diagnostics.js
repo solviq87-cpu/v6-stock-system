@@ -41,7 +41,8 @@ function dailyDiagnostics(frozen,rows,prior=null){
  if(recent.zeroObservedSessions>1)add('连续 '+recent.zeroObservedSessions+' 个相邻交易日的留存时段零入选',last);
  if(currentDown&&prior?.down>0)add('相邻交易日均有入选后收低样本，需复核原判断',last);
  const controls=rows.filter(r=>r.role==='blocked'||r.role==='near'),observed=controls.filter(r=>r.windows[0].status==='observed');
- return {warnings,recent,coverage:{first:start,last:end},sectorsKnown:firstSectors.length,distinctSectors:sectorCount,
+ const pairedDay=require('./pick-review-protocol').pairedDay(frozen,comparisons);
+ return {warnings,recent,pairedDay,coverage:{first:start,last:end},sectorsKnown:firstSectors.length,distinctSectors:sectorCount,
   controls:{total:controls.length,observed:observed.length,up:observed.filter(r=>r.windows[0].changePct>0).length,
    down:observed.filter(r=>r.windows[0].changePct<0).length},comparisons,
   cohortDays:1,independentEffect:null,netEffect:null,changesWeights:false};

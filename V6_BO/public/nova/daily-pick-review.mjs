@@ -14,9 +14,11 @@ export function createDailyPickReview(ctx){
   if(!data?.counts||!Array.isArray(data.rows))return;
   const diag=data.diagnostics;
   if(diag){
-   const controls=diag.controls;
+   const controls=diag.controls,paired=diag.pairedDay;
    body.append(h('details',{},h('summary',{},'漏选、拦截及策略对照'),
     h('p',{},'当时冻结的对照 '+controls.total+' · 有结果 '+controls.observed+' · 后续上涨 '+controls.up+' · 下跌 '+controls.down),
+    paired?h('p',{},'季度预登记 · '+({training:'开发窗口',validation:'验证窗口',holdout:'最终留出窗口',purge:'相邻窗口隔离期'}[paired.phase])+
+     (Number.isFinite(paired.matchedGrossDeltaPct)?' · 首次入选对同截面基准毛差 '+format(paired.matchedGrossDeltaPct,2)+' 个百分点':' · 缺少完整配对')):null,
     ...diag.warnings.map(w=>h('p',{},dateTime(w.at)+' · '+w.reason)),
     h('p',{},'同日分组 '+diag.cohortDays+' 天。尚无经独立验证的净收益增量。')));
   }
@@ -28,6 +30,23 @@ export function createDailyPickReview(ctx){
     h('p',{},dateTime(row.at)+' · '+(row.reason||'原因未知')+(strategies?' · '+strategies:'')),
     h('p',{},'原参考价 '+format(row.price,2)+' · '+(row.source||'来源未知')+' · 报价 '+dateTime(row.quoteAt)),
     plan?h('p',{},'确认区间 '+format(plan.buyLow,2)+'–'+format(plan.buyHigh,2)+' · 止损 '+format(plan.stop,2)+' · 目标 '+format(plan.target,2)):null);
+   if(row.versions.length>1){
+    const list=h('select',{'aria-label':'选择冻结版本'},row.versions.map((v,i)=>h('option',{value:v},(i+1)+' · '+v.slice(0,12))));
+    const receipt=h('p');let selected=0;
+    async function read(){
+     const ticket=++selected,visibleSequence=sequence;
+     receipt.textContent='正在读取原记录';
+     try{
+      const query=new URLSearchParams({day:data.day,code:row.code,revision:list.value});
+      const result=(await ctx.api('/api/decision-center/pick-review?'+query,{signal:ctx.signal}))?.result;
+      if(ctx.signal?.aborted||visibleSequence!==sequence||ticket!==selected)return;
+      receipt.textContent=result?.status==='observed'&&result.revision===list.value?dateTime(result.at)+' · '+result.reason+
+       ' · 原价 '+format(result.price,2)+' · '+result.source+' · 规则 '+result.rule:'该版本证据无法核对';
+     }catch{if(ticket===selected&&!ctx.signal?.aborted)receipt.textContent='原记录读取失败';}
+    }
+    list.addEventListener('change',read);
+    section.append(h('details',{onToggle:e=>{if(e.currentTarget.open)void read();}},h('summary',{},'查看 '+row.versions.length+' 份原始记录'),list,receipt));
+   }
    if(row.study?.without?.length&&row.role==='selected'){
     const stayed=row.study.without.filter(x=>x.codes.includes(row.code)).length;
     section.append(h('p',{},'保留相同个股门禁，逐组移除策略投票后，仍入选 '+stayed+' / '+row.study.without.length+' 组。独立收益待验证。'));
@@ -43,6 +62,7 @@ export function createDailyPickReview(ctx){
       ({observed:'有当时留存的证据',conflict:'原始记录冲突',pending:'时点未到'}[stage.status]||'当时证据未知'))),
     ...row.scenario.hypotheses.map(hyp=>h('p',{},hyp.name+' · 核对 '+hyp.confirm+' · 失效 '+hyp.invalidate+' · '+(hyp.evidence||[hyp.friday,hyp.monday].join(' / '))))));
    const execution=row.execution, paper=execution?.paper;
+   if(execution?.plan)section.append(h('p',{},'原执行计划 · '+execution.plan.reason));
    section.append(h('p',{},paper?'模拟成交 '+format(paper.price,2)+' × '+paper.quantity+' · '+dateTime(paper.at):'模拟成交缺少原决策关联回执'),
     h('p',{},execution?.confirmed?.length?'人工确认 '+execution.confirmed.map(f=>(f.side==='buy'?'买入 ':'卖出 ')+format(f.price,2)+' × '+f.quantity+'，费用 '+format(f.fee,2)).join('；'):'人工确认成交未知'),
     h('small',{},'冻结记录 '+row.freezeHash.slice(0,12)));

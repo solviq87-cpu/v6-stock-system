@@ -31,7 +31,8 @@ function expectationGapReplay(pick,day,sessions,history,now,opening){
    e.data.symbol===pick.code&&e.data.provider===pick.source&&e.data.priceBasis==='unadjusted');
   const observations=[];
   for(const e of candidates){
-   const i=e.data.bars.findIndex(bar=>bar.date===date),current=e.data.bars[i],previous=e.data.bars[i-1];
+   if(!Array.isArray(e.data.bars))continue;
+   const i=e.data.bars.findIndex(bar=>bar?.date===date),current=e.data.bars[i],previous=e.data.bars[i-1];
    if(!current||!previous)continue;
    const identity={symbol:pick.code,source:pick.source,provider:pick.source,priceBasis:'unadjusted',currency:'CNY'};
    if([previous,current].some(b=>declaredObservationProblem(b,identity,e.data.asOf)||!finite(b.knownAt)||b.knownAt>cutoff||

@@ -241,7 +241,7 @@ export function latestSourcedNews(state,{now=Date.now()}={}){
   const at=published(row.publishedAt), received=published(row.receivedAt);
   let url;try{url=new URL(row.url);}catch{continue;}
   if(url.username||url.password)continue;
-  if(unavailable.has(identity(row))||unavailable.has(row.url)||!row.source||!row.title||
+  if(unavailable.has(identity(row))||unavailable.has(row.url)||typeof row.source!=='string'||!row.source.trim()||['未知','来源未知','来源待核验'].includes(row.source.trim())||!row.title||
      !Number.isSafeInteger(at)||at<=0||at>now||row.receivedAt!=null&&(!Number.isSafeInteger(received)||received<at||received>now))continue;
   return {source:row.source,title:row.title,url:row.url,publishedAt:at,receivedAt:Number.isFinite(received)?received:null};
  }

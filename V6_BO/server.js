@@ -5484,6 +5484,9 @@ async function rebuildPool({follow = false} = {}) {
   //    导致面板恒显「未产出」(t=0) 掩盖真实产出。rebuildPool 跑完即标记 fresh(有票)/empty(宁缺毋滥空池)，
   //    与 ztPool/sectors 等数组池口径一致（数组池 .time 不挂，line 显示「更新于 」同源行为，非本改引入）。
   staleMark('candidatePool', picked.length ? 'fresh' : 'empty');
+  // Observe the freshly published pool even between regular research ticks; the original trading path does not wait.
+  if(process.env.V6_ISOLATED_BOOT_SMOKE!=='1')setImmediate(()=>dailyPickRuntime().tick().catch(()=>
+    console.error('[daily-pick] 新候选发布后的冻结待复核')));
   // ⛔ 精选池基准日（2026-10-06）：池里的评分 / 获利筹码 / 90日板数 / 八字四维度全靠 K 线算，
   //    而 K 线由另一路独立的定时器 klineBackfill 补，本函数拉新失败时还会退回【最多 8 天前】的
   //    磁盘缓存（上面 stale 兜底那一段）—— 评分是旧数据算出来的，用户却完全看不出来。
@@ -15715,7 +15718,7 @@ function decisionCenterInput(includePrivate=false) {
       source,sourceAt,asOf:now,throughDay:bars.at(-1).date,adjustment:'qfq'};
   }
   const decisionFinancials=includePrivate?decisionFinancialReader().read(state.pool.slice(0,10).map(row=>row.code),{now}):null;
-  return {...state,collectRankingStudy:includePrivate,candidateScanReceipt:S.candidateScanReceipt,decisionQuotes,decisionLevels,decisionQualityHistory,decisionFinancials,
+  return {...state,decisionRuleFingerprint:SIGNAL_RULE_SOURCE_HASH,collectRankingStudy:includePrivate,candidateScanReceipt:S.candidateScanReceipt,decisionQuotes,decisionLevels,decisionQualityHistory,decisionFinancials,
     decisionApprovedRanking:includePrivate?approvedFactorCache().read({day:aShareCalendarDate(now)}):null,
     crossChecksByCode:Object.fromEntries(decisionCrossChecks),
     decisionAccountEvidence:includePrivate&&state.paper?.pool&&Number.isSafeInteger(state.now)?
@@ -26023,9 +26026,10 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   if (p === '/api/decision-center/pick-review' && req.method==='GET'){
     res.setHeader('Cache-Control','private, no-store');
     if(!requireEditor(res,req.__tok,req))return;
-    const day=u.searchParams.get('day');
+    const day=u.searchParams.get('day'),revision=u.searchParams.get('revision'),code=u.searchParams.get('code');
+    if(revision&&(!day||!/^\d{6}$/.test(code||'')||!/^[a-f0-9]{64}$/.test(revision)))return json(res,{ok:false,error:'冻结版本身份无效'},req);
     if(day&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>aShareCalendarDate()))return json(res,{ok:false,error:'复盘日期无效'},req);
-    return require('./src/server/research-workspace-job').runWorkspaceJob({...dailyPickOptions(),action:'daily-pick-read',day}).then(reply=>{
+    return require('./src/server/research-workspace-job').runWorkspaceJob({...dailyPickOptions(),action:'daily-pick-read',day,revision,code}).then(reply=>{
       if(requireEditor(res,req.__tok,req))return json(res,reply,req);
     });
   }

@@ -29,7 +29,7 @@ home = {
 }
 with dest.open('w', encoding='utf-8-sig', newline='') as f:
     out = csv.writer(f)
-    out.writerow(['提交','身份','视口','实际入口','序号','卡片或操作','DOM类别','实际渲染位置','可见','含折叠','字段关联证据','接口','字段','来源及时点','页面已有接口映射','本次路由观测请求','隔离场景显示','正式验收'])
+    out.writerow(['提交','身份','视口','实际入口','序号','卡片或操作','DOM类别','实际渲染位置','可见','含折叠','字段关联证据','接口','字段','来源及时点','页面已有接口映射','本次路由观测请求','隔离场景显示','正式验收','渲染调用位置','同渲染行实读字段（含子组件）'])
     for view in run['reports']:
         for route in view['rows']:
             path = route['route']
@@ -40,5 +40,5 @@ with dest.open('w', encoding='utf-8-sig', newline='') as f:
                 label = c['label']
                 mapping = next((v for key,v in home.items() if path=='pulse/overview' and label.startswith(key)), None)
                 out.writerow([run['sha'],view['role'],view['width'],('/m' if view['width']==390 else '/')+'#/'+path,c['index'],label,
-                    c.get('action'),c.get('component',''),c.get('visible'),c.get('hasDisclosure'), '已核对渲染字段' if mapping else '路由级，字段仍待核对',
-                    *(mapping or ('待核对','待核对','待核对')), registered,observed,c.get('excerpt',''), '未验'])
+                    c.get('action'),c.get('component',''),c.get('visible'),c.get('hasDisclosure'), '已核对渲染字段' if mapping else '操作或跳转' if c.get('action')=='操作或跳转' else '同一渲染代码行实读，字段归属须结合子组件' if c.get('observedFields') else '路由级，字段仍待核对',
+                    *(mapping or ('待核对','待核对','待核对')), registered,observed,c.get('excerpt',''), '未验', ' → '.join(c.get('renderFrames',[])), ', '.join(c.get('observedFields',[]))])

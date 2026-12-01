@@ -25,7 +25,7 @@ function appendChanged(root,day,type,key,value,authorize,now){
   beforeCommitLocked:({events:locked})=>locked.filter(e=>e.data.type===type).at(-1)?.hash===last?.hash
  });
 }
-function freezeBoard(root,board,{now=Date.now(),authorize}={}){
+function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
  if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
  const at=board?.calculatedAt,day=board?.day;
  if(board?.authority!=='fayo-decision-center'||board.schemaVersion!==1||!clock(at)||at>now||now-at>15000||
@@ -46,9 +46,11 @@ function freezeBoard(root,board,{now=Date.now(),authorize}={}){
  const complete=board.scan.outcome==='screened-empty';
  const status=selected.length?'selected':complete?'screened-empty':board.scan.outcome==='risk-blocked'?'risk-blocked':'unavailable';
  for(const row of [...selected,...controls])row.benchmarkAnchor=benchmark.forPick(board.reviewIndices||[],row.code,row.quoteAt);
- const value={at,status,study:board.reviewStudy||null,rule:board.ruleVersion,scan:board.scan,blockedCounts:board.blockedCounts||{},reasons:board.reasons,weather:board.weather.status,selected,controls};
+ const protocol=board.reviewStudy?require('./pick-review-protocol').registration(day,at,board.ruleFingerprint,calendarFile):null;
+ const value={at,status,protocol,study:board.reviewStudy||null,rule:board.ruleVersion,ruleFingerprint:board.ruleFingerprint||null,
+  market:{day:board.day,metrics:board.weather.metrics||{},basis:board.weather.basis||[],missing:board.weather.missing||[]},scan:board.scan,blockedCounts:board.blockedCounts||{},reasons:board.reasons,weather:board.weather.status,selected,controls};
  // Preserve the first quote and append changed plans, membership, evidence or controls. Read time alone cannot create a revision.
- const key=store.digest({status,study:value.study,rule:value.rule,weather:value.weather,scanStatus:board.scan.status,
+ const key=store.digest({status,protocol:protocol?.fingerprint||null,study:value.study,rule:value.rule,ruleFingerprint:value.ruleFingerprint,weather:value.weather,scanStatus:board.scan.status,
   selected:selected.map(s=>[s.decisionId,s.reason,s.strategies,s.opposition,s.evidence]),controls:controls.map(r=>[r.code,r.role,r.reason])});
  return appendChanged(root,day,'daily-pick-freeze',key,value,authorize,now);
 }
@@ -61,7 +63,8 @@ function stockWindow(pick,sessions,days,events,now){
   e.data.provider===pick.source&&hash(e.data.observationHash)&&e.recordedAt<=now&&e.data.asOf<=e.recordedAt&&e.data.asOf>=close(target));
  const matches=[];
  for(const e of dated){
-  const b=e.data.bars.find(b=>b.date===target);if(!b)continue;
+  if(!Array.isArray(e.data.bars))return {...base,status:'invalid-bar'};
+  const b=e.data.bars.find(b=>b?.date===target);if(!b)continue;
   const identity={symbol:pick.code,provider:pick.source,source:pick.source,priceBasis:'unadjusted',currency:'CNY'};
   if(declaredObservationProblem(b,identity,e.data.asOf)||!clock(b.knownAt)||b.knownAt<close(target)||
      !['open','high','low','close'].every(k=>positive(b[k]))||b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close))return {...base,status:'invalid-bar'};
@@ -93,6 +96,21 @@ function dateList(root){
  if(!fs.existsSync(dir))return [];
  return fs.readdirSync(dir,{withFileTypes:true}).filter(f=>f.isDirectory()&&validDay(f.name)).map(f=>f.name).sort();
 }
+function dueReviewDay(days,tradeDates,{after='',through,prioritySlot=3}){
+ const available=days.filter(d=>d<=through),dates=tradeDates.filter(d=>d<=through);
+ const last=dates.at(-1),i=dates.indexOf(last);
+ const focused=prioritySlot<3&&i>=0?dates[i-horizons[prioritySlot]]:null;
+ if(focused&&available.includes(focused))return {day:focused,backlog:false};
+ return {day:available.find(d=>d>after)||available[0]||null,backlog:true};
+}
+function frozenRevision({root,day,code,revision,now=Date.now()}){
+ if(!hash(revision)||!/^\d{6}$/.test(code)||!validDay(day))throw Error('冻结版本身份无效');
+ const event=store.readEvents(dayDir(root,day),{asOf:now}).find(e=>e.hash===revision&&e.data.type==='daily-pick-freeze');
+ const row=event&&[...event.data.selected,...event.data.controls].find(r=>r.code===code);
+ if(!row)return {status:'unavailable',day,code};
+ return {status:'observed',day,code,revision,at:event.data.at,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,
+  role:row.role,reason:row.reason,quoteAt:row.quoteAt,source:row.source,price:row.price,plan:row.plan||null,opposition:row.opposition||[]};
+}
 function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeries,manualRoot,executionRoot,auctionRoot,save=false,authorize}){
  const calendar=readResearchCalendar({asOf:now,calendarFile});
  const previous=calendar.tradeDates.filter(d=>d<aShareCalendarDate(now)).at(-1);
@@ -105,7 +123,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   for(const row of [...event.data.selected,...event.data.controls]){
    const id=row.role+'/'+row.code,prior=first.get(id);
    if(prior){if(prior.versions.at(-1)!==event.hash)prior.versions.push(event.hash);continue;}
-   first.set(id,{...row,study:event.data.study,at:event.data.at,freezeHash:event.hash,rule:event.data.rule,versions:[event.hash]});
+   first.set(id,{...row,study:event.data.study,at:event.data.at,freezeHash:event.hash,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,market:event.data.market||null,versions:[event.hash]});
   }
  }
  const latest=events.filter(e=>e.data.type==='daily-pick-outcomes').at(-1);
@@ -114,7 +132,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  const calendars=new Map(),openingByDay=new Map();
  const fills=save&&first.size?readExecutionSources({manualRoot,executionRoot,day,now}):{};
  const rows=[...first.values()].map(row=>{
-  const exchange=symbolExchange(row.code);
+  let exchange;try{exchange=symbolExchange(row.code);}catch{exchange='unknown';}
   if(!calendars.has(exchange))calendars.set(exchange,readResearchCalendar({asOf:now,symbol:row.code,calendarFile}));
   const c=calendars.get(exchange),i=c.tradeDates.indexOf(day),sessions=i>=0?c.tradeDates.slice(i+1):[];
   const old=receipts.get([row.freezeHash,row.code,row.role].join('/'));
@@ -150,9 +168,9 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   const facts=rows.map(r=>[r.freezeHash,r.code,r.role,r.windows]);
   const scenarios=rows.filter(r=>r.scenario).map(r=>({code:r.code,freezeHash:r.freezeHash,value:r.scenario}));
   const fills=rows.filter(r=>r.decisionId).map(r=>({id:r.decisionId,evidence:r.execution}));
-  const key=store.digest([last.hash,facts,scenarios,fills,diagnostics.recent,prior||null]);
-  result.reviewHash=appendChanged(root,day,'daily-pick-outcomes',key,{at:now,lastFreezeHash:last.hash,counts,facts,scenarios,fills,health:diagnostics.recent,priorHealth:prior||null},authorize,now).hash;
+  const key=store.digest([last.hash,facts,scenarios,fills,diagnostics.pairedDay,diagnostics.recent,prior||null]);
+  result.reviewHash=appendChanged(root,day,'daily-pick-outcomes',key,{at:now,pairedDay:diagnostics.pairedDay,lastFreezeHash:last.hash,counts,facts,scenarios,fills,health:diagnostics.recent,priorHealth:prior||null},authorize,now).hash;
  }else result.reviewHash=latest?.data.lastFreezeHash===last.hash?latest.hash:null;
  return result;
 }
-module.exports={freezeBoard,dailyReview,dateList};
+module.exports={freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision};

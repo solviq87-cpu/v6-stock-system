@@ -11,22 +11,57 @@ for(const m of src.matchAll(/\['[^']+','(lab|pulse|settings|inbox|opportunities|
  const {productRows}=await import(path.join(repo,'V6_BO/public/nova/product-workspaces.mjs'));
  for(const row of productRows)routes.add(row[2]+'/'+row[3]);
  const server=await createFixture({count:0}),origin='http://127.0.0.1:'+server.port;
- // Record the real component call site in this disposable fixture, including cards with no upstream records.
- const ui=path.join(server.tmp,'public/nova/ui.js'),source=fs.readFileSync(ui,'utf8');
- const hook='const node = document.createElement(tag);';
- if(source.split(hook).length!==2)throw Error('无法定位原生组件构造入口');
- fs.writeFileSync(ui,source.replace(hook,hook+String.raw`
-  if(['section','article','details','button','h1','h2','h3','h4','a'].includes(tag)||String(attrs?.class||'').includes('card')){
-   const origin=new Error().stack.split('\n').filter(line=>line.includes('/nova/')&&!line.includes('/nova/ui.js:'))[0];
-   const loc=origin?.match(/(?:https?:\/\/[^/]+)(\/nova\/[^?)\s:]+)(?:\?[^:)\s]*)?:(\d+):(\d+)/);
-   if(loc)node.dataset.qaComponent=loc[1]+':'+loc[2];
-  }`));
  let browser;const reports=[];
  try{
   browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   const sweep=async(width,role)=>{
    const context=await browser.newContext({viewport:{width,height:width===390?844:1000},serviceWorkers:'block'}),p=await context.newPage();
    const rows=[],faults=[],external=[],responses=[];let route='login';
+   await context.addInitScript(()=>{
+    const origins=new WeakMap(),reads=new Map(),prepared=new WeakSet();
+    function frames(){
+     return [...new Error().stack.matchAll(/(?:https?:\/\/[^/]+)(\/nova\/[^?)\s:]+)(?:\?[^:)\s]*)?:(\d+):(\d+)/g)]
+      .map(m=>m[1]+':'+m[2]).filter(x=>!x.startsWith('/nova/ui.js:')&&!x.startsWith('/nova/client.js:')).slice(0,5);
+    }
+    const create=document.createElement;
+    document.createElement=function(tag,...args){
+     const node=create.call(this,tag,...args);
+     if(/^(section|article|div|li|details|button|a|h[1-4]|p|small|span|dd|strong|summary)$/i.test(tag))origins.set(node,frames());
+     return node;
+    };
+    const parse=Response.prototype.json;
+    Response.prototype.json=async function(){
+     const result=await parse.call(this),url=new URL(this.url);
+     if(url.origin!==location.origin||!url.pathname.startsWith('/api/'))return result;
+     function track(object,prefix){
+      if(!object||typeof object!=='object'||prepared.has(object))return object;
+      prepared.add(object);
+      for(const key of Object.keys(object)){
+       let value=object[key];
+       const field=Array.isArray(object)?prefix+'[]':prefix?prefix+'.'+key:key;
+       Object.defineProperty(object,key,{enumerable:true,configurable:true,set(next){value=next;},get(){
+        const loc=frames()[0];
+        if(loc){
+         const anchor=location.hash+' '+loc;
+         if(!reads.has(anchor))reads.set(anchor,new Set());
+         reads.get(anchor).add(url.pathname+' '+field);
+        }
+        return track(value,field);
+       }});
+      }
+      return object;
+     }
+     return track(result,'');
+    };
+    window.fayoCardTrace=element=>{
+     const direct=origins.get(element)||[],anchors=new Set(direct);
+     for(const child of element.querySelectorAll('h2,h3,h4,p,small,dd,strong,span,summary'))
+      for(const frame of origins.get(child)||[])anchors.add(frame);
+     const used=new Set();
+     for(const anchor of anchors)for(const field of reads.get(location.hash+' '+anchor)||[])used.add(field);
+     return {component:direct.find(f=>!f.startsWith('/nova/app.js:'))||direct[0]||null,renderFrames:direct,observedFields:[...used].sort()};
+    };
+   });
    p.on('response',res=>{const u=new URL(res.url());if(u.origin===origin&&u.pathname.startsWith('/api/'))responses.push({path:u.pathname,status:res.status()});});
    await context.addInitScript(({token,role})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role',role);},{token:role==='edit'?server.token:server.viewerToken,role});
    p.on('pageerror',e=>faults.push({route,error:e.message.slice(0,240)}));await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin===origin)return r.continue();external.push(u.hostname);return r.abort();});
@@ -50,7 +85,7 @@ for(const m of src.matchAll(/\['[^']+','(lab|pulse|settings|inbox|opportunities|
      const cards=[...elements].map((el,index)=>{
       const label=el.querySelector(':scope > summary,.fy-brief-tile-label,h1,h2,h3,h4,button')?.textContent?.trim()||
         (el.matches('button,a')?el.textContent.trim():'');
-      return {index,component:el.dataset.qaComponent||el.querySelector('[data-qa-component]')?.dataset.qaComponent||null,kind:el.tagName.toLowerCase(),class:el.className,label:(el.getAttribute('aria-label')||label||'未标名').slice(0,100),
+      return {index,...window.fayoCardTrace(el),kind:el.tagName.toLowerCase(),class:el.className,label:(el.getAttribute('aria-label')||label||'未标名').slice(0,100),
        action:el.matches('button,a')?'操作或跳转':el.querySelector('button,a')?'包含操作':'展示',
        hasDisclosure:el.matches('details')||!!el.querySelector('details'),visible:!!el.getClientRects().length,
        excerpt:(el.innerText||el.textContent||'').trim().replace(/\s+/g,' ').slice(0,180)};
