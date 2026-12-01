@@ -80,8 +80,9 @@ function renderReport(result,ctx){
   }
   if(r.observations?.length)el.append(metrics(r.observations.map(o=>[o.name,o.value+' '+o.unit])));
   if(Array.isArray(r.systems))for(const sys of r.systems){
-    const reasons=[...(sys.support||[]),...(sys.opposition||[])].slice(0,3).map(v=>v.label||v.reason).filter(Boolean);
-    el.append(box(sys.label,sys.known+' / '+sys.total+' 项有证据',n('p',reasons.join(' · ')||'已有 '+sys.known+' 项可核对；独立结论随归档补齐。'),detail('查看逐项依据',evidenceTree(sys))));
+    const support=arr(sys.support).map(v=>v?.label||v?.reason).filter(Boolean),opposition=arr(sys.opposition).map(v=>v?.label||v?.reason).filter(Boolean);
+    const known=Number.isSafeInteger(sys.known)&&sys.known>=0?sys.known:'未知',total=Number.isSafeInteger(sys.total)&&sys.total>=0?sys.total:'未知';
+    el.append(box(sys.label,known+' / '+total+' 项有证据',n('p','支持：'+(support.slice(0,3).join('；')||'未返回具体支持依据')),n('p','反对及风险：'+(opposition.slice(0,3).join('；')||'未返回具体反对依据，不代表无风险')),detail('查看全部支持、反对及逐项依据',evidenceTree(sys))));
   }
   if(r.stock&&typeof r.stock==='object'){
     const stock=r.stock,bars=arr(stock.bars),last=bars.at(-1);
@@ -275,7 +276,7 @@ function backtest(ctx){
 }
 function learningStatus(ctx){
   const root=n('div',undefined,'fy-stack'),limit=input('number','30',{min:'1',max:'60',step:'1'}),progress=workbench(ctx,'学习进度与复访','只把具备独立目标日证据的研究计入完成；历史匹配频率与实际收益分开。',[field('本次最多处理',limit)]);
-  const render=data=>{const s=data.status||data.result||data,c=s.counts||{};return append(n('div',undefined,'fy-stack'),metrics([['总记录',c.total??'未知'],['待到期',c.pending??'未知'],['已验证',c.matured??'未知'],['无效证据',c.invalid??'未知']]),evidenceTree(s));};
+  const render=data=>{const s=data.result??(typeof data.status==='object'&&data.status!==null?data.status:data),c=s?.counts||{};return append(n('div',undefined,'fy-stack'),metrics([['总记录',c.total??'未知'],['待到期',c.pending??'未知'],['已成熟记录',c.matured??'未知'],['无效证据',c.invalid??'未知']]),n('p','成熟记录数不等于独立成熟样本数，也不证明预测能力提高。独立性和样本外效果以原验证报告为准。','fy-note'),detail('完整学习记录、验证依据与限制',evidenceTree(s)));};
   progress.action('读取学习进度',()=>request(ctx,'/api/learn-status'),{render,auto:true});
   progress.action('处理已到期证据',()=>{const value=Number(limit.value);if(!Number.isInteger(value)||value<1||value>60)throw Error('每次处理数量需要在1到60之间。');return request(ctx,'/api/learn-status',{force:true,limit:value});},{render});root.append(progress.body);
   const runtime=workbench(ctx,'本地研究运行条件','当前预检、模型摘要与上次运行记录分别呈现，不把历史成功当作后台仍在运行。');
@@ -432,8 +433,8 @@ function models(ctx){
     for(const [key,label]of [['','公开目录'],['implemented','已采用'],['candidate','待实测'],['reference-only','参考']]){const count=key?catalogue.entries.filter(e=>e.adoption===key).length:catalogue.entries.length;summary.append(btn(label+' / '+count,()=>{search.value='';category.value='';adoption.value=key;render();}));}
     const query=search.value.trim().toLowerCase(),rows=catalogue.entries.filter(e=>(!category.value||e.category===category.value)&&(!adoption.value||e.adoption===adoption.value)&&(!query||[e.name,e.kind,e.repository,e.license,e.weightsLicense,...arr(e.borrow),e.limit,...arr(e.runMode)].join(' ').toLowerCase().includes(query)));
     for(const entry of rows){const choose=input('checkbox');choose.checked=selected.has(entry.id);choose.addEventListener('change',()=>{if(choose.checked&&selected.size>=3){choose.checked=false;status.textContent='一次最多对照三项，请先移除已有选择。';return;}if(choose.checked)selected.add(entry.id);else selected.delete(entry.id);renderCompare();status.textContent='已选 '+selected.size+' / 3；筛选不会清空对照。';});
-      const card=box(entry.name,entry.kind,n('span',names[entry.category]||entry.category,'fy-pill'),field('加入对照',choose));
-      const borrow=n('ul');for(const item of arr(entry.borrow))borrow.append(n('li',item));card.append(borrow);
+      const card=box(entry.name,entry.kind,n('span',names[entry.category]||entry.category,'fy-pill'),n('p',({implemented:'已采用设计，不代表实测有效',candidate:'待实测', 'reference-only':'仅供参考'})[entry.adoption]||'采用状态未知','fy-note'),n('p','系统实测准确率：'+val(entry.v6MeasuredAccuracy??'未测')+'；实测时延：'+val(entry.v6MeasuredLatencyMs??'未测'),'fy-muted'),field('加入对照',choose));
+      const borrow=n('ul');for(const item of arr(entry.borrow))borrow.append(n('li',item));card.append(detail('借鉴的方法',borrow));
       const details=detail('来源、许可与运行条件',facts([['源码许可',entry.license],['权重许可',entry.weightsLicense],['运行方式',arr(entry.runMode).join('；')],['运行条件',entry.runtimeNotes],['限制',entry.limit],['实际状态',entry.status],['固定版本',entry.commit||'未固定Git版本']]));
       if(entry.repository)details.append(linked(entry.repository,'https://github.com/'+entry.repository));for(const source of arr(entry.reads))details.append(linked(source.path||'原始文档',source.url));for(const impl of arr(entry.implementation))details.append(n('p','已落实位置：'+val(impl.label)+' · '+val(impl.path),'fy-muted'));card.append(details);cards.append(card);
     }

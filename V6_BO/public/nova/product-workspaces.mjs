@@ -27,6 +27,7 @@ export function visibleProductRows(role) {
  return productRows.filter(([, , , , , access])=>!access || access===role);
 }
 export function activeProduct(view, sub) {
+ sub=typeof sub==='string'?sub:'';
  const exact=productRows.find(([, ,v,s])=>view===v && sub===s);
  if(exact)return exact;
  let group;
@@ -34,7 +35,7 @@ export function activeProduct(view, sub) {
  else if(view==='settings')group='ops';
  else if(view==='assets')group=({ledger:'paper',authority:'risk','daily-review':'evolution',closure:'evolution'})[sub]||'portfolio';
  else if(view==='inbox')group='notice';
- else if(view==='lab')group=sub.includes('backtest')?'backtest':['sources','shortline-import'].includes(sub)?'data':sub==='evolution'||sub.includes('review')||sub==='learning'?'evolution':'research';
+ else if(view==='lab')group=sub.includes('backtest')?'backtest':['sources','shortline-import'].includes(sub)?'data':sub==='evolution'||sub.includes('review')||sub==='learning'?'evolution':sub==='strategies'?'strategy':'research';
  else group=sub==='chart'?'stock':sub==='plans'?'picks':sub.includes('review')?'evolution':'market';
  return productRows.find(([key])=>key===group);
 }
