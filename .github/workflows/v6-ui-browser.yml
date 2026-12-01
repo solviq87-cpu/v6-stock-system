@@ -125,6 +125,7 @@ jobs:
           node scripts/fayo-evolution-browser-check.js
           node scripts/fayo-operations-browser-check.js
           node scripts/fayo-settings-browser-check.js
+          node scripts/fayo-session-paths-browser-check.js
           node scripts/fayo-assistant-browser-check.js
           node scripts/fayo-product-browser-check.js
           node scripts/fayo-source-review-browser-check.js
