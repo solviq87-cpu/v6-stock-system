@@ -134,9 +134,9 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
    selected.replaceChildren(h('h3',{},date+' · '+found.length+' 条原档案标记'),
     h('p',{class:'fy-muted'},found.length?'显示第 '+(page*100+1)+'—'+Math.min(found.length,(page+1)*100)+' 条；全部为原档案标记。':'该日无原档案标记，不代表无风险。'),
     ...found.slice(page*100,(page+1)*100).map(m=>showEvent(m,date)),
-    pages>1?h('div',{class:'fy-toolbar'},h('button',{type:'button',class:'fy-button quiet',disabled:page===0,onClick:()=>{if(page>0){page--;renderPage();}}},'上一页证据'),
+    ...(pages>1?[h('div',{class:'fy-toolbar'},h('button',{type:'button',class:'fy-button quiet',disabled:page===0,onClick:()=>{if(page>0){page--;renderPage();}}},'上一页证据'),
       h('span',{'aria-live':'polite'},(page+1)+' / '+pages),
-      h('button',{type:'button',class:'fy-button quiet',disabled:page===pages-1,onClick:()=>{if(page<pages-1){page++;renderPage();}}},'下一页证据')):null);
+      h('button',{type:'button',class:'fy-button quiet',disabled:page===pages-1,onClick:()=>{if(page<pages-1){page++;renderPage();}}},'下一页证据'))]:[]));
   }
   renderPage();
   remember();
