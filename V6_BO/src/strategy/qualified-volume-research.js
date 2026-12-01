@@ -28,7 +28,8 @@ function evaluateQualifiedVolumeResearch({stock,history,calendar,asOf,estimateHo
    anchor:stock.volumeAnchor,intraday:stock.intradayVolume,referenceSessions:stock.referenceVolumeSessions,
    ...(stock.previousRepairSignal?{previousSignal:stock.previousRepairSignal}:{})});
   const evidenceReady=result.volumeProcess?.status==='descriptive-unverified'||['approximation-only','observed-volume-only'].includes(result.volumeProfile?.status);
-  return {status:evidenceReady?'original-engine-research':'insufficient-evidence',source,asOf:t,signalId:result.signalId,strategyVersion:result.strategyVersion,
+  return {status:evidenceReady?'original-engine-research':'insufficient-evidence',symbol:code,source,asOf:t,signalId:result.signalId,strategyVersion:result.strategyVersion,
+   riskIds:evidenceReady&&Array.isArray(result.volumeProcess?.processes)?result.volumeProcess.processes.filter(x=>x.side==='risk'&&x.status==='matched').map(x=>x.id):[],
    evidenceFingerprint:result.evidenceFingerprint,state:result.state,lifecycle:result.lifecycle,
    signalDate:result.signalDate,availableAt:result.availableAt,validUntil:result.validUntil,
    volumeProcess:result.volumeProcess,volumeProfile:result.volumeProfile,independentEvidenceFamilies:result.independentEvidenceFamilies,

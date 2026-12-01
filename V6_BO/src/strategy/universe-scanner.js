@@ -43,7 +43,7 @@ function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requir
   const linkageResearch=evaluateLinkage({symbol,patterns,issuerEvidence,quality,bars:stock.bars,
     linkage:market?.linkage,asOf:now});
   const sectorRotationResearch=opportunityEnabled?sectorTools.bindSectorRotationResearch(sectorContext,{symbol,sector:market?.linkage?.sectors?.[symbol],asOf:now}):null;
-  const earlyResearch=opportunityEnabled?earlyTools.evaluateEarlyOpportunity({stock,quality,patterns,issuerEvidence,linkageResearch,sectorResearch:sectorRotationResearch,blockedBySafety,asOf:now}):null;
+  const earlyResearch=opportunityEnabled?earlyTools.evaluateEarlyOpportunity({stock,quality,patterns,issuerEvidence,linkageResearch,sectorResearch:sectorRotationResearch,volumeResearch:opportunityResearch?.volumeResearchBySymbol?.[symbol],blockedBySafety,asOf:now}):null;
   items.push({...(opportunityEnabled?{earlyResearch,sectorRotationResearch}:{}),patterns,patternDate:Array.isArray(stock.bars)?stock.bars.at(-1)?.date:null,blockedBySafety,issuerEvidence,issuerLinkage,linkageResearch,symbol,name:stock.name||'',quality,tradable,score:evaluated?evaluated.finalScore:null,
    strategy:evaluated?{version:evaluated.strategyVersion,configHash:evaluated.strategyConfigHash,
     pass:evaluated.pass,regime:evaluated.regime,legacyScore:evaluated.legacyScore,topDrivers:evaluated.topDrivers,

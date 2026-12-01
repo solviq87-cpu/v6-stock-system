@@ -16,7 +16,7 @@ const returnPct=(a,b)=>(b/a-1)*100;
 const sourceBasis=x=>typeof x==='string'&&['unadjusted','raw','none','不复权'].includes(x.toLowerCase());
 const visibleTime=(b,t)=>closedResearchBarClock(b,t);
 const badSource=x=>typeof x==='string'&&/(?:simulat|synthetic|fixture|mock|demo|(?:^|[-_:])test(?:$|[-_:]))/i.test(x);
-function evaluateEarlyOpportunity({stock={},quality={},blockedBySafety=false,patterns,issuerEvidence,linkageResearch,sectorResearch,asOf}={}){
+function evaluateEarlyOpportunity({stock={},quality={},blockedBySafety=false,patterns,issuerEvidence,linkageResearch,sectorResearch,volumeResearch,asOf}={}){
  const t=researchInstant(asOf),symbol=stock.symbol??stock.code;
  const empty=reason=>({symbol:typeof symbol==='string'?symbol:null,status:'unknown',stage:'unknown',reason,signals:[],riskSignals:[],metrics:null,...flags()});
  if(t===null||typeof symbol!=='string'||!/^\d{6}$/.test(symbol)||stock.code!=null&&stock.symbol!=null&&stock.code!==stock.symbol)return empty('invalid-clock-or-security');
@@ -71,18 +71,38 @@ function evaluateEarlyOpportunity({stock={},quality={},blockedBySafety=false,pat
   positive('second_leg_watch','首波后的二波观察','先有≥15%阶段涨幅，再有3~15%缩量回调；当日尝试转强');
  if(pullbackReady&&last.close>high(pullback.slice(-5))&&relativeVolume>=1.2&&nonChase&&last.close<=peak*1.03)
   positive('repair_confirmation','回调后条件确认','收盘收复前5日高点，量能恢复；不代表洗盘结束或买入许可');
- const context={market:linkageResearch?.marketStatus==='observed-unverified'?linkageResearch.marketBreadth:null,
+ // Original headline clues are only usable when the original local receipt
+ // was known before this decision; a publication-only title is not a trigger.
+ const visibleEvents=issuerEvidence?.status==='headline-research-only'&&issuerEvidence.symbol===symbol&&issuerEvidence.asOf===t?
+  (Array.isArray(issuerEvidence.strengthClues)?issuerEvidence.strengthClues:[]).filter(e=>{
+   const pub=researchInstant(e.publishedAt),known=researchInstant(e.knownAt);
+   return e.code===symbol&&e.category==='strength-clue'&&e.timeBasis==='declared-publication-and-local-availability'&&
+    typeof e.id==='string'&&typeof e.source==='string'&&e.source.trim()&&typeof e.url==='string'&&/^https:\/\/static\.cninfo\.com\.cn\/finalpage\//i.test(e.url)&&
+    pub!==null&&known!==null&&pub<=known&&known<=t&&t-pub<=3*86400000;
+  }).slice(0,5):[];
+ if(visibleEvents.length&&orderly&&nonChase&&relativeVolume>=1&&(distPct>=-1&&distPct<=4||pullbackReady))
+  positive('event_watch','公告线索与价格结构共振','原公告标题及已知时点可追溯，价格同步转强；未核对正文和事件因果');
+ const volumeRisks=volumeResearch?.status==='original-engine-research'&&volumeResearch.symbol===symbol&&
+  volumeResearch.asOf===t&&volumeResearch.signalDate===day&&typeof volumeResearch.evidenceFingerprint==='string'&&/^[a-f0-9]{64}$/.test(volumeResearch.evidenceFingerprint)?
+  (Array.isArray(volumeResearch.riskIds)?volumeResearch.riskIds:[]).filter(x=>['price_volume_divergence','high_volume_stall','false_breakout','expanded_support_break'].includes(x)):[];
+ for(const id of new Set(volumeRisks))risk('original_volume_'+id,'原量价研究风险','复用原量价引擎的同一证据家族：'+id);
+ const context={eventClues:visibleEvents.map(e=>({id:e.id,url:e.url,source:e.source,publishedAt:e.publishedAt,knownAt:e.knownAt})),
+  volumeRiskIds:[...new Set(volumeRisks)],market:linkageResearch?.marketStatus==='observed-unverified'?linkageResearch.marketBreadth:null,
   sector:linkageResearch?.sectorStatus==='observed-unverified'?linkageResearch.sectorStrength:null,
   sectorPhase:sectorResearch?.status==='descriptive-unverified'?sectorResearch.phase:null,
   issuerStrengthClues:issuerEvidence?.status&&Array.isArray(issuerEvidence.strengthClues)?issuerEvidence.strengthClues.length:null,
   fundingFlow:null,chipDistribution:null,actualIntent:null};
  const riskReview=independentRisk||riskSignals.length>0;
+ const stage=riskReview?'risk-review':signals.some(x=>x.id==='early_repair_confirmation')?'confirmation-candidate':signals.length?'observe':'none';
  const evidenceFingerprint=digest({version:RULE_VERSION,symbol,asOf:t,source:quality.source,basis,
   bars:bars.map(b=>[b.date,b.open,b.high,b.low,b.close,b.volume,b.closed??b.isClosed??b.complete??null,visibleTime(b,t)]),
   independentRisk,signals:signals.map(s=>s.id),riskSignals:riskSignals.map(s=>s.id),context});
  return {symbol,status:'observed-unverified',asOf:t,tradeDate:day,priceBasis:basis,source:quality.source,barKnownAt:visibleTime(last,t),
   ruleVersion:RULE_VERSION,evidenceFingerprint,
-  stage:riskReview?'risk-review':signals.some(x=>x.id==='early_repair_confirmation')?'confirmation-candidate':signals.length?'observe':'none',
+  stage,alert:['observe','confirmation-candidate','risk-review'].includes(stage)?{
+   eventKey:digest([RULE_VERSION,symbol,day,stage,signals.map(x=>x.id).sort(),riskSignals.map(x=>x.id).sort()]),
+   stage,sourceAt:visibleTime(last,t),asOf:t,ruleIds:signals.map(x=>x.id),riskIds:riskSignals.map(x=>x.id),
+   invalidation:['独立风险触发','结构失守','原始数据失效'],researchOnly:true,canTrade:false,canNotify:false}:null,
   signals,riskSignals,independentRisk,context,metrics:{...metrics,drawdownPct:round(drawdownPct)},...flags(),
   note:'仅为收盘研究假设，资金、持仓成本和主力意图未知；风险独立且不允许由看涨条件抵消'};
 }
@@ -110,7 +130,7 @@ function replayEarlyOpportunity({stock,tradeDates,horizon=5,targetPct=6,asOf:rep
   const b=stock.bars[i],asOf=Date.parse(b.date+'T15:30:00+08:00'),prefix=stock.bars.slice(0,i+1);
   const raw={symbol:stock.symbol??stock.code,priceBasis:stock.priceBasis,bars:prefix,isST:b.isST,suspended:b.suspended,tradable:b.tradable};
   const evidence=asOf<=cutoff&&contextVisible(stock,asOf)&&['isST','suspended','tradable'].every(k=>typeof b[k]==='boolean')?
-   evaluateEarlyOpportunity({stock:raw,quality:{usable:true,fresh:true,simulated:false,source:'imported',timestamp:visibleTime(b,asOf)},asOf}):{stage:'unknown',signals:[],riskSignals:[]};
+   evaluateEarlyOpportunity({stock:raw,quality:{usable:true,fresh:true,simulated:false,source:'imported',timestamp:visibleTime(b,asOf)},issuerEvidence:require('./issuer-event-linkage').linkIssuerEvents({symbol:raw.symbol,announcements:stock.announcements??[],now:asOf}),asOf}):{stage:'unknown',signals:[],riskSignals:[]};
   const selected=['observe','confirmation-candidate'].includes(evidence.stage),future=stock.bars.slice(i+1,i+1+horizon);
   const labelReady=future.length===horizon&&future.every(x=>visibleTime(x,Math.min(cutoff,Date.parse(x.date+'T23:59:59+08:00'))) !== null&&
    ['isST','suspended','tradable'].every(k=>typeof x[k]==='boolean')&&
@@ -153,6 +173,8 @@ function summarizeOpportunityReplay(samples,horizon){
  return {status:comparable?'descriptive-decay-review':'insufficient-independent-windows',ruleVersion:RULE_VERSION,
   sampleScope:'reconstructed-history-not-original-live-judgment',failureClasses:counts,rules,nonOverlappingWindowCount:paired.length,
   prior,recent,precisionChange:change,reviewRequired:comparable&&change<=-.15,
+  attributionScope:'descriptive-noncausal',rollbackReviewSuggested:comparable&&change<=-.15,
+  attribution:{missingData:counts['data-unavailable'],immature:counts['not-mature-or-label-unavailable'],independentRisk:counts['independent-risk-veto'],falseDiscovery:counts['false-discovery'],missedEligibleEvent:counts['unselected-event']},
   automaticLearning:false,weightsChanged:false,rollbackAuthorized:false,canTrain:false,canTrade:false,effectVerified:false};
 }
 module.exports={RULE_VERSION,evaluateEarlyOpportunity,opportunityLifecycleItems,replayEarlyOpportunity,summarizeOpportunityReplay};

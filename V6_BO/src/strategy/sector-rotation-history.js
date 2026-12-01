@@ -214,11 +214,16 @@ function prepareSectorRotationResearch(input,asOf){
   const phase=ds<=-12&&db<=-15?'fading':switchNow?.previous?.code===s.code?'switching-out':
    last.state==='leader-concentrated'||ds>=5&&db<=-10?'divergence':switchNow?.current?.code===s.code?'switching-in':stableFive?'persistent':
    ds>=10&&db>=10&&last.score>=60?(first.score<60?'emerging':'strengthening'):db>=15&&ds>=0&&last.upPct>=60?'diffusion':'mixed';
+  const leaderEvidence=result.leadingSectorReplay.find(x=>x.to===day&&x.category===s.category&&x.status==='descriptive-unverified');
+  const leaders=Array.isArray(current.leaders)&&current.leaders.length<=3&&current.leaders.every(x=>x&&typeof x.symbol==='string'&&/^\d{6}$/.test(x.symbol)&&Number.isFinite(x.changePct)&&x.changePct>0&&x.changePct<=100)&&new Set(current.leaders.map(x=>x.symbol)).size===current.leaders.length?
+   Object.freeze(current.leaders.map(x=>Object.freeze({symbol:x.symbol,changePct:x.changePct}))):null;
   phases.push(Object.freeze({category:s.category,code:s.code,name:s.name,memberSetHash:current.memberSetHash,phase,
+   mainlineCandidate:stableFive&&leaderEvidence?.current?.code===s.code,leaders,leaderRoleVerified:false,
    scoreChange:ds,breadthChangePctPoints:db,latestScore:s.latestScore,latestUpPct:s.latestUpPct,
    riskReview:['fading','switching-out','divergence'].includes(phase),threeSessions:three.calendarDates.slice(),fiveSessionPersistent:stableFive}));
  }
- const prepared=Object.freeze({status:'descriptive-unverified',asOf:t,tradeDate:day,observedAt:result.observedAt,source:result.marketProvider,
+ const relations=qualifiedSectorRelations(input.relations,{asOf:t,day,phases,source:result.marketProvider,classificationVersion:result.classificationVersion});
+ const prepared=Object.freeze({status:'descriptive-unverified',asOf:t,tradeDate:day,observedAt:result.observedAt,source:result.marketProvider,relations,
   membershipProvider:result.membershipProvider,classificationVersion:result.classificationVersion,phases:Object.freeze(phases),...phaseFlags()});
  phaseContexts.add(prepared);return prepared;
 }
@@ -231,6 +236,42 @@ function bindSectorRotationResearch(prepared,{symbol,sector,asOf}={}){
  if(!row)return phaseUnknown('unmatched-frozen-sector-identity');
  return {...row,status:'descriptive-unverified',tradeDate:prepared.tradeDate,observedAt:prepared.observedAt,quoteProvider:prepared.source,
   membershipProvider:prepared.membershipProvider,classificationVersion:prepared.classificationVersion,membershipDeclaredNotCertified:true,
+  stockRole:memberHash(sector.members)===row.memberSetHash&&sector.members.includes(symbol)&&row.leaders!==null?
+   (row.leaders.some(x=>x.symbol===symbol)?'observed-leading-return':'other-observed-member'):'unknown',
+  roleVerified:false,fundsAndRelations:prepared.relations.find(x=>x.category===row.category&&x.code===row.code)??null,
   holdingRiskReview:row.riskReview,...phaseFlags()};
+}
+
+// Match the exact original bridge hash (not just the member count).
+function memberHash(members){
+ if(!Array.isArray(members)||members.length<5||members.length>10000||members.some(x=>typeof x!=='string'||!/^\d{6}$/.test(x))||new Set(members).size!==members.length)return null;
+ return require('node:crypto').createHash('sha256').update(JSON.stringify([...members].sort())).digest('hex');
+}
+function qualifiedSectorRelations(input,{asOf,day,phases,source,classificationVersion}){
+ if(!input||!Array.isArray(input.history)||input.history.length>120||!Array.isArray(input.tradeDates)||input.tradeDates.at(-1)!==day)return Object.freeze([]);
+ const rows=[...input.history,...(input.current?[input.current]:[])];
+ if(rows.some(r=>{
+  const seen=researchInstant(r?.observedAt),known=researchInstant(r?.knownAt??r?.recordedAt);
+  return !r||!contextVisible(r,asOf)||seen===null||known===null||seen>known||known>asOf||aShareCalendarDate(seen)!==r.tradeDate||
+   r.source!==source||r.classificationVersion!==classificationVersion||!Array.isArray(r.sectors)||r.sectors.length>30||
+   r.sectors.some(s=>{
+    const quote=researchInstant(s?.quoteAt);
+    return !s||!contextVisible(s,asOf)||quote===null||quote>seen||aShareCalendarDate(quote)!==r.tradeDate||
+     s.mainNetInflow!=null&&((s.fundsUnit??r.fundsUnit)!=='CNY'||(s.fundsMethod??r.fundsMethod)!=='vendor-order-size-estimate');
+   });
+ }))return Object.freeze([]);
+ try{
+  const result=require('./sector-relations').analyzeSectorRelations({asOf,tradeDates:input.tradeDates,history:input.history,current:input.current??null});
+  if(result.status!=='descriptive-unverified')return Object.freeze([]);
+  const accepted=result.nodes.filter(n=>phases.some(p=>p.category===n.category&&p.code===n.code&&p.memberSetHash===memberHash(n.members))&&
+   n.source===source&&n.classificationVersion===classificationVersion&&n.tradeDate===day&&asOf-n.observedAt<=1200000);
+  const ids=new Set(accepted.map(n=>n.id));
+  return Object.freeze(accepted.map(n=>Object.freeze({category:n.category,code:n.code,source:n.source,observedAt:n.observedAt,
+   vendorEstimatedNetInflowCny:n.mainNetInflow,flowIntensity:n.flowIntensity,flowContinuity:n.flowContinuity,
+   relatedSectors:result.edges.filter(e=>(e.from===n.id||e.to===n.id)&&ids.has(e.from)&&ids.has(e.to)).map(e=>({
+    sectorId:e.from===n.id?e.to:e.from,sameDayCorrelation:e.sameDayCorrelation,marketResidualCorrelation:e.marketResidualCorrelation,membershipOverlap:e.membershipOverlap})),
+   observedOppositeFlow:result.rotation.filter(e=>(e.from===n.id||e.to===n.id)&&ids.has(e.from)&&ids.has(e.to)),
+   actualCapitalTransferVerified:false,causalPropagationVerified:false,canTrade:false})));
+ }catch{return Object.freeze([]);}
 }
 module.exports={evaluateSectorRotation,prepareSectorRotationResearch,bindSectorRotationResearch};

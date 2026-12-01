@@ -11,8 +11,8 @@ const flags=()=>({researchOnly:true,verifiedLive:false,effectVerified:false,canT
 const unavailable=reason=>({status:'unavailable',reason,rows:[],...flags()});
 function runEightCoreOpportunityReview(history,input,{calendar,market={},announcements=[],previousWatchStates=[]}={}){
  if(!input||typeof input!=='object'||Array.isArray(input)||history?.source!=='imported')return unavailable('explicit-imported-research-required');
- const allowed=new Set(['asOf','marketEvidenceByDate','familyCaps','sectorRotation','compareDynamic','replayEarly','horizon','targetPct','includeVolumeResearch','estimateHoldings']);
- if(Object.keys(input).some(k=>!allowed.has(k))||['compareDynamic','replayEarly','includeVolumeResearch','estimateHoldings'].some(k=>input[k]!==undefined&&typeof input[k]!=='boolean'))return unavailable('unsupported-research-option');
+ const allowed=new Set(['asOf','marketEvidenceByDate','familyCaps','sectorRotation','compareDynamic','replayEarly','horizon','targetPct','includeVolumeResearch','estimateHoldings','adaptivePolicy']);
+ if(Object.keys(input).some(k=>!allowed.has(k))||['compareDynamic','replayEarly','includeVolumeResearch','estimateHoldings','adaptivePolicy'].some(k=>input[k]!==undefined&&typeof input[k]!=='boolean'))return unavailable('unsupported-research-option');
  const t=researchInstant(input.asOf),stocks=history.stocks,dates=stocks?.[0]?.bars?.map(b=>b.date),day=dates?.at(-1);
  if(t===null||!dates?.length||t<Date.parse(day+'T15:00:00+08:00')||t>Date.parse(day+'T23:59:59+08:00')||t>Date.now()||day>history.asOf)
   return unavailable('explicit-same-day-close-decision-required');
@@ -28,29 +28,31 @@ function runEightCoreOpportunityReview(history,input,{calendar,market={},announc
   if(Array.isArray(announcements))raw.announcements=announcements.filter(a=>a?.symbol===raw.symbol||a?.code===raw.symbol);
   return raw;
  });
+ const volumeResearchBySymbol=Object.create(null);
+ if(input.includeVolumeResearch===true){
+  const {evaluateQualifiedVolumeResearch}=require('../strategy/qualified-volume-research');
+  for(const s of stocks)volumeResearchBySymbol[s.symbol??s.code]=evaluateQualifiedVolumeResearch({stock:s,history,calendar,asOf:t,estimateHoldings:input.estimateHoldings===true});
+ }
+ const prior=byDate.get(dates.at(-2));
  const scan=scanUniverseWithRationale({stocks:prepared,now:t,market,maxAgeMs:1200000,
-  strategyResearch:latest&&researchInstant(latest.decisionAt)===t?{...latest,familyCaps:input.familyCaps??{}}:null,
-  opportunityResearch:{sectorRotation:input.sectorRotation},previousStates:previousWatchStates});
+  strategyResearch:latest&&researchInstant(latest.decisionAt)===t?{...latest,familyCaps:input.familyCaps??{},adaptivePolicy:input.adaptivePolicy===true,tradeDates:calendar?.valid===true?dates:[],previousMarketEvidence:prior}:null,
+  opportunityResearch:{sectorRotation:input.sectorRotation,volumeResearchBySymbol},previousStates:previousWatchStates});
  const rows=scan.items.map(x=>({symbol:x.symbol,originalScore:x.score,originalEligible:x.tradable,
   inputStatus:prepared.find(s=>s.symbol===x.symbol)?.researchInputStatus??'unknown',
   strategyResearch:x.strategy?.strategyResearch??null,earlyResearch:x.earlyResearch,sectorRotationResearch:x.sectorRotationResearch,
   rationale:x.rationale,lifecycle:scan.lifecycle.states.find(s=>s.symbol===x.symbol)??null}));
- if(input.includeVolumeResearch===true){
-  const {evaluateQualifiedVolumeResearch}=require('../strategy/qualified-volume-research');
-  const bySymbol=new Map(stocks.map(s=>[s.symbol??s.code,s]));
-  for(const row of rows)row.volumePriceResearch=evaluateQualifiedVolumeResearch({stock:bySymbol.get(row.symbol),history,calendar,asOf:t,estimateHoldings:input.estimateHoldings===true});
- }
+ if(input.includeVolumeResearch===true)for(const row of rows)row.volumePriceResearch=volumeResearchBySymbol[row.symbol]??null;
  let replay=null,dynamicComparison=null;
  if(input.replayEarly===true){
   if(calendar?.valid!==true)replay=unavailable('explicit-exchange-calendar-required');
-  else replay={status:'descriptive-replay',stocks:stocks.map(s=>({symbol:s.symbol??s.code,...replayEarlyOpportunity({stock:s,tradeDates:dates,horizon:input.horizon??5,targetPct:input.targetPct??6,asOf:t})})),...flags()};
+  else replay={status:'descriptive-replay',stocks:stocks.map(s=>({symbol:s.symbol??s.code,...replayEarlyOpportunity({stock:{...s,announcements:Array.isArray(announcements)?announcements.filter(a=>a?.symbol===(s.symbol??s.code)||a?.code===(s.symbol??s.code)||Array.isArray(a?.codes)&&a.codes.includes(s.symbol??s.code)):[]},tradeDates:dates,horizon:input.horizon??5,targetPct:input.targetPct??6,asOf:t})})),...flags()};
  }
  if(input.compareDynamic===true){
   try{
    if(calendar?.valid!==true||!Array.isArray(history.universeHistory)||!history.universeHistory.length)throw Error('缺少明确交易日历或历史时点股票池');
    assertUnadjustedExecutionPriceBasis(history);
    const cfg=Object.fromEntries(['start','end','initialCash','topN','holdDays','feeBps','slippageBps','sellTaxBps','lotSize','stopLossPct','maxPositionPct','drawdownAlertPct','maxDrawdownPausePct','maxDailyLossPausePct','maxParticipationPct','minPriorTurnover','feeSchedules','riskPolicy','universeHistory','settlements'].filter(k=>history[k]!==undefined).map(k=>[k,history[k]]));
-   dynamicComparison=compareStrategyResearch({...cfg,stocks,source:'imported',tradingDates:dates,marketEvidenceByDate:records,familyCaps:input.familyCaps??{}});
+   dynamicComparison=compareStrategyResearch({...cfg,stocks,source:'imported',tradingDates:dates,marketEvidenceByDate:records,familyCaps:input.familyCaps??{},adaptivePolicy:input.adaptivePolicy===true});
    const count=['fixed','dynamic'].reduce((n,k)=>n+['orders','trades','equity','openPositions','decisions'].reduce((s,f)=>s+(dynamicComparison[k][f]?.length||0),0),0);
    if(count>40000)throw Error('完整比较证据超过交互预算；未作有利截断');
    for(const k of ['fixed','dynamic']){

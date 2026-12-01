@@ -37,7 +37,32 @@ function prepareStrategyResearch(input,asOf){
  const v=o.inputs,marketPhase=o.regime==='risk_off'?(v.sentiment<40?'sentiment-retreat':'weak'):
   v.breadth>=65&&v.trend>=60?'broad-advance':v.trend>=60&&v.breadth<52?'structural':
   v.volatility>=65&&v.trend<50?'range-reversion-research':o.regime==='trend'?'trend':'mixed-range';
+ // Optional safety caps apply only to the dynamic comparison lane. Prior
+ // decisions must be the immediately preceding declared exchange session.
+ const policy=input.adaptivePolicy===true,adaptiveCaps=Object.fromEntries(families.map(k=>[k,1]));
+ let transition={status:'unknown',from:null,to:marketPhase,reason:'previous-aligned-session-required'};
+ const dates=input.tradeDates,previous=input.previousMarketEvidence,priorAt=researchInstant(previous?.decisionAt);
+ if(policy&&Array.isArray(dates)&&dates.length>=2&&dates.length<=3000&&dates.at(-1)===d&&
+  dates.every((x,i)=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&(!i||x>dates[i-1]))&&
+  priorAt!==null&&priorAt<t&&aShareCalendarDate(priorAt)===dates.at(-2)){
+  const old=prepareStrategyResearch({snapshot:previous.snapshot,scores:previous.scores,scoreDate:previous.scoreDate,scoreSource:previous.scoreSource},priorAt);
+  if(old.status==='declared-aligned-unverified'&&old.marketSource===snapshot.source&&old.scoreSource===scoreSource){
+   const recovery=['weak','sentiment-retreat'].includes(old.marketPhase)&&['broad-advance','structural','trend'].includes(marketPhase);
+   transition={status:'descriptive-unverified',from:old.marketPhase,to:marketPhase,previousDate:old.date,reversalRecovery:recovery,reason:null};
+  }
+ }
+ let policyState='disabled';
+ if(policy){
+  const offensive=['trend','breakout','momentum'];
+  if(o.regime==='risk_off'){
+   adaptiveCaps.trend=.5;adaptiveCaps.breakout=0;adaptiveCaps.momentum=0;policyState='defensive-pause';
+  }else if(transition.status!=='descriptive-unverified'||transition.reversalRecovery===true||
+   !['broad-advance','trend','structural'].includes(transition.from)||!['broad-advance','trend','structural'].includes(marketPhase)){
+   for(const k of offensive)adaptiveCaps[k]=.5;policyState='limited-observation';
+  }else policyState='two-session-research-recovery';
+ }
  return freeze({status:'declared-aligned-unverified',asOf:t,date:d,marketAsOf:o.timingEvidence.marketAsOf,regime:o.regime,marketPhase,marketPhaseVerified:false,coverage:rows.length/snapshot.universeSize,
+  transition:Object.freeze(transition),adaptiveCaps:Object.freeze(adaptiveCaps),policyState,
   marketSource:snapshot.source,scoreSource,weights:Object.freeze({...o.weights}),caps:Object.freeze(Object.fromEntries(families.map(k=>[k,Object.hasOwn(familyCaps,k)?familyCaps[k]:1]))),...flags()});
 }
 const clamp=v=>Math.max(0,Math.min(100,v)),round=v=>Math.round(v*100)/100;
@@ -69,14 +94,14 @@ function compareStrategyEnsemble({raw={},strategies=[],prepared}={}){
   const n=e.missing.length?0:e.evaluated.minScore>0?clamp(e.evaluated.score/e.evaluated.minScore*100):clamp(e.evaluated.score);
   const status=e.weight===0||e.cap===0?'paused':e.missing.length?'missing-direct-fields':e.cap<1?'downweighted':'evaluated';
   return {name:e.name,family:e.family,weight:e.weight,status,missing:e.missing,novelty:round(novelty),
-   fixed:round(n*novelty*e.cap),dynamic:round(clamp(n*prepared.weights[e.family])*novelty*e.cap),
+   fixed:round(n*novelty*e.cap),dynamic:round(clamp(n*prepared.weights[e.family])*novelty*e.cap*prepared.adaptiveCaps[e.family]),dynamicState:prepared.adaptiveCaps[e.family]===0?'paused':prepared.adaptiveCaps[e.family]<1?'limited':'normal',
    passed:!e.missing.length&&e.evaluated.pass&&e.weight>0&&e.cap>0&&novelty>0};
  });
  const denominator=rows.reduce((a,b)=>a+b.weight,0);
  if(!denominator)return fail('no-weighted-strategy');
  const riskPenalty=direct.riskScore*.22;
  const lane=k=>{const score=round(clamp(rows.reduce((a,r)=>a+r[k]*r.weight,0)/denominator-riskPenalty));return {score,pass:score>=45&&rows.some(r=>r.passed&&r[k]>0)};};
- return {status:'research-comparison',asOf:prepared.asOf,date:prepared.date,marketAsOf:prepared.marketAsOf,regime:prepared.regime,marketPhase:prepared.marketPhase,marketPhaseVerified:false,coverage:prepared.coverage,
+ return {status:'research-comparison',asOf:prepared.asOf,date:prepared.date,marketAsOf:prepared.marketAsOf,regime:prepared.regime,marketPhase:prepared.marketPhase,marketPhaseVerified:false,coverage:prepared.coverage,transition:prepared.transition,policyState:prepared.policyState,adaptiveCaps:prepared.adaptiveCaps,
   fixed:lane('fixed'),dynamic:lane('dynamic'),riskPenalty:round(riskPenalty),directObserved:audit.rawObserved,
   overlapFields:[...counts].filter(([,v])=>v>1).map(([k])=>k).sort(),strategies:rows,evidenceStatus:'declared-unverified',...flags()};
 }
