@@ -14,6 +14,10 @@ const providerOK=x=>typeof x==='string'&&x.trim().length>0&&x.length<=120&&
  !/(^|[-_\s:])(test|mock|fixture|synthetic|simulated)([-_\s:]|$)/i.test(x);
 const symbolOK=x=>typeof x==='string'&&/^\d{6}$/.test(x);
 const artificial=x=>['synthetic','simulated','fixture','mock','testSample'].some(k=>x?.[k]===true);
+// Reject disputed declarations before projecting them into apparently clean rows.
+const disputed=x=>artificial(x)||['sourceConflict','quoteSourceConflict','conflict','retracted','revoked'].some(k=>x?.[k]===true)||
+ ['test','demo','synthetic','simulated','fixture','mock'].includes(x?.sampleSet)||
+ ['conflict','retracted','withdrawn','revoked','invalid'].some(v=>[x?.status,x?.evidenceStatus,x?.quoteStatus].includes(v));
 function bridgeExistingMarketSector(snapshot,membership,{asOf,maxQuoteAgeMs=300000,minMarketCoverage=.8}={}){
  const unknown=reason=>({schemaVersion:1,status:'unknown',reason,
   verifiedLive:false,weightsChanged:false,autoPromotion:false,canTrade:false,
@@ -23,7 +27,7 @@ function bridgeExistingMarketSector(snapshot,membership,{asOf,maxQuoteAgeMs=3000
    !finite(minMarketCoverage)||minMarketCoverage<.8||minMarketCoverage>1)
   return unknown('invalid-evidence-thresholds');
  // Exactly the existing snapshot source contract; no scraping or secondary quote calls.
- if(!snapshot||artificial(snapshot)||snapshot.source!=='eastmoney-clist-unverified-live'||
+ if(!snapshot||disputed(snapshot)||snapshot.source!=='eastmoney-clist-unverified-live'||
    !/^\d{4}-\d{2}-\d{2}$/.test(snapshot.date||'')||
    !Number.isSafeInteger(snapshot.universeSize)||snapshot.universeSize<5||
    !Array.isArray(snapshot.stocks)||snapshot.stocks.length>10000||
@@ -37,7 +41,7 @@ function bridgeExistingMarketSector(snapshot,membership,{asOf,maxQuoteAgeMs=3000
    aShareCalendarDate(time)!==snapshot.date||aShareCalendarDate(start)!==snapshot.date||
    aShareCalendarDate(end)!==snapshot.date)
   return unknown('snapshot-clock-session-invalid');
- if(!membership||artificial(membership)||membership.schemaVersion!==1||membership.source!=='imported'||
+ if(!membership||disputed(membership)||membership.schemaVersion!==1||membership.source!=='imported'||
    !providerOK(membership.provider)||membership.tradeDate!==snapshot.date||
    !providerOK(membership.classificationVersion)||
    !Number.isSafeInteger(membership.observedAt)||membership.observedAt<=0||
@@ -54,8 +58,7 @@ function bridgeExistingMarketSector(snapshot,membership,{asOf,maxQuoteAgeMs=3000
   const timestamp=classifyQuoteTime(s,{requestDate:snapshot.date,
    retrievedAt:time,originalRetrievedAt:end,maxAgeMs:maxQuoteAgeMs});
   if(timestamp.quoteTimeStatus!=='recent-source-unverified'||!pct(s.pctChange)||
-     artificial(s)||s.suspended===true||s.tradable===false||s.sourceConflict===true||s.quoteSourceConflict===true||s.conflict===true||
-     s.quoteStatus==='conflict'||s.evidenceStatus==='conflict')
+     disputed(s)||s.suspended===true||s.tradable===false||s.limitUp===true&&s.limitDown===true)
    continue;
   quotes.set(s.code,{symbol:s.code,changePct:s.pctChange,
    tradeDate:snapshot.date,observedAt:timestamp.quoteAt,source:snapshot.source,
@@ -70,7 +73,7 @@ function bridgeExistingMarketSector(snapshot,membership,{asOf,maxQuoteAgeMs=3000
   const id=String(item?.category)+'|'+String(item?.code);
   if(seenSectorIds.has(id))return unknown('duplicated-sector-membership');
   seenSectorIds.add(id);
-  if(artificial(item)||!['industry','concept'].includes(item?.category)||
+  if(disputed(item)||!['industry','concept'].includes(item?.category)||
     typeof item.code!=='string'||!/^[A-Za-z0-9_-]{2,30}$/.test(item.code)||
     typeof item.name!=='string'||!item.name.trim()||item.name.length>80||
     !Array.isArray(item.members)||item.members.length<5||item.members.length>10000||

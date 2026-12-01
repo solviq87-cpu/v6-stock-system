@@ -36,7 +36,8 @@ function capture(snapshot,asOf,coverage){
     !Number.isSafeInteger(snapshot.universeSize)||snapshot.universeSize<2||snapshot.universeSize>MAX_ROWS||
     !Array.isArray(snapshot.stocks)||snapshot.stocks.length>MAX_ROWS)return null;
  const session=chinaMarketWindowHint(end),bucket=Math.floor(end/SLOT);
- if(!session.continuousTradingWindowHint||chinaMarketWindowHint(start).window!==session.window||Math.floor(start/SLOT)!==bucket)return null;
+ if(!session.continuousTradingWindowHint||chinaMarketWindowHint(start).window!==session.window||
+    chinaMarketWindowHint(asOf).window!==session.window||day(asOf)!==snapshot.date||Math.floor(start/SLOT)!==bucket)return null;
  // The original full-coverage HHI path remains fail-closed. Count qualifying
  // evidence even for a missing page, but never compare its partial amount.
  Object.assign(coverage,{scopeAccepted:true,capturedAt:end,expectedSecurities:snapshot.universeSize,returnedRows:snapshot.stocks.length});
@@ -48,7 +49,8 @@ function capture(snapshot,asOf,coverage){
   if(r.symbol!=null&&r.symbol!==id||r.source!=null&&r.source!==SOURCE||bad(r)||r.suspended===true||r.tradable===false||
      !Number.isFinite(r.pctChange)||r.pctChange < -100||r.pctChange>100||r.limitUp===true&&r.limitDown===true||
      !Number.isFinite(r.amount)||r.amount<0){rejected.add(id);continue;}
-  const t=classifyQuoteTime(r,{requestDate:snapshot.date,retrievedAt:end});
+  // Age source quotes at the decision cutoff, without replacing original receipt.
+  const t=classifyQuoteTime(r,{requestDate:snapshot.date,retrievedAt:asOf,originalRetrievedAt:end});
   if(t.quoteTimeStatus!=='recent-source-unverified'||Math.floor(t.quoteAt/SLOT)!==bucket||chinaMarketWindowHint(t.quoteAt).window!==session.window){rejected.add(id);continue;}
   rows.set(id,{at:t.quoteAt,amount:r.amount,pct:r.pctChange});
  }
