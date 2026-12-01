@@ -12,7 +12,7 @@ function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()
    if(active){
     const board=await decision();
     if(!enabled()||!board.sessionOpen)return;
-    const key=digest([board.day,board.weather.status,board.ruleVersion,board.ruleFingerprint||null,board.scan,board.reviewStudy||null,board.cards.map(c=>[c.decisionId,c.reason,(c.council?.views||[]).map(v=>[v.vote,v.missing])]),board.reviewControls]);
+    const key=digest([board.day,board.weather.status,board.ruleVersion,board.ruleFingerprint||null,board.scan,board.reviewStudy||null,board.cards.map(c=>[c.decisionId,c.reason,c.sharedQuoteGroups||[],(c.council?.views||[]).map(v=>[v.vote,v.missing])]),board.reviewControls]);
     if(key===lastKey)return;
     const result=await job({...options(),action:'daily-pick-freeze',board,guardWorkspaceWrite:true},{authorize:enabled});
     if(!result.ok)throw Error('当次选股尚未冻结');

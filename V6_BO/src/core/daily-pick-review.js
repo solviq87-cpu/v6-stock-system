@@ -37,7 +37,7 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
      at-q.quoteAt>15000||q.receivedAt<q.quoteAt||!clock(q.receivedAt)||q.receivedAt>at)throw Error('原始入选依据不完整');
   return {code:card.code,name:card.name,role:'selected',sector:card.sector||null,decisionId:card.decisionId,reason:card.reason,
    price:q.price,source:q.source,quoteAt:q.quoteAt,receivedAt:q.receivedAt,priceBasis:card.priceBasis||null,
-   strategyAt:card.strategyAt,strategies:(card.resonanceStrategies||[]).map(s=>({id:s.id,label:s.label})),
+   strategyAt:card.strategyAt,sharedQuoteGroups:card.sharedQuoteGroups||[],strategies:(card.resonanceStrategies||[]).map(s=>({id:s.id,label:s.label})),
    opposition:(card.council?.views||[]).filter(v=>v.vote!=='支持').map(v=>({label:v.label,vote:v.vote,missing:v.missing})),
    plan:{buyLow:plan.buyLow,buyHigh:plan.buyHigh,target:plan.target,stop:plan.stop,validThrough:Math.min(at,q.quoteAt)+15000},
    evidence:card.conclusion?.evidence||[],lineage:card.lineage||null};
@@ -51,7 +51,7 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
   market:{day:board.day,metrics:board.weather.metrics||{},basis:board.weather.basis||[],missing:board.weather.missing||[]},scan:board.scan,blockedCounts:board.blockedCounts||{},reasons:board.reasons,weather:board.weather.status,selected,controls};
  // Preserve the first quote and append changed plans, membership, evidence or controls. Read time alone cannot create a revision.
  const key=store.digest({status,protocol:protocol?.fingerprint||null,study:value.study,rule:value.rule,ruleFingerprint:value.ruleFingerprint,weather:value.weather,scanStatus:board.scan.status,
-  selected:selected.map(s=>[s.decisionId,s.reason,s.strategies,s.opposition,s.evidence]),controls:controls.map(r=>[r.code,r.role,r.reason])});
+  selected:selected.map(s=>[s.decisionId,s.reason,s.strategies,s.sharedQuoteGroups,s.opposition,s.evidence]),controls:controls.map(r=>[r.code,r.role,r.reason])});
  return appendChanged(root,day,'daily-pick-freeze',key,value,authorize,now);
 }
 function stockWindow(pick,sessions,days,events,now){
