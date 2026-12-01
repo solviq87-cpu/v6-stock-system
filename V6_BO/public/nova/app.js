@@ -2,7 +2,7 @@ import {PRODUCT_GROUPS,visibleProductRows,activeProduct} from './product-workspa
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
 import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge} from './ui.js';
-import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller} from './client.js';
+import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,createStateRefreshQueue,followStateStream} from './client.js';
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
 
@@ -77,7 +77,7 @@ const ALIASES={
  '/reference-dashboard.html':['pulse','sectors']
 };
 const LEGACY_ANCHORS={holdSec1:['assets','holdings'],holdSec2:['assets','holdings'],'v6-paper':['assets','paper'],'v6-market':['pulse','sectors'],'v6-stock':['opportunities','quant'],'v6-news':['inbox','all'],'v6-plan':['pulse','plans'],'v6-review':['pulse','review'],'v6-strategy':['lab','strategies'],'v6-release':['settings','release'],'workspace-settings':['settings','preferences'],researchWorkspace:['lab','records'],decisionWorkspace:['lab','desk'],newsEvidence:['lab','evidence'],stockCapture:['lab','sources'],linkedIntelligence:['lab','memory'],completeHeading:['lab','backtest'],learningWorkbench:['lab','learning']};
-let authInfo=null,state=null,role=null,route={view:'pulse',sub:'overview'},selectedStock=(/^\d{6}$/.test(new URLSearchParams(location.search).get('symbol')||'')?new URLSearchParams(location.search).get('symbol'):''),frame=null,main=null,workspaceNav=null,connection=null,snapshot=null,toast=null,drawer=null,routeController=null,sessionController=null,refreshBusy=false,refreshWanted=false,online=true,lastRead=0,poll=null,searchController=null,gateGeneration=0,gateController=null;
+let authInfo=null,state=null,role=null,route={view:'pulse',sub:'overview'},selectedStock=(/^\d{6}$/.test(new URLSearchParams(location.search).get('symbol')||'')?new URLSearchParams(location.search).get('symbol'):''),frame=null,main=null,workspaceNav=null,connection=null,snapshot=null,toast=null,drawer=null,routeController=null,sessionController=null,refreshQueue=null,online=true,lastRead=0,poll=null,searchController=null,gateGeneration=0,gateController=null;
 const poolCache=new Map(),listeners=new Set();
 const decisionPools={},decisionListeners=new Set(),viewMemories=new Map();
 let decisionSelection=null,decisionOrigin='pulse/overview',activeViewKey='';
@@ -392,11 +392,12 @@ async function renderRoute() {
  }catch(error){if(controller.signal.aborted)return;main.replaceChildren(empty('该工作空间暂时未能打开',error.message),button('重新打开',renderRoute));notify(error.message,'error');}
  restoreView(controller,activeViewKey);
 }
-async function refresh(manual=false,{showSuccess=true}={}) {
- if(!role||(!manual&&document.visibilityState!=='visible'))return;
- if(refreshBusy){if(manual)refreshWanted={showSuccess:showSuccess||!!refreshWanted?.showSuccess};return;}
- refreshBusy=true;
- const controller=sessionController;
+function refresh(manual=false,{showSuccess=true,invalidate=false}={}) {
+ if(!role||!refreshQueue)return Promise.resolve();
+ return refreshQueue.request({manual,showSuccess,invalidate});
+}
+async function readState({manual,showSuccess},controller) {
+ if(!role||controller.signal.aborted||controller!==sessionController)return;
  try {
   const incoming=await api('/api/state',{signal:controller?.signal});
   if(!role||controller?.signal.aborted)return;
@@ -408,12 +409,12 @@ async function refresh(manual=false,{showSuccess=true}={}) {
   drawer?.update?.({manual});
   if(manual&&showSuccess)notify('已读取云端状态，报价原始时点见页面');
  }catch(error){if(!role||controller?.signal.aborted)return;online=false;snapshotStatus();if(manual)notify(error.message,'error');}
- finally{refreshBusy=false;if(refreshWanted){const queued=refreshWanted;refreshWanted=false;if(role)refresh(true,queued);}}
+
 }
 async function refreshAutomatically() {
  if(!role||document.visibilityState!=='visible')return;
  const isFastRoute=route.view==='opportunities'&&['auction','movement'].includes(route.sub);
- if(state?.marketClock?.trading===false||!isFastRoute||drawer?.isOpen()||!lastRead||Date.now()-lastRead>=10000)return refresh(false);
+ if(!online||refreshQueue?.pending||state?.marketClock?.trading===false||!isFastRoute||drawer?.isOpen()||!lastRead||Date.now()-lastRead>=10000)return refresh(false);
  if(fastBusy||Date.now()-fastReadAt<4000)return;
  fastBusy=true;
  const controller=routeController,started=performance.now();
@@ -431,10 +432,10 @@ async function refreshAutomatically() {
 function logout(message='') {
  favorites=[];favoritesRevision=null;recentWorkspaces.length=0;
  decisionSelection=null;decisionPayload=null;decisionPending=null;decisionReadAt=0;decisionDataListeners.clear();decisionListeners.clear();viewMemories.clear();activeViewKey='';for(const key of Object.keys(decisionPools))delete decisionPools[key];
- gateGeneration++;role=null;state=null;refreshWanted=false;lastRead=0;fastFrame=null;fastReadAt=0;quoteTrail.clear();poolCache.clear();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
+ gateGeneration++;role=null;state=null;refreshQueue?.stop();refreshQueue=null;lastRead=0;fastFrame=null;fastReadAt=0;quoteTrail.clear();poolCache.clear();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
 }
 async function enter(nextRole) {
- gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();const controller=sessionController;createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
+ gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();const controller=sessionController;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible',read:job=>readState(job,controller)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
  let followups=0;
  const pending=()=>state?.closeSession&&['scheduled','searching','partial'].includes(state.marketRecovery?.phase)&&state.marketRecovery?.closeWatch?.day!==state.closeSession.day;
  poll=createSnapshotPoller({signal:controller.signal,
@@ -446,19 +447,16 @@ async function enter(nextRole) {
  }).catch(()=>{});
 }
 async function subscribeChanges(controller) {
- // Fetch-based SSE keeps the credential in a header and retains periodic reads
- // as a fallback. An event invalidates the view; it is never used as a price.
- while(role&&!controller.signal.aborted) {
-  try {
+ // All data events invalidate the authoritative snapshot, even outside trading
+ // hours. The session queue coalesces bursts without dropping in-flight changes.
+ await followStateStream({
+  signal:controller.signal,
+  invalidate:()=>{if(role&&controller===sessionController&&!controller.signal.aborted)void refresh(false,{invalidate:true});},
+  open:signal=>{
    const token=getSession(),query=new URLSearchParams({dev:deviceId(),dname:'绯曜设备'});
-   const response=await fetch('/api/stream?'+query,{headers:{Accept:'text/event-stream',...(token?{Authorization:'Bearer '+token,'X-QD-Token':token}:{})},cache:'no-store',signal:controller.signal});
-   if(!response.ok||!response.headers.get('content-type')?.includes('text/event-stream'))return;
-   const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
-   while(role&&!controller.signal.aborted){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});if(buffer.length>131072)buffer=buffer.slice(-65536);let end;while((end=buffer.indexOf('\n\n'))>=0){const event=buffer.slice(0,end);buffer=buffer.slice(end+2);if(!event.includes('data:'))continue;const type=/^event:\s*([^\s]+)/m.exec(event)?.[1];if(type==='close-snapshot'&&state?.closeSession)void refresh(false);else if(Date.now()-lastRead>1000&&(state?.marketClock?.trading!==false||['news','announcement'].includes(type)))void refreshAutomatically();}}
-  }catch(error){if(controller.signal.aborted)return;}
-  if(controller.signal.aborted||!role)return;
-  await new Promise(resolve=>setTimeout(resolve,5000));
- }
+   return fetch('/api/stream?'+query,{headers:{Accept:'text/event-stream',...(token?{Authorization:'Bearer '+token,'X-QD-Token':token}:{})},cache:'no-store',credentials:'same-origin',signal});
+  }
+ });
 }
 
 function showGate(message='') {

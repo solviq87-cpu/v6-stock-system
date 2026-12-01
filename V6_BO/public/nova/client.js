@@ -121,3 +121,76 @@ export function createClient({onUnauthorized=()=>{},getToken=getSession}={}) {
   }
   return {api,invalidate};
 }
+
+
+// Session-scoped invalidation queue: at most one authoritative state read at a
+// time; events during a read leave a dirty bit, never event payload state.
+export function createStateRefreshQueue({read,signal,visible=()=>true,now=Date.now,interval=1000,schedule=setTimeout,cancel=clearTimeout}) {
+ let queued=null,active=false,timer=null,last=-Infinity,stopped=false;
+ const clear=()=>{if(timer!==null){cancel(timer);timer=null;}};
+ const stop=()=>{stopped=true;queued=null;clear();signal?.removeEventListener('abort',stop);};
+ const alive=()=>!stopped&&!signal?.aborted;
+ async function flush(){
+  if(!alive()||active||!queued||(!queued.manual&&!visible()))return;
+  const wait=queued.manual?0:Math.max(0,interval-(now()-last));
+  if(wait){if(timer===null)timer=schedule(()=>{timer=null;void flush().catch(()=>{});},wait);return;}
+  clear();const job=queued;queued=null;active=true;last=now();
+  try{await read(job);}finally{active=false;void flush().catch(()=>{});}
+ }
+ function request({manual=false,showSuccess=true,invalidate=false}={}){
+  if(!alive()||(!manual&&!invalidate&&(active||!visible())))return Promise.resolve();
+  queued={manual:manual||!!queued?.manual,showSuccess:(manual&&showSuccess)||!!queued?.showSuccess};
+  return flush();
+ }
+ if(signal?.aborted)stop();else signal?.addEventListener('abort',stop,{once:true});
+ return {request,stop,get pending(){return queued!==null;}};
+}
+
+// Parse SSE framing, not business payloads. Heartbeats are not invalidations.
+// Partial events are discarded at disconnect; the reconnect reads full state.
+export function createStateEventParser(onEvent,maxLength=131072){
+ let line='',skipLF=false,hasData=false,size=0;
+ function endLine(){
+  if(!line){if(hasData)onEvent();hasData=false;size=0;}
+  else if(line==='data'||line.startsWith('data:'))hasData=true;
+  line='';
+ }
+ return chunk=>{
+  for(const ch of chunk){
+   if(skipLF){skipLF=false;if(ch==='\n')continue;}
+   if(ch==='\n'||ch==='\r'){if(ch==='\r')skipLF=true;endLine();}
+   else{if(++size>maxLength)throw Error('SSE frame too large');line+=ch;}
+  }
+ };
+}
+
+function waitStateReconnect(signal,ms=5000){
+ return new Promise(resolve=>{
+  if(signal.aborted){resolve();return;}
+  const done=()=>{clearTimeout(timer);signal.removeEventListener('abort',done);resolve();};
+  const timer=setTimeout(done,ms);signal.addEventListener('abort',done,{once:true});
+ });
+}
+
+// Existing authenticated fetch-based SSE; reconnects after transient HTTP,
+// content-type or stream failure. Never promotes an event to business data.
+export async function followStateStream({signal,open,invalidate,wait=waitStateReconnect}){
+ while(!signal.aborted){
+  let response,reader;
+  try{
+   response=await open(signal);
+   if(signal.aborted)break;
+   if(!response.ok||!response.headers.get('content-type')?.includes('text/event-stream')||!response.body)throw Error('SSE unavailable');
+   reader=response.body.getReader();const decoder=new TextDecoder(),parse=createStateEventParser(()=>{if(!signal.aborted)invalidate();});
+   // Close the gap between the previous full read and the new subscription.
+   invalidate();
+   while(!signal.aborted){const {value,done}=await reader.read();if(done||signal.aborted)break;parse(decoder.decode(value,{stream:true}));}
+  }catch(error){/* full state read below also rechecks authorization */}
+  finally{
+   try{const cancelled=reader?reader.cancel():response?.body?.cancel();void cancelled?.catch(()=>{});}catch{}
+   try{reader?.releaseLock();}catch{}
+  }
+  if(signal.aborted)break;
+  invalidate();await wait(signal);
+ }
+}
