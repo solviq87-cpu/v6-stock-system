@@ -2,7 +2,7 @@
 // Existing scheduler integration only: no new timer, worker, data provider,
 // database, or wire call. All bindings come from the existing trusted owner.
 // Adapter success is not evidence; reread the original archive after a call.
-const {assessEvidence,planEvidenceFollowup,compareEvidenceAssessments}=require('./evidence-contract');
+const {assessEvidence,matchEvidenceSupply,planEvidenceFollowup,compareEvidenceAssessments}=require('./evidence-contract');
 const stamp=v=>Number.isSafeInteger(v)&&v>0&&v<=253402300799999;
 const epochOK=v=>Number.isSafeInteger(v)&&v>=0||typeof v==='string'&&v.length>0&&v.length<=128;
 const flags={researchOnly:true,canTrade:false,canNotify:false,canTrain:false,accountMutated:false,productionWeightsChanged:false,independentlyVerified:false};
@@ -11,6 +11,8 @@ async function runEvidenceFollowup(demand,{clock=Date.now,ownerEpoch,authorize,r
  if(![clock,ownerEpoch,authorize,readExisting,verifyReceipt,cadence,routeFor,healthFor].every(f=>typeof f==='function')||
   requestReanalysis!==undefined&&typeof requestReanalysis!=='function'||
   !Number.isSafeInteger(maxTasks)||maxTasks<1||maxTasks>10||!stamp(deadlineAt))throw Error('E1 executor bindings or budget invalid');
+ // Snapshot normalized demand before the first asynchronous archive read.
+ demand=matchEvidenceSupply(demand).demand;
  const epoch=ownerEpoch(),startedAt=clock();
  if(!epochOK(epoch)||!stamp(startedAt)||deadlineAt<=startedAt||deadlineAt-startedAt>120000)throw Error('E1 owner or deadline invalid');
  let highWater=startedAt;
