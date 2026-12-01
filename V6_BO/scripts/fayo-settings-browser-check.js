@@ -101,11 +101,23 @@ async function run() {
 
       await page.evaluate(()=>{location.hash='/settings/channels';});
       const channel = page.locator('form').filter({has:page.getByRole('heading',{name:'私密飞书配置',exact:true})});
-      await channel.getByLabel('机器人地址').fill('invalid-address');
+      const address=channel.getByLabel('机器人地址',{exact:true});
+      const fixtureAddress='https://open.feishu.cn/open-apis/bot/v2/hook/fixture-visibility-only';
+      assert.equal(await address.getAttribute('type'),'password');
+      await address.fill(fixtureAddress);
+      await channel.getByRole('button',{name:'显示地址',exact:true}).click();
+      assert.equal(await address.getAttribute('type'),'text');assert.equal(await address.inputValue(),fixtureAddress);
+      await channel.getByRole('button',{name:'隐藏地址',exact:true}).click();
+      assert.equal(await address.getAttribute('type'),'password');
+      await address.fill(fixtureAddress+' ');
+      await channel.getByRole('button',{name:'发送测试消息'}).click();
+      await channel.getByText(/不得包含空格或换行/).waitFor();
+      await address.fill('invalid-address');
       await channel.getByRole('button',{name:'发送测试消息'}).click();
       await channel.getByText(/完整的飞书机器人 HTTPS 地址/).waitFor();
       assert.equal((await server.request('/api/settings/feishu')).body.private.configured,false);
       await channel.getByRole('button',{name:'取消修改'}).click();
+      assert.equal(await address.inputValue(),'');assert.equal(await address.getAttribute('type'),'password');
       await page.screenshot({path:path.join(qa,'channels-' + width + '.png')});
       assert.equal(await page.evaluate(({number,password})=>
         Object.values(localStorage).some(v=>v.includes(number)||v.includes(password)),{number,password:server.password}),false);

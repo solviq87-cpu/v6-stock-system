@@ -134,3 +134,10 @@ test('old runtime readiness cannot appear as the current configuration while a c
  }
  finish();await reader.refresh();assert.equal(reader.snapshot().status,'ready');
 });
+
+test('re-entering after an unavailable read retries without waiting for the polling interval',async()=>{
+ let reads=0;
+ const reader=createChannelStatusReader({clock:()=>1000,read:async()=>{reads++;if(reads===1)throw Object.assign(Error('fixture'),{status:404});return configured(4);}});
+ const stop=reader.subscribe(()=>{});await reader.refresh();assert.equal(reader.snapshot().status,'unavailable');stop();
+ const stop2=reader.subscribe(()=>{});await reader.refresh();assert.equal(reader.snapshot().status,'ready');assert.equal(reads,2);stop2();
+});

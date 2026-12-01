@@ -198,7 +198,7 @@ async function change(input, deps) {
       const receipt = await deps.probe(proposed.id,proposed.secret,message);
       gatewayStatus = receipt?.status === 'accepted' && receipt.ok ? 'accepted' : receipt?.status === 'rejected' ? 'rejected' : 'unknown';
       if (gatewayStatus !== 'accepted') {
-        throw Object.assign(fault(422, 'FEISHU_PROBE_FAILED', gatewayStatus === 'rejected' ? '飞书网关拒绝，请核对机器人与签名配置。' : '尚未取得飞书网关的有效回执。'), {gatewayStatus});
+        throw Object.assign(fault(422, 'FEISHU_PROBE_FAILED', gatewayStatus === 'rejected' ? '飞书网关未受理。请先逐字符核对机器人地址是否与原始链接完全一致，再检查签名密钥及机器人安全设置。' : '尚未取得飞书网关的有效回执。'), {gatewayStatus});
       }
     }
     if (!deps.authorized() || owner !== deps.binding()) throw fault(403, 'FEISHU_EDITOR_REQUIRED', '身份或主实例角色已变化，请重新登录。');

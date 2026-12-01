@@ -654,27 +654,38 @@ function challengeFor(ctx,purpose) {
 }
 function channelCard(ctx,kind,initial) {
   const label=kind==='private'?'私密飞书':'公共飞书';
-  const card=el('div',{class:'fy-stack'});
+  const card=el('div',{class:'fy-stack'});let clearHook=()=>{};
   function paint(data,message=''){
     if(data?.ok!==true||!Number.isSafeInteger(data.revision)||typeof data[kind]?.configured!=='boolean')
       throw Error('缺少飞书配置回执，请重新读取。');
+    clearHook();
     const channel=data[kind];
     const state=notice(label+' · '+(channel.status==='invalid'?'配置待核对':channel.configured?'已配置 '+(channel.masked||''):'未配置')+
       ' · 签名密钥'+(channel.hasSecret===true?'已设置':channel.hasSecret===false?'未设置':'状态待核验'));
     const mode=select('mode',[['save','保存路由'],...(channel.configured?[['disable','停用路由']]:[])],'save');
-    const hook=input('webhook','','password',{placeholder:channel.configured?'留空沿用已保存地址':'输入机器人 Webhook',autocomplete:'off',spellcheck:false});
+    const hook=input('webhook','','password',{id:'fy-webhook-'+kind,placeholder:channel.configured?'留空沿用已保存地址':'输入机器人 Webhook',autocomplete:'off',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'机器人地址'});
+    const reveal=el('button',{type:'button',class:'fy-button','aria-controls':hook.id,'aria-pressed':'false','aria-label':'显示地址'},'👁 显示地址');
+    function showHook(show){hook.type=show?'text':'password';reveal.setAttribute('aria-pressed',String(show));reveal.setAttribute('aria-label',show?'隐藏地址':'显示地址');reveal.textContent=show?'隐藏地址':'👁 显示地址';}
+    reveal.addEventListener('click',()=>showHook(hook.type==='password'));
+    let rejectedPaste=false;
+    const formatError='请填写完整的飞书机器人 HTTPS 地址；请核对原始链接，不得包含空格或换行。';
+    hook.addEventListener('paste',e=>{const raw=e.clipboardData?.getData('text');if(typeof raw==='string'&&/[\r\n]/.test(raw)){e.preventDefault();rejectedPaste=true;hook.setCustomValidity(formatError);hook.reportValidity();}});
+    hook.addEventListener('input',()=>{rejectedPaste=false;hook.setCustomValidity('');});
+    const clearDraft=()=>{hook.value='';rejectedPaste=false;hook.setCustomValidity('');showHook(false);};clearHook=clearDraft;
     const secret=input('secret','','password',{autocomplete:'new-password',placeholder:'留空沿用当前签名设置'});
     const otp=challengeFor(ctx,'change-feishu');
     const recovery=input('recoveryCode','','password',{autocomplete:'off',maxlength:256});
     const emergency=el('details',{class:'fy-details'},el('summary',{},'旧私密通道不可用'),
       field('部署方签发的一次性飞书配置恢复凭证',recovery));
     emergency.addEventListener('toggle',()=>{if(!emergency.open)recovery.value='';});
-    const fields=[field('操作',mode),field('机器人地址',hook),field('签名密钥',secret),confirmPassword(),
+    const fields=[field('操作',mode),el('div',{class:'fy-stack'},field('机器人地址',hook),reveal,el('small',{},'直接粘贴原始链接；请逐字符核对。格式正确不代表网关受理。')),field('签名密钥',secret),confirmPassword(),
       data.requiresOtp?otp.element:null,data.requiresOtp?emergency:null];
     const invoke=async(action,values)=>{
       const body={channel:kind,action,expectedRevision:data.revision};
       if(action!=='disable'){
-        if(values.get('webhook')?.trim())body.webhook=values.get('webhook').trim();
+        const raw=values.get('webhook');
+        if(rejectedPaste||typeof raw==='string'&&raw!==''&&(/\s/.test(raw)||!/^https:\/\/open\.feishu\.cn\/open-apis\/bot\/v2\/hook\/[\w-]{8,128}\/?$/.test(raw)))throw Error(formatError);
+        if(raw)body.webhook=raw;
         if(values.get('secret')?.trim())body.secret=values.get('secret').trim();
         if(!body.webhook&&!channel.configured)throw Error('请输入机器人地址');
       }
@@ -685,9 +696,10 @@ function channelCard(ctx,kind,initial) {
           else{body.otpToken=otp.take();if(!body.otpToken)throw Error('请先完成飞书配置变更的验证码核验。');}
         }
       }
+      showHook(false);
       return mutation(ctx,'/api/settings/feishu',body);
     };
-    const form=settingForm(ctx,{title:label+'配置',description:'测试会发送一条通道体检消息。停用将清除该路由的凭据。',controls:fields,cancel:otp.clear,
+    const form=settingForm(ctx,{title:label+'配置',description:'测试会发送一条通道体检消息。停用将清除该路由的凭据。',controls:fields,cancel:()=>{clearDraft();otp.clear();},confirmText:'请逐字符核对机器人地址与原始链接完全一致，再确认保存。',
       secondary:{label:'发送测试消息',run:async values=>{
         const r=await invoke('test',values);
         if(!r?.ok||r.gatewayStatus!=='accepted')throw Error('测试消息未取得网关受理回执。');
@@ -697,6 +709,7 @@ function channelCard(ctx,kind,initial) {
         const action=values.get('mode');
         const r=await invoke(action,values);
         if(r?.ok!==true)throw Error('未取得保存回执。');
+        clearDraft();
         const fresh=await request(ctx,'/api/settings/feishu');
         if(r.stage==='awaiting_confirmation'){
           if(!fresh.pending?.ticket||fresh.pending.ticket!==r.pending?.ticket)throw Error('未读回待确认通道，请重新读取。');
@@ -707,8 +720,8 @@ function channelCard(ctx,kind,initial) {
           throw Error('已有写入回执，但当前配置版本或状态已变化。请重新读取。');
         if(!ctx.signal?.aborted)paint(fresh,'已保存并读回当前路由。');return '已保存并读回。';
       }});
-    mode.addEventListener('change',()=>{hook.disabled=secret.disabled=mode.value==='disable';});
-    form.addEventListener('reset',()=>{hook.disabled=false;secret.disabled=false;});
+    mode.addEventListener('change',()=>{hook.disabled=secret.disabled=reveal.disabled=mode.value==='disable';if(hook.disabled)clearDraft();});
+    form.addEventListener('reset',()=>{hook.disabled=secret.disabled=reveal.disabled=false;clearDraft();});
     const pending=kind==='private'&&data.pending?.ticket?settingForm(ctx,{
       title:'确认新的私密接收通道',
       description:'候选机器人 '+data.pending.masked+' · 确认有效至 '+date(data.pending.expiresAt)+'。确认生效前继续使用既有路由。',

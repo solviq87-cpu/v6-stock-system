@@ -155,8 +155,9 @@ export function createChannelStatusReader({read,active=()=>true,clock=Date.now,i
  }
  function subscribe(fn,signal){
   if(signal?.aborted)return ()=>{};
+  const reenter=subscribers.size===0;
   subscribers.add(fn);const stop=()=>{subscribers.delete(fn);signal?.removeEventListener('abort',stop);};
-  signal?.addEventListener('abort',stop,{once:true});fn();void refresh();return stop;
+  signal?.addEventListener('abort',stop,{once:true});fn();void refresh(reenter&&!flight&&current.status==='unavailable');return stop;
  }
  function beginChange(){
   paused++;invalidate('配置正在更新，等待新的读回回执');
