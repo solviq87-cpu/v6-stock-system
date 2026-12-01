@@ -42,3 +42,8 @@
 
 ## 协调登记
 本轮仅修改 quote-cross-check 诊断适配器及测试，未动公共报价入口、全局契约、核心决策、DB、生产配置与双端UI；下一阶段公共入口与契约扩展先登记E1/总管。真实接口在明确上游使用条件、取得授权且允许访问的环境中低频测试，禁止绕过限流、收费或鉴权。 
+
+## 第二批：修复原 BaoStock 5分钟备份链（同一PR）
+原 Python `six-photo-sources.py` 的 `baostock.minute` 请求明确 `frequency='5',adjustflag='3'`，返回 date,time,code,OHLC,volume,amount,adjustflag。原 Node normalize 首取 r.date，导致日期不带分钟、同日重复排序，一条也不能转为有效分钟证据。本批只修 `baostock.minute` 原生字段：独立日期与17位原始bar结束时点核对，严格五分钟收盘网格及交易时段形状、证券身份与未复权标志、非负整数成交量；拒绝重复/逆序、未来bar不入库，未知成交额保留null。仍仅为既有研究备用，既不验证交易日历/授权/连续性，也不冒充1分钟或实时价格，不修改Python请求、不新增轮询/存储。
+新增 `tests/fayo-e2-baostock-minute-backup.test.js`，命令 `cd V6_BO && node --test tests/fayo-e2-baostock-minute-backup.test.js tests/six-photo-backups.test.js tests/six-photo-akshare-compatibility.test.js`。本轮未实跑真实SDK及完整仓库测试，待精确候选CI。字段格式参照第三方BaoStock接口文档镜像 https://github.com/simplerjiang/baostock.NET/blob/main/docs/api/history-k-data.md （不是上游正式授权、实时回执）；官方接口文档与真实样本另验。
+候选元数据补核：Ashare 确切仓库 https://github.com/mpquant/Ashare ，GitHub登记license=null，pushed_at 2025-12-24 UTC，未归档；OpenBB承接仓库 https://github.com/openbq-org/OpenBB，GitHub登记NOASSERTION，pushed_at 2026-11-29 UTC，未归档；其 develop/openbb_platform/pyproject.toml V5 声明 Apache-2.0，原V4版本许可与具体上游数据权限必须另核。均未引入依赖或复制第三方代码。
