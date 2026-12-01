@@ -232,14 +232,16 @@ export function latestSourcedNews(state,{now=Date.now()}={}){
  const unavailable=new Set();
  for(const row of rows){
   const received=published(row.receivedAt);
-  if(Number.isFinite(received)&&received>now)continue;
+  if(Number.isFinite(received)&&received>now||published(row.publishedAt)>now)continue;
   if(row.retracted||row.withdrawn||row.sourceConflict||row.simulated||['withdrawn','retracted','conflict'].includes(row.status)){
    unavailable.add(identity(row));unavailable.add(row.url);
   }
  }
  for(const row of rows){
   const at=published(row.publishedAt), received=published(row.receivedAt);
-  if(unavailable.has(identity(row))||unavailable.has(row.url)||!row.source||!row.title||
+  let url;try{url=new URL(row.url);}catch{continue;}
+  if(url.username||url.password)continue;
+  if(unavailable.has(identity(row))||unavailable.has(row.url)||typeof row.source!=='string'||!row.source.trim()||['未知','来源未知','来源待核验'].includes(row.source.trim())||!row.title||
      !Number.isSafeInteger(at)||at<=0||at>now||row.receivedAt!=null&&(!Number.isSafeInteger(received)||received<at||received>now))continue;
   return {source:row.source,title:row.title,url:row.url,publishedAt:at,receivedAt:Number.isFinite(received)?received:null};
  }

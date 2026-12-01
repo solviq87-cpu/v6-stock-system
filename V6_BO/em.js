@@ -1685,7 +1685,7 @@ async function fetchBatchSnapshotTx(codes) {
         try { quoteAt = require('./src/core/public-market').timestamp(f[30] || ''); } catch {}
         const quoteFreshness = quoteAt === null ? 'unknown' : quoteAt > receivedAt ? 'future' : receivedAt - quoteAt > 15000 ? 'stale' : 'recent-unverified';
         out.push({
-          quoteSource: 'tencent', quoteAt, receivedAt, quoteFreshness, canTrade:quoteFreshness === 'recent-unverified',
+          quoteSource: 'tencent', priceBasis:'unadjusted', quoteAt, receivedAt, quoteFreshness, canTrade:quoteFreshness === 'recent-unverified',
           quoteMode:'public-live-unverified',tradeDate:quoteAt?new Date(quoteAt+28800000).toISOString().slice(0,10):null,
           canNotify:quoteFreshness==='recent-unverified',
           code: m[1], name: f[1], price, pct: scaled(f[32]),

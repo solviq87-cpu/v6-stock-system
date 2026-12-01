@@ -133,9 +133,10 @@ async function run(){
     window.Date=class extends OriginalDate{constructor(...args){super(...(args.length?args:[window.__decisionTestNow]));}static now(){return window.__decisionTestNow;}};
    },{token:fixture.token,at:fixtureNow});
    const page=await context.newPage(),errors=[],external=[],writes=[],reads=[];
+   let apiCount=0;
    let mode='valid',holdCode=null,held=null;
    page.on('pageerror',error=>errors.push(error.message));
-   page.on('request',request=>{const url=new URL(request.url());if(request.method()==='POST')writes.push({path:url.pathname,body:request.postDataJSON()});
+   page.on('request',request=>{const url=new URL(request.url());if(url.pathname.startsWith('/api/'))apiCount++;if(request.method()==='POST')writes.push({path:url.pathname,body:request.postDataJSON()});
     else if(url.pathname==='/api/kline')reads.push(url.pathname+url.search);});
    await page.route('**/*',async route=>{
     const url=new URL(route.request().url());
@@ -155,7 +156,7 @@ async function run(){
     const started=performance.now();
     await page.goto(origin+viewport.path,{waitUntil:'domcontentloaded'});
     await page.locator('.fy-decision-card').first().waitFor({timeout:5000});
-    const elapsed=performance.now()-started;
+    const elapsed=performance.now()-started,firstPlanRequests=apiCount;
     assert.ok(elapsed<5000,viewport.path+' actionable plans appear within five seconds: '+elapsed);
     assert.equal(await page.locator('.fy-decision-card').count(),3);
     try{
@@ -329,7 +330,7 @@ async function run(){
     await page.waitForURL(url=>url.hash==='#/assets/holdings');
     await page.locator('[data-participation-lifecycle=positions]').waitFor();
     assert.deepEqual(errors,[],'no browser errors');assert.deepEqual(external,[],'no external browser requests');
-    report.views.push({...viewport,firstPlanMs:Math.round(elapsed),shape,linkedCode:'600001',linkedDay:day,scrollRestored:true,horizontalScrollRestored:true,savedHorizontal,
+    report.views.push({...viewport,firstPlanMs:Math.round(elapsed),firstPlanRequests,shape,linkedCode:'600001',linkedDay:day,scrollRestored:true,horizontalScrollRestored:true,savedHorizontal,
      reasoningRestored:true,sectorBeyondBrief:true,sectorPickerAligned:true,sectorDisclosurePreserved:true,
      fundsOriginalTimeUnknown:true,executionStates:['not-planned','waiting-condition','frozen'],linkingPaperMutations:0,paperMutations:writes.filter(r=>r.path==='/api/paper').length,errors});
    }catch(error){

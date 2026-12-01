@@ -1,0 +1,176 @@
+'use strict';
+const path=require('node:path');
+const fs=require('node:fs');
+const store=require('./research-workspace-store');
+const {isAShareCalendarDate:validDay,aShareCalendarDate}=require('./a-share-calendar');
+const {readResearchCalendar,symbolExchange}=require('./research-calendar-source');
+const {declaredObservationProblem}=require('./research-workspace-decision');
+const benchmark=require('./pick-review-benchmark');
+const {readExecutionSources,executionEvidence}=require('./pick-execution-evidence');
+const {expectationGapReplay,openingArchive}=require('./expectation-gap-replay');
+const horizons=[1,3,5];
+const close=day=>Date.parse(day+'T15:10:00+08:00');
+const positive=x=>typeof x==='number'&&Number.isFinite(x)&&x>0;
+const clock=x=>Number.isSafeInteger(x)&&x>0;
+const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const dayDir=(root,day)=>{
+ if(!validDay(day))throw Error('名单日期无效');
+ return path.join(store.privateRoot(root),day);
+};
+function appendChanged(root,day,type,key,value,authorize,now){
+ const dir=dayDir(root,day),events=store.readEvents(dir),last=events.filter(e=>e.data.type===type).at(-1);
+ if(last?.data.key===key)return last;
+ return store.appendEvent(dir,'diagnostic',{type,day,key,...value},{
+  requestId:store.digest([day,type,last?.hash||null,key]),now,beforeCommit:authorize,
+  beforeCommitLocked:({events:locked})=>locked.filter(e=>e.data.type===type).at(-1)?.hash===last?.hash
+ });
+}
+function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
+ if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
+ const at=board?.calculatedAt,day=board?.day;
+ if(board?.authority!=='fayo-decision-center'||board.schemaVersion!==1||!clock(at)||at>now||now-at>15000||
+    day!==aShareCalendarDate(now)||!validDay(day)||board.sessionOpen!==true||!board.scan||!Array.isArray(board.cards))throw Error('只接受当次交易时段决策');
+ const selected=board.cards.map(card=>{
+  const q=card.quoteBasis,plan=card.plan;
+  if(card.authority!==board.authority||card.day!==day||!hash(card.decisionId)||plan?.decisionId!==card.decisionId||
+     q?.code!==card.code||q.price!==plan.buyHigh||!positive(q.price)||!q.source||!clock(q.quoteAt)||
+     at-q.quoteAt>15000||q.receivedAt<q.quoteAt||!clock(q.receivedAt)||q.receivedAt>at)throw Error('原始入选依据不完整');
+  return {code:card.code,name:card.name,role:'selected',sector:card.sector||null,decisionId:card.decisionId,reason:card.reason,
+   price:q.price,source:q.source,quoteAt:q.quoteAt,receivedAt:q.receivedAt,priceBasis:card.priceBasis||null,
+   strategyAt:card.strategyAt,strategies:(card.resonanceStrategies||[]).map(s=>({id:s.id,label:s.label})),
+   opposition:(card.council?.views||[]).filter(v=>v.vote!=='支持').map(v=>({label:v.label,vote:v.vote,missing:v.missing})),
+   plan:{buyLow:plan.buyLow,buyHigh:plan.buyHigh,target:plan.target,stop:plan.stop,validThrough:Math.min(at,q.quoteAt)+15000},
+   evidence:card.conclusion?.evidence||[],lineage:card.lineage||null};
+ });
+ const controls=(board.reviewControls||[]).filter(row=>!selected.some(card=>card.code===row.code)).map(row=>({...row}));
+ const complete=board.scan.outcome==='screened-empty';
+ const status=selected.length?'selected':complete?'screened-empty':board.scan.outcome==='risk-blocked'?'risk-blocked':'unavailable';
+ for(const row of [...selected,...controls])row.benchmarkAnchor=benchmark.forPick(board.reviewIndices||[],row.code,row.quoteAt);
+ const protocol=board.reviewStudy?require('./pick-review-protocol').registration(day,at,board.ruleFingerprint,calendarFile):null;
+ const value={at,status,protocol,study:board.reviewStudy||null,rule:board.ruleVersion,ruleFingerprint:board.ruleFingerprint||null,
+  market:{day:board.day,metrics:board.weather.metrics||{},basis:board.weather.basis||[],missing:board.weather.missing||[]},scan:board.scan,blockedCounts:board.blockedCounts||{},reasons:board.reasons,weather:board.weather.status,selected,controls};
+ // Preserve the first quote and append changed plans, membership, evidence or controls. Read time alone cannot create a revision.
+ const key=store.digest({status,protocol:protocol?.fingerprint||null,study:value.study,rule:value.rule,ruleFingerprint:value.ruleFingerprint,weather:value.weather,scanStatus:board.scan.status,
+  selected:selected.map(s=>[s.decisionId,s.reason,s.strategies,s.opposition,s.evidence]),controls:controls.map(r=>[r.code,r.role,r.reason])});
+ return appendChanged(root,day,'daily-pick-freeze',key,value,authorize,now);
+}
+function stockWindow(pick,sessions,days,events,now){
+ const target=sessions[days-1],base={days,target:target||null,status:'calendar-unknown',ohlc:null,changePct:null,
+  execution:'unknown',benchmark:null,netReturn:null,source:null,receivedAt:null};
+ if(!target)return base;
+ if(now<close(target))return {...base,status:'pending-close'};
+ const dated=events.filter(e=>e.kind==='analysis'&&e.data.symbol===pick.code&&e.data.priceBasis==='unadjusted'&&
+  e.data.provider===pick.source&&hash(e.data.observationHash)&&e.recordedAt<=now&&e.data.asOf<=e.recordedAt&&e.data.asOf>=close(target));
+ const matches=[];
+ for(const e of dated){
+  if(!Array.isArray(e.data.bars))return {...base,status:'invalid-bar'};
+  const b=e.data.bars.find(b=>b?.date===target);if(!b)continue;
+  const identity={symbol:pick.code,provider:pick.source,source:pick.source,priceBasis:'unadjusted',currency:'CNY'};
+  if(declaredObservationProblem(b,identity,e.data.asOf)||!clock(b.knownAt)||b.knownAt<close(target)||
+     !['open','high','low','close'].every(k=>positive(b[k]))||b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close))return {...base,status:'invalid-bar'};
+  matches.push({e,b});
+ }
+ if(!matches.length)return {...base,status:'missing-bar'};
+ const {e,b}=matches.at(-1);
+ if(matches.some(m=>['open','high','low','close','suspended','volume'].some(k=>m.b[k]!==b[k])))return {...base,status:'conflict'};
+ const meta={...base,source:e.data.provider,receivedAt:e.recordedAt,archiveHash:e.hash,observationHash:e.data.observationHash};
+ if(b.suspended===true||b.volume===0)return {...meta,status:'suspended-or-no-volume'};
+ const ohlc={open:b.open,high:b.high,low:b.low,close:b.close};
+ if(pick.priceBasis!=='unadjusted')return {...meta,ohlc,status:'basis-unknown'};
+ if(!positive(b.volume))return {...meta,ohlc,status:'volume-unknown'};
+ const windowDates=sessions.slice(0,days);
+ const actionUnresolved=windowDates.some(date=>{
+  const bar=e.data.bars.find(row=>row.date===date);
+  return !bar||bar.corporateAction!==false||!clock(bar.corporateActionKnownAt)||bar.corporateActionKnownAt>e.data.asOf;
+ });
+ // Raw OHLC is visible even when an intervening company action makes performance attribution unsafe.
+ const changePct=(b.close/pick.price-1)*100;
+ const levels=pick.plan;
+ const touches=levels?{target:b.high>=levels.target,stop:b.low<=levels.stop}:null;
+ return {...meta,ohlc,rawChangePct:Number.isFinite(changePct)?changePct:null,touches,order:touches?.target&&touches?.stop?'unknown-intraday-order':null,
+  status:actionUnresolved?'corporate-action-unknown':!Number.isFinite(changePct)?'invalid-return':'observed',
+  changePct:!actionUnresolved&&Number.isFinite(changePct)?changePct:null};
+}
+function dateList(root){
+ const dir=store.privateRoot(root);
+ if(!fs.existsSync(dir))return [];
+ return fs.readdirSync(dir,{withFileTypes:true}).filter(f=>f.isDirectory()&&validDay(f.name)).map(f=>f.name).sort();
+}
+function dueReviewDay(days,tradeDates,{after='',through,prioritySlot=3}){
+ const available=days.filter(d=>d<=through),dates=tradeDates.filter(d=>d<=through);
+ const last=dates.at(-1),i=dates.indexOf(last);
+ const focused=prioritySlot<3&&i>=0?dates[i-horizons[prioritySlot]]:null;
+ if(focused&&available.includes(focused))return {day:focused,backlog:false};
+ return {day:available.find(d=>d>after)||available[0]||null,backlog:true};
+}
+function frozenRevision({root,day,code,revision,now=Date.now()}){
+ if(!hash(revision)||!/^\d{6}$/.test(code)||!validDay(day))throw Error('冻结版本身份无效');
+ const event=store.readEvents(dayDir(root,day),{asOf:now}).find(e=>e.hash===revision&&e.data.type==='daily-pick-freeze');
+ const row=event&&[...event.data.selected,...event.data.controls].find(r=>r.code===code);
+ if(!row)return {status:'unavailable',day,code};
+ return {status:'observed',day,code,revision,at:event.data.at,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,
+  role:row.role,reason:row.reason,quoteAt:row.quoteAt,source:row.source,price:row.price,plan:row.plan||null,opposition:row.opposition||[]};
+}
+function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeries,manualRoot,executionRoot,auctionRoot,save=false,authorize}){
+ const calendar=readResearchCalendar({asOf:now,calendarFile});
+ const previous=calendar.tradeDates.filter(d=>d<aShareCalendarDate(now)).at(-1);
+ day=day||previous;
+ if(!day)return {status:'calendar-unknown',day:null,rows:[],counts:null};
+ const events=store.readEvents(dayDir(root,day),{asOf:now}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze');
+ if(!frozen.length)return {status:'no-freeze',day,rows:[],counts:null};
+ const first=new Map();
+ for(const event of frozen){
+  for(const row of [...event.data.selected,...event.data.controls]){
+   const id=row.role+'/'+row.code,prior=first.get(id);
+   if(prior){if(prior.versions.at(-1)!==event.hash)prior.versions.push(event.hash);continue;}
+   first.set(id,{...row,study:event.data.study,at:event.data.at,freezeHash:event.hash,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,market:event.data.market||null,versions:[event.hash]});
+  }
+ }
+ const latest=events.filter(e=>e.data.type==='daily-pick-outcomes').at(-1);
+ const history=save&&first.size?store.readEvents(workspaceRoot,{asOf:now}):[];
+ const receipts=new Map((latest?.data.facts||[]).map(([freeze,code,role,windows])=>[[freeze,code,role].join('/'),windows]));
+ const calendars=new Map(),openingByDay=new Map();
+ const fills=save&&first.size?readExecutionSources({manualRoot,executionRoot,day,now}):{};
+ const rows=[...first.values()].map(row=>{
+  let exchange;try{exchange=symbolExchange(row.code);}catch{exchange='unknown';}
+  if(!calendars.has(exchange))calendars.set(exchange,readResearchCalendar({asOf:now,symbol:row.code,calendarFile}));
+  const c=calendars.get(exchange),i=c.tradeDates.indexOf(day),sessions=i>=0?c.tradeDates.slice(i+1):[];
+  const old=receipts.get([row.freezeHash,row.code,row.role].join('/'));
+  const windows=horizons.map((h,i)=>{
+   if(!save&&old&&old[i].target===sessions[h-1]&&old[i].status!=='pending-close')return old[i];
+   const w=stockWindow(row,sessions,h,history,now);
+   if(!save&&w.status==='missing-bar')return {...w,status:'awaiting-review'};
+   return {...w,benchmark:benchmark.closingIndex(row.benchmarkAnchor,w.target,indexSeries,now,old?.[i]?.benchmark)};
+
+  });
+  const stored=latest?.data.scenarios?.find(item=>item.freezeHash===row.freezeHash&&item.code===row.code);
+  if(save&&new Date(day).getUTCDay()===5&&sessions[1]&&!openingByDay.has(sessions[1]))
+   openingByDay.set(sessions[1],openingArchive(auctionRoot,sessions[1]));
+  const scenario=save&&row.role==='selected'?expectationGapReplay(row,day,sessions,history,now,openingByDay.get(sessions[1])):stored?.value||null;
+  const previousFill=latest?.data.fills?.find(f=>f.id===row.decisionId)?.evidence;
+  const execution=save?executionEvidence(row,day,fills,now):previousFill||null;
+  return {...row,execution,scenario,calendarHash:c.metadata?.sha256||null,windows};
+ });
+ const picked=rows.filter(r=>r.role==='selected'),last=frozen.at(-1);
+ const counts={selected:picked.length,observed:0,up:0,down:0,flat:0,unknown:0,pending:0};
+ for(const row of picked){
+  const w=row.windows[0];
+  if(w.status==='pending-close')counts.pending++;
+  else if(w.status!=='observed')counts.unknown++;
+  else {counts.observed++;counts[w.changePct>0?'up':w.changePct<0?'down':'flat']++;}
+ }
+ const status=picked.length?'selected':frozen.some(e=>e.data.status==='unavailable')?'coverage-incomplete':frozen.every(e=>e.data.status==='risk-blocked')?'risk-blocked':'screened-empty';
+ const priorDay=calendar.tradeDates.filter(d=>d<day).at(-1);
+ const prior=save&&priorDay?store.readEvents(dayDir(root,priorDay),{asOf:now}).filter(e=>e.data.type==='daily-pick-outcomes').at(-1)?.data.health:null;
+ const diagnostics=require('./pick-review-diagnostics').dailyDiagnostics(frozen,rows,save?prior:latest?.data.priorHealth);
+ const result={day,status,counts,rows,diagnostics,freezeCount:frozen.length,lastFreezeHash:last.hash,fullSessionCertified:false};
+ if(save){
+  const facts=rows.map(r=>[r.freezeHash,r.code,r.role,r.windows]);
+  const scenarios=rows.filter(r=>r.scenario).map(r=>({code:r.code,freezeHash:r.freezeHash,value:r.scenario}));
+  const fills=rows.filter(r=>r.decisionId).map(r=>({id:r.decisionId,evidence:r.execution}));
+  const key=store.digest([last.hash,facts,scenarios,fills,diagnostics.pairedDay,diagnostics.recent,prior||null]);
+  result.reviewHash=appendChanged(root,day,'daily-pick-outcomes',key,{at:now,pairedDay:diagnostics.pairedDay,lastFreezeHash:last.hash,counts,facts,scenarios,fills,health:diagnostics.recent,priorHealth:prior||null},authorize,now).hash;
+ }else result.reviewHash=latest?.data.lastFreezeHash===last.hash?latest.hash:null;
+ return result;
+}
+module.exports={freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision};

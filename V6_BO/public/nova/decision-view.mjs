@@ -93,7 +93,7 @@ export function createDecisionHome(ctx,brief=null){
  const executionBar=h('div',{class:'fy-decision-execution'},h('strong',{},'今日执行清单'),checklist);
  const host=h('section',{class:brief?'fy-decision-board fy-brief-board':'fy-decision-board','aria-label':'今日作战台'},
   brief ? null : h('header',{},h('div',{},h('span',{class:'fy-decision-kicker'},'FAYO / TODAY'),h('h1',{},'今日作战台')),count),
-  brief?.hero || weather,cards,executionBar,brief?.overview,brief?.account,executionProof,coverage,rules,links,queries);
+  brief?.hero || weather,cards,executionBar,brief?.overview,brief?.review,brief?.account,executionProof,coverage,rules,links,queries);
  let board=null,lastDay='',readError='',restoredCards=false,execution=null;
  const history=new Map(),pending=new Set();
  const active=()=>!ctx.signal?.aborted;

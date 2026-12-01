@@ -1,0 +1,129 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {dailyReview,freezeBoard}=require('../src/core/daily-pick-review');
+const {appendEvent,readEvents}=require('../src/core/research-workspace-store');
+const {createFixture}=require('./helpers/v6-studio-fixture');
+const day='2026-11-20',at=Date.parse(day+'T10:10:00+08:00'),target='2026-11-23',after=Date.parse(target+'T16:10:00+08:00');
+const authorize=()=>true;
+function setup(t){
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-replay-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ return {root:path.join(dir,'picks'),workspaceRoot:path.join(dir,'research'),day,authorize};
+}
+function board(now=at){
+ const decisionId='a'.repeat(64);
+ return {authority:'fayo-decision-center',schemaVersion:1,day,calculatedAt:now,sessionOpen:true,ruleVersion:'native-test-rule',
+  scan:{status:'finished',validQuotes:1,examined:1},weather:{status:'green',canConsider:true},reasons:[],reviewControls:[],
+  cards:[{code:'600000',authority:'fayo-decision-center',day,decisionId,reason:'原量价',priceBasis:'unadjusted',
+   plan:{decisionId,buyLow:9.8,buyHigh:10,target:12,stop:9},quoteBasis:{code:'600000',price:10,source:'tencent',quoteAt:now-500,receivedAt:now-200},
+   resonanceStrategies:[{id:'volume',label:'量价'}],conclusion:{evidence:[]}}]};
+}
+function observe(root,bar,now=after){
+ const b={date:target,open:9,high:12,low:8,close:9.5,volume:9000,knownAt:after-3000,corporateAction:false,corporateActionKnownAt:after-4000,...bar};
+ return appendEvent(root,'analysis',{asOf:now-2000,symbol:'600000',provider:'tencent',observationHash:'f'.repeat(64),priceBasis:'unadjusted',bars:[b]},
+  {requestId:'source_'+now,now});
+}
+test('the actual native journal freezes once, retains changed and withdrawn selections, and observes a Friday cohort on Monday',t=>{
+ const cfg=setup(t),b=board();const f=freezeBoard(cfg.root,b,{now:at,authorize});
+ assert.equal(freezeBoard(cfg.root,b,{now:at,authorize}).hash,f.hash);
+ const changed=board(at+1000);changed.cards[0].decisionId='b'.repeat(64);changed.cards[0].plan.decisionId=changed.cards[0].decisionId;
+ const v=freezeBoard(cfg.root,changed,{now:at+1000,authorize});assert.notEqual(v.hash,f.hash);
+ const {frozenRevision}=require('../src/core/daily-pick-review');
+ const version={...cfg,code:'600000',revision:v.hash};
+ assert.equal(frozenRevision({...version,now:at}).status,'unavailable');
+ assert.equal(frozenRevision({...version,now:at+1000}).rule,'native-test-rule');
+ assert.equal(frozenRevision({...version,now:at+1000,code:'000001'}).status,'unavailable');
+ const empty={...board(at+2000),cards:[]};freezeBoard(cfg.root,empty,{now:at+2000,authorize});
+ const early=dailyReview({...cfg,now:at+3000});assert.equal(early.rows[0].windows[0].target,target);assert.equal(early.counts.pending,1);
+ observe(cfg.workspaceRoot,{});const done=dailyReview({...cfg,now:after+1000,save:true});
+ assert.equal(done.counts.selected,1);assert.equal(done.counts.down,1);assert.equal(done.rows[0].freezeHash,f.hash);
+ assert.deepEqual(done.rows[0].versions,[f.hash,v.hash]);const w=done.rows[0].windows[0];
+ assert.equal(w.order,'unknown-intraday-order');assert.equal(w.execution,'unknown');assert.equal(w.ohlc.open,9);assert.equal(w.netReturn,null);
+ assert.deepEqual(done.rows[0].windows.map(w=>w.target),['2026-11-23','2026-11-25','2026-11-27']);
+ assert.equal(dailyReview({...cfg,now:after+2000,save:true}).reviewHash,done.reviewHash);
+ assert.equal(dailyReview({...cfg,now:after+3000}).counts.down,1);
+ observe(cfg.workspaceRoot,{close:10.3},after+4000);
+ const corrected=dailyReview({...cfg,now:after+4500,save:true});
+ assert.equal(corrected.counts.unknown,1);assert.equal(corrected.rows[0].windows[0].status,'conflict');
+ assert.equal(readEvents(path.join(cfg.root,day)).filter(e=>e.data.type==='daily-pick-outcomes').length,2);
+});
+test('lost sources, verified empty, no freeze and late snapshots stay distinct',t=>{
+ const cfg=setup(t),b=board();b.cards=[];b.scan.outcome='screened-empty';
+ assert.equal(dailyReview({...cfg,now:at}).counts,null);
+ freezeBoard(cfg.root,b,{now:at,authorize});assert.equal(dailyReview({...cfg,now:at}).status,'screened-empty');
+ b.scan.status='partial';b.scan.outcome='incomplete';freezeBoard(cfg.root,b,{now:at,authorize});assert.equal(dailyReview({...cfg,now:at}).status,'coverage-incomplete');
+ assert.throws(()=>freezeBoard(cfg.root,b,{now:after,authorize}));
+ assert.throws(()=>freezeBoard(cfg.root,b,{now:at,authorize:()=>false}));
+});
+test('missing prices and suspensions remain in the denominator and after-close observations cannot enter a historical selection',t=>{
+ const cfg=setup(t);freezeBoard(cfg.root,board(),{now:at,authorize});
+ const missing=dailyReview({...cfg,now:after,save:true});assert.equal(missing.counts.unknown,1);
+ observe(cfg.workspaceRoot,{suspended:true,volume:0},after+500);
+ const result=dailyReview({...cfg,now:after+1000,save:true});assert.equal(result.rows[0].windows[0].status,'suspended-or-no-volume');
+ assert.equal(dailyReview({...cfg,now:at}).rows[0].windows[0].status,'pending-close');
+});
+test('isolated native review endpoint leaves missing records unknown and keeps the viewer outside the private journal',async t=>{
+ const server=await createFixture({count:0});t.after(()=>server.close());
+ const url='/api/decision-center/pick-review?day='+day;
+ const reply=await server.request(url);assert.equal(reply.body.ok,true);assert.equal(reply.body.result.counts,null);
+ const viewer=await server.request(url,'GET',null,server.viewerToken);assert.equal(viewer.body.locked,true);assert.equal(viewer.body.result,undefined);
+});
+test('exchange-sample coverage keeps absent prices, explicit suspension, duplicate identifiers and the unknown listed denominator',()=>{
+ const {scanCoverage}=require('../src/core/candidate-scan-coverage');
+ const result=scanCoverage({universe:[{code:'600000',price:3,volume:0,suspended:true},{code:'000001',sector:'银行',price:null},
+  {code:'000001',price:5},{code:'bad'}],prescreened:['600000'],scored:[]});
+ assert.equal(result.expectedListed,null);assert.equal(result.positivePrices,1);assert.equal(result.invalidIdentifiers,1);
+ assert.equal(result.duplicates,1);assert.equal(result.groups.find(g=>g.name==='明确停牌').received,1);
+ assert.equal(result.groups.find(g=>g.name==='SZSE').positivePrice,0);
+});
+test('the aligned benchmark uses a frozen same-second index and an actual archived close; revised closes retain conflict',()=>{
+ const api=require('../src/core/pick-review-benchmark');
+ const quote={code:'1.000001',quoteSource:'tencent-index',price:3000,quoteAt:at-1000,receivedAt:at-500};
+ const anchors=api.anchors([quote,{...quote,sourceConflict:true}],at);
+ assert.equal(anchors.length,1);assert.equal(api.forPick(anchors,'600000',at),null);
+ const anchor=api.forPick(anchors,'600000',quote.quoteAt);
+ const series=[{code:quote.code,knownAt:after,day:target,source:'已入库指数日线',bars:[[target,3030]]}];
+ const end=api.closingIndex(anchor,target,series,after+1);assert.equal(end.status,'observed');assert.ok(Math.abs(end.changePct-1)<1e-8);
+ assert.deepEqual(api.closingIndex(anchor,target,[],after+1000,end),end);
+ series[0].bars[0][1]=3020;assert.equal(api.closingIndex(anchor,target,series,after+2000,end).status,'conflict');
+});
+test('native scheduler retries a rejected freeze and rotates missing original close collection with bounded retries',async()=>{
+ const {createDailyPickRuntime}=require('../src/server/daily-pick-runtime');
+ let t=at,retry=true,open=true;const calls=[],captures=[];
+ const b=board(),service=createDailyPickRuntime({enabled:()=>true,session:()=>({openDay:open,minute:open?610:970}),decision:async()=>b,
+  now:()=>t,options:()=>({}),collect:row=>captures.push(row.symbol),job:async p=>{
+   calls.push(p.action);if(retry){retry=false;return {ok:false};}return {ok:true,result:{day,needed:[{symbol:'600000',provider:'tencent'}]}};
+  }});
+ await assert.rejects(service.tick());await service.tick();await service.tick();
+ assert.deepEqual(calls,['daily-pick-freeze','daily-pick-freeze']);
+ open=false;t=after;await service.tick();t+=60000;await service.tick();assert.deepEqual(captures,['600000']);
+});
+test('an opening receipt visible by 09:30 may describe a gap; a later close or a late opening receipt cannot explain it',()=>{
+ const {expectationGapReplay}=require('../src/core/expectation-gap-replay');
+ const tuesday='2026-11-24',cut=Date.parse(tuesday+'T09:30:00+08:00'),print={code:'600000',day:tuesday,source:'腾讯逐笔成交与当日分时',
+  quoteAt:cut-300000,knownAt:cut-200,price:9,openPct:-7,lots:100,amountYuan:100000};
+ const pick={code:'600000',source:'tencent'};
+ const read=rows=>expectationGapReplay(pick,day,[target,tuesday],[],cut+1000,{rows,fingerprint:'a'.repeat(64)});
+ assert.equal(read([print]).stages[2].facts[0].openingGapPct,-7);
+ assert.equal(read([{...print,knownAt:cut+1}]).stages[2].status,'unavailable-at-cutoff');
+ assert.equal(read([print]).stages[3].status,'pending');assert.equal(read([print]).cause,'unknown');
+});
+test('backfill prioritizes the newly due 1, 3 and 5-session cohorts and reserves one slot for older missed dates',()=>{
+ const {dueReviewDay}=require('../src/core/daily-pick-review');
+ const dates=['2026-11-16','2026-11-17','2026-11-18','2026-11-19','2026-11-20','2026-11-23'];
+ for(const [slot,expected] of [[0,'2026-11-20'],[1,'2026-11-18'],[2,'2026-11-16'],[3,'2026-11-17']]){
+  assert.equal(dueReviewDay(dates,dates,{through:target,after:dates[0],prioritySlot:slot}).day,expected);
+ }
+});
+
+test('the original selection preregisters disjoint exchange windows with embargo and never substitutes a later matched pair',()=>{
+ const {registration,pairedDay}=require('../src/core/pick-review-protocol');
+ const original=registration(day,at,'1'.repeat(64));
+ assert.ok(original);assert.equal(original.spec.purgeSessions,5);
+ assert.ok(original.spec.training[1]<original.spec.validation[0]&&original.spec.validation[1]<original.spec.holdout[0]);
+ assert.equal(registration(day,at,null),null);
+ const event={hash:'a',data:{day,selected:[{code:'600000'}],protocol:original,weather:'green'}};
+ const later={...event,hash:'b'};
+ const paired={paired:true,selectedGross:3,comparisonGross:1};
+ assert.equal(pairedDay([event,later],[{freezeHash:'b',baseline:paired}]).matchedGrossDeltaPct,null);
+ assert.equal(pairedDay([event],[{freezeHash:'a',baseline:paired}]).matchedGrossDeltaPct,2);
+});

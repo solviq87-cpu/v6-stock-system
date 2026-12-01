@@ -5466,7 +5466,9 @@ async function rebuildPool({follow = false} = {}) {
   const beforeCapN = picked.length;
   picked = picked.slice(0, POOL_CAP);
   if (beforeCapN > POOL_CAP) console.log(`[pool] 过闸 ${beforeCapN} 只，按最终顺序取前 ${POOL_CAP} 只入池（池上限）`);
+  const coverage=require('./src/core/candidate-scan-coverage').scanCoverage({universe,prescreened:codes,scored});
   const scanReceipt = {
+    coverage,
       day:tradeKey, receivedAt:universeReceivedAt, finishedAt:Date.now(),
       observed:new Set(universe.map(row=>row.code)).size, eligible:new Set(all.map(row=>row.code)).size,
       prescreened:codes.length, scored:scored.length, currentHistory:codes.filter(code=>
@@ -5482,6 +5484,9 @@ async function rebuildPool({follow = false} = {}) {
   //    导致面板恒显「未产出」(t=0) 掩盖真实产出。rebuildPool 跑完即标记 fresh(有票)/empty(宁缺毋滥空池)，
   //    与 ztPool/sectors 等数组池口径一致（数组池 .time 不挂，line 显示「更新于 」同源行为，非本改引入）。
   staleMark('candidatePool', picked.length ? 'fresh' : 'empty');
+  // Observe the freshly published pool even between regular research ticks; the original trading path does not wait.
+  if(process.env.V6_ISOLATED_BOOT_SMOKE!=='1')setImmediate(()=>dailyPickRuntime().tick().catch(()=>
+    console.error('[daily-pick] 新候选发布后的冻结待复核')));
   // ⛔ 精选池基准日（2026-10-06）：池里的评分 / 获利筹码 / 90日板数 / 八字四维度全靠 K 线算，
   //    而 K 线由另一路独立的定时器 klineBackfill 补，本函数拉新失败时还会退回【最多 8 天前】的
   //    磁盘缓存（上面 stale 兜底那一段）—— 评分是旧数据算出来的，用户却完全看不出来。
@@ -15713,7 +15718,7 @@ function decisionCenterInput(includePrivate=false) {
       source,sourceAt,asOf:now,throughDay:bars.at(-1).date,adjustment:'qfq'};
   }
   const decisionFinancials=includePrivate?decisionFinancialReader().read(state.pool.slice(0,10).map(row=>row.code),{now}):null;
-  return {...state,candidateScanReceipt:S.candidateScanReceipt,decisionQuotes,decisionLevels,decisionQualityHistory,decisionFinancials,
+  return {...state,decisionRuleFingerprint:SIGNAL_RULE_SOURCE_HASH,collectRankingStudy:includePrivate,candidateScanReceipt:S.candidateScanReceipt,decisionQuotes,decisionLevels,decisionQualityHistory,decisionFinancials,
     decisionApprovedRanking:includePrivate?approvedFactorCache().read({day:aShareCalendarDate(now)}):null,
     crossChecksByCode:Object.fromEntries(decisionCrossChecks),
     decisionAccountEvidence:includePrivate&&state.paper?.pool&&Number.isSafeInteger(state.now)?
@@ -15724,6 +15729,7 @@ async function decisionCenterFor(includePrivate=false) {
   const input=decisionCenterInput(includePrivate);
   const result=await require('./src/core/decision-center').buildDecisionCenter(input,{now:Date.now()});
   // The first screen only reads an in-memory projection, never a private journal replay.
+  if(!includePrivate){delete result.reviewControls;delete result.reviewStudy;}
   if(includePrivate&&result.day)result.executionChecklist=executionChecklistCache().read({day:result.day,candidates:result.cards});
   return result;
 }
@@ -15737,6 +15743,23 @@ let _decisionFinancialReader=null,_decisionBackground=null;
 function decisionFinancialReader(){
   return _decisionFinancialReader||(_decisionFinancialReader=require('./src/server/decision-financial-cache').createDecisionFinancialCache({
     evidenceRoot:stockObservationOptions().evidenceRoot,observationRoot:stockObservationOptions().observationRoot,ttlMs:30000}));
+}
+function dailyPickOptions(){
+  const options=stockObservationOptions();
+  return {root:process.env.V6_DAILY_PICK_DIR||path.join(__dirname,'data','daily-pick-research'),
+    workspaceRoot:options.workspaceRoot,calendarFile:options.calendarFile,manualRoot:manualResearchLedgerDir(),
+    executionRoot:path.join(shortlineResearchDir(),'execution-reports'),auctionRoot:path.join(__dirname,'data','auction-observations')};
+}
+let _dailyPickRuntime=null;
+function dailyPickRuntime(){
+  return _dailyPickRuntime??=require('./src/server/daily-pick-runtime').createDailyPickRuntime({
+    options:dailyPickOptions,enabled:()=>!isReplica()&&researchPrimary()&&decisionCenterEnabled(),
+    session:marketDisplaySession,decision:()=>decisionCenterFor(true),indices:()=>marketRecovery().display().indexSeries||[],
+    collect:({symbol,provider})=>require('./src/server/stock-observation-job').runStockObservationJob({
+      symbol,provider,historyDays:120,includeContext:false,includeFinancials:false,trigger:'decision-review-history'
+    },{...stockObservationOptions(),jobGroup:'automatic'}),
+    job:require('./src/server/research-workspace-job').runWorkspaceJob
+  });
 }
 function decisionBackground(){
   return _decisionBackground||(_decisionBackground=require('./src/server/decision-center-background').createDecisionCenterBackground({
@@ -16578,7 +16601,7 @@ function ingestPx(rows) {
     if (previous && Number.isSafeInteger(previous.quoteAt) && previous.quoteAt > s.quoteAt) continue;
     // Retain only bounded scalar inputs; never hold a mutable provider object or whole payload.
     const wireQuote={};let bounded=true;
-    for(const key of ['code','name','price','volume','preClose','quoteAt','receivedAt','quoteSource','quoteMode','mode','canTrade','canNotify','simulated','readOnlyBackup','imported','fixture','mock','synthetic','tradable','suspended']){
+    for(const key of ['code','name','price','priceBasis','volume','preClose','quoteAt','receivedAt','quoteSource','quoteMode','mode','canTrade','canNotify','simulated','readOnlyBackup','imported','fixture','mock','synthetic','tradable','suspended']){
       const value=s[key];if(value===undefined)continue;
       if(value===null||typeof value==='boolean'||typeof value==='number'&&Number.isFinite(value)||typeof value==='string'&&value.length<=240)wireQuote[key]=value;
       else {bounded=false;break;}
@@ -21597,7 +21620,7 @@ const _httpBootstrap = createDashboardServer({
         ['holdings',HOLD_WATCH_MS],['pool',POOL_REBUILD_MS],['myrules',MYRULES_SCAN_MS],
         ['global',60000],['breadth',300000],['news',120000],['session-index',5000],
         ['decision-cross-check',30000],['paper-conditions',5000],['decision-background',60000],
-        ['center-evidence',5000],['risk-participation',5000],['execution-evidence',5000],
+        ['daily-pick-review',15000],['center-evidence',5000],['risk-participation',5000],['execution-evidence',5000],
         ['model-feedback',5000],['runtime-acceptance',60000]
       ].map(([id,intervalMs])=>({id,intervalMs,maxRunMs:900000})));
       const readSessionIndices=()=>{
@@ -21609,6 +21632,7 @@ const _httpBootstrap = createDashboardServer({
       tracedInterval('session-index',readSessionIndices,5000).unref();
       tracedInterval('decision-cross-check',()=>sampleDecisionCrossChecks().catch(()=>{}),30000).unref();
       tracedInterval('paper-conditions',()=>runPaperConditionalOrders().catch(()=>console.error('[paper-conditions] 原条件意图未完成校验，保留原账户并等待下轮')),5000).unref();
+      tracedInterval('daily-pick-review',()=>dailyPickRuntime().tick().catch(()=>console.error('[daily-pick] 冻结或回验未完成，保留原档案')),15000).unref();
       tracedInterval('decision-background',()=>decisionBackground().tick().catch(()=>console.error('[decision-research] 采集未完成，原证据保留')),60000).unref();
       tracedInterval('center-evidence',()=>centerEvidenceRuntime().tick().catch(()=>{}),5000).unref();
       tracedInterval('risk-participation',()=>Promise.all([riskWorkbenchRuntime().tick().catch(()=>{}),participationLifecycleRuntime().tick().catch(()=>{})]),5000).unref();
@@ -25999,16 +26023,34 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   if (p === '/api/state') {
     return json(res, sharedMarketRead('state',isEditorReq(req,'')));
   }
+  if (p === '/api/decision-center/pick-review' && req.method==='GET'){
+    res.setHeader('Cache-Control','private, no-store');
+    if(!requireEditor(res,req.__tok,req))return;
+    const day=u.searchParams.get('day'),revision=u.searchParams.get('revision'),code=u.searchParams.get('code');
+    if(revision&&(!day||!/^\d{6}$/.test(code||'')||!/^[a-f0-9]{64}$/.test(revision)))return json(res,{ok:false,error:'冻结版本身份无效'},req);
+    if(day&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>aShareCalendarDate()))return json(res,{ok:false,error:'复盘日期无效'},req);
+    return require('./src/server/research-workspace-job').runWorkspaceJob({...dailyPickOptions(),action:'daily-pick-read',day,revision,code}).then(reply=>{
+      if(requireEditor(res,req.__tok,req))return json(res,reply,req);
+    });
+  }
   if (p === '/api/decision-center/account-summary' && req.method === 'GET') {
     res.setHeader('Cache-Control','private, no-store');
     if(!requireEditor(res,req.__tok,req))return;
     let refreshed=false;
+    const readArchive=async()=>{
+      const job=require('./src/server/research-workspace-job').runWorkspaceJob;
+      for(const delay of [0,150,350,700,1200]){
+        if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+        if(res.destroyed||!isEditorReq(req,''))return null;
+        const reply=await job({...dailyPickOptions(),action:'home-account-read'});
+        if(reply.ok)return reply.result;
+        if(reply.code!=='WORKSPACE_BUSY')return null;
+      }
+      return null;
+    };
+    const archived=readArchive();
     return require('./src/core/home-account-readout').homeAccountReadout({
-      readManual:async()=>{
-        const result=await require('./src/server/research-workspace-job').runWorkspaceJob({action:'manual-loop',root:manualResearchLedgerDir()});
-        if(!result.ok)throw Error('人工成交档案无法核对');
-        return result.result;
-      },
+      readManual:async()=>(await archived)?.manual,
       readAccount:id=>{
         if(!refreshed){refreshPaperAuthority();refreshed=true;}
         return V6ProjectPaperAccount(PAPER[id],{accountId:id,initialCash:PAPER_CFG[id].initial,audit:paperAudit(id),replica:isReplica()});
@@ -26017,7 +26059,9 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         const {history,index}=storedAssistantDeliveryHistory();
         return require('./src/server/assistant-history-query').queryAssistantHistory(history,{index,query:{limit:'100'}});
       }
-    }).then(summary=>{
+    }).then(async summary=>{
+      if(!requireEditor(res,req.__tok,req))return;
+      summary.pickReview=(await archived)?.pickReview??null;
       if(!requireEditor(res,req.__tok,req))return;
       return json(res,{ok:true,summary},req);
     });

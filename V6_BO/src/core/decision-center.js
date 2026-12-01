@@ -8,7 +8,7 @@ const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const validTime=value=>Number.isSafeInteger(value)&&value>0&&value<8e15;
 const list=value=>Array.isArray(value)?value:[];
 const chinaDay=at=>new Date(at+28800000).toISOString().slice(0,10);
-const quoteKeys=['price','pct','volume','amount','amountUnit','quoteUnits','turnover','mktcap','floatCap','high','low','open','preClose','quoteAt','vendorQuoteAt','quoteTimestamp','receivedAt','quoteSource','quoteMode','mode','canTrade','canNotify','quoteFreshness','quoteStatus','tradeDate','sourceTradeDate'];
+const quoteKeys=['price','priceBasis','pct','volume','amount','amountUnit','quoteUnits','turnover','mktcap','floatCap','high','low','open','preClose','quoteAt','vendorQuoteAt','quoteTimestamp','receivedAt','quoteSource','quoteMode','mode','canTrade','canNotify','quoteFreshness','quoteStatus','tradeDate','sourceTradeDate'];
 const model=()=>import('./decision-model.mjs');
 
 function centerConfig(given){
@@ -239,15 +239,23 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
   return {...card,authority:AUTHORITY,decisionId,calculatedAt:now,plan,authoritativePlan:plan,lineage,council,conclusion:conclusions[card.code]};
  });
  const evidenceByCode=Object.fromEntries(pool.map(row=>[row.code,{code:row.code,day:board.day,fundamental:row.fundamentalEvidence,factorScores:row.factorScores}]));
+ if(state.collectRankingStudy)board.reviewIndices=require('./pick-review-benchmark').anchors(state.dashboard?.indices,now);
  const receipt=state.candidateScanReceipt;
  const current=receipt&&receipt.day===board.day&&validTime(receipt.receivedAt)&&
   chinaDay(receipt.receivedAt)===board.day&&receipt.receivedAt<=receipt.finishedAt&&receipt.finishedAt<=now;
- const scanState=!receipt?'unconfirmed':!current?'stale':!receipt.observed?'source-unavailable':
+ const scanState=!receipt?'unconfirmed':!current?'stale':!receipt.observed||!receipt.coverage?.positivePrices?'source-unavailable':
+  receipt.coverage.invalidIdentifiers||receipt.coverage.duplicates||receipt.coverage.positivePrices<receipt.coverage.uniqueReceived?'partial':
   receipt.prescreened!==receipt.scored||receipt.currentHistory!==receipt.prescreened||receipt.evidenceMissing?'partial':'finished';
+ const admittedCodes=rows=>policy.enabled===false?[]:rows.filter(r=>r.positionPct<=cap+1e-9).map(r=>r.code);
+ board.reviewStudy={...board.reviewStudy,baseline:admittedCodes(board.reviewStudy.baseline),
+  without:board.reviewStudy.without.map(r=>({remove:r.remove,codes:admittedCodes(r.top)}))};
  board.scan={scope:'received-universe-and-strategy-prescreen',status:scanState,receipt:receipt||null,
-  expectedListed:null,examined:board.examined,validQuotes:board.validQuotes,qualified:board.qualifiedCount,
+  enabled:policy.enabled!==false,unassessed:board.unassessed,expectedListed:null,examined:board.examined,validQuotes:board.validQuotes,qualified:board.qualifiedCount,
   blockedBeforeRanking:board.examined-board.qualifiedCount,selected:board.cards.length};
- return {...board,authority:AUTHORITY,schemaVersion:SCHEMA,calculatedAt:now,ruleVersion,resonanceByCode,conclusions,qualityByCode,evidenceByCode,
+ board.scan.outcome=board.cards.length?'selected':policy.enabled===false?'disabled':!board.sessionOpen?'session-closed':
+  scanState!=='finished'||board.unassessed>0||board.weather.missing.length?'incomplete':
+  board.weather.canConsider===false?'risk-blocked':'screened-empty';
+ return {...board,authority:AUTHORITY,schemaVersion:SCHEMA,calculatedAt:now,ruleVersion,ruleFingerprint:state.decisionRuleFingerprint||null,resonanceByCode,conclusions,qualityByCode,evidenceByCode,
   approvedFactorRanking:state.decisionApprovedRanking?{...state.decisionApprovedRanking,rows:undefined}:null,
   authorityNote:'价格、仓位、天气与会商由服务端生成；模拟成交仍通过原 paperBuy，前端只展示与校验。'};
 }
