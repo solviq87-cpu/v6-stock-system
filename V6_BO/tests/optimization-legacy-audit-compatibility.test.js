@@ -86,8 +86,9 @@ test('legacy audit rejects bypass of canonical durable config and a memory updat
  const cfg=fs.readFileSync(path.join(root,'src/server/user-config-store.js'),'utf8');
  for(const replacement of [
   changed(cfg,'const persisted = validateShape(JSON.parse(serialized));','const persisted = next;'),
-  changed(cfg,'writePrivateSettings(file, serialized);','writePrivateSettings(file, JSON.stringify(candidate));'),
-  changed(cfg,'writePrivateSettings(file, serialized);','saved = persisted;\n        writePrivateSettings(file, serialized);'),
+  changed(cfg,'writePrivateSettings(file, serialized,{beforeRename:verify});','writePrivateSettings(file, JSON.stringify(candidate),{beforeRename:verify});'),
+  changed(cfg,'writePrivateSettings(file, serialized,{beforeRename:verify});','saved = persisted;\n        writePrivateSettings(file, serialized,{beforeRename:verify});'),
+  changed(cfg,'writePrivateSettings(file, serialized,{beforeRename:verify});','writePrivateSettings(file, serialized);'),
   changed(cfg,'expectedRevision !== current','expectedRevision === current')
  ]){
   const result=check(server,replacement);

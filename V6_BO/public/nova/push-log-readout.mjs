@@ -94,8 +94,9 @@ export function channelReadout(snapshot,state,kind,replica,rows=[],alternate=nul
  const mismatch=(v.status!=='unknown'&&[runtime,other].some(x=>x!==null&&x!==configured))||
    (runtime!==null&&other!==null&&runtime!==other);
  if(v.status==='unknown'){
-  v.label=observed===true?'已配置（运行状态报告）':observed===false?'运行状态未就绪':'配置状态待核验';
-  v.read=snapshot?.status==='loading'?'正在读取配置接口':'配置接口待核验';
+  const changing=snapshot?.status==='changing';
+  v.label=changing?'配置更新待核验':observed===true?'已配置（运行状态报告）':observed===false?'运行状态未就绪':'配置状态待核验';
+  v.read=changing?'等待更新后的配置读回':snapshot?.status==='loading'?'正在读取配置接口':'配置接口待核验';
   v.reason=snapshot?.reason||'未取得当前配置接口的有效回执';
  }
  if(mismatch){
@@ -121,9 +122,11 @@ function safeSettings(value){
 export function createChannelStatusReader({read,active=()=>true,clock=Date.now,interval=60000}){
  let current={status:'unread',settings:null,reason:'尚未读取配置接口'},epoch=0,revision=-1,last=-Infinity,flight=null,paused=0;
  const subscribers=new Set();
- function publish(status,settings=null,reason=''){
-  current={status,settings,reason};
+ function runtimeChanged(){
   for(const fn of [...subscribers])try{fn();}catch{/* a detached consumer cannot block other consumers */}
+ }
+ function publish(status,settings=null,reason=''){
+  current={status,settings,reason};runtimeChanged();
   return current;
  }
  function invalidate(reason='配置读取待核验'){
@@ -156,10 +159,11 @@ export function createChannelStatusReader({read,active=()=>true,clock=Date.now,i
   signal?.addEventListener('abort',stop,{once:true});fn();void refresh();return stop;
  }
  function beginChange(){
-  paused++;invalidate('配置正在更新，等待新的读回回执');let ended=false;
+  paused++;invalidate('配置正在更新，等待新的读回回执');
+  publish('changing',null,'配置正在更新，等待新的读回回执');let ended=false;
   return ()=>{if(ended)return;ended=true;paused--;if(!paused&&active()&&subscribers.size)void refresh(true);};
  }
- return {snapshot:()=>current,refresh,subscribe,invalidate,beginChange,hasSubscribers:()=>subscribers.size>0};
+ return {snapshot:()=>current,refresh,subscribe,invalidate,beginChange,runtimeChanged,hasSubscribers:()=>subscribers.size>0};
 }
 export function channelReplica(ctx){return ctx.auth?.pushRole==='replica'?true:ctx.auth?.pushRole==='primary'?false:null;}
 export function channelRuntime(ctx){return 'channelRuntimeState'in ctx?ctx.channelRuntimeState:ctx.state;}
@@ -168,7 +172,8 @@ export function channelStatusFor(ctx,kind,alternate=null,rows=[]){
 }
 export function watchChannelStatus(ctx,paint){
  if(ctx.role!=='edit'||ctx.signal?.aborted)return;
- if(ctx.channelReader)ctx.channelReader.subscribe(paint,ctx.signal);
- else paint();
- ctx.onState?.(()=>{if(!ctx.signal?.aborted)paint();});
+ const live=()=>{if(ctx.role==='edit'&&!ctx.signal?.aborted)paint();};
+ if(ctx.channelReader)ctx.channelReader.subscribe(live,ctx.signal);
+ else live();
+ ctx.onState?.(live);
 }

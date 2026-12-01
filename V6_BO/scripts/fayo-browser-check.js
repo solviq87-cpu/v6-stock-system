@@ -940,6 +940,20 @@ const runChecks=async()=>{
     await drawer.press('Escape');
    }
    const workspaces=width===390||width===1366?await checkWorkspaceTabs(page,width):null;
+   if(width===390||width===1366){
+    // Actual native shell: failed /api/state must not clear an independently
+    // readable configuration or force the user to re-enter any credential.
+    await page.route('**/api/settings/feishu',r=>r.fulfill({status:200,contentType:'application/json',headers:{'Cache-Control':'no-store'},body:JSON.stringify({ok:true,revision:4,public:{configured:true},private:{configured:true}})}));
+    await navigate(page,'inbox','push');
+    await page.getByText('私密推送 · 已配置',{exact:true}).waitFor();
+    await page.getByText('主推送 · 已配置',{exact:true}).waitFor();
+    await page.route('**/api/state',r=>r.abort('failed'));
+    const failed=page.waitForEvent('requestfailed',{predicate:r=>new URL(r.url()).pathname==='/api/state'});
+    await page.locator('.fy-header button[aria-label="刷新云端数据"]').click();await failed;
+    await page.getByText('私密推送 · 已配置',{exact:true}).waitFor();
+    await page.getByText('主推送 · 已配置',{exact:true}).waitFor();
+    await page.unroute('**/api/state');await page.unroute('**/api/settings/feishu');
+   }
    const browsing=requests.slice(before);
    const quoteChecks=browsing.filter(r=>r.path==='/api/quote-cross-check');
    assert.equal(quoteChecks.length,1,'the independent quote comparison requires one explicit request');

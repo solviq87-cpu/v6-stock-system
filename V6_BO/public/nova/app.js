@@ -417,7 +417,15 @@ async function refresh(manual=false,{showSuccess=true}={}) {
   for(const listener of [...listeners])try{listener(state,{manual});}catch(error){console.error('FAYO view update failed',error.name);}
   drawer?.update?.({manual});
   if(manual&&showSuccess)notify('已读取云端状态，报价原始时点见页面');
- }catch(error){if(!role||controller?.signal.aborted)return;online=false;channelReader?.invalidate('运行状态连接失败，配置待核验');snapshotStatus();if(manual)notify(error.message,'error');}
+ }catch(error){
+  if(!role||controller?.signal.aborted)return;
+  online=false;snapshotStatus();
+  // Failure of /api/state is not proof that the independent protected
+  // settings endpoint failed. Withdraw only the runtime fallback.
+  channelReader?.runtimeChanged();
+  if(channelReader?.hasSubscribers())void channelReader.refresh(manual);
+  if(manual)notify(error.message,'error');
+ }
  finally{refreshBusy=false;if(refreshWanted){const queued=refreshWanted;refreshWanted=false;if(role)refresh(true,queued);}}
 }
 async function refreshAutomatically() {
@@ -444,7 +452,7 @@ function logout(message='') {
  gateGeneration++;role=null;state=null;channelReader?.invalidate('会话已结束');channelReader=null;refreshWanted=false;lastRead=0;fastFrame=null;fastReadAt=0;quoteTrail.clear();poolCache.clear();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
 }
 async function enter(nextRole) {
- gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();const controller=sessionController;channelReader?.invalidate('会话已切换');channelReader=createChannelStatusReader({active:()=>role==='edit'&&online&&!controller.signal.aborted,read:options=>client.api('/api/settings/feishu',options)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
+ gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();const controller=sessionController;channelReader?.invalidate('会话已切换');channelReader=createChannelStatusReader({active:()=>role==='edit'&&navigator.onLine!==false&&!controller.signal.aborted,read:options=>client.api('/api/settings/feishu',options)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
  let followups=0;
  const pending=()=>state?.closeSession&&['scheduled','searching','partial'].includes(state.marketRecovery?.phase)&&state.marketRecovery?.closeWatch?.day!==state.closeSession.day;
  poll=createSnapshotPoller({signal:controller.signal,
@@ -638,7 +646,7 @@ addEventListener('beforeunload',event=>{
  if(pendingSettings()){event.preventDefault();event.returnValue='';}
 });
 addEventListener('offline',()=>{online=false;channelReader?.invalidate('网络已断开，配置待核验');snapshotStatus();});
-addEventListener('online',()=>{if(!role&&getSession())void restoreSession();});
+addEventListener('online',()=>{if(!role&&getSession())void restoreSession();else if(channelReader?.hasSubscribers())void channelReader.refresh(true);});
 document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&role){event.preventDefault();openSearch();}});
 async function restoreSession(){
  try {

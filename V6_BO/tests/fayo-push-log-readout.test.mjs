@@ -112,3 +112,25 @@ test('failed configuration read cannot retain prior configured data or classify 
  assert.doesNotMatch(JSON.stringify(reader.snapshot()),/private diagnostic text/);
  assert.equal(channelReadout(reader.snapshot(),{},'private',true).status,'unknown');
 });
+
+test('independent runtime failure withdraws only runtime evidence; successful settings stay visible',async()=>{
+ let runtime={feishuSecReady:false},renders=[],reads=0;
+ const reader=createChannelStatusReader({read:async()=>{reads++;return configured(5);}});
+ const abort=new AbortController();
+ reader.subscribe(()=>renders.push(channelReadout(reader.snapshot(),runtime,'private',false)),abort.signal);
+ await reader.refresh();
+ assert.equal(renders.at(-1).conflict,true);
+ runtime=null;reader.runtimeChanged();
+ assert.equal(renders.at(-1).status,'configured');assert.equal(renders.at(-1).conflict,false);
+ assert.equal(reader.snapshot().settings.revision,5);assert.equal(reads,1);
+ abort.abort();reader.runtimeChanged();assert.equal(reader.hasSubscribers(),false);
+});
+test('old runtime readiness cannot appear as the current configuration while a change is pending',async()=>{
+ const reader=createChannelStatusReader({read:async()=>configured(2)});
+ await reader.refresh();const finish=reader.beginChange();
+ for(const ready of [true,false,null]){
+  const v=channelReadout(reader.snapshot(),{feishuSecReady:ready},'private',false);
+  assert.equal(v.status,'unknown');assert.equal(v.label,'配置更新待核验');
+ }
+ finish();await reader.refresh();assert.equal(reader.snapshot().status,'ready');
+});

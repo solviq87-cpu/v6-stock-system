@@ -541,6 +541,7 @@ function settingsRead(ctx,read,render) {
   const box=el('div',{class:'fy-stack'},notice('正在读取设置…'));
   let generation=0;
   const load=async()=>{
+    if(!editor(ctx)||ctx.signal?.aborted)return;
     const turn=++generation;
     try {
       const data=await read();
