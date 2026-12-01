@@ -6,7 +6,7 @@
  */
 const pack=require('../../strategies/extended-factor-pack.json');
 const {freezeCurrentPicks}=require('./quant-picks-eod-freeze');
-const {freezeFeatureEpisode}=require('./factor-shadow-evolution');
+const {freezeFeatureEpisode,normalizeFactorObservation}=require('./factor-shadow-evolution');
 const {normalizeSizeEvidence}=require('./factor-size-style-evidence');
 
 const DAY=86400000;
@@ -46,16 +46,10 @@ function validateFactorFeed(snapshot,cohort,now){
 }
 function factorProofValid(row,f,cohortSignal,snapshot){
  const score=row[f.field],e=row.factorEvidence[f.field];
- if(!finite(score)||score<0||score>100||
-    !e||e.source!==snapshot.feed.provider||e.simulated===true||
-    e.mode==='simulation'||!isTimestamp(e.timestamp)||
-    e.timestamp>snapshot.asOf||e.timestamp>cohortSignal.signalAt||
-    cohortSignal.signalAt-e.timestamp>DAY||
-    chinaDay(e.timestamp)!==cohortSignal.signalDate||
-    e.code!==undefined&&String(e.code)!==cohortSignal.symbol||
-    e.symbol!==undefined&&String(e.symbol)!==cohortSignal.symbol)
-  return false;
- return true;
+ return finite(score)&&score>=0&&score<=100&&isTimestamp(e?.timestamp)&&
+  cohortSignal.signalAt-e.timestamp<=DAY&&chinaDay(e.timestamp)===cohortSignal.signalDate&&
+  normalizeFactorObservation(e,{feed:snapshot.feed,symbol:cohortSignal.symbol,
+   cutoff:Math.min(snapshot.asOf,cohortSignal.signalAt),observedAt:e.timestamp})!==null;
 }
 function chooseFactorIds(snapshot,cohort,stocks){
  const firstBySymbol=new Map();
@@ -85,7 +79,8 @@ function captureFactorEpisode({candidates,market,factorSnapshot,now=Date.now()}=
   for(const f of selectedDefs){
    const proof=stock.factorEvidence[f.field];
    values[f.id]=stock[f.field];
-   evidence[f.id]={source:proof.source,observedAt:proof.timestamp};
+   evidence[f.id]=normalizeFactorObservation(proof,{feed:factorSnapshot.feed,symbol:signal.symbol,
+    cutoff:factorSnapshot.asOf,observedAt:proof.timestamp});
   }
   const industrySupplied=stock.industryCode!==undefined||
    stock.industryEvidence!==undefined;

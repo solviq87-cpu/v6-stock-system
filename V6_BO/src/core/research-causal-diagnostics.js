@@ -96,14 +96,15 @@ function indicatorPathDiagnostics(bars,{lengths=[26,60,120,250],absTolerance=.00
   limitations:['最少历史只在所给价格路径与容差下成立，不是所有标的通用承诺','冷启动不稳定单列，不用截断窗口替代完整历史','原批量指标四位小数输出与增量内部浮点误差分别披露']});
 }
 
+const evidenceClocks=['knownAt','availableAt','receivedAt','recordedAt','firstKnownAt','revisedAt'];
 function availability(row){
- const values=[row?.knownAt,row?.availableAt,row?.receivedAt].filter(x=>x!==undefined);
+ const values=evidenceClocks.filter(k=>row&&Object.hasOwn(row,k)).map(k=>row[k]);
  return values.length&&values.every(x=>Number.isSafeInteger(x)&&x>=0)?Math.max(...values):null;
 }
 function sanitizeKnown(value,at){
  if(Array.isArray(value))return value.map(v=>sanitizeKnown(v,at)).filter(v=>v!==undefined);
  if(!value||typeof value!=='object')return value;
- const known=availability(value);if(known!==null&&known>at||known===null&&['knownAt','availableAt','receivedAt'].some(k=>Object.hasOwn(value,k)))return undefined;
+ const known=availability(value);if(known!==null&&known>at||known===null&&evidenceClocks.some(k=>Object.hasOwn(value,k)))return undefined;
  const out={};for(const [key,v]of Object.entries(value)){
   // Outcomes are not features, even if a historical import embeds them on a bar.
   if(['__proto__','constructor','prototype','labels','outcomes','futureReturn','targetReturn','label'].includes(key))continue;
@@ -129,8 +130,9 @@ function nativePointInTime({history,snapshots={},pythonEvidence={},announcements
    if(projected){
     // Validate the raw frozen child BEFORE recursive filtering. Removing a
     // late section must not make the remaining bundle look timely.
+    const completeBundle=isDeepStrictEqual(extra.fourteenEvidence,projected.fourteenEvidence);
     delete projected.fourteenEvidence;
-    if(projectFourteenEvidence(extra,{symbol,date:bar.date,cutoff:close,
+    if(completeBundle&&projectFourteenEvidence(extra,{symbol,date:bar.date,cutoff:close,
        allowSynthetic:['fixture','simulated'].includes(history.source)}))
      projected.fourteenEvidence=structuredClone(extra.fourteenEvidence);
     visibleSnapshots[key]=projected;
@@ -139,7 +141,9 @@ function nativePointInTime({history,snapshots={},pythonEvidence={},announcements
   if(python&&availability(python)!==null&&availability(python)<=close)visiblePython[key]=sanitizeKnown(python,close);
   // Optional announcement-derived factors have separate publication AND receipt times.
   // Late reports never overwrite the context visible at that historical close.
-  const docs=announcements.filter(d=>d.symbol===symbol&&d.observedThrough===bar.date&&Number.isSafeInteger(d.availableAt)&&Number.isSafeInteger(d.receivedAt)&&Math.max(d.availableAt,d.receivedAt)<=close).sort((a,b)=>Math.max(a.availableAt,a.receivedAt)-Math.max(b.availableAt,b.receivedAt));
+  const docs=announcements.filter(d=>d?.symbol===symbol&&d.observedThrough===bar.date&&
+   Number.isSafeInteger(d.availableAt)&&Number.isSafeInteger(d.receivedAt)&&availability(d)!==null&&availability(d)<=close)
+   .sort((a,b)=>availability(a)-availability(b));
   for(const doc of docs)if(doc.snapshot&&typeof doc.snapshot==='object'){
    const projected=sanitizeKnown(doc.snapshot,close);
    if(!projected)continue;

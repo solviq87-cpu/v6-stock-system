@@ -93,3 +93,54 @@ test('classification and paired warnings remain withheld before validation close
  const fs=[freeze(31,0,.9)],ys=[label(fs[0],false)],r=run(fs,ys,time(33));
  assert.equal(r.validationWindowClosed,false);assert.equal(r.validationRaw.samples,0);assert.equal(r.validationRaw.classification.accuracy,null);assert.equal(r.validationRaw.classification.falsePositive,0);assert.equal(r.pairedComparison.reviewStatus,'withheld-until-window-close');assert.equal(r.pairedComparison.pairedLeaveOneOutBrierDeltaRange,null);assert.equal(r.pairedComparison.improvedBrierUnderEachDayOmission,null);
 });
+
+test('regime calibration requires the registered minimum number of signal days in each fitted bin',()=>{
+ for(const d of [1,4,5]){
+  const data=pairFixture({concentratedDays:d,holdoutP:()=>.95});
+  const fs=data.fs.map(f=>freezePrediction(plan,{...f,regimeEvidence:{regime:'trend',source:'test-fixture',version:'r1',
+    fingerprint:sourceFingerprint,date:f.signalDay,knownAt:f.predictedAt,usable:true}},calendar,{now:f.frozenAt}));
+  const r=run(fs,fs.map((f,i)=>label(f,data.ys[i].value))),c=r.regimeReliability.cohorts[0];
+  const eligible=d>=POLICY.minBinDays;
+  assert.equal(c.pairedSamples,eligible?100:0);
+  assert.equal(c.completePairedComparison,eligible);
+  assert.equal(c.calibratedBrier===null,!eligible);
+  assert.equal(c.calibrationBinEvidence[9].signalDays,d);
+  assert.equal(c.binDayThresholdApplied,true);
+  assert.equal(c.pairedSamples,r.validationCalibrated.samples);
+ }
+});
+test('realized-frequency sensitivity omits entire signal days and reports null for one-day or empty bins',()=>{
+ const fs=[freeze(31,0,.75),freeze(31,1,.75),freeze(32,1,.75),freeze(31,2,.15)];
+ const r=run(fs,fs.map((f,i)=>label(f,i!==2))),curve=r.validationRaw.curve;
+ near(curve[7].observedFrequency,2/3);
+ assert.deepEqual(curve[7].observedFrequencyLeaveOneSignalDayOutRange,[0,1]);
+ assert.equal(curve[1].observedFrequencyLeaveOneSignalDayOutRange,null);
+ assert.equal(curve[9].observedFrequencyLeaveOneSignalDayOutRange,null);
+ assert.deepEqual(run(fs,fs.map(f=>label(f,true)),time(35)).validationRaw.curve,[]);
+});
+test('stable event frequency can mask a shift in signed forecast error and Brier loss',()=>{
+ const {fs,ys}=pairFixture({calibrationP:.55,holdoutP:()=>.05,holdoutValue:(_i,j)=>j<3});
+ const report=run(fs,ys),d=report.reliabilityDrift;
+ near(d.eventRateShift,0);near(d.signedBiasShift,-.5);assert.ok(d.rawBrierShift>0);
+ assert.equal(d.completeWindowLabels,true);
+ const partial=run(fs,ys.slice(1)).reliabilityDrift;
+ assert.equal(partial.completeWindowLabels,false);
+ const before=run(fs,ys,time(55)).reliabilityDrift;
+ for(const k of ['validationMeanPrediction','validationSignedBias','signedBiasShift','rawBrierShift','completeWindowLabels'])assert.equal(before[k],null);
+ assert.equal(report.calibrationCertified,false);assert.equal(report.canTrade,false);
+});
+test('one per-record formal journal digest cannot represent two securities, while a shared batch digest remains admissible',()=>{
+ for(const shared of ['signal','outcome','batch']){
+  const fs=[0,1,2].map(j=>freezePrediction(formal,{...input(32,j,.5,formal),
+   source:shared==='batch'?'local-batch-research':'production-signal-journal',
+   sourceFingerprint:j===2?'9'.repeat(64):shared==='signal'||shared==='batch'?sourceFingerprint:String(j).repeat(64)},calendar,{now:time(32,'10:00')}));
+  const ys=fs.map((f,j)=>label(f,true,{source:shared==='batch'?'batch-export':'stock-observation-store',
+   sourceFingerprint:j===2?'8'.repeat(64):shared==='outcome'||shared==='batch'?sourceFingerprint:String(j).repeat(64)}));
+  for(const reverse of [false,true]){
+   const r=run(reverse?[...fs].reverse():fs,reverse?[...ys].reverse():ys,time(70),formal);
+   assert.equal(r.expectedValidation,3);assert.equal(r.validationRaw.samples,shared==='batch'?3:1);
+   if(shared!=='batch')assert.equal(r.exclusions[shared==='signal'?'ambiguous-original-signal-receipt':'ambiguous-original-outcome-receipt'],2);
+   assert.equal(r.canTrade,false);
+  }
+ }
+});

@@ -55,12 +55,23 @@ function compareFrozenRankModels({phases,factorIds,markets,trainingFingerprint,r
   // choosing whichever equal score happened to have a profitable outcome.
   work.topKComparisons++;const threshold=[...values].sort((a,b)=>b-a)[TOP_K-1],greater=values.filter(v=>v>threshold).length,ties=values.filter(v=>v===threshold).length,share=(TOP_K-greater)/ties;
   const topKReturnPct=mean([rows.reduce((n,r,i)=>n+r.returnPct*(values[i]>threshold?1:values[i]===threshold?share:0)/TOP_K,0)]);
-  return finite(topKReturnPct)?{ic:finite(ic)?ic:null,topKReturnPct,universeReturnPct:mean(outcomes),tiedBoundary:ties>1,rows:rows.length}:null;
+  return finite(topKReturnPct)?{ic:finite(ic)?ic:null,topKReturnPct,universeReturnPct:mean(outcomes),tiedBoundary:greater+ties>TOP_K,rows:rows.length}:null;
  }
  function evaluate(name){const days=[];for(const d of sets[name]){const cells=d.cells.map(c=>({market:c.market,equal:cellMetric(c,equal),linear:cellMetric(c,linear)}));if(cells.some(c=>!c.equal||!c.linear))continue;days.push({day:d.day,targetDate:d.targetDate,cells});}
-  const all=days.flatMap(d=>d.cells),summary=type=>({meanTopKPriceLabelPct:mean(days.map(d=>mean(d.cells.map(c=>c[type].topKReturnPct)))),meanRankIC:mean(days.filter(d=>d.cells.every(c=>finite(c[type].ic))).map(d=>mean(d.cells.map(c=>c[type].ic)))),rankIcDays:days.filter(d=>d.cells.every(c=>finite(c[type].ic))).length,meanUniverseLabelPct:mean(days.map(d=>mean(d.cells.map(c=>c[type].universeReturnPct)))),tiedBoundaryCells:all.filter(c=>c[type].tiedBoundary).length});
+  // A constant score vector can make only one model's IC undefined. Keep
+  // both IC series paired even when Top-K remains measurable for that day.
+  const sharedIC = days.filter(d => d.cells.every(c => finite(c.equal.ic) && finite(c.linear.ic)));
+  const excludedRankIcDays = days.filter(d => !d.cells.every(c => finite(c.equal.ic) && finite(c.linear.ic))).map(d => d.day);
+  const all = days.flatMap(d => d.cells);
+  const summary = type => ({
+   meanTopKPriceLabelPct: mean(days.map(d => mean(d.cells.map(c => c[type].topKReturnPct)))),
+   meanRankIC: mean(sharedIC.map(d => mean(d.cells.map(c => c[type].ic)))),
+   rankIcDays: sharedIC.length,
+   meanUniverseLabelPct: mean(days.map(d => mean(d.cells.map(c => c[type].universeReturnPct)))),
+   tiedBoundaryCells: all.filter(c => c[type].tiedBoundary).length
+  });
   const enough=days.length>=(name==='train'?minTrainDays:5)&&days.length>=Math.ceil(.8*rowCounts[name].attemptedDays);
-  return {status:enough?'descriptive-only':'insufficient-common-days',coverage:{...rowCounts[name],evaluatedDays:days.length},equal:enough?summary('equal'):null,linear:enough?summary('linear'):null,pairedTopKDeltaPct:enough?mean(days.map(d=>mean(d.cells.map(c=>c.linear.topKReturnPct-c.equal.topKReturnPct)))):null,days};
+  return {status:enough?'descriptive-only':'insufficient-common-days',coverage:{...rowCounts[name],evaluatedDays:days.length,pairedRankIcDays:sharedIC.length,excludedRankIcDays},equal:enough?summary('equal'):null,linear:enough?summary('linear'):null,pairedTopKDeltaPct:enough?mean(days.map(d=>mean(d.cells.map(c=>c.linear.topKReturnPct-c.equal.topKReturnPct)))):null,days};
  }
  const training=evaluate('train'),validation=evaluate('validation'),test=evaluate('test');
  let marginalContribution={status:'not-evaluated',reason:'original-marginal-work-budget-or-insufficient-factors'};

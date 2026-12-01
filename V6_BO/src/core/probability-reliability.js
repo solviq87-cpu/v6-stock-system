@@ -110,10 +110,42 @@ function classification(rows){
   balancedAccuracy:recall===null||specificity===null?null:(recall+specificity)/2,
   highConfidenceSamples,highConfidenceErrors,highConfidenceErrorRate:ratio(highConfidenceErrors,highConfidenceSamples)};
 }
+function calibrationBins(rows){
+ const bins=Array.from({length:POLICY.bins},()=>({samples:0,positives:0,days:new Set()}));
+ for(const row of rows){
+  const b=bins[bin(row.p)];
+  b.samples++;b.positives+=row.y;b.days.add(row.signalDay);
+ }
+ return bins;
+}
+function eligibleBin(b){return b.samples>=POLICY.minBin&&b.days.size>=POLICY.minBinDays;}
+function binEvidence(bins){
+ return bins.map((b,i)=>({lower:i/POLICY.bins,upper:(i+1)/POLICY.bins,samples:b.samples,signalDays:b.days.size,eligible:eligibleBin(b)}));
+}
+function frequencyPoint(bucket,i){
+ const byDay=new Map();
+ let positives=0,predicted=0;
+ for(const r of bucket){
+  const d=byDay.get(r.signalDay)??{samples:0,positives:0};
+  d.samples++;d.positives+=r.y;byDay.set(r.signalDay,d);
+  positives+=r.y;predicted+=r.p;
+ }
+ const n=bucket.length;
+ // Removing an entire signal day preserves cross-sectional dependence within
+ // that day. This range is a sensitivity diagnostic of the realized frequency.
+ let min=1,max=0;
+ if(byDay.size>1)for(const d of byDay.values()){
+  const rate=(positives-d.positives)/(n-d.samples);
+  min=Math.min(min,rate);max=Math.max(max,rate);
+ }
+ return {lower:i/POLICY.bins,upper:(i+1)/POLICY.bins,samples:n,days:byDay.size,
+  meanPrediction:ratio(predicted,n),observedFrequency:ratio(positives,n),
+  observedFrequencyLeaveOneSignalDayOutRange:byDay.size>1?[min,max]:null};
+}
 function metrics(rows){
  if(!rows.length)return {samples:0,days:0,brier:null,logLoss:null,ece:null,curve:[],dayLeaveOneOutBrierRange:null,classification:classification(rows)};
  const buckets=Array.from({length:POLICY.bins},()=>[]);for(const r of rows)buckets[bin(r.p)].push(r);
- const curve=buckets.map((b,i)=>({lower:i/POLICY.bins,upper:(i+1)/POLICY.bins,samples:b.length,days:new Set(b.map(r=>r.signalDay)).size,meanPrediction:average(b.map(r=>r.p)),observedFrequency:average(b.map(r=>r.y))}));
+ const curve=buckets.map(frequencyPoint);
  const losses=rows.map(r=>(r.p-r.y)**2),total=losses.reduce((a,b)=>a+b,0),groups=new Map();
  rows.forEach((r,i)=>{const g=groups.get(r.signalDay)||{n:0,loss:0};g.n++;g.loss+=losses[i];groups.set(r.signalDay,g);});
  const loo=[...groups.values()].filter(g=>g.n<rows.length).map(g=>(total-g.loss)/(rows.length-g.n));
@@ -152,22 +184,32 @@ function summarizeRegimeReliability(frozen,rows,p,windowClosed){
  for(const r of rows.validation)if(r.regimeKey&&cohorts.has(r.regimeKey))cohorts.get(r.regimeKey).holdout.push(r);
  const output=[];
  for(const {key:k,regime,source,version,expectedCalibration,expectedValidation,fit,holdout} of cohorts.values()){
-  const enoughEvidence=enough(fit)&&enough(holdout),bins=Array.from({length:POLICY.bins},()=>[]);
-  for(const r of fit)bins[bin(r.p)].push(r.y);
-  const paired=enoughEvidence?holdout.filter(r=>bins[bin(r.p)].length>=POLICY.minBin):[];
+  const enoughEvidence=enough(fit)&&enough(holdout),bins=calibrationBins(fit);
+  const paired=enoughEvidence?holdout.filter(r=>eligibleBin(bins[bin(r.p)])):[];
   const fitBase=average(fit.map(r=>r.y)),observed=average(holdout.map(r=>r.y));
-  const raw=metrics(paired),calibrated=metrics(paired.map(r=>({...r,p:average(bins[bin(r.p)])})));
+  const raw=metrics(paired),calibrated=metrics(paired.map(r=>({...r,p:bins[bin(r.p)].positives/bins[bin(r.p)].samples})));
   const constant=metrics(paired.map(r=>({...r,p:fitBase})));
   const complete=paired.length>0&&fit.length===expectedCalibration&&holdout.length===expectedValidation&&paired.length===expectedValidation;
-  output.push({regime,source,version,expectedCalibration,expectedValidation,calibrationSamples:fit.length,eligibleValidation:holdout.length,
+  output.push({regime,source,version,expectedCalibration,expectedValidation,calibrationSamples:fit.length,eligibleValidation:holdout.length,calibrationBinEvidence:binEvidence(bins),
    pairedSamples:paired.length,coverage:expectedValidation?paired.length/expectedValidation:null,
    status:!paired.length?'insufficient-evidence':complete?'complete-descriptive':'partial-descriptive',
    rawBrier:raw.brier,calibratedBrier:calibrated.brier,constantBrier:constant.brier,
-   calibrationEventRate:fitBase,validationEventRate:observed,eventRateShift:fitBase===null||observed===null?null:observed-fitBase,
+   binDayThresholdApplied:true,calibrationEventRate:fitBase,validationEventRate:observed,eventRateShift:fitBase===null||observed===null?null:observed-fitBase,
    completePairedComparison:complete,canPromote:false});
  }
  output.sort((a,b)=>JSON.stringify([a.regime,a.source,a.version]).localeCompare(JSON.stringify([b.regime,b.source,b.version])));
  return {...base,status:output.length?'descriptive-unverified':'no-regime-evidence',cohorts:output};
+}
+// These two adapters identify one archived signal or one stock/date label per
+// digest. Other sources may legitimately fingerprint a multi-row export.
+function conflictingReceiptHashes(records,source){
+ const seen=new Set(),ambiguous=new Set();
+ for(const r of records){
+  if(r.scope!=='formal'||r.source!==source||!hex(r.sourceFingerprint))continue;
+  if(seen.has(r.sourceFingerprint))ambiguous.add(r.sourceFingerprint);
+  else seen.add(r.sourceFingerprint);
+ }
+ return ambiguous;
 }
 function evaluate(plan,predictions,outcomes,calendarData,{now=Date.now()}={}){
  const p=verifiedPlan(plan);assert(ms(now)&&now>=p.registeredAt&&Array.isArray(predictions)&&Array.isArray(outcomes)&&predictions.length<=50000&&outcomes.length<=50000,'研究输入无效');
@@ -175,7 +217,16 @@ function evaluate(plan,predictions,outcomes,calendarData,{now=Date.now()}={}){
  const exclude=k=>{exclusions[k]=(exclusions[k]||0)+1;};
  for(const input of predictions){const f=record(input);assert(f,'冻结预测必须是显式数据记录');const x=verify(f);const recreated=freezeWithCalendar(plan,p,x,calendar,x.frozenAt);assert(recreated.fingerprint===f.fingerprint&&x.frozenAt<=now,'冻结预测合同不一致或在未来');const key=x.code+'/'+x.signalDay;assert(!byId.has(x.id)&&!keys.has(key),'重复预测或重复股票日信号');byId.set(x.id,f);keys.add(key);}
  for(const input of outcomes){const y=record(input);assert(y&&byId.has(y.predictionId)&&!labels.has(y.predictionId),'孤立、重复或非显式数据标签');labels.set(y.predictionId,y);}
- for(const [id,f] of byId){const y=labels.get(id);if(!y){exclude('missing-label');continue;}
+ const predictionConflicts=conflictingReceiptHashes(byId.values(),'production-signal-journal');
+ const outcomeConflicts=conflictingReceiptHashes(labels.values(),'stock-observation-store');
+ for(const [id,f] of byId){
+  if(f.source==='production-signal-journal'&&predictionConflicts.has(f.sourceFingerprint)){
+   exclude('ambiguous-original-signal-receipt');continue;
+  }
+  const y=labels.get(id);if(!y){exclude('missing-label');continue;}
+  if(y.source==='stock-observation-store'&&outcomeConflicts.has(y.sourceFingerprint)){
+   exclude('ambiguous-original-outcome-receipt');continue;
+  }
   if(!sourceFor(y,p.scope)||!hex(y.sourceFingerprint)||y.predictionFingerprint!==f.fingerprint||y.target!==p.target||y.targetDay!==f.targetDay||typeof y.value!=='boolean'||!labelIdentityValid(y,f,p)||!labelClockValid(y,f,now)){exclude('invalid-or-unmatured-label');continue;}
   // Net profit requires the original ledger adapter. This generic export must not assert it.
   if(p.target==='netProfitAfterFill'){exclude('requires-original-verified-settlement-adapter');continue;}
@@ -186,12 +237,9 @@ function evaluate(plan,predictions,outcomes,calendarData,{now=Date.now()}={}){
  }
  const fit=rows.calibration,holdout=rows.validation,validationWindowClosed=now>=p.validationEndAt;
  const ready=validationWindowClosed&&enough(fit)&&enough(holdout);
- const bins=Array.from({length:POLICY.bins},()=>({labels:[],days:new Set()}));
- for(const r of fit){const b=bins[bin(r.p)];b.labels.push(r.y);b.days.add(r.signalDay);}
- const eligibleBin=b=>b.labels.length>=POLICY.minBin&&b.days.size>=POLICY.minBinDays;
- const calibrationBinEvidence=bins.map((b,i)=>({lower:i/POLICY.bins,upper:(i+1)/POLICY.bins,samples:b.labels.length,signalDays:b.days.size,eligible:eligibleBin(b)}));
+ const bins=calibrationBins(fit),calibrationBinEvidence=binEvidence(bins);
  const paired=ready?holdout.filter(r=>eligibleBin(bins[bin(r.p)])):[];
- const calibrated=paired.map(r=>({...r,p:average(bins[bin(r.p)].labels)}));
+ const calibrated=paired.map(r=>({...r,p:bins[bin(r.p)].positives/bins[bin(r.p)].samples}));
  // Historical base rate is fitted only on calibration labels, never holdout.
  const calibrationBaseRate=average(fit.map(r=>r.y));
  const baseline=paired.map(r=>({...r,p:calibrationBaseRate}));
@@ -218,12 +266,21 @@ function evaluate(plan,predictions,outcomes,calendarData,{now=Date.now()}={}){
   pairedBaselineBrierDelta:paired.length?pairedCalibrated.brier-pairedBaseline.brier:null,
   improvedBrierOnCompleteHoldout:complete?pairedCalibrated.brier<pairedRaw.brier:null,
   calibrationCertified:false};
- const report = {schemaVersion:1,mode:'probability-reliability-research',scope:p.scope,target:p.target,targetLabel:TARGETS[p.target],modelVersion:p.modelVersion,modelFingerprint:p.modelFingerprint,planFingerprint:plan.fingerprint,asOf:now,policy:POLICY,status:p.scope==='test'?'fixture-only':ready&&comparable&&completeCalibrationEvidence?'descriptive-holdout-evaluated':'insufficient-or-incomplete-evidence',exclusions,expectedValidation,expectedCalibration,scheduledPurgedCalibration,calibrationCoverage,completeCalibrationEvidence,calibrationBinEvidence,calibration:metrics(fit),validationWindowClosed,validationRaw:metrics(validationWindowClosed?holdout:[]),validationCalibrated:pairedCalibrated,pairedComparison,calibratedCoverage:validationWindowClosed&&holdout.length?calibrated.length/holdout.length:null,comparisonOnIdenticalRows:comparable,uncertaintyMethod:'leave-one-signal-day-out sensitivity, not a confidence interval',calibrationCertified:false,canTrade:false,canApprove:false,productionWeightsChanged:false,note:'源端真实性及登记存证独立核验尚需原实例；规则分、频率与模型概率不得混用。'};
+ const report = {schemaVersion:1,mode:'probability-reliability-research',diagnosticVersion:'day-supported-bins-v2',scope:p.scope,target:p.target,targetLabel:TARGETS[p.target],modelVersion:p.modelVersion,modelFingerprint:p.modelFingerprint,planFingerprint:plan.fingerprint,asOf:now,policy:POLICY,status:p.scope==='test'?'fixture-only':ready&&comparable&&completeCalibrationEvidence?'descriptive-holdout-evaluated':'insufficient-or-incomplete-evidence',exclusions,expectedValidation,expectedCalibration,scheduledPurgedCalibration,calibrationCoverage,completeCalibrationEvidence,calibrationBinEvidence,calibration:metrics(fit),validationWindowClosed,validationRaw:metrics(validationWindowClosed?holdout:[]),validationCalibrated:pairedCalibrated,pairedComparison,calibratedCoverage:validationWindowClosed&&holdout.length?calibrated.length/holdout.length:null,comparisonOnIdenticalRows:comparable,uncertaintyMethod:'leave-one-signal-day-out sensitivity, not a confidence interval',calibrationCertified:false,canTrade:false,canApprove:false,productionWeightsChanged:false,note:'源端真实性及登记存证独立核验尚需原实例；规则分、频率与模型概率不得混用。'};
  const regimeReliability=summarizeRegimeReliability(frozen,rows,p,validationWindowClosed);
  const observedEventRate=validationWindowClosed?average(holdout.map(r=>r.y)):null;
+ const fitPrediction=average(fit.map(r=>r.p));
+ const validationPrediction=validationWindowClosed?average(holdout.map(r=>r.p)):null;
+ const fitBias=fitPrediction===null?null:fitPrediction-calibrationBaseRate;
+ const validationBias=validationPrediction===null?null:validationPrediction-observedEventRate;
  const reliabilityDrift={status:!validationWindowClosed?'withheld-until-window-close':fit.length&&holdout.length?'descriptive-only':'unknown',
   calibrationSamples:fit.length,validationSamples:validationWindowClosed?holdout.length:null,
   calibrationEventRate:calibrationBaseRate,validationEventRate:observedEventRate,
+  calibrationMeanPrediction:fitPrediction,validationMeanPrediction:validationPrediction,
+  calibrationSignedBias:fitBias,validationSignedBias:validationBias,
+  signedBiasShift:fitBias===null||validationBias===null?null:validationBias-fitBias,
+  rawBrierShift:report.calibration.brier===null||report.validationRaw.brier===null?null:report.validationRaw.brier-report.calibration.brier,
+  completeWindowLabels:validationWindowClosed?completeCalibrationEvidence&&expectedValidation>0&&holdout.length===expectedValidation:null,
   eventRateShift:calibrationBaseRate===null||observedEventRate===null?null:observedEventRate-calibrationBaseRate,
   lateOrOverlappingCalibrationLabels:exclusions['purged-overlapping-or-late-calibration-label']||0,
   invalidOrUnmaturedLabels:exclusions['invalid-or-unmatured-label']||0,
