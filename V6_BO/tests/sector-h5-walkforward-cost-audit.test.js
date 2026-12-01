@@ -153,3 +153,15 @@ test('even strong positive held-out history stays unverified and prohibited to t
  assert.equal(result.eligibleForResearchPromotion,false);
  assert.equal(result.canTrain,false);
 });
+test('classification versions and the source signal observation date cannot be mixed across H5 folds',()=>{
+ const versions=build();versions[0].preflight.classificationVersion='other-taxonomy';versions[0].preflight.shadowSample.classificationVersion='other-taxonomy';
+ for(const l of versions[0].labels)l.classificationVersion='other-taxonomy';
+ assert.equal(evaluate(versions,opts).reason,'cross-day-classification-version-change');
+ const late=build();late[0].preflight.shadowSample.observedAt=after(tradeDates[1]);
+ assert.equal(evaluate(late,opts).status,'blocked');
+});
+test('identical evidence under different cost policy remains the same input but a different comparison contract',()=>{
+ const rows=build(),low=evaluate(rows,{...opts,roundTripCostBps:0}),high=evaluate(rows,{...opts,roundTripCostBps:100});
+ assert.equal(low.evidenceFingerprint,high.evidenceFingerprint);assert.notEqual(low.comparisonContractFingerprint,high.comparisonContractFingerprint);
+ assert.equal(low.classificationVersion,'fixed-csrc-v1');assert.equal(high.outOfSampleValidated,false);
+});
