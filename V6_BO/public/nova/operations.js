@@ -653,13 +653,21 @@ function confirmPassword() {
 function challengeFor(ctx,purpose) {
   return privateChallenge({api:ctx.api,purpose,signal:ctx.signal});
 }
-function channelCard(ctx,kind,initial) {
+function channelCard(ctx,kind,initial,onReadback) {
   const label=kind==='private'?'私密飞书':'公共飞书';
-  const card=el('div',{class:'fy-stack'});let clearHook=()=>{};
-  function paint(data,message=''){
-    if(data?.ok!==true||!Number.isSafeInteger(data.revision)||typeof data[kind]?.configured!=='boolean')
-      throw Error('缺少飞书配置回执，请重新读取。');
+  const card=el('div',{class:'fy-stack','data-channel-config-kind':kind});let clearHook=()=>{};
+  card.disposeDraft=()=>clearHook();
+  const readback=(data,message='')=>{if(!ctx.signal?.aborted&&editor(ctx))onReadback(data,message,kind);};
+  function paint(data){
     clearHook();
+    if(data?.ok!==true||!Number.isSafeInteger(data.revision)||data.revision<0||typeof data[kind]?.configured!=='boolean'){
+      const status=notice(label+' · 配置状态待核验');
+      card.replaceChildren(status,action('重新读取通道状态',async()=>{
+        try{readback(await request(ctx,'/api/settings/feishu'));}
+        catch{if(!ctx.signal?.aborted)status.textContent=label+' · 配置读取失败，状态待核验';}
+      }));return;
+    }
+    card.dataset.settingRevision=String(data.revision);
     const channel=data[kind];
     const state=notice(label+' · '+(channel.status==='invalid'?'配置待核对':channel.configured?'已配置 '+(channel.masked||''):'未配置')+
       ' · 签名密钥'+(channel.hasSecret===true?'已设置':channel.hasSecret===false?'未设置':'状态待核验'));
@@ -710,16 +718,17 @@ function channelCard(ctx,kind,initial) {
         const action=values.get('mode');
         const r=await invoke(action,values);
         if(r?.ok!==true)throw Error('未取得保存回执。');
-        clearDraft();
+        // Even if the readback fails after a successful write, do not retain draft secrets.
+        form.reset();otp.clear();clearDraft();
         const fresh=await request(ctx,'/api/settings/feishu');
         if(r.stage==='awaiting_confirmation'){
           if(!fresh.pending?.ticket||fresh.pending.ticket!==r.pending?.ticket)throw Error('未读回待确认通道，请重新读取。');
-          if(!ctx.signal?.aborted)paint(fresh,'候选通道已收到网关受理回执，请输入候选机器人中的确认码。');
+          readback(fresh,'候选通道已收到网关受理回执，请输入候选机器人中的确认码。');
           return '等待候选通道确认。';
         }
         if(r.stage!=='saved'||fresh.revision!==r.revision||fresh[kind]?.configured!==(action!=='disable'))
           throw Error('已有写入回执，但当前配置版本或状态已变化。请重新读取。');
-        if(!ctx.signal?.aborted)paint(fresh,'已保存并读回当前路由。');return '已保存并读回。';
+        readback(fresh,'已保存并读回当前路由。');return '已保存并读回。';
       }});
     mode.addEventListener('change',()=>{hook.disabled=secret.disabled=reveal.disabled=mode.value==='disable';if(hook.disabled)clearDraft();});
     form.addEventListener('reset',()=>{hook.disabled=secret.disabled=reveal.disabled=false;clearDraft();});
@@ -737,20 +746,21 @@ function channelCard(ctx,kind,initial) {
         }catch(error){
           if(error.body?.code==='FEISHU_CONFIRMATION_FAILED'&&!ctx.signal?.aborted){
             const latest=await request(ctx,'/api/settings/feishu');
-            if(!ctx.signal?.aborted)paint(latest,error.message);
+            readback(latest,error.message);
           }
           throw error;
         }
         const fresh=await request(ctx,'/api/settings/feishu');
         if(r?.stage!=='saved'||r.revision!==fresh.revision||fresh.pending||!fresh.private?.configured)
           throw Error('未能读回新私密通道，请刷新状态核对。');
-        if(!ctx.signal?.aborted)paint(fresh,'已确认并读回新的私密通道。');
+        readback(fresh,'已确认并读回新的私密通道。');
         return '已保存并读回。';
       }
     }):null;
-    card.replaceChildren(state,...(message?[notice(message)]:[]),...(pending?[pending]:[]),form,action('放弃草稿并重新读取',async()=>{
-      try{const fresh=await request(ctx,'/api/settings/feishu');if(!ctx.signal?.aborted)paint(fresh);}
-      catch(error){if(!ctx.signal?.aborted)state.textContent=error.message;}
+    clearHook=()=>{form.reset();otp.clear();pending?.reset();clearDraft();};
+    card.replaceChildren(state,...(pending?[pending]:[]),form,action('放弃草稿并重新读取',async()=>{
+      try{readback(await request(ctx,'/api/settings/feishu'));}
+      catch(error){if(!ctx.signal?.aborted)state.textContent=label+' · 配置读取失败，状态待核验';}
     }));
   }
   paint(initial);return card;
@@ -758,8 +768,25 @@ function channelCard(ctx,kind,initial) {
 function channels(ctx) {
   if(!editor(ctx))return privateView();
   const feishu=settingsRead(ctx,()=>request(ctx,'/api/settings/feishu'),data=>{
-    if(data.writable===false||ctx.auth?.pushRole==='replica')return panel('飞书配置只读','请在主实例维护通知通道。',notice('当前是副本，自动飞书推送已停用。'));
-    return el('div',{class:'fy-stack'},channelCard(ctx,'public',data),channelCard(ctx,'private',data));
+    // One authoritative readback for both cards. A public write also changes
+    // the global revision used by private writes (and vice versa).
+    const area=el('div',{class:'fy-stack'});let revision=-1,cards=[];
+    function apply(fresh,message='',sourceKind=null){
+      if(ctx.signal?.aborted||!editor(ctx))return;
+      const next=Number.isSafeInteger(fresh?.revision)&&fresh.revision>=0?fresh.revision:null;
+      const shared=ctx.channelReader?.snapshot()?.settings?.revision;
+      if(next!==null&&(next<revision||Number.isSafeInteger(shared)&&next<shared))throw Error('配置读取版本低于已确认修订，请重新读取。');
+      const discarded=cards.some(card=>card.dataset.channelConfigKind!==sourceKind&&card.querySelector('[data-setting-form][data-dirty="true"]'));
+      for(const card of cards)card.disposeDraft();cards=[];
+      if(next!==null)revision=next;
+      const notes=[...(message?[notice(message)]:[]),...(discarded?[notice('双通道已重新读取，另一通道未保存的安全输入已清除，请重新核对。')]:[])];
+      if(fresh?.writable===false||ctx.auth?.pushRole==='replica'){
+        area.replaceChildren(...notes,panel('飞书配置只读','请在有写入权限的主实例维护通知通道。',notice(ctx.auth?.pushRole==='replica'?'当前是副本，自动飞书推送已停用。':'当前配置接口未授予写入权限。')));return;
+      }
+      cards=['public','private'].map(kind=>channelCard(ctx,kind,fresh,apply));
+      area.replaceChildren(...notes,...cards);
+    }
+    apply(data);return area;
   });
   const mail=settingsRead(ctx,async()=>configSnapshot(await request(ctx,'/api/config')),(data,reload)=>{
     if(data.writable!==true)return empty('邮件配置只读');
