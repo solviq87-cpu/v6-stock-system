@@ -228,3 +228,27 @@
  .fy-command>header>input {font-size:16px}
  .fy-toast {bottom:calc(76px + var(--fy-safe-bottom))}
 }
+
+/* Notification history: compact, readable, and separate from current channel state. */
+.fayo-app.fy-product-shell .fy-main :is(.fy-push-channel-summary,.fy-push-record) {
+ background:var(--product-paper);color:var(--product-ink);border:1px solid var(--product-line);border-radius:9px;min-width:0;padding:12px;overflow-wrap:anywhere;
+}
+.fayo-app.fy-product-shell .fy-main .fy-push-channel-summary {display:grid;gap:6px;border-inline-start:4px solid var(--product-wine)}
+.fayo-app.fy-product-shell .fy-main .fy-push-channel-summary small,.fayo-app.fy-product-shell .fy-main .fy-push-record small {color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-push-channel-summary button {justify-self:start;min-height:44px}
+.fayo-app.fy-product-shell .fy-main .fy-push-history {display:grid;gap:8px;min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-push-record-head {display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;margin-bottom:4px}
+.fayo-app.fy-product-shell .fy-main .fy-push-record-head h3 {font-size:15px;line-height:1.45;margin:0;color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-push-record p {margin:6px 0;line-height:1.55;color:var(--product-ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-push-status {font-size:12px;line-height:1.5;padding:2px 7px;background:#f3edf0;border-radius:5px;color:#60444f;max-width:100%}
+.fayo-app.fy-product-shell .fy-main [data-delivery-category=accepted] .fy-push-status {background:#e9f3ec;color:#245c36}
+.fayo-app.fy-product-shell .fy-main [data-delivery-category=failed] .fy-push-status {background:#fae6eb;color:#942842}
+.fayo-app.fy-product-shell .fy-main [data-delivery-category=blocked] .fy-push-status {background:#fff0dc;color:#794810}
+.fayo-app.fy-product-shell .fy-main .fy-push-record>details {margin-top:8px;border-color:var(--product-line);background:var(--product-paper)}
+.fayo-app.fy-product-shell .fy-main .fy-push-record>details>summary {min-height:44px;color:var(--product-wine)}
+.fayo-app.fy-product-shell .fy-main .fy-push-times {display:grid;grid-template-columns:minmax(100px,auto) minmax(0,1fr);gap:5px 10px;margin:8px 0}
+.fayo-app.fy-product-shell .fy-main .fy-push-times dt {color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-push-times dd {margin:0;color:var(--product-ink);overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-push-filters {display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+.fayo-app.fy-product-shell .fy-main .fy-push-filters .fy-field {flex:1 1 145px;min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-push-filters button {min-height:44px}

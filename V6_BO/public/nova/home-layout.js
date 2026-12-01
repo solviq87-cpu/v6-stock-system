@@ -132,7 +132,7 @@ export function createTradingHome(ctx,accountPanel,brief){
   const more=others.length?h('details',{class:'fy-home-other',id:'fy-home-other-'+channel,
    onToggle:event=>{if(lastRole===ctx.role&&active===channel&&event.currentTarget.open)remember(channel);}},
    h('summary',{},'更多同类观察 · '+others.length+' 只'),others.map((r,i)=>stock(r,i+1))):null;
-  updateReadout(detail,...(active==='ranked'?[h('h3',{},'收盘观察 · 研究候选'),h('p',{class:'fy-muted'},'未通过系统精选的标的不计入精选数量，仅作研究观察。')]:[]),stock(rows[0],0),more);
+  updateReadout(detail,...(active==='ranked'?[h('h3',{},'收盘观察 · 研究候选'),h('p',{class:'fy-muted'},'未列入系统精选的标的不计入精选数量，仅作研究观察。')]:[]),stock(rows[0],0),more);
  }
  function paint(state,picks,hasAccount,positions){
   if(!live())return;

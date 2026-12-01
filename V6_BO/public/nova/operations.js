@@ -1,4 +1,5 @@
 import {privateChallenge} from './ui.js';
+import {projectPushLogReadout,projectPrivateChannel} from './push-log-readout.mjs';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
 import {projectDiscipline} from './research-review.mjs';
 import {priceLine} from './stock-timeline.js';
@@ -392,7 +393,7 @@ function newsFeed(ctx,kind) {
   host.append(panel(kind==='alerts'?'风险线索':kind==='signals'?'信号轨迹':'资讯时间线','公告、新闻与行情分别核验，不把标题线索直接当作买卖指令。',el('div',{class:'fy-toolbar'},search,action('刷新资讯',()=>ctx.refresh())),feed));
   if(editor(ctx)&&kind==='all'){
     const route=el('div',{'aria-live':'polite'});
-    const update=()=>{route.textContent='私密飞书 · '+(ctx.state?.feishuSecReady?'已配置':'未配置')+'。封板前哨和异动预警按原推送规则投递。';};
+    const update=()=>{route.textContent='私密飞书 · '+(ctx.state?.feishuSecReady===true?'已配置':ctx.state?.feishuSecReady===false?'未配置':'配置状态待核验')+'。封板前哨和异动预警按原推送规则投递。';};
     update();ctx.onState?.(update);
     host.prepend(panel('行情提醒','',route,action('通知设置',()=>ctx.navigate('settings','channels')),action('查看投递记录',()=>ctx.navigate('inbox','push'))));
   }
@@ -461,23 +462,48 @@ function planNoticeDetails(ctx,row) {
   return details;
 }
 function pushLog(ctx) {
-  if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});let only='';
-  const container=el('div');let generation=0;
+  if(!editor(ctx))return privateView();
+  const host=el('div',{class:'fy-stack'}),container=el('div');let generation=0;
+  const filter=select('push-delivery',[['','全部状态'],['sent','外发记录（含回执未知）'],['accepted','服务商已接收'],['queued','已排队'],['blocked','已拦截'],['not-sent','未发送'],['failed','发送失败'],['unknown','状态未知'],['released','占位已退回'],['internal','仅内部记录']],'');
+  const dayFilter=input('push-day','','date');
   const load=async()=>{
-    const turn=++generation;
+    const turn=++generation,category=filter.value,day=dayFilter.value;
     container.replaceChildren(notice('正在读取投递轨迹…'));
     try{
-      const data=await request(ctx,'/api/push-log?n=200'+(only?'&only=sent':''));
+      // A historical "unconfigured" row is not proof of current configuration.
+      // Read the existing protected settings endpoint separately, without displaying webhook or credentials.
+      const [history,settings]=await Promise.allSettled([
+        request(ctx,'/api/push-log?n=200'+(category==='sent'?'&only=sent':'')),
+        request(ctx,'/api/settings/feishu')
+      ]);
       if(ctx.signal?.aborted || turn!==generation)return;
       if(!editor(ctx)){container.replaceChildren(privateView());return;}
+      if(history.status!=='fulfilled')throw history.reason;
+      const data=history.value,route=projectPrivateChannel(settings.status==='fulfilled'?settings.value:null,data.replica);
       const instance=data.replica===true?'副本':data.replica===false?'主实例':'待核验';
-      const metrics=el('div',{class:'fy-metrics'},metric('今日外发记录',fmt(data.sentToday,0),'含回执未知'),metric('流水总数',fmt(data.count,0)),metric('本次显示',fmt(data.shown,0)),metric('实例身份',instance));
-      const rows=arr(data.log);
-      const timeline=rows.length?el('div',{class:'fy-timeline'},rows.map(row=>el('article',{class:'fy-news-item'},el('div',{class:'fy-item-head'},el('span',{class:'fy-tag'},row.deliveryLabel||row.status||'状态未知'),el('time',{},date(row.ts||row.time))),el('h3',{},row.title||'通知记录'),row.channel&&el('small',{},row.channel),el('p',{},row.error||row.note||row.text||'服务端未提供更多说明'),row.deliveryBasis&&el('small',{},row.deliveryBasis),planNoticeDetails(ctx,row)))):empty('尚无通知流水');
-      container.replaceChildren(el('div',{class:'fy-stack'},data.replica===true?notice('当前是副本，自动飞书推送已停用。'):null,metrics,timeline));
+      const current=el('section',{class:'fy-push-channel-summary','aria-label':'当前私密通道状态'},
+       el('strong',{},route.label),el('small',{},'来自本次配置读取；历史失败流水不代表当前配置。网关受理不等于手机送达。'),
+       action('查看通道设置',()=>{if(editor(ctx)&&!ctx.signal?.aborted)ctx.navigate('settings','channels');},'secondary'));
+      const metrics=el('div',{class:'fy-metrics'},metric('今日外发记录',fmt(data.sentToday,0),'含回执未知'),metric('流水总数',fmt(data.count,0)),metric('本次读取',fmt(data.shown,0)),metric('实例身份',instance));
+      const rows=arr(data.log).map(row=>({row,view:projectPushLogReadout(row)})).filter(({view})=>
+       (!category||category==='sent'||view.category===category)&&(!day||view.day===day));
+      const timeline=rows.length?el('div',{class:'fy-push-history'},rows.map(({row,view})=>el('article',{class:'fy-push-record','data-delivery-category':view.category},
+       el('div',{class:'fy-push-record-head'},el('h3',{},row.title||'通知记录'),el('span',{class:'fy-push-status'},view.label)),
+       el('small',{},'流水时间 '+date(view.recordedAt)+(row.channel?' · '+row.channel:'')),
+       el('p',{},row.error||row.note||row.text||'服务端未提供更多说明'),
+       el('details',{class:'fy-details'},el('summary',{},'完整记录及时间依据'),
+        el('dl',{class:'fy-push-times'},
+         [['原始状态',row.status||'未知'],['消息生成时间',date(view.generatedAt)],['实际事件时间',date(view.eventAt)],['发送时间',date(view.sentAt)],['回执时间',date(view.receiptAt)],['手机实际送达','未取得设备回执']].map(([label,value])=>[el('dt',{},label),el('dd',{},value)])),
+        row.deliveryBasis&&el('p',{},row.deliveryBasis),row.error&&el('p',{},'原失败原因：'+row.error),row.note&&el('p',{},'原记录说明：'+row.note),row.text&&el('p',{},row.text)),
+       planNoticeDetails(ctx,row)))):empty('本次筛选没有匹配记录','仅筛选服务器本次返回的流水，不代表历史记录不存在。');
+      container.replaceChildren(el('div',{class:'fy-stack'},data.replica===true?notice('当前是副本，自动飞书推送已停用。'):null,current,metrics,
+       el('p',{class:'fy-muted'},'本页显示 '+rows.length+' 条。日期按北京时间流水时间筛选，最多读取最近 200 条；未删除历史记录。'),timeline));
     }catch(error){if(!ctx.signal?.aborted && turn===generation)failure(container,error,load);}
   };
-  const filter=select('push-delivery',[['','全部状态'],['sent','外发记录（含回执未知）']],'');filter.addEventListener('change',()=>{only=filter.value;load();});host.append(panel('投递追踪','查看通道回执和各道推送门槛的处理结果。',el('div',{class:'fy-toolbar'},filter,action('重新读取',load)),container));queueMicrotask(load);return host;
+  filter.addEventListener('change',load);dayFilter.addEventListener('change',load);
+  host.append(panel('投递追踪','查看通道回执和各道推送门槛的处理结果。',
+   el('div',{class:'fy-toolbar fy-push-filters'},field('投递状态',filter),field('流水日期',dayFilter),action('重新读取',load)),container));
+  queueMicrotask(load);return host;
 }
 function messageComposer(ctx) {
   if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});const title=input('title','','text',{required:true,maxlength:40});const content=el('textarea',{class:'fy-input',name:'text',required:true,maxlength:4000,rows:7});const channel=select('channel',[['private','个人私密通道']],'private');
