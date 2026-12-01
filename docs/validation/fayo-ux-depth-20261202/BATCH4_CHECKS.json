@@ -1,0 +1,50 @@
+[
+  {
+    "name": "parse V6_BO/public/nova/market.js",
+    "ok": true
+  },
+  {
+    "name": "parse V6_BO/public/nova/ui.js",
+    "ok": true
+  },
+  {
+    "name": "parse V6_BO/public/nova/system-picks.mjs",
+    "ok": true
+  },
+  {
+    "name": "parse V6_BO/public/nova/decision-brief.mjs",
+    "ok": true
+  },
+  {
+    "name": "parse V6_BO/public/nova/home-layout.js",
+    "ok": true
+  },
+  {
+    "name": "parse V6_BO/public/nova/terminal-workbench.js",
+    "ok": true
+  },
+  {
+    "name": "authoritative zero, missing and fallback research",
+    "ok": true
+  },
+  {
+    "name": "research partition immutable",
+    "ok": true
+  },
+  {
+    "name": "22 pool routes and observer access",
+    "ok": true
+  },
+  {
+    "name": "guide fail closed",
+    "ok": true
+  },
+  {
+    "name": "guide zero, accepted cards, partial",
+    "ok": true
+  },
+  {
+    "name": "glossary exact own property",
+    "ok": true
+  }
+]
