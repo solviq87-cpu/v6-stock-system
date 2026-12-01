@@ -304,10 +304,10 @@ function comparePortfolioScenarios({snapshot,hold,candidate,reduce,observations,
   !symbol(hold.symbol)||!symbol(candidate.symbol)||hold.symbol===candidate.symbol||!positive(hold.notional)||!positive(candidate.notional)||
   ![hold.exitCost,candidate.entryCost,candidate.cashRemainder].every(x=>finite(x)&&x>=0)||
   Math.abs(candidate.notional+candidate.entryCost+candidate.cashRemainder-hold.notional)>.011||
-  hold.exitCost>hold.notional||candidate.entryCost<hold.exitCost||!Number.isSafeInteger(horizon)||horizon<1||horizon>20)
+  hold.exitCost>=snapshot.equity||candidate.entryCost>=snapshot.equity||hold.exitCost>hold.notional||candidate.entryCost<hold.exitCost||!Number.isSafeInteger(horizon)||horizon<1||horizon>20)
   return fail('WHOLE_PORTFOLIO_SCENARIO_INPUT_INVALID');
  const base=new Map(snapshot.positions.map(p=>[p.symbol,{...p}]));
- if(!base.has(hold.symbol)||hold.notional>base.get(hold.symbol).marketValue+.011||
+ if(!base.has(hold.symbol)||hold.notional>base.get(hold.symbol).marketValue||
   Math.abs(snapshot.cash+snapshot.positions.reduce((n,p)=>n+p.marketValue,0)-snapshot.equity)>.05)return fail('ACCOUNT_VALUE_OR_SELLABLE_EXPOSURE_MISMATCH');
  if(reduce&&(!positive(reduce.notional)||reduce.notional>=hold.notional||!finite(reduce.exitCost)||reduce.exitCost<0||reduce.exitCost>reduce.notional))
   return fail('PARTIAL_REDUCTION_COST_INVALID');
@@ -324,7 +324,7 @@ function comparePortfolioScenarios({snapshot,hold,candidate,reduce,observations,
  ].map(s=>({...s,notionals:notionals(s.sold,s.bought)}));
  const periods=opportunityWindows(observations,horizon,compound=>Object.fromEntries(scenarios.map(s=>[s.id,
   ([...s.notionals].reduce((sum,[code,value])=>sum+value*compound(code),0)-s.cost)/snapshot.equity])));
- if(!periods||periods.length<12||periods.some(p=>scenarios.some(s=>!finite(p[s.id]))))return fail('INSUFFICIENT_PAIRED_PORTFOLIO_WINDOWS');
+ if(!periods||periods.length<12||periods.some(p=>scenarios.some(s=>!finite(p[s.id])||!finite(p[s.id]**2))))return fail('INSUFFICIENT_PAIRED_PORTFOLIO_WINDOWS');
  const describe=s=>{
   const vals=periods.map(p=>p[s.id]),mu=mean(vals),deltas=periods.map(p=>p[s.id]-p.hold),afterEquity=snapshot.equity-s.cost;
   const cashAfter=snapshot.cash+s.sold-s.bought-s.cost;

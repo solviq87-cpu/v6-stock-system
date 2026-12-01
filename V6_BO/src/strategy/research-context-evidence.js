@@ -57,4 +57,21 @@ function contextFresh(e,{asOf,tradeDate,maxAgeMs=1200000}={}){
  const onDay=t=>t!==null&&new Date(t+8*3600000).toISOString().slice(0,10)===tradeDate;
  return onDay(cutoff)&&onDay(observed)&&onDay(source)&&cutoff-observed<=maxAgeMs&&cutoff-source<=maxAgeMs;
 }
-module.exports={contextVisible,contextReference,contextFresh};
+
+// Optional strict daily-bar research uses ALL declared knowledge clocks. A
+// valid earlier alias must not obscure a late receipt or unfinished bar.
+function closedResearchBarClock(bar,asOf){
+ if(!contextVisible(bar,asOf)||bar.complete===false||
+  !(bar.closed===true||bar.isClosed===true||bar.complete===true)||
+  typeof bar.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(bar.date))return null;
+ const midnight=Date.parse(bar.date+'T00:00:00Z');
+ if(!Number.isFinite(midnight)||new Date(midnight).toISOString().slice(0,10)!==bar.date)return null;
+ const close=Date.parse(bar.date+'T15:00:00+08:00');
+ const receiptKeys=['knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt'];
+ const receipts=receiptKeys.filter(k=>declared(bar,k)).map(k=>researchInstant(bar[k]));
+ if(!receipts.length||receipts.some(v=>v===null||v<close))return null;
+ const original=['sourceTimestamp','observedAt'].filter(k=>declared(bar,k)).map(k=>researchInstant(bar[k]));
+ if(original.some(v=>v===null||v<close))return null;
+ return Math.max(...receipts,...original);
+}
+module.exports={contextVisible,contextReference,contextFresh,closedResearchBarClock};

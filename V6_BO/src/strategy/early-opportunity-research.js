@@ -1,7 +1,7 @@
 'use strict';
 // Closed-bar, point-in-time research hypotheses. No official scoring or orders.
 const {validateHistoricalBars}=require('./feed-quality');
-const {contextVisible}=require('./research-context-evidence');
+const {contextVisible,closedResearchBarClock}=require('./research-context-evidence');
 const {researchInstant}=require('../core/observed-market-timing');
 const {aShareCalendarDate}=require('../core/a-share-calendar');
 const RULE_VERSION='early-opportunity-v1';
@@ -14,7 +14,7 @@ const high=rows=>Math.max(...rows.map(b=>b.high)),low=rows=>Math.min(...rows.map
 const range=rows=>(high(rows)-low(rows))/avg(rows.map(b=>b.close));
 const returnPct=(a,b)=>(b/a-1)*100;
 const sourceBasis=x=>typeof x==='string'&&['unadjusted','raw','none','不复权'].includes(x.toLowerCase());
-const visibleTime=b=>b.knownAt??b.availableAt??b.recordedAt??b.receivedAt;
+const visibleTime=(b,t)=>closedResearchBarClock(b,t);
 const badSource=x=>typeof x==='string'&&/(?:simulat|synthetic|fixture|mock|demo|(?:^|[-_:])test(?:$|[-_:]))/i.test(x);
 function evaluateEarlyOpportunity({stock={},quality={},blockedBySafety=false,patterns,issuerEvidence,linkageResearch,sectorResearch,asOf}={}){
  const t=researchInstant(asOf),symbol=stock.symbol??stock.code;
@@ -26,11 +26,10 @@ function evaluateEarlyOpportunity({stock={},quality={},blockedBySafety=false,pat
   bars.length!==60||!validateHistoricalBars(bars,{requireDates:true}).usable)return empty('missing-qualified-sixty-bar-history');
  const last=bars.at(-1),prev=bars.at(-2),basis=stock.priceBasis??bars[0].priceBasis,closeAt=Date.parse(day+'T15:00:00+08:00');
  if(last.date!==day||t<closeAt||quality.timestamp<closeAt||!(last.closed===true||last.isClosed===true)||
-  researchInstant(visibleTime(last))===null||researchInstant(visibleTime(last))<closeAt||!sourceBasis(basis)||
-  bars.some(b=>b.date>day||!contextVisible(b,t)||b.closed===false||b.isClosed===false||
-   (b.priceBasis!=null&&b.priceBasis!==basis)||b.corporateAction===true||b.exRights===true||
-   !Number.isSafeInteger(b.volume)||b.volume<=0||
-   visibleTime(b)!=null&&(researchInstant(visibleTime(b))===null||researchInstant(visibleTime(b))<Date.parse(b.date+'T15:00:00+08:00'))))
+  visibleTime(last,t)===null||!sourceBasis(basis)||
+  bars.some(b=>b.date>day||visibleTime(b,t)===null||
+   (b.priceBasis!=null&&b.priceBasis!==basis)||(b.corporateAction!=null&&b.corporateAction!==false)||b.exRights===true||
+   !Number.isSafeInteger(b.volume)||b.volume<=0))
   return empty('bar-time-price-basis-or-volume-unconfirmed');
  const previous20=bars.slice(-21,-1),recent5=bars.slice(-5),previous15=bars.slice(-20,-5),priorVol=avg(previous20.map(b=>b.volume));
  const resistance=high(previous20),position=(last.close-low(bars))/(high(bars)-low(bars)||last.close);
@@ -79,9 +78,9 @@ function evaluateEarlyOpportunity({stock={},quality={},blockedBySafety=false,pat
   fundingFlow:null,chipDistribution:null,actualIntent:null};
  const riskReview=independentRisk||riskSignals.length>0;
  const evidenceFingerprint=digest({version:RULE_VERSION,symbol,asOf:t,source:quality.source,basis,
-  bars:bars.map(b=>[b.date,b.open,b.high,b.low,b.close,b.volume,b.closed??b.isClosed??null,visibleTime(b)??null]),
+  bars:bars.map(b=>[b.date,b.open,b.high,b.low,b.close,b.volume,b.closed??b.isClosed??b.complete??null,visibleTime(b,t)]),
   independentRisk,signals:signals.map(s=>s.id),riskSignals:riskSignals.map(s=>s.id),context});
- return {symbol,status:'observed-unverified',asOf:t,tradeDate:day,priceBasis:basis,source:quality.source,barKnownAt:researchInstant(visibleTime(last)),
+ return {symbol,status:'observed-unverified',asOf:t,tradeDate:day,priceBasis:basis,source:quality.source,barKnownAt:visibleTime(last,t),
   ruleVersion:RULE_VERSION,evidenceFingerprint,
   stage:riskReview?'risk-review':signals.some(x=>x.id==='early_repair_confirmation')?'confirmation-candidate':signals.length?'observe':'none',
   signals,riskSignals,independentRisk,context,metrics:{...metrics,drawdownPct:round(drawdownPct)},...flags(),
@@ -111,12 +110,11 @@ function replayEarlyOpportunity({stock,tradeDates,horizon=5,targetPct=6,asOf:rep
   const b=stock.bars[i],asOf=Date.parse(b.date+'T15:30:00+08:00'),prefix=stock.bars.slice(0,i+1);
   const raw={symbol:stock.symbol??stock.code,priceBasis:stock.priceBasis,bars:prefix,isST:b.isST,suspended:b.suspended,tradable:b.tradable};
   const evidence=asOf<=cutoff&&contextVisible(stock,asOf)&&['isST','suspended','tradable'].every(k=>typeof b[k]==='boolean')?
-   evaluateEarlyOpportunity({stock:raw,quality:{usable:true,fresh:true,simulated:false,source:'imported',timestamp:researchInstant(visibleTime(b))},asOf}):{stage:'unknown',signals:[],riskSignals:[]};
+   evaluateEarlyOpportunity({stock:raw,quality:{usable:true,fresh:true,simulated:false,source:'imported',timestamp:visibleTime(b,asOf)},asOf}):{stage:'unknown',signals:[],riskSignals:[]};
   const selected=['observe','confirmation-candidate'].includes(evidence.stage),future=stock.bars.slice(i+1,i+1+horizon);
-  const labelReady=future.length===horizon&&future.every(x=>(x.closed===true||x.isClosed===true)&&researchInstant(visibleTime(x))!==null&&
-   researchInstant(visibleTime(x))>=Date.parse(x.date+'T15:00:00+08:00')&&contextVisible(x,Math.min(cutoff,Date.parse(x.date+'T23:59:59+08:00')))&&
+  const labelReady=future.length===horizon&&future.every(x=>visibleTime(x,Math.min(cutoff,Date.parse(x.date+'T23:59:59+08:00'))) !== null&&
    ['isST','suspended','tradable'].every(k=>typeof x[k]==='boolean')&&
-   (x.priceBasis==null||x.priceBasis===(stock.priceBasis??prefix[0].priceBasis))&&x.corporateAction!==true&&x.exRights!==true&&x.volume>0&&x.suspended!==true);
+   (x.priceBasis==null||x.priceBasis===(stock.priceBasis??prefix[0].priceBasis))&&(x.corporateAction==null||x.corporateAction===false)&&x.exRights!==true&&x.volume>0&&x.suspended!==true);
   const lead=labelReady?future.findIndex(x=>returnPct(b.close,x.close)>=targetPct):-1;
   const failureClass=evidence.stage==='unknown'?'data-unavailable':!labelReady?'not-mature-or-label-unavailable':
    evidence.stage==='risk-review'?'independent-risk-veto':selected?(lead>=0?'event-observed':'false-discovery'):
@@ -125,11 +123,11 @@ function replayEarlyOpportunity({stock,tradeDates,horizon=5,targetPct=6,asOf:rep
    evidenceFingerprint:evidence.evidenceFingerprint??null,failureClass,signalIds:evidence.signals.map(x=>x.id),riskIds:evidence.riskSignals.map(x=>x.id),
    outcome:!labelReady?'unknown':lead>=0?'event':'no-event',leadSessions:lead>=0?lead+1:null,maxAdversePct:labelReady?round(Math.min(0,...future.map(x=>returnPct(b.close,x.low)))):null});
  }
- const mature=samples.filter(x=>x.outcome!=='unknown'&&x.stage!=='unknown'),events=mature.filter(x=>x.outcome==='event'),selected=mature.filter(x=>x.selected);
+ const mature=samples.filter(x=>x.outcome!=='unknown'&&x.stage!=='unknown'),eligibleMature=mature.filter(x=>x.stage!=='risk-review'),events=eligibleMature.filter(x=>x.outcome==='event'),selected=eligibleMature.filter(x=>x.selected);
  const hits=selected.filter(x=>x.outcome==='event'),falsePositives=selected.length-hits.length,misses=events.length-hits.length;
- return {status:'descriptive-replay',samples,protocol:{horizon,targetPct,replayCutoff:cutoff,decisionClock:'15:30 Asia/Shanghai',label:'future-close-rise-from-signal-close',overlappingWindows:true,executionVerified:false},
+ return {status:'descriptive-replay',samples,protocol:{horizon,targetPct,replayCutoff:cutoff,decisionClock:'15:30 Asia/Shanghai',label:'future-close-rise-from-signal-close',missRateBasis:'mature-known-non-veto-decisions',overlappingWindows:true,executionVerified:false},
   review:summarizeOpportunityReplay(samples,horizon),
-  metrics:{mature:mature.length,unknown:samples.length-mature.length,events:events.length,selected:selected.length,hits,falsePositives,misses,
+  metrics:{mature:mature.length,eligibleMature:eligibleMature.length,riskVetoMature:mature.length-eligibleMature.length,riskVetoEvents:mature.filter(x=>x.stage==='risk-review'&&x.outcome==='event').length,unknown:samples.length-mature.length,events:events.length,selected:selected.length,hits,falsePositives,misses,
    precision:selected.length?round(hits.length/selected.length):null,falseDiscoveryRate:selected.length?round(falsePositives/selected.length):null,
    missRate:events.length?round(misses/events.length):null,meanLeadSessions:hits.length?round(avg(hits.map(x=>x.leadSessions))):null},...flags()};
 }

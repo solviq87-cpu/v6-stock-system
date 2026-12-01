@@ -11,7 +11,8 @@ function runWalkForward(options,comparison){
  const finalSignal=start+Math.floor((last-start)/stride)*stride;
  const {scanUniverse}=require('./universe-scanner');
  const selectCandidates=(input,day)=>{
-  if(!input.length||day>finalSignal||(day-start)%stride)return [];
+  if(day>finalSignal||(day-start)%stride)return [];
+  if(!input.length){if(comparison)comparison.decisions.push({day,date:options.stocks[0].bars[day]?.date??null,asOf:null,universe:0,originalEligible:0,evaluated:0,unknown:0,rejectedByResearch:0,candidates:[],reason:'no-point-in-time-eligible-securities'});return [];}
   const date=input[0].bars?.at(-1)?.date,legacyNow=input[0].feed.timestamp;
   const evidence=comparison?.marketByDate.get(date);
   let now=legacyNow,researchInput=input;
@@ -26,7 +27,8 @@ function runWalkForward(options,comparison){
    }
    now=declared;
    // The ledger supplies prefixes only; original archive metadata is required.
-   researchInput=input.map(s=>require('./historical-session').prepareDatedResearchStock(s,s.bars.length-1,options.source,now));
+   const originals=new Map(stocks.map(s=>[s.symbol??s.code,s]));
+   researchInput=input.map(s=>require('./historical-session').prepareDatedResearchStock(originals.get(s.symbol),day,options.source,now));
   }
   const items=scanUniverse({stocks:researchInput,now,maxAgeMs:comparison?1200000:maxAgeMs,...(comparison?{strategyResearch:evidence??null}:{})}).items;
   const eligible=items.filter(x=>x.tradable);
@@ -40,7 +42,7 @@ function runWalkForward(options,comparison){
  };
  const ledger=comparison?require('./research-v2-position-ledger-backtest'):require('./position-ledger-backtest');
  const result=ledger.ledgerBacktest({...options,start,end:finalSignal+stride,selectCandidates});
- return {...result,dataProvenance:{...result.dataProvenance,mode:'strategy-scanner'},trades:result.trades.map(t=>({...t,signalDay:t.buyDay-1,netReturnPct:+(t.netPnl/t.costBasis*100).toFixed(4)})),skipped:result.orders.filter(o=>o.status==='blocked'||o.status==='risk-paused'),metrics:{...result.metrics,trades:result.trades.length},executionModel:'ledger-with-explicit-policy'};
+ return {...result,dataProvenance:{...result.dataProvenance,mode:comparison?'dated-shadow-strategy-comparison':'strategy-scanner'},trades:result.trades.map(t=>({...t,signalDay:t.buyDay-1,netReturnPct:+(t.netPnl/t.costBasis*100).toFixed(4)})),skipped:result.orders.filter(o=>o.status==='blocked'||o.status==='risk-paused'),metrics:{...result.metrics,trades:result.trades.length},executionModel:'ledger-with-explicit-policy'};
 }
 function walkForwardWithPolicy(options){return runWalkForward(options);}
 function compareStrategyResearch({marketEvidenceByDate=[],familyCaps={},...options}={}){
