@@ -93,3 +93,14 @@ test('同一时点大盘上下文冲突不任意选取，晚到冲突不覆盖�
  const late=market(d,'17:00','空头'),x=syncedSeries(syncedDataset({bars:[b(d)],market:[a,late]},now),'600000');
  assert.equal(x.samples[0].labels.marketTrend,'多头');assert.equal(x.market.marketTrend,'空头');
 });
+
+test('个股收盘档案中的另一板块不能为当前板块提供助攻与级别',()=>{
+ const date='2024-06-04';
+ const bar={...b(date),sector:'银行'};
+ const observation={code:bar.code,day:date,latestClosed:true,observedAtMs:at(date),stock:{sector:'芯片',sectorAssists:8,ladder:'五板'}};
+ const series=syncedSeries(syncedDataset({bars:[bar],v6Observation:observation},now),bar.code);
+ assert.equal(series.sector,null);
+ assert.equal(series.samples[0].sector,null);
+ const matched=syncedSeries(syncedDataset({bars:[bar],v6Observation:{...observation,stock:{...observation.stock,sector:'银行'}}},now),bar.code);
+ assert.equal(matched.sector.assistCount,8);
+});

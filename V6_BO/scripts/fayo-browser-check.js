@@ -162,6 +162,11 @@ function respond(url,req,body){
   const rows=Array.from({length:window},(_,i)=>({date:day(asOf-(window-i-1)*86400000),stock:{value:i*.1,source:'synthetic-replay-fixture',knownAt:asOf,ref,kind:'daily'},sector:null,index:null,close:null,comparison:'partial'}));
   return {ok:true,result:{protocol:'fayo-evidence-replay-v1',symbol,asOf,scope:'historical-readonly',rows,boards:[],missing:['合成验证：板块指数缺失'],markers:[{kind:'news',ref,at:asOf,knownAt:asOf,source:'synthetic-replay-fixture',detail:{title:'隔离合成新闻标记'},...flags}],...flags}};
  }
+ if(p==='/api/research/workspace'&&url.searchParams.get('limit')==='1'&&role==='edit'){
+  const symbol=url.searchParams.get('symbol')||'600101';
+  return {ok:true,result:{selectedRun:{id:'b'.repeat(64),symbol,name:'合成封存测试股票',tradeDate:'2026-11-13',asOf:sourceAt,provider:'synthetic-archive',priceBasis:'unadjusted',bars:[],
+   systems:['十四条','八字口诀','GPT 五策略','Python 三轮'].map(label=>({label,known:2,total:4,support:[{label:'归档时的规则依据'}]}))}}};
+ }
  if(p==='/api/research/workspace')return {ok:true,result:{runs:[],total:0,items:[],selectedRun:null,preferences:{revision:0,value:{}},presets:[],timeline:[]}};
  if(p==='/api/learn-status')return {ok:true,status:{counts:{total:0,pending:0,matured:0},operation:{state:'idle'}}};
  if(p==='/api/research/learning-runtime')return {ok:true,result:{mode:'v6-learning-runtime-preflight',configuration:{status:'unconfigured'},overall:'unconfigured',current:{status:'unconfigured'},model:{status:'disabled'},lastRun:null}};
@@ -392,7 +397,7 @@ async function checkWorkspaceTabs(page,width){
     if(child==='inbox/all')await page.getByText(/私密飞书 · 未配置/).waitFor();
     if(child==='lab/strategies'){
      const rules=page.locator('.fy-strategy-workbenches>section').first();
-     await rules.getByText('自动采集测试股票',{exact:false}).first().waitFor();
+     await rules.getByText('合成封存测试股票',{exact:false}).first().waitFor();
      assert.equal(await rules.getByText('2 / 4 项有证据',{exact:true}).count(),4);
      assert.equal(await page.locator('.fy-main input[type="file"]:visible').count(),0);
     }

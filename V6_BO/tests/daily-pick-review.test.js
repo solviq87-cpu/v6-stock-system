@@ -127,3 +127,49 @@ test('the original selection preregisters disjoint exchange windows with embargo
  assert.equal(pairedDay([event,later],[{freezeHash:'b',baseline:paired}]).matchedGrossDeltaPct,null);
  assert.equal(pairedDay([event],[{freezeHash:'a',baseline:paired}]).matchedGrossDeltaPct,2);
 });
+
+test('four-stage review compares consecutive exchange sessions and preserves the original receipt', t => {
+ const cfg = setup(t);
+ freezeBoard(cfg.root, board(), {now: at, authorize});
+ const cutoff = Date.parse(target + 'T15:10:00+08:00');
+ const bar = (date, close) => ({date, close, volume: close * 100, knownAt: Date.parse(date + 'T15:10:00+08:00')});
+ const bars = [bar('2026-11-19', 8), bar(target, 10)];
+ const record = {asOf: cutoff, symbol: '600000', provider: 'tencent', priceBasis: 'unadjusted', observationHash: 'f'.repeat(64), bars};
+ appendEvent(cfg.workspaceRoot, 'analysis', record, {requestId: 'monday_missing_friday', now: cutoff});
+ const first = dailyReview({...cfg, now: after, save: true});
+ assert.equal(first.rows[0].scenario.stages[1].status, 'unavailable-at-cutoff');
+ assert.equal(first.rows[0].scenario.hypotheses[0].monday, '证据未知');
+ assert.ok(first.rows[0].scenario.stages[1].missing.includes(day));
+
+ const journal = path.join(cfg.root, day);
+ const original = readEvents(journal).find(e => e.hash === first.reviewHash);
+ const legacy = structuredClone(original.data);
+ const stage = legacy.scenarios[0].value.stages[1];
+ Object.assign(stage, {status:'observed', priceUp:true, volumeUp:true, facts:[{priorDate:'2026-11-19'}]});
+ delete stage.missing;
+ legacy.scenarios[0].value.hypotheses[0].monday = '支持';
+ const receipt = appendEvent(journal, original.kind, legacy, {requestId:'legacy_nonconsecutive', now:after+1});
+ const projected = dailyReview({...cfg, now:after+2}).rows[0].scenario;
+ assert.equal(projected.stages[1].status, 'unavailable-at-cutoff');
+ assert.equal(projected.hypotheses[0].monday, '证据未知');
+ assert.equal(readEvents(journal).find(e => e.hash === receipt.hash).data.scenarios[0].value.stages[1].status, 'observed');
+
+ const completed = {...record, bars: [bar(day, 9), bar(target, 10)]};
+ appendEvent(cfg.workspaceRoot, 'analysis', completed, {requestId: 'friday_received_late', now: after});
+ const late = dailyReview({...cfg, now: after + 3, save: true});
+ assert.equal(late.rows[0].scenario.stages[1].status, 'unavailable-at-cutoff');
+ assert.equal(late.rows[0].freezeHash, first.rows[0].freezeHash);
+});
+
+test('four-stage review accepts the immediately preceding exchange session at the frozen cutoff', () => {
+ const {expectationGapReplay} = require('../src/core/expectation-gap-replay');
+ const prior = '2026-11-19', tuesday = '2026-11-24';
+ const cutoff = Date.parse(target + 'T15:10:00+08:00');
+ const data = {symbol:'600000', provider:'tencent', priceBasis:'unadjusted', asOf:cutoff,
+  bars:[{date:day, close:9, volume:100, knownAt:Date.parse(day+'T15:10:00+08:00')}, {date:target, close:10, volume:200, knownAt:cutoff}]};
+ const scenario = expectationGapReplay({code:'600000', source:'tencent'}, day, [target,tuesday],
+  [{kind:'analysis', recordedAt:cutoff, hash:'a'.repeat(64), data}], after, null, prior);
+ assert.equal(scenario.stages[1].status, 'observed');
+ assert.equal(scenario.stages[1].facts[0].priorDate, day);
+ assert.equal(scenario.hypotheses[0].monday, '支持');
+});

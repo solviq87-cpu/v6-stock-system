@@ -56,3 +56,22 @@ test('F49.1 distinguishes saved research settings from defaults and exports the 
  W.saveSettings(root,{action:'preferences',requestId:'f49_preference_001',expectedRevision:0,value:{objective:'研究目标',horizonDays:20,maxPositionPct:12}});
  const after=W.workspaceView(root);assert.equal(after.preferences.configured,true);assert.equal(after.preferences.riskBudgetConfigured,true);assert.equal(after.preferences.researchScope,'configured-research');assert.equal(after.preferences.value.horizonDays,20);assert.equal(W.exportResearch(after).preferencesConfiguration.riskBudgetConfigured,true);assert.equal(W.exportResearch(after).canTrade,false);
 });
+
+test('the screen archive distinguishes a recorded empty input from a missing or ambiguous historical list', t => {
+ const root=setup(t).workspaceRoot;
+ for(const input of [{},{items:null},{items:'invalid'},{ok:false,items:[]}]){
+  assert.equal(W.saveScreen(root,input,'fixture').status,'failed');
+ }
+ assert.equal(S.readEvents(root).length,0);
+ assert.equal(W.workspaceView(root).screening.inputTotal,null);
+ const older=D.screeningRecord({items:[]},{asOf:at(70),provenance:'synthetic-history'});
+ delete older.inputListRecorded;
+ const saved=S.appendEvent(root,'screen',older,{now:at(70)+1,requestId:'legacy_empty_input'});
+ const original=S.readEvents(root).find(e=>e.hash===saved.hash);
+ assert.equal(original.data.total,0);
+ assert.equal(W.workspaceView(root,{screenId:saved.hash}).screening.inputTotal,null);
+ const current=W.saveScreen(root,{items:[]},'fixture');
+ assert.equal(current.status,'saved');
+ assert.equal(W.workspaceView(root,{screenId:current.runId}).screening.inputTotal,0);
+ assert.deepEqual(S.readEvents(root).find(e=>e.hash===saved.hash),original);
+});

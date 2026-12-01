@@ -24,6 +24,9 @@ const plain = value => value !== null && typeof value === 'object' && !Array.isA
 // The application snapshot independently validates the corporate source record.
 const corporateSameDay = lot => typeof lot.sourceActionId === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(lot.sourceActionId) && lot.sellableDate === lot.buyDate;
 const sellableOn = (lot, day) => lot.buyDate < day ? lot.sellableDate == null || lot.sellableDate <= day : lot.buyDate === day && corporateSameDay(lot);
+function availableLotQuantity(lot, day) {
+  return sellableOn(lot, day) ? lot.quantity - (lot.reserved ?? 0) : 0;
+}
 function validateAccount(account) {
   if (!plain(account) || account.schemaVersion !== 1 || !safeMoney(account.cash) || account.cash < 0 ||
       !plain(account.positions) || !Array.isArray(account.events) || !plain(account.eventHashes))
@@ -118,7 +121,7 @@ function createPaperAccountLedger(filePath, { faultInjector } = {}) {
         lots.push({ buyDate: tradeDate, quantity: qty, sellableDate: null, price, fee, cost: debit, sourceEventId: fill.eventId });
         const quantity = old.quantity + qty;
         if (!Number.isSafeInteger(quantity)) throw new Error('账户持仓数量超出安全范围');
-        account.positions[symbol] = { quantity, sellable: Number(old.sellable || 0), lots };
+        account.positions[symbol] = { quantity, sellable: lots.reduce((sum, lot) => sum + availableLotQuantity(lot, tradeDate), 0), lots };
       } else {
         const pos = account.positions[symbol];
         if (!pos || !Array.isArray(pos.lots)) throw new Error('缺少可核验的持仓批次');
@@ -127,8 +130,7 @@ function createPaperAccountLedger(filePath, { faultInjector } = {}) {
         const lots = pos.lots.map(x => ({ ...x }));
         for (const lot of lots) {
           if (remaining <= 0) break;
-          if (!sellableOn(lot, tradeDate)) continue; // ordinary purchases remain T+1; explicit corporate availability is separate
-          const available = Number(lot.quantity) - Number(lot.reserved || 0);
+          const available = availableLotQuantity(lot, tradeDate);
           const take = Math.min(available, remaining);
           if (take > 0) { const basis=lot.cost == null ? numeric(lot.price)*lot.quantity : numeric(lot.cost);if(!safeMoney(basis)||basis<0)throw new Error('持仓批次成本无效');const consumed=money(basis*take/lot.quantity);costBasis+=consumed;lot.cost=money(basis-consumed);lot.fee=money(Number(lot.fee||0)*(lot.quantity-take)/lot.quantity);lot.quantity -= take; remaining -= take; }
         }
@@ -137,7 +139,7 @@ function createPaperAccountLedger(filePath, { faultInjector } = {}) {
         account.cash = money(account.cash + credit);
         pos.lots = lots.filter(x => x.quantity > 0);
         pos.quantity = pos.lots.reduce((s, x) => s + Number(x.quantity), 0);
-        pos.sellable = pos.lots.filter(x => sellableOn(x, tradeDate)).reduce((s, x) => s + Number(x.quantity), 0);
+        pos.sellable = pos.lots.reduce((sum, lot) => sum + availableLotQuantity(lot, tradeDate), 0);
       }
       if(account.cash<0)throw new Error('成交费用超过现金余额，拒绝透支');
       const event = { eventId: fill.eventId, orderId: order.orderId, symbol: order.symbol, side: order.side, quantity: qty, price, fee, gross, costBasis:money(costBasis), realizedPnl:order.side==='sell'?money(gross-fee-costBasis):0, tradeDate, cashAfter: account.cash,

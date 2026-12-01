@@ -7,7 +7,7 @@ const {readResearchCalendar,symbolExchange}=require('./research-calendar-source'
 const {declaredObservationProblem}=require('./research-workspace-decision');
 const benchmark=require('./pick-review-benchmark');
 const {readExecutionSources,executionEvidence}=require('./pick-execution-evidence');
-const {expectationGapReplay,openingArchive}=require('./expectation-gap-replay');
+const {expectationGapReplay,openingArchive,scenarioForCalendar}=require('./expectation-gap-replay');
 const horizons=[1,3,5];
 const close=day=>Date.parse(day+'T15:10:00+08:00');
 const positive=x=>typeof x==='number'&&Number.isFinite(x)&&x>0;
@@ -146,7 +146,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   const stored=latest?.data.scenarios?.find(item=>item.freezeHash===row.freezeHash&&item.code===row.code);
   if(save&&new Date(day).getUTCDay()===5&&sessions[1]&&!openingByDay.has(sessions[1]))
    openingByDay.set(sessions[1],openingArchive(auctionRoot,sessions[1]));
-  const scenario=save&&row.role==='selected'?expectationGapReplay(row,day,sessions,history,now,openingByDay.get(sessions[1])):stored?.value||null;
+  const scenario=save&&row.role==='selected'?expectationGapReplay(row,day,sessions,history,now,openingByDay.get(sessions[1]),c.tradeDates[i-1]):scenarioForCalendar(stored?.value,c.tradeDates);
   const previousFill=latest?.data.fills?.find(f=>f.id===row.decisionId)?.evidence;
   const execution=save?executionEvidence(row,day,fills,now):previousFill||null;
   return {...row,execution,scenario,calendarHash:c.metadata?.sha256||null,windows};

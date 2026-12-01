@@ -86,3 +86,23 @@ test('the open K-line view follows the close date without repeating archive read
   ctx.state.closeSession.day=days[1];for(const cb of listeners)cb();await done();
   assert.deepEqual(calls,[days[0],days[1]]);assert.ok(page.textContent.includes(days[1]));
 });
+
+test('冻结样本外保留事后冲击损失，缺少后续行情仍计入信号分母',()=>{
+  const d=data();
+  const split={trainingEnd:days[4],holdoutStart:days[5],embargoTradingDates:0};
+  const report=()=>analyzeFactors(labelHistory(d.stock,d.sector,d.market),{horizon:1,minimum:1,split});
+  d.stock[6].close=8;
+  d.stock[6].low=8;
+  const before=report();
+  d.stock[6].blackSwan=true;
+  const after=report();
+  assert.equal(after.outOfSample.total,before.outOfSample.total);
+  assert.equal(after.outOfSample.matured,before.outOfSample.matured);
+  assert.ok(after.outOfSample.minPct < -25);
+  assert.equal(after.counts.holdoutShock,1);
+  const prefix=labelHistory(d.stock,d.sector,d.market).filter(s=>s.date>=split.holdoutStart && s.signals.length).at(-1).date;
+  const bounded=rows=>rows.filter(r=>r.date<=prefix);
+  const pending=analyzeFactors(labelHistory(bounded(d.stock),bounded(d.sector),bounded(d.market)),{horizon:1,minimum:1,split});
+  assert.equal(pending.outOfSample.total-pending.outOfSample.matured,1);
+  assert.deepEqual(after.training,before.training);
+});

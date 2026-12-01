@@ -125,3 +125,18 @@
 .fayo-app.fy-product-shell .fy-main .fy-close-hero :is(h1,h2) {color:var(--product-ink)}
 .fayo-app.fy-product-shell .fy-main .fy-close-hero .fy-close-status {color:var(--product-muted)}
 .fy-command:has(.fy-command-section) .fy-note {color:#574955;background:#f8f5f7;border-color:#dcd7dc}
+
+/* Archived research uses the product shell's light reading surface. */
+.fy-product-shell .fy-record-detail .fy-facts > .fy-fact {
+  border-color: var(--product-line);
+  font-size: 13px;
+}
+.fy-product-shell .fy-record-detail .fy-fact > dt {color: var(--product-muted)}
+.fy-product-shell .fy-record-detail .fy-fact > dd {color: var(--product-ink)}
+
+.fy-product-shell .fy-research-facts > :is(dt, dd) {
+  border-color: var(--product-line);
+  font-size: 13px;
+}
+.fy-product-shell .fy-research-facts > dt {color: var(--product-muted)}
+.fy-product-shell .fy-research-facts > dd {color: var(--product-ink)}

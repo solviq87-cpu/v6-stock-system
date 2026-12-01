@@ -229,7 +229,7 @@ function excursions(rows, i, horizon, marketTradingDays, dayIndex, barsByDate, m
     rebound:null,secondWave:null,limitDownCrash:null};
 }
 function indexed(rows) { const by=new Map();for(const r of rows){if(!by.has(r.code))by.set(r.code,[]);by.get(r.code).push(r);}return by; }
-export function labelHistory(stocks, sectors = [], markets = [], minutes = [],{decisionAt,deferWindow=false}={}) {
+export function labelHistory(stocks, sectors = [], markets = [], minutes = [],{decisionAt,deferWindow=false,targetDate}={}) {
   if (!Array.isArray(stocks)||!stocks.length)throw Error('需要至少一条历史日K');
   const sectorMap=indexed(sectors),minuteMap=new Map();
   for(const x of minutes){const key=`${x.code}|${x.date}`;if(!minuteMap.has(key))minuteMap.set(key,[]);minuteMap.get(key).push(x);}
@@ -243,7 +243,9 @@ export function labelHistory(stocks, sectors = [], markets = [], minutes = [],{d
     rows.sort((a,b)=>a.date.localeCompare(b.date));
     const barsByDate=new Map(rows.map(x=>[x.date,x]));
     for(let i=0;i<rows.length;i++){
-      const r=rows[i],at=decisionAt?.get(r.date)??originalClock(r);
+      const r=rows[i];
+      if(deferWindow && targetDate && r.date!==targetDate)continue;
+      const at=decisionAt?.get(r.date)??originalClock(r);
       const certified=completedEvidence(r,r.date,at)&&Number.isFinite(at)&&at<=Date.now();
       const contextBefore=row=>certified&&completedEvidence(row,r.date,at)?row:null;
       const m=contextBefore(mm.get(r.date)),s=contextBefore(sc.get(r.sector)?.get(r.date));
@@ -325,12 +327,22 @@ export function analyzeFactors(samples,{horizon=3,minimum=20,embargo=5,split}={}
   const boundaries=split??freezeSplit(samples,{embargo}),{trainingEnd:trainEnd,holdoutStart:cut}=boundaries;
   if(!Number.isInteger(boundaries.embargoTradingDates)||boundaries.embargoTradingDates<0||boundaries.embargoTradingDates>20||
     (samples.length&&(!day(trainEnd)||!day(cut)||trainEnd>cut)))throw Error('冻结样本外区间无效');
-  const valid=samples.filter(s=>s.quality==='standard' && s.signals.length && s.observed.find(o=>o?.horizon===horizon&&!o.containsShock));
-  const train=valid.filter(s=>s.date<trainEnd&&s.observed.find(o=>o?.horizon===horizon)?.endDate<trainEnd),holdout=valid.filter(s=>s.date>=cut);
+  // Freeze cohort membership using only information available at the signal.
+  // The training policy isolates shocks, but evaluation retains their losses.
+  const standard=samples.filter(s=>s.quality==='standard' && s.signals.length);
+  const outcome=s=>s.observed.find(o=>o?.horizon===horizon);
+  const train=standard.filter(s=>{
+    const label=outcome(s);
+    return s.date<trainEnd && label && !label.containsShock && label.endDate<trainEnd;
+  });
+  const holdout=standard.filter(s=>s.date>=cut);
   const allSignals=samples.filter(s=>s.signals.length);
   const groups=(items, keyFn)=>{
     const by=new Map();for(const s of items)for(const key of [...new Set(keyFn(s).filter(Boolean))]){if(!by.has(key))by.set(key,[]);by.get(key).push(s);}
-    return [...by].map(([key,rows])=>({key,...summarize(rows,horizon),qualified:rows.length>=minimum})).sort((a,b)=>b.matured-a.matured||a.key.localeCompare(b.key));
+    return [...by].map(([key,rows])=>{
+      const summary=summarize(rows,horizon);
+      return {key,...summary,qualified:summary.matured>=minimum};
+    }).sort((a,b)=>b.matured-a.matured||a.key.localeCompare(b.key));
   };
   const factorKeys=s=>[
     ...s.signals.map(x=>`战法:${x.name}`),`K形态:${s.labels.candle}`,`量能:${s.labels.volumeTag}`,
@@ -346,11 +358,12 @@ export function analyzeFactors(samples,{horizon=3,minimum=20,embargo=5,split}={}
   const negatives=factors.concat(combinations).filter(x=>x.matured>=minimum&&x.loss5Pct>=30).map(x=>({...x,warning:'历史高亏损关联，不等于因果关系'}));
   const annotated=samples.some(s=>s.hasRetrospectiveAnnotation);
   return {schemaVersion:1,canTrade:false,productionWeightsChanged:false,verifiedLive:false,eligibleForPromotion:false,
+    holdoutPolicy:'signal-date-standard-all-outcomes-v2',
     studyBasis:annotated?'人工事后标注的教学对照':'自动候选收盘价观察',
     trainingUsesRetrospectiveAnnotations:annotated,
     horizon,minimum,split:{trainingEnd:trainEnd,holdoutStart:cut,embargoTradingDates:boundaries.embargoTradingDates},
     counts:{bars:samples.length,signalBars:allSignals.length,blackSwans:samples.filter(x=>x.quality==='black-swan').length,
-      pending:samples.filter(x=>x.quality==='pending-review').length,training:train.length,holdout:holdout.length},
+      pending:samples.filter(x=>x.quality==='pending-review').length,training:train.length,holdout:holdout.length,holdoutShock:holdout.filter(s=>outcome(s)?.containsShock).length},
     descriptive:summarize(allSignals,horizon),training:summarize(train,horizon),outOfSample:summarize(holdout,horizon),
     factors:researchWeights,combinations,negativeCombinations:negatives,holdoutFactors:outSample,
     limitations:[...(annotated?['本次显式传入经人工修改的研究集，仅用于事后教学比较，结果不得用于训练或晋级']:[]),'黑天鹅与待人工复核质量样本不参与研究权重','统计因子只基于事前信息，后续标签只作结果','有重叠持有期的样本，非独立交易','后续N日依据导入全A交易日期序列；股票停牌或无对应K线则结果未知' ,'权重只用于研究展示，不写生产策略','缺失的筹码/分钟线/市场/板块字段保持未知','未认证源与未复权可成交价格不能用于生产验证']};

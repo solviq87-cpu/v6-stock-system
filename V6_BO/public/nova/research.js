@@ -4,6 +4,7 @@ import {renderHoldingPeriodComparison} from './holding-period-view.mjs';
 import {h as fyNode,button as fyAction} from './ui.js';
 /* FAYO research workbenches. Native modules; no legacy DOM, styles or controllers. */
 import {renderRecords} from './research-records.js';
+import {readCardArchive,projectCardArchive} from './research-card-archive.mjs';
 import {quoteCrossCheckPanel} from './market.js';
 import {renderManualLearning} from './operations.js';
 import {renderKlineLearning} from './kline-learning-view.js';
@@ -32,7 +33,7 @@ function input(type='text',value='',attrs={}){const el=n('input');el.type=type;e
 function select(options,selected=''){const el=n('select');for(const [value,label]of options){const option=n('option',label);option.value=value;el.append(option);}if(options.some(([value])=>value===selected))el.value=selected;return el;}
 function btn(label,action,kind='secondary'){const el=n('button',label,'fy-button '+kind);el.type='button';if(action)el.addEventListener('click',action);return el;}
 function detail(label,...children){const el=n('details',undefined,'fy-details');el.append(n('summary',label));return append(el,...children);}
-function facts(values){const dl=n('dl',undefined,'fy-facts');for(const [label,value]of values){dl.append(n('dt',label),n('dd',val(value)));}return dl;}
+function facts(values){const dl=n('dl',undefined,'fy-facts fy-research-facts');for(const [label,value]of values){dl.append(n('dt',label),n('dd',val(value)));}return dl;}
 function metrics(rows){const grid=n('div',undefined,'fy-grid');for(const [label,value]of rows){const card=n('article',undefined,'fy-metric');card.append(n('small',label),n('strong',val(value)));grid.append(card);}return grid;}
 function empty(title='等待研究证据',description='选择对象或导入真实历史，再执行所需的研究操作。'){return box(title,description);}
 function linked(label,url){try{const parsed=new URL(url);if(!['https:','http:'].includes(parsed.protocol)||parsed.username||parsed.password)throw Error();const a=n('a',label);a.href=parsed.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return n('span',label);}}
@@ -133,26 +134,36 @@ function renderReport(result,ctx){
 function workbench(ctx,title,description,inputs=[]){
   const status=n('output','可查看已归档数据或运行本项研究。','fy-note');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const actions=toolbar(),output=n('div',undefined,'fy-stack'),body=box(title,description,append(n('div',undefined,'fy-grid'),...inputs),actions,status,output);
-  let revision=0,edited=false,displayedAction=null;
+  let revision=0,edited=false,hasArchivePreview=false,displayedAction=null;
   const current=turn=>!ctx.signal?.aborted&&turn===revision;
   function invalidate(){revision++;edited=true;status.textContent='已保留自定义输入，可运行本次研究。';}
   body.addEventListener('input',event=>{if(event.target.matches('input,select,textarea'))invalidate();});
   body.addEventListener('change',event=>{if(event.target.matches('input,select,textarea'))invalidate();});
   ctx.signal?.addEventListener('abort',()=>{revision++;output.replaceChildren();},{once:true});
   function action(label,handler,options={}){
-    let fingerprint='';
-    const button=btn(label,async()=>{
-      if(options.freezeAuto===true)edited=true;
-      const turn=++revision;button.disabled=true;if(!output.firstChild)status.textContent='研究数据加载中…';
-      try{const data=await handler({current:()=>current(turn)});if(!current(turn))return;const next=JSON.stringify(data);
-        if(displayedAction!==button||!options.auto||next!==fingerprint||!output.firstChild){output.replaceChildren(options.render?options.render(data):renderReport(data,ctx));fingerprint=next;displayedAction=button;}
+    if(options.archive)hasArchivePreview=true;
+    let fingerprint='',previewPending=false;
+    async function run(read,explicit){
+      if(!explicit&&previewPending)return;
+      if(!explicit)previewPending=true;
+      if(explicit&&(options.freezeAuto||hasArchivePreview))edited=true;
+      const turn=++revision;if(explicit)button.disabled=true;if(!output.firstChild)status.textContent='研究数据加载中…';
+      try{const data=await read({current:()=>current(turn)});if(!current(turn))return;const next=JSON.stringify(data);
+        if(displayedAction!==button||!(options.auto||options.archive)||next!==fingerprint||!output.firstChild){output.replaceChildren(options.render?options.render(data):renderReport(data,ctx));fingerprint=next;displayedAction=button;}
         const result=data?.result??data,rows=Array.isArray(result)?result:result?.items??result?.ranked??result?.rows;
-        status.textContent=result==null||result?.status==='empty'||Array.isArray(rows)&&!rows.length?'已读取，本期没有符合条件的记录。':options.message||'已读取研究结果';}
-      catch(error){if(current(turn))status.textContent=error?.name==='AbortError'?'请求已停止。':(error?.message||'请求未完成。');}
-      finally{if(!ctx.signal?.aborted)button.disabled=false;}
-    },options.kind||'secondary');
+        status.textContent=data?.archiveMissing?result.status:result==null||result?.status==='empty'||Array.isArray(rows)&&!rows.length?'已读取，本期没有符合条件的记录。':options.message||'已读取研究结果';}
+      catch(error){if(current(turn)){if(!explicit||error?.status===401||error?.status===403)output.replaceChildren();status.textContent=error?.name==='AbortError'?'请求已停止。':(error?.message||'请求未完成。');}}
+      finally{if(!explicit)previewPending=false;else if(!ctx.signal?.aborted)button.disabled=false;}
+    }
+    const button=btn(label,()=>run(handler,true),options.kind||'secondary');
     if(options.editor!==false&&!['dev','developer','editor','edit','admin'].includes(ctx.role)){button.disabled=true;button.title='需要研究编辑权限，请从账户入口验证身份';}
-    actions.append(button);if(options.auto)onResearchRead(ctx,()=>{if(!edited&&!button.disabled&&!body.matches(':focus-within')&&!output.querySelector('details[open]'))button.click();});return button;
+    actions.append(button);
+    if(options.archive||options.auto)onResearchRead(ctx,()=>{
+      if(edited||button.disabled||body.matches(':focus-within')||output.querySelector('details[open]'))return;
+      const read=options.archive?async()=>projectCardArchive(await readCardArchive(ctx,ctx.stock),options.archive):handler;
+      run(read,false);
+    });
+    return button;
   }
   return {body,output,status,actions,action,invalidate,current};
 }
@@ -183,24 +194,24 @@ function desk(ctx){
   const coverage=input('number','',{min:'1',max:'100',step:'1',placeholder:'使用服务端默认值'}),scores=importEvidence('可选：独立市场评分证据',1024*1024);
   const w=workbench(ctx,'从市场到候选，一次串联','读取现有候选池，保留原排名；按行情、策略、风险与历史检验展开证据。',[field('最小覆盖率 %',coverage),detail('独立评分输入',scores.element)]);
   async function decisionPayload(){let payload={};if(scores.file.files?.length||scores.text.value.trim()){const input=await scores.read();for(const key of ['scores','scoreSource','scoreDate','minCoverage'])if(Object.hasOwn(input,key))payload[key]=input[key];}if(coverage.value!=='')payload.minCoverage=Number(coverage.value)/100;return payload;}
-  w.action('运行决策链',async()=>request(ctx,'/api/research/decision-pipeline',await decisionPayload()),{kind:'primary',auto:true});
+  w.action('运行决策链',async()=>request(ctx,'/api/research/decision-pipeline',await decisionPayload()),{kind:'primary',archive:'decision'});
   w.action('只看公开市场交集',async()=>request(ctx,'/api/research/live-market',await decisionPayload()));
   w.action('读取市场宽度',()=>request(ctx,'/api/research/eastmoney-breadth',{}));
   root.append(w.body);
   const observed=importEvidence('市场观测证据',1024*1024);
   const o=workbench(ctx,'观测市场环境','自动读取盘面宽度，核对交易日、覆盖范围及来源。',[observed.element]);
-  o.action('验证市场观测',async()=>observed.chosen()?request(ctx,'/api/research/observed-regime',await observed.read()):automaticMarket(ctx),{auto:true});root.append(o.body);
+  o.action('验证市场观测',async()=>observed.chosen()?request(ctx,'/api/research/observed-regime',await observed.read()):automaticMarket(ctx),{archive:'market'});root.append(o.body);
   return root;
 }
 function strategies(ctx){
   const root=n('div',undefined,'fy-stack fy-strategy-workbenches'),imported=importEvidence('四套策略的独立输入',256*1024);
-  const four=workbench(ctx,'规则交叉检验','自动读取当前研究标的，逐项显示四套规则的依据。',[imported.element]);
-  four.action('对照四套规则',async()=>{if(imported.chosen())return request(ctx,'/api/research/rule-comparison',await imported.read());const x=await readAutomatic(ctx);return {result:{...automaticSummary(x),systems:x.systems}};},{kind:'primary',auto:true});
+  const four=workbench(ctx,'规则交叉检验','打开后显示最近封存的四套规则依据，可重新对照。',[imported.element]);
+  four.action('对照四套规则',async()=>{if(imported.chosen())return request(ctx,'/api/research/rule-comparison',await imported.read());const x=await readAutomatic(ctx);return {result:{...automaticSummary(x),systems:x.systems}};},{kind:'primary',archive:'systems'});
   root.append(four.body);
   const code=symbolInput(ctx),file=importEvidence('可选：36 项规则证据',256*1024),catalog=n('div',undefined,'fy-grid');let config={};
   const study=workbench(ctx,'战法实验台','修改本次研究阈值与权重，保留生产参数。缺少证据的条件保持未知。',[field('研究股票',code),file.element]);
   study.body.insertBefore(catalog,study.actions);
-  study.action('当前标的规则结果',async()=>{const x=await readAutomatic(ctx,symbolValue(code,true)||undefined);return {result:x.research36};},{auto:true});
+  study.action('当前标的规则结果',async()=>{const x=await readAutomatic(ctx,symbolValue(code,true)||undefined);return {result:x.research36};},{archive:'rules36'});
   study.action('载入规则目录',()=>request(ctx,'/api/research/strategy36'),{render:data=>{
     catalog.replaceChildren();config={};
     for(const s of arr(data.catalog?.strategies)){
@@ -219,15 +230,15 @@ function strategies(ctx){
   }});
   study.action('采集并检验所选股票',async()=>request(ctx,'/api/research/strategy36/observe',{symbol:symbolValue(code,true)||(await readAutomatic(ctx)).symbol,config}));
   file.element.append(study.action('检验导入证据',async()=>request(ctx,'/api/research/strategy36',{...await file.read(),config})));root.append(study.body);
-  const factors=importEvidence('公开因子输入'),factor=workbench(ctx,'因子与研究代理','展示本次行情的量价因子及可核对的输入。',[factors.element]);
+  const factors=importEvidence('公开因子输入'),factor=workbench(ctx,'因子与研究代理','展示已有量价因子证据，可按需重新计算。',[factors.element]);
   factor.action('读取代理状态',()=>request(ctx,'/api/research/agent-status'));
   // Switching into this workspace only reads the existing server observation.
   // Explicit factor calculations, including imported evidence, remain available
   // on the original button and use the original bounded research endpoint.
-  factor.action('读取当前因子依据',async()=>{const x=await readAutomatic(ctx);return {result:{...automaticSummary(x),note:'已读取原始观察；点击计算公开因子执行一次研究计算'}};},{auto:true});
+  factor.action('读取当前因子依据',async()=>{const x=await readAutomatic(ctx);return {result:{...automaticSummary(x),note:'已读取原始观察；点击计算公开因子执行一次研究计算'}};},{archive:'factors'});
   factor.action('计算公开因子',async()=>{if(factors.chosen())return request(ctx,'/api/research/public-factors',await factors.read());const x=await readAutomatic(ctx);const report=await request(ctx,'/api/research/public-factors',{schemaVersion:1,asOf:x.tradeDate,observedAt:x.asOf,tradingDates:x.tradeDates,stocks:[x.stock]});return {result:{...automaticSummary(x),adjustedFactors:report.result}};});root.append(factor.body);
   const adaptive=importEvidence('带来源与可用时点的自适应证据',1800*1024),ad=workbench(ctx,'自适应研究','比较不同市场状态下的研究表现，缺失原生证据不补造。',[adaptive.element]);
-  ad.action('读取最新归档',async()=>{const a=await request(ctx,'/api/research/adaptive-latest');if(a.result)return a;const x=await readAutomatic(ctx);return {result:{...automaticSummary(x),note:'当前量价观测 · 自适应研究按已归档样本计算'}};},{auto:true});
+  ad.action('读取最新归档',async()=>{const a=await request(ctx,'/api/research/adaptive-latest');if(a.result)return a;return {result:{status:'尚无已归档的自适应研究结果'}};},{auto:true});
   ad.action('运行自适应研究',async()=>{if(adaptive.chosen())return request(ctx,'/api/research/adaptive-market',await adaptive.read());const x=await readAutomatic(ctx);return request(ctx,'/api/research/adaptive-market',{schemaVersion:1,source:'imported',version:'v6-observation-1',provider:x.provider,asOf:x.tradeDate,decisionAt:new Date(x.asOf).toISOString(),stocks:[{...x.stock,bars:x.stock.bars.map(b=>({...b,knownAt:new Date(b.knownAt).toISOString()}))}]});});root.append(ad.body);
   return root;
 }
@@ -236,7 +247,7 @@ function backtest(ctx){
   const w=workbench(ctx,'历史实验','将选股、账本、收益、回撤和规则检验放在同一条证据链。回测不等于实际收益。',[imported.element,toolbar(field('验证公开规则',validate),field('加入联动规则',linkedRules),field('加入质量规则',quality))]);
   async function historyInput(){if(imported.chosen())return imported.read();const x=await readAutomatic(ctx);return x.history?{history:x.history}:{observation:automaticSummary(x)};}
   const preview=input=>({result:{...input.observation,note:input.observation.note+'；较晚取得的行情供查看，逐日回测使用当时已经归档的连续交易日。'}});
-  w.action('查看本期历史数据',async()=>{const x=await readAutomatic(ctx);return {result:{...automaticSummary(x),causalBars:x.history?.stocks[0].bars.length||0}};},{auto:true});
+  w.action('查看本期历史数据',async()=>{const x=await readAutomatic(ctx);return {result:{...automaticSummary(x),causalBars:x.history?.stocks[0].bars.length||0}};},{archive:'history'});
   w.action('运行完整实验',async()=>{
     const input=await historyInput();if(input.observation)return preview(input);const payload=input.history?{...input}:{history:input};
     if(validate.checked||linkedRules.checked||quality.checked)payload.validatePublicRules=true;
@@ -301,7 +312,7 @@ function sources(ctx){
   root.append(box(null,null,field('核对股票代码',quoteCode),quoteCrossCheckPanel(ctx,()=>quoteCode.value.trim())));
   const capture=workbench(ctx,'建立逐股证据包','保留日K、原始来源、市场同日匹配、冻结判断与后续复访。',[field('证券代码',code),field('采集来源',provider),field('历史天数',days)]);
   capture.action('采集并研究',()=>{const historyDays=Number(days.value);if(!Number.isInteger(historyDays)||historyDays<30||historyDays>500)throw Error('历史天数须为30至500之间的整数。');return request(ctx,'/api/research/observe-stock',{symbol:symbolValue(code),provider:provider.value,historyDays,includeContext:true});},{kind:'primary'});
-  capture.action('读取已存原始历史',async()=>{if(provider.value==='auto'){const x=await readAutomatic(ctx,symbolValue(code,true)||undefined);return {result:{...automaticSummary(x),stock:x.stock}};}return request(ctx,'/api/research/stock-observations?'+new URLSearchParams({symbol:symbolValue(code),provider:provider.value}));},{auto:true});
+  capture.action('核对原始历史（自动来源可补采）',async()=>{if(provider.value==='auto'){const x=await readAutomatic(ctx,symbolValue(code,true)||undefined);return {result:{...automaticSummary(x),stock:x.stock}};}return request(ctx,'/api/research/stock-observations?'+new URLSearchParams({symbol:symbolValue(code),provider:provider.value}));},{archive:'history'});
   capture.action('读取采集和复访队列',()=>request(ctx,'/api/research/stock-observation-status'));root.append(capture.body);
   let catalogue=[],chosen=new Set();const category=select([['industry','行业'],['concept','概念']]),search=input('search','',{placeholder:'名称或BK代码'}),choices=n('div',undefined,'fy-grid'),selected=n('p','已选 0 / 6','fy-muted');
   const sectors=workbench(ctx,'行业与概念取证','先读取板块目录，再明确选择最多六个板块。成员归属只属于本次观测，不回填历史。',[field('目录类别',category),field('搜索目录',search)]);
@@ -328,7 +339,7 @@ function memory(ctx){
   code.addEventListener('input',()=>publicContext=null);sector.addEventListener('input',()=>publicContext=null);day.addEventListener('input',()=>publicContext=null);root.append(memory.body);
   const imported=importEvidence('带来源和原始时点的联动证据',2*1024*1024),persist=input('checkbox'),linkedStudy=workbench(ctx,'市场、板块与个股联动','独立证据共同支持研究；不改变原始生产排名。保存研究需要显式选择。',[imported.element,field('保存本次研究版本',persist)]);
   linkedStudy.action('分析联动证据',async()=>{const x=imported.chosen()?null:await readAutomatic(ctx,symbolValue(code,true)||researchCode(ctx));const payload=x?{schemaVersion:1,asOf:x.asOf,tradeDates:x.tradeDates,stocks:[x.stock],...(x.publicContext?{publicContext:x.publicContext}:{})}:await imported.read();if(payload.schemaVersion!==1||!Number.isSafeInteger(payload.asOf)||!Array.isArray(payload.tradeDates)||!Array.isArray(payload.stocks))throw Error('需要schemaVersion:1、asOf、tradeDates和stocks原始字段。');payload.persist=persist.checked;if(!Object.hasOwn(payload,'publicContext')&&publicContext)payload.publicContext=publicContext;return request(ctx,'/api/research/linked-intelligence',payload);},{kind:'primary'});
-  linkedStudy.action('查看当前联动观察',async()=>{const x=await readAutomatic(ctx);const r=await request(ctx,'/api/research/linked-intelligence',{schemaVersion:1,asOf:x.asOf,tradeDates:x.tradeDates,stocks:[x.stock],publicContext:x.publicContext,persist:false});return {result:{...automaticSummary(x),linkage:r.result}};},{auto:true});root.append(linkedStudy.body);return root;
+  linkedStudy.action('查看当前联动观察',async()=>{const x=await readAutomatic(ctx);const r=await request(ctx,'/api/research/linked-intelligence',{schemaVersion:1,asOf:x.asOf,tradeDates:x.tradeDates,stocks:[x.stock],publicContext:x.publicContext,persist:false});return {result:{...automaticSummary(x),linkage:r.result}};},{archive:'linkage'});root.append(linkedStudy.body);return root;
 }
 function evidence(ctx){
   const code=symbolInput(ctx),cutoff=input('datetime-local',''),w=workbench(ctx,'原文证据室','发布、接收、修订与撤稿分别留痕；来源摘要与完整原文不混淆。',[field('证券代码（留空查看全部）',code),field('历史截点（北京时间，留空查看当前）',cutoff)]);

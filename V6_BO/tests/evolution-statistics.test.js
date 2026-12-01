@@ -442,6 +442,18 @@ test('F35 incomplete or malformed trial return matrix fails closed rather than c
  const r2=S.overfittingStudy({trialReturns:{matrix:[[.1,.2],[.1,.2]],dates:[],intervals:[],outcomeKnownAt:[]},independentTrials:3,asOf:at(80)});
  assert.equal(r2.status,'not-evaluated');assert.equal(r2.dsr.status,'not-evaluated');
 });
+
+test('相同报价的 CSV 数值文本与数字产生同一批量、增量和重启诊断',()=>{
+  const {indicatorPathDiagnostics}=require('../src/core/research-causal-diagnostics');
+  const bars=Array.from({length:80},(_,i)=>({
+    date:new Date(Date.UTC(2025,0,i+1)).toISOString().slice(0,10),
+    open:10,low:9,high:12,close:10+i%3,volume:1000
+  }));
+  const native=indicatorPathDiagnostics(bars);
+  const csv=indicatorPathDiagnostics(bars.map(b=>({...b,close:String(b.close)})));
+  assert.deepEqual(csv,native);
+});
+
 test('historical native ranking excludes later archive and revision evidence, including the announcement envelope', () => {
   const input = nativeInputs(history(70, 1)), cutoff = day(65);
   const key = '600000/' + cutoff, snapshot = input.snapshots[key];

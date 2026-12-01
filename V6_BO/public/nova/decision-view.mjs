@@ -1,4 +1,5 @@
 import {h,button,format,money,dateTime,updateReadout} from './ui.js';
+import {decisionSelectionSummary} from './decision-brief.mjs';
 import {readDecisionBoard,stockConclusion} from './decision-model.mjs';
 import {createCommandSelection} from './command-selection.mjs';
 import {readDecisionMiniKline} from './decision-mini-kline.mjs';
@@ -160,7 +161,7 @@ export function createDecisionHome(ctx,brief=null){
  function paintCards(){
   if(!board)return;
   updateReadout(cards,...(board.cards.length?board.cards.map(cardNode):[
-   h('div',{class:'fy-decision-empty',role:'status'},h('strong',{},Number.isSafeInteger(board.calculatedAt)?'暂无符合条件的机会':'等待有效决策数据'),h('p',{},board.reasons?.[0]||'当期没有同时满足数据、策略与计划条件的标的。'))]));
+   h('div',{class:'fy-decision-empty',role:'status'},h('strong',{},Number.isSafeInteger(board.calculatedAt)?decisionSelectionSummary(board).title:'等待有效决策数据'),h('p',{},board.reasons?.[0]||'可查看本次扫描范围、报价时点与风险依据。'))]));
   if(!restoredCards&&board.cards.length){
    restoredCards=true;
    const left=ctx.viewMemory?.decisionScrollLeft||0;
