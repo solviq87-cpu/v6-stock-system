@@ -1,26 +1,29 @@
 'use strict';
 // Read-only adjacent cross-section research. No new collection requests.
 const {classifyQuoteTime, chinaMarketWindowHint}=require('./market-snapshot-quote-time');
+const {freezeSectorProjection,compareAdjacentPath,compareSectorPath}=require('./adjacent-market-path-review');
 const CODE=/^\d{6}$/;
 const MIN_INTERVAL=30000, MAX_INTERVAL=300000, MAX_ROWS=15000;
 const crypto=require('node:crypto');
 const digest=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const flags=['synthetic','simulated','mock','fixture','testSample','sourceConflict','quoteSourceConflict','conflict'];
-const disputed=row=>flags.some(key=>row?.[key]===true)||row?.evidenceStatus==='conflict'||row?.quoteStatus==='conflict';
+const flags=['synthetic','simulated','mock','fixture','testSample','sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','expired'];
+const disputed=row=>flags.some(key=>row?.[key]===true)||['conflict','withdrawn','retracted','revoked','expired','invalid'].some(s=>[row?.evidenceStatus,row?.quoteStatus,row?.status].includes(s))||['test','demo','synthetic','fixture'].includes(row?.sampleSet);
 const chinaDate=ms=>new Date(ms+28800000).toISOString().slice(0,10);
 const clock=value=>{
  if(typeof value!=='string')return null;
  const ms=Date.parse(value);
  return Number.isSafeInteger(ms)&&ms>=946684800000&&ms<4102444800000&&new Date(ms).toISOString()===value?ms:null;
 };
-function capture(snapshot,minCoverage,evaluatedAt){
+function capture(snapshot,minCoverage,evaluatedAt,sectorBreadth){
  const asOf=clock(snapshot?.retrievedAt),startAt=clock(snapshot?.startedAt);
  const {date,source,universeSize,stocks}=snapshot||{};
- if(asOf===null||startAt===null||!Number.isSafeInteger(evaluatedAt)||evaluatedAt<asOf||evaluatedAt-asOf>90000||startAt>asOf||asOf-startAt>120000||date!==chinaDate(asOf)||date!==chinaDate(startAt)||date!==chinaDate(evaluatedAt)||
+ if(asOf===null||startAt===null||!Number.isSafeInteger(evaluatedAt)||evaluatedAt<asOf||evaluatedAt-asOf>90000||evaluatedAt>=4102444800000||
+    startAt>asOf||asOf-startAt>120000||date!==chinaDate(asOf)||date!==chinaDate(startAt)||date!==chinaDate(evaluatedAt)||
     typeof source!=='string'||!source.trim()||disputed(snapshot)||!Number.isSafeInteger(universeSize)||universeSize<1||universeSize>MAX_ROWS||
     !Array.isArray(stocks)||stocks.length>MAX_ROWS)return null;
  const session=chinaMarketWindowHint(asOf);
- if(!session.continuousTradingWindowHint||chinaMarketWindowHint(startAt).window!==session.window||chinaMarketWindowHint(evaluatedAt).window!==session.window)return null;
+ if(!session.continuousTradingWindowHint||chinaMarketWindowHint(startAt).window!==session.window||
+    chinaMarketWindowHint(evaluatedAt).window!==session.window)return null;
  const counts=new Map();
  for(const row of stocks){
   const id=row?.code??row?.symbol;
@@ -33,15 +36,14 @@ function capture(snapshot,minCoverage,evaluatedAt){
   if(counts.get(id)!==1||row.code!=null&&row.symbol!=null&&row.code!==row.symbol||
      row.source!=null&&row.source!==source||row.suspended===true||row.tradable===false||disputed(row)||
      !Number.isFinite(row.pctChange)||row.pctChange < -100||row.pctChange>100||row.limitUp===true&&row.limitDown===true)continue;
+  // Keep original receipt separate from the independently supplied decision clock.
   const t=classifyQuoteTime(row,{requestDate:date,retrievedAt:evaluatedAt,originalRetrievedAt:asOf});
   if(t.quoteTimeStatus!=='recent-source-unverified'||chinaMarketWindowHint(t.quoteAt).window!==session.window)continue;
-  const gap=openingGap(row);
-  rows.set(id,{up:row.pctChange>0,pct:row.pctChange,at:t.quoteAt,gap});
+  rows.set(id,{up:row.pctChange>0,pct:row.pctChange,at:t.quoteAt,gap:openingGap(row),price:Number.isFinite(row.latestPrice)&&row.latestPrice>0?row.latestPrice:null,amount:Number.isFinite(row.amount)&&row.amount>=0?row.amount:null});
  }
  if(!rows.size||rows.size/universeSize<minCoverage)return null;
- return {asOf,evaluatedAt,startAt,date,source,universeSize,window:session.window,minCoverage,rows};
+ return {asOf,evaluatedAt,startAt,date,source,universeSize,window:session.window,minCoverage,rows,unit:snapshot.sourceCoverage?.monetaryUnit??null,sectors:freezeSectorProjection(sectorBreadth,{date,source,universeSize,asOf:evaluatedAt,rows})};
 }
-
 const positivePrice=x=>typeof x==='number'&&Number.isFinite(x)&&x>0&&x<=1e9;
 function openingGap(row){
  if(![row.open,row.preClose,row.latestPrice].every(positivePrice))return null;
@@ -119,22 +121,27 @@ const sameMembers=(a,b)=>a.rows.size===b.rows.size&&[...a.rows.keys()].every(id=
 function createRecentMarketExpansion(){
  let previous=null,lastCompletion=null;
  function observe(snapshot,minCoverage=0.8,options={}){
+  const decisionCutoff=Object.hasOwn(options,'asOf');
+  const completion=clock(snapshot?.retrievedAt);
+  const evaluatedAt=decisionCutoff?options.asOf:completion;
   const empty=(status,current=null,baseline=null)=>({mode:'adjacent-same-sample-expansion-v1',status,
     source:current?.source??null,date:current?.date??null,asOf:current?.asOf??null,baselineAt:baseline?.asOf??null,
     observed:current?.rows.size??null,universeSize:current?.universeSize??null,coverage:current?current.rows.size/current.universeSize:null,
+    evaluatedAt:Number.isSafeInteger(evaluatedAt)&&evaluatedAt>=946684800000&&evaluatedAt<4102444800000?evaluatedAt:null,
+    freshnessBasis:decisionCutoff?'decision-cutoff':'historical-capture-cutoff',
     minCoverage:Number.isFinite(minCoverage)?minCoverage:null,sampleElapsedMs:null,previousUpShare:null,currentUpShare:null,enteredUp:null,leftUp:null,
     upShareDeltaPctPoints:null,upShareDeltaPctPointsPerMinute:null,scenarioResearch:null,exchangeCalendarVerified:false,canTrade:false,canNotify:false});
   if(!Number.isFinite(minCoverage)||minCoverage<=0||minCoverage>1){previous=null;return empty('invalid-coverage-policy');}
-  const completion=clock(snapshot?.retrievedAt);
   if(completion===null){previous=null;return empty('invalid-snapshot');}
   // Delayed concurrent requests must not replace a more recent baseline.
   if(lastCompletion!==null&&completion<lastCompletion)return empty('out-of-order');
-  const evaluatedAt=Object.hasOwn(options,'asOf')?options.asOf:completion;
-  if(!Number.isSafeInteger(evaluatedAt)||evaluatedAt<completion)return empty('invalid-decision-clock');
-  const current=capture(snapshot,minCoverage,evaluatedAt);
+  // A valid but earlier decision clock must not discard an otherwise admissible baseline.
+  if(Number.isSafeInteger(evaluatedAt)&&evaluatedAt<completion)return empty('invalid-decision-clock');
+  const current=capture(snapshot,minCoverage,evaluatedAt,options.sectorBreadth);
   if(completion===lastCompletion){
    if(previous?.asOf===completion&&(!current||!sameDomain(previous,current)||!sameMembers(previous,current)||
-      [...previous.rows].some(([id,r])=>r.at!==current.rows.get(id).at||r.pct!==current.rows.get(id).pct||r.gap!==current.rows.get(id).gap)))previous=null;
+      [...previous.rows].some(([id,r])=>r.at!==current.rows.get(id).at||r.pct!==current.rows.get(id).pct||r.gap!==current.rows.get(id).gap||r.price!==current.rows.get(id).price||r.amount!==current.rows.get(id).amount)))previous=null;
+   if(previous?.asOf===completion&&current){if(previous.unit!==current.unit)previous.unit=null;if(previous.sectors?.fingerprint!==current.sectors?.fingerprint)previous.sectors=null;}
    return empty('repeated-completion',current);
   }
   if(!current){previous=null;return empty('invalid-snapshot');}
@@ -148,7 +155,7 @@ function createRecentMarketExpansion(){
   let advanced=true;
   for(const [id,row] of current.rows){
    const old=baseline.rows.get(id);
-   if(row.at<old.at||row.at===old.at&&row.pct!==old.pct){previous=null;return empty('disputed-quote',current,baseline);}
+   if(row.at<old.at||row.at===old.at&&(row.pct!==old.pct||row.gap!==old.gap||row.price!==old.price||row.amount!==old.amount)){previous=null;return empty('disputed-quote',current,baseline);}
    if(row.at===old.at)advanced=false;
   }
   if(elapsed<MIN_INTERVAL)return empty('interval-too-short',current,baseline);
@@ -164,7 +171,8 @@ function createRecentMarketExpansion(){
   const n=current.rows.size,delta=100*(after-before)/n;
   const result={...empty('observed-unverified',current,baseline),sampleElapsedMs:elapsed,
     previousUpShare:before/n,currentUpShare:after/n,enteredUp,leftUp,
-    upShareDeltaPctPoints:delta,upShareDeltaPctPointsPerMinute:delta/(elapsed/60000)};
+    upShareDeltaPctPoints:delta,upShareDeltaPctPointsPerMinute:delta/(elapsed/60000),
+    priceTurnoverPath:compareAdjacentPath(baseline,current),sectorTransitions:compareSectorPath(baseline,current)};
   return {...result,scenarioResearch:scenarioResearch(current,baseline,result)};
  }
  return {observe};

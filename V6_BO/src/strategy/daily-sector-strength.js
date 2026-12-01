@@ -13,6 +13,9 @@ const validDate=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
 const fake=x=>/(?:^|[-_\s:])(?:fixture|synthetic|simulated|mock|test)(?:$|[-_\s:])/i.test(x.trim());
 const validProvider=x=>typeof x==='string'&&x.trim().length>0&&x.length<=120&&!fake(x);
 const validPct=x=>finite(x)&&x>=-100&&x<=100;
+const disputed=x=>['synthetic','simulated','fixture','mock','testSample','sourceConflict','quoteSourceConflict','conflict','retracted','revoked'].some(k=>x?.[k]===true)||
+ ['test','demo','synthetic','simulated','fixture','mock'].includes(x?.sampleSet)||
+ ['conflict','retracted','withdrawn','revoked','invalid'].some(v=>[x?.status,x?.evidenceStatus,x?.quoteStatus].includes(v));
 function evaluateDailySectorStrength(snapshot,{asOf=Date.now(),maxAgeMs=1200000,tradeDate}={}){
  const empty={schemaVersion:1,mode:'research-only',status:'unknown',
   scope:'provided-dated-sector-snapshot-only',tradeDate:null,
@@ -21,7 +24,7 @@ function evaluateDailySectorStrength(snapshot,{asOf=Date.now(),maxAgeMs=1200000,
   note:'仅根据同日导入的板块与成分股涨跌分布作描述；不是主力资金流、实时认证或交易建议'};
  const fail=reason=>({...empty,reason});
  if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot)||
-   snapshot.source!=='imported'||!validProvider(snapshot.provider)||
+   disputed(snapshot)||snapshot.source!=='imported'||!validProvider(snapshot.provider)||
    !validDate(snapshot.tradeDate)||
    (tradeDate!==undefined&&tradeDate!==snapshot.tradeDate)||
    !finite(asOf)||asOf<=0||!Number.isSafeInteger(maxAgeMs)||maxAgeMs<1||maxAgeMs>86400000||
@@ -35,7 +38,7 @@ function evaluateDailySectorStrength(snapshot,{asOf=Date.now(),maxAgeMs=1200000,
  const validStamp=row=>row&&typeof row==='object'&&!Array.isArray(row)&&
    row.source===provider&&row.tradeDate===day&&finite(row.observedAt)&&
    row.observedAt>0&&row.observedAt<=snapshot.observedAt&&
-   asOf-row.observedAt<=maxAgeMs&&chinaDay(row.observedAt)===day&&row.simulated!==true;
+   asOf-row.observedAt<=maxAgeMs&&chinaDay(row.observedAt)===day&&!disputed(row);
  const result={...empty,status:'imported-unverified',tradeDate:day,provider,
   observedAt:snapshot.observedAt,marketChangePct:snapshot.marketChangePct};
  const rows=[],seenSectors=new Set(),bySymbol=Object.create(null);
@@ -68,7 +71,8 @@ function evaluateDailySectorStrength(snapshot,{asOf=Date.now(),maxAgeMs=1200000,
    if(stock.tradingStatus!==undefined&&stock.tradingStatus!=='trading'){
      corrupt=true;break;
    }
-   if(!validPct(stock.changePct)){corrupt=true;break;}
+   if(!validPct(stock.changePct)||stock.suspended===true||stock.tradable===false||
+      stock.isLimitUp===true&&stock.isLimitDown===true){corrupt=true;break;}
    valid.push(stock);
   }
   if(corrupt){rows.push({...base,reason:'stock-source-time-return-or-duplication-invalid'});continue;}
