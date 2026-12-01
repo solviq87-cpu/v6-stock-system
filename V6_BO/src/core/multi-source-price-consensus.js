@@ -17,16 +17,20 @@ const validCode=code=>typeof code==='string'&&/^(?:60|68|00|30)\d{4}$/.test(code
 // Generic global sources, historical bars, macro, funds and announcements
 // require a reviewed A-share quote route before they can cast a price vote.
 // A reported fresh status cannot override explicit contradictory source evidence.
-const badEvidenceKeys=['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','invalidated','superseded','stale','expired','conflict','sourceConflict','quoteSourceConflict'];
-const negativeDeclaration=value=>typeof value==='string'&&/^(?:simulation|simulated|synthetic|mock|fixture|retracted|withdrawn|revoked|invalidated|superseded|stale|expired|conflict)$/i.test(value.trim());
+const badEvidenceKeys=['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','invalidated','superseded','stale','expired','conflict','sourceConflict','quoteSourceConflict','readOnlyBackup','suspended','originalEvidenceVeto'];
+const negativeDeclaration=value=>typeof value==='string'&&/^(?:simulation|simulated|synthetic|mock|fixture|retracted|withdrawn|revoked|invalidated|superseded|stale|expired|conflict|conflicting|unknown|future|not-realtime|stale-source-time|future-source-time|unknown-source-time|conflicting-quote-evidence|readonly[-_ ]?backup|suspended|historical|imported)$/i.test(value.trim());
 const badEvidence=value=>value&&(
  badEvidenceKeys.some(k=>[true,1,'true','1','是'].includes(value[k]))||
- ['mode','evidenceStatus','quoteStatus'].some(k=>negativeDeclaration(value[k]))||
+ ['mode','evidenceStatus','quoteStatus','quoteFreshness','freshness'].some(k=>negativeDeclaration(value[k]))||
+ value.tradable===false||
  ['retractedAt','revokedAt','supersededAt','invalidatedAt'].some(k=>value[k]!=null));
 const validClock=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
 function receiptEvidence(source,quote,now){
- const values=[source?.receivedAt,quote?.receivedAt].filter(v=>v!=null);
+ const claims=[source,quote].filter(x=>x&&Object.hasOwn(x,'receivedAt')).map(x=>x.receivedAt);
+ const values=claims.filter(v=>v!=null);
  if(!values.length)return {status:'missing',receivedAt:null};
+ // Explicit unknown and a numeric alias are conflicting declarations, not corroboration.
+ if(claims.length!==values.length)return {status:'conflict',receivedAt:null};
  if(values.some(v=>!validClock(v)||v>now||validClock(quote?.quoteAt)&&v<quote.quoteAt))return {status:'invalid',receivedAt:null};
  if(new Set(values).size!==1)return {status:'conflict',receivedAt:null};
  return {status:'bounded-local-receipt-unverified',receivedAt:values[0]};
@@ -216,17 +220,24 @@ async function checkMultiPublicPrices(config={}){
   priceToleranceBps,previousCloseToleranceBps,timeGapMs,maxAgeMs});
  // A single optional adapter or public probe exception must not abort the
  // complete research result. Errors are downgraded to explicitly unavailable.
- let projected,publicReceipts=new Map();
+ let projected,publicReceipts=new Map(),originalVetoes=new Set(),originalQuoteReceipts=new Map();
  try{
   const raw=await probe({code,providers:PUBLIC_IDS});
   projected=projectProbe(raw,currentClock());
   // Keep each validated original snapshot's local observation time; the batch
   // generatedAt and final check clock never substitute for individual receipts.
   publicReceipts=new Map(raw.sources.filter(s=>s.status==='ok').map(s=>[s.id,s.snapshot.observedAt]));
- }catch{projected={sources:[]};publicReceipts=new Map();}
+  // Structural projection intentionally drops non-schema fields; never lose an original veto.
+  for(const row of raw.sources){
+   const original=row.snapshot?.quotes?.[0]??row.lastQuote;
+   if([raw,row,row.snapshot,original].some(badEvidence))originalVetoes.add(row.id);
+   if(original&&Object.hasOwn(original,'receivedAt'))originalQuoteReceipts.set(row.id,original.receivedAt);
+  }
+ }catch{projected={sources:[]};publicReceipts=new Map();originalVetoes=new Set();originalQuoteReceipts=new Map();}
  const sources=PUBLIC_IDS.map(id=>{
   const s=projected.sources.find(item=>item.id===id);
-  return s?{id,status:s.status,quote:s.quote,receivedAt:publicReceipts.get(id)??null}: {id,status:'unavailable'};
+  const quote=s?.quote&&originalQuoteReceipts.has(id)?{...s.quote,receivedAt:originalQuoteReceipts.get(id)}:s?.quote;
+  return s?{id,status:s.status,quote,receivedAt:publicReceipts.get(id)??null,...(originalVetoes.has(id)?{originalEvidenceVeto:true}:{})}: {id,status:'unavailable'};
  });
  // Public-source work can span an exchange lunch or close boundary.
  // Do not contact a paid/quota-limited optional provider after the window ends.
