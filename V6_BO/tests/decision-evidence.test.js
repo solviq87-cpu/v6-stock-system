@@ -68,7 +68,7 @@ test('risk score traces the original plan and account and disclaims gap and T+1 
 test('archive reader requires both dataset source references, fails on corruption and bounds cached reads',()=>{
  const capture=financialCapture(),data=capture.data,bundle={symbol:code,decisionAt:receivedAt+2000,marketContext:{financials:data},sourceRefs:capture.sourceRefs};
  let calls=0,rawCalls=0;const reader=createDecisionFinancialReader({evidenceRoot:'/private/research',clock:()=>now,
-  readRaw:()=>{rawCalls++;return true;},readBundle:(_root,{provider})=>{calls++;return provider==='eastmoney'?bundle:null;}});
+  readRaw:(_root,ref)=>{rawCalls++;return capture.originals.find(x=>x.set.rawHash===ref.sha256)?.raw;},readBundle:(_root,{provider})=>{calls++;return provider==='eastmoney'?bundle:null;}});
  assert.equal(reader.read([code]).byCode[code].datasets.period.rawHash,data.datasets.period.rawHash);assert.equal(calls,2);assert.equal(rawCalls,2);
  reader.read([code]);assert.equal(calls,2);assert.equal(rawCalls,2);reader.invalidate(code);reader.read([code]);assert.equal(calls,4);assert.equal(rawCalls,4);
  for(const readBundle of [()=>({...bundle,sourceRefs:[]}),()=>{throw Error('corrupt');},()=>({...bundle,symbol:'000001'})]){

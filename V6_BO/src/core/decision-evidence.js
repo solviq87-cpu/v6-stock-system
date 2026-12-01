@@ -1,7 +1,7 @@
 'use strict';
 // Descriptive evidence only: these scores never certify a feed, resize an order,
 // change the account's stops or promote a learned parameter.
-const {financialFeatures}=require('./public-stock-financials');
+const {financialFeatures,parseFinancials}=require('./public-stock-financials');
 const {quoteObservationView}=require('./quote-observation-view');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
@@ -48,7 +48,7 @@ function verifyFinancialRaw(observationRoot,reference){
   const after=fs.fstatSync(fd);
   if(length!==reference.byteLength||after.size!==opened.size||after.mtimeMs!==opened.mtimeMs||after.ctimeMs!==opened.ctimeMs||(after.mode&0o077)!==0)throw rawError('原始财报响应在读取期间已变化');
   if(crypto.createHash('sha256').update(bytes.subarray(0,length)).digest('hex')!==reference.sha256)throw rawError('原始财报响应内容与封存 SHA256 不一致');
-  return true;
+  return bytes.subarray(0,length);
  }catch(error){
   if(error.code==='FAYO_FINANCIAL_RAW_INVALID')throw error;
   if(error.code==='ENOENT')throw rawError('原始财报响应文件或私有目录缺失');
@@ -195,6 +195,21 @@ function enrichDecisionEvidence(row,{financials,financialMissing,day,now=Date.no
  return {...row,fundamentalEvidence:fundamental,factorScores:{...row.factorScores,fundamental,liquidity,risk}};
 }
 
+// Verify the values actually consumed by the original financial feature
+// extractor, not just the presence of a matching raw file. A newer parser may
+// expose extra optional fields; never backfill those into an old edition.
+function financialDatasetMatchesRaw(stored,parsed){
+ if(!stored||!parsed||!['symbol','kind','source','status','receivedAt','rawHash','periodRawHash'].every(k=>stored[k]===parsed[k])||
+   !Array.isArray(stored.records)||stored.records.length!==parsed.records.length)return false;
+ for(const [index,row] of stored.records.entries()){
+  const original=parsed.records[index];
+  if(!row||!original||!['reportDate','publicationDate','updatedDate','periodKind','currency','publicationBasis'].every(k=>row[k]===original[k])||
+    (Object.hasOwn(row,'organizationType')&&row.organizationType!==original.organizationType)||
+    !row.values||typeof row.values!=='object'||Array.isArray(row.values)||
+    Object.keys(row.values).some(k=>!Object.hasOwn(original.values,k)||row.values[k]!==original.values[k]))return false;
+ }
+ return true;
+}
 function createDecisionFinancialReader({evidenceRoot,observationRoot,clock=Date.now,ttlMs=30000,readBundle,readRaw}={}){
  const reader=readBundle||require('./research-evidence-bundle').readResearchFinancialEvidenceBundle,
   checkRaw=readRaw||verifyFinancialRaw,cache=new Map();
@@ -203,23 +218,35 @@ function createDecisionFinancialReader({evidenceRoot,observationRoot,clock=Date.
   for(const code of [...new Set(Array.isArray(codes)?codes:[])].filter(codeOK).slice(0,50)){
    let item=cache.get(code);
    if(!item||now<item.checkedAt||now-item.checkedAt>=ttlMs){
-    const candidates=[],checkedRaw=new Set();let invalid=false,rawFailure=null;
+    const candidates=[],checkedRaw=new Map();let invalid=false,rawFailure=null;
     for(const provider of ['eastmoney','tencent']){
      try{
       const bundle=reader(evidenceRoot,{symbol:code,provider,asOf:now}),data=bundle?.marketContext?.financials;
       if(!data)continue;
       if(bundle.symbol!==code||!time(bundle.decisionAt)||bundle.decisionAt>now||!real(data)||data.symbol!==code)throw Error('invalid financial identity');
-      const sets=Object.values(data.datasets||{});
-      if(!sets.length)throw Error('financial receipt not archived');
-      for(const set of sets){
+      const datasets=data.datasets;
+      if(!datasets||typeof datasets!=='object'||Array.isArray(datasets)||!Object.keys(datasets).length||
+        Object.keys(datasets).some(k=>!['period','quarter'].includes(k)))throw Error('financial receipt not archived');
+      const sets=Object.values(datasets);let period;
+      for(const kind of ['period','quarter']){
+       if(!Object.hasOwn(datasets,kind))continue;
+       const set=datasets[kind];
        const refs=Array.isArray(bundle.sourceRefs)?bundle.sourceRefs.filter(ref=>ref.sha256===set.rawHash&&ref.source==='eastmoney-financials'&&ref.receivedAt===set.receivedAt):[];
        if(!real(set)||!time(set.receivedAt)||set.receivedAt>now||!refs.length||refs.some(ref=>!Number.isSafeInteger(ref.byteLength)||ref.byteLength<=0||ref.byteLength>MAX_RAW_BYTES)||
         new Set(refs.map(ref=>ref.byteLength)).size!==1)throw Error('financial receipt not archived');
        const rawKey=refs[0].sha256+':'+refs[0].byteLength;
        if(!checkedRaw.has(rawKey)){
-        if(checkRaw(observationRoot,refs[0])!==true)throw rawError('原始财报响应未通过完整性校验');
-        checkedRaw.add(rawKey);
+        const raw=checkRaw(observationRoot,refs[0]);
+        if(!Buffer.isBuffer(raw)||raw.length!==refs[0].byteLength||
+          crypto.createHash('sha256').update(raw).digest('hex')!==refs[0].sha256||
+          !Buffer.from(raw.toString('utf8'),'utf8').equals(raw))throw rawError('原始财报响应未通过完整性校验');
+        checkedRaw.set(rawKey,Buffer.from(raw));
        }
+       let parsed;
+       try{parsed=parseFinancials(checkedRaw.get(rawKey),{symbol:code,kind,receivedAt:set.receivedAt,period});}
+       catch{throw rawError('财报解析字段与原始字节校验未通过');}
+       if(!financialDatasetMatchesRaw(set,parsed))throw rawError('财报解析字段与原始字节校验未通过');
+       if(kind==='period')period=parsed;
       }
       candidates.push({data,knownAt:Math.max(...sets.map(set=>set.receivedAt))});
      }catch(error){invalid=true;if(error.code==='FAYO_FINANCIAL_RAW_INVALID')rawFailure=error.message;}
