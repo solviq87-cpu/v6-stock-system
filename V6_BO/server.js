@@ -25953,15 +25953,25 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   // 多策略可视化数据：把原候选池接入新策略引擎，供前端展示评分、市场状态与命中原因。
   if (p === '/api/strategy/dashboard') {
     try {
-      const market = {
-        breadthScore: Number(S.marketBreadthScore || S.breadthScore || 50),
-        indexTrendScore: Number(S.indexTrendScore || S.marketTrendScore || 50),
-        marketVolumeScore: Number(S.marketVolumeScore || S.volumeScore || 50),
-        sentimentScore: Number(S.sentimentScore || (S.emotion && S.emotion.score) || 50),
-        volatilityScore: Number(S.volatilityScore || 50),
-        riskScore: Number(S.marketRiskScore || 35)
+      const score=(...values)=>{
+        for(const value of values){
+          const number=typeof value==='string'&&/^\d+(?:\.\d+)?$/.test(value.trim())?Number(value):value;
+          if(Number.isFinite(number)&&number>=0&&number<=100)return number;
+        }
+        return null;
       };
-      const stocks = (S.candidatePool || []).slice(0, 50);
+      const market={
+        breadthScore:score(S.marketBreadthScore,S.breadthScore),
+        indexTrendScore:score(S.indexTrendScore,S.marketTrendScore),
+        marketVolumeScore:score(S.marketVolumeScore,S.volumeScore),
+        sentimentScore:score(S.sentimentScore,S.emotion?.score),
+        volatilityScore:score(S.volatilityScore),
+        riskScore:score(S.marketRiskScore)
+      };
+      const stocks=(S.candidatePool||[]).slice(0,50);
+      const missing=Object.keys(market).filter(key=>market[key]===null);
+      const evidence={candidateRows:stocks.length,missing,source:'native-market-scores-and-candidate-pool',sourceAt:null};
+      if(missing.length)return json(res,{ok:true,updatedAt:Date.now(),market,regime:null,items:[],evidence});
       const ranked = rankCandidates({ stocks, market }).slice(0, 12).map((x, i) => ({
         rank: i + 1,
         code: x.snapshot.code || x.snapshot.symbol || '',
@@ -25974,7 +25984,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         reasons: x.reasons || [],
         risk: x.riskFilter || {}
       }));
-      return json(res, { ok:true, updatedAt:Date.now(), market, regime: ranked[0] && ranked[0].regime || 'neutral', items: ranked });
+      return json(res, { ok:true, updatedAt:Date.now(), market, regime: ranked[0]?.regime||null, items: ranked, evidence });
     } catch (e) {
       return json(res, { ok:false, error:(e && e.message) || String(e), items:[] }, 500);
     }
@@ -26869,6 +26879,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     (async () => {
       try {
         S.backtest = await A.backtestAsync(universe, 40);
+        S.backtestRecordedAt=Date.now();
         console.log('[backtest] 完成', S.backtest.总样本, '样本');
       } catch (e) {
         // ⛔ 2026-10-06 补（本轮角度：pending 承诺必须有收尾）：
@@ -26890,7 +26901,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   }
   // ⛔ 失败时 S.backtest 里是上一次的成绩，绝不能再原样回给前端冒充本次结果
   if (p === '/api/backtest/result') return json(res, (S.backtest && !S.backtestErr)
-    ? S.backtest
+    ? {...S.backtest,recordedAt:S.backtestRecordedAt||null,pending:!!S.backtestPending}
     : { pending: !!S.backtestPending, empty: true, error: S.backtestErr || '' });
   // FAYO owns every current product entry; former documents are recovery-only.
   const fayoEntries = new Set(['/', '/m', '/index.html', '/mobile.html', '/picks.html', '/auction-picks.html', '/research.html', '/model-library.html', '/v6-studio.html', '/v6-matches.html', '/v6-research.html', '/v6-validation.html', '/v6-paper.html', '/v6-market-radar.html', '/reference-dashboard.html', '/nova/']);
