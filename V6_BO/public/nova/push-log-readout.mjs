@@ -42,3 +42,28 @@ export function projectPrivateChannel(settings,replica) {
  const label=status==='configured'?'当前私密通道已配置':status==='invalid'?'当前私密通道配置待核对':'当前实例私密通道未配置';
  return {status,label:label+(replica===true?' · 副本不外发':''),writable:replica===false&&settings.writable===true};
 }
+
+const configReasons={missing:'未发现有效配置', 'explicit-disabled':'曾明确停用，不自动恢复旧链接',
+ 'invalid-url':'配置格式异常', 'same-bot-conflict':'主通道与私密通道指向同一机器人，私密发送已阻止',
+ 'mixed-signature-origin':'地址与签名来自不同配置来源，需核对', 'configured-unverified':'已读取配置，尚无本次连接验证'};
+const configSources={environment:'环境变量', 'user-config':'用户保存配置', 'runtime-config':'运行配置字段',
+ 'explicit-disabled':'已明确停用', missing:'未找到配置'};
+export function projectChannelOverview(settings,kind,replica,rows=[]){
+ const valid=settings?.ok===true&&Number.isSafeInteger(settings.revision)&&settings.revision>=0&&typeof settings[kind]?.configured==='boolean';
+ const raw=valid?settings[kind]:null, diagnostic=valid?settings.diagnostics?.[kind]:null;
+ const status=!valid?'unknown':raw.status==='invalid'?'invalid':raw.configured?'configured':'missing';
+ // Recognize only explicit Feishu channel identities, never infer from arbitrary message text.
+ const names=kind==='private'?['飞书·私密','飞书(私密)','私密飞书']:['飞书','飞书·公共','公共飞书'];
+ const scoped=rows.filter(row=>names.includes(row?.channel)).map(row=>({row,view:projectPushLogReadout(row)}))
+  .filter(item=>item.view.recordedAt!==null).sort((a,b)=>b.view.recordedAt-a.view.recordedAt);
+ const accepted=scoped.find(item=>item.view.category==='accepted'), failed=scoped.find(item=>item.view.category==='failed');
+ const probe=scoped.find(item=>item.row.title==='推送通道自检'&&item.view.category==='accepted');
+ return {status,label:({unknown:'配置状态待核验',invalid:'配置异常',configured:'已配置',missing:'未配置'})[status],
+  read:valid?'已读取配置接口':'配置读取待核验',source:Object.hasOwn(configSources,diagnostic?.source)?configSources[diagnostic.source]:'来源未知',
+  reason:Object.hasOwn(configReasons,diagnostic?.reason)?configReasons[diagnostic.reason]:'当前连接未核验',
+  connection:'尚未验证当前连接',persistence:'生产卷生命周期待核验',migration:'迁移结果待核验',
+  instance:replica===true?'副本（禁止外发）':replica===false?'主实例':'实例身份待核验',
+  lastAcceptedLogAt:accepted?.view.recordedAt??null,lastProbeLogAt:probe?.view.recordedAt??null,
+  lastSentAt:accepted?.view.sentAt??null,lastFailureLogAt:failed?.view.recordedAt??null,
+  lastDeviceReceiptAt:null};
+}

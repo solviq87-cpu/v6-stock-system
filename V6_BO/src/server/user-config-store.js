@@ -38,15 +38,16 @@ function read(file) {
   catch {throw unavailable();}
 }
 function hasInitializationMarker(file) {
-  try {fs.lstatSync(file+'.guard');return true;}
+  try {if(!fs.lstatSync(file+'.guard').isFile())throw unavailable();return true;}
   catch(error) {if(error.code==='ENOENT')return false;throw unavailable();}
 }
 
 // The existing config.json remains the only live configuration for HTTP writes and background tuning.
 function openUserConfigStore(file, legacyFile) {
   let saved = read(file);
+  const initialized = hasInitializationMarker(file);
   if (!saved) {
-    if (hasInitializationMarker(file)) throw unavailable();
+    if (initialized) throw unavailable();
     const legacy = file !== legacyFile ? read(legacyFile) : null;
     if (legacy) {
       // Elect the first migration before acquiring the permanent guard. A
@@ -55,7 +56,7 @@ function openUserConfigStore(file, legacyFile) {
       catch(error) {
         if(error.code==='EEXIST') {
           saved=read(file);
-          if(!saved)throw unavailable();
+          if(!saved||!hasInitializationMarker(file))throw unavailable();
         } else throw error;
       }
       if(!saved)saved = withAccountLock(file, () => {
@@ -66,6 +67,16 @@ function openUserConfigStore(file, legacyFile) {
       });
     }
   }
+  // Old installations may already have valid config.json but no permanent
+  // initialization marker. Seal that authority before allowing a future
+  // restart to mistake a missing file for a new installation or stale import.
+  if (saved && !hasInitializationMarker(file)) {
+    try {
+      try {markAccessSettingsInitialized(file,true);}
+      catch(error) {if(error.code!=='EEXIST'||!hasInitializationMarker(file))throw error;}
+      if (!isDeepStrictEqual(read(file),saved))throw unavailable();
+    } catch {throw unavailable();}
+  }
   function writable() {
     try {
       const dir = require('node:path').dirname(file);
@@ -75,11 +86,14 @@ function openUserConfigStore(file, legacyFile) {
     } catch { return false; }
   }
   function verify() {
+    if (saved && !hasInitializationMarker(file)) throw unavailable();
     if (!isDeepStrictEqual(read(file), saved)) throw unavailable();
     return revisionOf(saved);
   }
   function persist(candidate, expectedRevision) {
     try {
+      // Check before the lock: its O_CREAT must not conceal loss of an established guard.
+      verify();
       return withAccountLock(file, () => {
         const current = verify();
         if (!writable()) throw configError('CONFIG_READ_ONLY', 403, '设置存储只读，请在可写的主实例保存');
@@ -92,6 +106,9 @@ function openUserConfigStore(file, legacyFile) {
         const serialized = JSON.stringify(next, null, 2);
         const persisted = validateShape(JSON.parse(serialized));
         if (persisted.userSettingsRevision !== current + 1) throw unavailable();
+        // The flock sidecar exists at this point; synchronize its directory
+        // entry before committing settings, including the very first save.
+        markAccessSettingsInitialized(file);
         writePrivateSettings(file, serialized);
         // The durable canonical JSON is the authority, not an object carrying
         // optional undefined properties that were never written to disk.

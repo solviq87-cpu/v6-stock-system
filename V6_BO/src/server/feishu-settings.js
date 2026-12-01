@@ -37,6 +37,18 @@ function channelValues(config, env, channel) {
   }
   return current;
 }
+// Read-only, allowlisted diagnostic codes; no URL, secret, identity or hash leaves the server.
+function routeDiagnostics(config, env, channel) {
+  const f=FIELDS[channel], overridden=config[f.override]===true;
+  const raw=rawChannel(config,env,channel), effective=channelValues(config,env,channel);
+  const hookSource=overridden?(raw.webhook?'user-config':'explicit-disabled'):
+    env[f.envHook]?'environment':config[f.hook]?'runtime-config':'missing';
+  const secretSource=!raw.secret?'none':!overridden&&env[f.envSecret]?'environment':'runtime-config';
+  const reason=raw.id&&!effective.id?'same-bot-conflict':!raw.webhook?
+    overridden?'explicit-disabled':'missing':!raw.id?'invalid-url':
+    raw.secret&&((hookSource==='environment')!==(secretSource==='environment'))?'mixed-signature-origin':'configured-unverified';
+  return {source:hookSource,reason,secretSource,override:overridden,connection:'not-verified',deviceReceipt:'unknown'};
+}
 function publicView(channel) {
   const {id, secret, webhook} = channel;
   return {
@@ -77,6 +89,7 @@ function view(config, env, revision, binding = '', now = Date.now()) {
     ok:true, revision, requiresOtp:!!rawChannel(config, env, 'private').webhook,
     public:publicView(channelValues(config, env, 'public')),
     private:publicView(channelValues(config, env, 'private')),
+    diagnostics:{public:routeDiagnostics(config,env,'public'),private:routeDiagnostics(config,env,'private')},
     pending:pending ? {ticket:pending.ticket, expiresAt:pending.expiresAt,
       masked:publicView({id:hookId(pending.webhook)}).masked} : null
   };
@@ -203,4 +216,4 @@ async function change(input, deps) {
     if (staging) preparing.delete(config);
   }
 }
-module.exports = {hookId, channelValues, view, change, fault};
+module.exports = {hookId, channelValues, routeDiagnostics, view, change, fault};

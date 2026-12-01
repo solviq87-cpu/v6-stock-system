@@ -1,5 +1,5 @@
 import {privateChallenge} from './ui.js';
-import {projectPushLogReadout,projectPrivateChannel} from './push-log-readout.mjs';
+import {projectPushLogReadout,projectChannelOverview} from './push-log-readout.mjs';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
 import {projectDiscipline} from './research-review.mjs';
 import {priceLine} from './stock-timeline.js';
@@ -479,11 +479,21 @@ function pushLog(ctx) {
       if(ctx.signal?.aborted || turn!==generation)return;
       if(!editor(ctx)){container.replaceChildren(privateView());return;}
       if(history.status!=='fulfilled')throw history.reason;
-      const data=history.value,route=projectPrivateChannel(settings.status==='fulfilled'?settings.value:null,data.replica);
+      const data=history.value,config=settings.status==='fulfilled'?settings.value:null;
       const instance=data.replica===true?'副本':data.replica===false?'主实例':'待核验';
-      const current=el('section',{class:'fy-push-channel-summary','aria-label':'当前私密通道状态'},
-       el('strong',{},route.label),el('small',{},'来自本次配置读取；历史失败流水不代表当前配置。网关受理不等于手机送达。'),
-       action('查看通道设置',()=>{if(editor(ctx)&&!ctx.signal?.aborted)ctx.navigate('settings','channels');},'secondary'));
+      const channelCardReadout=kind=>{
+       const v=projectChannelOverview(config,kind,data.replica,arr(data.log));
+       return el('section',{class:'fy-push-channel-summary','data-channel-health':v.status},
+        el('h3',{},(kind==='private'?'私密推送':'主推送')+' · '+v.label),
+        el('small',{},v.read+' · '+v.source+' · '+v.instance),
+        el('p',{},v.reason),
+        el('dl',{class:'fy-push-times'},
+         [['当前连接',v.connection],['最近自检受理流水',date(v.lastProbeLogAt)],['最近服务商受理流水',date(v.lastAcceptedLogAt)],['最近原始发送时间',date(v.lastSentAt)],['最近失败流水',date(v.lastFailureLogAt)],['手机实际送达','未取得设备回执'],['配置持久化',v.persistence],['配置迁移',v.migration]].map(([key,value])=>[el('dt',{},key),el('dd',{},value)])));
+      };
+      const current=el('section',{class:'fy-stack','aria-label':'当前双通道状态'},
+       el('div',{class:'fy-channel-health-grid'},channelCardReadout('public'),channelCardReadout('private')),
+       el('small',{},'历史受理及失败仅来自本次读取的流水范围，不代表当前通道健康；网关受理不等于手机送达。'),
+       action('查看通道设置与安全测试',()=>{if(editor(ctx)&&!ctx.signal?.aborted)ctx.navigate('settings','channels');},'secondary'));
       const metrics=el('div',{class:'fy-metrics'},metric('今日外发记录',fmt(data.sentToday,0),'含回执未知'),metric('流水总数',fmt(data.count,0)),metric('本次读取',fmt(data.shown,0)),metric('实例身份',instance));
       const rows=arr(data.log).map(row=>({row,view:projectPushLogReadout(row)})).filter(({view})=>
        (!category||category==='sent'||view.category===category)&&(!day||view.day===day));

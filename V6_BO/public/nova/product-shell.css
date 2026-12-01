@@ -252,3 +252,11 @@
 .fayo-app.fy-product-shell .fy-main .fy-push-filters {display:flex;flex-wrap:wrap;align-items:end;gap:8px}
 .fayo-app.fy-product-shell .fy-main .fy-push-filters .fy-field {flex:1 1 145px;min-width:0}
 .fayo-app.fy-product-shell .fy-main .fy-push-filters button {min-height:44px}
+
+/* Channel health is evidence-limited. Keep the two independent destinations visible. */
+.fayo-app.fy-product-shell .fy-main .fy-channel-health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fayo-app.fy-product-shell .fy-main .fy-push-channel-summary h3{margin:0;font-size:16px;color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-push-channel-summary p{margin:0;color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main [data-channel-health=invalid]{border-inline-start-color:#b42338}
+.fayo-app.fy-product-shell .fy-main [data-channel-health=missing],.fayo-app.fy-product-shell .fy-main [data-channel-health=unknown]{border-inline-start-color:#a66a22}
+@media(max-width:620px){.fayo-app.fy-product-shell .fy-main .fy-channel-health-grid{grid-template-columns:minmax(0,1fr)}}

@@ -32,3 +32,35 @@ test('concurrent initialization marker created after the legacy read prevents st
  t.mock.method(fs,'readSync',(fd,...args)=>{const n=read(fd,...args);if(n>0&&!raced&&fs.fstatSync(fd,{bigint:true}).ino===ino){raced=true;fs.writeFileSync(f.file+'.guard','',{mode:0o600});}return n;});
  assert.throws(()=>openUserConfigStore(f.file,f.legacy),/无法核验/);assert.equal(raced,true);assert.equal(fs.existsSync(f.file),false);
 });
+
+test('opening an existing legacy authority seals it before any settings write and refuses later default fallback',t=>{
+ const f=fixture(t),old={feishuPrivateOverride:true,feishuSecWebhook:'synthetic-old-authority',favoriteWorkspaces:['research']};
+ fs.writeFileSync(f.file,JSON.stringify(old),{mode:0o600});
+ fs.writeFileSync(f.legacy,JSON.stringify({favoriteWorkspaces:['home']}),{mode:0o600});
+ const original=fs.readFileSync(f.file),store=openUserConfigStore(f.file,f.legacy);
+ assert.equal(store.verify(),0);assert.deepEqual(store.initial,old);
+ assert.equal(fs.statSync(f.file+'.guard').mode&0o777,0o600);
+ assert.deepEqual(fs.readFileSync(f.file),original,'migration must not rewrite valid settings');
+ fs.unlinkSync(f.file);
+ assert.throws(()=>openUserConfigStore(f.file,f.legacy),{code:'CONFIG_UNAVAILABLE'});
+ assert.throws(()=>store.persist(old,0),{code:'CONFIG_UNAVAILABLE'});
+ assert.equal(fs.existsSync(f.file),false);
+});
+test('loss or invalid replacement of an established config guard blocks writes and startup',t=>{
+ const f=fixture(t),store=openUserConfigStore(f.file,f.file);
+ store.persist({favoriteWorkspaces:['research']},0);const original=fs.readFileSync(f.file);
+ fs.unlinkSync(f.file+'.guard');
+ assert.throws(()=>store.persist({favoriteWorkspaces:['home']},1),{code:'CONFIG_UNAVAILABLE'});
+ assert.equal(fs.existsSync(f.file+'.guard'),false,'lock must not recreate a lost guard during a live write');
+ fs.symlinkSync(f.legacy,f.file+'.guard');
+ assert.throws(()=>openUserConfigStore(f.file,f.file),{code:'CONFIG_UNAVAILABLE'});
+ assert.deepEqual(fs.readFileSync(f.file),original);
+});
+test('a sealed read-only copy remains readable without changing the original settings',t=>{
+ const f=fixture(t);fs.writeFileSync(f.file,'{"favoriteWorkspaces":["research"]}',{mode:0o600});
+ const first=openUserConfigStore(f.file,f.file);assert.equal(first.verify(),0);
+ fs.chmodSync(f.file,0o400);fs.chmodSync(f.file+'.guard',0o400);
+ const again=openUserConfigStore(f.file,f.file);
+ assert.equal(again.verify(),0);assert.equal(again.writable(),false);
+ assert.deepEqual(again.initial.favoriteWorkspaces,['research']);
+});

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projectPushLogReadout,projectPrivateChannel,pushLogDay,pushLogTimestamp} from '../public/nova/push-log-readout.mjs';
+import {projectPushLogReadout,projectPrivateChannel,projectChannelOverview,pushLogDay,pushLogTimestamp} from '../public/nova/push-log-readout.mjs';
 
 test('authoritative gateway acceptance is distinct from device receipt and raw success text',()=>{
  const row={status:'✅ 已送达(私密)',deliveryStatus:'gateway-accepted',gatewayAccepted:true,receiverConfirmed:true};
@@ -37,4 +37,19 @@ test('current private route requires a valid separate settings response; replica
  assert.equal(view.status,'configured');assert.equal(view.writable,false);
  assert.doesNotMatch(JSON.stringify(view),/never displayed/);
  assert.equal(projectPrivateChannel({...settings,private:{configured:false,status:'invalid'}},false).status,'invalid');
+});
+
+test('dual route overview never upgrades historical acceptance or unavailable settings to current connection or device proof',()=>{
+ const settings={ok:true,revision:2,public:{configured:true},private:{configured:false,status:'invalid'},
+  diagnostics:{private:{source:'environment',reason:'same-bot-conflict',webhook:'synthetic-redact-me'}}};
+ const rows=[{ts:1000,title:'推送通道自检',channel:'飞书·私密',gatewayAccepted:true,deliveryStatus:'gateway-accepted'},
+  {ts:2000,channel:'飞书',gatewayAccepted:true,deliveryStatus:'gateway-accepted'},
+  {ts:3000,channel:'飞书·私密',attemptFailed:true,deliveryStatus:'unconfirmed'}];
+ const v=projectChannelOverview(settings,'private',true,rows);
+ assert.equal(v.status,'invalid');assert.match(v.reason,/同一机器人/);
+ assert.equal(v.lastAcceptedLogAt,1000);assert.equal(v.lastFailureLogAt,3000);assert.equal(v.lastProbeLogAt,1000);
+ assert.equal(v.lastSentAt,null);assert.equal(v.lastDeviceReceiptAt,null);assert.match(v.connection,/尚未验证/);
+ assert.doesNotMatch(JSON.stringify(v),/synthetic-redact-me/);
+ assert.equal(projectChannelOverview(null,'private',false,rows).status,'unknown');
+ assert.equal(projectChannelOverview(settings,'public',false,rows).lastAcceptedLogAt,2000);
 });
