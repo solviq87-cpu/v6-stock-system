@@ -12,7 +12,7 @@ function planEvidence(card){
  const lineage=card.lineage||{},council=card.council||{},quality=card.centerQuality||lineage.quality||{},ranking=card.factorRanking;
  const components=Array.isArray(quality.quality?.components)?quality.quality.components:[];
  const fields=[['buyLow','买区下沿'],['buyHigh','买区上沿'],['stop','止损位'],['target','目标价'],['positionPct','仓位']];
- return h('details',{class:'fy-details fy-decision-evidence',id:'fy-card-proof-'+card.code},h('summary',{},'四视角会商与数字来源'),
+ return h('details',{class:'fy-details fy-decision-evidence','data-fy-professional':'true',id:'fy-card-proof-'+card.code},h('summary',{},'四视角会商与数字来源'),
   h('p',{},(council.conclusion||'缺少后台会商结论')+' · 证据置信度 '+(council.confidenceLevel||'未知')+'（证据覆盖度，非胜率）'),
   h('ul',{},(council.views||[]).map(view=>h('li',{},h('strong',{},view.label+' · '+view.vote+' · '+(finite(view.score)?format(view.score,0)+' 分':'评分缺失')),
    h('p',{},(view.evidence||[]).map(item=>item.text).join('；'))))),

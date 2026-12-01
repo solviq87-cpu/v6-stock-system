@@ -1,4 +1,4 @@
-import {h,button,field,section,empty,table,format,dateTime,downloadJSON} from './ui.js';
+import {h,button,field,section,empty,table,format,dateTime,downloadJSON,professionalDetails} from './ui.js';
 
 // Native, editor-only read model. All text is inserted as textContent by h().
 const arr=x=>Array.isArray(x)?x:[];
@@ -193,7 +193,7 @@ export function renderEvolution(ctx){
    details('完整生命周期',rowTable([['代码',x=>x.code],['变化',x=>text(x.previousState)+' → '+text(x.state)],['依据',x=>x.reason],['原观察时间',x=>dateTime(x.at)],['版本',x=>x.version||'未知']],lc.rows)),details('入选与落选后续路径',evidence(lc.followup)));
   const research=panel('research',reportSummary(s.competition),
    section('历史相似案例','相似度用于检索；收益分布只来自已成熟且合格的标签。',facts([['可比样本',similar.coverage?.comparable],['相似样本',similar.coverage?.matched],['已成熟',similar.coverage?.mature],['尚未成熟 / 不合格',similar.coverage?.unavailable]]),rowTable([['代码 / 日期',x=>x.code+' · '+x.date],['相似度',x=>pct(x.similarity*100)],['五日收盘',x=>x.available?pct(x.outcome?.close):'尚不可结算'],['区间最高 / 最低',x=>x.available?pct(x.outcome?.high)+' / '+pct(x.outcome?.low):'待证据']],arr(similar.neighbours).slice(0,20)),details('分布、失败样本与维度',evidence({distributions:similar.distributions,failures:similar.failure,excursions:similar.excursions,missing:similar.missing,optionalMissing:similar.optionalMissing,dimensions:similar.dimensions}))),
-   ...[['competition','四策略竞争'],['benchmarks','同窗基准'],['robustness','稳健性与敏感性'],['overfitting','多重试验与过拟合'],['fusion','研究融合与消融'],['expectation','净交易期望']].map(([id,title])=>section(title,reportSummary(s[id]),details('专业指标、原始样本与检验限制',evidence(s[id])))),
+   ...[['competition','四策略竞争'],['benchmarks','同窗基准'],['robustness','稳健性与敏感性'],['overfitting','多重试验与过拟合'],['fusion','研究融合与消融'],['expectation','净交易期望']].map(([id,title])=>section(title,reportSummary(s[id]),professionalDetails('专业指标、原始样本与检验限制',evidence(s[id])))),
    section('未来泄漏审计与指标预热','使用原策略函数检查截断、未来扰动、增量更新及重启恢复。',diagnosticButton,evidence(diagnostics||s.diagnostics)));
   const tr=w.trades||{};
   const trades=panel('trades',rowCountText(tr.rows)+' 笔可核对结算',

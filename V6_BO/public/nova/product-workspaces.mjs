@@ -26,8 +26,20 @@ export const productRows = PRODUCT_GROUPS.flatMap(([,items])=>items);
 export function visibleProductRows(role) {
  return productRows.filter(([, , , , , access])=>!access || access===role);
 }
+// Deduplicate by destination, not label. Matching precedes deduplication so
+// old synonyms remain searchable; filter roles before accepting a route.
+export function distinctDestinations(rows,role,{query='',seen=new Set()}={}){
+ const q=String(query).trim().toLocaleLowerCase('zh-CN');
+ return rows.filter(row=>{
+  const [label,view,sub,access]=row;
+  if(access&&access!==role||q&&!label.toLocaleLowerCase('zh-CN').includes(q))return false;
+  const key=view+'/'+sub;if(seen.has(key))return false;seen.add(key);return true;
+ });
+}
 export function activeProduct(view, sub) {
  sub=typeof sub==='string'?sub:'';
+ if(view==='pulse'&&!sub)sub='overview';
+ if(view==='assets'&&sub==='overview')sub='holdings';
  const exact=productRows.find(([, ,v,s])=>view===v && sub===s);
  if(exact)return exact;
  let group;

@@ -1,5 +1,5 @@
 // Shared native research UI for / and /m. No account/strategy mutations.
-import {h,button,field,note,section,dateTime,format} from './ui.js';
+import {h,button,field,note,section,dateTime,format,professionalDetails} from './ui.js';
 const arr=v=>Array.isArray(v)?v:[];
 const text=v=>v==null?'未知':typeof v==='string'?v:String(v);
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
@@ -42,12 +42,13 @@ const eventValue=(key,value)=>key==='supportStatus'?(supportLabels[value]||'未�
  (/At$/.test(key)&&stamp(value))?dateTime(value):scalarDetails(value);
 function showEvent(m,selectedDay){const d=m.detail||{},url=safe(d.url);
  return h('article',{class:'fy-item'},h('strong',{},(kindLabels[m.kind]||m.kind)+' · '+(d.title||d.type||d.side||d.day||'')),
- h('p',{},'原始来源：'+(m.source||'未知')+' · '+dateTime(m.at)),
+ h('p',{},'原始来源：'+(m.source||'未知')+' · '+(d.timeBasis==='archive-receipt'?'归档定位 ':'发生 ')+dateTime(m.at)+'；首次可知 '+dateTime(m.knownAt)),
+ typeof d.reportHash==='string'&&d.reportHash?h('small',{class:'fy-evidence-ref'},'日报指纹：'+d.reportHash):null,
  d.supportStatus!==undefined?h('p',{class:'fy-note'},'研究支持状态：'+eventValue('supportStatus',d.supportStatus)+'；归档不等于独立核验。'):null,
  d.timeBasis==='archive-receipt'?note('原发生时点未知，仅按归档定位。'):null,
  selectedDay&&day(m.at)!==selectedDay?h('p',{class:'fy-muted'},'原发生日在可见回放窗口之外，本标记按归档日定位。'):null,
  d.bodyExcerpt?h('p',{},'原文节选：'+d.bodyExcerpt):null,
- details('来源时间、核验字段与原证据引用',facts([[d.timeBasis==='archive-receipt'?'归档定位时点（原发生时点未知）':'发生时点（北京时间）',dateTime(m.at)],['首次可知/归档时点',dateTime(m.knownAt)],['原始来源',m.source],['证据引用',m.ref],
+ professionalDetails('来源时间、核验字段与原证据引用',facts([[d.timeBasis==='archive-receipt'?'归档定位时点（原发生时点未知）':'发生时点（北京时间）',dateTime(m.at)],['首次可知/归档时点',dateTime(m.knownAt)],['原始来源',m.source],['证据引用',m.ref],
   ...(d.timeBasis?[['时点依据',d.timeBasis==='source-declared'?'来源声明原时点':'原发生时点未知，仅按归档定位']]:[]),
   ...Object.entries(d).filter(([k])=>!['url','bodyExcerpt','title','timeBasis'].includes(k)).map(([k,v])=>[labels[k]||k,eventValue(k,v)])])),
  url?h('a',{href:url,target:'_blank',rel:'noopener noreferrer'},'查看原始来源'):null);
@@ -152,7 +153,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
    ...arr(data.missing).map(s=>h('small',{class:'fy-muted'},s)),
    ...(data.attentionPair?[details('本地新闻与同期成交额配对',facts([['状态',data.attentionPair.status],['完整本地股票池',data.attentionPair.expectedSecurities],['有效证券',data.attentionPair.validSecurities],['配对证券',data.attentionPair.pairedSecurities],['成交额集中度',data.attentionPair.turnoverHHI],['新闻组集中度',data.attentionPair.attentionHHI],['高关注低成交反例',arr(data.attentionPair.counterexamples).join('、')||'无已核对结果']]),note('仅本地封存样本，不代表全市场热度或资金流。舆情聚合许可、样本偏差和机器人处理证据未齐，暂停采集。'))]:[]),
    h('div',{class:'fy-inline'},days.map(r=>button(r.date+' 证据',()=>paintEvents(r.date),'quiet'))),
-   details('逐日数值、数据源与原始时点',...visible.map(r=>details(r.date+' · '+(r.comparison==='same-window'?'同窗口':'非完整同口径'),
+   professionalDetails('逐日数值、数据源与原始时点',...visible.map(r=>details(r.date+' · '+(r.comparison==='same-window'?'同窗口':'非完整同口径'),
      ...['stock','sector','index','close'].map(k=>facts([[seriesLabels[k]||'未复权收盘价',r[k]?format(r[k].value,2)+(k==='close'?' 元':'%'):'未知'],['来源',r[k]?.source],['证券与口径',scalarDetails(r[k]?.identity)],['已知时点',r[k]?dateTime(r[k].knownAt):'未知'],['原研究引用',r[k]?.ref]]))))));
   if(selectedDay&&visible.some(r=>r.date===selectedDay))paintEvents(selectedDay);
   else{selectedDay=null;selected.replaceChildren();}

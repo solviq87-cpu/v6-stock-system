@@ -96,6 +96,34 @@ export function h(tag, attrs = {}, ...children) {
   children.forEach(append);
   return node;
 }
+
+// Reading mode is presentation-only, scoped to the authenticated root. Only
+// explicitly marked passive disclosures participate. Never trigger a fetch,
+// click, navigation, approval or a second calculation when the mode changes.
+export function createReadingMode(host,{signal,Observer=globalThis.MutationObserver}={}){
+ const selector='details[data-fy-professional="true"]',seen=new WeakSet();
+ let mode='plain',stopped=!!signal?.aborted,observer;
+ function sync(node,force=false){
+  if(stopped||!node||!host.contains(node))return;
+  const nodes=[...(node.matches?.(selector)?[node]:[]),...(node.querySelectorAll?.(selector)||[])];
+  for(const detail of nodes)if(force||!seen.has(detail)){seen.add(detail);detail.open=mode==='professional';}
+ }
+ function stop(){if(stopped)return;stopped=true;observer?.disconnect();signal?.removeEventListener('abort',stop);}
+ if(!stopped){
+  sync(host);
+  if(typeof Observer==='function'){
+   observer=new Observer(records=>{for(const record of records)for(const node of record.addedNodes)sync(node);});
+   observer.observe(host,{childList:true,subtree:true});
+  }
+  signal?.addEventListener('abort',stop,{once:true});
+ }
+ return {get mode(){return mode;},setMode(next){
+  if(stopped||!['plain','professional'].includes(next))return false;
+  if(mode!==next){mode=next;sync(host,true);}return true;
+ },stop};
+}
+export const professionalDetails=(label,...children)=>h('details',{class:'fy-details','data-fy-professional':'true'},h('summary',{},label),...children);
+
 export const button = (label, onClick, kind='secondary') => h('button',{type:'button',class:'fy-button '+kind,onClick},label);
 export const empty = (title,description='') => h('div',{class:'fy-empty',role:'status'},h('span',{class:'fy-empty-orbit','aria-hidden':'true'},'◌'),h('strong',{},title),description&&h('p',{},description));
 export const section = (title,description,...children) => h('section',{class:'fy-section fy-panel'},h('header',{class:'fy-section-head'},h('div',{},h('h2',{},title),description&&h('p',{},description))),...children);

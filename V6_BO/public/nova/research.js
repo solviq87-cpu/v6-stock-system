@@ -33,6 +33,7 @@ function input(type='text',value='',attrs={}){const el=n('input');el.type=type;e
 function select(options,selected=''){const el=n('select');for(const [value,label]of options){const option=n('option',label);option.value=value;el.append(option);}if(options.some(([value])=>value===selected))el.value=selected;return el;}
 function btn(label,action,kind='secondary'){const el=n('button',label,'fy-button '+kind);el.type='button';if(action)el.addEventListener('click',action);return el;}
 function detail(label,...children){const el=n('details',undefined,'fy-details');el.append(n('summary',label));return append(el,...children);}
+function professionalDetail(label,...children){const el=detail(label,...children);el.setAttribute('data-fy-professional','true');return el;}
 function facts(values){const dl=n('dl',undefined,'fy-facts fy-research-facts');for(const [label,value]of values){dl.append(n('dt',label),n('dd',val(value)));}return dl;}
 function metrics(rows){const grid=n('div',undefined,'fy-grid');for(const [label,value]of rows){const card=n('article',undefined,'fy-metric');card.append(n('small',label),n('strong',val(value)));grid.append(card);}return grid;}
 function empty(title='等待研究证据',description='选择对象或导入真实历史，再执行所需的研究操作。'){return box(title,description);}
@@ -82,7 +83,7 @@ function renderReport(result,ctx){
   if(Array.isArray(r.systems))for(const sys of r.systems){
     const support=arr(sys.support).map(v=>v?.label||v?.reason).filter(Boolean),opposition=arr(sys.opposition).map(v=>v?.label||v?.reason).filter(Boolean);
     const known=Number.isSafeInteger(sys.known)&&sys.known>=0?sys.known:'未知',total=Number.isSafeInteger(sys.total)&&sys.total>=0?sys.total:'未知';
-    el.append(box(sys.label,known+' / '+total+' 项有证据',n('p','支持：'+(support.slice(0,3).join('；')||'未返回具体支持依据')),n('p','反对及风险：'+(opposition.slice(0,3).join('；')||'未返回具体反对依据，不代表无风险')),detail('查看全部支持、反对及逐项依据',evidenceTree(sys))));
+    el.append(box(sys.label,known+' / '+total+' 项有证据',n('p','支持：'+(support.slice(0,3).join('；')||'未返回具体支持依据')),n('p','反对及风险：'+(opposition.slice(0,3).join('；')||'未返回具体反对依据，不代表无风险')),professionalDetail('查看全部支持、反对及逐项依据',evidenceTree(sys))));
   }
   if(r.stock&&typeof r.stock==='object'){
     const stock=r.stock,bars=arr(stock.bars),last=bars.at(-1);
@@ -129,7 +130,7 @@ function renderReport(result,ctx){
   if(r.holdingPeriodComparison)el.append(renderHoldingPeriodComparison(r.holdingPeriodComparison));
   const used=new Set(['ranked','items','stocks','stock','systems','evaluations','releaseGate','patternPools','metrics','strategyComparison','holdingPeriodComparison']);
   const summary=Object.fromEntries(Object.entries(r).filter(([key])=>!used.has(key)));
-  el.append(detail('完整证据与检验链',evidenceTree(summary)),toolbar(btn('导出本次证据',()=>download('fayo-research-evidence.json',r))));
+  el.append(professionalDetail('完整证据与检验链',evidenceTree(summary)),toolbar(btn('导出本次证据',()=>download('fayo-research-evidence.json',r))));
   return el;
 }
 function workbench(ctx,title,description,inputs=[]){
@@ -276,7 +277,7 @@ function backtest(ctx){
 }
 function learningStatus(ctx){
   const root=n('div',undefined,'fy-stack'),limit=input('number','30',{min:'1',max:'60',step:'1'}),progress=workbench(ctx,'学习进度与复访','只把具备独立目标日证据的研究计入完成；历史匹配频率与实际收益分开。',[field('本次最多处理',limit)]);
-  const render=data=>{const s=data.result??(typeof data.status==='object'&&data.status!==null?data.status:data),c=s?.counts||{};return append(n('div',undefined,'fy-stack'),metrics([['总记录',c.total??'未知'],['待到期',c.pending??'未知'],['已成熟记录',c.matured??'未知'],['无效证据',c.invalid??'未知']]),n('p','成熟记录数不等于独立成熟样本数，也不证明预测能力提高。独立性和样本外效果以原验证报告为准。','fy-note'),detail('完整学习记录、验证依据与限制',evidenceTree(s)));};
+  const render=data=>{const s=data.result??(typeof data.status==='object'&&data.status!==null?data.status:data),c=s?.counts||{};return append(n('div',undefined,'fy-stack'),metrics([['总记录',c.total??'未知'],['待到期',c.pending??'未知'],['已成熟记录',c.matured??'未知'],['无效证据',c.invalid??'未知']]),n('p','成熟记录数不等于独立成熟样本数，也不证明预测能力提高。独立性和样本外效果以原验证报告为准。','fy-note'),professionalDetail('完整学习记录、验证依据与限制',evidenceTree(s)));};
   progress.action('读取学习进度',()=>request(ctx,'/api/learn-status'),{render,auto:true});
   progress.action('处理已到期证据',()=>{const value=Number(limit.value);if(!Number.isInteger(value)||value<1||value>60)throw Error('每次处理数量需要在1到60之间。');return request(ctx,'/api/learn-status',{force:true,limit:value});},{render});root.append(progress.body);
   const runtime=workbench(ctx,'本地研究运行条件','当前预检、模型摘要与上次运行记录分别呈现，不把历史成功当作后台仍在运行。');

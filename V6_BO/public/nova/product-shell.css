@@ -90,17 +90,31 @@
 /* Shared terminal surfaces. Keep market movement colors in their domain components. */
 .fayo-app.fy-product-shell {
   --product-paper:#fff;
-  --product-canvas:#f5f5f7;
-  --product-line:#dcdce2;
-  --product-ink:#24242d;
-  --product-muted:#5d606b;
-  --product-wine:#76354f;
+  --product-canvas:#f8f3f5;
+  --product-line:#e3d9de;
+  --product-ink:#28242b;
+  --product-muted:#655b65;
+  --product-wine:#843550;
   font-variant-numeric:tabular-nums;
 }
-.fy-product-sidebar {background:#24242d;border-right:1px solid #363640}
-.fy-product-brand {border-bottom:1px solid #44444d}
-.fy-product-nav .fy-product-group {color:#c1b7bf}
-.fy-product-nav a[aria-current=page] {background:#503443;color:white;box-shadow:inset 3px 0 #eaacbf}
+.fy-product-sidebar {background:#faeff4;color:#46343f;border-right:1px solid #e3d9de}
+.fy-product-brand {color:#653047;border-bottom:1px solid #e3d9de}
+.fy-product-brand span {border-color:#d6b7c6}
+.fy-product-nav .fy-product-group {color:#695761}
+.fy-product-nav a {color:#46343f}
+.fy-product-nav a:hover {background:#f1dfe8}
+.fy-product-nav a[aria-current=page] {background:#ead5e0;color:#63213f;box-shadow:inset 3px 0 #843550}
+.fy-product-version {color:#695761;border-color:#e3d9de}
+.fy-product-version code {color:#653047}
+.fy-product-nav {scrollbar-color:#bc96a7 transparent}
+.fy-workspace-actions,.fy-reading-mode {display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.fayo-app.fy-product-shell .fy-workspace-heading .fy-reading-mode button {min-height:36px;white-space:nowrap;font-size:12px;padding:6px 10px}
+.fayo-app.fy-product-shell .fy-workspace-heading .fy-reading-mode button[aria-pressed=true] {background:#843550;color:#fff;border-color:#843550}
+.fy-evidence-ref {display:block;overflow-wrap:anywhere}
+@media(max-width:620px){
+ .fayo-app.fy-product-shell .fy-workspace-heading {flex-wrap:wrap}
+ .fayo-app.fy-product-shell .fy-workspace-heading .fy-reading-mode button {min-height:44px}
+}
 .fayo-app.fy-product-shell .fy-workspace-nav button[aria-current=page],
 .fayo-app.fy-product-shell .fy-workspace-nav button[aria-pressed=true] {background:#78354f;color:white;border-color:#78354f}
 .fayo-app.fy-product-shell .fy-main .fy-table th {background:#efeff3;font-weight:650;color:#42414e}

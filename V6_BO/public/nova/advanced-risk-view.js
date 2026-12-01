@@ -1,4 +1,4 @@
-import {h,button,section,field,note,empty,table,format,dateTime} from './ui.js';
+import {h,button,section,field,note,empty,table,format,dateTime,professionalDetails} from './ui.js';
 const arr=x=>Array.isArray(x)?x:[],finite=x=>typeof x==='number'&&Number.isFinite(x),val=x=>x==null?'未知':String(x);
 const num=x=>finite(x)?format(x,2):'未知',pct=x=>finite(x)?format(x*100,2)+'%':'未知';
 const facts=rows=>h('dl',{class:'fy-facts'},rows.map(([label,value])=>h('div',{class:'fy-fact'},h('dt',{},label),h('dd',{},val(value)))));
@@ -102,7 +102,7 @@ function portfolioView(r){
  root.append(section('历史风险与证据覆盖','按当前持仓权重分析同日历史场景。后复权价格变动单独标注，不能替代账户实际净值或总收益。',
   facts([['对齐样本',tail.sampleCount??coverage.alignedSamples],['样本区间',coverage.start&&coverage.end?coverage.start+' 至 '+coverage.end:'未知'],['已核对计划回执',val(coverage.verifiedPlanReceipts)+' / '+val(coverage.planCount)],['日波动',pct(tail.dailyVolatility)],['日下行偏差',pct(tail.dailyDownsideDeviation)],['历史 VaR',pct(tail.historicalVaR)],['历史 ES',pct(tail.historicalES)],['尾部样本',tail.tailCount],['置信水平',pct(tail.confidence)]]),
   tail.reason||tail.tailReason?note(reason(tail.reason||tail.tailReason)):null,gaps(coverage.missing),
-  disclosure('来源、版本和假设',facts([['来源',coverage.source],['数据版本',coverage.dataVersion],['指标版本',tail.factorVersion],['最近可知时点',dateTime(coverage.availableAt)]]),gaps([...arr(r.assumptions),...arr(tail.assumptions)])),
+  professionalDetails('来源、版本和假设',facts([['来源',coverage.source],['数据版本',coverage.dataVersion],['指标版本',tail.factorVersion],['最近可知时点',dateTime(coverage.availableAt)]]),gaps([...arr(r.assumptions),...arr(tail.assumptions)])),
   arr(tail.contributions).length?disclosure('逐股风险贡献',table([{label:'代码',value:x=>x.symbol},{label:'当前权重',value:x=>pct(x.weight)},{label:'波动贡献',value:x=>pct(x.volatilityContribution)},{label:'下行贡献',value:x=>pct(x.downsideContribution)},{label:'VaR 场景贡献',value:x=>pct(x.varScenarioContribution)},{label:'ES 贡献',value:x=>pct(x.tailLossContribution)}],tail.contributions)):null,
   arr(tail.industryContributions).length?disclosure('行业与主题风险贡献',...['industryContributions','themeContributions'].map(key=>table([{label:key==='industryContributions'?'行业':'主题',value:x=>x.group},{label:'权重',value:x=>pct(x.weight)},{label:'波动贡献',value:x=>pct(x.volatilityContribution)},{label:'下行贡献',value:x=>pct(x.downsideContribution)},{label:'VaR 场景贡献',value:x=>pct(x.varScenarioContribution)},{label:'ES 贡献',value:x=>pct(x.tailLossContribution)}],arr(tail[key])))):null,
   tail.correlationClusters?.status==='descriptive-unverified'?disclosure('同窗相关性分组（研究）',facts([['最近30期分组',tail.correlationClusters.recent.map(g=>g.join(' / ')).join('；')],['此前30期分组',tail.correlationClusters.previous.map(g=>g.join(' / ')).join('；')],['同组关系稳定性',pct(tail.correlationClusters.pairAgreement)],['行业一致性',pct(tail.correlationClusters.industryPairAgreement)]]),note('固定0.7相关阈值；统计分组不是产业关系或因果传播。')):null,
@@ -153,7 +153,7 @@ export function renderAdvancedAccountRisk(ctx,data,{onChanged=()=>{}}={}){
   const exits=new Map(arr(account.portfolioEvidence?.exits).map(row=>[row.symbol,row])),rows=arr(account.positions).map(row=>({...row,exit:exits.get(row.symbol)}));
   box.append(rows.length?table([{label:'代码',value:x=>x.symbol},{label:'持有 / 可卖批次',value:x=>val(x.quantity)+' / '+val(x.sellable)},{label:'卖单冻结',value:x=>val(x.orderFrozen)},{label:'退出费用',value:x=>num(x.estimatedFee)},{label:'冲击压力',value:x=>num(x.exit?.estimatedMarketImpact)},{label:'条件退出天数',value:x=>val(x.exit?.conditionalSessions)},{label:'原始报价',value:x=>x.quoteAt?dateTime(x.quoteAt):'未知'}],rows):empty(account.status==='observed-unverified'?'原账本暂无持仓':'持仓证据未知'));
   const alerts=[...arr(account.alerts),...rows.flatMap(row=>arr(row.alerts)),...arr(account.portfolioEvidence?.exits).flatMap(row=>arr(row.alerts))];
-  if(alerts.length)box.append(section('需要关注的持仓与账户风险','以下为原报告列出的风险，不是独立风险事件计数。',...alerts.map(x=>h('article',{class:'fy-item'},h('strong',{},val(x.object)+' · '+(({critical:'严重',high:'高',warning:'警告'})[x.severity]||'待核对')),h('p',{},'限制：'+val(x.restriction)),h('p',{},'建议检查：'+val(x.check)),disclosure('触发依据与解除条件',facts([['触发依据',x.basis],['解除条件',x.release]]))))));
+  if(alerts.length)box.append(section('需要关注的持仓与账户风险','以下为原报告列出的风险，不是独立风险事件计数。',...alerts.map(x=>h('article',{class:'fy-item'},h('strong',{},val(x.object)+' · '+(({critical:'严重',high:'高',warning:'警告'})[x.severity]||'待核对')),h('p',{},'限制：'+val(x.restriction)),h('p',{},'建议检查：'+val(x.check)),professionalDetails('触发依据与解除条件',facts([['触发依据',x.basis],['解除条件',x.release]]))))));
   box.append(defensiveControls(ctx,account,onChanged),portfolioView(account.portfolioEvidence));root.append(box);
  }
  for(const [account,governance] of Object.entries(data.governance||{}))if(['pool','pre'].includes(account)&&governance){
