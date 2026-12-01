@@ -325,4 +325,4 @@ function screeningRecord(result,{provenance='provided-unverified',asOf=Date.now(
  return require('./screening-research-context').attachScreenResearchContexts(
   {asOf,provenance,total:rows.length,rows,funnel:result.screeningFunnel||require('./research-decision-review').buildScreeningFunnel(items),...FLAGS},items);
 }
-module.exports={buildWorkspaceDecision,conditionChanges,screeningRecord,sourceLink,strategyVersions,assessResearchAlignment};
+module.exports={declaredObservationProblem,buildWorkspaceDecision,conditionChanges,screeningRecord,sourceLink,strategyVersions,assessResearchAlignment};

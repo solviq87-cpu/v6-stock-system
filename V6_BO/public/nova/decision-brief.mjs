@@ -1,9 +1,11 @@
 import {h, icon, format, dateTime} from './ui.js';
+import {createDailyPickReview} from './daily-pick-review.mjs';
 import {latestSourcedNews} from './market-evidence.js';
 
 // Readouts consume the decision board and the same dated market, sector and
 // account projections already painted in their workspaces. Rendering never requests data.
 export function createDecisionBrief(ctx) {
+  const review=createDailyPickReview(ctx);
   const go = (view, sub) => {
     if (!ctx.signal?.aborted) ctx.navigate(view, sub);
   };
@@ -48,6 +50,7 @@ export function createDecisionBrief(ctx) {
   let session=null, pos=null, breadth=null, breadthBasis='', sectorLabel='', sectorNote='', sectorDay=null, board=null, failed='';
   let privateSummary=null, privateStatus='loading', inFlight=false, lastRead=-Infinity, marketParts=null;
   function refreshPrivate(){
+    if(typeof ctx.api!=='function'){privateStatus='failed';return;}
     if(ctx.role!=='edit'||ctx.signal?.aborted||inFlight||performance.now()-lastRead<60000)return;
     inFlight=true;lastRead=performance.now();
     ctx.api('/api/decision-center/account-summary',{signal:ctx.signal}).then(reply=>{
@@ -56,7 +59,7 @@ export function createDecisionBrief(ctx) {
       privateSummary=reply.summary;privateStatus='ready';
     }).catch(()=>{privateSummary=null;privateStatus='failed';}).finally(()=>{
       inFlight=false;
-      if(!ctx.signal?.aborted&&ctx.role==='edit')render();
+      if(!ctx.signal?.aborted&&ctx.role==='edit'){render();void review.refresh();}
     });
   }
   function paintAccounts(editor){
@@ -127,7 +130,7 @@ export function createDecisionBrief(ctx) {
       quote.originalAt?dateTime(quote.originalAt)+' · '+(age>=0&&age<=15000?'15 秒内观测':'历史报价'):quote.kind+' · '+quote.day+' · 原始报价时点未知':'缺少带来源和日期的指数观测');
 
   }
-  return {hero,overview,account,
+  return {hero,overview,account,review:review.node,
     decisions(next,error='') {board=next;failed=error;render();},
     facts(next,holding,parts) {session=next;pos=holding;marketParts=parts;breadth=parts.breadth;breadthBasis=parts.breadthLabel;render();refreshPrivate();},
     sectors(day,rows) {

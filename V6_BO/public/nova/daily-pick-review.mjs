@@ -1,0 +1,57 @@
+import {h,dateTime,format} from './ui.js';
+
+const labels={'calendar-unknown':'日历缺失','pending-close':'待收盘','missing-bar':'缺少同口径收盘档案',
+ 'invalid-bar':'原始日线证据无效',conflict:'多个原始版本冲突','suspended-or-no-volume':'停牌或无成交',
+ 'basis-unknown':'参考价口径未知','volume-unknown':'成交量未知','corporate-action-unknown':'公司行为待核验',observed:'已回验'};
+export function createDailyPickReview(ctx){
+ const title=h('h2',{},'上一交易日选股复盘'),summary=h('p',{'aria-live':'polite'},ctx.role==='edit'?'正在读取冻结名单':'仅编辑可见');
+ const body=h('div'),day=h('input',{type:'date','aria-label':'冻结名单日期'}),filter=h('input',{type:'search','aria-label':'按股票或策略筛选',placeholder:'股票代码或策略'});
+ const detail=h('details',{class:'fy-details'},h('summary',{},'逐股依据和后续走势'),day,filter,body);
+ const node=h('section',{class:'fy-section fy-panel fy-pick-review','aria-label':'冻结名单与回验'},title,summary,detail);
+ let data=null,sequence=0,limit=15,requested='';
+ const redraw=()=>{
+  body.replaceChildren();
+  if(!data?.counts)return;
+  const term=filter.value.trim().toLowerCase();
+  const rows=data.rows.filter(r=>[r.code,r.name,...(r.strategies||[]).flatMap(s=>[s.id,s.label])].some(v=>String(v??'').toLowerCase().includes(term)));
+  for(const row of rows.slice(0,limit)){
+   const plan=row.plan,strategies=(row.strategies||[]).map(s=>s.label).join('、');
+   const section=h('article',{},h('h3',{},row.code+' '+(row.name||'')+' · '+({selected:'首次入选',blocked:'风控对照',near:'接近门槛'}[row.role]||'研究')),
+    h('p',{},dateTime(row.at)+' · '+(row.reason||'原因未知')+(strategies?' · '+strategies:'')),
+    h('p',{},'原参考价 '+format(row.price,2)+' · '+(row.source||'来源未知')+' · 报价 '+dateTime(row.quoteAt)),
+    plan?h('p',{},'确认区间 '+format(plan.buyLow,2)+'–'+format(plan.buyHigh,2)+' · 止损 '+format(plan.stop,2)+' · 目标 '+format(plan.target,2)):null);
+   for(const w of row.windows){
+    const o=w.ohlc;
+    section.append(h('p',{},'T+'+w.days+' '+(w.target||'日期未知')+' · '+(labels[w.status]||'待核验')+
+     (o?' · 开 '+format(o.open,2)+' 高 '+format(o.high,2)+' 低 '+format(o.low,2)+' 收 '+format(o.close,2):'')+
+     (Number.isFinite(w.rawChangePct)?' · 原价变动 '+format(w.rawChangePct,2)+'%':'')+(w.order?' · 同日触及目标与止损，先后未知':'')));
+   }
+   section.append(h('small',{},'成交、费用及同起点基准待核对 · 冻结记录 '+row.freezeHash.slice(0,12)));
+   body.append(section);
+  }
+  if(!rows.length)body.append(h('p',{},'当前筛选没有匹配记录'));
+  if(rows.length>limit)body.append(h('button',{type:'button',onClick:()=>{limit+=15;redraw();}},'显示更多记录'));
+ };
+ async function refresh(){
+  const id=++sequence;
+  if(ctx.role!=='edit'||ctx.signal?.aborted||typeof ctx.api!=='function'){data=null;detail.hidden=true;summary.textContent=ctx.role!=='edit'?'仅编辑可见':'复盘读取通道不可用';redraw();return;}
+  detail.hidden=false;
+  try{
+   const response=await ctx.api('/api/decision-center/pick-review'+(requested?'?day='+encodeURIComponent(requested):''),{signal:ctx.signal});
+   if(id!==sequence||ctx.signal?.aborted||ctx.role!=='edit')return;
+   if(response?.ok!==true||!response.result)throw Error();
+   data=response.result;
+   if(data.day)day.value=data.day;
+   title.textContent=(requested?'所选日期':'上一交易日')+'选股复盘'+(data.day?' · '+data.day:'');
+   const c=data.counts;
+   summary.textContent=c?'已冻结入选 '+c.selected+' · T+1 已回验 '+c.observed+' · 上涨 '+c.up+' · 下跌 '+c.down+' · 持平 '+c.flat+' · 未知 '+c.unknown+' · 待收盘 '+c.pending+
+     (data.status==='coverage-incomplete'?' · 部分扫描缺少可用数据':'')+' · 统计限于留存时段':
+     data.status==='calendar-unknown'?'所属交易日历缺失':'当日没有冻结名单，入选数未知';
+   redraw();
+  }catch{if(id===sequence&&!ctx.signal?.aborted){data=null;summary.textContent='冻结名单读取失败';redraw();}}
+ }
+ day.addEventListener('change',()=>{requested=day.value;data=null;limit=15;summary.textContent='正在读取所选日期';redraw();void refresh();});
+ filter.addEventListener('input',()=>{limit=15;redraw();});
+ detail.hidden=ctx.role!=='edit';
+ return {node,refresh};
+}

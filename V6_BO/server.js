@@ -15727,6 +15727,7 @@ async function decisionCenterFor(includePrivate=false) {
   const input=decisionCenterInput(includePrivate);
   const result=await require('./src/core/decision-center').buildDecisionCenter(input,{now:Date.now()});
   // The first screen only reads an in-memory projection, never a private journal replay.
+  if(!includePrivate)delete result.reviewControls;
   if(includePrivate&&result.day)result.executionChecklist=executionChecklistCache().read({day:result.day,candidates:result.cards});
   return result;
 }
@@ -15740,6 +15741,19 @@ let _decisionFinancialReader=null,_decisionBackground=null;
 function decisionFinancialReader(){
   return _decisionFinancialReader||(_decisionFinancialReader=require('./src/server/decision-financial-cache').createDecisionFinancialCache({
     evidenceRoot:stockObservationOptions().evidenceRoot,observationRoot:stockObservationOptions().observationRoot,ttlMs:30000}));
+}
+function dailyPickOptions(){
+  const options=stockObservationOptions();
+  return {root:process.env.V6_DAILY_PICK_DIR||path.join(__dirname,'data','daily-pick-research'),
+    workspaceRoot:options.workspaceRoot,calendarFile:options.calendarFile};
+}
+let _dailyPickRuntime=null;
+function dailyPickRuntime(){
+  return _dailyPickRuntime??=require('./src/server/daily-pick-runtime').createDailyPickRuntime({
+    options:dailyPickOptions,enabled:()=>!isReplica()&&researchPrimary()&&decisionCenterEnabled(),
+    session:marketDisplaySession,decision:()=>decisionCenterFor(true),
+    job:require('./src/server/research-workspace-job').runWorkspaceJob
+  });
 }
 function decisionBackground(){
   return _decisionBackground||(_decisionBackground=require('./src/server/decision-center-background').createDecisionCenterBackground({
@@ -16581,7 +16595,7 @@ function ingestPx(rows) {
     if (previous && Number.isSafeInteger(previous.quoteAt) && previous.quoteAt > s.quoteAt) continue;
     // Retain only bounded scalar inputs; never hold a mutable provider object or whole payload.
     const wireQuote={};let bounded=true;
-    for(const key of ['code','name','price','volume','preClose','quoteAt','receivedAt','quoteSource','quoteMode','mode','canTrade','canNotify','simulated','readOnlyBackup','imported','fixture','mock','synthetic','tradable','suspended']){
+    for(const key of ['code','name','price','priceBasis','volume','preClose','quoteAt','receivedAt','quoteSource','quoteMode','mode','canTrade','canNotify','simulated','readOnlyBackup','imported','fixture','mock','synthetic','tradable','suspended']){
       const value=s[key];if(value===undefined)continue;
       if(value===null||typeof value==='boolean'||typeof value==='number'&&Number.isFinite(value)||typeof value==='string'&&value.length<=240)wireQuote[key]=value;
       else {bounded=false;break;}
@@ -21600,7 +21614,7 @@ const _httpBootstrap = createDashboardServer({
         ['holdings',HOLD_WATCH_MS],['pool',POOL_REBUILD_MS],['myrules',MYRULES_SCAN_MS],
         ['global',60000],['breadth',300000],['news',120000],['session-index',5000],
         ['decision-cross-check',30000],['paper-conditions',5000],['decision-background',60000],
-        ['center-evidence',5000],['risk-participation',5000],['execution-evidence',5000],
+        ['daily-pick-review',15000],['center-evidence',5000],['risk-participation',5000],['execution-evidence',5000],
         ['model-feedback',5000],['runtime-acceptance',60000]
       ].map(([id,intervalMs])=>({id,intervalMs,maxRunMs:900000})));
       const readSessionIndices=()=>{
@@ -21612,6 +21626,7 @@ const _httpBootstrap = createDashboardServer({
       tracedInterval('session-index',readSessionIndices,5000).unref();
       tracedInterval('decision-cross-check',()=>sampleDecisionCrossChecks().catch(()=>{}),30000).unref();
       tracedInterval('paper-conditions',()=>runPaperConditionalOrders().catch(()=>console.error('[paper-conditions] 原条件意图未完成校验，保留原账户并等待下轮')),5000).unref();
+      tracedInterval('daily-pick-review',()=>dailyPickRuntime().tick().catch(()=>console.error('[daily-pick] 冻结或回验未完成，保留原档案')),15000).unref();
       tracedInterval('decision-background',()=>decisionBackground().tick().catch(()=>console.error('[decision-research] 采集未完成，原证据保留')),60000).unref();
       tracedInterval('center-evidence',()=>centerEvidenceRuntime().tick().catch(()=>{}),5000).unref();
       tracedInterval('risk-participation',()=>Promise.all([riskWorkbenchRuntime().tick().catch(()=>{}),participationLifecycleRuntime().tick().catch(()=>{})]),5000).unref();
@@ -26001,6 +26016,15 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   }
   if (p === '/api/state') {
     return json(res, sharedMarketRead('state',isEditorReq(req,'')));
+  }
+  if (p === '/api/decision-center/pick-review' && req.method==='GET'){
+    res.setHeader('Cache-Control','private, no-store');
+    if(!requireEditor(res,req.__tok,req))return;
+    const day=u.searchParams.get('day');
+    if(day&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>aShareCalendarDate()))return json(res,{ok:false,error:'复盘日期无效'},req);
+    return require('./src/server/research-workspace-job').runWorkspaceJob({...dailyPickOptions(),action:'daily-pick-read',day}).then(reply=>{
+      if(requireEditor(res,req.__tok,req))return json(res,reply,req);
+    });
   }
   if (p === '/api/decision-center/account-summary' && req.method === 'GET') {
     res.setHeader('Cache-Control','private, no-store');

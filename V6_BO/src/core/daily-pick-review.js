@@ -1,0 +1,139 @@
+'use strict';
+const path=require('node:path');
+const fs=require('node:fs');
+const store=require('./research-workspace-store');
+const {isAShareCalendarDate:validDay,aShareCalendarDate}=require('./a-share-calendar');
+const {readResearchCalendar,symbolExchange}=require('./research-calendar-source');
+const {declaredObservationProblem}=require('./research-workspace-decision');
+const horizons=[1,3,5];
+const close=day=>Date.parse(day+'T15:10:00+08:00');
+const positive=x=>typeof x==='number'&&Number.isFinite(x)&&x>0;
+const clock=x=>Number.isSafeInteger(x)&&x>0;
+const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const dayDir=(root,day)=>{
+ if(!validDay(day))throw Error('名单日期无效');
+ return path.join(store.privateRoot(root),day);
+};
+function appendChanged(root,day,type,key,value,authorize,now){
+ const dir=dayDir(root,day),events=store.readEvents(dir),last=events.filter(e=>e.data.type===type).at(-1);
+ if(last?.data.key===key)return last;
+ return store.appendEvent(dir,'diagnostic',{type,day,key,...value},{
+  requestId:store.digest([day,type,last?.hash||null,key]),now,beforeCommit:authorize,
+  beforeCommitLocked:({events:locked})=>locked.filter(e=>e.data.type===type).at(-1)?.hash===last?.hash
+ });
+}
+function freezeBoard(root,board,{now=Date.now(),authorize}={}){
+ if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
+ const at=board?.calculatedAt,day=board?.day;
+ if(board?.authority!=='fayo-decision-center'||board.schemaVersion!==1||!clock(at)||at>now||now-at>15000||
+    day!==aShareCalendarDate(now)||!validDay(day)||board.sessionOpen!==true||!board.scan||!Array.isArray(board.cards))throw Error('只接受当次交易时段决策');
+ const selected=board.cards.map(card=>{
+  const q=card.quoteBasis,plan=card.plan;
+  if(card.authority!==board.authority||card.day!==day||!hash(card.decisionId)||plan?.decisionId!==card.decisionId||
+     q?.code!==card.code||q.price!==plan.buyHigh||!positive(q.price)||!q.source||!clock(q.quoteAt)||
+     at-q.quoteAt>15000||q.receivedAt<q.quoteAt||!clock(q.receivedAt)||q.receivedAt>at)throw Error('原始入选依据不完整');
+  return {code:card.code,name:card.name,role:'selected',decisionId:card.decisionId,reason:card.reason,
+   price:q.price,source:q.source,quoteAt:q.quoteAt,receivedAt:q.receivedAt,priceBasis:card.priceBasis||null,
+   strategyAt:card.strategyAt,strategies:(card.resonanceStrategies||[]).map(s=>({id:s.id,label:s.label})),
+   opposition:(card.council?.views||[]).filter(v=>v.vote!=='支持').map(v=>({label:v.label,vote:v.vote,missing:v.missing})),
+   plan:{buyLow:plan.buyLow,buyHigh:plan.buyHigh,target:plan.target,stop:plan.stop,validThrough:Math.min(at,q.quoteAt)+15000},
+   evidence:card.conclusion?.evidence||[],lineage:card.lineage||null};
+ });
+ const controls=(board.reviewControls||[]).filter(row=>!selected.some(card=>card.code===row.code));
+ const complete=board.scan.status==='finished'&&board.scan.validQuotes===board.scan.examined&&board.weather.canConsider===true;
+ const status=selected.length?'selected':complete?'screened-empty':'unavailable';
+ const value={at,status,rule:board.ruleVersion,scan:board.scan,reasons:board.reasons,weather:board.weather.status,selected,controls};
+ // Preserve the first quote and append changed plans, membership, evidence or controls. Read time alone cannot create a revision.
+ const key=store.digest({status,rule:value.rule,weather:value.weather,scanStatus:board.scan.status,
+  selected:selected.map(s=>[s.decisionId,s.reason,s.strategies,s.opposition,s.evidence]),controls:controls.map(r=>[r.code,r.role,r.reason])});
+ return appendChanged(root,day,'daily-pick-freeze',key,value,authorize,now);
+}
+function stockWindow(pick,sessions,days,events,now){
+ const target=sessions[days-1],base={days,target:target||null,status:'calendar-unknown',ohlc:null,changePct:null,
+  execution:'unknown',benchmark:null,netReturn:null,source:null,receivedAt:null};
+ if(!target)return base;
+ if(now<close(target))return {...base,status:'pending-close'};
+ const dated=events.filter(e=>e.kind==='analysis'&&e.data.symbol===pick.code&&e.data.priceBasis==='unadjusted'&&
+  e.data.provider===pick.source&&hash(e.data.observationHash)&&e.recordedAt<=now&&e.data.asOf<=e.recordedAt&&e.data.asOf>=close(target));
+ const matches=[];
+ for(const e of dated){
+  const b=e.data.bars.find(b=>b.date===target);if(!b)continue;
+  const identity={symbol:pick.code,provider:pick.source,source:pick.source,priceBasis:'unadjusted',currency:'CNY'};
+  if(declaredObservationProblem(b,identity,e.data.asOf)||!clock(b.knownAt)||b.knownAt<close(target)||
+     !['open','high','low','close'].every(k=>positive(b[k]))||b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close))return {...base,status:'invalid-bar'};
+  matches.push({e,b});
+ }
+ if(!matches.length)return {...base,status:'missing-bar'};
+ const {e,b}=matches.at(-1);
+ if(matches.some(m=>['open','high','low','close','suspended','volume'].some(k=>m.b[k]!==b[k])))return {...base,status:'conflict'};
+ const meta={...base,source:e.data.provider,receivedAt:e.recordedAt,archiveHash:e.hash,observationHash:e.data.observationHash};
+ if(b.suspended===true||b.volume===0)return {...meta,status:'suspended-or-no-volume'};
+ const ohlc={open:b.open,high:b.high,low:b.low,close:b.close};
+ if(pick.priceBasis!=='unadjusted')return {...meta,ohlc,status:'basis-unknown'};
+ if(!positive(b.volume))return {...meta,ohlc,status:'volume-unknown'};
+ const windowDates=sessions.slice(0,days);
+ const actionUnresolved=windowDates.some(date=>{
+  const bar=e.data.bars.find(row=>row.date===date);
+  return !bar||bar.corporateAction!==false||!clock(bar.corporateActionKnownAt)||bar.corporateActionKnownAt>e.data.asOf;
+ });
+ // Raw OHLC is visible even when an intervening company action makes performance attribution unsafe.
+ const changePct=(b.close/pick.price-1)*100;
+ const levels=pick.plan;
+ const touches=levels?{target:b.high>=levels.target,stop:b.low<=levels.stop}:null;
+ return {...meta,ohlc,rawChangePct:Number.isFinite(changePct)?changePct:null,touches,order:touches?.target&&touches?.stop?'unknown-intraday-order':null,
+  status:actionUnresolved?'corporate-action-unknown':!Number.isFinite(changePct)?'invalid-return':'observed',
+  changePct:!actionUnresolved&&Number.isFinite(changePct)?changePct:null};
+}
+function dateList(root){
+ const dir=store.privateRoot(root);
+ if(!fs.existsSync(dir))return [];
+ return fs.readdirSync(dir,{withFileTypes:true}).filter(f=>f.isDirectory()&&validDay(f.name)).map(f=>f.name).sort();
+}
+function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,save=false,authorize}){
+ const calendar=readResearchCalendar({asOf:now,calendarFile});
+ const previous=calendar.tradeDates.filter(d=>d<aShareCalendarDate(now)).at(-1);
+ day=day||previous;
+ if(!day)return {status:'calendar-unknown',day:null,rows:[],counts:null};
+ const events=store.readEvents(dayDir(root,day),{asOf:now}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze');
+ if(!frozen.length)return {status:'no-freeze',day,rows:[],counts:null};
+ const first=new Map();
+ for(const event of frozen){
+  for(const row of [...event.data.selected,...event.data.controls]){
+   const id=row.role+'/'+row.code,prior=first.get(id);
+   if(prior){if(prior.versions.at(-1)!==event.hash)prior.versions.push(event.hash);continue;}
+   first.set(id,{...row,at:event.data.at,freezeHash:event.hash,rule:event.data.rule,versions:[event.hash]});
+  }
+ }
+ const latest=events.filter(e=>e.data.type==='daily-pick-outcomes').at(-1);
+ const history=save&&first.size?store.readEvents(workspaceRoot,{asOf:now}):[];
+ const receipts=new Map((latest?.data.facts||[]).map(([freeze,code,role,windows])=>[[freeze,code,role].join('/'),windows]));
+ const calendars=new Map();
+ const rows=[...first.values()].map(row=>{
+  const exchange=symbolExchange(row.code);
+  if(!calendars.has(exchange))calendars.set(exchange,readResearchCalendar({asOf:now,symbol:row.code,calendarFile}));
+  const c=calendars.get(exchange),i=c.tradeDates.indexOf(day),sessions=i>=0?c.tradeDates.slice(i+1):[];
+  const old=receipts.get([row.freezeHash,row.code,row.role].join('/'));
+  const windows=horizons.map((h,i)=>{
+   if(!save&&old&&old[i].target===sessions[h-1]&&old[i].status!=='pending-close')return old[i];
+   return stockWindow(row,sessions,h,history,now);
+  });
+  return {...row,calendarHash:c.metadata?.sha256||null,windows};
+ });
+ const picked=rows.filter(r=>r.role==='selected'),last=frozen.at(-1);
+ const counts={selected:picked.length,observed:0,up:0,down:0,flat:0,unknown:0,pending:0};
+ for(const row of picked){
+  const w=row.windows[0];
+  if(w.status==='pending-close')counts.pending++;
+  else if(w.status!=='observed')counts.unknown++;
+  else {counts.observed++;counts[w.changePct>0?'up':w.changePct<0?'down':'flat']++;}
+ }
+ const status=picked.length?'selected':frozen.some(e=>e.data.status==='unavailable')?'coverage-incomplete':'screened-empty';
+ const result={day,status,counts,rows,freezeCount:frozen.length,lastFreezeHash:last.hash,fullSessionCertified:false};
+ if(save){
+  const facts=rows.map(r=>[r.freezeHash,r.code,r.role,r.windows]);
+  const key=store.digest([last.hash,facts]);
+  result.reviewHash=appendChanged(root,day,'daily-pick-outcomes',key,{at:now,lastFreezeHash:last.hash,counts,facts},authorize,now).hash;
+ }else result.reviewHash=latest?.data.lastFreezeHash===last.hash?latest.hash:null;
+ return result;
+}
+module.exports={freezeBoard,dailyReview,dateList};

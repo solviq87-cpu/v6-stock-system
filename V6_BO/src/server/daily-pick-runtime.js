@@ -1,0 +1,28 @@
+'use strict';
+const {aShareCalendarDate}=require('../core/a-share-calendar');
+const {digest}=require('../core/research-workspace-store');
+function createDailyPickRuntime({enabled,session,decision,job,options,now=Date.now}){
+ let busy=false,lastKey=null,cursor='',lastSweep=0;
+ async function tick(){
+  if(busy||!enabled())return;
+  busy=true;
+  try{
+   const at=now(),s=session(at),active=s.openDay&&(s.minute>=570&&s.minute<690||s.minute>=780&&s.minute<897);
+   if(active){
+    const board=await decision();
+    if(!enabled()||!board.sessionOpen)return;
+    const key=digest([board.day,board.weather.status,board.ruleVersion,board.scan,board.cards.map(c=>[c.decisionId,c.reason,c.council?.views.map(v=>[v.vote,v.missing])]),board.reviewControls]);
+    if(key===lastKey)return;
+    const result=await job({...options(),action:'daily-pick-freeze',board,guardWorkspaceWrite:true},{authorize:enabled});
+    if(!result.ok)throw Error('当次选股尚未冻结');
+    lastKey=key;
+   }else if(at-lastSweep>=60000){
+    const result=await job({...options(),action:'daily-pick-update',after:cursor,through:aShareCalendarDate(at),guardWorkspaceWrite:true},{authorize:enabled});
+    if(!result.ok)throw Error('到期观察尚未补齐');
+    cursor=result.result.day||'';lastSweep=at;
+   }
+  }finally{busy=false;}
+ }
+ return {tick};
+}
+module.exports={createDailyPickRuntime};

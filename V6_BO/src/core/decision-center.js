@@ -8,7 +8,7 @@ const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const validTime=value=>Number.isSafeInteger(value)&&value>0&&value<8e15;
 const list=value=>Array.isArray(value)?value:[];
 const chinaDay=at=>new Date(at+28800000).toISOString().slice(0,10);
-const quoteKeys=['price','pct','volume','amount','amountUnit','quoteUnits','turnover','mktcap','floatCap','high','low','open','preClose','quoteAt','vendorQuoteAt','quoteTimestamp','receivedAt','quoteSource','quoteMode','mode','canTrade','canNotify','quoteFreshness','quoteStatus','tradeDate','sourceTradeDate'];
+const quoteKeys=['price','priceBasis','pct','volume','amount','amountUnit','quoteUnits','turnover','mktcap','floatCap','high','low','open','preClose','quoteAt','vendorQuoteAt','quoteTimestamp','receivedAt','quoteSource','quoteMode','mode','canTrade','canNotify','quoteFreshness','quoteStatus','tradeDate','sourceTradeDate'];
 const model=()=>import('./decision-model.mjs');
 
 function centerConfig(given){
