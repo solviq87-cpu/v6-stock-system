@@ -274,3 +274,9 @@
 }
 .fayo-app.fy-product-shell .fy-main .fy-sector-compact-row b{grid-column:1/-1}
 .fayo-app.fy-product-shell .fy-main .fy-sector-compact-row small{grid-column:1/-1;color:var(--product-muted);line-height:1.45}
+
+/* Technical continuity: readable legacy content on the existing light shell. */
+.fayo-app.fy-product-shell .fy-main :is(.fy-panel,.fy-card,.fy-operations,.fy-form) p.fy-status[role="status"]{color:var(--product-muted);white-space:normal;overflow-wrap:anywhere;min-width:0}
+.fayo-app.fy-product-shell .fy-main :is(input,textarea)::placeholder{color:var(--product-muted);opacity:1}
+.fayo-app.fy-product-shell .fy-main .fy-table td>small{color:var(--product-muted);overflow-wrap:anywhere}
+@media(max-width:820px),(max-width:1024px) and (pointer:coarse){.fy-stock-drawer{padding-inline:var(--fy-safe-left) var(--fy-safe-right)}}

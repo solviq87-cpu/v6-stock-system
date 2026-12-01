@@ -159,7 +159,7 @@ export function createTradingHome(ctx,accountPanel,brief){
    accountReady=accountMode;
   }
   lastSession=session;lastRole=ctx.role;lastLists=opportunityLists(state,picks,session,lastRole==='edit');
-  rankedScope=!!session.day&&picks?.day===session.day&&Array.isArray(picks.items)&&picks.items.length===lastLists.ranked.length;
+  rankedScope=!!session.day&&picks?.day===session.day&&picks?.label==='策略精选'&&Array.isArray(picks.items)&&picks.items.length===lastLists.ranked.length;
   expiry.watch(Object.values(lastLists).flat().map(item=>item.readout?.quoteAt).filter(Number.isSafeInteger).map(at=>at+15001));
   const selected=lastLists.ranked.filter(item=>item.row.pickSource==='V6 策略命中');
   updateReadout(featured,h('h3',{},rankedScope?'系统精选 · '+selected.length+' 只 ':'系统精选 · 待核验 ',
