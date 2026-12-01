@@ -16,7 +16,9 @@ Object.assign(label,{'requires-revalidation':'需要重新核验','research-vali
 const sections={workflow:'交易日研究流程',market:'市场、财务与信号',lifecycle:'候选与反向证据',research:'检验、竞争与融合',trades:'成交深度复盘',ai:'AI 质量与安全'};
 const columns={code:'代码',name:'名称',status:'状态',relativeStrength:'相对强度',risk:'风险原因',score:'原评分',date:'观察日期',strategy:'策略',source:'来源',knownAt:'取得时间'};
 const priorityNames={risk:'风险与失效条件',workflow:'当前研究阶段',candidates:'候选跟踪',market:'市场相对强度',research:'验证进度',trades:'成交复盘'};
-const text=x=>x==null||x===''?'待证据':typeof x==='boolean'?(x?'是':'否'):label[x]||String(x);
+const text=x=>x==null||x===''?'待证据':typeof x==='boolean'?(x?'是':'否'):Object.hasOwn(label,x)?label[x]:String(x);
+const countText=x=>Number.isSafeInteger(x)&&x>=0?String(x):'未知';
+const rowCountText=x=>Array.isArray(x)?String(x.length):'未知';
 const defaults=()=>({groups:[],templates:[],columns:['code','name','status','relativeStrength','risk'],search:'',status:'all',activeGroup:'all',selectedCode:'',sectionOrder:Object.keys(sections),homepagePriority:['risk','workflow','candidates'],expanded:[],scrollTop:0,density:'comfortable'});
 const select=(entries,value)=>h('select',{value},entries.map(([id,name])=>h('option',{value:id,selected:id===value},name)));
 const facts=items=>h('dl',{class:'fy-facts'},items.map(([key,value])=>[h('dt',{},key),h('dd',{},text(value))]));
@@ -46,7 +48,7 @@ function riskSummary(r){
 }
 function priorityCard(id,r){
  const w=r.workflow||{},s=r.statistics||{};
- const messages={risk:riskSummary(r),workflow:arr(w.workflow?.stages).find(x=>x.status==='current')?.label||text(w.workflow?.calendarStatus),candidates:'已记录 '+(w.lifecycle?.total||0)+' 次变化 · 当前 '+arr(w.lifecycle?.current).length+' 只',market:reportSummary(r.market?.relativeStrength),research:reportSummary(s.competition),trades:'可核对结算 '+arr(w.trades?.rows).length+' 笔 · 未核验 '+arr(w.trades?.unverified).length+' 笔'};
+ const messages={risk:riskSummary(r),workflow:arr(w.workflow?.stages).find(x=>x.status==='current')?.label||text(w.workflow?.calendarStatus),candidates:'已记录 '+countText(w.lifecycle?.total)+' 次变化 · 当前 '+rowCountText(w.lifecycle?.current)+' 只',market:reportSummary(r.market?.relativeStrength),research:reportSummary(s.competition),trades:'可核对结算 '+rowCountText(w.trades?.rows)+' 笔 · 未核验 '+rowCountText(w.trades?.unverified)+' 笔'};
  return h('article',{class:'fy-metric','data-priority':id},h('small',{},priorityNames[id]),h('p',{},messages[id]||'待证据'));
 }
 
@@ -163,7 +165,7 @@ export function renderEvolution(ctx){
   const stages=arr(w.workflow?.stages);
   const workflow=panel('workflow',text(w.workflow?.calendarStatus)+' · '+text(w.workflow?.day),
    h('div',{class:'fy-evolution-stages'},stages.map(row=>h('article',{class:'fy-evolution-stage '+(row.status==='current'?'is-current':'')},
-    h('h3',{},row.label||row.name||row.id),h('p',{},text(row.status)+' · '+(row.evidenceCount||0)+' 条来源引用'),h('p',{class:'fy-muted'},row.reason),
+    h('h3',{},row.label||row.name||row.id),h('p',{},text(row.status)+' · '+countText(row.evidenceCount)+' 条来源引用'),h('p',{class:'fy-muted'},row.reason),
     details('阶段证据与待办',h('p',{},'阶段截止：'+dateTime(row.evaluatedThrough)),
      ...arr(row.sections).map(part=>details(part.title+' · '+text(part.status)+' ('+part.count+')',part.note?h('p',{},part.note):null,
       arr(part.missing).length?list(part.missing):null,evidence(part.rows))),
@@ -174,7 +176,7 @@ export function renderEvolution(ctx){
   const market=panel('market',text(rs.status)+' · '+text(valid.status),
    section('相对强弱',reportSummary(rs),rowTable([['基准',x=>x.label+' '+x.id],['窗口',x=>x.window+' 日'],['个股',x=>pct(x.stockReturnPct)],['基准收益',x=>pct(x.benchmarkReturnPct)],['超额百分点',x=>finite(x.excessPct)?format(x.excessPct):'待证据'],['识别 / 缺失',x=>arr(x.tags).join('、')||arr(x.missing).join('；')||text(x.status)]],rs.comparisons),details('因子与独立增量验证',evidence(rs.independentGain))),
    section('多周期确认与冲突',reportSummary(mt),rowTable([['周期',x=>text(x.period)],['状态',x=>text(x.status)],['方向',x=>text(x.direction)],['变化',x=>pct(x.returnPct)],['最后闭合',x=>x.latest?.cycleEnd||'待证据'],['未闭合 / 缺失',x=>arr(x.incompleteCycles).join('、')||'—']],mt.frames),list(mt.conflicts),details('多周期独立增量验证',evidence(mt.independentGain))),
-   section('财务健康',`${fin.coverage?.observed||0} / ${fin.coverage?.total||0} 项有原始证据`,rowTable([['指标',x=>x.label],['数值',x=>finite(x.value)?format(x.value)+' '+(x.unit||''):'未知'],['风险',x=>text(x.risk)],['报告 / 可得时间',x=>x.evidence?x.evidence.reportDate+' · '+dateTime(x.evidence.availableAt):'缺少原始回执']],fin.metrics),details('财报修订及原有九轴证据',evidence(fin))),
+   section('财务健康',`${countText(fin.coverage?.observed)} / ${countText(fin.coverage?.total)} 项有原始证据`,rowTable([['指标',x=>x.label],['数值',x=>finite(x.value)?format(x.value)+' '+(x.unit||''):'未知'],['风险',x=>text(x.risk)],['报告 / 可得时间',x=>x.evidence?x.evidence.reportDate+' · '+dateTime(x.evidence.availableAt):'缺少原始回执']],fin.metrics),details('财报修订及原有九轴证据',evidence(fin))),
    section('财务披露与风险','审计、股权变化、减值和重大风险分别核验；公告标题保留为线索。',
     rowTable([['类别',x=>x.label],['核验状态',x=>text(x.status)],['已核对内容',x=>arr(x.items).map(i=>i.auditLabel||i.description).join('；')||x.missingReason||'未知'],['线索',x=>arr(x.clues).map(i=>i.title).join('；')||'未取得'],['原始来源',x=>details('披露及修订回执',evidence(x))]],fin.disclosures?.categories)),
    section('估值与行业对照','仅比较同期、同口径并有归属版本的行业样本。',
@@ -185,16 +187,16 @@ export function renderEvolution(ctx){
   const lc=w.lifecycle||{},counter=w.counterEvidence||{},selectedGroup=draft.groups.find(g=>g.id===group.value),q=search.value.trim().toLowerCase();
   const candidates=arr(lc.current).filter(row=>(state.value==='all'||row.state===state.value)&&(!selectedGroup||selectedGroup.symbols.includes(row.code))&&(!q||[row.code,row.name,row.reason].join(' ').toLowerCase().includes(q)));
   const getters={code:x=>button(x.code,()=>{symbol.value=x.code;draft.selectedCode=x.code;changed();void load();},'quiet'),name:x=>x.name||'—',status:x=>text(x.state),relativeStrength:x=>x.code===data.code&&rs.comparisons?.find(x=>x.window===5)?.excessPct!=null?format(rs.comparisons.find(x=>x.window===5).excessPct)+' 点':'选择个股后核对',risk:x=>x.reason||'待证据',score:x=>x.score??'未知',date:x=>x.day||'未知',strategy:x=>x.version||'未知',source:x=>x.provenance||'未知',knownAt:x=>dateTime(x.recordedAt)};
-  const lifecycle=panel('lifecycle',lc.total+' 次变化 · '+candidates.length+' 只当前候选',
+  const lifecycle=panel('lifecycle',countText(lc.total)+' 次变化 · '+(Array.isArray(lc.current)?candidates.length:'未知')+' 只当前候选',
    h('div',{class:'fy-toolbar'},field('搜索',search),field('生命周期状态',state),field('自选分组',group)),rowTable(draft.columns.map(id=>[columns[id],getters[id]]),candidates),
    section('支持、反对与失效条件',riskSummary(data),h('div',{class:'fy-grid'},section('支持证据','',list(counter.support)),section('反对证据','',list(counter.opposition))),list(counter.invalidations),details('四策略分歧与缺失',evidence({disagreement:counter.disagreement,missing:counter.missing,maximumRisk:counter.maximumRisk}))),
    details('完整生命周期',rowTable([['代码',x=>x.code],['变化',x=>text(x.previousState)+' → '+text(x.state)],['依据',x=>x.reason],['原观察时间',x=>dateTime(x.at)],['版本',x=>x.version||'未知']],lc.rows)),details('入选与落选后续路径',evidence(lc.followup)));
   const research=panel('research',reportSummary(s.competition),
    section('历史相似案例','相似度用于检索；收益分布只来自已成熟且合格的标签。',facts([['可比样本',similar.coverage?.comparable],['相似样本',similar.coverage?.matched],['已成熟',similar.coverage?.mature],['尚未成熟 / 不合格',similar.coverage?.unavailable]]),rowTable([['代码 / 日期',x=>x.code+' · '+x.date],['相似度',x=>pct(x.similarity*100)],['五日收盘',x=>x.available?pct(x.outcome?.close):'尚不可结算'],['区间最高 / 最低',x=>x.available?pct(x.outcome?.high)+' / '+pct(x.outcome?.low):'待证据']],arr(similar.neighbours).slice(0,20)),details('分布、失败样本与维度',evidence({distributions:similar.distributions,failures:similar.failure,excursions:similar.excursions,missing:similar.missing,optionalMissing:similar.optionalMissing,dimensions:similar.dimensions}))),
-   ...[['competition','四策略竞争'],['benchmarks','同窗基准'],['robustness','稳健性与敏感性'],['overfitting','多重试验与过拟合'],['fusion','研究融合与消融'],['expectation','净交易期望']].map(([id,title])=>section(title,reportSummary(s[id]),evidence(s[id]))),
+   ...[['competition','四策略竞争'],['benchmarks','同窗基准'],['robustness','稳健性与敏感性'],['overfitting','多重试验与过拟合'],['fusion','研究融合与消融'],['expectation','净交易期望']].map(([id,title])=>section(title,reportSummary(s[id]),details('专业指标、原始样本与检验限制',evidence(s[id])))),
    section('未来泄漏审计与指标预热','使用原策略函数检查截断、未来扰动、增量更新及重启恢复。',diagnosticButton,evidence(diagnostics||s.diagnostics)));
   const tr=w.trades||{};
-  const trades=panel('trades',arr(tr.rows).length+' 笔可核对结算',
+  const trades=panel('trades',rowCountText(tr.rows)+' 笔可核对结算',
    h('p',{class:'fy-muted'},tr.note),rowTable([['成交',x=>x.code+' · '+x.id],['来源',x=>x.settlementSource],['净盈亏',x=>format(x.netPnl)],['费用',x=>format(x.fees)],['净回报',x=>pct(x.netReturnPct)],['持有小时',x=>format(x.holdingHours)],['证据',x=>details('成交路径与计划偏差',evidence(x))]],tr.rows),
    details('未核验成交',evidence(tr.unverified)),details('未执行原因',evidence(tr.notExecuted)),button('进入原人工执行记录',()=>ctx.navigate('assets','closure')));
   const ai=panel('ai',text(w.aiEvaluation?.status),h('p',{class:'fy-muted'},'检查现有规则回答的证据、时间、概率语言、拒答、提示注入和越权条件；模型调用状态单独披露。'),

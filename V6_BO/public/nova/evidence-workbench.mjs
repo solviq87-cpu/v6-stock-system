@@ -42,11 +42,15 @@ const eventValue=(key,value)=>key==='supportStatus'?(supportLabels[value]||'未�
  (/At$/.test(key)&&stamp(value))?dateTime(value):scalarDetails(value);
 function showEvent(m,selectedDay){const d=m.detail||{},url=safe(d.url);
  return h('article',{class:'fy-item'},h('strong',{},(kindLabels[m.kind]||m.kind)+' · '+(d.title||d.type||d.side||d.day||'')),
- facts([[d.timeBasis==='archive-receipt'?'归档定位时点（原发生时点未知）':'发生时点（北京时间）',dateTime(m.at)],['首次可知/归档时点',dateTime(m.knownAt)],['原始来源',m.source],['证据引用',m.ref],
-  ...(d.timeBasis?[['时点依据',d.timeBasis==='source-declared'?'来源声明原时点':'原发生时点未知，仅按归档定位']]:[]),
-  ...Object.entries(d).filter(([k])=>!['url','bodyExcerpt','title','timeBasis'].includes(k)).map(([k,v])=>[labels[k]||k,eventValue(k,v)])]),
+ h('p',{},'原始来源：'+(m.source||'未知')+' · '+dateTime(m.at)),
+ d.supportStatus!==undefined?h('p',{class:'fy-note'},'研究支持状态：'+eventValue('supportStatus',d.supportStatus)+'；归档不等于独立核验。'):null,
+ d.timeBasis==='archive-receipt'?note('原发生时点未知，仅按归档定位。'):null,
  selectedDay&&day(m.at)!==selectedDay?h('p',{class:'fy-muted'},'原发生日在可见回放窗口之外，本标记按归档日定位。'):null,
- d.bodyExcerpt?h('p',{},'原文节选：'+d.bodyExcerpt):null,url?h('a',{href:url,target:'_blank',rel:'noopener noreferrer'},'查看原始来源'):null);
+ d.bodyExcerpt?h('p',{},'原文节选：'+d.bodyExcerpt):null,
+ details('来源时间、核验字段与原证据引用',facts([[d.timeBasis==='archive-receipt'?'归档定位时点（原发生时点未知）':'发生时点（北京时间）',dateTime(m.at)],['首次可知/归档时点',dateTime(m.knownAt)],['原始来源',m.source],['证据引用',m.ref],
+  ...(d.timeBasis?[['时点依据',d.timeBasis==='source-declared'?'来源声明原时点':'原发生时点未知，仅按归档定位']]:[]),
+  ...Object.entries(d).filter(([k])=>!['url','bodyExcerpt','title','timeBasis'].includes(k)).map(([k,v])=>[labels[k]||k,eventValue(k,v)])])),
+ url?h('a',{href:url,target:'_blank',rel:'noopener noreferrer'},'查看原始来源'):null);
 }
 const markerDay=(m,dates)=>dates.has(day(m.at))?day(m.at):day(m.knownAt);
 function svgEl(name,attrs={},label){const n=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,String(v));if(label!==undefined)n.textContent=label;return n;}
@@ -124,7 +128,17 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
  }
  function paintEvents(date){
   selectedDay=date;const dates=new Set(visibleRows().map(r=>r.date)),found=arr(data?.markers).filter(m=>markerDay(m,dates)===date);
-  selected.replaceChildren(h('h3',{},date+' · '+found.length+' 条原档案标记'),...found.slice(0,100).map(m=>showEvent(m,date)));
+  const pages=Math.max(1,Math.ceil(found.length/100));
+  let page=0;
+  function renderPage(){
+   selected.replaceChildren(h('h3',{},date+' · '+found.length+' 条原档案标记'),
+    h('p',{class:'fy-muted'},found.length?'显示第 '+(page*100+1)+'—'+Math.min(found.length,(page+1)*100)+' 条；全部为原档案标记。':'该日无原档案标记，不代表无风险。'),
+    ...found.slice(page*100,(page+1)*100).map(m=>showEvent(m,date)),
+    pages>1?h('div',{class:'fy-toolbar'},h('button',{type:'button',class:'fy-button quiet',disabled:page===0,onClick:()=>{if(page>0){page--;renderPage();}}},'上一页证据'),
+      h('span',{'aria-live':'polite'},(page+1)+' / '+pages),
+      h('button',{type:'button',class:'fy-button quiet',disabled:page===pages-1,onClick:()=>{if(page<pages-1){page++;renderPage();}}},'下一页证据')):null);
+  }
+  renderPage();
   remember();
  }
  function visibleRows(){return data.rows.slice(-Math.max(2,Math.min(data.rows.length,Number(zoom.value)||data.rows.length)));}
@@ -157,7 +171,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
   const requested=stock.value.trim(),cutoff=pinned??toTime(at.value),w=Number(window.value),id=++turn;
   const prior=memory?.replayContext;
   request?.abort();request=new AbortController();const controller=request;
-  if(invalidated()||!code(requested)||!stamp(cutoff)||cutoff>Date.now()){status.textContent='需要有效证券代码及不晚于现在的北京时间截点';return;}
+  if(invalidated()||!code(requested)||!stamp(cutoff)||cutoff>Date.now()){data=null;display.replaceChildren();selected.replaceChildren();selectedDay=null;loadButton.disabled=invalidated();status.textContent='需要有效证券代码及不晚于现在的北京时间截点';return;}
   if(signal?.aborted)return;
   const abort=()=>controller.abort();signal?.addEventListener('abort',abort,{once:true});
   loadButton.disabled=true;display.replaceChildren();selected.replaceChildren();data=null;status.textContent='核对既有封存行情与证据…';
