@@ -43,7 +43,11 @@ function buildAudit(report,{minimumObserved=30,minimumCoverage=.8}={},legacy=fal
     const n=w.observed.length,matured=n+w.missing+w.corporateAction;
     const coverage=matured?n/matured:null;
     const sorted=[...w.observed].sort((a,b)=>a-b);
-    const median=n?(sorted[Math.floor((n-1)/2)]+sorted[Math.floor(n/2)])/2:null;
+    const lo=sorted[Math.floor((n-1)/2)],hi=sorted[Math.floor(n/2)];
+    const median=n?(finite(lo+hi)?(lo+hi)/2:lo/2+hi/2):null;
+    const total=w.observed.reduce((x,y)=>x+y,0);
+    const mean=n?(finite(total)?total/n:w.observed.reduce((x,y)=>x+y/n,0)):null;
+    if(n&&(!finite(mean)||!finite(median)))throw Error('已观察收益汇总超出有限数值范围');
     // Only symbols with actual observations in this horizon supply breadth.
     // Legacy cohort-wide breadth exists solely to verify immutable v1 archives.
     const ready=n>=minimumObserved&&coverage>=minimumCoverage&&
@@ -53,7 +57,7 @@ function buildAudit(report,{minimumObserved=30,minimumCoverage=.8}={},legacy=fal
      missingOrSuspendedCount:w.missing,corporateActionUnresolvedCount:w.corporateAction,
      maturedCount:matured,observedCoveragePct:coverage===null?null:+(coverage*100).toFixed(2),
      positiveFractionPct:n?+(w.observed.filter(v=>v>0).length/n*100).toFixed(2):null,
-     averagePriceReturnPct:n?+(w.observed.reduce((a,b)=>a+b,0)/n).toFixed(4):null,
+     averagePriceReturnPct:n?+mean.toFixed(4):null,
      medianPriceReturnPct:median===null?null:+median.toFixed(4),
      status:ready?'descriptive-only':'insufficient-matured-sample',
      ruleEffectiveness:'not-proven'};
