@@ -20,3 +20,7 @@ test('multiple IDs for one PDF are not independent documents',()=>{const r=run([
 test('empty data is not proof of no announcements or risks',()=>{const r=run([]);assert.equal(r.coverage.absenceClaim,null);assert.equal(r.coverage.completeSourceCoverage,false);});
 test('invalid response and future receipt explicit failures',()=>{for(const p of [page([],{bytes:Buffer.from('not json')}),page([],{receivedAt:now+1}),page([],{bytes:Buffer.from([0xff])})])assert.equal(prepareCninfoEvidence([p],scope).failures.length,1);});
 test('bounds and duplicate page rejection',()=>{assert.throws(()=>prepareCninfoEvidence([page([]),page([])],scope));assert.throws(()=>prepareCninfoEvidence([page([])],{...scope,end:'2026-11-31'}));assert.equal(run(Array.from({length:101},()=>row())).failures.length,1);});
+test('observed CNINFO uppercase PDF path preserved, not rewritten',()=>{
+ const r=prepareCninfoEvidence([page([row({secCode:'003025',announcementId:'1225664838',adjunctUrl:'finalpage/2026-11-11/1225664838.PDF',announcementTime:null})])],{...scope,code:'003025'});
+ assert.equal(r.documents[0].url,'https://static.cninfo.com.cn/finalpage/2026-11-11/1225664838.PDF');assert.equal(r.documents[0].publishedAt,null);
+});
