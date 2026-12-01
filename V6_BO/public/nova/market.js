@@ -245,7 +245,9 @@ export function marketOverviewParts(state,{homeDay}={}){
   const intradayQuote=useQuote&&at<Date.parse(stamp+'T15:00:00+08:00');
   const quoteKind=useQuote&&(!target||intradayQuote)?(actual===today?'今日盘中':'历史盘中报价'):actual===today?'今日收盘':actual&&actual===lastSession?'上一交易日收盘':'最近有效收盘';
   const provider=useQuote?indexProvider(quoteSource(quote)):series?.source;
-  indexAvailability.push({name,ready:Number.isFinite(price)});
+  indexAvailability.push({name,ready:Number.isFinite(price),source:provider,day:actual,
+    originalAt:useQuote&&quote.vendorQuoteAt===at?at:null,kind:quoteKind,
+    conflict:!!(quote?.sourceConflict||quote?.quoteSourceConflict||quote?.conflict)});
   const compactTime=useQuote&&homeDay&&stamp===homeDay;
   const quoteTime=useQuote?dateTime(at):series?.day;
   return h('article',{class:'fy-overview-index '+direction(change),'data-index':code},h('h3',{},name),
@@ -296,7 +298,8 @@ export function marketOverviewParts(state,{homeDay}={}){
    closes.length>1?h('p',{title:shSeries.day+' · '+shSeries.source},'上证近 '+closes.length+' 日最大回撤 ',h('b',{},format(drawdown,1)+'%')):null,
    hasBreaks?h('p',{},'样本开板回封 ',h('b',{},summary.opened.length+' 只')):null,
    !hasRisk?h('small',{},'本期尚无可核实的市场风险记录。'):null);
- return {indices,indexAvailability,sentiment,environment,risk,breadth,breadthLabel,hasSentiment:breadth!==null||!!sealing||!!emotion,
+ return {indices,indexAvailability,sentiment,environment,risk,breadth,breadthLabel,
+  breadthCount:fromLive?native.scope.sample:wide?.observed,breadthTotal:fromLive?null:wide?.total,hasSentiment:breadth!==null||!!sealing||!!emotion,
   hasEnvironment:!!judgment,hasRisk};
 }
 export function marketOverviewCards(state){

@@ -147,7 +147,7 @@ export function createTradingHome(ctx,accountPanel,brief){
   // The account panel itself must not stay mounted in an unauthorized disclosure.
   const canReadAccount=ctx.role==='edit';
   if(!canReadAccount){hasAccount=false;positions=null;}
-  brief?.facts(session,positions,parts.breadth,parts.breadthLabel);
+  brief?.facts(session,positions,parts);
   positionCount.hidden=positions==null;
   positionCount.textContent=positions==null?'':'模拟持仓 '+positions+' 只';
   updateReadout(climate,parts.hasSentiment?parts.sentiment:homeEmpty('市场情绪','数据不足，暂不判断',parts.sentiment),

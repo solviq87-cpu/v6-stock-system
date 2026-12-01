@@ -235,7 +235,7 @@ test('home previews three candidates from the same system picks list and links t
  assert.ok(full,'full candidate workspace remains reachable');
  full.listeners.click();assert.deepEqual(ctx.navigations.at(-1),['opportunities','ranked']);
  await tick();
- assert.deepEqual(ctx.calls.map(call=>call.path),['/api/risk-workbench?account=pool'],
+ assert.deepEqual(ctx.calls.map(call=>call.path).sort(),['/api/decision-center/account-summary','/api/risk-workbench?account=pool'],
   'landing reads the shared account risk result and does not automatically load remote strategy pools');
  assert.ok(ctx.calls.every(call=>!call.options?.method||call.options.method==='GET'),'homepage risk read never mutates reminders or orders');
  ctx.controller.abort();

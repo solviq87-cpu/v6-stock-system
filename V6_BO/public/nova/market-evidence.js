@@ -225,6 +225,27 @@ export function newsRows(state={},kind,{now=Date.now()}={}){
  return [...existing,...additions].sort((a,b)=>(published(b.publishedAt??b.t)||0)-(published(a.publishedAt??a.t)||0));
 }
 
+// Keep every version in the news workspace. The summary shows one identifiable original.
+export function latestSourcedNews(state,{now=Date.now()}={}){
+ const rows=newsRows(state,'news',{now}).filter(row=>row&&typeof row.url==='string'&&/^https?:\/\//i.test(row.url));
+ const identity=row=>row.eventId ? row.source+'|'+row.eventId : row.url;
+ const unavailable=new Set();
+ for(const row of rows){
+  const received=published(row.receivedAt);
+  if(Number.isFinite(received)&&received>now)continue;
+  if(row.retracted||row.withdrawn||row.sourceConflict||row.simulated||['withdrawn','retracted','conflict'].includes(row.status)){
+   unavailable.add(identity(row));unavailable.add(row.url);
+  }
+ }
+ for(const row of rows){
+  const at=published(row.publishedAt), received=published(row.receivedAt);
+  if(unavailable.has(identity(row))||unavailable.has(row.url)||!row.source||!row.title||
+     !Number.isSafeInteger(at)||at<=0||at>now||row.receivedAt!=null&&(!Number.isSafeInteger(received)||received<at||received>now))continue;
+  return {source:row.source,title:row.title,url:row.url,publishedAt:at,receivedAt:Number.isFinite(received)?received:null};
+ }
+ return null;
+}
+
 const reviewDay=value=>{const day=typeof value==='string'?value.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'):'';return validDay(day)?day:null;};
 function firstSealTime(value,day,receivedAt){
  if(typeof value!=='string'||!/^\d{6}$/.test(value))return null;
