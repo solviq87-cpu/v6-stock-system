@@ -433,6 +433,31 @@ const runChecks=async()=>{
    await page.locator('.fy-header').waitFor({state:'visible'});
    await page.locator('.fy-product-title').getByRole('heading',{name:'决策首页',exact:true}).waitFor();
    assert.equal(await page.title(),'决策首页 · 绯曜 FAYO');
+   // Exercise the actual shared control, including dynamically mounted and
+   // unmarked native details. Remove the isolated fixture before screenshots.
+   if(width===390||width===1440){
+    const plain=page.getByRole('button',{name:'普通模式',exact:true}),pro=page.getByRole('button',{name:'专业模式',exact:true});
+    assert.equal(await plain.getAttribute('aria-pressed'),'true');
+    await page.evaluate(()=>{
+     const holder=document.createElement('section');holder.id='fy-reading-mode-isolated-fixture';
+     for(const [id,marked] of [['fy-test-professional',true],['fy-test-risk',false]]){
+      const details=document.createElement('details'),summary=document.createElement('summary');
+      details.id=id;summary.textContent=id;details.append(summary,document.createTextNode('isolated original evidence'));
+      if(marked)details.dataset.fyProfessional='true';else details.open=true;
+      holder.append(details);
+     }
+     document.getElementById('fayo-content').append(holder);
+    });
+    const marked=page.locator('#fy-test-professional'),risk=page.locator('#fy-test-risk');
+    await page.waitForFunction(()=>document.getElementById('fy-test-professional')?.open===false);
+    await pro.click();assert.equal(await pro.getAttribute('aria-pressed'),'true');
+    await page.waitForFunction(()=>document.getElementById('fy-test-professional')?.open===true);
+    assert.equal(await risk.evaluate(node=>node.open),true);
+    await plain.click();await page.waitForFunction(()=>document.getElementById('fy-test-professional')?.open===false);
+    assert.equal(await risk.evaluate(node=>node.open),true);
+    assert.equal(await marked.textContent(),'fy-test-professionalisolated original evidence');
+    await page.evaluate(()=>document.getElementById('fy-reading-mode-isolated-fixture')?.remove());
+   }
    const visibleBrand=page.locator('.fy-product-brand:visible,.fy-header .fy-brand:visible');
    assert.equal(await visibleBrand.count(),1);
    assert.match(await visibleBrand.innerText(),/(?=.*绯曜)(?=.*FAYO)/is);
