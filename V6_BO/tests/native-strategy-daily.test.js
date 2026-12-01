@@ -31,3 +31,18 @@ test('native runner rejects orphan, future and non-session evidence keys',()=>{
  }
  assert.throws(()=>runNativeDaily(history,{snapshots:[]}),/快照必须是/);
 });
+
+
+test('default native clock is an explicit undated deterministic reconstruction, not a source receipt',()=>{
+ const a=runNativeDaily(history),b=runNativeDaily(history);
+ assert.deepEqual(a,b);
+ assert.equal(a.replay.generatedAt,'1970-01-01T00:00:00Z');
+ assert.equal(a.replay.generationTimeStatus,'unknown-deterministic-replay');
+ assert.ok(Object.values(a.replay.windows).flatMap(x=>x.records).every(r=>r.receipt.status==='undated-receipt'));
+ assert.equal(a.replay.canTrade,false);assert.equal(a.verifiedLive,false);
+ assert.throws(()=>runNativeDaily(history,{generatedAt:'2024-12-31T00:00:00Z'}),/晚于证据包生成时间/);
+ assert.throws(()=>runNativeDaily(history,{generatedAt:'not-a-date'}),/生成时间/);
+ const explicit=runNativeDaily(history,{generatedAt:'2025-03-01T00:00:00Z'});
+ assert.equal(explicit.replay.generationTimeStatus,undefined);
+ assert.deepEqual(explicit.signals,a.signals);
+});

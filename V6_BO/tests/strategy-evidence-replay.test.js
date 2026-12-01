@@ -51,3 +51,21 @@ test('finite extreme returns keep finite aggregate values and stable log-wealth 
  assert.ok(Math.abs(r.profitFactor/4e306-1)<1e-12);assert.ok(Math.abs(r.maxDrawdownPct-50)<1e-8);
  assert.equal(summarizeReplayReturns([10],[{returnPct:-100}]).maxDrawdownPct,null);
 });
+
+
+test('legacy native reconstruction is isolated from imported timestamped evidence',()=>{
+ const {replayNativeStrategyEvidence}=require('../src/core/strategy-evidence-replay');
+ const b={source:'native-date-bounded-replay',generatedAt:'1970-01-01T00:00:00Z',signals:[sig(31)]};
+ assert.throws(()=>replayStrategyEvidence(history,b),/生成时间/);
+ const r=replayNativeStrategyEvidence(history,b);
+ assert.equal(r.generationTimeStatus,'unknown-deterministic-replay');
+ assert.equal(r.windows.inSample.records[0].receipt.status,'undated-receipt');
+ assert.equal(r.canTrade,false);assert.equal(r.verifiedLive,false);
+ for(const field of ['signalAt','knownAt','recordedAt']){
+  assert.throws(()=>replayNativeStrategyEvidence(history,{...b,signals:[{...sig(31),[field]:null}]}),/原始时间回执/);
+ }
+ assert.throws(()=>replayNativeStrategyEvidence(history,{...b,source:'external'}),/生成时间/);
+ assert.throws(()=>replayNativeStrategyEvidence(history,{...b,generatedAt:'2025-01-01T00:00:00Z'}),/晚于证据包生成时间/);
+ assert.throws(()=>replayNativeStrategyEvidence(history,{...b,signals:[{...sig(31),observedThrough:dates[32]}]}),/未来数据/);
+ assert.equal(replayNativeStrategyEvidence(history,bundle([sig(31)])).generationTimeStatus,undefined);
+});

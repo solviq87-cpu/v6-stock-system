@@ -28,9 +28,20 @@ function summarizeReplayReturns(returns,dailyReturns){
  }
  return {meanNetReturnPct:mean(returns),profitFactor,maxDrawdownPct:valid?round(maxDrawdown):null};
 }
-function replayStrategyEvidence(history, evidenceBundle, options={}){
+// The original native runner uses this fixed sentinel solely for reproducible
+// offline reconstruction. External evidence must never use it as a receipt.
+const DETERMINISTIC_NATIVE_TIME='1970-01-01T00:00:00Z';
+const receiptFields=['signalAt','knownAt','recordedAt'];
+function replayStrategyEvidence(history,evidenceBundle,options={}){
+ return replay(history,evidenceBundle,options,false);
+}
+function replayNativeStrategyEvidence(history,evidenceBundle,options={}){
+ const deterministic=evidenceBundle?.source==='native-date-bounded-replay'&&evidenceBundle.generatedAt===DETERMINISTIC_NATIVE_TIME;
+ return replay(history,evidenceBundle,options,deterministic);
+}
+function replay(history,evidenceBundle,options,deterministic){
  const ds=validateDataset(history);
- if(!evidenceBundle||!Array.isArray(evidenceBundle.signals)||researchInstant(evidenceBundle.generatedAt)===null||typeof evidenceBundle.source!=='string'||!evidenceBundle.source.trim())throw Error('需要带来源、生成时间和 signals 的策略证据包');
+ if(!evidenceBundle||!Array.isArray(evidenceBundle.signals)||(!deterministic&&researchInstant(evidenceBundle.generatedAt)===null)||typeof evidenceBundle.source!=='string'||!evidenceBundle.source.trim())throw Error('需要带来源、生成时间和 signals 的策略证据包');
  if(evidenceBundle.signals.length>ds.stocks*ds.barsPerStock*4)throw Error('策略证据过多');
  const bundleAt=researchInstant(evidenceBundle.generatedAt);
  const dates=history.stocks[0].bars.map(x=>x.date);
@@ -43,7 +54,8 @@ function replayStrategyEvidence(history, evidenceBundle, options={}){
   if(!['pass','fail','unknown'].includes(s.verdict)||typeof s.provenance!=='string'||!s.provenance.trim())throw Error('策略结论或来源无效');
   if(!validDay(s.observedThrough)||s.observedThrough>s.date)throw Error('策略信号包含未来数据或缺少有效观察截止日期');
   if(!validVersion(s.evaluatorVersion))throw Error('必须记录有效原生评估器版本');
-  if(Date.parse(s.date+'T00:00:00+08:00')>bundleAt||['signalAt','knownAt','recordedAt'].some(k=>Object.hasOwn(s,k)&&researchInstant(s[k])!==null&&researchInstant(s[k])>bundleAt))
+  if(deterministic&&receiptFields.some(k=>Object.hasOwn(s,k)))throw Error('无生成时间的确定性回放不得声称原始时间回执');
+  if(!deterministic&&(Date.parse(s.date+'T00:00:00+08:00')>bundleAt||receiptFields.some(k=>Object.hasOwn(s,k)&&researchInstant(s[k])!==null&&researchInstant(s[k])>bundleAt)))
    throw Error('策略证据晚于证据包生成时间');
   return {system:s.system,symbol:s.symbol,date:s.date,verdict:s.verdict,provenance:s.provenance,
    observedThrough:s.observedThrough,evaluatorVersion:s.evaluatorVersion,
@@ -102,9 +114,9 @@ function replayStrategyEvidence(history, evidenceBundle, options={}){
  }));
  return {schemaVersion:1,mode:'audited-strategy-evidence-replay',canTrade:false,verifiedLive:false,
   datasetFingerprint:base.datasetFingerprint,evidenceBundleFingerprint:hash(evidenceBundle),
-  generatedAt:evidenceBundle.generatedAt,source:evidenceBundle.source,splitDay:split??null,
+  generatedAt:evidenceBundle.generatedAt,...(deterministic?{generationTimeStatus:'unknown-deterministic-replay'}:{}),source:evidenceBundle.source,splitDay:split??null,
   splitDate:split===undefined?null:dates[split],systems:base.systems,
   windows:Object.fromEntries(Object.entries(windows).map(([k,v])=>[k,{systems:stats(v),records:v,matchedAttribution:compareMatchedStrategies(v)}])),
   limitations:['信号必须由原生策略评估器产生并提供独立来源','样本外仅按信号及成交日期严格划分','纸面估计不等于可成交或实盘有效性']};
 }
-module.exports={replayStrategyEvidence,summarizeReplayReturns};
+module.exports={replayStrategyEvidence,replayNativeStrategyEvidence,summarizeReplayReturns};
