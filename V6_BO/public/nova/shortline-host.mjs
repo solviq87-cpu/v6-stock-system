@@ -49,10 +49,31 @@ export function createResearchSession(ctx,state,book=activeBook()){
   function accept(incoming){
     if(!Number.isSafeInteger(state.revision)||incoming.revision>=state.revision)replaceArchive(state,incoming);
   }
+  // A page change can leave the previous read briefly occupying the worker.
+  // Retry only a refused GET, never a mutation or an authorization failure.
+  async function readArchive(headers=bookHeaders(book)){
+    for(let attempt=0;;attempt++){
+      active();
+      try{
+        const data=await ctx.api(endpoint,{signal:ctx.signal,headers});
+        active();
+        return data;
+      }catch(error){
+        if(attempt>=4||error.status!==503||error.body?.code!=='WORKSPACE_BUSY')throw error;
+        active();
+        await new Promise((resolve,reject)=>{
+          const cancel=()=>{clearTimeout(timer);reject(new DOMException('已离开研究页面','AbortError'));};
+          const timer=setTimeout(()=>{
+            ctx.signal?.removeEventListener('abort',cancel);
+            resolve();
+          },150*2**attempt);
+          ctx.signal?.addEventListener('abort',cancel,{once:true});
+        });
+      }
+    }
+  }
   async function refresh(){
-    active();
-    const data=await ctx.api(endpoint,{signal:ctx.signal,headers:bookHeaders(book)});
-    active();
+    const data=await readArchive();
     accept(data.state);
     return state;
   }
@@ -86,7 +107,11 @@ export function createResearchSession(ctx,state,book=activeBook()){
     inFlight.set(key,request);
     return request;
   }
-  return {refresh,save,loadEvidence};
+  async function readView(view){
+    const data=await readArchive({...bookHeaders(book),'X-V6-Research-View':view});
+    return data.result;
+  }
+  return {refresh,readView,save,loadEvidence};
 }
 export async function stockCheckAt(ctx,code,row,signal){
   if(!ctx.canEdit||!stockCode(code)||signal.aborted)return null;
@@ -179,7 +204,7 @@ export async function renderShortline(route,ctx){
   const ui={state,root,stock:target.code,date:target.date,sampleFilter:sampleFor(book,route.sample),strategy:route.strategy||'',factor:route.factor||'',ref:route.ref||'',esc,download,
     setSample(value){ui.sampleFilter=sampleFor(book,value);},modal:modalFor(ctx,state,wrap),
     switchBook(id,page='overview'){selectBook(id);ctx.navigate('lab','shortline-'+page);},
-    async readView(view){return (await ctx.api(endpoint,{signal:ctx.signal,headers:{...bookHeaders(book),'X-V6-Research-View':view}})).result;},
+    readView:session.readView,
     async demo(){
       try{
         const archive={},practice=createResearchSession(ctx,archive,'demo');
