@@ -194,6 +194,53 @@ test('two process writers cannot both consume one revision or duplicate an actua
     const c=spawn(process.execPath,['-e',script],{env:{...process.env,MODULE:require.resolve('../src/core/manual-decision-loop'),ROOT:x.root,INPUT:JSON.stringify(input),NOW:String(x.now())}});
     let output='';c.stdout.on('data',v=>output+=v);c.stderr.on('data',v=>output+=v);c.on('error',reject);c.on('close',code=>resolve({code,output}));
   });
-  const results=await Promise.all([child('one'),child('two')]);assert.equal(results.filter(r=>r.code===0).length,1);
-  assert.equal(results.filter(r=>r.output.includes('LOOP_CONFLICT')).length,1);assert.equal(x.view().revision,revision+1);assert.equal(x.view().activePositions[0].quantity,100);
+  const results=await Promise.all([child('one'),child('two')]);assert.equal(results.filter(r=>r.code===0).length,1,JSON.stringify(results));
+  assert.equal(results.filter(r=>r.output.includes('LOOP_CONFLICT')).length,1,JSON.stringify(results));assert.equal(x.view().revision,revision+1);assert.equal(x.view().activePositions[0].quantity,100);
+});
+
+for (const phase of ['publish','cleanup']) test('two real fill writers return one confirmation and one conflict during '+phase,async t=>{
+  const x=fixture(t),id=x.freeze();x.time('2026-08-17T10:01:00');
+  const revision=x.view().revision;
+  function worker(role) {
+    const input={action:'fill',requestId:'crossing-fill-'+role,expectedRevision:revision,planId:id,
+      fill:{reference:'crossing-ref-'+role,side:'buy',quantity:100,price:'10',fee:'5',executedAt:'2026-08-17T10:00:00+08:00'}};
+    const script=`
+      const fs=require('node:fs'),path=require('node:path'),a=JSON.parse(process.argv[1]),m=require(a.module);
+      const target=path.join(a.root,'000002.json'),guard=path.join(a.root,'workspace.guard'),outer=path.dirname(a.root);
+      function mark(name){fs.writeFileSync(path.join(outer,name),'1');}
+      function wait(name){
+        const end=Date.now()+5000,clock=new Int32Array(new SharedArrayBuffer(4));
+        while(!fs.existsSync(path.join(outer,name))&&Date.now()<end)Atomics.wait(clock,0,0,2);
+        if(!fs.existsSync(path.join(outer,name)))throw Error('isolated barrier timeout '+name);
+      }
+      if(a.role==='writer'){
+        function pause(){mark('ready');wait('resume');}
+        const link=fs.linkSync,unlink=fs.unlinkSync;
+        fs.linkSync=(tmp,to)=>{if(a.phase==='publish'&&to===target)pause();return link(tmp,to);};
+        fs.unlinkSync=tmp=>{if(a.phase==='cleanup'&&path.basename(tmp).startsWith('.stage-'))pause();return unlink(tmp);};
+      }else{
+        wait('ready');let resumed=false;
+        function resume(waitForWriter){if(resumed)return;resumed=true;mark('resume');if(waitForWriter)wait('done');}
+        const open=fs.openSync,list=fs.readdirSync,read=fs.readSync;
+        fs.openSync=(file,...args)=>{if(file===guard)resume(false);return open(file,...args);};
+        fs.readdirSync=(dir,...args)=>{const v=list(dir,...args);if(dir===a.root&&a.phase==='publish')resume(true);return v;};
+        fs.readSync=(fd,...args)=>{const n=read(fd,...args);if(!resumed&&a.phase==='cleanup'&&n&&fs.readlinkSync('/proc/self/fd/'+fd)===target)resume(true);return n;};
+      }
+      try { const r=m.execute(a.root,a.input,{now:a.now});console.log(JSON.stringify({role:a.role,status:'saved',revision:r.revision,reused:r.reused})); }
+      catch(e){console.log(JSON.stringify({role:a.role,status:e.code||'error',message:e.message}));}
+      finally {if(a.role==='writer')mark('done');else mark('resume');}`;
+    return new Promise((resolve,reject)=>{
+      const child=spawn(process.execPath,['-e',script,JSON.stringify({input,module:require.resolve('../src/core/manual-decision-loop'),now:x.now(),root:x.root,phase,role})]);
+      let out='',err='';child.stdout.on('data',v=>out+=v);child.stderr.on('data',v=>err+=v);
+      child.on('error',reject);child.on('close',code=>{
+        if(code!==0)return reject(Error(err||('child exited '+code)));
+        try{resolve(JSON.parse(out));}catch(e){reject(e);}
+      });
+    });
+  }
+  const outcomes=await Promise.all([worker('writer'),worker('contender')]),restored=x.view();
+  const snapshot={outcomes,revision:restored.revision,quantity:restored.activePositions[0]?.quantity};
+  t.diagnostic(JSON.stringify(snapshot));
+  assert.equal(restored.revision,revision+1);assert.equal(restored.activePositions[0].quantity,100);
+  assert.deepEqual(outcomes.map(r=>r.status),['saved','LOOP_CONFLICT']);
 });

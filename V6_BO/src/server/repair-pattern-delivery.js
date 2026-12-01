@@ -3,8 +3,6 @@
 // Derived evidence for the original private sender. This journal has no
 // transport, timer, credentials, subscription defaults or sending authority.
 const path = require('node:path');
-const fs = require('node:fs');
-const {spawnSync} = require('node:child_process');
 const store = require('../core/research-workspace-store');
 const {normalizeRiskReceipt} = require('../core/risk-alert-lifecycle');
 
@@ -128,45 +126,7 @@ function createRepairNoticeJournal({root, clock = Date.now, isPrimary = () => fa
   function load(eventId, asOf) {
     // Read the entire retained chain, then check the clock. Filtering by a
     // rolled-back asOf before checking could hide a reservation and send twice.
-    const dir = store.privateRoot(directory(eventId)), guard = path.join(dir, 'workspace.guard');
-    const openGuard = () => fs.openSync(guard, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
-    let fd;
-    try { fd = openGuard(); } catch (error) {
-      if (error.code !== 'ENOENT') throw error;
-      let entries;
-      try { entries = fs.readdirSync(dir); } catch (failure) {
-        if (failure.code === 'ENOENT') return decode([], eventId, asOf);
-        throw failure;
-      }
-      if (!entries.length) return decode([], eventId, asOf);
-      if (!entries.includes('workspace.guard')) {
-        // Some imported histories have no permanent guard. Preserve the strict
-        // reader and all its errors. Recheck if a current writer introduced one.
-        const legacy = store.readEvents(dir);
-        try { fd = openGuard(); } catch (failure) {
-          if (failure.code !== 'ENOENT') throw failure;
-          return decode(legacy, eventId, asOf);
-        }
-      } else fd = openGuard();
-    }
-    try {
-      const stat = {bigint:true}, original = fs.fstatSync(fd, stat);
-      function checkGuard() {
-        const named = fs.lstatSync(guard, stat), opened = fs.fstatSync(fd, stat);
-        if (!original.isFile() || original.nlink !== 1n || original.size !== 0n || (original.mode & 0o077n) !== 0n ||
-            ['dev','ino','mode','nlink','size','mtimeNs','ctimeNs'].some(k => original[k] !== named[k] || original[k] !== opened[k]))
-          throw Error('修复通知读锁身份无效');
-      }
-      checkGuard();
-      // Share the writer's permanent kernel guard only while reading. This
-      // covers link publication and stage cleanup without retrying evidence errors.
-      const lock = spawnSync('flock', ['-s', '-w', '0.15', '3'], {stdio:['ignore','ignore','ignore',fd], timeout:500});
-      if (lock.error || lock.status !== 0) throw Error('修复通知读锁无法确认');
-      checkGuard();
-      const state = decode(store.readEvents(dir), eventId, asOf);
-      checkGuard();
-      return state;
-    } finally { fs.closeSync(fd); }
+    return decode(store.readEventsWithGuard(directory(eventId)), eventId, asOf);
   }
   function read(eventId, {asOf} = {}) {
     const now = nowOf(asOf);

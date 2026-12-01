@@ -2,6 +2,7 @@
 // Private append-only research history. It never owns accounts or production settings.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {withAccountLock}=require('./account-process-lock');
+const {spawnSync}=require('node:child_process');
 const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
 const FLAGS={researchOnly:true,canTrade:false,canNotify:false,productionWeightsChanged:false};
 const MAX_EVENTS=2000,MAX_EVENT=2*1024*1024,MAX_TOTAL=128*1024*1024;
@@ -77,6 +78,52 @@ function readVerifiedEvents(root,{asOf=Date.now()}={}){
  return {rows:out,bytes};
 }
 function readEvents(root,options){return readVerifiedEvents(root,options).rows;}
+// For command readers that race the original publisher. The underlying strict reader is unchanged.
+function readEventsWithGuard(root) {
+  const dir = privateRoot(root), guard = path.join(dir, 'workspace.guard');
+  const openGuard = () => fs.openSync(guard, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+  let fd;
+  try { fd = openGuard(); } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    let entries;
+    try { entries = fs.readdirSync(dir); } catch (failure) {
+      if (failure.code === 'ENOENT') return [];
+      throw failure;
+    }
+    if (!entries.length) return [];
+    if (!entries.includes('workspace.guard')) {
+      // Some imported histories have no permanent guard. Preserve the strict
+      // reader and all its errors. Recheck if a current writer introduced one.
+      const legacy = readEvents(dir);
+      try { fd = openGuard(); } catch (failure) {
+        if (failure.code !== 'ENOENT') throw failure;
+        return legacy;
+      }
+    } else fd = openGuard();
+  }
+  try {
+    const stat = {bigint:true}, original = fs.fstatSync(fd, stat);
+    function checkGuard() {
+      const named = fs.lstatSync(guard, stat), opened = fs.fstatSync(fd, stat);
+      if (!original.isFile() || original.nlink !== 1n || original.size !== 0n || (original.mode & 0o077n) !== 0n ||
+          ['dev','ino','mode','nlink','size','mtimeNs','ctimeNs'].some(k => original[k] !== named[k] || original[k] !== opened[k]))
+        throw Error('研究档案读锁身份无效');
+    }
+    checkGuard();
+    // Share the writer's permanent kernel guard only while reading. This
+    // covers link publication and stage cleanup without retrying evidence errors.
+    const lock = spawnSync('flock', ['-s', '-w', '0.15', '-E', '75', '3'], {stdio:['ignore','ignore','ignore',fd], timeout:500});
+    if (!lock.error && lock.status === 75) {
+      checkGuard();
+      throw Object.assign(Error('研究档案读锁暂忙'), {lockCode:'ACCOUNT_BUSY'});
+    }
+    if (lock.error || lock.status !== 0) throw Error('研究档案读锁无法确认');
+    checkGuard();
+    const events = readEvents(dir);
+    checkGuard();
+    return events;
+  } finally { fs.closeSync(fd); }
+}
 function confirmEventFile(file,event){
  const receipt=checkedFile(file,MAX_EVENT);
  if(encode(receipt.data)!==encode(event))throw Error('研究保存读回不一致');
@@ -109,9 +156,9 @@ function appendEvent(root,kind,data,{requestId,expectedRevision,now=Date.now(),b
  const dir=privateRoot(root,true);
  return withAccountLock(path.join(dir,'workspace'),()=>{
   const {rows:events,bytes}=readVerifiedEvents(dir),old=events.find(e=>e.requestId===requestId);
-  if(old){if(old.inputHash!==inputHash)throw Error('同请求ID内容冲突');authorized({events,now,reused:true,existing:old});confirmCommit(dir,old);return {...old,reused:true};}
+  if(old){if(old.inputHash!==inputHash)throw Object.assign(Error('同请求ID内容冲突'),{workspaceConflict:'request'});authorized({events,now,reused:true,existing:old});confirmCommit(dir,old);return {...old,reused:true};}
   const revision=events.filter(e=>e.kind===kind&&(kind!=='preset'||e.data.name===clean.name)).length;
-  if(expectedRevision!==undefined&&expectedRevision!==revision)throw Error('研究设置版本冲突，请重新读取');
+  if(expectedRevision!==undefined&&expectedRevision!==revision)throw Object.assign(Error('研究设置版本冲突，请重新读取'),{workspaceConflict:'revision'});
   if(events.length>=MAX_EVENTS)throw Error('研究档案达到容量，请归档后继续');
   const previous=events.at(-1);if(previous&&now<previous.recordedAt)throw Error('研究记录时钟回退，未改写历史');
   const body={schemaVersion:1,sequence:events.length+1,previousHash:previous?.hash,
@@ -148,4 +195,4 @@ function preferenceInput(value){
  return {objective:value.objective??'',horizonDays:value.horizonDays??5,maxPositionPct:value.maxPositionPct??null,
   avoidSectors:value.avoidSectors??[],excludedSymbols:value.excludedSymbols??[],unresolved:value.unresolved??[],scope:'research-preferences-only'};
 }
-module.exports={FLAGS,digest,canonical,privateRoot,readEvents,appendEvent,preferenceInput};
+module.exports={FLAGS,digest,canonical,privateRoot,readEvents,readEventsWithGuard,appendEvent,preferenceInput};
