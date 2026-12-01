@@ -44,3 +44,38 @@ const vm=require('node:vm');
 function formalReader(){const source=fs.readFileSync(require.resolve('../src/core/probability-reliability-sources'),'utf8'),module={exports:{}};vm.runInNewContext(source,{module,require:id=>{if(id==='./production-signal-journal')return Journal;if(id==='./signal-evidence-chain')return {reviewProductionSignalEvidence};if(id==='../../public/nova/shortline/numeric-factors.js')return {realEvidence:()=>true};if(['./stock-observation-store','./research-workspace-store'].includes(id))return {};throw Error('unexpected dependency '+id);}});return module.exports.archivedPrediction;}
 test('formal prediction reader quarantines a historically forged completeness assertion',t=>{const root=journalRoot(t),a=base();a.inputs={};const e=rehash(createProductionSignalEvidence(a),{status:'recorded',missingReasons:[]});const dir=path.join(root,'2026-11-12',e.code);fs.mkdirSync(dir,{recursive:true,mode:0o700});const payload={schemaVersion:1,recordedAt:now,evidence:e};fs.writeFileSync(path.join(dir,e.signalId+'.json'),JSON.stringify({...payload,archiveHash:hash.createHash('sha256').update(JSON.stringify(payload)).digest('hex')}),{mode:0o600});const plan={sourcePolicy:{predictionChannel:'model'},modelVersion:e.strategyVersion,modelFingerprint:e.strategyDependencies.fingerprint,target:'ztToday'};assert.throws(()=>formalReader()(plan,{date:'2026-11-12',code:e.code,signalId:e.signalId},{signalRoot:root,now}),/原信号内容复核未通过/);});
 test('formal prediction reader retains a correctly bound original model value',t=>{const root=journalRoot(t),e=createProductionSignalEvidence(base());Journal.appendEvidence(root,e,{clock:()=>now});const plan={sourcePolicy:{predictionChannel:'model'},modelVersion:e.strategyVersion,modelFingerprint:e.strategyDependencies.fingerprint,target:'ztToday'};const result=formalReader()(plan,{date:'2026-11-12',code:e.code,signalId:e.signalId},{signalRoot:root,now});assert.equal(result.value,.6);assert.equal(result.predictedAt,now);assert.equal(result.id,e.signalId);});
+
+test('explicit original quote vetoes survive projection even with a positive downstream declaration',()=>{
+ for(const patch of [{quoteFreshness:'stale'},{quoteFreshness:'unknown'},{quoteStatus:'conflicting'},{sourceConflict:true},{quoteSourceConflict:'1'},{simulated:true},{mode:'historical-import'},{quoteMode:'readonlyBackup'},{retractedAt:now},{canNotify:false}]){
+  const a=base();Object.assign(a.quote,patch);
+  const e=partial(a,'CONTRADICTORY_OR_FORBIDDEN_ORIGINAL_QUOTE');
+  assert.ok(e.quote.negativeEvidence.length);
+  assert.deepEqual(createProductionSignalEvidence(e),e);
+  assert.equal(reviewProductionSignalEvidence(e).status,'partial');
+  const forged=rehash(e,{status:'recorded',missingReasons:[]});
+  assert.equal(reviewProductionSignalEvidence(forged).status,'contradiction');
+ }
+});
+test('legacy retained quote freshness can expose contradiction without altering archived bytes',()=>{
+ const e=createProductionSignalEvidence(base());
+ const old=rehash(e,{quote:{...e.quote,quoteFreshness:'future'}});
+ const before=JSON.stringify(old);
+ assert.equal(validateProductionSignalEvidence(old).ok,true);
+ assert.equal(reviewProductionSignalEvidence(old).status,'contradiction');
+ assert.equal(JSON.stringify(old),before);
+});
+test('malformed archived negative declarations cannot be normalized into complete evidence',()=>{
+ for(const invalid of [null,[],['unrecognized-marker'],Array(1)]){
+  const a=base();a.quote.negativeEvidence=invalid;
+  const e=partial(a,'CONTRADICTORY_OR_FORBIDDEN_ORIGINAL_QUOTE');
+  assert.deepEqual(e.quote.negativeEvidence,['invalid-archived-declaration']);
+  assert.equal(createProductionSignalEvidence(e).signalId,e.signalId);
+ }
+});
+test('clean legacy quote schema and benign unverified live status preserve compatibility',()=>{
+ const a=base();a.quote.quoteFreshness='recent-unverified';a.quote.mode='public-live-unverified';a.quote.canTrade=false;
+ const e=createProductionSignalEvidence(a);
+ assert.equal(e.status,'recorded');assert.equal(e.canTrade,false);
+ assert.equal(Object.hasOwn(e.quote,'negativeEvidence'),false);
+ assert.deepEqual(createProductionSignalEvidence(e),e);
+});

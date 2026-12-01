@@ -38,12 +38,39 @@ function bindPaperIntent(evidence, intent) {
 }
 // Production observations may have missing evidence. Recording the gap does not
 // certify a trading feed or turn a model score into a probability.
+// Freeze explicit source vetoes before narrowing the source record. These
+// declarations are negative evidence only, not an authentication certificate.
+const NEGATIVE_QUOTE_FLAGS=['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','invalidated','superseded','stale','expired','conflict','sourceConflict','quoteSourceConflict'];
+const NEGATIVE_QUOTE_STATUS=['quoteFreshness','quoteStatus','freshness','evidenceStatus'];
+const NEGATIVE_QUOTE_MODE=['quoteMode','mode'];
+const NEGATIVE_QUOTE_TIME=['retractedAt','revokedAt','supersededAt','invalidatedAt'];
+const NEGATIVE_QUOTE_STATUS_VALUES=/^(?:stale|future|unknown|conflict|conflicting|expired|invalid|retracted|withdrawn|revoked|invalidated|superseded|simulated|simulation|synthetic|mock|fixture|stale-source-time|future-source-time|unknown-source-time|conflicting-quote-evidence)$/i;
+const NEGATIVE_QUOTE_MODE_VALUES=/simulat|research|readonly[-_ ]?backup|cost|carried|histor|import|fixture|mock|test|synthetic/i;
+const NEGATIVE_QUOTE_MARKERS=new Set([...NEGATIVE_QUOTE_FLAGS.map(k=>'flag:'+k),...NEGATIVE_QUOTE_STATUS.map(k=>'status:'+k),...NEGATIVE_QUOTE_MODE.map(k=>'mode:'+k),...NEGATIVE_QUOTE_TIME.map(k=>'time:'+k),'use:canNotify','invalid-archived-declaration']);
+function negativeQuoteEvidence(q){
+  const found=new Set();
+  for(const k of NEGATIVE_QUOTE_FLAGS)if([true,1,'true','1','是'].includes(q[k]))found.add('flag:'+k);
+  for(const k of NEGATIVE_QUOTE_STATUS)if(typeof q[k]==='string'&&NEGATIVE_QUOTE_STATUS_VALUES.test(q[k].trim()))found.add('status:'+k);
+  for(const k of NEGATIVE_QUOTE_MODE)if(q[k]!=null&&(typeof q[k]!=='string'||NEGATIVE_QUOTE_MODE_VALUES.test(q[k])))found.add('mode:'+k);
+  for(const k of NEGATIVE_QUOTE_TIME)if(q[k]!=null)found.add('time:'+k);
+  if(q.canNotify===false)found.add('use:canNotify');
+  // A rebuilt archived projection must retain the original negative evidence.
+  // Missing legacy metadata is not fabricated. Malformed declarations fail closed.
+  if(Object.hasOwn(q,'negativeEvidence')){
+    const prior=q.negativeEvidence;
+    if(!Array.isArray(prior)||!prior.length||prior.length>NEGATIVE_QUOTE_MARKERS.size||!Array.from(prior).every(k=>NEGATIVE_QUOTE_MARKERS.has(k)))found.add('invalid-archived-declaration');
+    else for(const marker of prior)found.add(marker);
+  }
+  return [...found].sort();
+}
 function createProductionSignalEvidence(input) {
   if (!input || !/^\d{6}$/.test(input.code || '') || typeof input.type !== 'string' || !input.type.trim() || !Number.isSafeInteger(input.triggerAt) || input.triggerAt <= 0) throw Error('生产信号身份无效');
   const finite = value => typeof value === 'number' && Number.isFinite(value) ? value : null;
   const text = value => typeof value === 'string' ? value.slice(0, 2000) : '';
   const quote = input.quote || {}, missing = [];
   const quoteAt = finite(quote.quoteAt), receivedAt = finite(quote.receivedAt), source = text(quote.quoteSource);
+  const negativeEvidence=negativeQuoteEvidence(quote);
+  if(negativeEvidence.length)missing.push('CONTRADICTORY_OR_FORBIDDEN_ORIGINAL_QUOTE');
   if (!source.trim() || !(finite(quote.price) > 0) || !Number.isSafeInteger(quoteAt) || quoteAt <= 0 || quoteAt > input.triggerAt || !Number.isSafeInteger(receivedAt) || receivedAt <= 0 || quoteAt > receivedAt || receivedAt > input.triggerAt) missing.push('UNKNOWN_OR_INVALID_ORIGINAL_QUOTE');
   if (quoteAt !== null && input.triggerAt - quoteAt > 15000) missing.push('STALE_QUOTE');
   const conditions = (Array.isArray(input.conditions) ? input.conditions : []).map(c => ({id:text(c?.id),label:text(c?.label),value:finite(c?.value),threshold:finite(c?.threshold),operator:text(c?.operator),source:text(c?.source),updatedAt:finite(c?.updatedAt)}));
@@ -82,7 +109,7 @@ function createProductionSignalEvidence(input) {
   const payload = snapshot({schemaVersion:2,mode:'production-signal-provenance',code:input.code,type:text(input.type),triggerAt:input.triggerAt,
     ...(Number.isSafeInteger(input.capturedAt) && input.capturedAt >= input.triggerAt ? {capturedAt:input.capturedAt} : {}),
     strategyVersion:version,strategyDependencies,recordKind:input.recordKind === 'trigger' ? 'trigger' : 'observation',supersedes:typeof input.supersedes === 'string' ? input.supersedes : null,
-    quote:{price:finite(quote.price),pct:finite(quote.pct),quoteAt,receivedAt,quoteSource:source,quoteFreshness:text(quote.quoteFreshness),canTrade:quote.canTrade === true},
+    quote:{price:finite(quote.price),pct:finite(quote.pct),quoteAt,receivedAt,quoteSource:source,quoteFreshness:text(quote.quoteFreshness),canTrade:quote.canTrade === true,...(negativeEvidence.length?{negativeEvidence}:{})},
     model:{value:finite(input.model?.value),kind:text(input.model?.kind)||'unknown',target:input.model?.target===null?null:text(input.model?.target)||'unknown',
       rankingValue:finite(input.model?.rankingValue),rankingKind:text(input.model?.rankingKind)||'unknown',calibrationCertified:false},
     riseModel:{value:finite(input.riseModel?.value),kind:text(input.riseModel?.kind)||'unknown',target:input.riseModel?.target===null?null:text(input.riseModel?.target)||'unknown',source:text(input.riseModel?.source),calibrationCertified:false},
