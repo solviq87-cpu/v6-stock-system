@@ -50,6 +50,31 @@ function validCohort(cohort,now){
   throw Error('因子学习仅接同一日真实冻结批次');
  return first;
 }
+// Keep only reproducible signal-time provenance. Source observation and
+// local availability are separate clocks, including when one is unknown.
+function normalizeFactorObservation(ev,{feed,symbol,cutoff,observedAt=ev?.observedAt}){
+ if(!ev||ev.source!==feed.provider||!Number.isSafeInteger(observedAt)||observedAt<=0||observedAt>cutoff||
+    ev.observedAt!==undefined&&ev.observedAt!==observedAt||
+    ['symbol','code'].some(k=>ev[k]!==undefined&&String(ev[k])!==symbol)||
+    ev.datasetId!==undefined&&ev.datasetId!==feed.datasetId||
+    ['simulated','synthetic','fixture','retracted','revoked','sourceConflict','conflict'].some(k=>ev[k]===true)||
+    ['simulation','simulated','synthetic','fixture'].includes(ev.mode)||
+    ['withdrawn','retracted','revoked','conflict','conflicting','superseded'].includes(ev.status))return null;
+ const normalized={source:ev.source,observedAt};
+ for(const field of ['datasetId','evidenceId']){
+  if(ev[field]===undefined)continue;
+  if(!text(ev[field]))return null;
+  normalized[field]=ev[field];
+ }
+ for(const field of ['firstKnownAt','knownAt','availableAt','receivedAt','recordedAt','revisedAt']){
+  if(ev[field]===undefined)continue;
+  const at=ev[field];
+  if(!Number.isSafeInteger(at)||at<=0||at>cutoff||field!=='revisedAt'&&at<observedAt)return null;
+  normalized[field]=at;
+ }
+ if(normalized.receivedAt!==undefined&&normalized.recordedAt<normalized.receivedAt)return null;
+ return normalized;
+}
 /**
  * Call only when the original cohort has just been frozen. The five-minute
  * cut-off blocks retrospective creation of "predictive" factor features.
@@ -72,15 +97,13 @@ function freezeFeatureEpisode({cohort,factorIds,rows,feed,marketContext}={}, {no
   if(!row||row.symbol!==s.symbol||row.signalDate!==s.signalDate||
      !row.values||typeof row.values!=='object'||!row.evidence)
    throw Error('因子样本与冻结信号不一致');
-  const values={};
+  const values={},factorEvidence={};
   for(const f of defs){
    const score=row.values[f.id],ev=row.evidence[f.id];
-   if(!finite(score)||score<0||score>100||!ev||
-      ev.source!==feed.provider||ev.simulated===true||
-      !Number.isSafeInteger(ev.observedAt)||ev.observedAt<=0||
-      ev.observedAt>s.signalAt||s.signalAt-ev.observedAt>86400000)
+   const proof=normalizeFactorObservation(ev,{feed,symbol:s.symbol,cutoff:s.signalAt});
+   if(!finite(score)||score<0||score>100||!proof||s.signalAt-proof.observedAt>86400000)
     throw Error('因子分数缺失或证据时点晚于信号、来源不符');
-   values[f.id]=score;
+   values[f.id]=score;factorEvidence[f.id]=proof;
   }
   // Industry classification is frozen at the signal date, never reconstructed
   // using a later industry index or current-day constituents.
@@ -100,7 +123,7 @@ function freezeFeatureEpisode({cohort,factorIds,rows,feed,marketContext}={}, {no
   const size=row.sizeEvidence===undefined?null:normalizeSizeEvidence(row.sizeEvidence,{symbol:s.symbol,tradeDate:s.signalDate,signalAt:s.signalAt,provider:feed.provider,datasetId:feed.datasetId});
   if(row.sizeEvidence!==undefined&&!size)throw Error('冻结市值证据身份、单位、来源或可知时间无效');
   return {signalId:s.signalId,symbol:s.symbol,signalDate:s.signalDate,
-   signalAt:s.signalAt,baselineClose:s.baselineClose,values,
+   signalAt:s.signalAt,baselineClose:s.baselineClose,values,factorEvidence,
    ...(industry?{industry}:{}),...(size?{sizeEvidence:size}:{})};
  });
  // Classify regime using only evidence already observed when the signal was
@@ -166,6 +189,16 @@ function verifyEpisode(frozen,now){
   if(row.sizeEvidence!==undefined){
    const size=normalizeSizeEvidence(row.sizeEvidence,{symbol:row.symbol,tradeDate:row.signalDate,signalAt:row.signalAt,provider:data.feed.provider,datasetId:data.feed.datasetId});
    if(!size||hash(size)!==hash(row.sizeEvidence))throw Error('冻结市值证据身份、单位、来源或可知时间无效');
+  }
+  // Pre-existing archives have no per-factor receipts. Preserve their
+  // immutable fingerprints without inventing clocks for retrospective use.
+  if(row.factorEvidence!==undefined){
+   if(!row.factorEvidence||Object.keys(row.factorEvidence).length!==defs.length)throw Error('冻结因子证据覆盖不足');
+   for(const f of defs){
+    const saved=row.factorEvidence[f.id];
+    const proof=normalizeFactorObservation(saved,{feed:data.feed,symbol:row.symbol,cutoff:row.signalAt});
+    if(!proof||row.signalAt-proof.observedAt>86400000||hash(proof)!==hash(saved))throw Error('冻结因子证据来源或时点无效');
+   }
   }
   for(const f of defs)
    if(!finite(row.values?.[f.id])||row.values[f.id]<0||row.values[f.id]>100)
@@ -766,5 +799,5 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
    '仅研究沙盒自动进化，正式15因子/四套选股策略/模拟盘完全不变']
  });
 }
-module.exports={freezeFeatureEpisode,evolveShadowFactors,verifyAndJoin,verifyEpisode,
+module.exports={normalizeFactorObservation,freezeFeatureEpisode,evolveShadowFactors,verifyAndJoin,verifyEpisode,
  selectNonOverlappingMaturedCrossSections};

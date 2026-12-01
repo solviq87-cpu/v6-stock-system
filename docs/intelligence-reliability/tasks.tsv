@@ -1,0 +1,58 @@
+章项	原需求分解	实现或材料	调用方或使用者	审计缺口与触发条件	本次整改或复用	验收依据	剩余边界
+01.1	提升智能与可靠性	src/core/adaptive-market-lab.js	src/server/adaptive-research-job.js	已有预测流程缺少已冻结误差区间	原预测对象补区间和同窗基线	uncertainty.md、interval-replay.json	真实市场覆盖率待成熟
+01.2	提升工程效率及保留交易边界	src/strategy/persistent-research-cache.js	server.js 原磁盘研究操作	重复验证与重写旧缓存	同内容检查、版本顺序、只读拷贝	efficiency-receipts.json、tests/intelligence-cache-efficiency.test.js	高峰真实资源待观测
+02.1	从远端完整基线独立开工	AGENTS.md、TASK_MASTER.md、DEPLOYMENT.md（根）	独立工作树 work/fayo-intelligence-reliability-optimization	并行分支版本不同	固定 dev c958da0，确认含 #659	architecture.md、git merge-base	远端可继续推进
+02.2	区分已有 E1/E2/E3 工作范围	E1 #663、E2 #662、E3 #664、证据中心 #661	server.js、src/core/system-readiness.js	E1 在同健康函数登记 sourceHealth	针对同一局部三方合成，兼容 E1 新回执	architecture.md 的确切提交与语法核查	完整叠栈需各分支最终 SHA 另测
+03.1	核验约30个开源项目维护、实现与许可证	research-receipts.json	研究文档及算法/工程实现人员	宣传无法证明实际方法	锁定 31 仓库，核对 72 文件、实现39/许可33	research.md 与逐文件 Git 对象	不代表上游数据已获授权
+03.2	选择可验证方法、过滤高成本依赖	research.md	概率校准、因子、缓存、故障验证	通用框架与既有单进程工程能力重叠	复用分窗、确定性重放、有界观测等方法	research.md 的采用/限制及本分支测试	候选架构升级未部署
+04.1	概率区分、适用范围、校准弃权	src/core/probability-reliability.js	src/core/probability-reliability-store.js → src/server/research-workspace-job.js	同一信号日可冒充足够校准日	市场分组与总体复用既有样本日门槛，冻结分母不变	probability.md，20条1日、4日、5日边界	真实概率认证需要成熟留出样本
+04.2	不确定区间、不足时明确弃权	src/core/adaptive-market-lab.js	src/server/adaptive-research-job.js 与 scripts/adaptive-research.js	此前点估计未给预序列误差带	仅用已知误差，至少30条并限近100条，报告区间宽度及经验覆盖	uncertainty.md、interval-replay.json	合成时序无交易日缺口认证
+05.1	分布漂移和策略规律变化	src/core/probability-reliability.js	冻结概率归档读端	真实正例率相同时预测偏差变化不可见	新增均值、偏差、Brier 变化并区分未闭窗	probability.md	描述变化不能定位外部成因
+05.2	策略失效复核、风险约束	src/core/strategy-health-monitor.js	src/core/unified-strategy-project.js	绩效窗口、交易样本和版本不匹配不能判失效	复用 rollingPaperDiagnosis 的版本和留出约束	tests/fayo-a-strategy-health-integrity.test.js，validation/reuse.tap.gz	真实多周期失效率需独立样本
+06.1	因子生存、冻结与版本血缘	src/core/factor-evidence-capture.js、src/core/factor-shadow-evolution.js	captureFactorEpisode → freezeFeatureEpisode → verifyAndJoin	迟到、修订或冲突证明可混入冻结输入	核对显式可知时点、证券、来源和反证	factors.md、tests/factor-evidence-capture.test.js	旧归档可回读，缺少的旧血缘不能补造
+06.2	重复因子、边际贡献	src/core/factor-redundancy.js、src/core/factor-marginal-contribution.js	src/core/factor-shadow-evolution.js	高度相关因子可能重复计算贡献	复用同池逐项撤销、冗余和留出比较，修复同日配对分母	factors.md、tests/factor-rank-baselines.test.js	真实独立经济价值未认证
+07.1	对单日及参数扰动的稳定性	src/core/probability-reliability.js、src/core/deep-decision-research.js	概率研究归档、深度研究工作区	同日多票相关影响被平均频率掩盖	逐一剔除完整信号日，保留既有扰动评估	probability.md、tests/deep-decision-research.test.js	该范围不提供置信水平
+07.2	异常大单日、样本不足	src/core/factor-model-comparison.js	src/core/factor-shadow-evolution.js	极端日可主导配对均值	复用留一和完整5日块检验	tests/factor-model-comparison.test.js，validation/reuse.tap.gz	未估计全市场平稳性
+08.1	事前冻结反事实、错误归因	src/core/deep-decision-research.js、src/core/intelligence-execution-validation.js	冻结备选 reviewDecisionAlternatives、settlementReview	没有事前拒绝与可成交结局可将盈亏误作决策错误	复用成熟结局匹配和未知原因	tests/deep-decision-research.test.js、tests/intelligence-execution-validation.test.js，validation/reuse.tap.gz	漏选机会成本缺事前样本时为未知
+08.2	证据消融并剔除未来数据	src/core/research-causal-diagnostics.js、src/core/research-decision-review.js	src/core/evolution-research-statistics.js、src/strategy/rule-comparison.js	原生回放未完整识别晚到凭据	过滤新时钟和裁剪原策略包，复用共享事实撤销试验	factors.md、tests/evolution-statistics.test.js	不能由同一事实多次计因果效应
+09.1	学习质量、标签成熟、冻结和独立留出	src/core/learning-outcome-integrity.js、src/core/factor-shadow-evolution.js	server.js、冻结因子研究	事后更正和来源错配可污染训练证据	冻结可知性修正并检查旧档兼容	factors.md、tests/learning-outcome-integrity.test.js，validation/reuse.tap.gz	120根真实历史回放中成熟独立效果样本为0
+10.1	公平比较、成本、基线及弃权	src/core/factor-rank-baselines.js、src/core/research-evaluation-protocol.js	同池模型比较和冻结研究评估合同	比较模型各自剔除不同日期，全平日使平均IC分母不同	双边明确同日才纳入 IC，对齐费用与周期规则继续复用	factors.md 的4/5与5/5反例、tests/research-evaluation-protocol.test.js	无成交流水的模型不能比较实盘净收益
+11.1	性质测试、复现种子与最小反例	tests/intelligence-residual-interval.test.js、tests/shortline-notice-faults.test.js	Node 原生测试运行器	只验示例无法覆盖未来扰动、重入与迟到	40组未来扰动、4种子192轮及3个短反例，另将生成序列按删除操作自动缩减	uncertainty.md、faults.md、validation/shrunk-fault.json：32步→1步，57次检查	缩减器固定原调度器失败谓词，未覆盖所有业务状态
+12.1	故障模拟、恢复、有限重试	src/research/shortline-notice-scheduler.js	server.js → shortline-web-notices worker	慢盘后超预算、503退避起算点太早、回拨继续启动	按真实失败时刻、预算与游标恢复	faults.md 的48轮×4种子与源码	无正式外发或设备送达测试
+13.1	状态机和交易安全不变量	src/core/paper-order-state-machine.js	src/core/paper-application-service.js、src/core/paper-ledger-reconciliation.js	重复、逆序和非法状态转换不可接受	复用原订单事件归约器，复跑专项	tests/paper-order-state-machine.test.js、validation/reuse.tap.gz	没有真实委托或券商授权验证
+13.2	调度过程单飞与原风险权限	src/research/shortline-notice-scheduler.js	server.js 定时回调	重入或角色变化可能突破原启动条件	提交前复核本轮时钟、交易日及角色	faults.md	未在盘中故障注入
+14.1	消除重复请求、重复任务和重复磁盘写入	src/server/research-workspace-job.js、src/strategy/persistent-research-cache.js	runWorkspaceJob、server.js 磁盘研究读写	旧文件可能过时覆盖，重复字节再次处理	保留在途 reads Map，局部重用有界已验证结果	efficiency-receipts.json、tests/intelligence-cache-efficiency.test.js	不同数据基础不能复用
+15.1	增量结果与全量一致	src/strategy/persistent-research-cache.js、src/strategy/research-v2-persistent-research-cache.js	普通与research-v2缓存消费者	热读、换日、输入更正或调用者修改可影响后续计算	绑定输入身份、日期与适配器，返回独立值	tests/intelligence-cache-efficiency.test.js、efficiency-receipts.json，另有同花顺真实120根行情双版本扫描哈希一致	真实全A文件集尚未压测
+15.2	前缀计算无需重复解析且结果等价	src/core/adaptive-market-lab.js	indexForecast	逐条预测重复计算完整历史可知时点	维护前缀最大时点，保留晚到日期约束	uncertainty.md、index-performance.json	未计生产端到端耗时
+16.1	批量、内存、磁盘与尾部退化	src/strategy/persistent-research-cache.js	server.js 原磁盘扫描	目录文件多、热读频繁、更正写容易隐性变慢	限量枚举、有界复用、内容与锁校验	efficiency-receipts.json，16票×120根、1516目录项	更正成本上升，见20.16，开盘负载未认证
+17.1	风险优先、资源预算、合批与续接	src/server/worker-admission-budget.js、src/research/shortline-notice-scheduler.js	研究worker与单独风险worker	慢工作簿耗尽本轮15秒预算	修正预算占用、下一轮从后续工作簿继续，保留原风险独立槽位	faults.md、tests/worker-admission-budget.test.js，validation/reuse.tap.gz	真实高峰延迟需在线观测
+18.1	原系统健康诊断及隐私	server.js 的 systemReadinessFor、src/core/system-readiness.js	/api/system/readiness、/api/state、/api/mobile-digest	本轮收齐时间可能晚于函数入参默认时钟	收齐后取默认时点，显式历史照旧，回拨仍拒绝	architecture.md，专项3/3、组合66/66、隔离HTTP 1/1	双端实机、生产可用率未测
+19.1	重复模块、依赖循环和无消费者	audit-imports.cjs、V6_BO/src	server、脚本、UI、测试、worker入口	只看源码文件名会把worker判死代码，延迟加载形成静态环	基线2687、修后2691份AST，按实际入口复核10个循环和1个worker，复用缓存	architecture.md、validation/imports-baseline.json、validation/imports-final.json	动态表达式和外部调用另计，无全量活性证明
+20.01	预测准确	src/core/adaptive-market-lab.js	indexForecast	旧点预测没有同窗零收益误差基线	加入同结局MAE	interval-replay.json 常规189对、冲击169对	合成样本不能推出现实准确率变化
+20.02	概率校准	src/core/probability-reliability.js	evaluate、只读研究报告	单日桶、逐条身份冲突可伪造充足样本	等分母报告，缺失明确	probability.md，校准与留出各100行	未认证生产概率
+20.03	样本外稳定	src/core/adaptive-market-lab.js	indexForecast	缺成熟误差范围	合成样本中同步报告区间覆盖与宽度	interval-replay.json 常规159区间、冲击139区间	无独立真市场效应分母
+20.04	策略错误	src/core/strategy-health-monitor.js	src/core/unified-strategy-project.js	盈亏未必是错误	已有冻结结局与异常条件保留，复跑策略健康	tests/fayo-a-strategy-health-integrity.test.js，validation/reuse.tap.gz	独立实盘策略错误率未知
+20.05	风险识别	src/core/system-readiness.js、src/core/paper-order-state-machine.js	编辑者就绪度、账户归约	健康假阳性可干扰运维判断	修复跨毫秒误判，原权限/风险规则另测	architecture.md 的3个时钟样本、真实本地HTTP	未测真实风险事件检出率
+20.06	归因质量	src/core/research-causal-diagnostics.js	src/core/evolution-research-statistics.js	晚到证据改变历史解释	时点一致性对照和事前冻结备选复核	factors.md、validation/reuse.tap.gz	有真实结果的因果解释正确率未知
+20.07	漂移发现	src/core/probability-reliability.js	evaluate	只看事件频率漏掉预测偏差漂移	新增平均预测、偏差和Brier变化	probability.md，两个100行窗口同为60%正类	真实漂移延迟和误警率未知
+20.08	因子边际贡献	src/core/factor-marginal-contribution.js	src/core/factor-shadow-evolution.js	同窗比较及数据血缘需核实	同截面冻结和逐因子撤销试验	factors.md 的同池五日样本	无新成熟真实净收益分母
+20.09	缺陷发现	tests/intelligence-readiness-observation.test.js、tests/shortline-notice-faults.test.js	Node 原生测试	正常路径测试漏掉跨毫秒和迟退避	相同样本回放修前修后	architecture.md 的1/3失败→0/3，faults.md 另计	因种子父测试包含子测试，不累加作缺陷数
+20.10	故障恢复	src/research/shortline-notice-scheduler.js	server.js 定时器	失败后易早重试或阻塞其它簿	从已观察失败时刻起退避并轮转	faults.md，4种子192轮及3个短序列	无生产恢复时长分布
+20.11	全市场扫描	src/strategy/persistent-research-cache.js	原磁盘扫描	扫描输入规模影响对比	固定16票使用原扫描函数，对照输出哈希	efficiency.md、efficiency-receipts.json，11轮取热路径后10轮中位33.493→24.885ms	16票不是全市场，未报告全A扫描性能
+20.12	个股分析	src/strategy/persistent-research-cache.js、server.js	原disk-save与disk-scan单票评分	合成重放不能验证真实个股数据与评分一致性	同一份沪股120根真实历史K线经原适配、保存、读盘、扫描	efficiency-market.json，1只同股前后结果哈希相同，来源字段0/4→4/4	单票分析端到端时延、全体股票提升率未测
+20.13	模型耗时	src/core/adaptive-market-lab.js	indexForecast	重复前缀判断扩大计算成本	相同模型输出与新诊断分别核对	index-performance.json，600行、8轮，每轮30次	合成单进程，未测生产工作区排队
+20.14	CPU	src/core/adaptive-market-lab.js	indexForecast	CPU和墙钟混用会掩盖实际开销	同样本进程CPU逐轮留档	index-performance.json，两组实验各自的medianCpuMs	无组合服务CPU保证
+20.15	内存	src/strategy/persistent-research-cache.js	原热读与扫描	缓存改善耗时但可能扩大常驻内存	固定目录与输入，记录两进程峰值	efficiency-receipts.json，本次peakRssKiB 89084→87624	非专用宿主，未测长期泄漏
+20.16	磁盘	src/strategy/persistent-research-cache.js	原缓存保存、修订、批量读	重复写与更正成本不同	记录提交替换计数和修订耗时	efficiency.md、efficiency-receipts.json，11次同内容替换11→0，更正热路径10轮中位0.588→3.287ms	按此次磁盘实验，未支持声称所有写入更快
+20.17	网络请求	server.js 与本地缓存/健康只读投影	受保护GET与研究回放	研究读请求不应触发外发	按原隔离HTTP守卫核对实际无外发，离线回放另计	validation/readiness-http.tap.gz、efficiency-market.json：同花顺、腾讯、东财各一次，状态200、501、503	没有生产供应商请求量的前后分母
+20.18	重复计算	src/core/adaptive-market-lab.js、src/strategy/persistent-research-cache.js	预测前缀计算、缓存重放	重复验证相同前缀或已验证内容	单向维护前缀与有界复用	index-performance.json、efficiency-receipts.json	换时钟、更正和文件变化仍须重新验证
+20.19	高峰稳定	src/server/worker-admission-budget.js、src/research/shortline-notice-scheduler.js	风险独立槽位与研究调度	长工作簿和重入影响相邻研究资源	预算、退避、保留风险槽位的隔离验证	faults.md、validation/reuse.tap.gz	未接真实开盘请求流量，无生产 p95/p99
+20.20	原功能回归	tests/、scripts/（仓库根与V6_BO）	两批改动组合入口	专项测试不足以认证其它功能	分别留存定向/组合/全量与边界	README.md、validation/，以第二批 f8cd35b 的独立回归为准	全量使用最终提交实测，不以旧基线摘要代替
+21.1	许可证、生产边界、成本	research.md、research-receipts.json	研究材料与生产依赖清单	代码许可与金融数据使用权不同	逐文件许可证核实，不新增生产模型API或付费服务	research.md、git diff c958da0 -- ':(glob)**/package*.json'	未授予任何供应商市场数据再分发权
+21.2	保护账户与系统权限	server.js、src/core/system-readiness.js	原编辑者GET与双端共享投影	私有错误、账户路径可能随健康诊断暴露	真实HTTP及指定异常消息的白名单测试	validation/readiness-http.tap.gz、validation/readiness-fixed.tap.gz	未接实际用户账户或生产通知
+22.1	第一批算法、第二批工程各自闭环	Git ae2b772、f8cd35b	独立分支与原消费者	一次大改不利于隔离和追溯	分两批独立提交，后续用组合工程运行	git show ae2b772、git show f8cd35b、各专项回执	最终组合版本与运行环境见本分支总交接
+23.1	受阻继续做独立工作、控制高成本	src/server/worker-admission-budget.js、专项验证材料	本组研究、工程和验证	真实成熟样本、生产访问不齐	同样本隔离反例、已有真实档案重新回放、记录适用边界	factors.md、faults.md、architecture.md	真实风险事件和长期观察缺失时保留未知
+24.1	研究、台账、代码缺陷、性能和安全交接	本目录各专项报告与逐项测试	开发、复核、接收方	独立实验和部署状态易混淆	固定样本分母及 SHA、源码路径、限制、回滚	research.md、probability.md、uncertainty.md、factors.md、faults.md、architecture.md、efficiency-receipts.json	仅按各回执的验证范围验收
+24.2	完整回归、PR、共享冲突、回退	本分支 Git、相关PR、工作区总交接	本组独立交付	远端新 SHA、共享文件、未测项需可追溯	三方合成核对 E1，分批提交和复跑说明	architecture.md、README.md、专项 PR #665，代码提交 ae2b772 与 f8cd35b	需将最终回归结论绑定提交，生产部署单列
+25.1	独立开发、受限合并与部署	独立工作树、两批提交	本组负责开发、测试、交接	共享入口不允许覆盖已有工作	局部更改原函数、冲突复核、保留各方增量	architecture.md，E1 #663、E2 #662、E3 #664	本专项开发验证可独立完成，主线合并与生产部署另有授权
+26.1	以实际智能、可靠性、效率衡量	原预测、研究缓存、调度器、健康入口	研究工作区、编辑者健康、既有worker	代码与依赖数量不衡量业务收益	同一组输入比较修复效果、性能及退化	20.01至20.20逐项分母及独立回执	真实预测收益、完整市场开盘稳定性待现场成熟证据

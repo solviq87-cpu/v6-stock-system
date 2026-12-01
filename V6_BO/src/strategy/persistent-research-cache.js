@@ -1,42 +1,155 @@
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const {adaptCachedKline}=require('./cached-kline-adapter');
-const codeOk=c=>/^\d{6}$/.test(String(c));
-const allowed=new Set(['imported','simulated','eastmoney-cache','akshare-cache','tonghuashun-cache']);
-function safeRoot(root){const p=path.resolve(root);if(p===path.parse(p).root)throw Error('不允许磁盘根目录');return p;}
-function store(root,{code,rows,name='',cachedAt=Date.now(),origin='imported'}={}){
- if(!codeOk(code)||!allowed.has(origin)||!Array.isArray(rows)||rows.length<27||rows.length>500)throw Error('缓存字段非法');
- const now=Date.now(),audit=adaptCachedKline(String(code),{rows,name},{cachedAt,now});
- if(audit.error)throw Error(audit.error);
- const dir=safeRoot(root);fs.mkdirSync(dir,{recursive:true,mode:0o700});
- if(fs.lstatSync(dir).isSymbolicLink())throw Error('缓存目录不能是符号链接');
- const payload={schema:1,code:String(code),name:String(name).slice(0,50),rows,cachedAt,origin,verifiedLive:false};
- const raw=JSON.stringify(payload);if(Buffer.byteLength(raw)>400000)throw Error('缓存超过400KB');
- const hash=crypto.createHash('sha256').update(raw).digest('hex');
- const target=path.join(dir,code+'.json');const temp=path.join(dir,'.'+code+'.'+process.pid+'.'+crypto.randomBytes(6).toString('hex')+'.tmp');
- try{if(fs.lstatSync(target).isSymbolicLink())throw Error('拒绝覆盖符号链接缓存');}catch(e){if(e.code!=='ENOENT')throw e;}
- try{fs.writeFileSync(temp,JSON.stringify({hash,payload}),{mode:0o600,flag:'wx'});fs.renameSync(temp,target);}finally{try{fs.unlinkSync(temp);}catch{}}
- return {code:String(code),hash,cachedAt,origin};
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const {readBoundedEvidenceBytes} = require('../core/bounded-evidence-json');
+const {withAccountLock} = require('../core/account-process-lock');
+const {aShareCalendarDate, MAX_MARKET_INSTANT} = require('../core/a-share-calendar');
+const {adaptCachedKline} = require('./cached-kline-adapter');
+
+const allowed = new Set(['imported','simulated','eastmoney-cache','akshare-cache','tonghuashun-cache']);
+const codeOk = code => /^\d{6}$/.test(String(code));
+const digest = value => crypto.createHash('sha256').update(value).digest('hex');
+const readOptions = {maxBytes:500000};
+
+function safeRoot(root) {
+  const dir = path.resolve(root);
+  if (dir === path.parse(dir).root) throw Error('不允许磁盘根目录');
+  return dir;
 }
-function read(root,code,{now=Date.now()}={}){
- if(!codeOk(code))return {stock:null,error:'代码无效'};
- let raw;try{
-  const file=path.join(safeRoot(root),String(code)+'.json');
-  const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));
-  try{const st=fs.fstatSync(fd);if(!st.isFile()||st.size>500000)return {stock:null,error:'磁盘缓存超限或类型非法'};
-   raw=fs.readFileSync(fd,'utf8');}finally{fs.closeSync(fd);}
- }catch{return {stock:null,error:'磁盘缓存不存在或不安全'};}
- if(Buffer.byteLength(raw)>500000)return {stock:null,error:'磁盘缓存超限'};
- try{
-  const {hash,payload}=JSON.parse(raw);if(payload.schema!==1||payload.code!==String(code)||!allowed.has(payload.origin))throw Error('结构不合法');
-  if(crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex')!==hash)throw Error('校验和不匹配');
-  const result=adaptCachedKline(String(code),payload,{cachedAt:payload.cachedAt,now});
-  if(result.stock){result.stock.dataAudit.origin='persisted-research-cache';result.stock.dataAudit.declaredSource=payload.origin;}
-  return result;
- }catch(e){return {stock:null,error:'缓存损坏：'+e.message};}
+
+// Keep only the original fields used by the K-line adapter's period, basis and
+// observation gates. Other in-memory state does not belong in a disk receipt.
+function snapshotMetadata(snapshot){
+  const metadata={};
+  for(const key of ['adjust','adjustment','priceBasis','frequency','period','complete','finalized','observedAt','receivedAt']){
+    if(snapshot[key]!=null)metadata[key]=snapshot[key];
+  }
+  if(snapshot.priceAdjustment!=null)metadata.priceAdjustment={mode:snapshot.priceAdjustment?.mode};
+  if(typeof snapshot.src==='string'&&/^[a-zA-Z0-9_.-]{1,60}$/.test(snapshot.src))metadata.src=snapshot.src;
+  if(metadata.receivedAt==null&&metadata.observedAt!=null)metadata.receivedAt=metadata.observedAt;
+  return metadata;
 }
-function list(root,{limit=100}={}){
- const dir=safeRoot(root);let names=[];try{names=fs.readdirSync(dir);}catch{return [];}
- return names.filter(x=>/^\d{6}\.json$/.test(x)).sort().filter(x=>{try{return fs.lstatSync(path.join(dir,x)).isFile();}catch{return false;}}).slice(0,Math.min(100,Math.max(1,limit))).map(x=>x.slice(0,6));
+
+function checkedPacket(bytes, code) {
+  const {hash,payload} = JSON.parse(bytes);
+  if (payload?.schema !== 1 || payload.code !== code || !allowed.has(payload.origin) ||
+      !Number.isSafeInteger(payload.cachedAt) || payload.cachedAt <= 0 || payload.verifiedLive !== false ||
+      !Array.isArray(payload.rows) || payload.rows.length < 27 || payload.rows.length > 500)
+    throw Error('缓存结构不合法');
+  if (digest(JSON.stringify(payload)) !== hash) throw Error('校验和不匹配');
+  return {hash,payload};
 }
-module.exports={store,read,list};
+
+function existing(file, code) {
+  try { return checkedPacket(readBoundedEvidenceBytes(file,readOptions).raw,code); }
+  catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+}
+
+function list(root,{limit=100}={}) {
+  const dir = safeRoot(root);
+  try {
+    if (fs.realpathSync(dir) !== dir) return [];
+    const entries = fs.readdirSync(dir,{withFileTypes:true});
+    return entries.filter(entry => entry.isFile() && /^\d{6}\.json$/.test(entry.name))
+      .map(entry => entry.name.slice(0,6)).sort().slice(0,Math.min(100,Math.max(1,limit)));
+  } catch { return []; }
+}
+
+function createPersistentResearchCache(adapt) {
+  // At most 32 validated stocks × 500 flattened OHLCV bars in each adapter.
+  // Each access still reads the authorized file and fingerprints all its bytes.
+  const recent = new Map();
+  function store(root,{code,rows,name='',snapshot,cachedAt=Date.now(),origin='imported'}={}) {
+    const now=Date.now();
+    let metadata={};
+    if(snapshot!==undefined){
+      if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot)||
+          [snapshot.code,snapshot.symbol].some(id=>id!=null&&String(id)!==String(code)))
+        throw Error('原始缓存证券标识不一致');
+      rows=snapshot.rows;name=snapshot.name??name;
+      metadata=snapshotMetadata(snapshot);
+      if([snapshot.source,snapshot.src,snapshot.origin,snapshot.feed?.source].includes('simulated'))origin='simulated';
+    }
+    if(!Number.isSafeInteger(cachedAt)||cachedAt<=0||cachedAt>now||metadata.receivedAt>cachedAt)
+      throw Error('缓存回执时序无效');
+    if (!codeOk(code) || !allowed.has(origin) || !Array.isArray(rows) || rows.length<27 || rows.length>500) throw Error('缓存字段非法');
+    code=String(code);
+    const audit=adapt(code,{rows,name,...metadata},{cachedAt,now});
+    if(audit.error)throw Error(audit.error);
+    const dir=safeRoot(root);
+    fs.mkdirSync(dir,{recursive:true,mode:0o700});
+    if(fs.realpathSync(dir)!==dir)throw Error('缓存目录不能是符号链接');
+    const payload={schema:1,code,name:String(name).slice(0,50),rows,cachedAt,origin,verifiedLive:false,...metadata};
+    const raw=JSON.stringify(payload);
+    if(Buffer.byteLength(raw)>400000)throw Error('缓存超过400KB');
+    const hash=digest(raw),receipt={code,hash,cachedAt,origin};
+    const file=path.join(dir,code+'.json');
+    // Replay is a read. Do not replace the inode, touch the data clock or
+    // acquire a writer lease for bytes already committed on disk.
+    const prior=existing(file,code);
+    if(prior?.hash===hash)return receipt;
+    const temp=path.join(dir,'.'+code+'.'+process.pid+'.'+crypto.randomBytes(8).toString('hex')+'.tmp');
+    const fd=fs.openSync(temp,'wx',0o600);
+    try {
+      try{fs.writeFileSync(fd,JSON.stringify({hash,payload}));}finally{fs.closeSync(fd);}
+      if(!prior){
+        // Only the first publisher can win this target; never replace a raced creation.
+        try { fs.linkSync(temp,file);return receipt; }
+        catch(error){if(error.code!=='EEXIST')throw error;}
+      }
+      return withAccountLock(file,()=>{
+        const current=existing(file,code);
+        if(!current)throw Error('缓存已变化，请重试');
+        if(current.hash===hash)return receipt;
+        const currentAt=current.payload.receivedAt??current.payload.cachedAt;
+        const incomingAt=payload.receivedAt??cachedAt;
+        if(current.payload.cachedAt>cachedAt||currentAt>incomingAt)throw Error('拒绝以旧回执覆盖较新缓存');
+        if(currentAt===incomingAt){
+          if(JSON.stringify({...payload,cachedAt:current.payload.cachedAt})===JSON.stringify(current.payload))
+            return {...receipt,cachedAt:current.payload.cachedAt,hash:current.hash};
+          throw Error('同一时点缓存证据冲突，保留原文件');
+        }
+        if(current.payload.cachedAt===cachedAt)throw Error('同一时点缓存证据冲突，保留原文件');
+        if(current.payload.rows.at(-1)?.date>rows.at(-1).date)throw Error('拒绝以较旧交易日覆盖较新缓存');
+        fs.renameSync(temp,file);
+        return receipt;
+      });
+    } finally { try{fs.unlinkSync(temp);}catch(error){if(error.code!=='ENOENT')throw error;} }
+  }
+
+  function read(root,code,{now=Date.now()}={}) {
+    if(!codeOk(code))return {stock:null,error:'代码无效'};
+    code=String(code);
+    let bytes;
+    try { bytes=readBoundedEvidenceBytes(path.join(safeRoot(root),code+'.json'),readOptions).raw; }
+    catch { return {stock:null,error:'磁盘缓存不存在或不安全'}; }
+    try {
+      // Raw fingerprint includes the schema, origin, all risk fields, receipt,
+      // and stored checksum. mtime and size alone would miss in-place corruption.
+      const key=code+'/'+digest(bytes);
+      let entry=recent.get(key);
+      const observedAt=entry?.stock.dataAudit.observedAt;
+      const validClock=Number.isSafeInteger(now)&&now>0&&now<=MAX_MARKET_INSTANT;
+      const today=validClock?aShareCalendarDate(now):null;
+      if(entry&&(!today||now<entry.stock.dataAudit.cachedAt||now<observedAt||now-observedAt>86400000))
+        return {stock:null,error:'缓存无可信采集时间或超过24小时，拒绝研究扫描'};
+      if(!entry || entry.day!==today) {
+        const {payload}=checkedPacket(bytes,code);
+        if(payload.cachedAt>now||payload.receivedAt>payload.cachedAt)return {stock:null,error:'缓存回执时序无效'};
+        const result=adapt(code,payload,{cachedAt:payload.cachedAt,now});
+        if(!result.stock)return result;
+        Object.assign(result.stock.dataAudit,{origin:'persisted-research-cache',declaredSource:payload.origin});
+        if(payload.origin==='simulated')result.stock.feed.source='simulated';
+        entry={day:today,stock:result.stock};
+        recent.set(key,entry);
+        if(recent.size>32)recent.delete(recent.keys().next().value);
+      }
+      const {stock}=entry;
+      return {stock:{...stock,feed:{...stock.feed},bars:stock.bars.map(bar=>({...bar})),
+        dataAudit:{...stock.dataAudit,cacheAgeMs:now-stock.dataAudit.observedAt}},error:null};
+    }catch(error){return {stock:null,error:'缓存损坏：'+error.message};}
+  }
+  return {store,read,list};
+}
+module.exports={...createPersistentResearchCache(adaptCachedKline),createPersistentResearchCache};
