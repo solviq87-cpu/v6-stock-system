@@ -115,6 +115,16 @@ const server=http.createServer((req,res)=>{
   await page.evaluate(()=>window.renderRoute('settings','diagnostics'));
   await page.evaluate(()=>{window.activeContext.state.taskState={note:'更新后的任务状态'};window.stateListeners.forEach(fn=>fn());});
   assert.equal(await page.getByText('更新后的任务状态',{exact:true}).isVisible(),true,'diagnostics do not freeze at route-open time');
+  await page.evaluate(()=>{window.activeContext.state.taskState={scan:{note:'第一份后台记录'}};window.stateListeners.forEach(fn=>fn());});
+  const diagnostic=page.locator('details[data-diagnostic-path]').filter({hasText:'第一份后台记录'});
+  await diagnostic.locator('summary').click();
+  await page.getByText('第一份后台记录',{exact:true}).waitFor();
+  const original=await diagnostic.elementHandle();
+  await page.evaluate(()=>window.stateListeners.forEach(fn=>fn()));
+  assert.ok(await original.evaluate(node=>node.isConnected&&node.open),'identical diagnostics preserve DOM and disclosure');
+  await page.evaluate(()=>{window.activeContext.state.taskState.scan.note='新的后台记录';window.stateListeners.forEach(fn=>fn());});
+  await page.getByText('新的后台记录',{exact:true}).waitFor();
+  assert.equal(await page.locator('details[data-diagnostic-path]').filter({hasText:'新的后台记录'}).evaluate(node=>node.open),true,'real changes preserve the same diagnostic group disclosure');
   await page.evaluate(()=>window.renderRoute('opportunities','ranked'));
   const datedStatus=await page.locator('#mount .fy-note').innerText();
   assert.match(datedStatus,/系统精选.*待核验/,'an undated result is not an observed zero');
