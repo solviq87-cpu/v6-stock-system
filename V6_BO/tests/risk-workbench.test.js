@@ -260,6 +260,9 @@ test('a disappeared source conflict stays unknown until the original independent
     id,status:'fresh-unverified',quote:{code,exchange:'SH',currency:'CNY',adjustment:'unadjusted',status:'normal',
       price:9.3,previousClose:10,quoteAt:f.now-1}}))});
   assert.equal(consensus.status,'sources-agree-unverified');
+  const duplicated={...consensus,supportingProviders:['eastmoney','eastmoney']};
+  const unresolved=buildRiskWorkbench(f.inputs({alerts,market:{conflicts:[duplicated]}}));
+  assert.equal(risk(unresolved,'quote/'+code).status,'unknown');
   const restored=buildRiskWorkbench(f.inputs({alerts,market:{conflicts:[consensus]}}));
   const row=risk(restored,'quote/'+code);assert.equal(row.status,'resolved');assert.equal(row.evidenceStatus,'available');
   assert.equal(row.references.kind,'source-consensus');assert.equal(row.references.sourceEvidence.length,2);

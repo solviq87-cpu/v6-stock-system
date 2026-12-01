@@ -64,6 +64,26 @@ function options({priceToleranceBps,previousCloseToleranceBps,timeGapMs,maxAgeMs
   !Number.isSafeInteger(maxAgeMs)||maxAgeMs<1000||maxAgeMs>30000)
   throw Error('多源报价核对阈值无效');
 }
+// Callers bound the input to 2–8 eligible publisher rows.
+function compareQuoteGroups(voting,{priceToleranceBps,previousCloseToleranceBps,timeGapMs}){
+ const quorum=voting.length<=3?2:Math.floor(voting.length/2)+1;
+ const groups=[];
+ for(let mask=1;mask<(1<<voting.length);mask++){
+  const group=voting.filter((_,i)=>(mask&(1<<i))!==0);
+  if(group.length<quorum)continue;
+  const times=group.map(x=>x.quoteAt),prices=group.map(x=>x.price),closes=group.map(x=>x.previousClose);
+  if(Math.max(...times)-Math.min(...times)>timeGapMs||
+     bps(Math.min(...prices),Math.max(...prices))>priceToleranceBps||
+     bps(Math.min(...closes),Math.max(...closes))>previousCloseToleranceBps)continue;
+  groups.push(group);
+ }
+ if(!groups.length)return {status:'source-price-or-time-conflict',matched:[]};
+ const size=Math.max(...groups.map(x=>x.length));
+ const best=groups.filter(g=>g.length===size);
+ // Equally sized but different coherent sets have no unambiguous winner.
+ if(best.length!==1)return {status:'ambiguous-price-groups',matched:[]};
+ return {status:best[0].length===voting.length?'sources-agree-unverified':'partial-source-agreement-unverified',matched:best[0]};
+}
 function fuseMultiSourcePrices({code,now,sources,priceToleranceBps=30,previousCloseToleranceBps=5,timeGapMs=5000,maxAgeMs=15000,tradingDates}={}){
  if(!validCode(code)||!validClock(now)||
   !Array.isArray(sources)||sources.length<1||sources.length>8)
@@ -165,26 +185,12 @@ function fuseMultiSourcePrices({code,now,sources,priceToleranceBps=30,previousCl
  // as evidence, but they never create an apparently corroborated price.
  const voting=valid.filter(s=>s.publisherCandidate);
  if(voting.length<2)return {...base,status:'insufficient-comparable-sources'};
- const quorum=voting.length<=3?2:Math.floor(voting.length/2)+1;
- const groups=[];
- for(let mask=1;mask<(1<<voting.length);mask++){
-  const group=voting.filter((_,i)=>(mask&(1<<i))!==0);
-  if(group.length<quorum)continue;
-  const times=group.map(x=>x.quoteAt),prices=group.map(x=>x.price),closes=group.map(x=>x.previousClose);
-  if(Math.max(...times)-Math.min(...times)>timeGapMs||
-     bps(Math.min(...prices),Math.max(...prices))>priceToleranceBps||
-     bps(Math.min(...closes),Math.max(...closes))>previousCloseToleranceBps)continue;
-  groups.push(group);
- }
- if(!groups.length)return {...base,status:'source-price-or-time-conflict'};
- const size=Math.max(...groups.map(x=>x.length));
- const best=groups.filter(g=>g.length===size);
- // Equally sized but different coherent sets have no unambiguous winner.
- if(best.length!==1)return {...base,status:'ambiguous-price-groups'};
- const matched=best[0],ids=new Set(matched.map(x=>x.id));
+ const {status,matched}=compareQuoteGroups(voting,{priceToleranceBps,previousCloseToleranceBps,timeGapMs});
+ if(!matched.length)return {...base,status};
+ const ids=new Set(matched.map(x=>x.id));
  for(const status of sourceStatuses)status.inConsensus=ids.has(status.provider);
  const representative=[...matched].sort((a,b)=>b.quoteAt-a.quoteAt||a.id.localeCompare(b.id))[0];
- return {...base,status:matched.length===voting.length?'sources-agree-unverified':'partial-source-agreement-unverified',
+ return {...base,status,
   // An observed price from one confirming provider, NEVER an invented average.
   referencePrice:representative.price,representativeProvider:representative.id,
   quoteAt:representative.quoteAt,
@@ -255,4 +261,4 @@ async function checkMultiPublicPrices(config={}){
  return fuseMultiSourcePrices({code,now:currentClock(),tradingDates,sources:[...sources,itick,...extraSources],
   priceToleranceBps,previousCloseToleranceBps,timeGapMs,maxAgeMs});
 }
-module.exports={fuseMultiSourcePrices,checkMultiPublicPrices};
+module.exports={fuseMultiSourcePrices,checkMultiPublicPrices,compareQuoteGroups,ashareQuoteClass};

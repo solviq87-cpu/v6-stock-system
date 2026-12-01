@@ -8,7 +8,7 @@ const crypto = require('node:crypto');
 const defaults = require('../../config/intelligence-center.json');
 const installedCatalog = require('../../public/nova/shortline/catalog.json');
 const {resolveUpstream, sourceLineage} = require('./data-source-lineage');
-const {fuseMultiSourcePrices} = require('./multi-source-price-consensus');
+const {fuseMultiSourcePrices, compareQuoteGroups, ashareQuoteClass} = require('./multi-source-price-consensus');
 const {evaluateThreeToFour,evaluateTemplateLibrary} = require('./intelligence-templates');
 const {spearman, assessFactorRedundancy} = require('./factor-redundancy');
 const {assessFactorReliability} = require('./factor-learning-reliability');
@@ -171,14 +171,19 @@ function intersectMarketDates(marketCalendars = {}, {now = Date.now()} = {}) {
       calendars[market].days.filter(day => !days.includes(day))])), alignment: 'exact-date-intersection'};
 }
 
+const historicalPriceClasses = new Set([
+  'a-share-quote', 'a-share-daily', 'a-share-bars', 'cn-multi-asset', 'cn-quote-execution',
+  'hk-market', 'kr-market', 'jp-equities', 'global-daily', 'global-quote'
+]);
 function sourceIdentity(row) {
   try {
     const identity = resolveUpstream(row.source, row.upstreamGroup);
-    return identity.known && !identity.ambiguous && identity.catalogGroup ? {...identity, market: sourceLineage(row.source)?.market} : null;
+    return identity.known && !identity.ambiguous && identity.catalogGroup ?
+      {...identity, lineage: sourceLineage(row.source)} : null;
   } catch { return null; }
 }
 /** A fresh diagnostic can add a centre block, never grant execution rights. */
-function decisionCrosscheckGate(report, {code, day, now = Date.now(), source = null, config = defaults} = {}) {
+function decisionCrosscheckGate(report, {code, day, now = Date.now(), source = null, candidateQuote = null, config = defaults} = {}) {
   checkedConfig(config);
   const unknown = reason => ({status: 'unknown', blocked: false, canAdmit: false, reason,
     checkedAt: report?.checkedAt || null, sourceEvidence: [], canTrade: false, changesOriginalGates: false});
@@ -188,9 +193,12 @@ function decisionCrosscheckGate(report, {code, day, now = Date.now(), source = n
       checked === null || checked > now || chinaDay(checked) !== day || chinaDay(now) !== day ||
       !Array.isArray(report.sourceStatuses) || report.sourceStatuses.length > 8)
     return unknown('missing-or-mismatched-original-diagnostic');
+  if (report.sourceStatuses.some(row => !row || typeof row.provider !== 'string') ||
+      new Set(report.sourceStatuses.map(row => row.provider)).size !== report.sourceStatuses.length)
+    return unknown('invalid-source-identities');
   const evidence = report.sourceStatuses.filter(row => {
     const identity = sourceIdentity({source: row.provider, upstreamGroup: row.upstreamGroup});
-    return identity && identity.catalogGroup === row.upstreamGroup && row.publisherCandidate === true &&
+    return identity && ashareQuoteClass(identity.lineage) && identity.catalogGroup === row.upstreamGroup && row.publisherCandidate === true &&
       row.status === 'eligible-for-comparison' && finite(row.observedPrice) && row.observedPrice > 0 &&
       finite(row.observedPreviousClose) && row.observedPreviousClose > 0 &&
       Number.isSafeInteger(row.quoteAt) && row.quoteAt <= checked && row.quoteAt <= now &&
@@ -198,25 +206,49 @@ function decisionCrosscheckGate(report, {code, day, now = Date.now(), source = n
   });
   if (evidence.length < 2) return unknown('insufficient-fresh-original-source-evidence');
   const groups = new Set(evidence.map(row => row.upstreamGroup));
-  const validIds = new Set(evidence.map(row => row.provider));
   const conflicted = ['source-price-or-time-conflict', 'ambiguous-price-groups', 'duplicate-upstream-evidence'].includes(report.status);
   const partial = report.status === 'partial-source-agreement-unverified';
-  const agreement = ['sources-agree-unverified', 'partial-source-agreement-unverified'].includes(report.status) &&
-    Array.isArray(report.supportingProviders) && report.supportingProviders.length >= 2 &&
-    report.supportingProviders.every(id => validIds.has(id)) && groups.size >= 2 &&
-    evidence.some(row => row.provider === report.representativeProvider && row.observedPrice === report.referencePrice && row.inConsensus === true);
-  const sourceExcluded = partial && source && report.disagreeingProviders?.includes(source);
+  const agreement = partial || report.status === 'sources-agree-unverified';
+  let candidateConflict = null;
+  if (agreement) {
+    if (report.sourceCount !== report.sourceStatuses.length || groups.size !== evidence.length ||
+        report.sourceStatuses.filter(row => row.status === 'eligible-for-comparison').length !== evidence.length)
+      return unknown('incomplete-or-duplicate-source-evidence');
+    const votes = evidence.map(row => ({id: row.provider, price: row.observedPrice,
+      previousClose: row.observedPreviousClose, quoteAt: row.quoteAt}));
+    const comparison = compareQuoteGroups(votes, {...config.consistency, timeGapMs: config.consistency.maxTimestampGapMs});
+    const supporters = new Set(comparison.matched.map(row => row.id));
+    const matchesList = (list, rows) => Array.isArray(list) && list.length === rows.length &&
+      new Set(list).size === rows.length && rows.every(row => list.includes(row.provider));
+    const supporting = evidence.filter(row => supporters.has(row.provider));
+    const dissenting = evidence.filter(row => !supporters.has(row.provider));
+    if (comparison.status !== report.status ||
+        !matchesList(report.supportingProviders, supporting) || !matchesList(report.disagreeingProviders, dissenting) ||
+        !evidence.every(row => row.inConsensus === supporters.has(row.provider)) ||
+        !supporting.some(row => row.provider === report.representativeProvider && row.observedPrice === report.referencePrice))
+      return { ...unknown('diagnostic-agreement-contradicts-original-values'), status: 'conflict', blocked: true,
+        sourceEvidence: evidence.map(row => ({source: row.provider, upstreamGroup: row.upstreamGroup, quoteAt: row.quoteAt,
+          price: row.observedPrice, previousClose: row.observedPreviousClose, inConsensus: supporters.has(row.provider)})) };
+    if (candidateQuote) {
+      // A valid reading for the same stock a few seconds earlier is evidence
+      // about that tick only. Two prices for the very same source tick conflict.
+      const original = supporting.find(row => row.provider === candidateQuote.source);
+      if (partial) candidateConflict = 'unresolved-publisher-dissent';
+      else if (candidateQuote.code !== code || !original || original.quoteAt !== candidateQuote.quoteAt)
+        return unknown('candidate-quote-not-covered-by-diagnostic');
+      else if (original.observedPrice !== candidateQuote.price) candidateConflict = 'candidate-price-contradicts-original';
+    }
+  }
+  const sourceExcluded = Boolean(agreement && source && !report.supportingProviders.includes(source));
   const contradict = (a, b) => gap(a.observedPrice, b.observedPrice, 10000) > config.consistency.priceToleranceBps ||
     gap(a.observedPreviousClose, b.observedPreviousClose, 10000) > config.consistency.previousCloseToleranceBps ||
     Math.abs(a.quoteAt - b.quoteAt) > config.consistency.maxTimestampGapMs;
   const hasConflict = evidence.some((row, i) => evidence.slice(i + 1).some(other => contradict(row, other)));
   if (conflicted && !hasConflict && groups.size === evidence.length) return unknown('diagnostic-status-contradicts-original-values');
-  const supporting = evidence.filter(row => report.supportingProviders?.includes(row.provider));
-  const supporterConflict = agreement && supporting.some((row, i) => supporting.slice(i + 1).some(other => contradict(row, other)));
   if (!conflicted && !agreement) return unknown('unresolved-original-diagnostic-status');
-  return {status: conflicted || sourceExcluded || supporterConflict ? 'conflict' : 'observed-agreement', blocked: Boolean(conflicted || sourceExcluded || supporterConflict),
-    canAdmit: !conflicted && !sourceExcluded && !supporterConflict && agreement,
-    reason: supporterConflict ? 'center-tolerance-exceeded' : sourceExcluded ? 'candidate-source-outside-consensus' : report.status,
+  const blocked = Boolean(conflicted || sourceExcluded || candidateConflict);
+  return {status: blocked ? 'conflict' : 'observed-agreement', blocked, canAdmit: agreement && !blocked,
+    reason: candidateConflict || (sourceExcluded ? 'candidate-source-outside-consensus' : report.status),
     checkedAt: report.checkedAt, sourceEvidence: evidence.map(row => ({source: row.provider, upstreamGroup: row.upstreamGroup,
       quoteAt: row.quoteAt, price: row.observedPrice, previousClose: row.observedPreviousClose, inConsensus: row.inConsensus === true})),
     excludedSources: Array.isArray(report.disagreeingProviders) ? [...report.disagreeingProviders] : [],
@@ -285,15 +317,20 @@ function auditCenterInputs(records = [], {purpose = 'backtest', now = Date.now()
     const row = recordView(original), known = instant(row.knownAt), observed = instant(row.observedAt), available = instant(row.availableAt);
     const identity = sourceIdentity(row);
     const sessionClose = purpose === 'liveExecution' ? null : marketClose(calendars[row.market], row.market, row.day);
-    let reason = !real(original) ? 'non-real-sample' :
+    let reason = !real(original) || isLearningTestSample(original) ? 'non-real-sample' :
+      ['revoked','withdrawn','retracted','invalidated','sourceConflict','quoteSourceConflict','conflict'].some(key => original[key] === true) ?
+        'withdrawn-or-conflicting-evidence' :
       !/^[A-Za-z0-9.:-]{1,48}$/.test(row.code) || !dayOk(row.day) || !/^[A-Z]{2,12}$/.test(row.market) ? 'invalid-identity-or-date' :
       row.adjustment !== expected ? 'adjustment-mismatch' :
       !identity ? 'unregistered-or-ambiguous-upstream' :
-      identity.market && identity.market !== 'GLOBAL' && identity.market !== row.market ? 'source-market-mismatch' :
+      identity.group !== identity.catalogGroup ? 'conflicting-upstream-declaration' :
+      identity.lineage.market !== 'GLOBAL' && identity.lineage.market !== row.market ? 'source-market-mismatch' :
       known === null || observed === null ? 'missing-original-time' :
       known > now || observed > known ? 'future-or-backdated-time' :
       available === null || available < known || available > now ? 'unavailable-or-backdated-admission' :
       row.observationKind === 'historical-daily-bar' && !capturedHistoricalBar(row) ? 'invalid-historical-receipt-evidence' :
+      !(purpose === 'liveExecution' ? ashareQuoteClass(identity.lineage) : historicalPriceClasses.has(identity.lineage.dataClass)) ?
+        'incompatible-price-source-class' :
       chinaDay(observed) !== row.day && row.market === 'CN' && !capturedHistoricalBar(row) ? 'source-day-mismatch' :
       purpose !== 'liveExecution' && sessionClose === null ? 'missing-market-close-evidence' :
       purpose !== 'liveExecution' && (observed < sessionClose || known < sessionClose || now < sessionClose) ? 'incomplete-daily-close-evidence' :
@@ -896,7 +933,7 @@ function buildIntelligenceResearch({day, now = Date.now(), archive = null, bars 
       quoteDiagnostics.push({...report, centerGate: decisionCrosscheckGate(report, {code: item.code, day, now, config})}); }
     catch (error) { quoteDiagnostics.push({code: item?.code || null, status: 'invalid-original-quote-evidence', reason: error.message, referencePrice: null, canTrade: false}); }
   }
-  const views = records.filter(real).map(recordView), fields = ['open', 'high', 'low', 'close', 'volume', 'amount'];
+  const views = records.filter(row => real(row) && !isLearningTestSample(row)).map(recordView), fields = ['open', 'high', 'low', 'close', 'volume', 'amount'];
   const timed = views.filter(row => instant(row.knownAt) !== null && instant(row.observedAt) !== null && instant(row.observedAt) <= instant(row.knownAt) && instant(row.knownAt) <= now);
   const completeRows = views.filter(row => fields.every(key => finite(row[key]))), comparisonRows = backtest.comparisons.filter(row => row.independentSources >= 2 && !['duplicate-upstream-evidence', 'too-many-source-records'].includes(row.status));
   const currentQuoteChecks = quoteDiagnostics.filter(row => row.centerGate && row.centerGate.status !== 'unknown');
@@ -907,10 +944,12 @@ function buildIntelligenceResearch({day, now = Date.now(), archive = null, bars 
   const otherComparisons=intakeQuality?comparisonRows.filter(row=>!row.observations.some(value=>value.captureProtocol==='center-hfq-history-v1')):comparisonRows;
   const historicalCompared=otherComparisons.length+(intakeQuality?.comparableGroups||0),
     historicalConsistent=otherComparisons.filter(row=>row.status==='admitted').length+(intakeQuality?.consistentGroups||0);
-  const originalQuotes = quoteDiagnostics.flatMap(report => (Array.isArray(report.sourceStatuses) ? report.sourceStatuses : []).filter(row => {
+  const originalQuotes = quoteDiagnostics.flatMap(report => (Array.isArray(report.sourceStatuses) && report.sourceStatuses.length <= 8 ? report.sourceStatuses : []).filter(row => {
+    if (!row || !['eligible-for-comparison', 'stale-quote', 'dated-snapshot'].includes(row.status)) return false;
+    const identity = sourceIdentity({source: row.provider, upstreamGroup: row.upstreamGroup});
     const checkedAt = instant(report.checkedAt), originalAt = instant(row.quoteAt);
     return checkedAt !== null && checkedAt <= now && Number.isSafeInteger(row.quoteAt) && originalAt !== null && originalAt <= checkedAt &&
-      finite(row.observedPrice) && row.observedPrice > 0 && sourceIdentity({source: row.provider, upstreamGroup: row.upstreamGroup});
+      finite(row.observedPrice) && row.observedPrice > 0 && identity && identity.catalogGroup === row.upstreamGroup && ashareQuoteClass(identity.lineage);
   }));
   const continuity = [];
   const scopes = new Map();

@@ -1043,9 +1043,9 @@
       "dataClass": "us-rates",
       "market": "US",
       "access": "registered-only",
-      "adapter": "candidate",
+      "adapter": "treasury-yield-curve.js",
       "evidenceUrl": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates",
-      "note": "Treasury yield data, vintage and official effective dates require capture"
+      "note": "Operator-requested annual nominal par yield CSV; 2Y and 10Y rates in percent, original release and revision times unknown"
     },
     {
       "id": "ecb-fx-daily",

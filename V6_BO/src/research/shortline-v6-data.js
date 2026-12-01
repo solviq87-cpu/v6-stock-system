@@ -7,6 +7,7 @@ const { aShareCalendarDate, assessDailyBarFinality } = require('../core/a-share-
 const { normalizeDay } = require('../core/limit-reason-evidence');
 const { validTradingDate } = require('../strategy/cached-kline-adapter');
 const {canonicalTheme,references,sealTime,groupPool}=require('../../public/nova/shortline/structure-core');
+const { collectionIssue } = require('./market-collection-issue');
 const { createHash } = require('node:crypto');
 
 const CN = 8 * 3600000;
@@ -376,8 +377,8 @@ function createShortlineV6Reader({getState,readCloseReviewEvidence,fetchHistory=
       if(calendar.calendarKnownAt>base.knownAt){base.knownAt=calendar.calendarKnownAt;base.availableAt=minute(base.knownAt);}
     }
     const parts=await Promise.allSettled([
-      marketBackfill?marketBackfill({day,review:inputs.report,previousPool:inputs.previousPool,clsPool:state.ztReviewPool}):null,
-      breadthFallback?breadthFallback({day,latestClosedDay,state,needBreadth:base?.adv==null||base?.dec==null,needAmount:base?.amount==null,includeDistribution:true}):null
+      marketBackfill?Promise.resolve().then(()=>marketBackfill({day,review:inputs.report,previousPool:inputs.previousPool,clsPool:state.ztReviewPool})):null,
+      breadthFallback?Promise.resolve().then(()=>breadthFallback({day,latestClosedDay,state,needBreadth:base?.adv==null||base?.dec==null,needAmount:base?.amount==null,includeDistribution:true})):null
     ]);
     const sentiment=parts[0].value,width=parts[1].value,now=clock();
     const byDate=new Map();
@@ -397,8 +398,9 @@ function createShortlineV6Reader({getState,readCloseReviewEvidence,fetchHistory=
       for(const origin of item.sources||[])if(origin.source)sources.push({name:origin.source,status:'available'});
     }
     for(const item of inputs.indexResults)if(item?.src)sources.push({name:item.src,status:'available'});
-    if(!sentiment?.rows?.length&&marketBackfill)sources.push({name:'涨跌停与历史反馈',status:'retrying'});
-    if(!Object.keys(valid).length&&!(width?.coverage||[]).some(x=>x.day===day&&(finite(x.adv)||finite(x.amountCny)))&&!base?.adv&&breadthFallback)sources.push({name:'市场宽度与成交额',status:'retrying'});
+    const reason=part=>part.status==='rejected'?collectionIssue(part.reason):'empty-response';
+    if(!sentiment?.rows?.length&&marketBackfill)sources.push({name:'涨跌停与历史反馈',status:'retrying',reason:reason(parts[0])});
+    if(!Object.keys(valid).length&&!(width?.coverage||[]).some(x=>x.day===day&&(finite(x.adv)||finite(x.amountCny)))&&(base?.adv==null||base?.dec==null||base?.amount==null)&&breadthFallback)sources.push({name:'市场宽度与成交额',status:'retrying',reason:reason(parts[1])});
     return {rows:[...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date)),sources:[...new Map(sources.map(s=>[s.name,s])).values()],
       indexSeries:INDEX.flatMap(([,code,label],i)=>{
         const raw=inputs.indexResults[i],v=indexState(raw,label,day,now);

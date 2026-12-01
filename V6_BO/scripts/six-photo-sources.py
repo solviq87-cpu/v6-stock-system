@@ -43,6 +43,18 @@ def worker(ident,code,start,end,fund):
         else:
             used,method=akshare_interface(ak,'stock_zh_a_hist_min_sina','stock_zh_a_minute')
             df=method(symbol=('sh' if code.startswith('6') else 'sz')+code,period='5',adjust='')
+            # Both Sina SDK names return a rolling window with no date parameters.
+            # Keep the requested bars before frame() applies its 200-record cap.
+            if df is not None and len(df):
+                time_field = next((key for key in ('日期', '时间', 'date', 'day') if key in df.columns), None)
+                if time_field is not None:
+                    try:
+                        dates = [datetime.date.fromisoformat(str(value)[:10]).isoformat() for value in df[time_field]]
+                    except ValueError:
+                        return {'status': 'unavailable', 'reason': 'invalid-bar-source-date', 'interfaceUsed': used}
+                    df = df[[start <= day <= end for day in dates]]
+                    if not len(df):
+                        return {'status': 'unavailable', 'reason': 'no-bars-in-requested-window', 'interfaceUsed': used}
         data=frame(df)
         contract={'schemaVersion':1,'purpose':'research-only','upstream':e['upstream'],
             'frequencyRequested':'1d' if e['kind']=='daily' else '5min','adjustmentRequested':'none',

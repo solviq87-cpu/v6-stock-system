@@ -1,12 +1,47 @@
 'use strict';
 const fs=require('node:fs');
+const {knownMetadata,identityCodes,negativeMetadata,revoked,documentKey}=require('../strategy/issuer-event-linkage');
+const instant=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
+
+function disputed(row){
+ return row.sourceConflict===true||row.conflict===true||['conflict','conflicting'].includes(row.status);
+}
+function announcementView(source,report){
+ const rows=source?.data?.announcements;
+ if(!source)return {announcements:[],withdrawnAnnouncements:[]};
+ if(!Array.isArray(rows)||rows.length>20||!source.data||
+    [report,source,source.data].some(item=>negativeMetadata(item)||revoked(item)||disputed(item)))throw Error('announcements');
+ const documents=[],byId=new Map(),withdrawn=new Set();
+ for(const row of rows){
+  if(!row||row.code!==report.code||!identityCodes(row)?.includes(report.code)||
+     typeof row.id!=='string'||!/^\d{1,64}$/.test(row.id)||typeof row.title!=='string'||
+     !row.title.trim()||row.title.length>1000||!instant(row.publishedAt)||row.publishedAt>report.observedAt)throw Error('row');
+  const key=typeof row.url==='string'&&documentKey(row.url,report.observedAt);
+  const clocks=knownMetadata(row,row.publishedAt,report.observedAt);
+  if(!key||!clocks||disputed(row)||byId.has(row.id)&&byId.get(row.id)!==key)throw Error('document metadata');
+  if(negativeMetadata(row))continue;
+  byId.set(row.id,key);
+  const retracted=revoked(row)||row.retractedAt!=null;
+  if(retracted)withdrawn.add(key);
+  const entry={id:row.id,title:row.title.slice(0,240),direction:'中性',sentimentStatus:'unassessed',reason:'巨潮公告目录记录，正文及影响待核对',
+   evidenceLevel:'headline-unverified',bodyVerified:false,publishedAt:new Date(row.publishedAt).toISOString(),
+   knownAt:report.observedAt,firstObservedAt:row.firstObservedAt??null,source:'巨潮资讯 · 未独立核验',
+   codes:[report.code],url:row.url,verified:false};
+  if(retracted)entry.retracted=true;
+  documents.push({key,entry});
+ }
+ return {announcements:documents.filter(doc=>!withdrawn.has(doc.key)).map(doc=>doc.entry),
+  withdrawnAnnouncements:documents.filter(doc=>doc.entry.retracted).map(doc=>doc.entry)};
+}
+
 function optionalResearchView(file,now=Date.now()){
  const catalog=require('../../config/data-source-catalog.json').sources.map(x=>({id:x.id,adapter:x.adapter,upstream:x.upstream,access:x.access}));
  const base={catalog,status:'unconfigured',canTrade:false,verifiedLive:false,sources:[],announcements:[]};if(!file)return base;
- try{const st=fs.lstatSync(file);if(!st.isFile()||st.isSymbolicLink()||st.size>4*1024*1024)throw Error('file');const d=JSON.parse(fs.readFileSync(file));if(![1,2].includes(d.schemaVersion)||d.mode!=='optional-research-sources'||!/^\d{6}$/.test(d.code)||!Number.isFinite(d.observedAt)||d.observedAt>now||now-d.observedAt>86400000||d.canTrade!==false||d.verifiedLive!==false||!Array.isArray(d.sources)||d.sources.length<1||d.sources.length>5||new Set(d.sources.map(x=>x.provider)).size!==d.sources.length)throw Error('invalid');
+ try{const st=fs.lstatSync(file);if(!st.isFile()||st.isSymbolicLink()||st.size>4*1024*1024)throw Error('file');const d=JSON.parse(fs.readFileSync(file));if(![1,2].includes(d.schemaVersion)||d.mode!=='optional-research-sources'||!/^\d{6}$/.test(d.code)||!instant(now)||!instant(d.observedAt)||d.observedAt>now||now-d.observedAt>86400000||d.canTrade!==false||d.verifiedLive!==false||!Array.isArray(d.sources)||d.sources.length<1||d.sources.length>5||new Set(d.sources.map(x=>x.provider)).size!==d.sources.length)throw Error('invalid');
  const sources=d.sources.map(s=>{if(!['mootdx','efinance','cninfo','ashare','baostock'].includes(s.provider)||!['observed','unavailable','timeout','permission-pending'].includes(s.status))throw Error('source');const bars=s.data?.bars,flows=s.data?.flows?.records;const last=Array.isArray(flows)?flows.at(-1):null;const flow=last&&last['股票代码']===d.code&&/^\d{4}-\d{2}-\d{2}$/.test(last['日期'])&&last['日期']<=new Date(d.observedAt+28800000).toISOString().slice(0,10)&&typeof last['主力净流入']==='number'&&Number.isFinite(last['主力净流入'])?{date:last['日期'],netNative:last['主力净流入'],unit:'供应商原始单位，未独立核验'}:null;return {provider:s.provider,status:s.status,barsCount:Array.isArray(bars)?bars.length:null,flow,upstream:s.provider==='efinance'?'eastmoney':s.provider==='mootdx'?'tdx':s.provider==='ashare'?'sina/tencent':s.provider==='baostock'?'baostock':'cninfo'};});
- const rows=d.sources.find(s=>s.provider==='cninfo'&&s.status==='observed')?.data?.announcements||[];if(!Array.isArray(rows)||rows.length>20)throw Error('announcements');const announcements=rows.map(x=>{if(x.code!==d.code||typeof x.id!=='string'||!/^\d+$/.test(x.id)||typeof x.title!=='string'||x.title.length>1000||!Number.isFinite(x.publishedAt)||x.publishedAt>d.observedAt||x.publishedAt<=0||!/^https:\/\/static\.cninfo\.com\.cn\/finalpage\/\d{4}-\d{2}-\d{2}\/\d+\.pdf$/i.test(x.url))throw Error('row');return {title:x.title.slice(0,240),direction:'中性',reason:'巨潮公告原文，尚未进行利好利空分析',publishedAt:new Date(x.publishedAt).toISOString(),source:'巨潮资讯 · 未独立核验',codes:[d.code],url:x.url,verified:false};});
- return {catalog,status:'research-only',observedAt:d.observedAt,code:d.code,canTrade:false,verifiedLive:false,sources,announcements};
+ const original=d.sources.find(s=>s.provider==='cninfo'&&s.status==='observed');
+ const {announcements,withdrawnAnnouncements}=announcementView(original,d);
+ return {catalog,status:'research-only',observedAt:d.observedAt,code:d.code,canTrade:false,verifiedLive:false,sources,announcements,withdrawnAnnouncements};
  }catch{return {...base,status:'invalid-or-stale'};}
 }
 module.exports={optionalResearchView};

@@ -31,6 +31,7 @@ const WIRING=Object.freeze({
  "worldbank":["manual-background-archive","V6_BO/src/core/worldbank-indicators.js","V6_BO/scripts/collect-worldbank-indicator.js","V6_BO/src/core/market-data-evidence.js"],
  "ecb":["manual-background-archive","V6_BO/src/core/ecb-fx-daily.js","V6_BO/scripts/collect-ecb-fx.js","V6_BO/src/core/market-data-evidence.js","V6_BO/src/core/ecb-cross-reference.js"],
  "szse-fund":["manual-background-archive","V6_BO/src/core/szse-etf-monthly.js","V6_BO/scripts/szse-etf-monthly.js","V6_BO/src/core/market-data-evidence.js"],
+ "us-treasury-yield-curve":["manual-background-archive","V6_BO/scripts/collect-treasury-yields.js","V6_BO/src/core/treasury-yield-curve.js","V6_BO/src/core/market-data-evidence.js"],
  "us-eia":["manual-background-archive","V6_BO/src/core/eia-spot-daily.js","V6_BO/scripts/collect-eia-spot.js","V6_BO/src/core/market-data-evidence.js"],
  "itick":["conditional-diagnostic-only","V6_BO/src/core/itick-stock-quote.js","V6_BO/src/core/multi-source-price-consensus.js","V6_BO/scripts/multi-source-quote.js"]
 });

@@ -10,3 +10,40 @@ const py=process.env.V6_NATIVE_PYTHON||'python3',script=path.resolve(__dirname,'
 test('Python CNINFO normalizer drops other securities, preserves original document and rejects future/path injection',()=>{const code=`import runpy\nn=runpy.run_path(${JSON.stringify(script)})\na={'secCode':'600519','announcementId':'123','announcementTime':1000,'adjunctUrl':'finalpage/2026-11-06/123.PDF','announcementTitle':'<b>公告</b>'}\nr=n['announcements']({'announcements':[a,dict(a,secCode='000001')]},'600519',2000)\nassert len(r)==1 and r[0]['title']=='公告' and r[0]['firstObservedAt']==2000\nfor bad in [dict(a,announcementTime=3000),dict(a,adjunctUrl='../../secret')]:\n try: n['announcements']({'announcements':[bad]},'600519',2000)\n except ValueError: pass\n else: raise AssertionError('accepted invalid')\n`;const r=spawnSync(py,['-c',code],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);});
 test('Python publication refuses existing evidence without changing original bytes',t=>{const file=setup(t);const code=`import runpy\nn=runpy.run_path(${JSON.stringify(script)})\np=${JSON.stringify(file)}\nn['publish'](p,{'first':True})\nb=open(p,'rb').read()\ntry: n['publish'](p,{'second':True})\nexcept FileExistsError: pass\nelse: raise AssertionError('overwritten')\nassert open(p,'rb').read()==b\n`;const r=spawnSync(py,['-c',code],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);});
 test('collector rejects unsupported stock and future query before importing optional dependencies',()=>{const r=spawnSync(py,[script,'--code','../../secret','--start','2026-11-01','--end','2099-01-01','--output','/no/write'],{encoding:'utf8',timeout:5000});assert.equal(r.status,1);assert.ok(!r.stderr.includes('Traceback'));});
+
+test('CNINFO keeps the publication clock separate from conservative local availability for old and new reports',t=>{
+ const file=setup(t);
+ for(const schemaVersion of [1,2]){
+  const report=fixture();report.schemaVersion=schemaVersion;
+  const row=report.sources[2].data.announcements[0];
+  if(schemaVersion===2)row.firstObservedAt=now-100;
+  fs.writeFileSync(file,JSON.stringify(report));
+  const [entry]=read(file,now).announcements;
+  assert.equal(entry.id,row.id);
+  assert.equal(Date.parse(entry.publishedAt),row.publishedAt);
+  assert.equal(entry.firstObservedAt,row.firstObservedAt??null);
+  assert.equal(entry.knownAt,now);
+  assert.equal(entry.bodyVerified,false);
+  assert.equal(entry.sentimentStatus,'unassessed');
+  assert.equal(entry.evidenceLevel,'headline-unverified');
+ }
+});
+test('CNINFO rejects future or inconsistent clocks and competing identities before projecting headlines',t=>{
+ const file=setup(t);
+ for(const change of [{firstObservedAt:now+1},{firstObservedAt:now-2000},{symbol:'000001'},
+    {codes:['000001']},{receivedAt:now-50,recordedAt:now-75},{sourceConflict:true}]){
+  const report=fixture();Object.assign(report.sources[2].data.announcements[0],change);
+  fs.writeFileSync(file,JSON.stringify(report));
+  assert.equal(read(file,now).status,'invalid-or-stale');
+ }
+});
+test('simulated source and row declarations cannot become original announcement observations',t=>{
+ const file=setup(t),report=fixture();
+ const origin=report.sources[2],row=origin.data.announcements[0];
+ row.synthetic=true;
+ fs.writeFileSync(file,JSON.stringify(report));
+ assert.deepEqual(read(file,now).announcements,[]);
+ delete row.synthetic;origin.data.simulated=true;
+ fs.writeFileSync(file,JSON.stringify(report));
+ assert.equal(read(file,now).status,'invalid-or-stale');
+});

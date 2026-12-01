@@ -73,4 +73,4 @@ function newsIsCurrent(publishedAt, now = Date.now()) {
   const day = t => Math.floor((t + 8 * 3600000) / 86400000);
   return day(publishedAt) >= day(now) - 2;
 }
-module.exports = { VERSION, NEWS_BAD_KW, NEWS_GOOD_KW, NEWS_BAD_PATTERNS, assessNews, newsIsCurrent };
+module.exports = { hasContent, VERSION, NEWS_BAD_KW, NEWS_GOOD_KW, NEWS_BAD_PATTERNS, assessNews, newsIsCurrent };

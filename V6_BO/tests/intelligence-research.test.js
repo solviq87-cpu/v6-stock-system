@@ -450,3 +450,49 @@ test('F10.2/F10.3 original walk-forward report consumes orthogonal and redundanc
  const second=buildWalkForward(changed,alignment,{config,now:clock}).folds[0].rankBaselines;
  assert.deepEqual(second.weights,r.weights);assert.notDeepEqual(second.test,r.test);
 });
+
+test('candidate consistency requires distinct qualified supporters bound to the report rows', () => {
+  const clock = at(day, '10:00:00');
+  const options = {code: '600001', day, now: clock};
+  const report = quoteReport([10, 10, 15], clock);
+  const duplicate = {...report, supportingProviders: ['eastmoney', 'eastmoney']};
+  const hidden = {...report, status: 'sources-agree-unverified', disagreeingProviders: []};
+  const missing = {...report, sourceStatuses: report.sourceStatuses.slice(0, 2)};
+  const historical = quoteReport([10, 10], clock);
+  Object.assign(historical.sourceStatuses[1], {provider: 'baostock', upstreamGroup: 'baostock'});
+  historical.supportingProviders = ['eastmoney', 'baostock'];
+  for (const invalid of [duplicate, hidden, missing, historical]) {
+    const gate = decisionCrosscheckGate(invalid, options);
+    assert.equal(gate.canAdmit, false, JSON.stringify(invalid.supportingProviders));
+  }
+  assert.equal(decisionCrosscheckGate({...report, sourceStatuses: [null]}, options).status, 'unknown');
+  assert.equal(decisionCrosscheckGate(report, {...options, source: 'unrepresented'}).canAdmit, false);
+});
+
+test('two routes declaring a single upstream cannot corroborate historical prices', () => {
+  const rows = [bar(day, '600001', 'eastmoney', {upstreamGroup: 'tencent'}), bar(day, '600001', 'tencent')];
+  const result = auditCenterInputs(rows, {now});
+  assert.equal(result.admittedGroups, 0);
+  assert.equal(result.comparableGroups, 0);
+});
+
+test('a disclosure route, simulated prices, and a daily route relabelled live cannot provide equity price evidence', () => {
+  const report = auditCenterInputs([bar(), bar(day, '600001', 'cninfo')], {now});
+  assert.equal(report.admittedGroups, 0);
+  assert.ok(report.rejected.some(row => row.reason === 'incompatible-price-source-class'));
+  for (const patch of [{simulated: true}, {fixture: true}, {sampleSet: 'synthetic'}, {revoked: true}]) {
+    assert.equal(auditCenterInputs(pair(day, '600001', patch), {now}).admittedGroups, 0);
+  }
+  const live = pair(day, '600001', {adjustment: 'none', knownAt: now, observedAt: now});
+  assert.equal(auditCenterInputs(live, {now, purpose: 'liveExecution'}).admittedGroups, 0);
+});
+
+test('ineligible disclosure rows cannot contribute to research quote freshness', () => {
+  const clock = at(day, '10:00:00');
+  const receipt = quoteReport([10, 10], clock);
+  for (const row of receipt.sourceStatuses) Object.assign(row, {provider: 'cninfo', upstreamGroup: 'cninfo'});
+  for (const sourceStatuses of [receipt.sourceStatuses, [null]]) {
+    const report = buildIntelligenceResearch({day, now: clock, quotes: [{...receipt, sourceStatuses}]});
+    assert.equal(report.quality.components.find(row => row.id === 'realtime').value, null);
+  }
+});

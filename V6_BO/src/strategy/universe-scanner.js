@@ -22,7 +22,7 @@ function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requir
   try{optional=optionalResearchView(process.env.V6_OPTIONAL_RESEARCH_FILE,now);}
   catch{optional={status:'source-unavailable',announcements:[]};}
  }
- const issuerDocs=optional.status==='research-only'?optional.announcements:[];
+ const issuerDocs=optional.status==='research-only'?[...optional.announcements,...optional.withdrawnAnnouncements]:[];
  for(const stock of stocks){
   const symbol=String(stock.symbol||stock.code||'').trim();
   const quality=validateFeed(stock,{now,maxAgeMs,requireReal});

@@ -162,4 +162,4 @@ function buildIssuerPools(items=[]){
  for(const rows of Object.values(pools))rows.sort((a,b)=>b.riskClues-a.riskClues||a.symbol.localeCompare(b.symbol));
  return pools;
 }
-module.exports={linkIssuerEvents,buildIssuerLinkage,buildIssuerPools,classifyTitle};
+module.exports={linkIssuerEvents,buildIssuerLinkage,buildIssuerPools,classifyTitle,knownMetadata,identityCodes,negativeMetadata,revoked,documentKey};

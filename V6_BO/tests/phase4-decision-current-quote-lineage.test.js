@@ -75,3 +75,24 @@ test('direct decision board cannot bypass explicit source conflicts or a second 
   assert.equal(buildDecisionBoard(s,{now}).cards.length,0);
  }
 });
+
+test('candidate references the same original quote and retains unresolved dissent across publishers',async()=>{
+ const {fuseMultiSourcePrices}=require('../src/core/multi-source-price-consensus');
+ const run=async(prices,quoteAt=now-1000)=>{
+  const s=currentState();
+  s.crossChecksByCode={'600001':fuseMultiSourcePrices({code:'600001',now,sources:prices.map(([id,price])=>({
+   id,status:'fresh-unverified',quote:{code:'600001',exchange:'SH',currency:'CNY',adjustment:'unadjusted',
+    status:'normal',price,previousClose:9.8,quoteAt}}))})};
+  return buildDecisionCenter(s,{now});
+ };
+ const mismatch=await run([['tencent',12],['eastmoney',12]]);
+ assert.equal(mismatch.cards.length,0);
+ const disputed=await run([['tencent',10],['eastmoney',10],['sina',12]]);
+ assert.equal(disputed.cards.length,0);
+ assert.deepEqual(disputed.qualityByCode['600001'].excludedSources,['sina']);
+ const earlier=await run([['tencent',10],['eastmoney',10]],now-5000);
+ assert.equal(earlier.qualityByCode['600001'].status,'unknown');
+ const consistent=await run([['tencent',10],['eastmoney',10]]);
+ assert.equal(consistent.cards.length,1);
+ assert.equal(consistent.qualityByCode['600001'].status,'observed-agreement');
+});
