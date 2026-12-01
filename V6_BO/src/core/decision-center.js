@@ -118,7 +118,7 @@ function candidateQuality(state,pool,now,config){
   let gate;
   try{
    const report=checks instanceof Map?checks.get(row.code):checks?.[row.code];
-   gate=require('./intelligence-research').decisionCrosscheckGate(report,{code:row.code,day,now,source:row.quoteBasis?.source,
+   gate=require('./intelligence-research').decisionCrosscheckGate(report,{code:row.code,day,now,source:row.quoteBasis?.source,candidateQuote:row.quoteBasis,
     ...(config.quality&&config.consistency?{config}:{})});
   }catch{
    gate={status:'unknown',blocked:false,canAdmit:false,reason:'quality-gate-configuration-unavailable',checkedAt:null,

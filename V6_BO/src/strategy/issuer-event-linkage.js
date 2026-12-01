@@ -41,7 +41,7 @@ function identityCodes(item){
 }
 function knownMetadata(item,published,now){
  const times={};
- for(const key of ['knownAt','availableAt','receivedAt','recordedAt','observedAt','retrievedAt','firstObservedAt','revisedAt','retractedAt']){
+ for(const key of ['knownAt','availableAt','receivedAt','recordedAt','observedAt','retrievedAt','firstObservedAt','revisedAt','retractedAt','revokedAt','withdrawnAt','supersededAt']){
   if(!declared(item,key))continue;
   const t=timeOf(item[key],now);
   if(t===null||t<published)return null;
@@ -54,7 +54,7 @@ function knownMetadata(item,published,now){
  return {knownAt:Object.keys(times).length?Math.max(published,...Object.values(times)):null,
   timeBasis:Object.keys(times).length?'declared-publication-and-local-availability':'publication-only-unverified'};
 }
-const negativeMetadata=item=>['simulated','synthetic','mock','demo','testSample','isTest'].some(k=>[true,1,'true','1','是'].includes(item[k]))||
+const negativeMetadata=item=>item.kind==='model-generated'||item.evidenceType==='model-generated'||['simulated','synthetic','mock','demo','testSample','isTest'].some(k=>[true,1,'true','1','是'].includes(item[k]))||
  ['test','demo','synthetic','fixture'].includes(item.sampleSet)||
  ['simulation','synthetic','mock','test','demo'].includes(item.mode)||
  ['source','provider','provenance','mode','dataMode','sampleSource'].some(k=>typeof item[k]==='string'&&
@@ -69,6 +69,13 @@ function documentKey(url,now){
  const t=Date.parse(d+'T00:00:00Z');
  if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==d||d>new Date(now+28800000).toISOString().slice(0,10))return null;
  return url.toLowerCase();
+}
+// CNINFO date-level directory rows commonly carry a Shanghai midnight sentinel.
+function publicationFields(value){
+ const shanghai=new Date(value+28800000).toISOString();
+ if(shanghai.slice(11)==='00:00:00.000Z')return {publishedAt:null,publicationDate:shanghai.slice(0,10),
+  publicationPrecision:'date-only-or-midnight',providerDateValue:value};
+ return {publishedAt:new Date(value).toISOString()};
 }
 function linkIssuerEvents({symbol,announcements=[],now=Date.now(),maxAgeDays=90}={}){
  const code=String(symbol||'').trim(),validClock=knownClock(now);
@@ -85,9 +92,12 @@ function linkIssuerEvents({symbol,announcements=[],now=Date.now(),maxAgeDays=90}
   if(codes===null){unusableCount++;continue;}
   if(!codes.includes(code))continue;
   const title=clean(item.title,240),source=clean(item.source,120),url=clean(item.url,360);
-  const published=strictInstant(item.publishedAt,now),key=documentKey(url,now);
+  const directoryDate=item.publishedAt===null&&item.publicationPrecision==='date-only-or-midnight'&&
+   typeof item.publicationDate==='string'&&knownClock(item.providerDateValue)&&item.providerDateValue<=now&&
+   publicationFields(item.providerDateValue).publicationDate===item.publicationDate;
+  const published=directoryDate?item.providerDateValue:strictInstant(item.publishedAt,now),key=documentKey(url,now);
   const metadata=published===null?null:knownMetadata(item,published,now);
-  if(!title||!source||published===null||now-published>maxAgeDays*86400000||
+  if(!title||!source||published===null||publicationFields(published).publishedAt===null&&!metadata?.knownAt||now-published>maxAgeDays*86400000||
     !key||!metadata||negativeMetadata(item)){unusableCount++;continue;}
   if(!groups.has(key))groups.set(key,[]);
   groups.get(key).push({title,source,url,published,metadata,withdrawn:revoked(item)});
@@ -110,16 +120,16 @@ function linkIssuerEvents({symbol,announcements=[],now=Date.now(),maxAgeDays=90}
   const fingerprint=createHash('sha256').update(code+'\n'+first.url+'\n'+first.title).digest('hex').slice(0,20);
   const category=conflicting?'conflicting':classifyTitle(first.title);
   unique.set(key,{id:fingerprint,title:first.title,source:first.source,url:first.url,code,
-   publishedAt:new Date(first.published).toISOString(),...first.metadata,
+   ...publicationFields(first.published),...first.metadata,
    category,verified:false,evidenceLevel:'headline-unverified',impactScore:null,
    ...(conflicting?{documentConflict:true,variants:ordered.filter((x,i)=>i===0||x.title!==ordered[i-1].title||x.published!==ordered[i-1].published)
-    .map(x=>({title:x.title,publishedAt:new Date(x.published).toISOString(),knownAt:x.metadata.knownAt}))}:{}),
+    .map(x=>({title:x.title,...publicationFields(x.published),knownAt:x.metadata.knownAt}))}:{}),
    reason:conflicting?'同一公告链接存在标题或原发布时间冲突，不采用任一版本作为独立利好':
     category==='risk-clue'?'公告标题包含风险类词语，正文及影响尚待核实':
     category==='strength-clue'?'公告标题包含经营或股东支持线索，不等于已实现收益':
     category==='conflicting'?'标题存在否认、澄清、传闻或方向冲突，需核对正文，不自动判定方向':'未从标题识别出可靠方向，保持中性'});
  }
- const events=[...unique.values()].sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt)||a.id.localeCompare(b.id)).slice(0,30);
+ const events=[...unique.values()].sort((a,b)=>(b.publishedAt??b.publicationDate).localeCompare(a.publishedAt??a.publicationDate)||a.id.localeCompare(b.id)).slice(0,30);
  return {...base,status:events.length?'headline-research-only': 'no-eligible-documents',
    count:events.length,events,unusableCount,duplicateCount,
    documentConflicts:documentConflicts.sort((a,b)=>a.url.localeCompare(b.url)),
@@ -162,4 +172,4 @@ function buildIssuerPools(items=[]){
  for(const rows of Object.values(pools))rows.sort((a,b)=>b.riskClues-a.riskClues||a.symbol.localeCompare(b.symbol));
  return pools;
 }
-module.exports={linkIssuerEvents,buildIssuerLinkage,buildIssuerPools,classifyTitle};
+module.exports={publicationFields,linkIssuerEvents,buildIssuerLinkage,buildIssuerPools,classifyTitle,knownMetadata,identityCodes,negativeMetadata,revoked,documentKey};

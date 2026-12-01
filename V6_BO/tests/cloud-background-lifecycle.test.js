@@ -4,6 +4,8 @@ const {createDecisionCenterBackground}=require('../src/server/decision-center-ba
 const {revokeNoticeAuthority,noticeAuthorityVersion}=require('../src/research/shortline-notice-scheduler');
 const next=()=>new Promise(setImmediate);
 const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
+const receipt=(capturedAt,reused=false)=>({ok:true,result:{ok:true,status:reused?'already-collected':'admitted',
+ code:'600000',day:'2026-11-30',capturedAt,admittedGroups:1,fingerprint:'0'.repeat(64),reused}});
 function fixture(options={}){
  const s={now:Date.parse('2026-11-30T16:00:00+08:00'),day:'20261130',primary:true,enabled:true,calls:[]};
  const worker=createDecisionCenterBackground({clock:()=>s.now,enabled:()=>s.enabled,isPrimary:()=>s.primary,
@@ -27,7 +29,7 @@ test('cloud background archive read cannot resurrect its original role after dem
 });
 test('cloud background delayed collector receipt keeps superseded status across a role ABA',async()=>{
  const held=deferred();let calls=0;
- const {s,worker}=fixture({collectHistory:()=>{calls++;return held.promise;}});
+ const {s,worker}=fixture({collectHistory:({now})=>++calls===1?held.promise:receipt(now)});
  const running=worker.tick();await next();await worker.tick();assert.equal(calls,1);
  s.primary=false;revokeNoticeAuthority();s.primary=true;
  held.resolve({ok:true,result:{status:'admitted'}});await running;
@@ -71,7 +73,7 @@ test('cloud background same-role repeated ticks preserve one attempt and useful 
  const held=deferred();let calls=0,authorize;
  const {s,worker}=fixture({collectHistory:(_payload,options)=>{calls++;authorize=options?.authorize;return held.promise;}});
  const running=worker.tick();await next();await Promise.all(Array.from({length:50},()=>worker.tick()));
- assert.equal(calls,1);assert.equal(authorize(),true);held.resolve({ok:true,result:{status:'admitted'}});await running;
+ assert.equal(calls,1);assert.equal(authorize(),true);held.resolve(receipt(s.now));await running;
  assert.equal(authorize(),false,'completed attempts cannot keep a live permission closure');
  s.now+=60000;await worker.tick();assert.equal(calls,1);assert.equal(worker.status().lastSuccessAt,s.now-60000);
 });
@@ -84,7 +86,14 @@ function serverFixture({historyCandidates=async()=>[],collectHistory=async()=>({
  const ctx={_decisionBackground:null,decisionCenterEnabled:()=>s.enabled,isReplica:()=>!s.primary,researchPrimary:()=>s.primary,
   marketDisplaySession:()=>({openDay:true,trading:intraday,minute:intraday?600:960,day:'20261130'}),S:{candidatePool:['600000'],trendPool:[]},
   shortlineResearchDir:()=>'/synthetic/research',centerHistoryDir:()=>'/synthetic/history',stockObservationOptions:()=>({}),
-  decisionFinancialReader:()=>({invalidate:()=>s.invalidates++}),
+  decisionFinancialReader:()=>({
+   readReady(codes,{now}){
+    return {byCode:{},validationByCode:Object.fromEntries(codes.map(code=>[code,
+      {status:'ready',asOf:now,completedAt:now,expiresAt:now+60000}])),
+     missingByCode:Object.fromEntries(codes.map(code=>[code,'尚无已封存的原始财报回执']))};
+   },
+   invalidate:()=>s.invalidates++
+  }),
   require:id=>{
    if(id==='./src/server/decision-center-background')return {createDecisionCenterBackground:options=>createDecisionCenterBackground({...options,clock:()=>s.now})};
    if(id==='./src/research/shortline-notice-scheduler')return {noticeAuthorityVersion};

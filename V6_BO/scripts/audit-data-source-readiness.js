@@ -6,10 +6,17 @@
  * Without a file, the report explicitly has zero live observations.
  */
 const {readBoundedJson}=require('../src/core/bounded-evidence-json');
-const {auditRegisteredSourceReadiness,auditRuntimeSourceUsage}=require('../src/core/data-source-readiness-audit');
+const {auditRegisteredSourceReadiness,auditRuntimeSourceUsage,reviewEvidenceFields}=require('../src/core/data-source-readiness-audit');
 const MAX_BYTES=128*1024;
 function privateFile(filename){return readBoundedJson(filename,{maxBytes:MAX_BYTES,minBytes:2,rejectPublic:true,localOnly:true,limitName:'128KiB'});}
 function run(argv=process.argv.slice(2),now=Date.now()){
+ if(Array.isArray(argv)&&argv[0]==='--need'){
+  if(argv.length>28)throw Error('证据需求查询最多支持24个字段及一个原始需求文件');
+  const option=argv.indexOf('--demand');
+  if(option===-1)return reviewEvidenceFields(argv[1],argv.slice(2));
+  if(option<2||option!==argv.length-2)throw Error('原始 E1 需求文件须为最后一个参数');
+  return reviewEvidenceFields(argv[1],argv.slice(2,option),privateFile(argv[option+1]));
+ }
  if(Array.isArray(argv)&&argv[0]==='--commercial-evidence'){
   if(argv.length<2||argv.length>3)throw Error('用法: audit-data-source-readiness.js --commercial-evidence 私有许可费用登记.json [私有单次行情健康快照.json]');
   return auditRegisteredSourceReadiness({asOf:now,commercialLedger:privateFile(argv[1]),snapshot:argv.length===3?privateFile(argv[2]):undefined});

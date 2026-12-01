@@ -7,17 +7,23 @@ if(process.argv[2]==='worker'){
  const W=require(path.join(repo,'src/core/research-workspace'));
  const {fixture}=require(path.join(repo,'tests/helpers/research-workspace-fixtures'));
  const append=S.appendEvent;
+ // The parent uses the file's existence as the synchronization barrier.
+ const publish=(suffix,value)=>{
+  const file=path.join(dir,id+suffix);
+  fs.writeFileSync(file+'.tmp',JSON.stringify(value));
+  fs.renameSync(file+'.tmp',file);
+ };
  S.appendEvent=(root,kind,data,options)=>{
   const {evaluationProtocol,...withoutProtocol}=data;
-  fs.writeFileSync(path.join(dir,id+'.ready.json'),JSON.stringify({registeredAt:evaluationProtocol?.registeredAt,
-   codeVersion:data.codeVersion?.fingerprint,withoutProtocolHash:S.digest(withoutProtocol)}));
+  publish('.ready.json',{registeredAt:evaluationProtocol?.registeredAt,
+   codeVersion:data.codeVersion?.fingerprint,withoutProtocolHash:S.digest(withoutProtocol)});
   const deadline=Date.now()+10000;
   while(!fs.existsSync(path.join(dir,id+'.go'))){if(Date.now()>deadline)throw Error('review barrier timed out');Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10);}
   return append(root,kind,data,options);
  };
  let result;try{result={ok:true,...W.saveObservation(fixture(),{workspaceRoot:path.join(dir,'workspace')},{requestId:'same_original_capture'})};}
  catch(error){result={ok:false,message:error.message};}
- fs.writeFileSync(path.join(dir,id+'.result.json'),JSON.stringify(result));
+ publish('.result.json',result);
 }else{
  const test=require('node:test'),assert=require('node:assert/strict'),{spawn}=require('node:child_process');
  const wait=async filename=>{const deadline=Date.now()+12000;while(!fs.existsSync(filename)){if(Date.now()>deadline)throw Error('review child timed out');await new Promise(r=>setTimeout(r,10));}return JSON.parse(fs.readFileSync(filename,'utf8'));};

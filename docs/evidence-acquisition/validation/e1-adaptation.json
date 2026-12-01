@@ -1,0 +1,47 @@
+{
+  "SHA661": "b75531e361f2a0dce86a490b388b9821349accfa",
+  "priorCombinedV6Tree": "537e2c1c1beaa958c7e003e8b2ffca4f7eaeb63d",
+  "node": "24.22.3",
+  "at": "2026-12-01T13:34:12.280049+00:00",
+  "tests": [
+    {
+      "e1": "38d41b3b98a0c84923963c1f29350ec3519ea7b9",
+      "log": "e1-adaptation-finance.tap.gz",
+      "note": "四个财务文件，组合源码及原业务测试",
+      "counters": {
+        "tests": 31,
+        "pass": 31,
+        "fail": 0,
+        "skipped": 0
+      },
+      "sha256": "c389f8f1ea2ca691dac57435c36e8a47f57ef7f202355f806d4ef348836fc54f",
+      "gzipSha256": "4cdc099a49b5e8d6d8252c4e2c900bd569a57e6e43b8c3b46d1e856d9599fa4d"
+    },
+    {
+      "e1": "db886386ca173359eb8ed7175c41e1adfc4acc6a",
+      "log": "e1-adaptation-owner-first.tap.gz",
+      "note": "首次装配遗漏两个 package.json，本地 npm 入口回归失败",
+      "counters": {
+        "tests": 53,
+        "pass": 52,
+        "fail": 1,
+        "skipped": 0
+      },
+      "sha256": "d4f2fdb69cb341a584aea28b742380ed61d846d1422a5bd603dbf79cf518f0b1",
+      "gzipSha256": "157cedb6e6b109306325c488737a445dae35c6f24d1d26429217cd7e8d3f012a"
+    },
+    {
+      "e1": "db886386ca173359eb8ed7175c41e1adfc4acc6a",
+      "log": "e1-adaptation-owner.tap.gz",
+      "note": "补入同树原有 package.json 后重跑六文件",
+      "counters": {
+        "tests": 53,
+        "pass": 53,
+        "fail": 0,
+        "skipped": 0
+      },
+      "sha256": "379d6e638b0995b8a6bd487409a19b586574e302bc9773c27086b96f3a4b5305",
+      "gzipSha256": "49df2f7130418e18792ff3279f2cd168ce4752f5de62afdd87c0f70d768f8c09"
+    }
+  ]
+}

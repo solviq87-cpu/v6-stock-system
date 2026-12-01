@@ -2,7 +2,7 @@
 // Pure projections over the existing archive. Receipt time, source identity and
 // closed periods are retained; these views cannot approve or execute an order.
 const {createHash}=require('node:crypto');
-const {financialFeatures}=require('./public-stock-financials');
+const {financialFeatures,latestCashRatioCheck}=require('./public-stock-financials');
 const {performanceStatistics}=require('./performance-statistics');
 const {quoteObservationView,quoteSourceAllowsUse}=require('./quote-observation-view');
 const {confirmedFact}=require('../../public/nova/shortline/pressure.mjs');
@@ -333,9 +333,26 @@ function financialValuation({versions,code,asOf}){
 }
 function buildFinancialHealthEvidence({financials,archive={},code,asOf,radar}={}){
  const at=instant(asOf,true),versions=financialEnvelopeVisible(financials,at)?(list(financials?.versions).length?financials.versions:Array.isArray(financials)?financials:[financials]).filter(version=>financialEnvelopeVisible(version,at)):[],features={},used=[],conflicts=[];
- if(at!==null)for(const version of versions.slice(0,1000)){
+ // A newer same-supplier report can invalidate this ratio. Keep older versions
+ // replayable, while preventing their values from filling a current-period gap.
+ const visibleVersions=versions.slice(0,1000);
+ const checks=visibleVersions.map(v=>latestCashRatioCheck(v,{code:String(code),asOf:at})).filter(Boolean)
+  .sort((a,b)=>b.reportDate.localeCompare(a.reportDate)||b.updatedDate.localeCompare(a.updatedDate)||b.receivedAt-a.receivedAt||a.rawHash.localeCompare(b.rawHash));
+ const latest=checks[0];
+ const revisionChecks=checks.filter(c=>c.reportDate===latest.reportDate&&c.updatedDate===latest.updatedDate);
+ const latestChecks=revisionChecks.filter(c=>c.receivedAt===latest.receivedAt);
+ // UPDATE_DATE has day precision. Two different observed values labelled as
+ // the same revision are unresolved, even if one was downloaded later.
+ const contradictory=revisionChecks.some(c=>c.status==='source-field-conflict')||
+  new Set(revisionChecks.filter(c=>c.value!==null).map(c=>c.value)).size>1||
+  new Set(latestChecks.map(c=>c.status)).size>1;
+ const cashStatus=contradictory?'source-field-conflict':latest?.status;
+ if(cashStatus==='source-field-conflict')conflicts.push('operatingCashToProfit');
+ if(at!==null)for(const version of visibleVersions){
   if(isTest(version)||version?.retracted===true)continue;
   let fields={};try{fields=financialFeatures(version,{code:String(code),asOf:at});}catch{fields={};}
+  const cash=fields.operatingCashToProfit;
+  if(cash&&(cashStatus!=='observed-unverified'||cash.recordedAt!==latest?.receivedAt||cash.reportDate!==latest?.reportDate||cash.updatedDate!==latest?.updatedDate))delete fields.operatingCashToProfit;
   // Supplementary typed observations must carry their own disclosed revision,
   // unit and receipt. No unverified supplier numeric alias is interpreted here.
   for(const [key,,unit] of FINANCIAL_FIELDS){
@@ -351,6 +368,9 @@ function buildFinancialHealthEvidence({financials,archive={},code,asOf,radar}={}
   }
  }
  const metrics=FINANCIAL_FIELDS.map(([id,label,unit,risk])=>{const e=features[id];return {id,label,unit,status:e?'observed':'unknown',value:e?.value??null,risk:e?risk(e.value):null,evidence:e?{source:e.source,reportDate:e.reportDate,publicationDate:e.publicationDate||null,updatedDate:e.updatedDate||null,availableAt:e.availableAt,recordedAt:e.recordedAt,revisionId:e.revisionId||e.evidenceId||e.evidenceHash,evidenceId:e.evidenceId||e.evidenceHash}:null};});
+ const cashMetric=metrics.find(m=>m.id==='operatingCashToProfit');
+ if(latest)cashMetric.supplierCheck={status:conflicts.includes(cashMetric.id)?'source-field-conflict':cashStatus,
+  source:latest.source,reportDate:latest.reportDate,updatedDate:latest.updatedDate,receivedAt:latest.receivedAt,rawHashes:[...new Set((contradictory?revisionChecks:latestChecks).map(c=>c.rawHash))]};
  const risks=metrics.filter(m=>m.risk).map(m=>({id:m.id,reason:m.risk,evidence:m.evidence}));
  for(const field of ['receivableGrowthPct','inventoryGrowthPct'])if(features[field]&&features.revenueGrowthPct&&features[field].reportDate===features.revenueGrowthPct.reportDate&&features[field].value-features.revenueGrowthPct.value>20)risks.push({id:field,reason:field==='receivableGrowthPct'?'应收增速超过营收20个百分点':'存货增速超过营收20个百分点',evidence:metrics.find(m=>m.id===field).evidence});
  const count=metrics.filter(m=>m.status==='observed').length;

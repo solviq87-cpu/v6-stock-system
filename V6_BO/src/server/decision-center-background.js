@@ -15,13 +15,25 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
     const row = attempts.get(kind + '/' + code);
     if (!row) return true;
     if (row.success) return kind === 'financials' && now - row.at >= 6*3600000;
-    return row.count < 3 && now - row.at >= 15*60000;
+    return row.count < 3 && now >= (row.nextEligibleAt ?? row.at + 15*60000);
   }
   function successful(kind, result, task, now) {
     if (!result || result.ok === false) return false;
-    if (kind === 'history') return ['admitted','already-collected'].includes(result.result?.status || result.status);
+    if (kind === 'history') {
+      const receipt=result.result??result;
+      if(receipt.ok!==true||receipt.code!==task.code||receipt.day!==day||
+         !Number.isSafeInteger(receipt.admittedGroups)||receipt.admittedGroups<1||
+         !Number.isSafeInteger(receipt.capturedAt)||receipt.capturedAt<=0||receipt.capturedAt>now||
+         new Date(receipt.capturedAt+28800000).toISOString().slice(0,10)!==day||
+         typeof receipt.fingerprint!=='string'||!/^[a-f0-9]{64}$/.test(receipt.fingerprint))return false;
+      return receipt.status==='admitted'&&receipt.capturedAt>=task.dispatchedAt||
+        receipt.status==='already-collected'&&receipt.reused===true;
+    }
     const financials = result.result?.marketContext?.financials || result.marketContext?.financials;
-    if(!financials)return false;
+    if(!financials||!['period','quarter'].every(kind=>{
+      const received=financials.datasets?.[kind]?.receivedAt;
+      return Number.isSafeInteger(received)&&received>=task.dispatchedAt&&received<=now;
+    }))return false;
     const evidence=require('../core/decision-evidence').fundamentalEvidence(financials,{code:task.code,
       day:new Date(now+28800000).toISOString().slice(0,10),now});
     return typeof evidence.score==='number'&&Number.isFinite(evidence.score)&&evidence.missing.length===0;
@@ -75,19 +87,39 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
       if(!tasks.length){root.mark('skipped','NO_CANDIDATE');return null;}
       const task=tasks[0],key=task.kind+'/'+task.code,prior=attempts.get(key);
       // Recheck before admission; rejected attempts must not consume retries.
-      if (!stillEligible()){root.mark('blocked','BUSINESS_REJECTED');return null;}
       const dispatchAt=clock();
+      if (!stillEligible(dispatchAt)){root.mark('blocked','BUSINESS_REJECTED');return null;}
       const row={at:dispatchAt,count:(prior?.success?0:prior?.count||0)+1,success:false};
       attempts.set(key,row);state.lastAttempt={kind:task.kind,code:task.code,day,at:dispatchAt};
-      let receiptAt=null,admitted=false;
+      let receiptAt=null,admitted=false,deferredReason=null,historyReceipt=null;
       await trace.async(task.kind==='history'?'market.history':'market.financials',async span=>{
         try{
           const result=await (task.kind === 'history' ? collectHistory : collectFinancials)({code:task.code,day,now:dispatchAt},
             {authorize:()=>stillEligible(clock(),dispatchAt)});
           receiptAt=clock();
           if(!stillEligible(receiptAt,dispatchAt)){span.mark('blocked','BUSINESS_REJECTED');return;}
-          admitted=true;row.success=successful(task.kind,result,task,receiptAt);
-          if(!row.success)span.mark('unknown','SOURCE_UNAVAILABLE');
+          admitted=true;
+          const receipt=result?.result??result;
+          if(result?.ok===false&&result.code==='WORKSPACE_BUSY'){
+            // Admission failed before either upstream was contacted.
+            row.count=prior?.success?0:prior?.count??0;
+            deferredReason='研究工作器正在处理其他任务，保留采集次数并退避重试';
+          }else if(task.kind==='history'&&receipt?.ok===false&&receipt.status==='bounded-retry-wait'&&
+             receipt.code===task.code&&receipt.day===day&&Number.isInteger(receipt.attempts)&&
+             receipt.attempts>=1&&receipt.attempts<=3&&
+             (receipt.attempts===3?receipt.nextEligibleAt===null:Number.isSafeInteger(receipt.nextEligibleAt)&&
+              receipt.nextEligibleAt>=dispatchAt&&receipt.nextEligibleAt<=receiptAt+15*60000)){
+            // A persisted attempt journal survives a process restart. Respect
+            // its remaining budget and original retry deadline.
+            row.count=receipt.attempts;row.nextEligibleAt=receipt.nextEligibleAt;
+            deferredReason=row.count===3?'原归档显示今日采集次数已满':'按原归档记录的下次采集时点重试';
+          }else {
+            row.success=successful(task.kind,result,{...task,dispatchedAt:dispatchAt},receiptAt);
+            if(row.success&&task.kind==='history')historyReceipt=Object.freeze({capturedAt:receipt.capturedAt,fingerprint:receipt.fingerprint,
+              reused:receipt.status==='already-collected'});
+          }
+          if(deferredReason)span.mark('blocked','BUSINESS_REJECTED');
+          else if(!row.success)span.mark('unknown','SOURCE_UNAVAILABLE');
         }catch(error){
           receiptAt=clock();
           if(!stillEligible(receiptAt,dispatchAt)){span.mark('blocked','BUSINESS_REJECTED');return;}
@@ -96,10 +128,13 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
       });
       const completedAt=clock();
       if(!admitted||!stillEligible(completedAt,receiptAt)){row.success=false;return lateResult(completedAt,dispatchAt);}
-      if(!row.success)root.mark('unknown','SOURCE_UNAVAILABLE');
+      if(deferredReason)root.mark('blocked','BUSINESS_REJECTED');
+      else if(!row.success)root.mark('unknown','SOURCE_UNAVAILABLE');
       if(task.kind==='history'&&row.success)historyCache.codes=historyCache.codes.filter(code=>code!==task.code);
-      state.lastResult={...state.lastAttempt,completedAt,status:row.success?'collected':'incomplete',
-        reason:row.success?null:task.kind==='history'?'后复权独立来源或原时点证据未齐，保留原回执并退避重试':'财报原始回执未齐，保留缺项并退避重试'};
+      state.lastResult={...state.lastAttempt,completedAt,status:deferredReason?'deferred':row.success?'collected':'incomplete',
+        ...(historyReceipt?{historyReceipt}:{}),
+        ...(deferredReason?{nextEligibleAt:row.count>=3?null:row.nextEligibleAt??row.at+15*60000}:{}),
+        reason:deferredReason|| (row.success?null:task.kind==='history'?'后复权独立来源或原时点证据未齐，保留原回执并退避重试':'财报原始回执未齐，保留缺项并退避重试')};
       if(row.success)state.lastSuccessAt=state.lastResult.completedAt;
       return state.lastResult;
     } catch (error) {

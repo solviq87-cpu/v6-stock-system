@@ -31,6 +31,7 @@ const WIRING=Object.freeze({
  "worldbank":["manual-background-archive","V6_BO/src/core/worldbank-indicators.js","V6_BO/scripts/collect-worldbank-indicator.js","V6_BO/src/core/market-data-evidence.js"],
  "ecb":["manual-background-archive","V6_BO/src/core/ecb-fx-daily.js","V6_BO/scripts/collect-ecb-fx.js","V6_BO/src/core/market-data-evidence.js","V6_BO/src/core/ecb-cross-reference.js"],
  "szse-fund":["manual-background-archive","V6_BO/src/core/szse-etf-monthly.js","V6_BO/scripts/szse-etf-monthly.js","V6_BO/src/core/market-data-evidence.js"],
+ "us-treasury-yield-curve":["manual-background-archive","V6_BO/scripts/collect-treasury-yields.js","V6_BO/src/core/treasury-yield-curve.js","V6_BO/src/core/market-data-evidence.js"],
  "us-eia":["manual-background-archive","V6_BO/src/core/eia-spot-daily.js","V6_BO/scripts/collect-eia-spot.js","V6_BO/src/core/market-data-evidence.js"],
  "itick":["conditional-diagnostic-only","V6_BO/src/core/itick-stock-quote.js","V6_BO/src/core/multi-source-price-consensus.js","V6_BO/scripts/multi-source-quote.js"]
 });
@@ -43,6 +44,111 @@ function integrationStage(source){
   businessAnalysisPathReviewed:['mainline-quote','conditional-announcement-research'].includes(scope),
   businessAnalysisExecutionVerified:null,productionEnabled:null};
 }
+// Field names refer to the reviewed local projections, including their enclosing
+// instrument/series. A declared field can still be missing on an individual row.
+const REVIEWED_NEEDS = {
+ 'cn-quote': {
+  routes: ['eastmoney', 'tencent', 'sina'], required: ['code', 'price', 'quoteAt'],
+  optional: ['previousClose'], period: 'single-quote',
+  coverage: '单证券一次性快照，须核原始报价时间、时段及实际许可',
+ },
+ 'cn-daily-bars': {
+  routes: ['eastmoney-public-history', 'akshare-em-daily'], required: ['code','date','open','high','low','close','volume'],
+  optional: ['amount'], period: '1d', coverage: '按证券和交易日取历史 K 线，单位及复权须按实际路由核对',
+ },
+ 'cn-minute-bars': {
+  routes: ['akshare-em-minute','akshare-sina-minute'], required: ['code','date','timestamp','open','high','low','close','volume'],
+  optional: ['amount'], period: '5min', coverage: '六图工作器请求不复权的 5 分钟条，日期区间受供应商历史窗口限制',
+ },
+ 'cn-announcement': {
+  routes: ['cninfo'], required: ['id','codes','publishedAt','title','url'], optional: ['firstObservedAt','knownAt'],
+  period: 'event', coverage: '已登记的巨潮目录路径返回公告索引，正文与附件表格须另取原件',
+ },
+ 'cn-financial-period': {
+  // The public Eastmoney quote route has a different contract. Do not inherit its permissions.
+  routes: [], required: ['symbol','reportDate','publicationDate','currency'], optional: ['updatedDate','ROEJQ','ZCFZL','PARENTNETPROFITTZ','TOTALOPERATEREVETZ','NCO_NETPROFIT','operatingCashToProfit'],
+  period: 'report-period', coverage: '东方财富报表供应行，财报更正及首次实际公开时间另核',
+  unregisteredImplementation: {source:'eastmoney-financials', market:'CN', upstreamGroup:'eastmoney',
+   sourcePaths:['V6_BO/src/core/public-stock-financials.js','V6_BO/src/core/decision-evidence.js','V6_BO/src/strategy/research36-observation.js']},
+ },
+ 'us-company-fact': {
+  routes: ['sec-edgar'], required: ['cik','tag','unit','accession','reportedEnd','filedDate','reportedValue'],
+  optional: ['reportedStart','form'], period: 'filing', coverage: '指定 CIK、US GAAP 标签、单位和截至日，申报日没有精确到公开时间',
+ },
+ 'us-treasury-yield': {
+  routes: ['us-treasury-yield-curve'], required: ['date','value','unit'], optional: ['twoYearPct','spread10y2yBps','observedAt'],
+  period: '1d', coverage: '单年美国名义国债日收益率，value 为十年期百分比，历史数据修订时间未知',
+ },
+ 'macro-annual': {
+  routes: ['worldbank'], required: ['year','sourceCountry','indicator','value'], optional: ['collectorObservedAt'],
+  period: '1y', coverage: '按国家、指标和年份取数，缺失年份、空值与修订版本分别处理',
+ },
+ 'fx-eur-reference': {
+  routes: ['ecb'], required: ['date','baseCurrency','quoteCurrency','unitsPerEuro'],
+  optional: ['collectorObservedAt'], period: '1d', coverage: 'ECB 欧元日参考汇率，源精确发布时间未知',
+ },
+};
+
+// E1 owns registration matching. The field audit can also be used on its
+// own: the reviewed schema and paths are useful even before E1 is installed.
+function reviewDemandClasses(demand, registry, reviewedRoutes) {
+ let contractPath;
+ try { contractPath = require.resolve('./evidence-contract'); }
+ catch (err) {
+  if (err.code !== 'MODULE_NOT_FOUND') throw err;
+  return {status:'e1-contract-unavailable', version:null, candidateCount:null, reviewedRouteIds:[]};
+ }
+ const contract = require(contractPath);
+ if (contract.VERSION !== 'fayo-evidence-contract-v1') throw Error('E1 证据契约版本不兼容');
+ const matched = contract.matchEvidenceSupply(demand);
+ if (matched.version !== contract.VERSION || !Array.isArray(matched.candidates) || matched.candidates.length > registry.size ||
+     matched.canTrade !== false || matched.canNotify !== false || matched.canTrain !== false) throw Error('E1 证据契约响应无效');
+ const ids = new Set();
+ for (const item of matched.candidates) {
+  const source = registry.get(item.sourceId);
+  if (!source || ids.has(source.id) || source.market !== demand.market || source.dataClass !== demand.dataClass ||
+      (source.upstreamGroup.startsWith('multi:') ? null : source.upstreamGroup) !== item.group ||
+      item.access !== source.access || item.adapter !== source.adapter ||
+      item.permissionVerified !== false || item.dispatchAllowed !== false) throw Error('E1 候选与原始登记记录不一致');
+  ids.add(source.id);
+ }
+ return {status:'registered-class-review', version:contract.VERSION, candidateCount:ids.size,
+  reviewedRouteIds:reviewedRoutes.filter(id => ids.has(id))};
+}
+
+function reviewEvidenceFields(needId, missingFields = [], demand) {
+ validateRegistry();
+ const needIds = Object.keys(REVIEWED_NEEDS);
+ if (!Array.isArray(missingFields) || missingFields.length > 24 ||
+     missingFields.some(field => typeof field !== 'string' || !/^[A-Za-z][A-Za-z0-9_]{0,47}$/.test(field))) {
+  throw Error('证据需求字段无效');
+ }
+ const base = {schemaVersion:1, mode:'offline-reviewed-field-schemas', autoEnableNewProviders:false,
+  canTrade:false, canNotify:false, canTrain:false, actualFieldCoverage:null, dispatchAllowed:false, authorizationVerified:false};
+ if (needId === undefined && !missingFields.length && demand === undefined) return {...base, needIds};
+ if (typeof needId !== 'string' || !Object.hasOwn(REVIEWED_NEEDS, needId)) throw Error('未知证据需求');
+ const need = REVIEWED_NEEDS[needId];
+ const requested = [...new Set(missingFields.length ? missingFields : need.required)];
+ const fields = [...need.required, ...need.optional];
+ const unmappedFields = requested.filter(field => !fields.includes(field));
+ const registry = new Map(registeredSourceRows().map(route => [route.id, route]));
+ const routes = need.routes.map(id => {
+  const route = registry.get(id);
+  if (!route) throw Error('证据需求引用未登记的路由');
+  const integration = integrationStage(route);
+  return {id, market:route.market, upstreamGroup:route.upstreamGroup, declaredAccess:route.access,
+   adapter:route.adapter, sourcePaths:integration.sourcePaths, staticWiringScope:integration.staticWiringScope,
+   runtimeUsageVerified:false};
+ });
+ return {...base, needId, schemaStatus:unmappedFields.length ? 'fields-not-documented' : 'fields-documented',
+  ...(demand === undefined ? {} : {registrationReview:reviewDemandClasses(demand, registry, need.routes)}),
+  period:need.period, coverage:need.coverage, requiredFields:[...need.required], optionalFields:[...need.optional],
+  requestedFields:requested, unmappedFields, routes,
+  ...(need.unregisteredImplementation ? {unregisteredImplementation:{
+   ...need.unregisteredImplementation,sourcePaths:[...need.unregisteredImplementation.sourcePaths],declaredAccess:null,
+  }} : {})};
+}
+
 const STATUSES=new Set(['fresh-source-unverified','dated-snapshot','redirect-refused',
  'access-denied','rate-limited','http-error','response-too-large','invalid-response',
  'invalid-quote','invalid-quote-time','timeout','transport-error','not-requested']);
@@ -365,4 +471,4 @@ async function auditRuntimeSourceUsage({asOf=Date.now(),snapshot,runtimeRoot,com
   note:'原私有日志哈希链与原运行报告读取器；仅统计每日末次合格报价样本中实际出现的确切来源标签。缺席不是未使用，标签不是适配器调用证明，不证明策略、账户、通知或授权。'};
  return result;
 }
-module.exports={auditRegisteredSourceReadiness,auditRuntimeSourceUsage};
+module.exports={auditRegisteredSourceReadiness,auditRuntimeSourceUsage,reviewEvidenceFields};

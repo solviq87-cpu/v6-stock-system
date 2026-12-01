@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('node:fs');
 const {atomicWrite}=require('../core/market-data-center');
+const {collectionIssue,adapterIssues}=require('./market-collection-issue');
 const numeric=Number.isFinite;
 const fields=['adv','dec','amount','upLimit','downLimit','breakRate','height','leader','diffusion','premium','firstBoardPremium','trend','sh','cy','allAClose','allAChange','shClose','shChange','cyClose','cyChange','indexChange','theme','volume'];
 const essential=['adv','dec','amount','upLimit','downLimit','breakRate','height','leader','diffusion','premium','trend','sh','cy'];
@@ -19,8 +20,30 @@ function sourceName(value,backup){
   const src=typeof value==='string'?value:value?.source||value?.provider||value?.name;
   return typeof src==='string'&&src.trim()?src.trim().slice(0,100):backup;
 }
+// The archive, shortline consumer and public projection share this input.
+// Remove a bad field alone so independently timed measurements stay available.
+function admitCloseRows(rows,day,now){
+  const accepted=[];
+  for(const row of rows){
+    if(!dayOk(row?.date)||row.date>day)continue;
+    const close=Date.parse(row.date+'T15:00:00+08:00');
+    if(!Number.isSafeInteger(row.knownAt)||row.knownAt<close||row.knownAt>now)continue;
+    let out=row;
+    for(const key of fields){
+      if(row[key]==null)continue;
+      const origin=row.fieldSources?.[key];
+      const at=origin&&Object.hasOwn(origin,'knownAt')?origin.knownAt:row.knownAt;
+      if(valueOk(key,row[key])&&Number.isSafeInteger(at)&&at>=close&&at<=row.knownAt)continue;
+      if(out===row)out={...row,fieldSources:{...row.fieldSources}};
+      delete out[key];delete out.fieldSources[key];
+    }
+    accepted.push(out);
+  }
+  return accepted;
+}
 // Every retained display value carries its own session and receipt clock.
 function mergePublicRows(state,rows,day,now){
+  let currentReceiptAt=null;
   const merged=new Map(state.history.filter(r=>r.date<=day).map(r=>[r.date,r]));
   for(const r of rows){
     if(!dayOk(r.date)||r.date>day||!Number.isSafeInteger(r.knownAt)||r.knownAt>now)continue;
@@ -31,15 +54,30 @@ function mergePublicRows(state,rows,day,now){
       const origin=r.fieldSources?.[key],source=sourceName(origin,sourceName(r.source,'V6 收盘数据'));
       const at=Number.isSafeInteger(origin?.knownAt)?origin.knownAt:r.knownAt;
       if(at>now||at<=0||metrics[key]?.knownAt>at)continue;
+      if(r.date===day)currentReceiptAt=Math.max(currentReceiptAt??0,at);
       metrics[key]={value:r[key],source,date:r.date,knownAt:at,...(typeof origin?.scope==='string'?{scope:origin.scope.slice(0,120)}:{})};
     }
     if(Object.keys(metrics).length)merged.set(r.date,{date:r.date,previousDay:r.previousDay||previous.previousDay,metrics});
   }
   state.history=[...merged.values()].sort((a,b)=>a.date.localeCompare(b.date)).slice(-20);
+  return currentReceiptAt;
 }
 function marketValues(history){
   return history.map(r=>({...Object.fromEntries(Object.entries(r.metrics).map(([k,v])=>[k,v.value])),date:r.date,previousDay:r.previousDay,
     knownAt:Math.max(...Object.values(r.metrics).map(v=>v.knownAt))}));
+}
+function missingCloseFields(state,day){
+  const sessions=state.history.filter(r=>r.date<=day).slice(-3);
+  const last=sessions.at(-1)?.date===day?sessions.at(-1).metrics:{};
+  const coverage=Array.isArray(state.coverage)?state.coverage.filter(x=>x?.day===day&&x.complete&&x.observed===x.total):[];
+  const width=coverage.some(x=>x.kind==='breadth'&&typeof x.scope==='string'&&x.scope.startsWith('沪深两市交易股票')&&numeric(x.adv)&&numeric(x.dec));
+  const amount=coverage.some(x=>x.kind==='amount'&&x.scope==='沪深两市成交额'&&numeric(x.amountCny));
+  const missing=essential.filter(k=>!(last[k]||((k==='adv'||k==='dec')&&width)||(k==='amount'&&amount)));
+  const continuous=sessions.length===3&&sessions.at(-1).date===day&&sessions.every((r,i)=>
+    (!i||!r.previousDay||r.previousDay===sessions[i-1].date)&&
+    ['upLimit','downLimit','breakRate','height','leader','diffusion'].every(k=>numeric(r.metrics[k]?.value)));
+  if(!continuous)missing.push('continuous-three-session-cohort');
+  return missing;
 }
 // The collector has already reconciled the dated supplier batches. Share one complete
 // population with every screen, preserving board heights and the scope of that batch.
@@ -101,14 +139,23 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
     }catch{ /* A fresh host can obtain public market measurements directly. */ }
   }
   loadPublic();
-  if(!isReplica())state.nextRetryAt=0;
+  // A raw successful packet is only in memory. Rebuild it on primary startup.
+  // A failed same-day attempt, including an empty response, retains its cooldown.
+  if(!isReplica()){
+    const remaining=state.nextRetryAt-clock();
+    if(!state.lastAttemptIssue||!Number.isSafeInteger(remaining)||remaining<=0||remaining>30*60000)state.nextRetryAt=0;
+    misses=Number.isInteger(state.consecutiveMisses)?Math.min(5,Math.max(0,state.consecutiveMisses)):0;
+  }
   let cachedRows=[],cachedDay=null;
   function display(){
     const day=getDay()||state.referenceDay,metrics={};
     for(const r of state.history)if(r.date<=day)Object.assign(metrics,r.metrics);
     const {history,...status}=state;
     const referenceDay=day||status.referenceDay;
-    return {...status,referenceDay,phase:referenceDay!==status.referenceDay?'scheduled':status.phase,metrics,
+    const newDay=referenceDay!==status.referenceDay;
+    return {...status,referenceDay,phase:newDay?'scheduled':status.phase,metrics,
+      missingFields:newDay||!Array.isArray(status.missingFields)?missingCloseFields(state,referenceDay):status.missingFields,
+      lastAttemptIssue:newDay?null:status.lastAttemptIssue??null,
       closeWatch:state.closeWatch?.day===referenceDay?state.closeWatch:null,
       thsBrief:state.thsBrief?.day===referenceDay?state.thsBrief:null,
       ...(state.emotion?.date>referenceDay?{emotion:null}:{})};
@@ -121,16 +168,25 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
     const proof=emotion(rows,day,asOf);
     return {...proof,value:proof.stage,source:'V6 多日收盘证据',date:day,knownAt:Math.max(...rows.map(r=>r.knownAt))};
   }
-  let detailJob=null,detailRetryAfter=0,retryDay='',retryDelay=30000;
+  let detailJob=null,detailRetryAfter=0,retryDay='',retryDelay=30000,afterCode='';
+  const detailBatchSize=12;
   function needsFlags(r){return typeof r.aboveMa5!=='boolean'||typeof r.breakHigh!=='boolean';}
   function warmDetails(){
     const watch=state.closeWatch,day=getDay(),replicaAtStart=Boolean(isReplica()),authority=getAuthorityVersion();
     const currentRole=()=>getDay()===day&&Boolean(isReplica())===replicaAtStart&&getAuthorityVersion()===authority;
     if(replicaAtStart&&!replicaPublicReads)return;
-    if(retryDay!==day){retryDay=day;detailRetryAfter=0;retryDelay=30000;}
+    if(retryDay!==day){retryDay=day;detailRetryAfter=0;retryDelay=30000;afterCode='';}
     if(detailJob||!watch||watch.day!==day||clock()<detailRetryAfter)return;
-    const todo=watch.items.filter(r=>readFlow&&!Number.isFinite(r.mainInflow)||readFlags&&needsFlags(r));
-    if(!todo.length)return;
+    const missing=watch.items.filter(r=>readFlow&&!Number.isFinite(r.mainInflow)||readFlags&&needsFlags(r));
+    if(!missing.length)return;
+    // Limit calls per pass as well as concurrency. Resume after the last
+    // attempted symbol so persistent failures at the front cannot starve others.
+    missing.sort((a,b)=>a.code.localeCompare(b.code));
+    const resume=missing.findIndex(row=>row.code>afterCode);
+    const start=resume<0?0:resume;
+    const todo=missing.slice(start,start+detailBatchSize);
+    if(todo.length<detailBatchSize)todo.push(...missing.slice(0,Math.min(start,detailBatchSize-todo.length)));
+    afterCode=todo.at(-1).code;
     detailJob=(async()=>{
       for(let i=0;i<todo.length&&currentRole();i+=3){
         const writes=new Map();
@@ -166,35 +222,51 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
         if(file&&!replicaAtStart)atomicWrite(file,JSON.stringify({format:1,state}));
         onCollected(day);
       }
-    })().catch(()=>{}).finally(()=>{if(currentRole()){detailRetryAfter=clock()+retryDelay;retryDelay=Math.min(300000,retryDelay*2);}detailJob=null;});
+    })().catch(()=>{}).finally(()=>{
+      if(currentRole()){
+        const more=missing.length>todo.length;
+        detailRetryAfter=clock()+(more?30000:retryDelay);
+        retryDelay=more?30000:Math.min(300000,retryDelay*2);
+      }
+      detailJob=null;
+    });
   }
+  const retryDelayMs=failures=>Math.min(30,2**Math.min(failures||1,5))*60000;
   async function run(day){
     const attempt=clock(),replicaAtStart=Boolean(isReplica()),authority=getAuthorityVersion();
     const stillCurrent=()=>getDay()===day&&Boolean(isReplica())===replicaAtStart&&getAuthorityVersion()===authority;
     const discard=()=>{state.phase='scheduled';state.nextRetryAt=0;return [];};
     const checkClock=minimum=>{const at=clock();if(!Number.isSafeInteger(at)||at<minimum)throw Error('invalid collection clock');return at;};
-    state={...state,referenceDay:day,phase:'searching',lastAttemptAt:attempt};
+    const sameDay=state.referenceDay===day;
+    state={...state,referenceDay:day,phase:'searching',lastAttemptAt:attempt,
+      missingFields:sameDay?state.missingFields:undefined,lastAttemptIssue:null};
+    let failedStage=null;
     try{
       const result=await collect(day);
       if(!stillCurrent())return discard();
+      failedStage='invalid-response';
+      if(!Array.isArray(result?.rows))throw Error('缺少采集行数组');
       if(!Number.isSafeInteger(attempt)||attempt<=0)throw Error('invalid collection clock');
       const now=checkClock(attempt);
-      const rows=(result.rows||[]).filter(r=>dayOk(r?.date)&&r.date<=day&&Number.isSafeInteger(r.knownAt)&&r.knownAt>0&&r.knownAt<=now);
+      const rows=admitCloseRows(result.rows,day,now);
       const {emotion}=await import('../../public/nova/shortline/market.mjs');
       if(!stillCurrent())return discard();
       const beforeSave=checkClock(now);
       // Archive acknowledgement precedes publication. A rejected or late receipt
       // must not refresh the last-success clock or replace earlier visible data.
       if(rows.length&&!replicaAtStart){
+        failedStage='archive-failed';
         const durable=await save(rows,day);
         if(!stillCurrent())return discard();
         if(!durable)throw Error('等待研究归档');
       }
+      failedStage='projection-failed';
       checkClock(beforeSave);
       // All remaining projection work is synchronous; publish only after the
       // original archive and optional local projection have both succeeded.
       const next={...state};
-      mergePublicRows(next,rows,day,now);
+      const currentReceiptAt=mergePublicRows(next,rows,day,now);
+      const hasCurrent=currentReceiptAt!==null;
       const watch=closeWatchFrom(rows,day,now,result.closeReasons,next.closeWatch);
       const current=watch||next.closeWatch;
       if(current?.day===day){
@@ -217,7 +289,11 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
         for(const r of result.indexSeries)if(r.day===day&&r.knownAt<=now)series.set(r.code,r);
         next.indexSeries=[...series.values()];
       }
-      next.sources=(result.sources||[]).slice(0,36).map(s=>({name:sourceName(s,'V6 原始数据'),status:s.status==='available'?'available':'retrying'}));
+      next.sources=(result.sources||[]).slice(0,36).map(s=>({name:sourceName(s,'V6 原始数据'),status:s.status==='available'?'available':'retrying',
+        ...(adapterIssues.has(s.reason)?{reason:s.reason}:{}),
+        ...(dayOk(s.day)&&s.day<=day?{day:s.day}:{}),
+        ...(Number.isSafeInteger(s.checkedAt)&&s.checkedAt>0&&s.checkedAt<=now?{checkedAt:s.checkedAt}:{}),
+        ...(Number.isSafeInteger(s.retainedAt)&&s.retainedAt>0&&s.retainedAt<=s.checkedAt?{retainedAt:s.retainedAt}:{})}));
       if(Array.isArray(result.coverage)){
         const retained=new Map();
         const rows=[...(next.coverage||[]),...result.coverage].filter(x=>x&&dayOk(x.day)&&x.day<=day&&Number.isSafeInteger(x.knownAt)&&x.knownAt<=now)
@@ -227,7 +303,7 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
         next.coverage=[...retained.values()].sort((a,b)=>b.day.localeCompare(a.day)||b.knownAt-a.knownAt).slice(0,12);
       }
       next.emotion=null;
-      const available=marketValues(next.history),last=next.history.find(r=>r.date===day);
+      const available=marketValues(next.history);
       for(const row of available.slice().reverse()){
         const mood=emotion(available,row.date,now);
         if(mood.stage!=='未判定'){
@@ -235,27 +311,32 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
           break;
         }
       }
-      if(rows.some(r=>r.date===day&&fields.some(k=>valueOk(k,r[k]))))next.lastSuccessAt=now;
-      const currentCoverage=(next.coverage||[]).filter(x=>x.day===day&&x.complete&&x.observed===x.total);
-      const hasBreadth=last?.metrics.adv&&last.metrics.dec||currentCoverage.some(x=>x.kind==='breadth'&&x.scope.startsWith('沪深两市交易股票')&&numeric(x.adv)&&numeric(x.dec));
-      const hasAmount=last?.metrics.amount||currentCoverage.some(x=>x.kind==='amount'&&x.scope==='沪深两市成交额'&&numeric(x.amountCny));
-      const sessions=available.slice(-3);
-      const continuous=sessions.length===3&&sessions.at(-1).date===day&&sessions.every((r,i)=>
-        (!i||!r.previousDay||r.previousDay===sessions[i-1].date)&&['upLimit','downLimit','breakRate','height','leader','diffusion'].every(k=>numeric(r[k])));
-      const complete=hasBreadth&&hasAmount&&last&&continuous&&essential.filter(k=>!['adv','dec','amount'].includes(k)).every(k=>last.metrics[k]);
+      if(hasCurrent)next.lastSuccessAt=Math.max(next.lastSuccessAt??0,currentReceiptAt);
+      next.lastAttemptIssue=hasCurrent?null:'no-current-measurements';
+      next.missingFields=missingCloseFields(next,day);
+      const complete=next.missingFields.length===0;
       next.phase=complete?'ready':'partial';
-      const nextMisses=complete?0:misses+1;
+      const nextMisses=complete&&hasCurrent?0:Math.min(5,misses+1);
+      next.consecutiveMisses=nextMisses;
       const covered=next.coverage?.some(r=>r.kind==='market-distribution'&&r.day===day);
       const published=next.thsBrief?.day===day&&next.closeWatch?.day===day&&next.closeWatch.items.every(r=>r.reasonRaw);
-      next.nextRetryAt=now+(complete&&covered&&published?4*3600000:Math.min(30,2**Math.min(nextMisses||1,5))*60000);
+      next.nextRetryAt=now+(hasCurrent&&complete&&covered&&published?4*3600000:retryDelayMs(nextMisses));
       if(file&&!replicaAtStart)atomicWrite(file,JSON.stringify({format:1,state:next}));
-      state=next;misses=nextMisses;cachedDay=day;cachedRows=rows;
+      state=next;misses=nextMisses;
+      // An empty retry cannot erase the last archived, dated input for this consumer.
+      if(cachedDay!==day||rows.length){cachedDay=day;cachedRows=rows;}
       warmDetails();
       if(rows.length||result.coverage?.length||watch||brief?.day===day)onCollected(day);
-      return rows;
-    }catch{
+      return cachedRows;
+    }catch(error){
       if(!stillCurrent())return discard();
-      misses++;state.phase='partial';state.nextRetryAt=clock()+Math.min(30,2**Math.min(misses,5))*60000;
+      misses=Math.min(5,misses+1);
+      state={...state,phase:'partial',consecutiveMisses:misses,lastAttemptIssue:failedStage||collectionIssue(error),
+        nextRetryAt:clock()+retryDelayMs(misses)};
+      if(file&&!replicaAtStart){
+        try{atomicWrite(file,JSON.stringify({format:1,state}));}
+        catch{state.lastAttemptIssue='projection-failed';}
+      }
       return cachedDay===day?cachedRows:[];
     }
   }
@@ -265,10 +346,6 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
     if(isReplica()&&!replicaPublicReads||!dayOk(day))return Promise.resolve([]);
     if(busy)return busy;
     warmDetails();
-    if(state.referenceDay===day&&state.phase==='ready'&&state.closeWatch?.day===day&&
-       state.closeWatch.items.every(r=>(r.reasonSource==='同花顺涨停聚焦'||r.reasonSource==='同花顺 F10')&&Number.isFinite(r.turnover)&&Number.isFinite(r.sealAmount)&&Number.isFinite(r.floatCap))&&
-       state.thsBrief?.day===day&&['1.000001','0.399001','0.399006'].every(code=>state.indexSeries?.some(v=>v.day===day&&v.code===code))&&state.coverage?.some(r=>r.kind==='market-distribution'&&r.day===day))
-      return Promise.resolve(cachedDay===day?cachedRows:[]);
     if(state.referenceDay===day&&clock()<state.nextRetryAt)return Promise.resolve(cachedDay===day?cachedRows:[]);
     if(state.referenceDay!==day)misses=0;
     busy=run(day).finally(()=>{busy=null;});

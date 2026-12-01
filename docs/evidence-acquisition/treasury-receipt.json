@@ -1,0 +1,70 @@
+{
+  "provider": "us-treasury-yield-curve",
+  "upstreamGroup": "us-treasury",
+  "scopeId": "7e107a7b56299200f33edb0974a050cbc275526e99d98ee0712af92e062f8c2c",
+  "archiveHash": "737d1d6ad120cf7450cabb75defdfb883cc5f81ac36d9edb4a157f3b7d5f6159",
+  "dataVersion": "cf2fa3da7f160384b63d2ead698532b1d76cd9f789ce4911e2304db85b14e6d5",
+  "version": 1,
+  "visibleReceipts": 1,
+  "observedAt": 1796128774070,
+  "availableAt": 1796128774091,
+  "firstKnownAt": 1796128774091,
+  "revisionDetectedAt": null,
+  "sourcePublishedAt": null,
+  "sourceRevisedAt": null,
+  "scope": {
+    "year": 2025
+  },
+  "records": [
+    {
+      "period": "2025-12-24",
+      "value": 4.15,
+      "unit": "% (10Y nominal par yield)",
+      "twoYearPct": 3.47,
+      "spread10y2yBps": 68
+    },
+    {
+      "period": "2025-12-26",
+      "value": 4.14,
+      "unit": "% (10Y nominal par yield)",
+      "twoYearPct": 3.46,
+      "spread10y2yBps": 68
+    },
+    {
+      "period": "2025-12-29",
+      "value": 4.12,
+      "unit": "% (10Y nominal par yield)",
+      "twoYearPct": 3.45,
+      "spread10y2yBps": 67
+    },
+    {
+      "period": "2025-12-30",
+      "value": 4.14,
+      "unit": "% (10Y nominal par yield)",
+      "twoYearPct": 3.45,
+      "spread10y2yBps": 69
+    },
+    {
+      "period": "2025-12-31",
+      "value": 4.18,
+      "unit": "% (10Y nominal par yield)",
+      "twoYearPct": 3.47,
+      "spread10y2yBps": 71
+    }
+  ],
+  "recordCount": 249,
+  "missingValues": 0,
+  "status": "verified-latest-receipt",
+  "byteBasis": "response-body",
+  "sourceTimePrecision": "observation-date",
+  "sourceUrl": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2025/all?type=daily_treasury_yield_curve&field_tdr_date_value=2025&page&_format=csv",
+  "attribution": "U.S. Department of the Treasury",
+  "sourceRequestStartedAt": 1796128773175,
+  "statusBeforeArchive": "unavailable-at-decision",
+  "firstDate": "2025-01-02",
+  "lastDate": "2025-12-31",
+  "rawLength": 20155,
+  "sourceRevisionKnown": false,
+  "observedScope": "single-official-historical-research-capture",
+  "canTrade": false
+}
