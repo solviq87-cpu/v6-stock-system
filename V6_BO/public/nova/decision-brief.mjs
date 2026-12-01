@@ -1,4 +1,5 @@
 import {h, icon, format, dateTime} from './ui.js';
+import {latestSourcedNews} from './market-evidence.js';
 
 // Readouts consume the decision board and the same dated market, sector and
 // account projections already painted in their workspaces. Rendering never requests data.
@@ -45,6 +46,41 @@ export function createDecisionBrief(ctx) {
   const account = h('section',{class:'fy-brief-accounts','aria-label':'账户与数据'},
     h('h2',{},'账户与数据'),h('div',{},confirmed.node,ledger.node,notice.node,sources.node));
   let session=null, pos=null, breadth=null, breadthBasis='', sectorLabel='', sectorNote='', sectorDay=null, board=null, failed='';
+  let privateSummary=null, privateStatus='loading', inFlight=false, lastRead=-Infinity, marketParts=null;
+  function refreshPrivate(){
+    if(ctx.role!=='edit'||ctx.signal?.aborted||inFlight||performance.now()-lastRead<60000)return;
+    inFlight=true;lastRead=performance.now();
+    ctx.api('/api/decision-center/account-summary',{signal:ctx.signal}).then(reply=>{
+      if(ctx.signal?.aborted||ctx.role!=='edit')return;
+      if(reply?.ok!==true||reply.summary?.schemaVersion!==1||!Number.isSafeInteger(reply.summary.asOf))throw Error();
+      privateSummary=reply.summary;privateStatus='ready';
+    }).catch(()=>{privateSummary=null;privateStatus='failed';}).finally(()=>{
+      inFlight=false;
+      if(!ctx.signal?.aborted&&ctx.role==='edit')render();
+    });
+  }
+  function paintAccounts(editor){
+    const data=editor?privateSummary:null;
+    const unavailable=!editor?'仅编辑可见':privateStatus==='loading'?'正在读取':'原档案无法读取';
+    const readTime=data?' · 读于 '+dateTime(data.asOf):'';
+    const p=data?.positions,n=data?.notice;
+    confirmed.set(p?.state==='observed'||p?.state==='empty'?p.open+' 个持仓期':unavailable,
+      p?.lastFillAt?'最近确认成交 '+dateTime(p.lastFillAt):'逐笔确认成交'+readTime);
+    const ledgerLine=(id,label)=>{
+      const account=data?.[id];
+      if(!account||account.state==='unavailable')return label+'待核验';
+      const source=account.authoritative?'':'副本 · ';
+      if(account.state==='empty')return label+' '+source+'现存 0 条'+(account.dropped?'（有更早流水）':'');
+      const trade=account.last;
+      return label+' '+source+(trade?(trade.side==='BUY'?'买入 ':'卖出 ')+trade.code+' '+(trade.at?dateTime(trade.at):account.lastDay):account.lastDay+' 日内顺序未知');
+    };
+    ledger.set(data?ledgerLine('pool','精选'):unavailable,data?ledgerLine('pre','预选'):'分账户模拟流水');
+    const delivered=n?.state==='observed'||n?.state==='empty';
+    const when=t=>t?dateTime(t):'未见记录';
+    const channel = !editor?'':ctx.state?.feishuSecReady===true?'通道已配置 · ':ctx.state?.feishuSecReady===false?'通道未配置 · ':'通道配置未知 · ';
+    notice.set(delivered?(n.window?'发送 '+when(n.sendingAt):'留存区间 0 条'):unavailable,
+      delivered?channel+'最近 '+n.window+' 条助理状态 · 网关受理 '+when(n.acceptedAt)+' · 未确认 '+when(n.unknownAt)+' · 失败 '+when(n.failedAt)+' · 设备送达与已读待核验':'私密投资助理状态回执'+readTime);
+  }
   function render() {
     const editor = ctx.role === 'edit', verified = Number.isSafeInteger(board?.calculatedAt);
     const count = verified ? board.cards.length : null;
@@ -60,26 +96,40 @@ export function createDecisionBrief(ctx) {
     asOfDay.textContent = session?.day || '待核验';
     stamp.textContent = [session?.historical?'收盘或历史观测':'行情观测',session?.day].filter(Boolean).join(' · ');
     decisionTime.textContent=verified ? '决策计算 · '+dateTime(board.calculatedAt)+'（北京时间）' : '决策时点待核验';
-    market.set(breadth===null?'市场广度待核实':'上涨占比 '+format(breadth,1)+'%',breadthBasis || '等待同日、同口径的涨跌分布。');
+    market.set(breadth===null?'市场广度待核实':'上涨占比 '+format(breadth,1)+'%',breadthBasis ? breadthBasis+' · 有效 '+(marketParts?.breadthCount??'未知')+' / 范围 '+(marketParts?.breadthTotal??'未知')+' · '+session?.day : '等待同日、同口径的涨跌分布。');
     const sameSector=!!session?.day && sectorDay===session.day;
     sector.set(sameSector&&sectorLabel ? sectorLabel : '领涨与回落待核实', sameSector&&sectorNote ? sectorNote : '等待同日可比的板块观测。');
-    participation.set(count===null?'参与条件待核验':count?'查看入选依据':'暂无可参与标的',count ? '核对有效买区、最新报价与独立风控。' : '缺少有效信号或报价时保留观望。');
+    const scan=board?.scan, receipt=scan?.receipt;
+    const status={unconfirmed:'扫描完成情况未知',partial:'部分数据缺失',stale:'上次扫描已过期','source-unavailable':'行情源未取得样本',finished:'已完成预筛'};
+    const scanLabel=status[scan?.status]||'扫描待核验';
+    if(verified&&!count)headline.textContent=scan?.status==='finished'&&board.sessionOpen&&board.weather.canConsider&&scan.validQuotes===scan.examined?
+      '本次有效筛选零入选':!board.sessionOpen?'已休市，等待有效决策时段':scanLabel+' · 暂无入选';
+    const counts=scan?'收到 '+(receipt?.observed??'未知')+' · 预筛 '+(receipt?.prescreened??'未知')+
+      ' · 决策复核 '+scan.examined+' · 有效报价 '+scan.validQuotes+' · 排序前拦截 '+scan.blockedBeforeRanking:'缺少原始扫描回执';
+    participation.set(count===null?'参与条件待核验':count?'入选 '+count+' 只':scanLabel,
+      counts+(board?.blockedCounts&&Object.keys(board.blockedCounts).length?' · '+Object.keys(board.blockedCounts)[0]:''));
     risk.node.disabled=!editor;
     risk.set(!editor?'仅编辑可见':pos===null?'持仓待核验':pos===0?'精选模拟账户空仓':'精选模拟持仓 '+pos+' 只',
       !editor?'账户持仓和风险按身份展示。':pos===0?'当前账户没有模拟持仓。':'查看逐项风险、触发原因及解除条件。');
-    signal.textContent=count ? '查看当期入选股票与价格有效期。':'核对入选理由、报价时点和追高限制。';
-    eventText.textContent='查看新闻与公告的来源、时点和影响范围。';
+    const first=board?.cards?.[0];
+    const expiry=first?Math.min(first.quoteAt+15000,board.calculatedAt+15000):null;
+    signal.textContent=count&&Number.isFinite(expiry)?'首只 '+first.code+' · 报价与计划最迟至 '+dateTime(expiry):
+      board?.reasons?.[0]||'等待原策略与行情回执';
+    const news=latestSourcedNews(ctx.state||{});
+    eventText.textContent=news?news.title+' · '+news.source+' · 发布 '+dateTime(news.publishedAt)+
+      (news.receivedAt?' · 接收 '+dateTime(news.receivedAt):' · 接收时间未知'):'未取得可核对原文的当前版本';
     sectorText.textContent='对照原始交易日、统计范围与成分。';
     confirmed.node.disabled=!editor; ledger.node.disabled=!editor; notice.node.disabled=!editor;
-    confirmed.set(editor?'查看已确认持仓':'仅编辑可见','按逐笔确认成交查看持仓和跟踪记录。');
-    ledger.set(!editor?'仅编辑可见':'查看分账户流水','精选与预选分别核对');
-    const channel=ctx.state?.feishuSecReady;
-    notice.set(!editor?'仅编辑可见':channel===true?'私密通道已配置':channel===false?'通道未配置':'配置待核验','发送与设备回执分项核验');
-    sources.set('行情来源与质量','主备、时点与缓存状态');
+    paintAccounts(editor);
+    const quote=marketParts?.indexAvailability?.find(q=>q.ready&&q.source&&q.day===session?.day);
+    const age=quote?.originalAt?Date.now()-quote.originalAt:null;
+    sources.set(quote?quote.name+' · '+quote.source:'同日来源待核验',quote?quote.conflict?'来源冲突':
+      quote.originalAt?dateTime(quote.originalAt)+' · '+(age>=0&&age<=15000?'15 秒内观测':'历史报价'):quote.kind+' · '+quote.day+' · 原始报价时点未知':'缺少带来源和日期的指数观测');
+
   }
   return {hero,overview,account,
     decisions(next,error='') {board=next;failed=error;render();},
-    facts(next,holding,wide,basis) {session=next;pos=holding;breadth=wide;breadthBasis=basis;render();},
+    facts(next,holding,parts) {session=next;pos=holding;marketParts=parts;breadth=parts.breadth;breadthBasis=parts.breadthLabel;render();refreshPrivate();},
     sectors(day,rows) {
       sectorDay=day;
       let high=null,low=null,n=0;

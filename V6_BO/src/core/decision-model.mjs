@@ -347,11 +347,13 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
   else if(row.quoteAt===previous.quoteAt&&row.price!==previous.price)byCode.set(row.code,{...previous,blocked:true});
  }
  const resonance=decisionResonance(state,{day,now,ranked:[...byCode.values()]});
+ let validQuotes=0;
  const block=reason=>{blockedCounts[reason]=(blockedCounts[reason]||0)+1;};
  for(const raw of byCode.values()){
   const row={...raw,poolDay:systemPickDay(raw,poolDay,now)||raw.poolDay};
   const gate=decisionQuoteGate(row,{day,now,poolDay}),plan=decisionPlan(row,state.paper?.pool),reasons=pickReasons(row);
   if(!gate.ok){gate.reasons.forEach(block);continue;}
+  validQuotes++;
   if(held.has(row.code)){block('原模拟盘已持有该股');continue;}
   if(sealed.has(row.code)||row.sealed===true||row.isSealed===true){block('当前已封板，原模拟盘不能成交');continue;}
   if(!finite(row.score)||row.score<0||row.score>100||!reasons.length){block('精选评分或入选依据不足');continue;}
@@ -379,5 +381,5 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
   {id:'paper',label:'复核后加入模拟盘',status:cards.length?'ready':'waiting',note:'预填计划后仍由原模拟盘检查报价、仓位、交易时段及 T+1。'},
   {id:'review',label:'收盘核对计划与实际执行',status:'pending',note:'执行评分按冻结计划及可核对的成交流水生成；缺证据保持待核验。'}
  ];
- return {day,generatedAt:now,sessionOpen,weather,cards,emptyMessage:'暂无入选，等待信号',reasons,blockedCounts,qualifiedCount:qualified.length,checklist};
+ return {day,generatedAt:now,sessionOpen,weather,cards,emptyMessage:'暂无入选，等待信号',reasons,blockedCounts,qualifiedCount:qualified.length,examined:byCode.size,validQuotes,checklist};
 }

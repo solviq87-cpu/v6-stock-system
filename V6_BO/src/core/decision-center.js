@@ -239,6 +239,14 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
   return {...card,authority:AUTHORITY,decisionId,calculatedAt:now,plan,authoritativePlan:plan,lineage,council,conclusion:conclusions[card.code]};
  });
  const evidenceByCode=Object.fromEntries(pool.map(row=>[row.code,{code:row.code,day:board.day,fundamental:row.fundamentalEvidence,factorScores:row.factorScores}]));
+ const receipt=state.candidateScanReceipt;
+ const current=receipt&&receipt.day===board.day&&validTime(receipt.receivedAt)&&
+  chinaDay(receipt.receivedAt)===board.day&&receipt.receivedAt<=receipt.finishedAt&&receipt.finishedAt<=now;
+ const scanState=!receipt?'unconfirmed':!current?'stale':!receipt.observed?'source-unavailable':
+  receipt.prescreened!==receipt.scored||receipt.currentHistory!==receipt.prescreened||receipt.evidenceMissing?'partial':'finished';
+ board.scan={scope:'received-universe-and-strategy-prescreen',status:scanState,receipt:receipt||null,
+  expectedListed:null,examined:board.examined,validQuotes:board.validQuotes,qualified:board.qualifiedCount,
+  blockedBeforeRanking:board.examined-board.qualifiedCount,selected:board.cards.length};
  return {...board,authority:AUTHORITY,schemaVersion:SCHEMA,calculatedAt:now,ruleVersion,resonanceByCode,conclusions,qualityByCode,evidenceByCode,
   approvedFactorRanking:state.decisionApprovedRanking?{...state.decisionApprovedRanking,rows:undefined}:null,
   authorityNote:'价格、仓位、天气与会商由服务端生成；模拟成交仍通过原 paperBuy，前端只展示与校验。'};

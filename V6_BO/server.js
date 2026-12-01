@@ -5004,7 +5004,8 @@ async function rebuildPool({follow = false} = {}) {
   if (!S.stocks.length) { await trace.async('market.universe',async span=>{
     const rows=await refreshAllStocks();if(!Array.isArray(rows)||!rows.length)span.mark('unknown','SOURCE_UNAVAILABLE');return rows;
   }); }
-  const all = S.stocks.filter(s =>
+  const universe = S.stocks, universeReceivedAt = S.stocksAt;
+  const all = universe.filter(s =>
     !A.isJunkName(s.name) && !s.name.includes('N') && !s.name.includes('C ') &&
     (!s.listedDate || listedDaysAgo(s.listedDate) == null || listedDaysAgo(s.listedDate) >= 30) && s.price > 0 && // 上市满30日；备用源无上市日期时放行
     !s.code.startsWith('30') && !s.code.startsWith('68') && !capTooSmall(s)  // 用户要求：剔除创业板/科创板仅主板 + lj 全模块<40亿不选
@@ -5465,7 +5466,17 @@ async function rebuildPool({follow = false} = {}) {
   const beforeCapN = picked.length;
   picked = picked.slice(0, POOL_CAP);
   if (beforeCapN > POOL_CAP) console.log(`[pool] 过闸 ${beforeCapN} 只，按最终顺序取前 ${POOL_CAP} 只入池（池上限）`);
-  trace.sync('candidate.publish',span=>{S.candidatePool = picked;if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
+  trace.sync('candidate.publish',span=>{
+    S.candidatePool = picked;
+    S.candidateScanReceipt = {
+      day:tradeKey, receivedAt:universeReceivedAt, finishedAt:Date.now(),
+      observed:new Set(universe.map(row=>row.code)).size, eligible:new Set(all.map(row=>row.code)).size,
+      prescreened:codes.length, scored:scored.length, currentHistory:codes.filter(code=>
+        S.klines.get(code)?.rows?.at(-1)?.date===tradeKey).length, evidenceMissing:unjudgedN,
+      published:picked.length
+    };
+    if(!picked.length)span.mark('skipped','NO_CANDIDATE');
+  });
   if (follow) {
     try { await followSystemPicks(picked,tradeKey); }
     catch (error) { console.error('[paper/pool] 精选跟单未完成',error.message); }
@@ -15705,7 +15716,7 @@ function decisionCenterInput(includePrivate=false) {
       source,sourceAt,asOf:now,throughDay:bars.at(-1).date,adjustment:'qfq'};
   }
   const decisionFinancials=includePrivate?decisionFinancialReader().read(state.pool.slice(0,10).map(row=>row.code),{now}):null;
-  return {...state,decisionQuotes,decisionLevels,decisionQualityHistory,decisionFinancials,
+  return {...state,candidateScanReceipt:S.candidateScanReceipt,decisionQuotes,decisionLevels,decisionQualityHistory,decisionFinancials,
     decisionApprovedRanking:includePrivate?approvedFactorCache().read({day:aShareCalendarDate(now)}):null,
     crossChecksByCode:Object.fromEntries(decisionCrossChecks),
     decisionAccountEvidence:includePrivate&&state.paper?.pool&&Number.isSafeInteger(state.now)?
@@ -25990,6 +26001,29 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   }
   if (p === '/api/state') {
     return json(res, sharedMarketRead('state',isEditorReq(req,'')));
+  }
+  if (p === '/api/decision-center/account-summary' && req.method === 'GET') {
+    res.setHeader('Cache-Control','private, no-store');
+    if(!requireEditor(res,req.__tok,req))return;
+    let refreshed=false;
+    return require('./src/core/home-account-readout').homeAccountReadout({
+      readManual:async()=>{
+        const result=await require('./src/server/research-workspace-job').runWorkspaceJob({action:'manual-loop',root:manualResearchLedgerDir()});
+        if(!result.ok)throw Error('人工成交档案无法核对');
+        return result.result;
+      },
+      readAccount:id=>{
+        if(!refreshed){refreshPaperAuthority();refreshed=true;}
+        return V6ProjectPaperAccount(PAPER[id],{accountId:id,initialCash:PAPER_CFG[id].initial,audit:paperAudit(id),replica:isReplica()});
+      },
+      readHistory:()=>{
+        const {history,index}=storedAssistantDeliveryHistory();
+        return require('./src/server/assistant-history-query').queryAssistantHistory(history,{index,query:{limit:'100'}});
+      }
+    }).then(summary=>{
+      if(!requireEditor(res,req.__tok,req))return;
+      return json(res,{ok:true,summary},req);
+    });
   }
   if (p === '/api/decision-center' && req.method === 'GET') {
     res.setHeader('Cache-Control','no-store');
