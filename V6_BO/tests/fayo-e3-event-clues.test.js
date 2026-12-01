@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
-const {projectValidatedRows}=require('../src/core/fayo-e3-event-clues');
+const {projectValidatedRows,projectEventDelta}=require('../src/core/fayo-e3-event-clues');
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const asOf=Date.parse('2026-11-30T18:00:00+08:00');
 let serial=0;
@@ -59,3 +59,9 @@ test('long sentence remains omitted rather than truncating context',()=>{
 test('output limit and invalid scope explicit',()=>{
  const r=project([row('订单甲。'),row('订单乙。',{source:'publisher-b',url:'https://example.net/b'})],{limit:1});assert.equal(r.coverage.qualifiedDocuments,2);assert.equal(r.coverage.truncated,true);assert.throws(()=>project([],{symbol:'平安'}));
 });
+
+const delta=rows=>projectEventDelta(rows,{symbol:'000001',previousAsOf:asOf-1,asOf});
+test('incremental revision identifies replacement and leaves history immutable',()=>{const a=row('披露订单。'),b=row('取消订单。',{kind:'revised',sourceRevisionId:'v2',receivedAt:asOf,revisedAt:asOf},asOf),r=delta([a,b]);assert.equal(r.changes[0].kind,'edition-replaced-review');assert.equal(r.changes[0].before.eventHash,a.eventHash);assert.equal(r.changes[0].after.eventHash,b.eventHash);assert.equal(r.reanalysisRequired,true);assert.equal(r.notificationSent,false);assert.equal(r.originalConclusionPreserved,true);});
+test('retraction requires review but is not a factual reversal',()=>{const a=row('披露订单。'),b=row('',{kind:'retracted',sourceRevisionId:'v2',receivedAt:asOf},asOf);const r=delta([a,b]);assert.equal(r.changes[0].kind,'previous-support-no-longer-qualified');assert.equal(r.changes[0].after,null);assert.equal(r.claimVerified,false);});
+test('exact reprint alone does not create an incremental event',()=>{const a=row('披露订单。'),b=row('披露订单。',{source:'publisher-b',url:'https://example.net/b',receivedAt:asOf},asOf);assert.equal(delta([a,b]).reanalysisRequired,false);});
+test('incremental comparison never reports absence from a truncated window',()=>{const rows=Array.from({length:201},(_,i)=>row('披露订单'+i+'。',{eventId:'id-'+i,url:'https://example.org/'+i}));const r=delta(rows);assert.equal(r.status,'projection-incomplete');assert.equal(r.reanalysisRequired,null);assert.equal(r.changes.length,0);});
