@@ -5,6 +5,7 @@
 // respective facts. A caller must persist each returned version separately.
 const {digest,canonical}=require('./research-workspace-store');
 const {quoteUseEligibility}=require('./quote-observation-view');
+const {contextVisible}=require('../strategy/research-context-evidence');
 const {aShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
 const {tradingFees,validateFeePolicy}=require('./trading-fees');
 
@@ -51,8 +52,10 @@ function normalizeSignal(input={}){
     ...Object.fromEntries(NEGATIVE_FLAGS.filter(k=>context[k]===true).map(k=>[k,true])),
     ...(context.replacementSignalId?{replacementSignalId:context.replacementSignalId}:{})});
 }
-function evidenceValid(e,cutoff){
-  if(!e||!text(e.source)||artificialSource(e.source)||declaredBad(e))return false;
+function evidenceValid(e,cutoff,expectedCode=null){
+  if(!e||!text(e.source)||artificialSource(e.source)||declaredBad(e)||!contextVisible(e,cutoff))return false;
+  if(expectedCode!==null&&['code','symbol'].some(k=>e[k]!=null&&e[k]!==expectedCode))return false;
+  if(e.expiresAt!=null&&(stamp(e.expiresAt)===null||stamp(e.expiresAt)<=cutoff))return false;
   const at=stamp(e.dataAt??e.observedAt??e.sourceTimestamp),known=stamp(e.availableAt??e.knownAt??e.recordedAt);
   return at!==null&&known!==null&&at<=known&&known<=cutoff&&
     ['observedAt','sourceTimestamp','knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt',
@@ -68,7 +71,7 @@ function validateSignal(input,{now=Date.now()}={}){
   if(signal.dataAt===null||signal.dataAt>now)missing.push('invalid-signal-time');
   if(signal.expiresAt===null||signal.dataAt===null||signal.expiresAt<=signal.dataAt)missing.push('invalid-signal-expiry');
   if(!Number.isSafeInteger(signal.horizon.tradingDays)||signal.horizon.tradingDays<1||signal.horizon.tradingDays>60)missing.push('missing-strategy-horizon');
-  if(!signal.evidence.length||signal.evidence.length>100||signal.evidence.some(e=>!evidenceValid(e,signal.dataAt)))missing.push('insufficient-signal-evidence');
+  if(!signal.evidence.length||signal.evidence.length>100||signal.evidence.some(e=>!evidenceValid(e,signal.dataAt,signal.code)))missing.push('insufficient-signal-evidence');
   const confirmation=signal.confirmation;
   if(!confirmation||!['pullback','breakout'].includes(confirmation.mode)||!Array.isArray(confirmation.conditions)||
     !confirmation.conditions.length||confirmation.conditions.length>20||confirmation.conditions.some(c=>!c||!text(c.id)||!text(c.description)||
@@ -231,7 +234,7 @@ function createParticipationPlan({signal:input={},quote={},history={},market={},
     canTrade:false,canParticipate:false,canNotify:false,performanceValidated:false};
   const examined=inspectHistory(history,signal,policy);missing.push(...examined.missing);
   if(!market||!['favorable','neutral','adverse'].includes(market.regime)||!text(market.source)||
-    !evidenceValid({source:market.source,dataAt:market.dataAt,availableAt:market.availableAt},signal.dataAt))missing.push('missing-market-environment');
+    !evidenceValid(market,signal.dataAt))missing.push('missing-market-environment');
   if(market?.regime==='adverse'||market?.riskBlocked===true)missing.push('independent-market-risk-block');
   if(validation.valid&&examined.missing.length===0&&!missing.length){
     const tick=policy.tickSize,span=Math.max(tick,examined.typicalRange*policy.rangeFraction),last=examined.rows.at(-1);
@@ -287,7 +290,7 @@ function confirmationResult(plan,confirmation,quote,now){
   if(!confirmation||confirmation.signalId!==plan.signalId||confirmation.signalVersion!==plan.signalVersion||
     !text(confirmation.source)||!instant(confirmation.dataAt)||!instant(confirmation.availableAt)||
     confirmation.dataAt<plan.dataAt||confirmation.dataAt>confirmation.availableAt||confirmation.availableAt>now||
-    now-confirmation.dataAt>15000||confirmation.dataAt>quote.quoteAt||declaredBad(confirmation)){
+    now-confirmation.dataAt>15000||confirmation.dataAt>quote.quoteAt||!evidenceValid(confirmation,now,plan.code)){
     result.missing.push('missing-current-bound-confirmation');return result;
   }
   const values=confirmation.values||{},mode=plan.entry.mode;
@@ -310,9 +313,9 @@ function evaluateParticipationPlan(plan,{quote={},confirmations=null,signal=null
   const invalidRisk=list(riskFacts).some(f=>f?.triggered===true&&f?.independent!==false&&
     text(f.reason)&&instant(f.dataAt)&&f.dataAt<=now&&(!f.code||f.code===plan.code));
   let confirmation={satisfied:false,missing:[],observedAt:null};
-  const signalChanged=current.signalId!==plan.signalId||current.signalVersion!==plan.signalVersion;
+  const signalChanged=current.signalId!==plan.signalId||current.signalVersion!==plan.signalVersion||current.code!==plan.code||current.strategyId!==plan.strategyId||current.strategyVersion!==plan.strategyVersion;
   if(plan.state==='invalid'){state='invalid';reason=plan.stateReason||'原计划已失效，须建立有理由的新版本';}
-  else if(signalChanged||declaredBad(current)){state='invalid';reason=signalChanged?'原信号被新版本替代':'原信号已撤回或失效';}
+  else if(signalChanged||declaredBad(current)||current.evidence.some(e=>!evidenceValid(e,current.dataAt,current.code))){state='invalid';reason=signalChanged?'原信号被新版本替代':'原信号已撤回或失效';}
   else if(instant(plan.expiresAt)&&now>=plan.expiresAt){state='invalid';reason='计划已到期，不能自动延长';}
   else if(invalidRisk){state='invalid';reason='独立风险已触发，策略修复或洗盘判断不能覆盖';}
   else if(!plan.entry||plan.missing.length){reason='依据不足：'+plan.missing.join('、');}
