@@ -1,5 +1,5 @@
 <!-- CURRENT_CHECKPOINT_START -->
-本轮最新总管接续：[两批任务与实际集成回执](docs/validation/fayo-final-ui-20261201/README.md)。以 dev 19cf8d9e 接收 #650、#651、#652 至 43e056d1；重发文档 1/6，总任务书独立。下方为 #649 历史记录。
+本轮最新总管接续：[两批任务与实际集成回执](docs/validation/fayo-final-ui-20261201/README.md)。以 dev 19cf8d9e 接收 #650、#651、#652 至 43e056d1；按不同标题重发文档 6/6，总任务书独立。下方为 #649 历史记录。
 
 ## 当前检查点 · 六份交接及全分支集成
 

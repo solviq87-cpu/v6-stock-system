@@ -7,7 +7,7 @@ const openCN=d=>Date.parse(d+'T09:30:00+08:00'),closeCN=d=>Date.parse(d+'T15:00:
 function fixture(){
  const cal=(market,ds)=>({status:'observed',source:'supplied-calendar-'+market,knownAtMs:Date.parse('2026-09-01T00:00:00Z'),days:ds,openAtByDay:Object.fromEntries(ds.map(d=>[d,d+(market==='US'?'T09:30:00'+offset(d):'T09:30:00+08:00')])),closeAtByDay:Object.fromEntries(ds.map(d=>[d,d+(market==='US'?'T16:00:00'+offset(d):'T15:00:00+08:00')]))});
  const F=cal('US',dates),C=cal('CN',dates),admitted=[];let price=100;
- const bar=(s,d,open,close,received)=>({...s,day:d,adjustment:'hfq',open,close,consensusKnownAt:received,suspended:false,canTrade:false,supportingSources:['source-a','source-b']});
+ const bar=(s,d,open,close,received)=>({...s,day:d,adjustment:'hfq',open,close,consensusKnownAt:received,suspended:false,canTrade:false,supportingSources:[s.source,'independent-provider']});
  const leader={market:'US',code:'SPX',source:'us-provider',currency:'USD'},target={market:'CN',code:'000985',source:'cn-provider',currency:'CNY'};
  // China day's prior foreign return alternates. Training label majority up;
  // first holdout follows prior foreign change, last holdout opposes it.
@@ -36,7 +36,7 @@ test('no configuration, missing time, future calendar, changed source or overlap
 test('F17.4 same-session dual-source admitted joint movement does not establish common causation',()=>{
  const f=fixture(),date=dates[24],cutoff=closeCN(date)+5000,series=[{code:'000985',kind:'broad-index',source:'cn-provider'},{code:'510300',kind:'industry-etf',source:'cn-provider'}];
  const plan={date,registeredAt:openCN(date)-1000,thresholdPct:3,series};
- const admitted=series.map(s=>({market:'CN',code:s.code,day:date,adjustment:'hfq',source:s.source,currency:'CNY',open:100,close:95,consensusKnownAt:closeCN(date)+1000,suspended:false,canTrade:false,supportingSources:['a','b']}));
+ const admitted=series.map(s=>({market:'CN',code:s.code,day:date,adjustment:'hfq',source:s.source,currency:'CNY',open:100,close:95,consensusKnownAt:closeCN(date)+1000,suspended:false,canTrade:false,supportingSources:[s.source,'independent-provider']}));
  const comparisons=series.map(s=>({market:'CN',code:s.code,day:date,adjustment:'hfq',status:'admitted',independentSources:2}));
  const read=()=>require('../src/core/cross-market-lead-review').reviewCommonAssetShock({plan,calendar:f.calendars.CN,gate:{admitted,comparisons},asOf:cutoff});
  let r=read();assert.equal(r.shock,'common-down-observation');assert.equal(r.causalInferenceVerified,false);assert.equal(r.canTrade,false);
