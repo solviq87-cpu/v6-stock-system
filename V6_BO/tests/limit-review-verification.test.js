@@ -101,7 +101,8 @@ test('实际休市启动路径登记受guard保护的资料核验，不启动盘
 });
 
 test('实际原定时器复用核验冷却，盘中仍走原任务',async()=>{
- const start=source.indexOf("  setInterval(guard('sectorsZT', async () => {"),end=source.indexOf('\n  // 盘面摘要',start);
+ const start=source.indexOf("  tracedInterval('sectorszt',guard('sectorsZT', async () => {"),end=source.indexOf('\n  // 盘面摘要',start);
+ assert.ok(start>=0&&end>start);
  let tick,readonly=0,regular=0,trading=false,instant=now;
  class Clock extends Date{static now(){return instant;}}
  const state={ztReviewPoolMeta:null,ztReviewVerification:null};
@@ -109,7 +110,8 @@ test('实际原定时器复用核验冷却，盘中仍走原任务',async()=>{
   isTradingTime:()=>trading,guard:(_name,fn)=>fn,setInterval:fn=>{tick=fn;},
   refreshLimitReviewEvidence:async()=>{readonly++;state.ztReviewVerification={status:'failed',attemptedAt:instant,finishedAt:instant};},
   refreshSectorsZT:async()=>{regular++;}});
- vm.runInContext(source.slice(start,end),ctx);await tick();await tick();assert.equal(readonly,1);
+ const verifyTimer=require('./helpers/fayo-traced-scheduler-fixture').install(ctx,source,'sectorszt',30000);
+ vm.runInContext(source.slice(start,end),ctx);verifyTimer();await tick();await tick();assert.equal(readonly,1);
  instant+=RETRY_MS;await tick();assert.equal(readonly,2);
  trading=true;await tick();assert.equal(regular,1);assert.equal(readonly,2);
 });

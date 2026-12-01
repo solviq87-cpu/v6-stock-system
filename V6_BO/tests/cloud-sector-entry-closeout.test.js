@@ -20,7 +20,7 @@ const startup = between("    if (isTradingTime()) await initStep('板块涨停',
 const automatic = between('      const _sectorRun = await guardedSectorRefresh();', '      // ⚠️ 必须重算：');
 const manual = between('        const _sectorRun = await guardedSectorRefresh();', '        // ⛔ 复盘模块修（2026-10-28）：');
 const panel = between("    if (mod === 'review') tasks.push(_g('review', async () => {", '    // 次日作战计划');
-const scheduler = between("  setInterval(guard('sectorsZT', async () => {", '\n  // 盘面摘要');
+const scheduler = between("  tracedInterval('sectorszt',guard('sectorsZT', async () => {", '\n  // 盘面摘要');
 function deferred() { let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject}; }
 function fixture() {
   const d=deferred(), busy=new Map(), state={calls:0,reviews:0,pushes:[],remedies:[],warnings:[],day:'20261130'};
@@ -30,12 +30,14 @@ function fixture() {
     computeReview:async()=>{state.reviews++;},todayStr:()=>state.day,ds:state.day,initStep:async(name,work)=>work(),
     isTradingTime:()=>true,setInterval:work=>{c.tick=work;},SECTORS_ZT_MS:30000,
     pushLog:(...args)=>state.pushes.push(args),remedyDone:(...args)=>state.remedies.push(args),RVT:'fixture',_skipped:[],_refreshErrors:[],tasks:[],mod:'review'});
+  const verifyTimer=require('./helpers/fayo-traced-scheduler-fixture').install(c,source,'sectorszt',30000);
   vm.runInContext(guard+'\n'+helper+'\n'+entry+'\n'+evidence+'\n'+scheduler+'\n'+
     'async function start(){'+startup+'}\n'+
     'async function auto(){'+automatic+'\nawait computeReview();}\n'+
     'async function manual(){'+manual+'\nawait computeReview();}\n'+
     'function _g(name,work){return guard(name,work)();}\n'+
     'async function panel(){'+panel+'\nawait Promise.all(tasks.splice(0));}',c);
+  verifyTimer();
   return {d,c,state,S,busy};
 }
 async function compete(h,kind) { if(kind==='start')await assert.rejects(h.c.start(),/仍在运行/);else await h.c[kind](); }
@@ -44,7 +46,7 @@ test('all known full-sector entry calls are inside the original shared guard or 
   const calls=source.split('\n').filter(l=>!l.trim().startsWith('//')&&/\brefreshSectorsZT\s*\(/.test(l)).map(l=>l.trim());
   assert.deepEqual(calls.sort(),['async function refreshSectorsZT() {','await refreshSectorsZT();','if (isTradingTime()) await refreshSectorsZT();',"if (_want('sectors')) tasks.push(_g('sectorsZT', () => refreshSectorsZT()));"].sort());
   assert.match(helper,/guard\('sectorsZT', async \(\) => \{\s*await refreshSectorsZT\(\);/);
-  assert.match(scheduler,/setInterval\(guard\('sectorsZT'/);
+  assert.match(scheduler,/tracedInterval\('sectorszt',guard\('sectorsZT'/);
   assert.match(source,/initStep\('复盘资料核验',guard\('sectorsZT',\(\)=>refreshLimitReviewEvidence\(\)\)/);
   assert.match(source,/_g\('sectorsZT',\(\)=>refreshLimitReviewEvidence\(reviewDateRequest\)\)/);
   assert.match(source,/_refreshErrors\.concat\(rs\.filter/);

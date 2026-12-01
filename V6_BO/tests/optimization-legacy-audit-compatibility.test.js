@@ -67,3 +67,16 @@ test('actual legacy audit rejects a public bot substituted into the private OTP 
   assert.equal(result.code, 1);
   assert.ok(result.failures.some(message => message.includes('私密安全队列')));
 });
+
+test('actual legacy audit rejects removal of the sector shared guard under the traced scheduler', () => {
+  const result=check(changed(server, "tracedInterval('sectorszt',guard('sectorsZT', async () => {",
+    "tracedInterval('sectorszt',wrapWithoutSharedLock('sectorsZT', async () => {"));
+  assert.equal(result.code,1);
+  assert.ok(result.failures.some(message=>message.includes('模块 sectors 走 _g 防重入')));
+});
+test('actual legacy audit rejects a traced timer that bypasses its observation wrapper', () => {
+  const result=check(changed(server, "function tracedInterval(name,fn,ms){return setInterval(_scheduleTrace.wrap(name,fn,ms),ms);}",
+    "function tracedInterval(name,fn,ms){return setInterval(fn,ms);}"));
+  assert.equal(result.code,1);
+  assert.ok(result.failures.some(message=>message.includes('模块 sectors 走 _g 防重入')));
+});

@@ -277,7 +277,8 @@ ok('_g 会检查 _taskBusy 并记录跳过', /_taskBusy\.has\(name\)/.test(_rf) 
 for (const m of ['global', 'auction', 'sectors', 'pre', 'nextplan', 'myrules', 'news', 'pool', 'paper', 'holdings', 'bigmoney']) {
   const lockName = m === 'sectors' ? 'sectorsZT' : m;
   const sectorShared = _rf.includes("if (_want('sectors')) tasks.push(_g('sectorsZT', () => refreshSectorsZT()));") &&
-    SRC.includes("setInterval(guard('sectorsZT', async () => {") &&
+    SRC.includes("tracedInterval('sectorszt',guard('sectorsZT', async () => {") &&
+    SRC.includes("function tracedInterval(name,fn,ms){return setInterval(_scheduleTrace.wrap(name,fn,ms),ms);}") &&
     /async function guardedSectorRefresh\(\)[\s\S]*?await guard\('sectorsZT', async \(\) => \{\s*await refreshSectorsZT\(\);/.test(SRC) &&
     /if \(mod === 'review'\)[\s\S]{0,240}?await guardedSectorRefresh\(\)/.test(_rf) &&
     SRC.includes("initStep('复盘资料核验',guard('sectorsZT',()=>refreshLimitReviewEvidence()") &&
