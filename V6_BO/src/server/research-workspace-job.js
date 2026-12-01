@@ -84,7 +84,11 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
   };
   if(['daily-pick-read','daily-pick-freeze','daily-pick-update'].includes(p.action)){
     const api=require('../core/daily-pick-review');
-    if(p.action==='daily-pick-read')return {ok:true,result:api.dailyReview(p)};
+    if(p.action==='daily-pick-read'){
+      const result=api.dailyReview(p);
+      if(p.summaryOnly)delete result.rows;
+      return {ok:true,result};
+    }
     if(!authorizedCheckpoint())return {ok:false,httpStatus:403};
     if(p.action==='daily-pick-freeze'){
       const event=api.freezeBoard(p.root,p.board,{authorize:authorizedCheckpoint});
@@ -93,7 +97,9 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     const days=api.dateList(p.root),day=days.find(d=>d>p.after&&d<=p.through)||days.find(d=>d<=p.through);
     if(!day)return {ok:true,result:{day:null}};
     const result=api.dailyReview({...p,day,save:true,authorize:authorizedCheckpoint});
-    return {ok:true,result:{day,hash:result.reviewHash}};
+    const needed=result.rows.filter(row=>['tencent','eastmoney'].includes(row.source)&&
+      row.windows.some(w=>w.status==='missing-bar'&&w.target<=p.through)).map(row=>({symbol:row.code,provider:row.source}));
+    return {ok:true,result:{day,hash:result.reviewHash,needed}};
   }
   if(p.action==='evolution')return require('../core/intelligence-evolution').readEvolutionReport(p);
   if(p.action==='evolution-preferences'){

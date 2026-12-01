@@ -28,14 +28,20 @@ for(const m of src.matchAll(/\['[^']+','(lab|pulse|settings|inbox|opportunities|
     await p.waitForFunction(()=>document.querySelector('.fy-main>:not(.fy-loading)')&&document.querySelector('.fy-product-title h1')?.textContent.trim());
     await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     for(const target of await p.locator('[data-workspace-route]').evaluateAll(nodes=>nodes.map(n=>n.dataset.workspaceRoute)))routes.add(target);
+    await p.locator('.fy-main > [data-pending-route]').waitFor({state:'detached',timeout:4000}).catch(()=>{});
     const row=await p.evaluate(expected=>{
      const body=document.querySelector('.fy-main').innerText;
      const active=document.querySelector('[data-workspace-route][aria-current="page"]')?.dataset.workspaceRoute||null;
      const main=document.querySelector('.fy-main');
-     const selector='section.fy-panel,article,details,.fy-brief-tile,.fy-brief-hero,.fy-brief-watch li,[role="tabpanel"]';
-     const cards=[...main.querySelectorAll(selector)].map((el,index)=>{
-      const label=el.querySelector(':scope > summary,.fy-brief-tile-label,h2,h3,h4,button')?.textContent?.trim();
+     const selector='section,article,details,.fy-brief-tile,.fy-brief-watch li,[role="tabpanel"],[class$="-card"],[class*="-card "],[role="group"]';
+     const elements=new Set(main.querySelectorAll(selector));
+     for(const heading of main.querySelectorAll('h2,h3,h4'))if(!heading.closest(selector))elements.add(heading.parentElement);
+     for(const action of main.querySelectorAll('a,button'))if(!action.closest(selector))elements.add(action);
+     const cards=[...elements].map((el,index)=>{
+      const label=el.querySelector(':scope > summary,.fy-brief-tile-label,h1,h2,h3,h4,button')?.textContent?.trim()||
+        (el.matches('button,a')?el.textContent.trim():'');
       return {index,kind:el.tagName.toLowerCase(),class:el.className,label:(el.getAttribute('aria-label')||label||'未标名').slice(0,100),
+       action:el.matches('button,a')?'操作或跳转':el.querySelector('button,a')?'包含操作':'展示',
        hasDisclosure:el.matches('details')||!!el.querySelector('details'),visible:!!el.getClientRects().length,
        excerpt:(el.innerText||el.textContent||'').trim().replace(/\s+/g,' ').slice(0,180)};
      });

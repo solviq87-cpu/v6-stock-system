@@ -42,9 +42,9 @@ function freezeBoard(root,board,{now=Date.now(),authorize}={}){
  const controls=(board.reviewControls||[]).filter(row=>!selected.some(card=>card.code===row.code));
  const complete=board.scan.status==='finished'&&board.scan.validQuotes===board.scan.examined&&board.weather.canConsider===true;
  const status=selected.length?'selected':complete?'screened-empty':'unavailable';
- const value={at,status,rule:board.ruleVersion,scan:board.scan,reasons:board.reasons,weather:board.weather.status,selected,controls};
+ const value={at,status,study:board.reviewStudy||null,rule:board.ruleVersion,scan:board.scan,reasons:board.reasons,weather:board.weather.status,selected,controls};
  // Preserve the first quote and append changed plans, membership, evidence or controls. Read time alone cannot create a revision.
- const key=store.digest({status,rule:value.rule,weather:value.weather,scanStatus:board.scan.status,
+ const key=store.digest({status,study:value.study,rule:value.rule,weather:value.weather,scanStatus:board.scan.status,
   selected:selected.map(s=>[s.decisionId,s.reason,s.strategies,s.opposition,s.evidence]),controls:controls.map(r=>[r.code,r.role,r.reason])});
  return appendChanged(root,day,'daily-pick-freeze',key,value,authorize,now);
 }
@@ -101,7 +101,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,save=fa
   for(const row of [...event.data.selected,...event.data.controls]){
    const id=row.role+'/'+row.code,prior=first.get(id);
    if(prior){if(prior.versions.at(-1)!==event.hash)prior.versions.push(event.hash);continue;}
-   first.set(id,{...row,at:event.data.at,freezeHash:event.hash,rule:event.data.rule,versions:[event.hash]});
+   first.set(id,{...row,study:event.data.study,at:event.data.at,freezeHash:event.hash,rule:event.data.rule,versions:[event.hash]});
   }
  }
  const latest=events.filter(e=>e.data.type==='daily-pick-outcomes').at(-1);

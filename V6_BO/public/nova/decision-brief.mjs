@@ -59,7 +59,7 @@ export function createDecisionBrief(ctx) {
       privateSummary=reply.summary;privateStatus='ready';
     }).catch(()=>{privateSummary=null;privateStatus='failed';}).finally(()=>{
       inFlight=false;
-      if(!ctx.signal?.aborted&&ctx.role==='edit'){render();void review.refresh();}
+      if(!ctx.signal?.aborted&&ctx.role==='edit'){render();review.snapshot(privateSummary?.pickReview);}
     });
   }
   function paintAccounts(editor){

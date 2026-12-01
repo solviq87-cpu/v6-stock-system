@@ -11,15 +11,19 @@ export function createDailyPickReview(ctx){
  let data=null,sequence=0,limit=15,requested='';
  const redraw=()=>{
   body.replaceChildren();
-  if(!data?.counts)return;
+  if(!data?.counts||!Array.isArray(data.rows))return;
   const term=filter.value.trim().toLowerCase();
   const rows=data.rows.filter(r=>[r.code,r.name,...(r.strategies||[]).flatMap(s=>[s.id,s.label])].some(v=>String(v??'').toLowerCase().includes(term)));
   for(const row of rows.slice(0,limit)){
    const plan=row.plan,strategies=(row.strategies||[]).map(s=>s.label).join('、');
-   const section=h('article',{},h('h3',{},row.code+' '+(row.name||'')+' · '+({selected:'首次入选',blocked:'风控对照',near:'接近门槛'}[row.role]||'研究')),
+   const section=h('article',{},h('h3',{},row.code+' '+(row.name||'')+' · '+({selected:'首次入选',blocked:'风控对照',near:'接近门槛',contrast:'排序对照'}[row.role]||'研究')),
     h('p',{},dateTime(row.at)+' · '+(row.reason||'原因未知')+(strategies?' · '+strategies:'')),
     h('p',{},'原参考价 '+format(row.price,2)+' · '+(row.source||'来源未知')+' · 报价 '+dateTime(row.quoteAt)),
     plan?h('p',{},'确认区间 '+format(plan.buyLow,2)+'–'+format(plan.buyHigh,2)+' · 止损 '+format(plan.stop,2)+' · 目标 '+format(plan.target,2)):null);
+   if(row.study?.without?.length&&row.role==='selected'){
+    const stayed=row.study.without.filter(x=>x.codes.includes(row.code)).length;
+    section.append(h('p',{},'保留相同个股门禁，逐组移除策略投票后，仍入选 '+stayed+' / '+row.study.without.length+' 组。独立收益待验证。'));
+   }
    for(const w of row.windows){
     const o=w.ohlc;
     section.append(h('p',{},'T+'+w.days+' '+(w.target||'日期未知')+' · '+(labels[w.status]||'待核验')+
@@ -32,6 +36,15 @@ export function createDailyPickReview(ctx){
   if(!rows.length)body.append(h('p',{},'当前筛选没有匹配记录'));
   if(rows.length>limit)body.append(h('button',{type:'button',onClick:()=>{limit+=15;redraw();}},'显示更多记录'));
  };
+ function paint(){
+   if(data.day)day.value=data.day;
+   title.textContent=(requested?'所选日期':'上一交易日')+'选股复盘'+(data.day?' · '+data.day:'');
+   const c=data.counts;
+   summary.textContent=c?'已冻结入选 '+c.selected+' · T+1 已回验 '+c.observed+' · 上涨 '+c.up+' · 下跌 '+c.down+' · 持平 '+c.flat+' · 未知 '+c.unknown+' · 待收盘 '+c.pending+
+     (data.status==='coverage-incomplete'?' · 部分扫描缺少可用数据':'')+' · 统计限于留存时段':
+     data.status==='calendar-unknown'?'所属交易日历缺失':'当日没有冻结名单，入选数未知';
+   redraw();
+ }
  async function refresh(){
   const id=++sequence;
   if(ctx.role!=='edit'||ctx.signal?.aborted||typeof ctx.api!=='function'){data=null;detail.hidden=true;summary.textContent=ctx.role!=='edit'?'仅编辑可见':'复盘读取通道不可用';redraw();return;}
@@ -41,17 +54,16 @@ export function createDailyPickReview(ctx){
    if(id!==sequence||ctx.signal?.aborted||ctx.role!=='edit')return;
    if(response?.ok!==true||!response.result)throw Error();
    data=response.result;
-   if(data.day)day.value=data.day;
-   title.textContent=(requested?'所选日期':'上一交易日')+'选股复盘'+(data.day?' · '+data.day:'');
-   const c=data.counts;
-   summary.textContent=c?'已冻结入选 '+c.selected+' · T+1 已回验 '+c.observed+' · 上涨 '+c.up+' · 下跌 '+c.down+' · 持平 '+c.flat+' · 未知 '+c.unknown+' · 待收盘 '+c.pending+
-     (data.status==='coverage-incomplete'?' · 部分扫描缺少可用数据':'')+' · 统计限于留存时段':
-     data.status==='calendar-unknown'?'所属交易日历缺失':'当日没有冻结名单，入选数未知';
-   redraw();
+   paint();
   }catch{if(id===sequence&&!ctx.signal?.aborted){data=null;summary.textContent='冻结名单读取失败';redraw();}}
  }
  day.addEventListener('change',()=>{requested=day.value;data=null;limit=15;summary.textContent='正在读取所选日期';redraw();void refresh();});
  filter.addEventListener('input',()=>{limit=15;redraw();});
+ detail.addEventListener('toggle',()=>{if(detail.open&&!Array.isArray(data?.rows))void refresh();});
  detail.hidden=ctx.role!=='edit';
- return {node,refresh};
+ return {node,snapshot(value){
+  if(ctx.role!=='edit'||ctx.signal?.aborted||requested||detail.open)return;
+  data=value||null;
+  if(data)paint();else{summary.textContent='复盘读取失败，展开可重试';redraw();}
+ }};
 }

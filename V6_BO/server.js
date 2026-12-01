@@ -15716,7 +15716,7 @@ function decisionCenterInput(includePrivate=false) {
       source,sourceAt,asOf:now,throughDay:bars.at(-1).date,adjustment:'qfq'};
   }
   const decisionFinancials=includePrivate?decisionFinancialReader().read(state.pool.slice(0,10).map(row=>row.code),{now}):null;
-  return {...state,candidateScanReceipt:S.candidateScanReceipt,decisionQuotes,decisionLevels,decisionQualityHistory,decisionFinancials,
+  return {...state,collectRankingStudy:includePrivate,candidateScanReceipt:S.candidateScanReceipt,decisionQuotes,decisionLevels,decisionQualityHistory,decisionFinancials,
     decisionApprovedRanking:includePrivate?approvedFactorCache().read({day:aShareCalendarDate(now)}):null,
     crossChecksByCode:Object.fromEntries(decisionCrossChecks),
     decisionAccountEvidence:includePrivate&&state.paper?.pool&&Number.isSafeInteger(state.now)?
@@ -15727,7 +15727,7 @@ async function decisionCenterFor(includePrivate=false) {
   const input=decisionCenterInput(includePrivate);
   const result=await require('./src/core/decision-center').buildDecisionCenter(input,{now:Date.now()});
   // The first screen only reads an in-memory projection, never a private journal replay.
-  if(!includePrivate)delete result.reviewControls;
+  if(!includePrivate){delete result.reviewControls;delete result.reviewStudy;}
   if(includePrivate&&result.day)result.executionChecklist=executionChecklistCache().read({day:result.day,candidates:result.cards});
   return result;
 }
@@ -15752,6 +15752,9 @@ function dailyPickRuntime(){
   return _dailyPickRuntime??=require('./src/server/daily-pick-runtime').createDailyPickRuntime({
     options:dailyPickOptions,enabled:()=>!isReplica()&&researchPrimary()&&decisionCenterEnabled(),
     session:marketDisplaySession,decision:()=>decisionCenterFor(true),
+    collect:({symbol,provider})=>require('./src/server/stock-observation-job').runStockObservationJob({
+      symbol,provider,historyDays:120,includeContext:false,includeFinancials:false,trigger:'decision-review-history'
+    },{...stockObservationOptions(),jobGroup:'automatic'}),
     job:require('./src/server/research-workspace-job').runWorkspaceJob
   });
 }
@@ -26044,7 +26047,10 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         const {history,index}=storedAssistantDeliveryHistory();
         return require('./src/server/assistant-history-query').queryAssistantHistory(history,{index,query:{limit:'100'}});
       }
-    }).then(summary=>{
+    }).then(async summary=>{
+      if(!requireEditor(res,req.__tok,req))return;
+      const review=await require('./src/server/research-workspace-job').runWorkspaceJob({...dailyPickOptions(),action:'daily-pick-read',summaryOnly:true});
+      summary.pickReview=review.ok?review.result:null;
       if(!requireEditor(res,req.__tok,req))return;
       return json(res,{ok:true,summary},req);
     });

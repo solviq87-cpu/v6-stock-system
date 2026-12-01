@@ -387,5 +387,31 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
   {id:'paper',label:'复核后加入模拟盘',status:cards.length?'ready':'waiting',note:'预填计划后仍由原模拟盘检查报价、仓位、交易时段及 T+1。'},
   {id:'review',label:'收盘核对计划与实际执行',status:'pending',note:'执行评分按冻结计划及可核对的成交流水生成；缺证据保持待核验。'}
  ];
- return {day,generatedAt:now,sessionOpen,weather,cards,reviewControls:[...controls,...ranked.slice(3,6).map(row=>({code:row.code,role:'near',reason:'通过个股筛选，排名未进入前三',score:row.score,price:row.price,priceBasis:row.priceBasis||null,quoteAt:row.quoteAt,receivedAt:row.receivedAt,source:row.quoteSource}))],emptyMessage:'暂无入选，等待信号',reasons,blockedCounts,qualifiedCount:qualified.length,examined:byCode.size,validQuotes,checklist};
+ const study={baseline:[],without:[],scope:'fixed-eligibility-membership-ranking',marginalReturn:null};
+ const contrast=new Map(controls.map(row=>[row.code,row]));
+ function retain(row,role,reason){
+  if(cards.some(c=>c.code===row.code)||contrast.has(row.code))return;
+  contrast.set(row.code,{code:row.code,role,reason,score:row.score,price:row.price,
+   priceBasis:row.priceBasis||null,quoteAt:row.quoteAt,receivedAt:row.receivedAt,source:row.quoteSource});
+ }
+ if(sessionOpen&&weather.canConsider&&state.collectRankingStudy===true){
+  const base=[...qualified].sort((a,b)=>b.score-a.score||a.code.localeCompare(b.code)).slice(0,3);
+  study.baseline=base.map(r=>({code:r.code,positionPct:r.plan.positionPct}));
+  for(const row of base)retain(row,'contrast','同一合格池按原分数排序');
+  const memberships=[...new Set(qualified.flatMap(row=>row.resonanceStrategies.map(s=>s.id)))].sort();
+  const removals=memberships.map(id=>[id]);
+  const relay=memberships.filter(id=>id==='relay-first'||id==='relay-next');
+  if(relay.length>1)removals.push(relay);
+  for(const remove of removals){
+   const alternative=qualified.map(row=>{
+    const strategies=row.resonanceStrategies.filter(s=>!remove.includes(s.id));
+    return {...row,resonanceStrategies:strategies,resonanceScore:strategies.length};
+   });
+   const top=rankDecisionCandidates(alternative,state.decisionApprovedRanking,{day,now}).slice(0,3);
+   study.without.push({remove,top:top.map(r=>({code:r.code,positionPct:r.plan.positionPct}))});
+   for(const row of top)retain(row,'contrast','当时冻结的去策略排序对照');
+  }
+ }
+ for(const row of ranked.slice(3,6))retain(row,'near','通过个股筛选，排名未进入前三');
+ return {day,generatedAt:now,sessionOpen,weather,cards,reviewStudy:study,reviewControls:[...contrast.values()],emptyMessage:'暂无入选，等待信号',reasons,blockedCounts,qualifiedCount:qualified.length,examined:byCode.size,validQuotes,checklist};
 }

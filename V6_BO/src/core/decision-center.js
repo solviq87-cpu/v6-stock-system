@@ -244,6 +244,9 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
   chinaDay(receipt.receivedAt)===board.day&&receipt.receivedAt<=receipt.finishedAt&&receipt.finishedAt<=now;
  const scanState=!receipt?'unconfirmed':!current?'stale':!receipt.observed?'source-unavailable':
   receipt.prescreened!==receipt.scored||receipt.currentHistory!==receipt.prescreened||receipt.evidenceMissing?'partial':'finished';
+ const admittedCodes=rows=>policy.enabled===false?[]:rows.filter(r=>r.positionPct<=cap+1e-9).map(r=>r.code);
+ board.reviewStudy={...board.reviewStudy,baseline:admittedCodes(board.reviewStudy.baseline),
+  without:board.reviewStudy.without.map(r=>({remove:r.remove,codes:admittedCodes(r.top)}))};
  board.scan={scope:'received-universe-and-strategy-prescreen',status:scanState,receipt:receipt||null,
   expectedListed:null,examined:board.examined,validQuotes:board.validQuotes,qualified:board.qualifiedCount,
   blockedBeforeRanking:board.examined-board.qualifiedCount,selected:board.cards.length};
