@@ -10,6 +10,7 @@ const {scorecards}=require('./research-workspace-analytics');
 const {createSingleModelInterface}=require('./single-model-interface');
 const Journal=require('./news-evidence-journal');
 const {reviewSealedNewsReferences}=require('./evidence-reference-review');
+const {projectWorkspaceEvidence,reviewRun}=require('./evidence-workspace-review');
 const Feedback=require('./fayo-review-feedback');
 const {projectMatchedAttention}=require('./fayo-attention-pair');
 const Signal=require('./production-signal-journal');
@@ -211,6 +212,18 @@ function tradeMarkers(state,symbol,asOf){
  }
  return out;
 }
+function readEvidenceGaps(roots,query,{now=Date.now()}={}){
+ only(query,['symbol','runId','asOf']);
+ const {symbol,runId}=query,asOf=query.asOf??now;
+ if(!time(asOf,now))throw Error('证据缺口查询时点无效');
+ const {events,selected}=readRuns(roots.root,symbol,runId,asOf);
+ let newsReview=reviewSealedNewsReferences(selected,null,{symbol,asOf,expectedHead:null});
+ try{
+  const news=Journal.readJournal(roots.newsRoot,{now}),expectedHead=news.filter(e=>e.recordedAt<=asOf).at(-1)?.eventHash??null;
+  newsReview=reviewSealedNewsReferences(selected,news,{symbol,asOf,expectedHead});
+ }catch{}
+ return {...projectWorkspaceEvidence(events,selected,{asOf,newsReview}),symbol,newsReferenceReviewStatus:newsReview.status};
+}
 async function readReplay(roots,query,{now=Date.now(),readShortline}={}){
  only(query,['symbol','runId','asOf','window','board']);
  const {symbol,runId,board}=query,asOf=query.asOf??now,window=query.window??14;
@@ -304,7 +317,7 @@ async function readReplay(roots,query,{now=Date.now(),readShortline}={}){
  }
  if(all.length>500)missing.push('标记超出500条，仅显示最近500条；原档案保留');
  return {protocol:'fayo-evidence-replay-v1',symbol,asOf,from:first,to:last,window,runId:selected?.hash??null,
-   ...series,attentionPair,referenceReview,markers:all.slice(-500),missing:[...new Set([...missing,...readFailures,'成交以持久日报、原结算或实际手工记录可知时点为限；无当时证据不回填'])],
+   ...series,attentionPair,referenceReview,evidenceReviewSummary:((({rows,...summary})=>summary)(reviewRun(selected,{asOf,newsReview:referenceReview}))),markers:all.slice(-500),missing:[...new Set([...missing,...readFailures,'成交以持久日报、原结算或实际手工记录可知时点为限；无当时证据不回填'])],
    scope:'historical-readonly',...flags};
 }
 function ruleSignature(conditions,system){
@@ -642,8 +655,9 @@ async function run(roots,query,input,{authorize=()=>false}={}){
  if(query.mode==='model-status'){only(query,['mode']);return modelStatus();}
  const {mode,...q}=query;
  if(mode==='replay')return readReplay(roots,q);
+ if(mode==='evidence-gaps')return readEvidenceGaps(roots,q);
  if(mode==='similar'){only(q,['symbol','runId','asOf']);return similarSamples(roots.root,q);}
  if(mode==='discipline'){only(q,['symbol','asOf']);return readDiscipline(roots,q);}
  throw Error('未知证据工作台读取');
 }
-module.exports={run,readTemplates,saveTemplate,deleteTemplate,readReplay,dailySeries,newsMarkers,tradeMarkers,similarSamples,disciplineRows,reportDisciplineRows,followups,readDiscipline,modelStatus,localAdapter,explain,flags};
+module.exports={run,readTemplates,saveTemplate,deleteTemplate,readReplay,readEvidenceGaps,dailySeries,newsMarkers,tradeMarkers,similarSamples,disciplineRows,reportDisciplineRows,followups,readDiscipline,modelStatus,localAdapter,explain,flags};
