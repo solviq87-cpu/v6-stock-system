@@ -2,7 +2,8 @@
 /** Audited, time-ordered strategy evidence replay. Never synthesizes native decisions. */
 const crypto=require('node:crypto');
 const {validateDataset}=require('./historical-validation');
-const {attributeIndependentStrategies,SYSTEMS}=require('./independent-strategy-attribution');
+const {attributeIndependentStrategies,SYSTEMS,compareMatchedStrategies}=require('./independent-strategy-attribution');
+const {researchInstant}=require('./observed-market-timing');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
  Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
@@ -10,7 +11,7 @@ const validVersion=v=>typeof v==='string'&&v.length>0&&v.length<=256&&v.trim()==
 const signalKey=(system,symbol,date)=>JSON.stringify([system,symbol,date]);
 function replayStrategyEvidence(history, evidenceBundle, options={}){
  const ds=validateDataset(history);
- if(!evidenceBundle||!Array.isArray(evidenceBundle.signals)||!evidenceBundle.generatedAt||!evidenceBundle.source)throw Error('需要带来源、生成时间和 signals 的策略证据包');
+ if(!evidenceBundle||!Array.isArray(evidenceBundle.signals)||researchInstant(evidenceBundle.generatedAt)===null||typeof evidenceBundle.source!=='string'||!evidenceBundle.source.trim())throw Error('需要带来源、生成时间和 signals 的策略证据包');
  if(evidenceBundle.signals.length>ds.stocks*ds.barsPerStock*4)throw Error('策略证据过多');
  const dates=history.stocks[0].bars.map(x=>x.date);
  if(dates.some(x=>!x))throw Error('逐日策略回放要求交易日期');
@@ -23,7 +24,8 @@ function replayStrategyEvidence(history, evidenceBundle, options={}){
   if(!validDay(s.observedThrough)||s.observedThrough>s.date)throw Error('策略信号包含未来数据或缺少有效观察截止日期');
   if(!validVersion(s.evaluatorVersion))throw Error('必须记录有效原生评估器版本');
   return {system:s.system,symbol:s.symbol,date:s.date,verdict:s.verdict,provenance:s.provenance,
-   observedThrough:s.observedThrough,evaluatorVersion:s.evaluatorVersion};
+   observedThrough:s.observedThrough,evaluatorVersion:s.evaluatorVersion,
+   ...Object.fromEntries(['signalAt','knownAt','recordedAt'].filter(k=>Object.hasOwn(s,k)).map(k=>[k,s[k]]))};
  });
  const base=attributeIndependentStrategies(history,{...options,evidence:signals});
  const bySignal=new Map(signals.map(s=>[signalKey(s.system,s.symbol,s.date),s]));
@@ -85,7 +87,7 @@ function replayStrategyEvidence(history, evidenceBundle, options={}){
   datasetFingerprint:base.datasetFingerprint,evidenceBundleFingerprint:hash(evidenceBundle),
   generatedAt:evidenceBundle.generatedAt,source:evidenceBundle.source,splitDay:split??null,
   splitDate:split===undefined?null:dates[split],systems:base.systems,
-  windows:Object.fromEntries(Object.entries(windows).map(([k,v])=>[k,{systems:stats(v),records:v}])),
+  windows:Object.fromEntries(Object.entries(windows).map(([k,v])=>[k,{systems:stats(v),records:v,matchedAttribution:compareMatchedStrategies(v)}])),
   limitations:['信号必须由原生策略评估器产生并提供独立来源','样本外仅按信号及成交日期严格划分','纸面估计不等于可成交或实盘有效性']};
 }
 module.exports={replayStrategyEvidence};

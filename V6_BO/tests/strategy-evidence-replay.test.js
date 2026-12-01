@@ -21,3 +21,20 @@ test('sample-window stats expose drawdown and label small samples as insufficien
  assert.equal(typeof stat.maxDrawdownPct,'number');
  assert.equal(stat.metricsNote.includes('不作策略有效性结论'),true);
 });
+
+test('versioned replay reports only paired within-window opportunities and preserves late evidence exclusion',()=>{
+ const systems=['fourteen','bazi','gpt','python'];
+ const first=systems.map((system,i)=>({...sig(31,system),verdict:i?'fail':'pass'}));
+ const second=systems.map((system,i)=>({...sig(35,system),verdict:i?'fail':'pass',knownAt:Date.parse(dates[36]+'T09:30:00+08:00')}));
+ const r=replayStrategyEvidence(history,bundle([...first,...second]));
+ assert.equal(r.windows.inSample.matchedAttribution.comparable,1);
+ assert.deepEqual(r.windows.inSample.matchedAttribution.systems.fourteen.evaluatorVersions,['v1']);
+ assert.equal(r.windows.outOfSample.matchedAttribution.comparable,0);
+ assert.equal(r.windows.outOfSample.matchedAttribution.lateOrInvalidReceipt,1);
+ assert.equal(r.windows.outOfSample.matchedAttribution.systems.fourteen.meanCashBaselinePolicyReturnPct,null);
+});
+test('replay bundle generation timestamp must be parseable but is not a historical signal receipt',()=>{
+ assert.throws(()=>replayStrategyEvidence(history,{...bundle([sig(31)]),generatedAt:'not-a-date'}),/生成时间/);
+ const r=replayStrategyEvidence(history,bundle([sig(31)]));
+ assert.equal(r.windows.inSample.records[0].receipt.status,'undated-receipt');
+});
