@@ -124,13 +124,31 @@ async function run() {
       assert.equal(await page.evaluate(({number,password})=>
         Object.values(localStorage).some(v=>v.includes(number)||v.includes(password)),{number,password:server.password}),false);
       if(width===390){
+        // Public and private share one CAS revision. A successful public save
+        // must update the sibling form without a page reload or retained secret.
+        const pub=page.locator('form').filter({has:page.getByRole('heading',{name:'公共飞书配置',exact:true})});
+        await address.fill(fixtureAddress);
+        await channel.getByRole('button',{name:'显示地址',exact:true}).click();
+        await pub.getByLabel('机器人地址',{exact:true}).fill('https://open.feishu.cn/open-apis/bot/v2/hook/fixture-public-channel');
+        await pub.getByLabel('当前编辑口令').fill(server.password);
+        await pub.getByRole('button',{name:'保存',exact:true}).click();
+        await pub.getByRole('button',{name:'确认保存',exact:true}).click();
+        await page.getByText('已保存并读回当前路由。',{exact:true}).waitFor();
+        const both=(await server.request('/api/settings/feishu')).body;
+        assert.equal(both.public.configured,true);assert.equal(both.private.configured,false);
+        await page.waitForFunction(rev=>['public','private'].every(kind=>document.querySelector('[data-channel-config-kind="'+kind+'"]')?.dataset.settingRevision===String(rev)),both.revision);
+        assert.equal(await address.inputValue(),'');assert.equal(await address.getAttribute('type'),'password');
+        assert.ok(await page.getByText(/另一通道未保存的安全输入已清除/).isVisible());
+        // No reload: the private mutation must use the new authoritative revision.
         await channel.getByLabel('机器人地址').fill('https://open.feishu.cn/open-apis/bot/v2/hook/fixture-private-channel');
         await channel.getByLabel('当前编辑口令').fill(server.password);
         await channel.getByRole('button',{name:'保存',exact:true}).click();
         await channel.getByRole('button',{name:'确认保存',exact:true}).click();
         const pending=page.locator('form').filter({has:page.getByRole('heading',{name:'确认新的私密接收通道',exact:true})});
         await pending.waitFor();
-        assert.equal((await server.request('/api/settings/feishu')).body.private.configured,false);
+        const staged=(await server.request('/api/settings/feishu')).body;
+        assert.equal(staged.private.configured,false);assert.equal(staged.public.configured,true);
+        await page.waitForFunction(rev=>['public','private'].every(kind=>document.querySelector('[data-channel-config-kind="'+kind+'"]')?.dataset.settingRevision===String(rev)),staged.revision);
         await page.reload();
         const candidateCode=readCode();
         await pending.getByLabel('候选机器人中的六位确认码').fill(candidateCode==='000000'?'000001':'000000');
