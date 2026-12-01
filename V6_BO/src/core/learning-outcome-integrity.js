@@ -16,11 +16,24 @@ function getCalendar(){
 }
 function tradeDay(date){try{return !!getCalendar()?.isOpen(iso(date));}catch{return false;}}
 function nextDay(date){try{const c=getCalendar(),d=iso(date);if(!c||!c.isOpen(d))return null;return c.next(d);}catch{return null;}}
-const badEvidence=x=>!!x&&(['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','sourceConflict','conflict','stale','expired'].some(k=>[true,1,'true','1','是'].includes(x[k]))||['retractedAt','revokedAt','invalidatedAt','supersededAt'].some(k=>x[k]!=null)||['status','evidenceStatus','mode'].some(k=>typeof x[k]==='string'&&/^(?:retracted|withdrawn|revoked|superseded|invalidated|conflict|stale|expired|simulated|synthetic|mock|fixture)$/i.test(x[k].trim())));
+const badEvidence=x=>!!x&&(['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','sourceConflict','quoteSourceConflict','conflict','stale','expired'].some(k=>[true,1,'true','1','是'].includes(x[k]))||['retractedAt','revokedAt','invalidatedAt','supersededAt'].some(k=>x[k]!=null)||['status','evidenceStatus','mode'].some(k=>typeof x[k]==='string'&&/^(?:retracted|withdrawn|revoked|superseded|invalidated|conflict|conflicting|stale|expired|simulated|synthetic|mock|fixture)$/i.test(x[k].trim())));
 const hasBadIdentity=(row,signal)=>{const aliases=[row?.code,row?.symbol].filter(x=>x!=null);const expected=signal?.code??signal?.symbol;return new Set(aliases).size>1||expected!=null&&aliases.some(x=>x!==expected);};
 const time=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
 function barReceiptValid(b,receivedAt){const closeAt=Date.parse(iso(b.date)+'T15:00:00+08:00');return ['knownAt','availableAt','receivedAt','recordedAt','retrievedAt'].every(k=>!Object.hasOwn(b,k)||time(b[k])&&b[k]>=closeAt&&b[k]<=receivedAt);}
 function barValid(b){return !!b&&!badEvidence(b)&&b.tradable!==false&&b.corporateAction!==true&&(!Object.hasOwn(b,'final')||b.final===true)&&b.closed!==false&&b.isClosed!==false&&['open','high','low','close','volume'].every(k=>finite(b[k])&&b[k]>0)&&b.high>=Math.max(b.open,b.close,b.low)&&b.low<=Math.min(b.open,b.close,b.high)&&b.suspended!==true&&b.status!=='suspended';}
+// Auction labels use the same original source identity, finality and receipt
+// contract as next-day labels, without borrowing a later session or duplicate.
+function usableSameDayBar(signal,k,now=Date.now()){
+ const day=iso(signal?.date);
+ if(!day||!tradeDay(day)||badEvidence(signal)||badEvidence(k)||hasBadIdentity(signal,signal)||hasBadIdentity(k,signal)||
+  !Array.isArray(k?.rows)||!['qfq','unadjusted'].includes(k.adjust)||typeof k.src!=='string'||!k.src.trim()||
+  !time(now)||!time(k.receivedAt)||k.receivedAt<Date.parse(day+'T15:10:00+08:00')||k.receivedAt>now)return null;
+ if(k.rows.some(r=>!r||typeof r!=='object'||Array.isArray(r)||!iso(r.date)))return null;
+ const rows=k.rows.filter(r=>iso(r.date)===day),bar=rows[0];
+ if(rows.length!==1||!barValid(bar)||hasBadIdentity(bar,signal)||!barReceiptValid(bar,k.receivedAt)||
+   bar.priceBasis!=null&&bar.priceBasis!==k.adjust||!finite(bar.pct))return null;
+ return bar;
+}
 function usableBars(signal,k,now=Date.now()){
  const target=nextDay(signal?.date);if(!target||badEvidence(signal)||badEvidence(k)||hasBadIdentity(k,signal)||!Array.isArray(k?.rows)||!['qfq','unadjusted'].includes(k.adjust)||typeof k.src!=='string'||!k.src||!Number.isSafeInteger(k.receivedAt)||k.receivedAt<Date.parse(target+'T15:10:00+08:00')||k.receivedAt>now)return null;
  const rows=k.rows;if(rows.some(r=>!r||typeof r!=='object'||Array.isArray(r)||!iso(r.date)))return null;
@@ -43,4 +56,4 @@ function status(signals,operation){
    independentlyVerifiedStrategyEffect:null,verifiedProductionImprovement:null,sourceAuthenticityCertified:false,
    autoPromotionApproved:false,canTrade:false,note:'标签时序及结构完整不等于真实收益或独立样本外改善；原失败、旧标签及缺口保留'}};
 }
-module.exports={nextDay,tradeDay,barValid,usableBars,temporalNext,validNext,validSameDay,hasOutcome,status};
+module.exports={nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,status};

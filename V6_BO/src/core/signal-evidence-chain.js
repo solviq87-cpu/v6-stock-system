@@ -40,13 +40,13 @@ function bindPaperIntent(evidence, intent) {
 // certify a trading feed or turn a model score into a probability.
 // Freeze explicit source vetoes before narrowing the source record. These
 // declarations are negative evidence only, not an authentication certificate.
-const NEGATIVE_QUOTE_FLAGS=['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','invalidated','superseded','stale','expired','conflict','sourceConflict','quoteSourceConflict'];
+const NEGATIVE_QUOTE_FLAGS=['simulated','synthetic','mock','fixture','testSample','readOnlyBackup','imported','suspended','retracted','withdrawn','revoked','invalidated','superseded','stale','expired','conflict','sourceConflict','quoteSourceConflict'];
 const NEGATIVE_QUOTE_STATUS=['quoteFreshness','quoteStatus','freshness','evidenceStatus'];
 const NEGATIVE_QUOTE_MODE=['quoteMode','mode'];
 const NEGATIVE_QUOTE_TIME=['retractedAt','revokedAt','supersededAt','invalidatedAt'];
 const NEGATIVE_QUOTE_STATUS_VALUES=/^(?:stale|future|unknown|conflict|conflicting|expired|invalid|retracted|withdrawn|revoked|invalidated|superseded|simulated|simulation|synthetic|mock|fixture|stale-source-time|future-source-time|unknown-source-time|conflicting-quote-evidence)$/i;
 const NEGATIVE_QUOTE_MODE_VALUES=/simulat|research|readonly[-_ ]?backup|cost|carried|histor|import|fixture|mock|test|synthetic/i;
-const NEGATIVE_QUOTE_MARKERS=new Set([...NEGATIVE_QUOTE_FLAGS.map(k=>'flag:'+k),...NEGATIVE_QUOTE_STATUS.map(k=>'status:'+k),...NEGATIVE_QUOTE_MODE.map(k=>'mode:'+k),...NEGATIVE_QUOTE_TIME.map(k=>'time:'+k),'use:canNotify','invalid-archived-declaration']);
+const NEGATIVE_QUOTE_MARKERS=new Set([...NEGATIVE_QUOTE_FLAGS.map(k=>'flag:'+k),...NEGATIVE_QUOTE_STATUS.map(k=>'status:'+k),...NEGATIVE_QUOTE_MODE.map(k=>'mode:'+k),...NEGATIVE_QUOTE_TIME.map(k=>'time:'+k),'use:canNotify','use:tradable','invalid-archived-declaration']);
 function negativeQuoteEvidence(q){
   const found=new Set();
   for(const k of NEGATIVE_QUOTE_FLAGS)if([true,1,'true','1','是'].includes(q[k]))found.add('flag:'+k);
@@ -54,6 +54,7 @@ function negativeQuoteEvidence(q){
   for(const k of NEGATIVE_QUOTE_MODE)if(q[k]!=null&&(typeof q[k]!=='string'||NEGATIVE_QUOTE_MODE_VALUES.test(q[k])))found.add('mode:'+k);
   for(const k of NEGATIVE_QUOTE_TIME)if(q[k]!=null)found.add('time:'+k);
   if(q.canNotify===false)found.add('use:canNotify');
+  if(q.tradable===false)found.add('use:tradable');
   // A rebuilt archived projection must retain the original negative evidence.
   // Missing legacy metadata is not fabricated. Malformed declarations fail closed.
   if(Object.hasOwn(q,'negativeEvidence')){

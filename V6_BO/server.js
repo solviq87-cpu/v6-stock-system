@@ -1118,7 +1118,13 @@ function annotateSignalConditions(row,producer,rules,missing=[],inputs={}) {
 }
 function learningSignalExtra(row,extra={}) {
   const quote={};
-  for(const field of ['price','pct','quoteAt','receivedAt','quoteSource','quoteFreshness','canTrade','canNotify','mode']) if(row && row[field]!==undefined)quote[field]=row[field];
+  // Preserve the source's existing vetoes and price identity before the
+  // narrow quote projection reaches the original archive and use gate.
+  for(const field of ['price','pct','quoteAt','receivedAt','quoteSource','quoteFreshness','canTrade','canNotify','mode',
+    'quoteMode','quoteStatus','freshness','evidenceStatus','quoteProvider','source','fundsSource','tradeDate',
+    'simulated','synthetic','mock','fixture','testSample','readOnlyBackup','imported','tradable','suspended',
+    'retracted','withdrawn','revoked','invalidated','superseded','stale','expired','conflict','sourceConflict','quoteSourceConflict',
+    'retractedAt','revokedAt','supersededAt','invalidatedAt','negativeEvidence']) if(row && row[field]!==undefined)quote[field]=row[field];
   return {...extra,sourceRecord:row||null,quoteEvidence:quote,conditionEvidence:Array.isArray(row?.conditionEvidence)?row.conditionEvidence:[],conditionCoverage:row?.conditionCoverage||null,
     governanceEvidence:typeof signalGovernanceEvidence==='function'?signalGovernanceEvidence(row,undefined,undefined,true):undefined,
     strategyVersion:row?.strategyVersion||productionSignalVersion(),signalRisk:typeof row?.risk==='string'?row.risk:'',stopLoss:row?.stopRef||row?.stopLoss||'',invalidWhen:row?.invalidWhen||''};
@@ -1743,7 +1749,7 @@ function resolveWithKline(sig, k) {
     if (next) { bar = next; mode = '次一交易日'; }
   }
   if (!bar) return false;                 // 下一根还没走出来，留到下一轮
-  if (sig.type === 'auczt' && (normDate(bar.date)!==d0 || !LearningIntegrity.tradeDay(sig.date) || !LearningIntegrity.barValid(bar) || !Number.isFinite(bar.pct) || !Number.isSafeInteger(k.receivedAt) || k.receivedAt < Date.parse(String(bar.date).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3')+'T15:10:00+08:00') || k.receivedAt>Date.now())) return false;
+  if (sig.type === 'auczt' && LearningIntegrity.usableSameDayBar(sig,k,Date.now())!==bar) return false;
   const bd = normDate(bar.date);
   if (sig.resolved && !sig.resolvedLegacy) sig.resolvedLegacy=sig.resolved;
   sig.resolved = {
