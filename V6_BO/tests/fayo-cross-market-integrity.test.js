@@ -13,3 +13,21 @@ test('actual original cross-market function evaluates only previous completed fo
 test('fake supports, withdrawn observations and explicit late receipts cannot enter paired study',()=>{for(const mutate of [r=>r.supportingSources=[r.source,'mock-source'],r=>r.supportingSources=['a','b'],r=>r.sourceConflict=true,r=>r.withdrawn=true,r=>r.availableAt=r.consensusKnownAt+1,r=>r.evidence=[{source:r.source,synthetic:true},{source:r.source+'-independent'}]]){const x=fixture();for(const r of x.admitted.filter(r=>r.market==='HK'))mutate(r);const v=lead(x);assert.equal(v.training.paired,0);assert.equal(v.correlationChange,null);assert.ok(v.unknownRows.length>0);}});
 test('strict local-date, sparse and false exchange calendar evidence fail closed',()=>{for(const mutate of [x=>delete x.calendars.HK.days[2],x=>x.calendars.HK.closeAtByDay[x.days[2]]='2025-02-30T16:00:00+08:00',x=>x.calendars.HK.source='fixture-calendar',x=>x.calendars.HK.retracted=true]){const x=fixture();mutate(x);assert.equal(lead(x).status,'unknown');}});
 test('same-session asset shock requires intact original source-admission evidence',()=>{const x=fixture(),date=x.days[20],t=Date.parse(date+'T15:00:00+08:00'),series=[{code:'000985',kind:'broad-index',source:cnSrc},{code:'510001',kind:'industry-etf',source:cnSrc}],plan={series,date,registeredAt:knownAt,thresholdPct:1},admitted=series.map(s=>mk('CN',s.code,s.source,date,t,100,98)),comparisons=series.map(s=>({market:'CN',code:s.code,day:date,adjustment:'hfq',status:'admitted',independentSources:2}));const run=()=>shock({plan,calendar:x.calendars.CN,gate:{admitted,comparisons},asOf:t+600000});assert.equal(run().shock,'common-down-observation');admitted[0].retracted=true;assert.equal(run().shock,null);delete admitted[0].retracted;comparisons[0].sourceConflict=true;assert.equal(run().shock,null);assert.equal(run().canTrade,false);});
+
+test('cross-market pairs require explicit source receipts to cover the declared support at the decision cutoff',()=>{
+ const run=mutate=>{
+  const x=fixture();
+  for(const r of x.admitted.filter(r=>r.market==='HK')){
+   r.evidence=r.supportingSources.map(source=>({source,publisher:source,market:r.market,code:r.code,day:r.day,availableAt:r.availableAt}));
+   mutate(r);
+  }
+  return lead(x).training.paired;
+ };
+ assert.ok(run(()=>{})>0);
+ for(const change of [
+  r=>{r.evidence[1].source=r.evidence[0].source;},
+  r=>{r.evidence[1].publisher=r.evidence[0].publisher;},
+  r=>{r.evidence[1].code='other';},
+  r=>{r.evidence[1].availableAt=r.consensusKnownAt+1;}
+ ])assert.equal(run(change),0);
+});

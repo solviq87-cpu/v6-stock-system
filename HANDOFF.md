@@ -1,4 +1,6 @@
 <!-- CURRENT_CHECKPOINT_START -->
+旧信号复算现按同一评价口径核对修订，保留首次历史回执。跨市场领先滞后研究复核每条明细的来源、所属标的和可用时点。见[总管回归记录](docs/validation/fayo-final-ui-20261201/README.md)。
+
 第一批已合入 dev@80b6a1af；第二批双端接入、证据和功能映射见[总管台账](docs/validation/fayo-final-ui-20261201/README.md)。
 
 本轮最新总管接续：[两批任务与实际集成回执](docs/validation/fayo-final-ui-20261201/README.md)。以 dev 19cf8d9e 接收 #650、#651、#652 至 43e056d1；按不同标题重发文档 6/6，总任务书独立。下方为 #649 历史记录。

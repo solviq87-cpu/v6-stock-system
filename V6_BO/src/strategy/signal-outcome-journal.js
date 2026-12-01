@@ -203,7 +203,7 @@ function validAttempt(a){
 }
 function inspectOutcomeReceipts(records){
  if(!Array.isArray(records)||records.length>MAX_RECEIPTS)throw Error('原结果回执容量或结构无效');
- const latest=new Map(),first=new Map(),changed=new Set();let lastAsOf=0,lastRecorded=0;
+ const latest=new Map(),first=new Map(),firstInBasis=new Map(),changed=new Set(),currentConflicts=new Set();let lastAsOf=0,lastRecorded=0;
  for(const r of records){
   if(!r||r.schemaVersion!==1||!validAttempt(r.attempt)||!instant(r.asOf)||!instant(r.recordedAt)||r.asOf>r.recordedAt||r.asOf<lastAsOf||r.recordedAt<lastRecorded)
    throw Error('原结果回执结构或时点无效，保留原档案');
@@ -214,14 +214,22 @@ function inspectOutcomeReceipts(records){
      !(old.attempt.horizonBasis==='legacy-bar-count-unverified'&&r.attempt.horizonBasis==='exchange-trading-sessions'))||
     r.attempt.horizonBasis==='frozen-calendar-declared'&&old.attempt.targetDate!==r.attempt.targetDate))
    throw Error('原冻结评价范围冲突，保留原档案');
+  // A migrated session window starts a separate comparison. Earlier receipts
+  // remain in the original chain and in the historical first-observed summary.
+  if(old&&old.attempt.horizonBasis!==r.attempt.horizonBasis){
+   firstInBasis.delete(key);currentConflicts.delete(key);
+  }
   if(r.attempt.status==='observed'){
-   const initial=first.get(key);
-   if(!initial)first.set(key,r.attempt.outcome);
-   else if(fingerprint(initial)!==fingerprint(r.attempt.outcome))changed.add(key);
+   if(!first.has(key))first.set(key,r.attempt.outcome);
+   const initial=firstInBasis.get(key);
+   if(!initial)firstInBasis.set(key,r.attempt.outcome);
+   else if(fingerprint(initial)!==fingerprint(r.attempt.outcome)){
+    currentConflicts.add(key);changed.add(key);
+   }
   }
   latest.set(key,r);lastAsOf=r.asOf;lastRecorded=r.recordedAt;
  }
- return {latest,first,changed,lastAsOf,lastRecorded};
+ return {latest,first,changed,currentConflicts,lastAsOf,lastRecorded};
 }
 function appendOutcomeReceipts(previous,attempts,{asOf,recordedAt=Date.now()}={}){
  const old=inspectOutcomeReceipts(previous);
@@ -237,7 +245,7 @@ function appendOutcomeReceipts(previous,attempts,{asOf,recordedAt=Date.now()}={}
   if(records.length>MAX_RECEIPTS)throw Error('结果回执达到容量上限，保留原档案');
  }
  const final=inspectOutcomeReceipts(records),latest=[...final.latest.values()].map(r=>r.attempt);
- const stable=latest.filter(a=>a.status==='observed'&&!final.changed.has(keyOf(a))).map(a=>a.outcome);
+ const stable=latest.filter(a=>a.status==='observed'&&!final.currentConflicts.has(keyOf(a))).map(a=>a.outcome);
  return {records,summary:{basis:'first-local-archive-not-original-forward-certification',receiptCount:records.length,added:records.length-previous.length,
   expected:latest.length,firstObserved:final.first.size,revisedObserved:final.changed.size,currentStableObserved:stable.length,
   pending:latest.filter(a=>a.status==='pending').length,unknown:latest.filter(a=>a.status==='unknown').length,blocked:latest.filter(a=>a.status==='blocked').length,

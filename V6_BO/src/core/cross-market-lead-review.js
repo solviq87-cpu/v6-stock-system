@@ -11,9 +11,23 @@ const genuine=x=>!!x&&!['synthetic','simulated','fixture','mock','testSample','s
 const sourceOK=x=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=160&&!/(?:^|[-_:/\.\s])(?:test|mock|fixture|synthetic|simulated|demo)(?:$|[-_:/\.\s])/i.test(x);
 function supported(r){
  if(!genuine(r)||!sourceOK(r.source)||!Array.isArray(r.supportingSources)||r.supportingSources.length>64||!Array.from(r.supportingSources).every(sourceOK)||new Set(r.supportingSources).size!==r.supportingSources.length||r.supportingSources.length<2||!r.supportingSources.includes(r.source))return false;
- if(Object.hasOwn(r,'evidence')&&(!Array.isArray(r.evidence)||r.evidence.length<2||r.evidence.length>64||!Array.from(r.evidence).every(e=>genuine(e)&&sourceOK(e.source)&&r.supportingSources.includes(e.source))))return false;
- for(const k of ['observedAt','knownAt','availableAt','receivedAt','recordedAt'])if(Object.hasOwn(r,k)){
-  const t=instant(r[k]);if(t===null||t>r.consensusKnownAt)return false;
+ const withinConsensus=row=>['observedAt','knownAt','availableAt','receivedAt','recordedAt'].every(k=>{
+  if(!Object.hasOwn(row,k))return true;
+  const t=instant(row[k]);return t!==null&&t<=r.consensusKnownAt;
+ });
+ if(!withinConsensus(r))return false;
+ if(Object.hasOwn(r,'evidence')){
+  if(!Array.isArray(r.evidence)||r.evidence.length!==r.supportingSources.length)return false;
+  const sources=new Set(),publishers=new Set();
+  for(const e of r.evidence){
+   if(!genuine(e)||!r.supportingSources.includes(e.source)||sources.has(e.source)||!withinConsensus(e))return false;
+   if(['market','code','day','currency','adjustment'].some(k=>Object.hasOwn(e,k)&&e[k]!==r[k]))return false;
+   if(Object.hasOwn(e,'publisher')){
+    if(!sourceOK(e.publisher)||publishers.has(e.publisher))return false;
+    publishers.add(e.publisher);
+   }
+   sources.add(e.source);
+  }
  }
  return true;
 }

@@ -61,6 +61,13 @@ test('uncovered legacy dates remain unknown and previously stored bar-count rece
  const migrated=appendOutcomeReceipts(initial,[current],{asOf:f.now,recordedAt:f.now});
  assert.equal(JSON.stringify(migrated.records.slice(0,1)),bytes);
  assert.equal(migrated.records[1].previousFingerprint,initial[0].fingerprint);
+ assert.equal(migrated.summary.currentStableObserved,1);
+ assert.equal(migrated.summary.currentNonconflictingMetrics[1].evaluated,1);
+ const changed=structuredClone(current);
+ changed.outcome.returnPct+=1;
+ const revised=appendOutcomeReceipts(migrated.records,[changed],{asOf:f.now,recordedAt:f.now});
+ assert.equal(revised.summary.currentStableObserved,0);
+ assert.equal(revised.summary.revisedObserved,1);
  f.journal[0].date='2026-12-02';
  const uncovered=evaluateForwardOutcomes(f);
  assert.equal(uncovered.metrics[1].calendarUnknown,1);
