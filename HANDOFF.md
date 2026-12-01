@@ -1,4 +1,5 @@
 <!-- CURRENT_CHECKPOINT_START -->
+总管复核了四时点复盘的交易日连续性和公开原文回执，证据三组独立分支、交接边界与组合前样本见[本轮记录](docs/validation/fayo-evidence-coordination-20261201/README.md)。
 本轮源码对标、原生回验分母、真实可卖批次与双端读权收口见[增量交接](docs/validation/fayo-final-ui-20261201/benchmark/README.md)。
 本轮双端策略卡实读已有字段；回测卡仅在打开工作区时读取已有结果，可区分最新生成时间与仍在运行的任务。缺少市场输入的研究评分保持未知。
 A01–A10、B01–B12 的分轴验收与真实档案入口见[本轮台账](docs/validation/fayo-cards-pick-review-20261201/README.md)。

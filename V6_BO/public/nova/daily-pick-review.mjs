@@ -60,7 +60,7 @@ export function createDailyPickReview(ctx){
    }
    if(row.scenario)section.append(h('details',{},h('summary',{},'周五至周二的四个研究时点'),
     ...row.scenario.stages.map(stage=>h('p',{},stage.label+' · '+dateTime(stage.cutoff)+' · '+
-      ({observed:'有当时留存的证据',conflict:'原始记录冲突',pending:'时点未到'}[stage.status]||'当时证据未知'))),
+      ({observed:'有当时留存的证据',conflict:'原始记录冲突',pending:'时点未到'}[stage.status]||'当时证据未知')+(stage.missing?' · '+stage.missing:''))),
     ...row.scenario.hypotheses.map(hyp=>h('p',{},hyp.name+' · 核对 '+hyp.confirm+' · 失效 '+hyp.invalidate+' · '+(hyp.evidence||[hyp.friday,hyp.monday].join(' / '))))));
    const execution=row.execution, paper=execution?.paper;
    if(execution?.plan)section.append(h('p',{},'原执行计划 · '+execution.plan.reason));
