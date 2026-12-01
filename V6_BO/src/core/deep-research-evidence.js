@@ -167,7 +167,15 @@ function deriveEventOutcomes({events=[],archive={},calendar,workspaceEvents=[]}=
   const prices=new Map(),indices=new Map(),conflicts=new Set(),industryWorkBudget={remaining:100000};
   function retain(map,key,b){
     const prior=map.get(key);
-    if(prior&&prior.knownAt===b.knownAt&&hash(prior)!==hash(b)){conflicts.add(key);return;}
+    if(prior&&prior.knownAt===b.knownAt){
+      // Identical index observations may recur in overlapping bundles. Keep
+      // their earliest actual receipt, not a false same-version conflict.
+      if(map===indices&&prior.open===b.open&&prior.close===b.close){
+        if(b.receivedAt<prior.receivedAt)map.set(key,b);
+        return;
+      }
+      if(hash(prior)!==hash(b)){conflicts.add(key);return;}
+    }
     if(!prior||b.knownAt>prior.knownAt)map.set(key,b);
   }
   for(const b of array(archive.bars,'原日线档案',100000)){
@@ -219,7 +227,7 @@ function deriveEventOutcomes({events=[],archive={},calendar,workspaceEvents=[]}=
         const bi=indices.get(['index',indexSource,startDate].join('|')),be=indices.get(['index',indexSource,endDate].join('|'));
         if(!bi||!be)continue;
         benchmark={symbol:'000985',source:indexSource,startAt,endAt,startPrice:bi.open,endPrice:be.close,
-          currency:'CNY',priceBasis:'unadjusted',knownAt:Math.max(bi.knownAt,be.knownAt),
+          currency:'CNY',priceBasis:'unadjusted',knownAt:Math.max(bi.receivedAt,be.receivedAt),
           evidence:{start:bi,end:be,meaning:'原中证全指同区间开盘到收盘'}};break;
       }
       const priceEvidence=bars.map(b=>({date:b.date,source:b.source,knownAt:b.knownAt,open:b.open,close:b.close,
