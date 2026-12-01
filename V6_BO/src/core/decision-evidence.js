@@ -2,13 +2,15 @@
 // Descriptive evidence only: these scores never certify a feed, resize an order,
 // change the account's stops or promote a learned parameter.
 const {financialFeatures}=require('./public-stock-financials');
+const {quoteObservationView}=require('./quote-observation-view');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const time=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
 const dayOf=at=>new Date(at+28800000).toISOString().slice(0,10);
 const codeOK=v=>typeof v==='string'&&/^\d{6}$/.test(v);
-const real=value=>value&& !['simulated','synthetic','mock','fixture','retracted','readOnlyBackup','imported'].some(k=>value[k]===true)&&
- !/synthetic|fixture|mock|demo|simulated/i.test(String(value.source||value.quoteSource||''));
+const real=value=>value&& !['simulated','synthetic','mock','fixture','testSample','retracted','revoked','withdrawn','invalidated','superseded','readOnlyBackup','imported','conflict','sourceConflict','quoteSourceConflict'].some(k=>value[k]===true)&&
+ ![value.source,value.quoteSource,value.mode,value.quoteMode].some(v=>typeof v==='string'&&/synthetic|fixture|mock|demo|simulat|(?:^|[-_:/\s])(?:test|imported)(?:$|[-_:/\s])/i.test(v))&&
+ ![value.status,value.evidenceStatus,value.quoteStatus,value.quoteFreshness].some(v=>typeof v==='string'&&/^(?:conflict|conflicting|retracted|withdrawn|revoked|invalidated|superseded|future|expired|unknown)$/i.test(v));
 const round=v=>Math.round(v*100)/100;
 const clamp=v=>Math.max(0,Math.min(100,v));
 const VERSION='decision-evidence-v1';
@@ -140,6 +142,12 @@ function fundamentalEvidence(financials,{code,day,now=Date.now()}={}){
 }
 
 function quoted(row,day,now){
+ if(!row||!time(now))return false;
+ // Preserve the legacy compact trade-date alias but use the shared original
+ // quote conflict/time reader; a historical turnover observation is not live.
+ const normalizedDay=typeof row.tradeDate==='string'&&/^\d{8}$/.test(row.tradeDate)?row.tradeDate.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'):row.tradeDate;
+ let view;try{view=quoteObservationView({...row,tradeDate:normalizedDay},now);}catch{return false;}
+ if(![null,'stale-original-time'].includes(view.missingReason))return false;
  return real(row)&&codeOK(row.code)&&typeof row.quoteSource==='string'&&!!row.quoteSource&&
   time(row.quoteAt)&&row.quoteAt<=now&&dayOf(row.quoteAt)===day&&time(row.receivedAt)&&row.receivedAt>=row.quoteAt&&row.receivedAt<=now&&
   [row.poolDay,row.tradeDate,row.sourceTradeDate].filter(Boolean).every(v=>String(v).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3')===day);
@@ -148,7 +156,8 @@ function liquidityEvidence(row,{day,now=Date.now()}={}){
  // Only the normalized, existing mainland quote adapters have this documented
  // yuan contract. A new provider must explicitly identify its amount unit.
  const normalized=/^(?:eastmoney|tencent|sina)$/.test(row.quoteSource||'')&&row.quoteMode==='public-live-unverified';
- const unit=row.amountUnit||row.quoteUnits?.amount||(normalized?'CNY':null);
+ const explicitUnits=[row.amountUnit,row.quoteUnits?.amount].filter(v=>v!=null);
+ const unit=explicitUnits.some(v=>v!=='CNY')?null:explicitUnits[0]??(normalized?'CNY':null);
  const valid=quoted(row,day,now)&&unit==='CNY'&&finite(row.amount)&&row.amount>=0;
  const reason=valid?'截至原报价时点累计成交额 '+row.amount+' 元；按固定对数尺度映射，盘初与收盘读数不可直接比较。':
   !quoted(row,day,now)?'缺少同股、同日原始报价与接收时点':unit!=='CNY'?'成交额的人民币单位未核实':'累计成交额缺失，未用成交量猜金额';
@@ -164,13 +173,13 @@ function riskEvidence(row,{day,now=Date.now(),account,accountEvidence}={}){
   Number.isSafeInteger(policy.maxPositions)&&policy.maxPositions>0?98/policy.maxPositions:null;
  const budget=finite(allocation)&&allocation>0&&allocation<=100&&finite(account?.equity)&&account.equity>0&&finite(account?.cash)&&account.cash>=0?
   Math.min(allocation,account.cash/account.equity*100):null;
- const valid=quoted(row,day,now)&&finite(row.price)&&row.price>0&&finite(row.levels?.stop)&&row.levels.stop>0&&row.levels.stop<row.price&&
-  level&&typeof level.source==='string'&&level.source&&time(level.sourceAt)&&level.sourceAt<=now&&level.quoteAt===row.quoteAt&&
-  budget!==null&&accountEvidence?.kind==='server-account-snapshot'&&typeof accountEvidence.source==='string'&&accountEvidence.source&&
+ const valid=quoted(row,day,now)&&day===dayOf(now)&&now-row.quoteAt<=15000&&finite(row.price)&&row.price>0&&finite(row.levels?.stop)&&row.levels.stop>0&&row.levels.stop<row.price&&
+  real(level)&&typeof level.source==='string'&&level.source&&time(level.sourceAt)&&level.sourceAt<=now&&level.quoteAt===row.quoteAt&&
+  budget!==null&&real(accountEvidence)&&accountEvidence?.kind==='server-account-snapshot'&&typeof accountEvidence.source==='string'&&accountEvidence.source&&
   time(accountEvidence.sourceAt)&&accountEvidence.sourceAt<=now&&now-accountEvidence.sourceAt<=15000;
  const lossPct=valid?(row.price-row.levels.stop)/row.price*budget:null;
  const reason=valid?'按计划止损价成交的假设下，单票亏损约占账户 '+round(lossPct)+'%；跳空、滑点、费用与 T+1 可能扩大损失，不是亏损上限。':
-  '缺少同日报价、归因止损位或15秒内的原账户预算，无法核算计划风险';
+  '缺少15秒内的同日原报价、归因止损位或原账户预算，无法核算计划风险';
  return {code:row.code,day,value:valid?round(clamp(100-lossPct*25)):null,source:valid?'原报价、K线计划与模拟账户':null,
   knownAt:valid?Math.max(row.receivedAt,level.sourceAt,accountEvidence.sourceAt):null,
   sourceTimes:valid?[{source:row.quoteSource,sourceAt:row.quoteAt,knownAt:row.receivedAt},

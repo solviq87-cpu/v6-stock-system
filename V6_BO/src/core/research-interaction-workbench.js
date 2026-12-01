@@ -9,6 +9,7 @@ const {normalizeMarketLinkageEvidence}=require('./market-sector-stock-linkage');
 const {scorecards}=require('./research-workspace-analytics');
 const {createSingleModelInterface}=require('./single-model-interface');
 const Journal=require('./news-evidence-journal');
+const {reviewSealedNewsReferences}=require('./evidence-reference-review');
 const Feedback=require('./fayo-review-feedback');
 const {projectMatchedAttention}=require('./fayo-attention-pair');
 const Signal=require('./production-signal-journal');
@@ -219,13 +220,18 @@ async function readReplay(roots,query,{now=Date.now(),readShortline}={}){
  const dates=Array.from({length:window},(_,i)=>day(asOf-(window-1-i)*86400000));
  const series=dailySeries(own,selected,dates,asOf,board);
  const markers=[],missing=[...series.missing],readFailures=[],holdings=[];let attentionPair=projectMatchedAttention(analysis,null,{selected,asOf});
+ let referenceReview=reviewSealedNewsReferences(selected,null,{symbol,asOf,expectedHead:null});
   const add=m=>{if(m&&(day(m.at)>=first&&day(m.at)<=last||day(m.knownAt)>=first&&day(m.knownAt)<=last))markers.push(m);};
  for(const e of own)if(day(e.recordedAt)>=first){
   add(marker('research',e.hash,e.recordedAt,e.recordedAt,e.data.provider,{tradeDate:e.data.tradeDate,systems:list(e.data.systems).map(s=>({id:s.id,version:s.version,verdict:s.verdict})),note:'原封存研究判断，非交易指令'},asOf));
  }
  try{const n=Journal.queryAt(roots.newsRoot,{symbol,asOf,now,limit:200});for(const m of newsMarkers(n.rows,symbol,asOf))add(m);
   if(n.nextOffset!==null)missing.push('新闻回放仅显示最近200条版本，完整原文档案可分页查询');
-  if(attentionPair.status==='news-unavailable')attentionPair=projectMatchedAttention(analysis,Journal.readJournal(roots.newsRoot,{now}),{selected,asOf});
+  if(selected||attentionPair.status==='news-unavailable'){
+   const events=Journal.readJournal(roots.newsRoot,{now});
+   referenceReview=reviewSealedNewsReferences(selected,events,{symbol,asOf,expectedHead:n.headHash});
+   if(attentionPair.status==='news-unavailable')attentionPair=projectMatchedAttention(analysis,events,{selected,asOf});
+  }
  }catch{readFailures.push('新闻档案未就绪');}
  let archive=null;
  try{const read=readShortline||((r)=>import('../research/shortline/store.mjs').then(m=>m.shortlineJob({root:r,book:'main',replica:true})));
@@ -298,7 +304,7 @@ async function readReplay(roots,query,{now=Date.now(),readShortline}={}){
  }
  if(all.length>500)missing.push('标记超出500条，仅显示最近500条；原档案保留');
  return {protocol:'fayo-evidence-replay-v1',symbol,asOf,from:first,to:last,window,runId:selected?.hash??null,
-   ...series,attentionPair,markers:all.slice(-500),missing:[...new Set([...missing,...readFailures,'成交以持久日报、原结算或实际手工记录可知时点为限；无当时证据不回填'])],
+   ...series,attentionPair,referenceReview,markers:all.slice(-500),missing:[...new Set([...missing,...readFailures,'成交以持久日报、原结算或实际手工记录可知时点为限；无当时证据不回填'])],
    scope:'historical-readonly',...flags};
 }
 function ruleSignature(conditions,system){
