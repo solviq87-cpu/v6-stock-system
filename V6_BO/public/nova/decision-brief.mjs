@@ -15,7 +15,6 @@ export function createDecisionBrief(ctx) {
   const selected = h('strong'), positions = h('strong'), asOfDay = h('strong');
   const metric = (label,value) => h('div', {}, h('small', {}, label), value);
   const hero = h('section', {class:'fy-brief-hero','aria-label':'决策摘要'},
-    h('div',{class:'fy-brief-orbit','aria-hidden':'true'}),
     h('div',{class:'fy-brief-copy'}, weather, headline, reason,
       jump('查看系统选股依据 →','opportunities','ranked',{class:'fy-brief-link'})),
     h('div',{class:'fy-brief-stats'},metric('决策入选',selected),metric('精选模拟持仓',positions),metric('行情基准日',asOfDay)));

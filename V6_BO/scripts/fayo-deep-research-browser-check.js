@@ -180,6 +180,11 @@ async function run(){
     const bgResponse=responses.filter(r=>r.path==='/api/research/deep'&&r.ok===true).at(-1).result.background;
     assert.equal(bgResponse.rows[0].archiveHash,current.backgroundHash);assert.equal(bgResponse.canTrade,false);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=1,'background hashes do not cause mobile overflow');
+    await page.getByLabel('深度研究主题',{exact:true}).selectOption('mechanisms');
+    const effects=page.getByRole('heading',{name:'十四项研究效果',exact:true}).locator('xpath=ancestor::section[1]');
+    assert.equal(await effects.locator('tbody tr').count(),14);
+    assert.match(await effects.innerText(),/待独立验证/);
+    await page.getByLabel('深度研究主题',{exact:true}).selectOption('events');
     await page.getByText('导入自有或已授权研究证据',{exact:true}).click();
     const old=Date.now()-86400000,imported={type:'events',records:[{id:'browser-event-'+viewport.width,revision:1,symbol:'600000',eventType:'buyback',
      title:'隔离输入：回购进展',source:'isolated-browser-declaration',sourceUrl:'https://example.org/isolated-disclosure',publishedAt:old,firstKnownAt:old+1,recordedAt:old+2}]};
@@ -228,6 +233,13 @@ async function run(){
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.ok(overflow<=1,'no page-level horizontal overflow');
     await page.screenshot({path:path.join(output,'deep-'+viewport.width+'-acceptance-isolated.png'),fullPage:true});
     await checkDerivativeImport(page,current,viewport);
+    await page.getByLabel('深度研究主题',{exact:true}).selectOption('mechanisms');
+    await page.getByRole('button',{name:'归档本次市场现象',exact:true}).click();
+    await page.getByText(/^版本 \d+$/).first().waitFor();
+    const archived=Store.readEvents(current.root).filter(e=>e.data?.subtype==='market-mechanism-observation-v1');
+    assert.equal(archived.length,1);
+    assert.equal(archived[0].data.canTrade,false);
+    await page.screenshot({path:path.join(output,'deep-'+viewport.width+'-effects-isolated.png')});
     // Revoke while the real HTTP handler is awaiting its read-only snapshot.
     // Abort must clear private UI state; the handler must not start a worker.
     await page.getByLabel('深度研究主题',{exact:true}).selectOption('events');

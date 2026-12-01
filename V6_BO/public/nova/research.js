@@ -104,6 +104,17 @@ function renderReport(result,ctx){
   if(expansion)el.append(box(expansion.title,expansion.description,expansion.metrics.length?metrics(expansion.metrics):null));
   const crowding=turnoverCrowdingView(r.turnoverCrowding||r.market?.turnoverCrowding);
   if(crowding)el.append(box(crowding.title,crowding.description,crowding.metrics.length?metrics(crowding.metrics):null));
+  const density=r.opportunityDensity;
+  if(density?.mode==='original-candidate-opportunity-density-v1'){
+    const ready=['descriptive-unverified','partial-scope'].includes(density.status);
+    const count=k=>ready&&Number.isSafeInteger(density[k])&&density[k]>=0?density[k]:null;
+    const share=density.status==='descriptive-unverified'&&finite(density.descriptiveDensity)&&density.descriptiveDensity>=0&&density.descriptiveDensity<=1?
+      number(density.descriptiveDensity*100)+'%':'未知';
+    el.append(box('候选池证据覆盖',ready?'范围为本次提交的候选池，同一证券仅计一次。':'候选范围或风险回执待核验。',
+      metrics([['去重证券',count('uniqueSymbols')],['近期报价且有研究证据',count('recentResearchEvidence')],
+        ['风险阻断',count('blocked')],['风险未知',count('unknownRisk')]]),
+      facts([['证据覆盖占比',share],['评价时点',clock(density.asOf)],['可成交机会数',val(density.tradableOpportunityCount)]])));
+  }
   if(r.systems&&!Array.isArray(r.systems)&&typeof r.systems==='object')el.append(append(n('div',undefined,'fy-grid'),...Object.entries(r.systems).map(([key,system])=>box(system?.name||({fourteen:'十四条',bazi:'八字口诀',gpt:'GPT 五策略',python:'Python 三轮'}[key]||key),val(system?.status||system?.verdict),evidenceTree(system)))));
   const m=r.metrics||r.backtest?.metrics||r.report?.metrics;
   if(m)el.append(metrics([['期末研究资产',number(m.finalEquity)],['研究收益率',finite(m.returnPct)?number(m.returnPct)+'%':'未知'],['最大回撤',finite(m.maxDrawdownPct)?number(m.maxDrawdownPct)+'%':'未知'],['已平仓笔数',m.closedTrades??'未知']]));

@@ -585,16 +585,30 @@ function openSearch() {
  const products=visibleProductRows(role);
  function showDestinations(query=''){
   const priority=[...new Set([...favorites,...recentWorkspaces])].map(id=>products.find(row=>row[0]===id)).filter(Boolean);
-  const destinations=[...priority.map(([id,label,v,s])=>[(favorites.includes(id)?'常用 · ':'最近 · ')+label,v,s]),
-   ...products.map(([,name,v,s])=>[name,v,s]),['专业图表','pulse','chart'],['首页总览','pulse','overview'],...Object.values(WORKSPACE_ROUTES).flat()]
-   .filter(([, , ,access])=>access!=='edit'||role==='edit').map(([label,view,sub])=>({label,view,sub}));
-  results.replaceChildren(h('div',{class:'fy-list'},destinations.filter(item=>!query||item.label.includes(query)).map(item=>button(item.label,()=>{close();navigate(item.view,item.sub);},'quiet'))));
+  const sections=[];
+  function section(title,rows){
+   const choices=rows.filter(([label,,,access])=>(!access||access===role)&&(!query||label.includes(query)));
+   if(!choices.length)return;
+   sections.push(h('section',{class:'fy-command-section'},h('h3',{},title),h('div',{class:'fy-command-grid'},choices.map(([label,view,sub])=>
+    button(label,()=>{close();navigate(view,sub);},'quiet')))));
+  }
+  section('常用与最近',priority.map(([id,label,v,s])=>[(favorites.includes(id)?'常用 · ':'最近 · ')+label,v,s]));
+  for(const [group,items] of PRODUCT_GROUPS)section(group,items.map(([,label,v,s,,access])=>[label,v,s,access]));
+  const routes=[['专业图表','pulse','chart'],['首页总览','pulse','overview'],...Object.values(WORKSPACE_ROUTES).flat()];
+  const seen=new Set(products.map(([,label,v,s])=>[label,v,s].join('/')));
+  section('全部功能',routes.filter(([label,v,s])=>{
+   const key=[label,v,s].join('/');
+   if(seen.has(key))return false;
+   seen.add(key);return true;
+  }));
+  results.replaceChildren(...sections);
+  status.textContent=query?(sections.length?'匹配的工作区与功能':'没有匹配的工作区'):'按工作区浏览，或输入股票名称及代码。';
  }
  if(role==='edit')void readFavoriteWorkspaces(controller.signal).then(()=>{
   if(!controller.signal.aborted && !input.value.trim())showDestinations();
  }).catch(()=>{if(!controller.signal.aborted)status.textContent='常用工作区同步失败，可重开搜索重试。';});
  let timer,epoch=0;
- input.addEventListener('input',()=>{const query=input.value.trim();clearTimeout(timer);const turn=++epoch;showDestinations(query);if(query.length<2)return;timer=setTimeout(async()=>{try{status.textContent='搜索中…';const r=await api('/api/search?q='+encodeURIComponent(query),{signal:controller.signal});if(turn!==epoch||controller.signal.aborted)return;const rows=rowsFrom(r.items||r.results||r);status.textContent='找到 '+rows.length+' 只股票';if(rows.length)results.prepend(h('div',{class:'fy-list'},rows.slice(0,15).map(row=>button(row.name+' / '+row.code,()=>{close();selectStock(row.code,row);},'quiet'))));}catch(error){if(!controller.signal.aborted)status.textContent=error.message;}},250);});
+ input.addEventListener('input',()=>{const query=input.value.trim();clearTimeout(timer);const turn=++epoch;showDestinations(query);if(query.length<2)return;timer=setTimeout(async()=>{try{status.textContent='搜索中…';const r=await api('/api/search?q='+encodeURIComponent(query),{signal:controller.signal});if(turn!==epoch||controller.signal.aborted)return;const rows=rowsFrom(r.items||r.results||r);status.textContent='找到 '+rows.length+' 只股票';if(rows.length)results.prepend(h('div',{class:'fy-list'},rows.slice(0,15).map(row=>button(row.name+' / '+row.code,()=>{close();selectStock(row.code,row);},'quiet'))));}catch(error){if(turn===epoch&&!controller.signal.aborted)status.textContent=error.message;}},250);});
  showDestinations();document.body.append(layer);input.focus();
 }
 document.addEventListener('click',event=>{
