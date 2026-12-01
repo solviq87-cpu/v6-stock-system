@@ -231,4 +231,19 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
  }catch(e){return {ok:false,httpStatus:e?.code==='WORKSPACE_AUTHORIZATION'?403:p.action==='settings'||p.action==='research-problem'&&e?.code==='PROBLEM_CONFLICT'?409:422,
   error:e?.code==='WORKSPACE_AUTHORIZATION'?e.message:p.action==='forecast'&&/^FORECAST_/.test(e.code||'')?e.message:p.action==='research-problem'&&/^PROBLEM_/.test(e.code||'')?e.message:p.action==='settings'?'设置无效或版本冲突，请重新读取后再保存':'研究查询、输入或私有档案校验失败，原档案保留'};}
 }).then(value=>parentPort.postMessage(value)).catch(()=>parentPort.postMessage({ok:false,httpStatus:503,error:'研究任务未完成，原档案保留'}));}
-module.exports={runWorkspaceJob};
+// Retry only the immutable input read, never the subsequent user action or a write.
+async function readWorkspaceReceipt(payload,{active,read=runWorkspaceJob}){
+ if(!['shortline','home-account-read'].includes(payload.action)||Object.hasOwn(payload,'input'))throw Error('只支持读取原档案');
+ const authority=noticeAuthorityVersion(),current=()=>noticeAuthorityVersion()===authority&&active();
+ const revoked={ok:false,httpStatus:403,error:'读取期间身份已变化'};
+ let reply;
+ for(const delay of [0,150,350,700,1200]){
+  if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+  if(!current())return revoked;
+  reply=await read(payload);
+  if(!current())return revoked;
+  if(reply.code!=='WORKSPACE_BUSY')break;
+ }
+ return reply;
+}
+module.exports={runWorkspaceJob,readWorkspaceReceipt};

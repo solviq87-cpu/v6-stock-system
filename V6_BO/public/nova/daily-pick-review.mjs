@@ -47,6 +47,7 @@ export function createDailyPickReview(ctx){
     list.addEventListener('change',read);
     section.append(h('details',{onToggle:e=>{if(e.currentTarget.open)void read();}},h('summary',{},'查看 '+row.versions.length+' 份原始记录'),list,receipt));
    }
+   if(row.sharedQuoteGroups?.length)section.append(h('p',{},'共同使用同一份原始报价 · '+row.sharedQuoteGroups.map(ids=>ids.map(id=>row.strategies?.find(s=>s.id===id)?.label||id).join('、')).join(' / ')));
    if(row.study?.without?.length&&row.role==='selected'){
     const stayed=row.study.without.filter(x=>x.codes.includes(row.code)).length;
     section.append(h('p',{},'保留相同个股门禁，逐组移除策略投票后，仍入选 '+stayed+' / '+row.study.without.length+' 组。独立收益待验证。'));

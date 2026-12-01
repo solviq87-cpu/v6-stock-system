@@ -15793,6 +15793,11 @@ function paperConditionalAuth(){
       devDigest(token)===principal&&_passwordOnlyEditSessions.get(token)===generation)
   }));
 }
+function readPaperPlanArchive(req,res,token){
+  return require('./src/server/research-workspace-job').readWorkspaceReceipt(
+    {action:'shortline',root:shortlineResearchDir(),book:'main',replica:false},
+    {active:()=>!res.destroyed&&isEditorReq(req,token)&&!isReplica()&&decisionCenterEnabled()});
+}
 function paperConditionalAuthorization(req,token,planId){
   const credential=token||req.__tok||'',editor=isEditorReq(req,credential),local=isLocalReq(req);
   const bound=_editSessionDevices.get(credential);
@@ -25953,15 +25958,26 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   // 多策略可视化数据：把原候选池接入新策略引擎，供前端展示评分、市场状态与命中原因。
   if (p === '/api/strategy/dashboard') {
     try {
-      const market = {
-        breadthScore: Number(S.marketBreadthScore || S.breadthScore || 50),
-        indexTrendScore: Number(S.indexTrendScore || S.marketTrendScore || 50),
-        marketVolumeScore: Number(S.marketVolumeScore || S.volumeScore || 50),
-        sentimentScore: Number(S.sentimentScore || (S.emotion && S.emotion.score) || 50),
-        volatilityScore: Number(S.volatilityScore || 50),
-        riskScore: Number(S.marketRiskScore || 35)
+      const score=(...values)=>{
+        for(const value of values){
+          const number=typeof value==='string'&&/^\d+(?:\.\d+)?$/.test(value.trim())?Number(value):value;
+          if(Number.isFinite(number)&&number>=0&&number<=100)return number;
+        }
+        return null;
       };
-      const stocks = (S.candidatePool || []).slice(0, 50);
+      const market={
+        breadthScore:score(S.marketBreadthScore,S.breadthScore),
+        indexTrendScore:score(S.indexTrendScore,S.marketTrendScore),
+        marketVolumeScore:score(S.marketVolumeScore,S.volumeScore),
+        sentimentScore:score(S.sentimentScore,S.emotion?.score),
+        volatilityScore:score(S.volatilityScore),
+        riskScore:score(S.marketRiskScore)
+      };
+      const stocks=(S.candidatePool||[]).slice(0,50);
+      const missing=Object.keys(market).filter(key=>market[key]===null);
+      const evidence={candidateRows:stocks.length,missing,source:'native-market-scores-and-candidate-pool',sourceAt:null};
+      if(missing.length)return json(res,{ok:false,code:'MARKET_INPUTS_INCOMPLETE',error:'市场输入不全，评分未知',updatedAt:Date.now(),market,regime:null,items:[],evidence});
+      const observedRegime=require('./src/core/market-regime').classifyMarket(market).observedRegime;
       const ranked = rankCandidates({ stocks, market }).slice(0, 12).map((x, i) => ({
         rank: i + 1,
         code: x.snapshot.code || x.snapshot.symbol || '',
@@ -25969,12 +25985,13 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         finalScore: x.finalScore,
         pass: x.pass,
         blocked: x.blocked,
-        regime: x.regime,
+        regime: observedRegime,
+        regimeEvidence: x.regime,
         contributions: x.contributions || {},
         reasons: x.reasons || [],
         risk: x.riskFilter || {}
       }));
-      return json(res, { ok:true, updatedAt:Date.now(), market, regime: ranked[0] && ranked[0].regime || 'neutral', items: ranked });
+      return json(res, { ok:true, updatedAt:Date.now(), market, regime: observedRegime, items: ranked, evidence });
     } catch (e) {
       return json(res, { ok:false, error:(e && e.message) || String(e), items:[] }, 500);
     }
@@ -26037,18 +26054,9 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     res.setHeader('Cache-Control','private, no-store');
     if(!requireEditor(res,req.__tok,req))return;
     let refreshed=false;
-    const readArchive=async()=>{
-      const job=require('./src/server/research-workspace-job').runWorkspaceJob;
-      for(const delay of [0,150,350,700,1200]){
-        if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
-        if(res.destroyed||!isEditorReq(req,''))return null;
-        const reply=await job({...dailyPickOptions(),action:'home-account-read'});
-        if(reply.ok)return reply.result;
-        if(reply.code!=='WORKSPACE_BUSY')return null;
-      }
-      return null;
-    };
-    const archived=readArchive();
+    const archived=require('./src/server/research-workspace-job').readWorkspaceReceipt(
+      {...dailyPickOptions(),action:'home-account-read'},{active:()=>!res.destroyed&&isEditorReq(req,'')}
+    ).then(reply=>reply.ok?reply.result:null);
     return require('./src/core/home-account-readout').homeAccountReadout({
       readManual:async()=>(await archived)?.manual,
       readAccount:id=>{
@@ -26543,7 +26551,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
           if(Object.keys(c).some(k=>!['action','account','planId','requestId','token'].includes(k))||
              !/^plan-[a-f0-9-]{36}$/.test(c.planId||'')||!/^[A-Za-z0-9_-]{8,100}$/.test(c.requestId||''))
             throw Error('条件计划只接受冻结计划编号与幂等请求编号，不接受客户端价格');
-          const archive=await require('./src/server/research-workspace-job').runWorkspaceJob({action:'shortline',root:shortlineResearchDir(),book:'main',replica:false});
+          const archive=await readPaperPlanArchive(req,res,c.token);
           if(!archive.ok||!archive.state)throw Error('原冻结计划档案暂不可用');
           if(!requireEditor(res,c.token,req))return;
           if(isReplica()||!decisionCenterEnabled())throw Error('实例角色或中心状态已变化，未创建条件意图');
@@ -26565,8 +26573,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
           const card=decisions.cards.find(value=>value.code===c.code&&value.day===c.day&&value.decisionId===c.decisionId);
           if(!card)throw Error('后端决策已变化或失效，请刷新今日作战台');
           const job=require('./src/server/research-workspace-job').runWorkspaceJob;
-          const archive=await job({action:'shortline',root:shortlineResearchDir(),book:'main',replica:false});
-          if(!archive.ok||!archive.state)throw Error('原研究计划档案暂不可用');
+          const archive=await readPaperPlanArchive(req,res,c.token);
+          if(!archive.ok||!archive.state)throw Error(archive.error||'原研究计划档案暂不可用');
           if(!requireEditor(res,c.token,req))return;
           if(isReplica())throw Error('实例角色已变化，未冻结计划');
           const model=require('./src/core/paper-decision-plan');
@@ -26869,6 +26877,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     (async () => {
       try {
         S.backtest = await A.backtestAsync(universe, 40);
+        S.backtestRecordedAt=Date.now();
         console.log('[backtest] 完成', S.backtest.总样本, '样本');
       } catch (e) {
         // ⛔ 2026-10-06 补（本轮角度：pending 承诺必须有收尾）：
@@ -26890,7 +26899,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   }
   // ⛔ 失败时 S.backtest 里是上一次的成绩，绝不能再原样回给前端冒充本次结果
   if (p === '/api/backtest/result') return json(res, (S.backtest && !S.backtestErr)
-    ? S.backtest
+    ? {...S.backtest,recordedAt:S.backtestRecordedAt||null,pending:!!S.backtestPending}
     : { pending: !!S.backtestPending, empty: true, error: S.backtestErr || '' });
   // FAYO owns every current product entry; former documents are recovery-only.
   const fayoEntries = new Set(['/', '/m', '/index.html', '/mobile.html', '/picks.html', '/auction-picks.html', '/research.html', '/model-library.html', '/v6-studio.html', '/v6-matches.html', '/v6-research.html', '/v6-validation.html', '/v6-paper.html', '/v6-market-radar.html', '/reference-dashboard.html', '/nova/']);

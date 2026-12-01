@@ -17,6 +17,7 @@ function planEvidence(card){
    h('p',{},(view.evidence||[]).map(item=>item.text).join('；'))))),
   h('dl',{},fields.map(([key,label])=>h('div',{},h('dt',{},label),h('dd',{},[lineage[key]?.derivedBy,lineage[key]?.source,dateTime(lineage[key]?.sourceAt)].filter(Boolean).join(' · '))))),
   h('p',{},'策略依据时点 · '+dateTime(card.strategyAt)+'；共振来源 · '+(card.resonanceStrategies||card.strategies||[]).map(item=>typeof item==='string'?item:item.label||item.name||item.id).join(' / ')),
+  card.sharedQuoteGroups?.length?h('p',{},'共用同一份报价的规则组 · '+card.sharedQuoteGroups.map(ids=>ids.map(id=>card.resonanceStrategies?.find(s=>s.id===id)?.label||id).join('、')).join(' / ')):null,
   ranking?h('section',{'aria-label':'已批准因子模型依据'},h('p',{},
    (ranking.rankingApplied===true?'已批准模型参与同共振组排序':'模型排序证据未齐')+' · '+(ranking.reason||'后台尚未返回具体依据')),
    h('p',{},'模型版本 '+(ranking.modelVersion||'未返回')+(finite(ranking.score)?' · 净收益模型分 '+String(ranking.score)+'（原模型尺度）':'')),
@@ -186,7 +187,7 @@ export function createDecisionHome(ctx,brief=null){
   updateReadout(checklist,...(items.length?items.map(item=>h('li',{'data-execution-code':item.code,'data-execution-state':item.state,'data-day':item.day,title:item.name+' · '+item.reason},item.code+' · '+item.label)):
    [h('li',{'data-execution-state':execution.status},execution.status==='private'?'编辑身份可查看执行状态':execution.status==='no-plans'?'尚无执行计划':'执行状态未知')]));
   paintExecutionProof();
-  coverage.textContent='仅展示当前通过门禁的候选；共振按独立策略去重。私密飞书 · '+(ctx.state?.feishuSecReady===true?'已配置':ctx.state?.feishuSecReady===false?'未配置':'配置待核验');
+  coverage.textContent='共振统计命中的策略名称。多项策略可共用同一份报价，独立贡献待验证。私密飞书 · '+(ctx.state?.feishuSecReady===true?'已配置':ctx.state?.feishuSecReady===false?'未配置':'配置待核验');
   const lines=[...(w.basis||[]).map(item=>typeof item==='string'?item:
    [({breadth:'市场宽度',limits:'涨跌停',sealing:'封板率'})[item.kind],item.source,item.scope,item.day].filter(Boolean).join(' · ')),
    ...(w.missing||[]).map(x=>'待核验：'+x)];
