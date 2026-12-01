@@ -5,7 +5,7 @@ const source=fs.readFileSync(path.resolve(__dirname,'../public/sw.js'),'utf8');
 const ORIGIN='https://fayo.invalid';
 const OLD='quant-dashboard-m-20261126ab-integration-audit-2';
 const OTHER='unrelated-app-cache';
-const MODULES=['/nova/index-continuity-view.mjs','/nova/market-expansion-view.mjs','/nova/turnover-crowding-view.mjs'];
+const MODULES=['/nova/index-continuity-view.mjs','/nova/market-expansion-view.mjs','/nova/turnover-crowding-view.mjs','/nova/mobile-viewport.mjs','/nova/account-readout.mjs'];
 function worker(){
  const listeners={},stores=new Map([[OLD,new Map()],[OTHER,new Map()]]),requests=[];
  const absolute=x=>new URL(typeof x==='string'?x:x.url,ORIGIN).href;
