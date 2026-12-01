@@ -1,0 +1,44 @@
+# FAYO E2 · 行情证据专项第1批交接（2026-12-01）
+
+基线 dev `c958da0c151255dc72abd762726e884cc3a3aadd`；分支 `work/fayo-evidence-market-data`。本批是局部修复候选，非22项专项完工。E1统一契约尚未确认，复用现有 data-source-lineage、public-market、public-quote-probe、multi-source-price-consensus 及请求治理器，不引入第二套证据库或全局裁决。
+
+## 已定位并修复
+`V6_BO/src/core/quote-cross-check.js` 原 compare() 在 projectProbe 后直接把 projected.sources 传给 fuseMultiSourcePrices，丢失原 capture.sources[].snapshot.observedAt。结果两家真实接收时点缺失，receiptCoverage 低估，后续无法检查各来源实际接收时间。新代码仅在原成功快照按确切来源 ID 取 observedAt；失败或无原快照保持 null；不改 quoteAt、不以批次结束/缓存命中时间代替、不改15秒门禁、不提高来源授权/独立性/交易权限。仅修已有诊断适配层；生产入口、配置、账户、策略、数据库、UI不变。
+
+新增原有 fixture 定向回归：两家原报价同一时点但接收时点相差2秒；单家HTTP403无回执；15秒与15001ms缓存边界；回执未认证且交易/通知始终禁止。仓库代码经GitHub API读取；当前容器GitHub DNS失败、没有全量检出，未执行本精确提交的真实专项/全量测试、未调用行情供应商，不能宣称CI成功。测试命令：cd V6_BO && node --test tests/quote-cross-check.test.js；总管还需按原门禁完整 npm run check / npm test。需要E1与总管审核后才可合并。正式部署未做，原版本、发布入口、私有卷不变；如拒绝候选可关闭草稿PR，合并后用正常Git revert，不覆盖原私有数据。
+
+## 原目录真实清点
+基线 config/data-source-registry-2026.json 122路线：guarded-research 2、permission-review 41、registered-only 50、credentials-required 27、client-required 2。这是原登记而非实测成功数。本批真实供应商采集次数0；当前可用/失效/长期成功率/原始字段实测均为 unknown，历史记录不能冒充今日数据。历史许可和本次HTTP失败也不混淆；不启用任何收费服务。
+
+## 候选项目元数据（GitHub API核验，UTC推送日期，不等于最新发行或数据正常）
+| 项目 | GitHub登记许可证 | 最后推送UTC日 | 本批处置 |
+|---|---|---|---|
+| rootSunc/CNEquity | Apache-2.0 | 2026-11-30 | 已有 cnequity-em/official 登记；优先研究历史股票池、退市、复权、PIT及行级来源，禁止新建独立数据湖 |
+| akfamily/akshare | MIT | 2026-11-25 | 已登记东财/新浪/腾讯多路线，按确切接口和上游分开核验 |
+| valueflowever/stock-data-hub | 未检测到许可证 | 2026-11-26 | 根目录无LICENSE；不复制代码、不安装接入，先明确许可证 |
+| mootdx/mootdx | MIT | 2024-07-16 | TDX路线；维护与实际连通待核 |
+| microsoft/qlib | MIT | 2026-11-04 | 研究框架，不视为独立报价供应商 |
+| OpenBB-finance/OpenBB | 旧链接未解析出正常仓库元数据 | 未确认 | 查到承接仓库 openbq-org/OpenBB；版本许可证与供应商授权需逐一确认 |
+| Micro-sheep/efinance | MIT | 2026-07-17 | 东财上游，不算独立东财票 |
+| shidenggui/easyquotation | MIT | 2026-02-28 | 新浪/腾讯路线分别核验 |
+| waditu/tushare | BSD-3-Clause | 2024-03-13 | 代码许可不代表Tushare Pro接口权限，需凭据/积分核查 |
+| rainx/pytdx | 未检测到许可证 | 2020-04-15 | archived=true；避免默认生产依赖 |
+| vnpy/vnpy | MIT | 2026-11-11 | 框架，网关及行情授权另计 |
+| Ashare / BaoStock | 尚未完成核验 | 未确认 | 原已登记来源；保留研究门禁 |
+
+所有日期为GitHub pushed_at，不是代码最新维护质量/数据许可证。未逐仓阅读全部源码、未安装依赖、未实际发出接口请求。开源许可证不等于上游数据商业使用、转载、抓取或交易授权。东财、efinance、AKShare东财、CNEquity东财与stock-data-hub包装东财不得计为多个独立上游；mootdx/pytdx同为TDX路线；Ashare多上游未明确单次来源时不投独立票。量化框架不是行情源。
+
+## 剩余22项台账
+1-3：已初步审计目录和局部消费链路；待全域调用点、失效接口与字段变更真实核查；本批仅修1处证据消费。
+4-7：待合法环境逐源、逐字段验证实时价、量、额、盘口、分时、1/5/15/30/60分钟及日周月、停复牌/涨跌停；保留各周期不得替代。
+8-10：待资金统计口径、龙虎榜/大宗/融资融券、板块宽度与轮动；估算资金不是实际主体行为。
+11-12：待港美股、外汇/A50、黄金原油、期货、国债；明确时区、延迟、币种、场所及合约。
+13-15：待历史证券身份、退市股、历史股票池、复权、真实交易日历、历史首次可知时间与修订；禁止用今日名录替代历史。
+16-17：待四策略与涨停概率/高位抱团/市场环境逐字段消费验证和无未来污染测试。
+18-19：初步列出同源关系；待源代码逐接口核实口径、转换单位、授权与独立性。
+20-21：原健康探测、限流缓存及故障恢复代码存在，本批复用；待真实健康探测、历史统计、重试缓存压力与故障验证。
+22：已增加定向反例源码；未实跑，真实接口、专项、全量、反向验证均待。
+原始字段、交易日期、供应商事件时间、接收时间、首次可用时间、字段单位、上游、采集结果、请求限流、错误分类和质量统计应逐次归档；未知保留 null。
+
+## 协调登记
+本轮仅修改 quote-cross-check 诊断适配器及测试，未动公共报价入口、全局契约、核心决策、DB、生产配置与双端UI；下一阶段公共入口与契约扩展先登记E1/总管。真实接口在明确上游使用条件、取得授权且允许访问的环境中低频测试，禁止绕过限流、收费或鉴权。 
