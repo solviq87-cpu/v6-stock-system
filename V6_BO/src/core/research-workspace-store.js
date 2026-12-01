@@ -39,7 +39,7 @@ function readEvents(root,{asOf=Date.now()}={}){
  let previous=null,bytes=0;const out=[];
  for(const [i,name]of names.entries()){
   if(name!==String(i+1).padStart(6,'0')+'.json')throw Error('研究历史链缺失');
-  const file=path.join(dir,name),fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));let e;
+  const file=path.join(dir,name),fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));let e;
   try{const s=fs.fstatSync(fd);bytes+=s.size;if(!s.isFile()||s.mode&0o077||s.size>MAX_EVENT||bytes>MAX_TOTAL)throw Error('研究文件权限或容量无效');e=JSON.parse(fs.readFileSync(fd,'utf8'));}finally{fs.closeSync(fd);}
   const {hash,...body}=e;
   if(e.schemaVersion!==1||e.sequence!==i+1||e.previousHash!==(previous?.hash??null)||digest(body)!==hash||

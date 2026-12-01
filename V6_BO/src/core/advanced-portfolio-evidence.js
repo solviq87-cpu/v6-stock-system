@@ -1,6 +1,7 @@
 'use strict';
 // Read-only supplementary evidence calculations; never grants trade permission or writes accounts.
 const {executionCapacity}=require('./execution-risk');
+const mechanismRisk=require('./market-mechanism-risk');
 const {quoteUseEligibility}=require('./quote-observation-view');
 const {evaluateEntryRisk}=require('./common-entry-risk');
 const finite=x=>typeof x==="number"&&Number.isFinite(x);
@@ -87,7 +88,7 @@ function exitRisk({position,quote,now,limitDown,suspended,prior,maxParticipation
   staticSellableMarkFriction:estimatedSellableExitCost,
   staticWholeMarkFriction:restrictedQuantity===0?estimatedSellableExitCost:null,
   staticMarkFrictionBps:estimatedSellableExitCost===null?null:assumedExitBps,
-  multiSessionExitCost:null,actualExitCost:null,
+  multiSessionExitCost:null,actualExitCost:null,gapStress:mechanismRisk.exitGapStress(position,q?.canTrade===true?quote.price:null),
   alerts,guaranteedFill:false,quoteAt:q?.quoteAt??null,liquiditySource:liquidity?prior.source:null,liquidityVersion:liquidity?prior.dataVersion:null,
   assumptions:["历史容量仅为压力预演；止损不保证成交","存在T+1或冻结数量时整仓退出时间及成本未知；局部估计只覆盖明确可卖部分","本底层estimatedExitCost/estimatedSellableExitCost在显式基点假设下仅兼容静态现价摩擦；跨时段费用、价格、冲击与实际成交成本未知"]});
 }
@@ -156,7 +157,7 @@ function tailRisk({assets,observations,asOf,confidence=.95,returnBasis="total-re
  if(!stamp(asOf)||!Array.isArray(assets)||!assets.length||assets.length>100||!assets.every(a=>a&&symbol(a.symbol)&&positive(a.weight)&&a.weight<=1)||new Set(assets.map(a=>a.symbol)).size!==assets.length||assets.reduce((s,a)=>s+a.weight,0)>1+1e-9||![.9,.95,.99].includes(confidence)||!Array.isArray(observations)||observations.length<60||observations.length>3000)return unknown("INSUFFICIENT_ALIGNED_EVIDENCE");
  const codes=assets.map(a=>a.symbol);let last="";
  for(const o of observations){
-  if(!o||!day(o.date)||o.date<=last||!stamp(o.availableAt)||o.availableAt>asOf||Date.parse(o.date+"T15:00:00+08:00")>o.availableAt||!label(o.source)||!label(o.dataVersion)||o.evidenceKind!=="historical"||o.returnBasis!==returnBasis||!o.returns||!codes.every(c=>finite(o.returns[c])&&o.returns[c]>=-1&&o.returns[c]<=100))return unknown("MISSING_DUPLICATE_OR_FUTURE_RETURN");
+  if(!mechanismRisk.usableHistoricalObservation(o,asOf)||!day(o.date)||o.date<=last||!stamp(o.availableAt)||o.availableAt>asOf||Date.parse(o.date+"T15:00:00+08:00")>o.availableAt||!label(o.source)||!label(o.dataVersion)||o.evidenceKind!=="historical"||o.returnBasis!==returnBasis||!o.returns||!codes.every(c=>finite(o.returns[c])&&o.returns[c]>=-1&&o.returns[c]<=100))return unknown("MISSING_DUPLICATE_OR_FUTURE_RETURN");
   last=o.date;
  }
  const vectors=observations.map(o=>codes.map(c=>o.returns[c]));
@@ -184,7 +185,7 @@ function tailRisk({assets,observations,asOf,confidence=.95,returnBasis="total-re
   const recent=corr(vectors.slice(-30)),previous=corr(vectors.slice(-60,-30));
   correlations.push({symbols:[codes[i],codes[j]],recent30:recent,previous30:previous,change:recent===null||previous===null?null:round(recent-previous)});
  }
- return report({sampleCount:n,start:observations[0].date,end:last,confidence,tailCount:k,returnBasis,factorVersion:"fayo-historical-tail-v2",meanDailyReturn:round(mu),dailyVolatility:round(sd),dailyDownsideDeviation:round(downside),historicalVaR:tailKnown?round(order[k-1].loss):null,historicalES:tailKnown?round(mean(worst.map(x=>x.loss))):null,tailReason:tailKnown?null:"FEWER_THAN_TEN_TAIL_OBSERVATIONS",varAttributionBasis:"kth-worst-loss-boundary-equal-loss-scenarios-averaged",varBoundaryScenarioCount:varBoundary.length,contributions,industryContributions:groups("industry"),themeContributions:groups("theme"),correlations,correlationClusters:historicalCorrelationClusters(assets,correlations),assumptions:[returnBasis==="total-return"?"同日完整总收益率、当前固定多头权重，现金收益设0":"同日后复权价格变动场景、当前固定多头权重，现金收益设0；并非经认证总收益率","历史等权单日场景；正损失为风险，负贡献可能抵消风险","波动与下行偏差为Euler贡献；VaR按最差ceil(n×尾部比例)的边界场景归因，同损失场景取均值，不冒充连续分布边际VaR","尾部至少10个观测；不保证未来最大损失，不认证上游数据"]});
+ return report({sampleCount:n,start:observations[0].date,end:last,confidence,tailCount:k,returnBasis,factorVersion:"fayo-historical-tail-v2",meanDailyReturn:round(mu),dailyVolatility:round(sd),dailyDownsideDeviation:round(downside),historicalVaR:tailKnown?round(order[k-1].loss):null,historicalES:tailKnown?round(mean(worst.map(x=>x.loss))):null,tailReason:tailKnown?null:"FEWER_THAN_TEN_TAIL_OBSERVATIONS",varAttributionBasis:"kth-worst-loss-boundary-equal-loss-scenarios-averaged",varBoundaryScenarioCount:varBoundary.length,contributions,industryContributions:groups("industry"),themeContributions:groups("theme"),correlations,correlationClusters:historicalCorrelationClusters(assets,correlations),marketStress:mechanismRisk.portfolioMarketStress(assets,observations,asOf,returnBasis),assumptions:[returnBasis==="total-return"?"同日完整总收益率、当前固定多头权重，现金收益设0":"同日后复权价格变动场景、当前固定多头权重，现金收益设0；并非经认证总收益率","历史等权单日场景；正损失为风险，负贡献可能抵消风险","波动与下行偏差为Euler贡献；VaR按最差ceil(n×尾部比例)的边界场景归因，同损失场景取均值，不冒充连续分布边际VaR","尾部至少10个观测；不保证未来最大损失，不认证上游数据"]});
 }
 function previewPosition({snapshot,plan,gate,riskContext,observations,asOf,returnBasis="total-return"}={}){
  if(!snapshot||!label(snapshot.evidenceRef)||!positive(snapshot.equity)||!finite(snapshot.cash)||snapshot.cash<0||!finite(snapshot.availableCash)||snapshot.availableCash<0||snapshot.availableCash>snapshot.cash||!Array.isArray(snapshot.positions)||snapshot.positions.length>1000||!snapshot.positions.every(p=>p&&symbol(p.symbol)&&finite(p.marketValue)&&p.marketValue>=0)||new Set(snapshot.positions.map(p=>p.symbol)).size!==snapshot.positions.length)return unknown("ACCOUNT_PROJECTION_UNAVAILABLE");
