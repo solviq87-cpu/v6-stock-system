@@ -55,7 +55,7 @@ async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date
   // Injected/replay readers never update the process-wide live baseline.
   marketExpansion:blockedCapture?unavailable('adjacent-same-sample-expansion-v1'):
    (expansionTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveExpansion:createRecentMarketExpansion()))
-   .observe(snapshot,Math.max(0.8,minCoverage)),
+   .observe(snapshot,Math.max(0.8,minCoverage),{asOf:timingClock}),
   turnoverCrowding:{...turnoverCrowding,dormantActivity},
   ...(sectorBreadth===undefined?{}:{sectorBreadth}),
   riskEvidence:assessCandidateEvidence(snapshot,breadth,regime,candidates,candidateIntersection,{requireOriginalQuoteTime:true}),

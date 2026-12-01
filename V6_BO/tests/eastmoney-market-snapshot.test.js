@@ -35,3 +35,10 @@ test('does not interpret missing percent change as zero',()=>{
  assert.equal(toStock({f12:'000001',f13:0,f6:100}),null);
  assert.equal(toStock({f12:'000001',f13:0,f3:'',f6:100}),null);
 });
+
+test('opening price evidence uses original f17 and f18 and leaves missing or invalid values absent',()=>{
+ const valid=toStock({f12:'000001',f13:0,f3:2,f2:10.2,f17:9.9,f18:10});
+ assert.equal(valid.open,9.9);assert.equal(valid.preClose,10);
+ const missing=toStock({f12:'000001',f13:0,f3:2,f2:10.2,f17:'-',f18:null});
+ assert.equal(Object.hasOwn(missing,'open'),false);assert.equal(Object.hasOwn(missing,'preClose'),false);
+});
