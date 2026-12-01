@@ -11,6 +11,20 @@ function dayOf(value){
  const day=value.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'),time=Date.parse(day+'T00:00:00Z');
  return /^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(time)&&new Date(time).toISOString().slice(0,10)===day?day:null;
 }
+// Provider order-size net flow is an estimate, not investor identity.
+// Preserve explicit zero and unknown amounts. Check only fully supplied
+// identities, using the original flowBalance 2% relative discrepancy policy
+// with one yuan of rounding allowance; normalized arithmetic avoids overflow.
+function consistentNetBuckets(row){
+ const balances=(terms)=>{
+  const scale=Math.max(1,...terms.map(Math.abs)),normalized=terms.map(n=>n/scale);
+  const gross=normalized.reduce((sum,n)=>sum+Math.abs(n),0);
+  return Math.abs(normalized.reduce((sum,n)=>sum+n,0))<=Math.max(1/scale,.02*gross);
+ };
+ if([row.main,row.big,row.super].every(finite)&&!balances([row.main,-row.big,-row.super]))return false;
+ if([row.super,row.big,row.mid,row.small].every(finite)&&!balances([row.super,row.big,row.mid,row.small]))return false;
+ return true;
+}
 function verifiedRows(input,{day,now,code}={}){
  if(!dayOf(day)||!validTime(now)||!Array.isArray(input)||!input.length||input.length>32)return null;
  const seen=new Set(),rows=[];
@@ -28,7 +42,7 @@ function verifiedRows(input,{day,now,code}={}){
    value?.fundsRetrievedAt!=null&&value.fundsRetrievedAt!==receivedAt||
    value?.fundsSourceTimestamp!=null&&value.fundsSourceTimestamp!==value.sourceTimestamp||
    value?.fundsTradeDate!=null&&dayOf(value.fundsTradeDate)!==date||
-   value?.fundsConflict===true||value?.fundsSourceConflict===true)return null;
+   value?.fundsConflict===true||value?.fundsSourceConflict===true||!consistentNetBuckets(value))return null;
   if(!date||date>day||seen.has(date)||typeof source!=='string'||!source.trim()||/mock|fixture|synthetic|simulated|demo/i.test(source)||
    ['mock','fixture','synthetic','simulated','imported','testSample','retracted','withdrawn','revoked','invalidated','superseded','conflict','sourceConflict','stale','expired','canTrade','canNotify','canTrain','verifiedLive'].some(key=>value[key]===true)||
    ['status','evidenceStatus','quoteStatus','fundsStatus'].some(key=>typeof value[key]==='string'&&/^(?:conflict|conflicting|retracted|withdrawn|revoked|invalidated|superseded|expired|stale|fixture|mock|simulated|synthetic)$/i.test(value[key].trim()))||

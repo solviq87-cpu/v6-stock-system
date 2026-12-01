@@ -62,3 +62,10 @@
 - 只读 e2-market-evidence-coverage 使用 E1 契约候选 044212028a28879d7f485e70ac754c3f15888158 的 matchEvidenceSupply，复用原 auditRegisteredSourceReadiness；没有E1时明确 contract-unavailable，不实现备用全局 matcher。31类事实需求覆盖原22项台账中的数据供给项；相同类别只是候选，不证明字段、频率、授权、独立性或真实连通。缺注册类别的资金/LHB/大宗/融资/证券主数据等是待E1确认的类缺口，不把其它类充当匹配。CLI `cd V6_BO && node scripts/e2-market-evidence-audit.js` 只读stdout，不发网络、不建立数据库、不派发。全量122路逐路状态仅复用原精确健康回执；成功率未知保持null。
 - 修正第一批空融资行过滤，全部资金数值缺失的行不再视为有效候选。
 - 定向测试命令 `cd V6_BO && node --test tests/e2-market-adapters.test.js tests/e2-market-boundaries.test.js tests/e2-market-research-evidence.test.js tests/phase4-live-fourteen-evidence.test.js`。精确候选CI及原全量、真实接口、实际 E1 合并后入口待核。真实源请求0次，网络无法检出或连接供应商，不以隔离桩当真实数据。公共入口、生产配置、数据库、双端UI未改，不新增收费依赖。
+
+## 两批续作补充修复：资金分类净额矛盾及证券状态原始响应
+基于两批集中续作后的最新头 6af30a724f345e43962ecdd114d67867667ee8f0 追加，保留其13个文件增量和全部原成果。
+- 原 `fund-history-cache.js` 缺少供应商资金净额算术一致性校验，新增主力净额≈大单+超大单、四档净额和≈0；沿用原flowBalance的2%相对容差并保留1元舍入余量。仅在必要各项均存在时核对，不从其它项填造未知净额。拒绝矛盾回执，不覆盖原缓存，保留上一批撤回/冲突门禁、原15分钟预算、研究用途及交易门禁。新增3组测试，V8隔离执行原模块与测试源码，修复前1/3、修复后3/3（无Node完整运行、无真实供应商）。
+- 原 `public-stock-status-evidence.js` 使用通用2xx响应与宽松解码，新增完整HTTP 200、声明长度与精确字节一致、严格UTF-8/GB18030解码门禁；拒绝异常字节仍保留原始回执；不新增请求次数，不改变状态公告和盘前限价的研究属性。旧离线注入桩缺HTTP元数据保持兼容，生产默认必须有完整200。新增反例源码，V8编译检查通过，待原生CI；并非正式测试通过。
+- 本次发现先前提交5619025的逐提交覆盖检查失败原因为 missing-smoke-status，实际失败日志 job 142653774576；新候选须核对各真实SHA，不能降低或绕过CI门禁。
+- 真实行情请求仍0；未改共享em.js、核心决策、账户、数据库、UI或正式配置，未部署，未新增收费。22项仍未全部验收。

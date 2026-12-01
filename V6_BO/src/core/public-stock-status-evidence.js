@@ -62,7 +62,7 @@ function record(kind,row,symbol,receivedAt){
  return {...base,suspendStartDate:vendorDates.SUSPEND_START_DATE.date,suspendStartTime:vendorDates.SUSPEND_START_TIME.raw,suspendEndTime:vendorDates.SUSPEND_END_TIME.raw,predictResumeDate:vendorDates.PREDICT_RESUME_DATE.date,announcementTime:null,reason:text(row.SUSPEND_REASON),durationText:text(row.SUSPEND_EXPIRE),scope:'vendor-suspension-announcements-and-plans; not-a-daily-trading-status-table'};
 }
 function quoteLimits(raw,symbol,date,receivedAt){
- const key=market(symbol)+symbol,body=new TextDecoder('gb18030').decode(raw),m=new RegExp('^\\s*v_'+key+'="([^"\\r\\n]*)";?\\s*$').exec(body);
+ const key=market(symbol)+symbol,body=new TextDecoder('gb18030',{fatal:true}).decode(raw),m=new RegExp('^\\s*v_'+key+'="([^"\\r\\n]*)";?\\s*$').exec(body);
  if(!m)throw issue('source-identity','腾讯报价文本或证券不匹配');
  const f=m[1].split('~');if(f[2]!==symbol||!/^\d{14}$/.test(f[30]||''))throw issue('source-identity','腾讯报价证券/原始时间无效');
  const s=f[30],iso=`${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}T${s.slice(8,10)}:${s.slice(10,12)}:${s.slice(12,14)}+08:00`,quoteAt=Date.parse(iso);
@@ -99,7 +99,17 @@ async function fetchPublicStockStatusEvidence({symbol,date}={}, {now=Date.now,re
    const remaining=Math.floor(deadline-performance.now());if(remaining<=0)throw issue('total-time-budget','证据采集超过35秒总预算');if(requestCount>=MAX_REQUESTS)throw issue('request-budget','证据采集超过8次总请求预算');requestCount++;
    const beforeStart=()=>{sampleClock();const left=Math.floor(deadline-performance.now());if(left<=0)throw issue('total-time-budget','证据采集超过35秒总预算');return {timeoutMs:Math.min(12000,left),processTimeoutMs:Math.min(13000,left)};};
    const response=await Promise.race([request(target,{maxBytes:MAX_BYTES,timeoutMs:Math.min(12000,remaining),processTimeoutMs:Math.min(13000,remaining),signal:controller.signal,beforeStart}),new Promise((_,fail)=>{timer=setTimeout(()=>{controller.abort();fail(issue('request-timeout','证据请求超时'));},remaining);})]);
-   resolve(capture(response,target,source));
+   const captured=capture(response,target,source);
+   // The transport admits general 2xx; this whole-report adapter needs a
+   // complete 200 response. Preserve bytes of a rejected response for audit.
+   // Existing injected offline readers may omit status; they are not live proof.
+   if((response.status!==undefined||requestJson===requestPublicStockStatusRaw)&&response.status!==200)
+    throw issue('incomplete-http-response','证券状态证据需要完整HTTP 200');
+   const length=response.headers?.['content-length'],encoding=response.headers?.['content-encoding'];
+   if(length!=null&&(!encoding||String(encoding).toLowerCase()==='identity')&&
+      (typeof length!=='string'||!/^\d+$/.test(length)||Number(length)!==captured.raw.length))
+    throw issue('incomplete-http-response','证券状态响应长度与原始字节不一致');
+   resolve(captured);
   }catch(e){if(e.response?.raw?.length){try{capture(e.response,target,source);}catch{}}reject(e);}finally{clearTimeout(timer);controller.abort();}
  });pump();});}
  async function reports(kind){
@@ -107,7 +117,7 @@ async function fetchPublicStockStatusEvidence({symbol,date}={}, {now=Date.now,re
   const seen=new Set();let stable=true,declaredPages=null,declaredCount=null;
   try{
    for(let page=1;page<=MAX_REQUESTS;page++){
-    const {raw,receivedAt}=await fetchRaw(reportUrl(kind,symbol,date,page),'eastmoney:'+kind),j=JSON.parse(raw.toString('utf8')),d=j?.result;
+    const {raw,receivedAt}=await fetchRaw(reportUrl(kind,symbol,date,page),'eastmoney:'+kind),j=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw)),d=j?.result;
     if(j?.success!==true||!d||!Array.isArray(d.data)||d.data.length>500)throw issue('invalid-report','东财报告缺少有效结果');
     if(!Number.isSafeInteger(d.count)||d.count<0||!Number.isSafeInteger(d.pages)||d.pages<0||d.pages===0&&d.count!==0)throw issue('missing-coverage','东财报告缺少明确分页与总数');
     if(page===1){declaredPages=d.pages;declaredCount=d.count;result.coverage.declaredCount=d.count;result.coverage.pages=d.pages;}

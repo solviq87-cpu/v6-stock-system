@@ -82,3 +82,21 @@ test('oversized and missing raw bytes are rejected; malformed JSON keeps exact r
   assert.equal(r.dividendEvents.status,'unknown');assert.ok(r.errors.length);assert.equal(r.rawEvidence.filter(e=>e.source==='eastmoney:dividendEvents').length,response.raw==='not json'?1:0);
  }
 });
+
+test('E2 partial HTTP or inconsistent original content length cannot certify a full status report or quote',async()=>{
+ const delegate=request();
+ const corrupt=Buffer.from(JSON.stringify(page([{...dividend,SECURITY_NAME_ABBR:'X'}])));
+ const idx=corrupt.indexOf('"X"');assert.ok(idx>=0);corrupt[idx+1]=0xff;
+ for(const response of [
+  {...raw(page([dividend])),status:206},
+  {...raw(page([dividend])),status:200,headers:{'content-length':'1'}},
+  {raw:corrupt,status:200}
+ ]){
+  const r=await fetchPublicStockStatusEvidence({symbol:'600000'},{now:()=>NOW,requestJson:async target=>target.includes('RPT_SHAREBONUS_DET')?response:delegate(target)});
+  assert.equal(r.dividendEvents.status,'unknown');assert.equal(r.dividendEvents.coverage.complete,false);
+  assert.equal(r.rawEvidence.filter(e=>e.source==='eastmoney:dividendEvents').length,1);
+  assert.equal(r.suspensionAnnouncements.status,'observed-unverified');
+ }
+ const r=await fetchPublicStockStatusEvidence({symbol:'600000'},{now:()=>NOW,requestJson:async target=>target.includes('qt.gtimg.cn')?{raw:Buffer.concat([Buffer.from(quote()),Buffer.from([0xff])]),status:200}:delegate(target)});
+ assert.equal(r.priceLimits.status,'unknown');assert.equal(r.priceLimits.preopenObserved,false);
+});
