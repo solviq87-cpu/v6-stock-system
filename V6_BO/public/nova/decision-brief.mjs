@@ -49,7 +49,7 @@ export function createDecisionBrief(ctx) {
   let privateSummary=null, privateStatus='loading', inFlight=false, lastRead=-Infinity, marketParts=null;
   function refreshPrivate(){
     if(typeof ctx.api!=='function'){privateStatus='failed';return;}
-    if(ctx.role!=='edit'||ctx.signal?.aborted||inFlight||performance.now()-lastRead<60000)return;
+    if(globalThis.document?.visibilityState!=='visible'||ctx.role!=='edit'||ctx.signal?.aborted||inFlight||performance.now()-lastRead<60000)return;
     inFlight=true;lastRead=performance.now();
     ctx.api('/api/decision-center/account-summary',{signal:ctx.signal}).then(reply=>{
       if(ctx.signal?.aborted||ctx.role!=='edit')return;

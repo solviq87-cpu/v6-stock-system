@@ -5466,17 +5466,14 @@ async function rebuildPool({follow = false} = {}) {
   const beforeCapN = picked.length;
   picked = picked.slice(0, POOL_CAP);
   if (beforeCapN > POOL_CAP) console.log(`[pool] 过闸 ${beforeCapN} 只，按最终顺序取前 ${POOL_CAP} 只入池（池上限）`);
-  trace.sync('candidate.publish',span=>{
-    S.candidatePool = picked;
-    S.candidateScanReceipt = {
+  const scanReceipt = {
       day:tradeKey, receivedAt:universeReceivedAt, finishedAt:Date.now(),
       observed:new Set(universe.map(row=>row.code)).size, eligible:new Set(all.map(row=>row.code)).size,
       prescreened:codes.length, scored:scored.length, currentHistory:codes.filter(code=>
         S.klines.get(code)?.rows?.at(-1)?.date===tradeKey).length, evidenceMissing:unjudgedN,
-      published:picked.length
-    };
-    if(!picked.length)span.mark('skipped','NO_CANDIDATE');
-  });
+    published:picked.length
+  };
+  trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceipt;if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
   if (follow) {
     try { await followSystemPicks(picked,tradeKey); }
     catch (error) { console.error('[paper/pool] 精选跟单未完成',error.message); }
