@@ -24,6 +24,8 @@ A01–A10、B01–B12 的分轴验收与真实档案入口见[本轮台账](docs
 - 15cbd518八项筹码量能历史问题已用实际原函数/消费者复核；不据此认证策略有效性。真实最终审批、形态ad-hoc准入、全生产者历史/生命周期、真实期限与成熟效果仍按原专项分别验收，不能标全业务100%。
 - 回退限制已复现：110c旧reader忽略新快照pending标记，未解决代次不能直接切旧reader或删标记；备份须包含零字节pending。还须验证新policy、参与事件及可选research观察类型的旧读取兼容；不以旧卷覆盖新状态，不清unknown重发。
 - [本轮接收与功能边界](docs/validation/fayo-final-optimization-integration-20261201/README.md) · [全分支台账](docs/validation/fayo-final-optimization-integration-20261201/BRANCH_AUDIT.json) · [更新及回退](docs/validation/fayo-final-optimization-integration-20261201/UPGRADE_AND_ROLLBACK.md)。以下旧检查点为原日期历史，当前精确Git与CI始终实查。
+
+E1 证据核心独立首轮（未合并）：基线 c958da0，原 #661 不覆盖；新增原血缘严格核验与统一证据契约、供需匹配、缺口原因及伪多源/冲突研究投影，11/11 隔离 V8 测试；原生 CI、业务接入及全量回归待验。详见 [E1 证据契约与台账](V6_BO/docs/evidence-core/E1_CONTRACT_V1.md)。不部署、无迁移、不改交易或通知权威。
 <!-- CURRENT_CHECKPOINT_END -->
 
 ## 历史检查点（上涨形态独立分支原记录） · 2026-11-30 · 上涨前形态、量价与修复研究两批交付，未合并/部署
