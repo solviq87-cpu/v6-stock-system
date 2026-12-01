@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "status": "approximation-only",
+  "evidence": "actual-existing-public-provider-bytes; current descriptive replay",
+  "symbol": "600000",
+  "sourceHistoryPath": "docs/validation/fayo-strategy-comparison-20261128/history.json",
+  "sourceHistorySha256": "f63d4657effefad28c0dbd4a864bf93dbde65c31df82b449edea9d464d203ba5",
+  "originalRawHash": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+  "originalRetrievalAt": 1795794481090,
+  "calendarBasis": "source-declared provided session dates; completeness not independently certified",
+  "fixedBinsRegisteredBeforeHistoricalOutcomes": false,
+  "currentPriceAvailable": false,
+  "effectVerified": false,
+  "forwardObservationComplete": false,
+  "profile": {
+    "schemaVersion": 1,
+    "version": "fayo-volume-profile-20261130-v1",
+    "evidenceFamily": "price-volume",
+    "asOf": 1796049079531,
+    "source": "sina",
+    "priceBasis": "unadjusted",
+    "method": "close-allocation",
+    "binEdges": [
+      8,
+      8.5,
+      9,
+      9.5,
+      10,
+      10.5,
+      11,
+      11.5,
+      12
+    ],
+    "window": {
+      "startDate": "2026-11-02",
+      "endDate": "2026-11-27",
+      "sessions": 20
+    },
+    "volumeUnit": "shares",
+    "adjustmentRef": null,
+    "adjustmentKnownAt": null,
+    "actualHoldings": false,
+    "actualCost": false,
+    "calibratedProbability": false,
+    "canTrade": false,
+    "referencePrice": {
+      "value": null,
+      "at": null,
+      "status": "unknown",
+      "maxAgeMs": 15000
+    },
+    "status": "approximation-only",
+    "independentEvidenceCount": 1,
+    "gaps": [],
+    "A": {
+      "kind": "historical-traded-volume",
+      "status": "approximation-only",
+      "method": "close-allocation",
+      "approximation": "整日成交量归到收盘价所在箱，未观察真实逐价成交",
+      "totalVolume": 1476774279,
+      "allocatedWeightedMeanPrice": 10.44479511,
+      "distribution": {
+        "bins": [
+          {
+            "index": 0,
+            "lower": 8,
+            "upper": 8.5,
+            "volume": 0,
+            "share": 0,
+            "density": 0,
+            "relativeToPrice": "unknown"
+          },
+          {
+            "index": 1,
+            "lower": 8.5,
+            "upper": 9,
+            "volume": 0,
+            "share": 0,
+            "density": 0,
+            "relativeToPrice": "unknown"
+          },
+          {
+            "index": 2,
+            "lower": 9,
+            "upper": 9.5,
+            "volume": 0,
+            "share": 0,
+            "density": 0,
+            "relativeToPrice": "unknown"
+          },
+          {
+            "index": 3,
+            "lower": 9.5,
+            "upper": 10,
+            "volume": 62907781,
+            "share": 0.0425981,
+            "density": 125815562,
+            "relativeToPrice": "unknown"
+          },
+          {
+            "index": 4,
+            "lower": 10,
+            "upper": 10.5,
+            "volume": 635556927,
+            "share": 0.43036836,
+            "density": 1271113854,
+            "relativeToPrice": "unknown"
+          },
+          {
+            "index": 5,
+            "lower": 10.5,
+            "upper": 11,
+            "volume": 778309571,
+            "share": 0.52703354,
+            "density": 1556619142,
+            "relativeToPrice": "unknown"
+          },
+          {
+            "index": 6,
+            "lower": 11,
+            "upper": 11.5,
+            "volume": 0,
+            "share": 0,
+            "density": 0,
+            "relativeToPrice": "unknown"
+          },
+          {
+            "index": 7,
+            "lower": 11.5,
+            "upper": 12,
+            "volume": 0,
+            "share": 0,
+            "density": 0,
+            "relativeToPrice": "unknown"
+          }
+        ],
+        "peaks": [
+          {
+            "firstBin": 5,
+            "lastBin": 5,
+            "lower": 10.5,
+            "upper": 11,
+            "share": 0.52703354,
+            "relativeToPrice": "unknown"
+          }
+        ],
+        "regions": {
+          "dense": [
+            4,
+            5
+          ],
+          "sparse": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7
+          ]
+        },
+        "concentrationHhi": 0.46479588,
+        "abovePriceShare": null,
+        "belowPriceShare": null,
+        "straddlingPriceShare": null,
+        "concentrationBasis": "allocated-volume shares on the frozen bins; HHI depends on these bins"
+      },
+      "actualHoldings": false,
+      "actualCost": false
+    },
+    "B": {
+      "kind": "hypothetical-holding-cost",
+      "status": "unavailable",
+      "reason": "missing-historical-free-float",
+      "actualHoldings": false,
+      "actualCost": false,
+      "bins": null,
+      "observedModelCoverage": null,
+      "unobservedInitialMass": null
+    },
+    "coverage": {
+      "expectedSessions": 20,
+      "providedSessions": 20,
+      "usedSessions": 20,
+      "outsideVolume": 0,
+      "firstAvailableAt": 1795794481090,
+      "latestAvailableAt": 1795794481090
+    },
+    "limitations": [
+      "成交分布不等于持仓分布；高位成交增加不证明主力吸筹或派发",
+      "密集/稀疏和集中度依赖预先冻结的窗口、价格口径、分箱和分配假设",
+      "上方/下方分布只在原始参考价格15秒内可用时给出；跨越参考价的箱单独列出",
+      "B是显式随机换手模型；未知初始成本、股本变化和数据不足不生成精确成本结论"
+    ],
+    "fingerprint": "4f34d1957d86cfda3a72e1e099c8932f04a000ed244243bf58ab05ae933f83bb"
+  },
+  "summary": {
+    "version": "fayo-volume-profile-20261130-v1",
+    "profileFingerprint": "4f34d1957d86cfda3a72e1e099c8932f04a000ed244243bf58ab05ae933f83bb",
+    "evidenceFamily": "price-volume",
+    "independentEvidenceCount": 1,
+    "status": "approximation-only",
+    "source": "sina",
+    "priceBasis": "unadjusted",
+    "window": {
+      "startDate": "2026-11-02",
+      "endDate": "2026-11-27",
+      "sessions": 20
+    },
+    "method": "close-allocation",
+    "binFingerprint": "40c4547234039848c8eddafb2ce5d4ca36cfd2dfb9ee692fa310a2f45286f419",
+    "referencePrice": {
+      "value": null,
+      "at": null,
+      "status": "unknown",
+      "maxAgeMs": 15000
+    },
+    "gaps": [],
+    "tradedVolume": {
+      "kind": "historical-traded-volume",
+      "approximation": "整日成交量归到收盘价所在箱，未观察真实逐价成交",
+      "allocatedWeightedMeanPrice": 10.44479511,
+      "concentrationHhi": 0.46479588,
+      "peaks": [
+        {
+          "firstBin": 5,
+          "lastBin": 5,
+          "lower": 10.5,
+          "upper": 11,
+          "share": 0.52703354,
+          "relativeToPrice": "unknown"
+        }
+      ],
+      "abovePriceShare": null,
+      "belowPriceShare": null,
+      "straddlingPriceShare": null
+    },
+    "hypotheticalCost": {
+      "status": "unavailable",
+      "reason": "missing-historical-free-float",
+      "method": null,
+      "observedModelCoverage": null,
+      "unobservedInitialMass": null,
+      "estimatedMeanAllocatedCost": null,
+      "actualCost": false
+    },
+    "actualHoldings": false,
+    "actualCost": false,
+    "calibratedProbability": false,
+    "canTrade": false
+  },
+  "limitation": "历史成交量全部归收盘箱，仅展示现有数据可计算的近似；没有逐价成交、真实持仓或当时股本证据，B必须不可用。该回放不是选股效果或历史预注册试验。"
+}

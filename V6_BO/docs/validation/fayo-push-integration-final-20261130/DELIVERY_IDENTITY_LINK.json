@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "26a3e97336ff5f8301f08fb5ced1a720e7d1f832",
+  "scope": "original stable private principal and confirmed recipient for accountless scheduled reports only",
+  "authority": "same original guarded access reader, verified durable config field, actual private route/revision and stable identity. Match independently before and after catalog review; no public API approval, no credentials in policy or logs.",
+  "accountScope": "portfolio, account-specific, security and execution content remains blocked until actual account ownership is independently connected; no claim that the prior producer's account is owned by the current principal",
+  "testsAdded": 6,
+  "validation": "Native tests added; exact candidate CI required. No production authority, approval or external delivery verified.",
+  "productionDeployed": false,
+  "externalMessagesSent": false
+}

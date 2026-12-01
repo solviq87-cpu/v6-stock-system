@@ -4,7 +4,7 @@
 // Feishu queue. The policy provider and transport are isolated samples only;
 // no real gateway, market fetch, account or phone receipt is exercised here.
 const test=require('node:test'),assert=require('node:assert/strict');
-const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
 const {createRequire}=require('node:module');
 const Journal=require('../src/core/news-evidence-journal');
 const {assessNews}=require('../src/core/news-sentiment');
@@ -25,7 +25,7 @@ function actual(name,deps){return new Function(...Object.keys(deps),fn(name)+'\n
 function fixture(t){
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),'assistant-news-recheck-')),root=path.join(directory,'private');
   t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
-  const f={time:NOW,rows:[],pushes:[],transports:[],waits:[],newsChecks:[],policyCalls:[],ruleDecision:'allow',rulePriority:'P3',captured:null};
+  const f={time:NOW,rows:[],pushes:[],transports:[],waits:[],newsChecks:[],policyCalls:[],historyPrepares:[],ruleDecision:'allow',rulePriority:'P3',captured:null};
   class Clock extends Date{constructor(...args){super(...(args.length?args:[f.time]));}static now(){return f.time;}}
   const original={schemaVersion:1,source:'eastmoney-fast-news',eventId:'isolated-news-1',sourceRevisionId:'edition-1',
     kind:'original',supersedes:null,url:'https://example.test/isolated-news',title:'公司中标项目（隔离样例）',
@@ -77,6 +77,12 @@ function fixture(t){
     buildAssistantScheduledReport,reviewInvestmentAssistantEvent:review,
     investmentAssistantSendAuthority:createAssistantSendAuthority({review,now:()=>f.time}),
     readAssistantDispatchLog:({day,eventId})=>f.rows.filter(row=>row.day===day&&row.eventId===eventId),
+    // This news/queue fixture has an isolated in-memory ledger. Do not
+    // fabricate coverage for the real stored archive.
+    prepareInvestmentAssistantRuleHistory:(report,eventId,at)=>{
+      assert.equal(eventId,crypto.createHash('sha256').update(report.dedupeKey).digest('hex'));
+      assert.equal(at,f.time);f.historyPrepares.push({report,eventId,at});return true;
+    },
     appendInvestmentAssistantLog:record=>{f.rows.push(structuredClone(record));return true;},
     pushAll,_pushLast:{},sendResultUnknown:actual('sendResultUnknown',{})});
   f.runtime=runtimeFactory();f.review=review;f.originalGate=originalGate;f.row=row;f.S=S;f.root=root;f.original=original;
@@ -95,9 +101,9 @@ function fixture(t){
 test('the real root preview and queue use one review hook and freeze only actually rendered news evidence',async t=>{
   const f=fixture(t),view=await f.runtime.preview();
   assert.equal(f.captured.review,f.review);assert.equal(view.reports[0].policyApproved,true);
-  assert.equal(f.rows.length,0);assert.equal(f.pushes.length,0);assert.equal(f.transports.length,0);
+  assert.equal(f.rows.length,0);assert.equal(f.pushes.length,0);assert.equal(f.transports.length,0);assert.equal(f.historyPrepares.length,0);
   const previews=f.policyCalls.length;await f.runtime.tick();
-  assert.ok(f.policyCalls.length>previews);assert.equal(f.pushes.length,1);assert.equal(f.transports.length,0);
+  assert.ok(f.policyCalls.length>previews);assert.equal(f.pushes.length,1);assert.equal(f.transports.length,0);assert.equal(f.historyPrepares.length,1);
   const event=f.pushes[0].options.assistantEvent;
   assert.deepEqual(event.newsEvidenceIds,[f.row.newsEvidence.eventHash]);assert.equal(event.newsEvidenceRows.length,1);
   assert.equal(Object.isFrozen(event),true);assert.equal(Object.isFrozen(event.newsEvidenceRows),true);

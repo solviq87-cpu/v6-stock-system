@@ -45,7 +45,7 @@ function fixture(t,patch={}){
   const calendar=createTradingCalendar({schemaVersion:1,exchange:'SSE',source:'isolated-root-explicit-calendar',
     from:'2026-11-23',to:'2026-12-06',sessions});
   const f={time:SUNDAY,preferences:readAssistantPreferences({enabled:true,schedule:{weekendSummary:true},...patch}),
-    captureCalls:0,sourceInstances:0,rechecks:[],rows:[],pushes:[],transports:[],waits:[],watchlist:[],afterCapture:null};
+    captureCalls:0,sourceInstances:0,rechecks:[],rows:[],pushes:[],transports:[],waits:[],watchlist:[],historyPrepares:[],afterCapture:null};
   class Clock extends Date{constructor(...args){super(...(args.length?args:[f.time]));}static now(){return f.time;}}
   const display=at=>{const d=new Date(at+28800000),day=d.toISOString().slice(0,10);return {
     day:day.replaceAll('-',''),minute:d.getUTCHours()*60+d.getUTCMinutes(),openDay:calendar.isOpen(day)};};
@@ -95,6 +95,12 @@ function fixture(t,patch={}){
     isReplica:()=>false,privReady:()=>true,userConfigStore:{verify:()=>1},require:()=>({noticeAuthorityVersion:()=>1}),
     investmentAssistantSnapshot:snapshot,buildAssistantScheduledReport,reviewInvestmentAssistantEvent:review,
     investmentAssistantSendAuthority:sendAuthority,readAssistantDispatchLog:({day,eventId})=>f.rows.filter(row=>row.day===day&&row.eventId===eventId),
+    // Isolated original archive boundary, not production coverage. The real
+    // archive writer, readback and failure paths have separate native tests.
+    prepareInvestmentAssistantRuleHistory:(report,eventId,at)=>{
+      assert.equal(eventId,crypto.createHash('sha256').update(report.dedupeKey).digest('hex'));
+      assert.equal(at,f.time);f.historyPrepares.push({report,eventId,at});return true;
+    },
     appendInvestmentAssistantLog:record=>{f.rows.push(structuredClone(record));return true;},pushAll,_pushLast:{},
     sendResultUnknown:actual('sendResultUnknown',{})});
   f.runtime=runtimeFactory();f.archive=archive;f.write=write;f.file=file;f.S=S;f.HD=HD;f.session=session;f.review=review;
@@ -109,9 +115,9 @@ function fixture(t,patch={}){
 test('the original Sunday slot captures the original archive, clips saved categories and carries its receipt to dispatch',async t=>{
   const f=fixture(t,{categories:{research:false}}),before=fs.readFileSync(f.file,'utf8');
   const view=await f.runtime.preview();assert.equal(view.reports[0].policyApproved,true);
-  assert.equal(f.captureCalls,1);assert.equal(f.sourceInstances,1);assert.equal(f.rows.length,0);assert.equal(f.pushes.length,0);
+  assert.equal(f.captureCalls,1);assert.equal(f.sourceInstances,1);assert.equal(f.rows.length,0);assert.equal(f.pushes.length,0);assert.equal(f.historyPrepares.length,0);
   assert.match(view.reports[0].text,/原市场复盘隔离资料/);assert.doesNotMatch(view.reports[0].text,/下周原冻结计划|私人明细/);
-  await f.runtime.tick();assert.equal(f.pushes.length,1);assert.equal(f.captureCalls,2);
+  await f.runtime.tick();assert.equal(f.pushes.length,1);assert.equal(f.captureCalls,2);assert.equal(f.historyPrepares.length,1);
   const event=f.pushes[0].options.assistantEvent;
   assert.equal(event.weeklyEvidenceUsed,true);assert.match(event.weeklyEvidenceId,/^[a-f0-9]{64}$/);
   assert.equal(event.authorizesDelivery,false);assert.equal(event.canTrade,false);assert.equal(event.center,'market');

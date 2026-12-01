@@ -224,18 +224,20 @@ function evaluate(o, cfg) {
   // ls：筹码峰+十日量能硬维度（用户要求全页面统一判断「能不能干」）
   try {
     if (typeof A.chipPeakOf === 'function') {
-      const _chip = A.chipPeakOf(rows);
+      const _chip = A.chipPeakOf(rows, {price: stock.price, priceBasis: o.priceBasis || 'unadjusted', historicalPriceBasis: o.rowsPriceBasis || null});
       if (_chip) {
-        if (_chip.dense && (+stock.price || 0) >= _chip.mainPeak * 1.02) { D.技术 += 2; reasons.push('筹码单峰密集且站上峰顶——上方套牢轻（筹码维度）'); }
+        if (!_chip.usable) risks.push('历史成交分布证据不足：' + _chip.chipText);
         else if (_chip.aboveGapPct != null && _chip.aboveGapPct <= 5) { D.技术 -= 2; risks.push(_chip.chipText); }
+        else if (_chip.dense && (+stock.price || 0) >= _chip.mainPeak * 1.02) { D.技术 += 2; reasons.push('历史成交分布近似单峰且价格在其上方；不能等同真实持仓或套牢比例'); }
       }
     }
     if (typeof A.volTenOf === 'function') {
       const _vol = A.volTenOf(rows);
       if (_vol) {
-        if (_vol.verdict === 'bad') { D.纪律 -= 6; risks.push('十日量能：' + _vol.text); }
+        if (!_vol.usable) risks.push('量能证据不足：' + _vol.text);
+        else if (_vol.verdict === 'bad') { D.纪律 -= 6; risks.push('十日量能：' + _vol.text); }
         else if (_vol.verdict === 'warn') { D.纪律 -= 3; risks.push('十日量能：' + _vol.text); }
-        else if (_vol.upDnRatio != null && _vol.upDnRatio >= 1.2) reasons.push('十日红肥绿瘦——资金持续进场（量能维度）');
+        else if (_vol.upDnRatio != null && _vol.upDnRatio >= 1.2) reasons.push('近10日上涨日均量/下跌日均量=' + _vol.upDnRatio + '（上涨' + _vol.samples.upDays + '日、下跌' + _vol.samples.downDays + '日）；不是总量比或账户资金流入证明');
       }
     }
   } catch (e) {}

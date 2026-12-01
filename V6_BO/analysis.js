@@ -1486,53 +1486,120 @@ function classifyZT({ rows, price, code, name }) {
   return { type: '其它', risk: '中' };
 }
 
-// ls：十日量能质量——所有页面选中票必过这一维（红肥绿瘦 / 5日均量vs20日均量趋势 / 爆量出货检测）
-// 返回 { upDnRatio, v5v20, surgeN, verdict: 'healthy'|'warn'|'bad', text }；样本不足返回 null（判不出不硬判）
+// Ten-session direction comparison needs the same 20 observed sessions as the
+// 5/20 volume comparison. A missing row is not a zero-volume trading session.
+// Preserve legacy fields; upDnRatio now explicitly compares daily means, while
+// upDownTotalRatio retains the separate totals and samples exposes both counts.
 function volTenOf(rows) {
-  if (!rows || rows.length < 12) return null;
-  const seg = rows.slice(-10);
-  let upV = 0, upN = 0, dnV = 0, dnN = 0, hiV = 0;
-  for (const r of seg) { const p = +r.pct || 0, v = +r.volume || 0; if (p > 0.3) { upV += v; upN++; } else if (p < -0.3) { dnV += v; dnN++; } if (v > hiV) hiV = v; }
-  const upDnRatio = dnV > 0 ? +(upV / dnV).toFixed(2) : (upV > 0 ? 99 : null);
-  const v5 = rows.slice(-5).reduce((a, r) => a + (+r.volume || 0), 0) / 5;
-  const v20 = rows.slice(-20).reduce((a, r) => a + (+r.volume || 0), 0) / 20;
-  const v5v20 = v20 > 0 ? +(v5 / v20).toFixed(2) : null;
-  const vAvg = seg.reduce((a, r) => a + (+r.volume || 0), 0) / seg.length;
-  const surgeN = vAvg > 0 ? seg.filter(r => (+r.volume || 0) > vAvg * 3).length : 0;
-  let verdict = 'healthy', text = '十日量能健康';
-  if (upDnRatio != null && upDnRatio < 0.9) { verdict = 'bad'; text = `十日红瘦绿肥（涨日量/跌日量=${upDnRatio}）——下跌在放量，别接`; }
-  else if (surgeN >= 2) { verdict = v5v20 != null && v5v20 < 1 ? 'bad' : 'warn'; text = `十日内 ${surgeN} 次爆量（>3倍均量）${v5v20 != null && v5v20 < 1 ? '且后续缩量——出货嫌疑' : '——分歧巨大'}`; }
-  else if (v5v20 != null && v5v20 < 0.6) { verdict = 'warn'; text = `量能持续萎缩（5日/20日=${v5v20}）——没人气了，动量不足`; }
-  else if (upDnRatio != null && upDnRatio >= 1.2) { text = `十日红肥绿瘦（${upDnRatio}）+ 量能${v5v20 != null && v5v20 >= 1.1 ? '温和放大' : '平稳'}——资金在持续进`; }
-  return { upDnRatio, v5v20, surgeN, verdict, text };
+  if (!Array.isArray(rows) || rows.length < 12) return null;
+  const window = rows.slice(-20);
+  const finite = value => typeof value === 'number' && Number.isFinite(value);
+  const valid = row => row && finite(row.volume) && row.volume >= 0 && finite(row.pct) && row.pct >= -100 && row.pct <= 100;
+  const samples = {requested: 20, available: window.length, valid: window.filter(valid).length,
+    compared: Math.min(10, window.length), upDays: null, downDays: null, flatDays: null,
+    zeroVolumeDays: window.filter(row => row && row.volume === 0).length};
+  const unknown = (status, reason) => ({usable: false, status, samples, verdict: 'unknown',
+    upDnRatio: null, upDownTotalRatio: null, upDayMeanVolume: null, downDayMeanVolume: null,
+    upVolume: null, downVolume: null, v5: null, v20: null, v5v20: null, surgeN: null,
+    comparisonMethod: 'mean-volume-per-up-day / mean-volume-per-down-day',
+    text: `量能证据不足：${reason}；不据此判定量能健康、洗盘或派发`});
+  if (window.length < 20) return unknown('insufficient-history', `只有${window.length}根，需要20根完整日线`);
+  if (samples.valid !== 20) return unknown('invalid-evidence', '成交量或当日涨跌幅缺失、类型错误或超出合理范围');
+  if (samples.zeroVolumeDays) return unknown('zero-volume', `窗口含${samples.zeroVolumeDays}个零成交日，需核查停牌和流动性`);
+  const seg = window.slice(-10);
+  let upV = 0, upN = 0, dnV = 0, dnN = 0;
+  for (const row of seg) {
+    if (row.pct > .3) { upV += row.volume; upN++; }
+    else if (row.pct < -.3) { dnV += row.volume; dnN++; }
+  }
+  samples.upDays = upN; samples.downDays = dnN; samples.flatDays = 10 - upN - dnN;
+  const upMean = upN ? upV / upN : null, downMean = dnN ? dnV / dnN : null;
+  const ratio = upMean !== null && downMean !== null && downMean > 0 ? upMean / downMean : null;
+  const totalRatio = upN && dnN && dnV > 0 ? upV / dnV : null;
+  const v5 = window.slice(-5).reduce((sum, row) => sum + row.volume, 0) / 5;
+  const v20 = window.reduce((sum, row) => sum + row.volume, 0) / 20;
+  const volumeRatio = v5 / v20;
+  const vAvg = seg.reduce((sum, row) => sum + row.volume, 0) / 10;
+  const surgeN = seg.filter(row => row.volume > vAvg * 3).length;
+  if (![upV, dnV, v5, v20, vAvg, volumeRatio].every(Number.isFinite)) return unknown('invalid-evidence', '成交量运算超出可表示范围');
+  let verdict = 'unknown', status = 'partial-direction-evidence';
+  let explanation = '上涨或下跌日样本缺失，无法比较两类日均成交量';
+  if (ratio !== null && ratio < .9) {
+    verdict = 'bad'; explanation = `上涨日均量/下跌日均量=${ratio.toFixed(2)}，下跌日量能较大，需核查价格结构及市场冲击`;
+  } else if (surgeN >= 2) {
+    verdict = volumeRatio < 1 ? 'bad' : 'warn';
+    explanation = `近10日有${surgeN}日成交量超过该10日均量3倍${volumeRatio < 1 ? '，近5日均量又低于20日均量' : ''}；仅说明异常量能，不能识别真实卖方意图`;
+  } else if (volumeRatio < .6) {
+    verdict = 'warn'; explanation = `5日/20日日均量=${volumeRatio.toFixed(2)}，成交减少也可能来自低关注度或流动性不足`;
+  } else if (ratio !== null) {
+    verdict = 'healthy'; explanation = `上涨日均量/下跌日均量=${ratio.toFixed(2)}，当前量能规则未触发风险项；不代表真实资金净流入`;
+  }
+  const usable = verdict !== 'unknown';
+  if (usable) status = 'observed';
+  const round = value => value === null ? null : +value.toFixed(4);
+  return {usable, status, samples, upDnRatio: round(ratio), upDownTotalRatio: round(totalRatio),
+    upDayMeanVolume: round(upMean), downDayMeanVolume: round(downMean), upVolume: upV, downVolume: dnV,
+    v5: round(v5), v20: round(v20), v5v20: round(volumeRatio), surgeN, verdict,
+    comparisonMethod: 'mean-volume-per-up-day / mean-volume-per-down-day',
+    text: `近10日上涨${upN}日、下跌${dnN}日、平缓${samples.flatDays}日；${explanation}`};
 }
 
-// lr：筹码峰近似（日线可得：真实筹码分布需 L2，这里用 60 日量加权收盘价直方图逼近）
-// 返回 { mainPeak, peakRatio, dense, abovePeak, aboveGapPct, chipText }；样本不足返回 null（判不出不硬判）
-function chipPeakOf(rows) {
-  if (!rows || rows.length < 30) return null;
+// Historical volume-at-close profile: all of a session's volume is assigned to
+// its close. It is not a measurement of holdings, account cost or inventory.
+// External references require declared, matching historical and quote bases.
+// The numeric overload remains accepted but cannot certify that comparability.
+function chipPeakOf(rows, referencePrice) {
+  if (!Array.isArray(rows) || rows.length < 30) return null;
   const seg = rows.slice(-60);
-  const totV = seg.reduce((a, r) => a + (+r.volume || 0), 0);
-  if (totV <= 0) return null;
-  const closes = seg.map(r => +r.close || 0).filter(c => c > 0);
-  if (!closes.length) return null;
+  const finite = value => typeof value === 'number' && Number.isFinite(value);
+  const valid = row => row && finite(row.close) && row.close > 0 && finite(row.volume) && row.volume >= 0;
+  const samples = {requested: 60, minimum: 30, available: seg.length, valid: seg.filter(valid).length};
+  const method = 'historical-volume-at-close-profile';
+  const explicit = referencePrice !== undefined;
+  const referenceOptions = referencePrice && typeof referencePrice === 'object' && !Array.isArray(referencePrice) ? referencePrice : null;
+  const reference = explicit ? (referenceOptions ? referenceOptions.price : referencePrice) : seg.at(-1)?.close;
+  const knownBasis = basis => ['unadjusted', 'qfq', 'hfq'].includes(basis);
+  const comparable = !!referenceOptions && knownBasis(referenceOptions.priceBasis) &&
+    referenceOptions.priceBasis === referenceOptions.historicalPriceBasis;
+  const referenceKind = explicit ? 'explicit-price' : 'last-bar-close';
+  const referenceBasis = explicit ? comparable ? 'explicit-matching-price-basis' : 'unverified-external-price-basis' : 'last-observed-close';
+  const priceBasisUnknown = !comparable;
+  const basisFields = {referenceKind, priceBasisUnknown,
+    priceBasis: comparable ? referenceOptions.priceBasis : null};
+  const unknown = (status, reason) => ({usable: false, status, method, approximate: true, samples,
+    referencePrice: finite(reference) && reference > 0 ? reference : null, referenceBasis, ...basisFields,
+    mainPeak: null, peakRatio: null, dense: null, abovePeak: null, aboveGapPct: null,
+    chipText: `历史成交分布近似不可用：${reason}；不能推断真实持仓或成本`});
+  if (samples.valid !== seg.length) return unknown('invalid-evidence', '收盘价或成交量缺失或无效');
+  if (explicit && !comparable) return unknown('price-basis-unverified', '外部参考价与历史价格的复权口径缺失或不一致，不能认定现价上方压力');
+  if (!finite(reference) || reference <= 0) return unknown('invalid-reference-price', '同口径参考价格无效');
+  const totV = seg.reduce((sum, row) => sum + row.volume, 0);
+  if (!finite(totV) || totV <= 0) return unknown('zero-volume', '窗口没有可计算的有效成交量');
+  const closes = seg.map(row => row.close);
   const lo = Math.min(...closes), hi = Math.max(...closes);
-  if (hi <= lo) return null;
+  if (hi <= lo) return unknown('flat-price-range', '价格没有可分桶区间');
   const NB = 30, step = (hi - lo) / NB;
   const bins = new Array(NB).fill(0);
-  for (const r of seg) { const c = +r.close || 0; if (c <= 0) continue; let i = Math.min(NB - 1, Math.floor((c - lo) / step)); bins[i] += (+r.volume || 0); }
+  for (const row of seg) {
+    const index = Math.max(0, Math.min(NB - 1, Math.floor((row.close - lo) / step)));
+    bins[index] += row.volume;
+  }
   let bi = 0; for (let i = 1; i < NB; i++) if (bins[i] > bins[bi]) bi = i;
   const mainPeak = +(lo + (bi + 0.5) * step).toFixed(2);
   const peakRatio = +(bins[bi] / totV * 100).toFixed(1);
-  const dense = peakRatio >= 25;   // 单峰密集：主峰吃掉 ≥25% 成交量
-  const last = +seg[seg.length - 1].close || 0;
+  const dense = peakRatio >= 25; // Largest bin share only, not proof of a single holding-cost peak.
   let abovePeak = null;
-  for (let i = bi + 1; i < NB; i++) { if (bins[i] >= totV * 0.12) { abovePeak = +(lo + (i + 0.5) * step).toFixed(2); break; } }
-  const aboveGapPct = (abovePeak != null && last > 0) ? +((abovePeak / last - 1) * 100).toFixed(1) : null;
-  return { mainPeak, peakRatio, dense, abovePeak, aboveGapPct,
-    chipText: dense
-      ? (last >= mainPeak * 1.02 ? '筹码单峰密集（主峰 ' + peakRatio + '% @' + mainPeak + '），现价已站上峰顶——上方套牢轻' : '筹码单峰密集（主峰 ' + peakRatio + '% @' + mainPeak + '），现价仍在峰下——峰顶是压力')
-      : '筹码分散（主峰仅 ' + peakRatio + '%）' + (aboveGapPct != null && aboveGapPct <= 5 ? '，上方 ' + aboveGapPct + '% 处有压力峰' : '') };
+  for (let i = 0; i < NB; i++) {
+    const center = +(lo + (i + .5) * step).toFixed(2);
+    if (center > reference && bins[i] >= totV * .12) { abovePeak = center; break; }
+  }
+  const aboveGapPct = abovePeak !== null ? +((abovePeak / reference - 1) * 100).toFixed(4) : null;
+  const position = abovePeak !== null
+    ? `参考价${reference}上方${aboveGapPct}%处有历史成交密集区（${abovePeak}），压力需进一步核查`
+    : `参考价${reference}上方未检出达到12%量占比的桶，不等于没有卖压`;
+  return {usable: true, status: 'observed-approximation', method, approximate: true, samples,
+    referencePrice: reference, referenceBasis, ...basisFields, mainPeak, peakRatio, dense, abovePeak, aboveGapPct,
+    chipText: `近${seg.length}日成交量按收盘价分桶近似：最大桶${peakRatio}% @${mainPeak}；${position}；${explicit ? '外部参考价与历史价基已声明一致' : '仅相对本窗口末收盘，尚未核对现价口径'}；不代表真实筹码、主力持仓或账户成本`};
 }
 
 // ny：日线K线形态识别（2026-10-29）

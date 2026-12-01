@@ -1,0 +1,171 @@
+{
+  "base": "19eb5cdc6748eea224c536a7de3537da35e23dc0",
+  "environment": "Exact repository business sources in isolated V8 compatibility harness; Node built-ins shimmed; not native CI",
+  "before": [
+    {
+      "name": "the exact active local attempt can recheck without removing its queued ledger row",
+      "ok": true
+    },
+    {
+      "name": "a reservation exception cannot exempt another message, duplicate row or terminal acceptance",
+      "ok": true
+    },
+    {
+      "name": "missing, failed, async and throwing continuation verification preserve duplicate protection",
+      "ok": true
+    },
+    {
+      "name": "original runtime and real catalog continue one local attempt through queued and sending stages",
+      "ok": true
+    },
+    {
+      "name": "restart, unknown outcome, authority change and expiry cannot revive an active attempt",
+      "ok": true
+    },
+    {
+      "name": "a continuation proof must bind the current payload, account, identity, scope, clock and ledger stage",
+      "ok": true
+    },
+    {
+      "name": "realistic clock movement during review works, while storage-triggered authority changes block",
+      "ok": true
+    },
+    {
+      "name": "H01 actual runtime reservation survives independent send authority review and grants exactly one capability",
+      "ok": false,
+      "error": "Error: the independently re-reviewed original reservation must issue a grant"
+    },
+    {
+      "name": "H01 caller options or wrapped guard cannot create a trusted reservation continuation",
+      "ok": false,
+      "error": "Error: assert.ok false"
+    },
+    {
+      "name": "H01 independent grant is revoked on terminal unknown and cannot be recreated",
+      "ok": false,
+      "error": "Error: assert.ok false"
+    },
+    {
+      "name": "H01 granted queue guard re-reads durable evidence and current authority; revocation never revives",
+      "ok": false,
+      "error": "Error: archive"
+    }
+  ],
+  "after": [
+    {
+      "name": "the exact active local attempt can recheck without removing its queued ledger row",
+      "ok": true
+    },
+    {
+      "name": "a reservation exception cannot exempt another message, duplicate row or terminal acceptance",
+      "ok": true
+    },
+    {
+      "name": "missing, failed, async and throwing continuation verification preserve duplicate protection",
+      "ok": true
+    },
+    {
+      "name": "original runtime and real catalog continue one local attempt through queued and sending stages",
+      "ok": true
+    },
+    {
+      "name": "restart, unknown outcome, authority change and expiry cannot revive an active attempt",
+      "ok": true
+    },
+    {
+      "name": "a continuation proof must bind the current payload, account, identity, scope, clock and ledger stage",
+      "ok": true
+    },
+    {
+      "name": "realistic clock movement during review works, while storage-triggered authority changes block",
+      "ok": true
+    },
+    {
+      "name": "H01 actual runtime reservation survives independent send authority review and grants exactly one capability",
+      "ok": true
+    },
+    {
+      "name": "H01 caller options or wrapped guard cannot create a trusted reservation continuation",
+      "ok": true
+    },
+    {
+      "name": "H01 independent grant is revoked on terminal unknown and cannot be recreated",
+      "ok": true
+    },
+    {
+      "name": "H01 granted queue guard re-reads durable evidence and current authority; revocation never revives",
+      "ok": true
+    }
+  ],
+  "sourceSha256": {
+    "runtime": "a2b3edc083797dd0036da3cb1e5bc7de3782600f4fc8b48300e9125f0699cb18",
+    "authority": "c321adffd0f25194bd133f73ce5854a9a0a560fdb8e785d6c751ecf9603fa392",
+    "tests": "08ddee448725e430f1bff3156e9c239eb1bb53670db95eb2cc27a80b7929cefa"
+  },
+  "baseBlobs": [
+    {
+      "p": "src/core/push-rules/index.js",
+      "blob": "1e2aca9f3c200d31f08a4686b2e59700dc415e7c"
+    },
+    {
+      "p": "src/core/push-rules/content-safety.js",
+      "blob": "1507b9e1924155aceb66fe5e1fcc6a7e2021be81"
+    },
+    {
+      "p": "src/core/recommendation-evidence-review.js",
+      "blob": "195f852c8f44e19c872415434b5aab9cde65f7a4"
+    },
+    {
+      "p": "src/server/client-error-diagnostics.js",
+      "blob": "8680cabe1ac06c1b4e0f40c69e5a1b9c3aca975c"
+    },
+    {
+      "p": "src/core/quote-observation-view.js",
+      "blob": "9a6b88fce5e5cebbac178050bf7bace1e1a98f53"
+    },
+    {
+      "p": "src/core/a-share-calendar.js",
+      "blob": "444b9366a92caf265ce473bac4595861bd161fe6"
+    },
+    {
+      "p": "src/core/kline-source-continuity.js",
+      "blob": "6311076cb40dc17fbdd3125eee2a5bb25f696e49"
+    },
+    {
+      "p": "config/push-rules/mandatory.v1.json",
+      "blob": "7ac60bb6fd97440309a60ed9c83451ca5408f4dd"
+    },
+    {
+      "p": "config/push-rules/conditional-prohibited.v1.json",
+      "blob": "ae93ae030e7c71a1b28e3923dd0b19d8859b01af"
+    },
+    {
+      "p": "config/push-rules/workflow-priority.v1.json",
+      "blob": "dec6ffd33178ba563dbc9a9d01df4dc7cee415bd"
+    },
+    {
+      "p": "tests/helpers/push-rule-fixture.js",
+      "blob": "7b8e1bea99499362163cde15060e1bd0c78da010"
+    },
+    {
+      "p": "src/server/investment-assistant-runtime.js",
+      "blob": "9867523261fcc533493e84c63dc2213a85620a8f"
+    },
+    {
+      "p": "src/server/assistant-dispatch-index.js",
+      "blob": "8402cc1c0941bf1595739fbf290710272cb69c9c"
+    },
+    {
+      "p": "src/core/investment-assistant-preferences.js",
+      "blob": "85562da1f2d7f78b5d9da7baba92f95b38d905de"
+    },
+    {
+      "p": "src/server/assistant-send-authority.js",
+      "blob": "1dbf64af17334085d16b8aeb28e4db050baff14d"
+    },
+    {
+      "p": "tests/assistant-active-reservation.test.js",
+      "blob": "89dfd90f2ebf87f3bfa365c3d30d4da4dcb05876"
+    }
+  ]
+}

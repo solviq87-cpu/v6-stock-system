@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "scope": "synthetic local tests, no formal data or secrets",
+  "files": [
+    {
+      "file": "legacy-logic-audit.log.gz",
+      "rawBytes": 5541,
+      "rawSha256": "03c93af04861cd750ebdea881c59829062088a6e953a95d52ec7444aa5f86049",
+      "storedSha256": "dca354bb6f8f25d37c9c71a1319b74f1dabb4488eccbf97dcc86253676213966"
+    },
+    {
+      "file": "legacy-audit-compatibility.tap.gz",
+      "rawBytes": 2235,
+      "rawSha256": "a8ac1b776b48e05d237e6a8b757cc08312e3317cd6e721da356cfbe510e0699a",
+      "storedSha256": "e34de5cb719fdbcbe0782e0660442f1efa62462b13b2859c1f9f1d58f8949725"
+    },
+    {
+      "file": "received-daily-targeted.tap.gz",
+      "rawBytes": 8007,
+      "rawSha256": "6f387e6b35f7ba88bf9c6cdeeff67da4fbfcb0bee869caa9c48c84d4e4662f48",
+      "storedSha256": "d91d6b47c13a2377abe254ab0bd1cfbeefd04d367c6009650a412c58db0e22cc"
+    },
+    {
+      "file": "legacy-logic-audit-after.log.gz",
+      "rawBytes": 5578,
+      "rawSha256": "fd6df1feb78f7baa68aa12376688a025ceb3ab89075dddfff7f15b0992798150",
+      "storedSha256": "7cba5a8b8dd7ca76d15f4c237773e46d65b9c5b3b2f9d12da3e9711edbe3b109"
+    },
+    {
+      "file": "legacy-audit-compatibility.log.gz",
+      "rawBytes": 1337,
+      "rawSha256": "48ba4f0450fb9f5e4447c951502e98cc458bf493c73be0c109686d108eb73f03",
+      "storedSha256": "703c4c508c413f8f196c111506ce577bbb4414bc432fe2a62740e3fd63bc4b2c"
+    },
+    {
+      "file": "received-daily-isolated-layout.tap.gz",
+      "rawBytes": 5698,
+      "rawSha256": "5e48fa3a45b965cc3fb007776f4aff5dae24ef6679e5085bc103ce1b3358d0bb",
+      "storedSha256": "8a7666acbcd9cd9cbb8f6a3d0a8e1f045b5878414e2b702aecb6c21b2872bb6d"
+    },
+    {
+      "file": "integrated-targeted.tap.gz",
+      "rawBytes": 51394,
+      "rawSha256": "01d82abc0761109c531f031563e728a877a7995ddc17520106f9bf82c633e974",
+      "storedSha256": "5e423b4a9fcc2dbd0ff468797725740cb47313d8cdbe0a454cd0e867a817db26"
+    }
+  ]
+}

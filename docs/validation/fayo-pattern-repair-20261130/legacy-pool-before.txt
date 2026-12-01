@@ -1,0 +1,27 @@
+
+── [1] 精选池 rebuildPool 硬维度接线 ──
+✅ H1 rebuildPool 存在
+❌ H2 取到 rebuildPool 函数体
+❌ H3 精选池接了筹码峰 chipPeakOf
+❌ H4 精选池接了十日量能 volTenOf
+❌ H5 硬维度结果真的进了入选分数（不是算完扔掉）
+
+── [2] 样本不足 → 不加不减（判不出不硬判） ──
+❌ H6 筹码结论有 null 守卫（芯片=chipPeakOf 返回 null 时不得动分）
+❌ H7 量能结论有 null 守卫（volTenOf 返回 null 时不得动分）
+❌ H8 判不出的票带 chipVolMiss 留痕字段
+❌ H9 池收尾有硬维度日志（扣分/未作结论都看得见）
+✅ H10 无「缺失按 0 处理」类的静默兜底
+✅ H11 chipPeakOf 样本<30根 返回 null（不硬判）
+✅ H12 chipPeakOf 有值时 chipText 非空（结论要能显示出来）
+✅ H13 volTenOf 样本<12根 返回 null（不硬判）
+✅ H14 十日红瘦绿肥能被判 bad（$$下跌放量$$要被扣）
+✅ H14b 全跌样本无上涨日均量分母，保持 unknown，不伪造方向性量比
+
+── [3] chipVol 合并文本不得写在 if (vol) 体内 ──
+✅ H15 chipVol 合并处≥3 处（量化选股/竞价共振/盘中强势）
+✅ H16 每处 chipVol 都用了 vol 三元保护（vol 为 null 时不再连带丢掉 chip 结论）
+✅ H17 chipVol 赋值是独立语句（不再嵌在 if (vol) { … } 体内）
+✅ H18 chip 侧同样有空值保护（chip 为 null 时不写 undefined）
+
+── 结果：通过 11 / 失败 8 ──

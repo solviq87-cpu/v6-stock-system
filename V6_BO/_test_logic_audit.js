@@ -89,6 +89,8 @@ console.log('\n【③ guard 防重入】');
   // 只有【async 函数】才需要 await：computeBreadth 这类同步函数放进来会误报。
   // 从源码里抽出所有 async 函数名，再逐个检查它们在 guard 回调里有没有被 await。
   const asyncFns = [...SRC.matchAll(/async function ([A-Za-z_$][\w$]*)/g)].map(m => m[1]);
+  // 共享全A入口直接返回原采集运行器的Promise，不能因去掉async语法就漏查它的等待义务。
+  if (/function refreshAllStocks\(/.test(SRC) && !asyncFns.includes('refreshAllStocks')) asyncFns.push('refreshAllStocks');
   ok('源码里能抽出 async 函数清单（用于判定）', asyncFns.length > 5, String(asyncFns.length));
   const heavyRe = new RegExp('\\b(' + asyncFns.join('|') + ')\\s*\\(');
   const calls = [...SRC.matchAll(/guard\('([a-zA-Z0-9_-]+)',\s*async \(\) => \{([^]*?)\}\)/g)];
@@ -101,7 +103,9 @@ console.log('\n【③ guard 防重入】');
       const lines = body.split('\n');
       for (const l of lines) {
         const mm = l.match(heavy);
-        if (mm && !/await\s+$/.test(l.slice(0, mm.index)) && !l.includes('await ' + mm[1])) {
+        // 原异步入口现可由对象工厂返回；await foo().tick() 仍受等待，foo().tick() 则必须报错。
+        const awaited = mm && /\bawait\s+(?:[\w$]+\s*(?:\([^{};]*\))?\s*\.\s*)*$/.test(l.slice(0, mm.index));
+        if (mm && !awaited) {
           noAwait.push(c[1] + ': ' + mm[1]);
         }
       }
@@ -117,16 +121,24 @@ console.log('\n【④ 每日新闻先发后标记】');
   ok('每日汇总块可定位', !!m);
   if (m) {
     const seg = m[0];
-    const iPush = seg.indexOf('pushWecom(buildNewsDigest');
+    const iPush = seg.indexOf('pushNewsDigest(');
     const iMark = seg.indexOf('digestSentDate = ds');
-    ok('pushWecom 在 digestSentDate 标记之前', iPush >= 0 && iMark > iPush,
+    const producer = SRC.match(/function pushNewsDigest\([^]*?\n}/)?.[0] || '';
+    const sends = [...producer.matchAll(/return pushWecom\(([^;\n]*)\);/g)];
+    ok('原新闻摘要未拒绝后才标记日锁，保留当前私密出队复核', iPush >= 0 && iMark > iPush &&
+      /if\(pushNewsDigest\(\[dsLabel\(\)\], digestLabel\(\), 5\)!==false\)digestSentDate = ds;/.test(seg) &&
+      sends.length === 2 && sends.every(call => /text,force,\{private:true,beforeSend\}/.test(call[1])) &&
+      /createNewsDigestGuard\(/.test(producer) && /if\(!checked\.ok\)return stop\(checked\.why\)/.test(producer),
       `push@${iPush} mark@${iMark}`);
-    ok('整体包在 try 里（失败保留重试机会）', /try \{[\s\S]*pushWecom\(buildNewsDigest/.test(seg));
+    ok('整体包在 try 里（失败保留重试机会）', /try \{[\s\S]*pushNewsDigest\(/.test(seg));
   }
 }
 
 console.log('\n【⑤ 原子写 + 坏文件留档】');
-ok('server.js 定义 atomicWrite', /function atomicWrite\(file, text\)/.test(SRC));
+{
+  const atomic = S.match(/function atomicWrite\(file, text, onFailure\)[\s\S]*?\n}/)?.[0] || '';
+  ok('server.js 定义 atomicWrite 且保留失败回执', /fs\.writeFileSync\(tmp, text\)/.test(atomic) && /fs\.renameSync\(tmp, file\)/.test(atomic) && /onFailure\(e\)/.test(atomic) && /return false;/.test(atomic));
+}
 ok('server.js 定义 readJsonSafe', /function readJsonSafe\(file, tag\)/.test(SRC));
 ok('atomicWrite 用 rename 原子替换', /fs\.renameSync\(tmp, file\)/.test(SRC));
 ok('readJsonSafe 解析失败时留档 .corrupt-', /\.corrupt-/.test(SRC));
@@ -135,7 +147,13 @@ ok('pushlog.json 走原子写', /function pushLogFlush\(\) \{\s*atomicWrite\(PUS
 ok('review.json 走原子写', /atomicWrite\(path\.join\(__dirname, 'review\.json'\)/.test(SRC));
 ok('news.json 走原子写', /atomicWrite\(NEWS_FILE,/.test(SRC));
 ok('access.json 零裸写', !/fs\.writeFileSync\(ACCESS_FILE/.test(SRC));
-ok('config.json 走原子写', /const saveCfg = \(\) =>[\s\S]{0,80}atomicWrite\(CFG_FILE/.test(SRC));
+{
+  const cfgStore = fs.readFileSync(path.join(__dirname, 'src/server/user-config-store.js'), 'utf8');
+  const save = S.match(/const saveCfg = \(\) => \{[\s\S]*?\n};/)?.[0] || '';
+  const commit = S.match(/function commitUserConfig\(patch,[\s\S]*?\n}/)?.[0] || '';
+  const persist = cfgStore.slice(cfgStore.indexOf('function persist(candidate, expectedRevision)'), cfgStore.indexOf('return {initial:'));
+  ok('config.json 通过原设置正本 CAS 和可靠 writer 保存', /userConfigStore\.persist\(S\.config\)/.test(save) && /userConfigStore\.persist\(next, expectedRevision\)/.test(commit) && /Object\.assign\(S\.config, patch,/.test(commit) && commit.indexOf('userConfigStore.persist(') < commit.indexOf('Object.assign(') && /withAccountLock\(file,/.test(persist) && /const current = verify\(\)/.test(persist) && /expectedRevision !== current/.test(persist) && /writePrivateSettings\(file, JSON\.stringify\(next, null, 2\)\)/.test(persist) && persist.indexOf('writePrivateSettings(') < persist.indexOf('saved = structuredClone(') && /io\.fsyncSync\(fd\)/.test(SETTINGS_WRITE) && /io\.renameSync\(temp, file\)/.test(SETTINGS_WRITE) && /io\.fsyncSync\(dirFd\)/.test(SETTINGS_WRITE) && /io\.readFileSync\(file\)\.equals\(expected\)/.test(SETTINGS_WRITE));
+}
 ok('learnall.js 原子写', /function atomicWrite\(file, text\)/.test(LEA) && /fs\.renameSync\(tmp, file\)/.test(LEA));
 ok('learnall.js 解析失败留档（不再静默 freshDb）', /\.corrupt-/.test(LEA));
 ok('ztpre.js 原子写', /fs\.renameSync\(tmp, DB_FILE\)/.test(ZTP));
@@ -149,7 +167,10 @@ ok('holdings.js 审计流水原子写', /fs\.renameSync\(tmp, OPS_FILE\)/.test(H
 console.log('\n【⑥ 节假日表过期告警】');
 ok('节假日表含 2027 年条目', /'2027-01-01'/.test(SRC));
 ok('有 HOLIDAY_MAX_YEAR 探测', /const HOLIDAY_MAX_YEAR/.test(SRC));
-ok('isTradeDay 里挂了告警', /function isTradeDay\(d\) \{\s*holidayTableWarn\(\);/.test(SRC));
+{
+  const calendar = S.match(/function isTradeDay\(d\) \{[\s\S]*?\n}/)?.[0] || '';
+  ok('isTradeDay 先拒绝非法日期，再进行节假日表告警', /if \(!d[^\n]*Number\.isFinite\(d\.getTime\(\)\)[^\n]*return false;\s*holidayTableWarn\(\);/.test(calendar));
+}
 {
   const m = SRC.match(/function holidayTableWarn\(\)[\s\S]*?\n}/);
   ok('holidayTableWarn 可提取', !!m);
@@ -188,10 +209,15 @@ console.log('\n【⑨ 安全：本机判定不得信任请求头】');
 console.log('\n【⑩ 凭据不落源码】');
 ok('源码里没有硬编码的完整手机号', !/17\d{9}/.test(SRC));
 ok('手机号改由环境变量/config 取', /const boundPhoneOf = \(\) =>/.test(SRC));
-// ⛔ 2026-10-28 改钉：登录授权码现在带 { private: true, mustDeliver: true }
-//    （mustDeliver 是 10-28 定的「私密不通才允许退回」白名单，只给验证码/授权码这类过时就废的用），
-//    原来钉死 `{ private: true }` 精确收尾会假红。
-ok('登录授权码推送带 private 标志', /登录授权码[\s\S]{0,200}?\{[^}]*private: true[^}]*\}/.test(SRC));
+// 验证码已迁入独立安全队列；核对真实私密通道绑定，不再按已退役的正文及普通推送选项找锚点。
+{
+  const queue = SRC.match(/function feishuSecurityQueue\(\)[^]*?\n}/)?.[0] || '';
+  const sender = SRC.match(/function pushVerifyCode\([^]*?\n}/)?.[0] || '';
+  ok('验证码使用原独立私密安全队列，缺通道拒绝且不走普通发送',
+    /createFeishuSecurityQueue\(/.test(queue) && /channel:\(\)=>feishuChannel\('private'\)/.test(queue) &&
+    /transportScheduler:feishuTransportScheduler/.test(queue) && /if \(!feishuSecReady\(\)\) \{[^]*?return false;/.test(sender) &&
+    /return feishuSecurityQueue\(\)\.send\(/.test(sender) && !/\b(?:pushWecom|pushAll|feishuSend)\(/.test(sender));
+}
 ok('凭证类消息纳入免配额', /MSG_FREE_RE = [^\n]*登录授权码/.test(SRC));
 
 console.log('\n【⑪ 日上限必须在占配额之前】');
@@ -236,8 +262,10 @@ ok('simGate 在取值域表里（bigMoneyProbGate 已随 iq 轮大单精准化�
   _rangeKeys.includes('simGate') && !_rangeKeys.includes('bigMoneyProbGate'));
 ok('写入端由 CFG_RANGE 驱动（新增可调键必然带取值域）',
   /for \(const k of Object\.keys\(CFG_RANGE\)\)/.test(SRC));
-ok('判"没提交"用 != null 语义而非 ||（0 是合法值，不能被吃掉）',
-  /c\[k\] !== undefined && c\[k\] !== null/.test(SRC) && /S\.config\[k\] = Number\(_cfgIn\[k\]\)/.test(SRC));
+{
+  const route = S.match(/const _cfgIn = \{\};[\s\S]*?commitUserConfig\(patch, \{expectedRevision:c\.expectedRevision\}\);/)?.[0] || '';
+  ok('判"没提交"用 != null 语义而非 ||（0 是合法值，不能被吃掉）', /if \(c\[k\] !== undefined && c\[k\] !== null\) _cfgIn\[k\] = c\[k\];/.test(route) && /for \(const k of Object\.keys\(_cfgIn\)\) patch\[k\] = Number\(_cfgIn\[k\]\);/.test(route) && /commitUserConfig\(patch, \{expectedRevision:c\.expectedRevision\}\);/.test(route));
+}
 
 console.log('\n【⑭ /api/refresh 必须接防重入锁（2026-10-06）】');
 // 这条接口是面板点🔄的入口，以前是裸调用、完全绕开 guard()：
@@ -247,7 +275,14 @@ const _rf = SRC.slice(SRC.indexOf("p === '/api/refresh'"), SRC.indexOf("p === '/
 ok('refresh 接口里有 _g 包装器', /const _g = \(name, fn\) =>/.test(_rf), '没找到 _g 定义');
 ok('_g 会检查 _taskBusy 并记录跳过', /_taskBusy\.has\(name\)/.test(_rf) && /_skipped\.push/.test(_rf));
 for (const m of ['global', 'auction', 'sectors', 'pre', 'nextplan', 'myrules', 'news', 'pool', 'paper', 'holdings', 'bigmoney']) {
-  ok(`模块 ${m} 走 _g 防重入`, new RegExp("_g\\('" + m + "',").test(_rf), `模块 ${m} 仍是裸调用`);
+  const lockName = m === 'sectors' ? 'sectorsZT' : m;
+  const sectorShared = _rf.includes("if (_want('sectors')) tasks.push(_g('sectorsZT', () => refreshSectorsZT()));") &&
+    SRC.includes("setInterval(guard('sectorsZT', async () => {") &&
+    /async function guardedSectorRefresh\(\)[\s\S]*?await guard\('sectorsZT', async \(\) => \{\s*await refreshSectorsZT\(\);/.test(SRC) &&
+    /if \(mod === 'review'\)[\s\S]{0,240}?await guardedSectorRefresh\(\)/.test(_rf) &&
+    SRC.includes("initStep('复盘资料核验',guard('sectorsZT',()=>refreshLimitReviewEvidence()") &&
+    _rf.includes("_g('sectorsZT',()=>refreshLimitReviewEvidence(reviewDateRequest))");
+  ok(`模块 ${m} 走 _g 防重入`, new RegExp("_g\\('" + lockName + "',").test(_rf) && (m !== 'sectors' || sectorShared), `模块 ${m} 未使用共享锁`);
 }
 ok('被跳过的模块会如实回给前端（点了没反应要能看见原因）', /skipped: _skipped/.test(_rf));
 

@@ -14,7 +14,7 @@ function section(start,end){const a=source.indexOf(start),b=source.indexOf(end,a
 const day=at=>new Date(at+8*3600000).toISOString().slice(0,10).replaceAll('-','');
 function fixture({preferences,now=NOW,reviewDay=day(now),dry=false,editor=true}={}){
   const f={now,waits:[],slots:[],sent:[],publicSent:[],logs:[],records:[],releases:[],queues:[],timers:[],timeouts:[],remedies:[],
-    primary:true,ready:true,marketReady:true,stale:'fresh',editor,dry,computeError:false,transport:{ok:true,msg:'isolated acceptance'}};
+    primary:true,ready:true,marketReady:true,stale:'fresh',editor,dry,computeError:false,sectorError:false,sectorRefreshes:0,transport:{ok:true,msg:'isolated acceptance'}};
   class Clock extends Date{constructor(...args){super(...(args.length?args:[f.now]));}static now(){return f.now;}}
   const row={code:'000001',name:'原复盘证券',sector:'银行',price:10,prob:40,limitUpCount:1,aboveMa5:true,
     themes:['原始主题'],reasonRaw:'原来源说明',reason:'原归因',peers:[{code:'000002',n:'原关联证券',lb:2}]};
@@ -26,7 +26,7 @@ function fixture({preferences,now=NOW,reviewDay=day(now),dry=false,editor=true}=
   const queue=(send,options={})=>{const q=createQueue(send,{...options,now:()=>f.now,minGap:0,
     sleep:(_ms,callback)=>f.waits.push(callback),setTimer:()=>1,clearTimer(){}});f.queues.push(q);return q;};
   const c=vm.createContext({Date:Clock,require:realRequire,structuredClone,Buffer,process:{env:{}},S,
-    userConfigStore:{verify:()=>1},HD:{raw:{items:[]}},fastStockWatch:{read:()=>[]},
+    userConfigStore:{verify:()=>1},HD:{raw:{items:[]}},fastStockWatch:{read:()=>[]},_taskBusy:new Map(),
     FSQ:{createQueue:queue},feishuTransportScheduler:{schedule:slot=>f.slots.push(slot)},
     redactSecrets:text=>text,inManualPush:()=>false,isReplica:()=>!f.primary,inQuietHours:()=>false,
     todayStr:()=>day(f.now),isTradeDay:d=>d.getDay()>0&&d.getDay()<6,marketReady:()=>f.marketReady,staleOf:()=>f.stale,
@@ -37,12 +37,13 @@ function fixture({preferences,now=NOW,reviewDay=day(now),dry=false,editor=true}=
     feishuProbeSend:async(_id,_secret,text)=>{f.sent.push(text);return f.transport;},
     pushLog:(status,text,meta)=>{f.logs.push([status,text,meta]);f.records.unshift({ts:f.now,status,title:c.pushTitle(text)});},
     PUSH_LOG:f.records,dataCapOf:()=>1000,_pushLast:{},govReleaseAll:rows=>f.releases.push(...rows),modDayRelease:key=>f.releases.push(key),
-    refreshSectorsZT:async()=>{},computeReview:async()=>{if(f.computeError)throw Error('isolated computation failure');return S.review;},
+    refreshSectorsZT:async()=>{f.sectorRefreshes++;if(f.sectorError)throw Error('isolated sector source failure');},computeReview:async()=>{if(f.computeError)throw Error('isolated computation failure');return S.review;},
     fetchMarketBeta:async()=>{},runLearnCycle:async()=>{},remedySkip:(...args)=>f.remedies.push(args),remedyDone:(...args)=>f.remedies.push(args),
     setInterval:(callback,ms)=>f.timers.push({callback,ms}),setTimeout:(callback,ms)=>f.timeouts.push({callback,ms}),
     console:{log(){},warn(){},error(){}}});
   require('./helpers/news-known-empty-fixture').install(c);
-  for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions',
+  // 云端补充将这两个原入口接到共享锁；执行真实guard/helper，只隔离外部板块供数，不能以总是成功的替身放行。
+  for(const name of ['guard','guardedSectorRefresh','reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions',
     'prepareRecommendationDelivery','extractStockCodes','pushAll','sendResultUnknown','feishuProbeAuthority','feishuSend',
     'pushTitle','pushIsOutStatus','pushLogCoversToday','pushedToday','dayKeyOf','sentToday','poolConfirmedEmpty',
     'prevTradeDay','reviewDataDay','reviewIsStale','todayHead','learnFusedReport','fusedEvoLine','buzhangItems'])vm.runInContext(fn(name),c);
@@ -159,4 +160,19 @@ test('an unknown review receipt retains the original daily reservation and no re
   await f.run('automatic');await f.dispatch();assert.equal(f.sent.length,1);assert.equal(f.lock(),'20261130');
   await f.run('startup');await f.dispatch();assert.equal(f.sent.length,1);assert.equal(f.publicSent.length,0);
   assert.equal(f.queues.reduce((n,q)=>n+q.stats().retried,0),0);assert.deepEqual(f.releases,[]);
+});
+
+for(const path of ['automatic','manual'])test('actual '+path+' review shares the cloud busy gate without reserving a stale report',async()=>{
+  const f=fixture({preferences:{enabled:true}});
+  f.c._taskBusy.set('sectorsZT',{startedAt:f.now,warned:false});
+  await f.run(path);await f.dispatch();none(f);
+  assert.equal(f.sectorRefreshes,0);assert.equal(f.lock(),'');
+  assert.equal(f.c._taskBusy.has('sectorsZT'),true,'a competing producer cannot release the current owner lock');
+});
+for(const path of ['automatic','manual'])test('actual '+path+' review stops on a failed shared refresh and can explicitly retry after recovery',async()=>{
+  const f=fixture({preferences:{enabled:true}});f.sectorError=true;
+  await f.run(path);await f.dispatch();none(f);assert.equal(f.lock(),'');
+  assert.equal(f.c._taskBusy.size,0);assert.equal(f.sectorRefreshes,1);
+  f.sectorError=false;await f.run(path);await f.dispatch();
+  assert.equal(f.sent.length,1);assert.equal(f.publicSent.length,0);assert.equal(f.lock(),'20261130');
 });

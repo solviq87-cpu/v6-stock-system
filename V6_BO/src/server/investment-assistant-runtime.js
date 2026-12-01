@@ -3,6 +3,7 @@
 const crypto=require('node:crypto');
 const {isDeepStrictEqual}=require('node:util');
 const {MAX_MARKET_INSTANT,aShareCalendarDate}=require('../core/a-share-calendar');
+const {normalizeCloseReviewDraft,publicCloseReviewDraft}=require('./assistant-close-review-draft');
 const {assistantSchedule,assistantSubscription,assistantPrioritySubscription,ASSISTANT_REPORTS}=require('../core/investment-assistant-preferences');
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 const stamp=value=>Number.isSafeInteger(value)&&value>0&&value<=MAX_MARKET_INSTANT;
@@ -126,21 +127,34 @@ function receiptStage(value,{expiresAt,lastBlock,at}={}){
  * It owns no timer, collector, sender, account, queue, filesystem or strategy.
  * appendLog must synchronously durably append the metadata and return true.
  */
+// The original runtime alone registers the live send closure. Its continuation
+// is consumed once by the original send authority, never by a client option.
+const assistantReservationContinuations=new WeakMap();
+function takeAssistantReservationContinuation(beforeSend){
+  const entry=assistantReservationContinuations.get(beforeSend);
+  if(!entry)return null;
+  if(entry.claimed)return false;
+  entry.claimed=true;
+  return entry.verify;
+}
+
 function createInvestmentAssistantRuntime(deps){
   const now=deps.now||Date.now;
   const required=['preferences','session','authority','buildReport','readLog','appendLog','send'];
   if(required.some(key=>typeof deps[key]!=='function'))throw TypeError('投资助理运行依赖缺失');
   let pending=false,lastError=null;
-  const reserved=new Map(),inFlight=new Set();
+  const reserved=new Map(),inFlight=new Set(),reviewDrafts=new Map();
   const totals={queued:0,dispatched:0,duplicates:0,blocked:0};
 
   function readAuthority(){try{return authorityValue(deps.authority());}catch{return null;}}
   function getSchedule(at){return assistantSchedule(deps.preferences(),{now:at,session:deps.session(at)});}
-  function readPolicy(event,text,at,report,verifyReservationContinuation){
+  function readPolicy(event,text,at,report,verifyReservationContinuation,draftSink){
     if(typeof deps.review!=='function')return null;
     try{
       const verdict=deps.review(event,{text,now:at,eventId:event.eventId,report,verifyReservationContinuation});
       if(verdict&&typeof verdict.then==='function'){Promise.resolve(verdict).catch(()=>{});return null;}
+      if(draftSink&&verdict?.decision==='unknown')
+        draftSink.value=normalizeCloseReviewDraft(verdict.reviewDraft,{event,report,text,now:at,ruleVersion:verdict.ruleVersion});
       const policy=safePolicy(verdict,event.eventId,at);
       if(policy)return policy;
       // NEW recovery repair: preserve bounded denial diagnostics from the
@@ -197,10 +211,17 @@ function createInvestmentAssistantRuntime(deps){
     return latest||null;
   }
   function eventIdFor(report){return hash(report.dedupeKey);}
-  async function prepare(report,at){
+  async function prepare(report,at,{retainDraft=false,authority}={}){
     const eventId=eventIdFor(report);
-    let built;
-    try{built=await deps.buildReport(report,at);}catch{return {eventId,status:'unavailable',reason:'report-unavailable'};}
+    let built,cached=reviewDrafts.get(eventId);
+    // A preview never creates or modifies a pending snapshot. Only the actual
+    // scheduler captures one, within its original enabled window and owner.
+    if(cached&&(!sameAuthority(cached.authority,authority)||!sameAuthority(authority,readAuthority())||
+        !isDeepStrictEqual(cached.report,report)||at<cached.draft.generatedAt||at>=cached.draft.expiresAt)){
+      if(retainDraft)reviewDrafts.delete(eventId);
+      cached=null;
+    }
+    try{built=cached?cached.built:await deps.buildReport(report,at);}catch{return {eventId,status:'unavailable',reason:'report-unavailable'};}
     if(built?.ready!==true||typeof built.text!=='string'||!built.text.trim()||built.text.length>12000||
         !built.event||typeof built.event!=='object'||Array.isArray(built.event))
       return {eventId,status:'unavailable',reason:'report-unavailable'};
@@ -213,8 +234,33 @@ function createInvestmentAssistantRuntime(deps){
     if(!stamp(checkedAt)||checkedAt<at||checkedAt>=report.expiresAt)return {eventId,status:'expired',reason:'report-expired'};
     const sourceRefs=normalizeAssistantDispatchSourceRefs(event.sourceRefs??[],checkedAt);
     if(!sourceRefs)return {eventId,status:'blocked',reason:'source-references-invalid'};
-    const policy=readPolicy(event,built.text,checkedAt,report);
-    if(!maySend(policy))return {eventId,status:'blocked',reason:policy?'policy-denied':'policy-unavailable',policy};
+    const draftSink={},policy=readPolicy(event,built.text,checkedAt,report,undefined,draftSink);
+    if(!maySend(policy)){
+      const draft=draftSink.value;
+      const current=policy?.decision==='unknown'&&draft&&sameAuthority(authority,readAuthority())&&
+        (!cached||isDeepStrictEqual(draft,cached.draft));
+      if(retainDraft){
+        if(current&&!cached){
+          // Bounded memory only. The full original event remains private;
+          // no new journal, sender, approval record or disk write is created.
+          try{
+            const copy=frozen(structuredClone({ready:true,text:built.text,event}));
+            if(Buffer.byteLength(JSON.stringify(copy),'utf8')<=262144&&reviewDrafts.size<ASSISTANT_REPORTS.length)
+              reviewDrafts.set(eventId,frozen({built:copy,report:structuredClone(report),draft,authority:{...authority}}));
+          }catch{/* An unrepresentable draft never becomes a cached candidate. */}
+        }else if(!current)reviewDrafts.delete(eventId);
+      }
+      return {eventId,status:'blocked',reason:policy?'policy-denied':'policy-unavailable',policy,
+        ...(current&&cached?{reviewDraft:publicCloseReviewDraft(draft,built.text)}:{})};
+    }
+    // If a future independent reviewer approves a retained draft, the
+    // original rule decision still has to bind that same immutable payload.
+    if(cached&&(policy.sourceMessageId!==cached.draft.messageId||policy.reviewDigest!==cached.draft.payloadDigest||
+        policy.ruleVersion!==cached.draft.ruleVersion||policy.sourcePolicy?.generatedAt!==cached.draft.generatedAt)){
+      if(retainDraft)reviewDrafts.delete(eventId);
+      return {eventId,status:'blocked',reason:'review-draft-binding-changed'};
+    }
+    if(retainDraft)reviewDrafts.delete(eventId);
     const subscription=checkSubscription(event,policy);
     if(subscription.matches!==true)return {eventId,status:'blocked',
       reason:subscription.reason==='priority-filter'?'priority-preference-denied':'preference-denied',policy};
@@ -228,11 +274,13 @@ function createInvestmentAssistantRuntime(deps){
     for(const report of schedule.reports){
       const eventId=eventIdFor(report);let prior;
       try{prior=history(report.day,eventId);}catch{reports.push({reportKey:report.key,eventId,status:'blocked',reason:'history-unavailable'});continue;}
-      const candidate=await prepare(report,at);
+      const candidate=await prepare(report,at,{authority:initial});
       reports.push({reportKey:report.key,eventId,status:prior?['queued','sending'].includes(prior.status)&&!inFlight.has(eventId)?'unknown':prior.status:candidate.status,
         reason:prior?'existing-message':candidate.reason||'reviewed',policy:candidate.policy||null,
         policyApproved:candidate.status==='approved',dispatchEligible:!prior&&candidate.status==='approved'&&sameAuthority(initial,readAuthority()),
-        ...(candidate.status==='approved'?{text:candidate.text}:{}),receiverConfirmed:false});
+        ...(candidate.status==='approved'?{text:candidate.text}:{}),
+        ...(!prior&&candidate.status==='blocked'&&candidate.reviewDraft&&sameAuthority(initial,readAuthority())?
+          {reviewDraft:candidate.reviewDraft}:{}),receiverConfirmed:false});
     }
     return {readOnly:true,requiresDispatchReview:true,authorityReady:sameAuthority(initial,readAuthority()),canTrade:false,status:'ready',schedule,reports};
   }
@@ -247,11 +295,14 @@ function createInvestmentAssistantRuntime(deps){
       let schedule;
       try{schedule=getSchedule(at);}catch{result.reason='settings-or-calendar-unavailable';return result;}
       for(const [id,entry] of reserved)if(entry.day!==schedule.day&&!inFlight.has(id))reserved.delete(id);
+      for(const [id,entry] of reviewDrafts)
+        if(at>=entry.draft.expiresAt||!schedule.reports.some(report=>eventIdFor(report)===id))reviewDrafts.delete(id);
       for(const report of schedule.reports){
         const eventId=eventIdFor(report);
         let prior;
         try{prior=history(report.day,eventId);}catch{totals.blocked++;result.reports.push({eventId,reportKey:report.key,status:'blocked',reason:'history-unavailable'});continue;}
         if(prior){
+          reviewDrafts.delete(eventId);
           if(['queued','sending'].includes(prior.status)&&!inFlight.has(eventId)){
             const time=now();
             if(stamp(time)&&time>=prior.at)append({...prior,sequence:prior.sequence+1,at:time,status:'unknown',reason:'restart-unconfirmed',gatewayAccepted:null,receiverConfirmed:false});
@@ -259,7 +310,21 @@ function createInvestmentAssistantRuntime(deps){
           totals.duplicates++;
           result.reports.push({eventId,reportKey:report.key,status:'deduplicated',reason:'existing-message'});continue;
         }
-        const candidate=await prepare(report,at);
+        // Only the original scheduler may prepare a durable coverage
+        // checkpoint. Preview is read-only; an old reservation is handled
+        // above even if the new capture range is unavailable.
+        if(deps.prepareHistory!==undefined){
+          let ready=false;
+          try{
+            const prepared=typeof deps.prepareHistory==='function'&&sameAuthority(initial,readAuthority())?
+              deps.prepareHistory(report,eventId,now()):false;
+            if(prepared&&typeof prepared.then==='function')Promise.resolve(prepared).catch(()=>{});
+            else ready=prepared===true;
+          }catch{}
+          if(!ready){totals.blocked++;result.reports.push({eventId,reportKey:report.key,status:'blocked',
+            reason:'rule-history-coverage-unavailable'});continue;}
+        }
+        const candidate=await prepare(report,at,{retainDraft:true,authority:initial});
         if(candidate.status!=='approved'){
           totals.blocked++;
           result.reports.push({eventId,reportKey:report.key,status:candidate.status,reason:candidate.reason,policy:candidate.policy||null});continue;
@@ -309,6 +374,7 @@ function createInvestmentAssistantRuntime(deps){
               proof.reservedStatus===(current.status==='queued'?'queued':'unknown');
           }catch{return false;}
         };
+        const requiresContinuation=!!(base.policy.deliveryScope&&digest(base.policy.reviewDigest)&&safeCode(base.policy.ruleSetVersion));
         const beforeSend=()=>{
           const time=now();
           const deny=reason=>{lastBlock={reason,at:time};return {ok:false,why:reason};};
@@ -323,7 +389,12 @@ function createInvestmentAssistantRuntime(deps){
               item.mode===report.mode&&item.researchOnly===report.researchOnly))
             return deny('assistant-schedule-revoked');
           if(checkSubscription(candidate.event,base.policy).matches!==true)return deny('assistant-preference-revoked');
-          const review=readPolicy(candidate.event,candidate.text,time,report,verifyReservationContinuation);
+          let continuationVerified=false;
+          const review=readPolicy(candidate.event,candidate.text,time,report,proof=>{
+            const accepted=verifyReservationContinuation(proof);
+            if(accepted===true)continuationVerified=true;
+            return accepted;
+          });
           if(!maySend(review)||review.ruleVersion!==base.policy.ruleVersion||review.eventId!==eventId||
               review.category!==base.policy.category||review.priority!==base.policy.priority||review.privacy!==base.policy.privacy||
               review.reviewDigest!==base.policy.reviewDigest||
@@ -331,6 +402,11 @@ function createInvestmentAssistantRuntime(deps){
               JSON.stringify(review.sourcePolicy)!==JSON.stringify(base.policy.sourcePolicy)||
               JSON.stringify(review.deliveryScope)!==JSON.stringify(base.policy.deliveryScope))
             return deny('assistant-policy-revoked');
+          // An initial verdict needs no reservation, but after persistence the
+          // current catalog must actually recognize and revalidate that row.
+          // A missing/filtered history must not silently fall back to first-send.
+          if(sequence>0&&requiresContinuation&&!continuationVerified)
+            return deny('assistant-reservation-recheck-missing');
           return {ok:true};
         };
         const onReceipt=value=>{
@@ -357,6 +433,9 @@ function createInvestmentAssistantRuntime(deps){
         const dispatchReview=beforeSend();
         if(!dispatchReview.ok){onReceipt({ok:false,localReview:dispatchReview});result.reports.push({eventId,reportKey:report.key,status:reserved.get(eventId)?.status||'unknown',reason:'dispatch-recheck-blocked'});continue;}
         inFlight.add(eventId);
+        if(requiresContinuation){
+          assistantReservationContinuations.set(beforeSend,{verify:verifyReservationContinuation,claimed:false});
+        }
         const opts={private:true,eventId,assistantEventId:eventId,assistantEvent:candidate.event,assistantPolicy:base.policy,
           assistantReport:frozen(structuredClone(report)),expiresAt,beforeSend,onReceipt};
         try{
@@ -377,4 +456,4 @@ function createInvestmentAssistantRuntime(deps){
 }
 
 module.exports={createInvestmentAssistantRuntime,normalizeAssistantDispatchPolicy:safePolicy,
-  normalizeAssistantDispatchSourceRefs,normalizeAssistantDeliveryScope};
+  normalizeAssistantDispatchSourceRefs,normalizeAssistantDeliveryScope,takeAssistantReservationContinuation};

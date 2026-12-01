@@ -22,7 +22,8 @@
 // private metadata without claiming complete rule history. A pre-cutover pending
 // reservation stays unknown even after a later local rejection.
 const crypto = require('node:crypto');
-const { MAX_MARKET_INSTANT, aShareCalendarDate } = require('../core/a-share-calendar');
+const { MAX_MARKET_INSTANT, aShareCalendarDate, isAShareCalendarDate } = require('../core/a-share-calendar');
+const { ASSISTANT_REPORTS } = require('../core/investment-assistant-preferences');
 const { normalizeRecord, normalizeIndex, nextRecord, projectRuleDeliveryHistory } = require('./assistant-dispatch-index');
 
 const SCOPE = 'assistant-scheduled-reports-v1';
@@ -158,6 +159,10 @@ function readAssistantDeliveryHistory(raw, { index, fromAt, throughAt } = {}) {
   if (raw === undefined || raw === null) return failure('ASSISTANT_CAPTURE_HISTORY_UNAVAILABLE');
   const checked = inspect(raw, index);
   if (!checked || index === undefined) return failure('ASSISTANT_CAPTURE_HISTORY_INVALID');
+  return readCheckedRange(checked, fromAt, throughAt);
+}
+
+function readCheckedRange(checked, fromAt, throughAt) {
   const { history } = checked, coverage = history.coverage;
   if (!stamp(fromAt) || !stamp(throughAt) || fromAt > throughAt)
     return failure('ASSISTANT_CAPTURE_RANGE_REQUIRED', coverage);
@@ -176,5 +181,56 @@ function readAssistantDeliveryHistory(raw, { index, fromAt, throughAt } = {}) {
     completeForRequestedRange: true, wholeHistoryComplete: false });
 }
 
+// Only the five original first-version, date-keyed scheduled report events.
+// A setting change can move a report earlier in the same day: proving merely
+// the current five-minute window is insufficient to rule out an earlier send.
+function scheduledReportDayStart(report, eventId, now) {
+  if (!plain(report) || !isAShareCalendarDate(report.day) || !ASSISTANT_REPORTS.includes(report.key) ||
+      !stamp(now) || !stamp(report.dueAt) || !stamp(report.expiresAt) ||
+      report.dueAt > now || now >= report.expiresAt || aShareCalendarDate(now) !== report.day) return null;
+  const start = Date.parse(report.day + 'T00:00:00+08:00');
+  const key = 'investment-assistant:' + report.day + ':' + report.key;
+  if (!stamp(start) || report.dueAt < start || report.expiresAt > start + 86400000 ||
+      report.dedupeKey !== key || eventId !== crypto.createHash('sha256').update(key).digest('hex')) return null;
+  return start;
+}
+
+function prepareScheduledRuleHistoryCheckpoint(raw, { index, report, eventId, now } = {}) {
+  try {
+    const start = scheduledReportDayStart(report, eventId, now);
+    if (start === null) return failure('ASSISTANT_SCHEDULED_HISTORY_SCOPE_INVALID');
+    const checked = index === undefined ? null : inspect(raw, index);
+    if (!checked) return failure('ASSISTANT_CAPTURE_HISTORY_INVALID');
+    const { history } = checked;
+    if (history.coverage.fromAt > start || history.coverage.throughAt > now)
+      return failure('ASSISTANT_CAPTURE_RANGE_UNPROVEN', history.coverage);
+    const expected = { revision: history.revision, digest: history.digest };
+    if (history.coverage.throughAt >= start)
+      return freeze({ ok: true, history, index: checked.index, expected, idempotent: true, wholeHistoryComplete: false });
+    // A real scheduler tick may request a same-index checkpoint. Only the
+    // original durable writer can acknowledge it. Reads never call this path.
+    return appendAssistantDeliveryHistory(history, { previousIndex: checked.index,
+      nextIndex: checked.index, record: null, at: now, expected });
+  } catch { return failure('ASSISTANT_CAPTURE_HISTORY_INVALID'); }
+}
+
+function readScheduledReportRuleHistory(raw, { index, report, eventId, now } = {}) {
+  try {
+    const start = scheduledReportDayStart(report, eventId, now);
+    if (start === null) return failure('ASSISTANT_SCHEDULED_HISTORY_SCOPE_INVALID');
+    const checked = index === undefined ? null : inspect(raw, index);
+    if (!checked) return failure('ASSISTANT_CAPTURE_HISTORY_INVALID');
+    const { history } = checked;
+    if (history.coverage.throughAt > now)
+      return failure('ASSISTANT_CAPTURE_RANGE_UNPROVEN', history.coverage);
+    // Use the actual captured cutoff, not the caller's clock, and validate the
+    // entire current archive against its matching original durable index.
+    const projected = readCheckedRange(checked, start, history.coverage.throughAt);
+    if (!projected.ok) return projected;
+    return freeze({ ...projected, eventId, reportDay: report.day, readAt: now });
+  } catch { return failure('ASSISTANT_CAPTURE_HISTORY_INVALID'); }
+}
+
 module.exports = { SCOPE, MAX_HISTORY_ROWS, MAX_HISTORY_BYTES, normalizeAssistantDeliveryHistory,
-  beginAssistantDeliveryHistory, appendAssistantDeliveryHistory, readAssistantDeliveryHistory };
+  beginAssistantDeliveryHistory, appendAssistantDeliveryHistory, readAssistantDeliveryHistory,
+  prepareScheduledRuleHistoryCheckpoint, readScheduledReportRuleHistory };

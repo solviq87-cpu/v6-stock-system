@@ -1,0 +1,81 @@
+{
+  "baseline": "110c609ee6c7a0854f7fbb51bb3f27bf52b6d074",
+  "receivedDocuments": 6,
+  "newPrimaryCandidates": [
+    649,
+    645,
+    646
+  ],
+  "alreadyReceivedAndMerged": [
+    641,
+    643,
+    644
+  ],
+  "cloud642BaseAlreadyMerged": true,
+  "sources": [
+    {
+      "number": 645,
+      "head": "work/fayo-pattern-repair-20261130",
+      "head_sha": "140dadf77b335f4099f8bac9af75c6c5437f0303",
+      "base": "dev",
+      "base_sha": "110c609ee6c7a0854f7fbb51bb3f27bf52b6d074",
+      "changed_files": 86
+    },
+    {
+      "number": 646,
+      "head": "work/fayo-cloud-reliability-closeout-20261201",
+      "head_sha": "4ce713c20ce77acb4b3a2f71b0a2e9cd623847f8",
+      "base": "work/fayo-cloud-reliability-20261130",
+      "base_sha": "a2cbd607232cbdd23d7ecd558054ca6e524f56a6",
+      "changed_files": 10
+    },
+    {
+      "number": 649,
+      "head": "fix/fayo-push-fixture-envelope-20261201",
+      "head_sha": "d73bb4957e44577593fd09513f6a1534870cf845",
+      "base": "dev",
+      "base_sha": "110c609ee6c7a0854f7fbb51bb3f27bf52b6d074",
+      "changed_files": 41
+    }
+  ],
+  "additionalCompatibleIncrement": {
+    "sourceBranch": "feature/forward-daily-intake-20261110",
+    "sourceHead": "59e10b89dfb23daff9dc015b9ae8558d3a7e6f5c",
+    "receiptType": "exact new blobs and three-way-reviewed compatible increment; original historical commits retained",
+    "tests": 24,
+    "fail": 0,
+    "deployment": false,
+    "automaticSchedulerAdded": false,
+    "notes": [
+      "Current validateStoredForwardAudit and schema2 idempotence retained",
+      "One report/history namespace per directory; fixture layout repaired without product changes",
+      "Old source four commit histories predate native smoke workflow; original statuses not invented; current reviewed increment receives exact native verification"
+    ]
+  },
+  "additionalHistoricalDocuments": [
+    {
+      "branch": "contract/fayo-four-group-20261126",
+      "head": "a05a9b2e661ac1bab6bb6c0994c5d151418422cd",
+      "path": "docs/FAYO_FOUR_GROUP_CONTRACT_20261126.md",
+      "blob": "9e0a38d44252839f3b7f380b179b2332ed570c22",
+      "kind": "dated historical document recovered only; not current execution authority or new source activation"
+    },
+    {
+      "branch": "fix/fayo-a-closeout-archive-fixtures-20261127",
+      "head": "4892d260d7a0464d75817b15155a3a87fa7b9eec",
+      "path": "docs/validation/fayo-a-adaptive-publication-20261127.md",
+      "blob": "22996786b25124bf9afb67d435a2755903c99779",
+      "kind": "dated historical document recovered only; not current execution authority or new source activation"
+    },
+    {
+      "branch": "import/v6-1083-bn-review",
+      "head": "17aa0f9e8c467e7150003314304158d64210ee64",
+      "path": "imports/V6_1083_bn_IMPORT_REVIEW.md",
+      "blob": "db54234ed6e7c222adeb46e1a76291db5136122e",
+      "kind": "dated historical document recovered only; not current execution authority or new source activation"
+    }
+  ],
+  "formalDeploymentPerformed": false,
+  "privateDataIncluded": false,
+  "overallUiStarted": false
+}
