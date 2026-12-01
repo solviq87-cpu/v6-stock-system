@@ -10,6 +10,7 @@ export function pushLogDay(at) {
 }
 
 export function projectPushLogReadout(row={}) {
+ row=row&&typeof row==='object'?row:{};
  const raw=typeof row.status==='string'?row.status:'';
  const proof=row.deliveryStatus;
  let category='unknown',label='投递状态未知 · 设备未确认';
@@ -78,4 +79,96 @@ export function projectConfigurationHealth(settings,state,replica){
  if(conflict)issues.push('共享运行状态与当前配置读取不一致，需核对实例、存储和配置修订');
  return {public:pub,private:priv,conflict,issues,ready,healthy:false,
   label:issues.length?'配置需核对':'配置已读取；连接、持久化及设备送达仍待现场验证'};
+}
+
+const bool=value=>typeof value==='boolean'?value:null;
+const runtimeFlag=(state,kind)=>bool(kind==='private'?state?.feishuSecReady:state?.wecomReady);
+export const channelFlag=value=>value==='configured'?true:value==='unconfigured'?false:null;
+// The old /api/state contract uses wecomReady and feishuSecReady. A readiness
+// flag is a separate observation, not a settings write receipt or delivery.
+export function channelReadout(snapshot,state,kind,replica,rows=[],alternate=null){
+ const settings=snapshot?.status==='ready'?snapshot.settings:null;
+ const v=projectChannelOverview(settings,kind,replica,rows);
+ const runtime=runtimeFlag(state,kind),other=bool(alternate);
+ const observed=runtime??other,configured=v.status==='configured';
+ const mismatch=(v.status!=='unknown'&&[runtime,other].some(x=>x!==null&&x!==configured))||
+   (runtime!==null&&other!==null&&runtime!==other);
+ if(v.status==='unknown'){
+  v.label=observed===true?'已配置（运行状态报告）':observed===false?'运行状态未就绪':'配置状态待核验';
+  v.read=snapshot?.status==='loading'?'正在读取配置接口':'配置接口待核验';
+  v.reason=snapshot?.reason||'未取得当前配置接口的有效回执';
+ }
+ if(mismatch){
+  v.reason='配置接口与运行状态不一致：配置 '+(v.status==='unknown'?'未知':configured?'已配置':v.status==='invalid'?'异常':'未配置')+
+   '，共享状态 '+(runtime===null?'未知':runtime?'已配置':'未就绪')+
+   (other===null?'':'，业务状态 '+(other?'已配置':'未就绪'))+'；需核对实例及配置修订。';
+ }
+ return {...v,conflict:mismatch,runtime,alternate:other};
+}
+function safeSettings(value){
+ if(value?.ok!==true||!Number.isSafeInteger(value.revision)||value.revision<0)return null;
+ const safe={ok:true,revision:value.revision,diagnostics:{},continuity:{strictRequired:value.continuity?.strictRequired===true}};
+ for(const kind of ['public','private']){
+  const c=value[kind];if(typeof c?.configured!=='boolean')continue;
+  safe[kind]={configured:c.configured,status:c.status==='invalid'?'invalid':c.configured?'configured':'unconfigured'};
+  const d=value.diagnostics?.[kind];
+  safe.diagnostics[kind]={source:Object.hasOwn(configSources,d?.source)?d.source:null,reason:Object.hasOwn(configReasons,d?.reason)?d.reason:null};
+ }
+ return safe.public||safe.private?safe:null;
+}
+// One in-memory, editor-session reader. Never persist this projection, store
+// webhook/OTP fields, or derive sending permission from it.
+export function createChannelStatusReader({read,active=()=>true,clock=Date.now,interval=60000}){
+ let current={status:'unread',settings:null,reason:'尚未读取配置接口'},epoch=0,revision=-1,last=-Infinity,flight=null,paused=0;
+ const subscribers=new Set();
+ function publish(status,settings=null,reason=''){
+  current={status,settings,reason};
+  for(const fn of [...subscribers])try{fn();}catch{/* a detached consumer cannot block other consumers */}
+  return current;
+ }
+ function invalidate(reason='配置读取待核验'){
+  epoch++;flight?.controller.abort();flight=null;last=-Infinity;return publish('unavailable',null,reason);
+ }
+ function refresh(force=false){
+  if(!active()||paused)return Promise.resolve(current);
+  if(flight&&!force)return flight.promise;
+  if(!force&&clock()-last<interval)return Promise.resolve(current);
+  flight?.controller.abort();const controller=new AbortController(),turn=++epoch;
+  last=clock();publish('loading',null,'正在读取当前配置');
+  const alive=()=>active()&&turn===epoch&&!controller.signal.aborted;
+  const promise=Promise.resolve().then(()=>alive()?read({signal:controller.signal}):null).then(value=>{
+   if(!alive())return current;
+   const settings=safeSettings(value);
+   if(!settings)return publish('unavailable',null,'配置接口缺少有效字段或当前版本不支持');
+   if(settings.revision<revision)return publish('unavailable',null,'配置修订低于本次会话已确认版本，可能是旧缓存、实例切换或回滚，需重新核对');
+   revision=settings.revision;return publish('ready',settings);
+  }).catch(error=>{
+   if(!alive())return current;
+   const reason=error?.status===403?'当前身份或副本无权读取配置接口':error?.status===404?'当前后端未提供配置接口':
+    error?.name==='TimeoutError'?'配置接口读取超时':'配置接口暂时不可用';
+   return publish('unavailable',null,reason);
+  }).finally(()=>{if(turn===epoch)flight=null;});
+  flight={controller,promise};return promise;
+ }
+ function subscribe(fn,signal){
+  if(signal?.aborted)return ()=>{};
+  subscribers.add(fn);const stop=()=>{subscribers.delete(fn);signal?.removeEventListener('abort',stop);};
+  signal?.addEventListener('abort',stop,{once:true});fn();void refresh();return stop;
+ }
+ function beginChange(){
+  paused++;invalidate('配置正在更新，等待新的读回回执');let ended=false;
+  return ()=>{if(ended)return;ended=true;paused--;if(!paused&&active()&&subscribers.size)void refresh(true);};
+ }
+ return {snapshot:()=>current,refresh,subscribe,invalidate,beginChange,hasSubscribers:()=>subscribers.size>0};
+}
+export function channelReplica(ctx){return ctx.auth?.pushRole==='replica'?true:ctx.auth?.pushRole==='primary'?false:null;}
+export function channelRuntime(ctx){return 'channelRuntimeState'in ctx?ctx.channelRuntimeState:ctx.state;}
+export function channelStatusFor(ctx,kind,alternate=null,rows=[]){
+ return channelReadout(ctx.channelReader?.snapshot(),channelRuntime(ctx),kind,channelReplica(ctx),rows,alternate);
+}
+export function watchChannelStatus(ctx,paint){
+ if(ctx.role!=='edit'||ctx.signal?.aborted)return;
+ if(ctx.channelReader)ctx.channelReader.subscribe(paint,ctx.signal);
+ else paint();
+ ctx.onState?.(()=>{if(!ctx.signal?.aborted)paint();});
 }
