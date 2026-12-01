@@ -3,7 +3,7 @@ import {indexContinuityRows,indexHistoryDisclosure,indexHypothesisDisclosure} fr
 import {minutePoint,archivePoints,priceLine} from './stock-timeline.js';
 import {conclusionBar,linkedDecisionPanel} from './decision-view.mjs';
 import {createRiskSummary} from './risk-workbench-view.mjs';
-import {decisionSectorReader,sectorDay} from './decision-sector-context.mjs';
+import {decisionSectorReader,sectorDay,projectSectorFlows} from './decision-sector-context.mjs';
 import {createDrawerRadar} from './intelligence-view.mjs';
 import {eligiblePick,pickReasons,topSystemPicks,systemPickDay} from './system-picks.mjs';
 import {sectorRoles,roleBadge,observedBadge} from './stock-roles.js';
@@ -385,6 +385,22 @@ function linkedSectorDataset(ctx,reader,boardLink,pick,repaint){
  panel.dataset.sectorSelection=selection.code;panel.dataset.day=selection.day;
  return panel;
 }
+// Existing source gate supplies the market summary; retain original evidence,
+// raw rows and all existing stock research entry points in the disclosure.
+function sectorFlowSummary(state,ctx){
+ const day=sectorDay(state?.sectorsDay||state?.snapshotFieldDays?.sectors);
+ const flow=projectSectorFlows(state||{},{day});
+ if(!flow.rows.length)return h('div',{class:'fy-stack'},
+  h('p',{class:'fy-muted'},'板块资金待核验 · '+(flow.missing.join('；')||'暂无符合来源与口径的板块记录')),
+  renderEvidence(state?.sectors,ctx));
+ const shown=flow.rows.slice(0,8);
+ return h('div',{class:'fy-stack'},
+  h('p',{class:'fy-muted'},day+' · 东方财富供应商订单大小估算 · 已核对 '+flow.rows.length+' / '+flow.total+' 条；不等于当前实时资金'),
+  h('div',{class:'fy-sector-compact'},shown.map(row=>h('article',{class:'fy-sector-compact-row'},
+   h('strong',{},row.name),h('span',{class:direction(row.pct)},row.pct===null?'涨跌幅未知':percent(row.pct)),
+   h('b',{class:direction(row.value)},money(row.value)+'元'),h('small',{},'原时点 '+(row.sourceTimestamp?dateTime(row.sourceTimestamp):'未提供')+' · 取得 '+dateTime(row.retrievedAt))))),
+  h('details',{class:'fy-details'},h('summary',{},'查看全部原始板块记录与依据 · '+flow.total+' 条'),renderEvidence(state?.sectors,ctx)));
+}
 export function renderMarket(route,ctx) {
  const sub=route.sub||'sectors';
  if(sub==='review')return renderDailyReview(ctx);
@@ -426,7 +442,7 @@ export function renderMarket(route,ctx) {
   const linked=sub==='sectors'&&ctx.decisionSelection;
   if(!linked&&datasets.contains(document.activeElement)){pendingPaint=true;return;}
   pendingPaint=false;
-  const all=datasetKeys.map(([title,key])=>section(title,'同一份服务端市场状态',key==='sectors'&&boardLink?boardPicker(ctx.state||{},boardLink,boardPick):null,renderEvidence(ctx.state?.[key],ctx)));
+  const all=datasetKeys.map(([title,key])=>section(title,'同一份服务端市场状态',key==='sectors'&&boardLink?boardPicker(ctx.state||{},boardLink,boardPick):null,key==='sectors'?sectorFlowSummary(ctx.state||{},ctx):renderEvidence(ctx.state?.[key],ctx)));
   if(linked){
    const day=sectorDay(ctx.state?.sectorsDay||ctx.state?.snapshotFieldDays?.sectors);
    updateReadout(datasets,linkedSectorDataset(ctx,sectorReader,boardLink,selectedPick,paintDatasets),
@@ -615,9 +631,17 @@ export function renderOpportunities(route,ctx) {
   if(curated){
    const picks=selectResearchPicks(ctx.state,{board,query});
    expiry.watch(quoteExpiries(picks.items));
-   status.textContent='系统精选 · '+picks.items.length+' 只'+(picks.day?' · 原始交易日 '+picks.day:'')+' · '+picks.label;
-   replaceList(picks.items.length?h('div',{class:'fy-stock-grid','aria-label':'系统精选股票'},picks.items.map(row=>stockCard(row,ctx))):
-    empty(query||board!=='all'?'没有符合筛选条件的精选':'本期没有符合条件的标的','行情刷新后会自动重新核对入选依据。'));
+   // Display-only partition: do not promote the fallback observation pool to strategy picks.
+   const selected=picks.items.filter(row=>row.pickSource==='V6 策略命中');
+   const observed=picks.items.filter(row=>row.pickSource!=='V6 策略命中');
+   status.textContent='系统精选 · '+selected.length+' 只'+(picks.day?' · 原始交易日 '+picks.day:'')+
+    (observed.length?' · 收盘研究候选 '+observed.length+' 只':'');
+   replaceList(selected.length?h('div',{class:'fy-stock-grid','aria-label':'系统精选股票'},selected.map(row=>stockCard(row,ctx))):
+    empty(query||board!=='all'?'没有符合筛选条件的精选':'本期没有符合条件的标的','行情刷新后会自动重新核对入选依据。'),
+    ...(observed.length?[h('section',{class:'fy-curated-observation','aria-label':'收盘研究候选'},
+     h('h2',{},'收盘观察 · 研究候选（'+observed.length+' 只）'),
+     h('p',{},'历史观察结果，不属于系统精选，不代表当前有效报价或交易建议。'),
+     h('div',{class:'fy-stock-grid'},observed.map(row=>stockCard(row,ctx))))]:[]));
    return;
   }
   const observation=closingWatchPanel(closeWatch,ctx,{board,query});

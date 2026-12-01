@@ -1,0 +1,136 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {projectPushLogReadout,projectPrivateChannel,projectChannelOverview,projectConfigurationHealth,pushLogDay,pushLogTimestamp,channelReadout,createChannelStatusReader} from '../public/nova/push-log-readout.mjs';
+
+test('authoritative gateway acceptance is distinct from device receipt and raw success text',()=>{
+ const row={status:'✅ 已送达(私密)',deliveryStatus:'gateway-accepted',gatewayAccepted:true,receiverConfirmed:true};
+ const before=JSON.stringify(row),view=projectPushLogReadout(row);
+ assert.equal(view.category,'accepted');assert.equal(view.deviceConfirmed,false);
+ assert.match(view.label,/设备未确认/);assert.equal(JSON.stringify(row),before);
+ assert.equal(projectPushLogReadout({status:'已送达',receiverConfirmed:true}).category,'unknown');
+ assert.equal(projectPushLogReadout({...row,gatewayAccepted:false}).category,'unknown');
+});
+test('queued, blocked, not sent, failed, unknown and explicit internal records remain separate',()=>{
+ for(const [row,category] of [
+  [{deliveryStatus:'queued'},'queued'],
+  [{deliveryStatus:'not-sent',status:'夜间静默拦截'},'blocked'],
+  [{deliveryStatus:'not-sent'},'not-sent'],
+  [{deliveryStatus:'unconfirmed',attemptFailed:true},'failed'],
+  [{deliveryStatus:'unconfirmed'},'unknown'],
+  [{deliveryStatus:'unknown',status:'↩️ 占位已退回'},'released'],
+  [{deliveryStatus:'unknown',status:'🧠 学习完成'},'internal']
+ ])assert.equal(projectPushLogReadout(row).category,category);
+});
+test('log time is not event, generation, send or receipt time, and dates are Shanghai dates',()=>{
+ const at=Date.parse('2026-12-01T16:01:00Z'),view=projectPushLogReadout({ts:at});
+ assert.equal(view.recordedAt,at);assert.equal(view.day,'2026-12-02');
+ for(const key of ['generatedAt','eventAt','sentAt','receiptAt'])assert.equal(view[key],null);
+ assert.equal(pushLogTimestamp('2026-12-01'),null);
+ assert.equal(pushLogDay(null),'');
+ assert.equal(projectPushLogReadout({ts:at,receiptAt:at+1}).receiptAt,at+1);
+});
+test('current private route requires a valid separate settings response; replicas never become writable',()=>{
+ assert.equal(projectPrivateChannel(null,false).status,'unknown');
+ assert.equal(projectPrivateChannel({ok:true,revision:2,private:{configured:false}},false).status,'missing');
+ const settings={ok:true,revision:2,writable:true,private:{configured:true,masked:'never displayed here'}};
+ const view=projectPrivateChannel(settings,true);
+ assert.equal(view.status,'configured');assert.equal(view.writable,false);
+ assert.doesNotMatch(JSON.stringify(view),/never displayed/);
+ assert.equal(projectPrivateChannel({...settings,private:{configured:false,status:'invalid'}},false).status,'invalid');
+});
+
+test('dual route overview never upgrades historical acceptance or unavailable settings to current connection or device proof',()=>{
+ const settings={ok:true,revision:2,public:{configured:true},private:{configured:false,status:'invalid'},
+  diagnostics:{private:{source:'environment',reason:'same-bot-conflict',webhook:'synthetic-redact-me'}}};
+ const rows=[{ts:1000,title:'推送通道自检',channel:'飞书·私密',gatewayAccepted:true,deliveryStatus:'gateway-accepted'},
+  {ts:2000,channel:'飞书',gatewayAccepted:true,deliveryStatus:'gateway-accepted'},
+  {ts:3000,channel:'飞书·私密',attemptFailed:true,deliveryStatus:'unconfirmed'}];
+ const v=projectChannelOverview(settings,'private',true,rows);
+ assert.equal(v.status,'invalid');assert.match(v.reason,/同一机器人/);
+ assert.equal(v.lastAcceptedLogAt,1000);assert.equal(v.lastFailureLogAt,3000);assert.equal(v.lastProbeLogAt,1000);
+ assert.equal(v.lastSentAt,null);assert.equal(v.lastDeviceReceiptAt,null);assert.match(v.connection,/尚未验证/);
+ assert.doesNotMatch(JSON.stringify(v),/synthetic-redact-me/);
+ assert.equal(projectChannelOverview(null,'private',false,rows).status,'unknown');
+ assert.equal(projectChannelOverview(settings,'public',false,rows).lastAcceptedLogAt,2000);
+});
+
+test('configuration health signals a mismatch without replacing authoritative readiness or inferring delivery',()=>{
+ const settings={ok:true,revision:1,public:{configured:true},private:{configured:true},continuity:{strictRequired:true,explicitDirectory:true}};
+ const h=projectConfigurationHealth(settings,{feishuSecReady:false},false);
+ assert.equal(h.conflict,true);assert.equal(h.private.status,'configured');assert.match(h.private.persistence,/已启用连续性门禁/);
+ assert.equal(h.healthy,false);assert.match(h.label,/核对/);assert.equal(h.private.lastDeviceReceiptAt,null);
+ const unknown=projectConfigurationHealth(null,{},true);
+ assert.equal(unknown.conflict,false);assert.equal(unknown.private.status,'unknown');assert.equal(unknown.ready,null);
+ assert.match(unknown.private.instance,/副本/);
+ const compatible=projectConfigurationHealth(settings,{feishuSecReady:true},false);
+ assert.equal(compatible.issues.length,0);assert.equal(compatible.healthy,false);
+});
+
+const configured=(revision,configured=true)=>({ok:true,revision,public:{configured},private:{configured},pending:{ticket:'not-for-display'},diagnostics:{private:{source:'environment',reason:'configured-unverified',webhook:'never-copy'}}});
+test('current dual configuration overrides old failures; original wecomReady and feishuSecReady stay separate',()=>{
+ const snapshot={status:'ready',settings:configured(3)},old=[{status:'私密通道未配置',deliveryStatus:'not-sent',channel:'飞书·私密',ts:1000}];
+ for(const kind of ['public','private'])assert.equal(channelReadout(snapshot,{wecomReady:true,feishuSecReady:true},kind,false,old).status,'configured');
+ const conflict=channelReadout(snapshot,{feishuSecReady:false},'private',false);
+ assert.equal(conflict.conflict,true);assert.equal(conflict.status,'configured');assert.match(conflict.reason,/不一致/);
+ const unavailable={status:'unavailable',reason:'配置接口读取超时'};
+ for(const state of [null,{}, {feishuSecReady:null},{feishuSecReady:false},{feishuSecReady:true}]){
+  const view=channelReadout(unavailable,state,'private',false);
+  assert.equal(view.status,'unknown');assert.doesNotMatch(view.label,/未配置/);
+ }
+ assert.match(channelReadout(unavailable,{wecomReady:true},'public',true).label,/已配置/);
+});
+test('latest read wins even if an aborted transport resolves late, and lower revisions cannot restore stale status',async()=>{
+ let pending=[];const reader=createChannelStatusReader({read:options=>new Promise(resolve=>pending.push({resolve,signal:options.signal}))});
+ const old=reader.refresh();await Promise.resolve();
+ const next=reader.refresh(true);await Promise.resolve();
+ assert.equal(pending[0].signal.aborted,true);
+ pending[1].resolve(configured(4));await next;
+ pending[0].resolve(configured(3,false));await old;
+ assert.equal(reader.snapshot().settings.revision,4);
+ assert.doesNotMatch(JSON.stringify(reader.snapshot()),/not-for-display|never-copy/);
+ const stale=reader.refresh(true);await Promise.resolve();pending[2].resolve(configured(3,false));await stale;
+ assert.equal(reader.snapshot().status,'unavailable');assert.equal(reader.snapshot().settings,null);
+});
+test('mutation invalidation clears prior reads, pauses refresh, and updates subscribers after a new read',async()=>{
+ let pending=[],active=true;const controller=new AbortController();
+ const reader=createChannelStatusReader({read:()=>new Promise(resolve=>pending.push(resolve)),active:()=>active});
+ reader.subscribe(()=>{},controller.signal);await Promise.resolve();
+ pending[0](configured(1));await new Promise(resolve=>setImmediate(resolve));
+ const stale=reader.refresh(true);await Promise.resolve();
+ const finish=reader.beginChange();assert.equal(reader.snapshot().settings,null);
+ await reader.refresh(true);assert.equal(pending.length,2);
+ finish();await Promise.resolve();pending[2](configured(2,false));await new Promise(resolve=>setImmediate(resolve));
+ pending[1](configured(1));await stale;
+ assert.equal(reader.snapshot().settings.private.configured,false);
+ active=false;reader.invalidate('会话已结束');controller.abort();
+ assert.equal(reader.hasSubscribers(),false);assert.equal(reader.snapshot().settings,null);
+});
+test('failed configuration read cannot retain prior configured data or classify missing',async()=>{
+ let fail=false;const reader=createChannelStatusReader({read:async()=>{if(fail)throw Object.assign(Error('private diagnostic text'),{status:403});return configured(1);}});
+ await reader.refresh();fail=true;await reader.refresh(true);
+ assert.equal(reader.snapshot().status,'unavailable');assert.equal(reader.snapshot().settings,null);
+ assert.doesNotMatch(JSON.stringify(reader.snapshot()),/private diagnostic text/);
+ assert.equal(channelReadout(reader.snapshot(),{},'private',true).status,'unknown');
+});
+
+test('independent runtime failure withdraws only runtime evidence; successful settings stay visible',async()=>{
+ let runtime={feishuSecReady:false},renders=[],reads=0;
+ const reader=createChannelStatusReader({read:async()=>{reads++;return configured(5);}});
+ const abort=new AbortController();
+ reader.subscribe(()=>renders.push(channelReadout(reader.snapshot(),runtime,'private',false)),abort.signal);
+ await reader.refresh();
+ assert.equal(renders.at(-1).conflict,true);
+ runtime=null;reader.runtimeChanged();
+ assert.equal(renders.at(-1).status,'configured');assert.equal(renders.at(-1).conflict,false);
+ assert.equal(reader.snapshot().settings.revision,5);assert.equal(reads,1);
+ abort.abort();reader.runtimeChanged();assert.equal(reader.hasSubscribers(),false);
+});
+test('old runtime readiness cannot appear as the current configuration while a change is pending',async()=>{
+ const reader=createChannelStatusReader({read:async()=>configured(2)});
+ await reader.refresh();const finish=reader.beginChange();
+ for(const ready of [true,false,null]){
+  const v=channelReadout(reader.snapshot(),{feishuSecReady:ready},'private',false);
+  assert.equal(v.status,'unknown');assert.equal(v.label,'配置更新待核验');
+ }
+ finish();await reader.refresh();assert.equal(reader.snapshot().status,'ready');
+});

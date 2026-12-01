@@ -1,4 +1,5 @@
 import {privateChallenge} from './ui.js';
+import {projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader} from './push-log-readout.mjs';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
 import {projectDiscipline} from './research-review.mjs';
 import {priceLine} from './stock-timeline.js';
@@ -200,7 +201,8 @@ function conditionalOrdersRegion(ctx,host,onReload){
   const engine=data.engine||{},orders=arr(data.orders),head=panel('后台模拟条件单',
    data.replica?'副本只读，创建、撤销与执行由原主实例处理':engine.enabled?'主实例后台独立核验；关闭页面不会停止条件等待':'处理中心已暂停，已保存意图保留');
   head.dataset.conditionalOrders='true';
-  head.append(notice('私密飞书 · '+(engine.privateChannel==='configured'?'已配置，逐条结果见记录':'未配置')+'；条件意图不冻结资金。'),
+  const channel=channelStatusFor(ctx,'private',channelFlag(engine.privateChannel));
+  head.append(notice('私密飞书 · '+channel.label+'；'+channel.reason+'；条件意图不冻结资金。'),
    ...((data.notificationOwner||engine.notificationOwner)==='plan-observer'?[notice('预警由计划观察统一处理；实际投递回执见原私密推送流水。')]:[]),
    el('div',{class:'fy-toolbar'},action('刷新条件单',reload)));
   if(!orders.length){head.append(empty('暂无后台条件单','从今日作战台选择完整计划后，可创建当日模拟条件单。'));return head;}
@@ -237,7 +239,7 @@ function executionScorePanel(score,error,ctx,observer,title='当前证据核对 
       metric('已核验项目',score.assessed),metric('证据待补齐',score.unknown)),
     score.closed===false?notice('收盘后生成评分，盘中结果不作为当日最终成绩。'):null,
     observer?notice('计划条件记录 '+(Number.isSafeInteger(observer.recordCount)&&observer.recordCount>=0?observer.recordCount+' 条':'数量未知')+' · 私密飞书 '+
-      (observer.privateChannel==='configured'?'已配置，接口回执以原投递流水为准':observer.privateChannel==='unconfigured'?'未配置':'配置状态未返回')+
+      channelStatusFor(ctx,'private',channelFlag(observer.privateChannel)).label+
       '，原提醒额度继续生效。按原始报价采样；断线缺口和无法核对的可成交窗口保留未知。'):null,
     arr(observer?.history?.coverage?.excludedSymbols).length?notice('历史日线来源仅覆盖沪深；以下标的尚未覆盖：'+observer.history.coverage.excludedSymbols.join('、')):null,
     observer?.lastError?notice(observer.lastError):null,
@@ -392,8 +394,8 @@ function newsFeed(ctx,kind) {
   host.append(panel(kind==='alerts'?'风险线索':kind==='signals'?'信号轨迹':'资讯时间线','公告、新闻与行情分别核验，不把标题线索直接当作买卖指令。',el('div',{class:'fy-toolbar'},search,action('刷新资讯',()=>ctx.refresh())),feed));
   if(editor(ctx)&&kind==='all'){
     const route=el('div',{'aria-live':'polite'});
-    const update=()=>{route.textContent='私密飞书 · '+(ctx.state?.feishuSecReady?'已配置':'未配置')+'。封板前哨和异动预警按原推送规则投递。';};
-    update();ctx.onState?.(update);
+    const update=()=>{const v=channelStatusFor(ctx,'private');route.textContent='私密飞书 · '+v.label+'。'+v.reason+'。封板前哨和异动预警按原推送规则投递。';};
+    watchChannelStatus(ctx,update);
     host.prepend(panel('行情提醒','',route,action('通知设置',()=>ctx.navigate('settings','channels')),action('查看投递记录',()=>ctx.navigate('inbox','push'))));
   }
   if(editor(ctx))host.append(el('div',{class:'fy-toolbar'},action('补发新闻摘要',()=>review(ctx,host,'发送新闻摘要','这会向当前配置的通知通道发送一份新闻汇总。',()=>mutation(ctx,'/api/news-digest',{holiday:ctx.state?.trading===false})))));
@@ -461,23 +463,63 @@ function planNoticeDetails(ctx,row) {
   return details;
 }
 function pushLog(ctx) {
-  if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});let only='';
-  const container=el('div');let generation=0;
-  const load=async()=>{
-    const turn=++generation;
+  if(!editor(ctx))return privateView();
+  const host=el('div',{class:'fy-stack'}),channelHost=el('div',{class:'fy-stack'}),container=el('div');
+  const filter=select('push-delivery',[['','全部状态'],['sent','外发记录（含回执未知）'],['accepted','服务商已接收'],['queued','已排队'],['blocked','已拦截'],['not-sent','未发送'],['failed','发送失败'],['unknown','状态未知'],['released','占位已退回'],['internal','仅内部记录']],'');
+  const dayFilter=input('push-day','','date');
+  const active=()=>editor(ctx)&&!ctx.signal?.aborted;
+  const reader=ctx.channelReader||createChannelStatusReader({read:options=>ctx.api('/api/settings/feishu',options),active});
+  let generation=0,historyRows=[],historyState='loading',historyReplica=null;
+  function paintChannels(){
+    if(!active()){channelHost.replaceChildren(privateView());return;}
+    const roleReplica=channelReplica(ctx),replica=roleReplica??historyReplica;
+    const cards=['public','private'].map(kind=>{
+      const v=channelReadout(reader.snapshot(),channelRuntime(ctx),kind,replica,historyRows);
+      return el('section',{class:'fy-push-channel-summary','data-channel-kind':kind,'data-channel-health':v.status},
+       el('h3',{},(kind==='private'?'私密推送':'主推送')+' · '+v.label),
+       el('small',{},v.read+' · '+v.source+' · '+v.instance),el('p',{},v.reason),
+       el('dl',{class:'fy-push-times'},
+        [['当前连接',v.connection],['最近自检受理流水',date(v.lastProbeLogAt)],['最近服务商受理流水',date(v.lastAcceptedLogAt)],['最近原始发送时间',date(v.lastSentAt)],['最近失败流水',date(v.lastFailureLogAt)],['手机实际送达','未取得设备回执'],['配置持久化',v.persistence],['配置迁移',v.migration]].map(([key,value])=>[el('dt',{},key),el('dd',{},value)])));
+    });
+    channelHost.replaceChildren(el('section',{class:'fy-stack','aria-label':'当前双通道状态'},
+      el('div',{class:'fy-channel-health-grid'},cards),
+      roleReplica!==null&&historyReplica!==null&&roleReplica!==historyReplica?notice('身份接口与流水实例角色不一致，请核对实例。'):null,
+      notice(historyState==='ready'?'历史受理和失败仅来自本次读取的流水范围，不代表当前通道健康。':historyState==='loading'?'历史流水正在独立读取。':'历史流水暂不可用，不影响当前配置读取。'),
+      action('查看通道设置与安全测试',()=>{if(active())ctx.navigate('settings','channels');},'secondary')));
+  }
+  async function loadHistory(){
+    if(!active())return;
+    const turn=++generation,category=filter.value,day=dayFilter.value;
+    historyState='loading';historyRows=[];historyReplica=null;paintChannels();
     container.replaceChildren(notice('正在读取投递轨迹…'));
     try{
-      const data=await request(ctx,'/api/push-log?n=200'+(only?'&only=sent':''));
-      if(ctx.signal?.aborted || turn!==generation)return;
-      if(!editor(ctx)){container.replaceChildren(privateView());return;}
-      const instance=data.replica===true?'副本':data.replica===false?'主实例':'待核验';
-      const metrics=el('div',{class:'fy-metrics'},metric('今日外发记录',fmt(data.sentToday,0),'含回执未知'),metric('流水总数',fmt(data.count,0)),metric('本次显示',fmt(data.shown,0)),metric('实例身份',instance));
-      const rows=arr(data.log);
-      const timeline=rows.length?el('div',{class:'fy-timeline'},rows.map(row=>el('article',{class:'fy-news-item'},el('div',{class:'fy-item-head'},el('span',{class:'fy-tag'},row.deliveryLabel||row.status||'状态未知'),el('time',{},date(row.ts||row.time))),el('h3',{},row.title||'通知记录'),row.channel&&el('small',{},row.channel),el('p',{},row.error||row.note||row.text||'服务端未提供更多说明'),row.deliveryBasis&&el('small',{},row.deliveryBasis),planNoticeDetails(ctx,row)))):empty('尚无通知流水');
-      container.replaceChildren(el('div',{class:'fy-stack'},data.replica===true?notice('当前是副本，自动飞书推送已停用。'):null,metrics,timeline));
-    }catch(error){if(!ctx.signal?.aborted && turn===generation)failure(container,error,load);}
-  };
-  const filter=select('push-delivery',[['','全部状态'],['sent','外发记录（含回执未知）']],'');filter.addEventListener('change',()=>{only=filter.value;load();});host.append(panel('投递追踪','查看通道回执和各道推送门槛的处理结果。',el('div',{class:'fy-toolbar'},filter,action('重新读取',load)),container));queueMicrotask(load);return host;
+      const data=await request(ctx,'/api/push-log?n=200'+(category==='sent'?'&only=sent':''));
+      if(!active()||turn!==generation)return;
+      if(!Array.isArray(data?.log))throw Error('流水接口未返回有效记录集合');
+      historyRows=arr(data.log);historyState='ready';historyReplica=typeof data.replica==='boolean'?data.replica:null;paintChannels();
+      const instance=historyReplica===true?'副本':historyReplica===false?'主实例':'待核验';
+      const metrics=el('div',{class:'fy-metrics'},metric('今日外发记录',fmt(data.sentToday,0),'含回执未知'),metric('流水总数',fmt(data.count,0)),metric('本次读取',fmt(data.shown,0)),metric('实例身份',instance));
+      const rows=historyRows.map(row=>({row,view:projectPushLogReadout(row)})).filter(({view})=>
+       (!category||category==='sent'||view.category===category)&&(!day||view.day===day));
+      const timeline=rows.length?el('div',{class:'fy-push-history'},rows.map(({row,view})=>el('article',{class:'fy-push-record','data-delivery-category':view.category},
+       el('div',{class:'fy-push-record-head'},el('h3',{},row.title||'通知记录'),el('span',{class:'fy-push-status'},view.label)),
+       el('small',{},'流水时间 '+date(view.recordedAt)+(row.channel?' · '+row.channel:'')),
+       el('p',{},row.error||row.note||row.text||'服务端未提供更多说明'),
+       el('details',{class:'fy-details'},el('summary',{},'完整记录及时间依据'),
+        el('dl',{class:'fy-push-times'},
+         [['原始状态',row.status||'未知'],['消息生成时间',date(view.generatedAt)],['实际事件时间',date(view.eventAt)],['发送时间',date(view.sentAt)],['回执时间',date(view.receiptAt)],['手机实际送达','未取得设备回执']].map(([label,value])=>[el('dt',{},label),el('dd',{},value)])),
+        row.deliveryBasis&&el('p',{},row.deliveryBasis),row.error&&el('p',{},'原失败原因：'+row.error),row.note&&el('p',{},'原记录说明：'+row.note),row.text&&el('p',{},row.text)),
+       planNoticeDetails(ctx,row)))):empty('本次筛选没有匹配记录','仅筛选服务器本次返回的流水，不代表历史记录不存在。');
+      container.replaceChildren(el('div',{class:'fy-stack'},historyReplica===true?notice('当前是副本，自动飞书推送已停用。'):null,metrics,
+       el('p',{class:'fy-muted'},'本页显示 '+rows.length+' 条。日期按北京时间流水时间筛选，最多读取最近 200 条；未删除历史记录。'),timeline));
+    }catch(error){if(active()&&turn===generation){historyState='unavailable';historyRows=[];paintChannels();failure(container,Error('历史流水读取失败或字段缺失，请重新读取。'),loadHistory);}}
+  }
+  const reload=()=>{void reader.refresh(true);void loadHistory();};
+  filter.addEventListener('change',loadHistory);dayFilter.addEventListener('change',loadHistory);
+  host.append(channelHost,panel('投递追踪','查看通道回执和各道推送门槛的处理结果。',
+   el('div',{class:'fy-toolbar fy-push-filters'},field('投递状态',filter),field('流水日期',dayFilter),action('重新读取',reload)),container));
+  reader.subscribe(paintChannels,ctx.signal);ctx.onState?.(paintChannels);
+  queueMicrotask(loadHistory);return host;
 }
 function messageComposer(ctx) {
   if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});const title=input('title','','text',{required:true,maxlength:40});const content=el('textarea',{class:'fy-input',name:'text',required:true,maxlength:4000,rows:7});const channel=select('channel',[['private','个人私密通道']],'private');
@@ -497,12 +539,15 @@ function messageComposer(ctx) {
 function settingsRead(ctx,read,render) {
   if(!editor(ctx))return privateView();
   const box=el('div',{class:'fy-stack'},notice('正在读取设置…'));
+  let generation=0;
   const load=async()=>{
+    if(!editor(ctx)||ctx.signal?.aborted)return;
+    const turn=++generation;
     try {
       const data=await read();
-      if(!ctx.signal?.aborted)box.replaceChildren(render(data,load));
+      if(editor(ctx)&&!ctx.signal?.aborted&&turn===generation)box.replaceChildren(render(data,load));
     }catch(error){
-      if(!ctx.signal?.aborted)failure(box,error,load);
+      if(editor(ctx)&&!ctx.signal?.aborted&&turn===generation)failure(box,error,load);
     }
   };
   load();return box;
@@ -614,8 +659,8 @@ function channelCard(ctx,kind,initial) {
     if(data?.ok!==true||!Number.isSafeInteger(data.revision)||typeof data[kind]?.configured!=='boolean')
       throw Error('缺少飞书配置回执，请重新读取。');
     const channel=data[kind];
-    const state=notice(label+' · '+(channel.configured?'已配置 '+(channel.masked||''):channel.status==='invalid'?'配置待核对':'未配置')+
-      ' · 签名密钥'+(channel.hasSecret?'已设置':'未设置'));
+    const state=notice(label+' · '+(channel.status==='invalid'?'配置待核对':channel.configured?'已配置 '+(channel.masked||''):'未配置')+
+      ' · 签名密钥'+(channel.hasSecret===true?'已设置':channel.hasSecret===false?'未设置':'状态待核验'));
     const mode=select('mode',[['save','保存路由'],...(channel.configured?[['disable','停用路由']]:[])],'save');
     const hook=input('webhook','','password',{placeholder:channel.configured?'留空沿用已保存地址':'输入机器人 Webhook',autocomplete:'off',spellcheck:false});
     const secret=input('secret','','password',{autocomplete:'new-password',placeholder:'留空沿用当前签名设置'});
@@ -719,7 +764,9 @@ function channels(ctx) {
         ctx.notify('邮件路由已保存并读回。','success');await reload();return '邮件路由已保存。';
       }}),action('放弃邮件草稿并重新读取',reload));
   });
-  const host=el('div',{class:'fy-stack'},feishu,mail);
+  const channelStatus=el('div',{'aria-live':'polite'});
+  watchChannelStatus(ctx,()=>{const pub=channelStatusFor(ctx,'public'),priv=channelStatusFor(ctx,'private');channelStatus.replaceChildren(notice('主推送 · '+pub.label+'；私密推送 · '+priv.label),notice(pub.reason+'；'+priv.reason));});
+  const host=el('div',{class:'fy-stack'},panel('当前双通道状态','原配置表单与实时状态分离，读取失败不代表未配置。',channelStatus),feishu,mail);
   if(ctx.auth?.pushRole!=='replica')host.append(action('发送通道自检',()=>review(ctx,host,'发送一条私密通道自检消息',
     '将向当前已配置的私密机器人发送一条自检消息。',async()=>{
       const r=await mutation(ctx,'/api/test-push',{});
@@ -898,7 +945,22 @@ function diagnostics(ctx){
  if(!editor(ctx))return privateView();
  const fields=[['taskState','后台任务'],['staleState','更新时效'],['poolBasis','候选口径'],['needRule','条件门槛'],['empSkip','模型跳过原因'],['ztPreRules','形态规则'],['trendScanProg','扫描进度'],['ztPreBasis','形态来源'],['trendScanBasis','扫描来源'],['steadyUpBasis','稳态来源']];
  function record(value,depth=0){if(value==null)return el('span',{class:'fy-muted'},'尚无记录');if(typeof value!=='object')return el('span',{},String(value));if(depth>5)return el('span',{},'深层记录');if(Array.isArray(value))return el('div',{class:'fy-list'},value.map(item=>el('div',{class:'fy-item'},record(item,depth+1))));return el('dl',{class:'fy-facts'},Object.entries(value).filter(([key])=>!/(?:token|secret|password|webhook|credential)/i.test(key)).map(([key,item])=>el('div',{},el('dt',{},key),el('dd',{},typeof item==='object'&&item?el('details',{class:'fy-details'},el('summary',{},'查看记录'),record(item,depth+1)):record(item,depth+1)))));}
- const host=el('div',{class:'fy-stack'}),paint=()=>{if(!ctx.signal?.aborted)host.replaceChildren(...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key]))));};paint();ctx.onState?.(paint);return host;
+ const details=el('div',{class:'fy-stack'}),health=el('div',{'aria-live':'polite'});
+ const active=()=>editor(ctx)&&!ctx.signal?.aborted;
+ const reader=ctx.channelReader||createChannelStatusReader({read:options=>ctx.api('/api/settings/feishu',options),active});
+ function paintHealth(){
+  if(!active()){health.replaceChildren(privateView());return;}
+  const v=channelReadout(reader.snapshot(),channelRuntime(ctx),'private',channelReplica(ctx));
+  const pub=channelReadout(reader.snapshot(),channelRuntime(ctx),'public',channelReplica(ctx));
+  const issues=[pub,v].filter(c=>c.status!=='configured'||c.conflict);
+  health.replaceChildren(el('strong',{},issues.length?'配置需核对':'配置已读取；连接、持久化及设备送达仍待现场验证'),
+   el('p',{class:'fy-muted'},'主推送：'+pub.label+' · 私密推送：'+v.label+' · '+v.instance),
+   ...issues.map(c=>notice(c.reason)),notice(v.persistence+'。站内诊断不发送消息，不证明设备已接收。'));
+ }
+ const host=el('div',{class:'fy-stack'},panel('配置与私密通道健康','独立于飞书送达的站内诊断。',health,
+  el('div',{class:'fy-toolbar'},action('重新核对配置',()=>reader.refresh(true)),action('查看通知路由',()=>{if(active())ctx.navigate('settings','channels');}))),details);
+ const paint=()=>{if(active()){details.replaceChildren(...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key]))));paintHealth();}};
+ reader.subscribe(paintHealth,ctx.signal);paint();ctx.onState?.(paint);return host;
 }
 
 export function renderManualLearning(ctx) {
