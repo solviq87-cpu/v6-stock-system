@@ -1,0 +1,321 @@
+{
+  "fixture": "isolated-server",
+  "physicalDevices": false,
+  "paths": [
+    {
+      "width": 1440,
+      "name": "登录",
+      "elapsedMs": 2637,
+      "route": "",
+      "responses": [
+        "GET /api/config 200",
+        "GET /api/decision-center 200",
+        "GET /api/lock/status 200",
+        "GET /api/risk-workbench 200",
+        "GET /api/state 200",
+        "GET /api/stream 200",
+        "POST /api/lock/unlock 200"
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "市场行情",
+      "elapsedMs": 250,
+      "route": "#/pulse/market-overview",
+      "responses": []
+    },
+    {
+      "width": 1440,
+      "name": "账户风险",
+      "elapsedMs": 809,
+      "route": "#/assets/risk",
+      "responses": [
+        "GET /api/holdings 200",
+        "GET /api/risk-workbench 200"
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "板块主线",
+      "elapsedMs": 135,
+      "route": "#/pulse/sectors",
+      "responses": []
+    },
+    {
+      "width": 1440,
+      "name": "选股",
+      "elapsedMs": 131,
+      "route": "#/opportunities/ranked",
+      "responses": []
+    },
+    {
+      "width": 1440,
+      "name": "个股K线",
+      "elapsedMs": 1205,
+      "route": "#/pulse/chart",
+      "responses": [
+        "GET /api/kline 200",
+        "GET /api/research/shortline 200",
+        "GET /api/research/shortline 503",
+        "GET /api/risk-workbench 200"
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "策略依据",
+      "elapsedMs": 530,
+      "route": "#/lab/strategies",
+      "responses": [
+        "GET /api/reference-strategy-stats 200",
+        "GET /api/research/adaptive-latest 200",
+        "GET /api/research/strategy36 200",
+        "GET /api/strategy/dashboard 200"
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "原文证据",
+      "elapsedMs": 165,
+      "route": "#/lab/evidence",
+      "responses": [
+        "GET /api/research/news-evidence 200",
+        "GET /api/research/workspace 200"
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "模拟账户",
+      "elapsedMs": 499,
+      "route": "#/assets/paper",
+      "responses": [
+        "GET /api/paper 200",
+        "GET /api/paper/conditional-orders 200",
+        "GET /api/paper/execution-score 200"
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "持仓风险",
+      "elapsedMs": 231,
+      "route": "#/assets/holdings",
+      "responses": [
+        "GET /api/holdings 200"
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "推送回执",
+      "elapsedMs": 142,
+      "route": "#/inbox/push",
+      "responses": [
+        "GET /api/push-log 200"
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "收盘复盘",
+      "elapsedMs": 216,
+      "route": "#/pulse/review",
+      "responses": [
+        "GET /api/close-review-evidence 200"
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "自主学习",
+      "elapsedMs": 177,
+      "route": "#/lab/learning",
+      "responses": [
+        "GET /api/learn-status 200"
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "后台健康",
+      "elapsedMs": 233,
+      "route": "#/settings/diagnostics",
+      "responses": []
+    },
+    {
+      "width": 1440,
+      "name": "授权设置",
+      "elapsedMs": 920,
+      "route": "#/settings/preferences",
+      "responses": [
+        "GET /api/config 200",
+        "GET /api/lock/status 200",
+        "GET /api/state 200",
+        "GET /api/stream 200",
+        "POST /api/config 200"
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "同一会话切端与退出",
+      "elapsedMs": 1942,
+      "route": "#/settings/preferences",
+      "responses": [
+        "GET /api/research/shortline 200"
+      ]
+    },
+    {
+      "width": 390,
+      "name": "登录",
+      "elapsedMs": 798,
+      "route": "",
+      "responses": [
+        "GET /api/config 200",
+        "GET /api/lock/status 200",
+        "GET /api/state 200",
+        "POST /api/lock/unlock 200"
+      ]
+    },
+    {
+      "width": 390,
+      "name": "市场行情",
+      "elapsedMs": 138,
+      "route": "#/pulse/market-overview",
+      "responses": [
+        "GET /api/decision-center 200",
+        "GET /api/stream 200"
+      ]
+    },
+    {
+      "width": 390,
+      "name": "账户风险",
+      "elapsedMs": 408,
+      "route": "#/assets/risk",
+      "responses": [
+        "GET /api/holdings 200",
+        "GET /api/risk-workbench 200"
+      ]
+    },
+    {
+      "width": 390,
+      "name": "板块主线",
+      "elapsedMs": 65,
+      "route": "#/pulse/sectors",
+      "responses": []
+    },
+    {
+      "width": 390,
+      "name": "选股",
+      "elapsedMs": 73,
+      "route": "#/opportunities/ranked",
+      "responses": []
+    },
+    {
+      "width": 390,
+      "name": "个股K线",
+      "elapsedMs": 726,
+      "route": "#/pulse/chart",
+      "responses": [
+        "GET /api/kline 200",
+        "GET /api/research/shortline 200",
+        "GET /api/risk-workbench 200"
+      ]
+    },
+    {
+      "width": 390,
+      "name": "策略依据",
+      "elapsedMs": 2263,
+      "route": "#/lab/strategies",
+      "responses": [
+        "GET /api/reference-strategy-stats 200",
+        "GET /api/research/adaptive-latest 200",
+        "GET /api/research/shortline 200",
+        "GET /api/research/strategy36 200",
+        "GET /api/research/workspace 200",
+        "GET /api/strategy/dashboard 200"
+      ]
+    },
+    {
+      "width": 390,
+      "name": "原文证据",
+      "elapsedMs": 122,
+      "route": "#/lab/evidence",
+      "responses": [
+        "GET /api/research/news-evidence 200"
+      ]
+    },
+    {
+      "width": 390,
+      "name": "模拟账户",
+      "elapsedMs": 362,
+      "route": "#/assets/paper",
+      "responses": [
+        "GET /api/paper 200",
+        "GET /api/paper/conditional-orders 200",
+        "GET /api/paper/execution-score 200"
+      ]
+    },
+    {
+      "width": 390,
+      "name": "持仓风险",
+      "elapsedMs": 148,
+      "route": "#/assets/holdings",
+      "responses": [
+        "GET /api/holdings 200",
+        "GET /api/paper 200"
+      ]
+    },
+    {
+      "width": 390,
+      "name": "推送回执",
+      "elapsedMs": 163,
+      "route": "#/inbox/push",
+      "responses": [
+        "GET /api/push-log 200"
+      ]
+    },
+    {
+      "width": 390,
+      "name": "收盘复盘",
+      "elapsedMs": 106,
+      "route": "#/pulse/review",
+      "responses": [
+        "GET /api/close-review-evidence 200"
+      ]
+    },
+    {
+      "width": 390,
+      "name": "自主学习",
+      "elapsedMs": 116,
+      "route": "#/lab/learning",
+      "responses": [
+        "GET /api/learn-status 200"
+      ]
+    },
+    {
+      "width": 390,
+      "name": "后台健康",
+      "elapsedMs": 122,
+      "route": "#/settings/diagnostics",
+      "responses": []
+    },
+    {
+      "width": 390,
+      "name": "授权设置",
+      "elapsedMs": 715,
+      "route": "#/settings/preferences",
+      "responses": [
+        "GET /api/config 200",
+        "GET /api/lock/status 200",
+        "GET /api/state 200",
+        "GET /api/stream 200",
+        "POST /api/config 200"
+      ]
+    },
+    {
+      "width": 390,
+      "name": "同一会话切端与退出",
+      "elapsedMs": 1106,
+      "route": "#/settings/preferences",
+      "responses": [
+        "GET /api/research/shortline 200"
+      ]
+    }
+  ],
+  "externalRequests": [],
+  "pageErrors": []
+}

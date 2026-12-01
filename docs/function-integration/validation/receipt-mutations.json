@@ -1,0 +1,32 @@
+{
+  "normalExit": 0,
+  "results": [
+    {
+      "id": "accept-status-icon",
+      "target": "V6_BO/src/core/dashboard-view.js",
+      "childExit": 1,
+      "killed": true,
+      "failures": [
+        "not ok 1 - one original signal is bound to the same dispatch fact in the dashboard and the private receipt projection"
+      ]
+    },
+    {
+      "id": "lose-conflicting-edition",
+      "target": "V6_BO/src/core/dashboard-view.js",
+      "childExit": 1,
+      "killed": true,
+      "failures": [
+        "not ok 2 - gateway timeout and acceptance for the same signal, channel and clock cannot both settle that attempt"
+      ]
+    },
+    {
+      "id": "lose-unknown-at-summary",
+      "target": "V6_BO/src/core/dashboard-view.js",
+      "childExit": 1,
+      "killed": true,
+      "failures": [
+        "not ok 1 - one original signal is bound to the same dispatch fact in the dashboard and the private receipt projection"
+      ]
+    }
+  ]
+}

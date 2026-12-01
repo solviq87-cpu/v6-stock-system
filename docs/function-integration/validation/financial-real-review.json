@@ -21,14 +21,21 @@
     "status": "parsed-research-clues",
     "acceptedFinancialRows": 16,
     "ratio": 1.259930743101135,
-    "localKnownAt": 1796138780407,
+    "localKnownAt": 1796139831182,
     "researchSupport": 1,
     "researchMissing": [
       "freeCashflow"
     ],
     "researchScore": null,
     "productionEnabled": false,
-    "claimVerified": false
+    "claimVerified": false,
+    "accountingPeriod": {
+      "kind": "interval",
+      "start": "2026-01-01",
+      "end": "2026-09-30"
+    },
+    "accountingPeriodExpiresAt": 1801065600000,
+    "dataTimeBasis": "accounting-period-date"
   },
   "rows": [
     {
@@ -258,11 +265,11 @@
   ],
   "tests": {
     "files": 7,
-    "total": 104,
-    "pass": 104,
+    "total": 105,
+    "pass": 105,
     "fail": 0,
     "skip": 0,
-    "rawTapSha256": "8ba14790f2db4f57e309eef9a56d100dfa1589b994984acbb7cbd549d610ea23"
+    "rawTapSha256": "b504e39a76991ce3b728588b881e3cdd5a9494b59f404160ffa336f426d02dc1"
   },
   "restrictions": [
     "text-layer-not-visual-verification",

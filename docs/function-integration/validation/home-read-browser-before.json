@@ -1,0 +1,136 @@
+{
+  "gitHead": "02ce5c224efb3b01786da337dada0d27d066034a",
+  "sources": {
+    "V6_BO/public/nova/evolution-view.js": "823c4ac9cf2cb672f44ac09454a198adcc91d61907e1292e865d9208720f01f3",
+    "V6_BO/src/server/evolution-http.js": "300286f56f97099e1754e913e8fc4189d23b05b30dfe10518b2e4e6a9b16de8f",
+    "V6_BO/src/server/shortline-http.js": "82ff06e64d716731f77ec5dbbb6f6e586ca098a2d0dab9605c85cbbed8bf57d6",
+    "V6_BO/src/server/research-workspace-job.js": "9ba370a85b96667497ec4b8bbfc51663eecaf100fa95b5b216f97ad7c714d818"
+  },
+  "startedAt": "2026-12-01T15:40:32.930Z",
+  "scope": "empty native fixture; loopback only; no private archive, external transport or physical device",
+  "runs": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "rows": [
+        {
+          "phase": "initial",
+          "pathname": "/api/research/evolution",
+          "method": "GET",
+          "view": null,
+          "book": null,
+          "elapsedMs": 128,
+          "event": "requestfailed"
+        },
+        {
+          "phase": "remount",
+          "pathname": "/api/research/evolution",
+          "method": "GET",
+          "view": null,
+          "book": null,
+          "status": 503,
+          "elapsedMs": 48,
+          "event": "requestfinished",
+          "body": {
+            "ok": false,
+            "code": "WORKSPACE_BUSY",
+            "error": "研究档案任务正在运行，请稍后重试"
+          }
+        },
+        {
+          "phase": "remount",
+          "pathname": "/api/research/shortline",
+          "method": "GET",
+          "view": "notices",
+          "book": "main",
+          "status": 503,
+          "elapsedMs": 22,
+          "event": "requestfinished",
+          "body": {
+            "ok": false,
+            "code": "WORKSPACE_BUSY",
+            "error": "研究档案任务正在运行，请稍后重试"
+          }
+        }
+      ],
+      "direct": [
+        {
+          "pathname": "/api/research/evolution",
+          "view": "home",
+          "status": 200,
+          "ok": true,
+          "code": null
+        },
+        {
+          "pathname": "/api/research/shortline",
+          "view": "notices",
+          "status": 200,
+          "ok": true,
+          "code": null
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "rows": [
+        {
+          "phase": "initial",
+          "pathname": "/api/research/evolution",
+          "method": "GET",
+          "view": null,
+          "book": null,
+          "elapsedMs": 85,
+          "event": "requestfailed"
+        },
+        {
+          "phase": "remount",
+          "pathname": "/api/research/evolution",
+          "method": "GET",
+          "view": null,
+          "book": null,
+          "status": 503,
+          "elapsedMs": 35,
+          "event": "requestfinished",
+          "body": {
+            "ok": false,
+            "code": "WORKSPACE_BUSY",
+            "error": "研究档案任务正在运行，请稍后重试"
+          }
+        },
+        {
+          "phase": "remount",
+          "pathname": "/api/research/shortline",
+          "method": "GET",
+          "view": "notices",
+          "book": "main",
+          "status": 503,
+          "elapsedMs": 8,
+          "event": "requestfinished",
+          "body": {
+            "ok": false,
+            "code": "WORKSPACE_BUSY",
+            "error": "研究档案任务正在运行，请稍后重试"
+          }
+        }
+      ],
+      "direct": [
+        {
+          "pathname": "/api/research/evolution",
+          "view": "home",
+          "status": 200,
+          "ok": true,
+          "code": null
+        },
+        {
+          "pathname": "/api/research/shortline",
+          "view": "notices",
+          "status": 200,
+          "ok": true,
+          "code": null
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-01T15:40:40.996Z"
+}

@@ -1,5 +1,7 @@
 # 天枢智策 V6｜统一任务总表
 
+全功能真实接通、跨专项融合及生产遗留1–19项：独立PR #667 保留#661–664/#666父提交；[140行真实能力台账](docs/function-integration/tasks.tsv)、[总管原22项逐项回执](docs/function-integration/handoff22.tsv)及[完整交接](docs/function-integration/README.md)。代码、专项、组合、真实接口、浏览器双端、物理设备、生产部署与长期观察分轴；未合入dev、未部署、未通知、未交易。
+
 真实市场实战、生命周期与最终质量两批专项登记于[79项分轴台账](docs/real-world-quality/tasks.tsv)。独立PR #666 的实际源码、样本、失败与修复、性能及剩余现场条件见[交付索引](docs/real-world-quality/README.md)。
 
 智能判断、预测可靠性与计算恢复专项的26章需求、已有实现复核、双批整改及20类价值指标见[本轮台账](docs/intelligence-reliability/tasks.tsv)，代码与验证绑定 PR #665。各项限制和未测效果独立列出。[完整交接](docs/intelligence-reliability/README.md)

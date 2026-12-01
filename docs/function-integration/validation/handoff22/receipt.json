@@ -1,0 +1,167 @@
+{
+  "commit": "02ce5c224efb3b01786da337dada0d27d066034a",
+  "kind": "isolated fixtures and public archive replay, no production service",
+  "completedBy": "2026-12-01T15:20:21.423771+00:00",
+  "node": "v24.22.3",
+  "browser": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+  "viewports": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "routeCount": 81,
+      "cardAndActionRows": 1192,
+      "httpResponseEventsByStatus": {
+        "200": 62,
+        "503": 2
+      },
+      "pendingRoutesAtCapture": [
+        "pulse/review"
+      ],
+      "loadErrors": 0,
+      "pageFaults": 0,
+      "externalRequests": 0
+    },
+    {
+      "width": 1440,
+      "role": "view",
+      "routeCount": 81,
+      "cardAndActionRows": 533,
+      "httpResponseEventsByStatus": {
+        "200": 4
+      },
+      "pendingRoutesAtCapture": [
+        "pulse/review"
+      ],
+      "loadErrors": 0,
+      "pageFaults": 0,
+      "externalRequests": 0
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "routeCount": 81,
+      "cardAndActionRows": 1241,
+      "httpResponseEventsByStatus": {
+        "503": 2,
+        "200": 61
+      },
+      "pendingRoutesAtCapture": [],
+      "loadErrors": 0,
+      "pageFaults": 0,
+      "externalRequests": 0
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "routeCount": 81,
+      "cardAndActionRows": 582,
+      "httpResponseEventsByStatus": {
+        "200": 5
+      },
+      "pendingRoutesAtCapture": [],
+      "loadErrors": 0,
+      "pageFaults": 0,
+      "externalRequests": 0
+    }
+  ],
+  "cardFieldEvidence": {
+    "路由级，字段仍待核对": 1574,
+    "已核对渲染字段": 48,
+    "同一渲染代码行实读，字段归属须结合子组件": 1148,
+    "操作或跳转": 778
+  },
+  "inventoryIssues": [],
+  "nativeTestFiles": [
+    "V6_BO/tests/daily-pick-review.test.js",
+    "V6_BO/tests/fayo-home-account-readout.test.js",
+    "V6_BO/tests/fayo-decision-model.test.js",
+    "V6_BO/tests/real-world-candidate-funnel.test.js",
+    "V6_BO/tests/news-evidence-content-coverage.test.js",
+    "V6_BO/tests/paper-account-ledger.test.js",
+    "V6_BO/tests/paper-decision-plan.test.js",
+    "V6_BO/tests/research-evaluation-protocol.test.js",
+    "V6_BO/tests/factor-rank-baselines.test.js",
+    "V6_BO/tests/release-provenance.test.js",
+    "V6_BO/tests/source-package-http.test.js",
+    "V6_BO/tests/stock-observation-classification-revisions.test.js",
+    "V6_BO/tests/integrated-run-bundle.test.js"
+  ],
+  "tests": 124,
+  "passCount": 124,
+  "failCount": 0,
+  "skipped": 0,
+  "assets": {
+    "inventory.json.gz": {
+      "bytes": 235137,
+      "sha256": "5ccc73a01824346fddb40ebb289485c4ea95d7d6192c7e48d598c036dabfdc33",
+      "sourceBytes": 5548124,
+      "sourceSha256": "1695b94d4bfea90fbffd7ddb7e279afcb319007faebf2c5e095288538dc41b75"
+    },
+    "card-register.csv.gz": {
+      "bytes": 208055,
+      "sha256": "c4b7d6d20db2941b8cb719156fba5f39bea16d922c716be0fc14fd32f6aee919",
+      "sourceBytes": 3833833,
+      "sourceSha256": "39162bbcb79ccec662dc19842b5b4ca36b03c4dfda50f8039f08dc9b148c3055"
+    },
+    "stock-review.json": {
+      "bytes": 5601,
+      "sha256": "035bee49dcedc31b10b9b9f412d12257f13bd1698ce54ef52e06f6ea8730210d",
+      "sourceBytes": 5601,
+      "sourceSha256": "035bee49dcedc31b10b9b9f412d12257f13bd1698ce54ef52e06f6ea8730210d"
+    },
+    "archive-browser.json": {
+      "bytes": 9169,
+      "sha256": "18c8042ad5ec7b785571a78078feb3ae46931f23820e70896d21148129b55f55",
+      "sourceBytes": 9169,
+      "sourceSha256": "18c8042ad5ec7b785571a78078feb3ae46931f23820e70896d21148129b55f55"
+    },
+    "public-replay.json": {
+      "bytes": 3844,
+      "sha256": "5bc764b2c1372553a7994d4a5f1153a6de5a8ab835a794f14ce48e39de0d2772",
+      "sourceBytes": 3844,
+      "sourceSha256": "5bc764b2c1372553a7994d4a5f1153a6de5a8ab835a794f14ce48e39de0d2772"
+    },
+    "isolated-stock-desktop.png": {
+      "bytes": 82238,
+      "sha256": "7fd33f657dc72b55cb3f21d8eaf7902b31b8ecc9952ec4890a2c259c98a9ab77",
+      "sourceBytes": 82238,
+      "sourceSha256": "7fd33f657dc72b55cb3f21d8eaf7902b31b8ecc9952ec4890a2c259c98a9ab77"
+    },
+    "isolated-stock-mobile.png": {
+      "bytes": 73374,
+      "sha256": "4a8212b1c9526f21c7685cd5db96050992d26a4035baddb9b0ab5d0cba8158c2",
+      "sourceBytes": 73374,
+      "sourceSha256": "4a8212b1c9526f21c7685cd5db96050992d26a4035baddb9b0ab5d0cba8158c2"
+    },
+    "public-archive-desktop.png": {
+      "bytes": 125595,
+      "sha256": "4fe1ff0dce5cbcb51938477deda8431ed94dd8483ff84599fcdb5177848de213",
+      "sourceBytes": 125595,
+      "sourceSha256": "4fe1ff0dce5cbcb51938477deda8431ed94dd8483ff84599fcdb5177848de213"
+    },
+    "public-archive-mobile.png": {
+      "bytes": 65530,
+      "sha256": "757b9c6f15e28cf43fc1c77786ddc8ef052ea18b9309b35b39303b904bd4db5c",
+      "sourceBytes": 65530,
+      "sourceSha256": "757b9c6f15e28cf43fc1c77786ddc8ef052ea18b9309b35b39303b904bd4db5c"
+    },
+    "archived-strategy-desktop.png": {
+      "bytes": 152514,
+      "sha256": "c98b5913147d65a41c82a47e1a76f00a54a68ca9b2cb4409a54ce06be40e817b",
+      "sourceBytes": 152514,
+      "sourceSha256": "c98b5913147d65a41c82a47e1a76f00a54a68ca9b2cb4409a54ce06be40e817b"
+    },
+    "archived-strategy-mobile.png": {
+      "bytes": 56207,
+      "sha256": "97c703d9807942bbe32aac13023a10c3af7219bf32f0b18c3027fd1bc6f90c34",
+      "sourceBytes": 56207,
+      "sourceSha256": "97c703d9807942bbe32aac13023a10c3af7219bf32f0b18c3027fd1bc6f90c34"
+    },
+    "related-node-tests.tap.gz": {
+      "bytes": 5967,
+      "sha256": "75b8055ea95d78cc6198326fd00b43716200fc45e0f888aa3100df7730ee2205",
+      "sourceBytes": 13780,
+      "sourceSha256": "a8b7c9a8a4178895cc8eeb86f1c1b4c7883263ef3f841bba8dd04747c621045a"
+    }
+  }
+}

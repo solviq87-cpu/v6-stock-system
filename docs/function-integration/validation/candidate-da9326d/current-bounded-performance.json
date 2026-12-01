@@ -1,0 +1,1490 @@
+{
+  "startedAt": "2026-12-01T15:54:58.833963+00:00",
+  "endedAt": "2026-12-01T15:55:25.009994+00:00",
+  "node": "v22.23.5",
+  "baseline": "02ce5c224efb3b01786da337dada0d27d066034a",
+  "candidate": "da9326d346d867d5494fa69299be2b55c13f48ed",
+  "driverSha256": {
+    "docs/real-world-quality/performance.cjs": "c078acda35b40eac6b6184d0a872d05ad99c169a0a5010c42f415a73ee0134fe",
+    "docs/real-world-quality/validation/dual-client-load.cjs": "4c14c4d9e76e63b6f094c91fa954f8465224c7ea8f51a95f0e169b76f6cefc4e",
+    "docs/real-world-quality/validation/bounded-workloads.cjs": "cb7045589c4f5fd428534ebdaa513fa53190b2a96dad8630afcd9d6dff8ef975"
+  },
+  "runs": [
+    {
+      "category": "queue",
+      "version": "baseline",
+      "cwd": "/tmp/fayo-fi-perf-02ce5c2",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/performance.cjs",
+        "candidate"
+      ],
+      "startedAt": "2026-12-01T15:54:58.843152+00:00",
+      "durationWithSetupMs": 2103.9487220004958,
+      "exitCode": 0,
+      "result": {
+        "mode": "candidate",
+        "sourceSha256": "c81bd6ff7a8ee9ae328162557cf71d5bf71f7f23e490b389c124e4e459791a23",
+        "inputSha256": "d7604435dbaa0bc99856f8ae5b59f83b30315d48b0e09557bc32b916a8725a06",
+        "startArchiveBytes": 59737,
+        "elapsedMs": 1476.984,
+        "cpuMs": 1536.999,
+        "startRssBytes": 67514368,
+        "endRssBytes": 105381888,
+        "peakLifetimeRssKiB": 103420,
+        "recordReads": 24187,
+        "recordBytes": 15614384,
+        "diskPayloadGrowthBytes": 73814,
+        "fsInputBlocks": 0,
+        "fsOutputBlocks": 1432,
+        "localHttpRequests": 106,
+        "localHttp503": 10,
+        "localHttp200": 96,
+        "rxBytes": 38806,
+        "txBytes": 6996,
+        "externalRequests": 0,
+        "batchMs": {
+          "single": {
+            "n": 57,
+            "p50": 15.779,
+            "p95": 21.214,
+            "p99": 32.489,
+            "max": 32.489
+          },
+          "eight": {
+            "n": 7,
+            "p50": 87.477,
+            "p95": 93.013,
+            "p99": 93.013,
+            "max": 93.013
+          }
+        },
+        "eventLoopLagMs": {
+          "n": 106,
+          "p50": 8.947,
+          "p95": 14.83,
+          "p99": 18.075,
+          "max": 19.699
+        },
+        "quoteAgeAtDispatchMs": {
+          "n": 106,
+          "p50": 5850.058,
+          "p95": 66403.689,
+          "p99": 66455.366,
+          "max": 66467.06
+        },
+        "freshCounts": {
+          "within15s": 96,
+          "outside15s": 10
+        },
+        "pendingDepth": {
+          "before": 96,
+          "afterFirstPass": 10,
+          "end": 0,
+          "maximum": 96
+        },
+        "finalCounts": {
+          "total": 96,
+          "pending": 0,
+          "completed": 96,
+          "failed": 0,
+          "due": 0,
+          "attempts": 106
+        },
+        "finalReplayDigest": "bccb00c7ca71e9717bb7808e13390022c8d5c29f1d69ea5438af5421a70b6bee"
+      }
+    },
+    {
+      "category": "dual-risk",
+      "version": "baseline",
+      "cwd": "/tmp/fayo-fi-perf-02ce5c2",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/validation/dual-client-load.cjs",
+        "/tmp/fayo-fi-perf-02ce5c2"
+      ],
+      "startedAt": "2026-12-01T15:55:00.947230+00:00",
+      "durationWithSetupMs": 2507.2812090002117,
+      "exitCode": 0,
+      "result": {
+        "commit": "02ce5c224efb3b01786da337dada0d27d066034a",
+        "node": "v22.23.5",
+        "endedAt": "2026-12-01T15:55:02.214Z",
+        "configHash": "5cc516adc9bb4a7a66795f4e4187f7e5687b50c3c08231bf6561a9de39628112",
+        "config": {
+          "entries": [
+            "/",
+            "/m"
+          ],
+          "paths": [
+            "/api/lock/status",
+            "/api/risk-workbench?account=pool"
+          ],
+          "waves": 8,
+          "requestsPerWave": 6,
+          "role": "edit",
+          "account": "pool",
+          "stocks": 2
+        },
+        "warmupWaves": 1,
+        "requests": 48,
+        "expectedHttp200": 48,
+        "observedHttp200": 48,
+        "externalRequests": 0,
+        "physicalDevices": 0,
+        "tickHz": 100,
+        "scope": "local backend HTTP only; excludes device rendering and provider traffic",
+        "start": {
+          "ticks": 49,
+          "rssKiB": 102480,
+          "peakRssKiB": 116724,
+          "physicalReadBytes": 0,
+          "physicalWriteBytes": 73728
+        },
+        "end": {
+          "ticks": 55,
+          "rssKiB": 112052,
+          "peakRssKiB": 116724,
+          "physicalReadBytes": 0,
+          "physicalWriteBytes": 73728
+        },
+        "waves": [
+          {
+            "durationMs": 12.319412000000057,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 8.763320000000022,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 7.941092000000026,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 0,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 8.512793999999985,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 7.090368000000126,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 6.786821000000145,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 0,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 7.214416000000028,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 5.783619000000044,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          }
+        ]
+      }
+    },
+    {
+      "category": "notice-text",
+      "version": "baseline",
+      "cwd": "/tmp/fayo-fi-perf-02ce5c2",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/validation/bounded-workloads.cjs",
+        "/tmp/fayo-fi-perf-02ce5c2",
+        "notice-text"
+      ],
+      "startedAt": "2026-12-01T15:55:03.456010+00:00",
+      "durationWithSetupMs": 182.97200800043356,
+      "exitCode": 0,
+      "result": {
+        "scenario": "notice-text",
+        "node": "v22.23.5",
+        "platform": "linux",
+        "inputSha256": "9ae53fa1cedd65e60704b9e8fe8674baac3f13317709b6b4dab36e6f4cfe5817",
+        "samples": [
+          {
+            "durationMs": 29.884271000000012,
+            "cpuMs": 19.929,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          },
+          {
+            "durationMs": 28.11666600000001,
+            "cpuMs": 18.663,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          },
+          {
+            "durationMs": 21.815390999999977,
+            "cpuMs": 14.056,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          }
+        ],
+        "peakRssKiB": 61148,
+        "completedSamples": 3,
+        "result": {
+          "appended": 32,
+          "reused": 32,
+          "read": 32,
+          "headHash": "39359276eced4f0f8880f5561eec89b8dab6d982d95bca922bd33fa619835d21"
+        }
+      }
+    },
+    {
+      "category": "queue",
+      "version": "candidate",
+      "cwd": "/tmp/fayo-fi-final-da9326d",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/performance.cjs",
+        "candidate"
+      ],
+      "startedAt": "2026-12-01T15:55:03.639062+00:00",
+      "durationWithSetupMs": 2299.022319000869,
+      "exitCode": 0,
+      "result": {
+        "mode": "candidate",
+        "sourceSha256": "c81bd6ff7a8ee9ae328162557cf71d5bf71f7f23e490b389c124e4e459791a23",
+        "inputSha256": "d7604435dbaa0bc99856f8ae5b59f83b30315d48b0e09557bc32b916a8725a06",
+        "startArchiveBytes": 59737,
+        "elapsedMs": 1779.141,
+        "cpuMs": 1807.684,
+        "startRssBytes": 66457600,
+        "endRssBytes": 98246656,
+        "peakLifetimeRssKiB": 96420,
+        "recordReads": 24187,
+        "recordBytes": 15614384,
+        "diskPayloadGrowthBytes": 73814,
+        "fsInputBlocks": 0,
+        "fsOutputBlocks": 848,
+        "localHttpRequests": 106,
+        "localHttp503": 10,
+        "localHttp200": 96,
+        "rxBytes": 38806,
+        "txBytes": 6996,
+        "externalRequests": 0,
+        "batchMs": {
+          "single": {
+            "n": 57,
+            "p50": 16.054,
+            "p95": 21.807,
+            "p99": 28.362,
+            "max": 28.362
+          },
+          "eight": {
+            "n": 7,
+            "p50": 108.807,
+            "p95": 254.516,
+            "p99": 254.516,
+            "max": 254.516
+          }
+        },
+        "eventLoopLagMs": {
+          "n": 108,
+          "p50": 10.236,
+          "p95": 18.539,
+          "p99": 52.876,
+          "max": 59.341
+        },
+        "quoteAgeAtDispatchMs": {
+          "n": 106,
+          "p50": 5877.822,
+          "p95": 66694.441,
+          "p99": 66756.487,
+          "max": 66767.834
+        },
+        "freshCounts": {
+          "within15s": 96,
+          "outside15s": 10
+        },
+        "pendingDepth": {
+          "before": 96,
+          "afterFirstPass": 10,
+          "end": 0,
+          "maximum": 96
+        },
+        "finalCounts": {
+          "total": 96,
+          "pending": 0,
+          "completed": 96,
+          "failed": 0,
+          "due": 0,
+          "attempts": 106
+        },
+        "finalReplayDigest": "bccb00c7ca71e9717bb7808e13390022c8d5c29f1d69ea5438af5421a70b6bee"
+      }
+    },
+    {
+      "category": "dual-risk",
+      "version": "candidate",
+      "cwd": "/tmp/fayo-fi-final-da9326d",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/validation/dual-client-load.cjs",
+        "/tmp/fayo-fi-final-da9326d"
+      ],
+      "startedAt": "2026-12-01T15:55:05.938213+00:00",
+      "durationWithSetupMs": 2070.9217300009186,
+      "exitCode": 0,
+      "result": {
+        "commit": "da9326d346d867d5494fa69299be2b55c13f48ed",
+        "node": "v22.23.5",
+        "endedAt": "2026-12-01T15:55:06.777Z",
+        "configHash": "5cc516adc9bb4a7a66795f4e4187f7e5687b50c3c08231bf6561a9de39628112",
+        "config": {
+          "entries": [
+            "/",
+            "/m"
+          ],
+          "paths": [
+            "/api/lock/status",
+            "/api/risk-workbench?account=pool"
+          ],
+          "waves": 8,
+          "requestsPerWave": 6,
+          "role": "edit",
+          "account": "pool",
+          "stocks": 2
+        },
+        "warmupWaves": 1,
+        "requests": 48,
+        "expectedHttp200": 48,
+        "observedHttp200": 48,
+        "externalRequests": 0,
+        "physicalDevices": 0,
+        "tickHz": 100,
+        "scope": "local backend HTTP only; excludes device rendering and provider traffic",
+        "start": {
+          "ticks": 53,
+          "rssKiB": 106084,
+          "peakRssKiB": 121480,
+          "physicalReadBytes": 0,
+          "physicalWriteBytes": 61440
+        },
+        "end": {
+          "ticks": 59,
+          "rssKiB": 115488,
+          "peakRssKiB": 121480,
+          "physicalReadBytes": 0,
+          "physicalWriteBytes": 61440
+        },
+        "waves": [
+          {
+            "durationMs": 14.229450000000043,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 9.912472999999977,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 8.944434000000001,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 9.16379900000004,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 6.628943000000049,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 0,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 6.676045000000045,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 6.489884000000075,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 6.324664000000098,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 0,
+            "receivedHttpBodyBytes": 128712
+          }
+        ]
+      }
+    },
+    {
+      "category": "notice-text",
+      "version": "candidate",
+      "cwd": "/tmp/fayo-fi-final-da9326d",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/validation/bounded-workloads.cjs",
+        "/tmp/fayo-fi-final-da9326d",
+        "notice-text"
+      ],
+      "startedAt": "2026-12-01T15:55:08.009700+00:00",
+      "durationWithSetupMs": 195.94202999905974,
+      "exitCode": 0,
+      "result": {
+        "scenario": "notice-text",
+        "node": "v22.23.5",
+        "platform": "linux",
+        "inputSha256": "9ae53fa1cedd65e60704b9e8fe8674baac3f13317709b6b4dab36e6f4cfe5817",
+        "samples": [
+          {
+            "durationMs": 28.952685999999986,
+            "cpuMs": 20.002,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          },
+          {
+            "durationMs": 27.873580000000004,
+            "cpuMs": 16.639,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          },
+          {
+            "durationMs": 23.690363999999988,
+            "cpuMs": 15.405,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          }
+        ],
+        "peakRssKiB": 61348,
+        "completedSamples": 3,
+        "result": {
+          "appended": 32,
+          "reused": 32,
+          "read": 32,
+          "headHash": "39359276eced4f0f8880f5561eec89b8dab6d982d95bca922bd33fa619835d21"
+        }
+      }
+    },
+    {
+      "category": "queue",
+      "version": "candidate",
+      "cwd": "/tmp/fayo-fi-final-da9326d",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/performance.cjs",
+        "candidate"
+      ],
+      "startedAt": "2026-12-01T15:55:08.205772+00:00",
+      "durationWithSetupMs": 1979.4457070001954,
+      "exitCode": 0,
+      "result": {
+        "mode": "candidate",
+        "sourceSha256": "c81bd6ff7a8ee9ae328162557cf71d5bf71f7f23e490b389c124e4e459791a23",
+        "inputSha256": "d7604435dbaa0bc99856f8ae5b59f83b30315d48b0e09557bc32b916a8725a06",
+        "startArchiveBytes": 59737,
+        "elapsedMs": 1517.313,
+        "cpuMs": 1556.901,
+        "startRssBytes": 66760704,
+        "endRssBytes": 100249600,
+        "peakLifetimeRssKiB": 103760,
+        "recordReads": 24187,
+        "recordBytes": 15614384,
+        "diskPayloadGrowthBytes": 73814,
+        "fsInputBlocks": 0,
+        "fsOutputBlocks": 848,
+        "localHttpRequests": 106,
+        "localHttp503": 10,
+        "localHttp200": 96,
+        "rxBytes": 38806,
+        "txBytes": 6996,
+        "externalRequests": 0,
+        "batchMs": {
+          "single": {
+            "n": 57,
+            "p50": 15.47,
+            "p95": 19.168,
+            "p99": 28.645,
+            "max": 28.645
+          },
+          "eight": {
+            "n": 7,
+            "p50": 90.984,
+            "p95": 142.952,
+            "p99": 142.952,
+            "max": 142.952
+          }
+        },
+        "eventLoopLagMs": {
+          "n": 106,
+          "p50": 8.304,
+          "p95": 15.61,
+          "p99": 21.137,
+          "max": 62.485
+        },
+        "quoteAgeAtDispatchMs": {
+          "n": 106,
+          "p50": 5818.035,
+          "p95": 66443.377,
+          "p99": 66496.82,
+          "max": 66507.261
+        },
+        "freshCounts": {
+          "within15s": 96,
+          "outside15s": 10
+        },
+        "pendingDepth": {
+          "before": 96,
+          "afterFirstPass": 10,
+          "end": 0,
+          "maximum": 96
+        },
+        "finalCounts": {
+          "total": 96,
+          "pending": 0,
+          "completed": 96,
+          "failed": 0,
+          "due": 0,
+          "attempts": 106
+        },
+        "finalReplayDigest": "bccb00c7ca71e9717bb7808e13390022c8d5c29f1d69ea5438af5421a70b6bee"
+      }
+    },
+    {
+      "category": "dual-risk",
+      "version": "candidate",
+      "cwd": "/tmp/fayo-fi-final-da9326d",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/validation/dual-client-load.cjs",
+        "/tmp/fayo-fi-final-da9326d"
+      ],
+      "startedAt": "2026-12-01T15:55:10.185337+00:00",
+      "durationWithSetupMs": 2017.4338560009346,
+      "exitCode": 0,
+      "result": {
+        "commit": "da9326d346d867d5494fa69299be2b55c13f48ed",
+        "node": "v22.23.5",
+        "endedAt": "2026-12-01T15:55:10.967Z",
+        "configHash": "5cc516adc9bb4a7a66795f4e4187f7e5687b50c3c08231bf6561a9de39628112",
+        "config": {
+          "entries": [
+            "/",
+            "/m"
+          ],
+          "paths": [
+            "/api/lock/status",
+            "/api/risk-workbench?account=pool"
+          ],
+          "waves": 8,
+          "requestsPerWave": 6,
+          "role": "edit",
+          "account": "pool",
+          "stocks": 2
+        },
+        "warmupWaves": 1,
+        "requests": 48,
+        "expectedHttp200": 48,
+        "observedHttp200": 48,
+        "externalRequests": 0,
+        "physicalDevices": 0,
+        "tickHz": 100,
+        "scope": "local backend HTTP only; excludes device rendering and provider traffic",
+        "start": {
+          "ticks": 49,
+          "rssKiB": 104844,
+          "peakRssKiB": 119408,
+          "physicalReadBytes": 0,
+          "physicalWriteBytes": 61440
+        },
+        "end": {
+          "ticks": 56,
+          "rssKiB": 114300,
+          "peakRssKiB": 119408,
+          "physicalReadBytes": 0,
+          "physicalWriteBytes": 61440
+        },
+        "waves": [
+          {
+            "durationMs": 12.39808000000005,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 8.263327000000004,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 7.855913999999984,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 8.818254000000024,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 6.6781769999998914,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 6.432176000000027,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 0,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 6.504099999999994,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 6.607551000000058,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          }
+        ]
+      }
+    },
+    {
+      "category": "notice-text",
+      "version": "candidate",
+      "cwd": "/tmp/fayo-fi-final-da9326d",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/validation/bounded-workloads.cjs",
+        "/tmp/fayo-fi-final-da9326d",
+        "notice-text"
+      ],
+      "startedAt": "2026-12-01T15:55:12.203612+00:00",
+      "durationWithSetupMs": 157.0848589999514,
+      "exitCode": 0,
+      "result": {
+        "scenario": "notice-text",
+        "node": "v22.23.5",
+        "platform": "linux",
+        "inputSha256": "9ae53fa1cedd65e60704b9e8fe8674baac3f13317709b6b4dab36e6f4cfe5817",
+        "samples": [
+          {
+            "durationMs": 24.775169000000005,
+            "cpuMs": 17.03,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          },
+          {
+            "durationMs": 23.605536999999998,
+            "cpuMs": 15.086,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          },
+          {
+            "durationMs": 21.472580000000008,
+            "cpuMs": 15.423,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          }
+        ],
+        "peakRssKiB": 61656,
+        "completedSamples": 3,
+        "result": {
+          "appended": 32,
+          "reused": 32,
+          "read": 32,
+          "headHash": "39359276eced4f0f8880f5561eec89b8dab6d982d95bca922bd33fa619835d21"
+        }
+      }
+    },
+    {
+      "category": "queue",
+      "version": "baseline",
+      "cwd": "/tmp/fayo-fi-perf-02ce5c2",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/performance.cjs",
+        "candidate"
+      ],
+      "startedAt": "2026-12-01T15:55:12.360824+00:00",
+      "durationWithSetupMs": 2053.465805000087,
+      "exitCode": 0,
+      "result": {
+        "mode": "candidate",
+        "sourceSha256": "c81bd6ff7a8ee9ae328162557cf71d5bf71f7f23e490b389c124e4e459791a23",
+        "inputSha256": "d7604435dbaa0bc99856f8ae5b59f83b30315d48b0e09557bc32b916a8725a06",
+        "startArchiveBytes": 59737,
+        "elapsedMs": 1570.107,
+        "cpuMs": 1612.939,
+        "startRssBytes": 65642496,
+        "endRssBytes": 103337984,
+        "peakLifetimeRssKiB": 100916,
+        "recordReads": 24187,
+        "recordBytes": 15614384,
+        "diskPayloadGrowthBytes": 73814,
+        "fsInputBlocks": 0,
+        "fsOutputBlocks": 848,
+        "localHttpRequests": 106,
+        "localHttp503": 10,
+        "localHttp200": 96,
+        "rxBytes": 38806,
+        "txBytes": 6996,
+        "externalRequests": 0,
+        "batchMs": {
+          "single": {
+            "n": 57,
+            "p50": 15.228,
+            "p95": 19.777,
+            "p99": 28.913,
+            "max": 28.913
+          },
+          "eight": {
+            "n": 7,
+            "p50": 98.652,
+            "p95": 161.742,
+            "p99": 161.742,
+            "max": 161.742
+          }
+        },
+        "eventLoopLagMs": {
+          "n": 106,
+          "p50": 9.546,
+          "p95": 16.971,
+          "p99": 33.129,
+          "max": 39.315
+        },
+        "quoteAgeAtDispatchMs": {
+          "n": 106,
+          "p50": 5823.229,
+          "p95": 66496.461,
+          "p99": 66549.674,
+          "max": 66559.343
+        },
+        "freshCounts": {
+          "within15s": 96,
+          "outside15s": 10
+        },
+        "pendingDepth": {
+          "before": 96,
+          "afterFirstPass": 10,
+          "end": 0,
+          "maximum": 96
+        },
+        "finalCounts": {
+          "total": 96,
+          "pending": 0,
+          "completed": 96,
+          "failed": 0,
+          "due": 0,
+          "attempts": 106
+        },
+        "finalReplayDigest": "bccb00c7ca71e9717bb7808e13390022c8d5c29f1d69ea5438af5421a70b6bee"
+      }
+    },
+    {
+      "category": "dual-risk",
+      "version": "baseline",
+      "cwd": "/tmp/fayo-fi-perf-02ce5c2",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/validation/dual-client-load.cjs",
+        "/tmp/fayo-fi-perf-02ce5c2"
+      ],
+      "startedAt": "2026-12-01T15:55:14.414390+00:00",
+      "durationWithSetupMs": 2043.503946999408,
+      "exitCode": 0,
+      "result": {
+        "commit": "02ce5c224efb3b01786da337dada0d27d066034a",
+        "node": "v22.23.5",
+        "endedAt": "2026-12-01T15:55:15.218Z",
+        "configHash": "5cc516adc9bb4a7a66795f4e4187f7e5687b50c3c08231bf6561a9de39628112",
+        "config": {
+          "entries": [
+            "/",
+            "/m"
+          ],
+          "paths": [
+            "/api/lock/status",
+            "/api/risk-workbench?account=pool"
+          ],
+          "waves": 8,
+          "requestsPerWave": 6,
+          "role": "edit",
+          "account": "pool",
+          "stocks": 2
+        },
+        "warmupWaves": 1,
+        "requests": 48,
+        "expectedHttp200": 48,
+        "observedHttp200": 48,
+        "externalRequests": 0,
+        "physicalDevices": 0,
+        "tickHz": 100,
+        "scope": "local backend HTTP only; excludes device rendering and provider traffic",
+        "start": {
+          "ticks": 51,
+          "rssKiB": 105948,
+          "peakRssKiB": 120636,
+          "physicalReadBytes": 0,
+          "physicalWriteBytes": 73728
+        },
+        "end": {
+          "ticks": 59,
+          "rssKiB": 115276,
+          "peakRssKiB": 120636,
+          "physicalReadBytes": 0,
+          "physicalWriteBytes": 73728
+        },
+        "waves": [
+          {
+            "durationMs": 13.866950000000088,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 20,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 9.497091999999952,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 0,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 8.614395000000059,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 10.199310999999966,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 6.338855999999964,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 7.362603999999919,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 20,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 9.547998000000007,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 0,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 6.546518999999989,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          }
+        ]
+      }
+    },
+    {
+      "category": "notice-text",
+      "version": "baseline",
+      "cwd": "/tmp/fayo-fi-perf-02ce5c2",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/validation/bounded-workloads.cjs",
+        "/tmp/fayo-fi-perf-02ce5c2",
+        "notice-text"
+      ],
+      "startedAt": "2026-12-01T15:55:16.458784+00:00",
+      "durationWithSetupMs": 168.51648800002295,
+      "exitCode": 0,
+      "result": {
+        "scenario": "notice-text",
+        "node": "v22.23.5",
+        "platform": "linux",
+        "inputSha256": "9ae53fa1cedd65e60704b9e8fe8674baac3f13317709b6b4dab36e6f4cfe5817",
+        "samples": [
+          {
+            "durationMs": 28.165881,
+            "cpuMs": 22.308,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          },
+          {
+            "durationMs": 22.237494000000012,
+            "cpuMs": 15.796,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          },
+          {
+            "durationMs": 22.98729400000002,
+            "cpuMs": 19.417,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          }
+        ],
+        "peakRssKiB": 62296,
+        "completedSamples": 3,
+        "result": {
+          "appended": 32,
+          "reused": 32,
+          "read": 32,
+          "headHash": "39359276eced4f0f8880f5561eec89b8dab6d982d95bca922bd33fa619835d21"
+        }
+      }
+    },
+    {
+      "category": "queue",
+      "version": "baseline",
+      "cwd": "/tmp/fayo-fi-perf-02ce5c2",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/performance.cjs",
+        "candidate"
+      ],
+      "startedAt": "2026-12-01T15:55:16.627377+00:00",
+      "durationWithSetupMs": 1927.8180330002215,
+      "exitCode": 0,
+      "result": {
+        "mode": "candidate",
+        "sourceSha256": "c81bd6ff7a8ee9ae328162557cf71d5bf71f7f23e490b389c124e4e459791a23",
+        "inputSha256": "d7604435dbaa0bc99856f8ae5b59f83b30315d48b0e09557bc32b916a8725a06",
+        "startArchiveBytes": 59737,
+        "elapsedMs": 1477.16,
+        "cpuMs": 1533.181,
+        "startRssBytes": 69726208,
+        "endRssBytes": 103985152,
+        "peakLifetimeRssKiB": 102036,
+        "recordReads": 24187,
+        "recordBytes": 15614384,
+        "diskPayloadGrowthBytes": 73814,
+        "fsInputBlocks": 0,
+        "fsOutputBlocks": 848,
+        "localHttpRequests": 106,
+        "localHttp503": 10,
+        "localHttp200": 96,
+        "rxBytes": 38806,
+        "txBytes": 6996,
+        "externalRequests": 0,
+        "batchMs": {
+          "single": {
+            "n": 57,
+            "p50": 14.532,
+            "p95": 21.389,
+            "p99": 27.6,
+            "max": 27.6
+          },
+          "eight": {
+            "n": 7,
+            "p50": 85.603,
+            "p95": 157.963,
+            "p99": 157.963,
+            "max": 157.963
+          }
+        },
+        "eventLoopLagMs": {
+          "n": 107,
+          "p50": 8.761,
+          "p95": 16.583,
+          "p99": 31.561,
+          "max": 36.056
+        },
+        "quoteAgeAtDispatchMs": {
+          "n": 106,
+          "p50": 5794.34,
+          "p95": 66408.062,
+          "p99": 66456.223,
+          "max": 66467.281
+        },
+        "freshCounts": {
+          "within15s": 96,
+          "outside15s": 10
+        },
+        "pendingDepth": {
+          "before": 96,
+          "afterFirstPass": 10,
+          "end": 0,
+          "maximum": 96
+        },
+        "finalCounts": {
+          "total": 96,
+          "pending": 0,
+          "completed": 96,
+          "failed": 0,
+          "due": 0,
+          "attempts": 106
+        },
+        "finalReplayDigest": "bccb00c7ca71e9717bb7808e13390022c8d5c29f1d69ea5438af5421a70b6bee"
+      }
+    },
+    {
+      "category": "dual-risk",
+      "version": "baseline",
+      "cwd": "/tmp/fayo-fi-perf-02ce5c2",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/validation/dual-client-load.cjs",
+        "/tmp/fayo-fi-perf-02ce5c2"
+      ],
+      "startedAt": "2026-12-01T15:55:18.555296+00:00",
+      "durationWithSetupMs": 2074.4181209993258,
+      "exitCode": 0,
+      "result": {
+        "commit": "02ce5c224efb3b01786da337dada0d27d066034a",
+        "node": "v22.23.5",
+        "endedAt": "2026-12-01T15:55:19.386Z",
+        "configHash": "5cc516adc9bb4a7a66795f4e4187f7e5687b50c3c08231bf6561a9de39628112",
+        "config": {
+          "entries": [
+            "/",
+            "/m"
+          ],
+          "paths": [
+            "/api/lock/status",
+            "/api/risk-workbench?account=pool"
+          ],
+          "waves": 8,
+          "requestsPerWave": 6,
+          "role": "edit",
+          "account": "pool",
+          "stocks": 2
+        },
+        "warmupWaves": 1,
+        "requests": 48,
+        "expectedHttp200": 48,
+        "observedHttp200": 48,
+        "externalRequests": 0,
+        "physicalDevices": 0,
+        "tickHz": 100,
+        "scope": "local backend HTTP only; excludes device rendering and provider traffic",
+        "start": {
+          "ticks": 50,
+          "rssKiB": 105760,
+          "peakRssKiB": 120464,
+          "physicalReadBytes": 0,
+          "physicalWriteBytes": 73728
+        },
+        "end": {
+          "ticks": 56,
+          "rssKiB": 115340,
+          "peakRssKiB": 120464,
+          "physicalReadBytes": 0,
+          "physicalWriteBytes": 73728
+        },
+        "waves": [
+          {
+            "durationMs": 12.244438999999943,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 8.835820000000012,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 7.608218999999963,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 8.175515000000019,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 0,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 6.908154000000081,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 6.696185000000014,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 9.491282999999953,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 6.397364000000039,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 0,
+            "receivedHttpBodyBytes": 128712
+          }
+        ]
+      }
+    },
+    {
+      "category": "notice-text",
+      "version": "baseline",
+      "cwd": "/tmp/fayo-fi-perf-02ce5c2",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/validation/bounded-workloads.cjs",
+        "/tmp/fayo-fi-perf-02ce5c2",
+        "notice-text"
+      ],
+      "startedAt": "2026-12-01T15:55:20.631097+00:00",
+      "durationWithSetupMs": 177.38973400082614,
+      "exitCode": 0,
+      "result": {
+        "scenario": "notice-text",
+        "node": "v22.23.5",
+        "platform": "linux",
+        "inputSha256": "9ae53fa1cedd65e60704b9e8fe8674baac3f13317709b6b4dab36e6f4cfe5817",
+        "samples": [
+          {
+            "durationMs": 27.070769000000013,
+            "cpuMs": 20.059,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          },
+          {
+            "durationMs": 27.618224999999995,
+            "cpuMs": 18.492,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          },
+          {
+            "durationMs": 25.603527000000014,
+            "cpuMs": 18.489,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          }
+        ],
+        "peakRssKiB": 61784,
+        "completedSamples": 3,
+        "result": {
+          "appended": 32,
+          "reused": 32,
+          "read": 32,
+          "headHash": "39359276eced4f0f8880f5561eec89b8dab6d982d95bca922bd33fa619835d21"
+        }
+      }
+    },
+    {
+      "category": "queue",
+      "version": "candidate",
+      "cwd": "/tmp/fayo-fi-final-da9326d",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/performance.cjs",
+        "candidate"
+      ],
+      "startedAt": "2026-12-01T15:55:20.808608+00:00",
+      "durationWithSetupMs": 1947.8632310001558,
+      "exitCode": 0,
+      "result": {
+        "mode": "candidate",
+        "sourceSha256": "c81bd6ff7a8ee9ae328162557cf71d5bf71f7f23e490b389c124e4e459791a23",
+        "inputSha256": "d7604435dbaa0bc99856f8ae5b59f83b30315d48b0e09557bc32b916a8725a06",
+        "startArchiveBytes": 59737,
+        "elapsedMs": 1501.041,
+        "cpuMs": 1555.978,
+        "startRssBytes": 65859584,
+        "endRssBytes": 103391232,
+        "peakLifetimeRssKiB": 101464,
+        "recordReads": 24187,
+        "recordBytes": 15614384,
+        "diskPayloadGrowthBytes": 73814,
+        "fsInputBlocks": 0,
+        "fsOutputBlocks": 848,
+        "localHttpRequests": 106,
+        "localHttp503": 10,
+        "localHttp200": 96,
+        "rxBytes": 38806,
+        "txBytes": 6996,
+        "externalRequests": 0,
+        "batchMs": {
+          "single": {
+            "n": 57,
+            "p50": 15.281,
+            "p95": 18.97,
+            "p99": 25.627,
+            "max": 25.627
+          },
+          "eight": {
+            "n": 7,
+            "p50": 85.596,
+            "p95": 154.273,
+            "p99": 154.273,
+            "max": 154.273
+          }
+        },
+        "eventLoopLagMs": {
+          "n": 107,
+          "p50": 9.172,
+          "p95": 15.775,
+          "p99": 19.515,
+          "max": 43.859
+        },
+        "quoteAgeAtDispatchMs": {
+          "n": 106,
+          "p50": 5820.31,
+          "p95": 66431.654,
+          "p99": 66480.878,
+          "max": 66490.515
+        },
+        "freshCounts": {
+          "within15s": 96,
+          "outside15s": 10
+        },
+        "pendingDepth": {
+          "before": 96,
+          "afterFirstPass": 10,
+          "end": 0,
+          "maximum": 96
+        },
+        "finalCounts": {
+          "total": 96,
+          "pending": 0,
+          "completed": 96,
+          "failed": 0,
+          "due": 0,
+          "attempts": 106
+        },
+        "finalReplayDigest": "bccb00c7ca71e9717bb7808e13390022c8d5c29f1d69ea5438af5421a70b6bee"
+      }
+    },
+    {
+      "category": "dual-risk",
+      "version": "candidate",
+      "cwd": "/tmp/fayo-fi-final-da9326d",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/validation/dual-client-load.cjs",
+        "/tmp/fayo-fi-final-da9326d"
+      ],
+      "startedAt": "2026-12-01T15:55:22.756552+00:00",
+      "durationWithSetupMs": 2079.640362000646,
+      "exitCode": 0,
+      "result": {
+        "commit": "da9326d346d867d5494fa69299be2b55c13f48ed",
+        "node": "v22.23.5",
+        "endedAt": "2026-12-01T15:55:23.610Z",
+        "configHash": "5cc516adc9bb4a7a66795f4e4187f7e5687b50c3c08231bf6561a9de39628112",
+        "config": {
+          "entries": [
+            "/",
+            "/m"
+          ],
+          "paths": [
+            "/api/lock/status",
+            "/api/risk-workbench?account=pool"
+          ],
+          "waves": 8,
+          "requestsPerWave": 6,
+          "role": "edit",
+          "account": "pool",
+          "stocks": 2
+        },
+        "warmupWaves": 1,
+        "requests": 48,
+        "expectedHttp200": 48,
+        "observedHttp200": 48,
+        "externalRequests": 0,
+        "physicalDevices": 0,
+        "tickHz": 100,
+        "scope": "local backend HTTP only; excludes device rendering and provider traffic",
+        "start": {
+          "ticks": 50,
+          "rssKiB": 105764,
+          "peakRssKiB": 120048,
+          "physicalReadBytes": 0,
+          "physicalWriteBytes": 73728
+        },
+        "end": {
+          "ticks": 57,
+          "rssKiB": 115248,
+          "peakRssKiB": 120048,
+          "physicalReadBytes": 0,
+          "physicalWriteBytes": 73728
+        },
+        "waves": [
+          {
+            "durationMs": 12.451225000000022,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 10.051347999999962,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 9.402274000000034,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 10.27503999999999,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 7.3934710000000905,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 7.150138999999967,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 0,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 6.939461000000051,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          },
+          {
+            "durationMs": 6.6994099999999435,
+            "commonScopeHash": "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1",
+            "serverCpuMs": 10,
+            "receivedHttpBodyBytes": 128712
+          }
+        ]
+      }
+    },
+    {
+      "category": "notice-text",
+      "version": "candidate",
+      "cwd": "/tmp/fayo-fi-final-da9326d",
+      "command": [
+        "/tmp/fayo-verify-raw/runtime/node_modules/.bin/node",
+        "docs/real-world-quality/validation/bounded-workloads.cjs",
+        "/tmp/fayo-fi-final-da9326d",
+        "notice-text"
+      ],
+      "startedAt": "2026-12-01T15:55:24.836554+00:00",
+      "durationWithSetupMs": 173.235302001558,
+      "exitCode": 0,
+      "result": {
+        "scenario": "notice-text",
+        "node": "v22.23.5",
+        "platform": "linux",
+        "inputSha256": "9ae53fa1cedd65e60704b9e8fe8674baac3f13317709b6b4dab36e6f4cfe5817",
+        "samples": [
+          {
+            "durationMs": 26.596194999999994,
+            "cpuMs": 16.977,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          },
+          {
+            "durationMs": 25.867110999999994,
+            "cpuMs": 16.442,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          },
+          {
+            "durationMs": 24.442889000000008,
+            "cpuMs": 17.037,
+            "inputBlocks": 0,
+            "outputBlocks": 256,
+            "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+          }
+        ],
+        "peakRssKiB": 62296,
+        "completedSamples": 3,
+        "result": {
+          "appended": 32,
+          "reused": 32,
+          "read": 32,
+          "headHash": "39359276eced4f0f8880f5561eec89b8dab6d982d95bca922bd33fa619835d21"
+        }
+      }
+    }
+  ],
+  "comparability": {
+    "queue": {
+      "successfulRuns": 6,
+      "distinctInputsAndOutputs": [
+        [
+          "c81bd6ff7a8ee9ae328162557cf71d5bf71f7f23e490b389c124e4e459791a23",
+          "d7604435dbaa0bc99856f8ae5b59f83b30315d48b0e09557bc32b916a8725a06",
+          "bccb00c7ca71e9717bb7808e13390022c8d5c29f1d69ea5438af5421a70b6bee"
+        ]
+      ]
+    },
+    "dual-risk": {
+      "successfulRuns": 6,
+      "distinctInputsAndOutputs": [
+        [
+          "5cc516adc9bb4a7a66795f4e4187f7e5687b50c3c08231bf6561a9de39628112",
+          "388ab3371ce0f9610619d8f31aabee1eeba89b2619584568b62ed0dfdd0c33f1"
+        ]
+      ]
+    },
+    "notice-text": {
+      "successfulRuns": 6,
+      "distinctInputsAndOutputs": [
+        [
+          "9ae53fa1cedd65e60704b9e8fe8674baac3f13317709b6b4dab36e6f4cfe5817",
+          "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+        ]
+      ]
+    }
+  }
+}

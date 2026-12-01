@@ -1,0 +1,205 @@
+{
+  "githubFailedSource": "da9326d346d867d5494fa69299be2b55c13f48ed",
+  "githubRun": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46683407857",
+  "githubLogRawSha256": "3d7c1deb43721c13fb3a9d74d5908fcf95f7f27270c88c152936d4567d0b4000",
+  "githubFailureLines": [
+    11685,
+    11707
+  ],
+  "files": {
+    "V6_BO/src/core/manual-decision-loop.js": {
+      "before": "332d817f377dff5dfcda91d975dc30f7769fe6442b3379a72e2a25bdfe2766d5",
+      "after": "1fb7fc7d3534b9e545b68d820233bae85adc24839aaa71cdac9ee1904e27e3a7"
+    },
+    "V6_BO/src/core/research-workspace-store.js": {
+      "before": "c9dffa3346b54a3c4f84454ff5256dc2d9a12a629a03f65178e0e277cdb6c37a",
+      "after": "504e9ae8ab5319e4ba2e26f5cdf3269a78e693b617d7d1d8b28eb820768748fe"
+    },
+    "V6_BO/src/server/repair-pattern-delivery.js": {
+      "before": "d564fbcb57448d914e406d654fdfff172a83d637209534a1d9448d90054e335a",
+      "after": "a95819692818e4b69085f45c4e526087277e379428ee678383e31bd6bdedb664"
+    },
+    "V6_BO/tests/confirmed-participation-ledger.test.js": {
+      "before": "38a8917e901720b8a718702c03a6acd60d2f84af6ce006598f25d3f06e4495af",
+      "after": "971425004113ccdf2a2046cbc6bf61e79619db1a5c6736ba0e57fa3d0646c04f"
+    },
+    "V6_BO/tests/manual-decision-lock-conflict.test.js": {
+      "before": "c13320c32f6132d92581195528aff9f2b0bec3c262759bc6397936c368332a99",
+      "after": "225e77e25945323dc81da7c505df84ae1e059b31de08319745723136bfda20d1"
+    }
+  },
+  "suites": {
+    "manual-guard-ci-excerpt.log.gz": {
+      "rawBytes": 2408,
+      "rawSha256": "cee4e03823c20ce86cbf0e3523523f93dcf0a510cc29368b763a88a7cf8c8c89",
+      "gzipSha256": "0cab098be3fc6187aa65e0eafd2f60df3f262615463e11c90fae79f8a606a578"
+    },
+    "manual-guard-race-before.tap.gz": {
+      "rawBytes": 2594,
+      "rawSha256": "6c246f8edab75af45e50d7cfde5b82a62f508a7cb38bfa858a16b1b0408ad314",
+      "gzipSha256": "91f61250ca17f8e6beed8e1a0a53a52fe3b96333470c19c4f940342d18d2d2a9"
+    },
+    "manual-guard-sync-before.tap.gz": {
+      "rawBytes": 990,
+      "rawSha256": "942e3f70c9f05b759297c74856837fadfd69337c880cf866fa341dd8d7e9137b",
+      "gzipSha256": "99872c0dd7f82ccebd73161a5f9b53cfb334bf2045f784893599975e59ed8e76"
+    },
+    "manual-guard-after.tap.gz": {
+      "rawBytes": 20161,
+      "rawSha256": "4ee15de56038573a45380321a1dd494a5dcb1645838cd6c2afe8ebd600e85ae5",
+      "gzipSha256": "42a612a189ffe518a7d7f13bfdff31136f40a1c40b1b575f5e0f36e2e5491435"
+    },
+    "manual-guard-combined.tap.gz": {
+      "rawBytes": 80179,
+      "rawSha256": "e29c536f3d3901f776804fb1f83ed950757ea68d90019d37aeb9e7850ff2cd90",
+      "gzipSha256": "1d7a31eec76f7b8ac44ad7a4d91e7d36f3692e606b95f23bf967d8807f371e15"
+    },
+    "manual-guard-repeat.tap.gz": {
+      "rawBytes": 29614,
+      "rawSha256": "f0a06a0750c62b79b20dd6f2aef172592b6041e1cf1599af06deb323406d8ef7",
+      "gzipSha256": "bd2dfac41f9981c2c293502221cd55602db6aac50e8a8adf72328621e653c87a"
+    }
+  },
+  "repeat": [
+    {
+      "run": 1,
+      "exit": 0,
+      "rawSha256": "89174f7d172593ec9568d7920e0ec926d29f305717b31a42c2fb72d85f051513"
+    },
+    {
+      "run": 2,
+      "exit": 0,
+      "rawSha256": "b13e79ab910137ddd021a439edced88f741d845d9870540d27b9c415a69dbc38"
+    },
+    {
+      "run": 3,
+      "exit": 0,
+      "rawSha256": "d31b3730f4a571f5e0c58a08556a62044b31ba66530b3841aa0137341000af78"
+    },
+    {
+      "run": 4,
+      "exit": 0,
+      "rawSha256": "b579edcecdc7ced2e95b09017a965a0f7b087251ea33a391a5b17b9b3339596c"
+    },
+    {
+      "run": 5,
+      "exit": 0,
+      "rawSha256": "e482a27a64e43b93516e4985f00a5f32c656a1aca9574fe5e455a0b264dd77cf"
+    },
+    {
+      "run": 6,
+      "exit": 0,
+      "rawSha256": "e3a5a4d10a7f57505734218005872469103e7fe4a7a9e46c1d0dec63689d355b"
+    },
+    {
+      "run": 7,
+      "exit": 0,
+      "rawSha256": "788c88a229c8fd2bcfd3ab09af29dfef4b607a8669d619692871eba0fc9f22a4"
+    },
+    {
+      "run": 8,
+      "exit": 0,
+      "rawSha256": "4826cba729c0fdb13c5099c5b5bb1b34dbc7fef0f417ceca9ad3a4896f52b9d6"
+    },
+    {
+      "run": 9,
+      "exit": 0,
+      "rawSha256": "9ce60823e09922c1637aee3d0cca1a3c0cdac834375eee57db50c2c013e46a58"
+    },
+    {
+      "run": 10,
+      "exit": 0,
+      "rawSha256": "6d98542c779b070763ae0fc2e6a2e336e31a656b051e7a4f2ed0016b5537a4d6"
+    },
+    {
+      "run": 11,
+      "exit": 0,
+      "rawSha256": "385a72042277f798182ed676c7c0a8f84b88160a830ecf44ccb0f48859e14ce2"
+    },
+    {
+      "run": 12,
+      "exit": 0,
+      "rawSha256": "1ebfc31ac195fdcedccf532d54eaf3386596e2cc2c270623d2ab1bad5979ffba"
+    },
+    {
+      "run": 13,
+      "exit": 0,
+      "rawSha256": "d9abba5e1a882d15a945471d43941dfae12086b89c7ee23825ee47301a52740b"
+    },
+    {
+      "run": 14,
+      "exit": 0,
+      "rawSha256": "b254b3be3ab635c8b3d28047a6d6ef03ea6b874b549f841464241c754cced0c6"
+    },
+    {
+      "run": 15,
+      "exit": 0,
+      "rawSha256": "57da042de26ceae0506fbb814fd976f5ef870d84fb7bb98589246d1159563dda"
+    },
+    {
+      "run": 16,
+      "exit": 0,
+      "rawSha256": "21f84d3fa3734de6b533d7ac21f317fc3ffcf2e65923e472217614954a946a5f"
+    },
+    {
+      "run": 17,
+      "exit": 0,
+      "rawSha256": "272030c2c15f2d962ec59bab38db11aadfdab80b6925878379844b0184b16f1c"
+    },
+    {
+      "run": 18,
+      "exit": 0,
+      "rawSha256": "4d230ed7f7861a9cf644908800a61644e9f3a1e58161b0b6feaf9695c1de030a"
+    },
+    {
+      "run": 19,
+      "exit": 0,
+      "rawSha256": "ad03a8c37f335288858696de9757f26799d1803ea40b6bdd2e7c38cc72e1acc4"
+    },
+    {
+      "run": 20,
+      "exit": 0,
+      "rawSha256": "38e87ff1e704bd145ef90e494d049aa74a03d94ae037bb942ac3f2b88b5b7fc2"
+    },
+    {
+      "run": 21,
+      "exit": 0,
+      "rawSha256": "98d21833fe5629c119beba1249a32ffdf34e0c1e5c0ac955460bf7b357a4f444"
+    },
+    {
+      "run": 22,
+      "exit": 0,
+      "rawSha256": "e4cf8cd7cdf8e9e3b0ccbae69be81d1877479fcc62edaef933c5a33d830e061d"
+    },
+    {
+      "run": 23,
+      "exit": 0,
+      "rawSha256": "d9944f04b58afe4ba4c85b46b47df49c0ea574f043fdfde8bad30e87de8b5299"
+    },
+    {
+      "run": 24,
+      "exit": 0,
+      "rawSha256": "66b136dd34028dfbf8a4ec20127cb2f6e540b44e54498e6aca39afec69f9c3ae"
+    }
+  ],
+  "combinedFiles": [
+    "V6_BO/tests/repair-pattern-candidate-budget.test.js",
+    "V6_BO/tests/repair-pattern-delivery.test.js",
+    "V6_BO/tests/repair-pattern-evaluation.test.js",
+    "V6_BO/tests/repair-pattern-observation-reader.test.js",
+    "V6_BO/tests/repair-pattern-research.test.js",
+    "V6_BO/tests/repair-pattern-runtime-plan.test.js",
+    "V6_BO/tests/repair-pattern-second-review.test.js",
+    "V6_BO/tests/repair-pattern-server-wiring.test.js",
+    "V6_BO/tests/confirmed-participation-ledger.test.js",
+    "V6_BO/tests/manual-decision-loop.test.js",
+    "V6_BO/tests/manual-decision-lock-conflict.test.js",
+    "V6_BO/tests/e1-workspace-archive-integrity.test.js",
+    "V6_BO/tests/research-workspace-durability.test.js",
+    "V6_BO/tests/research-workspace-store.test.js",
+    "V6_BO/tests/research-workspace-authority.test.js",
+    "V6_BO/tests/fayo-r-manual-write-authority.test.js",
+    "V6_BO/tests/participation-manual-import.test.js",
+    "V6_BO/tests/daily-pick-review.test.js"
+  ]
+}
