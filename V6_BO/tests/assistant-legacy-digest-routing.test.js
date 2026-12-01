@@ -42,8 +42,10 @@ function fixture(preferences){
   vm.runInContext(section('const MSG_CAP =','// ⛔⛔ 返回值语义'),c);
   vm.runInContext(section('const _fsPrivateQueue =','// opts.priority'),c);
   vm.runInContext("let digestMorningSentDate='',digestNoonSentDate='',digestCloseSentDate='';",c);
-  const start=source.indexOf("  setInterval(guard('digest', async () => {"),end=source.indexOf('  }), 60 * 1000);',start);
+  const verifyTimer=require('./helpers/fayo-traced-scheduler-fixture').install(c,source,'digest',60000);
+  const start=source.indexOf("  tracedInterval('digest',guard('digest', async () => {"),end=source.indexOf('  }), 60 * 1000);',start);
   assert.ok(start>=0&&end>start);vm.runInContext(source.slice(start,end+'  }), 60 * 1000);'.length),c);
+  verifyTimer();
   c._fsQueue=queue((text,done)=>{f.publicSent.push(text);done(true,'isolated public');});
   f.dispatch=async()=>{for(let i=0;i<20;i++){
     while(f.waits.length)f.waits.shift()();while(f.slots.length)f.slots.shift().run();

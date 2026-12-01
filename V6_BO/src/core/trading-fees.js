@@ -1,8 +1,15 @@
 'use strict';
 const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+function validInstant(value){
+  if(typeof value!=='string')return false;
+  const match=/^(\d{4}-\d{2}-\d{2})[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
+  if(!match)return false;
+  const day=Date.parse(match[1]+'T00:00:00Z');
+  return Number.isFinite(day)&&new Date(day).toISOString().slice(0,10)===match[1]&&Number.isFinite(Date.parse(value));
+}
 const round=n=>Math.round((n+Number.EPSILON)*100)/100;
-function validateFeePolicy(p){if(p?.commissionScope!==undefined&&!['fill','order-day'].includes(p.commissionScope))throw Error('佣金汇总范围无效');if(p?.knownAt!==undefined&&(typeof p.knownAt!=='string'||!/(Z|[+-]\d{2}:\d{2})$/.test(p.knownAt)||!Number.isFinite(Date.parse(p.knownAt))))throw Error('费率已知时点无效');if(!p||typeof p.version!=='string'||!p.version.trim()||!['feeBps','minFee','sellTaxBps'].every(k=>typeof p[k]==='number'&&Number.isFinite(p[k])&&p[k]>=0)||p.feeBps>100||p.sellTaxBps>100||p.transferBps!==undefined&&(!Number.isFinite(p.transferBps)||p.transferBps<0||p.transferBps>100))throw Error('费率配置无效');}
-function validateFeeSchedules(rows){if(rows==null)return;if(!Array.isArray(rows)||!rows.length||rows.length>100)throw Error('费率生效表无效');let prev='';const versions=new Set();for(const row of rows){validateFeePolicy(row);if(!validDate(row.effectiveFrom)||row.effectiveFrom<=prev||versions.has(row.version))throw Error('费率日期或版本重复/非递增');if(row.knownAt!==undefined&&(typeof row.knownAt!=='string'||!/(Z|[+-]\d{2}:\d{2})$/.test(row.knownAt)||!Number.isFinite(Date.parse(row.knownAt))))throw Error('费率已知时点无效');prev=row.effectiveFrom;versions.add(row.version);}}
+function validateFeePolicy(p){if(p?.commissionScope!==undefined&&!['fill','order-day'].includes(p.commissionScope))throw Error('佣金汇总范围无效');if(p?.knownAt!==undefined&&!validInstant(p.knownAt))throw Error('费率已知时点无效');if(!p||typeof p.version!=='string'||!p.version.trim()||!['feeBps','minFee','sellTaxBps'].every(k=>typeof p[k]==='number'&&Number.isFinite(p[k])&&p[k]>=0)||p.feeBps>100||p.sellTaxBps>100||p.transferBps!==undefined&&(!Number.isFinite(p.transferBps)||p.transferBps<0||p.transferBps>100))throw Error('费率配置无效');}
+function validateFeeSchedules(rows){if(rows==null)return;if(!Array.isArray(rows)||!rows.length||rows.length>100)throw Error('费率生效表无效');let prev='';const versions=new Set();for(const row of rows){validateFeePolicy(row);if(!validDate(row.effectiveFrom)||row.effectiveFrom<=prev||versions.has(row.version))throw Error('费率日期或版本重复/非递增');if(row.knownAt!==undefined&&!validInstant(row.knownAt))throw Error('费率已知时点无效');prev=row.effectiveFrom;versions.add(row.version);}}
 // Keep the original total-once rounding, but refuse amounts outside safe cents.
 const safeMoney=n=>Number.isFinite(n)&&n>=0&&Number.isSafeInteger(Math.round(n*100))&&round(n)===n;
 function checkedMoney(n){if(!safeMoney(n))throw Error('成交金额或费用超出安全计算范围');return n;}

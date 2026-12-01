@@ -2,7 +2,7 @@
 // Append-only content-addressed private records. The hash proves consistency,
 // not provider authenticity, and missing historical evidence is never rebuilt.
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
-const {validateProductionSignalEvidence} = require('./signal-evidence-chain');
+const {validateProductionSignalEvidence,reviewProductionSignalEvidence} = require('./signal-evidence-chain');
 const MAX_FILE = 600 * 1024, MAX_RECORDS = 2000, MAX_BYTES = 16 * 1024 * 1024;
 const hash = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const day = at => new Date(at + 8 * 3600000).toISOString().slice(0, 10);
@@ -49,6 +49,10 @@ function appendEvidence(root,evidence,{clock=Date.now}={}) {
   fs.mkdirSync(dir,{recursive:true,mode:0o700});
   const file=path.join(dir,evidence.signalId+'.json');
   if(fs.existsSync(file)){const old=readFile(file);if(old.evidence.evidenceFingerprint!==evidence.evidenceFingerprint)throw Error('信号证据标识冲突');return {signalId:evidence.signalId,reused:true,status:'archived'};}
+  // Do not rewrite a historical record. Only new writes are subject to
+  // current semantic review, so legitimate partial observations are retained.
+  const review=reviewProductionSignalEvidence(evidence);
+  if(review.status==='invalid'||review.status==='contradiction'||review.missingReasons.includes('UNSUPPORTED_CALIBRATION_CLAIM'))throw Error('信号证据声明与原始内容不一致');
   const names=fs.readdirSync(dir).filter(name=>/^[a-f0-9]{64}\.json$/.test(name));
   let bytes=0;for(const name of names)bytes+=fs.lstatSync(path.join(dir,name)).size;
   const payload={schemaVersion:1,recordedAt,evidence},event={...payload,archiveHash:hash(payload)},raw=JSON.stringify(event);

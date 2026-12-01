@@ -27,3 +27,11 @@ test('F11.4 historical analogues use state/breadth only, preserve failed cases a
 test('F11.1 original model catalog retains fixed code revisions, weight declarations and unknown data licenses, without execution',()=>{
  const c=require('../config/open-model-library-20261114.json'),r=reviewCatalogRights(c,Date.parse('2026-11-28T10:00:00+08:00'));assert.equal(r.status,'declared-rights-inventory');assert.equal(r.entries.length,c.entries.length);assert.ok(r.codeVersionPinned>0);assert.ok(r.entries.every(x=>x.dataLicense.declaration===null&&x.weightLicense.checkpointDigest===null&&!x.runtimeAuthorized&&!x.installed&&!x.inferenceExecuted));assert.equal(r.weightLicenseCertified,0);assert.equal(r.dataLicenseCertified,0);assert.equal(reviewCatalogRights(c,Date.parse('2026-11-14T16:00:00+08:00')).status,'unknown');const bad=structuredClone(c);bad.entries[0].commit='latest';assert.equal(reviewCatalogRights(bad,Date.parse('2026-11-28T10:00:00+08:00')).status,'unknown');
 });
+
+test('a copied training phase cannot count as independent test coverage',()=>{
+ const f=fixture(),base=compareFrozenRankModels(f.options);
+ const phases={...f.phases,test:f.phases.train.slice(0,30).map(r=>({...r}))};
+ const baseline={...base,test:{...base.test,days:base.training.days.slice(0,5),coverage:{attemptedDays:5}}};
+ const result=compareStateAdaptation(phases,baseline,f.options);
+ assert.equal(result.test.comparable,0);assert.equal(result.test.incrementVsEqualPct,null);
+});

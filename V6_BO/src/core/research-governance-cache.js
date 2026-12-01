@@ -12,6 +12,8 @@ const REASONS = Object.freeze({
 });
 const timestamp = value => Number.isSafeInteger(value) && value > 0 ? value : null;
 const digest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+const {validPublication}=require('./corporate-actions');
+const dayValid=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+'T00:00:00Z'))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
 const FLAGS = Object.freeze({researchOnly: true, verifiedDecay: false, canTrade: false,
   canNotify: false, canApprove: false, productionWeightsChanged: false, writesAccount: false});
 function missing(status = 'missing-research', asOf = null) {
@@ -25,10 +27,10 @@ function project(report, now) {
       report.schemaVersion !== 1 || !digest(report.fingerprint) ||
       report.canTrade !== false || report.canNotify !== false || report.productionWeightsChanged !== false ||
       !g || g.mode !== 'fayo-research-governance-readonly' || g.schemaVersion !== 1 ||
-      !timestamp(g.asOf) || g.asOf > now || Date.parse(report.generatedAt) !== g.asOf ||
+      !timestamp(g.asOf) || g.asOf > now || !validPublication(report.generatedAt) || Date.parse(report.generatedAt) !== g.asOf ||
       g.canTrade !== false || g.canNotify !== false || g.canApprove !== false ||
       g.productionWeightsChanged !== false || g.writesAccount !== false || g.decay?.verifiedDecay !== false ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(report.day || '') || !Array.isArray(g.decay.reasons)) return null;
+      !dayValid(report.day) || !Array.isArray(g.decay.reasons)) return null;
   // Only known reason codes cross into the risk view; notes, plan identities,
   // local paths, model coefficients and private source payloads stay out.
   const reasons = [...new Set(g.decay.reasons.map(row => row?.code))]
@@ -39,13 +41,20 @@ function project(report, now) {
 }
 
 function createResearchGovernanceCache() {
-  let latest = null;
+  let latest = null, highWater = null;
+  const identity = v => JSON.stringify([v.sourceFingerprint,v.day,v.status,v.reasons.map(row=>row.code).sort()]);
   return {
     remember(report, {now = Date.now()} = {}) {
       const value = project(report, now);
       if (!value) { latest = null; return false; }
-      // Concurrent older reads cannot replace a newer snapshot.
-      if (!latest || value.asOf >= latest.asOf) latest = value;
+      // Conflicting same-time receipts cannot be resolved by arrival order.
+      // Invalidation must not reset the ordering boundary.
+      if (highWater!==null&&value.asOf<highWater) return false;
+      if (value.asOf===highWater) {
+        if (!latest||identity(latest)!==identity(value)) { latest=null; return false; }
+        return true;
+      }
+      highWater=value.asOf;latest=value;
       return true;
     },
     read({now = Date.now()} = {}) {
@@ -67,8 +76,10 @@ function strategyDecayFromProjection(value, {now = Date.now()} = {}) {
       !timestamp(value.asOf) || value.asOf > now || !digest(value.sourceFingerprint) ||
       Object.entries(FLAGS).some(([key, expected]) => value[key] !== expected) ||
       !['unknown', 'review-observed-unverified', 'stale-research'].includes(value.status) || !Array.isArray(value.reasons)) return base;
-  const observations = value.reasons.filter(row => Object.hasOwn(REASONS, row?.code))
-    .map(row => ({code: row.code, meaning: REASONS[row.code]}));
+  const observations = [...new Set(value.reasons.map(row=>row?.code))]
+    .filter(code=>Object.hasOwn(REASONS,code)).map(code=>({code,meaning:REASONS[code]}));
+  const derived=observations.some(row=>row.code!=='INSUFFICIENT_MATCHED_SAMPLES')?'review-observed-unverified':'unknown';
+  if(value.status!=='stale-research'&&value.status!==derived)return base;
   const stale = now - value.asOf > MAX_AGE_MS || value.status === 'stale-research';
   return {...base, status: stale ? 'stale-research' : value.status,
     evidenceAsOf: value.asOf, sourceFingerprint: value.sourceFingerprint, observations,

@@ -1,6 +1,7 @@
 'use strict';
 // Presentation projections only. No fetching, journal writes, trading or score mutation.
 const flags = {researchOnly:true,canTrade:false,canNotify:false,productionWeightsChanged:false};
+const {contextVisible}=require('../strategy/research-context-evidence');
 const arr = x => Array.isArray(x) ? x : [];
 const finite = x => typeof x === 'number' && Number.isFinite(x);
 const text = (x, max=300) => typeof x === 'string' ? x.slice(0,max) : '';
@@ -42,7 +43,58 @@ function buildHypothesisTimeline(state, asOf) {
     meaning:'冻结研究判断的变化记录；不同目标日的差异不等于因果解释，结果修订不重写首次评价'};
 }
 
-function summarizeConditions(evaluations,{asOf}={}) {
+// Review the reported condition against its original, decision-time reference.
+// Keep the legacy reported counts for historical compatibility, but never let
+// a raw pass flag substitute for a trace. No source or statistical certification.
+function reviewConditionTraces(evaluations,{asOf,symbol}={}){
+ const bounded=arr(evaluations),rows=[],refs=new Map();
+ const counts={support:0,opposition:0,missing:0,disabled:0};
+ const primitive=v=>finite(v)||typeof v==='boolean'||typeof v==='string'&&v.trim()!=='';
+ function compare(c){
+  const v=c.value,t=c.threshold;
+  switch(c.op){
+   case 'gt':case '>':return finite(v)&&finite(t)?v>t:null;
+   case 'gte':case '>=':return finite(v)&&finite(t)?v>=t:null;
+   case 'lt':case '<':return finite(v)&&finite(t)?v<t:null;
+   case 'lte':case '<=':return finite(v)&&finite(t)?v<=t:null;
+   case 'eq':case '===':return primitive(v)&&primitive(t)?v===t:null;
+   case '!==':return primitive(v)&&primitive(t)?v!==t:null;
+   case 'between':return finite(v)&&Array.isArray(t)&&t.length===2&&t.every(finite)&&t[0]<=t[1]?v>=t[0]&&v<=t[1]:null;
+   default:return null;
+  }
+ }
+ let omitted=Math.max(0,bounded.length-100);
+ for(const rule of bounded.slice(0,100)){
+  const checks=arr(rule?.checks);omitted+=Math.max(0,checks.length-100);
+  if(!checks.length){rows.push({ruleId:text(rule?.id,90),field:null,status:rule?.status==='disabled'?'disabled':'missing',reason:'NO_ORIGINAL_CONDITIONS',source:null,evidenceId:null,version:text(rule?.version,120)||null,availableAt:null});continue;}
+  for(const c of checks.slice(0,100)){
+   const e=c?.evidence,field=text(c?.field,90)||null,source=text(e?.source,160).trim()||null,id=text(e?.evidenceId,200).trim()||null;
+   let reason=null;
+   if(rule?.status==='disabled')reason='DISABLED';
+   else if(!c||c.missing||typeof c.pass!=='boolean')reason='ORIGINAL_CONDITION_UNKNOWN';
+   else if(!field||!source||!id||!e||typeof e.evidenceId!=='string'||e.evidenceId.length>=200||typeof e.source!=='string'||e.source.length>160)reason='MISSING_ORIGINAL_REFERENCE';
+   else if(!instant(asOf)||!contextVisible(e,asOf)||![e.observedAt,e.availableAt,e.recordedAt].every(t=>known(t,asOf))||e.observedAt>e.availableAt||e.availableAt>e.recordedAt)reason='INVALID_OR_LATE_EVIDENCE';
+   else if(e.expiresAt!=null&&(!instant(e.expiresAt)||e.expiresAt<=asOf))reason='EXPIRED_EVIDENCE';
+   else if(!/^\d{6}$/.test(symbol||'')||e.code!==symbol||e.symbol!=null&&e.symbol!==symbol)reason='UNBOUND_SECURITY_IDENTITY';
+   else if(!primitive(c.value)||e.unit!=null&&c.unit!==e.unit||compare(c)!==c.pass)reason='CONDITION_VALUE_OR_VERDICT_CONFLICT';
+   const row={ruleId:text(rule?.id,90),field,status:reason==='DISABLED'?'disabled':reason?'missing':c.pass?'support':'opposition',reason,
+    source,evidenceId:id,version:text(rule?.version,120)||null,availableAt:!reason?e.availableAt:null};
+   rows.push(row);
+   if(!reason){
+    const key=JSON.stringify([id,field]),fingerprint=JSON.stringify([c.value,c.unit??null]);
+    if(!refs.has(key))refs.set(key,{fingerprints:new Set(),rows:[]});
+    refs.get(key).fingerprints.add(fingerprint);refs.get(key).rows.push(row);
+   }
+  }
+ }
+ for(const g of refs.values())if(g.fingerprints.size>1)for(const row of g.rows){row.status='missing';row.reason='SAME_REFERENCE_FIELD_CONFLICT';row.availableAt=null;}
+ for(const r of rows)counts[r.status]++;
+ const complete=omitted===0&&counts.missing===0&&counts.support+counts.opposition>0;
+ return {schemaVersion:1,scope:'reported-rule-condition-traces',asOf:instant(asOf)?asOf:null,counts,rows,omitted,complete,
+  status:complete?'trace-complete-unverified':'incomplete',independenceCertified:false,independentConfirmations:null,
+  providerVerified:false,calibrationCertified:false,canTrade:false,canNotify:false};
+}
+function summarizeConditions(evaluations,{asOf,symbol}={}) {
   const rows = arr(evaluations).slice(0,100).map(r => {
     const checks = arr(r.checks), support=checks.filter(c=>c.pass===true&&!c.missing), opposition=checks.filter(c=>c.pass===false&&!c.missing), missing=checks.filter(c=>c.missing||c.pass!==true&&c.pass!==false);
 
@@ -81,6 +133,7 @@ function summarizeConditions(evaluations,{asOf}={}) {
   return {counterfactual:{status:counterfactual.length?'shared-reference-withholding':'no-shared-reference',
       rows:counterfactual,scoreRecomputed:false,independentEconomicValueVerified:false,
       basis:'同一原规则条件，撤去一个已知共享证据引用后只标未知；不重新训练、不反转条件、不计算买卖许可',canTrade:false},
+    reportedCountsOnly:true,traceReview:reviewConditionTraces(evaluations,{asOf,symbol}),
     total:rows.length,counts,rows,missingFields:[...needs].map(([field,ids])=>({field,strategies:[...ids]})),
     sharedEvidenceGroups,independenceCertified:false,independentConfirmations:null,
     independenceNote:'仅披露完全一致且时点有效的共享证据引用；不同引用或供应商不证明独立，未认证独立确认次数。',
@@ -173,7 +226,7 @@ function buildDecisionReview(result, {viewAt=result?.asOf}={}) {
     known(frozen.decisionAt,hypothesis.decisionAt)&&known(frozen.recordedAt,hypothesis.recordedAt)&&frozen.decisionAt<=frozen.recordedAt;
   item('frozen','原判断封存证据',frozenOK,frozen?.provider,null,frozen?.recordedAt,frozenOK?'原判断单独保留，不用新上下文替换':'原判断封存证据缺失或引用不一致');
   const ruleOK=r.research36?.code===s.symbol&&known(r.research36?.asOf,at);
-  const conditions=summarizeConditions(ruleOK?r.research36.evaluations:[],{asOf:at});
+  const conditions=summarizeConditions(ruleOK?r.research36.evaluations:[],{asOf:ruleOK?r.research36.asOf:at,symbol:s.symbol});
   const linkage=r.linkage||{}, linkOK=linkage.tradeDate===h.tradeDate&&safeDate(h.tradeDate,at);
   const boards=linkOK?arr(linkage.memberBoards).slice(0,6).map(x=>{
     const dated=x.sameQuoteDate===true&&x.quoteDate===h.tradeDate&&known(x.membersObservedAt,at)&&known(x.quoteAt,at);
@@ -184,7 +237,7 @@ function buildDecisionReview(result, {viewAt=result?.asOf}={}) {
   const event=r.priceEventResearch||{}, timeline=event.timeline||{total:0,limit:50,truncated:false,rows:[]};
   const current=arr(timeline.rows).find(x=>x.id===hypothesis?.hypothesisHash)||null;
   const blockers=arr(r.readiness?.blockers).map(x=>text(x)).filter(Boolean);
-  const nextChecks=[...new Set([...blockers,...conditions.missingFields.map(x=>'补齐 '+x.field),...(!frozenOK&&hypothesis?['核对原判断封存证据']:[])])].slice(0,50);
+  const nextChecks=[...new Set([...blockers,...conditions.missingFields.map(x=>'补齐 '+x.field),...conditions.traceReview.rows.filter(x=>x.status==='missing').map(x=>'核对原条件证据 '+(x.field||x.ruleId)+'：'+x.reason),...(!frozenOK&&hypothesis?['核对原判断封存证据']:[])])].slice(0,50);
   const validation=event.forwardValidation||{};
   const diagnostics=[{stage:'行情观察',status:text(h.status)||'unknown'},{stage:'归档证据',status:validBundle?'linked':'unknown'},
     {stage:'研究记忆',status:text(r.memory?.status)||'unknown'},{stage:'冻结判断',status:text(event.status)||'unknown'},
@@ -192,6 +245,12 @@ function buildDecisionReview(result, {viewAt=result?.asOf}={}) {
   return {schemaVersion:1,mode:'research-decision-review',...flags,symbol:text(s.symbol,6),provider:text(s.provider,160),asOf:at,viewAt,
     observationRevision:r.observation?.revision??null,evidenceBundleHash:validBundle?b.hash:null,tradeDate:safeDate(h.tradeDate,at),
     evidence,sourceRefs:refs,conditions,timeline,current,
+    evidenceConfidence:{schemaVersion:1,scope:'current-single-security-research-projection',asOf:at,
+      dataAuthenticity:{grade:'D',reason:'本地引用与时点不等于独立供应商真实性认证'},
+      engineeringReliability:{grade:'D',reason:'本报告不读取独立运行及CI回执'},
+      strategyEffect:{grade:conditions.traceReview.complete?'C':'D',reason:'条件可追溯或不足，不等于独立样本外效果'},
+      currentOpportunity:{grade:'D',reason:'本报告不拥有完整独立参与准入、风险及实证评价'},
+      aggregateGrade:null,probability:null,canTrade:false,canNotify:false},
     action:{label:'仅研究观察',currentState:current?.status||'unknown',nextCheckAt:current?.status==='pending'?current.dueAt:null,
       dueAt:current?.dueAt||null,nextChecks,prohibited:['旧行情不能作为实时入场依据','条件分与历史匹配频率不能替代涨停概率','研究结果不触发下单或外部通知']},
     marketPosition:{boards,role:'unknown',phase:'unknown',reason:'板块归属与同日数据可解释背景；缺少角色及阶段证据时不推断龙头或主线'},
@@ -202,4 +261,4 @@ function buildDecisionReview(result, {viewAt=result?.asOf}={}) {
       meaning:'原始日K收盘相对开盘的冻结研究结果；不是账户收益、涨停概率或四体系收益排名'},
     diagnostics};
 }
-module.exports={buildDecisionReview,buildHypothesisTimeline,summarizeConditions,summarizeRuleDisagreement,buildScreeningFunnel};
+module.exports={buildDecisionReview,buildHypothesisTimeline,summarizeConditions,reviewConditionTraces,summarizeRuleDisagreement,buildScreeningFunnel};

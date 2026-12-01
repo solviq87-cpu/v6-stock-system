@@ -12,3 +12,27 @@ test('frozen provenance, baseline and feed cannot silently change',()=>{const x=
 test('future bars, pre-close or future snapshots and premature signal timestamps reject',()=>{for(const clock of [NaN,Infinity,-1]){const q=fixture();assert.throws(()=>evaluate(cohort(q),q.market,{now:clock}),/时钟/);}const x=fixture();x.market.asOf=x.calendar[60];assert.throws(()=>evaluate(cohort(x),x.market,{now}),/未来/);const y=fixture();y.market.observedAt=at(y.market.asOf)-1;assert.throws(()=>evaluate(cohort(y),y.market,{now}),/时点/);const z=fixture();z.input.signals[0].signalAt=at(z.calendar[0])-1;assert.throws(()=>cohort(z),/时间/);const a=fixture();a.market.observedAt=now+1;assert.throws(()=>evaluate(cohort(a),a.market,{now}),/时点/);});
 test('signal IDs are unique but separate strategy cohorts remain independent',()=>{const x=fixture();x.input.signals.push({...x.input.signals[0]});assert.throws(()=>cohort(x),/ID/);x.input.signals[1].signalId='manual-1';x.input.signals[1].system='manual';const r=evaluate(cohort(x),x.market,{now});assert.equal(r.groups.length,2);assert.ok(r.groups.every(g=>g.signalCount===1));});
 test('real CLI freezes and evaluates to new files, refuses overwrites and reports pending without account changes',t=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'forward-signal-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));const x=fixture(5),input=path.join(dir,'in.json'),market=path.join(dir,'market.json'),frozen=path.join(dir,'cohort.json'),out=path.join(dir,'report.json'),script=path.resolve(__dirname,'../scripts/forward-signals.js');fs.writeFileSync(input,JSON.stringify(x.input));fs.writeFileSync(market,JSON.stringify(x.market));const run=args=>spawnSync(process.execPath,[script,...args],{encoding:'utf8'});assert.equal(run(['freeze',input,frozen]).status,0);const before=fs.readFileSync(frozen);assert.equal(run(['freeze',input,frozen]).status,1);assert.deepEqual(fs.readFileSync(frozen),before);assert.equal(run(['evaluate',frozen,market,out]).status,0);const saved=fs.readFileSync(out);assert.equal(JSON.parse(saved).records[0].windows[3].status,'pending');assert.equal(run(['evaluate',frozen,market,out]).status,1);assert.deepEqual(fs.readFileSync(out),saved);});
+
+test('numeric security identities never enter a frozen cohort or market lookup',()=>{
+ const x=fixture();x.input.signals[0].symbol=600519;assert.throws(()=>cohort(x),/ID/);
+ const y=fixture();y.market.stocks[0].symbol=600519;assert.throws(()=>evaluate(cohort(y),y.market,{now}),/股票/);
+});
+test('a late signal cannot observe a target close at or before its original signal instant',()=>{
+ for(const delta of [0,1000]){const x=fixture();x.input.signals[0].signalAt=at(x.calendar[1])+delta;
+  assert.throws(()=>evaluate(cohort(x),x.market,{now}),/倒填观察/);}
+});
+test('finite positive prices must not generate infinite or rounded total-loss observations',()=>{
+ for(const [base,target] of [[Number.MIN_VALUE,Number.MAX_VALUE],[Number.MAX_VALUE,Number.MIN_VALUE]]){
+  const x=fixture();x.input.signals[0].baselineClose=base;x.market.stocks[0].bars[0].close=base;
+  x.market.stocks[0].bars[1].close=target;
+  assert.throws(()=>evaluate(cohort(x),x.market,{now}),/有限数值范围/);
+ }
+});
+test('finite large observations cannot overflow the group mean',()=>{
+ const x=fixture(5);x.input.signals[0].baselineClose=1;x.market.stocks[0].bars[0].close=1;
+ x.market.stocks[0].bars[1].close=1e306;
+ x.input.signals.push({...x.input.signals[0],signalId:'another'});
+ const r=evaluate(cohort(x),x.market,{now});
+ assert.ok(Number.isFinite(r.groups[0].windows[0].meanPriceReturnPct));
+ assert.equal(r.groups[0].windows[0].meanPriceReturnPct,r.records[0].windows[0].priceReturnPct);
+});

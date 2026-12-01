@@ -91,12 +91,17 @@ function readDeepEvidence(root,{asOf=Date.now()}={}){
 function deepAccountProjection(book,quotes,{now=Date.now(),day}={}){
  if(!book?.account||!Number.isSafeInteger(book.revision))return null;
  const source=book.account,positions=[];let equity=finite(source.cash)?source.cash:null;
- const pending=Object.values(book.orders||{}).filter(item=>item?.state?.terminal!==true);
+ const orders=book.orders===undefined?{}:book.orders;
+ const ordersKnown=!!orders&&typeof orders==='object'&&!Array.isArray(orders);
+ const orderRows=ordersKnown?Object.values(orders):[];
+ const pending=orderRows.filter(item=>item?.state?.terminal!==true);
+ const orderStatusKnown=ordersKnown&&orderRows.every(item=>item?.order&&typeof item.state?.terminal==='boolean'&&
+  (item.state.terminal===true||['buy','sell'].includes(item.order.side)&&/^\d{6}$/.test(String(item.order.symbol))));
  const pendingBuyOrders=pending.filter(item=>item?.order?.side==='buy').length;
  const pendingSellOrders=pending.filter(item=>item?.order?.side==='sell').length;
  // Total cash remains part of equity. Existing buy reservations include the
  // authority's fee schedule, which this read-only adapter must not recalculate.
- const availableCash=pendingBuyOrders===0&&pending.length===pendingBuyOrders+pendingSellOrders&&finite(source.cash)?source.cash:null;
+ const availableCash=orderStatusKnown&&pendingBuyOrders===0&&pending.length===pendingBuyOrders+pendingSellOrders&&finite(source.cash)?source.cash:null;
  for(const [symbol,position] of Object.entries(source.positions||{})){
   const quote=quotes?.[symbol],quantity=position.quantity;
   // paperAuthorityQuotes already projects the original backend's gate and
@@ -105,14 +110,18 @@ function deepAccountProjection(book,quotes,{now=Date.now(),day}={}){
   const mark=boundQuoteValuationMark(quote,symbol,now);
   const fresh=mark.price!==null;
   if(!Number.isSafeInteger(quantity)||quantity<0||quantity>0&&!fresh)equity=null;
-  else if(equity!==null&&quantity>0)equity+=quantity*quote.price;
-  const pendingSells=Object.values(book.orders||{}).filter(item=>item?.order?.side==='sell'&&String(item.order.symbol)===symbol&&item.state?.terminal!==true);
-  const pendingSellQuantity=pendingSells.every(item=>Number.isSafeInteger(item.state?.remainingQuantity)&&item.state.remainingQuantity>=0)
+  else if(equity!==null&&quantity>0){
+   const value=quantity*mark.price,total=equity+value;
+   equity=finite(value)&&finite(total)?total:null;
+  }
+  const pendingSells=pending.filter(item=>item?.order?.side==='sell'&&String(item.order.symbol)===symbol);
+  const sellTotal=orderStatusKnown&&pendingSells.every(item=>Number.isSafeInteger(item.state?.remainingQuantity)&&item.state.remainingQuantity>=0)
    ?pendingSells.reduce((sum,item)=>sum+item.state.remainingQuantity,0):null;
+  const pendingSellQuantity=Number.isSafeInteger(sellTotal)?sellTotal:null;
   // Reuse the original account's lot and sell-reservation validation. The
   // historical projection conservatively displayed zero for over-reservation;
   // other invalid or incomplete authority evidence remains unknown.
-  const availability=typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)?positionAvailability(position,symbol,book.orders||{},day):null;
+  const availability=typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)?positionAvailability(position,symbol,ordersKnown?orders:null,day):null;
   const availableQuantity=quantity===0?0:availability?.sellabilityReasons.length===1&&availability.sellabilityReasons[0]==='FROZEN_SELL_QUANTITY_CONFLICT'
    ?0:availability?.sellableQuantity??null;
   positions.push({symbol,quantity,shares:quantity,availableQuantity,pendingSellQuantity,quote:fresh?quote:null});
@@ -173,7 +182,7 @@ function deepPortfolioInput(materials,snapshot){
 }
 
 function freezeInputFromSnapshot(root,{snapshot={},publicIntent={},requestId,now}){
- if(!snapshot.account||!(snapshot.account.equity>0))throw Error('原权威账户或当前持仓估值不完整，暂不能冻结同资金条件对照');
+ if(!snapshot.account||!finite(snapshot.account.equity)||!(snapshot.account.equity>0))throw Error('原权威账户或当前持仓估值不完整，暂不能冻结同资金条件对照');
  const {materials}=readDeepEvidence(root,{asOf:now}),portfolio=deepPortfolioInput(materials,snapshot);
  const alternatives=(publicIntent.alternatives||[]).map(row=>row.action==='hold'&&Array.isArray(row.weights)&&!row.weights.length
   ?{...row,weights:(snapshot.account.positions||[]).filter(p=>p.quantity>0).map(p=>({symbol:p.symbol,
@@ -190,6 +199,7 @@ function freezeInputFromSnapshot(root,{snapshot={},publicIntent={},requestId,now
 }
 
 async function runDeepResearch({root,shortlineRoot,newsRoot,backgroundRoot,now=Date.now(),snapshot={},replica=false}={}){
+ const began=process.hrtime.bigint();
  const E=require('./deep-research-evidence'),D=require('./deep-decision-research');
  const stored=readDeepEvidence(root,{asOf:now}),materials=stored.materials,missing=[];
  let archive=null,news=[];
@@ -239,7 +249,7 @@ async function runDeepResearch({root,shortlineRoot,newsRoot,backgroundRoot,now=D
   triggerCondition:decisions.rebalance.reason,currentRestriction:'等待新证据；原强制风险处置不受研究换仓门槛阻止',
   releaseCondition:'同周期改善依据足以覆盖全部成本及新增风险，并通过原审批'});
  const risks=projectDeepRisks([...(research.riskObservations||[]),...decisionRisks],{now});
- return {schemaVersion:1,mode:'fayo-deep-research',generatedAt:now,researchOnly:true,canTrade:false,canNotify:false,
+ const report={schemaVersion:1,mode:'fayo-deep-research',generatedAt:now,researchOnly:true,canTrade:false,canNotify:false,
   writesAccount:false,replica,revision:stored.revision,research,decisions,alternatives:{...frozen,replay,
    replayLimit:20,replayMeaning:'只对最近20份已冻结方案进行有界只读对照，历史封存和已存复盘全部保留'},
   riskObservations:risks,riskLevels:RISK_LEVELS,missing,background,
@@ -248,5 +258,13 @@ async function runDeepResearch({root,shortlineRoot,newsRoot,backgroundRoot,now=D
    executionCapacityMeaning:'研究金额参与率及历史前日成交股数只是研究容量近似；比例不宽于原后台，实际交易仍检查原当日累计股数、已成交量、报价与权限'},
   authority:{account:snapshot.account?'original-readonly':'unavailable',execution:'original-permissions-and-risk-only'}
  };
+ const M=require('./market-mechanism-journal');
+ report.marketMechanismHistory=M.history(stored.events,now,Store);
+ report.marketMechanismEffectCoverage=M.evaluationCoverage(report,Number(process.hrtime.bigint()-began)/1e6);
+ return report;
 }
-module.exports={TYPES,SUBTYPE,safeMaterial,importDeepEvidence,readDeepEvidence,runDeepResearch,freezeInputFromSnapshot,deepPortfolioInput,deepAccountProjection,projectDeepRisks,RISK_LEVELS};
+async function archiveMarketMechanisms(p,authorize){
+ if(p.replica)throw Object.assign(Error('副本不能写入研究档案'),{httpStatus:403});
+ return require('./market-mechanism-journal').archive(p.root,p.input,{store:Store,authorize,runReport:()=>runDeepResearch(p)});
+}
+module.exports={TYPES,SUBTYPE,safeMaterial,importDeepEvidence,readDeepEvidence,runDeepResearch,archiveMarketMechanisms,freezeInputFromSnapshot,deepPortfolioInput,deepAccountProjection,projectDeepRisks,RISK_LEVELS};

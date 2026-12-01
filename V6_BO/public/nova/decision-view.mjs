@@ -159,7 +159,7 @@ export function createDecisionHome(ctx,brief=null){
  function paintCards(){
   if(!board)return;
   updateReadout(cards,...(board.cards.length?board.cards.map(cardNode):[
-   h('div',{class:'fy-decision-empty',role:'status'},h('strong',{},'今天空仓，等待信号'),h('p',{},board.reasons?.[0]||'当期没有同时满足数据、策略与计划条件的标的。'))]));
+   h('div',{class:'fy-decision-empty',role:'status'},h('strong',{},Number.isSafeInteger(board.calculatedAt)?'暂无符合条件的机会':'等待有效决策数据'),h('p',{},board.reasons?.[0]||'当期没有同时满足数据、策略与计划条件的标的。'))]));
   if(!restoredCards&&board.cards.length){
    restoredCards=true;
    const left=ctx.viewMemory?.decisionScrollLeft||0;
@@ -186,7 +186,7 @@ export function createDecisionHome(ctx,brief=null){
   updateReadout(checklist,...(items.length?items.map(item=>h('li',{'data-execution-code':item.code,'data-execution-state':item.state,'data-day':item.day,title:item.name+' · '+item.reason},item.code+' · '+item.label)):
    [h('li',{'data-execution-state':execution.status},execution.status==='private'?'编辑身份可查看执行状态':execution.status==='no-plans'?'尚无执行计划':'执行状态未知')]));
   paintExecutionProof();
-  coverage.textContent='仅展示当前通过门禁的候选；共振按独立策略去重。私密飞书 · '+(ctx.state?.feishuSecReady?'已配置':'未配置');
+  coverage.textContent='仅展示当前通过门禁的候选；共振按独立策略去重。私密飞书 · '+(ctx.state?.feishuSecReady===true?'已配置':ctx.state?.feishuSecReady===false?'未配置':'配置待核验');
   const lines=[...(w.basis||[]).map(item=>typeof item==='string'?item:
    [({breadth:'市场宽度',limits:'涨跌停',sealing:'封板率'})[item.kind],item.source,item.scope,item.day].filter(Boolean).join(' · ')),
    ...(w.missing||[]).map(x=>'待核验：'+x)];
@@ -194,7 +194,7 @@ export function createDecisionHome(ctx,brief=null){
    h('ul',{},lines.map(line=>h('li',{},line))),
    h('p',{},'展示规则：上涨占比至少55%、涨跌停比至少1.5且封板率至少70%时显示可做多；上涨占比低于35%、跌停多于涨停或封板率低于50%时显示空仓。其余显示谨慎。'),
    h('p',{},'买区、止损、目标与仓位由后台结合原策略、行情和模拟盘预算计算。加入模拟盘仅预填，确认时仍由原门禁核验。'),
-   h('p',{},Object.entries(board.blockedCounts||{}).map(([key,value])=>key+' '+value).join(' · ')||'暂无被排除的候选'));
+   h('p',{},Object.entries(board.blockedCounts||{}).map(([key,value])=>key+' '+value).join(' · ')||(Number.isSafeInteger(board.calculatedAt)?'暂无被排除的候选':'阻断统计待核验')));
   for(const card of board.cards)void loadMini(card);
  }
  async function refreshDecisions(){

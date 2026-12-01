@@ -103,3 +103,22 @@ test('a gap beyond no-chase cancels the original plan and missing liquidity cons
   const used=R.replayParticipationPlan({...x,bars:[x.bar(60000,{volume:1}),x.bar(120000)]});
   assert.equal(used.entry,null);assert.equal(used.events.filter(e=>e.kind==='entry-not-executable').length,1);
 });
+
+test('cross-stock, retracted or adjusted historical rows cannot create hypothetical participation evidence',()=>{
+ const x=sample();
+ for(const patch of [{code:'000001'},{symbol:'000001'},{retracted:true},{sourceConflict:true},{priceBasis:'qfq'}]){
+  assert.throws(()=>R.replayParticipationPlan({...x,bars:[x.bar(60000,patch)]}),/回放K线/);
+ }
+ const later=x.bar(2*86400000,{availableAt:x.asOf+1});
+ assert.throws(()=>R.replayParticipationPlan({...x,bars:[x.bar(60000,{low:x.plan.risk.initialStop-.1}),x.bar(86400000),later]}),/尚未可知/);
+});
+test('fair comparison snapshots mutable calendar once per day and rejects non-T+1 comparison',()=>{
+ const x=sample(),bars=[x.bar(60000,{high:12.3,low:9.7}),x.bar(86400000,{open:9.8,close:9.8,high:9.9,low:9.7})];
+ const fixedPolicy={version:'fixed-control-v1',frozenAt:x.now-100000,entryLowPct:-2.3,entryHighPct:-1.8,stopPct:5,target1Pct:6,target2Pct:12};
+ let calls=0;
+ const args={...x,structuralPlan:x.plan,fixedPolicy,bars,assumptions:{...x.assumptions,calendar:{isOpen:()=>++calls<=2}}};
+ const r=R.compareParticipationPlans(args);
+ assert.equal(calls,2);assert.equal(r.status,'descriptive-comparison');assert.equal(r.calendarEvidence.days.length,2);assert.match(r.comparisonContractFingerprint,/^[a-f0-9]{64}$/);
+ assert.throws(()=>R.compareParticipationPlans({...args,assumptions:{...x.assumptions,settlementDays:0}}),/T\+1/);
+ assert.equal(r.structural.evidenceCoverage.providerVerified,false);assert.equal(r.fixed.evidenceCoverage.settlementBasis,'A-share-T+1-hypothetical');
+});

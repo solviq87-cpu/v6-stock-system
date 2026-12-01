@@ -312,12 +312,14 @@ async function run(){
      const reason=rejected==='stale-package'?'日期或时点已失效':'完整计划未通过复核';
      await page.waitForFunction(message=>document.querySelector('.fy-decision-empty')?.textContent.includes(message),reason,{timeout:5000});
      assert.equal(await page.locator('.fy-decision-card').count(),0,rejected+' never produces cards');
+     assert.match(await page.locator('.fy-decision-empty').innerText(),/等待有效决策数据/);
+     assert.match(await page.locator('.fy-brief-times').innerText(),/决策时点待核验/);
      report.rejections.push({path:viewport.path,case:rejected,text:await page.locator('.fy-decision-empty').innerText()});
     }
     mode='valid';phase('empty');await page.reload({waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>document.querySelector('.fy-decision-empty')?.textContent.includes('没有源端策略候选'),null,{timeout:5000});
     assert.equal(await page.locator('.fy-decision-card').count(),0,'empty upstream remains empty');
-    assert.match(await page.locator('.fy-decision-empty').innerText(),/今天空仓，等待信号/);
+    assert.match(await page.locator('.fy-decision-empty').innerText(),/暂无符合条件的机会/);
     await page.screenshot({path:path.join(output,'decision-'+viewport.width+'-empty.png'),fullPage:true});
     assert.deepEqual(errors,[],'no browser errors');assert.deepEqual(external,[],'no external browser requests');
     report.views.push({...viewport,firstPlanMs:Math.round(elapsed),shape,linkedCode:'600001',linkedDay:day,scrollRestored:true,horizontalScrollRestored:true,savedHorizontal,

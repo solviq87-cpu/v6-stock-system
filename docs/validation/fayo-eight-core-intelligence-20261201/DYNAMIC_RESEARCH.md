@@ -1,0 +1,7 @@
+# Dynamic strategy comparison (first batch)
+
+Opt-in point-in-time research ensemble in both existing scanners and existing ledger adapter. Fixed/dynamic scores share direct raw inputs, original definitions, signed penalties, denominator and field-overlap discount. Family caps pause/reduce a family without redistribution. Missing direct risk or market context abstains. Unique fresh original vendor quotes, 80% declared universe coverage, same-day and aligned knowledge clocks required. The 20-minute research window never replaces live 15-second execution guard. Evidence is declared, not certified.
+
+Use scanUniverse({stocks,now,strategyResearch:{snapshot,scores,scoreDate,scoreSource,familyCaps}}). Use compareStrategyResearch({stocks,marketEvidenceByDate,familyCaps,...ledgerOptions}) from walk-forward-policy-adapter. Both runs reuse original eligibility, costs, strict historical security status and ledger. No production changes, external notifications or automatic promotion. Conditional original-eligible comparison, not an unrestricted strategy replacement. Method inspiration: https://www.nber.org/papers/w20439 and https://www.nber.org/papers/w22208; no A-share effectiveness claim. Multiple testing caution: https://www.nber.org/papers/w20592.
+
+Validation: 12/12 synchronous source-level probes in isolated JavaScript using exact source and test/assertion shims. Changed JS parsed. Node regression, actual ledger replay, actual-data provenance and mature performance pending. No deployment.

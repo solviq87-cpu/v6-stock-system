@@ -78,6 +78,16 @@ function evaluateProductQuality({revision,asOf,window=null,scope,plan=null,obser
  const registered=!!(window&&plan&&Date.parse(plan.registeredAt)<=Date.parse(window.start)&&Date.parse(plan.registeredAt)<=Date.parse(asOf));
  const closed=!!(window&&Date.parse(window.end)<=Date.parse(asOf));
  const observationMap=new Map(observations.map(o=>[o.metricId,o]));
+ const evidenceIdentities=new Map();
+ for(const o of observations){
+  if(!window||o.revision!==revision||o.window?.start!==window.start||o.window?.end!==window.end||o.scopeKind!==scope.kind||o.population!==scope.population||!Array.isArray(o.evidenceRefs)||o.evidenceRefs.length>20)continue;
+  for(const r of o.evidenceRefs){if(!plain(r)||!text(r.id,120)||!/^[a-f0-9]{64}$/.test(r.sha256||''))continue;
+   if(!evidenceIdentities.has(r.id))evidenceIdentities.set(r.id,{hashes:new Set(),metrics:new Set()});
+   const x=evidenceIdentities.get(r.id);x.hashes.add(r.sha256);x.metrics.add(o.metricId);
+  }
+ }
+ const evidenceConflicts=[...evidenceIdentities].filter(([,x])=>x.hashes.size>1).map(([id,x])=>({id,metrics:[...x.metrics].sort()}));
+ const conflictingMetrics=new Set(evidenceConflicts.flatMap(x=>x.metrics));
  const rows=METRICS.map(metric=>{
   const c=criteria[metric.id],o=observationMap.get(metric.id);
   const row={...metric,status:'unknown',reason:null,value:null,numerator:null,denominator:null,sampleCount:null,missingCount:null,distribution:null,rateBounds:null,valueBasis:null,evidenceRefs:[],evidenceVerification:'not-independently-certified'};
@@ -91,6 +101,7 @@ function evaluateProductQuality({revision,asOf,window=null,scope,plan=null,obser
   }
   if(!o)return unknown('没有该项证据；仍保留在评价分母');
   if(o.revision!==revision||!plain(o.window)||o.window.start!==window.start||o.window.end!==window.end||o.scopeKind!==scope.kind||o.population!==scope.population)return unknown('版本、窗口、环境或统计范围不一致，不能混算');
+  if(conflictingMetrics.has(metric.id))return unknown('跨评价指标的同一证据标识对应不同哈希，保留冲突并隔离');
   if(o.unit!==metric.unit||!Array.isArray(o.evidenceRefs)||!o.evidenceRefs.length||o.evidenceRefs.length>20||o.evidenceRefs.some(r=>!plain(r)||!text(r.id,120)||!/^[a-f0-9]{64}$/.test(r.sha256||'')))return unknown('缺少同口径单位或有哈希的证据引用');
   const refs=new Map();
   for(const {id,sha256} of o.evidenceRefs){
@@ -132,7 +143,14 @@ function evaluateProductQuality({revision,asOf,window=null,scope,plan=null,obser
  });
  const summarizeRows=rs=>({total:rs.length,evaluated:rs.filter(x=>['pass','fail'].includes(x.status)).length,passed:rs.filter(x=>x.status==='pass').length,failed:rs.filter(x=>x.status==='fail').length,unknown:rs.filter(x=>x.status==='unknown').length,notApplicable:rs.filter(x=>x.status==='not-applicable').length});
  const coverage=summarizeRows(rows);coverage.ratio=coverage.evaluated/coverage.total;
- const gates=rows.filter(x=>x.critical),failed=gates.filter(x=>x.status==='fail').map(x=>x.id),unverified=gates.filter(x=>x.status!=='pass'&&x.status!=='fail').map(x=>x.id);
- return {schemaVersion:1,mode:'product-quality-evidence-review',revision,asOf,window,scope:{kind:scope.kind,population:scope.population},planVersion:plan?.version??null,planFingerprint:plan?sha(plan):null,preregistrationVerification:'input-declared-not-independently-certified',coverage,dimensions:Object.entries(DIMENSIONS).map(([id,label])=>({id,label,coverage:summarizeRows(rows.filter(x=>x.dimension===id)),metrics:rows.filter(x=>x.dimension===id)})),criticalReview:{state:failed.length?'blocked':unverified.length?'unverified':'eligible-for-independent-review',failed,unverified},overallScore:null,probability:null,canTrade:false,canDeploy:false,authorizesExecution:false,continuousOperationCertified:false};
+ const gates=rows.filter(x=>x.critical),failed=gates.filter(x=>x.status==='fail').map(x=>x.id),unverified=gates.filter(x=>x.status!=='pass'&&x.status!=='fail').map(x=>x.id),conflicted=gates.filter(x=>conflictingMetrics.has(x.id)).map(x=>x.id);
+ const dimensionEvidence=(ids,reason)=>{const selected=rows.filter(r=>ids.includes(r.id)),pass=selected.length===ids.length&&selected.every(r=>r.status==='pass');return {grade:pass?'C':'D',scope:'declared-computation-not-independent-certification',metrics:ids,missingOrFailed:selected.filter(r=>r.status!=='pass').map(r=>r.id),reason};};
+ const evidenceGrades={dataAuthenticity:dimensionEvidence(['source-time-lineage','required-field-coverage','honest-unknown-conflicts'],'来源和时点计算不证明供应商原始数据真实'),
+  engineeringReliability:dimensionEvidence(['permission-rejection','stale-quote-rejection','fill-idempotency','ledger-reconciliation','point-in-time-isolation','scheduled-availability','regression-preservation'],'输入声明不是独立正式运行认证'),
+  strategyEffect:dimensionEvidence(['oos-net-return','oos-drawdown','heldout-improvement'],'未核验独立冻结研究样本、功效及多重试验控制'),
+  currentOpportunity:{grade:'D',reason:'产品聚合指标不是特定股票的当前准入证据'},aggregateGrade:null,probability:null,highestGradeFromDeclaredInputs:'C',
+  gradeContract:{D:'缺失、冲突、无效或不达标',C:'理论或可复核计算',B:'独立核对的初步真实实证',A:'预注册且独立历史样本效果达预定门槛',S:'A基础上独立真实前向及实际运行验证达标'},
+  independentHigherGradeVerified:false,canTrade:false,canNotify:false};
+ return {schemaVersion:1,mode:'product-quality-evidence-review',revision,asOf,window,scope:{kind:scope.kind,population:scope.population},planVersion:plan?.version??null,planFingerprint:plan?sha(plan):null,preregistrationVerification:'input-declared-not-independently-certified',coverage,dimensions:Object.entries(DIMENSIONS).map(([id,label])=>({id,label,coverage:summarizeRows(rows.filter(x=>x.dimension===id)),metrics:rows.filter(x=>x.dimension===id)})),criticalReview:{state:failed.length||conflicted.length?'blocked':unverified.length?'unverified':'eligible-for-independent-review',failed,unverified,conflicted},evidenceConflicts,evidenceGrades,overallScore:null,probability:null,canTrade:false,canDeploy:false,authorizesExecution:false,continuousOperationCertified:false};
 }
 module.exports={DIMENSIONS,METRICS,evaluateProductQuality,summarize,fingerprintPlan:sha};

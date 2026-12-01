@@ -38,27 +38,55 @@ function bindPaperIntent(evidence, intent) {
 }
 // Production observations may have missing evidence. Recording the gap does not
 // certify a trading feed or turn a model score into a probability.
+// Freeze explicit source vetoes before narrowing the source record. These
+// declarations are negative evidence only, not an authentication certificate.
+const NEGATIVE_QUOTE_FLAGS=['simulated','synthetic','mock','fixture','testSample','readOnlyBackup','imported','suspended','retracted','withdrawn','revoked','invalidated','superseded','stale','expired','conflict','sourceConflict','quoteSourceConflict'];
+const NEGATIVE_QUOTE_STATUS=['quoteFreshness','quoteStatus','freshness','evidenceStatus'];
+const NEGATIVE_QUOTE_MODE=['quoteMode','mode'];
+const NEGATIVE_QUOTE_TIME=['retractedAt','revokedAt','supersededAt','invalidatedAt'];
+const NEGATIVE_QUOTE_STATUS_VALUES=/^(?:stale|future|unknown|conflict|conflicting|expired|invalid|retracted|withdrawn|revoked|invalidated|superseded|simulated|simulation|synthetic|mock|fixture|stale-source-time|future-source-time|unknown-source-time|conflicting-quote-evidence)$/i;
+const NEGATIVE_QUOTE_MODE_VALUES=/simulat|research|readonly[-_ ]?backup|cost|carried|histor|import|fixture|mock|test|synthetic/i;
+const NEGATIVE_QUOTE_MARKERS=new Set([...NEGATIVE_QUOTE_FLAGS.map(k=>'flag:'+k),...NEGATIVE_QUOTE_STATUS.map(k=>'status:'+k),...NEGATIVE_QUOTE_MODE.map(k=>'mode:'+k),...NEGATIVE_QUOTE_TIME.map(k=>'time:'+k),'use:canNotify','use:tradable','invalid-archived-declaration']);
+function negativeQuoteEvidence(q){
+  const found=new Set();
+  for(const k of NEGATIVE_QUOTE_FLAGS)if([true,1,'true','1','是'].includes(q[k]))found.add('flag:'+k);
+  for(const k of NEGATIVE_QUOTE_STATUS)if(typeof q[k]==='string'&&NEGATIVE_QUOTE_STATUS_VALUES.test(q[k].trim()))found.add('status:'+k);
+  for(const k of NEGATIVE_QUOTE_MODE)if(q[k]!=null&&(typeof q[k]!=='string'||NEGATIVE_QUOTE_MODE_VALUES.test(q[k])))found.add('mode:'+k);
+  for(const k of NEGATIVE_QUOTE_TIME)if(q[k]!=null)found.add('time:'+k);
+  if(q.canNotify===false)found.add('use:canNotify');
+  if(q.tradable===false)found.add('use:tradable');
+  // A rebuilt archived projection must retain the original negative evidence.
+  // Missing legacy metadata is not fabricated. Malformed declarations fail closed.
+  if(Object.hasOwn(q,'negativeEvidence')){
+    const prior=q.negativeEvidence;
+    if(!Array.isArray(prior)||!prior.length||prior.length>NEGATIVE_QUOTE_MARKERS.size||!Array.from(prior).every(k=>NEGATIVE_QUOTE_MARKERS.has(k)))found.add('invalid-archived-declaration');
+    else for(const marker of prior)found.add(marker);
+  }
+  return [...found].sort();
+}
 function createProductionSignalEvidence(input) {
   if (!input || !/^\d{6}$/.test(input.code || '') || typeof input.type !== 'string' || !input.type.trim() || !Number.isSafeInteger(input.triggerAt) || input.triggerAt <= 0) throw Error('生产信号身份无效');
   const finite = value => typeof value === 'number' && Number.isFinite(value) ? value : null;
   const text = value => typeof value === 'string' ? value.slice(0, 2000) : '';
   const quote = input.quote || {}, missing = [];
   const quoteAt = finite(quote.quoteAt), receivedAt = finite(quote.receivedAt), source = text(quote.quoteSource);
-  if (!source || quoteAt === null || quoteAt > input.triggerAt || receivedAt === null || quoteAt > receivedAt || receivedAt > input.triggerAt) missing.push('UNKNOWN_OR_INVALID_ORIGINAL_QUOTE');
+  const negativeEvidence=negativeQuoteEvidence(quote);
+  if(negativeEvidence.length)missing.push('CONTRADICTORY_OR_FORBIDDEN_ORIGINAL_QUOTE');
+  if (!source.trim() || !(finite(quote.price) > 0) || !Number.isSafeInteger(quoteAt) || quoteAt <= 0 || quoteAt > input.triggerAt || !Number.isSafeInteger(receivedAt) || receivedAt <= 0 || quoteAt > receivedAt || receivedAt > input.triggerAt) missing.push('UNKNOWN_OR_INVALID_ORIGINAL_QUOTE');
   if (quoteAt !== null && input.triggerAt - quoteAt > 15000) missing.push('STALE_QUOTE');
-  const conditions = (Array.isArray(input.conditions) ? input.conditions : []).map(c => ({id:text(c.id),label:text(c.label),value:finite(c.value),threshold:finite(c.threshold),operator:text(c.operator),source:text(c.source),updatedAt:finite(c.updatedAt)}));
+  const conditions = (Array.isArray(input.conditions) ? input.conditions : []).map(c => ({id:text(c?.id),label:text(c?.label),value:finite(c?.value),threshold:finite(c?.threshold),operator:text(c?.operator),source:text(c?.source),updatedAt:finite(c?.updatedAt)}));
   const coverage=input.conditionCoverage||{};
   const conditionCoverage={schemaVersion:1,status:['complete','partial'].includes(coverage.status)?coverage.status:'unknown',scope:text(coverage.scope)||'unknown',
     producers:(Array.isArray(coverage.producers)?coverage.producers:[]).map(text),covered:(Array.isArray(coverage.covered)?coverage.covered:[]).map(text),
     missing:(Array.isArray(coverage.missing)?coverage.missing:[]).map(gap=>({id:text(typeof gap==='string'?gap:gap?.id),source:text(gap?.source)}))};
-  if (conditionCoverage.status!=='complete'||conditionCoverage.scope==='unknown'||!conditionCoverage.producers.length||conditionCoverage.missing.length||!conditions.length||conditions.some(c => !conditionCoverage.covered.includes(c.id)||c.value === null || c.threshold === null || !c.source || !Number.isSafeInteger(c.updatedAt) || c.updatedAt > input.triggerAt||!['>','>=','<','<=','===','!=='].includes(c.operator))) missing.push('INCOMPLETE_TRIGGER_CONDITIONS');
-  const version = text(input.strategyVersion); if (!version) missing.push('UNKNOWN_STRATEGY_VERSION');
+  if (conditionCoverage.status!=='complete'||(conditionCoverage.scope==='unknown'||!conditionCoverage.scope.trim())||!conditionCoverage.producers.length||conditionCoverage.producers.some(p=>!p.trim())||conditionCoverage.missing.length||!conditions.length||conditions.some(c => !c.id.trim()||!conditionCoverage.covered.includes(c.id)||c.value === null || c.threshold === null || !c.source.trim() || !Number.isSafeInteger(c.updatedAt) || c.updatedAt <= 0 || c.updatedAt > input.triggerAt||!['>','>=','<','<=','===','!=='].includes(c.operator))) missing.push('INCOMPLETE_TRIGGER_CONDITIONS');
+  const version = text(input.strategyVersion); if (!version.trim()) missing.push('UNKNOWN_STRATEGY_VERSION');
   const strategyDependencies=input.strategyDependencies||{status:'unknown',files:[],fingerprint:null};
   if(strategyDependencies.status!=='complete')missing.push('STRATEGY_DEPENDENCIES_UNVERIFIED');
   if (!Array.isArray(input.inputs?.bars) || !input.inputs.bars.length) missing.push('NO_FROZEN_KLINE');
   if (!input.inputs?.news?.originalEvidence) missing.push('NEWS_ORIGINAL_EVIDENCE_NOT_FROZEN');
   if (input.inputs?.qualityEvidence?.canNotify !== true) missing.push('QUOTE_USE_NOT_ELIGIBLE_OR_UNKNOWN');
-  if (!input.risk?.invalidWhen) missing.push('NO_EXPLICIT_INVALIDATION_RULE');
+  if (!text(input.risk?.invalidWhen).trim()) missing.push('NO_EXPLICIT_INVALIDATION_RULE');
   // Optional on schema 2: absent legacy metadata keeps its original payload/hash.
   // The central gate emits a small scalar projection, never its entire model or history state.
   let governance = {};
@@ -82,7 +110,7 @@ function createProductionSignalEvidence(input) {
   const payload = snapshot({schemaVersion:2,mode:'production-signal-provenance',code:input.code,type:text(input.type),triggerAt:input.triggerAt,
     ...(Number.isSafeInteger(input.capturedAt) && input.capturedAt >= input.triggerAt ? {capturedAt:input.capturedAt} : {}),
     strategyVersion:version,strategyDependencies,recordKind:input.recordKind === 'trigger' ? 'trigger' : 'observation',supersedes:typeof input.supersedes === 'string' ? input.supersedes : null,
-    quote:{price:finite(quote.price),pct:finite(quote.pct),quoteAt,receivedAt,quoteSource:source,quoteFreshness:text(quote.quoteFreshness),canTrade:quote.canTrade === true},
+    quote:{price:finite(quote.price),pct:finite(quote.pct),quoteAt,receivedAt,quoteSource:source,quoteFreshness:text(quote.quoteFreshness),canTrade:quote.canTrade === true,...(negativeEvidence.length?{negativeEvidence}:{})},
     model:{value:finite(input.model?.value),kind:text(input.model?.kind)||'unknown',target:input.model?.target===null?null:text(input.model?.target)||'unknown',
       rankingValue:finite(input.model?.rankingValue),rankingKind:text(input.model?.rankingKind)||'unknown',calibrationCertified:false},
     riseModel:{value:finite(input.riseModel?.value),kind:text(input.riseModel?.kind)||'unknown',target:input.riseModel?.target===null?null:text(input.riseModel?.target)||'unknown',source:text(input.riseModel?.source),calibrationCertified:false},
@@ -97,4 +125,18 @@ function validateProductionSignalEvidence(evidence) {
   const {signalId,evidenceFingerprint,...payload} = evidence;
   return signalId === evidenceFingerprint && sha256(payload) === evidenceFingerprint ? {ok:true,signalId} : {ok:false,reason:'生产信号证据指纹不匹配'};
 }
-module.exports = { createSignalEvidence, validateSignalEvidence, bindPaperIntent, createProductionSignalEvidence, validateProductionSignalEvidence, immutableSnapshot:value=>deepFreeze(snapshot(value)) };
+// Integrity is not semantic completeness or financial truth. Preserve legacy
+// archive hashes; report current review separately and never grant permissions.
+function reviewProductionSignalEvidence(evidence) {
+  const flags={canTrade:false,canNotify:false,providerVerified:false,calibrationCertified:false};
+  const integrity=validateProductionSignalEvidence(evidence).ok;
+  if(!integrity)return {...flags,integrity:false,status:'invalid',missingReasons:['INVALID_EVIDENCE_INTEGRITY']};
+  try {
+    const rebuilt=createProductionSignalEvidence(evidence);
+    const reasons=new Set([...evidence.missingReasons,...rebuilt.missingReasons]);
+    if(evidence.model?.calibrationCertified!==false||evidence.riseModel?.calibrationCertified!==false)reasons.add('UNSUPPORTED_CALIBRATION_CLAIM');
+    const contradictions=evidence.status==='recorded'&&(rebuilt.status!=='recorded'||reasons.size>0);
+    return {...flags,integrity:true,status:contradictions?'contradiction':evidence.status==='partial'||reasons.size?'partial':'recorded',missingReasons:[...reasons]};
+  }catch{return {...flags,integrity:true,status:'invalid',missingReasons:['EVIDENCE_REVIEW_FAILED']};}
+}
+module.exports = { reviewProductionSignalEvidence, createSignalEvidence, validateSignalEvidence, bindPaperIntent, createProductionSignalEvidence, validateProductionSignalEvidence, immutableSnapshot:value=>deepFreeze(snapshot(value)) };

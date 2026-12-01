@@ -126,3 +126,22 @@ test('H06 opt-in adaptive budget limits new background work without borrowing ri
  await a.stop();const next=b.tryAcquire('public-factor');assert.ok(next);await next.stop();await r.stop();assert.equal(b.stats().risk.active,0);})().catch(e=>{console.error(e);process.exitCode=1;});`;
  const r=spawnSync(process.execPath,['-e',script],{env:{...process.env,V6_ADAPTIVE_WORKER_BUDGET:'1'},encoding:'utf8',timeout:5000});assert.equal(r.status,0,r.stderr);
 });
+
+test('adaptive admission limits background workers when a previously normal resource probe becomes unknown',()=>{
+ let now=0,value={logicalCpus:4,availableBytes:2048*1024*1024};
+ const c=budget.createAdaptiveAdmission({sample:()=>value,monotonic:()=>now});
+ assert.equal(c.update().mode,'normal');
+ now=1000;value=null;const missing=c.update();
+ assert.equal(missing.status,'not-observed');assert.equal(missing.mode,'limited');
+ now=60000;value={logicalCpus:4,availableBytes:2048*1024*1024};
+ assert.equal(c.update().mode,'limited');
+ now=61000;assert.equal(c.update().mode,'normal');
+});
+test('adaptive admission clock regression cannot leave two background slots available',()=>{
+ let now=1000;const c=budget.createAdaptiveAdmission({
+  sample:()=>({logicalCpus:4,availableBytes:2048*1024*1024}),monotonic:()=>now});
+ assert.equal(c.update().mode,'normal');
+ now=999;assert.equal(c.update().mode,'limited');
+ now=100000;assert.equal(c.update().mode,'limited');
+ now=160000;assert.equal(c.update().mode,'normal');
+});

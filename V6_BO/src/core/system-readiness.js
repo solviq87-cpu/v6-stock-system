@@ -2,7 +2,7 @@
 // Only project already-observed runtime receipts. Never authorize an order,
 // start a supplier request, persist a journal, or expose private error strings.
 const {quoteObservationView,quoteSourceAllowsUse}=require('./quote-observation-view');
-const {projectRuntimeIssues}=require('./runtime-trace');
+const {projectRuntimeIssues,projectScheduledTrace}=require('./runtime-trace');
 const PROTOCOL='fayo-system-readiness-v1';
 const TASKS={ztpre:'涨停前形态扫描',trendScan:'全市场趋势扫描',steadyUp:'连续收涨',bigmoney:'大单流入',similar:'相似走势跟随',pre:'启动前埋伏',learnall:'学习库入库',ztpreIngest:'涨停前入库',kbf:'K线回填'};
 const cap=10000;
@@ -110,7 +110,8 @@ function selfCheckState(states){
 }
 function buildSelfCheck(components){
  const modules=SELF_CHECK_GROUPS.map(([id,label,originalIds])=>{
-  const componentIds=id==='market'&&components.some(row=>row.id==='market-storage')?[...originalIds,'market-storage']:originalIds;
+  const componentIds=id==='market'&&components.some(row=>row.id==='market-storage')?[...originalIds,'market-storage']:
+   id==='resources'&&components.some(row=>row.id==='scheduler')?[...originalIds,'scheduler']:originalIds;
   const states=componentIds.map(key=>{
    const matches=components.filter(row=>row.id===key);
    if(matches.length!==1)return 'unchecked';
@@ -128,7 +129,7 @@ function buildSelfCheck(components){
   modules,counts,productionCertified:false,tradePermissionCertified:false};
 }
 function buildSystemReadiness({now=Date.now(),version=null,replica=false,session=null,quoteRows,taskRows,marketPersistence=null,
- risk=null,plans=null,background=null,feedback=null,model=null,worker=null,notificationConfigured=null,trace=null}={}){
+ risk=null,plans=null,background=null,feedback=null,model=null,worker=null,notificationConfigured=null,trace=null,schedules=null}={}){
  if(!Number.isSafeInteger(now)||now<=0||now>8e15)throw Error('运行就绪度查询时钟无效');
  const components=[quotes(quoteRows,session,now)];
  if(marketPersistence)components.push(marketPersistenceComponent(marketPersistence,now));
@@ -227,6 +228,10 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
  // the original separate timing populations only when the counts reconcile.
  const timingBreakdown=projectTimingBreakdown(trace,hooks);
  const runtimeTrace={scope:'this-process-observed-stages',hooks,legacyDurationBasis:'mixed-elapsed-and-batch-totals',timingBreakdown,marketPublicationTiming:projectMarketPublication(trace,hooks),diagnosticIssues:projectRuntimeIssues(trace,now,hooks),active:count(trace?.active,128),dropped:count(trace?.dropped,Number.MAX_SAFE_INTEGER),evicted:count(trace?.evicted,Number.MAX_SAFE_INTEGER),endToEndCertified:false,receiverDeliveryCertified:false};
+ const scheduleTrace=projectScheduledTrace(schedules,now);
+ if(schedules!==null)components.push(component('scheduler','原后台调度回调',scheduleTrace.status==='fault'?'failed':'unverified',['行情、研究、持仓与后台任务'],now,{
+  reason:scheduleTrace.status==='fault'?'SCHEDULER_CALLBACK_MISSING_OR_STALLED':'SCHEDULER_CALLBACK_ONLY',
+  missing:['调度回调与实际业务成功独立判断；服务完全失联须外部监督确认'],extra:{scheduleTrace}}));
  const dependencies=[
   {id:'authorized-live-data-and-full-coverage',ready:false,missing:['尚需实际线路、独立上游、用途授权及全市场覆盖回执']},
   {id:'original-account-external-reconciliation',ready:false,missing:['原账户内部证据不能代替外部权威账本与真实对账']},
@@ -235,7 +240,7 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
   {id:'production-and-runtime-acceptance',ready:false,missing:['目标部署和5/20/60真实交易日证据尚须独立核验']}
  ];
  return {schemaVersion:1,protocol:PROTOCOL,asOf:now,version:typeof version==='string'?version.slice(0,80):null,
-  instanceRole:replica?'replica':'primary',components,dependencies,runtimeTrace,selfCheck:buildSelfCheck(components),readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
+  instanceRole:replica?'replica':'primary',components,dependencies,runtimeTrace,scheduleTrace,selfCheck:buildSelfCheck(components),readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
 }
 // A fixed declared lane is not necessarily an available admission slot.
 // Preserve the current shared limit, even when the last resource sample is

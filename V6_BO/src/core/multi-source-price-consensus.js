@@ -16,6 +16,25 @@ const validCode=code=>typeof code==='string'&&/^(?:60|68|00|30)\d{4}$/.test(code
 // existing explicit iTick stock adapter is the reviewed GLOBAL exception.
 // Generic global sources, historical bars, macro, funds and announcements
 // require a reviewed A-share quote route before they can cast a price vote.
+// A reported fresh status cannot override explicit contradictory source evidence.
+const badEvidenceKeys=['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','invalidated','superseded','stale','expired','conflict','sourceConflict','quoteSourceConflict','readOnlyBackup','suspended','originalEvidenceVeto'];
+const negativeDeclaration=value=>typeof value==='string'&&/^(?:simulation|simulated|synthetic|mock|fixture|retracted|withdrawn|revoked|invalidated|superseded|stale|expired|conflict|conflicting|unknown|future|not-realtime|stale-source-time|future-source-time|unknown-source-time|conflicting-quote-evidence|readonly[-_ ]?backup|suspended|historical|imported)$/i.test(value.trim());
+const badEvidence=value=>value&&(
+ badEvidenceKeys.some(k=>[true,1,'true','1','是'].includes(value[k]))||
+ ['mode','evidenceStatus','quoteStatus','quoteFreshness','freshness'].some(k=>negativeDeclaration(value[k]))||
+ value.tradable===false||
+ ['retractedAt','revokedAt','supersededAt','invalidatedAt'].some(k=>value[k]!=null));
+const validClock=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
+function receiptEvidence(source,quote,now){
+ const claims=[source,quote].filter(x=>x&&Object.hasOwn(x,'receivedAt')).map(x=>x.receivedAt);
+ const values=claims.filter(v=>v!=null);
+ if(!values.length)return {status:'missing',receivedAt:null};
+ // Explicit unknown and a numeric alias are conflicting declarations, not corroboration.
+ if(claims.length!==values.length)return {status:'conflict',receivedAt:null};
+ if(values.some(v=>!validClock(v)||v>now||validClock(quote?.quoteAt)&&v<quote.quoteAt))return {status:'invalid',receivedAt:null};
+ if(new Set(values).size!==1)return {status:'conflict',receivedAt:null};
+ return {status:'bounded-local-receipt-unverified',receivedAt:values[0]};
+}
 function ashareQuoteClass(lineage){
  return lineage?.known===true&&(
   lineage.market==='CN'&&['a-share-quote','cn-multi-asset','cn-quote-execution'].includes(lineage.dataClass)||
@@ -46,7 +65,7 @@ function options({priceToleranceBps,previousCloseToleranceBps,timeGapMs,maxAgeMs
   throw Error('多源报价核对阈值无效');
 }
 function fuseMultiSourcePrices({code,now,sources,priceToleranceBps=30,previousCloseToleranceBps=5,timeGapMs=5000,maxAgeMs=15000,tradingDates}={}){
- if(!validCode(code)||!Number.isSafeInteger(now)||now<=0||
+ if(!validCode(code)||!validClock(now)||
   !Array.isArray(sources)||sources.length<1||sources.length>8)
   throw Error('股票代码、时间或来源列表无效');
  options({priceToleranceBps,previousCloseToleranceBps,timeGapMs,maxAgeMs});
@@ -67,7 +86,7 @@ function fuseMultiSourcePrices({code,now,sources,priceToleranceBps=30,previousCl
   // Registered routes use their canonical raw publisher, not SDK names.
   if(upstreamGroup!==null&& !/^[a-z][a-z0-9-]{0,63}$/.test(upstreamGroup))
    throw Error('上游身份标记无效');
-  const q=s.quote;
+  const q=s.quote,receipt=receiptEvidence(s,q,now);
   let reason='unavailable';
   if(s.status==='unconfigured')reason='unconfigured';
   else if(s.status==='dated-snapshot')reason='dated-snapshot';
@@ -77,9 +96,11 @@ function fuseMultiSourcePrices({code,now,sources,priceToleranceBps=30,previousCl
     !Number.isFinite(q.price)||q.price<=0||!Number.isFinite(q.previousClose)||
     q.previousClose<=0||!Number.isSafeInteger(q.quoteAt)||q.quoteAt<=0)
     reason='invalid-quote';
+   else if(badEvidence(s)||badEvidence(q))reason='contradictory-quote-evidence';
    else if(q.quoteAt>now)reason='future-quote';
    else if(now-q.quoteAt>maxAgeMs)reason='stale-quote';
    else if(chinaDay(q.quoteAt)!==chinaDay(now))reason='different-market-day';
+   else if(receipt.status==='invalid'||receipt.status==='conflict')reason='invalid-original-reception-time';
    else if(identity.ambiguous||(!identity.known&&!identity.declared))reason='unknown-upstream';
    else {
     // A user-declared alias may group sources MORE conservatively, never
@@ -87,7 +108,7 @@ function fuseMultiSourcePrices({code,now,sources,priceToleranceBps=30,previousCl
     reason=publisherCandidate?'eligible-for-comparison':
      identity.known&&identity.catalogGroup!==null?'incompatible-quote-source-class':'unregistered-upstream';
     valid.push({id:s.id,upstreamGroup,catalogGroup:identity.catalogGroup,
-     publisherCandidate,price:q.price,previousClose:q.previousClose,quoteAt:q.quoteAt});
+     publisherCandidate,price:q.price,previousClose:q.previousClose,quoteAt:q.quoteAt,receipt});
    }
   }else if(s.status==='unavailable')reason='unavailable';
   else reason='invalid-status';
@@ -98,6 +119,7 @@ function fuseMultiSourcePrices({code,now,sources,priceToleranceBps=30,previousCl
    publisherCandidate,sourceDataClass:lineage?.dataClass??null,sourceMarket:lineage?.market??null,
    sourceIdentityVerified:false,status:reason,
    quoteAt,quoteAgeMs:quoteAt===null?null:now-quoteAt,
+   receiptStatus:receipt.status,receivedAt:receipt.receivedAt,
    observedPrice,observedPreviousClose,inConsensus:false});
  }
  const base={schemaVersion:1,mode:'multi-source-price-consensus-research',
@@ -108,6 +130,9 @@ function fuseMultiSourcePrices({code,now,sources,priceToleranceBps=30,previousCl
   cataloguedPublisherCandidates:valid.filter(s=>s.publisherCandidate).length,
   incompatibleQuoteSourceCount:sourceStatuses.filter(s=>s.status==='incompatible-quote-source-class').length,
   sourceStatuses,priceToleranceBps,previousCloseToleranceBps,timeGapMs,maxAgeMs,
+  receiptCoverage:{declaredSources:sources.length,comparableSources:valid.filter(q=>q.publisherCandidate).length,
+   comparableWithLocalReceipt:valid.filter(q=>q.publisherCandidate&&q.receipt.status==='bounded-local-receipt-unverified').length,
+   supportingWithLocalReceipt:0,supportingWithin15Seconds:0,allSupportingReceiptsKnown:false,independentReceiptVerification:false},
   operatorCalendarProvided:operatorDay!==null,operatorCalendarMatch:operatorDay,
   exchangeCalendarVerified:false,providerLicensed:false,certifiedLive:false,
   upstreamIdentityVerified:false,
@@ -164,6 +189,10 @@ function fuseMultiSourcePrices({code,now,sources,priceToleranceBps=30,previousCl
   referencePrice:representative.price,representativeProvider:representative.id,
   quoteAt:representative.quoteAt,
   supportingProviders:[...ids].sort(),
+  receiptCoverage:{...base.receiptCoverage,
+   supportingWithLocalReceipt:matched.filter(q=>q.receipt.status==='bounded-local-receipt-unverified').length,
+   supportingWithin15Seconds:matched.filter(q=>now-q.quoteAt<=15000&&q.receipt.status==='bounded-local-receipt-unverified').length,
+   allSupportingReceiptsKnown:matched.every(q=>q.receipt.status==='bounded-local-receipt-unverified')},
   matchedCount:matched.length,disagreeingProviders:voting.filter(x=>!ids.has(x.id)).map(x=>x.id).sort(),
   maxMatchedPriceGapBps:Number(bps(Math.min(...matched.map(x=>x.price)),Math.max(...matched.map(x=>x.price))).toFixed(3)),
   maxMatchedPreviousCloseGapBps:Number(bps(Math.min(...matched.map(x=>x.previousClose)),Math.max(...matched.map(x=>x.previousClose))).toFixed(3))};
@@ -191,14 +220,24 @@ async function checkMultiPublicPrices(config={}){
   priceToleranceBps,previousCloseToleranceBps,timeGapMs,maxAgeMs});
  // A single optional adapter or public probe exception must not abort the
  // complete research result. Errors are downgraded to explicitly unavailable.
- let projected;
+ let projected,publicReceipts=new Map(),originalVetoes=new Set(),originalQuoteReceipts=new Map();
  try{
   const raw=await probe({code,providers:PUBLIC_IDS});
   projected=projectProbe(raw,currentClock());
- }catch{projected={sources:[]};}
+  // Keep each validated original snapshot's local observation time; the batch
+  // generatedAt and final check clock never substitute for individual receipts.
+  publicReceipts=new Map(raw.sources.filter(s=>s.status==='ok').map(s=>[s.id,s.snapshot.observedAt]));
+  // Structural projection intentionally drops non-schema fields; never lose an original veto.
+  for(const row of raw.sources){
+   const original=row.snapshot?.quotes?.[0]??row.lastQuote;
+   if([raw,row,row.snapshot,original].some(badEvidence))originalVetoes.add(row.id);
+   if(original&&Object.hasOwn(original,'receivedAt'))originalQuoteReceipts.set(row.id,original.receivedAt);
+  }
+ }catch{projected={sources:[]};publicReceipts=new Map();originalVetoes=new Set();originalQuoteReceipts=new Map();}
  const sources=PUBLIC_IDS.map(id=>{
   const s=projected.sources.find(item=>item.id===id);
-  return s?{id,status:s.status,quote:s.quote}: {id,status:'unavailable'};
+  const quote=s?.quote&&originalQuoteReceipts.has(id)?{...s.quote,receivedAt:originalQuoteReceipts.get(id)}:s?.quote;
+  return s?{id,status:s.status,quote,receivedAt:publicReceipts.get(id)??null,...(originalVetoes.has(id)?{originalEvidenceVeto:true}:{})}: {id,status:'unavailable'};
  });
  // Public-source work can span an exchange lunch or close boundary.
  // Do not contact a paid/quota-limited optional provider after the window ends.

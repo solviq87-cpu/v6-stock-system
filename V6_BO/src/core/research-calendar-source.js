@@ -1,5 +1,5 @@
 'use strict';
-const fs=require('node:fs');
+const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
 const path=require('node:path');
 const crypto=require('node:crypto');
 const {createTradingCalendar}=require('./trading-calendar');
@@ -35,24 +35,8 @@ function symbolExchange(symbol){
 // This is an operator-only file option. HTTP callers must never forward a client
 // path here. No URL fetching, source discovery, or bar-derived calendar fallback.
 function readFile(file,isPrivate){
- if(typeof file!=='string'||!file.trim()||/^[a-z][a-z0-9+.-]*:/i.test(file))throw Error('日历必须是本地文件');
- const absolute=path.resolve(file);
- if(isPrivate&&absolute.split(path.sep).some(part=>part.toLowerCase()==='public'))throw Error('日历文件不能位于public目录');
- let current=path.parse(absolute).root;
- for(const part of absolute.slice(current.length).split(path.sep)){
-  current=path.join(current,part);
-  const stat=fs.lstatSync(current);
-  if(stat.isSymbolicLink())throw Error('日历文件不允许符号链接');
-  if(current===absolute&&(!stat.isFile()||stat.size>MAX_BYTES))throw Error('日历必须是1MiB以内的普通文件');
- }
- const fd=fs.openSync(absolute,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
- try{
-  const stat=fs.fstatSync(fd);
-  if(!stat.isFile()||stat.size>MAX_BYTES)throw Error('日历必须是1MiB以内的普通文件');
-  const raw=fs.readFileSync(fd);
-  if(raw.length>MAX_BYTES)throw Error('日历文件超过1MiB');
-  return {raw,data:JSON.parse(raw.toString('utf8')),mtime:stat.mtime.toISOString()};
- }finally{fs.closeSync(fd);}
+ return readBoundedJsonEvidence(file,{maxBytes:MAX_BYTES,rejectPublic:isPrivate,localOnly:true,
+  limitName:'1MiB',invalidJsonMessage:'日历文件不可用或格式无效'});
 }
 function readResearchCalendar({asOf=Date.now(),symbol,calendarFile}={}){
  let metadata={...FLAGS};
@@ -62,7 +46,7 @@ function readResearchCalendar({asOf=Date.now(),symbol,calendarFile}={}){
   if(!Number.isFinite(now))throw Error('日历查询时间无效');
   const today=aShareCalendarDate(now);
   const privateFile=calendarFile!==undefined;
-  const {raw,data,mtime}=readFile(privateFile?calendarFile:BUNDLED_CALENDAR,privateFile);
+  const {raw,data}=readFile(privateFile?calendarFile:BUNDLED_CALENDAR,privateFile);
   const requested=symbolExchange(symbol);
   // A custom operator calendar establishes coverage only for its own exchange.
   const supported=privateFile?[data.exchange]:data.supportedExchanges;
@@ -123,4 +107,4 @@ function readResearchCalendar({asOf=Date.now(),symbol,calendarFile}={}){
   return {status:'available',tradeDates,calendar,metadata,nextTradeDate:checked.next(today)};
  }catch(error){return unavailable(error.code||error instanceof SyntaxError?'日历文件不可用或格式无效':error.message);}
 }
-module.exports={readResearchCalendar};
+module.exports={readResearchCalendar,symbolExchange};

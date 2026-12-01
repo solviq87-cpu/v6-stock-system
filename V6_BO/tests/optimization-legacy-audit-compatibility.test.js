@@ -10,14 +10,15 @@ const root = path.resolve(__dirname, '..');
 const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
 const audit = fs.readFileSync(path.join(root, '_test_logic_audit.js'), 'utf8');
 
-function check(source) {
+function check(source, configSource) {
   const messages = [];
   let code = null;
   // 原检查脚本原样执行，只替换它读到的server字节；其余真实模块均保持，绝不执行正式服务。
   const io = new Proxy(fs, {get(target, key) {
     if (key !== 'readFileSync') return Reflect.get(target, key);
     return (file, ...options) => path.resolve(file) === path.join(root, 'server.js')
-      ? source : fs.readFileSync(file, ...options);
+      ? source : configSource!==undefined && path.resolve(file)===path.join(root,'src/server/user-config-store.js')
+        ? configSource : fs.readFileSync(file, ...options);
   }});
   vm.runInNewContext(audit, {__dirname: root, require: name => name === 'fs' ? io : require(name),
     console: {log: (...args) => messages.push(args.join(' '))}, process: {exit: value => {code = value;}}}, {timeout: 3000});
@@ -66,4 +67,31 @@ test('actual legacy audit rejects a public bot substituted into the private OTP 
   const result = check(server.slice(0, start) + replaced + server.slice(end));
   assert.equal(result.code, 1);
   assert.ok(result.failures.some(message => message.includes('私密安全队列')));
+});
+
+test('actual legacy audit rejects removal of the sector shared guard under the traced scheduler', () => {
+  const result=check(changed(server, "tracedInterval('sectorszt',guard('sectorsZT', async () => {",
+    "tracedInterval('sectorszt',wrapWithoutSharedLock('sectorsZT', async () => {"));
+  assert.equal(result.code,1);
+  assert.ok(result.failures.some(message=>message.includes('模块 sectors 走 _g 防重入')));
+});
+test('actual legacy audit rejects a traced timer that bypasses its observation wrapper', () => {
+  const result=check(changed(server, "function tracedInterval(name,fn,ms){return setInterval(_scheduleTrace.wrap(name,fn,ms),ms);}",
+    "function tracedInterval(name,fn,ms){return setInterval(fn,ms);}"));
+  assert.equal(result.code,1);
+  assert.ok(result.failures.some(message=>message.includes('模块 sectors 走 _g 防重入')));
+});
+
+test('legacy audit rejects bypass of canonical durable config and a memory update ahead of disk commit',()=>{
+ const cfg=fs.readFileSync(path.join(root,'src/server/user-config-store.js'),'utf8');
+ for(const replacement of [
+  changed(cfg,'const persisted = validateShape(JSON.parse(serialized));','const persisted = next;'),
+  changed(cfg,'writePrivateSettings(file, serialized);','writePrivateSettings(file, JSON.stringify(candidate));'),
+  changed(cfg,'writePrivateSettings(file, serialized);','saved = persisted;\n        writePrivateSettings(file, serialized);'),
+  changed(cfg,'expectedRevision !== current','expectedRevision === current')
+ ]){
+  const result=check(server,replacement);
+  assert.equal(result.code,1);
+  assert.ok(result.failures.some(message=>message.includes('config.json 通过原设置正本 CAS')));
+ }
 });

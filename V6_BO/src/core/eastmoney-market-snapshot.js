@@ -6,7 +6,7 @@ const {marketRequests,createMarketRequestGovernor}=require('./market-request-gov
 const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const ENDPOINT='https://push2.eastmoney.com/api/qt/clist/get';
 // Each row is one provider quote. f5 is provider-native lots (手), NOT shares.
-const FIELDS='f12,f14,f3,f6,f13,f2,f124,f5,f8,f20,f21,f62,f184';
+const FIELDS='f12,f14,f3,f6,f13,f2,f124,f5,f8,f20,f21,f62,f184,f17,f18';
 function sourceNumber(value,{min=-Infinity,max=Infinity}={}){
  if(typeof value!=='number'&&
     !(typeof value==='string'&&/^-?(?:\d+)(?:\.\d+)?$/.test(value)))
@@ -35,6 +35,8 @@ function toStock(item){
  const extra={
   name:textValue(item?.f14),
   latestPrice:sourceNumber(item?.f2,{min:0.000001}),
+  open:sourceNumber(item?.f17,{min:0.000001}),
+  preClose:sourceNumber(item?.f18,{min:0.000001}),
   amount:sourceNumber(item?.f6,{min:0}),
   volumeLots:sourceNumber(item?.f5,{min:0}),
   turnoverPct:sourceNumber(item?.f8,{min:0,max:100}),

@@ -1,4 +1,4 @@
-import {h, icon, format} from './ui.js';
+import {h, icon, format, dateTime} from './ui.js';
 
 // Readouts consume the decision board and the same dated market, sector and
 // account projections already painted in their workspaces. Rendering never requests data.
@@ -31,9 +31,9 @@ export function createDecisionBrief(ctx) {
   const risk = tile('持仓风险','assets','assets','risk');
   const signal = h('span'), eventText = h('span'), sectorText = h('span');
   const watch = (label,view,sub,text) => h('li',{},jump(label,view,sub),text);
-  const stamp = h('small');
+  const stamp = h('small'), decisionTime = h('small');
   const overview = h('section',{class:'fy-brief-overview','aria-label':'盘面速览'},
-    h('div',{class:'fy-brief-section-head'},h('h2',{},'盘面速览'),stamp),
+    h('div',{class:'fy-brief-section-head'},h('h2',{},'盘面速览'),h('div',{class:'fy-brief-times'},stamp,decisionTime)),
     h('div',{class:'fy-brief-columns'},
       h('div',{class:'fy-brief-tiles'},market.node,sector.node,participation.node,risk.node),
       h('aside',{class:'fy-brief-watch'},h('h3',{},'接下来观察'),h('ol',{},
@@ -59,6 +59,7 @@ export function createDecisionBrief(ctx) {
     positions.textContent = !editor ? '仅编辑可见' : pos===null ? '待核验' : pos===0 ? '空仓' : pos+' 只';
     asOfDay.textContent = session?.day || '待核验';
     stamp.textContent = [session?.historical?'收盘或历史观测':'行情观测',session?.day].filter(Boolean).join(' · ');
+    decisionTime.textContent=verified ? '决策计算 · '+dateTime(board.calculatedAt)+'（北京时间）' : '决策时点待核验';
     market.set(breadth===null?'市场广度待核实':'上涨占比 '+format(breadth,1)+'%',breadthBasis || '等待同日、同口径的涨跌分布。');
     const sameSector=!!session?.day && sectorDay===session.day;
     sector.set(sameSector&&sectorLabel ? sectorLabel : '领涨与回落待核实', sameSector&&sectorNote ? sectorNote : '等待同日可比的板块观测。');

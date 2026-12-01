@@ -163,3 +163,34 @@ test('two processes freezing identical evidence publish one receipt and preserve
 test('fifty independent real two-process publications retain one receipt with different recording clocks',async()=>{
  for(let i=0;i<50;i++)await temporary(publicationRace);
 });
+
+test('coerced securities and impossible evidence dates are rejected before writing',()=>temporary(root=>{
+ for(const bad of [input({symbol:600001}),input({symbol:['600001']}),input({observationHash:[a]}),
+  input({trigger:{kind:'push-attempt',signalRefs:[{code:600001,type:'trend'}]}}),
+  input({marketContext:{knownAt:'2025-02-30T10:00:00Z'}}),
+  input({marketContext:{knownAt:'2025-12-01T24:00:00Z'}}),input({marketContext:{asOf:'2025-02-29'}})])
+  assert.throws(()=>clock(epoch+1000,()=>freeze(root,bad)),/校验/);
+ assert.deepEqual(fs.readdirSync(root),[]);
+ const valid=input({marketContext:{knownAt:'2025-12-31T16:00:00+08:00',asOf:'2025-12-31'}});
+ const saved=clock(epoch+1000,()=>freeze(root,valid));assert.equal(saved.revision,1);
+ assert.throws(()=>read(root,{symbol:'600001',provider:'eastmoney',hash:[saved.hash]}),/校验/);
+}));
+test('invalid UTF-8 cannot normalize into the same frozen evidence hash',()=>temporary(root=>{
+ const saved=clock(epoch+1000,()=>freeze(root,input({marketContext:{headline:'\uFFFD'}})));
+ const file=files(root,'objects')[0],raw=fs.readFileSync(file),needle=Buffer.from('\uFFFD'),at=raw.indexOf(needle);
+ assert.ok(at>=0);fs.writeFileSync(file,Buffer.concat([raw.subarray(0,at),Buffer.from([255]),raw.subarray(at+needle.length)]));
+ assert.throws(()=>read(root,{symbol:'600001',provider:'eastmoney',hash:saved.hash}),/校验/);
+}));
+test('frozen object replacement during descriptor read fails closed',()=>temporary(root=>{
+ const saved=clock(epoch+1000,()=>freeze(root,input())),file=files(root,'objects')[0];
+ const raw=fs.readFileSync(file),ino=fs.statSync(file,{bigint:true}).ino,readSync=fs.readSync;let replaced=false;
+ fs.readSync=function(fd,...args){
+  const n=readSync.call(this,fd,...args);
+  if(n>0&&!replaced&&fs.fstatSync(fd,{bigint:true}).ino===ino){
+   replaced=true;fs.writeFileSync(file+'.replacement',raw,{mode:0o600});fs.renameSync(file+'.replacement',file);
+  }return n;
+ };
+ try{assert.throws(()=>read(root,{symbol:'600001',provider:'eastmoney',hash:saved.hash}),/校验/);assert.equal(replaced,true);}
+ finally{fs.readSync=readSync;}
+ assert.equal(read(root,{symbol:'600001',provider:'eastmoney',hash:saved.hash}).hash,saved.hash);
+}));

@@ -40,3 +40,51 @@ test('intraday cache cannot become a final close just because the clock moved pa
   assert.throws(()=>review(x),/没有完整/);
  }
 });
+
+test('partial close review preserves explicit failed evidence and never claims device receipt or latency',()=>{
+ const x=input();x.pushlog=[log(undefined,{codes:['600000','600001','600002']})];
+ x.histories['600001']=[{date:'2026-11-12',close:11,pct:10,receivedAt:now,sourceConflict:true}];
+ const report=review(x);assert.equal(report.samples.length,1);assert.equal(report.outcomeGaps.total,2);
+ assert.deepEqual(report.outcomeGaps.rows,[{code:'600001',reason:'invalid-or-contradictory-history'},{code:'600002',reason:'missing-history'}]);
+ assert.equal(report.deliveryEvidence.deviceConfirmedSymbols,null);assert.equal(report.deliveryEvidence.pushLatencyMs,null);
+ assert.equal(report.deliveryEvidence.missedEventRate,null);assert.equal(report.trainEligible,false);
+});
+test('entirely unobserved push coverage fails without an empty success overwrite and exposes gap details',()=>{
+ const x=input();x.histories={};assert.throws(()=>review(x),error=>error.reviewCoverage?.acceptedSymbols===1&&error.reviewCoverage?.outcomeGaps.total===1);
+});
+test('explicit simulated or withdrawn source cannot be passed off as an accepted gateway observation',()=>{
+ for(const patch of [{simulated:true},{retracted:true},{sourceConflict:true}])assert.throws(()=>review({...input(),pushlog:[log(undefined,patch)]}),/没有可核对/);
+});
+
+test('explicit additional original outcome clocks cannot be hidden by a valid receipt',()=>{
+ for(const patch of [{knownAt:ts},{availableAt:now+1},{recordedAt:null}]){
+  const x=input();Object.assign(x.histories['600000'][0],patch);
+  assert.throws(()=>review(x),e=>e.reviewCoverage?.outcomeGaps.rows[0]?.reason==='invalid-or-unclosed-receipt');
+ }
+ const x=input();x.histories['600000']={rows:x.histories['600000'],receivedAt:now,recordedAt:now+1};
+ assert.throws(()=>review(x),e=>e.reviewCoverage?.outcomeGaps.rows[0]?.reason==='invalid-or-unclosed-receipt');
+ const valid=input();Object.assign(valid.histories['600000'][0],{knownAt:now,availableAt:now,recordedAt:now});
+ assert.equal(review(valid).samples.length,1);
+});
+test('legacy nested vetoes and explicit invalid archived samples fail closed',()=>{
+ const x=input();x.pushlog=[log(undefined,{extra:{codes:['600000'],sourceConflict:true}})];
+ assert.throws(()=>review(x),/没有可核对/);
+ const {summarizeOutcomes,validateStoredReview}=require('../src/core/pushed-outcome-review');
+ const archived=review(input());archived.samples[0].retracted=true;
+ const before=JSON.stringify(archived);
+ assert.throws(()=>summarizeOutcomes(archived.samples,{now}),/既有复盘记录损坏/);
+ assert.throws(()=>validateStoredReview(archived,now),/既有复盘记录损坏/);
+ assert.equal(JSON.stringify(archived),before);
+});
+test('scheduled close review rechecks original future outcome clocks without replacing their value',()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'v6-outcome-clock-'));try{
+  fs.mkdirSync(path.join(root,'.kline_cache'));fs.writeFileSync(path.join(root,'pushlog.json'),JSON.stringify([log()]));
+  const x=input();x.histories['600000'][0].recordedAt=now+1000;
+  fs.writeFileSync(path.join(root,'.kline_cache','600000.json'),JSON.stringify({rows:x.histories['600000']}));
+  const task=require('../scripts/pushed-outcome-review').createPushedOutcomeReviewTask(),options={date:'20261112',root,now};
+  assert.throws(()=>task(options),e=>e.reviewRetryAt===now+1000);
+  assert.equal(task({...options,now:now+500}),null);
+  const after=task({...options,now:now+1000});
+  assert.equal(after.samples.length,1);assert.equal(after.samples[0].outcomeReceivedAt,now);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});

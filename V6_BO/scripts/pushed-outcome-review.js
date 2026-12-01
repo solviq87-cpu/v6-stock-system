@@ -17,10 +17,11 @@ function writePushedOutcomeReview({date,root=process.env.V6_PUSH_OUTCOME_ROOT||p
   const pushlog=readJson(path.join(root,'pushlog.json')),histories=new Map(),cache=path.join(root,'.kline_cache');
   if(fs.lstatSync(cache).isSymbolicLink()||!fs.lstatSync(cache).isDirectory())throw Error('K线目录无效');
   const cacheReadErrors={missing:0,invalid:0};
+  const noteOriginalClocks=row=>{for(const k of ['receivedAt','knownAt','availableAt','recordedAt'])noteFuture(row?.[k]);};
   // Read only codes with accepted records; one broken cache must not discard other observations.
   for(const code of collectAcceptedGroups({date,pushlog,now}).groups.keys()){
-   try{const history=readJson(path.join(cache,code+'.json'));histories.set(code,history);noteFuture(history?.receivedAt);
-    for(const bar of Array.isArray(history)?history:Array.isArray(history?.rows)?history.rows:[])if(dateKey(bar?.date)===dateKey(date))noteFuture(bar?.receivedAt);}
+   try{const history=readJson(path.join(cache,code+'.json'));histories.set(code,history);noteOriginalClocks(history);
+    for(const bar of Array.isArray(history)?history:Array.isArray(history?.rows)?history.rows:[])if(dateKey(bar?.date)===dateKey(date))noteOriginalClocks(bar);}
    catch(e){cacheReadErrors[e.code==='ENOENT'?'missing':'invalid']++;}
   }
   const report={...reviewPushedOutcomes({date,pushlog,histories,now}),cacheReadErrors};

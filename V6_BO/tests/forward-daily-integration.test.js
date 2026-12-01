@@ -102,3 +102,79 @@ test('received rollup rejects corrupt source, repeated cohort, private-path esca
   assert.throws(() => publishRollup(h), /完整性/);
   assert.equal(fs.existsSync(h.stateFile), false);
 });
+
+
+// A bounded UI projection must not act as a deletion or identity-rewrite permission.
+function capFixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'fayo-rollup-cap-'));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  const full = market();
+  full.stocks.push({...structuredClone(full.stocks[0]), symbol: '600001'});
+  const stateFile = path.join(root, 'rollup', 'report.json');
+  let sequence = 0;
+  const archive = signals => {
+    const cohort = freezeCohort({schemaVersion: 1, feed, signals}, {now: Math.max(...signals.map(s => s.signalAt))});
+    const file = path.join(root, 'source-' + ++sequence, 'report.json');
+    runOnce({cohort, market: full, stateFile: file, now: full.observedAt});
+    return file;
+  };
+  return {stateFile, archive, publish: snapshots => publishRollup({stateFile, snapshots})};
+}
+function capSignal(signalId, index = 0, patch = {}) {
+  return {signalId, symbol: '600000', system: 'research', cohort: 'bounded-review',
+    provenance: 'synthetic-only', signalDate: dates[index], signalAt: at(dates[index]),
+    baselineClose: 10 + index, ...patch};
+}
+function capSignals(index = 3) {
+  return Array.from({length: 500}, (_, i) => capSignal('recent-' + String(i).padStart(4, '0'), index));
+}
+test('full display cannot conceal loss of a more recent frozen signal or an ambiguous same-day omission', t => {
+  const h = capFixture(t), recent = capSignals();
+  h.publish([h.archive(recent)]);
+  const original = fs.readFileSync(h.stateFile);
+  const incomplete = h.archive(recent.slice(1));
+  for (const replacement of [capSignal('older-replacement', 0), capSignal('zz-same-day', 3)]) {
+    const other = h.archive([replacement]);
+    assert.throws(() => h.publish([incomplete, other]), /展示上限内历史冻结信号丢失/);
+    assert.deepEqual(fs.readFileSync(h.stateFile), original);
+  }
+});
+test('rollup rejects replacement of original security, strategy or signal time under the same signal ID', t => {
+  const h = capFixture(t), originalSignal = capSignal('original', 0);
+  h.publish([h.archive([originalSignal])]);
+  const original = fs.readFileSync(h.stateFile);
+  for (const patch of [{symbol:'600001'}, {system:'python'}, {signalAt: originalSignal.signalAt + 1000}]) {
+    const replacement = h.archive([{...originalSignal, ...patch}]);
+    assert.throws(() => h.publish([replacement]), /历史信号基准或规则被替换/);
+    assert.deepEqual(fs.readFileSync(h.stateFile), original);
+  }
+});
+test('rollup checks an old signal even when it is outside the 500 displayed records', t => {
+  const h = capFixture(t), originalSignal = capSignal('original', 0);
+  h.publish([h.archive([originalSignal])]);
+  const original = fs.readFileSync(h.stateFile);
+  const newer = h.archive(capSignals());
+  const replacement = h.archive([{...originalSignal, system:'python'}]);
+  assert.throws(() => h.publish([newer, replacement]), /历史信号基准或规则被替换/);
+  assert.deepEqual(fs.readFileSync(h.stateFile), original);
+  const unchanged = h.archive([originalSignal]);
+  assert.equal(h.publish([newer, unchanged]).totalArchivedSignals, 501);
+  const result = readSnapshot(h.stateFile);
+  assert.equal(result.report.records.length, 500);
+  assert.ok(result.report.records.every(r => r.signalId !== originalSignal.signalId));
+  assert.equal(h.publish([unchanged, newer]).changed, false);
+});
+test('strictly older cohort may rotate outside a full display without rewriting archived evidence', t => {
+  const h = capFixture(t), source = h.archive([capSignal('older', 0)]);
+  h.publish([source]);
+  const old = readSnapshot(h.stateFile), sourceBytes = fs.readFileSync(source);
+  const result = h.publish([h.archive(capSignals())]);
+  assert.equal(result.changed, true);
+  assert.equal(result.signals, 500);
+  assert.equal(result.canTrade, false);
+  assert.equal(readSnapshot(h.stateFile).revision, old.revision + 1);
+  assert.deepEqual(fs.readFileSync(source), sourceBytes);
+  const archived = path.join(path.dirname(h.stateFile), 'forward-tracking-history',
+    String(old.revision).padStart(8, '0') + '-' + old.report.asOf + '.json');
+  assert.equal(readSnapshot(archived).integrity, old.integrity);
+});

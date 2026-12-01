@@ -74,3 +74,17 @@ test('sparse sample arrays are invalid and incomplete distributions are explicit
  x.observations[0].samples=[1];x.observations[0].expectedCount=2;
  const partial=row(evaluateProductQuality(x),'pipeline-latency');assert.equal(partial.status,'unknown');assert.equal(partial.valueBasis,'partial-sample-statistic');
 });
+
+test('cross-metric conflicting evidence identity cannot turn a critical gate green',()=>{
+ const x=add(add(base(),'task-completion'),'permission-rejection',{evidenceRefs:[{id:'fixture',sha256:'c'.repeat(64)}]});
+ const r=evaluateProductQuality(x);assert.equal(r.evidenceConflicts.length,1);
+ assert.equal(row(r,'task-completion').status,'unknown');assert.equal(row(r,'permission-rejection').status,'unknown');
+ assert.equal(r.criticalReview.state,'blocked');assert.deepEqual(r.criticalReview.conflicted,['permission-rejection']);
+ assert.equal(r.evidenceGrades.engineeringReliability.grade,'D');assert.equal(r.evidenceGrades.aggregateGrade,null);
+});
+test('passing declared safety metrics are not independent A/S or current opportunity proof',()=>{
+ const x=base();for(const m of METRICS.filter(m=>m.critical))add(x,m.id);
+ const r=evaluateProductQuality(x);assert.equal(r.criticalReview.state,'eligible-for-independent-review');
+ assert.equal(r.evidenceGrades.highestGradeFromDeclaredInputs,'C');assert.equal(r.evidenceGrades.independentHigherGradeVerified,false);
+ assert.equal(r.evidenceGrades.currentOpportunity.grade,'D');assert.equal(r.evidenceGrades.probability,null);
+});

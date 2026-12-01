@@ -11,7 +11,7 @@ const {validateFeed}=require('./feed-quality');
 function loadPack(file=path.join(__dirname,'../../strategies/a-share-strategy-pack.json')){
   return JSON.parse(fs.readFileSync(file,'utf8'));
 }
-function evaluateCandidate({stock={},market={},strategies,factorOptions}={}){
+function evaluateCandidate({stock={},market={},strategies,factorOptions,researchContext}={}){
   const opts=factorOptions||{};
   const requireLiquidityEvidence=Boolean(opts.requireLiquidityEvidence||
     opts.requireFeedValidation&&(opts.enforceFeedGate||opts.blockUntrustedCandidates));
@@ -23,7 +23,7 @@ function evaluateCandidate({stock={},market={},strategies,factorOptions}={}){
   // This is configuration provenance, not approval or a whole-model version.
   let strategyConfigHash=null;
   try{strategyConfigHash=createHash('sha256').update(JSON.stringify(pack)).digest('hex');}catch{}
-  const legacy=evaluateMultiStrategy({snapshot,market,strategies:list});
+  const legacy=evaluateMultiStrategy({snapshot,market,strategies:list,researchContext,rawSnapshot:stock});
   // 可选严格行情门禁：没有真实、有效且新鲜的行情，不允许扩展因子参与融合。
   // 原始策略与风险过滤仍按旧逻辑计算，绝不静默改写原始阈值。
   let feedQuality=null;

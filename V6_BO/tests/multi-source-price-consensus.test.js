@@ -286,3 +286,95 @@ test('explicit upstream identity is validated without pretending an unverified i
  assert.equal(result.certifiedLive,false);
  assert.equal(result.canTrade,false);
 });
+
+test('consensus never converts missing receipt timestamps into verified source evidence',()=>{
+ const r=fuse([src('tencent',10),src('eastmoney',10.01)]);
+ assert.equal(r.status,'sources-agree-unverified');
+ assert.equal(r.receiptCoverage.supportingWithLocalReceipt,0);
+ assert.equal(r.receiptCoverage.allSupportingReceiptsKnown,false);
+ assert.equal(r.receiptCoverage.independentReceiptVerification,false);
+ assert.ok(r.sourceStatuses.every(x=>x.receivedAt===null&&x.receiptStatus==='missing'));
+ assert.equal(r.canTrade,false);
+});
+for(const patch of [{receivedAt:now+1},{receivedAt:now-2000},{receivedAt:'2026-11-10'},{sourceConflict:true},{simulated:true},{evidenceStatus:'retracted'}])test('invalid receipt or explicit contradictory source cannot supply a consensus vote '+JSON.stringify(patch),()=>{
+ const r=fuse([src('tencent',10),{...src('eastmoney',10),...patch}]);
+ assert.equal(r.status,'insufficient-comparable-sources');assert.equal(r.referencePrice,null);
+ assert.ok(['invalid-original-reception-time','contradictory-quote-evidence'].includes(r.sourceStatuses[1].status));
+});
+test('two declared receipt aliases cannot silently disagree',()=>{
+ const r=fuse([src('tencent',10),{...src('eastmoney',10),receivedAt:now,quote:{...q(10),receivedAt:now-500}}]);
+ assert.equal(r.status,'insufficient-comparable-sources');assert.equal(r.sourceStatuses[1].receiptStatus,'conflict');
+});
+test('valid original local receipts remain visible, separate from certification and the execution boundary',()=>{
+ const r=fuse([ {...src('tencent',10),receivedAt:now-500},{...src('eastmoney',10.01,now-15000),receivedAt:now-500} ]);
+ assert.equal(r.status,'source-price-or-time-conflict');
+ const x=fuseMultiSourcePrices({code:'600519',now,timeGapMs:15000,sources:[{...src('tencent',10,now-15000),receivedAt:now},{...src('eastmoney',10,now-15000),receivedAt:now}]});
+ assert.equal(x.receiptCoverage.supportingWithLocalReceipt,2);assert.equal(x.receiptCoverage.supportingWithin15Seconds,2);
+ assert.equal(x.receiptCoverage.allSupportingReceiptsKnown,true);assert.equal(x.certifiedLive,false);
+ const y=fuseMultiSourcePrices({code:'600519',now,maxAgeMs:30000,sources:[{...src('tencent',10,now-16000),receivedAt:now},{...src('eastmoney',10,now-16000),receivedAt:now}]});
+ assert.equal(y.receiptCoverage.supportingWithLocalReceipt,2);assert.equal(y.receiptCoverage.supportingWithin15Seconds,0);assert.equal(y.canTrade,false);
+});
+test('original public probe receipts survive the consensus adapter without refreshing timestamps',async()=>{
+ const probe=async({code,providers})=>({schemaVersion:1,mode:'public-quote-probe',code,generatedAt:now,
+  probeOnly:true,canTrade:false,verifiedLive:false,paidServicesUsed:false,
+  sources:providers.map((id,i)=>({id,status:'ok',snapshot:{schemaVersion:1,provider:id,observedAt:now-i*100,
+   quotes:[{exchange:'SH',code,currency:'CNY',adjustment:'unadjusted',volumeUnit:'share',status:'normal',timestamp:now-1000,price:10,previousClose:10,volume:10000}]}}))});
+ const r=await checkMultiPublicPrices({code:'600519',now,probe,fetchItick:async()=>({id:'itick',status:'unconfigured'})});
+ assert.equal(r.status,'sources-agree-unverified');assert.deepEqual(r.sourceStatuses.slice(0,3).map(x=>x.receivedAt),[now,now-100,now-200]);
+ assert.equal(r.receiptCoverage.supportingWithLocalReceipt,3);assert.equal(r.receiptCoverage.independentReceiptVerification,false);
+});
+
+
+test('all explicit source and quote vetoes remain ineligible for consensus',()=>{
+ const source=src('eastmoney',10);
+ for(const bad of [
+  {...source,quoteFreshness:'stale'},
+  {...source,quote:{...source.quote,freshness:'future-source-time'}},
+  {...source,quote:{...source.quote,readOnlyBackup:true}},
+  {...source,quote:{...source.quote,suspended:true}},
+  {...source,quote:{...source.quote,quoteFreshness:'unknown'}},
+  {...source,quote:{...source.quote,tradable:false}}
+ ]){
+  const r=fuse([src('tencent',10),bad]);
+  assert.equal(r.referencePrice,null);
+  assert.equal(r.sourceStatuses[1].status,'contradictory-quote-evidence');
+  assert.equal(r.canTrade,false);
+ }
+});
+test('an explicit unknown receipt cannot be overwritten by another numeric alias',()=>{
+ const source=src('eastmoney',10);
+ for(const bad of [
+  {...source,receivedAt:now,quote:{...source.quote,receivedAt:null}},
+  {...source,receivedAt:null,quote:{...source.quote,receivedAt:now}}
+ ]){
+  const r=fuse([src('tencent',10),bad]);
+  assert.equal(r.referencePrice,null);
+  assert.equal(r.sourceStatuses[1].receiptStatus,'conflict');
+  assert.equal(r.sourceStatuses[1].status,'invalid-original-reception-time');
+  assert.equal(r.canTrade,false);
+ }
+});
+test('original public probe negative declarations survive narrow snapshot validation',async()=>{
+ for(const [layer,patch] of [
+  ['row',{simulated:true}],
+  ['snapshot',{sourceConflict:true}],
+  ['quote',{quoteFreshness:'stale'}],
+  ['quote',{receivedAt:null}]
+ ]){
+  const probe=async({code,providers})=>({schemaVersion:1,mode:'public-quote-probe',code,generatedAt:now,
+   probeOnly:true,canTrade:false,verifiedLive:false,paidServicesUsed:false,
+   sources:providers.map(id=>{
+    if(id==='sina')return {id,status:'unavailable'};
+    const row={id,status:'ok',snapshot:{schemaVersion:1,provider:id,observedAt:now,
+     quotes:[{exchange:'SH',code,currency:'CNY',adjustment:'unadjusted',volumeUnit:'share',
+      status:'normal',timestamp:now-1000,price:10,previousClose:10,volume:10000}]}};
+    if(id==='eastmoney')Object.assign(layer==='row'?row:layer==='snapshot'?row.snapshot:row.snapshot.quotes[0],patch);
+    return row;
+   })});
+  const r=await checkMultiPublicPrices({code:'600519',now,probe,fetchItick:async()=>({id:'itick',status:'unconfigured'})});
+  assert.equal(r.referencePrice,null);
+  assert.equal(r.status,'insufficient-comparable-sources');
+  assert.equal(r.sourceStatuses[1].status,patch.receivedAt===null?'invalid-original-reception-time':'contradictory-quote-evidence');
+  assert.equal(r.canTrade,false);
+ }
+});

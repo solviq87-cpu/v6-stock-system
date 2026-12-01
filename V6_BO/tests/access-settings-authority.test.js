@@ -112,3 +112,29 @@ test('a marker sync fault prevents access publication while ordinary snapshot sa
   assert.equal(fs.existsSync(snapshot + '.guard'), false);
   assert.equal(JSON.parse(fs.readFileSync(snapshot)).dataDate, '2026-11-27');
 });
+
+test('private access authority refuses invalid UTF-8 and a changed descriptor receipt',t=>{
+ const x=fixture(t);const raw=Buffer.from(JSON.stringify(x.latest));
+ const damaged=Buffer.concat([Buffer.from('{"salt":"'),Buffer.from([255]),Buffer.from('","hash":"fixture","devices":{}}')]);
+ fs.writeFileSync(x.file,damaged);
+ assert.throws(()=>loadAccessSettings(x.file,x.app),/无法读取私有认证配置/);
+ fs.writeFileSync(x.file,raw);const ino=fs.statSync(x.file,{bigint:true}).ino,read=fs.readSync;let swapped=false;
+ t.mock.method(fs,'readSync',(fd,...args)=>{
+  const count=read(fd,...args);
+  if(count>0&&!swapped&&fs.fstatSync(fd,{bigint:true}).ino===ino){
+   swapped=true;fs.writeFileSync(x.file+'.new',raw);fs.renameSync(x.file+'.new',x.file);
+  }return count;
+ });
+ assert.throws(()=>loadAccessSettings(x.file,x.app),/无法读取私有认证配置/);
+ assert.equal(swapped,true);t.mock.restoreAll();
+ assert.deepEqual(loadAccessSettings(x.file,x.app),x.latest);
+});
+test('authority size gate refuses an oversized write before initialization or replacing an existing file',t=>{
+ const x=fixture(t),{MAX_AUTHORITY_SETTINGS_BYTES}=require('../src/server/settings-paths');
+ const excessive=' '.repeat(MAX_AUTHORITY_SETTINGS_BYTES+1);
+ assert.throws(()=>writePrivateSettings(x.file,excessive),/超限/);
+ assert.equal(fs.existsSync(x.file+'.guard'),false);
+ writePrivateSettings(x.file,JSON.stringify(x.latest));const before=fs.readFileSync(x.file);
+ assert.throws(()=>writePrivateSettings(x.file,excessive),/超限/);
+ assert.deepEqual(fs.readFileSync(x.file),before);
+});

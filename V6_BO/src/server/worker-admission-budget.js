@@ -38,17 +38,22 @@ function createAdaptiveAdmission({sample=sampleHostResources,monotonic=()=>perfo
  function update(){
   let now;try{now=monotonic();}catch{now=NaN;}
   if(!Number.isFinite(now)||now<0||(sampledAt!==null&&now<sampledAt)){
-   status='clock-unverified';last=null;return view();
+   // Unknown capacity must not reopen the second background slot.
+   // The existing reserved account-risk lane remains unchanged.
+   status='clock-unverified';last=null;mode='limited';limitedAt=null;return view();
   }
   if(sampledAt!==null&&now-sampledAt<SAMPLE_MS)return view();
   sampledAt=now;let value;try{value=sample();}catch{value=null;}
   if(!value||!Number.isSafeInteger(value.logicalCpus)||value.logicalCpus<1||
-    !Number.isSafeInteger(value.availableBytes)||value.availableBytes<0){status='not-observed';last=null;return view();}
+    !Number.isSafeInteger(value.availableBytes)||value.availableBytes<0){status='not-observed';last=null;mode='limited';limitedAt=now;return view();}
   last={logicalCpus:value.logicalCpus,availableBytes:value.availableBytes};status='observed';
   const pressure=last.logicalCpus<2||last.availableBytes<512*MIB;
   const recovery=last.logicalCpus>=2&&last.availableBytes>=1024*MIB;
   if(pressure){mode='limited';limitedAt=now;}
-  else if(mode==='limited'&&recovery&&now-limitedAt>=RECOVERY_MS){mode='normal';limitedAt=null;}
+  else if(mode==='limited'&&recovery){
+   if(limitedAt===null)limitedAt=now;
+   else if(now-limitedAt>=RECOVERY_MS){mode='normal';limitedAt=null;}
+  }
   return view();
  }
  return {update,view};

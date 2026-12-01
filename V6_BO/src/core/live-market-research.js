@@ -13,6 +13,7 @@ const liveExpansion=createRecentMarketExpansion();
 const {createTurnoverCrowding}=require('./turnover-crowding');
 const liveCrowding=createTurnoverCrowding();
 const {createDormantActivityReview}=require('./dormant-activity-review');
+const {reviewMarketPhenomena}=require('./market-phenomenon-review');
 const liveActivity=createDormantActivityReview();
 async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date.now(),scores,scoreSource,scoreDate,minCoverage=0.8,candidates=[],sectorMembership,expansionTracker,crowdingTracker,activityTracker,clock}={}){
  // The payload cannot advance the decision clock. Physical fetches use the
@@ -42,20 +43,20 @@ async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date
   (crowdingTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveCrowding:createTurnoverCrowding())).observe(snapshot,{asOf:timingClock,membership:sectorMembership});
  const dormantActivity=blockedCapture?unavailable('fixed-slot-dormant-activity-v1'):
   (activityTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveActivity:createDormantActivityReview())).observe(snapshot,turnoverCrowding,{asOf:timingClock});
+ // Reuse the existing calculation exactly once. No additional fetch or tracker.
+ const recentStructure=blockedCapture?
+   {...summarizeRecentStructure({...snapshot,stocks:[]},minCoverage,{asOf:timingClock}),reason:snapshotTiming.reason}:
+   summarizeRecentStructure(snapshot,minCoverage,{asOf:timingClock});
+ const marketExpansion=blockedCapture?unavailable('adjacent-same-sample-expansion-v1'):
+   (expansionTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveExpansion:createRecentMarketExpansion()))
+   .observe(snapshot,Math.max(0.8,minCoverage),{asOf:timingClock,sectorBreadth});
  return {verifiedLive:false,rankingModified:false,
   snapshotMetadata:{date:snapshot.date,source:snapshot.source,verifiedLive:false,startedAt:snapshot.startedAt,retrievedAt:snapshot.retrievedAt,samplingDurationMs:snapshot.samplingDurationMs,
    universeSize:snapshot.universeSize,pages:snapshot.pages,
    sourceCoverage:snapshot.sourceCoverage??null,warning:snapshot.warning},
   breadth,regime,candidateIntersection,quoteTimeAudit,snapshotTiming,
-  // An inadmissible capture contributes zero accepted rows; retain the
-  // original null metrics and coverage schema used by both existing clients.
-  recentStructure:blockedCapture?
-   {...summarizeRecentStructure({...snapshot,stocks:[]},minCoverage),reason:snapshotTiming.reason}:
-   summarizeRecentStructure(snapshot,minCoverage),
-  // Injected/replay readers never update the process-wide live baseline.
-  marketExpansion:blockedCapture?unavailable('adjacent-same-sample-expansion-v1'):
-   (expansionTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveExpansion:createRecentMarketExpansion()))
-   .observe(snapshot,Math.max(0.8,minCoverage)),
+  recentStructure,marketExpansion,
+  phenomena:reviewMarketPhenomena(snapshot,{asOf:timingClock,minCoverage:Math.max(.8,minCoverage),expansion:marketExpansion,crowding:turnoverCrowding,sectorBreadth,blocked:blockedCapture}),
   turnoverCrowding:{...turnoverCrowding,dormantActivity},
   ...(sectorBreadth===undefined?{}:{sectorBreadth}),
   riskEvidence:assessCandidateEvidence(snapshot,breadth,regime,candidates,candidateIntersection,{requireOriginalQuoteTime:true}),

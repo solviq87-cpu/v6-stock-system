@@ -1,7 +1,7 @@
 'use strict';
 /** One-shot auditable decision research. Never places orders or promotes research to production. */
 const {researchLiveMarket}=require('./live-market-research');
-const {candidateOpportunityReview}=require('./research-opportunity-review');
+const {candidateOpportunityReview,summarizeCandidateOpportunities}=require('./research-opportunity-review');
 const {compareRuleSystems}=require('../strategy/rule-comparison');
 const {walkForward}=require('../strategy/walk-forward-backtest');
 const {holdoutBacktest}=require('../strategy/holdout-backtest');
@@ -29,9 +29,11 @@ async function buildDecisionResearch({fetchSnapshot,now=Date.now(),candidates=[]
  const systems=compareRuleSystems(ruleInputs);
  return {schemaVersion:1,mode:'research-only',verifiedLive:false,productionRankingModified:false,
   canTrade:false,market,ranked,systems,historical,
+  opportunityDensity:summarizeCandidateOpportunities(candidates,market.riskEvidence,market.candidateIntersection,decisionAt),
   releaseGate:{eligible:false,blockers:[
    ...(!market.breadth.usable?['行情覆盖率未通过']:[]),
    ...(!market.regime.usable?['市场环境独立证据不足']:[]),
+   ...(!ranked.length?['原候选池为空，保留等待状态']:[]),
    ...(ranked.some(x=>!x.evidenceReady||x.riskStatus==='blocked')?['候选股存在未知或禁止交易证据']:[]),
    ...(historical.status!=='research-only'?['尚无可用历史回测']:[]),
    ...(historical.holdout?.status!=='evaluated'?['样本外回测未完成']:[]),

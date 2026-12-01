@@ -61,6 +61,25 @@ function freezeContext(item,screenAsOf){
  context.evidenceIndependence=pick(r.evidenceIndependence,['independenceCertified','independentConfirmations','matchedFamilyCount','sharedEvidenceGroups','meaning'],'evidenceIndependence');
  context.ruleCoverage=pick(r.ruleCoverage,['providedMatchedRules','displayedMatchedRules','omittedRuleIds','upstreamScope'],'ruleCoverage');
  for(const key of ['facts','risks','limitations','counterEvidence'])context[key]=copy(r[key],key);
+ // Keep the exact frozen research decision identity with the original
+ // screen event; do not create a separate archive or manufacture a label.
+ const early=item.earlyResearch;
+ if(early!==undefined){
+  const usable=object(early)&&early.symbol===symbol&&instant(early.asOf)&&early.asOf<=sourceAsOf&&early.canTrade===false&&early.canNotify===false&&
+   early.status==='observed-unverified'&&typeof early.evidenceFingerprint==='string'&&/^[a-f0-9]{64}$/.test(early.evidenceFingerprint)&&
+   typeof early.ruleVersion==='string'&&early.ruleVersion.length>0&&early.ruleVersion.length<=160&&
+   instant(early.barKnownAt)&&early.barKnownAt<=early.asOf&&typeof early.source==='string'&&early.source.trim()&&
+   ['observe','confirmation-candidate','risk-review','none'].includes(early.stage)&&
+   Array.isArray(early.signals)&&Array.isArray(early.riskSignals)&&[...early.signals,...early.riskSignals].every(s=>s&&typeof s.id==='string');
+  if(!usable){context.status='partial';context.reason=context.reason||'EARLY_DECISION_IDENTITY_OR_CLOCK_UNAVAILABLE';}
+  context.earlyResearch=usable?{
+   status:early.status,asOf:early.asOf,tradeDate:clip(early.tradeDate,'earlyResearch',10),ruleVersion:id(early.ruleVersion,'earlyResearch'),
+   evidenceFingerprint:early.evidenceFingerprint,stage:clip(early.stage,'earlyResearch',40),source:clip(early.source,'earlyResearch',120),barKnownAt:early.barKnownAt,
+   signalIds:copy((Array.isArray(early.signals)?early.signals:[]).map(x=>x.id),'earlyResearch'),
+   riskIds:copy((Array.isArray(early.riskSignals)?early.riskSignals:[]).map(x=>x.id),'earlyResearch'),
+   effectVerified:false,canTrade:false,canNotify:false
+  }:{status:'unknown',reason:'EARLY_DECISION_IDENTITY_OR_CLOCK_UNAVAILABLE'};
+ }
  if(Array.isArray(r.evidenceReferences)){
   if(r.evidenceReferences.length>8)mark('evidenceReferences');
   context.evidenceReferences=r.evidenceReferences.slice(0,8).map((ref,i)=>{
@@ -99,7 +118,7 @@ function freezeContext(item,screenAsOf){
  context.truncation={fields:[...fields]};
  // Keep causal identity, clocks, waiting conditions and review lane before
  // verbose narrative. Every removed field remains visible as a limitation.
- for(const key of ['counterEvidence','facts','limitations','risks','ruleCoverage','evidenceIndependence','selection','price','market','sector','evidenceReferences','conditions','reviewPriority']){
+ for(const key of ['counterEvidence','facts','limitations','risks','ruleCoverage','evidenceIndependence','selection','price','market','sector','evidenceReferences','conditions','reviewPriority','earlyResearch']){
   if(size(context)<=MAX_CONTEXT)break;
   if(context[key]!=null){context[key]=null;mark(key);context.truncation.fields=[...fields];}
  }

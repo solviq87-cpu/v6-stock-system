@@ -57,14 +57,19 @@ function replayParticipationPlan({plan,bars=[],confirmations=[],assumptions,asOf
   let entry=null,exit=null,pendingExit=null,previousClose=0,ambiguous=false,sessions=0,lastDay=null,unfilledReason=null,
     lastAttemptedConfirmation=0,entryCancelled=false;
   const fee=(side,price,at)=>tradingFees({side,quantity:qty,price,tradeDate:aShareCalendarDate(at),policy:costs.feePolicy}).total;
-  const rowValid=b=>b&&instant(b.openAt)&&instant(b.closeAt)&&instant(b.availableAt)&&b.openAt<b.closeAt&&b.closeAt<=b.availableAt&&
+  const badBar=b=>['retracted','withdrawn','revoked','invalidated','superseded','conflict','sourceConflict','simulated','synthetic','mock'].some(k=>b?.[k]===true)||['code','symbol'].some(k=>b?.[k]!=null&&b[k]!==plan.code)||b?.priceBasis!=null&&!['raw','unadjusted','none'].includes(b.priceBasis);
+  const rowValid=b=>b&&!badBar(b)&&instant(b.openAt)&&instant(b.closeAt)&&instant(b.availableAt)&&b.openAt<b.closeAt&&b.closeAt<=b.availableAt&&
     b.availableAt<=asOf&&[b.open,b.high,b.low,b.close].every(positive)&&b.high>=Math.max(b.open,b.close)&&b.low<=Math.min(b.open,b.close)&&
     b.high>=b.low&&b.complete===true&&b.openAt>=plan.createdAt&&b.openAt>=previousClose;
   const liquid=b=>b.suspended!==true&&b.tradable!==false&&b.volumeUnit==='shares'&&positive(b.volume)&&
     qty<=b.volume*assumptions.maxParticipationRate;
+  // Check the whole supplied range even if the modeled position closes early.
+  // Otherwise a bad trailing row could be included in a supposedly bound cohort.
   for(const b of bars){
-    if(!rowValid(b))throw Error('回放K线无效、乱序、未结束或尚未可知');
+    if(!rowValid(b))throw Error('回放K线无效、乱序、未结束、标的冲突或尚未可知');
     previousClose=b.closeAt;
+  }
+  for(const b of bars){
     const day=aShareCalendarDate(b.openAt),isOpen=assumptions.calendar.isOpen(day);
     if(isOpen!==true){events.push({kind:'calendar-block',at:b.openAt,day});continue;}
     if(entry&&day!==lastDay){sessions++;lastDay=day;}
@@ -86,7 +91,7 @@ function replayParticipationPlan({plan,bars=[],confirmations=[],assumptions,asOf
       if(confirmed){
         lastAttemptedConfirmation=confirmed.observedAt;
         const price=round(b.open*(1+slip));
-        if(!liquid(b)||b.limitUp===true||price<plan.entry.low||price>plan.entry.high){
+        if(!liquid(b)||b.isST===true||b.limitUp===true||price<plan.entry.low||price>plan.entry.high){
           unfilledReason='next-open-outside-range-or-not-executable';
           entryCancelled=price>plan.entry.high||price<=plan.risk.initialStop;
           events.push({kind:'entry-not-executable',at:b.openAt,reason:unfilledReason,cancelled:entryCancelled});
@@ -114,17 +119,35 @@ function replayParticipationPlan({plan,bars=[],confirmations=[],assumptions,asOf
     totalCosts:entry&&exit&&!ambiguous?round(entry.fee+exit.fee):null,
     assumptions:{executionModel:assumptions.executionModel,sameBarPolicy:assumptions.sameBarPolicy,settlementDays:assumptions.settlementDays,
       quantity:qty,maxParticipationRate:assumptions.maxParticipationRate},
+    evidenceCoverage:{providedBars:bars.length,explicitSameSecurityBars:bars.filter(b=>b.code===plan.code||b.symbol===plan.code).length,
+      explicitRawPriceBasisBars:bars.filter(b=>['raw','unadjusted','none'].includes(b.priceBasis)).length,providerVerified:false,
+      settlementBasis:assumptions.settlementDays===1?'A-share-T+1-hypothetical':'non-T+1-counterfactual-only',
+      liquidityBasis:'completed-bar-volume-hypothesis-not-known-at-open'},
     canTrade:false,actualExecutionClaim:false,independentValueCertified:false,
     limitation:'仅比较同一输入和事前规则；触碰不视为成交，下一有效开盘仍是明确的研究假设，不能证明真实收益'};
 }
-function compareParticipationPlans({structuralPlan,fixedPolicy,bars,confirmations,assumptions,asOf}={}){
+function compareParticipationPlans({structuralPlan,fixedPolicy,bars,confirmations,assumptions,asOf=Date.now()}={}){
+  if(!assumptions||assumptions.settlementDays!==1||typeof assumptions.calendar?.isOpen!=='function'||!Array.isArray(bars)||bars.length>100000)
+    throw Error('A股方法公平对照需要同一日历及T+1');
+  // Freeze the calendar answers once. Calling a mutable external calendar
+  // separately for each arm would make the comparison unfair.
+  const calendarDays=new Map();
+  for(const b of bars){
+    if(!instant(b?.openAt))throw Error('回放K线时点无效');
+    const day=aShareCalendarDate(b.openAt);
+    if(!calendarDays.has(day))calendarDays.set(day,assumptions.calendar.isOpen(day)===true);
+  }
+  const sharedAssumptions={...assumptions,calendar:{isOpen:day=>calendarDays.get(day)===true}};
   const fixedPlan=fixedPercentageReference(structuralPlan,fixedPolicy);
   const observations=(confirmations||[]).map(o=>({...o,sourcePlan:structuralPlan}));
-  const structural=replayParticipationPlan({plan:structuralPlan,bars,confirmations:observations,assumptions,asOf});
-  const fixed=replayParticipationPlan({plan:fixedPlan,bars,confirmations:observations,assumptions,asOf});
+  const structural=replayParticipationPlan({plan:structuralPlan,bars,confirmations:observations,assumptions:sharedAssumptions,asOf});
+  const fixed=replayParticipationPlan({plan:fixedPlan,bars,confirmations:observations,assumptions:sharedAssumptions,asOf});
   const comparable=structural.status==='hypothetical-closed'&&fixed.status==='hypothetical-closed';
   return {schema:'fayo-participation-method-comparison/v1',status:comparable?'descriptive-comparison':'insufficient-comparable-outcomes',
     sourceSignalId:structuralPlan.signalId,inputFingerprint:digest({bars,confirmations:confirmations||[]}),fixed,structural,
+    comparisonContractFingerprint:digest({sourceTermsHash:structuralPlan.termsHash,fixedFingerprint:fixedPlan.fingerprint,
+      inputFingerprint:digest({bars,confirmations:confirmations||[]}),assumptions:structural.assumptions,calendar:[...calendarDays],asOf}),
+    calendarEvidence:{days:[...calendarDays].map(([day,open])=>({day,open})),independentlyVerified:false},
     netDifference:comparable?round(structural.netPnl-fixed.netPnl):null,winner:null,
     independentValueCertified:false,canTrade:false,canNotify:false,
     limitation:'一组历史回放不认证策略有效；前向效果、样本外和成本压力需独立验收'};

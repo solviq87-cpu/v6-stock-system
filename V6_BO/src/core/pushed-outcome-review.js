@@ -15,8 +15,11 @@ const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const validPct=n=>finite(n)&&n>=-100;
 const direction=pct=>pct>0?'up':pct<0?'down':'flat';
 const matchesCode=(x,code)=>['code','symbol'].every(k=>!Object.hasOwn(x,k)||x[k]===code);
-const validFinality=x=>!Object.hasOwn(x,'final')||x.final===true;
+const validFinality=x=>(!Object.hasOwn(x,'final')||x.final===true)&&x.closed!==false&&x.isClosed!==false;
+const declaredBad=x=>!!x&&(['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','sourceConflict','conflict','stale','expired'].some(k=>[true,1,'true','1','是'].includes(x[k]))||['retractedAt','revokedAt','invalidatedAt','supersededAt'].some(k=>x[k]!=null)||['mode','status','evidenceStatus'].some(k=>typeof x[k]==='string'&&/^(?:simulated|synthetic|mock|fixture|retracted|withdrawn|revoked|superseded|invalidated|conflict|stale|expired)$/i.test(x[k].trim())));
 const validReceipt=(n,closeAt,now)=>validTime(n)&&n>=closeAt&&n<=now;
+const OUTCOME_CLOCKS=['knownAt','availableAt','recordedAt'];
+const originalClocksValid=(row,closeAt,now)=>OUTCOME_CLOCKS.every(k=>!Object.hasOwn(row,k)||validReceipt(row[k],closeAt,now));
 function limitUpEvidence(bar){
  const values=['isLimitUp','limitUp'].filter(k=>Object.hasOwn(bar,k)).map(k=>bar[k]);
  if(!values.length||values.some(v=>typeof v!=='boolean'||v!==values[0])||values[0]&&bar.pct<=0)return null;
@@ -35,7 +38,7 @@ function collectAcceptedGroups({date,pushlog,now=Date.now()}){
  const skipped={unconfirmed:0,invalidTime:0,afterClose:0,missingCodes:0,missingOutcome:0,invalidHistory:0,unclosedOutcome:0},groups=new Map();
  for(const entry of pushlog){
   if(!record(entry)||!validTime(entry.ts)){skipped.invalidTime++;continue;}if(day(entry.ts)!==ds)continue;
-  if(typeof entry.status!=='string'||(!/^✅ 已送达(?:\(私密\))?$/.test(entry.status)&&entry.status!=='gateway-accepted')||
+  if(declaredBad(entry)||record(entry.extra)&&declaredBad(entry.extra)||typeof entry.status!=='string'||(!/^✅ 已送达(?:\(私密\))?$/.test(entry.status)&&entry.status!=='gateway-accepted')||
      projectPushLogDelivery(entry).gatewayAccepted!==true){skipped.unconfirmed++;continue;}
   if(entry.ts>=closeAt){skipped.afterClose++;continue;}
   // pushLog flattens metadata onto the record. Legacy exports nested it in extra.
@@ -49,19 +52,21 @@ function collectAcceptedGroups({date,pushlog,now=Date.now()}){
 }
 function reviewPushedOutcomes({date,pushlog,histories,now=Date.now()}){
  const {ds,closeAt,groups,skipped}=collectAcceptedGroups({date,pushlog,now});
- const samples=[];
+ const samples=[],gaps=[];let gapCount=0;
+ const gap=(code,reason)=>{gapCount++;if(gaps.length<200)gaps.push({code,reason});};
  for(const [code,meta] of groups){
   const history=histories instanceof Map?histories.get(code):histories?.[code];
-  const rows=Array.isArray(history)?history:history?.rows;if(!Array.isArray(rows)){skipped.missingOutcome++;continue;}
+  const rows=Array.isArray(history)?history:history?.rows;if(!Array.isArray(rows)){skipped.missingOutcome++;gap(code,'missing-history');continue;}
   const target=rows.filter(row=>dateKey(row?.date)===ds);
-  if(target.length!==1){if(target.length>1)skipped.invalidHistory++;else skipped.missingOutcome++;continue;}
-  const bar=target[0];if(!record(bar)||!matchesCode(bar,code)||!matchesCode(history,code)){skipped.invalidHistory++;continue;}
-  if(!finite(bar.close)||bar.close<=0||!validPct(bar.pct)){skipped.missingOutcome++;continue;}
+  if(target.length!==1){if(target.length>1){skipped.invalidHistory++;gap(code,'duplicate-target-bar');}else{skipped.missingOutcome++;gap(code,'missing-target-bar');}continue;}
+  const bar=target[0];if(!record(bar)||!matchesCode(bar,code)||!matchesCode(history,code)||declaredBad(bar)||declaredBad(history)){skipped.invalidHistory++;gap(code,'invalid-or-contradictory-history');continue;}
+  if(!finite(bar.close)||bar.close<=0||!validPct(bar.pct)){skipped.missingOutcome++;gap(code,'missing-close-outcome');continue;}
   // Legacy cache receipt may supply an omitted per-bar receipt. An explicit
   // unknown or contradictory receipt must not be replaced by a later clock.
   const receivedAt=Object.hasOwn(bar,'receivedAt')?bar.receivedAt:history.receivedAt;
   if(!validFinality(bar)||!validFinality(history)||!validReceipt(receivedAt,closeAt,now)||
-     Object.hasOwn(history,'receivedAt')&&!validReceipt(history.receivedAt,closeAt,now)){skipped.unclosedOutcome++;continue;}
+     !originalClocksValid(bar,closeAt,now)||!originalClocksValid(history,closeAt,now)||
+     Object.hasOwn(history,'receivedAt')&&(!validReceipt(history.receivedAt,closeAt,now)||receivedAt>history.receivedAt)){skipped.unclosedOutcome++;gap(code,'invalid-or-unclosed-receipt');continue;}
   // Conflicting labels remain unknown; do not infer board/IPO limit status.
   const zt=limitUpEvidence(bar);
   samples.push({id:ds+':'+code,ds,code,firstAcceptedAt:meta.firstAcceptedAt,titles:[...meta.titles].sort(),close:bar.close,pct:bar.pct,
@@ -69,10 +74,13 @@ function reviewPushedOutcomes({date,pushlog,histories,now=Date.now()}){
    outcomeSource:typeof history.src==='string'&&history.src?history.src:null,outcomeReceivedAt:receivedAt,sourceVerified:false,
    deliveryBasis:'recorded-gateway-acceptance-not-device-confirmed',featureStatus:'no-frozen-push-features',feat:null,trainEligible:false,canTrade:false});
  }
- if(!samples.length)throw Error('目标日没有完整的同日收盘观测；保留既有结果');
+ const outcomeGaps={total:gapCount,rows:gaps,omitted:gapCount-gaps.length,retainedOriginalLog:true};
+ if(!samples.length)throw Object.assign(Error('目标日没有完整的同日收盘观测；保留既有结果'),{reviewCoverage:{date:ds,acceptedSymbols:groups.size,observedSymbols:0,outcomeGaps}});
  samples.sort((a,b)=>a.code.localeCompare(b.code));
  return {schemaVersion:2,date:ds,mode:'pushed-close-outcome-review',trainEligible:false,canTrade:false,samples,skipped,
   targetDayCoverage:{acceptedSymbols:groups.size,observedSymbols:samples.length,unobservedSymbols:groups.size-samples.length,observedPct:rate(samples.length,groups.size)},
+  outcomeGaps,deliveryEvidence:{basis:'recorded-gateway-acceptance-not-device-confirmed',deviceConfirmedSymbols:null,
+   pushLatencyMs:null,independentDeliveryVerified:false,missedEventRate:null,completeOpportunityUniverseVerified:false},
   summary:summarizeOutcomes(samples,{now})};
 }
 const rate=(n,d)=>d?Number((n/d*100).toFixed(1)):null;
@@ -81,7 +89,7 @@ function validateSamples(samples,now){
  const ids=new Set();
  for(const s of samples){
   const ds=dateKey(s?.ds),closeAt=ds&&Date.parse(ds.slice(0,4)+'-'+ds.slice(4,6)+'-'+ds.slice(6,8)+'T15:00:00+08:00');
-  if(!record(s)||!ds||ds!==s.ds||ds>day(now)||typeof s.code!=='string'||!/^\d{6}$/.test(s.code)||s.id!==ds+':'+s.code||ids.has(s.id)||
+  if(!record(s)||declaredBad(s)||!ds||ds!==s.ds||ds>day(now)||typeof s.code!=='string'||!/^\d{6}$/.test(s.code)||s.id!==ds+':'+s.code||ids.has(s.id)||
      !validTime(s.firstAcceptedAt)||day(s.firstAcceptedAt)!==ds||s.firstAcceptedAt>=closeAt||
      !validReceipt(s.outcomeReceivedAt,closeAt,now)||!finite(s.close)||s.close<=0||!validPct(s.pct)||s.outcome!==direction(s.pct)||
      ![null,0,1].includes(s.zt)||s.zt===1&&s.pct<=0||s.outcomeSource!==null&&typeof s.outcomeSource!=='string'||

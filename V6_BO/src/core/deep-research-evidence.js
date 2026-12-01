@@ -3,6 +3,7 @@
 // Server-side, read-only evidence projections. Inputs come from the existing
 // private archives/data centre; this module neither fetches nor writes a ledger.
 const {createHash} = require('node:crypto');
+const {disclosureReactionMechanism}=require('./market-mechanism-risk');
 const {sampledTradePrices,reviewSimulatedFillCosts}=require('./microstructure-cost-review');
 const {quoteObservationView} = require('./quote-observation-view');
 const {aShareCalendarDate} = require('./a-share-calendar');
@@ -167,7 +168,15 @@ function deriveEventOutcomes({events=[],archive={},calendar,workspaceEvents=[]}=
   const prices=new Map(),indices=new Map(),conflicts=new Set(),industryWorkBudget={remaining:100000};
   function retain(map,key,b){
     const prior=map.get(key);
-    if(prior&&prior.knownAt===b.knownAt&&hash(prior)!==hash(b)){conflicts.add(key);return;}
+    if(prior&&prior.knownAt===b.knownAt){
+      // Identical index observations may recur in overlapping bundles. Keep
+      // their earliest actual receipt, not a false same-version conflict.
+      if(map===indices&&prior.open===b.open&&prior.close===b.close){
+        if(b.receivedAt<prior.receivedAt)map.set(key,b);
+        return;
+      }
+      if(hash(prior)!==hash(b)){conflicts.add(key);return;}
+    }
     if(!prior||b.knownAt>prior.knownAt)map.set(key,b);
   }
   for(const b of array(archive.bars,'原日线档案',100000)){
@@ -219,7 +228,7 @@ function deriveEventOutcomes({events=[],archive={},calendar,workspaceEvents=[]}=
         const bi=indices.get(['index',indexSource,startDate].join('|')),be=indices.get(['index',indexSource,endDate].join('|'));
         if(!bi||!be)continue;
         benchmark={symbol:'000985',source:indexSource,startAt,endAt,startPrice:bi.open,endPrice:be.close,
-          currency:'CNY',priceBasis:'unadjusted',knownAt:Math.max(bi.knownAt,be.knownAt),
+          currency:'CNY',priceBasis:'unadjusted',knownAt:Math.max(bi.receivedAt,be.receivedAt),
           evidence:{start:bi,end:be,meaning:'原中证全指同区间开盘到收盘'}};break;
       }
       const priceEvidence=bars.map(b=>({date:b.date,source:b.source,knownAt:b.knownAt,open:b.open,close:b.close,
@@ -353,6 +362,10 @@ function buildExpectationStudy(input={}, options={}) {
       rejected.push({id:a.id,reason:'actual-identity-or-original-announcement-rewritten'});continue;
     }
     const firstDisclosure=firstDisclosureReview(a,rawActuals,firstEventIndex,derived,asOf);
+    // Recompute the frozen first-disclosure comparison from revision 1, not a restatement.
+    const firstActual=firstDisclosure.status==='declared-first-disclosure'?rawActuals.find(r=>r?.source===a.source&&r.id===a.id&&r.revision===1&&provenance(r,asOf)):null;
+    const originalEvent=firstDisclosure.firstEvent;
+    const originalOutcomes=originalEvent?derived.filter(o=>o.eventSource===originalEvent.source&&o.eventId===originalEvent.id&&o.eventRevision===originalEvent.revision&&o.symbol===a.symbol&&o.horizonSessions===1&&o.startAt>firstDisclosure.first.recordedAt):[];
     // Freeze the expectation strictly before the ORIGINAL announcement, even
     // when the actual financial result has subsequently been revised.
     const selected=versions(input.expectations,a.announcementAt-1,'事前预期',2000);
@@ -366,16 +379,22 @@ function buildExpectationStudy(input={}, options={}) {
     }
     for (const e of expectations) {
       const delta=a.value-e.value, sign=typeof a.higherIsBetter==='boolean'?Math.sign(delta)*(a.higherIsBetter?1:-1):null;
+      const firstBasis=firstActual?expectationBasis(firstActual,e):null;
+      const firstDisclosureMechanisms=originalOutcomes.flatMap(o=>{
+        const r=priceOutcome(o,asOf);
+        if(!r)return [];
+        return [{outcomeId:o.id,priceSource:o.stock.source,...disclosureReactionMechanism({firstDisclosure,basis:firstBasis,priceReaction:{returnPct:r.stockReturnPct,startAt:o.startAt,endAt:o.endAt},matchedPreEvent:o.preEventStudy,matchedIndustry:o.industryReaction})}];
+      });
       const reaction=a.priceReaction, rp=provenance(reaction,asOf);
       const validReaction=rp&&reaction.symbol===a.symbol&&reaction.retracted!==true&&time(reaction.startAt)&&time(reaction.endAt)&&reaction.startAt>=a.announcementAt&&
         reaction.endAt>reaction.startAt&&reaction.endAt<=reaction.firstKnownAt&&
         [reaction.startPrice,reaction.endPrice].every(x=>finite(x)&&x>0)&&finite(100*(reaction.endPrice/reaction.startPrice-1))&&reaction.priceBasis==='unadjusted'&&reaction.corporateAction===false;
       const priceReaction=validReaction?{returnPct:round(100*(reaction.endPrice/reaction.startPrice-1)),startAt:reaction.startAt,endAt:reaction.endAt,evidence:rp}:null;
       rows.push({id:a.id+'|'+e.source+'|'+e.id,symbol:a.symbol,period:a.period,metric:a.metric,unit:a.unit,
-        expectationKind:e.expectationKind,actual:a.value,expected:e.value,surprise:round(delta),firstDisclosure,expectationBasis:expectationBasis(a,e),
+        expectationKind:e.expectationKind,actual:a.value,expected:e.value,surprise:round(delta),firstDisclosure,firstDisclosureMechanisms,expectationBasis:expectationBasis(a,e),
         surprisePct:e.value===0?null:round(delta/Math.abs(e.value)*100),
         classification:sign===null?'direction-unknown':sign>0?'above-expectation':sign<0?'below-expectation':'in-line',
-        priceReaction,priceResponseCase:!priceReaction||sign===null?'unknown':sign>0&&priceReaction.returnPct<0?'positive-surprise-negative-response':
+        priceReaction,priceResponseCase:a.revision!==1||!priceReaction||sign===null?'unknown':sign>0&&priceReaction.returnPct<0?'positive-surprise-negative-response':
           sign<0&&priceReaction.returnPct>0?'negative-surprise-positive-response':'other-observed-response',
         evidence:[provenance(e,a.announcementAt-1),provenance(a,asOf)],
         missing:[...(e.value===0?['预期值为零，不计算百分比预期差']:[]),...(!priceReaction?['缺少同事件成熟价格反应']:[])]});
@@ -797,7 +816,7 @@ function buildThemeCrowding(input={}, options={}) {
     if (current&&known&&conditions.length>=2) risks.push(risk('theme-crowding',t.name,[row.evidence],
       '固定统计观察条件命中：'+conditions.join('、'),'同口径完整题材统计不再同时命中两项，并经原风险中心复核',asOf,2));
   }
-  return result(72,rows,rows.length?[]:['缺少真实完整成员及同日成交、换手、涨停和价格字段'],{account,rejected,riskObservations:risks,
+  return result(72,rows,rows.length?[]:['缺少真实完整成员及同日成交、换手、涨停和价格字段'],{account,rejected,riskObservations:risks,themeFeedback:require('./market-mechanism-journal').reviewThemeFeedback(rows,asOf),
     limitations:['拥挤统计不代表主力真实持仓或真实资金去向','完整成员缺字段保持未知，不以已取到的股票作为全板块分母','持仓暴露来自原账户；各题材可能重叠，不能直接相加']});
 }
 

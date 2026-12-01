@@ -46,3 +46,22 @@ test('malformed or symlink PID evidence fails closed without unlinking it',()=>{
   assert.throws(()=>withAccountLock(x.file,()=>0),/旧锁/);
  }finally{fs.rmSync(x.root,{recursive:true,force:true});}
 });
+
+test('changing old PID evidence during read cannot unlink the newly live owner marker',()=>{
+ const x=fixture(),original=fs.readSync;
+ try{
+  const child=spawnSync(process.execPath,['-e','process.stdout.write(String(process.pid))'],{encoding:'utf8',timeout:3000});
+  assert.equal(child.status,0);const oldPid=Number(child.stdout);
+  assert.ok(Number.isSafeInteger(oldPid)&&oldPid>0);
+  const old=JSON.stringify({pid:oldPid}),replacement=JSON.stringify({pid:process.pid});
+  fs.writeFileSync(x.lock,old);const ino=fs.statSync(x.lock,{bigint:true}).ino;let changed=false;
+  fs.readSync=function(fd,...args){
+   const n=original.call(this,fd,...args);
+   if(n>0&&!changed&&fs.fstatSync(fd,{bigint:true}).ino===ino){changed=true;fs.writeFileSync(x.lock,replacement);}
+   return n;
+  };
+  try{assert.throws(()=>acquireProcessLock(x.lock),/无法核验|旧锁证据/);assert.equal(changed,true);}
+  finally{fs.readSync=original;}
+  assert.equal(fs.readFileSync(x.lock,'utf8'),replacement);
+ }finally{fs.readSync=original;fs.rmSync(x.root,{recursive:true,force:true});}
+});

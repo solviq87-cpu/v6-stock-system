@@ -37,3 +37,10 @@ test('nonmatured or low coverage fail readiness even with many events',()=>{
  const h=auditForwardRules(p).groups[0].windows[0];
  assert.equal(h.observedCoveragePct,2.5);assert.equal(h.status,'insufficient-matured-sample');
 });
+
+test('finite observed returns never become null through overflowing aggregate arithmetic',()=>{
+ const p=result(2);for(const row of p.records)row.windows[0].priceReturnPct=1e308;
+ const h=auditForwardRules(p).groups[0].windows[0];
+ assert.equal(h.averagePriceReturnPct,1e308);assert.equal(h.medianPriceReturnPct,1e308);
+ assert.equal(JSON.parse(JSON.stringify(h)).averagePriceReturnPct,1e308);
+});

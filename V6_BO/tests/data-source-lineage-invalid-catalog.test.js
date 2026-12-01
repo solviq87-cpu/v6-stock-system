@@ -55,3 +55,18 @@ test('valid catalogue retains upstream identity and uses an immutable route snap
   assert.equal(mod.sourceSummary().claimedUpstreamGroups,12);
  });
 });
+
+test('registry data-class counters cannot read inherited object members',()=>{
+ isolated(({registry})=>{registry.sources[0].dataClass='constructor';},mod=>{
+  const classes=mod.sourceSummary().byClass;
+  assert.equal(classes.constructor,1);
+  assert.equal(classes.history,13);
+  assert.equal(Object.values(classes).reduce((a,b)=>a+b,0),14);
+ });
+});
+test('malformed registry class cannot enter the upstream catalogue',()=>{
+ isolated(({registry})=>{registry.sources[0].dataClass='__proto__';},mod=>{
+  assert.equal(mod.sourceLineage('eastmoney').known,false);
+  assert.throws(()=>mod.validateRegistry(),/目录缺失或损坏/);
+ });
+});

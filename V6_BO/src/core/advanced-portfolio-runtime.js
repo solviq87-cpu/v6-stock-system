@@ -7,7 +7,7 @@ const {validatePlan,planFill,planIdOf}=require('./paper-decision-plan');
 const {buildPortfolioDefense}=require('./portfolio-defense-evidence');
 const {tradingFees,paperBuyLotSize:lotOf}=require('./trading-fees');
 const {quoteUseEligibility}=require('./quote-observation-view');
-const {capacityParticipationSensitivity,exitRisk,previewPosition,previewPlanBatch,tailRisk,cashFlowPerformance,compareOpportunity,compareAvailableCash}=require('./advanced-portfolio-evidence');
+const {capacityParticipationSensitivity,exitRisk,previewPosition,previewPlanBatch,tailRisk,cashFlowPerformance,compareOpportunity,compareAvailableCash,comparePortfolioScenarios}=require('./advanced-portfolio-evidence');
 const flags={canTrade:false,writesAccount:false,automaticSwitch:false};
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const positive=x=>finite(x)&&x>0;
@@ -291,7 +291,20 @@ function buildAdvancedPortfolioReport({book,diagnostic,account,day,now,quotes={}
   if(!buy||!sellCandidate){opportunityComparisons.push({...base,...unknown('COMPARABLE_CANDIDATE_ALLOCATION_UNAVAILABLE')});continue;}
   const entryCost=sellCost+buy.fee+buy.impact;
   const value=compareOpportunity({hold:{symbol:held.symbol,notional:capital,exitCost:sellCost,evidenceRef:sourceRef},candidate:{symbol:candidate.plan.code,notional:buy.notional,entryCost,exitCost:sellCandidate.fee+sellCandidate.impact,cashRemainder:Math.max(0,capital-buy.notional-entryCost),evidenceRef:candidate.receipt.evidenceRef},observations:history.observations([held.symbol,candidate.plan.code]),asOf:now,horizon:policy.horizonSessions,confidence:policy.confidence,returnBasis:'adjusted-price'});
-  opportunityComparisons.push({...base,...value,candidateShares:quantity,quoteAt:{hold:sell.quoteAt,candidate:quote.quoteAt},maximumQuoteGapMs:1000,scenarioVersion:policy.version,feeVersions:[...new Set([sell.feeVersion,buy.feeVersion,sellCandidate.feeVersion])],originalGateStatus:'allowed',...flags});
+  // Full-portfolio scenario evidence consumes the same original marks and
+  // cost estimator. Limit expensive paired comparisons, preserving unknowns.
+  let portfolioScenarios=unknown('WHOLE_PORTFOLIO_SCENARIO_BUDGET_OR_MARKS_UNAVAILABLE');
+  const allMarks=[...new Set([...heldCodes,candidate.plan.code])].map(code=>marks(code)?.quote);
+  if(snapshot&&opportunityComparisons.length<10&&heldCodes.length<=20&&allMarks.every(q=>q&&Number.isSafeInteger(q.quoteAt))&&
+   Math.max(...allMarks.map(q=>q.quoteAt))-Math.min(...allMarks.map(q=>q.quoteAt))<=1000){
+   const reducedQty=Math.floor(held.matureUnreserved/2/lotOf(held.symbol))*lotOf(held.symbol);
+   const reduced=reducedQty>0&&reducedQty<held.matureUnreserved?cost('sell',reducedQty,held.symbol):null;
+   portfolioScenarios=comparePortfolioScenarios({snapshot,hold:{symbol:held.symbol,notional:capital,exitCost:sellCost},
+    candidate:{symbol:candidate.plan.code,notional:buy.notional,entryCost,cashRemainder:Math.max(0,capital-buy.notional-entryCost),...classification(context.classifications,candidate.plan.code,now)},
+    reduce:reduced&&reduced.capacityShares>=reducedQty?{notional:reduced.notional,exitCost:reduced.fee+reduced.impact}:null,
+    observations:history.observations([...new Set([...heldCodes,candidate.plan.code])]),asOf:now,horizon:policy.horizonSessions,confidence:policy.confidence,returnBasis:'adjusted-price'});
+  }
+  opportunityComparisons.push({...base,...value,portfolioScenarios,candidateShares:quantity,quoteAt:{hold:sell.quoteAt,candidate:quote.quoteAt},maximumQuoteGapMs:1000,scenarioVersion:policy.version,feeVersions:[...new Set([sell.feeVersion,buy.feeVersion,sellCandidate.feeVersion])],originalGateStatus:'allowed',...flags});
  }
  const equity=own(context.equityEvidence,account)||context.equityEvidence;
  const performance=performanceEvidence(equity,{book,diagnostic,account,now});
