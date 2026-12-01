@@ -4,6 +4,7 @@ const crypto=require('node:crypto');
 const {readSnapshot,localPath,withForwardPublication}=require('./forward-tracking-store');
 const {auditForwardRules}=require('./forward-rule-audit');
 const sha=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const compareRecent=(a,b)=>b.signalDate.localeCompare(a.signalDate)||a.symbol.localeCompare(b.symbol)||a.signalId.localeCompare(b.signalId);
 function publishRollup({snapshots=[],stateFile}={}){
  stateFile=localPath(stateFile);
  if(!Array.isArray(snapshots)||!snapshots.length||snapshots.length>180)
@@ -24,8 +25,7 @@ function publishRollup({snapshots=[],stateFile}={}){
    ids.add(e.signalId);all.push(e);
   }
  }
- all.sort((a,b)=>b.signalDate.localeCompare(a.signalDate)||a.symbol.localeCompare(b.symbol)||
-  a.signalId.localeCompare(b.signalId));
+ all.sort(compareRecent);
  // UI projection and existing research audit contract max 500 signals.
  const records=all.slice(0,500);
  const report={...newest,cohortFingerprint:sha(cohorts.sort()),records,groups:[],
@@ -37,15 +37,24 @@ function publishRollup({snapshots=[],stateFile}={}){
   if(old.report.asOf>report.asOf||old.observedAt>report.observedAt||
    JSON.stringify(old.report.feed)!==JSON.stringify(report.feed))
    throw Error('不允许倒序覆盖或换数据源汇总');
-  const newerIds=new Map(records.map(x=>[x.signalId,x]));
+  // Check against every validated source record before the display cap.
+  const newerIds=new Map(all.map(x=>[x.signalId,x]));
+  const oldestVisible=records.at(-1);
   for(const previous of old.report.records){
    const next=newerIds.get(previous.signalId);
    if(!next){
     if(records.length<500)throw Error('未达展示上限却丢失历史冻结信号');
+    // A full display is not proof that a missing recent signal aged out.
+    // A source cohort may rotate out only strictly before the visible dates;
+    // omission within the same day is ambiguous and requires reconciliation.
+    if(previous.signalDate>=oldestVisible.signalDate)
+     throw Error('展示上限内历史冻结信号丢失，需独立对账');
     continue;
    }
    if(previous.baselineClose!==next.baselineClose||previous.signalDate!==next.signalDate||
-    previous.cohort!==next.cohort)throw Error('历史信号基准或规则被替换');
+    previous.signalAt!==next.signalAt||previous.symbol!==next.symbol||
+    previous.system!==next.system||previous.cohort!==next.cohort)
+    throw Error('历史信号基准或规则被替换');
    for(let i=0;i<previous.windows.length;i++){
     const a=previous.windows[i],b=next.windows[i];
     if(a.status==='observed'&&
@@ -55,8 +64,11 @@ function publishRollup({snapshots=[],stateFile}={}){
   }
   if(old.report.cohortFingerprint===report.cohortFingerprint&&
    old.report.marketFingerprint===report.marketFingerprint&&
-   old.report.asOf===report.asOf)
+   old.report.asOf===report.asOf){
+   if(JSON.stringify(old.report.records)!==JSON.stringify(report.records))
+    throw Error('相同冻结与行情指纹对应不同研究记录，需独立对账');
    return {ok:true,changed:false,revision:old.revision,signals:records.length};
+  }
  }
  const record={schemaVersion:1,mode:'v6-forward-tracking-snapshot',revision:(old?.revision||0)+1,
   observedAt:report.observedAt,report,audit:auditForwardRules(report)};
