@@ -169,3 +169,23 @@ test('cross-process racing capture may execute twice but publishes exactly one a
 test('future attempts stay invisible until their explicit completion time',async t=>temporary(async root=>{
  const initial=Date.now();let wall=initial;t.mock.method(Date,'now',()=>wall);enqueue(root,intent());await processQueue(root,{now:()=>initial+60000,capture:async()=>captured()});assert.equal(read(root).counts.completed,0);assert.equal(read(root,{now:initial}).counts.pending,1);wall=initial+60000;assert.equal(read(root).counts.completed,1);assert.equal(read(root,{now:initial}).counts.pending,1);
 }));
+test('a second worker completing a selected job before dispatch prevents another supplier call',async()=>temporary(async root=>{
+ enqueue(root,intent());
+ const modulePath=require.resolve('../src/core/stock-observation-queue');
+ const script="const q=require(process.argv[1]);q.processStockObservationQueue(process.argv[2],{capture:async()=>JSON.parse(process.argv[3])}).catch(e=>{console.error(e);process.exitCode=1;});";
+ let checks=0,calls=0;
+ const result=await processQueue(root,{authorize:()=>{
+  if(++checks===2)require('node:child_process').execFileSync(process.execPath,['-e',script,modulePath,root,JSON.stringify(captured())]);
+  return true;
+ },capture:async()=>{calls++;return captured();}});
+ assert.equal(result.processed,0);assert.equal(calls,0);assert.equal(read(root).counts.attempts,1);
+}));
+test('a later batch job cannot run after corruption during the previous asynchronous capture',async()=>temporary(async root=>{
+ enqueue(root,intent());enqueue(root,intent({symbol:'600002'}));let calls=0;
+ await assert.rejects(processQueue(root,{maxJobs:2,capture:async()=>{
+  calls++;await new Promise(setImmediate);
+  fs.appendFileSync(path.join(root,'intents','000001.json'),'!');
+  return captured();
+ }}),/校验/);
+ assert.equal(calls,1);assert.throws(()=>read(root),/校验/);
+}));

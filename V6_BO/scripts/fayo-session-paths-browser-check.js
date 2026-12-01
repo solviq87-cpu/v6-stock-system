@@ -1,0 +1,178 @@
+'use strict';
+// Exercise the production route shell and its own API client on a private full-server fixture.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const { createFixture } = require('../tests/helpers/v6-studio-fixture');
+const output = process.env.FAYO_USER_PATH_OUTPUT;
+const report = {fixture:'isolated-server',physicalDevices:false,paths:[],externalRequests:[],pageErrors:[]};
+function snapshot(page, file) {
+  return output ? page.screenshot({path:path.join(output,file+'.png')}) : Promise.resolve();
+}
+async function exercise(browser, server, width, expectedPreference) {
+  let savedPreference;
+  const origin = 'http://127.0.0.1:' + server.port;
+  const context = await browser.newContext({viewport:{width,height:width===390?844:1000},serviceWorkers:'block'});
+  await context.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin===origin) return route.continue();
+    report.externalRequests.push(url.origin);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const responses=[];
+  page.on('response', response=>{
+    const url=new URL(response.url());
+    if(url.origin===origin&&url.pathname.startsWith('/api/')) {
+      responses.push([response.request().method(),url.pathname,response.status()]);
+    }
+  });
+  page.setDefaultTimeout(8000);
+  page.on('pageerror', error => report.pageErrors.push(error.message));
+  const main = page.locator('.fy-main');
+  const button = label => main.getByRole('button',{name:label,exact:true}).first();
+  const entry = width===390?'/m':'/';
+  async function route(route, title) {
+    const link=page.locator('a[href="#'+route+'"]:visible').first();
+    if(await link.count())await link.click();
+    else await page.evaluate(value=>{location.hash=value;},route);
+    await main.getByText(title,{exact:true}).first().waitFor();
+    assert.equal(await page.evaluate(()=>location.hash),'#'+route);
+  }
+  async function step(name, perform) {
+    const start=Date.now(),offset=responses.length;
+    await perform();
+    const dimensions=await page.evaluate(()=>[innerWidth,document.documentElement.scrollWidth]);
+    assert.ok(dimensions[1]<=dimensions[0]+1,name+' overflow '+dimensions);
+    report.paths.push({width,name,elapsedMs:Date.now()-start,route:await page.evaluate(()=>location.hash),
+      responses:[...new Set(responses.slice(offset).map(row=>row.join(' ')))].sort()});
+    console.log(width,name);
+  }
+  async function reply(control,pathname) {
+    const [response] = await Promise.all([page.waitForResponse(r=>new URL(r.url()).pathname===pathname), control.click()]);
+    assert.ok(response.ok(),pathname+' returned '+response.status());
+  }
+  try {
+    await step('登录',async()=>{
+      await page.goto(origin+entry+'?symbol=600000');
+      await page.locator('.fy-gate input[name=password]').fill(server.password);
+      await page.getByRole('button',{name:'进入绯曜',exact:true}).click();
+      await page.locator('.fy-product-title h1').waitFor();
+    });
+    await step('市场行情',async()=>{
+      await route('/pulse/market-overview','实时行情');
+      await main.getByText('行情来源与补采状态',{exact:true}).click();
+      assert.match(await main.innerText(),/行情|补采/);
+    });
+    await step('账户风险',async()=>{
+      await route('/assets/risk','统一风险工作台');
+      await button('数据').click();
+      await main.getByText('来源、检查与解除条件',{exact:true}).first().click();
+      await snapshot(page,width+'-risk');
+    });
+    await step('板块主线',async()=>{
+      await route('/pulse/sectors','板块地图');
+      await main.getByText('板块强度',{exact:true}).first().waitFor();
+    });
+    await step('选股',async()=>{
+      await route('/opportunities/ranked','系统精选');
+      await main.getByPlaceholder('搜索名称、代码或板块').fill('600000');
+      assert.equal(await main.getByPlaceholder('搜索名称、代码或板块').inputValue(),'600000');
+    });
+    await step('个股K线',async()=>{
+      await route('/pulse/chart','当前证券 · 600000');
+      await button('打开当前证券图表').click();
+      const dialog=page.getByRole('dialog').filter({hasText:'600000'}).first();
+      await dialog.waitFor();
+      const months=dialog.getByRole('button',{name:/月/}).first();
+      await months.click();
+      assert.equal(await months.getAttribute('aria-pressed'),'true');
+      await snapshot(page,width+'-chart');
+      await dialog.getByRole('button',{name:/关闭/}).first().click();
+    });
+    await step('策略依据',async()=>{
+      await route('/lab/strategies','规则交叉检验');
+      await reply(button('载入规则目录'),'/api/research/strategy36');
+    });
+    await step('原文证据',async()=>{
+      await route('/lab/evidence','原文证据室');
+      await main.getByPlaceholder('六位证券代码').fill('600000');
+      await reply(button('读取新闻与公告证据'),'/api/research/news-evidence');
+    });
+    await step('模拟账户',async()=>{
+      await route('/assets/paper','A·跟单盘');
+      await button('刷新账户').click();
+      await main.getByText('当前仓位',{exact:true}).first().waitFor();
+    });
+    await step('持仓风险',async()=>{
+      await route('/assets/holdings','资产簿');
+      await button('重新读取参与记录').click();
+      await main.getByPlaceholder('搜索股票、代码或标签').fill('600000');
+    });
+    await step('推送回执',async()=>{
+      await route('/inbox/push','投递追踪');
+      await reply(button('重新读取'),'/api/push-log');
+      await main.getByText('今日外发记录',{exact:true}).waitFor();
+    });
+    await step('收盘复盘',async()=>{
+      await route('/pulse/review','A 股收盘复盘');
+      await button('风险').click();
+      await main.getByText('市场矛盾与风险',{exact:true}).first().waitFor();
+    });
+    await step('自主学习',async()=>{
+      await route('/lab/learning','战法验证与智能学习中心');
+      await button('已有学习进度').click();
+      assert.match(await main.innerText(),/进度/);
+    });
+    await step('后台健康',async()=>{
+      await route('/settings/diagnostics','后台任务');
+      const detail=main.locator('details').first();
+      await detail.locator('summary').click();
+      assert.equal(await detail.evaluate(e=>e.open),true);
+    });
+    await step('授权设置',async()=>{
+      await route('/settings/preferences','自动化偏好');
+      const form=main.locator('form').filter({has:page.getByRole('heading',{name:'自动化偏好'})});
+      const field=form.locator('input[type=checkbox]').first();
+      const before=await field.isChecked();
+      if(expectedPreference!==undefined)assert.equal(before,expectedPreference,'second device must read first device setting');
+      await field.setChecked(!before);
+      await form.getByRole('button',{name:'保存',exact:true}).click();
+      await reply(form.getByRole('button',{name:'确认保存',exact:true}),'/api/config');
+      await page.getByText('自动化偏好已保存并读回。',{exact:true}).waitFor();
+      await page.reload();
+      await field.waitFor();
+      assert.equal(await field.isChecked(),!before);
+      savedPreference=!before;
+    });
+    await step('同一会话切端与退出',async()=>{
+      const other=await context.newPage();
+      await other.setViewportSize({width:width===390?1440:390,height:900});
+      await other.goto(origin+(width===390?'/':'/m')+'#/assets/risk');
+      await other.getByRole('heading',{name:'统一风险工作台'}).waitFor();
+      await page.getByRole('button',{name:'账户与授权'}).click();
+      await page.getByRole('button',{name:'退出当前会话'}).click();
+      await page.locator('.fy-gate input[name=password]').waitFor();
+      await other.locator('.fy-gate input[name=password]').waitFor({timeout:1800});
+      assert.equal(await other.getByRole('heading',{name:'统一风险工作台'}).count(),0);
+      await snapshot(other,width+'-signed-out-peer');
+    });
+    return savedPreference;
+  } finally {await context.close();}
+}
+(async()=>{
+  if(output)fs.mkdirSync(output,{recursive:true});
+  const server=await createFixture({count:10});
+  let browser;
+  try{
+    browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+    const persisted=await exercise(browser,server,1440);
+    await exercise(browser,server,390,persisted);
+    assert.deepEqual(report.pageErrors,[]);assert.deepEqual(report.externalRequests,[]);
+    assert.equal(report.paths.length,32);
+  }finally{
+    await browser?.close();await server.close();
+    if(output)fs.writeFileSync(path.join(output,'native-paths.json'),JSON.stringify(report,null,2)+'\n');
+  }
+})().catch(error=>{console.error(error);process.exitCode=1;});
