@@ -257,3 +257,27 @@ test('actual batch sender carries immutable IDs only for selected signals withou
  require('./helpers/intraday-producer-fixture').install(context);context.enqueueIntraday([first,omitted]);
  context.flushIntraday();assert.equal(logs.length,1);assert.deepEqual(JSON.parse(JSON.stringify(logs[0].extra.signalRefs)),[{code:first.code,type:first.type,ts:first.ts,signalId:first.signalId}]);
 });
+
+test('actual learning signal projection retains original quote vetoes through the existing archive consumer',t=>{
+ const dir=root(t),{c}=serverContext(dir);
+ const row={code:'000001',name:'fixture',price:10,quoteAt:at-1000,receivedAt:at,quoteSource:'eastmoney',quoteFreshness:'recent-unverified',canTrade:true,canNotify:true};
+ const cases=[
+  {sourceConflict:true},{quoteSourceConflict:true},{quoteStatus:'conflict'},{quoteMode:'historical-import'},
+  {retracted:true},{simulated:true},{readOnlyBackup:true},{imported:true},{tradable:false},{suspended:true}
+ ];
+ for(const patch of cases){
+  const extra=c.learningSignalExtra({...row,...patch});
+  for(const [key,value] of Object.entries(patch))assert.equal(extra.quoteEvidence[key],value);
+  const r=c.captureProductionSignal({ts:at,code:row.code,type:'pool',name:row.name,price:10,prob:50},extra.quoteEvidence,[]);
+  assert.equal(r.evidenceArchiveStatus,'archived');
+  const e=Journal.readEvidence(dir,{date:'2026-11-12',code:row.code,id:r.signalId}).records[0].evidence;
+  assert.equal(e.status,'partial');
+  assert.ok(e.missingReasons.includes('CONTRADICTORY_OR_FORBIDDEN_ORIGINAL_QUOTE'));
+  assert.ok(e.quote.negativeEvidence.length);
+  assert.equal(e.canTrade,false);assert.equal(e.model.calibrationCertified,false);
+ }
+ const extra=c.learningSignalExtra(row);
+ const clean=c.captureProductionSignal({ts:at,code:row.code,type:'pool',price:10,prob:50},extra.quoteEvidence,[]);
+ const e=Journal.readEvidence(dir,{date:'2026-11-12',code:row.code,id:clean.signalId}).records[0].evidence;
+ assert.equal(Object.hasOwn(e.quote,'negativeEvidence'),false);
+});

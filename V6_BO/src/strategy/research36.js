@@ -32,6 +32,22 @@ function settings(config={}){
 function accepts(value,r){
  switch(r.op){case 'gt':return value>r.value;case 'gte':return value>=r.value;case 'lt':return value<r.value;case 'lte':return value<=r.value;case 'eq':return value===r.value;case 'between':return value>=r.value[0]&&value<=r.value[1];default:throw Error('未知比较符');}
 }
+// An experimental fixture may still be used in offline research, but explicit
+// withdrawal, contradiction, synthetic or invalidation declarations must not
+// disappear in a preferred status alias or in an optional knowledge clock.
+function declaredProofProblem(p,code,asOf){
+ const bad=['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','conflict','sourceConflict','stale','expired'];
+ const unavailable=v=>typeof v==='string'&&/^(?:unknown|unavailable|partial|partial-evidence|retracted|withdrawn|revoked|superseded|invalid|invalidated|conflict|stale|expired|simulated|simulation|synthetic|mock|fixture)$/i.test(v.trim());
+ if(bad.some(k=>[true,1,'true','1','是'].includes(p[k]))||unavailable(p.status)||unavailable(p.evidenceStatus)||unavailable(p.mode)||
+    ['retractedAt','revokedAt','supersededAt','invalidatedAt'].some(k=>p[k]!=null))return '证据声明冲突、撤回、失效或非真实';
+ if(p.symbol!=null&&p.symbol!==code)return '证据标的不一致';
+ if(p.expiresAt!=null&&(!clock(p.expiresAt)||p.expiresAt<=asOf))return '证据超过有效期限';
+ for(const k of ['sourceTimestamp','knownAt','firstKnownAt','receivedAt','retrievedAt']){
+  if(p[k]==null)continue;
+  if(!clock(p[k])||p[k]>asOf||p[k]>p.recordedAt||k!=='sourceTimestamp'&&p[k]<p.observedAt||k==='sourceTimestamp'&&p[k]>p.observedAt)return '附加证据时点无效或冲突';
+ }
+ return null;
+}
 function proofProblem(p,r,code,asOf){
  if(!plain(p))return '缺少字段证据';
  if(p.code!==code)return '证据标的不一致';
@@ -39,6 +55,7 @@ function proofProblem(p,r,code,asOf){
  if(p.simulated===true||p.retracted===true)return '模拟或已撤销证据';
  if(![p.observedAt,p.availableAt,p.recordedAt].every(clock))return '缺少原始、可得或记录时点';
  if(p.observedAt>p.availableAt||p.availableAt>p.recordedAt||p.recordedAt>asOf)return '未来或不一致时点';
+ const declared=declaredProofProblem(p,code,asOf);if(declared)return declared;
  if(asOf-p.observedAt>r.maxAgeMs)return '证据超过研究时效';
  if(p.unit!==r.unit)return '单位不一致';
  if(r.type==='boolean'?typeof p.value!=='boolean':!finite(p.value))return '未知或非法数值';
@@ -67,6 +84,7 @@ function technicalFeatures(stock,asOf){
  for(const b of bars){
   if(typeof b.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||b.date<=prior||b.final!==true||b.priceBasis!=='unadjusted'||
     typeof b.source!=='string'||!b.source.trim()||!clock(b.observedAt)||b.observedAt>b.availableAt||b.availableAt>b.recordedAt||
+    b.code!=null&&b.code!==stock.code||declaredProofProblem(b,stock.code,asOf)||
     !Number.isFinite(Date.parse(b.date))||new Date(b.date).toISOString().slice(0,10)!==b.date||Date.parse(b.date+'T15:00:00+08:00')>b.availableAt)return {};
   prior=b.date;
  }
@@ -99,7 +117,7 @@ function evaluateResearch36({stock,asOf,config={}}={}){
    const proof=Object.hasOwn(features,r.field)?features[r.field]:null,missing=proofProblem(proof,r,stock.code,asOf);
    return {field:r.field,op:r.op,threshold:r.value,unit:r.unit,value:missing?null:proof.value,
     pass:missing?null:accepts(proof.value,r),missing,
-    evidence:proof?{source:proof.source??null,evidenceId:proof.evidenceId??null,observedAt:proof.observedAt??null,availableAt:proof.availableAt??null,recordedAt:proof.recordedAt??null}:null};
+    evidence:proof?{code:proof.code??null,source:proof.source??null,evidenceId:proof.evidenceId??null,observedAt:proof.observedAt??null,availableAt:proof.availableAt??null,recordedAt:proof.recordedAt??null,unit:proof.unit??null}:null};
   });
   const missing=checks.filter(c=>c.missing),passed=checks.filter(c=>c.pass===true);
   const status=!s.enabled||s.weight===0?'disabled':missing.length?'insufficient_data':passed.length===checks.length?'research_candidate':'not_matched';

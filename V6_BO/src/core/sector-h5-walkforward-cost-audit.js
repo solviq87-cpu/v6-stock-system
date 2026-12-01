@@ -37,7 +37,10 @@ function inspectDay(entry,tradeDates,dateIndex,now){
    s.canTrain!==false||s.canTrade!==false||s.labelsAvailable!==false||
    s.outOfSampleValidated!==false||!date(s.tradeDate)||
    p.tradeDate!==s.tradeDate||p.classificationVersion!==s.classificationVersion||
-   !stamp(s.observedAt)||!Array.isArray(s.sectors)||
+   !stamp(s.observedAt)||s.observedAt>now||
+   new Date(s.observedAt+28800000).toISOString().slice(0,10)!==s.tradeDate||
+   typeof s.classificationVersion!=='string'||!s.classificationVersion.trim()||
+   typeof s.quoteSource!=='string'||!s.quoteSource.trim()||!Array.isArray(s.sectors)||
    s.sectors.length>300||!Array.isArray(labels)||
    s.tradeDate>tradeDates.at(-1)||!dateIndex.has(s.tradeDate))
   return {error:'invalid-dated-shadow-preview-or-labels'};
@@ -72,7 +75,7 @@ function inspectDay(entry,tradeDates,dateIndex,now){
     l.sectorCategory!=='industry'||!sectorIds.has(l.sectorCode)||
     matched.has(l.sectorCode)||!sha(l.cohortFingerprint)||
     !sha(l.marketFingerprint)||usedCohorts.has(l.cohortFingerprint)||
-    !stamp(l.observedAt)||l.observedAt<targetClose||l.observedAt>now||
+    !stamp(l.observedAt)||l.observedAt<targetClose||l.observedAt<s.observedAt||l.observedAt>now||
     !Number.isSafeInteger(l.memberCount)||l.memberCount<5||
     l.memberCount>500||l.observedMembers!==l.memberCount||
     l.coveragePct!==100||!Array.isArray(l.records)||
@@ -165,9 +168,11 @@ function evaluateSectorH5WalkForward(entries,{tradeDates,asOf=Date.now(),
    train.at(-1).targetDate>=validation[0].tradeDate||
    validation.at(-1).targetDate>=holdout[0].tradeDate)
   return fail('walk-forward-purge-or-fold-size-insufficient');
- const sourceKey=rows[0].priceFeedIdentity,quoteSource=rows[0].quoteSource;
+ const sourceKey=rows[0].priceFeedIdentity,quoteSource=rows[0].quoteSource,classificationVersion=rows[0].classificationVersion;
  if(rows.some(x=>x.priceFeedIdentity!==sourceKey||x.quoteSource!==quoteSource))
   return fail('cross-day-price-or-quote-provider-change');
+ if(rows.some(x=>x.classificationVersion!==classificationVersion))
+  return fail('cross-day-classification-version-change');
  const costPct=roundTripCostBps/100;
  const folds={train:foldStats(train,costPct),
   validation:foldStats(validation,costPct),holdout:foldStats(holdout,costPct)};
@@ -178,12 +183,13 @@ function evaluateSectorH5WalkForward(entries,{tradeDates,asOf=Date.now(),
  })))).digest('hex');
  return {...base,status:'descriptive-walk-forward-unverified',
   eligibleForResearchPromotion:false,priceFeedIdentity:sourceKey,
-  quoteSource,signalDays:rows.length,
+  quoteSource,classificationVersion,signalDays:rows.length,
   chronologicalIndependentH5Windows:true,
   costStress:{roundTripCostBps,roundTripCostPct:round(costPct),
    rule:'subtract fixed round-trip basis points only from top-vs-all differential',
    notBrokerFeeOrRealizedNet:true},
   folds,evidenceFingerprint:fingerprint,
+  comparisonContractFingerprint:crypto.createHash('sha256').update(JSON.stringify({evidenceFingerprint:fingerprint,tradeDates,roundTripCostBps,classificationVersion,selectionRule:base.selectionRule})).digest('hex'),
   note:'时间隔离与H5不重叠只提供可复核的研究评分；同日行业等权毛收益并非可成交净收益。已看过的保留集不可反复调参。未认证真实前瞻、费用、数据许可或外部样本外效果；禁止训练或交易'};
 }
 module.exports={evaluateSectorH5WalkForward};

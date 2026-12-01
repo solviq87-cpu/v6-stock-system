@@ -68,3 +68,36 @@ test('valid timing does not invent missing event outcomes or erase quality diagn
  const signal={date:'20261109',nd:{date:'20261110',integrity:{version:'calendar-final-ohlcv-v1',targetDate:'2026-11-10'},nextPct:1,maxGain:4,closeGain:1,openGap:0,quality:'fake'}};
  assert.equal(I.temporalNext(signal),true);assert.equal(I.validNext(signal),false);assert.equal(I.hasOutcome(signal),false);
 });
+
+test('declared wrong security, invalid receipt and retracted bars remain unavailable for original learning',()=>{
+ const signal={date:'20261109',code:'600000'};
+ for(const patch of [{code:'600001'},{symbol:'600001'},{sourceConflict:true},{retracted:true},{final:false},{closed:false},{receivedAt:now+1},{recordedAt:null},{priceBasis:'unadjusted'},{corporateAction:true}]){
+  const k=feed();Object.assign(k.rows[1],patch);assert.equal(I.usableBars(signal,k,now),null,JSON.stringify(patch));
+ }
+ const valid=feed();Object.assign(valid.rows[1],{code:'600000',receivedAt:now,final:true,priceBasis:'qfq'});assert.equal(I.usableBars(signal,valid,now).target,'2026-11-10');
+ const foreign=feed();foreign.code='600001';assert.equal(I.usableBars(signal,foreign,now),null);
+});
+test('explicitly invalid original learning labels are quarantined without changing the original values',()=>{
+ const s={date:'20261109',type:'trend',code:'600000',nd:{date:'20261110',integrity:{version:'calendar-final-ohlcv-v1',targetDate:'2026-11-10'},nextPct:5,maxGain:5,closeGain:2,openGap:0,hit:true,sourceConflict:true}};
+ const old=JSON.stringify(s);assert.equal(I.validNext(s),false);
+ const r=I.status([s],{});assert.equal(r.counts.invalid,1);assert.equal(r.evidenceReview.invalidRetainedLabels,1);assert.equal(r.evidenceReview.autoPromotionApproved,false);assert.equal(JSON.stringify(s),old);
+});
+
+test('actual auction resolver rejects duplicate, foreign, unclosed or explicitly disqualified original history',()=>{
+ const src=fs.readFileSync(require.resolve('../server.js'),'utf8'),code=src.slice(src.indexOf('function resolveWithKline('),src.indexOf('// ⚠️ 口径分离'));
+ class FakeDate extends Date{constructor(...a){super(...(a.length?a:[now]));}static now(){return now;}getHours(){return 16;}getMinutes(){return 0;}}
+ const resolve=vm.runInNewContext(code+'\nresolveWithKline',{Date:FakeDate,LearningIntegrity:I,normDate:d=>String(d||'').replace(/-/g,''),A:{isLimitUp:()=>false},HIT_THR:3});
+ const cases=[
+  k=>k.sourceConflict=true,k=>k.code='600001',k=>k.adjust=null,k=>delete k.src,
+  k=>k.rows.push({...k.rows[0]}),k=>k.rows[0].code='600001',k=>k.rows[0].receivedAt=now+1,
+  k=>k.rows[0].priceBasis='unadjusted',k=>k.rows[0].recordedAt=null,k=>k.evidenceStatus='conflicting'
+ ];
+ for(const mutate of cases){
+  const k=feed(),old={date:'20261110',hit:true},s={type:'auczt',date:'20261109',price:10,code:'600000',resolved:old};
+  mutate(k);const before=JSON.stringify(s);
+  assert.equal(I.usableSameDayBar(s,k,now),null);assert.equal(resolve(s,k),false);
+  assert.equal(s.resolved,old);assert.equal(JSON.stringify(s),before);
+ }
+ const k=feed(),s={type:'auczt',date:'20261109',price:10,code:'600000'};
+ assert.equal(I.usableSameDayBar(s,k,now),k.rows[0]);assert.equal(resolve(s,k),true);assert.equal(I.validSameDay(s),true);
+});
