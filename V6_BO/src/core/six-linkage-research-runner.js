@@ -54,14 +54,14 @@ function createSixLinkageRunner({outputDir}={}){
   const evaluation=evaluateForwardOutcomes({journal:frozen.journal,stocks:input.stocks,now:input.asOfMs});
   const data={schemaVersion:1,revision:previous.revision+1,asOfMs:input.asOfMs,
    lifecycle:scan.lifecycle.states,journal:frozen.journal,
-   metrics:evaluation.metrics,updatedAt:new Date().toISOString()};
+   metrics:evaluation.metrics,outcomeHorizonBasis:evaluation.horizonBasis,calendarEvidence:evaluation.calendarEvidence,updatedAt:new Date().toISOString()};
   const seal={...data,integrity:HASH(data)};
   atomicWrite(stateFile,JSON.stringify(seal));
   return {mode:'research-only',revision:data.revision,asOfMs:input.asOfMs,
    scanTotal:scan.total,observations:scan.lifecycle.states.length,
    pools:scan.lifecycle.pools,patternPools:scan.patternPools,linkagePools:scan.linkagePools,
    issuerPools:scan.issuerPools,newSignals:frozen.added.length,recordedSignals:frozen.journal.length,
-   outcomeMetrics:evaluation.metrics,originalScoresPreserved:true,canTrade:false,canNotify:false,
+   outcomeMetrics:evaluation.metrics,outcomeHorizonBasis:evaluation.horizonBasis,calendarEvidence:evaluation.calendarEvidence,originalScoresPreserved:true,canTrade:false,canNotify:false,
    stateFile,note:'所有结果来自显式提供的快照，只有部署并调度且接通实际数据源才能持续自动运行'};
  }
  return {runOnce,read:()=>readState(stateFile),stateFile};

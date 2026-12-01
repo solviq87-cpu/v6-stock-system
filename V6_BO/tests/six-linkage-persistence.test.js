@@ -39,18 +39,22 @@ test('future price cannot leak into a point-in-time forward label before its obs
  const scan=scanUniverse({stocks:input.stocks,now:input.asOfMs});
  const frozen=freezeSignals({items:scan.items,stocks:input.stocks,now:input.asOfMs});
  const later=[...input.stocks[0].bars];
- for(let i=1;i<=12;i++){
+ for(let i=1;i<=16;i++){
   const d=new Date(Date.parse('2026-02-04T00:00:00Z')+i*86400000).toISOString().slice(0,10);
   later.push({date:d,open:10.5,close:10.5+i*.1,low:10.3,high:10.7+i*.1,volume:1000000,amount:100000000});
  }
  const future={symbol:'600001',bars:later};
- const start=evaluateForwardOutcomes({journal:frozen.journal,stocks:[future],now:input.asOfMs});
+ const calendarByExchange={SSE:{schemaVersion:1,exchange:'SSE',source:'synthetic-weekday-test-only',from:later[0].date,to:later.at(-1).date,sessions:later.map(b=>({date:b.date,open:![0,6].includes(new Date(b.date+'T00:00:00Z').getUTCDay())}))}};
+ const start=evaluateForwardOutcomes({journal:frozen.journal,stocks:[future],calendarByExchange,now:input.asOfMs});
  assert.equal(start.outcomes.length,0,'cannot record outcomes not yet known');
- const tomorrow=evaluateForwardOutcomes({journal:frozen.journal,stocks:[future],now:asOf('2026-02-05')});
+ const tomorrow=evaluateForwardOutcomes({journal:frozen.journal,stocks:[future],calendarByExchange,now:asOf('2026-02-05')});
  assert.deepEqual(tomorrow.outcomes.map(x=>x.horizon),[1]);
- const complete=evaluateForwardOutcomes({journal:frozen.journal,stocks:[future],now:asOf('2026-02-16')});
+ const complete=evaluateForwardOutcomes({journal:frozen.journal,stocks:[future],calendarByExchange,now:asOf('2026-02-18')});
  assert.deepEqual(complete.outcomes.map(x=>x.horizon),[1,3,5,10]);
  assert.ok(complete.metrics[10].averageReturnPct>0);
+ assert.equal(complete.outcomes.find(x=>x.horizon===3).exitDate,'2026-02-09');
+ assert.equal(complete.outcomes.find(x=>x.horizon===10).exitDate,'2026-02-18');
+ assert.equal(complete.horizonBasis,'exchange-trading-sessions');
  assert.equal(complete.metrics[1].evaluated,1);
  assert.equal(complete.outcomes[0].evidence,'historical-close, pre-cost');
 });
