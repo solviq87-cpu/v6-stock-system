@@ -169,3 +169,14 @@ test('review callbacks cannot change the validated policy or mutate an already r
   assert.equal(result.sourceMessageId,MESSAGE);assert.equal(result.sourcePolicy.messageId,MESSAGE);
   assert.equal(result.sourcePolicy.priority,'P2');
 });
+
+test('legacy review cannot extend an explicit original event expiration or swap its revision',()=>{
+  for(const expiresAt of [NOW-1,NOW,NOW+1000,null,'invalid']){
+    const f=fixture();f.event.expiresAt=expiresAt;
+    assert.equal(f.review().decision,'deny');assert.equal(f.calls.length,0);
+  }
+  const f=fixture();f.event.eventVersion=2;
+  blocked(f.review());
+  f.state.policyPatch={eventVersion:2};
+  assert.equal(f.review().decision,'allow');
+});
