@@ -19,7 +19,7 @@ function parseRow(row,ctx,index,rawHash){
  const title=row.announcementTitle.replace(/<\/?em>/gi,'').trim();
  if(!title||/[<>\x00-\x1f\x7f]/.test(title))throw Error('UNSAFE_OR_EMPTY_TITLE');
  if(typeof row.adjunctUrl!=='string')throw Error('INVALID_ATTACHMENT');
- const m=/^finalpage\/(\d{4}-\d{2}-\d{2})\/(\d{1,30})\.pdf$/.exec(row.adjunctUrl);
+ const m=/^finalpage\/(\d{4}-\d{2}-\d{2})\/(\d{1,30})\.[pP][dD][fF]$/.exec(row.adjunctUrl);
  if(!m||!day(m[1])||m[1]>chinaDay(ctx.receivedAt))throw Error('INVALID_ATTACHMENT');
  const t=row.announcementTime;
  if(t!==null&&t!==undefined&&(!instant(t)||t>ctx.receivedAt))throw Error('INVALID_OR_FUTURE_PUBLICATION');
