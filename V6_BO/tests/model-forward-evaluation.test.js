@@ -142,3 +142,14 @@ test('F49.2 original frozen forecast view keeps independent target horizons and 
  assert.equal(c.forecastId,saved.forecastId);assert.equal(c.mixedDirections,true);
  assert.deepEqual(c.horizons.map(h=>h.horizon),[1,5]);assert.ok(c.horizons.every(h=>h.inputFingerprint===input.inputFingerprint&&h.directionMatched===null));
 });
+
+test('fair model comparison preserves original revised outcomes but quarantines them from model competition',t=>{
+ const root=setup(t),e=origin(),a=prediction(e),b=prediction(e);b.model.id='revision_challenger';
+ save(root,e,a,'revision_pair_base_001');save(root,e,b,'revision_pair_challenger_001',e.recordedAt+3000);
+ const first=event(D.buildWorkspaceDecision(fixture({index:71})),2),revision=structuredClone(first);
+ revision.hash='c'.repeat(64);revision.recordedAt++;revision.data.bars.at(-1).close+=.1;
+ const before=F.evaluationView(root,[e,first],{asOf:at(71)});assert.equal(before.pairs.rows.length,1);
+ const after=F.evaluationView(root,[e,first,revision],{asOf:at(71)+1});
+ assert.equal(after.rows.length,2);assert.ok(after.rows.every(r=>r.revisedOutcome&&r.actual===first.data.bars.at(-1).close));
+ assert.equal(after.pairs.rows.length,0);assert.equal(after.pairs.excludedObserved,2);assert.equal(after.canTrade,false);
+});

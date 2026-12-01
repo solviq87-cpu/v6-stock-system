@@ -40,3 +40,18 @@ test('intraday cache cannot become a final close just because the clock moved pa
   assert.throws(()=>review(x),/没有完整/);
  }
 });
+
+test('partial close review preserves explicit failed evidence and never claims device receipt or latency',()=>{
+ const x=input();x.pushlog=[log(undefined,{codes:['600000','600001','600002']})];
+ x.histories['600001']=[{date:'2026-11-12',close:11,pct:10,receivedAt:now,sourceConflict:true}];
+ const report=review(x);assert.equal(report.samples.length,1);assert.equal(report.outcomeGaps.total,2);
+ assert.deepEqual(report.outcomeGaps.rows,[{code:'600001',reason:'invalid-or-contradictory-history'},{code:'600002',reason:'missing-history'}]);
+ assert.equal(report.deliveryEvidence.deviceConfirmedSymbols,null);assert.equal(report.deliveryEvidence.pushLatencyMs,null);
+ assert.equal(report.deliveryEvidence.missedEventRate,null);assert.equal(report.trainEligible,false);
+});
+test('entirely unobserved push coverage fails without an empty success overwrite and exposes gap details',()=>{
+ const x=input();x.histories={};assert.throws(()=>review(x),error=>error.reviewCoverage?.acceptedSymbols===1&&error.reviewCoverage?.outcomeGaps.total===1);
+});
+test('explicit simulated or withdrawn source cannot be passed off as an accepted gateway observation',()=>{
+ for(const patch of [{simulated:true},{retracted:true},{sourceConflict:true}])assert.throws(()=>review({...input(),pushlog:[log(undefined,patch)]}),/没有可核对/);
+});

@@ -68,3 +68,17 @@ test('valid timing does not invent missing event outcomes or erase quality diagn
  const signal={date:'20261109',nd:{date:'20261110',integrity:{version:'calendar-final-ohlcv-v1',targetDate:'2026-11-10'},nextPct:1,maxGain:4,closeGain:1,openGap:0,quality:'fake'}};
  assert.equal(I.temporalNext(signal),true);assert.equal(I.validNext(signal),false);assert.equal(I.hasOutcome(signal),false);
 });
+
+test('declared wrong security, invalid receipt and retracted bars remain unavailable for original learning',()=>{
+ const signal={date:'20261109',code:'600000'};
+ for(const patch of [{code:'600001'},{symbol:'600001'},{sourceConflict:true},{retracted:true},{final:false},{closed:false},{receivedAt:now+1},{recordedAt:null},{priceBasis:'unadjusted'},{corporateAction:true}]){
+  const k=feed();Object.assign(k.rows[1],patch);assert.equal(I.usableBars(signal,k,now),null,JSON.stringify(patch));
+ }
+ const valid=feed();Object.assign(valid.rows[1],{code:'600000',receivedAt:now,final:true,priceBasis:'qfq'});assert.equal(I.usableBars(signal,valid,now).target,'2026-11-10');
+ const foreign=feed();foreign.code='600001';assert.equal(I.usableBars(signal,foreign,now),null);
+});
+test('explicitly invalid original learning labels are quarantined without changing the original values',()=>{
+ const s={date:'20261109',type:'trend',code:'600000',nd:{date:'20261110',integrity:{version:'calendar-final-ohlcv-v1',targetDate:'2026-11-10'},nextPct:5,maxGain:5,closeGain:2,openGap:0,hit:true,sourceConflict:true}};
+ const old=JSON.stringify(s);assert.equal(I.validNext(s),false);
+ const r=I.status([s],{});assert.equal(r.counts.invalid,1);assert.equal(r.evidenceReview.invalidRetainedLabels,1);assert.equal(r.evidenceReview.autoPromotionApproved,false);assert.equal(JSON.stringify(s),old);
+});

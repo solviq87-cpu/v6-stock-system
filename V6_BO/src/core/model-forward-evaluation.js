@@ -186,8 +186,8 @@ function boundInput(d,event,origin){
  }catch{return null;}
 }
 function pairedComparisons(rows){
- const matches=new Map(),pairs=new Map();let limited=0;
- const coverage=new Map();
+ const matches=new Map(),pairs=new Map();let limited=0,excludedObserved=0,labelConflictGroups=0;
+ const coverage=new Map(),eligibleCoverage=new Map();
  const scopeKey=(modelKey,provider,horizon,pointKind)=>JSON.stringify([modelKey,provider,horizon,pointKind]);
  for(const r of rows){
   if(r.status==='repeated-origin')continue;
@@ -200,10 +200,17 @@ function pairedComparisons(rows){
   else if(r.status!=='observed-unverified')counts.invalid++;
   if(r.status!=='observed-unverified')continue;
   counts.observed++;
- const k=[r.inputFingerprint,r.provider,r.horizon,r.targetDate].join('|');if(!matches.has(k))matches.set(k,[]);matches.get(k).push(r);}
+  // Preserve the first recorded outcome in the historical report, but never
+  // use a subsequently revised/conflicting or unbound label for competition.
+  if(r.revisedOutcome!==false||r.outcomeConflictSeen!==false||r.corporateActionEvidence==='action-observed'||
+    r.latestCorporateActionEvidence!==r.corporateActionEvidence||!sha(r.outcomeRunId)||!stamp(r.outcomeKnownAt)||
+    !finite(r.actual)||r.actual<=0||!finite(r.absoluteError)||r.absoluteError<0){excludedObserved++;continue;}
+  eligibleCoverage.set(scope,(eligibleCoverage.get(scope)||0)+1);
+  const k=JSON.stringify([r.inputFingerprint,r.symbol,r.provider,r.originDate,r.horizon,r.targetDate]);if(!matches.has(k))matches.set(k,[]);matches.get(k).push(r);}
  for(const same of matches.values()){
   const unique=[...new Map(same.map(r=>[r.modelKey,r])).values()].sort((a,b)=>a.modelKey.localeCompare(b.modelKey));
   if(unique.length>16){limited++;continue;}
+  if(new Set(unique.map(r=>JSON.stringify([r.outcomeRunId,r.outcomeKnownAt,r.actual]))).size!==1){labelConflictGroups++;continue;}
   for(let i=0;i<unique.length;i++)for(let j=i+1;j<unique.length;j++){
    const a=unique[i],b=unique[j],key=[a.modelKey,b.modelKey,a.provider,a.horizon,a.pointKind,b.pointKind].join('|');
    if(!pairs.has(key)){if(pairs.size>=256){limited++;continue;}pairs.set(key,{modelA:{...a.model,modelKey:a.modelKey,pointKind:a.pointKind},modelB:{...b.model,modelKey:b.modelKey,pointKind:b.pointKind},provider:a.provider,horizon:a.horizon,n:0,sumA:0,sumB:0,winsA:0,ties:0,days:new Set(),symbols:new Set()});}
@@ -213,8 +220,10 @@ function pairedComparisons(rows){
  return {rows:[...pairs.values()].map(p=>({modelA:p.modelA,modelB:p.modelB,provider:p.provider,horizon:p.horizon,samples:p.n,signalDays:p.days.size,symbols:p.symbols.size,
   coverageA:coverage.get(scopeKey(p.modelA.modelKey,p.provider,p.horizon,p.modelA.pointKind)),
   coverageB:coverage.get(scopeKey(p.modelB.modelKey,p.provider,p.horizon,p.modelB.pointKind)),
+  comparableObservedA:eligibleCoverage.get(scopeKey(p.modelA.modelKey,p.provider,p.horizon,p.modelA.pointKind))||0,
+  comparableObservedB:eligibleCoverage.get(scopeKey(p.modelB.modelKey,p.provider,p.horizon,p.modelB.pointKind))||0,
   maeA:round(p.sumA/p.n),maeB:round(p.sumB/p.n),deltaMaeAminusB:round((p.sumA-p.sumB)/p.n),lowerErrorCountA:p.winsA,ties:p.ties,
-  status:'paired-descriptive-only',profitComparison:null,independenceCertified:false})),limitedGroups:limited,meaning:'仅在完全相同输入指纹、来源、目标日和周期的交集中比较价格误差；不作收益排名'};
+  status:'paired-descriptive-only',profitComparison:null,independenceCertified:false})),limitedGroups:limited,excludedObserved,labelConflictGroups,meaning:'仅比较完全相同输入、标的、来源、日期、周期及原始未冲突结果引用；保留但不竞争已修订记录，不作收益排名'};
 }
 // Descriptive price statistics are not training labels. Compare both model and
 // baseline on the exact same observed rows, using unrounded errors for decisions.
