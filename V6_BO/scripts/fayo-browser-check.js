@@ -493,9 +493,9 @@ const runChecks=async()=>{
    assert.match(await summary.innerText(),/无法评估/,'missing inputs stay unknown in the same homepage summary');
    const metrics=await geometry(page,'pulse-'+width);
    const brief=page.locator('.fy-brief-board');
-   assert.deepEqual(await brief.locator('.fy-brief-overview .fy-brief-tile-label').allTextContents(),['市场行情','板块强弱','参与条件','持仓风险']);
+   assert.deepEqual(await brief.locator('.fy-brief-overview .fy-brief-tile-label').allTextContents(),['市场行情','板块强弱','参与条件','模拟持仓风险']);
    assert.equal(await brief.locator('.fy-brief-watch li').count(),3);
-   assert.deepEqual(await brief.locator('.fy-brief-accounts .fy-brief-tile-label').allTextContents(),['模拟账本','私密通知','行情来源']);
+   assert.deepEqual(await brief.locator('.fy-brief-accounts .fy-brief-tile-label').allTextContents(),['确认成交持仓','模拟账本','私密通知','行情来源']);
    const regions=await page.locator('.fy-home-layout').evaluate(home=>{
     const box=el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,width:r.width};};
     return {headings:[...home.querySelectorAll(':scope > .fy-home-section')].map(el=>el.getAttribute('aria-label')),
