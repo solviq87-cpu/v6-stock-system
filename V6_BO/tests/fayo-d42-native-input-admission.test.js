@@ -19,16 +19,17 @@ const base=()=>({symbol,observedThrough:date,knownAt:received,
 const py=()=>({symbol,date,observedThrough:date,evaluatorVersion:'python-native/v1',provenance:'python-runtime:fixture-receipt',
  rounds:[1,2,3].map(round=>({round,verdict:'pass',reason:'recorded',observedThrough:date,receivedAt:received}))});
 function run(extra=base(),python=py()){
- const calls={fourteen:[],bazi:[],gpt:[]},m={exports:{}};
+ const calls={fourteen:[],bazi:[],gpt:[],replay:[]},m={exports:{}};
  // Exercise the actual data admission runner with strict observation spies at
  // the three scoring boundaries. The real Python evidence validator, fourteen
  // projector, historical dataset validator and configuration are not mocked.
  const req=id=>id==='../../myrules'?{evaluateOne(x){calls.fourteen.push(x);return {items:[{i:11,unknown:false}],known:8,unknown:0,hits:8,excluded:[],exclusionPending:[],verdict:'pass'};}}:
   id==='../../bazi'?{evaluate(x){calls.bazi.push(x);return {total:90,insufficient:[],coverage:{criticalMissing:[]},verdict:'可介入'};}}:
   id==='./multi-strategy-engine'?{evaluateMultiStrategy(x){calls.gpt.push(x);return {pass:true,finalScore:90,regime:{regime:'neutral'}};}}:
-  id==='./strategy-evidence-replay'?{replayStrategyEvidence(){return {researchOnly:true};}}:originalRequire(id);
+  id==='./strategy-evidence-replay'?{replayNativeStrategyEvidence(dataset,bundle,options){calls.replay.push({dataset,bundle,options});return {researchOnly:true};}}:originalRequire(id);
  new Function('require','module','exports',fs.readFileSync(sourcePath,'utf8'))(req,m,m.exports);
  const result=m.exports.runNativeDaily(history,{snapshots:{[key]:extra},pythonEvidence:{[key]:python}});
+ assert.equal(calls.replay.length,1);assert.equal(calls.replay[0].dataset,history);assert.equal(calls.replay[0].bundle.source,'native-date-bounded-replay');assert.deepEqual(calls.replay[0].bundle.signals,result.signals);
  return {result,rows:result.details.at(-1).results,calls,stock:calls.fourteen.at(-1),funds:calls.bazi.at(-1)};
 }
 test('same-session direct evidence still reaches all four native boundaries without enabling trading',()=>{
