@@ -4,11 +4,11 @@ const runtimeTrace=require('../core/runtime-trace');
 // One bounded research task per minute. Page reads never launch collectors and
 // neither collector can create executable quotes or modify the paper account.
 function createDecisionCenterBackground({enabled, isPrimary, session, candidates, getAuthorityVersion=()=>0,
-  collectHistory, collectFinancials, historyCandidates = async () => [], clock = Date.now, trace=runtimeTrace}) {
+  collectHistory, collectFinancials, historyCandidates = async () => [], readExistingFinancials, clock = Date.now, trace=runtimeTrace}) {
   let pending = false, nextAt = 0, day = '';
   let historyCache = {day:'',at:0,codes:[],cursor:0};
   const attempts = new Map();
-  const state = {running:false,lastAttempt:null,lastResult:null,lastSuccessAt:null};
+  const state = {running:false,lastAttempt:null,lastResult:null,lastSuccessAt:null,supplyReview:null};
   const normalizeDay = value => String(value || '').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
   const authorityVersion=()=>{try{const value=getAuthorityVersion();return Number.isSafeInteger(value)&&value>=0?value:null;}catch{return null;}};
   function due(kind, code, now) {
@@ -16,6 +16,40 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
     if (!row) return true;
     if (row.success) return kind === 'financials' && now - row.at >= 6*3600000;
     return row.count < 3 && now - row.at >= 15*60000;
+  }
+  // Consume the original worker-validated, bounded cache before reserving a
+  // supplier attempt. A pending or corrupt local receipt is not a reason to
+  // repeatedly call the network. An archive reuse is not a new capture.
+  function financialNeeds(codes,now,currentDay){
+    if(typeof readExistingFinancials!=='function')return codes;
+    let result;try{result=readExistingFinancials(codes,{now});}catch{}
+    const ready=[],stats={asOf:now,considered:codes.length,reused:0,pending:0,blocked:0,needsCollection:0,latestOriginalReceiptAt:null};
+    for(const code of codes){
+      const validation=result?.validationByCode?.[code],data=result?.byCode?.[code];
+      if(validation?.status==='pending'){stats.pending++;continue;}
+      if(validation?.status!=='ready'||!Number.isSafeInteger(validation.asOf)||validation.asOf<=0||validation.asOf>now||
+        !Number.isSafeInteger(validation.completedAt)||validation.completedAt<validation.asOf||validation.completedAt>now||
+        !Number.isSafeInteger(validation.expiresAt)||validation.expiresAt<=now){stats.blocked++;continue;}
+      if(!data){
+        // Only the original reader's explicit no-archive state is a
+        // collection gap; integrity errors are recovery tasks, not refetches.
+        if(result?.missingByCode?.[code]==='尚无已封存的原始财报回执'){ready.push(code);stats.needsCollection++;}
+        else stats.blocked++;
+        continue;
+      }
+      const sets=Object.values(data.datasets||{}),times=sets.map(set=>set?.receivedAt);
+      if(data.symbol!==code||data.source!=='eastmoney-financials'||!times.length||
+        times.some(at=>!Number.isSafeInteger(at)||at<=0||at>validation.asOf)){stats.blocked++;continue;}
+      const oldest=Math.min(...times),newest=Math.max(...times);
+      let evidence;try{evidence=require('../core/decision-evidence').fundamentalEvidence(data,{code,day:currentDay,now});}catch{}
+      if(now-oldest<6*3600000&&typeof evidence?.score==='number'&&Number.isFinite(evidence.score)&&Array.isArray(evidence.missing)&&!evidence.missing.length){
+        stats.reused++;stats.latestOriginalReceiptAt=Math.max(stats.latestOriginalReceiptAt??0,newest);
+        // Reuse doesn't enter the success/attempt cache: the original worker
+        // must continue to recheck raw receipts, and corrections may invalidate.
+      }else{ready.push(code);stats.needsCollection++;}
+    }
+    state.supplyReview=stats;
+    return ready;
   }
   function successful(kind, result, task, now) {
     if (!result || result.ok === false) return false;
@@ -63,15 +97,21 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
               const attempt=attempts.get('history/'+code);
               return !attempt?.success&&(attempt?.count||0)<3;
             });
-            historyCache={day,at:now,codes:codesOf(retained,120),
-              cursor:Number.isSafeInteger(nextCursor)&&nextCursor>=0?nextCursor:0};
+            const pendingCodes=codesOf(retained,Infinity),overflow=pendingCodes.length>120;
+            // A full pending page must not move its cursor past unqueued work.
+            // Re-read that same immutable pending page after capacity frees.
+            historyCache={day,at:now,codes:pendingCodes.slice(0,120),
+              cursor:overflow?historyCache.cursor:Number.isSafeInteger(nextCursor)&&nextCursor>=0?nextCursor:0};
           }
         }catch{ root.mark('unknown','SOURCE_UNAVAILABLE'); /* Retain prior pending codes; collector evidence remains unchanged. */ }
       }
       if(!stillEligible()){root.mark('blocked','BUSINESS_REJECTED');return null;}
       const historyCodes=afterClose?codesOf([...historyCache.codes,...codes].filter(code=>due('history',code,now))):[];
-      const tasks=[...historyCodes.map(code=>({kind:'history',code})),...codes.map(code=>({kind:'financials',code}))]
-        .filter(task=>due(task.kind,task.code,now));
+      // Retain the original history priority. Only read financial archives when
+      // their lane could run, using the existing cache/worker admission budget.
+      const dueFinancials=historyCodes.length?[]:codes.filter(code=>due('financials',code,now));
+      const financialCodes=dueFinancials.length?financialNeeds(dueFinancials,now,currentDay):[];
+      const tasks=[...historyCodes.map(code=>({kind:'history',code})),...financialCodes.map(code=>({kind:'financials',code}))];
       if(!tasks.length){root.mark('skipped','NO_CANDIDATE');return null;}
       const task=tasks[0],key=task.kind+'/'+task.code,prior=attempts.get(key);
       // Recheck before admission; rejected attempts must not consume retries.
@@ -109,7 +149,7 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
     } finally { currentRun=false;pending=false;state.running=false; }
     });
   }
-  return {tick,status:()=>({...state,lastAttempt:state.lastAttempt&&{...state.lastAttempt},lastResult:state.lastResult&&{...state.lastResult}})};
+  return {tick,status:()=>({...state,lastAttempt:state.lastAttempt&&{...state.lastAttempt},lastResult:state.lastResult&&{...state.lastResult},supplyReview:state.supplyReview&&{...state.supplyReview}})};
 }
 
 module.exports={createDecisionCenterBackground};

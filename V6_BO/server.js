@@ -12776,6 +12776,8 @@ function systemReadinessFor(now=Date.now()){
     now,version:APP_VER,replica:isReplica(),session:marketDisplaySession(now),
     quoteRows:S.stocks,taskRows:taskState(),notificationConfigured,
     marketPersistence:_stocksSnapshotRuntime?.status()||null,
+    sourceHealth:typeof readMarketSource==='function'&&typeof readMarketSource.health==='function'?
+      Object.fromEntries(['limit-up-clock','cls-review-pool','industry-flow','concept-flow','limit-down-count'].map(key=>[key,readMarketSource.health(key)])):null,
     risk:readStatus(_riskWorkbenchRuntime),plans:readStatus(decisionEvidenceRuntime),
     background:readStatus(_decisionBackground),feedback:readStatus(_decisionFeedbackRuntime),
     model:readStatus(_approvedFactorCache),
@@ -15766,6 +15768,7 @@ function decisionBackground(){
     enabled:decisionCenterEnabled,isPrimary:()=>!isReplica()&&researchPrimary(),session:marketDisplaySession,
     getAuthorityVersion:require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion,
     candidates:()=>[...(S.candidatePool||[]),...(S.trendPool||[])],
+    readExistingFinancials:(codes,{now})=>decisionFinancialReader().read(codes,{now}),
     historyCandidates:({day,now,cursor})=>require('./src/server/research-workspace-job').runWorkspaceJob({
       action:'intelligence-history-pending',root:shortlineResearchDir(),historyRoot:centerHistoryDir(),day,now,cursor,replica:isReplica()}),
     collectHistory:({code,day},{authorize})=>require('./src/server/research-workspace-job').runWorkspaceJob({
