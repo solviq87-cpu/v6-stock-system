@@ -4,7 +4,7 @@
 
 ## 参考源码
 
-[全部文件清单](upstream-tree.jsonl.gz)逐文件保存仓库、提交、路径、Git 对象、文件模式及阅读状态。解压后每行一个 JSON 对象。五棵 Git 树共 8492 项，20 项阅读过所列实现、测试片段或许可，其余 8472 项仅编目。所有源码均已取得。模块逐行审阅与上游套件全量执行尚未完成。没有引入上游运行依赖。
+[全部文件清单](upstream-tree.jsonl.gz)逐文件保存仓库、提交、路径、Git 对象、文件模式及阅读状态。解压后每行一个 JSON 对象。五棵 Git 树共 8492 项，27 项阅读过所列实现、测试片段或许可，其余 8465 项仅编目。所有源码均已取得。模块逐行审阅与上游套件全量执行尚未完成。没有引入上游运行依赖。
 
 | 上游提交、文件数、许可 | 具体实现与约束 | 绯曜对应入口及处置 |
 |---|---|---|
@@ -13,6 +13,10 @@
 | QuantConnect/Lean c1c7ef32ed2cbcf65c7b81ad73d7f70bce97a3fb，6550，Apache-2.0 | Common/Data/Consolidators/PeriodCountConsolidatorBase.cs 的 Scan 以交易所本地时钟与工作 bar 终点决定发出，Tests/Common/Data/PeriodCountConsolidatorTests.cs 比对 EndTime；EquityFillModel.cs 按订单及价格时点约束撮合。 | A04/A11，保留本地交易日、原始回执与执行时效。研究收盘结果和执行可行性继续单列。境外交易时段及撮合模型未迁入。 |
 | vnpy/vnpy c6e231caf32b7fc97e6459817fff66458cf7e7c4，210，MIT | vnpy/event/engine.py 按事件类型再向通用处理器分发；vnpy/trader/engine.py 注册 tick、成交、账户及持仓缓存处理器；tests/test_event.py 检验重复注册只调用一次。内存队列本身无法提供重启重放。 | A08/B10，保留原生归档和发布者；同一研究账户的失败读取与授权撤回执行不同的状态转换，后者清空私有结果。 |
 | freqtrade/freqtrade e0ccc1c9e514cd6fa7720ccc632f1160ae872e3c，776，GPL-3.0 | freqtrade/optimize/analysis/{lookahead,recursive}.py 在相同终点比较截断与完整结果，tests/optimize/test_recursive_analysis.py 有偏与无偏策略对照。plugins/protections/max_drawdown_protection.py 对平仓样本数设门槛，可按权益损益计算。平仓样本不足以估计不能退出的持仓风险。 | A06/A09/B08，沿用原 ema、冷启动及序列化重启诊断；补充 CSV 数值文本同值对照。未复制策略、保护阈值或源码。 |
+
+**补充时点与运行链路。** Qlib 的 LocalPITProvider.period_feature 以查询日对记录日期作右界搜索；日粒度不能分辨同日盘中和盘后披露。DataHandlerLP 分别构建共享、推理与学习数据，SignalRecord 分开记录预测和标签。绯曜 model-experiment.js 对信号日期及标签跨界日期执行清除，并对后发修订再查首次可知时间；fit-market-models.py 只对训练矩阵拟合标准化和回归，对测试矩阵只预测。此入口仍需独立测试窗和前向证据才能认证策略价值。
+
+LEAN 的 Synchronizer 在预热终点补发时间脉冲并抑制无新增数据的重复时间片。vn.py 的 BarGenerator.update_tick 按分钟/小时变化推送上一根，成交量取累计量差并截断负值；跨日、乱序与来源重置仍需交易所时钟及来源合同。Freqtrade StoplossGuard 按已平仓亏损退出、回看期限和方向计数，到阈值后发布带解除时刻的锁。强制涨跌停导致无法成交的持仓不能只看已平仓统计。vn.py 原 tests/test_event.py 的注册去重用例通过本机 Python 直接调用执行，其他上游段落为源码对照。
 
 ## 复现、验收与评价
 
@@ -24,6 +28,8 @@
 | P1，paper-application-service → paper-account-ledger.transact → 持久快照 | 前日买 400 股、预留 100 股，次日加仓后可卖显示 0。部分卖出后原汇总又会计入预留。 | 同一批次计算用于成交与该次成交后持仓快照。300 可卖、卖 200 后余 100、重读一致，再卖 200 被拒。已有快照保留原时间与指纹。 | 正向优化，批次与账本显示一致 |
 | P1，evolution-research-statistics → indicatorPathDiagnostics | 同一 80 根收盘价，数字通过，CSV 数值文本触发“指标重启检查点无效” | OHLCV 验证成功后规范化收盘价，批量、增量、重启、冷启动诊断与数字输入逐项相同。预热基准 26/60/120/250 根，绝对容差 0.001 加相对容差 0.0001；最短通过长度仅适用于被测价格序列。 | 正向优化，恢复支持输入的诊断 |
 | P2，已授权归档经 syncedDataset → syncedSeries → labelHistory → 双端 | 每个信号日分别重建可见窗口后，再逐日计算整个窗口，最终仅保留目标行 | 保留市场、分钟、板块、期限、修订和去重输入，只计算窗口中的目标日。见下方性能比较。 | 正向优化，减少同步占用时间 |
+
+**A07 / B06 模拟容量复核（P1）。** RQAlpha 的 bar_matcher.py 在 BarMatcher 的当根成交量限制里扣除已用量。沿绯曜已有 paper:simulate-intents 入口复核，成交量 2000 股、参与率 10%，三套策略各申报 100 股，基线竟能全部成交。独立修复按证券、日期合计本次和原流水的已成交数量，只在成交后扣减。三笔现仅前两笔可成交，重启续算同日新意图继续受限，下一日独立计量。这只证明模拟容量约束有效。该离线模型使用整日成交量作容量假设，无法认证开盘时的真实盘口深度。
 
 **同机性能口径。** Node v24.22.3，单股、200 个合成工作日、一次预热、五次计时，计入完整 syncedSeries，排除导入与网络。基线 3367/3369/3378/3306/3033 毫秒，新版 360/360/342/406/341 毫秒，中位数降低约 89.3%。两版完整 JSON 的 SHA-256 均为 4c2867b67d10c48a3bd9c9433b03af2f9694268623e6a2658e7686278304c1cf。可在两个检出分别执行 `node replay.mjs <检出根目录>`。数据含单一合成标的，手机实机 CPU、内存峰值和全市场吞吐需另测。
 
