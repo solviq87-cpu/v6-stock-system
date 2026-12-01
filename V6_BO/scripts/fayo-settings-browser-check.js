@@ -112,6 +112,8 @@ async function run() {
       await address.fill(fixtureAddress+' ');
       await channel.getByRole('button',{name:'发送测试消息'}).click();
       await channel.getByText(/不得包含空格或换行/).waitFor();
+      const contrast=await address.evaluate(el=>{const rgb=s=>s.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number);const lum=c=>rgb(c).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;}).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);const a=lum(getComputedStyle(el,'::placeholder').color),b=lum(getComputedStyle(el).backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);});
+      assert.ok(contrast>=4.5,'robot address placeholder meets normal text contrast on product input');
       await address.fill('invalid-address');
       await channel.getByRole('button',{name:'发送测试消息'}).click();
       await channel.getByText(/完整的飞书机器人 HTTPS 地址/).waitFor();

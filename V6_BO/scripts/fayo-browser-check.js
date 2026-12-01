@@ -48,7 +48,7 @@ function leadershipFixture(){
  return {ztReviewPool:pool.rows,ztReviewPoolMeta:pool.meta};
 }
 function state(){
- const rows=phase==='empty'?[]:stocks;
+ const rows=phase==='empty'?[]:phase==='picks-unverified'?stocks.map(row=>({...row,signals:[],hit:[],explanation:[],hitIds:[]})):stocks;
  const dashboard={observedAt:Date.now(),indexObservedAt:sourceAt,source:'合成浏览器数据 · 非真实行情',snapshotDay:phase==='empty'?'20261115':'20261113',snapshotRetained:true,isSnapshot:true,trading:false,indices:phase==='empty'?[]:indices,rows,counts:{candidates:rows.length,focused:3,signals:2,risk:1},mood:{upRatio:62,label:'休市观察',note:'保留合成周五快照'},strategies:[{label:'十四条选股',count:3},{label:'八字口诀',count:2},{label:'GPT 五策略',count:1},{label:'Python 三轮筛选',count:2}],pushes:{items:rows.slice(0,2).map(row=>({...row,stage:'history',triggerAt:sourceAt,sentAt:sourceAt,sendStatus:'sent'}))}};
  const sourcePanels={
   ...leadershipFixture(),
@@ -601,7 +601,18 @@ const runChecks=async()=>{
     assert.ok(requests.slice(beforePicks).some(entry=>entry.path==='/api/state'&&entry.method==='GET'));
     assert.ok(!requests.slice(beforePicks).some(entry=>['/api/quant-picks','/api/intraday-strong','/api/refresh'].includes(entry.path)),
      'opening and refreshing system picks only reads the shared state');
+    const pickSearch=page.getByRole('searchbox',{name:'筛选股票池'});
+    await pickSearch.fill('fixture-no-matching-symbol');
+    await page.getByText('没有符合筛选条件的精选',{exact:true}).waitFor();
+    assert.match(await page.locator('.fy-system-picks-meta').innerText(),/系统精选 · 0 只/);
+    await pickSearch.fill('');
+    phase='picks-unverified';
+    await page.getByRole('button',{name:'刷新结果',exact:true}).click();
+    await page.getByText('尚无可核验的精选结果',{exact:true}).waitFor();
+    assert.match(await page.locator('.fy-system-picks-meta').innerText(),/系统精选 · 待核验/);
     phase='normal';
+    await page.getByRole('button',{name:'刷新结果',exact:true}).click();
+    await selected.locator('[data-code="600101"]').waitFor();
     await navigate(page,'opportunities','movement');
     const fastMoves=page.locator('[data-fast-stock-moves]');
     await fastMoves.waitFor({state:'visible'});

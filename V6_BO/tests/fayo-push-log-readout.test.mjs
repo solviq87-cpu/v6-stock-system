@@ -141,3 +141,15 @@ test('re-entering after an unavailable read retries without waiting for the poll
  const stop=reader.subscribe(()=>{});await reader.refresh();assert.equal(reader.snapshot().status,'unavailable');stop();
  const stop2=reader.subscribe(()=>{});await reader.refresh();assert.equal(reader.snapshot().status,'ready');assert.equal(reads,2);stop2();
 });
+
+test('returning to a configuration view reads the latest revision even when the old read was ready',async()=>{
+ let revision=1;const reader=createChannelStatusReader({clock:()=>1000,read:async()=>configured(revision)});
+ const stop=reader.subscribe(()=>{});await reader.refresh();assert.equal(reader.snapshot().settings.revision,1);stop();revision=2;
+ const stop2=reader.subscribe(()=>{});await reader.refresh();assert.equal(reader.snapshot().settings.revision,2);stop2();
+});
+test('leaving the last configuration view rejects a pending read from that view',async()=>{
+ const pending=[];const reader=createChannelStatusReader({read:({signal})=>new Promise(resolve=>pending.push({signal,resolve}))});
+ const stop=reader.subscribe(()=>{});const old=reader.refresh();await Promise.resolve();stop();assert.equal(pending[0].signal.aborted,true);
+ const stop2=reader.subscribe(()=>{});const fresh=reader.refresh();await Promise.resolve();pending[1].resolve(configured(2));await fresh;pending[0].resolve(configured(1));await old;
+ assert.equal(reader.snapshot().settings.revision,2);stop2();
+});

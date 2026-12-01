@@ -73,7 +73,8 @@ function form(title, description, fields, submitLabel, submit) {
   const result=notice('');result.hidden=true;
   const button=el('button',{type:'submit',class:'fy-button primary'},submitLabel);
   node.append(el('div',{class:'fy-toolbar'},button),result);
-  node.addEventListener('submit',async event=>{event.preventDefault();if(!node.reportValidity())return;button.disabled=true;result.hidden=false;result.textContent='正在保存…';try{const data=await submit(new FormData(node),node);result.textContent=data?.msg||data?.note||'服务端已确认';}catch(error){result.textContent=error.message;}finally{button.disabled=false;}});
+  let busy=false;
+  node.addEventListener('submit',async event=>{event.preventDefault();if(busy||!node.reportValidity())return;busy=true;button.disabled=true;result.hidden=false;result.textContent='正在保存…';try{const data=await submit(new FormData(node),node);result.textContent=data?.msg||data?.note||'服务端已确认';}catch(error){result.textContent=error.message;}finally{busy=false;button.disabled=false;}});
   return node;
 }
 function holdingForm(ctx,host,reload,item) {
