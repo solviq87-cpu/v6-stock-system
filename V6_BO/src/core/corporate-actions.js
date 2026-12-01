@@ -2,10 +2,15 @@
 // Explicit provider entitlements only; never infer ex-rights adjustments from a price gap.
 const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
   Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+function validInstant(value){
+  if(typeof value!=='string')return false;
+  const match=/^(\d{4}-\d{2}-\d{2})[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
+  if(!match)return false;
+  const day=Date.parse(match[1]+'T00:00:00Z');
+  return Number.isFinite(day)&&new Date(day).toISOString().slice(0,10)===match[1]&&Number.isFinite(Date.parse(value));
+}
 function validPublication(t){
-  // Date.parse alone can normalize impossible calendar dates into the next month.
-  return typeof t==='string'&&/^\d{4}-\d{2}-\d{2}[T ]/.test(t)&&validDay(t.slice(0,10))&&
-    /(Z|[+-]\d{2}:\d{2})$/.test(t)&&Number.isFinite(Date.parse(t));
+  return validInstant(t);
 }
 function corporateAction(bar){
   if(!bar.corporateAction)return null;
@@ -28,4 +33,4 @@ function entitlement(shares,action){
   if(!Number.isFinite(cash)||!Number.isSafeInteger(Math.round(cash*100)))throw Error('公司行为现金金额超出安全分范围');
   return {shares:quantity,cash};
 }
-module.exports={corporateAction,entitlement};
+module.exports={corporateAction,entitlement,validPublication};

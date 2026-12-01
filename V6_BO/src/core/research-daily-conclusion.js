@@ -8,7 +8,13 @@ const stamp=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
 const text=(x,n=180)=>typeof x==='string'?x.slice(0,n):'';
 const day=x=>new Date(x+28800000).toISOString().slice(0,10);
 const unique=xs=>[...new Set(xs.filter(Boolean))];
-const clock=x=>stamp(x)?x:typeof x==='string'&&/T.*(?:Z|[+-]\d\d:\d\d)$/.test(x)&&stamp(Date.parse(x))?Date.parse(x):null;
+function clock(x){
+ if(stamp(x))return x;
+ if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(x))return null;
+ const d=x.slice(0,10),at=Date.parse(d+'T00:00:00Z');
+ if(!Number.isFinite(at)||new Date(at).toISOString().slice(0,10)!==d)return null;
+ const parsed=Date.parse(x);return stamp(parsed)?parsed:null;
+}
 const horizonKnown=x=>Number.isSafeInteger(x)&&x>0&&x<=252||typeof x==='string'&&/^[1-9]\d{0,2}(?:交易日|日|d)$/.test(x)&&parseInt(x,10)<=252||
  x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===1&&Number.isSafeInteger(x.tradingDays)&&x.tradingDays>0&&x.tradingDays<=252;
 const refStates=new Set(['observed-unverified','provided-feed-observation-not-provider-certification','source-reported-unverified','imported-unverified']);
@@ -73,7 +79,7 @@ function screenChanges(previous,current){
 }
 function buildDailyConclusion(events,{screenEvent,selectedEvent,marketLinkage,asOf=Date.now(),priorityLimit=3,watchLimit=5}={}){
  if(!stamp(asOf)||!Number.isInteger(priorityLimit)||priorityLimit<0||priorityLimit>10||!Number.isInteger(watchLimit)||watchLimit<0||watchLimit>20)throw Error('日常研究范围无效');
- const visible=list(events).filter(e=>e&&stamp(e.recordedAt)&&e.recordedAt<=asOf&&stamp(e.data?.asOf)&&e.data.asOf<=asOf)
+ const visible=list(events).filter(e=>e&&stamp(e.recordedAt)&&e.recordedAt<=asOf&&stamp(e.data?.asOf)&&e.data.asOf<=e.recordedAt&&e.data.asOf<=asOf)
   .slice().sort((a,b)=>a.recordedAt-b.recordedAt||(a.sequence||0)-(b.sequence||0));
  const screens=visible.filter(e=>e.kind==='screen'),analyses=visible.filter(e=>e.kind==='analysis');
  const screen=screenEvent?screens.find(e=>e.hash===screenEvent.hash):screens.at(-1);
@@ -86,7 +92,7 @@ function buildDailyConclusion(events,{screenEvent,selectedEvent,marketLinkage,as
   scope:'selected-frozen-index-direction-only',meaning:d?.regimeMeaning??'没有已封存的市场环境证据',
   conclusion:marketKnown?({'index-up':'已封存的同期指数方向向上','index-down':'已封存的同期指数方向向下','index-flat':'已封存的同期指数方向持平'})[d.regime]:
    d&&!currentMarket?'现有市场证据来自其他交易日，今天的状态未知':'今天的市场状态证据不足'};
- const linkageCurrent=!!d&&marketLinkage?.tradeDate===d.tradeDate&&currentMarket;
+ const linkageCurrent=!!d&&marketLinkage?.tradeDate===d.tradeDate&&currentMarket&&marketLinkage.sourceRunId===selected.hash&&marketLinkage.asOf===d.asOf;
  const directions=linkageCurrent?list(marketLinkage.boards).filter(b=>b?.category==='industry'&&b.breadth?.coverage>=.8)
   .slice(0,5).map(b=>({code:b.code,name:b.name,relativeReturn:b.relativeReturn??null,breadth:b.breadth,
    concentration:b.concentration??null,phase:b.historyEvidence?.phase??null,sourceRunId:selected.hash,tradeDate:d.tradeDate,

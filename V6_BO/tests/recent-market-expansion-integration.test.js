@@ -22,3 +22,16 @@ test('injected readers do not share the live baseline and cannot lower compariso
  const q=await read(t,[1,-1,0],{minCoverage:0.5});
  assert.equal(q.marketExpansion.status,'invalid-snapshot');assert.equal(q.marketExpansion.minCoverage,0.8);
 });
+
+test('original research consumer keeps scenario evidence on its real decision clock and does not reuse expired captures',async()=>{
+ const expansionTracker=createRecentMarketExpansion();
+ const read=(at,changes,decisionAt)=>researchLiveMarket({now:at,clock:()=>decisionAt,expansionTracker,fetchSnapshot:async()=>snap(at,changes)});
+ assert.equal((await read(t,[1,-1,0,-1],t)).marketExpansion.status,'baseline-required');
+ const good=await read(t+60000,[1,1,1,-1],t+60000+2000);
+ assert.equal(good.marketExpansion.scenarioResearch.decisionAt,t+62000);
+ assert.equal(good.marketExpansion.scenarioResearch.canTrade,false);
+ const expired=await read(t+120000,[1,1,1,1],t+120000+90001);
+ assert.equal(expired.marketExpansion.status,'invalid-snapshot');
+ assert.equal(expired.marketExpansion.scenarioResearch,null);
+ assert.equal(expired.rankingModified,false);
+});

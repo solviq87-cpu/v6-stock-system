@@ -63,3 +63,11 @@ test('analysis saves freeze the original protocol and retain it on repeat withou
  const legacy=event(D.buildWorkspaceDecision(fixture()));assert.equal(Object.hasOwn(legacy.data,'evaluationProtocol'),false);
  assert.equal(A.scorecards([legacy],{asOf:at(71)}).evaluation.legacyAttempts,16);
 });
+
+test('invalid expiry or observation later than its archival receipt cannot qualify',()=>{
+ const a=screen([item()]);a.recordedAt=a.data.asOf-1;
+ assert.equal(build([a],{asOf:at(70)+10}).coverage.input,0);
+ const b=screen([item()]);b.data.rows[0].researchContext.expiresAt='2026-11-05T24:00:00+08:00';
+ b.data.rows[0].researchContext.validUntil=at(71);
+ assert.equal(build([b],{asOf:at(70)+10}).priority.length,0);
+});

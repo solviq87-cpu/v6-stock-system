@@ -328,4 +328,138 @@ function createRuntimeTrace({capacity=256,maxActive=64,clock=Date.now,monotonic=
  const wrapAsync=(stage,fn,meta)=>function(...args){return asyncStage(stage,()=>fn.apply(this,args),typeof meta==='function'?safeCall(()=>meta(...args),{}):meta);};
  return {begin,sync,async:asyncStage,wrapSync,wrapAsync,batch,capture,markCurrent,annotateCurrent,resume,detached,withLinks,associate,contextOf,read,summary,workerContext,inWorker,workerReceipt,importWorkerReceipt,createStageTrace};
 }
-module.exports={...createRuntimeTrace(),createRuntimeTrace,projectRuntimeIssues};
+
+// Declared intervals are independent of actual registration and invocation.
+// A fulfilled callback is NOT a successful market, account or delivery result.
+// Observation only: never starts, cancels, retries or unlocks any business task.
+const SCHEDULE_SCOPE='declared-original-scheduler-callbacks';
+const SCHEDULE_STATES=new Set(['awaiting-registration','registration-missed','awaiting-first-callback',
+ 'callback-missed','callback-overdue','callback-running','callback-overdue-running','callback-rejected',
+ 'callback-returned','clock-unverified','observation-incomplete']);
+function createScheduledTrace({clock=Date.now,monotonic=()=>performance.now(),registrationGraceMs=30000}={}){
+ const rows=new Map();let declared=null,invalid=false,sequence=0;
+ const stamp=()=>{
+  try{const wall=clock(),mono=monotonic();return validIssueTime(wall)&&Number.isFinite(mono)&&mono>=0?{wall,mono}:null;}catch{return null;}
+ };
+ const coherent=(older,newer)=>!!older&&!!newer&&newer.mono>=older.mono&&newer.wall>=older.wall;
+ const specOk=s=>s&&typeof s.id==='string'&&/^[a-z][a-z0-9-]{0,63}$/.test(s.id)&&
+  Number.isSafeInteger(s.intervalMs)&&s.intervalMs>=1000&&s.intervalMs<=3600000&&
+  Number.isSafeInteger(s.maxRunMs)&&s.maxRunMs>=s.intervalMs&&s.maxRunMs<=3600000;
+ function expect(specs){
+  if(declared||!Array.isArray(specs)||!specs.length||specs.length>64||
+     !specs.every(specOk)||new Set(specs.map(x=>x.id)).size!==specs.length||
+     !Number.isSafeInteger(registrationGraceMs)||registrationGraceMs<0||registrationGraceMs>120000){invalid=true;return false;}
+  declared=stamp();if(!declared){invalid=true;return false;}
+  for(const spec of specs)rows.set(spec.id,{id:spec.id,intervalMs:spec.intervalMs,maxRunMs:spec.maxRunMs,
+   registered:null,lastCallback:null,lastSettled:null,lastReturned:null,lastRejected:null,lastOutcome:null,
+   calls:0,active:new Map(),dropped:0,badClock:false});
+  return true;
+ }
+ function wrap(id,fn,intervalMs){
+  const r=rows.get(id);
+  if(typeof fn!=='function')throw TypeError('定时回调必须为函数');
+  if(!r||r.registered||intervalMs!==r.intervalMs){invalid=true;return fn;}
+  r.registered=stamp();if(!coherent(declared,r.registered))r.badClock=true;
+  return function(...args){
+   const now=stamp(),previous=r.lastCallback||r.registered;
+   if(!coherent(previous,now))r.badClock=true;
+   r.lastCallback=now;r.calls=Math.min(Number.MAX_SAFE_INTEGER,r.calls+1);
+   const token=++sequence,tracked=!!now&&r.active.size<32;
+   if(tracked)r.active.set(token,now);else r.dropped=Math.min(Number.MAX_SAFE_INTEGER,r.dropped+1);
+   function finish(status){
+    if(tracked)r.active.delete(token);
+    const end=stamp();if(!coherent(now,end)||r.lastSettled&&!coherent(r.lastSettled,end))r.badClock=true;
+    r.lastSettled=end;r.lastOutcome=status;
+    if(status==='returned')r.lastReturned=end;else r.lastRejected=end;
+   }
+   try{
+    const value=fn.apply(this,args);
+    if(value&&typeof value.then==='function')
+     return Promise.resolve(value).then(v=>{finish('returned');return v;},e=>{finish('rejected');throw e;});
+    finish('returned');return value;
+   }catch(error){finish('rejected');throw error;}
+  };
+ }
+ function report(){
+  const now=stamp();
+  const tasks=[...rows.values()].map(r=>{
+   const limit=Math.max(3*r.intervalMs,r.intervalMs+10000);
+   const origin=r.lastCallback||r.registered||declared;
+   const overdue=[...r.active.values()].some(s=>coherent(s,now)&&now.mono-s.mono>r.maxRunMs);
+   let status;
+   if(r.badClock||!coherent(origin,now)||r.lastSettled&&!coherent(r.lastSettled,now))status='clock-unverified';
+   else if(r.dropped)status='observation-incomplete';
+   else if(!r.registered)status=now.mono-declared.mono>registrationGraceMs?'registration-missed':'awaiting-registration';
+   else if(overdue)status='callback-overdue-running';
+   else if(!r.lastCallback)status=now.mono-r.registered.mono>limit?'callback-missed':'awaiting-first-callback';
+   else if(now.mono-r.lastCallback.mono>limit)status='callback-overdue';
+   else if(r.active.size)status='callback-running';
+   else status=r.lastOutcome==='rejected'?'callback-rejected':'callback-returned';
+   return {id:r.id,intervalMs:r.intervalMs,maxRunMs:r.maxRunMs,status,expectedAt:declared?.wall??null,
+    registeredAt:r.registered?.wall??null,lastCallbackAt:r.lastCallback?.wall??null,lastSettledAt:r.lastSettled?.wall??null,
+    lastReturnedAt:r.lastReturned?.wall??null,lastRejectedAt:r.lastRejected?.wall??null,
+    calls:r.calls,active:r.active.size,dropped:r.dropped,businessSuccessCertified:false};
+  });
+  const fault=tasks.some(r=>['registration-missed','callback-missed','callback-overdue','callback-overdue-running','callback-rejected'].includes(r.status));
+  return {schemaVersion:1,scope:SCHEDULE_SCOPE,status:invalid?'invalid-evidence':!declared?'not-configured':
+   fault?'fault':tasks.some(r=>['clock-unverified','observation-incomplete'].includes(r.status))?'unverified':
+   tasks.every(r=>r.status==='callback-returned'||r.status==='callback-running')?'callbacks-observed':'warming',
+   observedAt:now?.wall??null,tasks,businessSuccessCertified:false,externalSupervisorCertified:false,canTrade:false,canNotify:false};
+ }
+ return {expect,wrap,report};
+}
+function projectScheduledTrace(raw,now){
+ const unavailable=status=>({schemaVersion:1,scope:SCHEDULE_SCOPE,status,observedAt:null,tasks:[],
+  businessSuccessCertified:false,externalSupervisorCertified:false,canTrade:false,canNotify:false});
+ if(raw==null)return unavailable('not-configured');
+ if(raw.schemaVersion!==1||raw.scope!==SCHEDULE_SCOPE||!validIssueTime(now)||!validIssueTime(raw.observedAt)||
+    raw.observedAt>now||!Array.isArray(raw.tasks)||raw.tasks.length>64||
+    !['not-configured','invalid-evidence','fault','unverified','callbacks-observed','warming'].includes(raw.status)||
+    raw.businessSuccessCertified!==false||raw.externalSupervisorCertified!==false||raw.canTrade!==false||raw.canNotify!==false)return unavailable('invalid-evidence');
+ const seen=new Set(),tasks=[];
+ for(const t of raw.tasks){
+  const validTs=v=>v===null||validIssueTime(v)&&v<=raw.observedAt;
+  if(!t||typeof t.id!=='string'||!/^[a-z][a-z0-9-]{0,63}$/.test(t.id)||seen.has(t.id)||
+     !Number.isSafeInteger(t.intervalMs)||t.intervalMs<1000||t.intervalMs>3600000||
+     !Number.isSafeInteger(t.maxRunMs)||t.maxRunMs<t.intervalMs||t.maxRunMs>3600000||
+     !SCHEDULE_STATES.has(t.status)||t.businessSuccessCertified!==false||
+     !['expectedAt','registeredAt','lastCallbackAt','lastSettledAt','lastReturnedAt','lastRejectedAt'].every(k=>validTs(t[k]))||
+     !validIssueTime(t.expectedAt)||!Number.isSafeInteger(t.calls)||t.calls<0||
+     !Number.isSafeInteger(t.active)||t.active<0||t.active>32||t.active>t.calls||
+     !Number.isSafeInteger(t.dropped)||t.dropped<0||t.dropped>t.calls)return unavailable('invalid-evidence');
+  // Reconcile status with callback receipts; a label is not evidence.
+  if(t.active+t.dropped>t.calls)return unavailable('invalid-evidence');
+  if(t.status!=='clock-unverified'){
+   const {expectedAt:e,registeredAt:r,lastCallbackAt:c,lastSettledAt:s,lastReturnedAt:ok,lastRejectedAt:bad}=t;
+   if(r!==null&&r<e||c!==null&&(r===null||c<r)||
+      [s,ok,bad].some(v=>v!==null&&(r===null||v<r))||s!==(Math.max(ok??0,bad??0)||null)||
+      t.calls===0&&[c,s,ok,bad].some(v=>v!==null)||t.calls>0&&c===null||
+      t.dropped>0&&t.status!=='observation-incomplete'||
+      t.status==='observation-incomplete'&&t.dropped===0)return unavailable('invalid-evidence');
+   if(['awaiting-registration','registration-missed'].includes(t.status)){
+    if(r!==null||t.calls!==0)return unavailable('invalid-evidence');
+   }else if(['awaiting-first-callback','callback-missed'].includes(t.status)){
+    if(r===null||t.calls!==0)return unavailable('invalid-evidence');
+   }else if(t.status!=='observation-incomplete'){
+    if(r===null||t.calls===0||t.active===0&&(s===null||s<c)||
+       ['callback-running','callback-overdue-running'].includes(t.status)&&t.active===0||
+       ['callback-returned','callback-rejected'].includes(t.status)&&t.active!==0||
+       t.status==='callback-returned'&&(ok===null||ok!==s)||
+       t.status==='callback-rejected'&&(bad===null||bad!==s))return unavailable('invalid-evidence');
+   }
+  }
+  seen.add(t.id);tasks.push(Object.fromEntries(['id','intervalMs','maxRunMs','status','expectedAt','registeredAt','lastCallbackAt','lastSettledAt','lastReturnedAt','lastRejectedAt','calls','active','dropped','businessSuccessCertified'].map(k=>[k,t[k]])));
+ }
+ const fault=tasks.some(t=>['registration-missed','callback-missed','callback-overdue','callback-overdue-running','callback-rejected'].includes(t.status));
+ const derived=raw.status==='invalid-evidence'?'invalid-evidence':!tasks.length?'not-configured':fault?'fault':
+  tasks.some(t=>['clock-unverified','observation-incomplete'].includes(t.status))?'unverified':
+  tasks.every(t=>t.status==='callback-returned'||t.status==='callback-running')?'callbacks-observed':'warming';
+ if(raw.status!==derived)return unavailable('invalid-evidence');
+ // Expired receipts cannot establish current scheduler health.
+ const maxAge=tasks.length?Math.min(...tasks.map(t=>Math.max(3*t.intervalMs,t.intervalMs+10000))):null;
+ if(maxAge!==null&&now-raw.observedAt>maxAge&&derived!=='invalid-evidence')
+  return {...unavailable('unverified'),observedAt:raw.observedAt,reason:'SCHEDULE_RECEIPT_STALE'};
+ return {...unavailable(derived),observedAt:raw.observedAt,tasks};
+}
+
+module.exports={...createRuntimeTrace(),createRuntimeTrace,projectRuntimeIssues,createScheduledTrace,projectScheduledTrace};

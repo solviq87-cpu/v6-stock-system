@@ -11,8 +11,18 @@ function normalizeIp(raw) {
   if (typeof raw !== 'string') return '';
   const value = raw.trim();
   if (!value || value.length > 64) return '';
-  const mapped = value.startsWith('::ffff:') ? value.slice(7) : value;
-  return net.isIP(mapped) ? mapped.toLowerCase() : '';
+  const family=net.isIP(value);
+  if(family===4)return value;
+  if(family!==6)return '';
+  // Canonicalize the numeric IPv6 address before trusted-peer comparison
+  // and throttle-key construction. Preserve an explicit scope identifier.
+  try{
+    const split=value.indexOf('%'),address=split<0?value:value.slice(0,split),scope=split<0?'':value.slice(split);
+    const canonical=new URL('http://['+address+']/').hostname.slice(1,-1);
+    const mapped=!scope&&/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(canonical);
+    if(mapped){const a=parseInt(mapped[1],16),b=parseInt(mapped[2],16);return [a>>8,a&255,b>>8,b&255].join('.');}
+    return canonical+scope;
+  }catch{return '';}
 }
 function clientIp(req, trustedProxies = process.env.QD_TRUSTED_PROXY_IPS || '') {
   const peer = normalizeIp(req && req.socket && req.socket.remoteAddress);

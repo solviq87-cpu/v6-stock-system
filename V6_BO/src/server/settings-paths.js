@@ -3,13 +3,14 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const MAX_AUTHORITY_SETTINGS_BYTES = 16 * 1024 * 1024;
 
 function userSettingsFile(appDir, name, env = process.env) {
   if (!['config.json', 'access.json'].includes(name)) throw Error('未知设置文件');
   const root = env.V6_USER_SETTINGS_DIR;
   if (root === undefined) return path.join(appDir, name);
   if (!path.isAbsolute(root) || path.resolve(root) === path.parse(root).root ||
-      path.resolve(root).split(path.sep).includes('public') || fs.realpathSync(root) !== path.resolve(root) ||
+      path.resolve(root).split(path.sep).some(part => part.toLowerCase() === 'public') || fs.realpathSync(root) !== path.resolve(root) ||
       !fs.statSync(root).isDirectory()) throw Error('请指定已挂载的私有设置目录');
   return path.join(root, name);
 }
@@ -33,6 +34,10 @@ function markAccessSettingsInitialized(file, exclusive = false, io = fs) {
 // Stage and verify beside the authority file. Keep the previous inode available until
 // the replacement and its directory entry are both verified. Neither filename enters the API.
 function writePrivateSettings(file, text, {beforeRename, io = fs, temporary} = {}) {
+  const expected = Buffer.from(text);
+  const authority = ['access.json','config.json'].includes(path.basename(file));
+  if (authority && (!expected.length || expected.length > MAX_AUTHORITY_SETTINGS_BYTES || !Buffer.from(expected.toString('utf8')).equals(expected)))
+    throw Error('私有设置字节超限或编码无效');
   if (path.basename(file) === 'access.json') markAccessSettingsInitialized(file, false, io);
   const dir = path.dirname(file);
   const base = path.join(dir, '.' + path.basename(file) + '.' + crypto.randomUUID());
@@ -47,7 +52,6 @@ function writePrivateSettings(file, text, {beforeRename, io = fs, temporary} = {
       temp = base + '.tmp';
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
-  const expected = Buffer.from(text);
   let staged = false, linked = false, replaced = false, keepBackup = false;
   const dirFd = io.openSync(dir, 'r');
   try {
@@ -91,4 +95,4 @@ function writePrivateSettings(file, text, {beforeRename, io = fs, temporary} = {
   }
 }
 
-module.exports = {userSettingsFile, writePrivateSettings, markAccessSettingsInitialized};
+module.exports = {userSettingsFile, writePrivateSettings, markAccessSettingsInitialized, MAX_AUTHORITY_SETTINGS_BYTES};

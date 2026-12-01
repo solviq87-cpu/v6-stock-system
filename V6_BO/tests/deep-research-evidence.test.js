@@ -444,3 +444,30 @@ test('F14.2 original report projects actual news revisions and screening referen
  const report=D.buildDeepResearchEvidence({newsJournalRows:[first,next],workspaceEvents:[{...payload,hash:J.hash(payload)}]},{asOf:t2});
  const r=report.modules[67].eventTracking.rows[0];assert.equal(r.current.eventHash,next.eventHash);assert.deepEqual(r.removedSecurities,['600000']);assert.equal(r.candidates[0].symbol,'600001');assert.equal(r.candidates[0].screenStatus,'selected');assert.equal(r.newsDependencyVerified,false);assert.equal(r.canNotify,false);
 });
+
+test('repeated identical index observations preserve the first actual receipt and event benchmark',()=>{
+  const original=eventArchive(),index=original.archive.market[0].indexEvidence;
+  index.rows=index.rows.map(b=>({...b,knownAt:at(b.date+'T15:00:01')}));
+  const report=x=>D.buildDeepResearchEvidence(x,{asOf:x.asOf}).modules[67].rows.find(r=>r.horizonSessions===1);
+  const first=report(original);
+  assert.equal(first.benchmark.knownAt,index.receivedAt);
+  assert.equal(first.benchmark.evidence.start.knownAt,at('2026-11-03T15:00:01'));
+  const repeat={date:'2026-11-10',indexEvidence:{...index,receivedAt:at('2026-11-10T12:00:00')}};
+  for(const reverse of [false,true]){
+    const input=structuredClone(original);
+    if(reverse)input.archive.marketHistory=[repeat];else input.archive.market.push(repeat);
+    const r=report(input);
+    assert.deepEqual(r.benchmark,first.benchmark);
+    assert.equal(r.excessReturnPct,first.excessReturnPct);
+  }
+  const future=structuredClone(original);
+  future.archive.market.push({indexEvidence:{...repeat.indexEvidence,receivedAt:original.asOf+1,
+    rows:index.rows.map(b=>({...b,close:b.close+1}))}});
+  assert.deepEqual(report(future).benchmark,first.benchmark);
+  const conflict=structuredClone(original);
+  conflict.archive.market.push({indexEvidence:{...repeat.indexEvidence,
+    rows:index.rows.map(b=>b.date==='2026-11-03'?{...b,close:b.close+1}:b)}});
+  const r=report(conflict);
+  assert.equal(r.benchmark,null);
+  assert.equal(r.excessReturnPct,null);
+});

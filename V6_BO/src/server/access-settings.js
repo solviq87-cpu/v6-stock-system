@@ -2,18 +2,21 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { writePrivateSettings, markAccessSettingsInitialized } = require('./settings-paths');
+const { writePrivateSettings, markAccessSettingsInitialized, MAX_AUTHORITY_SETTINGS_BYTES } = require('./settings-paths');
+const {readBoundedEvidenceBytes}=require('../core/bounded-evidence-json');
 const { readPrincipalIdentity } = require('./assistant-principal-identity');
 
 function readAccess(file) {
-  let source, fd;
+  let source;
+  // Only initial absence is a missing authority. A disappearance during a
+  // verified read is an error, not permission to import another credential.
+  try { fs.lstatSync(file); }
+  catch(error) { if(error.code==='ENOENT')return null;throw Error('无法读取私有认证配置，请核对持久卷和文件权限'); }
   try {
-    fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0) | (fs.constants.O_NONBLOCK || 0));
-    if (!fs.fstatSync(fd).isFile()) throw Error();
-    source = fs.readFileSync(fd, 'utf8');
-  }
-  catch (error) { if (error.code === 'ENOENT') return null; throw new Error('无法读取私有认证配置，请核对持久卷和文件权限'); }
-  finally { if (fd !== undefined) fs.closeSync(fd); }
+    const {raw}=readBoundedEvidenceBytes(file,{maxBytes:MAX_AUTHORITY_SETTINGS_BYTES,rejectPublic:true});
+    source=raw.toString('utf8');
+    if(!Buffer.from(source,'utf8').equals(raw))throw Error('invalid UTF-8');
+  } catch { throw Error('无法读取私有认证配置，请核对持久卷和文件权限'); }
   try {
     const data = JSON.parse(source);
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error();

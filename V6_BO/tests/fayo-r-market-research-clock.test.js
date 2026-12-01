@@ -98,3 +98,13 @@ test('future scores do not suppress independently valid market facts and baselin
   expansionTracker:tracker,crowdingTracker:tracker,activityTracker:tracker});
  assert.equal(calls,3);assert.equal(r.breadth.usable,true);assert.equal(r.regime.usable,false);
 });
+
+test('recent structure in the original live consumer ages quotes at the post-fetch decision cutoff',async()=>{
+ const {snapshot,options}=fixture();
+ const r=await researchLiveMarket({now,...options,clock:()=>now+90001,fetchSnapshot:async()=>snapshot});
+ assert.equal(r.recentStructure.asOf,now);
+ assert.equal(r.recentStructure.evaluatedAt,now+90001);
+ assert.equal(r.recentStructure.observed,0);
+ assert.equal(r.recentStructure.medianReturnPct,null);
+ assert.equal(r.recentStructure.canTrade,false);
+});

@@ -26,3 +26,41 @@ test('a 20 percent board uses the original opening-price gate, not a fixed 10 pe
  stock.market='chinext';b.open=b.close=b.high=b.low=Math.round(prior.close*110)/100;
  assert.equal(attributeIndependentStrategies(board,{evidence:[signal]}).records[0].outcome.status,'paper-estimate');
 });
+
+test('gross move and declared fee, tax and slippage reconcile to the same original net estimate',()=>{
+ const r=attributeIndependentStrategies(history,{evidence:[signal]}),o=r.records[0].outcome,a=o.attribution;
+ assert.equal(o.status,'paper-estimate');assert.equal(a.netReturnPct,o.netReturnPct);
+ assert.ok(Math.abs(a.grossReturnPct-a.slippageDragPctPoints-a.feeDragPctPoints-a.sellTaxDragPctPoints-a.netReturnPct-a.roundingResidualPctPoints)<1e-8);
+ assert.equal(a.actualProfitVerified,false);assert.equal(a.executionCertified,false);
+});
+test('explicit future, reversed or malformed signal receipts cannot become an earlier paper trade',()=>{
+ const cutoff=Date.parse(dates[34]+'T09:30:00+08:00');
+ for(const patch of [{knownAt:cutoff},{signalAt:cutoff-1,knownAt:cutoff-2},{knownAt:null},{knownAt:'bad'}]){
+  const r=attributeIndependentStrategies(history,{evidence:[{...signal,...patch}]});
+  assert.equal(r.records[0].outcome.status,'blocked');assert.equal(r.systems.fourteen.paperTrades,0);
+ }
+ const r=attributeIndependentStrategies(history,{evidence:[{...signal,signalAt:cutoff-3000,knownAt:cutoff-2000,recordedAt:cutoff-1000}]});
+ assert.equal(r.records[0].receipt.status,'declared-before-entry');assert.equal(r.records[0].receipt.certified,false);
+});
+test('matched policy comparison uses same feasible opportunity and keeps missing or unknown decisions outside denominator',()=>{
+ const systems=['fourteen','bazi','gpt','python'];
+ const known=systems.map((system,i)=>({...signal,system,verdict:i===0?'pass':'fail'}));
+ let r=attributeIndependentStrategies(history,{evidence:known}),m=r.matchedAttribution;
+ assert.equal(m.comparable,1);assert.equal(m.systems.fourteen.meanCashBaselinePolicyReturnPct,r.records[0].outcome.netReturnPct);
+ assert.equal(m.systems.bazi.meanCashBaselinePolicyReturnPct,0);assert.equal(r.systems.bazi.paperTrades,0);
+ assert.equal(r.records[1].opportunity.status,'paper-estimate');assert.equal(m.independentEffectVerified,false);
+ r=attributeIndependentStrategies(history,{evidence:known.slice(1)});assert.equal(r.matchedAttribution.missingDecision,1);assert.equal(r.matchedAttribution.systems.bazi.meanCashBaselinePolicyReturnPct,null);
+ r=attributeIndependentStrategies(history,{evidence:known.map((s,i)=>i===1?{...s,verdict:'unknown'}:s)});assert.equal(r.matchedAttribution.unknownDecision,1);assert.equal(r.matchedAttribution.comparable,0);
+ const halted=structuredClone(history);halted.stocks[0].bars[34].suspended=true;
+ r=attributeIndependentStrategies(halted,{evidence:known});assert.equal(r.matchedAttribution.unobservableOpportunity,1);
+});
+
+test('direct attribution preserves evaluator versions and rejects explicit future observation cutoffs',()=>{
+ const ids=['fourteen','bazi','gpt','python'];
+ const evidence=ids.map(system=>({...signal,system,observedThrough:signal.date,evaluatorVersion:'v1'}));
+ const r=attributeIndependentStrategies(history,{evidence});
+ assert.deepEqual(r.matchedAttribution.systems.fourteen.evaluatorVersions,['v1']);
+ assert.equal(r.records[0].observedThrough,signal.date);
+ assert.throws(()=>attributeIndependentStrategies(history,{evidence:[{...signal,observedThrough:dates[34]}]}),/截止日/);
+ assert.throws(()=>attributeIndependentStrategies(history,{evidence:[{...signal,evaluatorVersion:'  '}]}),/评估器版本/);
+});

@@ -1,7 +1,7 @@
 'use strict';
 /** Derive observed A-share breadth from an explicitly sourced, dated universe.
  * Never substitute neutral/synthetic values when coverage is insufficient. */
-const {aShareCalendarDate}=require('./a-share-calendar');
+const {aShareCalendarDate,MAX_MARKET_INSTANT}=require('./a-share-calendar');
 const {classifyQuoteTime,snapshotCaptureWindow}=require('./market-snapshot-quote-time');
 const CODE=/^\d{6}$/;
 const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s))&&new Date(Date.parse(s)).toISOString().slice(0,10)===s;
@@ -42,7 +42,7 @@ function analyzeMarketBreadth(snapshot, options={}){
   return {usable:false,reason:'缺少可信日期、来源、股票列表或市场总数'};
  const today=aShareCalendarDate(options.asOf??Date.now());
  if(date>today)return {usable:false,reason:'快照日期位于未来',date,source};
- const seen=new Set();let up=0,down=0,flat=0,limitUp=0,limitDown=0,amount=0,invalid=0;
+ const seen=new Set();let up=0,down=0,flat=0,limitUp=0,limitDown=0,amount=0,amountObserved=0,invalid=0;
  for(const stock of stocks){
   const code=String(stock?.code??stock?.symbol??'');
   const change=stock?.pctChange;
@@ -51,12 +51,12 @@ function analyzeMarketBreadth(snapshot, options={}){
   if(change>0)up++;else if(change<0)down++;else flat++;
   if(stock.limitUp===true)limitUp++;
   if(stock.limitDown===true)limitDown++;
-  if(typeof stock.amount==='number'&&Number.isFinite(stock.amount)&&stock.amount>=0)amount+=stock.amount;
+  if(typeof stock.amount==='number'&&Number.isFinite(stock.amount)&&stock.amount>=0){amount+=stock.amount;amountObserved++;}
  }
  const observed=seen.size,coverage=observed/universeSize;
  if(observed>universeSize)return {usable:false,reason:'有效股票数超过市场总数',date,source,observed,universeSize};
  if(coverage<minCoverage)return {usable:false,reason:'市场覆盖率不足',date,source,observed,universeSize,coverage:+coverage.toFixed(4),invalid};
- return {usable:true,date,source,observed,universeSize,coverage:+coverage.toFixed(4),invalid,up,down,flat,limitUp,limitDown,observedAmount:amount,
+ return {usable:true,date,source,observed,universeSize,coverage:+coverage.toFixed(4),invalid,up,down,flat,limitUp,limitDown,observedAmount:amountObserved&&Number.isFinite(amount)?amount:null,amountObserved,amountMissing:observed-amountObserved,
   ...qualifyDecisionBreadth(snapshot,minCoverage),
   breadthScore:+(100*up/observed).toFixed(2),advanceDeclineRatio:down===0?null:+(up/down).toFixed(4),
   warning:'涨跌停数量只统计来源明确标记的股票；成交额为有效记录汇总，不代表交易所认证全市场成交额'};
@@ -68,8 +68,12 @@ function comparableReturn(stock) {
 
 // Current cross-section for the research terminal. Keep it separate from the
 // existing request-date breadth, which can describe an older market snapshot.
-function summarizeRecentStructure(snapshot, minCoverage = 0.8) {
+function summarizeRecentStructure(snapshot, minCoverage = 0.8, options = {}) {
  const {originalRetrievedAt:asOf,invalidStart} = snapshotCaptureWindow(snapshot);
+ // Preserve the capture-time view for historical callers, but live consumers
+ // must age original quotes at their independent decision cutoff.
+ const evaluatedAt=Object.hasOwn(options,'asOf')?options.asOf:asOf;
+ const validEvaluation=Number.isSafeInteger(evaluatedAt)&&evaluatedAt>0&&evaluatedAt<=MAX_MARKET_INSTANT;
  const stocks = Array.isArray(snapshot?.stocks) ? snapshot.stocks : [];
  const {date, source, universeSize} = snapshot || {};
  const counts = new Map();
@@ -78,10 +82,10 @@ function summarizeRecentStructure(snapshot, minCoverage = 0.8) {
    counts.set(code, (counts.get(code) || 0) + 1);
  }
  const rows = [];
- const usableHeader = Number.isSafeInteger(asOf) && asOf > 0 && validDate(date) &&
+ const usableHeader = Number.isSafeInteger(asOf) && asOf > 0 && validEvaluation && evaluatedAt>=asOf && validDate(date) &&
    !invalidStart && !artificial(snapshot) && !conflict(snapshot) &&
    Number.isFinite(minCoverage) && minCoverage > 0 && minCoverage <= 1 &&
-   date === aShareCalendarDate(asOf) && typeof source === 'string' && source.trim() &&
+   date === aShareCalendarDate(asOf) && date === aShareCalendarDate(evaluatedAt) && typeof source === 'string' && source.trim() &&
    Number.isSafeInteger(universeSize) && universeSize > 0 && counts.size <= universeSize;
  if (usableHeader) {
    for (const stock of stocks) {
@@ -90,7 +94,7 @@ function summarizeRecentStructure(snapshot, minCoverage = 0.8) {
      if (artificial(stock) || conflict(stock) ||
          stock.code!=null && stock.symbol!=null && stock.code!==stock.symbol ||
          stock.source!=null && stock.source!==source || stock.limitUp===true && stock.limitDown===true) continue;
-     const time = classifyQuoteTime(stock, {requestDate: date, retrievedAt: asOf, invalidStart});
+     const time = classifyQuoteTime(stock, {requestDate: date, retrievedAt: evaluatedAt, originalRetrievedAt: asOf, invalidStart});
      if (time.quoteTimeStatus === 'recent-source-unverified') rows.push(stock);
    }
  }
@@ -98,7 +102,8 @@ function summarizeRecentStructure(snapshot, minCoverage = 0.8) {
  const amounts = rows.map(stock => stock.amount).filter(value => Number.isFinite(value) && value >= 0);
  const coverage = usableHeader ? observed / universeSize : null;
  const summary = {
-   source, date, asOf: Number.isFinite(asOf) ? asOf : null, universeSize, observed, coverage,
+   source, date, asOf: Number.isFinite(asOf) ? asOf : null, evaluatedAt:validEvaluation?evaluatedAt:null,
+   freshnessBasis:Object.hasOwn(options,'asOf')?'decision-cutoff':'historical-capture-cutoff', universeSize, observed, coverage,
    amountObserved: amounts.length, oldestQuoteAt: null, newestQuoteAt: null,
    minCoverage, quoteWindowMs: 90000, medianReturnPct: null, equalWeightReturnPct: null,
    upShare: null, turnoverHHI: null, status: 'insufficient-coverage', canTrade: false

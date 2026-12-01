@@ -54,11 +54,11 @@ function createSixLinkageRunner({outputDir}={}){
    previousStates:previous.lifecycle,requireReal:false});
   const frozen=freezeSignals({items:scan.items,stocks:input.stocks,
    journal:previous.journal,now:input.asOfMs,tradeDates:input.tradeDates});
-  const evaluation=evaluateForwardOutcomes({journal:frozen.journal,stocks:input.stocks,now:input.asOfMs});
+  const evaluation=evaluateForwardOutcomes({journal:frozen.journal,stocks:input.stocks,now:input.asOfMs,calendarByExchange:input.calendarByExchange});
   const archive=appendOutcomeReceipts(previous.outcomeReceipts??[],evaluation.attempts,{asOf:input.asOfMs,recordedAt:Date.now()});
   const data={schemaVersion:1,revision:previous.revision+1,asOfMs:input.asOfMs,
    lifecycle:scan.lifecycle.states,journal:frozen.journal,
-   metrics:evaluation.metrics,outcomeReceipts:archive.records,outcomeArchiveSummary:archive.summary,
+   metrics:evaluation.metrics,outcomeHorizonBasis:evaluation.horizonBasis,calendarEvidence:evaluation.calendarEvidence,outcomeReceipts:archive.records,outcomeArchiveSummary:archive.summary,
    outcomeMetricScope:'current-input-descriptive-unverified',updatedAt:new Date().toISOString()};
   const seal={...data,integrity:HASH(data)};
   atomicWrite(stateFile,JSON.stringify(seal));
@@ -66,7 +66,7 @@ function createSixLinkageRunner({outputDir}={}){
    scanTotal:scan.total,observations:scan.lifecycle.states.length,
    pools:scan.lifecycle.pools,patternPools:scan.patternPools,linkagePools:scan.linkagePools,
    issuerPools:scan.issuerPools,newSignals:frozen.added.length,recordedSignals:frozen.journal.length,
-   outcomeMetrics:evaluation.metrics,outcomeMetricScope:data.outcomeMetricScope,outcomeCoverage:evaluation.coverage,outcomeArchiveSummary:archive.summary,
+   outcomeMetrics:evaluation.metrics,outcomeHorizonBasis:data.outcomeHorizonBasis,calendarEvidence:data.calendarEvidence,outcomeMetricScope:data.outcomeMetricScope,outcomeCoverage:evaluation.coverage,outcomeArchiveSummary:archive.summary,
    originalScoresPreserved:true,canTrade:false,canNotify:false,
    stateFile,note:'所有结果来自显式提供的快照，只有部署并调度且接通实际数据源才能持续自动运行'};
   }finally{fs.closeSync(fd);fs.unlinkSync(lock);}

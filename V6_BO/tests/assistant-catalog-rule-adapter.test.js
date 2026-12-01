@@ -244,3 +244,19 @@ test('the private recipient authority is checked again after a catalog allowance
     assert.equal(result.sourcePolicy,undefined);
   }
 });
+
+test('original event expiry cannot be extended by the report or by a rule adapter',()=>{
+  for(const expiresAt of [at-1,at,at+1000,null,'invalid']){
+    const f=fixture();f.event.expiresAt=expiresAt;
+    assert.equal(f.review().decision,'deny');assert.equal(f.calls.length,0);
+  }
+  const valid=fixture();valid.event.expiresAt=at+300000;
+  assert.equal(valid.review().decision,'allow');
+});
+
+test('explicit original event revision cannot be silently replaced by a different catalog message revision',()=>{
+  const f=fixture();f.event.eventVersion=2;
+  assert.equal(f.review().decision,'deny');assert.equal(f.calls.length,0);
+  f.input.message.eventVersion=2;
+  assert.equal(f.review().decision,'allow');
+});

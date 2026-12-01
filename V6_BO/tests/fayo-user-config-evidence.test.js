@@ -1,0 +1,34 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {openUserConfigStore}=require('../src/server/user-config-store');
+function fixture(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-config-evidence-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return {dir,file:path.join(dir,'config.json'),legacy:path.join(dir,'legacy.json')};}
+test('dangling initialization marker never permits a stale settings import',t=>{
+ const f=fixture(t);fs.writeFileSync(f.legacy,'{"favoriteWorkspaces":["home"]}');
+ fs.symlinkSync(path.join(f.dir,'missing'),f.file+'.guard');
+ assert.throws(()=>openUserConfigStore(f.file,f.legacy),/无法核验/);
+ assert.equal(fs.existsSync(f.file),false);
+});
+test('invalid UTF-8 or explicit null revision cannot become an authoritative config',t=>{
+ const f=fixture(t);fs.writeFileSync(f.file,Buffer.concat([Buffer.from('{"x":"'),Buffer.from([255]),Buffer.from('"}')]));
+ assert.throws(()=>openUserConfigStore(f.file,f.file),/无法核验/);
+ fs.writeFileSync(f.file,'{"userSettingsRevision":null}');
+ assert.throws(()=>openUserConfigStore(f.file,f.file),/无法核验/);
+});
+test('durable JSON canonicalization and revision exhaustion preserve the exact settings authority',t=>{
+ const f=fixture(t),store=openUserConfigStore(f.file,f.file);
+ assert.equal(store.persist({favoriteWorkspaces:['home'],optional:undefined},0),1);
+ assert.equal(store.verify(),1);assert.equal(store.readVerifiedField('optional').value,undefined);
+ assert.deepEqual(openUserConfigStore(f.file,f.file).initial,{favoriteWorkspaces:['home'],userSettingsRevision:1});
+ fs.writeFileSync(f.file,JSON.stringify({userSettingsRevision:Number.MAX_SAFE_INTEGER-1,unchanged:true}));
+ const edge=openUserConfigStore(f.file,f.file),before=fs.readFileSync(f.file);
+ assert.throws(()=>edge.persist({unchanged:false},Number.MAX_SAFE_INTEGER-1),e=>e.code==='CONFIG_REVISION_EXHAUSTED');
+ assert.deepEqual(fs.readFileSync(f.file),before);
+});
+
+test('concurrent initialization marker created after the legacy read prevents stale import',t=>{
+ const f=fixture(t);fs.writeFileSync(f.legacy,'{"favoriteWorkspaces":["home"]}');
+ const ino=fs.statSync(f.legacy,{bigint:true}).ino,read=fs.readSync;let raced=false;
+ t.mock.method(fs,'readSync',(fd,...args)=>{const n=read(fd,...args);if(n>0&&!raced&&fs.fstatSync(fd,{bigint:true}).ino===ino){raced=true;fs.writeFileSync(f.file+'.guard','',{mode:0o600});}return n;});
+ assert.throws(()=>openUserConfigStore(f.file,f.legacy),/无法核验/);assert.equal(raced,true);assert.equal(fs.existsSync(f.file),false);
+});

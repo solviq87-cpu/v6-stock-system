@@ -150,6 +150,7 @@ function createAssistantPolicyBridge({loadRules=loadRepositoryRules, config=()=>
     if (!object(event) || !time(now) || !time(requestedExpiry) || requestedExpiry <= now ||
         typeof eventId !== 'string' || !/^[a-f0-9]{64}$/.test(eventId) ||
         event.eventId !== undefined && event.eventId !== eventId ||
+        event.expiresAt !== undefined && (!time(event.expiresAt) || event.expiresAt <= now || requestedExpiry > event.expiresAt) ||
         event.judgedAt !== undefined && (!time(event.judgedAt) || event.judgedAt > now) ||
         typeof context.text !== 'string' || !context.text.trim())
       return answer('deny','INVALID_OR_EXPIRED_EVENT');
@@ -178,7 +179,8 @@ function createAssistantPolicyBridge({loadRules=loadRepositoryRules, config=()=>
       if (prepared.ok !== true) return answer(prepared.ok === false?'deny':'unknown',reason(prepared.reason,'RULE_PREPARATION_DENIED'),version);
       const policy = prepared.policy;
       const snapshot = sourcePolicyScalars(policy,eventId,now,requestedExpiry);
-      if (!snapshot) return answer('unknown','RULE_CONTRACT_MISMATCH',version);
+      if (!snapshot || (event.eventVersion != null && snapshot.eventVersion !== event.eventVersion))
+        return answer('unknown','RULE_CONTRACT_MISMATCH',version);
       const currentConfig = config();
       if (!object(currentConfig)) return answer('unknown','ORIGINAL_CONFIG_UNAVAILABLE',version);
       const judged = current.admission.reviewPushPolicy(policy,currentConfig,now);

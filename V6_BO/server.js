@@ -2,9 +2,15 @@
 process.env.TZ = 'Asia/Shanghai';
 // 量化看盘平台 - 主服务
 // 流水线: 基础筛选评分 → 竞价/板块/龙头 → 5秒资金监控 → 涨停概率>80%信号 → 飞书推送
-// ── 崩溃兜底（根治 Windows 崩溃弹窗）：任何未捕获异常/未处理拒绝只记录日志，进程继续存活 ──
-process.on('uncaughtException', e => { try { console.error('[uncaught]', (e && e.stack) || e); } catch {} });
-process.on('unhandledRejection', e => { try { console.error('[unhandledRejection]', (e && e.stack) || e); } catch {} });
+// Unhandled faults leave process state untrusted. Do not flush possibly corrupt
+// in-memory state or allow subsequent decisions, writes or outbound messages.
+// Expected task errors remain handled at the original local catch boundaries.
+function exitAfterFatalRuntimeFault(kind) {
+  try { require('node:fs').writeSync(2, '[fatal-runtime] ' + kind + '; exiting for independent recovery\n'); } catch {}
+  process.exit(1);
+}
+process.on('uncaughtException', () => exitAfterFatalRuntimeFault('uncaughtException'));
+process.on('unhandledRejection', () => exitAfterFatalRuntimeFault('unhandledRejection'));
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -506,6 +512,8 @@ setInterval(() => {
 // 超时不代表原 Promise 已取消；提前放行会重复采集/写入，旧 finally 还会误删新锁。
 // 各网络请求负责自身超时；真正不结束的任务须诊断或安全重启，不能启动第二个写者。
 const _taskBusy = new Map();   // name -> { startedAt, warned }
+const _scheduleTrace=require('./src/core/runtime-trace').createScheduledTrace();
+function tracedInterval(name,fn,ms){return setInterval(_scheduleTrace.wrap(name,fn,ms),ms);}
 const panelRefreshPolicy=require('./src/core/panel-refresh-policy').createPanelRefreshPolicy();
 function guard(name, fn) {
   return async (...a) => {
@@ -519,7 +527,7 @@ function guard(name, fn) {
     }
     _taskBusy.set(name, { startedAt: Date.now(), warned: false });
     // ⛔ catch 不能省：setInterval 回调返回的 promise 没有任何人接，
-    //    任务一抛错就是 unhandledRejection（全局兜底只打一行日志，周期任务从此静默停摆）。
+    //    任务未在本地捕获异常就可能触发全局致命退出；必须保留任务级捕获。
     //    周期性任务的正确语义是"这轮失败、下轮再来"，不是把异常抛给空气。
     try { return await fn(...a); }
     catch (e) { console.error(`[guard:${name}]`, (e && e.stack) || e); }
@@ -12759,7 +12767,7 @@ function systemReadinessFor(now=Date.now()){
     background:readStatus(_decisionBackground),feedback:readStatus(_decisionFeedbackRuntime),
     model:readStatus(_approvedFactorCache),
     worker:require('./src/server/worker-admission-budget').stats(),
-    trace:require('./src/core/runtime-trace').summary()});
+    trace:require('./src/core/runtime-trace').summary(),schedules:_scheduleTrace.report()});
 }
 function sharedMarketRead(kind,edit) {
   const session=marketDisplaySession();
@@ -19913,19 +19921,8 @@ async function init() {
     }
   }, 15000);
   extData.initExternalData(S, { isPrimary: !isReplica(), intervalMs: 60 * 1000 }); // ⛔ 外部数据源：北向/商品/两融，双实例各自从其 IP 抓，失败保留旧值不抹空
-  // 启动重试：遇到限流/网络问题时等待重试，最多40分钟
-  for (let i = 1; i <= 40 && isTradingTime(); i++) {
-    try {
-      console.log(`[init] 第${i}次尝试：拉取全A列表...`);
-      const fresh = await refreshAllStocks();
-      if (fresh && fresh.length >= 100) break;   // 只有本次采集、保存和发布均成功才结束启动重试。
-      throw new Error('empty list');
-    } catch (e) {
-      console.error(`[init] 失败(${e.message})，2分钟后重试`);
-      await new Promise(r => setTimeout(r, 120000));
-    }
-  }
-  console.log(`[init] 全A ${S.stocks.length} 只`);
+  // 全A首轮由下方原后台启动链负责，后续使用原90秒调度及原采集单飞/退避。
+  // 禁止供应商故障阻塞风险、新闻、盘面等其它定时器的注册。
   // （isDataWindow 已提升为顶层函数，见 isAfterClose 之后的定义）
   // 外围指数：60秒刷新 + 涨停预选随精选池/外盘更新
   const refreshGlobal = async () => {
@@ -19960,6 +19957,10 @@ async function init() {
   //    面板看上去只是「没数据」，实际是整套自动化都没在跑）。
   (async () => {
     compactDeviceRegistry(); // hz 轮：启动时自动清理设备台账垃圾（access.json 不进发布包，只能靠代码自净）
+    if (isTradingTime()) await initStep('全A首轮',async()=>{
+      const fresh=await guard('allStocks',()=>refreshAllStocks())();
+      if(!Array.isArray(fresh)||fresh.length<100)throw Error('全A首轮未取得完整快照');
+    },90000);
     if (isTradingTime()) await initStep('板块涨停', async () => {
       const result = await guardedSectorRefresh();
       if (!result.ok) throw Error(result.reason === 'busy' ? '板块刷新仍在运行' : '板块刷新失败');
@@ -19974,15 +19975,15 @@ async function init() {
   })();
 
   // 高频涨跌停记录与慢节奏板块资金分开。午休或休市保留快照。
-  setInterval(() => { if (isDataWindow() && isTradingTime()) tick(); }, TICK_MS);
-  setInterval(guard('sectorsZT', async () => {
+  tracedInterval('market-tick',() => { if (isDataWindow() && isTradingTime()) return tick(); }, TICK_MS);
+  tracedInterval('sectorszt',guard('sectorsZT', async () => {
     if (isTradingTime()) await refreshSectorsZT();
     else if(require('./src/core/limit-review-verification').limitReviewVerificationDue(S.ztReviewPoolMeta,S.ztReviewVerification,Date.now()))
       await refreshLimitReviewEvidence();
   }), SECTORS_ZT_MS);
   // 盘面摘要三档定时推送（早盘 9:30 / 午盘 11:30 / 收盘 15:00）：每分钟检查一次时点。
   // ⛔ 三重保险：guard 防重入 + sentToday 幂等（内存闭锁 + 落盘流水）+ 只在交易日触发。
-  setInterval(guard('digest', async () => {
+  tracedInterval('digest',guard('digest', async () => {
     if(investmentAssistantPreferences().enabled){await investmentAssistantRuntime().tick();return;}
     // An explicitly saved false is a shutdown, not an unsaved legacy user.
     if(S.config?.investmentAssistant!==undefined)return;
@@ -19993,7 +19994,7 @@ async function init() {
     else if (m === 15 * 60) await pushDigest('close');
   }), 60 * 1000);
   // 每页 100 只、供应商至少间隔 1s。全 A 一轮需近一分钟，留出一轮间隔供其他任务和失败恢复。
-  setInterval(guard('allStocks', async () => { if (isTradingTime()) await refreshAllStocks(); }), 90 * 1000);
+  tracedInterval('allstocks',guard('allStocks', async () => { if (isTradingTime()) await refreshAllStocks(); }), 90 * 1000);
   // ⛔ if 轮：A股四大指数 15s 实时 —— 市场情绪卡的秒级分量（全A快照 2 分钟一轮是数据源限制，
   //    指数不是；两路各标各的数据时刻，挂在情绪卡上让「实时到什么程度」可见）。
   // The independent exchange-session clock starts the index collector on listen.
@@ -20063,7 +20064,7 @@ async function init() {
   // ⚠️ 2026-10-02 修：持仓盯盘原本 7×24 无差别跑，休市日价格根本不变，
   //    却仍会反复生成「持仓风控警报」推到手机（用户"两天弹了将近20次"的一大来源）。
   //    非交易日一律不盯盘：休市日持仓市值本来就该停在上一交易日收盘价。
-  setInterval(guard('holdings', async () => {
+  tracedInterval('holdings',guard('holdings', async () => {
     if (!isTradeDay(new Date())) return;
     try { await HD.watch(); } catch (e) { console.error('[holdings]', e && e.message); }
   }), HOLD_WATCH_MS);
@@ -20090,15 +20091,15 @@ async function init() {
   // 首屏立刻出一次结果（不等第一个2分钟周期）
   scanBigMoney(true).catch(() => {});
   scanAbnormalMove(true).then(d => { S.abMove = d; }).catch(() => {});
-  setInterval(guard('pool', async () => { if (isDataWindow()) { try { await rebuildPool({follow:true}); } catch (e) { console.error('[pool]', e.message); } } }), POOL_REBUILD_MS);
+  tracedInterval('pool',guard('pool', async () => { if (isDataWindow()) { try { await rebuildPool({follow:true}); } catch (e) { console.error('[pool]', e.message); } } }), POOL_REBUILD_MS);
   // ⛔ 2026-10-09 fq 修：用户的「十四条」选股体系以前只在面板点🔄「十四条」时跑（server.js:13791 的手动刷新），
   //    普通运行下 S.myrules 永远是初始空对象 {count:0,items:[]} → 面板卡片恒空（用户投诉「14条卡片一直没票」）。
   //    现在挂成定时任务，且与手动刷新共用 guard('myrules') 这把锁（互斥，不会并发打数据源）。
   //    只在数据窗口（9:15–15:40）内跑，K线较重故与精选池错峰到 6 分钟。
-  setInterval(guard('myrules', async () => { if (isDataWindow()) { try { await computeMyRules(120); } catch (e) { console.error('[myrules] 定时扫描失败:', e && e.message); } } }), MYRULES_SCAN_MS);
+  tracedInterval('myrules',guard('myrules', async () => { if (isDataWindow()) { try { await computeMyRules(120); } catch (e) { console.error('[myrules] 定时扫描失败:', e && e.message); } } }), MYRULES_SCAN_MS);
   // 启动后补跑一次（⛔ 只挂定时器不挂启动链会丢首次结果；30s 延后等行情/涨停池先回来）
   setTimeout(() => { if (isDataWindow()) computeMyRules(120).catch(e => console.error('[myrules] 首次扫描失败:', e && e.message)); }, 30000);
-  setInterval(guard('global', async () => { if (isDataWindow()) await refreshGlobal(); }), 60000);
+  tracedInterval('global',guard('global', async () => { if (isDataWindow()) await refreshGlobal(); }), 60000);
   // 大盘 beta：学习和失败率控制都要拿它当基准，必须每天有值（普跌日才不会误伤选股模型）
   fetchMarketBeta().then(b => { if (b) console.log('[beta] 今日大盘基准已记录:', JSON.stringify(b)); })
     .catch(() => {});
@@ -20115,7 +20116,7 @@ async function init() {
   //    30 分钟是 5 分钟的整数倍，两者起始时刻又几乎相同 → 每半小时必然并发跑两次：
   //    全 A 遍历两遍、BREADTH_FILE 各写一次（computeBreadth 内部会 atomicWrite），
   //    算出来的还是同一份数据。现在宽度只由这一路负责，beta 那一路管好自己的基准。
-  setInterval(guard('breadth', async () => {
+  tracedInterval('breadth',guard('breadth', async () => {
     if (!isDataWindow()) return;
     const w = computeBreadth();
     if (w) console.log(`[breadth] 全市场${w.n}只：个股均值${w.avg}% 中位${w.med}% 上涨${w.upRatio}%` +
@@ -20824,7 +20825,7 @@ async function init() {
   // 消息面（利空雷达+利好归档）：先按最新规则修复存量归档分类（如光莆出售回购股份被误标利好），
   // 再启动播种近3日 + 每2分钟增量刷新
   (async () => { try { repairNewsClassify(); } catch (e) { console.error('[news] repair', e.message); } await seedNews(); refreshNews(); })();
-  setInterval(guard('news', async () => refreshNews()), 2 * 60 * 1000);
+  tracedInterval('news',guard('news', async () => refreshNews()), 2 * 60 * 1000);
   try { startSelfWake(); } catch (e) { console.error('[selfwake]', e && e.message); } // 保活：防止实例闲置被回收导致定时推送停摆
   // ⛔ 联动升级（2026-10-29）：指令超时巡检（仅线上）——指令卡住不消无声息
   //    pending > 3 分钟未被领取 → 提醒；> 15 分钟 → 标 failed 并告警（本地副本可能挂了）
@@ -21583,21 +21584,29 @@ const _httpBootstrap = createDashboardServer({
     loadSnapshotsOnBoot();
     // 仅隔离集成测试使用：跳过外部行情拉取、推送和定时任务，真实启动仍执行 init()。
     if (process.env.V6_ISOLATED_BOOT_SMOKE !== '1') {
+      _scheduleTrace.expect([
+        ['market-tick',TICK_MS],['sectorszt',SECTORS_ZT_MS],['digest',60000],['allstocks',90000],
+        ['holdings',HOLD_WATCH_MS],['pool',POOL_REBUILD_MS],['myrules',MYRULES_SCAN_MS],
+        ['global',60000],['breadth',300000],['news',120000],['session-index',5000],
+        ['decision-cross-check',30000],['paper-conditions',5000],['decision-background',60000],
+        ['center-evidence',5000],['risk-participation',5000],['execution-evidence',5000],
+        ['model-feedback',5000],['runtime-acceptance',60000]
+      ].map(([id,intervalMs])=>({id,intervalMs,maxRunMs:900000})));
       const readSessionIndices=()=>{
         const session=marketDisplaySession();
         const feed=sessionIndices.read(session);
         indexWindowResearch.observe(feed,session,Date.now());
       };
       readSessionIndices();
-      setInterval(readSessionIndices,5000).unref();
-      setInterval(()=>{void sampleDecisionCrossChecks().catch(()=>{});},30000).unref();
-      setInterval(()=>{void runPaperConditionalOrders().catch(()=>console.error('[paper-conditions] 原条件意图未完成校验，保留原账户并等待下轮'));},5000).unref();
-      setInterval(()=>{void decisionBackground().tick().catch(()=>console.error('[decision-research] 采集未完成，原证据保留'));},60000).unref();
-      setInterval(()=>{void centerEvidenceRuntime().tick().catch(()=>{});},5000).unref();
-      setInterval(()=>{void riskWorkbenchRuntime().tick().catch(()=>{});void participationLifecycleRuntime().tick().catch(()=>{});},5000).unref();
-      setInterval(()=>{void executionChecklistCache().tick().catch(()=>{});void executionReportRuntime().tick().catch(()=>{});},5000).unref();
-      setInterval(()=>{void approvedFactorCache().tick().catch(()=>{});void decisionFeedbackRuntime().tick().catch(()=>{});},5000).unref();
-      setInterval(()=>{void runtimeAcceptance().tick().catch(()=>{});},60000).unref();
+      tracedInterval('session-index',readSessionIndices,5000).unref();
+      tracedInterval('decision-cross-check',()=>sampleDecisionCrossChecks().catch(()=>{}),30000).unref();
+      tracedInterval('paper-conditions',()=>runPaperConditionalOrders().catch(()=>console.error('[paper-conditions] 原条件意图未完成校验，保留原账户并等待下轮')),5000).unref();
+      tracedInterval('decision-background',()=>decisionBackground().tick().catch(()=>console.error('[decision-research] 采集未完成，原证据保留')),60000).unref();
+      tracedInterval('center-evidence',()=>centerEvidenceRuntime().tick().catch(()=>{}),5000).unref();
+      tracedInterval('risk-participation',()=>Promise.all([riskWorkbenchRuntime().tick().catch(()=>{}),participationLifecycleRuntime().tick().catch(()=>{})]),5000).unref();
+      tracedInterval('execution-evidence',()=>Promise.all([executionChecklistCache().tick().catch(()=>{}),executionReportRuntime().tick().catch(()=>{})]),5000).unref();
+      tracedInterval('model-feedback',()=>Promise.all([approvedFactorCache().tick().catch(()=>{}),decisionFeedbackRuntime().tick().catch(()=>{})]),5000).unref();
+      tracedInterval('runtime-acceptance',()=>runtimeAcceptance().tick().catch(()=>{}),60000).unref();
       const runShortlineClose=require('./src/research/shortline-close-runner').createShortlineCloseRunner({
         session:marketDisplaySession,isReplica:()=>!researchPrimary(),pool:()=>[...(S.candidatePool||[]),...(S.trendPool||[])],requirePressure:true,
         readSource:readShortlineSource,job:require('./src/server/research-workspace-job').runWorkspaceJob,

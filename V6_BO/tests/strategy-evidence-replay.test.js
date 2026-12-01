@@ -21,3 +21,51 @@ test('sample-window stats expose drawdown and label small samples as insufficien
  assert.equal(typeof stat.maxDrawdownPct,'number');
  assert.equal(stat.metricsNote.includes('不作策略有效性结论'),true);
 });
+
+test('versioned replay reports only paired within-window opportunities and preserves late evidence exclusion',()=>{
+ const systems=['fourteen','bazi','gpt','python'];
+ const first=systems.map((system,i)=>({...sig(31,system),verdict:i?'fail':'pass'}));
+ const second=systems.map((system,i)=>({...sig(35,system),verdict:i?'fail':'pass',knownAt:Date.parse(dates[36]+'T09:30:00+08:00')}));
+ const r=replayStrategyEvidence(history,bundle([...first,...second]));
+ assert.equal(r.windows.inSample.matchedAttribution.comparable,1);
+ assert.deepEqual(r.windows.inSample.matchedAttribution.systems.fourteen.evaluatorVersions,['v1']);
+ assert.equal(r.windows.outOfSample.matchedAttribution.comparable,0);
+ assert.equal(r.windows.outOfSample.matchedAttribution.lateOrInvalidReceipt,1);
+ assert.equal(r.windows.outOfSample.matchedAttribution.systems.fourteen.meanCashBaselinePolicyReturnPct,null);
+});
+test('replay bundle generation timestamp must be parseable but is not a historical signal receipt',()=>{
+ assert.throws(()=>replayStrategyEvidence(history,{...bundle([sig(31)]),generatedAt:'not-a-date'}),/生成时间/);
+ const r=replayStrategyEvidence(history,bundle([sig(31)]));
+ assert.equal(r.windows.inSample.records[0].receipt.status,'undated-receipt');
+});
+
+test('replay bundle cannot claim an explicit source receipt after its own generation time',()=>{
+ const recordedAt=Date.parse('2026-11-06T00:00:00Z');
+ assert.throws(()=>replayStrategyEvidence(history,bundle([{...sig(31),recordedAt}])),/晚于证据包生成时间/);
+});
+test('finite extreme returns keep finite aggregate values and stable log-wealth drawdown',()=>{
+ const {summarizeReplayReturns}=require('../src/core/strategy-evidence-replay');
+ const returns=[1e308,1e308,-50],daily=returns.map(returnPct=>({returnPct}));
+ const r=summarizeReplayReturns(returns,daily);
+ assert.ok(Number.isFinite(r.meanNetReturnPct));assert.ok(Number.isFinite(r.profitFactor));
+ assert.ok(Math.abs(r.profitFactor/4e306-1)<1e-12);assert.ok(Math.abs(r.maxDrawdownPct-50)<1e-8);
+ assert.equal(summarizeReplayReturns([10],[{returnPct:-100}]).maxDrawdownPct,null);
+});
+
+
+test('legacy native reconstruction is isolated from imported timestamped evidence',()=>{
+ const {replayNativeStrategyEvidence}=require('../src/core/strategy-evidence-replay');
+ const b={source:'native-date-bounded-replay',generatedAt:'1970-01-01T00:00:00Z',signals:[sig(31)]};
+ assert.throws(()=>replayStrategyEvidence(history,b),/生成时间/);
+ const r=replayNativeStrategyEvidence(history,b);
+ assert.equal(r.generationTimeStatus,'unknown-deterministic-replay');
+ assert.equal(r.windows.inSample.records[0].receipt.status,'undated-receipt');
+ assert.equal(r.canTrade,false);assert.equal(r.verifiedLive,false);
+ for(const field of ['signalAt','knownAt','recordedAt']){
+  assert.throws(()=>replayNativeStrategyEvidence(history,{...b,signals:[{...sig(31),[field]:null}]}),/原始时间回执/);
+ }
+ assert.throws(()=>replayNativeStrategyEvidence(history,{...b,source:'external'}),/生成时间/);
+ assert.throws(()=>replayNativeStrategyEvidence(history,{...b,generatedAt:'2025-01-01T00:00:00Z'}),/晚于证据包生成时间/);
+ assert.throws(()=>replayNativeStrategyEvidence(history,{...b,signals:[{...sig(31),observedThrough:dates[32]}]}),/未来数据/);
+ assert.equal(replayNativeStrategyEvidence(history,bundle([sig(31)])).generationTimeStatus,undefined);
+});

@@ -95,7 +95,9 @@ function reconcileDailyCloseEvidence(history,input={}){
      x.priceBasis!=null&&x.priceBasis!=='unadjusted'||x.adjustment!=null&&x.adjustment!=='unadjusted'||
      x.code!=null&&x.code!==code||x.symbol!=null&&x.symbol!==code))
    reason='contradictory-historical-bar-evidence';
-  const diff=reason?null:10000*Math.abs(q.latestPrice-bar.close)/Math.max(q.latestPrice,bar.close);
+  // Relative error is bounded; avoid an overflowing intermediate product.
+  const delta=reason?null:Math.abs(q.latestPrice-bar.close),scale=delta===null?null:10000*delta;
+  const diff=reason?null:Number.isFinite(scale)?scale/Math.max(q.latestPrice,bar.close):10000*(delta/Math.max(q.latestPrice,bar.close));
   items.push({code,status:reason?'unknown':diff>priceToleranceBps?'discrepancy':'within-tolerance-unverified',
    reason,quoteAt:reason?null:q.vendorQuoteAt,quoteReceivedAt:reason?null:q.receivedAt??receivedAt,
    dailyReceivedAt:r.receivedAt,priceDifferenceBps:diff===null?null:Number(diff.toFixed(4))});

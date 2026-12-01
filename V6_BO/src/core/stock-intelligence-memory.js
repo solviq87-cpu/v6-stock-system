@@ -2,6 +2,7 @@
 // Historical frequencies and immutable research decisions, never execution scores.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {detectPatterns}=require('../strategy/a-share-patterns');
+const {readBoundedJson}=require('./bounded-evidence-json');
 const VERSION='stock-trend-momentum20-eod-v2',MAX_EVENTS=500,MAX_FILE=512*1024;
 const flags={researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false};
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
@@ -98,13 +99,32 @@ function readEvents(root,symbol){
  // Only published numbered files are evidence. A killed writer may leave its
  // strictly named unpublished temporary file; that cannot hide a committed chain.
  const names=fs.readdirSync(dir).filter(n=>n!=='.lock'&&!/^\d{6}\.json\.[a-f0-9]{16}\.tmp$/.test(n));if(names.length>MAX_EVENTS||names.some(n=>!/^\d{6}\.json$/.test(n)))throw Error('历史事件目录损坏或超过上限');
- let previousHash=null,previousDecision=0,total=0;return names.sort().map((name,i)=>{
+ let previousHash=null,previousDecision=0,previousRecorded=0,total=0;
+ const statOptions={bigint:true},identityFields=['dev','ino','mode','nlink','size','mtimeNs','ctimeNs'];
+ return names.sort().map((name,i)=>{
   if(name!==String(i+1).padStart(6,'0')+'.json')throw Error('历史链缺失');const file=safePath(path.join(dir,name));
-  const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));let text;
-  try{const st=fs.fstatSync(fd);total+=st.size;if(!st.isFile()||st.size>MAX_FILE||total>128*1024*1024)throw Error('历史文件类型或大小无效');text=fs.readFileSync(fd,'utf8');}finally{fs.closeSync(fd);}
-  const event=JSON.parse(text),{eventHash,...payload}=event;
-  if(eventHash!==hash(payload)||event.schemaVersion!==1||event.revision!==i+1||event.previousHash!==previousHash||event.stock?.symbol!==String(symbol)||!Number.isSafeInteger(event.decisionAt)||event.decisionAt<previousDecision||event.canTrade!==false)throw Error('历史链完整性校验失败');
-  previousHash=eventHash;previousDecision=event.decisionAt;return event;
+  // Reject special files BEFORE opening, bound the read, and reuse
+  // the original evidence reader's UTF-8/descriptor/path identity checks.
+  const expected=fs.lstatSync(file,statOptions),remaining=Math.min(MAX_FILE,128*1024*1024-total);
+  if(!expected.isFile()||expected.size<=0n||expected.size>BigInt(remaining))throw Error('历史文件类型或大小无效');
+  const event=readBoundedJson(file,{maxBytes:Number(expected.size),rejectPublic:true});
+  const actual=fs.lstatSync(file,statOptions);
+  if(identityFields.some(k=>expected[k]!==actual[k]))throw Error('历史文件在读取期间发生变化');
+  total+=Number(expected.size);
+  if(!event||typeof event!=='object'||Array.isArray(event))throw Error('历史链完整性校验失败');
+  const {eventHash,...payload}=event,observed=stamp(event.stock?.observedAt);
+  const invalidProbability=['direction','limitUp'].some(kind=>{
+   const p=event.forecast?.[kind]?.probability;
+   return p!==undefined&&p!==null&&(!finite(p)||p<0||p>1);
+  });
+  // Hash consistency is not source authenticity. Check the writer's
+  // time/authority invariants again even for a re-sealed record.
+  if(eventHash!==hash(payload)||event.schemaVersion!==1||event.revision!==i+1||event.previousHash!==previousHash||
+   event.stock?.symbol!==String(symbol)||!Number.isSafeInteger(event.decisionAt)||event.decisionAt<=0||event.decisionAt<previousDecision||
+   !Number.isSafeInteger(event.recordedAt)||event.recordedAt<event.decisionAt||event.recordedAt<previousRecorded||
+   !finite(observed)||observed>event.decisionAt||Object.keys(flags).some(k=>event[k]!==flags[k])||invalidProbability)
+   throw Error('历史链完整性校验失败：时点、来源或研究权限无效');
+  previousHash=eventHash;previousDecision=event.decisionAt;previousRecorded=event.recordedAt;return event;
  });
 }
 function frozenOutcomes(events,asOf){

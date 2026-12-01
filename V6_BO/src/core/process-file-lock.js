@@ -1,25 +1,29 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const {acquireAccountGuard}=require('./account-process-lock');
+const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
 // The PID marker is kept for old-lock evidence and compatibility; the stable
 // kernel guard serializes every new acquisition/recovery and release. Old
 // processes must be stopped before deploying this protocol, as before upgrades.
 const live=new WeakMap();
 function sameMarker(lockPath,stat){
- try{const current=fs.lstatSync(lockPath);return current.isFile()&&!current.isSymbolicLink()&&current.dev===stat.dev&&current.ino===stat.ino;}
+ try{const current=fs.lstatSync(lockPath,{bigint:true});return current.isFile()&&!current.isSymbolicLink()&&current.dev===stat.dev&&current.ino===stat.ino;}
  catch(error){if(error.code==='ENOENT')return false;throw error;}
 }
+function markerIdentity(stat){
+ return [stat.dev,stat.ino,stat.mode,stat.nlink,stat.size,stat.mtimeNs,stat.ctimeNs].join(':');
+}
+function sameOldMarker(lockPath,stat){
+ try{const current=fs.lstatSync(lockPath,{bigint:true});
+  return current.isFile()&&!current.isSymbolicLink()&&markerIdentity(current)===markerIdentity(stat);
+ }catch(error){if(error.code==='ENOENT')return false;throw error;}
+}
 function readOldMarker(lockPath){
- let fd;
  try{
-  fd=fs.openSync(lockPath,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
-  const stat=fs.fstatSync(fd);
-  if(!stat.isFile()||stat.size<1||stat.size>4096)throw Error('invalid marker');
-  const owner=JSON.parse(fs.readFileSync(fd,'utf8'));
-  if(!owner||!Number.isSafeInteger(owner.pid)||owner.pid<=0)throw Error('invalid pid');
+  const {data:owner,stat}=readBoundedJsonEvidence(lockPath,{maxBytes:4096});
+  if(!owner||Array.isArray(owner)||!Number.isSafeInteger(owner.pid)||owner.pid<=0)throw Error('invalid pid');
   return {owner,stat};
  }catch{throw Error('发现无法核验的旧锁文件，拒绝自动清理');}
- finally{if(fd!==undefined)fs.closeSync(fd);}
 }
 function acquireProcessLock(lockPath,message='资源正在被其他进程更新，拒绝并发写入'){
  lockPath=path.resolve(lockPath);
@@ -35,11 +39,11 @@ function acquireProcessLock(lockPath,message='资源正在被其他进程更新�
    try{process.kill(old.owner.pid,0);throw Error(message);}
    catch(probe){if(probe.code!=='ESRCH')throw probe;}
    // Do not unlink a different inode, even if an unexpected old writer exists.
-   if(!sameMarker(lockPath,old.stat))throw Error('旧锁证据已变化，拒绝自动清理');
+   if(!sameOldMarker(lockPath,old.stat))throw Error('旧锁证据已变化，拒绝自动清理');
    fs.unlinkSync(lockPath);
    marker=create();
   }
-  stat=fs.fstatSync(marker);
+  stat=fs.fstatSync(marker,{bigint:true});
   fs.writeFileSync(marker,JSON.stringify({pid:process.pid,createdAt:new Date().toISOString(),protocol:'kernel-guard-v1'}));
   fs.fsyncSync(marker);
   const handle=Object.freeze({});live.set(handle,{lockPath,guard,marker,stat});return handle;

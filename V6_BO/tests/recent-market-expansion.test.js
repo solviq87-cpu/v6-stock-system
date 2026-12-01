@@ -79,3 +79,39 @@ test('invalid far-future metadata cannot poison the valid completion watermark',
  unavailable(r.observe(later(120000)),'baseline-required');
  assert.equal(r.observe(later(180000)).status,'observed-unverified');
 });
+
+test('post-fetch decision time ages original quotes and cannot reset the adjacent sample from a stale capture',()=>{
+ const r=seed();
+ unavailable(r.observe(later(),.8,{asOf:t+60000+90001}),'invalid-snapshot');
+ unavailable(r.observe(later(180000),.8,{asOf:t+180000}),'baseline-required');
+ unavailable(r.observe(later(240000),.8,{asOf:t+239999}),'invalid-decision-clock');
+ assert.equal(r.observe(later(300000),.8,{asOf:t+300000}).status,'observed-unverified');
+});
+function openingFields(snapshot,gaps){
+ snapshot.stocks.forEach((row,i)=>{row.preClose=10;row.open=10*(1+gaps[i]/100);row.latestPrice=10*(1+row.pctChange/100);});
+ return snapshot;
+}
+test('same frozen opening-gap observations distinguish high-open fade and low-open repair without probabilities',()=>{
+ const low=tracker(),a=openingFields(make(t,[-3,-2,-2,-1]),[-3,-2,-2,-1]),b=openingFields(make(t+60000,[1,0,1,-1]),[-3,-2,-2,-1]);
+ low.observe(a);const v=low.observe(b).scenarioResearch;
+ assert.equal(v.mode,'matched-market-scenario-evidence-v1');assert.equal(v.status,'descriptive-only');
+ assert.equal(v.hypotheses.find(x=>x.id==='low-open-repair').status,'evidence-consistent');
+ assert.equal(v.hypotheses.find(x=>x.id==='high-open-fade').status,'evidence-inconsistent');
+ assert.equal(v.hypotheses.find(x=>x.id==='unexpected-reversal').status,'insufficient-evidence');
+ assert.equal(v.probability,null);assert.equal(v.canTrade,false);
+ assert.match(v.sampleFingerprint,/^[a-f0-9]{64}$/);
+ const high=tracker(),c=openingFields(make(t,[3,2,2,1]),[3,2,2,1]),d=openingFields(make(t+60000,[-1,-1,0,0]),[3,2,2,1]);
+ high.observe(c);const h=high.observe(d).scenarioResearch;
+ assert.equal(h.hypotheses.find(x=>x.id==='high-open-fade').status,'evidence-consistent');
+ assert.equal(h.hypotheses.find(x=>x.id==='rally-failure').status,'evidence-consistent');
+ assert.equal(h.hypotheses.find(x=>x.id==='trend-weakening').status,'evidence-consistent');
+ assert.ok(h.hypotheses.every(x=>x.canTrade===false&&x.probability===null));
+});
+test('missing, contradictory or changed opening fields cannot manufacture a market-gap scenario',()=>{
+ const r=seed(),v=r.observe(later()).scenarioResearch;
+ assert.equal(v.facts.medianOpeningGapPct,null);
+ assert.equal(v.hypotheses.find(x=>x.id==='low-open-repair').status,'insufficient-evidence');
+ const changed=tracker(),a=openingFields(make(t,[-3,-2,-2,-1]),[-3,-2,-2,-1]),b=openingFields(make(t+60000,[1,0,1,-1]),[-3,-2,-2,-1]);
+ b.stocks[0].open=9.1;changed.observe(a);
+ assert.equal(changed.observe(b).scenarioResearch.facts.medianOpeningGapPct,null);
+});

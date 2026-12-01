@@ -66,9 +66,14 @@ function compareMarketFeeds(primary,secondary,{priceToleranceBps=5,volumeToleran
  const upstreamB=resolveUpstream(secondary.provider,secondary.upstreamGroup);
  if((upstreamA.known&&upstreamA.ambiguous)||(upstreamB.known&&upstreamB.ambiguous))
   throw Error('已登记多源包装器缺少逐接口原始上游，不能认定数据独立');
- if(upstreamA.group===upstreamB.group||
-    (upstreamA.catalogGroup&&upstreamA.catalogGroup===upstreamB.catalogGroup))
+ // A declaration may add a conflict, never erase a registered publisher.
+ const identitiesA=new Set([upstreamA.group,upstreamA.catalogGroup].filter(Boolean));
+ if([upstreamB.group,upstreamB.catalogGroup].some(g=>g&&identitiesA.has(g)))
   throw Error('同一原始上游重复包装，不是独立供应商数据');
+ // A registered wrapper is not a registered resolved publisher. Keep
+ // numeric comparison available, but not the history-write completeness gate.
+ const canonical=u=>u.known&&u.catalogGroup!==null&&u.group===u.catalogGroup;
+ const upstreamIdentityCatalogued=canonical(upstreamA)&&canonical(upstreamB);
 
  if(!a.firstDate||!b.firstDate||a.lastDate!==b.lastDate||a.firstDate!==b.firstDate||a.barsPerStock!==b.barsPerStock||a.stocks!==b.stocks||primary.asOf!==secondary.asOf)throw Error('多源行情交易日范围或股票池不一致');
  if(!primary.priceAdjustment||!secondary.priceAdjustment||!['qfq','hfq','unadjusted'].includes(primary.priceAdjustment.mode)||primary.priceAdjustment.mode!==secondary.priceAdjustment.mode)throw Error('多源核对要求一致且明确的复权方式');
@@ -180,14 +185,14 @@ function compareMarketFeeds(primary,secondary,{priceToleranceBps=5,volumeToleran
   }
  }
  const suspensionCoverageComplete=suspensionComparedBars===comparedBars&&comparedBars>0;
- const evidenceQuality=evaluateMarketEvidence({catalogued:upstreamA.known&&upstreamB.known,
+ const evidenceQuality=evaluateMarketEvidence({catalogued:upstreamIdentityCatalogued,
   timestampComparable:observationSkewMs!==null,volumeUnitVerified,
   amountUnitVerified:amountRequested,amountCoverageGapBars,amountComparedBars,comparedBars,
   suspensionCoverageComplete,discrepancies:total});
  return {schemaVersion:1,mode:'independent-feed-shape-and-value-consensus',canTrade:false,verifiedExternal:false,
   primary:{provider:primary.provider,upstreamGroup:upstreamA.group,datasetId:primary.datasetId,fingerprint:sha(primary)},
   secondary:{provider:secondary.provider,upstreamGroup:upstreamB.group,datasetId:secondary.datasetId,fingerprint:sha(secondary)},
-  upstreamIdentityCatalogued:upstreamA.known&&upstreamB.known,
+  upstreamIdentityCatalogued,
   upstreamIndependenceVerified:false,
   // Data as-of DATE is a comparison key, not a distinct capture-session certificate.
   asOf:primary.asOf,priceAdjustmentMode:primary.priceAdjustment.mode,observationSkewMs,

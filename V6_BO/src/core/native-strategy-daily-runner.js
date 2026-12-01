@@ -6,7 +6,7 @@ const fourteen=require('../../myrules');
 const bazi=require('../../bazi');
 const {evaluateMultiStrategy}=require('./multi-strategy-engine');
 const pack=require('../../strategies/a-share-strategy-pack.json');
-const {replayStrategyEvidence}=require('./strategy-evidence-replay');
+const {replayNativeStrategyEvidence}=require('./strategy-evidence-replay');
 const crypto=require('node:crypto');
 const {evaluatePythonEvidence}=require('./python-three-round-evidence');
 const {projectFourteenEvidence}=require('./native-fourteen-evidence');
@@ -234,7 +234,7 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
  }
  if(signals.length>maxSignals)throw Error('策略证据数量超限');
  const bundle={source:'native-date-bounded-replay',generatedAt,signals};
- const replay=replayStrategyEvidence(history,bundle,{splitDay});
+ const replay=replayNativeStrategyEvidence(history,bundle,{splitDay});
  return {schemaVersion:1,mode:'native-daily-research',canTrade:false,verifiedLive:false,
   dataFingerprint:fingerprint(history),snapshotsFingerprint:fingerprint(snapshots),pythonEvidenceFingerprint:fingerprint(pythonEvidence),coverage,signals,details,
   replay,limitations:['缺失资金、板块、竞价或GPT因子不伪造','Python三轮需独立原生执行并提交可审计证据，导入器不执行Python代码','纸面回测不是可成交性或实盘收益证明']};

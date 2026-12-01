@@ -46,7 +46,7 @@ async function deepResearchHttp(req,res,{body,url,authenticate,isReplica,root,sh
     horizonDays:input.horizonDays,selectedId:input.selectedId,alternatives:input.alternatives
    }};
   }
-  const result=await job({action,root,shortlineRoot,newsRoot,now,snapshot,replica:isReplica(),...(action==='deep-research'&&backgroundRoot!==undefined?{backgroundRoot}:{}),...(input?{input}:{})},
+  const result=await job({action,root,shortlineRoot,newsRoot,now,snapshot,replica:isReplica(),...((action==='deep-research'||action==='deep-import'&&input?.type==='archive-market-mechanisms')&&backgroundRoot!==undefined?{backgroundRoot}:{}),...(input?{input}:{})},
    {authorize:()=>allowed()&&!isReplica()});
   if(!allowed()||writing&&isReplica())return reply(403,{ok:false,error:'编辑授权或实例角色已变化，请重新读取原档案'});
   if(!writing&&result.ok&&result.result?.mode==='fayo-deep-research')onReport(result.result);

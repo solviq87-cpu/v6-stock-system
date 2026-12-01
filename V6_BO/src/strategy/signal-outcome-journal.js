@@ -3,7 +3,9 @@
 // NO auto-weight changes, brokerage orders or live alerts.
 const crypto=require('node:crypto');
 const {validateHistoricalBars}=require('./feed-quality');
-const {assessDailyBarFinality}=require('../core/a-share-calendar');
+const {assessDailyBarFinality,aShareCalendarDate}=require('../core/a-share-calendar');
+const {createTradingCalendar}=require('../core/trading-calendar');
+const {readResearchCalendar,symbolExchange}=require('../core/research-calendar-source');
 const DATE=/^\d{4}-\d{2}-\d{2}$/;
 function dateOk(d){return typeof d==='string'&&DATE.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&
  new Date(Date.parse(d+'T00:00:00Z')).toISOString().slice(0,10)===d;}
@@ -32,7 +34,7 @@ function timestamp(v){
  const n=Date.parse(v);return instant(n)?n:null;
 }
 function barProblem(b,stock,code,now){
- if(!identityOK(b,code)||bad(b)||bad(stock)||b.suspended===true||b.tradable===false||b.corporateAction===true||
+ if(!identityOK(b,code)||bad(b)||bad(stock)||b.suspended===true||b.status==='suspended'||b.tradable===false||b.corporateAction===true||
     b.closed===false||b.isClosed===false||own(b,'final')&&b.final!==true||!(b.volume>0))return 'contradictory-or-ineligible-bar';
  const times=[[stock,'observedAt'],[stock,'receivedAt'],[stock.feed,'timestamp'],...['observedAt','knownAt','availableAt','receivedAt','recordedAt'].map(k=>[b,k])];
  for(const [row,k] of times){
@@ -83,7 +85,7 @@ function freezeSignals({items=[],stocks=[],journal=[],now=Date.now(),strategyVer
   known.add(id);
   added.push({id,schemaVersion:1,code,date,strategyVersion,
    names,signalCount:names.length,price:end.close,
-   source:String(item.quality.source||'unknown').slice(0,80),observedAt,
+   source:String(item.quality.source||'unknown').slice(0,80),observedAt,frozenAt:now,
    evaluationCalendar:freezeCalendar(date,tradeDates),priceBasis:typeof stock.priceBasis==='string'?stock.priceBasis:null,
    researchOnly:true,blockedBySafety:!!item.blockedBySafety,
    riskCount:item.patterns?.riskCount||0,issuerRiskClues:item.issuerEvidence?.riskClues?.length||0,
@@ -92,40 +94,70 @@ function freezeSignals({items=[],stocks=[],journal=[],now=Date.now(),strategyVer
  return {schemaVersion:1,mode:'research-only',asOf:now,added,journal:[...journal,...added],
   canTrade:false,note:'按信号发生时点冻结，不用未来价格判定是否入池；研究日志不含持仓隐私'};
 }
-function evaluateForwardOutcomes({journal=[],stocks=[],now=Date.now(),maxSignals=100000}={}){
+function evaluateForwardOutcomes({journal=[],stocks=[],now=Date.now(),maxSignals=100000,calendarByExchange}={}){
  if(!Array.isArray(journal)||journal.length>maxSignals||!Array.isArray(stocks)||stocks.length>20000||!instant(now))throw TypeError('研究结果输入无效');
- const today=new Date(now+8*3600000).toISOString().slice(0,10),indexed=new Map(),badCodes=new Set();
+ const today=aShareCalendarDate(now),calendars=new Map(),indexed=new Map(),badCodes=new Set();
  for(const stock of stocks){
   const code=codeOf(stock),rows=stock?.bars;
   if(!/^\d{6}$/.test(code))continue;
-  if(!identityOK(stock,code)||indexed.has(code)||badCodes.has(code)||!Array.isArray(rows)||rows.length<2||!validateHistoricalBars(rows,{requireDates:true}).usable){
+  if(!identityOK(stock,code)||indexed.has(code)||badCodes.has(code)||!Array.isArray(rows)||rows.length<2||rows.some(b=>!dateOk(b?.date))){
    indexed.delete(code);badCodes.add(code);continue;
   }
   const visible=rows.filter(x=>dateOk(x.date)&&x.date<=today);
+  if(!validateHistoricalBars(visible,{requireDates:true}).usable){badCodes.add(code);continue;}
   indexed.set(code,{stock,rows:visible,byDate:new Map(visible.map((r,i)=>[r.date,i]))});
  }
- const outcomes=[],attempts=[],ids=new Set();
+ function calendarFor(code){
+  let exchange;
+  try{exchange=symbolExchange(code);}catch{return null;}
+  if(!exchange)return null;
+  if(!calendars.has(exchange)){
+   let entry=null;
+   try{
+    const explicit=calendarByExchange!==undefined;
+    const data=explicit?calendarByExchange?.[exchange]:
+     readResearchCalendar({asOf:now,symbol:code,calendarFile:process.env.V6_TRADING_CALENDAR_FILE||undefined}).calendar;
+    if(data?.exchange===exchange)entry={calendar:createTradingCalendar(data),basis:explicit?
+     'caller-declared-calendar-unverified':'observed-research-calendar-unverified'};
+   }catch{}
+   calendars.set(exchange,entry);
+  }
+  return calendars.get(exchange);
+ }
+ const outcomes=[],attempts=[],idCounts=new Map();
+ for(const e of journal)idCounts.set(e?.id,(idCounts.get(e?.id)||0)+1);
  for(const e of journal){
-  if(!e||typeof e.id!=='string'||!e.id||e.id.length>128||ids.has(e.id)||!/^\d{6}$/.test(e.code||'')||!dateOk(e.date))throw Error('研究原信号身份无效或重复，保留原档案');
-  ids.add(e.id);
+  if(!e||typeof e.id!=='string'||!e.id||e.id.length>128||!/^\d{6}$/.test(e.code||'')||!dateOk(e.date))throw Error('研究原信号身份无效或重复，保留原档案');
   const data=indexed.get(e.code),rows=data?.rows,stock=data?.stock,at=data?.byDate.get(e.date),fixed=e.evaluationCalendar!=null;
   if(fixed&&!validCalendar(e.evaluationCalendar,e.date))throw Error('原冻结评价日历无效');
+  const entry=fixed?null:calendarFor(e.code);
+  const exchangeSessions=[];
+  if(entry?.calendar.isOpen(e.date)){
+   let next=e.date;
+   for(let i=0;i<horizons.at(-1);i++){
+    next=entry.calendar.next(next);
+    if(!next)break;
+    exchangeSessions.push(next);
+   }
+  }
   for(const days of horizons){
-   const sessions=fixed?e.evaluationCalendar.sessions.slice(1,days+1):null;
-   const targetDate=fixed?(sessions.length===days?sessions.at(-1):null):rows&&at!==undefined?rows[at+days]?.date??null:null;
-   const common={signalId:e.id,code:e.code,date:e.date,horizon:days,targetDate,horizonBasis:fixed?'frozen-calendar-declared':'legacy-bar-count-unverified'};
+   const sessions=fixed?e.evaluationCalendar.sessions.slice(1,days+1):exchangeSessions.slice(0,days);
+   const targetDate=sessions.length===days?sessions.at(-1):null;
+   const common={signalId:e.id,code:e.code,date:e.date,horizon:days,targetDate,horizonBasis:fixed?'frozen-calendar-declared':'exchange-trading-sessions'};
    const add=(status,reason,outcome=null)=>attempts.push({...common,status,reason,outcome});
-   if(!instant(e.observedAt)||e.observedAt>now||e.date>today||!Number.isFinite(e.price)||e.price<=0||bad(e)){add('blocked','invalid-original-signal');continue;}
-   if(fixed&&!targetDate){add('unknown','calendar-incomplete-at-freeze');continue;}
-   if(fixed&&targetDate>today){add('pending','fixed-target-not-yet-due');continue;}
+   if(idCounts.get(e.id)!==1||!assessDailyBarFinality(e.date,{observedAt:e.observedAt,now}).usable||
+      own(e,'frozenAt')&&(!instant(e.frozenAt)||e.frozenAt<e.observedAt||e.frozenAt>now)||!instant(e.observedAt)||e.observedAt>now||e.date>today||!Number.isFinite(e.price)||e.price<=0||bad(e)){add('blocked','invalid-original-signal');continue;}
+   if(!targetDate){add('unknown',fixed?'calendar-incomplete-at-freeze':'exchange-calendar-unknown');continue;}
+   if(targetDate>today){add('pending','fixed-target-not-yet-due');continue;}
+   if(Math.max(e.observedAt,e.frozenAt??e.observedAt)>=Date.parse(targetDate+'T09:30:00+08:00')){add('blocked','late-signal-observation');continue;}
    if(!rows||at===undefined){add('unknown',badCodes.has(e.code)?'conflicting-or-invalid-history':'missing-baseline-history');continue;}
    if(rows[at].close!==e.price){add('blocked','frozen-baseline-price-conflict');continue;}
    if(typeof stock.feed?.source==='string'&&e.source&&e.source!=='unknown'&&stock.feed.source!==e.source||
       e.priceBasis!=null&&stock.priceBasis!=null&&e.priceBasis!==stock.priceBasis){add('blocked','original-source-or-price-basis-conflict');continue;}
-   if(!targetDate){add('unknown','legacy-horizon-not-established');continue;}
-   const window=fixed?sessions.map(d=>rows[data.byDate.get(d)]):rows.slice(at+1,at+days+1);
+   const window=sessions.map(d=>rows[data.byDate.get(d)]);
    if(window.length!==days||window.some(b=>!b)){add('unknown','missing-fixed-session-bar');continue;}
    if(!assessDailyBarFinality(targetDate,{observedAt:now,now}).usable){add('pending','target-not-yet-closed');continue;}
+   if(window.some(b=>b.suspended===true||b.status==='suspended'||!(b.volume>0))){add('blocked','suspended-or-empty-session');continue;}
    const problem=[rows[at],...window].map(b=>barProblem(b,stock,e.code,now)).find(Boolean);
    if(problem){add('blocked',problem);continue;}
    const future=window.at(-1),low=Math.min(...window.map(x=>x.low)),high=Math.max(...window.map(x=>x.high));
@@ -139,16 +171,29 @@ function evaluateForwardOutcomes({journal=[],stocks=[],now=Date.now(),maxSignals
   }
  }
  const coverage=Object.fromEntries(horizons.map(h=>{const rs=attempts.filter(x=>x.horizon===h);return [h,{expected:rs.length,observed:rs.filter(x=>x.status==='observed').length,pending:rs.filter(x=>x.status==='pending').length,unknown:rs.filter(x=>x.status==='unknown').length,blocked:rs.filter(x=>x.status==='blocked').length}];}));
- return {mode:'research-only',asOf:now,outcomes,metrics:summarizeOutcomes(outcomes),attempts,coverage,horizons,prospectiveCertified:false,canTrain:false,canTrade:false,
+ const metrics=summarizeOutcomes(outcomes);
+ for(const h of horizons){
+  const counts={total:coverage[h].expected,pending:coverage[h].pending,calendarUnknown:0,missingOrSuspended:0,invalid:0,lateObservation:0};
+  for(const a of attempts){
+   if(a.horizon!==h||a.status==='observed'||a.status==='pending')continue;
+   if(['calendar-incomplete-at-freeze','exchange-calendar-unknown'].includes(a.reason))counts.calendarUnknown++;
+   else if(['suspended-or-empty-session','missing-fixed-session-bar'].includes(a.reason))counts.missingOrSuspended++;
+   else if(a.reason==='late-signal-observation')counts.lateObservation++;
+   else counts.invalid++;
+  }
+  Object.assign(metrics[h],counts);
+ }
+ const calendarEvidence=[...calendars].map(([exchange,e])=>({exchange,basis:e?.basis??'unknown',metadata:e?.calendar.metadata??null}));
+ return {mode:'research-only',asOf:now,outcomes,metrics,calendarEvidence,horizonBasis:'exchange-trading-sessions',attempts,coverage,horizons,prospectiveCertified:false,canTrain:false,canTrade:false,
   limitations:['未经交易费用、流动性和涨跌停可成交性模拟','未通过独立样本外对照，不得据此自动修改正式评分',
-   '旧信号没有冻结交易日历，仅按已提供K线行数观察；当前时间只用于历史日期截止检查，不代替原始回执','未知和失败保留，不计为零收益']};
+   '无冻结日历的旧信号按所属交易所日历复算，缺日历记未知；当前时间只用于历史日期截止检查，不代替原始回执','未知和失败保留，不计为零收益']};
 }
 // Keep receipts inside the original six-linkage state, not a second research
 // store. Hashes check local consistency, not an externally signed timestamp.
 const MAX_RECEIPTS=100000;
 function validAttempt(a){
  return a&&typeof a.signalId==='string'&&a.signalId.length>0&&a.signalId.length<=128&&/^\d{6}$/.test(a.code||'')&&dateOk(a.date)&&horizons.includes(a.horizon)&&
-  ['observed','pending','unknown','blocked'].includes(a.status)&&['frozen-calendar-declared','legacy-bar-count-unverified'].includes(a.horizonBasis)&&
+  ['observed','pending','unknown','blocked'].includes(a.status)&&['frozen-calendar-declared','legacy-bar-count-unverified','exchange-trading-sessions'].includes(a.horizonBasis)&&
   (a.targetDate===null||dateOk(a.targetDate)&&a.targetDate>a.date)&&
   (a.status==='observed'?a.reason===null&&a.outcome&&a.outcome.signalId===a.signalId&&a.outcome.code===a.code&&a.outcome.date===a.date&&
    a.outcome.horizon===a.horizon&&a.outcome.exitDate===a.targetDate&&a.outcome.horizonBasis===a.horizonBasis&&
@@ -165,7 +210,8 @@ function inspectOutcomeReceipts(records){
   const {fingerprint:seal,...body}=r,key=keyOf(r.attempt),old=latest.get(key);
   if(seal!==fingerprint(body)||r.previousFingerprint!==(old?.fingerprint??null)||old&&fingerprint(old.attempt)===fingerprint(r.attempt))
    throw Error('原结果回执修订链校验失败，保留原档案');
-  if(old&&(old.attempt.code!==r.attempt.code||old.attempt.date!==r.attempt.date||old.attempt.horizonBasis!==r.attempt.horizonBasis||
+  if(old&&(old.attempt.code!==r.attempt.code||old.attempt.date!==r.attempt.date||(old.attempt.horizonBasis!==r.attempt.horizonBasis&&
+     !(old.attempt.horizonBasis==='legacy-bar-count-unverified'&&r.attempt.horizonBasis==='exchange-trading-sessions'))||
     r.attempt.horizonBasis==='frozen-calendar-declared'&&old.attempt.targetDate!==r.attempt.targetDate))
    throw Error('原冻结评价范围冲突，保留原档案');
   if(r.attempt.status==='observed'){

@@ -2,9 +2,11 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { writePrivateSettings } = require('./settings-paths');
+const { writePrivateSettings, MAX_AUTHORITY_SETTINGS_BYTES } = require('./settings-paths');
+const {readBoundedJsonEvidence}=require('../core/bounded-evidence-json');
 
 const lifetime = 30 * 60 * 1000;
+const validClock = value => Number.isSafeInteger(value) && value > 0 && value <= 8e15 - lifetime;
 const purposes = new Set(['reset-password','change-feishu']);
 const hash = (...values) => crypto.createHash('sha256').update(JSON.stringify(values)).digest('hex');
 
@@ -32,9 +34,11 @@ function accountBinding(access) {
 
 function enroll(accessFile, purpose, now = Date.now()) {
   if (!purposes.has(purpose)) throw Error('请选择 reset-password 或 change-feishu。');
+  if (!validClock(now)) throw Error('应急凭据签发时钟无效。');
   const directory = privateDirectory(accessFile,true);
-  const bytes = fs.readFileSync(accessFile,'utf8');
-  const account = accountBinding(JSON.parse(bytes));
+  const evidence=readBoundedJsonEvidence(accessFile,{maxBytes:MAX_AUTHORITY_SETTINGS_BYTES,rejectPublic:true});
+  if(evidence.stat.uid!==BigInt(process.geteuid()) || (evidence.stat.mode & 0o022n)) throw Error('已有开发者凭据权限无效。');
+  const account = accountBinding(evidence.data);
   const code = 'FYR1-' + crypto.randomBytes(32).toString('base64url');
   const id = crypto.randomBytes(16).toString('hex');
   const envelope = { version:1, purpose, account, id, created:now, exp:now+lifetime, digest:hash(id,account,purpose,code) };
@@ -50,42 +54,46 @@ function enroll(accessFile, purpose, now = Date.now()) {
 }
 
 function reserve(accessFile, access, purpose, code, now = Date.now()) {
-  if (!purposes.has(purpose) || typeof code !== 'string' || !/^FYR1-[A-Za-z0-9_-]{43}$/.test(code)) return false;
+  if (!validClock(now) || !purposes.has(purpose) || typeof code !== 'string' || !/^FYR1-[A-Za-z0-9_-]{43}$/.test(code)) return false;
   try {
     const directory = privateDirectory(accessFile,false);
     const file = path.join(directory,purpose+'.json');
     const read = () => {
-      const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
-      try {
-        const st = fs.fstatSync(fd);
-        if (!st.isFile() || st.size > 2048 || (st.mode & 0o077) || st.uid !== process.geteuid()) throw Error();
-        return fs.readFileSync(fd,'utf8');
-      } finally { fs.closeSync(fd); }
+      const evidence=readBoundedJsonEvidence(file,{maxBytes:2048,rejectPublic:true});
+      if ((evidence.stat.mode & 0o077n) || evidence.stat.uid !== BigInt(process.geteuid())) throw Error();
+      return evidence;
     };
-    const text = read(), record = JSON.parse(text);
+    const {raw,data:record}=read();
     const account = accountBinding(access);
     if (record.version !== 1 || record.account !== account || record.purpose !== purpose ||
         !/^[a-f0-9]{32}$/.test(record.id) || !/^[a-f0-9]{64}$/.test(record.digest) ||
-        !Number.isSafeInteger(record.created) || record.created > now ||
+        !validClock(record.created) || record.created > now ||
         record.exp !== record.created + lifetime || now >= record.exp) return false;
     const expected = hash(record.id,account,purpose,code);
     if (!crypto.timingSafeEqual(Buffer.from(expected,'hex'),Buffer.from(record.digest,'hex'))) return false;
     // Exclusive creation elects one consumer, including across server processes.
     const markerPath = path.join(directory,record.id+'.spent');
     const marker = fs.openSync(markerPath,'wx',0o600);
-    try { fs.fsyncSync(marker); } finally { fs.closeSync(marker); }
+    let reserved;
+    try { fs.fsyncSync(marker);reserved=fs.fstatSync(marker,{bigint:true}); } finally { fs.closeSync(marker); }
     const dirFd = fs.openSync(directory,'r');
     try { fs.fsyncSync(dirFd); } finally { fs.closeSync(dirFd); }
-    if (read() !== text) return false;
-    // The caller releases only after a known rollback. A crash keeps the
-    // reservation spent, so an uncertain write cannot reuse this authority.
-    const reserved = fs.statSync(markerPath);
+    if (!read().raw.equals(raw)) return false;
+    // One rollback handle can only release the exact reservation it issued.
+    // A crash or uncertain write still keeps the credential spent.
+    let released=false;
     return { release() {
-      const current = fs.lstatSync(markerPath);
-      if (current.ino !== reserved.ino || current.dev !== reserved.dev) return;
+      if(released)return false;
+      released=true;
+      let current;
+      try{current=fs.lstatSync(markerPath,{bigint:true});}
+      catch(error){if(error.code==='ENOENT')return false;throw error;}
+      if (!current.isFile() || current.ino !== reserved.ino || current.dev !== reserved.dev ||
+          current.size !== reserved.size || current.ctimeNs !== reserved.ctimeNs || current.mtimeNs !== reserved.mtimeNs) return false;
       fs.unlinkSync(markerPath);
       const fd = fs.openSync(directory,'r');
       try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+      return true;
     } };
   } catch { return false; }
 }

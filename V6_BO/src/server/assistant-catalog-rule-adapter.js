@@ -66,7 +66,9 @@ function reviewCatalogRules(current,event,context,{buildRuleInput,resolveEvidenc
     if(input.schemaVersion!==1||!message||message.eventId!==eventId||!digest(message.id)||
       message.text!==text||!time(message.generatedAt)||message.generatedAt!==(event.judgedAt??now)||
       !Number.isSafeInteger(message.eventVersion)||message.eventVersion<1||
-      !time(message.expiresAt)||message.expiresAt>expiresAt||message.expiresAt<=now||
+      (event.eventVersion!=null&&message.eventVersion!==event.eventVersion)||
+      !time(expiresAt)||!time(message.expiresAt)||message.expiresAt>expiresAt||message.expiresAt<=now||
+      (event.expiresAt!==undefined&&(!time(event.expiresAt)||message.expiresAt>event.expiresAt))||
       !Array.isArray(message.ruleIds)||message.ruleIds.length<1||message.ruleIds.length>100||
       input.context?.channel?.visibility!=='private'||message.purpose==='account_otp')
       return reject('RULE_EVENT_PAYLOAD_MISMATCH','deny');

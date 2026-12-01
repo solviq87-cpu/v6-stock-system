@@ -78,3 +78,11 @@ test('D60 exact tolerance controls the verdict without display rounding',()=>{
  const f=fixture();f.options.priceToleranceBps=0;f.options.snapshot.stocks[0].latestPrice=10.00001;
  assert.equal(run(f).status,'discrepancy-review-required');f.options.priceToleranceBps=-1;assert.equal(run(f).status,'blocked');
 });
+
+test('extreme finite closing prices preserve a finite normalized discrepancy',()=>{
+ const f=fixture(),b=f.history.stocks[0].bars.at(-1);
+ Object.assign(b,{open:1e308,high:1.2e308,low:9e307,close:1e308});
+ f.options.snapshot.stocks[0].latestPrice=1.1e308;
+ const result=run(f);assert.equal(result.status,'discrepancy-review-required');
+ assert.equal(result.items[0].priceDifferenceBps,909.0909);assert.ok(Number.isFinite(result.items[0].priceDifferenceBps));
+});

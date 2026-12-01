@@ -165,6 +165,22 @@ jobs:
           npm test
           node --test ../V6_BO/scripts/build-fayo-static.test.js
           git diff --exit-code -- dist
+      - name: Audit exact tracked tree and static source references (metadata only)
+        id: deep_source_inventory
+        if: always()
+        working-directory: .
+        run: |
+          set -euo pipefail
+          node --test scripts/fayo-source-audit.test.js
+          node scripts/fayo-source-audit.js "$GITHUB_WORKSPACE" "$RUNNER_TEMP/fayo-source-audit-$GITHUB_SHA" "$GITHUB_SHA"
+      - name: Save exact-commit non-sensitive audit inventory
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: fayo-source-audit-${{ github.sha }}
+          path: ${{ runner.temp }}/fayo-source-audit-${{ github.sha }}
+          if-no-files-found: warn
+          retention-days: 7
       - name: Record web CI evidence in workflow summary
         if: always()
         env:
