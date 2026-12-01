@@ -11,8 +11,8 @@ const flags=()=>({researchOnly:true,verifiedLive:false,effectVerified:false,canT
 const unavailable=reason=>({status:'unavailable',reason,rows:[],...flags()});
 function runEightCoreOpportunityReview(history,input,{calendar,market={},announcements=[],previousWatchStates=[]}={}){
  if(!input||typeof input!=='object'||Array.isArray(input)||history?.source!=='imported')return unavailable('explicit-imported-research-required');
- const allowed=new Set(['asOf','marketEvidenceByDate','familyCaps','sectorRotation','compareDynamic','replayEarly','horizon','targetPct']);
- if(Object.keys(input).some(k=>!allowed.has(k))||['compareDynamic','replayEarly'].some(k=>input[k]!==undefined&&typeof input[k]!=='boolean'))return unavailable('unsupported-research-option');
+ const allowed=new Set(['asOf','marketEvidenceByDate','familyCaps','sectorRotation','compareDynamic','replayEarly','horizon','targetPct','includeVolumeResearch','estimateHoldings']);
+ if(Object.keys(input).some(k=>!allowed.has(k))||['compareDynamic','replayEarly','includeVolumeResearch','estimateHoldings'].some(k=>input[k]!==undefined&&typeof input[k]!=='boolean'))return unavailable('unsupported-research-option');
  const t=researchInstant(input.asOf),stocks=history.stocks,dates=stocks?.[0]?.bars?.map(b=>b.date),day=dates?.at(-1);
  if(t===null||!dates?.length||t<Date.parse(day+'T15:00:00+08:00')||t>Date.parse(day+'T23:59:59+08:00')||t>Date.now()||day>history.asOf)
   return unavailable('explicit-same-day-close-decision-required');
@@ -35,6 +35,11 @@ function runEightCoreOpportunityReview(history,input,{calendar,market={},announc
   inputStatus:prepared.find(s=>s.symbol===x.symbol)?.researchInputStatus??'unknown',
   strategyResearch:x.strategy?.strategyResearch??null,earlyResearch:x.earlyResearch,sectorRotationResearch:x.sectorRotationResearch,
   rationale:x.rationale,lifecycle:scan.lifecycle.states.find(s=>s.symbol===x.symbol)??null}));
+ if(input.includeVolumeResearch===true){
+  const {evaluateQualifiedVolumeResearch}=require('../strategy/qualified-volume-research');
+  const bySymbol=new Map(stocks.map(s=>[s.symbol??s.code,s]));
+  for(const row of rows)row.volumePriceResearch=evaluateQualifiedVolumeResearch({stock:bySymbol.get(row.symbol),history,calendar,asOf:t,estimateHoldings:input.estimateHoldings===true});
+ }
  let replay=null,dynamicComparison=null;
  if(input.replayEarly===true){
   if(calendar?.valid!==true)replay=unavailable('explicit-exchange-calendar-required');

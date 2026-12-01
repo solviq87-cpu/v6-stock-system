@@ -58,7 +58,7 @@ function labels(value,label){
   return result;
 }
 function apply(base,patch){
-  only(patch,Object.keys(DEFAULT_INVESTMENT_ASSISTANT),'投资助理设置');
+  only(patch,[...Object.keys(DEFAULT_INVESTMENT_ASSISTANT),'researchFocus'],'投资助理设置');
   const out=structuredClone(base);
   for(const [key,value] of Object.entries(patch)){
     if(key==='schemaVersion'){if(value!==1)invalid('投资助理设置版本不受支持');out[key]=1;}
@@ -87,6 +87,16 @@ function apply(base,patch){
         if(name==='enabled')out.quietHours.enabled=bool(item,'免打扰开关');
         else {minute(item,'免打扰时间');out.quietHours[name]=item;}
       }
+    }else if(key==='researchFocus'){
+      only(value,['riskStyle','entryStyle','maxCandidates','maxPositionPct'],'个人研究偏好');
+      const focus={riskStyle:'balanced',entryStyle:'observe',maxCandidates:3,maxPositionPct:null,...out.researchFocus};
+      for(const [name,item] of Object.entries(value)){
+       if(name==='riskStyle')focus[name]=enumValue(item,['conservative','balanced','higher-risk-observation'],'研究风险偏好');
+       else if(name==='entryStyle')focus[name]=enumValue(item,['observe','pullback','breakout'],'参与观察偏好');
+       else if(name==='maxCandidates')focus[name]=integer(item,1,3,'研究候选展示上限');
+       else if(name==='maxPositionPct'){if(item!==null&&(typeof item!=='number'||!Number.isFinite(item)||item<=0||item>100))invalid('研究仓位上限无效');focus[name]=item;}
+      }
+      out.researchFocus=focus;
     }else if(key==='mode')out.mode=enumValue(value,ASSISTANT_MODES,'订阅模式');
     else if(key==='minimumPriority')out[key]=enumValue(value,ASSISTANT_PRIORITIES,'接收优先级');
     else if(key==='investmentHorizon')out.investmentHorizon=enumValue(value,ASSISTANT_HORIZONS,'投资周期');
@@ -223,5 +233,27 @@ function assistantSubscription(preferences,{center,kind,codes=[],sectors=[],oppo
     (kind==='research'||kind==='summary'),'research-filter');
 }
 
-module.exports={DEFAULT_INVESTMENT_ASSISTANT,ASSISTANT_CATEGORIES,ASSISTANT_MODES,ASSISTANT_HORIZONS,ASSISTANT_REPORTS,ASSISTANT_PRIORITIES,
+
+// User preferences only narrow the already reviewed candidate presentation.
+// No original typed entry-style / position-cap proof means abstain rather
+// than parsing free-text conditions or weakening independent risk.
+function assistantResearchFocus(preferences,views){
+ const config=readAssistantPreferences(preferences),focus=config.researchFocus;
+ if(!Array.isArray(views)||views.length>1000)return {status:'unknown',selected:[],canTrade:false,canNotify:false};
+ if(!focus)return {status:'not-configured',selected:views.slice(),canTrade:false,canNotify:false};
+ const selected=[],excluded=[];
+ for(const view of views){
+  const code=view?.identity?.code,level=view?.opportunity?.level;
+  const reason=!/^\d{6}$/.test(code||'')?'unknown-security':
+   view?.risk?.independentReviewRecorded!==true?'independent-risk-unconfirmed':
+   !Number.isInteger(level)||level<1||level>(focus.riskStyle==='conservative'?1:2)?'risk-or-confidence-filter':
+   focus.entryStyle!=='observe'?'original-typed-entry-style-unavailable':
+   focus.maxPositionPct!==null?'original-typed-position-cap-unavailable':
+   selected.length>=focus.maxCandidates?'candidate-display-limit':null;
+  if(reason)excluded.push({code:typeof code==='string'?code:null,reason});else selected.push(view);
+ }
+ return {status:'preference-narrowed-research',preferences:{...focus},selected,excluded,canTrade:false,canNotify:false,
+  riskRelaxed:false,productionWeightsChanged:false};
+}
+module.exports={assistantResearchFocus,DEFAULT_INVESTMENT_ASSISTANT,ASSISTANT_CATEGORIES,ASSISTANT_MODES,ASSISTANT_HORIZONS,ASSISTANT_REPORTS,ASSISTANT_PRIORITIES,
   readAssistantPreferences,validateAssistantPreferences,assistantSchedule,assistantSubscription,assistantPrioritySubscription};

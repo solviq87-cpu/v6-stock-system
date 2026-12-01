@@ -4,7 +4,7 @@
 // neither collects data nor decides A/B/C admission, priority or delivery rights.
 const {aShareCalendarDate,isAShareCalendarDate,MAX_MARKET_INSTANT}=require('./a-share-calendar');
 const {buildAssistantMessage,assistantCandidateScope,groupAssistantCandidates,projectAssistantFunds,CENTERS}=require('./investment-assistant-message');
-const {ASSISTANT_REPORTS,ASSISTANT_CATEGORIES,readAssistantPreferences,assistantSubscription}=require('./investment-assistant-preferences');
+const {ASSISTANT_REPORTS,ASSISTANT_CATEGORIES,readAssistantPreferences,assistantSubscription,assistantResearchFocus}=require('./investment-assistant-preferences');
 const {assistantOriginalHorizonPreference}=require('./investment-assistant-horizon');
 const {assistantWeeklyPresentation}=require('./investment-assistant-weekly');
 const {validAssistantSourceEvidence,assistantSourceEvidenceMatchesProjection}=require('../server/assistant-snapshot-sources');
@@ -219,7 +219,9 @@ function composeAssistantCenter(input={}) {
 function buildAssistantCenter(input={}) {
   const {detailEntries,candidateScope,...result}=composeAssistantCenter(input);
   // Never return whole candidate/source records through the read-only API.
-  return {...result,candidates:result.candidates.map(item=>({...item.view,sourceRef:item.sourceRef,sourceRefs:item.sourceRefs}))};
+  const candidates=result.candidates.map(item=>({...item.view,sourceRef:item.sourceRef,sourceRefs:item.sourceRefs}));
+  const focus=input.preferences===undefined?null:assistantResearchFocus(input.preferences,candidates);
+  return {...result,candidates,...(focus&&focus.status!=='not-configured'?{personalResearchFocus:focus}:{})};
 }
 
 function buildAssistantScheduledReport(report,input={}) {
@@ -290,8 +292,11 @@ function buildAssistantScheduledReport(report,input={}) {
       holdings:input.subscriptionHoldings,watchlist:input.subscriptionWatchlist,
       authorization:{authorized:true,allowHoldings:true,allowWatchlist:true}
     }).matches)) :[];
-  const stocks=selected.flatMap(item=>item.raws);
-  const stockRefs=selected.flatMap(item=>item.sourceRefs);
+  const narrowed=preferences?.researchFocus?assistantResearchFocus(preferences,selected.map(item=>item.view)):null;
+  const accepted=narrowed?new Set(narrowed.selected):null;
+  const selectedForReport=accepted?selected.filter(item=>accepted.has(item.view)):selected;
+  const stocks=selectedForReport.flatMap(item=>item.raws);
+  const stockRefs=selectedForReport.flatMap(item=>item.sourceRefs);
   let message,sourceRefs,sourceAt,historical,contentCategories,weeklyEvidenceUsed=false,settled=false;
   // Whole basis lines retain their original metadata. Removing omitted entries
   // is monotonic; no omitted headline may lend its codes or evidence hash to a

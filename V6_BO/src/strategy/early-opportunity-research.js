@@ -4,7 +4,9 @@ const {validateHistoricalBars}=require('./feed-quality');
 const {contextVisible}=require('./research-context-evidence');
 const {researchInstant}=require('../core/observed-market-timing');
 const {aShareCalendarDate}=require('../core/a-share-calendar');
+const RULE_VERSION='early-opportunity-v1';
 const flags=()=>({researchOnly:true,canTrade:false,canNotify:false,effectVerified:false,probability:null});
+const digest=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const avg=xs=>xs.reduce((a,b)=>a+b,0)/xs.length;
 const round=x=>Math.round(x*10000)/10000;
@@ -76,7 +78,11 @@ function evaluateEarlyOpportunity({stock={},quality={},blockedBySafety=false,pat
   issuerStrengthClues:issuerEvidence?.status&&Array.isArray(issuerEvidence.strengthClues)?issuerEvidence.strengthClues.length:null,
   fundingFlow:null,chipDistribution:null,actualIntent:null};
  const riskReview=independentRisk||riskSignals.length>0;
+ const evidenceFingerprint=digest({version:RULE_VERSION,symbol,asOf:t,source:quality.source,basis,
+  bars:bars.map(b=>[b.date,b.open,b.high,b.low,b.close,b.volume,b.closed??b.isClosed??null,visibleTime(b)??null]),
+  independentRisk,signals:signals.map(s=>s.id),riskSignals:riskSignals.map(s=>s.id),context});
  return {symbol,status:'observed-unverified',asOf:t,tradeDate:day,priceBasis:basis,source:quality.source,barKnownAt:researchInstant(visibleTime(last)),
+  ruleVersion:RULE_VERSION,evidenceFingerprint,
   stage:riskReview?'risk-review':signals.some(x=>x.id==='early_repair_confirmation')?'confirmation-candidate':signals.length?'observe':'none',
   signals,riskSignals,independentRisk,context,metrics:{...metrics,drawdownPct:round(drawdownPct)},...flags(),
   note:'仅为收盘研究假设，资金、持仓成本和主力意图未知；风险独立且不允许由看涨条件抵消'};
@@ -112,14 +118,43 @@ function replayEarlyOpportunity({stock,tradeDates,horizon=5,targetPct=6,asOf:rep
    ['isST','suspended','tradable'].every(k=>typeof x[k]==='boolean')&&
    (x.priceBasis==null||x.priceBasis===(stock.priceBasis??prefix[0].priceBasis))&&x.corporateAction!==true&&x.exRights!==true&&x.volume>0&&x.suspended!==true);
   const lead=labelReady?future.findIndex(x=>returnPct(b.close,x.close)>=targetPct):-1;
-  samples.push({date:b.date,asOf,stage:evidence.stage,selected,signalIds:evidence.signals.map(x=>x.id),riskIds:evidence.riskSignals.map(x=>x.id),
+  const failureClass=evidence.stage==='unknown'?'data-unavailable':!labelReady?'not-mature-or-label-unavailable':
+   evidence.stage==='risk-review'?'independent-risk-veto':selected?(lead>=0?'event-observed':'false-discovery'):
+   lead>=0?'unselected-event':'unselected-no-event';
+  samples.push({date:b.date,asOf,stage:evidence.stage,selected,ruleVersion:evidence.ruleVersion??RULE_VERSION,
+   evidenceFingerprint:evidence.evidenceFingerprint??null,failureClass,signalIds:evidence.signals.map(x=>x.id),riskIds:evidence.riskSignals.map(x=>x.id),
    outcome:!labelReady?'unknown':lead>=0?'event':'no-event',leadSessions:lead>=0?lead+1:null,maxAdversePct:labelReady?round(Math.min(0,...future.map(x=>returnPct(b.close,x.low)))):null});
  }
  const mature=samples.filter(x=>x.outcome!=='unknown'&&x.stage!=='unknown'),events=mature.filter(x=>x.outcome==='event'),selected=mature.filter(x=>x.selected);
  const hits=selected.filter(x=>x.outcome==='event'),falsePositives=selected.length-hits.length,misses=events.length-hits.length;
  return {status:'descriptive-replay',samples,protocol:{horizon,targetPct,replayCutoff:cutoff,decisionClock:'15:30 Asia/Shanghai',label:'future-close-rise-from-signal-close',overlappingWindows:true,executionVerified:false},
+  review:summarizeOpportunityReplay(samples,horizon),
   metrics:{mature:mature.length,unknown:samples.length-mature.length,events:events.length,selected:selected.length,hits,falsePositives,misses,
    precision:selected.length?round(hits.length/selected.length):null,falseDiscoveryRate:selected.length?round(falsePositives/selected.length):null,
    missRate:events.length?round(misses/events.length):null,meanLeadSessions:hits.length?round(avg(hits.map(x=>x.leadSessions))):null},...flags()};
 }
-module.exports={evaluateEarlyOpportunity,opportunityLifecycleItems,replayEarlyOpportunity};
+
+// Review reconstructed hypotheses using predeclared horizons. A risk veto
+// is not an error even if a stock subsequently rises. No automatic learning.
+function summarizeOpportunityReplay(samples,horizon){
+ const classes=['data-unavailable','not-mature-or-label-unavailable','independent-risk-veto','event-observed','false-discovery','unselected-event','unselected-no-event'];
+ const counts=Object.fromEntries(classes.map(k=>[k,samples.filter(s=>s.failureClass===k).length]));
+ const ruleIds=[...new Set(samples.flatMap(s=>s.signalIds))].sort();
+ const rules=ruleIds.map(id=>{const all=samples.filter(s=>s.signalIds.includes(id)),mature=all.filter(s=>s.selected&&s.outcome!=='unknown'&&s.stage!=='unknown');
+  return {id,observations:all.length,eligibleMature:mature.length,unknownOrRiskVeto:all.length-mature.length,
+   events:mature.filter(s=>s.outcome==='event').length,precision:mature.length?round(mature.filter(s=>s.outcome==='event').length/mature.length):null};});
+ // Pick non-overlapping windows by original row index, never by label or
+ // profitability. Later windows cannot change the prior sample's decision.
+ const paired=samples.filter((s,i)=>i%(horizon+1)===0);
+ const window=rows=>{const selected=rows.filter(s=>s.selected&&s.outcome!=='unknown'&&s.stage!=='unknown');
+  return {attempted:rows.length,mature:rows.filter(s=>s.outcome!=='unknown'&&s.stage!=='unknown').length,
+   selected:selected.length,precision:selected.length?round(selected.filter(s=>s.outcome==='event').length/selected.length):null};};
+ const prior=window(paired.slice(-40,-20)),recent=window(paired.slice(-20));
+ const comparable=prior.attempted===20&&recent.attempted===20&&prior.mature>=16&&recent.mature>=16&&prior.selected>=10&&recent.selected>=10;
+ const change=comparable?round(recent.precision-prior.precision):null;
+ return {status:comparable?'descriptive-decay-review':'insufficient-independent-windows',ruleVersion:RULE_VERSION,
+  sampleScope:'reconstructed-history-not-original-live-judgment',failureClasses:counts,rules,nonOverlappingWindowCount:paired.length,
+  prior,recent,precisionChange:change,reviewRequired:comparable&&change<=-.15,
+  automaticLearning:false,weightsChanged:false,rollbackAuthorized:false,canTrain:false,canTrade:false,effectVerified:false};
+}
+module.exports={RULE_VERSION,evaluateEarlyOpportunity,opportunityLifecycleItems,replayEarlyOpportunity,summarizeOpportunityReplay};
