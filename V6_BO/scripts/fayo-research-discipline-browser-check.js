@@ -16,7 +16,8 @@ function dailyFixture(){
    risks:['公告原文未充分核验'],evidenceReferences:[],sector:{name:'原行业观察'}}
  }]},{asOf:at,provenance:'isolated-browser-fixture'});
  const event={kind:'screen',data,recordedAt:at,sequence:1,hash:require('../src/core/research-workspace-store').digest(data)};
- return require('../src/core/research-daily-conclusion').buildDailyConclusion([event],{asOf:at});
+ return {dailyConclusion:require('../src/core/research-daily-conclusion').buildDailyConclusion([event],{asOf:at}),
+  screening:{runId:event.hash,inputTotal:data.rows.length}};
 }
 const server=http.createServer((req,res)=>{
  const p=new URL(req.url,'http://127.0.0.1').pathname;
@@ -41,7 +42,7 @@ const server=http.createServer((req,res)=>{
    page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(external.push(r.request().url()),r.abort()));
    await page.goto(origin);
-   await page.evaluate(async dailyConclusion=>{
+   await page.evaluate(async ({dailyConclusion,screening})=>{
     const {renderRecords}=await import('/nova/research-records.js'),{createDisciplineWorkbench,createModelTools}=await import('/nova/evidence-workbench.mjs');
     const now=Date.parse('2026-11-10T15:30:00+08:00'),hash='a'.repeat(64),version='b'.repeat(64);
     const flags={researchOnly:true,canTrade:false,canNotify:false,accountMutated:false,productionWeightsChanged:false};
@@ -49,7 +50,7 @@ const server=http.createServer((req,res)=>{
      systems:[{id:'fourteen',version,verdict:'pass'}],conditions:[{id:'original-condition',system:'fourteen',name:'原冻结评分',field:'score',op:'>=',threshold:70,value:80,
       version,status:'pass',evidenceIds:['original-evidence'],invalidation:'原评分低于门槛时复查'}],
      evidence:[{id:'original-evidence',symbol:'600000',field:'score',value:80,source:'隔离原档案',availableAt:now-30,receivedAt:now-20,sourceTimestamp:now-40,periodEnd:now-40,evidenceRef:'original-ref',status:'observed-unverified'}]};
-    const view={asOf:now,selectedRun:run,runs:{total:1,rows:[run]},preferences:{revision:0,value:{},history:[]},screenRuns:[],presets:[],dailyConclusion};
+    const view={asOf:now,selectedRun:run,runs:{total:1,rows:[run]},preferences:{revision:0,value:{},history:[]},screenRuns:[],presets:[],dailyConclusion,screening};
     const row={code:'600000',source:'原模拟执行日报',date:'2026-11-06',accountId:'pool',knownAt:now-100,planFrozenAt:now-200,ref:'c'.repeat(64),planId:'plan-original',planVersion:version,
      ruleVersion:'original-paper-score-v1',rule:'按计划止损',status:'触发',evidence:'原日报止损窗口事实',refs:['original-fill','original-observation'],evidenceRefs:['original-fill','original-observation']};
     const nextPlanCheck={status:'observed',label:'后续计划原核验符合',scope:'read-archive-window-same-account-source-symbol',accountId:'pool',source:row.source,code:row.code,
@@ -168,10 +169,19 @@ const server=http.createServer((req,res)=>{
    assert.equal(market.recentStructure.status,'observed-unverified');assert.equal(market.recentStructure.observed,3);assert.equal(market.recentStructure.medianReturnPct,-1);assert.equal(market.recentStructure.canTrade,false);
    await page.evaluate(async market=>{
      const {renderResearch}=await import('/nova/research.js');
-     const ctx={role:'edit',state:{},api:async path=>path.endsWith('decision-pipeline')?{market,ranked:[]}:market};
+     window.openedResearch=[];
+     const ctx={role:'edit',state:{},api:async (path,options)=>{
+      window.openedResearch.push({path,method:options.method||'GET'});
+      if(path.startsWith('/api/research/workspace?'))return {ok:true,result:{selectedRun:null}};
+      return path.endsWith('decision-pipeline')?{market,ranked:[]}:market;
+     }};
      document.querySelector('#mount').replaceChildren(renderResearch({sub:'desk'},ctx));
    },market);
    const structure=page.getByRole('heading',{name:'近期报价股票结构',exact:true});
+   await page.getByText('此范围缺少封存研究记录',{exact:true}).first().waitFor();
+   assert.equal(await page.evaluate(()=>window.openedResearch.some(r=>r.method!=='GET')),false);
+   await page.getByRole('button',{name:'运行决策链',exact:true}).click();
+   await page.getByRole('button',{name:'验证市场观测',exact:true}).click();
    await structure.nth(1).waitFor();
    assert.equal(await structure.count(),2);
    assert.match(await page.locator('#mount').innerText(),/涨跌幅中位数\s*-1%/);

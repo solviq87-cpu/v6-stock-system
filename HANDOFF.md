@@ -1,4 +1,5 @@
 <!-- CURRENT_CHECKPOINT_START -->
+研究决策、策略、回测、采集与记忆工作区打开时共读现有授权档案。研究计算及行情补采由具体操作触发。双端实读与回执见[逐卡验收记录](docs/validation/fayo-cards-pick-review-20261201/README.md)。
 总管双端研究归档已区分缺筛选回执、旧空清单和已确认零条。三项新增证据专项由另一个会话负责。
 总管复核了四时点复盘的交易日连续性和公开原文回执，证据三组独立分支、交接边界与组合前样本见[本轮记录](docs/validation/fayo-evidence-coordination-20261201/README.md)。
 本轮源码对标、原生回验分母、真实可卖批次与双端读权收口见[增量交接](docs/validation/fayo-final-ui-20261201/benchmark/README.md)。

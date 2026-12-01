@@ -1,3 +1,4 @@
+import {readCardArchive} from './research-card-archive.mjs';
 import {readAutomatic,researchCode} from './automatic-research.js';
 import {activeBook,bookHeaders} from './shortline/book-session.mjs';
 import {linkedPage,sampleFor} from './shortline/context.mjs';
@@ -61,6 +62,9 @@ export function renderKlineLearning(ctx){
     ctx.navigate('lab',linkedPage('backtest',{code,date,sample:sampleFor(book,sharedQuality()),strategy:name?(name.endsWith('战法')?name:name+'战法'):''}));
   },'primary');
   const linkPanel=block('正式回测','进入当前研究账户的回测。样本筛选、所选标的与交易日期会一起带入。',openBacktest);
+  const collectBars=button('补采当前标的日线',()=>{if(activeBook()!=='demo')void readArchive(false,true);});
+  collectBars.disabled=!canEdit()||book==='demo';
+  linkPanel.append(collectBars);
   if(canEdit()&&typeof ctx.navigate==='function')root.append(linkPanel);
   if(canEdit()&&typeof ctx.api==='function')root.append(synced);
   function setBusy(value){busy=value;load.disabled=appendNew.disabled=value||Boolean(ctx.signal?.aborted);save.disabled=value||!canEdit();exported.disabled=value||!report||Boolean(ctx.signal?.aborted);}
@@ -191,7 +195,7 @@ export function renderKlineLearning(ctx){
     sourceMode='';records={stock:[],market:[],sector:[],minute:[]};samples=[];selected=null;report=null;corrections=[];sourceFiles={};frozenSplit=null;
     target.textContent='未选择要修正的K线';reason.value='';refresh();
   }
-  async function readArchive(background=false){
+  async function readArchive(background=false,collect=false){
     if(!canEdit()||typeof ctx.api!=='function'||sourceMode==='csv')return;
     const turn=++sourceToken,requestedBook=book;
     const recovering=retryAt>0;
@@ -208,9 +212,11 @@ export function renderKlineLearning(ctx){
       }
       let next=syncedDataset(response.state);
       const code=ctx.stock||(background&&sourceFiles.code)||next.observation?.code||researchCode(ctx);
-      if(requestedBook!=='demo'&&(!next.stocks.size||code&&(!next.stocks.has(code)||next.stocks.get(code).at(-1).date<closeDay()))){
-        const x=await readAutomatic(ctx,code);
+      if(requestedBook!=='demo'&&(collect||!next.stocks.size||code&&(!next.stocks.has(code)||next.stocks.get(code).at(-1).date<closeDay()))){
+        const run=collect?null:(await readCardArchive(ctx,code)).selectedRun;
+        const x=collect?await readAutomatic(ctx,code):(run?.priceBasis==='unadjusted'&&run.bars?.length?{...run,stock:{bars:run.bars}}:null);
         if(turn!==sourceToken||!canEdit()||activeBook()!==requestedBook||sourceMode==='csv')return;
+        if(!x){dataset=next;paintArchive(code,background);return;}
         const bars=x.stock.bars.map(b=>({...b,role:'stock',period:'日K',code:x.symbol,name:x.name,source:'V6/'+x.provider,priceBasis:'unadjusted',volumeUnit:'shares'}));
         const existing=(response.state.bars||[]).filter(b=>b.role==='stock'&&b.code===x.symbol);
         const recorded=new Set(existing.filter(b=>b.period==='日K'||b.date?.length===10).map(b=>b.date));
@@ -247,6 +253,7 @@ export function renderKlineLearning(ctx){
       quality.value=legacyQuality(sampleFor(book));setBusy(false);refresh();
     }
     openBacktest.disabled=!canEdit();
+    collectBars.disabled=!canEdit()||book==='demo';
     save.disabled=busy||!canEdit();
     if(!canEdit()){
       reason.value='';sourceToken++;clearSynced();

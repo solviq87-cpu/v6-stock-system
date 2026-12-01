@@ -133,3 +133,10 @@
 }
 .fy-product-shell .fy-record-detail .fy-fact > dt {color: var(--product-muted)}
 .fy-product-shell .fy-record-detail .fy-fact > dd {color: var(--product-ink)}
+
+.fy-product-shell .fy-research-facts > :is(dt, dd) {
+  border-color: var(--product-line);
+  font-size: 13px;
+}
+.fy-product-shell .fy-research-facts > dt {color: var(--product-muted)}
+.fy-product-shell .fy-research-facts > dd {color: var(--product-ink)}
