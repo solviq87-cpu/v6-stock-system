@@ -1,357 +1,357 @@
 location_class	baseline_path	待核验|待核对|待确认|待补证|待验证	证据不足|证据缺失|证据不完整|置信度不足	数据缺失|数据不可用|数据源不可用|接口失效|接口异常	未披露|等待披露|尚未披露	权限不足|未授权|需要授权|permission-pending|credentials-required	来源冲突|证据冲突|source-conflict|duplicate-upstream-evidence	证据过期|数据过期|stale-quote	未知状态|缺少.{0,14}证据
-script	V6_BO/_block.js	572,1121,1123,1125,1133,1137,1144,1577,1585-1586,1595							
-script	V6_BO/_collect_changes.js	112,235							
-script	V6_BO/_decision_s9.html			74					
-script	V6_BO/_diag_empcalib.js		3						
-script	V6_BO/_dj_edit.py	107-108							
-script	V6_BO/_dm_html_check.js	668,1296,1298,1300,1308,1312,1319,1752,1760-1761,1770	846						
-script	V6_BO/_dn_html_check.js	668,1296,1298,1300,1308,1312,1319,1752,1760-1761,1770	846						
-script	V6_BO/_ds_edit1.py		57,61						
+script	V6_BO/_block.js	572,1121,1123,1125,1133,1137,1144,1577,1585-1586,1595							""
+script	V6_BO/_collect_changes.js	112,235							""
+script	V6_BO/_decision_s9.html			74					""
+script	V6_BO/_diag_empcalib.js		3						""
+script	V6_BO/_dj_edit.py	107-108							""
+script	V6_BO/_dm_html_check.js	668,1296,1298,1300,1308,1312,1319,1752,1760-1761,1770	846						""
+script	V6_BO/_dn_html_check.js	668,1296,1298,1300,1308,1312,1319,1752,1760-1761,1770	846						""
+script	V6_BO/_ds_edit1.py		57,61						""
 script	V6_BO/_du_edit1.py		110						125
-script	V6_BO/_dv_edit3.py		25						
-script	V6_BO/_ev_daily.js		280						
-script	V6_BO/_release_api.js	47							
-script	V6_BO/_release_notes.js			240					
-script	V6_BO/_scan_dh.js		62						
-script	V6_BO/_scan_gate_unknown.js			5					
-test	V6_BO/_test_adj_review.js		59						
-test	V6_BO/_test_adj_sameday.js		97						
-test	V6_BO/_test_auczt_two_metric.js		82,85						
-test	V6_BO/_test_card_fill.js			130					
-test	V6_BO/_test_collect_changes.js	67							
-test	V6_BO/_test_credibility_diag.js		3,30,103,110						
-test	V6_BO/_test_empcalib.js		4,120,166,195						
-test	V6_BO/_test_enum_gap.js		10						
-test	V6_BO/_test_error_advice.js	160							
-test	V6_BO/_test_gate_unknown.js		7	5,20,132					
-test	V6_BO/_test_hindsight.js		143,200						
-test	V6_BO/_test_holdings_ghost_guard.js		104						
-test	V6_BO/_test_lhb.js			97					
-test	V6_BO/_test_nextplan.js		258						
-test	V6_BO/_test_pool_hard_dim.js		55-56						
-test	V6_BO/_test_priv_channel.js	192							
-test	V6_BO/_test_release_api.js	30							
-test	V6_BO/_test_review_empty.js			100					
-v6-bo-root	V6_BO/analysis.js		1505	758,1066					
-v6-bo-root	V6_BO/bazi.js	228	279,379						
-other	V6_BO/config/data-source-catalog.json					7-15			
-other	V6_BO/config/data-source-registry-2026.json					325,335,345,355,365,375,385,405,495,565,575,585,595,605,615,625,635,645,655,665,675,685,875,885,925,995,1015			
+script	V6_BO/_dv_edit3.py		25						""
+script	V6_BO/_ev_daily.js		280						""
+script	V6_BO/_release_api.js	47							""
+script	V6_BO/_release_notes.js			240					""
+script	V6_BO/_scan_dh.js		62						""
+script	V6_BO/_scan_gate_unknown.js			5					""
+test	V6_BO/_test_adj_review.js		59						""
+test	V6_BO/_test_adj_sameday.js		97						""
+test	V6_BO/_test_auczt_two_metric.js		82,85						""
+test	V6_BO/_test_card_fill.js			130					""
+test	V6_BO/_test_collect_changes.js	67							""
+test	V6_BO/_test_credibility_diag.js		3,30,103,110						""
+test	V6_BO/_test_empcalib.js		4,120,166,195						""
+test	V6_BO/_test_enum_gap.js		10						""
+test	V6_BO/_test_error_advice.js	160							""
+test	V6_BO/_test_gate_unknown.js		7	5,20,132					""
+test	V6_BO/_test_hindsight.js		143,200						""
+test	V6_BO/_test_holdings_ghost_guard.js		104						""
+test	V6_BO/_test_lhb.js			97					""
+test	V6_BO/_test_nextplan.js		258						""
+test	V6_BO/_test_pool_hard_dim.js		55-56						""
+test	V6_BO/_test_priv_channel.js	192							""
+test	V6_BO/_test_release_api.js	30							""
+test	V6_BO/_test_review_empty.js			100					""
+v6-bo-root	V6_BO/analysis.js		1505	758,1066					""
+v6-bo-root	V6_BO/bazi.js	228	279,379						""
+other	V6_BO/config/data-source-catalog.json					7-15			""
+other	V6_BO/config/data-source-registry-2026.json					325,335,345,355,365,375,385,405,495,565,575,585,595,605,615,625,635,645,655,665,675,685,875,885,925,995,1015			""
 other	V6_BO/config/push-rules/conditional-prohibited.v1.json	1030	21,41,61,81,101,121,141,161,181,201,221,241,261,281,301,321,341,361,381,401,421,441,461,481,501,521,541,561,581,601,621,641,661,681,701,721,741,761,781,801,821,841,861,881,901,921,941,961,981,1001,1021,1041,1061,1081,1101,1121,1141,1161,1181,1201,1221,1241,1261,1281,1301,1321,1341,1361,1381,1401,1421,1441,1461,1481,1501,1521,1541,1561,1581						21,41,61,81,101,121,141,161,181,201,221,241,261,301,321,341,361,381,401,421,441,461,501,521,541,561,581,601,621,641,661,681,701,721,741,761,781,801,821,861,881,901,941,961,1441
-other	V6_BO/config/push-rules/mandatory.v1.json		162,255,416,531,669,784,807,1014,1083,1267,1313,1359,1382	92,599,738,898			386,822		
+other	V6_BO/config/push-rules/mandatory.v1.json		162,255,416,531,669,784,807,1014,1083,1267,1313,1359,1382	92,599,738,898			386,822		""
 other	V6_BO/config/push-rules/workflow-priority.v1.json		178,289				38		169
 archive-doc-or-historical	V6_BO/docs/push-rules/acceptance-examples.v1.json								1044
-archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-business-integration-20261130/MATRIX_BEFORE_THIS_ROUND.json						872		
+archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-business-integration-20261130/MATRIX_BEFORE_THIS_ROUND.json						872		""
 archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-business-integration-20261130/operations-wire/server.before.js	5498,10497,10615,12289,19177,21822,23651,23720,23746,23749,23782,23802,23805	1928,1955,2287,2295,2300,2304,2315,3422,3501,5306,5311,6096,6173,6334,7521,7870,13829,15885,18924,25590	3961,5213,8060,17852,18062,20393,24452		24902,24933			15896
 archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-business-integration-20261130/preferences/center.3eb96d9.js								253
 archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-business-integration-20261130/preferences/ui-audit/UI_API_MATRIX.json	343							229
-archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-business-integration-20261130/preferences/ui-audit/investment-assistant-ui.before.test.js	137							
-archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-business-integration-20261130/preferences/ui-audit/investment-assistant-view.before.mjs	71,99,167,251,271-272,281							
-archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-continuation-20261130/ACCEPTANCE_MATRIX.json						1021		
-archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-continuation-20261130/producer-integration/callsites.json	758		518					
-archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-integrated-fixes-20261130/PARENT_VALIDATION.json						1370		
-archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-push-continuation-20261130/ci-midnight-followup/first-candidate/ACCEPTANCE_MATRIX.before-followup.json						930		
-archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-push-continuation-20261130/evidence/snapshot/assistant-snapshot-sources.before-readback.js	90							
-archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-recovery-20261130/ACCEPTANCE_MATRIX.json	107							
-archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-recovery-20261130/MASTER_TABLE.html	3							
-archive-doc-or-historical	V6_BO/docs/validation/fayo-push-integration-final-20261130/ACCEPTANCE_MATRIX.json						497		
-archive-doc-or-historical	V6_BO/docs/validation/source-truth-20261126/route-integration-review.json					1118,1139,1160,1181,1202,1236,1270,1312,1501,1661,1682,1703,1724,1745,1766,1787,1808,1829,1850,1884,1905,1926,2386,2407,2491,2638,2680			
-archive-doc-or-historical	V6_BO/docs/validation/source-truth-20261126/routes.json					27,1801,1845,1889,1933,1977,2040,2103,2191,2587,2907,2951,2995,3039,3083,3127,3171,3215,3259,3303,3359,3403,3447,4337,4381,4557,4865,4953			
-v6-bo-root	V6_BO/holdings.js		758,963						
-archive-doc-or-historical	V6_BO/integration/catalog-live-result.json					1			
-archive-doc-or-historical	V6_BO/integration/six-photo-active-probe-20261106bi.json					1			
-archive-doc-or-historical	V6_BO/integration/six-photo-final-live-20261106bi.json					1			
-archive-doc-or-historical	V6_BO/integration/six-photo-live-20261106bi.json					1			
-v6-bo-root	V6_BO/kline_lang.js	25							
-v6-bo-root	V6_BO/myrules.js	317	144,152,317						
-v6-bo-root	V6_BO/nextplan.js		229,237						
-other	V6_BO/public/assets/adaptive-workbench.js		4						
-other	V6_BO/public/assets/app.js	65,95,1206,2076,2078,2080,2088,2092,2099,2556,2564-2565,2574	455,928,1466,3346	689					
-other	V6_BO/public/assets/complete-workbench.js	301-302	27,66,159,205,291			335			
-other	V6_BO/public/assets/linked-intelligence-workbench.js		188						
+archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-business-integration-20261130/preferences/ui-audit/investment-assistant-ui.before.test.js	137							""
+archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-business-integration-20261130/preferences/ui-audit/investment-assistant-view.before.mjs	71,99,167,251,271-272,281							""
+archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-continuation-20261130/ACCEPTANCE_MATRIX.json						1021		""
+archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-continuation-20261130/producer-integration/callsites.json	758		518					""
+archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-integrated-fixes-20261130/PARENT_VALIDATION.json						1370		""
+archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-push-continuation-20261130/ci-midnight-followup/first-candidate/ACCEPTANCE_MATRIX.before-followup.json						930		""
+archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-push-continuation-20261130/evidence/snapshot/assistant-snapshot-sources.before-readback.js	90							""
+archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-recovery-20261130/ACCEPTANCE_MATRIX.json	107							""
+archive-doc-or-historical	V6_BO/docs/validation/fayo-assistant-recovery-20261130/MASTER_TABLE.html	3							""
+archive-doc-or-historical	V6_BO/docs/validation/fayo-push-integration-final-20261130/ACCEPTANCE_MATRIX.json						497		""
+archive-doc-or-historical	V6_BO/docs/validation/source-truth-20261126/route-integration-review.json					1118,1139,1160,1181,1202,1236,1270,1312,1501,1661,1682,1703,1724,1745,1766,1787,1808,1829,1850,1884,1905,1926,2386,2407,2491,2638,2680			""
+archive-doc-or-historical	V6_BO/docs/validation/source-truth-20261126/routes.json					27,1801,1845,1889,1933,1977,2040,2103,2191,2587,2907,2951,2995,3039,3083,3127,3171,3215,3259,3303,3359,3403,3447,4337,4381,4557,4865,4953			""
+v6-bo-root	V6_BO/holdings.js		758,963						""
+archive-doc-or-historical	V6_BO/integration/catalog-live-result.json					1			""
+archive-doc-or-historical	V6_BO/integration/six-photo-active-probe-20261106bi.json					1			""
+archive-doc-or-historical	V6_BO/integration/six-photo-final-live-20261106bi.json					1			""
+archive-doc-or-historical	V6_BO/integration/six-photo-live-20261106bi.json					1			""
+v6-bo-root	V6_BO/kline_lang.js	25							""
+v6-bo-root	V6_BO/myrules.js	317	144,152,317						""
+v6-bo-root	V6_BO/nextplan.js		229,237						""
+other	V6_BO/public/assets/adaptive-workbench.js		4						""
+other	V6_BO/public/assets/app.js	65,95,1206,2076,2078,2080,2088,2092,2099,2556,2564-2565,2574	455,928,1466,3346	689					""
+other	V6_BO/public/assets/complete-workbench.js	301-302	27,66,159,205,291			335			""
+other	V6_BO/public/assets/linked-intelligence-workbench.js		188						""
 other	V6_BO/public/assets/market-linkage-card.js	134	49,78,87,95,107,121,134,152,160						11,42
-other	V6_BO/public/assets/news-evidence-workbench.js					44			
-other	V6_BO/public/assets/original-workspace.js	123							
-other	V6_BO/public/assets/picks-followup.js	12							
-other	V6_BO/public/assets/picks-page.js	75,121,129		226				82	
-other	V6_BO/public/assets/picks-three-k.js	27,194							
-other	V6_BO/public/assets/reference-portal.js	65,89,226,303,308							
-other	V6_BO/public/assets/research-decision-review.js	62	9,75,105						
-other	V6_BO/public/assets/research-risk-center.js	45				25,71			
-other	V6_BO/public/assets/research-workspace.js	255	18,197,224,230,249,255						
-other	V6_BO/public/assets/review-event-evidence.js		70			174			
-other	V6_BO/public/assets/stock-capture-workbench.js		78						
-other	V6_BO/public/assets/stock-list-import.js	12							
+other	V6_BO/public/assets/news-evidence-workbench.js					44			""
+other	V6_BO/public/assets/original-workspace.js	123							""
+other	V6_BO/public/assets/picks-followup.js	12							""
+other	V6_BO/public/assets/picks-page.js	75,121,129		226				82	""
+other	V6_BO/public/assets/picks-three-k.js	27,194							""
+other	V6_BO/public/assets/reference-portal.js	65,89,226,303,308							""
+other	V6_BO/public/assets/research-decision-review.js	62	9,75,105						""
+other	V6_BO/public/assets/research-risk-center.js	45				25,71			""
+other	V6_BO/public/assets/research-workspace.js	255	18,197,224,230,249,255						""
+other	V6_BO/public/assets/review-event-evidence.js		70			174			""
+other	V6_BO/public/assets/stock-capture-workbench.js		78						""
+other	V6_BO/public/assets/stock-list-import.js	12							""
 other	V6_BO/public/assets/terminal-dashboard.js	35,226,290,303-304,330,376,379,402,409,411,414-415,434							515
-other	V6_BO/public/assets/v6-market-radar.js			37,56					
-other	V6_BO/public/assets/v6-studio-areas.js	67,72							
-other	V6_BO/public/assets/v6-studio.js	62,65,157	114	252					
-other	V6_BO/public/auction-picks.html	37							
-other	V6_BO/public/index.html	472,475,479							
-other	V6_BO/public/mobile.html	353,380,400							
-nova-ui	V6_BO/public/nova/advanced-risk-view.js	156	7,11,23,25,36,138,148						
-nova-ui	V6_BO/public/nova/app.js	289							
-nova-ui	V6_BO/public/nova/capital-policy-workspaces.mjs	9,13,44,56,60,78,80							
-nova-ui	V6_BO/public/nova/close-review.js	15,273,284			286				
-nova-ui	V6_BO/public/nova/daily-pick-review.mjs	5,52,56,58							
-nova-ui	V6_BO/public/nova/decision-brief.mjs	76,87,93-94,102-104,106,123,128,131,146		122			146		
-nova-ui	V6_BO/public/nova/decision-model.mjs	39							
+other	V6_BO/public/assets/v6-market-radar.js			37,56					""
+other	V6_BO/public/assets/v6-studio-areas.js	67,72							""
+other	V6_BO/public/assets/v6-studio.js	62,65,157	114	252					""
+other	V6_BO/public/auction-picks.html	37							""
+other	V6_BO/public/index.html	472,475,479							""
+other	V6_BO/public/mobile.html	353,380,400							""
+nova-ui	V6_BO/public/nova/advanced-risk-view.js	156	7,11,23,25,36,138,148						""
+nova-ui	V6_BO/public/nova/app.js	289							""
+nova-ui	V6_BO/public/nova/capital-policy-workspaces.mjs	9,13,44,56,60,78,80							""
+nova-ui	V6_BO/public/nova/close-review.js	15,273,284			286				""
+nova-ui	V6_BO/public/nova/daily-pick-review.mjs	5,52,56,58							""
+nova-ui	V6_BO/public/nova/decision-brief.mjs	76,87,93-94,102-104,106,123,128,131,146		122			146		""
+nova-ui	V6_BO/public/nova/decision-model.mjs	39							""
 nova-ui	V6_BO/public/nova/decision-view.mjs	67,178,189,192,197							15,28
 nova-ui	V6_BO/public/nova/deep-research.js	10,206,258,260,290	4						11,207
-nova-ui	V6_BO/public/nova/event-research.mjs	5,43,223,228							
+nova-ui	V6_BO/public/nova/event-research.mjs	5,43,223,228							""
 nova-ui	V6_BO/public/nova/evidence-workbench.mjs	218	38,40,269,281						234
 nova-ui	V6_BO/public/nova/evolution-view.js	10	7						7
-nova-ui	V6_BO/public/nova/execution-evidence.mjs	29							
-nova-ui	V6_BO/public/nova/home-layout.js	165							
-nova-ui	V6_BO/public/nova/home-pick-readout.mjs	24,27							
-nova-ui	V6_BO/public/nova/home-session.mjs	18,26,47							
+nova-ui	V6_BO/public/nova/execution-evidence.mjs	29							""
+nova-ui	V6_BO/public/nova/home-layout.js	165							""
+nova-ui	V6_BO/public/nova/home-pick-readout.mjs	24,27							""
+nova-ui	V6_BO/public/nova/home-session.mjs	18,26,47							""
 nova-ui	V6_BO/public/nova/intelligence-view.mjs	186,190,218	191,218,243,274-275,294,308						139
-nova-ui	V6_BO/public/nova/investment-assistant-view.mjs	73,101,126,128,130,134,210,297,326-327,337							
+nova-ui	V6_BO/public/nova/investment-assistant-view.mjs	73,101,126,128,130,134,210,297,326-327,337							""
 nova-ui	V6_BO/public/nova/kline-learning-view.js		16,134						179
-nova-ui	V6_BO/public/nova/manual-loop.js		217,469						
-nova-ui	V6_BO/public/nova/market-evidence.js	66,244,287,299,315,317,335,361,364,367							
-nova-ui	V6_BO/public/nova/market.js	50-51,57,105-106,109,131,484,1032-1033,1035-1036,1040,1045,1101,1201,1204,1208	1035,1268				1086		
-nova-ui	V6_BO/public/nova/operations.js	188,259,284-285,348,350,359,406,445,473,492-493,554,556,617,649,657,727	350,887						
-nova-ui	V6_BO/public/nova/participation-lifecycle.js	45,184,334							
-nova-ui	V6_BO/public/nova/research-extensions.js		58						
+nova-ui	V6_BO/public/nova/manual-loop.js		217,469						""
+nova-ui	V6_BO/public/nova/market-evidence.js	66,244,287,299,315,317,335,361,364,367							""
+nova-ui	V6_BO/public/nova/market.js	50-51,57,105-106,109,131,484,1032-1033,1035-1036,1040,1045,1101,1201,1204,1208	1035,1268				1086		""
+nova-ui	V6_BO/public/nova/operations.js	188,259,284-285,348,350,359,406,445,473,492-493,554,556,617,649,657,727	350,887						""
+nova-ui	V6_BO/public/nova/participation-lifecycle.js	45,184,334							""
+nova-ui	V6_BO/public/nova/research-extensions.js		58						""
 nova-ui	V6_BO/public/nova/research-records.js		45						147
 nova-ui	V6_BO/public/nova/research.js	113,376-377,388,390							201
-nova-ui	V6_BO/public/nova/review-pool.js	21,35,38,42,47,54,56,64,67-70		67					
-nova-ui	V6_BO/public/nova/risk-workbench-view.mjs	24,100	22,196,246-247,250,257,261,267,279,296,300,330	17,80,89			22	17,22	
-nova-ui	V6_BO/public/nova/shortline/backtest.mjs	821							
-nova-ui	V6_BO/public/nova/shortline/learning.mjs	607,648							
-nova-ui	V6_BO/public/nova/shortline/market.mjs	172,420							
-nova-ui	V6_BO/public/nova/shortline/review.mjs	357							
-nova-ui	V6_BO/public/nova/shortline/web-notices.mjs					49			
-nova-ui	V6_BO/public/nova/stock-roles.js	84,91							
+nova-ui	V6_BO/public/nova/review-pool.js	21,35,38,42,47,54,56,64,67-70		67					""
+nova-ui	V6_BO/public/nova/risk-workbench-view.mjs	24,100	22,196,246-247,250,257,261,267,279,296,300,330	17,80,89			22	17,22	""
+nova-ui	V6_BO/public/nova/shortline/backtest.mjs	821							""
+nova-ui	V6_BO/public/nova/shortline/learning.mjs	607,648							""
+nova-ui	V6_BO/public/nova/shortline/market.mjs	172,420							""
+nova-ui	V6_BO/public/nova/shortline/review.mjs	357							""
+nova-ui	V6_BO/public/nova/shortline/web-notices.mjs					49			""
+nova-ui	V6_BO/public/nova/stock-roles.js	84,91							""
 nova-ui	V6_BO/public/nova/terminal-workbench.js	19-20,53,122,147-148,170,183,189,199,363,372,376,379,381,527,585							109
 nova-ui	V6_BO/public/nova/turnover-crowding-view.mjs						5		59
-nova-ui	V6_BO/public/nova/ui.js	134,165-166							
-nova-ui	V6_BO/public/nova/workbook-view.js	18,20							
-other	V6_BO/public/picks.html	75							
-other	V6_BO/public/reference-dashboard.html	30-31,35-36							
+nova-ui	V6_BO/public/nova/ui.js	134,165-166							""
+nova-ui	V6_BO/public/nova/workbook-view.js	18,20							""
+other	V6_BO/public/picks.html	75							""
+other	V6_BO/public/reference-dashboard.html	30-31,35-36							""
 other	V6_BO/public/research.html	76	102						132
 other	V6_BO/public/v6-market-radar.html	3	3						3
-other	V6_BO/public/v6-paper.html	19,25							
-other	V6_BO/public/v6-research.html	11	19						
+other	V6_BO/public/v6-paper.html	19,25							""
+other	V6_BO/public/v6-research.html	11	19						""
 other	V6_BO/public/v6-studio.html								62,71
-other	V6_BO/public/v6-validation.html	16,20-21							
-script	V6_BO/scripts/check-critical-mutations.js							9	
-script	V6_BO/scripts/fayo-browser-check.js	269							
-script	V6_BO/scripts/fayo-decision-browser-check.js	317							
-script	V6_BO/scripts/fayo-deep-research-browser-check.js	218	172,218						
+other	V6_BO/public/v6-validation.html	16,20-21							""
+script	V6_BO/scripts/check-critical-mutations.js							9	""
+script	V6_BO/scripts/fayo-browser-check.js	269							""
+script	V6_BO/scripts/fayo-decision-browser-check.js	317							""
+script	V6_BO/scripts/fayo-deep-research-browser-check.js	218	172,218						""
 script	V6_BO/scripts/fayo-evolution-browser-check.js								18
-script	V6_BO/scripts/fayo-research-discipline-browser-check.js		94						
-script	V6_BO/scripts/optional-research-sources.py					81			
-script	V6_BO/scripts/private-risk-monitor.js					43			
-script	V6_BO/scripts/research-repair-patterns.js		109-110						
-script	V6_BO/scripts/sector-daily-chain.js		163						
-script	V6_BO/scripts/six-photo-sources.py					34			
+script	V6_BO/scripts/fayo-research-discipline-browser-check.js		94						""
+script	V6_BO/scripts/optional-research-sources.py					81			""
+script	V6_BO/scripts/private-risk-monitor.js					43			""
+script	V6_BO/scripts/research-repair-patterns.js		109-110						""
+script	V6_BO/scripts/sector-daily-chain.js		163						""
+script	V6_BO/scripts/six-photo-sources.py					34			""
 script	V6_BO/scripts/ui-original-workspace-browser-check.js								60
-script	V6_BO/scripts/ui-research-decision-review-check.js		18						
-script	V6_BO/scripts/ui-stock-list-import-browser-check.js	47,77							
-script	V6_BO/scripts/ui-v6-studio-browser-check.js	22							
-script	V6_BO/scripts/validate-fayo-ledger.py	44							
+script	V6_BO/scripts/ui-research-decision-review-check.js		18						""
+script	V6_BO/scripts/ui-stock-list-import-browser-check.js	47,77							""
+script	V6_BO/scripts/ui-v6-studio-browser-check.js	22							""
+script	V6_BO/scripts/validate-fayo-ledger.py	44							""
 script	V6_BO/scripts/verify-repair-assistant-compatibility.js								72
 v6-bo-root	V6_BO/server.js	5632,10685,10803,12564,14446,19801,22499,22946-22947,24353,24467,24493,24497,24536,24556,24559	2010,2037,2369,2377,2382,2386,2397,3504,3583,5428,5433,6234,6311,6472,7675,8024,14284,15950,16505,19522,19548,26462	4082,5335,8214,18472,18682,21019,25270		25720,25751			13142,16516
-v6-bo-src	V6_BO/src/core/advanced-account-risk.js		127						
+v6-bo-src	V6_BO/src/core/advanced-account-risk.js		127						""
 v6-bo-src	V6_BO/src/core/advanced-portfolio-evidence.js								117
-v6-bo-src	V6_BO/src/core/auction-resonance-basis.js	22							
-v6-bo-src	V6_BO/src/core/catalyst-window-review.js				28				
-v6-bo-src	V6_BO/src/core/center-history.js						431		
-v6-bo-src	V6_BO/src/core/continuous-research-ops.js					102			
+v6-bo-src	V6_BO/src/core/auction-resonance-basis.js	22							""
+v6-bo-src	V6_BO/src/core/catalyst-window-review.js				28				""
+v6-bo-src	V6_BO/src/core/center-history.js						431		""
+v6-bo-src	V6_BO/src/core/continuous-research-ops.js					102			""
 v6-bo-src	V6_BO/src/core/corporate-settlements.js								11
-v6-bo-src	V6_BO/src/core/crowding-shadow-review.js	272	136,241						
-v6-bo-src	V6_BO/src/core/daily-research.js		34						
+v6-bo-src	V6_BO/src/core/crowding-shadow-review.js	272	136,241						""
+v6-bo-src	V6_BO/src/core/daily-research.js		34						""
 v6-bo-src	V6_BO/src/core/dashboard-view.js	46,140,242-243,280,295-296							128
-v6-bo-src	V6_BO/src/core/data-source-lineage.js					17			
-v6-bo-src	V6_BO/src/core/data-source-readiness-audit.js					303			
-v6-bo-src	V6_BO/src/core/decision-center.js	17,140					46		
+v6-bo-src	V6_BO/src/core/data-source-lineage.js					17			""
+v6-bo-src	V6_BO/src/core/data-source-readiness-audit.js					303			""
+v6-bo-src	V6_BO/src/core/decision-center.js	17,140					46		""
 v6-bo-src	V6_BO/src/core/decision-model.mjs	51,191,209,245,261,388	260						259
 v6-bo-src	V6_BO/src/core/decision-research-pipeline.js		35						27
 v6-bo-src	V6_BO/src/core/deep-decision-research.js		257,581						136,378
-v6-bo-src	V6_BO/src/core/deep-research-evidence.js		711				220		
+v6-bo-src	V6_BO/src/core/deep-research-evidence.js		711				220		""
 v6-bo-src	V6_BO/src/core/effective-risk-evidence.js		163						193
 v6-bo-src	V6_BO/src/core/evolution-market-evidence.js								82,322,401
-v6-bo-src	V6_BO/src/core/evolution-research-statistics.js				725				
+v6-bo-src	V6_BO/src/core/evolution-research-statistics.js				725				""
 v6-bo-src	V6_BO/src/core/evolution-workflow.js	212,427,495,503,505,508,520,531,538	174,351,527						502,538
-v6-bo-src	V6_BO/src/core/factor-marginal-contribution.js		33,38						
-v6-bo-src	V6_BO/src/core/factor-shadow-evolution.js					148			
-v6-bo-src	V6_BO/src/core/fayo-research-governance.js	286							
-v6-bo-src	V6_BO/src/core/fund-history-cache.js		109						
+v6-bo-src	V6_BO/src/core/factor-marginal-contribution.js		33,38						""
+v6-bo-src	V6_BO/src/core/factor-shadow-evolution.js					148			""
+v6-bo-src	V6_BO/src/core/fayo-research-governance.js	286							""
+v6-bo-src	V6_BO/src/core/fund-history-cache.js		109						""
 v6-bo-src	V6_BO/src/core/imported-risk-evidence.js						35		31
 v6-bo-src	V6_BO/src/core/intelligence-research.js						202,314,344,901		875
 v6-bo-src	V6_BO/src/core/intelligence-templates.js								104,242
 v6-bo-src	V6_BO/src/core/intelligence-visuals.js								88
 v6-bo-src	V6_BO/src/core/investment-assistant-center.js								326
-v6-bo-src	V6_BO/src/core/investment-assistant-message.js	265	92,269,337						
-v6-bo-src	V6_BO/src/core/learning-profile-registry.js		170						
-v6-bo-src	V6_BO/src/core/lhb-evidence.js		41						
-v6-bo-src	V6_BO/src/core/manual-holding-risk-watch.js	109					83,106-107		
-v6-bo-src	V6_BO/src/core/market-data-center.js		87						
-v6-bo-src	V6_BO/src/core/market-data-quality.js			147					
-v6-bo-src	V6_BO/src/core/model-forward-evaluation.js		132						
-v6-bo-src	V6_BO/src/core/multi-source-price-consensus.js						160	101	
-v6-bo-src	V6_BO/src/core/notification-delivery-view.js	37							
-v6-bo-src	V6_BO/src/core/optional-research-view.js					7			
+v6-bo-src	V6_BO/src/core/investment-assistant-message.js	265	92,269,337						""
+v6-bo-src	V6_BO/src/core/learning-profile-registry.js		170						""
+v6-bo-src	V6_BO/src/core/lhb-evidence.js		41						""
+v6-bo-src	V6_BO/src/core/manual-holding-risk-watch.js	109					83,106-107		""
+v6-bo-src	V6_BO/src/core/market-data-center.js		87						""
+v6-bo-src	V6_BO/src/core/market-data-quality.js			147					""
+v6-bo-src	V6_BO/src/core/model-forward-evaluation.js		132						""
+v6-bo-src	V6_BO/src/core/multi-source-price-consensus.js						160	101	""
+v6-bo-src	V6_BO/src/core/notification-delivery-view.js	37							""
+v6-bo-src	V6_BO/src/core/optional-research-view.js					7			""
 v6-bo-src	V6_BO/src/core/paper-account-reconciliation.js								177
-v6-bo-src	V6_BO/src/core/paper-application-service.js		87,135						
-v6-bo-src	V6_BO/src/core/paper-conditional-orders.js	201,272,277							
+v6-bo-src	V6_BO/src/core/paper-application-service.js		87,135						""
+v6-bo-src	V6_BO/src/core/paper-conditional-orders.js	201,272,277							""
 v6-bo-src	V6_BO/src/core/paper-decision-plan.js	294	332				188		320
-v6-bo-src	V6_BO/src/core/paper-execution-checklist.js		14,137						
-v6-bo-src	V6_BO/src/core/paper-monitor.js			19		58			
-v6-bo-src	V6_BO/src/core/paper-plan-observation-store.js		117						
+v6-bo-src	V6_BO/src/core/paper-execution-checklist.js		14,137						""
+v6-bo-src	V6_BO/src/core/paper-monitor.js			19		58			""
+v6-bo-src	V6_BO/src/core/paper-plan-observation-store.js		117						""
 v6-bo-src	V6_BO/src/core/paper-plan-observer.js								135,175
 v6-bo-src	V6_BO/src/core/paper-replay.js								42
-v6-bo-src	V6_BO/src/core/paper-service.js					17			
-v6-bo-src	V6_BO/src/core/parallel-market.js		16						
+v6-bo-src	V6_BO/src/core/paper-service.js					17			""
+v6-bo-src	V6_BO/src/core/parallel-market.js		16						""
 v6-bo-src	V6_BO/src/core/participation-monitor.js	291							93,158
 v6-bo-src	V6_BO/src/core/participation-plan.js					323			199,283
 v6-bo-src	V6_BO/src/core/performance-statistics.js								15
-v6-bo-src	V6_BO/src/core/private-risk-feishu-delivery.js	63							
+v6-bo-src	V6_BO/src/core/private-risk-feishu-delivery.js	63							""
 v6-bo-src	V6_BO/src/core/probability-reliability-sources.js								95,108
-v6-bo-src	V6_BO/src/core/probability-reliability-store.js	244							
-v6-bo-src	V6_BO/src/core/probability-reliability.js		49						
+v6-bo-src	V6_BO/src/core/probability-reliability-store.js	244							""
+v6-bo-src	V6_BO/src/core/probability-reliability.js		49						""
 v6-bo-src	V6_BO/src/core/product-quality-evaluation.js							21,149	105
 v6-bo-src	V6_BO/src/core/public-stock-financials.js								40,52
-v6-bo-src	V6_BO/src/core/push-rules/index.js	220					285		
+v6-bo-src	V6_BO/src/core/push-rules/index.js	220					285		""
 v6-bo-src	V6_BO/src/core/python-three-round-evidence.js								6
 v6-bo-src	V6_BO/src/core/quant-picks-eod-freeze.js								36
-v6-bo-src	V6_BO/src/core/quote-dual-source-diagnostic.js						53		
-v6-bo-src	V6_BO/src/core/quote-source-window-quality.js						11,96,104,151		
+v6-bo-src	V6_BO/src/core/quote-dual-source-diagnostic.js						53		""
+v6-bo-src	V6_BO/src/core/quote-source-window-quality.js						11,96,104,151		""
 v6-bo-src	V6_BO/src/core/recommendation-evidence-review.js		61						40,42,53
-v6-bo-src	V6_BO/src/core/research-daily-conclusion.js	47,50	94						
+v6-bo-src	V6_BO/src/core/research-daily-conclusion.js	47,50	94						""
 v6-bo-src	V6_BO/src/core/research-decision-review.js		169,227						256
-v6-bo-src	V6_BO/src/core/research-explanation-projection.js	84							
+v6-bo-src	V6_BO/src/core/research-explanation-projection.js	84							""
 v6-bo-src	V6_BO/src/core/research-interaction-workbench.js		159,428,480	161-162					607
-v6-bo-src	V6_BO/src/core/research-problem-intake.js		12						
+v6-bo-src	V6_BO/src/core/research-problem-intake.js		12						""
 v6-bo-src	V6_BO/src/core/research-risk-center.js						91		73
-v6-bo-src	V6_BO/src/core/research-risk-gate.js		101						
+v6-bo-src	V6_BO/src/core/research-risk-gate.js		101						""
 v6-bo-src	V6_BO/src/core/research-workspace-decision.js		207,322						15,162
 v6-bo-src	V6_BO/src/core/risk-action-evidence.js	120,153,284	31				134,238		148,192,259
 v6-bo-src	V6_BO/src/core/risk-alert-lifecycle.js								120
-v6-bo-src	V6_BO/src/core/risk-evidence-view.js		22						
+v6-bo-src	V6_BO/src/core/risk-evidence-view.js		22						""
 v6-bo-src	V6_BO/src/core/risk-state-contract.js								196,205
 v6-bo-src	V6_BO/src/core/risk-workbench.js		18-19,57,75				17,22,225,249,251		289
-v6-bo-src	V6_BO/src/core/runtime-acceptance.js						242,350,487,630		
-v6-bo-src	V6_BO/src/core/six-photo-backups.js					113	85		
+v6-bo-src	V6_BO/src/core/runtime-acceptance.js						242,350,487,630		""
+v6-bo-src	V6_BO/src/core/six-photo-backups.js					113	85		""
 v6-bo-src	V6_BO/src/core/stock-observation-research.js		108,122						50
 v6-bo-src	V6_BO/src/core/stock-observation-store.js								97
 v6-bo-src	V6_BO/src/core/strategy-evidence-replay.js								75
-v6-bo-src	V6_BO/src/core/strategy-health-monitor.js		126						
-v6-bo-src	V6_BO/src/core/system-readiness.js						64		
-v6-bo-src	V6_BO/src/core/trading-fees.js		40						
-v6-bo-src	V6_BO/src/research/dabanke-disclosures.js	83							
-v6-bo-src	V6_BO/src/research/shortline-pressure.js			128					
-v6-bo-src	V6_BO/src/server/assistant-snapshot-sources.js	90							
+v6-bo-src	V6_BO/src/core/strategy-health-monitor.js		126						""
+v6-bo-src	V6_BO/src/core/system-readiness.js						64		""
+v6-bo-src	V6_BO/src/core/trading-fees.js		40						""
+v6-bo-src	V6_BO/src/research/dabanke-disclosures.js	83							""
+v6-bo-src	V6_BO/src/research/shortline-pressure.js			128					""
+v6-bo-src	V6_BO/src/server/assistant-snapshot-sources.js	90							""
 v6-bo-src	V6_BO/src/server/decision-feedback-runtime.js								183
 v6-bo-src	V6_BO/src/server/paper-execution-checklist-cache.js								14
 v6-bo-src	V6_BO/src/server/paper-execution-report-runtime.js								16
 v6-bo-src	V6_BO/src/server/repair-pattern-delivery.js								104
-v6-bo-src	V6_BO/src/server/repair-pattern-observation-reader.js		56						
-v6-bo-src	V6_BO/src/server/risk-workbench-runtime.js						243,283,290,295		
+v6-bo-src	V6_BO/src/server/repair-pattern-observation-reader.js		56						""
+v6-bo-src	V6_BO/src/server/risk-workbench-runtime.js						243,283,290,295		""
 v6-bo-src	V6_BO/src/strategy/auction-evidence-rules.js								102
 v6-bo-src	V6_BO/src/strategy/candidate-rationale.js	154	24-25				62		190
-v6-bo-src	V6_BO/src/strategy/holding-signal-evidence.js	22							
-v6-bo-src	V6_BO/src/strategy/issuer-event-linkage.js	150,160							
-v6-bo-src	V6_BO/src/strategy/repair-pattern-plan.js	277	13						
-v6-bo-src	V6_BO/src/strategy/repair-pattern-research.js		32,584	471				102	
+v6-bo-src	V6_BO/src/strategy/holding-signal-evidence.js	22							""
+v6-bo-src	V6_BO/src/strategy/issuer-event-linkage.js	150,160							""
+v6-bo-src	V6_BO/src/strategy/repair-pattern-plan.js	277	13						""
+v6-bo-src	V6_BO/src/strategy/repair-pattern-research.js		32,584	471				102	""
 v6-bo-src	V6_BO/src/strategy/research36.js								52,54
-v6-bo-src	V6_BO/src/strategy/rule-comparison.js		79						
-v6-bo-src	V6_BO/src/strategy/volume-profile-research.js						156		
+v6-bo-src	V6_BO/src/strategy/rule-comparison.js		79						""
+v6-bo-src	V6_BO/src/strategy/volume-profile-research.js						156		""
 v6-bo-src	V6_BO/src/strategy/weak-market-sector-preference.js								17
-other	V6_BO/strategies/research-playbooks.json			115					
-other	V6_BO/strategies/research36.json	6	1281					1034	
-test	V6_BO/tests/c-closeout-notification-integration.test.js	29							
-test	V6_BO/tests/data-source-catalog.test.js					4-5			
-test	V6_BO/tests/data-source-lineage.test.js					62,100-101			
-test	V6_BO/tests/data-source-readiness-audit.test.js					357			
-test	V6_BO/tests/data-source-runtime-usage.test.js					25			
-test	V6_BO/tests/deep-research-evidence.test.js						143		
-test	V6_BO/tests/fayo-d-quote-class-integrity.test.js						58		
-test	V6_BO/tests/fayo-d-readiness-coverage-integrity.test.js						31		
-test	V6_BO/tests/fayo-d-source-quality-history.test.js						118		
-test	V6_BO/tests/fayo-decision-model.test.js	241,243							
-test	V6_BO/tests/fayo-event-research.test.mjs	126							
-test	V6_BO/tests/fayo-evidence-continuation-backend.test.js		61						
-test	V6_BO/tests/fayo-home-selection.test.js	61							
-test	V6_BO/tests/fayo-market-evidence.test.js	164							
-test	V6_BO/tests/fayo-market-recovery-ui.test.js	93							
-test	V6_BO/tests/fayo-nextplan-checks.test.js		69						
-test	V6_BO/tests/fayo-r-shared-budget-view.test.js		53,63						
-test	V6_BO/tests/fayo-research-discipline-boundaries.test.js		118,120						
-test	V6_BO/tests/fayo-simple-picks.test.js	41,43							
-test	V6_BO/tests/intelligence-feedback-bridge.test.js	19							
-test	V6_BO/tests/intelligence-research.test.js						99		
-test	V6_BO/tests/investment-assistant-message.test.js		109						
-test	V6_BO/tests/investment-assistant-priority.test.js	141							
-test	V6_BO/tests/investment-assistant-ui.test.js	137							
-test	V6_BO/tests/issuer-event-linkage.test.js	76,88							
-test	V6_BO/tests/kline-factor-learning.test.mjs		68						
-test	V6_BO/tests/limit-reason-evidence.test.js	19							
-test	V6_BO/tests/manual-holding-cross-source.test.js						32,39,111		
-test	V6_BO/tests/manual-note-ui.test.js	33,40							
-test	V6_BO/tests/market-evidence-enforcement.test.js		58,172,182						
-test	V6_BO/tests/market-feed-consensus.test.js		184						
+other	V6_BO/strategies/research-playbooks.json			115					""
+other	V6_BO/strategies/research36.json	6	1281					1034	""
+test	V6_BO/tests/c-closeout-notification-integration.test.js	29							""
+test	V6_BO/tests/data-source-catalog.test.js					4-5			""
+test	V6_BO/tests/data-source-lineage.test.js					62,100-101			""
+test	V6_BO/tests/data-source-readiness-audit.test.js					357			""
+test	V6_BO/tests/data-source-runtime-usage.test.js					25			""
+test	V6_BO/tests/deep-research-evidence.test.js						143		""
+test	V6_BO/tests/fayo-d-quote-class-integrity.test.js						58		""
+test	V6_BO/tests/fayo-d-readiness-coverage-integrity.test.js						31		""
+test	V6_BO/tests/fayo-d-source-quality-history.test.js						118		""
+test	V6_BO/tests/fayo-decision-model.test.js	241,243							""
+test	V6_BO/tests/fayo-event-research.test.mjs	126							""
+test	V6_BO/tests/fayo-evidence-continuation-backend.test.js		61						""
+test	V6_BO/tests/fayo-home-selection.test.js	61							""
+test	V6_BO/tests/fayo-market-evidence.test.js	164							""
+test	V6_BO/tests/fayo-market-recovery-ui.test.js	93							""
+test	V6_BO/tests/fayo-nextplan-checks.test.js		69						""
+test	V6_BO/tests/fayo-r-shared-budget-view.test.js		53,63						""
+test	V6_BO/tests/fayo-research-discipline-boundaries.test.js		118,120						""
+test	V6_BO/tests/fayo-simple-picks.test.js	41,43							""
+test	V6_BO/tests/intelligence-feedback-bridge.test.js	19							""
+test	V6_BO/tests/intelligence-research.test.js						99		""
+test	V6_BO/tests/investment-assistant-message.test.js		109						""
+test	V6_BO/tests/investment-assistant-priority.test.js	141							""
+test	V6_BO/tests/investment-assistant-ui.test.js	137							""
+test	V6_BO/tests/issuer-event-linkage.test.js	76,88							""
+test	V6_BO/tests/kline-factor-learning.test.mjs		68						""
+test	V6_BO/tests/limit-reason-evidence.test.js	19							""
+test	V6_BO/tests/manual-holding-cross-source.test.js						32,39,111		""
+test	V6_BO/tests/manual-note-ui.test.js	33,40							""
+test	V6_BO/tests/market-evidence-enforcement.test.js		58,172,182						""
+test	V6_BO/tests/market-feed-consensus.test.js		184						""
 test	V6_BO/tests/market-linkage-card.test.js		48						19
-test	V6_BO/tests/market-linkage-structure-view.test.js		47,51,59,66,73,81						
-test	V6_BO/tests/model-research.test.js				28				
-test	V6_BO/tests/multi-source-price-consensus.test.js						253,266	54,272	
-test	V6_BO/tests/multi-source-publisher-lineage.test.js						11,54		
-test	V6_BO/tests/news-evidence-ui-privacy.test.js					42			
-test	V6_BO/tests/optimization-integration-contracts.test.js		46						
-test	V6_BO/tests/paper-monitor-e2e.test.js						48,50		
-test	V6_BO/tests/participation-ledger-monitor.test.js		43						
-test	V6_BO/tests/participation-lifecycle-ui.test.js	229							
-test	V6_BO/tests/participation-plan.test.js	185							
-test	V6_BO/tests/phase4-frozen-confirmation-quote.test.js						56,74		
-test	V6_BO/tests/phase4-issuer-news-integrity.test.js	73							
-test	V6_BO/tests/phase4-learning-identity-before-quality.test.js						55		
-test	V6_BO/tests/phase4-plan-execution-window.test.js						41		
-test	V6_BO/tests/picks-detail-live-sync.test.js	57,110							
-test	V6_BO/tests/product-quality-evaluation.test.js							20	
-test	V6_BO/tests/quote-dual-source-diagnostic.test.js						42		
-test	V6_BO/tests/quote-source-window-quality.test.js						13,72,78		
-test	V6_BO/tests/reference-integration-quality.test.js		42						
-test	V6_BO/tests/research-cross-source-history.test.js					73			
-test	V6_BO/tests/research-explanation-ui.test.js	24,42							
+test	V6_BO/tests/market-linkage-structure-view.test.js		47,51,59,66,73,81						""
+test	V6_BO/tests/model-research.test.js				28				""
+test	V6_BO/tests/multi-source-price-consensus.test.js						253,266	54,272	""
+test	V6_BO/tests/multi-source-publisher-lineage.test.js						11,54		""
+test	V6_BO/tests/news-evidence-ui-privacy.test.js					42			""
+test	V6_BO/tests/optimization-integration-contracts.test.js		46						""
+test	V6_BO/tests/paper-monitor-e2e.test.js						48,50		""
+test	V6_BO/tests/participation-ledger-monitor.test.js		43						""
+test	V6_BO/tests/participation-lifecycle-ui.test.js	229							""
+test	V6_BO/tests/participation-plan.test.js	185							""
+test	V6_BO/tests/phase4-frozen-confirmation-quote.test.js						56,74		""
+test	V6_BO/tests/phase4-issuer-news-integrity.test.js	73							""
+test	V6_BO/tests/phase4-learning-identity-before-quality.test.js						55		""
+test	V6_BO/tests/phase4-plan-execution-window.test.js						41		""
+test	V6_BO/tests/picks-detail-live-sync.test.js	57,110							""
+test	V6_BO/tests/product-quality-evaluation.test.js							20	""
+test	V6_BO/tests/quote-dual-source-diagnostic.test.js						42		""
+test	V6_BO/tests/quote-source-window-quality.test.js						13,72,78		""
+test	V6_BO/tests/reference-integration-quality.test.js		42						""
+test	V6_BO/tests/research-cross-source-history.test.js					73			""
+test	V6_BO/tests/research-explanation-ui.test.js	24,42							""
 test	V6_BO/tests/research-governance-cache.test.js	69							11
-test	V6_BO/tests/review-event-evidence.test.js	7	67						
-test	V6_BO/tests/risk-workbench-runtime-notifications.test.js						164,172,215		
-test	V6_BO/tests/risk-workbench.test.js	209,218					105,251,275-277,306		
-test	V6_BO/tests/runtime-acceptance.test.js						180-181,189,222		
-test	V6_BO/tests/screening-research-context.test.js		15						
-test	V6_BO/tests/shortline-home-performance.test.js					38			
-test	V6_BO/tests/shortline-paper-import.test.js						203		
-test	V6_BO/tests/shortline-pattern-evidence.test.js		8						
-test	V6_BO/tests/six-photo-backups.test.js					5,63			
-test	V6_BO/tests/stock-list-import.test.js	118							
-test	V6_BO/tests/v6-terminal-workbench.test.js	84,108,150,339							
-other	V6_WEB/dist/assets/research-app.js	252							
-other	V6_WEB/dist/assets/terminal-dashboard.js	50							
-other	V6_WEB/src/data/strategies.ts							408	
-other	V6_WEB/workbuddy/index.html	137,961,1185,1309,2813	1502,1530,2789	1692,1720					
+test	V6_BO/tests/review-event-evidence.test.js	7	67						""
+test	V6_BO/tests/risk-workbench-runtime-notifications.test.js						164,172,215		""
+test	V6_BO/tests/risk-workbench.test.js	209,218					105,251,275-277,306		""
+test	V6_BO/tests/runtime-acceptance.test.js						180-181,189,222		""
+test	V6_BO/tests/screening-research-context.test.js		15						""
+test	V6_BO/tests/shortline-home-performance.test.js					38			""
+test	V6_BO/tests/shortline-paper-import.test.js						203		""
+test	V6_BO/tests/shortline-pattern-evidence.test.js		8						""
+test	V6_BO/tests/six-photo-backups.test.js					5,63			""
+test	V6_BO/tests/stock-list-import.test.js	118							""
+test	V6_BO/tests/v6-terminal-workbench.test.js	84,108,150,339							""
+other	V6_WEB/dist/assets/research-app.js	252							""
+other	V6_WEB/dist/assets/terminal-dashboard.js	50							""
+other	V6_WEB/src/data/strategies.ts							408	""
+other	V6_WEB/workbuddy/index.html	137,961,1185,1309,2813	1502,1530,2789	1692,1720					""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/01187b85194f25e76e445970ce8c9da0849d3cb1dafbbc1471a5893fcaf45fe8/server.js	4917,15862,20010,20078,20101,20104,20137,20157,20160	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20862,20893			13024
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/0241b536b0b173f28dc92e40f2a36f81c5a1f03c8b9e4310627fc50799b59888/server.js	4917,15862,19986,20054,20077,20080,20113,20133,20136	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20778,20809			13024
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/027b657a2840d59b9a5f7277eb4a4fc3bdd84c5c59507b565a7bf33c7c818dab/server.js	4917,15879,20032,20100,20123,20126,20159,20179,20182	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11535,13030,15656	3482,4665,7264,14313,14320,14323,14658,14858,17087		20821,20852			13041
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/02d24e5e315e25bc4e6c1984816474906c124dde6e358f61c8433d286b7b589a/server.js	4923,15869,20017,20085,20108,20111,20144,20164,20167	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4746,5504,5577,6755,7080,11524,13020,15646	3488,4671,7270,14303,14310,14313,14648,14848,17077		20905,20936			13031
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/076c2566c8e2b6ffb5a5dc6f1959b00837654824b927cea5a116fe8f57e4512d/tests/paper-replay.test.js								39
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/07a38df2f408cc188c0ef18cec8d57ec68e1ef97d3cc1a6be4bcfc650bd2201c/public/reference-dashboard.html	30-31,36							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/07a38df2f408cc188c0ef18cec8d57ec68e1ef97d3cc1a6be4bcfc650bd2201c/public/reference-dashboard.html	30-31,36							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/0886f0d68a1ad333b5a32fc31f2f03624d59421c7ec0414bd08e2b5da3c317c2/server.js	4917,15879,20032,20100,20123,20126,20159,20179,20182	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11535,13030,15656	3482,4665,7264,14313,14320,14323,14658,14858,17087		20821,20852			13041
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/0d5f3e47ab0425dc54631c8d8ad84d256fb65d2b2f5df30b22e830d18b210cbe/server.js	4917,15862,19995,20063,20086,20089,20122,20142,20145	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20841,20872			13024
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/0d8b55a32c9d7ae0778ebf32485dbd7198c070863e54dfa3fe63216d8082ae4b/public/index.html	129,132,136							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/0d8b55a32c9d7ae0778ebf32485dbd7198c070863e54dfa3fe63216d8082ae4b/public/index.html	129,132,136							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/1234ce9c74f850cad2ef7c80780e0c7c41b19ea0faae3a30e3611dcf0ec68eae/merge_review/latest_conflicting_files/server.js	4917,15862,20010,20078,20101,20104,20137,20157,20160	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20862,20893			13024
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/14e10fe5b5b5e8644e8ef6846ea54148596b4c34ff93628423ad2a094e32fa41/src/core/paper-monitor.js					30			
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/1bf58e6e68fb90cf56d50f8b5dd5c8f2a0e7ea1a25bd52fd57025fae58475c0f/public/mobile.html	350,377,397							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/14e10fe5b5b5e8644e8ef6846ea54148596b4c34ff93628423ad2a094e32fa41/src/core/paper-monitor.js					30			""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/1bf58e6e68fb90cf56d50f8b5dd5c8f2a0e7ea1a25bd52fd57025fae58475c0f/public/mobile.html	350,377,397							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/23d957b3ac27faa92b8ee700175f877549f4bfd097a8c8a702ea25638ef23f06/server.js	4909,15871,19992,20060,20083,20086,20119,20139,20142	1486,1513,1856,1864,1869,1873,1884,2427,2979,3058,4732,5490,5563,6741,7066,11527,13022,15648	3474,4657,7256,14305,14312,14315,14650,14850,17079		20662,20693			13033
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/25b1d4f3f9545f5a3c4532f4535bf0499f30d7bb710b57d1ce398d6d317f87ab/public/mobile.html	336,363,383							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/2657fb1c3ba356a160f44e20bc8a7bd4618553d60da551f4db25dde5064ce643/public/mobile.html	335,362,382							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/25b1d4f3f9545f5a3c4532f4535bf0499f30d7bb710b57d1ce398d6d317f87ab/public/mobile.html	336,363,383							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/2657fb1c3ba356a160f44e20bc8a7bd4618553d60da551f4db25dde5064ce643/public/mobile.html	335,362,382							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/2997772b6fc5b869a7b67f1e3f21906d2a78075581d2bc764f0d0e0b4b066277/server.js	4915,15877,20016,20084,20107,20110,20143,20163,20166	1492,1519,1862,1870,1875,1879,1890,2433,2985,3064,4738,5496,5569,6747,7072,11533,13028,15654	3480,4663,7262,14311,14318,14321,14656,14856,17085		20805,20836			13039
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/2aad506d24290640ea34b15d9e62ae4f70a8e86c3502ca3ca136b3d3bfd18310/public/index.html	152,155,159							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/2aad506d24290640ea34b15d9e62ae4f70a8e86c3502ca3ca136b3d3bfd18310/public/index.html	152,155,159							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/2ac7594f1eacd1d63dbbfd9adb73f5220051b52da86d9a3d1f45b3635cad8750/src/core/paper-replay.js								36
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/2c3edf51322e824b01bd7ba2c86ce4f1bc43147593f2e39b43b19a45936685a0/public/mobile.html	312,339,359							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/2c3edf51322e824b01bd7ba2c86ce4f1bc43147593f2e39b43b19a45936685a0/public/mobile.html	312,339,359							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/2d58bd237f1b31e2b0586d3608a2190422fd3e2e656e6991bdcaa55f3900ddab/src/core/decision-research-pipeline.js		46						39
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/2edce3075c189e0f714874389f9d1d1eb238f9fae95af286ce8a88f63a635e5b/public/assets/app.js	65,95,1205,2070,2072,2074,2082,2086,2093,2550,2558-2559,2568	927,1460,3303	688					
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/2fd45077f7c490fc8a73a10b49b37dc8fd5fb8f1ad696f4c57340ee5a44b4180/public/assets/app.js	65,95,1205,2070,2072,2074,2082,2086,2093,2550,2558-2559,2568	927,1460,3303	688					
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/2edce3075c189e0f714874389f9d1d1eb238f9fae95af286ce8a88f63a635e5b/public/assets/app.js	65,95,1205,2070,2072,2074,2082,2086,2093,2550,2558-2559,2568	927,1460,3303	688					""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/2fd45077f7c490fc8a73a10b49b37dc8fd5fb8f1ad696f4c57340ee5a44b4180/public/assets/app.js	65,95,1205,2070,2072,2074,2082,2086,2093,2550,2558-2559,2568	927,1460,3303	688					""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/329e89c6b450c346a3955dc39d960bcb698863a34836027671d402ab123aa414/server.js	4918,15863,20011,20079,20102,20105,20138,20158,20161	1495,1522,1865,1873,1878,1882,1893,2436,2988,3067,4741,5499,5572,6750,7075,11519,13014,15640	3483,4666,7265,14297,14304,14307,14642,14842,17071		20863,20894			13025
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/34e2fbed80f6fa9312bdcde0968dc4c0559bfc8b1aea90312ec617387448d508/server.js	4913,15875,19997,20065,20088,20091,20124,20144,20147	1490,1517,1860,1868,1873,1877,1888,2431,2983,3062,4736,5494,5567,6745,7070,11531,13026,15652	3478,4661,7260,14309,14316,14319,14654,14854,17083		20767,20798			13037
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/3569499b0e4c60c536e4fadb56cf1a214d10fae542bb68d6ec3c9a44835c84dd/server.js	4909,15871,19989,20057,20080,20083,20116,20136,20139	1486,1513,1856,1864,1869,1873,1884,2427,2979,3058,4732,5490,5563,6741,7066,11527,13022,15648	3474,4657,7256,14305,14312,14315,14650,14850,17079		20659,20690			13033
@@ -359,153 +359,153 @@ archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/36d468
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/36fea8eb9e13f55ee0a197246dcc871706e5968ef231d621907159c283088a91/server.js	4923,15869,20017,20085,20108,20111,20144,20164,20167	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4746,5504,5577,6755,7080,11524,13020,15646	3488,4671,7270,14303,14310,14313,14648,14848,17077		20905,20936			13031
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/3930611aa6a8cb7aa87ecb1f95996d8b82ba4d23329e00a0f66b113ed48ff1fe/server.js	4914,15876,19999,20067,20090,20093,20126,20146,20149	1491,1518,1861,1869,1874,1878,1889,2432,2984,3063,4737,5495,5568,6746,7071,11532,13027,15653	3479,4662,7261,14310,14317,14320,14655,14855,17084		20767,20798			13038
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/3981adb1f41343d071fc00634ccbc405352b1286ae909084b417ffdfec963a69/server.js	4917,15862,19986,20054,20077,20080,20113,20133,20136	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20775,20806			13024
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/3fd50f82014d9487fef3db6ceac8370b404b5260d36c6bcc968db1c2d6ae5e69/public/assets/app.js	65,95,1206,2071,2073,2075,2083,2087,2094,2551,2559-2560,2569	928,1461,3313	689					
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/3fd50f82014d9487fef3db6ceac8370b404b5260d36c6bcc968db1c2d6ae5e69/public/assets/app.js	65,95,1206,2071,2073,2075,2083,2087,2094,2551,2559-2560,2569	928,1461,3313	689					""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/4161bb68ce7d9b5a823c9b8ef44e417b0aec2f60bb6e88faf53b04350c67eb56/server.js	4917,15862,19986,20054,20077,20080,20113,20133,20136	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20785,20816			13024
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/42e30dfafc6ad6f146ed94a29be484063f5122dfac61aae8267d7c963df5989e/server.js	4912,15874,19996,20064,20087,20090,20123,20143,20146	1489,1516,1859,1867,1872,1876,1887,2430,2982,3061,4735,5493,5566,6744,7069,11530,13025,15651	3477,4660,7259,14308,14315,14318,14653,14853,17082		20733,20764			13036
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/46cf4195b669f9b51b53b01945ea86411bd8b28aec91f3f471a7dcdcc46ed4f2/server.js	4909,15871,19957,20025,20048,20051,20084,20104,20107	1486,1513,1856,1864,1869,1873,1884,2427,2979,3058,4732,5490,5563,6741,7066,11527,13022,15648	3474,4657,7256,14305,14312,14315,14650,14850,17079		20628,20659			13033
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/48a9fb08b5d0b01fb08e2ef6299597511231367a4e6ce98c61d459d353ff47e8/merge_review/latest_conflicting_files/src/core/paper-service.js					16			
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/49b29e6ca12514805c5d6b6e50d2085103442d2c63c22966e25c0d1bc19b13b4/tests/six-photo-backups.test.js					5,61			
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/48a9fb08b5d0b01fb08e2ef6299597511231367a4e6ce98c61d459d353ff47e8/merge_review/latest_conflicting_files/src/core/paper-service.js					16			""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/49b29e6ca12514805c5d6b6e50d2085103442d2c63c22966e25c0d1bc19b13b4/tests/six-photo-backups.test.js					5,61			""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/4b538d45e9581abad5500df6969d4531a1eaf5c0f9dd905631afa350ccd1d201/server.js	4917,15862,19986,20054,20077,20080,20113,20133,20136	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20775,20806			13024
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/51217a71641d4cba9fdfbc88a93e40a4a2a9a496b24b602d3f6fbe61e421ac10/public/assets/app.js	65,95,1205,2070,2072,2074,2082,2086,2093,2550,2558-2559,2568	927,1460,3303	688					
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/51217a71641d4cba9fdfbc88a93e40a4a2a9a496b24b602d3f6fbe61e421ac10/public/assets/app.js	65,95,1205,2070,2072,2074,2082,2086,2093,2550,2558-2559,2568	927,1460,3303	688					""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/57101d49dcb210fcbf7592b4ecde8df2a09a8a5b91af43e58eb1b3ad89a7217c/server.js	4926,15871,20019,20087,20110,20113,20146,20166,20169	1503,1530,1873,1881,1886,1890,1901,2444,2996,3075,4749,5507,5580,6758,7083,11527,13022,15648,21651	3491,4674,7273,14305,14312,14315,14650,14850,17079		20871,20902			13033
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/5714bab48dc820c89f539f6c61a051b2fa91d67a5e0fc7e4d8030f4e8711160f/server.js	4917,15862,19986,20054,20077,20080,20113,20133,20136	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20800,20831			13024
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/574652b0ae2220b389431e7de84595ceda9859d06068fc9055788e272ef76512/_research_auczt.js		55,58						
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/574652b0ae2220b389431e7de84595ceda9859d06068fc9055788e272ef76512/_research_auczt.js		55,58						""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/57959122a39efa984054ee10e53aaacb737fce8827fd7787736a0299d81bee75/server.js	4915,15877,20006,20074,20097,20100,20133,20153,20156	1492,1519,1862,1870,1875,1879,1890,2433,2985,3064,4738,5496,5569,6747,7072,11533,13028,15654	3480,4663,7262,14311,14318,14321,14656,14856,17085		20795,20826			13039
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/596bf579ceaba20d93c0f34b4e6598996b5247186c819f00603aae8a7f3222e4/server.js	4917,15862,19986,20054,20077,20080,20113,20133,20136	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20786,20817			13024
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/5b5843dc2b573a805896e97fc1fd2d07a05004c81a7f0ff394d3199c9619ebd5/server.js	4915,15877,20000,20068,20091,20094,20127,20147,20150	1492,1519,1862,1870,1875,1879,1890,2433,2985,3064,4738,5496,5569,6747,7072,11533,13028,15654	3480,4663,7262,14311,14318,14321,14656,14856,17085		20789,20820			13039
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/5bf133c23629112692f99947fab0a5c47f3d69eae5f81760255482eb2723faf4/public/mobile.html	340,367,387							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/5c28461a0c3da5fbc0c5799ec823179694eaf1189c8b950b98066a4a2157b608/_research_emp.js		80						
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/5bf133c23629112692f99947fab0a5c47f3d69eae5f81760255482eb2723faf4/public/mobile.html	340,367,387							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/5c28461a0c3da5fbc0c5799ec823179694eaf1189c8b950b98066a4a2157b608/_research_emp.js		80						""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/5d51ed7688cca10f86678a61897c2ee00de6f4eb1c024f2a29941ff760b9e3e2/server.js	4914,15876,19999,20067,20090,20093,20126,20146,20149	1491,1518,1861,1869,1874,1878,1889,2432,2984,3063,4737,5495,5568,6746,7071,11532,13027,15653	3479,4662,7261,14310,14317,14320,14655,14855,17084		20767,20798			13038
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/5e747f680b147b18ab0acb6a403a599e28666bfe4b1c59e22f0d2c04d2580c76/public/index.html	149,152,156							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/5e747f680b147b18ab0acb6a403a599e28666bfe4b1c59e22f0d2c04d2580c76/public/index.html	149,152,156							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/607a3b0fd43830e245a769422af97c727858e039ace55c074f8525b47bb98b0c/server.js	4952,15957,20105,20173,20196,20199,20232,20252,20255	1525,1552,1895,1903,1908,1912,1923,2466,3018,3097,4775,5533,5606,6789,7114,11558,13103,15734,21819	3517,4700,7304,14391,14398,14401,14736,14936,17165		21037,21068			13114
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/62be89eeda802e65efa23c334e3c9ab4b90937cd72e9c0aa2ecdce0c74b3cb2a/server.js	4909,15871,19967,20035,20058,20061,20094,20114,20117	1486,1513,1856,1864,1869,1873,1884,2427,2979,3058,4732,5490,5563,6741,7066,11527,13022,15648	3474,4657,7256,14305,14312,14315,14650,14850,17079		20633,20664			13033
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/637bfb77036986f814c2257f1bc112099261fdd2f34253889ffc418ffe7ed1e7/src/core/paper-service.js					17			
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/66787b14af9a49d5aae35154f4642f459412c58960f54c06952401cf441cf504/public/assets/app.js	65,95,1205,2070,2072,2074,2082,2086,2093,2556,2564-2565,2574	927,1460,3309	688					
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/637bfb77036986f814c2257f1bc112099261fdd2f34253889ffc418ffe7ed1e7/src/core/paper-service.js					17			""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/66787b14af9a49d5aae35154f4642f459412c58960f54c06952401cf441cf504/public/assets/app.js	65,95,1205,2070,2072,2074,2082,2086,2093,2556,2564-2565,2574	927,1460,3309	688					""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/69541fbbd266a2b68620cc039aeeda0991e10a1c0b358be2884cb71c0ef2f914/server.js	4926,15884,20032,20100,20123,20126,20159,20179,20182	1503,1530,1873,1881,1886,1890,1901,2444,2996,3075,4749,5507,5580,6758,7083,11527,13022,15661,21664	3491,4674,7273,14318,14325,14328,14663,14863,17092		20884,20915			13033
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/6a3aed026c200c16ed7b3b9decb80ca484c5c2a5b2631a9db2847770d8781f49/public/mobile.html	336,363,383							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/6a58e428066240a1494c25960ed829f2a684b26587d3127ba683b1908d3c9729/public/index.html	150,153,157							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/6a956ed0ad71415c693f2ae81b686359c0f1dde7cb04acf0863101cadb7f2a67/public/mobile.html	336,363,383							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/6b774cd1aee3620e4dbe6a4eb6093b7eba7dc01a542e15414de50cfc55b2104e/public/assets/app.js	65,95,1206,2071,2073,2075,2083,2087,2094,2551,2559-2560,2569	928,1461,3304	689					
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/6a3aed026c200c16ed7b3b9decb80ca484c5c2a5b2631a9db2847770d8781f49/public/mobile.html	336,363,383							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/6a58e428066240a1494c25960ed829f2a684b26587d3127ba683b1908d3c9729/public/index.html	150,153,157							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/6a956ed0ad71415c693f2ae81b686359c0f1dde7cb04acf0863101cadb7f2a67/public/mobile.html	336,363,383							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/6b774cd1aee3620e4dbe6a4eb6093b7eba7dc01a542e15414de50cfc55b2104e/public/assets/app.js	65,95,1206,2071,2073,2075,2083,2087,2094,2551,2559-2560,2569	928,1461,3304	689					""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/6c51bbfc9575f92af6083fb14a5f934ac72bd2e70ab97bea9185c4338def8913/server.js	4930,15922,20070,20138,20161,20164,20197,20217,20220	1503,1530,1873,1881,1886,1890,1901,2444,2996,3075,4753,5511,5584,6762,7087,11531,13070,15699,21759	3495,4678,7277,14356,14363,14366,14701,14901,17130		20977,21008			13081
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/6ceea34ca54caeb43100cd9c73c03970de4cc4f8728f4ee6907fbaffd8c5c540/server.js	4917,15879,20032,20100,20123,20126,20159,20179,20182	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11535,13030,15656	3482,4665,7264,14313,14320,14323,14658,14858,17087		20821,20852			13041
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/6e13b8d3bcc080e36cfa5884d7aa5145a3baa264b1843a9c5db8f36253aa30e1/server.js	4900,15870,19962,20030,20053,20056,20089,20109,20112	1477,1504,1847,1855,1860,1864,1875,2418,2970,3049,4723,5481,5554,6732,7057,11518,13021,15647	3465,4648,7247,14304,14311,14314,14649,14849,17078		20633,20664			13032
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/6e755e8c03363d14296de8f34fba7edd5d2b515eb1b0299883a295143451c5f5/src/core/paper-replay.js								36
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/6e7c7327ce2d036a506b0958463012aa2908b1396d2ba701346a50e4bdbee37d/public/assets/app.js	65,95,1205,2070,2072,2074,2082,2086,2093,2550,2558-2559,2568	927,1460,3303	688					
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/6ec6dbcbf242aaf861e821896b23f356fa349c4f017e9d40d98d233a1258f5d9/public/index.html	148,151,155							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/70a53ca0c43bdd139fa5c06c72391def9c8f8deb3663b3d41871633a4a68fe5c/public/assets/app.js	65,95,1206,2071,2073,2075,2083,2087,2094,2551,2559-2560,2569	928,1461,3304	689					
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/722203d91210d29904e68b39db6c085f70ba1f2b10da373b67abdea4263d9c4c/public/assets/terminal-dashboard.js	40							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/729bd16679c8394e8f2713c8e8a06e985ad47fc7de44df47d14c14ccc2ad1997/public/mobile.html	335,362,382							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/742f9c495937a0a1ea97c28b5b9a3452a2b6e545298505a72523721695bd3eea/public/assets/terminal-dashboard.js	50							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/6e7c7327ce2d036a506b0958463012aa2908b1396d2ba701346a50e4bdbee37d/public/assets/app.js	65,95,1205,2070,2072,2074,2082,2086,2093,2550,2558-2559,2568	927,1460,3303	688					""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/6ec6dbcbf242aaf861e821896b23f356fa349c4f017e9d40d98d233a1258f5d9/public/index.html	148,151,155							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/70a53ca0c43bdd139fa5c06c72391def9c8f8deb3663b3d41871633a4a68fe5c/public/assets/app.js	65,95,1206,2071,2073,2075,2083,2087,2094,2551,2559-2560,2569	928,1461,3304	689					""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/722203d91210d29904e68b39db6c085f70ba1f2b10da373b67abdea4263d9c4c/public/assets/terminal-dashboard.js	40							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/729bd16679c8394e8f2713c8e8a06e985ad47fc7de44df47d14c14ccc2ad1997/public/mobile.html	335,362,382							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/742f9c495937a0a1ea97c28b5b9a3452a2b6e545298505a72523721695bd3eea/public/assets/terminal-dashboard.js	50							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/7550dce58840813dc0576b3e7ad8bd1e4d60f5ac3eba752fcb9d894ce236fb0d/server.js	4917,15862,20006,20074,20097,20100,20133,20153,20156	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20853,20884			13024
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/757b8839a17a5ee824c5362641ba6034eb4a597f5867b396d156c6e36ffec050/server.js	4917,15879,20032,20100,20123,20126,20159,20179,20182	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11535,13030,15656	3482,4665,7264,14313,14320,14323,14658,14858,17087		20821,20852			13041
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/757c8d5e44bd1e72672bc41902cfd6d1aa524e8f2e411d9587bc755afbd3ec69/server.js	4917,15862,20010,20078,20101,20104,20137,20157,20160	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20862,20893			13024
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/78988225b24be524fcdabff9203c4ec8d51e4c5d65aa48b107260e217a2f2e58/public/assets/app.js	65,95,1207,2072,2074,2076,2084,2088,2095,2552,2560-2561,2570	929,1462,3305	690					
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/78988225b24be524fcdabff9203c4ec8d51e4c5d65aa48b107260e217a2f2e58/public/assets/app.js	65,95,1207,2072,2074,2076,2084,2088,2095,2552,2560-2561,2570	929,1462,3305	690					""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/7ada481801f9cdf8f0f2ced7f894211e7be93fab7dc81c78646d99779f3df704/server.js	4917,15862,19995,20063,20086,20089,20122,20142,20145	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20835,20866			13024
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/7b4f1d1dc4f746010cda3e5ed0a17dcf149d8e4b531f2afb0c0c6dee9d667646/public/mobile.html	295,322,342							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/7be9488ad030ecb499effde7f3a518a86ed00313f15f7564d97abe372de88c57/public/index.html	148,151,155							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/7cddededb8be99de1616cfb3b3965d7f062e64d0cec38f672c0205b94c6c0f87/public/reference-dashboard.html	30-31,35-36							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/7df7b35f921d1e821f454ef5c5768748a0c3024e5b6984d56bb94a3df6984cb8/public/reference-dashboard.html	30-31,35-36							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/7eea69c521106de706e11bd830850c0af5cfaa1f57bfefa9f3ad83d1662b43c7/public/index.html	146,149,153							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/80ffb3f11eca22a70706cc3631c4f4c941f72021be81f3293aa609d3c8dd59fa/public/reference-dashboard.html	30-31,35-36							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/81db297a97d944f46c166ab7b867cc6d0abe77e2476fd552468cb025779f3b93/public/assets/app.js	65,95,1205,2070,2072,2074,2082,2086,2093,2550,2558-2559,2568	927,1460,3303	688					
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/7b4f1d1dc4f746010cda3e5ed0a17dcf149d8e4b531f2afb0c0c6dee9d667646/public/mobile.html	295,322,342							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/7be9488ad030ecb499effde7f3a518a86ed00313f15f7564d97abe372de88c57/public/index.html	148,151,155							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/7cddededb8be99de1616cfb3b3965d7f062e64d0cec38f672c0205b94c6c0f87/public/reference-dashboard.html	30-31,35-36							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/7df7b35f921d1e821f454ef5c5768748a0c3024e5b6984d56bb94a3df6984cb8/public/reference-dashboard.html	30-31,35-36							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/7eea69c521106de706e11bd830850c0af5cfaa1f57bfefa9f3ad83d1662b43c7/public/index.html	146,149,153							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/80ffb3f11eca22a70706cc3631c4f4c941f72021be81f3293aa609d3c8dd59fa/public/reference-dashboard.html	30-31,35-36							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/81db297a97d944f46c166ab7b867cc6d0abe77e2476fd552468cb025779f3b93/public/assets/app.js	65,95,1205,2070,2072,2074,2082,2086,2093,2550,2558-2559,2568	927,1460,3303	688					""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/829924dc4bc8b92eb1a32c5777f810fc56712434ebaf3863796b4848b24d5f24/server.js	4917,15862,19995,20063,20086,20089,20122,20142,20145	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20841,20872			13024
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/82e8b8b652cb20cc8af83fe58d8c8cf5e6bdd3a833d5caabf3203de5526c2da3/server.js	4909,15871,19989,20057,20080,20083,20116,20136,20139	1486,1513,1856,1864,1869,1873,1884,2427,2979,3058,4732,5490,5563,6741,7066,11527,13022,15648	3474,4657,7256,14305,14312,14315,14650,14850,17079		20659,20690			13033
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/833be1433ab00e8850916c7a8747e3b2e6e808fdd298894bf8781735e605300b/src/core/paper-service.js					16			
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/859700b05e063284de93682022187896b135434039d349b90c8826833c3307e9/bazi.js			106					
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/879b3dd33af46f46b18f487c874fce665ecda654c8fd054ea13d1b12614f6193/public/index.html	129,132,136							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/833be1433ab00e8850916c7a8747e3b2e6e808fdd298894bf8781735e605300b/src/core/paper-service.js					16			""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/859700b05e063284de93682022187896b135434039d349b90c8826833c3307e9/bazi.js			106					""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/879b3dd33af46f46b18f487c874fce665ecda654c8fd054ea13d1b12614f6193/public/index.html	129,132,136							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/885956302ef01d0675528b09528d87b52a65064ed90185017e3caee6029429b4/server.js	4919,15864,20012,20080,20103,20106,20139,20159,20162	1496,1523,1866,1874,1879,1883,1894,2437,2989,3068,4742,5500,5573,6751,7076,11520,13015,15641,21629	3484,4667,7266,14298,14305,14308,14643,14843,17072		20864,20895			13026
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/88e65bdbfbfbfb970fbc1e44af035b469c1e7fc20a1b8e7cca8257bcd66dd27f/public/mobile.html	344,371,391							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/88e65bdbfbfbfb970fbc1e44af035b469c1e7fc20a1b8e7cca8257bcd66dd27f/public/mobile.html	344,371,391							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/89cf647b5ee7e84d69421b7b395acf2d966865f58af80adbaa846d411788f569/server.js	4916,15878,20031,20099,20122,20125,20158,20178,20181	1493,1520,1863,1871,1876,1880,1891,2434,2986,3065,4739,5497,5570,6748,7073,11534,13029,15655	3481,4664,7263,14312,14319,14322,14657,14857,17086		20820,20851			13040
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/89d2ca2a486d6ae7c03f06c1d337248663173434dae50acf36adadaabfbd5bc2/public/index.html	130,133,137							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/89d2ca2a486d6ae7c03f06c1d337248663173434dae50acf36adadaabfbd5bc2/public/index.html	130,133,137							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/8a4dc973e9bc6c7aec652122f41ad9ab2c9dfefbbb169ed61d10ad113b237c70/server.js	4909,15871,19993,20061,20084,20087,20120,20140,20143	1486,1513,1856,1864,1869,1873,1884,2427,2979,3058,4732,5490,5563,6741,7066,11527,13022,15648	3474,4657,7256,14305,14312,14315,14650,14850,17079		20663,20694			13033
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/8a6109f795b33887a4b499abe74e1d7d7105f86b714786bf65de88cbdd7a9558/server.js	4917,15879,20032,20100,20123,20126,20159,20179,20182	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11535,13030,15656	3482,4665,7264,14313,14320,14323,14658,14858,17087		20821,20852			13041
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/8b08cc6ec1c7364e688fec92bc0ac813599a182b99d50dc915e69becd778cd76/public/index.html	152,155,159							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/8b08cc6ec1c7364e688fec92bc0ac813599a182b99d50dc915e69becd778cd76/public/index.html	152,155,159							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/8c704bb62032cde7560adbab3b570e2c6df2bdd6ab0eec3c88da9c8567f1e801/server.js	4930,15916,20064,20132,20155,20158,20191,20211,20214	1503,1530,1873,1881,1886,1890,1901,2444,2996,3075,4753,5511,5584,6762,7087,11531,13064,15693,21752	3495,4678,7277,14350,14357,14360,14695,14895,17124		20970,21001			13075
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/8dc94d6ac0aca32832df4cc6f9e7bd91d2ab6afa972b5e4bc44182f480888199/public/index.html	130,133,137							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/8dc94d6ac0aca32832df4cc6f9e7bd91d2ab6afa972b5e4bc44182f480888199/public/index.html	130,133,137							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/8fa428059bdb34e5d14b8886731912ef124f3216a979fdcaad0ce7c25dd477ad/server.js	4912,15874,19996,20064,20087,20090,20123,20143,20146	1489,1516,1859,1867,1872,1876,1887,2430,2982,3061,4735,5493,5566,6744,7069,11530,13025,15651	3477,4660,7259,14308,14315,14318,14653,14853,17082		20718,20749			13036
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/92e245ceddb6c015cc2cb608529e6b70289aebbbf5be5bb4a4523345db1f1634/server.js	4909,15871,19972,20040,20063,20066,20099,20119,20122	1486,1513,1856,1864,1869,1873,1884,2427,2979,3058,4732,5490,5563,6741,7066,11527,13022,15648	3474,4657,7256,14305,14312,14315,14650,14850,17079		20641,20672			13033
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/9832cb160bed6a602e1398af1ede518fda18656dbd2f2e92efd80aae5333fcf5/_publish.py		144,194	144					
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/9832cb160bed6a602e1398af1ede518fda18656dbd2f2e92efd80aae5333fcf5/_publish.py		144,194	144					""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/9857e391fe279f402a1d6365ece822db8217b0ac03171c993adc56c7ba588c5b/server.js	4917,15862,19986,20054,20077,20080,20113,20133,20136	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20797,20828			13024
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/99152a864cf2816dc2427686001049a27b7ee1b097a52cdf879b02a2f3001496/server.js	4909,15871,19970,20038,20061,20064,20097,20117,20120	1486,1513,1856,1864,1869,1873,1884,2427,2979,3058,4732,5490,5563,6741,7066,11527,13022,15648	3474,4657,7256,14305,14312,14315,14650,14850,17079		20636,20667			13033
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/993e56b52de9b8ea6fe53e899702d002cf043805ad1bf432cacbcb913e0d33eb/server.js	4914,15876,19999,20067,20090,20093,20126,20146,20149	1491,1518,1861,1869,1874,1878,1889,2432,2984,3063,4737,5495,5568,6746,7071,11532,13027,15653	3479,4662,7261,14310,14317,14320,14655,14855,17084		20767,20798			13038
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/99450ef6e054af40cc4e35b28d692f25d3665d904273132fa543ffd77b1c4080/server.js	4911,15873,19995,20063,20086,20089,20122,20142,20145	1488,1515,1858,1866,1871,1875,1886,2429,2981,3060,4734,5492,5565,6743,7068,11529,13024,15650	3476,4659,7258,14307,14314,14317,14652,14852,17081		20692,20723			13035
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/9a34dd1b451d896490a768e06b7124df560ec97c8f75e8365656dc69270db19a/server.js	4917,15862,19986,20054,20077,20080,20113,20133,20136	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20778,20809			13024
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/a21ca60bb804e73429485a7f45c2ef15c5d198b2501e6dc250cd47c488596e9d/public/research.html								42
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/a29047424ecf1070cacd99e62bc89497822237c2bee0a961376748a11518605f/public/assets/app.js	65,95,1205,2070,2072,2074,2082,2086,2093,2550,2558-2559,2568	927,1460,3303	688					
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/a29047424ecf1070cacd99e62bc89497822237c2bee0a961376748a11518605f/public/assets/app.js	65,95,1205,2070,2072,2074,2082,2086,2093,2550,2558-2559,2568	927,1460,3303	688					""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/a35a42df4f6c87228686b8244393c99ffe8c584454c614a10d9e5e0818a73148/server.js	4909,15871,19993,20061,20084,20087,20120,20140,20143	1486,1513,1856,1864,1869,1873,1884,2427,2979,3058,4732,5490,5563,6741,7066,11527,13022,15648	3474,4657,7256,14305,14312,14315,14650,14850,17079		20663,20694			13033
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/a87c727c30e5025f9064346f8b0e1317cee4ee6078fe2ea816188341cb871152/analysis.js			743,1051					
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/aa015c697cead8432da44efc16094cd72541f48cb772b8f219cfd3a7f8285ad4/tests/model-research.test.js				28				
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/ab5c70a876941bb536022ccbe6782d1a526ee8df9afef4cca7a8201767718304/public/assets/app.js	65,95,1207,2072,2074,2076,2084,2088,2095,2552,2560-2561,2570	929,1462,3305	690					
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/a87c727c30e5025f9064346f8b0e1317cee4ee6078fe2ea816188341cb871152/analysis.js			743,1051					""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/aa015c697cead8432da44efc16094cd72541f48cb772b8f219cfd3a7f8285ad4/tests/model-research.test.js				28				""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/ab5c70a876941bb536022ccbe6782d1a526ee8df9afef4cca7a8201767718304/public/assets/app.js	65,95,1207,2072,2074,2076,2084,2088,2095,2552,2560-2561,2570	929,1462,3305	690					""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/adc09cc9cce1c182e797bafb2cbd0639f2cdce48a422a4ba87ff95b3534978f2/server.js	4909,15871,19952,20020,20043,20046,20079,20099,20102	1486,1513,1856,1864,1869,1873,1884,2427,2979,3058,4732,5490,5563,6741,7066,11527,13022,15648	3474,4657,7256,14305,14312,14315,14650,14850,17079		20623,20654			13033
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/aeaef5d33b20412bd548b8049fb59d13dc82ec351ce81c58dc98c97ce748e60b/server.js	4926,15890,20038,20106,20129,20132,20165,20185,20188	1503,1530,1873,1881,1886,1890,1901,2444,2996,3075,4749,5507,5580,6758,7083,11527,13028,15667,21670	3491,4674,7273,14324,14331,14334,14669,14869,17098		20890,20921			13039
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/b3e3d483ff065b15446ca466fbb4d1a8b4803200152d3083ed5ff986adb1d2c0/public/reference-dashboard.html	30-31,35-36							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/b3e3d483ff065b15446ca466fbb4d1a8b4803200152d3083ed5ff986adb1d2c0/public/reference-dashboard.html	30-31,35-36							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/b67dca9256f05d74d86af4dcd60573ea0030559746e88cddef4c735c06000d65/server.js	4912,15874,19996,20064,20087,20090,20123,20143,20146	1489,1516,1859,1867,1872,1876,1887,2430,2982,3061,4735,5493,5566,6744,7069,11530,13025,15651	3477,4660,7259,14308,14315,14318,14653,14853,17082		20717,20748			13036
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/b681d7cb13f9be7d489832203d5175a7c1a15ffcc8a69de4675d367f21a738d5/merge_review/latest_conflicting_files/tests/paper-replay.test.js								40
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/b6d1436369608498477da829c4e586ffc46ce2b7d34c6657d94ad9dd1b496b02/server.js	4922,15908,20056,20124,20147,20150,20183,20203,20206	1495,1522,1865,1873,1878,1882,1893,2436,2988,3067,4745,5503,5576,6754,7079,11523,13056,15685	3487,4670,7269,14342,14349,14352,14687,14887,17116		20962,20993			13067
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/c26fd502fec95ee74847bb402707b2282c0daa1bcd63f8d18d8c233312657109/public/mobile.html	348,375,395							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/c2711aab9b48d3931e1f5740bce2f25b42f00d257b47bd4eb3a7b0c25c285fee/public/assets/terminal-dashboard.js	32							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/c26fd502fec95ee74847bb402707b2282c0daa1bcd63f8d18d8c233312657109/public/mobile.html	348,375,395							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/c2711aab9b48d3931e1f5740bce2f25b42f00d257b47bd4eb3a7b0c25c285fee/public/assets/terminal-dashboard.js	32							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/c764084965c0c2b1779830a54b0416527e7d0bf63d062ad981260b93b0dea34f/server.js	4915,15877,20030,20098,20121,20124,20157,20177,20180	1492,1519,1862,1870,1875,1879,1890,2433,2985,3064,4738,5496,5569,6747,7072,11533,13028,15654	3480,4663,7262,14311,14318,14321,14656,14856,17085		20819,20850			13039
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/c8f26c061d9314127423515a2122c4d4400ec8ed909bfff9e839a65dddc4f8df/public/index.html	148,151,155							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/cba919bd14fd9ea2d4d71d483fd7cd979226f66ece6540e6586e6bb3336d1cf6/public/index.html	145,148,152							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/cdab103e64364cbea246bd1c4c1f45fa4731605bab9bdf6aa9ad1aab5c4ac5c9/public/reference-dashboard.html	30-31,35-36							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/d2c9fdb4133a40f83361b09e5075f00f87f56d7819c37b4b204d930e8c77cb2a/public/index.html	151,154,158							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/d37ec48dd501d5c803bb9c15c9fed0336b5693fe34135bfd375f901cb6aa8607/⌡++╒Φφ╒╔ε╡í╤/╒µó⌡⌐í■─τ╡Φ╤╒µΦ/20261029-┌·╫⌡ª¬╡─┐┌╟ⁿ■+â▐½φ.html	23							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/d596a28b42e1f5ffe1704190b431075557b3a8390e376ae45a1b6c30abcdcaa6/_test_empcalib.js		4,120,166,195						
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/c8f26c061d9314127423515a2122c4d4400ec8ed909bfff9e839a65dddc4f8df/public/index.html	148,151,155							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/cba919bd14fd9ea2d4d71d483fd7cd979226f66ece6540e6586e6bb3336d1cf6/public/index.html	145,148,152							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/cdab103e64364cbea246bd1c4c1f45fa4731605bab9bdf6aa9ad1aab5c4ac5c9/public/reference-dashboard.html	30-31,35-36							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/d2c9fdb4133a40f83361b09e5075f00f87f56d7819c37b4b204d930e8c77cb2a/public/index.html	151,154,158							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/d37ec48dd501d5c803bb9c15c9fed0336b5693fe34135bfd375f901cb6aa8607/⌡++╒Φφ╒╔ε╡í╤/╒µó⌡⌐í■─τ╡Φ╤╒µΦ/20261029-┌·╫⌡ª¬╡─┐┌╟ⁿ■+â▐½φ.html	23							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/d596a28b42e1f5ffe1704190b431075557b3a8390e376ae45a1b6c30abcdcaa6/_test_empcalib.js		4,120,166,195						""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/d6016a1b38cc2fe7083da2c309f78ee2c2ccea34b32bebf09a0a08f59b7fc479/merge_review/latest_conflicting_files/src/core/paper-replay.js								37
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/d74b30840ccb450845177cec3dfd3e5d9c50d206f0fdf25bec04fcf0f566ffca/server.js	4909,15871,19951,20019,20042,20045,20078,20098,20101	1486,1513,1856,1864,1869,1873,1884,2427,2979,3058,4732,5490,5563,6741,7066,11527,13022,15648	3474,4657,7256,14305,14312,14315,14650,14850,17079		20617,20648			13033
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/dd3e16689ac989e3454f9fc1c51f0132683abcbd1607738ef98b16052f18a463/public/assets/app.js	65,95,1207,2072,2074,2076,2084,2088,2095,2552,2560-2561,2570	929,1462,3305	690					
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/dd3e16689ac989e3454f9fc1c51f0132683abcbd1607738ef98b16052f18a463/public/assets/app.js	65,95,1207,2072,2074,2076,2084,2088,2095,2552,2560-2561,2570	929,1462,3305	690					""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/ddf7ee360fc170e9133a49db6cd93166738a2fc8c04f4fa84cc1e47714418f22/server.js	4913,15875,19998,20066,20089,20092,20125,20145,20148	1490,1517,1860,1868,1873,1877,1888,2431,2983,3062,4736,5494,5567,6745,7070,11531,13026,15652	3478,4661,7260,14309,14316,14319,14654,14854,17083		20784,20815			13037
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/dec1bb62cccfa2960113fff7a50d2c46b3540f6c6f155dace24233b5b67011ec/public/index.html	149,152,156							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/e2d6c2cca897b779ea7655106b7855b83be5f6b468aac35b032fdd432d9d2dca/public/mobile.html	349,376,396							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/dec1bb62cccfa2960113fff7a50d2c46b3540f6c6f155dace24233b5b67011ec/public/index.html	149,152,156							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/e2d6c2cca897b779ea7655106b7855b83be5f6b468aac35b032fdd432d9d2dca/public/mobile.html	349,376,396							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/e40452062b458f55dfd984c1bb7efe77cdb25eabfa61e455654cec838957f82e/server.js	4917,15862,20010,20078,20101,20104,20137,20157,20160	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20862,20893			13024
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/e4216cca60fae40aed469b8a7e7ffb68cb023fcc6a88496e95a5ab0efced1fd7/server.js	4923,15869,20017,20085,20108,20111,20144,20164,20167	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4746,5504,5577,6755,7080,11524,13020,15646	3488,4671,7270,14303,14310,14313,14648,14848,17077		20905,20936			13031
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/e69786d3bd54b374461136ed6424fa36b01dfcaba1fbc0d5f7e98f295c5bd2ea/server.js	4909,15871,19963,20031,20054,20057,20090,20110,20113	1486,1513,1856,1864,1869,1873,1884,2427,2979,3058,4732,5490,5563,6741,7066,11527,13022,15648	3474,4657,7256,14305,14312,14315,14650,14850,17079		20634,20665			13033
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/e7cf67cf96771dfd1b650ce6c5d12a7a82c37ec14de508610c760ec6ae11ca7f/server.js	4918,15863,20011,20079,20102,20105,20138,20158,20161	1495,1522,1865,1873,1878,1882,1893,2436,2988,3067,4741,5499,5572,6750,7075,11519,13014,15640	3483,4666,7265,14297,14304,14307,14642,14842,17071		20863,20894			13025
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/ef8290953ef1e9e02b793147feb67b453fe475791c5b4b6526320527a1ec91cb/src/core/paper-application-service.js		46						
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/f060fa5d8673c8c0c57d3c9c0de4d1fa29fe327d090daa8449806564049d6f5e/public/index.html	149,152,156							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/f2826296ee7f1813c5cd7fcc5baa53376cff9d4e4dcfe962fb212589fd6d1200/public/assets/complete-workbench.js					12			
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/ef8290953ef1e9e02b793147feb67b453fe475791c5b4b6526320527a1ec91cb/src/core/paper-application-service.js		46						""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/f060fa5d8673c8c0c57d3c9c0de4d1fa29fe327d090daa8449806564049d6f5e/public/index.html	149,152,156							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/f2826296ee7f1813c5cd7fcc5baa53376cff9d4e4dcfe962fb212589fd6d1200/public/assets/complete-workbench.js					12			""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/f2adbe22854be2d5738b01a8f2745b937dd9bd708eeb99138a5c4f5150849082/server.js	4909,15871,19952,20020,20043,20046,20079,20099,20102	1486,1513,1856,1864,1869,1873,1884,2427,2979,3058,4732,5490,5563,6741,7066,11527,13022,15648	3474,4657,7256,14305,14312,14315,14650,14850,17079		20623,20654			13033
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/f33dbc22024dfc79d1931279aa8c054eaaa757f0bbb1a0f7ff92521cf09ffc91/server.js	4926,15897,20045,20113,20136,20139,20172,20192,20195	1503,1530,1873,1881,1886,1890,1901,2444,2996,3075,4749,5507,5580,6758,7083,11527,13035,15674,21677	3491,4674,7273,14331,14338,14341,14676,14876,17105		20897,20928			13046
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/f5538aca20dfd74b5ad5bb476e8b2458d034e893e5e58f2a0f267281d4bb59d3/server.js	4912,15874,19996,20064,20087,20090,20123,20143,20146	1489,1516,1859,1867,1872,1876,1887,2430,2982,3061,4735,5493,5566,6744,7069,11530,13025,15651	3477,4660,7259,14308,14315,14318,14653,14853,17082		20714,20745			13036
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/f58982725210511b6c96b8910090b8da5537098a9a7e512dfb7a1dc06a415e78/src/core/paper-monitor.js					31			
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/f5d6eea81466488193dd625fe02a68e5afaad48b598fcf2d334d59b64204357c/public/index.html	149,152,156							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/f58982725210511b6c96b8910090b8da5537098a9a7e512dfb7a1dc06a415e78/src/core/paper-monitor.js					31			""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/f5d6eea81466488193dd625fe02a68e5afaad48b598fcf2d334d59b64204357c/public/index.html	149,152,156							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/f641731f78486f1ae7e975bbe662f73fe23791838f6f136821f5601ff5cdbd29/server.js	4915,15877,20027,20095,20118,20121,20154,20174,20177	1492,1519,1862,1870,1875,1879,1890,2433,2985,3064,4738,5496,5569,6747,7072,11533,13028,15654	3480,4663,7262,14311,14318,14321,14656,14856,17085		20816,20847			13039
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/f74e1cf3b861db5e71dd547ce12600af0311afd6f2018c3a272f45a602443aca/public/index.html	153,156,160							
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/f8fd822ca8732979c38a586e51956d0f26528affe82d8de40e2f209c3b80508f/public/mobile.html	340,367,387							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/f74e1cf3b861db5e71dd547ce12600af0311afd6f2018c3a272f45a602443aca/public/index.html	153,156,160							""
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/f8fd822ca8732979c38a586e51956d0f26528affe82d8de40e2f209c3b80508f/public/mobile.html	340,367,387							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/fb1c749a010108313c24be8dbf17faa5fbb93a1a0a711107742e5434cb429d48/server.js	4917,15862,19986,20054,20077,20080,20113,20133,20136	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20775,20806			13024
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/fb36763edc2fd0ed82284bd66fdbb1ca6ec4bd2bf43ffc07c86dedcbf90309ad/server.js	4917,15862,19995,20063,20086,20089,20122,20142,20145	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20825,20856			13024
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/fbeb82ae0f8dec38264ec9645a8dfd1984bdd95dbd7b2a24da55de269f8d27d6/public/mobile.html	349,376,396							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/fbeb82ae0f8dec38264ec9645a8dfd1984bdd95dbd7b2a24da55de269f8d27d6/public/mobile.html	349,376,396							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/fe00b0b4e348e4fa2d33d3657099229faf065fbe17103b9c0790b29a5cbc693f/server.js	4915,15877,20030,20098,20121,20124,20157,20177,20180	1492,1519,1862,1870,1875,1879,1890,2433,2985,3064,4738,5496,5569,6747,7072,11533,13028,15654	3480,4663,7262,14311,14318,14321,14656,14856,17085		20819,20850			13039
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/ff468909cc30f270e641d3c3a454c07b84e430276911a7f8916d71ad67041538/public/mobile.html	295,322,342							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/ff468909cc30f270e641d3c3a454c07b84e430276911a7f8916d71ad67041538/public/mobile.html	295,322,342							""
 archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/ffb055c09566cad31727b4a411f2314c17a18c0de7a3cb3364384a435c9951ed/server.js	4917,15862,19986,20054,20077,20080,20113,20133,20136	1494,1521,1864,1872,1877,1881,1892,2435,2987,3066,4740,5498,5571,6749,7074,11518,13013,15639	3482,4665,7264,14296,14303,14306,14641,14841,17070		20775,20806			13024
-archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/ffdbfe857c5571da72d61ca43a5f4d6cf76c19e5b58656a36ab779ae94f0d7cc/public/index.html	148,151,155							
-archive-doc-or-historical	archive/consolidated-20261114/engineering-35f9b716459e/payload/V6_WEB/workbuddy/index.html	137,950,1174,1298,2793	1491,1519,2769	1681,1709					
-other	ashare-strategy-lab/public/app.mjs	168							
+archive-doc-or-historical	archive/bn-1083-source-20261114/source-versions/ffdbfe857c5571da72d61ca43a5f4d6cf76c19e5b58656a36ab779ae94f0d7cc/public/index.html	148,151,155							""
+archive-doc-or-historical	archive/consolidated-20261114/engineering-35f9b716459e/payload/V6_WEB/workbuddy/index.html	137,950,1174,1298,2793	1491,1519,2769	1681,1709					""
+other	ashare-strategy-lab/public/app.mjs	168							""
 other	ashare-strategy-lab/public/engine.mjs	252,290							215
-other	ashare-strategy-lab/public/rules.mjs	279,310,325	4						
-archive-doc-or-historical	docs/validation/fayo-batch3-combined-20261128/stage2.json		78						
-archive-doc-or-historical	docs/validation/fayo-capital-activity-20261128/index-compatibility.json	284,288,589,593							
-archive-doc-or-historical	docs/validation/fayo-capital-activity-20261128/native.json	419,423,650,654,791,795,1096,1100							
-archive-doc-or-historical	docs/validation/fayo-capital-time-basis-20261128/native.json	428,432,664,668,805,809,1110,1114							
-archive-doc-or-historical	docs/validation/fayo-cards-pick-review-20261201/card-register.py	43-44							
-archive-doc-or-historical	docs/validation/fayo-cloud-reliability-20261130/data/source-catalog-audit.json					9-10			
-archive-doc-or-historical	docs/validation/fayo-cloud-reliability-20261130/data/source-inventory.json					481,496,511,526,541,556,571,601,736,841,856,871,886,901,916,931,946,961,976,991,1006,1021,1306,1321,1381,1486,1516			
-archive-doc-or-historical	docs/validation/fayo-cloud-reliability-20261130/data/source-lineage-audit.json					16			
-archive-doc-or-historical	docs/validation/fayo-dated-rules-20261127/state-browser.json	9,79,149,219,289,359							
-archive-doc-or-historical	docs/validation/fayo-dated-rules-20261127/state-native.cjs	23,28							
-archive-doc-or-historical	docs/validation/fayo-dated-rules-20261127/state-summary.json	36,179							
-archive-doc-or-historical	docs/validation/fayo-dated-rules-20261127/type-native.json	351,355,481,485,636,640							
-archive-doc-or-historical	docs/validation/fayo-deployment-receipts-20261129/evidence/mutations-before.json							23	
-archive-doc-or-historical	docs/validation/fayo-deployment-receipts-20261129/evidence/mutations-final.json							24	
-archive-doc-or-historical	docs/validation/fayo-index-adjustment-20261128/native.json	283,287,587,591							
-archive-doc-or-historical	docs/validation/fayo-intelligence-quality-20261130/candidate/pack-metadata-baseline.json		1354-1355,1436-1437,1512-1513,1595-1596				1360,1518		
-archive-doc-or-historical	docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json		312						
+other	ashare-strategy-lab/public/rules.mjs	279,310,325	4						""
+archive-doc-or-historical	docs/validation/fayo-batch3-combined-20261128/stage2.json		78						""
+archive-doc-or-historical	docs/validation/fayo-capital-activity-20261128/index-compatibility.json	284,288,589,593							""
+archive-doc-or-historical	docs/validation/fayo-capital-activity-20261128/native.json	419,423,650,654,791,795,1096,1100							""
+archive-doc-or-historical	docs/validation/fayo-capital-time-basis-20261128/native.json	428,432,664,668,805,809,1110,1114							""
+archive-doc-or-historical	docs/validation/fayo-cards-pick-review-20261201/card-register.py	43-44							""
+archive-doc-or-historical	docs/validation/fayo-cloud-reliability-20261130/data/source-catalog-audit.json					9-10			""
+archive-doc-or-historical	docs/validation/fayo-cloud-reliability-20261130/data/source-inventory.json					481,496,511,526,541,556,571,601,736,841,856,871,886,901,916,931,946,961,976,991,1006,1021,1306,1321,1381,1486,1516			""
+archive-doc-or-historical	docs/validation/fayo-cloud-reliability-20261130/data/source-lineage-audit.json					16			""
+archive-doc-or-historical	docs/validation/fayo-dated-rules-20261127/state-browser.json	9,79,149,219,289,359							""
+archive-doc-or-historical	docs/validation/fayo-dated-rules-20261127/state-native.cjs	23,28							""
+archive-doc-or-historical	docs/validation/fayo-dated-rules-20261127/state-summary.json	36,179							""
+archive-doc-or-historical	docs/validation/fayo-dated-rules-20261127/type-native.json	351,355,481,485,636,640							""
+archive-doc-or-historical	docs/validation/fayo-deployment-receipts-20261129/evidence/mutations-before.json							23	""
+archive-doc-or-historical	docs/validation/fayo-deployment-receipts-20261129/evidence/mutations-final.json							24	""
+archive-doc-or-historical	docs/validation/fayo-index-adjustment-20261128/native.json	283,287,587,591							""
+archive-doc-or-historical	docs/validation/fayo-intelligence-quality-20261130/candidate/pack-metadata-baseline.json		1354-1355,1436-1437,1512-1513,1595-1596				1360,1518		""
+archive-doc-or-historical	docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json		312						""
 archive-doc-or-historical	docs/validation/fayo-pattern-repair-20261130/ASSISTANT_COMPATIBILITY.json								435
-archive-doc-or-historical	docs/validation/fayo-pattern-repair-20261130/DATA_INVENTORY.json		164-165						
-archive-doc-or-historical	docs/validation/fayo-pattern-repair-20261130/EVALUATION.json		74-75						
-archive-doc-or-historical	docs/validation/fayo-quality-20261126/critical-mutations.json							23	
-archive-doc-or-historical	docs/validation/fayo-quality-20261126/latest-handoff-delta-20261126.json							858,878	
-archive-doc-or-historical	docs/validation/fayo-quality-20261126/seven-dimension-quality-definitions.json							405	
-archive-doc-or-historical	docs/validation/fayo-quality-20261126/verification.json							104	
+archive-doc-or-historical	docs/validation/fayo-pattern-repair-20261130/DATA_INVENTORY.json		164-165						""
+archive-doc-or-historical	docs/validation/fayo-pattern-repair-20261130/EVALUATION.json		74-75						""
+archive-doc-or-historical	docs/validation/fayo-quality-20261126/critical-mutations.json							23	""
+archive-doc-or-historical	docs/validation/fayo-quality-20261126/latest-handoff-delta-20261126.json							858,878	""
+archive-doc-or-historical	docs/validation/fayo-quality-20261126/seven-dimension-quality-definitions.json							405	""
+archive-doc-or-historical	docs/validation/fayo-quality-20261126/verification.json							104	""
 archive-doc-or-historical	docs/validation/fayo-r-final-20261128/all-pr-index.json		3248						2048
-archive-doc-or-historical	docs/validation/fayo-r-final-20261128/batch3-evidence/authority-combined-after.tap.lossless.json						6		
+archive-doc-or-historical	docs/validation/fayo-r-final-20261128/batch3-evidence/authority-combined-after.tap.lossless.json						6		""

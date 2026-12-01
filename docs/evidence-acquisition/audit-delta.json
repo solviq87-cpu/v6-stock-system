@@ -1,0 +1,1526 @@
+{
+  "baseline": "fdf171efb22c56973580b4d3804eade50cd4ebc3",
+  "baseScan": "status-locations.tsv",
+  "columns": [
+    "待核验|待核对|待确认|待补证|待验证",
+    "证据不足|证据缺失|证据不完整|置信度不足",
+    "数据缺失|数据不可用|数据源不可用|接口失效|接口异常",
+    "未披露|等待披露|尚未披露",
+    "权限不足|未授权|需要授权|permission-pending|credentials-required",
+    "来源冲突|证据冲突|source-conflict|duplicate-upstream-evidence",
+    "证据过期|数据过期|stale-quote",
+    "未知状态|缺少.{0,14}证据"
+  ],
+  "scope": "Changed tracked text files against opening baseline. Line-number groups are in columns order. File matches include tests and reports; they are not a count of unresolved business issues.",
+  "rechecks": [
+    {
+      "revision": "c958da0c151255dc72abd762726e884cc3a3aadd",
+      "totalGitPaths": 6639,
+      "codeOrConfigurationFiles": 4628,
+      "matchingFiles": 510,
+      "changedTextCandidates": 11,
+      "changedMatchLocations": [
+        {
+          "path": "V6_BO/public/nova/daily-pick-review.mjs",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              5,
+              53,
+              57,
+              59
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/public/nova/decision-view.mjs",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              68,
+              179,
+              190,
+              193,
+              198
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              15,
+              29
+            ]
+          ]
+        },
+        {
+          "path": "V6_BO/public/nova/research-extensions.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [],
+            [
+              67
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/server.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              5632,
+              10685,
+              10803,
+              12564,
+              14446,
+              19806,
+              22504,
+              22951,
+              22952,
+              24358,
+              24472,
+              24498,
+              24502,
+              24541,
+              24561,
+              24564
+            ],
+            [
+              2010,
+              2037,
+              2369,
+              2377,
+              2382,
+              2386,
+              2397,
+              3504,
+              3583,
+              5428,
+              5433,
+              6234,
+              6311,
+              6472,
+              7675,
+              8024,
+              14284,
+              15955,
+              16510,
+              19527,
+              19553,
+              26470
+            ],
+            [
+              4082,
+              5335,
+              8214,
+              18477,
+              18687,
+              21024,
+              25275
+            ],
+            [],
+            [
+              25725,
+              25756
+            ],
+            [],
+            [],
+            [
+              13142,
+              16521
+            ]
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/decision-model.mjs",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              51,
+              191,
+              209,
+              245,
+              261,
+              397
+            ],
+            [
+              260
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              259
+            ]
+          ]
+        },
+        {
+          "path": "V6_BO/tests/fayo-decision-model.test.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              246,
+              248
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "e9a333c4baf4d24d6510b20adc8597bf038f6ad3",
+      "totalGitPaths": 6671,
+      "codeOrConfigurationFiles": 4647,
+      "matchingFiles": 510,
+      "changedTextCandidates": 68,
+      "changedMatchLocations": [
+        {
+          "path": "V6_BO/public/nova/daily-pick-review.mjs",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              5,
+              53,
+              57,
+              59
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/public/nova/decision-view.mjs",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              68,
+              179,
+              190,
+              193,
+              198
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              15,
+              29
+            ]
+          ]
+        },
+        {
+          "path": "V6_BO/public/nova/research-extensions.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [],
+            [
+              67
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/scripts/collect-treasury-yields.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/scripts/optional-research-sources.py",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              23
+            ],
+            [],
+            [],
+            [],
+            [
+              90
+            ],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/server.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              5632,
+              10685,
+              10803,
+              12564,
+              14446,
+              19806,
+              22504,
+              22951,
+              22952,
+              24358,
+              24472,
+              24498,
+              24502,
+              24541,
+              24561,
+              24564
+            ],
+            [
+              2010,
+              2037,
+              2369,
+              2377,
+              2382,
+              2386,
+              2397,
+              3504,
+              3583,
+              5428,
+              5433,
+              6234,
+              6311,
+              6472,
+              7675,
+              8024,
+              14284,
+              15955,
+              16510,
+              19527,
+              19553,
+              26470
+            ],
+            [
+              4082,
+              5335,
+              8214,
+              18477,
+              18687,
+              21024,
+              25275
+            ],
+            [],
+            [
+              25725,
+              25756
+            ],
+            [],
+            [],
+            [
+              13142,
+              16521
+            ]
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/cninfo-document-import.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [
+              409
+            ],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/decision-model.mjs",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              51,
+              191,
+              209,
+              245,
+              261,
+              397
+            ],
+            [
+              260
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              259
+            ]
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/evolution-market-evidence.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              82,
+              322,
+              421
+            ]
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/intelligence-research.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              209,
+              351,
+              381,
+              938
+            ],
+            [
+              948
+            ],
+            [
+              912
+            ]
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/multi-source-price-consensus.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              181
+            ],
+            [
+              122
+            ],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/optional-research-view.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              26
+            ],
+            [],
+            [],
+            [],
+            [
+              41
+            ],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              65,
+              77
+            ]
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/treasury-yield-curve.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/src/research/market-collection-issue.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/src/strategy/issuer-event-linkage.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              160,
+              170
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/cninfo-document-import.test.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/data-source-runtime-usage.test.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [
+              30
+            ],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/evidence-acquisition-history.test.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/evidence-market-acquisition.test.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/fayo-decision-model.test.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              246,
+              248
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/financial-cash-ratio.test.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/reviewed-source-fields.test.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/risk-workbench.test.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              209,
+              218
+            ],
+            [],
+            [],
+            [],
+            [],
+            [
+              105,
+              251,
+              278,
+              279,
+              280,
+              309
+            ],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/treasury-yield-curve.test.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/history-receipts.json",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/market-budget.cjs",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/market-budget.json",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/market-live.json",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/market-replay.json",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/pr-coordination.json",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/provider-checks.json",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/research-receipts.json",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/treasury-receipt.json",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "b75531e361f2a0dce86a490b388b9821349accfa",
+      "totalGitPaths": 6671,
+      "codeOrConfigurationFiles": 4647,
+      "matchingFiles": 510,
+      "changedTextCandidates": 68,
+      "changedMatchLocations": [
+        {
+          "path": "V6_BO/public/nova/daily-pick-review.mjs",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              5,
+              53,
+              57,
+              59
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/public/nova/decision-view.mjs",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              68,
+              179,
+              190,
+              193,
+              198
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              15,
+              29
+            ]
+          ]
+        },
+        {
+          "path": "V6_BO/public/nova/research-extensions.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [],
+            [
+              67
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/scripts/collect-treasury-yields.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/scripts/optional-research-sources.py",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              38
+            ],
+            [],
+            [],
+            [],
+            [
+              97
+            ],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/server.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              5632,
+              10685,
+              10803,
+              12564,
+              14446,
+              19806,
+              22504,
+              22951,
+              22952,
+              24358,
+              24472,
+              24498,
+              24502,
+              24541,
+              24561,
+              24564
+            ],
+            [
+              2010,
+              2037,
+              2369,
+              2377,
+              2382,
+              2386,
+              2397,
+              3504,
+              3583,
+              5428,
+              5433,
+              6234,
+              6311,
+              6472,
+              7675,
+              8024,
+              14284,
+              15955,
+              16510,
+              19527,
+              19553,
+              26470
+            ],
+            [
+              4082,
+              5335,
+              8214,
+              18477,
+              18687,
+              21024,
+              25275
+            ],
+            [],
+            [
+              25725,
+              25756
+            ],
+            [],
+            [],
+            [
+              13142,
+              16521
+            ]
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/cninfo-document-import.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/data-source-readiness-audit.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [
+              409
+            ],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/decision-model.mjs",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              51,
+              191,
+              209,
+              245,
+              261,
+              397
+            ],
+            [
+              260
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              259
+            ]
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/evolution-market-evidence.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              82,
+              322,
+              421
+            ]
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/intelligence-research.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              209,
+              351,
+              381,
+              938
+            ],
+            [
+              948
+            ],
+            [
+              912
+            ]
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/multi-source-price-consensus.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              181
+            ],
+            [
+              122
+            ],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/optional-research-view.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              29
+            ],
+            [],
+            [],
+            [],
+            [
+              44
+            ],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/public-stock-financials.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              65,
+              77
+            ]
+          ]
+        },
+        {
+          "path": "V6_BO/src/core/treasury-yield-curve.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/src/research/market-collection-issue.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/src/strategy/issuer-event-linkage.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              160,
+              170
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/cninfo-document-import.test.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/data-source-runtime-usage.test.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [
+              30
+            ],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/evidence-acquisition-history.test.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/evidence-market-acquisition.test.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/fayo-decision-model.test.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              246,
+              248
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/financial-cash-ratio.test.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/reviewed-source-fields.test.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/risk-workbench.test.js",
+          "beforeMatched": true,
+          "afterMatched": true,
+          "lineNumbersByGroup": [
+            [
+              209,
+              218
+            ],
+            [],
+            [],
+            [],
+            [],
+            [
+              105,
+              251,
+              278,
+              279,
+              280,
+              309
+            ],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "V6_BO/tests/treasury-yield-curve.test.js",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/history-receipts.json",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/market-budget.cjs",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/market-budget.json",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/market-live.json",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/market-replay.json",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/pr-coordination.json",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/provider-checks.json",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/research-receipts.json",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "path": "docs/evidence-acquisition/treasury-receipt.json",
+          "beforeMatched": false,
+          "afterMatched": false,
+          "lineNumbersByGroup": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        }
+      ]
+    }
+  ]
+}
