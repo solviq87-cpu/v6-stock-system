@@ -85,3 +85,33 @@ test('rollup uses same recoverable publication without exposing partial archive'
  const out=publishRollup(args);assert.equal(out.changed,false);assert.equal(out.revision,1);
  assert.equal(readSnapshot(output).report.records.length,1);
 });
+
+test('tracking inputs reject invalid UTF-8 and public paths regardless of case',t=>{
+ const f=fixture(t),{readJson}=require('../src/core/forward-tracking-store');
+ const bad=path.join(f.dir,'bad.json');
+ fs.writeFileSync(bad,Buffer.concat([Buffer.from('{"x":"'),Buffer.from([255]),Buffer.from('"}')]));
+ assert.throws(()=>readJson(bad),/UTF-8/);
+ const exposed=path.join(f.dir,'Public');fs.mkdirSync(exposed);
+ const input=path.join(exposed,'test.json');fs.writeFileSync(input,'{"x":1}');
+ assert.throws(()=>readJson(input),/公开目录/);
+});
+test('tracking snapshot rejects replacement during descriptor read rather than certifying detached bytes',t=>{
+ const f=fixture(t);runOnce(f.args(1));const valid=fs.readFileSync(f.stateFile);
+ const original=fs.readSync,ino=fs.statSync(f.stateFile,{bigint:true}).ino;let changed=false;
+ fs.readSync=function(fd,...args){
+  const n=original.call(this,fd,...args);
+  if(n>0&&!changed&&fs.fstatSync(fd,{bigint:true}).ino===ino){
+   changed=true;fs.writeFileSync(f.stateFile+'.new',valid);fs.renameSync(f.stateFile+'.new',f.stateFile);
+  }return n;
+ };
+ try{assert.throws(()=>readSnapshot(f.stateFile),/身份|变化|修改/);assert.equal(changed,true);}
+ finally{fs.readSync=original;}
+ assert.equal(readSnapshot(f.stateFile).revision,1);
+});
+test('immutable replay comparison is byte exact, not UTF-8 replacement equivalence',t=>{
+ const f=fixture(t),{writeImmutable}=require('../src/core/forward-tracking-store');
+ const file=path.join(f.dir,'immutable.json'),bad=Buffer.from([255]);
+ fs.writeFileSync(file,bad);
+ assert.throws(()=>writeImmutable(file,'\uFFFD'),/不同的不可变/);
+ assert.deepEqual(fs.readFileSync(file),bad);
+});

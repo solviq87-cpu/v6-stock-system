@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path');
 const STAT={bigint:true};
 const directoryId=s=>[s.dev,s.ino,s.mode].join(':');
 const fileId=s=>[s.dev,s.ino,s.mode,s.nlink,s.size,s.mtimeNs,s.ctimeNs].join(':');
-function readBoundedJson(filename,{maxBytes,minBytes=1,rejectPublic=false,localOnly=false,limitName,invalidJsonMessage='证据输入不是合法JSON'}={}){
+function readBoundedEvidenceBytes(filename,{maxBytes,minBytes=1,rejectPublic=false,localOnly=false,limitName}={}){
  if(typeof filename!=='string'||!filename||(localOnly&&/^[a-z][a-z0-9+.-]*:/i.test(filename)))throw Error('输入须为本地私有JSON文件');
  if(!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>64*1024*1024||!Number.isSafeInteger(minBytes)||minBytes<0||minBytes>maxBytes)throw Error('证据读取限额无效');
  const absolute=path.resolve(filename),root=path.parse(absolute).root,parts=absolute.slice(root.length).split(path.sep).filter(Boolean);
@@ -30,8 +30,16 @@ function readBoundedJson(filename,{maxBytes,minBytes=1,rejectPublic=false,localO
   const size=Number(before.size),buffer=Buffer.alloc(size+1);let n=0,read;
   while(n<buffer.length&&(read=fs.readSync(fd,buffer,n,buffer.length-n,n))>0)n+=read;
   if(n!==size||fileId(fs.fstatSync(fd,STAT))!==fileId(before))throw Error('读取期间证据文件被修改');checkPath();
-  const raw=buffer.subarray(0,n),text=raw.toString('utf8');if(!Buffer.from(text,'utf8').equals(raw))throw Error('输入不是有效UTF-8');
-  try{return JSON.parse(text);}catch{throw Error(invalidJsonMessage);}
+  return {raw:buffer.subarray(0,n),stat:before};
  }finally{fs.closeSync(fd);}
 }
-module.exports={readBoundedJson};
+function readBoundedJsonEvidence(filename,options={}){
+ const {raw,stat}=readBoundedEvidenceBytes(filename,options);
+ const text=raw.toString('utf8');
+ if(!Buffer.from(text,'utf8').equals(raw))throw Error('输入不是有效UTF-8');
+ let data;
+ try{data=JSON.parse(text);}catch{throw Error(options.invalidJsonMessage||'证据输入不是合法JSON');}
+ return {raw,stat,data};
+}
+function readBoundedJson(filename,options){return readBoundedJsonEvidence(filename,options).data;}
+module.exports={readBoundedJson,readBoundedJsonEvidence,readBoundedEvidenceBytes};

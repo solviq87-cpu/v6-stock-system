@@ -153,3 +153,27 @@ test('explicit +08:00 publication instants preserve causal ordering just like UT
  const blocked=readResearchCalendar({asOf,calendarFile:f.file});
  assert.equal(blocked.status,'unavailable');
 });
+
+test('calendar byte receipt rejects invalid UTF-8 and same-size replacement during a read',t=>{
+ const f=fixture(t);
+ const valid=Buffer.from(JSON.stringify(f.calendar)),needle=Buffer.from('explicit-test-fixture');
+ const offset=valid.indexOf(needle);assert.ok(offset>=0);
+ const corrupt=Buffer.from(valid);corrupt[offset]=0xff;
+ fs.writeFileSync(f.file,corrupt);
+ assert.equal(readResearchCalendar({asOf,calendarFile:f.file}).status,'unavailable');
+ fs.writeFileSync(f.file,valid);
+ const original=fs.readSync,ino=fs.statSync(f.file,{bigint:true}).ino;let changed=false;
+ fs.readSync=function(fd,...args){
+  const n=original.call(this,fd,...args);
+  if(n>0&&!changed&&fs.fstatSync(fd,{bigint:true}).ino===ino){
+   changed=true;const revised=Buffer.from(valid);revised[offset]=0x45;
+   fs.writeFileSync(f.file+'.new',revised);fs.renameSync(f.file+'.new',f.file);
+  }
+  return n;
+ };
+ try{
+  const r=readResearchCalendar({asOf,calendarFile:f.file});
+  assert.equal(changed,true);assert.equal(r.status,'unavailable');assert.deepEqual(r.tradeDates,[]);
+ }finally{fs.readSync=original;}
+ assert.equal(readResearchCalendar({asOf,calendarFile:f.file}).status,'available');
+});

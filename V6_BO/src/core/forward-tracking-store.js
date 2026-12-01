@@ -9,6 +9,7 @@ const {evaluateForward}=require('./forward-signal-observer');
 const {auditForwardRules,validateStoredForwardAudit}=require('./forward-rule-audit');
 const {acquireProcessLock,releaseProcessLock}=require('./process-file-lock');
 const {isAShareCalendarDate}=require('./a-share-calendar');
+const {readBoundedEvidenceBytes,readBoundedJsonEvidence}=require('./bounded-evidence-json');
 const MAX_BYTES=4*1024*1024;
 const digest=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 function localPath(file){
@@ -20,18 +21,11 @@ function localPath(file){
   try{if(fs.lstatSync(cursor).isSymbolicLink())throw Error('追踪归档路径禁止符号链接');}
   catch(error){if(error.code!=='ENOENT')throw error;}
  }
- if(target.split(path.sep).includes('public'))throw Error('追踪归档不能放在静态公开目录');
+ if(target.split(path.sep).some(part=>part.toLowerCase()==='public'))throw Error('追踪归档不能放在静态公开目录');
  return target;
 }
-function readJson(file){
- file=localPath(file);
- const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
- try{
-  const stat=fs.fstatSync(fd);
-  if(!stat.isFile()||stat.size===0||stat.size>MAX_BYTES)throw Error('追踪JSON大小或文件类型无效');
-  return JSON.parse(fs.readFileSync(fd,'utf8'));
- }finally{fs.closeSync(fd);}
-}
+const readOptions={maxBytes:MAX_BYTES,rejectPublic:true,limitName:'4MiB',invalidJsonMessage:'追踪归档JSON格式无效'};
+function readJson(file){return readBoundedJsonEvidence(localPath(file),readOptions).data;}
 function seal(record){return {...record,integrity:digest(record)};}
 function validateSnapshot(data){
  if(!data||data.schemaVersion!==1||data.mode!=='v6-forward-tracking-snapshot'||
@@ -90,15 +84,17 @@ function writeAtomic(file,raw){
 }
 function writeImmutable(file,raw){
  file=localPath(file);
- if(fs.existsSync(file)){
-  if(fs.readFileSync(file,'utf8')!==raw)throw Error('已存在不同的不可变历史快照');
+ const bytes=Buffer.from(raw);
+ if(bytes.length===0||bytes.length>MAX_BYTES)throw Error('追踪归档过大或为空');
+ if(exists(file)){
+  if(!readBoundedEvidenceBytes(file,readOptions).raw.equals(bytes))throw Error('已存在不同的不可变历史快照');
   return;
  }
  const tmp=file+'.tmp-'+process.pid+'-'+crypto.randomBytes(6).toString('hex');
  let fd;
  try{
   fd=fs.openSync(tmp,'wx',0o600);
-  fs.writeFileSync(fd,raw);fs.fsyncSync(fd);fs.closeSync(fd);fd=null;
+  fs.writeFileSync(fd,bytes);fs.fsyncSync(fd);fs.closeSync(fd);fd=null;
   fs.linkSync(tmp,file);
   const parent=fs.openSync(path.dirname(file),'r');try{fs.fsyncSync(parent);}finally{fs.closeSync(parent);}
  }finally{if(fd!==null&&fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(tmp);}catch{}}
@@ -125,8 +121,9 @@ function checkHistorySlot(history,record,raw){
   }
  }finally{dir.closeSync();}
  if(exists(archived)){
-  const prior=readCurrent(archived);
-  if(!prior||prior.integrity!==record.integrity||fs.readFileSync(archived,'utf8')!==raw)
+  const evidence=readBoundedJsonEvidence(archived,readOptions);
+  const prior=validateSnapshot(evidence.data);
+  if(prior.integrity!==record.integrity||!evidence.raw.equals(Buffer.from(raw)))
    throw Error('已存在不同的不可变历史快照，需独立对账');
  }
  return archived;

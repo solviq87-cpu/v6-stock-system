@@ -36,3 +36,14 @@ test('audit readers reject ancestor symlinks and never include malformed JSON co
  const bad=path.join(dir,'bad.json');fs.writeFileSync(bad,'{"private":"fixture-not-for-log"');
  assert.throws(()=>readInput(bad),e=>e.message==='评价输入不是合法JSON');
 });
+
+test('exact bytes and parsed data share one verified descriptor receipt',t=>{
+ const file=path.join(temp(t),'bytes.json'),raw=Buffer.from('{\n "x": 1\n}\n');
+ fs.writeFileSync(file,raw);
+ const {readBoundedJsonEvidence,readBoundedEvidenceBytes,readBoundedJson}=require('../src/core/bounded-evidence-json');
+ const evidence=readBoundedJsonEvidence(file,{maxBytes:64});
+ assert.deepEqual(evidence.raw,raw);assert.deepEqual(evidence.data,{x:1});
+ assert.equal(evidence.stat.size,BigInt(raw.length));
+ assert.deepEqual(readBoundedEvidenceBytes(file,{maxBytes:64}).raw,raw);
+ assert.deepEqual(readBoundedJson(file,{maxBytes:64}),{x:1});
+});
