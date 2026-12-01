@@ -55,7 +55,14 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
     if(clockFaults!==faultMark)return status(code,'clock-invalid',null);
     if(!open(at))return status(code,'session-closed',at);
     const projected=projectProbe({...capture,code,mode:'public-quote-probe',probeOnly:true,paidServicesUsed:false},at);
-    return fuseMultiSourcePrices({code,now:at,sources:projected.sources});
+    // The public adapter already records each completed response's local receipt.
+    // Projection preserves the vendor quote time but intentionally discards the
+    // envelope; restore ONLY the matched successful snapshot receipt. Never
+    // substitute batch completion time or a cached check time for a receipt.
+    const receipts=new Map(capture.sources.filter(s=>s.status==='ok')
+      .map(s=>[s.id,s.snapshot.observedAt]));
+    const sources=projected.sources.map(s=>({...s,receivedAt:receipts.get(s.id)??null}));
+    return fuseMultiSourcePrices({code,now:at,sources});
   }
 
   return async function check(code) {

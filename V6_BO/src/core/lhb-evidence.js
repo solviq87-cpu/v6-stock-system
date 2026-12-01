@@ -46,6 +46,9 @@ async function readLhbPages(day,{request,clock=Date.now,deadline=Infinity}={}){
  function sample(){const at=clock();if(!CLOCK(at)||at<high||at>=deadline)throw Error('龙虎榜采集时钟无效、倒退或超时');high=at;return at;}
  const initial=sample(),today=new Date(initial+28800000).toISOString().slice(0,10);
  if(day>today)throw Error('龙虎榜交易日在未来');
+ // A same-date daily disclosure cannot be complete before the session closes.
+ // Do not contact a vendor for a not-yet-mature daily observation.
+ if(day===today&&initial<Date.parse(day+'T15:00:00+08:00'))throw Error('龙虎榜当日收盘披露尚未成熟');
  let expected=null,pages=null;const seats=[],seen=new Set();
  for(let page=1;page<=MAX_PAGES;page++){
   const at=sample(),remaining=deadline-at;
