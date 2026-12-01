@@ -439,6 +439,35 @@ const runChecks=async()=>{
    assert.match(await visibleBrand.innerText(),/(?=.*绯曜)(?=.*FAYO)/is);
    assert.equal(await visibleBrand.getAttribute('href'),'#/pulse/overview');
    await page.locator('.fy-home-opportunity .fy-home-stock').first().waitFor({state:'visible'});
+   if(width===320||width===390){
+    // Deliberately enlarge the actual brand text and all visible stock facts.
+    // This is a CSS reflow test, not a physical mobile accessibility certificate.
+    const enlarged=await page.evaluate(()=>{
+     const elements=[document.querySelector('.fy-header .fy-brand strong'),...document.querySelectorAll('.fy-home-stock > :is(strong,.fy-home-pick-source,.fy-home-pick-why,.fy-home-pick-score)')].filter(Boolean);
+     const previous=elements.map(node=>[node,node.style.fontSize]);
+     for(const node of elements)node.style.fontSize=parseFloat(getComputedStyle(node).fontSize)*2+'px';
+     const brand=document.querySelector('.fy-header .fy-brand strong').getBoundingClientRect(),header=document.querySelector('.fy-header').getBoundingClientRect();
+     const result={fits:brand.top>=header.top-1&&brand.bottom<=header.bottom+1&&brand.right<=innerWidth+1,scroll:document.documentElement.scrollWidth,width:innerWidth};
+     for(const [node,font]of previous)node.style.fontSize=font;
+     return result;
+    });
+    assert.ok(enlarged.fits&&enlarged.scroll<=enlarged.width+1,'large text retains complete header and cards: '+JSON.stringify(enlarged));
+   }
+   if(width===390){
+    // Resize the actual Chromium layout viewport while editing. This models
+    // the resize branch of keyboard geometry only, not the physical OS IME.
+    const normal=page.viewportSize();
+    await page.getByRole('button',{name:'搜索股票与功能',exact:true}).click();
+    const dialog=page.getByRole('dialog',{name:'全局搜索'}),input=dialog.locator('input').first();
+    await input.focus();await page.setViewportSize({width,height:440});
+    await page.waitForFunction(()=>document.documentElement.dataset.fyKeyboard==='open');
+    assert.equal(await page.locator('.fy-dock').isVisible(),false,'the dock yields to the editable visible viewport');
+    const bounds=await dialog.boundingBox();
+    assert.ok(bounds&&bounds.y>=-1&&bounds.y+bounds.height<=441,'search stays within the reduced visible height');
+    await page.setViewportSize(normal);await input.press('Escape');
+    await page.waitForFunction(()=>!document.documentElement.dataset.fyKeyboard);
+    assert.equal(await page.locator('.fy-dock').isVisible(),true,'navigation returns after keyboard-sized obstruction');
+   }
    // Actual rendered stock facts must occupy independent rows, not the old shared grid-row:3.
    const factGeometry=await page.locator('.fy-home-stock').evaluateAll(cards=>cards.flatMap(card=>{
     const lines=[...card.querySelectorAll(':scope > .fy-home-pick-source,:scope > .fy-home-pick-why')].map(n=>n.getBoundingClientRect()).filter(r=>r.height>0);
