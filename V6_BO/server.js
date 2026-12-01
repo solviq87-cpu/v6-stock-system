@@ -5466,7 +5466,9 @@ async function rebuildPool({follow = false} = {}) {
   const beforeCapN = picked.length;
   picked = picked.slice(0, POOL_CAP);
   if (beforeCapN > POOL_CAP) console.log(`[pool] 过闸 ${beforeCapN} 只，按最终顺序取前 ${POOL_CAP} 只入池（池上限）`);
+  const coverage=require('./src/core/candidate-scan-coverage').scanCoverage({universe,prescreened:codes,scored});
   const scanReceipt = {
+    coverage,
       day:tradeKey, receivedAt:universeReceivedAt, finishedAt:Date.now(),
       observed:new Set(universe.map(row=>row.code)).size, eligible:new Set(all.map(row=>row.code)).size,
       prescreened:codes.length, scored:scored.length, currentHistory:codes.filter(code=>
@@ -15742,13 +15744,14 @@ function decisionFinancialReader(){
 function dailyPickOptions(){
   const options=stockObservationOptions();
   return {root:process.env.V6_DAILY_PICK_DIR||path.join(__dirname,'data','daily-pick-research'),
-    workspaceRoot:options.workspaceRoot,calendarFile:options.calendarFile};
+    workspaceRoot:options.workspaceRoot,calendarFile:options.calendarFile,manualRoot:manualResearchLedgerDir(),
+    executionRoot:path.join(shortlineResearchDir(),'execution-reports')};
 }
 let _dailyPickRuntime=null;
 function dailyPickRuntime(){
   return _dailyPickRuntime??=require('./src/server/daily-pick-runtime').createDailyPickRuntime({
     options:dailyPickOptions,enabled:()=>!isReplica()&&researchPrimary()&&decisionCenterEnabled(),
-    session:marketDisplaySession,decision:()=>decisionCenterFor(true),
+    session:marketDisplaySession,decision:()=>decisionCenterFor(true),indices:()=>marketRecovery().display().indexSeries||[],
     collect:({symbol,provider})=>require('./src/server/stock-observation-job').runStockObservationJob({
       symbol,provider,historyDays:120,includeContext:false,includeFinancials:false,trigger:'decision-review-history'
     },{...stockObservationOptions(),jobGroup:'automatic'}),

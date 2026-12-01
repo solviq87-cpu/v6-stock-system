@@ -1,7 +1,7 @@
 import {h,dateTime,format} from './ui.js';
 
 const labels={'calendar-unknown':'日历缺失','pending-close':'待收盘','missing-bar':'缺少同口径收盘档案',
- 'invalid-bar':'原始日线证据无效',conflict:'多个原始版本冲突','suspended-or-no-volume':'停牌或无成交',
+ 'awaiting-review':'等待后台回验','invalid-bar':'原始日线证据无效',conflict:'多个原始版本冲突','suspended-or-no-volume':'停牌或无成交',
  'basis-unknown':'参考价口径未知','volume-unknown':'成交量未知','corporate-action-unknown':'公司行为待核验',observed:'已回验'};
 export function createDailyPickReview(ctx){
  const title=h('h2',{},'上一交易日选股复盘'),summary=h('p',{'aria-live':'polite'},ctx.role==='edit'?'正在读取冻结名单':'仅编辑可见');
@@ -12,6 +12,14 @@ export function createDailyPickReview(ctx){
  const redraw=()=>{
   body.replaceChildren();
   if(!data?.counts||!Array.isArray(data.rows))return;
+  const diag=data.diagnostics;
+  if(diag){
+   const controls=diag.controls;
+   body.append(h('details',{},h('summary',{},'漏选、拦截及策略对照'),
+    h('p',{},'当时冻结的对照 '+controls.total+' · 有结果 '+controls.observed+' · 后续上涨 '+controls.up+' · 下跌 '+controls.down),
+    ...diag.warnings.map(w=>h('p',{},dateTime(w.at)+' · '+w.reason)),
+    h('p',{},'同日分组 '+diag.cohortDays+' 天。尚无经独立验证的净收益增量。')));
+  }
   const term=filter.value.trim().toLowerCase();
   const rows=data.rows.filter(r=>[r.code,r.name,...(r.strategies||[]).flatMap(s=>[s.id,s.label])].some(v=>String(v??'').toLowerCase().includes(term)));
   for(const row of rows.slice(0,limit)){
@@ -28,9 +36,16 @@ export function createDailyPickReview(ctx){
     const o=w.ohlc;
     section.append(h('p',{},'T+'+w.days+' '+(w.target||'日期未知')+' · '+(labels[w.status]||'待核验')+
      (o?' · 开 '+format(o.open,2)+' 高 '+format(o.high,2)+' 低 '+format(o.low,2)+' 收 '+format(o.close,2):'')+
-     (Number.isFinite(w.rawChangePct)?' · 原价变动 '+format(w.rawChangePct,2)+'%':'')+(w.order?' · 同日触及目标与止损，先后未知':'')));
+     (Number.isFinite(w.rawChangePct)?' · 原价变动 '+format(w.rawChangePct,2)+'%':'')+(w.benchmark?.status==='observed'?' · 同起点指数变动 '+format(w.benchmark.changePct,2)+'%':' · 同起点指数待核对')+(w.order?' · 同日触及目标与止损，先后未知':'')));
    }
-   section.append(h('small',{},'成交、费用及同起点基准待核对 · 冻结记录 '+row.freezeHash.slice(0,12)));
+   if(row.scenario)section.append(h('details',{},h('summary',{},'周五至周二的四个研究时点'),
+    ...row.scenario.stages.map(stage=>h('p',{},stage.label+' · '+dateTime(stage.cutoff)+' · '+
+      ({observed:'有当时留存的证据',conflict:'原始记录冲突',pending:'时点未到'}[stage.status]||'当时证据未知'))),
+    ...row.scenario.hypotheses.map(hyp=>h('p',{},hyp.name+' · 核对 '+hyp.confirm+' · 失效 '+hyp.invalidate+' · '+(hyp.evidence||[hyp.friday,hyp.monday].join(' / '))))));
+   const execution=row.execution, paper=execution?.paper;
+   section.append(h('p',{},paper?'模拟成交 '+format(paper.price,2)+' × '+paper.quantity+' · '+dateTime(paper.at):'模拟成交缺少原决策关联回执'),
+    h('p',{},execution?.confirmed?.length?'人工确认 '+execution.confirmed.map(f=>(f.side==='buy'?'买入 ':'卖出 ')+format(f.price,2)+' × '+f.quantity+'，费用 '+format(f.fee,2)).join('；'):'人工确认成交未知'),
+    h('small',{},'冻结记录 '+row.freezeHash.slice(0,12)));
    body.append(section);
   }
   if(!rows.length)body.append(h('p',{},'当前筛选没有匹配记录'));

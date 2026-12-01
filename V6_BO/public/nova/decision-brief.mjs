@@ -33,7 +33,9 @@ export function createDecisionBrief(ctx) {
   const risk = tile('模拟持仓风险','assets','assets','risk');
   const signal = h('span'), eventText = h('span'), sectorText = h('span');
   const watch = (label,view,sub,text) => h('li',{},jump(label,view,sub),text);
-  const stamp = h('small'), decisionTime = h('small');
+  const stamp = h('small'), decisionTime = h('small'), scanBody=h('div');
+  let scanShown=null;
+  const scanInfo=h('details',{class:'fy-details'},h('summary',{},'选股覆盖范围与缺口'),scanBody);
   const overview = h('section',{class:'fy-brief-overview','aria-label':'盘面速览'},
     h('div',{class:'fy-brief-section-head'},h('h2',{},'盘面速览'),h('div',{class:'fy-brief-times'},stamp,decisionTime)),
     h('div',{class:'fy-brief-columns'},
@@ -41,7 +43,7 @@ export function createDecisionBrief(ctx) {
       h('aside',{class:'fy-brief-watch'},h('h3',{},'接下来观察'),h('ol',{},
         watch('新信号是否进入精选池','opportunities','ranked',signal),
         watch('重大事件是否已有原文','inbox','all',eventText),
-        watch('强弱板块能否同日比较','pulse','sectors',sectorText)))));
+        watch('强弱板块能否同日比较','pulse','sectors',sectorText)))),scanInfo);
   const ledger = tile('模拟账本','assets','assets','ledger'), notice = tile('私密通知','bell','inbox','push');
   const confirmed = tile('确认成交持仓','assets','assets','holdings');
   const sources = tile('行情来源','pulse','lab','sources');
@@ -103,6 +105,17 @@ export function createDecisionBrief(ctx) {
     const sameSector=!!session?.day && sectorDay===session.day;
     sector.set(sameSector&&sectorLabel ? sectorLabel : '领涨与回落待核实', sameSector&&sectorNote ? sectorNote : '等待同日可比的板块观测。');
     const scan=board?.scan, receipt=scan?.receipt;
+    if((receipt?.finishedAt??'missing')!==scanShown){
+      scanShown=receipt?.finishedAt??'missing';scanBody.replaceChildren();
+      const coverage=receipt?.coverage;
+      scanBody.append(h('p',{},coverage?'源端去重 '+coverage.uniqueReceived+' · 正价格 '+coverage.positivePrices+
+        ' · 重复身份 '+coverage.duplicates+' · 无效身份 '+coverage.invalidIdentifiers+' · 应覆盖的挂牌证券总数未知。':'尚无原扫描覆盖回执。'));
+      if(coverage)for(const facet of [['exchange','交易所'],['sector','板块'],['liquidity','成交额分组'],['suspension','停牌状态'],['listingDate','上市日期']]){
+        const rows=coverage.groups.filter(row=>row.dimension===facet[0]);
+        scanBody.append(h('details',{},h('summary',{},facet[1]),...rows.map(row=>h('p',{},row.name+' · 收到 '+row.received+
+          ' · 有价 '+row.positivePrice+' · 预筛 '+row.prescreened+' · 已评分 '+row.scored))));
+      }
+    }
     const status={unconfirmed:'扫描完成情况未知',partial:'部分数据缺失',stale:'上次扫描已过期','source-unavailable':'行情源未取得样本',finished:'已完成预筛'};
     const scanLabel=status[scan?.status]||'扫描待核验';
     if(verified&&!count)headline.textContent=scan?.status==='finished'&&board.sessionOpen&&board.weather.canConsider&&scan.validQuotes===scan.examined?
@@ -121,6 +134,7 @@ export function createDecisionBrief(ctx) {
     const news=latestSourcedNews(ctx.state||{});
     eventText.textContent=news?news.title+' · '+news.source+' · 发布 '+dateTime(news.publishedAt)+
       (news.receivedAt?' · 接收 '+dateTime(news.receivedAt):' · 接收时间未知'):'未取得可核对原文的当前版本';
+    if(news)eventText.append(' ',h('a',{href:news.url,target:'_blank',rel:'noopener noreferrer'},'查看原文'));
     sectorText.textContent='对照原始交易日、统计范围与成分。';
     confirmed.node.disabled=!editor; ledger.node.disabled=!editor; notice.node.disabled=!editor;
     paintAccounts(editor);

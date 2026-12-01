@@ -239,6 +239,8 @@ export function latestSourcedNews(state,{now=Date.now()}={}){
  }
  for(const row of rows){
   const at=published(row.publishedAt), received=published(row.receivedAt);
+  let url;try{url=new URL(row.url);}catch{continue;}
+  if(url.username||url.password)continue;
   if(unavailable.has(identity(row))||unavailable.has(row.url)||!row.source||!row.title||
      !Number.isSafeInteger(at)||at<=0||at>now||row.receivedAt!=null&&(!Number.isSafeInteger(received)||received<at||received>now))continue;
   return {source:row.source,title:row.title,url:row.url,publishedAt:at,receivedAt:Number.isFinite(received)?received:null};

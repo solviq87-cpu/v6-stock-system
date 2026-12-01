@@ -95,3 +95,5 @@
 .fy-pick-review article{border-block-start:1px solid var(--line,#e3dfe4);padding-block:.6rem;overflow-wrap:anywhere}
 .fy-pick-review input{box-sizing:border-box;min-height:44px;max-width:100%;margin:.35rem .4rem .35rem 0}
 .fy-pick-review summary{min-height:44px;align-content:center;cursor:pointer}
+
+.fy-pick-review{scroll-margin-block:65px}.fy-pick-review small{color:#545160}

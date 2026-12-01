@@ -62,3 +62,33 @@ test('isolated native review endpoint leaves missing records unknown and keeps t
  const reply=await server.request(url);assert.equal(reply.body.ok,true);assert.equal(reply.body.result.counts,null);
  const viewer=await server.request(url,'GET',null,server.viewerToken);assert.equal(viewer.body.locked,true);assert.equal(viewer.body.result,undefined);
 });
+test('exchange-sample coverage keeps absent prices, explicit suspension, duplicate identifiers and the unknown listed denominator',()=>{
+ const {scanCoverage}=require('../src/core/candidate-scan-coverage');
+ const result=scanCoverage({universe:[{code:'600000',price:3,volume:0,suspended:true},{code:'000001',sector:'银行',price:null},
+  {code:'000001',price:5},{code:'bad'}],prescreened:['600000'],scored:[]});
+ assert.equal(result.expectedListed,null);assert.equal(result.positivePrices,1);assert.equal(result.invalidIdentifiers,1);
+ assert.equal(result.duplicates,1);assert.equal(result.groups.find(g=>g.name==='明确停牌').received,1);
+ assert.equal(result.groups.find(g=>g.name==='SZSE').positivePrice,0);
+});
+test('the aligned benchmark uses a frozen same-second index and an actual archived close; revised closes retain conflict',()=>{
+ const api=require('../src/core/pick-review-benchmark');
+ const quote={code:'1.000001',quoteSource:'tencent-index',price:3000,quoteAt:at-1000,receivedAt:at-500};
+ const anchors=api.anchors([quote,{...quote,sourceConflict:true}],at);
+ assert.equal(anchors.length,1);assert.equal(api.forPick(anchors,'600000',at),null);
+ const anchor=api.forPick(anchors,'600000',quote.quoteAt);
+ const series=[{code:quote.code,knownAt:after,day:target,source:'已入库指数日线',bars:[[target,3030]]}];
+ const end=api.closingIndex(anchor,target,series,after+1);assert.equal(end.status,'observed');assert.ok(Math.abs(end.changePct-1)<1e-8);
+ assert.deepEqual(api.closingIndex(anchor,target,[],after+1000,end),end);
+ series[0].bars[0][1]=3020;assert.equal(api.closingIndex(anchor,target,series,after+2000,end).status,'conflict');
+});
+test('native scheduler retries a rejected freeze and rotates missing original close collection with bounded retries',async()=>{
+ const {createDailyPickRuntime}=require('../src/server/daily-pick-runtime');
+ let t=at,retry=true,open=true;const calls=[],captures=[];
+ const b=board(),service=createDailyPickRuntime({enabled:()=>true,session:()=>({openDay:open,minute:open?610:970}),decision:async()=>b,
+  now:()=>t,options:()=>({}),collect:row=>captures.push(row.symbol),job:async p=>{
+   calls.push(p.action);if(retry){retry=false;return {ok:false};}return {ok:true,result:{day,needed:[{symbol:'600000',provider:'tencent'}]}};
+  }});
+ await assert.rejects(service.tick());await service.tick();await service.tick();
+ assert.deepEqual(calls,['daily-pick-freeze','daily-pick-freeze']);
+ open=false;t=after;await service.tick();t+=60000;await service.tick();assert.deepEqual(captures,['600000']);
+});

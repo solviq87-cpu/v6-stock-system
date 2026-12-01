@@ -5,6 +5,9 @@ const store=require('./research-workspace-store');
 const {isAShareCalendarDate:validDay,aShareCalendarDate}=require('./a-share-calendar');
 const {readResearchCalendar,symbolExchange}=require('./research-calendar-source');
 const {declaredObservationProblem}=require('./research-workspace-decision');
+const benchmark=require('./pick-review-benchmark');
+const {readExecutionSources,executionEvidence}=require('./pick-execution-evidence');
+const {expectationGapReplay}=require('./expectation-gap-replay');
 const horizons=[1,3,5];
 const close=day=>Date.parse(day+'T15:10:00+08:00');
 const positive=x=>typeof x==='number'&&Number.isFinite(x)&&x>0;
@@ -32,16 +35,17 @@ function freezeBoard(root,board,{now=Date.now(),authorize}={}){
   if(card.authority!==board.authority||card.day!==day||!hash(card.decisionId)||plan?.decisionId!==card.decisionId||
      q?.code!==card.code||q.price!==plan.buyHigh||!positive(q.price)||!q.source||!clock(q.quoteAt)||
      at-q.quoteAt>15000||q.receivedAt<q.quoteAt||!clock(q.receivedAt)||q.receivedAt>at)throw Error('原始入选依据不完整');
-  return {code:card.code,name:card.name,role:'selected',decisionId:card.decisionId,reason:card.reason,
+  return {code:card.code,name:card.name,role:'selected',sector:card.sector||null,decisionId:card.decisionId,reason:card.reason,
    price:q.price,source:q.source,quoteAt:q.quoteAt,receivedAt:q.receivedAt,priceBasis:card.priceBasis||null,
    strategyAt:card.strategyAt,strategies:(card.resonanceStrategies||[]).map(s=>({id:s.id,label:s.label})),
    opposition:(card.council?.views||[]).filter(v=>v.vote!=='支持').map(v=>({label:v.label,vote:v.vote,missing:v.missing})),
    plan:{buyLow:plan.buyLow,buyHigh:plan.buyHigh,target:plan.target,stop:plan.stop,validThrough:Math.min(at,q.quoteAt)+15000},
    evidence:card.conclusion?.evidence||[],lineage:card.lineage||null};
  });
- const controls=(board.reviewControls||[]).filter(row=>!selected.some(card=>card.code===row.code));
+ const controls=(board.reviewControls||[]).filter(row=>!selected.some(card=>card.code===row.code)).map(row=>({...row}));
  const complete=board.scan.status==='finished'&&board.scan.validQuotes===board.scan.examined&&board.weather.canConsider===true;
  const status=selected.length?'selected':complete?'screened-empty':'unavailable';
+ for(const row of [...selected,...controls])row.benchmarkAnchor=benchmark.forPick(board.reviewIndices||[],row.code,row.quoteAt);
  const value={at,status,study:board.reviewStudy||null,rule:board.ruleVersion,scan:board.scan,reasons:board.reasons,weather:board.weather.status,selected,controls};
  // Preserve the first quote and append changed plans, membership, evidence or controls. Read time alone cannot create a revision.
  const key=store.digest({status,study:value.study,rule:value.rule,weather:value.weather,scanStatus:board.scan.status,
@@ -89,7 +93,7 @@ function dateList(root){
  if(!fs.existsSync(dir))return [];
  return fs.readdirSync(dir,{withFileTypes:true}).filter(f=>f.isDirectory()&&validDay(f.name)).map(f=>f.name).sort();
 }
-function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,save=false,authorize}){
+function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeries,manualRoot,executionRoot,save=false,authorize}){
  const calendar=readResearchCalendar({asOf:now,calendarFile});
  const previous=calendar.tradeDates.filter(d=>d<aShareCalendarDate(now)).at(-1);
  day=day||previous;
@@ -108,6 +112,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,save=fa
  const history=save&&first.size?store.readEvents(workspaceRoot,{asOf:now}):[];
  const receipts=new Map((latest?.data.facts||[]).map(([freeze,code,role,windows])=>[[freeze,code,role].join('/'),windows]));
  const calendars=new Map();
+ const fills=save&&first.size?readExecutionSources({manualRoot,executionRoot,day,now}):{};
  const rows=[...first.values()].map(row=>{
   const exchange=symbolExchange(row.code);
   if(!calendars.has(exchange))calendars.set(exchange,readResearchCalendar({asOf:now,symbol:row.code,calendarFile}));
@@ -115,9 +120,16 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,save=fa
   const old=receipts.get([row.freezeHash,row.code,row.role].join('/'));
   const windows=horizons.map((h,i)=>{
    if(!save&&old&&old[i].target===sessions[h-1]&&old[i].status!=='pending-close')return old[i];
-   return stockWindow(row,sessions,h,history,now);
+   const w=stockWindow(row,sessions,h,history,now);
+   if(!save&&w.status==='missing-bar')return {...w,status:'awaiting-review'};
+   return {...w,benchmark:benchmark.closingIndex(row.benchmarkAnchor,w.target,indexSeries,now,old?.[i]?.benchmark)};
+
   });
-  return {...row,calendarHash:c.metadata?.sha256||null,windows};
+  const stored=latest?.data.scenarios?.find(item=>item.freezeHash===row.freezeHash&&item.code===row.code);
+  const scenario=save&&row.role==='selected'?expectationGapReplay(row,day,sessions,history,now):stored?.value||null;
+  const previousFill=latest?.data.fills?.find(f=>f.id===row.decisionId)?.evidence;
+  const execution=save?executionEvidence(row,day,fills,now):previousFill||null;
+  return {...row,execution,scenario,calendarHash:c.metadata?.sha256||null,windows};
  });
  const picked=rows.filter(r=>r.role==='selected'),last=frozen.at(-1);
  const counts={selected:picked.length,observed:0,up:0,down:0,flat:0,unknown:0,pending:0};
@@ -128,11 +140,14 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,save=fa
   else {counts.observed++;counts[w.changePct>0?'up':w.changePct<0?'down':'flat']++;}
  }
  const status=picked.length?'selected':frozen.some(e=>e.data.status==='unavailable')?'coverage-incomplete':'screened-empty';
- const result={day,status,counts,rows,freezeCount:frozen.length,lastFreezeHash:last.hash,fullSessionCertified:false};
+ const diagnostics=require('./pick-review-diagnostics').dailyDiagnostics(frozen,rows);
+ const result={day,status,counts,rows,diagnostics,freezeCount:frozen.length,lastFreezeHash:last.hash,fullSessionCertified:false};
  if(save){
   const facts=rows.map(r=>[r.freezeHash,r.code,r.role,r.windows]);
-  const key=store.digest([last.hash,facts]);
-  result.reviewHash=appendChanged(root,day,'daily-pick-outcomes',key,{at:now,lastFreezeHash:last.hash,counts,facts},authorize,now).hash;
+  const scenarios=rows.filter(r=>r.scenario).map(r=>({code:r.code,freezeHash:r.freezeHash,value:r.scenario}));
+  const fills=rows.filter(r=>r.decisionId).map(r=>({id:r.decisionId,evidence:r.execution}));
+  const key=store.digest([last.hash,facts,scenarios,fills]);
+  result.reviewHash=appendChanged(root,day,'daily-pick-outcomes',key,{at:now,lastFreezeHash:last.hash,counts,facts,scenarios,fills},authorize,now).hash;
  }else result.reviewHash=latest?.data.lastFreezeHash===last.hash?latest.hash:null;
  return result;
 }

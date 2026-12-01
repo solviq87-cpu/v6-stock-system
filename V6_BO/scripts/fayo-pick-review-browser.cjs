@@ -1,0 +1,49 @@
+// Isolated causal receipts exercise both native entry points; no network providers or production accounts.
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {createFixture}=require('../tests/helpers/v6-studio-fixture');
+const {freezeBoard,dailyReview}=require('../src/core/daily-pick-review');
+const {appendEvent}=require('../src/core/research-workspace-store');
+const out=process.argv[2],tmp=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-review-check-'));
+const day='2026-11-20',at=Date.parse(day+'T10:00:00+08:00'),target='2026-11-23',now=Date.parse(target+'T16:30:00+08:00');
+async function run(){
+ if(!out)throw Error('需要核验输出目录');fs.mkdirSync(out,{recursive:true});
+ const file=path.join(tmp,'clock');fs.writeFileSync(file,String(now));
+ const server=await createFixture({count:0,clockFile:file});
+ const origin='http://127.0.0.1:'+server.port,root=path.join(server.tmp,'data','daily-pick-research'),workspaceRoot=path.join(server.tmp,'data','research-workspace');
+ const id='7'.repeat(64),authorize=()=>true;
+ let browser;
+ try{
+  const freeze=freezeBoard(root,{authority:'fayo-decision-center',schemaVersion:1,day,calculatedAt:at,ruleVersion:'isolated-fixture',
+   sessionOpen:true,weather:{status:'green',canConsider:true},scan:{status:'finished',validQuotes:1,examined:1},reasons:[],
+   cards:[{code:'600000',name:'隔离样本',authority:'fayo-decision-center',day,decisionId:id,priceBasis:'unadjusted',reason:'原始量价观察',
+    quoteBasis:{code:'600000',price:10,source:'tencent',quoteAt:at-1000,receivedAt:at-500},
+    plan:{decisionId:id,buyLow:9.8,buyHigh:10,target:11,stop:9},resonanceStrategies:[{id:'ranked',label:'精选'}]}]},{now:at,authorize});
+  appendEvent(workspaceRoot,'analysis',{symbol:'600000',asOf:now-2000,provider:'tencent',priceBasis:'unadjusted',
+   observationHash:'8'.repeat(64),bars:[{date:target,open:10,high:11.5,low:8.9,close:9.6,volume:2000,corporateAction:false,corporateActionKnownAt:now-3000,knownAt:now-2500}]},{requestId:'isolated_daily_bar',now:now-1000});
+  const result=dailyReview({root,workspaceRoot,day,now,authorize,save:true});
+  const endpoint=await server.request('/api/decision-center/pick-review?day='+day);assert.equal(endpoint.body.result.reviewHash,result.reviewHash);
+  browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+  const views=[];
+  for(const [width,route] of [[1440,'/'],[390,'/m']]){
+   const context=await browser.newContext({viewport:{width,height:width===390?844:900},serviceWorkers:'block'}),page=await context.newPage();
+   const external=[],writes=[];
+   await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==origin){external.push(u.hostname);return r.abort();}if(r.request().method()!=='GET')writes.push(u.pathname);return r.continue();});
+   await context.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');},server.token);
+   await page.goto(origin+route);const section=page.locator('.fy-pick-review');
+   await section.getByText(/已冻结入选 1.*下跌 1/).waitFor();
+   await section.getByText('逐股依据和后续走势',{exact:true}).click();
+   await section.getByRole('heading',{name:/600000.*首次入选/}).waitFor();
+   assert.match(await section.innerText(),/原始量价观察/);assert.match(await section.innerText(),/先后未知/);
+   await section.getByRole('searchbox').fill('无此策略');await section.getByText('当前筛选没有匹配记录').waitFor();
+   await section.getByRole('searchbox').fill('精选');await section.getByRole('heading',{name:/600000/}).waitFor();
+   await section.scrollIntoViewIfNeeded();await section.screenshot({path:path.join(out,'逐股复盘-'+width+'.png')});
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+   views.push({route,width,summaryClicks:0,detailClicks:1,external,writes});assert.deepEqual(external,[]);
+   assert.equal(writes.some(p=>/paper|push|save|order|trade/.test(p)),false);await context.close();
+  }
+  fs.writeFileSync(path.join(out,'隔离逐股复盘.json'),JSON.stringify({source:'isolated-native-journal-and-browser-fixture',freezeHash:freeze.hash,
+   reviewHash:result.reviewHash,counts:result.counts,row:result.rows[0],views},null,2));console.log(JSON.stringify({views,hash:result.reviewHash}));
+ }finally{await browser?.close();await server.close();}
+}
+run().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>fs.rmSync(tmp,{recursive:true,force:true}));

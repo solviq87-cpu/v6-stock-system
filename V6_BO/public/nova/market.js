@@ -246,7 +246,8 @@ export function marketOverviewParts(state,{homeDay}={}){
   const quoteKind=useQuote&&(!target||intradayQuote)?(actual===today?'今日盘中':'历史盘中报价'):actual===today?'今日收盘':actual&&actual===lastSession?'上一交易日收盘':'最近有效收盘';
   const provider=useQuote?indexProvider(quoteSource(quote)):series?.source;
   indexAvailability.push({name,ready:Number.isFinite(price),source:provider,day:actual,
-    originalAt:useQuote&&quote.vendorQuoteAt===at?at:null,kind:quoteKind,
+    originalAt:useQuote&&Number.isSafeInteger(quote.receivedAt)&&quote.receivedAt>=at&&quote.receivedAt<=Date.now()&&
+      (quote.vendorQuoteAt===at||quote.quoteAt===at&&['tencent-index','sina-index'].includes(quote.quoteSource))?at:null,kind:quoteKind,
     conflict:!!(quote?.sourceConflict||quote?.quoteSourceConflict||quote?.conflict)});
   const compactTime=useQuote&&homeDay&&stamp===homeDay;
   const quoteTime=useQuote?dateTime(at):series?.day;

@@ -32,7 +32,7 @@ function runWorkspaceJob(payload,{authorize}={}){
  const boundAuthorize=()=>{try{return sameAuthority()&&typeof authorize==='function'&&authorize()===true&&sameAuthority();}catch{return false;}};
  const revoked=()=>({ok:false,httpStatus:403,error:'原实例角色已撤销，本次研究结果不再用于当前请求，已存档案保留'});
  const readOnly=!payload.input&&['daily-pick-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background'].includes(payload.action);
- const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
+ const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['daily-pick-freeze','daily-pick-update','intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
  const key=readOnly?authority+'/'+epoch+'/'+JSON.stringify(payload):null;
  if(key&&reads.has(key))return reads.get(key);
  const canQueueEdit=edit&&!waitingEdit&&reads.size>0;
@@ -86,7 +86,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     const api=require('../core/daily-pick-review');
     if(p.action==='daily-pick-read'){
       const result=api.dailyReview(p);
-      if(p.summaryOnly)delete result.rows;
+      if(p.summaryOnly){delete result.rows;delete result.diagnostics;}
       return {ok:true,result};
     }
     if(!authorizedCheckpoint())return {ok:false,httpStatus:403};

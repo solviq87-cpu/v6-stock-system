@@ -239,10 +239,12 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
   return {...card,authority:AUTHORITY,decisionId,calculatedAt:now,plan,authoritativePlan:plan,lineage,council,conclusion:conclusions[card.code]};
  });
  const evidenceByCode=Object.fromEntries(pool.map(row=>[row.code,{code:row.code,day:board.day,fundamental:row.fundamentalEvidence,factorScores:row.factorScores}]));
+ if(state.collectRankingStudy)board.reviewIndices=require('./pick-review-benchmark').anchors(state.dashboard?.indices,now);
  const receipt=state.candidateScanReceipt;
  const current=receipt&&receipt.day===board.day&&validTime(receipt.receivedAt)&&
   chinaDay(receipt.receivedAt)===board.day&&receipt.receivedAt<=receipt.finishedAt&&receipt.finishedAt<=now;
- const scanState=!receipt?'unconfirmed':!current?'stale':!receipt.observed?'source-unavailable':
+ const scanState=!receipt?'unconfirmed':!current?'stale':!receipt.observed||!receipt.coverage?.positivePrices?'source-unavailable':
+  receipt.coverage.invalidIdentifiers||receipt.coverage.duplicates||receipt.coverage.positivePrices<receipt.coverage.uniqueReceived?'partial':
   receipt.prescreened!==receipt.scored||receipt.currentHistory!==receipt.prescreened||receipt.evidenceMissing?'partial':'finished';
  const admittedCodes=rows=>policy.enabled===false?[]:rows.filter(r=>r.positionPct<=cap+1e-9).map(r=>r.code);
  board.reviewStudy={...board.reviewStudy,baseline:admittedCodes(board.reviewStudy.baseline),
