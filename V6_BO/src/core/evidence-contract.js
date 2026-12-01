@@ -183,13 +183,14 @@ function assessEvidence(input,records,{asOf,verifyReceipt,changes=[],verifyChang
 // made by this function; register-only or unapproved routes never auto-enable.
 function planEvidenceFollowup(input,records,options={}){
  const assessment=assessEvidence(input,records,options),supply=matchEvidenceSupply(input);
- const {asOf,maxTasks=3,healthFor=()=>null}=options;
- if(!Number.isSafeInteger(maxTasks)||maxTasks<1||maxTasks>10||typeof healthFor!=='function')throw Error('E1 followup budget invalid');
+ const {asOf,maxTasks=3,healthFor=()=>null,sourceEligible=()=>true}=options;
+ if(!Number.isSafeInteger(maxTasks)||maxTasks<1||maxTasks>10||typeof healthFor!=='function'||typeof sourceEligible!=='function')throw Error('E1 followup budget invalid');
  const existing=new Set(assessment.refs.map(r=>r.group)),used=new Set(),proposals=[];
  const purpose=assessment.status==='conflict'?'resolve-conflict':assessment.missingGroups?'supplement':
    assessment.counterSearchStatus!=='searched-limited-scope'?'counter-search':null;
  if(purpose)for(const candidate of supply.candidates){
   if(!candidate.group||candidate.adapter==='candidate'||used.has(candidate.group)||existing.has(candidate.group))continue;
+  if(!verifyTrusted(sourceEligible,Object.freeze({...candidate})))continue;
   // A health receipt is advice, never entitlement. Unknown health is explicit.
   let health;try{health=healthFor(candidate.sourceId);}catch{}
   const retryAt=stamp(health?.nextRetryAt)?health.nextRetryAt:null;
@@ -208,11 +209,17 @@ function planEvidenceFollowup(input,records,options={}){
 function reviewEvidenceTransition(input,records,{previousAsOf,asOf,...options}={}){
  if(!stamp(previousAsOf)||!stamp(asOf)||previousAsOf>asOf)throw Error('invalid transition cutoff');
  const before=assessEvidence(input,records,{...options,asOf:previousAsOf}),after=assessEvidence(input,records,{...options,asOf});
- const signature=r=>JSON.stringify([r.status,r.value,r.counterSearchStatus,r.refs.map(refKey).sort()]);
+ return compareEvidenceAssessments(before,after);
+}
+function compareEvidenceAssessments(before,after){
+ // Compare complete normalized references and lifecycle receipts, not just IDs.
+ const sorted=items=>items.map(item=>JSON.stringify(item)).sort();
+ const signature=r=>JSON.stringify([r.status,r.value,r.counterSearchStatus,sorted(r.refs),
+  sorted(r.counterSearchReceipts),sorted(r.invalidatedRefs),r.catalogueGroupCount]);
  const changed=signature(before)!==signature(after);
  return {schemaVersion:1,version:VERSION,before,after,changed,
   reanalysisRequired:changed,originalConclusionPreserved:true,
   correctionRequired:changed&&(before.status==='catalogue-corroborated'&&after.status!=='catalogue-corroborated'||before.value!==null&&before.value!==after.value),
   reanalysisExecuted:false,...flags};
 }
-module.exports={VERSION,matchEvidenceSupply,assessEvidence,planEvidenceFollowup,reviewEvidenceTransition};
+module.exports={VERSION,matchEvidenceSupply,assessEvidence,planEvidenceFollowup,reviewEvidenceTransition,compareEvidenceAssessments};
