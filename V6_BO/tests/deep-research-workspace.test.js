@@ -106,3 +106,10 @@ test('read-only research account rejects overflow and does not invent known free
 test('nonfinite research equity cannot freeze a same-capital comparison',()=>{
  assert.throws(()=>M.freezeInputFromSnapshot(null,{snapshot:{account:{equity:Infinity}}}),/估值不完整/);
 });
+
+test('normal open sell retains known available cash and remaining quantity after authority validation',()=>{
+ const now=Date.parse('2026-11-26T10:00:00+08:00'),day='2026-11-26';
+ const book={revision:1,account:{cash:1000,positions:{'600001':{quantity:100,lots:[{buyDate:'2026-11-20',quantity:100}]}}},orders:{open:{order:{side:'sell',symbol:'600001'},state:{terminal:false,remainingQuantity:10}}}};
+ const r=M.deepAccountProjection(book,{'600001':{price:10,quoteSource:'eastmoney',quoteAt:now-1000,receivedAt:now}},{now,day});
+ assert.equal(r.equity,2000);assert.equal(r.availableCash,1000);assert.equal(r.positions[0].pendingSellQuantity,10);
+});

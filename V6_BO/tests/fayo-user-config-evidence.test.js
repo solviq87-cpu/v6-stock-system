@@ -25,3 +25,10 @@ test('durable JSON canonicalization and revision exhaustion preserve the exact s
  assert.throws(()=>edge.persist({unchanged:false},Number.MAX_SAFE_INTEGER-1),e=>e.code==='CONFIG_REVISION_EXHAUSTED');
  assert.deepEqual(fs.readFileSync(f.file),before);
 });
+
+test('concurrent initialization marker created after the legacy read prevents stale import',t=>{
+ const f=fixture(t);fs.writeFileSync(f.legacy,'{"favoriteWorkspaces":["home"]}');
+ const ino=fs.statSync(f.legacy,{bigint:true}).ino,read=fs.readSync;let raced=false;
+ t.mock.method(fs,'readSync',(fd,...args)=>{const n=read(fd,...args);if(n>0&&!raced&&fs.fstatSync(fd,{bigint:true}).ino===ino){raced=true;fs.writeFileSync(f.file+'.guard','',{mode:0o600});}return n;});
+ assert.throws(()=>openUserConfigStore(f.file,f.legacy),/无法核验/);assert.equal(raced,true);assert.equal(fs.existsSync(f.file),false);
+});

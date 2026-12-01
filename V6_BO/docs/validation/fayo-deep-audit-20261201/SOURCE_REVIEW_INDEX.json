@@ -1,20 +1,32 @@
 [
   {
-    "path": "V6_BO/src/core/forward-signal-observer.js",
-    "blobSha": "526819c071d898676799c0699d69d7afe96cff52",
+    "path": "V6_BO/src/core/account-process-lock.js",
+    "blobSha": "d49df3711ae395fa51b11b5e172ebc69dd7e203e",
+    "status": "targeted-logic-review",
+    "findingIds": []
+  },
+  {
+    "path": "V6_BO/src/core/authority-audit-backup.js",
+    "blobSha": "34ede9e3021ed9ce74ef2cbf0a1045b861049213",
+    "status": "targeted-logic-review",
+    "findingIds": []
+  },
+  {
+    "path": "V6_BO/src/core/bounded-evidence-json.js",
+    "blobSha": "fbb6f87238f6da4e7e6bcff69ba0be69394c3723",
     "status": "targeted-logic-review",
     "findingIds": [
-      "FORWARD-SIGNAL-IDENTITY",
-      "FORWARD-TARGET-CLOCK",
-      "FORWARD-NUMERIC-RANGE"
+      "BOUNDED-EVIDENCE-IDENTITY"
     ]
   },
   {
-    "path": "V6_BO/src/core/forward-rule-audit.js",
-    "blobSha": "72180ee9feee59fa01a8a303a47c44722f82d46a",
+    "path": "V6_BO/src/core/deep-research-workspace.js",
+    "blobSha": "cb64568a5ce894c5317c4393c3207084fff9ee97",
     "status": "targeted-logic-review",
     "findingIds": [
-      "FORWARD-AGGREGATE-OVERFLOW"
+      "RESEARCH-EQUITY-OVERFLOW",
+      "RESEARCH-ORDER-STATE",
+      "RESEARCH-NORMAL-SELL"
     ]
   },
   {
@@ -27,17 +39,110 @@
     ]
   },
   {
-    "path": "V6_BO/src/core/forward-tracking-store.js",
-    "blobSha": "f568ab98242ef406f2c9c68bc568656fef22a02b",
+    "path": "V6_BO/src/core/forward-rule-audit.js",
+    "blobSha": "72180ee9feee59fa01a8a303a47c44722f82d46a",
     "status": "targeted-logic-review",
     "findingIds": [
-      "FORWARD-PUBLICATION-RECOVERY"
+      "FORWARD-AGGREGATE-OVERFLOW"
+    ]
+  },
+  {
+    "path": "V6_BO/src/core/forward-signal-observer.js",
+    "blobSha": "526819c071d898676799c0699d69d7afe96cff52",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "FORWARD-SIGNAL-IDENTITY",
+      "FORWARD-TARGET-CLOCK",
+      "FORWARD-NUMERIC-RANGE"
+    ]
+  },
+  {
+    "path": "V6_BO/src/core/forward-tracking-store.js",
+    "blobSha": "a771f37e3ed123321fab89aff12be5d0e8a0c3d6",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "FORWARD-PUBLICATION-RECOVERY",
+      "BOUNDED-EVIDENCE-IDENTITY"
+    ]
+  },
+  {
+    "path": "V6_BO/src/core/market-evidence-quality.js",
+    "blobSha": "5620f5b2bd8049d1b3d9cf076e91defd486ccefd",
+    "status": "targeted-logic-review",
+    "findingIds": []
+  },
+  {
+    "path": "V6_BO/src/core/market-source-cadence.js",
+    "blobSha": "1c01c1d1c54b75a6f3874838dce1902cab4bae84",
+    "status": "targeted-logic-review",
+    "findingIds": []
+  },
+  {
+    "path": "V6_BO/src/core/process-file-lock.js",
+    "blobSha": "475b5d81011373ef8df529798081ae503816e05a",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "STALE-LOCK-MARKER-IDENTITY"
+    ]
+  },
+  {
+    "path": "V6_BO/src/core/production-signal-journal.js",
+    "blobSha": "a70974a19d1cb26e43c871cbd2f95d7886d53db7",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "SHARED-JOURNAL-READ-BUDGET-REVIEW",
+      "SHARED-JOURNAL-RACE-RECEIPT-REVIEW"
     ]
   },
   {
     "path": "V6_BO/src/core/research-calendar-source.js",
-    "blobSha": "e8eddea2841289cc3ce368e999fbf2d370e6aaa1",
+    "blobSha": "6876e0f3d155aa8d06a819a1819bcb00aa618073",
     "status": "targeted-logic-review",
-    "findingIds": []
+    "findingIds": [
+      "BOUNDED-CALENDAR-READ"
+    ]
+  },
+  {
+    "path": "V6_BO/src/core/signal-evidence-chain.js",
+    "blobSha": "c5143f7ae91fa5087c0ab4b65f8fbfd83fe2b7b9",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "SHARED-SIGNAL-IDENTITY-REVIEW"
+    ]
+  },
+  {
+    "path": "V6_BO/src/server/access-settings.js",
+    "blobSha": "f301661894803d94c0e7bd6ee9db55386f468e43",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "ACCESS-READ-IDENTITY"
+    ]
+  },
+  {
+    "path": "V6_BO/src/server/owner-recovery.js",
+    "blobSha": "d6671948977360394e07565cdc4e20ed3ff2ed29",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "RECOVERY-CLOCK",
+      "ROLLBACK-RESERVATION-IDENTITY"
+    ]
+  },
+  {
+    "path": "V6_BO/src/server/settings-paths.js",
+    "blobSha": "b88a7c5b81914f632e9ec769e01148230faeb815",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "SETTINGS-BYTE-BUDGET"
+    ]
+  },
+  {
+    "path": "V6_BO/src/server/user-config-store.js",
+    "blobSha": "73769f8c71b6353c24793af7bcebb3bece2d68a1",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "CONFIG-READ-IDENTITY",
+      "CONFIG-REVISION",
+      "CONFIG-MIGRATION-ELECTION"
+    ]
   }
 ]

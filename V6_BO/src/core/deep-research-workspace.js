@@ -96,7 +96,7 @@ function deepAccountProjection(book,quotes,{now=Date.now(),day}={}){
  const orderRows=ordersKnown?Object.values(orders):[];
  const pending=orderRows.filter(item=>item?.state?.terminal!==true);
  const orderStatusKnown=ordersKnown&&orderRows.every(item=>item?.order&&typeof item.state?.terminal==='boolean'&&
-  (item.state.terminal===true||['buy','sell'].includes(item.order.side)&&/^d{6}$/.test(String(item.order.symbol))));
+  (item.state.terminal===true||['buy','sell'].includes(item.order.side)&&/^\d{6}$/.test(String(item.order.symbol))));
  const pendingBuyOrders=pending.filter(item=>item?.order?.side==='buy').length;
  const pendingSellOrders=pending.filter(item=>item?.order?.side==='sell').length;
  // Total cash remains part of equity. Existing buy reservations include the

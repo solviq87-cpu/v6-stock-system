@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const {isDeepStrictEqual} = require('node:util');
 const {withAccountLock} = require('../core/account-process-lock');
-const {writePrivateSettings, MAX_AUTHORITY_SETTINGS_BYTES} = require('./settings-paths');
+const {writePrivateSettings, markAccessSettingsInitialized, MAX_AUTHORITY_SETTINGS_BYTES} = require('./settings-paths');
 const {readBoundedJson} = require('../core/bounded-evidence-json');
 
 function configError(code, statusCode, message) {
@@ -49,7 +49,16 @@ function openUserConfigStore(file, legacyFile) {
     if (hasInitializationMarker(file)) throw unavailable();
     const legacy = file !== legacyFile ? read(legacyFile) : null;
     if (legacy) {
-      saved = withAccountLock(file, () => {
+      // Elect the first migration before acquiring the permanent guard. A
+      // competing/failed initializer must never authorize another legacy import.
+      try {markAccessSettingsInitialized(file,true);}
+      catch(error) {
+        if(error.code==='EEXIST') {
+          saved=read(file);
+          if(!saved)throw unavailable();
+        } else throw error;
+      }
+      if(!saved)saved = withAccountLock(file, () => {
         const existing = read(file);
         if (existing) return existing;
         writePrivateSettings(file, JSON.stringify(legacy, null, 2));
