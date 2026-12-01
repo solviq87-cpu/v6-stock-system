@@ -243,7 +243,7 @@ function readProbabilityResearch(root, {scope = 'formal', asOf = Date.now()} = {
     status:s.evaluation?.status || (asOf < s.plan.validationEndAt ? 'collecting-preregistered-evidence' : 'awaiting-one-time-evaluation'),
     reason:s.evaluation ? s.evaluation.comparisonOnIdenticalRows&&s.evaluation.completeCalibrationEvidence===true ? '原源码版本下的描述性独立窗口结果；缺冻结运行参数及训练血缘，未认证模型校准' : '成熟样本或校准分母完整覆盖不足或待核验；本次试验仍计入预算' :
       '按预登记窗口收集原冻结预测及成熟标签，窗口结束前不展示保留集指标',
-    metrics:s.evaluation ? {calibration:s.evaluation.calibration, validationRaw:s.evaluation.validationRaw,
+    metrics:s.evaluation ? {diagnosticVersion:s.evaluation.diagnosticVersion??null,calibration:s.evaluation.calibration, validationRaw:s.evaluation.validationRaw,
       validationCalibrated:s.evaluation.validationCalibrated, calibratedCoverage:s.evaluation.calibratedCoverage,
       holdoutCoverage:probability.frozenHoldoutCoverage(s.evaluation),
       regimeReliability:s.evaluation.regimeReliability??null,reliabilityDrift:s.evaluation.reliabilityDrift??null,

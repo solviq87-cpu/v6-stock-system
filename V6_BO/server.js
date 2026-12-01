@@ -12769,18 +12769,21 @@ function sessionAuctionDisplay(session,closedDay,recovery){
 }
 // This projection reads original in-memory receipts only. Do not instantiate
 // a worker, scan supplier networks or write an archive during a readiness GET.
-function systemReadinessFor(now=Date.now()){
+function systemReadinessFor(asOf){
   const readStatus=runtime=>{try{return runtime?.status?.()||null;}catch{return {status:'unavailable'};}};
   let notificationConfigured=null;try{notificationConfigured=privReady()===true;}catch{}
-  return require('./src/core/system-readiness').buildSystemReadiness({
-    now,version:APP_VER,replica:isReplica(),session:marketDisplaySession(now),
+  const receipts={
     quoteRows:S.stocks,taskRows:taskState(),notificationConfigured,
     marketPersistence:_stocksSnapshotRuntime?.status()||null,
     risk:readStatus(_riskWorkbenchRuntime),plans:readStatus(decisionEvidenceRuntime),
     background:readStatus(_decisionBackground),feedback:readStatus(_decisionFeedbackRuntime),
     model:readStatus(_approvedFactorCache),
     worker:require('./src/server/worker-admission-budget').stats(),
-    trace:require('./src/core/runtime-trace').summary(),schedules:_scheduleTrace.report()});
+    trace:require('./src/core/runtime-trace').summary(),schedules:_scheduleTrace.report()};
+  // A fresh receipt can cross a millisecond boundary while the other sources are read.
+  const now=asOf===undefined?Date.now():asOf;
+  return require('./src/core/system-readiness').buildSystemReadiness({
+    ...receipts,now,version:APP_VER,replica:isReplica(),session:marketDisplaySession(now)});
 }
 function sharedMarketRead(kind,edit) {
   const session=marketDisplaySession();
@@ -25486,7 +25489,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         const saved=[],skipped=[];
         for(const code of [...new Set(codes.map(String))]){
           const k=S.klines.get(code);if(!k){skipped.push({code,reason:'内存K线不存在'});continue;}
-          try{saved.push(V6DiskCache.store(root,{code,rows:k.rows,name:k.name,cachedAt:_klineAt.get(code)||0,origin:'imported'}));}
+          try{saved.push(V6DiskCache.store(root,{code,snapshot:k,cachedAt:_klineAt.get(code)||0,origin:'imported'}));}
           catch(e){skipped.push({code,reason:String(e.message).slice(0,150)});}
         }
         return json(res,{ok:true,verifiedLive:false,saved,skipped});

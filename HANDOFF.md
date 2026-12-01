@@ -4,6 +4,12 @@
 总管双端研究归档已区分缺筛选回执、旧空清单和已确认零条。三项新增证据专项由另一个会话负责。
 总管复核了四时点复盘的交易日连续性和公开原文回执，证据三组独立分支、交接边界与组合前样本见[本轮记录](docs/validation/fayo-evidence-coordination-20261201/README.md)。
 本轮源码对标、原生回验分母、真实可卖批次与双端读权收口见[增量交接](docs/validation/fayo-final-ui-20261201/benchmark/README.md)。
+智能判断与可靠性两批专项在独立 PR #665，基线 dev@c958da0。源码第一批 ae2b772、第二批 f8cd35b，后续提交归档本轮独立验证与研究回执。完整任务、真实反例、前后性能、限制、跨 PR 适配与回退见[专项交接](docs/intelligence-reliability/README.md)。
+概率、因子、指数区间与旧预测时点保护，缓存并发/复用、任务退避和健康默认时钟均进入原业务入口。实际模型收益、物理双端与生产负载分别记录，正式环境未部署。历史检查点原文保留在下方。
+<!-- CURRENT_CHECKPOINT_END -->
+
+## 上一检查点保留记录
+
 本轮双端策略卡实读已有字段；回测卡仅在打开工作区时读取已有结果，可区分最新生成时间与仍在运行的任务。缺少市场输入的研究评分保持未知。
 A01–A10、B01–B12 的分轴验收与真实档案入口见[本轮台账](docs/validation/fayo-cards-pick-review-20261201/README.md)。
 主实例在交易时段按决策中心原规则冻结选股及当时对照。首页从同一只读接口查看名单与 T+1、T+3、T+5 回验。缺少当时名单、交易日历、同口径日线或独立成交证据，分别保留未知。
@@ -29,7 +35,7 @@ A01–A10、B01–B12 的分轴验收与真实档案入口见[本轮台账](docs
 - 15cbd518八项筹码量能历史问题已用实际原函数/消费者复核；不据此认证策略有效性。真实最终审批、形态ad-hoc准入、全生产者历史/生命周期、真实期限与成熟效果仍按原专项分别验收，不能标全业务100%。
 - 回退限制已复现：110c旧reader忽略新快照pending标记，未解决代次不能直接切旧reader或删标记；备份须包含零字节pending。还须验证新policy、参与事件及可选research观察类型的旧读取兼容；不以旧卷覆盖新状态，不清unknown重发。
 - [本轮接收与功能边界](docs/validation/fayo-final-optimization-integration-20261201/README.md) · [全分支台账](docs/validation/fayo-final-optimization-integration-20261201/BRANCH_AUDIT.json) · [更新及回退](docs/validation/fayo-final-optimization-integration-20261201/UPGRADE_AND_ROLLBACK.md)。以下旧检查点为原日期历史，当前精确Git与CI始终实查。
-<!-- CURRENT_CHECKPOINT_END -->
+
 
 ## 历史检查点（上涨形态独立分支原记录） · 2026-11-30 · 上涨前形态、量价与修复研究两批交付，未合并/部署
 

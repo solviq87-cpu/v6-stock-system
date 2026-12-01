@@ -1,0 +1,193 @@
+{
+  "baseline": "c958da0c151255dc72abd762726e884cc3a3aadd",
+  "totalCostIncludingNewDiagnostics": {
+    "results": [
+      {
+        "before": {
+          "elapsedMs": 2016.5809179999997,
+          "cpuMs": 2057.122
+        },
+        "after": {
+          "elapsedMs": 502.39728900000046,
+          "cpuMs": 582.37
+        }
+      },
+      {
+        "before": {
+          "elapsedMs": 1946.3374049999984,
+          "cpuMs": 1962.236
+        },
+        "after": {
+          "elapsedMs": 418.40665199999785,
+          "cpuMs": 479.179
+        }
+      },
+      {
+        "before": {
+          "elapsedMs": 1983.7043159999994,
+          "cpuMs": 2013.112
+        },
+        "after": {
+          "elapsedMs": 419.20784899999853,
+          "cpuMs": 465.861
+        }
+      },
+      {
+        "before": {
+          "elapsedMs": 1960.2605059999987,
+          "cpuMs": 1955.566
+        },
+        "after": {
+          "elapsedMs": 422.0131990000009,
+          "cpuMs": 477.374
+        }
+      },
+      {
+        "before": {
+          "elapsedMs": 2204.4584470000045,
+          "cpuMs": 2064.875
+        },
+        "after": {
+          "elapsedMs": 497.5272029999978,
+          "cpuMs": 498.782
+        }
+      },
+      {
+        "before": {
+          "elapsedMs": 2679.004295999999,
+          "cpuMs": 2039.999
+        },
+        "after": {
+          "elapsedMs": 432.24098900000536,
+          "cpuMs": 435.587
+        }
+      },
+      {
+        "before": {
+          "elapsedMs": 2151.0424979999952,
+          "cpuMs": 2130.759
+        },
+        "after": {
+          "elapsedMs": 668.4602589999995,
+          "cpuMs": 722.445
+        }
+      },
+      {
+        "before": {
+          "elapsedMs": 2265.600701000003,
+          "cpuMs": 2266.386
+        },
+        "after": {
+          "elapsedMs": 443.7844039999982,
+          "cpuMs": 497.733
+        }
+      }
+    ],
+    "medianCpuMs": {
+      "before": 2057.122,
+      "after": 497.733
+    },
+    "medianElapsedMs": {
+      "before": 2151.0424979999952,
+      "after": 443.7844039999982
+    }
+  },
+  "originalFieldsEqual": true,
+  "node": "v24.22.3",
+  "measuredAt": "2026-12-01T13:43:42.718Z",
+  "samples": 600,
+  "method": "Same interval implementation in both arms; only replace the availability prefix maximum with the previous prefix scan. Alternating eight rounds of thirty forecasts after five warmups. Equality checked for the full returned report.",
+  "sourceSha256": "c3425ae833c1bfadd38e10f6e87f4afa8d4b0f9d2a79fd866cc4fbabbebe8935",
+  "warmup": 5,
+  "iterations": 30,
+  "results": [
+    {
+      "before": {
+        "elapsedMs": 2314.205833,
+        "cpuMs": 2445.738
+      },
+      "after": {
+        "elapsedMs": 426.1739990000001,
+        "cpuMs": 481.925
+      }
+    },
+    {
+      "before": {
+        "elapsedMs": 2170.9339700000005,
+        "cpuMs": 2227.317
+      },
+      "after": {
+        "elapsedMs": 417.11023000000023,
+        "cpuMs": 461.98
+      }
+    },
+    {
+      "before": {
+        "elapsedMs": 2509.959698999999,
+        "cpuMs": 2583.074
+      },
+      "after": {
+        "elapsedMs": 635.4600109999992,
+        "cpuMs": 689.815
+      }
+    },
+    {
+      "before": {
+        "elapsedMs": 2354.6716830000005,
+        "cpuMs": 2399.816
+      },
+      "after": {
+        "elapsedMs": 452.0254879999993,
+        "cpuMs": 507.118
+      }
+    },
+    {
+      "before": {
+        "elapsedMs": 2430.534683,
+        "cpuMs": 2486.786
+      },
+      "after": {
+        "elapsedMs": 419.17580200000157,
+        "cpuMs": 476.379
+      }
+    },
+    {
+      "before": {
+        "elapsedMs": 2396.2763429999995,
+        "cpuMs": 2431.679
+      },
+      "after": {
+        "elapsedMs": 432.7939409999999,
+        "cpuMs": 485.636
+      }
+    },
+    {
+      "before": {
+        "elapsedMs": 2247.89445,
+        "cpuMs": 2283.419
+      },
+      "after": {
+        "elapsedMs": 407.77900600000066,
+        "cpuMs": 456.047
+      }
+    },
+    {
+      "before": {
+        "elapsedMs": 2181.7318330000016,
+        "cpuMs": 2222.61
+      },
+      "after": {
+        "elapsedMs": 410.33570600000166,
+        "cpuMs": 457.505
+      }
+    }
+  ],
+  "medianCpuMs": {
+    "before": 2431.679,
+    "after": 481.925
+  },
+  "medianElapsedMs": {
+    "before": 2354.6716830000005,
+    "after": 426.1739990000001
+  }
+}

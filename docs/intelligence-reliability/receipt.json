@@ -1,0 +1,227 @@
+{
+  "base": "c958da0c151255dc72abd762726e884cc3a3aadd",
+  "refs": {
+    "topic": "f8cd35b94472bee3ab926d1b26e5227758709d28",
+    "660": "7df31c0856e9c46cc46194fa7f2e3ac628c38dc6",
+    "661": "79ae5ef8aab70fc03787c92be786a2da06e833b4",
+    "662": "717788bb67b850d8cd284f845c0d64d1e30ba155",
+    "663": "521d1ddd384fe43411b582cc7299eb6f19c09790",
+    "664": "07989c41bb44aa50fb226aa35c49522a41e88951"
+  },
+  "overlaps": {
+    "topic+660": [
+      "V6_BO/src/core/research-causal-diagnostics.js",
+      "V6_BO/tests/evolution-statistics.test.js"
+    ],
+    "topic+663": [
+      "V6_BO/server.js"
+    ],
+    "660+661": [
+      "DEPLOYMENT.md",
+      "HANDOFF.md"
+    ],
+    "660+662": [
+      "DEPLOYMENT.md"
+    ],
+    "660+663": [
+      "DEPLOYMENT.md",
+      "HANDOFF.md"
+    ],
+    "661+662": [
+      "DEPLOYMENT.md"
+    ],
+    "661+663": [
+      "DEPLOYMENT.md",
+      "HANDOFF.md",
+      "V6_BO/src/server/decision-center-background.js"
+    ],
+    "662+663": [
+      "DEPLOYMENT.md"
+    ]
+  },
+  "testFiles": [
+    "V6_BO/tests/adaptive-market-lab.test.js",
+    "V6_BO/tests/center-history.test.js",
+    "V6_BO/tests/cloud-background-lifecycle.test.js",
+    "V6_BO/tests/cninfo-document-import.test.js",
+    "V6_BO/tests/daily-pick-review.test.js",
+    "V6_BO/tests/data-source-readiness-audit.test.js",
+    "V6_BO/tests/data-source-runtime-usage.test.js",
+    "V6_BO/tests/decision-center-background.test.js",
+    "V6_BO/tests/decision-evidence.test.js",
+    "V6_BO/tests/deep-research-http.test.js",
+    "V6_BO/tests/e1-background-replenishment.test.js",
+    "V6_BO/tests/e1-evidence-contract.test.js",
+    "V6_BO/tests/e1-evidence-gap-ledger.test.js",
+    "V6_BO/tests/e1-evidence-lifecycle.test.js",
+    "V6_BO/tests/e1-existing-consumer-evidence.test.js",
+    "V6_BO/tests/e1-financial-cache-await.test.js",
+    "V6_BO/tests/e1-financial-raw-binding.test.js",
+    "V6_BO/tests/e1-gap-inventory.test.js",
+    "V6_BO/tests/e1-market-source-cadence.test.js",
+    "V6_BO/tests/e1-reference-workbench-integration.test.js",
+    "V6_BO/tests/e1-system-readiness-gap-integration.test.js",
+    "V6_BO/tests/e1-workspace-archive-integrity.test.js",
+    "V6_BO/tests/e1-workspace-evidence-http.test.js",
+    "V6_BO/tests/e1-workspace-evidence-review.test.js",
+    "V6_BO/tests/e2-market-adapters.test.js",
+    "V6_BO/tests/e2-market-boundaries.test.js",
+    "V6_BO/tests/e2-market-research-evidence.test.js",
+    "V6_BO/tests/evidence-acquisition-history.test.js",
+    "V6_BO/tests/evidence-followup-executor.test.js",
+    "V6_BO/tests/evidence-market-acquisition.test.js",
+    "V6_BO/tests/evolution-statistics.test.js",
+    "V6_BO/tests/factor-evidence-capture.test.js",
+    "V6_BO/tests/factor-rank-baselines.test.js",
+    "V6_BO/tests/fayo-a-probability-calibration-evidence.test.js",
+    "V6_BO/tests/fayo-decision-model.test.js",
+    "V6_BO/tests/fayo-e2-baostock-minute-backup.test.js",
+    "V6_BO/tests/fayo-e2-fund-history-buckets.test.js",
+    "V6_BO/tests/fayo-e3-cninfo-intake.test.js",
+    "V6_BO/tests/fayo-e3-event-clues.test.js",
+    "V6_BO/tests/fayo-e3-evidence-bridge.test.js",
+    "V6_BO/tests/fayo-e3-financial-table.test.js",
+    "V6_BO/tests/fayo-e3-pdf-pages.test.js",
+    "V6_BO/tests/fayo-e3-text-evidence.test.js",
+    "V6_BO/tests/fayo-evidence-continuation-authority.test.js",
+    "V6_BO/tests/financial-cash-ratio.test.js",
+    "V6_BO/tests/intelligence-cache-efficiency.test.js",
+    "V6_BO/tests/intelligence-readiness-observation.test.js",
+    "V6_BO/tests/intelligence-research.test.js",
+    "V6_BO/tests/intelligence-residual-interval.test.js",
+    "V6_BO/tests/issuer-event-linkage.test.js",
+    "V6_BO/tests/kline-learning-view-smoke.test.mjs",
+    "V6_BO/tests/kline-native-causal-link.test.mjs",
+    "V6_BO/tests/kline-synced-history.test.mjs",
+    "V6_BO/tests/official-background-archive.test.js",
+    "V6_BO/tests/optional-research-sources.test.js",
+    "V6_BO/tests/paper-account-ledger.test.js",
+    "V6_BO/tests/paper-intent-simulator.test.js",
+    "V6_BO/tests/persistent-research-cache.test.js",
+    "V6_BO/tests/phase4-decision-current-quote-lineage.test.js",
+    "V6_BO/tests/phase4-live-fourteen-evidence.test.js",
+    "V6_BO/tests/probability-reliability-store.test.js",
+    "V6_BO/tests/probability-reliability.test.js",
+    "V6_BO/tests/public-stock-status-evidence.test.js",
+    "V6_BO/tests/quote-cross-check.test.js",
+    "V6_BO/tests/research-evaluation-capture-race.test.js",
+    "V6_BO/tests/research-workspace-store.test.js",
+    "V6_BO/tests/research-workspace.test.js",
+    "V6_BO/tests/reviewed-source-fields.test.js",
+    "V6_BO/tests/risk-workbench.test.js",
+    "V6_BO/tests/shortline-notice-faults.test.js",
+    "V6_BO/tests/shortline-notice-scheduler.test.js",
+    "V6_BO/tests/six-photo-akshare-compatibility.test.js",
+    "V6_BO/tests/system-readiness.test.js",
+    "V6_BO/tests/treasury-yield-curve.test.js"
+  ],
+  "unadaptedTree": "7304df68c5f3adf954c28707e8b2799fcf93808a",
+  "unadaptedV6Tree": "1ab7e81f77eb62822e5804258f2b7c6570e0717f",
+  "assembledTree": "e8eeebe64350c77e6133ee8bce92233f513418e2",
+  "assembledV6Tree": "56f8d0be901e4ad9cff115f353300f4abfa2586a",
+  "mergedBlobs": {
+    "V6_BO/server.js": "7aaf97a15f29062d310045b7a1329a64e1c131fe",
+    "V6_BO/src/server/decision-center-background.js": "0748304e092817a442962d44a5a7c78c913ea297",
+    "V6_BO/src/core/research-causal-diagnostics.js": "5de2c69155b99faa2e52e36ae97c8d7ae543d750",
+    "V6_BO/tests/evolution-statistics.test.js": "5ba792c67095d0432c15ca30071337e824fac625",
+    "V6_BO/tests/e1-background-replenishment.test.js": "e842059b027b75c3572122756ccdb48ef8563998"
+  },
+  "applicationAndDocsTree": "5a30b04e35f19536098d802940c4daced7c3abcb",
+  "observedAt": "2026-12-01T13:52:28.993542+00:00",
+  "node": "v22.23.5",
+  "testConcurrency": 2,
+  "codeScope": [
+    "V6_BO",
+    "V6_WEB",
+    "docs"
+  ],
+  "rootDocuments": [
+    "DEPLOYMENT.md",
+    "HANDOFF.md"
+  ],
+  "tests": [
+    {
+      "tests": 718,
+      "pass": 717,
+      "fail": 1,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 20397.904731,
+      "phase": "unadapted",
+      "tapSha256": "4953d0aea4980f7981992095748624f8c66edb6bada2a61c75c9d98f7985c3e6",
+      "gzipSha256": "fecb442abfb6628165b8da57a9fc5271b3abe2e58f3d014652377383e58cf7ad",
+      "path": "validation/interop-initial.tap.gz"
+    },
+    {
+      "tests": 718,
+      "pass": 718,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 21676.700696,
+      "phase": "afterFixture",
+      "tapSha256": "63a6f67df1cae157f9344c3c0385c051c63b6cab28c8c207232fad20e9c6f89b",
+      "gzipSha256": "51a33394e07d0163423906f74072d11e6f2e4fff3372c8035ea9121d1a23754a",
+      "path": "validation/interop-final.tap.gz"
+    },
+    {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 102.247733,
+      "phase": "combinedReadinessEntry",
+      "tapSha256": "5675e7da969be1a61948c3880fe095d2cc1df5c6f267828bda4c585d445304ce",
+      "gzipSha256": "c6a4475b56c0f97cde61d8b7caef36f9f59df14520e370320833a4db2046a9da",
+      "path": "validation/interop-entry.tap.gz"
+    },
+    {
+      "phase": "reassembledComplete",
+      "tests": 719,
+      "pass": 719,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 19150.441507,
+      "tapSha256": "14da835cd5d6245eccc6703de1f0a540afd2c8bf690c872ac4c1a5a7e02584e5",
+      "gzipSha256": "e7984c25d34c42c7c3dd8590917ac6b633c5e9d8544823dee18095abc8041caf",
+      "path": "validation/interop-complete.tap.gz"
+    }
+  ],
+  "realReplay": {
+    "symbol": "600000",
+    "source": "tencent",
+    "basis": "unadjusted",
+    "rawSha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b",
+    "cutoffs": [
+      {
+        "cutoff": 1784272200000,
+        "status": "unavailable-at-cutoff"
+      },
+      {
+        "cutoff": 1784531400000,
+        "status": "unavailable-at-cutoff"
+      },
+      {
+        "cutoff": 1784597400000,
+        "status": "unavailable-at-cutoff"
+      },
+      {
+        "cutoff": 1784617800000,
+        "status": "unavailable-at-cutoff"
+      }
+    ],
+    "matureEffectSamples": 0
+  },
+  "fixturePatches": {
+    "validation/interop-evolution-test.patch": "a95a0f6a8b38b59808340ed88f2a72570044944a52b7a096617f60f0ba599bee",
+    "docs/evidence-acquisition/validation/e1-history-fixture.patch": "af434e2a762da677a9d290a13fb3606a0611608c9ccc6c8d3844f2401c911dc6"
+  },
+  "rootDocsAddedLines": {
+    "DEPLOYMENT.md": 30,
+    "HANDOFF.md": 13
+  },
+  "jointEntry": "validation/interop-readiness.cjs",
+  "reproduce": "validation/assemble-interop.py"
+}

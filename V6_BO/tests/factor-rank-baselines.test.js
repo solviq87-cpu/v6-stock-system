@@ -28,3 +28,20 @@ test('F10.2 missing feature blocks whole same-day comparison and preserves attem
 test('future label, duplicate security, overlapping phase and invalid original redundancy cannot support comparisons',()=>{
  for(const mutate of [f=>f.input.phases.train[0].labelKnownAt=f.input.trainCutoff,f=>f.input.phases.train.push({...f.input.phases.train[0]}),f=>f.input.phases.test[0].signalAt=f.input.validationCutoff-1,f=>f.input.phases.train.at(-1).targetDay=dates[17],f=>f.input.redundancy.canTrade=true]){const f=fixture();mutate(f);const r=f.run();assert.equal(r.status,'unknown');assert.equal(r.weights,null);}
 });
+test('constant scores in only one variant exclude the entire day from BOTH rank IC denominators',()=>{
+ const f=fixture(),days=[...new Set(f.input.phases.test.map(r=>r.day))];
+ for(const row of f.input.phases.test.filter(r=>r.day===days[0]))row.values.B=10-row.values.A;
+ const report=f.run(),holdout=report.test;
+ assert.equal(holdout.days[0].cells[0].equal.ic,null);
+ assert.ok(Number.isFinite(holdout.days[0].cells[0].linear.ic));
+ assert.equal(holdout.equal.rankIcDays,4);
+ assert.equal(holdout.linear.rankIcDays,4);
+ assert.deepEqual(holdout.coverage.excludedRankIcDays,[days[0]]);
+ assert.equal(holdout.coverage.evaluatedDays,5);
+});
+test('a tie wholly inside the selected top three is not an ambiguous boundary',()=>{
+ const f=fixture();
+ for(const row of f.input.phases.test){const score=[8,8,9,4,3,2][Number(row.code)-600000];row.values.A=score;row.values.B=score;}
+ const r=f.run();assert.equal(r.test.equal.tiedBoundaryCells,0);
+ assert.equal(r.test.linear.tiedBoundaryCells,0);
+});

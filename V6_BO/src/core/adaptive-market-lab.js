@@ -42,13 +42,44 @@ function indexForecast(bars,at=Infinity){
  }
  const buckets={},history=[],feedback=[];let evaluated=0,brier=0,hits=0,probabilitySum=0,upSum=0;
  const calibration=Array.from({length:5},(_,i)=>({lower:i/5,upper:(i+1)/5,count:0,probabilitySum:0,upSum:0}));
+ // Fixed, trailing prequential residuals. The current label is scored before
+ // it joins calibration. These intervals have no exchangeability guarantee.
+ const residuals=[],intervalFeedback=[];
+ const intervalPolicy={method:'trailing-absolute-residual-quantile',nominalCoverage:0.9,
+  minimumSamples:30,maximumSamples:100,horizon:'next-observed-session',unit:'return-percentage-points',
+  finiteSampleRank:'ceil((n+1)*nominalCoverage)',coverageGuaranteed:false};
+ let maximumKnownAt=0,modelAbsoluteError=0,zeroReturnAbsoluteError=0,pointEvaluated=0;
+ for(let i=0;i<Math.min(20,bars.length);i++)maximumKnownAt=Math.max(maximumKnownAt,Date.parse(bars[i].knownAt));
  for(let i=20;i<bars.length;i++){
   const cut=Math.min(at,Date.parse(bars[i].date+'T23:59:59.999+08:00'));
-  const known=bars.slice(0,i+1).every(b=>Date.parse(b.knownAt)<=cut),prior=history.at(-1);
+  maximumKnownAt=Math.max(maximumKnownAt,Date.parse(bars[i].knownAt));
+  const known=maximumKnownAt<=cut,prior=history.at(-1);
   const ret=known&&prior?.state?labelReturn(bars[i-1].close,bars[i].close):null;
   if(prior?.state&&ret!==null){const b=buckets[prior.state]||(buckets[prior.state]={n:0,wins:0,sum:0});if(labelSum(b.sum,ret)){b.n++;b.wins+=ret>0?1:0;b.sum+=ret;}}
   const key=known?regimeKey(bars,i):null,b=buckets[key]||{n:0,wins:0,sum:0};
-  const prediction={date:bars[i].date,state:key,samples:b.n,upProbability:b.n>=20?(b.wins+1)/(b.n+2):null,expectedReturnPct:b.n>=20?b.sum/b.n*100:null,trainedThrough:key===null?null:bars[i].date};
+  if(prior?.expectedReturnPct!=null&&ret!==null){
+   const actual=ret*100,error=Math.abs(actual-prior.expectedReturnPct);
+   if(Number.isFinite(error)){
+    modelAbsoluteError+=error;zeroReturnAbsoluteError+=Math.abs(actual);pointEvaluated++;
+    const interval=prior.returnInterval;
+    if(interval?.status==='available-descriptive')intervalFeedback.push({
+     forecastDate:prior.date,outcomeDate:bars[i].date,lowerPct:interval.lowerPct,upperPct:interval.upperPct,
+     actualReturnPct:actual,covered:actual>=interval.lowerPct&&actual<=interval.upperPct});
+    residuals.push({error,forecastDate:prior.date,outcomeDate:bars[i].date,knownAt:bars[i].knownAt});
+    if(residuals.length>intervalPolicy.maximumSamples)residuals.shift();
+   }
+  }
+  const expected=b.n>=20?b.sum/b.n*100:null;
+  const ordered=residuals.map(r=>r.error).sort((a,b)=>a-b);
+  const rank=Math.ceil((ordered.length+1)*intervalPolicy.nominalCoverage);
+  const residualReady=key!==null&&expected!==null&&ordered.length>=intervalPolicy.minimumSamples&&rank<=ordered.length;
+  const radius=residualReady?ordered[rank-1]:null;
+  const enough=residualReady&&Number.isFinite(expected-radius)&&Number.isFinite(expected+radius);
+  const returnInterval={status:enough?'available-descriptive':key===null?'input-unavailable':expected===null?'point-unavailable':residualReady?'non-finite-interval':'insufficient-mature-residuals',
+   lowerPct:enough?expected-radius:null,upperPct:enough?expected+radius:null,
+   calibrationSamples:ordered.length,calibrationThrough:residuals.at(-1)?.outcomeDate??null,
+   calibrationLastKnownAt:residuals.at(-1)?.knownAt??null,coverageGuaranteed:false};
+  const prediction={returnInterval,date:bars[i].date,state:key,samples:b.n,upProbability:b.n>=20?(b.wins+1)/(b.n+2):null,expectedReturnPct:b.n>=20?b.sum/b.n*100:null,trainedThrough:key===null?null:bars[i].date};
   // Score only the already frozen prior prediction, on the same valid outcome.
   if(prior?.upProbability!=null&&ret!==null){const up=ret>0?1:0,p=prior.upProbability,loss=(p-up)**2,correct=(p>=.5)===(up===1);evaluated++;brier+=loss;hits+=correct?1:0;probabilitySum+=p;upSum+=up;
    const bin=calibration[Math.min(4,Math.floor(p*5))];bin.count++;bin.probabilitySum+=p;bin.upSum+=up;
@@ -59,6 +90,13 @@ function indexForecast(bars,at=Infinity){
  return {latest:history.at(-1)||null,outOfSample:{evaluated,brier:score,directionalAccuracy:evaluated?hits/evaluated:null,
   neutralBaselineBrier:evaluated ? .25 : null,brierSkillVsNeutral:evaluated?1-score/.25:null,
   meanPredictedProbability:evaluated?probabilitySum/evaluated:null,observedUpFrequency:evaluated?upSum/evaluated:null,
+  pointComparison:{samples:pointEvaluated,modelMaeReturnPct:pointEvaluated?modelAbsoluteError/pointEvaluated:null,
+   zeroReturnMaePct:pointEvaluated?zeroReturnAbsoluteError/pointEvaluated:null,pairedSameOutcomes:true},
+  returnIntervalReview:{policy:intervalPolicy,evaluated:intervalFeedback.length,
+   empiricalCoverage:intervalFeedback.length?intervalFeedback.filter(r=>r.covered).length/intervalFeedback.length:null,
+   meanWidthPct:intervalFeedback.length?mean(intervalFeedback.map(r=>r.upperPct-r.lowerPct)):null,
+   coverageGuaranteed:false,feedback:intervalFeedback,
+   limitation:'金融序列可能依赖且漂移；残差跨状态聚合。这里只回放事前可知误差形成的候选区间，不是校准后的上线预测或收益保证。'},
   calibration:calibration.map(({lower,upper,count,probabilitySum,upSum})=>({lower,upper,count,meanPredictedProbability:count?probabilitySum/count:null,observedUpFrequency:count?upSum/count:null})),feedback},
   method:'expanding-conditional-frequency-laplace-v2',uncertainty:'经验频率，非保证；每状态不足20个已完成样本不预测；校准和误差仅描述同一已观察样本，非真实预测有效性证明',history};
 }

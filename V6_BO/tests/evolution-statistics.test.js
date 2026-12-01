@@ -453,3 +453,19 @@ test('相同报价的 CSV 数值文本与数字产生同一批量、增量和重
   const csv=indicatorPathDiagnostics(bars.map(b=>({...b,close:String(b.close)})));
   assert.deepEqual(csv,native);
 });
+
+test('historical native ranking excludes later archive and revision evidence, including the announcement envelope', () => {
+  const input = nativeInputs(history(70, 1)), cutoff = day(65);
+  const key = '600000/' + cutoff, snapshot = input.snapshots[key];
+  const result = data => C.nativePointInTime(data, cutoff).details.find(d => d.symbol === '600000' && d.date === cutoff);
+  const remaining = {...input.snapshots};
+  delete remaining[key];
+  const missing = result({...input, snapshots: remaining});
+  assert.notDeepEqual(result(input), missing);
+  for (const field of ['firstKnownAt', 'recordedAt', 'revisedAt']) {
+    assert.deepEqual(result({...input, snapshots: {...input.snapshots, [key]: {...snapshot, [field]: at(66)}}}), missing, field);
+    const doc = {symbol:'600000', observedThrough:cutoff, availableAt:at(65), receivedAt:at(65),
+      [field]:at(66), snapshot};
+    assert.deepEqual(result({...input, snapshots:remaining, announcements:[doc]}), missing, 'announcement '+field);
+  }
+});

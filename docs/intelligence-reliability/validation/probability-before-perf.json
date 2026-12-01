@@ -1,0 +1,1 @@
+{"node":"v24.22.3","inputs":2000,"matched":1000,"brier":0.25249999999999845,"ms":[85.2,83,79.2,86.2,111.4,66.9,89.6],"medianMs":85.2,"userPlusSystemMs":800.239,"maxRSSKiB":137492}

@@ -63,7 +63,12 @@ function createShortlineNoticeScheduler({root,getMarketSession,isPrimary,runJob,
       if(current.configured===true)seenConfigured=true;
       if(!reviewNoticeMatches(review,current))Atomics.store(reviewLatch,0,0);
     };
-    let scheduled=0,watch;
+    let scheduled=0,watch,lastObserved=now;
+    function withinLaunchWindow(at){
+      if(!Number.isSafeInteger(at)||at<lastObserved||at-now>=15000||allowed(at)!==day)return false;
+      lastObserved=at;return true;
+    }
+    const observedCompletion=(at,startedAt)=>Number.isSafeInteger(at)?Math.max(startedAt,at):startedAt;
     try{
       const due=hasDue||(await import('./shortline/web-notices.mjs')).hasDueWebNotices;
       if(allowed(clock())!==day)return {scheduled};
@@ -72,28 +77,37 @@ function createShortlineNoticeScheduler({root,getMarketSession,isPrimary,runJob,
       for(const {book,dir} of ordered){
         if(book!=='main'&&!/^book-[0-9a-f]{16}$/.test(book))continue;
         const time=clock();
-        if(allowed(time)!==day||scheduled>=8||time-now>=15000)break;
+        if(scheduled>=8||!withinLaunchWindow(time))break;
         if(failures.get(book)?.at>time)continue;
+        // An expensive due-file read consumes this book's turn even when the
+        // scan has no time left to launch it. Let the next book lead next time.
+        cursor=book;
         let ready;
-        try{ready=due({dir,day,now:time});}catch{ready=false;failures.set(book,{count:1,at:time+120000});}
+        try{ready=due({dir,day,now:time});}catch{
+          ready=false;failures.set(book,{count:1,at:observedCompletion(clock(),time)+120000});
+        }
         if(!ready)continue;
         if(!latch){
           latch=new Int32Array(new SharedArrayBuffer(4));Atomics.store(latch,0,1);activeLeases.add(latch);
           watch=setInterval(()=>{try{if(allowed(clock())!==day)Atomics.store(latch,0,0);}catch{Atomics.store(latch,0,0);}checkReview();},250);
           watch.unref();
         }
-        if(!Atomics.load(latch,0)||allowed(clock())!==day)break;
         checkReview();
-        cursor=book;scheduled++;
+        const dispatchAt=clock();
+        if(!Atomics.load(latch,0)||!withinLaunchWindow(dispatchAt))break;
+        scheduled++;
         let result;
-        try{result=await runJob({action:'shortline-web-notices',root,book,day,now:time,primaryFlag:latch.buffer,
+        try{result=await runJob({action:'shortline-web-notices',root,book,day,now:dispatchAt,primaryFlag:latch.buffer,
           reviewFlag:reviewLatch.buffer,reviewConfigured:review.configured,reviewRevision:review.revision});}catch{}
+        const completedAt=clock();
+        lastObserved=observedCompletion(completedAt,dispatchAt);
         if(!result?.ok){
           const count=(failures.get(book)?.count||0)+1;
-          failures.set(book,{count,at:time+Math.min(300000,30000*2**Math.min(count,4))});
+          failures.set(book,{count,at:lastObserved+Math.min(300000,30000*2**Math.min(count,4))});
           // The shared worker queue gives interactive requests priority.
           if(result?.httpStatus===503)break;
         }else failures.delete(book);
+        if(!Number.isSafeInteger(completedAt)||completedAt<dispatchAt)break;
       }
       return {scheduled};
     }finally{
