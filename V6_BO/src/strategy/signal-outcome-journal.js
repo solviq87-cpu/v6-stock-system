@@ -132,7 +132,7 @@ function evaluateForwardOutcomes({journal=[],stocks=[],now=Date.now(),maxSignals
   if(fixed&&!validCalendar(e.evaluationCalendar,e.date))throw Error('原冻结评价日历无效');
   const entry=fixed?null:calendarFor(e.code);
   const exchangeSessions=[];
-  if(entry?.calendar.isOpen(e.date)){
+  if(entry && e.date>=entry.calendar.metadata.from && e.date<=entry.calendar.metadata.to && entry.calendar.isOpen(e.date)){
    let next=e.date;
    for(let i=0;i<horizons.at(-1);i++){
     next=entry.calendar.next(next);

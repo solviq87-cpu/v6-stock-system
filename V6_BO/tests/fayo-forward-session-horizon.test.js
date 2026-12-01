@@ -51,3 +51,18 @@ test('same signal twice and conflicting stock series cannot increase sample coun
  const g=fixture();g.stocks.push({...g.stocks[0]});out=evaluateForwardOutcomes(g);
  assert.equal(out.metrics[1].invalid,1);assert.equal(out.outcomes.length,0);
 });
+test('uncovered legacy dates remain unknown and previously stored bar-count receipts retain their bytes',()=>{
+ const {appendOutcomeReceipts}=require('../src/strategy/signal-outcome-journal');
+ const f=fixture(),current=evaluateForwardOutcomes(f).attempts[0];
+ const previous=structuredClone(current);
+ previous.horizonBasis=previous.outcome.horizonBasis='legacy-bar-count-unverified';
+ const initial=appendOutcomeReceipts([], [previous], {asOf:f.now,recordedAt:f.now}).records;
+ const bytes=JSON.stringify(initial);
+ const migrated=appendOutcomeReceipts(initial,[current],{asOf:f.now,recordedAt:f.now});
+ assert.equal(JSON.stringify(migrated.records.slice(0,1)),bytes);
+ assert.equal(migrated.records[1].previousFingerprint,initial[0].fingerprint);
+ f.journal[0].date='2026-12-02';
+ const uncovered=evaluateForwardOutcomes(f);
+ assert.equal(uncovered.metrics[1].calendarUnknown,1);
+ assert.equal(uncovered.outcomes.length,0);
+});
