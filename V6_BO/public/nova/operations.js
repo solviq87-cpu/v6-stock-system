@@ -34,6 +34,12 @@ function el(tag, attrs = {}, ...children) {
   children.forEach(append);
   return node;
 }
+// These readouts have no data-bound mutations. Keep identical DOM and focus
+// instead of replacing the subtree on every unrelated shared-state tick.
+function replacePassiveReadout(host,...nodes){
+ if(host.childNodes.length===nodes.length&&nodes.every((node,i)=>host.childNodes[i].isEqualNode?.(node)))return;
+ host.replaceChildren(...nodes);
+}
 const action = (label, run, kind='secondary', attrs={}) => el('button',{type:'button',class:'fy-button '+kind,...attrs,onclick:run},label);
 const empty = (title, detail='') => el('div',{class:'fy-empty'},el('strong',{},title),detail && el('p',{},detail));
 const panel = (title, description, ...children) => el('section',{class:'fy-panel'},el('div',{class:'fy-section-heading'},el('h2',{},title),description&&el('p',{},description)),...children);
@@ -484,7 +490,7 @@ function pushLog(ctx) {
        el('dl',{class:'fy-push-times'},
         [['当前连接',v.connection],['最近自检受理流水',date(v.lastProbeLogAt)],['最近服务商受理流水',date(v.lastAcceptedLogAt)],['最近原始发送时间',date(v.lastSentAt)],['最近失败流水',date(v.lastFailureLogAt)],['手机实际送达','未取得设备回执'],['配置持久化',v.persistence],['配置迁移',v.migration]].map(([key,value])=>[el('dt',{},key),el('dd',{},value)])));
     });
-    channelHost.replaceChildren(el('section',{class:'fy-stack','aria-label':'当前双通道状态'},
+    replacePassiveReadout(channelHost,el('section',{class:'fy-stack','aria-label':'当前双通道状态'},
       el('div',{class:'fy-channel-health-grid'},cards),
       roleReplica!==null&&historyReplica!==null&&roleReplica!==historyReplica?notice('身份接口与流水实例角色不一致，请核对实例。'):null,
       notice(historyState==='ready'?'历史受理和失败仅来自本次读取的流水范围，不代表当前通道健康。':historyState==='loading'?'历史流水正在独立读取。':'历史流水暂不可用，不影响当前配置读取。'),
@@ -981,13 +987,26 @@ function authority(ctx) {
 function overview(ctx) {
   if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});
   host.append(panel('你的资产空间','实际持仓与模拟跟踪分开管理，始终沿用服务器上的同一份账户。',el('div',{class:'fy-portal-grid'},[['holdings','资产簿','记录成本、股数、标签与观察安排'],['risk','风险边界','查看持仓处理条件与风险参数'],['paper','策略跟踪账户','查看两套模拟账户与原有成交记录'],['ledger','账务证据','核对现金、仓位与账务事件'],['closure','执行复盘','冻结建议、登记成交、对账与验证候选'],['history','变更与恢复','追溯资产变更并恢复已有快照']].map(([sub,title,note])=>action(el('span',{},el('strong',{},title),el('small',{},note)),()=>ctx.navigate('assets',sub),'portal')))));
-  const metrics=el('div');const paint=()=>{if(ctx.signal?.aborted)return;const {pool,pre,hidden}=accountOverview(ctx.state?.paper);if(!editor(ctx)||hidden){metrics.replaceChildren();return;}metrics.replaceChildren(el('div',{class:'fy-metrics'},metric('策略跟踪权益',yuan(pool?.equity)),metric('机会预选权益',yuan(pre?.equity)),metric('策略跟踪收益',pct(pool?.totalPct)),metric('机会预选收益',pct(pre?.totalPct))),...(!pool||!pre?[notice('部分账户状态待核验；缺失数值不代表零。')]:[]));};paint();ctx.onState?.(paint);host.append(metrics);
+  const metrics=el('div');const paint=()=>{if(ctx.signal?.aborted)return;const {pool,pre,hidden}=accountOverview(ctx.state?.paper);if(!editor(ctx)||hidden){metrics.replaceChildren();return;}replacePassiveReadout(metrics,el('div',{class:'fy-metrics'},metric('策略跟踪权益',yuan(pool?.equity)),metric('机会预选权益',yuan(pre?.equity)),metric('策略跟踪收益',pct(pool?.totalPct)),metric('机会预选收益',pct(pre?.totalPct))),...(!pool||!pre?[notice('部分账户状态待核验；缺失数值不代表零。')]:[]));};paint();ctx.onState?.(paint);host.append(metrics);
   return host;
 }
 function diagnostics(ctx){
  if(!editor(ctx))return privateView();
  const fields=[['taskState','后台任务'],['staleState','更新时效'],['poolBasis','候选口径'],['needRule','条件门槛'],['empSkip','模型跳过原因'],['ztPreRules','形态规则'],['trendScanProg','扫描进度'],['ztPreBasis','形态来源'],['trendScanBasis','扫描来源'],['steadyUpBasis','稳态来源']];
- function record(value,depth=0){if(value==null)return el('span',{class:'fy-muted'},'尚无记录');if(typeof value!=='object')return el('span',{},String(value));if(depth>5)return el('span',{},'深层记录');if(Array.isArray(value))return el('div',{class:'fy-list'},value.map(item=>el('div',{class:'fy-item'},record(item,depth+1))));return el('dl',{class:'fy-facts'},Object.entries(value).filter(([key])=>!/(?:token|secret|password|webhook|credential)/i.test(key)).map(([key,item])=>el('div',{},el('dt',{},key),el('dd',{},typeof item==='object'&&item?el('details',{class:'fy-details'},el('summary',{},'查看记录'),record(item,depth+1)):record(item,depth+1)))));}
+ function record(value,depth=0,path=null,expanded=new Set()){
+  if(value==null)return el('span',{class:'fy-muted'},'尚无记录');
+  if(typeof value!=='object')return el('span',{},String(value));
+  if(depth>5)return el('span',{},'深层记录');
+  // Array positions are not stable identities: do not restore disclosures
+  // from one security/record to a different item after a reorder.
+  if(Array.isArray(value))return el('div',{class:'fy-list'},value.map(item=>el('div',{class:'fy-item'},record(item,depth+1,null,expanded))));
+  return el('dl',{class:'fy-facts'},Object.entries(value).filter(([key])=>!/(?:token|secret|password|webhook|credential)/i.test(key)).map(([key,item])=>{
+   const next=path?[...path,key]:null,id=next?JSON.stringify(next):null;
+   return el('div',{},el('dt',{},key),el('dd',{},typeof item==='object'&&item?
+    el('details',{class:'fy-details','data-diagnostic-path':id,open:id!==null&&expanded.has(id)},el('summary',{},'查看记录'),record(item,depth+1,next,expanded)):
+    record(item,depth+1,next,expanded)));
+  }));
+ }
  const details=el('div',{class:'fy-stack'}),health=el('div',{'aria-live':'polite'});
  const active=()=>editor(ctx)&&!ctx.signal?.aborted;
  const reader=ctx.channelReader||createChannelStatusReader({read:options=>ctx.api('/api/settings/feishu',options),active});
@@ -996,13 +1015,16 @@ function diagnostics(ctx){
   const v=channelReadout(reader.snapshot(),channelRuntime(ctx),'private',channelReplica(ctx));
   const pub=channelReadout(reader.snapshot(),channelRuntime(ctx),'public',channelReplica(ctx));
   const issues=[pub,v].filter(c=>c.status!=='configured'||c.conflict);
-  health.replaceChildren(el('strong',{},issues.length?'配置需核对':'配置已读取；连接、持久化及设备送达仍待现场验证'),
+  replacePassiveReadout(health,el('strong',{},issues.length?'配置需核对':'配置已读取；连接、持久化及设备送达仍待现场验证'),
    el('p',{class:'fy-muted'},'主推送：'+pub.label+' · 私密推送：'+v.label+' · '+v.instance),
    ...issues.map(c=>notice(c.reason)),notice(v.persistence+'。站内诊断不发送消息，不证明设备已接收。'));
  }
  const host=el('div',{class:'fy-stack'},panel('配置与私密通道健康','独立于飞书送达的站内诊断。',health,
   el('div',{class:'fy-toolbar'},action('重新核对配置',()=>reader.refresh(true)),action('查看通知路由',()=>{if(active())ctx.navigate('settings','channels');}))),details);
- const paint=()=>{if(active()){details.replaceChildren(...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key]))));paintHealth();}};
+ const paint=()=>{if(active()){
+  const expanded=new Set([...details.querySelectorAll('details[open][data-diagnostic-path]')].map(node=>node.dataset.diagnosticPath));
+  replacePassiveReadout(details,...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key],0,[key],expanded))));paintHealth();
+ }};
  reader.subscribe(paintHealth,ctx.signal);paint();ctx.onState?.(paint);return host;
 }
 
