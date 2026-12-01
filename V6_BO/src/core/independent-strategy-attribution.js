@@ -10,6 +10,8 @@ const SYSTEMS=['fourteen','bazi','gpt','python'];
 
 const {researchInstant}=require('./observed-market-timing');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
+const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+const validVersion=x=>typeof x==='string'&&x.length>0&&x.length<=256&&x.trim()===x&&!/[\x00-\x1f\x7f]/.test(x);
 const round=x=>!finite(x)?null:finite(x*10000)?Math.round(x*10000)/10000:x;
 const mean=values=>values.length?round(values.reduce((a,b)=>a+b/values.length,0)):null;
 function pointInTime(signal,entryDate){
@@ -90,6 +92,8 @@ function attributeIndependentStrategies(history,{evidence=[],feeBps=8,slippageBp
   if(seen.has(key))throw Error('重复策略证据: '+key);seen.add(key);
   if(!['pass','fail','unknown'].includes(e.verdict))throw Error('策略结论必须为 pass/fail/unknown');
   if(typeof e.provenance!=='string'||!e.provenance.trim()||e.provenance.length>256)throw Error('策略证据必须有可追溯来源');
+  if(Object.hasOwn(e,'observedThrough')&&(!validDay(e.observedThrough)||e.observedThrough>e.date))throw Error('策略观察截止日无效或包含未来信息');
+  if(Object.hasOwn(e,'evaluatorVersion')&&!validVersion(e.evaluatorVersion))throw Error('策略评估器版本无效');
   const i=index.get(e.date),bars=stocks.get(e.symbol).bars;
   const receipt=pointInTime(e,dates[i+1]);
   let opportunity={status:'not-evaluated',reason:'未满足可计算的后续交易日条件'};
@@ -112,7 +116,7 @@ function attributeIndependentStrategies(history,{evidence=[],feeBps=8,slippageBp
    }
   }
   const outcome=e.verdict==='pass'?opportunity:{status:'not-evaluated',reason:'原策略未通过或未知，不生成纸面委托'};
-  records.push({system:e.system,symbol:e.symbol,signalDate:e.date,verdict:e.verdict,provenance:e.provenance,receipt,opportunity,outcome});
+  records.push({system:e.system,symbol:e.symbol,signalDate:e.date,verdict:e.verdict,provenance:e.provenance,...Object.fromEntries(['observedThrough','evaluatorVersion'].filter(k=>Object.hasOwn(e,k)).map(k=>[k,e[k]])),receipt,opportunity,outcome});
  }
  const systems=Object.fromEntries(SYSTEMS.map(system=>{
   const r=records.filter(x=>x.system===system),trades=r.filter(x=>x.outcome.status==='paper-estimate');

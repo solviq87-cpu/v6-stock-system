@@ -54,3 +54,13 @@ test('matched policy comparison uses same feasible opportunity and keeps missing
  const halted=structuredClone(history);halted.stocks[0].bars[34].suspended=true;
  r=attributeIndependentStrategies(halted,{evidence:known});assert.equal(r.matchedAttribution.unobservableOpportunity,1);
 });
+
+test('direct attribution preserves evaluator versions and rejects explicit future observation cutoffs',()=>{
+ const ids=['fourteen','bazi','gpt','python'];
+ const evidence=ids.map(system=>({...signal,system,observedThrough:signal.date,evaluatorVersion:'v1'}));
+ const r=attributeIndependentStrategies(history,{evidence});
+ assert.deepEqual(r.matchedAttribution.systems.fourteen.evaluatorVersions,['v1']);
+ assert.equal(r.records[0].observedThrough,signal.date);
+ assert.throws(()=>attributeIndependentStrategies(history,{evidence:[{...signal,observedThrough:dates[34]}]}),/截止日/);
+ assert.throws(()=>attributeIndependentStrategies(history,{evidence:[{...signal,evaluatorVersion:'  '}]}),/评估器版本/);
+});

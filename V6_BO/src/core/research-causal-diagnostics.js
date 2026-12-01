@@ -1,16 +1,26 @@
 'use strict';
 // Research-only diagnostics. No changes to approved parameters or orders.
-const {isDeepStrictEqual}=require('node:util');
+const {isDeepStrictEqual,types}=require('node:util');
 const {barsToIndicators,ema}=require('../strategy/historical-indicators');
 const report=fields=>({schemaVersion:1,mode:'research-only',canTrade:false,autoPromotion:false,...fields});
+function unsupportedOutput(value){
+ if(types.isPromise(value)){Promise.prototype.then.call(value,undefined,()=>{});return true;}
+ return value===undefined||value===null||typeof value?.then==='function';
+}
 function auditPointInTime({evaluate,input,cutoff,variants}={}){
  if(typeof evaluate!=='function'||typeof cutoff!=='string'||!Array.isArray(variants)||!variants.length||variants.length>20)throw Error('因果审计参数无效');
- const baseline=evaluate(structuredClone(input),cutoff);
+ const result=evaluate(structuredClone(input),cutoff);
+ if(unsupportedOutput(result))return report({cutoff,checks:[],status:'not-evaluated',reason:'同步因果审计缺少有效基准输出'});
+ let baseline;
+ try{baseline=structuredClone(result);}catch{return report({cutoff,checks:[],status:'not-evaluated',reason:'基准输出不能独立冻结'});}
  const checks=variants.map(v=>{
   if(!v||typeof v.name!=='string'||typeof v.mutate!=='function')throw Error('缺失扰动定义');
   const changed=v.mutate(structuredClone(input),cutoff);
   if(changed===undefined||isDeepStrictEqual(input,changed))return {name:v.name,status:'not-evaluated',reason:'扰动没有改变输入'};
-  return {name:v.name,status:isDeepStrictEqual(baseline,evaluate(changed,cutoff))?'pass':'fail'};
+  if(unsupportedOutput(changed))return {name:v.name,status:'not-evaluated',reason:'缺少同步有效扰动'};
+  const output=evaluate(changed,cutoff);
+  if(unsupportedOutput(output))return {name:v.name,status:'not-evaluated',reason:'扰动后缺少同步有效输出'};
+  return {name:v.name,status:isDeepStrictEqual(baseline,output)?'pass':'fail'};
  });
  return report({cutoff,checks,status:checks.some(x=>x.status==='fail')?'fail':checks.every(x=>x.status==='pass')?'pass':'not-evaluated'});
 }
@@ -96,7 +106,7 @@ function sanitizeKnown(value,at){
  const known=availability(value);if(known!==null&&known>at||known===null&&['knownAt','availableAt','receivedAt'].some(k=>Object.hasOwn(value,k)))return undefined;
  const out={};for(const [key,v]of Object.entries(value)){
   // Outcomes are not features, even if a historical import embeds them on a bar.
-  if(['labels','outcomes','futureReturn','targetReturn','label'].includes(key))continue;
+  if(['__proto__','constructor','prototype','labels','outcomes','futureReturn','targetReturn','label'].includes(key))continue;
   const visible=sanitizeKnown(v,at);if(visible!==undefined)out[key]=visible;
  }
  return out;
@@ -104,7 +114,7 @@ function sanitizeKnown(value,at){
 function nativePointInTime({history,snapshots={},pythonEvidence={},announcements=[]},cutoff){
  const {runNativeDaily}=require('./native-strategy-daily-runner');
  const {projectFourteenEvidence}=require('./native-fourteen-evidence');
- if(typeof cutoff!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(cutoff))throw Error('原生因果审计缺少有效截断日');
+ if(typeof cutoff!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(cutoff)||!Number.isFinite(Date.parse(cutoff))||new Date(cutoff).toISOString().slice(0,10)!==cutoff)throw Error('原生因果审计缺少有效截断日');
  const at=Date.parse(cutoff+'T23:59:59.999+08:00');
  const trimmed={...history,asOf:cutoff,stocks:history.stocks.map(stock=>({...stock,bars:stock.bars.filter(b=>b.date<=cutoff).map(b=>sanitizeKnown(b,Date.parse(b.date+'T23:59:59.999+08:00')))}))};
  if(history.settlements)trimmed.settlements=history.settlements.filter(e=>e.effectiveDate<=cutoff&&Date.parse(e.publishedAt)<=at);

@@ -38,3 +38,16 @@ test('replay bundle generation timestamp must be parseable but is not a historic
  const r=replayStrategyEvidence(history,bundle([sig(31)]));
  assert.equal(r.windows.inSample.records[0].receipt.status,'undated-receipt');
 });
+
+test('replay bundle cannot claim an explicit source receipt after its own generation time',()=>{
+ const recordedAt=Date.parse('2026-11-06T00:00:00Z');
+ assert.throws(()=>replayStrategyEvidence(history,bundle([{...sig(31),recordedAt}])),/晚于证据包生成时间/);
+});
+test('finite extreme returns keep finite aggregate values and stable log-wealth drawdown',()=>{
+ const {summarizeReplayReturns}=require('../src/core/strategy-evidence-replay');
+ const returns=[1e308,1e308,-50],daily=returns.map(returnPct=>({returnPct}));
+ const r=summarizeReplayReturns(returns,daily);
+ assert.ok(Number.isFinite(r.meanNetReturnPct));assert.ok(Number.isFinite(r.profitFactor));
+ assert.ok(Math.abs(r.profitFactor/4e306-1)<1e-12);assert.ok(Math.abs(r.maxDrawdownPct-50)<1e-8);
+ assert.equal(summarizeReplayReturns([10],[{returnPct:-100}]).maxDrawdownPct,null);
+});
