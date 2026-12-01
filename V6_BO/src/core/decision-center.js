@@ -217,7 +217,7 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
  }
  if(policy.enabled===false){board.cards=[];board.reasons.unshift(policy.configurationError||'决策中心已通过独立配置关闭。');}
  if(!board.cards.length)for(const item of board.checklist)if(['plan','paper'].includes(item.id)){
-  item.status='waiting';item.note=board.reasons.at(-1)||'今天空仓，等待信号';
+  item.status='waiting';item.note=board.reasons.at(-1)||'暂无入选，等待信号';
  }
  const resonance=engine.decisionResonance(prepared,{day:board.day,now,ranked:pool});
  const resonanceByCode=Object.fromEntries([...resonance].map(([symbol,strategies])=>[symbol,{day:board.day,count:strategies.length,

@@ -49,7 +49,7 @@
 .fy-brief-watch li::before {content:"";position:absolute;top:5px;left:-5px;width:7px;height:7px;border:1.5px solid #95465f;border-radius:50%;background:#fffefa}
 .fy-brief-watch li button {display:block;text-align:left;background:transparent;border:0;color:#272927;padding:0;min-height:0;font-size:13px;font-weight:650;cursor:pointer}
 .fy-brief-watch li > span {display:block;margin-top:3px}
-.fy-brief-accounts > div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fy-brief-accounts > div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px}
 .fy-brief-accounts button.fy-brief-tile {min-height:75px;gap:1px}
 .fy-brief-accounts .fy-brief-tile strong {font-size:14px}
 .fy-brief-board > :is(.fy-decision-cards,.fy-decision-execution,.fy-decision-coverage,.fy-details,.fy-decision-query,.fy-decision-linked,.fy-decision-linked-empty) {order:4}

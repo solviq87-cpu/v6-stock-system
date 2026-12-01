@@ -27,7 +27,7 @@ export function createDecisionBrief(ctx) {
   const market = tile('市场行情','pulse','pulse','market-overview');
   const sector = tile('板块强弱','spark','pulse','sectors');
   const participation = tile('参与条件','lab','opportunities','ranked');
-  const risk = tile('持仓风险','assets','assets','risk');
+  const risk = tile('模拟持仓风险','assets','assets','risk');
   const signal = h('span'), eventText = h('span'), sectorText = h('span');
   const watch = (label,view,sub,text) => h('li',{},jump(label,view,sub),text);
   const stamp = h('small'), decisionTime = h('small');
@@ -40,9 +40,10 @@ export function createDecisionBrief(ctx) {
         watch('重大事件是否已有原文','inbox','all',eventText),
         watch('强弱板块能否同日比较','pulse','sectors',sectorText)))));
   const ledger = tile('模拟账本','assets','assets','ledger'), notice = tile('私密通知','bell','inbox','push');
+  const confirmed = tile('确认成交持仓','assets','assets','holdings');
   const sources = tile('行情来源','pulse','lab','sources');
   const account = h('section',{class:'fy-brief-accounts','aria-label':'账户与数据'},
-    h('h2',{},'账户与数据'),h('div',{},ledger.node,notice.node,sources.node));
+    h('h2',{},'账户与数据'),h('div',{},confirmed.node,ledger.node,notice.node,sources.node));
   let session=null, pos=null, breadth=null, breadthBasis='', sectorLabel='', sectorNote='', sectorDay=null, board=null, failed='';
   function render() {
     const editor = ctx.role === 'edit', verified = Number.isSafeInteger(board?.calculatedAt);
@@ -52,7 +53,7 @@ export function createDecisionBrief(ctx) {
     environment.textContent='市场环境 · '+(verified ? board.weather.label : '待核验');
     weather.dataset.weather=verified ? board.weather.status : 'unknown';
     headline.textContent = !verified ? '等待决策数据' : count>0 ? '关注当期入选的 '+count+' 只股票' :
-      (editor && pos===0 ? '今天空仓，等待信号' : '暂无入选，等待信号');
+      '暂无入选，等待信号';
     reason.textContent = failed || (verified ? board.weather.summary : board?.reasons?.[0]) || '正在核对后台决策依据。';
     selected.textContent = count===null ? '待核验' : count+' / 3 只';
     positions.textContent = !editor ? '仅编辑可见' : pos===null ? '待核验' : pos===0 ? '空仓' : pos+' 只';
@@ -69,7 +70,8 @@ export function createDecisionBrief(ctx) {
     signal.textContent=count ? '查看当期入选股票与价格有效期。':'核对入选理由、报价时点和追高限制。';
     eventText.textContent='查看新闻与公告的来源、时点和影响范围。';
     sectorText.textContent='对照原始交易日、统计范围与成分。';
-    ledger.node.disabled=!editor; notice.node.disabled=!editor;
+    confirmed.node.disabled=!editor; ledger.node.disabled=!editor; notice.node.disabled=!editor;
+    confirmed.set(editor?'查看已确认持仓':'仅编辑可见','按逐笔确认成交查看持仓和跟踪记录。');
     ledger.set(!editor?'仅编辑可见':'查看分账户流水','精选与预选分别核对');
     const channel=ctx.state?.feishuSecReady;
     notice.set(!editor?'仅编辑可见':channel===true?'私密通道已配置':channel===false?'通道未配置':'配置待核验','发送与设备回执分项核验');

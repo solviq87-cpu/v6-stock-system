@@ -314,13 +314,20 @@ async function run(){
      assert.equal(await page.locator('.fy-decision-card').count(),0,rejected+' never produces cards');
      assert.match(await page.locator('.fy-decision-empty').innerText(),/等待有效决策数据/);
      assert.match(await page.locator('.fy-brief-times').innerText(),/决策时点待核验/);
+     assert.equal(await page.locator('.fy-brief-hero h2').innerText(),'等待决策数据');
      report.rejections.push({path:viewport.path,case:rejected,text:await page.locator('.fy-decision-empty').innerText()});
     }
     mode='valid';phase('empty');await page.reload({waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>document.querySelector('.fy-decision-empty')?.textContent.includes('没有源端策略候选'),null,{timeout:5000});
     assert.equal(await page.locator('.fy-decision-card').count(),0,'empty upstream remains empty');
+    assert.equal(await page.locator('.fy-brief-hero h2').innerText(),'暂无入选，等待信号');
+    const holdingsEntry=page.getByRole('button',{name:/确认成交持仓.*查看已确认持仓/});
+    assert.equal(await holdingsEntry.isEnabled(),true);
     assert.match(await page.locator('.fy-decision-empty').innerText(),/暂无符合条件的机会/);
     await page.screenshot({path:path.join(output,'decision-'+viewport.width+'-empty.png'),fullPage:true});
+    await holdingsEntry.click();
+    await page.waitForURL(url=>url.hash==='#/assets/holdings');
+    await page.locator('[data-participation-lifecycle=positions]').waitFor();
     assert.deepEqual(errors,[],'no browser errors');assert.deepEqual(external,[],'no external browser requests');
     report.views.push({...viewport,firstPlanMs:Math.round(elapsed),shape,linkedCode:'600001',linkedDay:day,scrollRestored:true,horizontalScrollRestored:true,savedHorizontal,
      reasoningRestored:true,sectorBeyondBrief:true,sectorPickerAligned:true,sectorDisclosurePreserved:true,
@@ -350,6 +357,7 @@ async function run(){
     await page.goto(origin+viewport.path,{waitUntil:'domcontentloaded'});
     await page.getByText('编辑身份可查看执行状态',{exact:true}).waitFor();
     assert.equal(await page.locator('[data-execution-code]').count(),0,'viewer home has no private stock states');
+    assert.equal(await page.getByRole('button',{name:/确认成交持仓.*仅编辑可见/}).isDisabled(),true);
     await page.goto(origin+viewport.path+'#/assets/paper',{waitUntil:'domcontentloaded'});
     await page.getByText('这是你的私人工作区',{exact:true}).waitFor();
     assert.equal(await page.locator('[data-execution-evidence]').count(),0);

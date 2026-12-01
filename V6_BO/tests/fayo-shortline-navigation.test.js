@@ -83,3 +83,25 @@ test('same-day evidence is automatically reread after its short cache window',as
  const s=createResearchSession({canEdit:true,api:async(p,opt)=>{calls.push(opt.body);return {state:{revision:2},result:{day:'2026-11-20'}};}},state);
  await s.loadEvidence('000001','2026-11-20');assert.equal(calls.length,1);
 });
+
+test('an occupied worker can finish before the next shortline page reads its archive',async()=>{
+ const {createResearchSession}=await load();
+ const busy=()=>Object.assign(Error('研究档案任务正在运行'),{status:503,body:{code:'WORKSPACE_BUSY'}});
+ let requests=0;
+ const state={};
+ const session=createResearchSession({canEdit:true,api:async(url,options)=>{
+  assert.equal(url,endpoint);assert.equal(options.method,undefined);
+  if(++requests===1)throw busy();
+  return {state:{revision:8,permissions:{canWrite:false}}};
+ }},state);
+ await session.refresh();
+ assert.equal(requests,2);assert.equal(state.revision,8);
+ const controller=new AbortController();let abortedReads=0;
+ const abandoned=createResearchSession({canEdit:true,signal:controller.signal,api:async()=>{
+  abortedReads++;setTimeout(()=>controller.abort(),5);throw busy();
+ }},{});
+ await assert.rejects(abandoned.refresh(),{name:'AbortError'});assert.equal(abortedReads,1);
+ const forbidden=Object.assign(Error('身份已失效'),{status:403});let refusedReads=0;
+ const refused=createResearchSession({canEdit:true,api:async()=>{refusedReads++;throw forbidden;}},{});
+ await assert.rejects(refused.refresh(),error=>error===forbidden);assert.equal(refusedReads,1);
+});
