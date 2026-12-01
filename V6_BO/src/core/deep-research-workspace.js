@@ -91,12 +91,17 @@ function readDeepEvidence(root,{asOf=Date.now()}={}){
 function deepAccountProjection(book,quotes,{now=Date.now(),day}={}){
  if(!book?.account||!Number.isSafeInteger(book.revision))return null;
  const source=book.account,positions=[];let equity=finite(source.cash)?source.cash:null;
- const pending=Object.values(book.orders||{}).filter(item=>item?.state?.terminal!==true);
+ const orders=book.orders===undefined?{}:book.orders;
+ const ordersKnown=!!orders&&typeof orders==='object'&&!Array.isArray(orders);
+ const orderRows=ordersKnown?Object.values(orders):[];
+ const pending=orderRows.filter(item=>item?.state?.terminal!==true);
+ const orderStatusKnown=ordersKnown&&orderRows.every(item=>item?.order&&typeof item.state?.terminal==='boolean'&&
+  (item.state.terminal===true||['buy','sell'].includes(item.order.side)&&/^d{6}$/.test(String(item.order.symbol))));
  const pendingBuyOrders=pending.filter(item=>item?.order?.side==='buy').length;
  const pendingSellOrders=pending.filter(item=>item?.order?.side==='sell').length;
  // Total cash remains part of equity. Existing buy reservations include the
  // authority's fee schedule, which this read-only adapter must not recalculate.
- const availableCash=pendingBuyOrders===0&&pending.length===pendingBuyOrders+pendingSellOrders&&finite(source.cash)?source.cash:null;
+ const availableCash=orderStatusKnown&&pendingBuyOrders===0&&pending.length===pendingBuyOrders+pendingSellOrders&&finite(source.cash)?source.cash:null;
  for(const [symbol,position] of Object.entries(source.positions||{})){
   const quote=quotes?.[symbol],quantity=position.quantity;
   // paperAuthorityQuotes already projects the original backend's gate and
@@ -105,14 +110,18 @@ function deepAccountProjection(book,quotes,{now=Date.now(),day}={}){
   const mark=boundQuoteValuationMark(quote,symbol,now);
   const fresh=mark.price!==null;
   if(!Number.isSafeInteger(quantity)||quantity<0||quantity>0&&!fresh)equity=null;
-  else if(equity!==null&&quantity>0)equity+=quantity*quote.price;
-  const pendingSells=Object.values(book.orders||{}).filter(item=>item?.order?.side==='sell'&&String(item.order.symbol)===symbol&&item.state?.terminal!==true);
-  const pendingSellQuantity=pendingSells.every(item=>Number.isSafeInteger(item.state?.remainingQuantity)&&item.state.remainingQuantity>=0)
+  else if(equity!==null&&quantity>0){
+   const value=quantity*mark.price,total=equity+value;
+   equity=finite(value)&&finite(total)?total:null;
+  }
+  const pendingSells=pending.filter(item=>item?.order?.side==='sell'&&String(item.order.symbol)===symbol);
+  const sellTotal=orderStatusKnown&&pendingSells.every(item=>Number.isSafeInteger(item.state?.remainingQuantity)&&item.state.remainingQuantity>=0)
    ?pendingSells.reduce((sum,item)=>sum+item.state.remainingQuantity,0):null;
+  const pendingSellQuantity=Number.isSafeInteger(sellTotal)?sellTotal:null;
   // Reuse the original account's lot and sell-reservation validation. The
   // historical projection conservatively displayed zero for over-reservation;
   // other invalid or incomplete authority evidence remains unknown.
-  const availability=typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)?positionAvailability(position,symbol,book.orders||{},day):null;
+  const availability=typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)?positionAvailability(position,symbol,ordersKnown?orders:null,day):null;
   const availableQuantity=quantity===0?0:availability?.sellabilityReasons.length===1&&availability.sellabilityReasons[0]==='FROZEN_SELL_QUANTITY_CONFLICT'
    ?0:availability?.sellableQuantity??null;
   positions.push({symbol,quantity,shares:quantity,availableQuantity,pendingSellQuantity,quote:fresh?quote:null});
@@ -173,7 +182,7 @@ function deepPortfolioInput(materials,snapshot){
 }
 
 function freezeInputFromSnapshot(root,{snapshot={},publicIntent={},requestId,now}){
- if(!snapshot.account||!(snapshot.account.equity>0))throw Error('原权威账户或当前持仓估值不完整，暂不能冻结同资金条件对照');
+ if(!snapshot.account||!finite(snapshot.account.equity)||!(snapshot.account.equity>0))throw Error('原权威账户或当前持仓估值不完整，暂不能冻结同资金条件对照');
  const {materials}=readDeepEvidence(root,{asOf:now}),portfolio=deepPortfolioInput(materials,snapshot);
  const alternatives=(publicIntent.alternatives||[]).map(row=>row.action==='hold'&&Array.isArray(row.weights)&&!row.weights.length
   ?{...row,weights:(snapshot.account.positions||[]).filter(p=>p.quantity>0).map(p=>({symbol:p.symbol,

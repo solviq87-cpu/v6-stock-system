@@ -116,3 +116,21 @@ test('actual failed password save preserves the same owner recovery key for a sa
   assert.equal((await post()).body.ok,true);
   assert.equal((await post()).body.ok,false);
 });
+
+test('nonfinite or fractional recovery clocks cannot issue or redeem a key', {skip:!supported}, t=>{
+ const {base,file,account}=fixture(t);
+ for(const now of [NaN,Infinity,-Infinity,0,-1,1000.5,'1000'])assert.throws(()=>enroll(file,'reset-password',now),/时钟/);
+ assert.equal(fs.existsSync(path.join(base,'.fayo-owner-recovery')),false);
+ const {code}=enroll(file,'reset-password',1000);
+ for(const now of [NaN,Infinity,-Infinity,0,-1,1000.5,'1000'])assert.equal(consume(file,account,'reset-password',code,now),false);
+ assert.equal(consume(file,account,'reset-password',code,1000),true);
+});
+test('a rollback handle cannot release a later reservation or be used twice', {skip:!supported}, t=>{
+ const {file,account}=fixture(t),{code}=enroll(file,'reset-password',1000);
+ const old=reserve(file,account,'reset-password',code,1000);assert.ok(old);
+ assert.equal(old.release(),true);
+ const newer=reserve(file,account,'reset-password',code,1001);assert.ok(newer);
+ assert.equal(old.release(),false);assert.equal(consume(file,account,'reset-password',code,1001),false);
+ assert.equal(newer.release(),true);assert.equal(newer.release(),false);
+ assert.equal(consume(file,account,'reset-password',code,1002),true);
+});

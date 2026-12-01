@@ -91,3 +91,18 @@ test('F39/F43 declarations use original immutable authorized workspace import; c
  assert.throws(()=>M.importDeepEvidence(root,{...value,revision:1,requestId:'invalid_macro_receipt_02',records:[{...value.records[0],recordedAt:1}]},{now:now+3,authorize:()=>true}));
  assert.equal(Store.readEvents(root).length,1);
 });
+
+test('read-only research account rejects overflow and does not invent known free cash for malformed orders',()=>{
+ const now=Date.parse('2026-11-26T10:00:00+08:00'),day='2026-11-26';
+ const book={revision:1,account:{cash:1000,positions:{'600001':{quantity:100,lots:[{buyDate:'2026-11-20',quantity:100}]}}}};
+ const quote={price:Number.MAX_VALUE,quoteSource:'eastmoney',quoteAt:now-1000,receivedAt:now};
+ assert.equal(M.deepAccountProjection(book,{'600001':quote},{now,day}).equity,null);
+ book.orders={bad:{order:{side:'sell',symbol:'600001'},state:{remainingQuantity:10}}};
+ const r=M.deepAccountProjection(book,{'600001':{...quote,price:10}},{now,day});
+ assert.equal(r.equity,2000);assert.equal(r.availableCash,null);assert.equal(r.positions[0].pendingSellQuantity,null);
+ book.orders=[];
+ assert.equal(M.deepAccountProjection(book,{}, {now,day}).availableCash,null);
+});
+test('nonfinite research equity cannot freeze a same-capital comparison',()=>{
+ assert.throws(()=>M.freezeInputFromSnapshot(null,{snapshot:{account:{equity:Infinity}}}),/估值不完整/);
+});
