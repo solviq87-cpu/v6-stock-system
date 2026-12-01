@@ -122,6 +122,29 @@ export function createReadingMode(host,{signal,Observer=globalThis.MutationObser
   if(mode!==next){mode=next;sync(host,true);}return true;
  },stop};
 }
+// These definitions explain existing terms only; they never infer a conclusion.
+const plainResearchTerms=Object.freeze({
+ '市场结构分歧':'不同指数、板块或股票的表现不一致，不能只看单个指数推断全市场。',
+ '因子衰减':'过去有效的选股指标近期效果可能减弱，需要重新验证。',
+ '证据冲突':'不同来源的记录不一致，不能把其中一项直接当成事实。',
+ '流动性恶化':'成交或可买卖数量变少，成交可能更困难，滑点可能增加。',
+ '量价背离':'价格方向与成交量表现不一致，需要核对趋势的支持力度。',
+ '模型漂移':'近期规律可能不同于模型学习时的规律，需要新的样本验证。',
+ '置信度不足':'现有依据不足以支持较确定的结论，不代表已知上涨概率。',
+ '样本外验证不足':'缺少未用于训练或调参的独立样本，不能证明新行情仍有效。',
+ '证据不足':'缺少足够可核对的数据，判断不能确认，不代表风险为零。',
+ '有效零入选':'后台确认本轮筛选完成，但没有股票满足全部入选条件。',
+ '市场宽度':'同一范围内上涨、下跌股票的分布，不等于个人盈利比例。',
+ '炸板率':'触及涨停后未能封住的比例，需核对统计范围。',
+ '连板高度':'样本中最高的连续涨停天数，不代表未来仍能涨停。',
+ '高标反馈':'此前连续涨停较多股票的后续表现，不代表个股必然跟随。',
+ '题材扩散度':'相关强势表现的覆盖范围，需要核对实际样本。',
+ '主力净额':'供应商按订单大小等规则估算的净额，不是已认证机构真实资金流。',
+ '情绪周期':'用多日涨跌停、开板和题材等数据判定市场情绪，不等于胜率。',
+ '共振':'多套策略条件相符，可能共用报价，不等于独立验证。',
+ '最大回撤':'从历史高点到之后低点的最大跌幅，不是未来损失上限。'
+});
+export function plainResearchMeaning(term){return Object.hasOwn(plainResearchTerms,term)?plainResearchTerms[term]:null;}
 export const professionalDetails=(label,...children)=>h('details',{class:'fy-details','data-fy-professional':'true'},h('summary',{},label),...children);
 
 export const button = (label, onClick, kind='secondary') => h('button',{type:'button',class:'fy-button '+kind,onClick},label);

@@ -318,7 +318,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
   moduleButton('查看全部资金','pulse','sectors',ctx));
  fundsPanel.classList.add('fy-reference-funds');
  const ladderPanel=section('龙头梯队','按复盘板次排列',ladderContent,moduleButton('查看接力候选','opportunities','relay-first',ctx));
- const newsPanel=section('新闻因子','',newsContent,
+ const newsPanel=section('新闻因子','原消息标题与来源；未核对因果关系不认定为上涨或下跌原因。',newsContent,
   moduleButton('全部资讯','inbox','all',ctx));
  const accountPanel=section('我的账户','',h('span',{class:'fy-tag fy-paper-label'},'模拟盘'),accountContent,
   h('div',{class:'fy-reference-actions'},
@@ -446,7 +446,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
    ...(day?[h('strong',{},'原始复盘日期：'+day)]:referenceDay?[h('strong',{},'盘面参考交易日 '+referenceDay)]:[]),
    ...(marketDay?[h('span',{},'大盘快照：'+marketDay)]:[]),
    h('span',{},source?'源端 '+number(source.reportedCount)+' 只 · 实收 '+number(source.returnedCount)+' 条 · 明细 '+number(coverage.analyzed)+' 只':reported!==null?'报告自述总数 '+number(reported)+' 只（未完成源端核验） · 明细 '+number(coverage.analyzed)+' 只':review?'复盘明细 '+number(coverage.analyzed)+' 只':''),
-   h('span',{class:'fy-terminal-evidence-tag'},state.trading===false?'最近交易日快照 · 非实时交易信号':'每项仍需核对原始时点'));
+   h('span',{class:'fy-terminal-evidence-tag'},state.trading===false||state.isSnapshot===true||state.dashboard?.isSnapshot===true?'最近交易日快照 · 非实时交易信号':'每项仍需核对原始时点'));
   const indexEvidence=ticker(state,{verifiedOnly:true});
   updateReadout(indexHost,...(indexEvidence.childElementCount?[h('details',{class:'fy-details'},h('summary',{},'全部指数与报价来源'),indexEvidence)]:[]));
   const recovery=state.marketRecovery,upObs=recoveredMetric(recovery,'upLimit'),heightObs=recoveredMetric(recovery,'height');
@@ -534,12 +534,12 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
      h('strong',{},button(nameOf(row),()=>ctx.selectStock(row.code,row),'quiet')),
      h('span',{class:'fy-terminal-mobile-board'},level+' 板'))):[empty('暂无连板梯队')]));
   const paper=ctx.role==='edit'&&state.paper?.hidden!==true?state.paper?.pool:null;
-  const accountValues=[['参考权益',paper?.equity],['可用资金',paper?.cash],['参考持仓市值',paper?.marketValue],['参考累计盈亏',paper?.totalPnl]];
+  const accountValues=[['参考权益',paper?.equity],['账面现金',paper?.cash],['参考持仓市值',paper?.marketValue],['参考累计盈亏',paper?.totalPnl]];
   const hasPositions=Array.isArray(paper?.positions),hasAccount=hasPositions||accountValues.some(([,value])=>valid(value));
   updateReadout(accountContent,...(hasAccount?[
    h('small',{class:'fy-muted'},'A · 跟单盘'),
    h('dl',{class:'fy-reference-account-values'},accountValues.filter(([,value])=>valid(value)).map(([label,value])=>
-    h('div',{},h('dt',{},label),h('dd',{class:label==='累计盈亏'?direction(value):null},format(value)))))
+    h('div',{},h('dt',{},label),h('dd',{class:label==='参考累计盈亏'?direction(value):null},format(value)))))
   ]:[h('div',{class:'fy-reference-account-status'},ctx.role==='edit'?'暂无模拟盘估值':'观察者 · 资产已隐藏')]));
   const rawBars=Array.isArray(state.indexKline)?state.indexKline:Array.isArray(state.indexKline?.items)?state.indexKline.items:[];
   const bars=rawBars.filter(r=>r&&[r.open,r.close,r.high,r.low].every(valid)&&r.low<=Math.min(r.open,r.close)&&r.high>=Math.max(r.open,r.close)).slice(-42);

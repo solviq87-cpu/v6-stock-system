@@ -111,6 +111,16 @@
 .fayo-app.fy-product-shell .fy-workspace-heading .fy-reading-mode button {min-height:36px;white-space:nowrap;font-size:12px;padding:6px 10px}
 .fayo-app.fy-product-shell .fy-workspace-heading .fy-reading-mode button[aria-pressed=true] {background:#843550;color:#fff;border-color:#843550}
 .fy-evidence-ref {display:block;overflow-wrap:anywhere}
+.fy-pick-directory {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;padding-block:8px}
+.fy-pick-directory section {min-width:0;border-block-end:1px solid var(--product-line);padding:6px}
+.fy-pick-directory h3 {font-size:14px;margin:0 0 6px}
+.fy-pick-directory .fy-button {min-height:38px;white-space:normal}
+.fy-sector-compact {display:grid;gap:6px}
+.fy-sector-compact-row {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:8px 10px;min-width:0;overflow-wrap:anywhere;border:1px solid var(--product-line);border-radius:7px}
+.fy-sector-compact-row :is(b,small) {grid-column:1/-1}
+.fy-sector-compact-row small {color:var(--product-muted)}
+.fy-market-workspace .fy-overview-six {grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+@media(max-width:620px){.fy-pick-directory .fy-button {min-height:44px}}
 @media(max-width:620px){
  .fayo-app.fy-product-shell .fy-workspace-heading {flex-wrap:wrap}
  .fayo-app.fy-product-shell .fy-workspace-heading .fy-reading-mode button {min-height:44px}
