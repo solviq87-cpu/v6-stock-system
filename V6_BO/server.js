@@ -12713,8 +12713,26 @@ function investmentAssistantRuntime() {
     readLog:readAssistantDispatchLog,appendLog:appendInvestmentAssistantLog,
     prepareHistory:prepareInvestmentAssistantRuleHistory,
     send:(text,options)=>{
-      const onReceipt=receipt=>options.onReceipt({...receipt,status:receipt?.status||
-        (receipt?.ok===true?'accepted':receipt?.ok===false&&typeof receipt.msg==='string'&&receipt.msg.trim()&&!sendResultUnknown(receipt.msg)?'rejected':'unknown')});
+      const onReceipt=receipt=>{
+        // The private queue returns (true, 'ok') only after provider classification.
+        // A boolean acknowledgement or an explicit status alone cannot settle this event.
+        if(receipt?.ok===true){
+          const fields=['ok','msg','status','eventId','messageId','gatewayAccepted','notSent','receiverConfirmed'];
+          const accepted=receipt.msg==='ok'&&(receipt.status===undefined||receipt.status==='accepted')&&
+            (receipt.gatewayAccepted===undefined||receipt.gatewayAccepted===true)&&
+            (receipt.notSent===undefined||receipt.notSent===false)&&
+            (receipt.receiverConfirmed===undefined||receipt.receiverConfirmed===false)&&
+            Object.keys(receipt).every(key=>fields.includes(key));
+          return options.onReceipt({...receipt,status:accepted?'accepted':'unknown'});
+        }
+        if(receipt?.ok!==false||receipt.gatewayAccepted===true||receipt.receiverConfirmed===true||
+            receipt.status!==undefined&&receipt.status!=='rejected'||
+            typeof receipt.msg==='string'&&/^(ok|success)$/i.test(receipt.msg.trim()))
+          return options.onReceipt({status:'unknown'});
+        const status=receipt.status??(typeof receipt.msg==='string'&&receipt.msg.trim()&&
+          !sendResultUnknown(receipt.msg)?'rejected':'unknown');
+        return options.onReceipt({...receipt,status});
+      };
       const assistantAdmission=investmentAssistantSendAuthority.issue(text,options);
       if(!assistantAdmission){
         onReceipt({ok:false,status:'rejected',localReview:{ok:false,why:'assistant-send-approval-unavailable'}});

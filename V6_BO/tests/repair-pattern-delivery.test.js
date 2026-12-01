@@ -308,3 +308,109 @@ test('the original authority revocation epoch permanently cancels an old notice 
   assert.equal(rebuilt.beforeSend().ok, false,
     'a separately created notice still needs the missing unified policy admission');
 });
+
+for (const phase of ['publish', 'unlink-stage']) test('a concurrent receipt during '+phase+' retains the complete verified notification history', async t => {
+  const x = fixture(t), reservation = x.journal.reserve(x.event);
+  const guard = path.join(x.directory(), 'workspace.guard'), target = path.join(x.directory(), '000002.json');
+  const ready = path.join(x.temporary, 'ready'), release = path.join(x.temporary, 'release'), done = path.join(x.temporary, 'done');
+  function waitFor(file) {
+    const sleeper = new Int32Array(new SharedArrayBuffer(4)), deadline = Date.now() + 5000;
+    while (!fs.existsSync(file) && Date.now() < deadline) Atomics.wait(sleeper, 0, 0, 3);
+    if (!fs.existsSync(file)) throw Error('isolated writer did not reach ' + path.basename(file));
+  }
+  const script = `
+    const fs=require('node:fs'),path=require('node:path');
+    const arg=JSON.parse(process.argv[1]),waitFor=(${waitFor.toString()});
+    const journal=require(arg.module).createRepairNoticeJournal({root:arg.root,clock:()=>arg.at,isPrimary:()=>true});
+    const link=fs.linkSync,unlink=fs.unlinkSync;
+    function gate(){fs.writeFileSync(arg.ready,String(fs.existsSync(arg.target)?fs.statSync(arg.target).nlink:0));waitFor(arg.release);}
+    fs.linkSync=(temp,file)=>{if(arg.phase==='publish'&&file===arg.target)gate();return link(temp,file);};
+    fs.unlinkSync=file=>{if(arg.phase==='unlink-stage'&&path.basename(file).startsWith('.stage-'))gate();return unlink(file);};
+    const receipt=journal.recordReceipt(arg.reservation,{status:'gateway-accepted'});
+    if(!receipt.recorded)throw Error('receipt was not committed');
+    fs.writeFileSync(arg.done,'complete');`;
+  const writer = run(process.execPath, ['-e', script, JSON.stringify({module:require.resolve('../src/server/repair-pattern-delivery'),
+    root:x.options.root, at:x.now(), reservation, phase, target, ready, release, done})]);
+  try {
+    waitFor(ready);
+    assert.equal(fs.readFileSync(ready, 'utf8'), phase === 'publish' ? '0' : '2');
+    let released = false;
+    function resume(wait) {
+      if (released) return;
+      released = true; fs.writeFileSync(release, '');
+      if (wait) waitFor(done);
+    }
+    // The old unguarded reader sees an append after listing its prefix, or
+    // sees nlink/ctime change after obtaining the bytes of the new final row.
+    const open = fs.openSync, list = fs.readdirSync, read = fs.readSync;
+    t.mock.method(fs, 'openSync', (file, ...args) => {
+      if (file === guard) resume(false);
+      return open(file, ...args);
+    });
+    t.mock.method(fs, 'readdirSync', (dir, ...args) => {
+      const names = list(dir, ...args);
+      if (phase === 'publish' && dir === x.directory()) resume(true);
+      return names;
+    });
+    t.mock.method(fs, 'readSync', (fd, ...args) => {
+      const size = read(fd, ...args);
+      if (!released && phase === 'unlink-stage' && size && fs.readlinkSync('/proc/self/fd/'+fd) === target) resume(true);
+      return size;
+    });
+    const result = x.journal.recordReceipt(reservation, {status:'gateway-rejected'});
+    assert.equal(result.recorded, true); assert.equal(result.revision, 3);
+    assert.equal(result.status, 'unconfirmed'); assert.equal(result.retryAt, null);
+  } finally {
+    fs.writeFileSync(release, ''); await writer;
+  }
+});
+
+test('read guard verifies legacy and first-publication histories without creating or replacing a guard', t => {
+  const x = fixture(t), guard = path.join(x.directory(), 'workspace.guard');
+  assert.equal(x.journal.read(x.event.eventId).revision, 0);
+  assert.equal(fs.existsSync(x.options.root), false);
+  x.journal.reserve(x.event); fs.unlinkSync(guard);
+  const frozen = fs.readFileSync(path.join(x.directory(), '000001.json'));
+  assert.equal(x.journal.read(x.event.eventId).revision, 1);
+  assert.equal(fs.existsSync(guard), false);
+  const open = fs.openSync; let pending = true;
+  t.mock.method(fs, 'openSync', (name, ...args) => {
+    if (pending && name === guard) {
+      pending = false; fs.closeSync(open(guard,'wx',0o600));
+      throw Object.assign(Error('guard created as first lookup completed'),{code:'ENOENT'});
+    }
+    return open(name, ...args);
+  });
+  assert.equal(x.journal.read(x.event.eventId).revision, 1);
+  assert.deepEqual(fs.readFileSync(path.join(x.directory(),'000001.json')), frozen);
+});
+
+test('damaged, replaced, busy and unavailable notification read guards preserve the original archive', t => {
+  const x = fixture(t), reservation = x.journal.reserve(x.event), guard = path.join(x.directory(), 'workspace.guard');
+  const file = path.join(x.directory(), '000001.json'), original = fs.readFileSync(file), read = () => x.journal.read(x.event.eventId);
+  fs.writeFileSync(guard, 'damaged'); assert.throws(read,/读锁/); fs.truncateSync(guard);
+  fs.chmodSync(guard,0o644); assert.throws(read,/读锁/); fs.chmodSync(guard,0o600);
+  fs.unlinkSync(guard); fs.symlinkSync(file,guard); assert.throws(read,/ELOOP/);
+  fs.unlinkSync(guard); fs.writeFileSync(guard,'',{mode:0o600});
+  const fd = fs.openSync(guard,'r+');
+  try {
+    assert.equal(require('node:child_process').spawnSync('flock',['-x','3'],{stdio:['ignore','ignore','ignore',fd]}).status,0);
+    assert.throws(() => x.journal.recordReceipt(reservation,{status:'unknown'}),/读锁/);
+  } finally { fs.closeSync(fd); }
+  const env = process.env.PATH;
+  try { process.env.PATH = x.temporary; assert.throws(read,/读锁/); } finally { process.env.PATH = env; }
+  const realRead = fs.readSync;
+  const injection = t.mock.method(fs,'readSync',(fd,...args)=>{
+    if(fs.readlinkSync('/proc/self/fd/'+fd)===file)throw Object.assign(Error('original receipt I/O failure'),{code:'EIO'});
+    return realRead(fd,...args);
+  });
+  assert.throws(read,{code:'EIO'}); injection.mock.restore();
+  const list = fs.readdirSync;
+  const replacement = t.mock.method(fs,'readdirSync',(dir,...args)=>{
+    if (dir===x.directory()) {fs.unlinkSync(guard);fs.writeFileSync(guard,'',{mode:0o600});}
+    return list(dir,...args);
+  });
+  assert.throws(read,/读锁/);replacement.mock.restore();
+  assert.deepEqual(fs.readFileSync(file), original);
+  assert.equal(read().revision,1);
+});

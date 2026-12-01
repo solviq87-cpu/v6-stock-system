@@ -46,7 +46,12 @@ async function shortlineHttp(req,res,{body,url,authenticate,isReplica,root,readS
   }
  }
  const review=view==='notices'?readReviewNoticeConfiguration(readConfiguration):null;
- const result=await job({action:'shortline',root,book,input,snapshot,degraded,view,selection,knownDictionary:req.headers['x-v6-factor-version'],replica:isReplica()});
+ const payload={action:'shortline',root,book,snapshot,degraded,view,selection,knownDictionary:req.headers['x-v6-factor-version'],replica:isReplica()};
+ const noticesRead=req.method==='GET'&&view==='notices';
+ if(!noticesRead)payload.input=input;
+ const result=noticesRead
+  ?await require('./research-workspace-job').readWorkspaceReceipt(payload,{active:()=>!res.destroyed&&authenticated(),read:job})
+  :await job(payload);
  const {httpStatus,...data}=result;
  if(view==='notices'){
   if(!authenticated())return fail(403,'V6 编辑授权已变更，请重新读取');

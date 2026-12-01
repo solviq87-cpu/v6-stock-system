@@ -100,3 +100,12 @@ test('original authenticated HTTP history serves table research and does not exp
  const files=fs.readdirSync(root).filter(x=>x.endsWith('.json')),file=path.join(root,files[0]);fs.appendFileSync(file,'x');
  const damaged=await app.request(url);assert.equal(damaged.status,422);assert.equal(damaged.body.status,'unknown');assert.equal(damaged.raw.includes('1001200'),false);
 });
+
+
+test('new receipt clocks cannot renew an expired accounting period in the original research consumer',()=>{
+ const o=options(),later=Date.parse('2027-03-01T12:00:00+08:00');o.source.knownAt=later;o.asOf=later;
+ const r=F.reviewFinancialReport(o);assert.equal(r.operatingCashToProfit.value,2);
+ assert.equal(r.operatingCashToProfit.observedAt,later);assert.equal(r.operatingCashToProfit.dataTimeBasis,'accounting-period-date');
+ assert.ok(r.operatingCashToProfit.expiresAt<later);assert.equal(r.originalCashflowResearch.support.length,0);
+ assert.equal(r.originalCashflowResearch.checks[0].missing,'证据超过有效期限');assert.equal(r.originalCashflowResearch.score,null);
+});

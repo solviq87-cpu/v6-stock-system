@@ -243,5 +243,12 @@ test('private dispatch stores only the canonical successful transport reply as g
   const projection=projectPushLogDelivery({status:raw[0],...raw[2]});
   assert.equal(projection.deliveryStatus,expected);
   assert.equal(projection.receiverConfirmed,false);
+  if(reply.ok===true){
+   const expectedSent=expected==='gateway-accepted'?true:null;
+   const status=require('../src/core/dashboard-view').dashboardView({},null,at,{pushLast:e.c._pushLast});
+   assert.equal(e.c._pushLast.sent,expectedSent);
+   assert.equal(status.pushes.channels.lastDispatch.sent,expectedSent);
+   assert.equal(e.releases.length,0,'an incomplete provider receipt must retain its reservation');
+  }
  }
 });

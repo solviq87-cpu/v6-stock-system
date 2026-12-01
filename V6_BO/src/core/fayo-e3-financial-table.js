@@ -171,10 +171,16 @@ function reviewFinancialReport(options){
  const matched=cash&&profit&&JSON.stringify(cash.period)===JSON.stringify(profit.period);
  const ratio=matched&&Number(profit.valueCnyDecimal)>0?Number(cash.valueCnyDecimal)/Number(profit.valueCnyDecimal):null;
  const usable=Number.isFinite(ratio);
+ const engine=require('../strategy/research36');
+ const age=engine.getCatalog().strategies.find(s=>s.id==='cashflow').rules.find(r=>r.field==='operatingCashToProfit').maxAgeMs;
+ // Receiving an old report today must not renew its accounting period. The
+ // expiry lower bound is a conservative date-derived policy, not a source clock.
+ const expiresAt=matched?Date.parse(cash.period.end+'T00:00:00+08:00')+age:null;
  const feature=usable?{code:options.symbol,source:'cninfo-operator-pdf',value:ratio,unit:'ratio',
   evidenceId:options.source.rawSha256+':'+sha(JSON.stringify([cash,profit])),
-  observedAt:options.source.knownAt,availableAt:options.source.knownAt,recordedAt:options.source.knownAt}:null;
- const research=require('../strategy/research36').evaluateResearch36({stock:{code:options.symbol,bars:[],
+  observedAt:options.source.knownAt,availableAt:options.source.knownAt,recordedAt:options.source.knownAt,
+  accountingPeriod:cash.period,dataTimeBasis:'accounting-period-date',expiresAt}:null;
+ const research=engine.evaluateResearch36({stock:{code:options.symbol,bars:[],
   features:feature?{operatingCashToProfit:feature}:{}},asOf:options.asOf});
  return {...parsed,operatingCashToProfit:feature,originalCashflowResearch:research.evaluations.find(r=>r.id==='cashflow')??null,
   parserVersion:'cninfo-two-column-continuation-v1',interpretation:'source-located-table-clues',...flags};

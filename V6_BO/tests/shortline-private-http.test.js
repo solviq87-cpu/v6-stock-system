@@ -64,3 +64,28 @@ test('真实同步事务去重，历史时点不采用今天读取时刻，新�
  const total=r.state.notes.length;
  r=await op('k:import',{csv});assert.equal(r.result.duplicates,1);assert.equal(r.state.notes.length,total);
 });
+
+test('homepage notice polling retries only busy immutable reads and drops disconnected or revoked requests',async()=>{
+ const busy={ok:false,httpStatus:503,code:'WORKSPACE_BUSY'};
+ async function home({onRead,method='GET',view='notices'}){
+  const req={method,headers:{authorization:'Bearer device-1234',host:'localhost','x-v6-research-view':view}};
+  let status,allowed=true,calls=0;
+  const res={destroyed:false,writeHead:s=>{status=s;},end:()=>{}};
+  const body=method==='POST'?JSON.stringify({revision:0,action:'review:note',payload:{}}):'';
+  await shortlineHttp(req,res,{url:new URL('http://localhost'+endpoint),body,authenticate:()=>allowed?'edit':'view',isReplica:()=>false,
+   job:async p=>onRead({p,calls:++calls,revoke:()=>{allowed=false;},close:()=>{res.destroyed=true;}})});
+  return {status,calls};
+ }
+ const seen=[];
+ const ok=await home({onRead:({p,calls})=>{seen.push(p);return calls===1?busy:{ok:true,result:{}};}});
+ assert.deepEqual(ok,{status:200,calls:2});
+ assert.deepEqual(seen[1],seen[0]);assert.equal(Object.hasOwn(seen[0],'input'),false);
+ for(const action of ['revoke','close']){
+  const blocked=await home({onRead:ctx=>{ctx[action]();return busy;}});
+  assert.deepEqual(blocked,{status:403,calls:1});
+ }
+ assert.deepEqual(await home({onRead:()=>({ok:false,httpStatus:503,error:'unavailable'})}),{status:503,calls:1});
+ assert.deepEqual(await home({onRead:()=>busy,view:'home'}),{status:503,calls:1});
+ assert.deepEqual(await home({onRead:()=>busy,method:'POST'}),{status:400,calls:0});
+ assert.deepEqual(await home({onRead:()=>busy,method:'POST',view:null}),{status:503,calls:1});
+});

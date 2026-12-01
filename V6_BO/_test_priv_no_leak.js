@@ -53,8 +53,14 @@ check('明确拒绝和异常后回滚额度，不改发群',
  /_release\('私密通道拒收'\)/.test(priv)&&/_release\('私密通道异常'\)/.test(priv));
 check('明确拒绝和异常时不以mustDeliver作为公开发送例外',
  !/\bif\s*\([^)]*mustDeliver/.test(priv)&&!/\bfeishuSend\s*\(/.test(priv));
+// Check the two actual timeout handlers independently. A third, unrelated
+// partial receipt may also carry the unknown label.
+const unknownHandlers=['r && r.msg','e && e.message'].map(argument=>
+ between(priv,'if (sendResultUnknown('+argument+')) {','\n      }'));
 check('送达结果未知保护防重复',
- (priv.match(/sendResultUnknown\(/g)||[]).length===2&&(priv.match(/送达结果未知\(私密\)/g)||[]).length===2);
+ (priv.match(/sendResultUnknown\(/g)||[]).length===2&&unknownHandlers.every(body=>
+  /pushLog\('⚠️ 送达结果未知\(私密\)', text, _extra\(\{/.test(body)&&
+  /channel:\s*'飞书·私密'/.test(body)&&!/\b_release\s*\(/.test(body)&&/\breturn;\s*$/.test(body)));
 check('私密分支终止后不进入公共飞书或邮箱',
  /return true;\s*\/\/[^\n]*绝不再往下走群机器人/.test(priv));
 console.log('\n=== C. 历史失效的mustDeliver组群兜底不允许复活 ===');
