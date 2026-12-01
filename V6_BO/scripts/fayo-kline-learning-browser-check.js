@@ -224,6 +224,8 @@ async function geometry(page, label) {
       const report = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
       assert.equal(report.mode, 'offline-observational-research');
       assert.equal(report.report.counts.bars, 65);
+      const coverage = page.getByText('样本外已成熟 / 入组', {exact:true}).locator('..').locator('strong');
+      assert.equal(await coverage.innerText(), report.report.outOfSample.matured+' / '+report.report.outOfSample.total);
       assert.equal(report.samples.length + report.blackSwanSamples.length, 65);
       assert.equal(report.blackSwanSamples.length, 1);
       assert.equal(report.corrections.length, 2);

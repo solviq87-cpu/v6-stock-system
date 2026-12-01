@@ -1,5 +1,6 @@
 import {h,section,table,format,dateTime,updateReadout} from './ui.js';
 import {tactics,crossesRisingMA20,holdsMA10,overheated} from './tactics.js';
+import {readCardArchive} from './research-card-archive.mjs';
 import {onResearchRead,readAutomatic,researchCode} from './automatic-research.js';
 
 // These are descriptive close observations. Backtests use the server's point-in-time ledger.
@@ -61,10 +62,18 @@ export function tacticsCenter(ctx){
  const details=t=>h('details',{},h('summary',{},t.name),h('p',{},'命中条件　'+t.hitRule),
   h('p',{},'失效条件　'+t.failRule),h('p',{},t.learn));
  let sequence=0,lastReceipt='';
- onResearchRead(ctx,async()=>{
+ const editor=()=>ctx.canEdit||ctx.role==='edit';
+ async function read(explicit=false){
   const turn=++sequence,symbol=researchCode(ctx),expected=ctx.state?.closeSession?.day;
   try{
-   const x=ctx.canEdit||ctx.role==='edit'?await readAutomatic(ctx,symbol):await readPublicClose(ctx,symbol);
+   let x;
+   if(!editor())x=await readPublicClose(ctx,symbol);
+   else if(explicit)x=await readAutomatic(ctx,symbol);
+   else {
+    const run=(await readCardArchive(ctx,ctx.stock)).selectedRun;
+    if(!run?.bars?.length)throw Error('缺少封存日线');
+    x={...run,stock:{bars:run.bars}};
+   }
    if(ctx.signal?.aborted||turn!==sequence)return;
    if(x.stock?.simulated||x.stock?.retracted||!x.provider||!Number.isSafeInteger(x.asOf)||x.asOf>Date.now())throw Error('正在核对行情来源');
    const evaluations=x.research36?.evaluations||[];
@@ -76,8 +85,10 @@ export function tacticsCenter(ctx){
    lastReceipt=[symbol,expected].join('/');updateReadout(live,content);
   }catch{
    if(turn!==sequence||ctx.signal?.aborted)return;
-   if(lastReceipt!==[symbol,expected].join('/'))updateReadout(live,h('p',{class:'fy-muted'},'正在同步该标的的公开行情。'));
+   if(lastReceipt!==[symbol,expected].join('/')||editor())updateReadout(live,h('p',{class:'fy-muted'},editor()?'缺少可读取的封存收盘记录。':'正在同步该标的的公开行情。'));
   }
- });
- return section('公开战法库','',live,table([{label:'战法与条件',value:details},{label:'家族',key:'family'},{label:'规则来源',key:'source'}],tactics));
+ }
+ onResearchRead(ctx,()=>read());
+ const refresh=editor()?h('button',{type:'button',class:'fy-button secondary',onclick:()=>read(true)},'重新采集并核对战法'):null;
+ return section('公开战法库','',live,refresh,table([{label:'战法与条件',value:details},{label:'家族',key:'family'},{label:'规则来源',key:'source'}],tactics));
 }

@@ -103,15 +103,19 @@ export function renderRecords(ctx){
   const r=view.selectedRun;
   if((activeTab==='evidence'||activeTab==='market')&&view.dailyConclusion){
    const daily=view.dailyConclusion;
+   const matchingScreen=Boolean(daily.sourceScreenId)&&daily.sourceScreenId===view.screening?.runId;
+   const inputTotal=matchingScreen?view.screening.inputTotal:null;
+   const hasInput=Number.isSafeInteger(inputTotal)&&inputTotal>=0;
+   const missingInput=matchingScreen?'历史筛选缺少原输入清单':'缺少当时的筛选回执';
    const candidate=c=>detail(`${c.symbol} ${c.name||''}`,
     facts({'所属板块':c.sector?.name,'策略版本':c.strategyVersion,'适用期限':c.horizon,'原判断时点':clock(c.sourceAsOf),'有效期':clock(c.expiresAt),'原信号':c.signalId,
      '入选依据':list(c.satisfied).map(x=>x.name||x.id).join('；'),'等待条件':list(c.waiting).join('；'),'反面证据与风险':list(c.counterEvidence).join('；'),'失效条件':list(c.invalidation).join('；'),'资料缺口':list(c.reasons).join('；')}));
    body.append(card('日常研究结论',n('p',daily.market?.conclusion||'市场状态未知'),
-    facts({'查看日期':daily.viewDate,'市场证据日':daily.market?.tradeDate,'原扫描范围':daily.coverage?.input,'优先 / 观察':`${daily.priority.length} / ${daily.watch.length}`,'筛选来源':daily.sourceScreenId}),
+    facts({'查看日期':daily.viewDate,'市场证据日':daily.market?.tradeDate,'原扫描范围':hasInput?inputTotal:missingInput,'优先 / 观察':hasInput?`${daily.priority.length} / ${daily.watch.length}`:null,'筛选来源':daily.sourceScreenId}),
     detail('关注方向与风险',...list(daily.directions).map(x=>row(x.name,`${value(x.relativeReturn)} · 成员覆盖 ${value(x.breadth?.coverage)}`)),...list(daily.risks?.rows).map(x=>n('p',x))),
-    detail('优先候选与依据',...(daily.priority.length?daily.priority.map(candidate):[n('p',daily.noOpportunityReason)])),
+    detail('优先候选与依据',...(daily.priority.length?daily.priority.map(candidate):[n('p',hasInput?daily.noOpportunityReason:missingInput)])),
     detail('观察名单与等待条件',...daily.watch.map(candidate)),
-    detail('相较上一版的变化',facts({'筛选变化':daily.changes?.screen?.total,'原筛选版本':daily.changes?.screen?.previousScreenId,'原研究版本':daily.changes?.analysis?.previousRunId}),
+    detail('相较上一版的变化',facts({'筛选变化':daily.changes?.screen?.status==='compared'?daily.changes.screen.total:null,'原筛选版本':daily.changes?.screen?.previousScreenId,'原研究版本':daily.changes?.analysis?.previousRunId}),
      ...list(daily.changes?.screen?.rows).map(x=>row(x.symbol,`${value(x.before)} → ${value(x.after)} · ${x.reason}`))),
     n('p','完整依据、拒绝与截取原因保留在原档案。没有合格机会时优先名单为空；研究顺序不代表上涨概率。','muted')));
   }

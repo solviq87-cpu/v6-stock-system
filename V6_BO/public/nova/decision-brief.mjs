@@ -2,6 +2,21 @@ import {h, icon, format, dateTime} from './ui.js';
 import {createDailyPickReview} from './daily-pick-review.mjs';
 import {latestSourcedNews} from './market-evidence.js';
 
+// A decision timestamp confirms a calculation, while its scan receipt determines
+// whether an empty display represents an observed zero.
+export function decisionSelectionSummary(board){
+ if(!Number.isSafeInteger(board?.calculatedAt)||board.calculatedAt<=0||!Array.isArray(board.cards))return {count:null,title:'等待决策数据',metric:'待核验'};
+ const count=board.cards.length,scan=board.scan;
+ if(count)return {count,title:'关注当期入选的 '+count+' 只股票',metric:count+' / 3 只'};
+ if(scan?.outcome==='disabled')return {count:null,title:'决策模块未启用',metric:'未运行'};
+ if(scan?.outcome==='session-closed'||board.sessionOpen===false)return {count:null,title:'已休市，等待有效决策时段',metric:'已休市'};
+ if(scan?.status==='finished'&&['screened-empty','risk-blocked'].includes(scan.outcome)){
+  return {count:0,title:scan.outcome==='risk-blocked'?'市场风险拦截，本次零入选':'本次有效筛选零入选',metric:'0 / 3 只'};
+ }
+ const status={partial:'部分行情或证据缺失',stale:'上次扫描已过期','source-unavailable':'行情源未取得样本',finished:'复核证据不足'};
+ return {count:null,title:status[scan?.status]||'扫描完成情况未知',metric:'待核验'};
+}
+
 // Readouts consume the decision board and the same dated market, sector and
 // account projections already painted in their workspaces. Rendering never requests data.
 export function createDecisionBrief(ctx) {
@@ -88,18 +103,17 @@ export function createDecisionBrief(ctx) {
   }
   function render() {
     const editor = ctx.role === 'edit', verified = Number.isSafeInteger(board?.calculatedAt);
-    const count = verified ? board.cards.length : null;
+    const selection=decisionSelectionSummary(board), count=selection.count;
     hero.dataset.hasPlans=String(count>0);
     sessionLabel.textContent=session?.label || '交易时段待核验';
     environment.textContent='市场环境 · '+(verified ? board.weather.label : '待核验');
     weather.dataset.weather=verified ? board.weather.status : 'unknown';
-    headline.textContent = !verified ? '等待决策数据' : count>0 ? '关注当期入选的 '+count+' 只股票' :
-      '暂无入选，等待信号';
+    headline.textContent=selection.title;
     reason.textContent = failed || (verified ? board.weather.summary : board?.reasons?.[0]) || '正在核对后台决策依据。';
     if(verified&&session?.day&&session.day!==board.day){
       reason.textContent+=' · 决策 '+board.day+'，下方市场观测 '+session.day+'，分日展示。';
     }
-    selected.textContent = count===null ? '待核验' : count+' / 3 只';
+    selected.textContent=selection.metric;
     positions.textContent = !editor ? '仅编辑可见' : pos===null ? '待核验' : pos===0 ? '空仓' : pos+' 只';
     asOfDay.textContent = session?.day || '待核验';
     stamp.textContent = [session?.historical?'收盘或历史观测':'行情观测',session?.day].filter(Boolean).join(' · ');
@@ -121,11 +135,9 @@ export function createDecisionBrief(ctx) {
     }
     const status={unconfirmed:'扫描完成情况未知',partial:'部分数据缺失',stale:'上次扫描已过期','source-unavailable':'行情源未取得样本',finished:'已完成预筛'};
     const scanLabel=status[scan?.status]||'扫描待核验';
-    if(verified&&!count)headline.textContent=scan?.outcome==='screened-empty'?
-      '本次有效筛选零入选':scan?.outcome==='disabled'?'决策模块未启用':scan?.outcome==='risk-blocked'?'市场风险拦截，本次零入选':!board.sessionOpen?'已休市，等待有效决策时段':scanLabel+' · 暂无入选';
     const counts=scan?'收到 '+(receipt?.observed??'未知')+' · 预筛 '+(receipt?.prescreened??'未知')+
       ' · 决策复核 '+scan.examined+' · 有效报价 '+scan.validQuotes+' · 排序前拦截 '+scan.blockedBeforeRanking:'缺少原始扫描回执';
-    participation.set(count===null?'参与条件待核验':count?'入选 '+count+' 只':scanLabel,
+    participation.set(count===null?selection.title:count?'入选 '+count+' 只':scanLabel,
       counts+(board?.blockedCounts&&Object.keys(board.blockedCounts).length?' · '+Object.keys(board.blockedCounts)[0]:''));
     risk.node.disabled=!editor;
     risk.set(!editor?'仅编辑可见':pos===null?'持仓待核验':pos===0?'精选模拟账户空仓':'精选模拟持仓 '+pos+' 只',

@@ -18,6 +18,12 @@ function simulatePaperIntents(plan, snapshot, account, options = {}) {
   const positions = JSON.parse(JSON.stringify(account.positions || {}));
   const ledger = Array.isArray(account.ledger) ? JSON.parse(JSON.stringify(account.ledger)) : [];
   const seen = new Set(ledger.map(x => x.intentId).filter(Boolean));
+  const usedVolume = new Map();
+  for (const fill of ledger) {
+    if (fill.date !== snapshot.asOf || fill.status !== 'simulated-filled') continue;
+    if (!Number.isSafeInteger(fill.quantity) || fill.quantity <= 0) throw new Error('当日模拟流水成交量无效');
+    usedVolume.set(fill.symbol, (usedVolume.get(fill.symbol) ?? 0) + fill.quantity);
+  }
   const marketBySymbol = new Map(snapshot.symbols.map(x => [x.symbol, x]));
   let cash = initialCash;
   const fills = [], blocked = [];
@@ -35,7 +41,8 @@ function simulatePaperIntents(plan, snapshot, account, options = {}) {
     if (!Number.isFinite(open) || open <= 0) { blocked.push({ ...decision, reason: '缺少有效开盘价' }); continue; }
     if (!Number.isFinite(volume) || volume <= 0) { blocked.push({ ...decision, reason: '缺少有效成交量' }); continue; }
     const maxQty = Math.floor(volume * cfg.maxParticipationPct / 100 / 100) * 100;
-    if (intent.quantity > maxQty) { blocked.push({ ...decision, reason: '委托量超过成交量参与率限制' }); continue; }
+    const consumed = usedVolume.get(intent.symbol) ?? 0;
+    if (intent.quantity > maxQty - consumed) { blocked.push({ ...decision, reason: '委托量超过成交量参与率限制' }); continue; }
     if (row.suspended === true || row.tradable === false || row.atUpperLimit === true) {
       blocked.push({ ...decision, reason: '撮合时行情状态不可交易' }); continue;
     }
@@ -57,6 +64,7 @@ function simulatePaperIntents(plan, snapshot, account, options = {}) {
     const fill = { intentId, system: intent.system, symbol: intent.symbol, side: 'buy', date: snapshot.asOf,
       quantity: intent.quantity, price, gross, fee, cashAfter: cash, status: 'simulated-filled',
       sellableDate: '下一交易日及以后（T+1）' };
+    usedVolume.set(intent.symbol, consumed + intent.quantity);
     fills.push(fill); ledger.push(fill); seen.add(intentId);
   }
   const result = { schemaVersion: 1, mode: 'offline-paper-intent-simulation', canTrade: false,

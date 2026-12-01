@@ -54,6 +54,7 @@ function workspaceFor(view,sub){
  if(view==='assets'&&sub==='daily-review')return '复盘';
  return workspaceIndex.get(view+'/'+sub)||({pulse:'行情',opportunities:'选股',lab:'策略',assets:'我的',inbox:'资讯',settings:'我的'})[view];
 }
+const brandMark='/nova/mark.svg';
 const mobileLabels={};
 const primaryOf={首页:'大盘',行情:'大盘',资金流:'大盘',选股:'机会',我的:'我的票',模拟盘:'我的票',风控:'我的票',资讯:'提醒',策略:'复盘',回测:'复盘',复盘:'复盘'};
 function secondary(leaf,view,sub){
@@ -267,7 +268,7 @@ function productNav(){
 }
 function createFrame() {
  quoteTrail.clear();
- const brand=h('a',{class:'fy-brand',href:'#/pulse/overview','aria-label':'绯曜 FAYO 首页'},h('img',{src:'/nova/mark.svg',width:'40',height:'40',alt:''}),h('span',{},h('strong',{},'绯曜 FAYO'),h('small',{},'投资研究空间')));
+ const brand=h('a',{class:'fy-brand',href:'#/pulse/overview','aria-label':'绯曜 FAYO 首页'},h('img',{src:brandMark,width:'40',height:'40',alt:''}),h('span',{},h('strong',{},'绯曜 FAYO'),h('small',{},'投资研究空间')));
  const nav=h('nav',{class:'fy-nav','aria-label':'主要工作空间'}),dock=h('nav',{class:'fy-dock','aria-label':'手机主要工作空间'});
  for(const[view,label,key]of MAIN){
   nav.append(h('button',{type:'button','data-fy-route':view,onClick:()=>navigate(view)},icon(key),h('span',{},label)));
@@ -543,9 +544,9 @@ function showGate(message='') {
  }));
  const recovery=h('details',{class:'fy-details'},h('summary',{},'找回访问口令'),resetOtp.element,emergency,field('新口令',newPassword),field('再次输入新口令',repeat),reset);
  recovery.addEventListener('toggle',()=>{if(!recovery.open){resetOtp.clear();emergencyKey.value=newPassword.value=repeat.value='';}});
- const content=h('section',{class:'fy-gate-form fy-stack'},h('img',{src:'/nova/mark.svg',width:56,height:56,alt:''}),h('h1',{},'欢迎来到绯曜。'),
+ const content=h('section',{class:'fy-gate-form fy-stack'},h('img',{src:brandMark,width:56,height:56,alt:''}),h('h1',{},'欢迎来到绯曜。'),
    form,status,deviceOtp.element,codePanel,recovery);
- root.replaceChildren(h('main',{class:'fy-gate'},h('div',{class:'fy-gate-art'},h('img',{src:'/nova/mark.svg',width:88,height:88,alt:''}),h('strong',{},'绯曜'),h('span',{},'FAYO'),h('p',{},'市场 · 机会 · 证据 · 资产')),content));
+ root.replaceChildren(h('main',{class:'fy-gate'},h('div',{class:'fy-gate-art'},h('img',{src:brandMark,width:88,height:88,alt:''}),h('strong',{},'绯曜'),h('span',{},'FAYO'),h('p',{},'市场 · 机会 · 证据 · 资产')),content));
 }
 async function waitApproval(request,active,status,signal,onApproved) {
  const until=Date.now()+5*60000;

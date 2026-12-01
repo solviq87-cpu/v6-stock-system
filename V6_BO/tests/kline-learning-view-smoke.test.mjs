@@ -132,3 +132,28 @@ test('an aborted file read cannot repaint evidence or re-enable stale controls',
 });
 // Restore Node globals at process exit (test runner isolates files by default).
 process.on('exit',()=>{globalThis.Node=saved.Node;globalThis.document=saved.document;});
+
+test('同步档案逐日更新沿用样本外日期，读取失败与权限撤回分别显示',async()=>{
+ const controller=new AbortController(),listeners=[];
+ const ctx={role:'edit',stock:'000001',signal:controller.signal,state:{closeSession:{day:dates[3]}},onState:fn=>listeners.push(fn)};
+ let failure=0;
+ ctx.api=async()=>{
+   if(failure)throw Object.assign(Error('档案读取失败'),{status:failure});
+   const bars=dates.filter(date=>date<=ctx.state.closeSession.day).map(date=>({
+     date,code:ctx.stock,role:'stock',name:'同步测试',source:'V6/test',period:'日K',priceBasis:'unadjusted',
+     volumeUnit:'shares',knownAt:Date.parse(date+'T15:11:00+08:00'),open:10,high:11,low:9,close:10,volume:1000
+   }));
+   return {ok:true,state:{bars,revision:bars.length,permissions:{role:'edit'}}};
+ };
+ const view=renderKlineLearning(ctx),done=()=>new Promise(resolve=>setImmediate(resolve));
+ const update=async day=>{ctx.state.closeSession.day=day;listeners.forEach(f=>f());await done();};
+ try{
+   await done();const first=await exportedReport(view);
+   await update(dates[5]);const next=await exportedReport(view);
+   assert.deepEqual(next.report.split,first.report.split);
+   assert.equal(next.report.counts.bars,6);
+   failure=503;await update(dates[6]);assert.match(view.textContent,/同步失败/);assert.match(view.textContent,/同步测试/);
+   failure=403;await update(dates[7]);assert.doesNotMatch(view.textContent,/同步测试/);assert.match(view.textContent,/授权/);
+   assert.equal(button(view,'导出回测学习报告 JSON').disabled,true);
+ }finally{controller.abort();}
+});

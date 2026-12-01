@@ -126,6 +126,9 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
  const screen=query.screenId?events.find(e=>e.kind==='screen'&&e.hash===query.screenId):events.filter(e=>e.kind==='screen').at(-1);
  if(query.screenId&&!screen)throw Error('筛选版本不存在或晚于回放时点');
  let screenRows=screen?.data.rows||[];
+ // Older writers also emitted an empty list when the original input was missing.
+ const inputTotal=Array.isArray(screen?.data.rows)&&screen.data.total===screenRows.length&&
+  (screenRows.length>0||screen.data.inputListRecorded===true)?screenRows.length:null;
  const evaluated=!query.symbol||screenRows.some(r=>r.symbol===query.symbol);
  if(query.symbol)screenRows=screenRows.filter(r=>r.symbol===query.symbol);
  if(query.status&&query.status!=='all')screenRows=screenRows.filter(r=>r.status===query.status);
@@ -147,7 +150,7 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
   runs:{total:runs.length,offset,limit,rows:runs.slice().reverse().slice(offset,offset+limit).map(e=>({id:e.hash,recordedAt:e.recordedAt,symbol:e.data.symbol,name:e.data.name,provider:e.data.provider,tradeDate:e.data.tradeDate,regime:e.data.regime,codeVersion:e.data.codeVersion}))},
   timeline:history.slice().reverse().slice(offset,offset+limit),timelineTotal:history.length,marketPosition:symbol?analytics.marketPosition(events,symbol,latest?.recordedAt||asOf):null,
   screenRuns:events.filter(e=>e.kind==='screen').slice().reverse().slice(0,100).map(e=>({id:e.hash,asOf:e.data.asOf,total:e.data.total,provenance:e.data.provenance})),
-  screening:{runId:screen?.hash||null,total:screenRows.length,inputTotal:screen?.data.total??null,offset,limit,rows:screenRows.slice(offset,offset+limit),
+  screening:{runId:screen?.hash||null,total:screenRows.length,inputTotal,offset,limit,rows:screenRows.slice(offset,offset+limit),
     funnel:screen?.data.funnel||null,lookupStatus:!screen?'no-screen-run':!evaluated?'not-evaluated-in-this-run':!screenRows.length?'filtered-out':'available',provenance:screen?.data.provenance||null},
   scorecard:{...scorecard,observations:outcomes.slice(offset,offset+limit),observationTotal:outcomes.length,attempts:attempts.slice(offset,offset+limit),attemptTotal:attempts.length,
    scope:{groups:'all-retained-visible-analyses',rowsSymbol:query.symbol??null,rows:'original-attempts-paginated',asOf},offset,limit,stress:[{feeBps:16,slippageBps:30,sellTaxBps:5},{feeBps:32,slippageBps:50,sellTaxBps:5}].map(cost=>({assumptions:cost,groups:analytics.scorecards(events,{asOf,...cost}).groups}))},quality:analytics.qualityReport(latest?.data),

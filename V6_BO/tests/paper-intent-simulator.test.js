@@ -42,3 +42,21 @@ test('cash after actual simulated fees cannot go negative', () => {
 test('invalid simulation costs are rejected', () => {
   const f = fixture(); assert.throws(() => simulatePaperIntents(f.plan, f.snapshot, f.account, { slippageBps: -1 }), /参数无效/);
 });
+
+test('同标的多策略共享当日参与量，续跑沿用原流水，下一交易日重新计算',()=>{
+  const f=fixture();
+  f.snapshot.symbols[0].volume=2000;
+  const intent=f.plan.intents[0];
+  f.plan.intents=['fourteen','bazi','gpt'].map(system=>({...intent,system}));
+  const first=simulatePaperIntents(f.plan,f.snapshot,f.account);
+  assert.deepEqual(first.fills.map(x=>x.system),['fourteen','bazi']);
+  assert.match(first.blocked[0].reason,/参与率/);
+  const carried={cash:first.cash,positions:first.positions,ledger:first.ledger};
+  const nextPlan={...f.plan,intents:[{...intent,system:'python'}]};
+  const retry=simulatePaperIntents(nextPlan,f.snapshot,carried);
+  assert.equal(retry.fills.length,0);
+  assert.deepEqual(retry.ledger,carried.ledger);
+  const day='2026-11-06';
+  const next=simulatePaperIntents({...nextPlan,intents:[{...intent,executionDate:day}]},{...f.snapshot,asOf:day},carried);
+  assert.equal(next.fills.length,1);
+});

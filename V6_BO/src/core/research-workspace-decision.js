@@ -311,7 +311,8 @@ function conditionChanges(current,previous){
   systemChanges:array(current.systems).filter(s=>previous.systems?.find(p=>p.id===s.id)?.verdict!==s.verdict).map(s=>({system:s.id,before:previous.systems?.find(p=>p.id===s.id)?.verdict??'unknown',after:s.verdict,version:s.version}))};
 }
 function screeningRecord(result,{provenance='provided-unverified',asOf=Date.now()}={}){
- const items=array(result?.items);if(items.length>2000)throw Error('筛选输入超过2000只');
+ if(!Array.isArray(result?.items)||result.ok===false)throw Error('缺少有效的原筛选输入清单');
+ const items=result.items;if(items.length>2000)throw Error('筛选输入超过2000只');
  const seen=new Set();
  const rows=items.map((r,i)=>{
   const symbol=r.symbol||r.code;if(!/^\d{6}$/.test(symbol||'')||seen.has(symbol))throw Error('筛选证券无效或重复');seen.add(symbol);
@@ -323,6 +324,6 @@ function screeningRecord(result,{provenance='provided-unverified',asOf=Date.now(
    stages:checks.map(([stage,p])=>({stage,status:p===true?'pass':p===false?'fail':'unknown'})),conditions:r.strategy?.topDrivers||[],provenance};
  });
  return require('./screening-research-context').attachScreenResearchContexts(
-  {asOf,provenance,total:rows.length,rows,funnel:result.screeningFunnel||require('./research-decision-review').buildScreeningFunnel(items),...FLAGS},items);
+  {asOf,provenance,inputListRecorded:true,total:rows.length,rows,funnel:result.screeningFunnel||require('./research-decision-review').buildScreeningFunnel(items),...FLAGS},items);
 }
 module.exports={declaredObservationProblem,buildWorkspaceDecision,conditionChanges,screeningRecord,sourceLink,strategyVersions,assessResearchAlignment};
