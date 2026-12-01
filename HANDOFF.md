@@ -1667,3 +1667,11 @@ PR head `1e52cb9` 的 [V6 CI](https://github.com/solviq87-cpu/v6-stock-system/ac
 
 ## 第九专项第一批IP与公司行为边界 · 2026-12-01
 原认证 IP 规范化与原公司行为结算复用严格时点规则，精确父隔离反例1/6、修后6/6。保留前序修复；全量与正式环境仍需新提交自己的验证。见 `V6_BO/docs/validation/fayo-deep-audit-20261201/A_GROUP_IP_CORPORATE_BOUNDARIES.md`。
+
+## 第九专项第一批：远端完整工程审计入口（#652，未部署）
+
+- 官方 codeload ZIP 本地 DNS 失败，停止重复克隆；连接器 GET Git tree 已成功取得完整递归清单。固定 `f09ee7403e41679114b94c4566d59d9552b6079f` 的 tree `cbc75dbb99616a6c5678efd3952a0a0329025e2a`，未截断，6543 blobs、275950896 bytes。后续 SHA 重新统计，禁止复用旧数量。
+- 原有完整包校验、后端/网页CI、浏览器及权限门禁不变；在原 V6 CI verify-web job 已有 TypeScript 依赖后补充只读完整 Git blob 字节/模式验证、JS/TS/Python/JSON 静态解析、相对依赖与调用候选索引、精确 blob 局部人工审计台账。产物只含元数据、位置和分类，不含源码、环境、运行数据或凭据。保留7天；不新增服务、不部署、不合并。
+- 生产观察修复 `64236ee402022c27644f80723c6a0434fe03fbf0`：股票代码严格字符串、目标收盘必须晚于原信号时刻、拒绝非有限或浮点舍入为-100的收益；有限大值汇总防溢出，正常旧统计公式不变。实际隔离 1/8 → 8/8（提交说明误写2/8，以实际结果1/8为准），哈希替身；新增5个原生测试待精确头CI。历史信号及实际权威账户不改。
+- 自动静态索引不等于逐文件逻辑审查、实际调用链或真实金融价值。历史/测试样例的语法发现保留待核，不改变原测试门槛；未支持类型逐项标记。审计脚本新增4项真实Git/文件系统测试，当前待Runner实际执行。新增清单与原CI均须取得准确头回执；旧绿灯不得套用。
+- 与 #651 已确认4个共享路径：learning-outcome-integrity.js、six-linkage-research-runner.js、signal-outcome-journal.js、six-linkage-persistence.test.js；本增量避开，统一集成保全双方。原60项/两批不变，未完整闭环。回滚仅撤销本增量工具/CI接线与代码提交，保全原始档案。

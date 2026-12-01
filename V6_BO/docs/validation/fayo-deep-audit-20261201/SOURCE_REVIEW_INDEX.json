@@ -1,0 +1,43 @@
+[
+  {
+    "path": "V6_BO/src/core/forward-signal-observer.js",
+    "blobSha": "526819c071d898676799c0699d69d7afe96cff52",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "FORWARD-SIGNAL-IDENTITY",
+      "FORWARD-TARGET-CLOCK",
+      "FORWARD-NUMERIC-RANGE"
+    ]
+  },
+  {
+    "path": "V6_BO/src/core/forward-rule-audit.js",
+    "blobSha": "72180ee9feee59fa01a8a303a47c44722f82d46a",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "FORWARD-AGGREGATE-OVERFLOW"
+    ]
+  },
+  {
+    "path": "V6_BO/src/core/forward-daily-rollup.js",
+    "blobSha": "1451ca4d7321426206d71f6c5adc58db052412c3",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "ROLLUP-CAP-OMISSION",
+      "ROLLUP-FROZEN-IDENTITY"
+    ]
+  },
+  {
+    "path": "V6_BO/src/core/forward-tracking-store.js",
+    "blobSha": "f568ab98242ef406f2c9c68bc568656fef22a02b",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "FORWARD-PUBLICATION-RECOVERY"
+    ]
+  },
+  {
+    "path": "V6_BO/src/core/research-calendar-source.js",
+    "blobSha": "e8eddea2841289cc3ce368e999fbf2d370e6aaa1",
+    "status": "targeted-logic-review",
+    "findingIds": []
+  }
+]
