@@ -21,6 +21,7 @@ const badEvidenceKeys=['simulated','synthetic','mock','fixture','testSample','re
 const negativeDeclaration=value=>typeof value==='string'&&/^(?:simulation|simulated|synthetic|mock|fixture|retracted|withdrawn|revoked|invalidated|superseded|stale|expired|conflict|conflicting|unknown|future|not-realtime|stale-source-time|future-source-time|unknown-source-time|conflicting-quote-evidence|readonly[-_ ]?backup|suspended|historical|imported)$/i.test(value.trim());
 const badEvidence=value=>value&&(
  badEvidenceKeys.some(k=>[true,1,'true','1','是'].includes(value[k]))||
+ ['kind','evidenceType'].some(k=>value[k]==='model-generated')||
  ['mode','evidenceStatus','quoteStatus','quoteFreshness','freshness'].some(k=>negativeDeclaration(value[k]))||
  value.tradable===false||
  ['retractedAt','revokedAt','supersededAt','invalidatedAt'].some(k=>value[k]!=null));
@@ -261,4 +262,4 @@ async function checkMultiPublicPrices(config={}){
  return fuseMultiSourcePrices({code,now:currentClock(),tradingDates,sources:[...sources,itick,...extraSources],
   priceToleranceBps,previousCloseToleranceBps,timeGapMs,maxAgeMs});
 }
-module.exports={fuseMultiSourcePrices,checkMultiPublicPrices,compareQuoteGroups,ashareQuoteClass};
+module.exports={fuseMultiSourcePrices,checkMultiPublicPrices,compareQuoteGroups,ashareQuoteClass,badEvidence};

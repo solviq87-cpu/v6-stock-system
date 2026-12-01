@@ -1,0 +1,1253 @@
+{
+  "observedWindowUTC": "2026-12-01T12:31Z/2026-12-01T12:39Z",
+  "gitEvidence": [
+    {
+      "repo": "rootSunc/CNEquity",
+      "sha": "325cd3e7a1bb3deb002e75b38467cd31c608b750",
+      "branch": "main",
+      "committed": "2026-11-30T15:01:19Z",
+      "archived": false,
+      "license": "Apache-2.0",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "src/cnequity/domain/pit.py",
+          "sha256": "4488154c6a30f8a49eb135d178e691fc85af1bdf0a989b93888f0e5309f2d400"
+        },
+        {
+          "path": "src/cnequity/query/universe.py",
+          "sha256": "fa9563f16c5123b68b7796daa0d2521d1c003a071327cc1558c94b2e945f5719"
+        },
+        {
+          "path": "src/cnequity/storage/lake_version.py",
+          "sha256": "5f25ea6d43611e1225e0a3a28cac30f2f1a00224035f3ea3053ba549d6159bcf"
+        },
+        {
+          "path": "src/cnequity/quality/delisted_coverage.py",
+          "sha256": "6d90c8eb2a964dc98a4bfc47decc1ef48b5cae07d84e650c3b3811140630911f"
+        },
+        {
+          "path": "src/cnequity/domain/financial_statements.py",
+          "sha256": "14d1b3ff31a1a31e75ccb7dd87a327768aab54b0dbef7f5c3443d19272fbac82"
+        },
+        {
+          "path": "src/cnequity/compliance/source_policy.py",
+          "sha256": "705995fb6b3904651aaa50dc053e3d9cbcf8179323829f0385008873335f43a3"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "repo": "akfamily/akshare",
+      "sha": "2864afc111ae6ffdbfd64673f4ba649af5a96926",
+      "branch": "main",
+      "committed": "2026-11-25T08:22:39Z",
+      "archived": false,
+      "license": "MIT",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "akshare/__init__.py",
+          "sha256": "a0d617c5c86fa3357dfa06e1bb3f67a853f9a3dee14ba9e3de88438755b75438"
+        },
+        {
+          "path": "akshare/stock/quote/stock_hist_em.py",
+          "sha256": "6f767366e327e72ea3c0d005d790e75affd5d34d765f538993696f2e79e2ccf7"
+        },
+        {
+          "path": "akshare/stock/quote/stock_hist_tx.py",
+          "sha256": "891afb6d158f26855af1724644c4623d6c0845d4c3aee002f764cd19c63ef956"
+        },
+        {
+          "path": "akshare/stock/finance/stock_three_report_em.py",
+          "sha256": "dc348099717d7de7749170ab30a0c6c0711f596619929885629f018af0344777"
+        },
+        {
+          "path": "akshare/stock/finance/stock_disclosure_cninfo.py",
+          "sha256": "98373a6a06caea3bdd0ade29bf243ee110cea75d68c105c1060b0de2e8f805c5"
+        },
+        {
+          "path": "akshare/stock/flow/stock_fund_flow.py",
+          "sha256": "bd0e5dc660b498a5a4ea946bb052ed105561dceacfb34f5b53ba35caa5e3dedb"
+        },
+        {
+          "path": "akshare/stock/board/stock_board_industry_em.py",
+          "sha256": "9e13f776acc939352931e526880748cf8c97f6721adc531de408591be2f45f7b"
+        },
+        {
+          "path": "akshare/stock/research/stock_research_report_em.py",
+          "sha256": "41c5b3e9e02e05c3fb04108b266205cff7a0817b34c376e0b7f94c639431b22f"
+        },
+        {
+          "path": "akshare/macro/macro_china_nbs.py",
+          "sha256": "a15a5943e88ce52c67e5bd8fb1475e84111ff4c0fe90432713f56f0da46dc3d5"
+        },
+        {
+          "path": "akshare/futures/futures_foreign.py",
+          "sha256": "d93b4e0ec25b115ef69d79a702f5d1ee9e099744579a1b5df66efd609a3dedef"
+        },
+        {
+          "path": "akshare/stock/quote/stock_us_sina.py",
+          "sha256": "73fd6a43a0603ba5a017a07f62a114042c0feb9a91938e4dc0b045403d4a40b7"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "90540e7266c3e3297439796078aa745fa6754561c1b6d021be6f680e690b39b3"
+        },
+        {
+          "path": "akshare/registry.py",
+          "sha256": "a50249cb71d3098c15fb8174c6353b4bf032544b902220c2c3072e970a782605"
+        },
+        {
+          "path": "akshare/data/interfaces.json",
+          "sha256": "3c90ab29f0171f8888602531e6f198d6c54f81deddbb335268a191bbe01146c1"
+        },
+        {
+          "path": "scripts/registry_removed.json",
+          "sha256": "9d889f33be58e9ef58421dab3859e5f747e5f5c696d34826c0fcc41e9a9870bc"
+        },
+        {
+          "path": "akshare/_version.py",
+          "sha256": "8b0aebbf53f4138c831f4f33bebfe0042237a8a26bfc7d916b921559c33353cb"
+        },
+        {
+          "path": "akshare/data/renames.json",
+          "sha256": "b542c24d5a6f1b81084bd832b4e18e19fef4204cc93a9be236dcd14925f20440"
+        },
+        {
+          "path": "akshare/stock/quote/stock_zh_a_sina.py",
+          "sha256": "325c80ec836ddbfcd8e85c14d91e5289839da2e5eb0dcd26e408782450747e00"
+        },
+        {
+          "path": "akshare/stock/quote/stock_ask_bid_em.py",
+          "sha256": "06f20d0204d116e540c54f07f91db6c29468443b400557088608c799542327da"
+        },
+        {
+          "path": "akshare/stock/quote/stock_ztb_em.py",
+          "sha256": "51e068380950fd6ab9e85a4d74d598a97bf337d15554a7d4139345bd67680c3e"
+        },
+        {
+          "path": "akshare/stock/quote/stock_zh_a_special.py",
+          "sha256": "b53e53f8c552d313c25ee9ccaa59eed4fe63c8bf03562983962684f3cce3c239"
+        },
+        {
+          "path": "akshare/stock/finance/stock_yjyg_em.py",
+          "sha256": "d73f235d6da46634bff38729d2d71ca5b3e00b8cdabb32e6c8e1490bd91d5990"
+        },
+        {
+          "path": "akshare/stock/holder/stock_gdzjc_em.py",
+          "sha256": "b18a83f8a37e5c5540fc14cec96e48f0ba3cd65675c035118c5f17bbb3104c95"
+        },
+        {
+          "path": "akshare/stock/issue/stock_repurchase_em.py",
+          "sha256": "c9ed2e33f6ae33aa10783fee94a3b65fcb5c5a6f397b23eae86982fbf54caa81"
+        },
+        {
+          "path": "akshare/stock/holder/stock_gpzy_em.py",
+          "sha256": "47626961bd7853111af06ff5cff81ac13e459cf2662d804a06fca972b627f980"
+        },
+        {
+          "path": "akshare/stock/issue/stock_restricted_em.py",
+          "sha256": "85821ee246675d875a35087c1f485e076d128885ef8fcbcf67ac92c6a0aaf11b"
+        },
+        {
+          "path": "akshare/stock/flow/stock_dzjy_em.py",
+          "sha256": "a066c352cf1205f446e65d141c4ebea6c8019366f5c304d6db8b6e45443399d0"
+        },
+        {
+          "path": "akshare/stock/flow/stock_margin_sse.py",
+          "sha256": "0437f530e77e39f918d570c4a8dc87e9409737afe270d4d05271106b3d23d57f"
+        },
+        {
+          "path": "akshare/stock/flow/stock_hsgt_em.py",
+          "sha256": "03b366bacc90d89a39c059c6496bc6a90ecf887b402cae2425929d26e6a9939d"
+        },
+        {
+          "path": "akshare/stock/flow/stock_lhb_em.py",
+          "sha256": "35f5f3f9bb56237998e3ac3f7928ac9cdbdb711ec3632b3bb806b407a8fc3a80"
+        },
+        {
+          "path": "akshare/stock/board/stock_irm_cninfo.py",
+          "sha256": "9d263202184505f379f0ac3a78c6c02f62c183db7230568c395b8731732ee224"
+        },
+        {
+          "path": "akshare/stock/board/stock_sns_sseinfo.py",
+          "sha256": "7aecfd786e3b0bfc04c5fb3bc8f7ae0ae1049522b698f8a56c451eea282d0b70"
+        },
+        {
+          "path": "akshare/stock/finance/stock_zygc.py",
+          "sha256": "1eb34324d357f22bb5e5c9148f71396d884f1b084c3b9a42ac3c937998deb9ab"
+        },
+        {
+          "path": "akshare/fx/fx_quote.py",
+          "sha256": "494422c524564567c83b39b30c5bbe5131061c58c10e9d5ed9e723a98a920d55"
+        },
+        {
+          "path": "akshare/bond/bond_em.py",
+          "sha256": "2b0dc0ca28020a5ebc5b2713cc99fe435cd5fdc3288454ecc965d5ef8c96d7f4"
+        },
+        {
+          "path": "akshare/spot/spot_sge.py",
+          "sha256": "870ab5b4c832a6f296898ac3fff8a10b30d1c1597bf0a44e1581bf0e438899b1"
+        }
+      ]
+    },
+    {
+      "repo": "clawyi-com/china-market-data",
+      "sha": "20a1e4588b1bbf4fba13c508433a2ed886f8c222",
+      "branch": "main",
+      "committed": "2026-09-28T11:45:39Z",
+      "archived": false,
+      "license": "Apache-2.0",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "scripts/sse_interaction.py",
+          "sha256": "4649ebf5d62c9743ac1b2bd097b88cc5236c67e5827dc835ad9932090f4ea5cf"
+        },
+        {
+          "path": "scripts/cninfo_announcements.py",
+          "sha256": "72067adb9e252772015ab131b88cb4f51fbe01ba9dff1413394e2cfe408cb56c"
+        },
+        {
+          "path": "scripts/events_data.py",
+          "sha256": "69e7794681d25612e4656bf5928a536a0e5dd848c5caa99628dc6f4d9c77f330"
+        },
+        {
+          "path": "scripts/official_data.py",
+          "sha256": "9418d048f0c8e4cd4780c8179c7b83c5968d8936dd26d502716affc5860df535"
+        },
+        {
+          "path": "scripts/macro_data.py",
+          "sha256": "4aaff34970fdb80a156a09dc104b09bf371ed75a50bbff9b78903d4c7d505a94"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "199bab40163ad21135c2c4d5db43bffdadb14ed80762b048f04931cc48700bbf"
+        }
+      ]
+    },
+    {
+      "repo": "valueflowever/stock-data-hub",
+      "sha": "8e9c85b62ebebae9d561d910b05f57b350153ee1",
+      "branch": "main",
+      "committed": "2026-11-26T09:19:42Z",
+      "archived": false,
+      "license": null,
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "src/stock_data_hub/quote_service.py",
+          "sha256": "417482976b0672c1bd2472012bb065c90ac1c564fdf0d93e1292b18ec6d35473"
+        },
+        {
+          "path": "src/stock_data_hub/health.py",
+          "sha256": "5531ddecf05623e4b1b5ebfd41a96f29b977307bb6cc58bb016949d3ff1b9ab0"
+        },
+        {
+          "path": "src/stock_data_hub/providers/defaults.py",
+          "sha256": "f0b36aadf4ee7809214f85c0ada8c0be72562e659162070983188c9fadc26981"
+        },
+        {
+          "path": "pyproject.toml",
+          "sha256": "0d68f98c806f8cf1a3cc05109dc755222fff1c4da8e859c5afe0e788bc326754"
+        },
+        {
+          "path": "README.md",
+          "sha256": "291e741e0c79f502dc0c7f1f13520ad2700d1f0756ff58143ec27a433fb25668"
+        }
+      ]
+    },
+    {
+      "repo": "mootdx/mootdx",
+      "sha": "e99ae34382d970c68654c6d17c45512e728f130d",
+      "branch": "master",
+      "committed": "2024-07-16T09:09:05Z",
+      "archived": false,
+      "license": "MIT",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "mootdx/quotes.py",
+          "sha256": "85e38aa5e7bc1b24dc62bafbf859ec28a0bfcaf757277ffecc48c7cd892795b4"
+        },
+        {
+          "path": "mootdx/financial/financial.py",
+          "sha256": "b1c82ae471abe5629ed59dc1a477335b8080f3bb0a8f2d691433c0d249bc6e2b"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "ee03a051e103766e566b0a3ac0532daa665bb063cf8f30de46fd7c7ac9d00ec6"
+        },
+        {
+          "path": "README.md",
+          "sha256": "eb61e727d245e6648cf31df17b0ae35d98aa23d3628d828d2bb14e399d8b60b9"
+        }
+      ]
+    },
+    {
+      "repo": "microsoft/qlib",
+      "sha": "54355232463878d2eebb91fe0ee5fa7fa1f5976c",
+      "branch": "main",
+      "committed": "2026-10-08T10:15:27Z",
+      "archived": false,
+      "license": "MIT",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "scripts/data_collector/pit/collector.py",
+          "sha256": "f97283f205d786dfba2e19e0376edd48472943ca3ccaf948436308d1c274660f"
+        },
+        {
+          "path": "qlib/workflow/task/gen.py",
+          "sha256": "4b4ab88a40da6f78443292e3b8f0d96e5a810f945e139ed534be62359c888562"
+        },
+        {
+          "path": "qlib/data/dataset/handler.py",
+          "sha256": "bb2407ca6c4a73ad53fb12311ccae34a29792ee4c45d93c99b427779c43011b3"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+        }
+      ]
+    },
+    {
+      "repo": "openbq-org/OpenBB",
+      "sha": "97d575ea360144bafb71e986040f27f9df5d6cef",
+      "branch": "develop",
+      "committed": "2026-11-29T20:30:53Z",
+      "archived": false,
+      "license": "NOASSERTION",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "openbb_platform/core/openbb_core/provider/abstract/fetcher.py",
+          "sha256": "bde211053a842828b3bba21ed0c53fc82fa0b1d0af946bc96d7342c81f00efa3"
+        },
+        {
+          "path": "openbb_platform/providers/nasdaq/openbb_nasdaq/models/equity_historical.py",
+          "sha256": "1f227afdef04c80144e1f1db89a47b90df4bea9774df61912b58225e64af5e07"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "2c40e795cd5d3179d45c57b534e953e3fa2f1fb499602e2b314f57aeec813885"
+        }
+      ]
+    },
+    {
+      "repo": "tiantianlaolao/astock-data-toolkit",
+      "sha": "80dbdba675201163b0d6ab36633971093f3b4be6",
+      "branch": "main",
+      "committed": "2026-08-25T03:44:00Z",
+      "archived": false,
+      "license": "MIT",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "info_backfill_announcements.py",
+          "sha256": "397482bcda59114252da5c71b5ab9c84be330ca70040b9012fe0da5ba96378e3"
+        },
+        {
+          "path": "info_weekly_update.py",
+          "sha256": "ae511b2f2817fe6662fc51a5f4b256223cbbb6fa289d5382aa2892b7285291a1"
+        },
+        {
+          "path": "backfill_15y/refetch_cninfo_full.py",
+          "sha256": "80e9bcf4222965246a52b9cd9fa527ef5e9d627274bda82275cee3b10a8e29d3"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "5ab1b627130c0ded29307914a37f34eb771fc155ebbfb5f43701185f6e3c1a5f"
+        }
+      ]
+    },
+    {
+      "repo": "Micro-sheep/efinance",
+      "sha": "c8fd370a3109b2d14a121e3a32a86e9c8354b01b",
+      "branch": "main",
+      "committed": "2026-07-17T07:47:23Z",
+      "archived": false,
+      "license": "MIT",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "efinance/stock/getter.py",
+          "sha256": "601c843da1a4c80a16ca557f147657dfc69801f3dffcabad8bf010aa4047b3cc"
+        },
+        {
+          "path": "efinance/common/getter.py",
+          "sha256": "4a2d1f88bde2b331fd206d272752cf9c507be59a2757b2b90be441b03df0770f"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "69fc3593e0038f230542c05406ac2969d8389361c1d854a0597c01cd25fa8ca1"
+        }
+      ]
+    },
+    {
+      "repo": "mpquant/Ashare",
+      "sha": "7ef1ce07579416d5c9e58f713867132bbaa9390d",
+      "branch": "main",
+      "committed": "2025-12-24T02:41:09Z",
+      "archived": false,
+      "license": null,
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "Ashare.py",
+          "sha256": "056e631109a8c7b6ad79c7f0405678ac320f644b554a1852af0ea49131a7b0a6"
+        },
+        {
+          "path": "README.md",
+          "sha256": "d26517f7e6d1b357435dc7ee6d5af4ce65759936a194e4a0ffec87e694247760"
+        }
+      ]
+    },
+    {
+      "repo": "shidenggui/easyquotation",
+      "sha": "7778c1b9f93afb2ce2cf431de393fe690d4ec07c",
+      "branch": "master",
+      "committed": "2026-02-28T07:19:16Z",
+      "archived": false,
+      "license": "MIT",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "easyquotation/api.py",
+          "sha256": "f4c99944afe88be2dded922a098caf62f1b83930e9203980099753981afc1c8c"
+        },
+        {
+          "path": "easyquotation/sina.py",
+          "sha256": "0b02f663221af46f53eee0507cf8e54971a873e2ef172ffa5952b7b3a9fd7fcf"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "0f9dab4072cc38aa592391e18f85628af237fc133db318f5b4dc94268bb58f17"
+        }
+      ]
+    },
+    {
+      "repo": "waditu/tushare",
+      "sha": "093856995af0811d3ebbe8c179b8febf4ae706f0",
+      "branch": "master",
+      "committed": "2020-03-04T14:36:33Z",
+      "archived": false,
+      "license": "BSD-3-Clause",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "tushare/pro/client.py",
+          "sha256": "2919f2a844201a5de4e613964231245c042f9ac463d155ec16ff3bb6da467af1"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "0214c84b1dbd16a2d1474ee750ef90d974a58e4462602c02d2e97fbee7b2c0d1"
+        }
+      ]
+    },
+    {
+      "repo": "rainx/pytdx",
+      "sha": "14b1ad3534593952d1d698ffa706f4f13a4ed156",
+      "branch": "archive",
+      "committed": "2020-04-15T13:02:03Z",
+      "archived": true,
+      "license": null,
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "58773ef7260b5ccae07617249764f58abd7da317df1b1f2944261806145f19b5"
+        }
+      ]
+    },
+    {
+      "repo": "vnpy/vnpy",
+      "sha": "c6e231caf32b7fc97e6459817fff66458cf7e7c4",
+      "branch": "master",
+      "committed": "2026-10-06T09:38:50Z",
+      "archived": false,
+      "license": "MIT",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "vnpy/trader/datafeed.py",
+          "sha256": "b8dd750e15061834db1edb027622924ce525c9eba81e42d60bc40fb64fe55aef"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "81294e5bcba945564df8586f1d789b016001b7b43eb4de97736679dd882cf191"
+        }
+      ]
+    },
+    {
+      "repo": "OpenCTI-Platform/opencti",
+      "sha": "fe5f2141479040bbb7fcc03cfff953a84cacf403",
+      "branch": "master",
+      "committed": "2026-12-01T11:09:08Z",
+      "archived": false,
+      "license": "NOASSERTION",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "opencti-platform/opencti-graphql/src/schema/identifier.js",
+          "sha256": "f150b5f2af79b54127eba699219a61f9a600e7be975bf20f1c0458510c1f9227"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "8a1d385be51f3148d059a04a35485945784356cd1b8d525285573aa029361444"
+        }
+      ]
+    },
+    {
+      "repo": "OpenRefine/OpenRefine",
+      "sha": "e285681e4d2ecfd82bc87aa5d1001b5adee36068",
+      "branch": "master",
+      "committed": "2026-11-24T05:40:16Z",
+      "archived": false,
+      "license": "BSD-3-Clause",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "main/src/com/google/refine/operations/recon/ReconOperation.java",
+          "sha256": "8ea7442d633d6f370dc130431e1f53c5b16bafc6557db3c5ec6485d3be239984"
+        },
+        {
+          "path": "LICENSE.txt",
+          "sha256": "24ab0f348a7f5a8f9f5ae3d74083b9330c88477b71682ef7befabfb923c9832b"
+        }
+      ]
+    },
+    {
+      "repo": "fivetran/great_expectations",
+      "sha": "e08d1a800c8b759c84b820e420f5699392c53a98",
+      "branch": "develop",
+      "committed": "2026-11-17T09:02:42Z",
+      "archived": false,
+      "license": "Apache-2.0",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "great_expectations/core/validation_definition.py",
+          "sha256": "f3ba7ee27abd72b86b8131d9331df443e39aec51672de4cb2370ede0d8af059f"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+        }
+      ]
+    },
+    {
+      "repo": "unionai-oss/pandera",
+      "sha": "fcfc82153be128300055996cde7db2c34990e357",
+      "branch": "main",
+      "committed": "2026-11-24T14:49:13Z",
+      "archived": false,
+      "license": "MIT",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "pandera/api/dataframe/container.py",
+          "sha256": "295413f17491e8aa395553e8e5ebc56b4044162587895a8ca712e03d62e46092"
+        },
+        {
+          "path": "LICENSE.txt",
+          "sha256": "142d0a4e2b2ade63e1d3f85d8289865f729397aafeec9afced01877826c54640"
+        }
+      ]
+    },
+    {
+      "repo": "apache/tika",
+      "sha": "bb370e24e1a6fe93598e3d5954b4d3383c917e53",
+      "branch": "main",
+      "committed": "2026-12-01T12:26:19Z",
+      "archived": false,
+      "license": "Apache-2.0",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDFParser.java",
+          "sha256": "ba65754e856610692194289cd8fdfe6b33767c76fcbf0dc5da4289c84fe60e13"
+        },
+        {
+          "path": "LICENSE.txt",
+          "sha256": "53672d3e4a85de2182e789a8691dca9e77e1aac8df69981796a0ec642be5c150"
+        }
+      ]
+    },
+    {
+      "repo": "docling-project/docling",
+      "sha": "d7d3c58a854a84ba8689605f035d496f1477c29d",
+      "branch": "main",
+      "committed": "2026-12-01T09:30:19Z",
+      "archived": false,
+      "license": "MIT",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "docling/document_converter.py",
+          "sha256": "7a954ce600389d47784c738c6e576b15b25837c64ed4ab18b454f15f4f268782"
+        },
+        {
+          "path": "docling/models/stages/table_structure/table_structure_model.py",
+          "sha256": "00004e1b540baf6c4cadc24233ba2733b4d1029f038ac693f3bf3b5f9fd01d7e"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "edb765d1e3e60d0c7a7d5fba5f2bb2c3c29f7465cecb5c22cf1185c884954e4c"
+        }
+      ]
+    },
+    {
+      "repo": "scrapy/scrapy",
+      "sha": "d2052b866c35f036d00307b80208b47ba1f9aa6f",
+      "branch": "master",
+      "committed": "2026-11-27T13:44:46Z",
+      "archived": false,
+      "license": "BSD-3-Clause",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "scrapy/downloadermiddlewares/robotstxt.py",
+          "sha256": "3152c42842344f77c6971a5c1ee3a0a46c426f0d0a2e1ab18c1e8a6a56562779"
+        },
+        {
+          "path": "scrapy/downloadermiddlewares/retry.py",
+          "sha256": "57e923732fbc2fcddc00605cfeff5440144b49b14175e218adb127dfe3c99535"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "fd331af3ccb8776bbe7f317821e5e0b91c2ab7c73464e77425d52204f7b5d980"
+        }
+      ]
+    },
+    {
+      "repo": "adbar/trafilatura",
+      "sha": "f2345ea79039820140c667c5e842856544f9b011",
+      "branch": "master",
+      "committed": "2026-11-27T11:41:40Z",
+      "archived": false,
+      "license": "Apache-2.0",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "trafilatura/core.py",
+          "sha256": "692421eebbd5194ad49eff9753ddbe044cef9a8a275244b1aaa7a439c806bc23"
+        },
+        {
+          "path": "trafilatura/metadata.py",
+          "sha256": "004fc61c2995f7b9eebe16d3038ae6dc640e2521138fe1f819da5a57094efebc"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+        }
+      ]
+    },
+    {
+      "repo": "microsoft/playwright",
+      "sha": "f0d64ab8bfb9f6854bb26766d7b6d1beae705f0c",
+      "branch": "main",
+      "committed": "2026-11-30T23:36:01Z",
+      "archived": false,
+      "license": "Apache-2.0",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "packages/playwright-core/src/client/browserContext.ts",
+          "sha256": "79c6ab00363d878bc692e3c19cb993294c902963229be693ba67a1fa19264a23"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb"
+        }
+      ]
+    },
+    {
+      "repo": "duckdb/duckdb",
+      "sha": "793e4b02a8a9619364bd0bce9209e8abf102bc78",
+      "branch": "main",
+      "committed": "2026-11-30T23:21:23Z",
+      "archived": false,
+      "license": "MIT",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "extension/parquet/parquet_reader.cpp",
+          "sha256": "a1638f8b10308406fbceac7e2f10e184b861eb4babbca501f03bfe33f526a8c8"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "075c33400ffcb0c586dd106a029d3e733e9da3693f8fcb9cebfc651c8a2f14e3"
+        }
+      ]
+    },
+    {
+      "repo": "apache/airflow",
+      "sha": "376fd8ade9309dac5862772233f6753878457284",
+      "branch": "main",
+      "committed": "2026-12-01T12:19:55Z",
+      "archived": false,
+      "license": "Apache-2.0",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "airflow-core/src/airflow/models/pool.py",
+          "sha256": "527dfbbbda30d557e8000a09bb77e785bf57831ee7a67bc64a17548b07c6c9e9"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "cb0d37346e7916e782a2904dc5b8c8cdb8424eac5effb91ac409329c883619d4"
+        }
+      ]
+    },
+    {
+      "repo": "PrefectHQ/prefect",
+      "sha": "8efb12f69b0cd25cb5e06d150daf435e9861d7c1",
+      "branch": "main",
+      "committed": "2026-11-30T21:18:37Z",
+      "archived": false,
+      "license": "Apache-2.0",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "src/prefect/cache_policies.py",
+          "sha256": "50df190b92c4efdfa5cba701cb860ad275ea8834f6a7383ff7261365680d9f44"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "302c6c9fca2c024cdfc4a0b8082fdd2dc52453c0d92e4ca2859f261acdc08774"
+        }
+      ]
+    },
+    {
+      "repo": "OpenLineage/OpenLineage",
+      "sha": "cba81fc23e3534da6ae7f911627c558e8519194a",
+      "branch": "main",
+      "committed": "2026-12-01T11:38:20Z",
+      "archived": false,
+      "license": "Apache-2.0",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "spec/OpenLineage.json",
+          "sha256": "69f68bee00b9beac88a87059c0102410e7bb05f3f43c46d02a0409831eceb0d2"
+        },
+        {
+          "path": "spec/facets/DatasetVersionDatasetFacet.json",
+          "sha256": "91f57b67bc6d639bb6d600e26b827dac551e3520a233d1785d65870da263dc34"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ]
+    },
+    {
+      "repo": "MarquezProject/marquez",
+      "sha": "180f37b22387146187af1ef0279e3ee1d1ccd789",
+      "branch": "main",
+      "committed": "2026-04-12T18:43:52Z",
+      "archived": false,
+      "license": "Apache-2.0",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "api/src/main/java/marquez/db/OpenLineageDao.java",
+          "sha256": "3e102ca95502a660fa581b21f67e2b7cad1e4ee1df8afd3528824ebe26a256de"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ]
+    },
+    {
+      "repo": "mozilla/pdf.js",
+      "sha": "857d643f4683005a317eb6143c00ffde734ab872",
+      "branch": "master",
+      "committed": "2026-11-30T13:54:29Z",
+      "archived": false,
+      "license": "Apache-2.0",
+      "treeTruncated": false,
+      "files": [
+        {
+          "path": "src/display/api.js",
+          "sha256": "3646cef6150381db3e5eafb79645517b5f2f616110bcc638b92a6b0fcb1d8353"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+        }
+      ]
+    }
+  ],
+  "pypiEvidence": [
+    {
+      "project": "baostock",
+      "version": "0.9.4",
+      "home": {
+        "Homepage": "http://www.baostock.com"
+      },
+      "license": "BSD License",
+      "upload": "2026-09-21T09:52:04.263056Z",
+      "url": "https://files.pythonhosted.org/packages/56/df/6984deaa036cc3467f85411d01a48018eb86ed7477e74f33aa5b012ace05/baostock-0.9.4-py3-none-any.whl",
+      "sha256": "0bf71c6069ab5890ff3596632f9c3f8f1fbc6bfcac582c2f9d6a5c11ab2cfaf8",
+      "files": [
+        {
+          "path": "baostock/common/contants.py",
+          "sha256": "03db3240d1a7cc93fe7463a6162f3fe5de171e7f88b49a05f964d46acc6231bc"
+        },
+        {
+          "path": "baostock/login/loginout.py",
+          "sha256": "52cdbce303c99bbe67b905e8b500ffaf9403290c0c9fdd3daecc13c714859dd2"
+        },
+        {
+          "path": "baostock/security/history.py",
+          "sha256": "fe653aa09c0f07e9f9479407c8f2f5455b4ec60c3a9571c652cd9343f7d0094f"
+        }
+      ]
+    }
+  ],
+  "restrictedProbe": {
+    "url": "https://www.chinamoney.com.cn/r/cms/www/chinamoney/data/currency/frr-chrt.csv",
+    "fetchedAt": "2026-12-01T12:34:03.736496+00:00",
+    "referencePage": "https://www.chinamoney.com.cn/chinese/bkfrr/",
+    "robotsStatus": 404,
+    "licensedForRedistribution": "unknown",
+    "status": 200,
+    "bytes": 23427,
+    "sha256": "591001e56aad1210356c477dc78c5d937b798ab3ea8819f467fea659898915f1",
+    "elapsedMs": 1023,
+    "contentType": "text/csv",
+    "lastModified": "Tue, 01 Dec 2026 03:32:07 GMT",
+    "validationSecondReadHashMatch": true,
+    "blankLinesSkipped": 1,
+    "observedLineCount": 747,
+    "validatedRows": 746,
+    "invalidRecordCount": 0,
+    "invalidExamples": [],
+    "futureDates": [],
+    "duplicateDates": 0,
+    "firstDate": "2023-12-01",
+    "lastDate": "2026-12-01",
+    "firstPassIssue": "Initial checker rejected a leading empty CSV line; second bounded read matched the same SHA-256 and validation skipped that blank line.",
+    "statusForAcquisition": "restricted-written-authorization-required",
+    "terms": "https://www.chinamoney.com.cn/chinese/legaldeclaration/",
+    "termsSha256": "36f695b72dc89734e1145bdd467f469bcf5a5ef6cd0e358372f3ec66488157bc"
+  },
+  "siteRulesAudit": [
+    {
+      "host": "www.cninfo.com.cn",
+      "robots": {
+        "url": "https://www.cninfo.com.cn/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:42:58.463320+00:00",
+        "http": 404,
+        "parsedRules": false
+      },
+      "home": {
+        "url": "https://www.cninfo.com.cn/",
+        "checkedAtUTC": "2026-12-01T12:43:02.507017+00:00",
+        "http": 200,
+        "final": "https://www.cninfo.com.cn/",
+        "contentType": "text/html;charset=utf-8",
+        "inspectedBytes": 109271,
+        "truncated": false
+      },
+      "termsLinks": [],
+      "access": "entitlement-unverified"
+    },
+    {
+      "host": "www.sse.com.cn",
+      "robots": {
+        "url": "https://www.sse.com.cn/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:42:58.465661+00:00",
+        "http": 404,
+        "parsedRules": false
+      },
+      "home": {
+        "url": "https://www.sse.com.cn/",
+        "checkedAtUTC": "2026-12-01T12:43:00.250682+00:00",
+        "http": 200,
+        "final": "https://www.sse.com.cn/",
+        "contentType": "text/html",
+        "inspectedBytes": 64238,
+        "truncated": false
+      },
+      "termsLinks": [
+        [
+          "法律声明",
+          "https://www.sse.com.cn/home/legal/"
+        ]
+      ],
+      "access": "noncommercial-browsing-and-download-with-conditions",
+      "termsRead": {
+        "http": 200,
+        "bytesInspected": 28933,
+        "truncated": false,
+        "checkedAtUTC": "2026-12-01T12:43:49.652453+00:00",
+        "sha256": "77dbaab675ec4ebb4123ebb42e06598f20de6e4794f3d42ed6145c58d3fb9c96"
+      }
+    },
+    {
+      "host": "www.szse.cn",
+      "robots": {
+        "url": "https://www.szse.cn/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:42:58.471260+00:00",
+        "http": 503,
+        "parsedRules": false
+      },
+      "access": "unverified",
+      "notice": "robots unavailable; no further request",
+      "termsLinks": []
+    },
+    {
+      "host": "www.bse.cn",
+      "robots": {
+        "url": "https://www.bse.cn/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:42:59.350992+00:00",
+        "http": 403,
+        "parsedRules": false
+      },
+      "access": "restricted-or-inconclusive",
+      "notice": "home skipped following robots check",
+      "termsLinks": []
+    },
+    {
+      "host": "www.gov.cn",
+      "robots": {
+        "url": "https://www.gov.cn/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:43:00.514509+00:00",
+        "http": 200,
+        "final": "https://www.gov.cn/robots.txt",
+        "contentType": "text/plain",
+        "inspectedBytes": 811,
+        "truncated": false,
+        "parsedRules": false
+      },
+      "home": {
+        "url": "https://www.gov.cn/",
+        "checkedAtUTC": "2026-12-01T12:43:01.062728+00:00",
+        "http": 200,
+        "final": "https://www.gov.cn/",
+        "contentType": "text/html",
+        "inspectedBytes": 68551,
+        "truncated": false
+      },
+      "termsLinks": [],
+      "access": "entitlement-unverified"
+    },
+    {
+      "host": "www.csrc.gov.cn",
+      "robots": {
+        "url": "https://www.csrc.gov.cn/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:43:02.122687+00:00",
+        "http": 200,
+        "final": "https://www.csrc.gov.cn/",
+        "contentType": "text/html",
+        "inspectedBytes": 220844,
+        "truncated": false,
+        "parsedRules": false
+      },
+      "home": {
+        "url": "https://www.csrc.gov.cn/",
+        "checkedAtUTC": "2026-12-01T12:43:09.787815+00:00",
+        "http": 200,
+        "final": "https://www.csrc.gov.cn/",
+        "contentType": "text/html",
+        "inspectedBytes": 220844,
+        "truncated": false
+      },
+      "termsLinks": [
+        [
+          "法律声明",
+          "https://www.csrc.gov.cn/csrc/c100227/c1362477/content.shtml"
+        ]
+      ],
+      "access": "entitlement-unverified",
+      "termsError": "HTTP Error 503: Service Unavailable"
+    },
+    {
+      "host": "www.mof.gov.cn",
+      "robots": {
+        "url": "https://www.mof.gov.cn/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:43:02.376834+00:00",
+        "http": 404,
+        "parsedRules": false
+      },
+      "home": {
+        "url": "https://www.mof.gov.cn/",
+        "checkedAtUTC": "2026-12-01T12:43:03.702937+00:00",
+        "http": 200,
+        "final": "https://www.mof.gov.cn/",
+        "contentType": "text/html",
+        "inspectedBytes": 2534,
+        "truncated": false
+      },
+      "termsLinks": [],
+      "access": "entitlement-unverified"
+    },
+    {
+      "host": "www.ndrc.gov.cn",
+      "robots": {
+        "url": "https://www.ndrc.gov.cn/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:43:04.673752+00:00",
+        "http": 403,
+        "parsedRules": false
+      },
+      "access": "restricted-or-inconclusive",
+      "notice": "home skipped following robots check",
+      "termsLinks": []
+    },
+    {
+      "host": "www.pbc.gov.cn",
+      "robots": {
+        "url": "https://www.pbc.gov.cn/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:43:06.918146+00:00",
+        "http": 200,
+        "final": "https://www.pbc.gov.cn/robots.txt",
+        "contentType": "text/plain",
+        "inspectedBytes": 64,
+        "truncated": false,
+        "parsedRules": true,
+        "rootAllowedForGenericAgent": false
+      },
+      "access": "restricted-or-inconclusive",
+      "notice": "home skipped following robots check",
+      "termsLinks": []
+    },
+    {
+      "host": "www.stats.gov.cn",
+      "robots": {
+        "url": "https://www.stats.gov.cn/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:43:08.314896+00:00",
+        "http": 404,
+        "parsedRules": false
+      },
+      "home": {
+        "url": "https://www.stats.gov.cn/",
+        "checkedAtUTC": "2026-12-01T12:43:11.955791+00:00",
+        "http": 200,
+        "final": "https://www.stats.gov.cn/",
+        "contentType": "text/html",
+        "inspectedBytes": 142174,
+        "truncated": false
+      },
+      "termsLinks": [
+        [
+          "服务条款",
+          "https://www.stats.gov.cn/wzgl/202302/t20230217_1912857.html"
+        ]
+      ],
+      "access": "conditional-public-information-citation-with-attribution-and-exclusions",
+      "termsRead": {
+        "http": 200,
+        "bytesInspected": 127670,
+        "truncated": false,
+        "checkedAtUTC": "2026-12-01T12:44:00.120789+00:00",
+        "sha256": "fcb330d080046d9700e53c9a6416b3a97ca52a5cea770e7d467c2ea98589b5fe"
+      }
+    },
+    {
+      "host": "www.miit.gov.cn",
+      "robots": {
+        "url": "https://www.miit.gov.cn/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:43:08.578062+00:00",
+        "http": 403,
+        "parsedRules": false
+      },
+      "access": "restricted-or-inconclusive",
+      "notice": "home skipped following robots check",
+      "termsLinks": []
+    },
+    {
+      "host": "www.mofcom.gov.cn",
+      "robots": {
+        "url": "https://www.mofcom.gov.cn/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:43:12.106039+00:00",
+        "http": 200,
+        "final": "https://www.mofcom.gov.cn/robots.txt",
+        "contentType": "text/plain",
+        "inspectedBytes": 337,
+        "truncated": false,
+        "parsedRules": true,
+        "rootAllowedForGenericAgent": false
+      },
+      "access": "restricted-or-inconclusive",
+      "notice": "home skipped following robots check",
+      "termsLinks": []
+    },
+    {
+      "host": "www.eastmoney.com",
+      "robots": {
+        "url": "https://www.eastmoney.com/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:43:13.032488+00:00",
+        "http": 200,
+        "final": "https://www.eastmoney.com/robots.txt",
+        "contentType": "text/plain",
+        "inspectedBytes": 72,
+        "truncated": false,
+        "parsedRules": true,
+        "rootAllowedForGenericAgent": true
+      },
+      "home": {
+        "url": "https://www.eastmoney.com/",
+        "checkedAtUTC": "2026-12-01T12:43:13.694793+00:00",
+        "http": 200,
+        "final": "https://www.eastmoney.com/",
+        "contentType": "text/html",
+        "inspectedBytes": 350196,
+        "truncated": false
+      },
+      "termsLinks": [
+        [
+          "法律声明",
+          "https://about.eastmoney.com/home/legal"
+        ]
+      ],
+      "access": "written-permission-required-for-reproduction-and-quotation-redistribution",
+      "termsRead": {
+        "http": 200,
+        "bytesInspected": 12904,
+        "truncated": false,
+        "checkedAtUTC": "2026-12-01T12:44:01.028034+00:00",
+        "sha256": "b6a2502f2dee1dfd0b4bfa4897cc56d0aad310e94d8acb00c889020285bf12e3"
+      }
+    },
+    {
+      "host": "finance.sina.com.cn",
+      "robots": {
+        "url": "https://finance.sina.com.cn/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:43:13.497148+00:00",
+        "http": 200,
+        "final": "https://finance.sina.com.cn/robots.txt",
+        "contentType": "text/plain",
+        "inspectedBytes": 5,
+        "truncated": false,
+        "parsedRules": false
+      },
+      "home": {
+        "url": "https://finance.sina.com.cn/",
+        "checkedAtUTC": "2026-12-01T12:43:14.574509+00:00",
+        "http": 200,
+        "final": "https://finance.sina.com.cn/",
+        "contentType": "text/html",
+        "inspectedBytes": 453105,
+        "truncated": false
+      },
+      "termsLinks": [
+        [
+          "版权所有",
+          "http://corp.sina.com.cn/chn/copyright.html"
+        ]
+      ],
+      "access": "entitlement-unverified",
+      "termsNote": "Only an HTTP link discovered. Terms not downloaded."
+    },
+    {
+      "host": "stockapp.finance.qq.com",
+      "robots": {
+        "url": "https://stockapp.finance.qq.com/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:43:15.793205+00:00",
+        "http": 200,
+        "final": "https://stockapp.finance.qq.com/robots.txt",
+        "contentType": "text/html; charset=utf-8",
+        "inspectedBytes": 2727,
+        "truncated": false,
+        "parsedRules": false
+      },
+      "home": {
+        "url": "https://stockapp.finance.qq.com/",
+        "checkedAtUTC": "2026-12-01T12:43:17.194109+00:00",
+        "http": 200,
+        "final": "https://stockapp.finance.qq.com/",
+        "contentType": "text/html; charset=utf-8",
+        "inspectedBytes": 2727,
+        "truncated": false
+      },
+      "termsLinks": [],
+      "access": "entitlement-unverified"
+    },
+    {
+      "host": "stock.10jqka.com.cn",
+      "robots": {
+        "url": "https://stock.10jqka.com.cn/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:43:16.099020+00:00",
+        "http": 403,
+        "parsedRules": false
+      },
+      "access": "restricted-or-inconclusive",
+      "notice": "home skipped following robots check",
+      "termsLinks": []
+    },
+    {
+      "host": "www.tdx.com.cn",
+      "robots": {
+        "url": "https://www.tdx.com.cn/robots.txt",
+        "checkedAtUTC": "2026-12-01T12:43:16.164601+00:00",
+        "http": 200,
+        "final": "https://www.tdx.com.cn/robots.txt",
+        "contentType": "text/plain",
+        "inspectedBytes": 119,
+        "truncated": false,
+        "parsedRules": true,
+        "rootAllowedForGenericAgent": true
+      },
+      "home": {
+        "url": "https://www.tdx.com.cn/",
+        "checkedAtUTC": "2026-12-01T12:43:17.640572+00:00",
+        "http": 200,
+        "final": "https://www.tdx.com.cn/",
+        "contentType": "text/html",
+        "inspectedBytes": 32256,
+        "truncated": false
+      },
+      "termsLinks": [],
+      "access": "entitlement-unverified"
+    },
+    {
+      "host": "www.chinamoney.com.cn",
+      "access": "written-authorization-required",
+      "terms": "https://www.chinamoney.com.cn/chinese/legaldeclaration/",
+      "termsLinks": []
+    }
+  ],
+  "sinaMinutePandasReplay": {
+    "runAtUTC": "2026-12-01",
+    "input": "Synthetic five-minute bars (42 business weekdays ending 2026-11-30, 48 bars per weekday, last 1970 rows), same fixture for both processes. No market-network requests.",
+    "requestedWindow": [
+      "2026-11-02",
+      "2026-11-03"
+    ],
+    "method": "One warmup then 50 sequential calls, perf_counter_ns, P95 = ascending sample 48, Linux ru_maxrss in KiB, separate Python processes including pandas imports. Not a production latency benchmark.",
+    "before": {
+      "mode": "before",
+      "python": "3.12.14",
+      "pandas": "2.3.3",
+      "sourceRows": 1970,
+      "repetitions": 50,
+      "returnedRows": 200,
+      "inWindowRows": 0,
+      "sampleTruncated": true,
+      "medianMs": 0.5,
+      "p95Ms": 0.592,
+      "peakProcessRssKiB": 69988
+    },
+    "after": {
+      "mode": "after",
+      "python": "3.12.14",
+      "pandas": "2.3.3",
+      "sourceRows": 1970,
+      "repetitions": 50,
+      "returnedRows": 96,
+      "inWindowRows": 96,
+      "sampleTruncated": false,
+      "medianMs": 1.354,
+      "p95Ms": 4.071,
+      "peakProcessRssKiB": 72232
+    }
+  }
+}

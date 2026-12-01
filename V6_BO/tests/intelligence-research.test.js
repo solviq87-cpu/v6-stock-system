@@ -496,3 +496,15 @@ test('ineligible disclosure rows cannot contribute to research quote freshness',
     assert.equal(report.quality.components.find(row => row.id === 'realtime').value, null);
   }
 });
+
+test('an explicit model or withdrawal marker survives projection to the evidence consumer', () => {
+  const clock = at(day, '10:00:00');
+  const options = {code: '600001', day, now: clock};
+  for (const declaration of [{kind:'model-generated'}, {revoked:true}, {simulated:true}]) {
+    const report = quoteReport([10,10],clock);
+    assert.equal(decisionCrosscheckGate({...report,...declaration},options).canAdmit,false);
+    Object.assign(report.sourceStatuses[1],declaration);
+    assert.equal(decisionCrosscheckGate(report,options).canAdmit,false);
+  }
+  assert.equal(auditCenterInputs(pair(day,'600001',{kind:'model-generated'}),{now}).admittedGroups,0);
+});

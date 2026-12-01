@@ -8,7 +8,7 @@ const crypto = require('node:crypto');
 const defaults = require('../../config/intelligence-center.json');
 const installedCatalog = require('../../public/nova/shortline/catalog.json');
 const {resolveUpstream, sourceLineage} = require('./data-source-lineage');
-const {fuseMultiSourcePrices, compareQuoteGroups, ashareQuoteClass} = require('./multi-source-price-consensus');
+const {fuseMultiSourcePrices, compareQuoteGroups, ashareQuoteClass, badEvidence} = require('./multi-source-price-consensus');
 const {evaluateThreeToFour,evaluateTemplateLibrary} = require('./intelligence-templates');
 const {spearman, assessFactorRedundancy} = require('./factor-redundancy');
 const {assessFactorReliability} = require('./factor-learning-reliability');
@@ -188,7 +188,7 @@ function decisionCrosscheckGate(report, {code, day, now = Date.now(), source = n
   const unknown = reason => ({status: 'unknown', blocked: false, canAdmit: false, reason,
     checkedAt: report?.checkedAt || null, sourceEvidence: [], canTrade: false, changesOriginalGates: false});
   const checked = instant(report?.checkedAt);
-  if (!report || report.schemaVersion !== 1 || report.mode !== 'multi-source-price-consensus-research' ||
+  if (!report || badEvidence(report) || report.schemaVersion !== 1 || report.mode !== 'multi-source-price-consensus-research' ||
       report.canTrade !== false || report.code !== code || !dayOk(day) || !Number.isSafeInteger(now) || now <= 0 || now >= 8e15 ||
       checked === null || checked > now || chinaDay(checked) !== day || chinaDay(now) !== day ||
       !Array.isArray(report.sourceStatuses) || report.sourceStatuses.length > 8)
@@ -198,7 +198,7 @@ function decisionCrosscheckGate(report, {code, day, now = Date.now(), source = n
     return unknown('invalid-source-identities');
   const evidence = report.sourceStatuses.filter(row => {
     const identity = sourceIdentity({source: row.provider, upstreamGroup: row.upstreamGroup});
-    return identity && ashareQuoteClass(identity.lineage) && identity.catalogGroup === row.upstreamGroup && row.publisherCandidate === true &&
+    return !badEvidence(row) && identity && ashareQuoteClass(identity.lineage) && identity.catalogGroup === row.upstreamGroup && row.publisherCandidate === true &&
       row.status === 'eligible-for-comparison' && finite(row.observedPrice) && row.observedPrice > 0 &&
       finite(row.observedPreviousClose) && row.observedPreviousClose > 0 &&
       Number.isSafeInteger(row.quoteAt) && row.quoteAt <= checked && row.quoteAt <= now &&
@@ -317,7 +317,7 @@ function auditCenterInputs(records = [], {purpose = 'backtest', now = Date.now()
     const row = recordView(original), known = instant(row.knownAt), observed = instant(row.observedAt), available = instant(row.availableAt);
     const identity = sourceIdentity(row);
     const sessionClose = purpose === 'liveExecution' ? null : marketClose(calendars[row.market], row.market, row.day);
-    let reason = !real(original) || isLearningTestSample(original) ? 'non-real-sample' :
+    let reason = !real(original) || isLearningTestSample(original) || [original.kind, original.evidenceType].includes('model-generated') ? 'non-real-sample' :
       ['revoked','withdrawn','retracted','invalidated','sourceConflict','quoteSourceConflict','conflict'].some(key => original[key] === true) ?
         'withdrawn-or-conflicting-evidence' :
       !/^[A-Za-z0-9.:-]{1,48}$/.test(row.code) || !dayOk(row.day) || !/^[A-Z]{2,12}$/.test(row.market) ? 'invalid-identity-or-date' :
@@ -945,7 +945,7 @@ function buildIntelligenceResearch({day, now = Date.now(), archive = null, bars 
   const historicalCompared=otherComparisons.length+(intakeQuality?.comparableGroups||0),
     historicalConsistent=otherComparisons.filter(row=>row.status==='admitted').length+(intakeQuality?.consistentGroups||0);
   const originalQuotes = quoteDiagnostics.flatMap(report => (Array.isArray(report.sourceStatuses) && report.sourceStatuses.length <= 8 ? report.sourceStatuses : []).filter(row => {
-    if (!row || !['eligible-for-comparison', 'stale-quote', 'dated-snapshot'].includes(row.status)) return false;
+    if (!row || badEvidence(report) || badEvidence(row) || !['eligible-for-comparison', 'stale-quote', 'dated-snapshot'].includes(row.status)) return false;
     const identity = sourceIdentity({source: row.provider, upstreamGroup: row.upstreamGroup});
     const checkedAt = instant(report.checkedAt), originalAt = instant(row.quoteAt);
     return checkedAt !== null && checkedAt <= now && Number.isSafeInteger(row.quoteAt) && originalAt !== null && originalAt <= checkedAt &&

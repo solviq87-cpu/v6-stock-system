@@ -80,3 +80,13 @@ test('existing research strategy consumes the corroborated fact and retains the 
   assert.equal(strategy.score, null);
   assert.equal(strategy.canTrade, false);
 });
+test('two internally consistent but different values under one day-precision revision remain conflicting', () => {
+  const first = receipt();
+  const second = receipt({NCO_NETPROFIT:0.8, JYXJLYYSR:0.2}, receivedAt + 1000);
+  const before = metric([first, second], receivedAt);
+  assert.equal(before.value, 1.2);
+  const conflict = metric([second, first], receivedAt + 1000);
+  assert.equal(conflict.value, null);
+  assert.equal(conflict.supplierCheck.status, 'source-field-conflict');
+  assert.deepEqual(new Set(conflict.supplierCheck.rawHashes), new Set([first.datasets.period.rawHash, second.datasets.period.rawHash]));
+});

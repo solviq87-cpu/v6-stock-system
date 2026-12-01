@@ -1,0 +1,36 @@
+{
+  "checkedAt": "2026-12-01T12:43:55.878220+00:00",
+  "dev": "c958da0c151255dc72abd762726e884cc3a3aadd",
+  "pulls": [
+    {
+      "number": 660,
+      "head": "9b5e9a80f9322f6358f6bdf5c778bf2508ce78c7",
+      "base": "dev",
+      "files": [
+        "DEPLOYMENT.md",
+        "HANDOFF.md",
+        "V6_BO/public/nova/kline-factor-engine.js",
+        "V6_BO/public/nova/kline-learning-view.js",
+        "V6_BO/public/nova/kline-synced-history.js",
+        "V6_BO/scripts/fayo-kline-learning-browser-check.js",
+        "V6_BO/src/core/paper-account-ledger.js",
+        "V6_BO/src/core/paper-intent-simulator.js",
+        "V6_BO/src/core/research-causal-diagnostics.js",
+        "V6_BO/tests/evolution-statistics.test.js",
+        "V6_BO/tests/kline-learning-view-smoke.test.mjs",
+        "V6_BO/tests/kline-native-causal-link.test.mjs",
+        "V6_BO/tests/kline-synced-history.test.mjs",
+        "V6_BO/tests/paper-account-ledger.test.js",
+        "V6_BO/tests/paper-intent-simulator.test.js",
+        "docs/validation/fayo-final-ui-20261201/benchmark/README.md",
+        "docs/validation/fayo-final-ui-20261201/benchmark/replay.mjs",
+        "docs/validation/fayo-final-ui-20261201/benchmark/upstream-tree.jsonl.gz"
+      ],
+      "overlap": []
+    }
+  ],
+  "openingRefs": {
+    "659": "579521d7139055b002268a05b8d131720c005a1b",
+    "660": "9b5e9a80f9322f6358f6bdf5c778bf2508ce78c7"
+  }
+}

@@ -38,8 +38,9 @@ function cashRatioStatus(row){
 function latestCashRatioCheck(financials,{code,asOf}){
  const period=financials?.datasets?.period;
  if(!usableFinancialSource(financials,code)||!validFinancialDataset(period,code,'period',asOf))return null;
- const record=period.records.at(-1);
- return {status:cashRatioStatus(record),reportDate:record.reportDate,updatedDate:record.updatedDate,receivedAt:period.receivedAt,
+ const record=period.records.at(-1),status=cashRatioStatus(record);
+ return {status,value:status==='observed-unverified'?record.values.NCO_NETPROFIT:null,
+  reportDate:record.reportDate,updatedDate:record.updatedDate,receivedAt:period.receivedAt,
   source:period.source,rawHash:period.rawHash};
 }
 function usableFinancialSource(financials,code){

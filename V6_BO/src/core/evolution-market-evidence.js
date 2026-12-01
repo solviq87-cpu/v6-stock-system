@@ -338,8 +338,15 @@ function buildFinancialHealthEvidence({financials,archive={},code,asOf,radar}={}
  const visibleVersions=versions.slice(0,1000);
  const checks=visibleVersions.map(v=>latestCashRatioCheck(v,{code:String(code),asOf:at})).filter(Boolean)
   .sort((a,b)=>b.reportDate.localeCompare(a.reportDate)||b.updatedDate.localeCompare(a.updatedDate)||b.receivedAt-a.receivedAt||a.rawHash.localeCompare(b.rawHash));
- const latest=checks[0],latestChecks=checks.filter(c=>c.reportDate===latest.reportDate&&c.updatedDate===latest.updatedDate&&c.receivedAt===latest.receivedAt);
- const cashStatus=new Set(latestChecks.map(c=>c.status)).size>1?'source-field-conflict':latest?.status;
+ const latest=checks[0];
+ const revisionChecks=checks.filter(c=>c.reportDate===latest.reportDate&&c.updatedDate===latest.updatedDate);
+ const latestChecks=revisionChecks.filter(c=>c.receivedAt===latest.receivedAt);
+ // UPDATE_DATE has day precision. Two different observed values labelled as
+ // the same revision are unresolved, even if one was downloaded later.
+ const contradictory=revisionChecks.some(c=>c.status==='source-field-conflict')||
+  new Set(revisionChecks.filter(c=>c.value!==null).map(c=>c.value)).size>1||
+  new Set(latestChecks.map(c=>c.status)).size>1;
+ const cashStatus=contradictory?'source-field-conflict':latest?.status;
  if(cashStatus==='source-field-conflict')conflicts.push('operatingCashToProfit');
  if(at!==null)for(const version of visibleVersions){
   if(isTest(version)||version?.retracted===true)continue;
@@ -363,7 +370,7 @@ function buildFinancialHealthEvidence({financials,archive={},code,asOf,radar}={}
  const metrics=FINANCIAL_FIELDS.map(([id,label,unit,risk])=>{const e=features[id];return {id,label,unit,status:e?'observed':'unknown',value:e?.value??null,risk:e?risk(e.value):null,evidence:e?{source:e.source,reportDate:e.reportDate,publicationDate:e.publicationDate||null,updatedDate:e.updatedDate||null,availableAt:e.availableAt,recordedAt:e.recordedAt,revisionId:e.revisionId||e.evidenceId||e.evidenceHash,evidenceId:e.evidenceId||e.evidenceHash}:null};});
  const cashMetric=metrics.find(m=>m.id==='operatingCashToProfit');
  if(latest)cashMetric.supplierCheck={status:conflicts.includes(cashMetric.id)?'source-field-conflict':cashStatus,
-  source:latest.source,reportDate:latest.reportDate,updatedDate:latest.updatedDate,receivedAt:latest.receivedAt,rawHashes:[...new Set(latestChecks.map(c=>c.rawHash))]};
+  source:latest.source,reportDate:latest.reportDate,updatedDate:latest.updatedDate,receivedAt:latest.receivedAt,rawHashes:[...new Set((contradictory?revisionChecks:latestChecks).map(c=>c.rawHash))]};
  const risks=metrics.filter(m=>m.risk).map(m=>({id:m.id,reason:m.risk,evidence:m.evidence}));
  for(const field of ['receivableGrowthPct','inventoryGrowthPct'])if(features[field]&&features.revenueGrowthPct&&features[field].reportDate===features.revenueGrowthPct.reportDate&&features[field].value-features.revenueGrowthPct.value>20)risks.push({id:field,reason:field==='receivableGrowthPct'?'应收增速超过营收20个百分点':'存货增速超过营收20个百分点',evidence:metrics.find(m=>m.id===field).evidence});
  const count=metrics.filter(m=>m.status==='observed').length;
