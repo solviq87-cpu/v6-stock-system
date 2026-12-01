@@ -48,6 +48,7 @@ export function createDecisionBrief(ctx) {
   let session=null, pos=null, breadth=null, breadthBasis='', sectorLabel='', sectorNote='', sectorDay=null, board=null, failed='';
   let privateSummary=null, privateStatus='loading', inFlight=false, lastRead=-Infinity, marketParts=null;
   function refreshPrivate(){
+    if(typeof ctx.api!=='function'){privateStatus='failed';return;}
     if(ctx.role!=='edit'||ctx.signal?.aborted||inFlight||performance.now()-lastRead<60000)return;
     inFlight=true;lastRead=performance.now();
     ctx.api('/api/decision-center/account-summary',{signal:ctx.signal}).then(reply=>{
