@@ -120,3 +120,49 @@ test('amount is available only with its historical bar and all current pattern w
  assert.equal(run(f).currentDate,f.stock.bars.at(-2).date);
  assert.equal(pattern(run(f),'breakout20_liquid').currentlyMatched,false);
 });
+
+test('direction comparison cannot claim uplift when a rising fixture has no eligible nonmatches',()=>{
+ const p=pattern(run(fixture())),c=p.directionComparison;
+ assert.equal(c.counts.observedMatched,p.direction.samples);
+ assert.equal(c.counts.observedNotMatched,0);
+ assert.equal(c.status,'insufficient-comparison');assert.equal(c.upliftPctPoints,null);
+ assert.equal(c.netReturnPct,null);assert.equal(c.independentEffectVerified,false);
+});
+function alternatingFixture(n=180){
+ const f=fixture(n);let previous=10;
+ for(const [i,b] of f.stock.bars.entries()){
+  const close=+(previous*(i%10<5?1.01:.99)).toFixed(4);
+  Object.assign(b,{open:previous,close,high:Math.max(previous,close)+.001,low:Math.min(previous,close)-.001,
+    limitUpPrice:+(previous*1.1).toFixed(2),limitReferencePrice:previous});
+  previous=close;
+ }
+ return f;
+}
+test('same eligible history comparison includes all mature nonmatches and keeps the bullish/bearish target distinct',()=>{
+ const r=run(alternatingFixture());
+ for(const [id,expected] of [['red_three_soldiers','next-close-up'],['three_black_crows','next-close-down']]){
+  const p=pattern(r,id),c=p.directionComparison,q=c.confusion;
+  assert.equal(c.target,expected);assert.equal(c.status,'descriptive-paired-scope');
+  assert.equal(q.truePositive+q.falsePositive,c.counts.observedMatched);
+  assert.equal(q.falseNegative+q.trueNegative,c.counts.observedNotMatched);
+  assert.equal(q.denominator,c.counts.observedMatched+c.counts.observedNotMatched);
+  assert.equal(c.counts.observedMatched,p.direction.samples);
+  assert.equal(c.counts.matchedFormations,c.counts.observedMatched+c.counts.unobservedMatched);
+  assert.equal(c.counts.notMatchedFormations,c.counts.observedNotMatched+c.counts.unobservedNotMatched);
+  assert.equal(c.matchedFrequency,q.truePositive/(q.truePositive+q.falsePositive));
+  assert.equal(c.nonmatchFrequency,q.falseNegative/(q.falseNegative+q.trueNegative));
+  assert.equal(c.missedPositiveRate,q.falseNegative/(q.truePositive+q.falseNegative));
+  assert.equal(c.falsePositiveRate,q.falsePositive/(q.falsePositive+q.trueNegative));
+  assert.equal(c.upliftPctPoints,100*(c.matchedFrequency-c.nonmatchFrequency));
+  assert.equal(c.netReturnPct,null);assert.equal(c.independenceCertified,false);assert.equal(c.canTrade,false);
+ }
+});
+test('unknown formation data and missing next-session label cannot turn into nonmatch or a loss',()=>{
+ const f=alternatingFixture(),before=pattern(run(f)).directionComparison;
+ delete f.stock.bars.at(-1).statusKnownAt;
+ const after=pattern(run(f)).directionComparison;
+ assert.equal(after.confusion.denominator,before.confusion.denominator-1);
+ assert.equal(after.counts.observedMatched+after.counts.observedNotMatched,before.counts.observedMatched+before.counts.observedNotMatched-1);
+ const early=pattern(run(alternatingFixture(180)),'momentum20_above_ma50').directionComparison;
+ assert.ok(early.counts.unknownFormations>0);assert.equal(early.netReturnPct,null);
+});

@@ -22,6 +22,30 @@ function summarize(samples,minSamples,direction=false){
   firstSignalDate:samples[0]?.signalDate||null,lastSignalDate:samples.at(-1)?.signalDate||null,
   trainedThrough:samples.at(-1)?.targetDate||null,method:'historical-conditional-frequency',prospective:false};
 }
+// Same-symbol, same-window, same next-session close labels. Nonmatches
+// are the available control group, not all unselected or unavailable stocks.
+// Serial dependence and regime imbalance remain; never certify uplift.
+function compareDirection(row,minSamples){
+ const selected=row.directionSamples,control=row.notMatchedDirectionSamples;
+ const hit=s=>row.side==='bearish'?s.change<0:s.change>0;
+ const tp=selected.filter(hit).length,fp=selected.length-tp,fn=control.filter(hit).length,tn=control.length-fn;
+ const ratio=(n,d)=>d>0?n/d:null;
+ const enough=selected.length>=minSamples&&control.length>=minSamples;
+ const mean=xs=>xs.length?xs.reduce((sum,s)=>sum+s.returnPct,0)/xs.length:null;
+ return {schemaVersion:1,method:'same-symbol-eligible-nonmatch-next-session-close',target:row.side==='bearish'?'next-close-down':'next-close-up',
+  status:enough?'descriptive-paired-scope':'insufficient-comparison',minSamplesPerGroup:minSamples,
+  counts:{matchedFormations:row.matchedFormations,notMatchedFormations:row.notMatchedFormations,unknownFormations:row.unknownFormations,
+   observedMatched:selected.length,observedNotMatched:control.length,unobservedMatched:row.matchedFormations-selected.length,
+   unobservedNotMatched:row.notMatchedFormations-control.length},
+  confusion:{truePositive:tp,falsePositive:fp,falseNegative:fn,trueNegative:tn,denominator:selected.length+control.length},
+  matchedFrequency:enough?ratio(tp,selected.length):null,nonmatchFrequency:enough?ratio(fn,control.length):null,
+  upliftPctPoints:enough?100*(tp/selected.length-fn/control.length):null,
+  falsePositiveRate:enough?ratio(fp,fp+tn):null,falseDiscoveryRate:enough?ratio(fp,tp+fp):null,
+  missedPositiveRate:enough?ratio(fn,tp+fn):null,
+  matchedMeanGrossCloseReturnPct:enough?mean(selected):null,nonmatchMeanGrossCloseReturnPct:enough?mean(control):null,
+  netReturnPct:null,independenceCertified:false,independentEffectVerified:false,prospective:false,canTrade:false,canNotify:false,
+  limitation:'同股可评价的命中/未命中日期及次日收盘方向描述；未知和未观察单列。不是全市场漏选率、可成交收益、因果或校准概率。'};
+}
 function limitLabel(bar,previous,basis){
  const known=stamp(bar.limitKnownAt),open=at(bar.date,'09:30:00');
  if(basis!=='unadjusted'||bar.noPriceLimit!==false||!finite(known)||known>open||
@@ -75,13 +99,16 @@ function studyPatternOutcomes(stock,{asOf=Date.now(),tradeDates,minSamples=20}={
   for(const check of result.checks){
    if(check.requiredBars>MAX_PREFIX)continue;
    const row=patterns.get(check.id)||{id:check.id,label:check.label,side:check.side,requiredBars:check.requiredBars,
-    directionSamples:[],limitSamples:[],matchedFormations:0};
+    directionSamples:[],limitSamples:[],notMatchedDirectionSamples:[],matchedFormations:0,notMatchedFormations:0,unknownFormations:0};
    patterns.set(check.id,row);
-   if(check.status!=='matched')continue;
-   row.matchedFormations++;
+   if(check.status==='matched')row.matchedFormations++;
+   else if(check.status==='not_matched')row.notMatchedFormations++;
+   else {row.unknownFormations++;continue;}
    const next=bars[i+1];
    if(!next||metadata[i+1].index!==m.index+1||!available(i+1,asOf))continue;
-   const sample={signalDate:bars[i].date,targetDate:next.date,knownAt:Math.max(m.evidenceAt,metadata[i+1].evidenceAt),change:next.close-bars[i].close};
+   const sample={signalDate:bars[i].date,targetDate:next.date,knownAt:Math.max(m.evidenceAt,metadata[i+1].evidenceAt),change:next.close-bars[i].close,returnPct:100*(next.close/bars[i].close-1)};
+   if(!finite(sample.returnPct))continue;
+   if(check.status==='not_matched'){row.notMatchedDirectionSamples.push(sample);continue;}
    row.directionSamples.push({...sample,y:sample.change>0?1:0});
    const y=limitLabel(next,bars[i],stock.priceBasis);
    if(y!==null)row.limitSamples.push({...sample,y});
@@ -94,6 +121,7 @@ function studyPatternOutcomes(stock,{asOf=Date.now(),tradeDates,minSamples=20}={
    currentlyMatched:!check||check.status==='insufficient_data'?null:check.status==='matched',
    currentStatus:check?.status||'insufficient_data',matchedFormations:row.matchedFormations,
    direction:summarize(row.directionSamples,minSamples,true),limitUp:summarize(row.limitSamples,minSamples),
+   directionComparison:compareDirection(row,minSamples),
    canTrade:false,prospective:false};
  });
  // Current geometry is useful without historical eligibility. It cannot certify
@@ -108,6 +136,7 @@ function studyPatternOutcomes(stock,{asOf=Date.now(),tradeDates,minSamples=20}={
   canTrade:false,canNotify:false,verifiedLive:false,prospective:false,weightsChanged:false,
   limitations:['同股已确认形态与下一明确交易日结果的历史条件关联，不证明因果、收益或实盘预测能力',
    '同股和重叠形态样本相关；Wilson区间未作多重比较或独立样本认证',
+   '未命中对照仅含同股同历史范围可评价日期，不证明市场调整超额收益；任何比较不计算交易净收益或独立显著性',
    'direction.probability是收盘上涨频率；下跌和平盘另列，不是看跌形态的成功率',
    '涨停标签须未复权价格、预先已知涨停价及参考价；无涨跌幅限制或缺少元数据时保持未知',
    '当前股票分类、市场情绪与资金不回填旧样本；主板专属形态需要逐日预开盘分类证据',
