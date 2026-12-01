@@ -6,8 +6,10 @@ import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshot
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
 import {createChannelStatusReader} from './push-log-readout.mjs';
+import {attachMobileViewport} from './mobile-viewport.mjs';
 
 const root=document.getElementById('fayo-root');
+attachMobileViewport();
 const quoteTrail=createQuoteTrail();
 const MAIN=[['pulse','脉冲','pulse'],['opportunities','机会','spark'],['lab','实验室','lab'],['assets','资产','assets'],['settings','中枢','settings']];
 /* Two user-supplied reference screens. Labels are navigation only, never trading commands. */
