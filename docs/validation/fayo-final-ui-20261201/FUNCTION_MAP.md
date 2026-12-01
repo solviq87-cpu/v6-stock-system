@@ -15,10 +15,10 @@
 | 全部命中分页 / matches | GET /api/v6/matches | view | /#/opportunities/matches | /m#/opportunities/matches | [market.js](../../../V6_BO/public/nova/market.js) | 观察池 / 读取最新结果 |
 | 指数雷达 / indices | GET /api/reference-indexes | view | /#/pulse/sectors | /m#/pulse/sectors | [market.js](../../../V6_BO/public/nova/market.js) | 读取指数证据 |
 | 原策略比较统计 / strategyStats | GET /api/reference-strategy-stats | view | /#/lab/strategies | /m#/lab/strategies | [research-extensions.js](../../../V6_BO/public/nova/research-extensions.js) | 读取独立归属 |
-| 搜索股票 / search | GET /api/search | view | /global command search | /mglobal command search | [app.js](../../../V6_BO/public/nova/app.js) | 搜索股票与功能 |
-| 个股分析 / analyze | GET /api/analyze | view | /stock drawer / 诊断 | /mstock drawer / 诊断 | [market.js](../../../V6_BO/public/nova/market.js) | 读取分析 |
-| 日/月/年历史K线及旧页 / kline | GET /api/kline | view | /stock drawer / 走势 | /mstock drawer / 走势 | [market.js](../../../V6_BO/public/nova/market.js) | 日 K / 月 K / 年 K / 加载更早的历史 |
-| K线策略标记/指定日解释 / marks | GET /api/kline-marks | edit | /stock drawer / 当日标记 | /mstock drawer / 当日标记 | [market.js](../../../V6_BO/public/nova/market.js) | 读取原始标记 |
+| 搜索股票 / search | GET /api/search | view | `/` → 打开全局搜索 | `/m` → 打开全局搜索 | [app.js](../../../V6_BO/public/nova/app.js) | 搜索股票与功能 |
+| 个股分析 / analyze | GET /api/analyze | view | `/` → 打开股票详情 → 诊断 | `/m` → 打开股票详情 → 诊断 | [market.js](../../../V6_BO/public/nova/market.js) | 读取分析 |
+| 日/月/年历史K线及旧页 / kline | GET /api/kline | view | `/` → 打开股票详情 → 走势 | `/m` → 打开股票详情 → 走势 | [market.js](../../../V6_BO/public/nova/market.js) | 日 K / 月 K / 年 K / 加载更早的历史 |
+| K线策略标记/指定日解释 / marks | GET /api/kline-marks | edit | `/` → 打开股票详情 → 当日标记 | `/m` → 打开股票详情 → 当日标记 | [market.js](../../../V6_BO/public/nova/market.js) | 读取原始标记 |
 | 竞价复盘列表 / auctionLog | GET /api/auction-log | view | /#/pulse/auction-review | /m#/pulse/auction-review | [market.js](../../../V6_BO/public/nova/market.js) | 读取最近竞价流水 / 读取竞价复盘 |
 | 竞价原分时与次日表现 / auctionReview | GET /api/auction-review | view | /#/pulse/auction-review | /m#/pulse/auction-review | [market.js](../../../V6_BO/public/nova/market.js) | 读取最近竞价流水 / 读取竞价复盘 |
 | 策略仪表盘 / strategyDashboard | GET /api/strategy/dashboard | view | /#/lab/strategies | /m#/lab/strategies | [research-extensions.js](../../../V6_BO/public/nova/research-extensions.js) | 读取策略引擎 |
@@ -70,15 +70,15 @@
 | 保存源码 / sourceSave | POST /api/source | edit | /#/settings/source | /m#/settings/source | [operations.js](../../../V6_BO/public/nova/operations.js) | 受控源文件 / 下载源代码汇总 / 预览保存 |
 | 确认发布请求 / releasePublish | POST /api/release/publish | edit | /#/settings/release | /m#/settings/release | [operations.js](../../../V6_BO/public/nova/operations.js) | 发布收件箱 / 发布所选请求 / 更新所选处理阶段 |
 | 复核发布请求 / releaseUpdate | POST /api/release/update | edit | /#/settings/release | /m#/settings/release | [operations.js](../../../V6_BO/public/nova/operations.js) | 发布收件箱 / 发布所选请求 / 更新所选处理阶段 |
-| 身份状态 / authStatus | GET /api/lock/status | public | /authorization gate | /mauthorization gate | [app.js](../../../V6_BO/public/nova/app.js) | 访问口令 / 设备授权码 / 找回访问口令 |
-| 密码登录 / unlock | POST /api/lock/unlock | public | /authorization gate | /mauthorization gate | [app.js](../../../V6_BO/public/nova/app.js) | 访问口令 / 设备授权码 / 找回访问口令 |
-| 信任本设备 / trust | POST /api/lock/trust | public | /authorization gate | /mauthorization gate | [app.js](../../../V6_BO/public/nova/app.js) | 进入绯曜 |
-| 首次配置 / setup | POST /api/lock/setup | public | /authorization gate | /mauthorization gate | [app.js](../../../V6_BO/public/nova/app.js) | 首次设置访问口令 |
-| 授权码登录 / redeem | POST /api/auth/redeem | public | /authorization gate | /mauthorization gate | [app.js](../../../V6_BO/public/nova/app.js) | 访问口令 / 设备授权码 / 找回访问口令 |
-| 等待批准 / pendingStatus | GET /api/lock/pending-status | public | /authorization gate | /mauthorization gate | [app.js](../../../V6_BO/public/nova/app.js) | 访问口令 / 设备授权码 / 找回访问口令 |
-| 发送找回验证码 / forgot | POST /api/lock/forgot | public | /authorization gate | /mauthorization gate | [app.js](../../../V6_BO/public/nova/app.js) | 访问口令 / 设备授权码 / 找回访问口令 |
-| 核对找回验证码 / verifyCode | POST /api/lock/verify-code | public | /authorization gate | /mauthorization gate | [app.js](../../../V6_BO/public/nova/app.js) | 访问口令 / 设备授权码 / 找回访问口令 |
-| 重置密码 / resetPassword | POST /api/lock/reset-pwd | public | /authorization gate | /mauthorization gate | [app.js](../../../V6_BO/public/nova/app.js) | 访问口令 / 设备授权码 / 找回访问口令 |
+| 身份状态 / authStatus | GET /api/lock/status | public | `/` → 进入身份验证页 | `/m` → 进入身份验证页 | [app.js](../../../V6_BO/public/nova/app.js) | 访问口令 / 设备授权码 / 找回访问口令 |
+| 密码登录 / unlock | POST /api/lock/unlock | public | `/` → 进入身份验证页 | `/m` → 进入身份验证页 | [app.js](../../../V6_BO/public/nova/app.js) | 访问口令 / 设备授权码 / 找回访问口令 |
+| 信任本设备 / trust | POST /api/lock/trust | public | `/` → 进入身份验证页 | `/m` → 进入身份验证页 | [app.js](../../../V6_BO/public/nova/app.js) | 进入绯曜 |
+| 首次配置 / setup | POST /api/lock/setup | public | `/` → 进入身份验证页 | `/m` → 进入身份验证页 | [app.js](../../../V6_BO/public/nova/app.js) | 首次设置访问口令 |
+| 授权码登录 / redeem | POST /api/auth/redeem | public | `/` → 进入身份验证页 | `/m` → 进入身份验证页 | [app.js](../../../V6_BO/public/nova/app.js) | 访问口令 / 设备授权码 / 找回访问口令 |
+| 等待批准 / pendingStatus | GET /api/lock/pending-status | public | `/` → 进入身份验证页 | `/m` → 进入身份验证页 | [app.js](../../../V6_BO/public/nova/app.js) | 访问口令 / 设备授权码 / 找回访问口令 |
+| 发送找回验证码 / forgot | POST /api/lock/forgot | public | `/` → 进入身份验证页 | `/m` → 进入身份验证页 | [app.js](../../../V6_BO/public/nova/app.js) | 访问口令 / 设备授权码 / 找回访问口令 |
+| 核对找回验证码 / verifyCode | POST /api/lock/verify-code | public | `/` → 进入身份验证页 | `/m` → 进入身份验证页 | [app.js](../../../V6_BO/public/nova/app.js) | 访问口令 / 设备授权码 / 找回访问口令 |
+| 重置密码 / resetPassword | POST /api/lock/reset-pwd | public | `/` → 进入身份验证页 | `/m` → 进入身份验证页 | [app.js](../../../V6_BO/public/nova/app.js) | 访问口令 / 设备授权码 / 找回访问口令 |
 | 研究档案分页/回放/导出 / workspaceRead | GET /api/research/workspace | edit | /#/lab/records | /m#/lab/records | [research-records.js](../../../V6_BO/public/nova/research-records.js) | 研究档案 / 读取 / 分页 / 导出 |
 | 研究复核/偏好/模板/预测封存 / workspaceWrite | POST /api/research/workspace | edit | /#/lab/records | /m#/lab/records | [research-records.js](../../../V6_BO/public/nova/research-records.js) | 比较已存股票 / 研究偏好 / 筛选模板 / 预测输入与封存 |
 | 采集同股历史 / capture | POST /api/research/observe-stock | edit | /#/lab/sources | /m#/lab/sources | [research.js](../../../V6_BO/public/nova/research.js) | 建立逐股证据包 |

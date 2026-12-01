@@ -1,4 +1,6 @@
 <!-- CURRENT_CHECKPOINT_START -->
+首页分别展示策略入选与精选模拟持仓，并可从首页进入逐笔确认成交持仓。功能索引列明双端授权、全局搜索及个股详情的实际操作入口。
+
 旧信号复算现按同一评价口径核对修订，保留首次历史回执。跨市场领先滞后研究复核每条明细的来源、所属标的和可用时点。见[总管回归记录](docs/validation/fayo-final-ui-20261201/README.md)。
 
 第一批已合入 dev@80b6a1af；第二批双端接入、证据和功能映射见[总管台账](docs/validation/fayo-final-ui-20261201/README.md)。

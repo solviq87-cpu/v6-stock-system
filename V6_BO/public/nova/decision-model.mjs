@@ -21,7 +21,7 @@ export function decisionDay(value){
 
 function emptyBoard(now,reason){
  const day=chinaDay(now);
- return {day,generatedAt:null,calculatedAt:null,sessionOpen:false,cards:[],emptyMessage:'今天空仓，等待信号',reasons:[reason],blockedCounts:{},qualifiedCount:0,
+ return {day,generatedAt:null,calculatedAt:null,sessionOpen:false,cards:[],emptyMessage:'等待有效决策数据',reasons:[reason],blockedCounts:{},qualifiedCount:0,
   weather:{status:'unknown',label:'谨慎',summary:reason,canConsider:false,metrics:{},missing:['后台有效决策包'],basis:[],positionCapPct:null},
   checklist:[{id:'authority',label:'等待后台核验今日计划',status:'waiting',note:reason}],resonanceByCode:{},conclusions:{}};
 }

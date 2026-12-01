@@ -375,9 +375,9 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
  if(!base.length)reasons.push('当前没有源端策略候选。');
  const checklist=[
   {id:'market',label:'核对今日市场天气',status:weather.canConsider?'ready':'waiting',note:weather.summary},
-  {id:'plan',label:'核对买区、止损、目标与仓位',status:cards.length?'ready':'waiting',note:cards.length?'仅展示通过原始行情与计划校验的 '+cards.length+' 只。':'今天空仓，等待信号'},
+  {id:'plan',label:'核对买区、止损、目标与仓位',status:cards.length?'ready':'waiting',note:cards.length?'仅展示通过原始行情与计划校验的 '+cards.length+' 只。':'暂无入选，等待信号'},
   {id:'paper',label:'复核后加入模拟盘',status:cards.length?'ready':'waiting',note:'预填计划后仍由原模拟盘检查报价、仓位、交易时段及 T+1。'},
   {id:'review',label:'收盘核对计划与实际执行',status:'pending',note:'执行评分按冻结计划及可核对的成交流水生成；缺证据保持待核验。'}
  ];
- return {day,generatedAt:now,sessionOpen,weather,cards,emptyMessage:'今天空仓，等待信号',reasons,blockedCounts,qualifiedCount:qualified.length,checklist};
+ return {day,generatedAt:now,sessionOpen,weather,cards,emptyMessage:'暂无入选，等待信号',reasons,blockedCounts,qualifiedCount:qualified.length,checklist};
 }

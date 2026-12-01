@@ -134,7 +134,7 @@ test('red weather withholds cards, caution allows complete plans, and no-signal 
  assert.equal(buildDecisionBoard(s,{now}).weather.status,'red');assert.equal(buildDecisionBoard(s,{now}).cards.length,0);
  const caution=state();caution.marketDistribution.upLimit=12;const r=buildDecisionBoard(caution,{now});
  assert.equal(r.weather.status,'yellow');assert.equal(r.cards.length,1);
- assert.equal(buildDecisionBoard(state([]),{now}).emptyMessage,'今天空仓，等待信号');
+ assert.equal(buildDecisionBoard(state([]),{now}).emptyMessage,'暂无入选，等待信号');
 });
 
 test('market close, stale session, lunch and both auctions cannot turn same-day observations into a current plan',async()=>{
