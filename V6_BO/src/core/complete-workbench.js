@@ -59,6 +59,11 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
       strategyComparison.executionEvidence=portfolios;
     }catch(e){strategyComparison={schemaVersion:1,mode:'native-strategy-protocol-comparison',status:'unavailable',reason:String(e?.message||'同条件回放未完成').slice(0,180),canTrade:false,canTrain:false,canNotify:false,verifiedLive:false,eligibleForPromotion:false,weightsChanged:false};}
   }
+  let eightCoreOpportunityReview;
+  if(payload.eightCoreOpportunityResearch!==undefined){
+    try{eightCoreOpportunityReview=require('./eight-core-opportunity-review').runEightCoreOpportunityReview(history,payload.eightCoreOpportunityResearch,{calendar,market:payload.market||{},announcements:payload.announcements||[],previousWatchStates});}
+    catch(e){eightCoreOpportunityReview={status:'unavailable',reason:String(e?.message||'研究不可用').slice(0,180),researchOnly:true,canTrade:false,canNotify:false,canTrain:false,weightsChanged:false,effectVerified:false};}
+  }
   const reconciliation={backtest:reconcileAccount(backtest),paper:reconcileAccount(session.report)};
   const strategies={coverage:native.coverage,details:native.details,replay:native.replay};
   const eightPointFlow=buildEightPointEvidence({history,selectionEvidence,
@@ -68,6 +73,7 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
     backtest,paper:session.report,reconciliation,
     strategies,selectionEvidence,eightPointFlow,
     ...(payload.includeStrategyComparison===true?{strategyComparison}:{}),
+    ...(payload.eightCoreOpportunityResearch!==undefined?{eightCoreOpportunityReview}:{}),
     ...(periodStudy?{holdingPeriodComparison:periodStudy.comparison}:{}),
     ...(payload.validatePublicRules===true?{publicRuleForwardAudit}:{}),
     externalAcceptance:['供应商行情授权及对账','真实短信送达','生产HTTPS和跨机恢复','电脑手机真机验收']};

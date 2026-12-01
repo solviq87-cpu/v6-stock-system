@@ -292,6 +292,57 @@ function compareOpportunity({hold,candidate,observations,asOf,horizon=5,returnBa
  const differences=periods.map(p=>p.difference).sort((a,b)=>a-b),n=differences.length;
  return report({holdSymbol:hold.symbol,candidateSymbol:candidate.symbol,capital:hold.notional,investedInCandidate:candidate.notional,cashRemainder:candidate.cashRemainder,holdExitCost:hold.exitCost,switchEntryCost:candidate.entryCost,candidateExitCost:candidate.exitCost,incrementalTransactionCost:round(candidate.entryCost+candidate.exitCost-hold.exitCost),horizonSessions:horizon,sampleCount:n,start:periods[0].start,end:periods.at(-1).end,asOf,returnBasis,confidence,hold:summary("holdNet"),candidate:summary("candidateNet"),meanNetDifference:round(mean(differences)),medianNetDifference:round(n%2?differences[(n-1)/2]:(differences[n/2-1]+differences[n/2])/2),historicalCandidateAdvantageFraction:periods.filter(p=>p.difference>0).length/n,automaticSwitch:false,recommendation:null,factorVersion:"fayo-paired-opportunity-v1",assumptions:["相同已知时点、同一非重叠持有期与资本比较；零现金利息","继续持有计期末卖出成本；替换计现在卖出、买入及期末卖出成本，费用与冲击按当前假设","历史均值和胜出比例不是预期收益或换仓建议；未来价差和流动性未知"]});
 }
+
+// Mark-to-market whole-account scenarios on identical non-overlapping
+// historical windows. Restricted holdings remain in all scenarios.
+function comparePortfolioScenarios({snapshot,hold,candidate,reduce,observations,asOf,horizon=5,confidence=.95,returnBasis='adjusted-price'}={}){
+ const fail=reason=>({...unknown(reason),automaticSwitch:false,recommendation:null});
+ if(!snapshot||!positive(snapshot.equity)||!finite(snapshot.cash)||snapshot.cash<0||!finite(snapshot.availableCash)||
+  snapshot.availableCash<0||snapshot.availableCash>snapshot.cash||!label(snapshot.evidenceRef)||!Array.isArray(snapshot.positions)||
+  !snapshot.positions.length||snapshot.positions.length>20||snapshot.positions.some(p=>!symbol(p?.symbol)||!positive(p.marketValue))||
+  new Set(snapshot.positions.map(p=>p.symbol)).size!==snapshot.positions.length||!hold||!candidate||
+  !symbol(hold.symbol)||!symbol(candidate.symbol)||hold.symbol===candidate.symbol||!positive(hold.notional)||!positive(candidate.notional)||
+  ![hold.exitCost,candidate.entryCost,candidate.cashRemainder].every(x=>finite(x)&&x>=0)||
+  Math.abs(candidate.notional+candidate.entryCost+candidate.cashRemainder-hold.notional)>.011||
+  hold.exitCost>=snapshot.equity||candidate.entryCost>=snapshot.equity||hold.exitCost>hold.notional||candidate.entryCost<hold.exitCost||!Number.isSafeInteger(horizon)||horizon<1||horizon>20)
+  return fail('WHOLE_PORTFOLIO_SCENARIO_INPUT_INVALID');
+ const base=new Map(snapshot.positions.map(p=>[p.symbol,{...p}]));
+ if(!base.has(hold.symbol)||hold.notional>base.get(hold.symbol).marketValue||
+  Math.abs(snapshot.cash+snapshot.positions.reduce((n,p)=>n+p.marketValue,0)-snapshot.equity)>.05)return fail('ACCOUNT_VALUE_OR_SELLABLE_EXPOSURE_MISMATCH');
+ if(reduce&&(!positive(reduce.notional)||reduce.notional>=hold.notional||!finite(reduce.exitCost)||reduce.exitCost<0||reduce.exitCost>reduce.notional))
+  return fail('PARTIAL_REDUCTION_COST_INVALID');
+ const codes=[...new Set([...base.keys(),candidate.symbol])];
+ const validation=tailRisk({assets:codes.map(s=>({symbol:s,weight:1/codes.length})),observations,asOf,confidence,returnBasis});
+ if(validation.status==='unknown')return fail(validation.reason);
+ const notionals=(sold,bought)=>{const m=new Map([...base].map(([s,p])=>[s,p.marketValue]));
+  m.set(hold.symbol,m.get(hold.symbol)-sold);if(bought)m.set(candidate.symbol,(m.get(candidate.symbol)||0)+bought);return m;};
+ const scenarios=[
+  {id:'hold',sold:0,bought:0,cost:0},
+  ...(reduce?[{id:'reduce-to-cash',sold:reduce.notional,bought:0,cost:reduce.exitCost}]:[]),
+  {id:'sellable-to-cash',sold:hold.notional,bought:0,cost:hold.exitCost},
+  {id:'replace-sellable',sold:hold.notional,bought:candidate.notional,cost:candidate.entryCost}
+ ].map(s=>({...s,notionals:notionals(s.sold,s.bought)}));
+ const periods=opportunityWindows(observations,horizon,compound=>Object.fromEntries(scenarios.map(s=>[s.id,
+  ([...s.notionals].reduce((sum,[code,value])=>sum+value*compound(code),0)-s.cost)/snapshot.equity])));
+ if(!periods||periods.length<12||periods.some(p=>scenarios.some(s=>!finite(p[s.id])||!finite(p[s.id]**2))))return fail('INSUFFICIENT_PAIRED_PORTFOLIO_WINDOWS');
+ const describe=s=>{
+  const vals=periods.map(p=>p[s.id]),mu=mean(vals),deltas=periods.map(p=>p[s.id]-p.hold),afterEquity=snapshot.equity-s.cost;
+  const cashAfter=snapshot.cash+s.sold-s.bought-s.cost;
+  const exposure=field=>{const m=new Map();for(const [code,value] of s.notionals){if(value<=0)continue;
+   const original=base.get(code),classification=original?.[field]??(code===candidate.symbol?candidate[field]:null),key=label(classification)?classification:'未分类';
+   m.set(key,(m.get(key)||0)+value/afterEquity);}return [...m].map(([group,weight])=>({group,weight:round(weight)}));};
+  return {id:s.id,soldNotional:s.sold,boughtNotional:s.bought,estimatedImmediateCost:s.cost,cashAfter:round(cashAfter),
+   availableCashAfter:round(snapshot.availableCash+s.sold-s.bought-s.cost),reservedCashUnchanged:round(snapshot.cash-snapshot.availableCash),
+   lockedHoldingNotional:round(base.get(hold.symbol).marketValue-hold.notional),exposure:{industry:exposure('industry'),theme:exposure('theme')},
+   meanMarkedReturn:round(mu),worstMarkedReturn:round(Math.min(...vals)),downsideDeviation:round(Math.sqrt(mean(vals.map(x=>Math.min(0,x)**2)))),
+   meanDifferenceFromHold:round(mean(deltas)),advantageFraction:deltas.filter(x=>x>0).length/deltas.length};
+ };
+ return report({mode:'paired-whole-account-marked-scenarios',accountEvidenceRef:snapshot.evidenceRef,asOf,returnBasis,horizonSessions:horizon,
+  sampleCount:periods.length,scenarios:scenarios.map(describe),partialReductionStatus:reduce?'estimated':'unavailable',
+  candidateCorrelations:validation.correlations.filter(c=>c.symbols.includes(candidate.symbol)),
+  automaticSwitch:false,recommendation:null,effectVerified:false,actualExecutionClaim:false,
+  assumptions:['同一原始账户估值、相同非重叠历史窗口；冻结和不可卖持仓保留','费用仅计当前假设操作的实际费率与冲击；期末按市值估算，不是全部清仓收益','资金冻结不释放、现金利息假设为零；不授予减仓或换仓权限']});
+}
 function validateVersionRows(rows){
  if(!Array.isArray(rows)||rows.length>50000)throw Error("INVALID_VERSION_COLLECTION");
  const groups=new Map();
@@ -420,4 +471,4 @@ function previewPlanBatch({snapshot,plans,policy=null,accountRevision}={}){
  out.equalNotionalReference=eqRef;
  return out;
 }
-module.exports={capacityScenarios,capacityParticipationSensitivity,exitRisk,cashFlowPerformance,tailRisk,previewPosition,previewPlanBatch,compareOpportunity,compareAvailableCash,pointInTimeVersion};
+module.exports={capacityScenarios,capacityParticipationSensitivity,exitRisk,cashFlowPerformance,tailRisk,previewPosition,previewPlanBatch,compareOpportunity,compareAvailableCash,comparePortfolioScenarios,pointInTimeVersion};

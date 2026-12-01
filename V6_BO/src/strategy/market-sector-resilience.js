@@ -1,5 +1,6 @@
 'use strict';
-const {contextVisible}=require('./research-context-evidence');
+const {contextFresh}=require('./research-context-evidence');
+const {researchInstant}=require('../core/observed-market-timing');
 // Read-only market→sector relative resilience. All input is user-supplied,
 // same-day and timestamp-limited. No fallback guesses, score changes or orders.
 const CORE=Object.freeze(['shanghai','shenzhen','chinext']);
@@ -11,7 +12,7 @@ const dateOK=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
 const fixed=x=>Number(x.toFixed(3));
 function valid(e,{date,asOf,maxAgeMs,provider}){
  return !!(e&&typeof e==='object'&&!Array.isArray(e)&&
-   contextVisible(e,asOf)&&dateOK(e.tradeDate)&&e.tradeDate===date&&
+   contextFresh(e,{asOf,tradeDate:date,maxAgeMs})&&dateOK(e.tradeDate)&&e.tradeDate===date&&
    typeof e.source==='string'&&e.source.trim()&&e.source.length<=120&&
    (provider===undefined||e.source===provider)&&
    !['simulated','fixture','synthetic','mock'].includes(e.source.trim().toLowerCase())&&
@@ -30,7 +31,7 @@ function evaluateMarketSectorResilience({
    verifiedLive:false,adjustLearningWeights:false,
    note:'境内主要指数与板块涨跌幅独立研究联动；相对表现不证明资金流向或上涨因果'};
  const no=(reason)=>({...result,reason});
- if(!dateOK(tradeDate)||!finite(asOf)||asOf<=0||
+ if(!dateOK(tradeDate)||!finite(asOf)||researchInstant(asOf)===null||
    !Number.isSafeInteger(maxAgeMs)||maxAgeMs<1||maxAgeMs>86400000||
    chinaDay(asOf)!==tradeDate)return no('clock-or-date-invalid');
  if(!valid(market,{date:tradeDate,asOf,maxAgeMs})||

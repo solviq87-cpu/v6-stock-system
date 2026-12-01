@@ -1,0 +1,5 @@
+# First-batch workbench integration
+
+The existing complete-run worker now accepts optional eightCoreOpportunityResearch (asOf, marketEvidenceByDate, familyCaps, sectorRotation, compareDynamic, replayEarly). This is opt-in read-only research; existing formal output and trading/notification permissions remain unchanged. Historical inputs retain declared original knowledge times and dated direct factors, not current stock-level scores. The dynamic/fixed comparison uses the existing v2 ledger and identical risk/position/cost parameters; requires explicit calendar, point-in-time universe and daily state. Missing market decisions abstain. No-fill cash is not a comparative strategy return. Replay preserves immature and unknown observations and enforces a knowledge cutoff. Market phase labels remain descriptive and unverified.
+
+Prior exact-source isolated probes at 00227c1d: early/sector 12/12, ensemble 13/13. This commit adds dated-input and workbench Node tests. Syntax parsed at write time; full integration tests and real-sample efficacy pending. No deployment or promotion.

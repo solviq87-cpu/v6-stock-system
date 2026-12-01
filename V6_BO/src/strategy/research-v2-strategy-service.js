@@ -9,11 +9,11 @@ const {evaluatePlaybooks}=require('./research-v2-research-playbook-engine');
 function loadPack(file=path.join(__dirname,'../../strategies/a-share-strategy-pack.json')){
   return JSON.parse(fs.readFileSync(file,'utf8'));
 }
-function evaluateCandidate({stock={},market={},strategies,requireLiquidityEvidence=false}={}){
+function evaluateCandidate({stock={},market={},strategies,requireLiquidityEvidence=false,researchContext}={}){
   const {snapshot,risk}=prepareCandidateRisk(normalizeStock(stock),stock,{requireLiquidityEvidence});
   const pack=strategies||loadPack();
   const list=Array.isArray(pack)?pack:(pack.strategies||[]);
-  const legacy=evaluateMultiStrategy({snapshot,market,strategies:list});
+  const legacy=evaluateMultiStrategy({snapshot,market,strategies:list,researchContext,rawSnapshot:stock});
   const result=mergeLegacyAndExtended(legacy,scoreExtendedFactors(stock));
   const playbookAnalysis=evaluatePlaybooks(stock);
   return {
