@@ -199,6 +199,7 @@ function freezeInputFromSnapshot(root,{snapshot={},publicIntent={},requestId,now
 }
 
 async function runDeepResearch({root,shortlineRoot,newsRoot,backgroundRoot,now=Date.now(),snapshot={},replica=false}={}){
+ const began=process.hrtime.bigint();
  const E=require('./deep-research-evidence'),D=require('./deep-decision-research');
  const stored=readDeepEvidence(root,{asOf:now}),materials=stored.materials,missing=[];
  let archive=null,news=[];
@@ -248,7 +249,7 @@ async function runDeepResearch({root,shortlineRoot,newsRoot,backgroundRoot,now=D
   triggerCondition:decisions.rebalance.reason,currentRestriction:'等待新证据；原强制风险处置不受研究换仓门槛阻止',
   releaseCondition:'同周期改善依据足以覆盖全部成本及新增风险，并通过原审批'});
  const risks=projectDeepRisks([...(research.riskObservations||[]),...decisionRisks],{now});
- return {schemaVersion:1,mode:'fayo-deep-research',generatedAt:now,researchOnly:true,canTrade:false,canNotify:false,
+ const report={schemaVersion:1,mode:'fayo-deep-research',generatedAt:now,researchOnly:true,canTrade:false,canNotify:false,
   writesAccount:false,replica,revision:stored.revision,research,decisions,alternatives:{...frozen,replay,
    replayLimit:20,replayMeaning:'只对最近20份已冻结方案进行有界只读对照，历史封存和已存复盘全部保留'},
   riskObservations:risks,riskLevels:RISK_LEVELS,missing,background,
@@ -257,5 +258,13 @@ async function runDeepResearch({root,shortlineRoot,newsRoot,backgroundRoot,now=D
    executionCapacityMeaning:'研究金额参与率及历史前日成交股数只是研究容量近似；比例不宽于原后台，实际交易仍检查原当日累计股数、已成交量、报价与权限'},
   authority:{account:snapshot.account?'original-readonly':'unavailable',execution:'original-permissions-and-risk-only'}
  };
+ const M=require('./market-mechanism-journal');
+ report.marketMechanismHistory=M.history(stored.events,now,Store);
+ report.marketMechanismEffectCoverage=M.evaluationCoverage(report,Number(process.hrtime.bigint()-began)/1e6);
+ return report;
 }
-module.exports={TYPES,SUBTYPE,safeMaterial,importDeepEvidence,readDeepEvidence,runDeepResearch,freezeInputFromSnapshot,deepPortfolioInput,deepAccountProjection,projectDeepRisks,RISK_LEVELS};
+async function archiveMarketMechanisms(p,authorize){
+ if(p.replica)throw Object.assign(Error('副本不能写入研究档案'),{httpStatus:403});
+ return require('./market-mechanism-journal').archive(p.root,p.input,{store:Store,authorize,runReport:()=>runDeepResearch(p)});
+}
+module.exports={TYPES,SUBTYPE,safeMaterial,importDeepEvidence,readDeepEvidence,runDeepResearch,archiveMarketMechanisms,freezeInputFromSnapshot,deepPortfolioInput,deepAccountProjection,projectDeepRisks,RISK_LEVELS};

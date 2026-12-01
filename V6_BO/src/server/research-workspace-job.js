@@ -108,7 +108,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     try{
       const deep=require('../core/deep-research-workspace'),decision=require('../core/deep-decision-research');
       let result;
-      if(p.action==='deep-import')result=deep.importDeepEvidence(p.root,p.input,{now:Date.now(),authorize:authorizedCheckpoint});
+      if(p.action==='deep-import')result=p.input?.type==='archive-market-mechanisms'?await deep.archiveMarketMechanisms(p,authorizedCheckpoint):deep.importDeepEvidence(p.root,p.input,{now:Date.now(),authorize:authorizedCheckpoint});
       else{
         result=decision.resolveFrozenRequest(p.root,p.input.requestId,p.input.publicIntent,{authorize:authorizedCheckpoint,beforeCommit:authorizedCheckpoint});
         if(!result){

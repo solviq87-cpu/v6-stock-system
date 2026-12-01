@@ -816,7 +816,7 @@ function buildThemeCrowding(input={}, options={}) {
     if (current&&known&&conditions.length>=2) risks.push(risk('theme-crowding',t.name,[row.evidence],
       '固定统计观察条件命中：'+conditions.join('、'),'同口径完整题材统计不再同时命中两项，并经原风险中心复核',asOf,2));
   }
-  return result(72,rows,rows.length?[]:['缺少真实完整成员及同日成交、换手、涨停和价格字段'],{account,rejected,riskObservations:risks,
+  return result(72,rows,rows.length?[]:['缺少真实完整成员及同日成交、换手、涨停和价格字段'],{account,rejected,riskObservations:risks,themeFeedback:require('./market-mechanism-journal').reviewThemeFeedback(rows,asOf),
     limitations:['拥挤统计不代表主力真实持仓或真实资金去向','完整成员缺字段保持未知，不以已取到的股票作为全板块分母','持仓暴露来自原账户；各题材可能重叠，不能直接相加']});
 }
 
