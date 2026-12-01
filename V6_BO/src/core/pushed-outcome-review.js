@@ -18,6 +18,8 @@ const matchesCode=(x,code)=>['code','symbol'].every(k=>!Object.hasOwn(x,k)||x[k]
 const validFinality=x=>(!Object.hasOwn(x,'final')||x.final===true)&&x.closed!==false&&x.isClosed!==false;
 const declaredBad=x=>!!x&&(['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','sourceConflict','conflict','stale','expired'].some(k=>[true,1,'true','1','是'].includes(x[k]))||['retractedAt','revokedAt','invalidatedAt','supersededAt'].some(k=>x[k]!=null)||['mode','status','evidenceStatus'].some(k=>typeof x[k]==='string'&&/^(?:simulated|synthetic|mock|fixture|retracted|withdrawn|revoked|superseded|invalidated|conflict|stale|expired)$/i.test(x[k].trim())));
 const validReceipt=(n,closeAt,now)=>validTime(n)&&n>=closeAt&&n<=now;
+const OUTCOME_CLOCKS=['knownAt','availableAt','recordedAt'];
+const originalClocksValid=(row,closeAt,now)=>OUTCOME_CLOCKS.every(k=>!Object.hasOwn(row,k)||validReceipt(row[k],closeAt,now));
 function limitUpEvidence(bar){
  const values=['isLimitUp','limitUp'].filter(k=>Object.hasOwn(bar,k)).map(k=>bar[k]);
  if(!values.length||values.some(v=>typeof v!=='boolean'||v!==values[0])||values[0]&&bar.pct<=0)return null;
@@ -36,7 +38,7 @@ function collectAcceptedGroups({date,pushlog,now=Date.now()}){
  const skipped={unconfirmed:0,invalidTime:0,afterClose:0,missingCodes:0,missingOutcome:0,invalidHistory:0,unclosedOutcome:0},groups=new Map();
  for(const entry of pushlog){
   if(!record(entry)||!validTime(entry.ts)){skipped.invalidTime++;continue;}if(day(entry.ts)!==ds)continue;
-  if(declaredBad(entry)||typeof entry.status!=='string'||(!/^✅ 已送达(?:\(私密\))?$/.test(entry.status)&&entry.status!=='gateway-accepted')||
+  if(declaredBad(entry)||record(entry.extra)&&declaredBad(entry.extra)||typeof entry.status!=='string'||(!/^✅ 已送达(?:\(私密\))?$/.test(entry.status)&&entry.status!=='gateway-accepted')||
      projectPushLogDelivery(entry).gatewayAccepted!==true){skipped.unconfirmed++;continue;}
   if(entry.ts>=closeAt){skipped.afterClose++;continue;}
   // pushLog flattens metadata onto the record. Legacy exports nested it in extra.
@@ -63,6 +65,7 @@ function reviewPushedOutcomes({date,pushlog,histories,now=Date.now()}){
   // unknown or contradictory receipt must not be replaced by a later clock.
   const receivedAt=Object.hasOwn(bar,'receivedAt')?bar.receivedAt:history.receivedAt;
   if(!validFinality(bar)||!validFinality(history)||!validReceipt(receivedAt,closeAt,now)||
+     !originalClocksValid(bar,closeAt,now)||!originalClocksValid(history,closeAt,now)||
      Object.hasOwn(history,'receivedAt')&&(!validReceipt(history.receivedAt,closeAt,now)||receivedAt>history.receivedAt)){skipped.unclosedOutcome++;gap(code,'invalid-or-unclosed-receipt');continue;}
   // Conflicting labels remain unknown; do not infer board/IPO limit status.
   const zt=limitUpEvidence(bar);
@@ -86,7 +89,7 @@ function validateSamples(samples,now){
  const ids=new Set();
  for(const s of samples){
   const ds=dateKey(s?.ds),closeAt=ds&&Date.parse(ds.slice(0,4)+'-'+ds.slice(4,6)+'-'+ds.slice(6,8)+'T15:00:00+08:00');
-  if(!record(s)||!ds||ds!==s.ds||ds>day(now)||typeof s.code!=='string'||!/^\d{6}$/.test(s.code)||s.id!==ds+':'+s.code||ids.has(s.id)||
+  if(!record(s)||declaredBad(s)||!ds||ds!==s.ds||ds>day(now)||typeof s.code!=='string'||!/^\d{6}$/.test(s.code)||s.id!==ds+':'+s.code||ids.has(s.id)||
      !validTime(s.firstAcceptedAt)||day(s.firstAcceptedAt)!==ds||s.firstAcceptedAt>=closeAt||
      !validReceipt(s.outcomeReceivedAt,closeAt,now)||!finite(s.close)||s.close<=0||!validPct(s.pct)||s.outcome!==direction(s.pct)||
      ![null,0,1].includes(s.zt)||s.zt===1&&s.pct<=0||s.outcomeSource!==null&&typeof s.outcomeSource!=='string'||

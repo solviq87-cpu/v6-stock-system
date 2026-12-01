@@ -23,6 +23,12 @@ const errors={INPUT:'缺少有效的封存股票与闭合日K',CALENDAR:'缺少�
 function fail(code){const e=Error(errors[code]);e.code='FORECAST_'+code;throw e;}
 const own=(o,k)=>Object.hasOwn(o,k);
 const readOnlyEvidence=o=>Object.entries(S.FLAGS).every(([k,v])=>!own(o,k)||o[k]===v);
+// Explicit negative declarations are not eligible frozen inputs or forward observations.
+const declaredInvalid=o=>!!o&&(
+ ['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','sourceConflict','quoteSourceConflict','conflict','stale','expired'].some(k=>[true,1,'true','1','是'].includes(o[k]))||
+ ['retractedAt','revokedAt','invalidatedAt','supersededAt'].some(k=>o[k]!=null)||
+ ['mode','status','evidenceStatus','quoteStatus'].some(k=>typeof o[k]==='string'&&/^(?:simulation|simulated|synthetic|mock|fixture|retracted|withdrawn|revoked|superseded|invalidated|conflict|conflicting|stale|expired)$/i.test(o[k].trim())));
+const finalityInvalid=b=>b.closed===false||b.isClosed===false||own(b,'final')&&b.final!==true;
 const barIdentity=(b,d)=>['symbol','provider','priceBasis'].every(k=>!own(b,k)||b[k]===d[k]);
 const record=o=>o!==null&&typeof o==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(o))&&
  Reflect.ownKeys(o).every(k=>{const d=Object.getOwnPropertyDescriptor(o,k);return typeof k==='string'&&d.enumerable&&own(d,'value');});
@@ -36,10 +42,10 @@ function predictionStructure(p){
 }
 const rootFor=workspace=>{const root=S.privateRoot(workspace);return path.join(path.dirname(root),path.basename(root)+'-forecasts');};
 function prepareInput(event){
- if(!record(event)||!record(event.data)||!readOnlyEvidence(event)||!readOnlyEvidence(event.data))fail('INPUT');
+ if(!record(event)||!record(event.data)||!readOnlyEvidence(event)||!readOnlyEvidence(event.data)||declaredInvalid(event)||declaredInvalid(event.data))fail('INPUT');
  const d=event.data,bars=array(d.bars),dates=array(d.tradeDates);
  if(event.kind!=='analysis'||!sha(event.hash)||typeof d.symbol!=='string'||!/^\d{6}$/.test(d.symbol)||!['tencent','eastmoney'].includes(d.provider)||d.priceBasis!=='unadjusted'||
-  !stamp(d.asOf)||!stamp(event.recordedAt)||event.recordedAt<d.asOf||!sha(d.observationHash)||!bars.length||bars.length>500||!dense(bars)||bars.some(b=>!record(b)||!barIdentity(b,d))||bars.at(-1).date!==d.tradeDate||
+  !stamp(d.asOf)||!stamp(event.recordedAt)||event.recordedAt<d.asOf||!sha(d.observationHash)||!bars.length||bars.length>500||!dense(bars)||bars.some(b=>!record(b)||!barIdentity(b,d)||declaredInvalid(b)||finalityInvalid(b))||bars.at(-1).date!==d.tradeDate||
   bars.some((b,i)=>!date(b.date)||i&&bars[i-1].date>=b.date||!stamp(b.knownAt)||b.knownAt>d.asOf||b.knownAt<close(b.date)||
    !['open','high','low','close'].every(k=>price(b[k])&&b[k]>0)||!finite(b.volume)||b.volume<0||b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close,b.high)))fail('INPUT');
  if(!dates.length||dates.length>1000||!dense(dates)||dates.some((v,i)=>!date(v)||i&&dates[i-1]>=v)||!dates.includes(d.tradeDate)||bars.some(b=>!dates.includes(b.date))||!dates[dates.indexOf(d.tradeDate)+1])fail('CALENDAR');
@@ -134,6 +140,8 @@ function freezeForecast(workspace,events,request,{now=Date.now(),beforeCommit}={
 // unusable. A later repaired observation is not a new first label.
 function outcomeReason(b,d,e){
  if(!readOnlyEvidence(e)||!readOnlyEvidence(d))return 'outcome-authority-mismatch';
+ if(declaredInvalid(e)||declaredInvalid(d)||declaredInvalid(b))return 'outcome-declared-invalid';
+ if(finalityInvalid(b))return 'outcome-not-final';
  if(!stamp(b.knownAt)||b.knownAt<close(b.date)||b.knownAt>d.asOf||b.knownAt>e.recordedAt)return 'invalid-outcome-time';
  if(!price(b.close)||b.close<.01)return 'invalid-close';
  if(!finite(b.volume)||b.volume<=0)return 'zero-or-invalid-volume';

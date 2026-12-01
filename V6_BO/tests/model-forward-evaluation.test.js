@@ -153,3 +153,33 @@ test('fair model comparison preserves original revised outcomes but quarantines 
  assert.equal(after.rows.length,2);assert.ok(after.rows.every(r=>r.revisedOutcome&&r.actual===first.data.bars.at(-1).close));
  assert.equal(after.pairs.rows.length,0);assert.equal(after.pairs.excludedObserved,2);assert.equal(after.canTrade,false);
 });
+
+test('explicit source vetoes cannot become frozen forecast inputs at any original scope',()=>{
+ for(const [scope,patch] of [['event',{retracted:true}],['data',{sourceConflict:'1'}],['bar',{synthetic:true}],['bar',{final:false}],['bar',{evidenceStatus:'conflicting'}]]){
+  const e=origin(),target=scope==='event'?e:scope==='data'?e.data:e.data.bars.at(-1);
+  Object.assign(target,patch);assert.throws(()=>F.prepareInput(e),{code:'FORECAST_INPUT'});
+ }
+});
+test('first rejected forward observation cannot be replaced by a later apparently clean receipt',t=>{
+ const root=setup(t),e=origin();save(root,e);
+ const invalid=event(D.buildWorkspaceDecision(fixture({index:71})),2);
+ invalid.data.bars.at(-1).sourceConflict=true;
+ const repaired=event(D.buildWorkspaceDecision(fixture({index:71})),3,at(71)+1);
+ const first=F.evaluationView(root,[e,invalid],{asOf:at(71)});
+ assert.equal(first.rows[0].status,'unusable-outcome');assert.equal(first.rows[0].outcomeReason,'outcome-declared-invalid');
+ const after=F.evaluationView(root,[e,invalid,repaired],{asOf:at(71)+1});
+ assert.equal(after.rows[0].status,'unusable-outcome');assert.equal(after.rows[0].outcomeRunId,invalid.hash);
+ assert.equal(after.rows[0].latestOutcomeStatus,'observed-unverified');assert.equal(after.groups[0].matured,0);
+ assert.equal(after.groups[0].invalid,1);assert.equal(after.groups[0].mae,null);
+});
+test('later explicit withdrawal quarantines a previously observed shared label without rewriting first observation',t=>{
+ const root=setup(t),e=origin(),a=prediction(e),b=prediction(e);b.model.id='withdrawal_challenger';
+ save(root,e,a,'withdrawal_base_001');save(root,e,b,'withdrawal_pair_002',e.recordedAt+3000);
+ const first=event(D.buildWorkspaceDecision(fixture({index:71})),2),withdrawn=structuredClone(first);
+ withdrawn.hash='d'.repeat(64);withdrawn.recordedAt++;withdrawn.data.bars.at(-1).retracted=true;
+ assert.equal(F.evaluationView(root,[e,first],{asOf:at(71)}).pairs.rows.length,1);
+ const report=F.evaluationView(root,[e,first,withdrawn],{asOf:at(71)+1});
+ assert.equal(report.pairs.rows.length,0);assert.equal(report.pairs.excludedObserved,2);
+ assert.ok(report.rows.every(r=>r.outcomeConflictSeen&&r.revisedOutcome&&r.actual===first.data.bars.at(-1).close));
+ assert.ok(report.groups.every(g=>g.feedbackReview.blockers.includes('revised-or-conflicting-outcomes')));
+});
