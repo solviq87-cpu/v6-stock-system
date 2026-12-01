@@ -4589,7 +4589,7 @@ async function runBacktest() {
 
 // ── 多策略可视化中心 ─────────────────────────────────────────────
 let _strategyItems=[];
-function regimeLabel(v){ return ({risk_on:'进攻',risk_off:'防守',trend:'趋势',mean_reversion:'反转',neutral:'中性'})[v]||v||'未知'; }
+function regimeLabel(v){ return ({risk_on:'进攻',risk_off:'防守',trend:'趋势',mean_reversion:'反转',neutral:'中性'})[v]||v||'中性'; }
 function scoreBar(v){ const n=Math.max(0,Math.min(100,Number(v)||0)); return '<div class="scorebar"><i style="width:'+n+'%"></i></div>'; }
 function esc2(v){ return esc(v); }
 function renderStrategyDashboard(data){
@@ -4598,9 +4598,9 @@ function renderStrategyDashboard(data){
   const items=Array.isArray(data.items)?data.items:[]; _strategyItems=items;
   sum.innerHTML='<div class="strategy-metric"><b>'+esc2(regimeLabel(data.regime))+'</b><span>当前市场状态</span></div>'+
     '<div class="strategy-metric"><b>'+items.length+'</b><span>已评分候选</span></div>'+
-    '<div class="strategy-metric"><b>'+(Number.isFinite(data.market?.sentimentScore)?Math.round(data.market.sentimentScore):'未知')+'</b><span>情绪强度</span></div>'+
-    '<div class="strategy-metric"><b>'+(Number.isFinite(data.market?.indexTrendScore)?Math.round(data.market.indexTrendScore):'未知')+'</b><span>指数趋势</span></div>';
-  if(!items.length){ top.textContent=data.evidence?.missing?.length?'市场输入不全，评分未知':'当前没有可供策略评分的候选股'; return; }
+    '<div class="strategy-metric"><b>'+Math.round((data.market&&data.market.sentimentScore)||0)+'</b><span>情绪强度</span></div>'+
+    '<div class="strategy-metric"><b>'+Math.round((data.market&&data.market.indexTrendScore)||0)+'</b><span>指数趋势</span></div>';
+  if(!items.length){ top.innerHTML='<div class="muted">当前没有可供策略评分的候选股</div>'; return; }
   top.innerHTML=items.map((x,i)=>'<button type="button" class="strategy-row" onclick="showStrategyDetail('+i+')"><span class="srank">#'+x.rank+'</span><span class="sname">'+esc2(x.name)+'<small>'+esc2(x.code)+'</small></span><span class="sscore">'+Number(x.finalScore||0).toFixed(1)+scoreBar(x.finalScore)+'</span><span class="spass '+(x.pass?'ok':'no')+'">'+(x.pass?'通过':'观察')+'</span></button>').join('');
 }
 function showStrategyDetail(i){

@@ -53,7 +53,7 @@ test('the native research card distinguishes an absent market from a genuine zer
    S.backtest={总样本:0};S.backtestRecordedAt=1234567890;S.backtestPending=true;
   }`)});t.after(()=>server.close());
  const get=async path=>(await server.request(path,'GET',null,server.viewerToken)).body;
- const missing=await get('/api/strategy/dashboard');assert.equal(missing.regime,null);
+ const missing=await get('/api/strategy/dashboard');assert.equal(missing.regime,null);assert.equal(missing.ok,false);assert.equal(missing.code,'MARKET_INPUTS_INCOMPLETE');
  assert.equal(missing.market.breadthScore,null);assert.ok(missing.evidence.missing.includes('breadthScore'));assert.deepEqual(missing.items,[]);
  const zero=await get('/api/strategy/dashboard?scenario=known-zero');assert.equal(zero.market.breadthScore,0);
  assert.equal(zero.market.indexTrendScore,0);assert.deepEqual(zero.evidence.missing,[]);

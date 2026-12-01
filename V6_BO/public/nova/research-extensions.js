@@ -41,7 +41,10 @@ function referenceStats(ctx){
 }
 function strategyDashboard(ctx){
  const p=pane(ctx,'策略引擎分解','查看现有评分引擎的市场状态、逐票贡献与命中原因。原始分数和硬过滤分别保留。');
- p.action('读取策略引擎',()=>ctx.api('/api/strategy/dashboard',{signal:ctx.signal}),data=>{
+ p.action('读取策略引擎',async()=>{
+  try{return await ctx.api('/api/strategy/dashboard',{signal:ctx.signal});}
+  catch(error){if(error.body?.code==='MARKET_INPUTS_INCOMPLETE')return error.body;throw error;}
+ },data=>{
   const details=h('div',{class:'fy-stack'}),items=arr(data.items),choose=row=>{
    details.replaceChildren(section(row.name+' / '+row.code,'各分量来自本次服务端评分。',metric(['trend','momentum','breakout','quality','reversal'].map((key,index)=>[['趋势','动量','突破','质量','反转'][index],finite(row.contributions?.[key])?format(row.contributions[key],2):'未知'])),facts([['硬过滤',row.blocked===true?'已触发':row.blocked===false?'未触发':'未知'],['策略状态',row.regime],['命中原因',arr(row.reasons).join('；')||'尚无已提供原因']]),evidence('风险条件',row.risk)));
   };

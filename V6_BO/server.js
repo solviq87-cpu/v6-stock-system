@@ -25976,7 +25976,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       const stocks=(S.candidatePool||[]).slice(0,50);
       const missing=Object.keys(market).filter(key=>market[key]===null);
       const evidence={candidateRows:stocks.length,missing,source:'native-market-scores-and-candidate-pool',sourceAt:null};
-      if(missing.length)return json(res,{ok:true,updatedAt:Date.now(),market,regime:null,items:[],evidence});
+      if(missing.length)return json(res,{ok:false,code:'MARKET_INPUTS_INCOMPLETE',error:'市场输入不全，评分未知',updatedAt:Date.now(),market,regime:null,items:[],evidence});
+      const observedRegime=require('./src/core/market-regime').classifyMarket(market).observedRegime;
       const ranked = rankCandidates({ stocks, market }).slice(0, 12).map((x, i) => ({
         rank: i + 1,
         code: x.snapshot.code || x.snapshot.symbol || '',
@@ -25984,12 +25985,13 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         finalScore: x.finalScore,
         pass: x.pass,
         blocked: x.blocked,
-        regime: x.regime,
+        regime: observedRegime,
+        regimeEvidence: x.regime,
         contributions: x.contributions || {},
         reasons: x.reasons || [],
         risk: x.riskFilter || {}
       }));
-      return json(res, { ok:true, updatedAt:Date.now(), market, regime: ranked[0]?.regime||null, items: ranked, evidence });
+      return json(res, { ok:true, updatedAt:Date.now(), market, regime: observedRegime, items: ranked, evidence });
     } catch (e) {
       return json(res, { ok:false, error:(e && e.message) || String(e), items:[] }, 500);
     }
