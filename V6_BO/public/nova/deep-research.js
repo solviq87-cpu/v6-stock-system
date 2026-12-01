@@ -236,9 +236,9 @@ export function renderMacroCurrentContext(study){
 
 export function renderDeepResearch(ctx){
  const status=note('读取现有事件、研究档案与原账户证据。'),output=h('div',{class:'fy-stack'});
- const choices=[['events','事件与预期'],['relations','关系与拥挤'],['sessions','盘口与时段'],['portfolio','组合与稳健性'],['review','对照复盘'],['acceptance','版本与运行']];
+ const choices=[['events','事件与预期'],['relations','关系与拥挤'],['sessions','盘口与时段'],['portfolio','组合与稳健性'],['review','对照复盘'],['mechanisms','市场现象与研究效果'],['acceptance','版本与运行']];
  const choose=h('select',{'aria-label':'深度研究主题'},choices.map(([key,label])=>h('option',{value:key},label)));
- let report=null,acceptance=null,turn=0,imported=null,pendingFreeze=null,pendingImport=null,fileTurn=0;
+ let report=null,acceptance=null,turn=0,imported=null,pendingFreeze=null,pendingImport=null,pendingArchive=null,archiving=false,fileTurn=0;
  const active=id=>id===turn&&!ctx.signal?.aborted;
  const editable=()=>!ctx.signal?.aborted&&(ctx.role===undefined?ctx.canEdit===true:ctx.role==='edit');
  const root=section('深度研究与决策核对','事件、组合、对照与真实运行证据共享原后台。缺少依据时保留未知。',
@@ -265,6 +265,37 @@ export function renderDeepResearch(ctx){
    return;
   }
   if(!report)return output.append(empty('等待服务器研究证据'));
+  if(choose.value==='mechanisms'){
+   const coverage=report.marketMechanismEffectCoverage,history=report.marketMechanismHistory;
+   const labels=['异常发现','内部风险提前发现','状态转换','板块传导','错误修正速度','假反转与假突破','上涨质量','动态与固定策略','选股质量','持仓风险','遗漏与追高','独立边际贡献','环境稳定性','计算与长期资源'];
+   const measured=coverage?.mode==='market-mechanism-effect-coverage-v1'&&coverage.canTrade===false?arr(coverage.metrics):[];
+   output.append(section('十四项研究效果','评价时点 '+dateTime(report.generatedAt),
+    table([{label:'评价目标',value:r=>r.label},{label:'本次记录',value:r=>r.metric?.status==='observed-count-only'&&Number.isSafeInteger(r.metric.value)?r.metric.value+' 条观察':
+     r.metric?.status==='local-report-measurement'&&Number.isFinite(r.metric.value)?format(r.metric.value,1)+' ms':'待独立验证'},
+     {label:'证据及限制',value:r=>r.metric?.reason||'未取得本项证据'}],
+    labels.map((label,i)=>({label,metric:measured.find(m=>m?.id===i+1)})))));
+   const records=history?.mode==='market-mechanism-observation-v1'&&history.canTrade===false?arr(history.rows):[];
+   const archive=button('归档本次市场现象',async()=>{
+    if(!editable()||archiving||!Number.isSafeInteger(report?.revision))return;
+    archiving=true;archive.disabled=true;
+    pendingArchive??={type:'archive-market-mechanisms',requestId:crypto.randomUUID(),revision:report.revision};
+    const id=++turn;
+    try{
+     await ctx.api('/api/research/deep/evidence',{method:'POST',body:pendingArchive,signal:ctx.signal,timeoutMs:60000});
+     pendingArchive=null;archiving=false;
+     if(active(id))await load();
+    }catch(error){
+     if(error.status===409)pendingArchive=null;
+     if(active(id)&&[401,403].includes(error.status)){report=null;acceptance=null;pendingArchive=null;output.replaceChildren();}
+     if(active(id))status.textContent=error.message||'归档回执待核对';
+    }finally{archiving=false;if(active(id)&&editable()&&report)archive.disabled=false;}
+   },'secondary');
+   archive.disabled=!editable()||archiving||!Number.isSafeInteger(report.revision);
+   output.append(section('不可变市场现象档案','服务器按当前版本重新读取证据。历史记录保留原始时点和指纹。',archive,
+    records.length?table([{label:'归档时间',value:r=>dateTime(r.recordedAt)},{label:'研究截点',value:r=>dateTime(r.data?.asOf)},
+     {label:'版本与原始证据',value:r=>h('details',{class:'fy-details'},h('summary',{},'版本 '+r.revision),evidence(r))}],records):
+     empty('尚无可展示的市场现象归档')));
+  }
   if(choose.value==='events')output.append(renderBackgroundArchive(report.background),...modules([67,68]));
   if(choose.value==='relations')output.append(...modules([69,72]),renderDeepRiskObservations(report));
   if(choose.value==='sessions')output.append(...modules([70,71]));
@@ -299,7 +330,7 @@ export function renderDeepResearch(ctx){
    if(kind==='acceptance')acceptance=response.result;
    else{if(response.result?.mode!=='fayo-deep-research'||response.result.canTrade!==false)throw Error('研究证据格式未通过核对');report=response.result;}
    draw();status.textContent='已读取服务端证据。真实数据、验证和部署状态分别展示。';
-  }catch(error){if(active(id)){output.replaceChildren();status.textContent=error.message||'读取暂未完成';}}
+  }catch(error){if(active(id)){if([401,403].includes(error.status)){report=null;acceptance=null;pendingArchive=null;}output.replaceChildren();status.textContent=error.message||'读取暂未完成';}}
  }
  const refresh=button('读取当前证据',load,'primary');root.insertBefore(h('div',{class:'fy-toolbar'},refresh),status);
  choose.addEventListener('change',()=>{turn++;draw();if(choose.value==='acceptance'&&!acceptance)void load();});
