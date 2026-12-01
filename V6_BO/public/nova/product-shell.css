@@ -297,6 +297,7 @@
  html[data-fy-keyboard=open] :is(.fy-modal>section,.fy-modal>.fy-card,.fy-modal>form,.fy-modal-content,.fy-command){
   max-height:calc(var(--fy-visible-height,100dvh) - 24px - var(--fy-safe-top) - var(--fy-safe-bottom));min-height:0
  }
+ .fayo-app.fy-product-shell .fy-header .fy-brand{height:auto;min-height:44px}
  .fayo-app.fy-product-shell .fy-header .fy-brand span{min-width:0;overflow-wrap:anywhere}
  .fayo-app.fy-product-shell .fy-header .fy-brand strong{white-space:normal;overflow-wrap:anywhere}
  .fayo-app.fy-product-shell .fy-main [data-setting-form] .fy-toolbar{flex-wrap:wrap;min-width:0}
