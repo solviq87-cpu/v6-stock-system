@@ -46,5 +46,17 @@
   {
     "name": "glossary exact own property",
     "ok": true
+  },
+  {
+    "name": "final syntax V6_BO/public/nova/app.js",
+    "ok": true
+  },
+  {
+    "name": "final syntax V6_BO/public/nova/market.js",
+    "ok": true
+  },
+  {
+    "name": "recent destinations retain canonical accessible labels and original role",
+    "ok": true
   }
 ]

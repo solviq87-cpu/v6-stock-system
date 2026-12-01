@@ -605,7 +605,7 @@ function openSearch() {
    sections.push(h('section',{class:'fy-command-section'},h('h3',{},title),h('div',{class:'fy-command-grid'},choices.map(([label,view,sub])=>
     button(label,()=>{close();navigate(view,sub);},'quiet')))));
   }
-  section('常用与最近',priority.map(([id,label,v,s])=>[(favorites.includes(id)?'常用 · ':'最近 · ')+label,v,s]));
+  section('常用与最近',priority.map(([id,label,v,s,,access])=>[label,v,s,access]));
   for(const [group,items] of PRODUCT_GROUPS)section(group,items.map(([,label,v,s,,access])=>[label,v,s,access]));
   const routes=[['专业图表','pulse','chart'],['首页总览','pulse','overview'],...Object.values(WORKSPACE_ROUTES).flat()];
   section('全部功能',routes);

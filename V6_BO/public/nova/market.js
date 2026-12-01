@@ -403,7 +403,7 @@ function sectorFlowSummary(state,ctx){
  const ranked=(rows,key,asc)=>rows.filter(r=>Number.isFinite(r[key])).slice().sort((a,b)=>asc?a[key]-b[key]:b[key]-a[key]).slice(0,3);
  const block=(label,rows)=>h('section',{class:'fy-stack'},h('h3',{},label),rows.length?h('div',{class:'fy-sector-compact'},rows.map(row)):h('p',{class:'fy-muted'},'该已核对样本无对应记录'));
  const buckets=[['行业','industry'],['概念','theme'],['分类未确认','unknown']].flatMap(([label,kind])=>{
-  const rows=flow.rows.filter(r=>r.kind===kind);return rows.length?[h('section',{class:'fy-stack'},h('h3',{},label+' · '+rows.length+' 个已核对样本'),h('div',{class:'fy-grid two'},
+  const rows=flow.rows.filter(r=>r.kind===kind);if(kind==='unknown')return rows.length?[h('p',{class:'fy-note'},label+' · '+rows.length+' 条；不能确认同类口径，保留原始记录而不参与强弱或资金排名。')]:[];return rows.length?[h('section',{class:'fy-stack'},h('h3',{},label+' · '+rows.length+' 个已核对样本'),h('div',{class:'fy-grid two'},
    block('涨幅靠前',ranked(rows,'pct',false)),block('涨幅靠后',ranked(rows,'pct',true)),block('估算净流入靠前',ranked(rows.filter(r=>r.value>0),'value',false)),block('估算净流出靠前',ranked(rows.filter(r=>r.value<0),'value',true))))]:[];
  });
  return h('div',{class:'fy-stack'},h('p',{},day+' · 已核对 '+flow.rows.length+' / '+flow.total+' 条；只在各类别已核对样本内比较。'),h('p',{class:'fy-muted'},plainResearchMeaning('主力净额')+' 不等于当前实时资金。'),
