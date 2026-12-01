@@ -1,4 +1,5 @@
 <!-- CURRENT_CHECKPOINT_START -->
+本轮源码对标、原生回验分母、真实可卖批次与双端读权收口见[增量交接](docs/validation/fayo-final-ui-20261201/benchmark/README.md)。
 A01–A10、B01–B12 的分轴验收与真实档案入口见[本轮台账](docs/validation/fayo-cards-pick-review-20261201/README.md)。
 主实例在交易时段按决策中心原规则冻结选股及当时对照。首页从同一只读接口查看名单与 T+1、T+3、T+5 回验。缺少当时名单、交易日历、同口径日线或独立成交证据，分别保留未知。
 首页确认持仓、两套模拟流水与私密助理历史使用原账本和只读投影。原精选池发布时记录收到、预筛和评分数量，缺源和未完成单列。逐卡核对脚本为 V6_BO/scripts/fayo-card-inventory.cjs。

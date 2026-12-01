@@ -119,12 +119,13 @@ function marketAt(data,date,until){
     asOf:new Date(at).toISOString(),source:[m?.source,b?.source].filter(Boolean).join(' / '),themes:Array.isArray(m?.themes)?m.themes:[]};
 }
 function sectorAt(data,r,m,until){
-  const last=data.observation,ob=last?.code===r.code&&last.day===r.date&&last.observedAtMs<=until&&last.latestClosed===true?last:null;
+  const last=data.observation,sameDay=last?.code===r.code&&last.day===r.date&&last.observedAtMs<=until&&last.latestClosed===true?last:null;
   const group=m?.themes.find(t=>t&&Array.isArray(t.members)&&t.members.some(x=>x?.code===r.code));
-  const name=r.sector||group?.name||ob?.stock?.sector;
+  const name=r.sector||group?.name||sameDay?.stock?.sector;
   if(!name)return null;
   const b=latest(data.sectors.get(name+'|'+r.date),until),g=group?.name===name?group:null;
-  if(!b&&!g&&!ob?.stock?.sector)return null;
+  const ob=sameDay?.stock?.sector===name?sameDay:null;
+  if(!b&&!g&&!ob)return null;
   return {date:r.date,code:name,type:'sector',close:nullable(b?.close),sectorStage:b?.themeCycle||null,tier:g?.ladder??b?.tier??ob?.stock?.ladder??null,
     assistCount:nullable(g?.assists??b?.sectorAssists??ob?.stock?.sectorAssists),sectorDays:nullable(b?.themeDays),source:[g?m.source:null,b?.source,ob?'V6 收盘归档':null].filter(Boolean).join(' / '),
     asOf:new Date(Math.max(g?Date.parse(m.asOf):0,b?.at||0,ob?.observedAtMs||0)).toISOString()};
@@ -164,7 +165,7 @@ export function syncedSeries(data,code){
       if(m)market.push(m);if(s)sector.push(s);
       return {...r,type:'stock',sector:s?.code||r.sector||'',blackSwan:typeof r.blackSwan==='boolean'?r.blackSwan:null,repeatable:typeof r.repeatable==='boolean'?r.repeatable:null};
     });
-    const sample=labelHistory(normalized,sector,market,[],{decisionAt:new Map([[bar.date,until]]),deferWindow:true})[past.length-1];
+    const sample=labelHistory(normalized,sector,market,[],{decisionAt:new Map([[bar.date,until]]),deferWindow:true,targetDate:bar.date})[0];
     const present=new Set(market.map(m=>m.date));
     sample.observed=sample.observed.map(o=>o&&continuousWeekdays(bar.date,o.endDate,present)?o:null);
     sample.signalAvailableAt=new Date(until).toISOString();samples.push(sample);

@@ -141,10 +141,10 @@ export function renderKlineLearning(ctx){
     if(!samples.length){report=null;metrics.replaceChildren();factor.replaceChildren();cases.replaceChildren();detail.replaceChildren();exported.disabled=true;return;}
     const effective=applyCorrections(samples,corrections),h=Number(horizon.value);
     report=analyzeFactors(samples,{horizon:h,minimum:20,embargo:5,split:frozenSplit});exported.disabled=busy;
-    metrics.replaceChildren(...[['K线样本',report.counts.bars],['含信号K线',report.counts.signalBars],['标准训练样本',report.counts.training],['冻结样本外',report.counts.holdout],['黑天鹅隔离',report.counts.blackSwans],['待复核',report.counts.pending],['历史观察胜率',out(report.descriptive.winRatePct,'%')],['研究权重',report.counts.training>=20?'仅研究，不自动晋级':'样本不足']].map(([k,v])=>wrap('article','fy-metric',node('small',k),node('strong',String(v)))));
+    metrics.replaceChildren(...[['K线样本',report.counts.bars],['含信号K线',report.counts.signalBars],['标准训练样本',report.counts.training],['样本外已成熟 / 入组',report.outOfSample.matured+' / '+report.counts.holdout],['成熟期内出现冲击',report.counts.holdoutShock],['黑天鹅隔离',report.counts.blackSwans],['待复核',report.counts.pending],['历史观察胜率',out(report.descriptive.winRatePct,'%')],['研究权重',report.counts.training>=20?'仅研究，不自动晋级':'样本不足']].map(([k,v])=>wrap('article','fy-metric',node('small',k),node('strong',String(v)))));
     factor.replaceChildren(node('h3','研究因子与负向组合'),tabulate([
       ['因子/战法',x=>x.key],['训练样本',x=>x.matured],['胜率及95%区间',x=>`${out(x.winRatePct,'%')} (${out(x.winRate95?.lowPct,'%')}–${out(x.winRate95?.highPct,'%')})`],['盈亏比',x=>out(x.payoffRatio)],['大亏≤-5%',x=>out(x.loss5Pct,'%')],['研究权重',x=>out(x.shadowWeight)],['结论',x=>x.qualified?'仅待样本外检验':'样本不足']
-    ],report.factors.slice(0,40)),node('h3','信号收益分布（收盘观察口径）'),tabulate([['区间',x=>x.range],['样本数',x=>x.count]],[...Object.entries(report.descriptive.distribution)].map(([range,count])=>({range,count}))),node('h3','高风险负向组合'),tabulate([['组合',x=>x.key],['样本',x=>x.matured],['大亏比例',x=>out(x.loss5Pct,'%')]],report.negativeCombinations.slice(0,20)),node('h3','冻结样本外观察'),tabulate([['战法或条件',x=>x.key],['样本',x=>x.matured],['胜率',x=>out(x.winRatePct,'%')]],report.holdoutFactors.slice(0,30)));
+    ],report.factors.slice(0,40)),node('h3','信号收益分布（收盘观察口径）'),tabulate([['区间',x=>x.range],['样本数',x=>x.count]],[...Object.entries(report.descriptive.distribution)].map(([range,count])=>({range,count}))),node('h3','高风险负向组合'),tabulate([['组合',x=>x.key],['样本',x=>x.matured],['大亏比例',x=>out(x.loss5Pct,'%')]],report.negativeCombinations.slice(0,20)),node('h3','冻结样本外观察'),tabulate([['战法或条件',x=>x.key],['成熟数',x=>x.matured],['入组数',x=>x.total],['成熟样本胜率',x=>out(x.winRatePct,'%')]],report.holdoutFactors.slice(0,30)));
     const filtered=effective.filter(s=>(sampleScope.value==='all'||(sampleScope.value==='missing'?!s.signals.length:s.signals.length))&&(!strategy.value||s.signals.some(x=>x.name===strategy.value))&&(!environment.value||s.labels.marketTrend===environment.value)&&qualityMatches(s)&&(!sampleDate.value||s.date===sampleDate.value)&&(!symbol.value||s.code.includes(symbol.value.trim())||(s.name||'').includes(symbol.value.trim()))).reverse();
     cases.replaceChildren(node('h3',`历史同类样本 (${filtered.length} 条，最多展示前100条)`),tabulate([
       ['代码/日期',s=>button(`${s.name||''} ${s.code} · ${s.date}`,()=>showSample(s),'quiet')],['战法',s=>s.signals.map(x=>x.name).join('、')||'未标注（可补标）'],['市场/板块',s=>`${s.labels.marketTrend||'未知'} / ${s.labels.sectorStage||'未知'}`],['样本质量',s=>s.quality],['N日收盘变化',s=>out(s.observed.find(o=>o?.horizon===h)?.closePct,'%')]
@@ -164,8 +164,10 @@ export function renderKlineLearning(ctx){
     choose.value=code;choose.setAttribute('aria-label','选择已同步标的');
     choose.addEventListener('change',()=>{if(!busy&&canEdit())paintArchive(choose.value);});
     const {rows,samples:causal,late,provisional,conflictDates,blockedSamples,market,sector}=syncedSeries(dataset,code),latest=rows.at(-1);
+    const continuing=sourceMode==='synced' && sourceFiles.book===book && sourceFiles.code===code && frozenSplit?.holdoutStart;
+    if(!continuing)frozenSplit=freezeSplit(causal,{embargo:5});
     sourceMode='synced';records={stock:rows,market:[],sector:[],minute:[]};samples=causal;
-    corrections=[];selected=null;reason.value='';target.textContent='未选择要修正的K线';frozenSplit=freezeSplit(samples,{embargo:5});
+    corrections=[];selected=null;reason.value='';target.textContent='未选择要修正的K线';
     sourceFiles={source:'V6 私有短线档案',book,revision:dataset.revision,code};if(!preserveFilter)sampleScope.value='all';
     synced.append(field('已同步标的',choose),miniCandles(rows.slice(-60)),facts([
       ['原始交易日',latest.date],['开 / 高 / 低 / 收', [latest.open,latest.high,latest.low,latest.close].map(x=>fmt(x)).join(' / ')],
@@ -192,6 +194,7 @@ export function renderKlineLearning(ctx){
   async function readArchive(background=false){
     if(!canEdit()||typeof ctx.api!=='function'||sourceMode==='csv')return;
     const turn=++sourceToken,requestedBook=book;
+    const recovering=retryAt>0;
     lastArchiveKey=archiveKey();reading=true;retryAt=0;
     if(!background||!dataset)synced.replaceChildren(node('h2','V6 已同步日线'),node('p','正在读取私有研究档案…','fy-muted'));
     try{
@@ -216,11 +219,18 @@ export function renderKlineLearning(ctx){
         dataset=next;paintArchive(x.symbol,background);
       }else{
         if(background&&inUse()){lastArchiveKey='';return;}
-        if(background&&dataset?.revision===next.revision&&sourceFiles.code===code&&records.stock.at(-1)?.date===next.stocks.get(code)?.at(-1)?.date)return;
+        if(background&&!recovering&&dataset?.revision===next.revision&&sourceFiles.code===code&&records.stock.at(-1)?.date===next.stocks.get(code)?.at(-1)?.date)return;
         dataset=next;paintArchive(code,background);
       }
-    }catch{
-      if(turn===sourceToken&&canEdit()){retryAt=Date.now()+60000;if(!dataset)synced.replaceChildren(node('h2','V6 已同步日线'),node('p','连接恢复后自动重读行情档案。','fy-muted'));}
+    }catch(error){
+      if(turn!==sourceToken||!canEdit())return;
+      retryAt=Date.now()+60000;
+      if(error?.status===401||error?.status===403){
+        clearSynced();
+        synced.replaceChildren(node('h2','V6 已同步日线'),node('p','请核对当前研究账户的读取授权。','fy-muted'));
+      }else if(dataset){
+        status.textContent='同步失败，当前研究仍使用上次归档的 '+(records.stock.at(-1)?.date||'未知日期')+' 数据。';
+      }else synced.replaceChildren(node('h2','V6 已同步日线'),node('p','连接恢复后自动重读行情档案。','fy-muted'));
     }finally{if(turn===sourceToken)reading=false;}
   }
   for(const element of [strategy,environment,quality,horizon,symbol,sampleScope,sampleDate])element.addEventListener(element===symbol?'input':'change',()=>{

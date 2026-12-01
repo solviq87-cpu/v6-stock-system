@@ -61,8 +61,9 @@ function updateIndicatorState(previous,bar){
  const state=restoreIndicatorState(previous),validation=barsToIndicators([bar]);
  if(!validation.valid||typeof bar.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(bar.date)||!Number.isFinite(Date.parse(bar.date))||new Date(bar.date).toISOString().slice(0,10)!==bar.date||state.lastDate!==null&&bar.date<=state.lastDate)throw Error('增量指标需要递增且完整的已收盘K线');
  // Intentionally use a recurrence distinct from the production batch implementation.
- const fast=state.count?state.ema12+(bar.close-state.ema12)*2/13:bar.close;
- const slow=state.count?state.ema26+(bar.close-state.ema26)*2/27:bar.close;
+ const close=Number(bar.close); // barsToIndicators already validated the numeric input.
+ const fast=state.count?state.ema12+(close-state.ema12)*2/13:close;
+ const slow=state.count?state.ema26+(close-state.ema26)*2/27:close;
  const dif=fast-slow,dea=state.count?state.dea+(dif-state.dea)*2/10:dif;
  return {schemaVersion:1,count:state.count+1,lastDate:bar.date,ema12:fast,ema26:slow,dea};
 }
@@ -72,7 +73,7 @@ function indicatorPathDiagnostics(bars,{lengths=[26,60,120,250],absTolerance=.00
  if(!barsToIndicators(bars).ready||!warmup.referenceLength)return report({status:'not-evaluated',reason:'缺少完整有效历史',warmup});
  const split=restartAt??Math.floor(bars.length/2);
  if(!Number.isInteger(split)||split<1||split>=bars.length)throw Error('指标重启位置无效');
- const close=bars.map(b=>b.close),fast=ema(close,12),slow=ema(close,26),dif=fast.map((v,i)=>v-slow[i]),dea=ema(dif,9);
+ const close=bars.map(b=>Number(b.close)),fast=ema(close,12),slow=ema(close,26),dif=fast.map((v,i)=>v-slow[i]),dea=ema(dif,9);
  const full={ema12:fast.at(-1),ema26:slow.at(-1),macdDif:dif.at(-1),macdDea:dea.at(-1),macdHist:2*(dif.at(-1)-dea.at(-1))};
  let incremental=createIndicatorState();for(const bar of bars)incremental=updateIndicatorState(incremental,bar);
  let restarted=createIndicatorState();for(const bar of bars.slice(0,split))restarted=updateIndicatorState(restarted,bar);

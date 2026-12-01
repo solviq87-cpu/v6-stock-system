@@ -37,3 +37,18 @@ test('missing fingerprint cannot disable verification and missing ledger is neve
  fs.unlinkSync(x.file);assert.throws(()=>x.store.transact(order,fill,'2026-11-05'),/缺失/);
  assert.equal(fs.existsSync(x.file),false);
 });
+
+test('成交后保存的可卖数量与当日未冻结批次一致',t=>{
+  const x=fixture();
+  t.after(()=>fs.rmSync(x.d,{recursive:true,force:true}));
+  const post=(id,side,quantity,date)=>x.store.transact({orderId:id,symbol:'600000',side},{orderId:id,eventId:id,quantity,price:10},date);
+  post('first','buy',400,'2026-11-04');
+  const account=JSON.parse(fs.readFileSync(x.file));
+  account.positions['600000'].lots[0].reserved=100;
+  account.fingerprint=crypto.createHash('sha256').update(JSON.stringify({cash:account.cash,positions:account.positions,events:account.events})).digest('hex');
+  fs.writeFileSync(x.file,JSON.stringify(account));
+  assert.equal(post('second','buy',100,'2026-11-05').positions['600000'].sellable,300);
+  assert.equal(post('partial','sell',200,'2026-11-05').positions['600000'].sellable,100);
+  assert.equal(createPaperAccountLedger(x.file).read().positions['600000'].sellable,100);
+  assert.throws(()=>post('excess','sell',200,'2026-11-05'),/可卖/);
+});
