@@ -8,6 +8,15 @@ const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const stamp=x=>{const t=typeof x==='number'?x:typeof x==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?(?:Z|[+-]\d\d:\d\d)$/.test(x)&&day(x.slice(0,10))&&+x.slice(11,13)<24&&+x.slice(14,16)<60&&+x.slice(17,19)<60?Date.parse(x):NaN;return Number.isSafeInteger(t)&&t>0&&t<8640000000000000?t:NaN;};
 const at=(date,time)=>Date.parse(date+'T'+time+'+08:00');
+// Positive timing and numeric fields cannot override a negative original declaration.
+// A historical research-only source name is not itself a disqualification.
+const vetoFlags=['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','sourceConflict','quoteSourceConflict','conflict','stale','expired'];
+const vetoStatus=/^(?:simulation|simulated|synthetic|mock|fixture|retracted|withdrawn|revoked|superseded|invalidated|conflict|conflicting|stale|expired|unknown|future)$/i;
+const originalVeto=row=>!!row&&(vetoFlags.some(k=>[true,1,'true','1','是'].includes(row[k]))||
+ ['retractedAt','revokedAt','invalidatedAt','supersededAt'].some(k=>row[k]!=null)||
+ ['status','evidenceStatus','quoteStatus','mode'].some(k=>typeof row[k]==='string'&&vetoStatus.test(row[k].trim())));
+const unfinishedBar=b=>b.closed===false||b.isClosed===false||Object.hasOwn(b,'final')&&b.final!==true;
+const wrongSecurity=(row,symbol)=>['symbol','code'].some(k=>row[k]!=null&&String(row[k])!==symbol);
 function interval(wins,n){
  if(!n)return null;
  const z=1.95996398454,p=wins/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,r=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
@@ -70,17 +79,23 @@ function studyPatternOutcomes(stock,{asOf=Date.now(),tradeDates,minSamples=20}={
  if(!Number.isSafeInteger(asOf)||asOf<=0||asOf>Date.now()||!Number.isSafeInteger(minSamples)||minSamples<20||minSamples>200)throw Error('研究时点或样本门槛无效');
  if(!stock||!/^\d{6}$/.test(String(stock.symbol||stock.code||''))||!Array.isArray(stock.bars)||stock.bars.length>MAX_BARS)throw Error('股票代码或历史数量无效');
  if(!Array.isArray(tradeDates)||tradeDates.length<2||tradeDates.length>1000||tradeDates.some((d,i)=>!day(d)||(i>0&&d<=tradeDates[i-1])))throw Error('需要明确递增且无重复的交易日历');
- const indices=new Map(tradeDates.map((d,i)=>[d,i])),bars=stock.bars;
+ const indices=new Map(tradeDates.map((d,i)=>[d,i])),bars=stock.bars,symbol=String(stock.symbol||stock.code);
+ if(wrongSecurity(stock,symbol)||bars.some(b=>b&&wrongSecurity(b,symbol)))throw Error('历史证券身份不一致');
  if(bars.length&&(!validateHistoricalBars(bars,{requireDates:true}).usable||bars.some(b=>!indices.has(b.date))))throw Error('历史OHLCV或日期无效');
  if(bars.some(b=>b.priceBasis!==undefined&&b.priceBasis!==stock.priceBasis||b.source!==undefined&&b.source!==stock.source||b.provider!==undefined&&b.provider!==(stock.provider||stock.source)))throw Error('历史价格口径或来源不一致');
  const observedAt=stamp(stock.observedAt),hasSource=typeof stock.source==='string'&&stock.source.trim(),hasBasis=typeof stock.priceBasis==='string'&&stock.priceBasis.trim();
- const usableProvenance=!!hasSource&&!!hasBasis&&finite(observedAt)&&observedAt<=asOf;
+ const rootVeto=originalVeto(stock);
+ const usableProvenance=!!hasSource&&!!hasBasis&&finite(observedAt)&&observedAt<=asOf&&!rootVeto;
  const metadata=bars.map(b=>({knownAt:stamp(b.knownAt),closeAt:at(b.date,'15:00:00'),
-  evidenceAt:Math.max(stamp(b.knownAt),stamp(b.statusKnownAt),stamp(b.corporateActionKnownAt)),index:indices.get(b.date)}));
+  evidenceAt:Math.max(stamp(b.knownAt),stamp(b.statusKnownAt),stamp(b.corporateActionKnownAt)),index:indices.get(b.date),
+  disqualified:originalVeto(b)||unfinishedBar(b)}));
+ const priceAvailable=(i,cut)=>{
+  const m=metadata[i];
+  return usableProvenance&&!m.disqualified&&m.closeAt<=cut&&finite(m.knownAt)&&m.knownAt>=m.closeAt&&m.knownAt<=Math.min(cut,observedAt);
+ };
  const available=(i,cut)=>{
   const b=bars[i],m=metadata[i];
-  return usableProvenance&&m.closeAt<=cut&&finite(m.knownAt)&&m.knownAt>=m.closeAt&&m.knownAt<=Math.min(cut,observedAt)&&
-   cut>=at(b.date,'16:00:00')&&finite(m.evidenceAt)&&m.evidenceAt<=Math.min(cut,observedAt)&&b.suspended===false&&b.tradable===true&&b.isST===false&&b.corporateAction===false&&b.volume>0;
+  return priceAvailable(i,cut)&&cut>=at(b.date,'16:00:00')&&finite(m.evidenceAt)&&m.evidenceAt<=Math.min(cut,observedAt)&&b.suspended===false&&b.tradable===true&&b.isST===false&&b.corporateAction===false&&b.volume>0;
  };
  const patterns=new Map(),detected=new Map();
  let usableFormations=0,closedKnown=0,lastClosed=-1;
@@ -126,13 +141,22 @@ function studyPatternOutcomes(stock,{asOf=Date.now(),tradeDates,minSamples=20}={
  });
  // Current geometry is useful without historical eligibility. It cannot certify
  // ST, board, corporate-action or executable-price evidence.
- const priceBars=bars.filter((b,i)=>usableProvenance&&metadata[i].closeAt<=asOf&&finite(metadata[i].knownAt)&&metadata[i].knownAt>=metadata[i].closeAt&&metadata[i].knownAt<=Math.min(asOf,observedAt));
+ // Use only the contiguous usable suffix ending at the latest observed closed bar.
+ // A missing/unavailable session cannot silently join two separated formations;
+ // a vetoed latest observation cannot revive a preceding formation as current.
+ let priceBars=[];
+ if(lastClosed>=0&&priceAvailable(lastClosed,asOf)){
+  let start=lastClosed;
+  while(start>0&&metadata[start-1].index===metadata[start].index-1&&priceAvailable(start-1,asOf))start--;
+  priceBars=bars.slice(start,lastClosed+1);
+ }
  const currentPatterns=detectPatterns({symbol:String(stock.symbol||stock.code),bars:priceBars});
  const currentFormation={status:currentPatterns.usable?'price-only-unverified':'insufficient-price-evidence',date:priceBars.at(-1)?.date||null,availableAt:priceBars.length?Math.max(...priceBars.map(b=>stamp(b.knownAt))):null,historicalEligible:!!current,patterns:currentPatterns,researchOnly:true,canTrade:false,canNotify:false,verifiedLive:false};
  return {schemaVersion:1,featureVersion:VERSION,evidenceProtocol:'post-close-research-v2',currentFormation,status:rows.some(p=>p.direction.samples>=minSamples||p.limitUp.samples>=minSamples)?'historical-association':'insufficient-evidence',
   symbol:String(stock.symbol||stock.code),asOf,source:hasSource?stock.source:null,priceBasis:hasBasis?stock.priceBasis:null,
   currentDate:lastClosed>=0?bars[lastClosed].date:null,minSamples,patterns:rows,
-  coverage:{provided:bars.length,closedKnown,usableFormations,causalSourceAvailable:usableProvenance,maxPrefixBars:MAX_PREFIX},
+  coverage:{provided:bars.length,closedKnown,usableFormations,causalSourceAvailable:usableProvenance,maxPrefixBars:MAX_PREFIX,
+   ...(rootVeto||metadata.some(m=>m.disqualified)?{originalEvidenceVeto:{stock:rootVeto,bars:metadata.filter(m=>m.disqualified).length}}:{})},
   canTrade:false,canNotify:false,verifiedLive:false,prospective:false,weightsChanged:false,
   limitations:['同股已确认形态与下一明确交易日结果的历史条件关联，不证明因果、收益或实盘预测能力',
    '同股和重叠形态样本相关；Wilson区间未作多重比较或独立样本认证',

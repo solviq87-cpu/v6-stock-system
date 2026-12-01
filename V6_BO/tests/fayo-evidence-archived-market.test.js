@@ -71,3 +71,26 @@ test('original archived workspace consumer runs at its original cutoff and retai
  assert.equal(out.networkCalls,0);assert.equal(out.messagesSent,0);assert.equal(out.effectVerified,false);
  assert.equal(out.canTrade,false);assert.equal(out.canNotify,false);
 });
+
+
+test('original Sina history preserves actual receipt clocks and cannot certify retrospective pattern outcomes',()=>{
+ const {studyPatternOutcomes}=require('../src/strategy/pattern-outcome-study');
+ const root=path.resolve(__dirname,'../..'),sourceDir=path.join(root,'docs/validation/fayo-strategy-comparison-20261128');
+ const history=JSON.parse(fs.readFileSync(path.join(sourceDir,'history.json'),'utf8'));
+ const receipt=JSON.parse(fs.readFileSync(path.join(sourceDir,'source-receipt.json'),'utf8'));
+ const calendar=JSON.parse(fs.readFileSync(path.join(root,'V6_BO/config/research-calendar-2026.json'),'utf8'));
+ const raw=Buffer.from(receipt.rawEvidence.data,'base64');
+ assert.equal(raw.length,12250);assert.equal(sha(raw),receipt.rawHash);
+ assert.equal(history.rawHash,receipt.rawHash);assert.deepEqual(history.stocks[0],receipt.stock);
+ const stock=history.stocks[0],before=JSON.stringify(stock),tradeDates=calendar.sessions.filter(d=>d.open===true).map(d=>d.date);
+ assert.equal(calendar.verifiedExternal,false);assert.equal(stock.bars.length,120);
+ assert.ok(stock.bars.every(b=>b.knownAt===history.retrievedAt&&tradeDates.includes(b.date)));
+ assert.ok(stock.bars.every(b=>!['statusKnownAt','corporateActionKnownAt','suspended','tradable','isST','corporateAction','limitKnownAt'].some(k=>Object.hasOwn(b,k))));
+ const result=studyPatternOutcomes(stock,{asOf:history.retrievedAt,tradeDates});
+ assert.equal(result.coverage.closedKnown,120);assert.equal(result.coverage.usableFormations,0);
+ assert.equal(result.status,'insufficient-evidence');assert.deepEqual(result.patterns,[]);
+ assert.equal(result.currentFormation.status,'price-only-unverified');
+ assert.equal(result.currentFormation.historicalEligible,false);
+ assert.equal(result.canTrade,false);assert.equal(result.canNotify,false);
+ assert.equal(JSON.stringify(stock),before);
+});

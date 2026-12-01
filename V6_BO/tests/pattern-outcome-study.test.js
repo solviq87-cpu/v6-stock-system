@@ -166,3 +166,38 @@ test('unknown formation data and missing next-session label cannot turn into non
  const early=pattern(run(alternatingFixture(180)),'momentum20_above_ma50').directionComparison;
  assert.ok(early.counts.unknownFormations>0);assert.equal(early.netReturnPct,null);
 });
+
+
+test('explicitly revoked, conflicting, simulated or unfinished original bars cannot supply historical labels or current geometry',()=>{
+ for(const patch of [{sourceConflict:true},{retracted:true},{evidenceStatus:'revoked'},{revokedAt:Date.parse('2025-04-01')},
+  {simulated:true},{final:false},{closed:false},{isClosed:false},{stale:true},{mode:'synthetic'}]){
+  const f=fixture(),before=run(f);Object.assign(f.stock.bars.at(-1),patch);const after=run(f);
+  assert.equal(after.coverage.usableFormations,before.coverage.usableFormations-1);
+  assert.equal(pattern(after).direction.samples,pattern(before).direction.samples-1);
+  assert.equal(pattern(after).currentlyMatched,null);
+  assert.equal(after.currentFormation.status,'insufficient-price-evidence');
+  assert.equal(after.currentFormation.date,null);
+  assert.deepEqual(after.coverage.originalEvidenceVeto,{stock:false,bars:1});
+  assert.equal(after.canTrade,false);assert.equal(after.canNotify,false);
+ }
+});
+test('original stock vetoes and conflicting explicit stock identifiers fail closed',()=>{
+ for(const patch of [{sourceConflict:true},{withdrawn:true},{mode:'simulated'}]){
+  const f=fixture();Object.assign(f.stock,patch);const r=run(f);
+  assert.equal(r.coverage.usableFormations,0);assert.equal(r.coverage.causalSourceAvailable,false);
+  assert.equal(r.currentFormation.status,'insufficient-price-evidence');
+  assert.deepEqual(r.coverage.originalEvidenceVeto,{stock:true,bars:0});
+ }
+ const mixed=fixture();mixed.stock.bars[30].symbol='600002';assert.throws(()=>run(mixed),/证券身份/);
+ const aliases=fixture();aliases.stock.code='600002';assert.throws(()=>run(aliases),/证券身份/);
+});
+test('current price-only geometry never joins separated trading sessions or skips an explicit unavailable bar',()=>{
+ const gap=fixture();gap.stock.bars=gap.stock.bars.filter((_,i)=>i%3!==0);
+ const r=run(gap);assert.equal(r.coverage.usableFormations,0);
+ assert.equal(r.currentFormation.status,'insufficient-price-evidence');
+ const missing=fixture();delete missing.stock.bars.at(-3).knownAt;
+ const m=run(missing);assert.equal(m.currentFormation.status,'insufficient-price-evidence');
+ const veto=fixture();veto.stock.bars.at(-3).sourceConflict=true;
+ const v=run(veto);assert.equal(v.currentFormation.status,'insufficient-price-evidence');
+ assert.deepEqual(v.coverage.originalEvidenceVeto,{stock:false,bars:1});
+});
