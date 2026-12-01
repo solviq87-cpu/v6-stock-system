@@ -33,7 +33,7 @@ function extract(row,asOf){
   const start=m.index+m[0].indexOf(s);
   clues.push({categories,stage:stage(s),location:{scope:'body',offsetEncoding:'utf16-code-unit',start,end:start+s.length,excerpt:s},...flags});
  }
- return {source:ref,title:e.title,securities:e.securities,statementKind:'source-declared-text',clues,omittedClues:omitted,policy:reviewPolicyDateClues(row,{asOf}),...flags};
+ return {source:{...ref,eventId:e.eventId},title:e.title,securities:e.securities,statementKind:'source-declared-text',clues,omittedClues:omitted,policy:reviewPolicyDateClues(row,{asOf}),...flags};
 }
 // The only public archive reader uses the original readJournal and its complete
 // chain validation. The pure projection is exported solely for tests/consumers
@@ -78,4 +78,32 @@ function readEventClues({root,now=Date.now(),...scope}={}){
  if(!time(now)||!time(scope.asOf)||scope.asOf>now)throw Error('INVALID_E3_READ_CLOCK');
  return projectValidatedRows(readJournal(root??ROOT,{now}),scope);
 }
-module.exports={readEventClues,projectValidatedRows};
+// Compare two historical projections from one validated journal, rather than
+// sending or mutating an earlier conclusion. Exact reprints do not count as
+// new events. Disappearing support is a review gap, not proof of reversal.
+function projectEventDelta(rows,{previousAsOf,asOf,symbol,query=null}={}){
+ if(!time(previousAsOf)||!time(asOf)||previousAsOf>asOf)throw Error('INVALID_E3_TRANSITION');
+ const before=projectValidatedRows(rows,{asOf:previousAsOf,symbol,query,limit:200}),after=projectValidatedRows(rows,{asOf,symbol,query,limit:200});
+ const base={schemaVersion:1,symbol,previousAsOf,asOf,beforeCoverage:before.coverage,afterCoverage:after.coverage,notificationSent:false,originalConclusionPreserved:true,...flags};
+ if(before.coverage.truncated||after.coverage.truncated)return {...base,status:'projection-incomplete',reanalysisRequired:null,changes:[]};
+ const byHash=x=>new Map(x.documents.map(d=>[d.source.bodyHash,d])),a=byHash(before),b=byHash(after),changes=[];
+ const ref=d=>({bodyHash:d.source.bodyHash,eventHash:d.source.eventHash,source:d.source.source,eventId:d.source.eventId,knownAt:d.source.knownAt});
+ const identity=d=>new Set(d.sourceAliases.map(s=>JSON.stringify([s.source,s.eventId])));
+ const old=[...a].filter(([h])=>!b.has(h)).map(([,d])=>d),added=[...b].filter(([h])=>!a.has(h)).map(([,d])=>d);
+ const matched=new Set();
+ for(const d of old){const ids=identity(d),peers=added.filter(x=>[...identity(x)].some(k=>ids.has(k)));
+  if(peers.length===1&&old.filter(x=>[...identity(x)].some(k=>identity(peers[0]).has(k))).length===1){matched.add(peers[0]);changes.push({kind:'edition-replaced-review',before:ref(d),after:ref(peers[0])});}
+  else changes.push({kind:'previous-support-no-longer-qualified',before:ref(d),after:null});
+ }
+ for(const d of added)if(!matched.has(d))changes.push({kind:'new-qualified-document-clue',before:null,after:ref(d)});
+ for(const [h,d] of a)if(b.has(h)){
+  const n=b.get(h);if(d.title!==n.title||d.policy.stage!==n.policy.stage||d.policy.effectiveDateClue!==n.policy.effectiveDateClue)changes.push({kind:'same-body-context-changed-review',before:ref(d),after:ref(n)});
+ }
+ return {...base,status:changes.length?'changed-review-required':'no-local-change',reanalysisRequired:changes.length>0,changes};
+}
+function readEventDelta({root,now=Date.now(),...scope}={}){
+ const {readJournal,ROOT}=require('./news-evidence-journal');
+ if(!time(now)||!time(scope.asOf)||scope.asOf>now)throw Error('INVALID_E3_READ_CLOCK');
+ return projectEventDelta(readJournal(root??ROOT,{now}),scope);
+}
+module.exports={readEventClues,projectValidatedRows,projectEventDelta,readEventDelta};
