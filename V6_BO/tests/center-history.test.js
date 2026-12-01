@@ -209,9 +209,11 @@ test('complete same-day intake, replicas and provider closing time do not repeat
   const wait=await H.collectCenterHistory({root,code,day},{clock:()=>at(day,'15:15:00')});
   assert.equal(wait.status,'waiting-provider-close');assert.equal(fs.readdirSync(root).length,0);
   assert.equal((await H.collectCenterHistory({root,code,day,replica:true})).status,'replica-read-only');
-  await H.collectCenterHistory({root,code,day},providers([day],at(day)));
+  const original=await H.collectCenterHistory({root,code,day},providers([day],at(day)));
   const result=await H.collectCenterHistory({root,code,day},{clock:()=>at(day)+60*60000});
   assert.equal(result.status,'already-collected');assert.equal(result.reused,true);
+  assert.ok(Number.isSafeInteger(original.capturedAt));assert.match(original.fingerprint,/^[a-f0-9]{64}$/);
+  assert.equal(result.capturedAt,original.capturedAt);assert.equal(result.fingerprint,original.fingerprint);
 });
 
 test('missing dependencies and failed sources never create synthetic history or calendar',async t=>{

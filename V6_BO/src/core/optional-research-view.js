@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs');
-const {knownMetadata,identityCodes,negativeMetadata,revoked,documentKey}=require('../strategy/issuer-event-linkage');
+const {knownMetadata,identityCodes,negativeMetadata,revoked,documentKey,publicationFields}=require('../strategy/issuer-event-linkage');
 const instant=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
 
 function disputed(row){
@@ -18,13 +18,13 @@ function announcementView(source,report){
      !row.title.trim()||row.title.length>1000||!instant(row.publishedAt)||row.publishedAt>report.observedAt)throw Error('row');
   const key=typeof row.url==='string'&&documentKey(row.url,report.observedAt);
   const clocks=knownMetadata(row,row.publishedAt,report.observedAt);
-  if(!key||!clocks||disputed(row)||byId.has(row.id)&&byId.get(row.id)!==key)throw Error('document metadata');
+  if(!key||!key.endsWith('/'+row.id+'.pdf')||!clocks||disputed(row)||byId.has(row.id)&&byId.get(row.id)!==key)throw Error('document metadata');
   if(negativeMetadata(row))continue;
   byId.set(row.id,key);
-  const retracted=revoked(row)||row.retractedAt!=null;
+  const retracted=revoked(row)||['retractedAt','revokedAt','withdrawnAt'].some(field=>row[field]!=null);
   if(retracted)withdrawn.add(key);
   const entry={id:row.id,title:row.title.slice(0,240),direction:'中性',sentimentStatus:'unassessed',reason:'巨潮公告目录记录，正文及影响待核对',
-   evidenceLevel:'headline-unverified',bodyVerified:false,publishedAt:new Date(row.publishedAt).toISOString(),
+   evidenceLevel:'headline-unverified',bodyVerified:false,...publicationFields(row.publishedAt),
    knownAt:report.observedAt,firstObservedAt:row.firstObservedAt??null,source:'巨潮资讯 · 未独立核验',
    codes:[report.code],url:row.url,verified:false};
   if(retracted)entry.retracted=true;

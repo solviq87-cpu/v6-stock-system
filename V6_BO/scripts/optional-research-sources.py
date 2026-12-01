@@ -13,13 +13,23 @@ def code_check(code):
 def announcements(data,code,observed):
     if not isinstance(data,dict) or not isinstance(data.get('announcements'),list): raise ValueError('公告结构无效')
     result={}
-    for x in data['announcements'][:20]:
+    if len(data['announcements'])>20: raise ValueError('公告目录页超过请求上限')
+    for x in data['announcements']:
         if x.get('secCode')!=code: continue
         ident=x.get('announcementId'); at=x.get('announcementTime'); url=x.get('adjunctUrl'); title=x.get('announcementTitle')
         if not isinstance(ident,str) or not ident.isdigit() or not isinstance(at,(int,float)) or isinstance(at,bool) or not math.isfinite(at) or at<=0 or at>observed: raise ValueError('公告ID或时点无效')
-        if not isinstance(url,str) or not re.fullmatch(r'finalpage/\d{4}-\d{2}-\d{2}/\d+\.pdf',url,re.I): raise ValueError('公告文件路径无效')
+        if not isinstance(url,str) or not url.lower().endswith('/'+ident+'.pdf') or not re.fullmatch(r'finalpage/\d{4}-\d{2}-\d{2}/\d+\.pdf',url,re.I): raise ValueError('公告文件路径无效')
         if not isinstance(title,str) or not title.strip() or len(title)>1000: raise ValueError('公告标题无效')
         item={'id':ident,'code':code,'title':re.sub('<[^>]*>','',title),'publishedAt':at,'firstObservedAt':observed,'url':'https://static.cninfo.com.cn/'+url,'source':'巨潮资讯','direction':'中性','sentimentStatus':'unassessed','reason':'公告目录及附件链接，正文及影响待核对','evidenceLevel':'headline-unverified','bodyVerified':False,'publicationPrecision':'provider-value-not-certified'}
+        # Carry explicit adverse metadata through the bounded worker protocol.
+        # A later field projection must not turn a revoked or test row into a clue.
+        for key in ('retracted','revoked','withdrawn','kind','status','simulated','synthetic','mock','testSample',
+                    'sampleSet','mode','demo','isTest','evidenceType','retractedAt','revokedAt','withdrawnAt','sourceConflict','conflict'):
+            if key in x:
+                value=x[key]
+                if not isinstance(value,(str,int,float,bool,type(None))) or isinstance(value,str) and len(value)>80:
+                    raise ValueError('公告状态格式无效')
+                item[key]=value
         if ident in result and result[ident]!=item: raise ValueError('重复公告ID内容冲突')
         result[ident]=item
     return list(result.values())
@@ -31,7 +41,6 @@ def frame_records(frame):
 
 def worker(provider,code,start,end):
     if not permitted(provider): raise ValueError('数据许可范围待核实，未发起请求')
-    observed=int(time.time()*1000)
     if provider=='cninfo':
         fields={'pageNum':1,'pageSize':20,'tabName':'fulltext','column':'sse' if code.startswith('6') else 'szse','searchkey':code,'seDate':start+'~'+end,'sortName':'time','sortType':'desc','isHLtitle':'false'}
         req=urllib.request.Request('https://www.cninfo.com.cn/new/hisAnnouncement/query',data=urllib.parse.urlencode(fields).encode())

@@ -54,7 +54,7 @@ function reference(event,current,code,at){
  if(!e.url)issues.push('MISSING_ORIGINAL_LINK');
  if(!hasContent(e.title))issues.push('MISSING_TITLE');
  if(!hasContent(e.body))issues.push('MISSING_BODY');
- if(e.bodyScope!=='declared-body')issues.push('SUMMARY_ONLY');
+ if(e.bodyScope!=='declared-body')issues.push(e.bodyScope==='pdf-text-layer'?'UNKNOWN_PDF_VISUAL_COMPLETENESS':'SUMMARY_ONLY');
  return {sequence:event.sequence,eventHash:event.eventHash,previousHash:event.previousHash,recordedAt:event.recordedAt,
   source:e.source,eventId:e.eventId,sourceRevisionId:e.sourceRevisionId,kind:e.kind,supersedes:e.supersedes,
   url:e.url,title:e.title,bodyScope:e.bodyScope,bodyHash:e.bodyHash,bodyIncluded:false,securities:e.securities.slice(),

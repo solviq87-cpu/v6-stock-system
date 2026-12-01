@@ -540,7 +540,12 @@ async function collectCenterHistory({root,code,day,historyDays=160,replica=false
   if(!canWrite())return revoked();
   const events=captureEvents(root,code,startedAt), sameDay=events.filter(event=>event.data.day===day);
   const complete=sameDay.find(event=>event.data.status==='admitted');
-  if (complete) return {ok:true,status:'already-collected',code,day,reused:true,admittedGroups:complete.data.admittedGroups,...flags};
+  if (complete) {
+    const original=checkedCapture(complete);
+    if(original.code!==code)throw Error('中心历史归档证券与采集任务不一致');
+    return {ok:true,status:'already-collected',code,day,reused:true,capturedAt:original.capturedAt,
+      admittedGroups:original.admittedGroups,fingerprint:complete.hash,...flags};
+  }
   const started=attemptEvents(root,code,startedAt).filter(event=>event.data.day===day);
   // Old captures predate the attempt journal. Count those too, without counting
   // a completed capture twice once it references its persisted start record.
@@ -583,7 +588,7 @@ async function collectCenterHistory({root,code,day,historyDays=160,replica=false
   if(!canWrite())return revoked();
   const event=store.appendEvent(codeRoot(root,code,true),'diagnostic',data,
     {requestId:'hfq-'+day.replaceAll('-','')+'-'+store.digest({providers,status}).slice(0,40),now:capturedAt});
-  return {ok:true,status,code,day,reused:event.reused,admittedGroups:gate.admittedGroups,rejectedRecords:gate.excludedRecords,
+  return {ok:true,status,code,day,capturedAt,reused:event.reused,admittedGroups:gate.admittedGroups,rejectedRecords:gate.excludedRecords,
     sources:providers.map(row=>({source:row.source,status:row.status,rows:row.bars.length,reason:row.reason||null})),
     fingerprint:event.hash,...flags};
   });

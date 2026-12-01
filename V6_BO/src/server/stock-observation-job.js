@@ -4,9 +4,9 @@ const workerBudget=require('./worker-admission-budget');
 const active=new Set();
 function runStockObservationJob(payload,options={}){
  const group=options.jobGroup==='automatic'?'automatic':'interactive';
- if(active.has(group))return Promise.resolve({ok:false,error:'股票观察任务正在运行'});
+ if(active.has(group))return Promise.resolve({ok:false,code:'WORKSPACE_BUSY',error:'股票观察任务正在运行'});
  const lease=workerBudget.tryAcquire('stock-observation');
- if(!lease)return Promise.resolve({ok:false,error:'股票观察任务正在运行'});
+ if(!lease)return Promise.resolve({ok:false,code:'WORKSPACE_BUSY',error:'股票观察任务正在运行'});
  active.add(group);
  return new Promise(resolve=>{
   let worker,timer,done=false,progress=null;

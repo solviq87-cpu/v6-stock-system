@@ -32,7 +32,7 @@ function safeUrl(v){
 }
 function normalize(input,{now=Date.now()}={}){
  if(!timestamp(now)||!input||typeof input!=='object'||Array.isArray(input))throw Error('INVALID_NEWS_INPUT');
- const allowed=['schemaVersion','source','eventId','sourceRevisionId','kind','supersedes','url','title','body','bodyScope','securities','publishedAt','receivedAt','revisedAt','firstObservedEditionRevisedAt'];
+ const allowed=['schemaVersion','source','eventId','sourceRevisionId','kind','supersedes','url','title','body','bodyScope','securities','publishedAt','receivedAt','revisedAt','firstObservedEditionRevisedAt','attachment'];
  if(Object.keys(input).some(k=>!allowed.includes(k))||input.schemaVersion!==1||
  !identity(input.source)||!identity(input.eventId)||!identity(input.sourceRevisionId)||
  !['original','revised','retracted'].includes(input.kind)||!text(input.title,1000)||
@@ -56,17 +56,30 @@ function normalize(input,{now=Date.now()}={}){
  if(input.kind!=='original'&&(!/^[a-f0-9]{64}$/.test(input.supersedes||'')||
  revisedAt!==null&&publishedAt!==null&&revisedAt<publishedAt))throw Error('INVALID_REVISION_CHAIN_OR_TIME');
  const bodyScope=input.bodyScope||'declared-body';
- if(!['declared-body','provider-summary'].includes(bodyScope))throw Error('INVALID_BODY_SCOPE');
+ if(!['declared-body','provider-summary','pdf-text-layer'].includes(bodyScope))throw Error('INVALID_BODY_SCOPE');
+ const documentFields={};
+ if(bodyScope==='pdf-text-layer'){
+  const a=input.attachment;
+  if(!a||Object.keys(a).sort().join(',')!=='catalogueSha256,pages,permissionRef,publicationDate'||
+     !/^[a-f0-9]{64}$/.test(a.catalogueSha256)||!identity(a.permissionRef)||!/^\d{4}-\d{2}-\d{2}$/.test(a.publicationDate)||
+     !Number.isFinite(Date.parse(a.publicationDate))||new Date(Date.parse(a.publicationDate)).toISOString().slice(0,10)!==a.publicationDate||
+     a.publicationDate>new Date(input.receivedAt+28800000).toISOString().slice(0,10)||
+     publishedAt!==null&&(new Date(publishedAt+28800000).toISOString().slice(0,10)!==a.publicationDate||(publishedAt+28800000)%86400000===0)||
+     !Number.isInteger(a.pages)||a.pages<1||a.pages>300)
+   throw Error('INVALID_PDF_PROVENANCE');
+  documentFields.attachment={catalogueSha256:a.catalogueSha256,permissionRef:a.permissionRef,pages:a.pages,publicationDate:a.publicationDate};
+ }else if(Object.hasOwn(input,'attachment'))throw Error('INVALID_PDF_PROVENANCE');
  const url=safeUrl(input.url),bodyHash=crypto.createHash('sha256').update(input.body).digest('hex');
  const uncertainty=['SOURCE_NOT_INDEPENDENTLY_VERIFIED','LOCAL_CLOCK_NOT_ATTESTED'];
  if(publishedAt===null)uncertainty.push('UNKNOWN_ORIGINAL_PUBLICATION_TIME');
  if(input.kind!=='original'&&revisedAt===null)uncertainty.push('UNKNOWN_SOURCE_REVISION_TIME');
  if(!url)uncertainty.push('MISSING_ORIGINAL_LINK');
+ if(bodyScope==='pdf-text-layer')uncertainty.push('UNKNOWN_PDF_VISUAL_COMPLETENESS');
  if(!input.body)uncertainty.push('MISSING_BODY');
  if(bodyScope==='provider-summary')uncertainty.push('SUMMARY_ONLY');
  return {schemaVersion:1,source:input.source,eventId:input.eventId,sourceRevisionId:input.sourceRevisionId,
  kind:input.kind,supersedes:input.supersedes,url,title:input.title,body:input.body,bodyScope,bodyHash,
- securities:input.securities.slice().sort(),publishedAt,receivedAt:input.receivedAt,revisedAt,...editionClock,uncertainty};
+ securities:input.securities.slice().sort(),publishedAt,receivedAt:input.receivedAt,revisedAt,...editionClock,...documentFields,uncertainty};
 }
 function readFile(file){
  const fd=fs.openSync(safePath(file),fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));
@@ -125,7 +138,7 @@ function readJournal(root=ROOT,{now=Date.now(),allowLock=false}={}){
  if(fs.lstatSync(root).mtimeMs!==dir.mtimeMs)throw Error('NEWS_ARCHIVE_CHANGED_DURING_QUERY');
  return events;
 }
-function appendBatch(root=ROOT,inputs,{now=Date.now()}={}){
+function appendBatch(root=ROOT,inputs,{now=Date.now(),requireCurrent=false}={}){
  if(!Array.isArray(inputs)||inputs.length<1||inputs.length>200)throw Error('NEWS_IMPORT_BATCH_LIMIT');
  const prepared=inputs.map(x=>normalize(x,{now}));root=safePath(root);
  fs.mkdirSync(root,{recursive:true,mode:0o700});
@@ -135,6 +148,8 @@ function appendBatch(root=ROOT,inputs,{now=Date.now()}={}){
   const events=readJournal(root,{now,allowLock:true}),index=buildChainIndex(events),writes=[],results=[];
   for(const evidence of prepared){
    const same=checkNext(index,evidence);
+   if(same && requireCurrent && index.get(key(evidence))?.last?.eventHash!==same.eventHash)
+    throw Error('DOCUMENT_SUPERSEDED_OR_EXTRACTION_CONFLICT');
    if(same){results.push({eventHash:same.eventHash,sequence:same.sequence,reused:true});continue;}
    if(events.length>=MAX_EVENTS)throw Error('NEWS_ARCHIVE_LIMIT');
    const payload={schemaVersion:1,sequence:events.length+1,previousHash:events.at(-1)?.eventHash||null,
