@@ -30,7 +30,9 @@ function verifiedRows(input,{day,now,code}={}){
    value?.fundsTradeDate!=null&&dayOf(value.fundsTradeDate)!==date||
    value?.fundsConflict===true||value?.fundsSourceConflict===true)return null;
   if(!date||date>day||seen.has(date)||typeof source!=='string'||!source.trim()||/mock|fixture|synthetic|simulated|demo/i.test(source)||
-   ['mock','fixture','synthetic','simulated','imported'].some(key=>value[key]===true)||
+   ['mock','fixture','synthetic','simulated','imported','testSample','retracted','withdrawn','revoked','invalidated','superseded','conflict','sourceConflict','stale','expired','canTrade','canNotify','canTrain','verifiedLive'].some(key=>value[key]===true)||
+   ['status','evidenceStatus','quoteStatus','fundsStatus'].some(key=>typeof value[key]==='string'&&/^(?:conflict|conflicting|retracted|withdrawn|revoked|invalidated|superseded|expired|stale|fixture|mock|simulated|synthetic)$/i.test(value[key].trim()))||
+   ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt'].some(key=>value[key]!=null)||
    value.fundsMethod!=='vendor-order-size-estimate'||(value.fundsUnit||value.unit)!=='CNY'||
    !validTime(receivedAt)||receivedAt>now||receivedAt<Date.parse(date+'T00:00:00+08:00')||
    value.main!==null&&!finite(value.main)||value.tradeDate!=null&&dayOf(value.tradeDate)!==date||
