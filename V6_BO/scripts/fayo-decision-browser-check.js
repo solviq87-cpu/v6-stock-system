@@ -321,10 +321,11 @@ async function run(){
     mode='valid';phase('empty');await page.reload({waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>document.querySelector('.fy-decision-empty')?.textContent.includes('没有源端策略候选'),null,{timeout:5000});
     assert.equal(await page.locator('.fy-decision-card').count(),0,'empty upstream remains empty');
-    assert.equal(await page.locator('.fy-brief-hero h2').innerText(),'扫描完成情况未知 · 暂无入选');
+    assert.equal(await page.locator('.fy-brief-hero h2').innerText(),'扫描完成情况未知');
     const holdingsEntry=page.getByRole('button',{name:/确认成交持仓/});
     assert.equal(await holdingsEntry.isEnabled(),true);
-    assert.match(await page.locator('.fy-decision-empty').innerText(),/暂无符合条件的机会/);
+    assert.match(await page.locator('.fy-decision-empty').innerText(),/扫描完成情况未知/);
+    assert.equal(await page.locator('.fy-brief-stats strong').first().innerText(),'待核验');
     await page.screenshot({path:path.join(output,'decision-'+viewport.width+'-empty.png'),fullPage:true});
     await holdingsEntry.click();
     await page.waitForURL(url=>url.hash==='#/assets/holdings');

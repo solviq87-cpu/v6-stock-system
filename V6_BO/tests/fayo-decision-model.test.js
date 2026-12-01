@@ -305,3 +305,19 @@ test('fresh, original cross-source conflicts add a centre exclusion without gene
  s.crossChecksByCode={'600001':report([['tencent',12],['eastmoney',10],['sina',10]])};
  assert.equal((await buildDecisionCenter(s,{now})).cards.length,0);
 });
+
+test('home and list report a zero only after the authoritative scan completed',async()=>{
+ const {decisionSelectionSummary:summary}=await import('../public/nova/decision-brief.mjs');
+ const board={calculatedAt:now,sessionOpen:true,cards:[]};
+ for(const status of ['unconfirmed','stale','source-unavailable','partial']){
+  assert.equal(summary({...board,scan:{status,outcome:'incomplete'}}).count,null);
+  assert.equal(summary({...board,scan:{status,outcome:'screened-empty'}}).count,null);
+ }
+ for(const outcome of ['screened-empty','risk-blocked']){
+  assert.equal(summary({...board,scan:{status:'finished',outcome}}).count,0);
+ }
+ assert.equal(summary({...board,scan:{outcome:'disabled'}}).metric,'未运行');
+ assert.equal(summary({...board,sessionOpen:false}).count,null);
+ assert.equal(summary({...board,cards:[{code:'600000'}]}).count,1);
+ assert.equal(summary({...board,calculatedAt:null}).count,null);
+});
