@@ -232,7 +232,7 @@ export function latestSourcedNews(state,{now=Date.now()}={}){
  const unavailable=new Set();
  for(const row of rows){
   const received=published(row.receivedAt);
-  if(Number.isFinite(received)&&received>now)continue;
+  if(Number.isFinite(received)&&received>now||published(row.publishedAt)>now)continue;
   if(row.retracted||row.withdrawn||row.sourceConflict||row.simulated||['withdrawn','retracted','conflict'].includes(row.status)){
    unavailable.add(identity(row));unavailable.add(row.url);
   }

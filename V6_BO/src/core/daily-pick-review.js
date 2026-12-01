@@ -7,7 +7,7 @@ const {readResearchCalendar,symbolExchange}=require('./research-calendar-source'
 const {declaredObservationProblem}=require('./research-workspace-decision');
 const benchmark=require('./pick-review-benchmark');
 const {readExecutionSources,executionEvidence}=require('./pick-execution-evidence');
-const {expectationGapReplay}=require('./expectation-gap-replay');
+const {expectationGapReplay,openingArchive}=require('./expectation-gap-replay');
 const horizons=[1,3,5];
 const close=day=>Date.parse(day+'T15:10:00+08:00');
 const positive=x=>typeof x==='number'&&Number.isFinite(x)&&x>0;
@@ -43,8 +43,8 @@ function freezeBoard(root,board,{now=Date.now(),authorize}={}){
    evidence:card.conclusion?.evidence||[],lineage:card.lineage||null};
  });
  const controls=(board.reviewControls||[]).filter(row=>!selected.some(card=>card.code===row.code)).map(row=>({...row}));
- const complete=board.scan.status==='finished'&&board.scan.validQuotes===board.scan.examined&&board.weather.canConsider===true;
- const status=selected.length?'selected':complete?'screened-empty':'unavailable';
+ const complete=board.scan.outcome==='screened-empty';
+ const status=selected.length?'selected':complete?'screened-empty':board.scan.outcome==='risk-blocked'?'risk-blocked':'unavailable';
  for(const row of [...selected,...controls])row.benchmarkAnchor=benchmark.forPick(board.reviewIndices||[],row.code,row.quoteAt);
  const value={at,status,study:board.reviewStudy||null,rule:board.ruleVersion,scan:board.scan,blockedCounts:board.blockedCounts||{},reasons:board.reasons,weather:board.weather.status,selected,controls};
  // Preserve the first quote and append changed plans, membership, evidence or controls. Read time alone cannot create a revision.
@@ -93,7 +93,7 @@ function dateList(root){
  if(!fs.existsSync(dir))return [];
  return fs.readdirSync(dir,{withFileTypes:true}).filter(f=>f.isDirectory()&&validDay(f.name)).map(f=>f.name).sort();
 }
-function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeries,manualRoot,executionRoot,save=false,authorize}){
+function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeries,manualRoot,executionRoot,auctionRoot,save=false,authorize}){
  const calendar=readResearchCalendar({asOf:now,calendarFile});
  const previous=calendar.tradeDates.filter(d=>d<aShareCalendarDate(now)).at(-1);
  day=day||previous;
@@ -111,7 +111,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  const latest=events.filter(e=>e.data.type==='daily-pick-outcomes').at(-1);
  const history=save&&first.size?store.readEvents(workspaceRoot,{asOf:now}):[];
  const receipts=new Map((latest?.data.facts||[]).map(([freeze,code,role,windows])=>[[freeze,code,role].join('/'),windows]));
- const calendars=new Map();
+ const calendars=new Map(),openingByDay=new Map();
  const fills=save&&first.size?readExecutionSources({manualRoot,executionRoot,day,now}):{};
  const rows=[...first.values()].map(row=>{
   const exchange=symbolExchange(row.code);
@@ -126,7 +126,9 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
 
   });
   const stored=latest?.data.scenarios?.find(item=>item.freezeHash===row.freezeHash&&item.code===row.code);
-  const scenario=save&&row.role==='selected'?expectationGapReplay(row,day,sessions,history,now):stored?.value||null;
+  if(save&&new Date(day).getUTCDay()===5&&sessions[1]&&!openingByDay.has(sessions[1]))
+   openingByDay.set(sessions[1],openingArchive(auctionRoot,sessions[1]));
+  const scenario=save&&row.role==='selected'?expectationGapReplay(row,day,sessions,history,now,openingByDay.get(sessions[1])):stored?.value||null;
   const previousFill=latest?.data.fills?.find(f=>f.id===row.decisionId)?.evidence;
   const execution=save?executionEvidence(row,day,fills,now):previousFill||null;
   return {...row,execution,scenario,calendarHash:c.metadata?.sha256||null,windows};
@@ -139,7 +141,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   else if(w.status!=='observed')counts.unknown++;
   else {counts.observed++;counts[w.changePct>0?'up':w.changePct<0?'down':'flat']++;}
  }
- const status=picked.length?'selected':frozen.some(e=>e.data.status==='unavailable')?'coverage-incomplete':'screened-empty';
+ const status=picked.length?'selected':frozen.some(e=>e.data.status==='unavailable')?'coverage-incomplete':frozen.every(e=>e.data.status==='risk-blocked')?'risk-blocked':'screened-empty';
  const priorDay=calendar.tradeDates.filter(d=>d<day).at(-1);
  const prior=save&&priorDay?store.readEvents(dayDir(root,priorDay),{asOf:now}).filter(e=>e.data.type==='daily-pick-outcomes').at(-1)?.data.health:null;
  const diagnostics=require('./pick-review-diagnostics').dailyDiagnostics(frozen,rows,save?prior:latest?.data.priorHealth);

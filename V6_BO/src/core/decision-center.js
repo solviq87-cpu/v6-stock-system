@@ -250,8 +250,11 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
  board.reviewStudy={...board.reviewStudy,baseline:admittedCodes(board.reviewStudy.baseline),
   without:board.reviewStudy.without.map(r=>({remove:r.remove,codes:admittedCodes(r.top)}))};
  board.scan={scope:'received-universe-and-strategy-prescreen',status:scanState,receipt:receipt||null,
-  expectedListed:null,examined:board.examined,validQuotes:board.validQuotes,qualified:board.qualifiedCount,
+  enabled:policy.enabled!==false,unassessed:board.unassessed,expectedListed:null,examined:board.examined,validQuotes:board.validQuotes,qualified:board.qualifiedCount,
   blockedBeforeRanking:board.examined-board.qualifiedCount,selected:board.cards.length};
+ board.scan.outcome=board.cards.length?'selected':policy.enabled===false?'disabled':!board.sessionOpen?'session-closed':
+  scanState!=='finished'||board.unassessed>0||board.weather.missing.length?'incomplete':
+  board.weather.canConsider===false?'risk-blocked':'screened-empty';
  return {...board,authority:AUTHORITY,schemaVersion:SCHEMA,calculatedAt:now,ruleVersion,resonanceByCode,conclusions,qualityByCode,evidenceByCode,
   approvedFactorRanking:state.decisionApprovedRanking?{...state.decisionApprovedRanking,rows:undefined}:null,
   authorityNote:'价格、仓位、天气与会商由服务端生成；模拟成交仍通过原 paperBuy，前端只展示与校验。'};

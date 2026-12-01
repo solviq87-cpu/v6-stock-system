@@ -42,10 +42,10 @@ test('the actual native journal freezes once, retains changed and withdrawn sele
  assert.equal(readEvents(path.join(cfg.root,day)).filter(e=>e.data.type==='daily-pick-outcomes').length,2);
 });
 test('lost sources, verified empty, no freeze and late snapshots stay distinct',t=>{
- const cfg=setup(t),b=board();b.cards=[];
+ const cfg=setup(t),b=board();b.cards=[];b.scan.outcome='screened-empty';
  assert.equal(dailyReview({...cfg,now:at}).counts,null);
  freezeBoard(cfg.root,b,{now:at,authorize});assert.equal(dailyReview({...cfg,now:at}).status,'screened-empty');
- b.scan.status='partial';freezeBoard(cfg.root,b,{now:at,authorize});assert.equal(dailyReview({...cfg,now:at}).status,'coverage-incomplete');
+ b.scan.status='partial';b.scan.outcome='incomplete';freezeBoard(cfg.root,b,{now:at,authorize});assert.equal(dailyReview({...cfg,now:at}).status,'coverage-incomplete');
  assert.throws(()=>freezeBoard(cfg.root,b,{now:after,authorize}));
  assert.throws(()=>freezeBoard(cfg.root,b,{now:at,authorize:()=>false}));
 });
@@ -91,4 +91,14 @@ test('native scheduler retries a rejected freeze and rotates missing original cl
  await assert.rejects(service.tick());await service.tick();await service.tick();
  assert.deepEqual(calls,['daily-pick-freeze','daily-pick-freeze']);
  open=false;t=after;await service.tick();t+=60000;await service.tick();assert.deepEqual(captures,['600000']);
+});
+test('an opening receipt visible by 09:30 may describe a gap; a later close or a late opening receipt cannot explain it',()=>{
+ const {expectationGapReplay}=require('../src/core/expectation-gap-replay');
+ const tuesday='2026-11-24',cut=Date.parse(tuesday+'T09:30:00+08:00'),print={code:'600000',day:tuesday,source:'腾讯逐笔成交与当日分时',
+  quoteAt:cut-300000,knownAt:cut-200,price:9,openPct:-7,lots:100,amountYuan:100000};
+ const pick={code:'600000',source:'tencent'};
+ const read=rows=>expectationGapReplay(pick,day,[target,tuesday],[],cut+1000,{rows,fingerprint:'a'.repeat(64)});
+ assert.equal(read([print]).stages[2].facts[0].openingGapPct,-7);
+ assert.equal(read([{...print,knownAt:cut+1}]).stages[2].status,'unavailable-at-cutoff');
+ assert.equal(read([print]).stages[3].status,'pending');assert.equal(read([print]).cause,'unknown');
 });

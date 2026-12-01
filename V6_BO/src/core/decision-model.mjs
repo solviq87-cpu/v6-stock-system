@@ -347,7 +347,7 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
   else if(row.quoteAt===previous.quoteAt&&row.price!==previous.price)byCode.set(row.code,{...previous,blocked:true});
  }
  const resonance=decisionResonance(state,{day,now,ranked:[...byCode.values()]});
- let validQuotes=0;
+ let validQuotes=0,unassessed=0;
  const controls=[];
  function control(row,reasons){
   if(controls.length>=5)return;
@@ -358,12 +358,12 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
  for(const raw of byCode.values()){
   const row={...raw,poolDay:systemPickDay(raw,poolDay,now)||raw.poolDay};
   const gate=decisionQuoteGate(row,{day,now,poolDay}),plan=decisionPlan(row,state.paper?.pool),reasons=pickReasons(row);
-  if(!gate.ok){gate.reasons.forEach(block);continue;}
+  if(!gate.ok){unassessed++;gate.reasons.forEach(block);continue;}
   validQuotes++;
   if(held.has(row.code)){control(row,['原模拟盘已持有该股']);block('原模拟盘已持有该股');continue;}
   if(sealed.has(row.code)||row.sealed===true||row.isSealed===true){control(row,['当前已封板，原模拟盘不能成交']);block('当前已封板，原模拟盘不能成交');continue;}
-  if(!finite(row.score)||row.score<0||row.score>100||!reasons.length){block('精选评分或入选依据不足');continue;}
-  if(!plan.complete){control(row,plan.missing);plan.missing.forEach(block);continue;}
+  if(!finite(row.score)||row.score<0||row.score>100||!reasons.length){unassessed++;block('精选评分或入选依据不足');continue;}
+  if(!plan.complete){unassessed++;control(row,plan.missing);plan.missing.forEach(block);continue;}
   // A complete price order does not imply attractive remaining upside.
   // Never automatically resize the original account or move its risk levels.
   if(plan.riskReward.status!=='meets-gross-discipline'){control(row,[plan.riskReward.reason]);block(plan.riskReward.reason);continue;}
@@ -413,5 +413,5 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
   }
  }
  for(const row of ranked.slice(3,6))retain(row,'near','通过个股筛选，排名未进入前三');
- return {day,generatedAt:now,sessionOpen,weather,cards,reviewStudy:study,reviewControls:[...contrast.values()],emptyMessage:'暂无入选，等待信号',reasons,blockedCounts,qualifiedCount:qualified.length,examined:byCode.size,validQuotes,checklist};
+ return {day,generatedAt:now,sessionOpen,weather,cards,reviewStudy:study,reviewControls:[...contrast.values()],emptyMessage:'暂无入选，等待信号',reasons,blockedCounts,qualifiedCount:qualified.length,examined:byCode.size,validQuotes,unassessed,checklist};
 }

@@ -15,9 +15,9 @@ for(const m of src.matchAll(/\['[^']+','(lab|pulse|settings|inbox|opportunities|
  const ui=path.join(server.tmp,'public/nova/ui.js'),source=fs.readFileSync(ui,'utf8');
  const hook='const node = document.createElement(tag);';
  if(source.split(hook).length!==2)throw Error('无法定位原生组件构造入口');
- fs.writeFileSync(ui,source.replace(hook,hook+`
+ fs.writeFileSync(ui,source.replace(hook,hook+String.raw`
   if(['section','article','details','button','h1','h2','h3','h4','a'].includes(tag)||String(attrs?.class||'').includes('card')){
-   const origin=new Error().stack.split('\\n').filter(line=>line.includes('/nova/')&&!line.includes('/nova/ui.js:'))[0];
+   const origin=new Error().stack.split('\n').filter(line=>line.includes('/nova/')&&!line.includes('/nova/ui.js:'))[0];
    const loc=origin?.match(/(?:https?:\/\/[^/]+)(\/nova\/[^?)\s:]+)(?:\?[^:)\s]*)?:(\d+):(\d+)/);
    if(loc)node.dataset.qaComponent=loc[1]+':'+loc[2];
   }`));

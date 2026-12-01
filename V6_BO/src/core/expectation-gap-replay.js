@@ -2,13 +2,31 @@
 const {declaredObservationProblem}=require('./research-workspace-decision');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const time=(day,clock)=>Date.parse(day+'T'+clock+':00+08:00');
-function expectationGapReplay(pick,day,sessions,history,now){
+// A later rewrite of the original auction cache cannot establish what was on disk at the opening cutoff.
+function openingArchive(root,date){
+ if(!root)return null;
+ const path=require('node:path'),fs=require('node:fs'),store=require('./research-workspace-store');
+ const file=path.join(store.privateRoot(root),date+'.json');
+ if(!fs.existsSync(file))return null;
+ try{
+  const {data,stat,raw}=require('./bounded-evidence-json').readBoundedJsonEvidence(file,{maxBytes:256*1024,rejectPublic:true,localOnly:true});
+  if(!Array.isArray(data)||stat.mtimeMs>time(date,'09:30'))return null;
+  return {rows:data,fingerprint:require('node:crypto').createHash('sha256').update(raw).digest('hex')};
+ }catch{return null;}
+}
+function expectationGapReplay(pick,day,sessions,history,now,opening){
  const [monday,tuesday]=sessions;
  if(new Date(day).getUTCDay()!==5||!monday||new Date(monday).getUTCDay()!==1||!tuesday||new Date(tuesday).getUTCDay()!==2)return null;
  const stages=[[day,'15:10','周五收盘'],[monday,'15:10','周一收盘'],[tuesday,'09:30','周二开盘'],[tuesday,'15:10','周二收盘']].map(([date,clock,label])=>{
   const cutoff=time(date,clock),out={date,label,cutoff,status:'unavailable-at-cutoff',facts:[]};
   if(cutoff>now)return {...out,status:'pending'};
-  if(clock==='09:30')return {...out,missing:'缺少当时已收到的原始开盘撮合回执'};
+  if(clock==='09:30'){
+   const rows=(opening?.rows||[]).filter(r=>r.code===pick.code&&r.day===date&&r.source==='腾讯逐笔成交与当日分时'&&
+    r.quoteAt===time(date,'09:25')&&Number.isSafeInteger(r.knownAt)&&r.knownAt>=r.quoteAt&&r.knownAt<=cutoff&&
+    finite(r.price)&&r.price>0&&finite(r.openPct)&&r.lots>0&&r.amountYuan>0&&!r.retracted&&!r.sourceConflict&&!r.simulated);
+   if(rows.length!==1)return {...out,missing:'缺少当时已收到的唯一原始开盘撮合回执'};
+   const r=rows[0];return {...out,status:'observed',facts:[{price:r.price,openingGapPct:r.openPct,receivedAt:r.knownAt,archive:opening.fingerprint}]};
+  }
   const candidates=history.filter(e=>e.kind==='analysis'&&e.recordedAt<=cutoff&&e.data.asOf<=e.recordedAt&&
    e.data.symbol===pick.code&&e.data.provider===pick.source&&e.data.priceBasis==='unadjusted');
   const observations=[];
@@ -35,4 +53,4 @@ function expectationGapReplay(pick,day,sessions,history,now){
   {name:'隔夜变化',confirm:'周一盘后至开盘前已接收的原始事件及首笔报价',invalidate:'首次披露或接收晚于开盘',evidence:'缺隔夜事件与撮合对应证据'}
  ],cause:'unknown'};
 }
-module.exports={expectationGapReplay};
+module.exports={expectationGapReplay,openingArchive};

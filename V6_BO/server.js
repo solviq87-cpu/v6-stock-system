@@ -15745,7 +15745,7 @@ function dailyPickOptions(){
   const options=stockObservationOptions();
   return {root:process.env.V6_DAILY_PICK_DIR||path.join(__dirname,'data','daily-pick-research'),
     workspaceRoot:options.workspaceRoot,calendarFile:options.calendarFile,manualRoot:manualResearchLedgerDir(),
-    executionRoot:path.join(shortlineResearchDir(),'execution-reports')};
+    executionRoot:path.join(shortlineResearchDir(),'execution-reports'),auctionRoot:path.join(__dirname,'data','auction-observations')};
 }
 let _dailyPickRuntime=null;
 function dailyPickRuntime(){
