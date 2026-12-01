@@ -3,10 +3,34 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {spawnSync}=require('node:child_process');
 const path=require('node:path');
+const fs=require('node:fs');
+const os=require('node:os');
 test('offline privacy gate enforces current fail-closed private-notification policy',()=>{
  const audit=path.join(__dirname,'..','_test_priv_no_leak.js');
  const result=spawnSync(process.execPath,[audit],{encoding:'utf8',timeout:10000});
  assert.equal(result.error,undefined,String(result.error));
  assert.equal(result.status,0,`${result.stdout}\n${result.stderr}`);
  assert.match(result.stdout,/私密不外泄静态审计：22通过 \/ 0失败/);
+});
+
+test('each timeout handler must preserve the private receipt and stop before quota rollback',t=>{
+ const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-private-audit-'));
+ t.after(()=>fs.rmSync(temp,{recursive:true,force:true}));
+ const name='_test_priv_no_leak.js',src=fs.readFileSync(path.join(root,'server.js'),'utf8');
+ fs.copyFileSync(path.join(root,name),path.join(temp,name));
+ for(const [argument,before,after] of [
+  ['r && r.msg', "pushLog('⚠️ 送达结果未知(私密)'", "pushLog('未核验'"],
+  ['e && e.message','return;', "_release('unconfirmed'); return;"],
+  ['e && e.message','return;', '/* missing early return */']
+ ]){
+  const start=src.indexOf('if (sendResultUnknown('+argument+')) {');
+  const end=src.indexOf('\n      }',start);
+  assert.ok(start>=0&&end>start);
+  const body=src.slice(start,end),mutation=body.replace(before,after);
+  assert.notEqual(body,mutation);
+  fs.writeFileSync(path.join(temp,'server.js'),src.slice(0,start)+mutation+src.slice(end));
+  const result=spawnSync(process.execPath,[path.join(temp,name)],{encoding:'utf8',timeout:10000});
+  assert.equal(result.status,1);
+  assert.match(result.stdout,/❌ 送达结果未知保护防重复/);
+ }
 });

@@ -8,7 +8,6 @@ const {assistantSchedule,assistantSubscription,assistantPrioritySubscription,ASS
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 const stamp=value=>Number.isSafeInteger(value)&&value>0&&value<=MAX_MARKET_INSTANT;
 const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
-const stages=new Set(['queued','sending','gateway-accepted','failed','unknown','expired','revoked']);
 const safeCode=value=>typeof value==='string'&&/^[a-zA-Z0-9_.:/-]{1,180}$/.test(value);
 const deliveryChanges=new Set(['first','update','escalated','resolved','correction','retraction','reopened']);
 const deliveryScopeFields=['schemaVersion','userId','accountId','eventVersion','change'];
@@ -107,7 +106,10 @@ function normalizeAssistantDispatchSourceRefs(raw,at){
   return frozen(output);
 }
 function maySend(policy){return policy?.decision==='allow'&&policy.category!=='C'&&policy.privacy==='private';}
-function receiptStage(value,{expiresAt,lastBlock,at}={}){
+function receiptStage(value,{expiresAt,lastBlock,at,eventId,messageId}={}){
+  if((value?.eventId!==undefined&&value.eventId!==eventId)||(value?.messageId!==undefined&&value.messageId!==messageId)||
+      (value?.ok===true&&(lastBlock||value.notSent===true||value.gatewayAccepted===false))||
+      (value?.ok===false&&value.gatewayAccepted===true))return 'unknown';
   if(value?.localReview&&value.localReview.ok!==true){
     if(value.ok!==false||value.localReview.why==='assistant-clock-unverified')return 'unknown';
     if(value.localReview.why==='assistant-message-expired')
@@ -117,7 +119,8 @@ function receiptStage(value,{expiresAt,lastBlock,at}={}){
   }
   const msg=value?.msg;
   if(msg!==undefined&&(typeof msg!=='string'||uncertain.test(msg)))return 'unknown';
-  if(value?.ok===true&&(value.status===undefined||value.status==='accepted')&&(msg===undefined||/^(ok|success)$/i.test(msg.trim())))return 'gateway-accepted';
+  const successMessage=typeof msg==='string'&&/^(ok|success)$/i.test(msg.trim());
+  if(value?.ok===true&&(value.status==='accepted'&&(msg===undefined||successMessage)||value.status===undefined&&successMessage))return 'gateway-accepted';
   if(value?.ok===false&&value.status==='rejected')return 'failed';
   return 'unknown';
 }
@@ -193,22 +196,19 @@ function createInvestmentAssistantRuntime(deps){
     const rows=deps.readLog({day,eventId});
     if(!Array.isArray(rows)||rows.length>64)throw Error('history-unavailable');
     const matches=rows.filter(row=>row?.eventId===eventId);
-    for(const row of matches){
-      if(row.schemaVersion!==1||row.day!==day||!ASSISTANT_REPORTS.includes(row.reportKey)||
-          !digest(row.messageId)||!Number.isSafeInteger(row.sequence)||row.sequence<1||
-          !stamp(row.createdAt)||!stamp(row.at)||row.at<row.createdAt||!stamp(row.expiresAt)||
-          row.createdAt>=row.expiresAt||!stages.has(row.status)||row.receiverConfirmed!==false||
-          !safePolicy(row.policy,eventId,row.createdAt)||
-          JSON.stringify(normalizeAssistantDispatchSourceRefs(row.sourceRefs,row.createdAt))!==JSON.stringify(row.sourceRefs))throw Error('history-invalid');
-    }
     const cached=reserved.get(eventId);
     if(cached)matches.push(cached);
-    matches.sort((a,b)=>b.sequence-a.sequence);
-    const latest=matches[0];
-    if(latest&&matches.some(row=>row.sequence===latest.sequence&&
-        (row.messageId!==latest.messageId||row.status!==latest.status||
-          JSON.stringify(row.policy)!==JSON.stringify(latest.policy))))throw Error('history-conflict');
-    return latest||null;
+    const {normalizeRecord,nextRecord}=require('./assistant-dispatch-index');
+    const records=matches.map(normalizeRecord);
+    if(records.some(row=>!row||row.day!==day))throw Error('history-invalid');
+    records.sort((a,b)=>a.sequence-b.sequence);
+    let latest=null;
+    for(const row of records){
+      if(latest&&!(latest.sequence===row.sequence?isDeepStrictEqual(latest,row):nextRecord(latest,row)))
+        throw Error('history-conflict');
+      latest=row;
+    }
+    return latest;
   }
   function eventIdFor(report){return hash(report.dedupeKey);}
   async function prepare(report,at,{retainDraft=false,authority}={}){
@@ -272,14 +272,27 @@ function createInvestmentAssistantRuntime(deps){
     try{schedule=getSchedule(at);}catch{return {readOnly:true,requiresDispatchReview:true,authorityReady:false,canTrade:false,status:'unavailable',reason:'settings-or-calendar-unavailable',reports:[]};}
     const reports=[];
     for(const report of schedule.reports){
-      const eventId=eventIdFor(report);let prior;
+      const eventId=eventIdFor(report);
+      let prior,candidate;
       try{prior=history(report.day,eventId);}catch{reports.push({reportKey:report.key,eventId,status:'blocked',reason:'history-unavailable'});continue;}
-      const candidate=await prepare(report,at,{authority:initial});
-      reports.push({reportKey:report.key,eventId,status:prior?['queued','sending'].includes(prior.status)&&!inFlight.has(eventId)?'unknown':prior.status:candidate.status,
-        reason:prior?'existing-message':candidate.reason||'reviewed',policy:candidate.policy||null,
-        policyApproved:candidate.status==='approved',dispatchEligible:!prior&&candidate.status==='approved'&&sameAuthority(initial,readAuthority()),
+      if(!prior){
+        candidate=await prepare(report,at,{authority:initial});
+        // The scheduler can reserve or settle this event while report generation awaits IO.
+        try{prior=history(report.day,eventId);}catch{reports.push({reportKey:report.key,eventId,status:'blocked',reason:'history-unavailable'});continue;}
+      }
+      if(prior){
+        // The durable index contains identity and outcome, not the archived text. Rebuilding
+        // a different edition of today's report would attach that text to the old receipt.
+        const status=['queued','sending'].includes(prior.status)&&!inFlight.has(eventId)?'unknown':prior.status;
+        reports.push({reportKey:report.key,eventId,messageId:prior.messageId,status,reason:'existing-message',
+          policy:null,policyApproved:false,dispatchEligible:false,gatewayAccepted:prior.gatewayAccepted,receiverConfirmed:false});
+        continue;
+      }
+      reports.push({reportKey:report.key,eventId,status:candidate.status,
+        reason:candidate.reason||'reviewed',policy:candidate.policy||null,
+        policyApproved:candidate.status==='approved',dispatchEligible:candidate.status==='approved'&&sameAuthority(initial,readAuthority()),
         ...(candidate.status==='approved'?{text:candidate.text}:{}),
-        ...(!prior&&candidate.status==='blocked'&&candidate.reviewDraft&&sameAuthority(initial,readAuthority())?
+        ...(candidate.status==='blocked'&&candidate.reviewDraft&&sameAuthority(initial,readAuthority())?
           {reviewDraft:candidate.reviewDraft}:{}),receiverConfirmed:false});
     }
     return {readOnly:true,requiresDispatchReview:true,authorityReady:sameAuthority(initial,readAuthority()),canTrade:false,status:'ready',schedule,reports};
@@ -346,7 +359,7 @@ function createInvestmentAssistantRuntime(deps){
         const verifyReservationContinuation=proof=>{
           // 证明只存在于本次发送闭包；重启后不能为旧占位重建授权。
           const scope=base.policy.deliveryScope,time=now();
-          if(settled||sequence<1||!scope||!digest(base.policy.reviewDigest)||!safeCode(base.policy.ruleSetVersion)||
+          if(settled||lastBlock||sequence<1||!scope||!digest(base.policy.reviewDigest)||!safeCode(base.policy.ruleSetVersion)||
               !stamp(time)||proof?.schemaVersion!==1||!stamp(proof.now)||proof.now<lastCheckedAt||
               proof.now>time||time>=expiresAt||
               !sameAuthority(initial,readAuthority())||proof.messageId!==base.messageId||
@@ -377,7 +390,8 @@ function createInvestmentAssistantRuntime(deps){
         const requiresContinuation=!!(base.policy.deliveryScope&&digest(base.policy.reviewDigest)&&safeCode(base.policy.ruleSetVersion));
         const beforeSend=()=>{
           const time=now();
-          const deny=reason=>{lastBlock={reason,at:time};return {ok:false,why:reason};};
+          const deny=(reason,at=time)=>{lastBlock={reason,at};return {ok:false,why:reason};};
+          if(lastBlock)return {ok:false,why:lastBlock.reason};
           if(settled)return deny('assistant-message-settled');
           if(!stamp(time)||time<lastCheckedAt)return deny('assistant-clock-unverified');
           lastCheckedAt=time;
@@ -407,6 +421,12 @@ function createInvestmentAssistantRuntime(deps){
           // A missing/filtered history must not silently fall back to first-send.
           if(sequence>0&&requiresContinuation&&!continuationVerified)
             return deny('assistant-reservation-recheck-missing');
+          const finishedAt=now();
+          if(!stamp(finishedAt)||finishedAt<time)return deny('assistant-clock-unverified',finishedAt);
+          lastCheckedAt=finishedAt;
+          if(finishedAt>=expiresAt)return deny('assistant-message-expired',finishedAt);
+          if(finishedAt>=review.expiresAt)return deny('assistant-policy-revoked',finishedAt);
+          if(!sameAuthority(initial,readAuthority()))return deny('assistant-authority-revoked',finishedAt);
           return {ok:true};
         };
         const onReceipt=value=>{
@@ -415,7 +435,7 @@ function createInvestmentAssistantRuntime(deps){
           // Expiry is only definitive when the original queue confirms that
           // this exact dispatch was stopped by our expiry guard. A pending
           // transport without a receipt remains unknown after its deadline.
-          const stage=receiptStage(value,{expiresAt,lastBlock,at:now()});
+          const stage=receiptStage(value,{expiresAt,lastBlock,at:now(),eventId,messageId:base.messageId});
           persist(stage,stage==='gateway-accepted'?'gateway-accepted':stage==='failed'?'gateway-rejected':
             stage==='expired'?'dispatch-expired-before-send':stage==='revoked'?'dispatch-recheck-blocked':
               value?.localReview?.why==='assistant-clock-unverified'?'dispatch-clock-unverified':'transport-unknown',

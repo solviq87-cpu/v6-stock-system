@@ -11,7 +11,7 @@ test('corporate actions block unadjusted price return rather than presenting a f
 test('frozen provenance, baseline and feed cannot silently change',()=>{const x=fixture(),c=cohort(x);c.signals[0].baselineClose=1;assert.throws(()=>evaluate(c,x.market,{now}),/指纹/);const y=fixture();y.market.stocks[0].bars[0].close=99;assert.throws(()=>evaluate(cohort(y),y.market,{now}),/基准/);const z=fixture();z.market.feed={...z.market.feed,provider:'other'};assert.throws(()=>evaluate(cohort(z),z.market,{now}),/来源/);});
 test('future bars, pre-close or future snapshots and premature signal timestamps reject',()=>{for(const clock of [NaN,Infinity,-1]){const q=fixture();assert.throws(()=>evaluate(cohort(q),q.market,{now:clock}),/时钟/);}const x=fixture();x.market.asOf=x.calendar[60];assert.throws(()=>evaluate(cohort(x),x.market,{now}),/未来/);const y=fixture();y.market.observedAt=at(y.market.asOf)-1;assert.throws(()=>evaluate(cohort(y),y.market,{now}),/时点/);const z=fixture();z.input.signals[0].signalAt=at(z.calendar[0])-1;assert.throws(()=>cohort(z),/时间/);const a=fixture();a.market.observedAt=now+1;assert.throws(()=>evaluate(cohort(a),a.market,{now}),/时点/);});
 test('signal IDs are unique but separate strategy cohorts remain independent',()=>{const x=fixture();x.input.signals.push({...x.input.signals[0]});assert.throws(()=>cohort(x),/ID/);x.input.signals[1].signalId='manual-1';x.input.signals[1].system='manual';const r=evaluate(cohort(x),x.market,{now});assert.equal(r.groups.length,2);assert.ok(r.groups.every(g=>g.signalCount===1));});
-test('real CLI freezes and evaluates to new files, refuses overwrites and reports pending without account changes',t=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'forward-signal-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));const x=fixture(5),input=path.join(dir,'in.json'),market=path.join(dir,'market.json'),frozen=path.join(dir,'cohort.json'),out=path.join(dir,'report.json'),script=path.resolve(__dirname,'../scripts/forward-signals.js');fs.writeFileSync(input,JSON.stringify(x.input));fs.writeFileSync(market,JSON.stringify(x.market));const run=args=>spawnSync(process.execPath,[script,...args],{encoding:'utf8'});assert.equal(run(['freeze',input,frozen]).status,0);const before=fs.readFileSync(frozen);assert.equal(run(['freeze',input,frozen]).status,1);assert.deepEqual(fs.readFileSync(frozen),before);assert.equal(run(['evaluate',frozen,market,out]).status,0);const saved=fs.readFileSync(out);assert.equal(JSON.parse(saved).records[0].windows[3].status,'pending');assert.equal(run(['evaluate',frozen,market,out]).status,1);assert.deepEqual(fs.readFileSync(out),saved);});
+test('real CLI freezes and evaluates to new files, refuses overwrites and reports pending without account changes',t=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'forward-signal-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));const x=fixture(5),input=path.join(dir,'in.json'),market=path.join(dir,'market.json'),frozen=path.join(dir,'cohort.json'),out=path.join(dir,'report.json'),script=path.resolve(__dirname,'../scripts/forward-signals.js');fs.writeFileSync(input,JSON.stringify(x.input));fs.writeFileSync(market,JSON.stringify(x.market));const run=args=>spawnSync(process.execPath,[script,...args],{encoding:'utf8'});assert.equal(run(['freeze',input,frozen]).status,0);const before=fs.readFileSync(frozen);assert.match(JSON.parse(before).signals[0].observationProtocol,/^[0-9a-f]{64}$/);assert.equal(run(['freeze',input,frozen]).status,1);assert.deepEqual(fs.readFileSync(frozen),before);assert.equal(run(['evaluate',frozen,market,out]).status,0);const saved=fs.readFileSync(out);assert.equal(JSON.parse(saved).records[0].windows[3].status,'pending');assert.equal(run(['evaluate',frozen,market,out]).status,1);assert.deepEqual(fs.readFileSync(out),saved);});
 
 test('numeric security identities never enter a frozen cohort or market lookup',()=>{
  const x=fixture();x.input.signals[0].symbol=600519;assert.throws(()=>cohort(x),/ID/);
@@ -35,4 +35,26 @@ test('finite large observations cannot overflow the group mean',()=>{
  const r=evaluate(cohort(x),x.market,{now});
  assert.ok(Number.isFinite(r.groups[0].windows[0].meanPriceReturnPct));
  assert.equal(r.groups[0].windows[0].meanPriceReturnPct,r.records[0].windows[0].priceReturnPct);
+});
+
+test('forward protocol stays bound to the original freeze and late reconstruction never enters preregistered observations',()=>{
+ const {auditForwardRules}=require('../src/core/forward-rule-audit');
+ const {FORWARD_PROTOCOL_HASH}=require('../src/core/forward-signal-observer');
+ const x=fixture(5),signal=x.input.signals[0];
+ const early=freeze(x.input,{now:signal.signalAt,recordProtocol:true});
+ assert.match(early.signals[0].observationProtocol,/^[a-f0-9]{64}$/);
+ assert.equal(early.signals[0].observationProtocol,FORWARD_PROTOCOL_HASH);
+ const report=evaluate(early,x.market,{now});
+ const windows=auditForwardRules(report).groups[0].windows;
+ assert.equal(windows[1].preregistered.observedCount,1);
+ assert.ok(Math.abs(windows[1].preregistered.averagePriceReturnPct-5)<1e-8);
+ assert.equal(windows[2].preregistered.awaitingCount,1);
+ assert.equal(windows[3].preregistered.averagePriceReturnPct,null);
+ const late=freeze(x.input,{now:at(x.calendar[1]),recordProtocol:true});
+ const old=auditForwardRules(evaluate(late,x.market,{now})).groups[0].windows[1];
+ assert.equal(old.observedCount,1);assert.equal(old.preregistered.lateOrUnverifiableCount,1);
+ assert.equal(old.preregistered.averagePriceReturnPct,null);
+ const legacy=freeze(x.input,{now:signal.signalAt});
+ assert.equal(Object.hasOwn(legacy.signals[0],'observationProtocol'),false);
+ assert.equal(Object.hasOwn(auditForwardRules(evaluate(legacy,x.market,{now})).groups[0].windows[0],'preregistered'),false);
 });

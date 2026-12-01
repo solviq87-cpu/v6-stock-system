@@ -512,19 +512,27 @@ function execute(root, input, options = {}) {
   const now = options.now ?? Date.now();
   if (!Number.isSafeInteger(now) || now <= 0 || now > Date.now())
     fail('当前时点无效');
-  const events = S.readEvents(root),
-    commandHash = S.digest(input),
-    old = events.find((e) => e.requestId === input.requestId);
-  if (old) {
-    if (old.data.commandHash !== commandHash)
-      fail('同请求编号内容冲突', 'LOOP_CONFLICT');
-    return {
-      revision: events.length,
-      recordId: old.hash,
-      reused: true,
-      ...FLAGS,
-    };
+  function onContention(error) {
+    if (error.lockCode === 'ACCOUNT_BUSY') fail('另一端正在保存，请重新读取后再操作', 'LOOP_CONFLICT');
+    throw error;
   }
+  function readCommandEvents() {
+    try { return S.readEventsWithGuard(root); } catch (error) { onContention(error); }
+  }
+  const events = readCommandEvents(), commandHash = S.digest(input);
+  function confirmExisting(prior, revision) {
+    if (prior.data.commandHash !== commandHash) fail('同请求编号内容冲突', 'LOOP_CONFLICT');
+    // A visible link may come from a failed directory sync. Reuse the exact
+    // archived request only after the writer's original fsync and readback.
+    try {
+      S.appendEvent(root, 'manual-loop', prior.data, {requestId:input.requestId, now, beforeCommit,
+        beforeCommitLocked:({reused,existing}) => reused && existing.hash === prior.hash});
+    }
+    catch (error) { onContention(error); }
+    return {revision, recordId:prior.hash, reused:true, ...FLAGS};
+  }
+  const old = events.find(e => e.requestId === input.requestId);
+  if (old) return confirmExisting(old, events.length);
   if (events.length !== input.expectedRevision)
     fail('另一端已更新，请重新读取后再操作', 'LOOP_CONFLICT');
   const projection = project(events,now),plans=projection.plans,
@@ -748,22 +756,10 @@ function execute(root, input, options = {}) {
       beforeCommit,
     });
   } catch (error) {
-    if (error.code === 'WORKSPACE_AUTHORIZATION') throw error;
-    // 原内核锁仍由原写者持有；并发请求返回可识别的冲突，不能冒充保存成功。
-    if (error.lockCode === 'ACCOUNT_BUSY')
-      fail('另一端正在保存，请重新读取后再操作', 'LOOP_CONFLICT');
-    const current = S.readEvents(root),
-      prior = current.find((e) => e.requestId === input.requestId);
-    if (prior?.data.commandHash === commandHash)
-      return {
-        revision: current.length,
-        recordId: prior.hash,
-        reused: true,
-        ...FLAGS,
-      };
-    if (current.length !== events.length)
-      fail('另一端已更新，请重新读取后再操作', 'LOOP_CONFLICT');
-    throw error;
+    if (!error.workspaceConflict) onContention(error);
+    const current = readCommandEvents(), prior = current.find(e => e.requestId === input.requestId);
+    if (prior) return confirmExisting(prior, current.length);
+    fail('另一端已更新，请重新读取后再操作', 'LOOP_CONFLICT');
   }
   return {
     revision: event.revision,

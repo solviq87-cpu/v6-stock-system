@@ -1,0 +1,372 @@
+{
+  "failingAssembly": "4869401864f319430181b41e2e1e02c1ff29b166",
+  "files": {
+    "V6_BO/src/server/repair-pattern-delivery.js": {
+      "before": "2621df887fd8c8e1bab1d92d2188e990521d77dc4510ae9431f24349b6b0b7c3",
+      "after": "d564fbcb57448d914e406d654fdfff172a83d637209534a1d9448d90054e335a"
+    },
+    "V6_BO/tests/repair-pattern-delivery.test.js": {
+      "before": "0bb8829d931e90d9b8a7d8a885e582133bca883b70799ed778501a6949f8c657",
+      "after": "ae7f9a983cf26f57482ab66f4d2c1aaf0381c66d8d03996f1f6ead12c253d3ad"
+    },
+    "V6_BO/src/core/research-workspace-store.js": {
+      "before": "c9dffa3346b54a3c4f84454ff5256dc2d9a12a629a03f65178e0e277cdb6c37a",
+      "after": "c9dffa3346b54a3c4f84454ff5256dc2d9a12a629a03f65178e0e277cdb6c37a"
+    },
+    "V6_BO/src/core/bounded-evidence-json.js": {
+      "before": "6dc49aeb91e86b4f3b502b655f9da2eca2e090d16288c13cdede931911a77588",
+      "after": "6dc49aeb91e86b4f3b502b655f9da2eca2e090d16288c13cdede931911a77588"
+    },
+    "V6_BO/src/core/account-process-lock.js": {
+      "before": "82c95917a800322eeda6e61a23bda2494250adf9f4d2e522a45cf74c203d97f7",
+      "after": "82c95917a800322eeda6e61a23bda2494250adf9f4d2e522a45cf74c203d97f7"
+    }
+  },
+  "suites": {
+    "notice-guard-before.tap.gz": {
+      "rawBytes": 8793,
+      "sha256": "3efc8ae1327bb96b5c9373290bb47444f614d5b0a9d4433c82afd0dac2cb83a6",
+      "compressedSha256": "b10f6a7b4e2765fe8653deb7cccdaa19f72135ae097e78053f12df777879b73b"
+    },
+    "notice-guard-fix.tap.gz": {
+      "rawBytes": 9927,
+      "sha256": "cccf50b722c416a8408e91382b0adef1442e9aba7961dce3ace4d1cd8006ebbd",
+      "compressedSha256": "f948878afa90c3043488f38dec6988f3162487a7f5929b1c24d4875aff415979"
+    },
+    "notice-guard-combined.tap.gz": {
+      "rawBytes": 53925,
+      "sha256": "1d168e9525acf518d2cb4dce41f266b8da5ac5b394745bcc94bbcc7774c66743",
+      "compressedSha256": "2d616a56da2f5785673f9a2c536de6d2e4a2b70d0e963c7a88a3b422d4986548"
+    },
+    "notice-guard-stress.tap.gz": {
+      "rawBytes": 14945,
+      "sha256": "420c5197f1642b9df7441007125081cb4b7539276094390f889161986462db7e",
+      "compressedSha256": "e2e31916b5e798a13a81e647fca15bf5a0daaa9102e7c3dc7afa8c4c59027d90"
+    }
+  },
+  "content": {
+    "notice-guard-bench.cjs": "093683ee7dd3404f5a262b622dbc1af0e35032f9f65453fb838e307c4b94c2a3"
+  },
+  "stress": [
+    {
+      "run": 1,
+      "exit": 0,
+      "sha256": "bad04afc2238a164c827c00a8f777482b25973c72e19a0c7f1727d4e0e2e53aa"
+    },
+    {
+      "run": 2,
+      "exit": 0,
+      "sha256": "d947ee2590e0c31a1cefbee6ef8c6db9d8f0195d7906140c2086c89eaabdc0ca"
+    },
+    {
+      "run": 3,
+      "exit": 0,
+      "sha256": "a864a75eb8a70927c25af5c4845be78238773390348b9163b519dc6713f0e510"
+    },
+    {
+      "run": 4,
+      "exit": 0,
+      "sha256": "d47e9ac2085c2d2f95f6788f7e59c8e28759c8296f08d51bbe187f1a3cbfa250"
+    },
+    {
+      "run": 5,
+      "exit": 0,
+      "sha256": "fd68f8d13bbca8db70f2c3a0c56f2db282c61e75479e62800cc02d35a9af3bbf"
+    },
+    {
+      "run": 6,
+      "exit": 0,
+      "sha256": "4817b28f33df42a0adbe69169a3253bd3d304c4041c1efb6c399640a698eafab"
+    },
+    {
+      "run": 7,
+      "exit": 0,
+      "sha256": "99b085f4bc51622013ec762e07fc297c886de481cd3b5c53e3703089d29881d9"
+    },
+    {
+      "run": 8,
+      "exit": 0,
+      "sha256": "f5cd5a609005973b256465cb10923767719ad0a2179f5c45ab619c5e6baae02c"
+    },
+    {
+      "run": 9,
+      "exit": 0,
+      "sha256": "f15e8eeb881a07943bc4de04e4d92b7aa6d166cfc7fbf34a0f1da45c5af6584a"
+    },
+    {
+      "run": 10,
+      "exit": 0,
+      "sha256": "7b17662f9289fd9fc4de08d36060ef0625c94be54340bb7eb9732a5b5f9f3316"
+    },
+    {
+      "run": 11,
+      "exit": 0,
+      "sha256": "2d198f8453b4787926925c2951609ada5a0b703df434d810105508d7ebe1ff61"
+    },
+    {
+      "run": 12,
+      "exit": 0,
+      "sha256": "6b0be76fcea9826615a9c622308428c575ea3cb8d908b652a571a9c7ad20eb1f"
+    },
+    {
+      "run": 13,
+      "exit": 0,
+      "sha256": "3e7b33e9d1f560203bb2bf3e213f6e53a940f8c24dc0fc48f0fe924f15a067cb"
+    },
+    {
+      "run": 14,
+      "exit": 0,
+      "sha256": "dcdb18e748cf5df06e405356b0f6c9514596f99d7269259767755124f9242f78"
+    },
+    {
+      "run": 15,
+      "exit": 0,
+      "sha256": "462bc83b09a34c2d74a68996260cae61de91b9c59d4372505bcfb1efa759d152"
+    },
+    {
+      "run": 16,
+      "exit": 0,
+      "sha256": "e7fe2efd957f0ecf14bd9ea78b8a499b82eab3a125aa447e0f977b4c3695f3f2"
+    },
+    {
+      "run": 17,
+      "exit": 0,
+      "sha256": "ea1f97c2f83daa4232f8e09cc168a36340c3952b41da9204a1657ee34f85c5b3"
+    },
+    {
+      "run": 18,
+      "exit": 0,
+      "sha256": "f6c23ed3b3b7908a084705cac69679c839a72376bdcba4272f010c9f78af515d"
+    },
+    {
+      "run": 19,
+      "exit": 0,
+      "sha256": "8984df2f10e3953a950972f33c40881e20526138ea429af01fa7e17ba955b5b1"
+    },
+    {
+      "run": 20,
+      "exit": 0,
+      "sha256": "a1e966bebc1a6046130754988f9a89628dffdbf5ce0c318cf9978764177ab2b3"
+    },
+    {
+      "run": 21,
+      "exit": 0,
+      "sha256": "4f30fd4c8cd2ac8f1aa694c13b7777aa0bcf9c9bd3e64e6d95e59469958ef074"
+    },
+    {
+      "run": 22,
+      "exit": 0,
+      "sha256": "5d964ba603189dcdb9e666f447fb826b3562dd53c59971a0c651723754b602f3"
+    },
+    {
+      "run": 23,
+      "exit": 0,
+      "sha256": "a57bbb4731bb5f2ca04594ce90bbd6b53badad0fe7be202052369a66d53b6849"
+    },
+    {
+      "run": 24,
+      "exit": 0,
+      "sha256": "a980ecabe1732bf2965cc558966b5f1e0d8bc3ae617db0d08086a7216b8430ff"
+    }
+  ],
+  "combinedFiles": [
+    "V6_BO/tests/repair-pattern-candidate-budget.test.js",
+    "V6_BO/tests/repair-pattern-delivery.test.js",
+    "V6_BO/tests/repair-pattern-evaluation.test.js",
+    "V6_BO/tests/repair-pattern-observation-reader.test.js",
+    "V6_BO/tests/repair-pattern-research.test.js",
+    "V6_BO/tests/repair-pattern-runtime-plan.test.js",
+    "V6_BO/tests/repair-pattern-second-review.test.js",
+    "V6_BO/tests/repair-pattern-server-wiring.test.js",
+    "V6_BO/tests/e1-workspace-archive-integrity.test.js",
+    "V6_BO/tests/research-workspace-durability.test.js",
+    "V6_BO/tests/research-workspace-store.test.js"
+  ],
+  "benchmark": {
+    "scope": "one private test journal, 2 committed rows, 3 warmups and 80 sequential reads, isolated packet-free lookup; root directory on Linux local disk; no real timing claim for market or risk traffic",
+    "before": {
+      "at": "2026-12-01T15:44:11.733Z",
+      "node": "v24.22.3",
+      "count": 80,
+      "warmups": 3,
+      "unit": "ms",
+      "median": 0.370028,
+      "p95": 0.728574,
+      "maximum": 3.742651,
+      "samples": [
+        0.700777,
+        1.647023,
+        0.482888,
+        3.742651,
+        0.410409,
+        0.466032,
+        0.653605,
+        0.482518,
+        0.411751,
+        0.515007,
+        0.3051,
+        0.480845,
+        0.36522,
+        0.728574,
+        0.814618,
+        0.378721,
+        0.341925,
+        0.323047,
+        0.461766,
+        0.459222,
+        0.360844,
+        0.347053,
+        0.273302,
+        0.317138,
+        0.471531,
+        0.317528,
+        0.658523,
+        0.298631,
+        0.354324,
+        0.467625,
+        0.336678,
+        0.294884,
+        0.265771,
+        0.27139,
+        0.710261,
+        0.436638,
+        0.33155,
+        0.302486,
+        0.399793,
+        0.667366,
+        0.510149,
+        0.4446,
+        0.347204,
+        0.661688,
+        0.586494,
+        0.427515,
+        0.472051,
+        0.255926,
+        0.251049,
+        0.301985,
+        0.370028,
+        0.4648,
+        0.357058,
+        0.348105,
+        0.541196,
+        0.270598,
+        0.345912,
+        0.580405,
+        0.413924,
+        0.409398,
+        0.2718,
+        0.373884,
+        0.347124,
+        0.341695,
+        0.735899,
+        0.339943,
+        0.300002,
+        0.398981,
+        0.269857,
+        0.247203,
+        0.288404,
+        0.252911,
+        0.234964,
+        0.233472,
+        0.281525,
+        0.312731,
+        0.270178,
+        0.720717,
+        0.372602,
+        0.476708
+      ]
+    },
+    "after": {
+      "at": "2026-12-01T15:44:12.014Z",
+      "node": "v24.22.3",
+      "count": 80,
+      "warmups": 3,
+      "unit": "ms",
+      "median": 2.151378,
+      "p95": 3.321774,
+      "maximum": 6.209821,
+      "samples": [
+        6.209821,
+        2.021637,
+        2.167237,
+        2.71949,
+        2.151378,
+        2.175319,
+        2.615608,
+        2.543023,
+        3.321774,
+        3.131035,
+        2.425967,
+        2.158785,
+        1.80475,
+        2.046935,
+        1.937882,
+        1.70446,
+        2.04977,
+        2.207478,
+        2.797036,
+        2.029559,
+        2.04984,
+        5.606732,
+        2.242005,
+        2.07565,
+        2.745088,
+        2.564777,
+        2.399988,
+        3.558244,
+        3.199704,
+        2.38123,
+        2.187518,
+        1.813043,
+        1.925823,
+        1.873384,
+        2.329231,
+        1.904451,
+        2.034477,
+        1.998433,
+        2.08922,
+        1.780474,
+        1.955508,
+        2.119005,
+        1.738711,
+        2.074397,
+        2.519699,
+        2.328004,
+        1.741836,
+        1.706348,
+        1.789688,
+        2.594902,
+        1.964161,
+        3.831867,
+        2.498276,
+        1.74489,
+        2.482993,
+        1.995058,
+        2.078103,
+        1.848206,
+        2.054367,
+        2.787011,
+        2.621803,
+        2.369382,
+        2.252325,
+        2.007657,
+        2.035269,
+        1.672161,
+        1.567172,
+        1.935998,
+        1.957361,
+        2.17529,
+        2.00342,
+        2.267018,
+        2.156932,
+        2.276752,
+        2.292176,
+        1.873785,
+        2.224633,
+        2.377303,
+        2.523154,
+        2.146546
+      ]
+    }
+  }
+}

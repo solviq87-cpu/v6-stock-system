@@ -12,7 +12,7 @@ const validTime=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
 const quarterDay=d=>day(d)&&/-(?:03-31|06-30|09-30|12-31)$/.test(d);
 const chinaDay=t=>new Date(t+28800000).toISOString().slice(0,10);
 function validFinancialDataset(d,symbol,kind,asOf){
- return validTime(asOf)&&d&&d.simulated!==true&&d.retracted!==true&&d.symbol===symbol&&d.kind===kind&&
+ return validTime(asOf)&&d&&!excluded(d)&&d.symbol===symbol&&d.kind===kind&&
   d.status==='observed-unverified'&&d.source==='eastmoney-financials'&&typeof d.rawHash==='string'&&/^[a-f0-9]{64}$/.test(d.rawHash)&&
   validTime(d.receivedAt)&&d.receivedAt<=asOf&&Array.isArray(d.records)&&d.records.length>0&&d.records.length<=12&&
   d.records.every((r,i)=>r&&quarterDay(r.reportDate)&&day(r.publicationDate)&&day(r.updatedDate)&&
@@ -23,7 +23,32 @@ function validFinancialDataset(d,symbol,kind,asOf){
 function sameQuarterAnchor(row,anchor){
  return !!anchor&&row.reportDate===anchor.reportDate&&row.publicationDate===anchor.publicationDate&&row.updatedDate===anchor.updatedDate;
 }
-const reference='https://github.com/akfamily/akshare/blob/main/akshare/stock/issue/stock_finance_sina.py';
+function cashRatioStatus(row){
+ const {NCO_NETPROFIT:ratio,JYXJLYYSR:cashToRevenue,XSJLL:netMargin,TOTALOPERATEREVE:revenue}=row.values;
+ if(row.organizationType!=='通用')return 'scope-unverified';
+ if(![ratio,cashToRevenue,netMargin,revenue].every(finite))return 'inputs-missing';
+ // Cash quality for losses or zero profit needs a different interpretation.
+ if(revenue<=0||netMargin<=0)return 'denominator-inapplicable';
+ const calculated=100*cashToRevenue/netMargin;
+ // Percent versus ratio and decimal rounding are checked on the same receipt.
+ // Only publish the supplier value. Never substitute the calculated value.
+ return finite(calculated)&&Math.abs(calculated-ratio)<=1e-8*Math.max(1,Math.abs(ratio))
+  ?'observed-unverified':'source-field-conflict';
+}
+function latestCashRatioCheck(financials,{code,asOf}){
+ const period=financials?.datasets?.period;
+ if(!usableFinancialSource(financials,code)||!validFinancialDataset(period,code,'period',asOf))return null;
+ const record=period.records.at(-1),status=cashRatioStatus(record);
+ return {status,value:status==='observed-unverified'?record.values.NCO_NETPROFIT:null,
+  reportDate:record.reportDate,updatedDate:record.updatedDate,receivedAt:period.receivedAt,
+  source:period.source,rawHash:period.rawHash};
+}
+function usableFinancialSource(financials,code){
+ return codeOK(code)&&financials?.symbol===code&&financials.source==='eastmoney-financials'&&!excluded(financials);
+}
+function excluded(value){
+ return ['simulated','synthetic','mock','fixture','demo','retracted','readOnlyBackup','modelGenerated'].some(k=>value[k]===true);
+}
 function targetFor(symbol,kind){
  if(!codeOK(symbol)||!['period','quarter'].includes(kind))throw Error('财务请求身份无效');
  const filter='(SECUCODE="'+symbol+(symbol.startsWith('6')?'.SH':'.SZ')+'")';
@@ -57,12 +82,12 @@ function parseFinancials(raw,{symbol,kind,receivedAt,period}){
   const values=Object.fromEntries(['ROEJQ','ZCFZL','PARENTNETPROFITTZ','TOTALOPERATEREVETZ','NCO_NETPROFIT'].map(k=>[k,finite(r[k])?r[k]:null]));
   // Optional F10 fields retain supplier units and the exact same revision
   // receipt. Never infer a missing cash-flow/profit ratio from another field.
-  for(const k of ['XSMLL','XSJLL','EPSJB','MGJYXJJE','YSZKZZTS','CHZZTS','LD','SD'])if(Object.hasOwn(r,k))values[k]=finite(r[k])?r[k]:null;
-  records.push({reportDate,publicationDate,updatedDate,periodKind:kind,currency:'CNY',publicationBasis:kind==='quarter'?'same-report-period-receipt':'supplier-row',values});
+  for(const k of ['JYXJLYYSR','TOTALOPERATEREVE','XSMLL','XSJLL','EPSJB','MGJYXJJE','YSZKZZTS','CHZZTS','LD','SD'])if(Object.hasOwn(r,k))values[k]=finite(r[k])?r[k]:null;
+  records.push({reportDate,publicationDate,updatedDate,...(kind==='period'&&r.ORG_TYPE==='通用'?{organizationType:'通用'}:{}),periodKind:kind,currency:'CNY',publicationBasis:kind==='quarter'?'same-report-period-receipt':'supplier-row',values});
  }
  records.sort((a,b)=>a.reportDate.localeCompare(b.reportDate));
  return {symbol,kind,source:'eastmoney-financials',status:records.length?'observed-unverified':'unknown',receivedAt,
-  rawHash:createHash('sha256').update(bytes).digest('hex'),...(kind==='quarter'?{periodRawHash:period.rawHash}:{}),records,reference,
+  rawHash:createHash('sha256').update(bytes).digest('hex'),...(kind==='quarter'?{periodRawHash:period.rawHash}:{}),records,reference:'https://emweb.securities.eastmoney.com/PC_HSF10/NewFinanceAnalysis/Index?type=web&code='+(symbol.startsWith('6')?'sh':'sz')+symbol,
   availabilityBasis:'local-receipt-of-this-revision; publication-and-update-have-date-precision',...flags};
 }
 async function fetchPublicStockFinancials({symbol}={},dependencies={}){
@@ -91,7 +116,7 @@ async function fetchPublicStockFinancials({symbol}={},dependencies={}){
  return {schemaVersion:1,symbol,source:'eastmoney-financials',datasets,errors,rawEvidence,...flags};
 }
 function financialFeatures(financials,{code,asOf}){
- if(!codeOK(code)||!validTime(asOf)||financials?.symbol!==code||financials.source!=='eastmoney-financials'||financials.simulated===true||financials.retracted===true)return {};
+ if(!validTime(asOf)||!usableFinancialSource(financials,code))return {};
  const output={};
  const units={operatingCashToProfit:'ratio',basicEps:'CNY/share',operatingCashPerShare:'CNY/share',operatingCashPerSharePriorYear:'CNY/share',receivableDays:'days',inventoryDays:'days',receivableDaysPriorYear:'days',inventoryDaysPriorYear:'days',currentRatio:'ratio',quickRatio:'ratio'};
  const put=(field,value,d,r)=>{if(finite(value))output[field]={code,value,unit:units[field]||'percent',source:'eastmoney-financials',
@@ -109,7 +134,8 @@ function financialFeatures(financials,{code,asOf}){
    for(const [field,raw] of [['grossMarginPctPriorYear','XSMLL'],['netMarginPctPriorYear','XSJLL'],['receivableDaysPriorYear','YSZKZZTS'],['inventoryDaysPriorYear','CHZZTS']])put(field,prior.values[raw],period,prior);
   }
   // ROE is the actual report-period cumulative percentage, never annualized.
-  // NCO_NETPROFIT and FCFF fields remain unmapped until source unit semantics are verified.
+  if(cashRatioStatus(r)==='observed-unverified')put('operatingCashToProfit',r.values.NCO_NETPROFIT,period,r);
+  // Free cash flow has a different numerator and remains a separate requirement.
  }
  if(validFinancialDataset(quarter,code,'quarter',asOf)&&validFinancialDataset(period,code,'period',asOf)&&
    quarter.periodRawHash===period.rawHash&&quarter.receivedAt>=period.receivedAt&&quarter.records.every(r=>sameQuarterAnchor(r,period.records.find(p=>p.reportDate===r.reportDate)))){
@@ -120,4 +146,4 @@ function financialFeatures(financials,{code,asOf}){
  }
  return output;
 }
-module.exports={targetFor,requestFinancialBytes,parseFinancials,fetchPublicStockFinancials,financialFeatures};
+module.exports={targetFor,requestFinancialBytes,parseFinancials,fetchPublicStockFinancials,financialFeatures,latestCashRatioCheck};

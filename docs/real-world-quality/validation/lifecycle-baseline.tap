@@ -1,0 +1,428 @@
+TAP version 13
+# Subtest: 15:00 is a strict close boundary, including UTC-hosted market clocks
+ok 1 - 15:00 is a strict close boundary, including UTC-hosted market clocks
+  ---
+  duration_ms: 1.291337
+  type: 'test'
+  ...
+# Subtest: same-day populated post-close changes cannot replace any saved market card; exceptions stay current
+ok 2 - same-day populated post-close changes cannot replace any saved market card; exceptions stay current
+  ---
+  duration_ms: 10.218244
+  type: 'test'
+  ...
+# Subtest: post-close index uses later original observation while candidate evidence remains frozen
+ok 3 - post-close index uses later original observation while candidate evidence remains frozen
+  ---
+  duration_ms: 3.031349
+  type: 'test'
+  ...
+# Subtest: throttled last frame is fsynced at close and survives a new process/store
+ok 4 - throttled last frame is fsynced at close and survives a new process/store
+  ---
+  duration_ms: 3.676162
+  type: 'test'
+  ...
+# Subtest: restoring an older mixed-scope fast-move cache discards its stock list
+ok 5 - restoring an older mixed-scope fast-move cache discards its stock list
+  ---
+  duration_ms: 0.993188
+  type: 'test'
+  ...
+# Subtest: pending computation crossing close cannot be remembered; force and nonempty recalculation do not bypass freeze
+ok 6 - pending computation crossing close cannot be remembered; force and nonempty recalculation do not bypass freeze
+  ---
+  duration_ms: 2.266416
+  type: 'test'
+  ...
+# Subtest: restored card rows recover their own dating metadata instead of borrowing a newer frame
+ok 7 - restored card rows recover their own dating metadata instead of borrowing a newer frame
+  ---
+  duration_ms: 3.832067
+  type: 'test'
+  ...
+# Subtest: unknown and prior-session quote days cannot seed a purported current-session snapshot
+ok 8 - unknown and prior-session quote days cannot seed a purported current-session snapshot
+  ---
+  duration_ms: 0.472652
+  type: 'test'
+  ...
+# Subtest: empty transient card result retains the previous nonempty card, failed result never commits
+ok 9 - empty transient card result retains the previous nonempty card, failed result never commits
+  ---
+  duration_ms: 1.903279
+  type: 'test'
+  ...
+# Subtest: missing close snapshot is explicit and is not written from after-close output
+ok 10 - missing close snapshot is explicit and is not written from after-close output
+  ---
+  duration_ms: 1.037494
+  type: 'test'
+  ...
+# Subtest: weekend and pre-open reads hold the old day; new real session can replace it
+ok 11 - weekend and pre-open reads hold the old day; new real session can replace it
+  ---
+  duration_ms: 4.754137
+  type: 'test'
+  ...
+# Subtest: corrupt private snapshot reports a bounded code and keeps current data untouched
+ok 12 - corrupt private snapshot reports a bounded code and keeps current data untouched
+  ---
+  duration_ms: 1.893794
+  type: 'test'
+  ...
+# Subtest: only matching 09:25 prints and original dated minute ledger produce an observation
+ok 13 - only matching 09:25 prints and original dated minute ledger produce an observation
+  ---
+  duration_ms: 2.872471
+  type: 'test'
+  ...
+# Subtest: THS requires both the published session date and an exact opening seal epoch
+ok 14 - THS requires both the published session date and an exact opening seal epoch
+  ---
+  duration_ms: 1.510828
+  type: 'test'
+  ...
+# Subtest: index reads start before stock initialization, coalesce, reject future and cross-day rows and preserve the newest price
+ok 15 - index reads start before stock initialization, coalesce, reject future and cross-day rows and preserve the newest price
+  ---
+  duration_ms: 7.586066
+  type: 'test'
+  ...
+# Subtest: Sina fallback parses exchange dates and yuan prices without replacing malformed quotes
+ok 16 - Sina fallback parses exchange dates and yuan prices without replacing malformed quotes
+  ---
+  duration_ms: 0.794117
+  type: 'test'
+  ...
+# Subtest: post-open cold start reconstructs a separate shortlist, frozen records survive restart and cannot cross dates
+ok 17 - post-open cold start reconstructs a separate shortlist, frozen records survive restart and cannot cross dates
+  ---
+  duration_ms: 3.57601
+  type: 'test'
+  ...
+# Subtest: pre-match indicative quotes expire, and never become executed auction volume at 09:25
+ok 18 - pre-match indicative quotes expire, and never become executed auction volume at 09:25
+  ---
+  duration_ms: 0.933197
+  type: 'test'
+  ...
+# Subtest: auction receipts distinguish provider failures from completed comparisons and keep known seals
+ok 19 - auction receipts distinguish provider failures from completed comparisons and keep known seals
+  ---
+  duration_ms: 7.650804
+  type: 'test'
+  ...
+# Subtest: one closing observation is collected after 15:00 and weekends start no quote jobs
+ok 20 - one closing observation is collected after 15:00 and weekends start no quote jobs
+  ---
+  duration_ms: 3.220255
+  type: 'test'
+  ...
+# Subtest: Friday public pools and provider times survive Sunday cold restart without changing execution state
+ok 21 - Friday public pools and provider times survive Sunday cold restart without changing execution state
+  ---
+  duration_ms: 22.900193
+  type: 'test'
+  ...
+# Subtest: weekend empty or recomputed results cannot overwrite Friday durable pools
+ok 22 - weekend empty or recomputed results cannot overwrite Friday durable pools
+  ---
+  duration_ms: 2.651968
+  type: 'test'
+  ...
+# Subtest: failed weekend capture is retried without replacing its frozen original rows
+ok 23 - failed weekend capture is retried without replacing its frozen original rows
+  ---
+  duration_ms: 4.167933
+  type: 'test'
+  ...
+# Subtest: last throttled capture is flushed after the market closes and survives restart
+ok 24 - last throttled capture is flushed after the market closes and survives restart
+  ---
+  duration_ms: 6.055519
+  type: 'test'
+  ...
+# Subtest: same-session transient empty pool retains last valid rows
+ok 25 - same-session transient empty pool retains last valid rows
+  ---
+  duration_ms: 3.955253
+  type: 'test'
+  ...
+# Subtest: unknown, received-only, future and weekend quote clocks never manufacture Friday data
+ok 26 - unknown, received-only, future and weekend quote clocks never manufacture Friday data
+  ---
+  duration_ms: 1.226088
+  type: 'test'
+  ...
+# Subtest: later valid provider session replaces Friday and older pools retain their own source day
+ok 27 - later valid provider session replaces Friday and older pools retain their own source day
+  ---
+  duration_ms: 3.851205
+  type: 'test'
+  ...
+# Subtest: corrupt disk snapshot fails closed without leaking contents
+ok 28 - corrupt disk snapshot fails closed without leaking contents
+  ---
+  duration_ms: 2.194528
+  type: 'test'
+  ...
+# Subtest: month/year and long-holiday recovery use actual dates rather than numeric YYYYMMDD subtraction
+ok 29 - month/year and long-holiday recovery use actual dates rather than numeric YYYYMMDD subtraction
+  ---
+  duration_ms: 2.918429
+  type: 'test'
+  ...
+# Subtest: Sunday cold startup can fill a missing pool later from the same Friday original quotes
+ok 30 - Sunday cold startup can fill a missing pool later from the same Friday original quotes
+  ---
+  duration_ms: 7.142407
+  type: 'test'
+  ...
+# Subtest: malformed typed snapshot fields cannot break state response collection methods
+ok 31 - malformed typed snapshot fields cannot break state response collection methods
+  ---
+  duration_ms: 0.967799
+  type: 'test'
+  ...
+# Subtest: display session follows Shanghai market hours on UTC, Shanghai and US hosts
+ok 32 - display session follows Shanghai market hours on UTC, Shanghai and US hosts
+  ---
+  duration_ms: 18.571097
+  type: 'test'
+  ...
+# Subtest: mixed or undated pools never borrow the index day, including older saved snapshots
+ok 33 - mixed or undated pools never borrow the index day, including older saved snapshots
+  ---
+  duration_ms: 3.815016
+  type: 'test'
+  ...
+# Subtest: Monday open with only Friday quotes stays explicitly historical and preserves public plan cards
+ok 34 - Monday open with only Friday quotes stays explicitly historical and preserves public plan cards
+  ---
+  duration_ms: 1.789508
+  type: 'test'
+  ...
+# Subtest: Shanghai close and next wake respect weekends, preopen, lunch, and the exchange holiday calendar
+ok 35 - Shanghai close and next wake respect weekends, preopen, lunch, and the exchange holiday calendar
+  ---
+  duration_ms: 0.879015
+  type: 'test'
+  ...
+# (node:270170) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/fayo-real-stage-baseline/V6_BO/public/nova/market.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /tmp/fayo-real-stage-baseline/V6_BO/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: market-wide close and intraday validate all bins, original session, age and one shared collection
+ok 36 - market-wide close and intraday validate all bins, original session, age and one shared collection
+  ---
+  duration_ms: 4.793596
+  type: 'test'
+  ...
+# Subtest: one collection feeds both clients, prefers original THS reasons and survives empty retries
+ok 37 - one collection feeds both clients, prefers original THS reasons and survives empty retries
+  ---
+  duration_ms: 22.149656
+  type: 'test'
+  ...
+# Subtest: fresh Sunday workspaces share the dated close, 28 THS causes, and actual first and second boards without creating strategy hits
+ok 38 - fresh Sunday workspaces share the dated close, 28 THS causes, and actual first and second boards without creating strategy hits
+  ---
+  duration_ms: 23.226323
+  type: 'test'
+  ...
+# Subtest: late THS evidence enriches the saved same-day members even when the pool provider is offline
+ok 39 - late THS evidence enriches the saved same-day members even when the pool provider is offline
+  ---
+  duration_ms: 1.580022
+  type: 'test'
+  ...
+# Subtest: native THS daily review accepts the published session and close text only
+ok 40 - native THS daily review accepts the published session and close text only
+  ---
+  duration_ms: 4.906016
+  type: 'test'
+  ...
+# Subtest: a bad 15:00 index cannot replace the original pre-close print on either dashboard
+not ok 41 - a bad 15:00 index cannot replace the original pre-close print on either dashboard
+  ---
+  duration_ms: 2.145715
+  type: 'test'
+  location: '/tmp/fayo-real-stage-baseline/V6_BO/tests/real-world-session-lifecycle.test.js:23:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"sourceConflict":true}
+    
+    3001 !== 3000
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3000
+  actual: 3001
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/fayo-real-stage-baseline/V6_BO/tests/real-world-session-lifecycle.test.js:31:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: one conflicting latest original tick cannot be resolved by array order or an older close
+not ok 42 - one conflicting latest original tick cannot be resolved by array order or an older close
+  ---
+  duration_ms: 1.443666
+  type: 'test'
+  location: '/tmp/fayo-real-stage-baseline/V6_BO/tests/real-world-session-lifecycle.test.js:36:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   {
+    +     canNotify: false,
+    +     canTrade: false,
+    +     code: '1.000001',
+    +     freshness: 'stale',
+    +     missingReason: 'stale-original-time',
+    +     mode: 'public-unverified',
+    +     pct: 0,
+    +     price: 3001,
+    +     quoteAgeMs: 10800000,
+    +     quoteAt: 1796022000000,
+    +     quoteSource: 'tencent-index',
+    +     quoteStatus: 'stale',
+    +     receivedAt: 1796022000000,
+    +     source: 'tencent-index',
+    +     tradeDate: '2026-11-30',
+    +     verifiedLive: false
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      code: '1.000001'
+      price: 3001
+      pct: 0
+      quoteSource: 'tencent-index'
+      quoteAt: 1796022000000
+      receivedAt: 1796022000000
+      source: 'tencent-index'
+      tradeDate: '2026-11-30'
+      mode: 'public-unverified'
+      quoteAgeMs: 10800000
+      quoteStatus: 'stale'
+      freshness: 'stale'
+      missingReason: 'stale-original-time'
+      canTrade: false
+      canNotify: false
+      verifiedLive: false
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/fayo-real-stage-baseline/V6_BO/tests/real-world-session-lifecycle.test.js:42:14)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: consistent duplicate prints and distinct provider rounding retain a genuine zero
+not ok 43 - consistent duplicate prints and distinct provider rounding retain a genuine zero
+  ---
+  duration_ms: 0.359592
+  type: 'test'
+  location: '/tmp/fayo-real-stage-baseline/V6_BO/tests/real-world-session-lifecycle.test.js:49:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    3001.01 !== 3001
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3001
+  actual: 3001.01
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/fayo-real-stage-baseline/V6_BO/tests/real-world-session-lifecycle.test.js:54:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: PC and mobile restore the same frozen observation and cannot promote a saved or refreshed card
+not ok 44 - PC and mobile restore the same frozen observation and cannot promote a saved or refreshed card
+  ---
+  duration_ms: 5.026488
+  type: 'test'
+  location: '/tmp/fayo-real-stage-baseline/V6_BO/tests/real-world-session-lifecycle.test.js:62:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    the capture could not know the 15:00 tick
+    
+    3001 !== 3000
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3000
+  actual: 3001
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/fayo-real-stage-baseline/V6_BO/tests/real-world-session-lifecycle.test.js:79:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: calendar-backed preopen, lunch, regular close, weekend and exchange holidays preserve the session boundary
+ok 45 - calendar-backed preopen, lunch, regular close, weekend and exchange holidays preserve the session boundary
+  ---
+  duration_ms: 0.571762
+  type: 'test'
+  ...
+# Subtest: invalid, same-day and backward calendar results cannot announce a new opening time
+not ok 46 - invalid, same-day and backward calendar results cannot announce a new opening time
+  ---
+  duration_ms: 0.277839
+  type: 'test'
+  location: '/tmp/fayo-real-stage-baseline/V6_BO/tests/real-world-session-lifecycle.test.js:104:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    2026-11-31
+    + actual - expected
+    
+    + 1796087700000
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual: 1796087700000
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/fayo-real-stage-baseline/V6_BO/tests/real-world-session-lifecycle.test.js:106:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 41
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 250.500792

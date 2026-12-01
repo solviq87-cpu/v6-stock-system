@@ -1,0 +1,38 @@
+{
+  "baseline": {
+    "artifact": "receipt-baseline.tap.gz",
+    "sha256": "e6c10460b071f8089fc9d67b512955b7bcc71452d29cd1d40ffd3fdf4edb135e",
+    "compressedSha256": "4dd445d0364465ec6c9a0a02839b3323d866fc5d775825cf8911956bd5562c3e",
+    "tap": {
+      "tests": 49,
+      "pass": 43,
+      "fail": 6,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  },
+  "repaired": {
+    "artifact": "receipt-repaired.tap.gz",
+    "sha256": "c78c8f7b33048e36affccb53f947f11518356c21edbe9826d775e428f32a8103",
+    "compressedSha256": "9ba3ec914f9efe57c9adf8ba70f8f6776f66195c61249b1acb2cc5628fd8ea0e",
+    "tap": {
+      "tests": 49,
+      "pass": 49,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  },
+  "combined": {
+    "artifact": "receipt-combined.tap.gz",
+    "sha256": "2bc81ddfcc77fc9e4b0b93a693df634d35ffd8b89d4ec71acfee9bae6fe105a7",
+    "compressedSha256": "626948233909e6ac44e3e4d78e93434cc0188ca0395d7fb188fac65e229d32e2",
+    "tap": {
+      "tests": 163,
+      "pass": 163,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  }
+}

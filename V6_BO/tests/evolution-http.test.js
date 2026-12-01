@@ -59,3 +59,19 @@ test('original quotes are read only after authorization and validated symbol sel
  const historical=await call({query:'?symbol=600001&asOf='+String(now-6000),readQuote});
  assert.equal(historical.calls[0].latestQuote,null,'a current wire quote cannot replace historical plan observations');
 });
+
+test('only the homepage read retries a busy archive with its original authority and as-of',async()=>{
+ const headers={'x-v6-research-view':'home'},busy={ok:false,httpStatus:503,code:'WORKSPACE_BUSY'};
+ let reads=0;
+ const recovered=await call({headers,job:async()=>++reads===1?busy:{ok:true,result:{visible:true}}});
+ assert.equal(recovered.status,200);assert.equal(reads,2);
+ assert.deepEqual(recovered.calls[0],recovered.calls[1]);
+ assert.equal(Object.hasOwn(recovered.calls[0],'input'),false);
+ for(const opts of [{},{query:'?symbol=600001',headers},{query:'?export=1',headers},
+  {method:'POST',headers,body:{action:'diagnostics',requestId:'home_request_1'}}]){
+  const r=await call({...opts,job:async()=>busy});assert.equal(r.status,503);assert.equal(r.calls.length,1);
+ }
+ let allowed=true;
+ const revoked=await call({headers,authenticate:()=>allowed?'edit':null,job:async()=>{allowed=false;return busy;}});
+ assert.equal(revoked.status,403);assert.equal(revoked.calls.length,1);
+});

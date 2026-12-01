@@ -2,6 +2,8 @@
 // Private append-only research history. It never owns accounts or production settings.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {withAccountLock}=require('./account-process-lock');
+const {spawnSync}=require('node:child_process');
+const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
 const FLAGS={researchOnly:true,canTrade:false,canNotify:false,productionWeightsChanged:false};
 const MAX_EVENTS=2000,MAX_EVENT=2*1024*1024,MAX_TOTAL=128*1024*1024;
 // Additive research projections share the original private hash chain and lock.
@@ -31,32 +33,105 @@ function privateRoot(root,create=false){
  if(fs.existsSync(full)&&fs.statSync(full).mode&0o077)throw Error('研究目录须为0700');
  return full;
 }
-function readEvents(root,{asOf=Date.now()}={}){
- if(!Number.isSafeInteger(asOf)||asOf<=0||asOf>Date.now())throw Error('研究查询时点无效');
- const dir=privateRoot(root);if(!fs.existsSync(dir))return [];
+const STAT={bigint:true};
+const fileIdentity=s=>[s.dev,s.ino,s.mode,s.nlink,s.size,s.mtimeNs,s.ctimeNs].join(':');
+const dirIdentity=s=>[s.dev,s.ino,s.mode].join(':');
+function committedNames(dir){
  const names=fs.readdirSync(dir).filter(n=>n!=='workspace.guard'&&!/^\.stage-[a-f0-9]{24}$/.test(n)).sort();
  if(names.length>MAX_EVENTS||names.some(n=>!/^\d{6}\.json$/.test(n)))throw Error('研究历史目录损坏或超限');
+ return names;
+}
+function checkedFile(file,maxBytes){
+ if(maxBytes<=0)throw Error('研究文件权限或容量无效');
+ const receipt=readBoundedJsonEvidence(file,{maxBytes,minBytes:1,rejectPublic:true,invalidJsonMessage:'研究记录JSON无效，完整性校验失败'});
+ if((receipt.stat.mode&0o077n)!==0n)throw Error('研究文件权限或容量无效');
+ return receipt;
+}
+function readVerifiedEvents(root,{asOf=Date.now()}={}){
+ if(!Number.isSafeInteger(asOf)||asOf<=0||asOf>Date.now())throw Error('研究查询时点无效');
+ const dir=privateRoot(root);if(!fs.existsSync(dir))return {rows:[],bytes:0};
+ const before=fs.lstatSync(dir,STAT);
+ if(!before.isDirectory()||(before.mode&0o077n)!==0n)throw Error('研究目录须为0700');
+ const names=committedNames(dir),identities=[],requests=new Set(),revisions=new Map(),presets=new Map();
  let previous=null,bytes=0;const out=[];
  for(const [i,name]of names.entries()){
   if(name!==String(i+1).padStart(6,'0')+'.json')throw Error('研究历史链缺失');
-  const file=path.join(dir,name),fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));let e;
-  try{const s=fs.fstatSync(fd);bytes+=s.size;if(!s.isFile()||s.mode&0o077||s.size>MAX_EVENT||bytes>MAX_TOTAL)throw Error('研究文件权限或容量无效');e=JSON.parse(fs.readFileSync(fd,'utf8'));}finally{fs.closeSync(fd);}
-  const {hash,...body}=e;
+  const file=path.join(dir,name),receipt=checkedFile(file,Math.min(MAX_EVENT,MAX_TOTAL-bytes)),e=receipt.data;
+  bytes+=receipt.raw.length;identities.push([file,fileIdentity(receipt.stat)]);
+  if(!e||typeof e!=='object'||Array.isArray(e))throw Error('研究历史完整性校验失败');
+  const {hash,...body}=e,revisionMap=e.kind==='preset'?presets:revisions,revisionKey=e.kind==='preset'?e.data?.name:e.kind;
+  const nextRevision=(revisionMap.get(revisionKey)||0)+1;
   if(e.schemaVersion!==1||e.sequence!==i+1||e.previousHash!==(previous?.hash??null)||digest(body)!==hash||
-    !EVENT_KINDS.includes(e.kind)||
+    !EVENT_KINDS.includes(e.kind)||!Object.hasOwn(e,'data')||typeof e.requestId!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(e.requestId)||requests.has(e.requestId)||
+    e.inputHash!==digest({kind:e.kind,data:e.data})||e.revision!==nextRevision||
     !Number.isSafeInteger(e.recordedAt)||e.recordedAt<=0||e.recordedAt>Date.now()||previous&&e.recordedAt<previous.recordedAt||
+    Number.isSafeInteger(e.data?.asOf)&&e.data.asOf>e.recordedAt||
     Object.keys(FLAGS).some(k=>e[k]!==FLAGS[k]))throw Error('研究历史完整性校验失败');
-  previous=e;if(e.recordedAt<=asOf&&(!Number.isSafeInteger(e.data?.asOf)||e.data.asOf<=asOf))out.push(e);
- }return out;
+  requests.add(e.requestId);revisionMap.set(revisionKey,nextRevision);
+  previous=e;if(e.recordedAt<=asOf)out.push(e);
+ }
+ // An active writer may stage files, but cannot change the committed prefix
+ // during a successful read. Check earlier files too, not just the last one.
+ for(const [file,id] of identities)if(fileIdentity(fs.lstatSync(file,STAT))!==id)throw Error('研究历史读取期间证据变化');
+ const after=fs.lstatSync(dir,STAT),endNames=committedNames(dir);
+ if(dirIdentity(before)!==dirIdentity(after)||endNames.length!==names.length||endNames.some((name,i)=>name!==names[i]))throw Error('研究历史读取期间证据变化');
+ return {rows:out,bytes};
+}
+function readEvents(root,options){return readVerifiedEvents(root,options).rows;}
+// For command readers that race the original publisher. The underlying strict reader is unchanged.
+function readEventsWithGuard(root) {
+  const dir = privateRoot(root), guard = path.join(dir, 'workspace.guard');
+  const openGuard = () => fs.openSync(guard, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+  let fd;
+  try { fd = openGuard(); } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    let entries;
+    try { entries = fs.readdirSync(dir); } catch (failure) {
+      if (failure.code === 'ENOENT') return [];
+      throw failure;
+    }
+    if (!entries.length) return [];
+    if (!entries.includes('workspace.guard')) {
+      // Some imported histories have no permanent guard. Preserve the strict
+      // reader and all its errors. Recheck if a current writer introduced one.
+      const legacy = readEvents(dir);
+      try { fd = openGuard(); } catch (failure) {
+        if (failure.code !== 'ENOENT') throw failure;
+        return legacy;
+      }
+    } else fd = openGuard();
+  }
+  try {
+    const stat = {bigint:true}, original = fs.fstatSync(fd, stat);
+    function checkGuard() {
+      const named = fs.lstatSync(guard, stat), opened = fs.fstatSync(fd, stat);
+      if (!original.isFile() || original.nlink !== 1n || original.size !== 0n || (original.mode & 0o077n) !== 0n ||
+          ['dev','ino','mode','nlink','size','mtimeNs','ctimeNs'].some(k => original[k] !== named[k] || original[k] !== opened[k]))
+        throw Error('研究档案读锁身份无效');
+    }
+    checkGuard();
+    // Share the writer's permanent kernel guard only while reading. This
+    // covers link publication and stage cleanup without retrying evidence errors.
+    const lock = spawnSync('flock', ['-s', '-w', '0.15', '-E', '75', '3'], {stdio:['ignore','ignore','ignore',fd], timeout:500});
+    if (!lock.error && lock.status === 75) {
+      checkGuard();
+      throw Object.assign(Error('研究档案读锁暂忙'), {lockCode:'ACCOUNT_BUSY'});
+    }
+    if (lock.error || lock.status !== 0) throw Error('研究档案读锁无法确认');
+    checkGuard();
+    const events = readEvents(dir);
+    checkGuard();
+    return events;
+  } finally { fs.closeSync(fd); }
 }
 function confirmEventFile(file,event){
- const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
+ const receipt=checkedFile(file,MAX_EVENT);
+ if(encode(receipt.data)!==encode(event))throw Error('研究保存读回不一致');
+ const id=fileIdentity(receipt.stat),fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
  try{
-  const st=fs.fstatSync(fd);
-  if(!st.isFile()||st.mode&0o077||st.size<=0||st.size>MAX_EVENT)throw Error('研究保存文件权限或容量无效');
-  let stored;try{stored=JSON.parse(fs.readFileSync(fd,'utf8'));}catch(e){if(e instanceof SyntaxError)throw Error('研究保存读回无效');throw e;}
-  if(encode(stored)!==encode(event))throw Error('研究保存读回不一致');
+  if(fileIdentity(fs.fstatSync(fd,STAT))!==id||fileIdentity(fs.lstatSync(file,STAT))!==id)throw Error('研究保存读回不一致');
   fs.fsyncSync(fd);
+  if(fileIdentity(fs.fstatSync(fd,STAT))!==id||fileIdentity(fs.lstatSync(file,STAT))!==id)throw Error('研究保存读回不一致');
  }finally{fs.closeSync(fd);}
 }
 function confirmCommit(dir,event){
@@ -80,10 +155,10 @@ function appendEvent(root,kind,data,{requestId,expectedRevision,now=Date.now(),b
  authorized();
  const dir=privateRoot(root,true);
  return withAccountLock(path.join(dir,'workspace'),()=>{
-  const events=readEvents(dir),old=events.find(e=>e.requestId===requestId);
-  if(old){if(old.inputHash!==inputHash)throw Error('同请求ID内容冲突');authorized({events,now,reused:true,existing:old});confirmCommit(dir,old);return {...old,reused:true};}
+  const {rows:events,bytes}=readVerifiedEvents(dir),old=events.find(e=>e.requestId===requestId);
+  if(old){if(old.inputHash!==inputHash)throw Object.assign(Error('同请求ID内容冲突'),{workspaceConflict:'request'});authorized({events,now,reused:true,existing:old});confirmCommit(dir,old);return {...old,reused:true};}
   const revision=events.filter(e=>e.kind===kind&&(kind!=='preset'||e.data.name===clean.name)).length;
-  if(expectedRevision!==undefined&&expectedRevision!==revision)throw Error('研究设置版本冲突，请重新读取');
+  if(expectedRevision!==undefined&&expectedRevision!==revision)throw Object.assign(Error('研究设置版本冲突，请重新读取'),{workspaceConflict:'revision'});
   if(events.length>=MAX_EVENTS)throw Error('研究档案达到容量，请归档后继续');
   const previous=events.at(-1);if(previous&&now<previous.recordedAt)throw Error('研究记录时钟回退，未改写历史');
   const body={schemaVersion:1,sequence:events.length+1,previousHash:previous?.hash,
@@ -92,7 +167,7 @@ function appendEvent(root,kind,data,{requestId,expectedRevision,now=Date.now(),b
   body.previousHash=previous?.hash??null;
   const event={...body,hash:digest(body)},raw=encode(event);
   if(Buffer.byteLength(raw)>MAX_EVENT)throw Error('单次研究记录超过2MiB');
-  if(events.reduce((n,e)=>n+Buffer.byteLength(encode(e)),0)+Buffer.byteLength(raw)>MAX_TOTAL)throw Error('研究档案超过128MiB');
+  if(bytes+Buffer.byteLength(raw)>MAX_TOTAL)throw Error('研究档案超过128MiB');
   const context={events,now,reused:false,existing:null};
   authorized(context);
   const temp=path.join(dir,'.stage-'+crypto.randomBytes(12).toString('hex')),target=path.join(dir,String(event.sequence).padStart(6,'0')+'.json');let fd;
@@ -120,4 +195,4 @@ function preferenceInput(value){
  return {objective:value.objective??'',horizonDays:value.horizonDays??5,maxPositionPct:value.maxPositionPct??null,
   avoidSectors:value.avoidSectors??[],excludedSymbols:value.excludedSymbols??[],unresolved:value.unresolved??[],scope:'research-preferences-only'};
 }
-module.exports={FLAGS,digest,canonical,privateRoot,readEvents,appendEvent,preferenceInput};
+module.exports={FLAGS,digest,canonical,privateRoot,readEvents,readEventsWithGuard,appendEvent,preferenceInput};

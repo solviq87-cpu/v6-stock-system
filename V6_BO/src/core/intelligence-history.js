@@ -15,6 +15,9 @@ const SOURCES = ['eastmoney-public-history', 'baostock'];
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex');
 const time = value => Number.isSafeInteger(value) && value > 0 && value < 8e15;
 const dayOf = at => new Date(at + 8 * 3600000).toISOString().slice(0, 10);
+// The existing collector waits until 16:00 Shanghai time. Use that same cutoff
+// once per receipt, including during replay of older or imported archives.
+const completedThrough = at => dayOf(at - 16 * 3600000);
 const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   Number.isFinite(Date.parse(value + 'T00:00:00Z')) && new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) === value;
 const code = value => typeof value === 'string' && /^(?:60|68|00|30)\d{4}$/.test(value);
@@ -60,12 +63,20 @@ function normalizeHistoryReceipt(receipt, {now = Date.now()} = {}) {
   const scope = requestScope(receipt.request || {}, receipt.receivedAt);
   let raw; try { raw = JSON.parse(receipt.rawText); } catch { throw Error('中心历史原始回执不是JSON'); }
   const bars = [], calendars = [], seen = new Set();
+  const closedThrough = completedThrough(receipt.startedAt);
+  let unclosedRows = 0;
   const add = (symbol, row, rawIndex, suspended, adjustmentEvidence, receivedAt = receipt.receivedAt) => {
     if (!code(symbol) || !scope.symbols.includes(symbol) || !date(row.date) || row.date < scope.start || row.date > scope.end ||
         seen.has(symbol + '|' + row.date)) throw Error('中心历史代码、日期范围或逐日唯一性不一致');
     seen.add(symbol + '|' + row.date);
     const fields = barFields(row);
     if (suspended === true && fields.volume !== 0) throw Error('停牌日不得有成交量');
+    // Use the same collection boundary for live requests and imported receipts.
+    // An intraday response remains intraday even if it is imported after close.
+    if (row.date > closedThrough) {
+      unclosedRows++;
+      return;
+    }
     bars.push({code: symbol, date: row.date, day: row.date, market: 'CN', source: receipt.source,
       upstreamGroup: receipt.source === 'baostock' ? 'baostock' : 'eastmoney', adjustment: 'hfq',
       priceAdjustment: {mode: 'hfq', provider: adjustmentEvidence}, ...fields,
@@ -131,7 +142,7 @@ function normalizeHistoryReceipt(receipt, {now = Date.now()} = {}) {
     if (days.length > 1) calendars.push({days, source: 'baostock:query_trade_dates', knownAt: receipt.receivedAt,
       sourceReceivedAt: c.receivedAt, evidenceId: receipt.rawHash + ':calendar'});
   }
-  return {bars, calendars, missing: ['逐日源端原始时刻（供应商日K仅返回日期；抓取时刻不替代源端时刻）'],
+  return {bars, calendars, unclosedRows, missing: ['逐日源端原始时刻（供应商日K仅返回日期；抓取时刻不替代源端时刻）'],
     source: receipt.source, rawHash: receipt.rawHash, receivedAt: receipt.receivedAt};
 }
 function recordReceipt(root, receipt, {now = Date.now()} = {}) {
@@ -173,28 +184,39 @@ function readReceiptHistory(root, {now = Date.now(), day = dayOf(now), maxBars =
   if (!receipts.length) {
     const out = empty('missing-receipts'); out.summary.attempts = attemptSummary(events, dayOf(now)); return out;
   }
-  const rows = new Map(), conflicts = new Set(), calendars = [], sources = new Set(); let lastReceivedAt = null;
+  const rows = new Map(), conflicts = new Map(), calendars = [], sources = new Set();
+  let lastReceivedAt = null, unclosedRows = 0;
+  const versionRef = row => ({archiveEventHash: row.lineage.archiveEventHash, rawHash: row.lineage.rawHash,
+    rawIndex: row.lineage.rawIndex, receivedAt: row.receivedAt, recordedAt: row.knownAt});
   for (const event of receipts) {
     const n = normalizeHistoryReceipt(event.data.receipt, {now});
     if (event.recordedAt < n.receivedAt) throw Error('中心历史入库早于实际取得时间');
-    sources.add(n.source); lastReceivedAt = Math.max(lastReceivedAt || 0, n.receivedAt); calendars.push(...n.calendars);
+    sources.add(n.source);
+    lastReceivedAt = Math.max(lastReceivedAt || 0, n.receivedAt);
+    unclosedRows += n.unclosedRows;
+    calendars.push(...n.calendars.map(c => ({...c, knownAt: event.recordedAt})));
     for (const row of n.bars.filter(row => row.day <= day)) {
+      row.knownAt = event.recordedAt;
+      row.lineage.archiveEventHash = event.hash;
+      row.lineage.recordedAt = event.recordedAt;
       const key = row.source + '|' + row.code + '|' + row.day, previous = rows.get(key);
       // A later provider correction cannot overwrite the historical first-known
       // value. Quarantine the conflicting key until a version-aware audit exists.
       const valueKey = value => digest(Object.fromEntries(['open', 'high', 'low', 'close', 'volume', 'amount', 'suspended'].map(k => [k, value[k]])));
-      if (previous && valueKey(previous) !== valueKey(row)) conflicts.add(key);
-      else if (!previous || row.knownAt < previous.knownAt) rows.set(key, row);
+      if (previous && valueKey(previous) !== valueKey(row)) {
+        if (!conflicts.has(key)) conflicts.set(key, {key, reason: 'same-source-historical-revision-conflict',
+          first: versionRef(previous), conflicting: versionRef(row)});
+      } else if (!previous || row.knownAt < previous.knownAt) rows.set(key, row);
     }
   }
-  for (const key of conflicts) rows.delete(key);
+  for (const key of conflicts.keys()) rows.delete(key);
   const ordered = [...rows.values()].sort((a, b) => b.day.localeCompare(a.day) || a.code.localeCompare(b.code) || a.source.localeCompare(b.source));
-  const bars = ordered.slice(0, maxBars), issues = [...conflicts].map(key => ({key, reason: 'same-source-historical-revision-conflict'}));
+  const bars = ordered.slice(0, maxBars), issues = [...conflicts.values()];
   if (ordered.length > maxBars) issues.push({reason: 'bounded-history-window', excludedRows: ordered.length - maxBars});
   return {bars, calendar: historyCalendar(calendars), summary: {status: 'received-awaiting-original-time', adjustment: 'hfq',
     receipts: receipts.length, rows: bars.length, sources: [...sources].sort(), lastReceivedAt, missingOriginalTime: bars.length,
-    quarantinedKeys: conflicts.size, issues: issues.slice(0, 20), attempts: attemptSummary(events, dayOf(now)),
-    missing: ['逐日源端原始时刻', ...(sources.size < 2 ? ['第二个独立历史来源'] : [])],
+    unclosedRows, quarantinedKeys: conflicts.size, issues: issues.slice(0, 20), attempts: attemptSummary(events, dayOf(now)),
+    missing: ['逐日源端原始时刻', ...(unclosedRows ? ['尚未取得收盘后日线回执'] : []), ...(sources.size < 2 ? ['第二个独立历史来源'] : [])],
     note: '真实后复权回执已保存；只含日期的源数据仍受原研究准入拦截。实际抓取时点不回填为历史已知时点。', canTrade: false}};
 }
 function attemptSummary(events, day) {
@@ -254,7 +276,7 @@ async function collectCenterHistory({root, symbols, start, end, allowNetwork = f
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > 15000) throw Error('历史源请求时限无效');
   if (!canWrite()) return revoked([]);
   if (!allowNetwork) return {status: 'network-not-enabled', attempts: [], missing: ['未启用既有获准研究来源采集'], canTrade: false};
-  if (end === dayOf(startedAt) && startedAt < Date.parse(end + 'T16:00:00+08:00'))
+  if (end > completedThrough(startedAt))
     return {status: 'waiting-for-close', attempts: [], missing: ['北京时间16点后的完整收盘回执'], canTrade: false};
   privateRoot(root, true);
   return withCollectionLock(root, async () => {

@@ -21,20 +21,22 @@ function createMarketSourceCadence(clock=Date.now){
   const now=readClock();
   if(now===null)return Promise.resolve(clockFailure());
   const prior=slots.get(key);
+  // Every consumer of a provider/session inherits the strictest observed cadence.
+  if(prior?.session===session)minIntervalMs=prior.minIntervalMs=Math.max(prior.minIntervalMs,minIntervalMs);
   if(prior?.pending){
    if(prior.session===session)return prior.pending.then(result=>({...result,reused:true}));
    return prior.pending.then(()=>read(key,session,minIntervalMs,collect));
   }
   if(prior?.session===session&&now>=prior.startedAt&&now-prior.startedAt<minIntervalMs)
    return Promise.resolve({...prior.result,reused:true});
-  const slot={session,startedAt:now};
+  const slot={session,startedAt:now,minIntervalMs,dispatchedAt:null};
   slots.set(key,slot);
   slot.pending=Promise.resolve().then(async()=>{
    // Scheduling and the actual supplier attempt may be separated by a delay.
    // Recheck immediately before dispatch and count cooldown from that attempt.
    const dispatchedAt=readClock();
    if(dispatchedAt===null)return clockFailure();
-   slot.startedAt=dispatchedAt;
+   slot.startedAt=dispatchedAt;slot.dispatchedAt=dispatchedAt;
    let result;
    try{result={status:'fulfilled',value:await collect(),reused:false};}
    catch(reason){result={status:'rejected',reason,reused:false};}
@@ -46,6 +48,14 @@ function createMarketSourceCadence(clock=Date.now){
   });
   return slot.pending;
  }
+ // Read-only transport health; a fulfilled callback is not verified evidence.
+ read.health=key=>{
+  const slot=slots.get(key);if(!slot)return null;
+  const status=slot.pending?(slot.dispatchedAt===null?'queued':'collecting'):
+   slot.result?.finishedAt===null?'clock-unverified':slot.result?.status==='fulfilled'?'callback-fulfilled':'callback-rejected';
+  return {session:slot.session,status,minIntervalMs:slot.minIntervalMs,dispatchedAt:slot.dispatchedAt,
+   finishedAt:slot.result?.finishedAt??null,evidenceVerified:false,canTrade:false};
+ };
  return read;
 }
 

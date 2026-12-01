@@ -1,0 +1,40 @@
+{
+  "baseline": "2f07d70dcbd153dbacdbeb6911e6ec217c3dc586",
+  "candidate": "a8befbc36da0e3c933d249d38b799ec9204a6779",
+  "code": {
+    "V6_BO/src/core/recommendation-evidence-review.js": "289651c59650a49d256f2fcf1f48b0b1744ba196",
+    "V6_BO/src/core/candidate-scan-coverage.js": "30bb4d78455173ca134f178a184649c4a9e11e9e"
+  },
+  "logs": [
+    {
+      "path": "recommendation-before.tap.gz",
+      "bytes": 3427,
+      "rawSha256": "0338332f635170463d8ddb95f26a68958ff14ef92938b476c08998c1d2326f89",
+      "gzipSha256": "fbc7d28081288ac63a1d96ed182c170e967201ae1fabdaaf1e9ed070da9a0f5c"
+    },
+    {
+      "path": "recommendation-after.tap.gz",
+      "bytes": 8345,
+      "rawSha256": "37b30e4efd89d0d7cf8016271b3cc53a48d21b3ce599e73d8c1df8edc7f53499",
+      "gzipSha256": "893cc0fe1b67572907c5ba5e029cdda8de9bb609164019149b5cddbe56ecabdc"
+    },
+    {
+      "path": "funnel-before.tap.gz",
+      "bytes": 2996,
+      "rawSha256": "672b6293a4858171fc10bb5939c92c02032b12bedc1cb42f9bedf8a57468906b",
+      "gzipSha256": "4fb4dae7cf94e409b7175bb5f37e411a7370db7fbb22c152511304215a3bc28a"
+    },
+    {
+      "path": "funnel-after.tap.gz",
+      "bytes": 4760,
+      "rawSha256": "b964eda0cd9aa27a38db5e883f435f6971cf0657d83c3e7e9c8a59ea16388278",
+      "gzipSha256": "7c72261b2f6a9977eb9b11f897082a635fac0cc1366b7c942f972e7952a02b68"
+    },
+    {
+      "path": "consumer-final.tap.gz",
+      "bytes": 1785,
+      "rawSha256": "a64ae063cdad513238415dff946d11f54a0bfc6bfc12f4dfde5fde63b08b3775",
+      "gzipSha256": "6118564ac2a8d481f4dd608dff0f74e85e42e7c9cc739a28057524a4ffcb9143"
+    }
+  ]
+}

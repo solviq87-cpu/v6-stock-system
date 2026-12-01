@@ -1,0 +1,103 @@
+{
+  "asOf": "2026-12-01T13:13:00.000Z",
+  "inputClockBasis": "local-availability-bound-only",
+  "commits": {
+    "e1": "7d37256e19cd5a945db48733e7f2dbb0a08fc087",
+    "e2": "717788bb67b850d8cd284f845c0d64d1e30ba155",
+    "e3": "07989c41bb44aa50fb226aa35c49522a41e88951"
+  },
+  "node": "v24.22.3",
+  "directory": {
+    "rawSha256": "dd01621883b54bd999e18ced1d9e1afa10863aea744a0f6bb6fbfa83367db46a",
+    "rows": 4,
+    "accepted": 4,
+    "documentId": "1225649896",
+    "publicationPrecision": "date-only-or-midnight",
+    "publishedAt": null,
+    "bridgeStatus": "e1-reviewed",
+    "reason": "SOURCE_TIME_OR_VALUE_UNQUALIFIED",
+    "e1State": "missing",
+    "e1Grade": "G0-unavailable",
+    "e1Records": 0,
+    "operatingFactConfirmed": false
+  },
+  "pdf": {
+    "rawSha256": "96ba51ebf414f841bce79b3ba019927df2f795142392e12e96a9d559e96ebb9b",
+    "bytes": 193430,
+    "pages": 12,
+    "status": "text-extracted-review",
+    "parserWarnings": false,
+    "complete": false,
+    "cash": {
+      "locations": [
+        {
+          "page": 2,
+          "sha256": "5a0a36cf7c2875500ebf10bcc8fc82aebf6be93944ee32e549a626655ba6a808",
+          "start": 117,
+          "end": 134
+        },
+        {
+          "page": 11,
+          "sha256": "5a343ec90610072fa7fef38528eb03e00d7d154d6cee27c768d65d5e4f67c238",
+          "start": 1068,
+          "end": 1085
+        }
+      ],
+      "headingPage": 10,
+      "valuePage": 11,
+      "rows": 0,
+      "reason": "UNBOUND_TABLE_CELL"
+    },
+    "profit": {
+      "locations": [
+        {
+          "page": 9,
+          "sha256": "5d0bea1fe5686ff46e3690157fa3484cdf0f234156c40df8dfbb2abe695c1e4f",
+          "start": 936,
+          "end": 953
+        },
+        {
+          "page": 9,
+          "sha256": "5d0bea1fe5686ff46e3690157fa3484cdf0f234156c40df8dfbb2abe695c1e4f",
+          "start": 1040,
+          "end": 1057
+        }
+      ],
+      "headingPage": 8,
+      "valuePage": 9,
+      "rows": 0,
+      "reason": "UNBOUND_TABLE_CELL"
+    }
+  },
+  "market": {
+    "scope": "snapshot:2026-12-01",
+    "templateSubject": "CN:600519",
+    "actualSubject": "CN:600000",
+    "source": "tencent",
+    "rawSha256": "54efcc9dede7c8cf89ee467e349e56a445f30f9e45d4888be318b7412591e470",
+    "quoteAt": "2026-12-01T08:14:47.000Z",
+    "requestStartedAt": "2026-12-01T12:32:33.557130+00:00",
+    "minAgeMsAtRequest": 15466557,
+    "maxAgeMs": 15000,
+    "sourceEligibleByClass": true,
+    "localTransportReads": 1,
+    "e2ProbeStatus": "dated-snapshot",
+    "realTimeEvidenceCount": 0,
+    "e1Reasons": [
+      "NON_OBSERVED_OR_INVALIDATED",
+      "NO_ADMISSIBLE_EVIDENCE",
+      "INDEPENDENT_GROUP_SHORTFALL",
+      "COUNTER_SEARCH_NOT_ATTESTED"
+    ],
+    "session": "session-closed",
+    "sessionNetworkRequests": 0,
+    "e2SupplySummary": {
+      "capabilityDemands": 31,
+      "registeredClassDemands": 22,
+      "catalogueClassGaps": 9,
+      "actualFieldCoverage": null,
+      "actualSourceConnectivity": null,
+      "realEvidenceAdmitted": null
+    }
+  }
+}

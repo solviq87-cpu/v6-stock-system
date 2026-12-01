@@ -13,8 +13,7 @@ const FACTOR_CATALOG=(Array.isArray(factorPack?.factors)?factorPack.factors:[])
  .map(x=>({id:text(x.id),field:text(x.field),label:text(x.label||x.field),weight:number(x.weight)}))
  .filter(x=>x.field);
 const FACTOR_FIELDS=FACTOR_CATALOG.map(x=>x.field);
-const PUSH_SENT_RE=/^(?:✅)/;
-const PUSH_FAILED_RE=/^(?:❌|🚫|⚠️|🔒|夜间静默|副本拦截|↩️)|未送达|拒收|未配置|闸门|拦截/;
+const {projectPushLogDelivery}=require('./notification-delivery-view');
 
 function factorValuesOf(row){
  const out={};
@@ -38,8 +37,8 @@ function stageMeta(stage){
   candidate:{label:'候选股票',order:5},
   history:{label:'历史推送',order:6},
   triggered:{label:'信号已触发',order:1},
-  pending:{label:'待发送',order:0},
-  sent:{label:'发送成功',order:2},
+  pending:{label:'投递待核验',order:0},
+  sent:{label:'网关受理 · 接收端未确认',order:2},
   failed:{label:'发送失败',order:3},
   expired:{label:'已失效',order:4}
  };
@@ -49,14 +48,16 @@ function stageMeta(stage){
 function normalizePushLogRecord(record){
  const ts=number(record?.ts);
  const status=text(record?.status);
+ const delivery=projectPushLogDelivery(record);
  return {
   ts,
   status,
   title:text(record?.title),
   note:text(record?.note),
   channel:text(record?.channel),
-  sent:PUSH_SENT_RE.test(status)&&status.indexOf('未发送')<0,
-  failed:PUSH_FAILED_RE.test(status)&&status.indexOf('送达结果未知')<0
+  deliveryStatus:delivery.deliveryStatus,
+  sent:delivery.gatewayAccepted===true,
+  failed:delivery.attemptFailed||delivery.deliveryStatus==='not-sent'
  };
 }
 
@@ -77,7 +78,8 @@ function pushLogIndex(pushLog){
    note:normalized.note,
    channel:normalized.channel,
    sent:normalized.sent,
-   unknown:normalized.status.includes('送达结果未知'),
+   deliveryStatus:normalized.deliveryStatus,
+   unknown:!normalized.sent&&!normalized.failed,
    failed:normalized.failed
   };
   for(const code of new Set(codes)){
@@ -91,7 +93,7 @@ function pushLogIndex(pushLog){
   const dedup=[],seen=new Set();
   for(const entry of history){
    const refs=entry.signalRefs.map(ref=>[ref.code,ref.type,ref.ts,ref.signalId||null]).sort();
-   const key=JSON.stringify([entry.ts,entry.status,entry.title,entry.channel,entry.note,refs]);
+   const key=JSON.stringify([entry.ts,entry.status,entry.deliveryStatus,entry.title,entry.channel,entry.note,refs]);
    if(seen.has(key))continue;
    seen.add(key);
    dedup.push(entry);
@@ -140,10 +142,24 @@ function conditionSummary(conditions){
  return {met,total,unknown,scope:'recorded-only',label:total?`条件满足 ${met}/${total}`:'条件待核验'};
 }
 
+function selectSignalReceipt(receipts) {
+ const attempts=new Map();
+ for(const receipt of receipts){
+  const key=JSON.stringify([receipt.ts,receipt.channel]);
+  const previous=attempts.get(key);
+  if(!previous)attempts.set(key,receipt);
+  else if(previous.deliveryStatus!==receipt.deliveryStatus||previous.failed!==receipt.failed){
+   attempts.set(key,{...previous,status:'同一通道回执冲突',deliveryStatus:'unconfirmed',sent:false,failed:false,unknown:true});
+  }
+ }
+ const distinct=[...attempts.values()];
+ return distinct.find(record=>record.sent)||distinct.find(record=>record.unknown)||distinct[0]||null;
+}
+
 function stageOfSignal(signalRow,pushRecord,candidateRow,now){
  const ts=number(signalRow?.ts)||0;
  const age=ts>0?Math.max(0,now-ts):Infinity;
- if(pushRecord?.sent)return {state:'sent',reason:'已存在可核验的发送记录'};
+ if(pushRecord?.sent)return {state:'sent',reason:'原流水有通道受理记录，设备接收及用户查看未确认'};
  if(pushRecord?.failed)return {state:'failed',reason:pushRecord.note||pushRecord.status||'发送未完成'};
  if(pushRecord?.unknown)return {state:'pending',reason:'送达结果未知，不能确认发送成功'};
  if(age>6*60*60*1000&&(!candidateRow||candidateRow.price==null)){
@@ -181,7 +197,7 @@ function pushProjection(state,rows,poolByCode,pushMeta,now){
      ref?.code===code&&ref?.type===sig.type&&ref?.ts===signalAt&&(!sig.signalId||ref.signalId===sig.signalId))):[];
   // Multiple channels describe one delivery attempt. A proven success cannot
   // be undone by another channel's later timeout or failure.
-  const pushRecord=receipts.find(record=>record.sent)||receipts.find(record=>record.unknown)||receipts[0]||null;
+  const pushRecord=selectSignalReceipt(receipts);
   const quote=number(row?.price)!==null?row:sig;
   const signalValidity=signalAt===null||signalAt<=0||signalAt>now?'unknown'
    :now-signalAt>6*60*60*1000?'invalid':'active';
@@ -224,6 +240,7 @@ function pushProjection(state,rows,poolByCode,pushMeta,now){
    triggerAt:number(sig?.ts),
    pushAt:pushRecord&&pushRecord.ts!==null?pushRecord.ts:null,
    pushStatus:text(pushRecord?.status||''),
+   deliveryStatus:pushRecord?.deliveryStatus||'unknown',
    pushChannel:text(pushRecord?.channel||''),
    pushNote:text(pushRecord?.note||''),
    rawMessage:text(sig?.msg||''),
@@ -318,7 +335,7 @@ function pushProjection(state,rows,poolByCode,pushMeta,now){
   source:'state.signals + pushlog',
   channels:{
    stageNote:'候选池、信号触发、站内展示与外发送达状态分开记录',
-   lastDispatch:pushLast&&typeof pushLast==='object'?{ret:pushLast.ret===true,sent:pushLast.sent===true,t:number(pushLast.t),why:text(pushLast.why)}:null
+   lastDispatch:pushLast&&typeof pushLast==='object'?{ret:pushLast.ret===true,sent:typeof pushLast.sent==='boolean'?pushLast.sent:null,t:number(pushLast.t),why:text(pushLast.why)}:null
   },
   throttle:pushGov&&typeof pushGov==='object'?{
    quota:number(pushGov.quota),used:number(pushGov.used),left:number(pushGov.left),

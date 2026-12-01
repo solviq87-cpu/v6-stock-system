@@ -48,6 +48,13 @@ function freeze(value) {
 }
 function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 
+function sequenceMatches(row) {
+  if (row.status === 'queued') return row.sequence === 1;
+  if (row.status === 'sending') return row.sequence === 2;
+  if (row.status === 'failed' || row.status === 'gateway-accepted') return row.sequence === 3;
+  return row.sequence === 2 || row.sequence === 3;
+}
+
 function normalizeRecord(raw) {
   try {
     if (!fields(raw, RECORD_FIELDS) || raw.schemaVersion !== 1 || !digest(raw.eventId) || !digest(raw.messageId) ||
@@ -59,7 +66,8 @@ function normalizeRecord(raw) {
     if (raw.eventId !== expected || !Object.hasOwn(OUTCOMES, raw.status)) return null;
     const outcome = OUTCOMES[raw.status];
     if (raw.gatewayAccepted !== outcome.accepted || !outcome.reasons.includes(raw.reason) ||
-      raw.status === 'queued' && raw.sequence !== 1 || raw.status !== 'queued' && raw.sequence < 2 ||
+      !sequenceMatches(raw) ||
+      ['queued','sending'].includes(raw.status) && raw.at >= raw.expiresAt ||
       raw.status === 'expired' && raw.at < raw.expiresAt) return null;
     const policy = normalizeAssistantDispatchPolicy(raw.policy, raw.eventId, raw.createdAt);
     const sourceRefs = normalizeAssistantDispatchSourceRefs(raw.sourceRefs, raw.createdAt);
@@ -109,7 +117,11 @@ function projectRuleDeliveryHistory(raw) {
     const rows = [], groups = new Map();
     for (const item of raw) {
       const record = normalizeRecord(item);
-      if (!record) return unavailable('ASSISTANT_DELIVERY_HISTORY_INVALID');
+      if (!record) {
+        const impossible = fields(item, RECORD_FIELDS) && Object.hasOwn(OUTCOMES, item.status) &&
+          Number.isSafeInteger(item.sequence) && item.sequence > 0 && !sequenceMatches(item);
+        return unavailable(impossible ? 'ASSISTANT_DELIVERY_HISTORY_CONFLICT' : 'ASSISTANT_DELIVERY_HISTORY_INVALID');
+      }
       const scope = record.policy.deliveryScope;
       if (!scope) return unavailable('ASSISTANT_DELIVERY_SCOPE_MISSING');
       // Retain the complete successfully read scope. A caller must not discard

@@ -19,17 +19,34 @@ const dayDir=(root,day)=>{
 };
 function appendChanged(root,day,type,key,value,authorize,now){
  const dir=dayDir(root,day),events=store.readEvents(dir),last=events.filter(e=>e.data.type===type).at(-1);
- if(last?.data.key===key)return last;
- return store.appendEvent(dir,'diagnostic',{type,day,key,...value},{
-  requestId:store.digest([day,type,last?.hash||null,key]),now,beforeCommit:authorize,
+ // A visible link can survive an earlier directory-fsync failure. Replay the
+ // existing request through the journal's locked readback and fsync boundary.
+ const repeat=last?.data.key===key;
+ return store.appendEvent(dir,'diagnostic',repeat?last.data:{type,day,key,...value},{
+  requestId:repeat?last.requestId:store.digest([day,type,last?.hash||null,key]),now,beforeCommit:authorize,
   beforeCommitLocked:({events:locked})=>locked.filter(e=>e.data.type===type).at(-1)?.hash===last?.hash
  });
+}
+function completedEmptyScan(scan,day,at){
+ const receipt=scan?.receipt,coverage=receipt?.coverage;
+ const count=x=>Number.isSafeInteger(x)&&x>=0;
+ return scan?.status==='finished'&&scan.outcome==='screened-empty'&&scan.enabled===true&&
+  scan.selected===0&&scan.unassessed===0&&receipt?.day===day&&clock(receipt.receivedAt)&&
+  clock(receipt.finishedAt)&&aShareCalendarDate(receipt.receivedAt)===day&&
+  receipt.receivedAt<=receipt.finishedAt&&receipt.finishedAt<=at&&
+  count(receipt.observed)&&receipt.observed>0&&coverage?.uniqueReceived===receipt.observed&&
+  coverage.positivePrices===coverage.uniqueReceived&&coverage.duplicates===0&&coverage.invalidIdentifiers===0&&
+  count(receipt.prescreened)&&receipt.prescreened<=receipt.observed&&receipt.prescreened===receipt.scored&&
+  receipt.scored===receipt.currentHistory&&receipt.evidenceMissing===0;
 }
 function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
  if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
  const at=board?.calculatedAt,day=board?.day;
  if(board?.authority!=='fayo-decision-center'||board.schemaVersion!==1||!clock(at)||at>now||now-at>15000||
     day!==aShareCalendarDate(now)||!validDay(day)||board.sessionOpen!==true||!board.scan||!Array.isArray(board.cards))throw Error('只接受当次交易时段决策');
+ const calendar=readResearchCalendar({asOf:at,calendarFile});
+ const clockInChina=new Date(at+8*3600000),minute=clockInChina.getUTCHours()*60+clockInChina.getUTCMinutes();
+ if(!calendar.tradeDates.includes(day)||!(minute>=570&&minute<690||minute>=780&&minute<897))throw Error('缺少原日期有效交易时段');
  const selected=board.cards.map(card=>{
   const q=card.quoteBasis,plan=card.plan;
   if(card.authority!==board.authority||card.day!==day||!hash(card.decisionId)||plan?.decisionId!==card.decisionId||
@@ -43,14 +60,14 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
    evidence:card.conclusion?.evidence||[],lineage:card.lineage||null};
  });
  const controls=(board.reviewControls||[]).filter(row=>!selected.some(card=>card.code===row.code)).map(row=>({...row}));
- const complete=board.scan.outcome==='screened-empty';
+ const complete=completedEmptyScan(board.scan,day,at);
  const status=selected.length?'selected':complete?'screened-empty':board.scan.outcome==='risk-blocked'?'risk-blocked':'unavailable';
  for(const row of [...selected,...controls])row.benchmarkAnchor=benchmark.forPick(board.reviewIndices||[],row.code,row.quoteAt);
  const protocol=board.reviewStudy?require('./pick-review-protocol').registration(day,at,board.ruleFingerprint,calendarFile):null;
  const value={at,status,protocol,study:board.reviewStudy||null,rule:board.ruleVersion,ruleFingerprint:board.ruleFingerprint||null,
   market:{day:board.day,metrics:board.weather.metrics||{},basis:board.weather.basis||[],missing:board.weather.missing||[]},scan:board.scan,blockedCounts:board.blockedCounts||{},reasons:board.reasons,weather:board.weather.status,selected,controls};
  // Preserve the first quote and append changed plans, membership, evidence or controls. Read time alone cannot create a revision.
- const key=store.digest({status,protocol:protocol?.fingerprint||null,study:value.study,rule:value.rule,ruleFingerprint:value.ruleFingerprint,weather:value.weather,scanStatus:board.scan.status,
+ const key=store.digest({status,protocol:protocol?.fingerprint||null,study:value.study,rule:value.rule,ruleFingerprint:value.ruleFingerprint,weather:value.weather,scanStatus:board.scan.status,scanReceipt:board.scan.receipt||null,
   selected:selected.map(s=>[s.decisionId,s.reason,s.strategies,s.sharedQuoteGroups,s.opposition,s.evidence]),controls:controls.map(r=>[r.code,r.role,r.reason])});
  return appendChanged(root,day,'daily-pick-freeze',key,value,authorize,now);
 }
@@ -116,7 +133,9 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  const previous=calendar.tradeDates.filter(d=>d<aShareCalendarDate(now)).at(-1);
  day=day||previous;
  if(!day)return {status:'calendar-unknown',day:null,rows:[],counts:null};
- const events=store.readEvents(dayDir(root,day),{asOf:now}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze');
+ const events=store.readEvents(dayDir(root,day),{asOf:now}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
+  e.data.status==='screened-empty'&&!completedEmptyScan(e.data.scan,day,e.data.at)?
+   {...e,data:{...e.data,status:'unavailable'}}:e);
  if(!frozen.length)return {status:'no-freeze',day,rows:[],counts:null};
  const first=new Map();
  for(const event of frozen){

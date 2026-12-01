@@ -1,4 +1,16 @@
 <!-- CURRENT_CHECKPOINT_START -->
+全功能真实接通专项在独立PR #667、分支 work/fayo-function-integration-validation，从主线975d587接收#666及E1/E2/E3候选，原提交与双边改动均保留，生产主线未操作。最终功能源码 056336a1c3ef86fe2a937220a14644a1474df7ce，后续只更新交接与精确验收证据。本机全量12309通过/0失败/1平台条件跳过，19文件173项组合及原双端各16步通过；前轮真实远端失败与新修复分别保留，GitHub最终检查与部署另看PR实况。
+新需求1–19项和总管原A01–A10/B01–B12共22项均在本轮核对，手机测试通知需另行授权，实际设备、部署与未来收益分轴保留。完整交接见docs/function-integration/。
+<!-- CURRENT_CHECKPOINT_END -->
+
+## 原检查点与有效成果保留
+<!-- ARCHIVED_CHECKPOINT_START -->
+真实市场全链路专项在独立PR #666。开工dev2f07d70，已接收新主线975d587（#660），最终源码冻结8c2d607。两批修复收盘证据、策略与前向登记、机会/推送、候选漏斗、跨标签授权和研究队列；历史/模拟/真实接口/前向/实机/部署分轴见[完整交接](docs/real-world-quality/README.md)。
+专项原始失败与修复回执、双端路径和性能负向影响均保留。未来交易日和真实净收益未编造，正式部署未执行。下方保留上一检查点原文。
+<!-- ARCHIVED_CHECKPOINT_END -->
+
+## 上一专项检查点保留
+
 首页与候选区的零入选共用原后台扫描完成状态。关停、休市、上游失效和未完成分别显示原因，原始名单与筛选回执沿用原存储。
 研究决策、策略、回测、采集与记忆工作区打开时共读现有授权档案。研究计算及行情补采由具体操作触发。双端实读与回执见[逐卡验收记录](docs/validation/fayo-cards-pick-review-20261201/README.md)。
 总管双端研究归档已区分缺筛选回执、旧空清单和已确认零条。三项新增证据专项由另一个会话负责。
@@ -6,7 +18,7 @@
 本轮源码对标、原生回验分母、真实可卖批次与双端读权收口见[增量交接](docs/validation/fayo-final-ui-20261201/benchmark/README.md)。
 智能判断与可靠性两批专项在独立 PR #665，基线 dev@c958da0。源码第一批 ae2b772、第二批 f8cd35b，后续提交归档本轮独立验证与研究回执。完整任务、真实反例、前后性能、限制、跨 PR 适配与回退见[专项交接](docs/intelligence-reliability/README.md)。
 概率、因子、指数区间与旧预测时点保护，缓存并发/复用、任务退避和健康默认时钟均进入原业务入口。实际模型收益、物理双端与生产负载分别记录，正式环境未部署。历史检查点原文保留在下方。
-<!-- CURRENT_CHECKPOINT_END -->
+
 
 ## 上一检查点保留记录
 
@@ -36,6 +48,16 @@ A01–A10、B01–B12 的分轴验收与真实档案入口见[本轮台账](docs
 - 回退限制已复现：110c旧reader忽略新快照pending标记，未解决代次不能直接切旧reader或删标记；备份须包含零字节pending。还须验证新policy、参与事件及可选research观察类型的旧读取兼容；不以旧卷覆盖新状态，不清unknown重发。
 - [本轮接收与功能边界](docs/validation/fayo-final-optimization-integration-20261201/README.md) · [全分支台账](docs/validation/fayo-final-optimization-integration-20261201/BRANCH_AUDIT.json) · [更新及回退](docs/validation/fayo-final-optimization-integration-20261201/UPGRADE_AND_ROLLBACK.md)。以下旧检查点为原日期历史，当前精确Git与CI始终实查。
 
+证据专项草案 #661 的审计、真实接口、分轮测试及回退条件见[专项交接](docs/evidence-acquisition/README.md)。尚需总管与 E1/E2/E3 在同一版本验收。
+
+E1 证据核心独立首轮（未合并）：基线 c958da0，原 #661 不覆盖；新增原血缘严格核验与统一证据契约、供需匹配、缺口原因及伪多源/冲突研究投影，11/11 隔离 V8 测试；原生 CI、业务接入及全量回归待验。详见 [E1 证据契约与台账](V6_BO/docs/evidence-core/E1_CONTRACT_V1.md)。不部署、无迁移、不改交易或通知权威。
+
+E1 第二轮：修复原来源 cadence 同会话短周期绕过冷却，新增无原始内容的 transport health。Node 22 定向修前1/5→修后5/5；原及新增15项隔离 V8 通过。见 [E1 调度健康](V6_BO/docs/evidence-core/E1_CADENCE_HEALTH.md)。不新增调度器、未接真实采集或部署。
+
+E1 第三轮：原系统就绪度响应新增八类结构化缺口台账（原组件/依赖/时点），Node 定向5/5，原入口隔离接入1/1。只读，无持久化/补证派发/生产认证；真实运行、HTTP、全域及原生全量待验。见 [E1 缺口台账](V6_BO/docs/evidence-core/E1_GAP_LEDGER.md)。
+
+E1 续作冻结代码 0e22a1f6：12次提交/45文件，原财报补证、严格字节归档、原四策略证据检索、通用执行桥及静态缺口审计入口已提交。原生档案6/6、工作台4/4等定向结果与隔离测试分别记录；全仓审查、全域实接、真实运行与全量CI未完成。最新 #661 背景模块及根记录重叠，必须双保留。详见 [E1 22项验收台账与协调说明](V6_BO/docs/evidence-core/E1_HANDOFF.md)。草稿PR #663，未合并、未发布。
+<!-- ARCHIVED_CHECKPOINT_END -->
 
 ## 历史检查点（上涨形态独立分支原记录） · 2026-11-30 · 上涨前形态、量价与修复研究两批交付，未合并/部署
 

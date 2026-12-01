@@ -53,10 +53,12 @@ function publishRollup({snapshots=[],stateFile}={}){
    }
    if(previous.baselineClose!==next.baselineClose||previous.signalDate!==next.signalDate||
     previous.signalAt!==next.signalAt||previous.symbol!==next.symbol||
-    previous.system!==next.system||previous.cohort!==next.cohort)
+    previous.system!==next.system||previous.cohort!==next.cohort||
+    JSON.stringify(previous.forwardRegistration)!==JSON.stringify(next.forwardRegistration))
     throw Error('历史信号基准或规则被替换');
    for(let i=0;i<previous.windows.length;i++){
     const a=previous.windows[i],b=next.windows[i];
+    if(previous.forwardRegistration&&a.targetDate&&a.targetDate!==b.targetDate)throw Error('预登记观察的目标交易日发生变更，需独立对账');
     if(a.status==='observed'&&
       (b.status!=='observed'||a.targetDate!==b.targetDate||a.priceReturnPct!==b.priceReturnPct))
      throw Error('已经成熟的跨日观察不允许倒退或更改');

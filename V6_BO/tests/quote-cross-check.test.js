@@ -76,3 +76,36 @@ test('a clock rollback from a later closed session rejects even if the earlier d
   assert.equal(result.status,'clock-invalid');assert.equal(result.checkedAt,null);
   assert.equal(result.referencePrice,null);assert.equal(f.reads.length,0);
 });
+
+test('cross-check consumes the original per-provider receipt instead of losing or restamping it',async()=>{
+  const f=fixture();
+  const release=f.delay(),pending=f.check('600001');
+  // Allow the immediate Eastmoney response to finish before the delayed peer.
+  await new Promise(setImmediate);
+  f.setTime(time+2000);release();
+  const result=await pending;
+  assert.equal(result.status,'sources-agree-unverified');
+  const byProvider=Object.fromEntries(result.sourceStatuses.map(s=>[s.provider,s]));
+  assert.equal(byProvider.eastmoney.receivedAt,time);
+  assert.equal(byProvider.tencent.receivedAt,time+2000);
+  assert.equal(byProvider.eastmoney.quoteAt,time);
+  assert.equal(byProvider.tencent.quoteAt,time);
+  assert.equal(byProvider.eastmoney.receiptStatus,'bounded-local-receipt-unverified');
+  assert.equal(byProvider.tencent.receiptStatus,'bounded-local-receipt-unverified');
+  assert.equal(byProvider.sina.receivedAt,null);
+  assert.equal(byProvider.sina.receiptStatus,'missing');
+  assert.equal(result.receiptCoverage.supportingWithLocalReceipt,2);
+  assert.equal(result.receiptCoverage.supportingWithin15Seconds,2);
+  assert.equal(result.receiptCoverage.allSupportingReceiptsKnown,true);
+  assert.equal(result.receiptCoverage.independentReceiptVerification,false);
+  assert.equal(result.canTrade,false);
+  assert.equal(result.canNotify,false);
+  f.setTime(time+15000);
+  const cached=await f.check('600001');
+  assert.equal(cached.sourceStatuses.find(s=>s.provider==='eastmoney').receivedAt,time);
+  f.setTime(time+15001);
+  const expired=await f.check('600001');
+  assert.equal(expired.status,'cached-evidence-expired');
+  assert.equal(expired.referencePrice,null);
+  assert.deepEqual(expired.sourceStatuses,[]);
+});

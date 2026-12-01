@@ -164,3 +164,32 @@ test('closed snapshots never restore previous identity data after auth failure o
  const {retainMarket}=await load(),previous={...oldState(),role:'edit',ztReviewPool:[{code:'600101'}],ztReviewPoolMeta:{tradeDate:'2026-11-13'}};
  for(const denial of [{needAuth:true},{locked:true},{invalid:true},{ok:false},{role:'view'}]){const response={trading:false,...denial},result=retainMarket(previous,response);assert.equal(result.ztReviewPool,undefined);assert.equal(result.ztReviewPoolMeta,undefined);assert.equal(result.pool,undefined,'no prior snapshot is resurrected after identity denial/change');}
 });
+
+test('logout and credential rotation in another tab invalidate reads without clearing the new identity',async t=>{
+ const {createClient}=await load();
+ const values=new Map([['qd_device','original-session']]);
+ const store={getItem:key=>values.get(key)||null};
+ const events=new EventTarget();
+ let cleared=0,reloaded=0,deliver;
+ t.mock.method(globalThis,'fetch',()=>new Promise(resolve=>{deliver=resolve;}));
+ const originals=['window','localStorage','location'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]);
+ t.after(()=>{for(const [key,descriptor] of originals){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}});
+ const location={origin:'http://localhost',reload:()=>reloaded++};
+ Object.defineProperties(globalThis,{
+  window:{value:Object.assign(events,{localStorage:store,location}),configurable:true},
+  localStorage:{value:store,configurable:true},location:{value:location,configurable:true}
+ });
+ const client=createClient({onUnauthorized:()=>cleared++});
+ const slow=client.api('/api/state');
+ const notify=(key,storageArea=store)=>events.dispatchEvent(Object.assign(new Event('storage'),{key,storageArea}));
+ notify('fayo.device');notify('qd_device',{});notify('qd_token');
+ assert.equal(reloaded,0);
+ values.set('qd_device','replacement-session');
+ notify('qd_device');
+ assert.equal(reloaded,1);assert.equal(cleared,0);
+ deliver({ok:true,status:200,json:async()=>({private:'earlier identity'})});
+ await assert.rejects(slow,{name:'AbortError'});
+ assert.equal(store.getItem('qd_device'),'replacement-session');
+ values.clear();notify(null);
+ assert.equal(cleared,1);
+});

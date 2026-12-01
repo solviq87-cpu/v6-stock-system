@@ -34,7 +34,9 @@ function dailyDiagnostics(frozen,rows,prior=null){
  const lags=picked.map(r=>r.receivedAt-r.quoteAt).filter(t=>Number.isFinite(t)&&t>=0).sort((a,b)=>a-b);
  const peakLagMs=lags.at(-1)??null,priced=picked.filter(row=>row.windows[0].status==='observed');
  const currentDown=priced.filter(r=>r.windows[0].changePct<0).length;
- const recent={day:last.data.day,zeroObservedSessions:picked.length?0:1+(prior?.zeroObservedSessions||0),
+ const screenedEmpty=frozen.every(e=>e.data.status==='screened-empty');
+ const priorZeros=prior?.zeroBasis==='completed-source-scan'&&Number.isSafeInteger(prior.zeroObservedSessions)?prior.zeroObservedSessions:0;
+ const recent={day:last.data.day,zeroBasis:'completed-source-scan',zeroObservedSessions:picked.length?0:screenedEmpty?1+priorZeros:null,
   peakLagMs,coverage:end,selected:picked.length,down:currentDown,observed:priced.length};
  if(prior?.coverage!=null&&end!==null&&end<prior.coverage)add('有效报价覆盖低于上一交易日最后留存时段',last);
  if(prior?.peakLagMs!=null&&peakLagMs!==null&&peakLagMs>prior.peakLagMs)add('最大报价接收延迟高于上一交易日已冻结样本',last);

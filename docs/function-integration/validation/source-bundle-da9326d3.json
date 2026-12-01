@@ -1,0 +1,49 @@
+{
+  "sourceSha": "da9326d346d867d5494fa69299be2b55c13f48ed",
+  "rootTree": "e94b15436caa6a556f940e5e9ce9f788f665113f",
+  "v6Tree": "bae3d4ff2a88db4eed4cbea58447cb15002e1dce",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "pythonVersion": "3.12.14",
+  "runs": [
+    {
+      "stage": "build",
+      "startUtc": "2026-12-01T15:47:38.316378+00:00",
+      "endUtc": "2026-12-01T15:48:05.820193+00:00",
+      "elapsedSeconds": 27.504,
+      "command": "python V6_BO/scripts/build-complete-engineering-bundle.py build --repo <repository> --sha da9326d346d867d5494fa69299be2b55c13f48ed --output <temporary-external-archive>",
+      "exitCode": 0,
+      "result": {
+        "gitTrackedFiles": 6990,
+        "payloadBytes": 285224312,
+        "productionDeployed": false,
+        "result": "verified",
+        "sourceSha": "da9326d346d867d5494fa69299be2b55c13f48ed",
+        "zipBytes": 148886355,
+        "zipSha256": "8039a40be367e2b96bfe756b393ec726c7dd3490e407074da0edc78fcb1e20e1"
+      },
+      "diagnostic": null
+    },
+    {
+      "stage": "verify",
+      "startUtc": "2026-12-01T15:48:05.823255+00:00",
+      "endUtc": "2026-12-01T15:48:07.901052+00:00",
+      "elapsedSeconds": 2.078,
+      "command": "python V6_BO/scripts/build-complete-engineering-bundle.py verify --repo <repository> --sha da9326d346d867d5494fa69299be2b55c13f48ed --output <temporary-external-archive>",
+      "exitCode": 0,
+      "result": {
+        "gitTrackedFiles": 6990,
+        "payloadBytes": 285224312,
+        "productionDeployed": false,
+        "result": "verified",
+        "sourceSha": "da9326d346d867d5494fa69299be2b55c13f48ed",
+        "zipBytes": 148886355,
+        "zipSha256": "8039a40be367e2b96bfe756b393ec726c7dd3490e407074da0edc78fcb1e20e1"
+      },
+      "diagnostic": null
+    }
+  ],
+  "runtimePrivateStateInArchive": false,
+  "environment": "local Git source bundle; no deployment, install or credential access",
+  "zipPublished": false,
+  "packagerSha256": "5a7c77d23072495ca40e01175e3f26f1ed4f0d15cf5ec5b7ef0542bfd5e3af1f"
+}

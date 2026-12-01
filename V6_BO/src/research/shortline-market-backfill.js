@@ -1,5 +1,6 @@
 'use strict';
 
+const {collectionIssue}=require('./market-collection-issue');
 const {fetchReviewLimitPool}=require('../core/public-market-context');
 const {requestResearchBytes}=require('../core/research-curl-bytes');
 const {canonicalTheme,references,sealTime}=require('../../public/nova/shortline/structure-core');
@@ -171,18 +172,22 @@ function defaults(clock){
 
 function createMarketBackfill({previousTradeDay,clock=Date.now,providers={}}={}){
   const readers={...defaults(clock),...providers},cache=new Map();
-  async function read(kind,day,arg){
+  async function readPacket(kind,day,arg){
     const key=[kind,day,arg].join('/'),now=clock(),old=cache.get(key);
     if(old&&(old.pending||old.until>now))return old.promise;
     for(const [k,item] of cache)if(k!==key&&!item.pending&&(item.until+86400000<=now||cache.size>=96))cache.delete(k);
-    if(cache.size>=96)return {};
+    if(cache.size>=96)return {issue:'local-capacity',checkedAt:now};
     const slot={pending:true,until:0};
     slot.promise=Promise.resolve().then(()=>readers[kind](day,arg)).then(value=>{
       const receivedAt=clock();
-      return value&&positive(receivedAt)&&receivedAt>=now?{value,receivedAt}:{};
-    }).catch(()=>({})).then(packet=>{
+      if(!positive(receivedAt)||receivedAt<now)return {issue:'invalid-clock'};
+      return value?{value,receivedAt}:{issue:'no-usable-data',checkedAt:receivedAt};
+    }).catch(error=>({issue:collectionIssue(error),checkedAt:clock()})).then(packet=>{
       slot.pending=false;slot.until=clock()+(packet.value?3600000:180000);
-      if(!packet.value&&old?.last)return slot.last=old.last;
+      if(!packet.value&&old?.last){
+        slot.last=old.last;
+        return {...old.last,...packet};
+      }
       if(packet.value){
         const serialize=v=>JSON.stringify(v,(_,value)=>value instanceof Map?[...value]:value);
         slot.last=old?.last&&serialize(old.last.value)===serialize(packet.value)?old.last:packet;
@@ -195,6 +200,18 @@ function createMarketBackfill({previousTradeDay,clock=Date.now,providers={}}={})
   return async function backfill({day,review,previousPool,clsPool}={}){
     const start=clock(),evidence=[],missing=[],rows=[];
     if(!positive(start)||!validDay(day)||start<closeGate(day))return {rows,evidence,sources:[],missing:['未确认已收盘的请求日期']};
+    const failures=new Map();
+    async function read(kind,date,product){
+      const packet=await readPacket(kind,date,product);
+      if(packet.issue){
+        const provider={ths:'同花顺',east:'东方财富',agu:'Agu',ladder:'打板客'}[kind];
+        const dataset={sealed:'涨停池',down:'跌停池',broken:'炸板池',yesterday:'昨日涨停表现'}[product]||'收盘复盘';
+        const name=provider+' '+dataset+' '+date;
+        failures.set(name,{name,status:'retrying',reason:packet.issue,day:date,
+          checkedAt:positive(packet.checkedAt)?packet.checkedAt:null,retainedAt:packet.receivedAt??null});
+      }
+      return packet;
+    }
     const sessions=[day];
     for(let i=0;i<3;i++){
       const current=sessions.at(-1);
@@ -350,7 +367,7 @@ function createMarketBackfill({previousTradeDay,clock=Date.now,providers={}}={})
     }
     rows.sort((a,b)=>a.date.localeCompare(b.date));
     const sources=[...new Set(rows.flatMap(row=>Object.values(row.fieldSources).flatMap(x=>x.sources.map(s=>s.source))))].map(name=>({name,status:'available'}));
-    return {rows,evidence,missing,sources};
+    return {rows,evidence,missing,sources:[...sources,...failures.values()]};
   };
 }
 module.exports={createMarketBackfill,thsBook,aguBook,ladderChanges};

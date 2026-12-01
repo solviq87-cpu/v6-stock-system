@@ -10774,7 +10774,15 @@ function pushAll(text, force, opts) {
         _pushLast={ret:false,sent:false,why:r.localReview.why||'派发前新闻审核未通过',t:Date.now()};
         _release(_pushLast.why);return;
       }
-      if (r && r.ok) { _pushLast = { ret: true, sent: true, why: '', t: Date.now() }; pushLog('✅ 网关已受理(私密)', text, _extra({ channel: '飞书·私密', note: '尚未确认接收端收到；仅本人可见：' + feishuSecMask() })); return; }
+      if (r && r.ok) {
+        // The queue preserves the classifier's (ok, msg) pair. Only the
+        // accepted provider response yields (true, 'ok').
+        const accepted = r.ok === true && r.msg === 'ok';
+        _pushLast = {ret:true, sent:accepted ? true : null, why:accepted ? '' : '私密通道回执未确认', t:Date.now()};
+        pushLog(accepted ? '✅ 网关已受理(私密)' : '⚠️ 送达结果未知(私密)', text, _extra({channel:'飞书·私密',
+          detail:accepted ? 'accepted' : 'unknown', receiverConfirmed:false, note:'尚未确认接收端收到；仅本人可见：' + feishuSecMask()}));
+        return;
+      }
       // ⛔⛔ fz 轮：私密通道「结果未知」（超时/断连）时**不许退回群机器人**。
       //    消息很可能已经送到本人手上了，再往群里补一条 = 同一条内容来两遍（用户反复投诉的那种重复）；
       //    而且私密内容退回群发本身就是把"仅本人可见"的东西广播出去，两头都错。
@@ -12705,8 +12713,26 @@ function investmentAssistantRuntime() {
     readLog:readAssistantDispatchLog,appendLog:appendInvestmentAssistantLog,
     prepareHistory:prepareInvestmentAssistantRuleHistory,
     send:(text,options)=>{
-      const onReceipt=receipt=>options.onReceipt({...receipt,status:receipt?.status||
-        (receipt?.ok===true?'accepted':receipt?.ok===false&&typeof receipt.msg==='string'&&receipt.msg.trim()&&!sendResultUnknown(receipt.msg)?'rejected':'unknown')});
+      const onReceipt=receipt=>{
+        // The private queue returns (true, 'ok') only after provider classification.
+        // A boolean acknowledgement or an explicit status alone cannot settle this event.
+        if(receipt?.ok===true){
+          const fields=['ok','msg','status','eventId','messageId','gatewayAccepted','notSent','receiverConfirmed'];
+          const accepted=receipt.msg==='ok'&&(receipt.status===undefined||receipt.status==='accepted')&&
+            (receipt.gatewayAccepted===undefined||receipt.gatewayAccepted===true)&&
+            (receipt.notSent===undefined||receipt.notSent===false)&&
+            (receipt.receiverConfirmed===undefined||receipt.receiverConfirmed===false)&&
+            Object.keys(receipt).every(key=>fields.includes(key));
+          return options.onReceipt({...receipt,status:accepted?'accepted':'unknown'});
+        }
+        if(receipt?.ok!==false||receipt.gatewayAccepted===true||receipt.receiverConfirmed===true||
+            receipt.status!==undefined&&receipt.status!=='rejected'||
+            typeof receipt.msg==='string'&&/^(ok|success)$/i.test(receipt.msg.trim()))
+          return options.onReceipt({status:'unknown'});
+        const status=receipt.status??(typeof receipt.msg==='string'&&receipt.msg.trim()&&
+          !sendResultUnknown(receipt.msg)?'rejected':'unknown');
+        return options.onReceipt({...receipt,status});
+      };
       const assistantAdmission=investmentAssistantSendAuthority.issue(text,options);
       if(!assistantAdmission){
         onReceipt({ok:false,status:'rejected',localReview:{ok:false,why:'assistant-send-approval-unavailable'}});
@@ -12775,6 +12801,8 @@ function systemReadinessFor(asOf){
   const receipts={
     quoteRows:S.stocks,taskRows:taskState(),notificationConfigured,
     marketPersistence:_stocksSnapshotRuntime?.status()||null,
+    sourceHealth:typeof readMarketSource==='function'&&typeof readMarketSource.health==='function'?
+      Object.fromEntries(['limit-up-clock','cls-review-pool','industry-flow','concept-flow','limit-down-count'].map(key=>[key,readMarketSource.health(key)])):null,
     risk:readStatus(_riskWorkbenchRuntime),plans:readStatus(decisionEvidenceRuntime),
     background:readStatus(_decisionBackground),feedback:readStatus(_decisionFeedbackRuntime),
     model:readStatus(_approvedFactorCache),
@@ -15769,6 +15797,7 @@ function decisionBackground(){
     enabled:decisionCenterEnabled,isPrimary:()=>!isReplica()&&researchPrimary(),session:marketDisplaySession,
     getAuthorityVersion:require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion,
     candidates:()=>[...(S.candidatePool||[]),...(S.trendPool||[])],
+    readExistingFinancials:(codes,{now})=>decisionFinancialReader().readReady(codes,{now}),
     historyCandidates:({day,now,cursor})=>require('./src/server/research-workspace-job').runWorkspaceJob({
       action:'intelligence-history-pending',root:shortlineResearchDir(),historyRoot:centerHistoryDir(),day,now,cursor,replica:isReplica()}),
     collectHistory:({code,day},{authorize})=>require('./src/server/research-workspace-job').runWorkspaceJob({

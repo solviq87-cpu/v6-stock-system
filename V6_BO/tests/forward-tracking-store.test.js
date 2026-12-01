@@ -80,3 +80,14 @@ test('cloud worker parsing supports bounded polling only and never implicit mark
  assert.throws(()=>parse(['watch','/a','/b','/c','--interval','100']),/轮询/);
  assert.throws(()=>parse(['once','/a','/b','/c','--interval','15000']),/once/);
 });
+
+test('a registered pending target cannot move after a calendar revision',t=>{
+ const {file}=temp(t),f=fixture(),{signals,feed,frozenAt}=f.cohort;
+ const cohort=freezeCohort({schemaVersion:1,signals,feed},{now:frozenAt,recordProtocol:true});
+ const original=f.market(1);runOnce({cohort,market:original,stateFile:file,now:original.observedAt});
+ const revised=f.market(2);revised.calendar=dates.filter(d=>d!==dates[3]);
+ assert.throws(()=>runOnce({cohort,market:revised,stateFile:file,now:revised.observedAt}),/目标交易日/);
+ const saved=readSnapshot(file);
+ assert.equal(saved.audit.groups[0].windows[1].preregistered.awaitingCount,1);
+ assert.equal(saved.report.records[0].windows[1].targetDate,dates[5]);assert.equal(saved.revision,1);
+});

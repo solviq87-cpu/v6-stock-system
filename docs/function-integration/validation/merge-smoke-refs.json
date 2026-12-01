@@ -1,0 +1,102 @@
+{
+  "createdAt": "2026-12-01T15:59:31.178878+00:00",
+  "records": [
+    {
+      "sha": "5b3afbf8842b08fdd37d973e9e561bb7919aeea5",
+      "ref": "refs/heads/work/fayo-integration-smoke/5b3afbf",
+      "purpose": "genuine exact-SHA existing smoke workflow for previously unpublished integration merge commit; no PR or deployment"
+    },
+    {
+      "sha": "37e0cdab1ee045b30fe1b4f89debd5b1f1b055f3",
+      "ref": "refs/heads/work/fayo-integration-smoke/37e0cda",
+      "purpose": "genuine exact-SHA existing smoke workflow for previously unpublished integration merge commit; no PR or deployment"
+    },
+    {
+      "sha": "743f0b9cc6860a3e23c6a2825578095e924b0edf",
+      "ref": "refs/heads/work/fayo-integration-smoke/743f0b9",
+      "purpose": "genuine exact-SHA existing smoke workflow for previously unpublished integration merge commit; no PR or deployment"
+    },
+    {
+      "sha": "02ce5c224efb3b01786da337dada0d27d066034a",
+      "ref": "refs/heads/work/fayo-integration-smoke/02ce5c2",
+      "purpose": "genuine exact-SHA existing smoke workflow for previously unpublished integration merge commit; no PR or deployment"
+    },
+    {
+      "sha": "18e7559cfca8822d87a7510c53af385860112339",
+      "ref": "refs/heads/work/fayo-integration-smoke/18e7559",
+      "purpose": "existing peer commit missing official smoke status, identified by unmodified live PR coverage auditor"
+    }
+  ],
+  "auxiliaryFullRunsIntentionallyCancelled": [
+    {
+      "run": 46685750966,
+      "workflow": "V6 CI",
+      "sha": "02ce5c224efb3b01786da337dada0d27d066034a",
+      "requested": true,
+      "reason": "verification ref only needs official per-SHA smoke; final head full/UI separately retained"
+    },
+    {
+      "run": 46685750960,
+      "workflow": "V6 UI Browser Geometry",
+      "sha": "02ce5c224efb3b01786da337dada0d27d066034a",
+      "requested": true,
+      "reason": "verification ref only needs official per-SHA smoke; final head full/UI separately retained"
+    },
+    {
+      "run": 46685747368,
+      "workflow": "V6 CI",
+      "sha": "743f0b9cc6860a3e23c6a2825578095e924b0edf",
+      "requested": true,
+      "reason": "verification ref only needs official per-SHA smoke; final head full/UI separately retained"
+    },
+    {
+      "run": 46685747317,
+      "workflow": "V6 UI Browser Geometry",
+      "sha": "743f0b9cc6860a3e23c6a2825578095e924b0edf",
+      "requested": true,
+      "reason": "verification ref only needs official per-SHA smoke; final head full/UI separately retained"
+    },
+    {
+      "run": 46685741459,
+      "workflow": "V6 UI Browser Geometry",
+      "sha": "37e0cdab1ee045b30fe1b4f89debd5b1f1b055f3",
+      "requested": true,
+      "reason": "verification ref only needs official per-SHA smoke; final head full/UI separately retained"
+    },
+    {
+      "run": 46685741438,
+      "workflow": "V6 CI",
+      "sha": "37e0cdab1ee045b30fe1b4f89debd5b1f1b055f3",
+      "requested": true,
+      "reason": "verification ref only needs official per-SHA smoke; final head full/UI separately retained"
+    },
+    {
+      "run": 46685737104,
+      "workflow": "V6 UI Browser Geometry",
+      "sha": "5b3afbf8842b08fdd37d973e9e561bb7919aeea5",
+      "requested": true,
+      "reason": "verification ref only needs official per-SHA smoke; final head full/UI separately retained"
+    },
+    {
+      "run": 46685737103,
+      "workflow": "V6 CI",
+      "sha": "5b3afbf8842b08fdd37d973e9e561bb7919aeea5",
+      "requested": true,
+      "reason": "verification ref only needs official per-SHA smoke; final head full/UI separately retained"
+    },
+    {
+      "run": 46686764639,
+      "workflow": "V6 UI Browser Geometry",
+      "sha": "18e7559cfca8822d87a7510c53af385860112339",
+      "requested": true,
+      "reason": "auxiliary exact-SHA smoke ref only; redundant full/UI not used as acceptance"
+    },
+    {
+      "run": 46686764159,
+      "workflow": "V6 CI",
+      "sha": "18e7559cfca8822d87a7510c53af385860112339",
+      "requested": true,
+      "reason": "auxiliary exact-SHA smoke ref only; redundant full/UI not used as acceptance"
+    }
+  ]
+}

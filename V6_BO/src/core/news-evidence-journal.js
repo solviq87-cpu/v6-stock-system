@@ -2,6 +2,7 @@
 // Local append-only evidence, not a source/timestamp attestation or sentiment model.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {projectNewsAttention}=require('./fayo-news-attention');
+const {hasContent}=require('./news-sentiment');
 const ROOT=path.resolve(__dirname,'../../data/news-evidence');
 const MAX_EVENTS=10000,MAX_FILE=128*1024,MAX_TOTAL=128*1024*1024;
 const FLAGS=Object.freeze({canTrade:false,canTrain:false,canNotify:false,
@@ -31,7 +32,7 @@ function safeUrl(v){
 }
 function normalize(input,{now=Date.now()}={}){
  if(!timestamp(now)||!input||typeof input!=='object'||Array.isArray(input))throw Error('INVALID_NEWS_INPUT');
- const allowed=['schemaVersion','source','eventId','sourceRevisionId','kind','supersedes','url','title','body','bodyScope','securities','publishedAt','receivedAt','revisedAt'];
+ const allowed=['schemaVersion','source','eventId','sourceRevisionId','kind','supersedes','url','title','body','bodyScope','securities','publishedAt','receivedAt','revisedAt','firstObservedEditionRevisedAt','attachment'];
  if(Object.keys(input).some(k=>!allowed.includes(k))||input.schemaVersion!==1||
  !identity(input.source)||!identity(input.eventId)||!identity(input.sourceRevisionId)||
  !['original','revised','retracted'].includes(input.kind)||!text(input.title,1000)||
@@ -42,21 +43,43 @@ function normalize(input,{now=Date.now()}={}){
   throw Error('INVALID_NEWS_SECURITIES');
  const publishedAt=input.publishedAt??null,revisedAt=input.revisedAt??null;
  for(const t of [publishedAt,revisedAt])if(t!==null&&(!timestamp(t)||t>input.receivedAt||t>now))throw Error('INVALID_OR_FUTURE_SOURCE_TIME');
+ // A local chain can start with an edition the publisher had already corrected.
+ // Keep the source clock independent of the local chain kind and receipt clock.
+ const editionClock={};
+ if(Object.hasOwn(input,'firstObservedEditionRevisedAt')){
+  const at=input.firstObservedEditionRevisedAt;
+  if(input.kind!=='original'||!timestamp(at)||at>input.receivedAt||publishedAt!==null&&at<publishedAt)
+   throw Error('INVALID_FIRST_OBSERVED_EDITION_TIME');
+  editionClock.firstObservedEditionRevisedAt=at;
+ }
  if(input.kind==='original'&&(input.supersedes!==null||revisedAt!==null))throw Error('ORIGINAL_CANNOT_SUPERSEDE');
  if(input.kind!=='original'&&(!/^[a-f0-9]{64}$/.test(input.supersedes||'')||
  revisedAt!==null&&publishedAt!==null&&revisedAt<publishedAt))throw Error('INVALID_REVISION_CHAIN_OR_TIME');
  const bodyScope=input.bodyScope||'declared-body';
- if(!['declared-body','provider-summary'].includes(bodyScope))throw Error('INVALID_BODY_SCOPE');
+ if(!['declared-body','provider-summary','pdf-text-layer'].includes(bodyScope))throw Error('INVALID_BODY_SCOPE');
+ const documentFields={};
+ if(bodyScope==='pdf-text-layer'){
+  const a=input.attachment;
+  if(!a||Object.keys(a).sort().join(',')!=='catalogueSha256,pages,permissionRef,publicationDate'||
+     !/^[a-f0-9]{64}$/.test(a.catalogueSha256)||!identity(a.permissionRef)||!/^\d{4}-\d{2}-\d{2}$/.test(a.publicationDate)||
+     !Number.isFinite(Date.parse(a.publicationDate))||new Date(Date.parse(a.publicationDate)).toISOString().slice(0,10)!==a.publicationDate||
+     a.publicationDate>new Date(input.receivedAt+28800000).toISOString().slice(0,10)||
+     publishedAt!==null&&(new Date(publishedAt+28800000).toISOString().slice(0,10)!==a.publicationDate||(publishedAt+28800000)%86400000===0)||
+     !Number.isInteger(a.pages)||a.pages<1||a.pages>300)
+   throw Error('INVALID_PDF_PROVENANCE');
+  documentFields.attachment={catalogueSha256:a.catalogueSha256,permissionRef:a.permissionRef,pages:a.pages,publicationDate:a.publicationDate};
+ }else if(Object.hasOwn(input,'attachment'))throw Error('INVALID_PDF_PROVENANCE');
  const url=safeUrl(input.url),bodyHash=crypto.createHash('sha256').update(input.body).digest('hex');
  const uncertainty=['SOURCE_NOT_INDEPENDENTLY_VERIFIED','LOCAL_CLOCK_NOT_ATTESTED'];
  if(publishedAt===null)uncertainty.push('UNKNOWN_ORIGINAL_PUBLICATION_TIME');
  if(input.kind!=='original'&&revisedAt===null)uncertainty.push('UNKNOWN_SOURCE_REVISION_TIME');
  if(!url)uncertainty.push('MISSING_ORIGINAL_LINK');
+ if(bodyScope==='pdf-text-layer')uncertainty.push('UNKNOWN_PDF_VISUAL_COMPLETENESS');
  if(!input.body)uncertainty.push('MISSING_BODY');
  if(bodyScope==='provider-summary')uncertainty.push('SUMMARY_ONLY');
  return {schemaVersion:1,source:input.source,eventId:input.eventId,sourceRevisionId:input.sourceRevisionId,
  kind:input.kind,supersedes:input.supersedes,url,title:input.title,body:input.body,bodyScope,bodyHash,
- securities:input.securities.slice().sort(),publishedAt,receivedAt:input.receivedAt,revisedAt,uncertainty};
+ securities:input.securities.slice().sort(),publishedAt,receivedAt:input.receivedAt,revisedAt,...editionClock,...documentFields,uncertainty};
 }
 function readFile(file){
  const fd=fs.openSync(safePath(file),fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));
@@ -71,10 +94,12 @@ function readFile(file){
 // index, replace original history, or skip any original record/hash checks.
 function indexEvent(index,event){
  const k=key(event.evidence),chain=index.get(k)||{last:null,revisions:new Map()};
+ chain.latestTimedRevisionAt=Math.max(chain.latestTimedRevisionAt||0,
+  event.evidence.firstObservedEditionRevisedAt||0,event.evidence.revisedAt||0);
  chain.last=event;chain.revisions.set(event.evidence.sourceRevisionId,event);index.set(k,chain);
 }
 function buildChainIndex(events){const index=new Map();for(const event of events)indexEvent(index,event);return index;}
-function checkNext(index,evidence){
+function checkNext(index,evidence,{readingArchive=false}={}){
  const chain=index.get(key(evidence)),last=chain?.last;
  const same=chain?.revisions.get(evidence.sourceRevisionId);
  if(same){
@@ -84,8 +109,11 @@ function checkNext(index,evidence){
  }
  if(!last&&evidence.kind!=='original')throw Error('MISSING_ORIGINAL_OR_WRONG_SOURCE');
  if(last&&(evidence.kind==='original'||last.evidence.kind==='retracted'||evidence.supersedes!==last.eventHash))throw Error('WRONG_SUPERSEDES_OR_TERMINAL_RETRACTION');
+ // Existing archives used the immediately preceding edition's clock. Validate
+ // their original contract, and enforce the maximum known clock on all new writes.
+ const revisionFloor=readingArchive?last?.evidence.revisedAt:chain?.latestTimedRevisionAt;
  if(last&&(evidence.receivedAt<last.evidence.receivedAt||evidence.publishedAt!==last.evidence.publishedAt||
- last.evidence.revisedAt!==null&&evidence.revisedAt!==null&&evidence.revisedAt<last.evidence.revisedAt))throw Error('REVISION_TIME_OR_ORIGINAL_PUBLICATION_CHANGED');
+ evidence.revisedAt!==null&&evidence.revisedAt<(revisionFloor||0)))throw Error('REVISION_TIME_OR_ORIGINAL_PUBLICATION_CHANGED');
  return null;
 }
 function readJournal(root=ROOT,{now=Date.now(),allowLock=false}={}){
@@ -104,13 +132,13 @@ function readJournal(root=ROOT,{now=Date.now(),allowLock=false}={}){
   if(e.schemaVersion!==1||e.sequence!==i+1||e.previousHash!==(events.at(-1)?.eventHash||null)||
    !timestamp(e.recordedAt)||e.recordedAt>now||e.recordedAt<(events.at(-1)?.recordedAt||0)||
    hash(payload)!==eventHash||Object.entries(FLAGS).some(([k,v])=>e[k]!==v)||
-   hash(normalize(sourceInput,{now:e.recordedAt}))!==hash(e.evidence)||checkNext(index,e.evidence))throw Error('NEWS_CHAIN_INTEGRITY_FAILURE');
+   hash(normalize(sourceInput,{now:e.recordedAt}))!==hash(e.evidence)||checkNext(index,e.evidence,{readingArchive:true}))throw Error('NEWS_CHAIN_INTEGRITY_FAILURE');
   events.push(e);indexEvent(index,e);
  }
  if(fs.lstatSync(root).mtimeMs!==dir.mtimeMs)throw Error('NEWS_ARCHIVE_CHANGED_DURING_QUERY');
  return events;
 }
-function appendBatch(root=ROOT,inputs,{now=Date.now()}={}){
+function appendBatch(root=ROOT,inputs,{now=Date.now(),requireCurrent=false}={}){
  if(!Array.isArray(inputs)||inputs.length<1||inputs.length>200)throw Error('NEWS_IMPORT_BATCH_LIMIT');
  const prepared=inputs.map(x=>normalize(x,{now}));root=safePath(root);
  fs.mkdirSync(root,{recursive:true,mode:0o700});
@@ -120,6 +148,8 @@ function appendBatch(root=ROOT,inputs,{now=Date.now()}={}){
   const events=readJournal(root,{now,allowLock:true}),index=buildChainIndex(events),writes=[],results=[];
   for(const evidence of prepared){
    const same=checkNext(index,evidence);
+   if(same && requireCurrent && index.get(key(evidence))?.last?.eventHash!==same.eventHash)
+    throw Error('DOCUMENT_SUPERSEDED_OR_EXTRACTION_CONFLICT');
    if(same){results.push({eventHash:same.eventHash,sequence:same.sequence,reused:true});continue;}
    if(events.length>=MAX_EVENTS)throw Error('NEWS_ARCHIVE_LIMIT');
    const payload={schemaVersion:1,sequence:events.length+1,previousHash:events.at(-1)?.eventHash||null,
@@ -188,9 +218,12 @@ function providerInput(raw,last,{now=Date.now(),includeUnchanged=false}={}){
  if(base.revisedAt!==null&&(base.revisedAt>now||
     base.publishedAt!==null&&base.revisedAt<base.publishedAt))
   throw Error('INVALID_OR_FUTURE_SOURCE_TIME');
- if(!last)base.revisedAt=null;
+ if(!last&&base.revisedAt!==null){
+  base.firstObservedEditionRevisedAt=base.revisedAt;
+  base.revisedAt=null;
+ }
  const editionContent=(row,retracted)=>({title:row.title,body:row.body,url:row.url,securities:[...row.securities].sort(),
-  publishedAt:row.publishedAt,revisedAt:row.revisedAt,retracted});
+  publishedAt:row.publishedAt,revisedAt:row.firstObservedEditionRevisedAt??row.revisedAt,retracted});
  const edition=hash(editionContent(base,raw.retracted===true));
  base.sourceRevisionId=edition;
  // Preserve historical editions whose hash predated canonical security order.
@@ -246,7 +279,7 @@ function queryAt(root=ROOT,{symbol=null,limit=50,offset=0,asOf=Date.now(),now=Da
  const latest=new Map(all.map(e=>[key(e.evidence),e.eventHash]));
  const rows=all.filter(e=>relevant.has(key(e.evidence))).map(e=>{
   const x=e.evidence,current=latest.get(key(x))===e.eventHash,associated=symbol===null||x.securities.includes(symbol);
-  const unknown=x.uncertainty.some(s=>s.startsWith('UNKNOWN_')||s.startsWith('MISSING_')||s==='SUMMARY_ONLY');
+  const unknown=!hasContent(x.title)||!hasContent(x.body)||x.uncertainty.some(s=>s.startsWith('UNKNOWN_')||s.startsWith('MISSING_')||s==='SUMMARY_ONLY');
   const usable=current&&associated&&x.kind!=='retracted'&&!unknown;
   return {...e,current,associated,eligibleForResearchSupport:usable,usableAsResearchSupport:usable,
    supportStatus:!current?'superseded':x.kind==='retracted'?'retracted':!associated?'security-removed':unknown?'unknown':'source-declared-unverified'};
@@ -268,8 +301,15 @@ function queryAt(root=ROOT,{symbol=null,limit=50,offset=0,asOf=Date.now(),now=Da
  const eligibleStatements=current.filter(e=>e.eligibleForResearchSupport).length;
  const contentCoverage={eligibleStatements,distinctExactTexts:groups.size,
   duplicateStatements:eligibleStatements-groups.size,independentSourcesVerified:false};
+ const selectedRows=rows.slice().reverse().slice(offset,offset+limit);
+ for(const row of selectedRows){
+  if(row.current&&row.associated&&row.evidence.kind==='original'&&
+    row.evidence.source==='cninfo-operator-pdf'&&row.evidence.bodyScope==='pdf-text-layer'){
+   row.financialReview=require('./fayo-e3-financial-table').reviewArchivedFinancialReport(row.evidence,{knownAt:row.recordedAt,asOf});
+  }
+ }
  return {schemaVersion:1,mode:'news-evidence-readonly',asOf,total:rows.length,offset,limit,contentCoverage,
-   nextOffset:offset+limit<rows.length?offset+limit:null,rows:rows.slice().reverse().slice(offset,offset+limit),attention:projectNewsAttention(all,{asOf,symbol}),receiptTiming:summarizeReceiptTiming(rows),
+   nextOffset:offset+limit<rows.length?offset+limit:null,rows:selectedRows,attention:projectNewsAttention(all,{asOf,symbol}),receiptTiming:summarizeReceiptTiming(rows),
    summary:{totalRevisions:rows.length,currentEvents:current.length,retractedEvents:current.filter(e=>e.supportStatus==='retracted').length,
    eligibleForResearchSupport:current.filter(e=>e.eligibleForResearchSupport).length,unknownEvents:current.filter(e=>e.supportStatus==='unknown').length},
    headHash:all.at(-1)?.eventHash||null,readonly:true,...FLAGS};

@@ -1,0 +1,33 @@
+{
+  "scope": "isolated-original-journal-server-and-dual-viewport-browser",
+  "observedAt": "2026-12-01T15:33:16.710Z",
+  "production": false,
+  "originalSourceReviewHash": "769e04c6082eafd9c98a06ab70aecd0b2520623226220fcc285237b2d8a021d4",
+  "roles": [
+    "edit"
+  ],
+  "views": [
+    {
+      "width": 1440,
+      "height": 900,
+      "route": "/",
+      "settlement": "人工记录已对账 · 净盈亏 67.00 元 · 净收益率 6.52% · 买入含费成本 1,027.00 元 · 买卖费用 11.00 元 · 券商核验未知",
+      "incomplete": "扫描覆盖不完整，入选总数未知 · T+1 已回验 0 · 上涨 0 · 下跌 0 · 持平 0 · 未知 0 · 待收盘 0 · 统计限于留存时段",
+      "zero": "已冻结入选 0 · T+1 已回验 0 · 上涨 0 · 下跌 0 · 持平 0 · 未知 0 · 待收盘 0 · 统计限于留存时段",
+      "externalRequests": 0,
+      "readRetriesOnBusy": [],
+      "writePaths": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "/m",
+      "settlement": "人工记录已对账 · 净盈亏 67.00 元 · 净收益率 6.52% · 买入含费成本 1,027.00 元 · 买卖费用 11.00 元 · 券商核验未知",
+      "incomplete": "扫描覆盖不完整，入选总数未知 · T+1 已回验 0 · 上涨 0 · 下跌 0 · 持平 0 · 未知 0 · 待收盘 0 · 统计限于留存时段",
+      "zero": "已冻结入选 0 · T+1 已回验 0 · 上涨 0 · 下跌 0 · 持平 0 · 未知 0 · 待收盘 0 · 统计限于留存时段",
+      "externalRequests": 0,
+      "readRetriesOnBusy": [],
+      "writePaths": []
+    }
+  ]
+}

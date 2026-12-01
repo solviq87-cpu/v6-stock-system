@@ -1,0 +1,37 @@
+{
+  "startedAt": "2026-12-01T15:27:01.371Z",
+  "environment": "isolated one-shot; no account or production credentials",
+  "routes": [
+    {
+      "id": "szse-fund",
+      "requests": [
+        {
+          "url": "https://docs.static.szse.cn/www/market/periodical/month/W020250402560972808549.html",
+          "startedAt": 1796138821374,
+          "status": 200,
+          "headersAt": 1796138824137
+        },
+        {
+          "url": "https://docs.static.szse.cn/www/market/periodical/month/W020250513504907210876.html",
+          "startedAt": 1796138825842,
+          "status": 200,
+          "headersAt": 1796138827310
+        }
+      ],
+      "qualifiedRows": 917,
+      "consumer": {
+        "method": "compareArchivedMonths",
+        "status": "observed",
+        "selectedPublicSymbol": "159150",
+        "canTrade": false
+      },
+      "versions": [
+        "858d399aac18c2181133b5563339734c08e33443412ebfe6238b3b3c202f6909",
+        "e61e46adc8a7a29d43013f3b7cb0ccbd4d1cb5b8e1c00af891652a3b0da638f5"
+      ],
+      "finishedAt": 1796138827984
+    }
+  ],
+  "other": [],
+  "finishedAt": "2026-12-01T15:27:07.984Z"
+}

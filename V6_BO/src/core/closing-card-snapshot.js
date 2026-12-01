@@ -4,6 +4,8 @@ const fs = require('node:fs'),
   path = require('node:path'),
   crypto = require('node:crypto');
 const { quoteObservationView } = require('./quote-observation-view');
+const { sameSourceIndexDiffers, crossSourceIndexDiffers } = require('./session-index-feed');
+const { isAShareCalendarDate } = require('./a-share-calendar');
 const { marketFieldDay } = require('./market-display-snapshot');
 const STATE_FIELDS = [
   'pool',
@@ -75,19 +77,53 @@ const dayOf = (n) =>
   new Date(n + 28800000).toISOString().slice(0, 10).replaceAll('-', '');
 // Candidate evidence stays frozen; a later dated index observation must not be
 // replaced by the last browser request before close. Compare complete rows only.
+const indexCodes = new Set(['1.000001', '0.399001', '0.399006', '1.000688']);
+function eligibleIndexObservation(row, cutoff) {
+  return row && indexCodes.has(row.code) && Number.isFinite(row.price) && row.price > 0 &&
+    (row.pct == null || Number.isFinite(row.pct)) &&
+    typeof row.quoteSource === 'string' && row.quoteSource.trim() &&
+    !/simulat|fixture|synthetic|mock/i.test(row.quoteSource) &&
+    Number.isSafeInteger(row.receivedAt) && Number.isSafeInteger(row.quoteAt) &&
+    marketFieldDay('idxRt', {idxRt: {items: [row]}}, cutoff);
+}
 function latestIndexObservations(saved, current, now) {
-  const allowed = new Set(['1.000001', '0.399001', '0.399006', '1.000688']);
-  const valid = (r) => r && allowed.has(r.code) &&
-    Number.isFinite(r.price) && r.price > 0 &&
-    typeof r.quoteSource === 'string' && r.quoteSource.trim() &&
-    Number.isSafeInteger(r.quoteAt) && r.quoteAt > 0 && r.quoteAt <= now &&
-    Number.isSafeInteger(r.receivedAt) && r.receivedAt >= r.quoteAt && r.receivedAt <= now;
-  const rows = new Map((Array.isArray(saved) ? saved : []).filter(r=>r && allowed.has(r.code)).map(r=>[r.code,r]));
-  for (const row of Array.isArray(current) ? current : []) {
-    const prior = rows.get(row?.code);
-    if (valid(row) && (!valid(prior) || row.quoteAt > prior.quoteAt)) rows.set(row.code,row);
+  const latest = new Map();
+  for (const observations of [saved, current]) {
+    if (!Array.isArray(observations)) continue;
+    for (const row of observations) {
+      if (!eligibleIndexObservation(row, now)) continue;
+      let group = latest.get(row.code);
+      if (group && row.quoteAt < group.at) continue;
+      if (!group || row.quoteAt > group.at) {
+        group = {at: row.quoteAt, sources: new Map(), conflict: false,
+          minPrice: row.price, maxPrice: row.price, minPct: null, maxPct: null};
+        latest.set(row.code, group);
+      }
+      const source = row.quoteSource.trim();
+      const peer = group.sources.get(source);
+      if (peer && sameSourceIndexDiffers(peer, row)) group.conflict = true;
+      if (!peer || (peer.pct == null && row.pct != null) ||
+          ((peer.pct != null) === (row.pct != null) && row.receivedAt > peer.receivedAt)) {
+        group.sources.set(source, row);
+      }
+      group.minPrice = Math.min(group.minPrice, row.price);
+      group.maxPrice = Math.max(group.maxPrice, row.price);
+      if (row.pct != null) {
+        group.minPct = Math.min(group.minPct ?? row.pct, row.pct);
+        group.maxPct = Math.max(group.maxPct ?? row.pct, row.pct);
+      }
+    }
   }
-  return [...rows.values()].map(r=>({...r,...quoteObservationView(r,now)}));
+  const indices = [];
+  for (const group of latest.values()) {
+    // Compare extrema so neither array order nor repeated copies can hide a conflict.
+    if (group.conflict || crossSourceIndexDiffers(
+      {price: group.minPrice, pct: group.minPct}, {price: group.maxPrice, pct: group.maxPct})) continue;
+    const row = [...group.sources.values()].sort((a, b) => Number(b.pct != null) - Number(a.pct != null) ||
+      b.receivedAt - a.receivedAt || a.quoteSource.localeCompare(b.quoteSource))[0];
+    indices.push({...clean(row), ...quoteObservationView(row, now)});
+  }
+  return indices;
 }
 function beforeClose(now) {
   const d = new Date(now + 28800000),
@@ -104,9 +140,12 @@ function closeDisplayDay(session,previousDay) {
 function nextMarketOpenAt(session,nextDay){
   if(session.trading)return null;
   const day=session.day.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
+  if(!isAShareCalendarDate(day))return null;
   if(session.openDay&&session.minute<555)return Date.parse(day+'T09:15:00+08:00');
   if(session.openDay&&session.minute>690&&session.minute<780)return Date.parse(day+'T13:00:00+08:00');
-  return Date.parse(nextDay(day)+'T09:15:00+08:00')||null;
+  const next=typeof nextDay==='function'?nextDay(day):null;
+  return isAShareCalendarDate(next)&&next>day
+    ? Date.parse(next+'T09:15:00+08:00') : null;
 }
 function clean(v, depth = 0) {
   if (depth > 24) throw Error('snapshot depth');
@@ -121,7 +160,7 @@ function clean(v, depth = 0) {
         !['__proto__', 'prototype', 'constructor'].includes(k) &&
         x !== undefined
       )
-        out[k] = ['canTrade', 'canNotify'].includes(k)
+        out[k] = ['canTrade','canNotify','verifiedLive','certifiedLive','canExecute','canTrain','autoPromotion'].includes(k)
           ? false
           : clean(x, depth + 1);
     return out;
@@ -135,14 +174,19 @@ function pick(v, fields) {
       .map((k) => [k, clean(v[k])]),
   );
 }
-function selectPayload(kind, value) {
+function selectPayload(kind, value, capturedAt) {
   if (kind !== 'state' && kind !== 'mobile') return clean(value);
-  return {
-    ...pick(value, STATE_FIELDS),
-    ...(value.dashboard
-      ? { dashboard: pick(value.dashboard, DASHBOARD_FIELDS) }
-      : {}),
-  };
+  const fields = pick(value, STATE_FIELDS);
+  if (value.dashboard) {
+    const {indices, ...dashboard} = value.dashboard;
+    fields.dashboard = pick(dashboard, DASHBOARD_FIELDS);
+    if (Array.isArray(indices)) {
+      // Check the unsanitized observation against its own capture cutoff. A
+      // future tick or malformed clock must not become credible on restart.
+      fields.dashboard.indices = indices.filter(row => eligibleIndexObservation(row, capturedAt)).map(row => clean(row));
+    }
+  }
+  return fields;
 }
 function validKey(key) {
   const [kind, board, ...extra] = String(key).split(':');
@@ -184,7 +228,7 @@ function createClosingCardSnapshot({
         e.value &&
         typeof e.value === 'object'
       )
-        saved[key] = { ...e, value: selectPayload(key.split(':')[0], e.value) };
+        saved[key] = { ...e, value: selectPayload(key.split(':')[0], e.value, e.capturedAt) };
   } catch (e) {
     if (e.code !== 'ENOENT') onError('closing-card-snapshot-read');
   }
@@ -242,7 +286,7 @@ function createClosingCardSnapshot({
     )
       return false;
     const kind = key.split(':')[0],
-      next = selectPayload(kind, value);
+      next = selectPayload(kind, value, now);
     if (Buffer.byteLength(JSON.stringify(next)) > 2 * 1024 * 1024) return false;
     const old = saved[key];
     if (old?.capturedAt > now) return false;

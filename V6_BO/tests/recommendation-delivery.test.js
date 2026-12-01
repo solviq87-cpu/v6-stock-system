@@ -19,7 +19,7 @@ function engine(){
   todayStr:()=>new Clock().toISOString().slice(0,10),_govCfg:key=>key==='pushDailyMsgs'?1:0,
   quietWindow:()=>({}),_hhmm:(_value,defaultValue)=>defaultValue,
   sseSendEdit(){},sseSend(){},privReady:()=>true,feishuChannel:()=>({secret:'',revision:0}), feishuSecId:()=> 'send-mock',feishuSecMask:()=> 'send-mock',
-  feishuProbeSend:async(_id,_secret,text)=>{sends.push(text);return {ok:true};},pushLog:(...args)=>logs.push(args),_pushLast:{},
+  feishuProbeSend:async(_id,_secret,text)=>{sends.push(text);return require('../src/core/feishu-receipt').classifyFeishuReceipt(200,{code:0});},pushLog:(...args)=>logs.push(args),_pushLast:{},
   govReleaseAll:list=>releases.push(...list),modDayRelease:mod=>releases.push(mod),
   INTRADAY:{buf:new Map(),parts:[],firstAt:at,lastSent:0},INTRADAY_MAX_ITEMS:4,ALERT_RANK:{},alertScore:()=>1,
   buildAlertsReport:()=> '现价10 · 当前可买 · 参考止损9.7'});
@@ -46,6 +46,8 @@ for(const delay of [60000,180000])test('actual '+delay+'ms batch keeps the trigg
  assert.doesNotMatch(e.sends[0],/现价10|当前可买|参考止损9\.7/);
  const receipt=e.logs.find(entry=>entry[0]==='✅ 网关已受理(私密)');
  assert.ok(receipt,'the private gateway acceptance must remain visible');
+ assert.equal(receipt[2].detail,'accepted');
+ assert.equal(require('../src/core/notification-delivery-view').projectPushLogDelivery({status:receipt[0],...receipt[2]}).gatewayAccepted,true);
  assert.equal(receipt[1],e.sends[0],'the acceptance belongs to the historical observation actually sent');
  assert.equal(receipt[2]?.channel,'飞书·私密');
  assert.match(receipt[2]?.note||'',/尚未确认接收端收到/,'gateway acceptance must explicitly leave device receipt unconfirmed');
@@ -223,4 +225,30 @@ test('explicit public transport rechecks the frozen text on retry and before ema
  c.pushAll('当前价格10',false,opts);await new Promise(setImmediate);
  assert.equal(checks,2);assert.equal(mailCalls,0);
  assert.deepEqual(e.releases,['public-slot']);assert.equal(e.quota.total,0);
+});
+
+test('private dispatch stores only the canonical successful transport reply as gateway acceptance',async()=>{
+ const {classifyFeishuReceipt}=require('../src/core/feishu-receipt');
+ const {projectPushLogDelivery}=require('../src/core/notification-delivery-view');
+ for(const [reply,expected] of [
+  [classifyFeishuReceipt(200,{code:0,StatusCode:0}),'gateway-accepted'],
+  [classifyFeishuReceipt(200,{code:0,StatusCode:9499}),'unconfirmed'],
+  [{ok:true,msg:'socket timeout'},'unconfirmed'],[{ok:true},'unconfirmed']]){
+  const e=engine();let attempts=0;
+  e.c.feishuProbeSend=async()=>{attempts++;return reply;};
+  e.c.pushAll('function integration fixture',e.c.recommendationSendOptions([row()],{private:true}));
+  await new Promise(setImmediate);
+  assert.equal(attempts,1);
+  const raw=e.logs.find(([status])=>/网关已受理|送达结果未知/.test(status));assert.ok(raw);
+  const projection=projectPushLogDelivery({status:raw[0],...raw[2]});
+  assert.equal(projection.deliveryStatus,expected);
+  assert.equal(projection.receiverConfirmed,false);
+  if(reply.ok===true){
+   const expectedSent=expected==='gateway-accepted'?true:null;
+   const status=require('../src/core/dashboard-view').dashboardView({},null,at,{pushLast:e.c._pushLast});
+   assert.equal(e.c._pushLast.sent,expectedSent);
+   assert.equal(status.pushes.channels.lastDispatch.sent,expectedSent);
+   assert.equal(e.releases.length,0,'an incomplete provider receipt must retain its reservation');
+  }
+ }
 });

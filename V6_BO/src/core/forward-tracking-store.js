@@ -214,6 +214,7 @@ function noObservedRegression(previous,next){
    throw Error('冻结信号被替换或篡改');
   for(let i=0;i<a.windows.length;i++){
    const old=a.windows[i],fresh=b.windows[i];
+   if(a.forwardRegistration&&old.targetDate&&fresh.targetDate!==old.targetDate)throw Error('预登记观察的目标交易日发生变更，需独立对账');
    if(old.status==='observed'&&
      (fresh.status!=='observed'||fresh.targetDate!==old.targetDate||
       fresh.priceReturnPct!==old.priceReturnPct))

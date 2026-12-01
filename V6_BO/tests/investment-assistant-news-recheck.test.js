@@ -207,3 +207,37 @@ test('removing a watchlist stock or failing to read its authority stops queued d
     assert.equal(f.pushes[0].options.public,false);assert.equal(f.rows.at(-1).receiverConfirmed,false);
   }
 });
+
+test('the assistant queue bridge requires the original gateway acknowledgement and preserves uncertain reservations',async t=>{
+  const outcomes=[
+    [{ok:true},'unknown'],
+    [{ok:true,status:'accepted'},'unknown'],
+    [{ok:true,msg:'success'},'unknown'],
+    [{ok:true,msg:' OK '},'unknown'],
+    [{ok:true,msg:'ok',status:'unknown'},'unknown'],
+    [{ok:false,status:'unknown',localReview:{ok:false,why:'unconfirmed'}},'unknown'],
+    [{ok:true,msg:'ok',gatewayAccepted:false},'unknown'],
+    [{ok:true,msg:'ok',notSent:true},'unknown'],
+    [{ok:true,msg:'ok',error:'timeout'},'unknown'],
+    [{ok:true,msg:'ok',code:9499},'unknown'],
+    [{ok:true,msg:'ok',receiverConfirmed:true},'unknown'],
+    [{ok:true,msg:'ok',messageId:'0'.repeat(64)},'unknown'],
+    [{ok:false,msg:'ok'},'unknown'],
+    [{ok:false,msg:'code=9499 too many requests'},'failed'],
+    [{ok:false,msg:'送达结果未知：超时'},'unknown'],
+    [{ok:true,msg:'ok'},'gateway-accepted'],
+    [{ok:true,msg:'ok',status:'accepted',gatewayAccepted:true},'gateway-accepted']
+  ];
+  for(const [receipt,expected] of outcomes){
+    const f=fixture(t);await f.runtime.tick();
+    assert.equal(f.rows.at(-1).status,'sending');
+    f.pushes[0].options.onReceipt(receipt); // Actual root send adapter → runtime classifier → dispatch log.
+    const terminal=f.rows.at(-1);
+    assert.equal(terminal.status,expected,JSON.stringify(receipt));
+    assert.equal(terminal.gatewayAccepted,expected==='gateway-accepted'?true:expected==='failed'?false:null);
+    assert.equal(terminal.receiverConfirmed,false);
+    const retry=await f.runtime.tick();
+    assert.equal(retry.dispatched,0);assert.equal(f.pushes.length,1);
+    assert.equal(f.transports.length,0);assert.equal(f.rows.length,3);
+  }
+});

@@ -1,0 +1,31 @@
+id	module	baseline_path	line	fields	trigger	cause	supply	required_or_auxiliary	effect	remediation
+G01	智能决策	V6_BO/src/core/intelligence-research.js	204	supportingProviders, upstreamGroup, observedPrice	支持者重复或其他上游报价冲突	内部判断错误	多源报价诊断	独立同口径原值必需	研究中心可能认定观察一致	从原明细重建支持集合和冲突；见本次修复
+G02	公告与传闻	V6_BO/src/core/optional-research-view.js	8	firstObservedAt, retracted, kind, id	选装报告在投影时丢弃原可知时间及撤回标志	供应到消费丢字段	巨潮目录与原PDF链接	正文用于事实判定，标题仅辅助	旧文件中的撤回标题可能进入策略线索	端到端保留或排除撤回、合成和时钟矛盾记录；见本次修复
+G03	公告正文	V6_BO/scripts/optional-research-sources.py	22	adjunctUrl, title, publishedAt	目录只保存链接与标题，且目录权限待审	授权条件与正文缺失	巨潮公告目录	PDF正文及段落号不可由标题替代	无法核对合同金额或风险细节	在确认授权后解析原件，按公告ID及哈希归档修订
+G04	实时行情	V6_BO/src/core/multi-source-price-consensus.js	101	quoteAt, receivedAt, price, previousClose	非当日、新鲜窗口外或取得时钟矛盾	时效门禁	东财、腾讯、新浪逐证券原回执	成交价与原时钟必需	过期原价无法参与实时比较	仅请求同股同交易日授权主备；无新时点保留原日行情
+G05	源身份	V6_BO/src/core/data-source-lineage.js	58	upstreamGroup, dataClass	多上游聚合SDK无具体publisher	独立性未知	注册目录+每条SDK端点实际上游	SDK名称仅辅助	重复东财不能提供多票	逐端点记录原发布者或回执，按上游折叠
+G06	接口巡检	V6_BO/src/core/data-source-readiness-audit.js	37	adapterStage, productionEnabled	目录候选只有登记，未提供近期运行回执	配置/运行未知	私有运行档与逐端点探测	使用路径与端点返回分别需要证据	122个条目无法直接作可用率分母	读许可、运行档、时间窗口和真实业务回执，统计已尝试端点
+G07	十四条	V6_BO/src/core/live-fourteen-evidence.js	57	sector.ztCount, tradeDate, breakCount	不完整池未达到同题材阈值	样本质量	东财原涨停池、同日板块原记录	完整母集用于否定、日期代码必需	不能推断题材涨停为零	补当日全页和成员；保持正阈值与负面证据分开
+G08	八字口诀	V6_BO/src/core/research-workspace-decision.js	252	coverage.criticalMissing, native.verdict	原生八维缺关键维度	不可替代输入缺失	原生bazi维度及当时证据包	关键维度必需，覆盖度仅辅助	研究结论未知	回到缺维度对应采集器，冻结原始输入后重算
+G09	GPT五策略	V6_BO/src/core/research-workspace-decision.js	227	market-context, scores	缺同一时点市场评分	输入缺失	原生市场评分、策略包字段	市场上下文必需，无默认中性替代	无法评价策略达标	按证券及 asOf 恢复对应评分原件，重新执行规则
+G10	Python三轮	V6_BO/src/core/python-three-round-evidence.js	6	rounds, evaluatorVersion, observedThrough	未提供Python原执行或错股/错日	依赖或执行回执缺失	原Python运行器	三轮执行回执不可替代	三轮结论未知	按原输入与解释器版本隔离重跑，保存观察截止和回执
+G11	市场环境	V6_BO/src/core/observed-market-regime.js	15	scores, scoreDate, scoreSource	评分非有限、超界、日错或来源缺失	数据质量与口径	同日快照、板块宽度及评分	宽度与评分同日必需	regime和weights为空	补原窗口输入并交原分类器，别用日后分数
+G12	资金行为	V6_BO/src/core/deep-research-evidence.js	591	tradeFlag, aggressor, tradeImbalance	深市逐笔标记不足以识别主动方	客观不可推断	授权miniQMT逐笔	方向原始定义不可替代；平台估算仅辅助	无法指认主力机构交易	保留成交事实、未知方向；缺授权不能替作主动买入
+G13	机构与席位	V6_BO/src/core/lhb-evidence.js	28	BUY, SELL, NET	已报净额与买卖差不一致	统计口径冲突	东财龙虎榜披露明细	原榜日、席位与口径必需	不能合成席位净额或当前持仓	保存冲突页并核对交易所原披露，区分多日榜
+G14	财报修订	V6_BO/src/core/public-stock-financials.js	115	periodRawHash, reportDate, updatedDate	单季数与同期/同修订锚点不符	修订与时点冲突	东财F10原始回执	同报告期/版本证据必需	不可将更正单季值回写历史	复核正式报告及更正公告，对各次首次获取分别归档
+G15	财报可用性	V6_BO/src/server/decision-financial-cache.js	68	validationByCode, requestedAt, expiresAt	60个槽均判定中，或待归档校验	资源竞争/本地归档	私有原账与原字节	队列容量不是数据缺失	请求暂时拿不到校验结果	使用已有合批、退避与worker预算，优先持仓和风险
+G16	高位抱团	V6_BO/src/core/turnover-crowding.js	108	universeSize, membership, industryHHI	成员重叠或行业分区不完整	范围不齐	同分钟成交及行业成员版本	分母母集必需	集中度未知	补同时间全市场快照和行业分类映射
+G17	板块轮动	V6_BO/src/strategy/sector-rotation-history.js	37	tradeDates, classificationVersion	最新交易日未归档或分类/窗口不一致	归档或可比性缺失	同交易时段板块历史	同版行业/概念口径必需	轮动比较缺参照	恢复原日历史及成员版本，不能连接异类分类
+G18	新闻反证	V6_BO/src/core/news-signal-evidence.js	57	bodyScope, bodyHash, supersedes	摘要或失去原文，旧版已替代	证据质量/修订	本地新闻版链	正文与时点必需，标题仅辅助	缺原文不能采为研究支持	合法补原文及更正、撤回记录，按触发时点查版
+G19	政策宏观	V6_BO/src/core/fayo-policy-macro-study.js	240	newsRef, policyId, targetPeriod	政策撤回、缺前置原稿或观察窗口未成熟	官方披露或时间窗等待	原文存证与宏观声明版链	生效执行另需执行原件	研究期结论/因果未知	分别绑定征求意见、发布及执行回执，到期再复核
+G20	国际市场	V6_BO/src/core/intelligence-research.js	121	marketCalendars, days	样本市场交易日历缺失	时区/日历缺口	多市场逐日归档及开收盘	跨市有效日期不可由工作日推断	无法对齐跨市场窗口	补授权市场日历和已知时点，保留非共同交易日
+G21	产业链	V6_BO/src/core/industry-catalyst-review.js	23	productId, businessClause, revenueShare	只有概念关联或主营证据不在原文	证据不适用	公告/财报的业务条款	业务条款必需，概念仅辅助	无法推算订单或利润	按企业和有效期绑定原文、产品或订单记录
+G22	重大风险	V6_BO/src/strategy/issuer-event-linkage.js	24	title, url, knownAt	传闻、否认、澄清或风险与利好关键词并存	事实待核	巨潮官方公告原链接	标题仅线索；正文或正式澄清必需	仅供人工核查的风险线索	补官方原件和反面材料并核对撤回
+G23	涨停概率	V6_BO/src/core/probability-reliability.js	178	predictions, outcomes, horizon	预测已冻结，标签未成熟或缺失	标签未披露或未归档	登记预测和原结算结局	真实同口径结局必需	无法产生校准或验证成绩	按交易日到期核验分母和失联标签
+G24	历史回测	V6_BO/src/core/sector-h5-evidence-readiness.js	58	snapshot, candidate, asOf	历史候选当时未冻结	历史时点不可重建	当时冻结的候选、日历与H5原价	不可由后来选股替代	历史选股无法复现	保留此缺口，未来交易日按原时点冻结
+G25	账户/风控	V6_BO/src/core/account-safety-risk-evidence.js	42	receiptVerified, defensive.state	解除防御或原对账缺少独立授权回执	权限/私有账本	同一账户原始对账、审批	公开行情不可替代账户授权	不能解除已知风险	原私有权限边界核对同一事件，禁止推送私人数据到第三方
+G26	模拟交易	V6_BO/src/core/paper-fill-evidence.js	11	fillEvidence, executionAt, tradeDate	成交证据无法绑定原证券/时间/价	原执行事实缺失	模拟账户自有成交回执	实际冻结执行原价必需	结局学习缺少可复核成交	按原订单关联原回执；无法取得时仅保留已知账务
+G27	推送/个人助理	V6_BO/src/server/assistant-delivery-readiness.js	17	authorityReady, historyStatus, calendarKnown	私密身份或回执库不可用	通道授权/私有配置	私密通道许可、发送历史、日历	权限和事实独立；辅助新闻不能放行	阻塞报告发送	利用原通道恢复与幂等记录，单独验证用户真实接收
+G28	自主学习	V6_BO/src/core/fayo-model-evidence-audit.js	95	horizon, targetDate, asOf	无目标交易日或评价窗未到	未成熟/缺日历	冻结的模型判断与延迟结局	成熟窗必需，样本覆盖仅辅助	样本不能计为成功或失败	修原日历，成熟后再进样本外审核
+G29	双端展示	V6_BO/public/nova/market-evidence.js	203	status, error, note	后端返回pending/busy/unknown/error	状态细分依赖后端	原股票池与研究端点	有后端回执才计完成	双端可能只看到笼统提示	总管按后端原因投影到现有双端组件，分别实机刷新验同一证券
+G30	补采调度	V6_BO/src/strategy/history-backfill-budget.js	64	nextBatchAt, items	冷启动时无法得知历史用量	资源预算门禁	本地预算状态	限流与退避不可跳过	后台研究延后	使用原合批状态恢复，验高峰账户和风控延迟

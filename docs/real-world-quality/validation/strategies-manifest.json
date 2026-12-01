@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "baseline": "2f07d70dcbd153dbacdbeb6911e6ec217c3dc586",
+  "sourceCommit": "48d1caa73b543da15a81bc54723cfaf8420d7508",
+  "node": "v24.22.3",
+  "tests": {
+    "strategies-baseline.tap.gz": {
+      "bytes": 8177,
+      "sha256": "8994ff5c3ead10c0f1ef4f9ef9d40b65a7ca7e306f5024c3d6ba7b77a91563a7",
+      "compressedBytes": 1513,
+      "compressedSha256": "d0657a8f99f6329fcf1b962ff36ff3c65d3104493866ef10d1f088bfade32684"
+    },
+    "strategies-focused.tap.gz": {
+      "bytes": 2251,
+      "sha256": "80657bcb99e881e05f175e85ec98d48102727eb6b5f238b50506918884335673",
+      "compressedBytes": 720,
+      "compressedSha256": "e2176e3ee3423f73cb3eaee97fc4c8abc89f7b6cf56bdae966a52dac28bfb32e"
+    },
+    "strategies-combination.tap.gz": {
+      "bytes": 24628,
+      "sha256": "a0e3bdfcca9845a32d1924e09447819de3144c8f8c47a54b5407dc2c815bdba8",
+      "compressedBytes": 5528,
+      "compressedSha256": "e05732aa2b67b85bb26a7d3986a4b535a0a6c4011c80b2d7b0acd48112919e9c"
+    }
+  },
+  "realReplayFiles": {
+    "strategies-real-replay.cjs": "c366d7a0caf2ed02643f56d67febb646535035483c7b03d2a4c6fd66780323ad",
+    "strategies-real-replay.json": "95ff72a47d8c714ee66a0e1911e30e7a2c660a24eeb012a28806414cce44e563"
+  }
+}

@@ -48,9 +48,13 @@ async function evolutionHttp(req,res,{body='',url,root,workspaceRoot,paths={},au
  try{
   const quote=!input&&query.code?readQuote?.(query.code,query.asOf)||null:null;
   const latestQuote=quote&&quote.code===query.code&&['quoteAt','receivedAt'].every(k=>Number.isSafeInteger(quote[k])&&quote[k]>0&&quote[k]<=query.asOf)?quote:null;
-  const result=await job({action:input?'evolution-'+input.action:'evolution',root,workspaceRoot,paths,query,input,now,replica:isReplica(),
-   latestQuote,
-   calendar:calendarFor?.(query.asOf)||null},{authorize:mayWrite});
+  const payload={action:input?'evolution-'+input.action:'evolution',root,workspaceRoot,paths,query,now,replica:isReplica(),
+   latestQuote,calendar:calendarFor?.(query.asOf)||null};
+  const homeRead=req.method==='GET'&&!url.search&&req.headers['x-v6-research-view']==='home';
+  if(!homeRead)payload.input=input;
+  const result=homeRead
+   ?await require('./research-workspace-job').readWorkspaceReceipt(payload,{active:()=>!res.destroyed&&authorized(),read:job})
+   :await job(payload,{authorize:mayWrite});
   // The device can be revoked while an archive worker is reading private data.
   if(!authorized())return reply(403,{ok:false,locked:true,error:'设备授权已变化，请重新登录后读取'});
   const {httpStatus,...data}=result;

@@ -117,3 +117,24 @@ test('research UI visibly exposes announcement pools, unverified disclosure and 
  assert.match(client,/rel="noopener noreferrer"/);
  assert.match(client,/未经正文核实/);
 });
+
+test('both scanners suppress an original candidate headline when the optional CNINFO report withdraws its document',t=>{
+ const folder=fs.mkdtempSync(path.join(os.tmpdir(),'issuer-withdrawal-')),file=path.join(folder,'report.json');
+ t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));
+ const prev=process.env.V6_OPTIONAL_RESEARCH_FILE;
+ t.after(()=>{if(prev===undefined)delete process.env.V6_OPTIONAL_RESEARCH_FILE;else process.env.V6_OPTIONAL_RESEARCH_FILE=prev;});
+ const old=event('股份回购计划公告','111'),other=event('收到立案调查通知','222');
+ const row={...old,id:'111',publishedAt:Date.parse(old.publishedAt),firstObservedAt:now-500};
+ const fresh={...other,id:'222',publishedAt:Date.parse(other.publishedAt),firstObservedAt:now-500};
+ const report={schemaVersion:2,mode:'optional-research-sources',code:old.code,observedAt:now,canTrade:false,verifiedLive:false,
+  sources:[{provider:'cninfo',status:'observed',data:{announcements:[row,{...row,kind:'superseded',retractedAt:now},fresh]}}]};
+ fs.writeFileSync(file,JSON.stringify(report));process.env.V6_OPTIONAL_RESEARCH_FILE=file;
+ for(const scan of [scanUniverse,scanV2]){
+  const result=scan({stocks:[{...fixture(),announcements:[old]}],now});
+  const e=result.items[0].issuerEvidence;
+  assert.deepEqual(e.strengthClues,[]);
+  assert.deepEqual(e.riskClues.map(x=>x.url),[other.url]);
+  assert.equal(e.withdrawnDocuments[0].url,old.url);
+  assert.equal(e.riskClues[0].knownAt,now);
+ }
+});

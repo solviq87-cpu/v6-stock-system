@@ -16,9 +16,14 @@ function fixture(t){
 }
 test('all existing registry routes retain a declaration stage without claiming actual use',()=>{
  const r=auditRegisteredSourceReadiness({asOf:start});
- assert.equal(r.routes.length,122);assert.deepEqual(r.summary.byDeclaredIntegrationKind,{'named-adapter':20,candidate:97,'operator-import':3,'authorized-gateway':2});
+ assert.equal(r.routes.length,122);assert.deepEqual(r.summary.byDeclaredIntegrationKind,{'named-adapter':21,candidate:96,'operator-import':3,'authorized-gateway':2});
  assert.ok(r.routes.every(x=>x.declaredAdapter&&x.runtimeUsage.status==='not-checked'&&x.runtimeUsage.adapterInvocationVerified===false));
  assert.equal(r.runtimeUsage.matchedSourceLabels,null);
+ const treasury=route(r,'us-treasury-yield-curve');
+ assert.equal(treasury.declaredAdapter,'treasury-yield-curve.js');
+ assert.equal(treasury.integration.staticWiringScope,'manual-background-archive');
+ assert.equal(treasury.access,'registered-only');
+ assert.equal(treasury.canTrade,false);
  const eia=route(r,'us-eia');
  assert.equal(eia.declaredAdapter,'eia-spot-daily.js');
  assert.equal(eia.declaredIntegrationKind,'named-adapter');

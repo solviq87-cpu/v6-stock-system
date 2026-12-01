@@ -1,0 +1,229 @@
+{
+  "checkedAt": "2026-12-01T15:24:19.834Z",
+  "scope": "isolated-real-disk-and-SIGKILL-with-constructed-inputs",
+  "node": "v24.22.3",
+  "filesystemPowerLossVerified": false,
+  "productionVolumeVerified": false,
+  "realSelectedLists": 0,
+  "reports": [
+    {
+      "phase": "before-link",
+      "firstExitCode": null,
+      "firstSignal": "SIGKILL",
+      "committedBefore": 0,
+      "committedAfter": 1,
+      "before": [
+        {
+          "name": ".stage-e5807c7c863879b9924209bc",
+          "bytes": 1702,
+          "mode": "600",
+          "sha256": "ee157656819abf2b72b003c9cc71b8e26df622b2e3b323d053ed9d7955904fd7"
+        },
+        {
+          "name": "workspace.guard",
+          "bytes": 0,
+          "mode": "600",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "after": [
+        {
+          "name": ".stage-e5807c7c863879b9924209bc",
+          "bytes": 1702,
+          "mode": "600",
+          "sha256": "ee157656819abf2b72b003c9cc71b8e26df622b2e3b323d053ed9d7955904fd7"
+        },
+        {
+          "name": "000001.json",
+          "bytes": 1702,
+          "mode": "600",
+          "sha256": "ee157656819abf2b72b003c9cc71b8e26df622b2e3b323d053ed9d7955904fd7"
+        },
+        {
+          "name": "workspace.guard",
+          "bytes": 0,
+          "mode": "600",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "oldCommitSha256": null,
+      "freezeEventHash": "a2ebcf9bda36cc383b20ef2353f8df68cf0c61e10e4797dc4d3f256a894178be",
+      "friday": "2026-11-20",
+      "weekendReadStatus": "selected",
+      "nextWindow": {
+        "days": 1,
+        "target": "2026-11-23",
+        "status": "pending-close",
+        "ohlc": null,
+        "changePct": null,
+        "execution": "unknown",
+        "benchmark": null,
+        "netReturn": null,
+        "source": null,
+        "receivedAt": null
+      },
+      "weekendReadChangedBytes": false,
+      "retryExit": 0
+    },
+    {
+      "phase": "after-link",
+      "firstExitCode": null,
+      "firstSignal": "SIGKILL",
+      "committedBefore": 1,
+      "committedAfter": 1,
+      "before": [
+        {
+          "name": ".stage-a40ae84465e20804364c7c1d",
+          "bytes": 1702,
+          "mode": "600",
+          "sha256": "ee157656819abf2b72b003c9cc71b8e26df622b2e3b323d053ed9d7955904fd7"
+        },
+        {
+          "name": "000001.json",
+          "bytes": 1702,
+          "mode": "600",
+          "sha256": "ee157656819abf2b72b003c9cc71b8e26df622b2e3b323d053ed9d7955904fd7"
+        },
+        {
+          "name": "workspace.guard",
+          "bytes": 0,
+          "mode": "600",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "after": [
+        {
+          "name": ".stage-a40ae84465e20804364c7c1d",
+          "bytes": 1702,
+          "mode": "600",
+          "sha256": "ee157656819abf2b72b003c9cc71b8e26df622b2e3b323d053ed9d7955904fd7"
+        },
+        {
+          "name": "000001.json",
+          "bytes": 1702,
+          "mode": "600",
+          "sha256": "ee157656819abf2b72b003c9cc71b8e26df622b2e3b323d053ed9d7955904fd7"
+        },
+        {
+          "name": "workspace.guard",
+          "bytes": 0,
+          "mode": "600",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "oldCommitSha256": "ee157656819abf2b72b003c9cc71b8e26df622b2e3b323d053ed9d7955904fd7",
+      "freezeEventHash": "a2ebcf9bda36cc383b20ef2353f8df68cf0c61e10e4797dc4d3f256a894178be",
+      "friday": "2026-11-20",
+      "weekendReadStatus": "selected",
+      "nextWindow": {
+        "days": 1,
+        "target": "2026-11-23",
+        "status": "pending-close",
+        "ohlc": null,
+        "changePct": null,
+        "execution": "unknown",
+        "benchmark": null,
+        "netReturn": null,
+        "source": null,
+        "receivedAt": null
+      },
+      "weekendReadChangedBytes": false,
+      "retryExit": 0
+    },
+    {
+      "phase": "normal",
+      "firstExitCode": 0,
+      "firstSignal": null,
+      "committedBefore": 1,
+      "committedAfter": 1,
+      "before": [
+        {
+          "name": "000001.json",
+          "bytes": 1702,
+          "mode": "600",
+          "sha256": "ee157656819abf2b72b003c9cc71b8e26df622b2e3b323d053ed9d7955904fd7"
+        },
+        {
+          "name": "workspace.guard",
+          "bytes": 0,
+          "mode": "600",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "after": [
+        {
+          "name": "000001.json",
+          "bytes": 1702,
+          "mode": "600",
+          "sha256": "ee157656819abf2b72b003c9cc71b8e26df622b2e3b323d053ed9d7955904fd7"
+        },
+        {
+          "name": "workspace.guard",
+          "bytes": 0,
+          "mode": "600",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "oldCommitSha256": "ee157656819abf2b72b003c9cc71b8e26df622b2e3b323d053ed9d7955904fd7",
+      "freezeEventHash": "a2ebcf9bda36cc383b20ef2353f8df68cf0c61e10e4797dc4d3f256a894178be",
+      "friday": "2026-11-20",
+      "weekendReadStatus": "selected",
+      "nextWindow": {
+        "days": 1,
+        "target": "2026-11-23",
+        "status": "pending-close",
+        "ohlc": null,
+        "changePct": null,
+        "execution": "unknown",
+        "benchmark": null,
+        "netReturn": null,
+        "source": null,
+        "receivedAt": null
+      },
+      "weekendReadChangedBytes": false,
+      "retryExit": 0
+    },
+    {
+      "phase": "zero",
+      "firstExitCode": 0,
+      "firstSignal": null,
+      "committedBefore": 1,
+      "committedAfter": 1,
+      "before": [
+        {
+          "name": "000001.json",
+          "bytes": 1213,
+          "mode": "600",
+          "sha256": "3a113d38e788b62480a25679f81e1f1f2a3fbbaa85277a757f0b29aeea6752f1"
+        },
+        {
+          "name": "workspace.guard",
+          "bytes": 0,
+          "mode": "600",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "after": [
+        {
+          "name": "000001.json",
+          "bytes": 1213,
+          "mode": "600",
+          "sha256": "3a113d38e788b62480a25679f81e1f1f2a3fbbaa85277a757f0b29aeea6752f1"
+        },
+        {
+          "name": "workspace.guard",
+          "bytes": 0,
+          "mode": "600",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "oldCommitSha256": "3a113d38e788b62480a25679f81e1f1f2a3fbbaa85277a757f0b29aeea6752f1",
+      "freezeEventHash": "83c4145b87cd0a9e98178224920a573d735542df1bd729b7559a6b3d3c08f231",
+      "friday": "2026-11-20",
+      "weekendReadStatus": "screened-empty",
+      "nextWindow": null,
+      "weekendReadChangedBytes": false,
+      "retryExit": 0
+    }
+  ]
+}

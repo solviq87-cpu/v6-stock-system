@@ -65,6 +65,19 @@ export function createClient({onUnauthorized=()=>{},getToken=getSession}={}) {
   let generation=0,identity;
   const pending=new Set();
   function invalidate(){generation++;for(const controller of pending)controller.abort();pending.clear();}
+  // The native shell retains private views between reads. Another tab can
+  // end this session while this tab is hidden and its snapshot poll is paused.
+  if (getToken === getSession && typeof window !== 'undefined') {
+    window.addEventListener('storage', event => {
+      if (event.storageArea !== window.localStorage) return;
+      if (event.key !== null && event.key !== 'qd_device' && event.key !== 'qd_token') return;
+      const token = getSession();
+      if (event.key === 'qd_token' && window.localStorage.getItem('qd_device')) return;
+      invalidate();
+      if (!token) onUnauthorized();
+      else window.location.reload();
+    });
+  }
   async function api(path,options={}) {
     const url=new URL(path,location.origin);
     if(url.origin!==location.origin||!url.pathname.startsWith('/api/')&&!url.pathname.startsWith('/assets/'))throw new ApiError('只允许读取当前服务的接口');

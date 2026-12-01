@@ -1,0 +1,178 @@
+{
+  "gitHead": "056336a1c3ef86fe2a937220a14644a1474df7ce",
+  "sources": {
+    "V6_BO/public/nova/evolution-view.js": "ded0cbaacaedaee3894075a03f9e46e083754902a123975340de3acd2a7355aa",
+    "V6_BO/src/server/evolution-http.js": "f1fd2028733c1dc34401da8fdf911fb13d71b317a4fadbaaba09b1dc4466dbc6",
+    "V6_BO/src/server/shortline-http.js": "35e9c567c847b72b8a9c5b9eb3554651cbd674b06414735e95166e3b5ceed6b0",
+    "V6_BO/src/server/research-workspace-job.js": "288b1e2fc3e7860bb7f6ada02e109e1a81240c1e93f629dfefaf4bf623facb02"
+  },
+  "startedAt": "2026-12-01T16:04:03.486Z",
+  "scope": "empty native fixture; loopback only; no private archive, external transport or physical device",
+  "runs": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "rows": [
+        {
+          "phase": "initial",
+          "pathname": "/api/research/evolution",
+          "method": "GET",
+          "view": "home",
+          "book": null,
+          "elapsedMs": 378,
+          "event": "requestfailed"
+        },
+        {
+          "phase": "remount",
+          "pathname": "/api/research/evolution",
+          "method": "GET",
+          "view": "home",
+          "book": null,
+          "status": 200,
+          "elapsedMs": 1970,
+          "event": "requestfinished",
+          "body": {
+            "ok": true,
+            "resultKeys": [
+              "asOf",
+              "autoPromotion",
+              "canNotify",
+              "canTrade",
+              "code",
+              "fingerprint",
+              "market",
+              "mode",
+              "productionWeightsChanged",
+              "researchOnly",
+              "schemaVersion",
+              "similar",
+              "sources",
+              "statistics",
+              "symbols",
+              "visibleEvidenceFingerprint",
+              "workflow"
+            ]
+          }
+        },
+        {
+          "phase": "remount",
+          "pathname": "/api/research/shortline",
+          "method": "GET",
+          "view": "notices",
+          "book": "main",
+          "status": 200,
+          "elapsedMs": 2150,
+          "event": "requestfinished",
+          "body": {
+            "ok": true,
+            "resultKeys": [
+              "deliveryEvidence",
+              "deviceIds",
+              "devices",
+              "notices"
+            ]
+          }
+        }
+      ],
+      "direct": [
+        {
+          "pathname": "/api/research/evolution",
+          "view": "home",
+          "status": 200,
+          "ok": true,
+          "code": null
+        },
+        {
+          "pathname": "/api/research/shortline",
+          "view": "notices",
+          "status": 200,
+          "ok": true,
+          "code": null
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "rows": [
+        {
+          "phase": "initial",
+          "pathname": "/api/research/evolution",
+          "method": "GET",
+          "view": "home",
+          "book": null,
+          "elapsedMs": 176,
+          "event": "requestfailed"
+        },
+        {
+          "phase": "remount",
+          "pathname": "/api/research/evolution",
+          "method": "GET",
+          "view": "home",
+          "book": null,
+          "status": 200,
+          "elapsedMs": 2043,
+          "event": "requestfinished",
+          "body": {
+            "ok": true,
+            "resultKeys": [
+              "asOf",
+              "autoPromotion",
+              "canNotify",
+              "canTrade",
+              "code",
+              "fingerprint",
+              "market",
+              "mode",
+              "productionWeightsChanged",
+              "researchOnly",
+              "schemaVersion",
+              "similar",
+              "sources",
+              "statistics",
+              "symbols",
+              "visibleEvidenceFingerprint",
+              "workflow"
+            ]
+          }
+        },
+        {
+          "phase": "remount",
+          "pathname": "/api/research/shortline",
+          "method": "GET",
+          "view": "notices",
+          "book": "main",
+          "status": 200,
+          "elapsedMs": 2174,
+          "event": "requestfinished",
+          "body": {
+            "ok": true,
+            "resultKeys": [
+              "deliveryEvidence",
+              "deviceIds",
+              "devices",
+              "notices"
+            ]
+          }
+        }
+      ],
+      "direct": [
+        {
+          "pathname": "/api/research/evolution",
+          "view": "home",
+          "status": 200,
+          "ok": true,
+          "code": null
+        },
+        {
+          "pathname": "/api/research/shortline",
+          "view": "notices",
+          "status": 200,
+          "ok": true,
+          "code": null
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-01T16:04:19.426Z"
+}

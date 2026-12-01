@@ -3,6 +3,14 @@ import {h,dateTime,format} from './ui.js';
 const labels={'calendar-unknown':'日历缺失','pending-close':'待收盘','missing-bar':'缺少同口径收盘档案',
  'awaiting-review':'等待后台回验','invalid-bar':'原始日线证据无效',conflict:'多个原始版本冲突','suspended-or-no-volume':'停牌或无成交',
  'basis-unknown':'参考价口径未知','volume-unknown':'成交量未知','corporate-action-unknown':'公司行为待核验',observed:'已回验'};
+export function settledReturnText(result){
+ if(result?.status==='not-executed')return '人工记录未执行，无法计算成交收益';
+ if(result?.status!=='reconciled-manual-outcome'||result.basis!=='manual-reconciled-round-trip'||
+    result.brokerVerified!==false||![result.netPnlCny,result.netReturnPct,result.costBasisCny,result.feesCny].every(Number.isFinite)||
+    result.costBasisCny<=0||result.feesCny<0)return '人工记录净收益未知';
+ return '人工记录已对账 · 净盈亏 '+format(result.netPnlCny,2)+' 元 · 净收益率 '+format(result.netReturnPct,2)+'% · 买入含费成本 '+
+  format(result.costBasisCny,2)+' 元 · 买卖费用 '+format(result.feesCny,2)+' 元 · 券商核验未知';
+}
 export function createDailyPickReview(ctx){
  const title=h('h2',{},'上一交易日选股复盘'),summary=h('p',{'aria-live':'polite'},ctx.role==='edit'?'正在读取冻结名单':'仅编辑可见');
  const body=h('div'),day=h('input',{type:'date','aria-label':'冻结名单日期'}),filter=h('input',{type:'search','aria-label':'按股票或策略筛选',placeholder:'股票代码或策略'});
@@ -56,7 +64,7 @@ export function createDailyPickReview(ctx){
     const o=w.ohlc;
     section.append(h('p',{},'T+'+w.days+' '+(w.target||'日期未知')+' · '+(labels[w.status]||'待核验')+
      (o?' · 开 '+format(o.open,2)+' 高 '+format(o.high,2)+' 低 '+format(o.low,2)+' 收 '+format(o.close,2):'')+
-     (Number.isFinite(w.rawChangePct)?' · 原价变动 '+format(w.rawChangePct,2)+'%':'')+(w.benchmark?.status==='observed'?' · 同起点指数变动 '+format(w.benchmark.changePct,2)+'%':' · 同起点指数待核对')+(w.order?' · 同日触及目标与止损，先后未知':'')));
+     (Number.isFinite(w.rawChangePct)?' · 原价变动 '+format(w.rawChangePct,2)+'%（未扣费）':'')+(w.benchmark?.status==='observed'?' · 同起点指数变动 '+format(w.benchmark.changePct,2)+'%':' · 同起点指数待核对')+(w.order?' · 同日触及目标与止损，先后未知':'')));
    }
    if(row.scenario)section.append(h('details',{},h('summary',{},'周五至周二的四个研究时点'),
     ...row.scenario.stages.map(stage=>h('p',{},stage.label+' · '+dateTime(stage.cutoff)+' · '+
@@ -64,8 +72,9 @@ export function createDailyPickReview(ctx){
     ...row.scenario.hypotheses.map(hyp=>h('p',{},hyp.name+' · 核对 '+hyp.confirm+' · 失效 '+hyp.invalidate+' · '+(hyp.evidence||[hyp.friday,hyp.monday].join(' / '))))));
    const execution=row.execution, paper=execution?.paper;
    if(execution?.plan)section.append(h('p',{},'原执行计划 · '+execution.plan.reason));
-   section.append(h('p',{},paper?'模拟成交 '+format(paper.price,2)+' × '+paper.quantity+' · '+dateTime(paper.at):'模拟成交缺少原决策关联回执'),
+   section.append(h('p',{},(paper?'模拟买入 '+format(paper.price,2)+' × '+paper.quantity+' · '+dateTime(paper.at):'模拟成交缺少原决策关联回执')+' · 模拟净收益未知'),
     h('p',{},execution?.confirmed?.length?'人工确认 '+execution.confirmed.map(f=>(f.side==='buy'?'买入 ':'卖出 ')+format(f.price,2)+' × '+f.quantity+'，费用 '+format(f.fee,2)).join('；'):'人工确认成交未知'),
+    h('p',{},settledReturnText(execution?.settledReturn)),
     h('small',{},'冻结记录 '+row.freezeHash.slice(0,12)));
    body.append(section);
   }
@@ -76,8 +85,8 @@ export function createDailyPickReview(ctx){
    if(data.day)day.value=data.day;
    title.textContent=(requested?'所选日期':'上一交易日')+'选股复盘'+(data.day?' · '+data.day:'');
    const c=data.counts;
-   summary.textContent=c?'已冻结入选 '+c.selected+' · T+1 已回验 '+c.observed+' · 上涨 '+c.up+' · 下跌 '+c.down+' · 持平 '+c.flat+' · 未知 '+c.unknown+' · 待收盘 '+c.pending+
-     (data.status==='coverage-incomplete'?' · 部分扫描缺少可用数据':'')+' · 统计限于留存时段':
+   summary.textContent=c?(data.status==='coverage-incomplete'&&!c.selected?'扫描覆盖不完整，入选总数未知':'已冻结入选 '+c.selected)+' · T+1 已回验 '+c.observed+' · 上涨 '+c.up+' · 下跌 '+c.down+' · 持平 '+c.flat+' · 未知 '+c.unknown+' · 待收盘 '+c.pending+
+     ' · 统计限于留存时段':
      data.status==='calendar-unknown'?'所属交易日历缺失':'当日没有冻结名单，入选数未知';
    redraw();
  }

@@ -126,7 +126,7 @@ function createRepairNoticeJournal({root, clock = Date.now, isPrimary = () => fa
   function load(eventId, asOf) {
     // Read the entire retained chain, then check the clock. Filtering by a
     // rolled-back asOf before checking could hide a reservation and send twice.
-    return decode(store.readEvents(directory(eventId)), eventId, asOf);
+    return decode(store.readEventsWithGuard(directory(eventId)), eventId, asOf);
   }
   function read(eventId, {asOf} = {}) {
     const now = nowOf(asOf);

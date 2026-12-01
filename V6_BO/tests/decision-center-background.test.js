@@ -1,19 +1,22 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createDecisionCenterBackground}=require('../src/server/decision-center-background');
+function historyReceipt({code,day,now}){
+  return {ok:true,result:{ok:true,status:'admitted',code,day,capturedAt:now,admittedGroups:1,fingerprint:'0'.repeat(64)}};
+}
 function financialEvidence(code,receivedAt){
   const {parseFinancials}=require('../src/core/public-stock-financials');
   const row=(date,roe)=>({SECURITY_CODE:code,SECUCODE:code+'.SH',CURRENCY:'CNY',REPORT_DATE:date,
     NOTICE_DATE:date==='2025-09-30'?'2025-10-30':'2026-10-30',UPDATE_DATE:'2026-10-30',ROEJQ:roe,
     ZCFZL:40,PARENTNETPROFITTZ:20,TOTALOPERATEREVETZ:10});
   const rows=[row('2025-09-30',10),row('2026-09-30',12)],raw=data=>JSON.stringify({success:true,result:{data}});
-  const period=parseFinancials(raw(rows),{symbol:code,kind:'period',receivedAt:receivedAt-1000});
+  const period=parseFinancials(raw(rows),{symbol:code,kind:'period',receivedAt});
   const quarter=parseFinancials(raw([rows[1]]),{symbol:code,kind:'quarter',receivedAt,period});
   return {symbol:code,source:'eastmoney-financials',datasets:{period,quarter}};
 }
 function fixture() {
   const s={now:Date.parse('2026-11-25T10:00:00+08:00'),primary:true,enabled:true,session:{openDay:true,trading:true,minute:600,day:'20261125'},calls:[]};
-  const collect=kind=>async value=>{s.calls.push({kind,...value});return kind==='history'?{ok:true,result:{status:'admitted'}}:
+  const collect=kind=>async value=>{s.calls.push({kind,...value});return kind==='history'?historyReceipt(value):
     {ok:true,result:{marketContext:{financials:financialEvidence(value.code,s.now)}}};};
   const worker=createDecisionCenterBackground({clock:()=>s.now,enabled:()=>s.enabled,isPrimary:()=>s.primary,session:()=>s.session,
     candidates:()=>['600000','600001','600000','bad'],collectHistory:collect('history'),collectFinancials:collect('financials')});
@@ -55,7 +58,7 @@ test('a prior frozen signal keeps its outcome collection after it leaves every c
   const worker=createDecisionCenterBackground({clock:()=>now,enabled:()=>true,isPrimary:()=>true,
     session:()=>({openDay:true,trading:false,minute:960,day:'20261126'}),candidates:()=>[],
     historyCandidates:async()=>{reads++;return {ok:true,codes:['600000'],coverage:{nextCursor:40}};},
-    collectHistory:async value=>{calls.push(value);return {ok:true,result:{status:'admitted'}};},
+    collectHistory:async value=>{calls.push(value);return historyReceipt(value);},
     collectFinancials:async()=>{assert.fail('no current candidate financial collection');}});
   await worker.tick();assert.equal(calls.length,1);assert.equal(calls[0].code,'600000');
   assert.equal(calls[0].day,'2026-11-26');
@@ -67,7 +70,7 @@ test('pending history is paged and retains unresolved codes without confusing pe
   const worker=createDecisionCenterBackground({clock:()=>now,enabled:()=>true,isPrimary:()=>true,
     session:()=>({openDay:true,trading:false,minute:960,day:'20261126'}),candidates:()=>['600009'],
     historyCandidates:async({cursor})=>{cursors.push(cursor);return {ok:true,codes:[cursor===0?'600000':'600001'],coverage:{nextCursor:cursor===0?40:0}};},
-    collectHistory:async value=>{calls.push(value.code);return value.code==='600000'?{ok:false}:{ok:true,result:{status:'admitted'}};},
+    collectHistory:async value=>{calls.push(value.code);return value.code==='600000'?{ok:false}:historyReceipt(value);},
     collectFinancials:async()=>({ok:false})});
   await worker.tick();assert.deepEqual(calls,['600000'],'pending outcome has priority over current picks');
   now+=5*60000;await worker.tick();assert.deepEqual(cursors,[0,40]);assert.deepEqual(calls,['600000','600001']);
@@ -133,7 +136,7 @@ test('late history lookup cannot dispatch or advance its cursor across the tradi
   session:()=>({openDay:true,trading:false,minute:960,day}),candidates:()=>[],
   historyCandidates:({cursor})=>{cursors.push(cursor);return cursors.length===1?new Promise(r=>{release=r;}):
    Promise.resolve({ok:true,codes:['600001'],coverage:{nextCursor:40}});},
-  collectHistory:async v=>{calls.push(v);return {ok:true,result:{status:'admitted'}};},
+  collectHistory:async v=>{calls.push(v);return historyReceipt(v);},
   collectFinancials:async()=>assert.fail('no current candidate')});
  const first=worker.tick();await new Promise(setImmediate);
  now+=86400000;day='20261126';release({ok:true,codes:['600000'],coverage:{nextCursor:999}});
@@ -179,7 +182,7 @@ test('F25 superseded history does not enter success cache and next trading day r
  let now=Date.parse('2026-11-25T16:00:00+08:00'),day='20261125',release,calls=[];
  const worker=createDecisionCenterBackground({clock:()=>now,enabled:()=>true,isPrimary:()=>true,
   session:()=>({openDay:true,trading:false,minute:960,day}),candidates:()=>['600000'],
-  collectHistory:v=>{calls.push(v);return calls.length===1?new Promise(r=>release=r):Promise.resolve({ok:true,result:{status:'admitted'}});},
+  collectHistory:v=>{calls.push(v);return calls.length===1?new Promise(r=>release=r):Promise.resolve(historyReceipt(v));},
   collectFinancials:async()=>({ok:false})});
  const first=worker.tick();await new Promise(setImmediate);now+=86400000;day='20261126';
  release({ok:true,result:{status:'admitted'}});await first;
@@ -194,4 +197,69 @@ test('F25 a rejected late callback is historical, not a current failure or succe
   collectHistory:()=>new Promise((resolve,r)=>reject=r),collectFinancials:async()=>assert.fail('unexpected')});
  const p=worker.tick();await new Promise(setImmediate);primary=false;reject(Error('late supplier failure'));await p;
  assert.equal(worker.status().lastResult.status,'superseded');assert.equal(worker.status().lastSuccessAt,null);
+});
+
+function afterCloseTask(collectHistory){
+  let now=Date.parse('2026-11-26T16:00:00+08:00');
+  const background=createDecisionCenterBackground({clock:()=>now,enabled:()=>true,isPrimary:()=>true,
+    session:()=>({openDay:true,trading:false,minute:960,day:'20261126'}),candidates:()=>[],
+    historyCandidates:async()=>['600000'],collectHistory,collectFinancials:async()=>assert.fail('no financial task')});
+  return {background,advance:ms=>{now+=ms;},clock:()=>now};
+}
+test('background requires an original history receipt bound to this identity, day and collection clock',async()=>{
+  for(const patch of [{code:'600001'},{day:'2026-11-25'},{ok:false},{admittedGroups:0},
+    {fingerprint:null},{capturedAt:Date.parse('2026-11-26T15:59:59+08:00')},{capturedAt:Date.parse('2026-11-26T16:00:01+08:00')}]){
+    const {background}=afterCloseTask(async payload=>({ok:true,result:{...historyReceipt(payload).result,...patch}}));
+    await background.tick();
+    assert.equal(background.status().lastResult.status,'incomplete');
+    assert.equal(background.status().lastSuccessAt,null);
+  }
+});
+test('reused history carries the original freeze time and fingerprint across a later scheduler check',async()=>{
+  const {clock,advance,background}=afterCloseTask(async payload=>{
+    const r=historyReceipt(payload);
+    Object.assign(r.result,{status:'already-collected',reused:true,capturedAt:payload.now-60000});
+    return r;
+  });
+  advance(60000);
+  const r=await background.tick();
+  assert.equal(r.status,'collected');
+  assert.equal(r.historyReceipt.capturedAt,clock()-60000);
+  assert.equal(r.historyReceipt.fingerprint,'0'.repeat(64));
+  assert.equal(r.historyReceipt.reused,true);
+});
+test('background worker contention does not exhaust an unspent upstream attempt budget',async()=>{
+  let calls=0;
+  const {advance,background}=afterCloseTask(async payload=>++calls<=3?
+    {ok:false,httpStatus:503,code:'WORKSPACE_BUSY'}:historyReceipt(payload));
+  for(let i=0;i<3;i++){
+    assert.equal((await background.tick()).status,'deferred');
+    advance(15*60000);
+  }
+  assert.equal((await background.tick()).status,'collected');assert.equal(calls,4);
+});
+test('after a restart, the persisted supplier deadline takes precedence and its final cap prevents extra admissions',async()=>{
+  for(const exhausted of [false,true]){
+    let calls=0;
+    const {advance,background}=afterCloseTask(async payload=>{
+      if(++calls>1)return historyReceipt(payload);
+      return {ok:true,result:{ok:false,code:payload.code,day:payload.day,status:'bounded-retry-wait',
+        attempts:exhausted?3:1,nextEligibleAt:exhausted?null:payload.now+2*60000}};
+    });
+    const first=await background.tick();assert.equal(first.status,'deferred');
+    advance(60000);await background.tick();assert.equal(calls,1);
+    advance(exhausted?3600000:60000);await background.tick();assert.equal(calls,exhausted?1:2);
+  }
+});
+test('a current financial score cannot certify a new refresh using an old report receipt',async()=>{
+ let now=Date.parse('2026-11-25T10:00:00+08:00'),calls=0;
+ const background=createDecisionCenterBackground({clock:()=>now,enabled:()=>true,isPrimary:()=>true,
+   session:()=>({openDay:true,trading:true,minute:600,day:'20261125'}),candidates:()=>['600000'],
+   collectHistory:async()=>assert.fail('no intraday history'),collectFinancials:async()=>{
+     const f=financialEvidence('600000',now);
+     if(++calls===1)f.datasets.period={...f.datasets.period,receivedAt:now-60000};
+     return {ok:true,result:{marketContext:{financials:f}}};
+   }});
+ assert.equal((await background.tick()).status,'incomplete');
+ now+=15*60000;assert.equal((await background.tick()).status,'collected');
 });

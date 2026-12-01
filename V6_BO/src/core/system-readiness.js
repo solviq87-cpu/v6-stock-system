@@ -3,6 +3,7 @@
 // start a supplier request, persist a journal, or expose private error strings.
 const {quoteObservationView,quoteSourceAllowsUse}=require('./quote-observation-view');
 const {projectRuntimeIssues,projectScheduledTrace}=require('./runtime-trace');
+const {buildEvidenceGapLedger}=require('./evidence-gap-ledger');
 const PROTOCOL='fayo-system-readiness-v1';
 const TASKS={ztpre:'涨停前形态扫描',trendScan:'全市场趋势扫描',steadyUp:'连续收涨',bigmoney:'大单流入',similar:'相似走势跟随',pre:'启动前埋伏',learnall:'学习库入库',ztpreIngest:'涨停前入库',kbf:'K线回填'};
 const cap=10000;
@@ -16,6 +17,20 @@ const STATUS={
  failed:['RUN_FAILED','最近原任务报告失败；不复制内部错误或私有路径','查看原授权诊断和重试状态'],
  'historical-snapshot':['HISTORICAL_ONLY','仅有带原日期的历史观察，不作为实时信号','开市后等待原行情链更新'],
  unverified:['NO_VERIFIED_RECEIPT','尚无本项真实运行回执','等待原任务实际执行并核对证据']
+};
+const backgroundReasons={
+ FINANCIAL_ARCHIVE_VALIDATION_UNAVAILABLE:['failed','原档案校验器未完成有效读回','核对本机校验工作器状态'],
+ FINANCIAL_ARCHIVE_QUEUE_FULL:['unverified','校验工作器的本地队列已满','等待原校验名额释放'],
+ FINANCIAL_ARCHIVE_VALIDATION_PENDING:['unverified','原档案仍在校验','等待原工作器完成'],
+ FINANCIAL_ARCHIVE_NOT_FOUND:['missing-data','采集回调结束后，决策读取器仍未找到封存回执','核对工作区写入与读取的私有档案'],
+ FINANCIAL_ARCHIVE_CONFLICT:['missing-data','同一时点有不同财报版本','核对两份已归档来源及版本'],
+ FINANCIAL_ARCHIVE_REJECTED:['failed','原档案或来源回执未通过校验','核对封存链及原始响应'],
+ FINANCIAL_ARCHIVE_RECEIPT_MISMATCH:['missing-data','读回的证据与采集回执版本不一致','核对来源哈希及原始接收时间'],
+ COLLECTION_CONTEXT_CHANGED:['unverified','原采集时段、时钟或授权已变化','等待当前时段与权限下的新任务'],
+ COLLECTION_QUEUE_BUSY:['unverified','研究工作器未取得队列名额','等待原任务退避结束'],
+ HISTORY_RETRY_BUDGET:['unverified','原历史归档限制当前重试','按已登记的时点或下一交易日复核'],
+ COLLECTION_PERMISSION_DENIED:['unverified','原工作器返回授权拒绝','核对当前实例与原始编辑授权'],
+ COLLECTOR_RECEIPT_INCOMPLETE:['missing-data','原采集结果未达到证据准入条件','核对原供应商回执或任务诊断'],
 };
 function component(id,label,status,affects,now,{attempt=null,success=null,reason,missing,nextAction,extra={}}={}){
  const def=STATUS[status]||STATUS.unverified;
@@ -128,10 +143,32 @@ function buildSelfCheck(components){
  return {scope:'original-runtime-receipts-only',status:selfCheckState(modules.map(m=>m.status)),
   modules,counts,productionCertified:false,tradePermissionCertified:false};
 }
+// Exact pre-existing cadence keys, never arbitrary caller-supplied metadata.
+const cadenceKeys=['limit-up-clock','cls-review-pool','industry-flow','concept-flow','limit-down-count'];
+function projectSourceCadenceHealth(input,now){
+ if(input===null)return null;
+ const states=['queued','collecting','callback-fulfilled','callback-rejected','clock-unverified'];
+ const rows=cadenceKeys.map(key=>{
+  const raw=input?.[key];
+  const at=v=>Number.isSafeInteger(v)&&v>=0&&v<=now?v:null;
+  const dispatchedAt=at(raw?.dispatchedAt),finishedAt=at(raw?.finishedAt);
+  const status=states.includes(raw?.status)?raw.status:null;
+  const valid=status&&typeof raw?.session==='string'&&/^\d{8}:(?:close|session)$/.test(raw.session)&&
+   Number.isSafeInteger(raw.minIntervalMs)&&raw.minIntervalMs>=0&&
+   (status==='queued'?dispatchedAt===null&&finishedAt===null:status==='collecting'?dispatchedAt!==null&&finishedAt===null:
+    status==='clock-unverified'?finishedAt===null:dispatchedAt!==null&&finishedAt!==null&&finishedAt>=dispatchedAt);
+  const nextRetryAt=valid&&dispatchedAt!==null&&Number.isSafeInteger(dispatchedAt+raw.minIntervalMs)?dispatchedAt+raw.minIntervalMs:null;
+  return {key,status:valid?status:'unverified',session:valid?raw.session:null,dispatchedAt:valid?dispatchedAt:null,
+   finishedAt:valid?finishedAt:null,nextRetryAt,evidenceVerified:false,canTrade:false};
+ });
+ return {scope:'existing-process-cadence-only',rows,sourceHealthCertified:false,completeSourceCoverage:false,canTrade:false};
+}
+
 function buildSystemReadiness({now=Date.now(),version=null,replica=false,session=null,quoteRows,taskRows,marketPersistence=null,
- risk=null,plans=null,background=null,feedback=null,model=null,worker=null,notificationConfigured=null,trace=null,schedules=null}={}){
+ risk=null,plans=null,background=null,feedback=null,model=null,worker=null,notificationConfigured=null,trace=null,schedules=null,sourceHealth=null}={}){
  if(!Number.isSafeInteger(now)||now<=0||now>8e15)throw Error('运行就绪度查询时钟无效');
  const components=[quotes(quoteRows,session,now)];
+ const sourceCadenceHealth=projectSourceCadenceHealth(sourceHealth,now);
  if(marketPersistence)components.push(marketPersistenceComponent(marketPersistence,now));
  for(const [id,label] of Object.entries(TASKS)){
   const row=taskRows?.[id],attempt=ts(row?.lastAttemptAt,now);
@@ -170,13 +207,17 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
   attempt:plans?.lastAttemptAt,success:plans?.lastSuccessAt}));
  const last=background?.lastResult,backgroundAttempt=background?.lastAttempt;
  const backgroundAt=ts(backgroundAttempt?.at,now),backgroundDone=ts(last?.completedAt,now);
- const backgroundCurrent=background?.running===false&&backgroundAt!==null&&backgroundDone!==null&&
-  backgroundDone>=backgroundAt&&backgroundDone===ts(background.lastSuccessAt,now)&&
+ const matchingBackground=background?.running===false&&backgroundAt!==null&&backgroundDone!==null&&backgroundDone>=backgroundAt&&
   ['kind','code','day','at'].every(key=>backgroundAttempt[key]!=null&&backgroundAttempt[key]===last?.[key]);
- const bstatus=replica?'unconfigured':last?.status==='unavailable'||background?.status==='unavailable'?'failed':
-  last?.status==='incomplete'?'missing-data':last?.status==='collected'&&backgroundCurrent?'normal':'unverified';
+ const diagnostic=matchingBackground&&!replica&&['deferred','incomplete','superseded'].includes(last.status)&&
+  typeof last.reasonCode==='string'&&Object.hasOwn(backgroundReasons,last.reasonCode)?backgroundReasons[last.reasonCode]:null;
+ const backgroundCurrent=matchingBackground&&backgroundDone===ts(background?.lastSuccessAt,now);
+ const bstatus=replica?'unconfigured':diagnostic?.[0]||(
+  matchingBackground&&last?.status==='unavailable'||background?.status==='unavailable'?'failed':
+  matchingBackground&&last?.status==='incomplete'?'missing-data':last?.status==='collected'&&backgroundCurrent?'normal':'unverified');
  components.push(component('history-financial','原历史与财报后台采集',bstatus,['研究证据','历史回验'],now,{
-  attempt:background?.lastAttempt?.at,success:background?.lastSuccessAt}));
+  attempt:background?.lastAttempt?.at,success:background?.lastSuccessAt,
+  ...(diagnostic?{reason:last.reasonCode,missing:[diagnostic[1]],nextAction:diagnostic[2]}:{})}));
  const feedbackAttempt=feedback?.lastAttempt,feedbackResult=feedback?.lastResult;
  const feedbackAt=ts(feedbackAttempt?.recordedAt,now),feedbackDone=ts(feedbackResult?.recordedAt,now);
  const feedbackCurrent=feedback?.running===false&&feedbackAt!==null&&feedbackDone!==null&&feedbackDone>=feedbackAt&&
@@ -240,7 +281,9 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
   {id:'production-and-runtime-acceptance',ready:false,missing:['目标部署和5/20/60真实交易日证据尚须独立核验']}
  ];
  return {schemaVersion:1,protocol:PROTOCOL,asOf:now,version:typeof version==='string'?version.slice(0,80):null,
-  instanceRole:replica?'replica':'primary',components,dependencies,runtimeTrace,scheduleTrace,selfCheck:buildSelfCheck(components),readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
+  instanceRole:replica?'replica':'primary',components,dependencies,runtimeTrace,scheduleTrace,selfCheck:buildSelfCheck(components),
+  sourceCadenceHealth,
+  evidenceGapLedger:buildEvidenceGapLedger({components,dependencies,asOf:now,replica:Boolean(replica)}),readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
 }
 // A fixed declared lane is not necessarily an available admission slot.
 // Preserve the current shared limit, even when the last resource sample is
@@ -329,4 +372,4 @@ function projectTimingBreakdown(trace,hooks){
  if(samples!==trace.observedSpanCount)return result('invalid-evidence');
  return result(samples?'observed':'not-observed',rows);
 }
-module.exports={buildSystemReadiness,PROTOCOL};
+module.exports={buildSystemReadiness,projectSourceCadenceHealth,PROTOCOL};

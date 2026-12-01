@@ -69,3 +69,7 @@ Offline model research supports optional LightGBM/XGBoost comparisons and dated 
 ## Web strategy research
 
 `V6_WEB/` is a provider-neutral static research module. Its historical preview publication is retained only as release history in `V6_WEB/README.md`; it is not a production dependency or deployment target.
+
+## 当前全功能接通专项
+
+[PR #667](https://github.com/solviq87-cpu/v6-stock-system/pull/667) 在独立分支集成证据与真实链路成果，修复冻结、补证、投递、研究入口及财报消费的实际断点。[交接与验收分轴](docs/function-integration/README.md) 区分代码/测试/真实接口/双端浏览器与生产现场。未部署、未交易、未发任何正式或测试通知。

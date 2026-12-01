@@ -1,0 +1,60 @@
+{
+  "observationAt": "2026-12-01T16:01:10.979953+00:00",
+  "scope": "Two completed GitHub V6 CI verify jobs; unrelated workflow gates tracked separately",
+  "runs": [
+    {
+      "workflow": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46683407857",
+      "event": "push",
+      "headSha": "da9326d346d867d5494fa69299be2b55c13f48ed",
+      "checkoutSha": "da9326d346d867d5494fa69299be2b55c13f48ed",
+      "sourceTree": "e94b15436caa6a556f940e5e9ce9f788f665113f",
+      "v6Tree": "bae3d4ff2a88db4eed4cbea58447cb15002e1dce",
+      "job": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46683407857/job/142770682468",
+      "verifyConclusion": "failure",
+      "workflowConclusion": "failure",
+      "completedAt": "2026-12-01T15:55:33Z",
+      "tap": {
+        "tests": 12307,
+        "pass": 12306,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "excerpt": "github-46683407857-verify.txt.gz",
+      "excerptSha256": "073f19cf302acbaba146c1ef2399ab6aabbd2e6531c5f76d6241e104bd977621",
+      "ghRunJobLogBytes": 7834097,
+      "ghRunJobLogSha256": "2a01bde3208b507845f1655c6810e95c3fe73b3e416d6aa5aed8c58b5806dad3",
+      "excerptRawBytes": 3141,
+      "excerptGzipSha256": "b2c22dd80f392f3b013c22cca844a1aa473ecd187edcb40d4276ab1a99cb56dc",
+      "excerptGzipBytes": 835
+    },
+    {
+      "workflow": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46683427819",
+      "event": "pull_request",
+      "headSha": "da9326d346d867d5494fa69299be2b55c13f48ed",
+      "checkoutSha": "23b8a0e3f06ce4f5583a0bb5dc67535de483ee18",
+      "sourceTree": "e94b15436caa6a556f940e5e9ce9f788f665113f",
+      "v6Tree": "bae3d4ff2a88db4eed4cbea58447cb15002e1dce",
+      "job": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46683427819/job/142770744729",
+      "verifyConclusion": "success",
+      "workflowConclusion": "success",
+      "completedAt": "2026-12-01T15:54:50Z",
+      "tap": {
+        "tests": 12307,
+        "pass": 12307,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "excerpt": "github-46683427819-verify.txt.gz",
+      "excerptSha256": "0f15b6ee6b97870b27b0c37c59a144eac92d3b133ad5149ada8f9f118d100bdb",
+      "ghRunJobLogBytes": 7975948,
+      "ghRunJobLogSha256": "786c7fc4d00795d0acd0b7130c02b9b17a16b65a5602df304b71787dadc35079",
+      "excerptRawBytes": 1352,
+      "excerptGzipSha256": "a763266f009fc995d12ac23160eac146decec9b6b7071317271fbf91bb516d2c",
+      "excerptGzipBytes": 416
+    }
+  ]
+}

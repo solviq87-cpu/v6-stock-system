@@ -1,6 +1,6 @@
 'use strict';
 /** Descriptive audit of already-frozen future observations; never promotes rules. */
-const HORIZONS=[1,5,20,60];
+const {HORIZONS,FORWARD_PROTOCOL_HASH}=require('./forward-signal-observer');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const statuses=new Set(['observed','pending','calendar-incomplete','missing-or-suspended','corporate-action-unresolved']);
 function buildAudit(report,{minimumObserved=30,minimumCoverage=.8}={},legacy=false){
@@ -19,13 +19,26 @@ function buildAudit(report,{minimumObserved=30,minimumCoverage=.8}={},legacy=fal
     throw Error('冻结信号缺失或重复，拒绝错误汇总');
   ids.add(r.signalId);
   const key=JSON.stringify([r.system,r.cohort]);
-  if(!groups.has(key))groups.set(key,{system:r.system,cohort:r.cohort,signals:0,symbols:new Set(),windows:HORIZONS.map(tradingDays=>({tradingDays,observed:[],observedSymbols:new Set(),pending:0,missing:0,corporateAction:0}))});
+  if(!groups.has(key))groups.set(key,{system:r.system,cohort:r.cohort,signals:0,symbols:new Set(),windows:HORIZONS.map(tradingDays=>({tradingDays,registered:0,registeredObserved:[],registeredPending:0,registeredMissing:0,observed:[],observedSymbols:new Set(),pending:0,missing:0,corporateAction:0}))});
   const g=groups.get(key);g.signals++;g.symbols.add(r.symbol);
+  const registration=r.forwardRegistration;
+  if(registration!==undefined&&(!registration||registration.protocolHash!==FORWARD_PROTOCOL_HASH||
+     !finite(registration.frozenAt)||!finite(r.signalAt)||registration.frozenAt<r.signalAt))
+   throw Error('前向观察协议或冻结时钟无效');
+  const nextOpen=Date.parse(r.windows[0]?.targetDate+'T09:30:00+08:00');
+  const preregistered=registration&&registration.frozenAt<=report.observedAt&&registration.frozenAt<nextOpen;
+  if(registration)g.hasRegistration=true;
   for(let i=0;i<HORIZONS.length;i++){
    const w=r.windows[i],dest=g.windows[i];
    if(!w||w.tradingDays!==HORIZONS[i]||!statuses.has(w.status))throw Error('观察窗口协议不完整');
    if(!legacy&&w.status!=='observed'&&w.priceReturnPct!==null)
     throw Error('未观察窗口不得附带收益，价格变化必须为null（不能填零）');
+   if(preregistered){
+    dest.registered++;
+    if(w.status==='observed')dest.registeredObserved.push(w.priceReturnPct);
+    else if(w.status==='pending'||w.status==='calendar-incomplete')dest.registeredPending++;
+    else dest.registeredMissing++;
+   }
    if(w.status==='observed'){
     if(!finite(w.priceReturnPct)||w.priceReturnPct<=-100)throw Error('已观察收益无效');
     dest.observed.push(w.priceReturnPct);
@@ -52,7 +65,13 @@ function buildAudit(report,{minimumObserved=30,minimumCoverage=.8}={},legacy=fal
     // Legacy cohort-wide breadth exists solely to verify immutable v1 archives.
     const ready=n>=minimumObserved&&coverage>=minimumCoverage&&
      (legacy?g.symbols.size:w.observedSymbols.size)>=10;
-    return {tradingDays:w.tradingDays,observedCount:n,awaitingCount:w.pending,
+    const registeredCount=w.registeredObserved.length;
+    const preregistration=g.hasRegistration&&!legacy?{preregistered:{
+     protocolHash:FORWARD_PROTOCOL_HASH,eligibleCount:w.registered,lateOrUnverifiableCount:g.signals-w.registered,
+     observedCount:registeredCount,awaitingCount:w.registeredPending,unavailableAtMaturityCount:w.registeredMissing,
+     averagePriceReturnPct:registeredCount?+w.registeredObserved.reduce((sum,val)=>sum+val/registeredCount,0).toFixed(4):null,
+     ruleEffectiveness:'not-proven'}}:{};
+    return {...preregistration,tradingDays:w.tradingDays,observedCount:n,awaitingCount:w.pending,
      ...(!legacy?{distinctObservedSymbols:w.observedSymbols.size}:{}),
      missingOrSuspendedCount:w.missing,corporateActionUnresolvedCount:w.corporateAction,
      maturedCount:matured,observedCoveragePct:coverage===null?null:+(coverage*100).toFixed(2),

@@ -19,7 +19,7 @@ function projectPushLogDelivery(row) {
     typeof value.error==='string'&&!!value.error.trim()&&!/^(?:ok|success)$/i.test(value.error.trim())||
     texts.some(v=>typeof v==='string'&&rejection.test(v)));
   let status='unknown',label=original||'投递状态未知',gatewayAccepted=null;
-  let basis='原流水未提供可核验的接收端回执';
+  let basis='原流水未提供可核验的接收端回执', attemptFailed=false;
   if(malformed||contradictory||privateProbeAccepted&&value.detail!=='accepted'||uncertainty.test(original)||texts.some(v=>typeof v==='string'&&uncertainty.test(v))) {
     status='unconfirmed';label='投递未确认';basis='结果不确定，原去重记录保留；不据此重发';
   } else if(accepted) {
@@ -31,14 +31,14 @@ function projectPushLogDelivery(row) {
     status='not-sent';label=original||'本次未外发';gatewayAccepted=false;
     basis='原通道或本地门禁记录本次未外发；风险与原限制继续生效';
   } else if(/失败|未送达|拒绝|拒收/.test(original)) {
-    status='unconfirmed';label='通道失败记录 · 接收端未确认';
+    attemptFailed=true;status='unconfirmed';label='通道失败记录 · 接收端未确认';
     basis='失败标签本身不能证明接收端状态，须核对原通道回执';
   } else if(/已送达|送达成功|已接收|接收端确认/.test(original)) {
     label='投递依据待核对 · 接收端未确认';
     basis='历史文字标签没有关联可核验的接收证据';
   }
   return {...value,deliveryStatus:status,deliveryLabel:label,deliveryBasis:basis,
-    gatewayAccepted,receiverConfirmed:false};
+    gatewayAccepted,attemptFailed,receiverConfirmed:false};
 }
 
 module.exports={projectPushLogDelivery};

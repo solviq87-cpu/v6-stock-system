@@ -1,0 +1,124 @@
+{
+  "baseline": {
+    "node": "v24.22.3",
+    "sample": 120,
+    "passes": [
+      {
+        "wallMs": 29.401724,
+        "cpuUs": {
+          "user": 26366,
+          "system": 4762
+        },
+        "flowReads": 120,
+        "flagReads": 120
+      },
+      {
+        "wallMs": 1.1251080000000115,
+        "cpuUs": {
+          "user": 1605,
+          "system": 0
+        },
+        "flowReads": 120,
+        "flagReads": 120
+      },
+      {
+        "wallMs": 0.7950409999999977,
+        "cpuUs": {
+          "user": 797,
+          "system": 0
+        },
+        "flowReads": 120,
+        "flagReads": 120
+      },
+      {
+        "wallMs": 0.38687400000000594,
+        "cpuUs": {
+          "user": 390,
+          "system": 0
+        },
+        "flowReads": 120,
+        "flagReads": 120
+      },
+      {
+        "wallMs": 1.094522000000012,
+        "cpuUs": {
+          "user": 2545,
+          "system": 407
+        },
+        "flowReads": 120,
+        "flagReads": 120
+      },
+      {
+        "wallMs": 0.7515050000000087,
+        "cpuUs": {
+          "user": 1203,
+          "system": 0
+        },
+        "flowReads": 120,
+        "flagReads": 120
+      }
+    ],
+    "peakRssKiB": 44400
+  },
+  "candidate": {
+    "node": "v24.22.3",
+    "sample": 120,
+    "passes": [
+      {
+        "wallMs": 22.866507999999996,
+        "cpuUs": {
+          "user": 25435,
+          "system": 4275
+        },
+        "flowReads": 12,
+        "flagReads": 12
+      },
+      {
+        "wallMs": 1.5310819999999978,
+        "cpuUs": {
+          "user": 1573,
+          "system": 341
+        },
+        "flowReads": 12,
+        "flagReads": 12
+      },
+      {
+        "wallMs": 0.30740399999999113,
+        "cpuUs": {
+          "user": 255,
+          "system": 55
+        },
+        "flowReads": 12,
+        "flagReads": 12
+      },
+      {
+        "wallMs": 0.24481000000000108,
+        "cpuUs": {
+          "user": 203,
+          "system": 45
+        },
+        "flowReads": 12,
+        "flagReads": 12
+      },
+      {
+        "wallMs": 0.6850539999999938,
+        "cpuUs": {
+          "user": 776,
+          "system": 168
+        },
+        "flowReads": 12,
+        "flagReads": 12
+      },
+      {
+        "wallMs": 0.3853019999999958,
+        "cpuUs": {
+          "user": 1232,
+          "system": 0
+        },
+        "flowReads": 12,
+        "flagReads": 12
+      }
+    ],
+    "peakRssKiB": 44604
+  }
+}

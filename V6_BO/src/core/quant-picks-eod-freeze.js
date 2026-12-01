@@ -75,7 +75,7 @@ function freezeCurrentPicks(candidates,market,{now=Date.now()}={}){
    throw Error('命中条件ID与命中理由不一致');
  }
  if(signals.length>500)throw Error('命中信号超过500条，禁止静默截断');
- const cohort=freezeCohort({schemaVersion:1,feed:market.feed,signals},{now});
+ const cohort=freezeCohort({schemaVersion:1,feed:market.feed,signals},{now,recordProtocol:true});
  // Validate the whole supplied historical/closed market contract (including
  // baseline match and calendar) before the immutable signal is published.
  // Results here are intentionally discarded: not a verified outcome.

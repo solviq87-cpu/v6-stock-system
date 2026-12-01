@@ -39,7 +39,7 @@ test('real state and mobile routes hide private push history from viewers and pr
   access.view.devices[digest(viewer)]={role:'view',name:'fixture viewer',ts:fixtureNow};
   fs.writeFileSync(path.join(tmp,'access.json'),JSON.stringify(access));
   const privateCode='600987',privateTitle='PRIVATE_HISTORY_FIXTURE_TITLE',privateNote='PRIVATE_HISTORY_FIXTURE_NOTE';
-  fs.writeFileSync(path.join(tmp,'pushlog.json'),JSON.stringify([{ts:fixtureNow-1000,status:'✅ 已送达(私密)',title:privateTitle,note:privateNote,channel:'飞书·私密',extra:{codes:[privateCode]}}]));
+  fs.writeFileSync(path.join(tmp,'pushlog.json'),JSON.stringify([{ts:fixtureNow-1000,status:'✅ 已送达(私密)',error:'fixture socket timeout',title:privateTitle,note:privateNote,channel:'飞书·私密',extra:{codes:[privateCode]}}]));
   // A previous process retained public market cards. Exercise both real routes
   // without loading a stock universe or allowing an external network request.
   const snapshotAt=Date.parse('2026-11-20T14:55:00+08:00');
@@ -64,12 +64,16 @@ test('real state and mobile routes hide private push history from viewers and pr
   }
   assert.ok(ready,'fixture server did not start: '+logs.slice(-1500));
   assert.notEqual((await request(port,'/api/push-log',viewer)).body.ok,true,'fixture viewer must not receive editor rights through localhost');
-  assert.equal((await request(port,'/api/push-log',editor)).body.ok,true);
+  const pushLog=(await request(port,'/api/push-log',editor)).body;
+  assert.equal(pushLog.ok,true);
+  const receipt=pushLog.log.find(r=>r.title===privateTitle);
+  assert.equal(receipt.deliveryStatus,'unconfirmed');assert.equal(receipt.receiverConfirmed,false);
   for(const route of ['/api/state','/api/mobile-digest']){
    const anonymous=await request(port,route);assert.equal(anonymous.body.locked,true,route+' must require authentication');
    const allowed=await request(port,route,editor);assert.equal(allowed.status,200,route+': '+JSON.stringify(allowed.body)+' '+logs.slice(-2000));
    const item=allowed.body.dashboard.pushes.items.find(item=>item.code===privateCode);
    assert.ok(item,route+' must preserve the editor history-only stock');
+   assert.equal(item.pushHistory[0].deliveryStatus,receipt.deliveryStatus);assert.equal(item.pushHistory[0].sent,false);
    assert.equal(item.stage,'history');assert.equal(item.pushHistory[0].title,privateTitle);assert.equal(item.pushHistory[0].note,privateNote);
    const restricted=await request(port,route,viewer);assert.equal(restricted.status,200);
    assert.ok(restricted.body.dashboard,'viewer retains the market dashboard');

@@ -252,7 +252,8 @@ const BACKGROUND_PROTOCOL='fayo-event-data-v1';
 // A distinct record version lets an older reader skip ETF receipts while reading
 // its existing sources from the same immutable journal after a code rollback.
 const ETF_PROTOCOL='fayo-szse-etf-monthly-v1';
-const backgroundProtocol=provider=>provider==='szse-fund'?ETF_PROTOCOL:BACKGROUND_PROTOCOL;
+const TREASURY_PROTOCOL='fayo-treasury-nominal-yields-v1';
+const backgroundProtocol=provider=>provider==='us-treasury-yield-curve'?TREASURY_PROTOCOL:provider==='szse-fund'?ETF_PROTOCOL:BACKGROUND_PROTOCOL;
 const day=value=>typeof value==='string'&&/^\d{4}-\d\d-\d\d$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
 function backgroundScope(provider,value){
  if(!value||Array.isArray(value)||typeof value!=='object')throw Error('背景数据范围无效');
@@ -269,6 +270,8 @@ function backgroundScope(provider,value){
  }else if(provider==='us-eia'){
   keys=['series','start','end'];scope={series:value.series,start:value.start,end:value.end};
   if(!['RWTC','RBRTE'].includes(scope.series)||!day(scope.start)||!day(scope.end)||scope.start>scope.end)throw Error('EIA背景数据范围无效');
+ }else if(provider==='us-treasury-yield-curve'){
+  keys=['year'];scope={year:value.year};require('./treasury-yield-curve').address(scope.year);
  }else if(provider==='worldbank'){
   keys=['country','indicator','startYear','endYear'];scope={country:value.country,indicator:value.indicator,startYear:value.startYear,endYear:value.endYear};
  }else throw Error('未登记的官方背景数据来源');
@@ -277,6 +280,7 @@ function backgroundScope(provider,value){
 }
 function backgroundProjection(provider,scope,raw,observedAt){
  if(!Buffer.isBuffer(raw)||!raw.length||!validTime(observedAt))throw Error('背景数据原回执无效');
+ if(provider==='us-treasury-yield-curve')return require('./treasury-yield-curve').project(raw,scope,observedAt);
  if(provider==='szse-fund')return require('./szse-etf-monthly').projectEtfMonthly(raw,scope,observedAt);
  const text=raw.toString('utf8');
  if(!Buffer.from(text,'utf8').equals(raw))throw Error('背景数据原响应不是有效UTF-8');
@@ -298,15 +302,15 @@ function backgroundRoot(root){
  if(dir.split(path.sep).some(x=>['www','htdocs'].includes(x.toLowerCase())))throw Error('禁止公开背景数据存储');
  return dir;
 }
-const backgroundPublisher=provider=>provider==='szse-fund'?'szse':provider;
+const backgroundPublisher=provider=>provider==='us-treasury-yield-curve'?'us-treasury':provider==='szse-fund'?'szse':provider;
 const sourceTimePrecision=provider=>{
  if(provider==='szse-fund')return 'report-month';
  if(provider==='sec-edgar')return 'filing-date';
- return ['ecb','us-eia'].includes(provider)?'observation-date':'observation-year';
+ return ['ecb','us-eia','us-treasury-yield-curve'].includes(provider)?'observation-date':'observation-year';
 };
 const backgroundScopeId=(provider,scope)=>store.digest({provider,scope});
 function backgroundEvents(root,asOf=Date.now()){
- const events=store.readEvents(roots(backgroundRoot(root)).events,{asOf}).filter(e=>[BACKGROUND_PROTOCOL,ETF_PROTOCOL].includes(e.data?.protocol));
+ const events=store.readEvents(roots(backgroundRoot(root)).events,{asOf}).filter(e=>[BACKGROUND_PROTOCOL,ETF_PROTOCOL,TREASURY_PROTOCOL].includes(e.data?.protocol));
  const latest=new Map(),first=new Map(),observations=new Set();
  for(const e of events){
   const d=e.data,scope=backgroundScope(d.provider,d.scope),scopeId=backgroundScopeId(d.provider,scope),p=latest.get(scopeId),versionKey=scopeId+':'+d.dataVersion;
@@ -315,7 +319,7 @@ function backgroundEvents(root,asOf=Date.now()){
   if(d.protocol!==backgroundProtocol(d.provider)||d.scopeId!==scopeId||d.upstreamGroup!==backgroundPublisher(d.provider)||!validTime(d.requestStartedAt)||!validTime(d.observedAt)||d.requestStartedAt>d.observedAt||d.observedAt>e.recordedAt||d.availableAt!==e.recordedAt||
      d.sourcePublishedAt!==null||d.sourceRevisedAt!==null||d.sourceRevisionKnown!==false||d.firstKnownAt!==known||d.version!==(same?p.data.version:(p?.data.version??0)+1)||
      d.previousReceipt!==(p?.hash??null)||d.revisionDetectedAt!==(p&&!same?d.observedAt:null)||p&&p.data.observedAt>=d.observedAt||observations.has(observationKey)||
-     !HASH.test(d.dataVersion||'')||d.dataVersion!==d.rawEvidence?.sha256||!HASH.test(d.projectionHash||'')||!['response-body','decoded-body-text'].includes(d.byteBasis)||d.provider==='szse-fund'&&d.byteBasis!=='response-body'||
+     !HASH.test(d.dataVersion||'')||d.dataVersion!==d.rawEvidence?.sha256||!HASH.test(d.projectionHash||'')||!['response-body','decoded-body-text'].includes(d.byteBasis)||['szse-fund','us-treasury-yield-curve'].includes(d.provider)&&d.byteBasis!=='response-body'||
      Object.keys(store.FLAGS).some(k=>d[k]!==store.FLAGS[k]))throw Error('背景数据版本或时点链完整性无效');
   observations.add(observationKey);latest.set(scopeId,e);if(!first.has(versionKey))first.set(versionKey,e.recordedAt);
  }
@@ -330,7 +334,7 @@ function readBackgroundReceipt(root,event){
 function appendBackgroundReceipt({root,provider,scope:input,raw,byteBasis,requestStartedAt,observedAt}={}){
  root=backgroundRoot(root);const scope=backgroundScope(provider,input),scopeId=backgroundScopeId(provider,scope);
  const lineage=require('./data-source-lineage').resolveUpstream(provider);
- if(!lineage.known||lineage.group!==backgroundPublisher(provider)||!validTime(requestStartedAt)||!validTime(observedAt)||requestStartedAt>observedAt||!['response-body','decoded-body-text'].includes(byteBasis)||provider==='szse-fund'&&byteBasis!=='response-body')throw Error('背景数据来源或时点无效');
+ if(!lineage.known||lineage.group!==backgroundPublisher(provider)||!validTime(requestStartedAt)||!validTime(observedAt)||requestStartedAt>observedAt||!['response-body','decoded-body-text'].includes(byteBasis)||['szse-fund','us-treasury-yield-curve'].includes(provider)&&byteBasis!=='response-body')throw Error('背景数据来源或时点无效');
  const projection=backgroundProjection(provider,scope,raw,observedAt),dataVersion=sha(raw),projectionHash=store.digest(projection);
  // Validate the existing original journal/raw references before extending it.
  // The per-series predecessor is rechecked inside the original store lock.
@@ -414,6 +418,7 @@ function readBackgroundOverview({root,asOf=Date.now()}={}){
     }
     const values=records.slice(-5).map(r=>provider==='ecb'?{period:r.date,value:r.unitsPerEuro,unit:projected.currency+' / EUR'}:
      provider==='sec-edgar'?{period:r.reportedEnd,value:r.reportedValue,unit:r.unit,filedDate:r.filedDate,accession:r.accession}:
+      provider==='us-treasury-yield-curve'?{period:r.date,value:r.value,unit:r.unit,twoYearPct:r.twoYearPct,spread10y2yBps:r.spread10y2yBps}:
       provider==='us-eia'?{period:r.date,value:r.value,unit:r.unit}:
       {period:String(r.year),value:r.value,unit:null});
     const missingValues=records.filter(r=>(provider==='ecb'?r.unitsPerEuro:provider==='sec-edgar'?r.reportedValue:r.value)===null).length;
@@ -421,6 +426,7 @@ function readBackgroundOverview({root,asOf=Date.now()}={}){
     return {...row,status:'verified-latest-receipt',scope:backgroundScope(provider,d.scope),byteBasis:d.byteBasis,
      sourceTimePrecision:sourceTimePrecision(provider),
      records:values,recordCount:records.length,missingValues,
+     ...(provider==='us-treasury-yield-curve'?{sourceUrl:projected.sourceUrl,attribution:projected.attribution}:{}),
      ...(provider==='worldbank'?{annualComparison:require('./worldbank-indicators').annualBackgroundComparison(projected),observationAgeMs:asOf-d.observedAt,usage:'low-frequency-local-research-only'}:{})};
    }catch{return row;}
   });

@@ -103,4 +103,16 @@ function registeredSourceRows(){
  return [...routes.values()].map(({id,upstreamGroup,market,dataClass,access,adapter})=>
   ({id,upstreamGroup,market,dataClass,access,adapter}));
 }
-module.exports={sourceLineage,resolveUpstream,sourceSummary,validateRegistry,registeredSourceRows};
+// Strict evidence identity is opt-in. Preserve the legacy research API, whose
+// declared-group override is not proof of a publisher's independence.
+function resolveEvidenceUpstream(id,declaredGroup){
+ requireCatalogue();
+ const r=sourceLineage(id);
+ if(!r?.known||r.upstreamAmbiguous||!r.upstreamGroup)
+  return {ok:false,reason:'UNRESOLVED_UPSTREAM',group:null,verifiedIndependent:false,canTrade:false};
+ if(declaredGroup!==undefined&&declaredGroup!==r.upstreamGroup)
+  return {ok:false,reason:'UPSTREAM_MISMATCH',group:null,verifiedIndependent:false,canTrade:false};
+ return {ok:true,group:r.upstreamGroup,market:r.market,dataClass:r.dataClass,
+  access:r.access,adapter:r.adapter,verifiedIndependent:false,canTrade:false};
+}
+module.exports={sourceLineage,resolveUpstream,sourceSummary,validateRegistry,registeredSourceRows,resolveEvidenceUpstream};

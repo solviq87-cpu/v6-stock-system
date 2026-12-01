@@ -64,7 +64,7 @@ function captureDailyCohort({scan,market,now=Date.now()}={}){
  }
  if(signals.length>500)throw Error('本日信号超出单批安全上限，不允许截断作为完整结果');
  if(!signals.length)return {cohort:null,signals:0,reason:'当日没有可核验的完整研究规则信号'};
- return {cohort:freezeCohort({schemaVersion:1,feed:market.feed,signals},{now}),
+ return {cohort:freezeCohort({schemaVersion:1,feed:market.feed,signals},{now,recordProtocol:true}),
   signals:signals.length,reason:'仅研究规则命中；非原四套策略收益或真实成交'};
 }
 module.exports={captureDailyCohort,isCaptureWindow};

@@ -38,3 +38,17 @@ test('a real storage error keeps its code and cannot become a concurrency acknow
   M.execute(f.root,f.input,{now:f.now});
   assert.equal(M.view(f.root,{asOf:f.now}).revision,2);
 });
+test('a linked manual fill is acknowledged only after durable readback, including retries',t=>{
+  const f=fixture(t),file=path.join(f.root,'000002.json'),sync=fs.fsyncSync;
+  const broken=t.mock.method(fs,'fsyncSync',fd=>{
+    if(fs.fstatSync(fd).isDirectory()&&fs.existsSync(file))throw Object.assign(Error('isolated manual directory sync failure'),{code:'EIO'});
+    return sync(fd);
+  });
+  assert.throws(()=>M.execute(f.root,f.input,{now:f.now}),{code:'EIO'});
+  assert.equal(S.readEvents(f.root).length,2);
+  assert.throws(()=>M.execute(f.root,f.input,{now:f.now}),{code:'EIO'});
+  broken.mock.restore();
+  assert.equal(M.execute(f.root,f.input,{now:f.now}).reused,true);
+  assert.equal(S.readEvents(f.root).length,2);
+  assert.equal(M.view(f.root,{asOf:f.now}).activePositions[0].quantity,100);
+});

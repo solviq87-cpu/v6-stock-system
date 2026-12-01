@@ -140,6 +140,13 @@ function settlement(plan,now){
     reviewable:facts.some(x=>x.status==='符合'||x.status==='触发'),attribution:'未判定'};
 }
 
+// Pure read-side result shared by the manual importer and frozen-list review.
+function reconciledManualSettlement(plan,now,positions){
+  const gap=readiness(plan,now,positions);
+  const row=gap?null:settlement(plan,now);
+  return {row,gap:gap||(row?'':'成交数量、净成本、时间或对账金额无法逐笔核对')};
+}
+
 function importManualDecisionLoop(state,{root=process.env.V6_MANUAL_DECISION_LOOP_DIR||path.resolve(__dirname,'../../data/manual-decision-loop'),now=Date.now()}={}){
   const report={imported:0,updated:0,retracted:0,invalidated:0,linked:0,unchanged:0,exitDays:[],changed:false,issues:[]};
   let view;
@@ -164,8 +171,7 @@ function importManualDecisionLoop(state,{root=process.env.V6_MANUAL_DECISION_LOO
     if(old && !(old.source===SOURCE&&old.manualDecision?.planId===p.id)){
       report.issues.push('原生计划编号与其他来源样本冲突，原投影保留');return report;
     }
-    let gap=readiness(p,now,view.positions),row;
-    if(!gap){row=settlement(p,now);if(!row)gap='成交数量、净成本、时间或对账金额无法逐笔核对';}
+    const {gap,row}=reconciledManualSettlement(p,now,view.positions);
     const link={source:SOURCE,planId:p.id,runId:p.runId,code:p.symbol,name:clean(p.name)||p.symbol,
       frozenAt:p.frozenAt,plannedShares:p.shares,limitPrice:Number.isSafeInteger(p.limitPriceUnits)?p.limitPriceUnits/10000:null,fillCount:p.fills.length,
       currentShares:p.totals.quantity,status:p.status,missing:gap?[gap]:[],tradeId:row?.id||null,
@@ -205,4 +211,4 @@ function importManualDecisionLoop(state,{root=process.env.V6_MANUAL_DECISION_LOO
   }
   return report;
 }
-module.exports={importManualDecisionLoop};
+module.exports={importManualDecisionLoop,reconciledManualSettlement};

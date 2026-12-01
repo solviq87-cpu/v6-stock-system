@@ -18,7 +18,7 @@ const activeFlag=value=>value===true||value===1||(typeof value==='string'&&!!tex
 function reviewQuoteSnapshotFields(row){
  const input=row&&typeof row==='object'?row:{};
  const copied={...quoteSnapshotFields(input)};
- for(const field of ['mode','simulated','imported','fixture','mock','synthetic','readOnlyBackup','tradable','suspended','halt','riskWarning','isST','volume','amount','selectionEvidenceStatus']){
+ for(const field of ['mode','simulated','imported','fixture','mock','synthetic','readOnlyBackup','tradable','suspended','halt','riskWarning','isST','volume','amount','selectionEvidenceStatus','retracted','revoked','withdrawn','invalidated','superseded','expired','retractedAt','revokedAt','withdrawnAt','invalidatedAt','supersededAt','expiresAt','validUntil','kind','evidenceType','status','knownAt','availableAt','recordedAt']){
   if(Object.hasOwn(input,field))copied[field]=input[field];
  }
  return copied;
@@ -36,9 +36,42 @@ function reviewRecommendationEvidence(row,{purpose,now=Date.now()}={}){
   if(quote.canNotify===true)addSupport('ATTACHED_QUOTE_USE_ELIGIBLE','附带报价通过同一原始行的通知用途校验。',{quoteAt:quote.quoteAt,source:quote.quoteSource});
   else addMissing('ATTACHED_QUOTE_UNAVAILABLE','附带报价不具备即时推荐资格，保留其缺失或不可用原因。',{reason:quote.missingReason||'notification-permission-unknown',quoteAt:quote.quoteAt,source:quote.quoteSource});
  };
+ // These declarations belong to the evidence under review. An unrelated
+ // revoked quote must not erase an independently attributed issuer fact.
+ const reviewState=(evidence,label)=>{
+  let usable=true;
+  const reject=(code,message)=>{usable=false;addContra(code,message);};
+  if(['retracted','revoked','withdrawn','invalidated','superseded','expired'].some(key=>activeFlag(evidence[key]))||
+    ['retracted','revoked','withdrawn','invalidated','superseded','expired'].includes(evidence.status)||
+    ['retracted','revoked','withdrawn','invalidated','superseded'].includes(evidence.kind))
+   reject('INVALIDATED_'+label+'_EVIDENCE','原始证据已明确撤回、失效或被替代。');
+  if(evidence.kind==='model-generated'||evidence.evidenceType==='model-generated')
+   reject('GENERATED_'+label+'_EVIDENCE','模型生成内容不能作为独立事实证据。');
+  for(const field of ['knownAt','availableAt','recordedAt']){
+   if(evidence[field]==null)continue;
+   if(!time(evidence[field])||evidence[field]>now)
+    reject('INVALID_'+label+'_AVAILABILITY','证据可知或入档时点无效或晚于本次审核。');
+  }
+  for(const field of ['expiresAt','validUntil']){
+   if(evidence[field]==null)continue;
+   if(!time(evidence[field])||evidence[field]<=now)
+    reject('EXPIRED_'+label+'_EVIDENCE','证据声明的使用期限已到或格式无效。');
+  }
+  for(const field of ['retractedAt','revokedAt','withdrawnAt','invalidatedAt','supersededAt']){
+   if(evidence[field]!=null)
+    reject('INVALIDATED_'+label+'_EVIDENCE','证据附有撤回或替代声明，需要重新核对有效版本。');
+  }
+  return usable;
+ };
  const checkDatedEvidence=(evidence,timeField,label)=>{
   if(!evidence||typeof evidence!=='object'||Array.isArray(evidence)){addMissing('MISSING_'+label+'_EVIDENCE','缺少此用途的原始日期和来源证据。');return false;}
   const source=text(evidence.source),date=evidence.tradeDate,at=evidence[timeField];
+  const stateValid=reviewState(evidence,label)&&(label!=='RESEARCH'||reviewState(input,label));
+  const outer=['code','symbol'].filter(k=>input[k]!=null).map(k=>input[k]);
+  const inner=['code','symbol'].filter(k=>evidence[k]!=null).map(k=>evidence[k]);
+  const identityValid=!inner.length||inner.every(id=>typeof id==='string'&&/^\d{6}$/.test(id))&&
+   new Set(inner).size===1&&outer.every(id=>id===inner[0]);
+  if(!identityValid)addContra('MISMATCHED_'+label+'_SECURITY','证据声明的证券与此条消息的证券不一致。');
   if(!source)addMissing('MISSING_'+label+'_SOURCE','缺少此用途证据的来源。');
   // A preferred mode alias cannot hide another explicit simulation marker.
   // A fact's own evidence is independent of its optional attached quote.
@@ -53,11 +86,12 @@ function reviewRecommendationEvidence(row,{purpose,now=Date.now()}={}){
   if(!time(at))addMissing('MISSING_'+label+'_TIME','缺少合法的证据接收或观察时点。');
   else if(at>now)addContra('FUTURE_'+label+'_TIME','证据接收或观察时点晚于当前时点。',{[timeField]:at});
   else if(validDate(date)&&date>day(at))addContra('MISORDERED_'+label+'_TIME','证据日期晚于其接收或观察时点，因果顺序无效。',{tradeDate:date,[timeField]:at});
-  return !!source&&validDate(date)&&date<=day(now)&&time(at)&&at<=now&&date<=day(at)&&!isSimulated&&!hasConflict;
+  return stateValid&&identityValid&&!!source&&validDate(date)&&date<=day(now)&&time(at)&&at<=now&&date<=day(at)&&!isSimulated&&!hasConflict;
  };
 
  if(!PURPOSES.has(purpose))addMissing('UNKNOWN_PURPOSE','必须明确即时推荐、带日期观察或事实播报用途。');
  else if(purpose==='intraday-recommendation'){
+  reviewState(input,'QUOTE');
   if(input.selectionEvidenceStatus === 'incomplete')addMissing('INCOMPLETE_SELECTION_EVIDENCE','此候选关键选股证据不足，仅保留观察，不能作为即时推荐。');
   if(!text(input.quoteMode||input.mode))addMissing('MISSING_QUOTE_MODE','缺少同一原始报价行的用途模式。');
   const name=text(input.name);

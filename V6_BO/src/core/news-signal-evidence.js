@@ -6,7 +6,7 @@ const Journal=require('./news-evidence-journal');
 const LIMITS=Object.freeze({events:10000,bytes:128*1024*1024,candidates:256,versions:32,outputBytes:64*1024,caches:4,metadataCheckMs:1000});
 const eventKey=e=>JSON.stringify([e.source,e.eventId]);
 const validTime=t=>Number.isSafeInteger(t)&&t>=946684800000&&t<4102444800000;
-const hasContent=v=>typeof v==='string'&&/[^\s\u200b\u200c\u200d\u2060\ufeff]/.test(v);
+const {hasContent}=require('./news-sentiment');
 const freeze=x=>{if(x&&typeof x==='object'){Object.values(x).forEach(freeze);Object.freeze(x);}return x;};
 const stamp=s=>[s.dev,s.ino,s.mode,s.size,s.mtimeMs,s.ctimeMs].join(':');
 function visibleCount(events,at){
@@ -54,11 +54,12 @@ function reference(event,current,code,at){
  if(!e.url)issues.push('MISSING_ORIGINAL_LINK');
  if(!hasContent(e.title))issues.push('MISSING_TITLE');
  if(!hasContent(e.body))issues.push('MISSING_BODY');
- if(e.bodyScope!=='declared-body')issues.push('SUMMARY_ONLY');
+ if(e.bodyScope!=='declared-body')issues.push(e.bodyScope==='pdf-text-layer'?'UNKNOWN_PDF_VISUAL_COMPLETENESS':'SUMMARY_ONLY');
  return {sequence:event.sequence,eventHash:event.eventHash,previousHash:event.previousHash,recordedAt:event.recordedAt,
   source:e.source,eventId:e.eventId,sourceRevisionId:e.sourceRevisionId,kind:e.kind,supersedes:e.supersedes,
   url:e.url,title:e.title,bodyScope:e.bodyScope,bodyHash:e.bodyHash,bodyIncluded:false,securities:e.securities.slice(),
   publishedAt:e.publishedAt,receivedAt:e.receivedAt,revisedAt:e.revisedAt,current,
+  ...(e.firstObservedEditionRevisedAt===undefined?{}:{firstObservedEditionRevisedAt:e.firstObservedEditionRevisedAt}),
   eligibleForResearchSupport:issues.length===0,issues,...Journal.FLAGS};
 }
 function createReader(){

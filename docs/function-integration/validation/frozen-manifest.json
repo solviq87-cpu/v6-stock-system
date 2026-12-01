@@ -1,0 +1,91 @@
+{
+  "assembly": "02ce5c224efb3b01786da337dada0d27d066034a",
+  "tests": {
+    "frozen-before.tap.gz": {
+      "rawBytes": 4283,
+      "rawSha256": "a5c53ca0df55f21c04a731f920ce5207e37d20c606393c474754d5218f27d122",
+      "compressedSha256": "6475046798826a698edaef282917e655f0a27a36a4f73125e862b2bf89f9eb85"
+    },
+    "frozen-cost-before.tap.gz": {
+      "rawBytes": 989,
+      "rawSha256": "c0b544ffcb72cdbeb3859d31072b78cdc69303cf11cb75ff0f25dade374270d6",
+      "compressedSha256": "d7edb84bb07b4a92a44c0d66cb3dc6e0803bde614cf0b001896d4ab2b76ed195"
+    },
+    "frozen-initial-combined.tap.gz": {
+      "rawBytes": 43370,
+      "rawSha256": "5cca8313cb32a41d1385b1c66e6d539e7aae5ed7ef0062ad17c5e8f9ea7e1fba",
+      "compressedSha256": "8bc08288ea657eea84ee971b87efdd99170409240266750c9b758120216a1e07"
+    },
+    "frozen-combined.tap.gz": {
+      "rawBytes": 44628,
+      "rawSha256": "89dc6025ea4b41076764bb42b41825c86d375082f4f96cc4d949095866b30626",
+      "compressedSha256": "f7e0b99914c88c940164f9fdf25f60df3ac5e47c8832a600ebb693a145250521"
+    },
+    "frozen-10.tap.gz": {
+      "rawBytes": 29600,
+      "rawSha256": "a5d820a5b7201d1975619f47e3b921282f0c87cb4986269b49e531d02d259543",
+      "compressedSha256": "c145a16125bc98c22391c8cb54672ffedc84d7c42b2213e793f0e49b243e8bc7"
+    },
+    "frozen-ui.tap.gz": {
+      "rawBytes": 5536,
+      "rawSha256": "dd62ceea29ee091a557da251aeb34a1aa3cb2f91b7c17764c015a04990640460",
+      "compressedSha256": "5a539007724fffab7103653e144a6505d9894d8def9d04e133842e0fcf514efd"
+    }
+  },
+  "inputs": {
+    "V6_BO/src/core/daily-pick-review.js": "a1470ffe3e4097384a77ddb5729b2eefa01725ebf8f839f9933f1425ffa66e97",
+    "V6_BO/src/core/pick-review-diagnostics.js": "b73ea366f70b73518796ece74fa23552524d3924c14bd4df2fc6ea6270e5bee0",
+    "V6_BO/src/core/pick-execution-evidence.js": "2be1848f20a326ed995bd5c7231e2304fa8b8901976f348884fc315ced3c9863",
+    "V6_BO/src/research/shortline-manual-import.js": "6b2961419fa21ebf2101517530a855182bf04c71c86dfc8bff4e18cbae2d20ce",
+    "V6_BO/src/core/research-workspace-store.js": "c9dffa3346b54a3c4f84454ff5256dc2d9a12a629a03f65178e0e277cdb6c37a",
+    "V6_BO/tests/daily-pick-review.test.js": "34d537d82247c90a06805cfd23d80a5c7f3d4151d3ec8435cd42a19b60e3f712",
+    "V6_BO/tests/research-workspace-durability.test.js": "f0c472d28eeea74bc317d21fdd6606fad47c879a571417921b0fed822dbe68e9",
+    "V6_BO/tests/participation-manual-import.test.js": "33c037cde42cb64a145f235b8bce7ee480e536dc344dc2b22d9a344168dd0cae",
+    "V6_BO/public/nova/daily-pick-review.mjs": "6a38e08c92bdd2b1dd7709c4aa0506226c2609500415625f541a5e0fac53bcee"
+  },
+  "outputs": {
+    "frozen-real-replay.json": "ec18b8b7d96b1c4a0580a3583d1cd3accdaf31de6ec890196bb0af0402fbc550",
+    "frozen-recovery.cjs": "7f875a85ef63fd81fdd158115515c3c7865bab2677996a873944dcfee06a7c17",
+    "frozen-forward-recheck.cjs": "fd86273f0983a3d7e1573dc5d1e7070e36d4a58ec63c9b3de74f7c17b2245feb",
+    "frozen-forward-recheck.json": "8a66957e69a330b0cb8c23b0753a193b047a09bdd5a59b88eb4d82adea89a278",
+    "frozen-disk.json": "5a9aba4545c9dba265d8b4a2ddbffd64a49678b556ed630bd6d1b5021e6d0d2f",
+    "frozen-browser.cjs": "5574021245223f02dc1c665fe1c9db8bfd3a7b3b78bf4321f95bb4fd51be554c",
+    "frozen-browser.json": "84813890d20fff1a3ace70b81cf4b1f8ef142530b8256dd2feaa4987ef62b0d2",
+    "frozen-incomplete-1440.png": "8651f6afc793c06791c8e3f6b3172e3794be03c81c5657cfffed79da9f79c5fd",
+    "frozen-incomplete-390.png": "4f8f6cc8362a58fcbf098f7440c66426f82f965e9c4d61fedaba9445d6f8de54",
+    "frozen-settlement-1440.png": "f7fd756fc3f3850ebaddfa86caa2ea84053b5fd54d1f866e7fbe7b388b784d7c",
+    "frozen-settlement-390.png": "aa99328f766e692227368d1dc3150e79c830da496ffc1ea41cf26e27182e08f3"
+  },
+  "sourceCommit": "4869401864f319430181b41e2e1e02c1ff29b166",
+  "suites": {
+    "frozen-combined.tap.gz": [
+      "V6_BO/tests/daily-pick-review.test.js",
+      "V6_BO/tests/fayo-home-account-readout.test.js",
+      "V6_BO/tests/fayo-decision-model.test.js",
+      "V6_BO/tests/participation-manual-import.test.js",
+      "V6_BO/tests/manual-decision-loop.test.js",
+      "V6_BO/tests/confirmed-participation-ledger.test.js",
+      "V6_BO/tests/paper-execution-reports.test.js",
+      "V6_BO/tests/research-workspace-durability.test.js",
+      "V6_BO/tests/fayo-forward-publication-recovery.test.js",
+      "V6_BO/tests/forward-tracking-store.test.js",
+      "V6_BO/tests/forward-signal-observer.test.js",
+      "V6_BO/tests/independent-strategy-attribution.test.js",
+      "V6_BO/tests/paper-crash-recovery.test.js",
+      "V6_BO/tests/boot-snapshot-recovery.test.js"
+    ],
+    "frozen-10.tap.gz": [
+      "V6_BO/tests/phase4-center-learning-recovery-clock.test.js",
+      "V6_BO/tests/stock-observation-queue.test.js",
+      "V6_BO/tests/phase4-order-journal-integrity.test.js",
+      "V6_BO/tests/fayo-evidence-original-integrity.test.js",
+      "V6_BO/tests/research-workspace-durability.test.js",
+      "V6_BO/tests/function-integration-notification-recovery.test.js",
+      "V6_BO/tests/factor-learning-reliability.test.js",
+      "V6_BO/tests/investment-assistant-settings.test.js"
+    ],
+    "frozen-ui.tap.gz": [
+      "V6_BO/tests/daily-pick-review.test.js"
+    ]
+  }
+}

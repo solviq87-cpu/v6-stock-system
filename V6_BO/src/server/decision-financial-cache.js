@@ -148,6 +148,23 @@ function createDecisionFinancialCache({evidenceRoot,observationRoot,clock=Date.n
   }
   return {byCode,missingByCode,validationByCode,checkedAt:timeOK(now)?now:null,...flags};
  }
+ // Only the original automatic task uses this bounded await; regular GETs
+ // remain nonblocking. Join at most one current worker, not a new worker lane.
+ async function readReady(codes,{now=clock()}={}){
+  const first=read(codes,{now});
+  if(!Object.values(first.validationByCode).some(x=>x.status==='pending')||closed)return first;
+  // Allow the original scheduled pump to take its existing queue.
+  if(!active)await new Promise(resolve=>setImmediate(resolve));
+  const job=active;
+  if(job){
+   let timer;
+   try{await Promise.race([job.done,new Promise(resolve=>{timer=setTimeout(resolve,timeoutMs);})]);}
+   finally{if(timer!==undefined)clearTimeout(timer);}
+  }
+  const at=clock();
+  if(!timeOK(at)||at<now)return {byCode:{},missingByCode:{},validationByCode:{},checkedAt:null,...flags};
+  return read(codes,{now:at});
+ }
  function invalidate(code){
   if(closed||!codeOK(code))return false;
   const row=cache.get(code);if(!row)return false;
@@ -165,7 +182,7 @@ function createDecisionFinancialCache({evidenceRoot,observationRoot,clock=Date.n
   // late completion is ignored, and close need not wait for that promise.
   return !readAsync&&active?active.done:Promise.resolve();
  }
- return {read,invalidate,close};
+ return {read,readReady,invalidate,close};
 }
 
 if(!isMainThread&&workerData?.kind===KIND){

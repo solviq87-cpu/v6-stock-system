@@ -1,0 +1,110 @@
+TAP version 13
+# Subtest: weekend display retention preserves original quotes while keeping current news and does not mutate either response
+ok 1 - weekend display retention preserves original quotes while keeping current news and does not mutate either response
+  ---
+  duration_ms: 5.825031
+  type: 'test'
+  ...
+# Subtest: an explicitly live weekday response is not silently replaced with a prior Friday pool
+ok 2 - an explicitly live weekday response is not silently replaced with a prior Friday pool
+  ---
+  duration_ms: 0.409106
+  type: 'test'
+  ...
+# Subtest: retained market fields preserve their individual source dates instead of the newer empty reply date
+ok 3 - retained market fields preserve their individual source dates instead of the newer empty reply date
+  ---
+  duration_ms: 0.409597
+  type: 'test'
+  ...
+# Subtest: retention never fabricates a Friday history when no actual prior snapshot exists
+ok 4 - retention never fabricates a Friday history when no actual prior snapshot exists
+  ---
+  duration_ms: 0.653646
+  type: 'test'
+  ...
+# Subtest: revoked authorization aborts concurrent requests and late private responses cannot return to the caller
+ok 5 - revoked authorization aborts concurrent requests and late private responses cannot return to the caller
+  ---
+  duration_ms: 2.09553
+  type: 'test'
+  ...
+# Subtest: the new transport refuses external services and URL credentials before making any request
+ok 6 - the new transport refuses external services and URL credentials before making any request
+  ---
+  duration_ms: 0.646164
+  type: 'test'
+  ...
+# Subtest: the native client mirrors one bounded session to both headers and cannot reuse caller-supplied credentials
+ok 7 - the native client mirrors one bounded session to both headers and cannot reuse caller-supplied credentials
+  ---
+  duration_ms: 1.073939
+  type: 'test'
+  ...
+# Subtest: retained Friday cards keep their matching counts rather than presenting a false zero pool
+ok 8 - retained Friday cards keep their matching counts rather than presenting a false zero pool
+  ---
+  duration_ms: 0.427744
+  type: 'test'
+  ...
+# Subtest: closed-session relay and movement fallback preserves each original result and its own source day atomically
+ok 9 - closed-session relay and movement fallback preserves each original result and its own source day atomically
+  ---
+  duration_ms: 0.535718
+  type: 'test'
+  ...
+# Subtest: closed-session retention never resurrects private relay rows after explicit viewer or hidden projections
+ok 10 - closed-session retention never resurrects private relay rows after explicit viewer or hidden projections
+  ---
+  duration_ms: 0.527085
+  type: 'test'
+  ...
+# Subtest: a semantic read-only denial does not revoke an otherwise valid reader session
+ok 11 - a semantic read-only denial does not revoke an otherwise valid reader session
+  ---
+  duration_ms: 0.521547
+  type: 'test'
+  ...
+# Subtest: readonly review rows and metadata remain one server-owned pair across closed-session failures and new dates
+ok 12 - readonly review rows and metadata remain one server-owned pair across closed-session failures and new dates
+  ---
+  duration_ms: 0.400353
+  type: 'test'
+  ...
+# Subtest: closed snapshots never restore previous identity data after auth failure or explicit role change
+ok 13 - closed snapshots never restore previous identity data after auth failure or explicit role change
+  ---
+  duration_ms: 0.373043
+  type: 'test'
+  ...
+# Subtest: logout and credential rotation in another tab invalidate reads without clearing the new identity
+not ok 14 - logout and credential rotation in another tab invalidate reads without clearing the new identity
+  ---
+  duration_ms: 1.828848
+  type: 'test'
+  location: '/tmp/fayo-rw-ui-base/V6_BO/tests/fayo-client.test.js:168:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/fayo-rw-ui-base/V6_BO/tests/fayo-client.test.js:189:9)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 13
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15078.05386

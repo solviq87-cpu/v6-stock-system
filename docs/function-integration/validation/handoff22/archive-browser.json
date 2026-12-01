@@ -1,0 +1,352 @@
+{
+  "kind": "isolated-native-HTTP-and-browser-read-of-original-public-archive",
+  "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+  "asOf": 1796043998199,
+  "barCount": 120,
+  "sourceStatus": "observed-unverified",
+  "attempts": 16,
+  "restrictedStatus": 403,
+  "immutableOriginals": 2,
+  "views": [
+    {
+      "width": 1440,
+      "route": "/#/lab/records",
+      "evidence": [
+        {
+          "status": 200,
+          "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "bars": 120,
+          "asOf": 1796043998199
+        },
+        {
+          "status": 200,
+          "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "bars": 120,
+          "asOf": 1796043998199
+        },
+        {
+          "status": 200,
+          "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "bars": 120,
+          "asOf": 1796043998199
+        },
+        {
+          "status": 200,
+          "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "bars": 120,
+          "asOf": 1796043998199
+        },
+        {
+          "status": 200,
+          "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "bars": 120,
+          "asOf": 1796043998199
+        },
+        {
+          "status": 200,
+          "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "bars": 120,
+          "asOf": 1796043998199
+        },
+        {
+          "status": 200,
+          "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "bars": 120,
+          "asOf": 1796043998199
+        },
+        {
+          "status": 200,
+          "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "bars": 120,
+          "asOf": 1796043998199
+        }
+      ],
+      "fields": {
+        "查看日期": "2026-11-30",
+        "市场证据日": "2026-11-30",
+        "原扫描范围": "缺少当时的筛选回执",
+        "优先 / 观察": "未知",
+        "筛选来源": "未知"
+      },
+      "color": {
+        "paper": "rgb(255, 255, 255)",
+        "ink": "rgb(36, 36, 45)",
+        "label": "rgb(93, 96, 107)",
+        "valueContrast": 15.381725739782414,
+        "labelContrast": 6.266997367663441
+      },
+      "display": "浦发银行 · 2026-11-30\n2026/11/30 21:05:50 · 67bcb3e42d",
+      "external": [],
+      "writes": [
+        "/api/research/decision-pipeline"
+      ]
+    },
+    {
+      "width": 390,
+      "route": "/m#/lab/records",
+      "evidence": [
+        {
+          "status": 200,
+          "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "bars": 120,
+          "asOf": 1796043998199
+        },
+        {
+          "status": 200,
+          "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "bars": 120,
+          "asOf": 1796043998199
+        },
+        {
+          "status": 200,
+          "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "bars": 120,
+          "asOf": 1796043998199
+        },
+        {
+          "status": 200,
+          "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "bars": 120,
+          "asOf": 1796043998199
+        },
+        {
+          "status": 200,
+          "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "bars": 120,
+          "asOf": 1796043998199
+        },
+        {
+          "status": 200,
+          "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "bars": 120,
+          "asOf": 1796043998199
+        },
+        {
+          "status": 200,
+          "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "bars": 120,
+          "asOf": 1796043998199
+        },
+        {
+          "status": 200,
+          "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+          "bars": 120,
+          "asOf": 1796043998199
+        }
+      ],
+      "fields": {
+        "查看日期": "2026-11-30",
+        "市场证据日": "2026-11-30",
+        "原扫描范围": "缺少当时的筛选回执",
+        "优先 / 观察": "未知",
+        "筛选来源": "未知"
+      },
+      "color": {
+        "paper": "rgb(255, 255, 255)",
+        "ink": "rgb(36, 36, 45)",
+        "label": "rgb(93, 96, 107)",
+        "valueContrast": 15.381725739782414,
+        "labelContrast": 6.266997367663441
+      },
+      "display": "浦发银行 · 2026-11-30\n2026/11/30 21:05:50 · 67bcb3e42d",
+      "external": [],
+      "writes": [
+        "/api/research/decision-pipeline"
+      ]
+    }
+  ],
+  "passiveCards": [
+    {
+      "width": 1440,
+      "tab": "strategies",
+      "elapsedMs": 322,
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/api/research/workspace"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/adaptive-latest"
+        }
+      ],
+      "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed"
+    },
+    {
+      "width": 1440,
+      "tab": "memory",
+      "elapsedMs": 220,
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/api/research/workspace"
+        }
+      ],
+      "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed"
+    },
+    {
+      "width": 1440,
+      "tab": "desk",
+      "elapsedMs": 268,
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/api/research/workspace"
+        }
+      ],
+      "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed"
+    },
+    {
+      "width": 1440,
+      "tab": "backtest",
+      "elapsedMs": 395,
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/api/research/workspace"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/capabilities"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/paper-account"
+        }
+      ],
+      "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed"
+    },
+    {
+      "width": 1440,
+      "tab": "sources",
+      "elapsedMs": 862,
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/api/research/workspace"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/public-sectors"
+        }
+      ],
+      "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed"
+    },
+    {
+      "width": 1440,
+      "tab": "learning",
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/api/research/shortline"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/workspace"
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "explicitAction": "运行决策链",
+      "method": "POST",
+      "path": "/api/research/decision-pipeline"
+    },
+    {
+      "width": 390,
+      "tab": "strategies",
+      "elapsedMs": 230,
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/api/research/workspace"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/adaptive-latest"
+        }
+      ],
+      "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed"
+    },
+    {
+      "width": 390,
+      "tab": "memory",
+      "elapsedMs": 256,
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/api/research/workspace"
+        }
+      ],
+      "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed"
+    },
+    {
+      "width": 390,
+      "tab": "desk",
+      "elapsedMs": 208,
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/api/research/workspace"
+        }
+      ],
+      "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed"
+    },
+    {
+      "width": 390,
+      "tab": "backtest",
+      "elapsedMs": 198,
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/api/research/workspace"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/capabilities"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/paper-account"
+        }
+      ],
+      "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed"
+    },
+    {
+      "width": 390,
+      "tab": "sources",
+      "elapsedMs": 218,
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/api/research/workspace"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/public-sectors"
+        }
+      ],
+      "run": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed"
+    },
+    {
+      "width": 390,
+      "tab": "learning",
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/api/research/shortline"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/workspace"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "explicitAction": "运行决策链",
+      "method": "POST",
+      "path": "/api/research/decision-pipeline"
+    }
+  ]
+}

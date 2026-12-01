@@ -50,6 +50,24 @@ function time(value) {
   const ms=Date.parse(value.replace(' ','T')+'+08:00');
   return finite(ms) && new Date(ms+28800000).toISOString().slice(0,19)===value.replace(' ','T') ? ms : null;
 }
+// BaoStock returns a separate date plus a 17-digit China-local bar END
+// timestamp (YYYYMMDDHHmmssSSS). A date alone is not a minute bar.
+// Admit only the five-minute grid requested by the existing collector;
+// this validates shape, not vendor completeness, permission or independence.
+function baoStockFiveMinuteEnd(row,code) {
+  const d=row.date,t=row.time;
+  if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)||
+     typeof t!=='string'||!/^\d{17}$/.test(t)||row.adjustflag!=='3'||
+     row.code!==(code.startsWith('6')?'sh.':'sz.')+code||
+     t.slice(0,8)!==d.replace(/-/g,''))throw Error('baostock-minute-identity');
+  const hh=Number(t.slice(8,10)),mm=Number(t.slice(10,12)),minutes=hh*60+mm;
+  if(t.slice(12)!=='00000'||mm>59||mm%5!==0||
+     !(minutes>=575&&minutes<=690||minutes>=785&&minutes<=900))
+    throw Error('baostock-minute-grid');
+  const stamp=time(d+' '+t.slice(8,10)+':'+t.slice(10,12)+':00');
+  if(stamp===null)throw Error('baostock-minute-time');
+  return stamp;
+}
 function normalize(e, source, report, now) {
   const rows=source.data?.records;
   if (!Array.isArray(rows)||!rows.length||rows.length>200) throw Error('records');
@@ -59,14 +77,17 @@ function normalize(e, source, report, now) {
     if (r['股票代码']!==undefined && String(r['股票代码'])!==report.code) throw Error('symbol');
     if (r.code!==undefined && ['daily','minute','quote'].includes(e.kind) && ![report.code,(report.code.startsWith('6')?'sh.':'sz.')+report.code].includes(r.code)) throw Error('symbol');
     if (e.kind==='daily'||e.kind==='minute') {
-      const raw=r['日期']??r['时间']??r.date??r.day;
+      const baoMinute=e.id==='baostock.minute';
+      const raw=baoMinute?r.date:r['日期']??r['时间']??r.date??r.day;
       const d=date(raw);
+      const baoTimestamp=baoMinute?baoStockFiveMinuteEnd(r,report.code):null;
       if (d>report.end || d<report.start) continue;
-      const key=String(raw);if(key<=previous)throw Error('order');previous=key;
+      const key=baoMinute?r.time:String(raw);if(key<=previous)throw Error('order');previous=key;
       const open=number(r['开盘']??r.open),close=number(r['收盘']??r.close),high=number(r['最高']??r.high),low=number(r['最低']??r.low),volume=number(r['成交量']??r.volume),amount=number(r['成交额']??r.amount);
       if (![open,close,high,low,volume].every(finite)||Math.min(open,close,high,low)<=0||volume<0||low>Math.min(open,close)||high<Math.max(open,close)||low>high) throw Error('bar');
       if (e.kind==='daily'&&Date.parse(d+'T16:00:00+08:00')>source.observedAt) continue;
-      const timestamp=e.kind==='minute'?time(key.replace(/\.000Z$/,'')):null;
+      if(baoMinute&&(!Number.isSafeInteger(volume)||finite(amount)&&amount<0))throw Error('baostock-minute-units');
+      const timestamp=baoMinute?baoTimestamp:e.kind==='minute'?time(key.replace(/\.000Z$/,'')):null;
       if (e.kind==='minute' && (!timestamp||timestamp>source.observedAt)) continue;
       out.push({date:d,...(timestamp?{timestamp}:{}),open,high,low,close,volume,amount:finite(amount)?amount:null});
     } else if (e.kind==='quote') {

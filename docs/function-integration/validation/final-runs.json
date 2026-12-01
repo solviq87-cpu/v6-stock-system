@@ -1,0 +1,314 @@
+{
+  "fi-final-ashare": {
+    "cwd": "/tmp/fayo-fi-final-056336a",
+    "command": [
+      "npm",
+      "--prefix",
+      "ashare-strategy-lab",
+      "test"
+    ],
+    "start": "2026-12-01T16:03:36.245326+00:00",
+    "end": "2026-12-01T16:03:37.653832+00:00",
+    "seconds": 1.40850988999955,
+    "user_seconds": 0.482782,
+    "system_seconds": 0.354938,
+    "max_process_rss_kib": 67960,
+    "block_reads": 0,
+    "block_writes": 192,
+    "returncode": 0,
+    "commit": "056336a1c3ef86fe2a937220a14644a1474df7ce",
+    "log": "fi-final-ashare.log.gz",
+    "rawBytes": 4643,
+    "sha256": "9cfead0ba436ab04f88ef914d715abe3cd708f9a5f3ea61cdee828cc44f55b91",
+    "gzipSha256": "8d74de9dba1f14a9eddeac50600620e019207b02432f6fce9fbcad4e1c428b79",
+    "tap": {
+      "tests": 20,
+      "pass": 20,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "fi-final-audit": {
+    "cwd": "/tmp/fayo-fi-final-056336a",
+    "command": [
+      "python3",
+      "scripts/audit-no-openai-runtime.py"
+    ],
+    "start": "2026-12-01T16:03:35.980566+00:00",
+    "end": "2026-12-01T16:03:53.066693+00:00",
+    "seconds": 17.086130666000827,
+    "user_seconds": 12.767596,
+    "system_seconds": 0.19122799999999998,
+    "max_process_rss_kib": 29308,
+    "block_reads": 0,
+    "block_writes": 8,
+    "returncode": 0,
+    "commit": "056336a1c3ef86fe2a937220a14644a1474df7ce",
+    "log": "fi-final-audit.log.gz",
+    "rawBytes": 197,
+    "sha256": "ea13ed171594436628e78ad6fad15db1e426b08e0b5e5531c653fc117dc38efd",
+    "gzipSha256": "80a2709dc1c091cb9e6f1c0510382de32208986a273bad8442f678c0f5714581"
+  },
+  "fi-final-browser-home": {
+    "cwd": "/tmp/fayo-fi-final-056336a",
+    "command": [
+      "node",
+      "/workspace/fayo-integration/docs/function-integration/validation/home-read-browser.cjs"
+    ],
+    "start": "2026-12-01T16:04:02.864112+00:00",
+    "end": "2026-12-01T16:04:20.615421+00:00",
+    "seconds": 17.751310027999352,
+    "user_seconds": 7.6775269999999995,
+    "system_seconds": 2.114469,
+    "max_process_rss_kib": 182248,
+    "block_reads": 48,
+    "block_writes": 100752,
+    "returncode": 0,
+    "commit": "056336a1c3ef86fe2a937220a14644a1474df7ce",
+    "log": "fi-final-browser-home.log.gz",
+    "rawBytes": 4753,
+    "sha256": "973e24f18f7567715f3836781405e6f723e38194874b85bf77324cf192c9475d",
+    "gzipSha256": "6367078834b720cef7b25fa83cf6be61f8e38248da4d6195b065d8017a6c8cb0"
+  },
+  "fi-final-browser-pick-review": {
+    "cwd": "/tmp/fayo-fi-final-056336a",
+    "command": [
+      "env",
+      "V6_UI_BROWSER=/usr/bin/chromium",
+      "node",
+      "V6_BO/scripts/fayo-pick-review-browser.cjs",
+      "/tmp/fayo-fi-raw/pick-review-ui"
+    ],
+    "start": "2026-12-01T16:04:02.826777+00:00",
+    "end": "2026-12-01T16:04:18.236411+00:00",
+    "seconds": 15.409637534001376,
+    "user_seconds": 7.361875,
+    "system_seconds": 1.701295,
+    "max_process_rss_kib": 188796,
+    "block_reads": 16,
+    "block_writes": 50760,
+    "returncode": 0,
+    "commit": "056336a1c3ef86fe2a937220a14644a1474df7ce",
+    "log": "fi-final-browser-pick-review.log.gz",
+    "rawBytes": 424,
+    "sha256": "d38cbfd71677e5eb34d37cef3cd2beb50f367c0b8e3364ef050a5f472593edf2",
+    "gzipSha256": "c4ee1e7b39b79a5273d4215c390da7b56651bb3bea64601613fb6ba48bbabd75",
+    "files": {
+      "逐股复盘-1440.png": "e3b0751d18e33846e5f8ee6201ec39b976e314e24242908af9affb869c3bcf95",
+      "逐股复盘-390.png": "3326f3fb447d73a63fc2c444a8ea473a0ac74fee6ede07f75c5c84eb72b329e5",
+      "隔离逐股复盘.json": "3542744a24433e647a776c5a2ddedbd01202ff967c1e83df086acdca68f2e978"
+    }
+  },
+  "fi-final-browser": {
+    "cwd": "/tmp/fayo-fi-final-056336a",
+    "command": [
+      "env",
+      "V6_UI_BROWSER=/usr/bin/chromium",
+      "FAYO_USER_PATH_OUTPUT=/tmp/fayo-fi-raw/final-ui",
+      "node",
+      "V6_BO/scripts/fayo-session-paths-browser-check.js"
+    ],
+    "start": "2026-12-01T16:03:36.004045+00:00",
+    "end": "2026-12-01T16:03:58.362622+00:00",
+    "seconds": 22.35858001700035,
+    "user_seconds": 11.128989,
+    "system_seconds": 2.821627,
+    "max_process_rss_kib": 203260,
+    "block_reads": 5944,
+    "block_writes": 53320,
+    "returncode": 0,
+    "commit": "056336a1c3ef86fe2a937220a14644a1474df7ce",
+    "log": "fi-final-browser.log.gz",
+    "rawBytes": 562,
+    "sha256": "7776de60beed767ac192eeae8e1e29ce215aca13670cbb22db5ecab8b4c2f7e7",
+    "gzipSha256": "5cb1371cbc00ce9c433932371142ff483877c14b1dfd4d2894249e42b7d1d6c0",
+    "browser": {
+      "stepCounts": {
+        "1440": 16,
+        "390": 16
+      },
+      "externalRequests": [],
+      "pageErrors": [],
+      "physicalDevices": false,
+      "files": {
+        "1440-chart.png": "403d97f38cc6740e3b17c53c438199b11ec6c08f9701e2f672cfa18db7f1c79f",
+        "1440-risk.png": "0f37e1dc811fa80532633adf05f9d169be8db8fb5475276e9db87287fd21dd18",
+        "1440-signed-out-peer.png": "19b1cca0b875b90f2ac65b4efc627a738104425871b51f5aa4448855c01efc3f",
+        "390-chart.png": "2306fffed0f4e2f8da2d101e7e37487239259434286ba57dd6a1ed00adab8a2e",
+        "390-risk.png": "5692c9642e7afb5be56e0adc0b0375f238f9aed409b4fe417aad988476df6927",
+        "390-signed-out-peer.png": "395a089d1fee9c8bcc53484c1384d06e3ebc81f2b9da4c1ae7960ba226fae0fe",
+        "native-paths.json": "1e539d40b8aa7814c177d5ae525d2a41fa42a53aba7728f45a5749aa500f7fd8"
+      }
+    }
+  },
+  "fi-final-check": {
+    "cwd": "/tmp/fayo-fi-final-056336a",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "start": "2026-12-01T16:03:36.252358+00:00",
+    "end": "2026-12-01T16:03:43.832115+00:00",
+    "seconds": 7.579760302998693,
+    "user_seconds": 2.15399,
+    "system_seconds": 1.225812,
+    "max_process_rss_kib": 64176,
+    "block_reads": 8,
+    "block_writes": 40,
+    "returncode": 0,
+    "commit": "056336a1c3ef86fe2a937220a14644a1474df7ce",
+    "log": "fi-final-check.log.gz",
+    "rawBytes": 1881,
+    "sha256": "a9f8a467e1dd61209740c786275f27c814425a704e5e926028e16fe83db516b5",
+    "gzipSha256": "1075cf4e6e90a2257e1d45597ba90c3725fb814c459fc49ceaf556befbe96def"
+  },
+  "fi-final-combined": {
+    "cwd": "/tmp/fayo-fi-final-056336a",
+    "command": [
+      "node",
+      "--test",
+      "--test-concurrency=2",
+      "V6_BO/tests/confirmed-participation-ledger.test.js",
+      "V6_BO/tests/daily-pick-review.test.js",
+      "V6_BO/tests/dashboard-push-privacy.test.js",
+      "V6_BO/tests/e1-background-replenishment.test.js",
+      "V6_BO/tests/e2-sina-live-path.test.js",
+      "V6_BO/tests/evolution-http.test.js",
+      "V6_BO/tests/function-integration-closed-loop.test.js",
+      "V6_BO/tests/function-integration-consistency.test.js",
+      "V6_BO/tests/function-integration-financial-report.test.js",
+      "V6_BO/tests/function-integration-notification-recovery.test.js",
+      "V6_BO/tests/investment-assistant-news-recheck.test.js",
+      "V6_BO/tests/manual-decision-lock-conflict.test.js",
+      "V6_BO/tests/participation-manual-import.test.js",
+      "V6_BO/tests/phase4-decision-current-quote-lineage.test.js",
+      "V6_BO/tests/private-send-audit-consistency.test.js",
+      "V6_BO/tests/recommendation-delivery.test.js",
+      "V6_BO/tests/repair-pattern-delivery.test.js",
+      "V6_BO/tests/research-workspace-durability.test.js",
+      "V6_BO/tests/shortline-private-http.test.js"
+    ],
+    "start": "2026-12-01T16:04:02.869117+00:00",
+    "end": "2026-12-01T16:04:20.180935+00:00",
+    "seconds": 17.31182338200051,
+    "user_seconds": 11.731789,
+    "system_seconds": 3.900687,
+    "max_process_rss_kib": 129568,
+    "block_reads": 312,
+    "block_writes": 244216,
+    "returncode": 0,
+    "commit": "056336a1c3ef86fe2a937220a14644a1474df7ce",
+    "log": "fi-final-combined.log.gz",
+    "rawBytes": 45654,
+    "sha256": "744b85e3eb0390c0a31a659742a8594c1866f89ba894fcca973b45401c2c77fd",
+    "gzipSha256": "4b0ca334dd0c88fcee1860774992cc3e9b8c2927d63b7523320c2a3c58e4d16a",
+    "tap": {
+      "tests": 173,
+      "pass": 173,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "fi-final-context": {
+    "cwd": "/tmp/fayo-fi-final-056336a",
+    "command": [
+      "npm",
+      "run",
+      "context:resume"
+    ],
+    "start": "2026-12-01T16:03:36.235658+00:00",
+    "end": "2026-12-01T16:03:36.578151+00:00",
+    "seconds": 0.3424975350008026,
+    "user_seconds": 0.14112,
+    "system_seconds": 0.065618,
+    "max_process_rss_kib": 63272,
+    "block_reads": 0,
+    "block_writes": 24,
+    "returncode": 0,
+    "commit": "056336a1c3ef86fe2a937220a14644a1474df7ce",
+    "log": "fi-final-context.log.gz",
+    "rawBytes": 915,
+    "sha256": "bad42b7fc2832b099cd385e2f7f855a78d94ba98d17a90d624db4fd75d939e39",
+    "gzipSha256": "5202170e205a7b85b3cfb6ef06af99acd6df3f11ba029c4cb53225c768e587b0"
+  },
+  "fi-final-full": {
+    "cwd": "/tmp/fayo-fi-final-056336a",
+    "command": [
+      "npm",
+      "test"
+    ],
+    "start": "2026-12-01T16:03:35.960399+00:00",
+    "end": "2026-12-01T16:10:55.501384+00:00",
+    "seconds": 439.54099013000086,
+    "user_seconds": 700.710762,
+    "system_seconds": 145.014766,
+    "max_process_rss_kib": 445732,
+    "block_reads": 72960,
+    "block_writes": 8097136,
+    "returncode": 0,
+    "commit": "056336a1c3ef86fe2a937220a14644a1474df7ce",
+    "log": "fi-final-full.log.gz",
+    "rawBytes": 2980197,
+    "sha256": "e9b982f519a0ba81a6f01b33a834bf9dd6df5d0cd29115ff710f83358be898fd",
+    "gzipSha256": "67fcfd84bfcfa63cbc6a51e726419ca180690557f3918d6c66669e80fe7b9ace",
+    "tap": {
+      "tests": 12310,
+      "pass": 12309,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 1,
+      "todo": 0
+    },
+    "skippedDetails": [
+      "ok 5524 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP"
+    ]
+  },
+  "fi-final-offline": {
+    "cwd": "/tmp/fayo-fi-final-056336a",
+    "command": [
+      "node",
+      "V6_BO/tests/full-server-isolated-smoke.js",
+      "--offline-normal-boot"
+    ],
+    "start": "2026-12-01T16:03:35.972611+00:00",
+    "end": "2026-12-01T16:03:52.688956+00:00",
+    "seconds": 16.716351467001004,
+    "user_seconds": 1.541386,
+    "system_seconds": 0.709382,
+    "max_process_rss_kib": 150728,
+    "block_reads": 21336,
+    "block_writes": 44400,
+    "returncode": 0,
+    "commit": "056336a1c3ef86fe2a937220a14644a1474df7ce",
+    "log": "fi-final-offline.log.gz",
+    "rawBytes": 294,
+    "sha256": "8144c44df473ebdde3e3a1cb09145daf49d657ce372e055524dc8d5c375aa97d",
+    "gzipSha256": "5807e9309c9c654493d07eef177a0cfb1860141d0907578a8060f8345bfdcda5"
+  },
+  "fi-final-smoke": {
+    "cwd": "/tmp/fayo-fi-final-056336a",
+    "command": [
+      "node",
+      "V6_BO/tests/full-server-isolated-smoke.js"
+    ],
+    "start": "2026-12-01T16:03:36.007139+00:00",
+    "end": "2026-12-01T16:03:38.112170+00:00",
+    "seconds": 2.105034173999229,
+    "user_seconds": 0.6089129999999999,
+    "system_seconds": 0.395595,
+    "max_process_rss_kib": 104956,
+    "block_reads": 15008,
+    "block_writes": 43072,
+    "returncode": 0,
+    "commit": "056336a1c3ef86fe2a937220a14644a1474df7ce",
+    "log": "fi-final-smoke.log.gz",
+    "rawBytes": 200,
+    "sha256": "34bdb20db658c23f0025fed165136ac2d975660f36a6593f292f4201f4660aa9",
+    "gzipSha256": "38b034059eb4c49c7eac29fb784e27a3a1a3805e914ae3aa6174d81656680880"
+  }
+}
