@@ -427,6 +427,27 @@ function projectScheduledTrace(raw,now){
      !validIssueTime(t.expectedAt)||!Number.isSafeInteger(t.calls)||t.calls<0||
      !Number.isSafeInteger(t.active)||t.active<0||t.active>32||t.active>t.calls||
      !Number.isSafeInteger(t.dropped)||t.dropped<0||t.dropped>t.calls)return unavailable('invalid-evidence');
+  // Reconcile status with callback receipts; a label is not evidence.
+  if(t.active+t.dropped>t.calls)return unavailable('invalid-evidence');
+  if(t.status!=='clock-unverified'){
+   const {expectedAt:e,registeredAt:r,lastCallbackAt:c,lastSettledAt:s,lastReturnedAt:ok,lastRejectedAt:bad}=t;
+   if(r!==null&&r<e||c!==null&&(r===null||c<r)||
+      [s,ok,bad].some(v=>v!==null&&(r===null||v<r))||s!==(Math.max(ok??0,bad??0)||null)||
+      t.calls===0&&[c,s,ok,bad].some(v=>v!==null)||t.calls>0&&c===null||
+      t.dropped>0&&t.status!=='observation-incomplete'||
+      t.status==='observation-incomplete'&&t.dropped===0)return unavailable('invalid-evidence');
+   if(['awaiting-registration','registration-missed'].includes(t.status)){
+    if(r!==null||t.calls!==0)return unavailable('invalid-evidence');
+   }else if(['awaiting-first-callback','callback-missed'].includes(t.status)){
+    if(r===null||t.calls!==0)return unavailable('invalid-evidence');
+   }else if(t.status!=='observation-incomplete'){
+    if(r===null||t.calls===0||t.active===0&&(s===null||s<c)||
+       ['callback-running','callback-overdue-running'].includes(t.status)&&t.active===0||
+       ['callback-returned','callback-rejected'].includes(t.status)&&t.active!==0||
+       t.status==='callback-returned'&&(ok===null||ok!==s)||
+       t.status==='callback-rejected'&&(bad===null||bad!==s))return unavailable('invalid-evidence');
+   }
+  }
   seen.add(t.id);tasks.push(Object.fromEntries(['id','intervalMs','maxRunMs','status','expectedAt','registeredAt','lastCallbackAt','lastSettledAt','lastReturnedAt','lastRejectedAt','calls','active','dropped','businessSuccessCertified'].map(k=>[k,t[k]])));
  }
  const fault=tasks.some(t=>['registration-missed','callback-missed','callback-overdue','callback-overdue-running','callback-rejected'].includes(t.status));
@@ -434,6 +455,10 @@ function projectScheduledTrace(raw,now){
   tasks.some(t=>['clock-unverified','observation-incomplete'].includes(t.status))?'unverified':
   tasks.every(t=>t.status==='callback-returned'||t.status==='callback-running')?'callbacks-observed':'warming';
  if(raw.status!==derived)return unavailable('invalid-evidence');
+ // Expired receipts cannot establish current scheduler health.
+ const maxAge=tasks.length?Math.min(...tasks.map(t=>Math.max(3*t.intervalMs,t.intervalMs+10000))):null;
+ if(maxAge!==null&&now-raw.observedAt>maxAge&&derived!=='invalid-evidence')
+  return {...unavailable('unverified'),observedAt:raw.observedAt,reason:'SCHEDULE_RECEIPT_STALE'};
  return {...unavailable(derived),observedAt:raw.observedAt,tasks};
 }
 

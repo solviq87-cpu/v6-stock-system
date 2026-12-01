@@ -58,3 +58,22 @@ test('real server registration uses a declared schedule before startup and does 
   assert.ok(server.includes("tracedInterval('"+name+"'"),name);
  assert.match(server,/schedules:_scheduleTrace.report\(\)/);
 });
+
+test('scheduler labels cannot fabricate registration, completion or active counters',()=>{
+ const f=fixture(),risk=f.trace.wrap('risk',()=>42,5000),news=f.trace.wrap('news',()=>42,10000);
+ f.move(10000);risk();news();const valid=f.trace.report();
+ assert.equal(projectScheduledTrace(valid,f.now()).status,'callbacks-observed');
+ for(const change of [t=>{t.registeredAt=null;},t=>{t.calls=0;},t=>{t.lastSettledAt=null;},
+  t=>{t.lastReturnedAt=null;t.lastRejectedAt=t.lastSettledAt;},t=>{t.active=1;},t=>{t.lastCallbackAt=t.expectedAt-1;},t=>{t.status='callback-running';}]){
+  const forged=structuredClone(valid);change(forged.tasks[0]);
+  assert.equal(projectScheduledTrace(forged,f.now()).status,'invalid-evidence');
+ }
+});
+test('old callback receipts cannot masquerade as current scheduler health',()=>{
+ const f=fixture(),risk=f.trace.wrap('risk',()=>42,5000),news=f.trace.wrap('news',()=>42,10000);
+ f.move(10000);risk();news();const valid=f.trace.report();f.move(15001);
+ const stale=projectScheduledTrace(valid,f.now());
+ assert.equal(stale.status,'unverified');assert.equal(stale.reason,'SCHEDULE_RECEIPT_STALE');
+ assert.deepEqual(stale.tasks,[]);assert.equal(stale.observedAt,valid.observedAt);
+ assert.equal(f.trace.report().status,'fault');
+});

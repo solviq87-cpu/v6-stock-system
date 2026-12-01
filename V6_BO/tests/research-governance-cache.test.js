@@ -68,3 +68,26 @@ test('原生徽章按原字段区分规则分、历史频率、估计和未分�
   assert.equal(observedBadge({prob:60,probKind:'model-estimate',calibrationCertified:true}).caption, '模型估计（未校准）');
   assert.equal(observedBadge({prob:60}).caption, '研究值（类型待核验）');
 });
+
+test('same-time governance conflicts remain unavailable until a newer receipt',()=>{
+ const cache=createResearchGovernanceCache(),a=report();
+ assert.equal(cache.remember(a,{now}),true);
+ assert.equal(cache.remember(structuredClone(a),{now}),true);
+ const conflicting=structuredClone(a);conflicting.fingerprint=(a.fingerprint==='a'.repeat(64)?'b':'a').repeat(64);
+ assert.equal(cache.remember(conflicting,{now}),false);assert.equal(cache.read({now}).status,'missing-research');
+ assert.equal(cache.remember(a,{now}),false);
+ assert.equal(cache.remember(buildIntelligenceResearch({day:'2026-11-24',now:now-86400000}),{now}),false);
+ const newer=buildIntelligenceResearch({day:'2026-11-25',now:now+1});
+ assert.equal(cache.remember(newer,{now:now+1}),true);
+ assert.equal(cache.read({now:now+1}).asOf,now+1);
+});
+test('impossible governance dates and invalidation cannot resurrect older evidence',()=>{
+ const cache=createResearchGovernanceCache(),a=report();cache.remember(a,{now});
+ const bad=structuredClone(a);bad.day='2026-02-30';
+ assert.equal(cache.remember(bad,{now}),false);
+ assert.equal(cache.remember(buildIntelligenceResearch({day:'2026-11-24',now:now-86400000}),{now}),false);
+ assert.equal(cache.read({now}).status,'missing-research');
+ const original=createResearchGovernanceCache();original.remember(a,{now});
+ const forged=original.read({now});forged.status='review-observed-unverified';
+ assert.equal(strategyDecayFromProjection(forged,{now}).status,'unknown');
+});

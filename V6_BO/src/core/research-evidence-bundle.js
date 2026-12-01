@@ -1,9 +1,13 @@
 'use strict';
 // Freeze parsed evidence and archive references; no source fetching or raw-byte ingestion.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
+const {validPublication}=require('./corporate-actions');
 const MAX_EVENTS=500,MAX_OBJECT=1024*1024,MAX_TOTAL=128*1024*1024,MAX_RECEIPT=2048;
 const flags={researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false,weightsChanged:false};
 const hex=/^[a-f0-9]{64}$/,instant=x=>Number.isSafeInteger(x)&&x>0;
+const validHash=x=>typeof x==='string'&&hex.test(x);
+const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+'T00:00:00Z'))&&new Date(x+'T00:00:00Z').toISOString().slice(0,10)===x;
 const plannedTimes=new Set(['dueAt','targetAt','plannedAt','scheduledAt','nextAttemptAt','expiresAt']);
 const timestampKey=key=>!plannedTimes.has(key)&&(/(?:At|Timestamp)$/.test(key)||['timestamp','asOf'].includes(key));
 function canonical(x,depth=0){
@@ -16,14 +20,14 @@ function canonical(x,depth=0){
  throw Error('evidence must be bounded JSON');
 }
 const encode=x=>JSON.stringify(canonical(x)),sha=x=>crypto.createHash('sha256').update(encode(x)).digest('hex');
-function identity(symbol,provider){if(!/^\d{6}$/.test(symbol||'')||typeof provider!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$/.test(provider))throw Error('invalid identity');return {symbol,provider};}
+function identity(symbol,provider){if(typeof symbol!=='string'||!/^\d{6}$/.test(symbol)||typeof provider!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$/.test(provider))throw Error('invalid identity');return {symbol,provider};}
 function validateTimes(value,decisionAt){
  if(!value||typeof value!=='object')return;
  for(const [key,item]of Object.entries(value)){
   if(timestampKey(key)&&item!==null&&item!==undefined){
-   const time=typeof item==='number'?item:typeof item==='string'&&/^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)$/.test(item)?Date.parse(item):NaN;
-   // A date-only asOf labels a dataset/calendar date, not its availability.
-   if(key==='asOf'&&typeof item==='string'&&/^\d{4}-\d\d-\d\d$/.test(item))continue;
+   // Date-only asOf labels a dataset date, not its availability.
+   if(key==='asOf'&&validDay(item))continue;
+   const time=typeof item==='number'?item:typeof item==='string'&&item.includes('T')&&validPublication(item)?Date.parse(item):NaN;
    if(!instant(time)||time>decisionAt)throw Error('future or invalid evidence timestamp');
   }
   validateTimes(item,decisionAt);
@@ -33,20 +37,20 @@ function cleanTrigger(value,decisionAt){
  const kind=v=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=160&&/^[\p{L}\p{N}_.: -]+$/u.test(v);
  if(typeof value==='string'){if(!kind(value))throw Error('invalid trigger');return value;}
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!['kind','intentId','pushDecisionAt','signalRefs','messageHash'].includes(k))||!kind(value.kind))throw Error('invalid trigger metadata');
- const out=canonical(value);for(const key of ['intentId','messageHash'])if(out[key]!==undefined&&out[key]!==null&&!hex.test(out[key]))throw Error('invalid trigger hash');
+ const out=canonical(value);for(const key of ['intentId','messageHash'])if(out[key]!==undefined&&out[key]!==null&&!validHash(out[key]))throw Error('invalid trigger hash');
  if(out.pushDecisionAt!==undefined&&out.pushDecisionAt!==null&&(!instant(out.pushDecisionAt)||out.pushDecisionAt>decisionAt))throw Error('future push decision');
  if(out.signalRefs!==undefined){
   if(!Array.isArray(out.signalRefs)||out.signalRefs.length>100)throw Error('trigger reference limit');
   for(const ref of out.signalRefs)if(!ref||Object.keys(ref).some(k=>!['code','type','ts','id'].includes(k))||
-   !/^\d{6}$/.test(ref.code||'')||!kind(ref.type)||
+   typeof ref.code!=='string'||!/^\d{6}$/.test(ref.code)||!kind(ref.type)||
    ref.ts!==undefined&&(!instant(ref.ts)||ref.ts>decisionAt)||
-   ref.id!==undefined&&(typeof ref.id!=='string'||!hex.test(ref.id)))throw Error('invalid trigger reference');
+   ref.id!==undefined&&(typeof ref.id!=='string'||!validHash(ref.id)))throw Error('invalid trigger reference');
  }
  if(Buffer.byteLength(encode(out))>8192)throw Error('trigger size limit');return out;
 }
 function cleanInput(input){
  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['symbol','provider','priceBasis','decisionAt','observationHash','history','marketContext','stockStatus','sectorContext','sourceRefs','trigger'].includes(k)))throw Error('invalid evidence input');
- const id=identity(input.symbol,input.provider);if(input.priceBasis!=='unadjusted'||!instant(input.decisionAt)||!hex.test(input.observationHash||''))throw Error('invalid evidence identity/time');
+ const id=identity(input.symbol,input.provider);if(input.priceBasis!=='unadjusted'||!instant(input.decisionAt)||!validHash(input.observationHash||''))throw Error('invalid evidence identity/time');
  const trigger=cleanTrigger(input.trigger,input.decisionAt);
  const contexts={};for(const key of ['history','marketContext','stockStatus','sectorContext']){
   const value=input[key]===undefined?null:canonical(input[key]);if(value!==null&&(typeof value!=='object'||Array.isArray(value)))throw Error('evidence contexts must be objects');
@@ -56,7 +60,7 @@ function cleanInput(input){
  noRawHistory(contexts.history);
  if(!Array.isArray(input.sourceRefs)||input.sourceRefs.length>200)throw Error('source reference limit');
  const refs=input.sourceRefs.map(ref=>{
-  if(!ref||Object.keys(ref).some(k=>!['byteLength','receivedAt','sha256','source','url','reused'].includes(k))||!hex.test(ref.sha256||'')||!Number.isSafeInteger(ref.byteLength)||ref.byteLength<0||ref.byteLength>32*1024*1024||typeof ref.source!=='string'||!ref.source.trim()||ref.source.length>160||ref.url!==null&&(typeof ref.url!=='string'||ref.url.length>2048)||ref.reused!==undefined&&typeof ref.reused!=='boolean'||!instant(ref.receivedAt)||ref.receivedAt>input.decisionAt)throw Error('invalid source reference');
+  if(!ref||Object.keys(ref).some(k=>!['byteLength','receivedAt','sha256','source','url','reused'].includes(k))||!validHash(ref.sha256||'')||!Number.isSafeInteger(ref.byteLength)||ref.byteLength<0||ref.byteLength>32*1024*1024||typeof ref.source!=='string'||!ref.source.trim()||ref.source.length>160||ref.url!==null&&(typeof ref.url!=='string'||ref.url.length>2048)||ref.reused!==undefined&&typeof ref.reused!=='boolean'||!instant(ref.receivedAt)||ref.receivedAt>input.decisionAt)throw Error('invalid source reference');
   if(ref.url!==null){const u=new URL(ref.url);if(!['http:','https:'].includes(u.protocol)||!u.hostname||u.username||u.password||u.hash)throw Error('invalid source URL reference');}
   return canonical({sha256:ref.sha256,byteLength:ref.byteLength,source:ref.source,url:ref.url,receivedAt:ref.receivedAt});
  }).sort((a,b)=>encode(a).localeCompare(encode(b)));
@@ -69,7 +73,13 @@ function privateDir(value,create=false){
  if(create)fs.mkdirSync(full,{recursive:true,mode:0o700});if(fs.existsSync(full)&&(fs.statSync(full).mode&0o777)!==0o700)throw Error('invalid directory permissions');return full;
 }
 function directories(root,id,create=false){const base=privateDir(root,create),symbol=privateDir(path.join(base,id.symbol),create),dir=privateDir(path.join(symbol,sha(id.provider)),create);return {dir,receipts:privateDir(path.join(dir,'receipts'),create),objects:privateDir(path.join(dir,'objects'),create)};}
-function readJson(file,max){const st=fs.lstatSync(file);if(st.isSymbolicLink()||!st.isFile()||(st.mode&0o777)!==0o600||st.size>max)throw Error('invalid evidence file');const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));try{const current=fs.fstatSync(fd);if(current.size>max)throw Error('evidence file too large');return {value:JSON.parse(fs.readFileSync(fd,'utf8')),bytes:current.size};}finally{fs.closeSync(fd);}}
+function readJson(file,max){
+ const st=fs.lstatSync(file);
+ if(st.isSymbolicLink()||!st.isFile()||(st.mode&0o777)!==0o600||st.size>max)throw Error('invalid evidence file');
+ const {data,raw,stat}=readBoundedJsonEvidence(file,{maxBytes:max,rejectPublic:true});
+ if((stat.mode&0o777n)!==0o600n)throw Error('invalid evidence descriptor permissions');
+ return {value:data,bytes:raw.length};
+}
 function listing(dir,type,max){const committed=[],temporary=[];if(!fs.existsSync(dir))return {committed,temporary,bytes:0};const names=fs.readdirSync(dir);if(names.length>2000)throw Error('evidence entry limit');let bytes=0;
  const staging=type==='receipts'?/^\d{6}\.json\.[a-f0-9]{16}\.tmp$/:/^[a-f0-9]{64}\.json\.[a-f0-9]{16}\.tmp$/;
  for(const name of names){let st;try{st=fs.lstatSync(path.join(dir,name));}catch(error){
@@ -93,7 +103,7 @@ function readState(root,id,{asOf,hash:wantedHash,financialsOnly=false}={}){
  const objectNames=new Set(objects.committed.map(n=>n.slice(0,-5))),referenced=new Set(),metadata=[];let previous=null,latest=null;
  for(const [i,name]of receipts.committed.entries()){
   if(name!==String(i+1).padStart(6,'0')+'.json')throw Error('missing evidence receipt');const {value:r}=readJson(path.join(dirs.receipts,name),MAX_RECEIPT),{receiptHash,...payload}=r;
-  if(r.schemaVersion!==1||r.revision!==i+1||sha(payload)!==receiptHash||r.previousHash!==(previous?.receiptHash||null)||!hex.test(r.hash||'')||!hex.test(r.intakeHash||'')||!objectNames.has(r.hash))throw Error('invalid evidence receipt');
+  if(r.schemaVersion!==1||r.revision!==i+1||sha(payload)!==receiptHash||r.previousHash!==(previous?.receiptHash||null)||!validHash(r.hash||'')||!validHash(r.intakeHash||'')||!objectNames.has(r.hash))throw Error('invalid evidence receipt');
   const object=loadObject(dirs.objects,r.hash,id),{hash,schemaVersion,mode,recordedAt,...input}=object;for(const key of Object.keys(flags))delete input[key];
   if(sha(input)!==r.intakeHash||r.decisionAt!==object.decisionAt||r.recordedAt!==object.recordedAt||previous&&r.recordedAt<previous.recordedAt)throw Error('invalid evidence receipt linkage');
   referenced.add(r.hash);metadata.push(r);previous=r;
@@ -124,12 +134,12 @@ function freezeResearchEvidenceBundle(root,input){
  }catch{throw Error('研究证据冻结参数、时点、容量或完整性校验失败');}
 }
 function readResearchEvidenceBundle(root,{symbol,provider,asOf=Date.now(),hash}={}){
- try{const id=identity(symbol,provider);if(!instant(asOf)||hash!==undefined&&!hex.test(hash))throw Error('invalid evidence query');return readState(root,id,{asOf,hash}).latest;}catch{throw Error('研究证据私有存储或完整性校验失败');}
+ try{const id=identity(symbol,provider);if(!instant(asOf)||hash!==undefined&&!validHash(hash))throw Error('invalid evidence query');return readState(root,id,{asOf,hash}).latest;}catch{throw Error('研究证据私有存储或完整性校验失败');}
 }
 // A later price-only capture must not hide an earlier financial receipt. This
 // filters only the returned projection: the bounded full chain, including later
 // and unreferenced objects, still goes through the original integrity checks.
 function readResearchFinancialEvidenceBundle(root,{symbol,provider,asOf=Date.now(),hash}={}){
- try{const id=identity(symbol,provider);if(!instant(asOf)||hash!==undefined&&!hex.test(hash))throw Error('invalid evidence query');return readState(root,id,{asOf,hash,financialsOnly:true}).latest;}catch{throw Error('研究证据私有存储或完整性校验失败');}
+ try{const id=identity(symbol,provider);if(!instant(asOf)||hash!==undefined&&!validHash(hash))throw Error('invalid evidence query');return readState(root,id,{asOf,hash,financialsOnly:true}).latest;}catch{throw Error('研究证据私有存储或完整性校验失败');}
 }
 module.exports={freezeResearchEvidenceBundle,readResearchEvidenceBundle,readResearchFinancialEvidenceBundle};

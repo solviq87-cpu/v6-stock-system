@@ -144,5 +144,40 @@
       "CONFIG-REVISION",
       "CONFIG-MIGRATION-ELECTION"
     ]
+  },
+  {
+    "path": "V6_BO/src/core/runtime-trace.js",
+    "blobSha": "34631421c3146b233908e7cbb24f406aee937e5a",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "SCHEDULER-RECEIPT-CAUSALITY",
+      "SCHEDULER-STALE-RECEIPT"
+    ]
+  },
+  {
+    "path": "V6_BO/src/core/research-governance-cache.js",
+    "blobSha": "d631407997dd579ee452e21035a08bb42b7141a2",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "GOVERNANCE-CONFLICT-WATERMARK",
+      "GOVERNANCE-CLOCK"
+    ]
+  },
+  {
+    "path": "V6_BO/src/core/research-evidence-bundle.js",
+    "blobSha": "e4d54724976b5688d3c0eab2f153c48c7bf116ab",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "EVIDENCE-READ-IDENTITY",
+      "EVIDENCE-STRICT-TIME"
+    ]
+  },
+  {
+    "path": "V6_BO/src/core/market-data-quality.js",
+    "blobSha": "be282f86b4d75a6e32ebfac65d8a9a01d23427b5",
+    "status": "targeted-logic-review",
+    "findingIds": [
+      "CLOSE-RECONCILIATION-OVERFLOW"
+    ]
   }
 ]
