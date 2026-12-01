@@ -64,3 +64,51 @@ test('direct attribution preserves evaluator versions and rejects explicit futur
  assert.throws(()=>attributeIndependentStrategies(history,{evidence:[{...signal,observedThrough:dates[34]}]}),/截止日/);
  assert.throws(()=>attributeIndependentStrategies(history,{evidence:[{...signal,evaluatorVersion:'  '}]}),/评估器版本/);
 });
+
+test('first availability and revision at the opening cutoff cannot enter the matched pool',()=>{
+ const cutoff=Date.parse(dates[34]+'T09:30:00+08:00');
+ const known={signalAt:cutoff-3000,knownAt:cutoff-2000,recordedAt:cutoff-1000};
+ for(const key of ['availableAt','firstKnownAt','receivedAt','revisedAt']){
+  const evidence=['fourteen','bazi','gpt','python'].map(system=>({...signal,system,...known,...(system==='gpt'?{[key]:cutoff}:{})}));
+  const r=attributeIndependentStrategies(history,{evidence});
+  assert.equal(r.records[2].receipt.status,'invalid-or-late');
+  assert.equal(r.matchedAttribution.lateOrInvalidReceipt,1);
+ }
+});
+test('security-date comparison rejects mismatched cost assumptions at identical rounded net and checks all four identities',()=>{
+ const {compareMatchedStrategies}=require('../src/core/independent-strategy-attribution');
+ const evidence=['fourteen','bazi','gpt','python'].map(system=>({...signal,system}));
+ const rows=attributeIndependentStrategies(history,{evidence}).records;
+ assert.deepEqual(rows[0].opportunity.costAssumptions,{feeBps:8,slippageBps:10,sellTaxBps:5});
+ rows[1].opportunity.costAssumptions={feeBps:9,slippageBps:10,sellTaxBps:5};
+ assert.equal(compareMatchedStrategies(rows).conflictingOpportunity,1);
+ rows[1].system='unrecognized';
+ assert.equal(compareMatchedStrategies(rows).missingDecision,1);
+});
+test('missed-selection funnel includes unknown, blocked and unsupplied decisions; excursion ends at exit open',()=>{
+ const sample=structuredClone(history),bars=sample.stocks[0].bars;
+ bars[34].low=9;bars[34].high=11;bars[35].open=10.9;bars[35].high=30;bars[35].low=1;
+ const evidence=[signal,{...signal,system:'bazi',verdict:'fail'},{...signal,system:'gpt',verdict:'unknown'},
+  {...signal,date:dates[39]}];
+ const r=attributeIndependentStrategies(sample,{evidence,slippageBps:0}),f=r.matchedAttribution.systems;
+ const entry=bars[34].open;
+ assert.ok(Math.abs(r.records[0].outcome.excursion.maxAdversePct-(9/entry-1)*100)<.0001);
+ assert.ok(Math.abs(r.records[1].opportunity.excursion.maxFavorablePct-(11/entry-1)*100)<.0001);
+ assert.equal(r.records[1].outcome.status,'not-evaluated');
+ assert.deepEqual(f.fourteen.funnel,{attemptedPool:2,selected:2,notSelected:0,unknown:0,missingDecision:0,selectedUnobservable:1,notSelectedUnobservable:0});
+ assert.equal(f.python.funnel.missingDecision,2);assert.equal(f.gpt.funnel.unknown,1);
+});
+test('an imported price path cannot certify historical universe membership or the two opening sessions',()=>{
+ const data=structuredClone(history);data.source='imported';data.priceBasis='unadjusted';
+ const target=()=>attributeIndependentStrategies(data,{evidence:[signal]}).records[0].outcome;
+ assert.equal(target().status,'blocked');
+ data.universeHistory=[{symbol:'000001',from:dates[0],through:dates.at(-1),eligible:true,source:'fixture-declaration',knownAt:dates[0]+'T09:00:00+08:00'}];
+ assert.equal(target().status,'blocked');
+ for(const i of [34,35]){
+  const b=data.stocks[0].bars[i],open=Date.parse(b.date+'T09:30:00+08:00');
+  Object.assign(b,{suspended:false,isST:false,tradable:true,corporateAction:false,corporateActionKnownAt:open,
+   statusKnownAt:open,limitKnownAt:open,noPriceLimit:false,upperLimit:11.3,lowerLimit:9.3});
+ }
+ assert.equal(target().status,'paper-estimate');
+ data.stocks[0].bars[35].statusKnownAt++;assert.equal(target().status,'blocked');
+});

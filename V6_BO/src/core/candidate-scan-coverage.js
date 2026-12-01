@@ -1,12 +1,14 @@
 'use strict';
 const {symbolExchange}=require('./research-calendar-source');
-const positive=v=>Number.isFinite(v)&&v>0;
+const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+const codeOK=value=>typeof value==='string'&&/^\d{6}$/.test(value);
 function scanCoverage({universe,prescreened,scored}){
- const selected=new Set(prescreened),evaluated=new Set(scored.map(s=>s.code)),rows=new Map(),duplicates=new Set();
+ const selected=new Set(prescreened.filter(codeOK)),evaluated=new Set(scored.map(s=>s?.code).filter(codeOK)),rows=new Map(),duplicates=new Set();
+ let duplicateSourceRows=0;
  let invalidIdentifiers=0;
  for(const row of universe){
-  if(!/^\d{6}$/.test(row?.code||'')){invalidIdentifiers++;continue;}
-  if(rows.has(row.code))duplicates.add(row.code);else rows.set(row.code,row);
+  if(!codeOK(row?.code)){invalidIdentifiers++;continue;}
+  if(rows.has(row.code)){duplicates.add(row.code);duplicateSourceRows++;}else rows.set(row.code,row);
  }
  const groups=new Map();
  function add(dimension,name,row){
@@ -15,8 +17,8 @@ function scanCoverage({universe,prescreened,scored}){
   group.received++;
   if(duplicates.has(row.code))group.duplicates++;
   else if(positive(row.price))group.positivePrice++;
-  if(selected.has(row.code))group.prescreened++;
-  if(evaluated.has(row.code))group.scored++;
+  if(!duplicates.has(row.code)&&positive(row.price)&&selected.has(row.code))group.prescreened++;
+  if(!duplicates.has(row.code)&&positive(row.price)&&selected.has(row.code)&&evaluated.has(row.code))group.scored++;
   groups.set(key,group);
  }
  const knownAmounts=[...rows.values()].filter(row=>!duplicates.has(row.code)&&positive(row.amount)).map(row=>row.amount).sort((a,b)=>a-b);
@@ -32,7 +34,26 @@ function scanCoverage({universe,prescreened,scored}){
   add('listingDate',row.listedDate?'有上市日期':'无上市日期',row);
  }
  const positivePrices=[...rows.values()].filter(row=>!duplicates.has(row.code)&&positive(row.price)).length;
- return {expectedListed:null,uniqueReceived:rows.size,invalidIdentifiers,duplicates:duplicates.size,positivePrices,
+ const exclusions={'ambiguous-source-security':0,'price-unavailable':0,'not-prescreened':0,'not-scored':0};
+ let completed=0;
+ for(const row of rows.values()){
+  if(duplicates.has(row.code))exclusions['ambiguous-source-security']++;
+  else if(!positive(row.price))exclusions['price-unavailable']++;
+  else if(!selected.has(row.code))exclusions['not-prescreened']++;
+  else if(!evaluated.has(row.code))exclusions['not-scored']++;
+  else completed++;
+ }
+ const funnel={providedRows:universe.length,uniqueReceived:rows.size,duplicateSourceRows,invalidIdentifiers,
+  scored:completed,exclusions,rejectionCauseVerified:false,
+  anomalies:{invalidPrescreenRows:prescreened.filter(code=>!codeOK(code)).length,
+   prescreenedOutsideUniverse:[...selected].filter(code=>!rows.has(code)).length,
+   invalidScoredRows:scored.filter(row=>!codeOK(row?.code)).length,
+   duplicateScoredRows:scored.filter(row=>codeOK(row?.code)).length-evaluated.size,
+   scoredOutsideUniverse:[...evaluated].filter(code=>!rows.has(code)).length,
+   scoredWithoutPrescreen:[...evaluated].filter(code=>rows.has(code)&&!selected.has(code)).length},
+  scope:'one-completed-scan-source-rows',
+  note:'阶段未抵达与实际拒绝原因分开；无原始逐股规则回执时，不推定为风控过严或已错失机会。'};
+ return {funnel,expectedListed:null,uniqueReceived:rows.size,invalidIdentifiers,duplicates:duplicates.size,positivePrices,
   lowerQuartile,groups:[...groups.values()],scope:'source-rows-only'};
 }
 module.exports={scanCoverage};

@@ -7,21 +7,41 @@ const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const code=x=>typeof x==='string'&&/^\d{6}$/.test(x);
 const day=t=>new Date(t+28800000).toISOString().slice(0,10);
 const round=x=>finite(x)?+x.toFixed(6):null;
-const genuine=x=>!!x&&!['synthetic','simulated','fixture','mock','testSample','retracted','withdrawn','revoked','expired','sourceConflict','quoteSourceConflict','conflict'].some(k=>x[k]===true)&&!['conflict','retracted','withdrawn','revoked','expired','synthetic','invalid'].some(k=>[x.status,x.evidenceStatus,x.quoteStatus].includes(k))&&!['test','demo','synthetic','fixture'].includes(x.sampleSet);
+const genuine=x=>!!x&&!['synthetic','simulated','fixture','mock','testSample','modelGenerated','retracted','withdrawn','revoked','expired','sourceConflict','quoteSourceConflict','conflict'].some(k=>x[k]===true)&&!['conflict','retracted','withdrawn','revoked','expired','synthetic','invalid'].some(k=>[x.status,x.evidenceStatus,x.quoteStatus].includes(k))&&!['test','demo','synthetic','fixture'].includes(x.sampleSet);
 const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+'T00:00:00Z'))&&new Date(Date.parse(x+'T00:00:00Z')).toISOString().slice(0,10)===x;
 const explicitTime=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(x)&&validDay(x.slice(0,10))&&time(Date.parse(x))?Date.parse(x):null;
 
+const artificialSource=/(?:^|[-_:/\s])(?:fixture|mock|synthetic|simulated|test|demo)(?:$|[-_:/\s])/i;
+function currentEvidence(value,asOf){
+ return genuine(value)&&['expiresAt','validUntil'].every(key=>value[key]==null||time(value[key])&&asOf<value[key])&&
+   (value.receivedAt==null||time(value.receivedAt)&&value.receivedAt<=asOf);
+}
 function candidateOpportunityReview(candidate,risk,intersection,asOf){
  const id=String(candidate?.code??candidate?.symbol??''),score=finite(candidate?.finalScore)?candidate.finalScore:null;
  const base={mode:'original-candidate-evidence-review-v1',symbol:code(id)?id:null,originalScore:score,riskStatus:'unknown',quoteStatus:'unknown',quote:null,priceOpportunity:null,netValue:null,executionStatus:'not-certified',canTrade:false,canNotify:false};
  if(!code(id)||!time(asOf)||candidate.code!=null&&candidate.symbol!=null&&String(candidate.code)!==String(candidate.symbol))return base;
  const blocked=candidate.isST===true||candidate.suspended===true||candidate.tradable===false||finite(candidate.riskScore)&&candidate.riskScore>=85||risk?.code===id&&risk.riskStatus==='blocked';
- const riskStatus=blocked?'blocked':genuine(candidate)&&genuine(risk)&&risk?.code===id&&risk.riskStatus==='research-only'&&risk.evidenceReady===true?'research-evidence-only':'unknown';
+ const riskStatus=blocked?'blocked':currentEvidence(candidate,asOf)&&currentEvidence(risk,asOf)&&risk?.code===id&&risk.riskStatus==='research-only'&&risk.evidenceReady===true?'research-evidence-only':'unknown';
  const q=Array.isArray(intersection?.items)?intersection.items.filter(r=>r?.code===id):[];
  let quote=null,quoteStatus='unknown';
- if(q.length===1){const r=q[0];if(genuine(intersection)&&genuine(r)&&intersection.usable===true&&r.canTrade===false&&r.source===intersection.source&&typeof r.source==='string'&&r.source&&r.requestDate===intersection.date&&time(r.quoteAt)&&r.quoteAt<=asOf&&r.quoteDate===day(r.quoteAt)&&r.quoteDate===day(asOf)&&finite(r.observedLatestPrice)&&r.observedLatestPrice>0&&r.quoteTimeStatus==='recent-source-unverified'){
-  quote={price:r.observedLatestPrice,quoteAt:r.quoteAt,source:r.source,ageMs:asOf-r.quoteAt};quoteStatus=asOf-r.quoteAt<=15000?'recent-source-unverified':'stale-for-15s-gate';
- }}
+ if(q.length===1){
+  const r=q[0],source=r.source;
+  const identity=(r.symbol==null||String(r.symbol)===id)&&typeof source==='string'&&source.trim()&&
+    source===intersection.source&&!artificialSource.test(source);
+  const matchingDay=r.requestDate===intersection.date&&r.requestDate===r.quoteDate&&
+    time(r.quoteAt)&&r.quoteDate===day(r.quoteAt)&&r.quoteDate===day(asOf);
+  // A previously computed age belongs to that projection's decision time.
+  // Its quote cannot be replayed before that observation was available.
+  const age=asOf-r.quoteAt;
+  const causal=age>=0&&(r.receivedAt==null||r.receivedAt>=r.quoteAt)&&
+    (r.quoteAgeMs===undefined||Number.isSafeInteger(r.quoteAgeMs)&&r.quoteAgeMs>=0&&r.quoteAgeMs<=age);
+  if(identity&&matchingDay&&causal&&currentEvidence(candidate,asOf)&&currentEvidence(intersection,asOf)&&
+     currentEvidence(r,asOf)&&intersection.usable===true&&r.canTrade===false&&
+     finite(r.observedLatestPrice)&&r.observedLatestPrice>0&&r.quoteTimeStatus==='recent-source-unverified'){
+   quote={price:r.observedLatestPrice,quoteAt:r.quoteAt,source,ageMs:age};
+   quoteStatus=age<=15000?'recent-source-unverified':'stale-for-15s-gate';
+  }
+ }
  return {...base,riskStatus,quoteStatus,quote,executionStatus:blocked?'blocked-by-original-risk':'not-certified'};
 }
 // Count unique symbols using the existing independent risk receipt. Never
@@ -63,7 +83,7 @@ function summarizeCandidateOpportunities(candidates,riskEvidence,intersection,as
 // choice cannot become a claimed opportunity known at the decision time.
 function compareOpportunityCost(frozen,rows,complete){
  const base={mode:'frozen-alternative-opportunity-cost-v1',status:'not-comparable',horizonDays:frozen?.horizonDays??null,period:null,rows:[],canTrade:false,actualExecutionClaim:false,independentValueCertified:false};
- if(complete!==true||frozen?.classification!=='prospective'||!time(frozen.recordedAt)||!Number.isSafeInteger(frozen.horizonDays)||frozen.horizonDays<1||frozen.horizonDays>60||!Array.isArray(rows)||rows.length<2||rows.length>5||new Set(rows.map(r=>r?.id)).size!==rows.length||!Array.from(rows).every(r=>genuine(r)&&typeof r.id==='string'&&r.id.trim().length>0&&r.status==='hypothetical-evaluated'&&[r.netPnl,r.grossPnl,r.totalCosts].every(finite)&&r.totalCosts>=0&&Math.abs(r.grossPnl-r.totalCosts-r.netPnl)<=.011&&time(r.periodStartAt)&&time(r.periodEndAt)&&r.periodStartAt<r.periodEndAt&&r.periodStartAt>=frozen.recordedAt&&r.periodStartAt===rows[0].periodStartAt&&r.periodEndAt===rows[0].periodEndAt))return base;
+ if(complete!==true||!genuine(frozen)||frozen?.classification!=='prospective'||!time(frozen.recordedAt)||!Number.isSafeInteger(frozen.horizonDays)||frozen.horizonDays<1||frozen.horizonDays>60||!Array.isArray(rows)||rows.length<2||rows.length>5||new Set(rows.map(r=>r?.id)).size!==rows.length||!Array.from(rows).every(r=>genuine(r)&&typeof r.id==='string'&&r.id.trim().length>0&&r.status==='hypothetical-evaluated'&&[r.netPnl,r.grossPnl,r.totalCosts].every(finite)&&r.totalCosts>=0&&Math.abs(r.grossPnl-r.totalCosts-r.netPnl)<=.011&&time(r.periodStartAt)&&time(r.periodEndAt)&&r.periodStartAt<r.periodEndAt&&r.periodStartAt>=frozen.recordedAt&&r.periodStartAt===rows[0].periodStartAt&&r.periodEndAt===rows[0].periodEndAt))return base;
  const hold=rows.filter(r=>r.action==='hold'),cash=rows.filter(r=>r.action==='cash');
  if(rows.some(r=>hold.length===1&&!finite(r.netPnl-hold[0].netPnl)||cash.length===1&&!finite(r.netPnl-cash[0].netPnl)))return base;
  return {...base,status:hold.length===1&&cash.length===1?'descriptive-both-baselines':'descriptive-partial-baselines',period:{from:rows[0].periodStartAt,to:rows[0].periodEndAt},rows:rows.map(r=>({id:r.id,action:r.action,netPnl:r.netPnl,totalCosts:r.totalCosts,differenceFromHold:hold.length===1?round(r.netPnl-hold[0].netPnl):null,differenceFromCash:cash.length===1?round(r.netPnl-cash[0].netPnl):null}))};
@@ -83,7 +103,8 @@ function observedPlanPath(plan,samples,{day:date,cutoff}={}){
  if(rows.some((r,i)=>i&&r.observedAt<rows[i-1].observedAt))return {...base,status:'out-of-order-receipts'};
  const ref=r=>r?{evidenceId:r.fingerprint,price:r.price,quoteAt:r.quoteAt,observedAt:r.observedAt,source:r.source}:null;
  const above=rows.find(r=>r.price>plan.entryMax),back=above&&rows.find(r=>r.quoteAt>above.quoteAt&&r.price>=plan.entryMin&&r.price<=plan.entryMax),stop=rows.find(r=>r.price<=plan.stop),target=rows.find(r=>r.price>=plan.target);
+ const priorToStop=r=>r&&(!stop||r.quoteAt<stop.quoteAt)?ref(r):null;
  return {...base,status:'sampled-observation-only',firstAbove:ref(above),firstReturn:ref(back),firstStop:ref(stop),firstTarget:ref(target),invalidated:stop?true:null,
-  scenarios:[{id:'continuation',condition:'observed-price-above-frozen-entry-range',invalidatedBy:'observed-price-at-or-below-frozen-stop',observed:ref(above),invalidatingEvidence:ref(stop)},{id:'return-to-range',condition:'later-sample-inside-frozen-entry-range',invalidatedBy:'observed-price-at-or-below-frozen-stop',observed:ref(back),invalidatingEvidence:ref(stop)}],scope:'recorded-quote-samples-only; intervening path and OHLC order unknown',observedThrough:rows.at(-1).observedAt};
+  scenarios:[{id:'continuation',condition:'observed-price-above-frozen-entry-range',invalidatedBy:'observed-price-at-or-below-frozen-stop',observed:priorToStop(above),invalidatingEvidence:ref(stop)},{id:'return-to-range',condition:'later-sample-inside-frozen-entry-range',invalidatedBy:'observed-price-at-or-below-frozen-stop',observed:priorToStop(back),invalidatingEvidence:ref(stop)}],scope:'recorded-quote-samples-only; intervening path and OHLC order unknown',observedThrough:rows.at(-1).observedAt};
 }
 module.exports={candidateOpportunityReview,summarizeCandidateOpportunities,compareOpportunityCost,observedPlanPath};

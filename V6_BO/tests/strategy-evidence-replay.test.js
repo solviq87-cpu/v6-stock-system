@@ -69,3 +69,11 @@ test('legacy native reconstruction is isolated from imported timestamped evidenc
  assert.throws(()=>replayNativeStrategyEvidence(history,{...b,signals:[{...sig(31),observedThrough:dates[32]}]}),/未来数据/);
  assert.equal(replayNativeStrategyEvidence(history,bundle([sig(31)])).generationTimeStatus,undefined);
 });
+
+test('original replay preserves explicit availability and rejects source clocks later than the bundle',()=>{
+ const s={...sig(31),availableAt:Date.parse(dates[32]+'T09:30:00+08:00')};
+ const r=replayStrategyEvidence(history,bundle([s]));
+ assert.equal(r.windows.inSample.records[0].outcome.status,'blocked');
+ assert.equal(r.windows.inSample.matchedAttribution.systems.fourteen.funnel.selectedUnobservable,1);
+ assert.throws(()=>replayStrategyEvidence(history,bundle([{...s,revisedAt:'2026-11-06T00:00:00Z'}])),/生成时间/);
+});

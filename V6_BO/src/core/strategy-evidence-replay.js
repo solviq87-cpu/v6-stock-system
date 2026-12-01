@@ -2,7 +2,7 @@
 /** Audited, time-ordered strategy evidence replay. Never synthesizes native decisions. */
 const crypto=require('node:crypto');
 const {validateDataset}=require('./historical-validation');
-const {attributeIndependentStrategies,SYSTEMS,compareMatchedStrategies}=require('./independent-strategy-attribution');
+const {attributeIndependentStrategies,SYSTEMS,compareMatchedStrategies,RECEIPT_FIELDS}=require('./independent-strategy-attribution');
 const {researchInstant}=require('./observed-market-timing');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
@@ -31,7 +31,7 @@ function summarizeReplayReturns(returns,dailyReturns){
 // The original native runner uses this fixed sentinel solely for reproducible
 // offline reconstruction. External evidence must never use it as a receipt.
 const DETERMINISTIC_NATIVE_TIME='1970-01-01T00:00:00Z';
-const receiptFields=['signalAt','knownAt','recordedAt'];
+
 function replayStrategyEvidence(history,evidenceBundle,options={}){
  return replay(history,evidenceBundle,options,false);
 }
@@ -54,12 +54,12 @@ function replay(history,evidenceBundle,options,deterministic){
   if(!['pass','fail','unknown'].includes(s.verdict)||typeof s.provenance!=='string'||!s.provenance.trim())throw Error('策略结论或来源无效');
   if(!validDay(s.observedThrough)||s.observedThrough>s.date)throw Error('策略信号包含未来数据或缺少有效观察截止日期');
   if(!validVersion(s.evaluatorVersion))throw Error('必须记录有效原生评估器版本');
-  if(deterministic&&receiptFields.some(k=>Object.hasOwn(s,k)))throw Error('无生成时间的确定性回放不得声称原始时间回执');
-  if(!deterministic&&(Date.parse(s.date+'T00:00:00+08:00')>bundleAt||receiptFields.some(k=>Object.hasOwn(s,k)&&researchInstant(s[k])!==null&&researchInstant(s[k])>bundleAt)))
+  if(deterministic&&RECEIPT_FIELDS.some(k=>Object.hasOwn(s,k)))throw Error('无生成时间的确定性回放不得声称原始时间回执');
+  if(!deterministic&&(Date.parse(s.date+'T00:00:00+08:00')>bundleAt||RECEIPT_FIELDS.some(k=>Object.hasOwn(s,k)&&researchInstant(s[k])!==null&&researchInstant(s[k])>bundleAt)))
    throw Error('策略证据晚于证据包生成时间');
   return {system:s.system,symbol:s.symbol,date:s.date,verdict:s.verdict,provenance:s.provenance,
    observedThrough:s.observedThrough,evaluatorVersion:s.evaluatorVersion,
-   ...Object.fromEntries(['signalAt','knownAt','recordedAt'].filter(k=>Object.hasOwn(s,k)).map(k=>[k,s[k]]))};
+   ...Object.fromEntries(RECEIPT_FIELDS.filter(k=>Object.hasOwn(s,k)).map(k=>[k,s[k]]))};
  });
  const base=attributeIndependentStrategies(history,{...options,evidence:signals});
  const bySignal=new Map(signals.map(s=>[signalKey(s.system,s.symbol,s.date),s]));

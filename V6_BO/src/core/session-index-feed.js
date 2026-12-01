@@ -8,6 +8,12 @@ const codes=new Set(Object.values(symbols).map(([code])=>code));
 const dayOf=at=>new Date(at+28800000).toISOString().slice(0,10).replaceAll('-','');
 const positive=text=>/^\d+(?:\.\d+)?$/.test(text)&&Number(text)>0&&Number.isFinite(Number(text))?Number(text):null;
 
+const differs=(a,b)=>a.price!==b.price||(a.pct!=null&&b.pct!=null&&a.pct!==b.pct);
+// Across independent providers allow one display rounding unit. Intra-source
+// corrections at the same original timestamp are ambiguous, not a new tick.
+const crossDiffers=(a,b)=>Math.abs(a.price-b.price)>0.01000001||
+  a.pct!=null&&b.pct!=null&&Math.abs(a.pct-b.pct)>0.01000001;
+
 function sinaIndices(raw,receivedAt){
   const rows=[];
   for(const match of new TextDecoder('gb18030').decode(raw).matchAll(/hq_str_((?:sh|sz)\d{6})="([^"]+)"/g)){
@@ -64,11 +70,6 @@ function createSessionIndexFeed({primary,backup=fetchSinaIndices,clock=Date.now,
     const view=quoteObservationView(row,now);
     return view.quoteStatus==='recent-unverified'||view.quoteStatus==='stale';
   }
-  const differs=(a,b)=>a.price!==b.price||(a.pct!=null&&b.pct!=null&&a.pct!==b.pct);
-  // Across independent providers allow one display rounding unit. Intra-source
-  // corrections at the same original timestamp are ambiguous, not a new tick.
-  const crossDiffers=(a,b)=>Math.abs(a.price-b.price)>0.01000001||
-    a.pct!=null&&b.pct!=null&&Math.abs(a.pct-b.pct)>0.01000001;
   function reconcile(asOf){
     const next=new Map();
     for(const code of codes){
@@ -171,4 +172,4 @@ function createSessionIndexFeed({primary,backup=fetchSinaIndices,clock=Date.now,
   }
   return {read};
 }
-module.exports={createSessionIndexFeed,sinaIndices};
+module.exports={createSessionIndexFeed,sinaIndices,sameSourceIndexDiffers:differs,crossSourceIndexDiffers:crossDiffers};

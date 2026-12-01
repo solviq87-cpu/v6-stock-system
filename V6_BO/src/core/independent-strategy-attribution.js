@@ -14,14 +14,35 @@ const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isF
 const validVersion=x=>typeof x==='string'&&x.length>0&&x.length<=256&&x.trim()===x&&!/[\x00-\x1f\x7f]/.test(x);
 const round=x=>!finite(x)?null:finite(x*10000)?Math.round(x*10000)/10000:x;
 const mean=values=>values.length?round(values.reduce((a,b)=>a+b/values.length,0)):null;
+const RECEIPT_FIELDS=Object.freeze(['signalAt','knownAt','recordedAt','availableAt','firstKnownAt','receivedAt','revisedAt']);
 function pointInTime(signal,entryDate){
  const fields=['signalAt','knownAt','recordedAt'],present=fields.filter(k=>Object.hasOwn(signal,k));
- if(!present.length)return {status:'undated-receipt',certified:false,entryCutoff:null};
+ const availability=RECEIPT_FIELDS.slice(3).filter(k=>Object.hasOwn(signal,k)).map(k=>researchInstant(signal[k]));
+ if(!present.length&&!availability.length)return {status:'undated-receipt',certified:false,entryCutoff:null};
  const times=present.map(k=>researchInstant(signal[k])),cutoff=entryDate?Date.parse(entryDate+'T09:30:00+08:00'):null;
- if(times.some(t=>t===null)||times.some((t,i)=>i&&t<times[i-1])||
+ if(availability.some(t=>t===null||cutoff!==null&&t>=cutoff)||times.some(t=>t===null)||times.some((t,i)=>i&&t<times[i-1])||
   times.some(t=>t<Date.parse(signal.date+'T00:00:00+08:00'))||
   cutoff!==null&&times.some(t=>t>=cutoff))return {status:'invalid-or-late',certified:false,entryCutoff:cutoff};
  return {status:present.length===fields.length&&cutoff!==null?'declared-before-entry':'partial-receipt',certified:false,entryCutoff:cutoff};
+}
+// For real history, today's security-master fields cannot certify past sessions.
+function declaredOpeningBar(bar){
+ const openAt=Date.parse(bar.date+'T09:30:00+08:00');
+ const known=key=>{const time=researchInstant(bar[key]);return time!==null&&time<=openAt;};
+ if(!['statusKnownAt','corporateActionKnownAt','limitKnownAt'].every(known)||
+    bar.suspended!==false||bar.tradable!==true||bar.isST!==false||bar.corporateAction!==false||
+    bar.noPriceLimit!==false||bar.high===bar.low)return null;
+ const fromReference=finite(bar.limitReferencePrice)&&bar.limitReferencePrice>0&&finite(bar.limitPct)&&bar.limitPct>0&&bar.limitPct<=30;
+ const upper=bar.upperLimit??(fromReference?bar.limitUpPrice:null);
+ const lower=bar.lowerLimit??(fromReference?Math.round(bar.limitReferencePrice*(1-bar.limitPct/100)*100)/100:null);
+ if(!finite(upper)||!finite(lower)||lower<=0||upper<=lower||bar.low<lower-.011||bar.high>upper+.011)return null;
+ if(fromReference){
+  const expectedUp=Math.round(bar.limitReferencePrice*(1+bar.limitPct/100)*100)/100;
+  const expectedDown=Math.round(bar.limitReferencePrice*(1-bar.limitPct/100)*100)/100;
+  if(Math.abs(expectedUp-upper)>.011||Math.abs(expectedDown-lower)>.011||
+     bar.limitUpPrice!==undefined&&(!finite(bar.limitUpPrice)||Math.abs(expectedUp-bar.limitUpPrice)>.011))return null;
+ }
+ return {...bar,upperLimit:upper,lowerLimit:lower};
 }
 function explainReturn(buyOpen,sellOpen,entry,exit,feeBps,sellTaxBps){
  const gross=(sellOpen/buyOpen-1)*100;
@@ -44,14 +65,30 @@ function compareMatchedStrategies(records){
  const groups=new Map();
  for(const r of records){const key=JSON.stringify([r.symbol,r.signalDate]);const rows=groups.get(key)||[];rows.push(r);groups.set(key,rows);}
  const counts={attempted:groups.size,missingDecision:0,unknownDecision:0,unobservableOpportunity:0,lateOrInvalidReceipt:0,conflictingOpportunity:0,comparable:0};
+ const funnel=Object.fromEntries(SYSTEMS.map(id=>[id,{attemptedPool:groups.size,selected:0,notSelected:0,unknown:0,missingDecision:0,selectedUnobservable:0,notSelectedUnobservable:0}]));
  const per=Object.fromEntries(SYSTEMS.map(id=>[id,{returns:[],selected:0,missed:[],avoided:[],undated:0,versions:new Set()}]));
  for(const rows of groups.values()){
-  if(rows.length!==SYSTEMS.length||new Set(rows.map(x=>x.system)).size!==SYSTEMS.length){counts.missingDecision++;continue;}
-  if(rows.some(x=>x.verdict==='unknown')){counts.unknownDecision++;continue;}
+  const bySystem=new Map();
+  for(const row of rows){
+   if(bySystem.has(row.system))bySystem.set(row.system,null);
+   else bySystem.set(row.system,row);
+  }
+  for(const id of SYSTEMS){
+   const row=bySystem.get(id),f=funnel[id];
+   if(!row){f.missingDecision++;continue;}
+   if(!['pass','fail'].includes(row.verdict)){f.unknown++;continue;}
+   const bucket=row.verdict==='pass'?'selected':'notSelected';
+   f[bucket]++;
+   if(row.receipt?.status==='invalid-or-late'||row.opportunity?.status!=='paper-estimate'||!finite(row.opportunity.netReturnPct))f[bucket+'Unobservable']++;
+  }
+  if(rows.length!==SYSTEMS.length||SYSTEMS.some(id=>!bySystem.get(id))){counts.missingDecision++;continue;}
+  if(rows.some(x=>!['pass','fail'].includes(x.verdict))){counts.unknownDecision++;continue;}
   if(rows.some(x=>x.receipt?.status==='invalid-or-late')){counts.lateOrInvalidReceipt++;continue;}
   if(rows.some(x=>x.opportunity?.status!=='paper-estimate'||!finite(x.opportunity.netReturnPct))){counts.unobservableOpportunity++;continue;}
   const first=rows[0].opportunity;
-  if(rows.some(x=>x.opportunity.entryDate!==first.entryDate||x.opportunity.exitDate!==first.exitDate||x.opportunity.netReturnPct!==first.netReturnPct)){
+  const costsAgree=rows.every(({opportunity})=>['feeBps','slippageBps','sellTaxBps'].every(key=>
+   finite(first.costAssumptions?.[key])&&opportunity.costAssumptions?.[key]===first.costAssumptions[key]));
+  if(!costsAgree||rows.some(x=>x.opportunity.entryDate!==first.entryDate||x.opportunity.exitDate!==first.exitDate||x.opportunity.netReturnPct!==first.netReturnPct)){
    counts.conflictingOpportunity++;continue;
   }
   counts.comparable++;
@@ -64,7 +101,7 @@ function compareMatchedStrategies(records){
   }
  }
  const systems=Object.fromEntries(SYSTEMS.map(id=>{const b=per[id];return [id,{
-  decisions:counts.comparable,selected:b.selected,notSelected:counts.comparable-b.selected,
+  funnel:funnel[id],decisions:counts.comparable,selected:b.selected,notSelected:counts.comparable-b.selected,
   meanCashBaselinePolicyReturnPct:mean(b.returns),
   missedPositiveOpportunityCount:b.missed.length,meanMissedPositiveOpportunityPct:mean(b.missed),
   avoidedNegativeOpportunityCount:b.avoided.length,meanAvoidedNegativeOpportunityPct:mean(b.avoided),
@@ -100,18 +137,27 @@ function attributeIndependentStrategies(history,{evidence=[],feeBps=8,slippageBp
   if(receipt.status==='invalid-or-late')opportunity={status:'blocked',reason:'原信号收据无效、倒序或晚于下一交易日开盘'};
   else if(e.verdict!=='unknown'&&i+2<bars.length){
    const buy=bars[i+1],sell=bars[i+2],prev=bars[i];
-   const stock=stocks.get(e.symbol),buyLock=atLockedLimit(buy,prev,stock,'buy'),sellLock=atLockedLimit(sell,buy,stock,'sell');
+   const stock=stocks.get(e.symbol),external=!['fixture','simulated'].includes(history.source);
+   const entryBar=external?declaredOpeningBar(buy):buy,exitBar=external?declaredOpeningBar(sell):sell;
+   const buyLock=atLockedLimit(entryBar,prev,stock,'buy'),sellLock=atLockedLimit(exitBar,buy,stock,'sell');
    const blocked=buy.volume===0||sell.volume===0||(buy.suspended??stock.suspended)||(sell.suspended??stock.suspended)||(buy.tradable??stock.tradable)===false||(sell.tradable??stock.tradable)===false||(buy.isST??stock.isST)||buyLock.blocked||sellLock.blocked;
    const membership=universeObservation(history.universeHistory,e.symbol,e.date);
    const entryMembership=universeObservation(history.universeHistory,e.symbol,buy.date,{at:'open'});
    const corporate=buy.corporateAction||sell.corporateAction||history.settlements?.some(x=>x.symbol===e.symbol&&x.effectiveDate>=buy.date&&x.effectiveDate<=sell.date);
-   if(!membership.eligible||!entryMembership.eligible)opportunity={status:'blocked',reason:'缺少当时可知的股票池资格'};
+   if(!membership.eligible||!entryMembership.eligible||external&&!history.universeHistory)opportunity={status:'blocked',reason:'缺少当时可知的股票池资格'};
    else if(corporate)opportunity={status:'blocked',reason:'公司行为需由原完整账本回测结算，本估算不推断权益'};
+   else if(external&&(!entryBar||!exitBar||priceBasis.basis==='legacy-undeclared-unverified'))opportunity={status:'blocked',reason:'缺少开盘前可知的交易状态、公司行为、可用涨跌幅或未复权价格口径'};
    else if(blocked)opportunity={status:'blocked',reason:buyLock.reason||sellLock.reason||'停牌、ST、禁交易或无成交'};
    else {
     const entry=Math.min(buyLock.boundary,buy.open*(1+slippageBps/10000)),exit=Math.max(sellLock.boundary,sell.open*(1-slippageBps/10000));
     const attribution=explainReturn(buy.open,sell.open,entry,exit,feeBps,sellTaxBps);
-    opportunity=attribution?{status:'paper-estimate',entryDate:dates[i+1],exitDate:dates[i+2],netReturnPct:attribution.netReturnPct,attribution}:
+    // Long exposure ends at the subsequent opening print. Exit-day intraday extrema
+    // occur after the assumed exit. Excursions are price observations, before fees.
+    const adverse=(Math.min(entry,buy.low,sell.open)/entry-1)*100;
+    const favorable=(Math.max(entry,buy.high,sell.open)/entry-1)*100;
+    const excursion={maxAdversePct:round(adverse),maxFavorablePct:round(favorable),
+     basis:'modeled-entry-price-to-entry-session-extrema-and-exit-opening-print',executionCertified:false};
+    opportunity=attribution?{status:'paper-estimate',costAssumptions:{feeBps,slippageBps,sellTaxBps},excursion,entryDate:dates[i+1],exitDate:dates[i+2],netReturnPct:attribution.netReturnPct,attribution}:
      {status:'blocked',reason:'收益或成本数值无法进行有限值对账'};
    }
   }
@@ -133,4 +179,4 @@ function attributeIndependentStrategies(history,{evidence=[],feeBps=8,slippageBp
   assumptions:'仅对有来源和日期的独立策略信号，估算下一交易日开盘买入、再下一交易日开盘卖出的纸面收益；不代表可成交或真实策略有效性',
   systems,records,matchedAttribution:compareMatchedStrategies(records)};
 }
-module.exports={attributeIndependentStrategies,SYSTEMS,compareMatchedStrategies};
+module.exports={attributeIndependentStrategies,SYSTEMS,compareMatchedStrategies,RECEIPT_FIELDS};
