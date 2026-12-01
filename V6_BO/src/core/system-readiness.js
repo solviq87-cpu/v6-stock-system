@@ -3,6 +3,7 @@
 // start a supplier request, persist a journal, or expose private error strings.
 const {quoteObservationView,quoteSourceAllowsUse}=require('./quote-observation-view');
 const {projectRuntimeIssues,projectScheduledTrace}=require('./runtime-trace');
+const {buildEvidenceGapLedger}=require('./evidence-gap-ledger');
 const PROTOCOL='fayo-system-readiness-v1';
 const TASKS={ztpre:'涨停前形态扫描',trendScan:'全市场趋势扫描',steadyUp:'连续收涨',bigmoney:'大单流入',similar:'相似走势跟随',pre:'启动前埋伏',learnall:'学习库入库',ztpreIngest:'涨停前入库',kbf:'K线回填'};
 const cap=10000;
@@ -128,10 +129,32 @@ function buildSelfCheck(components){
  return {scope:'original-runtime-receipts-only',status:selfCheckState(modules.map(m=>m.status)),
   modules,counts,productionCertified:false,tradePermissionCertified:false};
 }
+// Exact pre-existing cadence keys, never arbitrary caller-supplied metadata.
+const cadenceKeys=['limit-up-clock','cls-review-pool','industry-flow','concept-flow','limit-down-count'];
+function projectSourceCadenceHealth(input,now){
+ if(input===null)return null;
+ const states=['queued','collecting','callback-fulfilled','callback-rejected','clock-unverified'];
+ const rows=cadenceKeys.map(key=>{
+  const raw=input?.[key];
+  const at=v=>Number.isSafeInteger(v)&&v>=0&&v<=now?v:null;
+  const dispatchedAt=at(raw?.dispatchedAt),finishedAt=at(raw?.finishedAt);
+  const status=states.includes(raw?.status)?raw.status:null;
+  const valid=status&&typeof raw?.session==='string'&&/^\d{8}:(?:close|session)$/.test(raw.session)&&
+   Number.isSafeInteger(raw.minIntervalMs)&&raw.minIntervalMs>=0&&
+   (status==='queued'?dispatchedAt===null&&finishedAt===null:status==='collecting'?dispatchedAt!==null&&finishedAt===null:
+    status==='clock-unverified'?finishedAt===null:dispatchedAt!==null&&finishedAt!==null&&finishedAt>=dispatchedAt);
+  const nextRetryAt=valid&&dispatchedAt!==null&&Number.isSafeInteger(dispatchedAt+raw.minIntervalMs)?dispatchedAt+raw.minIntervalMs:null;
+  return {key,status:valid?status:'unverified',session:valid?raw.session:null,dispatchedAt:valid?dispatchedAt:null,
+   finishedAt:valid?finishedAt:null,nextRetryAt,evidenceVerified:false,canTrade:false};
+ });
+ return {scope:'existing-process-cadence-only',rows,sourceHealthCertified:false,completeSourceCoverage:false,canTrade:false};
+}
+
 function buildSystemReadiness({now=Date.now(),version=null,replica=false,session=null,quoteRows,taskRows,marketPersistence=null,
- risk=null,plans=null,background=null,feedback=null,model=null,worker=null,notificationConfigured=null,trace=null,schedules=null}={}){
+ risk=null,plans=null,background=null,feedback=null,model=null,worker=null,notificationConfigured=null,trace=null,schedules=null,sourceHealth=null}={}){
  if(!Number.isSafeInteger(now)||now<=0||now>8e15)throw Error('运行就绪度查询时钟无效');
  const components=[quotes(quoteRows,session,now)];
+ const sourceCadenceHealth=projectSourceCadenceHealth(sourceHealth,now);
  if(marketPersistence)components.push(marketPersistenceComponent(marketPersistence,now));
  for(const [id,label] of Object.entries(TASKS)){
   const row=taskRows?.[id],attempt=ts(row?.lastAttemptAt,now);
@@ -240,7 +263,9 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
   {id:'production-and-runtime-acceptance',ready:false,missing:['目标部署和5/20/60真实交易日证据尚须独立核验']}
  ];
  return {schemaVersion:1,protocol:PROTOCOL,asOf:now,version:typeof version==='string'?version.slice(0,80):null,
-  instanceRole:replica?'replica':'primary',components,dependencies,runtimeTrace,scheduleTrace,selfCheck:buildSelfCheck(components),readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
+  instanceRole:replica?'replica':'primary',components,dependencies,runtimeTrace,scheduleTrace,selfCheck:buildSelfCheck(components),
+  sourceCadenceHealth,
+  evidenceGapLedger:buildEvidenceGapLedger({components,dependencies,asOf:now,replica:Boolean(replica)}),readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
 }
 // A fixed declared lane is not necessarily an available admission slot.
 // Preserve the current shared limit, even when the last resource sample is
@@ -329,4 +354,4 @@ function projectTimingBreakdown(trace,hooks){
  if(samples!==trace.observedSpanCount)return result('invalid-evidence');
  return result(samples?'observed':'not-observed',rows);
 }
-module.exports={buildSystemReadiness,PROTOCOL};
+module.exports={buildSystemReadiness,projectSourceCadenceHealth,PROTOCOL};
