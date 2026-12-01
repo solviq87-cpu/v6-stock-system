@@ -28,7 +28,7 @@ function runWalkForward(options,comparison){
    now=declared;
    // The ledger supplies prefixes only; original archive metadata is required.
    const originals=new Map(stocks.map(s=>[s.symbol??s.code,s]));
-   researchInput=input.map(s=>require('./historical-session').prepareDatedResearchStock(originals.get(s.symbol),day,options.source,now));
+   researchInput=input.map(s=>require('./dated-research-stock').prepareDatedResearchStock(originals.get(s.symbol),day,options.source,now));
   }
   const items=scanUniverse({stocks:researchInput,now,maxAgeMs:comparison?1200000:maxAgeMs,...(comparison?{strategyResearch:evidence??null}:{})}).items;
   const eligible=items.filter(x=>x.tradable);

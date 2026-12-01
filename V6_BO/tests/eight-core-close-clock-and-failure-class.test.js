@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {closedResearchBarClock}=require('../src/strategy/research-context-evidence');
-const {prepareDatedResearchStock}=require('../src/strategy/historical-session');
+const {prepareDatedResearchStock}=require('../src/strategy/dated-research-stock');
 const {evaluateEarlyOpportunity,replayEarlyOpportunity}=require('../src/strategy/early-opportunity-research');
 const d='2026-11-27',t=Date.parse(d+'T15:30:00+08:00'),close=Date.parse(d+'T15:00:00+08:00');
 const bar=(date=d)=>({date,open:10,high:10.3,low:9.9,close:10,volume:1000,priceBasis:'unadjusted',closed:true,

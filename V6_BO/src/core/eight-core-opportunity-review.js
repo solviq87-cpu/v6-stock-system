@@ -1,7 +1,7 @@
 'use strict';
 // Existing complete-run worker consumes this bounded, optional research view.
 const {researchInstant}=require('./observed-market-timing');
-const {prepareDatedResearchStock}=require('../strategy/historical-session');
+const {prepareDatedResearchStock}=require('../strategy/dated-research-stock');
 const {scanUniverseWithRationale}=require('../strategy/scan-with-rationale');
 const {replayEarlyOpportunity}=require('../strategy/early-opportunity-research');
 const {compareStrategyResearch}=require('../strategy/walk-forward-policy-adapter');
