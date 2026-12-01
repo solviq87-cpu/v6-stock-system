@@ -18,6 +18,20 @@ const STATUS={
  'historical-snapshot':['HISTORICAL_ONLY','仅有带原日期的历史观察，不作为实时信号','开市后等待原行情链更新'],
  unverified:['NO_VERIFIED_RECEIPT','尚无本项真实运行回执','等待原任务实际执行并核对证据']
 };
+const backgroundReasons={
+ FINANCIAL_ARCHIVE_VALIDATION_UNAVAILABLE:['failed','原档案校验器未完成有效读回','核对本机校验工作器状态'],
+ FINANCIAL_ARCHIVE_QUEUE_FULL:['unverified','校验工作器的本地队列已满','等待原校验名额释放'],
+ FINANCIAL_ARCHIVE_VALIDATION_PENDING:['unverified','原档案仍在校验','等待原工作器完成'],
+ FINANCIAL_ARCHIVE_NOT_FOUND:['missing-data','采集回调结束后，决策读取器仍未找到封存回执','核对工作区写入与读取的私有档案'],
+ FINANCIAL_ARCHIVE_CONFLICT:['missing-data','同一时点有不同财报版本','核对两份已归档来源及版本'],
+ FINANCIAL_ARCHIVE_REJECTED:['failed','原档案或来源回执未通过校验','核对封存链及原始响应'],
+ FINANCIAL_ARCHIVE_RECEIPT_MISMATCH:['missing-data','读回的证据与采集回执版本不一致','核对来源哈希及原始接收时间'],
+ COLLECTION_CONTEXT_CHANGED:['unverified','原采集时段、时钟或授权已变化','等待当前时段与权限下的新任务'],
+ COLLECTION_QUEUE_BUSY:['unverified','研究工作器未取得队列名额','等待原任务退避结束'],
+ HISTORY_RETRY_BUDGET:['unverified','原历史归档限制当前重试','按已登记的时点或下一交易日复核'],
+ COLLECTION_PERMISSION_DENIED:['unverified','原工作器返回授权拒绝','核对当前实例与原始编辑授权'],
+ COLLECTOR_RECEIPT_INCOMPLETE:['missing-data','原采集结果未达到证据准入条件','核对原供应商回执或任务诊断'],
+};
 function component(id,label,status,affects,now,{attempt=null,success=null,reason,missing,nextAction,extra={}}={}){
  const def=STATUS[status]||STATUS.unverified;
  return {id,label,status,reasonCodes:[reason||def[0]],missing:missing??(status==='normal'?[]:[def[1]]),
@@ -193,13 +207,17 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
   attempt:plans?.lastAttemptAt,success:plans?.lastSuccessAt}));
  const last=background?.lastResult,backgroundAttempt=background?.lastAttempt;
  const backgroundAt=ts(backgroundAttempt?.at,now),backgroundDone=ts(last?.completedAt,now);
- const backgroundCurrent=background?.running===false&&backgroundAt!==null&&backgroundDone!==null&&
-  backgroundDone>=backgroundAt&&backgroundDone===ts(background.lastSuccessAt,now)&&
+ const matchingBackground=background?.running===false&&backgroundAt!==null&&backgroundDone!==null&&backgroundDone>=backgroundAt&&
   ['kind','code','day','at'].every(key=>backgroundAttempt[key]!=null&&backgroundAttempt[key]===last?.[key]);
- const bstatus=replica?'unconfigured':last?.status==='unavailable'||background?.status==='unavailable'?'failed':
-  last?.status==='incomplete'?'missing-data':last?.status==='collected'&&backgroundCurrent?'normal':'unverified';
+ const diagnostic=matchingBackground&&!replica&&['deferred','incomplete','superseded'].includes(last.status)&&
+  typeof last.reasonCode==='string'&&Object.hasOwn(backgroundReasons,last.reasonCode)?backgroundReasons[last.reasonCode]:null;
+ const backgroundCurrent=matchingBackground&&backgroundDone===ts(background?.lastSuccessAt,now);
+ const bstatus=replica?'unconfigured':diagnostic?.[0]||(
+  matchingBackground&&last?.status==='unavailable'||background?.status==='unavailable'?'failed':
+  matchingBackground&&last?.status==='incomplete'?'missing-data':last?.status==='collected'&&backgroundCurrent?'normal':'unverified');
  components.push(component('history-financial','原历史与财报后台采集',bstatus,['研究证据','历史回验'],now,{
-  attempt:background?.lastAttempt?.at,success:background?.lastSuccessAt}));
+  attempt:background?.lastAttempt?.at,success:background?.lastSuccessAt,
+  ...(diagnostic?{reason:last.reasonCode,missing:[diagnostic[1]],nextAction:diagnostic[2]}:{})}));
  const feedbackAttempt=feedback?.lastAttempt,feedbackResult=feedback?.lastResult;
  const feedbackAt=ts(feedbackAttempt?.recordedAt,now),feedbackDone=ts(feedbackResult?.recordedAt,now);
  const feedbackCurrent=feedback?.running===false&&feedbackAt!==null&&feedbackDone!==null&&feedbackDone>=feedbackAt&&

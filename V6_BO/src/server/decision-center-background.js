@@ -1,5 +1,7 @@
 'use strict';
 const runtimeTrace=require('../core/runtime-trace');
+const {digest}=require('../core/research-workspace-store');
+const NO_ARCHIVE='尚无已封存的原始财报回执';
 
 // One bounded research task per minute. Page reads never launch collectors and
 // neither collector can create executable quotes or modify the paper account.
@@ -20,7 +22,7 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
   // Consume the original worker-validated, bounded cache before reserving a
   // supplier attempt. A pending or corrupt local receipt is not a reason to
   // repeatedly call the network. An archive reuse is not a new capture.
-  async function financialNeeds(codes,requestedAt,currentDay){
+  async function financialNeeds(codes,requestedAt,currentDay,authority){
     if(typeof readExistingFinancials!=='function')return {codes,stats:null};
     let result;try{result=await readExistingFinancials(codes,{now:requestedAt});}catch{}
     const now=clock();
@@ -35,7 +37,7 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
       if(!data){
         // Only the original reader's explicit no-archive state is a
         // collection gap; integrity errors are recovery tasks, not refetches.
-        if(result?.missingByCode?.[code]==='尚无已封存的原始财报回执'){ready.push(code);stats.needsCollection++;}
+        if(result?.missingByCode?.[code]===NO_ARCHIVE){ready.push(code);stats.needsCollection++;}
         else stats.blocked++;
         continue;
       }
@@ -50,7 +52,34 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
         // must continue to recheck raw receipts, and corrections may invalidate.
       }else{ready.push(code);stats.needsCollection++;}
     }
-    return {codes:ready,stats};
+    const rechecks=[];
+    for(const code of codes){
+      const proof=attempts.get('financials/'+code)?.proof;
+      if(proof&&proof.authority===authority)rechecks.push({code,reasonCode:archiveProblem(proof,result,now),at:now});
+    }
+    return {codes:ready,stats,rechecks};
+  }
+  // The collector returns its in-memory calculation. Only the existing decision
+  // reader checks both original byte files and the sealed archive, at its cutoff.
+  function archiveProblem({code,fingerprint,receivedAt:requestedAt},result,now) {
+    const checked=result?.validationByCode?.[code];
+    if(!checked&&result?.missingByCode?.[code]==='原始财报校验队列已满，请稍后重试')return 'FINANCIAL_ARCHIVE_QUEUE_FULL';
+    if(checked?.status==='pending')return 'FINANCIAL_ARCHIVE_VALIDATION_PENDING';
+    if(!Number.isSafeInteger(now)||now<requestedAt||checked?.status!=='ready'||
+      !Number.isSafeInteger(checked.asOf)||checked.asOf<requestedAt||checked.asOf>now||
+      !Number.isSafeInteger(checked.completedAt)||checked.completedAt<checked.asOf||checked.completedAt>now||
+      !Number.isSafeInteger(checked.expiresAt)||checked.expiresAt<=now)return 'FINANCIAL_ARCHIVE_VALIDATION_UNAVAILABLE';
+    const stored=result.byCode?.[code],missing=result.missingByCode?.[code];
+    if(!stored){
+      if(missing===NO_ARCHIVE)return 'FINANCIAL_ARCHIVE_NOT_FOUND';
+      if(missing==='相同时点的财报档案冲突')return 'FINANCIAL_ARCHIVE_CONFLICT';
+      return 'FINANCIAL_ARCHIVE_REJECTED';
+    }
+    try {
+      if(stored.symbol!==code||stored.source!=='eastmoney-financials'||digest(stored.datasets)!==fingerprint)
+        return 'FINANCIAL_ARCHIVE_RECEIPT_MISMATCH';
+    }catch{return 'FINANCIAL_ARCHIVE_REJECTED';}
+    return null;
   }
   function successful(kind, result, task, now) {
     if (!result || result.ok === false) return false;
@@ -96,7 +125,7 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
     const lateResult=(at,dispatchAt)=>{
       root.mark('blocked','BUSINESS_REJECTED');
       state.lastResult={...state.lastAttempt,completedAt:Number.isSafeInteger(at)&&at>=dispatchAt&&at<=8e15?at:null,
-        status:'superseded',reason:'采集回执到达时原交易日、时段、时钟或授权已变化；仅保留原采集档案，不认作当前成功'};
+        status:'superseded',reasonCode:'COLLECTION_CONTEXT_CHANGED',reason:'采集回执到达时原交易日、时段、时钟或授权已变化；仅保留原采集档案，不认作当前成功'};
       return state.lastResult;
     };
     try {
@@ -122,17 +151,29 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
       const historyCodes=afterClose?codesOf([...historyCache.codes,...codes].filter(code=>due('history',code,now))):[];
       // Retain the original history priority. Only read financial archives when
       // their lane could run, using the existing cache/worker admission budget.
-      const dueFinancials=historyCodes.length?[]:codes.filter(code=>due('financials',code,now));
+      const dueFinancials=historyCodes.length?[]:codes.filter(code=>due('financials',code,now)||
+        attempts.get('financials/'+code)?.proof?.authority===authority);
       let financialCodes=[];
       if(dueFinancials.length){
        const start=financialCursor%dueFinancials.length;
        const selected=typeof readExistingFinancials==='function'?
         [...dueFinancials.slice(start),...dueFinancials.slice(0,start)].slice(0,10):dueFinancials;
-       const review=await financialNeeds(selected,now,currentDay);
-       if(!stillEligible()){root.mark('blocked','BUSINESS_REJECTED');return null;}
+       const review=await financialNeeds(selected,now,currentDay,authority);
+       if(!stillEligible(clock(),review.stats?.asOf??now)){root.mark('blocked','BUSINESS_REJECTED');return null;}
        financialCursor=(start+selected.length)%dueFinancials.length;
        state.supplyReview=review.stats;
-       financialCodes=review.codes;
+       // A delayed validation may complete a capture; later damage can revoke it.
+       // Only local verifications occur here, under the original reader's budget.
+       for(const check of review.rechecks||[]){
+         const previous=attempts.get('financials/'+check.code),last=state.lastResult;
+         previous.success=!check.reasonCode;
+         if(last?.kind!=='financials'||last.code!==check.code||last.at!==previous.at||
+           (last.reasonCode??null)===check.reasonCode)continue;
+         state.lastResult={...last,completedAt:check.at,archiveRecheckedAt:check.at,status:previous.success?'collected':'incomplete',
+           reasonCode:check.reasonCode,reason:previous.success?null:'本次财报尚未由原决策档案读回同一版本'};
+         if(previous.success)state.lastSuccessAt=check.at;
+       }
+       financialCodes=review.codes.filter(code=>due('financials',code,now));
       }
       const tasks=[...historyCodes.map(code=>({kind:'history',code})),...financialCodes.map(code=>({kind:'financials',code}))];
       if(!tasks.length){root.mark('skipped','NO_CANDIDATE');return null;}
@@ -142,7 +183,7 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
       if (!stillEligible(dispatchAt)){root.mark('blocked','BUSINESS_REJECTED');return null;}
       const row={at:dispatchAt,count:(prior?.success?0:prior?.count||0)+1,success:false};
       attempts.set(key,row);state.lastAttempt={kind:task.kind,code:task.code,day,at:dispatchAt};
-      let receiptAt=null,admitted=false,deferredReason=null,historyReceipt=null;
+      let receiptAt=null,admitted=false,deferredReason=null,historyReceipt=null,reasonCode=null,checkFailure=null;
       await trace.async(task.kind==='history'?'market.history':'market.financials',async span=>{
         try{
           const result=await (task.kind === 'history' ? collectHistory : collectFinancials)({code:task.code,day,now:dispatchAt},
@@ -154,6 +195,7 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
           if(result?.ok===false&&result.code==='WORKSPACE_BUSY'){
             // Admission failed before either upstream was contacted.
             row.count=prior?.success?0:prior?.count??0;
+            reasonCode='COLLECTION_QUEUE_BUSY';
             deferredReason='研究工作器正在处理其他任务，保留采集次数并退避重试';
           }else if(task.kind==='history'&&receipt?.ok===false&&receipt.status==='bounded-retry-wait'&&
              receipt.code===task.code&&receipt.day===day&&Number.isInteger(receipt.attempts)&&
@@ -163,13 +205,29 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
             // A persisted attempt journal survives a process restart. Respect
             // its remaining budget and original retry deadline.
             row.count=receipt.attempts;row.nextEligibleAt=receipt.nextEligibleAt;
+            reasonCode='HISTORY_RETRY_BUDGET';
             deferredReason=row.count===3?'原归档显示今日采集次数已满':'按原归档记录的下次采集时点重试';
           }else {
             row.success=successful(task.kind,result,{...task,dispatchedAt:dispatchAt},receiptAt);
+            if(row.success&&task.kind==='financials'&&typeof readExistingFinancials==='function'){
+              const financials=result.result?.marketContext?.financials||result.marketContext.financials;
+              const proof={code:task.code,authority,receivedAt:receiptAt,fingerprint:digest(financials.datasets)};
+              let archived;try{archived=await readExistingFinancials([task.code],{now:receiptAt});}catch{}
+              const validatedAt=clock();
+              if(!stillEligible(validatedAt,receiptAt)){row.success=false;admitted=false;span.mark('blocked','BUSINESS_REJECTED');return;}
+              checkFailure=archiveProblem(proof,archived,validatedAt);
+              receiptAt=validatedAt;
+              row.proof=proof;row.success=!checkFailure;
+              reasonCode=checkFailure;
+            }
+            if(!row.success&&!reasonCode)reasonCode=result?.httpStatus===403?'COLLECTION_PERMISSION_DENIED':'COLLECTOR_RECEIPT_INCOMPLETE';
             if(row.success&&task.kind==='history')historyReceipt=Object.freeze({capturedAt:receipt.capturedAt,fingerprint:receipt.fingerprint,
               reused:receipt.status==='already-collected'});
           }
-          if(deferredReason)span.mark('blocked','BUSINESS_REJECTED');
+          if(['COLLECTION_QUEUE_BUSY','FINANCIAL_ARCHIVE_QUEUE_FULL'].includes(reasonCode))span.mark('blocked','QUEUE_FULL');
+          else if(checkFailure==='FINANCIAL_ARCHIVE_VALIDATION_PENDING')span.mark('blocked','BUSINESS_REJECTED');
+          else if(checkFailure)span.mark('blocked','STAGE_FAILED');
+          else if(deferredReason||reasonCode==='COLLECTION_PERMISSION_DENIED')span.mark('blocked','BUSINESS_REJECTED');
           else if(!row.success)span.mark('unknown','SOURCE_UNAVAILABLE');
         }catch(error){
           receiptAt=clock();
@@ -178,14 +236,17 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
         }
       });
       const completedAt=clock();
-      if(!admitted||!stillEligible(completedAt,receiptAt)){row.success=false;return lateResult(completedAt,dispatchAt);}
-      if(deferredReason)root.mark('blocked','BUSINESS_REJECTED');
+      if(!admitted||!stillEligible(completedAt,receiptAt)){delete row.proof;row.success=false;return lateResult(completedAt,dispatchAt);}
+      if(['COLLECTION_QUEUE_BUSY','FINANCIAL_ARCHIVE_QUEUE_FULL'].includes(reasonCode))root.mark('blocked','QUEUE_FULL');
+      else if(checkFailure==='FINANCIAL_ARCHIVE_VALIDATION_PENDING')root.mark('blocked','BUSINESS_REJECTED');
+      else if(checkFailure)root.mark('blocked','STAGE_FAILED');
+      else if(deferredReason||reasonCode==='COLLECTION_PERMISSION_DENIED')root.mark('blocked','BUSINESS_REJECTED');
       else if(!row.success)root.mark('unknown','SOURCE_UNAVAILABLE');
       if(task.kind==='history'&&row.success)historyCache.codes=historyCache.codes.filter(code=>code!==task.code);
       state.lastResult={...state.lastAttempt,completedAt,status:deferredReason?'deferred':row.success?'collected':'incomplete',
-        ...(historyReceipt?{historyReceipt}:{}),
+        ...(historyReceipt?{historyReceipt}:{}),...(reasonCode?{reasonCode}:{}),
         ...(deferredReason?{nextEligibleAt:row.count>=3?null:row.nextEligibleAt??row.at+15*60000}:{}),
-        reason:deferredReason|| (row.success?null:task.kind==='history'?'后复权独立来源或原时点证据未齐，保留原回执并退避重试':'财报原始回执未齐，保留缺项并退避重试')};
+        reason:deferredReason|| (checkFailure?'本次财报尚未由原决策档案读回同一版本':row.success?null:task.kind==='history'?'后复权独立来源或原时点证据未齐，保留原回执并退避重试':'财报原始回执未齐，保留缺项并退避重试')};
       if(row.success)state.lastSuccessAt=state.lastResult.completedAt;
       return state.lastResult;
     } catch (error) {

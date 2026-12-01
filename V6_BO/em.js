@@ -1896,20 +1896,22 @@ async function fetchExtQuotes() {
 }
 
 // 新浪行业板块列表（含板块涨跌幅）
-async function fetchSinaSectors() {
-  const text = new TextDecoder('gbk').decode(await txGet('https://vip.stock.finance.sina.com.cn/q/view/newSinaHy.php'));
-  const j = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
-  return Object.entries(j).map(([node, v]) => {
-    const p = v.split(',');
-    return { node, name: p[1], pct: +p[5] || 0 };
-  }).filter(s => s.name);
+async function fetchSinaSectors({request = txGet, clock = Date.now} = {}) {
+  const bytes = await request('https://vip.stock.finance.sina.com.cn/q/view/newSinaHy.php');
+  const receivedAt = clock();
+  const text = new TextDecoder('gb18030', {fatal:true}).decode(bytes);
+  const object = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+  return require('./src/core/e2-public-market-adapters').projectSinaSectors(object, receivedAt).rows;
 }
 
 // 新浪板块成分股（按涨幅降序）
-async function fetchSinaSectorStocks(node, num = 60) {
-  const text = await txGet(`https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?page=1&num=${num}&sort=changepercent&asc=0&node=${node}`);
-  const j = JSON.parse(text);
-  return (j || []).map(s => ({ code: s.code, name: s.name, price: +s.trade, pct: +s.changepercent, turnover: +s.turnoverratio }));
+async function fetchSinaSectorStocks(node, num = 60, {request = txGet, clock = Date.now} = {}) {
+  if (typeof node !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(node) ||
+      !Number.isInteger(num) || num < 1 || num > 1000) throw Error('新浪板块或页长无效');
+  const bytes = await request(`https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?page=1&num=${num}&sort=changepercent&asc=0&node=${node}`);
+  const receivedAt = clock();
+  const rows = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(bytes));
+  return require('./src/core/e2-public-market-adapters').projectSinaStocks(rows, receivedAt).rows;
 }
 
 // ---------------- 同花顺备用源（东方财富资金流接口被限流时兜底）----------------

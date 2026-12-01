@@ -43,7 +43,14 @@ function projectSinaStocks(raw,receivedAt){
  if(!Array.isArray(raw)||raw.length>1000)throw Error('invalid constituent list');
  const base=sinaObservation(receivedAt),rows=[];let rejected=0;
  for(const s of raw){
-  try{if(bad(s)||!aShare(s.code)||!label(s.name))throw Error('invalid stock');
+  try{
+   if(bad(s)||typeof s.code!=='string'||!label(s.name))throw Error('invalid stock');
+   // Some industry lists include BSE constituents; preserve them only when
+   // the vendor's explicit market-qualified identifier matches the code.
+   const bse=/^(?:43|83|87|88|92)\d{4}$/.test(s.code)&&s.symbol==='bj'+s.code;
+   if(!aShare(s.code)&&!bse)throw Error('unsupported constituent');
+   const prefix=bse?'bj':s.code.startsWith('6')?'sh':'sz';
+   if(s.symbol!=null&&s.symbol!==prefix+s.code)throw Error('mismatched constituent identity');
    const price=numeric(s.trade,{min:0});rows.push({code:s.code,name:label(s.name),price:price>0?price:null,
     pct:numeric(s.changepercent,{min:-100,max:1000}),turnover:numeric(s.turnoverratio,{min:0,max:10000}),...base});
   }catch{rejected++;}
@@ -106,4 +113,21 @@ function projectBlockTradeDisclosure(input){
  return {...base,sourceId:'akshare-block-trade-eastmoney',upstreamGroup:'eastmoney',interface:input.interface,rows,
   declaredRows:input.rows.length,rejected,duplicateVisibleRows:rows.length-new Set(rows.map(x=>JSON.stringify(x))).size,aggregateAmount:null};
 }
-module.exports={projectSinaSectors,projectSinaStocks,projectMarginDisclosure,projectBlockTradeDisclosure};
+// Direct SSE responses and an AKShare projection of SSE are one upstream.
+function projectSseMarginReceipt(raw,{code,requestedDate,receivedAt,asOf}){
+ if(!Buffer.isBuffer(raw)||!raw.length||raw.length>65536||!aShare(code,'SH')||!day(requestedDate))
+  throw Error('invalid SSE receipt');
+ const body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
+ if(bad(body)||body.tabType!=='mxtype'||body.stockCode!==code||body.detailsDate!==requestedDate.replace(/-/g,'')||!Array.isArray(body.result)||
+    !Array.isArray(body.actionErrors)||body.actionErrors.length||!record(body.fieldErrors)||
+    Object.keys(body.fieldErrors).length||body.result.length>10)throw Error('invalid SSE result or scope');
+ const rows=body.result.map(r=>{
+  if(bad(r)||r.stockCode!==code)throw Error('wrong SSE security');
+  return {'标的证券代码':r.stockCode,'标的证券简称':r.securityAbbr,'信用交易日期':r.opDate,
+   '融资余额':r.rzye,'融资买入额':r.rzmre,'融资偿还额':r.rzche,'融券余量':r.rqyl,'融券卖出量':r.rqmcl,'融券偿还量':r.rqchl};
+ });
+ const view=projectMarginDisclosure({requestedDate,receivedAt,asOf,rows,exchange:'SH',interface:'stock_margin_detail_sse'});
+ return {...view,interface:'queryMargin.do',sourceId:'sse-public-margin-detail',
+  rawSha256:require('node:crypto').createHash('sha256').update(raw).digest('hex'),rawByteLength:raw.length};
+}
+module.exports={projectSinaSectors,projectSinaStocks,projectMarginDisclosure,projectBlockTradeDisclosure,projectSseMarginReceipt};

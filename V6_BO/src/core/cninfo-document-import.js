@@ -104,6 +104,7 @@ function runDocumentCommand(mode, files, {root = journal.ROOT, clock = Date.now,
   const result = {source, announcementId: input.eventId, symbol: input.securities[0], url: input.url,
     pdfSha256: input.sourceRevisionId, extractedTextSha256: sha(input.body), characters: input.body.length,
     pages: input.attachment.pages, numericColumnLines, tableValuesVerified: false,
+    financialReview: require('./fayo-e3-financial-table').reviewArchivedFinancialReport(input,{knownAt:now,asOf:now}),
     publicationDate: input.attachment.publicationDate, publishedAt: input.publishedAt,
     publicationPrecision: input.publishedAt===null?'date-only-or-midnight':'provider-instant-unverified', bodyScope: input.bodyScope, ...journal.FLAGS};
   if (!persist) return {...result, archived: false};
@@ -127,7 +128,8 @@ function runDocumentCommand(mode, files, {root = journal.ROOT, clock = Date.now,
   }
   // A replacement at the same URL has no supplier revision clock. Preserve
   // both versions and leave the new interpretation subject to human review.
-  if (last) { input.kind = 'revised'; input.supersedes = last.eventHash; }
+  if (last) { input.kind = 'revised'; input.supersedes = last.eventHash;
+    result.financialReview={status:'revision-needs-review',...journal.FLAGS}; }
   const saved = journal.appendBatch(root, [input], {now: recordedAt, requireCurrent: true}).results[0];
   return {...result, archived: true, reused: saved.reused, eventHash: saved.eventHash};
 }

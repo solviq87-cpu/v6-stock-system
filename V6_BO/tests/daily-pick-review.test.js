@@ -47,7 +47,7 @@ test('the actual native journal freezes once, retains changed and withdrawn sele
  assert.equal(readEvents(path.join(cfg.root,day)).filter(e=>e.data.type==='daily-pick-outcomes').length,2);
 });
 test('lost sources, verified empty, no freeze and late snapshots stay distinct',t=>{
- const cfg=setup(t),b=board();b.cards=[];b.scan.outcome='screened-empty';
+ const cfg=setup(t),b=emptyScan();
  assert.equal(dailyReview({...cfg,now:at}).counts,null);
  freezeBoard(cfg.root,b,{now:at,authorize});assert.equal(dailyReview({...cfg,now:at}).status,'screened-empty');
  b.scan.status='partial';b.scan.outcome='incomplete';freezeBoard(cfg.root,b,{now:at,authorize});assert.equal(dailyReview({...cfg,now:at}).status,'coverage-incomplete');
@@ -172,4 +172,69 @@ test('four-stage review accepts the immediately preceding exchange session at th
  assert.equal(scenario.stages[1].status, 'observed');
  assert.equal(scenario.stages[1].facts[0].priorDate, day);
  assert.equal(scenario.hypotheses[0].monday, '支持');
+});
+
+function emptyScan(now=at){
+ const b=board(now);b.cards=[];b.weather.missing=[];
+ b.scan={...b.scan,status:'finished',outcome:'screened-empty',enabled:true,unassessed:0,selected:0,
+  receipt:{day,receivedAt:now-1000,finishedAt:now-500,observed:2,prescreened:1,scored:1,currentHistory:1,evidenceMissing:0,
+   coverage:{uniqueReceived:2,positivePrices:2,invalidIdentifiers:0,duplicates:0}}};
+ return b;
+}
+test('a frozen zero requires a complete original scan; contradictory archived zero stays unknown after restart',t=>{
+ const cfg=setup(t);const b=emptyScan();b.scan.status='partial';
+ const first=freezeBoard(cfg.root,b,{now:at,authorize});assert.equal(first.data.status,'unavailable');
+ const journal=path.join(cfg.root,day);
+ const legacy=appendEvent(journal,'diagnostic',{...first.data,status:'screened-empty'},{now:at,requestId:'legacy_partial_zero'});
+ assert.equal(dailyReview({...cfg,now:at}).status,'coverage-incomplete');
+ assert.equal(dailyReview({...cfg,now:at}).diagnostics.recent.zeroObservedSessions,null);
+ assert.equal(readEvents(journal).at(-1).hash,legacy.hash);
+ for(const patch of [s=>{delete s.receipt;},s=>{s.receipt.day='2026-11-19';},s=>{s.receipt.coverage.duplicates=1;},
+  s=>{s.receipt.currentHistory=0;},s=>{s.unassessed=1;},s=>{s.receipt.finishedAt=at+1;}]){
+  const next=emptyScan();patch(next.scan);assert.equal(freezeBoard(cfg.root,next,{now:at,authorize}).data.status,'unavailable');
+ }
+});
+test('closed session cannot be backfilled as an originally frozen weekend or lunch candidate',t=>{
+ const cfg=setup(t);
+ for(const time of ['2026-11-21T10:10:00+08:00','2026-11-20T12:10:00+08:00']){
+  const tick=Date.parse(time),b=board(tick);b.day=b.cards[0].day=time.slice(0,10);
+  assert.throws(()=>freezeBoard(cfg.root,b,{now:tick,authorize}),/交易时段/);
+ }
+});
+test('a new completed scan receipt remains distinguishable even if both observed zero picks',t=>{
+ const cfg=setup(t),b=emptyScan(),initial=freezeBoard(cfg.root,b,{now:at,authorize});
+ const later=emptyScan(at+1000),next=freezeBoard(cfg.root,later,{now:at+1000,authorize});
+ assert.notEqual(next.hash,initial.hash);assert.equal(dailyReview({...cfg,now:at+1000}).status,'screened-empty');
+ assert.equal(freezeBoard(cfg.root,later,{now:at+1000,authorize}).hash,next.hash);
+});
+test('same-key retry must reconfirm journal directory sync after a write has become visible',t=>{
+ const cfg=setup(t),b=board(),sync=fs.fsyncSync;
+ let reachable=false,deny=true,calls=0;
+ fs.fsyncSync=function(fd){if(deny&&fs.fstatSync(fd).isDirectory()&&fs.existsSync(path.join(cfg.root,day,'000001.json'))){
+  reachable=true;calls++;throw Error('isolated directory sync failure');}return sync.call(this,fd);};
+ try{
+  assert.throws(()=>freezeBoard(cfg.root,b,{now:at,authorize}),/directory sync failure/);assert.equal(reachable,true);
+  assert.throws(()=>freezeBoard(cfg.root,b,{now:at+1,authorize}),/directory sync failure/);
+  deny=false;const restored=freezeBoard(cfg.root,b,{now:at+2,authorize});assert.equal(calls,2);
+  const entries=readEvents(path.join(cfg.root,day));assert.equal(entries.length,1);assert.equal(entries[0].hash,restored.hash);
+ }finally{fs.fsyncSync=sync;}
+});
+test('ambiguous paper entries and a paper fill without a settled exit have no executable net return',()=>{
+ const {executionEvidence}=require('../src/core/pick-execution-evidence');
+ const pick={code:'600000',decisionId:'b'.repeat(64),at};
+ const good={code:pick.code,decisionId:pick.decisionId,intendedDate:day,state:'executed',
+  entry:{tradeDate:day,source:'original-paper-ledger',price:10,quantity:100,executionAt:at+500}};
+ const read=items=>executionEvidence(pick,day,{paper:{reportHash:'a'.repeat(64),checklist:{items}}},after);
+ assert.equal(read([good]).paperReturn.status,'entry-only');assert.equal(read([good]).paperReturn.netReturnPct,null);
+ assert.equal(read([good,{...good,state:'unknown'}]).paper,null);assert.equal(read([{...good,state:'unknown'}]).paper,null);
+ assert.equal(read([good]).settledReturn.netReturnPct,null);
+});
+test('shared PC and mobile view labels reconciled, zero, nonexecuted and unknown returns separately',async()=>{
+ const {settledReturnText}=await import('../public/nova/daily-pick-review.mjs');
+ const row={basis:'manual-reconciled-round-trip',status:'reconciled-manual-outcome',brokerVerified:false,
+  netPnlCny:0,netReturnPct:0,costBasisCny:1005,feesCny:10};
+ assert.match(settledReturnText(row),/已对账.*净盈亏 0.*净收益率 0.*券商核验未知/);
+ assert.equal(settledReturnText({...row,netReturnPct:null}),'人工记录净收益未知');
+ assert.match(settledReturnText({...row,status:'not-executed'}),/未执行/);
+ assert.equal(settledReturnText(undefined),'人工记录净收益未知');
 });

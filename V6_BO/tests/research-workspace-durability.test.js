@@ -57,14 +57,14 @@ test('a directory sync failure cannot turn into a successful duplicate acknowled
 });
 
 test('published event readback failure reports failure and the same request resumes without another event', t => {
-  const x = fixture(t), read = fs.readFileSync;
+  const x = fixture(t), read = fs.readSync;
   const opened = new Map(), open = fs.openSync, close = fs.closeSync;
   let failOnce = true;
   t.mock.method(fs, 'openSync', (file, ...args) => {
     const fd = open(file, ...args); opened.set(fd, String(file)); return fd;
   });
   t.mock.method(fs, 'closeSync', fd => {opened.delete(fd); return close(fd);});
-  t.mock.method(fs, 'readFileSync', (file, ...args) => {
+  t.mock.method(fs, 'readSync', (file, ...args) => {
     const name = typeof file === 'number' ? opened.get(file) : String(file);
     if (failOnce && name === path.join(x.root, '000002.json')) {
       failOnce = false;

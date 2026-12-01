@@ -301,8 +301,15 @@ function queryAt(root=ROOT,{symbol=null,limit=50,offset=0,asOf=Date.now(),now=Da
  const eligibleStatements=current.filter(e=>e.eligibleForResearchSupport).length;
  const contentCoverage={eligibleStatements,distinctExactTexts:groups.size,
   duplicateStatements:eligibleStatements-groups.size,independentSourcesVerified:false};
+ const selectedRows=rows.slice().reverse().slice(offset,offset+limit);
+ for(const row of selectedRows){
+  if(row.current&&row.associated&&row.evidence.kind==='original'&&
+    row.evidence.source==='cninfo-operator-pdf'&&row.evidence.bodyScope==='pdf-text-layer'){
+   row.financialReview=require('./fayo-e3-financial-table').reviewArchivedFinancialReport(row.evidence,{knownAt:row.recordedAt,asOf});
+  }
+ }
  return {schemaVersion:1,mode:'news-evidence-readonly',asOf,total:rows.length,offset,limit,contentCoverage,
-   nextOffset:offset+limit<rows.length?offset+limit:null,rows:rows.slice().reverse().slice(offset,offset+limit),attention:projectNewsAttention(all,{asOf,symbol}),receiptTiming:summarizeReceiptTiming(rows),
+   nextOffset:offset+limit<rows.length?offset+limit:null,rows:selectedRows,attention:projectNewsAttention(all,{asOf,symbol}),receiptTiming:summarizeReceiptTiming(rows),
    summary:{totalRevisions:rows.length,currentEvents:current.length,retractedEvents:current.filter(e=>e.supportStatus==='retracted').length,
    eligibleForResearchSupport:current.filter(e=>e.eligibleForResearchSupport).length,unknownEvents:current.filter(e=>e.supportStatus==='unknown').length},
    headHash:all.at(-1)?.eventHash||null,readonly:true,...FLAGS};

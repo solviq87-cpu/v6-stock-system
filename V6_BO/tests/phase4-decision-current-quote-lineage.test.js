@@ -96,3 +96,37 @@ test('candidate references the same original quote and retains unresolved dissen
  assert.equal(consistent.cards.length,1);
  assert.equal(consistent.qualityByCode['600001'].status,'observed-agreement');
 });
+
+test('same instrument at one instant preserves different clocks and permissions from card through risk, dispatch and freeze',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const {dashboardView}=require('../src/core/dashboard-view');
+ const {reviewRecommendationEvidence}=require('../src/core/recommendation-evidence-review');
+ const {freezeCurrentPicks}=require('../src/core/quant-picks-eod-freeze');
+ const {buildRiskWorkbench}=require('../src/core/risk-workbench');
+ const root=currentState(),code='600001',candidate=root.pool[0],quote=root.decisionQuotes[0];
+ const before=JSON.stringify(root),serverFile=require.resolve('../server.js'),source=fs.readFileSync(serverFile,'utf8');
+ const original=source.slice(source.indexOf('function paperAuthorityQuotes()'),source.indexOf('refreshPaperAuthority();',source.indexOf('function paperAuthorityQuotes()')));
+ const paper=rows=>{
+  const ctx={S:{stocks:rows,lastPx:new Map()},Date:{now:()=>now},limitPctOfCode:()=>.1,require:require('node:module').createRequire(serverFile)};
+  return vm.runInNewContext(original+'\npaperAuthorityQuotes()',ctx);
+ };
+ const result=await buildDecisionCenter(root,{now}),card=result.cards.find(row=>row.code===code);
+ assert.ok(card);assert.equal(card.strategyAt,candidate.quoteAt);assert.equal(card.quoteAt,quote.quoteAt);
+ const portfolio=paper([quote])[code];
+ assert.equal(portfolio.price,quote.price);assert.equal(portfolio.quoteAt,card.quoteAt);
+ assert.equal(portfolio.riskContext.observedAt,card.quoteAt);
+ const sig={...quote,type:'趋势票',ts:now-100,price:quote.price};
+ const dispatch=dashboardView({signals:[sig]},null,now,{pushLog:[]}).pushes.items[0];
+ assert.equal(dispatch.quoteAt,quote.quoteAt);assert.equal(dispatch.stage,'triggered');
+ assert.equal(dispatch.pushAt,null);
+ const late={...quote,quoteAt:now-15001,receivedAt:now};
+ assert.equal(paper([late])[code],undefined);
+ assert.equal(reviewRecommendationEvidence(late,{purpose:'intraday-recommendation',now}).canRecommend,false);
+ const risk=buildRiskWorkbench({accountId:'pool',now,market:{conflicts:[{code,status:'source-conflict',quoteAt:quote.quoteAt}]}});
+ assert.equal(risk.risks.find(row=>row.rootCauseId==='quote/'+code).status,'active');
+ const conflict=await buildDecisionCenter({...root,decisionQuotes:[{...quote,sourceConflict:true}]},{now});
+ assert.equal(conflict.cards.length,0);
+ const scan={asOf:now,board:'all',totalScanned:1,count:1,items:[candidate]};
+ assert.throws(()=>freezeCurrentPicks(scan,null,{now}),/16:00/);
+ assert.equal(JSON.stringify(root),before);
+});

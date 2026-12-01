@@ -1,0 +1,23 @@
+{
+  "method": "isolated Node module compilation mutations; no worktree writes",
+  "records": [
+    {
+      "id": "conflict-bypass",
+      "detected": true,
+      "exitCode": 1,
+      "sha256": "d36a33ec238572e63ca48acf69d19b4fa2c8803110f893c7936339c7ef3ed86f"
+    },
+    {
+      "id": "period-mismatch",
+      "detected": true,
+      "exitCode": 1,
+      "sha256": "603346fed554423079c04943b893625a4779e153a759ac358e72c90883139178"
+    },
+    {
+      "id": "receipt-hash-bypass",
+      "detected": true,
+      "exitCode": 1,
+      "sha256": "57a9e8d28d915b606c5f9ca5f9ca8fb97d286727c3c22d21d60fc1b6aef59ae6"
+    }
+  ]
+}

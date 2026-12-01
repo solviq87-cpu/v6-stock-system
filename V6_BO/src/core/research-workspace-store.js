@@ -42,7 +42,7 @@ function committedNames(dir){
 }
 function checkedFile(file,maxBytes){
  if(maxBytes<=0)throw Error('研究文件权限或容量无效');
- const receipt=readBoundedJsonEvidence(file,{maxBytes,minBytes:1,rejectPublic:true,invalidJsonMessage:'研究记录JSON无效'});
+ const receipt=readBoundedJsonEvidence(file,{maxBytes,minBytes:1,rejectPublic:true,invalidJsonMessage:'研究记录JSON无效，完整性校验失败'});
  if((receipt.stat.mode&0o077n)!==0n)throw Error('研究文件权限或容量无效');
  return receipt;
 }

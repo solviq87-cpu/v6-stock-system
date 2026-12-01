@@ -77,3 +77,33 @@ test('multiple actual round trips retain separate periods instead of combining t
   const report=x.sync();assert.equal(report.retracted,1);assert.equal(x.view().positions.length,2);assert.equal(x.state.trades.length,0);
   assert.match(x.state.manualLoopLinks[0].missing[0],/多个持仓期/);
 });
+
+test('frozen-list return uses the original reconciled manual settlement and retracts a corrected fee',t=>{
+  const x=setup(t),input=require('./helpers/participation-plan-fixture').fixture();
+  const day='2026-11-02',signalId='c'.repeat(64);
+  const p=P.createParticipationPlan({...input,signal:{...input.signal,signalId}});
+  const id=x.run('freeze-participation',{participationPlan:p}).recordId;
+  const {freezeBoard,dailyReview}=require('../src/core/daily-pick-review');
+  const dir=path.dirname(x.root),root=path.join(dir,'picks'),calendarFile=path.join(dir,'fixture-calendar.json');
+  const dates=[day,'2026-11-03','2026-11-04'];
+  fs.writeFileSync(calendarFile,JSON.stringify({schemaVersion:1,exchange:'SSE',source:'isolated-test-calendar',
+   firstObservedAt:'2026-11-01T01:00:00Z',from:day,to:dates.at(-1),sessions:dates.map(date=>({date,open:true}))}),{mode:0o600});
+  const card={authority:'fayo-decision-center',day,code:p.code,decisionId:signalId,reason:'隔离条件',
+   quoteBasis:{code:p.code,price:10.22,source:'tencent',quoteAt:input.now-100,receivedAt:input.now},
+   plan:{decisionId:signalId,buyLow:10,buyHigh:10.22,stop:9,target:11}};
+  const frozen=freezeBoard(root,{authority:card.authority,day,calculatedAt:input.now,schemaVersion:1,ruleVersion:'fixture',
+   sessionOpen:true,cards:[card],scan:{status:'finished'},weather:{status:'green'}},{calendarFile,now:input.now,authorize:()=>true});
+  const read=()=>{
+   const cfg={root,day,manualRoot:x.root,workspaceRoot:path.join(dir,'research'),calendarFile,
+    now:at('2026-11-03T10:06:00'),authorize:()=>true};
+   const saved=dailyReview({...cfg,save:true}),reopened=dailyReview(cfg);
+   assert.equal(saved.reviewHash,reopened.reviewHash);assert.equal(reopened.rows[0].freezeHash,frozen.hash);
+   return reopened.rows[0].execution.settledReturn;
+  };
+  const sold=record(x,id);assert.equal(read().netReturnPct,null);
+  match(x,id);const closed=read();assert.equal(closed.status,'reconciled-manual-outcome');
+  assert.equal(closed.netPnlCny,67);assert.equal(closed.costBasisCny,1027);assert.equal(closed.feesCny,11);
+  assert.ok(Math.abs(closed.netReturnPct-67/1027*100)<1e-12);assert.equal(closed.brokerVerified,false);
+  x.time('2026-11-03T10:03:00');x.run('correct-fill',{planId:id,fillId:sold.recordId,fill:{...sell,fee:'7.50'},reason:'测试更正费用'});
+  assert.equal(read().netReturnPct,null);
+});

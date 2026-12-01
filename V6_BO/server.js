@@ -10774,7 +10774,15 @@ function pushAll(text, force, opts) {
         _pushLast={ret:false,sent:false,why:r.localReview.why||'派发前新闻审核未通过',t:Date.now()};
         _release(_pushLast.why);return;
       }
-      if (r && r.ok) { _pushLast = { ret: true, sent: true, why: '', t: Date.now() }; pushLog('✅ 网关已受理(私密)', text, _extra({ channel: '飞书·私密', note: '尚未确认接收端收到；仅本人可见：' + feishuSecMask() })); return; }
+      if (r && r.ok) {
+        // The queue preserves the classifier's (ok, msg) pair. Only the
+        // accepted provider response yields (true, 'ok').
+        const accepted = r.ok === true && r.msg === 'ok';
+        _pushLast = {ret:true, sent:accepted ? true : null, why:accepted ? '' : '私密通道回执未确认', t:Date.now()};
+        pushLog(accepted ? '✅ 网关已受理(私密)' : '⚠️ 送达结果未知(私密)', text, _extra({channel:'飞书·私密',
+          detail:accepted ? 'accepted' : 'unknown', receiverConfirmed:false, note:'尚未确认接收端收到；仅本人可见：' + feishuSecMask()}));
+        return;
+      }
       // ⛔⛔ fz 轮：私密通道「结果未知」（超时/断连）时**不许退回群机器人**。
       //    消息很可能已经送到本人手上了，再往群里补一条 = 同一条内容来两遍（用户反复投诉的那种重复）；
       //    而且私密内容退回群发本身就是把"仅本人可见"的东西广播出去，两头都错。
