@@ -920,3 +920,5 @@ python3 V6_BO/scripts/build-complete-engineering-bundle.py verify --repo . --sha
 复用现有目录及血缘，新增研究只读契约，未接生产路由/调度、未修改发布目标及任何账户或数据卷。11 项隔离逻辑检查通过，原生及完整工程 CI 待精确提交。回滚仅撤销本轮提交；合并时保留 #660/#661 的现有修改。见 [契约、缺口及验证边界](V6_BO/docs/evidence-core/E1_CONTRACT_V1.md)。
 
 E1 第二轮（未发布）：原 cadence 同会话最严格冷却和只读健康回执，原生定向1/5→5/5，原及新增隔离逻辑15/15。未改来源或正式权限/部署；合并时保留 #660/#661/#662。详见 [E1 调度健康](V6_BO/docs/evidence-core/E1_CADENCE_HEALTH.md)。
+
+E1 第三轮（未发布）：原 system-readiness 响应新增 evidenceGapLedger，不新增 HTTP 路由和数据库，原就绪度/风控权限保持。新模块 Node 5/5，隔离原入口 1/1；全量与实际 HTTP 待验。无迁移，详见 [缺口台账](V6_BO/docs/evidence-core/E1_GAP_LEDGER.md)。

@@ -3,6 +3,7 @@
 // start a supplier request, persist a journal, or expose private error strings.
 const {quoteObservationView,quoteSourceAllowsUse}=require('./quote-observation-view');
 const {projectRuntimeIssues,projectScheduledTrace}=require('./runtime-trace');
+const {buildEvidenceGapLedger}=require('./evidence-gap-ledger');
 const PROTOCOL='fayo-system-readiness-v1';
 const TASKS={ztpre:'涨停前形态扫描',trendScan:'全市场趋势扫描',steadyUp:'连续收涨',bigmoney:'大单流入',similar:'相似走势跟随',pre:'启动前埋伏',learnall:'学习库入库',ztpreIngest:'涨停前入库',kbf:'K线回填'};
 const cap=10000;
@@ -240,7 +241,8 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
   {id:'production-and-runtime-acceptance',ready:false,missing:['目标部署和5/20/60真实交易日证据尚须独立核验']}
  ];
  return {schemaVersion:1,protocol:PROTOCOL,asOf:now,version:typeof version==='string'?version.slice(0,80):null,
-  instanceRole:replica?'replica':'primary',components,dependencies,runtimeTrace,scheduleTrace,selfCheck:buildSelfCheck(components),readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
+  instanceRole:replica?'replica':'primary',components,dependencies,runtimeTrace,scheduleTrace,selfCheck:buildSelfCheck(components),
+  evidenceGapLedger:buildEvidenceGapLedger({components,dependencies,asOf:now,replica:Boolean(replica)}),readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
 }
 // A fixed declared lane is not necessarily an available admission slot.
 // Preserve the current shared limit, even when the last resource sample is
