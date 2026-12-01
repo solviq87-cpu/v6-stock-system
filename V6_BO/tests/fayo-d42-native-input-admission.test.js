@@ -26,7 +26,7 @@ function run(extra=base(),python=py()){
  const req=id=>id==='../../myrules'?{evaluateOne(x){calls.fourteen.push(x);return {items:[{i:11,unknown:false}],known:8,unknown:0,hits:8,excluded:[],exclusionPending:[],verdict:'pass'};}}:
   id==='../../bazi'?{evaluate(x){calls.bazi.push(x);return {total:90,insufficient:[],coverage:{criticalMissing:[]},verdict:'可介入'};}}:
   id==='./multi-strategy-engine'?{evaluateMultiStrategy(x){calls.gpt.push(x);return {pass:true,finalScore:90,regime:{regime:'neutral'}};}}:
-  id==='./strategy-evidence-replay'?{replayStrategyEvidence(){return {researchOnly:true};}}:originalRequire(id);
+  originalRequire(id);
  new Function('require','module','exports',fs.readFileSync(sourcePath,'utf8'))(req,m,m.exports);
  const result=m.exports.runNativeDaily(history,{snapshots:{[key]:extra},pythonEvidence:{[key]:python}});
  return {result,rows:result.details.at(-1).results,calls,stock:calls.fourteen.at(-1),funds:calls.bazi.at(-1)};
