@@ -2,11 +2,13 @@
 // Explicit provider settlement statements. Fractional shares must have been
 // settled into net cash by the source; prices/entitlements are never inferred.
 const crypto=require('node:crypto');
+const {validPublication}=require('./corporate-actions');
 const round=x=>Math.round((x+Number.EPSILON)*100)/100;
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
 function validateSettlement(e,{now=Date.now()}={}){
- if(!e||!['cash-dividend','share-distribution','rights-subscription','delisting-cash','fractional-cash'].includes(e.kind)||!['eventId','actionId','sourceRecordId'].every(k=>typeof e[k]==='string'&&/^[A-Za-z0-9_.:-]{1,100}$/.test(e[k]))||!/^\d{6}$/.test(e.symbol)||e.source!=='imported'||typeof e.provider!=='string'||!e.provider.trim()||!validDate(e.effectiveDate)||typeof e.publishedAt!=='string'||!/(Z|[+-]\d{2}:\d{2})$/.test(e.publishedAt)||!Number.isFinite(Date.parse(e.publishedAt))||Date.parse(e.publishedAt)>now||Date.parse(e.effectiveDate+'T00:00:00+08:00')>now)throw Error('公司行为结算缺少有效来源、日期或已知证据');
+ if(!Number.isSafeInteger(now)||now<=0||!Number.isFinite(new Date(now).getTime()))throw Error('公司行为结算时钟无效');
+ if(!e||!['cash-dividend','share-distribution','rights-subscription','delisting-cash','fractional-cash'].includes(e.kind)||!['eventId','actionId','sourceRecordId'].every(k=>typeof e[k]==='string'&&/^[A-Za-z0-9_.:-]{1,100}$/.test(e[k]))||typeof e.symbol!=='string'||!/^\d{6}$/.test(e.symbol)||e.source!=='imported'||typeof e.provider!=='string'||!e.provider.trim()||!validDate(e.effectiveDate)||!validPublication(e.publishedAt)||Date.parse(e.publishedAt)>now||Date.parse(e.effectiveDate+'T00:00:00+08:00')>now)throw Error('公司行为结算缺少有效来源、日期或已知证据');
  if(![e.cashDelta,e.basisDelta,e.expectedCostBasis].every(x=>typeof x==='number'&&Number.isFinite(x))||!Number.isSafeInteger(e.shareDelta)||!Number.isSafeInteger(e.expectedQuantity)||e.expectedQuantity<0||e.expectedCostBasis<0||Math.abs(e.cashDelta)>1e12||Math.abs(e.basisDelta)>1e12||Math.abs(e.shareDelta)>1e12)throw Error('公司行为结算金额、整股或期初证据无效');
  if(['cash-dividend','fractional-cash'].includes(e.kind)&&(e.cashDelta<0||e.shareDelta!==0||e.basisDelta!==0))throw Error('净现金权益不得改变股份与成本');
  if(e.kind==='share-distribution'&&(e.shareDelta<=0||e.cashDelta!==0||e.basisDelta!==0))throw Error('送转股结算必须提供正整股');

@@ -33,4 +33,4 @@ function entitlement(shares,action){
   if(!Number.isFinite(cash)||!Number.isSafeInteger(Math.round(cash*100)))throw Error('公司行为现金金额超出安全分范围');
   return {shares:quantity,cash};
 }
-module.exports={corporateAction,entitlement};
+module.exports={corporateAction,entitlement,validPublication};

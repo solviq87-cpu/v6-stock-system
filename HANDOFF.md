@@ -1663,3 +1663,7 @@ PR head `1e52cb9` 的 [V6 CI](https://github.com/solviq87-cpu/v6-stock-system/ac
 
 ## 第九专项第一批来源、金融记忆与资源增量 · 2026-12-01
 原来源交叉身份门禁、金融记忆有界读取与记录时点语义、可选资源准入未知状态收紧已修改并新增10个反例。新提交CI未确认，未部署，第一批仍未闭环。旧回执与记忆若不满足门禁必须保全原始证据并独立对账。见 `V6_BO/docs/validation/fayo-deep-audit-20261201/A_GROUP_DATA_MEMORY_RESOURCES.md`。
+
+
+## 第九专项第一批IP与公司行为边界 · 2026-12-01
+原认证 IP 规范化与原公司行为结算复用严格时点规则，精确父隔离反例1/6、修后6/6。保留前序修复；全量与正式环境仍需新提交自己的验证。见 `V6_BO/docs/validation/fayo-deep-audit-20261201/A_GROUP_IP_CORPORATE_BOUNDARIES.md`。
