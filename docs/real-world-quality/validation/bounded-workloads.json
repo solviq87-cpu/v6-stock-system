@@ -1,0 +1,897 @@
+{
+  "startAt": "2026-12-01T15:01:07.818057+00:00",
+  "baseline": "2f07d70dcbd153dbacdbeb6911e6ec217c3dc586",
+  "candidate": "8c2d60792f8f23b5946c27b27df21a85ee24b9c4",
+  "pilotCandidate": "a8befbc36da0e3c933d249d38b799ec9204a6779",
+  "driverSha256": "cb7045589c4f5fd428534ebdaa513fa53190b2a96dad8630afcd9d6dff8ef975",
+  "node": "v24.22.3",
+  "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpuQuota": "400000 100000",
+  "memLimitBytes": "17179869184",
+  "externalNetworkCalls": 0,
+  "fixture": "Synthetic, local temp folders, worker threads without provider transports. Open-market driver substitutes generated rows for network. No account, delivered messages, physical clients or production traffic.",
+  "warmup": "One per process. Three measured samples except open-market native benchmark (12 waves of 6 callers per arm). Base/candidate order alternates by scenario. Sibling verification workloads share CPU.",
+  "cases": [
+    {
+      "case": "open-market",
+      "arms": [
+        {
+          "commit": "2f07d70dcbd153dbacdbeb6911e6ec217c3dc586",
+          "startedAt": "2026-12-01T15:01:07.843797+00:00",
+          "finishedAt": "2026-12-01T15:01:11.546371+00:00",
+          "report": {
+            "scenario": "open-market",
+            "result": {
+              "mode": "changed",
+              "fixture": {
+                "rows": 5000,
+                "rounds": 12,
+                "concurrentCallers": 6,
+                "providerDelayMs": 20,
+                "now": 1796004000000
+              },
+              "inputSha256": "2f41fbb439bfe181d6890b32737e21e7dba7e25da7e5de7d387561ebd7d6244e",
+              "payloadBytes": 901449,
+              "requests": 12,
+              "parses": 12,
+              "writes": 12,
+              "publications": 12,
+              "elapsedMs": 2247.92194,
+              "p50WaveMs": 175.5624150000001,
+              "p95WaveMs": 347.8964329999999,
+              "cpuUserMs": 402.526,
+              "cpuSystemMs": 59.843,
+              "processPeakRssKiB": 102300,
+              "quality": {
+                "rowsPreserved": true,
+                "originalTimePreserved": true,
+                "permissionsPreserved": true,
+                "persistedRowsIdentical": true,
+                "staleExecutionCacheEmpty": true
+              }
+            }
+          }
+        },
+        {
+          "commit": "8c2d60792f8f23b5946c27b27df21a85ee24b9c4",
+          "startedAt": "2026-12-01T15:01:11.546389+00:00",
+          "finishedAt": "2026-12-01T15:01:14.444744+00:00",
+          "report": {
+            "scenario": "open-market",
+            "result": {
+              "mode": "changed",
+              "fixture": {
+                "rows": 5000,
+                "rounds": 12,
+                "concurrentCallers": 6,
+                "providerDelayMs": 20,
+                "now": 1796004000000
+              },
+              "inputSha256": "2f41fbb439bfe181d6890b32737e21e7dba7e25da7e5de7d387561ebd7d6244e",
+              "payloadBytes": 901449,
+              "requests": 12,
+              "parses": 12,
+              "writes": 12,
+              "publications": 12,
+              "elapsedMs": 1888.2964230000002,
+              "p50WaveMs": 115.39842399999998,
+              "p95WaveMs": 339.54718,
+              "cpuUserMs": 375.369,
+              "cpuSystemMs": 49.251,
+              "processPeakRssKiB": 101180,
+              "quality": {
+                "rowsPreserved": true,
+                "originalTimePreserved": true,
+                "permissionsPreserved": true,
+                "persistedRowsIdentical": true,
+                "staleExecutionCacheEmpty": true
+              }
+            }
+          }
+        }
+      ],
+      "sameInputAndQualityCounts": true
+    },
+    {
+      "case": "multi-model",
+      "arms": [
+        {
+          "commit": "8c2d60792f8f23b5946c27b27df21a85ee24b9c4",
+          "startedAt": "2026-12-01T15:01:14.445629+00:00",
+          "finishedAt": "2026-12-01T15:01:16.531953+00:00",
+          "report": {
+            "scenario": "multi-model",
+            "node": "v24.22.3",
+            "platform": "linux",
+            "inputSha256": "4ceba9d5a5b2e0129edd77c18ac461505b2e0b4ea70e872ea442c87808be9e6a",
+            "samples": [
+              {
+                "durationMs": 436.11668899999995,
+                "cpuMs": 196.849,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "3de831e370eb2eaf2793016d8ffbdc2ec554443e6f4a7d87218f7f99018ad6bf"
+              },
+              {
+                "durationMs": 411.628958,
+                "cpuMs": 195.772,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "3de831e370eb2eaf2793016d8ffbdc2ec554443e6f4a7d87218f7f99018ad6bf"
+              },
+              {
+                "durationMs": 361.7179389999999,
+                "cpuMs": 197.191,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "3de831e370eb2eaf2793016d8ffbdc2ec554443e6f4a7d87218f7f99018ad6bf"
+              }
+            ],
+            "peakRssKiB": 74508,
+            "completedSamples": 3,
+            "result": {
+              "attempted": 3,
+              "completed": 2,
+              "admissionRejected": 1,
+              "indices": [
+                "shanghai",
+                "shenzhen",
+                "chinext",
+                "a50"
+              ],
+              "factors": [
+                3,
+                3
+              ]
+            }
+          }
+        },
+        {
+          "commit": "2f07d70dcbd153dbacdbeb6911e6ec217c3dc586",
+          "startedAt": "2026-12-01T15:01:16.531969+00:00",
+          "finishedAt": "2026-12-01T15:01:18.462839+00:00",
+          "report": {
+            "scenario": "multi-model",
+            "node": "v24.22.3",
+            "platform": "linux",
+            "inputSha256": "4ceba9d5a5b2e0129edd77c18ac461505b2e0b4ea70e872ea442c87808be9e6a",
+            "samples": [
+              {
+                "durationMs": 523.831344,
+                "cpuMs": 195.127,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "3de831e370eb2eaf2793016d8ffbdc2ec554443e6f4a7d87218f7f99018ad6bf"
+              },
+              {
+                "durationMs": 461.30176099999994,
+                "cpuMs": 237.386,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "3de831e370eb2eaf2793016d8ffbdc2ec554443e6f4a7d87218f7f99018ad6bf"
+              },
+              {
+                "durationMs": 478.5981320000001,
+                "cpuMs": 201.202,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "3de831e370eb2eaf2793016d8ffbdc2ec554443e6f4a7d87218f7f99018ad6bf"
+              }
+            ],
+            "peakRssKiB": 73588,
+            "completedSamples": 3,
+            "result": {
+              "attempted": 3,
+              "completed": 2,
+              "admissionRejected": 1,
+              "indices": [
+                "shanghai",
+                "shenzhen",
+                "chinext",
+                "a50"
+              ],
+              "factors": [
+                3,
+                3
+              ]
+            }
+          }
+        }
+      ],
+      "sameInput": true,
+      "identicalObservedResult": true
+    },
+    {
+      "case": "backtest",
+      "arms": [
+        {
+          "commit": "2f07d70dcbd153dbacdbeb6911e6ec217c3dc586",
+          "startedAt": "2026-12-01T15:01:18.464286+00:00",
+          "finishedAt": "2026-12-01T15:01:22.146515+00:00",
+          "report": {
+            "scenario": "backtest",
+            "node": "v24.22.3",
+            "platform": "linux",
+            "inputSha256": "61e561d954a368e45b4ee3188db05b70fa8c56af5258b23dead4f1f7a312bbd5",
+            "samples": [
+              {
+                "durationMs": 562.2482459999999,
+                "cpuMs": 426.172,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "33eb8924983860df58560ea2a76cd70cad441cae6264ce1863cc7d99c9f1e3f7"
+              },
+              {
+                "durationMs": 629.528425,
+                "cpuMs": 427.118,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "33eb8924983860df58560ea2a76cd70cad441cae6264ce1863cc7d99c9f1e3f7"
+              },
+              {
+                "durationMs": 762.1935830000002,
+                "cpuMs": 481.228,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "33eb8924983860df58560ea2a76cd70cad441cae6264ce1863cc7d99c9f1e3f7"
+              }
+            ],
+            "peakRssKiB": 89808,
+            "completedSamples": 3,
+            "result": {
+              "inputBars": 192,
+              "cutoffs": [
+                "2025-07-16",
+                "2025-07-17",
+                "2025-07-18",
+                "2025-07-21"
+              ],
+              "counts": [
+                15,
+                15,
+                15,
+                15
+              ],
+              "hashes": [
+                "b9fb4df9c1fed9b3878208ad40079d0c1a97eb0cc86f95d60126615477fb96de",
+                "b9fb4df9c1fed9b3878208ad40079d0c1a97eb0cc86f95d60126615477fb96de",
+                "b9fb4df9c1fed9b3878208ad40079d0c1a97eb0cc86f95d60126615477fb96de",
+                "b9fb4df9c1fed9b3878208ad40079d0c1a97eb0cc86f95d60126615477fb96de"
+              ]
+            }
+          }
+        },
+        {
+          "commit": "8c2d60792f8f23b5946c27b27df21a85ee24b9c4",
+          "startedAt": "2026-12-01T15:01:22.146534+00:00",
+          "finishedAt": "2026-12-01T15:01:30.394766+00:00",
+          "report": {
+            "scenario": "backtest",
+            "node": "v24.22.3",
+            "platform": "linux",
+            "inputSha256": "61e561d954a368e45b4ee3188db05b70fa8c56af5258b23dead4f1f7a312bbd5",
+            "samples": [
+              {
+                "durationMs": 1759.8269670000004,
+                "cpuMs": 518.406,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "33eb8924983860df58560ea2a76cd70cad441cae6264ce1863cc7d99c9f1e3f7"
+              },
+              {
+                "durationMs": 1481.2261129999997,
+                "cpuMs": 608.641,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "33eb8924983860df58560ea2a76cd70cad441cae6264ce1863cc7d99c9f1e3f7"
+              },
+              {
+                "durationMs": 1212.3565320000007,
+                "cpuMs": 594.44,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "33eb8924983860df58560ea2a76cd70cad441cae6264ce1863cc7d99c9f1e3f7"
+              }
+            ],
+            "peakRssKiB": 90312,
+            "completedSamples": 3,
+            "result": {
+              "inputBars": 192,
+              "cutoffs": [
+                "2025-07-16",
+                "2025-07-17",
+                "2025-07-18",
+                "2025-07-21"
+              ],
+              "counts": [
+                15,
+                15,
+                15,
+                15
+              ],
+              "hashes": [
+                "b9fb4df9c1fed9b3878208ad40079d0c1a97eb0cc86f95d60126615477fb96de",
+                "b9fb4df9c1fed9b3878208ad40079d0c1a97eb0cc86f95d60126615477fb96de",
+                "b9fb4df9c1fed9b3878208ad40079d0c1a97eb0cc86f95d60126615477fb96de",
+                "b9fb4df9c1fed9b3878208ad40079d0c1a97eb0cc86f95d60126615477fb96de"
+              ]
+            }
+          }
+        }
+      ],
+      "sameInput": true,
+      "identicalObservedResult": true
+    },
+    {
+      "case": "notice-text",
+      "arms": [
+        {
+          "commit": "8c2d60792f8f23b5946c27b27df21a85ee24b9c4",
+          "startedAt": "2026-12-01T15:01:30.396094+00:00",
+          "finishedAt": "2026-12-01T15:01:30.723532+00:00",
+          "report": {
+            "scenario": "notice-text",
+            "node": "v24.22.3",
+            "platform": "linux",
+            "inputSha256": "9ae53fa1cedd65e60704b9e8fe8674baac3f13317709b6b4dab36e6f4cfe5817",
+            "samples": [
+              {
+                "durationMs": 53.245436,
+                "cpuMs": 20.824,
+                "inputBlocks": 0,
+                "outputBlocks": 280,
+                "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+              },
+              {
+                "durationMs": 45.61226099999999,
+                "cpuMs": 21.99,
+                "inputBlocks": 0,
+                "outputBlocks": 272,
+                "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+              },
+              {
+                "durationMs": 72.77310799999998,
+                "cpuMs": 18.399,
+                "inputBlocks": 0,
+                "outputBlocks": 280,
+                "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+              }
+            ],
+            "peakRssKiB": 45612,
+            "completedSamples": 3,
+            "result": {
+              "appended": 32,
+              "reused": 32,
+              "read": 32,
+              "headHash": "39359276eced4f0f8880f5561eec89b8dab6d982d95bca922bd33fa619835d21"
+            }
+          }
+        },
+        {
+          "commit": "2f07d70dcbd153dbacdbeb6911e6ec217c3dc586",
+          "startedAt": "2026-12-01T15:01:30.723548+00:00",
+          "finishedAt": "2026-12-01T15:01:31.218412+00:00",
+          "report": {
+            "scenario": "notice-text",
+            "node": "v24.22.3",
+            "platform": "linux",
+            "inputSha256": "9ae53fa1cedd65e60704b9e8fe8674baac3f13317709b6b4dab36e6f4cfe5817",
+            "samples": [
+              {
+                "durationMs": 50.637248,
+                "cpuMs": 29.108,
+                "inputBlocks": 0,
+                "outputBlocks": 272,
+                "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+              },
+              {
+                "durationMs": 83.534806,
+                "cpuMs": 22.031,
+                "inputBlocks": 0,
+                "outputBlocks": 272,
+                "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+              },
+              {
+                "durationMs": 26.61035099999998,
+                "cpuMs": 14.193,
+                "inputBlocks": 0,
+                "outputBlocks": 272,
+                "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+              }
+            ],
+            "peakRssKiB": 45956,
+            "completedSamples": 3,
+            "result": {
+              "appended": 32,
+              "reused": 32,
+              "read": 32,
+              "headHash": "39359276eced4f0f8880f5561eec89b8dab6d982d95bca922bd33fa619835d21"
+            }
+          }
+        }
+      ],
+      "sameInput": true,
+      "identicalObservedResult": true
+    },
+    {
+      "case": "closing-freeze",
+      "arms": [
+        {
+          "commit": "2f07d70dcbd153dbacdbeb6911e6ec217c3dc586",
+          "startedAt": "2026-12-01T15:01:31.223386+00:00",
+          "finishedAt": "2026-12-01T15:01:31.287773+00:00",
+          "report": {
+            "scenario": "closing-freeze",
+            "node": "v24.22.3",
+            "platform": "linux",
+            "inputSha256": "c7eacc3bb3edff05efd461627af20875ffd5d2d5d1620517d8764fbe4ac91861",
+            "samples": [
+              {
+                "durationMs": 1.9870049999999964,
+                "cpuMs": 1.429,
+                "inputBlocks": 0,
+                "outputBlocks": 24,
+                "resultHash": "d388b772d2ca361950c75b3659084af1a5c1897bb6aa3dadf9dcacf1601f1372"
+              },
+              {
+                "durationMs": 2.2830119999999994,
+                "cpuMs": 1.604,
+                "inputBlocks": 0,
+                "outputBlocks": 24,
+                "resultHash": "d388b772d2ca361950c75b3659084af1a5c1897bb6aa3dadf9dcacf1601f1372"
+              },
+              {
+                "durationMs": 2.492678000000005,
+                "cpuMs": 1.983,
+                "inputBlocks": 0,
+                "outputBlocks": 24,
+                "resultHash": "d388b772d2ca361950c75b3659084af1a5c1897bb6aa3dadf9dcacf1601f1372"
+              }
+            ],
+            "peakRssKiB": 35028,
+            "completedSamples": 3,
+            "result": {
+              "ok": true,
+              "mode": "frozen-quant-picks-eod",
+              "signalCount": 24,
+              "frozenAt": 1794211440000,
+              "fingerprint": "9de454c90faa1b81cb45c047bfe84d5dbc9212ab6bbedeb0420dd1f7c2736696",
+              "canTrade": false,
+              "prospectiveCertified": false
+            }
+          }
+        },
+        {
+          "commit": "8c2d60792f8f23b5946c27b27df21a85ee24b9c4",
+          "startedAt": "2026-12-01T15:01:31.287787+00:00",
+          "finishedAt": "2026-12-01T15:01:31.372073+00:00",
+          "report": {
+            "scenario": "closing-freeze",
+            "node": "v24.22.3",
+            "platform": "linux",
+            "inputSha256": "c7eacc3bb3edff05efd461627af20875ffd5d2d5d1620517d8764fbe4ac91861",
+            "samples": [
+              {
+                "durationMs": 2.848815000000002,
+                "cpuMs": 1.932,
+                "inputBlocks": 0,
+                "outputBlocks": 24,
+                "resultHash": "4e1acf551e7dd8d44f72329c2a9005f6f3cb1fac245139ad6d7ceadfc9635380"
+              },
+              {
+                "durationMs": 2.947052999999997,
+                "cpuMs": 1.935,
+                "inputBlocks": 0,
+                "outputBlocks": 24,
+                "resultHash": "4e1acf551e7dd8d44f72329c2a9005f6f3cb1fac245139ad6d7ceadfc9635380"
+              },
+              {
+                "durationMs": 2.9016049999999964,
+                "cpuMs": 2.038,
+                "inputBlocks": 0,
+                "outputBlocks": 24,
+                "resultHash": "4e1acf551e7dd8d44f72329c2a9005f6f3cb1fac245139ad6d7ceadfc9635380"
+              }
+            ],
+            "peakRssKiB": 35284,
+            "completedSamples": 3,
+            "result": {
+              "ok": true,
+              "mode": "frozen-quant-picks-eod",
+              "signalCount": 24,
+              "frozenAt": 1794211440000,
+              "fingerprint": "dd3c14b23c27ed813dacb326908005f50ec317bc8eed404d3e233afc328eee20",
+              "canTrade": false,
+              "prospectiveCertified": false
+            }
+          }
+        }
+      ],
+      "sameInput": true,
+      "identicalObservedResult": false
+    },
+    {
+      "case": "learning-rows",
+      "arms": [
+        {
+          "commit": "8c2d60792f8f23b5946c27b27df21a85ee24b9c4",
+          "startedAt": "2026-12-01T15:01:31.372748+00:00",
+          "finishedAt": "2026-12-01T15:01:39.016494+00:00",
+          "report": {
+            "scenario": "learning-rows",
+            "node": "v24.22.3",
+            "platform": "linux",
+            "inputSha256": "61e561d954a368e45b4ee3188db05b70fa8c56af5258b23dead4f1f7a312bbd5",
+            "samples": [
+              {
+                "durationMs": 526.3935139999999,
+                "cpuMs": 402.245,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "ea94b49f2899bf86c5c0abb5f018067521f168a97543290e25dd041d0061cb97"
+              },
+              {
+                "durationMs": 421.97106899999994,
+                "cpuMs": 387.13,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "ea94b49f2899bf86c5c0abb5f018067521f168a97543290e25dd041d0061cb97"
+              },
+              {
+                "durationMs": 5485.9730230000005,
+                "cpuMs": 508.948,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "ea94b49f2899bf86c5c0abb5f018067521f168a97543290e25dd041d0061cb97"
+              }
+            ],
+            "peakRssKiB": 90284,
+            "completedSamples": 3,
+            "result": {
+              "inputBars": 192,
+              "cutoffs": [
+                "2025-07-16",
+                "2025-07-17",
+                "2025-07-18",
+                "2025-07-21"
+              ],
+              "counts": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "hashes": [
+                "0e06d36d6c9879010575b04c835921409be359c7acb82d8950dcc9d5b793c275",
+                "0e06d36d6c9879010575b04c835921409be359c7acb82d8950dcc9d5b793c275",
+                "0e06d36d6c9879010575b04c835921409be359c7acb82d8950dcc9d5b793c275",
+                "0e06d36d6c9879010575b04c835921409be359c7acb82d8950dcc9d5b793c275"
+              ]
+            }
+          }
+        },
+        {
+          "commit": "2f07d70dcbd153dbacdbeb6911e6ec217c3dc586",
+          "startedAt": "2026-12-01T15:01:39.016511+00:00",
+          "finishedAt": "2026-12-01T15:01:46.841672+00:00",
+          "report": {
+            "scenario": "learning-rows",
+            "node": "v24.22.3",
+            "platform": "linux",
+            "inputSha256": "61e561d954a368e45b4ee3188db05b70fa8c56af5258b23dead4f1f7a312bbd5",
+            "samples": [
+              {
+                "durationMs": 1855.7811189999998,
+                "cpuMs": 486.273,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "ea94b49f2899bf86c5c0abb5f018067521f168a97543290e25dd041d0061cb97"
+              },
+              {
+                "durationMs": 1849.9421190000003,
+                "cpuMs": 695.334,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "ea94b49f2899bf86c5c0abb5f018067521f168a97543290e25dd041d0061cb97"
+              },
+              {
+                "durationMs": 2580.7745969999996,
+                "cpuMs": 589.244,
+                "inputBlocks": 0,
+                "outputBlocks": 0,
+                "resultHash": "ea94b49f2899bf86c5c0abb5f018067521f168a97543290e25dd041d0061cb97"
+              }
+            ],
+            "peakRssKiB": 90552,
+            "completedSamples": 3,
+            "result": {
+              "inputBars": 192,
+              "cutoffs": [
+                "2025-07-16",
+                "2025-07-17",
+                "2025-07-18",
+                "2025-07-21"
+              ],
+              "counts": [
+                9,
+                9,
+                9,
+                9
+              ],
+              "hashes": [
+                "0e06d36d6c9879010575b04c835921409be359c7acb82d8950dcc9d5b793c275",
+                "0e06d36d6c9879010575b04c835921409be359c7acb82d8950dcc9d5b793c275",
+                "0e06d36d6c9879010575b04c835921409be359c7acb82d8950dcc9d5b793c275",
+                "0e06d36d6c9879010575b04c835921409be359c7acb82d8950dcc9d5b793c275"
+              ]
+            }
+          }
+        }
+      ],
+      "sameInput": true,
+      "identicalObservedResult": true
+    }
+  ],
+  "finishedAt": "2026-12-01T15:01:46.841695+00:00",
+  "pilotRaw": {
+    "backtest": {
+      "scenario": "backtest",
+      "node": "v24.22.3",
+      "platform": "linux",
+      "inputSha256": "61e561d954a368e45b4ee3188db05b70fa8c56af5258b23dead4f1f7a312bbd5",
+      "samples": [
+        {
+          "durationMs": 423.918217,
+          "cpuMs": 437.366,
+          "inputBlocks": 0,
+          "outputBlocks": 0,
+          "resultHash": "33eb8924983860df58560ea2a76cd70cad441cae6264ce1863cc7d99c9f1e3f7"
+        },
+        {
+          "durationMs": 393.494136,
+          "cpuMs": 404.559,
+          "inputBlocks": 0,
+          "outputBlocks": 0,
+          "resultHash": "33eb8924983860df58560ea2a76cd70cad441cae6264ce1863cc7d99c9f1e3f7"
+        },
+        {
+          "durationMs": 372.2928979999999,
+          "cpuMs": 388.638,
+          "inputBlocks": 0,
+          "outputBlocks": 0,
+          "resultHash": "33eb8924983860df58560ea2a76cd70cad441cae6264ce1863cc7d99c9f1e3f7"
+        }
+      ],
+      "peakRssKiB": 95252,
+      "completedSamples": 3,
+      "result": {
+        "inputBars": 192,
+        "cutoffs": [
+          "2025-07-16",
+          "2025-07-17",
+          "2025-07-18",
+          "2025-07-21"
+        ],
+        "counts": [
+          15,
+          15,
+          15,
+          15
+        ],
+        "hashes": [
+          "b9fb4df9c1fed9b3878208ad40079d0c1a97eb0cc86f95d60126615477fb96de",
+          "b9fb4df9c1fed9b3878208ad40079d0c1a97eb0cc86f95d60126615477fb96de",
+          "b9fb4df9c1fed9b3878208ad40079d0c1a97eb0cc86f95d60126615477fb96de",
+          "b9fb4df9c1fed9b3878208ad40079d0c1a97eb0cc86f95d60126615477fb96de"
+        ]
+      }
+    },
+    "closing-freeze": {
+      "scenario": "closing-freeze",
+      "node": "v24.22.3",
+      "platform": "linux",
+      "inputSha256": "c7eacc3bb3edff05efd461627af20875ffd5d2d5d1620517d8764fbe4ac91861",
+      "samples": [
+        {
+          "durationMs": 2.2838330000000013,
+          "cpuMs": 1.476,
+          "inputBlocks": 0,
+          "outputBlocks": 24,
+          "resultHash": "4e1acf551e7dd8d44f72329c2a9005f6f3cb1fac245139ad6d7ceadfc9635380"
+        },
+        {
+          "durationMs": 2.265094000000005,
+          "cpuMs": 1.689,
+          "inputBlocks": 0,
+          "outputBlocks": 24,
+          "resultHash": "4e1acf551e7dd8d44f72329c2a9005f6f3cb1fac245139ad6d7ceadfc9635380"
+        },
+        {
+          "durationMs": 2.6911970000000025,
+          "cpuMs": 1.85,
+          "inputBlocks": 0,
+          "outputBlocks": 24,
+          "resultHash": "4e1acf551e7dd8d44f72329c2a9005f6f3cb1fac245139ad6d7ceadfc9635380"
+        }
+      ],
+      "peakRssKiB": 35020,
+      "completedSamples": 3,
+      "result": {
+        "ok": true,
+        "mode": "frozen-quant-picks-eod",
+        "signalCount": 24,
+        "frozenAt": 1794211440000,
+        "fingerprint": "dd3c14b23c27ed813dacb326908005f50ec317bc8eed404d3e233afc328eee20",
+        "canTrade": false,
+        "prospectiveCertified": false
+      }
+    },
+    "learning-rows": {
+      "scenario": "learning-rows",
+      "node": "v24.22.3",
+      "platform": "linux",
+      "inputSha256": "61e561d954a368e45b4ee3188db05b70fa8c56af5258b23dead4f1f7a312bbd5",
+      "samples": [
+        {
+          "durationMs": 402.7825139999999,
+          "cpuMs": 430.322,
+          "inputBlocks": 0,
+          "outputBlocks": 0,
+          "resultHash": "ea94b49f2899bf86c5c0abb5f018067521f168a97543290e25dd041d0061cb97"
+        },
+        {
+          "durationMs": 377.01222600000006,
+          "cpuMs": 390.136,
+          "inputBlocks": 0,
+          "outputBlocks": 0,
+          "resultHash": "ea94b49f2899bf86c5c0abb5f018067521f168a97543290e25dd041d0061cb97"
+        },
+        {
+          "durationMs": 366.3456329999999,
+          "cpuMs": 381.35,
+          "inputBlocks": 0,
+          "outputBlocks": 0,
+          "resultHash": "ea94b49f2899bf86c5c0abb5f018067521f168a97543290e25dd041d0061cb97"
+        }
+      ],
+      "peakRssKiB": 90524,
+      "completedSamples": 3,
+      "result": {
+        "inputBars": 192,
+        "cutoffs": [
+          "2025-07-16",
+          "2025-07-17",
+          "2025-07-18",
+          "2025-07-21"
+        ],
+        "counts": [
+          9,
+          9,
+          9,
+          9
+        ],
+        "hashes": [
+          "0e06d36d6c9879010575b04c835921409be359c7acb82d8950dcc9d5b793c275",
+          "0e06d36d6c9879010575b04c835921409be359c7acb82d8950dcc9d5b793c275",
+          "0e06d36d6c9879010575b04c835921409be359c7acb82d8950dcc9d5b793c275",
+          "0e06d36d6c9879010575b04c835921409be359c7acb82d8950dcc9d5b793c275"
+        ]
+      }
+    },
+    "multi-model": {
+      "scenario": "multi-model",
+      "node": "v24.22.3",
+      "platform": "linux",
+      "inputSha256": "4ceba9d5a5b2e0129edd77c18ac461505b2e0b4ea70e872ea442c87808be9e6a",
+      "samples": [
+        {
+          "durationMs": 96.918001,
+          "cpuMs": 143.49,
+          "inputBlocks": 0,
+          "outputBlocks": 0,
+          "resultHash": "3de831e370eb2eaf2793016d8ffbdc2ec554443e6f4a7d87218f7f99018ad6bf"
+        },
+        {
+          "durationMs": 99.76302899999996,
+          "cpuMs": 167.31,
+          "inputBlocks": 0,
+          "outputBlocks": 0,
+          "resultHash": "3de831e370eb2eaf2793016d8ffbdc2ec554443e6f4a7d87218f7f99018ad6bf"
+        },
+        {
+          "durationMs": 90.57411300000001,
+          "cpuMs": 167.121,
+          "inputBlocks": 0,
+          "outputBlocks": 0,
+          "resultHash": "3de831e370eb2eaf2793016d8ffbdc2ec554443e6f4a7d87218f7f99018ad6bf"
+        }
+      ],
+      "peakRssKiB": 70548,
+      "completedSamples": 3,
+      "result": {
+        "attempted": 3,
+        "completed": 2,
+        "admissionRejected": 1,
+        "indices": [
+          "shanghai",
+          "shenzhen",
+          "chinext",
+          "a50"
+        ],
+        "factors": [
+          3,
+          3
+        ]
+      }
+    },
+    "notice-text": {
+      "scenario": "notice-text",
+      "node": "v24.22.3",
+      "platform": "linux",
+      "inputSha256": "9ae53fa1cedd65e60704b9e8fe8674baac3f13317709b6b4dab36e6f4cfe5817",
+      "samples": [
+        {
+          "durationMs": 32.59742299999999,
+          "cpuMs": 23.04,
+          "inputBlocks": 0,
+          "outputBlocks": 256,
+          "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+        },
+        {
+          "durationMs": 25.477458,
+          "cpuMs": 15.45,
+          "inputBlocks": 0,
+          "outputBlocks": 256,
+          "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+        },
+        {
+          "durationMs": 25.269395000000003,
+          "cpuMs": 12.75,
+          "inputBlocks": 0,
+          "outputBlocks": 256,
+          "resultHash": "769d35d6c451c7030e0d47b5f241f3b55b4516928c1043d67a6305479d7191ce"
+        }
+      ],
+      "peakRssKiB": 44736,
+      "completedSamples": 3,
+      "result": {
+        "appended": 32,
+        "reused": 32,
+        "read": 32,
+        "headHash": "39359276eced4f0f8880f5561eec89b8dab6d982d95bca922bd33fa619835d21"
+      }
+    },
+    "open-market": {
+      "scenario": "open-market",
+      "result": {
+        "mode": "changed",
+        "fixture": {
+          "rows": 5000,
+          "rounds": 12,
+          "concurrentCallers": 6,
+          "providerDelayMs": 20,
+          "now": 1796004000000
+        },
+        "inputSha256": "2f41fbb439bfe181d6890b32737e21e7dba7e25da7e5de7d387561ebd7d6244e",
+        "payloadBytes": 901449,
+        "requests": 12,
+        "parses": 12,
+        "writes": 12,
+        "publications": 12,
+        "elapsedMs": 554.259016,
+        "p50WaveMs": 42.214170000000024,
+        "p95WaveMs": 96.24257499999999,
+        "cpuUserMs": 292.338,
+        "cpuSystemMs": 57.39,
+        "processPeakRssKiB": 101404,
+        "quality": {
+          "rowsPreserved": true,
+          "originalTimePreserved": true,
+          "permissionsPreserved": true,
+          "persistedRowsIdentical": true,
+          "staleExecutionCacheEmpty": true
+        }
+      }
+    }
+  }
+}

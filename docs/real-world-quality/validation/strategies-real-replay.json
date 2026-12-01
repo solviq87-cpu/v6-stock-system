@@ -1,0 +1,236 @@
+{
+  "executedAt": "2026-12-01T14:57:57.919Z",
+  "node": "v24.22.3",
+  "networkCalls": 0,
+  "actualPerformanceVerified": false,
+  "nativeSourceReplay": {
+    "scope": "original-four-native-systems-on-the-same-archived-security-and-session",
+    "historySha256": "f63d4657effefad28c0dbd4a864bf93dbde65c31df82b449edea9d464d203ba5",
+    "rawResponseSha256": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+    "provider": "sina",
+    "symbol": "600000",
+    "asOf": "2026-11-27",
+    "firstObservedAt": 1795794481090,
+    "bars": 120,
+    "candidateSecurityDates": 120,
+    "nativeDecisions": 480,
+    "matchedFeasibleSecurityDates": 0,
+    "unknownDecision": 120,
+    "feedIntegrityVerified": true,
+    "sourceIndependentlyCertified": false,
+    "systems": {
+      "fourteen": {
+        "funnel": {
+          "attemptedPool": 120,
+          "selected": 0,
+          "notSelected": 0,
+          "unknown": 120,
+          "missingDecision": 0,
+          "selectedUnobservable": 0,
+          "notSelectedUnobservable": 0
+        },
+        "decisions": 0,
+        "selected": 0,
+        "notSelected": 0,
+        "meanCashBaselinePolicyReturnPct": null,
+        "missedPositiveOpportunityCount": 0,
+        "meanMissedPositiveOpportunityPct": null,
+        "avoidedNegativeOpportunityCount": 0,
+        "meanAvoidedNegativeOpportunityPct": null,
+        "receiptUnknownOrPartial": 0,
+        "evaluatorVersions": [],
+        "mixedVersions": false
+      },
+      "bazi": {
+        "funnel": {
+          "attemptedPool": 120,
+          "selected": 0,
+          "notSelected": 0,
+          "unknown": 120,
+          "missingDecision": 0,
+          "selectedUnobservable": 0,
+          "notSelectedUnobservable": 0
+        },
+        "decisions": 0,
+        "selected": 0,
+        "notSelected": 0,
+        "meanCashBaselinePolicyReturnPct": null,
+        "missedPositiveOpportunityCount": 0,
+        "meanMissedPositiveOpportunityPct": null,
+        "avoidedNegativeOpportunityCount": 0,
+        "meanAvoidedNegativeOpportunityPct": null,
+        "receiptUnknownOrPartial": 0,
+        "evaluatorVersions": [],
+        "mixedVersions": false
+      },
+      "gpt": {
+        "funnel": {
+          "attemptedPool": 120,
+          "selected": 0,
+          "notSelected": 0,
+          "unknown": 120,
+          "missingDecision": 0,
+          "selectedUnobservable": 0,
+          "notSelectedUnobservable": 0
+        },
+        "decisions": 0,
+        "selected": 0,
+        "notSelected": 0,
+        "meanCashBaselinePolicyReturnPct": null,
+        "missedPositiveOpportunityCount": 0,
+        "meanMissedPositiveOpportunityPct": null,
+        "avoidedNegativeOpportunityCount": 0,
+        "meanAvoidedNegativeOpportunityPct": null,
+        "receiptUnknownOrPartial": 0,
+        "evaluatorVersions": [],
+        "mixedVersions": false
+      },
+      "python": {
+        "funnel": {
+          "attemptedPool": 120,
+          "selected": 0,
+          "notSelected": 0,
+          "unknown": 120,
+          "missingDecision": 0,
+          "selectedUnobservable": 0,
+          "notSelectedUnobservable": 0
+        },
+        "decisions": 0,
+        "selected": 0,
+        "notSelected": 0,
+        "meanCashBaselinePolicyReturnPct": null,
+        "missedPositiveOpportunityCount": 0,
+        "meanMissedPositiveOpportunityPct": null,
+        "avoidedNegativeOpportunityCount": 0,
+        "meanAvoidedNegativeOpportunityPct": null,
+        "receiptUnknownOrPartial": 0,
+        "evaluatorVersions": [],
+        "mixedVersions": false
+      }
+    }
+  },
+  "originalProspectiveProtocol": {
+    "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+    "freezeRecordedAt": 1796043950980,
+    "protocolFingerprint": "5e3ad54649801ba63f35da6cc7a5097191a5907b4a23d46b65b5a06722de7811",
+    "symbol": "600000",
+    "asOf": 1796043998199,
+    "originalDecisionDay": "2026-11-30",
+    "systemCount": 4,
+    "preregisteredAttempts": 16,
+    "allHorizonAttempts": 16,
+    "tradeRequestsIssuedByThisReplay": 0,
+    "byHorizon": [
+      {
+        "horizon": 5,
+        "attempts": 4,
+        "passed": 0,
+        "rejected": 0,
+        "unknown": 4,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeled": 0,
+        "groupedNetReturnPct": [
+          {
+            "system": "fourteen",
+            "mean": null
+          },
+          {
+            "system": "bazi",
+            "mean": null
+          },
+          {
+            "system": "gpt",
+            "mean": null
+          },
+          {
+            "system": "python",
+            "mean": null
+          }
+        ]
+      },
+      {
+        "horizon": 20,
+        "attempts": 4,
+        "passed": 0,
+        "rejected": 0,
+        "unknown": 4,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeled": 0,
+        "groupedNetReturnPct": [
+          {
+            "system": "fourteen",
+            "mean": null
+          },
+          {
+            "system": "bazi",
+            "mean": null
+          },
+          {
+            "system": "gpt",
+            "mean": null
+          },
+          {
+            "system": "python",
+            "mean": null
+          }
+        ]
+      },
+      {
+        "horizon": 60,
+        "attempts": 4,
+        "passed": 0,
+        "rejected": 0,
+        "unknown": 4,
+        "pending": 0,
+        "missing": 0,
+        "blocked": 0,
+        "modeled": 0,
+        "groupedNetReturnPct": [
+          {
+            "system": "fourteen",
+            "mean": null
+          },
+          {
+            "system": "bazi",
+            "mean": null
+          },
+          {
+            "system": "gpt",
+            "mean": null
+          },
+          {
+            "system": "python",
+            "mean": null
+          }
+        ]
+      }
+    ],
+    "canTrade": false,
+    "canNotify": false
+  },
+  "newGrossObservationProtocol": {
+    "specification": {
+      "version": 1,
+      "horizons": [
+        1,
+        5,
+        20,
+        60
+      ],
+      "eligibility": "freeze-at-or-after-signal-and-before-next-declared-session-open-Asia/Shanghai",
+      "target": "Nth-declared-session-close",
+      "baseline": "signal-day-unadjusted-close",
+      "returnBasis": "gross-price-change-before-costs",
+      "missing": "no-imputation-no-shifting",
+      "corporateAction": "unresolved-excluded",
+      "promotion": "research-only"
+    },
+    "specificationSha256": "570271ff2171c9cd43716bbd22435ea83452e65f8dd5d64c7600e21168354f5a",
+    "newRealReceiptsEvaluated": 0,
+    "reason": "No new timely frozen gross-price cohort supplied. Original November paper-study enrolment is retained under its own contract."
+  }
+}

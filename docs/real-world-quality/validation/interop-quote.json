@@ -1,0 +1,166 @@
+{
+  "checkedAt": "2026-12-01T14:54:54.433Z",
+  "kind": "public-probe-and-original-consumer-replay",
+  "receipts": [
+    {
+      "url": "https://qt.gtimg.cn/q=sh600000",
+      "status": 200,
+      "startedAt": 1796136893531,
+      "receivedAt": 1796136894430,
+      "capturedBytes": 528,
+      "completeBodyWithinLimit": true,
+      "sha256": "54efcc9dede7c8cf89ee467e349e56a445f30f9e45d4888be318b7412591e470"
+    }
+  ],
+  "probe": {
+    "schemaVersion": 1,
+    "mode": "public-quote-probe",
+    "code": "600000",
+    "generatedAt": 1796136894433,
+    "probeOnly": true,
+    "canTrade": false,
+    "verifiedLive": false,
+    "paidServicesUsed": false,
+    "sources": [
+      {
+        "id": "tencent",
+        "status": "stale-or-invalid",
+        "lastQuote": {
+          "exchange": "SH",
+          "code": "600000",
+          "currency": "CNY",
+          "adjustment": "unadjusted",
+          "volumeUnit": "share",
+          "status": "normal",
+          "timestamp": 1796112887000,
+          "price": 10.26,
+          "previousClose": 10.23,
+          "volume": 73191500
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "id": "tencent",
+        "firstStatus": "stale-or-invalid",
+        "retried": false
+      }
+    ],
+    "warning": "一次性公开地址连通检查；非付费API、持续采集、交易所认证或商业转发许可。旧价格只作带日期快照。"
+  },
+  "projection": {
+    "schemaVersion": 1,
+    "status": "snapshot-only",
+    "code": "600000",
+    "checkedAt": 1796136894433,
+    "canTrade": false,
+    "verifiedLive": false,
+    "paidServicesUsed": false,
+    "sources": [
+      {
+        "id": "tencent",
+        "status": "dated-snapshot",
+        "quote": {
+          "exchange": "SH",
+          "code": "600000",
+          "currency": "CNY",
+          "adjustment": "unadjusted",
+          "volumeUnit": "share",
+          "status": "market-state-unverified",
+          "timestamp": 1796112887000,
+          "price": 10.26,
+          "previousClose": 10.23,
+          "volume": 73191500,
+          "quoteAt": 1796112887000,
+          "quoteTime": "2026-12-01T08:14:47.000Z",
+          "freshness": "not-realtime"
+        }
+      }
+    ],
+    "pageLinks": [
+      {
+        "id": "eastmoney",
+        "name": "东方财富",
+        "url": "https://quote.eastmoney.com/sh600000.html"
+      },
+      {
+        "id": "tonghuashun",
+        "name": "同花顺",
+        "url": "https://stockpage.10jqka.com.cn/600000/"
+      },
+      {
+        "id": "sina",
+        "name": "新浪财经",
+        "url": "https://finance.sina.com.cn/realstock/company/sh600000/5g.shtml"
+      },
+      {
+        "id": "xueqiu",
+        "name": "雪球",
+        "url": "https://xueqiu.com/S/SH600000"
+      }
+    ]
+  },
+  "instantReview": {
+    "schemaVersion": 1,
+    "purpose": "intraday-recommendation",
+    "decision": "contra",
+    "support": [
+      {
+        "code": "OBSERVED_POSITIVE_ACTIVITY",
+        "message": "同一原始行至少有一项正成交量或正成交额。",
+        "fields": {
+          "volume": 73191500,
+          "amount": null
+        }
+      }
+    ],
+    "contra": [
+      {
+        "code": "INVALID_QUOTE_TIMING",
+        "message": "原始报价过期、未来、跨日或接收顺序无效。",
+        "fields": {
+          "reason": "stale-original-time",
+          "quoteAt": 1796112887000,
+          "receivedAt": 1796136894433
+        }
+      }
+    ],
+    "missing": [],
+    "reasons": [
+      "原始报价过期、未来、跨日或接收顺序无效。",
+      "同一原始行至少有一项正成交量或正成交额。"
+    ],
+    "canRecommend": false,
+    "canObserve": false,
+    "canBroadcast": false,
+    "quote": {
+      "quoteAt": 1796112887000,
+      "quoteSource": "tencent",
+      "source": "tencent",
+      "receivedAt": 1796136894433,
+      "tradeDate": "2026-12-01",
+      "mode": "public-live-unverified",
+      "quoteAgeMs": 24007433,
+      "quoteStatus": "stale",
+      "freshness": "stale",
+      "missingReason": "stale-original-time",
+      "canTrade": false,
+      "canNotify": false,
+      "verifiedLive": false
+    }
+  },
+  "sessionCheck": {
+    "code": "600000",
+    "status": "session-closed",
+    "checkedAt": "2026-12-01T14:54:54.433Z",
+    "sourceStatuses": [],
+    "referencePrice": null,
+    "canTrade": false,
+    "canNotify": false
+  },
+  "sessionNetworkRequests": 0,
+  "reviewUseDeclaration": "A controlled row declares canNotify solely to exercise the original stale-quote rejection. No real data entitlement or delivery permission is inferred.",
+  "accountDataUsed": false,
+  "formalMessages": 0,
+  "production": false
+}
