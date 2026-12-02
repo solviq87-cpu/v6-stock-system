@@ -57,3 +57,16 @@ test('archive-based technical staleness uses last bar session, not the read or c
  assert.ok(result.evaluations.find(s=>s.id==='ma_trend').missing.some(c=>c.missing==='证据超过研究时效'));
 });
 module.exports={fixture};
+
+test('compiled close facts match original lab 33.3 and 33.6 at the same cutoff',async()=>{
+ const {evaluate}=await import('../../ashare-strategy-lab/public/engine.mjs');
+ const {obs,dates}=fixture(),run=()=>compileObservation(obs,{tradingDates:dates}).result;
+ const f=run().labClose;
+ assert.equal(f.knownAt,obs.stock.observedAt);assert.equal(f.observationHash,obs.observation.observationHash);
+ const states=evaluate({stock:{close:f.close,ma5:f.ma5,ma10:f.ma10,ma20:f.ma20}}).rules.find(r=>r.id===33).clauses[0].criteria;
+ assert.equal(states.find(c=>c.id==='33.3').state==='yes',f.near);
+ assert.equal(states.find(c=>c.id==='33.6').state==='yes',f.bull);
+ obs.stock.bars.at(-3).corporateAction=true;assert.equal(run().labClose,undefined);
+ delete obs.stock.bars.at(-3).corporateAction;obs.stock.bars.at(-1).code='600001';
+ assert.equal(run().pipeline.barsUsed,0);
+});

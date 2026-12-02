@@ -42,9 +42,7 @@
     "version": "1.0.0",
     "orientation": "unverified",
     "formula": "(close[t]-close[t-20])/sum(abs(diff(close)),20)",
-    "requiredFields": [
-        "close"
-    ],
+    "requiredFields": ["close"],
     "minBars": 21,
     "unit": "ratio [-1,1]",
     "source": "https://github.com/microsoft/qlib/blob/54355232463878d2eebb91fe0ee5fa7fa1f5976c/qlib/contrib/data/loader.py",
@@ -55,5 +53,5 @@
     "related": "20日收益及RSI同属动量研究，不参与正式计分",
     "observedCorrelation": null,
     "outOfSample": null
-}
+  }
 }

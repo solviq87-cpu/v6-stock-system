@@ -79,8 +79,14 @@ export function tacticsCenter(ctx){
    const evaluations=x.research36?.evaluations||[];
    const verified=evaluations.filter(r=>r.status==='research_candidate'||r.status==='not_matched');
    const hits=verified.filter(r=>r.status==='research_candidate');
+   const fact=x.research36?.labClose;
+   const closeFacts=fact?.code===x.symbol&&fact.day===x.tradeDate&&fact.asOf===x.asOf&&fact.source===x.provider&&fact.knownAt<=x.asOf?
+    h('details',{},h('summary',{},'赛道趋势低吸 · 收盘条件'),
+     h('p',{},'33.3 接近 MA20 · '+(fact.near?'成立':'不成立')+' · 偏离 '+format(fact.distancePct,2)+'%'),
+     h('p',{},'33.6 均线多头 · '+(fact.bull?'成立':'不成立')+' · MA5 / MA10 / MA20　'+[fact.ma5,fact.ma10,fact.ma20].map(v=>format(v,2)).join(' / ')),
+     h('small',{},'未复权收盘 · '+dateTime(fact.knownAt)+' · 其余条件待独立核实')):null;
    const content=section((x.name&&x.name!==x.symbol?x.name+' ':'')+x.symbol+' · 收盘校验',x.tradeDate+' · '+x.provider+' · 取得 '+dateTime(x.stock.observedAt||x.stock.bars.at(-1).knownAt||x.asOf),
-    stockTactics(x.stock.bars,x.tradeDate,x.asOf,x.provider),verified.length?h('p',{},'服务端已核对 '+verified.length+' 项策略，其中 '+hits.length+' 项命中。',
+    stockTactics(x.stock.bars,x.tradeDate,x.asOf,x.provider),closeFacts,verified.length?h('p',{},'服务端已核对 '+verified.length+' 项策略，其中 '+hits.length+' 项命中。',
      hits.length?' '+hits.map(r=>r.name).join('、'):''):null);
    lastReceipt=[symbol,expected].join('/');updateReadout(live,content);
   }catch{

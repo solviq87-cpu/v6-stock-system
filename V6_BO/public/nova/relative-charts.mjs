@@ -15,7 +15,12 @@ function one(rows){
 export function pairedCloses(data,code){
  const result=[];
  let identity=null;
- for(const stock of (data.stocks.get(code)||[]).slice(-60).reverse()){
+ const stockRows=data.stocks.get(code)||[];
+ const byDay=new Map(stockRows.map(r=>[r.date,r]));
+ const dates=[...(data.stockVersions?.get(code)?.keys()||byDay.keys())].sort().slice(-60).reverse();
+ for(const day of dates){
+  const stock=byDay.get(day);
+  if(!stock)break;
   const {sector,date}=stock;
   if(!original(stock)||!sector)break;
   const industry=one(data.sectors.get(sector+'|'+date)),index=one(data.indexBars.get(date));

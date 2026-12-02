@@ -77,6 +77,9 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
     const label=v=>v===true?'成立':v===false?'不成立':'未知';
     detail.append(h('details',{},h('summary',{},'评分与依据变化'),
      h('p',{},'原策略分数 '+(Number.isFinite(score.value)?format(score.value):'待核验')+' · 上次同口径 '+(Number.isFinite(score.prior)?format(score.prior):'待核验')),
+     score.changes.length?h('figure',{},h('figcaption',{},'同策略条件变化（项）'),
+      [true,false,null].map(state=>{const n=score.changes.filter(c=>c.to===state).length;
+       return h('div',{},label(state)+' '+n+'　',h('meter',{min:0,max:score.changes.length,value:n,'aria-label':label(state)+'的条件项数'}));})):null,
      score.changes.map(c=>h('p',{},c.label+'　'+label(c.from)+' → '+label(c.to))),
      score.riskAdded.map(r=>h('p',{},'新增反向依据 · '+r)),
      h('small',{},'逐因子分值贡献待原模型归档。')));

@@ -103,7 +103,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
         invalidWhen:source.invalidWhen||old?.invalidWhen||null,rawConditions:source.conditionEvidence||old?.rawConditions||[],conditions,
         history:[...(old?.history||[]),{at:now,kind,signalId:source.signalId||rootSignalId,quoteAt:use.quoteAt,price:current}].slice(-100)};
       const priorChecks=new Map((old?.conditions||[]).map(c=>[c.id,c]));
-      const comparable=old&&source.strategyVersion&&old.strategyVersion===source.strategyVersion;
+      const comparable=old&&source.type&&old.scoreReview?.type===source.type&&source.strategyVersion&&old.strategyVersion===source.strategyVersion;
       const changes=[];
       if(comparable){
         for(const c of conditions){

@@ -23,7 +23,7 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
   let prior='',invalid=false;
   for(const b of stock.bars){
    const known=b?.priceKnownAt??b?.knownAt;
-   if(!b||!day(b.date)||b.date<=prior||!clock(known)||known>stock.observedAt||known>asOf||
+   if(!b||b.code!=null&&b.code!==code||b.symbol!=null&&b.symbol!==code||!day(b.date)||b.date<=prior||!clock(known)||known>stock.observedAt||known>asOf||
     known<close(b.date)+600000||b.closed===false||b.isClosed===false||
     b.source!==undefined&&b.source!==source||b.provider!==undefined&&b.provider!==source||b.priceBasis!==undefined&&b.priceBasis!=='unadjusted'||
     !['open','high','low','close','volume'].every(k=>finite(b[k]))||Math.min(b.open,b.high,b.low,b.close)<=0||b.volume<0||
@@ -86,6 +86,19 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
  Object.assign(features,require('../core/public-stock-financials').financialFeatures(context?.financials,{code,asOf}));
  const input={stock:{code,bars,features},asOf,config};
  const result=evaluateResearch36(input);
+ // Original lab 33.3 and 33.6 use unadjusted observation price and arithmetic means.
+ // Reject discontinuities and declared corporate actions instead of joining price bases.
+ if(bars.length>=20&&stock.bars.slice(-20).every(b=>b.volume>0&&b.suspended!==true&&b.tradable!==false&&
+    !b.corporateAction&&!b.simulated&&!b.retracted)){
+  const average=n=>bars.slice(-n).reduce((sum,b)=>sum+b.close,0)/n;
+  const ma5=average(5),ma10=average(10),ma20=average(20);
+  const distancePct=100*(last.close-ma20)/ma20;
+  if([ma5,ma10,ma20,distancePct].every(finite)){
+   result.labClose={code,day:last.date,source,priceBasis:'unadjusted',asOf,observationHash:version,
+    knownAt:Math.max(...bars.slice(-20).map(b=>b.recordedAt)),close:last.close,ma5,ma10,ma20,distancePct,
+    near:Math.abs(distancePct)<=1,bull:last.close>=ma5&&ma5>ma10&&ma10>ma20};
+  }
+ }
  result.pipeline={version:'research36-observation-v1',mode:'existing-observation-pipeline',observationHash:hash(version)?version:null,
   barsUsed:bars.length,derivedFields:result.derivedFields,issues,
   temporalScope:'current-analysis-only; new receipt does not certify historical availability',
