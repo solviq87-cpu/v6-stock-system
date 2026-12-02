@@ -361,7 +361,7 @@ function _clampInt(v, lo, hi, dflt) {
 // 正式电脑/手机入口均由下方路由映射至 public/nova/index.html；服务、原生入口与 SW 同步升版。
 // public/index.html、mobile.html 与 assets/app.js 保留恢复证据原字节及历史版本。
 // 手机微信内置浏览器常缓存旧页，页面启动会比对服务端这个值，不一致就强制刷新，从根本上杜绝缓存旧页。
-const APP_VER = '20261202ag'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
+const APP_VER = '20261202ah'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
 const { openUserConfigStore, configError, favoriteWorkspaces } = require('./src/server/user-config-store');
@@ -22053,8 +22053,8 @@ const hasView = () => !!(viewStore() && viewStore().salt && viewStore().hash);
 const hasDev = () => !!(accessSecret && accessSecret.salt && accessSecret.hash);
 
 // ── 启动时自动清理设备台账（hz 轮）：用户「一台电脑一部手机，怎么那么多记录」
-//   ① 删除所有 restored 占位（无 fp，无法归并到物理设备）
-//   ② 删除 name 以 verify / hp-route-probe / kline-verify / 发布校验 开头的临时设备
+//   ① 删除 restored 且无 fp 的恢复占位；有真实 fp 的恢复记录不按名称撤销
+//   ② 只清服务端隔离模式签发的验收标记；用户自取名称/指纹前缀均不足以撤权
 //   ③ 同 fp 的设备只保留最新一条（edit 与 view 分别处理）
 //   ④ 保留 FPUBLISH01 / FPUB_SYNC02 等系统同步身份（fp 白名单）
 //   ⛔ 不删有 fp 的真实用户设备，只清垃圾；同 fp 去重已保「一台设备一条记录」。
@@ -22064,6 +22064,8 @@ function compactDeviceRegistry() {
     if (!accessSecret) return { edit: 0, view: 0 };
     const previousAccess = structuredClone(accessSecret);
     let removedEdit = 0, removedView = 0;
+    const before = {edit:Object.keys(accessSecret.devices || {}).length,view:Object.keys(accessSecret.view?.devices || {}).length};
+    const causes={restored:0,acceptance:0,duplicate:0};
     const _rev = _revokedBag();
     function cleanBag(bag, role) {
       if (!bag || !bag.devices) return 0;
@@ -22073,10 +22075,10 @@ function compactDeviceRegistry() {
       for (const k of Object.keys(devs)) {
         const v = devs[k];
         if (!v) continue;
-        const name = v.name || '';
-        const isTemp = v.restored || /^verify|hp-route-probe|kline-verify|发布校验/.test(name);
+        const isTemp = (v.restored === true && !v.fp) || (v.acceptance?.schemaVersion === 1 && v.acceptance.kind === 'isolated-fixture' && v.acceptance.fp === v.fp && /^FAYO_QA_[A-Z0-9_-]{1,25}$/.test(v.fp || ''));
         const isSystem = v.fp && SYSTEM_FP.has(v.fp);
         if (isTemp && !isSystem) {
+          causes[v.restored === true && !v.fp ? 'restored' : 'acceptance']++;
           delete devs[k];
           if (!_rev[k]) _rev[k] = { at: new Date().toLocaleString('zh-CN'), reason: '启动清理:临时/占位设备', fp: v.fp || '(none)' };
           n++;
@@ -22095,6 +22097,7 @@ function compactDeviceRegistry() {
         if (!v || !v.fp) continue;
         if (SYSTEM_FP.has(v.fp)) continue;
         if (byFp[v.fp] !== k) {
+          causes.duplicate++;
           delete devs[k];
           // ⛔ #291：同 fp 去重也是「同一台物理设备」，同样给 24 小时宽限 ——
           //    启动清理发生在每次重启/发版后，若当场踢死，用户刚发布完就被登出。
@@ -22108,7 +22111,7 @@ function compactDeviceRegistry() {
     removedView = cleanBag(accessSecret.view, 'view');
     if (removedEdit + removedView > 0) {
       if (!saveAccessOrRestore(previousAccess)) return { edit: 0, view: 0 };
-      console.log(`[device] 启动清理完成: edit ${removedEdit} 条, view ${removedView} 条`);
+      console.log(`[device] 启动清理完成: edit ${removedEdit} 条, view ${removedView} 条; before ${before.edit}/${before.view}, after ${Object.keys(accessSecret.devices || {}).length}/${Object.keys(accessSecret.view?.devices || {}).length}; restored ${causes.restored}, isolated ${causes.acceptance}, duplicate ${causes.duplicate}`);
     }
     return { edit: removedEdit, view: removedView };
   } catch (e) {
@@ -22301,6 +22304,7 @@ function issueDevice(meta, role) {
     name: (meta && meta.name) || '未命名设备', ip: (meta && meta.ip) || '',
     at: new Date().toLocaleString('zh-CN'), ts: Date.now(),
     fp: fp || undefined,
+    ...(process.env.V6_ISOLATED_BOOT_SMOKE === '1' && /^FAYO_QA_[A-Z0-9_-]{1,25}$/.test(fp) ? {acceptance:{schemaVersion:1,kind:'isolated-fixture',fp}} : {}),
     role: role === 'view' ? 'view' : 'edit'  // 面板据此区分「开发者登录 / 只读登录」
   };
   if (!saveAccessOrRestore(previousAccess)) throw new Error('授权设备登记保存失败，请检查私有卷后重试');
@@ -26939,34 +26943,45 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     //    还在烧 CPU，拖垮随后时序敏感的套件。「先秒回 pending」只把冻结藏起来了，并没让出
     //    循环。现在改异步分片版 backtestAsync：每算完一只票 await 一次，pending 期间其它
     //    请求最坏只等一只票（≈1ms）。universe 构建同步段也从 O(n²) 的逐票 find 改成一次 Map。
-    const nameOf = new Map();
-    for (const st of S.stocks) nameOf.set(st.code, st.name);
-    const universe = [];
-    const _seen = new Set();
-    for (const [code, k] of S.klines) {
-      if (nameOf.has(code)) { universe.push({ code, name: nameOf.get(code), rows: k.rows }); _seen.add(code); }
-    }
-    // ⛔ 2026-10-30 回测 0 样本根治（用户「用了一个多月了为什么回测不了」）：
-    //    回测 universe 原来只吃 S.klines 内存 K 线——重启后内存近乎全空（实测只剩 81 只浅数据，
-    //    rows<45 全部被跳过 → 81只×0日=0样本）。磁盘 .kline_cache 有 5500+ 只完整历史 K 线，
-    //    才是回测的真正数据源。内存优先（含最新），磁盘补齐（历史主体）。
-    let _diskN = 0;
-    for (const st of S.stocks) {
-      if (_seen.has(st.code)) continue;
-      try {
-        const kf = path.join(KLINE_CACHE, st.code + '.json');
-        if (!fs.existsSync(kf)) continue;
-        const rows = (JSON.parse(fs.readFileSync(kf, 'utf8')) || {}).rows;
-        if (!rows || rows.length < 45) continue;
-        universe.push({ code: st.code, name: st.name, rows });
-        _seen.add(st.code);
-        _diskN++;
-      } catch {}
-    }
-    console.log('[backtest] universe ' + universe.length + ' 只（内存 ' + (universe.length - _diskN) + ' + 磁盘补齐 ' + _diskN + '）');
     (async () => {
       try {
+        const nameOf = new Map();
+        for (const st of S.stocks) nameOf.set(st.code, st.name);
+        const universe = [];
+        const _seen = new Set();
+        const inputAsOf=Date.now();
+        const settledRows=require('./src/core/kline-source-continuity').createSettledDailyResearchFilter(inputAsOf);
+        let excludedBars=0;
+        const admitBacktest=(code,name,snapshot)=>{
+          const rows=settledRows(snapshot);
+          excludedBars+=Math.max(0,(snapshot?.rows?.length||0)-rows.length);
+          if(rows.length<45)return false;
+          universe.push({code,name,rows});_seen.add(code);return true;
+        };
+        let examined=0;
+        for (const [code, k] of S.klines) {
+          if(++examined%32===0)await new Promise(resolve=>setImmediate(resolve));
+          if (nameOf.has(code)) admitBacktest(code,nameOf.get(code),k);
+        }
+        // ⛔ 2026-10-30 回测 0 样本根治（用户「用了一个多月了为什么回测不了」）：
+        //    回测 universe 原来只吃 S.klines 内存 K 线——重启后内存近乎全空（实测只剩 81 只浅数据，
+        //    rows<45 全部被跳过 → 81只×0日=0样本）。磁盘 .kline_cache 有 5500+ 只完整历史 K 线，
+        //    才是回测的真正数据源。内存优先（含最新），磁盘补齐（历史主体）。
+        let _diskN = 0;
+        for (const st of S.stocks) {
+          if(++examined%32===0)await new Promise(resolve=>setImmediate(resolve));
+          if (_seen.has(st.code)) continue;
+          try {
+            const kf = path.join(KLINE_CACHE, st.code + '.json');
+            if (!fs.existsSync(kf)) continue;
+            const snapshot = JSON.parse(fs.readFileSync(kf, 'utf8'));
+            if(admitBacktest(st.code,st.name,snapshot))_diskN++;
+          } catch {}
+        }
+        console.log('[backtest] universe ' + universe.length + ' 只（内存 ' + (universe.length - _diskN) + ' + 磁盘补齐 ' + _diskN + '）');
         S.backtest = await A.backtestAsync(universe, 40);
+        S.backtest.inputQuality={asOf:inputAsOf,eligibleStocks:universe.length,excludedBars,
+          scope:'settled-original-observations-only',providerFinalityCertified:false};
         S.backtestRecordedAt=Date.now();
         console.log('[backtest] 完成', S.backtest.总样本, '样本');
       } catch (e) {

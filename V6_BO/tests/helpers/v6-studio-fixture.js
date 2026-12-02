@@ -25,7 +25,8 @@ function adaptLegacyFrontendSource(source,legacyController){
  return source.replace(versionDeclaration,`const APP_VER = '${legacyVersions[0][1]}';`)
   .replace(nativeEntries,"  if (p === '/') p = '/index.html';\n");
 }
-async function createFixture({count=250,serverSource,legacyFrontend=false,clockFile,privateSettingsDir,loginPassword,loginToken,defaultPhone,bootstrap=false,seedDevices={}}={}){
+async function createFixture({count=250,serverSource,legacyFrontend=false,clockFile,clockOffsetMs=0,privateSettingsDir,loginPassword,loginToken,defaultPhone,bootstrap=false,seedDevices={}}={}){
+ if(!Number.isSafeInteger(clockOffsetMs)||Math.abs(clockOffsetMs)>366*86400000||clockFile&&clockOffsetMs)throw Error('fixture clock configuration invalid');
  const root=path.resolve(__dirname,'../..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'v6-studio-')),port=await freePort();
  for(const name of ['server.js','src','scripts','strategies','public','package.json','package-lock.json'])if(fs.existsSync(path.join(root,name)))fs.cpSync(path.join(root,name),path.join(tmp,name),{recursive:true});
  for(const name of fs.readdirSync(root))if(name.endsWith('.js')&&name!=='server.js')fs.copyFileSync(path.join(root,name),path.join(tmp,name));
@@ -64,6 +65,7 @@ async function createFixture({count=250,serverSource,legacyFrontend=false,clockF
  const guard=path.join(tmp,'deny-external.cjs');
  fs.writeFileSync(guard,`for(const name of ['http','https']){const m=require(name);for(const key of ['request','get']){const original=m[key];m[key]=function(...args){const v=args[0],h=typeof v==='string'?new URL(v).hostname:v?.hostname||v?.host||'localhost';if(!['127.0.0.1','localhost','::1'].includes(h))throw Error('studio fixture denies external network');return original.apply(this,args);};}}const originalFetch=global.fetch;global.fetch=function(url,...args){if(!['127.0.0.1','localhost','::1'].includes(new URL(url).hostname))throw Error('studio fixture denies external fetch');return originalFetch(url,...args);};`);
  if(clockFile){fs.appendFileSync(guard,`\nconst TestDate=global.Date,testClockFile=${JSON.stringify(clockFile)};global.Date=class extends TestDate{constructor(...args){super(...(args.length?args:[Number(require('node:fs').readFileSync(testClockFile,'utf8'))]));}static now(){return Number(require('node:fs').readFileSync(testClockFile,'utf8'));}};`);}
+ if(clockOffsetMs)fs.appendFileSync(guard,`\nconst ShiftDate=global.Date;global.Date=class extends ShiftDate{constructor(...args){super(...(args.length?args:[ShiftDate.now()+${clockOffsetMs}]));}static now(){return ShiftDate.now()+${clockOffsetMs};}};`);
  const child=spawn(process.execPath,['--require',guard,'server.js'],{cwd:tmp,env:{...process.env,V6_USER_SETTINGS_DIR:privateSettingsDir || tmp,QD_BOUND_PHONE:defaultPhone || '',V6_FEISHU_PRIVATE_WEBHOOK:'',V6_FEISHU_PRIVATE_SECRET:'',PORT:String(port),HOST:'127.0.0.1',QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1',V6_OPTIONAL_RESEARCH_FILE:'',V6_SIX_PHOTO_FILE:'',...(bootstrap?{QD_REQUIRE_SETUP_TOKEN:'1',QD_SETUP_TOKEN:setupToken}:{})},stdio:['ignore','pipe','pipe']});
  let logs='';child.stdout.on('data',b=>logs+=b);child.stderr.on('data',b=>logs+=b);
  async function close(){child.kill('SIGTERM');if(child.exitCode===null&&child.signalCode===null)await Promise.race([new Promise(resolve=>child.once('exit',resolve)),wait(1200)]);if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');fs.rmSync(tmp,{recursive:true,force:true});}

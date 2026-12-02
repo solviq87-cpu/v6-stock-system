@@ -1,4 +1,8 @@
-2026-12-02 · 产品观察候选 20261202ag，从 dev@82f93c8 继续。选股汇总分页、来源与风险分层、预筛资金和时点修复见[专项回执](docs/validation/fayo-product-closure-20261202/README.md)。生产版本仍待现场读回。
+2026-12-02 · 产品观察候选 20261202ah，从 dev@82f93c8 继续。选股汇总分页、来源与风险分层、预筛资金和时点修复见[专项回执](docs/validation/fayo-product-closure-20261202/README.md)。生产版本仍待现场读回。
+
+## 当前检查点：117项原能力第二批20项（20261202ag，未部署）
+
+#684已按精确b459282全部30项绿色检查合并dev@a7c2e2dcc472bec1a63c2084f53dee6011ca54ee，合并提交检查另验。本轮work/fayo-capability-paths-20261202新增20项双端原生真实HTTP路径；修复原回测未成熟日线计入和设备名称误清理，复用原时点/权限/账本及回归。原117/40/305及48项单仓库补充范围保留，不实施双仓库；未操作生产。精确证据与剩余条件见 docs/validation/fayo-unified-acceptance-20261202/CAPABILITY_CLOSURE.md。
 
 ## 当前检查点：#682 的117项续验（20261202af，开发候选）
 

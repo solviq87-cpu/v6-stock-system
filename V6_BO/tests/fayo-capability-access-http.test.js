@@ -33,3 +33,11 @@ test('117/devicePrune removes only stale fixture authorization and durably recor
  assert.ok(Object.keys(saved.devices).length>=1,'current editor stays authorized');
  const again=await f.request('/api/lock/devices','POST',{action:'prune',days:30});assert.equal(again.body.removed,0);
 });
+test('117/devices real startup preserves a normal fingerprint whose user name contains probe text',async t=>{
+ const token=crypto.randomBytes(32).toString('hex'),digest=crypto.createHash('sha256').update(token).digest('hex');
+ const f=await createFixture({count:1,seedDevices:{[digest]:{role:'edit',fp:'isolated-real-phone',name:'my-hp-route-probe-phone',ts:Date.now()}}});t.after(()=>f.close());
+ const saved=JSON.parse(fs.readFileSync(path.join(f.tmp,'access.json'),'utf8'));
+ assert.equal(saved.devices[digest].fp,'isolated-real-phone');assert.equal(saved.devices[digest].name,'my-hp-route-probe-phone');
+ const state=await f.request('/api/state','GET',null,token);assert.equal(state.body.sessionRole,'edit');
+ const devices=await f.request('/api/lock/devices');assert.ok(devices.body.items.some(d=>d.name==='my-hp-route-probe-phone'));
+});

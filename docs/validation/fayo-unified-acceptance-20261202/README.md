@@ -1,3 +1,7 @@
+## 117项续验第二批（20261202ag，未部署）
+
+#684已合并dev@a7c2e2d。本批20项原能力、40个双端原生案例及59项定向回归，准确代码检查点71acb4e8f3366b9ed8f628632579fe0340062656通过；完整CI另验。原117行台账当前57项具有有限原生展示证据、60项仍须补齐；所有117项完整业务与生产验收均未据此签收。见[原始回执](validation/capability-market-paths/manifest.json)、[汇总](validation/capability-market-paths/summary.json)及[实际修复和剩余条件](CAPABILITY_CLOSURE.md)。
+
 ## 117项续验（20261202af，未部署）
 
 [当前缺陷、实际回执、117项分层与仍待继续的工程工作](CAPABILITY_CLOSURE.md)。保留所有历史范围，不把局部合并当作全部签收。
