@@ -1,0 +1,18 @@
+{
+  "checkout": "/workspace/fayo-capability-closure",
+  "sha": "5c4757b4bb0ed1cb5e605575555a6c624497a93e",
+  "V6_BO": "81a175bcf47665aeef4a67e64705c2b2d24f2a13",
+  "args": [
+    "bash",
+    "docs/validation/fayo-unified-acceptance-20261202/validation/functional-reproduce.sh",
+    "/workspace/fayo-capability-closure",
+    "/tmp/fayo-capability-5c4757b"
+  ],
+  "start": "2026-12-02T13:01:29.150125+00:00",
+  "end": "2026-12-02T13:01:50.232730+00:00",
+  "wallSeconds": 21.08264980400054,
+  "cpuSeconds": 21.777856,
+  "peakProcessRssKiB": 192120,
+  "exitCode": 0,
+  "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -33,7 +33,7 @@ export function onResearchRead(ctx,run,invalidate=()=>{}){
   if(changed){
    const cache=requests.get(scope)||new Map();requests.set(scope,cache);
    if(cache.event!==meta){cache.clear();cache.event=meta;}
-   invalidate();
+   invalidate(meta);
   }
   if(reading){if(changed||meta.manual)pending=meta;return;}
   const state=ctx.state||{},day=closeSessionDay(state),key=[day||'live',researchCode(ctx),state.marketRecovery?.closeWatch?.knownAt||'',state.dabanke?.revision||''].join('/');

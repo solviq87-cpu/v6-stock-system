@@ -139,11 +139,11 @@ function renderReport(result,ctx){
 function workbench(ctx,title,description,inputs=[]){
   const status=n('output','可查看已归档数据或运行本项研究。','fy-note');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const actions=toolbar(),output=n('div',undefined,'fy-stack'),body=box(title,description,append(n('div',undefined,'fy-grid'),...inputs),actions,status,output);
-  let revision=0,edited=false,hasArchivePreview=false,displayedAction=null;
+  let revision=0,edited=false,hasArchivePreview=false,displayedAction=null,explicitPending=0;
   const current=turn=>!ctx.signal?.aborted&&turn===revision;
-  function invalidate(){revision++;edited=true;status.textContent='已保留自定义输入，可运行本次研究。';}
-  body.addEventListener('input',event=>{if(event.target.matches('input,select,textarea'))invalidate();});
-  body.addEventListener('change',event=>{if(event.target.matches('input,select,textarea'))invalidate();});
+  function invalidate(){revision++;edited=true;output.replaceChildren();displayedAction=null;status.textContent='已保留自定义输入，原结果已失效，请重新运行本次研究。';}
+  body.addEventListener('input',event=>{if(!output.contains(event.target)&&event.target.matches('input,select,textarea'))invalidate();});
+  body.addEventListener('change',event=>{if(!output.contains(event.target)&&event.target.matches('input,select,textarea'))invalidate();});
   ctx.signal?.addEventListener('abort',()=>{revision++;output.replaceChildren();},{once:true});
   function action(label,handler,options={}){
     if(options.archive)hasArchivePreview=true;
@@ -152,23 +152,29 @@ function workbench(ctx,title,description,inputs=[]){
       if(!explicit&&previewPending)return;
       if(!explicit)previewPending=true;
       if(explicit&&(options.freezeAuto||hasArchivePreview))edited=true;
-      const turn=++revision;if(explicit)button.disabled=true;if(!output.firstChild)status.textContent='研究数据加载中…';
+      const turn=++revision;if(explicit){explicitPending++;button.disabled=true;}if(!output.firstChild)status.textContent='研究数据加载中…';
       try{const data=await read({current:()=>current(turn)});if(!current(turn))return;const next=JSON.stringify(data);
         if(displayedAction!==button||!(options.auto||options.archive)||next!==fingerprint||!output.firstChild){output.replaceChildren(options.render?options.render(data):renderReport(data,ctx));fingerprint=next;displayedAction=button;}
         const result=data?.result??data,rows=Array.isArray(result)?result:result?.items??result?.ranked??result?.rows;
         status.textContent=data?.archiveMissing?result.status:result==null||result?.status==='empty'||Array.isArray(rows)&&!rows.length?'已读取，本期没有符合条件的记录。':options.message||'已读取研究结果';}
       catch(error){if(current(turn)){if(!explicit||error?.status===401||error?.status===403)output.replaceChildren();status.textContent=error?.name==='AbortError'?'请求已停止。':(error?.message||'请求未完成。');}}
-      finally{if(!explicit)previewPending=false;else if(!ctx.signal?.aborted)button.disabled=false;}
+      finally{if(!explicit)previewPending=false;else{explicitPending--;if(!ctx.signal?.aborted)button.disabled=false;}}
     }
     const button=btn(label,()=>run(handler,true),options.kind||'secondary');
     if(options.editor!==false&&!['dev','developer','editor','edit','admin'].includes(ctx.role)){button.disabled=true;button.title='需要研究编辑权限，请从账户入口验证身份';}
     actions.append(button);
     if(options.archive||options.auto)onResearchRead(ctx,meta=>{
       if(!meta.initial&&!body.isConnected)return false;
+      if(explicitPending)return false;
       if(edited||button.disabled||body.matches(':focus-within')||output.querySelector('details[open]'))return;
       const read=options.archive?async()=>projectCardArchive(await readCardArchive(ctx,ctx.stock),options.archive):handler;
       return run(read,false);
-    },()=>{revision++;});
+    },meta=>{
+      const preserveManual=(meta?.receiptOnlyResearchChange===true||Array.isArray(meta?.domains)&&!meta.domains.includes('evidence'))&&(edited||explicitPending);
+      if(preserveManual)return;
+      revision++;
+      if(edited||explicitPending){output.replaceChildren();displayedAction=null;status.textContent='证据或权威状态已变化，原结果已失效，请重新核验。';}
+    });
     return button;
   }
   return {body,output,status,actions,action,invalidate,current};
