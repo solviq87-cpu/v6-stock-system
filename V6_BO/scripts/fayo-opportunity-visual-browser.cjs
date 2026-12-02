@@ -22,7 +22,7 @@ async function run(){
  let fixture,browser;
  const results=[];
  async function capture(element,file){
-  for(let attempt=0;;attempt++){try{await element.scrollIntoViewIfNeeded();await element.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await element.screenshot({path:path.join(out,file),animations:'disabled',timeout:3000});return;}catch(error){if(attempt===2||!/not attached|not stable|Timeout/i.test(error.message))throw error;}}
+  for(let attempt=0;;attempt++){try{await element.page().locator('.fy-toast:visible').waitFor({state:'hidden',timeout:10000});await element.scrollIntoViewIfNeeded();await element.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await element.screenshot({path:path.join(out,file),animations:'disabled',timeout:3000});return;}catch(error){if(attempt===2||!/not attached|not stable|Timeout/i.test(error.message))throw error;}}
  }
  try{
   const trigger=path.join(temp,'publish'),receipt=path.join(temp,'receipt');
@@ -59,14 +59,21 @@ async function run(){
    await panel.getByRole('button',{name:'返回最新归档'}).click();await panel.getByRole('button',{name:'合成验证0 600000'}).click();
    const drawer=page.getByRole('dialog',{name:'股票研究面板'});await drawer.getByText(/实际日线 [1-9][0-9]* 条/).waitFor().catch(async e=>{throw Error(e.message+' '+(await page.locator('body').innerText()).slice(-1800)+' '+fixture.logs().slice(-1200)+' page errors '+JSON.stringify(errors)+' kline '+JSON.stringify((await fixture.request('/api/kline?code=600000&n=4')).body).slice(0,600));});await drawer.getByRole('button',{name:'图层与归因'}).click();
    await drawer.getByLabel(/[1-9][0-9]* 根原始日K，[1-9][0-9]* 个归档标记/).waitFor();
-   const mark=drawer.getByRole('button',{name:/首次发现/});await mark.click();
+   const plot=drawer.locator('.fy-archive-price-plot').first();
+   await plot.evaluate(n=>n.scrollIntoView({block:'center'}));
+   const box=await plot.boundingBox(), proof=drawer.getByRole('button',{name:'读取原始证据'});
+   // Click actual candles across the trailing plot. The provider chooses the
+   // exact bar spacing for each viewport, so no chart internals are mocked.
+   for(let x=box.width-55;x>box.width*.36&&!await proof.isVisible();x-=2)await page.mouse.click(box.x+x,box.y+box.height*.45);
+   assert.ok(await proof.isVisible(),'clicking the marked day opens its archived evidence');
+   await drawer.getByRole('button',{name:/首次发现/}).first().click();
    await drawer.getByRole('button',{name:'读取原始证据'}).click();await drawer.getByText(/"recordKind": "observation"/).waitFor();
    const scores=drawer.locator('.fy-score-delta').first().locator('..');await scores.waitFor();assert.equal(await scores.locator('.fy-score-delta').count(),4);
    await scores.getByRole('button',{name:'查看趋势评分依据'}).click();await scores.getByText(/趋势 · 上次/).waitFor();
    if(out){await capture(scores,'fixture-score-'+width+'.png');await capture(drawer.locator('.fy-archive-price-plot').first(),'fixture-markers-'+width+'.png');}
    await scores.getByText('假设条件敏感性',{exact:true}).click();await scores.getByLabel('假设维度分').fill('30');
    await scores.getByText(/假设 趋势 为 30 分/).waitFor();assert.deepEqual(errors,[]);
-   results.push({width,heatGroups:archive.frames.at(-1).groups.length,frames:archive.frames.length,scoreSnapshots:stock.scores.length,drilldown:true,frozenEvidence:true,replayIsolation:true,errors});await ctx.close();
+   results.push({width,heatGroups:archive.frames.at(-1).groups.length,frames:archive.frames.length,scoreSnapshots:stock.scores.length,drilldown:true,candleClick:true,attributionClick:true,frozenEvidence:true,replayIsolation:true,errors});await ctx.close();
   }
   const json=JSON.stringify({scope:'synthetic inputs through native publication; isolated browser engineering evidence',results},null,2)+'\n';
   if(out)fs.writeFileSync(path.join(out,'fixture-browser.json'),json);process.stdout.write(json);

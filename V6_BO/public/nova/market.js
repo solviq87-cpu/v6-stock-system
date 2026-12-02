@@ -803,7 +803,7 @@ export function renderOpportunities(route,ctx) {
   }catch(error){if(ctx.signal.aborted||turn!==loadGeneration)return;if(!append){current=[];cursor='';emptyReceipt='';}if(error.body?.status==='snapshot-changed'){cursor='';load(false);return;}
    if(closeSessionDay(state)){closeWatch=closingWatch(state);unarchived=!current.length;status.textContent=closeSessionDay(state)+' · '+active[1]+'读取未完成：'+error.message+'；历史参考单独展示。';paint(background);}
    else if(auctionHost){strategyIssue=error.message.includes('行情未就绪')?'共振筛选正在等本交易日的个股与板块行情。':error.message;status.textContent='竞价共振策略';paint(background);}
-   else{status.textContent=error.message;status.className='fy-note error';if(!current.length)body.replaceChildren(empty('此次读取未完成',error.message));ctx.notify(error.message,'error');}}
+   else{status.textContent=error.message;status.className='fy-note error';if(!current.length)body.replaceChildren(empty('此次读取未完成',error.message));if(!background&&!/^正在计算[.。…]*$/.test(error.message))ctx.notify(error.message,'error');}}
   finally{if(turn===loadGeneration){loadMore.disabled=false;readingBoard=null;}}
  }
  ctx.onState?.((_,options)=>load(false,options?.manual===false));
