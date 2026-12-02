@@ -183,7 +183,7 @@ test('actual app state reader preserves a successful transport read when compone
   api:async()=>received,assertAuthoritySnapshot,retainMarket,rowsFrom:v=>Array.isArray(v)?v:[],
   quoteTrail:{add:row=>{if(row.code==='600001')throw Error('bad row');calls.push(row.code);}},
   snapshotStatus:()=>{throw Error('label');},main:null,renderRoute:async()=>{throw Error('page');},
-  cancelFastRead:()=>calls.push('cancel fast'),configReads:{invalidate:()=>calls.push('invalidate config')},readFavoriteWorkspaces:async()=>{throw Error('favorite');},configListeners:new Set(),
+  cancelFastRead:()=>calls.push('cancel fast'),configReads:{invalidate:()=>calls.push('invalidate config')},revisionHints:{shouldRead:()=>false},favoritesRevision:null,readFavoriteWorkspaces:async()=>{throw Error('favorite');},configListeners:new Set(),
   listeners:new Set([async()=>{throw Error('async card');},()=>calls.push('healthy card')]),
   drawer:{update(){throw Error('drawer');}},notify:(...args)=>calls.push(args[0]),
   runReadConsumer,publishReadListeners,reportReadFailure:scope=>()=>errors.push(scope)};
@@ -287,4 +287,26 @@ test('unknown server role cannot fall through to editor',async()=>{
 });
 test('network recovery cannot interrupt a manual authentication action',async()=>{
  const f=restoreFixture();f.ctx.gateActionBusy=true;await f.restore();assert.equal(f.requests(),0);
+});
+
+
+test('revision hint triggers read only, debounces repeated differences and retries after cooldown',async()=>{
+ const {createRevisionHintGate}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
+ let t=0;const gate=createRevisionHintGate({now:()=>t});
+ for(const hint of [undefined,null,-1,1.5,'2',2])assert.equal(gate.shouldRead(hint,2),false);
+ assert.equal(gate.shouldRead(3,2),true);assert.equal(gate.shouldRead(3,2),false);
+ t=14999;assert.equal(gate.shouldRead(3,2),false);
+ t=15000;assert.equal(gate.shouldRead(3,2),true);
+ assert.equal(gate.shouldRead(4,2),true);assert.equal(gate.shouldRead(4,4),false);
+ assert.equal(gate.shouldRead(1,4),true,'rollback hint requests verification, does not accept the revision');
+ assert.equal(gate.shouldRead(null,4,{force:true}),true);gate.reset();assert.equal(gate.shouldRead(1,4),true);
+});
+test('background config persistence broadcasts only after original durable success',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const source=readFileSync(new URL('../server.js',import.meta.url),'utf8'),start=source.indexOf('const saveCfg = () => {'),end=source.indexOf('\n};',start)+3;
+ assert.ok(start>=0&&end>start);
+ let failed=false,revision=3;const events=[],S={config:{pushRole:'primary',userSettingsRevision:2}};
+ const save=runInNewContext(source.slice(start,end)+'\nsaveCfg',{S,userConfigStore:{persist(){if(failed)throw Error('disk');return revision;}},sseSendEdit:(type,data)=>events.push([type,JSON.stringify(data)]),_diskFail:()=>false});
+ assert.equal(save(),true);assert.equal(S.config.userSettingsRevision,3);assert.deepEqual(events,[['config','{"revision":3}']]);
+ failed=true;assert.equal(save(),false);assert.equal(events.length,1);assert.equal(S.config.userSettingsRevision,3);
 });

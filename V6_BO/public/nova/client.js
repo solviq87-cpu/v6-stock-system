@@ -421,3 +421,22 @@ export function createNetworkStream({run,signal,network=globalThis.window,onErro
  network?.addEventListener('online',start);network?.addEventListener('offline',close);
  start();return stop;
 }
+
+
+// A hint only schedules an authoritative read. Missing, stale or equal hints
+// never establish configuration validity. Bound repeated mismatch recovery.
+export function createRevisionHintGate({now=()=>performance.now(),interval=15000}={}){
+ let observed=null,last=-Infinity;
+ const valid=value=>Number.isSafeInteger(value)&&value>=0;
+ return {
+  shouldRead(hint,confirmed,{force=false}={}){
+   if(!force&&(!valid(hint)||hint===confirmed))return false;
+   const at=now();
+   if(!Number.isFinite(at))return force;
+   if(!force&&hint===observed&&at-last<interval)return false;
+   observed=valid(hint)?hint:null;last=at;
+   return true;
+  },
+  reset(){observed=null;last=-Infinity;}
+ };
+}

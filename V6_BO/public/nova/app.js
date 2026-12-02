@@ -2,7 +2,7 @@ import {PRODUCT_GROUPS,visibleProductRows,activeProduct} from './product-workspa
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
 import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge} from './ui.js';
-import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream} from './client.js';
+import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream,createRevisionHintGate} from './client.js';
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
 
@@ -91,6 +91,7 @@ let fastFrame=null,fastRequest=null,fastReadMonotonic=-Infinity;
 const transportMonitor=createTransportMonitor();
 const client=createClient({monitor:transportMonitor,onUnauthorized:()=>logout('本次授权已失效，请重新登录。')});
 let configReads=null;
+const revisionHints=createRevisionHintGate();
 const api=(path,options={})=>{
  const reads=configReads;
  if(path!=='/api/config'||!reads)return client.api(path,options);
@@ -444,12 +445,13 @@ async function readState({manual,showSuccess,config=false},controller) {
  cancelFastRead();
  // Configuration reads are independent of market snapshot success and still
  // pass the original protected API and revision checks.
- if(config&&role==='edit'){
+ const syncConfig=()=>{
   // Never satisfy a newer invalidation with a pre-event response.
   configReads?.invalidate();
   runReadConsumer(()=>readFavoriteWorkspaces(controller.signal),[],{active,report:reportReadFailure('favorites')});
   publishReadListeners(configListeners,[],{active,report:reportReadFailure('config')});
- }
+ };
+ if(config&&role==='edit'){revisionHints.shouldRead(state?.configRevisionHint,favoritesRevision,{force:true});syncConfig();}
  if(!active())return false;
  let incoming,next;
  try{
@@ -473,6 +475,8 @@ async function readState({manual,showSuccess,config=false},controller) {
  // Only an accepted authority read updates transport freshness. A local
  // component exception must never be reported as a failed server request.
  state=next;lastRead=Date.now();lastReadMonotonic=performance.now();online=true;
+ // A missed event can be repaired by the next ordinary authority snapshot.
+ if(!config&&role==='edit'&&revisionHints.shouldRead(incoming.configRevisionHint,favoritesRevision))syncConfig();
  runReadConsumer(()=>{
   for(const row of [...rowsFrom(incoming.dashboard?.rows),...rowsFrom(incoming.pool),...rowsFrom(incoming.ztPool)])
    runReadConsumer(()=>quoteTrail.add(row),[],{active,report:reportReadFailure('quote trail')});
@@ -518,14 +522,14 @@ async function refreshAutomatically() {
 }
 function logout(message='') {
  cancelRestore();gateActionBusy=false;
- configReads?.stop();configReads=null;
+ configReads?.stop();configReads=null;revisionHints.reset();
  favorites=[];favoritesRevision=null;favoritesReadTurn++;configListeners.clear();recentWorkspaces.length=0;
  decisionSelection=null;decisionPayload=null;decisionPending=null;decisionReadAt=0;decisionDataListeners.clear();decisionListeners.clear();viewMemories.clear();activeViewKey='';for(const key of Object.keys(decisionPools))delete decisionPools[key];
  gateGeneration++;role=null;state=null;refreshQueue?.stop();refreshQueue=null;lastRead=0;lastReadMonotonic=-Infinity;fastFrame=null;fastRequest=null;fastReadMonotonic=-Infinity;quoteTrail.clear();poolReadGuard.reset();poolCache.clear();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
 }
 async function enter(nextRole) {
  cancelRestore();gateActionBusy=false;
- gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();transportMonitor.reset();const controller=sessionController;configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:job=>readState(job,controller)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
+ gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();transportMonitor.reset();revisionHints.reset();const controller=sessionController;configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:job=>readState(job,controller)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
  // The existing snapshot endpoint is an internal read, not a provider poll.
  // Closed sessions still need authorization, task and business state refresh.
  poll=createSnapshotPoller({signal:controller.signal,

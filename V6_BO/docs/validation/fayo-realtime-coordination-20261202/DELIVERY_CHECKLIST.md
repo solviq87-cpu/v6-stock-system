@@ -40,3 +40,7 @@ node V6_BO/scripts/fayo-release-handoff.cjs --compare before.json after.json
 ### 状态协议与网络恢复
 
 新 `snapshotSchemaVersion:1` 与 `sessionRole` 为原快照的附加契约；旧客户端忽略新增字段，旧服务缺版本字段时沿用旧契约。新端拒绝无效版本/日期/角色投影；失败不刷新原读取时间。网络恢复验收须覆盖断网期间退出/登录、快速离线上线重复事件、单物理连接、旧请求释放后重连，以及恢复权威状态，不以浏览器联网提示证明服务恢复。原生定向入口：`node --test tests/fayo-network-stream-lifecycle.test.mjs tests/fayo-client.test.js tests/fayo-realtime-coordination.test.mjs tests/fayo-shared-authority-http.test.js`（V6_BO内）。
+
+### 配置修订与草稿恢复
+
+后台原保存入口成功后发私有 config 失效；编辑端普通快照附带 configRevisionHint，观察端不提供。提示不是权威配置、不直接改表单或写盘；必须经原配置读取与 CAS。联动验收需覆盖丢事件、修订回退、失败重试、脏表单、焦点离开、取消/保存后补读、会话撤销及旧端缺字段。

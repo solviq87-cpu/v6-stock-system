@@ -498,7 +498,7 @@ function messageComposer(ctx) {
 function settingsRead(ctx,read,render,sync=false) {
   if(!editor(ctx))return privateView();
   const box=el('div',{class:'fy-stack'},notice('正在读取设置…'));
-  let generation=0,loading=false,pending=false;
+  let generation=0,loading=false,pending=false,scheduled=false,retryAt=0;
   const blocked=()=>!!box.querySelector('[data-setting-form][data-dirty="true"],[data-setting-form] fieldset:disabled,[data-setting-form] [role="alertdialog"]:not([hidden])')||
     (box.contains(document.activeElement)&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||''));
   const warn=message=>{
@@ -507,28 +507,48 @@ function settingsRead(ctx,read,render,sync=false) {
     status.textContent=message;
   };
   const active=()=>editor(ctx)&&!ctx.signal?.aborted;
+  function drain(){
+    if(scheduled||!pending)return;scheduled=true;
+    queueMicrotask(()=>{
+      scheduled=false;
+      if(!active()||loading||!pending||blocked()||performance.now()<retryAt)return;
+      pending=false;void load(true);
+    });
+  }
   const load=async(automatic=false)=>{
     const auto=automatic===true;
     if(!active())return;
-    if(auto&&blocked()){warn('其他设备的设置可能已更新。当前草稿已保留，请完成或取消后重新读取。');return;}
-    if(auto&&loading){pending=true;return;}
+    if(auto&&(blocked()||loading)){
+      pending=true;
+      if(blocked())warn('其他设备的设置可能已更新。当前草稿已保留，请完成或取消后重新读取。');
+      return;
+    }
+    pending=false;retryAt=0;
     const turn=++generation;loading=true;
     try {
       const data=await read();
       if(active()&&turn===generation){
-        if(auto&&blocked()){warn('设置已变化，当前草稿已保留，请重新读取后核对。');return;}
+        if(auto&&blocked()){pending=true;warn('设置已变化，当前草稿已保留，请重新读取后核对。');return;}
         box.replaceChildren(render(data,load));
       }
     }catch(error){
       if(active()&&turn===generation){
-        if(auto)warn('暂未核对到最新设置，保留上次已读取的状态，请稍后重新读取。');
-        else failure(box,error,load);
+        if(auto){
+          pending=true;retryAt=performance.now()+15000;
+          warn('暂未核对到最新设置，保留上次已读取的状态，请稍后重新读取。');
+        }else failure(box,error,load);
       }
     }finally{
-      if(turn===generation){loading=false;if(pending){pending=false;void load(true);}}
+      if(turn===generation){loading=false;drain();}
     }
   };
-  if(sync)ctx.onConfigChange?.(()=>{void load(true);});
+  if(sync){
+    ctx.onConfigChange?.(()=>{void load(true);});
+    ctx.onState?.(drain);
+    // Reset is dispatched before the form marks itself clean. Microtask
+    // deferral checks the completed reset/unlock, never the earlier draft.
+    for(const event of ['focusout','reset','fayo-settings-unlocked'])box.addEventListener(event,drain);
+  }
   load();return box;
 }
 
@@ -559,6 +579,7 @@ function settingForm(ctx,{title,description,controls,save,secondary,cancel,confi
     discard.disabled=value||node.dataset.dirty!=='true';
     for(const b of confirm.querySelectorAll('button'))b.disabled=value;
     if(extra)extra.disabled=value;
+    if(!value)node.dispatchEvent(new Event('fayo-settings-unlocked',{bubbles:true}));
   }
   async function run(operation,clear){
     if(busy||ctx.signal?.aborted)return;
