@@ -362,3 +362,83 @@ test('an invalidation while the form is blocked resumes after focus leaves',asyn
  f.block(false);f.event('focusout');await turn();assert.equal(f.reads.length,2);
  f.reads[1].resolve('current');await turn();assert.deepEqual(f.painted,['initial','current']);
 });
+
+
+// Exercise actual channelCard source with a deterministic minimal DOM boundary.
+async function channelCardFixture(kind='private',initialReceipt='previous receipt'){
+ const {runInNewContext}=await import('node:vm');
+ const source=readFileSync(new URL('../public/nova/operations.js',import.meta.url),'utf8');
+ const start=source.indexOf('function channelCard('),end=source.indexOf('function channels(',start);
+ assert.ok(start>=0&&end>start);
+ let busy=false,editable=true;const signal={aborted:false},reads=[],writes=[],notifications=[];
+ const node=(tag,props={},...children)=>{
+  const listeners=new Map(),attrs=new Map();
+  return {tag,props,children,isConnected:true,disabled:false,value:'',textContent:'',
+   addEventListener(type,fn){const list=listeners.get(type)||[];list.push(fn);listeners.set(type,list);},
+   dispatchEvent(event){for(const fn of listeners.get(event.type)||[])fn(event);},
+   querySelector(){return busy?{}:null;},replaceChildren(...next){this.children=next;},
+   setAttribute(key,value){attrs.set(key,value);},removeAttribute(key){attrs.delete(key);},getAttribute(key){return attrs.get(key)??null;}
+  };
+ };
+ const d=(list)=>{const value=deferred();list.push(value);return value.promise;};
+ const snapshot=(revision=1,pending=true)=>({ok:true,revision,public:{configured:true,masked:'public-'+revision},private:{configured:true,masked:'private-'+revision},pending:pending?{ticket:'synthetic',masked:'candidate',expiresAt:1}:null});
+ const receipts=new Map(initialReceipt?[[kind,initialReceipt]]:[]);
+ const ctx={signal,notify:(message,type)=>notifications.push([message,type])};
+ const mount=runInNewContext(source.slice(start,end)+String.fromCharCode(10)+'channelCard',{
+  editor:()=>editable,el:node,notice:text=>({...node('notice'),textContent:text}),select:()=>node('select'),input:()=>node('input'),
+  field:()=>node('field'),confirmPassword:()=>node('password'),challengeFor:()=>({element:node('otp'),take(){},clear(){}}),
+  date:String,settingForm:(_ctx,options)=>({...node('form'),options}),action:(label,run)=>({...node('button'),label,run}),
+  request:()=>d(reads),mutation:()=>d(writes),Event
+ });
+ const card=mount(ctx,kind,snapshot(),receipts);
+ const reload=()=>card.children.find(child=>child.label==='放弃草稿并重新读取');
+ const confirm=()=>card.children.find(child=>child.options?.title==='确认新的私密接收通道').options.save(new Map([['candidateCode','111111']]));
+ const rejectWrongCode=()=>writes.at(-1).reject(Object.assign(Error('候选通道确认码错误。'),{body:{code:'FEISHU_CONFIRMATION_FAILED'}}));
+ return {card,reads,writes,notifications,receipts,signal,snapshot,reload,confirm,rejectWrongCode,block:value=>{busy=value;},revoke:()=>{editable=false;},event:type=>card.dispatchEvent(new Event(type)),state:()=>card.children[0].textContent};
+}
+test('manual channel reload clears the prior receipt only after a current successful readback',async()=>{
+ const f=await channelCardFixture(),a=f.reload().run();assert.equal(f.card.getAttribute('data-setting-read'),'true');
+ f.reads[0].resolve(f.snapshot(2));await a;assert.ok(f.state().includes('private-2'));assert.equal(f.receipts.has('private'),false);assert.equal(f.card.getAttribute('data-setting-read'),null);
+});
+test('manual channel reload coalesces repeated clicks',async()=>{
+ const f=await channelCardFixture(),a=f.reload().run();await f.reload().run();assert.equal(f.reads.length,1);assert.equal(f.reload().disabled,true);
+ f.reads[0].resolve(f.snapshot(2));await a;assert.equal(f.reload().disabled,false);
+});
+test('manual channel reload cannot start while a form action or confirmation is active',async()=>{
+ const f=await channelCardFixture();f.block(true);await f.reload().run();assert.equal(f.reads.length,0);assert.equal(f.receipts.get('private'),'previous receipt');
+});
+for(const event of ['input','change','submit','reset','fayo-settings-receipt','fayo-settings-unlocked'])test('manual channel reload cannot erase newer '+event,async()=>{
+ const f=await channelCardFixture(),a=f.reload().run();f.event(event);f.reads[0].resolve(f.snapshot(2));await a;
+ assert.ok(f.state().includes('private-1'));assert.equal(f.receipts.get('private'),'previous receipt');assert.ok(f.notifications.length);assert.equal(f.card.getAttribute('data-setting-read'),null);
+});
+test('manual channel reload cannot replace a form locked during readback',async()=>{
+ const f=await channelCardFixture(),a=f.reload().run();f.block(true);f.reads[0].resolve(f.snapshot(2));await a;assert.ok(f.state().includes('private-1'));assert.equal(f.receipts.get('private'),'previous receipt');
+});
+test('failed manual channel readback leaves the prior view and explicit receipt intact',async()=>{
+ const f=await channelCardFixture(),a=f.reload().run();f.reads[0].reject(Error('offline'));await a;
+ assert.ok(f.state().includes('private-1'));assert.equal(f.receipts.get('private'),'previous receipt');assert.equal(f.notifications.length,1);assert.equal(f.card.getAttribute('data-setting-read'),null);
+});
+for(const cause of ['abort','detach','revoke'])test('manual channel readback is ignored after '+cause,async()=>{
+ const f=await channelCardFixture(),a=f.reload().run();
+ if(cause==='abort')f.signal.aborted=true;else if(cause==='detach')f.card.isConnected=false;else f.revoke();
+ f.reads[0].resolve(f.snapshot(2));await a;assert.ok(f.state().includes('private-1'));assert.equal(f.receipts.get('private'),'previous receipt');assert.equal(f.notifications.length,0);
+});
+test('wrong candidate code retains a separate receipt if follow-up read fails',async()=>{
+ const f=await channelCardFixture(),a=f.confirm().catch(error=>error);f.rejectWrongCode();await turn();assert.equal(f.reads.length,1);
+ f.reads[0].reject(Error('offline'));assert.equal((await a).message,'候选通道确认码错误。');assert.equal(f.receipts.get('private'),'候选通道确认码错误。');assert.ok(f.state().includes('private-1'));assert.ok(f.notifications.length);
+});
+test('wrong candidate code readback after card removal cannot replace the prior visible state',async()=>{
+ const f=await channelCardFixture(),a=f.confirm().catch(error=>error);f.rejectWrongCode();await turn();f.card.isConnected=false;f.reads[0].resolve(f.snapshot(2));await a;assert.ok(f.state().includes('private-1'));
+});
+test('wrong candidate code with successful readback retains the explicit rejection',async()=>{
+ const f=await channelCardFixture(),a=f.confirm().catch(error=>error);f.rejectWrongCode();await turn();f.reads[0].resolve(f.snapshot(2));await a;assert.ok(f.state().includes('private-2'));assert.equal(f.receipts.get('private'),'候选通道确认码错误。');assert.equal(f.receipts.has('public'),false);
+});
+test('a manual channel reload releases its local lock after a malformed reply',async()=>{
+ const f=await channelCardFixture(),a=f.reload().run();f.reads[0].resolve({ok:true});await a;assert.equal(f.card.getAttribute('data-setting-read'),null);assert.ok(f.state().includes('private-1'));assert.equal(f.receipts.get('private'),'previous receipt');
+});
+test('a detached channel does not start manual reload',async()=>{
+ const f=await channelCardFixture();f.card.isConnected=false;await f.reload().run();assert.equal(f.reads.length,0);
+});
+test('newly authorized public channel readback does not discard a private action receipt',async()=>{
+ const f=await channelCardFixture('public');f.receipts.set('private','private receipt');const a=f.reload().run();f.reads[0].resolve(f.snapshot(2));await a;assert.ok(f.state().includes('public-2'));assert.equal(f.receipts.get('private'),'private receipt');assert.equal(f.receipts.has('public'),false);
+});

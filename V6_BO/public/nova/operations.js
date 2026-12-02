@@ -499,7 +499,7 @@ function settingsRead(ctx,read,render,sync=false) {
   if(!editor(ctx))return privateView();
   const box=el('div',{class:'fy-stack'},notice('正在读取设置…'));
   let generation=0,activity=0,loading=false,pending=false,scheduled=false,retryAt=0;
-  const blocked=()=>!!box.querySelector('[data-setting-form][data-dirty="true"],[data-setting-form] fieldset:disabled,[data-setting-form] [role="alertdialog"]:not([hidden])')||
+  const blocked=()=>!!box.querySelector('[data-setting-read="true"],[data-setting-form][data-dirty="true"],[data-setting-form] fieldset:disabled,[data-setting-form] [role="alertdialog"]:not([hidden])')||
     (box.contains(document.activeElement)&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||''));
   const warn=message=>{
     let status=box.querySelector('[data-config-sync-status]');
@@ -663,6 +663,11 @@ function challengeFor(ctx,purpose) {
 function channelCard(ctx,kind,initial,receipts) {
   const label=kind==='private'?'私密飞书':'公共飞书';
   const card=el('div',{class:'fy-stack'});
+  let localActivity=0,manualLoading=false;
+  const activeCard=()=>editor(ctx)&&!ctx.signal?.aborted&&card.isConnected;
+  const formBusy=()=>!!card.querySelector('[data-setting-form] fieldset:disabled,[data-setting-form] [role="alertdialog"]:not([hidden])');
+  for(const event of ['input','change','submit','reset','fayo-settings-receipt','fayo-settings-unlocked'])
+    card.addEventListener(event,()=>{localActivity++;});
   function paint(data,message){
     if(data?.ok!==true||!Number.isSafeInteger(data.revision)||typeof data[kind]?.configured!=='boolean')
       throw Error('缺少飞书配置回执，请重新读取。');
@@ -709,12 +714,12 @@ function channelCard(ctx,kind,initial,receipts) {
         const fresh=await request(ctx,'/api/settings/feishu');
         if(r.stage==='awaiting_confirmation'){
           if(!fresh.pending?.ticket||fresh.pending.ticket!==r.pending?.ticket)throw Error('未读回待确认通道，请重新读取。');
-          if(!ctx.signal?.aborted)paint(fresh,'候选通道已收到网关受理回执，请输入候选机器人中的确认码。');
+          if(activeCard())paint(fresh,'候选通道已收到网关受理回执，请输入候选机器人中的确认码。');
           return '等待候选通道确认。';
         }
         if(r.stage!=='saved'||fresh.revision!==r.revision||fresh[kind]?.configured!==(action!=='disable'))
           throw Error('已有写入回执，但当前配置版本或状态已变化。请重新读取。');
-        if(!ctx.signal?.aborted)paint(fresh,'已保存并读回当前路由。');return '已保存并读回。';
+        if(activeCard())paint(fresh,'已保存并读回当前路由。');return '已保存并读回。';
       }});
     mode.addEventListener('change',()=>{hook.disabled=secret.disabled=mode.value==='disable';});
     form.addEventListener('reset',()=>{hook.disabled=false;secret.disabled=false;});
@@ -730,7 +735,7 @@ function channelCard(ctx,kind,initial,receipts) {
           r=await mutation(ctx,'/api/settings/feishu',{action:'confirm',channel:'private',ticket:data.pending.ticket,
             code:values.get('candidateCode'),expectedRevision:data.revision});
         }catch(error){
-          if(error.body?.code==='FEISHU_CONFIRMATION_FAILED'&&!ctx.signal?.aborted){
+          if(error.body?.code==='FEISHU_CONFIRMATION_FAILED'&&activeCard()){
             // Preserve the explicit rejection even if its follow-up read fails.
             // The current form still reports the original rejection; no route
             // or candidate state is invented from that rejection.
@@ -738,9 +743,9 @@ function channelCard(ctx,kind,initial,receipts) {
             card.dispatchEvent(new Event('fayo-settings-receipt',{bubbles:true}));
             try{
               const latest=await request(ctx,'/api/settings/feishu');
-              if(!ctx.signal?.aborted)paint(latest,error.message);
+              if(activeCard())paint(latest,error.message);
             }catch{
-              if(!ctx.signal?.aborted)ctx.notify('确认未成功，候选通道最新状态暂未核对，请重新读取。','error');
+              if(activeCard())ctx.notify('确认未成功，候选通道最新状态暂未核对，请重新读取。','error');
             }
           }
           throw error;
@@ -748,7 +753,7 @@ function channelCard(ctx,kind,initial,receipts) {
         const fresh=await request(ctx,'/api/settings/feishu');
         if(r?.stage!=='saved'||r.revision!==fresh.revision||fresh.pending||!fresh.private?.configured)
           throw Error('未能读回新私密通道，请刷新状态核对。');
-        if(!ctx.signal?.aborted)paint(fresh,'已确认并读回新的私密通道。');
+        if(activeCard())paint(fresh,'已确认并读回新的私密通道。');
         return '已保存并读回。';
       }
     }):null;
@@ -756,10 +761,26 @@ function channelCard(ctx,kind,initial,receipts) {
     // in persistent storage or a shared account. Automatic reads must not
     // silently remove a failed candidate-confirmation or saved receipt.
     const feedback=receipts.get(kind);
-    card.replaceChildren(state,...(feedback?[el('div',{class:'fy-stack'},notice('上次本机操作回执（不代表当前通道状态）'),notice(feedback))]:[]),...(pending?[pending]:[]),form,action('放弃草稿并重新读取',async()=>{
-      try{const fresh=await request(ctx,'/api/settings/feishu');if(!ctx.signal?.aborted)paint(fresh,'');}
-      catch(error){if(!ctx.signal?.aborted)state.textContent=error.message;}
-    }));
+    const reload=action('放弃草稿并重新读取',async()=>{
+      if(!activeCard()||manualLoading||formBusy())return;
+      // Only discard the draft that existed when the user chose to reload.
+      // A newer edit or mutation must win over this asynchronous readback.
+      manualLoading=true;card.setAttribute('data-setting-read','true');reload.disabled=true;
+      const startedActivity=localActivity;
+      try{
+        const fresh=await request(ctx,'/api/settings/feishu');
+        if(activeCard()){
+          if(startedActivity===localActivity&&!formBusy())paint(fresh,'');
+          else ctx.notify('读取期间已有新的操作，已保留当前表单，请重新核对。','error');
+        }
+      }catch(error){
+        if(activeCard())ctx.notify('暂未读到最新通道配置，已保留当前表单。','error');
+      }finally{
+        manualLoading=false;card.removeAttribute('data-setting-read');reload.disabled=false;
+        if(activeCard())card.dispatchEvent(new Event('fayo-settings-unlocked',{bubbles:true}));
+      }
+    });
+    card.replaceChildren(state,...(feedback?[el('div',{class:'fy-stack'},notice('上次本机操作回执（不代表当前通道状态）'),notice(feedback))]:[]),...(pending?[pending]:[]),form,reload);
     if(message!==undefined)card.dispatchEvent(new Event('fayo-settings-receipt',{bubbles:true}));
   }
   paint(initial);return card;
