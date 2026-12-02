@@ -1,0 +1,123 @@
+{
+  "passed": true,
+  "output": "/tmp/fayo-ui-regression/runs/linkage-decision-first-snapshot-artifacts/decision-center",
+  "views": [
+    {
+      "width": 1366,
+      "height": 900,
+      "path": "/",
+      "firstPlanMs": 694,
+      "firstPlanRequests": 14,
+      "shape": {
+        "titleTop": 564.765625,
+        "planBottom": 876.1875,
+        "checklistTop": 512.96875,
+        "checklistBottom": 530.96875,
+        "usableBottom": 900,
+        "height": 900,
+        "overflow": 0
+      },
+      "linkedCode": "600001",
+      "linkedDay": "2026-11-16",
+      "scrollRestored": true,
+      "horizontalScrollRestored": true,
+      "savedHorizontal": 0,
+      "reasoningRestored": true,
+      "sectorBeyondBrief": true,
+      "sectorPickerAligned": true,
+      "sectorDisclosurePreserved": true,
+      "fundsOriginalTimeUnknown": true,
+      "executionStates": [
+        "not-planned",
+        "waiting-condition",
+        "frozen"
+      ],
+      "linkingPaperMutations": 0,
+      "paperMutations": 3,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "path": "/m",
+      "firstPlanMs": 399,
+      "firstPlanRequests": 14,
+      "shape": {
+        "titleTop": 554.671875,
+        "planBottom": 830.4375,
+        "checklistTop": 488.671875,
+        "checklistBottom": 506.671875,
+        "usableBottom": 790,
+        "height": 844,
+        "overflow": 0
+      },
+      "linkedCode": "600001",
+      "linkedDay": "2026-11-16",
+      "scrollRestored": true,
+      "horizontalScrollRestored": true,
+      "savedHorizontal": 342,
+      "reasoningRestored": true,
+      "sectorBeyondBrief": true,
+      "sectorPickerAligned": true,
+      "sectorDisclosurePreserved": true,
+      "fundsOriginalTimeUnknown": true,
+      "executionStates": [
+        "not-planned",
+        "waiting-condition",
+        "frozen"
+      ],
+      "linkingPaperMutations": 0,
+      "paperMutations": 3,
+      "errors": []
+    }
+  ],
+  "rejections": 4,
+  "races": 2,
+  "conditionalOrders": [
+    {
+      "path": "/",
+      "code": "600001",
+      "day": "2026-11-16",
+      "status": "cancelled",
+      "createdAt": 1794808800000,
+      "explicitCreate": true,
+      "explicitCancel": true,
+      "originalAccountLedgerUnchanged": true,
+      "actions": [
+        "preparePlan",
+        "queuePlan",
+        "cancelConditionalOrder"
+      ]
+    },
+    {
+      "path": "/m",
+      "code": "600001",
+      "day": "2026-11-16",
+      "status": "cancelled",
+      "createdAt": 1794808807000,
+      "explicitCreate": true,
+      "explicitCancel": true,
+      "originalAccountLedgerUnchanged": true,
+      "actions": [
+        "preparePlan",
+        "queuePlan",
+        "cancelConditionalOrder"
+      ]
+    }
+  ],
+  "privateViews": [
+    {
+      "path": "/",
+      "width": 1366,
+      "privateReads": 0,
+      "privateExecutionRows": 0
+    },
+    {
+      "path": "/m",
+      "width": 390,
+      "privateReads": 0,
+      "privateExecutionRows": 0
+    }
+  ],
+  "ledgerUnchanged": true
+}

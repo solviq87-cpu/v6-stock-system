@@ -1,0 +1,26 @@
+{
+  "parent": "2656964cba74a4ab94922e1766c9dee31c9a6961",
+  "phase": "working browser-test-only correction; complete exact final CI still required",
+  "source": "V6_BO/scripts/fayo-decision-browser-check.js",
+  "sha256": "8f2b974a37a6bcdab9d737bf26a6221229416be5ffb10fc49bc2ffa7d774fcc3",
+  "earlierFailures": [
+    {
+      "sha": "cc38cfd43203f08a532eb674f996e555b4c7ee70",
+      "runs": [
+        46863516731,
+        46863504406
+      ],
+      "line": 161,
+      "expected": 3,
+      "observed": 0,
+      "reason": "initial authority reconciliation can invalidate between the first-card wait and independent count sampling"
+    }
+  ],
+  "correction": "wait for all three in one browser observation, assert that same snapshot; original 5000ms deadline and all later security/quote/account assertions preserved",
+  "browserReceipt": "linkage-decision-first-snapshot.json",
+  "result": {
+    "exitCode": 0,
+    "ledgerUnchanged": true
+  },
+  "runtimeChange": false
+}

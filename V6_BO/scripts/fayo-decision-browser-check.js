@@ -155,10 +155,10 @@ async function run(){
    try{
     const started=performance.now();
     await page.goto(origin+viewport.path,{waitUntil:'domcontentloaded'});
-    await page.locator('.fy-decision-card').first().waitFor({timeout:5000});
+    const firstPlans=await page.waitForFunction(()=>{const count=document.querySelectorAll('.fy-decision-card').length;return count===3?{count}:false;},null,{timeout:5000});
     const elapsed=performance.now()-started,firstPlanRequests=apiCount;
     assert.ok(elapsed<5000,viewport.path+' actionable plans appear within five seconds: '+elapsed);
-    assert.equal(await page.locator('.fy-decision-card').count(),3);
+    assert.equal((await firstPlans.jsonValue()).count,3,'all three plans are observed together, without sampling across an authority invalidation');
     try{
      await page.locator('.fy-decision-checklist [data-execution-code="600000"][data-execution-state="not-planned"]').waitFor({timeout:7000});
     }catch(error){
