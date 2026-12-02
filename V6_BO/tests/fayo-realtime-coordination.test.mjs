@@ -175,14 +175,14 @@ test('array-shaped transport response cannot replace the retained market state',
 test('actual app state reader preserves a successful transport read when component rendering fails',async()=>{
  const {runInNewContext}=await import('node:vm');
  const source=readFileSync(new URL('../public/nova/app.js',import.meta.url),'utf8');
- const start=source.indexOf('async function readState('),end=source.indexOf('async function refreshAutomatically(',start);
+ const start=source.indexOf('async function readState('),end=source.indexOf('\nfunction cancelFastRead(',start);
  assert.ok(start>=0&&end>start);
  const controller=new AbortController(),received={dashboard:{rows:[{code:'600001'},{code:'600002'}]}},errors=[],calls=[];
  const sandbox={role:'edit',sessionController:controller,state:null,online:false,lastRead:0,lastReadMonotonic:0,Date,performance,
   api:async()=>received,retainMarket,rowsFrom:v=>Array.isArray(v)?v:[],
   quoteTrail:{add:row=>{if(row.code==='600001')throw Error('bad row');calls.push(row.code);}},
   snapshotStatus:()=>{throw Error('label');},main:null,renderRoute:async()=>{throw Error('page');},
-  cancelFastRead:()=>calls.push('cancel fast'),readFavoriteWorkspaces:async()=>{throw Error('favorite');},configListeners:new Set(),
+  cancelFastRead:()=>calls.push('cancel fast'),configReads:{invalidate:()=>calls.push('invalidate config')},readFavoriteWorkspaces:async()=>{throw Error('favorite');},configListeners:new Set(),
   listeners:new Set([async()=>{throw Error('async card');},()=>calls.push('healthy card')]),
   drawer:{update(){throw Error('drawer');}},notify:(...args)=>calls.push(args[0]),
   runReadConsumer,publishReadListeners,reportReadFailure:scope=>()=>errors.push(scope)};
@@ -190,7 +190,7 @@ test('actual app state reader preserves a successful transport read when compone
  assert.equal(await read({manual:true,showSuccess:true,config:true},controller),true);
  await turn();
  assert.equal(sandbox.state,received);assert.equal(sandbox.online,true);assert.ok(sandbox.lastRead>0);
- assert.ok(calls.includes('cancel fast')&&calls.includes('600002')&&calls.includes('healthy card'));assert.ok(errors.includes('view')&&errors.includes('drawer'));
+ assert.ok(calls.includes('cancel fast')&&calls.includes('invalidate config')&&calls.includes('600002')&&calls.includes('healthy card'));assert.ok(errors.includes('view')&&errors.includes('drawer'));
  const stamp=sandbox.lastRead;sandbox.api=async()=>[];
  assert.equal(await read({manual:true,showSuccess:false},controller),false);
  assert.equal(sandbox.online,false);assert.equal(sandbox.state,received);assert.equal(sandbox.lastRead,stamp);

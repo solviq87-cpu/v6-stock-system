@@ -438,6 +438,12 @@ const runChecks=async()=>{
    await page.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!==origin){external.push(url.href);return route.abort();}return route.continue();});
    const before=requests.length;
    const streamRequest=page.waitForRequest(request=>new URL(request.url()).pathname==='/api/stream').catch(()=>null);
+   // The fixture must settle both initial GETs and post-connect authority
+   // reconciliation before measuring navigation-specific network effects.
+   // Keep the strict leadership path/method assertion below unchanged.
+   let stateReads=0,configReads=0;
+   const startupState=page.waitForResponse(r=>r.ok()&&r.request().method()==='GET'&&new URL(r.url()).pathname==='/api/state'&&++stateReads===2).catch(()=>null);
+   const startupConfig=page.waitForResponse(r=>r.ok()&&r.request().method()==='GET'&&new URL(r.url()).pathname==='/api/config'&&++configReads===2).catch(()=>null);
    await page.goto(origin+(width<500?'/m':'/'));
    await page.locator('.fy-header').waitFor({state:'visible'});
    await page.locator('.fy-product-title').getByRole('heading',{name:'决策首页',exact:true}).waitFor();
@@ -457,6 +463,8 @@ const runChecks=async()=>{
    const streamResponse=await stream.response();
    assert.ok(streamResponse?.ok()&&/^text\/event-stream\b/i.test(streamResponse.headers()['content-type']||''),'normal browser fixture establishes a real SSE response');
    assert.equal(stream.headers()['x-qd-token'],'fayo-synthetic-session','stream also authenticates when the gateway owns Authorization');
+   assert.ok(await startupState,'initial connection reconciles full state');
+   assert.ok(await startupConfig,'initial connection reconciles protected configuration');
    assert.ok(!new URL(stream.url()).searchParams.has('token'),'stream credentials stay in headers');
    assert.equal(await page.locator('.fy-nav [data-fy-route]').count(),5,'five entirely new primary workspaces');
 

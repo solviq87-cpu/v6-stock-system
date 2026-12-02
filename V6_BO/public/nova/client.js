@@ -295,3 +295,38 @@ export async function followStateStream({signal,open,invalidate,wait=waitStateRe
   invalidate('disconnect');await wait(signal,retryMs);retryMs=Math.min(60000,retryMs*2);
  }
 }
+
+
+// Session-local, in-flight-only GET sharing. No durable cache, no mutation
+// coalescing, no cross-session result reuse. Invalidation precedes new reads.
+export function createSessionRead({read,signal}){
+ let flight=null,epoch=0,closed=false;
+ const aborted=()=>new DOMException('读取已取消','AbortError');
+ function invalidate(){epoch++;const old=flight;flight=null;old?.controller.abort();}
+ function stop(){closed=true;invalidate();signal?.removeEventListener('abort',stop);}
+ if(signal?.aborted)stop();else signal?.addEventListener('abort',stop,{once:true});
+ function request(caller){
+  if(closed||caller?.aborted)return Promise.reject(aborted());
+  if(!flight){
+   const entry={controller:new AbortController(),epoch,waiters:0};flight=entry;
+   entry.promise=Promise.resolve().then(()=>{
+    if(entry.controller.signal.aborted)throw aborted();return read(entry.controller.signal);
+   }).finally(()=>{if(flight===entry)flight=null;});
+  }
+  const entry=flight;entry.waiters++;
+  return new Promise((resolve,reject)=>{
+   let settled=false;
+   const finish=(ok,value)=>{
+    if(settled)return;settled=true;caller?.removeEventListener('abort',cancel);entry.controller.signal.removeEventListener('abort',cancel);
+    if(--entry.waiters===0&&flight===entry)invalidate();
+    if(ok)resolve(value);else reject(value);
+   };
+   const cancel=()=>finish(false,aborted());
+   caller?.addEventListener('abort',cancel,{once:true});entry.controller.signal.addEventListener('abort',cancel,{once:true});
+   entry.promise.then(value=>{
+    if(closed||entry.epoch!==epoch||caller?.aborted||entry.controller.signal.aborted)cancel();else finish(true,value);
+   },error=>finish(false,error));
+  });
+ }
+ return {request,invalidate,stop};
+}
