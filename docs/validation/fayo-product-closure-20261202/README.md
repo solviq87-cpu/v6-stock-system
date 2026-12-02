@@ -80,3 +80,5 @@
 当前主线 #686 已将具备限定范围原生展现证据的能力数更新为 57/117。[逐项统计](../fayo-unified-acceptance-20261202/validation/capability-market-paths/summary.json)
 
 第 54 章采用原快速筛查、逐笔补证、反证和独立风险核验。DeepSeek-R1 的公开评测分别列出原模型、蒸馏模型及具体许可，README 列明主模型 MIT 和蒸馏基础模型的许可条件；Qwen3 文档按具体模型区分快速与推理模式，并说明开放权重的 Apache 2.0 许可以各模型文件为准。两者的通用评测均未为这四套策略提供收益标签。本版本未引入这些模型及其常驻推理成本。[DeepSeek-R1 固定文档](https://github.com/deepseek-ai/DeepSeek-R1/blob/0cf78561f1d51c84a21b2190626b21116d5c68bb/README.md) · [Qwen3 固定文档](https://github.com/QwenLM/Qwen3/blob/7a2f61ffc7a20d47efcd2bf97f6f2bf52729042e/README.md)
+
+#687 的账户与授权专项已合入 dev@ce84abc53ac4c06d16e95385cfb5daa74bf11249。该批新增 20 项限定范围原生路径。最新原生展现证据为 77/117；余 40 项仍待相同层次的证据。[账户专项统计](../fayo-unified-acceptance-20261202/validation/capability-account-paths/summary.json) · [18 条联合场景逐项边界](joint-scenarios.tsv)

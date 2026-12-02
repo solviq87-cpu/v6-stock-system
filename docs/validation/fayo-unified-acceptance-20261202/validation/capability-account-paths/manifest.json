@@ -1,0 +1,11 @@
+{
+  "sourceSHA": "b8572a875eb57af15ed238db8750a6f720275955",
+  "V6_BO_tree": "b3b51f4ab549919caa507d7693308203608cc037",
+  "scope": "isolated original native UI/HTTP/core engines; no production, real notification or external data connection",
+  "files": {
+    "browser-run.json": "bf66cce5bbd3310233bd77c3be2187d4794c66ef401eeac496851324d2bda06a",
+    "guards-run.json": "f5be85cdac739efc4bd6135f67bd30a0a1dc49cb27b65f644fa24bab4f03e063",
+    "guards.tap.gz": "f162d16a4e16f81c675a39be36aac5b2838cb7f8f8d27b82fc81cb7735635c36",
+    "account-browser.json": "b60d3c84e3a2246b981d3127f99f49a0e3ac9c800bbd8f17ef38ace9f09c4408"
+  }
+}
