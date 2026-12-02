@@ -61,6 +61,10 @@ hr{height:1px;border:0;background:var(--fy-border);margin:24px 0}
 .fy-actions svg{width:18px;height:18px}
 .fy-actions .fy-button{border-radius:100px;padding-inline:15px}
 .fy-status{display:flex;align-items:center;gap:7px;color:#bca5cb;font-size:10px;white-space:nowrap}
+/* Business status messages are not compact header indicators. Preserve errors,
+ * unknown results and operation feedback on narrow screens and long text. */
+p.fy-status[role=status]{white-space:normal;overflow-wrap:anywhere;min-width:0}
+p.fy-status[role=status]::before{display:none}
 .fy-status::before{content:'';width:5px;height:5px;border-radius:50%;background:#9de6c9;box-shadow:0 0 10px #99e4bc45}
 .fy-status[data-state=offline]::before,.fy-status.offline::before{background:#ffa4c2;box-shadow:0 0 10px #ff84ad35}
 .fy-main{max-width:1536px;margin-inline:auto;padding:32px clamp(20px,4vw,64px) 68px;min-width:0}
@@ -277,7 +281,7 @@ button.fy-stock-card{display:block;width:100%;text-align:left;color:inherit;font
 @keyframes fy-toast-in{from{opacity:0;margin-bottom:-8px}to{opacity:1;margin-bottom:0}}
 @media(min-width:1700px){.fy-main{padding-top:42px}.fy-pulse-hero{min-height:320px;padding:44px 50px}.fy-hero-copy h1{font-size:64px}.fy-orbit{height:280px}}
 @media(max-width:1180px){
-  .fy-header{gap:18px;padding-inline:26px;height:80px}.fy-nav button,.fy-nav a{padding-inline:15px}.fy-status{display:none}.fy-actions{gap:7px}.fy-brand strong{font-size:21px}.fy-main{padding:28px 26px 55px}
+  .fy-header{gap:18px;padding-inline:26px;height:80px}.fy-nav button,.fy-nav a{padding-inline:15px}.fy-header .fy-status{display:none}.fy-actions{gap:7px}.fy-brand strong{font-size:21px}.fy-main{padding:28px 26px 55px}
   .fy-pulse-hero{gap:26px;grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr);padding:30px;min-height:270px}.fy-orbit{height:230px}.fy-hero-copy h1{font-size:46px}.fy-hero-copy>p{font-size:12px}
   .fy-market-ticker>article,.fy-market-ticker>div{padding-inline:17px;gap:10px;flex-direction:column;align-items:flex-start}.fy-market-ticker strong{font-size:21px}.fy-market-ticker>:first-child{padding-left:0}
   .fy-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.fy-briefing-grid{grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:18px}.fy-pool-board{gap:16px}.fy-stock-card{padding:16px}.fy-stock-head h3,.fy-stock-head strong{font-size:15px}
@@ -2521,6 +2525,11 @@ body{background:linear-gradient(165deg,#051026 0%,#08142b 55%,#050e20 100%);colo
 [data-investment-assistant] .fy-metric strong{font-size:17px;line-height:1.5;overflow-wrap:anywhere}
 @media(max-width:600px){[data-investment-assistant] .fy-assistant-center-grid{grid-template-columns:minmax(0,1fr)}[data-investment-assistant] .fy-toolbar{flex-wrap:wrap}[data-investment-assistant] .fy-toolbar>.fy-input{min-width:0;width:100%}}
 
+/* Business status text is not the compact top-bar status indicator. */
+[data-operations-view] .fy-status:not(:empty){display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.65}
+[data-operations-view] .fy-status:empty{display:none}
+[data-operations-view] .fy-status::before{display:none}
+
 /* FAYO shared pink-purple interaction palette (desktop + phone).
    Keep reference surface geometry and all market/risk semantic colors. */
 .fy-reference-shell {
@@ -2555,3 +2564,4 @@ body{background:linear-gradient(165deg,#051026 0%,#08142b 55%,#050e20 100%);colo
 .fy-reference-shell :is(button,a,summary,input,select,textarea):focus-visible {
  outline:2px solid var(--fy-action-focus);outline-offset:2px;
 }
+

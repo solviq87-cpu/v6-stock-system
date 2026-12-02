@@ -97,26 +97,72 @@ async function run() {
       await page.reload();
       await toggle.waitFor();
       assert.equal(await toggle.isChecked(),!baseline);
-      assert.equal((await server.request('/api/config')).body.cfgSet[key].value,!baseline);
+      const authority=(await server.request('/api/config')).body;
+      assert.equal(authority.cfgSet[key].value,!baseline);
+      // The opposite entry uses the same context and persisted backend.
+      const opposite=await context.newPage();
+      try{
+        await opposite.goto(url+(width===390?'/':'/m')+'#/settings/preferences');
+        const otherForm=opposite.locator('form').filter({has:opposite.getByRole('heading',{name:'自动化偏好',exact:true})});
+        const otherToggle=otherForm.locator('input[type=checkbox]').first();
+        await otherToggle.waitFor();
+        assert.equal(await otherToggle.getAttribute('name'),key);
+        assert.equal(await otherToggle.isChecked(),!baseline,'opposite entry reads the persisted value');
+        const reread=(await server.request('/api/config')).body;
+        assert.equal(reread.revision,authority.revision,'opening opposite entry makes no configuration write');
+      }finally{await opposite.close();}
+
 
       await page.evaluate(()=>{location.hash='/settings/channels';});
       const channel = page.locator('form').filter({has:page.getByRole('heading',{name:'私密飞书配置',exact:true})});
-      await channel.getByLabel('机器人地址').fill('invalid-address');
+      const address=channel.getByLabel('机器人地址',{exact:true});
+      const fixtureAddress='https://open.feishu.cn/open-apis/bot/v2/hook/fixture-visibility-only';
+      assert.equal(await address.getAttribute('type'),'password');
+      await address.fill(fixtureAddress);
+      await channel.getByRole('button',{name:'显示地址',exact:true}).click();
+      assert.equal(await address.getAttribute('type'),'text');assert.equal(await address.inputValue(),fixtureAddress);
+      await channel.getByRole('button',{name:'隐藏地址',exact:true}).click();
+      assert.equal(await address.getAttribute('type'),'password');
+      await address.fill(fixtureAddress+' ');
+      await channel.getByRole('button',{name:'发送测试消息'}).click();
+      await channel.getByText(/不得包含空格或换行/).waitFor();
+      const contrast=await address.evaluate(el=>{const rgb=s=>s.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number);const lum=c=>rgb(c).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;}).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);const a=lum(getComputedStyle(el,'::placeholder').color),b=lum(getComputedStyle(el).backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);});
+      assert.ok(contrast>=4.5,'robot address placeholder meets normal text contrast on product input');
+      await address.fill('invalid-address');
       await channel.getByRole('button',{name:'发送测试消息'}).click();
       await channel.getByText(/完整的飞书机器人 HTTPS 地址/).waitFor();
       assert.equal((await server.request('/api/settings/feishu')).body.private.configured,false);
       await channel.getByRole('button',{name:'取消修改'}).click();
+      assert.equal(await address.inputValue(),'');assert.equal(await address.getAttribute('type'),'password');
       await page.screenshot({path:path.join(qa,'channels-' + width + '.png')});
       assert.equal(await page.evaluate(({number,password})=>
         Object.values(localStorage).some(v=>v.includes(number)||v.includes(password)),{number,password:server.password}),false);
       if(width===390){
+        // Public and private share one CAS revision. A successful public save
+        // must update the sibling form without a page reload or retained secret.
+        const pub=page.locator('form').filter({has:page.getByRole('heading',{name:'公共飞书配置',exact:true})});
+        await address.fill(fixtureAddress);
+        await channel.getByRole('button',{name:'显示地址',exact:true}).click();
+        await pub.getByLabel('机器人地址',{exact:true}).fill('https://open.feishu.cn/open-apis/bot/v2/hook/fixture-public-channel');
+        await pub.getByLabel('当前编辑口令').fill(server.password);
+        await pub.getByRole('button',{name:'保存',exact:true}).click();
+        await pub.getByRole('button',{name:'确认保存',exact:true}).click();
+        await page.getByText('已保存并读回当前路由。',{exact:true}).waitFor();
+        const both=(await server.request('/api/settings/feishu')).body;
+        assert.equal(both.public.configured,true);assert.equal(both.private.configured,false);
+        await page.waitForFunction(rev=>['public','private'].every(kind=>document.querySelector('[data-channel-config-kind="'+kind+'"]')?.dataset.settingRevision===String(rev)),both.revision);
+        assert.equal(await address.inputValue(),'');assert.equal(await address.getAttribute('type'),'password');
+        assert.ok(await page.getByText(/另一通道未保存的安全输入已清除/).isVisible());
+        // No reload: the private mutation must use the new authoritative revision.
         await channel.getByLabel('机器人地址').fill('https://open.feishu.cn/open-apis/bot/v2/hook/fixture-private-channel');
         await channel.getByLabel('当前编辑口令').fill(server.password);
         await channel.getByRole('button',{name:'保存',exact:true}).click();
         await channel.getByRole('button',{name:'确认保存',exact:true}).click();
         const pending=page.locator('form').filter({has:page.getByRole('heading',{name:'确认新的私密接收通道',exact:true})});
         await pending.waitFor();
-        assert.equal((await server.request('/api/settings/feishu')).body.private.configured,false);
+        const staged=(await server.request('/api/settings/feishu')).body;
+        assert.equal(staged.private.configured,false);assert.equal(staged.public.configured,true);
+        await page.waitForFunction(rev=>['public','private'].every(kind=>document.querySelector('[data-channel-config-kind="'+kind+'"]')?.dataset.settingRevision===String(rev)),staged.revision);
         await page.reload();
         const candidateCode=readCode();
         await pending.getByLabel('候选机器人中的六位确认码').fill(candidateCode==='000000'?'000001':'000000');

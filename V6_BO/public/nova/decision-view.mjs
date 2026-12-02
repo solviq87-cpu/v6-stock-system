@@ -1,5 +1,6 @@
 import {h,button,format,money,dateTime,updateReadout} from './ui.js';
 import {decisionSelectionSummary} from './decision-brief.mjs';
+import {channelStatusFor,watchChannelStatus} from './push-log-readout.mjs';
 import {readDecisionBoard,stockConclusion} from './decision-model.mjs';
 import {createCommandSelection} from './command-selection.mjs';
 import {readDecisionMiniKline} from './decision-mini-kline.mjs';
@@ -12,7 +13,7 @@ function planEvidence(card){
  const lineage=card.lineage||{},council=card.council||{},quality=card.centerQuality||lineage.quality||{},ranking=card.factorRanking;
  const components=Array.isArray(quality.quality?.components)?quality.quality.components:[];
  const fields=[['buyLow','买区下沿'],['buyHigh','买区上沿'],['stop','止损位'],['target','目标价'],['positionPct','仓位']];
- return h('details',{class:'fy-details fy-decision-evidence',id:'fy-card-proof-'+card.code},h('summary',{},'四视角会商与数字来源'),
+ return h('details',{class:'fy-details fy-decision-evidence','data-fy-professional':'true',id:'fy-card-proof-'+card.code},h('summary',{},'四视角会商与数字来源'),
   h('p',{},(council.conclusion||'缺少后台会商结论')+' · 证据置信度 '+(council.confidenceLevel||'未知')+'（证据覆盖度，非胜率）'),
   h('ul',{},(council.views||[]).map(view=>h('li',{},h('strong',{},view.label+' · '+view.vote+' · '+(finite(view.score)?format(view.score,0)+' 分':'评分缺失')),
    h('p',{},(view.evidence||[]).map(item=>item.text).join('；'))))),
@@ -65,7 +66,7 @@ export function linkedDecisionPanel(ctx,{compact=false,when=()=>true}={}){
 export function conclusionBar(row,{day,now=Date.now()}={}){
  const result=stockConclusion(row||{},{day,now});
  return h('section',{class:'fy-stock-conclusion','data-conclusion':result.label,'aria-label':'个股结论'},
-  h('strong',{},result.label),h('span',{},result.reason),
+  h('strong',{},result===row?.conclusion?result.label:'待核验 · 暂时回避'),h('span',{},result.reason),
   h('dl',{},(result.evidence||[]).map(e=>h('div',{},h('dt',{},e.label||e.kind),h('dd',{},e.text||'待核验')))));
 }
 
@@ -128,10 +129,11 @@ export function createDecisionHome(ctx,brief=null){
    h('button',{type:'button',class:'fy-decision-stock','data-code':card.code,'data-day':card.day,onClick:open,
     'aria-label':`${card.name||card.code} ${card.code}，打开决策详情`},
     h('span',{},h('strong',{},card.name||card.code),h('small',{},card.code)),
-    h('span',{class:'fy-decision-score'},h('b',{},format(card.score,0)),h('small',{},'精选评分'))),
+    h('span',{class:'fy-decision-score'},h('b',{},format(card.score,0)),h('small',{},'精选评分（非上涨概率）'))),
    h('div',{class:'fy-decision-tags'},h('b',{'data-resonance':card.resonanceScore},'共振 '+card.resonanceScore+' 策略'),
     ...(card.themes||[]).slice(0,2).map(t=>h('span',{},t))),
-   h('p',{class:'fy-decision-reason'},card.reason||card.selectionWhy||'已核对原策略条件'),
+   h('p',{class:'fy-decision-reason'},card.reason||card.selectionWhy||'尚未返回具体入选依据，不能据此确认选择原因'),
+   h('p',{class:'fy-muted'},'风险：原计划止损 '+price(plan.stop)+'；目标价不是收益保证，仍受费用、滑点及 T+1 限制。'),
    h('dl',{class:'fy-decision-plan'},
     h('div',{class:'fy-decision-buy'},h('dt',{},'买入区间'),h('dd',{},format(plan.buyLow)+'～'+format(plan.buyHigh))),
     h('div',{},h('dt',{},'止损位'),h('dd',{},format(plan.stop))),
@@ -188,7 +190,7 @@ export function createDecisionHome(ctx,brief=null){
   updateReadout(checklist,...(items.length?items.map(item=>h('li',{'data-execution-code':item.code,'data-execution-state':item.state,'data-day':item.day,title:item.name+' · '+item.reason},item.code+' · '+item.label)):
    [h('li',{'data-execution-state':execution.status},execution.status==='private'?'编辑身份可查看执行状态':execution.status==='no-plans'?'尚无执行计划':'执行状态未知')]));
   paintExecutionProof();
-  coverage.textContent='共振统计命中的策略名称。多项策略可共用同一份报价，独立贡献待验证。私密飞书 · '+(ctx.state?.feishuSecReady===true?'已配置':ctx.state?.feishuSecReady===false?'未配置':'配置待核验');
+  paintCoverage();
   const lines=[...(w.basis||[]).map(item=>typeof item==='string'?item:
    [({breadth:'市场宽度',limits:'涨跌停',sealing:'封板率'})[item.kind],item.source,item.scope,item.day].filter(Boolean).join(' · ')),
    ...(w.missing||[]).map(x=>'待核验：'+x)];
@@ -199,6 +201,8 @@ export function createDecisionHome(ctx,brief=null){
    h('p',{},Object.entries(board.blockedCounts||{}).map(([key,value])=>key+' '+value).join(' · ')||(Number.isSafeInteger(board.calculatedAt)?'暂无被排除的候选':'阻断统计待核验')));
   for(const card of board.cards)void loadMini(card);
  }
+ function paintCoverage(){const channel=ctx.canEdit?channelStatusFor(ctx,'private'):null;coverage.textContent='共振统计命中的策略名称。多项策略可共用同一份报价，独立贡献待验证。'+(channel?'私密飞书 · '+channel.label+'；'+channel.reason:'');}
+ watchChannelStatus(ctx,paintCoverage);
  async function refreshDecisions(){
   if(!active())return;
   try{
