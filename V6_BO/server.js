@@ -12904,7 +12904,8 @@ function sharedMarketRead(kind,edit) {
   const state=marketCardState(kind,kind==='state'?buildDashboardState(edit):buildMobileDigest(edit));
   state.exchangeListing=exchangeRoster.display(day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),S.stocks,S.stocksAt,Date.now());
   state.opportunityRadar=opportunityRadar().view({day:day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),
-    quotes:Object.values(participationQuotes()),publicOnly:!edit,monitor:S.loop.monitor,listing:state.exchangeListing,pushes:edit?PUSH_LOG:[]});
+    quotes:Object.values(participationQuotes()),publicOnly:!edit,monitor:S.loop.monitor,listing:state.exchangeListing,pushes:edit?PUSH_LOG:[],
+    queue:edit?{scope:'original-p03-merge-buffer',pendingSignals:INTRADAY.buf.size,pendingSegments:INTRADAY.parts.length,lastSubmittedAt:INTRADAY.lastSent||null}:null});
   state.dabanke=sharedDabanke(session,day);
   state.auctionObservations=sessionAuctionDisplay(session,day,state.marketRecovery);
   state.intradayDiscoveries=require('./src/core/intraday-discoveries').intradayDiscoveries(S.signals,

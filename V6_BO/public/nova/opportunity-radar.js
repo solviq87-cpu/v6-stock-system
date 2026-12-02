@@ -45,7 +45,8 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
   const monitor=radar?.system?.monitor,listing=radar?.system?.listing,q=listing?.quotes;
   status.textContent=(radar?.error||'原信号档案 · '+all.length+' 只，筛选 '+filtered.length+' 只')+
    ' · 最近采样 '+dateTime(monitor?.checkedAt)+' · 挂牌 '+(listing?.listed??'待核验')+
-   ' · 有时点行情 '+(q?.dated??'待核验')+' · 缺记录 '+(q?.absent??'待核验');
+   ' · 有时点行情 '+(q?.dated??'待核验')+' · 缺记录 '+(q?.absent??'待核验')+
+   ' · 原合并队列 '+(radar?.system?.queue?radar.system.queue.pendingSignals+' 条信号 / '+radar.system.queue.pendingSegments+' 段':'待授权核验')+' · 未读待接收端证据';
   expiry.watch(all.filter(row=>Number.isSafeInteger(row.currentQuoteAt)).map(row=>row.currentQuoteAt+15001));
   const rows=filtered.slice(0,shown).map(row=>{
    const fresh=Number.isSafeInteger(row.currentQuoteAt)&&Date.now()>=row.currentQuoteAt&&Date.now()-row.currentQuoteAt<=15000;

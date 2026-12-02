@@ -104,7 +104,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       try{commit(next,quote);}catch{error='状态未保存，原记录保留';}
     }
   }
-  function view({day,quotes=[],publicOnly=true,now=clock(),monitor=null,listing=null,pushes=[]}={}) {
+  function view({day,quotes=[],publicOnly=true,now=clock(),monitor=null,listing=null,pushes=[],queue=null}={}) {
     restore(day);
     const byCode=new Map(),conflicts=new Set();
     for(const q of quotes){if(byCode.has(q.code))conflicts.add(q.code);else byCode.set(q.code,q);}
@@ -139,7 +139,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       peerCodes:row.sector?sectors.get(row.sector).filter(code=>code!==row.code):[]}));
     return {schemaVersion:1,day,items,total:items.length,categories:CATEGORIES,error,
       scope:'original-journal-observed-candidates',status:error?'partial':items.length?'observed':'not-yet-observed',
-      system:{monitor,listing,lastSuccessfulScanAt:monitor?.checkedAt||null,queueStatus:'见原推送队列回执'},canTrade:false};
+      system:{monitor,listing,lastSuccessfulScanAt:monitor?.checkedAt||null,queue,unreadCount:null,unreadReason:'原接收端已读证据尚未取得'},canTrade:false};
   }
   function watchState(code){restore(dayOf(clock()));const row=entries.get('private:'+code);return row?.watchCondition||null;}
   return {observe,view,watchState};
