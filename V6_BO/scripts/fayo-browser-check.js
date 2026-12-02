@@ -302,6 +302,31 @@ async function verifyMobileShell(page,width){
  for(const item of result.controls)assert.ok(item.width>=44&&item.height>=44&&item.hit&&item.top>=0&&item.bottom<=result.viewportHeight+1,'unobstructed touch target '+JSON.stringify(item));
  return result;
 }
+async function verifyProductReading(page,selector,label,minimum=1){
+ const result=await page.locator(selector).evaluateAll(nodes=>{
+  const luminance=color=>{
+   const v=color.match(/^rgb\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*\)$/);
+   if(!v)return null;
+   const [r,g,b]=v.slice(1).map(Number).map(x=>{const t=x/255;return t<=.04045?t/12.92:((t+.055)/1.055)**2.4});
+   return .2126*r+.7152*g+.0722*b;
+  };
+  return nodes.filter(n=>n.textContent.trim()&&n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden').map(n=>{
+   const fg=getComputedStyle(n).color;
+   let bg=null;
+   for(let p=n;p;p=p.parentElement){
+    const style=getComputedStyle(p);
+    if(style.backgroundImage!=='none'){break;}
+    if(luminance(style.backgroundColor)!==null){bg=style.backgroundColor;break;}
+    if(style.backgroundColor!=='rgba(0, 0, 0, 0)'&&style.backgroundColor!=='transparent')break;
+   }
+   const a=luminance(fg),b=bg===null?null:luminance(bg);
+   return {tag:n.tagName,text:n.textContent.trim().slice(0,60),contrast:a===null||b===null?null:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+  });
+ });
+ assert.ok(result.length>=minimum,label+' must exercise real rendered text');
+ assert.ok(result.every(r=>r.contrast!==null&&r.contrast>=4.5),label+' reading contrast: '+JSON.stringify(result));
+ return result;
+}
 async function geometry(page,label){
  const result=await page.evaluate(()=>{
   const visible=node=>{const r=node.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(node).visibility!=='hidden';};
@@ -415,6 +440,7 @@ async function checkWorkspaceTabs(page,width){
     await page.waitForFunction(value=>location.hash==='#/'+value&&
      document.querySelector('.fy-workspace-nav [aria-current="page"]')?.dataset.workspaceRoute===value&&
      !!document.querySelector('.fy-main>:not(.fy-loading)'),child);
+    assert.equal(await page.locator('.fy-main').getAttribute('data-fy-current-route'),child,'visible workspace records the actual destination');
     assert.ok(['lab/strategies','settings/channels','opportunities/scan'].includes(child)||await tabs.locator('[data-current="true"]').getAttribute('data-workspace-tab')===label);
     assert.doesNotMatch(await page.locator('.fy-main').innerText(),/该工作空间暂时未能打开/);
     if(child==='assets/paper'){
@@ -427,6 +453,19 @@ async function checkWorkspaceTabs(page,width){
      await rules.getByText('合成封存测试股票',{exact:false}).first().waitFor();
      assert.equal(await rules.getByText('2 / 4 项有证据',{exact:true}).count(),4);
      assert.equal(await page.locator('.fy-main input[type="file"]:visible').count(),0);
+    }
+    if(child==='pulse/market-overview'){
+     await page.locator('.fy-market-workspace .fy-overview-six>article').first().waitFor();
+     await verifyProductReading(page,'.fy-market-workspace .fy-overview-six>article :is(h3,p,strong,b,small)','market sentiment and risk '+width,3);
+     await page.screenshot({path:path.join(output,'market-reading-'+width+'.png'),fullPage:false});
+    }
+    if(child==='opportunities/ranked'){
+     await verifyProductReading(page,'.fy-system-picks .fy-view-heading>div>p','picks source caption '+width);
+    }
+    if(child==='pulse/review'){
+     await page.locator('.fy-close-phase>strong').waitFor();
+     await verifyProductReading(page,'.fy-close-review .fy-close-phase>strong','close phase badge '+width);
+     await verifyProductReading(page,'.fy-close-review .fy-close-phase>p,.fy-close-review .fy-close-links>a','close source reading '+width,0);
     }
     await geometry(page,'workspace-'+child+'-'+width);
    }
@@ -515,6 +554,11 @@ const runChecks=async()=>{
     await plain.click();await page.waitForFunction(()=>document.getElementById('fy-test-professional')?.open===false);
     assert.equal(await risk.evaluate(node=>node.open),true);
     assert.equal(await marked.textContent(),'fy-test-professionalisolated original evidence');
+    await page.evaluate(()=>{const n=document.getElementById('fy-test-risk');n.dataset.fyProfessional='true';});
+    await page.waitForFunction(()=>document.getElementById('fy-test-risk')?.open===false);
+    await pro.click();await page.waitForFunction(()=>document.getElementById('fy-test-risk')?.open===true);
+    await page.evaluate(()=>{const n=document.getElementById('fy-test-risk');delete n.dataset.fyProfessional;});
+    await plain.click();assert.equal(await risk.evaluate(node=>node.open),true,'removed passive marker must not close ordinary risk content');
     await page.evaluate(()=>document.getElementById('fy-reading-mode-isolated-fixture')?.remove());
    }
    const shellTouch=await verifyMobileShell(page,width);
@@ -1051,6 +1095,30 @@ const runChecks=async()=>{
    assert.match(await page.locator('.fy-main').innerText(),/345\.67/,'ledger reads authoritative realizedPnl');
    const ledgerText=await page.locator('.fy-main').innerText();
    const ledgerParity={positionCode:ledgerText.includes('600101'),authoritativeCash:ledgerText.includes('88,888.88'),realizedPnl:ledgerText.includes('345.67')};
+   // Real mounted ledger, not a substitute DOM. Verify readability as well as geometry.
+   const ledgerReading=await page.evaluate(()=>{
+    const host=document.querySelector('.fy-operations[data-operations-sub="ledger"]');
+    const panels=[...host.querySelectorAll('.fy-panel>.fy-section-heading')].filter(n=>n.querySelector('h2')&&n.querySelector('p'));
+    const luminance=color=>{
+     const values=(color.match(/[0-9.]+/g)||[]).slice(0,3).map(Number);
+     if(values.length!==3)return NaN;
+     const [r,g,b]=values.map(n=>{const x=n/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});
+     return .2126*r+.7152*g+.0722*b;
+    };
+    const ratio=(fg,bg)=>{const a=luminance(fg),b=luminance(bg);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+    const headings=panels.map(n=>{
+     const h=n.querySelector('h2'),p=n.querySelector('p');
+     return {contrast:ratio(getComputedStyle(p).color,getComputedStyle(n.parentElement).backgroundColor),
+      stacked:p.getBoundingClientRect().top>=h.getBoundingClientRect().bottom-1};
+    });
+    const links=[...host.querySelectorAll('.fy-table td>.fy-button.text')].map(b=>ratio(getComputedStyle(b).color,getComputedStyle(b.parentElement).backgroundColor));
+    const metrics=[...host.querySelectorAll('.fy-metric>strong')].map(n=>({value:n.textContent,contained:n.scrollWidth<=n.clientWidth+1}));
+    return {headings,links,metrics};
+   });
+   assert.ok(ledgerReading.headings.length>0&&ledgerReading.links.length>0&&ledgerReading.metrics.length>0,'real ledger content exercised');
+   assert.ok(ledgerReading.headings.every(x=>x.contrast>=4.5&&(width>650||x.stacked)),'ledger caption readable and mobile title not squeezed');
+   assert.ok(ledgerReading.links.every(x=>x>=4.5),'ledger stock links readable on light table');
+   assert.ok(ledgerReading.metrics.every(x=>x.contained),'ledger full monetary values contained, not clipped');
    await page.screenshot({path:path.join(output,'fayo-ledger-'+width+'.png'),fullPage:false});
    if(width===390){
     await navigate(page,'inbox','all');
@@ -1099,7 +1167,7 @@ const runChecks=async()=>{
    assert.equal(await page.evaluate(()=>localStorage.getItem('qd_device')),null,'revoked device token is cleared');
    assert.deepEqual(errors,[],'no application exceptions at '+width);
    assert.deepEqual(external,[],'no third-party data/font/model requests at '+width);
-   report.push({width,metrics,workspaces,ledgerParity,shellTouch,entryReadyMs,requests:browsing.length,checks:['new-native-shell','five-workspaces','workflow-board','source-date','three-period-chart','older-history','focus-return','local-filter','weekend-retention','accounting-schema','no-automatic-writes','revocation-clears','no-external-egress']});
+   report.push({width,metrics,workspaces,ledgerParity,ledgerReading,shellTouch,entryReadyMs,requests:browsing.length,checks:['new-native-shell','five-workspaces','workflow-board','source-date','three-period-chart','older-history','focus-return','local-filter','weekend-retention','accounting-schema','no-automatic-writes','revocation-clears','no-external-egress']});
    await context.close();
   }
   // Compare actual route catalog and the same accounting fixture across both entries.

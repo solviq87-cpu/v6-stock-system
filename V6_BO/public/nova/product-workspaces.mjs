@@ -51,3 +51,10 @@ export function activeProduct(view, sub) {
  else group=sub==='chart'?'stock':sub==='plans'?'picks':sub.includes('review')?'evolution':'market';
  return productRows.find(([key])=>key===group);
 }
+
+// Only use a permitted original destination label. This is presentation, not authorization.
+export function workspaceSubLabel(rows,role,view,sub){
+ if(!Array.isArray(rows)||!['edit','view'].includes(role))return null;
+ const row=rows.find(item=>Array.isArray(item)&&item[1]===view&&item[2]===sub&&(!item[3]||item[3]===role));
+ return typeof row?.[0]==='string'&&row[0].trim()?row[0]:null;
+}

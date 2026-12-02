@@ -1,7 +1,7 @@
 import {createResearchReplay,replayTime,createEvidenceGapPanel} from './evidence-workbench.mjs';
 import {renderStrategyComparison} from './strategy-comparison-view.mjs';
 import {renderHoldingPeriodComparison} from './holding-period-view.mjs';
-import {h as fyNode,button as fyAction} from './ui.js';
+import {h as fyNode,button as fyAction,plainResearchMeaning} from './ui.js';
 /* FAYO research workbenches. Native modules; no legacy DOM, styles or controllers. */
 import {renderRecords} from './research-records.js';
 import {readCardArchive,projectCardArchive} from './research-card-archive.mjs';
@@ -34,6 +34,7 @@ function select(options,selected=''){const el=n('select');for(const [value,label
 function btn(label,action,kind='secondary'){const el=n('button',label,'fy-button '+kind);el.type='button';if(action)el.addEventListener('click',action);return el;}
 function detail(label,...children){const el=n('details',undefined,'fy-details');el.append(n('summary',label));return append(el,...children);}
 function professionalDetail(label,...children){const el=detail(label,...children);el.setAttribute('data-fy-professional','true');return el;}
+function readingLayer(node,layer){node.setAttribute('data-fy-layer',layer);return node;}
 function facts(values){const dl=n('dl',undefined,'fy-facts fy-research-facts');for(const [label,value]of values){dl.append(n('dt',label),n('dd',val(value)));}return dl;}
 function metrics(rows){const grid=n('div',undefined,'fy-grid');for(const [label,value]of rows){const card=n('article',undefined,'fy-metric');card.append(n('small',label),n('strong',val(value)));grid.append(card);}return grid;}
 function empty(title='等待研究证据',description='选择对象或导入真实历史，再执行所需的研究操作。'){return box(title,description);}
@@ -74,7 +75,9 @@ function renderReport(result,ctx){
   const el=n('div',undefined,'fy-stack');
   if(!r||typeof r!=='object')return empty('尚无完整研究结果','本次服务未返回可核验的结果。');
   const overview=['status','tradeDate','date','source','provider','asOf','totalScanned','accepted','selected','note','reason','warning'].filter(key=>r[key]!==undefined&&r[key]!==null&&typeof r[key]!=='object').map(key=>[labels[key]||key,key==='asOf'?clock(r[key]):r[key]]);
-  if(overview.length)el.append(facts(overview));
+  if(overview.length)el.append(readingLayer(facts(overview),'conclusion'));
+  // Keep the actual release gate ahead of charts/metrics; never derive an approval from an empty blocker list.
+  if(r.releaseGate)el.append(readingLayer(box('研究门禁',arr(r.releaseGate.blockers).join('；')||'研究检查结果不等于交易授权。',evidenceTree(r.releaseGate)),'risk'));
   if(r.tradeDate && r.publicReview?.day===r.tradeDate && r.publicReview.facts){
     const proof=r.publicReview,f=proof.facts,items=[f.tier,f.status,f.performance,f.history,...(f.patterns||[]),...(f.risks||[]),...(f.themes||[])].filter(Boolean);
     if(items.length)el.append(box('同日复盘依据',proof.day+' · '+proof.source+' · 取得 '+clock(proof.knownAt),n('p',[...new Set(items)].join(' · '))));
@@ -83,7 +86,8 @@ function renderReport(result,ctx){
   if(Array.isArray(r.systems))for(const sys of r.systems){
     const support=arr(sys.support).map(v=>v?.label||v?.reason).filter(Boolean),opposition=arr(sys.opposition).map(v=>v?.label||v?.reason).filter(Boolean);
     const known=Number.isSafeInteger(sys.known)&&sys.known>=0?sys.known:'未知',total=Number.isSafeInteger(sys.total)&&sys.total>=0?sys.total:'未知';
-    el.append(box(sys.label,known+' / '+total+' 项有证据',n('p','支持：'+(support.slice(0,3).join('；')||'未返回具体支持依据')),n('p','反对及风险：'+(opposition.slice(0,3).join('；')||'未返回具体反对依据，不代表无风险')),professionalDetail('查看全部支持、反对及逐项依据',evidenceTree(sys))));
+    const conclusion=[sys.conclusion,sys.verdict,sys.status].find(value=>typeof value==='string'&&value.trim());
+    el.append(box(sys.label,known+' / '+total+' 项有证据',readingLayer(n('p','原结论：'+(conclusion||'服务端未返回明确结论')),'conclusion'),readingLayer(n('p','支持：'+(support.slice(0,3).join('；')||'未返回具体支持依据')),'basis'),readingLayer(n('p','反对及风险：'+(opposition.slice(0,3).join('；')||'未返回具体反对依据，不代表无风险')),'risk'),readingLayer(professionalDetail('查看全部支持、反对及逐项依据',evidenceTree(sys)),'evidence')));
   }
   if(r.stock&&typeof r.stock==='object'){
     const stock=r.stock,bars=arr(stock.bars),last=bars.at(-1);
@@ -100,7 +104,7 @@ function renderReport(result,ctx){
         ['样本等权涨跌幅',number(structure.equalWeightReturnPct)+'%'],
         ['近期样本上涨占比',number(structure.upShare*100)+'%'],
         ['全池成交集中度（HHI）',finite(structure.turnoverHHI)?number(structure.turnoverHHI):'分母不足']
-      ])));
+      ]),n('p',plainResearchMeaning('成交集中度（HHI）'),'fy-muted')));
     }else el.append(box('近期报价覆盖不足',sample));
   }
   const expansion=marketExpansionView(r.marketExpansion||r.market?.marketExpansion);
@@ -123,8 +127,7 @@ function renderReport(result,ctx){
   if(m)el.append(metrics([['期末研究资产',number(m.finalEquity)],['研究收益率',finite(m.returnPct)?number(m.returnPct)+'%':'未知'],['最大回撤',finite(m.maxDrawdownPct)?number(m.maxDrawdownPct)+'%':'未知'],['已平仓笔数',m.closedTrades??'未知']]));
   const rows=r.ranked||r.items||r.candidateIntersection?.items||r.stocks;
   if(Array.isArray(rows))el.append(box('逐票研究结果','评分沿用服务端定义，缺失来源与证据不会补造。',stockRows(rows,ctx)));
-  if(r.evaluations)for(const row of r.evaluations)el.append(box(row.name||row.id,val(row.status),metrics([['条件分',row.score??'未知'],['支持',arr(row.support).length],['反对',arr(row.opposition).length],['缺失',arr(row.missing).length]]),facts([['失效条件',row.invalidation]]),detail('逐项证据',evidenceTree({support:row.support,opposition:row.opposition,missing:row.missing}))));
-  if(r.releaseGate)el.append(box('研究门禁',arr(r.releaseGate.blockers).join('；')||'研究检查结果不等于交易授权。',evidenceTree(r.releaseGate)));
+  if(r.evaluations)for(const row of r.evaluations)el.append(box(row.name||row.id,val(row.status),metrics([['条件分',row.score??'未知'],['支持',arr(row.support).length],['反对',arr(row.opposition).length],['缺失',arr(row.missing).length]]),facts([['失效条件',row.invalidation]]),professionalDetail('逐项证据',evidenceTree({support:row.support,opposition:row.opposition,missing:row.missing}))));
   if(r.patternPools)el.append(box('形态研究分池','同一只股票可命中多项研究条件。',...Object.entries(r.patternPools).map(([name,list])=>detail(name+' · '+arr(list).length+'只',stockRows(list,ctx)))));
   if(r.strategyComparison)el.append(renderStrategyComparison(r.strategyComparison));
   if(r.holdingPeriodComparison)el.append(renderHoldingPeriodComparison(r.holdingPeriodComparison));
@@ -441,8 +444,8 @@ function models(ctx){
     const query=search.value.trim().toLowerCase(),rows=catalogue.entries.filter(e=>(!category.value||e.category===category.value)&&(!adoption.value||e.adoption===adoption.value)&&(!query||[e.name,e.kind,e.repository,e.license,e.weightsLicense,...arr(e.borrow),e.limit,...arr(e.runMode)].join(' ').toLowerCase().includes(query)));
     for(const entry of rows){const choose=input('checkbox');choose.checked=selected.has(entry.id);choose.addEventListener('change',()=>{if(choose.checked&&selected.size>=3){choose.checked=false;status.textContent='一次最多对照三项，请先移除已有选择。';return;}if(choose.checked)selected.add(entry.id);else selected.delete(entry.id);renderCompare();status.textContent='已选 '+selected.size+' / 3；筛选不会清空对照。';});
       const card=box(entry.name,entry.kind,n('span',names[entry.category]||entry.category,'fy-pill'),n('p',({implemented:'已采用设计，不代表实测有效',candidate:'待实测', 'reference-only':'仅供参考'})[entry.adoption]||'采用状态未知','fy-note'),n('p','系统实测准确率：'+val(entry.v6MeasuredAccuracy??'未测')+'；实测时延：'+val(entry.v6MeasuredLatencyMs??'未测'),'fy-muted'),field('加入对照',choose));
-      const borrow=n('ul');for(const item of arr(entry.borrow))borrow.append(n('li',item));card.append(detail('借鉴的方法',borrow));
-      const details=detail('来源、许可与运行条件',facts([['源码许可',entry.license],['权重许可',entry.weightsLicense],['运行方式',arr(entry.runMode).join('；')],['运行条件',entry.runtimeNotes],['限制',entry.limit],['实际状态',entry.status],['固定版本',entry.commit||'未固定Git版本']]));
+      const borrow=n('ul');for(const item of arr(entry.borrow))borrow.append(n('li',item));card.append(professionalDetail('借鉴的方法',borrow));
+      const details=professionalDetail('来源、许可与运行条件',facts([['源码许可',entry.license],['权重许可',entry.weightsLicense],['运行方式',arr(entry.runMode).join('；')],['运行条件',entry.runtimeNotes],['限制',entry.limit],['实际状态',entry.status],['固定版本',entry.commit||'未固定Git版本']]));
       if(entry.repository)details.append(linked(entry.repository,'https://github.com/'+entry.repository));for(const source of arr(entry.reads))details.append(linked(source.path||'原始文档',source.url));for(const impl of arr(entry.implementation))details.append(n('p','已落实位置：'+val(impl.label)+' · '+val(impl.path),'fy-muted'));card.append(details);cards.append(card);
     }
     if(!rows.length)cards.append(empty('没有符合筛选的资料','可以清除关键词，或切换任务类别。'));renderCompare();status.textContent='显示 '+rows.length+' / '+catalogue.entries.length+' 项 · 核对日期 '+catalogue.reviewDate+' · 未执行模型。';
