@@ -6653,11 +6653,21 @@ function opportunityRadar() {
     root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),canWrite:()=>!isReplica()});
   return _opportunityRadar;
 }
-let _opportunityStudy;
+let _opportunityStudy,_watchGroupCache;
+function originalRadarWatchGroups(now){
+ const root=require('./src/core/research-workspace-store').privateRoot(stockObservationOptions().workspaceRoot);
+ if(!fs.existsSync(root))return [];
+ // Preferences are append-only. Adding, replacing or removing a committed
+ // entry changes the directory generation, including from another process.
+ const stat=fs.lstatSync(root,{bigint:true}),identity=[root,stat.dev,stat.ino,stat.ctimeNs,stat.mtimeNs].join('|');
+ if(_watchGroupCache?.identity===identity&&_watchGroupCache.at<=now)return _watchGroupCache.groups;
+ const groups=require('./src/core/evolution-workflow').readEvolutionPreferences(root,{asOf:now}).value.groups;
+ _watchGroupCache={identity,at:now,groups};return groups;
+}
 function opportunityStudy(){
  return _opportunityStudy ||= require('./src/server/opportunity-study').createOpportunityStudy({
   root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),
-  file:path.join(__dirname,'data','opportunity-study','index.json'),canWrite:()=>!isReplica()});
+  file:path.join(__dirname,'data','opportunity-study','index.json'),canWrite:()=>!isReplica(),readGroups:originalRadarWatchGroups});
 }
 function publishOpportunityStudy(rows,now,full){
  try{if(!isReplica()&&marketDisplaySession().trading)opportunityStudy().publish({quotes:rows,candidates:S.candidatePool,now,full,focus:()=>fastStockWatch.read().map(w=>w.code)});}
@@ -26274,6 +26284,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         return json(res,{ok:true,result:study.research({day:u.searchParams.get('day'),fromDay:u.searchParams.get('fromDay'),code:u.searchParams.get('code'),until:u.searchParams.has('until')?Number(u.searchParams.get('until')):Date.now(),step:u.searchParams.get('step'),publicOnly:!edit,pushes:edit?PUSH_LOG:[]})},req);
       }
       if(!edit)return json(res,{ok:false,error:'需要编辑授权'});
+      if(req.method==='GET'&&u.searchParams.get('view')==='watch-groups')
+        return json(res,{ok:true,groups:originalRadarWatchGroups(Date.now()).map(({id,name})=>({id,name}))},req);
       if(req.method==='POST'){
         if(isReplica()||!sameOriginOk(req))throw Error('研究写入未授权');
         study.update(JSON.parse(body||'{}'),()=>isEditorReq(req,'')&&!isReplica());

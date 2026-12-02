@@ -18,7 +18,7 @@ const feedbackKinds=['valuable','late','frequent','evidence','uninterested','tra
 
 // Only the original journal owns discoveries. This bounded sidecar contains
 // observations that journal never held, plus editor-private settings.
-function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false}){
+function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false,readGroups=()=>[]}){
  const dir=path.dirname(file),historyCache=new Map();let snapshot,identity;
  function identityOf(f){try{const s=fs.lstatSync(f,{bigint:true});return [s.ino,s.ctimeNs,s.mtimeNs,s.size].join('/');}catch(e){if(e.code==='ENOENT')return '';throw e;}}
  function load(){
@@ -75,7 +75,11 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false}){
    changed=addScores(d,scores)||changed;
    const tracked=Object.entries(d.feedback).filter(([,records])=>records.some(r=>r.kind==='track')).map(([id])=>id.split('/')[1]);
    const group=d.watches.some(w=>w.scope==='focus')?(typeof focus==='function'?focus():focus):[];
-   const context={now,focus:new Set([...group,...tracked]),candidates:ids,duplicates,full};
+   let members=new Map();
+   if(d.watches.some(w=>w.scope==='group'&&w.end>now)){
+    try{members=new Map(readGroups(now).map(g=>[g.id,new Set(g.symbols)]));}catch{/* Missing group authority immediately withdraws membership. */}
+   }
+   const context={now,focus:new Set([...group,...tracked]),candidates:ids,duplicates,full,groups:members};
    for(const w of d.watches)changed=applyWatch(w,quotes,context)||changed;
    return changed;
   });
@@ -90,7 +94,8 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false}){
    if(!authorize())throw Error('研究权限已改变');
    if(input.revision!==(d.settingsRevision||0))throw Object.assign(Error('研究状态已改变，请重读'),{statusCode:409});
    if(input.action==='watch-save'){
-    const rule=validateWatch(input.watch,clock());if(d.watches.length>=12)throw Error('条件上限为12个');
+    const rule=validateWatch(input.watch,clock());if(rule.scope==='group'&&!readGroups(clock()).some(g=>g.id===rule.target))throw Error('自选分组已移除');
+    if(d.watches.length>=12)throw Error('条件上限为12个');
     d.watches.push({...rule,id:crypto.randomUUID(),states:{},log:[],sequence:0});
    }else if(input.action==='watch-remove'){
     if(!d.watches.some(w=>w.id===input.id))throw Error('未找到条件');d.watches=d.watches.filter(w=>w.id!==input.id);

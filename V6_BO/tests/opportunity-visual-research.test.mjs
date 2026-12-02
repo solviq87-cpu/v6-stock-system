@@ -139,3 +139,12 @@ test('the graphical editor uses the original streak, sealed funds, dated account
  bars[1].date=dates[0];assert.equal(match(commandConditionContext(state,input)).length,0);
  assert.equal(parseSelectionCommand(raw.replace('>=2板','>=2手')).ok,false);
 });
+test('original named group admission and removal changes only its own member state',()=>{
+ const rule=validateWatch({name:'跟踪组',scope:'group',target:'tech',metric:'price',value:1,op:'>=',unit:'元',band:0,seconds:0,end:at+60000,rearm:true},at);
+ const w={...rule,states:{},log:[],sequence:0};
+ const context={now:at,focus:new Set(),candidates:new Set(),duplicates:new Set(),groups:new Map([['tech',new Set(['600001'])]])};
+ applyWatch(w,[quote('600001',at),quote('600002',at)],context);assert.deepEqual(Object.keys(w.states),['600001']);
+ context.now+=1000;context.groups.set('tech',new Set(['600002']));
+ applyWatch(w,[quote('600002',context.now)],context);assert.deepEqual(Object.keys(w.states),['600002']);
+ assert.deepEqual(w.log.map(x=>x.kind),['entered','removed','entered']);
+});

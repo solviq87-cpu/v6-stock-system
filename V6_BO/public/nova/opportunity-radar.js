@@ -75,7 +75,7 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
    if(!r.ok)throw Error(r.error);settings=r.result;await ctx.refresh(false);
   }catch(e){if(!ctx.signal?.aborted)ctx.notify?.(e.message,'error');}
  }
- const watches=ctx.role==='edit'&&!preview?watchEditor(mutate):null;
+ const watches=ctx.role==='edit'&&!preview?watchEditor(mutate,()=>ctx.api('/api/opportunity-radar?view=watch-groups',{signal:ctx.signal})):null;
  if(watches)host.append(watches.host);
  const map=preview?null:discoveryMap(ctx,()=>historyData||ctx.state?.opportunityRadar,deferredOpportunityMap(ctx,{getDay:()=>historyDate.value}));
  if(map){
