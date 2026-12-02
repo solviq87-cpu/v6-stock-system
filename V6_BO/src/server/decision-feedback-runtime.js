@@ -171,10 +171,11 @@ function createDecisionFeedbackRuntime({clock=Date.now,isPrimary,enabled,session
       attempt=store.reserve({day,now});
       if(!attempt.reserved){state.status=attempt.status;state.lastResult=previous.results.at(-1)||null;return status();}
       state.lastAttempt={day,recordedAt:attempt.recordedAt,attemptHash:attempt.attemptHash};state.status='reading';
-      const reply=await readResearch({day,now});const {latest}=activeAttempt(attempt);
+      const reply=await readResearch({day,now});const {now:observedAt,latest}=activeAttempt(attempt);
       const report=reply?.result,feedback=report?.feedback,bridge=feedback?.validationBridge;
       if(reply?.ok!==true||report?.authority!=='fayo-intelligence-research'||report.day!==day||!object(feedback))
         throw Error(reply?.error||'未取得完整的服务端中心报告');
+      require('../core/research-governance-cache').remember(report,{now:observedAt});
       let result={status:'insufficient-evidence',reason:''};
       proposalFingerprint=hashOk(feedback.proposalFingerprint)?feedback.proposalFingerprint:null;
       const pending=archiveCandidates(feedback.archivedCandidates).filter(row=>row.status==='待人工审批');

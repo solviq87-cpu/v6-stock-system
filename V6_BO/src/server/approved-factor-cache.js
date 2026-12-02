@@ -114,7 +114,9 @@ function createApprovedFactorCache({clock=Date.now,isPrimary,enabled,session,cal
       const loadedAt=clock();
       if(!permitted()||generation!==startedGeneration||!time(loadedAt)||loadedAt<now||aShareCalendarDate(loadedAt)!==day)return;
       if(result?.ok!==true)throw Error(result?.error||'获批因子研究证据读取未完成');
-      cached=projectApprovedFactors(result.result,{signalDay,targetDay:day,now:loadedAt,loadedAt});lastError=null;
+      cached=projectApprovedFactors(result.result,{signalDay,targetDay:day,now:loadedAt,loadedAt});
+      // Reuse this authorized result; publishing the projection starts no research.
+      require('../core/research-governance-cache').remember(result.result,{now:loadedAt});lastError=null;
     }catch(error){if(generation!==startedGeneration)return;cached=null;lastError=String(error.message||'获批因子暂不可用').replace(/[\x00-\x1f\x7f]/g,' ').slice(0,300);}
     finally{busy=false;}
   }
