@@ -159,7 +159,8 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       const proof=confirmations.get(entryKey(row));
       const currentConfirmed=watch?watchConfirmed:proof&&now-proof.quoteAt<=15000&&proof.quoteAt===use.quoteAt&&proof.price===price&&proof.source===use.quoteSource;
       const notifications=pushes.filter(p=>(p.signalRefs||p.extra?.signalRefs||[]).some(ref=>row.signalIds.includes(ref.signalId)));
-      return {...row,kind:row.kind==='invalid'?'invalid':fresh?(row.kind==='observed'&&!currentConfirmed?'waiting':row.kind):'unknown',currentPrice:price,currentPct:fresh&&finite(q.pct)?q.pct:null,currentQuoteAt:fresh?use.quoteAt:null,
+      const kind=row.kind==='invalid'?'invalid':fresh?(row.kind==='observed'&&!currentConfirmed?'waiting':row.kind):'unknown';
+      return {...row,kind,stage:kind==='invalid'?'失效':kind==='observed'?'确认':kind==='waiting'?'蓄势':'待核验',currentPrice:price,currentPct:fresh&&finite(q.pct)?q.pct:null,currentQuoteAt:fresh?use.quoteAt:null,
         changeSinceDiscoveryPct:price===null?null:Number(((price/row.firstPrice-1)*100).toFixed(3)),
         currentValid:row.kind==='observed'&&fresh&&currentConfirmed,canTrade:false,probability:null,performanceScope:'observed-price-change-only',
         maxFavorablePct:null,maxAdversePct:null,extremaReason:'完整后续价格路径尚未取得',

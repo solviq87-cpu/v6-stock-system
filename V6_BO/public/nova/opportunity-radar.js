@@ -72,7 +72,7 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
   const rows=filtered.slice(0,shown).map(row=>{
    const fresh=Number.isSafeInteger(row.currentQuoteAt)&&now>=row.currentQuoteAt&&now-row.currentQuoteAt<=15000;
    const price=fresh?row.currentPrice:null;
-   const label=row.kind==='invalid'?'已失效':!fresh?'当前资料待核验':row.kind==='waiting'?'等待原条件':'原始触发记录';
+   const label=row.kind==='invalid'?'已失效':row.kind==='conflict'?'来源冲突':!fresh?'当前资料待核验':row.kind==='waiting'?'等待原条件':row.currentValid?'原始触发记录':'当前条件待复核';
    const detail=h('details',{class:'fy-details',open:row.signalIds.includes(linked.get('signal'))},h('summary',{},'依据、条件与跟踪历史'),
     h('p',{},'支持依据 '+(row.support.join('；')||'原规则细节待核验')),
     h('p',{},'反向证据 '+(row.opposition.join('；')||'尚无已核对反证')),
