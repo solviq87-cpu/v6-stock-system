@@ -1,0 +1,89 @@
+{
+  "head": "bf538773d161aa2f5879466e927bc902c9808644",
+  "sourceDirty": true,
+  "sha256": {
+    "V6_BO/server.js": "d1a72e3375e031d77e0d2053d728f6ae5571329630d13d2790df0813149aaec0",
+    "V6_BO/public/nova/market.js": "6c250b50b81d7711ac4f84005767d1457b14cc9d850c6bcb8efaf2fd6b6302cd",
+    "V6_BO/public/nova/operations.js": "dcb622bed49973ed805f19e24827249a558fff3d6b4a94be350432d8950572a0",
+    "V6_BO/public/nova/app.js": "a333e93ebcc95f54474cfa90fa14d04934acd027adf3288752e5085c504484c3",
+    "V6_BO/tests/fayo-market-digest.test.mjs": "fb2b37cbecdd26ebfe361845b69d72a3bb217e2b612dea8734dfabc1a54aeaa4"
+  },
+  "interfaces": [
+    "lo"
+  ],
+  "startedAt": "2026-12-02T06:47:06.589Z",
+  "inputs": "synthetic private records and accounts",
+  "externalBrowserRequests": 0,
+  "realNotifications": 0,
+  "cases": {
+    "discipline-edit": {
+      "passed": true,
+      "role": "edit",
+      "width": 1200,
+      "actualEndpoint": "/api/mobile-digest",
+      "readsBeforeExpand": 0,
+      "readsAfterExpand": 1,
+      "original": {
+        "day": "2026-12-01",
+        "signal": "exit",
+        "close": 3033.25,
+        "prevHigh": 3105,
+        "prevLow": 3040,
+        "fresh": false
+      },
+      "summarySilent": false,
+      "mainline": [
+        "合成行业"
+      ],
+      "visibleHistory": true
+    },
+    "discipline-view": {
+      "passed": true,
+      "role": "view",
+      "width": 390,
+      "actualEndpoint": "/api/mobile-digest",
+      "readsBeforeExpand": 0,
+      "readsAfterExpand": 1,
+      "original": {
+        "day": "2026-12-01",
+        "signal": "exit",
+        "close": 3033.25,
+        "prevHigh": 3105,
+        "prevLow": 3040,
+        "fresh": false
+      },
+      "summarySilent": false,
+      "mainline": [
+        "合成行业"
+      ],
+      "visibleHistory": true
+    },
+    "settings-digest-true": {
+      "passed": true,
+      "originalCheckbox": "digestSilent",
+      "savedValue": true,
+      "patchKeys": [
+        "digestSilent",
+        "expectedRevision"
+      ],
+      "readBackConfig": true,
+      "readBackLegacyDigest": true,
+      "marketResultVisible": true,
+      "viewerWriteRejected": true
+    },
+    "settings-digest-false": {
+      "passed": true,
+      "originalCheckbox": "digestSilent",
+      "savedValue": false,
+      "patchKeys": [
+        "digestSilent",
+        "expectedRevision"
+      ],
+      "readBackConfig": false,
+      "readBackLegacyDigest": false,
+      "marketResultVisible": true,
+      "viewerWriteRejected": true
+    }
+  },
+  "finishedAt": "2026-12-02T06:47:10.602Z"
+}

@@ -1,0 +1,21 @@
+{
+  "checkout": "/workspace/fayo-ui-integration",
+  "sha": "bf538773d161aa2f5879466e927bc902c9808644",
+  "V6_BO": "4953bd2f04a81364b71ab07b1d8f75a7227324b2",
+  "args": [
+    "node",
+    "--test",
+    "V6_BO/tests/service-worker-upgrade.test.js",
+    "V6_BO/tests/task5-offline-shell.test.js",
+    "V6_BO/tests/fayo-market-digest.test.mjs",
+    "V6_BO/tests/fayo-ux-depth-batch8.test.mjs",
+    "V6_BO/scripts/build-fayo-static.test.js"
+  ],
+  "start": "2026-12-02T06:48:13.217141+00:00",
+  "end": "2026-12-02T06:48:16.424532+00:00",
+  "wallSeconds": 3.2075219740004286,
+  "cpuSeconds": 3.884227,
+  "peakProcessRssKiB": 250764,
+  "exitCode": 0,
+  "logSha256": "66448cca4fac55a3e2651855ef51f8d273d272204b293632652584451e646cce"
+}

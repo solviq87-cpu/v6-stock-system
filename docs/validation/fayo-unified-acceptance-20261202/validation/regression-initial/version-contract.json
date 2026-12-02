@@ -1,0 +1,48 @@
+{
+  "scope": "loopback native full-server fixture; sanitized public fields only",
+  "authenticatedProductionRead": false,
+  "productionDeploymentVerified": false,
+  "physicalDeviceVerified": false,
+  "observed": "2026-12-02T06:21:16.182Z",
+  "status": {
+    "route": "/api/lock/status",
+    "httpStatus": 200,
+    "appVer": "20261126ab",
+    "noPasswordFields": true
+  },
+  "entries": [
+    {
+      "route": "/",
+      "status": 200,
+      "htmlAppVersion": "20261126ab"
+    },
+    {
+      "route": "/m",
+      "status": 200,
+      "htmlAppVersion": "20261126ab"
+    }
+  ],
+  "assets": [
+    {
+      "route": "/nova/app.js",
+      "httpStatus": 200,
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "bytes": 60043,
+      "responseSha256": "c96af7683421709a8c56af64365dfe70a745d069f137ff30f1d5f0012c02c5eb"
+    },
+    {
+      "route": "/nova/client.js",
+      "httpStatus": 200,
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "bytes": 26799,
+      "responseSha256": "d2b8620755e32191f80d2b88c6958666a1483906777393c8313b787a20b99386"
+    },
+    {
+      "route": "/sw.js",
+      "httpStatus": 200,
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "bytes": 6261,
+      "responseSha256": "8bc632f496af82af42a087b010b5908b94c3892a43147820c8d2e35a87091fcb"
+    }
+  ]
+}

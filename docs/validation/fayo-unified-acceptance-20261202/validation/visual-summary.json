@@ -1,0 +1,521 @@
+{
+  "scope": "Real Chromium; local synthetic HTTP. CSS viewports and modelled insets only.",
+  "head": "bf538773d161aa2f5879466e927bc902c9808644",
+  "trackedChanges": [
+    "V6_BO/public/nova/product-shell.css"
+  ],
+  "sha256": {
+    "V6_BO/public/nova/product-shell.css": "bc0ea362387c1d00898bf98db8e535a8d44b4ffcf655674653beec6bad2d46b5",
+    "V6_BO/scripts/fayo-safe-area-browser-check.js": "d01a8b821476f067993004afb6145a2748a20a712cd0d411f262e5424494c171",
+    "V6_BO/scripts/fayo-browser-check.js": "ec924bd6fbe8d9ccd68de54547eb05faa991910d5832a1c0aa71b6f63b348edd",
+    "V6_BO/scripts/fayo-contrast-audit.js": "db6e41309118f7833c20a30e64c55182e3c2184aea3d7c20a0cec348c0da6306"
+  },
+  "viewports": {
+    "390": {
+      "entryReadyMs": 1397,
+      "requests": 250,
+      "insets": {
+        "headerTop": 0,
+        "headerPadding": 24,
+        "dockPadding": 24,
+        "dockBottom": 900,
+        "viewportHeight": 900,
+        "controls": [
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 73.1875,
+            "height": 46,
+            "top": 830,
+            "bottom": 876,
+            "hit": true
+          },
+          {
+            "width": 73.203125,
+            "height": 46,
+            "top": 830,
+            "bottom": 876,
+            "hit": true
+          },
+          {
+            "width": 73.203125,
+            "height": 46,
+            "top": 830,
+            "bottom": 876,
+            "hit": true
+          },
+          {
+            "width": 73.203125,
+            "height": 46,
+            "top": 830,
+            "bottom": 876,
+            "hit": true
+          },
+          {
+            "width": 73.1875,
+            "height": 46,
+            "top": 830,
+            "bottom": 876,
+            "hit": true
+          }
+        ],
+        "overflow": 0
+      }
+    },
+    "1366": {
+      "entryReadyMs": 380,
+      "requests": 227,
+      "insets": null
+    },
+    "320": {
+      "entryReadyMs": 1195,
+      "requests": 68,
+      "insets": {
+        "headerTop": 0,
+        "headerPadding": 24,
+        "dockPadding": 24,
+        "dockBottom": 900,
+        "viewportHeight": 900,
+        "controls": [
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 59.1875,
+            "height": 46,
+            "top": 830,
+            "bottom": 876,
+            "hit": true
+          },
+          {
+            "width": 59.203125,
+            "height": 46,
+            "top": 830,
+            "bottom": 876,
+            "hit": true
+          },
+          {
+            "width": 59.203125,
+            "height": 46,
+            "top": 830,
+            "bottom": 876,
+            "hit": true
+          },
+          {
+            "width": 59.203125,
+            "height": 46,
+            "top": 830,
+            "bottom": 876,
+            "hit": true
+          },
+          {
+            "width": 59.203125,
+            "height": 46,
+            "top": 830,
+            "bottom": 876,
+            "hit": true
+          }
+        ],
+        "overflow": 0
+      }
+    },
+    "402": {
+      "entryReadyMs": 558,
+      "requests": 79,
+      "insets": {
+        "headerTop": 0,
+        "headerPadding": 24,
+        "dockPadding": 24,
+        "dockBottom": 874,
+        "viewportHeight": 874,
+        "controls": [
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 75.59375,
+            "height": 46,
+            "top": 804,
+            "bottom": 850,
+            "hit": true
+          },
+          {
+            "width": 75.59375,
+            "height": 46,
+            "top": 804,
+            "bottom": 850,
+            "hit": true
+          },
+          {
+            "width": 75.609375,
+            "height": 46,
+            "top": 804,
+            "bottom": 850,
+            "hit": true
+          },
+          {
+            "width": 75.59375,
+            "height": 46,
+            "top": 804,
+            "bottom": 850,
+            "hit": true
+          },
+          {
+            "width": 75.59375,
+            "height": 46,
+            "top": 804,
+            "bottom": 850,
+            "hit": true
+          }
+        ],
+        "overflow": 0
+      }
+    },
+    "768": {
+      "entryReadyMs": 417,
+      "requests": 67,
+      "insets": {
+        "headerTop": 0,
+        "headerPadding": 24,
+        "dockPadding": 24,
+        "dockBottom": 1000,
+        "viewportHeight": 1000,
+        "controls": [
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "top": 30.5,
+            "bottom": 74.5,
+            "hit": true
+          },
+          {
+            "width": 148.796875,
+            "height": 46,
+            "top": 930,
+            "bottom": 976,
+            "hit": true
+          },
+          {
+            "width": 148.796875,
+            "height": 46,
+            "top": 930,
+            "bottom": 976,
+            "hit": true
+          },
+          {
+            "width": 148.796875,
+            "height": 46,
+            "top": 930,
+            "bottom": 976,
+            "hit": true
+          },
+          {
+            "width": 148.796875,
+            "height": 46,
+            "top": 930,
+            "bottom": 976,
+            "hit": true
+          },
+          {
+            "width": 148.8125,
+            "height": 46,
+            "top": 930,
+            "bottom": 976,
+            "hit": true
+          }
+        ],
+        "overflow": 0
+      }
+    },
+    "1920": {
+      "entryReadyMs": 598,
+      "requests": 68,
+      "insets": null
+    }
+  },
+  "routes": {
+    "390": {
+      "clickedAndMeasured": 83,
+      "routes": [
+        "assets/authority",
+        "assets/closure",
+        "assets/daily-review",
+        "assets/history",
+        "assets/holdings",
+        "assets/ledger",
+        "assets/overview",
+        "assets/paper",
+        "assets/risk",
+        "inbox/alerts",
+        "inbox/all",
+        "inbox/assistant",
+        "inbox/compose",
+        "inbox/push",
+        "inbox/signals",
+        "lab/backtest",
+        "lab/desk",
+        "lab/evidence",
+        "lab/evolution",
+        "lab/learning",
+        "lab/memory",
+        "lab/models",
+        "lab/records",
+        "lab/shortline-backtest",
+        "lab/shortline-checks",
+        "lab/shortline-dictionary",
+        "lab/shortline-import",
+        "lab/shortline-journal",
+        "lab/shortline-library",
+        "lab/shortline-mistakes",
+        "lab/shortline-new",
+        "lab/shortline-overview",
+        "lab/shortline-pressure",
+        "lab/shortline-review",
+        "lab/shortline-settings",
+        "lab/shortline-setup",
+        "lab/shortline-structure",
+        "lab/shortline-trades",
+        "lab/shortline-versions",
+        "lab/sources",
+        "lab/strategies",
+        "opportunities/all",
+        "opportunities/auction",
+        "opportunities/buzhang",
+        "opportunities/conditions",
+        "opportunities/focused",
+        "opportunities/intraday",
+        "opportunities/limits",
+        "opportunities/matches",
+        "opportunities/movement",
+        "opportunities/pre",
+        "opportunities/preseal",
+        "opportunities/quant",
+        "opportunities/ranked",
+        "opportunities/relay-first",
+        "opportunities/relay-next",
+        "opportunities/relay-second",
+        "opportunities/scan",
+        "opportunities/shortline",
+        "opportunities/smallyang",
+        "opportunities/steady",
+        "opportunities/trend",
+        "opportunities/wash",
+        "opportunities/ztpre",
+        "pulse/auction-review",
+        "pulse/chart",
+        "pulse/etf",
+        "pulse/events",
+        "pulse/global",
+        "pulse/market-overview",
+        "pulse/overview",
+        "pulse/plans",
+        "pulse/review",
+        "pulse/review-details",
+        "pulse/sectors",
+        "pulse/stock",
+        "settings/channels",
+        "settings/devices",
+        "settings/diagnostics",
+        "settings/preferences",
+        "settings/release",
+        "settings/security",
+        "settings/source"
+      ]
+    },
+    "1366": {
+      "clickedAndMeasured": 83,
+      "routes": [
+        "assets/authority",
+        "assets/closure",
+        "assets/daily-review",
+        "assets/history",
+        "assets/holdings",
+        "assets/ledger",
+        "assets/overview",
+        "assets/paper",
+        "assets/risk",
+        "inbox/alerts",
+        "inbox/all",
+        "inbox/assistant",
+        "inbox/compose",
+        "inbox/push",
+        "inbox/signals",
+        "lab/backtest",
+        "lab/desk",
+        "lab/evidence",
+        "lab/evolution",
+        "lab/learning",
+        "lab/memory",
+        "lab/models",
+        "lab/records",
+        "lab/shortline-backtest",
+        "lab/shortline-checks",
+        "lab/shortline-dictionary",
+        "lab/shortline-import",
+        "lab/shortline-journal",
+        "lab/shortline-library",
+        "lab/shortline-mistakes",
+        "lab/shortline-new",
+        "lab/shortline-overview",
+        "lab/shortline-pressure",
+        "lab/shortline-review",
+        "lab/shortline-settings",
+        "lab/shortline-setup",
+        "lab/shortline-structure",
+        "lab/shortline-trades",
+        "lab/shortline-versions",
+        "lab/sources",
+        "lab/strategies",
+        "opportunities/all",
+        "opportunities/auction",
+        "opportunities/buzhang",
+        "opportunities/conditions",
+        "opportunities/focused",
+        "opportunities/intraday",
+        "opportunities/limits",
+        "opportunities/matches",
+        "opportunities/movement",
+        "opportunities/pre",
+        "opportunities/preseal",
+        "opportunities/quant",
+        "opportunities/ranked",
+        "opportunities/relay-first",
+        "opportunities/relay-next",
+        "opportunities/relay-second",
+        "opportunities/scan",
+        "opportunities/shortline",
+        "opportunities/smallyang",
+        "opportunities/steady",
+        "opportunities/trend",
+        "opportunities/wash",
+        "opportunities/ztpre",
+        "pulse/auction-review",
+        "pulse/chart",
+        "pulse/etf",
+        "pulse/events",
+        "pulse/global",
+        "pulse/market-overview",
+        "pulse/overview",
+        "pulse/plans",
+        "pulse/review",
+        "pulse/review-details",
+        "pulse/sectors",
+        "pulse/stock",
+        "settings/channels",
+        "settings/devices",
+        "settings/diagnostics",
+        "settings/preferences",
+        "settings/release",
+        "settings/security",
+        "settings/source"
+      ]
+    }
+  },
+  "contrastObservationCount": 214,
+  "contrastCounts": {
+    "checked": 35395,
+    "pass": 34374,
+    "fail": 0,
+    "unresolved": 1021,
+    "exempt": 50,
+    "svgElements": 4157
+  },
+  "contrastUncompressedSHA256": "357b62c0f4044605965be64a98222660b351be089e803ee4532e5cfb310662a4"
+}

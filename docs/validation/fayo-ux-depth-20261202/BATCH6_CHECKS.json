@@ -1,0 +1,62 @@
+[
+  {
+    "name": "syntax V6_BO/public/nova/evidence-workbench.mjs",
+    "ok": true
+  },
+  {
+    "name": "syntax V6_BO/public/nova/research.js",
+    "ok": true
+  },
+  {
+    "name": "syntax V6_BO/public/nova/operations.js",
+    "ok": true
+  },
+  {
+    "name": "syntax V6_BO/public/nova/risk-workbench-view.mjs",
+    "ok": true
+  },
+  {
+    "name": "syntax V6_BO/public/nova/participation-lifecycle.js",
+    "ok": true
+  },
+  {
+    "name": "real backend ledger projection keeps three original gaps and normal receipt separate",
+    "ok": true
+  },
+  {
+    "name": "gap scope and receipt time fail closed",
+    "ok": true
+  },
+  {
+    "name": "duplicate/missing gaps cannot certify zero",
+    "ok": true
+  },
+  {
+    "name": "dispatch permissions cannot be promoted",
+    "ok": true
+  },
+  {
+    "name": "genuine zero remains bounded",
+    "ok": true
+  },
+  {
+    "name": "projection does not mutate source",
+    "ok": true
+  },
+  {
+    "name": "final evidence module syntax",
+    "ok": true
+  },
+  {
+    "name": "new native test syntax",
+    "ok": true
+  },
+  {
+    "name": "misclassified original gap is rejected",
+    "ok": true
+  },
+  {
+    "name": "isolated DOM original pagination, refresh only by user, and role clearing",
+    "ok": true
+  }
+]

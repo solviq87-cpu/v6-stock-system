@@ -51,8 +51,8 @@ test('a fresh worker install caches the complete eager module graph needed to sh
  const listeners={},cached=new Set();let install;
  const publicRoot=path.resolve(__dirname,'../public');
  vm.runInNewContext(fs.readFileSync(path.join(publicRoot,'sw.js'),'utf8'),{
-  self:{addEventListener:(type,fn)=>{listeners[type]=fn;},skipWaiting:()=>Promise.resolve()},
-  caches:{open:async()=>({addAll:async urls=>urls.forEach(url=>cached.add(new URL(url,'https://fayo.invalid').pathname))})}
+  URL,Request,self:{location:{origin:'https://fayo.invalid'},addEventListener:(type,fn)=>{listeners[type]=fn;},skipWaiting:()=>Promise.resolve()},
+  caches:{open:async()=>({addAll:async requests=>requests.forEach(request=>{assert.equal(request.cache,'reload');const url=new URL(request.url);assert.equal(url.origin,'https://fayo.invalid');cached.add(url.pathname);})})}
  });
  listeners.install({waitUntil:promise=>{install=promise;}});await install;
  const visited=new Set();

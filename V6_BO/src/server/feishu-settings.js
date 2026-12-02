@@ -37,6 +37,18 @@ function channelValues(config, env, channel) {
   }
   return current;
 }
+// Read-only, allowlisted diagnostic codes; no URL, secret, identity or hash leaves the server.
+function routeDiagnostics(config, env, channel) {
+  const f=FIELDS[channel], overridden=config[f.override]===true;
+  const raw=rawChannel(config,env,channel), effective=channelValues(config,env,channel);
+  const hookSource=overridden?(raw.webhook?'user-config':'explicit-disabled'):
+    env[f.envHook]?'environment':config[f.hook]?'runtime-config':'missing';
+  const secretSource=!raw.secret?'none':!overridden&&env[f.envSecret]?'environment':'runtime-config';
+  const reason=raw.id&&!effective.id?'same-bot-conflict':!raw.webhook?
+    overridden?'explicit-disabled':'missing':!raw.id?'invalid-url':
+    raw.secret&&((hookSource==='environment')!==(secretSource==='environment'))?'mixed-signature-origin':'configured-unverified';
+  return {source:hookSource,reason,secretSource,override:overridden,connection:'not-verified',deviceReceipt:'unknown'};
+}
 function publicView(channel) {
   const {id, secret, webhook} = channel;
   return {
@@ -77,6 +89,8 @@ function view(config, env, revision, binding = '', now = Date.now()) {
     ok:true, revision, requiresOtp:!!rawChannel(config, env, 'private').webhook,
     public:publicView(channelValues(config, env, 'public')),
     private:publicView(channelValues(config, env, 'private')),
+    diagnostics:{public:routeDiagnostics(config,env,'public'),private:routeDiagnostics(config,env,'private')},
+    continuity:{strictRequired:env.V6_REQUIRE_EXISTING_USER_SETTINGS==='1',explicitDirectory:typeof env.V6_USER_SETTINGS_DIR==='string'&&!!env.V6_USER_SETTINGS_DIR},
     pending:pending ? {ticket:pending.ticket, expiresAt:pending.expiresAt,
       masked:publicView({id:hookId(pending.webhook)}).masked} : null
   };
@@ -97,7 +111,11 @@ function prepare(input, config, env) {
   for (const key of ['webhook','secret']) {
     if (input[key] !== undefined && typeof input[key] !== 'string') throw fault(400, 'INVALID_FEISHU_REQUEST', '通道字段格式错误。');
   }
-  const webhook = input.webhook?.trim() || current.webhook;
+  // An explicit draft must be checked byte-for-byte, never silently repaired.
+  // Only an omitted or exactly empty string may reuse the saved address.
+  if (typeof input.webhook === 'string' && /\s/u.test(input.webhook))
+    throw fault(400, 'INVALID_FEISHU_CREDENTIALS', '请逐字符核对原始飞书机器人 HTTPS 地址，不得包含空格或换行。');
+  const webhook = input.webhook === undefined || input.webhook === '' ? current.webhook : input.webhook;
   const secret = input.secret?.trim() || current.secret;
   const id = hookId(webhook);
   if (!id || secret.length > 512 || /[\u0000-\u001f]/.test(secret)) {
@@ -184,7 +202,7 @@ async function change(input, deps) {
       const receipt = await deps.probe(proposed.id,proposed.secret,message);
       gatewayStatus = receipt?.status === 'accepted' && receipt.ok ? 'accepted' : receipt?.status === 'rejected' ? 'rejected' : 'unknown';
       if (gatewayStatus !== 'accepted') {
-        throw Object.assign(fault(422, 'FEISHU_PROBE_FAILED', gatewayStatus === 'rejected' ? '飞书网关拒绝，请核对机器人与签名配置。' : '尚未取得飞书网关的有效回执。'), {gatewayStatus});
+        throw Object.assign(fault(422, 'FEISHU_PROBE_FAILED', gatewayStatus === 'rejected' ? '飞书网关未受理。请先逐字符核对机器人地址是否与原始链接完全一致，再检查签名密钥及机器人安全设置。' : '尚未取得飞书网关的有效回执。'), {gatewayStatus});
       }
     }
     if (!deps.authorized() || owner !== deps.binding()) throw fault(403, 'FEISHU_EDITOR_REQUIRED', '身份或主实例角色已变化，请重新登录。');
@@ -203,4 +221,4 @@ async function change(input, deps) {
     if (staging) preparing.delete(config);
   }
 }
-module.exports = {hookId, channelValues, view, change, fault};
+module.exports = {hookId, channelValues, routeDiagnostics, view, change, fault};

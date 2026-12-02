@@ -1,0 +1,125 @@
+{
+  "label": "workspace-pulse/review-390",
+  "scope": "visible HTML text on resolvable solid surfaces; SVG, images, gradients and composited backgrounds require review",
+  "checked": 280,
+  "pass": 268,
+  "fail": 1,
+  "unresolved": 11,
+  "exempt": 2,
+  "truncated": false,
+  "unresolvedReasons": {
+    "image-or-gradient": 6,
+    "composited-effect": 5
+  },
+  "failExamples": [
+    {
+      "tag": "b",
+      "classes": [
+        "fy-positive"
+      ],
+      "kind": "text",
+      "status": "fail",
+      "ratio": 2.283,
+      "threshold": 4.5,
+      "foreground": [
+        255,
+        113,
+        136,
+        1
+      ],
+      "background": [
+        242,
+        238,
+        234,
+        1
+      ],
+      "fontSize": 11,
+      "fontWeight": 900
+    }
+  ],
+  "unresolvedExamples": [
+    {
+      "tag": "h3",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "small",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "span",
+      "classes": [
+        "fy-muted"
+      ],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "strong",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "small",
+      "classes": [
+        "fy-muted"
+      ],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "image-or-gradient"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    },
+    {
+      "tag": "span",
+      "classes": [],
+      "kind": "text",
+      "status": "unresolved",
+      "reason": "composited-effect"
+    }
+  ],
+  "svgElements": 14,
+  "elementsVisited": 990
+}
