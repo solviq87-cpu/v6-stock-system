@@ -2,6 +2,7 @@
 // One explicitly authorized iFinD research observation. No retries, automatic
 // subscriptions, order access, credential discovery or inferred source times.
 const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
+const {readResearchCalendar}=require('./research-calendar-source');
 const ENDPOINT='https://quantapi.51ifind.com/api/v1/real_time_quotation';
 const INDICATORS='tradeDate,tradeTime,latest,preClose';
 const CELLS=4, LIMIT=65536;
@@ -32,13 +33,22 @@ function parseQuote(payload,code,receivedAt){
  if(quoteAt>receivedAt||!Number.isFinite(price)||price<=0||!Number.isFinite(previousClose)||previousClose<=0)throw Error('quote');
  return {dataVol:payload.dataVol,quote:{code,exchange,currency:'CNY',adjustment:'unadjusted',status:'market-state-unverified',price,previousClose,quoteAt,receivedAt}};
 }
-async function fetchIfindStockQuote({code,token,freePlanConfirmed=false,remainingCells,clock=Date.now,fetchImpl=globalThis.fetch,timeoutMs=5000}={}){
- if(!validCode(code)||typeof clock!=='function'||typeof fetchImpl!=='function'||!Number.isSafeInteger(timeoutMs)||timeoutMs<100||timeoutMs>10000)throw Error('iFinD probe parameters invalid');
+async function fetchIfindStockQuote({code,token,freePlanConfirmed=false,remainingCells,clock=Date.now,fetchImpl=globalThis.fetch,readCalendar=readResearchCalendar,timeoutMs=5000}={}){
+ if(!validCode(code)||typeof clock!=='function'||typeof fetchImpl!=='function'||typeof readCalendar!=='function'||!Number.isSafeInteger(timeoutMs)||timeoutMs<100||timeoutMs>10000)throw Error('iFinD probe parameters invalid');
  const base={id:'ifind',quote:null,canTrade:false,canNotify:false,canTrain:false,verifiedLive:false,requestAttempted:false,dataVol:null};
  if(typeof token!=='string'||!token)return {...base,status:'unconfigured',reason:'credentials-required'};
  if(token.length>2048||!/^[\x21-\x7e]+$/.test(token))return {...base,status:'unavailable',reason:'invalid-credential-format'};
  if(freePlanConfirmed!==true||!Number.isSafeInteger(remainingCells)||remainingCells<CELLS)return {...base,status:'unavailable',reason:'free-entitlement-or-budget-unconfirmed'};
  const started=clock();if(!validClock(started)||!weekdaySession(started))return {...base,status:'unavailable',reason:'outside-weekday-session'};
+ // The existing explicit research calendar is evidence of covered sessions,
+ // not independent exchange authentication. Never spend quota when it is
+ // missing, outside coverage, or does not list the current date.
+ let calendar;
+ try{calendar=readCalendar({asOf:started,symbol:code});}catch{}
+ if(calendar?.status!=='available'||!Array.isArray(calendar.tradeDates)||!calendar.tradeDates.length)
+  return {...base,status:'unavailable',reason:'trading-calendar-unavailable'};
+ if(!calendar.tradeDates.includes(chinaDay(started)))
+  return {...base,status:'unavailable',reason:'outside-research-trading-calendar'};
  let timer;const controller=new AbortController();
  try{
   const work=(async()=>{
@@ -47,7 +57,7 @@ async function fetchIfindStockQuote({code,token,freePlanConfirmed=false,remainin
    const parts=[];let size=0;
    for await(const chunk of r.body){size+=chunk.length;if(size>LIMIT)throw Error('size');parts.push(chunk);}
    const payload=JSON.parse(Buffer.concat(parts).toString('utf8')),receivedAt=clock();
-   if(!validClock(receivedAt)||receivedAt<started||!weekdaySession(receivedAt))throw Error('receipt-clock');
+   if(!validClock(receivedAt)||receivedAt<started||!weekdaySession(receivedAt)||chinaDay(receivedAt)!==chinaDay(started))throw Error('receipt-clock');
    const parsed=parseQuote(payload,code,receivedAt);
    return {...base,...parsed,receivedAt,requestAttempted:true,status:receivedAt-parsed.quote.quoteAt<=15000&&chinaDay(parsed.quote.quoteAt)===chinaDay(receivedAt)?'fresh-unverified':'dated-snapshot'};
   })();

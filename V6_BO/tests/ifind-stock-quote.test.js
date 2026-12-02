@@ -16,3 +16,26 @@ test('transport timeout and oversized body fail closed, no retry',async()=>{let 
 test('redirect is rejected even if a transport reports HTTP 200',async()=>{const r=response(sample());Object.defineProperty(r,'url',{value:'https://untrusted.invalid/'});const out=await fetchIfindStockQuote({...settings,fetchImpl:async()=>r});assert.equal(out.status,'unavailable');assert.equal(out.quote,null);});
 test('clock rollback rejected',async()=>{let n=0;const out=await fetchIfindStockQuote({...settings,clock:()=>n++===0?now:now-1,fetchImpl:async()=>response(sample())});assert.equal(out.status,'unavailable');});
 test('Shenzhen identity, no invented time aliases',()=>{const p=sample();p.tables[0].thscode='000001.SZ';assert.equal(parseQuote(p,'000001',now).quote.exchange,'SZ');delete p.tables[0].table.tradeTime;p.tables[0].time=[now];assert.throws(()=>parseQuote(p,'000001',now));});
+
+test('covered weekday excluded by research calendar does not spend quota',async()=>{
+ let calls=0;
+ const out=await fetchIfindStockQuote({...settings,readCalendar:opts=>{
+  assert.deepEqual(opts,{asOf:now,symbol:'600000'});
+  return {status:'available',tradeDates:['2026-12-02','2026-12-04']};
+ },fetchImpl:async()=>{calls++;throw Error('unexpected request');}});
+ assert.equal(calls,0);assert.equal(out.requestAttempted,false);assert.equal(out.reason,'outside-research-trading-calendar');assert.equal(out.quote,null);
+});
+test('calendar unknown, malformed, or unreadable fails closed before quota use',async()=>{
+ for(const readCalendar of [()=>({status:'unavailable',tradeDates:[]}),()=>({status:'available',tradeDates:null}),()=>{throw Error('unreadable');}]){
+  let calls=0;const out=await fetchIfindStockQuote({...settings,readCalendar,fetchImpl:async()=>{calls++;throw Error('unexpected');}});
+  assert.equal(calls,0);assert.equal(out.reason,'trading-calendar-unavailable');assert.equal(out.requestAttempted,false);
+ }
+});
+test('original bundled calendar refuses a weekday beyond its coverage',async()=>{
+ let calls=0;const out=await fetchIfindStockQuote({...settings,clock:()=>Date.parse('2027-01-04T09:35:00+08:00'),fetchImpl:async()=>{calls++;throw Error('unexpected');}});
+ assert.equal(calls,0);assert.equal(out.reason,'trading-calendar-unavailable');assert.equal(out.requestAttempted,false);
+});
+test('receipt clock jumping to another session day cannot return a quote',async()=>{
+ let n=0;const out=await fetchIfindStockQuote({...settings,clock:()=>n++===0?now:now+86400000,fetchImpl:async()=>response(sample())});
+ assert.equal(out.status,'unavailable');assert.equal(out.quote,null);assert.equal(out.requestAttempted,true);
+});
