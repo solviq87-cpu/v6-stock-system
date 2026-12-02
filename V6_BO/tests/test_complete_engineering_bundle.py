@@ -52,6 +52,38 @@ class BundleTests(unittest.TestCase):
         second = self.base / 'again.zip'
         self.assertEqual(bundle.build(self.repo, self.first, second)['zipSha256'], result['zipSha256'])
 
+    def test_delivery_profiles_keep_original_bytes_and_restore_index(self):
+        for name in ('archive/original.js', 'docs/validation/original-failure.log',
+                     'V6_BO/config/push-rules/approved.json', 'V6_BO/src/model/weights.bin'):
+            target = self.repo / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(('original ' + name).encode())
+        git(self.repo, 'add', '.')
+        git(self.repo, 'commit', '-qm', 'delivery fixture')
+        sha = git(self.repo, 'rev-parse', 'HEAD')
+        for profile in ('full', 'development', 'runtime'):
+            output = self.base / (profile + '.zip')
+            result = bundle.build(self.repo, sha, output, profile)
+            self.assertEqual(result['sourceSha'], sha)
+            with zipfile.ZipFile(output) as archive:
+                prefix = bundle.root_name(sha)
+                self.assertEqual(archive.read(prefix + 'V6_BO/src/model/weights.bin'),
+                                 b'original V6_BO/src/model/weights.bin')
+                self.assertEqual(archive.read(prefix + 'V6_BO/config/push-rules/approved.json'),
+                                 b'original V6_BO/config/push-rules/approved.json')
+                self.assertEqual(prefix + 'archive/original.js' in archive.namelist(), profile == 'full')
+                if profile != 'full':
+                    import json
+                    manifest = json.loads(archive.read(prefix + 'ENGINEERING_MANIFEST.json'))
+                    self.assertEqual(manifest['restoreFrom']['sourceSha'], sha)
+                    self.assertTrue(any(row['path'] == 'archive/original.js' for row in manifest['excluded']))
+                self.assertEqual(prefix + 'docs/validation/original-failure.log' in archive.namelist(), profile != 'runtime')
+            bundle.verify(self.repo, sha, output, profile)
+            if profile != 'full':
+                with self.assertRaises(ValueError):
+                    bundle.verify(self.repo, sha, output, 'full')
+
+
     def test_detects_tampered_content_and_missing_path(self):
         bundle.build(self.repo, self.first, self.out)
         mutated = self.base / 'tampered.zip'
