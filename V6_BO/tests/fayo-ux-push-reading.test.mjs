@@ -19,3 +19,8 @@ test('configuration is separate from a receiving-device receipt',()=>{
  const result=channelReadout({status:'ready',settings:{ok:true,revision:1,private:{configured:true}}},null,'private',false,[]);
  assert.equal(result.status,'configured');assert.equal(result.lastDeviceReceiptAt,null);assert.equal(result.connection,'尚未验证当前连接');
 });
+
+test('all eight reading groups accept explicit fields, unclassified messages stay in history',()=>{
+ const rows=[[{center:'stock',kind:'intraday-recommendation'},'opportunity'],[{center:'portfolio'},'holding-risk'],[{center:'market',kind:'risk'},'market-risk'],[{contentCategories:['announcement']},'news'],[{title:'盘前计划'},'daily'],[{center:'stock',kind:'summary'},'selection'],[{center:'operations'},'operations'],[{title:'未归类旧消息'},'history']];
+ for(const [row,group]of rows)assert.equal(pushReadingGroup(row),group);
+});
