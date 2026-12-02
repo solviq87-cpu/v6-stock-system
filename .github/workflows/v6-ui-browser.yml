@@ -112,8 +112,8 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/fayo-browser-check.js
-          node scripts/fayo-safe-area-browser-check.js > "$V6_UI_QA_DIR/fayo-safe-area.json"
-          node scripts/fayo-chart-ink-browser-check.js > "$V6_UI_QA_DIR/fayo-chart-ink.json"
+          node scripts/fayo-safe-area-browser-check.js
+          node scripts/fayo-chart-ink-browser-check.js
           # 历史只读夹具各用随机端口/独立进程且报告不重名；与当前产品检查并行，合计最多两组。
           # 后面必须wait：历史子进程任一失败仍使本步非零退出，原断言/页面和每次交互时限不变。
           node --test --test-concurrency=1 scripts/ui-unified-workspace-browser-check.js scripts/ui-original-workspace-browser-check.js scripts/ui-reference-browser-check.js scripts/ui-learning-workbench-check.js &
