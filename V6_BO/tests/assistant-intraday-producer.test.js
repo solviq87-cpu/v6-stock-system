@@ -207,3 +207,12 @@ test('original digest stock links use only the included frozen signal references
  assert.equal(target.searchParams.get('symbol'),r.code);assert.equal(target.searchParams.get('signal'),r.signalId);
  assert.equal(target.hash,'#/opportunities/intraday');
 });
+
+test('buffered user conditions are checked again for expiry and removal immediately before send',()=>{
+ const condition={direction:'above',price:9,approachDistance:.1,expiresAt:NOW+1000};
+ const h=harness(),r=row('000001',{watchCondition:{...condition,key:'original',state:'confirmed'}});
+ h.watch([{code:r.code,condition}]);h.enqueueIntraday([r]);h.flushIntraday();assert.equal(h.jobs.length,1);
+ const guard=h.jobs[0].options.beforeSend;assert.equal(guard().ok,true);
+ h.at(NOW+1001);assert.equal(guard().ok,false);h.at(NOW);
+ h.watch([]);assert.equal(guard().ok,false);
+});

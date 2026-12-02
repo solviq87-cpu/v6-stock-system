@@ -5,24 +5,24 @@
       "queue": [
         {
           "code": "600321",
-          "signalId": "89bfffb6ae1f7082f483ac4a58e6dcdc9f1d5b4124a6e16893be252b5038e1a1",
+          "signalId": "010cf40522c1e6505c139582d4c3adda6182a0a30375a95817faccc88d4c0d6e",
           "type": "自选条件接近"
         }
       ],
       "stage": "near",
-      "rootSignalId": "89bfffb6ae1f7082f483ac4a58e6dcdc9f1d5b4124a6e16893be252b5038e1a1",
+      "rootSignalId": "010cf40522c1e6505c139582d4c3adda6182a0a30375a95817faccc88d4c0d6e",
       "firstPrice": 10.7,
       "kind": "waiting",
       "currentPrice": 10.7,
       "signalIds": [
-        "89bfffb6ae1f7082f483ac4a58e6dcdc9f1d5b4124a6e16893be252b5038e1a1"
+        "010cf40522c1e6505c139582d4c3adda6182a0a30375a95817faccc88d4c0d6e"
       ],
       "history": [
         {
-          "at": 1796265008162,
+          "at": 1796265003193,
           "kind": "waiting",
-          "signalId": "89bfffb6ae1f7082f483ac4a58e6dcdc9f1d5b4124a6e16893be252b5038e1a1",
-          "quoteAt": 1796265007938,
+          "signalId": "010cf40522c1e6505c139582d4c3adda6182a0a30375a95817faccc88d4c0d6e",
+          "quoteAt": 1796265002990,
           "price": 10.7
         }
       ]
@@ -31,32 +31,32 @@
       "queue": [
         {
           "code": "600321",
-          "signalId": "070dcd83ca4cc9a19514130f8301dceed559442af106a372f1129c6c92dd86f9",
+          "signalId": "8051f76918265509edd4b64c34e17b67de1f3001a4fe3769e1958e7ddf41a8f6",
           "type": "自选条件成立"
         }
       ],
       "stage": "confirmed",
-      "rootSignalId": "89bfffb6ae1f7082f483ac4a58e6dcdc9f1d5b4124a6e16893be252b5038e1a1",
+      "rootSignalId": "010cf40522c1e6505c139582d4c3adda6182a0a30375a95817faccc88d4c0d6e",
       "firstPrice": 10.7,
       "kind": "observed",
       "currentPrice": 10.9,
       "signalIds": [
-        "89bfffb6ae1f7082f483ac4a58e6dcdc9f1d5b4124a6e16893be252b5038e1a1",
-        "070dcd83ca4cc9a19514130f8301dceed559442af106a372f1129c6c92dd86f9"
+        "010cf40522c1e6505c139582d4c3adda6182a0a30375a95817faccc88d4c0d6e",
+        "8051f76918265509edd4b64c34e17b67de1f3001a4fe3769e1958e7ddf41a8f6"
       ],
       "history": [
         {
-          "at": 1796265008162,
+          "at": 1796265003193,
           "kind": "waiting",
-          "signalId": "89bfffb6ae1f7082f483ac4a58e6dcdc9f1d5b4124a6e16893be252b5038e1a1",
-          "quoteAt": 1796265007938,
+          "signalId": "010cf40522c1e6505c139582d4c3adda6182a0a30375a95817faccc88d4c0d6e",
+          "quoteAt": 1796265002990,
           "price": 10.7
         },
         {
-          "at": 1796265010740,
+          "at": 1796265004298,
           "kind": "observed",
-          "signalId": "070dcd83ca4cc9a19514130f8301dceed559442af106a372f1129c6c92dd86f9",
-          "quoteAt": 1796265010540,
+          "signalId": "8051f76918265509edd4b64c34e17b67de1f3001a4fe3769e1958e7ddf41a8f6",
+          "quoteAt": 1796265004098,
           "price": 10.9
         }
       ]
@@ -65,40 +65,40 @@
       "queue": [
         {
           "code": "600321",
-          "signalId": "4413bad274f97bff86872a9a95265d4718da854625f480931ee066cee256dc69",
+          "signalId": "916680a8743bdf1f462221f07fe528995162dc9edbdf1c53750e883d8a2b9a39",
           "type": "自选条件撤回"
         }
       ],
       "stage": "withdrawn",
-      "rootSignalId": "89bfffb6ae1f7082f483ac4a58e6dcdc9f1d5b4124a6e16893be252b5038e1a1",
+      "rootSignalId": "010cf40522c1e6505c139582d4c3adda6182a0a30375a95817faccc88d4c0d6e",
       "firstPrice": 10.7,
       "kind": "invalid",
       "currentPrice": 10.4,
       "signalIds": [
-        "89bfffb6ae1f7082f483ac4a58e6dcdc9f1d5b4124a6e16893be252b5038e1a1",
-        "070dcd83ca4cc9a19514130f8301dceed559442af106a372f1129c6c92dd86f9",
-        "4413bad274f97bff86872a9a95265d4718da854625f480931ee066cee256dc69"
+        "010cf40522c1e6505c139582d4c3adda6182a0a30375a95817faccc88d4c0d6e",
+        "8051f76918265509edd4b64c34e17b67de1f3001a4fe3769e1958e7ddf41a8f6",
+        "916680a8743bdf1f462221f07fe528995162dc9edbdf1c53750e883d8a2b9a39"
       ],
       "history": [
         {
-          "at": 1796265008162,
+          "at": 1796265003193,
           "kind": "waiting",
-          "signalId": "89bfffb6ae1f7082f483ac4a58e6dcdc9f1d5b4124a6e16893be252b5038e1a1",
-          "quoteAt": 1796265007938,
+          "signalId": "010cf40522c1e6505c139582d4c3adda6182a0a30375a95817faccc88d4c0d6e",
+          "quoteAt": 1796265002990,
           "price": 10.7
         },
         {
-          "at": 1796265010740,
+          "at": 1796265004298,
           "kind": "observed",
-          "signalId": "070dcd83ca4cc9a19514130f8301dceed559442af106a372f1129c6c92dd86f9",
-          "quoteAt": 1796265010540,
+          "signalId": "8051f76918265509edd4b64c34e17b67de1f3001a4fe3769e1958e7ddf41a8f6",
+          "quoteAt": 1796265004098,
           "price": 10.9
         },
         {
-          "at": 1796265012451,
+          "at": 1796265005353,
           "kind": "invalid",
-          "signalId": "4413bad274f97bff86872a9a95265d4718da854625f480931ee066cee256dc69",
-          "quoteAt": 1796265012251,
+          "signalId": "916680a8743bdf1f462221f07fe528995162dc9edbdf1c53750e883d8a2b9a39",
+          "quoteAt": 1796265005153,
           "price": 10.4
         }
       ]

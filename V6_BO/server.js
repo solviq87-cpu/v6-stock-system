@@ -11377,7 +11377,7 @@ function assistantIntradayProducer() {
       userConfigStore.verify();
       return {configured:Object.hasOwn(S.config,'investmentAssistant'),preferences:S.config.investmentAssistant};
     },
-    readHoldings:()=>HD.raw?.items,readWatchlist:()=>fastStockWatch.read()
+    readHoldings:()=>HD.raw?.items,readWatchlist:()=>fastStockWatch.read(),clock:()=>Date.now()
   });
 }
 function releaseIntradayEntry(entry, retained = []) {
