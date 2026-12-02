@@ -361,7 +361,7 @@ function _clampInt(v, lo, hi, dflt) {
 // 正式电脑/手机入口均由下方路由映射至 public/nova/index.html；服务、原生入口与 SW 同步升版。
 // public/index.html、mobile.html 与 assets/app.js 保留恢复证据原字节及历史版本。
 // 手机微信内置浏览器常缓存旧页，页面启动会比对服务端这个值，不一致就强制刷新，从根本上杜绝缓存旧页。
-const APP_VER = '20261202ae'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
+const APP_VER = '20261202ag'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
 const { openUserConfigStore, configError, favoriteWorkspaces } = require('./src/server/user-config-store');
@@ -5022,6 +5022,7 @@ function fundHistoryCache(){
   return _fundHistoryCache??=require('./src/core/fund-history-cache').createFundHistoryCache({
     cache:S.fundDays,fetchHistory:(code,days)=>em.fetchFundFlowDays(code,days)});
 }
+let latestCandidateStages=null;
 async function rebuildPool({follow = false} = {}) {
   const trace=require('./src/core/runtime-trace');
   return trace.async('task.pool',async root=>{
@@ -5031,18 +5032,8 @@ async function rebuildPool({follow = false} = {}) {
     const rows=await refreshAllStocks();if(!Array.isArray(rows)||!rows.length)span.mark('unknown','SOURCE_UNAVAILABLE');return rows;
   }); }
   const universe = S.stocks, universeReceivedAt = S.stocksAt;
-  const all = universe.filter(s =>
-    !A.isJunkName(s.name) && !s.name.includes('N') && !s.name.includes('C ') &&
-    (!s.listedDate || listedDaysAgo(s.listedDate) == null || listedDaysAgo(s.listedDate) >= 30) && s.price > 0 && // 上市满30日；备用源无上市日期时放行
-    !s.code.startsWith('30') && !s.code.startsWith('68') && !capTooSmall(s)  // 用户要求：剔除创业板/科创板仅主板 + lj 全模块<40亿不选
-  );
-  // 预筛：换手/涨幅/主力流入/超跌 取并集，控制K线请求数（byDown 专供"筹码峰<11%""低位启动"这类底部条件候选）
-  const byTurnover = [...all].sort((a, b) => (b.turnover || 0) - (a.turnover || 0)).slice(0, 300);
-  const byInflow = [...all].sort((a, b) => (b.mainInflow || 0) - (a.mainInflow || 0)).slice(0, 200);
-  const byPct = [...all].filter(s => s.pct > 0 && s.pct <= 9.5).sort((a, b) => b.pct - a.pct).slice(0, 150);
-  const byDown = [...all].filter(s => s.pct < 0).sort((a, b) => a.pct - b.pct).slice(0, 220); // 跌幅榜：超跌/低位筹码密集
-  const set = new Map();
-  for (const s of [...byTurnover, ...byInflow, ...byPct, ...byDown]) set.set(s.code, s);
+  const {prescreenCandidates,twoDayTurnover,scanCoverage}=require('./src/core/candidate-scan-coverage');
+  const {all,set}=prescreenCandidates(universe,{isJunkName:A.isJunkName,listedDaysAgo,capTooSmall});
   const codes = [...set.keys()];
   console.log(`[pool] 精选池候选 ${codes.length} 只，拉取K线...`);
   // 时间预算：全新部署没有 K线缓存时，700 只全靠联网拉，不给预算会拖到好几分钟
@@ -5055,7 +5046,7 @@ async function rebuildPool({follow = false} = {}) {
   await trace.async('market.history',async span=>{
   await em.pool(codes, async code => {
     if (Date.now() - _poolT0 > _poolBudget) return null;   // 超预算就放弃剩余，用已拿到的先出池
-    if (S.klines.has(code)) return S.klines.get(code);
+    if (S.klines.get(code)?.rows?.at(-1)?.date===tradeKey) return S.klines.get(code);
     // 先尝试磁盘缓存：以「K线最后一根的交易日」判定新鲜度（周末/节假日也能复用，避免重复拉全市场）
     const cf = path.join(KLINE_CACHE, code + '.json');
     // ⚠️ 陈旧缓存兜底（2026-10-01 修）：新鲜度判据是「末尾K线 ≥ 数据源最新交易日」，
@@ -5074,10 +5065,10 @@ async function rebuildPool({follow = false} = {}) {
           const mins = new Date().getHours() * 60 + new Date().getMinutes();
           const inTrading = dow >= 1 && dow <= 5 && mins >= 540 && mins <= 930 && tradeKey === todayDash;
           // 缓存有效：① 末尾K线覆盖数据源最新交易日；② 盘中额外要求 20 分钟内写入
-          const ok = lastRowDay >= tradeKey && (!inTrading || ageMs < 20 * 60 * 1000);
+          const ok = lastRowDay === tradeKey && (!inTrading || ageMs < 20 * 60 * 1000);
           if (ok) { klineSet(code, k); kHit++; return k; }
           // 差的交易日不超过 5 天（自然日）才配当兜底，2001 年的僵尸数据不要
-          if (lastRowDay > '2000-01-01' && (Date.now() - new Date(lastRowDay + 'T00:00:00').getTime()) < 8 * 86400000) stale = k;
+          if (lastRowDay < tradeKey && lastRowDay > '2000-01-01' && (Date.now() - new Date(lastRowDay + 'T00:00:00').getTime()) < 8 * 86400000) stale = k;
         }
       } catch {}
     }
@@ -5159,9 +5150,8 @@ async function rebuildPool({follow = false} = {}) {
         if (d && Array.isArray(d.rows) && d.rows.length >= 5) k = d;
       } catch {}
     }
-    if (!k || k.rows.length < 5) continue;
-    const yst = k.rows.length >= 2 ? k.rows[k.rows.length - 2].turnover : s.turnover;
-    t2.push({ s, t2d: (s.turnover + yst) / 2, k });
+    const t2d=twoDayTurnover(s,k?.rows,tradeKey);
+    if(t2d!==null)t2.push({s,t2d,k});
   }
   t2.sort((a, b) => b.t2d - a.t2d);
   const total = t2.length;
@@ -5492,16 +5482,18 @@ async function rebuildPool({follow = false} = {}) {
   const beforeCapN = picked.length;
   picked = picked.slice(0, POOL_CAP);
   if (beforeCapN > POOL_CAP) console.log(`[pool] 过闸 ${beforeCapN} 只，按最终顺序取前 ${POOL_CAP} 只入池（池上限）`);
-  const coverage=require('./src/core/candidate-scan-coverage').scanCoverage({universe,prescreened:codes,scored});
+  const stages=new Map();
+  const coverage=scanCoverage({universe,prescreened:codes,scored},stages);
+  for(const row of picked)if(stages.get(row.code)==='scored')stages.set(row.code,'published');
   const scanReceipt = {
     coverage,
       day:tradeKey, receivedAt:universeReceivedAt, finishedAt:Date.now(),
-      observed:new Set(universe.map(row=>row.code)).size, eligible:new Set(all.map(row=>row.code)).size,
+      observed:coverage.uniqueReceived, eligible:all.length,
       prescreened:codes.length, scored:scored.length, currentHistory:codes.filter(code=>
         S.klines.get(code)?.rows?.at(-1)?.date===tradeKey).length, evidenceMissing:unjudgedN,
     published:picked.length
   };
-  trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceipt;if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
+  trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceipt;latestCandidateStages={receipt:scanReceipt,stages};if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
   if (follow) {
     try { await followSystemPicks(picked,tradeKey); }
     catch (error) { console.error('[paper/pool] 精选跟单未完成',error.message); }
@@ -26153,6 +26145,14 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   }
   if (p === '/api/decision-center' && req.method === 'GET') {
     res.setHeader('Cache-Control','no-store');
+    if(u.searchParams.has('scanCode')){
+      if(!requireEditor(res,req.__tok,req))return;
+      const code=u.searchParams.get('scanCode');
+      if(!/^\d{6}$/.test(code))return json(res,{ok:false,error:'股票代码须为六位数字'},req);
+      const latest=latestCandidateStages?.receipt===S.candidateScanReceipt?latestCandidateStages:null;
+      return json(res,{ok:true,code,day:latest?.receipt.day??null,finishedAt:latest?.receipt.finishedAt??null,
+        stage:latest?(latest.stages.get(code)||'outside-received-universe'):'not-recorded'},req);
+    }
     const privateDecision=isEditorReq(req,'');
     return decisionCenterFor(privateDecision).then(result=>{
       if(privateDecision&&!requireEditor(res,req.__tok,req))return;

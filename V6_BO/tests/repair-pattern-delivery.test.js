@@ -323,7 +323,11 @@ for (const phase of ['publish', 'unlink-stage']) test('a concurrent receipt duri
     const arg=JSON.parse(process.argv[1]),waitFor=(${waitFor.toString()});
     const journal=require(arg.module).createRepairNoticeJournal({root:arg.root,clock:()=>arg.at,isPrimary:()=>true});
     const link=fs.linkSync,unlink=fs.unlinkSync;
-    function gate(){fs.writeFileSync(arg.ready,String(fs.existsSync(arg.target)?fs.statSync(arg.target).nlink:0));waitFor(arg.release);}
+    function gate(){
+      fs.writeFileSync(arg.ready+'.tmp',String(fs.existsSync(arg.target)?fs.statSync(arg.target).nlink:0));
+      fs.renameSync(arg.ready+'.tmp',arg.ready);
+      waitFor(arg.release);
+    }
     fs.linkSync=(temp,file)=>{if(arg.phase==='publish'&&file===arg.target)gate();return link(temp,file);};
     fs.unlinkSync=file=>{if(arg.phase==='unlink-stage'&&path.basename(file).startsWith('.stage-'))gate();return unlink(file);};
     const receipt=journal.recordReceipt(arg.reservation,{status:'gateway-accepted'});

@@ -1,3 +1,5 @@
+2026-12-02 · 产品观察候选 20261202ag，从 dev@82f93c8 继续。选股汇总分页、来源与风险分层、预筛资金和时点修复见[专项回执](docs/validation/fayo-product-closure-20261202/README.md)。生产版本仍待现场读回。
+
 本轮权威状态/精细联动候选20261202ae，基线dev8d0e130（#680/#679/#681）。去除浏览器空值回填，保留后端合法历史；补原完成事件、研究/风险/推送消费者，原队列隔离迟到结果，未新增治理AI/进程/定时器/API/数据库。117原ID追加当前证据列（52有有限结果、65仍需补证，非全验）；原40/305和现场待验任务保留。最新精确CI须绑定提交后头，生产未变。详见 docs/validation/fayo-unified-acceptance-20261202/LINKAGE.md。
 
 第三组独立候选（不替代下方总管检查点）：基线 36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0，实时刷新与SSE重连第一轮阶段修复，隔离helper 11项通过、应用接入与原生回归待验证；[续接台账](V6_BO/docs/validation/fayo-realtime-coordination-20261202/README.md)。未合并、未部署。

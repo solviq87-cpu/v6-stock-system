@@ -18,7 +18,7 @@ with sync_playwright() as p:
    page.get_by_role('button',name='原策略同条件回放',exact=True).click()
   data=response.value.json()['result']['strategyComparison'];assert data['datasetFingerprint']==cfg['expectedDatasetFingerprint'];assert data['protocolFingerprint']==cfg['expectedProtocolFingerprint']
   panel=page.get_by_role('region',name='原策略同条件回放');panel.wait_for()
-  assert '共同可评估信号 0 / 89' in panel.inner_text();assert panel.locator('tbody tr').count()==4
+  assert '共同可评估信号 0 / 89' in panel.inner_text();assert panel.locator('table').first.locator('tbody tr').count()==4
   assert panel.get_by_text('未评估',exact=True).count()==4
   assert panel.get_by_text('未评估或无买入成交',exact=True).count()==4
   assert '0.00%' not in panel.inner_text()
@@ -35,11 +35,11 @@ with sync_playwright() as p:
   assert all(len(x['equity'])==89 and not x['fills'] and not x['orders'] for x in comp['executionEvidence']['systems'].values())
   geometry=page.evaluate('({viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth})');assert geometry['scrollWidth']<=width+1,geometry
   panel.scroll_into_view_if_needed();page.screenshot(path=str(out/('comparison-'+str(width)+'.png')),full_page=False)
-  wrap=panel.locator('.fy-table-wrap');scroll=wrap.evaluate('(el)=>({width:el.clientWidth,scroll:el.scrollWidth})')
+  wrap=panel.locator('.fy-table-wrap').first;scroll=wrap.evaluate('(el)=>({width:el.clientWidth,scroll:el.scrollWidth})')
   if width<400:
    assert scroll['scroll']>scroll['width'];wrap.evaluate('(el)=>el.scrollLeft=el.scrollWidth')
-   box=panel.locator('th').last.bounding_box();wbox=wrap.bounding_box();assert box['x']>=wbox['x']-1 and box['x']+box['width']<=wbox['x']+wbox['width']+1
-  panel.locator('summary').click();assert '输入记录的取得时点' in panel.inner_text()
+   box=wrap.locator('th').last.bounding_box();wbox=wrap.bounding_box();assert box['x']>=wbox['x']-1 and box['x']+box['width']<=wbox['x']+wbox['width']+1
+  panel.get_by_text('研究协议与限制',exact=True).click();assert '输入记录的取得时点' in panel.inner_text()
   open_geometry=page.evaluate('({viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth})');assert open_geometry['scrollWidth']<=width+1,open_geometry
   page.screenshot(path=str(out/('comparison-expanded-'+str(width)+'.png')),full_page=False)
   assert not errors,errors

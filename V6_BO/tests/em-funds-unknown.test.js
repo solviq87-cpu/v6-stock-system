@@ -72,16 +72,22 @@ test('sina source records unknown money flow as null instead of fabricated zero'
    if(page!==1)return Buffer.from('[]','utf8');
    return Buffer.from(JSON.stringify([{
     code:'000001',name:'平安银行',trade:'12.3',changepercent:'1.2',
-    volume:'10000',amount:'12000000',turnoverratio:'1.1',high:'12.5',low:'12.0',open:'12.1',settlement:'12.0',
-    mktcap:'1000',nmc:'900'
+    volume:'',amount:'12000000',turnoverratio:'0',high:'12.5',low:'12.0',open:'12.1',settlement:'12.0',
+    mktcap:null,nmc:'900'
    }]),'utf8');
   },
   delay:async()=>{},
   console:{error(){}}
  };
+ loadFunction('function observedFlowNumber(value)', 'function observedFlowCount', 'observedFlowNumber',context);
  const fetchAllStocksSina=loadFunction('async function fetchAllStocksSina() {','async function fetchGlobal()','fetchAllStocksSina',context);
  const rows=await fetchAllStocksSina();
  assert.equal(rows.length,1);
  assert.equal(rows[0].mainInflow,null);
  assert.equal(rows[0].mainPct,null);
+ assert.equal(rows[0].volume,null);
+ assert.equal(rows[0].turnover,0);
+ assert.equal(rows[0].mktcap,null);
+ assert.equal(rows[0].floatCap,9000000);
+ assert.equal(rows[0].speed,null);
 });

@@ -31,3 +31,31 @@ test('an out-of-order stage cannot silently inflate a completed funnel',()=>{
  assert.equal(r.funnel.anomalies.scoredWithoutPrescreen,1);
  assert.equal(r.funnel.exclusions['not-prescreened'],1);
 });
+test('two-day rank needs both observed turnovers and a consistent quote and history date',()=>{
+ const {twoDayTurnover}=require('../src/core/candidate-scan-coverage');
+ const bars=['09','10','11','12','13'].map(d=>({date:'2026-11-'+d,turnover:2})),day=bars.at(-1).date;
+ const stock={turnover:0,tradeDate:'20261113'};
+ assert.equal(twoDayTurnover(stock,bars,day),1);
+ assert.equal(twoDayTurnover({...stock,turnover:null},bars,day),null);
+ assert.equal(twoDayTurnover({...stock,tradeDate:null},bars,day),null);
+ assert.equal(twoDayTurnover({...stock,quoteAt:Date.parse('2026-11-12T15:00:00+08:00')},bars,day),null);
+ for(const date of ['2026-11-12','2026-11-16']){
+  assert.equal(twoDayTurnover(stock,[...bars.slice(0,-1),{date,turnover:2}],day),null);
+ }
+ assert.equal(twoDayTurnover(stock,[...bars.slice(0,-2),{...bars.at(-2),turnover:null},bars.at(-1)],day),null);
+ assert.equal(twoDayTurnover(stock,[bars[2],...bars.slice(1)],day),null);
+});
+test('security lookup stages are taken from the same counted funnel',()=>{
+ const stages=new Map(),ids=['600000','600001','600002','600003','600004'];
+ const rows=ids.map((code,i)=>({code,price:i===1?null:12}));rows.push(rows[0]);
+ const {funnel}=scanCoverage({universe:rows,prescreened:ids.slice(3),scored:[rows[4]]},stages);
+ assert.deepEqual([...stages.values()],['ambiguous-source-security','price-unavailable','not-prescreened','not-scored','scored']);
+ assert.equal(funnel.scored,1);assert.equal(stages.has('600005'),false);
+});
+test('a missing flow never ranks ahead of a genuine zero or outflow, and duplicate security identities cannot be scored',()=>{
+ const {prescreenCandidates}=require('../src/core/candidate-scan-coverage');
+ const rows=[null,0,-2,4,5].map((mainInflow,i)=>({code:String(600000+i),name:'证券',price:1,mainInflow}));
+ rows.push(rows[3]);rows[4].quoteSourceConflict=true;
+ const result=prescreenCandidates(rows,{isJunkName:()=>false,listedDaysAgo:()=>null,capTooSmall:()=>false});
+ assert.deepEqual([...result.set.keys()],['600001','600002']);
+});

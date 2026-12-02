@@ -116,3 +116,55 @@ test('partial upstream, old metadata and derived additions stay separate in cove
  review.poolEvidence[0].tradeDate='20261116';assert.equal(reviewCoverage(review).source,null);
  assert.equal(reviewCoverage({items:review.items}).missing,null);
 });
+test('aggregate pages the original six-rule snapshot without rescanning or mixing snapshots',async()=>{
+ dom();
+ const {renderAllOpportunities}=await api;
+ const {createV6MatchesSnapshotStore}=require('../src/core/v6-matches-snapshot');
+ const store=createV6MatchesSnapshotStore();
+ const publish=(base)=>store.publish({board:'all',totalScanned:120,asOf:Date.now(),items:Array.from({length:58},(_,i)=>({code:String(base+i),name:'分页证券'+i}))});
+ publish(600000);
+ const ctx=context({trading:true}),calls=[];
+ ctx.api=async url=>{
+  calls.push(url);
+  if(!url.startsWith('/api/v6/matches'))return {items:[]};
+  const params=new URL(url,'http://localhost').searchParams;
+  const page=store.page({limit:Number(params.get('limit')),cursor:params.get('cursor')||''});
+  if(!page.ok)throw Object.assign(Error(page.error),{body:page});
+  return page;
+ };
+ const view=renderAllOpportunities(ctx);await tick();
+ const next=find(view,e=>e.tag==='button'&&text(e).includes('读取更多命中'));
+ assert.ok(next);assert.equal(next.hidden,false);
+ await next.listeners.click();
+ assert.equal(next.hidden,true);assert.match(text(view),/已汇总 58 只候选/);
+ assert.match(text(view),/已扫描 120 只/);
+ const search=find(view,e=>e['aria-label']==='筛选全部候选');search.value='600057';search.listeners.input();
+ assert.match(text(view),/分页证券57/);
+ publish(601000);await find(view,e=>e.tag==='button'&&text(e).trim()==='刷新结果').listeners.click();
+ const before=calls.length;
+ publish(603000);await next.listeners.click();
+ assert.ok(calls.slice(before).every(url=>url.startsWith('/api/v6/matches')));
+ search.value='601000';search.listeners.input();assert.doesNotMatch(text(view),/分页证券0/);
+ search.value='603000';search.listeners.input();assert.match(text(view),/分页证券0/);
+ ctx.controller.abort();
+});
+test('aggregate retains both conflicting same-time prices for review and clears the conflict on a later quote',async()=>{
+ const {combinePoolResults}=await api;
+ const sources=[{label:'源甲',data:{items:[{code:'600000',price:6,quoteAt:500}]}},{label:'源乙',data:{items:[{code:'600000',price:7,quoteAt:500}]}}];
+ const [conflict]=combinePoolResults(sources,600);
+ assert.equal(conflict.price,null);assert.equal(conflict.quoteSourceConflict,true);
+ assert.deepEqual(conflict.poolEvidence.map(proof=>proof.row.price),[6,7]);
+ const [resolved]=combinePoolResults([...sources,{label:'源丙',data:{items:[{code:'600000',price:8,quoteAt:590}]}}],600);
+ assert.equal(resolved.price,8);assert.equal(resolved.quoteSourceConflict,undefined);
+});
+test('research levels require matching date, risk review and original reasons',async()=>{
+ const {opportunityResearchLevel}=await api,day='2026-11-17',now=Date.parse(day+'T10:00:00+08:00');
+ const row={code:'600000',poolDay:day,hit:['原策略条件']},board={day,conclusions:{},cards:[],sessionOpen:true,weather:{canConsider:true}};
+ const level=(changes={})=>opportunityResearchLevel({...row,...changes},board,now).label;
+ assert.equal(level(),'持续观察');assert.equal(level({hit:[] }),'风险或资料待核验');
+ board.conclusions[row.code]={authority:'fayo-decision-center',schemaVersion:1,code:row.code,day,asOf:now,quoteAt:now,label:'等待回封',reason:'分歧待确认',evidence:[]};
+ assert.equal(level(),'等待确认');board.conclusions[row.code].quoteAt=now-15001;assert.equal(level(),'持续观察');
+ board.cards=[{code:row.code,conclusion:{reason:'已验决策卡'}}];assert.equal(level(),'优先研究');
+ assert.equal(level({poolDay:'2026-11-16'}),'风险或资料待核验');
+ assert.equal(level({poolEvidence:[{row:{...row,blocked:true},day}]}),'风险或资料待核验');
+});
