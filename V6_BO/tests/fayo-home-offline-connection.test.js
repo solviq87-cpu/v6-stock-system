@@ -7,11 +7,11 @@ function worker(){
  const handlers={},stores=new Map(),networkCalls=[],installed=[];
  const key=r=>new URL(typeof r==='string'?r:r.url,origin).href;
  const caches={async open(name){if(!stores.has(name))stores.set(name,new Map());const store=stores.get(name);return {
-  async addAll(urls){for(const u of urls){installed.push(u);const pathname=new URL(u,origin).pathname;const local=path.join(root,pathname.slice(1));const body=fs.existsSync(local)&&fs.statSync(local).isFile()?fs.readFileSync(local,'utf8'):'public-shell-fixture';store.set(key(u),new Response(body));}},
+  async addAll(requests){for(const u of requests){assert.equal(u.cache,'reload');const parsed=new URL(u.url);assert.equal(parsed.origin,origin);installed.push(parsed.pathname+parsed.search);const pathname=parsed.pathname;const local=path.join(root,pathname.slice(1));const body=fs.existsSync(local)&&fs.statSync(local).isFile()?fs.readFileSync(local,'utf8'):'public-shell-fixture';store.set(key(u),new Response(body));}},
   async put(r,v){store.set(key(r),v.clone());},async match(r){return store.get(key(r))?.clone();}
  };},async keys(){return [...stores.keys()]},async delete(n){return stores.delete(n)}};
  let offline=false;let skipped=0,claimed=0;
- vm.runInNewContext(source,{URL,Response,caches,self:{location:{origin},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{skipped++},clients:{claim:async()=>{claimed++}}},fetch:async(r,o)=>{networkCalls.push({url:r.url,options:o});if(offline)throw Error('isolated offline');return new Response('online-fixture');}});
+ vm.runInNewContext(source,{URL,Response,Request,caches,self:{location:{origin},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{skipped++},clients:{claim:async()=>{claimed++}}},fetch:async(r,o)=>{networkCalls.push({url:r.url,options:o});if(offline)throw Error('isolated offline');return new Response('online-fixture');}});
  return {installed,stores,caches,networkCalls,offline(){offline=true},async lifecycle(n){let p;handlers[n]({waitUntil:x=>p=x});await p;},async get(url,opts){let p;handlers.fetch({request:new Request(new URL(url,origin),opts),respondWith:x=>p=x});return p;},get skipped(){return skipped},get claimed(){return claimed}};
 }
 const added=['/nova/home-session.mjs','/nova/home-pick-readout.mjs'];

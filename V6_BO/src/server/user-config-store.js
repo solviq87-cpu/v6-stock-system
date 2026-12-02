@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const path = require('node:path');
 const {isDeepStrictEqual} = require('node:util');
 const {withAccountLock} = require('../core/account-process-lock');
 const {writePrivateSettings, markAccessSettingsInitialized, MAX_AUTHORITY_SETTINGS_BYTES} = require('./settings-paths');
@@ -37,16 +38,30 @@ function read(file) {
   try {return validateShape(readBoundedJson(file,{maxBytes:MAX_AUTHORITY_SETTINGS_BYTES,rejectPublic:true}));}
   catch {throw unavailable();}
 }
-function hasInitializationMarker(file) {
-  try {fs.lstatSync(file+'.guard');return true;}
-  catch(error) {if(error.code==='ENOENT')return false;throw unavailable();}
+function guardIdentity(file) {
+  try {
+    const stat=fs.lstatSync(file+'.guard',{bigint:true});
+    if(!stat.isFile())throw unavailable();
+    return stat.dev+':'+stat.ino;
+  } catch(error) {if(error.code==='ENOENT')return null;throw unavailable();}
+}
+function hasInitializationMarker(file) {return guardIdentity(file)!==null;}
+function directoryIdentity(dir) {
+  try {
+    const stat=fs.lstatSync(dir,{bigint:true});
+    if(!stat.isDirectory())throw unavailable();
+    return stat.dev+':'+stat.ino;
+  } catch {throw unavailable();}
 }
 
 // The existing config.json remains the only live configuration for HTTP writes and background tuning.
 function openUserConfigStore(file, legacyFile) {
+  const dir=path.dirname(file), originalDirectory=directoryIdentity(dir);
+  function verifyDirectory(){if(directoryIdentity(dir)!==originalDirectory)throw unavailable();}
   let saved = read(file);
+  const initialized = hasInitializationMarker(file);
   if (!saved) {
-    if (hasInitializationMarker(file)) throw unavailable();
+    if (initialized) throw unavailable();
     const legacy = file !== legacyFile ? read(legacyFile) : null;
     if (legacy) {
       // Elect the first migration before acquiring the permanent guard. A
@@ -55,31 +70,77 @@ function openUserConfigStore(file, legacyFile) {
       catch(error) {
         if(error.code==='EEXIST') {
           saved=read(file);
-          if(!saved)throw unavailable();
+          if(!saved||!hasInitializationMarker(file))throw unavailable();
         } else throw error;
       }
-      if(!saved)saved = withAccountLock(file, () => {
-        const existing = read(file);
-        if (existing) return existing;
-        writePrivateSettings(file, JSON.stringify(legacy, null, 2));
-        return read(file);
-      });
+      if(!saved){
+        verifyDirectory();
+        const migrationGuard=guardIdentity(file);
+        if(!migrationGuard)throw unavailable();
+        const verifyMigration=()=>{
+          verifyDirectory();
+          if(guardIdentity(file)!==migrationGuard)throw unavailable();
+        };
+        saved = withAccountLock(file, () => {
+          verifyMigration();
+          const existing = read(file);
+          if (existing) return existing;
+          writePrivateSettings(file, JSON.stringify(legacy, null, 2),{beforeRename:verifyMigration});
+          verifyMigration();
+          return read(file);
+        },{expectedGuardIdentity:migrationGuard});
+      }
     }
+  }
+  // Old installations may already have valid config.json but no permanent
+  // initialization marker. Seal that authority before allowing a future
+  // restart to mistake a missing file for a new installation or stale import.
+  if (saved && !hasInitializationMarker(file)) {
+    try {
+      try {markAccessSettingsInitialized(file,true);}
+      catch(error) {if(error.code!=='EEXIST'||!hasInitializationMarker(file))throw error;}
+      if (!isDeepStrictEqual(read(file),saved))throw unavailable();
+    } catch {throw unavailable();}
+  }
+  // Bind the live process to the observed storage and guard identity, not
+  // only to JSON equality. An identical copied volume is not the same authority.
+  let expectedGuard=guardIdentity(file);
+  verifyDirectory();
+  if(Boolean(saved)!==Boolean(expectedGuard))throw unavailable();
+  function verifyStorage(){
+    verifyDirectory();
+    if(guardIdentity(file)!==expectedGuard)throw unavailable();
   }
   function writable() {
     try {
-      const dir = require('node:path').dirname(file);
+      verifyStorage();
       fs.accessSync(dir, fs.constants.W_OK);
       if (saved) fs.accessSync(file, fs.constants.W_OK);
       return Boolean(fs.statSync(dir).mode & 0o222) && (!saved || Boolean(fs.statSync(file).mode & 0o222));
     } catch { return false; }
   }
   function verify() {
+    verifyStorage();
     if (!isDeepStrictEqual(read(file), saved)) throw unavailable();
+    verifyStorage();
     return revisionOf(saved);
   }
   function persist(candidate, expectedRevision) {
     try {
+      // A new, uninitialized store may elect its first guard exactly once.
+      // An existing store never recreates its guard, even if it disappears
+      // between the precheck and flock.
+      const before=verify();
+      if(!expectedGuard){
+        if(!writable())throw configError('CONFIG_READ_ONLY',403,'设置存储只读，请在可写的主实例保存');
+        if(expectedRevision!==undefined&&expectedRevision!==before)
+          throw configError('CONFIG_CONFLICT',409,'设置已更新，请重新读取后再保存');
+        validateShape(candidate);
+        markAccessSettingsInitialized(file,true);
+        expectedGuard=guardIdentity(file);
+        if(!expectedGuard)throw unavailable();
+        verifyStorage();
+      }
       return withAccountLock(file, () => {
         const current = verify();
         if (!writable()) throw configError('CONFIG_READ_ONLY', 403, '设置存储只读，请在可写的主实例保存');
@@ -92,12 +153,15 @@ function openUserConfigStore(file, legacyFile) {
         const serialized = JSON.stringify(next, null, 2);
         const persisted = validateShape(JSON.parse(serialized));
         if (persisted.userSettingsRevision !== current + 1) throw unavailable();
-        writePrivateSettings(file, serialized);
+        // Recheck the bound authority after staging and immediately before
+        // publishing. The original writer still owns rollback and readback.
+        writePrivateSettings(file, serialized,{beforeRename:verify});
+        verifyStorage();
         // The durable canonical JSON is the authority, not an object carrying
         // optional undefined properties that were never written to disk.
         saved = persisted;
         return persisted.userSettingsRevision;
-      });
+      },{expectedGuardIdentity:expectedGuard});
     } catch (error) {
       if (error.statusCode) throw error;
       throw unavailable();

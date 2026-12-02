@@ -1,5 +1,6 @@
 // Presentation and configuration drafts only. The existing backend owns every
 // source observation, policy verdict, private channel and delivery transition.
+import {channelStatusFor,watchChannelStatus} from './push-log-readout.mjs';
 export const ASSISTANT_CATEGORY_LABELS=Object.freeze({market:'市场提醒',sector:'板块与资金',stock:'智能个股',
   portfolio:'持仓与账户通知',research:'AI 研究',operations:'系统运行',news:'新闻与政策',security:'账户安全'});
 export const ASSISTANT_REPORT_LABELS=Object.freeze({premarket:'盘前计划',auction:'集合竞价分析',noon:'午间总结',close:'收盘复盘',evening:'明日投资预案'});
@@ -188,10 +189,16 @@ export function renderInvestmentAssistant(ctx,ui){
     el('div',{class:'fy-toolbar'},action('飞书通道与测试',()=>ctx.navigate('settings','channels')),
       action('账户验证与找回',()=>ctx.navigate('settings','security')),action('设备授权',()=>ctx.navigate('settings','devices')),
       action('全部投递追踪',()=>ctx.navigate('inbox','push')))));
+  const channelSummary=el('div',{'aria-live':'polite'});
+  let businessReady=null;
+  const paintChannel=()=>{const v=channelStatusFor(ctx,'private',businessReady);channelSummary.replaceChildren(notice('私密推送 · '+v.label),notice(v.reason+'；网关受理不等于设备送达。'));};
+  watchChannelStatus(ctx,paintChannel);
+  host.append(panel('当前通知通道','独立于助理报告及历史读取。',channelSummary));
   host.append(asyncRegion(ctx,async()=>{
     const [configuration,view]=await Promise.all([request(ctx,'/api/config'),request(ctx,'/api/investment-assistant')]);
     return {configuration,view:readView(view)};
   },({configuration,view},reload)=>{
+    businessReady=typeof view.channel?.privateConfigured==='boolean'?view.channel.privateConfigured:null;paintChannel();
     const session=createAssistantSettingsSession(configuration,{read:()=>request(ctx,'/api/config'),
       write:body=>request(ctx,'/api/config',{method:'POST',body})});
     const initial=session.current(),controls=new Map(),controlLabels=new Map();
@@ -297,7 +304,7 @@ export function renderInvestmentAssistant(ctx,ui){
     const calendar=view.session?.calendarKnown===true?(view.session.openDay===true?'交易日':view.session.openDay===false?'非交易日研究':'日历待核验'):'日历待核验，暂停定时报告';
     wrap.append(panel('审核与通道状态','网关接受不代表手机已经收到；页面读取不会发送测试消息。',
       el('div',{class:'fy-metrics'},metric('统一推送规则',ruleState,view.rules?.ruleVersion||view.rules?.reason||'未返回规则版本'),
-        metric('私密通道',view.channel?.privateConfigured===true?'已配置':view.channel?.privateConfigured===false?'未配置':'未知'),
+        metric('报告读取时私密通道',view.channel?.privateConfigured===true?'已配置':view.channel?.privateConfigured===false?'未就绪':'未知','当前配置见独立通知通道'),
         metric('网关连接',view.channel?.gatewayVerified===true?'接口记录已核验':'尚无核验记录'),
         metric('手机实际接收',view.channel?.receiverConfirmed===true?'确认标记待凭证核验':'尚无设备接收证据')),
       notice(calendar+' · '+(view.preview?.authorityReady===true?'当前实例可进入发送复核':'实例身份、授权或通道未就绪')),

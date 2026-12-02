@@ -6,6 +6,7 @@
 // synthetic-source rejection is separately retained by the home consumer tests.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
+const {collectTextContrast}=require('./fayo-contrast-audit');
 const {buildRiskWorkbench,filterRiskWorkbench}=require('../src/core/risk-workbench');
 const publicRoot=path.resolve(__dirname,'../public');
 const releaseVersion=fs.readFileSync(path.join(publicRoot,'nova/index.html'),'utf8').match(/<meta name="application-version" content="([^"]+)"/)[1];
@@ -48,7 +49,7 @@ function leadershipFixture(){
  return {ztReviewPool:pool.rows,ztReviewPoolMeta:pool.meta};
 }
 function state(){
- const rows=phase==='empty'?[]:stocks;
+ const rows=phase==='empty'?[]:phase==='picks-unverified'?stocks.map(row=>({...row,signals:[],hit:[],explanation:[],hitIds:[]})):stocks;
  const dashboard={observedAt:Date.now(),indexObservedAt:sourceAt,source:'合成浏览器数据 · 非真实行情',snapshotDay:phase==='empty'?'20261115':'20261113',snapshotRetained:true,isSnapshot:true,trading:false,indices:phase==='empty'?[]:indices,rows,counts:{candidates:rows.length,focused:3,signals:2,risk:1},mood:{upRatio:62,label:'休市观察',note:'保留合成周五快照'},strategies:[{label:'十四条选股',count:3},{label:'八字口诀',count:2},{label:'GPT 五策略',count:1},{label:'Python 三轮筛选',count:2}],pushes:{items:rows.slice(0,2).map(row=>({...row,stage:'history',triggerAt:sourceAt,sentAt:sourceAt,sendStatus:'sent'}))}};
  const sourcePanels={
   ...leadershipFixture(),
@@ -278,6 +279,29 @@ async function checkHomeUpdates(page){
  assert.ok(result.refusedUnproven,'a same-day amount without source, unit, method and receipt evidence never becomes a funds ranking');
 }
 
+async function verifyMobileShell(page,width){
+ if(width>820)return null;
+ const result=await page.evaluate(()=>{
+  const root=document.documentElement,keys=['--fy-safe-top','--fy-safe-bottom','--fy-safe-left','--fy-safe-right'];
+  for(const [i,key]of keys.entries())root.style.setProperty(key,['24px','20px','8px','8px'][i]);
+  try{
+   const header=document.querySelector('.fy-header'),dock=document.querySelector('.fy-dock');
+   const bounds=header.getBoundingClientRect(),bottom=dock.getBoundingClientRect();
+   const controls=[...header.querySelectorAll('.fy-actions button'),...dock.querySelectorAll('button')].map(button=>{
+    const r=button.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    return {width:r.width,height:r.height,top:r.top,bottom:r.bottom,hit:!!hit&&button.contains(hit)};
+   });
+   return {headerTop:bounds.top,headerPadding:parseFloat(getComputedStyle(header).paddingTop),
+    dockPadding:parseFloat(getComputedStyle(dock).paddingBottom),dockBottom:bottom.bottom,
+    viewportHeight:innerHeight,controls,overflow:root.scrollWidth-innerWidth};
+  }finally{for(const key of keys)root.style.removeProperty(key);}
+ });
+ assert.ok(result.headerTop>=-1&&result.headerPadding>=24&&result.dockPadding>=20,'emulated environment insets reserve real layout space');
+ assert.ok(result.overflow<=1&&result.dockBottom<=result.viewportHeight+1,'safe-area simulation keeps shell in viewport');
+ assert.equal(result.controls.length,9,'all four top and five dock actions remain accessible');
+ for(const item of result.controls)assert.ok(item.width>=44&&item.height>=44&&item.hit&&item.top>=0&&item.bottom<=result.viewportHeight+1,'unobstructed touch target '+JSON.stringify(item));
+ return result;
+}
 async function geometry(page,label){
  const result=await page.evaluate(()=>{
   const visible=node=>{const r=node.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(node).visibility!=='hidden';};
@@ -295,6 +319,9 @@ async function geometry(page,label){
    brand:brand?.innerText||'',
    brandBox:(()=>{const r=brand?.getBoundingClientRect();return r?{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;})()};
  });
+ // Keep the real route-level contrast evidence even if another assertion fails.
+ const contrast=await page.evaluate(collectTextContrast);
+ fs.writeFileSync(path.join(output,'fayo-contrast-'+label.replace(/[^\p{L}\p{N}_.-]/gu,'_')+'.json'),JSON.stringify({label,scope:'visible HTML text on resolvable solid surfaces; SVG, images, gradients and composited backgrounds require review',...contrast},null,2));
  assert.ok(result.scrollWidth<=result.width+1,label+' never clips content horizontally: '+JSON.stringify(result));
  assert.deepEqual(result.duplicateIds,[],label+' has no duplicate identities');
  assert.equal(result.iframeCount,0,label+' does not embed a previous page');
@@ -394,7 +421,7 @@ async function checkWorkspaceTabs(page,width){
      await page.getByRole('img',{name:'模拟账户已实现收益曲线'}).waitFor();
      assert.match(await page.locator('.fy-observed-line figcaption').first().innerText(),/345.67/);
     }
-    if(child==='inbox/all')await page.getByText(/私密飞书 · 未配置/).waitFor();
+    if(child==='inbox/all')await page.getByText(/私密飞书 · 配置状态待核验/).waitFor();
     if(child==='lab/strategies'){
      const rules=page.locator('.fy-strategy-workbenches>section').first();
      await rules.getByText('合成封存测试股票',{exact:false}).first().waitFor();
@@ -414,6 +441,37 @@ const runChecks=async()=>{
  const report=[];
  try{
   browser=await chromium.launch({headless:true,executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+  // Prove that the audit does not declare inaccessible/unknown text as passing.
+  const contrastFixture=await browser.newPage();
+  try{
+   await contrastFixture.setContent('<body style="background:white;color:black"><p style="color:#111">readable</p><p style="color:#aaa">low contrast</p><p style="color:#777;font-size:24px">large</p><p style="background:linear-gradient(white,black)">manual review</p><button disabled>disabled</button><input style="color:black;background:white" placeholder="fixture"></body>');
+   const audit=await contrastFixture.evaluate(collectTextContrast);
+   assert.ok(audit.pass>=2&&audit.fail>=1&&audit.unresolved>=1&&audit.exempt>=1,'contrast collector distinguishes pass, fail, unresolved and exempt: '+JSON.stringify(audit));
+   assert.ok(audit.failExamples.some(x=>x.threshold===4.5&&x.ratio<4.5));
+   assert.ok(audit.unresolvedReasons['image-or-gradient']>=1);
+   fs.writeFileSync(path.join(output,'fayo-contrast-collector-fixture.json'),JSON.stringify(audit,null,2));
+   // Actual production cascade on shared solid reading surfaces.
+   await contrastFixture.setContent('<body><div class="fayo-app fy-product-shell"><main class="fy-main"><section class="fy-panel"><dl class="fy-detail-grid"><div><dt>字段</dt><dd>数值</dd></div></dl><dl class="fy-facts"><div><dt>来源</dt><dd>原回执</dd></div></dl><div class="fy-risk-statuses"><span>证据未知</span></div><a href="#fixture">原始资料</a><p class="fy-decision-coverage">原样本范围</p><div class="fy-advanced"><p>原操作说明</p></div></section><section class="fy-panel fy-close-review"><div class="fy-close-kpis"><article class="fy-close-kpi"><span>统计范围</span><strong>10</strong><small>原始时点</small></article></div><dl class="fy-close-facts"><div><dt>证据</dt><dd>原记录</dd></div></dl><section class="fy-close-watch"><h3>观察</h3><p class="fy-muted">历史证据</p><strong class="fy-positive">+1%</strong><strong class="fy-negative">-1%</strong><section class="fy-panel"><dl class="fy-detail-grid"><div><dt>核验</dt><dd>原依据</dd></div></dl><a href="#fixture">详情</a></section></section></section><div class="fy-stock-grid"><button class="fy-stock-card"><span class="fy-score-ring"><small>评分</small></span><b class="fy-positive">+1%</b><b class="fy-negative">-1%</b></button></div></main></div></body>');
+   for(const file of ['fayo.css','product-shell.css','decision-brief.css'])await contrastFixture.addStyleTag({path:path.join(publicRoot,'nova',file)});
+   const colors=await contrastFixture.evaluate(collectTextContrast);
+   fs.writeFileSync(path.join(output,'fayo-contrast-shared-surfaces-fixture.json'),JSON.stringify(colors,null,2));
+   assert.ok(colors.pass>=20&&colors.fail===0&&colors.unresolved===0,'shared solid reading surfaces must meet contrast thresholds: '+JSON.stringify(colors));
+   const palettes=await contrastFixture.evaluate(()=>{
+    const rgb=s=>s.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number);
+    return [...document.querySelectorAll('.fy-positive,.fy-negative')].every(el=>{const [r,g,b]=rgb(getComputedStyle(el).color);return el.matches('.fy-positive')?r>g&&r>b:g>r&&g>b;});
+   });
+   assert.equal(palettes,true,'both surface palettes retain A-share red rise and green fall');
+   // Real cascade regression for remaining market and closing reading surfaces.
+   await contrastFixture.setContent("<body><div class=\"fayo-app fy-reference-shell fy-product-shell\"><main class=\"fy-main\"><section class=\"fy-panel\"><article class=\"fy-item\"><h3>来源</h3><dl class=\"fy-facts\"><div><dt>交易日</dt><dd>原记录</dd></div></dl><p class=\"fy-muted\">原证据</p><span class=\"fy-positive\">+1%</span><span class=\"fy-negative\">-1%</span></article></section><section class=\"fy-market-workspace\"><div class=\"fy-overview-six\"><article><h3>市场环境</h3><strong>原判断</strong><small>原时点</small></article></div><button class=\"fy-button secondary\"><span class=\"fy-market-count\"><small>候选</small><strong>10</strong></span></button><section class=\"fy-panel\"><div class=\"fy-climate\"><strong>50%</strong><span>市场宽度</span></div></section></section><div class=\"fy-reference-home\"><div class=\"fy-terminal-panels\"><section class=\"fy-section fy-panel\"><div class=\"fy-reference-rank-head\"><small>排名</small><small>涨停样本</small></div><div class=\"fy-terminal-line\"><strong>题材</strong><span>1只</span><small>未知高度</small></div><div class=\"fy-terminal-flow\"><span>板块</span><span class=\"fy-terminal-bar\"></span><strong class=\"fy-negative\">-1</strong></div><p class=\"fy-terminal-hint\">原证据</p></section></div></div><div class=\"fy-close-review\"><div class=\"fy-close-grid\"><section class=\"fy-panel\" data-review-section=\"mood\"><div class=\"fy-close-phase\"><strong>原阶段</strong><p>原依据</p></div><div class=\"fy-close-level-title\"><strong>首板</strong><small>原样本</small></div><p class=\"fy-close-gap\">缺失证据</p></section></div></div></main></div></body>");
+   for(const file of ['fayo.css','product-shell.css','decision-brief.css'])await contrastFixture.addStyleTag({path:path.join(publicRoot,'nova',file)});
+   const marketColors=await contrastFixture.evaluate(collectTextContrast);
+   fs.writeFileSync(path.join(output,'fayo-contrast-market-reading-fixture.json'),JSON.stringify(marketColors,null,2));
+   assert.ok(marketColors.pass>=20&&marketColors.fail===0&&marketColors.unresolved===0,'market and closing solid reading surfaces must meet contrast thresholds: '+JSON.stringify(marketColors));
+   const marketPalettes=await contrastFixture.evaluate(()=>[...document.querySelectorAll('.fy-positive,.fy-negative')].every(el=>{const [r,g,b]=getComputedStyle(el).color.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number);return el.matches('.fy-positive')?r>g&&r>b:g>r&&g>b;}));
+   assert.equal(marketPalettes,true,'market evidence retains A-share red rise and green fall');
+
+
+  }finally{await contrastFixture.close();}
   const origin='http://127.0.0.1:'+server.address().port;
   const widths=process.env.FAYO_UI_WIDTHS?process.env.FAYO_UI_WIDTHS.split(',').map(Number) :[320,390,402,768,1366,1920];
   for(const width of widths){
@@ -427,17 +485,100 @@ const runChecks=async()=>{
    const page=await context.newPage(),errors=[],external=[];
    page.on('pageerror',error=>errors.push(error.message));
    await page.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!==origin){external.push(url.href);return route.abort();}return route.continue();});
-   const before=requests.length;
+   const before=requests.length,entryStarted=performance.now();
    const streamRequest=page.waitForRequest(request=>new URL(request.url()).pathname==='/api/stream').catch(()=>null);
    await page.goto(origin+(width<500?'/m':'/'));
    await page.locator('.fy-header').waitFor({state:'visible'});
    await page.locator('.fy-product-title').getByRole('heading',{name:'决策首页',exact:true}).waitFor();
    assert.equal(await page.title(),'决策首页 · 绯曜 FAYO');
+   const entryReadyMs=Math.round(performance.now()-entryStarted);
+   // Exercise the actual shared control, including dynamically mounted and
+   // unmarked native details. Remove the isolated fixture before screenshots.
+   if(width===390||width===1366||width===1440){
+    const plain=page.getByRole('button',{name:'普通模式',exact:true}),pro=page.getByRole('button',{name:'专业模式',exact:true});
+    assert.equal(await plain.getAttribute('aria-pressed'),'true');
+    await page.evaluate(()=>{
+     const holder=document.createElement('section');holder.id='fy-reading-mode-isolated-fixture';
+     for(const [id,marked] of [['fy-test-professional',true],['fy-test-risk',false]]){
+      const details=document.createElement('details'),summary=document.createElement('summary');
+      details.id=id;summary.textContent=id;details.append(summary,document.createTextNode('isolated original evidence'));
+      if(marked)details.dataset.fyProfessional='true';else details.open=true;
+      holder.append(details);
+     }
+     document.getElementById('fayo-content').append(holder);
+    });
+    const marked=page.locator('#fy-test-professional'),risk=page.locator('#fy-test-risk');
+    await page.waitForFunction(()=>document.getElementById('fy-test-professional')?.open===false);
+    await pro.click();assert.equal(await pro.getAttribute('aria-pressed'),'true');
+    await page.waitForFunction(()=>document.getElementById('fy-test-professional')?.open===true);
+    assert.equal(await risk.evaluate(node=>node.open),true);
+    await plain.click();await page.waitForFunction(()=>document.getElementById('fy-test-professional')?.open===false);
+    assert.equal(await risk.evaluate(node=>node.open),true);
+    assert.equal(await marked.textContent(),'fy-test-professionalisolated original evidence');
+    await page.evaluate(()=>document.getElementById('fy-reading-mode-isolated-fixture')?.remove());
+   }
+   const shellTouch=await verifyMobileShell(page,width);
    const visibleBrand=page.locator('.fy-product-brand:visible,.fy-header .fy-brand:visible');
    assert.equal(await visibleBrand.count(),1);
    assert.match(await visibleBrand.innerText(),/(?=.*绯曜)(?=.*FAYO)/is);
    assert.equal(await visibleBrand.getAttribute('href'),'#/pulse/overview');
    await page.locator('.fy-home-opportunity .fy-home-stock').first().waitFor({state:'visible'});
+   if(width===320||width===390){
+    // Deliberately enlarge the actual brand text and all visible stock facts.
+    // This is a CSS reflow test, not a physical mobile accessibility certificate.
+    const enlarged=await page.evaluate(()=>{
+     const elements=[document.querySelector('.fy-header .fy-brand strong'),...document.querySelectorAll('.fy-home-stock > :is(strong,.fy-home-pick-source,.fy-home-pick-why,.fy-home-pick-score)')].filter(Boolean);
+     const previous=elements.map(node=>[node,node.style.fontSize]);
+     for(const node of elements)node.style.fontSize=parseFloat(getComputedStyle(node).fontSize)*2+'px';
+     const brand=document.querySelector('.fy-header .fy-brand strong').getBoundingClientRect(),header=document.querySelector('.fy-header').getBoundingClientRect();
+     const result={fits:brand.top>=header.top-1&&brand.bottom<=header.bottom+1&&brand.right<=innerWidth+1,scroll:document.documentElement.scrollWidth,width:innerWidth};
+     for(const [node,font]of previous)node.style.fontSize=font;
+     return result;
+    });
+    assert.ok(enlarged.fits&&enlarged.scroll<=enlarged.width+1,'large text retains complete header and cards: '+JSON.stringify(enlarged));
+   }
+   if(width===390){
+    // Resize the actual Chromium layout viewport while editing. This models
+    // the resize branch of keyboard geometry only, not the physical OS IME.
+    const normal=page.viewportSize();
+    await page.getByRole('button',{name:'搜索股票与功能',exact:true}).click();
+    const dialog=page.getByRole('dialog',{name:'全局搜索'}),input=dialog.locator('input').first();
+    await input.focus();await page.setViewportSize({width,height:440});
+    await page.waitForFunction(()=>document.documentElement.dataset.fyKeyboard==='open');
+    assert.equal(await page.locator('.fy-dock').isVisible(),false,'the dock yields to the editable visible viewport');
+    const bounds=await dialog.boundingBox();
+    assert.ok(bounds&&bounds.y>=-1&&bounds.y+bounds.height<=441,'search stays within the reduced visible height');
+    await page.setViewportSize(normal);await input.press('Escape');
+    await page.waitForFunction(()=>!document.documentElement.dataset.fyKeyboard);
+    assert.equal(await page.locator('.fy-dock').isVisible(),true,'navigation returns after keyboard-sized obstruction');
+   }
+   // Actual rendered stock facts must occupy independent rows, not the old shared grid-row:3.
+   const factGeometry=await page.locator('.fy-home-stock').evaluateAll(cards=>cards.flatMap(card=>{
+    const lines=[...card.querySelectorAll(':scope > .fy-home-pick-source,:scope > .fy-home-pick-why')].map(n=>n.getBoundingClientRect()).filter(r=>r.height>0);
+    return lines.slice(1).map((r,i)=>({previousBottom:lines[i].bottom,top:r.top}));
+   }));
+   assert.ok(factGeometry.length>0,'fixture exercises multiple stock facts');
+   for(const r of factGeometry)assert.ok(r.top>=r.previousBottom-1,'stock facts overlap at '+width+'px');
+   if(width<=820){
+    // Headless Chromium has zero native iOS insets. Inject nonzero values to
+    // exercise the same production CSS, without claiming a real iPhone test.
+    const safe=await page.evaluate(()=>{
+     const root=document.documentElement;
+     root.style.setProperty('--fy-safe-top','47px');root.style.setProperty('--fy-safe-bottom','34px');
+     const header=document.querySelector('.fy-header').getBoundingClientRect();
+     const buttons=[...document.querySelectorAll('.fy-header .fy-actions button')].map(el=>{
+      const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height,
+       hit:el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
+     });
+     const dock=[...document.querySelectorAll('.fy-dock button')].map(el=>el.getBoundingClientRect().bottom);
+     const view={width:innerWidth,height:innerHeight,headerBottom:header.bottom,buttons,dock};
+     root.style.removeProperty('--fy-safe-top');root.style.removeProperty('--fy-safe-bottom');
+     return view;
+    });
+    assert.ok(safe.buttons.length>=4,'all header actions present');
+    for(const b of safe.buttons)assert.ok(b.top>=47&&b.bottom<=safe.headerBottom+1&&b.left>=-1&&b.right<=safe.width+1&&b.width>=44&&b.height>=44&&b.hit,'header action is not safe or clickable at '+width+'px');
+    assert.ok(safe.dock.every(y=>y<=safe.height-34+1),'bottom gesture region remains clear at '+width+'px');
+   }
    const deployment=page.getByRole('link',{name:'部署交接文档',exact:true});
    assert.equal(await deployment.getAttribute('href'),'https://github.com/solviq87-cpu/v6-stock-system/blob/dev/DEPLOYMENT.md');
    assert.equal(await deployment.getAttribute('rel'),'noopener noreferrer');
@@ -573,7 +714,18 @@ const runChecks=async()=>{
     assert.ok(requests.slice(beforePicks).some(entry=>entry.path==='/api/state'&&entry.method==='GET'));
     assert.ok(!requests.slice(beforePicks).some(entry=>['/api/quant-picks','/api/intraday-strong','/api/refresh'].includes(entry.path)),
      'opening and refreshing system picks only reads the shared state');
+    const pickSearch=page.getByRole('searchbox',{name:'筛选股票池'});
+    await pickSearch.fill('fixture-no-matching-symbol');
+    await page.getByText('当前筛选未取得策略精选',{exact:true}).waitFor();
+    assert.match(await page.locator('.fy-system-picks-meta').innerText(),/系统精选 · 0 只/);
+    await pickSearch.fill('');
+    phase='picks-unverified';
+    await page.getByRole('button',{name:'刷新结果',exact:true}).click();
+    await page.getByText('尚无可确认的策略精选',{exact:true}).waitFor();
+    assert.match(await page.locator('.fy-system-picks-meta').innerText(),/系统精选 · 待核验/);
     phase='normal';
+    await page.getByRole('button',{name:'刷新结果',exact:true}).click();
+    await selected.locator('[data-code="600101"]').waitFor();
     await navigate(page,'opportunities','movement');
     const fastMoves=page.locator('[data-fast-stock-moves]');
     await fastMoves.waitFor({state:'visible'});
@@ -897,6 +1049,8 @@ const runChecks=async()=>{
    await page.waitForFunction(()=>document.querySelector('.fy-main')?.textContent.includes('88,888.88'));
    assert.match(await page.locator('.fy-main').innerText(),/600101/,'ledger reads authoritative accounting.positions');
    assert.match(await page.locator('.fy-main').innerText(),/345\.67/,'ledger reads authoritative realizedPnl');
+   const ledgerText=await page.locator('.fy-main').innerText();
+   const ledgerParity={positionCode:ledgerText.includes('600101'),authoritativeCash:ledgerText.includes('88,888.88'),realizedPnl:ledgerText.includes('345.67')};
    await page.screenshot({path:path.join(output,'fayo-ledger-'+width+'.png'),fullPage:false});
    if(width===390){
     await navigate(page,'inbox','all');
@@ -912,6 +1066,20 @@ const runChecks=async()=>{
     await drawer.press('Escape');
    }
    const workspaces=width===390||width===1366?await checkWorkspaceTabs(page,width):null;
+   if(width===390||width===1366){
+    // Actual native shell: failed /api/state must not clear an independently
+    // readable configuration or force the user to re-enter any credential.
+    await page.route('**/api/settings/feishu',r=>r.fulfill({status:200,contentType:'application/json',headers:{'Cache-Control':'no-store'},body:JSON.stringify({ok:true,revision:4,public:{configured:true},private:{configured:true}})}));
+    await navigate(page,'inbox','push');
+    await page.getByText('私密推送 · 已配置',{exact:true}).waitFor();
+    await page.getByText('主推送 · 已配置',{exact:true}).waitFor();
+    await page.route('**/api/state',r=>r.abort('failed'));
+    const failed=page.waitForEvent('requestfailed',{predicate:r=>new URL(r.url()).pathname==='/api/state'});
+    await page.locator('.fy-header button[aria-label="刷新云端数据"]').click();await failed;
+    await page.getByText('私密推送 · 已配置',{exact:true}).waitFor();
+    await page.getByText('主推送 · 已配置',{exact:true}).waitFor();
+    await page.unroute('**/api/state');await page.unroute('**/api/settings/feishu');
+   }
    const browsing=requests.slice(before);
    const quoteChecks=browsing.filter(r=>r.path==='/api/quote-cross-check');
    assert.equal(quoteChecks.length,1,'the independent quote comparison requires one explicit request');
@@ -931,15 +1099,18 @@ const runChecks=async()=>{
    assert.equal(await page.evaluate(()=>localStorage.getItem('qd_device')),null,'revoked device token is cleared');
    assert.deepEqual(errors,[],'no application exceptions at '+width);
    assert.deepEqual(external,[],'no third-party data/font/model requests at '+width);
-   report.push({width,metrics,workspaces,requests:browsing.length,checks:['new-native-shell','five-workspaces','workflow-board','source-date','three-period-chart','older-history','focus-return','local-filter','weekend-retention','accounting-schema','no-automatic-writes','revocation-clears','no-external-egress']});
+   report.push({width,metrics,workspaces,ledgerParity,shellTouch,entryReadyMs,requests:browsing.length,checks:['new-native-shell','five-workspaces','workflow-board','source-date','three-period-chart','older-history','focus-return','local-filter','weekend-retention','accounting-schema','no-automatic-writes','revocation-clears','no-external-egress']});
    await context.close();
   }
+  // Compare actual route catalog and the same accounting fixture across both entries.
+  const desktop=report.find(x=>x.width===1366),mobile=report.find(x=>x.width===390);
+  if(desktop&&mobile){assert.deepEqual(desktop.workspaces,mobile.workspaces,'both entries expose identical permitted secondary routes');assert.deepEqual(desktop.ledgerParity,mobile.ledgerParity,'both entries render the same authoritative accounting fixture');}
   // Read-only access remains usable without attempting editor endpoints.
   phase='normal';role='view';
   const reader=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'});
   await reader.addInitScript(()=>{localStorage.setItem('qd_device','fayo-synthetic-reader');localStorage.setItem('qd_role','view');});
   const readPage=await reader.newPage(),readerStart=requests.length;
-  await readPage.goto(origin+'/');await readPage.locator('.fy-header').waitFor({state:'visible'});
+  await readPage.goto(origin+'/m');await readPage.locator('.fy-header').waitFor({state:'visible'});
   await readPage.locator('.fy-reference-home').waitFor({state:'visible'});
   assert.equal(await readPage.getByRole('link',{name:'部署交接文档',exact:true}).count(),0,'viewer has no editor deployment shortcut');
   await openPrimary(readPage,'机会');
@@ -962,6 +1133,13 @@ const runChecks=async()=>{
   assert.equal(await readPage.locator('.fy-stock-card,.fy-stock-drawer').count(),0,'switching identity physically clears the previous research views');
   report.push({kind:'readonly',width:390,checks:['restricted-features-explained','no-private-endpoint-attempt','valid-reader-session-retained','native-identity-switch','prior-session-and-views-cleared']});
   await reader.close();
+  const desktopReader=await browser.newContext({viewport:{width:1366,height:900},serviceWorkers:'block'});
+  await desktopReader.addInitScript(()=>{localStorage.setItem('qd_device','fayo-synthetic-reader');localStorage.setItem('qd_role','view');});
+  const desktopReadPage=await desktopReader.newPage(),desktopReaderStart=requests.length;
+  await desktopReadPage.goto(origin+'/#/settings/channels');
+  await desktopReadPage.waitForFunction(()=>document.querySelector('.fy-main')?.textContent.includes('私人工作区'));
+  assert.equal(requests.slice(desktopReaderStart).filter(r=>r.path==='/api/settings/feishu').length,0,'desktop viewer also never reads private channel configuration');
+  await desktopReader.close();
 
   phase='normal';role='edit';
   const anonymous=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'}),gatePage=await anonymous.newPage();
@@ -984,7 +1162,7 @@ const runChecks=async()=>{
   const oldResources=resources.filter(resource=>/\/assets\/(?:app|terminal-dashboard|unified-workspace|original-workspace|v6-design|reference-match)\.(?:js|css)/.test(resource));
   assert.deepEqual(oldResources,[],'new frontend never loads the previous frontend');
   assert.ok(resources.some(resource=>resource.startsWith('/nova/app.js'))&&resources.some(resource=>resource.startsWith('/nova/fayo.css')),'the actual new product assets loaded');
-  fs.writeFileSync(path.join(output,'fayo-browser-report.json'),JSON.stringify({scope:'real new FAYO modules and CSS; synthetic isolated HTTP only; no actual account/market/physical-device certification',report,requests,resources},null,2));
+  fs.writeFileSync(path.join(output,'fayo-browser-report.json'),JSON.stringify({scope:'real new FAYO modules and CSS; synthetic isolated HTTP only; no actual account/market/physical-device certification',report,requests,resources,performanceScope:'isolated navigation wall time to authenticated home; not production latency or a cross-device benchmark'},null,2));
   console.log('FAYO native product: '+report.length+' scenarios across '+widths.length+' viewport widths passed; report and synthetic-data screenshots '+output);
  }finally{if(heldAnalysisReply){heldAnalysisReply();heldAnalysisReply=null;}if(heldMarksReply){heldMarksReply();heldMarksReply=null;}await browser?.close();await new Promise(resolve=>server.close(resolve));}
 };

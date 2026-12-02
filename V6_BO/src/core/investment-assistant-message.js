@@ -345,9 +345,10 @@ function buildAssistantMessage(input, {now=Date.now(),maxChars=MAX_MESSAGE_CHARS
   const budget=Math.floor((maxChars-[...heading+footer].length-28)/4);
   const renderedSections={conclusion:clipped(sections.conclusion,budget),basis:clippedLines(sections.basis,budget),
     conditions:clipped(sections.conditions,budget),risks:clipped(sections.risks,budget)};
-  const text=heading+'\n结论：'+renderedSections.conclusion+
-    '\n依据：'+renderedSections.basis+'\n条件：'+renderedSections.conditions+
-    '\n风险：'+renderedSections.risks+footer;
+  // Preserve all original sections and length budget; separate paragraphs in the message bubble.
+  const text=heading+'\n\n结论：'+renderedSections.conclusion+
+    '\n\n依据：'+renderedSections.basis+'\n\n条件：'+renderedSections.conditions+
+    '\n\n风险：'+renderedSections.risks+footer;
   const judgedAt=time(event.judgedAt,now),sourceAt=time(event.sourceAt,now);
   const result={schemaVersion:1,center:event.center,kind:short(event.kind,80),
     eventId:short(event.eventId,160),judgedAt,source:short(event.source,160),sourceAt,

@@ -1,12 +1,15 @@
-import {PRODUCT_GROUPS,visibleProductRows,activeProduct} from './product-workspaces.mjs';
+import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations} from './product-workspaces.mjs';
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
-import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge} from './ui.js';
+import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge,createReadingMode} from './ui.js';
 import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller} from './client.js';
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
+import {createChannelStatusReader} from './push-log-readout.mjs';
+import {attachMobileViewport} from './mobile-viewport.mjs';
 
 const root=document.getElementById('fayo-root');
+attachMobileViewport();
 const quoteTrail=createQuoteTrail();
 const MAIN=[['pulse','脉冲','pulse'],['opportunities','机会','spark'],['lab','实验室','lab'],['assets','资产','assets'],['settings','中枢','settings']];
 /* Two user-supplied reference screens. Labels are navigation only, never trading commands. */
@@ -36,11 +39,11 @@ const BUSINESS_NAV=[
 const [systemPicksRoute,...otherPoolRoutes]=POOLS.map(([sub,label,,,access])=>[label,'opportunities',sub,access]);
 const WORKSPACE_ROUTES={
  首页:[],
- 行情:[['市场概览','pulse','market-overview'],['全球行情','pulse','global'],['行情数据与来源','lab','sources']],
+ 行情:[['市场概览','pulse','market-overview'],['全球行情','pulse','global'],['个股研究','pulse','stock'],['专业图表','pulse','chart'],['ETF 及大资金','pulse','etf'],['政策事件','pulse','events'],['行情数据与来源','lab','sources']],
  选股:[systemPicksRoute,['全部候选','opportunities','all'],...otherPoolRoutes],
  策略:[['策略与因子','lab','strategies'],['研究决策','lab','desk'],['研究档案','lab','records'],['模型资料','lab','models'],['市场记忆','lab','memory'],['明日计划','pulse','plans'],['短线研究总览','lab','shortline-overview','edit'],['短线自动校验','lab','shortline-new','edit'],['校验记录','lab','shortline-checks','edit'],['95项战法因子','lab','shortline-library','edit'],['参数验证与审批','lab','shortline-versions','edit'],['参数与黑名单','lab','shortline-settings','edit'],['因子代号词典','lab','shortline-dictionary','edit'],['题材梯队','lab','shortline-structure','edit'],['公告压力与筹码','lab','shortline-pressure','edit']],
  回测:[['回测验证','lab','backtest'],['研究进化工作台','lab','evolution','edit'],['K线样本回测','lab','shortline-backtest','edit'],['数据导入','lab','shortline-import','edit']],
- 复盘:[['盘后总览','pulse','review'],['完整来源池','pulse','review-details'],['竞价复盘','pulse','auction-review'],['历史学习','lab','learning'],['人工执行记录','assets','closure','edit'],['交易样本学习','lab','shortline-trades','edit'],['结构化复盘','lab','shortline-review','edit'],['纪律与错题','lab','shortline-mistakes','edit'],['日志与打包','lab','shortline-journal','edit'],['开始使用','lab','shortline-setup','edit']],
+ 复盘:[['盘后总览','pulse','review'],['完整来源池','pulse','review-details'],['竞价复盘','pulse','auction-review'],['今日交易复盘','assets','daily-review','edit'],['历史学习','lab','learning'],['人工执行记录','assets','closure','edit'],['交易样本学习','lab','shortline-trades','edit'],['结构化复盘','lab','shortline-review','edit'],['纪律与错题','lab','shortline-mistakes','edit'],['日志与打包','lab','shortline-journal','edit'],['开始使用','lab','shortline-setup','edit']],
  资讯:[['新闻与公告','inbox','all'],['投资助理','inbox','assistant','edit'],['利空线索','inbox','alerts'],['策略信号','inbox','signals'],['新闻证据','lab','evidence'],['投递追踪','inbox','push','edit'],['写通知','inbox','compose','edit']],
  资金流:[['板块强度与资金','pulse','sectors']],
  风控:[['持仓风控','assets','risk','edit'],['主账户风控','assets','authority','edit']],
@@ -86,7 +89,12 @@ let decisionPayload=null,decisionPending=null,decisionReadAt=0;
 const fastMoveListeners=new Set();
 let fastFrame=null,fastBusy=false,fastReadAt=0;
 const client=createClient({onUnauthorized:()=>logout('本次授权已失效，请重新登录。')});
-const api=(path,options)=>client.api(path,options);
+let channelReader=null;
+const api=async(path,options)=>{
+ const change=path==='/api/settings/feishu'&&options?.method==='POST'&&['save','disable','confirm'].includes(options.body?.action);
+ const end=change?channelReader?.beginChange():null;
+ try{return await client.api(path,options);}finally{end?.();}
+};
 function notify(message,tone='') {
  if(!toast){toast=h('div',{class:'fy-toast',role:'status','aria-live':'polite'});document.body.append(toast);}
  toast.className='fy-toast '+tone;toast.textContent=String(message||'');toast.hidden=false;clearTimeout(notify.timer);notify.timer=setTimeout(()=>{if(toast)toast.hidden=true;},6000);
@@ -125,6 +133,7 @@ function rememberView(){
  if(!main||!activeViewKey)return;
  const memory=viewMemories.get(activeViewKey)||{};
  memory.scrollY=window.scrollY;
+ memory.readingMode=frame?.dataset.readingMode||'plain';
  const cards=main.querySelector('.fy-decision-cards');
  if(cards)memory.decisionScrollLeft=cards.scrollLeft;
  memory.open=[...main.querySelectorAll('details[open]')].map(node=>node.id||node.querySelector('summary')?.textContent).filter(Boolean);
@@ -134,7 +143,7 @@ function restoreView(controller,key){
  const memory=viewMemories.get(key);if(!memory)return;
  requestAnimationFrame(()=>{
   if(controller.signal.aborted||activeViewKey!==key)return;
-  for(const node of main.querySelectorAll('details'))if(memory.open?.includes(node.id||node.querySelector('summary')?.textContent))node.open=true;
+  for(const node of main.querySelectorAll('details'))if((!node.matches('[data-fy-professional]')||memory.readingMode===frame?.dataset.readingMode)&&memory.open?.includes(node.id||node.querySelector('summary')?.textContent))node.open=true;
   requestAnimationFrame(()=>{if(!controller.signal.aborted&&activeViewKey===key)window.scrollTo({top:memory.scrollY||0,behavior:'instant'});});
  });
 }
@@ -178,7 +187,9 @@ async function readPool(key,loader,{append=false}={}) {
  return result;
 }
 function context(signal) {
+ const channels=channelReader;
  return {
+  channelReader:channels,get channelRuntimeState(){return role==='edit'&&online?state:null;},
   get state(){return ['pulse','opportunities'].includes(route.view)?projectClosingWorkspace(state):state;},get auth(){return authInfo;},get role(){return role;},get canEdit(){return role==='edit';},get stock(){return selectedStock;},
   get lastRead(){return lastRead;},get fastFrame(){return fastFrame;},
   get decisionSelection(){return decisionSelection;},get decisionPools(){return decisionPools;},
@@ -290,7 +301,17 @@ function createFrame() {
  const sidebar=h('aside',{class:'fy-product-sidebar'},h('a',{class:'fy-product-brand',href:'#/pulse/overview','aria-label':'绯曜首页'},h('i',{'aria-hidden':'true'}),h('b',{},'FAYO'),h('span',{},'绯曜')),productNav(),h('div',{class:'fy-product-version'},'终端版本',h('code',{},authInfo?.appVer||'待核验')));
  productBar=h('div',{class:'fy-product-title'});
  favoriteButton=role==='edit'?button('收藏工作区',toggleFavorite,'quiet'):null;
- const workspaceTitle=h('div',{class:'fy-workspace-heading'},productBar,favoriteButton);
+ let reading;
+ const readingButtons=new Map();
+ for(const [mode,label]of [['plain','普通模式'],['professional','专业模式']]){
+  const control=button(label,()=>{
+   if(!reading?.setMode(mode))return;
+   frame.dataset.readingMode=reading.mode;
+   for(const [key,b]of readingButtons)b.setAttribute('aria-pressed',String(key===mode));
+  },'quiet');control.setAttribute('aria-pressed',String(mode==='plain'));readingButtons.set(mode,control);
+ }
+ const readingControls=h('div',{class:'fy-reading-mode',role:'group','aria-label':'信息展示模式'},...readingButtons.values());
+ const workspaceTitle=h('div',{class:'fy-workspace-heading'},productBar,h('div',{class:'fy-workspace-actions'},readingControls,favoriteButton));
  // The compact dock uses the same role-filtered destinations as the desktop.
  const quick=visibleProductRows(role).filter(([id])=>['home','market','picks',role==='edit'?'portfolio':'notice'].includes(id));
  dock.replaceChildren(...quick.map(([id,label,view,sub,glyph])=>h('button',{type:'button','data-product':id,onClick:()=>navigate(view,sub)},icon(glyph),h('span',{},({home:'首页',market:'行情',picks:'选股',portfolio:'资产',notice:'资讯'})[id]))),h('button',{type:'button',onClick:openSearch},icon('settings'),h('span',{},'全部')));
@@ -306,6 +327,7 @@ function createFrame() {
   h('span',{class:'fy-connection-caption'},'你的投资研究空间'),deploymentGuide,connection);
  frame=h('div',{class:'fayo-app fy-reference-shell fy-product-shell'},h('a',{class:'fy-skip',href:'#fayo-content'},'跳转到主要内容'),sidebar,header,businessNav,meta,snapshot,workspaceTitle,workspaceNav,main,dock);
  root.replaceChildren(frame);
+ frame.dataset.readingMode='plain';reading=createReadingMode(root,{signal:sessionController.signal});
  if(role==='edit')void readFavoriteWorkspaces(sessionController.signal).catch(()=>{});
  let previousWidth=window.innerWidth;
  window.addEventListener('resize',()=>{
@@ -346,7 +368,7 @@ async function renderRoute() {
   if(active)node.setAttribute('aria-current','true');
   else node.removeAttribute('aria-current');
  });
- const destinations=secondary(workspace,route.view,sub).filter(([, , ,access])=>access!=='edit'||role==='edit');
+ const destinations=distinctDestinations(secondary(workspace,route.view,sub),role);
  workspaceNav.hidden=destinations.length<2;
  const navKey=destinations.map(x=>x[1]+'/'+x[2]).join('|');
  if(workspaceNav.dataset.workspace!==navKey){
@@ -367,8 +389,11 @@ async function renderRoute() {
   else if(route.view==='pulse'&&route.sub==='review')main.replaceChildren(renderReferenceReview(ctx));
   else if(route.view==='pulse'&&route.sub==='review-details')main.replaceChildren(renderDailyReview(ctx));
   else if(route.view==='pulse'&&['etf','events'].includes(sub)){
+   main.replaceChildren(h('div',{class:'fy-loading',role:'status','data-pending-route':route.view+'/'+sub},'正在打开工作空间…'));
+   const requestedRoute={...route};
    const {renderCapitalPolicy}=await import('./capital-policy-workspaces.mjs');
-   const content=await renderCapitalPolicy(route,ctx);
+   if(controller.signal.aborted)return;
+   const content=await renderCapitalPolicy(requestedRoute,ctx);
    if(!controller.signal.aborted)main.replaceChildren(content);
   }
   else if(route.view==='pulse'&&['stock','chart'].includes(sub)){
@@ -400,14 +425,21 @@ async function refresh(manual=false,{showSuccess=true}={}) {
  try {
   const incoming=await api('/api/state',{signal:controller?.signal});
   if(!role||controller?.signal.aborted)return;
+  const oldState=state;
   state=retainMarket(state,incoming);
   for(const row of [...rowsFrom(incoming.dashboard?.rows),...rowsFrom(incoming.pool),...rowsFrom(incoming.ztPool)])quoteTrail.add(row);
   lastRead=Date.now();online=true;snapshotStatus();
+  if(channelReader?.hasSubscribers())void channelReader.refresh(manual||oldState?.wecomReady!==state?.wecomReady||oldState?.feishuSecReady!==state?.feishuSecReady);
   if(!main?.firstElementChild||main.firstElementChild.matches('.fy-loading:not([data-pending-route])'))await renderRoute();
   for(const listener of [...listeners])try{listener(state,{manual});}catch(error){console.error('FAYO view update failed',error.name);}
   drawer?.update?.({manual});
   if(manual&&showSuccess)notify('已读取云端状态，报价原始时点见页面');
- }catch(error){if(!role||controller?.signal.aborted)return;online=false;snapshotStatus();if(manual)notify(error.message,'error');}
+ }catch(error){
+  if(!role||controller?.signal.aborted)return;
+  online=false;snapshotStatus();channelReader?.runtimeChanged();
+  if(channelReader?.hasSubscribers())void channelReader.refresh(manual);
+  if(manual)notify(error.message,'error');
+ }
  finally{refreshBusy=false;if(refreshWanted){const queued=refreshWanted;refreshWanted=false;if(role)refresh(true,queued);}}
 }
 async function refreshAutomatically() {
@@ -431,10 +463,10 @@ async function refreshAutomatically() {
 function logout(message='') {
  favorites=[];favoritesRevision=null;recentWorkspaces.length=0;
  decisionSelection=null;decisionPayload=null;decisionPending=null;decisionReadAt=0;decisionDataListeners.clear();decisionListeners.clear();viewMemories.clear();activeViewKey='';for(const key of Object.keys(decisionPools))delete decisionPools[key];
- gateGeneration++;role=null;state=null;refreshWanted=false;lastRead=0;fastFrame=null;fastReadAt=0;quoteTrail.clear();poolCache.clear();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
+ gateGeneration++;role=null;state=null;channelReader?.invalidate('会话已结束');channelReader=null;refreshWanted=false;lastRead=0;fastFrame=null;fastReadAt=0;quoteTrail.clear();poolCache.clear();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
 }
 async function enter(nextRole) {
- gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();const controller=sessionController;createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
+ gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();const controller=sessionController;channelReader?.invalidate('会话已切换');channelReader=createChannelStatusReader({active:()=>role==='edit'&&navigator.onLine!==false&&!controller.signal.aborted,read:options=>client.api('/api/settings/feishu',options)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
  let followups=0;
  const pending=()=>state?.closeSession&&['scheduled','searching','partial'].includes(state.marketRecovery?.phase)&&state.marketRecovery?.closeWatch?.day!==state.closeSession.day;
  poll=createSnapshotPoller({signal:controller.signal,
@@ -586,22 +618,17 @@ function openSearch() {
  const products=visibleProductRows(role);
  function showDestinations(query=''){
   const priority=[...new Set([...favorites,...recentWorkspaces])].map(id=>products.find(row=>row[0]===id)).filter(Boolean);
-  const sections=[];
+  const sections=[],seen=new Set();
   function section(title,rows){
-   const choices=rows.filter(([label,,,access])=>(!access||access===role)&&(!query||label.includes(query)));
+   const choices=distinctDestinations(rows,role,{query,seen});
    if(!choices.length)return;
    sections.push(h('section',{class:'fy-command-section'},h('h3',{},title),h('div',{class:'fy-command-grid'},choices.map(([label,view,sub])=>
     button(label,()=>{close();navigate(view,sub);},'quiet')))));
   }
-  section('常用与最近',priority.map(([id,label,v,s])=>[(favorites.includes(id)?'常用 · ':'最近 · ')+label,v,s]));
+  section('常用与最近',priority.map(([id,label,v,s,,access])=>[label,v,s,access]));
   for(const [group,items] of PRODUCT_GROUPS)section(group,items.map(([,label,v,s,,access])=>[label,v,s,access]));
   const routes=[['专业图表','pulse','chart'],['首页总览','pulse','overview'],...Object.values(WORKSPACE_ROUTES).flat()];
-  const seen=new Set(products.map(([,label,v,s])=>[label,v,s].join('/')));
-  section('全部功能',routes.filter(([label,v,s])=>{
-   const key=[label,v,s].join('/');
-   if(seen.has(key))return false;
-   seen.add(key);return true;
-  }));
+  section('全部功能',routes);
   results.replaceChildren(...sections);
   status.textContent=query?(sections.length?'匹配的工作区与功能':'没有匹配的工作区'):'按工作区浏览，或输入股票名称及代码。';
  }
@@ -627,8 +654,8 @@ addEventListener('hashchange',event=>{
 addEventListener('beforeunload',event=>{
  if(pendingSettings()){event.preventDefault();event.returnValue='';}
 });
-addEventListener('offline',()=>{online=false;snapshotStatus();});
-addEventListener('online',()=>{if(!role&&getSession())void restoreSession();});
+addEventListener('offline',()=>{online=false;channelReader?.invalidate('网络已断开，配置待核验');snapshotStatus();});
+addEventListener('online',()=>{if(!role&&getSession())void restoreSession();else if(channelReader?.hasSubscribers())void channelReader.refresh(true);});
 document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&role){event.preventDefault();openSearch();}});
 async function restoreSession(){
  try {
@@ -636,5 +663,6 @@ async function restoreSession(){
   if(status.role||status.local)await enter(status.role||'edit');else showGate();
  }catch(error){showGate(error.message);}
 }
+attachMobileViewport();
 void restoreSession();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
