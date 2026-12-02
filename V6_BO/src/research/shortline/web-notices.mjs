@@ -1,3 +1,4 @@
+import {barkKey,sendBarkNotice} from './bark-notice.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import https from 'node:https';
@@ -59,6 +60,21 @@ export function noticeDeviceAction({root,dir,book,action,payload={},replica}){
   if(replica||!book||book==='demo')throw problem('设备通知仅在主实例正式研究账户中设置');
   if(!payload||typeof payload!=='object'||Array.isArray(payload))throw problem('设备参数无效');
   if(action==='notice:key'&&!Object.keys(payload).length)return {publicKey:keyFor(root,true).publicKey};
+  if(action==='notice:bark-enable'||action==='notice:bark-disable'){
+    const enable=action==='notice:bark-enable',field=enable?'key':'id';
+    if(Object.keys(payload).length!==1||!Object.hasOwn(payload,field))throw problem('Bark 设备参数无效');
+    const id=enable?hash('bark/'+barkKey(payload.key)):payload.id;
+    if(typeof id!=='string'||!/^[A-Za-z0-9_-]{30}$/.test(id))throw problem('Bark 设备无效');
+    const safe=workspace.privateRoot(dir,true);
+    return guarded(safe,()=>{
+      const data=load(safe);
+      if(enable&&!data.devices.some(d=>d.id===id)){
+        if(data.devices.length>=8)throw problem('每个研究账户最多启用 8 台通知设备');
+        data.devices.push({id,channel:'bark',key:payload.key,enabledAt:Date.now()});
+      }else if(!enable)data.devices=data.devices.filter(d=>d.channel!=='bark'||d.id!==id);
+      write(ledger(safe),data);return {enabled:enable,devices:data.devices.length};
+    });
+  }
   if(!['notice:subscribe','notice:unsubscribe'].includes(action)||Object.keys(payload).some(k=>k!=='endpoint'))throw problem('通知操作无效');
   const endpoint=originEndpoint(payload.endpoint),id=hash(endpoint);
   if(action==='notice:subscribe')keyFor(root,true);
@@ -79,7 +95,7 @@ export function noticeView({dir,state,book}){
   const deliveryEvidence=data.devices.map(d=>{
     const r=d.lastGatewayReceipt,valid=r&&typeof r.day==='string'&&Number.isSafeInteger(r.attemptedAt)&&Number.isSafeInteger(r.recordedAt)&&r.attemptedAt<=r.recordedAt&&r.recordedAt<=Date.now()&&r.recordedAt>=d.enabledAt&&r.recordedAt>=(state?.ledgerStartAt||0);
     const code=valid&&Number.isInteger(r.status)&&r.status>=100&&r.status<=599?r.status:null;
-    return {deviceId:d.id,day:valid?r.day:null,attemptedAt:valid?r.attemptedAt:null,recordedAt:valid?r.recordedAt:null,
+    return {deviceId:d.id,...(d.channel==='bark'?{channel:'bark'}:{}),day:valid?r.day:null,attemptedAt:valid?r.attemptedAt:null,recordedAt:valid?r.recordedAt:null,
       gatewayStatus:code===null?'unknown':code>=200&&code<300?'accepted':code>=400&&code<500&&code!==408?'rejected':'unknown',
       gatewayStatusCode:code,receiverConfirmed:false,readConfirmed:false};
   });
@@ -144,7 +160,7 @@ function sendEmptyPush(endpoint,keys,topic,now){
     req.on('close',()=>clearTimeout(timer));req.on('error',reject);req.end();
   });
 }
-export async function tickWebNotices({root,dir,book,state,day,tradingDay,primary,now=Date.now(),isPrimary=()=>primary,isCurrent=()=>true,sendPush=sendEmptyPush,
+export async function tickWebNotices({root,dir,book,state,day,tradingDay,primary,now=Date.now(),isPrimary=()=>primary,isCurrent=()=>true,sendPush=sendEmptyPush,sendBark=sendBarkNotice,
   isReviewAllowed=()=>true,reviewConfigured=false,reviewRevision=null}){
   const idle={generated:0,sent:0};
   if(primary!==true||tradingDay!==true||!isPrimary()||!isCurrent()||book==='demo'||state.scope==='demo'||!Number.isFinite(now)||day!==dayClock(now).slice(0,10))return idle;
@@ -190,7 +206,7 @@ export async function tickWebNotices({root,dir,book,state,day,tradingDay,primary
     for(const d of deliveries){d.pending.lease=now+90000;d.pending.token=randomUUID();}
     if(!isPrimary()||!isCurrent())return {generated:0,deliveries:[]};
     write(keyfile,data);retryMarker(safe,time,data,day);
-    return {generated:fresh.length,deliveries:deliveries.map(d=>({id:d.id,endpoint:d.endpoint,token:d.pending.token}))};
+    return {generated:fresh.length,deliveries:deliveries.map(d=>({id:d.id,endpoint:d.endpoint,channel:d.channel,key:d.key,token:d.pending.token}))};
   });
   let sent=0;
   await Promise.all(batch.deliveries.map(async task=>{
@@ -207,7 +223,7 @@ export async function tickWebNotices({root,dir,book,state,day,tradingDay,primary
         return Boolean(device.pending)&&isPrimary()&&isCurrent();
       });
       if(!permitted)return;
-      const res=await sendPush(task.endpoint,keyFor(root,false),hash(book+'/'+day),now);
+      const res=task.channel==='bark'?await sendBark(barkKey(task.key)):await sendPush(task.endpoint,keyFor(root,false),hash(book+'/'+day),now);
       status=typeof res==='number'?res:res?.status;if(!Number.isInteger(status)||status<100||status>599)status=0;retryAt=Number.isFinite(res?.retryAt)?res.retryAt:0;
     }catch{status=0;}
     guarded(safe,()=>{

@@ -36,10 +36,13 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false}){
  }
  function addScores(data,scores){
   let changed=false;
+  if(!scores.length)return false;
+  const latest=new Map(data.scores.map(score=>[score.code,score]));
   for(const score of scores){
-   const prior=data.scores.findLast(s=>s.code===score.code);
-   if(prior&&prior.total===score.total&&prior.model===score.model&&prior.stage===score.stage&&JSON.stringify(prior.axes)===JSON.stringify(score.axes)&&JSON.stringify(prior.why)===JSON.stringify(score.why))continue;
-   data.scores.push(score);changed=true;
+   const prior=latest.get(score.code);
+   if(prior&&(score.at<prior.at||score.quoteAt<prior.quoteAt))continue;
+   if(prior&&prior.total===score.total&&prior.model===score.model&&prior.stage===score.stage&&prior.cap===score.cap&&JSON.stringify(prior.weights)===JSON.stringify(score.weights)&&JSON.stringify(prior.axes)===JSON.stringify(score.axes)&&JSON.stringify(prior.why)===JSON.stringify(score.why))continue;
+   data.scores.push(score);latest.set(score.code,score);changed=true;
   }
   if(data.scores.length>1800)data.scores=data.scores.slice(-1800);
   return changed;
@@ -78,7 +81,7 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false}){
  }
  function settings(now=clock()){
   const {revision,watches,feedback}=load();
-  return {revision:load().settingsRevision||0,feedback,watches:watches.map(({states,fired,...w})=>({...w,log:w.log.slice(-12),active:Object.values(states).filter(st=>st.phase==='active'&&now>=st.last&&now-st.last<=15000&&now<w.end).length}))};
+  return {revision:load().settingsRevision||0,feedback,watches:watches.map(({states,fired,cutoffs,...w})=>({...w,log:w.log.slice(-12),active:Object.values(states).filter(st=>st.phase==='active'&&now>=st.last&&now-st.last<=15000&&now<w.end).length}))};
  }
  function update(input,authorize){
   if(!input||typeof input!=='object'||!authorize())throw Error('研究权限已改变');

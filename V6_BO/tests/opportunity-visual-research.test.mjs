@@ -105,3 +105,13 @@ test('candidate correlation pairs require shared return intervals and variation'
  const pairs=candidateCorrelations(data,[...data.stocks.keys()],'2026-10-31');assert.equal(pairs.length,1);assert.ok(pairs[0].r>.9999);assert.equal(pairs[0].n,31);
  assert.deepEqual(candidateCorrelations(data,['600001','600002'],'2026-09-08'),[]);
 });
+
+test('cleared and risk-blocked watches reject delayed quotes after a serialized restart',()=>{
+ let watch={...validateWatch({name:'回撤',scope:'stock',target:'600001',metric:'price',value:10,op:'>=',unit:'元',band:0,seconds:0,end:at+86400000,rearm:true},at),states:{},log:[],sequence:0};
+ const send=(time,quoted,overrides)=>applyWatch(watch,[quote('600001',at+quoted,overrides)],{now:at+time,focus:new Set(),candidates:new Set(),duplicates:new Set(),full:false});
+ send(100,100,{});send(500,500,{price:9});watch=JSON.parse(JSON.stringify(watch));
+ send(600,200,{});assert.deepEqual(watch.log.map(x=>x.kind),['entered','cleared']);
+ send(800,800,{});send(1000,1000,{sourceConflict:true});
+ send(1200,900,{});assert.equal(watch.log.at(-1).kind,'blocked');
+ send(1400,1400,{});assert.equal(watch.log.at(-1).kind,'entered');
+});

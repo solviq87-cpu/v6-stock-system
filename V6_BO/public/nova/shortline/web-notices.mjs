@@ -31,13 +31,27 @@ export async function enableDevice(ui,ctx,book=activeBook()){
   const receipt=on&&(list.deliveryEvidence||[]).find(r=>r.deviceId===currentDeviceId);
   const deliveryText=receipt?.gatewayStatus==='accepted'?'最近网关已受理；终端接收及已读未确认。':receipt?.gatewayStatus==='rejected'?'最近网关拒绝；终端状态未知。':'尚无可核验的网关受理记录；终端接收及已读未知。';
   const fg=foreground.has(book);
+  const barkDevices=(list.deliveryEvidence||[]).filter(r=>r.channel==='bark');
+  const barkOptions=barkDevices.map(r=>'<option value="remove/'+escape(r.deviceId)+'">关闭 Bark '+escape(r.deviceId.slice(-6))+'（'+({accepted:'网关已受理',rejected:'网关拒绝'}[r.gatewayStatus]||'网关状态未知')+'）</option>').join('');
   const body='<p>'+ (on?'本机已启用浏览器后台提醒。':fg?'本页已启用前台提醒。':'启用后浏览器会请求通知权限。系统通知只显示通用提醒，具体内容在登录后查看。')+'</p>'+
     '<p>'+escape(deliveryText)+'</p>'+
     '<label><span>设备通知</span><select name="device"><option value="keep">保持当前设置</option>'+
-    (on||fg?'<option value="off">关闭本账户的本机提醒</option>':'<option value="on">在此设备启用</option>')+'</select></label><h3>站内收盘通知</h3>'+noticeList(list.notices);
+    (on||fg?'<option value="off">关闭本账户的本机提醒</option>':'<option value="on">在此设备启用</option>')+'<option value="bark">启用 Bark（iPhone）</option>'+barkOptions+'</select></label>'+
+    '<label>Bark 设备密钥<input type="password" name="barkKey" autocomplete="off" maxlength="128"></label>'+
+    '<p>启用 Bark 后，官方服务仅接收设备密钥与通用提醒。锁屏送达请在 iPhone 上核对。</p><h3>站内收盘通知</h3>'+noticeList(list.notices);
   ui.modal('本机网页通知',body,async form=>{
     const choice=form.get('device');if(choice==='keep')return;
     if(!active(ctx)||activeBook()!==book)throw Error('设备会话已结束');
+    if(choice==='bark'){
+      const key=form.get('barkKey');
+      if(typeof key!=='string'||!/^[a-zA-Z0-9_-]{8,128}$/.test(key))throw Error('请输入 Bark 设备密钥');
+      await ui.save('notice:bark-enable',{key});
+      ui.toast('Bark 设备已保存，送达待核验');return;
+    }
+    if(choice?.startsWith('remove/')&&barkDevices.some(r=>choice==='remove/'+r.deviceId)){
+      await ui.save('notice:bark-disable',{id:choice.slice(7)});
+      ui.toast('已关闭该 Bark 设备提醒');return;
+    }
     if(choice==='off'){
       if(on)await ui.save('notice:unsubscribe',{endpoint:sub.endpoint});
       foreground.delete(book);

@@ -114,3 +114,27 @@ test('archive reset epoch hides stale bodies and suppresses writes when snapshot
  await tickWebNotices({...x,now:now+1000,sendPush:async()=>200});
  assert.ok(noticeView(x).notices.every(n=>n.createdAt>=x.state.ledgerStartAt));
 });
+
+test('Bark uses the leased account queue, hides keys and cancels revoked work',async t=>{
+ const x=fixture(t),key='fixture-bark-only',other='fixture-bark-two';
+ const add=key=>noticeDeviceAction({...x,action:'notice:bark-enable',payload:{key}});
+ assert.throws(()=>add('https://foreign.example'));add(key);add(key);add(other);
+ const ids=noticeView(x).deviceIds;
+ assert.equal(ids.length,2);assert.ok(!JSON.stringify(noticeView(x)).includes(key));
+ noticeDeviceAction({...x,action:'notice:bark-disable',payload:{id:ids[1]}});
+ const calls=[];
+ const sendBark=async value=>{calls.push(value);return 200;};
+ await tickWebNotices({...x,sendBark});await tickWebNotices({...x,sendBark});
+ assert.deepEqual(calls,[key]);assert.equal(noticeView(x).deliveryEvidence[0].receiverConfirmed,false);
+ assert.equal(noticeView(x).deliveryEvidence[0].channel,'bark');
+ assert.equal(fs.existsSync(path.join(x.root,'research-vapid-key-v1.json')),false);
+});
+test('Bark provider response must contain an application acceptance; payload has no private facts',async()=>{
+ const {sendBarkNotice}=await import('../src/research/shortline/bark-notice.mjs');
+ const send=async body=>sendBarkNotice('fixture-only',async(url,init)=>{
+  assert.equal(url,'https://api.day.app/push');assert.equal(init.redirect,'error');
+  assert.deepEqual(Object.keys(JSON.parse(init.body)).sort(),['body','device_key','title']);return new Response(body);
+ });
+ assert.equal(await send('{"code":200}'),200);assert.equal(await send('{"code":400}'),0);
+ assert.equal(await send('x'.repeat(4100)),0);await assert.rejects(()=>send('not-json'));
+});

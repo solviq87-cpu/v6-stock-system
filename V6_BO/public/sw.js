@@ -9,7 +9,7 @@ self.addEventListener('install', event => {
   // A fresh cache name alone cannot invalidate the browser HTTP cache. Re-fetch
   // every public shell asset at install so an unchanged URL cannot seed the
   // new generation with pre-upgrade JavaScript or CSS.
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE.map(url => new Request(new URL(url, self.location.origin), {cache:'reload'}))))
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE.map(url => new Request(new URL(url, self.location.origin), {cache:'reload',credentials:'omit',redirect:'error'}))))
     .then(() => self.skipWaiting()));
 });
 
@@ -46,6 +46,14 @@ async function publicShell(request) {
     // Revalidate even unchanged resource URLs. A cache-first worker previously
     // kept old CSS/JS alive after a successful server deployment.
     const response = await fetch(request, {cache:'no-store'});
+    // A gateway redirect or a private representation of a public URL must
+    // not seed offline storage. Discard an earlier copy after revocation.
+    if (response.redirected || /(?:^|,)\s*private\b/i.test(response.headers.get('Cache-Control') || '') ||
+        response.status === 401 || response.status === 403) {
+      const cache = await caches.open(CACHE_NAME).catch(() => null);
+      if (cache) await cache.delete(request).catch(() => {});
+      return response;
+    }
     if (response.status === 200 && response.type !== 'opaque') {
       try {
         const cache = await caches.open(CACHE_NAME);
@@ -77,7 +85,12 @@ self.addEventListener('fetch', event => {
   const entry = ['/', '/index.html', '/m', '/mobile.html'].includes(url.pathname);
   const asset = /\.(?:html|mjs|js|css|png|jpg|jpeg|gif|svg|woff2?|ico)$/.test(url.pathname) ||
     url.pathname === '/manifest.json';
-  if (entry || asset) event.respondWith(publicShell(request));
+  if (entry || asset) {
+    const shellPath = entry || url.pathname === '/manifest.json' ||
+      url.pathname.startsWith('/nova/') || url.pathname.startsWith('/assets/');
+    const versionOnly = [...url.searchParams.keys()].every(key => key === 'v');
+    event.respondWith(shellPath && versionOnly ? publicShell(request) : networkOnly(request));
+  }
 });
 
 // Push requests have empty bodies. Device banners never include private market
@@ -94,7 +107,12 @@ self.addEventListener('notificationclick',event=>{
   event.waitUntil((async()=>{
     const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
     const tab=windows.find(w=>new URL(w.url).origin===self.location.origin&&['/','/m','/index.html','/mobile.html'].includes(new URL(w.url).pathname));
-    if(tab){await tab.navigate(target);return tab.focus();}
+    if(tab){
+      const entry=new URL(tab.url);
+      const mobile=entry.pathname==='/m'||entry.pathname==='/mobile.html';
+      const next=await tab.navigate(mobile?new URL('/m#/lab/shortline-settings',self.location.origin).href:target);
+      return (next||tab).focus();
+    }
     return self.clients.openWindow(target);
   })());
 });
