@@ -97,7 +97,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       const next={version:1,revision:(old?.revision||0)+1,code,name:source.name||old?.name||code,rootSignalId,signalIds,signature,publicMarketDiscovery:source.publicMarketDiscovery===true,watchCondition:source.watchCondition||old?.watchCondition||null,
         firstDiscoveredAt:first,firstPrice:old?.firstPrice||source.price,firstQuoteAt:old?.firstQuoteAt||source.quoteAt,
         firstSource:old?.firstSource||source.quoteSource,observedAt:now,lastConfirmedAt:kind==='observed'?now:old?.lastConfirmedAt||null,
-        invalidAt:invalid?(old?.invalidAt||now):null,kind,categories,stage:invalid?'失效':kind==='waiting'?'蓄势':'确认',
+        invalidAt:invalid?(old?.invalidAt||now):null,kind,categories,stage:invalid?'失效':kind==='waiting'?'等待确认':'原条件确认',
         strategyVersion:source.strategyVersion||old?.strategyVersion||null,sector:source.sector||old?.sector||null,
         support,opposition,unknown:['策略收益尚待实证',...(!use.canNotify?['当前行情不可用于确认']:[]),...(conditions.some(c=>c.satisfied===null)?['部分原条件缺少原值']:[])],
         invalidWhen:source.invalidWhen||old?.invalidWhen||null,rawConditions:source.conditionEvidence||old?.rawConditions||[],conditions,
@@ -145,13 +145,16 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       const watch=row.watchCondition,watchConfirmed=watch&&watch.expiresAt>now&&fresh&&
         (watch.direction==='above'?price>=watch.price:price<=watch.price);
       const currentConfirmed=watch?watchConfirmed:now-row.lastConfirmedAt<=15000;
+      const kind=row.kind==='invalid'||watch&&watch.expiresAt<=now?'invalid':fresh?(row.kind==='observed'&&!currentConfirmed?'waiting':row.kind):'unknown';
+      const conditions=row.conditions.map(c=>watch&&fresh&&c.id==='user-price'?{...c,value:price,updatedAt:use.quoteAt,source:use.quoteSource,
+        gap:Number((price-watch.price).toFixed(6)),satisfied:watch.direction==='above'?price>=watch.price:price<=watch.price}:c);
       const notifications=pushes.filter(p=>(p.signalRefs||p.extra?.signalRefs||[]).some(ref=>row.signalIds.includes(ref.signalId)));
-      return {...row,kind:row.kind==='invalid'?'invalid':fresh?(row.kind==='observed'&&!currentConfirmed?'waiting':row.kind):'unknown',currentPrice:price,currentQuoteAt:fresh?use.quoteAt:null,
+      return {...row,kind,stage:kind==='invalid'?'失效':kind==='waiting'?'等待确认':row.stage,conditions,currentPrice:price,currentQuoteAt:fresh?use.quoteAt:null,currentQuoteSource:fresh?use.quoteSource:null,currentDayChangePct:fresh&&Number.isFinite(q.pct)?q.pct:null,
         changeSinceDiscoveryPct:price===null?null:Number(((price/row.firstPrice-1)*100).toFixed(3)),
-        currentValid:row.kind==='observed'&&fresh&&currentConfirmed,canTrade:false,probability:null,performanceScope:'observed-price-change-only',
+        currentValid:kind==='observed'&&fresh&&currentConfirmed,canTrade:false,probability:null,performanceScope:'observed-price-change-only',
         maxFavorablePct:null,maxAdversePct:null,extremaReason:'完整后续价格路径尚未取得',
         notifications:notifications.map(p=>{const n=require('../core/notification-delivery-view').projectPushLogDelivery(p);return {at:p.ts,status:n.deliveryLabel,id:p.id||null,receiverConfirmed:n.receiverConfirmed};}),
-        waiting:row.conditions.filter(c=>c.satisfied!==true),timeInObservationMs:now-row.firstDiscoveredAt};
+        waiting:conditions.filter(c=>c.satisfied!==true),timeInObservationMs:now-row.firstDiscoveredAt};
     }).sort((a,b)=>(b.kind==='invalid')-(a.kind==='invalid')||b.observedAt-a.observedAt);
     const merged=new Map();
     for(const row of projected){

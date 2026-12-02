@@ -95,8 +95,8 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
     h('strong',{},label+' · '+(fresh||row.kind==='invalid'?row.stage:'阶段待重新核验')),
     h('small',{class:'fy-muted'},row.categories.join(' · ')+' · '+(row.sector||'板块待核验')),
     h('p',{},'首次发现 '+dateTime(row.firstDiscoveredAt)+' · 当时 '+format(row.firstPrice)+' 元'),
-    h('p',{},'当前有效价格 '+(price===null?'待核验':format(price)+' 元 · 发现后 '+percent(row.changeSinceDiscoveryPct))),
-    h('small',{class:'fy-muted'},'原来源 '+row.firstSource+' · 行情 '+dateTime(row.firstQuoteAt)+' · 最近确认 '+dateTime(row.lastConfirmedAt)),detail);
+    h('p',{},'当前有效价格 '+(price===null?'待核验':format(price)+' 元 · '+row.currentQuoteSource+' · 行情 '+dateTime(row.currentQuoteAt)+' · 当日 '+percent(row.currentDayChangePct)+' · 发现后 '+percent(row.changeSinceDiscoveryPct))),
+    h('small',{class:'fy-muted'},'首次来源 '+row.firstSource+' · 首次行情 '+dateTime(row.firstQuoteAt)+' · 最近状态确认 '+dateTime(row.lastConfirmedAt)),detail);
   });
   more.hidden=shown>=filtered.length;
   updateReadout(body,...(rows.length?rows:[h('p',{class:'fy-muted'},radar?.status==='not-yet-observed'?'暂未取得可归档的研究机会，请结合扫描覆盖和数据状态查看。':'当前筛选没有记录。')]));
