@@ -24,3 +24,16 @@ test('all eight reading groups accept explicit fields, unclassified messages sta
  const rows=[[{center:'stock',kind:'intraday-recommendation'},'opportunity'],[{center:'portfolio'},'holding-risk'],[{center:'market',kind:'risk'},'market-risk'],[{contentCategories:['announcement']},'news'],[{title:'盘前计划'},'daily'],[{center:'stock',kind:'summary'},'selection'],[{center:'operations'},'operations'],[{title:'未归类旧消息'},'history']];
  for(const [row,group]of rows)assert.equal(pushReadingGroup(row),group);
 });
+
+
+test('webhook draft validation rejects raw whitespace rather than normalizing input',()=>{
+ const address='https://open.feishu.cn/open-apis/bot/v2/hook/fixture-exact-address';
+ for(const value of [' '+address,address+' ',address+'\n','\t'+address,' ','\u3000',address+'\u00a0']){
+  for(const configured of [false,true]){
+   const issue=validateFeishuDraft(value,'',configured);assert.ok(issue);assert.ok(!issue.includes(address));
+  }
+ }
+ assert.equal(validateFeishuDraft(address,'',false),null);
+ assert.equal(validateFeishuDraft(address+'/','',false),null);
+ assert.equal(validateFeishuDraft('','',true),null);
+});
