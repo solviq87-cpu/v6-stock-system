@@ -1,0 +1,36 @@
+{
+  "parent": "d3c72caad2ebaa0ba20f4412bb81e452d7cea267",
+  "phase": "working browser-test-only correction; new exact HEAD must pass all GitHub gates",
+  "source": {
+    "V6_BO/scripts/fayo-decision-browser-check.js": "12310957d2ef671e28d03a179ac45fdaa543f3f363a55e02cb72cd978928b277"
+  },
+  "workflowSha256": "dfb1565f0d954cea9c8b226db3f779011cf75ecdb0a400fc3c906f97e9999c21",
+  "steps": [
+    "Reject a browser test clock that moves backward",
+    "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+    "Verify research36 evidence import, configuration, privacy and responsive layout",
+    "Verify the WorkBuddy static artifact preserves current page interactions"
+  ],
+  "driver": "Playwright 1.57.0 (same as repository CI)",
+  "browser": "Chromium 156.0.8078.79 (local); earlier CI Chrome158, not claimed identical environment",
+  "run": "linkage-complete-browser-ci-pin.json",
+  "artifactsGenerated": {
+    "png": 424,
+    "json": 265,
+    "manuallyReviewedAll": false
+  },
+  "failureAddressed": {
+    "runs": [
+      46868148466
+    ],
+    "line": 184,
+    "expected": "private channel unconfigured",
+    "reason": "independent protected channel read was still unknown when the old test sampled it",
+    "fix": "wait bounded 5000ms for the exact original private-unconfigured label, capture and assert the same DOM snapshot in home and conditional intent; unknown is never accepted as unconfigured"
+  },
+  "runtimeChange": false,
+  "productionDeployed": false,
+  "realNotifications": 0,
+  "realTrades": 0,
+  "physicalDevicesVerified": false
+}

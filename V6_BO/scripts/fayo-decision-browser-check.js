@@ -181,7 +181,8 @@ async function run(){
     assert.ok(shape.checklistTop>=0&&shape.checklistBottom<=shape.usableBottom,viewport.path+' first execution checklist item is visible above navigation: '+JSON.stringify(shape));
     assert.ok(shape.overflow<=1,viewport.path+' no horizontal overflow');
     await page.locator('.fy-decision-card [data-mini-code] svg').first().waitFor({timeout:5000});
-    assert.match(await page.locator('.fy-decision-board').innerText(),/未配置/);
+    const channelSnapshot=await page.waitForFunction(()=>{const text=document.querySelector('.fy-decision-coverage')?.textContent;return text?.includes('私密飞书 · 未配置')?text:false;},null,{timeout:5000});
+    assert.match(await channelSnapshot.jsonValue(),/私密飞书 · 未配置/);
     await page.screenshot({path:path.join(output,'decision-'+viewport.width+'-initial.png'),fullPage:true});
     const card=page.locator('.fy-decision-card[data-code="600001"]'),button=card.locator('.fy-decision-stock');
     const quality=card.locator('[aria-label="五维数据质量"]');
@@ -251,7 +252,8 @@ async function run(){
     const pending=page.locator('[data-conditional-id][data-conditional-status="pending"]').last();
     await pending.waitFor({timeout:10000});
     const orderId=await pending.getAttribute('data-conditional-id');
-    assert.match(await page.locator('[data-conditional-orders]').innerText(),/私密飞书 · 未配置/);
+    const orderChannel=await page.waitForFunction(()=>{const text=document.querySelector('[data-conditional-orders]')?.textContent;return text?.includes('私密飞书 · 未配置')?text:false;},null,{timeout:5000});
+    assert.match(await orderChannel.jsonValue(),/私密飞书 · 未配置/);
     await waitExecution('waiting-condition',orderId);
     // Advance both test clocks beyond the real 2.5 s shared read cache.
     // Source timestamps stay fixed and within the original 15 s gate.
