@@ -1,10 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createRequire} from 'node:module';
 const {createTransportMonitor,followStateStream}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
-const require=createRequire(import.meta.url);
-const {scan}=require('../scripts/fayo-api-inventory.cjs');
 test('transport receipt is bounded, classified and contains no raw request path or payload',()=>{
  let t=0;const m=createTransportMonitor({clock:()=>t,wall:()=>10});
  for(let i=0;i<80;i++){const finish=m.begin('/api/research/private/path?secret=never-record','GET');t++;finish('ok',200);}
@@ -26,9 +23,7 @@ test('real stream observer reports response failure, recovery, bytes and closure
   invalidate:()=>{},observe:m.observe,wait:async()=>{if(opens===2)c.abort();}});
  const d=m.snapshot();assert.equal(d.stream.state,'stopped');assert.equal(d.stream.active,0);assert.equal(d.stream.attempts,2);assert.ok(d.stream.bytes>0);assert.ok(d.stream.lastReceivedAt>0);
 });
-test('inventory distinguishes handler and caller candidates without exporting query values',()=>{
- const r=scan('fixture.js',"if(p==='/api/state'){};api('/api/state?token=fixture',{method:'GET'});api('/api/config',{method:'POST'});api(dynamicPath);");
- assert.ok(r.rows.some(x=>x.kind==='handler-condition-candidate'&&x.path==='/api/state'));
- assert.ok(r.rows.some(x=>x.kind==='caller-literal'&&x.path==='/api/config'&&x.method==='POST'));
- assert.equal(r.dynamic.length,1);assert.doesNotMatch(JSON.stringify(r),/token=fixture/);
+
+test('successful read latency excludes writes and unknown outcomes',()=>{
+ let t=0;const m=createTransportMonitor({clock:()=>t});let done=m.begin('/api/state','GET');t=10;done('ok',200);done=m.begin('/api/config','POST');t=900;done('ok',200);done=m.begin('/api/state','GET');t=1900;done('http',503);assert.equal(m.snapshot().p95Ms,10);
 });

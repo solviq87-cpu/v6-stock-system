@@ -1,8 +1,9 @@
 'use strict';
 // Offline, source-bound candidate inventory. No network, account, config or
 // provider reads. This is not an authorization or runtime call-graph proof.
-const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process'),ts=require('typescript');
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
 const ROOT=path.resolve(__dirname,'../..');
+const ts=require(require.resolve('typescript',{paths:[path.join(ROOT,'V6_BO'),path.join(ROOT,'V6_WEB')]}));
 const scopes=['V6_BO/server.js','V6_BO/src/server','V6_BO/src/core','V6_BO/public/nova','V6_BO/public/assets/app.js','V6_WEB/src'];
 const git=(root,args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8',maxBuffer:16*1024*1024,timeout:30000});
 const hash=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
@@ -74,5 +75,39 @@ function inventory(root=ROOT){
   coverage:{runtime:false,authorization:false,responseSchema:false,dynamicRouting:false},
   limitations:['literal and template-prefix candidates only','dynamic calls may be internal or external','handler comparison is not proof of route reachability','methods unknown unless explicit or direct default','no request query values, bodies, credentials, or runtime payloads collected']};
 }
-if(require.main===module){try{const r=inventory();console.log(JSON.stringify(r,null,2));if(r.issues.length)process.exitCode=1;}catch{console.error('API inventory unavailable; check the committed checkout and pinned dependencies.');process.exitCode=1;}}
-module.exports={scan,inventory};
+
+// Compare two exact-source inventories. This does NOT certify runtime API
+// compatibility. Unknown methods, dynamic calls and unlinked callers stay visible.
+function compareInventories(before,after){
+ const validSha=v=>typeof v==='string'&&/^[a-f0-9]{40}$/.test(v);
+ function check(r){
+  if(r?.schemaVersion!==1||r.status!=='source-inventory-only'||!validSha(r.sourceSha)||!Array.isArray(r.issues)||r.issues.length||
+   JSON.stringify(r.scope)!==JSON.stringify(scopes)||!Array.isArray(r.routes)||!Array.isArray(r.dynamicCallSites)||!Array.isArray(r.verifiedFiles)||!r.verifiedFiles.length)throw Error('inventory-incomplete');
+  const map=new Map();
+  for(const row of r.routes){
+   if(route(row?.path)!==row.path||map.has(row.path)||!['handlers','callers','references'].every(k=>Array.isArray(row[k])))throw Error('inventory-invalid-route');
+   const methods=[...new Set(row.callers.map(x=>x?.method).filter(x=>methodNames.has(x)))].sort();
+   map.set(row.path,{handlers:row.handlers.length,callers:row.callers.length,methods,unknownMethodCalls:row.callers.filter(x=>!methodNames.has(x?.method)).length});
+  }
+  return map;
+ }
+ const a=check(before),b=check(after),changes=[];
+ for(const p of [...new Set([...a.keys(),...b.keys()])].sort()){
+  const x=a.get(p)||null,y=b.get(p)||null;
+  if(JSON.stringify(x)!==JSON.stringify(y))changes.push({path:p,kind:!x?'added-candidate':!y?'removed-candidate':'changed-candidate',before:x,after:y});
+ }
+ return {schemaVersion:1,scope:'source-candidate-delta',beforeSha:before.sourceSha,afterSha:after.sourceSha,changes,
+  dynamicCalls:{before:before.dynamicCallSites.length,after:after.dynamicCallSites.length},
+  unresolvedCallers:{before:[...a].filter(([,x])=>x.callers&&!x.handlers).map(([p])=>p).sort(),after:[...b].filter(([,x])=>x.callers&&!x.handlers).map(([p])=>p).sort()},
+  runtimeCompatibilityCertified:false,authorizationCertified:false,responseSchemaCertified:false};
+}
+function loadInventory(file){
+ const st=fs.statSync(file);if(!st.isFile()||st.size>64*1024*1024)throw Error('inventory-input-invalid');
+ return JSON.parse(fs.readFileSync(file,'utf8'));
+}
+if(require.main===module){try{
+ const args=process.argv.slice(2);
+ const r=args.length===0?inventory():args.length===3&&args[0]==='--compare'?compareInventories(loadInventory(args[1]),loadInventory(args[2])):null;
+ if(!r)throw Error('invalid-arguments');console.log(JSON.stringify(r,null,2));if(r.issues?.length)process.exitCode=1;
+ }catch{console.error('API inventory unavailable; check the committed checkout, inputs and pinned dependencies.');process.exitCode=1;}}
+module.exports={scan,inventory,compareInventories,scopes};

@@ -367,7 +367,7 @@ export function createTransportMonitor({clock=()=>performance.now(),wall=()=>Dat
  }
  function snapshot(){
   const groups={};for(const r of rows){const g=groups[r.scope]||{samples:0,success:0,failed:0,cancelled:0};g.samples++;if(r.outcome==='ok')g.success++;else if(r.outcome==='cancelled')g.cancelled++;else g.failed++;groups[r.scope]=g;}
-  const times=rows.filter(r=>r.ms!==null&&r.outcome==='ok').map(r=>r.ms).sort((a,b)=>a-b);
+  const times=rows.filter(r=>r.ms!==null&&r.outcome==='ok'&&r.kind==='read').map(r=>r.ms).sort((a,b)=>a-b);
   return {scope:'current-browser-session',pending,windowSize:rows.length,capacity:cap,p95Ms:times.length?times[Math.ceil(times.length*.95)-1]:null,groups,stream:{...stream},recent:rows.slice(-8).reverse().map(r=>({...r}))};
  }
  return {begin,observe,reset,snapshot};
