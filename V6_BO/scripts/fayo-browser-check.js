@@ -6,6 +6,7 @@
 // synthetic-source rejection is separately retained by the home consumer tests.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
+const {collectTextContrast}=require('./fayo-contrast-audit');
 const {buildRiskWorkbench,filterRiskWorkbench}=require('../src/core/risk-workbench');
 const publicRoot=path.resolve(__dirname,'../public');
 const releaseVersion=fs.readFileSync(path.join(publicRoot,'nova/index.html'),'utf8').match(/<meta name="application-version" content="([^"]+)"/)[1];
@@ -295,6 +296,9 @@ async function geometry(page,label){
    brand:brand?.innerText||'',
    brandBox:(()=>{const r=brand?.getBoundingClientRect();return r?{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;})()};
  });
+ // Keep the real route-level contrast evidence even if another assertion fails.
+ const contrast=await page.evaluate(collectTextContrast);
+ fs.writeFileSync(path.join(output,'fayo-contrast-'+label.replace(/[^\p{L}\p{N}_.-]/gu,'_')+'.json'),JSON.stringify({label,scope:'visible HTML text on resolvable solid surfaces; SVG, images, gradients and composited backgrounds require review',...contrast},null,2));
  assert.ok(result.scrollWidth<=result.width+1,label+' never clips content horizontally: '+JSON.stringify(result));
  assert.deepEqual(result.duplicateIds,[],label+' has no duplicate identities');
  assert.equal(result.iframeCount,0,label+' does not embed a previous page');
@@ -415,6 +419,16 @@ const runChecks=async()=>{
  const report=[];
  try{
   browser=await chromium.launch({headless:true,executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+  // Prove that the audit does not declare inaccessible/unknown text as passing.
+  const contrastFixture=await browser.newPage();
+  try{
+   await contrastFixture.setContent('<body style="background:white;color:black"><p style="color:#111">readable</p><p style="color:#aaa">low contrast</p><p style="color:#777;font-size:24px">large</p><p style="background:linear-gradient(white,black)">manual review</p><button disabled>disabled</button><input style="color:black;background:white" placeholder="fixture"></body>');
+   const audit=await contrastFixture.evaluate(collectTextContrast);
+   assert.ok(audit.pass>=2&&audit.fail>=1&&audit.unresolved>=1&&audit.exempt>=1,'contrast collector distinguishes pass, fail, unresolved and exempt: '+JSON.stringify(audit));
+   assert.ok(audit.failExamples.some(x=>x.threshold===4.5&&x.ratio<4.5));
+   assert.ok(audit.unresolvedReasons['image-or-gradient']>=1);
+   fs.writeFileSync(path.join(output,'fayo-contrast-collector-fixture.json'),JSON.stringify(audit,null,2));
+  }finally{await contrastFixture.close();}
   const origin='http://127.0.0.1:'+server.address().port;
   const widths=process.env.FAYO_UI_WIDTHS?process.env.FAYO_UI_WIDTHS.split(',').map(Number) :[320,390,402,768,1366,1920];
   for(const width of widths){
