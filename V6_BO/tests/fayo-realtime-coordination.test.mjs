@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const {assertAuthoritySnapshot,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,retainMarket,createStateEventParser,createStateEventGate,stateEventReadOptions,followStateStream}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
-const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {resolve,promise};};
+const deferred=()=>{let resolve,reject;const promise=new Promise((r,j)=>{resolve=r;reject=j;});return {resolve,reject,promise};};
 const clock=()=>{let at=0,id=0;const timers=new Map();return {now:()=>at,schedule:(fn,ms)=>{timers.set(++id,{fn,at:at+ms});return id;},cancel:i=>timers.delete(i),advance:ms=>{at+=ms;for(const [i,t]of timers)if(t.at<=at){timers.delete(i);t.fn();}},timers};};
 test('events during an in-flight read coalesce into exactly one later read; periodic tick is not queued',async()=>{const c=clock(),first=deferred();let reads=0;const q=createStateRefreshQueue({...c,read:async()=>{if(++reads===1)await first.promise;}});const start=q.request();await q.request();assert.equal(q.pending,false);for(let i=0;i<20;i++)await q.request({invalidate:true});assert.equal(q.pending,true);first.resolve();await start;assert.equal(reads,1);c.advance(1000);await turn();assert.equal(reads,2);assert.equal(q.pending,false);});
 test('event in throttle window is delayed, not discarded',async()=>{const c=clock();let reads=0;const q=createStateRefreshQueue({...c,read:()=>{reads++;}});await q.request();await q.request({invalidate:true});assert.equal(reads,1);c.advance(999);assert.equal(reads,1);c.advance(1);await turn();assert.equal(reads,2);});
@@ -345,4 +345,20 @@ test('draft changes during a read remain pending until the form is clean',async(
 test('configuration read completion after route abort cannot repaint or restart',async()=>{
  const f=await settingsReadFixture();f.config();f.config();f.controller.abort();f.reads[1].resolve('late');await turn();
  assert.deepEqual(f.painted,['initial']);assert.equal(f.reads.length,2);
+});
+
+test('failed automatic settings read retains previous view and cannot bypass cooldown via repeated invalidations',async()=>{
+ const f=await settingsReadFixture();f.config();f.reads[1].reject(Error('fixture'));await turn();
+ assert.deepEqual(f.painted,['initial']);assert.ok(f.warnings.length);assert.equal(f.reads.length,2);
+ f.config();f.config();f.advance(14999);f.state();await turn();assert.equal(f.reads.length,2);
+ f.advance(1);f.state();await turn();assert.equal(f.reads.length,3);
+ f.reads[2].resolve('current');await turn();assert.deepEqual(f.painted,['initial','current']);
+});
+test('local form edits alone do not create extra settings requests',async()=>{
+ const f=await settingsReadFixture();f.event('input');f.event('change');f.event('reset');await turn();assert.equal(f.reads.length,1);
+});
+test('an invalidation while the form is blocked resumes after focus leaves',async()=>{
+ const f=await settingsReadFixture();f.block(true);f.config();await turn();assert.equal(f.reads.length,1);assert.ok(f.warnings.length);
+ f.block(false);f.event('focusout');await turn();assert.equal(f.reads.length,2);
+ f.reads[1].resolve('current');await turn();assert.deepEqual(f.painted,['initial','current']);
 });

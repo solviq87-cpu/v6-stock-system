@@ -518,7 +518,7 @@ function settingsRead(ctx,read,render,sync=false) {
   const load=async(automatic=false)=>{
     const auto=automatic===true;
     if(!active())return;
-    if(auto&&(blocked()||loading)){
+    if(auto&&(blocked()||loading||performance.now()<retryAt)){
       pending=true;
       if(blocked())warn('其他设备的设置可能已更新。当前草稿已保留，请完成或取消后重新读取。');
       return;
@@ -731,8 +731,17 @@ function channelCard(ctx,kind,initial,receipts) {
             code:values.get('candidateCode'),expectedRevision:data.revision});
         }catch(error){
           if(error.body?.code==='FEISHU_CONFIRMATION_FAILED'&&!ctx.signal?.aborted){
-            const latest=await request(ctx,'/api/settings/feishu');
-            if(!ctx.signal?.aborted)paint(latest,error.message);
+            // Preserve the explicit rejection even if its follow-up read fails.
+            // The current form still reports the original rejection; no route
+            // or candidate state is invented from that rejection.
+            receipts.set(kind,error.message);
+            card.dispatchEvent(new Event('fayo-settings-receipt',{bubbles:true}));
+            try{
+              const latest=await request(ctx,'/api/settings/feishu');
+              if(!ctx.signal?.aborted)paint(latest,error.message);
+            }catch{
+              if(!ctx.signal?.aborted)ctx.notify('确认未成功，候选通道最新状态暂未核对，请重新读取。','error');
+            }
           }
           throw error;
         }
@@ -747,7 +756,7 @@ function channelCard(ctx,kind,initial,receipts) {
     // in persistent storage or a shared account. Automatic reads must not
     // silently remove a failed candidate-confirmation or saved receipt.
     const feedback=receipts.get(kind);
-    card.replaceChildren(state,...(feedback?[notice(feedback)]:[]),...(pending?[pending]:[]),form,action('放弃草稿并重新读取',async()=>{
+    card.replaceChildren(state,...(feedback?[el('div',{class:'fy-stack'},notice('上次本机操作回执（不代表当前通道状态）'),notice(feedback))]:[]),...(pending?[pending]:[]),form,action('放弃草稿并重新读取',async()=>{
       try{const fresh=await request(ctx,'/api/settings/feishu');if(!ctx.signal?.aborted)paint(fresh,'');}
       catch(error){if(!ctx.signal?.aborted)state.textContent=error.message;}
     }));
