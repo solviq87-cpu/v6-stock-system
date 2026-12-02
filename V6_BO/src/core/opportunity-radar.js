@@ -59,7 +59,7 @@ function createOpportunityRadar({file,clock=Date.now,quoteFor=()=>null,session=(
   const shape=hash(combined.map(x=>[x.id,x.family,x.label,x.kind==='native-observation'?x.conditionShape:x.reason,x.risk,x.importance,x.invalidWhen]));
   const status=matches.length?'observing':combined.length?'awaiting-revalidation':'invalidated';
   if(!referencesOnly&&item&&item.lastEvidenceAt>q.quoteAt)return false;
-  if(!referencesOnly)validated.set(q.code,{shape,quoteAt:q.quoteAt});
+  if(!referencesOnly)validated.set(q.code,{shape,quoteAt:q.quoteAt,price:q.price,pct:q.pct,quoteSource:q.quoteSource});
   else if(retainLiveProof)validated.set(q.code,{...priorProof,shape}); // Reference metadata cannot renew the original evaluated quote time.
   if(item&&item.shape===shape&&item.status===status)return false;
   if(!item){item={id:key(day(now),q.code),day:day(now),code:q.code,name:text(q.name,80)||q.code,sector:text(q.sector,80)||null,discoveryKind:'live-observation',discoveredAt:now,discoveryQuote:{price:q.price,pct:finite(q.pct)?q.pct:null,quoteAt:q.quoteAt,receivedAt:q.receivedAt,quoteSource:q.quoteSource},version:0,history:[]};d.items.push(item);}
@@ -136,7 +136,7 @@ function createOpportunityRadar({file,clock=Date.now,quoteFor=()=>null,session=(
   const personal=['edit','view'].includes(name)?(d.actors[name]||{preferences:defaults(),read:{}}):{preferences:defaults(),read:{}};
   const rows=d.items.filter(x=>x.day===selectedDay).map(item=>{
    const external=quoteFor(item.code),observed=observedQuotes.get(item.code),q=observed&&(!external||observed.quoteAt>=external.quoteAt)?observed:external,use=quoteUseEligibility(q,now),live=item.updatedAt<=now&&item.day===today&&session(now).trading===true&&use.canNotify===true&&q.quoteAt>=item.lastEvidenceAt;
-   const proof=validated.get(item.code),conditionsCurrent=proof&&proof.shape===item.shape&&now-proof.quoteAt<=15000;
+   const proof=validated.get(item.code),conditionsCurrent=proof&&proof.shape===item.shape&&proof.quoteAt===q?.quoteAt&&proof.price===q?.price&&proof.pct===q?.pct&&proof.quoteSource===q?.quoteSource&&now-proof.quoteAt<=15000;
    const status=item.status==='invalidated'?'invalidated':item.day!==today?'historical':item.status==='awaiting-revalidation'?'awaiting-revalidation':!live?'expired':!conditionsCurrent?'awaiting-revalidation':'observing';
    const firstLiveAt=item.firstLiveAt||(item.discoveryKind!=='dated-reference'?item.discoveredAt:null);
    return {...item,firstLiveAt,status,currentQuote:live?{price:q.price,pct:finite(q.pct)?q.pct:null,quoteAt:use.quoteAt,receivedAt:use.receivedAt,quoteSource:use.quoteSource}:null,
