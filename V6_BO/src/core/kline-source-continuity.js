@@ -142,6 +142,43 @@ function dailyKlineResearchEvidenceValid(snapshot,{rows=snapshot?.rows,observedA
   }
   return true;
 }
+// One research command shares a bounded calendar-label cache. Its cutoff uses
+// the ORIGINAL observation, never cache access time or file modification time.
+// Old undated caches may supply prior-day research, not a current-day outcome.
+function createSettledDailyResearchFilter(now=Date.now()){
+  const dates=new Map();
+  const valid=date=>{if(dates.has(date))return dates.get(date);const ok=validDate(date);if(dates.size<4096)dates.set(date,ok);return ok;};
+  const cutoff=observedAt=>{
+    if(!safeClock(now))return null;
+    if(observedAt!=null&&(!safeClock(observedAt)||observedAt>now))return null;
+    const day=aShareCalendarDate(observedAt??now);
+    return assessDailyBarFinality(day,{observedAt,now}).usable?day:
+      new Date(Date.parse(day+'T00:00:00Z')-86400000).toISOString().slice(0,10);
+  };
+  return snapshot=>{
+    if(!record(snapshot)||!Array.isArray(snapshot.rows)||!dailyKlineMetadataValid(snapshot))return [];
+    const observations=['receivedAt','observedAt'].filter(k=>snapshot[k]!=null).map(k=>snapshot[k]);
+    const ends=(observations.length?observations:[undefined]).map(cutoff);
+    if(ends.some(day=>day==null))return [];
+    const end=ends.reduce((a,b)=>a<b?a:b);
+    let previous=null,excluded=false;
+    const rows=[];
+    for(const row of snapshot.rows){
+      if(!record(row)||!valid(row.date))return [];
+      if(previous!=null&&row.date<=previous)return [];
+      previous=row.date;
+      if(row.date>end||['complete','finalized'].some(k=>own(row,k)&&row[k]!=null&&row[k]!==true)||
+        row===snapshot.rows.at(-1)&&['complete','finalized'].some(k=>own(snapshot,k)&&snapshot[k]!=null&&snapshot[k]!==true)){excluded=true;continue;}
+      if(['observedAt','receivedAt'].some(k=>own(row,k)&&row[k]!=null&&
+        (!safeClock(row[k])||row[k]>now||observations.some(stamp=>row[k]>stamp)||!assessDailyBarFinality(row.date,{observedAt:row[k],now}).usable))){excluded=true;continue;}
+      // Removing an interior observation must not turn a later day's return
+      // into the immediately-next-bar label of the legacy engine.
+      if(excluded)return [];
+      rows.push(row);
+    }
+    return rows;
+  };
+}
 function dailyProviderRowsValid(rows,now=Date.now()){
   if(!Array.isArray(rows)||!rows.length||!safeClock(now)||
      !dailyKlineMetadataValid({rows}))return false;
@@ -150,4 +187,4 @@ function dailyProviderRowsValid(rows,now=Date.now()){
     [bar.open,bar.high,bar.low,bar.close].every(x=>finite(x)&&x>0)&&
     bar.high>=Math.max(bar.open,bar.close,bar.low)&&bar.low<=Math.min(bar.open,bar.close)&&finite(bar.volume)&&bar.volume>=0);
 }
-module.exports = { auditKlineSourceContinuity, validCalendarDate: validDate,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid };
+module.exports = { auditKlineSourceContinuity, validCalendarDate: validDate,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid,createSettledDailyResearchFilter };

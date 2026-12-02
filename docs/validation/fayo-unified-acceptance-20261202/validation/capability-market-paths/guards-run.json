@@ -1,0 +1,27 @@
+{
+  "checkout": "/workspace/fayo-capability-paths",
+  "sha": "71acb4e8f3366b9ed8f628632579fe0340062656",
+  "V6_BO": "22425ef93459ce61f5441ef2670bab875b3e161a",
+  "args": [
+    "node",
+    "--test",
+    "V6_BO/tests/fayo-legacy-backtest-finality.test.js",
+    "V6_BO/tests/fayo-legacy-backtest-finality-http.test.js",
+    "V6_BO/tests/fayo-device-registry-protection.test.js",
+    "V6_BO/tests/fayo-capability-access-http.test.js",
+    "V6_BO/tests/kline-source-continuity.test.js",
+    "V6_BO/tests/a-share-calendar-boundary.test.js",
+    "V6_BO/tests/backtest-event-frequency.test.js",
+    "V6_BO/tests/backtest-historical-quality-gate.test.js",
+    "V6_BO/tests/feed-scan-backtest.test.js",
+    "V6_BO/tests/fayo-home-offline-connection.test.js",
+    "V6_BO/tests/research-cache-version-parity.test.js"
+  ],
+  "start": "2026-12-02T13:51:31.296322+00:00",
+  "end": "2026-12-02T13:51:36.612742+00:00",
+  "wallSeconds": 5.316454967000027,
+  "cpuSeconds": 7.674011,
+  "peakProcessRssKiB": 102872,
+  "exitCode": 0,
+  "logSha256": "447dad340cc593a106712047bce8ee4802a66f29011c4138ea716624dc2c5d96"
+}
