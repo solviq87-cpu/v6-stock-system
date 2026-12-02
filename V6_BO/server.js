@@ -6657,7 +6657,7 @@ function replaceQueuedWatchObservation(row) {
 }
 let _radarEvaluatedQuotes=new Map(),_radarPublicObservations=new Map();
 function observePublicRadarQuotes(quotes,scope){
- if(isReplica()||!isContinuousTrading()||!Array.isArray(quotes))return;
+ if(typeof isReplica!=='function'||isReplica()||typeof isContinuousTrading!=='function'||!isContinuousTrading()||!Array.isArray(quotes))return;
  try{const now=Date.now(),evaluate=require('./src/strategy/opportunity-observations').createOpportunityEvaluator({quotes,now,getHistory:code=>S.klines.get(code),getFundDays:code=>S.fundDays.get(code),candidateRows:S.candidatePool}),counts=new Map(),observations=[];
   for(const q of quotes)counts.set(q?.code,(counts.get(q?.code)||0)+1);
   for(const q of quotes){if(counts.get(q?.code)!==1||!require('./src/core/quote-observation-view').quoteUseEligibility(q,now).canNotify)continue;
@@ -6668,7 +6668,7 @@ function observePublicRadarQuotes(quotes,scope){
   if(_radarEvaluatedQuotes.size>6500)_radarEvaluatedQuotes.clear();
   for(const row of observations)_radarPublicObservations.set(row.code,row);if(_radarPublicObservations.size>6500)_radarPublicObservations.clear();
   if(opportunityRadar().observe({observations:[..._radarPublicObservations.values()],quotes,publicOnly:true,newsReview:reviewRecommendationNews,now}))sseSend('signal',{opportunityRadarChanged:true});
- }catch{console.warn('[opportunity-radar] 公开观察待核验，保留原行情及独立风控');}
+ }catch{console.warn?.('[opportunity-radar] 公开观察待核验，保留原行情及独立风控');}
 }
 function observeOpportunityRadar(now, watchQuotes=[]) {
   opportunityRadar().observe({signals:S.signals,candidates:S.candidatePool,observations:[..._radarPublicObservations.values()],quotes:[...watchQuotes,...Object.values(participationQuotes()).filter(row=>!watchQuotes.some(q=>q.code===row.code))],
@@ -6719,7 +6719,7 @@ async function tick() {
     const returnedCodes = new Set(snaps.map(row => row.code));
     for (const code of requestedCodes) if (!returnedCodes.has(code)) S.inflowHistory.delete(code);
     ingestPx(snaps); // 5秒级tick价并入全市场价表（模拟盘成交/估值用最新价）
-    observePublicRadarQuotes(snaps.filter(q=>plan.marketCodes.includes(q.code)),'original-monitor');
+    if(typeof observePublicRadarQuotes==='function')observePublicRadarQuotes(snaps.filter(q=>plan.marketCodes.includes(q.code)),'original-monitor');
     const alerts = [];let watchChanged=false;
     for(const watched of watchedItems) {
       const q=watchQuotes.find(row=>row.code===watched.code);
