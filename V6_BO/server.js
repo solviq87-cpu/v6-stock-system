@@ -4010,6 +4010,7 @@ function loadAuctionSnapshot() {
 //    云端实例冷启动或被平台回收后，若行情源出网不稳，S.stocks / S.ztPool 会一直空到某次 fetch 成功，
 //    面板与推送整段显 0。这里把每次成功拉到的最后一份好快照落到磁盘，启动即读回，至少先有数据。
 const exchangeRoster = require('./src/server/exchange-roster').createExchangeRoster(__dirname);
+const supplementMarketListings=require('./src/server/exchange-roster').createListingSupplement();
 const STOCKS_SNAP_FILE = path.join(__dirname, 'stocks_snapshot.json');
 const ZTPOOL_SNAP_FILE = path.join(__dirname, 'ztPool_snapshot.json');
 const SECTORS_FILE = path.join(__dirname, 'sectors.json');
@@ -4021,7 +4022,11 @@ function setAllStocks(rows) {
 }
 function marketSnapshotRuntime() {
   return _stocksSnapshotRuntime || (_stocksSnapshotRuntime = require('./src/server/market-snapshot-runtime').createMarketSnapshotRuntime({
-    file: STOCKS_SNAP_FILE, fetchRows: () => em.fetchAllStocks(), now: () => Date.now(),
+    file: STOCKS_SNAP_FILE, fetchRows: async () => {
+      const rows=await em.fetchAllStocks(),now=Date.now();
+      const roster=exchangeRoster.forDay(new Date(now+28800000).toISOString().slice(0,10));
+      return supplementMarketListings(roster,rows,em.fetchBatchSnapshotTx,now);
+    }, now: () => Date.now(),
     onWriteFailure: () => _diskFail('stocks_snapshot.json', true),
     publish: (rows, at, version) => {
       // Stage the synchronous price-cache update so a consumer exception cannot
@@ -5967,7 +5972,8 @@ async function captureAuction(force) {
   // ⚠️ 旧口径要求 open>0，而竞价撮合前 open 普遍为 0 → 竞价期间 valid 几乎为空，
   //    面板显示「有效样本 0 只」、竞价异动整段没内容。竞价未撮合时以 price(虚拟匹配价) 为准。
   const _inAuction = (_ph === 1 || _ph === 2);
-  const valid = snaps.filter(s => s.preClose > 0 && (_inAuction ? s.price > 0 : s.open > 0));
+  const tape=_inAuction?sessionAuctionDisplay(marketDisplaySession(),null,marketRecovery().display()):null;
+  const valid=require('./src/core/auction-source-rows').auctionSourceRows(snaps,_ph,_nd.getTime(),tape);
   // ⛔ 2026-10-28 修（数据准确性 · 空样本不许覆盖好档）：8:30~9:15 盘前重启/手动刷新时，全A快照的
   //    open 还是 0（当天还没开盘）→ 走 phase=0 口径要求 open>0 → valid 必然全空。旧逻辑照样往下算，
   //    把 S.auction 覆写成 strong:[] —— 启动链刚 loadAuctionSnapshot 恢复的最近竞价面板，当场被抹成空白
@@ -5990,9 +5996,9 @@ async function captureAuction(force) {
     return {
       ...((_inAuction || _ph === 3) && s.price > 0 && pxo.px === s.price ? reviewSnapshotFields(s)
         : {quoteAt:null,receivedAt:null,quoteSource:null,canNotify:false,quoteMode:'historical-open-price'}),
-      code: s.code, name: s.name,
+      code: s.code, name: s.name,auctionEvidenceKind:s.auctionEvidenceKind,
       auctionPct: +(((pxo.px - s.preClose) / s.preClose) * 100).toFixed(2),
-      auctionAmount: s.amount || 0,
+      auctionAmount: Number.isFinite(s.amount)?s.amount:null,
       // Preserve original receipt and monetary value separately from the legacy display.
       fourteenAuctionEvidence: { ...reviewSnapshotFields(s), code:s.code, quoteAt:s.quoteAt, receivedAt:s.receivedAt,
         quoteSource:s.quoteSource, quoteMode:s.quoteMode, amount:s.amount,
@@ -6019,7 +6025,7 @@ async function captureAuction(force) {
   let _blocked = 0, _noLd = 0;
   for (const s of valid) {
     const b = auctionBlocked(s);
-    if (b) { _blocked++; if (_blockedArr.length < 12) _blockedArr.push({ code: s.code, name: s.name, why: b }); continue; }
+    if (b) { _blocked++; if (_blockedArr.length < 12) _blockedArr.push({ code: s.code, name: s.name,auctionEvidenceKind:s.auctionEvidenceKind, why: b }); continue; }
     // ⛔ 次新股闸门**没能执行**必须留痕（2026-10-06 修，本轮角度：降级路径与正常路径同一把尺子）。
     //    auctionBlocked 的判据是 `ago != null && ago < 60` —— 而 ago 来自 listedDaysAgo(s.listedDate)，
     //    快照里没有上市日期时它返回 null，这行的结果就是「不拦」。
@@ -6078,7 +6084,7 @@ async function captureAuction(force) {
     //    导致面板/文案/学习库的归属日漂移。
     date: (typeof quoteDayOf === 'function') ? quoteDayOf(Date.now())
       : ((typeof todayStr === 'function') ? todayStr() : ''),
-    time: new Date().toLocaleTimeString('zh-CN'), strong, validCount: valid.length,
+    time: new Date().toLocaleTimeString('zh-CN'), strong, validCount: valid.length,coverageScope:_inAuction?'typed-indicative-observations':'same-session-provider-opening-fields',
     subStrong,   // lz：次强档（温和高开留档，不推送）
     sectors: S.sectors.slice(0, 15), live: _ph >= 1 && _ph <= 2,
     phase: _ph, pxSrc: _inAuction ? '虚拟匹配价' : '开盘价',
@@ -6460,7 +6466,7 @@ function buildAuctionStrongMessage(topN) {
       risk = riskNoteOf({ pct: x.auctionPct || 0, mainPct: x.mainPct || 0 }, { badHit: false });
     } catch {}
     const stop = (x.price > 0) ? (x.price * 0.97).toFixed(2) : '';
-    const amt = (x.auctionAmount || 0) >= 1e8 ? (x.auctionAmount / 1e8).toFixed(2) + '亿'
+    const amt = !Number.isFinite(x.auctionAmount) ? '待核验' : x.auctionAmount >= 1e8 ? (x.auctionAmount / 1e8).toFixed(2) + '亿'
       : (x.auctionAmount || 0) >= 1e4 ? Math.round(x.auctionAmount / 1e4) + '万' : (x.auctionAmount || 0) + '元';
     const mi = (x.mainInflow || 0) >= 1e8 ? (x.mainInflow / 1e8).toFixed(2) + '亿'
       : (x.mainInflow || 0) >= 1e4 ? Math.round(x.mainInflow / 1e4) + '万' : (x.mainInflow || 0) + '元';
@@ -14048,14 +14054,14 @@ async function intradayStrongScan(opts = {}) {
       if (board === 'gem' && !c.startsWith('30')) continue;
       // 只取主板/中小板/创业板（00/60/30），暂不纳入科创/北交（涨跌幅规则差异大、流动性特征不同）
       if (!(c.startsWith('00') || c.startsWith('60') || c.startsWith('30'))) continue;
-      const pct = +s.pct || 0;
-      const speed = +(s.speed || 0);
-      const turnover = +(s.turnover || 0);
-      const amount = +(s.amount || 0);
+      const pct = fundsNumber(s.pct);
+      const speed = fundsNumber(s.speed);
+      const turnover = fundsNumber(s.turnover);
+      const amount = fundsNumber(s.amount);
       const capYi = s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : 0;
 
       // 基础过滤：已启动但还没板、分时未回落、换手温和、成交活跃、市值够
-      if (pct < 2 || pct >= 8) continue;
+      if ([pct,speed,turnover,amount].some(value=>value===null)||pct < 2 || pct >= 8) continue;
       if (speed < 0) continue;
       if (turnover < 2 || turnover > 15) continue;
       if (amount < 2e8) continue;
@@ -14066,10 +14072,10 @@ async function intradayStrongScan(opts = {}) {
 
     const scored = candidates.map(s => {
       const code = s.code, name = s.name;
-      const pct = +s.pct || 0;
-      const speed = +(s.speed || 0);
-      const turnover = +(s.turnover || 0);
-      const amount = +(s.amount || 0);
+      const pct = fundsNumber(s.pct);
+      const speed = fundsNumber(s.speed);
+      const turnover = fundsNumber(s.turnover);
+      const amount = fundsNumber(s.amount);
       const mainPct = fundsNumber(s.mainPct);
       const mainInflow = fundsNumber(s.mainInflow);
       const capYi = s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : 0;
@@ -19428,7 +19434,7 @@ function buildYiErAuctionMessage(items) {
   const inf = v => v >= 1e8 ? (v / 1e8).toFixed(1) + '亿' : Math.round((v || 0) / 1e4) + '万';
   let msg = `═══ 🎯 一进二 · 竞价确认 ═══\n${dstr} 9:25 · 昨日首板票竞价表现\n`;
   items.forEach((x, i) => {
-    const amt = x.auctionAmount >= 1e8 ? (x.auctionAmount / 1e8).toFixed(2) + '亿'
+    const amt = !Number.isFinite(x.auctionAmount) ? '待核验' : x.auctionAmount >= 1e8 ? (x.auctionAmount / 1e8).toFixed(2) + '亿'
       : x.auctionAmount >= 1e4 ? Math.round(x.auctionAmount / 1e4) + '万' : (x.auctionAmount || 0) + '元';
     const mi = x.mainInflow >= 1e8 ? (x.mainInflow / 1e8).toFixed(2) + '亿'
       : x.mainInflow >= 1e4 ? Math.round(x.mainInflow / 1e4) + '万' : (x.mainInflow || 0) + '元';
@@ -20871,7 +20877,7 @@ async function init() {
         //    里面全是昨天的竞价数据（2026-09-29 事故的同类翻版，只是这次不是"迟到"而是"隔天"）。
         //    归属日必须与 quoteDayOf 同日才允许发；不同日 = 判不出今日竞价，重试后如实留痕。
         const _auDay = (typeof quoteDayOf === 'function') ? quoteDayOf(Date.now()) : todayStr();
-        if (!au || au.date !== _auDay || readyCount < 200) {
+        if (!au || au.date !== _auDay || au.phase!==3 || au.coverageScope!=='same-session-provider-opening-fields' || readyCount < 200) {
           if (_inMain) {
             auctionTries++;
             // ⛔ gb 轮：主窗口只剩 40 秒，试 3 轮（约 15 秒）已是这条路能给的极限

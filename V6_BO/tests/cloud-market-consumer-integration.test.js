@@ -19,6 +19,7 @@ test('actual auction acquisition consumes the smallest committed universe instea
  const fresh=previous.slice(0,100).map(row=>({...row,price:10,open:10,quoteAt:now-1000,receivedAt:now}));
  const S={stocks:previous,stocksAt:now-60000,lastPx:new Map()},delays=[];
  const ctx={S,Map,Date:Clock,STOCKS_SNAP_FILE:path.join(root,'stocks.json'),_stocksSnapshotRuntime:null,
+  exchangeRoster:require('../src/server/exchange-roster').createExchangeRoster(root),supplementMarketListings:require('../src/server/exchange-roster').createListingSupplement(),
   require:createRequire(serverFile),em:{fetchAllStocks:async()=>fresh},ingestPx(){},_diskFail:()=>assert.fail('unexpected save failure'),
   isTradeDay:()=>true,quoteDayOf:()=> '20261130',todayStr:()=> '20261130',EM_BACKOFF:{fail:0,until:0},
   console:{log(){},error(){}},setTimeout:(fn,ms)=>{delays.push(ms);fn();return 0;}};

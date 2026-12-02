@@ -315,7 +315,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
       fundsSource: e.fundsSource || null, fundsMethod: e.fundsMethod || null,
       fundsRetrievedAt: e.fundsRetrievedAt ?? null, fundsSourceTimestamp: e.fundsSourceTimestamp ?? null,
       fundsUnit:e.fundsUnit||null,
-      listedDate: Number.isFinite(Number(e.listedDate)) ? Number(e.listedDate) : 0
+      listedDate: toObservedNumber(e.listedDate)
     };
   });
 }
@@ -1692,7 +1692,7 @@ async function fetchBatchSnapshotTx(codes) {
           volume: scaled(f[6]), amount: scaled(f[37], 1e4), turnover: scaled(f[38]),
           high: scaled(f[33]), low: scaled(f[34]), open: scaled(f[5]), preClose: scaled(f[4]),
           mktcap: scaled(f[45], 1e8), floatCap: scaled(f[44], 1e8),
-          speed: 0, listedDate: 0, mainInflow: null, mainPct: null
+          speed: null, listedDate: null, mainInflow: null, mainPct: null
         });
       }
       completed++;

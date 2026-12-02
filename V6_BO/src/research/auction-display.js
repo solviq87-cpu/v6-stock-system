@@ -126,7 +126,7 @@ function createAuctionDisplay({directory,canPersist=()=>true,clock=Date.now,read
           bar.quoteAt>q.receivedAt||knownAt-bar.quoteAt>120000)return;
         const old=s.indicative.get(code);
         if(old&&(bar.quoteAt<old.quoteAt||bar.quoteAt===old.quoteAt&&bar.price===old.price))return;
-        const observation={code,name,day,quoteAt:bar.quoteAt,knownAt,receivedAt:q.receivedAt,price:bar.price,
+        const observation={code,name,day,quoteAt:bar.quoteAt,knownAt,receivedAt:q.receivedAt,price:bar.price,preClose:q.preClose,
           openPct:Math.round((bar.price/q.preClose-1)*10000)/100,source:'东方财富竞价分时'};
         s.series.push(observation);s.indicative.set(code,observation);
       })).finally(()=>{s.indicativeBusy=false;});
@@ -166,7 +166,7 @@ function createAuctionDisplay({directory,canPersist=()=>true,clock=Date.now,read
     }
     const all=[...s.rows.values()];
     const items=all.filter(r=>r.sealSource||r.openPct>=2).sort((a,b)=>Number(!!b.sealSource)-Number(!!a.sealSource)||(b.openPct??-Infinity)-(a.openPct??-Infinity)||(b.amountYuan||0)-(a.amountYuan||0)||a.code.localeCompare(b.code));
-    return {day,items,cutoffReceipt:cutoffArchive.cutoffSummary(s.frozen),indicative:now<at?[...s.indicative.values()].filter(r=>now-r.quoteAt<=120000&&r.openPct>=2).sort((a,b)=>b.openPct-a.openPct):[],printCount:all.filter(r=>r.source).length,channels:{...s.channels},
+    return {day,items,indicativeObserved:now<at?[...s.indicative.values()].filter(r=>now-r.quoteAt<=120000):[],cutoffReceipt:cutoffArchive.cutoffSummary(s.frozen),indicative:now<at?[...s.indicative.values()].filter(r=>now-r.quoteAt<=120000&&r.openPct>=2).sort((a,b)=>b.openPct-a.openPct):[],printCount:all.filter(r=>r.source).length,channels:{...s.channels},
       phase:now<at?'before-match':'matched',scope:'09:25 封板及昨日梯队高开观察',canTrade:false,canNotify:false};
   };
 }

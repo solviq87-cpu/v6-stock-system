@@ -62,10 +62,50 @@ function quoteCounts(roster,rows,batchAt){
      [row.simulated,row.fixture,row.mock,row.synthetic].includes(true)){totals.unknown++;continue;}
   if(dayAt(q.quoteAt)!==roster.day){totals.priorDay++;continue;}
   totals.dated++;times.push(q.quoteAt);
-  if(!Number.isFinite(row.pct))totals.changeUnknown++;
+  if(!Number.isFinite(row.pct)||!(row.volume>0)||row.suspended===true||row.halt===true)totals.changeUnknown++;
   else if(row.pct>0)totals.rising++;else if(row.pct<0)totals.falling++;else totals.flat++;
  }
  return {totals,times:times.sort((a,b)=>a-b)};
+}
+
+// One existing provider batch per acquisition. Remember failed identities so a
+// persistent gap cannot monopolize the whole source budget each time.
+function createListingSupplement(){
+ let prior=null,attempts=new Map();
+ return async function supplement(roster,rows,read,now=Date.now()){
+  if(!roster||dayAt(now)!==roster.day||roster.receivedAt>now||!Array.isArray(rows)||!rows.length)return rows;
+  if(roster!==prior){prior=roster;attempts=new Map();}
+  const supplied=new Set(rows.map(row=>row?.code)),batch=[];
+  for(const code of roster.codes){
+   if(supplied.has(code)){attempts.delete(code);continue;}
+   const last=attempts.get(code);
+   if(last&&now-last.at<900000)continue;
+   if(batch.length<60)batch.push(code);
+  }
+  if(batch.length){
+   for(const code of batch)attempts.set(code,{at:now});
+   try{
+    const requested=new Set(batch),received=new Map();
+    for(const row of await read(batch)){
+     if(!requested.has(row?.code))continue;
+     received.set(row.code,received.has(row.code)?null:row);
+    }
+    for(const [code,row] of received){
+     if(row?.quoteSource!=='tencent'||!Number.isSafeInteger(row.quoteAt)||!Number.isSafeInteger(row.receivedAt)||
+       row.receivedAt<now||row.receivedAt<row.quoteAt||dayAt(row.quoteAt)!==roster.day||
+       !Number.isFinite(row.price)||row.price<=0)continue;
+     attempts.set(code,{at:now,row:{...row,listingSupplement:true,canTrade:false,canNotify:false}});
+    }
+   }catch(error){if(error?.code==='MARKET_RESTRICTED')throw error;}
+  }
+  const extra=[];
+  for(const entry of attempts.values())if(entry.row){
+   const q=entry.row,age=Math.max(now,q.receivedAt)-q.quoteAt;
+   extra.push({...q,quoteFreshness:age>15000?'stale':'recent-unverified',quoteMode:'public-observation',
+    quoteMissingReason:age>15000?'stale':'research-only'});
+  }
+  return extra.length?[...rows,...extra]:rows;
+ };
 }
 
 // Driven by the existing market timer. A completed daily acquisition is immutable.
@@ -101,4 +141,4 @@ function createExchangeRoster(app){
  }
  return {forDay,refresh,display};
 }
-module.exports={createExchangeRoster,reconcile,readRoster,quoteCounts};
+module.exports={createExchangeRoster,reconcile,readRoster,quoteCounts,createListingSupplement};

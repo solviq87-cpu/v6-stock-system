@@ -1,0 +1,141 @@
+{
+  "day": "2026-12-02",
+  "startedAt": 1796221354172,
+  "finishedAt": 1796221356834,
+  "batchReads": [
+    [
+      "600180",
+      "600182",
+      "603030",
+      "688059",
+      "688121",
+      "688496",
+      "000698",
+      "002717"
+    ]
+  ],
+  "source": "original production Tencent targeted batch reader",
+  "scope": "盘后对同日既有报价批次补查，独立记录时点",
+  "before": {
+    "matched": 5573,
+    "absent": 8,
+    "conflict": 0,
+    "unknown": 0,
+    "priorDay": 0,
+    "dated": 5573,
+    "rising": 3803,
+    "falling": 1597,
+    "flat": 173,
+    "changeUnknown": 0
+  },
+  "after": {
+    "matched": 5581,
+    "absent": 0,
+    "conflict": 0,
+    "unknown": 0,
+    "priorDay": 0,
+    "dated": 5581,
+    "rising": 3803,
+    "falling": 1597,
+    "flat": 174,
+    "changeUnknown": 7
+  },
+  "added": [
+    {
+      "code": "600180",
+      "price": 0.81,
+      "quoteAt": 1796199286000,
+      "receivedAt": 1796221356714,
+      "volume": 0,
+      "amount": 0,
+      "quoteSource": "tencent",
+      "quoteFreshness": "stale",
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "code": "600182",
+      "price": 10.43,
+      "quoteAt": 1796199289000,
+      "receivedAt": 1796221356834,
+      "volume": 7053,
+      "amount": 7370000,
+      "quoteSource": "tencent",
+      "quoteFreshness": "stale",
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "code": "603030",
+      "price": 3.48,
+      "quoteAt": 1796199280000,
+      "receivedAt": 1796221356834,
+      "volume": 0,
+      "amount": 0,
+      "quoteSource": "tencent",
+      "quoteFreshness": "stale",
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "code": "688059",
+      "price": 90.55,
+      "quoteAt": 1796199294000,
+      "receivedAt": 1796221356834,
+      "volume": 0,
+      "amount": 0,
+      "quoteSource": "tencent",
+      "quoteFreshness": "stale",
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "code": "688121",
+      "price": 0.4,
+      "quoteAt": 1796199283000,
+      "receivedAt": 1796221356834,
+      "volume": 0,
+      "amount": 0,
+      "quoteSource": "tencent",
+      "quoteFreshness": "stale",
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "code": "688496",
+      "price": 0.58,
+      "quoteAt": 1796199272000,
+      "receivedAt": 1796221356834,
+      "volume": 0,
+      "amount": 0,
+      "quoteSource": "tencent",
+      "quoteFreshness": "stale",
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "code": "000698",
+      "price": 4.37,
+      "quoteAt": 1796199300000,
+      "receivedAt": 1796221356834,
+      "volume": 0,
+      "amount": 0,
+      "quoteSource": "tencent",
+      "quoteFreshness": "stale",
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "code": "002717",
+      "price": 0.45,
+      "quoteAt": 1796199285000,
+      "receivedAt": 1796221356834,
+      "volume": 0,
+      "amount": 0,
+      "quoteSource": "tencent",
+      "quoteFreshness": "stale",
+      "canTrade": false,
+      "canNotify": false
+    }
+  ]
+}

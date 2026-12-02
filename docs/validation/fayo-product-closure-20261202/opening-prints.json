@@ -1,0 +1,67 @@
+{
+  "scope": "盘后读取；只核对逐笔与分时。事前预测及竞价精选表现未验证。",
+  "results": [
+    {
+      "code": "600000",
+      "knownAt": 1796221636763,
+      "inputs": [
+        {
+          "url": "https://stock.gtimg.cn/data/index.php?appn=detail&action=data&c=sh600000&p=0",
+          "bytes": 2534,
+          "sha256": "c94c3ccec10417b03866a383f9fa42d1c25483d57273b3dc95423f9f94105290"
+        },
+        {
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=sh600000",
+          "bytes": 10381,
+          "sha256": "3043948fa66e4f15d4b0a4ff620c3a17978dbb271cba5f03298460ebf432b19e"
+        }
+      ],
+      "confirmedOpening": null
+    },
+    {
+      "code": "000001",
+      "knownAt": 1796221639719,
+      "inputs": [
+        {
+          "url": "https://stock.gtimg.cn/data/index.php?appn=detail&action=data&c=sz000001&p=0",
+          "bytes": 2613,
+          "sha256": "5b760a0171a51351976ff0f2babb25a13622631248d6a5abd0ec55bb54dc0b1e"
+        },
+        {
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=sz000001",
+          "bytes": 10636,
+          "sha256": "bb159013f7e24086f8db8410b347aad4524f3dda898cd18eb7d1f0635ced26bd"
+        }
+      ],
+      "confirmedOpening": {
+        "code": "000001",
+        "name": "平安银行",
+        "day": "2026-12-02",
+        "quoteAt": 1796174700000,
+        "knownAt": 1796221639719,
+        "price": 12.11,
+        "openPct": -0.41,
+        "amountYuan": 15194417,
+        "lots": 12547,
+        "source": "腾讯逐笔成交与当日分时"
+      }
+    },
+    {
+      "code": "600182",
+      "knownAt": 1796221641813,
+      "inputs": [
+        {
+          "url": "https://stock.gtimg.cn/data/index.php?appn=detail&action=data&c=sh600182&p=0",
+          "bytes": 2350,
+          "sha256": "38b1ecfe40e2cc2a3a0912db97abd3adf4a0e14278095f2e6e96b2854e24d263"
+        },
+        {
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=sh600182",
+          "bytes": 9303,
+          "sha256": "61b65447560027b0c39ff996eb5b782297ef7ac991f59ac7bafd0287a3eb6bea"
+        }
+      ],
+      "confirmedOpening": null
+    }
+  ]
+}

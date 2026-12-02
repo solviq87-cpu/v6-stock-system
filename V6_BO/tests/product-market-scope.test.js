@@ -1,12 +1,12 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-const {reconcile,quoteCounts}=require('../src/server/exchange-roster');
+const {reconcile,quoteCounts,createListingSupplement}=require('../src/server/exchange-roster');
 const {monitorPlan}=require('../src/core/monitor-capacity');
 const {intradayDiscoveries}=require('../src/core/intraday-discoveries');
 const {createAuctionDisplay}=require('../src/research/auction-display');
 const day='2026-12-02',at=Date.parse(day+'T09:25:00+08:00');
-const row=(code,extras={})=>({code,name:'研究股票',price:10,quoteAt:at-1000,receivedAt:at,quoteSource:'eastmoney',
+const row=(code,extras={})=>({code,name:'研究股票',price:10,volume:100,quoteAt:at-1000,receivedAt:at,quoteSource:'eastmoney',
  canTrade:true,canNotify:true,pct:4,speed:1,amount:3e8,floatCap:4e9,turnover:3,...extras});
 
 test('exchange join uses identities and acquisition cutoff; quote categories conserve the roster',()=>{
@@ -55,4 +55,37 @@ test('auction freezes the observations actually known by 09:25 and restores iden
  const recovered=visit(createAuctionDisplay(options),570,late);
  assert.deepEqual(recovered.cutoffReceipt,snapshot);assert.equal(recovered.items[0].knownAt,now);
  assert.equal(fs.readFileSync(file,'utf8'),bytes);
+});
+
+
+test('targeted quote recovery retains zero, original time, permissions and retry budget',async()=>{
+ const roster={day,receivedAt:at-1,codes:new Set(['600001','600002','600003'])};
+ const rows=[row('600001')],supplement=createListingSupplement();
+ let calls=0;
+ const read=async codes=>{
+  calls++;assert.deepEqual(codes,['600002','600003']);
+  return [row('600002',{quoteSource:'tencent',volume:0}),row('600003'),row('600003'),row('600004')];
+ };
+ const updated=await supplement(roster,rows,read,at);
+ assert.deepEqual(updated.map(item=>item.code),['600001','600002']);
+ assert.equal(updated[1].quoteAt,at-1000);assert.equal(updated[1].canTrade,false);assert.equal(updated[1].volume,0);
+ const reused=await supplement(roster,rows,read,at+60000);
+ assert.equal(reused[1].quoteAt,updated[1].quoteAt);assert.equal(reused[1].quoteFreshness,'stale');assert.equal(calls,1);
+ assert.equal(quoteCounts(roster,updated,at).totals.changeUnknown,1);
+});
+
+
+test('official auction calculation rejects ordinary prices, stale sessions, duplicate identities and late continuous quotes',()=>{
+ const {auctionSourceRows}=require('../src/core/auction-source-rows');
+ const good=row('600001',{quoteAt:at,receivedAt:at+1000,preClose:9,open:10});
+ assert.equal(auctionSourceRows([good],3,at+30000)[0].auctionEvidenceKind,'provider-opening-field-before-continuous');
+ for(const invalid of [{volume:0},{quoteAt:at-1},{open:null},{quoteSource:'sina'},{sourceConflict:true},{synthetic:true},{receivedAt:at+60000}]){
+  assert.deepEqual(auctionSourceRows([{...good,...invalid}],3,at+30000),[]);
+ }
+ assert.deepEqual(auctionSourceRows([good,good],3,at+30000),[]);
+ assert.deepEqual(auctionSourceRows([good],0,at+360000),[]);
+ assert.deepEqual(auctionSourceRows([good],2,at-2000),[]);
+ const observed={day,code:'600001',name:'研究股票',source:'东方财富竞价分时',quoteAt:at-10000,receivedAt:at-2000,knownAt:at-1500,price:10,preClose:9,openPct:11.11};
+ const [ind]=auctionSourceRows([good],2,at-1000,{day,indicativeObserved:[observed]});
+ assert.equal(ind.amount,null);assert.equal(ind.quoteAt,observed.quoteAt);assert.equal(ind.canNotify,false);
 });
