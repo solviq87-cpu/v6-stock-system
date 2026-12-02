@@ -12839,6 +12839,7 @@ function sharedMarketRead(kind,edit) {
   // The current request's permission projection is not part of the frozen
   // market snapshot. Both clients can reject a changed role before painting.
   state.sessionRole=edit?'edit':'view';
+  state.snapshotSchemaVersion=1;
   // Readiness belongs to the current runtime, not a frozen market card.
   if(edit)state.systemReadiness=systemReadinessFor();else delete state.systemReadiness;
   if(!day){

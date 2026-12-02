@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const {createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,retainMarket,createStateEventParser,createStateEventGate,stateEventReadOptions,followStateStream}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
+const {assertAuthoritySnapshot,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,retainMarket,createStateEventParser,createStateEventGate,stateEventReadOptions,followStateStream}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {resolve,promise};};
 const clock=()=>{let at=0,id=0;const timers=new Map();return {now:()=>at,schedule:(fn,ms)=>{timers.set(++id,{fn,at:at+ms});return id;},cancel:i=>timers.delete(i),advance:ms=>{at+=ms;for(const [i,t]of timers)if(t.at<=at){timers.delete(i);t.fn();}},timers};};
@@ -180,7 +180,7 @@ test('actual app state reader preserves a successful transport read when compone
  const controller=new AbortController(),received={dashboard:{rows:[{code:'600001'},{code:'600002'}]}},errors=[],calls=[];
  const sandbox={role:'edit',sessionController:controller,state:null,online:false,lastRead:0,lastReadMonotonic:0,Date,performance,
   logout:()=>{calls.push('logout');sandbox.role=null;},
-  api:async()=>received,retainMarket,rowsFrom:v=>Array.isArray(v)?v:[],
+  api:async()=>received,assertAuthoritySnapshot,retainMarket,rowsFrom:v=>Array.isArray(v)?v:[],
   quoteTrail:{add:row=>{if(row.code==='600001')throw Error('bad row');calls.push(row.code);}},
   snapshotStatus:()=>{throw Error('label');},main:null,renderRoute:async()=>{throw Error('page');},
   cancelFastRead:()=>calls.push('cancel fast'),configReads:{invalidate:()=>calls.push('invalidate config')},readFavoriteWorkspaces:async()=>{throw Error('favorite');},configListeners:new Set(),
@@ -195,6 +195,7 @@ test('actual app state reader preserves a successful transport read when compone
  const stamp=sandbox.lastRead;sandbox.api=async()=>[];
  assert.equal(await read({manual:true,showSuccess:false},controller),false);
  assert.equal(sandbox.online,false);assert.equal(sandbox.state,received);assert.equal(sandbox.lastRead,stamp);
+ sandbox.api=async()=>({});assert.equal(await read({manual:false},controller),false);assert.equal(sandbox.state,received);assert.equal(sandbox.lastRead,stamp);
  sandbox.api=async()=>({sessionRole:'view',dashboard:{rows:[]}});
  assert.equal(await read({manual:false,showSuccess:false},controller),false);
  assert.ok(calls.includes('logout'));assert.equal(sandbox.state,received,'changed role never paints the new snapshot');

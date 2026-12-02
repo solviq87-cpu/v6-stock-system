@@ -36,3 +36,7 @@ node V6_BO/scripts/fayo-release-handoff.cjs --compare before.json after.json
 ```
 
 原CI verify-web 归档 `fayo-coordination-benchmark.json`、`fayo-release-handoff.json` 与原源码/API审计。报告的SHA须绑定最终接收提交；性能为同输入合成控制组对照，并非实际历史生产版本；发布回执仅证明指定源文件、构建来源与静态产物绑定，不代替实际部署、权限、备份恢复、生产配置继承及真机验收。若标签未变而源文件或产物变化，列入发布前人工核对，不自动升级或回退。
+
+### 状态协议与网络恢复
+
+新 `snapshotSchemaVersion:1` 与 `sessionRole` 为原快照的附加契约；旧客户端忽略新增字段，旧服务缺版本字段时沿用旧契约。新端拒绝无效版本/日期/角色投影；失败不刷新原读取时间。网络恢复验收须覆盖断网期间退出/登录、快速离线上线重复事件、单物理连接、旧请求释放后重连，以及恢复权威状态，不以浏览器联网提示证明服务恢复。原生定向入口：`node --test tests/fayo-network-stream-lifecycle.test.mjs tests/fayo-client.test.js tests/fayo-realtime-coordination.test.mjs tests/fayo-shared-authority-http.test.js`（V6_BO内）。

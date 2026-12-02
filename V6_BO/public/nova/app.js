@@ -2,7 +2,7 @@ import {PRODUCT_GROUPS,visibleProductRows,activeProduct} from './product-workspa
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
 import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge} from './ui.js';
-import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,followStateStream,createSessionRead,createTransportMonitor} from './client.js';
+import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream} from './client.js';
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
 
@@ -460,6 +460,7 @@ async function readState({manual,showSuccess,config=false},controller) {
   if(incoming&&Object.hasOwn(incoming,'sessionRole')&&incoming.sessionRole!==role){
    logout('服务端身份或权限已变化，请重新登录。');return false;
   }
+  assertAuthoritySnapshot(incoming);
   next=retainMarket(state,incoming);
  }catch(error){
   if(!active())return false;
@@ -535,18 +536,18 @@ async function enter(nextRole) {
   if(!controller.signal.aborted&&role==='edit')m.startNoticePolling(context(controller.signal));
  }).catch(()=>{});
 }
-async function subscribeChanges(controller) {
+function subscribeChanges(controller) {
  // All data events invalidate the authoritative snapshot, even outside trading
  // hours. The session queue coalesces bursts without dropping in-flight changes.
- await followStateStream({
-  signal:controller.signal,
-  observe:(kind,value)=>{if(role&&controller===sessionController&&!controller.signal.aborted)transportMonitor.observe(kind,value);},
-  invalidate:type=>{if(role&&controller===sessionController&&!controller.signal.aborted)void refresh(false,stateEventReadOptions(type));},
+ return createNetworkStream({signal:controller.signal,run:streamSignal=>followStateStream({
+  signal:streamSignal,
+  observe:(kind,value)=>{if(role&&controller===sessionController&&!controller.signal.aborted&&!streamSignal.aborted)transportMonitor.observe(kind,value);},
+  invalidate:type=>{if(role&&controller===sessionController&&!controller.signal.aborted&&!streamSignal.aborted)void refresh(false,stateEventReadOptions(type)).catch(reportReadFailure('stream refresh'));},
   open:signal=>{
    const token=getSession(),query=new URLSearchParams({dev:deviceId(),dname:'绯曜设备'});
    return fetch('/api/stream?'+query,{headers:{Accept:'text/event-stream',...(token?{Authorization:'Bearer '+token,'X-QD-Token':token}:{})},cache:'no-store',credentials:'same-origin',signal});
   }
- });
+ }),onError:reportReadFailure('stream lifecycle')});
 }
 
 function showGate(message='') {
@@ -716,7 +717,7 @@ addEventListener('hashchange',event=>{
 addEventListener('beforeunload',event=>{
  if(pendingSettings()){event.preventDefault();event.returnValue='';}
 });
-addEventListener('offline',()=>{online=false;snapshotStatus();});
+addEventListener('offline',()=>{online=false;cancelFastRead();if(role){transportMonitor.observe('fault','network');transportMonitor.observe('retry',null);}snapshotStatus();});
 addEventListener('online',()=>{if(!role&&getSession())void restoreSession();});
 document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&role){event.preventDefault();openSearch();}});
 async function restoreSession(){

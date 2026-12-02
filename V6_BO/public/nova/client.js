@@ -1,8 +1,22 @@
 const MARKET_FIELDS=['dashboard','pool','global','external','sectors','auction','ztPool','ztPre','trendScan','steadyUp','trendPool','smallyang','mainline','buzhang','pre','myrules','nextplan','signals'];
 const populated=value=>Array.isArray(value)?value.length>0:value&&typeof value==='object'?Object.keys(value).length>0:value!=null;
+const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+export function assertAuthoritySnapshot(value){
+ if(!record(value)||!Object.keys(value).length)throw Error('服务端没有返回可用状态');
+ if(Object.hasOwn(value,'snapshotSchemaVersion')){
+  const day=value.marketClock?.day;
+  if(value.snapshotSchemaVersion!==1||!['edit','view'].includes(value.sessionRole)||!record(value.dashboard)||
+   !record(value.marketClock)||typeof value.marketClock.trading!=='boolean'||
+   typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||
+   !Number.isFinite(Date.parse(day+'T00:00:00Z'))||new Date(Date.parse(day+'T00:00:00Z')).toISOString().slice(0,10)!==day)
+   throw Error('状态协议版本或必要字段无法核验');
+  if(value.sessionRole==='view'&&Object.hasOwn(value,'systemReadiness'))throw Error('状态权限投影无法核验');
+ }
+ return value;
+}
 export function retainMarket(previous,incoming) {
   if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw Error('服务端没有返回可用状态');
-  if(incoming.needAuth||incoming.needPassword||incoming.invalid||incoming.ok===false||(incoming.locked&&incoming.readOnly!==true)||(previous?.role&&incoming.role&&previous.role!==incoming.role))return incoming;
+  if(incoming.needAuth||incoming.needPassword||incoming.invalid||incoming.ok===false||(incoming.locked&&incoming.readOnly!==true)||(previous?.role&&incoming.role&&previous.role!==incoming.role)||(incoming.sessionRole&&previous?.sessionRole!==incoming.sessionRole))return incoming;
   if(!previous||!(incoming.trading===false||incoming.isSnapshot===true||incoming.dashboard?.isSnapshot===true))return incoming;
   const next={...incoming};
   // Server-owned review rows and their source metadata must never be restored independently.
@@ -12,7 +26,7 @@ export function retainMarket(previous,incoming) {
   }
   // Relay rows are private. A server permission projection must clear them;
   // only an empty, still-authorized closed-session read may recover old rows.
-  const relayDenied=incoming.role==='view'||incoming.readOnly===true||incoming.paper?.hidden===true||incoming.yier?.hidden===true||incoming.lianban?.hidden===true;
+  const relayDenied=incoming.sessionRole==='view'||incoming.role==='view'||incoming.readOnly===true||incoming.paper?.hidden===true||incoming.yier?.hidden===true||incoming.lianban?.hidden===true;
   if(!relayDenied)for(const [key,dayKey]of [['yierList','yierAsOf'],['lianbanList','lianbanAsOf']]){
     if((!Array.isArray(next[key])||!next[key].length)&&Array.isArray(previous[key])&&previous[key].length){
       next[key]=previous[key];next[dayKey]=previous[dayKey]||'';keepFieldDay(key);
@@ -24,7 +38,7 @@ export function retainMarket(previous,incoming) {
   if(!incoming.abMove?.items?.length&&previous.abMove?.items?.length){next.abMove=previous.abMove;keepFieldDay('abMove');}
   if(incoming.dashboard&&previous.dashboard) {
     const dashboard={...incoming.dashboard};
-    for(const key of ['rows','indices','strategies','counts','mood','pushes'])if(!populated(dashboard[key])&&populated(previous.dashboard[key]))dashboard[key]=previous.dashboard[key];
+    for(const key of ['rows','indices','strategies','counts','mood','pushes'])if(!(key==='pushes'&&relayDenied)&&!populated(dashboard[key])&&populated(previous.dashboard[key]))dashboard[key]=previous.dashboard[key];
     if(!Array.isArray(incoming.dashboard.rows)||!incoming.dashboard.rows.length){
       if(previous.dashboard.rows?.length){dashboard.counts=previous.dashboard.counts;dashboard.strategies=previous.dashboard.strategies;dashboard.snapshotDay=previous.dashboard.snapshotDay||previous.snapshotDay;dashboard.snapshotRetained=true;dashboard.isSnapshot=true;keepFieldDay('dashboard',dashboard.snapshotDay||'');}
     }
@@ -371,4 +385,39 @@ export function createTransportMonitor({clock=()=>performance.now(),wall=()=>Dat
   return {scope:'current-browser-session',pending,windowSize:rows.length,capacity:cap,p95Ms:times.length?times[Math.ceil(times.length*.95)-1]:null,groups,stream:{...stream},recent:rows.slice(-8).reverse().map(r=>({...r}))};
  }
  return {begin,observe,reset,snapshot};
+}
+
+
+export function createNetworkStream({run,signal,network=globalThis.window,onError=()=>{}}){
+ let current=null,stopped=false,wanted=false;
+ const online=()=>network?.navigator?.onLine!==false;
+ const active=()=>!stopped&&!signal?.aborted;
+ const close=()=>{wanted=false;current?.abort();};
+ const start=()=>{
+  if(!active()||!online())return;
+  if(current){if(current.signal.aborted)wanted=true;return;}
+  wanted=true;
+  const attempt=new AbortController();current=attempt;wanted=false;
+  void Promise.resolve().then(()=>{
+   if(!active()||attempt.signal.aborted)return;
+   return run(attempt.signal);
+  }).catch(error=>{
+   if(active()&&!attempt.signal.aborted)try{onError(error);}catch{}
+  }).finally(()=>{
+   if(current!==attempt)return;
+   current=null;
+   // Reconnect only after a newly observed online event, not a busy loop
+   // when the underlying runner itself unexpectedly terminates.
+   if(wanted&&active()&&online())start();
+  });
+ };
+ function stop(){
+  if(stopped)return;stopped=true;close();
+  signal?.removeEventListener('abort',stop);
+  network?.removeEventListener('online',start);network?.removeEventListener('offline',close);
+ }
+ if(signal?.aborted){stop();return stop;}
+ signal?.addEventListener('abort',stop,{once:true});
+ network?.addEventListener('online',start);network?.addEventListener('offline',close);
+ start();return stop;
 }
