@@ -13,6 +13,9 @@ export function keyboardViewport({mobile,editable,layoutHeight,baselineHeight,vi
  return {top,height,inset:overlap};
 }
 export function attachMobileViewport(win=window,doc=document){
+ // Embedded readers and partial browser environments may omit viewport APIs.
+ // This optional presentation enhancement must never prevent app startup.
+ if(!doc?.documentElement||typeof win?.matchMedia!=='function'||typeof win.requestAnimationFrame!=='function'||typeof win.cancelAnimationFrame!=='function')return ()=>{};
  const root=doc.documentElement,viewport=win.visualViewport;
  const media=win.matchMedia('(max-width:820px), (max-width:1024px) and (pointer:coarse)');
  const editable=()=>{const node=doc.activeElement;return !!node&&!node.disabled&&!node.readOnly&&
