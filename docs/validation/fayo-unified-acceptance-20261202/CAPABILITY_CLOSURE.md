@@ -1,6 +1,6 @@
 ## 第三批20项原能力：资产、权威账户及授权路径（候选，未部署）
 
-原生双端→原HTTP→原文件/接口读回覆盖：holdings.read/remove/clear/capital/cfg/check、authority.read/audit/configure/settle/preview-risk-evidence-import/import-risk-evidence-batch/risk-evidence-status、online/pendingList/revoke/phone/authCode/bindPhone/pushLog。40个开发源码案例通过；最终准确提交及完整CI另验。
+原生双端→原HTTP→原文件/接口读回覆盖：holdings.read/remove/clear/capital/cfg/check、authority.read/audit/configure/settle/preview-risk-evidence-import/import-risk-evidence-batch/risk-evidence-status、online/pendingList/revoke/phone/authCode/bindPhone/pushLog。准确代码检查点 `b8572a875eb57af15ed238db8750a6f720275955` 的40个双端原生案例及67项原有定向回归通过（0失败/跳过/取消）。原始回执见 `validation/capability-account-paths/`；最终HEAD完整CI另验。
 
 资本设置的正式前端沿用既有cfg合并保存，不重复增加独立capital表单；本批证明该原有业务语义和持久化等价，不谎称前端调用单独capital动作。账户仓位由原模拟订单/成交引擎及原2026交易日历建立，权益结算先拒绝错误数量且不改现金，再通过原确认流程将匹配凭据入账并读回原账本。风控只在隔离账户设置，不改生产阈值。证据预检原文件字节不变，正式导入需要明确确认；齐备提示不视为交易许可。设备撤权后旧令牌不再是编辑身份。一次性授权码只在页面临时展示并隐藏，回执不保存码值；找回标识为隔离合成输入，无短信/飞书发送。
 
