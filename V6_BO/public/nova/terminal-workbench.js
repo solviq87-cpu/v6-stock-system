@@ -1,3 +1,4 @@
+import {opportunityRadarPanel} from './opportunity-radar.js';
 import {sectorRoles,roleBadge,recordedRole,observedBadge} from './stock-roles.js';
 // V6 unified financial terminal: presentation only.
 // All figures come from the existing authenticated state and retain their original evidence.
@@ -343,7 +344,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
   ['龙头榜','opportunities','relay-first','spark'],['K线图谱','pulse','market-overview','pulse'],
   ['回测','lab','backtest','lab'],['模拟盘','assets','paper','assets']
  ],ctx,'fy-reference-mobile-links');
- const brief=reviewOnly?null:createDecisionBrief(ctx);
+ const brief=reviewOnly?null:createDecisionBrief(ctx,{separateWeather:true});
  const home=reviewOnly?null:createTradingHome(ctx,accountPanel,brief);
  const candidateSlot=adaptivePanel('收盘与策略精选',candidates),fundsSlot=adaptivePanel('板块资金',fundsPanel);
  if(reviewOnly){
@@ -355,7 +356,8 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
    strategiesPanel,decisionsHost,riskPanel,syncPanel,mobileLinks,quick);
   const more=h('details',{class:'fy-home-research'},h('summary',{},h('strong',{},'更多研究'),
    h('span',{},'复盘、策略与同步')),researchBody);
-  view.append(createDecisionHome(ctx,brief),createRiskSummary(ctx),home.market,home.opportunity,home.risk,createIntelligenceCenter(ctx),...(ctx.canEdit?[renderEvolutionPriority(ctx)]:[]),more);
+  brief.weather.classList.add('fy-radar-market-weather');
+  view.append(brief.weather,opportunityRadarPanel(ctx,{preview:true}),createDecisionHome(ctx,brief),createRiskSummary(ctx),home.market,home.opportunity,home.risk,createIntelligenceCenter(ctx),...(ctx.canEdit?[renderEvolutionPriority(ctx)]:[]),more);
   if(ctx.canEdit===true){
    const readinessBody=h('div',{'aria-live':'polite'}),readinessPanel=h('details',{class:'fy-details','data-system-readiness':true},
     h('summary',{},'系统运行就绪度'),readinessBody);

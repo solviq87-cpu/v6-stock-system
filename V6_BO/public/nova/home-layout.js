@@ -87,7 +87,7 @@ export function createTradingHome(ctx,accountPanel,brief){
  const featured=h('div',{class:'fy-home-featured','aria-label':'系统精选'});
  let active='ranked';
  const opportunity=h('section',{class:'fy-home-section fy-home-opportunity','aria-label':'今日机会'},
-  h('header',{},h('h2',{},'今日机会'),go),intradayDiscoveryPanel(ctx,{preview:true}),h('p',{class:'fy-muted'},'下方为研究观察，与上方后台正式决策分开。'),featured,tabList,detail,button('集合竞价与冻结回执',()=>ctx.navigate('opportunities','auction'),'quiet'));
+  h('header',{},h('h2',{},'今日机会'),go),h('p',{class:'fy-muted'},'下方为研究观察，与上方后台正式决策分开。'),featured,tabList,detail,button('集合竞价与冻结回执',()=>ctx.navigate('opportunities','auction'),'quiet'));
  const riskFacts=h('div',{class:'fy-home-risk-facts'}),portfolio=h('div',{class:'fy-home-portfolio'});
  const positionCount=h('small',{class:'fy-home-position-count'});
  const risk=h('section',{class:'fy-home-section fy-home-risk','aria-label':'风险与持仓'},

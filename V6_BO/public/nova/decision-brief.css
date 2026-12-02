@@ -103,3 +103,9 @@
 .fy-pick-review summary{min-height:44px;align-content:center;cursor:pointer}
 
 .fy-pick-review{scroll-margin-block:65px}.fy-pick-review small{color:#545160}
+
+/* Existing detailed market explanation remains reachable, while actionable
+   plans and the independent radar share the first screen. */
+.fy-brief-board>.fy-brief-hero-slot{order:1;padding:0;border:0;background:none}
+.fy-brief-board[data-has-plans=true]>.fy-brief-hero-slot{order:5}
+.fy-brief-hero-slot>summary{min-height:44px}
