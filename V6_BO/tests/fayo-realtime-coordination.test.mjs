@@ -212,6 +212,17 @@ test('actual app state reader preserves a successful transport read when compone
  assert.equal(await read({manual:false,invalidate:true},controller),true);
  assert.equal(metadata.at(-1).receiptOnlyResearchChange,undefined);assert.equal(metadata.at(-1).invalidate,true);
  assert.ok(calls.includes('decision invalidated'));
+ sandbox.state={dashboard:{rows:[]},pushLogRevision:{boot:1,revision:1}};
+ sandbox.api=async()=>({dashboard:{rows:[]},pushLogRevision:{boot:1,revision:2}});
+ assert.equal(await read({manual:false},controller),true);
+ assert.deepEqual(Array.from(metadata.at(-1).domains||[]),['push']);assert.equal(metadata.at(-1).invalidate,true);
+ sandbox.state={dashboard:{rows:[]},pushLogRevision:{boot:1,revision:1}};
+ assert.equal(await read({manual:false,invalidate:true},controller),true);
+ assert.equal(metadata.at(-1).domains,undefined,'unknown authority recovery must never narrow to the coincident push change');
+ sandbox.state={dashboard:{rows:[]},pushLogRevision:{boot:1,revision:1}};
+ sandbox.api=async()=>({dashboard:{rows:[]},pushLogRevision:{boot:2,revision:1}});
+ assert.equal(await read({manual:false,invalidate:true,domains:['push']},controller),true);
+ assert.equal(metadata.at(-1).domains,undefined,'a server restart requires full authority recovery even during a scoped push refresh');
  sandbox.state={dashboard:{rows:[]},learningRevision:'before',pushLogRevision:{boot:1,revision:1}};
  sandbox.api=async()=>({dashboard:{rows:[]},learningRevision:'after',pushLogRevision:{boot:2,revision:1}});
  assert.equal(await read({manual:false},controller),true);assert.equal(metadata.at(-1).receiptOnlyResearchChange,undefined);

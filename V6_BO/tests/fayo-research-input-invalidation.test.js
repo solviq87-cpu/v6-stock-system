@@ -37,6 +37,12 @@ test('background automatic reads do not supersede an in-flight explicit read',as
  const pending=button.click();automatic[0].invalidate({domains:['research']});await automatic[0].run({});assert.equal(calls,1);
  resolve({value:'explicit result'});await pending;assert.equal(w.output.firstChild?.value,'explicit result');
 });
+test('scoped delivery changes preserve edited manual research while the automatic card stays quiet',async()=>{
+ const {w,automatic,edit}=fixture();let calls=0;edit();
+ const button=w.action('read',async()=>{calls++;return {value:0};},{auto:true});
+ await button.click();automatic[0].invalidate({domains:['push']});await automatic[0].run({});
+ assert.equal(w.output.firstChild?.value,0);assert.equal(calls,1);
+});
 test('withdrawn evidence and unknown authority changes still invalidate an explicit pending result',async()=>{
  for(const meta of [{domains:['evidence','research','risk']},{}]){
   const {w,automatic}=fixture();let resolve;const button=w.action('run',()=>new Promise(r=>resolve=r),{archive:'systems'});
