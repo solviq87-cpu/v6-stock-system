@@ -436,6 +436,7 @@ async function checkWorkspaceTabs(page,width){
     await page.waitForFunction(value=>location.hash==='#/'+value&&
      document.querySelector('.fy-workspace-nav [aria-current="page"]')?.dataset.workspaceRoute===value&&
      !!document.querySelector('.fy-main>:not(.fy-loading)'),child);
+    assert.equal(await page.locator('.fy-main').getAttribute('data-fy-current-route'),child,'visible workspace records the actual destination');
     assert.ok(['lab/strategies','settings/channels','opportunities/scan'].includes(child)||await tabs.locator('[data-current="true"]').getAttribute('data-workspace-tab')===label);
     assert.doesNotMatch(await page.locator('.fy-main').innerText(),/该工作空间暂时未能打开/);
     if(child==='assets/paper'){
@@ -518,6 +519,11 @@ const runChecks=async()=>{
     await plain.click();await page.waitForFunction(()=>document.getElementById('fy-test-professional')?.open===false);
     assert.equal(await risk.evaluate(node=>node.open),true);
     assert.equal(await marked.textContent(),'fy-test-professionalisolated original evidence');
+    await page.evaluate(()=>{const n=document.getElementById('fy-test-risk');n.dataset.fyProfessional='true';});
+    await page.waitForFunction(()=>document.getElementById('fy-test-risk')?.open===false);
+    await pro.click();await page.waitForFunction(()=>document.getElementById('fy-test-risk')?.open===true);
+    await page.evaluate(()=>{const n=document.getElementById('fy-test-risk');delete n.dataset.fyProfessional;});
+    await plain.click();assert.equal(await risk.evaluate(node=>node.open),true,'removed passive marker must not close ordinary risk content');
     await page.evaluate(()=>document.getElementById('fy-reading-mode-isolated-fixture')?.remove());
    }
    const shellTouch=await verifyMobileShell(page,width);

@@ -102,18 +102,33 @@ export function h(tag, attrs = {}, ...children) {
 // click, navigation, approval or a second calculation when the mode changes.
 export function createReadingMode(host,{signal,Observer=globalThis.MutationObserver}={}){
  const selector='details[data-fy-professional="true"]',seen=new WeakSet();
+ const activeControls='form,button,input,select,textarea,[contenteditable]:not([contenteditable="false"]),[data-setting-form]';
  let mode='plain',stopped=!!signal?.aborted,observer;
  function sync(node,force=false){
   if(stopped||!node||!host.contains(node))return;
   const nodes=[...(node.matches?.(selector)?[node]:[]),...(node.querySelectorAll?.(selector)||[])];
-  for(const detail of nodes)if(force||!seen.has(detail)){seen.add(detail);detail.open=mode==='professional';}
+  for(const detail of nodes){
+   // An explicitly marked disclosure can acquire controls during reconciliation.
+   // Never automatically open or close an action/form container.
+   if(detail.querySelector?.(activeControls)){seen.delete(detail);continue;}
+   if(force||!seen.has(detail)){seen.add(detail);detail.open=mode==='professional';}
+  }
  }
  function stop(){if(stopped)return;stopped=true;observer?.disconnect();signal?.removeEventListener('abort',stop);}
  if(!stopped){
   sync(host);
   if(typeof Observer==='function'){
-   observer=new Observer(records=>{for(const record of records)for(const node of record.addedNodes)sync(node);});
-   observer.observe(host,{childList:true,subtree:true});
+   observer=new Observer(records=>{
+    for(const record of records){
+     if(record.type==='attributes'){
+      const node=record.target;if(!host.contains(node))continue;
+      if(!node.matches?.(selector)){seen.delete(node);continue;}
+      if(record.oldValue!=='true')seen.delete(node);
+      sync(node);
+     }else for(const node of record.addedNodes||[])sync(node);
+    }
+   });
+   observer.observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['data-fy-professional'],attributeOldValue:true});
   }
   signal?.addEventListener('abort',stop,{once:true});
  }
@@ -142,7 +157,13 @@ const plainResearchTerms=Object.freeze({
  '主力净额':'供应商按订单大小等规则估算的净额，不是已认证机构真实资金流。',
  '情绪周期':'用多日涨跌停、开板和题材等数据判定市场情绪，不等于胜率。',
  '共振':'多套策略条件相符，可能共用报价，不等于独立验证。',
- '最大回撤':'从历史高点到之后低点的最大跌幅，不是未来损失上限。'
+ '最大回撤':'从历史高点到之后低点的最大跌幅，不是未来损失上限。',
+ '成交集中度（HHI）':'用各股票成交额占比的平方和衡量集中程度；需要同一统计范围和有效分母。',
+ '滑点':'计划价格与实际成交价格的差额，可能增加交易成本。',
+ 'T+1':'A股普通股票当日买入通常不能当日卖出，实际可卖数量以原账户规则为准。',
+ '独立成熟样本':'已经到达验证期限且具备独立统计依据的样本；同一股票多策略或多期限记录不能直接当成独立样本。',
+ '样本外验证':'使用没有参与训练或调参的样本检验策略，不等于未来收益保证。',
+ '可用资金':'账户当前按原规则可使用的资金，不等于未扣除冻结和其他限制的账面现金。'
 });
 export function plainResearchMeaning(term){return Object.hasOwn(plainResearchTerms,term)?plainResearchTerms[term]:null;}
 export const professionalDetails=(label,...children)=>h('details',{class:'fy-details','data-fy-professional':'true'},h('summary',{},label),...children);

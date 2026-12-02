@@ -1,4 +1,4 @@
-import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations} from './product-workspaces.mjs';
+import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations,workspaceSubLabel} from './product-workspaces.mjs';
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
 import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge,createReadingMode} from './ui.js';
@@ -309,7 +309,9 @@ function createFrame() {
    for(const [key,b]of readingButtons)b.setAttribute('aria-pressed',String(key===mode));
   },'quiet');control.setAttribute('aria-pressed',String(mode==='plain'));readingButtons.set(mode,control);
  }
- const readingControls=h('div',{class:'fy-reading-mode',role:'group','aria-label':'信息展示模式'},...readingButtons.values());
+ const readingControls=h('div',{class:'fy-reading-mode',role:'group','aria-label':'信息展示模式','aria-describedby':'fy-reading-mode-description'},...readingButtons.values(),h('span',{class:'fy-mode-description',id:'fy-reading-mode-description'},'普通模式先读结论、依据与风险；专业模式展开已标记的被动证据。两种模式使用同一数据，不改变权限、交易规则或实际操作。'));
+ readingButtons.get('plain').title='先读结论、依据与风险；原始资料仍可展开';
+ readingButtons.get('professional').title='展开已标记的专业证据，不改变业务数据或权限';
  const workspaceTitle=h('div',{class:'fy-workspace-heading'},productBar,h('div',{class:'fy-workspace-actions'},readingControls,favoriteButton));
  // The compact dock uses the same role-filtered destinations as the desktop.
  const quick=visibleProductRows(role).filter(([id])=>['home','market','picks',role==='edit'?'portfolio':'notice'].includes(id));
@@ -350,7 +352,10 @@ async function renderRoute() {
  frame.dataset.workspace=workspace;
  const [productId,productTitle]=activeProduct(route.view,sub||'overview');
  rememberProduct(productId);
- productBar.replaceChildren(h('small',{},PRODUCT_GROUPS.find(([,items])=>items.some(([id])=>id===productId))?.[0]||'决策终端'),h('h1',{},productTitle));
+ const productGroup=PRODUCT_GROUPS.find(([,items])=>items.some(([id])=>id===productId))?.[0]||'决策终端';
+ const leafLabel=workspaceSubLabel(Object.values(WORKSPACE_ROUTES).flat(),role,route.view,sub||'overview');
+ productBar.replaceChildren(h('small',{},productGroup+(leafLabel&&leafLabel!==productTitle?' / '+leafLabel:'')),h('h1',{},productTitle));
+ main.dataset.fyCurrentRoute=route.view+'/'+(sub||'overview');
  paintFavorite();
  for(const link of frame.querySelectorAll('[data-product]')){
   if(link.dataset.product===productId)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');

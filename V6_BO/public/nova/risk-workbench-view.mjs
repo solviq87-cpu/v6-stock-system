@@ -200,7 +200,7 @@ function equityPanel(report){
     note(e?.cashMovements?.note||'资金变动证据不足时不计算连续收益。'),
     ...list(report.equityMissingMessages).map(value=>note(value)),
     note(history?.note||'权益观察尚未形成连续区间，已结算收益曲线不能替代账户回撤。'),
-    h('details',{class:'fy-details',id:'risk-equity-history'},h('summary',{},'权益来源、观察区间与缺档'),
+    h('details',{class:'fy-details','data-fy-professional':'true',id:'risk-equity-history'},h('summary',{},'权益来源、观察区间与缺档'),
       note('观察 '+dateTime(history?.from)+' 至 '+dateTime(history?.to)+' · '+(history?.sampleCount??'未知')+' 个采样'),
       note('常规采样间隔 '+(finite(history?.samplingIntervalMs)?history.samplingIntervalMs/1000+' 秒':'未知')+'；缺档单列，不补造中间权益。'),
       history?.truncated?note('当前仅展示有界窗口，不能代表全历史最大回撤。'):null,
@@ -315,7 +315,7 @@ function stressPanel(report){
         note(row.note||'可卖数量尚须原时段、价格、流动性及权限门禁核验，不保证成交。'),
         row.estimatedLoss===null?note('已覆盖部分损失估计 '+yuan(row.coveredLossEstimate)+'；完整情景损失仍未知。'):null,
         table(['股票','估计损失','可卖数量','暂不可卖数量'],list(row.positions||row.rows).map(p=>[p.symbol,yuan(p.estimatedLoss),val(p.sellableQuantity),val(finite(p.quantity)&&finite(p.sellableQuantity)?p.quantity-p.sellableQuantity:null)]))))),
-    h('details',{class:'fy-details',id:'risk-classification-sources'},h('summary',{},'当时有效的分类来源'),
+    h('details',{class:'fy-details','data-fy-professional':'true',id:'risk-classification-sources'},h('summary',{},'当时有效的分类来源'),
       ...list(stress?.classifications).map(row=>h('div',{},h('strong',{},row.symbol+' · '+(evidence[row.status]||'分类未知')),
         ...list(row.reasons).map(reason=>note(reason)),
         table(['来源 / 原始引用','版本','首次已知','发布时点','生效起点','有效截止'],list(row.sourceRefs).map(ref=>[
