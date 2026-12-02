@@ -344,7 +344,7 @@ function paper(ctx,ledger=false) {
   };
   host.append(asyncRegion(ctx,load,(data,reload)=>{
     reloadAccounts=reload;
-    const opened=new Set([...host.querySelectorAll('[data-execution-evidence] details[open][id]')].map(node=>node.id));
+    const opened=new Set([...host.querySelectorAll('[data-execution-evidence] details[open][id], details[data-paper-maintenance][open][id]')].map(node=>node.id));
     const records=data?.paper||{};if(records.hidden===true)return privateView();return el('div',{class:'fy-stack'},['pool','pre'].map(key=>{
       const account=records[key];if(!account||typeof account!=='object'||Array.isArray(account))return panel(key==='pool'?'策略跟踪账户':'机会预选账户','',empty('账户数据尚未返回'));
       if(ledger)return renderLedgerAccount(account,key,ctx);
@@ -368,7 +368,9 @@ function paper(ctx,ledger=false) {
       const initial=input('amount',account.initial??'','number',{min:10000,max:1e9,step:1,required:true});
       const maintain=form('账户维护','调整本金或修复记录前，请核对将影响的账户。',[field('新本金（元）',initial)],'预览本金调整',async values=>{const amount=Number(values.get('amount'));review(ctx,host,'调整模拟账户本金',`将 ${account.name||key} 的本金改为 ${yuan(amount)}，保留当前持仓与流水。`,()=>mutation(ctx,'/api/paper',{account:key,action:'setInitialKeep',amount},reload));return{note:'请在上方预览中确认执行'};});
       maintain.append(el('div',{class:'fy-toolbar'},action('重新开始账户',()=>review(ctx,host,'重置模拟账户',`将清空 ${account.name||key} 的持仓与交易记录，本金回到 ${yuan(account.initial)}。`,()=>mutation(ctx,'/api/paper',{account:key,action:'reset'},reload)),'danger'),action('改本金并清空记录',()=>{const amount=Number(initial.value);if(!Number.isFinite(amount)||amount<10000||amount>1e9)return ctx.notify('本金需在1万至10亿之间','error');review(ctx,host,'改本金并重新开始',`本金将改为 ${yuan(amount)}，同时清空本账户持仓与交易记录。`,()=>mutation(ctx,'/api/paper',{account:key,action:'setInitial',amount},reload));},'danger'),action('核对并修复仓位',()=>review(ctx,host,'按完整流水修复仓位','服务端将按原有权威规则处理；副本只转交主实例，不用本地混合流水重建。',()=>mutation(ctx,'/api/paper',{account:key,action:'repairPositions'},reload))),action('归档多余流水',()=>review(ctx,host,'归档未匹配的流水','以账户现有仓位为准，服务端会把未匹配的流水移入归档，保留证据。',()=>mutation(ctx,'/api/paper',{account:key,action:'archivePhantomTrades'},reload)))));
-      card.append(el('details',{class:'fy-advanced'},el('summary',{},'维护与校验'),maintain));return card;
+      const maintenanceId='fy-paper-maintenance-'+key;
+      const maintenance=el('details',{class:'fy-advanced',id:maintenanceId,'data-paper-maintenance':key},el('summary',{},'维护与校验'),maintain);
+      maintenance.open=opened.has(maintenanceId);card.append(maintenance);return card;
     }));
   }));return host;
 }
