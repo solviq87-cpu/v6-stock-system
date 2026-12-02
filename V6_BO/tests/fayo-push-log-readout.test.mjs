@@ -153,3 +153,40 @@ test('leaving the last configuration view rejects a pending read from that view'
  const stop2=reader.subscribe(()=>{});const fresh=reader.refresh();await Promise.resolve();pending[1].resolve(configured(2));await fresh;pending[0].resolve(configured(1));await old;
  assert.equal(reader.snapshot().settings.revision,2);stop2();
 });
+
+const readerTick=()=>new Promise(resolve=>setImmediate(resolve));
+test('synchronous invalidation during loading cannot leave a dead flight blocking a normal retry',async()=>{
+ let reads=0,cancel=true;
+ const reader=createChannelStatusReader({clock:()=>1000,read:async()=>configured(++reads)});
+ const stop=reader.subscribe(()=>{if(cancel&&reader.snapshot().status==='loading'){cancel=false;reader.invalidate('fixture');}});
+ await readerTick();assert.equal(reads,0);await reader.refresh();
+ assert.equal(reads,1);assert.equal(reader.snapshot().status,'ready');stop();
+});
+test('leaving the last view during loading cancels the read before transport begins',async()=>{
+ const ctrl=new AbortController();let reads=0;
+ const reader=createChannelStatusReader({read:async()=>configured(++reads)});
+ reader.subscribe(()=>{if(reader.snapshot().status==='loading')ctrl.abort();},ctrl.signal);
+ await readerTick();assert.equal(reader.hasSubscribers(),false);assert.equal(reads,0);
+ const stop=reader.subscribe(()=>{});await reader.refresh();assert.equal(reader.snapshot().status,'ready');assert.equal(reads,1);stop();
+});
+test('a consumer detached during initial paint does not start a request',async()=>{
+ const ctrl=new AbortController();let reads=0;
+ const reader=createChannelStatusReader({read:async()=>configured(++reads)});
+ reader.subscribe(()=>ctrl.abort(),ctrl.signal);await readerTick();
+ assert.equal(reader.hasSubscribers(),false);assert.equal(reads,0);
+});
+test('a throwing initial paint does not block a healthy subscriber or break cleanup',async()=>{
+ let reads=0;
+ const reader=createChannelStatusReader({read:async()=>configured(++reads)});
+ const stopBad=reader.subscribe(()=>{throw Error('fixture');});
+ const stopGood=reader.subscribe(()=>{});await reader.refresh();
+ assert.equal(reader.snapshot().status,'ready');assert.equal(reads,1);stopBad();stopGood();assert.equal(reader.hasSubscribers(),false);
+});
+test('reentrant forced refresh during loading keeps latest request deduplicated',async()=>{
+ let next,forced=false;const pending=[];
+ const reader=createChannelStatusReader({read:({signal})=>new Promise(resolve=>pending.push({signal,resolve}))});
+ const stop=reader.subscribe(()=>{if(!forced&&reader.snapshot().status==='loading'){forced=true;next=reader.refresh(true);}});
+ await readerTick();assert.equal(pending.length,1);
+ const joined=reader.refresh();assert.equal(joined,next);
+ pending[0].resolve(configured(7));await joined;assert.equal(reader.snapshot().settings.revision,7);stop();
+});
