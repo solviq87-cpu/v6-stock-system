@@ -439,6 +439,15 @@ const runChecks=async()=>{
     return [...document.querySelectorAll('.fy-positive,.fy-negative')].every(el=>{const [r,g,b]=rgb(getComputedStyle(el).color);return el.matches('.fy-positive')?r>g&&r>b:g>r&&g>b;});
    });
    assert.equal(palettes,true,'both surface palettes retain A-share red rise and green fall');
+   // Real cascade regression for remaining market and closing reading surfaces.
+   await contrastFixture.setContent("<body><div class=\"fayo-app fy-reference-shell fy-product-shell\"><main class=\"fy-main\"><section class=\"fy-panel\"><article class=\"fy-item\"><h3>来源</h3><dl class=\"fy-facts\"><div><dt>交易日</dt><dd>原记录</dd></div></dl><p class=\"fy-muted\">原证据</p><span class=\"fy-positive\">+1%</span><span class=\"fy-negative\">-1%</span></article></section><section class=\"fy-market-workspace\"><div class=\"fy-overview-six\"><article><h3>市场环境</h3><strong>原判断</strong><small>原时点</small></article></div><button class=\"fy-button secondary\"><span class=\"fy-market-count\"><small>候选</small><strong>10</strong></span></button><section class=\"fy-panel\"><div class=\"fy-climate\"><strong>50%</strong><span>市场宽度</span></div></section></section><div class=\"fy-reference-home\"><div class=\"fy-terminal-panels\"><section class=\"fy-section fy-panel\"><div class=\"fy-reference-rank-head\"><small>排名</small><small>涨停样本</small></div><div class=\"fy-terminal-line\"><strong>题材</strong><span>1只</span><small>未知高度</small></div><div class=\"fy-terminal-flow\"><span>板块</span><span class=\"fy-terminal-bar\"></span><strong class=\"fy-negative\">-1</strong></div><p class=\"fy-terminal-hint\">原证据</p></section></div></div><div class=\"fy-close-review\"><div class=\"fy-close-grid\"><section class=\"fy-panel\" data-review-section=\"mood\"><div class=\"fy-close-phase\"><strong>原阶段</strong><p>原依据</p></div><div class=\"fy-close-level-title\"><strong>首板</strong><small>原样本</small></div><p class=\"fy-close-gap\">缺失证据</p></section></div></div></main></div></body>");
+   for(const file of ['fayo.css','product-shell.css','decision-brief.css'])await contrastFixture.addStyleTag({path:path.join(publicRoot,'nova',file)});
+   const marketColors=await contrastFixture.evaluate(collectTextContrast);
+   fs.writeFileSync(path.join(output,'fayo-contrast-market-reading-fixture.json'),JSON.stringify(marketColors,null,2));
+   assert.ok(marketColors.pass>=20&&marketColors.fail===0&&marketColors.unresolved===0,'market and closing solid reading surfaces must meet contrast thresholds: '+JSON.stringify(marketColors));
+   const marketPalettes=await contrastFixture.evaluate(()=>[...document.querySelectorAll('.fy-positive,.fy-negative')].every(el=>{const [r,g,b]=getComputedStyle(el).color.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number);return el.matches('.fy-positive')?r>g&&r>b:g>r&&g>b;}));
+   assert.equal(marketPalettes,true,'market evidence retains A-share red rise and green fall');
+
 
   }finally{await contrastFixture.close();}
   const origin='http://127.0.0.1:'+server.address().port;

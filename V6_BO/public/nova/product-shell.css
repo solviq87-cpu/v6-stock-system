@@ -343,3 +343,44 @@
  * actual light market tiles keep the original red/green meaning with dark ink. */
 .fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-market-ticker>div :is(.fy-positive,.fy-up){color:var(--fy-read-up)}
 .fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-market-ticker>div :is(.fy-negative,.fy-down){color:var(--fy-read-down)}
+
+/* Remaining measured reading-surface mismatches from geometry run 3190.
+ * Ordinary evidence items use the light product reading surface; specialized
+ * news, holdings and stock cards keep their existing palette rules. */
+.fayo-app.fy-product-shell .fy-main .fy-item:where(:not(.fy-panel):not(.fy-card):not(.fy-metric):not(.fy-news-item):not(.fy-holding-card):not(.fy-stock-card)){
+ background:var(--product-paper);color:var(--product-ink);border-color:var(--product-line);
+ --fy-read-ink:var(--product-ink);--fy-read-muted:var(--product-muted);--fy-read-link:var(--product-wine);
+ --fy-read-up:#8c1e2f;--fy-read-down:#104f38
+}
+.fayo-app.fy-product-shell .fy-main .fy-item :is(.fy-detail-grid,.fy-facts)>div>dt{color:var(--fy-read-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-item :is(.fy-detail-grid,.fy-facts)>div>dd{color:var(--fy-read-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-item :is(h3,.fy-item-head>strong){color:var(--fy-read-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-item :is(.fy-muted,.fy-quote-time){color:var(--fy-read-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-item :is(.fy-positive,.fy-up):not(.fy-role-badge){color:var(--fy-read-up)}
+.fayo-app.fy-product-shell .fy-main .fy-item :is(.fy-negative,.fy-down):not(.fy-role-badge){color:var(--fy-read-down)}
+/* Six-card market summary and the separate light market-count controls. */
+.fayo-app.fy-product-shell .fy-main .fy-overview-six>article :is(h3,strong,b):where(:not(.fy-positive):not(.fy-negative):not(.fy-up):not(.fy-down)){color:var(--fy-read-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-overview-six>article small:not(.fy-positive):not(.fy-negative){color:var(--fy-read-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-market-count small{color:inherit}
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-climate>span{color:var(--fy-read-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-climate>strong{color:var(--fy-read-ink)}
+/* The home ranking panels are light; keep the separate dark review
+ * terminal and its chip/role badge palettes untouched. */
+.fayo-app.fy-product-shell .fy-main .fy-reference-home .fy-terminal-panels>.fy-panel{
+ background:var(--product-paper);color:var(--product-ink);border-color:var(--product-line)
+}
+.fayo-app.fy-product-shell .fy-main .fy-reference-home .fy-terminal-panels>.fy-panel .fy-reference-rank-head,
+.fayo-app.fy-product-shell .fy-main .fy-reference-home .fy-terminal-panels>.fy-panel .fy-terminal-line small,
+.fayo-app.fy-product-shell .fy-main .fy-reference-home .fy-terminal-panels>.fy-panel .fy-terminal-hint{color:var(--fy-read-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-reference-home .fy-terminal-panels>.fy-panel :is(.fy-terminal-line>strong,.fy-terminal-flow>span:first-child){color:var(--fy-read-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-reference-home .fy-terminal-panels>.fy-panel .fy-terminal-line>span:not(.fy-terminal-mobile-board){color:var(--fy-read-up)}
+.fayo-app.fy-product-shell .fy-main .fy-reference-home .fy-terminal-panels>.fy-panel .fy-terminal-flow>strong:is(.fy-positive,.fy-up){color:var(--fy-read-up)}
+.fayo-app.fy-product-shell .fy-main .fy-reference-home .fy-terminal-panels>.fy-panel .fy-terminal-flow>strong:is(.fy-negative,.fy-down){color:var(--fy-read-down)}
+/* Closing sections use the light panel surface; internal dark evidence
+ * subcards keep their own tokens. Preserve the phase badge foreground. */
+.fayo-app.fy-product-shell .fy-main .fy-close-grid>[data-review-section]{
+ background:var(--product-paper);color:var(--product-ink);border-color:var(--product-line)
+}
+.fayo-app.fy-product-shell .fy-main .fy-close-grid .fy-close-level-title{color:var(--fy-read-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-close-grid :is(.fy-close-level-title small,.fy-close-theme summary small,.fy-close-seats small,.fy-close-gap,.fy-close-phase p){color:var(--fy-read-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-close-grid .fy-close-phase>strong{background:#412753;color:#f6d3ed}

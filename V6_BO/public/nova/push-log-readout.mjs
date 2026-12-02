@@ -137,7 +137,7 @@ export function createChannelStatusReader({read,active=()=>true,clock=Date.now,i
   if(flight&&!force)return flight.promise;
   if(!force&&clock()-last<interval)return Promise.resolve(current);
   flight?.controller.abort();const controller=new AbortController(),turn=++epoch;
-  last=clock();publish('loading',null,'正在读取当前配置');
+  last=clock();
   const alive=()=>active()&&turn===epoch&&!controller.signal.aborted;
   const promise=Promise.resolve().then(()=>alive()?read({signal:controller.signal}):null).then(value=>{
    if(!alive())return current;
@@ -151,13 +151,16 @@ export function createChannelStatusReader({read,active=()=>true,clock=Date.now,i
     error?.name==='TimeoutError'?'配置接口读取超时':'配置接口暂时不可用';
    return publish('unavailable',null,reason);
   }).finally(()=>{if(turn===epoch)flight=null;});
-  flight={controller,promise};return promise;
+  // Register before publishing: a synchronous consumer may cancel or refresh.
+  flight={controller,promise};publish('loading',null,'正在读取当前配置');return promise;
  }
  function subscribe(fn,signal){
   if(signal?.aborted)return ()=>{};
   const reenter=subscribers.size===0;
   subscribers.add(fn);const stop=()=>{subscribers.delete(fn);signal?.removeEventListener('abort',stop);if(!subscribers.size&&flight){epoch++;flight.controller.abort();flight=null;last=-Infinity;}};
-  signal?.addEventListener('abort',stop,{once:true});fn();void refresh(reenter&&!flight);return stop;
+  signal?.addEventListener('abort',stop,{once:true});
+  try{fn();}catch{/* one detached consumer must not block configuration reads */}
+  if(subscribers.has(fn)&&!signal?.aborted)void refresh(reenter&&!flight);return stop;
  }
  function beginChange(){
   paused++;invalidate('配置正在更新，等待新的读回回执');
