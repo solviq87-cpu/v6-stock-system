@@ -4,12 +4,12 @@ const {createOpportunityRadar}=require('../src/server/opportunity-radar');
 const {watchConditionAlert}=require('../src/core/watch-condition-alert');
 const {createFastStockWatch}=require('../src/core/fast-stock-watch');
 const base=Date.parse('2026-12-02T10:30:00+08:00'),day='2026-12-02';
-const quote=now=>({code:'600001',name:'测试股',price:10,quoteAt:now-500,receivedAt:now,quoteSource:'tencent',quoteMode:'public-live-unverified',canNotify:true,canTrade:true,volume:100});
+const quote=now=>({code:'600001',name:'测试股',price:10,quoteAt:now-500,receivedAt:now,quoteSource:'tencent',quoteMode:'public-live-unverified',pct:0,canNotify:true,canTrade:true,volume:100});
 const signal=now=>({...quote(now),ts:now,type:'趋势票',publicMarketDiscovery:true,signalId:'a'.repeat(64),evidenceArchiveStatus:'archived',qualityEvidence:{canNotify:true},logic:'原策略条件',invalidWhen:'原条件不成立'});
 function fixture(t){const root=fs.mkdtempSync(path.join(os.tmpdir(),'radar-journal-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));let now=base;return {root,clock:()=>now,advance:n=>now+=n};}
 test('original trigger identity and price survive restart, fresh quotes cannot revive withdrawn evidence',t=>{
  const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});r.observe({signals:[signal(base)],quotes:[quote(base)]});
- let row=r.view({day,quotes:[quote(base)]}).items[0];assert.equal(row.rootSignalId,'a'.repeat(64));assert.equal(row.firstPrice,10);assert.equal(row.currentValid,true);
+ let row=r.view({day,quotes:[quote(base)]}).items[0];assert.equal(row.rootSignalId,'a'.repeat(64));assert.equal(row.firstPrice,10);assert.equal(row.currentValid,true);assert.equal(row.currentDayChangePct,0);
  f.advance(1000);r.observe({signals:[signal(base)],quotes:[{...quote(f.clock()),price:11}],newsReview:()=>({status:'blocked'})});
  row=r.view({day,quotes:[quote(f.clock())]}).items[0];assert.equal(row.kind,'invalid');assert.equal(row.firstPrice,10);
  const again=createOpportunityRadar({...f,canWrite:()=>true});again.observe({signals:[signal(base)],quotes:[quote(f.clock())]});
