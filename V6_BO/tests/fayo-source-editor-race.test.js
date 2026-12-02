@@ -1,0 +1,33 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+function fixture(){
+ const nodes=[],buttons=new Map(),reads=[],writes=[];let review;
+ function el(tag,attrs={},...children){const n={tag,attrs,value:'',children,handlers:{},textContent:'',addEventListener(k,f){this.handlers[k]=f;},append(...xs){this.children.push(...xs);},querySelector(){return review?{remove(){review=null;}}:null;}};nodes.push(n);return n;}
+ const context={editor:()=>true,el,select:(name,_options,value)=>Object.assign(el('select',{name}),{value}),notice:()=>el('note'),panel:(_title,_desc,...children)=>el('panel',{},...children),action:(label,fn)=>{const b={click:fn};buttons.set(label,b);return b;},request:(_ctx,path)=>new Promise(resolve=>reads.push({path,resolve})),mutation:async(_ctx,path,body)=>{writes.push({path,body});return{ok:true,time:1};},review:(_ctx,_host,_title,_desc,run)=>{review={run};},download(){},text:String};
+ const source=fs.readFileSync(require.resolve('../public/nova/operations.js'),'utf8'),start=source.indexOf('function sourceTools('),end=source.indexOf('function releaseTools(',start);assert.ok(start>=0&&end>start);
+ vm.createContext(context);vm.runInContext(source.slice(start,end)+'\nthis.make=sourceTools;',context);
+ const abort=new AbortController();context.make({signal:abort.signal,notify(){}});
+ return{file:nodes.find(n=>n.tag==='select'),content:nodes.find(n=>n.tag==='textarea'),buttons,reads,writes,abort,get review(){return review;}};
+}
+test('native source editor excludes a late response from the previous file',async()=>{
+ const f=fixture();f.file.value='public/nova/market.js';const old=f.buttons.get('读取文件').click();
+ f.file.value='public/nova/research.js';f.file.handlers.change();const current=f.buttons.get('读取文件').click();
+ f.reads[1].resolve({file:f.file.value,content:'current source'});await current;
+ f.reads[0].resolve({file:'public/nova/market.js',content:'obsolete source'});await old;
+ assert.equal(f.content.value,'current source');
+});
+test('native source save review cannot write after file, text or identity lifecycle changes',async()=>{
+ for(const change of ['file','text','abort']){
+  const f=fixture(),read=f.buttons.get('读取文件').click();f.reads[0].resolve({file:f.file.value,content:'original source'});await read;
+  f.buttons.get('预览保存').click();const old=f.review;assert.ok(old);
+  if(change==='file'){f.file.value='public/nova/research.js';f.file.handlers.change();}
+  if(change==='text'){f.content.value='new draft';f.content.handlers.input();}
+  if(change==='abort')f.abort.abort();
+  await assert.rejects(old.run,/变化|失效|重新/);assert.equal(f.writes.length,0);
+ }
+});
+test('native current source save keeps the exact reviewed file and content',async()=>{
+ const f=fixture(),read=f.buttons.get('读取文件').click();f.reads[0].resolve({file:f.file.value,content:'original'});await read;
+ f.content.value='reviewed source';f.content.handlers.input();f.buttons.get('预览保存').click();await f.review.run();
+ assert.equal(f.writes.length,1);assert.equal(f.writes[0].body.file,f.file.value);assert.equal(f.writes[0].body.content,'reviewed source');
+});

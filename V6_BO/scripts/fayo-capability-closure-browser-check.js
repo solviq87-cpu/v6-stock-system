@@ -27,6 +27,7 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
     const response=await pending,body=await response.json();assert.equal(body.ok,true,JSON.stringify(body));
     await region.locator('output[role=status]').getByText('已读取研究结果',{exact:true}).waitFor();return body;
    };
+   if(process.env.FAYO_CAPABILITY_SECTION!=='source'){
    const four=panel('规则交叉检验');await four.getByRole('heading',{name:'规则交叉检验',exact:true}).waitFor();
    await four.getByText('补充自己的历史资料（可选）',{exact:true}).click();
    await four.getByText('或粘贴完整证据',{exact:true}).click();
@@ -109,9 +110,34 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    await holdAction(page.getByRole('alertdialog').getByRole('button',{name:'确认执行',exact:true}),'removeMany');await card().waitFor({state:'detached'});assert.deepEqual(stored().items,[]);
    report.cases.push({width,id:'holdings.removeMany',persistedItems:0,nativeReload:true});
    await peerCard.waitFor({state:'detached'});await peer.close();
+   }
+   await page.evaluate(()=>location.hash='#/settings/source');
+   const sourceChoice=main.locator('select[name="source-file"]'),sourceText=main.getByRole('textbox',{name:'源文件内容',exact:true});
+   await sourceChoice.waitFor();await sourceChoice.selectOption('public/nova/market.js');
+   let releaseLate,receivedLate;const received=new Promise(r=>receivedLate=r);
+   const delay=async route=>{const response=await route.fetch();receivedLate();await new Promise(r=>releaseLate=r);await route.fulfill({response});};
+   await page.route('**/api/source?file=public%2Fnova%2Fmarket.js',delay);
+   await main.getByRole('button',{name:'读取文件',exact:true}).click();await received;
+   await sourceChoice.selectOption('public/nova/research.js');
+   const newer=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/source');await main.getByRole('button',{name:'读取文件',exact:true}).click();await newer;
+   const expected=fs.readFileSync(path.join(f.tmp,'public/nova/research.js'),'utf8');await page.waitForFunction(expected=>document.querySelector('textarea[aria-label="源文件内容"]').value===expected,expected);
+   const late=page.waitForResponse(r=>new URL(r.url()).searchParams.get('file')==='public/nova/market.js');releaseLate();await late;await page.unroute('**/api/source?file=public%2Fnova%2Fmarket.js',delay);
+   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));assert.equal(await sourceText.inputValue(),expected,'late file response cannot overwrite the current file');
+   await main.getByRole('button',{name:'预览保存',exact:true}).click();await page.getByRole('alertdialog').waitFor();
+   await sourceText.fill(expected+'\n// changed after preview\n');assert.equal(await page.getByRole('alertdialog').count(),0,'editing after review must invalidate the source save confirmation');
+   assert.equal(fs.readFileSync(path.join(f.tmp,'public/nova/research.js'),'utf8'),expected);
+   report.cases.push({width,id:'source',originalHTTP:true,lateResponseIgnored:true,currentFileUnchanged:true});
+   const draft=await sourceText.inputValue();await main.getByRole('button',{name:'预览保存',exact:true}).click();
+   const saveResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/source'&&r.request().method()==='POST');
+   await page.getByRole('alertdialog').getByRole('button',{name:'确认执行',exact:true}).click();const saved=await(await saveResponse).json();assert.equal(saved.ok,true);
+   assert.equal(fs.readFileSync(path.join(f.tmp,'public/nova/research.js'),'utf8'),draft);assert.equal(fs.readFileSync(path.join(f.tmp,'public/nova/research.js.bak'),'utf8'),expected);
+   report.cases.push({width,id:'sourceSave',originalHTTP:true,reviewedContentPersisted:true,previousBytesBackedUp:true});
+   const aggregate=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/source-all'),download=page.waitForEvent('download');
+   await main.getByRole('button',{name:'下载源代码汇总',exact:true}).click();const archive=await(await aggregate).json();await download;assert.ok(archive.source.includes(draft));
+   report.cases.push({width,id:'sourceAll',originalHTTP:true,downloadReceived:true,currentBytesIncluded:true});
    await context.close();
   }
-  for(const width of [1366,390]){
+  for(const width of process.env.FAYO_CAPABILITY_SECTION==='source'?[]:[1366,390]){
    const bootstrap=await createFixture({count:1,bootstrap:true});let context;
    try{
     const base='http://127.0.0.1:'+bootstrap.port;context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
