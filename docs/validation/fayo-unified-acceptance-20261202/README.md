@@ -1,3 +1,7 @@
+## 117项最新工程候选（20261202ai，未部署）
+
+原117行均补有明确范围的展示/原适配器证据，0项缺此类有限证据；不等于117项完整业务或生产签收。最后20项40个双端案例、167项组合与同树原117契约/原生业务再验通过，准确源、原失败及范围见[最新回执](validation/capability-final-paths/manifest.json)与[实际修复和现场步骤](CAPABILITY_CLOSURE.md)。最终HEAD完整门禁另验，历史结果只属于各自精确提交。
+
 ## 117项续验第四批（20261202ah，未部署）
 
 #687已合并dev@ce84abc5。准确代码检查点6d93c05280ae06cee441707068a59195fd97f3ac的40个双端原生研究案例、82项定向测试及原纪律浏览器检查通过；全仓静态检查通过，最终HEAD完整CI另验。原117行台账97项具有限定原生展示证据、20项仍待补齐，完整业务/生产签收另计。[原始回执](validation/capability-research-paths/manifest.json) · [汇总](validation/capability-research-paths/summary.json)。
