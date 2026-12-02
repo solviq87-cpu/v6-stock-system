@@ -12836,6 +12836,9 @@ function sharedMarketRead(kind,edit) {
     }
   }
   state.marketClock={day:today,trading:session.trading,nextOpenAt:require('./src/core/closing-card-snapshot').nextMarketOpenAt(session,d=>nextTradeDay(d+'T12:00:00'))};
+  // The current request's permission projection is not part of the frozen
+  // market snapshot. Both clients can reject a changed role before painting.
+  state.sessionRole=edit?'edit':'view';
   // Readiness belongs to the current runtime, not a frozen market card.
   if(edit)state.systemReadiness=systemReadinessFor();else delete state.systemReadiness;
   if(!day){

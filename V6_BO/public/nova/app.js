@@ -80,6 +80,8 @@ const LEGACY_ANCHORS={holdSec1:['assets','holdings'],holdSec2:['assets','holding
 let authInfo=null,state=null,role=null,route={view:'pulse',sub:'overview'},selectedStock=(/^\d{6}$/.test(new URLSearchParams(location.search).get('symbol')||'')?new URLSearchParams(location.search).get('symbol'):''),frame=null,main=null,workspaceNav=null,connection=null,snapshot=null,toast=null,drawer=null,routeController=null,sessionController=null,refreshQueue=null,online=true,lastRead=0,poll=null,searchController=null,gateGeneration=0,gateController=null;
 const poolCache=new Map(),poolReadGuard=createLatestReadGuard(),listeners=new Set(),configListeners=new Set();
 let lastReadMonotonic=-Infinity;
+let restoreController=null,gateActionBusy=false;
+function cancelRestore(){const c=restoreController;restoreController=null;c?.abort();}
 const decisionPools={},decisionListeners=new Set(),viewMemories=new Map();
 let decisionSelection=null,decisionOrigin='pulse/overview',activeViewKey='';
 const decisionDataListeners=new Set();
@@ -453,6 +455,11 @@ async function readState({manual,showSuccess,config=false},controller) {
  try{
   incoming=await api('/api/state',{signal:controller.signal});
   if(!active())return false;
+  // New servers state the permission projection explicitly. Legacy replies
+  // without this additive field retain their original client contract.
+  if(incoming&&Object.hasOwn(incoming,'sessionRole')&&incoming.sessionRole!==role){
+   logout('服务端身份或权限已变化，请重新登录。');return false;
+  }
   next=retainMarket(state,incoming);
  }catch(error){
   if(!active())return false;
@@ -509,12 +516,14 @@ async function refreshAutomatically() {
  }
 }
 function logout(message='') {
+ cancelRestore();gateActionBusy=false;
  configReads?.stop();configReads=null;
  favorites=[];favoritesRevision=null;favoritesReadTurn++;configListeners.clear();recentWorkspaces.length=0;
  decisionSelection=null;decisionPayload=null;decisionPending=null;decisionReadAt=0;decisionDataListeners.clear();decisionListeners.clear();viewMemories.clear();activeViewKey='';for(const key of Object.keys(decisionPools))delete decisionPools[key];
  gateGeneration++;role=null;state=null;refreshQueue?.stop();refreshQueue=null;lastRead=0;lastReadMonotonic=-Infinity;fastFrame=null;fastRequest=null;fastReadMonotonic=-Infinity;quoteTrail.clear();poolReadGuard.reset();poolCache.clear();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
 }
 async function enter(nextRole) {
+ cancelRestore();gateActionBusy=false;
  gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();transportMonitor.reset();const controller=sessionController;configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:job=>readState(job,controller)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
  // The existing snapshot endpoint is an internal read, not a provider poll.
  // Closed sessions still need authorization, task and business state refresh.
@@ -541,6 +550,7 @@ async function subscribeChanges(controller) {
 }
 
 function showGate(message='') {
+ cancelRestore();gateActionBusy=false;
  const turn=++gateGeneration;poll?.();poll=null;role=null;
  gateController?.abort();gateController=new AbortController();
  const signal=gateController.signal,active=()=>!signal.aborted&&turn===gateGeneration;
@@ -578,7 +588,7 @@ function showGate(message='') {
  };
  const withGate=async run=>{
    if(busy||!active())return;
-   approvalTurn++;busy=true;submit.disabled=redeem.disabled=reset.disabled=true;
+   cancelRestore();gateActionBusy=true;approvalTurn++;busy=true;submit.disabled=redeem.disabled=reset.disabled=true;
    try{await run();}
    catch(error){
      if(active()){
@@ -588,7 +598,7 @@ function showGate(message='') {
        }else status.textContent=error.message||'请求失败';
        status.className='fy-note error';
      }
-   }finally{busy=false;if(active())submit.disabled=redeem.disabled=reset.disabled=false;}
+   }finally{busy=false;if(active()){gateActionBusy=false;submit.disabled=redeem.disabled=reset.disabled=false;}}
  };
  const form=h('form',{onSubmit:event=>{
    event.preventDefault();
@@ -710,10 +720,22 @@ addEventListener('offline',()=>{online=false;snapshotStatus();});
 addEventListener('online',()=>{if(!role&&getSession())void restoreSession();});
 document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&role){event.preventDefault();openSearch();}});
 async function restoreSession(){
- try {
-  const status=await api('/api/lock/status');authInfo=status;
-  if(status.role||status.local)await enter(status.role||'edit');else showGate();
- }catch(error){showGate(error.message);}
+ if(role||gateActionBusy||restoreController)return;
+ const controller=new AbortController(),generation=gateGeneration,token=getSession();
+ restoreController=controller;
+ const active=()=>restoreController===controller&&!controller.signal.aborted&&!gateActionBusy&&!role&&gateGeneration===generation&&getSession()===token;
+ let status;
+ try{
+  status=await api('/api/lock/status',{signal:controller.signal});
+  if(!active())return;
+  authInfo=status;
+ }catch(error){
+  if(active())showGate(error.message);return;
+ }finally{if(restoreController===controller)restoreController=null;}
+ // No async gap between the successful identity check and entering. Manual
+ // login, logout or a newer gate aborts the earlier automatic restoration.
+ if(['edit','view'].includes(status?.role)||status?.local===true&&status?.role==null)await enter(status.role||'edit');
+ else showGate();
 }
 void restoreSession();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});

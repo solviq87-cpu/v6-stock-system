@@ -179,6 +179,7 @@ test('actual app state reader preserves a successful transport read when compone
  assert.ok(start>=0&&end>start);
  const controller=new AbortController(),received={dashboard:{rows:[{code:'600001'},{code:'600002'}]}},errors=[],calls=[];
  const sandbox={role:'edit',sessionController:controller,state:null,online:false,lastRead:0,lastReadMonotonic:0,Date,performance,
+  logout:()=>{calls.push('logout');sandbox.role=null;},
   api:async()=>received,retainMarket,rowsFrom:v=>Array.isArray(v)?v:[],
   quoteTrail:{add:row=>{if(row.code==='600001')throw Error('bad row');calls.push(row.code);}},
   snapshotStatus:()=>{throw Error('label');},main:null,renderRoute:async()=>{throw Error('page');},
@@ -194,6 +195,9 @@ test('actual app state reader preserves a successful transport read when compone
  const stamp=sandbox.lastRead;sandbox.api=async()=>[];
  assert.equal(await read({manual:true,showSuccess:false},controller),false);
  assert.equal(sandbox.online,false);assert.equal(sandbox.state,received);assert.equal(sandbox.lastRead,stamp);
+ sandbox.api=async()=>({sessionRole:'view',dashboard:{rows:[]}});
+ assert.equal(await read({manual:false,showSuccess:false},controller),false);
+ assert.ok(calls.includes('logout'));assert.equal(sandbox.state,received,'changed role never paints the new snapshot');
 });
 
 
@@ -252,3 +256,34 @@ test('a second fast tick is skipped',async()=>{const f=fastFixture(),p=f.api.ref
 for(const name of ['full read cancellation','route abort','session abort','new session identity','new route identity'])test(name+' rejects late fast result',async()=>{const f=fastFixture(),p=f.api.refreshAutomatically();switch(name){case 'full read cancellation':f.api.cancelFastRead();break;case 'route abort':f.s.routeController.abort();break;case 'session abort':f.s.sessionController.abort();break;case 'new session identity':f.s.sessionController=new AbortController();break;case 'new route identity':f.s.routeController=new AbortController();break;}if(name.endsWith('abort')||name==='full read cancellation')assert.equal(f.calls[0].signal.aborted,true);f.work.resolve({schemaVersion:1,servedAt:1});await p;assert.equal(f.s.fastFrame,null);assert.equal(f.notified.length,0);assert.equal(f.reads.length,0);});
 test('invalid fast schema safely falls back',async()=>{const f=fastFixture(),p=f.api.refreshAutomatically();f.work.resolve({schemaVersion:2});await p;assert.equal(f.reads.length,1);assert.equal(f.s.fastRequest,null);assert.equal(f.s.fastFrame,null);});
 test('network failure falls back but cancellation does not',async()=>{const f=fastFixture(),p=f.api.refreshAutomatically();f.work.reject(Error('network'));await p;assert.equal(f.reads.length,1);const g=fastFixture(),q=g.api.refreshAutomatically();g.api.cancelFastRead();g.work.reject(Error('cancel'));await q;assert.equal(g.reads.length,0);});
+
+
+// Test actual restoration code using controlled pending requests, not a second
+// implementation of the application's session lifecycle.
+const restoreFile=readFileSync(new URL('../public/nova/app.js',import.meta.url),'utf8');
+const restoreStart=restoreFile.indexOf('async function restoreSession(){'),restoreEnd=restoreFile.indexOf('\nvoid restoreSession();',restoreStart);
+assert.ok(restoreStart>=0&&restoreEnd>restoreStart);
+function restoreFixture(){
+ const work=deferred(),calls=[];let requests=0,token='fixture-session';
+ const ctx={restoreController:null,role:null,gateActionBusy:false,gateGeneration:1,authInfo:null,AbortController,getSession:()=>token,
+ api:(_path,options)=>{requests++;calls.push(options.signal);return work.promise;},
+ enter:async role=>{calls.push(role);ctx.role=role;},showGate:message=>calls.push(message||'gate')};
+ const restore=runFastSource(restoreFile.slice(restoreStart,restoreEnd)+'\nrestoreSession',ctx);
+ return {ctx,restore,work,calls,requests:()=>requests,setToken:t=>{token=t;}};
+}
+test('duplicate automatic restore requests are coalesced',async()=>{
+ const f=restoreFixture(),a=f.restore();await f.restore();assert.equal(f.requests(),1);
+ f.work.resolve({role:'edit'});await a;assert.equal(f.ctx.role,'edit');assert.equal(f.ctx.restoreController,null);
+});
+test('manual login or a newer gate supersedes old restore even if transport returns late',async()=>{
+ for(const change of [f=>{f.ctx.gateActionBusy=true;},f=>{f.ctx.gateGeneration++;},f=>{f.setToken('replacement-session');},f=>{f.ctx.restoreController.abort();},f=>{f.ctx.role='view';}]){
+  const f=restoreFixture(),a=f.restore();change(f);f.work.resolve({role:'edit'});await a;
+  assert.ok(!f.calls.includes('edit'));assert.equal(f.ctx.authInfo,null);
+ }
+});
+test('unknown server role cannot fall through to editor',async()=>{
+ const f=restoreFixture(),a=f.restore();f.work.resolve({role:'unexpected',local:true});await a;assert.ok(f.calls.includes('gate'));assert.equal(f.ctx.role,null);
+});
+test('network recovery cannot interrupt a manual authentication action',async()=>{
+ const f=restoreFixture();f.ctx.gateActionBusy=true;await f.restore();assert.equal(f.requests(),0);
+});

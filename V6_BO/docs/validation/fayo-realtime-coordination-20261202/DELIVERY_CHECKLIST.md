@@ -20,3 +20,7 @@
 ### 原API候选清单的版本间差异
 
 在各自精确已提交检出、使用原 V6_WEB 锁定依赖环境运行 `node V6_BO/scripts/fayo-api-inventory.cjs > /隔离目录/对应SHA.json`，两份完整报告用 `node V6_BO/scripts/fayo-api-inventory.cjs --compare before.json after.json` 对照。对新增/删除/修改候选及方法、未知方法、未关联调用逐项审查；未发现差异也不代表实际数据结构、权限、业务行为或部署兼容。原部署软件签收时保留双方原报告、最终SHA和现场核验记录。中枢运行状态复用原私有systemReadiness及缺口账本；回执无效或缺失显示待核验，不能自动执行建议动作。
+
+### 身份恢复与双端接口回归
+
+原生隔离入口 `cd V6_BO && node --test tests/fayo-realtime-coordination.test.mjs tests/fayo-shared-authority-http.test.js`。新增 sessionRole 是本次请求的权限投影标签，不是业务版本或新增授权机制。旧服务缺字段仍可用；新服务明确角色变化时前端必须退出并清理旧私有状态。升级现场需核验同一合法编辑身份/观察身份、匿名拒绝、切换身份/撤权、网络中断期间手工登录和恢复；不得为验证在生产修改口令、授权、通知、持仓或账本。
