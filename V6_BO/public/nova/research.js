@@ -141,7 +141,7 @@ function workbench(ctx,title,description,inputs=[]){
   const actions=toolbar(),output=n('div',undefined,'fy-stack'),body=box(title,description,append(n('div',undefined,'fy-grid'),...inputs),actions,status,output);
   let revision=0,edited=false,hasArchivePreview=false,displayedAction=null;
   const current=turn=>!ctx.signal?.aborted&&turn===revision;
-  function invalidate(){revision++;edited=true;status.textContent='已保留自定义输入，可运行本次研究。';}
+  function invalidate(){revision++;edited=true;output.replaceChildren();displayedAction=null;status.textContent='已保留自定义输入，原结果已失效，请重新运行本次研究。';}
   body.addEventListener('input',event=>{if(event.target.matches('input,select,textarea'))invalidate();});
   body.addEventListener('change',event=>{if(event.target.matches('input,select,textarea'))invalidate();});
   ctx.signal?.addEventListener('abort',()=>{revision++;output.replaceChildren();},{once:true});

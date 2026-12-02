@@ -3,10 +3,11 @@ import csv
 import gzip
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
-here = Path(__file__).resolve().parent
+here = Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path(__file__).resolve().parent
 rows = list(csv.DictReader((here/'api-capabilities.tsv').open(), delimiter='\t'))
 actions = json.loads((here/'functional-actions.json').read_text())
 tap = gzip.decompress((here/'functional-original.tap.gz').read_bytes()).decode()

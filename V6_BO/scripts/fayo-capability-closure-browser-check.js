@@ -1,0 +1,133 @@
+'use strict';
+// Native product, real local HTTP and original workers. Synthetic history only;
+// execute inside api-reproduce's loopback-only network namespace.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {chromium}=require('playwright');
+const {createFixture}=require('../tests/helpers/v6-studio-fixture');
+const {workbook}=require('../tests/helpers/stock-workbook-fixture');
+if(process.env.FAYO_REQUIRE_LOOPBACK_ONLY==='1')assert.deepEqual(Object.keys(os.networkInterfaces()),['lo']);
+const report={scope:'native product + original HTTP/worker; synthetic inputs; no production or physical device',cases:[],externalRequests:[],pageErrors:[]};
+(async()=>{
+ const f=await createFixture({count:3});let browser;
+ try{
+  browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+  const origin='http://127.0.0.1:'+f.port;
+  for(const width of [1366,390]){
+   const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
+   await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(report.externalRequests.push(new URL(r.request().url()).origin),r.abort()));
+   await context.addInitScript(({token})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');Object.defineProperty(Navigator.prototype,'onLine',{get:()=>true});},{token:f.token});
+   const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>report.pageErrors.push(e.message));
+   const session=await context.newCDPSession(page);await session.send('Network.enable');await session.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+   await page.goto(origin+(width===390?'/m':'/')+'#/lab/strategies');
+   const main=page.locator('.fy-main');
+   const panel=title=>main.locator('section').filter({has:page.getByRole('heading',{name:title,exact:true})}).first();
+   const submit=async(region,label,endpoint)=>{
+    const pending=page.waitForResponse(r=>new URL(r.url()).pathname===endpoint&&r.request().method()==='POST');
+    await region.getByRole('button',{name:label,exact:true}).click();
+    const response=await pending,body=await response.json();assert.equal(body.ok,true,JSON.stringify(body));
+    await region.locator('output[role=status]').getByText('已读取研究结果',{exact:true}).waitFor();return body;
+   };
+   const four=panel('规则交叉检验');await four.getByRole('heading',{name:'规则交叉检验',exact:true}).waitFor();
+   await four.getByText('补充自己的历史资料（可选）',{exact:true}).click();
+   await four.getByText('或粘贴完整证据',{exact:true}).click();
+   const text=four.locator('textarea');await text.fill(JSON.stringify({scores:{trendScore:60,relativeStrengthScore:59}}));
+   const comparison=await submit(four,'对照四套规则','/api/research/rule-comparison');
+   assert.deepEqual(comparison.analysis.systems.gpt[0].rules.map(x=>x.status),['pass','fail','unknown']);
+   await four.getByText('导出本次证据',{exact:true}).waitFor();
+   report.cases.push({width,id:'ruleComparison',backendStatuses:['pass','fail','unknown'],nativeResultVisible:true});
+   // A new input invalidates the displayed conclusion, not just pending reads.
+   await text.fill('{');
+   assert.equal(await four.getByText('导出本次证据',{exact:true}).count(),0,'changed input must remove the old result and its export');
+   await four.getByRole('button',{name:'对照四套规则',exact:true}).click();
+   await four.locator('output').filter({hasText:/JSON|Unexpected|Expected/}).waitFor();
+   assert.equal(await four.getByText('导出本次证据',{exact:true}).count(),0);
+   report.cases.push({width,id:'ruleComparison-input-change',oldResultRemoved:true,invalidJsonRejected:true});
+   const study=panel('战法实验台'),catalogResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/strategy36');
+   await study.getByRole('button',{name:'载入规则目录',exact:true}).click();const catalog=await(await catalogResponse).json();
+   assert.equal(new Set(catalog.catalog.strategies.map(x=>x.id)).size,36);await study.getByText('规则目录已载入。修改仅用于这次实验。',{exact:true}).waitFor();
+   report.cases.push({width,id:'strategy36Catalog',uniqueRules:36,nativeResultVisible:true});
+   await page.evaluate(()=>location.hash='#/lab/backtest');
+   const history=panel('历史实验');await history.getByText('补充自己的历史资料（可选）',{exact:true}).click();await history.getByText('或粘贴完整证据',{exact:true}).click();
+   const bars=Array.from({length:65},(_,i)=>({date:new Date(Date.UTC(2025,0,1+i)).toISOString().slice(0,10),open:10,high:11,low:9,close:10,volume:100000,amount:1000000}));
+   await history.locator('textarea').fill(JSON.stringify({source:'fixture',asOf:bars.at(-1).date,stocks:[{symbol:'600000',market:'main',volumeUnit:'shares',feed:{source:'imported',timestamp:Date.now()},bars}]}));
+   for(const [id,label,endpoint]of [['scan','仅扫描形态与条件','/api/research/scan'],['ledger','仅重建研究账本','/api/research/ledger'],['nativeDaily','原策略历史对照','/api/reference-strategy-research'],['complete','运行完整实验','/api/research/complete-run']]){
+    const body=await submit(history,label,endpoint);assert.ok(body.result||body.research);assert.ok((await history.innerText()).includes('导出本次证据'));
+    if(id==='complete'){assert.equal(body.result.reconciliation.paper.balanced,true);assert.equal(body.result.reconciliation.backtest.balanced,true);}
+    report.cases.push({width,id,originalWorker:true,nativeResultVisible:true});
+   }
+   const paper=panel('研究模拟账本');await paper.getByLabel('研究账户ID',{exact:true}).fill('closure-browser-'+width);
+   const append=await submit(paper,'追加历史至模拟账本','/api/research/paper-account');assert.equal(append.reconciliation.balanced,true);
+   const persisted=(await f.request('/api/research/paper-account?accountId=closure-browser-'+width)).body;
+   assert.equal(persisted.account.reportHash,append.account.reportHash);assert.equal(persisted.account.revision,append.account.revision);
+   const repeated=await submit(paper,'追加历史至模拟账本','/api/research/paper-account');assert.equal(repeated.updated,false);assert.equal(repeated.account.reportHash,persisted.account.reportHash);
+   report.cases.push({width,id:'historicalPaper',originalWorker:true,nativeResultVisible:true,persistedRevision:persisted.account.revision,replayUpdated:false});
+   await page.evaluate(()=>location.hash='#/lab/sources');const list=panel('股票清单入口');
+   await list.getByText('使用自己的股票清单（可选）',{exact:true}).click();
+   await list.locator('input[type=file]').setInputFiles({name:'synthetic.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:workbook({sheets:[{name:'验证',rows:[['代码','名称'],['000001','测试甲'],['600001','测试乙'],['000001','测试甲']]}]})});
+   const pending=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/import-workbook');await list.getByRole('button',{name:'预览清单',exact:true}).click();const parsed=await(await pending).json();assert.equal(parsed.result.preview.items.length,2);
+   await list.getByText('2 只待核验 · 1 条重复 · 0 条未识别',{exact:true}).waitFor();assert.equal(await list.getByRole('button',{name:'选择研究',exact:true}).count(),2);
+   report.cases.push({width,id:'workbook',serverImported:2,duplicates:1,nativeSelectable:2,persisted:parsed.result.persisted});
+   await page.evaluate(()=>location.hash='#/lab/learning');await main.getByRole('button',{name:'已有学习进度',exact:true}).click();
+   const progress=panel('学习进度与复访');const learningResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/learn-status');
+   await progress.getByRole('button',{name:'读取学习进度',exact:true}).click();const learning=await(await learningResponse).json();
+   const learningState=learning.result??learning.status??learning;assert.equal(learningState.counts.total,0);await progress.getByText('成熟记录数不等于独立成熟样本数，也不证明预测能力提高。独立性和样本外效果以原验证报告为准。',{exact:true}).waitFor();
+   report.cases.push({width,id:'learnRead',total:0,matured:0,nativeResultVisible:true,realMaturedSamples:false});
+   const runtime=panel('本地研究运行条件'),runtimeResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/learning-runtime');
+   await runtime.getByRole('button',{name:'检查当前运行条件',exact:true}).click();const condition=await(await runtimeResponse).json();assert.equal(condition.ok,true);
+   await runtime.locator('output').getByText('已读取研究结果',{exact:true}).waitFor();report.cases.push({width,id:'runtimeRead',nativeResultVisible:true,inferenceCertified:false});
+   await page.evaluate(()=>location.hash='#/settings/devices');
+   await main.getByRole('button',{name:'清理30天未活跃授权',exact:true}).click();
+   const reviewed=page.getByRole('alertdialog',{name:'清理历史授权',exact:true}),pruneResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/lock/devices'&&r.request().method()==='POST');
+   await reviewed.getByRole('button',{name:'确认执行',exact:true}).click();const pruned=await(await pruneResponse).json();assert.equal(pruned.ok,true);assert.equal(pruned.removed,0);await reviewed.waitFor({state:'detached'});
+   report.cases.push({width,id:'devicePrune',explicitReview:true,nativeServerResponse:true,removed:0,positiveRemoval:'separate fayo-capability-access-http test'});
+   await page.evaluate(()=>location.hash='#/assets/holdings');
+   const holdingsFile=path.join(f.tmp,'holdings.json'),stored=()=>JSON.parse(fs.readFileSync(holdingsFile,'utf8'));
+   const card=()=>main.locator('[data-holding-code="600000"]');
+   const holdAction=async(control,action)=>{
+    const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/holdings'&&r.request().method()==='POST'&&r.request().postDataJSON().action===action);
+    await control.click();const data=await(await response).json();assert.equal(data.ok,true,JSON.stringify(data));return data;
+   };
+   await main.getByRole('button',{name:'记录持仓',exact:true}).click();
+   let holdingForm=main.locator('form').filter({has:page.getByRole('heading',{name:'记录一笔持仓',exact:true})});
+   for(const [label,value]of [['股票代码','600000'],['股票名称','隔离闭环资产'],['成本价','10'],['股数','100']])await holdingForm.getByLabel(label,{exact:true}).fill(value);
+   await holdAction(holdingForm.getByRole('button',{name:'加入资产簿',exact:true}),'add');await card().getByText('隔离闭环资产',{exact:true}).waitFor();assert.equal(stored().items[0].shares,100);
+   report.cases.push({width,id:'holdings.add',nativeForm:true,persistedShares:100,nativeReload:true});
+   const peer=await context.newPage();peer.setDefaultTimeout(15000);await peer.goto(origin+(width===390?'/':'/m')+'#/assets/holdings');
+   const peerCard=peer.locator('[data-holding-code="600000"]');await peerCard.getByText('100',{exact:true}).waitFor();
+   await card().getByRole('button',{name:'编辑',exact:true}).click();holdingForm=main.locator('form').filter({has:page.getByRole('heading',{name:'调整持仓',exact:true})});await holdingForm.getByLabel('股数',{exact:true}).fill('200');
+   await holdAction(holdingForm.getByRole('button',{name:'保存调整',exact:true}),'update');await card().getByText('200',{exact:true}).waitFor();assert.equal(stored().items[0].shares,200);
+   await peerCard.getByText('200',{exact:true}).waitFor();
+   report.cases.push({width,id:'holdings.update',persistedShares:200,nativeReload:true,secondClientAutomaticallyUpdated:true,sharedSyntheticSession:true});
+   await holdAction(card().getByRole('button',{name:'暂停提醒',exact:true}),'mute');await card().getByRole('button',{name:'恢复提醒',exact:true}).waitFor();assert.equal(stored().items[0].mute,true);
+   report.cases.push({width,id:'holdings.mute',persistedMute:true,nativeReload:true});
+   await holdAction(card().getByRole('button',{name:'锁定仓位',exact:true}),'setlocked');await card().getByRole('button',{name:'解除锁定',exact:true}).waitFor();assert.equal(stored().items[0].locked,true);
+   report.cases.push({width,id:'holdings.setlocked',persistedLocked:true,nativeReload:true});
+   await main.getByRole('button',{name:'锁定一笔仓位',exact:true}).click();const quick=main.locator('form').filter({has:page.getByRole('heading',{name:'快速锁仓',exact:true})});await quick.getByLabel('股票代码',{exact:true}).fill('600000');await quick.getByLabel('股数',{exact:true}).fill('300');
+   await holdAction(quick.getByRole('button',{name:'确认锁仓',exact:true}),'lock');await card().getByText('300',{exact:true}).waitFor();assert.equal(stored().items[0].shares,300);
+   report.cases.push({width,id:'holdings.lock',persistedShares:300,nativeReload:true});
+   await card().getByRole('checkbox').check();await main.getByRole('button',{name:'移除所选',exact:true}).click();
+   await holdAction(page.getByRole('alertdialog').getByRole('button',{name:'确认执行',exact:true}),'removeMany');await card().waitFor({state:'detached'});assert.deepEqual(stored().items,[]);
+   report.cases.push({width,id:'holdings.removeMany',persistedItems:0,nativeReload:true});
+   await peerCard.waitFor({state:'detached'});await peer.close();
+   await context.close();
+  }
+  for(const width of [1366,390]){
+   const bootstrap=await createFixture({count:1,bootstrap:true});let context;
+   try{
+    const base='http://127.0.0.1:'+bootstrap.port;context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
+    await context.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
+    await context.addInitScript(()=>Object.defineProperty(Navigator.prototype,'onLine',{get:()=>true}));
+    const page=await context.newPage();page.setDefaultTimeout(15000);const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+    await page.goto(base+(width===390?'/m':'/'));
+    const gate=page.locator('.fy-gate');await gate.getByLabel('访问口令',{exact:true}).fill(bootstrap.password);
+    await gate.getByLabel('初始化凭证（按部署要求填写）',{exact:true}).fill(bootstrap.setupToken);
+    const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/lock/setup');await gate.getByRole('button',{name:'创建口令并进入绯曜',exact:true}).click();assert.equal((await(await response).json()).ok,true);
+    await page.locator('.fy-product-title h1').waitFor();assert.equal((await bootstrap.request('/api/lock/status')).body.hasPassword,true);
+    assert.ok(JSON.parse(fs.readFileSync(path.join(bootstrap.tmp,'access.json'),'utf8')).hash);
+    report.cases.push({width,id:'setup',nativeForm:true,privateCapabilityRequired:true,originalPersistenceVerified:true,authorizedProductVisible:true});
+   }finally{await context?.close();await bootstrap.close();}
+  }
+  assert.deepEqual(report.externalRequests,[]);assert.deepEqual(report.pageErrors,[]);
+ }finally{await browser?.close();await f.close();if(process.env.FAYO_CAPABILITY_OUTPUT)fs.writeFileSync(process.env.FAYO_CAPABILITY_OUTPUT,JSON.stringify(report,null,2)+'\n');}
+ console.log(JSON.stringify(report,null,2));
+})().catch(e=>{console.error(e);process.exitCode=1;});
