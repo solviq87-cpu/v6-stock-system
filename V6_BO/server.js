@@ -11550,8 +11550,8 @@ function flushIntraday() {
 }
 
 function buildAlertsReport(list, opt) {
-  const ORDER = ['涨停概率预警', '大单流入', '趋势票信号', '涨停封板'];
-  const GROUP = { '后排涨停概率': '涨停概率预警', '大单快速流入': '大单流入', '🔁 持续大单流入': '大单流入', '趋势票': '趋势票信号', '涨停': '涨停封板' };
+  const ORDER = ['自选价格观察', '涨停概率预警', '大单流入', '趋势票信号', '涨停封板'];
+  const GROUP = { '自选条件接近':'自选价格观察','自选条件成立':'自选价格观察','自选条件撤回':'自选价格观察', '后排涨停概率': '涨停概率预警', '大单快速流入': '大单流入', '🔁 持续大单流入': '大单流入', '趋势票': '趋势票信号', '涨停': '涨停封板' };
   const pct = v => `${(v || 0) >= 0 ? '+' : ''}${(v || 0).toFixed(2)}%`;
   // 强势信号会被重复推送，标上「第N次」让用户知道是加推而不是啰嗦
   const head = a => `${a.strong ? '🔥' : '▪'} ${a.name}(${a.code})`;
@@ -11569,6 +11569,10 @@ function buildAlertsReport(list, opt) {
     if (!items.length) continue;
     lines.push(`【${g}】`);
     for (const a of items) {
+      if(a.watchCondition){
+        lines.push(`${head(a)} · ${a.type}\n  原参考价 ${a.price} 元 · 行情 ${new Date(a.quoteAt).toISOString()}\n  ${a.logic}\n  风险 ${a.risk}\n  有效至 ${new Date(a.watchCondition.expiresAt).toISOString()}\n  原条件失效或过期即停止确认；策略收益待验证。`);
+        continue;
+      }
       // 统一三段式：上涨概率预判 → 选股逻辑 → 风险提示 + 参考止损（避免盲目追高造成损失）
       lines.push(
         `${head(a)} 现价${a.price} (${pct(a.pct)})${no(a)}`

@@ -90,10 +90,10 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
     button(row.name+' '+row.code,event=>ctx.selectStock(row.code,{...row,signalId:row.stateEvidenceId||row.rootSignalId},event.currentTarget),'quiet'),
     h('strong',{},label+' · '+(fresh||row.kind==='invalid'?row.stage:'阶段待重新核验')),
     h('small',{class:'fy-muted'},(row.strategies||row.categories).join(' · ')+' · '+(row.sector||'板块待核验')),
-    h('p',{},'涨跌幅 '+(fresh&&Number.isFinite(row.currentPct)?percent(row.currentPct):'待核验')+' · 风险等级 '+(row.riskLevel||'待独立核验')),
+    h('p',{},'当日涨跌幅 '+(fresh&&Number.isFinite(row.currentPct)?percent(row.currentPct):'待核验')+' · 风险等级 '+(row.riskLevel||'待独立核验')),
     h('p',{},'首次发现 '+dateTime(row.firstDiscoveredAt)+' · 当时 '+format(row.firstPrice)+' 元'),
-    h('p',{},'当前有效价格 '+(price===null?'待核验':format(price)+' 元 · 发现后 '+percent(row.changeSinceDiscoveryPct))),
-    h('small',{class:'fy-muted'},'原来源 '+row.firstSource+' · 行情 '+dateTime(row.firstQuoteAt)+' · 最近确认 '+dateTime(row.lastConfirmedAt)),detail,h('div',{class:'fy-inline'},rowAction(row.unread?'标为已读':'已读',()=>update({action:'read',items:[{id:row.rootSignalId,version:row.readVersion}]}),'quiet'),rowAction(row.focused?'取消重点关注':'重点关注',()=>update({action:'preferences',focus:row.focused?radar.receiver.focus.filter(c=>c!==row.code):[...new Set([...(radar.receiver?.focus||[]),row.code])] }),'quiet')));
+    h('p',{},'当前有效价格 '+(price===null?'待核验':format(price)+' 元 · '+(row.currentQuoteSource||'来源待核验')+' · 行情 '+dateTime(row.currentQuoteAt)+' · 发现后 '+percent(row.changeSinceDiscoveryPct))),
+    h('small',{class:'fy-muted'},'首次来源 '+row.firstSource+' · 首次行情 '+dateTime(row.firstQuoteAt)+' · 最近确认 '+dateTime(row.lastConfirmedAt)),detail,h('div',{class:'fy-inline'},rowAction(row.unread?'标为已读':'已读',()=>update({action:'read',items:[{id:row.rootSignalId,version:row.readVersion}]}),'quiet'),rowAction(row.focused?'取消重点关注':'重点关注',()=>update({action:'preferences',focus:row.focused?radar.receiver.focus.filter(c=>c!==row.code):[...new Set([...(radar.receiver?.focus||[]),row.code])] }),'quiet')));
   });
   more.hidden=shown>=filtered.length;
   updateReadout(body,...(rows.length?rows:[h('p',{class:'fy-muted'},radar?.status==='not-yet-observed'?'暂未取得可归档的研究机会，请结合扫描覆盖和数据状态查看。':'当前筛选没有记录。')]));

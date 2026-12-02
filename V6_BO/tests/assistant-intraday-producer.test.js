@@ -216,3 +216,11 @@ test('buffered user conditions are checked again for expiry and removal immediat
  h.at(NOW+1001);assert.equal(guard().ok,false);h.at(NOW);
  h.watch([]);assert.equal(guard().ok,false);
 });
+
+test('actual user-condition digest contains state, exact reference price, evidence time and risk without a forecast percentage',()=>{
+ const h=harness(),condition={direction:'above',price:10.8,approachDistance:.2,expiresAt:NOW+60000};
+ const r=row('000001',{type:'自选条件成立',price:10.9,prob:null,riseProb:null,logic:'用户设定不低于10.8元',risk:'实际可成交性待核验',watchCondition:{...condition,key:'original',state:'confirmed'}});
+ h.watch([{code:r.code,condition}]);h.enqueueIntraday([r]);h.flushIntraday();assert.equal(h.jobs.length,1);
+ assert.match(h.jobs[0].text,/自选条件成立/);assert.match(h.jobs[0].text,/10.9 元/);assert.match(h.jobs[0].text,/不低于10.8元/);
+ assert.match(h.jobs[0].text,/实际可成交性待核验/);assert.match(h.jobs[0].text,new RegExp(new Date(r.quoteAt).toISOString().replace(/\./g,'\\.')));assert.doesNotMatch(h.jobs[0].text,/概率.*%/);
+});
