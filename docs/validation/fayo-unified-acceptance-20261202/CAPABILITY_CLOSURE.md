@@ -1,3 +1,11 @@
+## 第三批20项原能力：资产、权威账户及授权路径（候选，未部署）
+
+原生双端→原HTTP→原文件/接口读回覆盖：holdings.read/remove/clear/capital/cfg/check、authority.read/audit/configure/settle/preview-risk-evidence-import/import-risk-evidence-batch/risk-evidence-status、online/pendingList/revoke/phone/authCode/bindPhone/pushLog。40个开发源码案例通过；最终准确提交及完整CI另验。
+
+资本设置的正式前端沿用既有cfg合并保存，不重复增加独立capital表单；本批证明该原有业务语义和持久化等价，不谎称前端调用单独capital动作。账户仓位由原模拟订单/成交引擎及原2026交易日历建立，权益结算先拒绝错误数量且不改现金，再通过原确认流程将匹配凭据入账并读回原账本。风控只在隔离账户设置，不改生产阈值。证据预检原文件字节不变，正式导入需要明确确认；齐备提示不视为交易许可。设备撤权后旧令牌不再是编辑身份。一次性授权码只在页面临时展示并隐藏，回执不保存码值；找回标识为隔离合成输入，无短信/飞书发送。
+
+本批只增加原业务浏览器验收及其CI接线，无新增运行功能、依赖、接口、定时器或服务。真实配置、物理设备、跨生产重启与通知送达未认证。不能用新增页面案例数量认定所有原117能力完整签收。
+
 ## 第二批20项原能力：20261202ag（候选，未部署）
 
 基于已合并#684的dev `a7c2e2dcc472bec1a63c2084f53dee6011ca54ee`，继续原117项，不另起验收分母。新增原生双端路径：quant、matches、indices、strategyStats、search、analyze、kline、marks、auctionLog、auctionReview、strategyDashboard、backtestStart、backtestRead及paper的read/toggle/reset/setInitial/setInitialKeep/repairPositions/archivePhantomTrades。原HTTP、工作器、权限、审核确认及文件/接口读回均保留；行情及指数输入为明确合成的过去时点数据，不声称真实接口接通、可实现收益或前向验证。模拟账户修复/归档当前只验证合法空账本，损坏账本和跨重启全部条件仍须补验。
