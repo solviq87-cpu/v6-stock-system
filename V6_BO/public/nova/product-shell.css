@@ -306,3 +306,15 @@
  .fayo-app.fy-product-shell .fy-main .fy-operations[data-operations-sub="ledger"] .fy-metric>strong{font-size:clamp(17px,4.6vw,22px);line-height:1.35;letter-spacing:-.02em;overflow-wrap:anywhere}
 }
 @media(max-width:370px){.fayo-app.fy-product-shell .fy-main .fy-operations[data-operations-sub="ledger"] .fy-metrics{grid-template-columns:minmax(0,1fr)}}
+
+/* Final visual review: pair the light product reading surfaces with readable foregrounds. */
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-overview-six>article{background:var(--product-paper);color:var(--product-ink);border-color:var(--product-line)}
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-overview-six>article :is(h3,p,strong,b):where(:not(.fy-up):not(.fy-down):not(.fy-positive):not(.fy-negative)){color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-overview-six>article small{color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-overview-six .fy-breadth-gauge::before{background:var(--product-paper)}
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-overview-six :is(.fy-up,.fy-positive){color:#8c1e2f}
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-overview-six :is(.fy-down,.fy-negative){color:#104f38}
+.fayo-app.fy-product-shell .fy-main .fy-system-picks .fy-view-heading>div>p{color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-close-review .fy-close-phase>strong{background:#412753;color:#f6d3ed}
+.fayo-app.fy-product-shell .fy-main .fy-close-review .fy-close-phase>p{color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-close-review .fy-close-links>a{color:var(--product-wine);text-decoration:underline}

@@ -301,6 +301,31 @@ async function verifyMobileShell(page,width){
  for(const item of result.controls)assert.ok(item.width>=44&&item.height>=44&&item.hit&&item.top>=0&&item.bottom<=result.viewportHeight+1,'unobstructed touch target '+JSON.stringify(item));
  return result;
 }
+async function verifyProductReading(page,selector,label,minimum=1){
+ const result=await page.locator(selector).evaluateAll(nodes=>{
+  const luminance=color=>{
+   const v=color.match(/^rgb\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*\)$/);
+   if(!v)return null;
+   const [r,g,b]=v.slice(1).map(Number).map(x=>{const t=x/255;return t<=.04045?t/12.92:((t+.055)/1.055)**2.4});
+   return .2126*r+.7152*g+.0722*b;
+  };
+  return nodes.filter(n=>n.textContent.trim()&&n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden').map(n=>{
+   const fg=getComputedStyle(n).color;
+   let bg=null;
+   for(let p=n;p;p=p.parentElement){
+    const style=getComputedStyle(p);
+    if(style.backgroundImage!=='none'){break;}
+    if(luminance(style.backgroundColor)!==null){bg=style.backgroundColor;break;}
+    if(style.backgroundColor!=='rgba(0, 0, 0, 0)'&&style.backgroundColor!=='transparent')break;
+   }
+   const a=luminance(fg),b=bg===null?null:luminance(bg);
+   return {tag:n.tagName,text:n.textContent.trim().slice(0,60),contrast:a===null||b===null?null:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+  });
+ });
+ assert.ok(result.length>=minimum,label+' must exercise real rendered text');
+ assert.ok(result.every(r=>r.contrast!==null&&r.contrast>=4.5),label+' reading contrast: '+JSON.stringify(result));
+ return result;
+}
 async function geometry(page,label){
  const result=await page.evaluate(()=>{
   const visible=node=>{const r=node.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(node).visibility!=='hidden';};
@@ -423,6 +448,19 @@ async function checkWorkspaceTabs(page,width){
      await rules.getByText('合成封存测试股票',{exact:false}).first().waitFor();
      assert.equal(await rules.getByText('2 / 4 项有证据',{exact:true}).count(),4);
      assert.equal(await page.locator('.fy-main input[type="file"]:visible').count(),0);
+    }
+    if(child==='pulse/market-overview'){
+     await page.locator('.fy-market-workspace .fy-overview-six>article').first().waitFor();
+     await verifyProductReading(page,'.fy-market-workspace .fy-overview-six>article :is(h3,p,strong,b,small)','market sentiment and risk '+width,3);
+     await page.screenshot({path:path.join(output,'market-reading-'+width+'.png'),fullPage:false});
+    }
+    if(child==='opportunities/ranked'){
+     await verifyProductReading(page,'.fy-system-picks .fy-view-heading>div>p','picks source caption '+width);
+    }
+    if(child==='pulse/review'){
+     await page.locator('.fy-close-phase>strong').waitFor();
+     await verifyProductReading(page,'.fy-close-review .fy-close-phase>strong','close phase badge '+width);
+     await verifyProductReading(page,'.fy-close-review .fy-close-phase>p,.fy-close-review .fy-close-links>a','close source reading '+width,0);
     }
     await geometry(page,'workspace-'+child+'-'+width);
    }
