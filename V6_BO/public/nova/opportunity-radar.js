@@ -6,6 +6,7 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
  const query=h('input',{type:'search','aria-label':'搜索机会雷达',placeholder:'股票、板块或策略'});
  const host=h('section',{class:'fy-panel fy-section','aria-label':'盘中新机会'},
   h('header',{},h('h2',{},'机会雷达'),button('查看全部盘中记录',()=>ctx.navigate('opportunities','intraday'),'quiet')),
+  button('形态、强度与样本外研究',()=>ctx.navigate('lab','backtest'),'quiet'),
   h('div',{class:'fy-inline'},query,category),status,body);
  if(ctx.role==='edit') {
   const code=h('input',{name:'radar-code',pattern:'[0-9]{6}',required:true,placeholder:'六位股票代码','aria-label':'条件股票代码'});

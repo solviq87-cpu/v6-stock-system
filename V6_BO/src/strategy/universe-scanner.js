@@ -51,8 +51,8 @@ function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requir
    ladder:ladder?{eligible:ladder.eligible,reason:ladder.reason,stage:ladder.stage,next:ladder.next,streak:ladder.streak,score:ladder.score,warnings:ladder.warnings,continuationResearch:ladder.continuationResearch??null}:null});
  }
  attachRps(stocks,items);
- if(opportunityEnabled){const ranks=require('./multihorizon-relative-strength').relativeStrengthResearch(stocks,items,now);
-  for(const item of items)item.relativeStrengthResearch=ranks.get(item.symbol)||[];}
+ const ranks=require('./multihorizon-relative-strength').relativeStrengthResearch(stocks,items,now);
+ for(const item of items)item.relativeStrengthResearch=ranks.get(item.symbol)||[];
  const patternPools=buildPatternPools(items);
  const issuerPools=buildIssuerPools(items);
  const linkagePools=buildLinkagePools(items);

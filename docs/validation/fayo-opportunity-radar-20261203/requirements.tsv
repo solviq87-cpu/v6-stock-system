@@ -1,5 +1,5 @@
 编号	方向	当前状态	原实现或本轮接线	剩余条件
-B01	多周期强度及排名变化	新增可选研究	multihorizon-relative-strength.js；universe-scanner.js	同日期样本内排名；全市场、行业超额与交易日连续性缺证
+B01	多周期强度及排名变化	新增原研究入口	multihorizon-relative-strength.js；universe-scanner.js	同日期样本内排名；全市场、行业超额与交易日连续性缺证
 B02	涨停历史基因	已接收 #691 原提交	research-v2-limit-ladder-engine.js	真实触板/炸板和独立可成交样本待验
 B03	蓄势突破	复用	early-opportunity-research.js；a-share-patterns.js	原形态保留观察，样本外有效性待验
 B04	分时机会	复用及接线	原tick；fast-stock-moves	同交易时段RVOL与完整分钟历史缺证
@@ -14,7 +14,7 @@ B12	其他方法	已读源码并去重	public-repositories.tsv	新方法独立�
 C01	机会分类	新增雷达接线	opportunity-radar.js	15类可筛选；无原证据类别保持无记录
 C02	成熟阶段	新增有限阶段	原条件与雷达状态	当前仅按已有等待、确认和失效证据投影，其余阶段缺规则验证
 C03	临界条件	新增工程验证	watch-condition-alert.js；原watch HTTP/tick	差值由用户设定；策略普遍临界容差待实证
-C04	排名变化	新增可选研究	multihorizon-relative-strength.js	目前附原研究扫描，正式实时雷达排名仍缺合格研究回执
+C04	排名变化	新增原研究入口	multihorizon-relative-strength.js	已附原研究扫描，正式实时雷达排名仍缺合格研究回执
 C05	生命周期	新增工程验证	原production-signal-journal；雷达投影	自然交易日与长期连续性待验
 C06	发现后表现	新增部分	首次价与当前有效价计算	完整价格路径最高/最低变动保持未知
 C07	质量维度	复用并展示	原条件、风险、缺项、版本	当前未把各维度合成概率；有效样本待验
