@@ -199,7 +199,9 @@ export function renderInvestmentAssistant(ctx,ui){
     return {configuration,view:readView(view)};
   },({configuration,view},reload)=>{
     businessReady=typeof view.channel?.privateConfigured==='boolean'?view.channel.privateConfigured:null;paintChannel();
-    const session=createAssistantSettingsSession(configuration,{read:()=>request(ctx,'/api/config'),
+    // A post-write verification must survive unrelated shared-cache invalidation.
+    // The existing explicit timeout path keeps session cancellation and auth.
+    const session=createAssistantSettingsSession(configuration,{read:()=>request(ctx,'/api/config',{timeoutMs:15000}),
       write:body=>request(ctx,'/api/config',{method:'POST',body})});
     const initial=session.current(),controls=new Map(),controlLabels=new Map();
     const current=initial.preferences,wrap=el('div',{class:'fy-stack'});

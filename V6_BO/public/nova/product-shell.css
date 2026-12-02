@@ -548,5 +548,18 @@
 /* The tick labels are painted inside the chart on the light reference panel. */
 .fayo-app.fy-product-shell .fy-main .fy-reference-chart-body svg text{fill:var(--product-muted)}
 
+/* Reuse the sole journal-backed radar as an independent first-screen card. */
+.fayo-app.fy-product-shell .fy-home-layout>.fy-radar-market-weather{order:-4;grid-column:1/-1;margin:0;padding:8px 12px;background:#f7edf6;color:#443249;border-color:#d0bacf}
+.fayo-app.fy-product-shell .fy-home-layout>.fy-radar-market-weather :is(b,span){color:inherit}
+.fayo-app.fy-product-shell .fy-home-layout>.fy-opportunity-radar{order:-3;grid-column:1/-1;background:linear-gradient(120deg,#fff7fc,#fbf8ff);border:1px solid #b69ac9;color:#342437;border-radius:16px;padding:12px;min-width:0}
+.fy-opportunity-radar h2{font-size:20px}.fy-opportunity-radar>header{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.fayo-app.fy-product-shell .fy-main .fy-opportunity-radar :is(h2,p,summary,label,strong){color:#342437}
+.fayo-app.fy-product-shell .fy-main .fy-opportunity-radar .fy-muted{color:#66516a}
+
+.fy-opportunity-radar>header h2{margin:0;line-height:1.4}.fy-opportunity-radar>.fy-muted{margin:4px 0;font-size:12px}
+.fy-opportunity-radar>.fy-radar-preview{margin:0;padding:0;border:0;background:none}
+.fy-radar-preview>summary{min-height:40px;align-content:center;cursor:pointer}
+
+.fy-actions .fy-button:has(.fy-radar-unread){position:relative}.fy-actions .fy-radar-unread{position:absolute;top:0;right:0;min-width:18px;padding:1px 4px;border-radius:12px;background:#a52563;color:white;font-size:11px}.fy-radar-unread[hidden]{display:none}
 .fy-discovery-map { position: relative; height: clamp(12rem, 36vw, 20rem); margin-block: .75rem; }
 .fy-discovery-map > button { position: absolute; overflow: hidden; min-height: 0; min-width: 0; border: 1px solid currentColor; background: var(--fy-panel, #36243f); }

@@ -102,6 +102,13 @@ function instrument({token,offset}){
    assert.match(await record.innerText(),/累计成交额至少 3 亿元 · 成立/);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    if(process.env.FAYO_DISCOVERY_QA_DIR)await radar.screenshot({path:path.join(process.env.FAYO_DISCOVERY_QA_DIR,'radar-'+width+'.png')});
+   await radar.getByLabel('雷达历史日期').fill('2026-12-01');
+   await radar.getByRole('button',{name:'查询历史机会'}).click();
+   await radar.getByText('所选日期尚无可见归档记录。',{exact:true}).waitFor();
+   assert.equal(await radar.locator('.fy-discovery-map button').count(),0);
+   assert.equal(await record.count(),0);
+   await radar.getByRole('button',{name:'返回当日机会'}).click();
+   await tile.waitFor();await record.waitFor();
   }
   const result=JSON.parse(fs.readFileSync(path.join(f.tmp,'discovery-result'),'utf8'));
   assert.deepEqual(result,{rejectedSignals:0,monitored:true,freshNews:'available'});

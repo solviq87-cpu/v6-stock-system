@@ -60,10 +60,18 @@ async function run(){
       await item.page.getByText('投资助理设置已保存并读回。',{exact:true}).waitFor();
     }
     async function serverPrefs(){return (await server.request('/api/config')).body.investmentAssistant;}
+    // A configuration hint may arrive after POST while its explicit readback
+    // is in flight. Hold the real response, not the policy or persistence.
+    let postAccepted=false,heldReadback=false;
+    desktop.page.on('response',response=>{if(new URL(response.url()).pathname==='/api/config'&&response.request().method()==='POST')postAccepted=true;});
+    await desktop.page.route('**/api/config',async route=>{
+      if(route.request().method()==='GET'&&postAccepted&&!heldReadback){heldReadback=true;const response=await route.fetch();await new Promise(resolve=>setTimeout(resolve,1400));try{await route.fulfill({response});}catch{}return;}
+      await route.continue();
+    });
     await desktop.form.getByLabel('普通消息每日上限',{exact:true}).fill('0');
     await desktop.form.getByLabel('普通消息冷却（分钟）',{exact:true}).fill('17');
     await desktop.form.getByLabel('接收优先级',{exact:true}).selectOption('P1');
-    await save(desktop);await saved(desktop);
+    await save(desktop);await saved(desktop);assert.equal(heldReadback,true,'explicit persisted readback actually passed through the held real response');
     assert.equal((await serverPrefs()).maxOrdinaryPerDay,0);assert.equal((await serverPrefs()).cooldownMinutes,17);
     assert.equal((await serverPrefs()).minimumPriority,'P1');
     await mobile.page.reload();

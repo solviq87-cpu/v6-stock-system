@@ -32,7 +32,7 @@ setInterval(async()=>{
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
    await context.addInitScript(({token,offset})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');const Clock=Date;window.Date=class extends Clock{constructor(...args){super(...(args.length?args:[Clock.now()+offset]));}static now(){return Clock.now()+offset;}};},{token:f.token,offset});
    const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(origin+(width===390?'/m':'/')+'#/pulse/overview');
-   const panel=page.getByRole('region',{name:'盘中新机会',exact:true});await panel.getByRole('heading',{name:'机会雷达',exact:true}).waitFor();clients.push({page,panel,width});
+   const panel=page.getByRole('region',{name:'盘中新机会',exact:true});await panel.getByRole('heading',{name:'实时机会雷达',exact:true}).waitFor();assert.equal(await page.locator('.fy-home-layout>[data-opportunity-radar]').count(),1);assert.ok((await panel.boundingBox()).y<550,'independent radar is on the native first screen');clients.push({page,panel,width});
   }
   const editor=clients[0].panel;await editor.getByText('自定义价格观察',{exact:true}).click();
   await editor.getByLabel('条件股票代码',{exact:true}).fill('600321');await editor.getByLabel('观察价格',{exact:true}).fill('10.8');
@@ -53,7 +53,10 @@ setInterval(async()=>{
    const publicResponse=await f.request('/api/state','GET',null,f.viewerToken);
    assert.ok(!publicResponse.body?.opportunityRadar?.items?.some(row=>row.code==='600321'));
   }
-  await stage('near','等待原条件');await stage('confirmed','原始触发记录');await stage('withdrawn','已失效');
+  await stage('near','等待原条件');await stage('confirmed','原始触发记录');
+  await editor.getByRole('button',{name:'标为已读',exact:true}).click();for(const {panel}of clients)await panel.getByRole('button',{name:'已读',exact:true}).waitFor();
+  await editor.getByRole('button',{name:'重点关注',exact:true}).click();for(const {panel}of clients)await panel.getByRole('button',{name:'取消重点关注',exact:true}).waitFor();
+  await stage('withdrawn','已失效');
   assert.equal(new Set(receipts.map(r=>r.rootSignalId)).size,1);assert.ok(receipts.every(r=>r.firstPrice===10.7));
   assert.deepEqual(errors,[]);
   const report={scope:'synthetic isolated session; real watch HTTP, journal, monitor and two native home pages; no actual gateway send',receipts,pageErrors:errors};

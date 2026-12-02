@@ -3,7 +3,7 @@ import {h,button} from './ui.js';
 import {marketRectangles} from './intelligence-view.mjs';
 
 // The server has already selected one archived public trigger per security.
-export function discoveryMap(ctx){
+export function discoveryMap(ctx,readRadar=()=>ctx.state?.opportunityRadar){
  const panel=h('details',{class:'fy-details'},h('summary',{},'机会热力图'));
  const mode=h('select',{'aria-label':'机会分组'},h('option',{value:'sector'},'按板块'),h('option',{value:'categories'},'按主机会类别'),h('option',{value:'stage'},'按信号阶段'),h('option',{value:'risk'},'按风险状态'));
  const tiles=h('div',{class:'fy-discovery-map'}),list=h('div',{'aria-live':'polite'});
@@ -11,7 +11,7 @@ export function discoveryMap(ctx){
  let selected=null,lastDay=null,lastSignature=null;
  function paint(){
   if(!panel.open||ctx.signal?.aborted)return;
-  const data=ctx.state?.opportunityRadar,groups=new Map();
+  const data=readRadar(),groups=new Map();
   if(lastDay!==data?.day){selected=null;lastDay=data?.day;lastSignature=null;}
   for(const row of data?.items||[]){
    const name=mode.value==='categories'?row.categories?.[0]:mode.value==='stage'?({unknown:'待核验',conflict:'证据冲突',waiting:'观察',observed:'确认',invalid:'失效'}[row.kind]):mode.value==='risk'?(row.categories?.includes('风险警报')?'有风险警报':'未归入警报'):row.sector;
@@ -26,8 +26,8 @@ export function discoveryMap(ctx){
   const show=()=>{
    const rows=groups.get(selected)||[];
    list.replaceChildren(...(rows.length?[h('strong',{},selected+' · '+rows.length+' 只'),...rows.map(row=>
-    button(row.code+' · '+row.name,e=>ctx.selectStock(row.code,{...ctx.state.opportunityRadar.items.find(r=>r.code===row.code),signalId:row.rootSignalId},e.currentTarget),'quiet'))]:
-    [h('p',{},groups.size?'面积表示本日雷达已归档的股票数。选择分组查看股票。':'当日尚无可见归档记录。')]));
+    button(row.code+' · '+row.name,e=>ctx.selectStock(row.code,{...row,signalId:row.rootSignalId},e.currentTarget),'quiet'))]:
+    [h('p',{},groups.size?'面积表示所选日期雷达已归档的股票数。选择分组查看股票。':'所选日期尚无可见归档记录。')]));
   };
   const buttons=marketRectangles(weights,{width:100,height:100,weight:'count'}).map(cell=>{
    const tile=button(cell.name+' · '+cell.count,()=>{selected=cell.name;show();},'quiet');
