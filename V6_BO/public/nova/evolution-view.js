@@ -13,6 +13,7 @@ Object.assign(label,{'requires-revalidation':'需要重新核验','research-vali
  nativeStrategy:'原策略同窗结果',netReturnDifferencePct:'净收益差（百分点）',maxDrawdownDifferencePct:'回撤差（百分点）',
  predefinedFusionConfigurations:'事先定义的融合配置数',meanCostDragPct:'平均成本拖累（百分点）',accountEquity:'是否为权威账户净值',
  independentObservations:'是否已证明统计独立',source:'来源',reason:'原因',status:'状态',evidence:'证据',coverage:'覆盖范围'});
+Object.assign(label,{'descriptive-only':'描述性统计'});
 const sections={workflow:'交易日研究流程',market:'市场、财务与信号',lifecycle:'候选与反向证据',research:'检验、竞争与融合',trades:'成交深度复盘',ai:'AI 质量与安全'};
 const columns={code:'代码',name:'名称',status:'状态',relativeStrength:'相对强度',risk:'风险原因',score:'原评分',date:'观察日期',strategy:'策略',source:'来源',knownAt:'取得时间'};
 const priorityNames={risk:'风险与失效条件',workflow:'当前研究阶段',candidates:'候选跟踪',market:'市场相对强度',research:'验证进度',trades:'成交复盘'};
@@ -197,7 +198,7 @@ export function renderEvolution(ctx){
    section('未来泄漏审计与指标预热','使用原策略函数检查截断、未来扰动、增量更新及重启恢复。',diagnosticButton,evidence(diagnostics||s.diagnostics)),
    details('波动与价格路径研究',h('p',{class:'fy-muted'},'运行原诊断后可读取。OHLC估计无法还原逐笔波动；隔夜跳空、日内波动及日收盘路径分别列示。'),
     ...arr((diagnostics||s.diagnostics)?.volatilityResearch).map(x=>details(x.symbol+' · '+(x.samplePurpose==='synthetic-arithmetic'?'合成算术样本':'来源观察，未经独立认证')+' · '+text(x.status),
-     x.reason?h('p',{},x.reason):facts([['观察收益数',x.sample?.returnObservations],['起止',x.sample?.from+' → '+x.sample?.to],['复权口径',x.priceBasis],['当时可得性已认证',false]]),
+     x.reason?h('p',{},x.reason):facts([['观察收益数',x.sample?.returnObservations],['起止',x.sample?.from+' → '+x.sample?.to],['复权口径',({unadjusted:'不复权',qfq:'前复权',hfq:'后复权'})[x.priceBasis]||'未知'],['当时可得性已认证',false]]),
      rowTable([['估计',r=>r.name],['日对数收益方差',r=>r.value?.dailyVariance],['年化波动',r=>pct(r.value?.annualizedVolatilityPct)]],Object.entries(x.estimates||{}).map(([name,value])=>({name,value}))),
      details('隔夜、日内与价格风险',evidence({decomposition:x.decomposition,pathRisk:x.pathRisk})),details('公式及适用边界',evidence({formulas:x.formulas,limitations:x.limitations}))))),
    details('原指标公式与可用时点',h('p',{class:'fy-muted'},'原 RSI14 使用窗口涨跌和，不能与 Wilder RSI 混用；量比为此前五根日线口径。未完成 K 线不用于此历史计算。'),

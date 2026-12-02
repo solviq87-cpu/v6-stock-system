@@ -17,7 +17,7 @@ const {researchCohortCoverage} = require('./research-cohort-coverage');
 const {compareFrozenRankModels} = require('./factor-rank-baselines');
 const {marketStateAt,compareStateAdaptation,reviewCatalogRights} = require('./research-state-review');
 const numeric = require('../../public/nova/shortline/numeric-factors');
-const {approvedModelEvidenceReview,uniqueEvidenceRows,evidenceVisibleAt,learningIdentityVisibleAt,isLearningTestSample,isTestSample,verifiedLearningObservation}=require('../../public/nova/shortline/sample-quality.mjs');
+const {approvedModelEvidenceReview,uniqueEvidenceRows,evidenceVisibleAt,learningIdentityVisibleAt,isLearningTestSample,isTestSample,verifiedLearningObservation}=require('../../public/nova/shortline/sample-quality.js');
 const MAX_BARS = 20000, MAX_CHECKS = 5000, MAX_FACTORS = 128;
 const finite = n => typeof n === 'number' && Number.isFinite(n);
 const mean = xs => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;

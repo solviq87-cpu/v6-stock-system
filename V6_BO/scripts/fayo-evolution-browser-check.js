@@ -99,7 +99,7 @@ async function main(){
    await root.getByRole('button',{name:'运行因果与稳定性检查',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.fy-evolution output')?.textContent.includes('检查已结束并保存'));
    assert.match(await root.locator('details[data-section=research]').innerText(),/缺少封存行情/);
    await root.getByText('波动与价格路径研究',{exact:true}).click();
-   const arithmetic=root.getByText(/600001 · 合成算术样本 · descriptive-only/);await arithmetic.click();
+   const arithmetic=root.getByText(/600001 · 合成算术样本 · 描述性统计/);await arithmetic.click();
    assert.match(await root.locator('details[data-section=research]').innerText(),/parkinson/);
    await page.screenshot({path:path.join(output,id+'-ohlc-research.png'),fullPage:false});
    report.checks.push(id+': actual private worker descriptive OHLC result, explicit synthetic label and no causal promotion');
