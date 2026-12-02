@@ -428,6 +428,18 @@ const runChecks=async()=>{
    assert.ok(audit.failExamples.some(x=>x.threshold===4.5&&x.ratio<4.5));
    assert.ok(audit.unresolvedReasons['image-or-gradient']>=1);
    fs.writeFileSync(path.join(output,'fayo-contrast-collector-fixture.json'),JSON.stringify(audit,null,2));
+   // Actual production cascade on shared solid reading surfaces.
+   await contrastFixture.setContent('<body><div class="fayo-app fy-product-shell"><main class="fy-main"><section class="fy-panel"><dl class="fy-detail-grid"><div><dt>字段</dt><dd>数值</dd></div></dl><dl class="fy-facts"><div><dt>来源</dt><dd>原回执</dd></div></dl><div class="fy-risk-statuses"><span>证据未知</span></div><a href="#fixture">原始资料</a><p class="fy-decision-coverage">原样本范围</p><div class="fy-advanced"><p>原操作说明</p></div></section><section class="fy-panel fy-close-review"><div class="fy-close-kpis"><article class="fy-close-kpi"><span>统计范围</span><strong>10</strong><small>原始时点</small></article></div><dl class="fy-close-facts"><div><dt>证据</dt><dd>原记录</dd></div></dl><section class="fy-close-watch"><h3>观察</h3><p class="fy-muted">历史证据</p><strong class="fy-positive">+1%</strong><strong class="fy-negative">-1%</strong><section class="fy-panel"><dl class="fy-detail-grid"><div><dt>核验</dt><dd>原依据</dd></div></dl><a href="#fixture">详情</a></section></section></section><div class="fy-stock-grid"><button class="fy-stock-card"><span class="fy-score-ring"><small>评分</small></span><b class="fy-positive">+1%</b><b class="fy-negative">-1%</b></button></div></main></div></body>');
+   for(const file of ['fayo.css','product-shell.css','decision-brief.css'])await contrastFixture.addStyleTag({path:path.join(publicRoot,'nova',file)});
+   const colors=await contrastFixture.evaluate(collectTextContrast);
+   fs.writeFileSync(path.join(output,'fayo-contrast-shared-surfaces-fixture.json'),JSON.stringify(colors,null,2));
+   assert.ok(colors.pass>=20&&colors.fail===0&&colors.unresolved===0,'shared solid reading surfaces must meet contrast thresholds: '+JSON.stringify(colors));
+   const palettes=await contrastFixture.evaluate(()=>{
+    const rgb=s=>s.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number);
+    return [...document.querySelectorAll('.fy-positive,.fy-negative')].every(el=>{const [r,g,b]=rgb(getComputedStyle(el).color);return el.matches('.fy-positive')?r>g&&r>b:g>r&&g>b;});
+   });
+   assert.equal(palettes,true,'both surface palettes retain A-share red rise and green fall');
+
   }finally{await contrastFixture.close();}
   const origin='http://127.0.0.1:'+server.address().port;
   const widths=process.env.FAYO_UI_WIDTHS?process.env.FAYO_UI_WIDTHS.split(',').map(Number) :[320,390,402,768,1366,1920];
