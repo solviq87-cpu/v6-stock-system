@@ -20,6 +20,9 @@ async function main(){
   const original=(await fixture.request('/api/research/evolution')).body;
   assert.equal(original.ok,true,JSON.stringify(original));
   assert.equal(original.result.workflow.lifecycle.current.length,2);
+  const received=Date.now();store.appendEvent(workspace,'analysis',{symbol:'600001',name:'隔离算术样本',asOf:received,provider:'tencent',priceBasis:'unadjusted',sampleSet:'test',
+   bars:[100,99,101,100].map((close,i)=>({date:'2025-01-0'+(i+1),open:close,high:close+1,low:close-1,close,volume:100,knownAt:received,complete:true}))},
+   {requestId:'browser_ohlc_arithmetic_only',now:received});
   browser=await chromium.launch({headless:true,executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   let savedRevision=0;
   for(const [id,entry,viewport]of [['desktop','/',{width:1440,height:1000}],['mobile','/m',{width:390,height:844}]]){
@@ -95,6 +98,11 @@ async function main(){
    report.checks.push(id+': original indicator dictionary, RSI formula identity and availability visible');
    await root.getByRole('button',{name:'运行因果与稳定性检查',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.fy-evolution output')?.textContent.includes('检查已结束并保存'));
    assert.match(await root.locator('details[data-section=research]').innerText(),/缺少封存行情/);
+   await root.getByText('波动与价格路径研究',{exact:true}).click();
+   const arithmetic=root.getByText(/600001 · 合成算术样本 · descriptive-only/);await arithmetic.click();
+   assert.match(await root.locator('details[data-section=research]').innerText(),/parkinson/);
+   await page.screenshot({path:path.join(output,id+'-ohlc-research.png'),fullPage:false});
+   report.checks.push(id+': actual private worker descriptive OHLC result, explicit synthetic label and no causal promotion');
    const downloaded=page.waitForEvent('download');await root.getByRole('button',{name:'导出私有报告',exact:true}).click();const download=await downloaded;
    const file=path.join(output,id+'-report.json');await download.saveAs(file);const exported=JSON.parse(fs.readFileSync(file));assert.equal(exported.canTrade,false);assert.equal(exported.mode,'fayo-intelligence-evolution');
    assert.equal(exported.statistics.diagnostics.modelCausality.python.status,'not-evaluated');

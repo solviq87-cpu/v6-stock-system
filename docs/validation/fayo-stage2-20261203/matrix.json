@@ -312,7 +312,7 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮补八个原输出公式、种子、单位、预热和可用时点并接原研究HTTP/双端；尚非全域全部指标字典。",
-      "evidenceId": "f2d7a46f63bb4e38475ce26a2055af4ced05f27a32213f84f470af37e4bb0edd"
+      "evidenceId": "43c08fbae710b85cc6d1e65965218da3983fa9fd989ebed39287ef14e848cd09"
     },
     {
       "id": "A08",
@@ -393,25 +393,36 @@
       "id": "B02",
       "title": "OHLC波动估计与跳空分解",
       "priority": "研究",
-      "classification": "数据或授权不足",
+      "classification": "可复用",
       "classificationScope": "task-level gap, not an acceptance certificate",
-      "status": "pending-verification",
+      "status": "partial-candidate",
       "completed": false,
       "existingFiles": [
         "V6_BO/src/core/performance-statistics.js"
       ],
-      "gapAndValue": "不能将现有收益波动代替Parkinson/GK/RS/YZ；独立公式和边界未认证。",
+      "gapAndValue": "已补4种OHLC估计、收盘波动、隔夜/日内分解、Ulcer/回撤/经验ES及原HTTP/worker/不可变归档/双端；实际限幅/公司行为偏差、尾部稳定性和独立增量仍待研究。",
       "references": [
         "S01",
         "S02"
       ],
-      "changes": [],
-      "interfaces": [],
-      "pageEntry": null,
+      "changes": [
+        "V6_BO/src/core/ohlc-volatility-research.js",
+        "V6_BO/src/core/evolution-research-statistics.js",
+        "V6_BO/public/nova/evolution-view.js"
+      ],
+      "interfaces": [
+        "POST /api/research/evolution action=diagnostics; original editor authorization, worker and journal"
+      ],
+      "pageEntry": "/#/lab/evolution and /m#/lab/evolution → 检验、竞争与融合 → 波动与价格路径研究",
       "requirements": [
         "授权、同口径且带首次可用时点的真实数据"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "V6_BO/tests/ohlc-volatility-research.test.js",
+        "V6_BO/tests/evolution-statistics.test.js",
+        "V6_BO/tests/evolution-workflow-diagnostic-version.test.js",
+        "V6_BO/tests/ohlc-volatility-http.test.js"
+      ],
       "outOfSample": {
         "status": "not-certified",
         "netReturn": null
@@ -425,8 +436,9 @@
       },
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
-      "unverifiedReason": "不能将现有收益波动代替Parkinson/GK/RS/YZ；独立公式和边界未认证。",
-      "evidenceId": "10dae378686dc03d43d7b4ad7297495efda7c6d5616ad934fdbab41119e130fd"
+      "unverifiedReason": "已补4种OHLC估计、收盘波动、隔夜/日内分解、Ulcer/回撤/经验ES及原HTTP/worker/不可变归档/双端；实际限幅/公司行为偏差、尾部稳定性和独立增量仍待研究。",
+      "evidenceId": "270f41153a194cad4cc1642163e3a3d5ce1c27dc02337a29aa7a5c8484cf6c73",
+      "dataScope": "有独立数学与描述性真实源读回，不代表样本外预测贡献或全市场适用"
     },
     {
       "id": "B03",
@@ -581,22 +593,33 @@
       "id": "B07",
       "title": "风险与路径质量指标",
       "priority": "研究",
-      "classification": "数据或授权不足",
+      "classification": "可复用",
       "classificationScope": "task-level gap, not an acceptance certificate",
-      "status": "pending-verification",
+      "status": "partial-candidate",
       "completed": false,
       "existingFiles": [
         "V6_BO/src/core/advanced-portfolio-evidence.js"
       ],
-      "gapAndValue": "原风险研究可复用；CVaR、恢复期等尾部样本及重复扣分消融未认证。",
+      "gapAndValue": "已补4种OHLC估计、收盘波动、隔夜/日内分解、Ulcer/回撤/经验ES及原HTTP/worker/不可变归档/双端；实际限幅/公司行为偏差、尾部稳定性和独立增量仍待研究。",
       "references": [],
-      "changes": [],
-      "interfaces": [],
-      "pageEntry": null,
+      "changes": [
+        "V6_BO/src/core/ohlc-volatility-research.js",
+        "V6_BO/src/core/evolution-research-statistics.js",
+        "V6_BO/public/nova/evolution-view.js"
+      ],
+      "interfaces": [
+        "POST /api/research/evolution action=diagnostics; original editor authorization, worker and journal"
+      ],
+      "pageEntry": "/#/lab/evolution and /m#/lab/evolution → 检验、竞争与融合 → 波动与价格路径研究",
       "requirements": [
         "授权、同口径且带首次可用时点的真实数据"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "V6_BO/tests/ohlc-volatility-research.test.js",
+        "V6_BO/tests/evolution-statistics.test.js",
+        "V6_BO/tests/evolution-workflow-diagnostic-version.test.js",
+        "V6_BO/tests/ohlc-volatility-http.test.js"
+      ],
       "outOfSample": {
         "status": "not-certified",
         "netReturn": null
@@ -610,8 +633,9 @@
       },
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
-      "unverifiedReason": "原风险研究可复用；CVaR、恢复期等尾部样本及重复扣分消融未认证。",
-      "evidenceId": "7f3bfb83c833de6b695849923ad279931f6a9157f551c70858c433ed304ef3b4"
+      "unverifiedReason": "已补4种OHLC估计、收盘波动、隔夜/日内分解、Ulcer/回撤/经验ES及原HTTP/worker/不可变归档/双端；实际限幅/公司行为偏差、尾部稳定性和独立增量仍待研究。",
+      "evidenceId": "ed0e3ae60498c9753f5b7614fec111369f6f31517a9346c0c5361f42a1b51992",
+      "dataScope": "有独立数学与描述性真实源读回，不代表样本外预测贡献或全市场适用"
     },
     {
       "id": "B08",
@@ -1669,7 +1693,10 @@
       "requirements": [
         "精确提交、隔离环境；生产及设备按实际授权"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "V6_BO/tests/ohlc-volatility-research.test.js",
+        "V6_BO/tests/ohlc-volatility-http.test.js"
+      ],
       "outOfSample": {
         "status": "not-certified",
         "netReturn": null
@@ -1684,7 +1711,7 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原源码依赖指纹与journal可复用；全域数据/模型/依赖/种子闭环尚未逐项认证。",
-      "evidenceId": "fb2981c10dab43d48f500b46ae548150a7d52f623728fd5507e85dbf6287b213"
+      "evidenceId": "6104843a84ec1e851102b7ef52bcbae626000dd646c1a6e180856eb7be5f56aa"
     },
     {
       "id": "F05",
@@ -1746,7 +1773,9 @@
       ],
       "testEvidence": [
         "V6_BO/tests/stage2-indicator-contract.test.js",
-        "V6_BO/tests/evolution-server-integration.test.js"
+        "V6_BO/tests/evolution-server-integration.test.js",
+        "V6_BO/tests/ohlc-volatility-research.test.js",
+        "V6_BO/tests/ohlc-volatility-http.test.js"
       ],
       "outOfSample": {
         "status": "not-certified",
@@ -1762,7 +1791,7 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "保留同源原生核心与浏览器字节镜像，本轮同步门禁；全因子线上字段与逐步重放待核。",
-      "evidenceId": "453e200b13e940f5b61c104761e3fa24021409c8713dfe02ebd9570b0881372c"
+      "evidenceId": "040d51428f31bdd0ec9af082befcd52b7fe40ed5ad87a50141f3985506043d6b"
     },
     {
       "id": "F07",
@@ -1857,7 +1886,10 @@
       "requirements": [
         "精确提交、隔离环境；生产及设备按实际授权"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "V6_BO/tests/ohlc-volatility-research.test.js",
+        "V6_BO/tests/ohlc-volatility-http.test.js"
+      ],
       "outOfSample": {
         "status": "not-certified",
         "netReturn": null
@@ -1872,7 +1904,7 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "原不可变证据与修订研究保留；字段级影响图、原始/修订重放全域未认证。",
-      "evidenceId": "1aa10df7384247c771b8a68e9bbb7676637a7c56459652ff509816e838e4f88d"
+      "evidenceId": "c56ed63af3ba8b58bd6a76fbe2bd2981f50ddf2e92c8b4be31e2c3b4bd22cde4"
     },
     {
       "id": "G02",
@@ -2450,7 +2482,9 @@
       "testEvidence": [
         "V6_BO/tests/stage2-indicator-contract.test.js",
         "V6_BO/tests/evolution-server-integration.test.js",
-        "V6_BO/scripts/fayo-evolution-browser-check.js"
+        "V6_BO/scripts/fayo-evolution-browser-check.js",
+        "V6_BO/tests/ohlc-volatility-research.test.js",
+        "V6_BO/tests/ohlc-volatility-http.test.js"
       ],
       "outOfSample": {
         "status": "not-certified",
@@ -2466,7 +2500,7 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮原研究页补公式/预热/未知口径；个股六族实值分位及策略关联尚未完整接线。",
-      "evidenceId": "b55683b08e10beeecc29edbc21fcc2d0996089db6106ad658a7ce575d6a5e96a"
+      "evidenceId": "1ba742d31a5cf1b5e725e096e1d54efc418b64a4f84fe52c581f66ceb1200cc6"
     },
     {
       "id": "I02",
@@ -2835,8 +2869,8 @@
       },
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
-      "unverifiedReason": "原飞书双通道和可选Bark保留；真实授权/锁屏/APNs条件不足，企业微信完全排除。",
-      "evidenceId": "c17546f0b90ad95dc1f9e9fc0e6e71a5c71b191120405b4be95e90b44ce54649"
+      "unverifiedReason": "用户确认有真实苹果手机并授权飞书公共/私密各一条测试；目前未取得可用生产发送端与独立节点，尚未发送/实测。",
+      "evidenceId": "3f30dc9909521e576923203240d2ae210919f93d5386c697d53fccec722abc87"
     },
     {
       "id": "J04",
@@ -2943,8 +2977,8 @@
       },
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
-      "unverifiedReason": "原双通道诊断保留；缺授权真实测试和设备回执，HTTP受理不算送达。",
-      "evidenceId": "6336fcccfe86a54bc62703d28278862285c429aaf1e62ec5f66d68c4fd5af2d9"
+      "unverifiedReason": "用户确认有真实苹果手机并授权飞书公共/私密各一条测试；目前未取得可用生产发送端与独立节点，尚未发送/实测。",
+      "evidenceId": "c0042fea656bbf14b8ba1ad88d53481f13b8c9db27c8546561e821485a542a43"
     },
     {
       "id": "J07",
@@ -2967,7 +3001,10 @@
       "requirements": [
         "精确提交、隔离环境；生产及设备按实际授权"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "docs/validation/fayo-stage2-20261203/online-resource-status.json",
+        "docs/validation/fayo-stage2-20261203/workbuddy-resource.json"
+      ],
       "outOfSample": {
         "status": "not-certified",
         "netReturn": null
@@ -2982,7 +3019,7 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "业务健康可复用；未发现已授权独立监测节点，后台整体停机告警不能保证。",
-      "evidenceId": "3e5a447562f1a3157e50f09a15ae13605e593e67b5fedb5806904e8f63b60314"
+      "evidenceId": "67b292b57a6d2e5baf01496b62d4b06870746677728f9f138c031867f32ba034"
     },
     {
       "id": "J08",
@@ -3104,7 +3141,7 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮字典为附加字段，旧后端前端有未知提示；全接口枚举/错误/旧客户端契约仍待全验。",
-      "evidenceId": "c4517d7f40c5b6465383686de5e837a3ea2e969e30b330f0f57c1bc2224f714b"
+      "evidenceId": "529a9e236d7bf032684e66841cda51d7f71f40d7350bf8ae798631b02d265b6e"
     },
     {
       "id": "K03",
@@ -3134,7 +3171,9 @@
       ],
       "testEvidence": [
         "V6_BO/tests/stage2-indicator-contract.test.js",
-        "V6_BO/tests/evolution-server-integration.test.js"
+        "V6_BO/tests/evolution-server-integration.test.js",
+        "V6_BO/tests/ohlc-volatility-research.test.js",
+        "V6_BO/tests/ohlc-volatility-http.test.js"
       ],
       "outOfSample": {
         "status": "not-certified",
@@ -3150,7 +3189,7 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮八个原输出有独立算术；上游RSI/EMA种子差异已核查，非TA-Lib运行全库对照。",
-      "evidenceId": "340518aa415ed2e89e0d113465d91395121e8d7dbfc6566decff592afdffcfb6"
+      "evidenceId": "48355a87934f43811690fed2fe654ea42ea8ae2ce97e8a82d3ed97664761916e"
     },
     {
       "id": "K04",
@@ -3178,7 +3217,9 @@
       ],
       "testEvidence": [
         "V6_BO/tests/stage2-indicator-contract.test.js",
-        "V6_BO/tests/evolution-server-integration.test.js"
+        "V6_BO/tests/evolution-server-integration.test.js",
+        "V6_BO/tests/ohlc-volatility-research.test.js",
+        "V6_BO/tests/ohlc-volatility-http.test.js"
       ],
       "outOfSample": {
         "status": "not-certified",
@@ -3194,7 +3235,7 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "本轮80前缀/比例/未知/输入不变通过定向；账本守恒、权限撤销和代次仍沿用原门禁另验。",
-      "evidenceId": "a276a03aafcfb1beaa6b67a8145baee29698d179b0b8cb1d66963703646fba9b"
+      "evidenceId": "e1b65c36ea85756dbcec13955a0a157f6b83d36f15b9a7e1738d1a4c3b7c116d"
     },
     {
       "id": "K05",
@@ -3956,7 +3997,10 @@
       "requirements": [
         "精确提交、隔离环境；生产及设备按实际授权"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "docs/validation/fayo-stage2-20261203/online-resource-status.json",
+        "docs/validation/fayo-stage2-20261203/workbuddy-resource.json"
+      ],
       "outOfSample": {
         "status": "not-certified",
         "netReturn": null
@@ -3971,7 +4015,7 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "仅有临时Cloud开发机及原Windows/WSL文档；无已授权独立在线节点/私有资源回执。",
-      "evidenceId": "377d144cbe2f32e6a8c28a829c0d9e52ac74a04811e05cb6f2b2e3dac1e9093a"
+      "evidenceId": "275b80d718a9257c00811ac448016dede32dbc405b4941c65bc4104100efe4dd"
     },
     {
       "id": "N02",
@@ -4028,7 +4072,10 @@
       "requirements": [
         "授权、同口径且带首次可用时点的真实数据"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "docs/validation/fayo-stage2-20261203/online-resource-status.json",
+        "docs/validation/fayo-stage2-20261203/workbuddy-resource.json"
+      ],
       "outOfSample": {
         "status": "not-certified",
         "netReturn": null
@@ -4043,7 +4090,7 @@
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
       "unverifiedReason": "已有Windows/WSL成本为现有设备；临时Cloud/静态站/隧道均非永久后台，无授权免费节点实证。",
-      "evidenceId": "ed6c0aa8b5179757bcd772108b4c16bba2c9b640839b165235989ff51c480b3e"
+      "evidenceId": "74d1f9860fc990091f3cccb1f0e6c0f8fa0a7a1f6ec1a86366624a4f02fe4dac"
     },
     {
       "id": "N04",
@@ -4186,8 +4233,8 @@
       },
       "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
       "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
-      "unverifiedReason": "缺独立在线节点和物理手机，电脑关机/锁屏/切网/重启/撤权实测阻塞。",
-      "evidenceId": "e0bdd257b309a0c98e58fd2ca5a587f83f9055962559a1293c80b1dc2be54ca3"
+      "unverifiedReason": "用户确认有真实苹果手机并授权飞书公共/私密各一条测试；目前未取得可用生产发送端与独立节点，尚未发送/实测。",
+      "evidenceId": "7771079d514f2ccc024fbbc53b661f6f3308ba988be43ef863adbb1e45876992"
     },
     {
       "id": "N08",
