@@ -410,8 +410,8 @@
 .fayo-app.fy-product-shell .fy-main :is(.fy-close-kpi,.fy-close-facts,.fy-close-items,.fy-close-watch,.fy-distribution,.fy-news-item,.fy-holding-card,.fy-kpi) :is(small,p,dt):where(:not(.fy-note):not(.fy-positive):not(.fy-negative):not(.fy-up):not(.fy-down)){
  color:var(--fy-read-muted)
 }
-.fayo-app.fy-product-shell .fy-main :is(.fy-home-stock,.fy-stock-grid button.fy-stock-card,.fy-market-workspace .fy-market-ticker>div,.fy-overview-six>article,.fy-close-watch,.fy-distribution,.fy-close-facts,.fy-close-kpi,.fy-close-items article,.fy-holding-card,.fy-reference-account-values) :is(.fy-positive,.fy-up):not(.fy-role-badge){color:var(--fy-read-up)}
-.fayo-app.fy-product-shell .fy-main :is(.fy-home-stock,.fy-stock-grid button.fy-stock-card,.fy-market-workspace .fy-market-ticker>div,.fy-overview-six>article,.fy-close-watch,.fy-distribution,.fy-close-facts,.fy-close-kpi,.fy-close-items article,.fy-holding-card,.fy-reference-account-values) :is(.fy-negative,.fy-down):not(.fy-role-badge){color:var(--fy-read-down)}
+.fayo-app.fy-product-shell .fy-main :is(.fy-home-stock,.fy-stock-grid button.fy-stock-card,.fy-market-workspace .fy-market-ticker>div,.fy-overview-six>article,.fy-close-watch,.fy-distribution,.fy-close-facts,.fy-close-kpi,.fy-close-items article,.fy-close-stocks,.fy-holding-card,.fy-reference-account-values) :is(.fy-positive,.fy-up):not(.fy-role-badge){color:var(--fy-read-up)}
+.fayo-app.fy-product-shell .fy-main :is(.fy-home-stock,.fy-stock-grid button.fy-stock-card,.fy-market-workspace .fy-market-ticker>div,.fy-overview-six>article,.fy-close-watch,.fy-distribution,.fy-close-facts,.fy-close-kpi,.fy-close-items article,.fy-close-stocks,.fy-holding-card,.fy-reference-account-values) :is(.fy-negative,.fy-down):not(.fy-role-badge){color:var(--fy-read-down)}
 /* The legacy ticker sets light movement colors on every descendant. On the
  * actual light market tiles keep the original red/green meaning with dark ink. */
 .fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-market-ticker>div :is(.fy-positive,.fy-up){color:var(--fy-read-up)}

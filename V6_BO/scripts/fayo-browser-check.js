@@ -356,6 +356,7 @@ async function geometry(page,label){
  // Keep the real route-level contrast evidence even if another assertion fails.
  const contrast=await page.evaluate(collectTextContrast);
  fs.writeFileSync(path.join(output,'fayo-contrast-'+label.replace(/[^\p{L}\p{N}_.-]/gu,'_')+'.json'),JSON.stringify({label,scope:'visible HTML text on resolvable solid surfaces; SVG, images, gradients and composited backgrounds require review',...contrast},null,2));
+ assert.equal(contrast.fail,0,label+' visible text on resolved surfaces must retain readable contrast');
  assert.ok(result.scrollWidth<=result.width+1,label+' never clips content horizontally: '+JSON.stringify(result));
  assert.deepEqual(result.duplicateIds,[],label+' has no duplicate identities');
  assert.equal(result.iframeCount,0,label+' does not embed a previous page');
