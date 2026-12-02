@@ -22,6 +22,8 @@ SSE = 'https://query.sse.com.cn/sseQuery/commonQuery.do'
 SZSE = 'https://www.szse.cn/api/report/ShowReport'
 BSE = 'https://www.bse.cn/nqxxController/nqxxCnzq.do'
 NS = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
+INVALID_ARCHIVE = (OSError, ValueError, KeyError, IndexError, TypeError, RuntimeError,
+                   OverflowError, EOFError, zipfile.BadZipFile, ET.ParseError)
 
 
 def require(condition, message):
@@ -128,20 +130,36 @@ def collect(day, read):
     return dict(sorted(securities.items())), excluded
 
 
+def membership_digest(members):
+    ordered = json.dumps(sorted(members.items()), ensure_ascii=False, separators=(',', ':'))
+    return hashlib.sha256(ordered.encode()).hexdigest()
+
+
 def verified_archive(directory, day):
     manifest = json.loads((directory / 'roster.json').read_text(encoding='utf-8'))
-    require(manifest['day'] == day, 'wrong archive date')
+    require(manifest['schema'] == 1 and manifest['day'] == day, 'wrong archive date or schema')
+    received = dt.datetime.fromtimestamp(manifest['receivedAt'] / 1000, CHINA)
+    require(received.date().isoformat() == day, 'wrong archive acquisition day')
     sources = {entry['label']: entry for entry in manifest['sources']}
+    require(len(sources) == len(manifest['sources']), 'duplicate source receipt')
 
     def read(label, url, params, post, refer):
         entry = sources.pop(label)
-        require(entry['url'] == url and entry['params'] == params, 'archive request mismatch')
-        raw = gzip.decompress((directory / (label + '.gz')).read_bytes())
+        observed = dt.datetime.fromisoformat(entry['receivedAt'])
+        require(observed.tzinfo is not None and observed.astimezone(CHINA).date().isoformat() == day
+                and int(observed.timestamp()*1000) <= manifest['receivedAt'], 'source acquisition time mismatch')
+        require(entry['url'] == url and entry['params'] == params and entry['method'] == ('POST' if post else 'GET'),
+                'archive request mismatch')
+        with gzip.open(directory / (label + '.gz'), 'rb') as stream:
+            raw = stream.read(8_000_001)
+        require(len(raw) <= 8_000_000, 'oversize archived source')
         require(hashlib.sha256(raw).hexdigest() == entry['sha256'], 'source checksum mismatch')
         return raw
 
     members, excluded = collect(day, read)
     require(not sources and members == manifest['securities'] and excluded == manifest['excluded'], 'archive membership mismatch')
+    if 'securitiesSha256' in manifest:
+        require(manifest['securitiesSha256'] == membership_digest(members), 'archive membership digest mismatch')
     return members
 
 
@@ -152,7 +170,7 @@ def listing_changes(root, day, members):
     previous = days[0]
     try:
         prior = verified_archive(previous, previous.name)
-    except (OSError, ValueError, KeyError, TypeError, RuntimeError):
+    except INVALID_ARCHIVE:
         return {'status': 'prior-unverified', 'previousDay': previous.name}
     added = sorted(members.keys() - prior.keys())
     removed = sorted(prior.keys() - members.keys())
@@ -173,7 +191,7 @@ def archive(root, day, recover=False):
         try:
             verified_archive(target, day)
             return
-        except (OSError, ValueError, KeyError, TypeError, RuntimeError):
+        except INVALID_ARCHIVE:
             old_identity = target.stat().st_ino
     staging = Path(tempfile.mkdtemp(dir=root, prefix='.collect-'))
     receipts = []
@@ -197,8 +215,7 @@ def archive(root, day, recover=False):
         securities, excluded = collect(day, read)
         payload = dict(schema=1, day=day, receivedAt=int(time.time()*1000), sources=receipts,
                        securities=securities, excluded=excluded, changes=listing_changes(root, day, securities),
-                       securitiesSha256=hashlib.sha256(json.dumps(sorted(securities.items()), ensure_ascii=False,
-                                                                  separators=(',', ':')).encode()).hexdigest())
+                       securitiesSha256=membership_digest(securities))
         (staging / 'roster.json').write_text(json.dumps(payload, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
         if old_identity is not None and target.is_dir() and target.stat().st_ino == old_identity:
             from uuid import uuid4
@@ -225,5 +242,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
     parser.add_argument('--recover', action='store_true')
+    parser.add_argument('--verify-day', type=dt.date.fromisoformat, help='replay an existing dated archive offline')
     args = parser.parse_args()
-    archive(args.directory, dt.datetime.now(CHINA).date().isoformat(), recover=args.recover)
+    if args.verify_day:
+        day = args.verify_day.isoformat()
+        print(membership_digest(verified_archive(args.directory / day, day)))
+    else:
+        archive(args.directory, dt.datetime.now(CHINA).date().isoformat(), recover=args.recover)

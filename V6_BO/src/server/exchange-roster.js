@@ -1,7 +1,8 @@
 'use strict';
 const fs=require('node:fs');
 const path=require('node:path');
-const {execFile}=require('node:child_process');
+const {execFile,execFileSync}=require('node:child_process');
+const {createHash}=require('node:crypto');
 const dayAt=at=>new Date(at+28800000).toISOString().slice(0,10);
 const boards=new Set(['沪市主板','科创板','深市主板','创业板','北交所']);
 
@@ -14,6 +15,7 @@ function readRoster(root,day){
   const data=JSON.parse(bytes);
   if(data.schema!==1||data.day!==day||!Number.isSafeInteger(data.receivedAt)||dayAt(data.receivedAt)!==day)return null;
   const labels=new Set();
+  let beijingPages=0;
   for(const source of data.sources){
    const at=Date.parse(source.receivedAt);
    if(!Number.isFinite(at)||at>data.receivedAt||dayAt(at)!==day||!/^[0-9a-f]{64}$/.test(source.sha256)||labels.has(source.label))return null;
@@ -21,10 +23,19 @@ function readRoster(root,day){
    const archive=path.join(root,day,source.label+'.gz');
    if(fs.statSync(archive).size>8_010_000)return null;
    const original=require('node:zlib').gunzipSync(fs.readFileSync(archive),{maxOutputLength:8_000_000});
-   if(require('node:crypto').createHash('sha256').update(original).digest('hex')!==source.sha256)return null;
+   if(createHash('sha256').update(original).digest('hex')!==source.sha256)return null;
+   if(source.label==='bse'){
+    const wrapped=original.toString('utf8').trim().match(/^null\(([\s\S]*)\);?$/);
+    if(!wrapped)return null;
+    const first=JSON.parse(wrapped[1])[0];
+    if(first?.number!==0||!Number.isInteger(first.totalPages)||first.totalPages<1||first.totalPages>500)return null;
+    beijingPages=first.totalPages;
+   }
    labels.add(source.label);
   }
   if(!['sse-main','sse-star','szse','szse-meta','bse'].every(label=>labels.has(label)))return null;
+  if(labels.size!==4+beijingPages)return null;
+  for(let index=1;index<beijingPages;index++)if(!labels.has('bse-'+index))return null;
   const counts={},codes=new Set(),listedDates=new Map();
   for(const [code,fields] of Object.entries(data.securities)){
    if(!/^\d{6}$/.test(code)||!Array.isArray(fields)||!boards.has(fields[0])||!fields[1]||
@@ -33,12 +44,15 @@ function readRoster(root,day){
    counts[fields[0]]=(counts[fields[0]]||0)+1;
   }
   if(Object.keys(counts).length!==boards.size)return null;
-  const crypto=require('node:crypto');
-  if(data.securitiesSha256){
-   const members=[...codes].sort().map(code=>[code,data.securities[code]]);
-   if(crypto.createHash('sha256').update(JSON.stringify(members)).digest('hex')!==data.securitiesSha256)return null;
-  }
-  return {day,receivedAt:data.receivedAt,codes,counts,listedDates,changes:data.changes||null,sha256:require('node:crypto').createHash('sha256').update(bytes).digest('hex')};
+  // Earlier local archives lack a membership digest. Replay their original
+  // exchange documents with the collector's offline parser before accepting them.
+  const digest=Object.hasOwn(data,'securitiesSha256')?data.securitiesSha256:
+   execFileSync(process.env.V6_MODEL_PYTHON||'python3',
+    ['-I','-B',path.join(__dirname,'../../scripts/exchange-roster.py'),root,'--verify-day',day],
+    {encoding:'utf8',timeout:15000,stdio:['ignore','pipe','ignore']}).trim();
+  const members=[...codes].sort().map(code=>[code,data.securities[code]]);
+  if(createHash('sha256').update(JSON.stringify(members)).digest('hex')!==digest)return null;
+  return {day,receivedAt:data.receivedAt,codes,counts,listedDates,changes:data.changes||null,sha256:createHash('sha256').update(bytes).digest('hex')};
  }catch{return null;}
 }
 
@@ -181,6 +195,11 @@ function createExchangeRoster(app){
  function refresh(session,now=Date.now()){
   const day=dayAt(now);
   if(!session.openDay||session.day!==day.replaceAll('-','')||session.minute<8*60)return;
+  // Check durable evidence on the existing market timer, outside quote reads.
+  if(snapshot?.day===day&&now-checkedAt>=600000){
+   snapshot=readRoster(root,day);checkedDay=day;checkedAt=now;
+   if(!snapshot)lastAttempt=0;
+  }
   const roster=loadDay(day);
   if(roster){refreshNotices(roster,now);return;}
   if(inFlight||now-lastAttempt<3600000)return;

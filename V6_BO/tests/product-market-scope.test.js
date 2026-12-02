@@ -9,6 +9,27 @@ const day='2026-12-02',at=Date.parse(day+'T09:25:00+08:00');
 const row=(code,extras={})=>({code,name:'研究股票',price:10,volume:100,quoteAt:at-1000,receivedAt:at,quoteSource:'eastmoney',
  canTrade:true,canNotify:true,pct:4,speed:1,amount:3e8,floatCap:4e9,turnover:3,...extras});
 
+test('listing archive requires every numbered BSE receipt including its last page',t=>{
+ const {readRoster}=require('../src/server/exchange-roster');
+ const hash=value=>require('node:crypto').createHash('sha256').update(value).digest('hex');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-listing-pages-')),directory=path.join(root,day);
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));fs.mkdirSync(directory);
+ const securities=Object.fromEntries(['沪市主板','深市主板','科创板','创业板','北交所'].map((board,index)=>
+  [String(600000+index),[board,'测试用例','2000-01-01',null]]));
+ const sources=['sse-main','sse-star','szse-meta','szse','bse','bse-1','bse-2'].map((label,index)=>{
+  const raw=label.startsWith('bse')?'null('+JSON.stringify([{number:index-4,totalPages:3}])+')':label;
+  fs.writeFileSync(path.join(directory,label+'.gz'),require('node:zlib').gzipSync(raw));
+  return {label,receivedAt:new Date(at).toISOString(),sha256:hash(raw)};
+ });
+ const manifest={schema:1,day,receivedAt:at,securities,securitiesSha256:hash(JSON.stringify(Object.entries(securities))),sources};
+ const write=rows=>fs.writeFileSync(path.join(directory,'roster.json'),JSON.stringify({...manifest,sources:rows}));
+ write(sources);assert.equal(readRoster(root,day)?.codes.size,5);
+ for(const missing of ['bse-1','bse-2']){
+  write(sources.filter(row=>row.label!==missing));assert.equal(readRoster(root,day),null);
+ }
+ write(sources);assert.equal(readRoster(root,day)?.codes.size,5);
+});
+
 test('exchange join uses identities and acquisition cutoff; quote categories conserve the roster',()=>{
  const rows=[row('600001',{pct:0}),row('600002'),row('600002'),row('600003',{quoteAt:null}),row('600004',{quoteAt:at-86400000}),row('000001')];
  const roster={codes:new Set(['600001','600002','600003','600004','600005']),day,receivedAt:at,counts:{}};

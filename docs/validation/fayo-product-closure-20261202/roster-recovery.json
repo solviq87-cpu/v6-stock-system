@@ -7,5 +7,17 @@
   "restoredCount": 5581,
   "retainedDamagedArchives": 1,
   "afterMembershipMutation": "unknown",
-  "sourcesReplayed": true
+  "sourcesReplayed": true,
+  "missingPageAndReceipt": {
+    "label": "bse-3",
+    "originalBackendCountBeforeFix": 5581,
+    "afterFix": "unknown",
+    "restored": 5581,
+    "expectedPagesFromFirstBseResponse": 18
+  },
+  "olderManifestWithChangedMember": "unknown",
+  "invalidMemberDigest": {
+    "degraded": "unknown",
+    "recoveredWithOriginalPages": 5581
+  }
 }
