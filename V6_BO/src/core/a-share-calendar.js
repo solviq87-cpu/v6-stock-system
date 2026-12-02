@@ -14,7 +14,18 @@ function isAShareCalendarDate(value){
  const t=Date.parse(value+'T00:00:00Z');
  return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===value;
 }
+// Quote publications normally share one Shanghai calendar day. Cache only its
+// immutable label, never an observation, session classification or permission.
+let cachedDayNumber=null,cachedDayLabel=null;
 function aShareCalendarDate(instant=Date.now()){
+ if(Number.isSafeInteger(instant)&&instant>0&&instant<=MAX_MARKET_INSTANT){
+  const dayNumber=Math.floor((instant+CHINA_OFFSET_MS)/86400000);
+  if(dayNumber!==cachedDayNumber){
+   cachedDayLabel=new Date(instant+CHINA_OFFSET_MS).toISOString().slice(0,10);
+   cachedDayNumber=dayNumber;
+  }
+  return cachedDayLabel;
+ }
  // A missing or boolean value is not an instant. Keep explicit numbers,
  // Date objects and existing string inputs, but reject impossible date labels.
  if((typeof instant!=='number'&&typeof instant!=='string'&&!(instant instanceof Date))||
