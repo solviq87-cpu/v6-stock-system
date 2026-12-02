@@ -5518,11 +5518,12 @@ async function rebuildPool({follow = false} = {}) {
     published:picked.length
   };
   trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceipt;latestCandidateStages={receipt:scanReceipt,stages};if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
-  if(typeof publishOriginalRadarResearch==='function')publishOriginalRadarResearch(picked,'original-candidate-pool','原系统候选研究','resonance');
   if (follow) {
     try { await followSystemPicks(picked,tradeKey); }
     catch (error) { console.error('[paper/pool] 精选跟单未完成',error.message); }
   }
+  // Optional research publication follows the original immediate paper path.
+  if(typeof publishOriginalRadarResearch==='function')publishOriginalRadarResearch(picked,'original-candidate-pool','原系统候选研究','resonance');
   // ⛔ 陈旧监控接线（2026-10-27 选股体系会话）：精选池此前只登记 STALE_RULE(L3719) 却从不调 staleMark，
   //    导致面板恒显「未产出」(t=0) 掩盖真实产出。rebuildPool 跑完即标记 fresh(有票)/empty(宁缺毋滥空池)，
   //    与 ztPool/sectors 等数组池口径一致（数组池 .time 不挂，line 显示「更新于 」同源行为，非本改引入）。
@@ -26199,7 +26200,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         if(isReplica()||!sameOriginOk(req))return json(res,{ok:false,error:'当前实例或来源不允许修改机会偏好'});
         const payload=JSON.parse(body||'{}');opportunityRadar().update(actor,payload);
       }else if(req.method!=='GET')throw Error('仅支持GET或POST');
-      return json(res,{ok:true,result:opportunityRadar().view({actor,day:u.searchParams.get('day')||undefined,query:u.searchParams.get('q')||'',offset:Number(u.searchParams.get('offset')||0),limit:100})});
+      return json(res,{ok:true,result:opportunityRadar().view({actor,day:u.searchParams.get('day')||undefined,query:u.searchParams.get('q')||'',family:u.searchParams.get('family')||'',state:u.searchParams.get('state')||'',sort:u.searchParams.get('sort')||'important',offset:Number(u.searchParams.get('offset')||0),limit:100})});
     }catch(error){res.writeHead(error.statusCode===409?409:400,{'Content-Type':'application/json; charset=utf-8'});return res.end(JSON.stringify({ok:false,error:error.statusCode===409?error.message:'机会档案或请求不可用，请重新核对'}));}
   }
   if (p === '/api/state') {

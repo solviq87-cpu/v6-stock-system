@@ -128,25 +128,27 @@ function createOpportunityRadar({file,clock=Date.now,quoteFor=()=>null,session=(
    item.delivery={stage:'original-queue',signalId:signal.signalId,queuedAt:now,originalTriggerAt:signal.ts,deviceDelivery:'unknown'};return {changed:true};});
  }
  function actor(d,name){return d.actors[name]||(d.actors[name]={preferences:defaults(),read:{}});}
- function view({actor:name,day:requestedDay,limit=100,query='',offset=0,now=clock()}={}){
+ function view({actor:name,day:requestedDay,limit=100,query='',family='',state='',sort='important',offset=0,now=clock()}={}){
   const d=load(),today=day(now),selectedDay=requestedDay||today;
   if(d.receipt?.checkedAt>now||d.items.some(x=>x.discoveredAt>now))throw Error('机会时钟回退，不能展示未来记录');
+  if((family&&!Object.hasOwn(FAMILIES,family))||!['','observing','invalidated','expired','historical','awaiting-revalidation','unread','focus'].includes(state)||!['important','latest'].includes(sort))throw Error('机会筛选无效');
   if(typeof query!=='string'||query.length>100||!Number.isSafeInteger(offset)||offset<0||offset>MAX_ITEMS)throw Error('机会搜索范围无效');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(selectedDay)||selectedDay>today||new Date(selectedDay+'T00:00:00Z').toISOString().slice(0,10)!==selectedDay||!Number.isSafeInteger(limit)||limit<1||limit>300)throw Error('机会查询范围无效');
   const personal=['edit','view'].includes(name)?(d.actors[name]||{preferences:defaults(),read:{}}):{preferences:defaults(),read:{}};
   const rows=d.items.filter(x=>x.day===selectedDay).map(item=>{
-   const external=quoteFor(item.code),observed=observedQuotes.get(item.code),q=observed&&(!external||observed.quoteAt>=external.quoteAt)?observed:external,use=quoteUseEligibility(q,now),live=item.updatedAt<=now&&item.day===today&&session(now).trading===true&&use.canNotify===true&&q.quoteAt>=item.lastEvidenceAt;
+   const external=quoteFor(item.code),observed=observedQuotes.get(item.code),q=observed&&(!external||observed.quoteAt>external.quoteAt)?observed:external,use=quoteUseEligibility(q,now),live=q?.code===item.code&&item.updatedAt<=now&&item.day===today&&session(now).trading===true&&use.canNotify===true&&q.quoteAt>=item.lastEvidenceAt;
    const proof=validated.get(item.code),conditionsCurrent=proof&&proof.shape===item.shape&&proof.quoteAt===q?.quoteAt&&proof.price===q?.price&&proof.pct===q?.pct&&proof.quoteSource===q?.quoteSource&&now-proof.quoteAt<=15000;
-   const status=item.status==='invalidated'?'invalidated':item.day!==today?'historical':item.status==='awaiting-revalidation'?'awaiting-revalidation':!live?'expired':!conditionsCurrent?'awaiting-revalidation':'observing';
+   const status=item.status==='invalidated'?'invalidated':item.day!==today?'historical':item.status==='awaiting-revalidation'?'awaiting-revalidation':!live?(Number.isSafeInteger(q?.quoteAt)&&q.quoteAt<=now&&now-q.quoteAt>15000?'expired':'awaiting-revalidation'):!conditionsCurrent?'awaiting-revalidation':'observing';
    const firstLiveAt=item.firstLiveAt||(item.discoveryKind!=='dated-reference'?item.discoveredAt:null);
    return {...item,firstLiveAt,status,currentQuote:live?{price:q.price,pct:finite(q.pct)?q.pct:null,quoteAt:use.quoteAt,receivedAt:use.receivedAt,quoteSource:use.quoteSource}:null,
     delivery:item.delivery?{...item.delivery,receipt:deliveryFor(item.delivery)||null}:null,
     unread:['edit','view'].includes(name)&&(personal.read[item.id]||0)<item.version,focused:personal.preferences.focus.includes(item.code),
     probability:null,executionStatus:'unknown',canTrade:false,canNotify:false,independence:'同一上游/相关技术条件不计独立事实',timing:{originalQuoteAt:item.discoveryQuote.quoteAt,receivedAt:item.discoveryQuote.receivedAt,identifiedAt:firstLiveAt,alertGeneratedAt:item.updatedAt,renderedAt:null},
-    missing:['可成交性、独立风险/反面证据和正式决策资格须按原流程核验'],scope:'research-observation-not-trade-instruction'};
+    missing:[...(!live?[q?.code!==item.code?'当前报价证券标识不匹配':use.missingReason||'当前报价或交易时段不允许实时使用']:[]),'可成交性、独立风险/反面证据和正式决策资格须按原流程核验'],scope:'research-observation-not-trade-instruction'};
   }).sort((a,b)=>a.priority-b.priority||b.updatedAt-a.updatedAt);
   const receipt=d.receipt?.day===selectedDay?d.receipt:null;
-  const needle=query.trim().toLowerCase(),filtered=rows.filter(x=>!needle||[x.code,x.name,x.sector,...x.matches.map(m=>m.label)].join(' ').toLowerCase().includes(needle));
+  const needle=query.trim().toLowerCase(),filtered=rows.filter(x=>(!needle||[x.code,x.name,x.sector,...x.matches.map(m=>m.label)].join(' ').toLowerCase().includes(needle))&&(!family||x.matches.some(m=>m.family===family))&&(!state||(state==='unread'?x.unread:state==='focus'?x.focused:x.status===state)));
+  if(sort==='latest')filtered.sort((a,b)=>(b.firstLiveAt||b.discoveredAt)-(a.firstLiveAt||a.discoveredAt));
   return {schemaVersion:1,revision:d.revision,day:selectedDay,asOf:now,status:rows.length?'observed':!receipt?(selectedDay===today?'not-scanned':'history-unavailable'):receipt.status==='data-unavailable'?'data-unavailable':'valid-empty',receipt,
    items:filtered.slice(offset,offset+limit),liveDiscovered:rows.filter(x=>x.firstLiveAt!==null).length,referenceOnly:rows.filter(x=>x.firstLiveAt===null).length,offset,limit,totalMatches:filtered.length,total:rows.length,unread:rows.filter(x=>x.unread).length,active:rows.filter(x=>x.status==='observing').length,invalidated:rows.filter(x=>x.status==='invalidated').length,expired:rows.filter(x=>x.status==='expired').length,
    preferences:['edit','view'].includes(name)?structuredClone(personal.preferences):null,historyDays:[...new Set(d.items.map(x=>x.day))].sort().reverse(),retention:{maxItems:MAX_ITEMS,historyTransitionsPerStock:24,completeLifetimeHistory:false},stats:{...stats},families:FAMILIES};
