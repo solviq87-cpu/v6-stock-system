@@ -1,7 +1,7 @@
 'use strict';
 // Browser-triggered recollection reuses the server cache between admitted runs.
 // This is separate from the wire-level supplier budget and grants no feed rights.
-const INTERVALS=Object.freeze({global:60000,sectorsZT:60000,auction:60000,pre:120000,
+const INTERVALS=Object.freeze({allStocks:90000,global:60000,sectorsZT:60000,auction:60000,pre:120000,
  review:300000,nextplan:300000,myrules:360000,news:120000,pool:300000,bigmoney:60000,abmove:60000,strategycards:15000});
 function createPanelRefreshPolicy({now=Date.now}={}){
  const starts=new Map();

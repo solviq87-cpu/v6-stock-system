@@ -1236,5 +1236,6 @@ export function renderOperations(route,ctx) {
   else if(view==='inbox')content=sub==='assistant'?investmentAssistant(ctx):sub==='push'?pushLog(ctx):sub==='compose'?messageComposer(ctx):newsFeed(ctx,sub);
   else if(view==='settings')content=sub==='diagnostics'?diagnostics(ctx):sub==='channels'?channels(ctx):sub==='devices'?devices(ctx):sub==='security'?security(ctx):sub==='source'?sourceTools(ctx):sub==='release'?releaseTools(ctx):preferences(ctx);
   else content=empty('工作区不存在','从主导航选择一个功能继续。');
+  if(view==='inbox'){const radarEntry=el('section',{class:'fy-panel'},el('h2',{},'实时机会提醒'),action('查看机会与未读',()=>ctx.navigate('opportunities','intraday')));host.append(radarEntry);}
   host.append(content);return host;
 }
