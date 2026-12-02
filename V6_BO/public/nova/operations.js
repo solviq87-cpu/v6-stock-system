@@ -764,7 +764,17 @@ function channelCard(ctx,kind,initial,receipts,onReadback,areaActivity=()=>0) {
     reveal.addEventListener('click',()=>showHook(hook.type==='password'));
     let rejectedPaste=false;
     const formatError='请填写完整的飞书机器人 HTTPS 地址；请核对原始链接，不得包含空格或换行。';
-    hook.addEventListener('paste',e=>{const raw=e.clipboardData?.getData('text');if(typeof raw==='string'&&/[\r\n]/.test(raw)){e.preventDefault();rejectedPaste=true;hook.setCustomValidity(formatError);hook.reportValidity();}});
+    hook.addEventListener('paste',e=>{
+      const raw=e.clipboardData?.getData('text');
+      if(typeof raw!=='string'||!/[\r\n]/.test(raw))return;
+      e.preventDefault();
+      rejectedPaste=true;
+      hook.setCustomValidity(formatError);
+      // A prevented paste emits no input event. Preserve this invalid draft
+      // across automatic reads so it cannot turn into a probe of the saved route.
+      hook.dispatchEvent(new Event('change',{bubbles:true}));
+      hook.reportValidity();
+    });
     hook.addEventListener('input',()=>{rejectedPaste=false;hook.setCustomValidity('');});
     const clearDraft=()=>{hook.value='';rejectedPaste=false;hook.setCustomValidity('');showHook(false);};clearHook=clearDraft;
     const secret=input('secret','','password',{autocomplete:'new-password',placeholder:'留空沿用当前签名设置'});
@@ -882,7 +892,7 @@ function channelCard(ctx,kind,initial,receipts,onReadback,areaActivity=()=>0) {
 }
 function channels(ctx) {
   if(!editor(ctx))return privateView();
-  const receipts=new Map();let revision=-1;
+  const receipts=new Map();let revision=-1,discardedOtherDraft=false;
   ctx.signal?.addEventListener('abort',()=>receipts.clear(),{once:true});
   const feishu=settingsRead(ctx,()=>request(ctx,'/api/settings/feishu'),data=>{
     // One authoritative readback for both cards. A public write also changes
@@ -900,9 +910,10 @@ function channels(ctx) {
         area.dispatchEvent(new Event('fayo-settings-receipt',{bubbles:true}));
       }
       const discarded=cards.some(card=>card.dataset.channelConfigKind!==sourceKind&&card.querySelector('[data-setting-form][data-dirty="true"]'));
+      if(sourceKind)discardedOtherDraft=discarded;
       for(const card of cards)card.disposeDraft();cards=[];
       if(next!==null)revision=next;
-      const notes=discarded?[notice('双通道已重新读取，另一通道未保存的安全输入已清除，请重新核对。')]:[];
+      const notes=discardedOtherDraft?[notice('双通道已重新读取，另一通道未保存的安全输入已清除，请重新核对。')]:[];
       if(fresh?.writable===false||ctx.auth?.pushRole==='replica'){
         area.replaceChildren(...notes,panel('飞书配置只读','请在有写入权限的主实例维护通知通道。',notice(ctx.auth?.pushRole==='replica'?'当前是副本，自动飞书推送已停用。':'当前配置接口未授予写入权限。')));return;
       }

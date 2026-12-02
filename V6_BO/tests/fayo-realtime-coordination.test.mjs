@@ -262,8 +262,13 @@ test('network failure falls back but cancellation does not',async()=>{const f=fa
 // Test actual restoration code using controlled pending requests, not a second
 // implementation of the application's session lifecycle.
 const restoreFile=readFileSync(new URL('../public/nova/app.js',import.meta.url),'utf8');
-const restoreStart=restoreFile.indexOf('async function restoreSession(){'),restoreEnd=restoreFile.indexOf('\nvoid restoreSession();',restoreStart);
+const restoreStart=restoreFile.indexOf('async function restoreSession(){');
+const restoreEnd=restoreFile.indexOf('\n}',restoreStart)+2;
 assert.ok(restoreStart>=0&&restoreEnd>restoreStart);
+test('the entry installs one viewport observer before its initial session restoration',()=>{
+ assert.equal(restoreFile.match(/^attachMobileViewport\(\);$/gm)?.length,1);
+ assert.match(restoreFile.slice(restoreEnd),/^\s*attachMobileViewport\(\);\s*void restoreSession\(\);/);
+});
 function restoreFixture(){
  const work=deferred(),calls=[];let requests=0,token='fixture-session';
  const ctx={restoreController:null,role:null,gateActionBusy:false,gateGeneration:1,authInfo:null,AbortController,getSession:()=>token,

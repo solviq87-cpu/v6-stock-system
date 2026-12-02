@@ -536,3 +536,12 @@
  * background with product-shell dark text. Keep both on the light header. */
 .fayo-app.fy-product-shell .fy-header .fy-reference-topnav{background:var(--product-paper);border-color:var(--product-line)}
 .fayo-app.fy-product-shell .fy-header .fy-reference-topnav button[aria-current=page]{background:#f1e3e8;color:var(--product-wine)}
+
+/* The closing review's stock buttons have a light surface, including on its dark terminal. */
+.fayo-app.fy-product-shell .fy-close-stocks .fy-button.quiet .fy-positive{color:#8c1e2f}
+.fayo-app.fy-product-shell .fy-close-stocks .fy-button.quiet .fy-negative{color:#104f38}
+/* These labels sit on the opaque dark center and dark stock cards respectively. */
+.fayo-app.fy-product-shell .fy-main .fy-reference-signal-ring>strong{color:#fff3fa}
+.fayo-app.fy-product-shell .fy-main .fy-terminal-mobile-stock{--fy-read-muted:#aec6df}
+/* The tick labels are painted inside the chart on the light reference panel. */
+.fayo-app.fy-product-shell .fy-main .fy-reference-chart-body svg text{fill:var(--product-muted)}
