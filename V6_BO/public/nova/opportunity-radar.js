@@ -67,7 +67,7 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
    ' · 最近采样 '+dateTime(monitor?.checkedAt)+' · 挂牌 '+(listing?.listed??'待核验')+
    ' · 有时点行情 '+(q?.dated??'待核验')+' · 缺记录 '+(q?.absent??'待核验')+
    ' · 原合并队列 '+(radar?.system?.queue?radar.system.queue.pendingSignals+' 条信号 / '+radar.system.queue.pendingSegments+' 段':'待授权核验')+' · 未读 '+(radar?.system?.unreadCount??'待核验');
-  if(!all.length)status.textContent=({'valid-empty':'原批次已完成：当前采样范围零机会','data-unavailable':'行情暂不可用，不能当作零机会','not-yet-observed':'尚未完成机会扫描，不是零机会'})[radar?.status]||status.textContent;
+  if(!all.length)status.textContent=({'scanning':'正在处理原行情观察，尚未完成本批扫描','valid-empty':'原批次已完成：当前采样范围零机会','data-unavailable':'行情暂不可用，不能当作零机会','not-yet-observed':'尚未完成机会扫描，不是零机会'})[radar?.status]||status.textContent;
   expiry.watch(all.filter(row=>Number.isSafeInteger(row.currentQuoteAt)).map(row=>Date.now()+Math.max(0,row.currentQuoteAt+15001-now)));
   const rows=filtered.slice(0,shown).map(row=>{
    const fresh=Number.isSafeInteger(row.currentQuoteAt)&&now>=row.currentQuoteAt&&now-row.currentQuoteAt<=15000;
