@@ -3,7 +3,7 @@ import csv,gzip,hashlib,json,re,subprocess,sys
 from pathlib import Path
 root=Path(sys.argv[1]).resolve(); raw=Path(sys.argv[2]).resolve()
 kind=sys.argv[3] if len(sys.argv)>3 else 'market'
-assert kind in ('market','account','research')
+assert kind in ('market','account','research','final')
 prefix='capability-'+kind+'-paths'
 base=root/'docs/validation/fayo-unified-acceptance-20261202/validation'
 browser_name=kind+'-browser.json'
@@ -11,6 +11,7 @@ report=json.loads((raw/browser_name).read_text())
 expected=set('quant matches indices strategyStats search analyze kline marks auctionLog auctionReview strategyDashboard backtestStart backtestRead paper.read paper.toggle paper.reset paper.setInitial paper.setInitialKeep paper.repairPositions paper.archivePhantomTrades'.split())
 if kind=='account':expected=set('holdings.read holdings.remove holdings.clear holdings.capital holdings.cfg holdings.check authority.read authority.audit authority.configure authority.settle authority.preview-risk-evidence-import authority.import-risk-evidence-batch authority.risk-evidence-status online pendingList revoke phone authCode bindPhone pushLog'.split())
 if kind=='research':expected=set('capture captureRead captureStatus sectorSaved sectorCapture sectorRelations workspaceRead workspaceWrite newsEvidence stockMemory publicContext linkedIntelligence strategy36Evaluate strategy36Observe agentStatus publicFactors adaptiveRun adaptiveLatest riskCenter learnRun'.split())
+if kind=='final':expected=set('auction intraday wash preseal shortline releaseRequests releaseUpdate releasePublish testPush capabilities historyRefresh observedRegime breadth liveMarket decisionPipeline runtimeProbe viewPassword redeem password resetPassword'.split())
 assert report['completed'] is True and not report['pageErrors'] and not report['externalRequests']
 assert len(report['cases'])==40 and {x['id'] for x in report['cases']}==expected
 assert all({x['width'] for x in report['cases'] if x['id']==key}=={390,1366} for key in expected)
@@ -37,6 +38,11 @@ for row in rows:
  if kind=='research':
   row['closure_remaining']='原解析/工作器/存档/页面在明确合成供应商字节下验证；未认证真实供应商、生产、实机或前向表现。冻结板块及后台监控档案未配置状态保留，见CAPABILITY_CLOSURE.md。'
   row['closure_persistence']='原采集档案、研究记忆或偏好读回；部分读取/模拟研究不等于已发布后台正式归档。'
+ elif kind=='final':
+  row['closure_remaining']='原业务HTTP与页面消费的隔离案例；发布只入无人消费的隔离队列、推送在未配置门禁阻止；合成行情不认证真实接通/扫描或收益。生产、实机、长期运行另验。'
+  row['closure_persistence']='读取/计算只验本次结果；发布阶段原Markdown与队列文件、口令/授权经原账户机制读回。非生产恢复证明。'
+  if key in ('viewPassword','password','resetPassword','redeem'):row['closure_persistence']='原授权/口令机制成功、旧授权失效及一次性凭证重放拒绝；完整凭证未写入回执。'
+  if key=='historyRefresh':row['closure_persistence']='上游故障原路径明确拒绝，原历史行保持一致，不以读取时间刷新来源时点。'
  elif key.startswith('authority.') or key.startswith('holdings.') or key in ('revoke','bindPhone'):
   row['closure_persistence']='原文件/接口读回与原生确认；风险预检不写盘、错误数量结算拒绝及匹配权益结算已验。仅限所引合成场景'
  elif key.startswith('paper.'):
