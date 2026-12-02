@@ -1,6 +1,7 @@
 第三组独立候选（不替代下方总管检查点）：基线 36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0，实时刷新与SSE重连第一轮阶段修复，隔离helper 11项通过、应用接入与原生回归待验证；[续接台账](V6_BO/docs/validation/fayo-realtime-coordination-20261202/README.md)。未合并、未部署。
 
 <!-- CURRENT_CHECKPOINT_START -->
+第三组独立 PR #671 续作（未合并、未部署）：父33663cbc原生12321通过，但静态容量/浏览器刷新/冒烟覆盖失败；续作修复候选及配置通知、草稿保护、重连门禁、发布副本压缩见 V6_BO/docs/validation/fayo-realtime-coordination-20261202/README.md。保留父版失败及原全量门禁，精确新CI待验，仍未完成第一轮30项。不得覆盖下方其他组检查点。
 全功能真实接通专项在独立PR #667、分支 work/fayo-function-integration-validation，从主线975d587接收#666及E1/E2/E3候选，原提交与双边改动均保留，生产主线未操作。最终功能源码 056336a1c3ef86fe2a937220a14644a1474df7ce，后续只更新交接与精确验收证据。本机全量12309通过/0失败/1平台条件跳过，19文件173项组合及原双端各16步通过；前轮真实远端失败与新修复分别保留，GitHub最终检查与部署另看PR实况。
 新需求1–19项和总管原A01–A10/B01–B12共22项均在本轮核对，手机测试通知需另行授权，实际设备、部署与未来收益分轴保留。完整交接见docs/function-integration/。
 <!-- CURRENT_CHECKPOINT_END -->

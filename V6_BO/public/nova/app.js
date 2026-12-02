@@ -78,7 +78,7 @@ const ALIASES={
 };
 const LEGACY_ANCHORS={holdSec1:['assets','holdings'],holdSec2:['assets','holdings'],'v6-paper':['assets','paper'],'v6-market':['pulse','sectors'],'v6-stock':['opportunities','quant'],'v6-news':['inbox','all'],'v6-plan':['pulse','plans'],'v6-review':['pulse','review'],'v6-strategy':['lab','strategies'],'v6-release':['settings','release'],'workspace-settings':['settings','preferences'],researchWorkspace:['lab','records'],decisionWorkspace:['lab','desk'],newsEvidence:['lab','evidence'],stockCapture:['lab','sources'],linkedIntelligence:['lab','memory'],completeHeading:['lab','backtest'],learningWorkbench:['lab','learning']};
 let authInfo=null,state=null,role=null,route={view:'pulse',sub:'overview'},selectedStock=(/^\d{6}$/.test(new URLSearchParams(location.search).get('symbol')||'')?new URLSearchParams(location.search).get('symbol'):''),frame=null,main=null,workspaceNav=null,connection=null,snapshot=null,toast=null,drawer=null,routeController=null,sessionController=null,refreshQueue=null,online=true,lastRead=0,poll=null,searchController=null,gateGeneration=0,gateController=null;
-const poolCache=new Map(),listeners=new Set();
+const poolCache=new Map(),listeners=new Set(),configListeners=new Set();
 const decisionPools={},decisionListeners=new Set(),viewMemories=new Map();
 let decisionSelection=null,decisionOrigin='pulse/overview',activeViewKey='';
 const decisionDataListeners=new Set();
@@ -189,6 +189,7 @@ function context(signal) {
   onDecisionSelection(fn){decisionListeners.add(fn);signal?.addEventListener('abort',()=>decisionListeners.delete(fn),{once:true});return ()=>decisionListeners.delete(fn);},
   onDecisionCenter(fn){decisionDataListeners.add(fn);signal?.addEventListener('abort',()=>decisionDataListeners.delete(fn),{once:true});return ()=>decisionDataListeners.delete(fn);},
   quoteTrail,readPool,onState(fn){listeners.add(fn);signal?.addEventListener('abort',()=>listeners.delete(fn),{once:true});return ()=>listeners.delete(fn);},
+  onConfigChange(fn){configListeners.add(fn);signal?.addEventListener('abort',()=>configListeners.delete(fn),{once:true});return ()=>configListeners.delete(fn);},
   onFastMoves(fn){fastMoveListeners.add(fn);signal?.addEventListener('abort',()=>fastMoveListeners.delete(fn),{once:true});}
  };
 }
@@ -218,7 +219,7 @@ function revealCurrentTab(nav) {
 let productBar=null, favoriteButton=null;
 const recentWorkspaces=[];
 let favorites=[];
-let favoritesRevision=null;
+let favoritesRevision=null,favoritesReadTurn=0;
 function rememberProduct(key){
  const i=recentWorkspaces.indexOf(key);
  if(i>=0)recentWorkspaces.splice(i,1);
@@ -226,9 +227,12 @@ function rememberProduct(key){
  if(recentWorkspaces.length>6)recentWorkspaces.pop();
 }
 async function readFavoriteWorkspaces(signal){
+ const turn=++favoritesReadTurn;
  const value=await api('/api/config',{signal});
- if(signal.aborted || role!=='edit')return;
- favorites=Array.isArray(value.favoriteWorkspaces)?value.favoriteWorkspaces:[];
+ if(signal.aborted||role!=='edit'||turn!==favoritesReadTurn)return;
+ if(value.ok!==true||!Number.isSafeInteger(value.revision)||value.revision<0||!Array.isArray(value.favoriteWorkspaces))throw Error('设置版本或收藏数据待核验');
+ if(favoritesRevision!==null&&value.revision<favoritesRevision)throw Error('设置版本回退，请核对当前服务器');
+ favorites=value.favoriteWorkspaces;
  favoritesRevision=value.revision;
  paintFavorite();
 }
@@ -248,6 +252,7 @@ async function toggleFavorite(){
  try{
   if(favoritesRevision===null)await readFavoriteWorkspaces(signal);
   if(signal.aborted || role!=='edit')return;
+  if(favoritesRevision===null)throw Error('请先核对最新收藏设置');
   const next=favorites.includes(id)?favorites.filter(key=>key!==id):[...favorites,id];
   await api('/api/config',{method:'POST',body:{favoriteWorkspaces:next,expectedRevision:favoritesRevision},signal});
   await readFavoriteWorkspaces(signal);
@@ -392,23 +397,32 @@ async function renderRoute() {
  }catch(error){if(controller.signal.aborted)return;main.replaceChildren(empty('该工作空间暂时未能打开',error.message),button('重新打开',renderRoute));notify(error.message,'error');}
  restoreView(controller,activeViewKey);
 }
-function refresh(manual=false,{showSuccess=true,invalidate=false}={}) {
+function refresh(manual=false,{showSuccess=true,invalidate=false,config=manual}={}) {
  if(!role||!refreshQueue)return Promise.resolve();
- return refreshQueue.request({manual,showSuccess,invalidate});
+ return refreshQueue.request({manual,showSuccess,invalidate,config});
 }
-async function readState({manual,showSuccess},controller) {
- if(!role||controller.signal.aborted||controller!==sessionController)return;
+async function readState({manual,showSuccess,config=false},controller) {
+ const active=()=>!!role&&controller===sessionController&&!controller.signal.aborted;
+ if(!active())return;
+ // Configuration reads are independent of market snapshot success and still
+ // pass the original protected API and revision checks.
+ if(config&&role==='edit'){
+  void readFavoriteWorkspaces(controller.signal).catch(()=>{});
+  for(const listener of [...configListeners]){if(!active())return;try{listener();}catch(error){console.error('FAYO config update failed',error.name);}}
+ }
  try {
   const incoming=await api('/api/state',{signal:controller?.signal});
-  if(!role||controller?.signal.aborted)return;
+  if(!active())return;
   state=retainMarket(state,incoming);
   for(const row of [...rowsFrom(incoming.dashboard?.rows),...rowsFrom(incoming.pool),...rowsFrom(incoming.ztPool)])quoteTrail.add(row);
   lastRead=Date.now();online=true;snapshotStatus();
   if(!main?.firstElementChild||main.firstElementChild.matches('.fy-loading:not([data-pending-route])'))await renderRoute();
-  for(const listener of [...listeners])try{listener(state,{manual});}catch(error){console.error('FAYO view update failed',error.name);}
+  if(!active())return;
+  for(const listener of [...listeners]){if(!active())return;try{listener(state,{manual});}catch(error){console.error('FAYO view update failed',error.name);}}
+  if(!active())return;
   drawer?.update?.({manual});
   if(manual&&showSuccess)notify('已读取云端状态，报价原始时点见页面');
- }catch(error){if(!role||controller?.signal.aborted)return;online=false;snapshotStatus();if(manual)notify(error.message,'error');}
+ }catch(error){if(!active())return;online=false;snapshotStatus();if(manual)notify(error.message,'error');}
 
 }
 async function refreshAutomatically() {
@@ -430,18 +444,18 @@ async function refreshAutomatically() {
  }finally{fastBusy=false;}
 }
 function logout(message='') {
- favorites=[];favoritesRevision=null;recentWorkspaces.length=0;
+ favorites=[];favoritesRevision=null;favoritesReadTurn++;configListeners.clear();recentWorkspaces.length=0;
  decisionSelection=null;decisionPayload=null;decisionPending=null;decisionReadAt=0;decisionDataListeners.clear();decisionListeners.clear();viewMemories.clear();activeViewKey='';for(const key of Object.keys(decisionPools))delete decisionPools[key];
  gateGeneration++;role=null;state=null;refreshQueue?.stop();refreshQueue=null;lastRead=0;fastFrame=null;fastReadAt=0;quoteTrail.clear();poolCache.clear();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
 }
 async function enter(nextRole) {
- gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();const controller=sessionController;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible',read:job=>readState(job,controller)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
- let followups=0;
- const pending=()=>state?.closeSession&&['scheduled','searching','partial'].includes(state.marketRecovery?.phase)&&state.marketRecovery?.closeWatch?.day!==state.closeSession.day;
+ gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();const controller=sessionController;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:job=>readState(job,controller)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
+ // The existing snapshot endpoint is an internal read, not a provider poll.
+ // Closed sessions still need authorization, task and business state refresh.
  poll=createSnapshotPoller({signal:controller.signal,
-  read:async()=>{if(pending())followups++;await refreshAutomatically();},
-  delay:()=>state?.marketClock?.trading===false&&state.marketClock.nextOpenAt?
-   Math.max(1000,Math.min(state.marketClock.nextOpenAt-Date.now(),pending()&&followups<2?20000:Infinity)):5000});
+  read:refreshAutomatically,
+  resume:()=>refresh(false,{invalidate:true,config:true}),
+  delay:()=>state?.marketClock?.trading===false?10000:5000});
  if(role==='edit')void import('./shortline/web-notices.mjs').then(m=>{
   if(!controller.signal.aborted&&role==='edit')m.startNoticePolling(context(controller.signal));
  }).catch(()=>{});
@@ -451,7 +465,7 @@ async function subscribeChanges(controller) {
  // hours. The session queue coalesces bursts without dropping in-flight changes.
  await followStateStream({
   signal:controller.signal,
-  invalidate:()=>{if(role&&controller===sessionController&&!controller.signal.aborted)void refresh(false,{invalidate:true});},
+  invalidate:type=>{if(role&&controller===sessionController&&!controller.signal.aborted)void refresh(false,{invalidate:true,config:type==='config'||type==='resync'});},
   open:signal=>{
    const token=getSession(),query=new URLSearchParams({dev:deviceId(),dname:'绯曜设备'});
    return fetch('/api/stream?'+query,{headers:{Accept:'text/event-stream',...(token?{Authorization:'Bearer '+token,'X-QD-Token':token}:{})},cache:'no-store',credentials:'same-origin',signal});

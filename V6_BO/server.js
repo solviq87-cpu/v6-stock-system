@@ -3701,6 +3701,9 @@ function commitUserConfig(patch, {expectedRevision} = {}) {
   const revision = userConfigStore.persist(next, expectedRevision);
   Object.assign(S.config, patch, {userSettingsRevision:revision});
   if(Object.hasOwn(patch,'investmentAssistant'))require('./src/research/shortline-notice-scheduler').revokeReviewNoticeAuthority();
+  // Only a durable, successful commit invalidates settings. No credentials,
+  // configuration values or private pending confirmation ticket enter SSE.
+  try { sseSendEdit('config',{revision}); } catch (_) { /* original save remains authoritative */ }
   return {revision};
 }
 function researchNoticeConfiguration(){

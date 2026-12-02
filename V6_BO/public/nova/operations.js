@@ -494,17 +494,40 @@ function messageComposer(ctx) {
   });return{note:'请在上方预览中确认发送。'};}));return host;
 }
 // Load editor-only state once per visit so polling cannot overwrite a draft.
-function settingsRead(ctx,read,render) {
+function settingsRead(ctx,read,render,sync=false) {
   if(!editor(ctx))return privateView();
   const box=el('div',{class:'fy-stack'},notice('正在读取设置…'));
-  const load=async()=>{
+  let generation=0,loading=false,pending=false;
+  const blocked=()=>!!box.querySelector('[data-setting-form][data-dirty="true"],[data-setting-form] fieldset:disabled,[data-setting-form] [role="alertdialog"]:not([hidden])')||
+    (box.contains(document.activeElement)&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||''));
+  const warn=message=>{
+    let status=box.querySelector('[data-config-sync-status]');
+    if(!status){status=notice('');status.setAttribute('data-config-sync-status','true');box.prepend(status);}
+    status.textContent=message;
+  };
+  const active=()=>editor(ctx)&&!ctx.signal?.aborted;
+  const load=async(automatic=false)=>{
+    const auto=automatic===true;
+    if(!active())return;
+    if(auto&&blocked()){warn('其他设备的设置可能已更新。当前草稿已保留，请完成或取消后重新读取。');return;}
+    if(auto&&loading){pending=true;return;}
+    const turn=++generation;loading=true;
     try {
       const data=await read();
-      if(!ctx.signal?.aborted)box.replaceChildren(render(data,load));
+      if(active()&&turn===generation){
+        if(auto&&blocked()){warn('设置已变化，当前草稿已保留，请重新读取后核对。');return;}
+        box.replaceChildren(render(data,load));
+      }
     }catch(error){
-      if(!ctx.signal?.aborted)failure(box,error,load);
+      if(active()&&turn===generation){
+        if(auto)warn('暂未核对到最新设置，保留上次已读取的状态，请稍后重新读取。');
+        else failure(box,error,load);
+      }
+    }finally{
+      if(turn===generation){loading=false;if(pending){pending=false;void load(true);}}
     }
   };
+  if(sync)ctx.onConfigChange?.(()=>{void load(true);});
   load();return box;
 }
 
@@ -598,7 +621,7 @@ function preferences(ctx) {
     }});
     return el('div',{class:'fy-stack'},action('投资助理推送管理',()=>ctx.navigate('inbox','assistant')),
       form,action('放弃草稿并重新读取',reload));
-  });
+  },true);
 }
 
 function confirmPassword() {
@@ -701,7 +724,7 @@ function channels(ctx) {
   const feishu=settingsRead(ctx,()=>request(ctx,'/api/settings/feishu'),data=>{
     if(data.writable===false||ctx.auth?.pushRole==='replica')return panel('飞书配置只读','请在主实例维护通知通道。',notice('当前是副本，自动飞书推送已停用。'));
     return el('div',{class:'fy-stack'},channelCard(ctx,'public',data),channelCard(ctx,'private',data));
-  });
+  },true);
   const mail=settingsRead(ctx,async()=>configSnapshot(await request(ctx,'/api/config')),(data,reload)=>{
     if(data.writable!==true)return empty('邮件配置只读');
     const otp=challengeFor(ctx,'sensitive-settings');otp.element.hidden=!ctx.state?.feishuSecReady||ctx.auth?.local===true;
@@ -718,7 +741,7 @@ function channels(ctx) {
         if(!fresh.mailReady||r.revision!==fresh.revision)throw Error('邮件路由读回状态有变化，请重新读取。');
         ctx.notify('邮件路由已保存并读回。','success');await reload();return '邮件路由已保存。';
       }}),action('放弃邮件草稿并重新读取',reload));
-  });
+  },true);
   const host=el('div',{class:'fy-stack'},feishu,mail);
   if(ctx.auth?.pushRole!=='replica')host.append(action('发送通道自检',()=>review(ctx,host,'发送一条私密通道自检消息',
     '将向当前已配置的私密机器人发送一条自检消息。',async()=>{

@@ -35,7 +35,7 @@ export function retainMarket(previous,incoming) {
 export class ApiError extends Error { constructor(message,status=0,body=null){super(message);this.name='ApiError';this.status=status;this.body=body;} }
 // Five-second cadence reads only the existing authenticated cloud snapshot.
 // It does not call a market provider, trade or refresh the original quote time.
-export function createSnapshotPoller({read,signal,page=document,network=globalThis.window,delay=()=>5000,setInterval:repeat=globalThis.setInterval,clearInterval:cancel=globalThis.clearInterval}) {
+export function createSnapshotPoller({read,resume,signal,page=document,network=globalThis.window,delay=()=>5000,setInterval:repeat=globalThis.setInterval,clearInterval:cancel=globalThis.clearInterval}) {
  let timer=null,busy=false,stopped=false,cadence=0;
  const visible=()=>page.visibilityState==='visible'&&network?.navigator?.onLine!==false;
  const clear=()=>{if(timer!==null){cancel(timer);timer=null;}};
@@ -50,7 +50,7 @@ export function createSnapshotPoller({read,signal,page=document,network=globalTh
   busy=true;try{await read();}finally{busy=false;schedule();}
  }
  const run=()=>{void tick().catch(()=>{});};
- function visibility(){clear();if(stopped||signal?.aborted||!visible())return;schedule();run();}
+ function visibility(){clear();if(stopped||signal?.aborted||!visible())return;schedule();if(resume)void Promise.resolve().then(()=>{if(!stopped&&!signal?.aborted&&visible())return resume();}).catch(()=>{});else run();}
  function stop(){stopped=true;clear();page.removeEventListener('visibilitychange',visibility);network?.removeEventListener('online',visibility);network?.removeEventListener('offline',clear);signal?.removeEventListener('abort',stop);}
  if(signal?.aborted)return stop;
  page.addEventListener('visibilitychange',visibility);signal?.addEventListener('abort',stop,{once:true});
@@ -137,9 +137,9 @@ export function createStateRefreshQueue({read,signal,visible=()=>true,now=Date.n
   clear();const job=queued;queued=null;active=true;last=now();
   try{await read(job);}finally{active=false;void flush().catch(()=>{});}
  }
- function request({manual=false,showSuccess=true,invalidate=false}={}){
+ function request({manual=false,showSuccess=true,invalidate=false,config=false}={}){
   if(!alive()||(!manual&&!invalidate&&(active||!visible())))return Promise.resolve();
-  queued={manual:manual||!!queued?.manual,showSuccess:(manual&&showSuccess)||!!queued?.showSuccess};
+  queued={manual:manual||!!queued?.manual,showSuccess:(manual&&showSuccess)||!!queued?.showSuccess,...(config||queued?.config?{config:true}:{})};
   return flush();
  }
  if(signal?.aborted)stop();else signal?.addEventListener('abort',stop,{once:true});
@@ -149,10 +149,11 @@ export function createStateRefreshQueue({read,signal,visible=()=>true,now=Date.n
 // Parse SSE framing, not business payloads. Heartbeats are not invalidations.
 // Partial events are discarded at disconnect; the reconnect reads full state.
 export function createStateEventParser(onEvent,maxLength=131072){
- let line='',skipLF=false,hasData=false,size=0;
+ let line='',skipLF=false,hasData=false,size=0,type='message';
  function endLine(){
-  if(!line){if(hasData)onEvent();hasData=false;size=0;}
+  if(!line){if(hasData)onEvent(type);hasData=false;size=0;type='message';}
   else if(line==='data'||line.startsWith('data:'))hasData=true;
+  else if(line.startsWith('event:')){const value=line.slice(6).trim();type=/^[a-z][a-z0-9-]{0,63}$/.test(value)?value:'message';}
   line='';
  }
  return chunk=>{
@@ -172,25 +173,36 @@ function waitStateReconnect(signal,ms=5000){
  });
 }
 
-// Existing authenticated fetch-based SSE; reconnects after transient HTTP,
-// content-type or stream failure. Never promotes an event to business data.
-export async function followStateStream({signal,open,invalidate,wait=waitStateReconnect}){
+// Existing authenticated fetch-based SSE. Bound headers and heartbeat silence;
+// reconnect with bounded backoff. Event contents never become business data.
+export async function followStateStream({signal,open,invalidate,wait=waitStateReconnect,
+ headerMs=15000,idleMs=60000,schedule=setTimeout,cancel=clearTimeout}){
+ let retryMs=5000;
  while(!signal.aborted){
-  let response,reader;
+  let response,reader,timer=null;
+  const attempt=new AbortController();
+  const clear=()=>{if(timer!==null){cancel(timer);timer=null;}};
+  const stop=()=>{attempt.abort();try{void reader?.cancel()?.catch(()=>{});}catch{}};
+  const arm=ms=>{clear();timer=schedule(stop,ms);};
+  signal.addEventListener('abort',stop,{once:true});
   try{
-   response=await open(signal);
+   arm(headerMs);response=await open(attempt.signal);
    if(signal.aborted)break;
-   if(!response.ok||!response.headers.get('content-type')?.includes('text/event-stream')||!response.body)throw Error('SSE unavailable');
-   reader=response.body.getReader();const decoder=new TextDecoder(),parse=createStateEventParser(()=>{if(!signal.aborted)invalidate();});
-   // Close the gap between the previous full read and the new subscription.
-   invalidate();
-   while(!signal.aborted){const {value,done}=await reader.read();if(done||signal.aborted)break;parse(decoder.decode(value,{stream:true}));}
-  }catch(error){/* full state read below also rechecks authorization */}
+   if(attempt.signal.aborted||!response.ok||!response.headers.get('content-type')?.includes('text/event-stream')||!response.body)throw Error('SSE unavailable');
+   reader=response.body.getReader();
+   const decoder=new TextDecoder(),parse=createStateEventParser(type=>{if(!signal.aborted&&!attempt.signal.aborted)invalidate(type);});
+   invalidate('resync');arm(idleMs);
+   while(!signal.aborted&&!attempt.signal.aborted){
+    const {value,done}=await reader.read();if(done||signal.aborted||attempt.signal.aborted)break;
+    if(value?.length){retryMs=5000;arm(idleMs);parse(decoder.decode(value,{stream:true}));}
+   }
+  }catch(error){/* authoritative read rechecks authorization */}
   finally{
+   clear();signal.removeEventListener('abort',stop);attempt.abort();
    try{const cancelled=reader?reader.cancel():response?.body?.cancel();void cancelled?.catch(()=>{});}catch{}
    try{reader?.releaseLock();}catch{}
   }
   if(signal.aborted)break;
-  invalidate();await wait(signal);
+  invalidate('disconnect');await wait(signal,retryMs);retryMs=Math.min(60000,retryMs*2);
  }
 }

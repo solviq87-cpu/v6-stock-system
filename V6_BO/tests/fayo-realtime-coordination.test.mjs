@@ -16,3 +16,55 @@ test('oversized unfinished event is rejected without dispatch',()=>{let n=0;cons
 test('HTTP 503, 403, and wrong content type all retry; reconnect requests full state',async()=>{const c=new AbortController();let opens=0,waits=0,invalidations=0;const body=new ReadableStream({start(ctl){ctl.enqueue(new TextEncoder().encode(': ping\n\ndata: changed\n\n'));ctl.close();}});await followStateStream({signal:c.signal,open:async()=>{opens++;return opens===1?new Response('unavailable',{status:503}):opens===2?new Response('denied',{status:403}):opens===3?new Response('{}',{headers:{'content-type':'application/json'}}):new Response(body,{headers:{'content-type':'text/event-stream'}});},invalidate:()=>invalidations++,wait:async()=>{if(++waits===4)c.abort();}});assert.equal(opens,4);assert.equal(waits,4);assert.equal(invalidations,6);});
 test('failed partial frame is discarded and reconnection reconciles state',async()=>{const c=new AbortController();let opens=0,invalidations=0;await followStateStream({signal:c.signal,open:async()=>{opens++;if(opens===1)throw Error('network');return new Response('data: incomplete',{headers:{'content-type':'text/event-stream'}});},invalidate:()=>invalidations++,wait:async()=>{if(opens===2)c.abort();}});assert.equal(opens,2);assert.equal(invalidations,3);});
 test('aborted connection cannot invalidate after a late open',async()=>{const c=new AbortController(),first=deferred();let invalidations=0;const p=followStateStream({signal:c.signal,open:()=>first.promise,invalidate:()=>invalidations++});c.abort();first.resolve(new Response('data: stale\n\n',{headers:{'content-type':'text/event-stream'}}));await p;assert.equal(invalidations,0);});
+
+test('configuration invalidation survives coalescing with ordinary market events',async()=>{
+ const c=clock(),first=deferred(),jobs=[];
+ const q=createStateRefreshQueue({...c,read:async job=>{jobs.push(job);if(jobs.length===1)await first.promise;}});
+ const start=q.request();await q.request({invalidate:true,config:true});await q.request({invalidate:true});first.resolve();await start;
+ c.advance(1000);await turn();assert.equal(jobs.length,2);assert.equal(jobs[1].config,true);
+});
+test('SSE event type is a bounded routing hint; data is never handed to consumers',()=>{
+ const events=[],parse=createStateEventParser(type=>events.push(type));
+ parse('event: config\r\ndata: {"revision":7,"private":"fixture"}\r\n\r\nevent: bad type\ndata: x\n\n');
+ assert.deepEqual(events,['config','message']);
+});
+test('repeated failed stream opens use bounded retry intervals',async()=>{
+ const c=new AbortController(),waits=[];
+ await followStateStream({signal:c.signal,open:async()=>new Response('',{status:503}),invalidate:()=>{},
+  wait:async(_signal,ms)=>{waits.push(ms);if(waits.length===6)c.abort();}});
+ assert.deepEqual(waits,[5000,10000,20000,40000,60000,60000]);
+});
+test('header timeout aborts only the current connection and permits a retry',async()=>{
+ const c=new AbortController(),t=clock();let attempts=0;
+ const p=followStateStream({signal:c.signal,schedule:t.schedule,cancel:t.cancel,headerMs:10,
+  open:s=>{attempts++;return new Promise((_,reject)=>s.addEventListener('abort',()=>reject(Error('timeout')),{once:true}));},
+  invalidate:()=>{},wait:async()=>c.abort()});
+ t.advance(10);await p;assert.equal(attempts,1);assert.equal(t.timers.size,0);
+});
+test('a silent established stream is cancelled after the heartbeat deadline',async()=>{
+ const c=new AbortController(),t=clock(),events=[];let cancelled=0;
+ const body=new ReadableStream({cancel(){cancelled++;}});
+ const p=followStateStream({signal:c.signal,schedule:t.schedule,cancel:t.cancel,idleMs:30,
+  open:async()=>new Response(body,{headers:{'content-type':'text/event-stream'}}),
+  invalidate:type=>events.push(type),wait:async()=>c.abort()});
+ await turn();t.advance(30);await p;
+ assert.equal(cancelled,1);assert.deepEqual(events,['resync','disconnect']);assert.equal(t.timers.size,0);
+});
+test('foreground recovery explicitly requests full state despite a pending lightweight read',async()=>{
+ const {createSnapshotPoller}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
+ const c=new AbortController(),page=new EventTarget(),network=new EventTarget(),first=deferred();page.visibilityState='visible';network.navigator={onLine:true};
+ let tick,resumes=0,reads=0;
+ createSnapshotPoller({signal:c.signal,page,network,read:async()=>{reads++;await first.promise;},resume:()=>resumes++,setInterval:fn=>{tick=fn;return 1;},clearInterval:()=>{}});
+ tick();await turn();page.visibilityState='hidden';page.dispatchEvent(new Event('visibilitychange'));page.visibilityState='visible';page.dispatchEvent(new Event('visibilitychange'));await turn();
+ assert.equal(reads,1);assert.equal(resumes,1);c.abort();first.resolve();await turn();
+});
+test('the original durable config commit emits only a private revision invalidation after success',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const source=readFileSync(new URL('../server.js',import.meta.url),'utf8'),start=source.indexOf('function commitUserConfig('),end=source.indexOf('function researchNoticeConfiguration()',start);
+ assert.ok(start>=0&&end>start);
+ const S={config:{pushRole:'primary'}},events=[],writes=[];let fail=false;
+ const commit=runInNewContext(source.slice(start,end)+'\ncommitUserConfig',{S,userConfigStore:{persist(next,revision){writes.push(revision);if(fail)throw Error('disk');return 8;}},configError:()=>Error('denied'),sseSendEdit:(type,data)=>events.push([type,JSON.stringify(data)])});
+ commit({favoriteWorkspaces:['market']},{expectedRevision:7});assert.deepEqual(events,[['config','{"revision":8}']]);assert.equal(S.config.userSettingsRevision,8);
+ fail=true;assert.throws(()=>commit({favoriteWorkspaces:['other']},{expectedRevision:8}),/disk/);assert.equal(events.length,1);assert.equal(S.config.favoriteWorkspaces[0],'market');
+ S.config.pushRole='replica';assert.throws(()=>commit({favoriteWorkspaces:[]},{expectedRevision:8}),/denied/);assert.equal(writes.length,2);
+});

@@ -242,3 +242,18 @@ test('approved product styles retain cascade order, source hashes and publisher 
   await assert.rejects(buildFayoStatic(f),/assets are ambiguous/);
  }finally{f.close();}
 });
+
+test('artifact-only identifier compaction preserves public properties, function and class names',async()=>{
+ const f=fixture();try{
+  const app=path.join(f.frontendDir,'app.js');
+  fs.appendFileSync(app,"\nfunction NamedResearchReader(){return {sourceDay:'20261113',isSnapshot:true};} class EvidenceError extends Error{}; globalThis.compactionFixture={fn:NamedResearchReader.name,cls:EvidenceError.name,value:NamedResearchReader()};");
+  const original=fs.readFileSync(app,'utf8'),built=await buildFayoStatic(f);
+  const sandbox={location:new URL('https://fixture.invalid/'),URL,Request,Response,DOMException,Promise,console,navigator:{},fetch:async()=>new Response('{}')};
+  vm.createContext(sandbox);vm.runInContext(script(built.html),sandbox);
+  assert.equal(sandbox.compactionFixture.fn,'NamedResearchReader');
+  assert.equal(sandbox.compactionFixture.cls,'EvidenceError');
+  assert.equal(sandbox.compactionFixture.value.sourceDay,'20261113');
+  assert.equal(sandbox.compactionFixture.value.isSnapshot,true);
+  assert.equal(fs.readFileSync(app,'utf8'),original);
+ }finally{f.close();}
+});

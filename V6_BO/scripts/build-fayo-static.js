@@ -94,8 +94,8 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
   const build=await esbuild.build({
     entryPoints:[path.join(sourceRoot,'app.js')],absWorkingDir:sourceRoot,
     bundle:true,write:false,metafile:true,format:'iife',platform:'browser',target:'es2020',
-    // 只压缩发布副本；保留变量名及原源码哈希，语法等价压缩复用原固定版本编译器。
-    charset:'utf8',sourcemap:false,legalComments:'none',minifyWhitespace:true,minifyIdentifiers:false,minifySyntax:true,logLevel:'silent',
+    // 只压缩发布副本的局部标识符；保留运行时函数/类名称、属性名、原源码哈希及原发布大小门禁。
+    charset:'utf8',sourcemap:false,legalComments:'none',minifyWhitespace:true,minifyIdentifiers:true,keepNames:true,minifySyntax:true,logLevel:'silent',
     plugins:[{name:'fayo-standalone-source',setup(builder){
       builder.onLoad({filter:/\.m?js$/},args=>{
         const real=fs.realpathSync(args.path);
