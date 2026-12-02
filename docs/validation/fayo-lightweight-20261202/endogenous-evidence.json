@@ -397,5 +397,113 @@
     "cancelled": 0
   },
   "developmentBaseline": "3071dbfa1b015959d9eac5f7c0e53ac7b22bbb28",
-  "baselineScope": "old measurement checkpoint; learnall and archive hashing improvements were subsequently merged via PR679 and are reused, not reimplemented"
+  "baselineScope": "old measurement checkpoint; learnall and archive hashing improvements were subsequently merged via PR679 and are reused, not reimplemented",
+  "inferenceReuseCost": {
+    "phase": "precommit isolated actual server function body; final CI binds exact head",
+    "scope": "100 warmups then 1000 same-input reads from 220 already-loaded synthetic bars; no production benchmark. Intermediate feature-key design was rejected for duplicate feature extraction; original unsafe baseline is not an acceptable rollback. RSS is per-process and includes fixture/model setup.",
+    "samples": [
+      {
+        "mode": "baseline",
+        "scope": "isolated actual function bodies, 100 warmups then 1000 equivalent reads; baseline misses same-day revisions and is not a safe alternative",
+        "repetitions": 1000,
+        "wallMs": 1.006935,
+        "cpuMicros": {
+          "user": 863,
+          "system": 173
+        },
+        "predictions": 0,
+        "features": 0,
+        "processMaxRssKiB": 66260,
+        "nonNull": true,
+        "outputSha256": "4dac1411cfd0b90b8d8393f0c5e34c0497122da5dba65e435a8719ab2d20d648",
+        "design": "original-unsafe-key",
+        "sourceSha256": "a79fd8ad013d188dbd97489625082b5c99edec4d404fe8b902b0babc8d0643ec"
+      },
+      {
+        "mode": "candidate",
+        "scope": "isolated actual function bodies, 100 warmups then 1000 equivalent reads; baseline misses same-day revisions and is not a safe alternative",
+        "repetitions": 1000,
+        "wallMs": 436.080311,
+        "cpuMicros": {
+          "user": 455644,
+          "system": 16180
+        },
+        "predictions": 0,
+        "features": 1000,
+        "processMaxRssKiB": 73168,
+        "nonNull": true,
+        "outputSha256": "4dac1411cfd0b90b8d8393f0c5e34c0497122da5dba65e435a8719ab2d20d648",
+        "design": "discarded-feature-recalculation",
+        "sourceSha256": "90f8e4808b4efd60b3d079a4dc9ec403d0ca6d8a0c1876b64b5200fc71465a22"
+      },
+      {
+        "mode": "baseline",
+        "scope": "isolated actual function bodies, 100 warmups then 1000 equivalent reads; baseline misses same-day revisions and is not a safe alternative",
+        "repetitions": 1000,
+        "wallMs": 1.117992,
+        "cpuMicros": {
+          "user": 1080,
+          "system": 62
+        },
+        "predictions": 0,
+        "features": 0,
+        "processMaxRssKiB": 66200,
+        "nonNull": true,
+        "outputSha256": "4dac1411cfd0b90b8d8393f0c5e34c0497122da5dba65e435a8719ab2d20d648",
+        "design": "original-unsafe-key",
+        "sourceSha256": "a79fd8ad013d188dbd97489625082b5c99edec4d404fe8b902b0babc8d0643ec"
+      },
+      {
+        "mode": "candidate",
+        "scope": "isolated actual function bodies, 100 warmups then 1000 equivalent reads; baseline misses same-day revisions and is not a safe alternative",
+        "repetitions": 1000,
+        "wallMs": 435.718106,
+        "cpuMicros": {
+          "user": 435586,
+          "system": 29618
+        },
+        "predictions": 0,
+        "features": 1000,
+        "processMaxRssKiB": 73328,
+        "nonNull": true,
+        "outputSha256": "4dac1411cfd0b90b8d8393f0c5e34c0497122da5dba65e435a8719ab2d20d648",
+        "design": "discarded-feature-recalculation",
+        "sourceSha256": "90f8e4808b4efd60b3d079a4dc9ec403d0ca6d8a0c1876b64b5200fc71465a22"
+      },
+      {
+        "mode": "candidate",
+        "scope": "isolated actual function bodies, 100 warmups then 1000 equivalent reads; baseline misses same-day revisions and is not a safe alternative",
+        "repetitions": 1000,
+        "wallMs": 165.620736,
+        "cpuMicros": {
+          "user": 162724,
+          "system": 4043
+        },
+        "predictions": 0,
+        "features": 0,
+        "processMaxRssKiB": 68440,
+        "nonNull": true,
+        "outputSha256": "4dac1411cfd0b90b8d8393f0c5e34c0497122da5dba65e435a8719ab2d20d648",
+        "design": "original-input-hash",
+        "sourceSha256": "2b6a73a1b32b58d0e96ef374e7dc2c8dfd38a013af96ab5708ad16b3bea626b0"
+      },
+      {
+        "mode": "candidate",
+        "scope": "isolated actual function bodies, 100 warmups then 1000 equivalent reads; baseline misses same-day revisions and is not a safe alternative",
+        "repetitions": 1000,
+        "wallMs": 184.501887,
+        "cpuMicros": {
+          "user": 176840,
+          "system": 8725
+        },
+        "predictions": 0,
+        "features": 0,
+        "processMaxRssKiB": 68488,
+        "nonNull": true,
+        "outputSha256": "4dac1411cfd0b90b8d8393f0c5e34c0497122da5dba65e435a8719ab2d20d648",
+        "design": "original-input-hash",
+        "sourceSha256": "2b6a73a1b32b58d0e96ef374e7dc2c8dfd38a013af96ab5708ad16b3bea626b0"
+      }
+    ]
+  }
 }

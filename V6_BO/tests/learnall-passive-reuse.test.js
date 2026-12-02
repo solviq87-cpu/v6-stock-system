@@ -108,27 +108,27 @@ test('actual inference reuse follows changed OHLCV, security, target and model r
  let predictions=0,features=0,db=f.api.load();
  const learn=Object.create(f.api);learn.predictML=(...args)=>{predictions++;return f.api.predictML(...args);};
  learn.extractFeatures=(...args)=>{features++;return f.api.extractFeatures(...args);};
- const sandbox={LEARNALL:learn,A:require('../analysis'),laDb:()=>db,_laCache:new Map(),LA_CACHE_TTL:600000,Date,Map};
+ const sandbox={LEARNALL:learn,A:require('../analysis'),laDb:()=>db,_laCache:new Map(),LA_CACHE_TTL:600000,Date,Map,require};
  const cached=vm.runInNewContext(take('laProb')+'\n'+take('laProbCached')+'\nlaProbCached',sandbox);
  const rows=f.rows.slice(0,220),first=cached('600000','原公司',rows,'up3');assert.notEqual(first,null);
- assert.deepEqual(cached('600000','原公司',rows,'up3'),first);assert.equal(predictions,1);assert.equal(features,2);
+ assert.deepEqual(cached('600000','原公司',rows,'up3'),first);assert.equal(predictions,1);assert.equal(features,1,'equivalent original input does not re-extract features');
  rows.at(-1).volume*=20;rows.at(-1).pct=8.5;
- const updated=cached('600000','原公司',rows,'up3');assert.equal(predictions,2);assert.equal(features,3,'a miss reuses the extracted features');
+ const updated=cached('600000','原公司',rows,'up3');assert.equal(predictions,2);assert.equal(features,2,'changed original input extracts features only once');
  const direct=f.api.predictML(f.api.extractFeatures(rows,rows.length-1,{code:'600000',name:'原公司',limitPct:10}),db,'up3');
  assert.deepEqual(JSON.parse(JSON.stringify(updated)),JSON.parse(JSON.stringify(direct)));
  assert.notDeepEqual(JSON.parse(JSON.stringify(direct)),JSON.parse(JSON.stringify(first)),'same-date revisions actually change this model result');
  assert.deepEqual(cached('600000','更名公司',rows,'up3'),updated);
- assert.equal(predictions,2,'a display rename with identical model features is equivalent');
- cached('600001','更名公司',rows,'up3');assert.equal(predictions,3);
- cached('600000','ST公司',rows,'zt');assert.equal(predictions,4);
+ assert.equal(predictions,3,'the original name parameter remains part of the complete input contract');
+ cached('600001','更名公司',rows,'up3');assert.equal(predictions,4);
+ cached('600000','ST公司',rows,'zt');assert.equal(predictions,5);
  const changed=JSON.parse(fs.readFileSync(f.api.FILE));changed.updatedAt++;
  fs.writeFileSync(f.api.FILE,JSON.stringify(changed));db=f.api.load();
- cached('600000','ST公司',rows,'zt');assert.equal(predictions,5);
+ cached('600000','ST公司',rows,'zt');assert.equal(predictions,6);
  const key=[...sandbox._laCache.keys()].at(-1);
  sandbox._laCache.get(key).t=Date.now()+100000;
- cached('600000','ST公司',rows,'zt');assert.equal(predictions,6,'a future cache timestamp cannot revive an old result');
+ cached('600000','ST公司',rows,'zt');assert.equal(predictions,7,'a future cache timestamp cannot revive an old result');
  sandbox._laCache.get(key).t=Date.now()-600000;
- cached('600000','ST公司',rows,'zt');assert.equal(predictions,7,'expired inference is recomputed');
+ cached('600000','ST公司',rows,'zt');assert.equal(predictions,8,'expired inference is recomputed');
 });
 
 test('protected original learning HTTP waits for completion and preserves the unchanged private model', {timeout:30000}, async()=>{

@@ -2903,11 +2903,11 @@ function pushZtPre() {
 // target: 'up3' = 次日涨≥3%（命中口径）；'zt' = 次日封板（用户"涨停前告诉我"要的就是这个）
 // 返回 { p, base, lift, rules } —— rules 里是机器自己挖出来、这只票今天恰好满足的条件，
 // 每条都带样本数和真实命中率，推送文案直接念出来给用户听。
-function laProb(code, name, rows, target, preparedFeatures = null) {
+function laProb(code, name, rows, target) {
   const db = laDb();
   if (!db || !db.n || !Array.isArray(rows) || rows.length < 6) return null;
   try {
-    const f = preparedFeatures || LEARNALL.extractFeatures(rows, rows.length - 1, { limitPct: A.limitPctOf(code, name || ''), code, name });
+    const f = LEARNALL.extractFeatures(rows, rows.length - 1, { limitPct: A.limitPctOf(code, name || ''), code, name });
     if (!f) return null;
     const pr = LEARNALL.predictML(f, db, target);
     if (!pr || !Number.isFinite(pr.p)) return null;
@@ -2923,7 +2923,7 @@ function laWhy(pr, maxN) {
     .join('、');
 }
 // 自学模型缓存：predictML 一次要查几十个统计立方格，推送闸门每分钟对几十只票各问一遍，
-// 同日、同根数的OHLCV仍会修订；只复用同一原模型、证券、目标及实际特征的结果。
+// 同日、同根数的OHLCV仍会修订；只复用同一原模型、证券、目标及原始输入的结果。
 let _laCache = new Map();
 const LA_CACHE_TTL = 10 * 60 * 1000;
 function laProbCached(code, name, rows, target) {
@@ -2931,20 +2931,18 @@ function laProbCached(code, name, rows, target) {
   const db = laDb();
   if (!db || !db.n) return null;
   const last = rows[rows.length - 1];
-  let features, model;
+  const model = typeof LEARNALL.modelFingerprint === 'function' ? LEARNALL.modelFingerprint(db) : null;
+  if (!model) return laProb(code,name,rows,target);
+  let input;
   try {
-    features = LEARNALL.extractFeatures(rows, rows.length - 1, {limitPct:A.limitPctOf(code,name||''),code,name});
-    model = typeof LEARNALL.modelFingerprint === 'function' ? LEARNALL.modelFingerprint(db) : null;
-  } catch { return null; }
-  if (!features) return null;
-  // Unknown model identity or non-finite input cannot authorize cache reuse.
-  if (!model || Object.values(features).some(v=>typeof v!=='number'||!Number.isFinite(v)))
-    return laProb(code,name,rows,target,features);
-  const key = JSON.stringify([code,rows.length,String(last?.date||''),target||'up3',model,features]);
+    // Hash original input, including aliases/revisions, without repeating feature work.
+    input = require('node:crypto').createHash('sha256').update(JSON.stringify(rows)).digest('hex');
+  } catch { return laProb(code,name,rows,target); }
+  const key = JSON.stringify([code,name||'',rows.length,String(last?.date||''),target||'up3',model,input]);
   const hit = _laCache.get(key);
   const now = Date.now();
   if (hit && now >= hit.t && now - hit.t < LA_CACHE_TTL) return hit.v;
-  const v = laProb(code, name, rows, target, features);
+  const v = laProb(code, name, rows, target);
   _laCache.set(key, { t: now, v });
   if (_laCache.size > 4000) {                       // 老化清理：只留最近一半，避免无上限增长
     const arr = [..._laCache.entries()].sort((a, b) => b[1].t - a[1].t).slice(0, 2000);
