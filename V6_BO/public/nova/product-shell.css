@@ -473,3 +473,31 @@
 .fayo-app.fy-product-shell .fy-main .fy-distribution :is(.fy-negative,.fy-down){color:var(--fy-read-down)}
 .fayo-app.fy-product-shell .fy-main .fy-panel :is(.fy-observed-line figcaption,.fy-check,.fy-index-receipt-row small){color:var(--fy-read-muted)}
 @media(max-width:1024px) and (pointer:coarse){.fayo-app.fy-product-shell .fy-reference-topnav .fy-mobile-tab-label{color:inherit}}
+
+/* Geometry run 3221: bind the remaining measured mismatches to their real
+ * reading surfaces. Keep the exact green integration revision as a rollback
+ * point; no data, interaction, permission or trading logic changes here. */
+.fayo-app.fy-product-shell .fy-main .fy-market-ticker.fy-index-evidence>div {
+ background:var(--product-paper);color:var(--product-ink);border-color:var(--product-line);
+ --fy-read-ink:var(--product-ink);--fy-read-muted:var(--product-muted);
+ --fy-read-up:#8c1e2f;--fy-read-down:#104f38;
+}
+.fayo-app.fy-product-shell .fy-main .fy-market-ticker.fy-index-evidence>div>strong:not(.fy-positive):not(.fy-negative){color:var(--fy-read-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-market-ticker.fy-index-evidence>div>:is(span,small):not(.fy-positive):not(.fy-negative){color:var(--fy-read-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-market-ticker.fy-index-evidence>div>:is(.fy-positive,.fy-up){color:var(--fy-read-up)}
+.fayo-app.fy-product-shell .fy-main .fy-market-ticker.fy-index-evidence>div>:is(.fy-negative,.fy-down){color:var(--fy-read-down)}
+
+/* Market briefing uses a separate dark stock-card grid, unlike the light
+ * fy-stock-grid. Retain a paired dark palette only on those briefing cards. */
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-briefing-grid .fy-grid>button.fy-stock-card .fy-stock-meta>:is(.fy-positive,.fy-up){color:#ff9bb0}
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-briefing-grid .fy-grid>button.fy-stock-card .fy-stock-meta>:is(.fy-negative,.fy-down){color:#83e5bf}
+
+/* Review summary lives on a light panel; its nested dark chips are separate. */
+.fayo-app.fy-product-shell .fy-main .fy-panel .fy-reference-review-snapshot>strong{color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-panel .fy-reference-review-snapshot>span{color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-operations .fy-form .fy-check:has(input[name=force])>span{color:var(--product-muted)}
+
+/* On intermediate landscape widths legacy top navigation used a dark
+ * background with product-shell dark text. Keep both on the light header. */
+.fayo-app.fy-product-shell .fy-header .fy-reference-topnav{background:var(--product-paper);border-color:var(--product-line)}
+.fayo-app.fy-product-shell .fy-header .fy-reference-topnav button[aria-current=page]{background:#f1e3e8;color:var(--product-wine)}
