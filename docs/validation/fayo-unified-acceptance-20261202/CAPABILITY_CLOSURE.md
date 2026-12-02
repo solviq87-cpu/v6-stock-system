@@ -1,3 +1,11 @@
+### 第四批完整浏览器发现的真实交互缺陷
+
+候选b8e82fe的浏览器在原paper维护动作等待请求时失败。新增确定性反例证实：打开“维护与校验”后原权威账户刷新会把它折叠，按钮可能在点击前消失。现复用原执行证据展开状态保留，仅为pool/pre维护区添加稳定ID，读到新账户内容时保留用户当前展开/关闭意图；不暂停刷新、不缓存旧账户、不跳过确认。准确代码提交fccda7c28059b79b40f213b9664f915985ff7bed的40个双端原生案例通过，明确关闭后保持关闭也通过；回执及原失败见validation/capability-research-paths/paper-maintenance-manifest.json。完整CI另验。原失败未隐藏、原测试未删除。
+
+### 第四批完整CI发现的验收定位失配（保留失败记录）
+
+候选ff7eb97的原生回归12600项中12599通过、1失败、0跳过/取消：旧源码顺序断言寻找已移除的if(r.observations?.length)文字，不能再定位类型化观察展示。门禁顺序实际未变。现要求新旧两个定位均存在且先门禁后观察，并新增执行原渲染函数的顺序断言：真实阻断门禁必须先于数值指标，其原始阻断对象也必须保留。原测试/断言意图未删除，14项相关组合通过；准确新HEAD完整回归另验。
+
 ## 第四批20项原能力：采集、研究、档案与学习（20261202ah候选，未部署）
 
 基于#684/#686/#687有效成果，继续原117能力。新增capture/captureRead/captureStatus、sectorSaved/sectorCapture/sectorRelations、workspaceRead/workspaceWrite、newsEvidence、stockMemory/publicContext/linkedIntelligence、strategy36Evaluate/strategy36Observe、agentStatus、publicFactors、adaptiveRun/adaptiveLatest、learnRun的双端原生路径。供应商传输字节为严格URL白名单的合成curl输入；原解析、来源校验、工作器、存档及页面真实执行，不宣称真实渠道接通。新闻由原追加式档案入口写入合成记录，原生页面验证转义，未执行外部脚本或请求。研究偏好写回原档案，不改变生产策略。
