@@ -1,0 +1,310 @@
+{
+  "completed": true,
+  "scope": "original native/local HTTP; synthetic transport and disposable authorization/release state; no real notification, publishing or market certification",
+  "cases": [
+    {
+      "id": "auction",
+      "width": 1366,
+      "rows": 0,
+      "actualState": "【主板+创业板】扫描 3 只，候选 0 只，展示 TOP 0；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图（lf）：先看板块竞价强度，再取板块内未封板可买票。",
+      "nativeRoute": "auction",
+      "notCertifiedAsCompletedFullMarketScan": true
+    },
+    {
+      "id": "intraday",
+      "width": 1366,
+      "rows": 0,
+      "actualState": "扫描 3 只，候选 0 只，展示 TOP 0；量价异动 + 主力资金 + 板块热度 + 技术位置综合评分。",
+      "nativeRoute": "intraday",
+      "notCertifiedAsCompletedFullMarketScan": true
+    },
+    {
+      "id": "wash",
+      "width": 1366,
+      "rows": 0,
+      "actualState": "预筛 0 只（回调+活跃+厚度；另并低位横盘吸筹候选），板块闸拦冷门 0 只（预闸资金前50），实取资金流深判 0 只、大单未撤 0 只，命中 洗盘 0 · 吸筹 0，展示 TOP 0；判定同口径 washVsDistribute / relayWashOf（上升中继模型） / accumulateOf。",
+      "nativeRoute": "wash",
+      "notCertifiedAsCompletedFullMarketScan": true
+    },
+    {
+      "id": "preseal",
+      "width": 1366,
+      "rows": 0,
+      "actualState": "empty-or-unavailable",
+      "nativeRoute": "preseal",
+      "notCertifiedAsCompletedFullMarketScan": true
+    },
+    {
+      "id": "shortline",
+      "width": 1366,
+      "rows": 0,
+      "actualState": "empty-or-unavailable",
+      "nativeRoute": "shortline",
+      "notCertifiedAsCompletedFullMarketScan": true
+    },
+    {
+      "id": "releaseRequests",
+      "width": 1366,
+      "rows": 1,
+      "stage": "pending",
+      "nativeSelection": true
+    },
+    {
+      "id": "releaseUpdate",
+      "width": 1366,
+      "stage": "verified",
+      "nativeReviewedContract": true,
+      "persisted": true
+    },
+    {
+      "id": "releasePublish",
+      "width": 1366,
+      "queued": 1,
+      "executed": 0,
+      "isolatedQueueHasNoPublisher": true,
+      "notDeployed": true
+    },
+    {
+      "id": "testPush",
+      "width": 1366,
+      "blockedBeforeSend": true,
+      "noConfiguredChannel": true,
+      "deliveryNotClaimed": true
+    },
+    {
+      "id": "capabilities",
+      "width": 1366,
+      "memory": 3,
+      "liveProviderVerified": false,
+      "nativeReceipt": true
+    },
+    {
+      "id": "historyRefresh",
+      "width": 1366,
+      "accepted": 0,
+      "rejected": 1,
+      "oldRowsUnchanged": true,
+      "noSourceFresheningClaim": true
+    },
+    {
+      "id": "observedRegime",
+      "width": 1366,
+      "up": 1,
+      "down": 1,
+      "flat": 1,
+      "regime": null,
+      "undatedEvidenceNotDecisionUsable": true
+    },
+    {
+      "id": "breadth",
+      "width": 1366,
+      "up": 1,
+      "down": 1,
+      "flat": 1,
+      "syntheticTransportOnly": true
+    },
+    {
+      "id": "liveMarket",
+      "width": 1366,
+      "nativeResult": true,
+      "realMarketCertification": false
+    },
+    {
+      "id": "decisionPipeline",
+      "width": 1366,
+      "ranked": 0,
+      "nativeResult": true,
+      "noTradeExecuted": true
+    },
+    {
+      "id": "runtimeProbe",
+      "width": 1366,
+      "configuration": "unconfigured",
+      "inferenceVerified": false,
+      "noModelInferenceRequested": true
+    },
+    {
+      "id": "viewPassword",
+      "width": 1366,
+      "changed": true,
+      "oldViewerRevoked": true,
+      "isolatedOnly": true
+    },
+    {
+      "id": "redeem",
+      "width": 1366,
+      "role": "view",
+      "singleUse": true,
+      "nativeLogin": true,
+      "codeOmitted": true
+    },
+    {
+      "id": "password",
+      "width": 1366,
+      "changed": true,
+      "oldEditorRevoked": true,
+      "newNativeLogin": true
+    },
+    {
+      "id": "resetPassword",
+      "width": 1366,
+      "nativeOwnerRecovery": true,
+      "oldGrantRevoked": true,
+      "singleUse": true,
+      "codeOmitted": true
+    },
+    {
+      "id": "auction",
+      "width": 390,
+      "rows": 0,
+      "actualState": "【主板+创业板】扫描 3 只，候选 0 只，展示 TOP 0；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图（lf）：先看板块竞价强度，再取板块内未封板可买票。",
+      "nativeRoute": "auction",
+      "notCertifiedAsCompletedFullMarketScan": true
+    },
+    {
+      "id": "intraday",
+      "width": 390,
+      "rows": 0,
+      "actualState": "扫描 3 只，候选 0 只，展示 TOP 0；量价异动 + 主力资金 + 板块热度 + 技术位置综合评分。",
+      "nativeRoute": "intraday",
+      "notCertifiedAsCompletedFullMarketScan": true
+    },
+    {
+      "id": "wash",
+      "width": 390,
+      "rows": 0,
+      "actualState": "预筛 0 只（回调+活跃+厚度；另并低位横盘吸筹候选），板块闸拦冷门 0 只（预闸资金前50），实取资金流深判 0 只、大单未撤 0 只，命中 洗盘 0 · 吸筹 0，展示 TOP 0；判定同口径 washVsDistribute / relayWashOf（上升中继模型） / accumulateOf。",
+      "nativeRoute": "wash",
+      "notCertifiedAsCompletedFullMarketScan": true
+    },
+    {
+      "id": "preseal",
+      "width": 390,
+      "rows": 0,
+      "actualState": "empty-or-unavailable",
+      "nativeRoute": "preseal",
+      "notCertifiedAsCompletedFullMarketScan": true
+    },
+    {
+      "id": "shortline",
+      "width": 390,
+      "rows": 0,
+      "actualState": "empty-or-unavailable",
+      "nativeRoute": "shortline",
+      "notCertifiedAsCompletedFullMarketScan": true
+    },
+    {
+      "id": "releaseRequests",
+      "width": 390,
+      "rows": 1,
+      "stage": "pending",
+      "nativeSelection": true
+    },
+    {
+      "id": "releaseUpdate",
+      "width": 390,
+      "stage": "verified",
+      "nativeReviewedContract": true,
+      "persisted": true
+    },
+    {
+      "id": "releasePublish",
+      "width": 390,
+      "queued": 1,
+      "executed": 0,
+      "isolatedQueueHasNoPublisher": true,
+      "notDeployed": true
+    },
+    {
+      "id": "testPush",
+      "width": 390,
+      "blockedBeforeSend": true,
+      "noConfiguredChannel": true,
+      "deliveryNotClaimed": true
+    },
+    {
+      "id": "capabilities",
+      "width": 390,
+      "memory": 3,
+      "liveProviderVerified": false,
+      "nativeReceipt": true
+    },
+    {
+      "id": "historyRefresh",
+      "width": 390,
+      "accepted": 0,
+      "rejected": 1,
+      "oldRowsUnchanged": true,
+      "noSourceFresheningClaim": true
+    },
+    {
+      "id": "observedRegime",
+      "width": 390,
+      "up": 1,
+      "down": 1,
+      "flat": 1,
+      "regime": null,
+      "undatedEvidenceNotDecisionUsable": true
+    },
+    {
+      "id": "breadth",
+      "width": 390,
+      "up": 1,
+      "down": 1,
+      "flat": 1,
+      "syntheticTransportOnly": true
+    },
+    {
+      "id": "liveMarket",
+      "width": 390,
+      "nativeResult": true,
+      "realMarketCertification": false
+    },
+    {
+      "id": "decisionPipeline",
+      "width": 390,
+      "ranked": 0,
+      "nativeResult": true,
+      "noTradeExecuted": true
+    },
+    {
+      "id": "runtimeProbe",
+      "width": 390,
+      "configuration": "unconfigured",
+      "inferenceVerified": false,
+      "noModelInferenceRequested": true
+    },
+    {
+      "id": "viewPassword",
+      "width": 390,
+      "changed": true,
+      "oldViewerRevoked": true,
+      "isolatedOnly": true
+    },
+    {
+      "id": "redeem",
+      "width": 390,
+      "role": "view",
+      "singleUse": true,
+      "nativeLogin": true,
+      "codeOmitted": true
+    },
+    {
+      "id": "password",
+      "width": 390,
+      "changed": true,
+      "oldEditorRevoked": true,
+      "newNativeLogin": true
+    },
+    {
+      "id": "resetPassword",
+      "width": 390,
+      "nativeOwnerRecovery": true,
+      "oldGrantRevoked": true,
+      "singleUse": true,
+      "codeOmitted": true
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": []
+}

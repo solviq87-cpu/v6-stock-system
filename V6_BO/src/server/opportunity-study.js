@@ -108,6 +108,7 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false}){
   const rows=journal.readRadarHistory(root,date,code).map(record=>{
    const {inputs,signalId,capturedAt,quote}=record.evidence,original=inputs.metrics.opportunityRadar;
    const {history,rawConditions,support,...state}=original;
+   state.eventTypes=history?.at(-1)?.eventTypes;
    return {recordedAt:record.recordedAt,evidence:{inputs:{metrics:{opportunityRadar:state}},signalId,capturedAt,quote}};
   }).sort((a,b)=>a.recordedAt-b.recordedAt||a.evidence.inputs.metrics.opportunityRadar.revision-b.evidence.inputs.metrics.opportunityRadar.revision);
   const bytes=Buffer.byteLength(JSON.stringify(rows));
@@ -119,12 +120,15 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false}){
   const visible=records(date,code).filter(record=>{const e=record.evidence,s=e.inputs.metrics.opportunityRadar;return record.recordedAt<=until&&e.capturedAt<=until&&s.observedAt<=until&&(!publicOnly||s.publicMarketDiscovery===true);});
   if(!visible.length)return null;
   const first=visible[0],item=first.evidence.inputs.metrics.opportunityRadar,quote=first.evidence.quote;
-  const events=visible.map(record=>{
+  const events=visible.flatMap(record=>{
    const e=record.evidence,s=e.inputs.metrics.opportunityRadar,q=e.quote,valid=Number.isSafeInteger(q.quoteAt)&&q.quoteAt<=s.observedAt;
-   const kind=s.kind==='invalid'?'invalidated':s.revision===1?'discovery':s.categories.includes('信号增强')?'enhanced':s.kind;
-   return {at:record.recordedAt,observedAt:s.observedAt,version:s.revision,kind,status:s.kind==='observed'?'observing':s.kind==='invalid'?'invalidated':s.kind,
+   const transitions={near:'near',confirmed:'observed',strengthened:'enhanced',weakened:'weakened',risk:'risk',invalidated:'invalidated'};
+   const kinds=new Set(s.revision===1?['discovery']:[]);
+   for(const type of s.eventTypes||[])if(transitions[type])kinds.add(transitions[type]);
+   if(!kinds.size)kinds.add(s.kind==='invalid'?'invalidated':Array.isArray(s.eventTypes)?'update':s.kind);
+   return [...kinds].map(kind=>({at:record.recordedAt,observedAt:s.observedAt,version:s.revision,kind,status:s.kind==='observed'?'observing':s.kind==='invalid'?'invalidated':s.kind,
     quoteAt:valid?q.quoteAt:null,price:valid?q.price:null,reason:s.opposition.join('、')||s.invalidWhen,families:s.categories,
-    evidence:{signalId:e.signalId},conditions:s.conditions.map(c=>({label:c.label,reason:[c.value??'未知',c.operator,c.threshold??'未知'].join(' '),invalidWhen:s.invalidWhen}))};
+    evidence:{signalId:e.signalId},conditions:s.conditions.map(c=>({label:c.label,reason:[c.value??'未知',c.operator,c.threshold??'未知'].join(' '),invalidWhen:s.invalidWhen}))}));
   });
   const firstLiveAt=first.recordedAt,liveQuote={price:quote.price,quoteAt:quote.quoteAt??null,receivedAt:quote.receivedAt??null,pct:Number.isFinite(item.firstPct)?item.firstPct:null};
   return {code,name:item.name,day:date,sector:item.sector,concepts:item.concepts||[],discoveredAt:firstLiveAt,firstLiveAt,discoveryQuote:liveQuote,liveQuote,events,queues:[],queue:null,scores:load().scores.filter(s=>s.code===code&&dayOf(s.at)===date&&s.at<=until)};

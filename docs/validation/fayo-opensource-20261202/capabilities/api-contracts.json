@@ -1,0 +1,4384 @@
+{
+  "head": "6da29588c6c7ca971ef382760f0f7b40376c67e6",
+  "at": "2026-12-02T18:42:04.776Z",
+  "context": "isolated original HTTP; synthetic cached missing-flow input; no accepted mutations inferred from permission checks",
+  "rows": [
+    {
+      "id": "state",
+      "method": "GET",
+      "endpoint": "/api/state",
+      "declaredRole": "view",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "dashboard",
+          "trading",
+          "isSnapshot",
+          "snapshotRetained",
+          "snapshotDay",
+          "snapshotCapturedAt",
+          "snapshotSource",
+          "canTrade",
+          "marketRecovery",
+          "now",
+          "loop",
+          "auction",
+          "external",
+          "global",
+          "preselect",
+          "stocksAt",
+          "stocksAgeSec",
+          "mood",
+          "mainline3",
+          "poolBasis",
+          "sectors",
+          "sectorsAt",
+          "sectorsAgeSec",
+          "sectorsDay",
+          "ztPool",
+          "ztReviewPool",
+          "ztReviewPoolMeta",
+          "ztReviewVerification",
+          "ztExcluded",
+          "ztDay",
+          "ztDayProbed",
+          "ztDayTag",
+          "nameClans",
+          "panelNotes",
+          "cfgSet",
+          "cfgRange",
+          "needRule",
+          "winRule",
+          "taskState",
+          "remedy",
+          "doneRule",
+          "pushLast",
+          "staleState",
+          "staleRule",
+          "outN"
+        ],
+        "ok": null,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "dashboard": "object",
+          "trading": "boolean",
+          "isSnapshot": "boolean",
+          "snapshotRetained": "boolean",
+          "snapshotDay": "string",
+          "snapshotCapturedAt": "null",
+          "snapshotSource": "string",
+          "canTrade": "boolean",
+          "marketRecovery": "object",
+          "now": "number",
+          "loop": "object",
+          "auction": "null",
+          "external": "object",
+          "global": "array",
+          "preselect": "null",
+          "stocksAt": "number",
+          "stocksAgeSec": "null",
+          "mood": "object",
+          "mainline3": "array",
+          "poolBasis": "null",
+          "sectors": "array",
+          "sectorsAt": "number",
+          "sectorsAgeSec": "null",
+          "sectorsDay": "string",
+          "ztPool": "array",
+          "ztReviewPool": "array",
+          "ztReviewPoolMeta": "null",
+          "ztReviewVerification": "null",
+          "ztExcluded": "object",
+          "ztDay": "string",
+          "ztDayProbed": "boolean",
+          "ztDayTag": "string",
+          "nameClans": "array",
+          "panelNotes": "object",
+          "cfgSet": "object",
+          "cfgRange": "object",
+          "needRule": "object",
+          "winRule": "object",
+          "taskState": "object",
+          "remedy": "object",
+          "doneRule": "object",
+          "pushLast": "object",
+          "staleState": "object",
+          "staleRule": "object",
+          "outN": "object"
+        }
+      },
+      "observed": "structured-response-only"
+    },
+    {
+      "id": "digest",
+      "method": "GET",
+      "endpoint": "/api/mobile-digest",
+      "declaredRole": "view",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "dashboard",
+          "marketRecovery",
+          "now",
+          "trading",
+          "ready",
+          "isSnapshot",
+          "snapshotDay",
+          "stocksAt",
+          "stocksAgeSec",
+          "mood",
+          "auction",
+          "ztPool",
+          "sectors",
+          "sectorsAgeSec",
+          "sectorsDay",
+          "mainline",
+          "nextplan",
+          "abMove",
+          "idxDisc",
+          "nameClans",
+          "digestSilent",
+          "marketFrozen",
+          "freezeUnavailable",
+          "exchangeListing",
+          "opportunityRadar",
+          "dabanke",
+          "auctionObservations",
+          "intradayDiscoveries",
+          "marketClock",
+          "sessionRole",
+          "snapshotSchemaVersion",
+          "closeSession"
+        ],
+        "ok": null,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "dashboard": "object",
+          "marketRecovery": "object",
+          "now": "number",
+          "trading": "boolean",
+          "ready": "boolean",
+          "isSnapshot": "boolean",
+          "snapshotDay": "string",
+          "stocksAt": "number",
+          "stocksAgeSec": "null",
+          "mood": "object",
+          "auction": "object",
+          "ztPool": "object",
+          "sectors": "array",
+          "sectorsAgeSec": "null",
+          "sectorsDay": "string",
+          "mainline": "array",
+          "nextplan": "object",
+          "abMove": "object",
+          "idxDisc": "null",
+          "nameClans": "object",
+          "digestSilent": "boolean",
+          "marketFrozen": "boolean",
+          "freezeUnavailable": "boolean",
+          "exchangeListing": "null",
+          "opportunityRadar": "object",
+          "dabanke": "null",
+          "auctionObservations": "object",
+          "intradayDiscoveries": "object",
+          "marketClock": "object",
+          "sessionRole": "string",
+          "snapshotSchemaVersion": "number",
+          "closeSession": "object"
+        }
+      },
+      "observed": "structured-response-only"
+    },
+    {
+      "id": "quant",
+      "method": "GET",
+      "endpoint": "/api/quant-picks",
+      "declaredRole": "view",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "items",
+          "candidates",
+          "board",
+          "marketFrozen",
+          "isSnapshot",
+          "snapshotRetained",
+          "snapshotDay",
+          "freezeUnavailable",
+          "canTrade",
+          "canNotify",
+          "note"
+        ],
+        "ok": null,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "items": "array",
+          "candidates": "array",
+          "board": "string",
+          "marketFrozen": "boolean",
+          "isSnapshot": "boolean",
+          "snapshotRetained": "boolean",
+          "snapshotDay": "null",
+          "freezeUnavailable": "boolean",
+          "canTrade": "boolean",
+          "canNotify": "boolean",
+          "note": "string"
+        }
+      },
+      "observed": "structured-response-only"
+    },
+    {
+      "id": "auction",
+      "method": "GET",
+      "endpoint": "/api/auction-resonance",
+      "declaredRole": "view",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "items",
+          "candidates",
+          "board",
+          "marketFrozen",
+          "isSnapshot",
+          "snapshotRetained",
+          "snapshotDay",
+          "freezeUnavailable",
+          "canTrade",
+          "canNotify",
+          "note",
+          "auctionObservations"
+        ],
+        "ok": null,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "items": "array",
+          "candidates": "array",
+          "board": "string",
+          "marketFrozen": "boolean",
+          "isSnapshot": "boolean",
+          "snapshotRetained": "boolean",
+          "snapshotDay": "null",
+          "freezeUnavailable": "boolean",
+          "canTrade": "boolean",
+          "canNotify": "boolean",
+          "note": "string",
+          "auctionObservations": "object"
+        }
+      },
+      "observed": "structured-response-only"
+    },
+    {
+      "id": "intraday",
+      "method": "GET",
+      "endpoint": "/api/intraday-strong",
+      "declaredRole": "view",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "items",
+          "candidates",
+          "board",
+          "marketFrozen",
+          "isSnapshot",
+          "snapshotRetained",
+          "snapshotDay",
+          "freezeUnavailable",
+          "canTrade",
+          "canNotify",
+          "note"
+        ],
+        "ok": null,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "items": "array",
+          "candidates": "array",
+          "board": "string",
+          "marketFrozen": "boolean",
+          "isSnapshot": "boolean",
+          "snapshotRetained": "boolean",
+          "snapshotDay": "null",
+          "freezeUnavailable": "boolean",
+          "canTrade": "boolean",
+          "canNotify": "boolean",
+          "note": "string"
+        }
+      },
+      "observed": "structured-response-only"
+    },
+    {
+      "id": "wash",
+      "method": "GET",
+      "endpoint": "/api/wash-trend",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "items",
+          "candidates",
+          "board",
+          "marketFrozen",
+          "isSnapshot",
+          "snapshotRetained",
+          "snapshotDay",
+          "freezeUnavailable",
+          "canTrade",
+          "canNotify",
+          "note"
+        ],
+        "ok": null,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "items": "array",
+          "candidates": "array",
+          "board": "string",
+          "marketFrozen": "boolean",
+          "isSnapshot": "boolean",
+          "snapshotRetained": "boolean",
+          "snapshotDay": "null",
+          "freezeUnavailable": "boolean",
+          "canTrade": "boolean",
+          "canNotify": "boolean",
+          "note": "string"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "locked",
+          "note"
+        ],
+        "ok": null,
+        "locked": true,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "locked": "boolean",
+          "note": "string"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "preseal",
+      "method": "GET",
+      "endpoint": "/api/preseal",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "items",
+          "candidates",
+          "board",
+          "marketFrozen",
+          "isSnapshot",
+          "snapshotRetained",
+          "snapshotDay",
+          "freezeUnavailable",
+          "canTrade",
+          "canNotify",
+          "note"
+        ],
+        "ok": null,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "items": "array",
+          "candidates": "array",
+          "board": "string",
+          "marketFrozen": "boolean",
+          "isSnapshot": "boolean",
+          "snapshotRetained": "boolean",
+          "snapshotDay": "null",
+          "freezeUnavailable": "boolean",
+          "canTrade": "boolean",
+          "canNotify": "boolean",
+          "note": "string"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "locked",
+          "note"
+        ],
+        "ok": null,
+        "locked": true,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "locked": "boolean",
+          "note": "string"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "shortline",
+      "method": "GET",
+      "endpoint": "/api/shortline",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "items",
+          "candidates",
+          "board",
+          "marketFrozen",
+          "isSnapshot",
+          "snapshotRetained",
+          "snapshotDay",
+          "freezeUnavailable",
+          "canTrade",
+          "canNotify",
+          "note"
+        ],
+        "ok": null,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "items": "array",
+          "candidates": "array",
+          "board": "string",
+          "marketFrozen": "boolean",
+          "isSnapshot": "boolean",
+          "snapshotRetained": "boolean",
+          "snapshotDay": "null",
+          "freezeUnavailable": "boolean",
+          "canTrade": "boolean",
+          "canNotify": "boolean",
+          "note": "string"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "items",
+          "candidates",
+          "board",
+          "marketFrozen",
+          "isSnapshot",
+          "snapshotRetained",
+          "snapshotDay",
+          "freezeUnavailable",
+          "canTrade",
+          "canNotify",
+          "note"
+        ],
+        "ok": null,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "items": "array",
+          "candidates": "array",
+          "board": "string",
+          "marketFrozen": "boolean",
+          "isSnapshot": "boolean",
+          "snapshotRetained": "boolean",
+          "snapshotDay": "null",
+          "freezeUnavailable": "boolean",
+          "canTrade": "boolean",
+          "canNotify": "boolean",
+          "note": "string"
+        }
+      },
+      "viewerResult": "structured-response-only"
+    },
+    {
+      "id": "matches",
+      "method": "GET",
+      "endpoint": "/api/v6/matches",
+      "declaredRole": "view",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "status",
+          "error",
+          "scope"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "status": "string",
+          "error": "string",
+          "scope": "string"
+        }
+      },
+      "observed": "business-rejection"
+    },
+    {
+      "id": "indices",
+      "method": "GET",
+      "endpoint": "/api/reference-indexes",
+      "declaredRole": "view",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "source",
+          "asOf",
+          "items",
+          "missing",
+          "error"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "source": "string",
+          "asOf": "string",
+          "items": "object",
+          "missing": "array",
+          "error": "string"
+        }
+      },
+      "observed": "business-rejection"
+    },
+    {
+      "id": "strategyStats",
+      "method": "GET",
+      "endpoint": "/api/reference-strategy-stats",
+      "declaredRole": "view",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "source",
+          "asOf",
+          "candidatePoolSize",
+          "explicitUnique",
+          "unresolvedRows",
+          "items",
+          "note"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "source": "string",
+          "asOf": "number",
+          "candidatePoolSize": "number",
+          "explicitUnique": "null",
+          "unresolvedRows": "number",
+          "items": "object",
+          "note": "string"
+        }
+      },
+      "observed": "structured-response-only"
+    },
+    {
+      "id": "search",
+      "method": "GET",
+      "endpoint": "/api/search",
+      "declaredRole": "view",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "items"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "items": "array"
+        }
+      },
+      "observed": "structured-response-only"
+    },
+    {
+      "id": "analyze",
+      "method": "GET",
+      "endpoint": "/api/analyze",
+      "declaredRole": "view",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "code",
+          "name",
+          "price",
+          "pct",
+          "asOf",
+          "ma",
+          "algo",
+          "flow",
+          "flowWhy",
+          "wash",
+          "brief",
+          "paperHidden"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "code": "string",
+          "name": "string",
+          "price": "number",
+          "pct": "number",
+          "asOf": "string",
+          "ma": "object",
+          "algo": "object",
+          "flow": "null",
+          "flowWhy": "string",
+          "wash": "object",
+          "brief": "object",
+          "paperHidden": "string"
+        }
+      },
+      "observed": "structured-response-only"
+    },
+    {
+      "id": "kline",
+      "method": "GET",
+      "endpoint": "/api/kline",
+      "declaredRole": "view",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "code",
+          "name",
+          "rows",
+          "n",
+          "asOf",
+          "hasMore",
+          "nextEnd",
+          "offlineTheme",
+          "ma",
+          "dataQuality"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "code": "string",
+          "name": "string",
+          "rows": "array",
+          "n": "number",
+          "asOf": "string",
+          "hasMore": "boolean",
+          "nextEnd": "string",
+          "offlineTheme": "null",
+          "ma": "object",
+          "dataQuality": "object"
+        }
+      },
+      "observed": "structured-response-only"
+    },
+    {
+      "id": "marks",
+      "method": "GET",
+      "endpoint": "/api/kline-marks",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "code",
+          "name",
+          "asOf",
+          "replica",
+          "canSeePaper",
+          "syncedAt",
+          "algo",
+          "flow",
+          "flowWhy",
+          "wash",
+          "paper"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "code": "string",
+          "name": "string",
+          "asOf": "string",
+          "replica": "boolean",
+          "canSeePaper": "boolean",
+          "syncedAt": "null",
+          "algo": "object",
+          "flow": "null",
+          "flowWhy": "string",
+          "wash": "object",
+          "paper": "object"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "code",
+          "name",
+          "asOf",
+          "replica",
+          "canSeePaper",
+          "syncedAt",
+          "algo",
+          "flow",
+          "flowWhy",
+          "wash",
+          "paperHidden"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "code": "string",
+          "name": "string",
+          "asOf": "string",
+          "replica": "boolean",
+          "canSeePaper": "boolean",
+          "syncedAt": "null",
+          "algo": "object",
+          "flow": "null",
+          "flowWhy": "string",
+          "wash": "object",
+          "paperHidden": "string"
+        }
+      },
+      "viewerResult": "structured-response-only"
+    },
+    {
+      "id": "auctionLog",
+      "method": "GET",
+      "endpoint": "/api/auction-log",
+      "declaredRole": "view",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "count",
+          "items"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "count": "number",
+          "items": "array"
+        }
+      },
+      "observed": "structured-response-only"
+    },
+    {
+      "id": "auctionReview",
+      "method": "GET",
+      "endpoint": "/api/auction-review",
+      "declaredRole": "view",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "code",
+          "date"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "code": "string",
+          "date": "string"
+        }
+      },
+      "observed": "business-rejection"
+    },
+    {
+      "id": "strategyDashboard",
+      "method": "GET",
+      "endpoint": "/api/strategy/dashboard",
+      "declaredRole": "view",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "code",
+          "error",
+          "updatedAt",
+          "market",
+          "regime",
+          "items",
+          "evidence"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": "MARKET_INPUTS_INCOMPLETE",
+        "fieldTypes": {
+          "ok": "boolean",
+          "code": "string",
+          "error": "string",
+          "updatedAt": "number",
+          "market": "object",
+          "regime": "null",
+          "items": "array",
+          "evidence": "object"
+        }
+      },
+      "observed": "business-rejection"
+    },
+    {
+      "id": "backtestStart",
+      "method": "POST",
+      "endpoint": "/api/backtest",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "backtestRead",
+      "method": "GET",
+      "endpoint": "/api/backtest/result",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "pending",
+          "empty",
+          "error"
+        ],
+        "ok": null,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "pending": "boolean",
+          "empty": "boolean",
+          "error": "string"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "pending",
+          "empty",
+          "error"
+        ],
+        "ok": null,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "pending": "boolean",
+          "empty": "boolean",
+          "error": "string"
+        }
+      },
+      "viewerResult": "structured-response-only"
+    },
+    {
+      "id": "holdings.read",
+      "method": "GET",
+      "endpoint": "/api/holdings",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "recordKind",
+          "userConfirmed",
+          "brokerVerified",
+          "pnlBasis",
+          "holdingPeriodKnown",
+          "canTrade",
+          "items",
+          "level",
+          "time",
+          "allTags",
+          "summary",
+          "cfg"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "recordKind": "string",
+          "userConfirmed": "boolean",
+          "brokerVerified": "boolean",
+          "pnlBasis": "string",
+          "holdingPeriodKnown": "boolean",
+          "canTrade": "boolean",
+          "items": "array",
+          "level": "string",
+          "time": "string",
+          "allTags": "array",
+          "summary": "object",
+          "cfg": "object"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "hidden"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": true,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "hidden": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "holdings.add",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "declaredRole": "edit",
+      "testedAction": "add",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "holdings.update",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "declaredRole": "edit",
+      "testedAction": "update",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "holdings.remove",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "declaredRole": "edit",
+      "testedAction": "remove",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "holdings.removeMany",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "declaredRole": "edit",
+      "testedAction": "removeMany",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "holdings.clear",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "declaredRole": "edit",
+      "testedAction": "clear",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "holdings.mute",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "declaredRole": "edit",
+      "testedAction": "mute",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "holdings.setlocked",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "declaredRole": "edit",
+      "testedAction": "setlocked",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "holdings.lock",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "declaredRole": "edit",
+      "testedAction": "lock",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "holdings.capital",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "declaredRole": "edit",
+      "testedAction": "capital",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "holdings.cfg",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "declaredRole": "edit",
+      "testedAction": "cfg",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "holdings.check",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "declaredRole": "edit",
+      "testedAction": "check",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "paper.read",
+      "method": "GET",
+      "endpoint": "/api/paper",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "ts",
+          "appVer",
+          "paper"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "ts": "number",
+          "appVer": "string",
+          "paper": "object"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string"
+        }
+      },
+      "viewerResult": "business-rejection"
+    },
+    {
+      "id": "paper.toggle",
+      "method": "POST",
+      "endpoint": "/api/paper",
+      "declaredRole": "edit",
+      "testedAction": "toggle",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "paper.reset",
+      "method": "POST",
+      "endpoint": "/api/paper",
+      "declaredRole": "edit",
+      "testedAction": "reset",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "paper.setInitial",
+      "method": "POST",
+      "endpoint": "/api/paper",
+      "declaredRole": "edit",
+      "testedAction": "setInitial",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "paper.setInitialKeep",
+      "method": "POST",
+      "endpoint": "/api/paper",
+      "declaredRole": "edit",
+      "testedAction": "setInitialKeep",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "paper.repairPositions",
+      "method": "POST",
+      "endpoint": "/api/paper",
+      "declaredRole": "edit",
+      "testedAction": "repairPositions",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "paper.archivePhantomTrades",
+      "method": "POST",
+      "endpoint": "/api/paper",
+      "declaredRole": "edit",
+      "testedAction": "archivePhantomTrades",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "authority.read",
+      "method": "POST",
+      "endpoint": "/api/research/order-account",
+      "declaredRole": "edit",
+      "testedAction": "read",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "authority.audit",
+      "method": "POST",
+      "endpoint": "/api/research/order-account",
+      "declaredRole": "edit",
+      "testedAction": "audit",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "authority.configure",
+      "method": "POST",
+      "endpoint": "/api/research/order-account",
+      "declaredRole": "edit",
+      "testedAction": "configure",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "authority.settle",
+      "method": "POST",
+      "endpoint": "/api/research/order-account",
+      "declaredRole": "edit",
+      "testedAction": "settle",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "authority.preview-risk-evidence-import",
+      "method": "POST",
+      "endpoint": "/api/research/order-account",
+      "declaredRole": "edit",
+      "testedAction": "preview-risk-evidence-import",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "authority.import-risk-evidence-batch",
+      "method": "POST",
+      "endpoint": "/api/research/order-account",
+      "declaredRole": "edit",
+      "testedAction": "import-risk-evidence-batch",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "authority.risk-evidence-status",
+      "method": "POST",
+      "endpoint": "/api/research/order-account",
+      "declaredRole": "edit",
+      "testedAction": "risk-evidence-status",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "devices",
+      "method": "GET",
+      "endpoint": "/api/lock/devices",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "items",
+          "groups",
+          "ips",
+          "viewIdleHours",
+          "viewIdleSoon"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "items": "array",
+          "groups": "array",
+          "ips": "number",
+          "viewIdleHours": "number",
+          "viewIdleSoon": "number"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "online",
+      "method": "GET",
+      "endpoint": "/api/devices",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "time",
+          "edit",
+          "view",
+          "items",
+          "groups",
+          "ips"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "time": "string",
+          "edit": "number",
+          "view": "number",
+          "items": "array",
+          "groups": "array",
+          "ips": "number"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "phone",
+      "method": "GET",
+      "endpoint": "/api/lock/phone",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "bound",
+          "masked",
+          "ownershipVerified"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "bound": "boolean",
+          "masked": "null",
+          "ownershipVerified": "boolean"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "bound",
+          "masked",
+          "ownershipVerified"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "bound": "boolean",
+          "masked": "null",
+          "ownershipVerified": "boolean"
+        }
+      },
+      "viewerResult": "structured-response-only"
+    },
+    {
+      "id": "pushLog",
+      "method": "GET",
+      "endpoint": "/api/push-log",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "replica",
+          "count",
+          "sentToday",
+          "shown",
+          "log",
+          "gov"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "replica": "boolean",
+          "count": "number",
+          "sentToday": "number",
+          "shown": "number",
+          "log": "array",
+          "gov": "object"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "source",
+      "method": "GET",
+      "endpoint": "/api/source",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "file",
+          "content"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "file": "string",
+          "content": "string"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "sourceAll",
+      "method": "GET",
+      "endpoint": "/api/source-all",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "count",
+          "size",
+          "source"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "count": "number",
+          "size": "number",
+          "source": "string"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "releaseRequests",
+      "method": "GET",
+      "endpoint": "/api/release/requests",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "date",
+          "count",
+          "requests",
+          "syncedAt",
+          "lastRelease",
+          "onlineVer"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "date": "string",
+          "count": "number",
+          "requests": "array",
+          "syncedAt": "null",
+          "lastRelease": "null",
+          "onlineVer": "string"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "devicePrune",
+      "method": "POST",
+      "endpoint": "/api/lock/devices",
+      "declaredRole": "edit",
+      "testedAction": "prune",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "pendingList",
+      "method": "POST",
+      "endpoint": "/api/lock/pending-list",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "pendingApprove",
+      "method": "POST",
+      "endpoint": "/api/lock/pending-approve",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "revoke",
+      "method": "POST",
+      "endpoint": "/api/lock/revoke",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "authCode",
+      "method": "POST",
+      "endpoint": "/api/auth/code",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "password",
+      "method": "POST",
+      "endpoint": "/api/lock/change",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string"
+        }
+      },
+      "observed": "business-rejection"
+    },
+    {
+      "id": "viewPassword",
+      "method": "POST",
+      "endpoint": "/api/lock/change",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string"
+        }
+      },
+      "observed": "business-rejection"
+    },
+    {
+      "id": "bindPhone",
+      "method": "POST",
+      "endpoint": "/api/lock/bind-phone",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "config",
+      "method": "POST",
+      "endpoint": "/api/config",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "testPush",
+      "method": "POST",
+      "endpoint": "/api/test-push",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "sourceSave",
+      "method": "POST",
+      "endpoint": "/api/source",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "releasePublish",
+      "method": "POST",
+      "endpoint": "/api/release/publish",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "releaseUpdate",
+      "method": "POST",
+      "endpoint": "/api/release/update",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "authStatus",
+      "method": "GET",
+      "endpoint": "/api/lock/status",
+      "declaredRole": "public",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "hasPassword",
+          "hasViewPassword",
+          "local",
+          "role",
+          "hasBoundPhone",
+          "boundPhone",
+          "appVer",
+          "pushRole",
+          "feishuReady"
+        ],
+        "ok": null,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "hasPassword": "boolean",
+          "hasViewPassword": "boolean",
+          "local": "boolean",
+          "role": "null",
+          "hasBoundPhone": "boolean",
+          "boundPhone": "null",
+          "appVer": "string",
+          "pushRole": "string",
+          "feishuReady": "boolean"
+        }
+      },
+      "observed": "structured-response-only"
+    },
+    {
+      "id": "unlock",
+      "method": "POST",
+      "endpoint": "/api/lock/unlock",
+      "declaredRole": "public",
+      "publicInvalid": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string"
+        }
+      },
+      "observed": "business-rejection"
+    },
+    {
+      "id": "trust",
+      "method": "POST",
+      "endpoint": "/api/lock/trust",
+      "declaredRole": "public",
+      "publicInvalid": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string"
+        }
+      },
+      "observed": "business-rejection"
+    },
+    {
+      "id": "setup",
+      "method": "POST",
+      "endpoint": "/api/lock/setup",
+      "declaredRole": "public",
+      "publicInvalid": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string"
+        }
+      },
+      "observed": "business-rejection"
+    },
+    {
+      "id": "redeem",
+      "method": "POST",
+      "endpoint": "/api/auth/redeem",
+      "declaredRole": "public",
+      "publicInvalid": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string"
+        }
+      },
+      "observed": "business-rejection"
+    },
+    {
+      "id": "pendingStatus",
+      "method": "GET",
+      "endpoint": "/api/lock/pending-status",
+      "declaredRole": "public",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "state",
+          "error"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "state": "string",
+          "error": "string"
+        }
+      },
+      "observed": "business-rejection"
+    },
+    {
+      "id": "forgot",
+      "method": "POST",
+      "endpoint": "/api/lock/forgot",
+      "declaredRole": "public",
+      "publicInvalid": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "code",
+          "error"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": "OTP_CHANNEL_UNAVAILABLE",
+        "fieldTypes": {
+          "ok": "boolean",
+          "code": "string",
+          "error": "string"
+        }
+      },
+      "observed": "business-rejection"
+    },
+    {
+      "id": "verifyCode",
+      "method": "POST",
+      "endpoint": "/api/lock/verify-code",
+      "declaredRole": "public",
+      "publicInvalid": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string"
+        }
+      },
+      "observed": "business-rejection"
+    },
+    {
+      "id": "resetPassword",
+      "method": "POST",
+      "endpoint": "/api/lock/reset-pwd",
+      "declaredRole": "public",
+      "publicInvalid": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string"
+        }
+      },
+      "observed": "business-rejection"
+    },
+    {
+      "id": "workspaceRead",
+      "method": "GET",
+      "endpoint": "/api/research/workspace",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "result"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "result": "object"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 403,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "workspaceWrite",
+      "method": "POST",
+      "endpoint": "/api/research/workspace",
+      "declaredRole": "edit",
+      "testedAction": "review|preferences|restore-preferences|preset|restore-preset|freeze-forecast",
+      "viewerWrite": {
+        "http": 403,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error"
+        ],
+        "ok": false,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "capture",
+      "method": "POST",
+      "endpoint": "/api/research/observe-stock",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "captureRead",
+      "method": "GET",
+      "endpoint": "/api/research/stock-observations",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "result"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "result": "object"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "captureStatus",
+      "method": "GET",
+      "endpoint": "/api/research/stock-observation-status",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "enabled",
+          "error",
+          "running",
+          "queue",
+          "researchFollowups",
+          "priceEventResearch",
+          "dailyResearch",
+          "researchOnly",
+          "canTrade"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "enabled": "boolean",
+          "error": "null",
+          "running": "boolean",
+          "queue": "object",
+          "researchFollowups": "object",
+          "priceEventResearch": "object",
+          "dailyResearch": "object",
+          "researchOnly": "boolean",
+          "canTrade": "boolean"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "sectorSaved",
+      "method": "GET",
+      "endpoint": "/api/research/public-sectors",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "result"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "result": "object"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "sectorCapture",
+      "method": "POST",
+      "endpoint": "/api/research/public-sectors",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "sectorRelations",
+      "method": "POST",
+      "endpoint": "/api/research/sector-capture-relations",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "newsEvidence",
+      "method": "GET",
+      "endpoint": "/api/research/news-evidence",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "result"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "result": "object"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "stockMemory",
+      "method": "GET",
+      "endpoint": "/api/research/stock-memory",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "result"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "result": "object"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "publicContext",
+      "method": "POST",
+      "endpoint": "/api/research/public-context",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "linkedIntelligence",
+      "method": "POST",
+      "endpoint": "/api/research/linked-intelligence",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "strategy36Catalog",
+      "method": "GET",
+      "endpoint": "/api/research/strategy36",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "catalog"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "catalog": "object"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "strategy36Evaluate",
+      "method": "POST",
+      "endpoint": "/api/research/strategy36",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "strategy36Observe",
+      "method": "POST",
+      "endpoint": "/api/research/strategy36/observe",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "riskCenter",
+      "method": "GET",
+      "endpoint": "/api/research/risk-center",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "result"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "result": "object"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "agentStatus",
+      "method": "GET",
+      "endpoint": "/api/research/agent-status",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "agent",
+          "catalog"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "agent": "object",
+          "catalog": "array"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "publicFactors",
+      "method": "POST",
+      "endpoint": "/api/research/public-factors",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "adaptiveLatest",
+      "method": "GET",
+      "endpoint": "/api/research/adaptive-latest",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "status",
+          "canTrade",
+          "verifiedLive",
+          "brokerConnected"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "status": "string",
+          "canTrade": "boolean",
+          "verifiedLive": "boolean",
+          "brokerConnected": "boolean"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "adaptiveRun",
+      "method": "POST",
+      "endpoint": "/api/research/adaptive-market",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "complete",
+      "method": "POST",
+      "endpoint": "/api/research/complete-run",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "historicalPaper",
+      "method": "POST",
+      "endpoint": "/api/research/paper-account",
+      "declaredRole": "edit",
+      "testedAction": "read|append",
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "learnRead",
+      "method": "GET",
+      "endpoint": "/api/learn-status",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "status",
+          "total",
+          "voided",
+          "resolved",
+          "pending",
+          "samples",
+          "hits",
+          "hitRate",
+          "buckets",
+          "groups",
+          "scoreThreshold",
+          "probThreshold",
+          "byType"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "status": "object",
+          "total": "number",
+          "voided": "number",
+          "resolved": "number",
+          "pending": "number",
+          "samples": "number",
+          "hits": "number",
+          "hitRate": "number",
+          "buckets": "object",
+          "groups": "object",
+          "scoreThreshold": "number",
+          "probThreshold": "number",
+          "byType": "object"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "learnRun",
+      "method": "POST",
+      "endpoint": "/api/learn-status",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "runtimeRead",
+      "method": "GET",
+      "endpoint": "/api/research/learning-runtime",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "result"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "result": "object"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 403,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "locked",
+          "readOnly",
+          "error"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "locked": "boolean",
+          "readOnly": "boolean",
+          "error": "string"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "runtimeProbe",
+      "method": "POST",
+      "endpoint": "/api/research/learning-runtime",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 403,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "locked",
+          "readOnly",
+          "error"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "locked": "boolean",
+          "readOnly": "boolean",
+          "error": "string"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "capabilities",
+      "method": "GET",
+      "endpoint": "/api/research/capabilities",
+      "declaredRole": "edit",
+      "authorizedRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "verifiedLive",
+          "capabilities",
+          "memoryKlineCount",
+          "diskKlineCountAtMost100",
+          "diskError",
+          "note"
+        ],
+        "ok": true,
+        "locked": false,
+        "hidden": false,
+        "readOnly": false,
+        "explicitError": false,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "verifiedLive": "boolean",
+          "capabilities": "object",
+          "memoryKlineCount": "number",
+          "diskKlineCountAtMost100": "number",
+          "diskError": "null",
+          "note": "string"
+        }
+      },
+      "observed": "structured-response-only",
+      "viewerRead": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "viewerResult": "permission-denied"
+    },
+    {
+      "id": "scan",
+      "method": "POST",
+      "endpoint": "/api/research/scan",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "ledger",
+      "method": "POST",
+      "endpoint": "/api/research/ledger",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "cacheScan",
+      "method": "POST",
+      "endpoint": "/api/research/cache-scan",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "cacheLedger",
+      "method": "POST",
+      "endpoint": "/api/research/cache-ledger",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "diskSave",
+      "method": "POST",
+      "endpoint": "/api/research/disk-save",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "diskScan",
+      "method": "POST",
+      "endpoint": "/api/research/disk-scan",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "diskLedger",
+      "method": "POST",
+      "endpoint": "/api/research/disk-ledger",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "historyRefresh",
+      "method": "POST",
+      "endpoint": "/api/research/history-refresh",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "observedRegime",
+      "method": "POST",
+      "endpoint": "/api/research/observed-regime",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "breadth",
+      "method": "POST",
+      "endpoint": "/api/research/eastmoney-breadth",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "liveMarket",
+      "method": "POST",
+      "endpoint": "/api/research/live-market",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "decisionPipeline",
+      "method": "POST",
+      "endpoint": "/api/research/decision-pipeline",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "ruleComparison",
+      "method": "POST",
+      "endpoint": "/api/research/rule-comparison",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "nativeDaily",
+      "method": "POST",
+      "endpoint": "/api/reference-strategy-research",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    },
+    {
+      "id": "workbook",
+      "method": "POST",
+      "endpoint": "/api/research/import-workbook",
+      "declaredRole": "edit",
+      "testedAction": null,
+      "viewerWrite": {
+        "http": 200,
+        "contentType": "application/json",
+        "keys": [
+          "ok",
+          "error",
+          "locked",
+          "readOnly"
+        ],
+        "ok": false,
+        "locked": true,
+        "hidden": false,
+        "readOnly": true,
+        "explicitError": true,
+        "reasonCode": null,
+        "fieldTypes": {
+          "ok": "boolean",
+          "error": "string",
+          "locked": "boolean",
+          "readOnly": "boolean"
+        }
+      },
+      "observed": "permission-denied"
+    }
+  ]
+}

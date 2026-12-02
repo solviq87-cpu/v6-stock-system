@@ -209,7 +209,7 @@ function evaluateCriterion(criterion, facts, evidence) {
   if (measured) {
     const state = measured.value ? 'yes' : 'no';
     const conflict = manual && manual !== state;
-    return { ...criterion, state, source: 'automatic', detail: measured.detail + (conflict ? ' · 手工判断有冲突，采用上述计算' : '') };
+    return { ...criterion, state, evidenceState: conflict ? 'conflict' : state, source: 'automatic', detail: measured.detail + (conflict ? ' · 手工判断有冲突，采用上述计算' : '') };
   }
   if (manual) return { ...criterion, state: manual, source: 'manual', detail: '使用手工证据标记' };
   return { ...criterion, state: 'unknown', source: 'missing', detail: criterion.fact ? '缺少计算所需数据或手工证据' : '等待手工核实' };

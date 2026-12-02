@@ -34,13 +34,15 @@ function featureObservation(stock={},options={}){
   const {asOf,observedAt,tradingDates}=options;
   const metadata=options.metadata??stock.factorMetadata;
   const cutoff=timestamp(observedAt);
+  const includeTrend=options.includeTrend===true;
+  const activeCatalog=includeTrend?[...catalog,definition.optionalTrendFactor]:catalog;
   const result={schemaVersion:1,catalogVersion:definition.version,
     mode:'public-factor-research',symbol:typeof stock.symbol==='string'?stock.symbol:null,
     asOf:dateOK(asOf)?asOf:null,observedAt:finite(cutoff)?cutoff:null,
-    status:'unavailable',reasons:[],values:Object.fromEntries(names.map(id=>[id,null])),
+    status:'unavailable',reasons:[],values:Object.fromEntries(activeCatalog.map(({id})=>[id,null])),
     factors:[],provenance:null,canTrade:false,verifiedLive:false,
     productionWeightsChanged:false,autoPromotion:false};
-  const stop=reason=>({...result,reasons:[reason],factors:catalog.map(f=>({
+  const stop=reason=>({...result,reasons:[reason],factors:activeCatalog.map(f=>({
     id:f.id,version:f.version,value:null,status:'unavailable',reasons:[reason]}))});
   if(!dateOK(asOf)||!finite(cutoff)||cutoff<closeTime(asOf))return stop('INVALID_SESSION_OR_CUTOFF');
   if(!metadata||!text(metadata.source)||!text(metadata.datasetVersion))return stop('SOURCE_METADATA_REQUIRED');
@@ -100,7 +102,13 @@ function featureObservation(stock={},options={}){
       (b.amountBasis!==undefined&&b.amountBasis!==metadata.amountBasis))?'MIXED_AMOUNT_METADATA':null;
   entries.push(['amihud_illiq20_rmb',amountReason?null:
     mean(returns.map((r,i)=>Math.abs(r)/window[i+1].amount)),amountReason]);
-  result.factors=entries.map(([id,value,reason])=>({id,version:catalog.find(f=>f.id===id).version,
+  if(includeTrend){
+    let distance=0;
+    for(let i=1;i<window.length;i++)distance+=Math.abs(window[i].close-window[i-1].close);
+    entries.push([definition.optionalTrendFactor.id,finite(distance)&&distance>0?
+      (window.at(-1).close-window[0].close)/distance:null,'UNDEFINED_PRICE_PATH']);
+  }
+  result.factors=entries.map(([id,value,reason])=>({id,version:activeCatalog.find(f=>f.id===id).version,
     value:finite(value)?value:null,status:finite(value)?'available':'unavailable',
     reasons:finite(value)?[]:[reason||'NONFINITE_CALCULATION']}));
   // Overflow is not evidence: no clamping nonfinite calculations into a signal.
@@ -109,7 +117,7 @@ function featureObservation(stock={},options={}){
   }
   result.values=Object.fromEntries(result.factors.map(f=>[f.id,f.value]));
   const available=result.factors.filter(f=>f.status==='available').length;
-  result.status=available===names.length?'available':available?'partial':'unavailable';
+  result.status=available===activeCatalog.length?'available':available?'partial':'unavailable';
   result.reasons=[...new Set(result.factors.flatMap(f=>f.reasons))];
   const declarations={source:metadata.source,datasetVersion:metadata.datasetVersion,
     priceAdjustment:metadata.priceAdjustment,volumeAdjustment:metadata.volumeAdjustment,

@@ -88,6 +88,28 @@ function instrument({token,offset}){
    return {width,route,visibleAt,delayFromOriginalMs:visibleAt-item.quoteAt,signalFrameAt,
     code:item.code,signalId:item.signalId,quoteAt:item.quoteAt,receivedAt:item.receivedAt,discoveredAt:item.discoveredAt};
   }));
+  // The full radar shares its archive with the home preview on both clients.
+  for(const {page,width} of clients){
+   await page.goto(origin+(width===390?'/m':'/')+'#/opportunities/intraday');
+   const radar=page.getByRole('region',{name:'盘中新机会',exact:true});
+   await radar.getByText('机会热力图',{exact:true}).click();
+   await radar.getByLabel('机会分组').selectOption('stage');
+   const tile=radar.locator('.fy-discovery-map button').first();await tile.click();
+   await radar.getByRole('button',{name:'600321 · 隔离验收股票'}).waitFor();
+   const record=radar.locator('[data-radar-code="600321"]');
+   await record.getByText('依据、条件与跟踪历史',{exact:true}).click();
+   await record.locator('summary').filter({hasText:'原规则条件'}).click();
+   assert.match(await record.innerText(),/累计成交额至少 3 亿元 · 成立/);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   if(process.env.FAYO_DISCOVERY_QA_DIR)await radar.screenshot({path:path.join(process.env.FAYO_DISCOVERY_QA_DIR,'radar-'+width+'.png')});
+   await radar.getByLabel('雷达历史日期').fill('2026-12-01');
+   await radar.getByRole('button',{name:'查询历史机会'}).click();
+   await radar.getByText('所选日期尚无可见归档记录。',{exact:true}).waitFor();
+   assert.equal(await radar.locator('.fy-discovery-map button').count(),0);
+   assert.equal(await record.count(),0);
+   await radar.getByRole('button',{name:'返回当日机会'}).click();
+   await tile.waitFor();await record.waitFor();
+  }
   const result=JSON.parse(fs.readFileSync(path.join(f.tmp,'discovery-result'),'utf8'));
   assert.deepEqual(result,{rejectedSignals:0,monitored:true,freshNews:'available'});
   assert.match(f.logs(),/NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE/);

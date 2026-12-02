@@ -1,0 +1,276 @@
+{
+  "completed": true,
+  "scope": "native app, original local HTTP and isolated accounts; no production, real device or notification",
+  "cases": [
+    {
+      "id": "holdings.read",
+      "width": 1366,
+      "rows": 2,
+      "nativeCards": 2
+    },
+    {
+      "id": "holdings.remove",
+      "width": 1366,
+      "remaining": 1,
+      "actualReadback": true
+    },
+    {
+      "id": "holdings.clear",
+      "width": 1366,
+      "remaining": 0,
+      "nativeValidEmpty": true,
+      "maintenanceOpenAndCloseSurviveAuthoritativeReads": true
+    },
+    {
+      "id": "holdings.cfg",
+      "width": 1366,
+      "maxPosPct": 70,
+      "persisted": true
+    },
+    {
+      "id": "holdings.capital",
+      "width": 1366,
+      "capital": 250000,
+      "originalUiUsesCombinedCfg": true,
+      "notSeparateFrontendCapitalRequest": true,
+      "persisted": true
+    },
+    {
+      "id": "holdings.check",
+      "width": 1366,
+      "fired": 0,
+      "emptyBookOnly": true,
+      "noNotificationConfigured": true
+    },
+    {
+      "id": "authority.read",
+      "width": 1366,
+      "cash": 98995,
+      "revision": 3,
+      "nativeAccountVisible": true
+    },
+    {
+      "id": "authority.audit",
+      "width": 1366,
+      "total": 0,
+      "nativeEmptyAudit": true
+    },
+    {
+      "id": "authority.configure",
+      "width": 1366,
+      "maxPositionPct": 20,
+      "revision": 4,
+      "persistedReadback": true,
+      "isolatedAccountOnly": true
+    },
+    {
+      "id": "authority.preview-risk-evidence-import",
+      "width": 1366,
+      "imported": 1,
+      "previewOnly": true,
+      "bytesUnchanged": true
+    },
+    {
+      "id": "authority.import-risk-evidence-batch",
+      "width": 1366,
+      "records": 1,
+      "revision": 5,
+      "explicitConfirmation": true
+    },
+    {
+      "id": "authority.risk-evidence-status",
+      "width": 1366,
+      "evidenceReady": true,
+      "checks": 2,
+      "notTradingPermission": true
+    },
+    {
+      "id": "authority.settle",
+      "width": 1366,
+      "mismatchedQuantityRefused": true,
+      "failedCashUnchanged": true,
+      "matchingCashDelta": 10,
+      "positivePersisted": true,
+      "priorPositionFromOriginalSimulatedEngine": true
+    },
+    {
+      "id": "online",
+      "width": 1366,
+      "rows": 1,
+      "nativeTable": true
+    },
+    {
+      "id": "pendingList",
+      "width": 1366,
+      "validEmpty": true
+    },
+    {
+      "id": "revoke",
+      "width": 1366,
+      "persistedRemoval": true,
+      "oldTokenNotEditor": true
+    },
+    {
+      "id": "phone",
+      "width": 1366,
+      "maskedStateOnly": true,
+      "nativeRead": true
+    },
+    {
+      "id": "authCode",
+      "width": 1366,
+      "generated": true,
+      "hiddenAfterAction": true,
+      "codeOmittedFromReport": true
+    },
+    {
+      "id": "bindPhone",
+      "width": 1366,
+      "bound": true,
+      "maskedReadback": true,
+      "syntheticIdentifierOnly": true
+    },
+    {
+      "id": "pushLog",
+      "width": 1366,
+      "nativeRead": true,
+      "deliveryNotCertified": true
+    },
+    {
+      "id": "holdings.read",
+      "width": 390,
+      "rows": 2,
+      "nativeCards": 2
+    },
+    {
+      "id": "holdings.remove",
+      "width": 390,
+      "remaining": 1,
+      "actualReadback": true
+    },
+    {
+      "id": "holdings.clear",
+      "width": 390,
+      "remaining": 0,
+      "nativeValidEmpty": true,
+      "maintenanceOpenAndCloseSurviveAuthoritativeReads": true
+    },
+    {
+      "id": "holdings.cfg",
+      "width": 390,
+      "maxPosPct": 70,
+      "persisted": true
+    },
+    {
+      "id": "holdings.capital",
+      "width": 390,
+      "capital": 250000,
+      "originalUiUsesCombinedCfg": true,
+      "notSeparateFrontendCapitalRequest": true,
+      "persisted": true
+    },
+    {
+      "id": "holdings.check",
+      "width": 390,
+      "fired": 0,
+      "emptyBookOnly": true,
+      "noNotificationConfigured": true
+    },
+    {
+      "id": "authority.read",
+      "width": 390,
+      "cash": 98995,
+      "revision": 3,
+      "nativeAccountVisible": true
+    },
+    {
+      "id": "authority.audit",
+      "width": 390,
+      "total": 0,
+      "nativeEmptyAudit": true
+    },
+    {
+      "id": "authority.configure",
+      "width": 390,
+      "maxPositionPct": 20,
+      "revision": 4,
+      "persistedReadback": true,
+      "isolatedAccountOnly": true
+    },
+    {
+      "id": "authority.preview-risk-evidence-import",
+      "width": 390,
+      "imported": 1,
+      "previewOnly": true,
+      "bytesUnchanged": true
+    },
+    {
+      "id": "authority.import-risk-evidence-batch",
+      "width": 390,
+      "records": 1,
+      "revision": 5,
+      "explicitConfirmation": true
+    },
+    {
+      "id": "authority.risk-evidence-status",
+      "width": 390,
+      "evidenceReady": true,
+      "checks": 2,
+      "notTradingPermission": true
+    },
+    {
+      "id": "authority.settle",
+      "width": 390,
+      "mismatchedQuantityRefused": true,
+      "failedCashUnchanged": true,
+      "matchingCashDelta": 10,
+      "positivePersisted": true,
+      "priorPositionFromOriginalSimulatedEngine": true
+    },
+    {
+      "id": "online",
+      "width": 390,
+      "rows": 1,
+      "nativeTable": true
+    },
+    {
+      "id": "pendingList",
+      "width": 390,
+      "validEmpty": true
+    },
+    {
+      "id": "revoke",
+      "width": 390,
+      "persistedRemoval": true,
+      "oldTokenNotEditor": true
+    },
+    {
+      "id": "phone",
+      "width": 390,
+      "maskedStateOnly": true,
+      "nativeRead": true
+    },
+    {
+      "id": "authCode",
+      "width": 390,
+      "generated": true,
+      "hiddenAfterAction": true,
+      "codeOmittedFromReport": true
+    },
+    {
+      "id": "bindPhone",
+      "width": 390,
+      "bound": true,
+      "maskedReadback": true,
+      "syntheticIdentifierOnly": true
+    },
+    {
+      "id": "pushLog",
+      "width": 390,
+      "nativeRead": true,
+      "deliveryNotCertified": true
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": []
+}

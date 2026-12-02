@@ -50,7 +50,7 @@ export function archivePoints(bars,code,day,now=Date.now()){
  return [...groups.values()].sort((a,b)=>b.size-a.size)[0]||new Map();
 }
 
-export function priceLine(points,label,{digits=2,timeLabel}={}){
+export function priceLine(points,label,{digits=2,timeLabel,events=[]}={}){
  const sorted=points.filter(p=>Number.isFinite(p.at)&&Number.isFinite(p.value)).slice().sort((a,b)=>a.at-b.at);
  if(!sorted.length)return h('p',{class:'fy-muted'},'尚无可绘制的记录。');
  const values=sorted.map(p=>p.value),lo=Math.min(...values),hi=Math.max(...values),first=sorted[0],last=sorted.at(-1);
@@ -58,6 +58,12 @@ export function priceLine(points,label,{digits=2,timeLabel}={}){
  svg.setAttribute('viewBox','0 0 320 76');svg.setAttribute('role','img');svg.setAttribute('aria-label',label);
  const coords=sorted.map(p=>[4+(p.at-first.at)*312/Math.max(1,last.at-first.at),hi===lo?38:70-(p.value-lo)*64/(hi-lo)]);
  const line=document.createElementNS(ns,'polyline');line.setAttribute('points',coords.map(p=>p.join(',')).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','2');svg.append(line);
+ for(const event of events){
+  if(event.at<first.at||event.at>last.at)continue;
+  const x=4+(event.at-first.at)*312/Math.max(1,last.at-first.at),mark=document.createElementNS(ns,'line');
+  for(const [key,value] of Object.entries({x1:x,x2:x,y1:3,y2:70,stroke:'currentColor','stroke-dasharray':'2 4'}))mark.setAttribute(key,String(value));
+  const title=document.createElementNS(ns,'title');title.textContent=event.label+' · '+new Date(event.at+28800000).toISOString().slice(11,19);mark.append(title);svg.append(mark);
+ }
  const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',coords.at(-1)[0]);dot.setAttribute('cy',coords.at(-1)[1]);dot.setAttribute('r','3');dot.setAttribute('fill','currentColor');svg.append(dot);
  return h('figure',{class:'fy-observed-line'},svg,h('figcaption',{},[timeLabel?.(first),timeLabel?.(last)].filter(Boolean).join(' 至 '),' · 最低 '+format(lo,digits)+' / 最高 '+format(hi,digits)));
 }

@@ -45,6 +45,7 @@ async function run(){
    const page=await ctx.newPage();page.setDefaultTimeout(12000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto(origin+(width===390?'/m':'/'));await page.getByRole('button',{name:'查看全部盘中记录',exact:true}).click();
    const panel=page.getByText('市场机会热力图与板块轮动',{exact:true}).locator('..');
+   await page.getByText('机会热力图',{exact:true}).click();
    await panel.locator('summary').first().click();
    const cell=panel.getByRole('button',{name:/合成行业甲 \d+只/});
    await cell.click();await panel.getByLabel('热力图着色').selectOption('pct');

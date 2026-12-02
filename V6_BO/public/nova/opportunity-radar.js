@@ -1,5 +1,6 @@
 import {mountOpportunityMap} from './opportunity-map.mjs';
 import {watchEditor} from './opportunity-watch.mjs';
+import {discoveryMap} from './discovery-map.mjs';
 import {h,button,dateTime,format,percent,createExpiryRepaint,updateReadout} from './ui.js';
 
 let radarAudio=null;
@@ -45,7 +46,6 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
  const preference=h('details',{class:'fy-details'},h('summary',{},'提醒方式'),h('div',{class:'fy-inline'},h('label',{},popup,'页面提示'),h('label',{},sound,'声音'),h('label',{},desktop,'浏览器通知'),minimum),button('保存机会提醒',async()=>{if(sound.checked)await unlockRadarSound();if(desktop.checked&&globalThis.Notification?.permission==='default')await Notification.requestPermission();const saved=await update({revision:draftRevision??ctx.state?.opportunityRadar?.receiver?.revision,action:'preferences',preferences:{popup:popup.checked,sound:sound.checked,desktop:desktop.checked,minimumPriority:Number(minimum.value)}});if(saved){preferenceDraft=false;draftRevision=null;paint();}}),button('重新读取提醒设置',async()=>{preferenceDraft=false;draftRevision=null;await ctx.refresh(false);paint();},'quiet'),h('p',{class:'fy-muted'},'声音和系统通知须当前设备许可；网页关闭后的手机通知沿原飞书后台，受理不代表送达。'));
  for(const field of [popup,sound,desktop,minimum])field.addEventListener('input',()=>{if(!preferenceDraft)draftRevision=ctx.state?.opportunityRadar?.receiver?.revision;preferenceDraft=true;});
  content.append(h('div',{class:'fy-inline'},historyDate,button('查询历史机会',async()=>{try{const reply=await ctx.api(receiverUrl(),{signal:ctx.signal});if(reply.ok===false)throw Error(reply.error);historyData=reply.result;paint();}catch(e){receipt.textContent=e.message;}},'quiet'),button('返回当日机会',()=>{historyDate.value='';historyData=null;paint();},'quiet')),preference,receipt);
- if(!preview)content.insertBefore(mountOpportunityMap(ctx,{getDay:()=>historyDate.value}),body);
  if(ctx.role==='edit') {
   const code=h('input',{name:'radar-code',pattern:'[0-9]{6}',required:true,placeholder:'六位股票代码','aria-label':'条件股票代码'});
   const direction=h('select',{'aria-label':'价格方向'},h('option',{value:'above'},'价格不低于'),h('option',{value:'below'},'价格不高于'));
@@ -78,6 +78,11 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
  }
  const watches=ctx.role==='edit'&&!preview?watchEditor(mutate):null;
  if(watches)host.append(watches.host);
+ const map=preview?null:discoveryMap(ctx,()=>historyData||ctx.state?.opportunityRadar,mountOpportunityMap(ctx,{getDay:()=>historyDate.value}));
+ if(map){
+  content.insertBefore(map.panel,body);
+  if(ctx.role==='edit')content.insertBefore(button('板块轮动与三线对比',()=>ctx.navigate('lab','learning'),'quiet'),body);
+ }
  const linked=new URLSearchParams(globalThis.location?.search||'');
  let lastRadar=null,receivedAt=0;let selected='',search=linked.get('symbol')||'',shown=preview?3:24,categoriesLoaded=false;query.value=search;
  const more=button('显示更多雷达记录',()=>{shown+=24;paint();});(preview?content:host).append(more);
@@ -89,6 +94,7 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
   if(ctx.signal?.aborted)return;
   const radar=historyData||ctx.state?.opportunityRadar;
   if(radar!==lastRadar){lastRadar=radar;receivedAt=performance.now();}const now=Math.max(Date.now(),(radar?.asOf||0)+Math.max(0,performance.now()-receivedAt));
+  map?.paint();
   const all=radar?.items||[];
   const active=all.filter(row=>row.currentValid&&Number.isSafeInteger(row.currentQuoteAt)&&now>=row.currentQuoteAt&&now-row.currentQuoteAt<=15000).length;
   counts.textContent='当前有效观察 '+active+' · 已归档 '+all.length+' · 未读 '+(radar?.system?.unreadCount??'待核验');
@@ -128,6 +134,24 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
     h('p',{},'提醒记录 '+(row.notifications.length?row.notifications.map(n=>dateTime(n.at)+' '+n.status).join('；'):'原队列回执待核验')));
    const feedback=ctx.role==='edit'&&!preview?h('details',{class:'fy-details'},h('summary',{},'个人研究反馈'),Object.entries(feedbackNames).map(([k,n])=>button(n,()=>mutate({action:'feedback',feedback:k,code:row.code,day:radar.day}),'quiet')),
     h('small',{},feedbackNames[settings?.feedback?.[radar.day+'/'+row.code]?.at(-1)?.kind]||'尚无个人反馈')):null;
+   const score=row.scoreReview;
+   if(!preview&&score){
+    const label=v=>v===true?'成立':v===false?'不成立':'未知';
+    detail.append(h('details',{},h('summary',{},'评分与依据变化'),
+     h('p',{},'原策略分数 '+(Number.isFinite(score.value)?format(score.value):'待核验')+' · 上次同口径 '+(Number.isFinite(score.prior)?format(score.prior):'待核验')),
+     score.changes.length?h('figure',{},h('figcaption',{},'同策略条件变化（项）'),
+      [true,false,null].map(state=>{const n=score.changes.filter(c=>c.to===state).length;
+       return h('div',{},label(state)+' '+n+'　',h('meter',{min:0,max:score.changes.length,value:n,'aria-label':label(state)+'的条件项数'}));})):null,
+     score.changes.map(c=>h('p',{},c.label+'　'+label(c.from)+' → '+label(c.to))),
+     score.riskAdded.map(r=>h('p',{},'新增反向依据 · '+r)),
+     h('small',{},'逐因子分值贡献待原模型归档。')));
+   }
+   const observation=row.labEvidence;
+   if(!preview&&observation?.facts&&row.signalIds.includes(observation.signalId)){
+    detail.append(h('details',{},h('summary',{},'原规则条件 · '+dateTime(observation.at)),
+     observation.facts.map(f=>h('p',{},f.label+' · '+({yes:'成立',no:'不成立',conflict:'证据冲突',unknown:'未知'}[f.state]||'未知'),
+      Number.isFinite(f.value)?'（'+format(f.value,2)+f.unit+'）':'',' · 条件 '+f.criteria.join('、')))));
+   }
    return h('article',{class:'fy-stack','data-radar-code':row.code},feedback,
     button(row.name+' '+row.code,event=>ctx.selectStock(row.code,{...row,signalId:row.stateEvidenceId||row.rootSignalId},event.currentTarget),'quiet'),
     h('strong',{},label+' · '+(fresh||row.kind==='invalid'?row.stage:'阶段待重新核验')),
@@ -145,7 +169,8 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
 
 export function opportunityEventLabel(e){
  if(e.kind==='reference')return '研究参考';
- if(e.status==='invalidated')return '条件失效';
+ if(e.kind==='risk')return '风险触发';
+ if(e.kind==='invalidated')return '机会失效';
  if(e.kind==='discovery')return '首次发现';
  if(e.kind==='enhanced')return '信号增强';
  if(e.kind==='weakened')return '信号减弱';

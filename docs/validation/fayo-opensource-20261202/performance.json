@@ -1,0 +1,189 @@
+{
+  "scenario": "single-process compileObservation; 120 archived Sina daily bars of 600000; 12 warmups then 100 observations per process; six non-concurrent alternating pairs",
+  "baseline": [
+    {
+      "sha": "8d780160bc0f2c4da44458b63a353d6419c4481a",
+      "node": "v22.16.0",
+      "iterations": 100,
+      "input": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+      "stock": "600000",
+      "asOf": 1795794481090,
+      "bars": 120,
+      "p50Ms": 5.66557499999999,
+      "p95Ms": 12.427868000000103,
+      "cpuMs": 1091.872,
+      "peakRssKiB": 88980,
+      "evaluationsHash": "d7eb6ac9dd0f452236519cf7cc9dd4d09016fdffdf63f0534d36e79e31eb3078"
+    },
+    {
+      "sha": "8d780160bc0f2c4da44458b63a353d6419c4481a",
+      "node": "v22.16.0",
+      "iterations": 100,
+      "input": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+      "stock": "600000",
+      "asOf": 1795794481090,
+      "bars": 120,
+      "p50Ms": 6.3575570000000425,
+      "p95Ms": 10.04522099999997,
+      "cpuMs": 1089.039,
+      "peakRssKiB": 83692,
+      "evaluationsHash": "d7eb6ac9dd0f452236519cf7cc9dd4d09016fdffdf63f0534d36e79e31eb3078"
+    },
+    {
+      "sha": "8d780160bc0f2c4da44458b63a353d6419c4481a",
+      "node": "v22.16.0",
+      "iterations": 100,
+      "input": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+      "stock": "600000",
+      "asOf": 1795794481090,
+      "bars": 120,
+      "p50Ms": 5.995542999999998,
+      "p95Ms": 9.471519,
+      "cpuMs": 1094.611,
+      "peakRssKiB": 82792,
+      "evaluationsHash": "d7eb6ac9dd0f452236519cf7cc9dd4d09016fdffdf63f0534d36e79e31eb3078"
+    },
+    {
+      "sha": "8d780160bc0f2c4da44458b63a353d6419c4481a",
+      "node": "v22.16.0",
+      "iterations": 100,
+      "input": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+      "stock": "600000",
+      "asOf": 1795794481090,
+      "bars": 120,
+      "p50Ms": 6.203411000000017,
+      "p95Ms": 11.091495000000009,
+      "cpuMs": 1062.056,
+      "peakRssKiB": 81564,
+      "evaluationsHash": "d7eb6ac9dd0f452236519cf7cc9dd4d09016fdffdf63f0534d36e79e31eb3078"
+    },
+    {
+      "sha": "8d780160bc0f2c4da44458b63a353d6419c4481a",
+      "node": "v22.16.0",
+      "iterations": 100,
+      "input": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+      "stock": "600000",
+      "asOf": 1795794481090,
+      "bars": 120,
+      "p50Ms": 5.4366580000000795,
+      "p95Ms": 16.613167000000004,
+      "cpuMs": 1105.29,
+      "peakRssKiB": 86240,
+      "evaluationsHash": "d7eb6ac9dd0f452236519cf7cc9dd4d09016fdffdf63f0534d36e79e31eb3078"
+    },
+    {
+      "sha": "8d780160bc0f2c4da44458b63a353d6419c4481a",
+      "node": "v22.16.0",
+      "iterations": 100,
+      "input": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+      "stock": "600000",
+      "asOf": 1795794481090,
+      "bars": 120,
+      "p50Ms": 5.292308999999989,
+      "p95Ms": 10.371602999999993,
+      "cpuMs": 923.981,
+      "peakRssKiB": 92764,
+      "evaluationsHash": "d7eb6ac9dd0f452236519cf7cc9dd4d09016fdffdf63f0534d36e79e31eb3078"
+    }
+  ],
+  "candidate": [
+    {
+      "sha": "6da29588c6c7ca971ef382760f0f7b40376c67e6",
+      "node": "v22.16.0",
+      "iterations": 100,
+      "input": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+      "stock": "600000",
+      "asOf": 1795794481090,
+      "bars": 120,
+      "p50Ms": 5.86981499999996,
+      "p95Ms": 39.70871699999998,
+      "cpuMs": 1448.159,
+      "peakRssKiB": 81544,
+      "evaluationsHash": "d7eb6ac9dd0f452236519cf7cc9dd4d09016fdffdf63f0534d36e79e31eb3078"
+    },
+    {
+      "sha": "6da29588c6c7ca971ef382760f0f7b40376c67e6",
+      "node": "v22.16.0",
+      "iterations": 100,
+      "input": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+      "stock": "600000",
+      "asOf": 1795794481090,
+      "bars": 120,
+      "p50Ms": 5.262497999999937,
+      "p95Ms": 14.00571199999996,
+      "cpuMs": 976.105,
+      "peakRssKiB": 77744,
+      "evaluationsHash": "d7eb6ac9dd0f452236519cf7cc9dd4d09016fdffdf63f0534d36e79e31eb3078"
+    },
+    {
+      "sha": "6da29588c6c7ca971ef382760f0f7b40376c67e6",
+      "node": "v22.16.0",
+      "iterations": 100,
+      "input": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+      "stock": "600000",
+      "asOf": 1795794481090,
+      "bars": 120,
+      "p50Ms": 5.5834059999999965,
+      "p95Ms": 16.683141999999975,
+      "cpuMs": 988.963,
+      "peakRssKiB": 78776,
+      "evaluationsHash": "d7eb6ac9dd0f452236519cf7cc9dd4d09016fdffdf63f0534d36e79e31eb3078"
+    },
+    {
+      "sha": "6da29588c6c7ca971ef382760f0f7b40376c67e6",
+      "node": "v22.16.0",
+      "iterations": 100,
+      "input": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+      "stock": "600000",
+      "asOf": 1795794481090,
+      "bars": 120,
+      "p50Ms": 5.863810000000001,
+      "p95Ms": 16.25571599999995,
+      "cpuMs": 1027.282,
+      "peakRssKiB": 78436,
+      "evaluationsHash": "d7eb6ac9dd0f452236519cf7cc9dd4d09016fdffdf63f0534d36e79e31eb3078"
+    },
+    {
+      "sha": "6da29588c6c7ca971ef382760f0f7b40376c67e6",
+      "node": "v22.16.0",
+      "iterations": 100,
+      "input": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+      "stock": "600000",
+      "asOf": 1795794481090,
+      "bars": 120,
+      "p50Ms": 4.235385999999977,
+      "p95Ms": 6.925348999999983,
+      "cpuMs": 628.303,
+      "peakRssKiB": 80456,
+      "evaluationsHash": "d7eb6ac9dd0f452236519cf7cc9dd4d09016fdffdf63f0534d36e79e31eb3078"
+    },
+    {
+      "sha": "6da29588c6c7ca971ef382760f0f7b40376c67e6",
+      "node": "v22.16.0",
+      "iterations": 100,
+      "input": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+      "stock": "600000",
+      "asOf": 1795794481090,
+      "bars": 120,
+      "p50Ms": 4.002830000000017,
+      "p95Ms": 7.450857999999982,
+      "cpuMs": 611.483,
+      "peakRssKiB": 77740,
+      "evaluationsHash": "d7eb6ac9dd0f452236519cf7cc9dd4d09016fdffdf63f0534d36e79e31eb3078"
+    }
+  ],
+  "median": {
+    "baseline": {
+      "p50Ms": 5.830558999999994,
+      "p95Ms": 10.731549000000001,
+      "cpuMs": 1090.4555,
+      "peakRssKiB": 84966.0
+    },
+    "candidate": {
+      "p50Ms": 5.422951999999967,
+      "p95Ms": 15.130713999999955,
+      "cpuMs": 982.534,
+      "peakRssKiB": 78606.0
+    }
+  }
+}

@@ -14,7 +14,7 @@ except ImportError:
 
 
 DEFAULT_MODELS = ["ridge", "extraTrees", "histBoost"]
-OPTIONAL_MODELS = ["lightgbm", "xgboost"]
+OPTIONAL_MODELS = ["lightgbm", "xgboost", "lightgbmRanker"]
 
 
 def selected_models(data):
@@ -56,9 +56,11 @@ def validate_observations(data):
 
 def optional_model(name):
     try:
-        if name == "lightgbm":
-            from lightgbm import LGBMRegressor, __version__ as version
-            model = LGBMRegressor(objective="regression", n_estimators=60,
+        if name in ("lightgbm", "lightgbmRanker"):
+            from lightgbm import LGBMRanker, LGBMRegressor, __version__ as version
+            constructor = LGBMRanker if name == "lightgbmRanker" else LGBMRegressor
+            objective = "lambdarank" if name == "lightgbmRanker" else "regression"
+            model = constructor(objective=objective, n_estimators=60,
                                  learning_rate=0.05, num_leaves=7, max_depth=3,
                                  min_child_samples=12, reg_lambda=1.0,
                                  n_jobs=1, random_state=42, device_type="cpu",
@@ -97,7 +99,24 @@ def fit(data):
     scores = {}
     for name in names:
         model = models[name]
-        model.fit(data["x"], data["y"])
+        if name == "lightgbmRanker":
+            groups = data.get("groups")
+            if (not isinstance(groups, list) or not groups or
+                    any(type(n) is not int or n < 1 for n in groups) or
+                    sum(groups) != len(data["y"])):
+                raise ValueError("排序训练需要逐交易日连续样本组")
+            # Predeclared gross next-open return bands. Equal returns always tie.
+            labels = [int(y > 0) + int(y > 0.02) for y in data["y"]]
+            offset = 0
+            comparable = False
+            for size in groups:
+                comparable |= len(set(labels[offset:offset + size])) > 1
+                offset += size
+            if not comparable:
+                raise ValueError("训练日内没有可比较的相关性等级")
+            model.fit(data["x"], labels, group=groups)
+        else:
+            model.fit(data["x"], data["y"])
         scores[name] = model.predict(data["test"]).tolist()
     return {"version": __version__, "scores": scores,
             "modelVersions": {name: versions[name] for name in names}}
