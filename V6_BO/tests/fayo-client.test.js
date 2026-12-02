@@ -193,3 +193,25 @@ test('logout and credential rotation in another tab invalidate reads without cle
  values.clear();notify(null);
  assert.equal(cleared,1);
 });
+
+
+test('versioned authority envelope rejects unsupported version, malformed clock and private viewer projection',async()=>{
+ const {assertAuthoritySnapshot}=await load();
+ const good={snapshotSchemaVersion:1,sessionRole:'edit',dashboard:{rows:[]},marketClock:{day:'2026-12-01',trading:false}};
+ assert.equal(assertAuthoritySnapshot(good),good);
+ for(const patch of [{snapshotSchemaVersion:2},{sessionRole:'unknown'},{dashboard:null},{marketClock:{day:'2026-02-30',trading:false}},{marketClock:{day:'2026-12-01',trading:null}},{sessionRole:'view',systemReadiness:{}}])
+  assert.throws(()=>assertAuthoritySnapshot({...good,...patch}),/状态/);
+ assert.throws(()=>assertAuthoritySnapshot({}),/状态/);
+ assert.doesNotThrow(()=>assertAuthoritySnapshot({dashboard:{rows:[]}}),'legacy nonempty payload remains readable');
+});
+test('permission projection changes cannot revive previous private state',async()=>{
+ const {retainMarket}=await load();
+ const previous={...oldState(),sessionRole:'edit',yierList:[{code:'600101'}]};
+ const denied={sessionRole:'view',trading:false,dashboard:{rows:[]}};
+ assert.equal(retainMarket(previous,denied),denied);
+ const older={...previous,sessionRole:'view',dashboard:{...previous.dashboard,pushes:{private:'old'}}};
+ const next=retainMarket(older,denied);
+ assert.equal(next.dashboard.pushes,undefined);
+ assert.equal(next.yierList,undefined);
+ assert.equal(next.dashboard.rows[0].quoteAt,quoteAt,'public historical quote time remains intact');
+});

@@ -154,6 +154,7 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
     .replace(/(<body\b[^>]*>)/i,'$1\n'+banner)
     // Canonical type=module is deferred. The standalone classic bundle must
     // execute only after the root element and boot markup have been parsed.
+    // Callback replacement keeps literal dollar sequences in the bundled JS.
     .replace(/<\/body\s*>/i,()=>'<script data-fayo-inline="application">\n'+script+'\n</script>\n</body>');
   for(const tag of cssTags.slice(1))html=html.replace(tag[0],'');
   validateArtifact(html);

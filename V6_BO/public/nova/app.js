@@ -2,7 +2,7 @@ import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations,wor
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
 import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge,createReadingMode} from './ui.js';
-import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller} from './client.js';
+import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream,createRevisionHintGate} from './client.js';
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
 import {createChannelStatusReader} from './push-log-readout.mjs';
@@ -80,21 +80,36 @@ const ALIASES={
  '/reference-dashboard.html':['pulse','sectors']
 };
 const LEGACY_ANCHORS={holdSec1:['assets','holdings'],holdSec2:['assets','holdings'],'v6-paper':['assets','paper'],'v6-market':['pulse','sectors'],'v6-stock':['opportunities','quant'],'v6-news':['inbox','all'],'v6-plan':['pulse','plans'],'v6-review':['pulse','review'],'v6-strategy':['lab','strategies'],'v6-release':['settings','release'],'workspace-settings':['settings','preferences'],researchWorkspace:['lab','records'],decisionWorkspace:['lab','desk'],newsEvidence:['lab','evidence'],stockCapture:['lab','sources'],linkedIntelligence:['lab','memory'],completeHeading:['lab','backtest'],learningWorkbench:['lab','learning']};
-let authInfo=null,state=null,role=null,route={view:'pulse',sub:'overview'},selectedStock=(/^\d{6}$/.test(new URLSearchParams(location.search).get('symbol')||'')?new URLSearchParams(location.search).get('symbol'):''),frame=null,main=null,workspaceNav=null,connection=null,snapshot=null,toast=null,drawer=null,routeController=null,sessionController=null,refreshBusy=false,refreshWanted=false,online=true,lastRead=0,poll=null,searchController=null,gateGeneration=0,gateController=null;
-const poolCache=new Map(),listeners=new Set();
+let authInfo=null,state=null,role=null,route={view:'pulse',sub:'overview'},selectedStock=(/^\d{6}$/.test(new URLSearchParams(location.search).get('symbol')||'')?new URLSearchParams(location.search).get('symbol'):''),frame=null,main=null,workspaceNav=null,connection=null,snapshot=null,toast=null,drawer=null,routeController=null,sessionController=null,refreshQueue=null,online=true,lastRead=0,poll=null,searchController=null,gateGeneration=0,gateController=null;
+const poolCache=new Map(),poolReadGuard=createLatestReadGuard(),listeners=new Set(),configListeners=new Set();
+let lastReadMonotonic=-Infinity;
+let restoreController=null,gateActionBusy=false;
+function cancelRestore(){const c=restoreController;restoreController=null;c?.abort();}
 const decisionPools={},decisionListeners=new Set(),viewMemories=new Map();
 let decisionSelection=null,decisionOrigin='pulse/overview',activeViewKey='';
 const decisionDataListeners=new Set();
 let decisionPayload=null,decisionPending=null,decisionReadAt=0;
 const fastMoveListeners=new Set();
-let fastFrame=null,fastBusy=false,fastReadAt=0;
-const client=createClient({onUnauthorized:()=>logout('本次授权已失效，请重新登录。')});
-let channelReader=null;
-const api=async(path,options)=>{
- const change=path==='/api/settings/feishu'&&options?.method==='POST'&&['save','disable','confirm'].includes(options.body?.action);
- const end=change?channelReader?.beginChange():null;
- try{return await client.api(path,options);}finally{end?.();}
+let fastFrame=null,fastRequest=null,fastReadMonotonic=-Infinity;
+const transportMonitor=createTransportMonitor();
+const client=createClient({monitor:transportMonitor,onUnauthorized:()=>logout('本次授权已失效，请重新登录。')});
+let channelReader=null,configReads=null;
+const revisionHints=createRevisionHintGate();
+const api=(path,options={})=>{
+ if(path==='/api/settings/feishu'&&options.method==='POST'&&['save','disable','confirm'].includes(options.body?.action)){
+  const end=channelReader?.beginChange();
+  return client.api(path,options).finally(()=>end?.());
+ }
+ const reads=configReads;
+ if(path!=='/api/config'||!reads)return client.api(path,options);
+ const method=(options.method||'GET').toUpperCase();
+ if(method==='GET'&&Object.keys(options).every(key=>key==='method'||key==='signal'))return reads.request(options.signal);
+ // A write is never joined or retried. Reads started before/during it cannot
+ // stand in for the original explicit post-write authority verification.
+ if(method!=='GET'){reads.invalidate();return client.api(path,options).finally(()=>reads.invalidate());}
+ return client.api(path,options);
 };
+const reportReadFailure=scope=>error=>console.error('FAYO '+scope+' update failed',error?.name||'Error');
 function notify(message,tone='') {
  if(!toast){toast=h('div',{class:'fy-toast',role:'status','aria-live':'polite'});document.body.append(toast);}
  toast.className='fy-toast '+tone;toast.textContent=String(message||'');toast.hidden=false;clearTimeout(notify.timer);notify.timer=setTimeout(()=>{if(toast)toast.hidden=true;},6000);
@@ -154,7 +169,8 @@ function setDecision(value){
  if(activeViewKey==='pulse/overview'){rememberView();decisionOrigin=activeViewKey;}
  decisionSelection={code:value.code,day:value.day,row,plan,authority:value.authority||plan.authority,
   decisionId:value.decisionId||plan.decisionId};selectedStock=value.code;
- for(const fn of [...decisionListeners])try{fn(decisionSelection);}catch(error){console.error('FAYO selection update failed',error.name);}
+ const controller=sessionController;
+ publishReadListeners(decisionListeners,[decisionSelection],{active:()=>!!role&&controller===sessionController&&!controller?.signal.aborted,report:reportReadFailure('selection')});
  return decisionSelection;
 }
 function chooseDecision(card,trigger){const selection=setDecision(card);if(selection)drawer?.open(selection.code,selection.row,trigger);}
@@ -163,28 +179,41 @@ function returnToDecision(){drawer?.close();const [view,sub]=decisionOrigin.spli
 async function loadDecisionCenter(){
  if(!role)return null;
  if(decisionPending)return decisionPending;
- if(decisionPayload&&Date.now()-decisionReadAt<2500)return decisionPayload;
+ if(decisionPayload&&performance.now()-decisionReadAt<2500)return decisionPayload;
  const controller=sessionController,session=gateGeneration;
  const pending=(async()=>{
   const value=await api('/api/decision-center',{signal:controller?.signal,timeoutMs:4500});
   if(!role||controller?.signal.aborted||session!==gateGeneration)return null;
-  decisionPayload=value;decisionReadAt=Date.now();
-  for(const fn of [...decisionDataListeners])try{fn(value);}catch(error){console.error('FAYO decision readout failed',error.name);}
-  drawer?.update?.();return value;
+  decisionPayload=value;decisionReadAt=performance.now();
+  const active=()=>!!role&&controller===sessionController&&!controller?.signal.aborted&&session===gateGeneration;
+  publishReadListeners(decisionDataListeners,[value],{active,report:reportReadFailure('decision readout')});
+  runReadConsumer(()=>drawer?.update?.(),[],{active,report:reportReadFailure('decision drawer')});return active()?value:null;
  })();
  decisionPending=pending;
  try{return await pending;}finally{if(decisionPending===pending)decisionPending=null;}
 }
-async function readPool(key,loader,{append=false}={}) {
- const [kind,board]=key.split(':');
- const archived=board==='all'&&!append&&state?.closeSession?.cards?.[kind];
- const result=archived||await loader();
- const items=rowsFrom(result?.items||result);
- const previous=poolCache.get(key),closed=state?.trading===false||state?.isSnapshot===true||state?.dashboard?.isSnapshot===true||result?.isSnapshot===true;
- const verifiedEmpty=result?.completeForScope===true||Boolean(archived&&!archived.freezeUnavailable&&archived.snapshotRetained&&reviewDate(archived.snapshotDay)===state.closeSession.day&&archived.count===0);
- if(!append&&!items.length&&closed&&state?.marketClock?.trading!==true&&!verifiedEmpty&&rowsFrom(previous?.items||previous).length)return {...previous,isSnapshot:true,snapshotRetained:true,note:'上次有效结果'};
- if(!append&&(items.length||result?.snapshotRetained||result?.completeForScope))poolCache.set(key,result);
- return result;
+async function readPool(key,loader,{append=false,signal}={}) {
+ const controller=sessionController;
+ const assertActive=()=>{
+  if(!role||controller!==sessionController||controller?.signal.aborted||signal?.aborted)throw new DOMException('读取已取消','AbortError');
+ };
+ assertActive();
+ const token=append?null:poolReadGuard.begin(key);
+ try{
+  const [kind,board]=key.split(':');
+  const archived=board==='all'&&!append&&state?.closeSession?.cards?.[kind];
+  const result=archived||await loader();
+  assertActive();
+  // Superseded requests may be handled by their own page generation checks,
+  // but must never publish or revive the shared retained cache.
+  if(!append&&!poolReadGuard.current(key,token))return result;
+  const items=rowsFrom(result?.items||result);
+  const previous=poolCache.get(key),closed=state?.trading===false||state?.isSnapshot===true||state?.dashboard?.isSnapshot===true||result?.isSnapshot===true;
+  const verifiedEmpty=result?.completeForScope===true||Boolean(archived&&!archived.freezeUnavailable&&archived.snapshotRetained&&reviewDate(archived.snapshotDay)===state.closeSession?.day&&archived.count===0);
+  if(!append&&!items.length&&closed&&state?.marketClock?.trading!==true&&!verifiedEmpty&&rowsFrom(previous?.items||previous).length)return {...previous,isSnapshot:true,snapshotRetained:true,note:'上次有效结果'};
+  if(!append&&(items.length||result?.snapshotRetained||result?.completeForScope))poolCache.set(key,result);
+  return result;
+ }finally{if(!append)poolReadGuard.finish(key,token);}
 }
 function context(signal) {
  const channels=channelReader;
@@ -192,15 +221,23 @@ function context(signal) {
   channelReader:channels,get channelRuntimeState(){return role==='edit'&&online?state:null;},
   get state(){return ['pulse','opportunities'].includes(route.view)?projectClosingWorkspace(state):state;},get auth(){return authInfo;},get role(){return role;},get canEdit(){return role==='edit';},get stock(){return selectedStock;},
   get lastRead(){return lastRead;},get fastFrame(){return fastFrame;},
+  get transportDiagnostics(){
+   if(role!=='edit')return null;
+   const label=v=>typeof v==='string'&&/^[A-Za-z0-9._-]{1,100}$/.test(v)?v:null;
+   const frontend=label(document.querySelector('meta[name="application-version"]')?.content),backend=label(authInfo?.appVer);
+   return {...transportMonitor.snapshot(),networkHint:navigator.onLine!==false,lastStateRead:lastRead||null,
+    version:{frontend,backend,revision:label(document.querySelector('meta[name="frontend-revision"]')?.content),status:!frontend||!backend?'unknown':frontend===backend?'label-match':'mismatch'}};
+  },
   get decisionSelection(){return decisionSelection;},get decisionPools(){return decisionPools;},
   get decisionPayload(){return decisionPayload;},get decisionResonance(){return decisionPayload?.resonanceByCode||null;},loadDecisionCenter,
   get viewMemory(){if(!viewMemories.has(activeViewKey))viewMemories.set(activeViewKey,{});return viewMemories.get(activeViewKey);},
   signal,api,workspaceNavigation:true,refresh:options=>refresh(true,options),navigate,selectStock,findStock,notify,logout,passwordCreated:()=>{authInfo={...authInfo,hasPassword:true};},
   chooseDecision,prefillPaper,returnToDecision,closeStock:()=>drawer?.close(),setDecisionPool(key,value){decisionPools[key]=value;},
-  onDecisionSelection(fn){decisionListeners.add(fn);signal?.addEventListener('abort',()=>decisionListeners.delete(fn),{once:true});return ()=>decisionListeners.delete(fn);},
-  onDecisionCenter(fn){decisionDataListeners.add(fn);signal?.addEventListener('abort',()=>decisionDataListeners.delete(fn),{once:true});return ()=>decisionDataListeners.delete(fn);},
-  quoteTrail,readPool,onState(fn){listeners.add(fn);signal?.addEventListener('abort',()=>listeners.delete(fn),{once:true});return ()=>listeners.delete(fn);},
-  onFastMoves(fn){fastMoveListeners.add(fn);signal?.addEventListener('abort',()=>fastMoveListeners.delete(fn),{once:true});}
+  onDecisionSelection(fn){return subscribeReadListener(decisionListeners,fn,signal);},
+  onDecisionCenter(fn){return subscribeReadListener(decisionDataListeners,fn,signal);},
+  quoteTrail,readPool:(key,loader,options)=>readPool(key,loader,{...options,signal}),onState(fn){return subscribeReadListener(listeners,fn,signal);},
+  onConfigChange(fn){return subscribeReadListener(configListeners,fn,signal);},
+  onFastMoves(fn){return subscribeReadListener(fastMoveListeners,fn,signal);}
  };
 }
 function snapshotStatus() {
@@ -229,7 +266,7 @@ function revealCurrentTab(nav) {
 let productBar=null, favoriteButton=null;
 const recentWorkspaces=[];
 let favorites=[];
-let favoritesRevision=null;
+let favoritesRevision=null,favoritesReadTurn=0;
 function rememberProduct(key){
  const i=recentWorkspaces.indexOf(key);
  if(i>=0)recentWorkspaces.splice(i,1);
@@ -237,9 +274,12 @@ function rememberProduct(key){
  if(recentWorkspaces.length>6)recentWorkspaces.pop();
 }
 async function readFavoriteWorkspaces(signal){
+ const session=sessionController,turn=++favoritesReadTurn;
  const value=await api('/api/config',{signal});
- if(signal.aborted || role!=='edit')return;
- favorites=Array.isArray(value.favoriteWorkspaces)?value.favoriteWorkspaces:[];
+ if(signal.aborted||session!==sessionController||session?.signal.aborted||role!=='edit'||turn!==favoritesReadTurn)return;
+ if(value.ok!==true||!Number.isSafeInteger(value.revision)||value.revision<0||!Array.isArray(value.favoriteWorkspaces))throw Error('设置版本或收藏数据待核验');
+ if(favoritesRevision!==null&&value.revision<favoritesRevision)throw Error('设置版本回退，请核对当前服务器');
+ favorites=value.favoriteWorkspaces;
  favoritesRevision=value.revision;
  paintFavorite();
 }
@@ -259,6 +299,7 @@ async function toggleFavorite(){
  try{
   if(favoritesRevision===null)await readFavoriteWorkspaces(signal);
   if(signal.aborted || role!=='edit')return;
+  if(favoritesRevision===null)throw Error('请先核对最新收藏设置');
   const next=favorites.includes(id)?favorites.filter(key=>key!==id):[...favorites,id];
   await api('/api/config',{method:'POST',body:{favoriteWorkspaces:next,expectedRevision:favoritesRevision},signal});
   await readFavoriteWorkspaces(signal);
@@ -343,7 +384,7 @@ function createFrame() {
 async function renderRoute() {
  if(!role||!main)return;
  rememberView();
- route=parseRoute();if(route.view==='lab'&&!workspaceIndex.has('lab/'+route.sub))route.sub='desk';routeController?.abort();listeners.clear();fastMoveListeners.clear();fastFrame=null;fastReadAt=0;routeController=new AbortController();
+ route=parseRoute();if(route.view==='lab'&&!workspaceIndex.has('lab/'+route.sub))route.sub='desk';routeController?.abort();listeners.clear();fastMoveListeners.clear();fastFrame=null;fastRequest=null;fastReadMonotonic=-Infinity;routeController=new AbortController();
  activeViewKey=route.view+'/'+(route.sub||'overview');
  const controller=routeController,ctx=context(controller.signal);
  frame.dataset.terminalView=route.view==='pulse'&&route.sub==='review'?'review':
@@ -422,83 +463,144 @@ async function renderRoute() {
  }catch(error){if(controller.signal.aborted)return;main.replaceChildren(empty('该工作空间暂时未能打开',error.message),button('重新打开',renderRoute));notify(error.message,'error');}
  restoreView(controller,activeViewKey);
 }
-async function refresh(manual=false,{showSuccess=true}={}) {
- if(!role||(!manual&&document.visibilityState!=='visible'))return;
- if(refreshBusy){if(manual)refreshWanted={showSuccess:showSuccess||!!refreshWanted?.showSuccess};return;}
- refreshBusy=true;
- const controller=sessionController;
- try {
-  const incoming=await api('/api/state',{signal:controller?.signal});
-  if(!role||controller?.signal.aborted)return;
-  const oldState=state;
-  state=retainMarket(state,incoming);
-  for(const row of [...rowsFrom(incoming.dashboard?.rows),...rowsFrom(incoming.pool),...rowsFrom(incoming.ztPool)])quoteTrail.add(row);
-  lastRead=Date.now();online=true;snapshotStatus();
-  if(channelReader?.hasSubscribers())void channelReader.refresh(manual||oldState?.wecomReady!==state?.wecomReady||oldState?.feishuSecReady!==state?.feishuSecReady);
-  if(!main?.firstElementChild||main.firstElementChild.matches('.fy-loading:not([data-pending-route])'))await renderRoute();
-  for(const listener of [...listeners])try{listener(state,{manual});}catch(error){console.error('FAYO view update failed',error.name);}
-  drawer?.update?.({manual});
-  if(manual&&showSuccess)notify('已读取云端状态，报价原始时点见页面');
+function refresh(manual=false,{showSuccess=true,invalidate=false,config=manual}={}) {
+ if(!role||!refreshQueue)return Promise.resolve(false);
+ return refreshQueue.request({manual,showSuccess,invalidate,config});
+}
+async function readState({manual,showSuccess,config=false},controller) {
+ const active=()=>!!role&&controller===sessionController&&!controller.signal.aborted;
+ if(!active())return false;
+ // Full authority refresh supersedes an in-flight lightweight read.
+ cancelFastRead();
+ // Configuration reads are independent of market snapshot success and still
+ // pass the original protected API and revision checks.
+ let channelsRefreshed=false;
+ const syncConfig=()=>{
+  runReadConsumer(()=>{
+   if(channelReader?.hasSubscribers()){channelsRefreshed=true;return channelReader.refresh(true);}
+  },[],{active,report:reportReadFailure('channels')});
+  // Never satisfy a newer invalidation with a pre-event response.
+  configReads?.invalidate();
+  runReadConsumer(()=>readFavoriteWorkspaces(controller.signal),[],{active,report:reportReadFailure('favorites')});
+  publishReadListeners(configListeners,[],{active,report:reportReadFailure('config')});
+ };
+ if(config&&role==='edit'){revisionHints.shouldRead(state?.configRevisionHint,favoritesRevision,{force:true});syncConfig();}
+ if(!active())return false;
+ const oldState=state;
+ let incoming,next;
+ try{
+  incoming=await api('/api/state',{signal:controller.signal});
+  if(!active())return false;
+  // New servers state the permission projection explicitly. Legacy replies
+  // without this additive field retain their original client contract.
+  if(incoming&&Object.hasOwn(incoming,'sessionRole')&&incoming.sessionRole!==role){
+   logout('服务端身份或权限已变化，请重新登录。');return false;
+  }
+  assertAuthoritySnapshot(incoming);
+  next=retainMarket(state,incoming);
  }catch(error){
-  if(!role||controller?.signal.aborted)return;
-  online=false;snapshotStatus();channelReader?.runtimeChanged();
-  if(channelReader?.hasSubscribers())void channelReader.refresh(manual);
-  if(manual)notify(error.message,'error');
+  if(!active())return false;
+  online=false;
+  runReadConsumer(()=>{
+   channelReader?.runtimeChanged();
+   if(!channelsRefreshed&&channelReader?.hasSubscribers())return channelReader.refresh(manual);
+  },[],{active,report:reportReadFailure('channels')});
+  runReadConsumer(snapshotStatus,[],{active,report:reportReadFailure('connection label')});
+  if(manual)runReadConsumer(()=>notify(error.message,'error'),[],{active,report:reportReadFailure('notification')});
+  return false;
  }
- finally{refreshBusy=false;if(refreshWanted){const queued=refreshWanted;refreshWanted=false;if(role)refresh(true,queued);}}
+ if(!active())return false;
+ // Only an accepted authority read updates transport freshness. A local
+ // component exception must never be reported as a failed server request.
+ state=next;lastRead=Date.now();lastReadMonotonic=performance.now();online=true;
+ // A missed event can be repaired by the next ordinary authority snapshot.
+ if(!config&&role==='edit'&&revisionHints.shouldRead(incoming.configRevisionHint,favoritesRevision))syncConfig();
+ runReadConsumer(()=>{
+  if(!channelsRefreshed&&channelReader?.hasSubscribers())return channelReader.refresh(manual||oldState?.wecomReady!==state?.wecomReady||oldState?.feishuSecReady!==state?.feishuSecReady);
+ },[],{active,report:reportReadFailure('channels')});
+ runReadConsumer(()=>{
+  for(const row of [...rowsFrom(incoming.dashboard?.rows),...rowsFrom(incoming.pool),...rowsFrom(incoming.ztPool)])
+   runReadConsumer(()=>quoteTrail.add(row),[],{active,report:reportReadFailure('quote trail')});
+ },[],{active,report:reportReadFailure('quote trail input')});
+ runReadConsumer(snapshotStatus,[],{active,report:reportReadFailure('connection label')});
+ if(!active())return false;
+ try{
+  if(!main?.firstElementChild||main.firstElementChild.matches('.fy-loading:not([data-pending-route])'))await renderRoute();
+ }catch(error){if(active())reportReadFailure('workspace')(error);}
+ if(!active())return false;
+ publishReadListeners(listeners,[state,{manual}],{active,report:reportReadFailure('view')});
+ runReadConsumer(()=>drawer?.update?.({manual}),[],{active,report:reportReadFailure('drawer')});
+ if(!active())return false;
+ if(manual&&showSuccess)runReadConsumer(()=>notify('已读取云端状态，报价原始时点见页面'),[],{active,report:reportReadFailure('notification')});
+ return active();
+}
+function cancelFastRead(){
+ const request=fastRequest;fastRequest=null;request?.controller.abort();
 }
 async function refreshAutomatically() {
  if(!role||document.visibilityState!=='visible')return;
  const isFastRoute=route.view==='opportunities'&&['auction','movement'].includes(route.sub);
- if(state?.marketClock?.trading===false||!isFastRoute||drawer?.isOpen()||!lastRead||Date.now()-lastRead>=10000)return refresh(false);
- if(fastBusy||Date.now()-fastReadAt<4000)return;
- fastBusy=true;
- const controller=routeController,started=performance.now();
+ if(!online||refreshQueue?.pending||state?.marketClock?.trading===false||!isFastRoute||drawer?.isOpen()||!lastRead||performance.now()-lastReadMonotonic>=10000)return refresh(false);
+ if(refreshQueue?.busy||fastRequest||performance.now()-fastReadMonotonic<4000)return;
+ const controller=routeController,session=sessionController,started=performance.now(),request={controller:new AbortController()};fastRequest=request;
+ const stop=()=>request.controller.abort();
+ controller.signal.addEventListener('abort',stop,{once:true});session.signal.addEventListener('abort',stop,{once:true});
+ const active=()=>!!role&&controller===routeController&&session===sessionController&&!controller.signal.aborted&&!session.signal.aborted&&!request.controller.signal.aborted&&fastRequest===request;
  try {
-  const frame=await api('/api/fast-stock-moves',{signal:controller.signal,timeoutMs:4000});
-  if(controller.signal.aborted||!role)return;
-  if(frame.schemaVersion!==1||!Number.isFinite(frame.servedAt))return refresh(false);
-  fastReadAt=Date.now();
-  fastFrame={...frame,readAt:fastReadAt,readMs:performance.now()-started};
-  for(const listener of [...fastMoveListeners])listener();
+  if(!active())return;
+  const frame=await api('/api/fast-stock-moves',{signal:request.controller.signal,timeoutMs:4000});
+  if(!active())return;
+  if(frame.schemaVersion!==1||!Number.isFinite(frame.servedAt)){cancelFastRead();return refresh(false);}
+  fastReadMonotonic=performance.now();
+  fastFrame={...frame,readAt:Date.now(),readMs:fastReadMonotonic-started};
+  publishReadListeners(fastMoveListeners,[],{active,report:reportReadFailure('fast moves')});
  }catch {
-  if(role&&!controller.signal.aborted)await refresh(false);
- }finally{fastBusy=false;}
+  if(active()){cancelFastRead();await refresh(false);}
+ }finally{
+  controller.signal.removeEventListener('abort',stop);session.signal.removeEventListener('abort',stop);
+  if(fastRequest===request)fastRequest=null;
+ }
 }
 function logout(message='') {
- favorites=[];favoritesRevision=null;recentWorkspaces.length=0;
+ cancelRestore();gateActionBusy=false;
+ configReads?.stop();configReads=null;revisionHints.reset();
+ favorites=[];favoritesRevision=null;favoritesReadTurn++;configListeners.clear();recentWorkspaces.length=0;
  decisionSelection=null;decisionPayload=null;decisionPending=null;decisionReadAt=0;decisionDataListeners.clear();decisionListeners.clear();viewMemories.clear();activeViewKey='';for(const key of Object.keys(decisionPools))delete decisionPools[key];
- gateGeneration++;role=null;state=null;channelReader?.invalidate('会话已结束');channelReader=null;refreshWanted=false;lastRead=0;fastFrame=null;fastReadAt=0;quoteTrail.clear();poolCache.clear();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
+ channelReader?.invalidate('会话已结束');channelReader=null;
+ gateGeneration++;role=null;state=null;refreshQueue?.stop();refreshQueue=null;lastRead=0;lastReadMonotonic=-Infinity;fastFrame=null;fastRequest=null;fastReadMonotonic=-Infinity;quoteTrail.clear();poolReadGuard.reset();poolCache.clear();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
 }
 async function enter(nextRole) {
- gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();const controller=sessionController;channelReader?.invalidate('会话已切换');channelReader=createChannelStatusReader({active:()=>role==='edit'&&navigator.onLine!==false&&!controller.signal.aborted,read:options=>client.api('/api/settings/feishu',options)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
- let followups=0;
- const pending=()=>state?.closeSession&&['scheduled','searching','partial'].includes(state.marketRecovery?.phase)&&state.marketRecovery?.closeWatch?.day!==state.closeSession.day;
+ cancelRestore();gateActionBusy=false;
+ gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();transportMonitor.reset();revisionHints.reset();const controller=sessionController;
+ channelReader?.invalidate('会话已切换');
+ channelReader=createChannelStatusReader({active:()=>role==='edit'&&navigator.onLine!==false&&!controller.signal.aborted,read:options=>client.api('/api/settings/feishu',options)});
+ configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:job=>readState(job,controller)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
+ // The existing snapshot endpoint is an internal read, not a provider poll.
+ // Closed sessions still need authorization, task and business state refresh.
  poll=createSnapshotPoller({signal:controller.signal,
-  read:async()=>{if(pending())followups++;await refreshAutomatically();},
-  delay:()=>state?.marketClock?.trading===false&&state.marketClock.nextOpenAt?
-   Math.max(1000,Math.min(state.marketClock.nextOpenAt-Date.now(),pending()&&followups<2?20000:Infinity)):5000});
+  read:refreshAutomatically,
+  resume:()=>refresh(false,{invalidate:true,config:true}),
+  delay:()=>state?.marketClock?.trading===false?10000:5000});
  if(role==='edit')void import('./shortline/web-notices.mjs').then(m=>{
   if(!controller.signal.aborted&&role==='edit')m.startNoticePolling(context(controller.signal));
  }).catch(()=>{});
 }
-async function subscribeChanges(controller) {
- // Fetch-based SSE keeps the credential in a header and retains periodic reads
- // as a fallback. An event invalidates the view; it is never used as a price.
- while(role&&!controller.signal.aborted) {
-  try {
+function subscribeChanges(controller) {
+ // All data events invalidate the authoritative snapshot, even outside trading
+ // hours. The session queue coalesces bursts without dropping in-flight changes.
+ return createNetworkStream({signal:controller.signal,run:streamSignal=>followStateStream({
+  signal:streamSignal,
+  observe:(kind,value)=>{if(role&&controller===sessionController&&!controller.signal.aborted&&!streamSignal.aborted)transportMonitor.observe(kind,value);},
+  invalidate:type=>{if(role&&controller===sessionController&&!controller.signal.aborted&&!streamSignal.aborted)void refresh(false,stateEventReadOptions(type)).catch(reportReadFailure('stream refresh'));},
+  open:signal=>{
    const token=getSession(),query=new URLSearchParams({dev:deviceId(),dname:'绯曜设备'});
-   const response=await fetch('/api/stream?'+query,{headers:{Accept:'text/event-stream',...(token?{Authorization:'Bearer '+token,'X-QD-Token':token}:{})},cache:'no-store',signal:controller.signal});
-   if(!response.ok||!response.headers.get('content-type')?.includes('text/event-stream'))return;
-   const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
-   while(role&&!controller.signal.aborted){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});if(buffer.length>131072)buffer=buffer.slice(-65536);let end;while((end=buffer.indexOf('\n\n'))>=0){const event=buffer.slice(0,end);buffer=buffer.slice(end+2);if(!event.includes('data:'))continue;const type=/^event:\s*([^\s]+)/m.exec(event)?.[1];if(type==='close-snapshot'&&state?.closeSession)void refresh(false);else if(Date.now()-lastRead>1000&&(state?.marketClock?.trading!==false||['news','announcement'].includes(type)))void refreshAutomatically();}}
-  }catch(error){if(controller.signal.aborted)return;}
-  if(controller.signal.aborted||!role)return;
-  await new Promise(resolve=>setTimeout(resolve,5000));
- }
+   return fetch('/api/stream?'+query,{headers:{Accept:'text/event-stream',...(token?{Authorization:'Bearer '+token,'X-QD-Token':token}:{})},cache:'no-store',credentials:'same-origin',signal});
+  }
+ }),onError:reportReadFailure('stream lifecycle')});
 }
 
 function showGate(message='') {
+ cancelRestore();gateActionBusy=false;
  const turn=++gateGeneration;poll?.();poll=null;role=null;
  gateController?.abort();gateController=new AbortController();
  const signal=gateController.signal,active=()=>!signal.aborted&&turn===gateGeneration;
@@ -536,7 +638,7 @@ function showGate(message='') {
  };
  const withGate=async run=>{
    if(busy||!active())return;
-   approvalTurn++;busy=true;submit.disabled=redeem.disabled=reset.disabled=true;
+   cancelRestore();gateActionBusy=true;approvalTurn++;busy=true;submit.disabled=redeem.disabled=reset.disabled=true;
    try{await run();}
    catch(error){
      if(active()){
@@ -546,7 +648,7 @@ function showGate(message='') {
        }else status.textContent=error.message||'请求失败';
        status.className='fy-note error';
      }
-   }finally{busy=false;if(active())submit.disabled=redeem.disabled=reset.disabled=false;}
+   }finally{busy=false;if(active()){gateActionBusy=false;submit.disabled=redeem.disabled=reset.disabled=false;}}
  };
  const form=h('form',{onSubmit:event=>{
    event.preventDefault();
@@ -659,15 +761,26 @@ addEventListener('hashchange',event=>{
 addEventListener('beforeunload',event=>{
  if(pendingSettings()){event.preventDefault();event.returnValue='';}
 });
-addEventListener('offline',()=>{online=false;channelReader?.invalidate('网络已断开，配置待核验');snapshotStatus();});
-addEventListener('online',()=>{if(!role&&getSession())void restoreSession();else if(channelReader?.hasSubscribers())void channelReader.refresh(true);});
+addEventListener('offline',()=>{online=false;cancelFastRead();channelReader?.invalidate('网络已断开，配置待核验');if(role){transportMonitor.observe('fault','network');transportMonitor.observe('retry',null);}snapshotStatus();});
+addEventListener('online',()=>{if(!role&&getSession())void restoreSession();});
 document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&role){event.preventDefault();openSearch();}});
 async function restoreSession(){
- try {
-  const status=await api('/api/lock/status');authInfo=status;
-  if(status.role||status.local)await enter(status.role||'edit');else showGate();
- }catch(error){showGate(error.message);}
+ if(role||gateActionBusy||restoreController)return;
+ const controller=new AbortController(),generation=gateGeneration,token=getSession();
+ restoreController=controller;
+ const active=()=>restoreController===controller&&!controller.signal.aborted&&!gateActionBusy&&!role&&gateGeneration===generation&&getSession()===token;
+ let status;
+ try{
+  status=await api('/api/lock/status',{signal:controller.signal});
+  if(!active())return;
+  authInfo=status;
+ }catch(error){
+  if(active())showGate(error.message);return;
+ }finally{if(restoreController===controller)restoreController=null;}
+ // No async gap between the successful identity check and entering. Manual
+ // login, logout or a newer gate aborts the earlier automatic restoration.
+ if(['edit','view'].includes(status?.role)||status?.local===true&&status?.role==null)await enter(status.role||'edit');
+ else showGate();
 }
-attachMobileViewport();
 void restoreSession();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
