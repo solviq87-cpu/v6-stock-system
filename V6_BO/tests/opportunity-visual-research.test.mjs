@@ -115,3 +115,20 @@ test('cleared and risk-blocked watches reject delayed quotes after a serialized 
  send(1200,900,{});assert.equal(watch.log.at(-1).kind,'blocked');
  send(1400,1400,{});assert.equal(watch.log.at(-1).kind,'entered');
 });
+
+test('replay cutoff selects the last visible quote while discovery price and latency stay frozen',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'study-cutoff-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ let now=at;
+ const opts={root:path.join(dir,'journal'),file:path.join(dir,'index.json'),clock:()=>now,canWrite:()=>true};
+ const radar=createOpportunityRadar(opts),study=createOpportunityStudy(opts);
+ function observe(price,pct,id){
+  const q=quote('600001',now-100,{receivedAt:now-50,price,pct,canTrade:true});
+  radar.observe({signals:[{...q,ts:now,type:'趋势票',publicMarketDiscovery:true,signalId:id.repeat(64),evidenceArchiveStatus:'archived'}],quotes:[q]});
+ }
+ observe(10,0,'a');now+=1000;observe(11,10,'b');
+ const before=study.research({day,until:at}),after=study.research({day,until:now});
+ assert.equal(before.rows[0].liveQuote.price,10);
+ assert.deepEqual(after.rows[0].discoveryQuote,before.rows[0].discoveryQuote);
+ assert.equal(after.rows[0].liveQuote.price,11);assert.equal(after.rows[0].liveQuote.pct,10);
+ assert.equal(after.quality.meanIdentificationMs,50);
+});

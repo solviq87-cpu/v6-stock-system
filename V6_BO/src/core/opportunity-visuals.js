@@ -48,8 +48,8 @@ function qualityOf(all){
  const frozen=rows.filter(r=>r.events.at(-1)?.status==='observing'),withdrawn=rows.filter(r=>r.events.at(-1)?.status==='invalidated');
  const average=values=>values.length?Math.round(values.reduce((a,b)=>a+b,0)/values.length):null;
  const latency=(start,end)=>rows.map(r=>[start(r),end(r)]).filter(([a,b])=>Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&b>=a).map(([a,b])=>b-a);
- const quoteLag=latency(r=>r.liveQuote?.quoteAt,r=>r.liveQuote?.receivedAt);
- const discoveryLag=latency(r=>r.liveQuote?.receivedAt,r=>r.firstLiveAt);
+ const quoteLag=latency(r=>r.discoveryQuote?.quoteAt,r=>r.discoveryQuote?.receivedAt);
+ const discoveryLag=latency(r=>r.discoveryQuote?.receivedAt,r=>r.firstLiveAt);
  return {discovered:rows.length,referenceOnly:all.length-rows.length,lastObserving:frozen.length,invalidated:withdrawn.length,queued:rows.filter(r=>r.queue).length,
   invalidReasons:[...new Set(withdrawn.map(r=>r.events.at(-1).reason||'未知'))],
   meanQuoteMs:average(quoteLag),quoteSamples:quoteLag.length,meanIdentificationMs:average(discoveryLag),identificationSamples:discoveryLag.length};

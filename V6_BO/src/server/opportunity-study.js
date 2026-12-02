@@ -126,8 +126,16 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false}){
     quoteAt:valid?q.quoteAt:null,price:valid?q.price:null,reason:s.opposition.join('、')||s.invalidWhen,families:s.categories,
     evidence:{signalId:e.signalId},conditions:s.conditions.map(c=>({label:c.label,reason:[c.value??'未知',c.operator,c.threshold??'未知'].join(' '),invalidWhen:s.invalidWhen}))};
   });
-  const firstLiveAt=first.recordedAt,liveQuote={price:quote.price,quoteAt:quote.quoteAt??null,receivedAt:quote.receivedAt??null,pct:Number.isFinite(item.firstPct)?item.firstPct:null};
-  return {code,name:item.name,day:date,sector:item.sector,concepts:item.concepts||[],discoveredAt:firstLiveAt,firstLiveAt,discoveryQuote:liveQuote,liveQuote,events,queues:[],queue:null,scores:load().scores.filter(s=>s.code===code&&dayOf(s.at)===date&&s.at<=until)};
+  const firstLiveAt=item.firstDiscoveredAt;
+  const sameTrigger=quote.quoteAt===item.firstQuoteAt&&quote.price===item.firstPrice&&quote.quoteSource===item.firstSource;
+  const discoveryQuote={price:item.firstPrice,quoteAt:item.firstQuoteAt??null,receivedAt:sameTrigger?quote.receivedAt:null,
+   source:item.firstSource??null,pct:Number.isFinite(item.firstPct)?item.firstPct:null};
+  const last=visible.at(-1).evidence.quote;
+  const eligible=Number.isSafeInteger(last.quoteAt)&&last.quoteAt>0&&last.quoteAt<=last.receivedAt&&last.receivedAt<=until&&
+   last.price>0&&last.quoteSource&&!last.negativeEvidence?.length;
+  const liveQuote=eligible?{price:last.price,quoteAt:last.quoteAt,receivedAt:last.receivedAt,source:last.quoteSource,pct:last.pct}:
+   {price:null,quoteAt:null,receivedAt:null,source:null,pct:null};
+  return {code,name:item.name,day:date,sector:item.sector,concepts:item.concepts||[],discoveredAt:firstLiveAt,firstLiveAt,discoveryQuote,liveQuote,events,queues:[],queue:null,scores:load().scores.filter(s=>s.code===code&&dayOf(s.at)===date&&s.at<=until)};
  }
  function research({day,fromDay,code,until=clock(),step,publicOnly=true,pushes=[]}){
   const now=clock();day ||= dayOf(until);
