@@ -1,0 +1,82 @@
+[
+  {
+    "repository": "microsoft/qlib",
+    "head": "54355232463878d2eebb91fe0ee5fa7fa1f5976c",
+    "lastCommit": "2026-10-08T10:15:27Z",
+    "archived": false,
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    },
+    "path": "qlib/data/dataset/handler.py",
+    "blob": "2c45aec687f02dd31132c64a0797c31458dde5cd",
+    "sha256": "bb2407ca6c4a73ad53fb12311ccae34a29792ee4c45d93c99b427779c43011b3"
+  },
+  {
+    "repository": "QuantConnect/Lean",
+    "head": "028f0f8c160fbbfa506042aff19b7712f036689f",
+    "lastCommit": "2026-12-02T16:22:45Z",
+    "archived": false,
+    "license": {
+      "key": "apache-2.0",
+      "name": "Apache License 2.0",
+      "spdx_id": "Apache-2.0",
+      "url": "https://api.github.com/licenses/apache-2.0",
+      "node_id": "MDc6TGljZW5zZTI="
+    },
+    "path": "Common/Algorithm/Framework/Alphas/Insight.cs",
+    "blob": "f989fe31a1cd84e8a55b234dc127ef15d074859a",
+    "sha256": "1c89c881013dc3fd08525e0fec9e5ea0f9d25a634a6c9f46fb9f88e6f2113f96"
+  },
+  {
+    "repository": "vnpy/vnpy",
+    "head": "c6e231caf32b7fc97e6459817fff66458cf7e7c4",
+    "lastCommit": "2026-10-06T09:38:50Z",
+    "archived": false,
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    },
+    "path": "vnpy/event/engine.py",
+    "blob": "a1857233a797c9878096563d83cc0fd46dbddd46",
+    "sha256": "570058908186cbe80ba3407a5682bfb6748cea3242ce94f63fe8b15a0ea7cdc2"
+  },
+  {
+    "repository": "freqtrade/freqtrade",
+    "head": "e0ccc1c9e514cd6fa7720ccc632f1160ae872e3c",
+    "lastCommit": "2026-11-30T18:40:49Z",
+    "archived": false,
+    "license": {
+      "key": "gpl-3.0",
+      "name": "GNU General Public License v3.0",
+      "spdx_id": "GPL-3.0",
+      "url": "https://api.github.com/licenses/gpl-3.0",
+      "node_id": "MDc6TGljZW5zZTk="
+    },
+    "path": "freqtrade/rpc/rpc_manager.py",
+    "blob": "f99329b1fe215563369974fee33533643a961719",
+    "sha256": "4df51ad98738b537e2f25fc5c869be666516b0863e4aac6fada88c0c691e4157"
+  },
+  {
+    "repository": "mementum/backtrader",
+    "head": "b853d7c90b6721476eb5a5ea3135224e33db1f14",
+    "lastCommit": "2023-04-19T14:13:08Z",
+    "archived": false,
+    "license": {
+      "key": "gpl-3.0",
+      "name": "GNU General Public License v3.0",
+      "spdx_id": "GPL-3.0",
+      "url": "https://api.github.com/licenses/gpl-3.0",
+      "node_id": "MDc6TGljZW5zZTk="
+    },
+    "path": "backtrader/cerebro.py",
+    "blob": "9b18e77753c69067bca5dc794991562cad1130b3",
+    "sha256": "246f4e2d801f3cbfbbb2526e17f5e4493fd99e7fc51eafcc0d773a094283e696"
+  }
+]

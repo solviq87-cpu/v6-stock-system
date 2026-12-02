@@ -1,3 +1,4 @@
+import {createOpportunityRadarPanel} from './opportunity-radar.mjs';
 import {createResearchReplay} from './evidence-workbench.mjs';
 import {indexContinuityRows,indexHistoryDisclosure,indexHypothesisDisclosure} from './index-continuity-view.mjs';
 import {minutePoint,archivePoints,priceLine} from './stock-timeline.js';
@@ -670,6 +671,7 @@ function formalPickSummary(ctx){
  ctx.onDecisionCenter?.(paint);ctx.onState?.(refresh);paint();void refresh();return host;
 }
 export function renderOpportunities(route,ctx) {
+ if(route.sub==='radar')return createOpportunityRadarPanel(ctx);
  if(route.sub==='all')return renderAllOpportunities(ctx);
  if(!route.sub)route={...route,sub:'ranked'};
  if(['relay-first','relay-second'].includes(route.sub))return renderRelayCard(ctx,route.sub);
@@ -994,6 +996,7 @@ function advancedPools(ctx) {
   h('div',{class:'fy-inline'},button('市场总览',()=>ctx.navigate('pulse','market-overview')),button('板块行情',()=>ctx.navigate('pulse','sectors')),button('策略研究',()=>ctx.navigate('lab','strategies'))));
 }
 export function renderAllOpportunities(ctx) {
+
  const output=h('div'),status=h('p',{class:'fy-note',role:'status'}),diagnostics=h('div'),indexes=h('div');
  const search=h('input',{type:'search',placeholder:'搜索股票名称或代码','aria-label':'筛选全部候选'});
  let query='',shown=24,remote=[],busy=false,lastAttempt=0,generation=0;
@@ -1413,9 +1416,11 @@ export function createStockDrawer(ctx) {
   const conclusion=historical?null:ctx.decisionPayload?.conclusions?.[code]||row?.conclusion;
   const formal=historical?null:readDecisionBoard(ctx.decisionPayload,{now}).cards.find(card=>card.code===code&&card.day===chartDay&&card.decisionId===row?.decisionPlan?.decisionId);
   const risk=[row?.selectionRisk,...(Array.isArray(fact?.risks)?fact.risks:[])].filter(x=>typeof x==='string'&&x.trim());
+  const radarRecord=(state.opportunityRadar?.items||[]).find(x=>x.code===code&&(!row?.id||x.id===row.id))||(row?.scope==='research-observation-not-trade-instruction'?row:null);
   const invalidation=formal?'原计划止损 '+format(formal.plan.stop)+' 元；报价及决策时效到期或原风控不再通过，须重新核验。':'未取得同股同日有效决策计划，不能确认当前失效价位；历史记录不用于当前执行。';
   updateReadout(overview,historical?h('p',{class:'fy-note'},'历史价格/原记录展示；当时可知的证据请进入联动回放，不用于当前执行。'):conclusionBar({...row,conclusion},{day:chartDay,now}),h('div',{class:'fy-stock-reading'},h('p',{},h('strong',{},'研究原因'),why||'当前没有可核实的入选依据。'),h('p',{},h('strong',{},'已列明支持依据'),pickReasons(row||{}).slice(0,3).join('；')||'原记录尚未返回'),h('p',{},h('strong',{},'风险与反向观察'),risk.join('；')||'尚未返回具体风险，不代表无风险'),h('p',{},h('strong',{},'判断失效条件'),invalidation)),
    h('p',{class:'fy-muted'},tags.length?'所属题材 · '+tags.join(' / '):row?.sector?'所属行业或板块 · '+row.sector:'本股暂无已记录题材'),
+   ...(radarRecord?[h('details',{class:'fy-details'},h('summary',{},'机会雷达发现与跟踪'),h('p',{},'首次发现 '+dateTime(radarRecord.discoveredAt)+' · 原行情 '+dateTime(radarRecord.discoveryQuote?.quoteAt)+' · '+radarRecord.status),radarRecord.matches.map(m=>h('p',{},m.label+'：'+m.reason+'；失效条件：'+m.invalidWhen)),radarRecord.history.map(e=>h('p',{},dateTime(e.at)+' · '+e.status)),h('p',{},'研究观察，非买卖指令；可成交性和完整风险待原流程核验。'))]:[]),
    h('details',{class:'fy-details',id:'fy-stock-notices-'+code},h('summary',{},'近期公告 · '+uniqueEvents.length+' 条'),
     uniqueEvents.length?uniqueEvents.map(e=>h('p',{},safeLink(e.url,e.title),' · '+dateTime(e.publishedAt))):h('p',{},'本次公告源中没有该股的匹配记录。')));
   if(!localOnly){decisionLinks.refresh();decisionRadar.refresh();}

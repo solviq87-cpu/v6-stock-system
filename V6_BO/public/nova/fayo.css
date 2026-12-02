@@ -2530,6 +2530,16 @@ body{background:linear-gradient(165deg,#051026 0%,#08142b 55%,#050e20 100%);colo
 [data-operations-view] .fy-status:empty{display:none}
 [data-operations-view] .fy-status::before{display:none}
 
+/* One authority-backed radar on the first screen in both form factors. */
+.fy-reference-shell .fy-home-layout>.fy-opportunity-radar{order:-3;grid-column:1/-1;border:1px solid #b69ac9;background:linear-gradient(120deg,#32213b,#20283f);border-radius:16px;padding:14px;min-width:0}
+.fy-radar-heading,.fy-radar-stock-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fy-radar-heading h2{margin:0;color:#fff0fc}.fy-radar-counts,.fy-radar-controls{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.fy-radar-counts>span{padding:5px 9px;border:1px solid #9e80af;border-radius:16px;background:#32263e;color:#f5e9f5}.fy-radar-controls>*{min-width:0;max-width:100%;min-height:40px}.fy-radar-controls>input[type=search]{flex:1 1 180px}
+.fy-radar-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}.fy-radar-stock{min-width:0;padding:10px;border:1px solid #8a769d;border-radius:12px;background:#202639;overflow-wrap:anywhere}.fy-radar-stock p{margin:6px 0}.fy-radar-stock[data-opportunity-status=invalidated]{border-color:#dba6a8}.fy-radar-unread{display:inline-flex;min-width:18px;border-radius:12px;background:#a52563;color:#fff;padding:1px 4px;font-size:11px}
+@media(max-width:720px){.fy-reference-shell .fy-home-layout>.fy-opportunity-radar{padding:10px}.fy-radar-controls{gap:6px}.fy-radar-heading>div{flex:1 1 170px}.fy-radar-counts>span{padding:4px 7px}}
+
+.fy-opportunity-radar{color:#f5edf8}.fy-opportunity-radar :is(p,small,label,summary){color:inherit}.fy-opportunity-radar .fy-muted{color:#decde7}
+
 /* FAYO shared pink-purple interaction palette (desktop + phone).
    Keep reference surface geometry and all market/risk semantic colors. */
 .fy-reference-shell {
@@ -2564,4 +2574,3 @@ body{background:linear-gradient(165deg,#051026 0%,#08142b 55%,#050e20 100%);colo
 .fy-reference-shell :is(button,a,summary,input,select,textarea):focus-visible {
  outline:2px solid var(--fy-action-focus);outline-offset:2px;
 }
-

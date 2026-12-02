@@ -116,6 +116,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/fayo-browser-check.js
+          node scripts/fayo-opportunity-radar-browser-check.js
           node scripts/fayo-safe-area-browser-check.js
           node scripts/fayo-chart-ink-browser-check.js
           node scripts/fayo-authority-linkage-browser-check.js

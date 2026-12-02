@@ -1,3 +1,4 @@
+import {createOpportunityRadarPanel} from './opportunity-radar.mjs';
 import {createStateRefreshQueue} from './client.js';
 import {privateChallenge} from './ui.js';
 import {accountRows,ledgerReadout,accountOverview} from './account-readout.mjs';
@@ -1227,13 +1228,13 @@ export function renderManualLearning(ctx) {
 export function renderOperations(route,ctx) {
   const view=route.view,sub=route.sub||({assets:'overview',inbox:'all',settings:'preferences'}[view]);
   const host=el('div',{class:'fy-operations fy-stack','data-operations-view':view,'data-operations-sub':sub});
-  const categories={assets:[['overview','资产总览'],['holdings','资产簿'],['risk','风险边界'],['paper','模拟跟踪'],['ledger','账务证据'],['daily-review','今日复盘'],['closure','人工执行记录'],['authority','主账户风控'],['history','变更与恢复']],inbox:[['all','资讯时间线'],['assistant','投资助理'],['alerts','风险线索'],['signals','信号轨迹'],['push','投递追踪'],['compose','写通知']],settings:[['preferences','自动化偏好'],['diagnostics','运行状态'],['channels','通知路由'],['devices','设备'],['security','访问安全'],['source','受控源文件'],['release','发布收件箱']]};
+  const categories={assets:[['overview','资产总览'],['holdings','资产簿'],['risk','风险边界'],['paper','模拟跟踪'],['ledger','账务证据'],['daily-review','今日复盘'],['closure','人工执行记录'],['authority','主账户风控'],['history','变更与恢复']],inbox:[['radar','机会与未读'],['all','资讯时间线'],['assistant','投资助理'],['alerts','风险线索'],['signals','信号轨迹'],['push','投递追踪'],['compose','写通知']],settings:[['preferences','自动化偏好'],['diagnostics','运行状态'],['channels','通知路由'],['devices','设备'],['security','访问安全'],['source','受控源文件'],['release','发布收件箱']]};
   if(!ctx.workspaceNavigation)host.append(subnav(ctx,view,categories[view]||[],sub));
   let content;
   if(view==='assets')content=sub==='daily-review'?renderDailyReview(ctx):sub==='closure'?renderManualLearning(ctx):sub==='holdings'?holdings(ctx):sub==='risk'?el('div',{class:'fy-stack'},renderRiskWorkbench(ctx),
     editor(ctx)?el('details',{class:'fy-details',id:'fy-manual-risk-original'},el('summary',{},'手工申报持仓 · 原提醒规则与巡检'),
       notice('此处为手工申报资料与原提醒配置，不代表权威账户持仓或账户交易限额。'),holdings(ctx,true)):null):sub==='paper'?paper(ctx):sub==='ledger'?paper(ctx,true):sub==='authority'?authority(ctx):sub==='history'?holdingHistory(ctx):overview(ctx);
-  else if(view==='inbox')content=sub==='assistant'?investmentAssistant(ctx):sub==='push'?pushLog(ctx):sub==='compose'?messageComposer(ctx):newsFeed(ctx,sub);
+  else if(view==='inbox')content=sub==='radar'?createOpportunityRadarPanel(ctx):sub==='assistant'?investmentAssistant(ctx):sub==='push'?pushLog(ctx):sub==='compose'?messageComposer(ctx):newsFeed(ctx,sub);
   else if(view==='settings')content=sub==='diagnostics'?diagnostics(ctx):sub==='channels'?channels(ctx):sub==='devices'?devices(ctx):sub==='security'?security(ctx):sub==='source'?sourceTools(ctx):sub==='release'?releaseTools(ctx):preferences(ctx);
   else content=empty('工作区不存在','从主导航选择一个功能继续。');
   host.append(content);return host;

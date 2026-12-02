@@ -547,3 +547,14 @@
 .fayo-app.fy-product-shell .fy-main .fy-terminal-mobile-stock{--fy-read-muted:#aec6df}
 /* The tick labels are painted inside the chart on the light reference panel. */
 .fayo-app.fy-product-shell .fy-main .fy-reference-chart-body svg text{fill:var(--product-muted)}
+/* Radar uses the existing light product surface in every workspace. Keeping
+   these rules beside product tokens prevents dark research-card inheritance. */
+.fayo-app.fy-product-shell .fy-main .fy-opportunity-radar{background:linear-gradient(120deg,#fff7fc,#fbf8ff);color:#342437;border:1px solid #b69ac9;border-radius:16px;padding:14px;min-width:0}
+.fayo-app.fy-product-shell .fy-main .fy-opportunity-radar :is(h2,h3,p,small,label,summary,strong){color:#342437}
+.fayo-app.fy-product-shell .fy-main .fy-opportunity-radar .fy-muted{color:#66516a}
+.fayo-app.fy-product-shell .fy-main .fy-opportunity-radar .fy-radar-stock{background:#f6edf8;color:#342437}
+.fayo-app.fy-product-shell .fy-main .fy-opportunity-radar .fy-radar-counts :is(span,b){color:#fff4fc}
+
+.fayo-app.fy-product-shell .fy-actions .fy-button:has(.fy-radar-unread){position:relative}
+.fayo-app.fy-product-shell .fy-actions .fy-radar-unread{position:absolute;top:0;right:0;font-weight:600}
+.fayo-app.fy-product-shell .fy-actions .fy-radar-unread[hidden]{display:none}

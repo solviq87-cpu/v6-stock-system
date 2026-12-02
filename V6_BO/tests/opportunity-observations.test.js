@@ -1,0 +1,11 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {createOpportunityEvaluator}=require('../src/strategy/opportunity-observations');
+const now=Date.parse('2026-12-02T10:30:00+08:00');
+const quote=()=>({code:'600003',name:'合成样本',price:10.8,pct:4,speed:2,amount:3e8,turnover:4,floatCap:1e10,quoteAt:now-100,receivedAt:now-10,quoteSource:'eastmoney',quoteMode:'live',canNotify:true,canTrade:true});
+const bars=()=>Array.from({length:30},(_,i)=>({date:new Date(Date.parse('2026-11-01T00:00:00Z')+i*86400000).toISOString().slice(0,10),close:10+i*.01,high:10.4,low:10,volume:30000-i*100,pct:1}));
+const evaluate=(q,rows)=>createOpportunityEvaluator({quotes:[q],now,getHistory:()=>({rows})})(q);
+test('an existing closed-bar contraction can discover a low-change stock outside both premarket and intraday momentum admission',()=>{const q={...quote(),pct:1,speed:0,price:10.31};const found=evaluate(q,bars());assert.ok(found.some(x=>x.family==='latent'));assert.equal(found.some(x=>x.family==='intraday'),false);assert.ok(found.every(x=>!Object.hasOwn(x,'probability')));});
+test('yesterday high is included in resistance; no false breakout from the legacy helper final-row convention',()=>{const rows=bars();rows.at(-1).high=12;const found=evaluate(quote(),rows);assert.equal(found.some(x=>x.family==='trend'),false);rows.at(-1).high=10.5;assert.equal(evaluate(quote(),rows).some(x=>x.family==='trend'),true);});
+test('explicit corporate action or insufficient history never creates a trend/latent conclusion',()=>{const rows=bars();rows.at(-1).exRights=true;assert.equal(evaluate(quote(),rows).some(x=>['trend','latent'].includes(x.family)),false);assert.equal(evaluate(quote(),bars().slice(-10)).some(x=>x.family==='trend'),false);});
+test('native signal families join original monitor results without granting notification or trading authority',()=>{const q=quote(),s={code:q.code,type:'大单快速流入',originalQuote:q,conditionEvidence:[{id:'flow',operator:'>',threshold:3e6}],logic:'原资金窗口条件',risk:'供应商估算'};const found=createOpportunityEvaluator({quotes:[q],now,nativeSignals:[s]})(q);assert.ok(found.some(x=>x.family==='funds'&&x.kind==='native-observation'));assert.ok(found.every(x=>x.canTrade!==true&&x.canNotify!==true));});

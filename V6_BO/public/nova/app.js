@@ -1,3 +1,4 @@
+import {createOpportunityNotifier} from './opportunity-radar.mjs';
 import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations,workspaceSubLabel} from './product-workspaces.mjs';
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
@@ -39,11 +40,11 @@ const [systemPicksRoute,...otherPoolRoutes]=POOLS.map(([sub,label,,,access])=>[l
 const WORKSPACE_ROUTES={
  首页:[],
  行情:[['市场概览','pulse','market-overview'],['全球行情','pulse','global'],['个股研究','pulse','stock'],['专业图表','pulse','chart'],['ETF 及大资金','pulse','etf'],['政策事件','pulse','events'],['行情数据与来源','lab','sources']],
- 选股:[systemPicksRoute,['全部候选','opportunities','all'],...otherPoolRoutes],
+ 选股:[['实时机会雷达','opportunities','radar'],systemPicksRoute,['全部候选','opportunities','all'],...otherPoolRoutes],
  策略:[['策略与因子','lab','strategies'],['研究决策','lab','desk'],['研究档案','lab','records'],['模型资料','lab','models'],['市场记忆','lab','memory'],['明日计划','pulse','plans'],['短线研究总览','lab','shortline-overview','edit'],['短线自动校验','lab','shortline-new','edit'],['校验记录','lab','shortline-checks','edit'],['95项战法因子','lab','shortline-library','edit'],['参数验证与审批','lab','shortline-versions','edit'],['参数与黑名单','lab','shortline-settings','edit'],['因子代号词典','lab','shortline-dictionary','edit'],['题材梯队','lab','shortline-structure','edit'],['公告压力与筹码','lab','shortline-pressure','edit']],
  回测:[['回测验证','lab','backtest'],['研究进化工作台','lab','evolution','edit'],['K线样本回测','lab','shortline-backtest','edit'],['数据导入','lab','shortline-import','edit']],
  复盘:[['盘后总览','pulse','review'],['完整来源池','pulse','review-details'],['竞价复盘','pulse','auction-review'],['今日交易复盘','assets','daily-review','edit'],['历史学习','lab','learning'],['人工执行记录','assets','closure','edit'],['交易样本学习','lab','shortline-trades','edit'],['结构化复盘','lab','shortline-review','edit'],['纪律与错题','lab','shortline-mistakes','edit'],['日志与打包','lab','shortline-journal','edit'],['开始使用','lab','shortline-setup','edit']],
- 资讯:[['新闻与公告','inbox','all'],['投资助理','inbox','assistant','edit'],['利空线索','inbox','alerts'],['策略信号','inbox','signals'],['新闻证据','lab','evidence'],['投递追踪','inbox','push','edit'],['写通知','inbox','compose','edit']],
+ 资讯:[['实时机会雷达','inbox','radar'],['新闻与公告','inbox','all'],['投资助理','inbox','assistant','edit'],['利空线索','inbox','alerts'],['策略信号','inbox','signals'],['新闻证据','lab','evidence'],['投递追踪','inbox','push','edit'],['写通知','inbox','compose','edit']],
  资金流:[['板块强度与资金','pulse','sectors']],
  风控:[['持仓风控','assets','risk','edit'],['主账户风控','assets','authority','edit']],
  模拟盘:[['模拟跟踪','assets','paper','edit'],['模拟账务','assets','ledger','edit']],
@@ -79,6 +80,7 @@ const ALIASES={
  '/reference-dashboard.html':['pulse','sectors']
 };
 const LEGACY_ANCHORS={holdSec1:['assets','holdings'],holdSec2:['assets','holdings'],'v6-paper':['assets','paper'],'v6-market':['pulse','sectors'],'v6-stock':['opportunities','quant'],'v6-news':['inbox','all'],'v6-plan':['pulse','plans'],'v6-review':['pulse','review'],'v6-strategy':['lab','strategies'],'v6-release':['settings','release'],'workspace-settings':['settings','preferences'],researchWorkspace:['lab','records'],decisionWorkspace:['lab','desk'],newsEvidence:['lab','evidence'],stockCapture:['lab','sources'],linkedIntelligence:['lab','memory'],completeHeading:['lab','backtest'],learningWorkbench:['lab','learning']};
+let opportunityNotifier=null,opportunityUnread=null;
 let authInfo=null,state=null,role=null,route={view:'pulse',sub:'overview'},selectedStock=(/^\d{6}$/.test(new URLSearchParams(location.search).get('symbol')||'')?new URLSearchParams(location.search).get('symbol'):''),frame=null,main=null,workspaceNav=null,connection=null,snapshot=null,toast=null,drawer=null,routeController=null,sessionController=null,refreshQueue=null,online=true,lastRead=0,poll=null,searchController=null,gateGeneration=0,gateController=null;
 const poolReadGuard=createLatestReadGuard(),listeners=new Set(),configListeners=new Set();
 let lastReadMonotonic=-Infinity;
@@ -338,7 +340,9 @@ function createFrame() {
  connection=h('span',{class:'fy-status','aria-live':'polite'});
  const search=button(icon('search'),openSearch,'quiet');search.setAttribute('aria-label','搜索股票与功能');search.setAttribute('aria-keyshortcuts','Control+K Meta+K');
  const refreshButton=button(icon('refresh'),()=>refresh(true),'quiet');refreshButton.setAttribute('aria-label','刷新云端数据');
- const inbox=button(icon('bell'),()=>navigate('inbox','all'),'quiet');inbox.setAttribute('aria-label','资讯与通知');
+ opportunityNotifier?.stop();opportunityNotifier=createOpportunityNotifier({notify,active:()=>!!role&&!sessionController?.signal.aborted});
+ opportunityUnread=h('b',{class:'fy-radar-unread',hidden:true,'aria-live':'polite'});
+ const inbox=button(icon('bell'),()=>navigate('inbox','radar'),'quiet');inbox.append(opportunityUnread);inbox.setAttribute('aria-label','资讯与通知');
  const identity=button(icon('user'),openIdentity,'quiet');identity.setAttribute('aria-label','账户与授权');identity.setAttribute('title',role==='edit'?'管理者':'观察者');
  const actions=h('div',{class:'fy-actions'},search,refreshButton,inbox,identity);
  const header=h('header',{class:'fy-header'},brand,referenceTop,nav,actions);
@@ -549,6 +553,8 @@ async function readState({manual,showSuccess,config=false,domains,invalidate=fal
   if(!main?.firstElementChild||main.firstElementChild.matches('.fy-loading:not([data-pending-route])'))await renderRoute();
  }catch(error){if(active())reportReadFailure('workspace')(error);}
  if(!active())return false;
+ if(typeof opportunityNotifier!=='undefined')runReadConsumer(()=>opportunityNotifier?.update(state.opportunityRadar),[],{active,report:reportReadFailure('opportunity notices')});
+ if(typeof opportunityUnread!=='undefined'&&opportunityUnread){const n=state.opportunityRadar?.unread;opportunityUnread.hidden=!Number.isSafeInteger(n)||n===0;opportunityUnread.textContent=Number.isSafeInteger(n)?String(n):'';}
  publishReadListeners(listeners,[state,{manual,...(invalidate?{invalidate:true}:{}),...(domains?{domains}:{}),...(researchReceiptChanged&&!requestedInvalidation&&!bootChanged&&!researchReceiptLost?{receiptOnlyResearchChange:true}:{})}],{active,report:reportReadFailure('view')});
  runReadConsumer(()=>drawer?.update?.({manual}),[],{active,report:reportReadFailure('drawer')});
  if(!active())return false;
@@ -583,6 +589,7 @@ async function refreshAutomatically() {
  }
 }
 function logout(message='') {
+ opportunityNotifier?.stop();opportunityNotifier=null;opportunityUnread=null;
  cancelRestore();gateActionBusy=false;
  configReads?.stop();configReads=null;revisionHints.reset();
  favorites=[];favoritesRevision=null;favoritesReadTurn++;configListeners.clear();recentWorkspaces.length=0;
