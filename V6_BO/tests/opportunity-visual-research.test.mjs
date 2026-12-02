@@ -132,3 +132,17 @@ test('replay cutoff selects the last visible quote while discovery price and lat
  assert.equal(after.rows[0].liveQuote.price,11);assert.equal(after.rows[0].liveQuote.pct,10);
  assert.equal(after.quality.meanIdentificationMs,50);
 });
+test('many later original records do not displace an earlier replay cutoff',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'long-journal-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const opts={root:path.join(root,'journal'),file:path.join(root,'study','index.json'),clock:()=>now,canWrite:()=>true};
+ let now=at;const radar=createOpportunityRadar(opts),study=createOpportunityStudy(opts);
+ const publish=i=>{
+  now=at+i;const q=quote('600001',now,{quoteMode:'public-live-unverified',canTrade:true});
+  radar.observe({now,quotes:[q],signals:[{...q,ts:now,type:'原趋势',publicMarketDiscovery:true,
+   evidenceArchiveStatus:'archived',qualityEvidence:{canNotify:true},signalId:i.toString(16).padStart(64,'0'),logic:'原条件',invalidWhen:'撤回'}]});
+ };
+ publish(1);const first=study.research({day,until:now});
+ for(let i=2;i<=205;i++)publish(i);
+ assert.deepEqual(study.research({day,until:at+1}),first);
+ assert.equal(study.research({day,until:now}).rows[0].events.length,205);
+});

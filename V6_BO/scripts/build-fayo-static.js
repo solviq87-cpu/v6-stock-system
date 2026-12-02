@@ -67,20 +67,6 @@ function validateArtifact(html){
   return html;
 }
 
-// Store only already-validated public CSS as DEFLATE data. Install the theme
-// before the original synchronous boot; the normal web entry still uses CSS links.
-async function packTheme(css,esbuild){
-  if(Buffer.byteLength(css)<128*1024||css.includes('/*!'))return {style:css,bootstrap:'',license:''};
-  const root=path.join(ROOT,'V6_WEB/node_modules/fflate');
-  const data=deflateRawSync(Buffer.from(css),{level:9}).toString('base64');
-  const entry=`import {inflateSync,strFromU8} from 'fflate';
-    const bytes=Uint8Array.from(atob(${JSON.stringify(data)}),c=>c.charCodeAt(0));
-    document.querySelector('style[data-fayo-inline="theme"]').textContent=strFromU8(inflateSync(bytes));`;
-  const built=await esbuild.build({stdin:{contents:entry,resolveDir:path.join(ROOT,'V6_WEB')},
-    platform:'browser',target:'es2020',format:'iife',bundle:true,minify:true,write:false});
-  return {style:'',bootstrap:built.outputFiles[0].text,license:regular(path.join(root,'LICENSE'))};
-}
-
 async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputFile}={}){
   const esbuild=loadEsbuild();
   const sourceRoot=fs.realpathSync(frontendDir);
@@ -101,7 +87,7 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
   const mark=regular(path.join(sourceRoot,'mark.svg'),64*1024);
   if(!/^\s*<svg\b/i.test(mark)||/<script\b|\bon\w+\s*=|\b(?:href|src)\s*=/i.test(mark))throw Error('FAYO mark must be a passive self-contained SVG');
   const icon='data:image/svg+xml;base64,'+Buffer.from(mark).toString('base64');
-  const catalogRaw=regular(catalogFile),catalog=JSON.parse(catalogRaw);validateCatalog(catalog);
+  const catalogRaw=regular(catalogFile),catalog=JSON.parse(catalogRaw);validateCatalog(catalog);validateSensitiveContent(catalogRaw);
   const snapshots=new Map([
     ['index.html',hash(source)],...cssFiles.map((file,i)=>[file,hash(styles[i])]),['mark.svg',hash(mark)],
     ['../assets/model-library-catalog.json',hash(catalogRaw)]
@@ -144,8 +130,6 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
   }
   const bundle=build.outputFiles[0].text;
   if(/import\s*\(|navigator\.serviceWorker\.register\(/.test(bundle))throw Error('FAYO artifact contains an unresolved runtime asset');
-  const wrapper=`(() => {\n'use strict';\nconst fayoPublicCatalog = ${safeJSON(catalog)};\nconst fayoNativeFetch = globalThis.fetch.bind(globalThis);\nconst fetch = (input,options={}) => {\n  const settings=options||{};\n  const address=typeof input==='string'?input:typeof input?.url==='string'?input.url:typeof input?.href==='string'?input.href:String(input);\n  const target=new URL(address,location.href);\n  const method=(settings.method||(typeof input?.method==='string'?input.method:'GET')).toUpperCase();\n  const signal=settings.signal||input?.signal;\n  if(target.origin===location.origin&&target.pathname==='/assets/model-library-catalog.json'&&method==='GET') {\n    if(signal?.aborted)return Promise.reject(new DOMException('Aborted','AbortError'));\n    return Promise.resolve(new Response(JSON.stringify(fayoPublicCatalog),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}}));\n  }\n  return fayoNativeFetch(input,options);\n};\n${bundle}\n})();`;
-  const script=wrapper.replace(/<\/script/gi,'<\\/script');
   const cssSource=css.replace(/url\(\s*(['"]?)\/nova\/mark\.svg\1\s*\)/g,'url("'+icon+'")');
   // Compact only artifact whitespace, with the same pinned tool as the JS
   // bundle. Audit the original text first so discarded comments cannot hide
@@ -154,8 +138,24 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
   const compactStyles=await esbuild.transform(cssSource,{loader:'css',charset:'utf8',
     minifyWhitespace:true,minifyIdentifiers:false,minifySyntax:false,legalComments:'inline',logLevel:'silent'});
   if(compactStyles.warnings.length)throw Error('FAYO stylesheet cannot be compacted without warnings');
-  const theme=await packTheme(compactStyles.code,esbuild);
-  const notices=[theme.license];
+  const packedTheme=Buffer.byteLength(compactStyles.code)>=128*1024&&!compactStyles.code.includes('/*!');
+  const packedCatalog=Buffer.byteLength(catalogRaw)>32768;
+  const notices=[];
+  let decoder='';
+  if(packedTheme||packedCatalog){
+    const webRoot=path.join(ROOT,'V6_WEB');
+    const codec=await esbuild.build({stdin:{contents:"export {inflateSync,strFromU8} from 'fflate';",resolveDir:webRoot},
+      bundle:true,write:false,format:'iife',globalName:'fayoCodec',platform:'browser',target:'es2020',minify:true,legalComments:'inline'});
+    decoder=codec.outputFiles[0].text+
+      '\nconst unpack=s=>fayoCodec.strFromU8(fayoCodec.inflateSync(Uint8Array.from(atob(s),c=>c.charCodeAt(0))));\n';
+    notices.push(regular(path.join(webRoot,'node_modules/fflate/LICENSE'),8192));
+  }
+  const packed=text=>'unpack('+safeJSON(deflateRawSync(Buffer.from(text),{level:9}).toString('base64'))+')';
+  const catalogDeclaration=decoder+(packedTheme?`document.querySelector('style[data-fayo-inline="theme"]').textContent=`+packed(compactStyles.code)+';':'')+
+    'const fayoPublicCatalog='+(packedCatalog?'JSON.parse('+packed(JSON.stringify(catalog))+')':safeJSON(catalog))+';';
+  const wrapper=`(() => {\n'use strict';\n${catalogDeclaration}\nconst fayoNativeFetch = globalThis.fetch.bind(globalThis);\nconst fetch = (input,options={}) => {\n  const settings=options||{};\n  const address=typeof input==='string'?input:typeof input?.url==='string'?input.url:typeof input?.href==='string'?input.href:String(input);\n  const target=new URL(address,location.href);\n  const method=(settings.method||(typeof input?.method==='string'?input.method:'GET')).toUpperCase();\n  const signal=settings.signal||input?.signal;\n  if(target.origin===location.origin&&target.pathname==='/assets/model-library-catalog.json'&&method==='GET') {\n    if(signal?.aborted)return Promise.reject(new DOMException('Aborted','AbortError'));\n    return Promise.resolve(new Response(JSON.stringify(fayoPublicCatalog),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}}));\n  }\n  return fayoNativeFetch(input,options);\n};\n${bundle}\n})();`;
+  const script=wrapper.replace(/<\/script/gi,'<\\/script');
+
   for(const [asset,files] of [
     ['vendor/lightweight-charts/lightweight-charts.standalone.production.mjs',['vendor/lightweight-charts/LICENSE','vendor/lightweight-charts/NOTICE','vendor/lightweight-charts/fancy-canvas.LICENSE']],
     ['opportunity-patterns.mjs',['vendor/ruptures/LICENSE','vendor/tslearn/LICENSE']]
@@ -169,7 +169,7 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
     }
   }
   const credits=notices.filter(Boolean).join('\n\n').replace(/&/g,'&amp;').replace(/</g,'&lt;');
-  const cssInline=theme.style.replace(/<\/style/gi,'<\\/style');
+  const cssInline=(packedTheme?'':compactStyles.code).replace(/<\/style/gi,'<\\/style');
   const scripts=[...source.matchAll(/<script\b[^>]*\bsrc=['"][^'"]+['"][^>]*>[^]*?<\/script\s*>/gi)];
   if(scripts.length!==1)throw Error('FAYO canonical entry assets are ambiguous');
   // Generated CSS/JS may contain $&, $$, or other replacement tokens (in
@@ -185,7 +185,7 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
     // Canonical type=module is deferred. The standalone classic bundle must
     // execute only after the root element and boot markup have been parsed.
     // Callback replacement keeps literal dollar sequences in the bundled JS.
-    .replace(/<\/body\s*>/i,()=>'<script data-fayo-inline="application">\n'+theme.bootstrap+script+'\n</script>\n</body>');
+    .replace(/<\/body\s*>/i,()=>'<script data-fayo-inline="application">\n'+script+'\n</script>\n</body>');
   if(credits)html=html.replace(/<\/body\s*>/i,()=>'<template id="fayo-third-party-notices"><pre>'+credits+'</pre></template>\n</body>');
   for(const tag of cssTags.slice(1))html=html.replace(tag[0],'');
   validateArtifact(html);

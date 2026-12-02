@@ -27,9 +27,19 @@ function readFile(file) {
   if (archiveHash!==hash(payload)||!validateProductionSignalEvidence(event.evidence).ok) throw Error('信号证据归档完整性校验失败');
   return event;
 }
-function readEvidence(root,{date,code,id,limit=100}={}) {
+function readEvidence(root,query={}) {
+  return readRecords(root,query,200);
+}
+// The chart must see the earliest retained radar receipt even when later
+// evidence exceeds the public HTTP page limit. The journal's per-code hard
+// record and on-disk byte limits still govern this internal projection.
+function readRadarHistory(root,date,code) {
+  return readRecords(root,{date,code,limit:MAX_RECORDS},MAX_RECORDS).records
+    .filter(record=>record.evidence.inputs?.metrics?.opportunityRadar?.code===code);
+}
+function readRecords(root,{date,code,id,limit=100},maximum) {
   checkQuery(date,code,id);
-  if(!Number.isSafeInteger(limit)||limit<1||limit>200)throw Error('信号证据查询上限无效');
+  if(!Number.isSafeInteger(limit)||limit<1||limit>maximum)throw Error('信号证据查询上限无效');
   const privateRoot=safePath(root);
   if(fs.existsSync(privateRoot)){const st=fs.statSync(privateRoot);if(!st.isDirectory()||(st.mode&0o077)!==0)throw Error('信号证据根目录必须为0700');}
   const dir=safePath(path.join(privateRoot,date,code));
@@ -62,4 +72,4 @@ function appendEvidence(root,evidence,{clock=Date.now}={}) {
   const d=fs.openSync(dir,'r');try{fs.fsyncSync(d);}finally{fs.closeSync(d);}
   return {signalId:evidence.signalId,reused:false,status:'archived'};
 }
-module.exports={appendEvidence,readEvidence};
+module.exports={appendEvidence,readEvidence,readRadarHistory};

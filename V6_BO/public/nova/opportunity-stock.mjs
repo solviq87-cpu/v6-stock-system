@@ -33,11 +33,11 @@ export function scoreChart(scores){
  return h('section',{},summary,...rows,scenario,...Object.keys(names).filter(k=>a.axes[k]!==b.axes[k]).map(k=>note(names[k]+' · '+(a.axes[k]===null?'由未知变为已确认':b.axes[k]===null?'原依据已不可用':b.axes[k]>a.axes[k]?'新增支持':'支持减弱')+' · '+(b.why?.[k]||'原归档未留原因'))),note('各条表示原模型维度分变化。总分还受权重、阶段封顶和舍入影响。'));
 }
 
-export function mountStockStudy(ctx,{code,day,signal,getBars,historical=false}){
+export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,historical=false}){
  const host=h('section',{class:'fy-stack'}),events=h('div'),score=h('div'),compare=h('div'),pricePlot=h('div',{class:'fy-archive-price-plot'}),feedback=h('div');
  let chart=null,candles=null,volumes=null,markers=null,markerById=new Map(),savedBars=[],drawnEvents=null,shownHistory=[],comparison=null,readId=0,liveRevision=null,refreshing=false;
  let referenceRows=[],referenceStock=null,syncing=false;
- const readout=note('');
+ const readout=note(''),basisNote=note('');
  function align(source,target,range){
   if(syncing||!range||!target||!referenceRows.length)return;
   const key=t=>typeof t==='string'?t:t&&typeof t==='object'?[t.year,String(t.month).padStart(2,'0'),String(t.day).padStart(2,'0')].join('-'):null;
@@ -78,6 +78,7 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,historical=false}){
  const chartOptions=()=>({autoSize:true,height:260,layout:{background:{color:'transparent'},textColor:getComputedStyle(host).color},grid:{vertLines:{visible:false},horzLines:{color:'rgba(150,125,155,.18)'}},localization:{locale:'zh-CN'}});
  function syncBars(){
   if(!candles)return;
+  basisNote.textContent='日 K 价格口径 · '+({qfq:'前复权',unadjusted:'不复权'}[getBasis()]||'原行情未声明');
   const source=getBars().slice(-240);
   const bars=source.map(r=>({time:r.date,open:r.open,high:r.high,low:r.low,close:r.close}));
   const prefix=bars.length>=savedBars.length&&savedBars.every((r,i)=>i===savedBars.length-1&&bars[i].time===r.time||JSON.stringify(bars[i])===JSON.stringify(r));
@@ -155,7 +156,7 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,historical=false}){
    comparison.timeScale().subscribeVisibleTimeRangeChange(r=>align(comparison,chart,r));comparison.subscribeCrosshairMove(p=>cross(p,false));
   }catch(err){if(live()){comparison?.remove();comparison=null;compare.replaceChildren(note(err.message));}}finally{lines.disabled=false;}
  });
- host.append(h('h3',{},'发现过程 · 日 K'),status,pricePlot,readout,link,events,feedback,h('h3',{},'评分变化归因'),score,h('h3',{},'个股、板块与指数'),ctx.role==='edit'&&book!=='demo'?lines:note('同口径对照需要已授权的研究档案。'),compare,ctx.role==='edit'&&book!=='demo'?h('details',{class:'fy-details'},h('summary',{},'变化点与相似形态研究'),patterns,patternView):null);
+ host.append(h('h3',{},'发现过程 · 日 K'),status,basisNote,pricePlot,readout,link,events,feedback,h('h3',{},'评分变化归因'),score,h('h3',{},'个股、板块与指数'),ctx.role==='edit'&&book!=='demo'?lines:note('同口径对照需要已授权的研究档案。'),compare,ctx.role==='edit'&&book!=='demo'?h('details',{class:'fy-details'},h('summary',{},'变化点与相似形态研究'),patterns,patternView):null);
  function stop(){readId++;chart?.remove();comparison?.remove();chart=null;candles=null;comparison=null;}
  signal.addEventListener('abort',stop,{once:true});
  queueMicrotask(()=>init().catch(e=>{if(live())status.textContent=e.message;}));

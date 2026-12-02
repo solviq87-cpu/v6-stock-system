@@ -1392,7 +1392,7 @@ export function quoteCrossCheckPanel(ctx,readCode,signal=ctx.signal) {
 }
 
 export function createStockDrawer(ctx) {
- let historySource='',controller=null,code='',row=null,boundEvidence=false,displayedQuoteAt=null,displayedObservation=null,quotePrefix='',marketQuoteAtOpen=null,period='day',tab='chart',daily=[],generation=0,previousFocus=null,historyLoading=false,loadQueued=false;
+ let historySource='',historyBasis='',controller=null,code='',row=null,boundEvidence=false,displayedQuoteAt=null,displayedObservation=null,quotePrefix='',marketQuoteAtOpen=null,period='day',tab='chart',daily=[],generation=0,previousFocus=null,historyLoading=false,loadQueued=false;
  let leadershipKey='',verifyingLeadership=false,historyPending=false,minutesPending=false,minutesError='',offlineTheme='',archived=new Map(),livePoints=new Map(),themes=[],chartDay='';
  let study=null,studyRequest=null;
  const minuteSlot=h('div',{class:'fy-minute-slot'});
@@ -1528,7 +1528,7 @@ export function createStockDrawer(ctx) {
    body.replaceChildren(note('正在打开专业图层…'));
    import('./opportunity-stock.mjs').then(({mountStockStudy})=>{
     if(scope.signal.aborted)return;
-    study=mountStockStudy(ctx,{code,day:row?.radarDay||chartDay,historical:!!row?.historicalClose,signal:scope.signal,getBars:()=>daily});
+    study=mountStockStudy(ctx,{code,day:row?.radarDay||chartDay,historical:!!row?.historicalClose,signal:scope.signal,getBars:()=>daily,getBasis:()=>historyBasis});
     body.replaceChildren(study.host);
    }).catch(error=>{if(!scope.signal.aborted){body.replaceChildren(note(error.message));studyRequest=null;}});
   }else if(tab==='chart'){
@@ -1641,6 +1641,7 @@ export function createStockDrawer(ctx) {
     const previous=daily.length;
     const observed=aggregate(rows,'day').filter(b=>!cutoff||b.date<=cutoff);
     if(!observed.length)break;
+    historyBasis=result.dataQuality?.priceBasis||'unverified';
     historySource=result.dataQuality?.source||result.source||historySource;
     daily=aggregate([...daily,...observed],'day');
     if(row?.historicalClose&&cutoff&&daily.at(-1)?.date===cutoff){
@@ -1782,7 +1783,7 @@ export function createStockDrawer(ctx) {
   }catch(error){if(current())shortline.replaceChildren(...(links?[links]:[]),recoveryDisclosure(ctx.state),h('details',{class:'fy-details'},h('summary',{},'同期校验读取记录'),note(error.message)));}
  }
  async function open(nextCode,nextRow,trigger) {
-  if(!/^\d{6}$/.test(nextCode))return;previousFocus=trigger||document.activeElement;generation++;controller?.abort();controller=new AbortController();code=nextCode;boundEvidence=nextRow?.code===nextCode;row=(boundEvidence?nextRow:ctx.findStock(nextCode))||{code:nextCode};daily=[];historySource='';historyLoading=false;loadQueued=false;period='day';tab='chart';
+  if(!/^\d{6}$/.test(nextCode))return;previousFocus=trigger||document.activeElement;generation++;controller?.abort();controller=new AbortController();code=nextCode;boundEvidence=nextRow?.code===nextCode;row=(boundEvidence?nextRow:ctx.findStock(nextCode))||{code:nextCode};daily=[];historySource='';historyBasis='';historyLoading=false;loadQueued=false;period='day';tab='chart';
   const baseline=ctx.findStock(nextCode),baselineAt=quoteAt(baseline);
   const state=ctx.state||{},quoteDay=quoteAt(row)||baselineAt;
   chartDay=reviewDate(row.poolDay||row.tradeDate||row.quoteDate)||closeSessionDay(state)||
