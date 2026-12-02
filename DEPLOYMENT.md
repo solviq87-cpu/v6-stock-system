@@ -1,4 +1,4 @@
-专业图表候选 20261203av 接入已合并的原生机会雷达 #693，基线 8d780160bc0f2c4da44458b63a353d6419c4481a。首页、盘中新机会、个股图层及收盘复盘入口与验收见 [专项记录](docs/validation/fayo-visual-research/README.md)。
+专业图表候选 20261203av 接入已合并的原生机会雷达 #693、#694 和统一卡片 #696，集成基线 b7d83f8f6a25f6de165a6c227f56f23c2d32369c。首页、盘中新机会、个股图层及收盘复盘入口与验收见 [专项记录](docs/validation/fayo-visual-research/README.md)。
 
 原主实例及持久卷继续使用；附加帧、评分与编辑偏好存于 data/opportunity-study，原信号仍存原日/股目录。回退仅回程序，保留全部私有数据。当前未部署。
 

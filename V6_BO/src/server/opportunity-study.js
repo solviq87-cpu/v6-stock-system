@@ -105,8 +105,11 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false}){
   privateRoot(root);const directory=path.join(root,date,code),id=identityOf(directory);
   if(!id)return [];
   const prior=historyCache.get(directory);if(prior?.id===id)return prior.rows;
-  const read=journal.readEvidence(root,{date,code,limit:200});
-  const rows=read.records.filter(x=>x.evidence?.inputs?.metrics?.opportunityRadar?.code===code).sort((a,b)=>a.recordedAt-b.recordedAt||a.evidence.inputs.metrics.opportunityRadar.revision-b.evidence.inputs.metrics.opportunityRadar.revision);
+  const rows=journal.readRadarHistory(root,date,code).map(record=>{
+   const {inputs,signalId,capturedAt,quote}=record.evidence,original=inputs.metrics.opportunityRadar;
+   const {history,rawConditions,support,...state}=original;
+   return {recordedAt:record.recordedAt,evidence:{inputs:{metrics:{opportunityRadar:state}},signalId,capturedAt,quote}};
+  }).sort((a,b)=>a.recordedAt-b.recordedAt||a.evidence.inputs.metrics.opportunityRadar.revision-b.evidence.inputs.metrics.opportunityRadar.revision);
   const bytes=Buffer.byteLength(JSON.stringify(rows));
   let occupied=bytes;for(const entry of historyCache.values())occupied+=entry.bytes;
   while(historyCache.size&&(historyCache.size>=160||occupied>maxBytes)){const key=historyCache.keys().next().value;occupied-=historyCache.get(key).bytes;historyCache.delete(key);}
@@ -150,7 +153,7 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false}){
     const ref=(p.signalRefs||p.extra?.signalRefs||[]).find(r=>ids.has(r.signalId));return ref?[{at:p.ts,signalId:ref.signalId}]:[];
    });row.queue=row.queues.at(-1)||null;
   }
-  return {day,until,rows,frames:fromDay?[]:allFrames.filter(f=>f.at<=until),quality:qualityOf(rows),historyLimit:200};
+  return {day,until,rows,frames:fromDay?[]:allFrames.filter(f=>f.at<=until),quality:qualityOf(rows),historyLimit:2000};
  }
  return {publish,recordScores,research,settings,update,frameAt:()=>load().frames.at(-1)?.at||0};
 }

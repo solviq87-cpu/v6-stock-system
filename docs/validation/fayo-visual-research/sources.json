@@ -285,5 +285,33 @@
     ],
     "license": "BSD-2-Clause",
     "usage": "adapted accumulated squared-distance DTW recurrence for equal length log-return paths, Sakoe-Chiba radius 2, two rows of bounded JS workspace"
+  },
+  {
+    "repository": "https://github.com/101arrowz/fflate",
+    "commit": "d3243651cb142e3e04f3e4bc037b9e985878f444",
+    "license": "MIT",
+    "usage": "Pinned build dependency for the single-file review document; tree-shaken inflateSync and strFromU8 reconstruct its public JSON catalog. MIT license is embedded in that document. Native served pages do not load the codec.",
+    "files": [
+      {
+        "path": "LICENSE",
+        "sha256": "805f6cb28bb8b6d3a0badd83c93bccd9671fa01a3b4b92b7042b0743325ac243",
+        "bytes": 1069
+      },
+      {
+        "path": "src/index.ts",
+        "sha256": "5c53303c081ce37d3c936e34cee6a75acb02fc40630a9f5f584e4afce62fe1c0",
+        "bytes": 116494
+      },
+      {
+        "path": "package.json",
+        "sha256": "1f39729fc15f568a3aef326e03b3a2b766ad3b6d43705a11bcb66b2979649c89",
+        "bytes": 3482
+      },
+      {
+        "path": "test/util.ts",
+        "sha256": "baede3a51eb8bb9cdb64829ad97fa2bec7816d121a109db60140eaf22abd5b4e",
+        "bytes": 6437
+      }
+    ]
   }
 ]

@@ -4,8 +4,31 @@ import {h,button,dateTime,format,percent,createExpiryRepaint,updateReadout} from
 
 let radarAudio=null;
 export async function unlockRadarSound(){const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio)return false;radarAudio ||=new Audio();await radarAudio.resume();return radarAudio.state==='running';}
-export function createRadarNotifier(notify){let seeded=false;const versions=new Map();return {update(data){const prefs=data?.receiver?.preferences;if(!prefs||!Array.isArray(data.items)||![1,2,3].includes(prefs.minimumPriority)||['popup','sound','desktop'].some(k=>typeof prefs[k]!=='boolean'))return;let displayed=0;for(const row of data.items){if(!row||!/^[a-f0-9]{64}$/.test(row.rootSignalId||'')||typeof row.readVersion!=='string'||typeof row.unread!=='boolean')continue;const previous=versions.get(row.rootSignalId);versions.set(row.rootSignalId,row.readVersion);if(!seeded||previous===row.readVersion||!row.unread||(row.currentValid?2:3)>prefs.minimumPriority||!row.currentValid&&!(row.kind==='invalid'&&previous))continue;if(row.currentValid&&(!Number.isSafeInteger(row.currentQuoteAt)||row.currentQuoteAt>data.asOf||Math.max(Date.now(),data.asOf)-row.currentQuoteAt>15000))continue;if(displayed++>=3)continue;const title=(row.kind==='invalid'?'观察失效：':'新机会观察：')+row.name+' '+row.code;if(prefs.popup)notify(title,'info');if(prefs.sound&&radarAudio?.state==='running'){try{const o=radarAudio.createOscillator(),g=radarAudio.createGain();g.gain.value=.04;o.connect(g);g.connect(radarAudio.destination);o.frequency.value=660;o.start();o.stop(radarAudio.currentTime+.15);}catch{}}if(prefs.desktop&&globalThis.Notification?.permission==='granted'){try{new Notification('绯曜 FAYO · '+title,{body:'研究观察，非买卖指令；请核对原时点及风险。',tag:'fayo-radar-'+row.rootSignalId});}catch{}}}seeded=true;if(versions.size>1200){const keep=new Set(data.items.filter(Boolean).map(r=>r.rootSignalId));for(const id of versions.keys())if(!keep.has(id))versions.delete(id);}},stop(){versions.clear();seeded=false;if(radarAudio){void radarAudio.close();radarAudio=null;}}};}
+function originalRadarNotifier(notify){let seeded=false;const versions=new Map();return {update(data){const prefs=data?.receiver?.preferences;if(!prefs||!Array.isArray(data.items)||![1,2,3].includes(prefs.minimumPriority)||['popup','sound','desktop'].some(k=>typeof prefs[k]!=='boolean'))return;let displayed=0;for(const row of data.items){if(!row||!/^[a-f0-9]{64}$/.test(row.rootSignalId||'')||typeof row.readVersion!=='string'||typeof row.unread!=='boolean')continue;const previous=versions.get(row.rootSignalId);versions.set(row.rootSignalId,row.readVersion);if(!seeded||previous===row.readVersion||!row.unread||(row.currentValid?2:3)>prefs.minimumPriority||!row.currentValid&&!(row.kind==='invalid'&&previous))continue;if(row.currentValid&&(!Number.isSafeInteger(row.currentQuoteAt)||row.currentQuoteAt>data.asOf||Math.max(Date.now(),data.asOf)-row.currentQuoteAt>15000))continue;if(displayed++>=3)continue;const title=(row.kind==='invalid'?'观察失效：':'新机会观察：')+row.name+' '+row.code;if(prefs.popup)notify(title,'info');if(prefs.sound&&radarAudio?.state==='running'){try{const o=radarAudio.createOscillator(),g=radarAudio.createGain();g.gain.value=.04;o.connect(g);g.connect(radarAudio.destination);o.frequency.value=660;o.start();o.stop(radarAudio.currentTime+.15);}catch{}}if(prefs.desktop&&globalThis.Notification?.permission==='granted'){try{new Notification('绯曜 FAYO · '+title,{body:'研究观察，非买卖指令；请核对原时点及风险。',tag:'fayo-radar-'+row.rootSignalId});}catch{}}}seeded=true;if(versions.size>1200){const keep=new Set(data.items.filter(Boolean).map(r=>r.rootSignalId));for(const id of versions.keys())if(!keep.has(id))versions.delete(id);}},stop(){versions.clear();seeded=false;if(radarAudio){void radarAudio.close();radarAudio=null;}}};}
 
+// Coalesce private pool transitions into one ordinary receipt and one risk
+// receipt per update. The original notifier retains its delivery preferences.
+export function createRadarNotifier(notify){
+ const original=originalRadarNotifier(notify),versions=new Map();let initialized=false;
+ return {update(data){
+  original.update(data);const settings=data?.studyPreferences,prefs=data?.receiver?.preferences;
+  if(!settings||!Array.isArray(settings.watches)||!prefs){versions.clear();initialized=false;return;}
+  const now=Date.now(),ordinary=[],risks=[];
+  for(const w of settings.watches){
+   const previous=versions.get(w.id)||0,latest=new Map(w.log.map(e=>[e.code,e]));
+   if(initialized&&prefs.popup)for(const e of latest.values()){
+    if(e.sequence<=previous||!Number.isFinite(e.at)||e.at>now||now-e.at>15000)continue;
+    if(e.kind==='blocked'){risks.push(w.name+' '+e.code);continue;}
+    const quiet=settings.feedback?.[data.day+'/'+e.code]?.findLast(x=>x.kind==='quiet');
+    if(e.kind==='entered'&&now<w.end&&prefs.minimumPriority>=3&&(!quiet||now-quiet.at>=86400000))ordinary.push(w.name+' '+e.code);
+   }
+   versions.set(w.id,Math.max(previous,w.sequence));
+  }
+  for(const k of versions.keys())if(!settings.watches.some(w=>w.id===k))versions.delete(k);
+  for(const [items,label] of [[risks,'风险门禁失效'],[ordinary,'条件成立']])if(items.length)notify?.(label+' '+items.length+' 项 · '+items.slice(0,3).join('、'),'info');
+  initialized=true;
+ },stop(){original.stop();versions.clear();initialized=false;}};
+}
 export function opportunityRadarPanel(ctx,{preview=false}={}) {
  const body=h('div',{class:'fy-stack'}),status=h('p',{class:'fy-muted',role:'status'});
  const category=h('select',{'aria-label':'雷达机会分类'},h('option',{value:''},'全部机会与风险'),h('option',{value:'@unread'},'未读提醒'),h('option',{value:'@focus'},'重点关注'));
@@ -55,7 +78,6 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
  }
  const watches=ctx.role==='edit'&&!preview?watchEditor(mutate):null;
  if(watches)host.append(watches.host);
- const sequences=new Map();let initialized=false;
  const linked=new URLSearchParams(globalThis.location?.search||'');
  let lastRadar=null,receivedAt=0;let selected='',search=linked.get('symbol')||'',shown=preview?3:24,categoriesLoaded=false;query.value=search;
  const more=button('显示更多雷达记录',()=>{shown+=24;paint();});(preview?content:host).append(more);
@@ -75,18 +97,7 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
 
   if(radar?.studyPreferences&&ctx.role==='edit'){
    settings=radar.studyPreferences;watches?.paint(settings.watches);
-   for(const w of settings.watches){
-    const previous=sequences.get(w.id)||0;
-    const latest=new Map(w.log.map(e=>[e.code,e]));
-    if(initialized)for(const e of latest.values()){
-     if(e.sequence<=previous||e.at>Date.now()||Date.now()-e.at>15000)continue;
-     const quiet=settings.feedback?.[radar.day+'/'+e.code]?.findLast(x=>x.kind==='quiet');
-     if(e.kind==='entered'&&Date.now()<w.end&&(!quiet||Date.now()-quiet.at>=86400000))ctx.notify?.(w.name+' · '+e.code+' 条件成立','info');
-     if(e.kind==='blocked')ctx.notify?.(w.name+' · '+e.code+' 风险门禁失效','info');
-    }
-    sequences.set(w.id,Math.max(previous,w.sequence));
-   }
-   initialized=true;
+
   }
   if(!categoriesLoaded&&radar?.categories){for(const name of radar.categories)category.append(h('option',{value:name},name));categoriesLoaded=true;}
   const filtered=all.filter(row=>(!selected||(selected==='@unread'?row.unread===true:selected==='@focus'?row.focused===true:row.categories.includes(selected)))&&(!search||[row.code,row.name,row.sector,row.strategyVersion,...(row.strategies||[])].join(' ').toLowerCase().includes(search)));
