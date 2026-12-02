@@ -35,12 +35,13 @@ function collectTextContrast({limit=12000,exampleLimit=80}={}){
   for(const layer of layers.reverse())base=over(layer,base);
   return {color:base};
  }
- const report={checked:0,pass:0,fail:0,unresolved:0,exempt:0,truncated:false,unresolvedReasons:{},examples:[]};
+ const report={checked:0,pass:0,fail:0,unresolved:0,exempt:0,truncated:false,unresolvedReasons:{},failExamples:[],unresolvedExamples:[],svgElements:0};
  const store=(el,kind,status,details)=>{
-  if(report.examples.length>=exampleLimit)return;
+  const examples=status==='fail'?report.failExamples:report.unresolvedExamples;
+  if(examples.length>=exampleLimit)return;
   // Only known structural class tokens: no text, dynamic IDs or dataset values.
   const classes=[...el.classList].filter(s=>/^fy-[a-z-]{1,60}$/.test(s)).slice(0,4);
-  report.examples.push({tag:el.tagName.toLowerCase(),classes,kind,status,...details});
+  examples.push({tag:el.tagName.toLowerCase(),classes,kind,status,...details});
  };
  function assess(el,kind,s){
   if(el.matches(':disabled')||el.closest('[inert]')){report.exempt++;return;}
@@ -59,7 +60,7 @@ function collectTextContrast({limit=12000,exampleLimit=80}={}){
  for(let i=0;i<report.elementsVisited;i++){
   const el=all[i],s=css(el),rect=el.getBoundingClientRect();
   if(!rect.width||!rect.height||s.visibility!=='visible'||s.display==='none'||s.opacity==='0')continue;
-  if(el.namespaceURI!=='http://www.w3.org/1999/xhtml')continue; // charts require separate visual review
+  if(el.namespaceURI!=='http://www.w3.org/1999/xhtml'){if(el.tagName.toLowerCase()==='svg')report.svgElements++;continue;} // charts require separate visual review
   if([...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))assess(el,'text',s);
   if(el.matches('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select')){
    if(el.matches('input,textarea')&&!el.value&&el.hasAttribute('placeholder'))assess(el,'placeholder',getComputedStyle(el,'::placeholder'));
