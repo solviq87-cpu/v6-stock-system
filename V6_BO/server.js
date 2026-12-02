@@ -3121,9 +3121,15 @@ async function runLearnallIngest() {
   const cnt = Object.keys(rowsByCode).length;
   if (!cnt) { const db = laDb(); return { added: 0, total: db ? db.n : 0, buckets: {} }; }
   const r = LEARNALL.ingestAll(rowsByCode);
-  laRefresh();     // 立方更新了，内存里的模型必须跟着换，否则选股还在用旧规律
-  // ⚠️ 推理缓存也必须一起清：模型换了却还拿旧答案给推送，等于"学完了但不改推送"。
-  _laCache = new Map();
+  // Refresh only after an actual model change; identical input keeps the
+  // already-computed inference cache. An older adapter without the field
+  // retains its original refresh behavior.
+  const sameCachedModel = r.modelFingerprint && typeof LEARNALL.modelFingerprint === 'function' &&
+    r.modelFingerprint === LEARNALL.modelFingerprint(LA_DB);
+  if (r.modelChanged !== false || !sameCachedModel) {
+    laRefresh();
+    _laCache = new Map();
+  }
   return r;
 }
 // ── 全市场趋势扫描：用学到的形态，把全市场重新筛一遍 ──────────────────────

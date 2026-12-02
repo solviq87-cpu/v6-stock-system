@@ -16,7 +16,7 @@ const FIELDS = {
 };
 const hookPattern = /^https:\/\/open\.feishu\.cn\/open-apis\/bot\/v2\/hook\/([\w-]{8,128})\/?$/;
 function hookId(value) {
-  return typeof value === 'string' ? hookPattern.exec(value)?.[1] || '' : '';
+  return typeof value === 'string' && !/\s/.test(value) ? hookPattern.exec(value)?.[1] || '' : '';
 }
 function fault(statusCode, code, message) {
   return Object.assign(new Error(message), {statusCode, code});
@@ -111,10 +111,11 @@ function prepare(input, config, env) {
   for (const key of ['webhook','secret']) {
     if (input[key] !== undefined && typeof input[key] !== 'string') throw fault(400, 'INVALID_FEISHU_REQUEST', '通道字段格式错误。');
   }
-  // An explicit draft must be checked byte-for-byte, never silently repaired.
-  // Only an omitted or exactly empty string may reuse the saved address.
-  if (typeof input.webhook === 'string' && /\s/u.test(input.webhook))
-    throw fault(400, 'INVALID_FEISHU_CREDENTIALS', '请逐字符核对原始飞书机器人 HTTPS 地址，不得包含空格或换行。');
+  // Blank explicitly keeps the existing address. Every non-empty supplied
+  // address must be checked byte-for-byte: do not repair or trim credentials.
+  if (input.webhook !== undefined && input.webhook !== '' && !hookId(input.webhook)) {
+    throw fault(400, 'INVALID_FEISHU_CREDENTIALS', '请填写完整的飞书机器人 HTTPS 地址；请核对原始链接，不得包含空格或换行。');
+  }
   const webhook = input.webhook === undefined || input.webhook === '' ? current.webhook : input.webhook;
   const secret = input.secret?.trim() || current.secret;
   const id = hookId(webhook);

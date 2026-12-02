@@ -28,6 +28,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const crypto = require('node:crypto');
 // ⛔ 涨停判定必须走 analysis.js 的唯一入口（2026-10-06 修，重复实现分叉专项）。
 //   learnall 原本自带两处 `pct >= lp - 0.5`（ztCount 的 N 日涨停次数、labelZt 的次日封板标注），
 //   数值上跟 server.js 那六处写死的一模一样，但**绕过了 A.isNearLimitUp**：
@@ -42,6 +43,8 @@ const LABEL_THR = 3;          // 次日涨幅≥3% 算「上涨」标签（与�
 // ⚠️ v3 = 新增 6 个趋势形态维度（maBull/ma20slope/dd60/runUp/volTrend/zt60）。
 //    维度变了 → 旧立方里的统计全部作废（bin 编号含义变了），必须整库重建。
 const VER = 3;
+const REPAIRED_RULES = Symbol('repairedLearnallRules');
+const MODEL_FINGERPRINT = Symbol('learnallFileFingerprint');
 const MAX_SAMPLES = 20000;    // 兼容旧导出（v2 不再依赖它）
 const DAMP = 0.6;             // 各维度证据独立性修正（多条件天然相关，不能直接相加）
 
@@ -580,6 +583,11 @@ function predictML(feat, db, target) {
 }
 
 // ── 持久化 / 版本迁移 ──────────────────────────────────────────────────
+function hasDerivedRules(db) {
+  return db.rules && !Array.isArray(db.rules) && ['up3', 'zt'].every(key =>
+    Object.hasOwn(db.rules, key) && (db.rules[key] === null ||
+      typeof db.rules[key] === 'object' && !Array.isArray(db.rules[key])));
+}
 function freshDb() {
   return { ver: VER, n: 0, hits: 0, hitsZt: 0, stat: {}, prog: {}, days: {}, buckets: {}, rules: null, base: 0, updatedAt: 0 };
 }
@@ -595,7 +603,10 @@ function load() {
   let db = null;
   try {
     const txt = fs.readFileSync(FILE, 'utf8');
-    try { db = JSON.parse(txt); }
+    try {
+      db = JSON.parse(txt);
+      Object.defineProperty(db, MODEL_FINGERPRINT, {value:crypto.createHash('sha256').update(txt).digest('hex'), configurable:true});
+    }
     catch (e) {
       try {
         const bad = FILE + '.corrupt-' + Date.now();
@@ -608,7 +619,10 @@ function load() {
   if (db && db.ver === VER && db.stat) {
     // 防线：predictML 依赖 rules。若库是从某处拷来的、rules 丢了，不补就会让整条选股
     // 静默退化成"自学模型不可用"（laProb 恒 null）—— 这类"算完却在最后一步被丢弃"的坑踩过太多次。
-    if (!db.rules || !db.rules.up3) db.rules = { up3: mineRules(db, { target: 'up3' }), zt: mineRules(db, { target: 'zt' }) };
+    if (!hasDerivedRules(db)) {
+      db.rules = { up3: mineRules(db, { target: 'up3' }), zt: mineRules(db, { target: 'zt' }) };
+      Object.defineProperty(db, REPAIRED_RULES, {value:true, configurable:true});
+    }
     return db;
   }
   // v1 样本的 pct 以外的特征全是常数（vr=1/rangePos=0.5/ma5slope=0），留着只会污染模型。
@@ -618,16 +632,22 @@ function load() {
   }
   return freshDb();
 }
-function save(db) {
+function save(db, {rebuild = true} = {}) {
   db.ver = VER;
   db.base = +(db.n ? (db.hits || 0) / db.n : 0).toFixed(6);
   db.baseZt = +(db.n ? (db.hitsZt || 0) / db.n : 0).toFixed(6);
-  db.buckets = computeBuckets(db);
-  db.rules = { up3: mineRules(db, { target: 'up3' }), zt: mineRules(db, { target: 'zt' }) };
+  if (rebuild) {
+    db.buckets = computeBuckets(db);
+    db.rules = { up3: mineRules(db, { target: 'up3' }), zt: mineRules(db, { target: 'zt' }) };
+  }
   db.updatedAt = Date.now();
-  atomicWrite(FILE, JSON.stringify(db));
+  const serialized = JSON.stringify(db);
+  if (!atomicWrite(FILE, serialized)) throw Error('全市场学习模型保存失败');
+  Object.defineProperty(db, MODEL_FINGERPRINT, {value:crypto.createHash('sha256').update(serialized).digest('hex'), configurable:true});
+  delete db[REPAIRED_RULES];
   return db;
 }
+function modelFingerprint(db) { return db?.[MODEL_FINGERPRINT] || null; }
 function prune() { /* v2 是固定大小的统计立方，无需剪枝；保留空实现以兼容旧调用 */ }
 
 // ── 入库：幂等增量 ─────────────────────────────────────────────────────
@@ -641,7 +661,7 @@ function ingestAll(rowsByCode, opt) {
   const stat = db.stat = db.stat || {};
   const prog = db.prog = db.prog || {};
   const days = db.days = db.days || {};
-  let added = 0, skippedNoDate = 0;
+  let added = 0, skippedNoDate = 0, progressChanged = false;
   for (const code of Object.keys(rowsByCode || {})) {
     const ent = rowsByCode[code] || {};
     const rows = Array.isArray(ent.rows) ? ent.rows : (Array.isArray(ent) ? ent : null);
@@ -668,11 +688,16 @@ function ingestAll(rowsByCode, opt) {
       if (rows[i].date) days[rows[i].date] = (days[rows[i].date] || 0) + 1;
     }
     added += counted;
-    if (end >= 0 && rows[end] && rows[end].date) prog[code] = rows[end].date;
+    if (end >= 0 && rows[end] && rows[end].date && prog[code] !== rows[end].date) {
+      prog[code] = rows[end].date;
+      progressChanged = true;
+    }
   }
-  save(db);
+  const missingDerived = !hasDerivedRules(db) || !db.buckets;
+  const modelChanged = added > 0 || db[REPAIRED_RULES] === true || missingDerived;
+  if (modelChanged || progressChanged) save(db, {rebuild: added > 0 || missingDerived});
   return {
-    added, total: db.n, base: db.base, baseZt: db.baseZt, buckets: db.buckets, skippedNoDate,
+    modelChanged, modelFingerprint:modelFingerprint(db), added, total: db.n, base: db.base, baseZt: db.baseZt, buckets: db.buckets, skippedNoDate,
     rules: (db.rules && db.rules.up3 && db.rules.up3.single) ? db.rules.up3.single.length : 0,
     rulesZt: (db.rules && db.rules.zt && db.rules.zt.single) ? db.rules.zt.single.length : 0
   };
@@ -693,7 +718,7 @@ function ingestKline(rows, opt) {
 
 module.exports = {
   extractFeatures, labelNext, labelZt, bucketOf, computeBuckets, predict, predictML, mineRules,
-  ingestKline, ingestAll, countSample, hitRate, featHealth, load, save, prune, freshDb, binIdx, binTxt,
+  ingestKline, ingestAll, countSample, hitRate, featHealth, load, save, modelFingerprint, prune, freshDb, binIdx, binTxt,
   closePos, gapToHigh, ampN, cumReturn, ztCount,
   DIMS, TARGETS, TARGET_NAME, VER, LABEL_THR, MAX_SAMPLES, FILE
 };
