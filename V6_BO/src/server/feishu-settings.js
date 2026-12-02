@@ -115,7 +115,7 @@ function prepare(input, config, env) {
   // Only an omitted or exactly empty string may reuse the saved address.
   if (typeof input.webhook === 'string' && /\s/u.test(input.webhook))
     throw fault(400, 'INVALID_FEISHU_CREDENTIALS', '请逐字符核对原始飞书机器人 HTTPS 地址，不得包含空格或换行。');
-  const webhook = input.webhook || current.webhook;
+  const webhook = input.webhook === undefined || input.webhook === '' ? current.webhook : input.webhook;
   const secret = input.secret?.trim() || current.secret;
   const id = hookId(webhook);
   if (!id || secret.length > 512 || /[\u0000-\u001f]/.test(secret)) {
