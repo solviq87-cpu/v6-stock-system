@@ -114,3 +114,15 @@ test('failed explicit full refresh never preserves old failure timestamps as cur
  assert.equal(channelReadout(null,null,'private',null,reader.snapshot().data?.log||[]).lastFailureLogAt,null);
  assert.equal(reader.snapshot().status,'unavailable');
 });
+
+test('shared Feishu draft validator rejects raw whitespace without trimming and preserves explicitly empty input',()=>{
+ const hook='https://open.feishu.cn/open-apis/bot/v2/hook/fixture-exact-address';
+ for(const value of [' ', '\t', ' '+hook,hook+' ',hook+'\n','\r\n'+hook,hook+'\u00a0',hook.replace('hook/','hook/ '),null,42]){
+  const issue=validateFeishuDraft(value,'',true);
+  assert.ok(issue);assert.ok(!issue.includes('fixture-exact-address'));
+ }
+ assert.equal(validateFeishuDraft(hook,'',false),null);
+ assert.equal(validateFeishuDraft(hook+'/','',false),null);
+ assert.equal(validateFeishuDraft(undefined,'',true),null);
+ assert.equal(validateFeishuDraft('','',true),null);
+});

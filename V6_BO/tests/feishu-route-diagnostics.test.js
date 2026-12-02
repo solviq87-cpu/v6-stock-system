@@ -49,4 +49,32 @@ test('explicit webhook drafts are never trimmed or substituted for the saved rou
  }
  assert.deepEqual(probes,Array(4).fill('synthetic-exact-address'));
  assert.equal(JSON.stringify(config),original);assert.equal(writes,0);
+
+test('direct Feishu requests reject whitespace before identity, probe or write, and blank retains the exact original',async()=>{
+ const {change,hookId}=require('../src/server/feishu-settings');
+ const original=hook('fixture-exact-address')+'/';
+ const different=hook('fixture-other-address');
+ const config={feishuWebhook:original,feishuPublicOverride:true},env={};
+ const before=JSON.stringify(config);
+ let probes=[],writes=0,identities=0;
+ const deps={config,env,authorized:()=>true,binding:()=> 'fixture',revision:()=>0,
+   verifyIdentity:()=>{identities++;},commit:()=>{writes++;throw Error('must not write');},
+   probe:async(id,secret,message)=>{probes.push({id,secret,message});return {status:'accepted',ok:true};}};
+ for(const channel of ['public','private'])for(const action of ['test','save']){
+  for(const invalid of [' ', '\t', ' '+different,different+' ',different+'\n','\r\n'+different,different+'\u00a0',different.replace('hook/','hook/ ')]){
+   const input={channel,action,expectedRevision:0,webhook:invalid};
+   await assert.rejects(change(input,deps),err=>err.code==='INVALID_FEISHU_CREDENTIALS'&&/不得包含空格或换行/.test(err.message)&&!err.message.includes('fixture-other-address'));
+  }
+ }
+ assert.equal(hookId(different+'\n'),'');
+ assert.equal(hookId(different+'\u00a0'),'');
+ assert.equal(probes.length,0);assert.equal(writes,0);assert.equal(identities,0);
+ assert.equal(JSON.stringify(config),before);
+ for(const fields of [{},{webhook:''},{webhook:original}]){
+  const reply=await change({channel:'public',action:'test',...fields},deps);
+  assert.equal(reply.stage,'tested');assert.equal(reply.gatewayStatus,'accepted');
+ }
+ assert.deepEqual(probes.map(p=>p.id),Array(3).fill('fixture-exact-address'));
+ assert.equal(JSON.stringify(config),before);assert.equal(writes,0);
+ assert.equal(require('../src/server/feishu-settings').channelValues(config,env,'public').webhook,original);
 });
