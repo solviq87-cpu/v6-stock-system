@@ -54,19 +54,22 @@ function createOpportunityRadar({file,clock=Date.now,quoteFor=()=>null,session=(
  const stats={quoteBatches:0,evaluated:0,reused:0,transitions:0};
  const seen=new Map(),validated=new Map();
  function transition(d,item,matches,q,now,reason,referencesOnly=false){
-  const combined=[...matches,...(item?.references||[])];
+  const combined=[...matches,...(item?.references||[])],priorProof=item&&validated.get(q.code);
+  const retainLiveProof=referencesOnly&&priorProof?.shape===item?.shape;
   const shape=hash(combined.map(x=>[x.id,x.family,x.label,x.kind==='native-observation'?x.conditionShape:x.reason,x.risk,x.importance,x.invalidWhen]));
   const status=matches.length?'observing':combined.length?'awaiting-revalidation':'invalidated';
   if(!referencesOnly&&item&&item.lastEvidenceAt>q.quoteAt)return false;
   if(!referencesOnly)validated.set(q.code,{shape,quoteAt:q.quoteAt});
+  else if(retainLiveProof)validated.set(q.code,{...priorProof,shape}); // Reference metadata cannot renew the original evaluated quote time.
   if(item&&item.shape===shape&&item.status===status)return false;
   if(!item){item={id:key(day(now),q.code),day:day(now),code:q.code,name:text(q.name,80)||q.code,sector:text(q.sector,80)||null,discoveryKind:'live-observation',discoveredAt:now,discoveryQuote:{price:q.price,pct:finite(q.pct)?q.pct:null,quoteAt:q.quoteAt,receivedAt:q.receivedAt,quoteSource:q.quoteSource},version:0,history:[]};d.items.push(item);}
   if(!referencesOnly&&matches.length&&!item.firstLiveAt){item.firstLiveAt=now;item.firstLiveQuote={price:q.price,pct:finite(q.pct)?q.pct:null,quoteAt:q.quoteAt,receivedAt:q.receivedAt,quoteSource:q.quoteSource};}
   item.version++;item.updatedAt=now;item.shape=shape;item.status=status;item.matches=combined;item.lastEvidenceAt=Math.max(item.lastEvidenceAt||0,q.quoteAt);item.reason=reason||null;
   item.priority=combined.some(x=>x.importance===2)?2:3; // No count/score creates level one, probability or trade authority.
   let evidence=null;try{evidence=archive({code:item.code,name:item.name,matches:referencesOnly?(item.references||[]):combined,status:referencesOnly?'research-reference':status,now,quote:q});}catch{/* Missing archival proof remains explicit; no notification permission is granted. */}
-  item.evidence={signalId:/^[a-f0-9]{64}$/.test(evidence?.signalId||'')?evidence.signalId:null,status:evidence?.evidenceArchiveStatus==='archived'?'archived':'unavailable',quality:evidence?.evidenceStatus||'unknown'};
-  item.history.push({at:now,version:item.version,status,evidence:item.evidence,quoteAt:q.quoteAt,price:q.price,families:[...new Set(combined.map(x=>x.family))],reason:reason||null});if(item.history.length>24)item.history.shift();
+  const archiveProof={signalId:/^[a-f0-9]{64}$/.test(evidence?.signalId||'')?evidence.signalId:null,status:evidence?.evidenceArchiveStatus==='archived'?'archived':'unavailable',quality:evidence?.evidenceStatus||'unknown'};
+  if(referencesOnly){item.referenceEvidence=archiveProof;if(!item.evidence)item.evidence=archiveProof;}else item.evidence=archiveProof;
+  item.history.push({at:now,version:item.version,status:referencesOnly?'research-reference':status,evidence:archiveProof,quoteAt:q.quoteAt,price:q.price,families:[...new Set(combined.map(x=>x.family))],reason:reason||null});if(item.history.length>24)item.history.shift();
   stats.transitions++;return true;
  }
  function observe({quotes=[],evaluate,scope='public-quote-batch',now=clock()}={}){

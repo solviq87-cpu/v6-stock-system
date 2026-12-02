@@ -1,6 +1,6 @@
 import {h,button,dateTime,format,percent,createExpiryRepaint,updateReadout} from './ui.js';
 const families={intraday:'盘中新发现',latent:'潜伏启动',auction:'竞价强势',relay:'连板接力',leader:'潜在龙头',repair:'弱转强/反包',trend:'趋势突破',funds:'资金异动',sector:'板块轮动',event:'事件驱动',resonance:'多策略共振'};
-const states={observing:'有效观察',invalidated:'机会失效',expired:'报价已过期',historical:'历史记录','awaiting-revalidation':'等待重新核验'};
+const states={'research-reference':'原研究参考更新',observing:'有效观察',invalidated:'机会失效',expired:'报价已过期',historical:'历史记录','awaiting-revalidation':'等待重新核验'};
 const value=x=>Number.isFinite(x)?format(x):'未知';
 let audio=null;
 export async function unlockOpportunitySound(){
