@@ -117,7 +117,7 @@ test('actual app pool reader cannot overwrite a newer cache or repopulate after 
  const start=source.indexOf('async function readPool('),end=source.indexOf('function context(',start);
  assert.ok(start>=0&&end>start);
  const session=new AbortController(),route=new AbortController();
- const sandbox={role:'edit',sessionController:session,state:{trading:false},poolCache:new Map(),poolReadGuard:createLatestReadGuard(),
+ const sandbox={channelReader:null,role:'edit',sessionController:session,state:{trading:false},poolCache:new Map(),poolReadGuard:createLatestReadGuard(),
   rowsFrom:v=>Array.isArray(v)?v:[],reviewDate:v=>v,DOMException};
  const read=runInNewContext(source.slice(start,end)+'\nreadPool',sandbox);
  const old=deferred(),newer={items:[{code:'600002'}],snapshotDay:'20261201'};
@@ -178,7 +178,7 @@ test('actual app state reader preserves a successful transport read when compone
  const start=source.indexOf('async function readState('),end=source.indexOf('\nfunction cancelFastRead(',start);
  assert.ok(start>=0&&end>start);
  const controller=new AbortController(),received={dashboard:{rows:[{code:'600001'},{code:'600002'}]}},errors=[],calls=[];
- const sandbox={role:'edit',sessionController:controller,state:null,online:false,lastRead:0,lastReadMonotonic:0,Date,performance,
+ const sandbox={channelReader:null,role:'edit',sessionController:controller,state:null,online:false,lastRead:0,lastReadMonotonic:0,Date,performance,
   logout:()=>{calls.push('logout');sandbox.role=null;},
   api:async()=>received,assertAuthoritySnapshot,retainMarket,rowsFrom:v=>Array.isArray(v)?v:[],
   quoteTrail:{add:row=>{if(row.code==='600001')throw Error('bad row');calls.push(row.code);}},
@@ -373,7 +373,7 @@ async function channelCardFixture(kind='private',initialReceipt='previous receip
  let busy=false,editable=true;const signal={aborted:false},reads=[],writes=[],notifications=[];
  const node=(tag,props={},...children)=>{
   const listeners=new Map(),attrs=new Map();
-  return {tag,props,children,isConnected:true,disabled:false,value:'',textContent:'',
+  return {tag,props,children,dataset:{},isConnected:true,disabled:false,value:'',textContent:'',reset(){this.dispatchEvent(new Event('reset'));},setCustomValidity(){},reportValidity(){return true;},
    addEventListener(type,fn){const list=listeners.get(type)||[];list.push(fn);listeners.set(type,list);},
    dispatchEvent(event){for(const fn of listeners.get(event.type)||[])fn(event);},
    querySelector(){return busy?{}:null;},replaceChildren(...next){this.children=next;},

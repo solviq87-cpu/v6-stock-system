@@ -49,6 +49,7 @@ test('explicit webhook drafts are never trimmed or substituted for the saved rou
  }
  assert.deepEqual(probes,Array(4).fill('synthetic-exact-address'));
  assert.equal(JSON.stringify(config),original);assert.equal(writes,0);
+});
 
 test('direct Feishu requests reject whitespace before identity, probe or write, and blank retains the exact original',async()=>{
  const {change,hookId}=require('../src/server/feishu-settings');

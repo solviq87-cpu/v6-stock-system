@@ -770,6 +770,5 @@ async function restoreSession(){
  if(['edit','view'].includes(status?.role)||status?.local===true&&status?.role==null)await enter(status.role||'edit');
  else showGate();
 }
-attachMobileViewport();
 void restoreSession();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});

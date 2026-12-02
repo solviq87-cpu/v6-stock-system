@@ -726,12 +726,22 @@ function confirmPassword() {
 function challengeFor(ctx,purpose) {
   return privateChallenge({api:ctx.api,purpose,signal:ctx.signal});
 }
-function channelCard(ctx,kind,initial,onReadback) {
+function channelCard(ctx,kind,initial,receipts=new Map(),onReadback) {
   const label=kind==='private'?'私密飞书':'公共飞书';
   const card=el('div',{class:'fy-stack','data-channel-config-kind':kind});let clearHook=()=>{};
   card.disposeDraft=()=>clearHook();
-  const readback=(data,message='')=>{if(!ctx.signal?.aborted&&editor(ctx))onReadback(data,message,kind);};
-  function paint(data){
+  let localActivity=0,manualLoading=false;
+  const activeCard=()=>editor(ctx)&&!ctx.signal?.aborted&&card.isConnected;
+  const formBusy=()=>!!card.querySelector('[data-setting-form] fieldset:disabled,[data-setting-form] [role="alertdialog"]:not([hidden])');
+  for(const event of ['input','change','submit','reset','fayo-settings-receipt','fayo-settings-unlocked'])
+    card.addEventListener(event,()=>{localActivity++;});
+  const readback=(data,message)=>{
+    if(!activeCard())return;
+    if(data?.ok!==true||!Number.isSafeInteger(data.revision)||data.revision<0||typeof data[kind]?.configured!=='boolean')
+      throw Error('缺少飞书配置回执，请重新读取。');
+    if(onReadback)onReadback(data,message,kind);else paint(data,message);
+  };
+  function paint(data,message){
     clearHook();
     if(data?.ok!==true||!Number.isSafeInteger(data.revision)||data.revision<0||typeof data[kind]?.configured!=='boolean'){
       const status=notice(label+' · 配置状态待核验');
@@ -741,6 +751,7 @@ function channelCard(ctx,kind,initial,onReadback) {
       }));return;
     }
     card.dataset.settingRevision=String(data.revision);
+    if(message!==undefined){if(message)receipts.set(kind,message);else receipts.delete(kind);}
     const channel=data[kind];
     const state=notice(label+' · '+(channel.status==='invalid'?'配置待核对':channel.configured?'已配置 '+(channel.masked||''):'未配置')+
       ' · 签名密钥'+(channel.hasSecret===true?'已设置':channel.hasSecret===false?'未设置':'状态待核验'));
@@ -817,9 +828,11 @@ function channelCard(ctx,kind,initial,onReadback) {
           r=await mutation(ctx,'/api/settings/feishu',{action:'confirm',channel:'private',ticket:data.pending.ticket,
             code:values.get('candidateCode'),expectedRevision:data.revision});
         }catch(error){
-          if(error.body?.code==='FEISHU_CONFIRMATION_FAILED'&&!ctx.signal?.aborted){
-            const latest=await request(ctx,'/api/settings/feishu');
-            readback(latest,error.message);
+          if(error.body?.code==='FEISHU_CONFIRMATION_FAILED'&&activeCard()){
+            receipts.set(kind,error.message);
+            card.dispatchEvent(new Event('fayo-settings-receipt',{bubbles:true}));
+            try{readback(await request(ctx,'/api/settings/feishu'),error.message);}
+            catch{if(activeCard())ctx.notify('确认未成功，候选通道最新状态暂未核对，请重新读取。','error');}
           }
           throw error;
         }
@@ -831,10 +844,31 @@ function channelCard(ctx,kind,initial,onReadback) {
       }
     }):null;
     clearHook=()=>{form.reset();otp.clear();pending?.reset();clearDraft();};
-    card.replaceChildren(state,...(pending?[pending]:[]),form,action('放弃草稿并重新读取',async()=>{
-      try{readback(await request(ctx,'/api/settings/feishu'));}
-      catch(error){if(!ctx.signal?.aborted)state.textContent=label+' · 配置读取失败，状态待核验';}
-    }));
+    // Explicit action receipts live only in this mounted settings view, not
+    // in persistent storage or a shared account. Automatic reads must not
+    // silently remove a failed candidate-confirmation or saved receipt.
+    const feedback=receipts.get(kind);
+    const reload=action('放弃草稿并重新读取',async()=>{
+      if(!activeCard()||manualLoading||formBusy())return;
+      // Only discard the draft that existed when the user chose to reload.
+      // A newer edit or mutation must win over this asynchronous readback.
+      manualLoading=true;card.setAttribute('data-setting-read','true');reload.disabled=true;
+      const startedActivity=localActivity;
+      try{
+        const fresh=await request(ctx,'/api/settings/feishu');
+        if(activeCard()){
+          if(startedActivity===localActivity&&!formBusy())readback(fresh,'');
+          else ctx.notify('读取期间已有新的操作，已保留当前表单，请重新核对。','error');
+        }
+      }catch(error){
+        if(activeCard())ctx.notify('暂未读到最新通道配置，已保留当前表单。','error');
+      }finally{
+        manualLoading=false;card.removeAttribute('data-setting-read');reload.disabled=false;
+        if(activeCard())card.dispatchEvent(new Event('fayo-settings-unlocked',{bubbles:true}));
+      }
+    });
+    card.replaceChildren(state,...(feedback?[el('div',{class:'fy-stack'},notice('上次本机操作回执（不代表当前通道状态）'),notice(feedback))]:[]),...(pending?[pending]:[]),form,reload);
+    if(message!==undefined)card.dispatchEvent(new Event('fayo-settings-receipt',{bubbles:true}));
   }
   paint(initial);return card;
 }
@@ -858,7 +892,7 @@ function channels(ctx) {
       if(fresh?.writable===false||ctx.auth?.pushRole==='replica'){
         area.replaceChildren(...notes,panel('飞书配置只读','请在有写入权限的主实例维护通知通道。',notice(ctx.auth?.pushRole==='replica'?'当前是副本，自动飞书推送已停用。':'当前配置接口未授予写入权限。')));return;
       }
-      cards=['public','private'].map(kind=>channelCard(ctx,kind,fresh,apply));
+      cards=['public','private'].map(kind=>channelCard(ctx,kind,fresh,receipts,apply));
       area.replaceChildren(...notes,...cards);
     }
     apply(data);return area;
