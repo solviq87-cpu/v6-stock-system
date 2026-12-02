@@ -310,13 +310,15 @@
  * Do not recolor SVG plots, risk badges, primary controls or the trading rules. */
 .fayo-app.fy-product-shell .fy-main,
 .fayo-app.fy-product-shell .fy-main :is(.fy-panel,.fy-card,.fy-metric,.fy-home-section,.fy-details,.fy-empty,.fy-view-heading,.fy-operations,.fy-toolbar,.fy-overview-six>article,.fy-market-workspace .fy-market-ticker>div,.fy-home-indices .fy-overview-index,.fy-home-climate>article,.fy-home-risk-facts,.fy-home-portfolio,.fy-brief-watch,.fy-brief-tile){
- --fy-read-ink:var(--product-ink);--fy-read-muted:var(--product-muted);--fy-read-link:var(--product-wine);--fy-read-up:#a62235;--fy-read-down:#126143
+ --fy-read-ink:var(--product-ink);--fy-read-muted:var(--product-muted);--fy-read-link:var(--product-wine);--fy-read-up:#8c1e2f;--fy-read-down:#104f38
 }
 .fayo-app.fy-product-shell .fy-main :is(.fy-distribution,.fy-close-watch,.fy-close-kpi,.fy-close-facts>div,.fy-close-items article,.fy-close-reason,.fy-kpi,.fy-news-item,.fy-holding-card,.fy-stock-card,.fy-decision-card,.fy-decision-empty,.fy-decision-linked,.fy-intelligence-panel,.fy-intelligence-center,.fy-brief-hero):where(:not(.fy-panel):not(.fy-card)){
  --fy-read-ink:#f3edf7;--fy-read-muted:#c8c0d4;--fy-read-link:#efbfdc;--fy-read-up:#ff9bb0;--fy-read-down:#83e5bf;color:var(--fy-read-ink)
 }
 .fayo-app.fy-product-shell .fy-main :is(.fy-home-section button.fy-home-stock,.fy-stock-grid button.fy-stock-card){
- --fy-read-ink:var(--product-ink);--fy-read-muted:var(--product-muted);--fy-read-link:var(--product-wine);--fy-read-up:#a62235;--fy-read-down:#126143;color:var(--fy-read-ink)
+ --fy-read-ink:var(--product-ink);--fy-read-muted:var(--product-muted);--fy-read-link:var(--product-wine);--fy-read-up:#8c1e2f;--fy-read-down:#104f38;color:var(--fy-read-ink);
+ /* A legacy background tween can expose light-palette text over a dark intermediate surface. */
+ transition-property:border-color,transform
 }
 .fayo-app.fy-product-shell .fy-main :is(.fy-detail-grid dt,.fy-facts dt,.fy-facts .fy-fact>span,.fy-reference-account-values dt,.fy-reference-sync-values dt,.fy-risk-statuses,.fy-section-heading p,.fy-home-position-count,.fy-decision-coverage,.fy-advanced>p,.fy-score-ring>small,.fy-eyebrow,.fy-empty-orbit,.fy-home-breadth-basis,.fy-count-strip span,.fy-market-ticker>div>span,.fy-market-ticker>div>small:not(.fy-positive):not(.fy-negative),.fy-reference-review-basis small){
  color:var(--fy-read-muted)
