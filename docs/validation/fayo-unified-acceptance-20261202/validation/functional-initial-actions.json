@@ -1,0 +1,208 @@
+{
+  "head": "ff0ffd09840e060f8b6c04ad13a359bc99736c21",
+  "serverSha256": "d1a72e3375e031d77e0d2053d728f6ae5571329630d13d2790df0813149aaec0",
+  "started": "2026-12-02T06:49:39.685Z",
+  "ended": "2026-12-02T06:49:41.721Z",
+  "network": "loopback-only",
+  "cases": {
+    "search": {
+      "passed": true,
+      "scope": "local HTTP, seeded market snapshot",
+      "details": {
+        "matched": 1,
+        "absent": 0
+      }
+    },
+    "kline": {
+      "passed": false,
+      "scope": "local HTTP, paged injected bars",
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n20 !== 10\n"
+    },
+    "analyze": {
+      "passed": true,
+      "scope": "local HTTP, average independently calculated",
+      "details": {
+        "code": "600000",
+        "ma5": 10.08
+      }
+    },
+    "marks": {
+      "passed": true,
+      "scope": "local HTTP, historical focus and private projection",
+      "details": {
+        "date": "2026-11-25",
+        "canSeePaper": false
+      }
+    },
+    "auctionLog": {
+      "passed": true,
+      "scope": "local HTTP, seeded original auction archive",
+      "details": {
+        "rows": 1,
+        "day": "20261125"
+      }
+    },
+    "auctionReview": {
+      "passed": true,
+      "scope": "local HTTP, event joined to its archived candle",
+      "details": {
+        "code": "600000",
+        "day": "20261125",
+        "close": 10
+      }
+    },
+    "strategyStats": {
+      "passed": true,
+      "scope": "local HTTP, explicitly attributed duplicate fixture",
+      "details": {
+        "distinct14": 1,
+        "rows14": 2,
+        "gpt": 1
+      }
+    },
+    "strategyDashboard": {
+      "passed": true,
+      "scope": "local HTTP, seeded market and candidate inputs",
+      "details": {
+        "candidates": 3,
+        "returned": 3,
+        "regime": "trend"
+      }
+    },
+    "backtestStart": {
+      "passed": true,
+      "scope": "local HTTP, original asynchronous engine",
+      "details": {
+        "universe": 3,
+        "samples": 117
+      }
+    },
+    "backtestRead": {
+      "passed": true,
+      "scope": "local HTTP, read completed run as viewer",
+      "details": {
+        "rows": 117,
+        "recordedAt": 1796194180677
+      }
+    },
+    "online": {
+      "passed": false,
+      "scope": "local HTTP, active fixture session list",
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(b.edit>=1)\n"
+    },
+    "source": {
+      "passed": true,
+      "scope": "local HTTP, compare exact bytes with disposable source",
+      "details": {
+        "file": "public/nova/market.js",
+        "sha256": "6c250b50b81d7711ac4f84005767d1457b14cc9d850c6bcb8efaf2fd6b6302cd"
+      }
+    },
+    "sourceSave": {
+      "passed": true,
+      "scope": "local HTTP, read back change and exact backup in disposable clone",
+      "details": {
+        "file": "public/nova/market.js",
+        "backup": "6c250b50b81d7711ac4f84005767d1457b14cc9d850c6bcb8efaf2fd6b6302cd",
+        "updated": "2b679a77fe750c225d6c857189f4b2960a7566295a5c2ad918479ff61e5aa982"
+      }
+    },
+    "sourceAll": {
+      "passed": true,
+      "scope": "local HTTP, export includes exact changed public text",
+      "details": {
+        "bytes": 7522565,
+        "filesListed": 528
+      }
+    },
+    "releaseRequests": {
+      "passed": true,
+      "scope": "local HTTP, reads isolated pending file",
+      "details": {
+        "count": 1,
+        "status": "pending"
+      }
+    },
+    "releaseUpdate": {
+      "passed": true,
+      "scope": "local HTTP, confirm synthetic row and verify archive",
+      "details": {
+        "stage": "confirmed",
+        "timeline": 1
+      }
+    },
+    "releasePublish": {
+      "passed": true,
+      "scope": "local primary, queues synthetic file with no consumer or release",
+      "details": {
+        "admitted": 1,
+        "repeated": 0,
+        "executed": 0
+      }
+    },
+    "pendingList": {
+      "passed": true,
+      "scope": "local HTTP, correlate newly requested viewer with pending list",
+      "details": {
+        "listed": true,
+        "stats": 1
+      }
+    },
+    "workbook": {
+      "passed": true,
+      "scope": "local HTTP, synthetic XLSX through Python importer",
+      "details": {
+        "rows": 2,
+        "duplicates": 1,
+        "persisted": false
+      }
+    },
+    "nativeDaily": {
+      "passed": false,
+      "scope": "local HTTP, 65 synthetic bars consumed by four native research rules",
+      "error": "AssertionError [ERR_ASSERTION]: 四套策略研究失败: 外部数据需要provider或datasetId以便追溯\n\nfalse !== true\n"
+    },
+    "complete": {
+      "passed": false,
+      "scope": "local HTTP, run research worker and reconcile derived paper and backtest books",
+      "error": "AssertionError [ERR_ASSERTION]: 外部数据需要provider或datasetId以便追溯\n\nfalse !== true\n"
+    },
+    "historicalPaper": {
+      "passed": false,
+      "scope": "local HTTP, advance private synthetic session, read hash, replay idempotently",
+      "error": "AssertionError [ERR_ASSERTION]: 外部数据需要provider或datasetId以便追溯\n\nfalse !== true\n"
+    },
+    "observedRegime": {
+      "passed": false,
+      "scope": "local HTTP, independently sourced scores plus explicit breadth rows",
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n"
+    },
+    "ruleComparison": {
+      "passed": true,
+      "scope": "local HTTP, independent condition boundaries",
+      "details": {
+        "gptRuleStatuses": [
+          "pass",
+          "fail",
+          "unknown"
+        ],
+        "rankingModified": false
+      }
+    },
+    "strategy36Catalog": {
+      "passed": true,
+      "scope": "local HTTP, unique rules and scope",
+      "details": {
+        "unique": 36
+      }
+    },
+    "strategy36Evaluate": {
+      "passed": true,
+      "scope": "local HTTP, stable missing-evidence boundary on empty stock facts",
+      "details": {
+        "matched": 0,
+        "canNotify": false
+      }
+    }
+  }
+}

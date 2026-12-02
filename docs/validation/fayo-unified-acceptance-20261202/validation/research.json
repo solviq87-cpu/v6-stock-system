@@ -1,0 +1,456 @@
+{
+  "observedUTC": "2026-12-02T06:42:49.508791+00:00",
+  "scope": "十项固定 Git 默认分支 HEAD 源文件与许可证静态复核。上游未执行，未克隆，未安装新包。",
+  "method": "先读取 GitHub repository、默认分支 commit 与该 commit 的完整 Git tree，再取选择的路径 blob。可复用字节验证相同的历史缓存。逐文件核验带长度前缀的 Git blob SHA-1 并计算 SHA-256。",
+  "sourceCount": 12,
+  "repositories": [
+    {
+      "repository": "TanStack/query",
+      "defaultBranch": "main",
+      "head": "e7916a9e2eb695531fe3aa7bc9983e3bc734889a",
+      "tree": "92d5ba15fe11d87bad8d84e5979bf342269afe57",
+      "commitDate": "2026-11-27T21:01:42Z",
+      "pushedAt": "2026-12-01T10:52:56Z",
+      "archived": false,
+      "disabled": false,
+      "githubLicense": "MIT",
+      "licenseFile": {
+        "path": "LICENSE",
+        "gitBlob": "1869e21fc3c80b3010c3e60c5ab6dda077ce1f22",
+        "sha256": "a405ee70c632bb938acb7ac5f210e814409b3760ea9d2329d8ed8ffcfd11a0e7",
+        "bytes": 1079,
+        "url": "https://github.com/TanStack/query/blob/e7916a9e2eb695531fe3aa7bc9983e3bc734889a/LICENSE"
+      },
+      "sources": [
+        {
+          "path": "packages/query-core/src/query.ts",
+          "gitBlob": "f120db64dc2d37d92f0cdc043e3b9f7c267beb00",
+          "sha256": "ce7aef025aff1b7c23af86d5f066a1d9bc98424665d9eed97e4ba821c8c01afe",
+          "bytes": 34380,
+          "url": "https://github.com/TanStack/query/blob/e7916a9e2eb695531fe3aa7bc9983e3bc734889a/packages/query-core/src/query.ts",
+          "observed": "Query.fetch 对同一查询复用正在执行的 Promise，允许显式取消后重新获取。",
+          "line": 720,
+          "lineUrl": "https://github.com/TanStack/query/blob/e7916a9e2eb695531fe3aa7bc9983e3bc734889a/packages/query-core/src/query.ts#L720"
+        }
+      ],
+      "licenseObserved": "MIT",
+      "applicableOriginalClauses": "04.4/04.5/05.7",
+      "fayoApplication": "createSessionRead 将同会话同项读取合并。各等待读取可独立取消，最后一位退出时才取消底层请求。",
+      "adoption": "核对既有实现，未引入查询缓存库。",
+      "costAndLimit": "私有状态须按身份隔离。全局缓存与自动重试会扩大过期持有时间和退订成本。",
+      "localSourceRevision": "bf538773d161aa2f5879466e927bc902c9808644",
+      "comparisonSources": [
+        "V6_BO/public/nova/client.js"
+      ],
+      "comparisonReceipts": [
+        "validation/coord-stack-config-http.json"
+      ]
+    },
+    {
+      "repository": "vercel/swr",
+      "defaultBranch": "main",
+      "head": "8148ef012fd5b317d1e8ec2da4b2ca0673f63c0f",
+      "tree": "517f666f4c7de18d83384c1e2587bcb40c5df154",
+      "commitDate": "2026-10-16T17:57:57Z",
+      "pushedAt": "2026-10-16T17:57:58Z",
+      "archived": false,
+      "disabled": false,
+      "githubLicense": "MIT",
+      "licenseFile": {
+        "path": "LICENSE",
+        "gitBlob": "11f712fa9dcefd3f7c2b83e0fe0d546277d81404",
+        "sha256": "2eb01c9bb506815f353fc3053a396b0a4ec1b15255cdcf292a437ecc9f5e6ae2",
+        "bytes": 1069,
+        "url": "https://github.com/vercel/swr/blob/8148ef012fd5b317d1e8ec2da4b2ca0673f63c0f/LICENSE"
+      },
+      "sources": [
+        {
+          "path": "src/index/use-swr.ts",
+          "gitBlob": "c275856d9afbc52eb3fe025ee6b9244cbc1fab18",
+          "sha256": "d98a8bb8a16136efa6a8df7c5941eb70ef0a284ad5e3aa15677e8628f2e1f28e",
+          "bytes": 33844,
+          "url": "https://github.com/vercel/swr/blob/8148ef012fd5b317d1e8ec2da4b2ca0673f63c0f/src/index/use-swr.ts",
+          "observed": "以 key 和起始标识追踪并发读取；后来的读取或变更胜出时舍弃旧结果。",
+          "line": 615,
+          "lineUrl": "https://github.com/vercel/swr/blob/8148ef012fd5b317d1e8ec2da4b2ca0673f63c0f/src/index/use-swr.ts#L615"
+        }
+      ],
+      "licenseObserved": "MIT",
+      "applicableOriginalClauses": "03.5/03.6/06.5",
+      "fayoApplication": "createLatestReadGuard 以请求键和令牌校验最新结果。状态重读时核对新版本，退出会话重置。",
+      "adoption": "借鉴竞态反例，沿用原守卫，未新增 React/SWR。",
+      "costAndLimit": "需覆盖数据更新与读取交错。股票、会话或权限不同的结果不可共享旧缓存。",
+      "localSourceRevision": "bf538773d161aa2f5879466e927bc902c9808644",
+      "comparisonSources": [
+        "V6_BO/public/nova/client.js"
+      ],
+      "comparisonReceipts": [
+        "validation/coord-stack-settings-crossing.json"
+      ]
+    },
+    {
+      "repository": "dunglas/mercure",
+      "defaultBranch": "main",
+      "head": "d24292e2fea03ea0700da198cd7c68612707d201",
+      "tree": "429cbeada4442770587e89fd0e08f319ec243d70",
+      "commitDate": "2026-12-01T18:11:45Z",
+      "pushedAt": "2026-12-01T20:51:11Z",
+      "archived": false,
+      "disabled": false,
+      "githubLicense": "AGPL-3.0",
+      "licenseFile": {
+        "path": "LICENSE",
+        "gitBlob": "be3f7b28e564e7dd05eaf59d64adba1a4065ac0e",
+        "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+        "bytes": 34523,
+        "url": "https://github.com/dunglas/mercure/blob/d24292e2fea03ea0700da198cd7c68612707d201/LICENSE"
+      },
+      "sources": [
+        {
+          "path": "subscribe.go",
+          "gitBlob": "70b287497c048263bd2df273b0fd0659723f0c1e",
+          "sha256": "47dab8e18fde118a81766960c361482fd5c405c280e21608ee001758c54d7d42",
+          "bytes": 28646,
+          "url": "https://github.com/dunglas/mercure/blob/d24292e2fea03ea0700da198cd7c68612707d201/subscribe.go",
+          "observed": "服务端解析 Last-Event-ID 用于重连定位，响应中的历史起点与订阅请求分开处理。",
+          "line": 632,
+          "lineUrl": "https://github.com/dunglas/mercure/blob/d24292e2fea03ea0700da198cd7c68612707d201/subscribe.go#L632"
+        }
+      ],
+      "licenseObserved": "AGPL-3.0",
+      "applicableOriginalClauses": "05.2/05.5/05.6",
+      "fayoApplication": "followStateStream 和 createStateEventGate 接受事件提示，断连或未知类型触发权威状态重读。当前事件流未承诺按 ID 补发完整业务历史。",
+      "adoption": "仅研究协议恢复边界，沿用已有 SSE。",
+      "costAndLimit": "单独 Hub 需代理与鉴权运维、历史保留及容量治理。未部署、复制或引入 AGPL 服务。",
+      "localSourceRevision": "bf538773d161aa2f5879466e927bc902c9808644",
+      "comparisonSources": [
+        "V6_BO/public/nova/client.js"
+      ],
+      "comparisonReceipts": [
+        "validation/coord-runs.json"
+      ]
+    },
+    {
+      "repository": "nats-io/nats-server",
+      "defaultBranch": "main",
+      "head": "eb880abba51145ece4d16c140a1d6f443e90a41b",
+      "tree": "324f91bf20b0e890db90f72f985b19dff1842641",
+      "commitDate": "2026-12-01T13:18:17Z",
+      "pushedAt": "2026-12-01T16:16:26Z",
+      "archived": false,
+      "disabled": false,
+      "githubLicense": "Apache-2.0",
+      "licenseFile": {
+        "path": "LICENSE",
+        "gitBlob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "bytes": 11357,
+        "url": "https://github.com/nats-io/nats-server/blob/eb880abba51145ece4d16c140a1d6f443e90a41b/LICENSE"
+      },
+      "sources": [
+        {
+          "path": "server/stream.go",
+          "gitBlob": "287b8b71789b086eccac04f1c01963761913c92c",
+          "sha256": "6c91dcdeae7ae43b1c50faf8dbe0a05306bf41aee04009f555bbb21b1cca6819",
+          "bytes": 317627,
+          "url": "https://github.com/nats-io/nats-server/blob/eb880abba51145ece4d16c140a1d6f443e90a41b/server/stream.go",
+          "observed": "JetStream 维护带流序列和时间的消息 ID 索引，按重复窗口清理老记录。",
+          "line": 5708,
+          "lineUrl": "https://github.com/nats-io/nats-server/blob/eb880abba51145ece4d16c140a1d6f443e90a41b/server/stream.go#L5708"
+        }
+      ],
+      "licenseObserved": "Apache-2.0",
+      "applicableOriginalClauses": "02.3/02.6/05.5",
+      "fayoApplication": "createStateEventGate 对传输 ID 有界去重。同 ID 不同类型触发重读，客户端只消费状态提示。",
+      "adoption": "仅研究去重窗口，未加入 NATS 或第二套总线。",
+      "costAndLimit": "消息保留、消费确认、磁盘和恢复须独立管理。窗口外重复及业务写入仍需处理。",
+      "localSourceRevision": "bf538773d161aa2f5879466e927bc902c9808644",
+      "comparisonSources": [
+        "V6_BO/public/nova/client.js"
+      ],
+      "comparisonReceipts": [
+        "validation/coord-runs.json"
+      ]
+    },
+    {
+      "repository": "open-telemetry/opentelemetry-js",
+      "defaultBranch": "main",
+      "head": "13443f6cb3a8cc2ea1e7bafa208f106598ba6fa0",
+      "tree": "d7c37c11fae8caa0ef6f64d7931e6481a045f283",
+      "commitDate": "2026-12-01T11:48:42Z",
+      "pushedAt": "2026-12-01T21:55:34Z",
+      "archived": false,
+      "disabled": false,
+      "githubLicense": "Apache-2.0",
+      "licenseFile": {
+        "path": "LICENSE",
+        "gitBlob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "bytes": 11357,
+        "url": "https://github.com/open-telemetry/opentelemetry-js/blob/13443f6cb3a8cc2ea1e7bafa208f106598ba6fa0/LICENSE"
+      },
+      "sources": [
+        {
+          "path": "packages/sdk-trace/src/export/BatchSpanProcessorBase.ts",
+          "gitBlob": "033504a084f79188cfde3ca9608e2e385809cb3a",
+          "sha256": "4d832b2c97119be67325e2235ce1f782233da974fc75479a2663afda8ab51efc",
+          "bytes": 8493,
+          "url": "https://github.com/open-telemetry/opentelemetry-js/blob/13443f6cb3a8cc2ea1e7bafa208f106598ba6fa0/packages/sdk-trace/src/export/BatchSpanProcessorBase.ts",
+          "observed": "批量处理器限定队列和导出规模，溢出计丢弃并按时刷新。",
+          "line": 113,
+          "lineUrl": "https://github.com/open-telemetry/opentelemetry-js/blob/13443f6cb3a8cc2ea1e7bafa208f106598ba6fa0/packages/sdk-trace/src/export/BatchSpanProcessorBase.ts#L113"
+        }
+      ],
+      "licenseObserved": "Apache-2.0",
+      "applicableOriginalClauses": "08.5/08.6/09.1/09.3",
+      "fayoApplication": "既有 runtime-trace 记录容量、丢弃及淘汰，worker-runtime-trace 校验执行关联。浏览器传输监视单独汇总连接与请求。",
+      "adoption": "核对既有有界观测，未安装 SDK 或外部采集器。",
+      "costAndLimit": "外发遥测会增加序列化、网络、授权与隐私成本。缺失跨度不能填成业务成功。",
+      "localSourceRevision": "bf538773d161aa2f5879466e927bc902c9808644",
+      "comparisonSources": [
+        "V6_BO/src/core/runtime-trace.js",
+        "V6_BO/src/server/worker-runtime-trace.js",
+        "V6_BO/public/nova/client.js"
+      ],
+      "comparisonReceipts": [
+        "validation/coord-runs.json"
+      ]
+    },
+    {
+      "repository": "json-schema-org/json-schema-spec",
+      "defaultBranch": "main",
+      "head": "6c537d36f4781f48c27015e7f2bddaf7bcac0308",
+      "tree": "1580eb2600e1b67c9fa41fa85b843b2c318ed1b2",
+      "commitDate": "2026-11-19T21:24:09Z",
+      "pushedAt": "2026-11-19T21:24:09Z",
+      "archived": false,
+      "disabled": false,
+      "githubLicense": "NOASSERTION",
+      "licenseFile": {
+        "path": "LICENSE",
+        "gitBlob": "7d4605f1256bc903244a12288e2bb0fd72ccf01a",
+        "sha256": "909b25a80d4945b21d3adb2fb17f90bf592e0274bdf117c069c088a8e44dc7b6",
+        "bytes": 11739,
+        "url": "https://github.com/json-schema-org/json-schema-spec/blob/6c537d36f4781f48c27015e7f2bddaf7bcac0308/LICENSE"
+      },
+      "sources": [
+        {
+          "path": "specs/jsonschema-validation.md",
+          "gitBlob": "bab55d6f5462a02f93576ffefe450a9a20f0b7c1",
+          "sha256": "deef53c28a90bb5393abb7c818e2c7e86a7013cc5ee5cae6ca3e8b05d92ce3cf",
+          "bytes": 39616,
+          "url": "https://github.com/json-schema-org/json-schema-spec/blob/6c537d36f4781f48c27015e7f2bddaf7bcac0308/specs/jsonschema-validation.md",
+          "observed": "required 要求属性存在，type 单独约束类型。属性存在并不能证明业务数值有效或新鲜。",
+          "line": 289,
+          "lineUrl": "https://github.com/json-schema-org/json-schema-spec/blob/6c537d36f4781f48c27015e7f2bddaf7bcac0308/specs/jsonschema-validation.md#L289"
+        }
+      ],
+      "licenseObserved": "根 LICENSE 含 BSD 三条款及 AFL-3.0 两段，GitHub 为 NOASSERTION",
+      "applicableOriginalClauses": "07.1/07.2/07.8",
+      "fayoApplication": "assertAuthoritySnapshot 校验结构、版本、角色与字段边界。原117能力的角色、读取与业务形态分列。",
+      "adoption": "借鉴必需字段和类型的区分，未把上游 HEAD 草案指定为生产协议。",
+      "costAndLimit": "需明确方言、扩展、单位及兼容策略。草案与既有接口版本不自动等价。",
+      "localSourceRevision": "bf538773d161aa2f5879466e927bc902c9808644",
+      "comparisonSources": [
+        "V6_BO/public/nova/client.js"
+      ],
+      "comparisonReceipts": [
+        "validation/api-contracts.json",
+        "validation/api-audit.md"
+      ]
+    },
+    {
+      "repository": "ajv-validator/ajv",
+      "defaultBranch": "master",
+      "head": "f177fe323420ccb23e1a79445fd470cbf80aee7c",
+      "tree": "38378e369677957a50cde3e0673a94b4c7918621",
+      "commitDate": "2026-04-24T13:46:21Z",
+      "pushedAt": "2026-09-06T19:59:32Z",
+      "archived": false,
+      "disabled": false,
+      "githubLicense": "MIT",
+      "licenseFile": {
+        "path": "LICENSE",
+        "gitBlob": "139162ad2c389a18d3d66e159a2821b2e40087fc",
+        "sha256": "a05350a88e318e4f5f2c2a1ff1e2e88daa4dd38e6e78b71cccae422bdc762cc3",
+        "bytes": 1090,
+        "url": "https://github.com/ajv-validator/ajv/blob/f177fe323420ccb23e1a79445fd470cbf80aee7c/LICENSE"
+      },
+      "sources": [
+        {
+          "path": "lib/vocabularies/validation/required.ts",
+          "gitBlob": "fea7367ed7b8f0cfeee2a73a1cecaca7f8c0c115",
+          "sha256": "73f26a08d78ace7a164eca526843086bfbb986799d9a7ecc02fb67a87d2456aa",
+          "bytes": 2961,
+          "url": "https://github.com/ajv-validator/ajv/blob/f177fe323420ccb23e1a79445fd470cbf80aee7c/lib/vocabularies/validation/required.ts",
+          "observed": "required 在失败路径报告缺失属性。",
+          "line": 68,
+          "lineUrl": "https://github.com/ajv-validator/ajv/blob/f177fe323420ccb23e1a79445fd470cbf80aee7c/lib/vocabularies/validation/required.ts#L68"
+        },
+        {
+          "path": "lib/vocabularies/applicator/additionalProperties.ts",
+          "gitBlob": "bfb511ce5100f4902f0f9c17ce7d7886e95fcabc",
+          "sha256": "1ea5e25fd12131cae2278b7fc4fda354dad5a60d65234b67aaa09adf10268f55",
+          "bytes": 3782,
+          "url": "https://github.com/ajv-validator/ajv/blob/f177fe323420ccb23e1a79445fd470cbf80aee7c/lib/vocabularies/applicator/additionalProperties.ts",
+          "observed": "额外字段是否被删除依赖 removeAdditional 等选项，校验可改变对象。",
+          "line": 73,
+          "lineUrl": "https://github.com/ajv-validator/ajv/blob/f177fe323420ccb23e1a79445fd470cbf80aee7c/lib/vocabularies/applicator/additionalProperties.ts#L73"
+        }
+      ],
+      "licenseObserved": "MIT",
+      "applicableOriginalClauses": "03.8/07.2/07.4/八.12/八.13",
+      "fayoApplication": "现有快照守卫直接拒绝不合法结构、角色不符及未授权字段；业务层单测区分零和有效空集。",
+      "adoption": "核对失败语义。沿用既有校验，未新装或生成 Ajv 校验器。",
+      "costAndLimit": "默认填充、强制类型或删字段可能隐藏原始异常，还需维护 schema 和编译产物。",
+      "localSourceRevision": "bf538773d161aa2f5879466e927bc902c9808644",
+      "comparisonSources": [
+        "V6_BO/public/nova/client.js"
+      ],
+      "comparisonReceipts": [
+        "validation/api-behavior.json",
+        "validation/api-contracts.json"
+      ]
+    },
+    {
+      "repository": "pact-foundation/pact-js",
+      "defaultBranch": "master",
+      "head": "0babd579233dc17e856385db91aa09697ba78f12",
+      "tree": "9ba6b766064c477c20ad5350f0b74c65d00526f7",
+      "commitDate": "2026-12-01T09:57:27Z",
+      "pushedAt": "2026-12-01T18:32:55Z",
+      "archived": false,
+      "disabled": false,
+      "githubLicense": "NOASSERTION",
+      "licenseFile": {
+        "path": "LICENSE",
+        "gitBlob": "edc428595ac289f68995ee538b504ee1752f78ae",
+        "sha256": "bcd35c57cd47b43fa8ed9fff0acfb49edd3444ece0d8a2f531ddada85f0e6479",
+        "bytes": 1085,
+        "url": "https://github.com/pact-foundation/pact-js/blob/0babd579233dc17e856385db91aa09697ba78f12/LICENSE"
+      },
+      "sources": [
+        {
+          "path": "src/dsl/verifier/verifier.ts",
+          "gitBlob": "6c2d05addcf41b5fa1be751edfec732646e48d75",
+          "sha256": "d19939c78c2d4efc0596b62443868b8df3a72c4b4711f67f1ec48257eb7e8359",
+          "bytes": 4763,
+          "url": "https://github.com/pact-foundation/pact-js/blob/0babd579233dc17e856385db91aa09697ba78f12/src/dsl/verifier/verifier.ts",
+          "observed": "验证器启动代理并在就绪后核对提供端，保留 hooks 失败。",
+          "line": 83,
+          "lineUrl": "https://github.com/pact-foundation/pact-js/blob/0babd579233dc17e856385db91aa09697ba78f12/src/dsl/verifier/verifier.ts#L83"
+        },
+        {
+          "path": "src/dsl/verifier/proxy/stateHandler/setupStates.ts",
+          "gitBlob": "200a7cf90b856fc012a741113f099259a5cf3a8d",
+          "sha256": "e5a5b1985be83075a396ae83a4bd7aa6a694da83176c92855b11e9460fa61125",
+          "bytes": 1618,
+          "url": "https://github.com/pact-foundation/pact-js/blob/0babd579233dc17e856385db91aa09697ba78f12/src/dsl/verifier/proxy/stateHandler/setupStates.ts",
+          "observed": "按提供端状态执行 setup/teardown。",
+          "line": 21,
+          "lineUrl": "https://github.com/pact-foundation/pact-js/blob/0babd579233dc17e856385db91aa09697ba78f12/src/dsl/verifier/proxy/stateHandler/setupStates.ts#L21"
+        }
+      ],
+      "licenseObserved": "根 LICENSE 明列 MIT，GitHub 为 NOASSERTION",
+      "applicableOriginalClauses": "07.3/07.5/八.12/八.14",
+      "fayoApplication": "隔离进程分别验证读取、权限拒绝与具有持久状态变化的原 HTTP 动作，再由消费者核对读回。",
+      "adoption": "借鉴按前置状态和业务回执拆开验收，未引入 Pact Broker、代理或原生 CLI。",
+      "costAndLimit": "只覆盖约定交互。测试数据漂移会掩盖提供端差异。不能由契约通过推断手机收件。",
+      "localSourceRevision": "bf538773d161aa2f5879466e927bc902c9808644",
+      "comparisonSources": [
+        "V6_BO/tests/fayo-realtime-coordination.test.mjs"
+      ],
+      "comparisonReceipts": [
+        "validation/api-actions.json",
+        "validation/api-behavior.json"
+      ]
+    },
+    {
+      "repository": "microsoft/playwright",
+      "defaultBranch": "main",
+      "head": "6160f8f2f0c64f7c680f8dc8755ce64b3f0b80e9",
+      "tree": "f7583d5e4820248f8e460568653139df1642404a",
+      "commitDate": "2026-12-02T01:36:21Z",
+      "pushedAt": "2026-12-02T05:52:57Z",
+      "archived": false,
+      "disabled": false,
+      "githubLicense": "Apache-2.0",
+      "licenseFile": {
+        "path": "LICENSE",
+        "gitBlob": "df112373eb2e23e459bf93ec412be1764dc5a38b",
+        "sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb",
+        "bytes": 11601,
+        "url": "https://github.com/microsoft/playwright/blob/6160f8f2f0c64f7c680f8dc8755ce64b3f0b80e9/LICENSE"
+      },
+      "sources": [
+        {
+          "path": "packages/playwright-core/src/client/browserContext.ts",
+          "gitBlob": "e4eaf80dc7914eaf5108f0d0213ae3915042ad27",
+          "sha256": "79c6ab00363d878bc692e3c19cb993294c902963229be693ba67a1fa19264a23",
+          "bytes": 26884,
+          "url": "https://github.com/microsoft/playwright/blob/6160f8f2f0c64f7c680f8dc8755ce64b3f0b80e9/packages/playwright-core/src/client/browserContext.ts",
+          "observed": "BrowserContext 在独立上下文中开页，可显式清理 cookie、读取上下文存储状态。",
+          "line": 315,
+          "lineUrl": "https://github.com/microsoft/playwright/blob/6160f8f2f0c64f7c680f8dc8755ce64b3f0b80e9/packages/playwright-core/src/client/browserContext.ts#L315"
+        }
+      ],
+      "licenseObserved": "Apache-2.0",
+      "applicableOriginalClauses": "八.8/八.10/八.16/八.17",
+      "fayoApplication": "仓库已有浏览器驱动运行 Chromium，会话隔离与页面操作复用原调用，桌面及手机视口分别测绘。",
+      "adoption": "沿用已安装测试工具，本轮未升级。固定上游源码仅用于核对设计。",
+      "costAndLimit": "浏览器、字体与显示环境有运行成本。桌面 Chromium 的手机尺寸不涵盖 iOS、系统手势或手机收件。",
+      "localSourceRevision": "bf538773d161aa2f5879466e927bc902c9808644",
+      "comparisonSources": [
+        "V6_BO/scripts/fayo-browser-check.js",
+        "V6_BO/scripts/fayo-settings-browser-check.js"
+      ],
+      "comparisonReceipts": [
+        "validation/regression-initial/manifest.json",
+        "validation/visual-safe-area.json"
+      ]
+    },
+    {
+      "repository": "grafana/k6",
+      "defaultBranch": "master",
+      "head": "9ef3a72591c74af04a930f83e3b12cfa0f09841d",
+      "tree": "e2d631fc6446251936dcbc9d89a3260544520a01",
+      "commitDate": "2026-11-30T03:02:22Z",
+      "pushedAt": "2026-12-01T00:01:44Z",
+      "archived": false,
+      "disabled": false,
+      "githubLicense": "AGPL-3.0",
+      "licenseFile": {
+        "path": "LICENSE.md",
+        "gitBlob": "7aab016207a3260e8fd41b70884fd24041090745",
+        "sha256": "45bd5efa5e66840e253253f3cc172d07213cb812206cda7bb71cd5b9dbd5a985",
+        "bytes": 34280,
+        "url": "https://github.com/grafana/k6/blob/9ef3a72591c74af04a930f83e3b12cfa0f09841d/LICENSE.md"
+      },
+      "sources": [
+        {
+          "path": "lib/executor/constant_arrival_rate.go",
+          "gitBlob": "9ce041c9fe11c1c10603d3ec36ee26887f7261b1",
+          "sha256": "470fc72e2e1fe47295282487d3c0d1558a2ee27951a4e602cb7d639268c167ce",
+          "bytes": 12817,
+          "url": "https://github.com/grafana/k6/blob/9ef3a72591c74af04a930f83e3b12cfa0f09841d/lib/executor/constant_arrival_rate.go",
+          "observed": "固定到达率按时产生迭代；无空闲 VU 时计 dropped_iterations，并处理允许的扩容。",
+          "line": 333,
+          "lineUrl": "https://github.com/grafana/k6/blob/9ef3a72591c74af04a930f83e3b12cfa0f09841d/lib/executor/constant_arrival_rate.go#L333"
+        }
+      ],
+      "licenseObserved": "AGPL-3.0",
+      "applicableOriginalClauses": "八.25/八.26/十一.2/十一.3/十一.11/十一.12",
+      "fayoApplication": "既有 Node 以相同输入比较同会话并发读取，记录波次、峰值、请求及解析数、耗时与 CPU。小规模隔离 HTTP 另列。",
+      "adoption": "参考到达率与丢弃的统计分母。Node 闭环波次未模拟固定到达率，本轮未运行 k6。",
+      "costAndLimit": "外部行情与飞书不承受压测。AGPL 工具未纳入生产，资源上限与长期尾延迟仍需持续观测。",
+      "localSourceRevision": "bf538773d161aa2f5879466e927bc902c9808644",
+      "comparisonSources": [
+        "V6_BO/scripts/fayo-coordination-benchmark.cjs"
+      ],
+      "comparisonReceipts": [
+        "validation/coord-stack-benchmark.json",
+        "validation/coord-stack-config-http.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "scope": "Isolated native combined candidate before repairs. Results do not certify subsequent snapshots or deployed devices.",
+  "fullSuiteRun": false,
+  "sha": "bf538773d161aa2f5879466e927bc902c9808644",
+  "V6_BO": "4953bd2f04a81364b71ab07b1d8f75a7227324b2",
+  "nativeNode": "22.23.5",
+  "browser": "Chromium 156.0.8078.79 via Playwright 1.62.1",
+  "runs": {
+    "native": {
+      "checkout": "/tmp/fayo-ui-initial-bf53877",
+      "sha": "bf538773d161aa2f5879466e927bc902c9808644",
+      "V6_BO": "4953bd2f04a81364b71ab07b1d8f75a7227324b2",
+      "args": [
+        "node",
+        "V6_BO/scripts/fayo-session-paths-browser-check.js"
+      ],
+      "start": "2026-12-02T06:18:05.338380+00:00",
+      "end": "2026-12-02T06:18:22.737832+00:00",
+      "wallSeconds": 17.39965406700003,
+      "cpuSeconds": 13.305539,
+      "peakProcessRssKiB": 200996,
+      "exitCode": 0,
+      "logSha256": "7776de60beed767ac192eeae8e1e29ce215aca13670cbb22db5ecab8b4c2f7e7",
+      "logArtifact": {
+        "file": "native.log.gz",
+        "rawBytes": 562,
+        "rawSha256": "7776de60beed767ac192eeae8e1e29ce215aca13670cbb22db5ecab8b4c2f7e7",
+        "gzipSha256": "5cb1371cbc00ce9c433932371142ff483877c14b1dfd4d2894249e42b7d1d6c0"
+      },
+      "paths": {
+        "file": "native-paths.json",
+        "width1440": 16,
+        "width390": 16,
+        "pageErrors": [],
+        "externalRequests": []
+      },
+      "screenshots": [
+        {
+          "file": "native-screenshots/1440-chart.png",
+          "sha256": "d73943a4f7438022fb4a143a7ddc1d48d73cd6f8fd46d35a04d83c0504791b1b"
+        },
+        {
+          "file": "native-screenshots/1440-risk.png",
+          "sha256": "111e29493d4cb67377de6ccf7b61cfa98230d2b7ca31c5208db78d203d58e9ce"
+        },
+        {
+          "file": "native-screenshots/1440-signed-out-peer.png",
+          "sha256": "19b1cca0b875b90f2ac65b4efc627a738104425871b51f5aa4448855c01efc3f"
+        },
+        {
+          "file": "native-screenshots/390-chart.png",
+          "sha256": "bd765ad256d8ed3641b594e91e58bd040dae4f2a368f5a603c923371d5113d82"
+        },
+        {
+          "file": "native-screenshots/390-risk.png",
+          "sha256": "a2dc6e49adc615d16174304e54bd8119a77305ae132c528966cd2c22c42a5d5b"
+        },
+        {
+          "file": "native-screenshots/390-signed-out-peer.png",
+          "sha256": "395a089d1fee9c8bcc53484c1384d06e3ebc81f2b9da4c1ae7960ba226fae0fe"
+        }
+      ]
+    },
+    "settings": {
+      "checkout": "/tmp/fayo-ui-initial-bf53877",
+      "sha": "bf538773d161aa2f5879466e927bc902c9808644",
+      "V6_BO": "4953bd2f04a81364b71ab07b1d8f75a7227324b2",
+      "args": [
+        "node",
+        "V6_BO/scripts/fayo-settings-browser-check.js"
+      ],
+      "start": "2026-12-02T06:18:05.338348+00:00",
+      "end": "2026-12-02T06:18:19.245351+00:00",
+      "wallSeconds": 13.907064271999843,
+      "cpuSeconds": 8.168424,
+      "peakProcessRssKiB": 171864,
+      "exitCode": 1,
+      "logSha256": "54c8883c4704707081576c231bd182da67dd089d296a0badebfcd475e7e77206",
+      "logArtifact": {
+        "file": "settings.log.gz",
+        "rawBytes": 140,
+        "rawSha256": "54c8883c4704707081576c231bd182da67dd089d296a0badebfcd475e7e77206",
+        "gzipSha256": "ddcbe1b6f4ee5bf9b171e51281b96613d20499bd838cf66f31e0b81103046ce8"
+      }
+    },
+    "target": {
+      "checkout": "/tmp/fayo-ui-initial-bf53877",
+      "sha": "bf538773d161aa2f5879466e927bc902c9808644",
+      "V6_BO": "4953bd2f04a81364b71ab07b1d8f75a7227324b2",
+      "args": [
+        "node",
+        "--test",
+        "--test-concurrency=2",
+        "--test-reporter=tap",
+        "V6_BO/scripts/fayo-api-inventory.test.cjs",
+        "V6_BO/scripts/fayo-release-handoff.test.cjs",
+        "V6_BO/tests/app-version-consistency.test.js",
+        "V6_BO/tests/c-risk-view-ci-integrity.test.js",
+        "V6_BO/tests/c-risk-workbench-read-scope.test.js",
+        "V6_BO/tests/fayo-account-readout.test.mjs",
+        "V6_BO/tests/fayo-client.test.js",
+        "V6_BO/tests/fayo-home-offline-connection.test.js",
+        "V6_BO/tests/fayo-home-selection.test.js",
+        "V6_BO/tests/fayo-mobile-viewport.test.mjs",
+        "V6_BO/tests/fayo-network-stream-lifecycle.test.mjs",
+        "V6_BO/tests/fayo-product-contract.test.js",
+        "V6_BO/tests/fayo-push-log-readout.test.mjs",
+        "V6_BO/tests/fayo-readiness-diagnostics.test.mjs",
+        "V6_BO/tests/fayo-realtime-coordination.test.mjs",
+        "V6_BO/tests/fayo-session-read.test.mjs",
+        "V6_BO/tests/fayo-shared-authority-http.test.js",
+        "V6_BO/tests/fayo-transport-observation.test.mjs",
+        "V6_BO/tests/fayo-user-config-evidence.test.js",
+        "V6_BO/tests/fayo-ux-acceptance-group1.test.mjs",
+        "V6_BO/tests/fayo-ux-depth-batch1.test.mjs",
+        "V6_BO/tests/fayo-ux-depth-batch2.test.mjs",
+        "V6_BO/tests/fayo-ux-depth-batch7.test.mjs",
+        "V6_BO/tests/fayo-ux-depth-batch8.test.mjs",
+        "V6_BO/tests/fayo-ux-market-reading.test.mjs",
+        "V6_BO/tests/fayo-ux-push-reading.test.mjs",
+        "V6_BO/tests/fayo-ux-readiness-gaps.test.mjs",
+        "V6_BO/tests/fayo-ux-reading-mode.test.mjs",
+        "V6_BO/tests/feishu-route-diagnostics.test.js",
+        "V6_BO/tests/feishu-server-transport.test.js",
+        "V6_BO/tests/function-integration-notification-recovery.test.js",
+        "V6_BO/tests/investment-assistant-message.test.js",
+        "V6_BO/tests/optimization-legacy-audit-compatibility.test.js",
+        "V6_BO/tests/private-send-audit-consistency.test.js",
+        "V6_BO/tests/release-provenance.test.js",
+        "V6_BO/tests/settings-continuity-audit.test.js",
+        "V6_BO/tests/sse-broadcast-revocation.test.js",
+        "V6_BO/tests/task5-offline-shell.test.js",
+        "V6_BO/tests/v6-studio-fixture-version.test.js",
+        "V6_BO/tests/v6-terminal-workbench.test.js"
+      ],
+      "start": "2026-12-02T06:17:07.740691+00:00",
+      "end": "2026-12-02T06:17:14.589201+00:00",
+      "wallSeconds": 6.848660016999929,
+      "cpuSeconds": 8.846262,
+      "peakProcessRssKiB": 126576,
+      "exitCode": 1,
+      "logSha256": "0e01877a4201fdedadb678ce9c386137f33efeaa70ed02c154d8330eacbb8296",
+      "logArtifact": {
+        "file": "target.log.gz",
+        "rawBytes": 166973,
+        "rawSha256": "0e01877a4201fdedadb678ce9c386137f33efeaa70ed02c154d8330eacbb8296",
+        "gzipSha256": "73b0f0c83278d65aabe29542b1fc0858538b342e8a21f13356995d799e960a12"
+      },
+      "tap": {
+        "tests": 381,
+        "pass": 380,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "version-contract": {
+      "checkout": "/tmp/fayo-ui-initial-bf53877",
+      "sha": "bf538773d161aa2f5879466e927bc902c9808644",
+      "V6_BO": "4953bd2f04a81364b71ab07b1d8f75a7227324b2",
+      "args": [
+        "node",
+        "/tmp/fayo-ui-regression/version_observation.cjs"
+      ],
+      "start": "2026-12-02T06:21:15.122933+00:00",
+      "end": "2026-12-02T06:21:17.392440+00:00",
+      "wallSeconds": 2.2695138839999345,
+      "cpuSeconds": 1.043594,
+      "peakProcessRssKiB": 102960,
+      "exitCode": 0,
+      "logSha256": "02a27d31d2b3bf3cfca8d0a1d1094a15b377c3cbc1b5122b7d962cfe7e504d61",
+      "observationArtifact": {
+        "file": "version-contract.json",
+        "sha256": "02a27d31d2b3bf3cfca8d0a1d1094a15b377c3cbc1b5122b7d962cfe7e504d61"
+      }
+    },
+    "versions": {
+      "checkout": "/tmp/fayo-ui-initial-bf53877",
+      "sha": "bf538773d161aa2f5879466e927bc902c9808644",
+      "V6_BO": "4953bd2f04a81364b71ab07b1d8f75a7227324b2",
+      "args": [
+        "node",
+        "V6_BO/tests/full-server-isolated-smoke.js"
+      ],
+      "start": "2026-12-02T06:18:05.344871+00:00",
+      "end": "2026-12-02T06:18:06.385617+00:00",
+      "wallSeconds": 1.0407953720000478,
+      "cpuSeconds": 1.005483,
+      "peakProcessRssKiB": 104604,
+      "exitCode": 0,
+      "logSha256": "34bdb20db658c23f0025fed165136ac2d975660f36a6593f292f4201f4660aa9",
+      "logArtifact": {
+        "file": "versions.log.gz",
+        "rawBytes": 200,
+        "rawSha256": "34bdb20db658c23f0025fed165136ac2d975660f36a6593f292f4201f4660aa9",
+        "gzipSha256": "38b034059eb4c49c7eac29fb784e27a3a1a3805e914ae3aa6174d81656680880"
+      }
+    }
+  }
+}

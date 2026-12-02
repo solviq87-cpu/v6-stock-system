@@ -1,0 +1,21 @@
+{
+  "checkout": "/workspace/fayo-ui-integration",
+  "sha": "ff0ffd09840e060f8b6c04ad13a359bc99736c21",
+  "V6_BO": "1323b6a7ec5b32ae6a6267e81b790cea3d165e85",
+  "args": [
+    "node",
+    "--test",
+    "V6_BO/scripts/build-fayo-static.test.js",
+    "V6_BO/tests/fayo-realtime-coordination.test.mjs",
+    "V6_BO/tests/research-cache-version-parity.test.js",
+    "V6_BO/tests/fayo-home-offline-connection.test.js",
+    "V6_BO/tests/feishu-route-diagnostics.test.js"
+  ],
+  "start": "2026-12-02T06:55:04.068327+00:00",
+  "end": "2026-12-02T06:55:07.314024+00:00",
+  "wallSeconds": 3.245742441999937,
+  "cpuSeconds": 4.300284,
+  "peakProcessRssKiB": 285696,
+  "exitCode": 0,
+  "logSha256": "bd03ccd3a8342ae7a65681820170858a89e3cfb98ae211ea61e93389842cd240"
+}
