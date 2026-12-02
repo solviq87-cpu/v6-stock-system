@@ -278,6 +278,54 @@ async function checkHomeUpdates(page){
  assert.ok(result.refusedUnproven,'a same-day amount without source, unit, method and receipt evidence never becomes a funds ranking');
 }
 
+async function verifyMobileShell(page,width){
+ if(width>820)return null;
+ const result=await page.evaluate(()=>{
+  const root=document.documentElement,keys=['--fy-safe-top','--fy-safe-bottom','--fy-safe-left','--fy-safe-right'];
+  for(const [i,key]of keys.entries())root.style.setProperty(key,['24px','20px','8px','8px'][i]);
+  try{
+   const header=document.querySelector('.fy-header'),dock=document.querySelector('.fy-dock');
+   const bounds=header.getBoundingClientRect(),bottom=dock.getBoundingClientRect();
+   const controls=[...header.querySelectorAll('.fy-actions button'),...dock.querySelectorAll('button')].map(button=>{
+    const r=button.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    return {width:r.width,height:r.height,top:r.top,bottom:r.bottom,hit:!!hit&&button.contains(hit)};
+   });
+   return {headerTop:bounds.top,headerPadding:parseFloat(getComputedStyle(header).paddingTop),
+    dockPadding:parseFloat(getComputedStyle(dock).paddingBottom),dockBottom:bottom.bottom,
+    viewportHeight:innerHeight,controls,overflow:root.scrollWidth-innerWidth};
+  }finally{for(const key of keys)root.style.removeProperty(key);}
+ });
+ assert.ok(result.headerTop>=-1&&result.headerPadding>=24&&result.dockPadding>=20,'emulated environment insets reserve real layout space');
+ assert.ok(result.overflow<=1&&result.dockBottom<=result.viewportHeight+1,'safe-area simulation keeps shell in viewport');
+ assert.equal(result.controls.length,9,'all four top and five dock actions remain accessible');
+ for(const item of result.controls)assert.ok(item.width>=44&&item.height>=44&&item.hit&&item.top>=0&&item.bottom<=result.viewportHeight+1,'unobstructed touch target '+JSON.stringify(item));
+ return result;
+}
+async function verifyProductReading(page,selector,label,minimum=1){
+ const result=await page.locator(selector).evaluateAll(nodes=>{
+  const luminance=color=>{
+   const v=color.match(/^rgb\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*\)$/);
+   if(!v)return null;
+   const [r,g,b]=v.slice(1).map(Number).map(x=>{const t=x/255;return t<=.04045?t/12.92:((t+.055)/1.055)**2.4});
+   return .2126*r+.7152*g+.0722*b;
+  };
+  return nodes.filter(n=>n.textContent.trim()&&n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden').map(n=>{
+   const fg=getComputedStyle(n).color;
+   let bg=null;
+   for(let p=n;p;p=p.parentElement){
+    const style=getComputedStyle(p);
+    if(style.backgroundImage!=='none'){break;}
+    if(luminance(style.backgroundColor)!==null){bg=style.backgroundColor;break;}
+    if(style.backgroundColor!=='rgba(0, 0, 0, 0)'&&style.backgroundColor!=='transparent')break;
+   }
+   const a=luminance(fg),b=bg===null?null:luminance(bg);
+   return {tag:n.tagName,text:n.textContent.trim().slice(0,60),contrast:a===null||b===null?null:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+  });
+ });
+ assert.ok(result.length>=minimum,label+' must exercise real rendered text');
+ assert.ok(result.every(r=>r.contrast!==null&&r.contrast>=4.5),label+' reading contrast: '+JSON.stringify(result));
+ return result;
+}
 async function geometry(page,label){
  const result=await page.evaluate(()=>{
   const visible=node=>{const r=node.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(node).visibility!=='hidden';};
@@ -388,18 +436,32 @@ async function checkWorkspaceTabs(page,width){
     await page.waitForFunction(value=>location.hash==='#/'+value&&
      document.querySelector('.fy-workspace-nav [aria-current="page"]')?.dataset.workspaceRoute===value&&
      !!document.querySelector('.fy-main>:not(.fy-loading)'),child);
+    assert.equal(await page.locator('.fy-main').getAttribute('data-fy-current-route'),child,'visible workspace records the actual destination');
     assert.ok(['lab/strategies','settings/channels','opportunities/scan'].includes(child)||await tabs.locator('[data-current="true"]').getAttribute('data-workspace-tab')===label);
     assert.doesNotMatch(await page.locator('.fy-main').innerText(),/该工作空间暂时未能打开/);
     if(child==='assets/paper'){
      await page.getByRole('img',{name:'模拟账户已实现收益曲线'}).waitFor();
      assert.match(await page.locator('.fy-observed-line figcaption').first().innerText(),/345.67/);
     }
-    if(child==='inbox/all')await page.getByText(/私密飞书 · 未配置/).waitFor();
+    if(child==='inbox/all')await page.getByText(/私密飞书 · 配置状态待核验/).waitFor();
     if(child==='lab/strategies'){
      const rules=page.locator('.fy-strategy-workbenches>section').first();
      await rules.getByText('合成封存测试股票',{exact:false}).first().waitFor();
      assert.equal(await rules.getByText('2 / 4 项有证据',{exact:true}).count(),4);
      assert.equal(await page.locator('.fy-main input[type="file"]:visible').count(),0);
+    }
+    if(child==='pulse/market-overview'){
+     await page.locator('.fy-market-workspace .fy-overview-six>article').first().waitFor();
+     await verifyProductReading(page,'.fy-market-workspace .fy-overview-six>article :is(h3,p,strong,b,small)','market sentiment and risk '+width,3);
+     await page.screenshot({path:path.join(output,'market-reading-'+width+'.png'),fullPage:false});
+    }
+    if(child==='opportunities/ranked'){
+     await verifyProductReading(page,'.fy-system-picks .fy-view-heading>div>p','picks source caption '+width);
+    }
+    if(child==='pulse/review'){
+     await page.locator('.fy-close-phase>strong').waitFor();
+     await verifyProductReading(page,'.fy-close-review .fy-close-phase>strong','close phase badge '+width);
+     await verifyProductReading(page,'.fy-close-review .fy-close-phase>p,.fy-close-review .fy-close-links>a','close source reading '+width,0);
     }
     await geometry(page,'workspace-'+child+'-'+width);
    }
@@ -427,12 +489,44 @@ const runChecks=async()=>{
    const page=await context.newPage(),errors=[],external=[];
    page.on('pageerror',error=>errors.push(error.message));
    await page.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!==origin){external.push(url.href);return route.abort();}return route.continue();});
-   const before=requests.length;
+   const before=requests.length,entryStarted=performance.now();
    const streamRequest=page.waitForRequest(request=>new URL(request.url()).pathname==='/api/stream').catch(()=>null);
    await page.goto(origin+(width<500?'/m':'/'));
    await page.locator('.fy-header').waitFor({state:'visible'});
    await page.locator('.fy-product-title').getByRole('heading',{name:'决策首页',exact:true}).waitFor();
    assert.equal(await page.title(),'决策首页 · 绯曜 FAYO');
+   const entryReadyMs=Math.round(performance.now()-entryStarted);
+   // Exercise the actual shared control, including dynamically mounted and
+   // unmarked native details. Remove the isolated fixture before screenshots.
+   if(width===390||width===1366||width===1440){
+    const plain=page.getByRole('button',{name:'普通模式',exact:true}),pro=page.getByRole('button',{name:'专业模式',exact:true});
+    assert.equal(await plain.getAttribute('aria-pressed'),'true');
+    await page.evaluate(()=>{
+     const holder=document.createElement('section');holder.id='fy-reading-mode-isolated-fixture';
+     for(const [id,marked] of [['fy-test-professional',true],['fy-test-risk',false]]){
+      const details=document.createElement('details'),summary=document.createElement('summary');
+      details.id=id;summary.textContent=id;details.append(summary,document.createTextNode('isolated original evidence'));
+      if(marked)details.dataset.fyProfessional='true';else details.open=true;
+      holder.append(details);
+     }
+     document.getElementById('fayo-content').append(holder);
+    });
+    const marked=page.locator('#fy-test-professional'),risk=page.locator('#fy-test-risk');
+    await page.waitForFunction(()=>document.getElementById('fy-test-professional')?.open===false);
+    await pro.click();assert.equal(await pro.getAttribute('aria-pressed'),'true');
+    await page.waitForFunction(()=>document.getElementById('fy-test-professional')?.open===true);
+    assert.equal(await risk.evaluate(node=>node.open),true);
+    await plain.click();await page.waitForFunction(()=>document.getElementById('fy-test-professional')?.open===false);
+    assert.equal(await risk.evaluate(node=>node.open),true);
+    assert.equal(await marked.textContent(),'fy-test-professionalisolated original evidence');
+    await page.evaluate(()=>{const n=document.getElementById('fy-test-risk');n.dataset.fyProfessional='true';});
+    await page.waitForFunction(()=>document.getElementById('fy-test-risk')?.open===false);
+    await pro.click();await page.waitForFunction(()=>document.getElementById('fy-test-risk')?.open===true);
+    await page.evaluate(()=>{const n=document.getElementById('fy-test-risk');delete n.dataset.fyProfessional;});
+    await plain.click();assert.equal(await risk.evaluate(node=>node.open),true,'removed passive marker must not close ordinary risk content');
+    await page.evaluate(()=>document.getElementById('fy-reading-mode-isolated-fixture')?.remove());
+   }
+   const shellTouch=await verifyMobileShell(page,width);
    const visibleBrand=page.locator('.fy-product-brand:visible,.fy-header .fy-brand:visible');
    assert.equal(await visibleBrand.count(),1);
    assert.match(await visibleBrand.innerText(),/(?=.*绯曜)(?=.*FAYO)/is);
@@ -897,6 +991,32 @@ const runChecks=async()=>{
    await page.waitForFunction(()=>document.querySelector('.fy-main')?.textContent.includes('88,888.88'));
    assert.match(await page.locator('.fy-main').innerText(),/600101/,'ledger reads authoritative accounting.positions');
    assert.match(await page.locator('.fy-main').innerText(),/345\.67/,'ledger reads authoritative realizedPnl');
+   const ledgerText=await page.locator('.fy-main').innerText();
+   const ledgerParity={positionCode:ledgerText.includes('600101'),authoritativeCash:ledgerText.includes('88,888.88'),realizedPnl:ledgerText.includes('345.67')};
+   // Real mounted ledger, not a substitute DOM. Verify readability as well as geometry.
+   const ledgerReading=await page.evaluate(()=>{
+    const host=document.querySelector('.fy-operations[data-operations-sub="ledger"]');
+    const panels=[...host.querySelectorAll('.fy-panel>.fy-section-heading')].filter(n=>n.querySelector('h2')&&n.querySelector('p'));
+    const luminance=color=>{
+     const values=(color.match(/[0-9.]+/g)||[]).slice(0,3).map(Number);
+     if(values.length!==3)return NaN;
+     const [r,g,b]=values.map(n=>{const x=n/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});
+     return .2126*r+.7152*g+.0722*b;
+    };
+    const ratio=(fg,bg)=>{const a=luminance(fg),b=luminance(bg);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+    const headings=panels.map(n=>{
+     const h=n.querySelector('h2'),p=n.querySelector('p');
+     return {contrast:ratio(getComputedStyle(p).color,getComputedStyle(n.parentElement).backgroundColor),
+      stacked:p.getBoundingClientRect().top>=h.getBoundingClientRect().bottom-1};
+    });
+    const links=[...host.querySelectorAll('.fy-table td>.fy-button.text')].map(b=>ratio(getComputedStyle(b).color,getComputedStyle(b.parentElement).backgroundColor));
+    const metrics=[...host.querySelectorAll('.fy-metric>strong')].map(n=>({value:n.textContent,contained:n.scrollWidth<=n.clientWidth+1}));
+    return {headings,links,metrics};
+   });
+   assert.ok(ledgerReading.headings.length>0&&ledgerReading.links.length>0&&ledgerReading.metrics.length>0,'real ledger content exercised');
+   assert.ok(ledgerReading.headings.every(x=>x.contrast>=4.5&&(width>650||x.stacked)),'ledger caption readable and mobile title not squeezed');
+   assert.ok(ledgerReading.links.every(x=>x>=4.5),'ledger stock links readable on light table');
+   assert.ok(ledgerReading.metrics.every(x=>x.contained),'ledger full monetary values contained, not clipped');
    await page.screenshot({path:path.join(output,'fayo-ledger-'+width+'.png'),fullPage:false});
    if(width===390){
     await navigate(page,'inbox','all');
@@ -931,15 +1051,18 @@ const runChecks=async()=>{
    assert.equal(await page.evaluate(()=>localStorage.getItem('qd_device')),null,'revoked device token is cleared');
    assert.deepEqual(errors,[],'no application exceptions at '+width);
    assert.deepEqual(external,[],'no third-party data/font/model requests at '+width);
-   report.push({width,metrics,workspaces,requests:browsing.length,checks:['new-native-shell','five-workspaces','workflow-board','source-date','three-period-chart','older-history','focus-return','local-filter','weekend-retention','accounting-schema','no-automatic-writes','revocation-clears','no-external-egress']});
+   report.push({width,metrics,workspaces,ledgerParity,ledgerReading,shellTouch,entryReadyMs,requests:browsing.length,checks:['new-native-shell','five-workspaces','workflow-board','source-date','three-period-chart','older-history','focus-return','local-filter','weekend-retention','accounting-schema','no-automatic-writes','revocation-clears','no-external-egress']});
    await context.close();
   }
+  // Compare actual route catalog and the same accounting fixture across both entries.
+  const desktop=report.find(x=>x.width===1366),mobile=report.find(x=>x.width===390);
+  if(desktop&&mobile){assert.deepEqual(desktop.workspaces,mobile.workspaces,'both entries expose identical permitted secondary routes');assert.deepEqual(desktop.ledgerParity,mobile.ledgerParity,'both entries render the same authoritative accounting fixture');}
   // Read-only access remains usable without attempting editor endpoints.
   phase='normal';role='view';
   const reader=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'});
   await reader.addInitScript(()=>{localStorage.setItem('qd_device','fayo-synthetic-reader');localStorage.setItem('qd_role','view');});
   const readPage=await reader.newPage(),readerStart=requests.length;
-  await readPage.goto(origin+'/');await readPage.locator('.fy-header').waitFor({state:'visible'});
+  await readPage.goto(origin+'/m');await readPage.locator('.fy-header').waitFor({state:'visible'});
   await readPage.locator('.fy-reference-home').waitFor({state:'visible'});
   assert.equal(await readPage.getByRole('link',{name:'部署交接文档',exact:true}).count(),0,'viewer has no editor deployment shortcut');
   await openPrimary(readPage,'机会');
@@ -962,6 +1085,13 @@ const runChecks=async()=>{
   assert.equal(await readPage.locator('.fy-stock-card,.fy-stock-drawer').count(),0,'switching identity physically clears the previous research views');
   report.push({kind:'readonly',width:390,checks:['restricted-features-explained','no-private-endpoint-attempt','valid-reader-session-retained','native-identity-switch','prior-session-and-views-cleared']});
   await reader.close();
+  const desktopReader=await browser.newContext({viewport:{width:1366,height:900},serviceWorkers:'block'});
+  await desktopReader.addInitScript(()=>{localStorage.setItem('qd_device','fayo-synthetic-reader');localStorage.setItem('qd_role','view');});
+  const desktopReadPage=await desktopReader.newPage(),desktopReaderStart=requests.length;
+  await desktopReadPage.goto(origin+'/#/settings/channels');
+  await desktopReadPage.waitForFunction(()=>document.querySelector('.fy-main')?.textContent.includes('私人工作区'));
+  assert.equal(requests.slice(desktopReaderStart).filter(r=>r.path==='/api/settings/feishu').length,0,'desktop viewer also never reads private channel configuration');
+  await desktopReader.close();
 
   phase='normal';role='edit';
   const anonymous=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'}),gatePage=await anonymous.newPage();
@@ -984,7 +1114,7 @@ const runChecks=async()=>{
   const oldResources=resources.filter(resource=>/\/assets\/(?:app|terminal-dashboard|unified-workspace|original-workspace|v6-design|reference-match)\.(?:js|css)/.test(resource));
   assert.deepEqual(oldResources,[],'new frontend never loads the previous frontend');
   assert.ok(resources.some(resource=>resource.startsWith('/nova/app.js'))&&resources.some(resource=>resource.startsWith('/nova/fayo.css')),'the actual new product assets loaded');
-  fs.writeFileSync(path.join(output,'fayo-browser-report.json'),JSON.stringify({scope:'real new FAYO modules and CSS; synthetic isolated HTTP only; no actual account/market/physical-device certification',report,requests,resources},null,2));
+  fs.writeFileSync(path.join(output,'fayo-browser-report.json'),JSON.stringify({scope:'real new FAYO modules and CSS; synthetic isolated HTTP only; no actual account/market/physical-device certification',report,requests,resources,performanceScope:'isolated navigation wall time to authenticated home; not production latency or a cross-device benchmark'},null,2));
   console.log('FAYO native product: '+report.length+' scenarios across '+widths.length+' viewport widths passed; report and synthetic-data screenshots '+output);
  }finally{if(heldAnalysisReply){heldAnalysisReply();heldAnalysisReply=null;}if(heldMarksReply){heldMarksReply();heldMarksReply=null;}await browser?.close();await new Promise(resolve=>server.close(resolve));}
 };

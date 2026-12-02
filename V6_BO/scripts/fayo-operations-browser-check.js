@@ -49,7 +49,8 @@ const server=http.createServer((req,res)=>{
      if(p.startsWith('/api/source?'))return{ok:true,file:new URL(p,location.origin).searchParams.get('file'),content:'const first = 1;'};
      if(p==='/api/release/requests')return{ok:true,requests:[{file:'a.json',summary:'合成请求甲'},{file:'b.json',summary:'合成请求乙'}]};
      if(p==='/api/lock/status')return{ok:true,role:'edit',hasPassword:!window.setupMode,hasViewPassword:true};
-     if(p.startsWith('/api/push-log'))return{ok:true,replica:true,count:0,shown:0,sentToday:0,log:[]};
+     if(p==='/api/settings/feishu'){if(window.channelFailure)throw Error('isolated settings unavailable');return{ok:true,revision:window.channelRevision||1,public:{configured:true},private:{configured:window.channelConfigured!==false}};}
+     if(p.startsWith('/api/push-log')){if(window.historyFailure)throw Error('isolated history unavailable');return{ok:true,replica:true,count:2,shown:2,sentToday:0,log:[{title:'隔离历史未配置记录',channel:'飞书·私密',status:'私密通道未配置',deliveryStatus:'not-sent',ts:1800000000000},{title:'隔离内部学习记录',status:'🧠 学习完成',deliveryStatus:'unknown',ts:1800000000000}]};}
      return{ok:true,items:[],list:[]};
     }};
     window.activeContext=ctx;document.getElementById('mount').replaceChildren(view==='pulse'?renderMarket({view,sub},ctx):view==='opportunities'?renderOpportunities({view,sub},ctx):renderOperations({view,sub},ctx));
@@ -62,10 +63,34 @@ const server=http.createServer((req,res)=>{
    await page.getByText('当前是副本，自动飞书推送已停用。',{exact:true}).waitFor();
    if(sub==='push')assert.match(await page.locator('#mount').innerText(),/今日外发记录[\s\S]*含回执未知/);
   }
+  for(const width of [1366,390]){
+   await page.setViewportSize({width,height:900});
+   await page.evaluate(()=>{window.historyFailure=true;window.channelFailure=false;window.channelConfigured=true;window.renderRoute('inbox','push');});
+   await page.getByText('历史流水暂不可用，不影响当前配置读取。',{exact:true}).waitFor();
+   await page.getByText('私密推送 · 已配置',{exact:true}).waitFor();
+   await page.getByText('主推送 · 已配置',{exact:true}).waitFor();
+   await page.evaluate(()=>{window.historyFailure=false;window.channelFailure=true;window.renderRoute('inbox','push');});
+   await page.getByText('隔离历史未配置记录',{exact:true}).waitFor();
+   await page.getByText('私密推送 · 配置状态待核验',{exact:true}).waitFor();
+   await page.evaluate(()=>{window.channelFailure=false;window.renderRoute('inbox','push');});
+   await page.getByText('隔离历史未配置记录',{exact:true}).waitFor();
+   await page.getByText('私密推送 · 已配置',{exact:true}).waitFor();
+   await page.evaluate(()=>{window.channelConfigured=false;window.channelRevision=2;});
+   await page.getByRole('button',{name:'重新读取',exact:true}).click();
+   await page.getByText('私密推送 · 未配置',{exact:true}).waitFor();
+   assert.ok(await page.getByText('主推送 · 已配置',{exact:true}).isVisible());
+   assert.equal(await page.getByText('隔离内部学习记录',{exact:true}).count(),0,'internal records do not appear in default user messages');
+   await page.locator('select[name=push-reading-group]').selectOption('internal');
+   await page.getByText('隔离内部学习记录',{exact:true}).waitFor();
+   assert.equal(await page.getByText('隔离历史未配置记录',{exact:true}).count(),0,'internal log has its own reading category');
+  }
+  await page.setViewportSize({width:1366,height:900});
+  await page.evaluate(()=>{window.channelConfigured=true;window.channelRevision=3;});
   assert.deepEqual(await page.evaluate(()=>window.calls.filter(c=>c.method!=='GET')),[],'navigation must never mutate or send');
   for(const [sub,key]of [['sectors','sectors'],['global','global'],['plans','nextplan'],['review','review']]){
    await page.evaluate(sub=>window.renderRoute('pulse',sub),sub);
    await page.evaluate(key=>{window.activeContext.state[key]=key==='review'?{date:'20261117',items:[],note:'更新后的共享市场证据'}:[{note:'更新后的共享市场证据'}];window.stateListeners.forEach(fn=>fn());},key);
+   if(sub==='sectors')await page.getByText(/查看全部原始板块记录与依据/).click();
    assert.equal(await page.getByText('更新后的共享市场证据',{exact:true}).filter({visible:true}).isVisible(),true,'open '+sub+' follows independent cloud reads');
   }
   await page.evaluate(()=>window.renderRoute('assets','overview'));
@@ -75,10 +100,10 @@ const server=http.createServer((req,res)=>{
   await page.evaluate(()=>{window.activeContext.state.taskState={note:'更新后的任务状态'};window.stateListeners.forEach(fn=>fn());});
   assert.equal(await page.getByText('更新后的任务状态',{exact:true}).isVisible(),true,'diagnostics do not freeze at route-open time');
   await page.evaluate(()=>window.renderRoute('opportunities','ranked'));
-  const datedStatus=await page.locator('#mount .fy-note').innerText();
-  assert.match(datedStatus,/系统精选.*0 只/);
-  assert.doesNotMatch(datedStatus,/\d{4}[-/]?\d{2}[-/]?\d{2}|实时行情/,'an undated result cannot acquire the latest read date or a live label');
-  assert.doesNotMatch(await page.locator('#mount .fy-note').innerText(),/2026[-/]11[-/]16/);
+  const datedStatus=await page.locator('#mount .fy-note').filter({hasText:/系统精选 ·/}).innerText();
+  assert.match(datedStatus,/系统精选 · 待核验/,'missing original scan receipt does not certify an empty selection');
+  assert.doesNotMatch(datedStatus,/\d{4}[-/]?\d{2}[-/]?\d{2}|实时行情|0 只/,'an undated result cannot acquire the latest read date, a live label or a confirmed zero');
+  assert.doesNotMatch(datedStatus,/2026[-/]11[-/]16/);
   await page.evaluate(()=>window.renderRoute('settings','preferences'));
   const configBefore=await page.evaluate(()=>window.calls.filter(c=>c.path==='/api/config'&&c.method==='POST').length);
   assert.equal(await page.getByRole('button',{name:'保存',exact:true}).isDisabled(),true);

@@ -1,7 +1,7 @@
-import {createResearchReplay,replayTime} from './evidence-workbench.mjs';
+import {createResearchReplay,replayTime,createEvidenceGapPanel} from './evidence-workbench.mjs';
 import {renderStrategyComparison} from './strategy-comparison-view.mjs';
 import {renderHoldingPeriodComparison} from './holding-period-view.mjs';
-import {h as fyNode,button as fyAction} from './ui.js';
+import {h as fyNode,button as fyAction,plainResearchMeaning} from './ui.js';
 /* FAYO research workbenches. Native modules; no legacy DOM, styles or controllers. */
 import {renderRecords} from './research-records.js';
 import {readCardArchive,projectCardArchive} from './research-card-archive.mjs';
@@ -33,6 +33,8 @@ function input(type='text',value='',attrs={}){const el=n('input');el.type=type;e
 function select(options,selected=''){const el=n('select');for(const [value,label]of options){const option=n('option',label);option.value=value;el.append(option);}if(options.some(([value])=>value===selected))el.value=selected;return el;}
 function btn(label,action,kind='secondary'){const el=n('button',label,'fy-button '+kind);el.type='button';if(action)el.addEventListener('click',action);return el;}
 function detail(label,...children){const el=n('details',undefined,'fy-details');el.append(n('summary',label));return append(el,...children);}
+function professionalDetail(label,...children){const el=detail(label,...children);el.setAttribute('data-fy-professional','true');return el;}
+function readingLayer(node,layer){node.setAttribute('data-fy-layer',layer);return node;}
 function facts(values){const dl=n('dl',undefined,'fy-facts fy-research-facts');for(const [label,value]of values){dl.append(n('dt',label),n('dd',val(value)));}return dl;}
 function metrics(rows){const grid=n('div',undefined,'fy-grid');for(const [label,value]of rows){const card=n('article',undefined,'fy-metric');card.append(n('small',label),n('strong',val(value)));grid.append(card);}return grid;}
 function empty(title='等待研究证据',description='选择对象或导入真实历史，再执行所需的研究操作。'){return box(title,description);}
@@ -73,15 +75,19 @@ function renderReport(result,ctx){
   const el=n('div',undefined,'fy-stack');
   if(!r||typeof r!=='object')return empty('尚无完整研究结果','本次服务未返回可核验的结果。');
   const overview=['status','tradeDate','date','source','provider','asOf','totalScanned','accepted','selected','note','reason','warning'].filter(key=>r[key]!==undefined&&r[key]!==null&&typeof r[key]!=='object').map(key=>[labels[key]||key,key==='asOf'?clock(r[key]):r[key]]);
-  if(overview.length)el.append(facts(overview));
+  if(overview.length)el.append(readingLayer(facts(overview),'conclusion'));
+  // Keep the actual release gate ahead of charts/metrics; never derive an approval from an empty blocker list.
+  if(r.releaseGate)el.append(readingLayer(box('研究门禁',arr(r.releaseGate.blockers).join('；')||'研究检查结果不等于交易授权。',evidenceTree(r.releaseGate)),'risk'));
   if(r.tradeDate && r.publicReview?.day===r.tradeDate && r.publicReview.facts){
     const proof=r.publicReview,f=proof.facts,items=[f.tier,f.status,f.performance,f.history,...(f.patterns||[]),...(f.risks||[]),...(f.themes||[])].filter(Boolean);
     if(items.length)el.append(box('同日复盘依据',proof.day+' · '+proof.source+' · 取得 '+clock(proof.knownAt),n('p',[...new Set(items)].join(' · '))));
   }
   if(r.observations?.length)el.append(metrics(r.observations.map(o=>[o.name,o.value+' '+o.unit])));
   if(Array.isArray(r.systems))for(const sys of r.systems){
-    const reasons=[...(sys.support||[]),...(sys.opposition||[])].slice(0,3).map(v=>v.label||v.reason).filter(Boolean);
-    el.append(box(sys.label,sys.known+' / '+sys.total+' 项有证据',n('p',reasons.join(' · ')||'已有 '+sys.known+' 项可核对；独立结论随归档补齐。'),detail('查看逐项依据',evidenceTree(sys))));
+    const support=arr(sys.support).map(v=>v?.label||v?.reason).filter(Boolean),opposition=arr(sys.opposition).map(v=>v?.label||v?.reason).filter(Boolean);
+    const known=Number.isSafeInteger(sys.known)&&sys.known>=0?sys.known:'未知',total=Number.isSafeInteger(sys.total)&&sys.total>=0?sys.total:'未知';
+    const conclusion=[sys.conclusion,sys.verdict,sys.status].find(value=>typeof value==='string'&&value.trim());
+    el.append(box(sys.label,known+' / '+total+' 项有证据',readingLayer(n('p','原结论：'+(conclusion||'服务端未返回明确结论')),'conclusion'),readingLayer(n('p','支持：'+(support.slice(0,3).join('；')||'未返回具体支持依据')),'basis'),readingLayer(n('p','反对及风险：'+(opposition.slice(0,3).join('；')||'未返回具体反对依据，不代表无风险')),'risk'),readingLayer(professionalDetail('查看全部支持、反对及逐项依据',evidenceTree(sys)),'evidence')));
   }
   if(r.stock&&typeof r.stock==='object'){
     const stock=r.stock,bars=arr(stock.bars),last=bars.at(-1);
@@ -98,7 +104,7 @@ function renderReport(result,ctx){
         ['样本等权涨跌幅',number(structure.equalWeightReturnPct)+'%'],
         ['近期样本上涨占比',number(structure.upShare*100)+'%'],
         ['全池成交集中度（HHI）',finite(structure.turnoverHHI)?number(structure.turnoverHHI):'分母不足']
-      ])));
+      ]),n('p',plainResearchMeaning('成交集中度（HHI）'),'fy-muted')));
     }else el.append(box('近期报价覆盖不足',sample));
   }
   const expansion=marketExpansionView(r.marketExpansion||r.market?.marketExpansion);
@@ -121,14 +127,13 @@ function renderReport(result,ctx){
   if(m)el.append(metrics([['期末研究资产',number(m.finalEquity)],['研究收益率',finite(m.returnPct)?number(m.returnPct)+'%':'未知'],['最大回撤',finite(m.maxDrawdownPct)?number(m.maxDrawdownPct)+'%':'未知'],['已平仓笔数',m.closedTrades??'未知']]));
   const rows=r.ranked||r.items||r.candidateIntersection?.items||r.stocks;
   if(Array.isArray(rows))el.append(box('逐票研究结果','评分沿用服务端定义，缺失来源与证据不会补造。',stockRows(rows,ctx)));
-  if(r.evaluations)for(const row of r.evaluations)el.append(box(row.name||row.id,val(row.status),metrics([['条件分',row.score??'未知'],['支持',arr(row.support).length],['反对',arr(row.opposition).length],['缺失',arr(row.missing).length]]),facts([['失效条件',row.invalidation]]),detail('逐项证据',evidenceTree({support:row.support,opposition:row.opposition,missing:row.missing}))));
-  if(r.releaseGate)el.append(box('研究门禁',arr(r.releaseGate.blockers).join('；')||'研究检查结果不等于交易授权。',evidenceTree(r.releaseGate)));
+  if(r.evaluations)for(const row of r.evaluations)el.append(box(row.name||row.id,val(row.status),metrics([['条件分',row.score??'未知'],['支持',arr(row.support).length],['反对',arr(row.opposition).length],['缺失',arr(row.missing).length]]),facts([['失效条件',row.invalidation]]),professionalDetail('逐项证据',evidenceTree({support:row.support,opposition:row.opposition,missing:row.missing}))));
   if(r.patternPools)el.append(box('形态研究分池','同一只股票可命中多项研究条件。',...Object.entries(r.patternPools).map(([name,list])=>detail(name+' · '+arr(list).length+'只',stockRows(list,ctx)))));
   if(r.strategyComparison)el.append(renderStrategyComparison(r.strategyComparison));
   if(r.holdingPeriodComparison)el.append(renderHoldingPeriodComparison(r.holdingPeriodComparison));
   const used=new Set(['ranked','items','stocks','stock','systems','evaluations','releaseGate','patternPools','metrics','strategyComparison','holdingPeriodComparison']);
   const summary=Object.fromEntries(Object.entries(r).filter(([key])=>!used.has(key)));
-  el.append(detail('完整证据与检验链',evidenceTree(summary)),toolbar(btn('导出本次证据',()=>download('fayo-research-evidence.json',r))));
+  el.append(professionalDetail('完整证据与检验链',evidenceTree(summary)),toolbar(btn('导出本次证据',()=>download('fayo-research-evidence.json',r))));
   return el;
 }
 function workbench(ctx,title,description,inputs=[]){
@@ -273,9 +278,10 @@ function backtest(ctx){
   paper.action('追加历史至模拟账本',async()=>{const input=await historyInput();if(input.observation)return preview(input);return request(ctx,'/api/research/paper-account',{accountId:account.value.trim(),action:'append',history:input.history||input,...(input.paperConfig?{config:input.paperConfig}:{})});});
   root.append(paper.body);return root;
 }
+function learningCount(value){return Number.isSafeInteger(value)&&value>=0?value:'未知';}
 function learningStatus(ctx){
   const root=n('div',undefined,'fy-stack'),limit=input('number','30',{min:'1',max:'60',step:'1'}),progress=workbench(ctx,'学习进度与复访','只把具备独立目标日证据的研究计入完成；历史匹配频率与实际收益分开。',[field('本次最多处理',limit)]);
-  const render=data=>{const s=data.status||data.result||data,c=s.counts||{};return append(n('div',undefined,'fy-stack'),metrics([['总记录',c.total??'未知'],['待到期',c.pending??'未知'],['已验证',c.matured??'未知'],['无效证据',c.invalid??'未知']]),evidenceTree(s));};
+  const render=data=>{const s=data?.result??(typeof data?.status==='object'&&data.status!==null?data.status:data),c=s?.counts||{};return append(n('div',undefined,'fy-stack'),metrics([['总记录',learningCount(c.total)],['待到期',learningCount(c.pending)],['已成熟记录',learningCount(c.matured)],['无效证据',learningCount(c.invalid)]]),n('p','成熟记录数不等于独立成熟样本数，也不证明预测能力提高。独立性和样本外效果以原验证报告为准。','fy-note'),n('p','待到期表示尚不能评价；无效证据不是预测错误，成熟也不是预测正确。正确、错误及独立样本数量不能从这四项计数推算。','fy-note'),professionalDetail('完整学习记录、验证依据与限制',evidenceTree(s)));};
   progress.action('读取学习进度',()=>request(ctx,'/api/learn-status'),{render,auto:true});
   progress.action('处理已到期证据',()=>{const value=Number(limit.value);if(!Number.isInteger(value)||value<1||value>60)throw Error('每次处理数量需要在1到60之间。');return request(ctx,'/api/learn-status',{force:true,limit:value});},{render});root.append(progress.body);
   const runtime=workbench(ctx,'本地研究运行条件','当前预检、模型摘要与上次运行记录分别呈现，不把历史成功当作后台仍在运行。');
@@ -285,6 +291,7 @@ function learningStatus(ctx){
 }
 function learning(ctx){
   const root=n('div',undefined,'fy-stack'),tabs=n('nav',undefined,'fy-tabs'),content=n('div',undefined,'fy-stack');
+  root.setAttribute('data-learning-reading','true');
   tabs.setAttribute('aria-label','智能学习中心分区');
   const sections=[
     ['history','历史K线样本'],['manual','人工交易样本'],['verify','战法校验与回测'],['progress','已有学习进度']
@@ -303,12 +310,15 @@ function learning(ctx){
     content.replaceChildren(panes.get(key));
   };
   for(const [key,label] of sections){const control=btn(label,()=>choose(key),'secondary');buttons.set(key,control);tabs.append(control);}
-  root.append(box('战法验证与智能学习中心','授权后自动读取 V6 同步行情。已核对的人工成交回流到短线样本和复盘；本地 CSV 可在当前浏览器分析。'),tabs,content);
+  root.append(box('战法验证与智能学习中心','授权后自动读取 V6 同步行情。已核对的人工成交回流到短线样本和复盘；本地 CSV 可在当前浏览器分析。',
+    n('p','先选择要看的内容：历史行情用于回放，人工成交用于复盘，战法校验用于验证，学习进度用于核对到期和证据状态。','fy-note'),
+    n('p','历史观察结果、模拟研究及未来真实验证独立呈现；未验证的效果不作为模型晋级或交易依据。','fy-note')),tabs,content);
   choose('history');return root;
 }
 function sources(ctx){
   const root=n('div',undefined,'fy-stack'),code=symbolInput(ctx),provider=select([['auto','自动选择'],['eastmoney','东方财富'],['tencent','腾讯公开行情']]),days=input('number','120',{min:'30',max:'500',step:'1'});
   const quoteCode=symbolInput(ctx);
+  if(ctx.role==='edit')root.append(box('先核对缺口，再补证','使用原运行证据与采集入口，不另建任务。',btn('查看全域证据缺口',()=>{if(!ctx.signal?.aborted)ctx.navigate('lab','evidence');})));
   root.append(box(null,null,field('核对股票代码',quoteCode),quoteCrossCheckPanel(ctx,()=>quoteCode.value.trim())));
   const capture=workbench(ctx,'建立逐股证据包','保留日K、原始来源、市场同日匹配、冻结判断与后续复访。',[field('证券代码',code),field('采集来源',provider),field('历史天数',days)]);
   capture.action('采集并研究',()=>{const historyDays=Number(days.value);if(!Number.isInteger(historyDays)||historyDays<30||historyDays>500)throw Error('历史天数须为30至500之间的整数。');return request(ctx,'/api/research/observe-stock',{symbol:symbolValue(code),provider:provider.value,historyDays,includeContext:true});},{kind:'primary'});
@@ -364,6 +374,7 @@ function evidence(ctx){
     for(const event of projection.rows){
       const row=event.row;
       const e=row.evidence||{},card=box(e.title||'无标题',val(e.source)+' · '+event.revisionStatus,facts([['正文范围',e.bodyScope==='provider-summary'?'摘要或节选':'导入原文，未独立核实'],['发布',clock(e.publishedAt)],['接收',clock(e.receivedAt)],['归档可知时间',clock(event.knownAt)],['修订/撤稿',clock(e.revisedAt)],['证券主体',event.subjects.join('、')],['正式披露',event.formalDisclosure],...(!event.indexAdjustment?[['生效日期（原文声明，非核验时点）',event.effectiveDate?event.effectiveDate+' · '+event.effectiveQuote:'未知']]:[]),...(!event.capitalActivity?[['原文金额字样（非核定金额）',event.amounts.join('、')||'未知']]:[]),['修订链',event.chainComplete?'返回范围内连续':'不完整']]));
+      if(arr(event.missing).length)card.append(n('p','待核验事项：'+arr(event.missing).join('；')+'。影响：本条仍需原证据核对，不能据此确认买卖依据。','fy-note'));
       const adjustment=event.indexAdjustment;
       if(adjustment){
         const states={'future-date':'计划日期未到','date-reached-unverified':'已到计划日期，实施未核实','date-passed-unverified':'已过计划日期，实施未核实','unknown-date':'计划日期不明确','manual-review':'存在澄清或计划变更，待复核',inactive:'该截点不作为有效计划'};
@@ -412,7 +423,7 @@ function evidence(ctx){
     return root;
   }});
   if(ctx.signal){ctx.signal.addEventListener('abort',clear,{once:true});globalThis.addEventListener('offline',()=>{w.invalidate();clear();w.status.textContent='连接已离线，私有新闻及回放已清空，请重新读取。';},{signal:ctx.signal});}
-  return w.body;
+  return ctx.role==='edit'?fyNode('div',{class:'fy-stack'},createEvidenceGapPanel(ctx),w.body):w.body;
 }
 function models(ctx){
   const root=n('div',undefined,'fy-stack'),search=input('search','',{placeholder:'名称、任务、许可或运行条件'}),category=select([['','所有任务']]),adoption=select([['','所有状态'],['implemented','已采用设计'],['candidate','待实测'],['reference-only','参考']]),cards=n('div',undefined,'fy-grid'),comparison=n('div',undefined,'fy-grid'),status=n('output','正在读取公开资料目录…','fy-note');status.setAttribute('role','status');
@@ -432,15 +443,16 @@ function models(ctx){
     for(const [key,label]of [['','公开目录'],['implemented','已采用'],['candidate','待实测'],['reference-only','参考']]){const count=key?catalogue.entries.filter(e=>e.adoption===key).length:catalogue.entries.length;summary.append(btn(label+' / '+count,()=>{search.value='';category.value='';adoption.value=key;render();}));}
     const query=search.value.trim().toLowerCase(),rows=catalogue.entries.filter(e=>(!category.value||e.category===category.value)&&(!adoption.value||e.adoption===adoption.value)&&(!query||[e.name,e.kind,e.repository,e.license,e.weightsLicense,...arr(e.borrow),e.limit,...arr(e.runMode)].join(' ').toLowerCase().includes(query)));
     for(const entry of rows){const choose=input('checkbox');choose.checked=selected.has(entry.id);choose.addEventListener('change',()=>{if(choose.checked&&selected.size>=3){choose.checked=false;status.textContent='一次最多对照三项，请先移除已有选择。';return;}if(choose.checked)selected.add(entry.id);else selected.delete(entry.id);renderCompare();status.textContent='已选 '+selected.size+' / 3；筛选不会清空对照。';});
-      const card=box(entry.name,entry.kind,n('span',names[entry.category]||entry.category,'fy-pill'),field('加入对照',choose));
-      const borrow=n('ul');for(const item of arr(entry.borrow))borrow.append(n('li',item));card.append(borrow);
-      const details=detail('来源、许可与运行条件',facts([['源码许可',entry.license],['权重许可',entry.weightsLicense],['运行方式',arr(entry.runMode).join('；')],['运行条件',entry.runtimeNotes],['限制',entry.limit],['实际状态',entry.status],['固定版本',entry.commit||'未固定Git版本']]));
+      const card=box(entry.name,entry.kind,n('span',names[entry.category]||entry.category,'fy-pill'),n('p',({implemented:'已采用设计，不代表实测有效',candidate:'待实测', 'reference-only':'仅供参考'})[entry.adoption]||'采用状态未知','fy-note'),n('p','系统实测准确率：'+val(entry.v6MeasuredAccuracy??'未测')+'；实测时延：'+val(entry.v6MeasuredLatencyMs??'未测'),'fy-muted'),field('加入对照',choose));
+      const borrow=n('ul');for(const item of arr(entry.borrow))borrow.append(n('li',item));card.append(professionalDetail('借鉴的方法',borrow));
+      const details=professionalDetail('来源、许可与运行条件',facts([['源码许可',entry.license],['权重许可',entry.weightsLicense],['运行方式',arr(entry.runMode).join('；')],['运行条件',entry.runtimeNotes],['限制',entry.limit],['实际状态',entry.status],['固定版本',entry.commit||'未固定Git版本']]));
       if(entry.repository)details.append(linked(entry.repository,'https://github.com/'+entry.repository));for(const source of arr(entry.reads))details.append(linked(source.path||'原始文档',source.url));for(const impl of arr(entry.implementation))details.append(n('p','已落实位置：'+val(impl.label)+' · '+val(impl.path),'fy-muted'));card.append(details);cards.append(card);
     }
     if(!rows.length)cards.append(empty('没有符合筛选的资料','可以清除关键词，或切换任务类别。'));renderCompare();status.textContent='显示 '+rows.length+' / '+catalogue.entries.length+' 项 · 核对日期 '+catalogue.reviewDate+' · 未执行模型。';
   }
   for(const element of [search,category,adoption])element.addEventListener(element===search?'input':'change',render);
-  root.append(box('模型与方法资料库','比较任务、来源、许可和运行条件，不把不同任务合成为收益榜。',summary,toolbar(field('搜索',search),field('任务',category),field('采用状态',adoption)),status),cards,box('并列对照','最多三项；筛选后仍保留当前对照。',toolbar(exportButton,clear,share),shared,comparison));
+  root.setAttribute('data-model-reading','true');
+  root.append(box('模型与方法资料库','比较任务、来源、许可和运行条件，不把不同任务合成为收益榜。',n('p','已采用设计不等于已通过实测；待实测与仅供参考不是已验证的预测能力。对照可查看原许可、固定版本和运行条件，导出保留目录原字段。','fy-note'),summary,toolbar(field('搜索',search),field('任务',category),field('采用状态',adoption)),status),cards,box('并列对照','最多三项；筛选后仍保留当前对照。',toolbar(exportButton,clear,share),shared,comparison));
   const reload=btn('重新读取目录',load);root.firstChild.append(reload);
   async function load(){status.textContent='正在读取公开目录…';reload.disabled=true;try{
     const response=await fetch('/assets/model-library-catalog.json',{credentials:'omit',cache:'no-store',redirect:'error',signal:ctx.signal});if(!response.ok)throw Error('目录读取失败。');const value=await response.json();if(ctx.signal?.aborted)return;

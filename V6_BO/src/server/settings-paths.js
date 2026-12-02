@@ -8,10 +8,29 @@ const MAX_AUTHORITY_SETTINGS_BYTES = 16 * 1024 * 1024;
 function userSettingsFile(appDir, name, env = process.env) {
   if (!['config.json', 'access.json'].includes(name)) throw Error('未知设置文件');
   const root = env.V6_USER_SETTINGS_DIR;
-  if (root === undefined) return path.join(appDir, name);
+  const requireExisting = env.V6_REQUIRE_EXISTING_USER_SETTINGS;
+  if (requireExisting !== undefined && !['0','1'].includes(requireExisting)) throw Error('私有设置连续性开关配置异常');
+  if (root === undefined) {
+    if (requireExisting === '1') throw Error('既有实例需要显式私有设置卷');
+    return path.join(appDir, name);
+  }
   if (!path.isAbsolute(root) || path.resolve(root) === path.parse(root).root ||
       path.resolve(root).split(path.sep).some(part => part.toLowerCase() === 'public') || fs.realpathSync(root) !== path.resolve(root) ||
       !fs.statSync(root).isDirectory()) throw Error('请指定已挂载的私有设置目录');
+  // Existing production installations may opt into a fail-closed deployment
+  // contract after a controlled first migration. Even if the entire mount
+  // (including its local guards) disappears, an empty replacement directory
+  // must not be interpreted as a new account. This is not a proof of durability.
+  if (requireExisting === '1') {
+    try {
+      const dir = fs.lstatSync(root);
+      if (!dir.isDirectory() || (dir.mode & 0o022)) throw Error();
+      for (const entry of ['config.json','config.json.guard','access.json','access.json.guard']) {
+        const st = fs.lstatSync(path.join(root,entry));
+        if (!st.isFile() || (st.mode & 0o077) || (!entry.endsWith('.guard') && !st.size)) throw Error();
+      }
+    } catch { throw Error('既有私有配置或认证权威缺失或权限异常；停止初始化，核验原卷和受控备份'); }
+  }
   return path.join(root, name);
 }
 

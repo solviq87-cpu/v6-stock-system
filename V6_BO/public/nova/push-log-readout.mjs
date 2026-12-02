@@ -1,0 +1,223 @@
+// Presentation only: never mutate history or authorize a send.
+export function pushLogTimestamp(value) {
+ if (typeof value==='number') return Number.isSafeInteger(value)&&value>0&&value<8e15?value:null;
+ if (typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value))return null;
+ const at=Date.parse(value);return Number.isSafeInteger(at)&&at>0?at:null;
+}
+
+export function pushLogDay(at) {
+ return Number.isSafeInteger(at)&&at>0&&at<8e15?new Date(at+28800000).toISOString().slice(0,10):'';
+}
+
+export function projectPushLogReadout(row={}) {
+ row=row&&typeof row==='object'?row:{};
+ const raw=typeof row.status==='string'?row.status:'';
+ const proof=row.deliveryStatus;
+ let category='unknown',label='投递状态未知 · 设备未确认';
+ // Backend has no receiving-device attestation. Do not trust raw historical success text.
+ if(proof==='gateway-accepted'&&row.gatewayAccepted===true&&row.attemptFailed!==true){
+  category='accepted';label='服务商已接收 · 设备未确认';
+ }else if(proof==='queued'&&row.gatewayAccepted!==true){
+  category='queued';label='已排队 · 尚未取得网关回执';
+ }else if(proof==='not-sent'&&row.gatewayAccepted!==true){
+  category=/拦截|闸门|静默|不外发/.test(raw)?'blocked':'not-sent';label=category==='blocked'?'已拦截 · 未外发':'本次未发送';
+ }else if(proof==='unconfirmed'&&row.attemptFailed===true&&row.gatewayAccepted!==true){
+  category='failed';label='发送失败记录 · 设备未确认';
+ }else if(proof==='unknown'&&row.gatewayAccepted!==true&&row.attemptFailed!==true){
+  if(raw==='↩️ 占位已退回'){category='released';label='占位已退回 · 不代表设备回执';}
+  else if(raw==='🧠 学习完成'){category='internal';label='仅内部学习记录';}
+ }
+ const recordedAt=pushLogTimestamp(row.ts)??pushLogTimestamp(row.time);
+ return {category,label,recordedAt,day:pushLogDay(recordedAt),
+  generatedAt:pushLogTimestamp(row.generatedAt),eventAt:pushLogTimestamp(row.eventAt),
+  sentAt:pushLogTimestamp(row.sentAt),receiptAt:pushLogTimestamp(row.receiptAt),
+  deviceConfirmed:false};
+}
+
+export function projectPrivateChannel(settings,replica) {
+ const channel=settings?.private;
+ if(settings?.ok!==true||!Number.isSafeInteger(settings.revision)||typeof channel?.configured!=='boolean'){
+  return {status:'unknown',label:'当前私密通道配置待核验',writable:false};
+ }
+ const status=channel.status==='invalid'?'invalid':channel.configured?'configured':'missing';
+ const label=status==='configured'?'当前私密通道已配置':status==='invalid'?'当前私密通道配置待核对':'当前实例私密通道未配置';
+ return {status,label:label+(replica===true?' · 副本不外发':''),writable:replica===false&&settings.writable===true};
+}
+
+const configReasons={missing:'未发现有效配置', 'explicit-disabled':'曾明确停用，不自动恢复旧链接',
+ 'invalid-url':'配置格式异常', 'same-bot-conflict':'主通道与私密通道指向同一机器人，私密发送已阻止',
+ 'mixed-signature-origin':'地址与签名来自不同配置来源，需核对', 'configured-unverified':'已读取配置，尚无本次连接验证'};
+const configSources={environment:'环境变量', 'user-config':'用户保存配置', 'runtime-config':'运行配置字段',
+ 'explicit-disabled':'已明确停用', missing:'未找到配置'};
+export function projectChannelOverview(settings,kind,replica,rows=[]){
+ const valid=settings?.ok===true&&Number.isSafeInteger(settings.revision)&&settings.revision>=0&&typeof settings[kind]?.configured==='boolean';
+ const raw=valid?settings[kind]:null, diagnostic=valid?settings.diagnostics?.[kind]:null;
+ const status=!valid?'unknown':raw.status==='invalid'?'invalid':raw.configured?'configured':'missing';
+ // Recognize only explicit Feishu channel identities, never infer from arbitrary message text.
+ const names=kind==='private'?['飞书·私密','飞书(私密)','私密飞书']:['飞书','飞书·公共','公共飞书'];
+ const scoped=rows.filter(row=>names.includes(row?.channel)).map(row=>({row,view:projectPushLogReadout(row)}))
+  .filter(item=>item.view.recordedAt!==null).sort((a,b)=>b.view.recordedAt-a.view.recordedAt);
+ const accepted=scoped.find(item=>item.view.category==='accepted'), failed=scoped.find(item=>item.view.category==='failed');
+ const probe=scoped.find(item=>item.row.title==='推送通道自检'&&item.view.category==='accepted');
+ return {status,label:({unknown:'配置状态待核验',invalid:'配置异常',configured:'已配置',missing:'未配置'})[status],
+  read:valid?'已读取配置接口':'配置读取待核验',source:Object.hasOwn(configSources,diagnostic?.source)?configSources[diagnostic.source]:'来源未知',
+  reason:Object.hasOwn(configReasons,diagnostic?.reason)?configReasons[diagnostic.reason]:'当前连接未核验',
+  connection:'尚未验证当前连接',persistence:valid&&settings.continuity?.strictRequired===true?'已启用连续性门禁；生产卷生命周期待核验':'生产卷生命周期待核验',migration:'迁移结果待核验',
+  instance:replica===true?'副本（禁止外发）':replica===false?'主实例':'实例身份待核验',
+  lastAcceptedLogAt:accepted?.view.recordedAt??null,lastProbeLogAt:probe?.view.recordedAt??null,
+  lastSentAt:accepted?.view.sentAt??null,lastFailureLogAt:failed?.view.recordedAt??null,
+  lastDeviceReceiptAt:null};
+}
+
+export function projectConfigurationHealth(settings,state,replica){
+ const pub=projectChannelOverview(settings,'public',replica),priv=projectChannelOverview(settings,'private',replica);
+ const ready=typeof state?.feishuSecReady==='boolean'?state.feishuSecReady:null;
+ const conflict=ready!==null&&priv.status!=='unknown'&&(ready!==(priv.status==='configured'));
+ const issues=[];
+ if(pub.status!=='configured')issues.push('主推送 · '+pub.label);
+ if(priv.status!=='configured')issues.push('私密推送 · '+priv.label);
+ if(conflict)issues.push('共享运行状态与当前配置读取不一致，需核对实例、存储和配置修订');
+ return {public:pub,private:priv,conflict,issues,ready,healthy:false,
+  label:issues.length?'配置需核对':'配置已读取；连接、持久化及设备送达仍待现场验证'};
+}
+
+const bool=value=>typeof value==='boolean'?value:null;
+const runtimeFlag=(state,kind)=>bool(kind==='private'?state?.feishuSecReady:state?.wecomReady);
+export const channelFlag=value=>value==='configured'?true:value==='unconfigured'?false:null;
+// The old /api/state contract uses wecomReady and feishuSecReady. A readiness
+// flag is a separate observation, not a settings write receipt or delivery.
+export function channelReadout(snapshot,state,kind,replica,rows=[],alternate=null){
+ const settings=snapshot?.status==='ready'?snapshot.settings:null;
+ const v=projectChannelOverview(settings,kind,replica,rows);
+ const runtime=runtimeFlag(state,kind),other=bool(alternate);
+ const observed=runtime??other,configured=v.status==='configured';
+ const mismatch=(v.status!=='unknown'&&[runtime,other].some(x=>x!==null&&x!==configured))||
+   (runtime!==null&&other!==null&&runtime!==other);
+ if(v.status==='unknown'){
+  const changing=snapshot?.status==='changing';
+  v.label=changing?'配置更新待核验':observed===true?'已配置（运行状态报告）':observed===false?'运行状态未就绪':'配置状态待核验';
+  v.read=changing?'等待更新后的配置读回':snapshot?.status==='loading'?'正在读取配置接口':'配置接口待核验';
+  v.reason=snapshot?.reason||'未取得当前配置接口的有效回执';
+ }
+ if(mismatch){
+  v.reason='配置接口与运行状态不一致：配置 '+(v.status==='unknown'?'未知':configured?'已配置':v.status==='invalid'?'异常':'未配置')+
+   '，共享状态 '+(runtime===null?'未知':runtime?'已配置':'未就绪')+
+   (other===null?'':'，业务状态 '+(other?'已配置':'未就绪'))+'；需核对实例及配置修订。';
+ }
+ return {...v,conflict:mismatch,runtime,alternate:other};
+}
+function safeSettings(value){
+ if(value?.ok!==true||!Number.isSafeInteger(value.revision)||value.revision<0)return null;
+ const safe={ok:true,revision:value.revision,diagnostics:{},continuity:{strictRequired:value.continuity?.strictRequired===true}};
+ for(const kind of ['public','private']){
+  const c=value[kind];if(typeof c?.configured!=='boolean')continue;
+  safe[kind]={configured:c.configured,status:c.status==='invalid'?'invalid':c.configured?'configured':'unconfigured'};
+  const d=value.diagnostics?.[kind];
+  safe.diagnostics[kind]={source:Object.hasOwn(configSources,d?.source)?d.source:null,reason:Object.hasOwn(configReasons,d?.reason)?d.reason:null};
+ }
+ return safe.public||safe.private?safe:null;
+}
+// One in-memory, editor-session reader. Never persist this projection, store
+// webhook/OTP fields, or derive sending permission from it.
+export function createChannelStatusReader({read,active=()=>true,clock=Date.now,interval=60000}){
+ let current={status:'unread',settings:null,reason:'尚未读取配置接口'},epoch=0,revision=-1,last=-Infinity,flight=null,paused=0;
+ const subscribers=new Set();
+ function runtimeChanged(){
+  for(const fn of [...subscribers])try{fn();}catch{/* a detached consumer cannot block other consumers */}
+ }
+ function publish(status,settings=null,reason=''){
+  current={status,settings,reason};runtimeChanged();
+  return current;
+ }
+ function invalidate(reason='配置读取待核验'){
+  epoch++;flight?.controller.abort();flight=null;last=-Infinity;return publish('unavailable',null,reason);
+ }
+ function refresh(force=false){
+  if(!active()||paused)return Promise.resolve(current);
+  if(flight&&!force)return flight.promise;
+  if(!force&&clock()-last<interval)return Promise.resolve(current);
+  flight?.controller.abort();const controller=new AbortController(),turn=++epoch;
+  last=clock();publish('loading',null,'正在读取当前配置');
+  const alive=()=>active()&&turn===epoch&&!controller.signal.aborted;
+  const promise=Promise.resolve().then(()=>alive()?read({signal:controller.signal}):null).then(value=>{
+   if(!alive())return current;
+   const settings=safeSettings(value);
+   if(!settings)return publish('unavailable',null,'配置接口缺少有效字段或当前版本不支持');
+   if(settings.revision<revision)return publish('unavailable',null,'配置修订低于本次会话已确认版本，可能是旧缓存、实例切换或回滚，需重新核对');
+   revision=settings.revision;return publish('ready',settings);
+  }).catch(error=>{
+   if(!alive())return current;
+   const reason=error?.status===403?'当前身份或副本无权读取配置接口':error?.status===404?'当前后端未提供配置接口':
+    error?.name==='TimeoutError'?'配置接口读取超时':'配置接口暂时不可用';
+   return publish('unavailable',null,reason);
+  }).finally(()=>{if(turn===epoch)flight=null;});
+  flight={controller,promise};return promise;
+ }
+ function subscribe(fn,signal){
+  if(signal?.aborted)return ()=>{};
+  subscribers.add(fn);const stop=()=>{subscribers.delete(fn);signal?.removeEventListener('abort',stop);};
+  signal?.addEventListener('abort',stop,{once:true});fn();void refresh();return stop;
+ }
+ function beginChange(){
+  paused++;invalidate('配置正在更新，等待新的读回回执');
+  publish('changing',null,'配置正在更新，等待新的读回回执');let ended=false;
+  return ()=>{if(ended)return;ended=true;paused--;if(!paused&&active()&&subscribers.size)void refresh(true);};
+ }
+ return {snapshot:()=>current,refresh,subscribe,invalidate,beginChange,runtimeChanged,hasSubscribers:()=>subscribers.size>0};
+}
+export function channelReplica(ctx){return ctx.auth?.pushRole==='replica'?true:ctx.auth?.pushRole==='primary'?false:null;}
+export function channelRuntime(ctx){return 'channelRuntimeState'in ctx?ctx.channelRuntimeState:ctx.state;}
+export function channelStatusFor(ctx,kind,alternate=null,rows=[]){
+ return channelReadout(ctx.channelReader?.snapshot(),channelRuntime(ctx),kind,channelReplica(ctx),rows,alternate);
+}
+export function watchChannelStatus(ctx,paint){
+ if(ctx.role!=='edit'||ctx.signal?.aborted)return;
+ const live=()=>{if(ctx.role==='edit'&&!ctx.signal?.aborted)paint();};
+ if(ctx.channelReader)ctx.channelReader.subscribe(live,ctx.signal);
+ else live();
+ ctx.onState?.(live);
+}
+
+// Display categories do not grant dispatch permission. Unmapped records remain
+// in history; classification never changes the original delivery record.
+export const PUSH_READING_GROUPS=Object.freeze([
+ ['opportunity','重要机会'],['holding-risk','持仓风险'],['market-risk','市场风险'],['news','重要新闻与公告'],
+ ['daily','每日市场总结'],['selection','选股结果及跟踪'],['operations','系统运行通知'],['history','历史推送及发送记录']
+]);
+const shortText=value=>typeof value==='string'?value.trim():'';
+export function pushReadingGroup(row={}){
+ const delivery=projectPushLogReadout(row);
+ if(delivery.category==='internal'||delivery.category==='released')return 'internal';
+ const kind=shortText(row?.kind),center=shortText(row?.center),title=shortText(row?.title);
+ const cats=Array.isArray(row?.contentCategories)?row.contentCategories:[];
+ if(cats.includes('operations')||center==='operations'||title==='推送通道自检')return 'operations';
+ if(center==='portfolio'||row?.extra?.planNotice?.deliveryId)return 'holding-risk';
+ if(cats.includes('news')||cats.includes('announcement')||['新闻摘要','公告摘要','新闻与公告'].includes(title))return 'news';
+ if(['盘前计划','集合竞价分析','午间总结','收盘复盘','明日投资预案','本周总结与下周观察'].includes(title)||/^绯曜 FAYO · .+ · (盘前计划|集合竞价分析|午间总结|收盘复盘|明日投资预案|本周总结与下周观察)$/.test(title))return 'daily';
+ if(center==='market'&&kind==='risk')return 'market-risk';
+ if(center==='stock'&&kind==='intraday-recommendation')return 'opportunity';
+ if(center==='stock'||center==='research')return 'selection';
+ if(/^绯曜 FAYO · 持仓与账户风险$/.test(title))return 'holding-risk';
+ if(/^绯曜 FAYO · 系统运维与账户安全$/.test(title))return 'operations';
+ return 'history';
+}
+export function projectPushContent(row={}){
+ const body=shortText(row?.text),parts={};let key='';
+ for(const line of body.split(/\r?\n/)){
+  const hit=/^(结论|依据|条件|风险|详情)：(.*)$/.exec(line);
+  if(hit){key=hit[1];parts[key]=[parts[key],hit[2]].filter(Boolean).join('\n');}
+  else if(key&&line.trim())parts[key]=[parts[key],line].filter(Boolean).join('\n');
+ }
+ const trim=value=>{const a=[...shortText(value)];return a.length>240?a.slice(0,239).join('')+'…（展开原文）':a.join('');};
+ const summary=parts['结论']?trim(parts['结论']):body?trim(body):'服务端未提供消息正文';
+ return {group:pushReadingGroup(row),summary,basis:trim(parts['依据']),risk:trim(parts['风险']),conditions:trim(parts['条件']),
+  codes:[...new Set([row?.code,...(Array.isArray(row?.codes)?row.codes:[])].filter(x=>typeof x==='string'&&/^\d{6}$/.test(x)))],
+  validUntil:pushLogTimestamp(row?.validUntil??row?.expiresAt),original:body};
+}
+export function validateFeishuDraft(webhook,secret,configured){
+ const hook=shortText(webhook),sig=shortText(secret);
+ if(!hook&&!configured)return '请输入完整机器人地址';
+ if(hook&&!/^https:\/\/open\.feishu\.cn\/open-apis\/bot\/v2\/hook\/[\w-]{8,128}\/?$/.test(hook))return '机器人地址格式不正确，请复制完整的飞书机器人 HTTPS 地址（完整 HTTPS Webhook 地址），不要填写机器人名称或确认码。';
+ if(sig.length>512||/[\u0000-\u001f]/.test(sig))return '签名密钥格式不正确，请核对原签名设置。';
+ return null;
+}
