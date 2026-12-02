@@ -76,7 +76,7 @@ export function mountOpportunityMap(ctx,{getDay=()=>'',review=false}={}){
   if(!data)return;
   const grouped=groupOpportunities(data.rows,dim.value);
   if(!grouped.some(g=>g.name===chosen))chosen=grouped[0]?.name||'';
-  const cells=marketRectangles(grouped,{width:600,height:235,weight:g=>g.rows.length});
+  const cells=marketRectangles(grouped.map(g=>({...g,count:g.rows.length})),{width:600,height:235,weight:'count'});
   const graph=svg('svg',{viewBox:'0 0 600 235',role:'group','aria-label':'按机会股票数分区的热力图'});
   function select(name){chosen=name;const g=grouped.find(x=>x.name===name);if(!g){members.replaceChildren();return;}
    const known=g.observing+g.invalidated;

@@ -1352,6 +1352,7 @@ function chart(rows,events=[],onEvent) {
    const x=18+(i+.5)*width,yy=Math.max(13,y(rows[i].high)-8);
    const name=date+' · '+list.length+' 条机会归档';
    const point=add('circle',{cx:x,cy:yy,r:5,fill:'#d970a9',tabindex:0,role:'button','aria-label':name});
+   const title=document.createElementNS(svg.namespaceURI,'title');title.textContent=list.map(e=>dateTime(e.at)+' '+e.label).join(' / ');point.append(title);
    point.addEventListener('click',()=>onEvent(list));point.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onEvent(list);}});
   }
  }

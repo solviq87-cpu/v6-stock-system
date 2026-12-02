@@ -3,14 +3,17 @@ import {h,button} from './ui.js';
 import {marketRectangles} from './intelligence-view.mjs';
 
 // The server has already selected one archived public trigger per security.
-export function discoveryMap(ctx,readRadar=()=>ctx.state?.opportunityRadar){
+export function discoveryMap(ctx,readRadar=()=>ctx.state?.opportunityRadar,study=null){
  const panel=h('details',{class:'fy-details'},h('summary',{},'机会热力图'));
  const mode=h('select',{'aria-label':'机会分组'},h('option',{value:'sector'},'按板块'),h('option',{value:'categories'},'按主机会类别'),h('option',{value:'stage'},'按信号阶段'),h('option',{value:'risk'},'按风险状态'));
  const tiles=h('div',{class:'fy-discovery-map'}),list=h('div',{'aria-live':'polite'});
- panel.append(mode,tiles,list,h('details',{},h('summary',{},'布局算法许可'),h('p',{},layoutLicense)));
+ const live=h('div',{},mode,tiles,list);
+ if(study)study.addEventListener('toggle',()=>{live.hidden=study.open;if(!study.open)paint();});
+ panel.append(live);if(study)panel.append(study);
+ panel.append(h('details',{},h('summary',{},'布局算法许可'),h('p',{},layoutLicense)));
  let selected=null,lastDay=null,lastSignature=null;
  function paint(){
-  if(!panel.open||ctx.signal?.aborted)return;
+  if(!panel.open||study?.open||ctx.signal?.aborted)return;
   const data=readRadar(),groups=new Map();
   if(lastDay!==data?.day){selected=null;lastDay=data?.day;lastSignature=null;}
   for(const row of data?.items||[]){
@@ -37,6 +40,6 @@ export function discoveryMap(ctx,readRadar=()=>ctx.state?.opportunityRadar){
   tiles.replaceChildren(...buttons);tiles.hidden=!buttons.length;show();
  }
  mode.addEventListener('change',()=>{selected=null;paint();});
- panel.addEventListener('toggle',paint);
+ panel.addEventListener('toggle',()=>{if(!panel.open&&study)study.open=false;paint();});
  return {panel,paint};
 }

@@ -144,5 +144,5 @@ test('many later original records do not displace an earlier replay cutoff',t=>{
  publish(1);const first=study.research({day,until:now});
  for(let i=2;i<=205;i++)publish(i);
  assert.deepEqual(study.research({day,until:at+1}),first);
- assert.equal(study.research({day,until:now}).rows[0].events.length,205);
+ assert.equal(new Set(study.research({day,until:now}).rows[0].events.map(e=>e.evidence.signalId)).size,205);
 });

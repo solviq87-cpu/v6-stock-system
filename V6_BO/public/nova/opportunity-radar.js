@@ -46,7 +46,6 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
  const preference=h('details',{class:'fy-details'},h('summary',{},'提醒方式'),h('div',{class:'fy-inline'},h('label',{},popup,'页面提示'),h('label',{},sound,'声音'),h('label',{},desktop,'浏览器通知'),minimum),button('保存机会提醒',async()=>{if(sound.checked)await unlockRadarSound();if(desktop.checked&&globalThis.Notification?.permission==='default')await Notification.requestPermission();const saved=await update({revision:draftRevision??ctx.state?.opportunityRadar?.receiver?.revision,action:'preferences',preferences:{popup:popup.checked,sound:sound.checked,desktop:desktop.checked,minimumPriority:Number(minimum.value)}});if(saved){preferenceDraft=false;draftRevision=null;paint();}}),button('重新读取提醒设置',async()=>{preferenceDraft=false;draftRevision=null;await ctx.refresh(false);paint();},'quiet'),h('p',{class:'fy-muted'},'声音和系统通知须当前设备许可；网页关闭后的手机通知沿原飞书后台，受理不代表送达。'));
  for(const field of [popup,sound,desktop,minimum])field.addEventListener('input',()=>{if(!preferenceDraft)draftRevision=ctx.state?.opportunityRadar?.receiver?.revision;preferenceDraft=true;});
  content.append(h('div',{class:'fy-inline'},historyDate,button('查询历史机会',async()=>{try{const reply=await ctx.api(receiverUrl(),{signal:ctx.signal});if(reply.ok===false)throw Error(reply.error);historyData=reply.result;paint();}catch(e){receipt.textContent=e.message;}},'quiet'),button('返回当日机会',()=>{historyDate.value='';historyData=null;paint();},'quiet')),preference,receipt);
- if(!preview)content.insertBefore(mountOpportunityMap(ctx,{getDay:()=>historyDate.value}),body);
  if(ctx.role==='edit') {
   const code=h('input',{name:'radar-code',pattern:'[0-9]{6}',required:true,placeholder:'六位股票代码','aria-label':'条件股票代码'});
   const direction=h('select',{'aria-label':'价格方向'},h('option',{value:'above'},'价格不低于'),h('option',{value:'below'},'价格不高于'));
@@ -69,11 +68,6 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
    ctx.api('/api/fast-stock-moves/watch',{signal:ctx.signal}).then(show).catch(error=>{loaded=false;if(!ctx.signal?.aborted)result.textContent=error.message;});});
   (preview?content:host).append(settings);
  }
- const map=preview?null:discoveryMap(ctx,()=>historyData||ctx.state?.opportunityRadar);
- if(map){
-  content.insertBefore(map.panel,body);
-  if(ctx.role==='edit')content.insertBefore(button('板块轮动与三线对比',()=>ctx.navigate('lab','learning'),'quiet'),body);
- }
  const feedbackNames={valuable:'有研究价值',late:'发现太晚',frequent:'提醒过于频繁',evidence:'判断依据不足',uninterested:'不关注该类机会',track:'加入重点跟踪',quiet:'24 小时减少普通提醒'};
  let settings=ctx.state?.opportunityRadar?.studyPreferences;
  async function mutate(payload){
@@ -84,6 +78,11 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
  }
  const watches=ctx.role==='edit'&&!preview?watchEditor(mutate):null;
  if(watches)host.append(watches.host);
+ const map=preview?null:discoveryMap(ctx,()=>historyData||ctx.state?.opportunityRadar,mountOpportunityMap(ctx,{getDay:()=>historyDate.value}));
+ if(map){
+  content.insertBefore(map.panel,body);
+  if(ctx.role==='edit')content.insertBefore(button('板块轮动与三线对比',()=>ctx.navigate('lab','learning'),'quiet'),body);
+ }
  const linked=new URLSearchParams(globalThis.location?.search||'');
  let lastRadar=null,receivedAt=0;let selected='',search=linked.get('symbol')||'',shown=preview?3:24,categoriesLoaded=false;query.value=search;
  const more=button('显示更多雷达记录',()=>{shown+=24;paint();});(preview?content:host).append(more);
@@ -170,7 +169,8 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
 
 export function opportunityEventLabel(e){
  if(e.kind==='reference')return '研究参考';
- if(e.status==='invalidated')return '条件失效';
+ if(e.kind==='risk')return '风险触发';
+ if(e.kind==='invalidated')return '机会失效';
  if(e.kind==='discovery')return '首次发现';
  if(e.kind==='enhanced')return '信号增强';
  if(e.kind==='weakened')return '信号减弱';
