@@ -39,7 +39,7 @@ export function scoreChart(scores){
 export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,historical=false}){
  const host=h('section',{class:'fy-stack'}),events=h('div'),score=h('div'),compare=h('div'),pricePlot=h('div',{class:'fy-archive-price-plot'}),feedback=h('div');
  let chart=null,candles=null,volumes=null,markers=null,markerById=new Map(),savedBars=[],drawnEvents=null,shownHistory=[],comparison=null,readId=0,liveRevision=null,refreshing=false;
- let referenceRows=[],referenceStock=null,syncing=false;
+ let referenceRows=[],comparisonBars=null,referenceStock=null,syncing=false;
  const readout=note(''),basisNote=note('');
  function align(source,target,range){
   if(syncing||!range||!target||!referenceRows.length)return;
@@ -62,7 +62,7 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,h
   const flow=archived.findLast(e=>e.funds)?.funds;
   if(archived.length)readout.textContent+=' · '+[...new Set(archived.map(e=>e.label))].join('、');
   if(flow)readout.textContent+=' · 当日归档资金净额 '+format(flow.amount)+' 元 · '+dateTime(flow.at)+' · '+flow.source;
-  const raw=getBars().find(r=>r.date===t);
+  const raw=(comparisonBars||getBars()).find(r=>r.date===t);
   if(Number.isFinite(raw?.amount)&&raw.amountMode)readout.textContent+=' · '+raw.amountMode+' '+format(raw.amount)+' 元';
   if(!target||!bar||!ref)return;
   syncing=true;try{target.setCrosshairPosition(fromPrice?ref.stock:bar.close,t,fromPrice?referenceStock:candles);}finally{syncing=false;}
@@ -88,8 +88,8 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,h
  const chartOptions=()=>({autoSize:true,height:260,timeScale:{rightOffset:6},layout:{background:{color:'transparent'},textColor:getComputedStyle(host).color},grid:{vertLines:{visible:false},horzLines:{color:'rgba(150,125,155,.18)'}},localization:{locale:'zh-CN'}});
  function syncBars(){
   if(!candles)return;
-  basisNote.textContent='日 K 价格口径 · '+({qfq:'前复权',unadjusted:'不复权'}[getBasis()]||'原行情未声明');
-  const source=getBars().slice(-240);
+  basisNote.textContent=comparisonBars?'日 K 价格口径 · 不复权 · 与三线使用相同交易日和原收盘价':'日 K 价格口径 · '+({qfq:'前复权',unadjusted:'不复权'}[getBasis()]||'原行情未声明');
+  const source=(comparisonBars||getBars()).slice(-240);
   const bars=source.map(r=>({time:r.date,open:r.open,high:r.high,low:r.low,close:r.close}));
   const prefix=bars.length>=savedBars.length&&savedBars.every((r,i)=>i===savedBars.length-1&&bars[i].time===r.time||JSON.stringify(bars[i])===JSON.stringify(r));
   const volume=i=>Number.isFinite(source[i].volume)&&source[i].volume>=0?{time:bars[i].time,value:source[i].volume,color:bars[i].close>=bars[i].open?'#a64f61':'#508671'}:{time:bars[i].time};
@@ -125,7 +125,8 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,h
   volumes=chart.addSeries(chartModule.HistogramSeries,{priceScaleId:'volume',priceFormat:{type:'volume'},priceLineVisible:false,lastValueVisible:false});
   volumes.priceScale().applyOptions({scaleMargins:{top:.86,bottom:0}});
   markers=chartModule.createSeriesMarkers(candles,[]);chart.subscribeClick(p=>{
-   const items=markerById.get(p.hoveredObjectId);if(!items)return;
+   const t=p.time,dayKey=typeof t==='string'?t:t?.year?[t.year,String(t.month).padStart(2,'0'),String(t.day).padStart(2,'0')].join('-'):null;
+   const items=markerById.get(p.hoveredObjectId)||markerById.get('archive-'+dayKey);if(!items)return;
    showEvent(items[0]);
    if(items.length>1)feedback.prepend(h('div',{class:'fy-inline'},items.map(e=>button(dateTime(e.at)+' '+e.label,()=>showEvent(e),'quiet'))));
   });syncBars();await refresh();
@@ -164,9 +165,12 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,h
    if(activeBook()!==book||book==='demo'||r.state?.permissions?.role!=='edit'||(r.state?.book?.id??'main')!==book)throw Error('研究档案授权已改变');
    const cutoff=historical?Math.min(Date.now(),Date.parse(day+'T23:59:59+08:00')):Date.now();
    const data=syncedDataset(r.state,cutoff),rows=comparisonSeries(data,code,day);
-   comparison?.remove();comparison=null;referenceRows=[];referenceStock=null;compare.replaceChildren();
+   comparison?.remove();comparison=null;referenceRows=[];comparisonBars=null;referenceStock=null;compare.replaceChildren();syncBars();
    if(!rows.length){compare.append(note('缺少至少两日同股、同板块、中证全指的同口径归档。'));return;}
    const plot=h('div',{class:'fy-archive-price-plot'});compare.append(note(rows[0].sectorName+' · 中证全指 · 按期末已知板块归属回看，不复权收盘，共同首日 = 100 · '+rows[0].time+' 至 '+rows.at(-1).time),plot);
+   const dates=new Set(rows.map(r=>r.time));
+   comparisonBars=data.stocks.get(code).filter(b=>dates.has(b.date));
+   savedBars=[];syncBars();
    referenceRows=rows;comparison=chartModule.createChart(plot,chartOptions());
    for(const [key,title] of [['stock','个股'],['sector','板块'],['index','中证全指']]){
     const s=comparison.addSeries(chartModule.LineSeries,{title,color:colors[key]});if(key==='stock')referenceStock=s;s.setData(rows.map(r=>({time:r.time,value:r[key]})));
@@ -174,7 +178,7 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,h
    comparison.timeScale().fitContent();
    align(comparison,chart,{from:rows[0].time,to:rows.at(-1).time});
    comparison.timeScale().subscribeVisibleTimeRangeChange(r=>align(comparison,chart,r));comparison.subscribeCrosshairMove(p=>cross(p,false));
-  }catch(err){if(live()){comparison?.remove();comparison=null;compare.replaceChildren(note(err.message));}}finally{lines.disabled=false;}
+  }catch(err){if(live()){comparison?.remove();comparison=null;comparisonBars=null;referenceRows=[];savedBars=[];syncBars();compare.replaceChildren(note(err.message));}}finally{lines.disabled=false;}
  });
  host.append(h('h3',{},'发现过程 · 日 K'),status,basisNote,pricePlot,readout,link,events,feedback,h('h3',{},'评分变化归因'),score,h('h3',{},'个股、板块与指数'),ctx.role==='edit'&&book!=='demo'?lines:note('同口径对照需要已授权的研究档案。'),compare,ctx.role==='edit'&&book!=='demo'?h('details',{class:'fy-details'},h('summary',{},'变化点与相似形态研究'),patterns,patternView):null);
  function stop(){readId++;chart?.remove();comparison?.remove();chart=null;candles=null;comparison=null;}

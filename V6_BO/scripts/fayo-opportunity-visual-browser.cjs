@@ -62,6 +62,7 @@ async function run(){
    const mark=drawer.getByRole('button',{name:/首次发现/});await mark.click();
    await drawer.getByRole('button',{name:'读取原始证据'}).click();await drawer.getByText(/"recordKind": "observation"/).waitFor();
    const scores=drawer.locator('.fy-score-delta').first().locator('..');await scores.waitFor();assert.equal(await scores.locator('.fy-score-delta').count(),4);
+   await scores.getByRole('button',{name:'查看趋势评分依据'}).click();await scores.getByText(/趋势 · 上次/).waitFor();
    if(out){await capture(scores,'fixture-score-'+width+'.png');await capture(drawer.locator('.fy-archive-price-plot').first(),'fixture-markers-'+width+'.png');}
    await scores.getByText('假设条件敏感性',{exact:true}).click();await scores.getByLabel('假设维度分').fill('30');
    await scores.getByText(/假设 趋势 为 30 分/).waitFor();assert.deepEqual(errors,[]);
