@@ -472,6 +472,7 @@ function refresh(manual=false,{showSuccess=true,invalidate=false,config=manual,d
  return refreshQueue.request({manual,showSuccess,invalidate,config,domains});
 }
 async function readState({manual,showSuccess,config=false,domains,invalidate=false},controller,current=()=>true) {
+ const requestedInvalidation=invalidate;
  const active=()=>!!role&&controller===sessionController&&!controller.signal.aborted&&current();
  if(!active())return false;
  // Full authority refresh supersedes an in-flight lightweight read.
@@ -516,8 +517,14 @@ async function readState({manual,showSuccess,config=false,domains,invalidate=fal
  if(!active())return false;
  // Only an accepted authority read updates transport freshness. A local
  // component exception must never be reported as a failed server request.
- if(oldState&&(oldState.pushLogRevision?.boot!==next.pushLogRevision?.boot||oldState.pushLogRevision?.revision!==next.pushLogRevision?.revision)){invalidate=true;if(domains)domains=[...new Set([...domains,'push'])];}
- if(stateResearchChanged(oldState,next)){invalidateDecision();invalidate=true;if(domains)domains=[...new Set([...domains,'research','evidence','model','risk'])];}
+ const bootChanged=!!oldState&&oldState.pushLogRevision?.boot!==next.pushLogRevision?.boot;
+ if(oldState&&(bootChanged||oldState.pushLogRevision?.revision!==next.pushLogRevision?.revision)){invalidate=true;if(domains)domains=[...new Set([...domains,'push'])];}
+ const researchReceiptChanged=stateResearchChanged(oldState,next);
+ const oldReceipts=oldState?.systemReadiness?.components,newReceipts=next.systemReadiness?.components;
+ const researchReceiptLost=researchReceiptChanged&&(typeof oldState?.learningRevision==='string'&&typeof next.learningRevision!=='string'||
+  Array.isArray(oldReceipts)&&(!Array.isArray(newReceipts)||oldReceipts.some(row=>!row||typeof row.id!=='string'||['history-financial','feedback','model-evidence'].includes(row.id)&&!newReceipts.some(nextRow=>nextRow?.id===row.id)))||
+  Array.isArray(newReceipts)&&newReceipts.some(row=>!row||typeof row.id!=='string'));
+ if(researchReceiptChanged){invalidateDecision();invalidate=true;if(domains)domains=[...new Set([...domains,'research','evidence','model','risk'])];}
  if(oldState&&oldState.marketClock?.day!==next.marketClock?.day)invalidateDecision();
  state=next;lastRead=Date.now();lastReadMonotonic=performance.now();online=true;
  // A missed event can be repaired by the next ordinary authority snapshot.
@@ -535,7 +542,7 @@ async function readState({manual,showSuccess,config=false,domains,invalidate=fal
   if(!main?.firstElementChild||main.firstElementChild.matches('.fy-loading:not([data-pending-route])'))await renderRoute();
  }catch(error){if(active())reportReadFailure('workspace')(error);}
  if(!active())return false;
- publishReadListeners(listeners,[state,{manual,...(invalidate?{invalidate:true}:{}),...(domains?{domains}:{})}],{active,report:reportReadFailure('view')});
+ publishReadListeners(listeners,[state,{manual,...(invalidate?{invalidate:true}:{}),...(domains?{domains}:{}),...(researchReceiptChanged&&!requestedInvalidation&&!bootChanged&&!researchReceiptLost?{receiptOnlyResearchChange:true}:{})}],{active,report:reportReadFailure('view')});
  runReadConsumer(()=>drawer?.update?.({manual}),[],{active,report:reportReadFailure('drawer')});
  if(!active())return false;
  if(manual&&showSuccess)runReadConsumer(()=>notify('已读取云端状态，报价原始时点见页面'),[],{active,report:reportReadFailure('notification')});
