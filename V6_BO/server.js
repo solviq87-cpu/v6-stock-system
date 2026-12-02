@@ -21510,7 +21510,9 @@ function deviceList() {
 }
 function _write(set, evt, data) {
   if (!set.size) return;
-  const payload = `event: ${evt}\ndata: ${JSON.stringify(data || {})}\n\n`;
+  // Opaque per-broadcast transport identity, not a business revision or replay cursor.
+  // No sequence gaps reveal private events; retain existing event name and data.
+  const payload = `event: ${evt}\ndata: ${JSON.stringify(data || {})}\nid: fayo1-${require('node:crypto').randomUUID()}\n\n`;
   for (const res of [...set]) {
     // 每次广播前重新验证云端设备会话，避免撤权后直到下一次心跳前仍接收推送。
     // 对没有通过本路由登记的旧连接保守拒绝，避免越权。

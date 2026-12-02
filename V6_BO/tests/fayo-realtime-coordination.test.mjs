@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const {createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,retainMarket,createStateEventParser,followStateStream}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
+const {createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,retainMarket,createStateEventParser,createStateEventGate,stateEventReadOptions,followStateStream}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {resolve,promise};};
 const clock=()=>{let at=0,id=0;const timers=new Map();return {now:()=>at,schedule:(fn,ms)=>{timers.set(++id,{fn,at:at+ms});return id;},cancel:i=>timers.delete(i),advance:ms=>{at+=ms;for(const [i,t]of timers)if(t.at<=at){timers.delete(i);t.fn();}},timers};};
@@ -194,4 +194,41 @@ test('actual app state reader preserves a successful transport read when compone
  const stamp=sandbox.lastRead;sandbox.api=async()=>[];
  assert.equal(await read({manual:true,showSuccess:false},controller),false);
  assert.equal(sandbox.online,false);assert.equal(sandbox.state,received);assert.equal(sandbox.lastRead,stamp);
+});
+
+
+const eventId=n=>'fayo1-00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+test('SSE parser accepts optional versioned IDs without carrying an ID into the next event',()=>{
+ const events=[],parse=createStateEventParser((type,id)=>events.push([type,id]));
+ parse('event: signal\r\ndata: {}\r\nid: '+eventId(1).slice(0,15));
+ parse(eventId(1).slice(15)+'\r\n\r\ndata: {}\n\n');
+ parse('id: '+eventId(2)+'\nid: '+eventId(3)+'\ndata: {}\n\n');
+ parse('id: old-server\ndata: {}\n\n');
+ parse('id: '+eventId(4)+'\n\n');
+ parse('data: {}\n\n');
+ assert.deepEqual(events,[['signal',eventId(1)],['message',null],['message',null],['message',null],['message',null]]);
+});
+test('bounded dedupe suppresses only an exact identified event and falls back on conflicting types',()=>{
+ const events=[],gate=createStateEventGate(type=>events.push(type),2);
+ gate('signal',eventId(1));gate('signal',eventId(1));gate('holding',eventId(1));
+ gate('signal',eventId(2));gate('signal',eventId(3));gate('signal',eventId(4));gate('signal',eventId(2));
+ gate('signal',null);gate('signal',null);gate('signal','old');gate('signal','old');
+ assert.deepEqual(events,['signal','resync','signal','signal','signal','signal','signal','signal','signal','signal']);
+});
+test('existing event scope hints and unknown/recovery events retain the full authority read',()=>{
+ for(const type of ['signal','bigmoney','pushed','similar','alert','close-snapshot','auction','release','holding','news','announcement']){
+  assert.deepEqual(stateEventReadOptions(type),{invalidate:true,config:false});
+ }
+ for(const type of ['config','resync','disconnect','message','new-producer','constructor']){
+  assert.deepEqual(stateEventReadOptions(type),{invalidate:true,config:true});
+ }
+});
+test('identified duplicate frames across reconnect do not suppress full resync or later legacy events',async()=>{
+ const controller=new AbortController(),events=[];let opens=0;
+ await followStateStream({signal:controller.signal,open:async()=>{
+  opens++;
+  const same='event: signal\ndata: {}\nid: '+eventId(1)+'\n\n';
+  return new Response(same+same+(opens===2?'data: {}\n\n':''),{headers:{'content-type':'text/event-stream'}});
+ },invalidate:type=>events.push(type),wait:async()=>{if(opens===2)controller.abort();}});
+ assert.deepEqual(events,['resync','signal','disconnect','resync','message','disconnect']);
 });

@@ -204,12 +204,21 @@ export function publishReadListeners(set,args=[],{active=()=>true,report=()=>{}}
 
 // Parse SSE framing, not business payloads. Heartbeats are not invalidations.
 // Partial events are discarded at disconnect; the reconnect reads full state.
+const STATE_EVENT_ID=/^fayo1-[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+// Optional IDs are scoped to one frame. Legacy or malformed IDs never suppress
+// a read. Payloads are not decoded, logged or applied as business state.
 export function createStateEventParser(onEvent,maxLength=131072){
- let line='',skipLF=false,hasData=false,size=0,type='message';
+ let line='',skipLF=false,hasData=false,size=0,type='message',id=null,hasId=false;
  function endLine(){
-  if(!line){if(hasData)onEvent(type);hasData=false;size=0;type='message';}
-  else if(line==='data'||line.startsWith('data:'))hasData=true;
+  if(!line){
+   if(hasData)onEvent(type,id);
+   hasData=false;size=0;type='message';id=null;hasId=false;
+  }else if(line==='data'||line.startsWith('data:'))hasData=true;
   else if(line.startsWith('event:')){const value=line.slice(6).trim();type=/^[a-z][a-z0-9-]{0,63}$/.test(value)?value:'message';}
+  else if(line==='id'||line.startsWith('id:')){
+   const value=line.slice(3).replace(/^ /,'');
+   id=!hasId&&STATE_EVENT_ID.test(value)?value:null;hasId=true;
+  }
   line='';
  }
  return chunk=>{
@@ -219,6 +228,29 @@ export function createStateEventParser(onEvent,maxLength=131072){
    else{if(++size>maxLength)throw Error('SSE frame too large');line+=ch;}
   }
  };
+}
+// A bounded transport-only dedupe window. No business event replay or
+// assumption of contiguous ordering. Unknown and conflicting types are safe
+// full-resync hints, never an instruction to mutate data.
+export function createStateEventGate(invalidate,limit=256){
+ const seen=new Map();
+ return (type,id)=>{
+  if(id&&STATE_EVENT_ID.test(id)){
+   if(seen.has(id)){
+    if(seen.get(id)===type)return;
+    seen.delete(id);invalidate('resync');return;
+   }
+   seen.set(id,type);
+   if(seen.size>limit)seen.delete(seen.keys().next().value);
+  }
+  invalidate(type);
+ };
+}
+const STATE_EVENTS=new Set(['signal','bigmoney','pushed','similar','alert','close-snapshot','auction','release','holding','news','announcement']);
+export function stateEventReadOptions(type){
+ // Unknown future events and recovery re-read both existing authority views.
+ // Known market/business events still use the full state endpoint.
+ return {invalidate:true,config:!STATE_EVENTS.has(type)};
 }
 
 function waitStateReconnect(signal,ms=5000){
@@ -234,6 +266,7 @@ function waitStateReconnect(signal,ms=5000){
 export async function followStateStream({signal,open,invalidate,wait=waitStateReconnect,
  headerMs=15000,idleMs=60000,schedule=setTimeout,cancel=clearTimeout}){
  let retryMs=5000;
+ const accept=createStateEventGate(invalidate);
  while(!signal.aborted){
   let response,reader,timer=null;
   const attempt=new AbortController();
@@ -246,7 +279,7 @@ export async function followStateStream({signal,open,invalidate,wait=waitStateRe
    if(signal.aborted)break;
    if(attempt.signal.aborted||!response.ok||!response.headers.get('content-type')?.includes('text/event-stream')||!response.body)throw Error('SSE unavailable');
    reader=response.body.getReader();
-   const decoder=new TextDecoder(),parse=createStateEventParser(type=>{if(!signal.aborted&&!attempt.signal.aborted)invalidate(type);});
+   const decoder=new TextDecoder(),parse=createStateEventParser((type,id)=>{if(!signal.aborted&&!attempt.signal.aborted)accept(type,id);});
    invalidate('resync');arm(idleMs);
    while(!signal.aborted&&!attempt.signal.aborted){
     const {value,done}=await reader.read();if(done||signal.aborted||attempt.signal.aborted)break;
