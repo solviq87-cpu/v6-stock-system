@@ -568,8 +568,9 @@ const runChecks=async()=>{
     assert.match(await panel.innerText(),/财联社同日收录 · 本股已收录 · 同业 1 \/ 4 只/);
     await panel.getByText('查看随后封板的同业',{exact:true}).click();
     assert.match(await panel.locator('ul').innerText(),/合成同业1 601101 · 09:31:05/);
-    assert.ok(requests.slice(beforeLeadership).every(entry=>['/api/state','/api/kline'].includes(entry.path)&&entry.method==='GET'),
-     'stock leadership reads the shared state and never starts an additional scan');
+    const unexpectedLeadershipReads=requests.slice(beforeLeadership).filter(entry=>!['/api/state','/api/kline'].includes(entry.path)||entry.method!=='GET');
+    assert.deepEqual(unexpectedLeadershipReads.map(({path,method})=>({path,method})),[],
+     'stock leadership reads the shared state and never starts an additional scan (paths/methods only)');
     await lens.locator('.fy-tabs').evaluate(tabs=>{tabs.scrollLeft=0;});
     await page.screenshot({path:path.join(output,'fayo-leadership-'+width+'.png'),fullPage:false});
     await lens.getByRole('button',{name:'关闭股票研究面板'}).click();

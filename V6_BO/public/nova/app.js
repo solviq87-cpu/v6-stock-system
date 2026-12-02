@@ -420,6 +420,8 @@ function refresh(manual=false,{showSuccess=true,invalidate=false,config=manual}=
 async function readState({manual,showSuccess,config=false},controller) {
  const active=()=>!!role&&controller===sessionController&&!controller.signal.aborted;
  if(!active())return false;
+ // Full authority refresh supersedes an in-flight lightweight read.
+ cancelFastRead();
  // Configuration reads are independent of market snapshot success and still
  // pass the original protected API and revision checks.
  if(config&&role==='edit'){
@@ -459,22 +461,32 @@ async function readState({manual,showSuccess,config=false},controller) {
  if(manual&&showSuccess)runReadConsumer(()=>notify('已读取云端状态，报价原始时点见页面'),[],{active,report:reportReadFailure('notification')});
  return active();
 }
+function cancelFastRead(){
+ const request=fastRequest;fastRequest=null;request?.controller.abort();
+}
 async function refreshAutomatically() {
  if(!role||document.visibilityState!=='visible')return;
  const isFastRoute=route.view==='opportunities'&&['auction','movement'].includes(route.sub);
  if(!online||refreshQueue?.pending||state?.marketClock?.trading===false||!isFastRoute||drawer?.isOpen()||!lastRead||performance.now()-lastReadMonotonic>=10000)return refresh(false);
  if(refreshQueue?.busy||fastRequest||performance.now()-fastReadMonotonic<4000)return;
- const controller=routeController,started=performance.now(),request={};fastRequest=request;
+ const controller=routeController,session=sessionController,started=performance.now(),request={controller:new AbortController()};fastRequest=request;
+ const stop=()=>request.controller.abort();
+ controller.signal.addEventListener('abort',stop,{once:true});session.signal.addEventListener('abort',stop,{once:true});
+ const active=()=>!!role&&controller===routeController&&session===sessionController&&!controller.signal.aborted&&!session.signal.aborted&&!request.controller.signal.aborted&&fastRequest===request;
  try {
-  const frame=await api('/api/fast-stock-moves',{signal:controller.signal,timeoutMs:4000});
-  if(controller.signal.aborted||controller!==routeController||fastRequest!==request||!role)return;
-  if(frame.schemaVersion!==1||!Number.isFinite(frame.servedAt))return refresh(false);
+  if(!active())return;
+  const frame=await api('/api/fast-stock-moves',{signal:request.controller.signal,timeoutMs:4000});
+  if(!active())return;
+  if(frame.schemaVersion!==1||!Number.isFinite(frame.servedAt)){cancelFastRead();return refresh(false);}
   fastReadMonotonic=performance.now();
   fastFrame={...frame,readAt:Date.now(),readMs:fastReadMonotonic-started};
-  publishReadListeners(fastMoveListeners,[],{active:()=>!!role&&controller===routeController&&!controller.signal.aborted&&fastRequest===request,report:reportReadFailure('fast moves')});
+  publishReadListeners(fastMoveListeners,[],{active,report:reportReadFailure('fast moves')});
  }catch {
-  if(role&&!controller.signal.aborted)await refresh(false);
- }finally{if(fastRequest===request)fastRequest=null;}
+  if(active()){cancelFastRead();await refresh(false);}
+ }finally{
+  controller.signal.removeEventListener('abort',stop);session.signal.removeEventListener('abort',stop);
+  if(fastRequest===request)fastRequest=null;
+ }
 }
 function logout(message='') {
  favorites=[];favoritesRevision=null;favoritesReadTurn++;configListeners.clear();recentWorkspaces.length=0;

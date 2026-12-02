@@ -182,7 +182,7 @@ test('actual app state reader preserves a successful transport read when compone
   api:async()=>received,retainMarket,rowsFrom:v=>Array.isArray(v)?v:[],
   quoteTrail:{add:row=>{if(row.code==='600001')throw Error('bad row');calls.push(row.code);}},
   snapshotStatus:()=>{throw Error('label');},main:null,renderRoute:async()=>{throw Error('page');},
-  readFavoriteWorkspaces:async()=>{throw Error('favorite');},configListeners:new Set(),
+  cancelFastRead:()=>calls.push('cancel fast'),readFavoriteWorkspaces:async()=>{throw Error('favorite');},configListeners:new Set(),
   listeners:new Set([async()=>{throw Error('async card');},()=>calls.push('healthy card')]),
   drawer:{update(){throw Error('drawer');}},notify:(...args)=>calls.push(args[0]),
   runReadConsumer,publishReadListeners,reportReadFailure:scope=>()=>errors.push(scope)};
@@ -190,7 +190,7 @@ test('actual app state reader preserves a successful transport read when compone
  assert.equal(await read({manual:true,showSuccess:true,config:true},controller),true);
  await turn();
  assert.equal(sandbox.state,received);assert.equal(sandbox.online,true);assert.ok(sandbox.lastRead>0);
- assert.ok(calls.includes('600002')&&calls.includes('healthy card'));assert.ok(errors.includes('view')&&errors.includes('drawer'));
+ assert.ok(calls.includes('cancel fast')&&calls.includes('600002')&&calls.includes('healthy card'));assert.ok(errors.includes('view')&&errors.includes('drawer'));
  const stamp=sandbox.lastRead;sandbox.api=async()=>[];
  assert.equal(await read({manual:true,showSuccess:false},controller),false);
  assert.equal(sandbox.online,false);assert.equal(sandbox.state,received);assert.equal(sandbox.lastRead,stamp);
@@ -232,3 +232,23 @@ test('identified duplicate frames across reconnect do not suppress full resync o
  },invalidate:type=>events.push(type),wait:async()=>{if(opens===2)controller.abort();}});
  assert.deepEqual(events,['resync','signal','disconnect','resync','message','disconnect']);
 });
+
+
+// Exercise the actual production fast-read implementation, not a parallel copy.
+const {runInNewContext:runFastSource}=await import('node:vm');
+const fastSourceFile=readFileSync(new URL('../public/nova/app.js',import.meta.url),'utf8');
+const fastSource=fastSourceFile.slice(fastSourceFile.indexOf('function cancelFastRead(){'),fastSourceFile.indexOf('\nfunction logout('));
+assert.ok(fastSource.startsWith('function cancelFastRead(){')&&fastSource.includes('async function refreshAutomatically()'));
+function fastFixture(){
+ const calls=[],reads=[],notified=[];let resolve,reject;
+ const promise=new Promise((a,b)=>{resolve=a;reject=b;});
+ const s={role:'edit',document:{visibilityState:'visible'},route:{view:'opportunities',sub:'auction'},online:true,refreshQueue:{pending:false,busy:false},state:{marketClock:{trading:true}},drawer:{isOpen:()=>false},lastRead:1,lastReadMonotonic:0,fastReadMonotonic:-Infinity,fastRequest:null,fastFrame:null,routeController:new AbortController(),sessionController:new AbortController(),performance:{now:()=>100},Date,AbortController,Number,fastMoveListeners:new Set(),reportReadFailure:()=>()=>{},publishReadListeners:(set,args,{active})=>{if(active())notified.push('published');},api:(path,options)=>{calls.push({path,signal:options.signal});return promise;},refresh:()=>{reads.push('full');return true;}};
+ const api=runFastSource(fastSource+'\n({refreshAutomatically,cancelFastRead})',s);return {s,api,work:{resolve,reject},calls,reads,notified};
+}
+for(const [name,change] of [['hidden',s=>s.document.visibilityState='hidden'],['logged out',s=>s.role=null],['full read busy',s=>s.refreshQueue.busy=true],['throttled',s=>s.fastReadMonotonic=99]])test(name+' skips fast read',async()=>{const f=fastFixture();change(f.s);await f.api.refreshAutomatically();assert.equal(f.calls.length,0);assert.equal(f.reads.length,0);});
+for(const [name,change] of [['offline',s=>s.online=false],['queued full read',s=>s.refreshQueue.pending=true],['closed market',s=>s.state.marketClock.trading=false],['different route',s=>s.route.view='pulse'],['drawer open',s=>s.drawer.isOpen=()=>true],['no snapshot',s=>s.lastRead=0],['stale snapshot',s=>s.lastReadMonotonic=-10000]])test(name+' uses full read',async()=>{const f=fastFixture();change(f.s);await f.api.refreshAutomatically();assert.equal(f.calls.length,0);assert.equal(f.reads.length,1);});
+test('valid fast frame publishes once',async()=>{const f=fastFixture(),p=f.api.refreshAutomatically();f.work.resolve({schemaVersion:1,servedAt:1});await p;assert.equal(f.s.fastFrame.servedAt,1);assert.equal(f.notified.length,1);assert.equal(f.s.fastRequest,null);});
+test('a second fast tick is skipped',async()=>{const f=fastFixture(),p=f.api.refreshAutomatically();await f.api.refreshAutomatically();assert.equal(f.calls.length,1);f.work.resolve({schemaVersion:1,servedAt:1});await p;});
+for(const name of ['full read cancellation','route abort','session abort','new session identity','new route identity'])test(name+' rejects late fast result',async()=>{const f=fastFixture(),p=f.api.refreshAutomatically();switch(name){case 'full read cancellation':f.api.cancelFastRead();break;case 'route abort':f.s.routeController.abort();break;case 'session abort':f.s.sessionController.abort();break;case 'new session identity':f.s.sessionController=new AbortController();break;case 'new route identity':f.s.routeController=new AbortController();break;}if(name.endsWith('abort')||name==='full read cancellation')assert.equal(f.calls[0].signal.aborted,true);f.work.resolve({schemaVersion:1,servedAt:1});await p;assert.equal(f.s.fastFrame,null);assert.equal(f.notified.length,0);assert.equal(f.reads.length,0);});
+test('invalid fast schema safely falls back',async()=>{const f=fastFixture(),p=f.api.refreshAutomatically();f.work.resolve({schemaVersion:2});await p;assert.equal(f.reads.length,1);assert.equal(f.s.fastRequest,null);assert.equal(f.s.fastFrame,null);});
+test('network failure falls back but cancellation does not',async()=>{const f=fastFixture(),p=f.api.refreshAutomatically();f.work.reject(Error('network'));await p;assert.equal(f.reads.length,1);const g=fastFixture(),q=g.api.refreshAutomatically();g.api.cancelFastRead();g.work.reject(Error('cancel'));await q;assert.equal(g.reads.length,0);});
