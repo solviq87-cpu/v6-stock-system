@@ -35,5 +35,25 @@
       "licenseUrl": "https://archive.nyu.edu/handle/2451/26706",
       "adaptation": "20-session RMB adaptation; requires actual unadjusted monetary turnover, never close times volume."
     }
-  ]
+  ],
+  "optionalTrendFactor": {
+    "id": "qlib_sumd20",
+    "label": "20日有向价格路径效率",
+    "version": "1.0.0",
+    "orientation": "unverified",
+    "formula": "(close[t]-close[t-20])/sum(abs(diff(close)),20)",
+    "requiredFields": [
+        "close"
+    ],
+    "minBars": 21,
+    "unit": "ratio [-1,1]",
+    "source": "https://github.com/microsoft/qlib/blob/54355232463878d2eebb91fe0ee5fa7fa1f5976c/qlib/contrib/data/loader.py",
+    "sourceLicense": "MIT",
+    "licenseUrl": "https://github.com/microsoft/qlib/blob/54355232463878d2eebb91fe0ee5fa7fa1f5976c/LICENSE",
+    "adaptation": "独立实现 SUMD 分子等价的首尾价差。总路径为零时未知。沿用原逐日复权版本和完整 OHLCV 的可用时点。",
+    "cost": "O(20) time, O(1) additional space",
+    "related": "20日收益及RSI同属动量研究，不参与正式计分",
+    "observedCorrelation": null,
+    "outOfSample": null
+}
 }

@@ -142,3 +142,12 @@ test('invalid numeric timestamp magnitudes cannot certify a causal cutoff',()=>{
  const observed=featureObservation({}, {asOf:'2026-01-01',observedAt:1e308,tradingDates:[]});
  assert.equal(observed.status,'unavailable');assert.equal(observed.reasons[0],'INVALID_SESSION_OR_CUTOFF');
 });
+
+test('optional SUMD preserves the legacy feature set, signed efficiency and flat unknown',()=>{
+ const f=fixture(),run=()=>featureObservation(f.stock,{...f.options,includeTrend:true});
+ assert.ok(!Object.hasOwn(featureObservation(f.stock,f.options).values,'qlib_sumd20'));
+ const bars=f.stock.bars.slice(0,21),distance=bars.slice(1).reduce((d,b,i)=>d+Math.abs(b.close-bars[i].close),0);
+ approx(run().values.qlib_sumd20,(bars[20].close-bars[0].close)/distance);
+ for(const b of bars)Object.assign(b,{open:10,low:10,high:10,close:10});
+ assert.equal(run().values.qlib_sumd20,null);
+});

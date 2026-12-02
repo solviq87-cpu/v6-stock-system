@@ -3,7 +3,7 @@ const {chinaValue}=require('./china-value');
 const path=require('node:path');
 const {spawnSync}=require('node:child_process');
 const {featuresAt,names:baselineNames}=require('./model-features');
-const {selectPublicFeatures,publicFeaturesAt,catalogFingerprint}=require('./model-public-features');
+const {selectPublicFeatures,publicFeaturesAt,catalogFingerprint,trendFingerprint}=require('./model-public-features');
 const {assertAligned,visibleCloseFactors}=require('./historical-session');
 const {ledgerBacktest}=require('./research-v2-position-ledger-backtest');
 const {applyRiskFilter}=require('./risk-filter');
@@ -96,7 +96,7 @@ function modelExperiment(options) {
       let features=featuresAt(stock.bars,day);
       if(!features){reject(audit,['FEATURES_UNAVAILABLE']);continue;}
       if(extraNames.length){
-        const observed=publicFeaturesAt(stock,day,options.tradingDates);
+        const observed=publicFeaturesAt(stock,day,options.tradingDates,featureSet);
         if(extraNames.some(name=>!Number.isFinite(observed.values[name]))){
           reject(audit,['PUBLIC_FACTOR_EVIDENCE_UNAVAILABLE']);continue;
         }
@@ -193,7 +193,7 @@ function modelExperiment(options) {
   backtest.tradingDates=options.tradingDates??dates;
   backtest.externalEntryEligibility=typeof options.entryEligibility==='function';
   return {source,verifiedLive:false,autoTrade:false,sklearn:version,modelVersions,features:names,
-    protocol:{...(models.includes('lightgbmRanker')?{ranking:{model:'lightgbmRanker',group:'signal-trading-day',relevance:'0: return <= 0; 1: 0 < return <= 2%; 2: return > 2%',scoreKind:'ordinal-ranking-score'}}:{}),featureSet,featureInputTransforms:extraNames.includes('amihud_illiq20_rmb')?{amihud_illiq20_rmb:{multiplier:1e8,unit:'per-100-million-CNY'}}:{},publicFactorCatalogFingerprint:extraNames.length?catalogFingerprint:null,models:[...models],modelFilters:{...modelFilters},minPriorTurnover:options.minPriorTurnover??null,
+    protocol:{...(models.includes('lightgbmRanker')?{ranking:{model:'lightgbmRanker',group:'signal-trading-day',relevance:'0: return <= 0; 1: 0 < return <= 2%; 2: return > 2%',scoreKind:'ordinal-ranking-score'}}:{}),featureSet,featureInputTransforms:extraNames.includes('amihud_illiq20_rmb')?{amihud_illiq20_rmb:{multiplier:1e8,unit:'per-100-million-CNY'}}:{},publicFactorCatalogFingerprint:featureSet==='public-trend-path-v1'?trendFingerprint:extraNames.length?catalogFingerprint:null,models:[...models],modelFilters:{...modelFilters},minPriorTurnover:options.minPriorTurnover??null,
       datasetSha256,universeMode:options.universeHistory?'provided-unverified':'legacy-unverified',
       target:'next-open-to-following-open-gross-return',splitDay,end,backtest,
       rawAvailability:{declaredBars:declaredRawBars,legacyUndeclaredBars:legacyRawBars,

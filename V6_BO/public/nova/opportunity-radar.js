@@ -1,3 +1,4 @@
+import {discoveryMap} from './discovery-map.mjs';
 import {h,button,dateTime,format,percent,createExpiryRepaint,updateReadout} from './ui.js';
 
 export function opportunityRadarPanel(ctx,{preview=false}={}) {
@@ -30,6 +31,11 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
    ctx.api('/api/fast-stock-moves/watch',{signal:ctx.signal}).then(show).catch(error=>{loaded=false;if(!ctx.signal?.aborted)result.textContent=error.message;});});
   host.append(settings);
  }
+ const map=preview?null:discoveryMap(ctx);
+ if(map){
+  host.insertBefore(map.panel,body);
+  if(ctx.role==='edit')host.insertBefore(button('板块轮动与三线对比',()=>ctx.navigate('lab','learning'),'quiet'),body);
+ }
  const linked=new URLSearchParams(globalThis.location?.search||'');
  let selected='',search=linked.get('symbol')||'',shown=preview?3:24,categoriesLoaded=false;query.value=search;
  const more=button('显示更多雷达记录',()=>{shown+=24;paint();});host.append(more);
@@ -38,6 +44,7 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
  const expiry=createExpiryRepaint({signal:ctx.signal,repaint:paint});
  function paint() {
   if(ctx.signal?.aborted)return;
+  map?.paint();
   const radar=ctx.state?.opportunityRadar;
   const all=radar?.items||[];
   if(!categoriesLoaded&&radar?.categories){for(const name of radar.categories)category.append(h('option',{value:name},name));categoriesLoaded=true;}
@@ -65,6 +72,21 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
     h('p',{},'完整路径最大涨跌 '+(row.extremaReason||'待核验')+' · 概率暂不输出'),
     ...row.history.map(event=>h('small',{class:'fy-muted'},dateTime(event.at)+' · '+event.kind+' · '+(event.price===null?'价格未知':format(event.price))+' · '+event.signalId.slice(0,12))),
     h('p',{},'提醒记录 '+(row.notifications.length?row.notifications.map(n=>dateTime(n.at)+' '+n.status).join('；'):'原队列回执待核验')));
+   const score=row.scoreReview;
+   if(!preview&&score){
+    const label=v=>v===true?'成立':v===false?'不成立':'未知';
+    detail.append(h('details',{},h('summary',{},'评分与依据变化'),
+     h('p',{},'原策略分数 '+(Number.isFinite(score.value)?format(score.value):'待核验')+' · 上次同口径 '+(Number.isFinite(score.prior)?format(score.prior):'待核验')),
+     score.changes.map(c=>h('p',{},c.label+'　'+label(c.from)+' → '+label(c.to))),
+     score.riskAdded.map(r=>h('p',{},'新增反向依据 · '+r)),
+     h('small',{},'逐因子分值贡献待原模型归档。')));
+   }
+   const observation=row.labEvidence;
+   if(!preview&&observation?.facts&&row.signalIds.includes(observation.signalId)){
+    detail.append(h('details',{},h('summary',{},'原规则条件 · '+dateTime(observation.at)),
+     observation.facts.map(f=>h('p',{},f.label+' · '+({yes:'成立',no:'不成立',conflict:'证据冲突',unknown:'未知'}[f.state]||'未知'),
+      Number.isFinite(f.value)?'（'+format(f.value,2)+f.unit+'）':'',' · 条件 '+f.criteria.join('、')))));
+   }
    return h('article',{class:'fy-stack','data-radar-code':row.code},
     button(row.name+' '+row.code,event=>ctx.selectStock(row.code,{...row,signalId:row.rootSignalId},event.currentTarget),'quiet'),
     h('strong',{},label+' · '+(fresh||row.kind==='invalid'?row.stage:'阶段待重新核验')),

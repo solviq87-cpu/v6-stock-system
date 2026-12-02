@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
+const {discoveryRuleFacts}=require('../core/discovery-rule-facts');
 const journal = require('../core/production-signal-journal');
 const evidence = require('../core/signal-evidence-chain');
 const {quoteUseEligibility} = require('../core/quote-observation-view');
@@ -101,6 +102,27 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
         support,opposition,unknown:['策略收益尚待实证',...(!use.canNotify?['当前行情不可用于确认']:[]),...(conditions.some(c=>c.satisfied===null)?['部分原条件缺少原值']:[])],
         invalidWhen:source.invalidWhen||old?.invalidWhen||null,rawConditions:source.conditionEvidence||old?.rawConditions||[],conditions,
         history:[...(old?.history||[]),{at:now,kind,signalId:source.signalId||rootSignalId,quoteAt:use.quoteAt,price:current}].slice(-100)};
+      const priorChecks=new Map((old?.conditions||[]).map(c=>[c.id,c]));
+      const comparable=old&&source.strategyVersion&&old.strategyVersion===source.strategyVersion;
+      const changes=[];
+      if(comparable){
+        for(const c of conditions){
+          const prior=priorChecks.get(c.id);
+          if(prior&&prior.satisfied!==c.satisfied)changes.push({label:c.label,from:prior.satisfied,to:c.satisfied});
+          else if(!prior&&c.satisfied!==null)changes.push({label:c.label,from:null,to:c.satisfied});
+          priorChecks.delete(c.id);
+        }
+        for(const c of priorChecks.values())if(c.satisfied!==null)changes.push({label:c.label,from:c.satisfied,to:null});
+      }
+      const score=source.probKind==='score'&&finite(source.prob)?source.prob:null;
+      next.scoreReview={at:now,type:source.type||null,value:score,
+        prior:comparable&&source.type&&old.scoreReview?.type===source.type?old.scoreReview.value:null,
+        changes:changes.slice(0,128),riskAdded:opposition.filter(v=>!(old?.opposition||[]).includes(v))};
+      if(source.publicMarketDiscovery===true&&source.evidenceArchiveStatus==='archived'&&source.signalId&&source.originalQuote){
+        next.labEvidence=old?.labEvidence?.signalId===source.signalId?old.labEvidence:
+          {version:1,signalId:source.signalId,at:source.ts,source:source.quoteSource,quoteAt:source.quoteAt,
+           receivedAt:source.receivedAt,facts:discoveryRuleFacts(source)};
+      }else if(old?.labEvidence)next.labEvidence=old.labEvidence;
       try{commit(next,quote);}catch{error='状态未保存，原记录保留';}
     }
   }

@@ -42,7 +42,7 @@ function regression20(bars){
   yy+=(prices[i]-yAvg)**2;
  }
  const slope=xy/xx;
- const r2=yy>1e-15?Math.max(0,Math.min(1,xy*xy/(xx*yy))):0;
+ const r2=yy>1e-15?Math.max(0,Math.min(1,xy*xy/(xx*yy))):null;
  return {slopePct:(Math.exp(slope)-1)*100,r2};
 }
 function rsv14(bars,end=bars.length){
@@ -93,7 +93,7 @@ function evaluateQualityMomentumResearch(stock={}, {marketRisk='unknown'}={}){
  const volume=volumeEvidence(bars);
  const rsvPrev=rsv14(bars,bars.length-1),rsvNow=rsv14(bars);
  const indicators=[
-  {id:'quality_r2_20',label:'20日对数收盘回归R²',family:'trend-quality',value:round(regression.r2),unit:'',status:'derived-historical'},
+  {id:'quality_r2_20',label:'20日对数收盘回归R²',family:'trend-quality',value:round(regression.r2),unit:'',status:regression.r2===null?'unknown':'derived-historical'},
   {id:'quality_slope20',label:'20日回归日斜率',family:'trend-quality',value:round(regression.slopePct),unit:'%/日',status:'derived-historical'},
   {id:'signed_volume20',label:'20日方向成交量占比（非资金流）',family:'volume-accumulation',
    value:round(volume.obvRatio),unit:'',status:volume.obvRatio===null?'unknown':'derived-historical'},
@@ -103,7 +103,7 @@ function evaluateQualityMomentumResearch(stock={}, {marketRisk='unknown'}={}){
   {id:'upday20',label:'20日收盘上涨比例',family:'breadth-within-stock',value:round(100*volume.upDayFraction),unit:'%',status:'derived-historical'}
  ];
  const tests=[
-  {id:'linear_trend_quality20',checks:[
+  {id:'linear_trend_quality20',missing:regression.r2===null,checks:[
     ['20日对数收盘价回归R²达到0.70',regression.r2>=.70],
     ['回归每日斜率至少0.15%',regression.slopePct>=.15],
     ['收盘高于此前20日均线',last.close>mean20],
