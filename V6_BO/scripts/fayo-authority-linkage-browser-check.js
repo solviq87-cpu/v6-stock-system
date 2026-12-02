@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),crypto=require('node:crypto');
 const {chromium}=require('playwright');
 const fixture=require('./fayo-browser-check'),{server}=fixture;
-const fallback=server.listeners('request')[0],streams=new Set();let stream=null,learning=17,learningReads=0,stateReads=0,pushVersion=1,historyReads=0,quantFailed=false;
+const fallback=server.listeners('request')[0],streams=new Set();let stream=null,learning=17,learningReads=0,stateReads=0,pushVersion=1,historyReads=0,quantFailed=false,quantIncomplete=false;
 server.removeAllListeners('request');
 server.on('request',(req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
@@ -18,6 +18,7 @@ server.on('request',(req,res)=>{
   stateReads++;const value=fixture.state();value.snapshotSchemaVersion=1;value.sessionRole='edit';value.marketClock={day:fixture.phase==='empty'?'2026-11-15':'2026-11-13',trading:false};value.pushLogRevision={boot:1,revision:pushVersion};
   res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(value));return;
  }
+ if(path==='/api/quant-picks'&&quantIncomplete){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({ok:true,items:[],snapshotDay:'2026-11-13',snapshotRetained:true,isSnapshot:true}));return;}
  if(path==='/api/quant-picks'&&quantFailed){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({ok:false,error:'合成策略读取暂不可用'}));return;}
  if(path==='/api/push-log'){
   historyReads++;const log=[{title:'合成流水'+pushVersion,ts:Date.now(),center:'market',kind:'risk',text:'仅用于本地联动验证',status:pushVersion===1?'已排队':'网关已受理',deliveryStatus:pushVersion===1?'queued':'gateway-accepted',gatewayAccepted:pushVersion!==1}];
@@ -32,7 +33,7 @@ const emit=type=>{assert.ok(stream);stream.write(`event: ${type}\nid: fayo1-${cr
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   const origin='http://127.0.0.1:'+server.address().port;
   for(const width of [390,1366]){
-   fixture.phase='normal';learning=17;pushVersion=1;quantFailed=false;
+   fixture.phase='normal';learning=17;pushVersion=1;quantFailed=false;quantIncomplete=false;
    const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
    await context.addInitScript(()=>{localStorage.setItem('qd_device','fayo-synthetic-session');localStorage.setItem('qd_role','edit');});
@@ -46,6 +47,11 @@ const emit=type=>{assert.ok(stream);stream.write(`event: ${type}\nid: fayo1-${cr
    quantFailed=true;emit('strategy');await page.waitForFunction(()=>document.querySelectorAll('.fy-pool-board .fy-stock-card').length===0);assert.match(await page.locator('.fy-main').innerText(),/暂不可用|未完成/);
    quantFailed=false;emit('strategy');await page.waitForFunction(()=>document.querySelectorAll('.fy-pool-board .fy-stock-card').length===8);
    cases.push({width,kind:'optional pool failure and recovery',failedCurrentRows:0,recoveredRows:8});
+   quantIncomplete=true;emit('strategy');await page.waitForFunction(()=>document.querySelectorAll('.fy-pool-board .fy-stock-card').length===0);
+   assert.doesNotMatch(await page.locator('.fy-main').innerText(),/当前范围已完成筛选，0只/,'retained metadata without a count or completed scope is not a successful zero scan');
+   assert.match(await page.locator('.fy-main').innerText(),/完整扫描回执|尚无.*归档/);
+   quantIncomplete=false;emit('strategy');await page.waitForFunction(()=>document.querySelectorAll('.fy-pool-board .fy-stock-card').length===8);
+   cases.push({width,kind:'retained empty metadata without scan receipt stays unknown',unprovenZeroRejected:true,recoveredRows:8});
    await page.evaluate(()=>location.hash='#/lab/learning');await page.getByRole('button',{name:'已有学习进度',exact:true}).click();
    const matured=page.getByText('已成熟记录',{exact:true}).locator('..');await matured.getByText('17',{exact:true}).waitFor();
    const before=learningReads,completionStarted=performance.now();learning=18;emit('learning');await matured.getByText('18',{exact:true}).waitFor();const completionDelayMs=performance.now()-completionStarted;
