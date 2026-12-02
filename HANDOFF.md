@@ -1,4 +1,4 @@
-2026-12-02 · 20261203ax 最低 Node 版本补充。Node.js 22.6 至 22.11 需要显式开启同步加载 ESM。原 npm 启动入口、全量回归和 Windows/WSL 控制器现已提供兼容设置。NOVA 原生前端与共用短线 CommonJS 函数分别声明模块类型。Node 22.6 的相关 34 项及主机控制器 25 项通过，静态发布文件 SHA-256 与既有 22.16 构建一致。最新工程包摘要及精确提交见[PR #698](https://github.com/solviq87-cpu/v6-stock-system/pull/698)。
+2026-12-02 · 20261203ay 已修复最低 Node.js 版本的研究子进程。行情证据、样本隔离及压力研究由浏览器与后台共用同一套函数，Node.js 22.6 正常启动、后台工作器和命令行可直接读取。只有原回归中直接加载 ESM 的旧测试需要运行器兼容参数。两次冻结版本分别验收，最终提交、完整回归及包摘要见 [PR #698](https://github.com/solviq87-cpu/v6-stock-system/pull/698)。
 
 2026-12-02 · 绯曜 20261203ax 集成候选基于 dev@87516a8a，运行代码为 `86e8743e9693418dea77daede278d49da6a12d36`。电脑与手机沿用原后台、信号档案、行情权限及私密队列。此次汇入 #697 的归档图层、#690 可选 iFinD 和 #683 私有部署核验，另修复过期行情、同股合并、条件乱序、缓存与提醒预留并发。原静态发布、Windows/WSL 包和完整源码包均按此 SHA 构建。继续执行时先核对文档后续提交与远端主线，按台账区分原回归、浏览器、公开历史数据和现场证据。 [验收索引](docs/validation/fayo-system-integration/README.md) · [PR #698](https://github.com/solviq87-cpu/v6-stock-system/pull/698)
 

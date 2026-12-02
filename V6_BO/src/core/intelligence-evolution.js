@@ -59,7 +59,7 @@ async function modelDiagnosticIdentity(archive,asOf,trustedPython,history=null){
 }
 function evidenceBars(archive,events,asOf){
  const byIdentity=new Map(),quarantined=new Set(),diagnostics={sourceRows:0,duplicates:0,lateEnrichmentsOmitted:0,workspaceReceiptFloorApplied:0,rejected:0,quarantinedRows:0,conflicts:[]};
- const {isTestSample}=require('../../public/nova/shortline/sample-quality.mjs');
+ const {isTestSample}=require('../../public/nova/shortline/sample-quality.js');
  const at=value=>{
   if(typeof value==='string'&&/^\d{4}-\d\d-\d\d$/.test(value)){
    const date=Date.parse(value);return Number.isFinite(date)&&new Date(date).toISOString().slice(0,10)===value?Date.parse(value+'T15:00:00+08:00'):null;
@@ -118,7 +118,7 @@ function evidenceBars(archive,events,asOf){
  return result;
 }
 function historyFrom(events,code,asOf,calendar={}){
- const {isTestSample}=require('../../public/nova/shortline/sample-quality.mjs');
+ const {isTestSample}=require('../../public/nova/shortline/sample-quality.js');
  const test=row=>isTestSample(row)||row?.simulated===true||['source','sampleSource','provider'].some(k=>/synthetic|fixture|mock|demo|simulated|教学|测试/i.test(String(row?.[k]||'')))||/^合成验证股票/.test(row?.name||'');
  const realStock=bar=>bar.role==='stock'&&bar.code===code&&bar.priceBasis==='unadjusted'&&!test(bar);
  const eligible=rows(events).filter(e=>e?.kind==='analysis'&&Number.isSafeInteger(e.recordedAt)&&e.recordedAt>0&&e.recordedAt<=asOf&&
