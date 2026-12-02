@@ -6,7 +6,7 @@ const {createHash} = require('node:crypto');
 const {discoveryRuleFacts}=require('../core/discovery-rule-facts');
 const journal = require('../core/production-signal-journal');
 const evidence = require('../core/signal-evidence-chain');
-const {quoteUseEligibility} = require('../core/quote-observation-view');
+const {quoteUseEligibility,fundsObservationView} = require('../core/quote-observation-view');
 const {publicSignals} = require('../core/intraday-discoveries');
 const dayOf = at => new Date(at + 28800000).toISOString().slice(0, 10);
 const finite = Number.isFinite;
@@ -156,6 +156,10 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
         invalidWhen:source.invalidWhen||old?.invalidWhen||null,rawConditions:source.conditionEvidence||old?.rawConditions||[],conditions,
         history:[...(old?.history||[]),{at:now,kind,signalId:source.signalId||rootSignalId,quoteAt:use.quoteAt,price:current}].slice(-100)};
       const priorChecks=new Map((old?.conditions||[]).map(c=>[c.id,c]));
+      if(use.canNotify&&!duplicates.has(code)&&quote.quoteAt===source.quoteAt&&quote.quoteSource===source.quoteSource&&finite(quote.mainInflow)){
+        const flow=fundsObservationView(quote,now);
+        if(flow.analysisEligible)next.fundsEvidence={amount:flow.value,unit:flow.unit,source:flow.source,at:flow.quoteAt,receivedAt:flow.receivedAt,method:flow.mode};
+      }
       const comparable=old&&source.type&&old.scoreReview?.type===source.type&&source.strategyVersion&&old.strategyVersion===source.strategyVersion;
       const changes=[];
       if(comparable){

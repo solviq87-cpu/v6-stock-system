@@ -23804,6 +23804,15 @@ function handle(req, res, u, body) {
   }
   // Project existing daily-funds receipts only; this read never starts a scan.
   if (p === '/api/selection-command/context' && req.method === 'GET') {
+    if(u.searchParams.get('view')==='conditions'){
+      res.setHeader('Cache-Control','private, no-store');
+      const display=marketDisplayState(),day=u.searchParams.get('day');
+      if(day!==display.meta.snapshotDay)return json(res,{ok:false,error:'选股范围与交易日不一致'},req);
+      const result=require('./src/core/command-selection-view').commandConditionContext({...S,candidatePool:display.state.candidatePool},{
+        day,now:Date.now(),isTradingDay:d=>isTradeDay(new Date(d+'T12:00:00+08:00')),
+        financials:u.searchParams.get('financials')==='1'&&isEditorReq(req,'')?(codes,at)=>decisionFinancialReader().read(codes,{now:at}):null});
+      return json(res,result,req);
+    }
     const raw=u.searchParams.get('days')||'5';
     if(!/^(?:[1-9]|10)$/.test(raw)){
       res.writeHead(422,{'Content-Type':'application/json','Cache-Control':'no-store'});
@@ -26259,6 +26268,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if(!['edit','view'].includes(role))return json(res,{ok:false,locked:true,error:'请使用已授权设备'});
     try{
       const study=opportunityStudy();
+      if(req.method==='GET'&&u.searchParams.get('view')==='market-frame')
+        return json(res,{ok:true,frame:study.marketSnapshot(u.searchParams.get('day'))},req);
       if(req.method==='GET'&&u.searchParams.get('view')==='research'){
         return json(res,{ok:true,result:study.research({day:u.searchParams.get('day'),fromDay:u.searchParams.get('fromDay'),code:u.searchParams.get('code'),until:u.searchParams.has('until')?Number(u.searchParams.get('until')):Date.now(),step:u.searchParams.get('step'),publicOnly:!edit,pushes:edit?PUSH_LOG:[]})},req);
       }

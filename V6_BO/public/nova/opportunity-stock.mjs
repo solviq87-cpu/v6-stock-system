@@ -55,6 +55,12 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,h
   const t=typeof p.time==='string'?p.time:p.time.year?String(p.time.year)+'-'+String(p.time.month).padStart(2,'0')+'-'+String(p.time.day).padStart(2,'0'):'';
   const bar=savedBars.find(b=>b.time===t),ref=referenceRows.find(b=>b.time===t);
   readout.textContent=t+(bar?' · 收盘 '+format(bar.close,2)+' 元':'')+(ref?' · 对板块相对表现 '+format((ref.stock/ref.sector-1)*100,2)+'% · 对大盘 '+format((ref.stock/ref.index-1)*100,2)+'%':'');
+  const archived=shownHistory.filter(e=>stamp(e.at)===t);
+  const flow=archived.findLast(e=>e.funds)?.funds;
+  if(archived.length)readout.textContent+=' · '+[...new Set(archived.map(e=>e.label))].join('、');
+  if(flow)readout.textContent+=' · 当日归档资金净额 '+format(flow.amount)+' 元 · '+dateTime(flow.at)+' · '+flow.source;
+  const raw=getBars().find(r=>r.date===t);
+  if(Number.isFinite(raw?.amount)&&raw.amountMode)readout.textContent+=' · '+raw.amountMode+' '+format(raw.amount)+' 元';
   if(!target||!bar||!ref)return;
   syncing=true;try{target.setCrosshairPosition(fromPrice?ref.stock:bar.close,t,fromPrice?referenceStock:candles);}finally{syncing=false;}
  }
@@ -65,6 +71,7 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,h
  const status=note('正在读取归档…');
  const showEvent=e=>{
   feedback.replaceChildren(h('strong',{},dateTime(e.at)+' · '+e.label),note('原始报价 '+format(e.price)+' 元 · '+dateTime(e.quoteAt)),
+   ...(e.funds?[note('归档资金净额 '+format(e.funds.amount)+' 元 · '+e.funds.source+' · '+e.funds.method+' · '+dateTime(e.funds.at))]:[]),
    ...(e.conditions||[]).map(m=>note(m.label+' · '+m.reason+' · '+m.invalidWhen)),note(e.reason||''),
    note(e.signalId?'冻结证据 '+e.signalId:'无独立冻结证据回执'));
   if(e.signalId&&ctx.role==='edit'){
@@ -117,7 +124,7 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,h
    const q=new URLSearchParams({view:'research',code,day,fromDay});const r=await ctx.api('/api/opportunity-radar?'+q,{signal});if(!live())return;
    if(!r.ok)throw Error('归档无法读取');const rows=r.result.rows.filter(x=>x.code===code);
    shownHistory=rows.flatMap(row=>row.events).map(e=>({...e,label:opportunityEventLabel(e),signalId:e.evidence?.signalId}));
-   for(const receipt of rows.flatMap(row=>row.queues))shownHistory.push({...receipt,label:'原推送记录',price:null,quoteAt:null});
+   for(const receipt of rows.flatMap(row=>row.queues))shownHistory.push({...receipt,label:receipt.label||'原推送记录',price:null,quoteAt:null});
    shownHistory.sort((a,b)=>a.at-b.at);events.replaceChildren(...shownHistory.map(e=>button(dateTime(e.at)+' '+e.label,()=>showEvent(e),'quiet')));
    score.replaceChildren(scoreChart(rows.flatMap(row=>row.scores)));status.textContent=fromDay+' 至 '+day+' · '+shownHistory.length+' 条归档事件 · 仅在同日日K上标记';
    syncBars();liveRevision=revisionAtRead;
@@ -128,10 +135,10 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,h
   try{
    const r=await ctx.api('/api/research/shortline',{headers:bookHeaders(book),signal});
    if(!live()||activeBook()!==book||book==='demo'||r.state?.permissions?.role!=='edit'||(r.state?.book?.id??'main')!==book)return;
-   const {archivedPatterns}=await import('./opportunity-patterns.mjs');if(!live())return;
+   const {archivedPatterns,trailingRegime}=await import('./opportunity-patterns.mjs');if(!live())return;
    const rows=(syncedDataset(r.state,historical?Math.min(Date.now(),Date.parse(day+'T23:59:59+08:00')):Date.now()).stocks.get(code)||[]).filter(b=>b.learningEligible&&b.date<=day);
-   const study=archivedPatterns(rows);
-   patternView.replaceChildren(note('离线变化点（使用完整已收盘窗口） · '+(study.breaks.join('、')||'无可报告位置')),
+   const study=archivedPatterns(rows),regime=trailingRegime(rows);
+   patternView.replaceChildren(...(regime?[note('截至 '+regime.to+'，近5日与之前20个观测交易日对比 · 收盘对数收益均值 '+format(regime.previous.slope,2)+'% → '+format(regime.current.slope,2)+'% · 日波动 '+format(regime.previous.volatility,2)+'% → '+format(regime.current.volatility,2)+'% · 平均成交股数比 '+(regime.volumeRatio===null?'未知':format(regime.volumeRatio,2)+' 倍')+' · 本次证据最早可用 '+dateTime(regime.knownAt))]:[]),note('离线变化点（使用完整已收盘窗口） · '+(study.breaks.join('、')||'无可报告位置')),
     note('十二根日线同起点对数形态距离；每个历史窗口独立，后五根收盘变动超过 ±1% 分为上涨或下跌。'),
     ...study.samples.map(s=>note(s.from+' 至 '+s.to+' · 距离 '+format(s.distance)+' · '+s.outcomeDay+' '+s.label+' '+format(s.pct)+'%')),
     ...(study.samples.length?[]:[note('同口径历史样本不足。')]));

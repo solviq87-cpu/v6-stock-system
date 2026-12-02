@@ -77,4 +77,53 @@ function commandSelectionContext(state, {day: rawDay, days = 5, now = Date.now()
     canTrade: false};
 }
 
-module.exports = {commandSelectionContext};
+// Read the same pool and cached sectors, chart bars and verified financials as the
+// original workspaces. The target session and the evidence receipt both matter.
+function commandConditionContext(state,{day,now,isTradingDay,financials}){
+  if(!day||dayOf(day)!==day||!Number.isSafeInteger(now)||now<=0||now>8e15||day>new Date(now+28800000).toISOString().slice(0,10))
+    return {ok:false,error:'没有有效的选股交易日'};
+  const cutoff=Math.min(now,Date.parse(day+'T23:59:59.999+08:00'));
+  const dates=expectedWindow(day,21,isTradingDay).slice(0,-1);
+  const codes=[...new Set((state.candidatePool||[]).map(r=>r.code).filter(c=>/^\d{6}$/.test(c)))].slice(0,LIMIT);
+  const verified=financials?.(codes,cutoff);
+  const pool=new Map();
+  for(const row of state.ztPool||[])pool.set(row.code,pool.has(row.code)?null:row);
+  const byCode={};
+  for(const code of codes){
+    const facts={},row=pool.get(code);
+    if(row){
+      const original=require('./live-fourteen-evidence').projectStock({code,fourteenRaw:row},day,cutoff);
+      for(const [key,field,unit] of [['streak','limitUpCount','板'],['seal','sealAmount','元']]){
+        if(finite(original[field]))facts[key]={value:original[field],source:'东财涨停池',knownAt:row.receivedAt,unit};
+      }
+    }
+    const cache=state.klines?.get(code),bars=cache?.rows;
+    const provider={em:'东财',tx:'腾讯',ths:'同花顺'}[cache?.src];
+    const reliable=provider&&cache.frequency==='1d'&&['qfq','unadjusted'].includes(cache.adjust)&&
+      (cache.priceBasis==null||cache.priceBasis===cache.adjust)&&
+      !cache.retracted&&!cache.revoked&&!cache.conflict&&
+      observedAt(cache.receivedAt,cutoff)&&new Date(cache.receivedAt+28800000).toISOString().slice(0,10)===day;
+    if(dates.length===20&&reliable&&bars?.at(-1)?.date===day&&
+       require('./kline-source-continuity').dailyProviderRowsValid(bars,cutoff)){
+      const prior=bars.slice(-21,-1),current=bars.at(-1);
+      if(prior.length===20&&prior.every((b,i)=>b.date===dates[i])&&
+         [...prior,current].every(b=>!b.retracted&&!b.conflict&&!b.suspended&&(b.code==null||b.code===code)&&
+         (b.receivedAt==null||observedAt(b.receivedAt,cutoff)))&&prior.every(b=>b.complete!==false&&b.finalized!==false)){
+        const source=provider+' · 同批'+(cache.adjust==='qfq'?'前复权':'不复权')+'日K对前20个收盘交易日';
+        const observation=level=>({value:(current.close/level-1)*100,knownAt:cache.receivedAt,source,unit:'%'});
+        facts.ma20=observation(prior.reduce((sum,b)=>sum+b.close,0)/20);
+        facts.high20=observation(Math.max(...prior.map(b=>b.high)));
+      }
+    }
+    if(verified?.byCode?.[code]){
+      const metrics=require('./public-stock-financials').financialFeatures(verified.byCode[code],{code,asOf:cutoff});
+      for(const key of ['roePct','debtAssetsPct','revenueGrowthPct']){
+        const m=metrics[key];if(m?.unit==='percent'&&observedAt(m.recordedAt,cutoff))
+          facts[key]={value:m.value,source:m.source+' · 报告期 '+m.reportDate,knownAt:m.recordedAt,unit:'%'};
+      }
+    }
+    if(Object.keys(facts).length)byCode[code]=facts;
+  }
+  return {ok:true,day,until:cutoff,byCode,researchOnly:true,canTrade:false};
+}
+module.exports = {commandSelectionContext,commandConditionContext};

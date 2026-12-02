@@ -16,8 +16,11 @@ function marketFrame(quotes,at){
   population.push(member);sum+=q.pct;
   if(typeof q.sector!=='string'||!q.sector.trim())continue;
   const name=q.sector.trim().slice(0,80);
-  if(!groups.has(name))groups.set(name,{name,members:[],sum:0,up:0,flows:new Map()});
+  if(!groups.has(name))groups.set(name,{name,members:[],sum:0,up:0,leaders:[],flows:new Map()});
   const g=groups.get(name);g.members.push(member);g.sum+=q.pct;if(q.pct>0)g.up++;
+  if(g.leaders.length<3||q.pct>=g.leaders.at(-1).pct){
+   g.leaders.push({code:q.code,pct:q.pct});g.leaders.sort((a,b)=>b.pct-a.pct||a.code.localeCompare(b.code));g.leaders.length=Math.min(3,g.leaders.length);
+  }
   if(finite(q.mainInflow)){
    const flow=fundsObservationView(q,at);
    if(flow.analysisEligible){
@@ -29,7 +32,7 @@ function marketFrame(quotes,at){
  const mean=population.length?sum/population.length:null;
  return {at,day:aShareCalendarDate(at),population:identity(population),count:population.length,mean,
   groups:[...groups.values()].slice(0,300).map(g=>({name:g.name,members:identity(g.members),count:g.members.length,
-   up:g.up,flow:g.flows.size===1?[...g.flows.values()][0]:null,mean:g.sum/g.members.length,relative:g.sum/g.members.length-mean}))};
+   up:g.up,leaders:g.leaders,flow:g.flows.size===1?[...g.flows.values()][0]:null,mean:g.sum/g.members.length,relative:g.sum/g.members.length-mean}))};
 }
 
 function scoreObservation(candidate,quote,at){
