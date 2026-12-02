@@ -1,0 +1,17 @@
+{
+  "checkout": "/workspace/fayo-authority-linkage",
+  "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+  "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+  "args": [
+    "bash",
+    "-c",
+    "export PATH=\"$PATH:/usr/sbin\"; exec bash docs/validation/fayo-unified-acceptance-20261202/validation/api-reproduce.sh /workspace/fayo-authority-linkage /tmp/fayo-linkage-117-final"
+  ],
+  "start": "2026-12-02T10:09:43.959868+00:00",
+  "end": "2026-12-02T10:10:16.555948+00:00",
+  "wallSeconds": 32.59612680399914,
+  "cpuSeconds": 26.923123999999998,
+  "peakProcessRssKiB": 182744,
+  "exitCode": 0,
+  "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

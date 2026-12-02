@@ -1,0 +1,15 @@
+{
+  "parent": "da15c845c2d045e6ad30f216d8a0c4aed2b6b9b3",
+  "phase": "final working browser-only correction; exact new commit CI still required",
+  "files": {
+    "V6_BO/scripts/fayo-decision-browser-check.js": "f61217b61694fb13af3d90abef07e83073c94b98e386634083d8d19b4f5cfa31"
+  },
+  "earlierFailure": {
+    "run": 46864727249,
+    "line": 324,
+    "reason": "independent post-wait DOM reads crossed a legitimate authority invalidation"
+  },
+  "correction": "return count/title/reason/metric from the same browser observation and assert every original value; same 5000ms bound; no runtime, source data, gate, quote-age or ledger changes",
+  "receipt": "linkage-decision-consistent-snapshots.json",
+  "runtimeChange": false
+}

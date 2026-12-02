@@ -1,0 +1,13 @@
+{"scope":"old unchanged native source after completion event and authority refresh","matured":"已成熟记录\n17","reads":0}
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /18/. Input:
+
+'已成熟记录\n17'
+
+    at /tmp/fayo-linkage-original-learning.cjs:42:471 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '已成熟记录\n17',
+  expected: /18/,
+  operator: 'match',
+  diff: 'simple'
+}

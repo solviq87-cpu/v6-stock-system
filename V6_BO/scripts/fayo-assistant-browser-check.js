@@ -20,7 +20,7 @@ async function run(){
   let browser,phase='http-preflight';
   const output=process.env.FAYO_ASSISTANT_QA_DIR||fs.mkdtempSync(path.join(os.tmpdir(),'fayo-assistant-browser-'));
   fs.mkdirSync(output,{recursive:true});
-  const observations=[],screenshots=[];
+  const observations=[],screenshots=[],pages=[];
   try{
     const config=(await server.request('/api/config')).body;
     const view=(await server.request('/api/investment-assistant')).body;
@@ -32,7 +32,7 @@ async function run(){
     browser=await chromium.launch({headless:true,executablePath,
       args:['--no-sandbox','--disable-dev-shm-usage']});
     phase='actual-ui-flows';
-    const url='http://127.0.0.1:'+server.port,pages=[];
+    const url='http://127.0.0.1:'+server.port;
     for(const width of [1440,390]){
       const context=await browser.newContext({viewport:{width,height:1000},serviceWorkers:'block'});
       const page=await context.newPage();page.setDefaultTimeout(12000);
@@ -113,10 +113,10 @@ async function run(){
     await desktop.form.getByRole('button',{name:'取消修改',exact:true}).click();
     observations.push('network-write-failure-keeps-draft-without-automatic-retry');
 
-    let sawWrite=false,failedRead=false;
+    let sawWrite=false,readbackBlocked=true,failedReads=0;
     await desktop.page.route('**/api/config',route=>{
       if(route.request().method()==='POST'){sawWrite=true;return route.continue();}
-      if(sawWrite&&!failedRead){failedRead=true;return route.abort('connectionfailed');}
+      if(sawWrite&&readbackBlocked){failedReads++;return route.abort('connectionfailed');}
       return route.continue();
     });
     await desktop.form.getByLabel('普通消息冷却（分钟）',{exact:true}).fill('21');
@@ -124,6 +124,8 @@ async function run(){
     await save(desktop);await desktop.form.getByText(/当前草稿保留，未自动重试/).waitFor();
     assert.equal((await serverPrefs()).cooldownMinutes,21);
     assert.equal(await desktop.form.getByLabel('普通消息冷却（分钟）',{exact:true}).inputValue(),'21');
+    assert.ok(failedReads>=1,'the explicit configuration-read outage was actually injected');
+    readbackBlocked=false;
     await save(desktop);await saved(desktop);
     assert.equal(desktop.posts.length,beforeReadback+1,'accepted write is not repeated after readback failure');
     await desktop.page.unroute('**/api/config');
@@ -167,8 +169,10 @@ async function run(){
     fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(result,null,2)+'\n');
     process.stdout.write(JSON.stringify({...result,output})+'\n');
   }catch(error){
+    const formDiagnostics=[];
+    for(const item of pages){try{formDiagnostics.push({width:item.width,posts:item.posts.length,...await item.page.locator('[data-investment-assistant]').evaluate(host=>({forms:[...host.querySelectorAll('form')].map(form=>({dirty:form.dataset.dirty,busy:form.querySelector('fieldset')?.disabled,status:[...form.querySelectorAll('.fy-status')].map(node=>node.textContent),cooldown:form.querySelector('[name=cooldownMinutes]')?.value}))}))});}catch{formDiagnostics.push({width:item.width,unavailable:true});}}
     fs.writeFileSync(path.join(output,'report.json'),JSON.stringify({status:'failed-isolated-ui',phase,
-      observations,screenshots,error:{name:error.name,message:error.message},
+      observations,screenshots,formDiagnostics,error:{name:error.name,message:error.message},
       productionDeployed:false,realGatewayVerified:false,realDeviceReceipt:false,externalMessagesSent:false},null,2)+'\n');
     throw error;
   }finally{

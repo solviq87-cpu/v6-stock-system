@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: unchanged original samples neither mine nor write and preserve prediction inputs
+ok 1 - unchanged original samples neither mine nor write and preserve prediction inputs
+  ---
+  duration_ms: 47.967804
+  type: 'test'
+  ...
+# Subtest: new matured input still updates the original cube and model exactly once
+ok 2 - new matured input still updates the original cube and model exactly once
+  ---
+  duration_ms: 95.64478
+  type: 'test'
+  ...
+# Subtest: positive-label rules and non-null predictions are reused without changing output
+ok 3 - positive-label rules and non-null predictions are reused without changing output
+  ---
+  duration_ms: 123.416587
+  type: 'test'
+  ...
+# Subtest: legacy missing rules are repaired and persisted once, then become quiet
+ok 4 - legacy missing rules are repaired and persisted once, then become quiet
+  ---
+  duration_ms: 35.536058
+  type: 'test'
+  ...
+# Subtest: failed original model persistence cannot announce learning success
+ok 5 - failed original model persistence cannot announce learning success
+  ---
+  duration_ms: 37.169777
+  type: 'test'
+  ...
+# Subtest: actual server ingest preserves inference cache when no model changed
+ok 6 - actual server ingest preserves inference cache when no model changed
+  ---
+  duration_ms: 54.669342
+  type: 'test'
+  ...
+# Subtest: actual inference reuse follows changed OHLCV, security, target and model rather than row count alone
+ok 7 - actual inference reuse follows changed OHLCV, security, target and model rather than row count alone
+  ---
+  duration_ms: 159.174159
+  type: 'test'
+  ...
+# Subtest: protected original learning HTTP waits for completion and preserves the unchanged private model
+ok 8 - protected original learning HTTP waits for completion and preserves the unchanged private model
+  ---
+  duration_ms: 4322.784025
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6125.096629

@@ -1,0 +1,27 @@
+{
+  "scope": "actual nova assets page, unchanged synthetic account, three unrelated push events; DOM counter calls the original method unchanged; not production performance",
+  "root": "/workspace/fayo-authority-linkage",
+  "source": "0139117b0daccc6ce0689ae0bf9ddb42f50f6ae525af241378c8c912e26096af",
+  "browser": "156.0.8078.79",
+  "events": 3,
+  "results": [
+    {
+      "createdNodes": 0,
+      "wallMs": 979.087
+    },
+    {
+      "createdNodes": 0,
+      "wallMs": 998.815
+    },
+    {
+      "createdNodes": 0,
+      "wallMs": 1033.566
+    }
+  ],
+  "delta": {
+    "scriptSeconds": 0.003687,
+    "taskSeconds": 0.020135999999999998,
+    "heapBytes": 366596
+  },
+  "stateReads": 5
+}

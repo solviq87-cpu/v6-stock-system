@@ -1,0 +1,11 @@
+{
+  "parent": "2e6d65928498c477544243d3e8ee369e05da779e",
+  "phase": "working follow-up; final exact CI required",
+  "files": {
+    "V6_BO/public/nova/market.js": "dd7693e48af992faa8ad028d9248b12dc67178698c0734ac9018e5d622e56d52",
+    "V6_BO/scripts/fayo-authority-linkage-browser-check.js": "746a3fc1a60bbe0b8d5596d2001419c3c548cf52d97fc83f5ae9e9a1911e16dc"
+  },
+  "negative": "linkage-unproven-zero-negative.json",
+  "fixed": "linkage-unproven-zero-fixed.json",
+  "scope": "actual native app, isolated synthetic HTTP/SSE; 10 cases in 390/1366 viewports; not production or physical-device verification"
+}

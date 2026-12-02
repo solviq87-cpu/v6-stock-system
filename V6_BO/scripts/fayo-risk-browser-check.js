@@ -211,6 +211,27 @@ async function main(){
           lifetime.abort();return result;
         });
         assert.deepEqual(privacyAndAccounts,{accountIsolation:true,revokedClearsImmediately:true,lateRevokedSummaryHidden:true});
+        const eventInvalidation=await page.evaluate(async()=>{
+          const {createRiskSummary,renderRiskWorkbench}=await import('/nova/risk-workbench-view.mjs');
+          const response=await fetch('/api/risk-workbench?account=pool',{headers:{'X-Fixture-Role':'edit'}}).then(r=>r.json());
+          const callbacks=[],pending=[],lifetime=new AbortController();let hold=false,reads=0;
+          const ctx={role:'edit',signal:lifetime.signal,navigate:()=>{},onState:fn=>callbacks.push(fn),api:async(_path,options)=>{
+            reads++;if(!hold)return structuredClone(response);return new Promise(resolve=>pending.push({resolve,signal:options.signal}));
+          }};
+          const nodes=[createRiskSummary(ctx),renderRiskWorkbench(ctx)],mount=document.getElementById('mount');mount.replaceChildren(...nodes);
+          const flush=()=>new Promise(resolve=>setTimeout(resolve,0));await flush();await flush();
+          const initial=reads;hold=true;callbacks.forEach(fn=>fn(null,{invalidate:true,domains:['account','risk']}));
+          const immediate=reads===initial+2&&nodes.every(node=>!node.querySelector('[data-risk-id]'));
+          callbacks.forEach(fn=>fn(null,{invalidate:true,domains:['evidence','risk']}));
+          const oldCancelled=pending.length===4&&pending.slice(0,2).every(row=>row.signal.aborted);
+          for(const row of pending.slice(2))row.resolve(structuredClone(response));await flush();await flush();
+          const latest=nodes.map(node=>node.textContent);
+          const older=structuredClone(response);older.result.account.label='迟到旧风险标签';
+          for(const row of pending.slice(0,2))row.resolve(older);await flush();await flush();
+          const staleRejected=nodes.every((node,i)=>node.textContent===latest[i]&&!node.textContent.includes('迟到旧风险标签'));
+          lifetime.abort();return {immediate,oldCancelled,staleRejected};
+        });
+        assert.deepEqual(eventInvalidation,{immediate:true,oldCancelled:true,staleRejected:true});
         const unknownConfiguration=await page.evaluate(async()=>{
           const {renderRiskWorkbench}=await import('/nova/risk-workbench-view.mjs');
           const response=await fetch('/api/risk-workbench?account=pool',{headers:{'X-Fixture-Role':'edit'}}).then(res=>res.json());
@@ -439,7 +460,7 @@ async function main(){
           return {sameArchive,switched,mismatchUnknown,viewerHidden};
         });
         for(const [name,passed] of Object.entries(notificationHistory))assert.equal(passed,true,name+' must preserve historical receipt scope');
-        views.push({...viewport,receiptIsolation,replayAndActions,notificationHistory,matchingRiskId:riskId,accountIsolation:true,staleUnknown:true,muteKeepsRestriction:true,
+        views.push({...viewport,eventInvalidation,receiptIsolation,replayAndActions,notificationHistory,matchingRiskId:riskId,accountIsolation:true,staleUnknown:true,muteKeepsRestriction:true,
           categoryMuteRestored:true,failedReadClearsReport:true,viewerPrivateReads:0,realNetworkOffline:true,requestIsolation,privacyAndAccounts,unknownConfiguration,connectivityIsolation,stateVersion,
           fourDimensions:true,lastValidLevel:3,staleNeverCleared:true,omittedUpstreamKeepsHomeRisk:true});
       }finally{await page.close();}

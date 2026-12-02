@@ -1,0 +1,51 @@
+{
+  "parent": "38c4062e0aeaa23931bc82adab31de47cf037cab",
+  "phase": "follow-up working source; raw browser receipt sha is parent, not exact follow-up commit acceptance",
+  "files": {
+    "V6_BO/public/nova/market.js": "f4fb3ee96771379ea9d5e4159010c0fb179aab7a85fa3a46c82dfba918681808",
+    "V6_BO/scripts/fayo-browser-check.js": "1a2293c277dd97d15f8170fedc0c8053285e26b97c357368003ae76a113c3a06"
+  },
+  "nativeBrowser": {
+    "checkout": "/workspace/fayo-authority-linkage",
+    "sha": "38c4062e0aeaa23931bc82adab31de47cf037cab",
+    "V6_BO": "ceb2829f053bf8ff2ff2e2a8b5190cfef86f4b46",
+    "args": [
+      "node",
+      "V6_BO/scripts/fayo-browser-check.js"
+    ],
+    "start": "2026-12-02T10:15:42.756415+00:00",
+    "end": "2026-12-02T10:18:11.113225+00:00",
+    "wallSeconds": 148.3568553519999,
+    "cpuSeconds": 35.526413,
+    "peakProcessRssKiB": 199484,
+    "exitCode": 0,
+    "logSha256": "f055c8c4a13d5600b734ca37db829062a0592225a8d33370a6956f0c1b0b6372"
+  },
+  "tests": {
+    "checkout": "/workspace/fayo-authority-linkage",
+    "sha": "38c4062e0aeaa23931bc82adab31de47cf037cab",
+    "V6_BO": "ceb2829f053bf8ff2ff2e2a8b5190cfef86f4b46",
+    "args": [
+      "node",
+      "--test",
+      "V6_BO/tests/fayo-authority-linkage.test.mjs",
+      "V6_BO/tests/fayo-client.test.js",
+      "V6_BO/tests/fayo-realtime-coordination.test.mjs"
+    ],
+    "start": "2026-12-02T10:15:57.798455+00:00",
+    "end": "2026-12-02T10:15:58.158415+00:00",
+    "wallSeconds": 0.3599689769998804,
+    "cpuSeconds": 0.868114,
+    "peakProcessRssKiB": 84952,
+    "exitCode": 0,
+    "logSha256": "7d4a294e78bca258dd938560588731edc132c4855d4a923b60ce14f452777696"
+  },
+  "initialCIFailure": {
+    "runs": [
+      46858998285,
+      46859039196
+    ],
+    "source": "38c4062e0aeaa23931bc82adab31de47cf037cab",
+    "reason": "ordinary-mode empty receipt and incorrect scan/session date expectation; no old row resurrection"
+  }
+}

@@ -155,10 +155,10 @@ async function run(){
    try{
     const started=performance.now();
     await page.goto(origin+viewport.path,{waitUntil:'domcontentloaded'});
-    await page.locator('.fy-decision-card').first().waitFor({timeout:5000});
+    const firstPlans=await page.waitForFunction(()=>{const count=document.querySelectorAll('.fy-decision-card').length;return count===3?{count}:false;},null,{timeout:5000});
     const elapsed=performance.now()-started,firstPlanRequests=apiCount;
     assert.ok(elapsed<5000,viewport.path+' actionable plans appear within five seconds: '+elapsed);
-    assert.equal(await page.locator('.fy-decision-card').count(),3);
+    assert.equal((await firstPlans.jsonValue()).count,3,'all three plans are observed together, without sampling across an authority invalidation');
     try{
      await page.locator('.fy-decision-checklist [data-execution-code="600000"][data-execution-state="not-planned"]').waitFor({timeout:7000});
     }catch(error){
@@ -181,7 +181,8 @@ async function run(){
     assert.ok(shape.checklistTop>=0&&shape.checklistBottom<=shape.usableBottom,viewport.path+' first execution checklist item is visible above navigation: '+JSON.stringify(shape));
     assert.ok(shape.overflow<=1,viewport.path+' no horizontal overflow');
     await page.locator('.fy-decision-card [data-mini-code] svg').first().waitFor({timeout:5000});
-    assert.match(await page.locator('.fy-decision-board').innerText(),/未配置/);
+    const channelSnapshot=await page.waitForFunction(()=>{const text=document.querySelector('.fy-decision-coverage')?.textContent;return text?.includes('私密飞书 · 未配置')?text:false;},null,{timeout:5000});
+    assert.match(await channelSnapshot.jsonValue(),/私密飞书 · 未配置/);
     await page.screenshot({path:path.join(output,'decision-'+viewport.width+'-initial.png'),fullPage:true});
     const card=page.locator('.fy-decision-card[data-code="600001"]'),button=card.locator('.fy-decision-stock');
     const quality=card.locator('[aria-label="五维数据质量"]');
@@ -251,7 +252,8 @@ async function run(){
     const pending=page.locator('[data-conditional-id][data-conditional-status="pending"]').last();
     await pending.waitFor({timeout:10000});
     const orderId=await pending.getAttribute('data-conditional-id');
-    assert.match(await page.locator('[data-conditional-orders]').innerText(),/私密飞书 · 未配置/);
+    const orderChannel=await page.waitForFunction(()=>{const text=document.querySelector('[data-conditional-orders]')?.textContent;return text?.includes('私密飞书 · 未配置')?text:false;},null,{timeout:5000});
+    assert.match(await orderChannel.jsonValue(),/私密飞书 · 未配置/);
     await waitExecution('waiting-condition',orderId);
     // Advance both test clocks beyond the real 2.5 s shared read cache.
     // Source timestamps stay fixed and within the original 15 s gate.
@@ -319,13 +321,19 @@ async function run(){
      report.rejections.push({path:viewport.path,case:rejected,text:await page.locator('.fy-decision-empty').innerText()});
     }
     mode='valid';phase('empty');await page.reload({waitUntil:'domcontentloaded'});
-    await page.waitForFunction(()=>document.querySelector('.fy-decision-empty')?.textContent.includes('没有源端策略候选'),null,{timeout:5000});
-    assert.equal(await page.locator('.fy-decision-card').count(),0,'empty upstream remains empty');
-    assert.equal(await page.locator('.fy-brief-hero h2').innerText(),'扫描完成情况未知');
+    const emptyHandle=await page.waitForFunction(()=>{
+     const observed={count:document.querySelectorAll('.fy-decision-card').length,title:document.querySelector('.fy-brief-hero h2')?.textContent,
+      reason:document.querySelector('.fy-decision-empty')?.textContent,metric:document.querySelector('.fy-brief-stats strong')?.textContent};
+     return observed.count===0&&observed.title==='扫描完成情况未知'&&observed.reason?.includes('没有源端策略候选')&&observed.reason.includes('扫描完成情况未知')&&observed.metric==='待核验'?observed:false;
+    },null,{timeout:5000});
+    const emptySnapshot=await emptyHandle.jsonValue();
+    assert.equal(emptySnapshot.count,0,'empty upstream remains empty');
+    assert.equal(emptySnapshot.title,'扫描完成情况未知');
     const holdingsEntry=page.getByRole('button',{name:/确认成交持仓/});
     assert.equal(await holdingsEntry.isEnabled(),true);
-    assert.match(await page.locator('.fy-decision-empty').innerText(),/扫描完成情况未知/);
-    assert.equal(await page.locator('.fy-brief-stats strong').first().innerText(),'待核验');
+    assert.match(emptySnapshot.reason,/扫描完成情况未知/);
+    assert.equal(emptySnapshot.metric,'待核验');
+    (report.emptySnapshots??=[]).push({path:viewport.path,...emptySnapshot});
     await page.screenshot({path:path.join(output,'decision-'+viewport.width+'-empty.png'),fullPage:true});
     await holdingsEntry.click();
     await page.waitForURL(url=>url.hash==='#/assets/holdings');

@@ -263,3 +263,15 @@ test('a current financial score cannot certify a new refresh using an old report
  assert.equal((await background.tick()).status,'incomplete');
  now+=15*60000;assert.equal((await background.tick()).status,'collected');
 });
+test('committed financial capture and later withdrawal notify once without making observers authoritative',async()=>{
+ let now=Date.parse('2026-11-25T10:00:00+08:00'),archived=null,collections=0;const events=[];
+ const worker=createDecisionCenterBackground({clock:()=>now,enabled:()=>true,isPrimary:()=>true,
+  session:()=>({openDay:true,trading:true,minute:600,day:'20261125'}),candidates:()=>['600000'],
+  onChange:event=>{events.push(event);throw Error('observer failure must not fail committed collection');},
+  readExistingFinancials:()=>({validationByCode:{'600000':{status:'ready',asOf:now,completedAt:now,expiresAt:now+1000}},byCode:archived?{'600000':archived}:{},missingByCode:archived?{}:{'600000':'尚无已封存的原始财报回执'}}),
+  collectHistory:async()=>assert.fail('not a close session'),
+  collectFinancials:async({code})=>{collections++;archived=financialEvidence(code,now);return {ok:true,result:{marketContext:{financials:archived}}};}});
+ await worker.tick();assert.equal(worker.status().lastResult.status,'collected');assert.equal(events.length,1);assert.equal(events[0].available,true);
+ now+=60000;archived=null;await worker.tick();assert.equal(events.length,2);assert.equal(events[1].available,false);assert.equal(worker.status().lastResult.status,'incomplete');
+ now+=60000;await worker.tick();assert.equal(events.length,2);assert.equal(collections,1,'withdrawal does not bypass original retry cooldown');
+});

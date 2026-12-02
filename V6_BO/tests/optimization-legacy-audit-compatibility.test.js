@@ -96,3 +96,17 @@ test('legacy audit rejects bypass of canonical durable config and a memory updat
   assert.ok(result.failures.some(message=>message.includes('config.json 通过原设置正本 CAS')));
  }
 });
+
+
+test('legacy atomic journal gate rejects bypass, wrong file, comment decoy and pre-write side effects',()=>{
+ const call="const saved=atomicWrite(PUSH_LOG_FILE, JSON.stringify(PUSH_LOG.slice(0, dataCapOf('pushLog'))));";
+ for(const replacement of [
+  call.replace('atomicWrite(', 'fs.writeFileSync('),
+  call.replace('PUSH_LOG_FILE','NEWS_FILE'),
+  '// '+call+'\n  '+call.replace('atomicWrite(', 'fs.writeFileSync('),
+  'mirrorDurable();\n  '+call
+ ]){
+  const result=check(changed(server,call,replacement));
+  assert.equal(result.code,1);assert.ok(result.failures.some(message=>message.includes('pushlog.json 走原子写')));
+ }
+});

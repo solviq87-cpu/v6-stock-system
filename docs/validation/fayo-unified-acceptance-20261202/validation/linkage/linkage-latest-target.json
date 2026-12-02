@@ -1,0 +1,22 @@
+{
+  "checkout": "/workspace/fayo-authority-linkage",
+  "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+  "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+  "args": [
+    "node",
+    "--test",
+    "V6_BO/tests/fayo-authority-linkage.test.mjs",
+    "V6_BO/tests/fayo-client.test.js",
+    "V6_BO/tests/fayo-realtime-coordination.test.mjs",
+    "V6_BO/tests/decision-center-background.test.js",
+    "V6_BO/tests/fayo-research-governance-integration.test.js",
+    "V6_BO/tests/learnall-passive-reuse.test.js"
+  ],
+  "start": "2026-12-02T10:09:37.382369+00:00",
+  "end": "2026-12-02T10:09:40.652044+00:00",
+  "wallSeconds": 3.2697239039989654,
+  "cpuSeconds": 6.372299,
+  "peakProcessRssKiB": 132740,
+  "exitCode": 1,
+  "logSha256": "cc6cd78e44368ba33bcad08ea7048b49df7919a899c476b3f6fad6c0d41210d2"
+}

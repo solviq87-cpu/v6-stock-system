@@ -143,7 +143,7 @@ ok('server.js 定义 readJsonSafe', /function readJsonSafe\(file, tag\)/.test(SR
 ok('atomicWrite 用 rename 原子替换', /fs\.renameSync\(tmp, file\)/.test(SRC));
 ok('readJsonSafe 解析失败时留档 .corrupt-', /\.corrupt-/.test(SRC));
 ok('stats.json 走原子写', /const saveLearn = \(\) =>[\s\S]{0,80}atomicWrite\(STAT_FILE/.test(SRC));
-ok('pushlog.json 走原子写', /function pushLogFlush\(\) \{\s*atomicWrite\(PUSH_LOG_FILE/.test(SRC));
+ok('pushlog.json 走原子写', /function pushLogFlush\(\) \{\s*(?:const\s+saved\s*=\s*)?atomicWrite\(PUSH_LOG_FILE/.test(S));
 ok('review.json 走原子写', /atomicWrite\(path\.join\(__dirname, 'review\.json'\)/.test(SRC));
 ok('news.json 走原子写', /atomicWrite\(NEWS_FILE,/.test(SRC));
 ok('access.json 零裸写', !/fs\.writeFileSync\(ACCESS_FILE/.test(SRC));

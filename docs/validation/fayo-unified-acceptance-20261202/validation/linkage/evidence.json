@@ -1,0 +1,339 @@
+{
+  "base": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+  "at": "2026-12-02T10:11:21.836649+00:00",
+  "phase": "working source before commit; final exact CI must be read separately",
+  "files": {
+    ".github/workflows/v6-ui-browser.yml": "dfb1565f0d954cea9c8b226db3f779011cf75ecdb0a400fc3c906f97e9999c21",
+    "V6_BO/public/nova/app.js": "0139117b0daccc6ce0689ae0bf9ddb42f50f6ae525af241378c8c912e26096af",
+    "V6_BO/public/nova/automatic-research.js": "2633b77cc815f3a3a6ae49f7e7274f9a14908eb864bb5d0ffdde3ac98e93505d",
+    "V6_BO/public/nova/client.js": "ae955d1e8e576735ca82dbfd5cc0386e6903f30892a2553169cfd05d2cd04192",
+    "V6_BO/public/nova/index.html": "f179ee3dbdee6d92fc424b254aa1a22db80510dc763c4936f1d740edd30d7dff",
+    "V6_BO/public/nova/market.js": "540c3ef4a983b02d6cdf4aac08b25a7b37a3d9445b32fcebeeaf9001d366fa08",
+    "V6_BO/public/nova/operations.js": "d64a6aa1bf5c42b840276ab4e7034eebad63f884b8cdb7e1f069620f33e1841f",
+    "V6_BO/public/nova/research.js": "c5b306d79018ab00096711423295ec483eb6ed2fce70064bddf1b8fc9e345809",
+    "V6_BO/public/nova/risk-workbench-view.mjs": "37bff4f599574fe3f8aba8d0b3a0f404a750c1ee5f0997a284d2eb28fcd6402f",
+    "V6_BO/public/sw.js": "7eec3b11153e5af6e237753175dd1703dc00c2a675f72f6d6174a75824739d9c",
+    "V6_BO/scripts/fayo-browser-check.js": "2e9cf16ec3821245521290a6446ae96c6e69d1e846c4bddaffc95ebc4420e9d3",
+    "V6_BO/scripts/fayo-risk-browser-check.js": "9b6caa642e6df2b2554b1cc3b75840195b57696bf3e2015d99aaa19caf1157da",
+    "V6_BO/server.js": "64a4bc14dac5350604f70b415fbad3430277b3262afaf49125e3601b3e82bfb0",
+    "V6_BO/src/core/system-readiness.js": "0d07222ff58290b9c3d474525062a845b80a10a10309ce29d326451d4117d07c",
+    "V6_BO/src/server/approved-factor-cache.js": "e26ce799fc77b5d7660eaa47407376145099cb6fef1a3b33b35e5860cf213081",
+    "V6_BO/src/server/decision-center-background.js": "fe41627bf98a7d3f92d8de5788ee2d8421d48e1b46a3444165962127cbfeceda",
+    "V6_BO/src/server/decision-feedback-runtime.js": "02bff82ad59eef9982f5f9159b36e13858ee7f5a144a2ca1d78a508b58ea7b20",
+    "V6_BO/tests/decision-center-background.test.js": "93723d0d81111a0f21474934f5e7ab3cf1f1e8b446041edf4de942194c88115d",
+    "V6_BO/tests/fayo-client.test.js": "28d7425defb698095ccd9b34127dac7dbe7140388d2f05a58a8e2a6583b46d20",
+    "V6_BO/tests/fayo-home-offline-connection.test.js": "40b54c8ce7fdf1c7da708508aaeeae849ce5a4a7cd026d912668145d8e82660d",
+    "V6_BO/tests/fayo-realtime-coordination.test.mjs": "8dafb02fe60f246ec6615f66bcc82ae4ea7a32c8c60a286440c2433f7500ad74",
+    "V6_BO/tests/fayo-research-governance-integration.test.js": "c060e7060a75f0d45a62152f26b1faff89432cc8cdab6587605719ef0ee15f1b",
+    "V6_BO/tests/learnall-passive-reuse.test.js": "067c8be7a0a93e39057e9fcfdc3464a9a05e9f89a039cd828c1295f4888b8840",
+    "V6_BO/tests/research-cache-version-parity.test.js": "77149c7cee72b118be255cfd4a92899df78b551c23db1439d6fa742aefb6512d",
+    "V6_BO/tests/fayo-authority-linkage.test.mjs": "ba582aec2c74df2233f44013e4a48850a1a0980f53f706c0cf644d9997fe263b",
+    "V6_BO/scripts/fayo-authority-linkage-browser-check.js": "ae2742a0c80578fb07fa38c4f81769e0132dfff94424a00325317269e4037ed0"
+  },
+  "runs": {
+    "linkage-learning-save-receipt": {
+      "checkout": "/workspace/fayo-authority-linkage",
+      "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+      "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+      "args": [
+        "node",
+        "--test",
+        "V6_BO/tests/learnall-passive-reuse.test.js"
+      ],
+      "start": "2026-12-02T10:10:29.539978+00:00",
+      "end": "2026-12-02T10:10:35.718477+00:00",
+      "wallSeconds": 6.178543133999483,
+      "cpuSeconds": 2.984552,
+      "peakProcessRssKiB": 103752,
+      "exitCode": 0,
+      "logSha256": "53f3a0530f95f58d0f7ec8f01cd1643fcde46defe421475d034f5cacbed8d46a",
+      "phase": "precommit working source, wrapper sha is parent HEAD, not exact committed acceptance"
+    },
+    "linkage-latest-target": {
+      "checkout": "/workspace/fayo-authority-linkage",
+      "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+      "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+      "args": [
+        "node",
+        "--test",
+        "V6_BO/tests/fayo-authority-linkage.test.mjs",
+        "V6_BO/tests/fayo-client.test.js",
+        "V6_BO/tests/fayo-realtime-coordination.test.mjs",
+        "V6_BO/tests/decision-center-background.test.js",
+        "V6_BO/tests/fayo-research-governance-integration.test.js",
+        "V6_BO/tests/learnall-passive-reuse.test.js"
+      ],
+      "start": "2026-12-02T10:09:37.382369+00:00",
+      "end": "2026-12-02T10:09:40.652044+00:00",
+      "wallSeconds": 3.2697239039989654,
+      "cpuSeconds": 6.372299,
+      "peakProcessRssKiB": 132740,
+      "exitCode": 1,
+      "logSha256": "cc6cd78e44368ba33bcad08ea7048b49df7919a899c476b3f6fad6c0d41210d2",
+      "phase": "precommit working source, wrapper sha is parent HEAD, not exact committed acceptance"
+    },
+    "linkage-isolation-browser-fixed": {
+      "checkout": "/workspace/fayo-authority-linkage",
+      "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+      "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+      "args": [
+        "node",
+        "V6_BO/scripts/fayo-authority-linkage-browser-check.js"
+      ],
+      "start": "2026-12-02T10:06:22.780358+00:00",
+      "end": "2026-12-02T10:06:43.092264+00:00",
+      "wallSeconds": 20.311920939999254,
+      "cpuSeconds": 4.083095,
+      "peakProcessRssKiB": 150400,
+      "exitCode": 0,
+      "logSha256": "05bc66e1ec51440add3f9a006bafb7886a4e442f5705f5b43bc8de3c7430d5a0",
+      "phase": "precommit working source, wrapper sha is parent HEAD, not exact committed acceptance"
+    },
+    "linkage-risk-event-browser": {
+      "checkout": "/workspace/fayo-authority-linkage",
+      "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+      "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+      "args": [
+        "node",
+        "V6_BO/scripts/fayo-risk-browser-check.js"
+      ],
+      "start": "2026-12-02T09:58:39.118536+00:00",
+      "end": "2026-12-02T09:58:54.226689+00:00",
+      "wallSeconds": 15.10821494099946,
+      "cpuSeconds": 6.7837760000000005,
+      "peakProcessRssKiB": 179736,
+      "exitCode": 0,
+      "logSha256": "03df9cdd7dd7e173e56008fa7f50c6e6135fd8040fe1fec05e32ed79127fb596",
+      "phase": "precommit working source, wrapper sha is parent HEAD, not exact committed acceptance"
+    },
+    "linkage-operations-latest": {
+      "checkout": "/workspace/fayo-authority-linkage",
+      "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+      "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+      "args": [
+        "node",
+        "V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "start": "2026-12-02T10:09:52.254000+00:00",
+      "end": "2026-12-02T10:10:00.432648+00:00",
+      "wallSeconds": 8.178663810000216,
+      "cpuSeconds": 3.4680969999999998,
+      "peakProcessRssKiB": 147916,
+      "exitCode": 0,
+      "logSha256": "9c740310ae29b2b2be5160018e5357fee4b9ee96a00b4471b2865d287877d29b",
+      "phase": "precommit working source, wrapper sha is parent HEAD, not exact committed acceptance"
+    },
+    "linkage-settings-latest": {
+      "checkout": "/workspace/fayo-authority-linkage",
+      "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+      "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+      "args": [
+        "node",
+        "V6_BO/scripts/fayo-settings-browser-check.js"
+      ],
+      "start": "2026-12-02T10:09:52.258201+00:00",
+      "end": "2026-12-02T10:10:23.011961+00:00",
+      "wallSeconds": 30.753850664999845,
+      "cpuSeconds": 12.306494,
+      "peakProcessRssKiB": 174848,
+      "exitCode": 0,
+      "logSha256": "0d511dc17d32e818d050d80d43220c7d6188ef955632cc0a456d7bb3b539329f",
+      "phase": "precommit working source, wrapper sha is parent HEAD, not exact committed acceptance"
+    },
+    "linkage-static-latest": {
+      "checkout": "/workspace/fayo-authority-linkage",
+      "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+      "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+      "args": [
+        "npm",
+        "run",
+        "check"
+      ],
+      "start": "2026-12-02T10:09:52.255646+00:00",
+      "end": "2026-12-02T10:09:57.480467+00:00",
+      "wallSeconds": 5.224877013999503,
+      "cpuSeconds": 4.142468,
+      "peakProcessRssKiB": 64156,
+      "exitCode": 0,
+      "logSha256": "bade014f5b8eaf38f20abe7997caa16f137eec94948a56e0f2eb93709fcfef30",
+      "phase": "precommit working source, wrapper sha is parent HEAD, not exact committed acceptance"
+    },
+    "linkage-117-final": {
+      "checkout": "/workspace/fayo-authority-linkage",
+      "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+      "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+      "args": [
+        "bash",
+        "-c",
+        "export PATH=\"$PATH:/usr/sbin\"; exec bash docs/validation/fayo-unified-acceptance-20261202/validation/api-reproduce.sh /workspace/fayo-authority-linkage /tmp/fayo-linkage-117-final"
+      ],
+      "start": "2026-12-02T10:09:43.959868+00:00",
+      "end": "2026-12-02T10:10:16.555948+00:00",
+      "wallSeconds": 32.59612680399914,
+      "cpuSeconds": 26.923123999999998,
+      "peakProcessRssKiB": 182744,
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "phase": "precommit working source, wrapper sha is parent HEAD, not exact committed acceptance"
+    },
+    "linkage-real-publishers": {
+      "checkout": "/workspace/fayo-authority-linkage",
+      "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+      "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+      "args": [
+        "node",
+        "--test",
+        "V6_BO/tests/fayo-authority-linkage.test.mjs",
+        "V6_BO/tests/fayo-third-batch-market-snapshot.test.js",
+        "V6_BO/tests/market-snapshot-quote-time.test.js",
+        "V6_BO/tests/sector-flow-semantics.test.js",
+        "V6_BO/tests/fayo-realtime-coordination.test.mjs",
+        "V6_BO/tests/learnall-passive-reuse.test.js"
+      ],
+      "start": "2026-12-02T09:53:13.164878+00:00",
+      "end": "2026-12-02T09:53:16.127993+00:00",
+      "wallSeconds": 2.9631582370002434,
+      "cpuSeconds": 3.143576,
+      "peakProcessRssKiB": 101736,
+      "exitCode": 0,
+      "logSha256": "f6aae63c134ee6c91f824afffe3d9881f9e13f516f116a9bd41aaa881f384cd1",
+      "phase": "precommit working source, wrapper sha is parent HEAD, not exact committed acceptance"
+    },
+    "linkage-original-empty-browser": {
+      "checkout": "/workspace/fayo-authority-linkage",
+      "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+      "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+      "args": [
+        "node",
+        "/tmp/fayo-linkage-original-empty.cjs"
+      ],
+      "start": "2026-12-02T09:54:57.611613+00:00",
+      "end": "2026-12-02T09:54:59.924981+00:00",
+      "wallSeconds": 2.3133799219995126,
+      "cpuSeconds": 1.862247,
+      "peakProcessRssKiB": 138716,
+      "exitCode": 1,
+      "logSha256": "5df43aea5053c868b551dfddf807f3e20b27d56222d6c4be277e1617a6e07037",
+      "phase": "precommit working source, wrapper sha is parent HEAD, not exact committed acceptance"
+    },
+    "linkage-original-learning-browser": {
+      "checkout": "/workspace/fayo-authority-linkage",
+      "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+      "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+      "args": [
+        "node",
+        "/tmp/fayo-linkage-original-learning.cjs"
+      ],
+      "start": "2026-12-02T09:54:59.960018+00:00",
+      "end": "2026-12-02T09:55:02.048673+00:00",
+      "wallSeconds": 2.0886675029996695,
+      "cpuSeconds": 3.797674,
+      "peakProcessRssKiB": 141580,
+      "exitCode": 1,
+      "logSha256": "9ac5e01a68dce0ac39962368ea3501bf52c6727fea21bb85f33d1dd8053f272e",
+      "phase": "precommit working source, wrapper sha is parent HEAD, not exact committed acceptance"
+    },
+    "linkage-native-full": {
+      "checkout": "/workspace/fayo-authority-linkage",
+      "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+      "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+      "args": [
+        "npm",
+        "test",
+        "--prefix",
+        "V6_BO"
+      ],
+      "start": "2026-12-02T09:29:36.179511+00:00",
+      "end": "2026-12-02T09:36:47.017974+00:00",
+      "wallSeconds": 430.8385082629993,
+      "cpuSeconds": 851.07463,
+      "peakProcessRssKiB": 454092,
+      "exitCode": 0,
+      "logSha256": "cda1afa04b93a93d8b45e737d95cd6b283b2b3b829044fbacfb3eeb64b800fbf",
+      "phase": "precommit working source, wrapper sha is parent HEAD, not exact committed acceptance"
+    },
+    "linkage-dispatch-base1": {
+      "checkout": "/workspace/fayo-authority-linkage",
+      "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+      "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+      "args": [
+        "node",
+        "/tmp/fayo-linkage-dispatch-cost.cjs",
+        "/workspace/fayo-endogenous-evolution"
+      ],
+      "start": "2026-12-02T09:51:00.379781+00:00",
+      "end": "2026-12-02T09:51:05.821233+00:00",
+      "wallSeconds": 5.4414651110000705,
+      "cpuSeconds": 2.22765,
+      "peakProcessRssKiB": 141336,
+      "exitCode": 0,
+      "logSha256": "3b528cca95d00eee045e6621933a1416adbd46722eb075ad375235f532757edc",
+      "phase": "precommit working source, wrapper sha is parent HEAD, not exact committed acceptance"
+    },
+    "linkage-dispatch-new1": {
+      "checkout": "/workspace/fayo-authority-linkage",
+      "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+      "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+      "args": [
+        "node",
+        "/tmp/fayo-linkage-dispatch-cost.cjs",
+        "/workspace/fayo-authority-linkage"
+      ],
+      "start": "2026-12-02T09:51:05.859565+00:00",
+      "end": "2026-12-02T09:51:10.824772+00:00",
+      "wallSeconds": 4.9652175400005945,
+      "cpuSeconds": 3.922686,
+      "peakProcessRssKiB": 141336,
+      "exitCode": 0,
+      "logSha256": "0894a8838e12cc6e26796bd43d25a312c83b3bb11799876e4e53a0d8b6a4a6cc",
+      "phase": "precommit working source, wrapper sha is parent HEAD, not exact committed acceptance"
+    },
+    "linkage-dispatch-base2": {
+      "checkout": "/workspace/fayo-authority-linkage",
+      "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+      "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+      "args": [
+        "node",
+        "/tmp/fayo-linkage-dispatch-cost.cjs",
+        "/workspace/fayo-endogenous-evolution"
+      ],
+      "start": "2026-12-02T09:53:35.478144+00:00",
+      "end": "2026-12-02T09:53:40.880383+00:00",
+      "wallSeconds": 5.4022848659988085,
+      "cpuSeconds": 2.129492,
+      "peakProcessRssKiB": 141192,
+      "exitCode": 0,
+      "logSha256": "3e2f835a45713b3279475b4b343f852fbac10c42188c7678a423363a43e3f623",
+      "phase": "precommit working source, wrapper sha is parent HEAD, not exact committed acceptance"
+    },
+    "linkage-dispatch-new2": {
+      "checkout": "/workspace/fayo-authority-linkage",
+      "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+      "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+      "args": [
+        "node",
+        "/tmp/fayo-linkage-dispatch-cost.cjs",
+        "/workspace/fayo-authority-linkage"
+      ],
+      "start": "2026-12-02T09:53:40.918662+00:00",
+      "end": "2026-12-02T09:53:45.897653+00:00",
+      "wallSeconds": 4.979001318999508,
+      "cpuSeconds": 3.786205,
+      "peakProcessRssKiB": 141452,
+      "exitCode": 0,
+      "logSha256": "ed27406f7a03124fee54659f7820e0250a2592fdf5a2c6b292a4d63f7590e5ac",
+      "phase": "precommit working source, wrapper sha is parent HEAD, not exact committed acceptance"
+    }
+  },
+  "constraints": {
+    "production": false,
+    "realNotifications": 0,
+    "trades": 0,
+    "physicalDevices": false,
+    "newAI": 0,
+    "newTimers": 0,
+    "newServices": 0,
+    "newDatabases": 0,
+    "newAPIs": 0
+  }
+}

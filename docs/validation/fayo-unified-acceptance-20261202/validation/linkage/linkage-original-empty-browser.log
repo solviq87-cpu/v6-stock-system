@@ -1,0 +1,13 @@
+{"scope":"old unchanged native source after authoritative empty response","currentCards":8}
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+8 !== 0
+
+    at /tmp/fayo-linkage-original-empty.cjs:40:420 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 8,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

@@ -156,6 +156,13 @@ test('protected original learning HTTP waits for completion and preserves the un
   const denied=await service.request('/api/learnall-ingest','POST',{},service.viewerToken);
   assert.equal(denied.body.ok,false);assert.equal(denied.body.locked,true);assert.equal(denied.body.readOnly,true);
   assert.deepEqual(fs.readFileSync(file),bytes);
+  let snapshot;
+  for(let i=0;i<250;i++){snapshot=(await service.request('/api/state')).body;if(snapshot.pushLogRevision?.revision>0)break;await new Promise(resolve=>setTimeout(resolve,20));}
+  const revision=snapshot.learningRevision;assert.match(revision,/^[a-f0-9]{64}$/);
+  assert.ok(snapshot.pushLogRevision.boot);assert.ok(Number.isInteger(snapshot.pushLogRevision.revision));
+  assert.ok(snapshot.pushLogRevision.revision>0,'the original three-second coalesced journal save advances the passive read revision');
+  assert.equal((await service.request('/api/state','GET',null,service.viewerToken)).body.pushLogRevision,undefined,'private journal revision is not in viewer projection');
+  assert.equal((await service.request('/api/state','GET',null,service.viewerToken)).body.learningRevision,undefined,'private learning identity is not in viewer projection');
   assert.equal((await service.request('/api/push-log')).body.sentToday,0,'internal learning records are not external delivery');
  }finally{await service.close();}
 });

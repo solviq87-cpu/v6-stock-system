@@ -1,0 +1,77 @@
+{
+  "scope": "actual nova app, synthetic HTTP/SSE, not physical-device or production verification",
+  "browser": "156.0.8078.79",
+  "cases": [
+    {
+      "width": 390,
+      "kind": "authoritative empty and restoration",
+      "oldRows": 8,
+      "emptyRows": 0,
+      "recoveredRows": 8
+    },
+    {
+      "width": 390,
+      "kind": "optional pool failure and recovery",
+      "failedCurrentRows": 0,
+      "recoveredRows": 8
+    },
+    {
+      "width": 390,
+      "kind": "retained empty metadata without scan receipt stays unknown",
+      "unprovenZeroRejected": true,
+      "recoveredRows": 8
+    },
+    {
+      "width": 390,
+      "kind": "background completion, inactive pane and authority recovery",
+      "completionReads": 1,
+      "hiddenReads": 0,
+      "completionDelayMs": 798.53,
+      "completionAndRecoveryMs": 1922.61
+    },
+    {
+      "width": 390,
+      "kind": "push result, missed-event recovery and unrelated-event isolation",
+      "pushUpdateReads": 1,
+      "unrelatedHistoryReads": 0,
+      "deviceConfirmed": false
+    },
+    {
+      "width": 1366,
+      "kind": "authoritative empty and restoration",
+      "oldRows": 8,
+      "emptyRows": 0,
+      "recoveredRows": 8
+    },
+    {
+      "width": 1366,
+      "kind": "optional pool failure and recovery",
+      "failedCurrentRows": 0,
+      "recoveredRows": 8
+    },
+    {
+      "width": 1366,
+      "kind": "retained empty metadata without scan receipt stays unknown",
+      "unprovenZeroRejected": true,
+      "recoveredRows": 8
+    },
+    {
+      "width": 1366,
+      "kind": "background completion, inactive pane and authority recovery",
+      "completionReads": 1,
+      "hiddenReads": 0,
+      "completionDelayMs": 792.15,
+      "completionAndRecoveryMs": 1903.02
+    },
+    {
+      "width": 1366,
+      "kind": "push result, missed-event recovery and unrelated-event isolation",
+      "pushUpdateReads": 1,
+      "unrelatedHistoryReads": 0,
+      "deviceConfirmed": false
+    }
+  ],
+  "stateReads": 26,
+  "learningReads": 6,
+  "historyReads": 6
+}
