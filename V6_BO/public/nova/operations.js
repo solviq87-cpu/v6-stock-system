@@ -104,7 +104,7 @@ function holdingCards(ctx,host,items,reload,selected) {
     card.append(el('p',{class:'fy-muted'},'手工申报记录 · 非确认成交持仓'),el('p',{},item.level==='danger'?'原提醒：需要重点核对风险':item.level==='warn'?'原提醒：需要关注':item.valuationOnly?'仅估值，不是实时可执行报价':'本条风险以原提醒和证据为准'),facts(factRows.slice(0,6)),el('details',{class:'fy-details'},el('summary',{},'完整专业数据'),facts(factRows.slice(6))));
     if(item.note)card.append(el('p',{class:'fy-muted'},item.note));
     const acts=accountRows(item.acts);
-    card.append(el('div',{class:'fy-action-reasons'},acts?.length?acts.map(a=>el('p',{},el('strong',{},a.type||'观察'),a.text&&' · '+a.text,el('small',{},a.why||''))):notice(acts!==null?'本次未触发持仓处理条件，不代表无风险':'原持仓处理条件尚未返回或格式异常，风险待核验')));
+    card.append(el('div',{class:'fy-action-reasons'},acts?.length?acts.map(a=>el('p',{},el('strong',{},a.type||'观察'),a.text&&' · '+a.text,el('small',{},a.why||''))):el('p',{class:'fy-status',role:'status'},el('strong',{},acts!==null?'未触发持仓处理条件':'持仓处理条件待核验'),acts!==null?'；本次未触发，不代表无风险。':'；原处理条件尚未返回或格式异常，风险不能确认。')));
     card.append(el('div',{class:'fy-toolbar'},action('编辑',()=>holdingForm(ctx,host,reload,item)),action(item.muted?'恢复提醒':'暂停提醒',async()=>{try{await mutation(ctx,'/api/holdings',{action:'mute',code:item.code,muted:!item.muted},reload);}catch(e){ctx.notify(e.message,'error');}}),action(item.locked?'解除锁定':'锁定仓位',async()=>{try{await mutation(ctx,'/api/holdings',{action:'setlocked',code:item.code,locked:!item.locked},reload);}catch(e){ctx.notify(e.message,'error');}}),action('移除',()=>review(ctx,host,'移除 '+text(item.name||item.code),'只移除资产簿记录，不会向券商卖出股票。',()=>mutation(ctx,'/api/holdings',{action:'remove',code:item.code},reload)),'danger')));
     return card;
   }));
@@ -1005,7 +1005,7 @@ function overview(ctx) {
     const state='channelRuntimeState'in ctx?ctx.channelRuntimeState:ctx.state,paper=state?.paper;
     const {pool,pre,hidden}=accountOverview(paper);
     if(!paper||hidden){metrics.replaceChildren(notice('模拟账户数据尚未取得或当前不可读；不能视为空仓。'));return;}
-    replacePassiveReadout(metrics,...[['pool','策略跟踪'],['pre','机会预选']].map(([key,label])=>{
+    replacePassiveReadout(metrics,...(!pool||!pre?[notice('部分账户状态待核验；缺失数值不代表零。')]:[]),...[['pool','策略跟踪'],['pre','机会预选']].map(([key,label])=>{
       const a=key==='pool'?pool:pre;if(!a)return panel(label+'模拟账户','原账户未返回',notice('金额、持仓与风险均待核验。'));
       return panel(label+'模拟账户','参考估值，不合并其他账户或申报资产。',el('div',{class:'fy-metrics'},
         metric(label+'权益',yuan(a.equity),'账面参考权益'),metric('账面现金',yuan(a.cash)),metric('可用资金',yuan(a.availableCash),'只读取原可用资金字段'),
