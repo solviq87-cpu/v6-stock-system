@@ -929,6 +929,7 @@ export function opportunityResearchLevel(row,board,now){
 }
 export function listingLabel(listing){
  if(!listing)return '全 A 股挂牌数量待三所名册核验';
+ if(listing.changes?.status==='differences-pending')return listing.day+' · 三所当批返回 '+listing.reportedListed+' 只 · 挂牌总数待逐股核对，上次名册 '+listing.changes.previousDay+'，未解释新增 '+listing.changes.unexplainedAdded.length+'、移出 '+listing.changes.unexplainedRemoved.length+' 只';
  const q=listing.quotes;
  return listing.day+' · 沪深北挂牌 '+listing.listed+' 只 · '+(q?'当批名册内有记录 '+q.matched+' 只，缺 '+q.absent+' 只 · 同日有时点价格 '+q.dated+' 只，冲突 '+q.conflict+' 只 · 报价批次 '+dateTime(q.batchAt):'当日行情覆盖待核验')+(listing.announcements?' · 供应商停复牌披露涉及当日挂牌 '+listing.announcements.overlappingListed+' 只':'')+' · 全市场可交易数待核验';
 }
@@ -986,7 +987,7 @@ export function renderAllOpportunities(ctx) {
   const code=search.value.trim(),turn=++lookupGeneration;
   if(!/^\d{6}$/.test(code)){lookupStatus.textContent='请先输入六位股票代码';return;}
   lookupStatus.textContent='正在读取 '+code+' 的原扫描记录';
-  const stages={'not-recorded':'尚无可查询的逐股扫描回执','listed-without-source-row':'已挂牌，本批未取得行情','outside-received-universe':'该批来源未收到此证券',
+  const stages={'not-recorded':'尚无可查询的逐股扫描回执','outside-dated-listing':'来源返回，但不在当日沪深北 A 股挂牌名册','listed-without-source-row':'已挂牌，本批未取得行情','outside-received-universe':'该批来源未收到此证券',
    'ambiguous-source-security':'来源中证券身份重复，结果待核实','price-unavailable':'缺少有效价格',
    'not-prescreened':'未进入该批预筛名单','not-scored':'已进入预筛，尚无可用的评分结果',
    scored:'已评分，未进入该批最终精选名单',published:'已进入该批最终精选名单'};

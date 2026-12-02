@@ -4124,13 +4124,13 @@ const todayStr = () => {
 //    todayStr() 返回的是 'YYYYMMDD' 字符串，减 30 做的是【不借位的整数减法】——
 //    '20261006' - 30 = 20260976，9 月全月上市的新股全部满足 <= 阈值被放行，
 //    '20261101' - 30 = 20261071，10 月全月同理。跨月即失效，等于这道过滤形同虚设。
-function listedDaysAgo(ld) {
+function listedDaysAgo(ld, asOf=Date.now()) {
   const input=String(ld??'');
   const m=/^(\d{4})(-?)(\d{2})\2(\d{2})$/.exec(input);
   if(!m)return null;
   const day=m[1]+'-'+m[3]+'-'+m[4],t=Date.parse(day+'T00:00:00Z');
   if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==day)return null;
-  const days=Math.floor((Date.now()+8*3600000)/86400000)-t/86400000;
+  const days=Math.floor((asOf+8*3600000)/86400000)-t/86400000;
   return days>=0?days:null;
 }
 
@@ -5040,14 +5040,17 @@ async function rebuildPool({follow = false} = {}) {
   }); }
   const universe = S.stocks, universeReceivedAt = S.stocksAt;
   const {prescreenCandidates,twoDayTurnover,scanCoverage}=require('./src/core/candidate-scan-coverage');
-  const {all,set}=prescreenCandidates(universe,{isJunkName:A.isJunkName,listedDaysAgo,capTooSmall});
+  const tradeKey=await dataTradeDay();
+  const roster=exchangeRoster.forDay(tradeKey);
+  const listing=require('./src/server/exchange-roster').reconcile(roster,universe,tradeKey,universeReceivedAt);
+  const scanUniverse=listing?universe.filter(row=>roster.codes.has(row?.code)).map(row=>({...row,listedDate:roster.listedDates.get(row.code)})):universe;
+  const {all,set}=prescreenCandidates(scanUniverse,{isJunkName:A.isJunkName,listedDaysAgo:date=>listedDaysAgo(date,universeReceivedAt),capTooSmall});
   const codes = [...set.keys()];
   console.log(`[pool] 精选池候选 ${codes.length} 只，拉取K线...`);
   // 时间预算：全新部署没有 K线缓存时，700 只全靠联网拉，不给预算会拖到好几分钟
   const _poolT0 = Date.now(), _poolBudget = 100000;
 
   // 两日换手排名：今日来自快照，昨日来自K线（拉完K线后二次排名）
-  const tradeKey = await dataTradeDay();
   const todayDash = `${todayStr().slice(0, 4)}-${todayStr().slice(4, 6)}-${todayStr().slice(6, 8)}`;
   let kdone = 0, kHit = 0, kStale = 0;
   await trace.async('market.history',async span=>{
@@ -5491,10 +5494,10 @@ async function rebuildPool({follow = false} = {}) {
   if (beforeCapN > POOL_CAP) console.log(`[pool] 过闸 ${beforeCapN} 只，按最终顺序取前 ${POOL_CAP} 只入池（池上限）`);
   const stages=new Map();
   const coverage=scanCoverage({universe,prescreened:codes,scored},stages);
-  const listing=require('./src/server/exchange-roster').reconcile(exchangeRoster.forDay(tradeKey),universe,tradeKey,universeReceivedAt);
   if(listing){
     coverage.listing=listing;coverage.expectedListed=listing.listed;
     for(const code of listing.missing)stages.set(code,'listed-without-source-row');
+    for(const code of listing.outside)stages.set(code,'outside-dated-listing');
   }
   for(const row of picked)if(stages.get(row.code)==='scored')stages.set(row.code,'published');
   const scanReceipt = {

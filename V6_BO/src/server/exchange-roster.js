@@ -33,7 +33,12 @@ function readRoster(root,day){
    counts[fields[0]]=(counts[fields[0]]||0)+1;
   }
   if(Object.keys(counts).length!==boards.size)return null;
-  return {day,receivedAt:data.receivedAt,codes,counts,listedDates,sha256:require('node:crypto').createHash('sha256').update(bytes).digest('hex')};
+  const crypto=require('node:crypto');
+  if(data.securitiesSha256){
+   const members=[...codes].sort().map(code=>[code,data.securities[code]]);
+   if(crypto.createHash('sha256').update(JSON.stringify(members)).digest('hex')!==data.securitiesSha256)return null;
+  }
+  return {day,receivedAt:data.receivedAt,codes,counts,listedDates,changes:data.changes||null,sha256:require('node:crypto').createHash('sha256').update(bytes).digest('hex')};
  }catch{return null;}
 }
 
@@ -147,28 +152,35 @@ function createExchangeRoster(app){
    }finally{try{fs.unlinkSync(temp);}catch{}}
   }).catch(()=>console.warn('[名册] 本交易日停复牌披露待核验')).finally(()=>{noticePending=false;});
  }
- function forDay(day){
+ function loadDay(day){
   if(snapshot?.day!==day&&(checkedDay!==day||Date.now()-checkedAt>=10000)){
    checkedDay=day;checkedAt=Date.now();snapshot=readRoster(root,day);
   }
   return snapshot;
  }
+ function forDay(day){
+  const value=loadDay(day);
+  return value?.changes?.status==='differences-pending'?null:value;
+ }
  function refresh(session,now=Date.now()){
   const day=dayAt(now);
   if(!session.openDay||session.day!==day.replaceAll('-','')||session.minute<8*60)return;
-  const roster=forDay(day);
+  const roster=loadDay(day);
   if(roster){refreshNotices(roster,now);return;}
   if(inFlight||now-lastAttempt<3600000)return;
   inFlight=true;lastAttempt=now;
-  execFile('python3',[path.join(app,'scripts','exchange-roster.py'),root],{timeout:240000},error=>{
+  execFile(process.env.V6_MODEL_PYTHON||'python3',['-I','-B',path.join(app,'scripts','exchange-roster.py'),root,'--recover'],{timeout:240000},error=>{
    inFlight=false;checkedDay=null;
-   if(error||!forDay(day))console.warn('[名册] 当日交易所名册未完成，挂牌分母待核验');
+   if(error||!loadDay(day))console.warn('[名册] 当日交易所名册未完成，挂牌分母待核验');
   });
  }
  function display(day,rows,batchAt,now){
-  const roster=forDay(day);
+  const roster=loadDay(day);
   if(!roster||roster.receivedAt>now)return null;
-  const result={day,receivedAt:roster.receivedAt,listed:roster.codes.size,byBoard:roster.counts,sha256:roster.sha256,announcements:announcementSummary(notices,roster,now)};
+  const delta=roster.changes;
+  if(delta?.status==='differences-pending')return {day,receivedAt:roster.receivedAt,listed:null,reportedListed:roster.codes.size,
+   sha256:roster.sha256,changes:delta};
+  const result={day,receivedAt:roster.receivedAt,listed:roster.codes.size,changes:delta,byBoard:roster.counts,sha256:roster.sha256,announcements:announcementSummary(notices,roster,now)};
   if(!Array.isArray(rows)||!rows.length||!Number.isSafeInteger(batchAt)||batchAt>now||dayAt(batchAt)!==day)return result;
   if(cachedBatch?.rows!==rows||cachedBatch.at!==batchAt||cachedBatch.roster!==roster)
    cachedBatch={rows,at:batchAt,roster,...quoteCounts(roster,rows,batchAt)};

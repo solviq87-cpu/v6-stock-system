@@ -128,11 +128,53 @@ def collect(day, read):
     return dict(sorted(securities.items())), excluded
 
 
-def archive(root, day):
+def verified_archive(directory, day):
+    manifest = json.loads((directory / 'roster.json').read_text(encoding='utf-8'))
+    require(manifest['day'] == day, 'wrong archive date')
+    sources = {entry['label']: entry for entry in manifest['sources']}
+
+    def read(label, url, params, post, refer):
+        entry = sources.pop(label)
+        require(entry['url'] == url and entry['params'] == params, 'archive request mismatch')
+        raw = gzip.decompress((directory / (label + '.gz')).read_bytes())
+        require(hashlib.sha256(raw).hexdigest() == entry['sha256'], 'source checksum mismatch')
+        return raw
+
+    members, excluded = collect(day, read)
+    require(not sources and members == manifest['securities'] and excluded == manifest['excluded'], 'archive membership mismatch')
+    return members
+
+
+def listing_changes(root, day, members):
+    days = sorted((p for p in root.iterdir() if re.fullmatch(r'\d{4}-\d{2}-\d{2}', p.name) and p.name < day), reverse=True)
+    if not days:
+        return {'status': 'no-prior-archive'}
+    previous = days[0]
+    try:
+        prior = verified_archive(previous, previous.name)
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError):
+        return {'status': 'prior-unverified', 'previousDay': previous.name}
+    added = sorted(members.keys() - prior.keys())
+    removed = sorted(prior.keys() - members.keys())
+    unexplained_added = [c for c in added if members[c][2] <= previous.name]
+    unexplained_removed = [c for c in removed if not prior[c][3] or prior[c][3] > day]
+    return {'status': 'differences-pending' if unexplained_added or unexplained_removed else 'reconciled',
+            'previousDay': previous.name, 'added': added, 'removed': removed,
+            'unexplainedAdded': unexplained_added, 'unexplainedRemoved': unexplained_removed}
+
+
+def archive(root, day, recover=False):
     root.mkdir(parents=True, exist_ok=True)
     target = root / day
+    old_identity = None
     if target.is_dir():
-        return
+        if not recover:
+            return
+        try:
+            verified_archive(target, day)
+            return
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError):
+            old_identity = target.stat().st_ino
     staging = Path(tempfile.mkdtemp(dir=root, prefix='.collect-'))
     receipts = []
 
@@ -154,8 +196,21 @@ def archive(root, day):
     try:
         securities, excluded = collect(day, read)
         payload = dict(schema=1, day=day, receivedAt=int(time.time()*1000), sources=receipts,
-                       securities=securities, excluded=excluded)
+                       securities=securities, excluded=excluded, changes=listing_changes(root, day, securities),
+                       securitiesSha256=hashlib.sha256(json.dumps(sorted(securities.items()), ensure_ascii=False,
+                                                                  separators=(',', ':')).encode()).hexdigest())
         (staging / 'roster.json').write_text(json.dumps(payload, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+        if old_identity is not None and target.is_dir() and target.stat().st_ino == old_identity:
+            from uuid import uuid4
+            preserved = root / ('.preserved-' + day + '-' + uuid4().hex)
+            os.rename(target, preserved)
+            try:
+                os.rename(staging, target)
+            except OSError:
+                if not target.exists():
+                    os.rename(preserved, target)
+                raise
+            return
         try:
             os.rename(staging, target)
         except OSError:
@@ -169,5 +224,6 @@ def archive(root, day):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
+    parser.add_argument('--recover', action='store_true')
     args = parser.parse_args()
-    archive(args.directory, dt.datetime.now(CHINA).date().isoformat())
+    archive(args.directory, dt.datetime.now(CHINA).date().isoformat(), recover=args.recover)
