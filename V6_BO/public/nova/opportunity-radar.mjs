@@ -34,7 +34,7 @@ export function createOpportunityRadarPanel(ctx,{preview=false}={}){
  const actionReceipt=h('p',{class:'fy-muted','aria-live':'polite'}),status=h('p',{class:'fy-note',role:'status'}),counts=h('div',{class:'fy-radar-counts'}),list=h('div',{class:'fy-radar-list'}),history=h('div',{class:'fy-stack'});
  const query=h('input',{type:'search',placeholder:'名称、代码、板块或策略','aria-label':'搜索实时机会'});
  const family=h('select',{'aria-label':'机会分类'},h('option',{value:''},'全部机会'),Object.entries(families).map(([k,v])=>h('option',{value:k},v)));
- const state=h('select',{'aria-label':'机会状态'},[['','全部状态'],['observing','有效观察'],['unread','未读提醒'],['focus','重点关注'],['invalidated','已失效'],['expired','已过期']].map(([k,v])=>h('option',{value:k},v)));
+ const state=h('select',{'aria-label':'机会状态'},[['','全部状态'],['observing','有效观察'],['unread','未读提醒'],['focus','重点关注'],['invalidated','已失效'],['expired','已过期'],['awaiting-revalidation','历史研究待复核'],['historical','历史记录']].map(([k,v])=>h('option',{value:k},v)));
  const sort=h('select',{'aria-label':'机会排序'},h('option',{value:'important'},'重要程度与最新发现'),h('option',{value:'latest'},'最新发现优先'));
  const day=h('input',{type:'date','aria-label':'机会历史日期'});
  let data=null,generation=0,reading=false,historyDay='',lastRevision=null,pageOffset=0,lastData=null,receivedMono=0;
@@ -83,7 +83,7 @@ export function createOpportunityRadarPanel(ctx,{preview=false}={}){
     h('p',{},row.matches.map(m=>m.label).join(' / ')||row.reason||'原条件已失效'),
     h('p',{class:'fy-muted'},row.delivery?'提醒：原推送队列 '+dateTime(row.delivery.queuedAt)+' · '+(row.delivery.receipt?.status||'尚无渠道回执')+' · 手机送达未知':'提醒：已进入原消息中心；外发须原策略、订阅、证据及风控审核通过'),
     h('p',{class:'fy-muted'},'研究风险：待独立核验 · 可成交性未知 · '+(row.matches[0]?.risk||'原观察不再有效')),
-    h('details',{class:'fy-details'},h('summary',{},'依据、失效条件与跟踪'),row.matches.map(m=>h('div',{},h('b',{},m.label),h('p',{},m.reason),h('p',{},'失效条件：'+(m.invalidWhen||'条件改变或证据撤回')))),h('p',{},row.independence),h('p',{},'原证据归档：'+(row.evidence?.status==='archived'?(row.evidence.signalId+' · '+row.evidence.quality):'尚无完整归档回执；不代表已经核验通过')),row.history.map(e=>h('p',{class:'fy-muted'},dateTime(e.at)+' · '+(states[e.status]||e.status)+' · 原行情 '+dateTime(e.quoteAt))),h('p',{},'完整K线、资金、新闻与原策略请打开个股详情。')),
+    h('details',{class:'fy-details'},h('summary',{},'依据、失效条件与跟踪'),row.matches.map(m=>h('div',{},h('b',{},m.label+(m.kind==='dated-reference'?' · 原研究参考':'')),m.kind==='dated-reference'?h('p',{class:'fy-muted'},'原行情 '+dateTime(m.originalAt)+' · 系统获知 '+dateTime(m.knownAt)+'；新报价不续期原结论'):null,h('p',{},m.reason),h('p',{},'失效条件：'+(m.invalidWhen||'条件改变或证据撤回')))),h('p',{},row.independence),h('p',{},'原证据归档：'+(row.evidence?.status==='archived'?(row.evidence.signalId+' · '+row.evidence.quality):'尚无完整归档回执；不代表已经核验通过')),row.history.map(e=>h('p',{class:'fy-muted'},dateTime(e.at)+' · '+(states[e.status]||e.status)+' · 原行情 '+dateTime(e.quoteAt))),h('p',{},'完整K线、资金、新闻与原策略请打开个股详情。')),
     h('div',{class:'fy-inline'},button(row.unread?'标为已读':'已读',()=>mutate({action:'read',items:[{id:row.id,version:row.version}]}),'quiet'),
      button(row.focused?'取消重点关注':'重点关注',()=>mutate({action:'preferences',preferences:{focus:row.focused?d.preferences.focus.filter(c=>c!==row.code):[...new Set([...(d.preferences?.focus||[]),row.code])]}}),'quiet')));
   }):[h('p',{class:'fy-muted'},shown.length?'本页范围无可显示记录':'当前筛选范围没有记录；请同时核对上方扫描及来源状态。')]));

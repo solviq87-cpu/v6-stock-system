@@ -2828,6 +2828,7 @@ async function scanZtPre(topN) {
     S.ztPre = out.slice(0, topN || 20);
     S.ztPreBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：同上
     zpProgSet({ ok: true, error: '', scanned: files.length, total: out.length, ms: Date.now() - t0, n: db.n });
+    if(typeof publishOriginalRadarResearch==='function')publishOriginalRadarResearch(S.ztPre,'ztpre','原涨停前形态研究','latent');
     try{sseSend('strategy',{module:'ztpre'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
     return { ok: true, scanned: files.length, total: out.length, top: S.ztPre.length, ms: Date.now() - t0 };
   } catch (e) {
@@ -3263,6 +3264,7 @@ async function scanTrendUniverse(topN) {
     S.trendScan = out.slice(0, topN || 30);
     S.trendScanBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：这份榜单到底是哪个收盘日的形态
     tsProgSet({ ok: true, error: '', scanned: files.length, total: out.length, elapsedMs: Date.now() - t0, ver: db.ver || 0 });
+    if(typeof publishOriginalRadarResearch==='function')publishOriginalRadarResearch(S.trendScan,'trendscan','原趋势扫描研究','trend');
     try{sseSend('strategy',{module:'trendScan'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
     console.log(`[trendscan] 全市场 ${files.length} 只票扫描完成，有效 ${out.length} 只，取 TOP ${S.trendScan.length}（${_tsProg.elapsedMs}ms）`);
     return { ok: true, total: out.length, top: S.trendScan.slice(0, 10), prog: _tsProg };
@@ -3360,6 +3362,7 @@ async function scanSteadyUp(topN) {
   S.steadyUp = out.slice(0, topN || 12);
   S.steadyUpBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：同上，连涨形态算到哪天为止
   taskSet('steadyUp', { ok: true, error: '', n: outN('steadyUp', out.length), empty: outWhy(out.length) });
+  if(typeof publishOriginalRadarResearch==='function')publishOriginalRadarResearch(S.steadyUp,'steadyup','原连续收涨研究','latent');
   try{sseSend('strategy',{module:'steadyUp'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
   return { ok: true, total: out.length, items: S.steadyUp };
 }
@@ -5515,6 +5518,7 @@ async function rebuildPool({follow = false} = {}) {
     published:picked.length
   };
   trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceipt;latestCandidateStages={receipt:scanReceipt,stages};if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
+  if(typeof publishOriginalRadarResearch==='function')publishOriginalRadarResearch(picked,'original-candidate-pool','原系统候选研究','resonance');
   if (follow) {
     try { await followSystemPicks(picked,tradeKey); }
     catch (error) { console.error('[paper/pool] 精选跟单未完成',error.message); }
@@ -5817,6 +5821,7 @@ async function rebuildPool({follow = false} = {}) {
   };
   console.log(`[pool] 连阳扫描：真连涨 ${syRaw.length} 只 → 剔银行 ${S.smallyang.bankFiltered} 只 / 小市值与上蹿下跳后剩 ${syKeep.length} 只`);
   S.trendPool = trend;
+  if(typeof publishOriginalRadarResearch==='function')publishOriginalRadarResearch(trend,'original-trend-pool','原趋势票池研究','trend');
   paperCheckAll(paperPrices()); // 池重建后全市场价格兜底巡检止盈止损
   console.log(`[pool] 趋势票池完成 ${trend.length} 只（拦下：市值<50亿 ${trendRej.cap} 只、上蹿下跳 ${trendRej.jumpy} 只；连阳 ${trend.filter(x => x.smallYang).length} 只）`);
   // 市场宽度：全A个股真实涨跌 + 市值分层。放在建池后（此时 S.stocks 刚刷新，数据最新），
@@ -6110,6 +6115,7 @@ async function captureAuction(force) {
   inferLeader();
   inferZTProb();
   logAuctionSignals(_tickMap);   // ①-4：竞价信号留档（含竞价分时），供复盘 UI 同屏归因
+  if(typeof publishOriginalRadarResearch==='function')publishOriginalRadarResearch(S.auction.strong,'original-auction','原竞价强势研究（撮合状态须独立核验）','auction');
   saveAuctionSnapshot();   // mp 轮：竞价快照落盘（盘后重启可恢复，#327 巡检⑥不再误报"无归属日"）
   return S.auction;
 }
@@ -12003,6 +12009,7 @@ async function computeMyRules(limitN) {
     all: r.all.slice(0, 30),
   };
   staleMark('myrules', 'fresh');
+  if(typeof publishOriginalRadarResearch==='function')publishOriginalRadarResearch(S.myrules.items,'original-fourteen','原十四条选股研究','resonance');
   console.log(`[myrules] 扫描 ${cands.length} → K线充足 ${list.length} → 符合十四条 ${r.count} 只`);
   return S.myrules;
 }
@@ -12869,6 +12876,11 @@ function opportunityRadar(){
   publish:meta=>sseSend('signal',{opportunityRadar:meta}),deliveryFor:opportunityDeliveryReceipt,
   archive:({code,name,matches,status,now,quote})=>captureProductionSignal({ts:now,type:'实时机会观察·'+status,code,name,price:quote.price,pct:quote.pct,prob:null,probKind:'unknown',eventTarget:null,logic:matches.map(m=>m.label+'：'+m.reason).join('；'),risk:matches.map(m=>m.risk).filter(Boolean).join('；'),invalidWhen:matches.map(m=>m.invalidWhen).filter(Boolean).join('；'),conditionEvidence:[]},quote,krowsOf(code).slice(-61),{recordKind:'observation',metrics:{radarMatches:matches,scope:'research-observation-not-trade-instruction'}})
  });
+}
+function publishOriginalRadarResearch(rows,producer,label,family){
+ if(isReplica()||!Array.isArray(rows))return;
+ try{opportunityRadar().recordResearch({producer,label,family,rows:rows.slice(0,1000),now:Date.now()});}
+ catch{/* An optional research reference must not block its original publisher. */}
 }
 function observeOpportunityQuotes(rows,scope,nativeSignals=[]){
  if(isReplica())return;
@@ -18339,6 +18351,7 @@ async function refreshSectorsZT() {
     _markInd(ind);
     _writeSectors(rows);
     _recordSectorHistory(rows);
+    if(typeof publishOriginalRadarResearch==='function'){const quotes=new Map(S.stocks.map(q=>[q.code,q]));publishOriginalRadarResearch((S.sectors||[]).flatMap(sec=>{const q=quotes.get(sec.leaderCode);return q?[{...q,sector:sec.name,radarReason:'原板块榜单领涨股参考；不证明板块轮动、实际业务受益或龙头身份。'}]:[];}),'original-sector-leaders','原板块领涨研究','sector');}
     try{sseSend('sectors',{changed:true});}catch{/* No collector retries for a listener failure. */}
   }
   for (const [label, outcome] of [['行业', r1], ['概念', r2]]) {

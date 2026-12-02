@@ -47,18 +47,19 @@ function createOpportunityRadar({file,clock=Date.now,quoteFor=()=>null,session=(
  }
  const stats={quoteBatches:0,evaluated:0,reused:0,transitions:0};
  const seen=new Map(),validated=new Map();
- function transition(d,item,matches,q,now,reason){
-  const shape=hash(matches.map(x=>[x.id,x.family,x.label,x.kind==='native-observation'?x.conditionShape:x.reason,x.risk,x.importance,x.invalidWhen]));
-  const status=matches.length?'observing':'invalidated';
-  if(item&&item.lastEvidenceAt>q.quoteAt)return false;
-  validated.set(q.code,{shape,quoteAt:q.quoteAt});
+ function transition(d,item,matches,q,now,reason,referencesOnly=false){
+  const combined=[...matches,...(item?.references||[])];
+  const shape=hash(combined.map(x=>[x.id,x.family,x.label,x.kind==='native-observation'?x.conditionShape:x.reason,x.risk,x.importance,x.invalidWhen]));
+  const status=matches.length?'observing':combined.length?'awaiting-revalidation':'invalidated';
+  if(!referencesOnly&&item&&item.lastEvidenceAt>q.quoteAt)return false;
+  if(!referencesOnly)validated.set(q.code,{shape,quoteAt:q.quoteAt});
   if(item&&item.shape===shape&&item.status===status)return false;
   if(!item){item={id:key(day(now),q.code),day:day(now),code:q.code,name:text(q.name,80)||q.code,sector:text(q.sector,80)||null,discoveredAt:now,discoveryQuote:{price:q.price,pct:finite(q.pct)?q.pct:null,quoteAt:q.quoteAt,receivedAt:q.receivedAt,quoteSource:q.quoteSource},version:0,history:[]};d.items.push(item);}
-  item.version++;item.updatedAt=now;item.shape=shape;item.status=status;item.matches=matches;item.lastEvidenceAt=q.quoteAt;item.reason=reason||null;
-  item.priority=matches.some(x=>x.importance===2)?2:3; // No count/score creates level one, probability or trade authority.
-  let evidence=null;try{evidence=archive({code:item.code,name:item.name,matches,status,now,quote:q});}catch{/* Missing archival proof remains explicit; no notification permission is granted. */}
+  item.version++;item.updatedAt=now;item.shape=shape;item.status=status;item.matches=combined;item.lastEvidenceAt=Math.max(item.lastEvidenceAt||0,q.quoteAt);item.reason=reason||null;
+  item.priority=combined.some(x=>x.importance===2)?2:3; // No count/score creates level one, probability or trade authority.
+  let evidence=null;try{evidence=archive({code:item.code,name:item.name,matches:referencesOnly?(item.references||[]):combined,status:referencesOnly?'research-reference':status,now,quote:q});}catch{/* Missing archival proof remains explicit; no notification permission is granted. */}
   item.evidence={signalId:/^[a-f0-9]{64}$/.test(evidence?.signalId||'')?evidence.signalId:null,status:evidence?.evidenceArchiveStatus==='archived'?'archived':'unavailable',quality:evidence?.evidenceStatus||'unknown'};
-  item.history.push({at:now,version:item.version,status,evidence:item.evidence,quoteAt:q.quoteAt,price:q.price,families:[...new Set(matches.map(x=>x.family))],reason:reason||null});if(item.history.length>24)item.history.shift();
+  item.history.push({at:now,version:item.version,status,evidence:item.evidence,quoteAt:q.quoteAt,price:q.price,families:[...new Set(combined.map(x=>x.family))],reason:reason||null});if(item.history.length>24)item.history.shift();
   stats.transitions++;return true;
  }
  function observe({quotes=[],evaluate,scope='public-quote-batch',now=clock()}={}){
@@ -93,6 +94,21 @@ function createOpportunityRadar({file,clock=Date.now,quoteFor=()=>null,session=(
   for(const p of planned)if(p.fingerprint)seen.set(p.q.code,p.fingerprint);if(seen.size>6500){seen.clear();}if(observedQuotes.size>6500)observedQuotes.clear();
   return result;
  }
+ // Completed original producers may publish dated research references without
+ // receiving real-time eligibility from a later unrelated price cache.
+ function recordResearch({producer,label,family,rows,now=clock()}={}){
+  if(typeof producer!=='string'||!/^[-a-z0-9]{1,64}$/.test(producer)||typeof label!=='string'||label.length>100||!Object.hasOwn(FAMILIES,family)||!Array.isArray(rows)||rows.length>1000||!Number.isSafeInteger(now)||now<=0)throw Error('原研究发布回执无效');
+  const unique=new Map(),duplicates=new Set();for(const row of rows){if(!validCode(row?.code))continue;if(unique.has(row.code))duplicates.add(row.code);unique.set(row.code,row);}
+  return change(d=>{let changed=false;for(const [code,row]of unique){
+   if(duplicates.has(code)||!finite(row.price)||row.price<=0||!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>now||typeof row.quoteSource!=='string'||!row.quoteSource||row.quoteSource.length>100)continue;
+   const id=key(day(now),code),old=d.items.find(x=>x.id===id),reason=text(row.radarReason||row.logic||row.reason||row.selectionWhy||row.pathWhy?.join('；'))||'原模块返回的研究记录；完整条件与反面证据须打开原研究核验。';
+   const reference={id:'reference/'+producer,family,label,kind:'dated-reference',reason,risk:text(row.risk)||'原研究记录不代表当前参与资格；数据、独立风险和可成交性待核验',invalidWhen:'原模块撤回、数据修订或证据失效；日期与原始报价不能由新价格续期',importance:3,source:row.quoteSource,originalAt:row.quoteAt,knownAt:now,producer};
+   const previous=old?.references?.find(x=>x.id===reference.id);if(previous&&['family','label','reason','risk'].every(k=>previous[k]===reference[k]))continue;
+   let item=old;if(!item){item={id,day:day(now),code,name:text(row.name,80)||code,sector:text(row.sector,80)||null,discoveredAt:now,discoveryQuote:{price:row.price,pct:finite(row.pct)?row.pct:null,quoteAt:row.quoteAt,receivedAt:Number.isSafeInteger(row.receivedAt)?row.receivedAt:null,quoteSource:row.quoteSource},version:0,history:[]};d.items.push(item);}
+   item.references=[...(item.references||[]).filter(x=>x.id!==reference.id),reference].slice(-12);
+   const current=(item.matches||[]).filter(x=>x.kind!=='dated-reference');changed=transition(d,item,current,row,now,'original-research-reference-published',true)||changed;
+  }return {changed};});
+ }
  function recordQueue(signal,now=clock()){
   if(signal?.publicMarketDiscovery!==true||signal.evidenceArchiveStatus!=='archived'||!/^[a-f0-9]{64}$/.test(signal.signalId||'')||!validCode(signal.code)||!Number.isSafeInteger(signal.ts)||signal.ts>now||day(signal.ts)!==day(now))return {changed:false};
   return change(d=>{const item=d.items.find(x=>x.id===key(day(now),signal.code));if(!item||item.status==='invalidated'||item.delivery?.signalId===signal.signalId)return {changed:false};
@@ -108,7 +124,7 @@ function createOpportunityRadar({file,clock=Date.now,quoteFor=()=>null,session=(
   const rows=d.items.filter(x=>x.day===selectedDay).map(item=>{
    const external=quoteFor(item.code),observed=observedQuotes.get(item.code),q=observed&&(!external||observed.quoteAt>=external.quoteAt)?observed:external,use=quoteUseEligibility(q,now),live=item.updatedAt<=now&&item.day===today&&session(now).trading===true&&use.canNotify===true&&q.quoteAt>=item.lastEvidenceAt;
    const proof=validated.get(item.code),conditionsCurrent=proof&&proof.shape===item.shape&&now-proof.quoteAt<=15000;
-   const status=item.status==='invalidated'?'invalidated':item.day!==today?'historical':!live?'expired':!conditionsCurrent?'awaiting-revalidation':'observing';
+   const status=item.status==='invalidated'?'invalidated':item.day!==today?'historical':item.status==='awaiting-revalidation'?'awaiting-revalidation':!live?'expired':!conditionsCurrent?'awaiting-revalidation':'observing';
    return {...item,status,currentQuote:live?{price:q.price,pct:finite(q.pct)?q.pct:null,quoteAt:use.quoteAt,receivedAt:use.receivedAt,quoteSource:use.quoteSource}:null,
     delivery:item.delivery?{...item.delivery,receipt:deliveryFor(item.delivery)||null}:null,
     unread:['edit','view'].includes(name)&&(personal.read[item.id]||0)<item.version,focused:personal.preferences.focus.includes(item.code),
@@ -143,6 +159,6 @@ function createOpportunityRadar({file,clock=Date.now,quoteFor=()=>null,session=(
    return {changed:true};
   });
  }
- return {observe,recordQueue,view,update,FAMILIES,stats};
+ return {observe,recordResearch,recordQueue,view,update,FAMILIES,stats};
 }
 module.exports={createOpportunityRadar,FAMILIES,signalFamily};
