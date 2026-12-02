@@ -8,8 +8,10 @@ const {workbook}=require('../tests/helpers/stock-workbook-fixture');
 if(process.env.FAYO_REQUIRE_LOOPBACK_ONLY==='1')assert.deepEqual(Object.keys(os.networkInterfaces()),['lo']);
 const report={scope:'native product + original HTTP/worker; synthetic inputs; no production or physical device',mode:process.env.FAYO_CAPABILITY_SECTION||'full',completed:false,cases:[],externalRequests:[],pageErrors:[]};
 (async()=>{
- const f=await createFixture({count:3});let browser;
+ report.serviceClock='wall clock; synthetic historical inputs retain their own dates';
+ let f,browser;
  try{
+  f=await createFixture({count:3});
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   const origin='http://127.0.0.1:'+f.port;
   for(const width of [1366,390]){
@@ -131,7 +133,8 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    const late=page.waitForResponse(r=>new URL(r.url()).searchParams.get('file')==='public/nova/market.js');releaseLate();await late;await page.unroute('**/api/source?file=public%2Fnova%2Fmarket.js',delay);
    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));assert.equal(await sourceText.inputValue(),expected,'late file response cannot overwrite the current file');
    await main.getByRole('button',{name:'预览保存',exact:true}).click();await page.getByRole('alertdialog').waitFor();
-   await sourceText.fill(expected+'\n// changed after preview\n');assert.equal(await page.getByRole('alertdialog').count(),0,'editing after review must invalidate the source save confirmation');
+   await sourceText.fill(expected+'\n// changed after preview\n');assert.equal(await page.getByRole('alertdialog').count(),1,'the explicit review keeps its original snapshot');
+   const originalSave=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/source'&&r.request().method()==='POST');await page.getByRole('alertdialog').getByRole('button',{name:'确认执行',exact:true}).click();assert.equal((await(await originalSave).json()).ok,true);
    assert.equal(fs.readFileSync(path.join(f.tmp,'public/nova/research.js'),'utf8'),expected);
    report.cases.push({width,id:'source',originalHTTP:true,lateResponseIgnored:true,currentFileUnchanged:true});
    const draft=await sourceText.inputValue();await main.getByRole('button',{name:'预览保存',exact:true}).click();
@@ -161,6 +164,6 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    }finally{await context?.close();await bootstrap.close();}
   }
   assert.deepEqual(report.externalRequests,[]);assert.deepEqual(report.pageErrors,[]);report.completed=true;
- }finally{await browser?.close();await f.close();if(process.env.FAYO_CAPABILITY_OUTPUT)fs.writeFileSync(process.env.FAYO_CAPABILITY_OUTPUT,JSON.stringify(report,null,2)+'\n');}
+ }finally{await browser?.close();await f?.close();if(process.env.FAYO_CAPABILITY_OUTPUT)fs.writeFileSync(process.env.FAYO_CAPABILITY_OUTPUT,JSON.stringify(report,null,2)+'\n');}
  console.log(JSON.stringify(report,null,2));
 })().catch(e=>{console.error(e);process.exitCode=1;});

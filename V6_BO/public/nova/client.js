@@ -257,6 +257,8 @@ export function stateResearchChanged(previous,incoming){
  const before=previous.systemReadiness?.components,after=incoming.systemReadiness?.components;
  if(!Array.isArray(before))return false;
  if(!Array.isArray(after))return true;
+ if(before.some(row=>!row||typeof row!=='object'||Array.isArray(row)||typeof row.id!=='string')||
+    after.some(row=>!row||typeof row!=='object'||Array.isArray(row)||typeof row.id!=='string'))return true;
  return ['history-financial','feedback','model-evidence'].some(id=>{
   const a=before.find(row=>row.id===id),b=after.find(row=>row.id===id);
   return a?.lastSuccessAt!==b?.lastSuccessAt||a?.lastProjectionAt!==b?.lastProjectionAt||a?.status!==b?.status||a?.lastResultAt!==b?.lastResultAt;

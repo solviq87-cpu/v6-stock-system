@@ -27,6 +27,11 @@ test('background research invalidation cannot discard an explicit custom researc
  const pending=button.click();automatic[0].invalidate({domains:['research','model','risk']});resolve({value:'manual result'});await pending;
  assert.equal(w.output.firstChild?.value,'manual result');
 });
+test('an ordinary snapshot detecting a new research receipt preserves submitted custom inputs',async()=>{
+ const {w,automatic}=fixture();let resolve;const button=w.action('run',()=>new Promise(r=>resolve=r),{archive:'systems'});
+ const pending=button.click();automatic[0].invalidate({receiptOnlyResearchChange:true});resolve({value:'submitted inputs'});await pending;
+ assert.equal(w.output.firstChild?.value,'submitted inputs');
+});
 test('background automatic reads do not supersede an in-flight explicit read',async()=>{
  const {w,automatic}=fixture();let resolve,calls=0;const button=w.action('read',()=>{calls++;return new Promise(r=>resolve=r);},{auto:true});
  const pending=button.click();automatic[0].invalidate({domains:['research']});await automatic[0].run({});assert.equal(calls,1);

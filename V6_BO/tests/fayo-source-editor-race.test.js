@@ -16,15 +16,19 @@ test('native source editor excludes a late response from the previous file',asyn
  f.reads[0].resolve({file:'public/nova/market.js',content:'obsolete source'});await old;
  assert.equal(f.content.value,'current source');
 });
-test('native source save review cannot write after file, text or identity lifecycle changes',async()=>{
- for(const change of ['file','text','abort']){
+test('native source save review cannot write after file or identity lifecycle changes',async()=>{
+ for(const change of ['file','abort']){
   const f=fixture(),read=f.buttons.get('读取文件').click();f.reads[0].resolve({file:f.file.value,content:'original source'});await read;
   f.buttons.get('预览保存').click();const old=f.review;assert.ok(old);
   if(change==='file'){f.file.value='public/nova/research.js';f.file.handlers.change();}
-  if(change==='text'){f.content.value='new draft';f.content.handlers.input();}
   if(change==='abort')f.abort.abort();
   await assert.rejects(old.run,/变化|失效|重新/);assert.equal(f.writes.length,0);
  }
+});
+test('editing a new draft preserves the explicitly reviewed snapshot without silently saving the new draft',async()=>{
+ const f=fixture(),read=f.buttons.get('读取文件').click();f.reads[0].resolve({file:f.file.value,content:'reviewed original'});await read;
+ f.buttons.get('预览保存').click();const snapshot=f.review;f.content.value='unreviewed newer draft';f.content.handlers.input();
+ await snapshot.run();assert.equal(f.writes[0].body.content,'reviewed original');assert.equal(f.content.value,'unreviewed newer draft');
 });
 test('native current source save keeps the exact reviewed file and content',async()=>{
  const f=fixture(),read=f.buttons.get('读取文件').click();f.reads[0].resolve({file:f.file.value,content:'original'});await read;

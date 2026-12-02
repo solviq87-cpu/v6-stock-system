@@ -200,6 +200,27 @@ test('actual app state reader preserves a successful transport read when compone
  sandbox.api=async()=>({sessionRole:'view',dashboard:{rows:[]}});
  assert.equal(await read({manual:false,showSuccess:false},controller),false);
  assert.ok(calls.includes('logout'));assert.equal(sandbox.state,received,'changed role never paints the new snapshot');
+ // A newly read research receipt is distinct from an explicitly requested
+ // recovery/revocation. Both still invalidate the current decision cache.
+ sandbox.role='edit';sandbox.invalidateDecision=()=>calls.push('decision invalidated');
+ const metadata=[];sandbox.listeners=new Set([(_state,meta)=>metadata.push(meta)]);
+ sandbox.state={dashboard:{rows:[]},learningRevision:'before'};
+ sandbox.api=async()=>({dashboard:{rows:[]},learningRevision:'after'});
+ assert.equal(await read({manual:false},controller),true);
+ assert.equal(metadata.at(-1).receiptOnlyResearchChange,true);assert.equal(metadata.at(-1).invalidate,true);
+ sandbox.state={dashboard:{rows:[]},learningRevision:'before'};
+ assert.equal(await read({manual:false,invalidate:true},controller),true);
+ assert.equal(metadata.at(-1).receiptOnlyResearchChange,undefined);assert.equal(metadata.at(-1).invalidate,true);
+ assert.ok(calls.includes('decision invalidated'));
+ sandbox.state={dashboard:{rows:[]},learningRevision:'before',pushLogRevision:{boot:1,revision:1}};
+ sandbox.api=async()=>({dashboard:{rows:[]},learningRevision:'after',pushLogRevision:{boot:2,revision:1}});
+ assert.equal(await read({manual:false},controller),true);assert.equal(metadata.at(-1).receiptOnlyResearchChange,undefined);
+ sandbox.state={dashboard:{rows:[]},systemReadiness:{components:[{id:'model-evidence',status:'observed'}]}};
+ sandbox.api=async()=>({dashboard:{rows:[]}});
+ assert.equal(await read({manual:false},controller),true);assert.equal(metadata.at(-1).receiptOnlyResearchChange,undefined);
+ sandbox.state={dashboard:{rows:[]},systemReadiness:{components:[{id:'model-evidence',status:'observed'}]}};
+ sandbox.api=async()=>({dashboard:{rows:[]},systemReadiness:{components:[null]}});
+ assert.equal(await read({manual:false},controller),true);assert.equal(metadata.at(-1).receiptOnlyResearchChange,undefined);assert.equal(metadata.at(-1).invalidate,true);
 });
 
 

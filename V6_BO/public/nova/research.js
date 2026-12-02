@@ -170,7 +170,7 @@ function workbench(ctx,title,description,inputs=[]){
       const read=options.archive?async()=>projectCardArchive(await readCardArchive(ctx,ctx.stock),options.archive):handler;
       return run(read,false);
     },meta=>{
-      const preserveManual=Array.isArray(meta?.domains)&&!meta.domains.includes('evidence')&&(edited||explicitPending);
+      const preserveManual=(meta?.receiptOnlyResearchChange===true||Array.isArray(meta?.domains)&&!meta.domains.includes('evidence'))&&(edited||explicitPending);
       if(preserveManual)return;
       revision++;
       if(edited||explicitPending){output.replaceChildren();displayedAction=null;status.textContent='证据或权威状态已变化，原结果已失效，请重新核验。';}
