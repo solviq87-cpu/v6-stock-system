@@ -23,16 +23,16 @@ const panel=(title,...children)=>h('section',{class:'fy-intelligence-panel'},h('
 
 // Recursive partitions conserve area exactly. No missing or small security is
 // replaced with a fabricated "other" value, and labels never determine area.
-export function marketRectangles(items,{x=0,y=0,width=960,height=420}={}){
- const rows=list(items).filter(row=>finite(row.marketCapYuan)&&row.marketCapYuan>0);
+export function marketRectangles(items,{x=0,y=0,width=960,height=420,weight=row=>row.marketCapYuan}={}){
+ const rows=list(items).filter(row=>finite(weight(row))&&weight(row)>0);
  const output=[];
  function partition(values,x,y,width,height){
   if(!values.length)return;
   if(values.length===1){output.push({...values[0],x,y,width,height});return;}
-  const total=values.reduce((sum,row)=>sum+row.marketCapYuan,0);
-  let split=1,left=values[0].marketCapYuan;
-  while(split<values.length-1&&Math.abs(total/2-(left+values[split].marketCapYuan))<Math.abs(total/2-left)){
-   left+=values[split++].marketCapYuan;
+  const total=values.reduce((sum,row)=>sum+weight(row),0);
+  let split=1,left=weight(values[0]);
+  while(split<values.length-1&&Math.abs(total/2-(left+weight(values[split])))<Math.abs(total/2-left)){
+   left+=weight(values[split++]);
   }
   const fraction=left/total;
   if(width>=height){

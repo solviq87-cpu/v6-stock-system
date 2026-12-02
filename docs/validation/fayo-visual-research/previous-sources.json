@@ -1,0 +1,1168 @@
+[
+  {
+    "repo": "microsoft/qlib",
+    "sha": "54355232463878d2eebb91fe0ee5fa7fa1f5976c",
+    "license": "MIT",
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 44277,
+        "verified": true,
+        "sha256": "e9f7cc8eeb60e3fe3784ec496e350ecb584157c3240cda0651c20acb26fd9037"
+      },
+      {
+        "path": "LICENSE",
+        "verifiedBytes": 1141,
+        "verified": true,
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      },
+      {
+        "path": "qlib/contrib/data/handler.py",
+        "verifiedBytes": 5092,
+        "verified": true,
+        "sha256": "b621481c6009c39066c67c71390fd2bea635f56daf9f2c4e38817eff268e3232"
+      },
+      {
+        "path": "qlib/contrib/data/loader.py",
+        "verifiedBytes": 16080,
+        "verified": true,
+        "sha256": "814b7f7ab3d418ae3c87ce352220080b239eba2670eac9e38376b794be4075cb"
+      },
+      {
+        "path": "examples/benchmarks/DoubleEnsemble/workflow_config_doubleensemble_Alpha158_csi500.yaml",
+        "verifiedBytes": 2664,
+        "verified": true,
+        "sha256": "39a6568571cb7ac4492195f1d8c28bbd0b43dea8677ab814e27d071738e74405"
+      },
+      {
+        "path": "examples/benchmarks/DoubleEnsemble/workflow_config_doubleensemble_Alpha158.yaml",
+        "verifiedBytes": 2686,
+        "verified": true,
+        "sha256": "57bf9f057bb7d782b7c2976420b77bc1beb6b55a47f1d652cf2c3b07973266b6"
+      },
+      {
+        "path": "examples/benchmarks/CatBoost/workflow_config_catboost_Alpha158.yaml",
+        "verifiedBytes": 2070,
+        "verified": true,
+        "sha256": "9269769094ce717b475aa54a260d6fd5a938c254b81facf40a5b7f97ef9b3c23"
+      },
+      {
+        "path": "examples/benchmarks/CatBoost/workflow_config_catboost_Alpha158_csi500.yaml",
+        "verifiedBytes": 2070,
+        "verified": true,
+        "sha256": "146f41820b96ed1a4c58ea5211d9f36705954bea23692a0a88648af07b363c8b"
+      },
+      {
+        "path": "examples/benchmarks/ALSTM/workflow_config_alstm_Alpha158.yaml",
+        "verifiedBytes": 2953,
+        "verified": true,
+        "sha256": "c3f1bb33dde95bc5e62e61d8ca37574ba75fdaa2900b8ab1b1690275abb81764"
+      },
+      {
+        "path": "qlib/data/dataset/handler.py",
+        "verifiedBytes": 28357,
+        "verified": true,
+        "sha256": "bb2407ca6c4a73ad53fb12311ccae34a29792ee4c45d93c99b427779c43011b3"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "guoyaohua/limit-up-sniper",
+    "sha": "98edc5efcfe65f71e69f7bfca60e6dee88ee612e",
+    "license": "MIT",
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 18440,
+        "verified": true,
+        "sha256": "99a576887f6ff01a223918196d652df84c16b9911ce193cdda62ceca7e5cd7b8"
+      },
+      {
+        "path": "LICENSE",
+        "verifiedBytes": 1067,
+        "verified": true,
+        "sha256": "05dffef1d0bc858b30d8fd2a5b0a6f2c81e74e72174b524d59395f8a1ff3649f"
+      },
+      {
+        "path": "scripts/run_backtest.py",
+        "verifiedBytes": 5985,
+        "verified": true,
+        "sha256": "b1c7965d7286642c5fb9bb4e65f055c48056bf167966ae084cecb578e19160e0"
+      },
+      {
+        "path": "core/gene_calculator.py",
+        "verifiedBytes": 36613,
+        "verified": true,
+        "sha256": "8dd4fd8efcac711eb5e7764e8e8f6ac82c9dc492f7514812277329aa2512f9ce"
+      },
+      {
+        "path": "test/test_backtest.py",
+        "verifiedBytes": 13310,
+        "verified": true,
+        "sha256": "ea588ac92f945bc2a5b3043c643b1862ea516169c26ca20b5c35f4a6518f02af"
+      },
+      {
+        "path": "engine/backtest.py",
+        "verifiedBytes": 23211,
+        "verified": true,
+        "sha256": "a60e466a78625ddceb6e4d216177c30cdc2f6f6f12d66b30fb550cda4a55e3e8"
+      },
+      {
+        "path": ".github/ISSUE_TEMPLATE/strategy_proposal.yml",
+        "verifiedBytes": 2572,
+        "verified": true,
+        "sha256": "b136c1d28e1e4cacc6b53bafa51fb2b692a9c5be9ca326d7b0d8e8b1105b92bf"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "AkatQuas/stock-radar",
+    "sha": "99781433f4897acdf186cbbb923a095bae78b9c5",
+    "license": null,
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 25512,
+        "verified": true,
+        "sha256": "998338cbd89d199afb61f0727c29c68f03550a8ef055ee2635d273d564255f58"
+      },
+      {
+        "path": "stock_radar/strategy/rps_breakout.py",
+        "verifiedBytes": 2350,
+        "verified": true,
+        "sha256": "b928d7d4c3de29b2349f2dc9e13d2643d87e6486a20e2da0082b740e49f8e34b"
+      },
+      {
+        "path": "stock_radar/strategy/high_tight_flag.py",
+        "verifiedBytes": 1970,
+        "verified": true,
+        "sha256": "43ad44452ce85c9c83e0560805efbdf71f332adabe1f4b48b83d1e729a620806"
+      },
+      {
+        "path": "stock_radar/strategy/turtle_trade.py",
+        "verifiedBytes": 1512,
+        "verified": true,
+        "sha256": "1e671aee368fbf2c903185d12a42f5f3302beb9c323cbbee161fb74e96766efb"
+      },
+      {
+        "path": "stock_radar/strategy/big_bullish_volume.py",
+        "verifiedBytes": 5196,
+        "verified": true,
+        "sha256": "d5d5f7541eb1e3ee80665c0abe376668070620b43409fb5c16428240a1f8bbd2"
+      },
+      {
+        "path": "stock_radar/strategy/bbi_kdj.py",
+        "verifiedBytes": 3664,
+        "verified": true,
+        "sha256": "40219caf68909e135f75ad6e1ef3ca35f5f15b0c1c82129467a13e0076205abe"
+      },
+      {
+        "path": "stock_radar/strategy/bbi_short_long.py",
+        "verifiedBytes": 3659,
+        "verified": true,
+        "sha256": "e07e99f8b6c796efc805113d34787311512f6a4a914d7d1605fcc07006afd751"
+      },
+      {
+        "path": "stock_radar/strategy/__init__.py",
+        "verifiedBytes": 2015,
+        "verified": true,
+        "sha256": "9aa5b2eeea38f88eba921c8222022918690b4269afb7dfdc2d70ffd9eed10bff"
+      },
+      {
+        "path": "stock_radar/strategy/base.py",
+        "verifiedBytes": 4459,
+        "verified": true,
+        "sha256": "c32f97bdb147db38aed26a465cb7f690e4294ee47074755820feddd5a3145868"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "jangviktor-web/niucap",
+    "sha": "3277110913feae340470b56bdd6b4a53fa842f58",
+    "license": "NOASSERTION",
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 83722,
+        "verified": true,
+        "sha256": "396caeb6df8615442dd9dfedb37e5f34c008ab93c08057f9aaf1f9db7c14d9b8"
+      },
+      {
+        "path": "LICENSE",
+        "verifiedBytes": 1298,
+        "verified": true,
+        "sha256": "3d84fa7af37643033b196508f0d4cb33b3fea6d3360e9d21d2bb1a588b53e89b"
+      },
+      {
+        "path": "server/market_breadth.py",
+        "verifiedBytes": 22806,
+        "verified": true,
+        "sha256": "06ef9612be60c22ec032891bb38b1401023edf0ffb2f0eea2b7771ff5aadfac3"
+      },
+      {
+        "path": "server/strategy_bench_lab.py",
+        "verifiedBytes": 10109,
+        "verified": true,
+        "sha256": "ce43432ee5c4b597297ebb6587d69d5de86f66d3788be5f9e711c8c93c0d2207"
+      },
+      {
+        "path": "server/strategy_eval.py",
+        "verifiedBytes": 45887,
+        "verified": true,
+        "sha256": "396942ea7aa604a0b5a9ea8b14d9ad5688a031215d96aaf6d601b154872e7f46"
+      },
+      {
+        "path": "tests/e2e_sim_breadth.py",
+        "verifiedBytes": 10211,
+        "verified": true,
+        "sha256": "183a24c1f0cd9f13731502c67ccfdfe01a161af5f80182147e3650b876e5c4ad"
+      },
+      {
+        "path": "tests/e2e_strategy_eval.py",
+        "verifiedBytes": 11901,
+        "verified": true,
+        "sha256": "17c9988144dec5f264bd53783794fefcbfda04dfd496360d7d3e801dbf50c359"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "squirtile/stock_selection",
+    "sha": "6ebb065d506440e6c6dca4e4d8888d332857f848",
+    "license": null,
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 22343,
+        "verified": true,
+        "sha256": "9dc797203d4b6a531fb8d9e32a1925200d45242926aca5503da5a6ee5d496040"
+      },
+      {
+        "path": "backtest/daily_signal_review.py",
+        "verifiedBytes": 7101,
+        "verified": true,
+        "sha256": "76fc492875968c179d6cf13575c55c254dde7bff831f2a5ac680653ef6622e4d"
+      },
+      {
+        "path": "backtest/strategy_history_store.py",
+        "verifiedBytes": 7838,
+        "verified": true,
+        "sha256": "4cc44d19d9a15ce044e88d1b7aea5a3258f38100fc8c9acecbe2209f038d56cd"
+      },
+      {
+        "path": "fc/conditional_strategy.py",
+        "verifiedBytes": 12850,
+        "verified": true,
+        "sha256": "9d5e68e2be50584d6769b61a78885ccb4c534f16543a6e6ecbdb705c83775b8c"
+      },
+      {
+        "path": "fc/best_strategy_search.py",
+        "verifiedBytes": 16616,
+        "verified": true,
+        "sha256": "d34c25ba393cdf36a677d8791ccad474801b70dd32f733b7c656071e5e9e5b4c"
+      },
+      {
+        "path": "strategies/minute_strategies.py",
+        "verifiedBytes": 8471,
+        "verified": true,
+        "sha256": "bfa5d55f52a55b8a24d690fa4f0b4a397fe50e34ba59aa09733a479c0a0fb9fd"
+      },
+      {
+        "path": "ml_engine/ml_strategy.py",
+        "verifiedBytes": 4061,
+        "verified": true,
+        "sha256": "47cf5c17e74336e78c042c5287417d76ac142ed7d61abbc0037537db7e578231"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "SJTU-DMTai/MASTER",
+    "sha": "de8f58557096abde4216a701b35fc4368158d111",
+    "license": "MIT",
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 17290,
+        "verified": true,
+        "sha256": "a958de1bb78303747ed739c95d2f1a13242a235a735d7273de6f88b0f21d9150"
+      },
+      {
+        "path": "master.py",
+        "verifiedBytes": 8141,
+        "verified": true,
+        "sha256": "e5e798952c9636c8c43fc91cff51a6dbbebc009b99d16a1ae090be32d0744fe4"
+      },
+      {
+        "path": "LICENSE",
+        "verifiedBytes": 1090,
+        "verified": true,
+        "sha256": "092708495d13ce475c76f1a25b52f3aa15ae0bae490a245eb2378d0d543ab736"
+      },
+      {
+        "path": "base_model.py",
+        "verifiedBytes": 7734,
+        "verified": true,
+        "sha256": "116322431b83194234390a5929cd98883afb8fac2b1eaffb3d01556b9f5d691a"
+      },
+      {
+        "path": "qlib-update/pytorch_master_ts.py",
+        "verifiedBytes": 16729,
+        "verified": true,
+        "sha256": "2728b737c3bef64beab3d125802a232edc01624d22383ae50f378ffd72d0f97a"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "Wentao-Xu/HIST",
+    "sha": "149114c47fbd7f997be9a5a2f79c65de95603711",
+    "license": null,
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 4043,
+        "verified": true,
+        "sha256": "b026ca0f62728732dd57ff7be1887ccede907bdfe5f306aec842423fd13e20b9"
+      },
+      {
+        "path": "model.py",
+        "verifiedBytes": 6583,
+        "verified": true,
+        "sha256": "b5427ef9b1c6f46207e57c7123b9b5d52c6a72b8cbfcd36bc1ac2fe6c70072a4"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "SJTU-DMTai/StockMixer",
+    "sha": "cce13598afd3ff33ae317700a85ae08db0554652",
+    "license": null,
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 1433,
+        "verified": true,
+        "sha256": "b56ca307d3ae77375070efe2e3c932fbceaf6be969ec6fb20d73519301cdd49b"
+      },
+      {
+        "path": "src/model.py",
+        "verifiedBytes": 6302,
+        "verified": true,
+        "sha256": "8e255da03d1efbbaead8a75f9561e6980c6b19a16f20fa2731f5ce99d4d2ec31"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "DulyHao/AlphaForge",
+    "sha": "d0cfc27df23c60f271bc885fd43027b86b787746",
+    "license": null,
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 2422,
+        "verified": true,
+        "sha256": "367673601b3411040a6a84543d4175166b7c8b3bc15f0eb2693e7f6e8470deb0"
+      },
+      {
+        "path": "train_AFF.py",
+        "verifiedBytes": 14143,
+        "verified": true,
+        "sha256": "2ee15d7a209af3ba1c8514e1812a6d231f820808bc4d5e9b9e8d1b21afa77647"
+      },
+      {
+        "path": "train_GP.py",
+        "verifiedBytes": 6235,
+        "verified": true,
+        "sha256": "bf959ed00c78871a5a6b477c218f52c1c63452c48282c8b54a4a6229ad38169f"
+      },
+      {
+        "path": "train_DSO.py",
+        "verifiedBytes": 3646,
+        "verified": true,
+        "sha256": "a3fc6a9322e5163b586430d462750d1494ea7b70cd54d3cbe3a38f525f3e1d8e"
+      },
+      {
+        "path": "dso/train.py",
+        "verifiedBytes": 20103,
+        "verified": true,
+        "sha256": "6ab2b9b48f3087e74ae860dbbf456be761c6270aba937183418fa410ea10a97c"
+      },
+      {
+        "path": "dso/train_stats.py",
+        "verifiedBytes": 20839,
+        "verified": true,
+        "sha256": "136a0e6add2ffd5bf2438656d6e1de0540b1d3865738454de393e6ea5c54ce4a"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "waditu/czsc",
+    "sha": "d650a1fb79874b1397bd74a23d84210c6114c8d5",
+    "license": "NOASSERTION",
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 16388,
+        "verified": true,
+        "sha256": "29435273ae3b25fe88320d027de21e1635be3431d3b387d9a7b034b71b8387c4"
+      },
+      {
+        "path": "LICENSE",
+        "verifiedBytes": 553,
+        "verified": true,
+        "sha256": "8726741d05cb52cff0ba8f8f8ceffe595a53f70b7da13b4a84e0b5b5f2aa188b"
+      },
+      {
+        "path": "czsc/cli/analyze.py",
+        "verifiedBytes": 1875,
+        "verified": true,
+        "sha256": "3ab9bc0a41615f3ac457184b9d8f82d636508bb9b323e843c071a4d51e888a8b"
+      },
+      {
+        "path": "crates/czsc-core/benches/czsc_analyze_bench.rs",
+        "verifiedBytes": 2872,
+        "verified": true,
+        "sha256": "0c79bcf989a99f4e37a0ecf8b8c0916e6d0d7088a157a8d6db752442cd2aa2a7"
+      },
+      {
+        "path": "crates/czsc-core/src/analyze/mod.rs",
+        "verifiedBytes": 33370,
+        "verified": true,
+        "sha256": "db6e9acb3e382e3a67d7aa25846c490d0ce59318450043f50f5f8988bdc73737"
+      },
+      {
+        "path": "crates/czsc-core/src/analyze/errors.rs",
+        "verifiedBytes": 336,
+        "verified": true,
+        "sha256": "7970be5839544a3c310d72efd0a9ab24720f88c0ea7444b27110c4f66183599d"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "quantopian/alphalens",
+    "sha": "77084f1e4c2c0be407e032d444fb19e4be4b0f37",
+    "license": "Apache-2.0",
+    "sources": [
+      {
+        "path": "LICENSE",
+        "verifiedBytes": 11346,
+        "verified": true,
+        "sha256": "2b651c2d29c644d1c73417cd96e6cfa506d6de102ed96fc3de96d676e089cf29"
+      },
+      {
+        "path": "README.rst",
+        "verifiedBytes": 4669,
+        "verified": true,
+        "sha256": "03344d294d3a139f2e688f24349b31f35e84a25625cf9bad8b0c958e43172ad6"
+      },
+      {
+        "path": "alphalens/performance.py",
+        "verifiedBytes": 45091,
+        "verified": true,
+        "sha256": "b4e4d72d0f1fa8da6de5699136c5e1ca47b611cabcfd25ef50d6196e56d10b5f"
+      },
+      {
+        "path": "alphalens/utils.py",
+        "verifiedBytes": 42081,
+        "verified": true,
+        "sha256": "5b542c5633af2cd6f316761b6678f2249b338f34c70f6f248015819eb874364f"
+      },
+      {
+        "path": "alphalens/tests/test_utils.py",
+        "verifiedBytes": 25017,
+        "verified": true,
+        "sha256": "3d328c5a224403bc3f34f422b032ce0be7673c828cd931011f22f42ecaab275e"
+      },
+      {
+        "path": "alphalens/tests/test_performance.py",
+        "verifiedBytes": 45657,
+        "verified": true,
+        "sha256": "9f370db54f7605ea2ddd03db9222b0f8273a44777a5437cf89fc945a40bfb1e2"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "ZhuLinsen/daily_stock_analysis",
+    "sha": "603c6efd8cca3cac45d2a52d2522779000ec1b10",
+    "license": "MIT",
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 18287,
+        "verified": true,
+        "sha256": "0da9d28ef4914798f825a75dd0b529641ae5cda7b504a3fc7a5f34334f891f19"
+      },
+      {
+        "path": "LICENSE",
+        "verifiedBytes": 1066,
+        "verified": true,
+        "sha256": "87915011a44adbd0b2b085dbf931a21bd082f65c4a0824d61c1dec50dc54f2a4"
+      },
+      {
+        "path": "src/analyzer.py",
+        "verifiedBytes": 293106,
+        "verified": true,
+        "sha256": "d6846876081d04e411467f01b50f66133bf31b3fe64e7f1ab8aa0ee7666a850e"
+      },
+      {
+        "path": "apps/dsa-web/src/hooks/useDashboardLifecycle.ts",
+        "verifiedBytes": 4971,
+        "verified": true,
+        "sha256": "7074651fa56f7fc438dc9b895db8170c0a5605df9abcf09d4a7931957a026658"
+      },
+      {
+        "path": "apps/dsa-web/src/hooks/useHomeDashboardState.ts",
+        "verifiedBytes": 4468,
+        "verified": true,
+        "sha256": "06862c693f3c39dfafde8be97230ba78489ace8fc801d8ddc6dac75d678c2edb"
+      },
+      {
+        "path": "apps/dsa-web/src/components/dashboard/index.ts",
+        "verifiedBytes": 79,
+        "verified": true,
+        "sha256": "7e8cb1aeaa487627e3f1a28410cdd5a042a1fd2817a16d7d1494e77a6ac1222e"
+      },
+      {
+        "path": "src/agent/dashboard_payload.py",
+        "verifiedBytes": 916,
+        "verified": true,
+        "sha256": "3daffccf500c5f88adaac7b01d43f22a7dd49c0ee236f693314d2d9cdc1fff50"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "QuantConnect/Lean",
+    "sha": "028f0f8c160fbbfa506042aff19b7712f036689f",
+    "license": "Apache-2.0",
+    "sources": [
+      {
+        "path": "LICENSE",
+        "verifiedBytes": 10737,
+        "verified": true,
+        "sha256": "522cf0a716ce03f67d46f8fceb5bf78c5b84400ec5cd8d14bf9f02cddc1cb6ba"
+      },
+      {
+        "path": "readme.md",
+        "verifiedBytes": 11001,
+        "verified": true,
+        "sha256": "c93d2d649740ffdbfeca35ee5035eff668dc1f0a6b97873756addb70f4f4b91e"
+      },
+      {
+        "path": "Algorithm.Framework/Selection/MetalsETFUniverse.cs",
+        "verifiedBytes": 2909,
+        "verified": true,
+        "sha256": "e4431687ce81b33da78de372c0428f1c691ea65d775767940bbda3a769d5e028"
+      },
+      {
+        "path": "Algorithm.Framework/Selection/LiquidETFUniverse.cs",
+        "verifiedBytes": 6247,
+        "verified": true,
+        "sha256": "673c6937187d79b7c561dd40381eb42db0d3a7455f2ac63c6654d23754d8a3cb"
+      },
+      {
+        "path": "Algorithm.Framework/Selection/TechnologyETFUniverse.cs",
+        "verifiedBytes": 3328,
+        "verified": true,
+        "sha256": "5ac22424a263d7735d543e3f74cd47891b773a3fe885622b07b7fa0ff29aeab2"
+      },
+      {
+        "path": "Algorithm.Framework/Selection/SP500SectorsETFUniverse.cs",
+        "verifiedBytes": 2474,
+        "verified": true,
+        "sha256": "3852d11ed3b40c4dea321251365dc98e1102ddd59fea11d3cb491a3cbf11c7fc"
+      },
+      {
+        "path": "Algorithm.Framework/Selection/EnergyETFUniverse.cs",
+        "verifiedBytes": 3584,
+        "verified": true,
+        "sha256": "e5f08045383e5dcc3c1c46434d0489c88abc43b58189a42f5e9936226c559b73"
+      },
+      {
+        "path": "Brokerages/Backtesting/BacktestingBrokerage.cs",
+        "verifiedBytes": 33692,
+        "verified": true,
+        "sha256": "64cc1b9783a88b6559576072f5e083fa3456a899a5b3bfdef9fbf201baae6253"
+      },
+      {
+        "path": "Common/Algorithm/Framework/Alphas/Insight.cs",
+        "verifiedBytes": 35923,
+        "verified": true,
+        "sha256": "1c89c881013dc3fd08525e0fec9e5ea0f9d25a634a6c9f46fb9f88e6f2113f96"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "ricequant/rqalpha",
+    "sha": "0bf04946e8250b457e30c3c81d338a6b925da0bb",
+    "license": "NOASSERTION",
+    "sources": [
+      {
+        "path": "LICENSE",
+        "verifiedBytes": 1444,
+        "verified": true,
+        "sha256": "0150898c38f6e95b1012b905eafedf580a93974963c9f77f7bfc712b78e64ff2"
+      },
+      {
+        "path": "README.rst",
+        "verifiedBytes": 10630,
+        "verified": true,
+        "sha256": "0c5534a0a728042cc7d739178d97a8cec473d92472d1a5b31424076fcb0f464c"
+      },
+      {
+        "path": "rqalpha/mod/rqalpha_mod_sys_simulation/simulation_broker.py",
+        "verifiedBytes": 10108,
+        "verified": true,
+        "sha256": "e65b7b5fddb6ff938a849be20ec53230fdbf9388e68b019777922b0fe8777e47"
+      },
+      {
+        "path": "rqalpha/mod/rqalpha_mod_sys_simulation/matcher/signal_matcher.py",
+        "verifiedBytes": 2979,
+        "verified": true,
+        "sha256": "a65a89fdca4dca841b8ac723ab7c613b9f716f662387b809354a1279aa26db42"
+      },
+      {
+        "path": "rqalpha/mod/rqalpha_mod_sys_simulation/matcher/bar_matcher.py",
+        "verifiedBytes": 6731,
+        "verified": true,
+        "sha256": "d45abfe9f4be8faceee61ea6b4e8d6b14d53445b80d4d88da477ec644352d390"
+      },
+      {
+        "path": "rqalpha/mod/rqalpha_mod_sys_simulation/matcher/tick_matcher.py",
+        "verifiedBytes": 14314,
+        "verified": true,
+        "sha256": "def2092d66bc4643545b6e2dc34f0e4dfefbe705c86b5edca7a88be77a029da2"
+      },
+      {
+        "path": "tests/integration_tests/test_api/mod/sys_simulation/test_simulation_broker.py",
+        "verifiedBytes": 4043,
+        "verified": true,
+        "sha256": "5d35bb312e2c855c254757d43bba9ab5422d08ed7af6de62a00f019cccfdae3b"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "freqtrade/freqtrade",
+    "sha": "e0ccc1c9e514cd6fa7720ccc632f1160ae872e3c",
+    "license": "GPL-3.0",
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 12770,
+        "verified": true,
+        "sha256": "119d586166ae397b05f9763caf7f90e2d27792f90c8455c04ac3455e14a40d89"
+      },
+      {
+        "path": "LICENSE",
+        "verifiedBytes": 35141,
+        "verified": true,
+        "sha256": "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2"
+      },
+      {
+        "path": "freqtrade/optimize/analysis/lookahead.py",
+        "verifiedBytes": 12470,
+        "verified": true,
+        "sha256": "25b02b2d4f6e4317d8855b01976a3fef112e56280b7a33954634ed4dc51e2cca"
+      },
+      {
+        "path": "freqtrade/optimize/analysis/lookahead_helpers.py",
+        "verifiedBytes": 12460,
+        "verified": true,
+        "sha256": "aa1c45539c5077c5160ab9346014ea5bf6f1e7b0114a38571f326d293e2296ae"
+      },
+      {
+        "path": "freqtrade/optimize/analysis/recursive.py",
+        "verifiedBytes": 9379,
+        "verified": true,
+        "sha256": "108e1af0aa1e4bfeb259d3f70b0a2c567bf46c1a46fb6a19ef80179b1b616d92"
+      },
+      {
+        "path": "tests/optimize/test_recursive_analysis.py",
+        "verifiedBytes": 6845,
+        "verified": true,
+        "sha256": "e409d6257a702f58a17e64e5c6200831267337a274400d9f81cd7cc532598bc9"
+      },
+      {
+        "path": "tests/optimize/test_lookahead_analysis.py",
+        "verifiedBytes": 18398,
+        "verified": true,
+        "sha256": "2fee121dbc6dc88fdacb1b63d13861b7c18869846b13b0fad55fb72d28828482"
+      },
+      {
+        "path": "freqtrade/rpc/rpc_manager.py",
+        "verifiedBytes": 9201,
+        "verified": true,
+        "sha256": "4df51ad98738b537e2f25fc5c869be666516b0863e4aac6fada88c0c691e4157"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "WAYLON/ashare-quant-strategies",
+    "sha": "0f394b3acff116df489238ebae65bee3af4ded63",
+    "license": null,
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 20765,
+        "verified": true,
+        "sha256": "4aca260788c05b0f0078252b2ac51287469445de260b8b04042b467339c738f3"
+      },
+      {
+        "path": "articles/003_多资产动量轮动策略/content.md",
+        "verifiedBytes": 5785,
+        "verified": true,
+        "sha256": "1dc8a28fa4cc3fe96de4beeb53a3fcb5ff983307740b3ab3e38156e8d9be0f13"
+      },
+      {
+        "path": "articles/002_多因子综合评分量化策略/content.md",
+        "verifiedBytes": 8652,
+        "verified": true,
+        "sha256": "891981aa657e2f60c72feedc5e328d935ea7c74a6a3dde96cb7db77955050269"
+      },
+      {
+        "path": "articles/001_多因子精选量化策略/content.md",
+        "verifiedBytes": 10982,
+        "verified": true,
+        "sha256": "d0e49e6b31de9a7e591e377f20c0d613316ed7d316e93a5ee236b155e23b060c"
+      },
+      {
+        "path": "articles/001_多因子精选量化策略/code/snippet_01.py",
+        "verifiedBytes": 2086,
+        "verified": true,
+        "sha256": "daae22b7cb9c9e9dbac4e887dc71c9d579938e80803030884cd7e21bc95d7b9c"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "Shadowell/Alpha",
+    "sha": "a95202586551fd5b1f7ef1e6d28397934d5d6c14",
+    "license": "MIT",
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 67368,
+        "verified": true,
+        "sha256": "1aa70117c23e1bda4e997e122f53716d279c33a77c157e409b95e3ac2514ada5"
+      },
+      {
+        "path": "LICENSE",
+        "verifiedBytes": 1066,
+        "verified": true,
+        "sha256": "00e2f5623b1a5c636d2c00190c6d430c7447622bf942fa82677585b2a181c73b"
+      },
+      {
+        "path": "tests/test_pool_enroll.py",
+        "verifiedBytes": 10530,
+        "verified": true,
+        "sha256": "bcbc148f9306ac9c717f09f58a49178daeb074a3cd13de2b1ecbda93b82d9dfa"
+      },
+      {
+        "path": "tests/test_pool_transition_consistency.py",
+        "verifiedBytes": 9495,
+        "verified": true,
+        "sha256": "d724277caf754907c94dd25fbb5e0305e0d9cb40fb330f732c7308e3bf840faf"
+      },
+      {
+        "path": "app/services/pool_transition.py",
+        "verifiedBytes": 3174,
+        "verified": true,
+        "sha256": "540ab4974add523255933a8f71e0a4c337f28d37c64a16fc96d87909350c871a"
+      },
+      {
+        "path": "tests/e2e/notice-pool-consistency.spec.js",
+        "verifiedBytes": 9470,
+        "verified": true,
+        "sha256": "d3e120aebb1faf0f1a8a0a2638c002ec7543c74f9b121dafee5b514782bae49a"
+      },
+      {
+        "path": "tests/e2e/pool-actions.spec.js",
+        "verifiedBytes": 4059,
+        "verified": true,
+        "sha256": "89da6fcbf2999f66b6e9c876e9e7e7b9d1b1bdf996027238e54947e83338350a"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "shiyu-coder/Kronos",
+    "sha": "67b630e67f6a18c9e9be918d9b4337c960db1e9a",
+    "license": "MIT",
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 16657,
+        "verified": true,
+        "sha256": "b815b608192afa4b805a11bcbb66268f3e3db55736218964944318da7865357e"
+      },
+      {
+        "path": "LICENSE",
+        "verifiedBytes": 1062,
+        "verified": true,
+        "sha256": "acb2d194d378204e5f2be4dcd24d39ecac437903620c790c3315a96dab388fdc"
+      },
+      {
+        "path": "finetune_csv/finetune_base_model.py",
+        "verifiedBytes": 19127,
+        "verified": true,
+        "sha256": "42c89111582b932f8b2d099f2748d84c7a7b5843be101167b4b15b0d978ece30"
+      },
+      {
+        "path": "finetune/train_predictor.py",
+        "verifiedBytes": 10026,
+        "verified": true,
+        "sha256": "b0d31d94da98e96636326674cef7ebc01c72d0de8a1b9e5b27123fd258529790"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "huangneng/quant-stock",
+    "sha": "4748d9fe76647022371b3be8001a2ab39ce51645",
+    "license": null,
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 10283,
+        "verified": true,
+        "sha256": "cb8493be1a7f28415153f79710dff2d913acf1024caafe2496d4f0668ef9595a"
+      },
+      {
+        "path": "quant_backtest/strategy.py",
+        "verifiedBytes": 26180,
+        "verified": true,
+        "sha256": "09207c66ee04d98ebe9de6487ff49c44a4142b6940365d99833eebf298a36e17"
+      },
+      {
+        "path": "quant_backtest/tracker_report.py",
+        "verifiedBytes": 209116,
+        "verified": true,
+        "sha256": "e657d15dbaf9b5c4d2a9b3297492e430719e60fb7c4a6c1e61cf96ee8f03eaea"
+      },
+      {
+        "path": "quant_backtest/daily_tracker.py",
+        "verifiedBytes": 6084,
+        "verified": true,
+        "sha256": "87502663f98ebbb452e79f6987c48845c48689273bf6d2c8ed02ab894fbc2a5d"
+      },
+      {
+        "path": "stock_research/strategy_validator.py",
+        "verifiedBytes": 2595,
+        "verified": true,
+        "sha256": "fd2ffd24ce25ed0f85c32aaa6a2eda03352e88ccfe423c2ac654af867f4adba8"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "Bancob/select-stock-A",
+    "sha": "7b37d774fa56a49fcf38ccf154bd41b949e56b13",
+    "license": "MIT",
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 4670,
+        "verified": true,
+        "sha256": "9bfe5aa3d15cdf83e883ca47b1f734aa5554e5bf214ad1de427e40265455dcb7"
+      },
+      {
+        "path": "LICENSE",
+        "verifiedBytes": 1063,
+        "verified": true,
+        "sha256": "f011c6284060f03d6b73ba6f48f45eab389a4b8c5eb15772df837fd5dd56bc03"
+      },
+      {
+        "path": "core/utils/factor_hub.py",
+        "verifiedBytes": 5126,
+        "verified": true,
+        "sha256": "6de3d3b8f253140d7626c1f96bcc0e5100a52eeb9051051f61e194b8d4ba7613"
+      },
+      {
+        "path": "core/utils/signal_hub.py",
+        "verifiedBytes": 900,
+        "verified": true,
+        "sha256": "28f328670dafdf1a661d2ecf7b0dad92eae06a2316065f63897cf6b7f09fdfce"
+      },
+      {
+        "path": "core/model/timing_signal.py",
+        "verifiedBytes": 931,
+        "verified": true,
+        "sha256": "54a319c591bca2f650ca3d1d41310740466543d0141ae43aaadc4ef0367f08b1"
+      },
+      {
+        "path": "multimarket/analytics/factor_analysis.py",
+        "verifiedBytes": 1786,
+        "verified": true,
+        "sha256": "4aa6869bc24887d3f9f7c49652f272a99c083b23b5edbe19b36c4288de572887"
+      },
+      {
+        "path": "multimarket/factors/base.py",
+        "verifiedBytes": 2700,
+        "verified": true,
+        "sha256": "18bd73c4127a0b6fe398e6dd87f6b6a9223732ed0256168ef889a79ca5a371e8"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "yueshu0317/a-share-quant-research",
+    "sha": "18d765861058ec5fda40a275fc8b813a6a6004c6",
+    "license": null,
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 3572,
+        "verified": true,
+        "sha256": "6706f36dd715a4bb5e94a05af5fccc7b2022cf32453d3e4a1c52fcc9793d7d0e"
+      },
+      {
+        "path": "quant_stock/backtest.py",
+        "verifiedBytes": 7278,
+        "verified": true,
+        "sha256": "504bc4ffc5c496696286bf6163fd67432607dda317753f1abd4828ecfa2d1590"
+      },
+      {
+        "path": "tests/test_backtest.py",
+        "verifiedBytes": 3938,
+        "verified": true,
+        "sha256": "741da2e4bbc446846e1e20537771cb656d9da0e748b96a7bdfb3bc26e67ca640"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "Crises-Strity/A_Share_Alpha_System_with_GP_and_Transformer",
+    "sha": "245ca108350daba007b613d6f610d2efdfd3d589",
+    "license": null,
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 10596,
+        "verified": true,
+        "sha256": "09fc6b960df698faa90b7827a20ca792cb566d13c0c426e6eb749df4c44d899d"
+      },
+      {
+        "path": "tests/test_model_contract.py",
+        "verifiedBytes": 1973,
+        "verified": true,
+        "sha256": "0cb97908342f5da9cef40e8297679c45fe6320530c7915eb39481e944d812b50"
+      },
+      {
+        "path": "tests/test_backtest_alignment.py",
+        "verifiedBytes": 3715,
+        "verified": true,
+        "sha256": "bed5354641fa98d2d7c76b1238f13c458903e5f8885f4bc56a3a23cc3458e39b"
+      },
+      {
+        "path": "src/a_share_alpha/model_run.py",
+        "verifiedBytes": 14368,
+        "verified": true,
+        "sha256": "303e0fd01119c96aa8809854734be5474c65c12fc89733ac3c776272c460b3b0"
+      },
+      {
+        "path": "src/a_share_alpha/backtest.py",
+        "verifiedBytes": 23693,
+        "verified": true,
+        "sha256": "cdbc28e7006a6db0c26bccd42aae864be357c30d7550c7da508faf8f84bf5ef9"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "edtechre/pybroker",
+    "sha": "b3aa337feaeeb25bfddf0680f4f140b4df3f9ced",
+    "license": "NOASSERTION",
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 8772,
+        "verified": true,
+        "sha256": "e2c84296b78776c266a250f4b3dca46d27d3d224e1d7f553b52b48948a057d22"
+      },
+      {
+        "path": "LICENSE",
+        "verifiedBytes": 12318,
+        "verified": true,
+        "sha256": "da959ac23cb6eb2636b9389acc0cfec35e7ffa79a0420bb5469a132a2db18650"
+      },
+      {
+        "path": "tests/test_eval.py",
+        "verifiedBytes": 37479,
+        "verified": true,
+        "sha256": "d27dae59dc0fcb4b3fa3bc76713f7757639d71bb800be2c276e42201cc8d1ebb"
+      },
+      {
+        "path": "tests/test_strategy.py",
+        "verifiedBytes": 298240,
+        "verified": true,
+        "sha256": "c92ea42cbbf6c6ee35e21f4500ff4b81f12636e8761b16de723d2e369b77152f"
+      },
+      {
+        "path": "src/pybroker/strategy.py",
+        "verifiedBytes": 150706,
+        "verified": true,
+        "sha256": "bbd577cf131808de2569072e3b46ac74a6a48e9539c523294732e6ad5f8daeab"
+      },
+      {
+        "path": "src/pybroker/eval.py",
+        "verifiedBytes": 60536,
+        "verified": true,
+        "sha256": "d4e5292f696c25b805f6524c0d094fd2d4e1635de8fc94b1d79d7fcc92fcd607"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "online-ml/river",
+    "sha": "ecbd2268c6594652bb9a0203acc64cc92e44ebd9",
+    "license": "BSD-3-Clause",
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 8271,
+        "verified": true,
+        "sha256": "92c6f56635966b25877a8661dc7652a10e27b980d879118f909e4019cb763c98"
+      },
+      {
+        "path": "LICENSE",
+        "verifiedBytes": 1528,
+        "verified": true,
+        "sha256": "e87f2c8f1ba611702af10cba745e6ceb773d32310135ed55aa2722c55dd0d077"
+      },
+      {
+        "path": "benchmarks/codspeed/python/test_drift.py",
+        "verifiedBytes": 924,
+        "verified": true,
+        "sha256": "53d360bf4c4346c64c9398386a0661ca7606f8d2cfc1a5c57659b50783504652"
+      },
+      {
+        "path": "river/drift/adwin.py",
+        "verifiedBytes": 5016,
+        "verified": true,
+        "sha256": "ff0949a10c8838e74e33793e221669471533a7a48545cdf6882dc8083c3b8c0e"
+      },
+      {
+        "path": "river/drift/__init__.py",
+        "verifiedBytes": 743,
+        "verified": true,
+        "sha256": "eeb4ab4c09235926f42d0a68e71915d287dd9f4c41cb0df841cfb33a329c6a07"
+      },
+      {
+        "path": "river/base/drift_detector.py",
+        "verifiedBytes": 2207,
+        "verified": true,
+        "sha256": "0747f5410fe3998075fd572f85f1677d37ca0e4d0d8503d133c6023ac1c87995"
+      },
+      {
+        "path": "river/datasets/synth/concept_drift_stream.py",
+        "verifiedBytes": 5987,
+        "verified": true,
+        "sha256": "05987442aea19c369ba7006f5b730b700dc599160779495e8be1c19723590804"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "polakowo/vectorbt",
+    "sha": "16eae937db92ce990db544af5ac9434b1b1f4226",
+    "license": "NOASSERTION",
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 17538,
+        "verified": true,
+        "sha256": "4978449a5dd9b7ef15944b5d152ed72902b118697fd27fb4b93ed82947e4e3df"
+      },
+      {
+        "path": "LICENSE.md",
+        "verifiedBytes": 12321,
+        "verified": true,
+        "sha256": "a914859a115b70e80956a3cbd613139ad74c04e5d1bd38da8bcc16725822ec84"
+      },
+      {
+        "path": "vectorbt/indicators/factory.py",
+        "verifiedBytes": 160331,
+        "verified": true,
+        "sha256": "56c6beb647970ce5b3638ff1ca8dab1ae527ca614e2adac268c392078eb46634"
+      },
+      {
+        "path": "vectorbt/portfolio/base.py",
+        "verifiedBytes": 248388,
+        "verified": true,
+        "sha256": "2fa60e4b4d6b58a8e720ff300e0587391a028ca9fc6e8a2b6529aa3d2321ec13"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "stefan-jansen/zipline-reloaded",
+    "sha": "bdf356fa8af4673a87fa9544d5e2040d826b78d8",
+    "license": "Apache-2.0",
+    "sources": [
+      {
+        "path": "README.md",
+        "verifiedBytes": 9302,
+        "verified": true,
+        "sha256": "81b18bc4301b97442e8d3ff89c646351a0612d0a69d8c7db4f9ea012716d810d"
+      },
+      {
+        "path": "LICENSE",
+        "verifiedBytes": 11347,
+        "verified": true,
+        "sha256": "e35c4578f7db4498e62e278978f6c42e0fce6f21f9993a060b08a33549cd3044"
+      },
+      {
+        "path": "src/zipline/pipeline/engine.py",
+        "verifiedBytes": 35365,
+        "verified": true,
+        "sha256": "ed287a68843040444e81120ba65db337ac3d1c3d4568e24452360f6491c067da"
+      },
+      {
+        "path": "src/zipline/pipeline/factors/factor.py",
+        "verifiedBytes": 63855,
+        "verified": true,
+        "sha256": "70ddb925f6cbcc79bf3414b50e1d0c28279e2d7b233a679042e6de27735056e2"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "vnpy/vnpy",
+    "sha": "c6e231caf32b7fc97e6459817fff66458cf7e7c4",
+    "license": "MIT",
+    "sources": [
+      {
+        "path": "vnpy/event/engine.py",
+        "verifiedBytes": 4314,
+        "verified": true,
+        "sha256": "570058908186cbe80ba3407a5682bfb6748cea3242ce94f63fe8b15a0ea7cdc2"
+      }
+    ],
+    "copied": false
+  },
+  {
+    "repo": "mementum/backtrader",
+    "sha": "b853d7c90b6721476eb5a5ea3135224e33db1f14",
+    "license": "GPL-3.0",
+    "sources": [
+      {
+        "path": "backtrader/cerebro.py",
+        "verifiedBytes": 63600,
+        "verified": true,
+        "sha256": "246f4e2d801f3cbfbbb2526e17f5e4493fd99e7fc51eafcc0d773a094283e696"
+      }
+    ],
+    "copied": false
+  }
+]

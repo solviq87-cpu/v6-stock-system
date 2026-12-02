@@ -340,9 +340,9 @@ function evaluate(ctx) {
   // ⛔ 一票否决：位置在高位加速、或趋势明确破位 —— 分数再高也不能说"可介入"
   //    这是用户口诀里最硬的一条："高位加速进场大概率接最后一棒"
   const stage = position.stage || '趋势中继';
-  let verdict, advise;
-  if (stage === '高位加速') { total = Math.min(total, 52); verdict = '回避'; advise = '位置在高位加速区，情绪一致时进场大概率接最后一棒 —— 等回踩或换标的'; }
-  else if (stage === '破位整理') { total = Math.min(total, 45); verdict = '回避'; advise = '趋势已破位，逆势抄底是散户亏钱的大坑 —— 等重新站回20日线再看'; }
+  let verdict, advise,scoreCap=100;
+  if (stage === '高位加速') { scoreCap=52; total = Math.min(total, scoreCap); verdict = '回避'; advise = '位置在高位加速区，情绪一致时进场大概率接最后一棒 —— 等回踩或换标的'; }
+  else if (stage === '破位整理') { scoreCap=45; total = Math.min(total, scoreCap); verdict = '回避'; advise = '趋势已破位，逆势抄底是散户亏钱的大坑 —— 等重新站回20日线再看'; }
   else if (total >= 68 && v(trend) >= 55 && v(fund) >= 55) { verdict = '可介入'; advise = adviceFor(stage, base); }
   else if (total >= 55) { verdict = '观察'; advise = adviceFor(stage, base); }
   else { verdict = '回避'; advise = '四个维度里明显短板，先放观察池'; }
@@ -382,7 +382,7 @@ function evaluate(ctx) {
 
   return {
     total: Math.round(total * 10) / 10,
-    dims, stage, verdict, advise, line,
+    dims, stage, verdict, advise, line, scoreWeights:W, scoreCap,
     insufficient: miss.length > 0 ? miss : null,
     scoreKind: 'research-score', calibrationCertified: false, hypothesisOnly: stage === '洗盘位',
     evidenceComplete, actionable: !criticalMissing.length && verdict === '可介入',

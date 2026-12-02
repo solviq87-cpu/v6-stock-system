@@ -1,0 +1,37 @@
+{
+  "source": "Tencent sh600000 unadjusted day bars; isolated native cache. No production opportunity journal supplied.",
+  "first": "2026-09-01",
+  "last": "2026-12-02",
+  "count": 61,
+  "originHashes": {
+    "sh600000": "6bbd1ba7b5fb4fcff6ff65f3c186724ebc792e6d012115efa9a50fedbc80c4df",
+    "sz399986": "e04bb5cb67360ee961c291baf5bb30ce6495588c25376435702c41f24060aeb7",
+    "sh000985": "4b79a1e21a1cf7d45ee16bd0343c8533ae74877d30b557bcb96850bc1c99e23e"
+  },
+  "results": [
+    {
+      "width": 1440,
+      "homeMs": 577.1660120000001,
+      "chartMs": 188.16539000000012,
+      "errors": [],
+      "resource": [
+        {
+          "bytes": 182216,
+          "ms": 4
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "homeMs": 504.10760200000004,
+      "chartMs": 1620.215979999999,
+      "errors": [],
+      "resource": [
+        {
+          "bytes": 182216,
+          "ms": 2
+        }
+      ]
+    }
+  ]
+}

@@ -174,3 +174,29 @@ export function syncedSeries(data,code){
   const timeline=days.map(([,list])=>list.find(r=>r.learningEligible)||list[0]);
   return {rows,samples:debounceLearningSamples(samples,timeline,{isVisible:(r,cutoff)=>!!stockAt(versions.get(r.date)||[],cutoff).row}),late,provisional,conflictDates,blockedSamples,marketDays:dates.size,market,sector:last?sectorAt(data,last,market,data.now):null};
 }
+
+// The three lines share dates, an explicit unadjusted basis and a single
+// constituent's archived sector. Revisions in conflict leave a gap.
+export function comparisonSeries(data,code,endDay='9999-12-31'){
+ const output=[];
+ const stocks=(data.stocks.get(code)||[]).filter(r=>r.date<=endDay);
+ const anchor=stocks.at(-1);
+ for(const stock of stocks){
+  if(!stock.learningEligible)continue;
+  const context=sectorAt(data,stock,marketAt(data,stock.date,data.now),data.now);
+  const name=stock.sector||context?.code||anchor?.sector;
+  if(!name)continue;
+  const sameClose=rows=>{
+   const valid=(rows||[]).filter(r=>r.priceBasis==='unadjusted'&&r.at<=data.now);
+   if(!valid.length||new Set(valid.map(r=>r.close)).size!==1)return null;
+   return latest(valid,data.now);
+  };
+  const sector=sameClose(data.sectors.get(name+'|'+stock.date)),index=sameClose(data.indexBars.get(stock.date));
+  if(sector&&index)output.push({time:stock.date,sectorName:name,identity:JSON.stringify([name,stock.source,sector.source,index.source]),stock:stock.close,sector:sector.close,index:index.close});
+ }
+ const latestIdentity=output.at(-1)?.identity;
+ const rows=output.slice(output.findLastIndex(r=>r.identity!==latestIdentity)+1);
+ if(rows.length<2)return [];
+ const first=rows[0];
+ return rows.map(r=>({...r,stock:100*r.stock/first.stock,sector:100*r.sector/first.sector,index:100*r.index/first.index}));
+}
