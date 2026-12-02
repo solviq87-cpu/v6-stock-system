@@ -144,7 +144,13 @@ const code='600000',digestFields=['indices','counts','schemaVersion','observedAt
       visibleZeroPercent:true,distinctLegacyEnvelope:Object.keys(digest).filter(k=>!(k in state)).sort()};
    });
   }
-  const lab=await open({width:1200,height:860},f.deviceToken,'edit');await lab.goto(origin+'/#/lab/backtest');
+  const lab=await open({width:1200,height:860},f.deviceToken,'edit');
+  // Unknown initial SSE recovery legitimately invalidates manual research.
+  // Begin positive operations only after its authority snapshot is accepted.
+  let startupStates=0,streamReady=false;
+  lab.on('response',r=>{if(new URL(r.url()).pathname==='/api/stream'&&r.status()===200)streamReady=true;});
+  const startup=lab.waitForResponse(r=>new URL(r.url()).pathname==='/api/state'&&r.status()===200&&++startupStates>=2&&streamReady);
+  await lab.goto(origin+'/#/lab/backtest');await(await startup).finished();
   for(const [id,label,endpoint] of [['cacheScan','内存形态扫描','cache-scan'],['cacheLedger','内存账本实验','cache-ledger'],
     ['diskScan','磁盘形态扫描','disk-scan'],['diskLedger','磁盘账本实验','disk-ledger']]){
     await record(id,async()=>{

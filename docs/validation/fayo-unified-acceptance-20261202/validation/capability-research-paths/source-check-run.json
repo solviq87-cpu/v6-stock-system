@@ -1,0 +1,17 @@
+{
+  "checkout": "/workspace/fayo-capability-research",
+  "sha": "6d93c05280ae06cee441707068a59195fd97f3ac",
+  "V6_BO": "cd90009299475a4fd3c820088027a355b0ccf956",
+  "args": [
+    "npm",
+    "run",
+    "check"
+  ],
+  "start": "2026-12-02T14:35:04.636986+00:00",
+  "end": "2026-12-02T14:35:07.741796+00:00",
+  "wallSeconds": 3.1048193450005783,
+  "cpuSeconds": 3.125228,
+  "peakProcessRssKiB": 63540,
+  "exitCode": 0,
+  "logSha256": "3dff8699ab15fe6d8eff56b6314fbf96ba03a78e5c6200446c92f6254e497c86"
+}

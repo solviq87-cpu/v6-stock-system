@@ -518,7 +518,14 @@ async function readState({manual,showSuccess,config=false,domains,invalidate=fal
  // Only an accepted authority read updates transport freshness. A local
  // component exception must never be reported as a failed server request.
  const bootChanged=!!oldState&&oldState.pushLogRevision?.boot!==next.pushLogRevision?.boot;
- if(oldState&&(bootChanged||oldState.pushLogRevision?.revision!==next.pushLogRevision?.revision)){invalidate=true;if(domains)domains=[...new Set([...domains,'push'])];}
+ if(bootChanged)domains=undefined;
+ if(oldState&&(bootChanged||oldState.pushLogRevision?.revision!==next.pushLogRevision?.revision)){
+  invalidate=true;
+  if(domains)domains=[...new Set([...domains,'push'])];
+  // An ordinary poll learning about a new delivery receipt is not an unknown
+  // authority reset. Preserve full recovery for explicit unknown events/boots.
+  else if(!requestedInvalidation&&!bootChanged)domains=['push'];
+ }
  const researchReceiptChanged=stateResearchChanged(oldState,next);
  const oldReceipts=oldState?.systemReadiness?.components,newReceipts=next.systemReadiness?.components;
  const researchReceiptLost=researchReceiptChanged&&(typeof oldState?.learningRevision==='string'&&typeof next.learningRevision!=='string'||

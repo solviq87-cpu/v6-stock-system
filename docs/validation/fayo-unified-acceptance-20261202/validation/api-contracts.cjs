@@ -34,7 +34,14 @@ const publicBodies = {
   redeem:{code:''},forgot:{phone:''},verifyCode:{ticket:'',code:''},resetPassword:{resetToken:'',newPassword:''},
 };
 (async()=>{
- const f=await fixture.createFixture({count:2});
+ // A previously observed missing-flow receipt is input, not a zero estimate.
+ // Keep handlers/admission intact; do not make this contract census depend on
+ // live provider retries. The uncached timeout probe is retained separately.
+ const server=fs.readFileSync(path.join(root,'V6_BO/server.js'),'utf8');
+ const anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';
+ if(server.split(anchor).length!==2)throw Error('contract fixture anchor missing');
+ const seeded=server.replace(anchor,anchor+`for(const stock of S.stocks)_klFlowCache.set(stock.code,{at:Date.now(),data:null,why:'合成验收输入：已有资金流不可用回执，未认证真实上游'});`);
+ const f=await fixture.createFixture({count:2,serverSource:seeded});
  const results=[];
  try {
   for(const c of source) {
@@ -67,5 +74,5 @@ const publicBodies = {
   }
  }finally{await f.close();}
  console.log(JSON.stringify({head:cp.execFileSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8'}).trim(),
-    at:new Date().toISOString(),context:'isolated original HTTP; synthetic fixture; no accepted mutations inferred from permission checks',rows:results},null,2));
+    at:new Date().toISOString(),context:'isolated original HTTP; synthetic cached missing-flow input; no accepted mutations inferred from permission checks',rows:results},null,2));
 })().catch(e=>{console.error(e.message);process.exitCode=1;});

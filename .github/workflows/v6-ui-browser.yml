@@ -108,6 +108,10 @@ jobs:
           FAYO_COMMAND_QA_DIR: ${{ runner.temp }}/v6-ui-report/command-evidence
           FAYO_EVOLUTION_QA_DIR: ${{ runner.temp }}/v6-ui-report/evolution
           FAYO_PENDING_EVIDENCE_QA_DIR: ${{ runner.temp }}/v6-ui-report/pending-evidence
+          FAYO_CAPABILITY_OUTPUT: ${{ runner.temp }}/v6-ui-report/capability-closure.json
+          FAYO_CAPABILITY_MARKET_OUTPUT: ${{ runner.temp }}/v6-ui-report/capability-market.json
+          FAYO_CAPABILITY_ACCOUNT_OUTPUT: ${{ runner.temp }}/v6-ui-report/capability-account.json
+          FAYO_CAPABILITY_RESEARCH_OUTPUT: ${{ runner.temp }}/v6-ui-report/capability-research.json
           V6_UI_SCREENSHOTS: '1'
         run: |
           set -euo pipefail
@@ -118,6 +122,8 @@ jobs:
           node scripts/fayo-capability-closure-browser-check.js
           node scripts/fayo-capability-market-browser-check.js
           node scripts/fayo-capability-account-browser-check.js
+          node scripts/fayo-capability-research-browser-check.js
+          node scripts/fayo-capability-final-browser-check.js
           # 历史只读夹具各用随机端口/独立进程且报告不重名；与当前产品检查并行，合计最多两组。
           # 后面必须wait：历史子进程任一失败仍使本步非零退出，原断言/页面和每次交互时限不变。
           node --test --test-concurrency=1 scripts/ui-unified-workspace-browser-check.js scripts/ui-original-workspace-browser-check.js scripts/ui-reference-browser-check.js scripts/ui-learning-workbench-check.js &
