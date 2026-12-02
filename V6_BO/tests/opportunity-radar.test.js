@@ -9,7 +9,7 @@ const signal=now=>({...quote(now),ts:now,type:'趋势票',publicMarketDiscovery:
 function fixture(t){const root=fs.mkdtempSync(path.join(os.tmpdir(),'radar-journal-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));let now=base;return {root,clock:()=>now,advance:n=>now+=n};}
 test('original trigger identity and price survive restart, fresh quotes cannot revive withdrawn evidence',t=>{
  const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});r.observe({signals:[signal(base)],quotes:[quote(base)]});
- let row=r.view({day,quotes:[quote(base)]}).items[0];assert.equal(row.rootSignalId,'a'.repeat(64));assert.equal(row.firstPrice,10);assert.equal(row.currentValid,true);assert.equal(row.currentDayChangePct,0);
+ let row=r.view({day,quotes:[quote(base)]}).items[0];assert.equal(row.rootSignalId,'a'.repeat(64));assert.equal(row.firstPrice,10);assert.equal(row.currentValid,true);assert.equal(row.currentDayChangePct,0);assert.equal(row.currentQuoteSource,'tencent');
  f.advance(1000);r.observe({signals:[signal(base)],quotes:[{...quote(f.clock()),price:11}],newsReview:()=>({status:'blocked'})});
  row=r.view({day,quotes:[quote(f.clock())]}).items[0];assert.equal(row.kind,'invalid');assert.equal(row.firstPrice,10);
  const again=createOpportunityRadar({...f,canWrite:()=>true});again.observe({signals:[signal(base)],quotes:[quote(f.clock())]});

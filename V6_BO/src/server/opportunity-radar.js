@@ -116,7 +116,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
         (watch.direction==='above'?price>=watch.price:price<=watch.price);
       const currentConfirmed=watch?watchConfirmed:now-row.lastConfirmedAt<=15000;
       const notifications=pushes.filter(p=>(p.signalRefs||p.extra?.signalRefs||[]).some(ref=>row.signalIds.includes(ref.signalId)));
-      return {...row,kind:row.kind==='invalid'?'invalid':fresh?(row.kind==='observed'&&!currentConfirmed?'waiting':row.kind):'unknown',currentPrice:price,currentQuoteAt:fresh?use.quoteAt:null,currentDayChangePct:fresh&&Number.isFinite(q.pct)?q.pct:null,
+      return {...row,kind:row.kind==='invalid'?'invalid':fresh?(row.kind==='observed'&&!currentConfirmed?'waiting':row.kind):'unknown',currentPrice:price,currentQuoteAt:fresh?use.quoteAt:null,currentQuoteSource:fresh?use.quoteSource:null,currentDayChangePct:fresh&&Number.isFinite(q.pct)?q.pct:null,
         changeSinceDiscoveryPct:price===null?null:Number(((price/row.firstPrice-1)*100).toFixed(3)),
         currentValid:row.kind==='observed'&&fresh&&currentConfirmed,canTrade:false,probability:null,performanceScope:'observed-price-change-only',
         maxFavorablePct:null,maxAdversePct:null,extremaReason:'完整后续价格路径尚未取得',
