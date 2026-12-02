@@ -34,6 +34,22 @@ export function projectPushLogReadout(row={}) {
   deviceConfirmed:false};
 }
 
+
+ // Keep the diagnostic sample independent from the server-filtered sent list.
+ // Each response has its own availability; invalid/missing arrays are not empty history.
+export async function readPushHistorySlices(read,onlySent=false){
+ const fetchSlice=async suffix=>{
+  try{
+   const data=await read('/api/push-log?n=200'+suffix);
+   return data?.ok!==false&&Array.isArray(data?.log)?data:null;
+  }catch{return null;}
+ };
+ const overview=fetchSlice('');
+ if(!onlySent){const data=await overview;return {overview:data,list:data};}
+ const [all,list]=await Promise.all([overview,fetchSlice('&only=sent')]);
+ return {overview:all,list};
+}
+
 export function projectPrivateChannel(settings,replica) {
  const channel=settings?.private;
  if(settings?.ok!==true||!Number.isSafeInteger(settings.revision)||typeof channel?.configured!=='boolean'){
