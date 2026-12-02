@@ -163,7 +163,10 @@ test('homepage paper reference totals use only the editor projection and keep mi
  assert.match(totals,/参考权益\s+123,456\.78/);
  assert.match(totals,/参考累计盈亏\s+-12\.50/);
  assert.doesNotMatch(totals,/总权益|当前精确权益/,'legacy paper projection is labeled as reference, not current verified equity');
- assert.match(totals,/可用资金\s+0\.00/);
+ assert.match(totals,/账面现金\s+0\.00/);
+ assert.doesNotMatch(totals,/可用资金/,'missing availableCash is not total cash');
+ const explicit=context({...s,paper:{pool:{...s.paper.pool,cash:100,availableCash:25}}});
+ assert.match(content(explicit),/可用资金\s+25\.00/);explicit.controller.abort();
  assert.doesNotMatch(totals,/持仓市值/);
  assert.doesNotMatch(content(viewer),/123,456\.78/);
  assert.doesNotMatch(content(hidden),/123,456\.78/);

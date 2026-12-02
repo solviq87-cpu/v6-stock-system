@@ -1,8 +1,22 @@
 const MARKET_FIELDS=['dashboard','pool','global','external','sectors','auction','ztPool','ztPre','trendScan','steadyUp','trendPool','smallyang','mainline','buzhang','pre','myrules','nextplan','signals'];
 const populated=value=>Array.isArray(value)?value.length>0:value&&typeof value==='object'?Object.keys(value).length>0:value!=null;
+const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+export function assertAuthoritySnapshot(value){
+ if(!record(value)||!Object.keys(value).length)throw Error('服务端没有返回可用状态');
+ if(Object.hasOwn(value,'snapshotSchemaVersion')){
+  const day=value.marketClock?.day;
+  if(value.snapshotSchemaVersion!==1||!['edit','view'].includes(value.sessionRole)||!record(value.dashboard)||
+   !record(value.marketClock)||typeof value.marketClock.trading!=='boolean'||
+   typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||
+   !Number.isFinite(Date.parse(day+'T00:00:00Z'))||new Date(Date.parse(day+'T00:00:00Z')).toISOString().slice(0,10)!==day)
+   throw Error('状态协议版本或必要字段无法核验');
+  if(value.sessionRole==='view'&&Object.hasOwn(value,'systemReadiness'))throw Error('状态权限投影无法核验');
+ }
+ return value;
+}
 export function retainMarket(previous,incoming) {
-  if(!incoming||typeof incoming!=='object')throw Error('服务端没有返回可用状态');
-  if(incoming.needAuth||incoming.needPassword||incoming.invalid||incoming.ok===false||(incoming.locked&&incoming.readOnly!==true)||(previous?.role&&incoming.role&&previous.role!==incoming.role))return incoming;
+  if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw Error('服务端没有返回可用状态');
+  if(incoming.needAuth||incoming.needPassword||incoming.invalid||incoming.ok===false||(incoming.locked&&incoming.readOnly!==true)||(previous?.role&&incoming.role&&previous.role!==incoming.role)||(incoming.sessionRole&&previous?.sessionRole!==incoming.sessionRole))return incoming;
   if(!previous||!(incoming.trading===false||incoming.isSnapshot===true||incoming.dashboard?.isSnapshot===true))return incoming;
   const next={...incoming};
   // Server-owned review rows and their source metadata must never be restored independently.
@@ -12,7 +26,7 @@ export function retainMarket(previous,incoming) {
   }
   // Relay rows are private. A server permission projection must clear them;
   // only an empty, still-authorized closed-session read may recover old rows.
-  const relayDenied=incoming.role==='view'||incoming.readOnly===true||incoming.paper?.hidden===true||incoming.yier?.hidden===true||incoming.lianban?.hidden===true;
+  const relayDenied=incoming.sessionRole==='view'||incoming.role==='view'||incoming.readOnly===true||incoming.paper?.hidden===true||incoming.yier?.hidden===true||incoming.lianban?.hidden===true;
   if(!relayDenied)for(const [key,dayKey]of [['yierList','yierAsOf'],['lianbanList','lianbanAsOf']]){
     if((!Array.isArray(next[key])||!next[key].length)&&Array.isArray(previous[key])&&previous[key].length){
       next[key]=previous[key];next[dayKey]=previous[dayKey]||'';keepFieldDay(key);
@@ -24,7 +38,7 @@ export function retainMarket(previous,incoming) {
   if(!incoming.abMove?.items?.length&&previous.abMove?.items?.length){next.abMove=previous.abMove;keepFieldDay('abMove');}
   if(incoming.dashboard&&previous.dashboard) {
     const dashboard={...incoming.dashboard};
-    for(const key of ['rows','indices','strategies','counts','mood','pushes'])if(!populated(dashboard[key])&&populated(previous.dashboard[key]))dashboard[key]=previous.dashboard[key];
+    for(const key of ['rows','indices','strategies','counts','mood','pushes'])if(!(key==='pushes'&&relayDenied)&&!populated(dashboard[key])&&populated(previous.dashboard[key]))dashboard[key]=previous.dashboard[key];
     if(!Array.isArray(incoming.dashboard.rows)||!incoming.dashboard.rows.length){
       if(previous.dashboard.rows?.length){dashboard.counts=previous.dashboard.counts;dashboard.strategies=previous.dashboard.strategies;dashboard.snapshotDay=previous.dashboard.snapshotDay||previous.snapshotDay;dashboard.snapshotRetained=true;dashboard.isSnapshot=true;keepFieldDay('dashboard',dashboard.snapshotDay||'');}
     }
@@ -35,7 +49,7 @@ export function retainMarket(previous,incoming) {
 export class ApiError extends Error { constructor(message,status=0,body=null){super(message);this.name='ApiError';this.status=status;this.body=body;} }
 // Five-second cadence reads only the existing authenticated cloud snapshot.
 // It does not call a market provider, trade or refresh the original quote time.
-export function createSnapshotPoller({read,signal,page=document,network=globalThis.window,delay=()=>5000,setInterval:repeat=globalThis.setInterval,clearInterval:cancel=globalThis.clearInterval}) {
+export function createSnapshotPoller({read,resume,signal,page=document,network=globalThis.window,delay=()=>5000,setInterval:repeat=globalThis.setInterval,clearInterval:cancel=globalThis.clearInterval}) {
  let timer=null,busy=false,stopped=false,cadence=0;
  const visible=()=>page.visibilityState==='visible'&&network?.navigator?.onLine!==false;
  const clear=()=>{if(timer!==null){cancel(timer);timer=null;}};
@@ -50,7 +64,7 @@ export function createSnapshotPoller({read,signal,page=document,network=globalTh
   busy=true;try{await read();}finally{busy=false;schedule();}
  }
  const run=()=>{void tick().catch(()=>{});};
- function visibility(){clear();if(stopped||signal?.aborted||!visible())return;schedule();run();}
+ function visibility(){clear();if(stopped||signal?.aborted||!visible())return;schedule();if(resume)void Promise.resolve().then(()=>{if(!stopped&&!signal?.aborted&&visible())return resume();}).catch(()=>{});else run();}
  function stop(){stopped=true;clear();page.removeEventListener('visibilitychange',visibility);network?.removeEventListener('online',visibility);network?.removeEventListener('offline',clear);signal?.removeEventListener('abort',stop);}
  if(signal?.aborted)return stop;
  page.addEventListener('visibilitychange',visibility);signal?.addEventListener('abort',stop,{once:true});
@@ -61,10 +75,10 @@ export function createSnapshotPoller({read,signal,page=document,network=globalTh
 export function getSession(){try{return localStorage.getItem('qd_device')||localStorage.getItem('qd_token')||'';}catch{return '';}}
 export function saveSession(token,role){try{localStorage.removeItem('qd_token');if(token)localStorage.setItem('qd_device',token);else localStorage.removeItem('qd_device');if(role)localStorage.setItem('qd_role',role);else localStorage.removeItem('qd_role');}catch{}}
 export function deviceId(){try{let id=localStorage.getItem('fayo.device');if(!id){id=crypto.randomUUID();localStorage.setItem('fayo.device',id);}return id;}catch{return 'fayo-'+Math.random().toString(36).slice(2);}}
-export function createClient({onUnauthorized=()=>{},getToken=getSession}={}) {
+export function createClient({onUnauthorized=()=>{},getToken=getSession,monitor}={}) {
   let generation=0,identity;
   const pending=new Set();
-  function invalidate(){generation++;for(const controller of pending)controller.abort();pending.clear();}
+  function invalidate(){generation++;for(const controller of pending)controller.abort();pending.clear();monitor?.reset();}
   // The native shell retains private views between reads. Another tab can
   // end this session while this tab is hidden and its snapshot poll is paused.
   if (getToken === getSession && typeof window !== 'undefined') {
@@ -98,6 +112,7 @@ export function createClient({onUnauthorized=()=>{},getToken=getSession}={}) {
       if(controller.signal.aborted)throw controller.signal.reason??new DOMException('请求已取消','AbortError');
     };
     pending.add(controller);
+    const finish=monitor?.begin(url.pathname,method);let outcome='network',httpStatus=null;
     let timeout;
     try {
       timeout=setTimeout(()=>controller.abort(new DOMException('请求超时','TimeoutError')),options.timeoutMs??(method!=='GET'?60000:15000));
@@ -105,19 +120,323 @@ export function createClient({onUnauthorized=()=>{},getToken=getSession}={}) {
       assertCurrent();
       if(options.body!==undefined)headers['Content-Type']='application/json';
       const response=await fetch(url,{method,headers,cache:'no-store',credentials:'same-origin',signal:controller.signal,...(options.body!==undefined?{body:JSON.stringify(options.body)}:{})});
-      assertCurrent();
+      httpStatus=response.status;outcome='decode';assertCurrent();
       let data,parseFailed=false;try{data=await response.json();}catch{parseFailed=true;}
       assertCurrent();
       // A 401 revokes this identity even if an intermediary returned HTML or
       // an empty body. Late responses from a superseded identity cannot revoke
       // the new session or repopulate private state.
       if(response.status===401||(data?.locked&&data?.readOnly!==true)||data?.needAuth||data?.needPassword||data?.invalid) {
-        invalidate();onUnauthorized();throw new ApiError(data?.message||data?.error||'访问授权已失效，请重新登录',response.status||401,data??null);
+        outcome='denied';invalidate();onUnauthorized();throw new ApiError(data?.message||data?.error||'访问授权已失效，请重新登录',response.status||401,data??null);
       }
       if(parseFailed)throw new ApiError('服务暂未返回有效数据，请稍后重试',response.status);
-      if(!response.ok||data?.ok===false)throw new ApiError(data?.error||data?.message||data?.note||'操作未完成',response.status,data);
-      return data;
-    } finally {clearTimeout(timeout);signal?.removeEventListener('abort',abort);pending.delete(controller);}
+      if(!response.ok||data?.ok===false){outcome=response.ok?'business':'http';throw new ApiError(data?.error||data?.message||data?.note||'操作未完成',response.status,data);}
+      outcome='ok';return data;
+    } catch(error){if(controller.signal.reason?.name==='TimeoutError'||error?.name==='TimeoutError')outcome='timeout';else if(controller.signal.aborted||error?.name==='AbortError')outcome='cancelled';throw error;
+    } finally {clearTimeout(timeout);signal?.removeEventListener('abort',abort);pending.delete(controller);finish?.(outcome,httpStatus);}
   }
   return {api,invalidate};
+}
+
+
+// Session-scoped invalidation queue: at most one authoritative state read at a
+// time; events during a read leave a dirty bit, never event payload state.
+// Throttle elapsed time is monotonic, independent of quote/business clocks.
+export function createStateRefreshQueue({read,signal,visible=()=>true,now=()=>globalThis.performance.now(),interval=1000,schedule=setTimeout,cancel=clearTimeout}) {
+ let queued=null,active=false,timer=null,last=-Infinity,stopped=false;
+ let queuedCompletion=null,activeCompletion=null;
+ const clear=()=>{if(timer!==null){cancel(timer);timer=null;}};
+ const stop=()=>{
+  stopped=true;queued=null;clear();
+  queuedCompletion?.resolve(false);activeCompletion?.resolve(false);
+  queuedCompletion=null;activeCompletion=null;signal?.removeEventListener('abort',stop);
+ };
+ const alive=()=>!stopped&&!signal?.aborted;
+ async function flush(){
+  if(!alive()||active||!queued||(!queued.manual&&!visible()))return;
+  const wait=queued.manual?0:Math.max(0,interval-(now()-last));
+  if(wait){if(timer===null)timer=schedule(()=>{timer=null;void flush().catch(()=>{});},wait);return;}
+  clear();const job=queued,completion=queuedCompletion;queued=null;queuedCompletion=null;
+  active=true;activeCompletion=completion;last=now();
+  try{
+   const result=await read(job);completion?.resolve(alive()&&result!==false);
+   return result;
+  }catch(error){completion?.resolve(false);throw error;}
+  finally{active=false;activeCompletion=null;void flush().catch(()=>{});}
+ }
+ function request({manual=false,showSuccess=true,invalidate=false,config=false}={}){
+  if(!alive()||(!manual&&!invalidate&&(active||!visible())))return Promise.resolve(false);
+  queued={manual:manual||!!queued?.manual,showSuccess:(manual&&showSuccess)||!!queued?.showSuccess,...(config||queued?.config?{config:true}:{})};
+  if(!manual)return flush();
+  // Every manual caller in the same queued batch awaits the actual state read,
+  // not just the enqueue operation. One deferred per batch bounds bookkeeping.
+  if(!queuedCompletion){
+   let resolve;const promise=new Promise(done=>{resolve=done;});
+   queuedCompletion={promise,resolve};
+  }
+  const promise=queuedCompletion.promise;void flush().catch(()=>{});return promise;
+ }
+ if(signal?.aborted)stop();else signal?.addEventListener('abort',stop,{once:true});
+ return {request,stop,get pending(){return queued!==null;},get busy(){return active;}};
+}
+
+// Only the newest started read may publish a cache entry for its scope.
+// Finishing a newer request cannot resurrect an older ticket.
+export function createLatestReadGuard(){
+ const turns=new Map();
+ return {
+  begin(key){const token={};turns.set(key,token);return token;},
+  current(key,token){return turns.get(key)===token;},
+  finish(key,token){if(turns.get(key)===token)turns.delete(key);},
+  reset(){turns.clear();}
+ };
+}
+
+// Scoped notification, not another source of business truth. Listener errors
+// cannot abort the remaining subscribers or turn a good HTTP read into offline.
+export function subscribeReadListener(set,fn,signal){
+ if(signal?.aborted)return ()=>{};
+ const wrapped=(...args)=>{if(!signal?.aborted)return fn(...args);};
+ const remove=()=>{set.delete(wrapped);signal?.removeEventListener('abort',remove);};
+ set.add(wrapped);signal?.addEventListener('abort',remove,{once:true});
+ return remove;
+}
+export function runReadConsumer(fn,args=[],{active=()=>true,report=()=>{}}={}){
+ const failed=error=>{
+  if(active())try{report(error);}catch{}
+ };
+ if(!active())return;
+ try{
+  const result=fn(...args);
+  if(result!=null)void Promise.resolve(result).catch(failed);
+ }catch(error){failed(error);}
+}
+export function publishReadListeners(set,args=[],{active=()=>true,report=()=>{}}={}){
+ for(const fn of [...set]){
+  if(!active())break;
+  if(set.has(fn))runReadConsumer(fn,args,{active:()=>active()&&set.has(fn),report});
+ }
+}
+
+// Parse SSE framing, not business payloads. Heartbeats are not invalidations.
+// Partial events are discarded at disconnect; the reconnect reads full state.
+const STATE_EVENT_ID=/^fayo1-[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+// Optional IDs are scoped to one frame. Legacy or malformed IDs never suppress
+// a read. Payloads are not decoded, logged or applied as business state.
+export function createStateEventParser(onEvent,maxLength=131072){
+ let line='',skipLF=false,hasData=false,size=0,type='message',id=null,hasId=false;
+ function endLine(){
+  if(!line){
+   if(hasData)onEvent(type,id);
+   hasData=false;size=0;type='message';id=null;hasId=false;
+  }else if(line==='data'||line.startsWith('data:'))hasData=true;
+  else if(line.startsWith('event:')){const value=line.slice(6).trim();type=/^[a-z][a-z0-9-]{0,63}$/.test(value)?value:'message';}
+  else if(line==='id'||line.startsWith('id:')){
+   const value=line.slice(3).replace(/^ /,'');
+   id=!hasId&&STATE_EVENT_ID.test(value)?value:null;hasId=true;
+  }
+  line='';
+ }
+ return chunk=>{
+  for(const ch of chunk){
+   if(skipLF){skipLF=false;if(ch==='\n')continue;}
+   if(ch==='\n'||ch==='\r'){if(ch==='\r')skipLF=true;endLine();}
+   else{if(++size>maxLength)throw Error('SSE frame too large');line+=ch;}
+  }
+ };
+}
+// A bounded transport-only dedupe window. No business event replay or
+// assumption of contiguous ordering. Unknown and conflicting types are safe
+// full-resync hints, never an instruction to mutate data.
+export function createStateEventGate(invalidate,limit=256){
+ const seen=new Map();
+ return (type,id)=>{
+  if(id&&STATE_EVENT_ID.test(id)){
+   if(seen.has(id)){
+    if(seen.get(id)===type)return;
+    seen.delete(id);invalidate('resync');return;
+   }
+   seen.set(id,type);
+   if(seen.size>limit)seen.delete(seen.keys().next().value);
+  }
+  invalidate(type);
+ };
+}
+const STATE_EVENTS=new Set(['signal','bigmoney','pushed','similar','alert','close-snapshot','auction','release','holding','news','announcement']);
+export function stateEventReadOptions(type){
+ // Unknown future events and recovery re-read both existing authority views.
+ // Known market/business events still use the full state endpoint.
+ return {invalidate:true,config:!STATE_EVENTS.has(type)};
+}
+
+function waitStateReconnect(signal,ms=5000){
+ return new Promise(resolve=>{
+  if(signal.aborted){resolve();return;}
+  const done=()=>{clearTimeout(timer);signal.removeEventListener('abort',done);resolve();};
+  const timer=setTimeout(done,ms);signal.addEventListener('abort',done,{once:true});
+ });
+}
+
+// Existing authenticated fetch-based SSE. Bound headers and heartbeat silence;
+// reconnect with bounded backoff. Event contents never become business data.
+export async function followStateStream({signal,open,invalidate,observe=()=>{},wait=waitStateReconnect,
+ headerMs=15000,idleMs=60000,schedule=setTimeout,cancel=clearTimeout}){
+ let retryMs=5000;
+ const report=(kind,value)=>{try{observe(kind,value);}catch{}};
+ const accept=createStateEventGate(invalidate);
+ while(!signal.aborted){
+  let response,reader,timer=null,reason='network';report('opening');
+  const attempt=new AbortController();
+  const clear=()=>{if(timer!==null){cancel(timer);timer=null;}};
+  const stop=()=>{attempt.abort();try{void reader?.cancel()?.catch(()=>{});}catch{}};
+  const arm=ms=>{clear();timer=schedule(()=>{reason=reader?'idle-timeout':'header-timeout';stop();},ms);};
+  signal.addEventListener('abort',stop,{once:true});
+  try{
+   arm(headerMs);response=await open(attempt.signal);
+   if(signal.aborted)break;
+   if(attempt.signal.aborted)throw Error('SSE unavailable');
+   if(!response.ok){reason=response.status===401||response.status===403?'authorization':'http';throw Error('SSE unavailable');}
+   if(!response.headers.get('content-type')?.includes('text/event-stream')){reason='content-type';throw Error('SSE unavailable');}
+   if(!response.body){reason='empty-body';throw Error('SSE unavailable');}
+   reader=response.body.getReader();report('connected');
+   const decoder=new TextDecoder(),parse=createStateEventParser((type,id)=>{if(!signal.aborted&&!attempt.signal.aborted)accept(type,id);});
+   invalidate('resync');arm(idleMs);
+   while(!signal.aborted&&!attempt.signal.aborted){
+    const {value,done}=await reader.read();if(signal.aborted||attempt.signal.aborted)break;if(done){reason='eof';break;}
+    if(value?.length){retryMs=5000;arm(idleMs);report('activity',value.byteLength);try{parse(decoder.decode(value,{stream:true}));}catch(error){reason='parse';throw error;}}
+   }
+  }catch(error){/* authoritative read rechecks authorization */}
+  finally{
+   clear();signal.removeEventListener('abort',stop);attempt.abort();
+   try{const cancelled=reader?reader.cancel():response?.body?.cancel();void cancelled?.catch(()=>{});}catch{}
+   try{reader?.releaseLock();}catch{}
+  }
+  if(signal.aborted)break;
+  report('fault',reason);report('retry',retryMs);invalidate('disconnect');await wait(signal,retryMs);retryMs=Math.min(60000,retryMs*2);
+ }
+ report('stopped');
+}
+
+
+// Session-local, in-flight-only GET sharing. No durable cache, no mutation
+// coalescing, no cross-session result reuse. Invalidation precedes new reads.
+export function createSessionRead({read,signal}){
+ let flight=null,epoch=0,closed=false;
+ const aborted=()=>new DOMException('读取已取消','AbortError');
+ function invalidate(){epoch++;const old=flight;flight=null;old?.controller.abort();}
+ function stop(){closed=true;invalidate();signal?.removeEventListener('abort',stop);}
+ if(signal?.aborted)stop();else signal?.addEventListener('abort',stop,{once:true});
+ function request(caller){
+  if(closed||caller?.aborted)return Promise.reject(aborted());
+  if(!flight){
+   const entry={controller:new AbortController(),epoch,waiters:0};flight=entry;
+   entry.promise=Promise.resolve().then(()=>{
+    if(entry.controller.signal.aborted)throw aborted();return read(entry.controller.signal);
+   }).finally(()=>{if(flight===entry)flight=null;});
+  }
+  const entry=flight;entry.waiters++;
+  return new Promise((resolve,reject)=>{
+   let settled=false;
+   const finish=(ok,value)=>{
+    if(settled)return;settled=true;caller?.removeEventListener('abort',cancel);entry.controller.signal.removeEventListener('abort',cancel);
+    if(--entry.waiters===0&&flight===entry)invalidate();
+    if(ok)resolve(value);else reject(value);
+   };
+   const cancel=()=>finish(false,aborted());
+   caller?.addEventListener('abort',cancel,{once:true});entry.controller.signal.addEventListener('abort',cancel,{once:true});
+   entry.promise.then(value=>{
+    if(closed||entry.epoch!==epoch||caller?.aborted||entry.controller.signal.aborted)cancel();else finish(true,value);
+   },error=>finish(false,error));
+  });
+ }
+ return {request,invalidate,stop};
+}
+
+
+// Bounded, session-local transport receipts. Never store URLs, payloads,
+// credentials, exception messages or business data. No network or writes.
+export function createTransportMonitor({clock=()=>performance.now(),wall=()=>Date.now()}={}){
+ const cap=64;let epoch=0,sequence=0,pending=0,rows=[],stream={state:'unknown',active:0,bytes:0,attempts:0,lastReceivedAt:null,reason:null,retryMs:null};
+ const validTime=n=>Number.isFinite(n)&&n>=0?n:null;
+ const classify=p=>p==='/api/state'?'snapshot':p==='/api/config'||p==='/api/settings/feishu'?'configuration':p==='/api/fast-stock-moves'?'fast-market':p==='/api/kline'?'history':p.startsWith('/api/lock/')?'authorization':p.startsWith('/api/research/')?'research':p.startsWith('/api/')?'other-api':'asset';
+ const outcomes=new Set(['ok','network','decode','denied','http','business','cancelled','timeout']);
+ const streamReasons=new Set(['network','header-timeout','idle-timeout','http','authorization','content-type','empty-body','eof','parse']);
+ function reset(){epoch++;sequence=0;pending=0;rows=[];stream={state:'unknown',active:0,bytes:0,attempts:0,lastReceivedAt:null,reason:null,retryMs:null};}
+ function begin(path,method){
+  const turn=epoch,id='r'+(++sequence),scope=classify(path),kind=method==='GET'?'read':'operation',start=clock();pending++;let done=false;
+  return (outcome,status)=>{
+   if(done||turn!==epoch)return;done=true;pending--;
+   const elapsed=clock()-start;
+   rows.push({id,scope,kind,outcome:outcomes.has(outcome)?outcome:'network',status:Number.isInteger(status)&&status>=100&&status<=599?status:null,ms:validTime(elapsed)===null?null:Math.round(elapsed),receivedAt:validTime(wall())});
+   if(rows.length>cap)rows.shift();
+  };
+ }
+ function observe(kind,value){
+  if(kind==='opening'){stream.state='connecting';stream.active=0;stream.attempts++;stream.retryMs=null;}
+  else if(kind==='connected'){stream.state='connected';stream.active=1;stream.reason=null;}
+  else if(kind==='activity'){stream.lastReceivedAt=validTime(wall());if(Number.isSafeInteger(value)&&value>=0)stream.bytes=Math.min(Number.MAX_SAFE_INTEGER,stream.bytes+value);}
+  else if(kind==='fault'){stream.active=0;stream.reason=streamReasons.has(value)?value:'network';}
+  else if(kind==='retry'){stream.state='retry';stream.active=0;stream.retryMs=Number.isInteger(value)&&value>=0&&value<=60000?value:null;}
+  else if(kind==='stopped'){stream.state='stopped';stream.active=0;stream.retryMs=null;}
+ }
+ function snapshot(){
+  const groups={};for(const r of rows){const g=groups[r.scope]||{samples:0,success:0,failed:0,cancelled:0};g.samples++;if(r.outcome==='ok')g.success++;else if(r.outcome==='cancelled')g.cancelled++;else g.failed++;groups[r.scope]=g;}
+  const times=rows.filter(r=>r.ms!==null&&r.outcome==='ok'&&r.kind==='read').map(r=>r.ms).sort((a,b)=>a-b);
+  return {scope:'current-browser-session',pending,windowSize:rows.length,capacity:cap,p95Ms:times.length?times[Math.ceil(times.length*.95)-1]:null,groups,stream:{...stream},recent:rows.slice(-8).reverse().map(r=>({...r}))};
+ }
+ return {begin,observe,reset,snapshot};
+}
+
+
+export function createNetworkStream({run,signal,network=globalThis.window,onError=()=>{}}){
+ let current=null,stopped=false,wanted=false;
+ const online=()=>network?.navigator?.onLine!==false;
+ const active=()=>!stopped&&!signal?.aborted;
+ const close=()=>{wanted=false;current?.abort();};
+ const start=()=>{
+  if(!active()||!online())return;
+  if(current){if(current.signal.aborted)wanted=true;return;}
+  wanted=true;
+  const attempt=new AbortController();current=attempt;wanted=false;
+  void Promise.resolve().then(()=>{
+   if(!active()||attempt.signal.aborted)return;
+   return run(attempt.signal);
+  }).catch(error=>{
+   if(active()&&!attempt.signal.aborted)try{onError(error);}catch{}
+  }).finally(()=>{
+   if(current!==attempt)return;
+   current=null;
+   // Reconnect only after a newly observed online event, not a busy loop
+   // when the underlying runner itself unexpectedly terminates.
+   if(wanted&&active()&&online())start();
+  });
+ };
+ function stop(){
+  if(stopped)return;stopped=true;close();
+  signal?.removeEventListener('abort',stop);
+  network?.removeEventListener('online',start);network?.removeEventListener('offline',close);
+ }
+ if(signal?.aborted){stop();return stop;}
+ signal?.addEventListener('abort',stop,{once:true});
+ network?.addEventListener('online',start);network?.addEventListener('offline',close);
+ start();return stop;
+}
+
+
+// A hint only schedules an authoritative read. Missing, stale or equal hints
+// never establish configuration validity. Bound repeated mismatch recovery.
+export function createRevisionHintGate({now=()=>performance.now(),interval=15000}={}){
+ let observed=null,last=-Infinity;
+ const valid=value=>Number.isSafeInteger(value)&&value>=0;
+ return {
+  shouldRead(hint,confirmed,{force=false}={}){
+   if(!force&&(!valid(hint)||hint===confirmed))return false;
+   const at=now();
+   if(!Number.isFinite(at))return force;
+   if(!force&&hint===observed&&at-last<interval)return false;
+   observed=valid(hint)?hint:null;last=at;
+   return true;
+  },
+  reset(){observed=null;last=-Infinity;}
+ };
 }

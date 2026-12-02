@@ -1,0 +1,25 @@
+{
+  "checkout": "/workspace/fayo-ui-integration",
+  "sha": "bf538773d161aa2f5879466e927bc902c9808644",
+  "V6_BO": "4953bd2f04a81364b71ab07b1d8f75a7227324b2",
+  "args": [
+    "node",
+    "--test",
+    "V6_BO/scripts/build-fayo-static.test.js"
+  ],
+  "start": "2026-12-02T06:14:43.489148+00:00",
+  "end": "2026-12-02T06:14:45.947665+00:00",
+  "wallSeconds": 2.4585635920000186,
+  "cpuSeconds": 2.766476,
+  "peakProcessRssKiB": 261376,
+  "exitCode": 0,
+  "logSha256": "28b356c01001b92e72f2635936b1ff02f43ffebd7e61a4160da304a10bdbe01f",
+  "rawSha256": "28b356c01001b92e72f2635936b1ff02f43ffebd7e61a4160da304a10bdbe01f",
+  "gzipSha256": "6a9b987d0595fc4111c4199f98a72601e5bab0955b123020941368f4e98d2a3c",
+  "tests": {
+    "total": 14,
+    "pass": 14,
+    "fail": 0,
+    "skip": 0
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "baseAssembly": "bf538773d161aa2f5879466e927bc902c9808644",
+  "environment": {
+    "software": "Chromium/Playwright，Linux，无外联网的原Node HTTP临时私有服务及邮箱",
+    "physicalDevice": false,
+    "productionAccountOpened": false,
+    "productionHooksRead": false,
+    "realNotifications": 0
+  },
+  "historicalBefore": {
+    "source": "ebc5dea6de722969a37f9c8404b660f3399bb92b",
+    "github": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46817839255",
+    "isolatedUnforced": {
+      "rawSha256": "130ab6df6d6303f14ca14a8767030bd0ee5102475394c007a9302df66ec32c2e",
+      "output": "Nova settings browser passed at 1440 and 390: bind, cancel, real persisted preference, invalid-channel rejection, candidate receipt, new-device and recovery OTP via isolated mailbox."
+    },
+    "oldResponseAndNewAuthorizedEdit": {
+      "rawSha256": "761364f39388cfba0672172d45099219128ffb5b360234dbdfff0109014be629",
+      "output": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n  - waiting for getByText('候选通道确认码错误。', { exact: true }) to be visible"
+    },
+    "schedule": "既有#/settings/channels候选挂起后触发离线/恢复，保留已取得的旧GET直至错误码可见；独立编辑客户端变更普通设置触发GET及原DOM重绘。旧源错误提示随后消失。"
+  },
+  "assembledBefore": {
+    "siblingClearance": {
+      "rawSha256": "54c8883c4704707081576c231bd182da67dd089d296a0badebfcd475e7e77206",
+      "output": "The expression evaluated to a falsy value:\n\n  assert.ok(await page.getByText(/另一通道未保存的安全输入已清除/).isVisible())"
+    },
+    "prohibitedProbe": {
+      "rawSha256": "52e8b6d2353a0e31c3fd54b0e511e6c612f565c179ef00782a12cff0e246def5",
+      "output": "a rejected paste must never test the inherited original public route\n\n1 !== 0"
+    },
+    "actualAffectedCode": "仅有初次清稿回执修复的组合，原paste仍未登记dirty。真实Ctrl+V拒绝CRLF后，第二编辑配置修订和DOM重绘，显式测试动作向既已保存的公共路由发起1个POST。外网从未连接。"
+  },
+  "after": [
+    {
+      "run": {
+        "rawSha256": "724115a57866688f03ca77eb6fda5c513a063d7335ba02ef02c2476f4e3e7855",
+        "output": "Nova settings browser passed at 1440 and 390: bind, cancel, real persisted preference, invalid-channel rejection, candidate receipt, new-device and recovery OTP via isolated mailbox."
+      },
+      "candidate": {
+        "entry": "/m",
+        "width": 390,
+        "afterPublic": {
+          "revision": 4,
+          "httpStatus": 200,
+          "candidatePending": false
+        },
+        "afterWrong": {
+          "revision": 8,
+          "httpStatus": 200,
+          "candidatePending": true
+        },
+        "privateConfigured": false,
+        "publicConfigured": true,
+        "candidatePending": true,
+        "privateRejectionVisible": true,
+        "siblingDraftClearanceVisible": true,
+        "mailboxDeltaOnRead": 0
+      },
+      "preventedSavedRouteTest": {
+        "width": 390,
+        "entry": "/m",
+        "authorityRevision": 5,
+        "postCount": 0,
+        "rejectedDraftPreserved": true,
+        "publicRouteConfigured": true,
+        "configReadStatus": 200
+      },
+      "paste": {
+        "width": 390,
+        "route": "/m",
+        "realChromiumPaste": true,
+        "crlfRejected": true,
+        "lfRejected": true,
+        "trailingSpaceUnchanged": true,
+        "optionalSlashUnchanged": true,
+        "invalidDraftPosts": 0
+      },
+      "screenshot": {
+        "path": "candidate-rejection-390.png",
+        "bytes": 82991,
+        "sha256": "2cc3b269db35b6c677ad83a0c0bdaab056472d6393f0f540a855591c97e37038"
+      }
+    },
+    {
+      "run": {
+        "rawSha256": "3d468de4131c2f98338fd92ba3bfc4c2aa74fd62489e2ea26f47b4db33bb064b",
+        "output": "Nova settings browser passed at 1440 and 390: bind, cancel, real persisted preference, invalid-channel rejection, candidate receipt, new-device and recovery OTP via isolated mailbox."
+      },
+      "candidate": {
+        "entry": "/",
+        "width": 1440,
+        "afterPublic": {
+          "revision": 4,
+          "httpStatus": 200,
+          "candidatePending": false
+        },
+        "afterWrong": {
+          "revision": 8,
+          "httpStatus": 200,
+          "candidatePending": true
+        },
+        "privateConfigured": false,
+        "publicConfigured": true,
+        "candidatePending": true,
+        "privateRejectionVisible": true,
+        "siblingDraftClearanceVisible": true,
+        "mailboxDeltaOnRead": 0
+      },
+      "preventedSavedRouteTest": {
+        "width": 1440,
+        "entry": "/",
+        "authorityRevision": 5,
+        "postCount": 0,
+        "rejectedDraftPreserved": true,
+        "publicRouteConfigured": true,
+        "configReadStatus": 200
+      },
+      "paste": {
+        "width": 1440,
+        "route": "/",
+        "realChromiumPaste": true,
+        "crlfRejected": true,
+        "lfRejected": true,
+        "trailingSpaceUnchanged": true,
+        "optionalSlashUnchanged": true,
+        "invalidDraftPosts": 0
+      },
+      "screenshot": {
+        "path": "candidate-rejection-1440.png",
+        "bytes": 79755,
+        "sha256": "b7c2d65618411ad5be47266967246f316527323fb459d65c1a891e9488d102fd"
+      }
+    }
+  ],
+  "operations": {
+    "rawSha256": "9c740310ae29b2b2be5160018e5357fee4b9ee96a00b4471b2865d287877d29b",
+    "output": "FAYO operations: 19 native views, 6 live state projections, changed-only preference writes, viewer privacy, navigation zero-writes, 4 frozen confirmation plans, authority context invalidation, first-password setup, weekend news refresh, dirty-form retention, and 38 narrow-screen route layouts passed."
+  },
+  "commands": [
+    "node V6_BO/scripts/fayo-settings-browser-check.js",
+    "node V6_BO/scripts/fayo-settings-browser-check.js --candidate-desktop",
+    "node V6_BO/scripts/fayo-operations-browser-check.js",
+    "node V6_BO/scripts/fayo-settings-rollback-rehearsal.js <base-36f9daab-V6_BO-source> V6_BO"
+  ],
+  "screenshotRetention": "本表给出原运行中生成PNG的摘要与文件名。使用FAYO_SETTINGS_QA_DIR指定输出目录复跑相同页面；重新运行的时钟和视图内容可能变化。"
+}

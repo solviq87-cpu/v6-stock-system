@@ -1,0 +1,368 @@
+{
+  "browser": "156.0.8078.79",
+  "scope": "isolated synthetic browser rendered glyphs",
+  "samples": [
+    {
+      "width": 390,
+      "key": "score",
+      "i": 0,
+      "retries": [],
+      "status": "pass",
+      "threshold": 3,
+      "ink": [
+        255,
+        243,
+        250
+      ],
+      "worstBackground": [
+        17,
+        26,
+        49
+      ],
+      "minRatio": 15.998,
+      "maxRatio": 15.998,
+      "glyphPixels": 449
+    },
+    {
+      "width": 390,
+      "key": "scoreLabel",
+      "i": 0,
+      "retries": [],
+      "status": "pass",
+      "threshold": 4.5,
+      "ink": [
+        188,
+        210,
+        235
+      ],
+      "worstBackground": [
+        17,
+        26,
+        49
+      ],
+      "minRatio": 11.149,
+      "maxRatio": 11.149,
+      "glyphPixels": 190
+    },
+    {
+      "width": 390,
+      "key": "stockBasis",
+      "i": 0,
+      "retries": [],
+      "status": "pass",
+      "threshold": 4.5,
+      "ink": [
+        174,
+        198,
+        223
+      ],
+      "worstBackground": [
+        19,
+        41,
+        67
+      ],
+      "minRatio": 8.376,
+      "maxRatio": 8.794,
+      "glyphPixels": 936
+    },
+    {
+      "width": 390,
+      "key": "stockBasis",
+      "i": 1,
+      "retries": [],
+      "status": "pass",
+      "threshold": 4.5,
+      "ink": [
+        174,
+        198,
+        223
+      ],
+      "worstBackground": [
+        19,
+        41,
+        67
+      ],
+      "minRatio": 8.376,
+      "maxRatio": 8.794,
+      "glyphPixels": 936
+    },
+    {
+      "width": 390,
+      "key": "stockBasis",
+      "i": 2,
+      "retries": [],
+      "status": "pass",
+      "threshold": 4.5,
+      "ink": [
+        174,
+        198,
+        223
+      ],
+      "worstBackground": [
+        19,
+        41,
+        67
+      ],
+      "minRatio": 8.376,
+      "maxRatio": 8.794,
+      "glyphPixels": 936
+    },
+    {
+      "width": 390,
+      "key": "chartTicks",
+      "i": 0,
+      "retries": [],
+      "status": "pass",
+      "threshold": 4.5,
+      "ink": [
+        101,
+        91,
+        101
+      ],
+      "worstBackground": [
+        255,
+        255,
+        255
+      ],
+      "minRatio": 6.486,
+      "maxRatio": 6.486,
+      "glyphPixels": 110
+    },
+    {
+      "width": 390,
+      "key": "chartTicks",
+      "i": 1,
+      "retries": [],
+      "status": "pass",
+      "threshold": 4.5,
+      "ink": [
+        101,
+        91,
+        101
+      ],
+      "worstBackground": [
+        255,
+        255,
+        255
+      ],
+      "minRatio": 6.486,
+      "maxRatio": 6.486,
+      "glyphPixels": 93
+    },
+    {
+      "width": 390,
+      "key": "chartTicks",
+      "i": 2,
+      "retries": [],
+      "status": "pass",
+      "threshold": 4.5,
+      "ink": [
+        101,
+        91,
+        101
+      ],
+      "worstBackground": [
+        255,
+        255,
+        255
+      ],
+      "minRatio": 6.486,
+      "maxRatio": 6.486,
+      "glyphPixels": 107
+    },
+    {
+      "width": 390,
+      "key": "chartTicks",
+      "i": 3,
+      "retries": [],
+      "status": "pass",
+      "threshold": 4.5,
+      "ink": [
+        101,
+        91,
+        101
+      ],
+      "worstBackground": [
+        255,
+        255,
+        255
+      ],
+      "minRatio": 6.486,
+      "maxRatio": 6.486,
+      "glyphPixels": 96
+    },
+    {
+      "width": 390,
+      "key": "chartTicks",
+      "i": 4,
+      "retries": [],
+      "status": "pass",
+      "threshold": 4.5,
+      "ink": [
+        101,
+        91,
+        101
+      ],
+      "worstBackground": [
+        255,
+        255,
+        255
+      ],
+      "minRatio": 6.486,
+      "maxRatio": 6.486,
+      "glyphPixels": 106
+    },
+    {
+      "width": 1366,
+      "key": "score",
+      "i": 0,
+      "retries": [],
+      "status": "pass",
+      "threshold": 3,
+      "ink": [
+        255,
+        243,
+        250
+      ],
+      "worstBackground": [
+        17,
+        26,
+        49
+      ],
+      "minRatio": 15.998,
+      "maxRatio": 15.998,
+      "glyphPixels": 659
+    },
+    {
+      "width": 1366,
+      "key": "scoreLabel",
+      "i": 0,
+      "retries": [],
+      "status": "pass",
+      "threshold": 4.5,
+      "ink": [
+        188,
+        210,
+        235
+      ],
+      "worstBackground": [
+        17,
+        26,
+        49
+      ],
+      "minRatio": 11.149,
+      "maxRatio": 11.149,
+      "glyphPixels": 185
+    },
+    {
+      "width": 1366,
+      "key": "stockBasis",
+      "status": "absent-in-layout"
+    },
+    {
+      "width": 1366,
+      "key": "chartTicks",
+      "i": 0,
+      "retries": [],
+      "status": "pass",
+      "threshold": 4.5,
+      "ink": [
+        101,
+        91,
+        101
+      ],
+      "worstBackground": [
+        255,
+        255,
+        255
+      ],
+      "minRatio": 6.486,
+      "maxRatio": 6.486,
+      "glyphPixels": 125
+    },
+    {
+      "width": 1366,
+      "key": "chartTicks",
+      "i": 1,
+      "retries": [],
+      "status": "pass",
+      "threshold": 4.5,
+      "ink": [
+        101,
+        91,
+        101
+      ],
+      "worstBackground": [
+        255,
+        255,
+        255
+      ],
+      "minRatio": 6.486,
+      "maxRatio": 6.486,
+      "glyphPixels": 114
+    },
+    {
+      "width": 1366,
+      "key": "chartTicks",
+      "i": 2,
+      "retries": [],
+      "status": "pass",
+      "threshold": 4.5,
+      "ink": [
+        101,
+        91,
+        101
+      ],
+      "worstBackground": [
+        255,
+        255,
+        255
+      ],
+      "minRatio": 6.486,
+      "maxRatio": 6.486,
+      "glyphPixels": 130
+    },
+    {
+      "width": 1366,
+      "key": "chartTicks",
+      "i": 3,
+      "retries": [],
+      "status": "pass",
+      "threshold": 4.5,
+      "ink": [
+        101,
+        91,
+        101
+      ],
+      "worstBackground": [
+        255,
+        255,
+        255
+      ],
+      "minRatio": 6.486,
+      "maxRatio": 6.486,
+      "glyphPixels": 124
+    },
+    {
+      "width": 1366,
+      "key": "chartTicks",
+      "i": 4,
+      "retries": [],
+      "status": "pass",
+      "threshold": 4.5,
+      "ink": [
+        101,
+        91,
+        101
+      ],
+      "worstBackground": [
+        255,
+        255,
+        255
+      ],
+      "minRatio": 6.486,
+      "maxRatio": 6.486,
+      "glyphPixels": 137
+    }
+  ]
+}

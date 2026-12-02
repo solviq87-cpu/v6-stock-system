@@ -230,3 +230,11 @@ export function projectRiskNotificationHistory(report){
  return {status:result.some(g=>g.status==='unknown')?'partial':'historical-only',totalGroups:archive.groups.length,
   omittedGroups:archive.groups.length-result.length,groups:result,actualWarningEffectCertified:false,canTrade:false};
 }
+
+// Evidence availability is independent of the risk outcome. Missing legacy
+// contract fields are unknown, not an empty verified list of required inputs.
+export function riskMissingFields(contract){
+ const values=contract?.missing;
+ return Array.isArray(values)&&values.every(v=>typeof v==='string'&&v.trim())?values:null;
+}
+export function riskSummaryCount(value){return Number.isSafeInteger(value)&&value>=0?String(value):'未知';}
