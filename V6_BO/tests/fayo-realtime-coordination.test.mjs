@@ -178,7 +178,7 @@ test('actual app state reader preserves a successful transport read when compone
  const start=source.indexOf('async function readState('),end=source.indexOf('\nfunction cancelFastRead(',start);
  assert.ok(start>=0&&end>start);
  const controller=new AbortController(),received={dashboard:{rows:[{code:'600001'},{code:'600002'}]}},errors=[],calls=[];
- const sandbox={role:'edit',sessionController:controller,state:null,online:false,lastRead:0,lastReadMonotonic:0,Date,performance,
+ const sandbox={channelReader:null,role:'edit',sessionController:controller,state:null,online:false,lastRead:0,lastReadMonotonic:0,Date,performance,
   logout:()=>{calls.push('logout');sandbox.role=null;},
   api:async()=>received,assertAuthoritySnapshot,retainMarket,rowsFrom:v=>Array.isArray(v)?v:[],
   quoteTrail:{add:row=>{if(row.code==='600001')throw Error('bad row');calls.push(row.code);}},
@@ -192,6 +192,7 @@ test('actual app state reader preserves a successful transport read when compone
  await turn();
  assert.equal(sandbox.state,received);assert.equal(sandbox.online,true);assert.ok(sandbox.lastRead>0);
  assert.ok(calls.includes('cancel fast')&&calls.includes('invalidate config')&&calls.includes('600002')&&calls.includes('healthy card'));assert.ok(errors.includes('view')&&errors.includes('drawer'));
+ assert.ok(!errors.includes('channels'),'an absent channel reader must not report a callback failure');
  const stamp=sandbox.lastRead;sandbox.api=async()=>[];
  assert.equal(await read({manual:true,showSuccess:false},controller),false);
  assert.equal(sandbox.online,false);assert.equal(sandbox.state,received);assert.equal(sandbox.lastRead,stamp);

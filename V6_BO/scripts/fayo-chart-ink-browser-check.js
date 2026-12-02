@@ -79,7 +79,7 @@ async function main() {
   try {
     browser = await chromium.launch({executablePath:process.env.V6_UI_BROWSER || '/usr/bin/chromium', args:['--no-sandbox','--disable-dev-shm-usage']});
     const origin = 'http://127.0.0.1:' + server.address().port;
-    const samples = [];
+    const samples = [], closingStockAliases = [];
     for (const width of [390,1366]) {
       const context = await browser.newContext({viewport:{width,height:900}, serviceWorkers:'block'});
       await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
@@ -112,9 +112,34 @@ async function main() {
           samples.push({width,key,i,retries,...measurement});
         }
       }
+      await page.goto(origin + (width === 390 ? '/m' : '/') + '#/pulse/review');
+      const price = page.locator('.fy-close-stocks .fy-button.quiet b.fy-positive').first();
+      await price.waitFor({state:'visible'});
+      const aliasColors = await price.evaluate(el => {
+        const saved = el.className, rows = [];
+        const scopedRules = [...document.styleSheets].flatMap(sheet=>[...sheet.cssRules])
+          .filter(rule=>rule.selectorText?.includes('.fy-close-stocks .fy-button.quiet') && rule.style.color);
+        try {
+          for (const alias of ['fy-positive','fy-up','fy-negative','fy-down']) {
+            el.className = alias;
+            const ink = getComputedStyle(el).color;
+            const paper = getComputedStyle(el.closest('button')).backgroundColor;
+            const scopedMatch=scopedRules.some(rule=>el.matches(rule.selectorText));
+            el.classList.add('fy-role-badge');
+            rows.push({alias,ink,paper,scopedMatch,excludedBadge:!scopedRules.some(rule=>el.matches(rule.selectorText))});
+          }
+        } finally {el.className = saved;}
+        return rows;
+      });
+      for (const [index,row] of aliasColors.entries()) {
+        assert.equal(row.ink,index<2?'rgb(140, 30, 47)':'rgb(16, 79, 56)');
+        assert.equal(row.paper,'rgb(242, 238, 234)');
+        assert.ok(row.scopedMatch && row.excludedBadge);
+      }
+      closingStockAliases.push({width,scope:'same rendered quiet control, equivalent class variants',aliasColors});
       await context.close();
     }
-    console.log(JSON.stringify({browser: browser.version(),scope:'isolated synthetic browser rendered glyphs',samples},null,2));
+    console.log(JSON.stringify({browser: browser.version(),scope:'isolated synthetic browser rendered glyphs',samples,closingStockAliases},null,2));
     assert.ok(samples.some(r => r.key === 'chartTicks' && r.glyphPixels), 'SVG text must be painted and measured');
     assert.ok(samples.some(r => r.key === 'stockBasis' && r.glyphPixels), 'stock text must be painted and measured');
     assert.ok(samples.some(r => r.key === 'score' && r.glyphPixels), 'ring must be painted and measured');
