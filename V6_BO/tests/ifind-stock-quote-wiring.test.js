@@ -46,3 +46,11 @@ for(const variant of ['agree','aging','optional-failure'])test('explicit CLI thr
  else if(variant==='optional-failure'){assert.equal(r.referencePrice,10.01);assert.equal(source.status,'unavailable');assert.equal(source.inConsensus,false);assert.equal(r.supportingProviders.length,3);}
  else {assert.equal(r.referencePrice,10.01);assert.ok(r.supportingProviders.includes('ifind'));assert.equal(source.receivedAt,now);assert.equal(source.quoteAt,now-1000);assert.equal(source.inConsensus,true);}
 });
+
+test('configured shared budget participates in default CLI without --ifind',async()=>{
+ let calls=0;
+ const r=await run(['600000'],{env:{V6_IFIND_BUDGET_FILE:'/private/fixture.json'},
+  readBudgeted:async code=>{calls++;assert.equal(code,'600000');return {id:'ifind',status:'unconfigured',requestAttempted:false,dataVol:null};},
+  fetchIfind:()=>{throw Error('legacy branch');},check:async o=>{assert.equal(o.extraSources[0].id,'ifind');return {canTrade:false};}});
+ assert.equal(calls,1);assert.equal(r.ifindProbe.requestAttempted,false);
+});

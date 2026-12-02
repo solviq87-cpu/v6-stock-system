@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {fetchIfindStockQuote,parseQuote}=require('../src/core/ifind-stock-quote');
+const {fetchIfindStockQuote,parseQuote,createBudgetedIfindQuote}=require('../src/core/ifind-stock-quote');
 const now=Date.parse('2026-12-03T09:35:00+08:00');
 const sample=()=>({errorcode:0,dataVol:4,tables:[{thscode:'600000.SH',table:{tradeDate:['2026-12-03'],tradeTime:['09:34:59'],latest:[10.01],preClose:[10]}}]});
 const settings={code:'600000',token:'FIXTURE_TOKEN',freePlanConfirmed:true,remainingCells:4,clock:()=>now};
@@ -38,4 +38,32 @@ test('original bundled calendar refuses a weekday beyond its coverage',async()=>
 test('receipt clock jumping to another session day cannot return a quote',async()=>{
  let n=0;const out=await fetchIfindStockQuote({...settings,clock:()=>n++===0?now:now+86400000,fetchImpl:async()=>response(sample())});
  assert.equal(out.status,'unavailable');assert.equal(out.quote,null);assert.equal(out.requestAttempted,true);
+});
+
+const budgetEnv={V6_IFIND_ACCESS_TOKEN:'FIXTURE_TOKEN',V6_IFIND_FREE_PLAN_CONFIRMED:'1',V6_IFIND_BUDGET_FILE:'/private/fixture.json'};
+const budgetClock={clock:()=>now,isOpenDay:()=>true};
+test('configured free grant is used without a separate enable flag',async()=>{
+ let reservations=0,calls=0;
+ const read=createBudgetedIfindQuote({env:budgetEnv,governor:{run:async(u,fn)=>fn(),checkResponse(){}},
+  reserve:(file,at)=>{assert.equal(file,budgetEnv.V6_IFIND_BUDGET_FILE);assert.equal(at,now);return ++reservations===1;},
+  fetchImpl:async()=>{calls++;return response(sample());}});
+ assert.equal((await read('600000',budgetClock)).status,'fresh-unverified');
+ const depleted=await read('600000',budgetClock);assert.equal(depleted.requestAttempted,false);assert.equal(depleted.reason,'free-budget-unavailable');assert.equal(calls,1);
+});
+test('missing entitlement or governor denial never spends quota',async()=>{
+ let reservations=0,calls=0;
+ for(const env of [{},{...budgetEnv,V6_IFIND_FREE_PLAN_CONFIRMED:'0'},{...budgetEnv,V6_IFIND_BUDGET_FILE:''},budgetEnv]){
+  const read=createBudgetedIfindQuote({env,governor:{run:async()=>{throw Error('restricted');},checkResponse(){}},
+   reserve:()=>{reservations++;return true;},fetchImpl:async()=>{calls++;return response(sample());}});
+  assert.equal((await read('600000',budgetClock)).requestAttempted,false);
+ }
+ assert.equal(calls,0);assert.equal(reservations,0);
+});
+test('a failed physical request consumes a reservation without retries',async()=>{
+ let reservations=0,calls=0;
+ const read=createBudgetedIfindQuote({env:budgetEnv,governor:{run:async(u,fn)=>fn(),checkResponse(){}},
+  reserve:()=>++reservations===1,fetchImpl:async()=>{calls++;throw Error('network');}});
+ assert.equal((await read('600000',budgetClock)).requestAttempted,true);
+ assert.equal((await read('600000',budgetClock)).requestAttempted,false);
+ assert.equal(calls,1);assert.equal(reservations,2);
 });

@@ -65,4 +65,34 @@ async function fetchIfindStockQuote({code,token,freePlanConfirmed=false,remainin
  }catch{return {...base,status:'unavailable',requestAttempted:true,reason:'provider-or-contract-failure'};}
  finally{clearTimeout(timer);controller.abort();}
 }
-module.exports={fetchIfindStockQuote,parseQuote};
+// Default automatic use after actual free entitlement and a persistent grant
+// are configured. No separate enable switch. A failed physical request does
+// not refund reserved cells, and the original governor owns request starts.
+function createBudgetedIfindQuote({env=process.env,governor=require('./market-request-governor').marketRequests,fetchImpl=globalThis.fetch,reserve=require('./ifind-free-budget').reserveIfindCells}={}){
+ const empty=(reason,status='unconfigured')=>({id:'ifind',status,reason,quote:null,requestAttempted:false,dataVol:null,canTrade:false,canNotify:false,canTrain:false,verifiedLive:false});
+ return async function read(code,{clock=Date.now,isOpenDay=()=>false}={}){
+  const token=env.V6_IFIND_ACCESS_TOKEN;
+  if(!token)return empty('credentials-required');
+  if(env.V6_IFIND_FREE_PLAN_CONFIRMED!=='1')return empty('free-entitlement-or-budget-unconfirmed');
+  const file=env.V6_IFIND_BUDGET_FILE;
+  if(typeof file!=='string'||!file)return empty('free-budget-unavailable');
+  let physical=false,blockedReason='provider-request-blocked';
+  const started=clock();
+  const result=await fetchIfindStockQuote({code,token,freePlanConfirmed:true,remainingCells:4,clock,
+   fetchImpl:(url,options)=>governor.run(url,async()=>{
+    options.signal.throwIfAborted();
+    const at=clock();
+    if(!validClock(started)||!validClock(at)||at<started||chinaDay(at)!==chinaDay(started)||!weekdaySession(at)||!isOpenDay(at)){
+     blockedReason='outside-weekday-session';throw Error('probe session closed');
+    }
+    if(!reserve(file,at)){blockedReason='free-budget-unavailable';throw Error('free allowance unavailable');}
+    physical=true;
+    const response=await fetchImpl(url,options);
+    governor.checkResponse(url,response.status,response.headers);
+    return response;
+   })});
+  if(result.requestAttempted&&!physical)return empty(blockedReason,'unavailable');
+  return result;
+ };
+}
+module.exports={fetchIfindStockQuote,parseQuote,createBudgetedIfindQuote};
