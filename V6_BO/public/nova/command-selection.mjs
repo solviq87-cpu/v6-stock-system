@@ -360,7 +360,9 @@ export function createCommandSelection(ctx) {
       const use=button(template.raw,()=>setCommand(template.raw),'quiet');
       const remove=button('删除模板',()=>removeTemplate(template),'quiet');
       remove.setAttribute('aria-label','删除 '+template.raw);remove.disabled=templateBusy||!sharedReady||!templateId(template);
-      return h('div',{class:'fy-inline','data-command-template':template.id||''},use,remove);
+      const q=parseSelectionCommand(template.raw);
+      const copies=q.ok&&q.templateName?[button('编辑条件',()=>editCombination(q,false),'quiet'),button('复制组合',()=>editCombination(q,true),'quiet')]:[];
+      return h('div',{class:'fy-inline','data-command-template':template.id||''},use,...copies,remove);
     }));
   }
   function previewCommand(){
@@ -387,12 +389,15 @@ export function createCommandSelection(ctx) {
   const fields=h('div'),label=h('input',{maxlength:20,'aria-label':'组合名称',placeholder:'组合名称'}),mode=h('select',{'aria-label':'满足条件数'},['全部','任一',...Array.from({length:6},(_,i)=>'至少'+(i+1)+'项')].map(x=>h('option',{value:x},x)));
   const ranking=h('select',{'aria-label':'排序规则'},['精选评分前10','共振分前10','主力净流入前10'].map(x=>h('option',{value:x},x)));
   const metricUnits={...Object.fromEntries(Object.values(cachedFields)),成交量:'手',主力净额:'元',个股超额:'百分点',板块涨幅:'%',市场样本涨幅:'%',股价:'元',涨幅:'%',换手率:'%',成交额:'元',总市值:'元',精选评分:'分',共振分:'次'};
-  function addClause(){
+  function addClause(initial){
     if(fields.children.length>=6)return;
     const metric=h('select',{'aria-label':'条件指标'},Object.keys(metricUnits).map(v=>h('option',{value:v},v)));
     const op=h('select',{'aria-label':'比较符'},['>=','<=','>','<','='].map(v=>h('option',{value:v},v)));
     const amount=h('input',{type:'number',step:'any','aria-label':'条件数值'});
     const unit=h('span',{},metricUnits[metric.value]);metric.onchange=()=>unit.textContent=metricUnits[metric.value];
+    if(initial&&filterLabels[initial.metric]&&initial.op!=='exclude'){
+      metric.value=filterLabels[initial.metric];op.value=initial.op;amount.value=initial.value;unit.textContent=metricUnits[metric.value];
+    }
     const line=h('div',{class:'fy-inline'},metric,op,amount,unit,button('移除',()=>line.remove(),'quiet'));
     fields.append(line);
   }
@@ -403,6 +408,17 @@ export function createCommandSelection(ctx) {
      if(noST.checked)clauses.push('排除ST');if(noHalt.checked)clauses.push('排除停牌');
      setCommand('组合【'+(label.value.trim()||'我的观察')+'】'+mode.value+'：'+[ranking.value,...clauses].join('且'));
     }));
+  function editCombination(q,copy){
+    const text=q.raw.slice(q.raw.indexOf('：')+1),originalRank=text.split(/并且|而且|同时|且|[，,；;]/).find(c=>parseRankingCommand(c).ok);
+    if(!originalRank)return;
+    if(![...ranking.options].some(o=>o.value===originalRank))ranking.append(h('option',{value:originalRank},originalRank));
+    ranking.value=originalRank;label.value=copy?q.templateName.slice(0,17)+' 副本':q.templateName;
+    mode.value=q.raw.slice(q.raw.indexOf('】')+1,q.raw.indexOf('：'));
+    fields.replaceChildren();noST.checked=q.filters.some(f=>f.metric==='notST');noHalt.checked=q.filters.some(f=>f.metric==='notHalted');
+    for(const f of q.filters)if(f.op!=='exclude')addClause(f);
+    builder.open=true;label.focus();
+    sharedStatus.textContent='修改后点击「应用组合」和「保存本次条件」。原模板及审计记录继续保留。';
+  }
   builder.ontoggle=()=>{if(builder.open&&!fields.children.length)addClause();};
   const form = h('form', {class: 'fy-toolbar', onSubmit: event => {event.preventDefault();submit();}}, input, run);
   const host = h('details', {class: 'fy-details fy-command-selection'}, h('summary', {}, '一句话选股'),
