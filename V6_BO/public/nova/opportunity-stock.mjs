@@ -12,11 +12,14 @@ export function scoreChart(scores){
  const changed=a.model&&b.model&&a.model!==b.model;
  const summary=h('p',{},dateTime(a.at)+' → '+dateTime(b.at)+' · 原综合分 '+a.total+' → '+b.total+' · '+(changed?'版本已变化，跨版不可比':b.model&&a.model?'记录版本 '+b.model.slice(0,12):'版本未知'));
  const weighted=!changed&&a.model&&a.model===b.model&&Object.keys(names).every(k=>Number.isFinite(a.weights?.[k])&&a.weights[k]===b.weights?.[k]);
+ const axisLimit=Math.max(1,...Object.keys(names).map(k=>Number.isFinite(a.axes[k])&&Number.isFinite(b.axes[k])?Math.abs(b.axes[k]-a.axes[k]):0));
+ const selected=note('点选维度核对两次评分依据。');
  const rows=Object.keys(names).map(key=>{
   const prev=a.axes[key],next=b.axes[key],known=Number.isFinite(prev)&&Number.isFinite(next);
   const delta=known?next-prev:null,points=weighted&&known?delta*b.weights[key]:null;
-  return h('div',{class:'fy-score-delta'},h('span',{},names[key]),h('span',{class:'fy-delta-track',hidden:!known||changed,'aria-label':names[key]+'原维度分差'},
-    h('i',{class:delta<0?'negative':'positive',style:'width:'+Math.min(50,Math.abs(delta||0)/2)+'%'})),h('span',{},(prev??'未知')+' → '+(next??'未知')+(known&&!changed?'（'+(delta>0?'+':'')+delta+'）'+(points!==null?' · 加权 '+(points>0?'+':'')+format(points,2):''):'')));
+  const choose=()=>{selected.textContent=names[key]+' · 上次 '+(a.why?.[key]||'无原始理由')+' · 本次 '+(b.why?.[key]||'无原始理由')+' · 权重 '+(Number.isFinite(b.weights?.[key])?format(100*b.weights[key],1)+'%':'未知');};
+  return h('button',{type:'button',class:'fy-score-delta',onClick:choose,'aria-label':'查看'+names[key]+'评分依据'},h('span',{},names[key]),h('span',{class:'fy-delta-track',hidden:!known||changed,'aria-label':names[key]+'原维度分差'},
+    h('i',{class:delta<0?'negative':'positive',style:'width:'+(48*Math.abs(delta||0)/axisLimit)+'%'})),h('span',{},(prev??'未知')+' → '+(next??'未知')+(known&&!changed?'（'+(delta>0?'+':'')+delta+'）'+(points!==null?' · 加权 '+(points>0?'+':'')+format(points,2):''):'')));
  });
  let scenario=null;
  const valid=Object.keys(names).every(k=>Number.isFinite(b.axes[k])&&Number.isFinite(b.weights?.[k]));
@@ -30,7 +33,7 @@ export function scoreChart(scores){
   factor.onchange=()=>{slider.value=b.axes[factor.value];recompute();};slider.oninput=recompute;factor.onchange();
   scenario=h('details',{class:'fy-details'},h('summary',{},'假设条件敏感性'),factor,slider,answer);
  }
- return h('section',{},summary,...rows,scenario,...Object.keys(names).filter(k=>a.axes[k]!==b.axes[k]).map(k=>note(names[k]+' · '+(a.axes[k]===null?'由未知变为已确认':b.axes[k]===null?'原依据已不可用':b.axes[k]>a.axes[k]?'新增支持':'支持减弱')+' · '+(b.why?.[k]||'原归档未留原因'))),note('各条表示原模型维度分变化。总分还受权重、阶段封顶和舍入影响。'));
+ return h('section',{},summary,note('维度分差 · 左减右增 · 刻度 ±'+format(axisLimit,1)+' 分'),...rows,selected,scenario,...Object.keys(names).filter(k=>a.axes[k]!==b.axes[k]).map(k=>note(names[k]+' · '+(a.axes[k]===null?'由未知变为已确认':b.axes[k]===null?'原依据已不可用':b.axes[k]>a.axes[k]?'新增支持':'支持减弱')+' · '+(b.why?.[k]||'原归档未留原因'))),note('各条表示原模型维度分变化。总分还受权重、阶段封顶和舍入影响。'));
 }
 
 export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,historical=false}){
@@ -82,7 +85,7 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,h
    }),out);
   }
  };
- const chartOptions=()=>({autoSize:true,height:260,layout:{background:{color:'transparent'},textColor:getComputedStyle(host).color},grid:{vertLines:{visible:false},horzLines:{color:'rgba(150,125,155,.18)'}},localization:{locale:'zh-CN'}});
+ const chartOptions=()=>({autoSize:true,height:260,timeScale:{rightOffset:6},layout:{background:{color:'transparent'},textColor:getComputedStyle(host).color},grid:{vertLines:{visible:false},horzLines:{color:'rgba(150,125,155,.18)'}},localization:{locale:'zh-CN'}});
  function syncBars(){
   if(!candles)return;
   basisNote.textContent='日 K 价格口径 · '+({qfq:'前复权',unadjusted:'不复权'}[getBasis()]||'原行情未声明');
@@ -96,11 +99,17 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,h
   savedBars=bars;
   if(drawnEvents===shownHistory&&unchangedDates)return;
   drawnEvents=shownHistory;
-  const dates=new Set(bars.map(r=>r.time));markerById=new Map();
+  const dates=new Set(bars.map(r=>r.time)),dailyEvents=new Map();markerById=new Map();
   const marks=[];
-  for(const e of shownHistory){const time=stamp(e.at);if(!dates.has(time))continue;
-   const id=e.at+'-'+marks.length;markerById.set(id,e);
-   marks.push({id,time,position:'aboveBar',shape:e.status==='invalidated'?'arrowDown':'circle',color:e.status==='invalidated'?'#db874a':'#a078cf',text:e.label});
+  for(const e of shownHistory){
+   const time=stamp(e.at);if(!dates.has(time))continue;
+   if(!dailyEvents.has(time))dailyEvents.set(time,[]);dailyEvents.get(time).push(e);
+  }
+  for(const [time,items] of dailyEvents){
+   const risk=items.some(e=>e.kind==='risk'||e.kind==='invalidated'),id='archive-'+time;
+   markerById.set(id,items);
+   marks.push({id,time,position:'aboveBar',shape:risk?'arrowDown':'circle',color:risk?'#c87b36':'#ce68a1',
+    text:items.length===1?items[0].label:items[0].label+' +'+(items.length-1)});
   }
   markers.setMarkers(marks);
   pricePlot.setAttribute('aria-label',bars.length+' 根原始日K，'+marks.length+' 个归档标记');
@@ -115,7 +124,11 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,h
   chart.priceScale('right').applyOptions({scaleMargins:{top:.18,bottom:.22}});
   volumes=chart.addSeries(chartModule.HistogramSeries,{priceScaleId:'volume',priceFormat:{type:'volume'},priceLineVisible:false,lastValueVisible:false});
   volumes.priceScale().applyOptions({scaleMargins:{top:.86,bottom:0}});
-  markers=chartModule.createSeriesMarkers(candles,[]);chart.subscribeClick(p=>{const e=markerById.get(p.hoveredObjectId);if(e)showEvent(e);});syncBars();await refresh();
+  markers=chartModule.createSeriesMarkers(candles,[]);chart.subscribeClick(p=>{
+   const items=markerById.get(p.hoveredObjectId);if(!items)return;
+   showEvent(items[0]);
+   if(items.length>1)feedback.prepend(h('div',{class:'fy-inline'},items.map(e=>button(dateTime(e.at)+' '+e.label,()=>showEvent(e),'quiet'))));
+  });syncBars();await refresh();
  }
  async function refresh(){
   if(!live()||refreshing)return;

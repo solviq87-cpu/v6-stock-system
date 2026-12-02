@@ -2577,3 +2577,9 @@ body{background:linear-gradient(165deg,#051026 0%,#08142b 55%,#050e20 100%);colo
  outline:2px solid var(--fy-action-focus);outline-offset:2px;
 }
 
+
+.fy-opportunity-visual figure{margin:1rem 0}
+.fy-score-delta{width:100%;color:inherit;background:transparent;border:0;border-bottom:1px solid #95819942;padding:.55rem 0;text-align:left;cursor:pointer;font:inherit;grid-template-columns:3em minmax(4em,1fr) minmax(7em,12em)}
+.fy-score-delta>span:last-child{text-align:right;font-size:.85em;font-variant-numeric:tabular-nums}
+.fy-score-delta:focus-visible{outline:2px solid #b16bd2;outline-offset:2px}
+.fy-stock-drawer:has(.fy-archive-price-plot) .fy-drawer-footer{position:static}

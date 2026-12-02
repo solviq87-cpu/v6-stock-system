@@ -40,11 +40,11 @@ function rotationChart(frames,name){
  const xMax=Math.max(.01,...points.map(p=>Math.abs(p.relative))),yMax=Math.max(.01,...points.map(p=>Math.abs(p.delta)));
  const x=p=>210+175*p.relative/xMax,y=p=>105-76*p.delta/yMax;
  for(const [x,y,fill] of [[0,0,'#ac75ad'],[210,0,'#d05a90'],[0,105,'#479e8a'],[210,105,'#b49659']])graph.append(svg('rect',{x,y,width:210,height:105,fill,opacity:'.13'}));
- graph.append(svg('path',{d:'M14 105H406 M210 12V198',stroke:'currentColor',opacity:'.35'}));
+ graph.append(svg('path',{d:'M14 105H406 M210 12V198',stroke:'currentColor','stroke-dasharray':'4 4',opacity:'.45'}));
  for(const [label,a,b] of [['改善',16,20],['领先',370,20],['落后',16,200],['减弱',370,200]])graph.append(svg('text',{x:a,y:b,fill:'currentColor','font-size':12},label));
  graph.append(svg('polyline',{points:points.map(p=>x(p)+','+y(p)).join(' '),fill:'none',stroke:'#d86ca5','stroke-width':2}));
  const info=note('');const describe=p=>info.textContent=dateTime(p.at)+' · 超额 '+format(p.relative,2)+' 个百分点 · 较上批 '+format(p.delta,2)+' 个百分点 · 上涨 '+p.up+'/'+p.count+' 只 · 样本平均涨幅 '+percent(p.benchmark)+(p.leaders?.length?' · 同期涨幅居前 '+p.leaders.map(q=>q.code+' '+percent(q.pct)).join('、'):'');
- for(const p of points){const c=svg('circle',{cx:x(p),cy:y(p),r:p===points.at(-1)?6:4,fill:'#b16bd2',tabindex:0});c.addEventListener('click',()=>describe(p));c.addEventListener('focus',()=>describe(p));graph.append(c);}
+ for(const p of points){const c=svg('circle',{cx:x(p),cy:y(p),r:p===points.at(-1)?6:4,fill:p===points.at(-1)?'#d95395':'#a875c5',tabindex:0});c.addEventListener('click',()=>describe(p));c.addEventListener('focus',()=>describe(p));graph.append(c);}
  describe(points.at(-1));return h('figure',{},graph,info,h('figcaption',{},'横轴为板块等权涨幅减合格样本等权涨幅，纵轴为该差值较上批的变化（百分点）。'));
 }
 export function mountOpportunityMap(ctx,{getDay=()=>'',review=false,root}={}){
@@ -126,8 +126,8 @@ export function mountOpportunityMap(ctx,{getDay=()=>'',review=false,root}={}){
    const mean=values=>values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
    const px=mean(c.rows.map(r=>r.liveQuote?.pct).filter(Number.isFinite));
    const score=mean(c.rows.map(r=>r.scores.at(-1)?.total).filter(Number.isFinite));
-   let fill=c.rows.length/grouped[0].rows.length>.5?'#984475':'#724b75';
-   if(tone.value==='pct')fill=px==null?'#626471':px===0?'#605775':px>0?'#a74261':'#357b69';
+   let fill='hsl(322 34% '+(57-24*c.rows.length/grouped[0].rows.length)+'%)';
+   if(tone.value==='pct')fill=px==null?'#626471':px===0?'#605775':'hsl('+(px>0?341:162)+' 43% '+(54-18*Math.min(1,Math.abs(px)/10))+'%)';
    if(tone.value==='score')fill=score==null?'#626471':'hsl(263 34% '+(60-score*.28)+'%)';
    if(c.name==='未知')fill='#626471';
    const g=svg('g',{role:'button',tabindex:0,'aria-label':c.name+' '+c.rows.length+'只'});
@@ -153,7 +153,7 @@ export function mountOpportunityMap(ctx,{getDay=()=>'',review=false,root}={}){
    ...r.events.map(e=>({at:e.at,label:eventNames[e.kind]||stages[e.status]||'条件更新',detail:e.conditions?.map(c=>c.label).join('、')||e.reason,code:r.code,name:r.name})),
    ...r.queues.map(e=>({at:e.at,label:e.label||'原推送记录',detail:e.signalId,code:r.code,name:r.name}))]).sort((a,b)=>b.at-a.at||a.code.localeCompare(b.code));
   ledger.replaceChildren(...entries.slice(0,30).map(e=>button(dateTime(e.at)+' · '+e.name+' · '+e.label,()=>{timeline.replaceChildren(note(e.code+' · '+(e.detail||'原档案未记录条件明细')));},'quiet')));
-  status.textContent=data.day+' · 截至 '+dateTime(data.until)+' · 当日归档 '+data.rows.length+' 只 · 面积表示机会数量。'+({count:'粉紫深浅表示数量',pct:'发现时平均涨幅红、跌幅绿',score:'紫色深浅表示有评分样本均分'}[tone.value])+'；缺项单列灰色。';
+  status.textContent=data.day+' · 截至 '+dateTime(data.until)+' · 当日归档 '+data.rows.length+' 只 · 面积表示机会数量。'+({count:'粉紫深浅表示数量',pct:'发现时平均涨幅红、跌幅绿；深浅按绝对涨跌幅 0–10% 分级',score:'紫色深浅表示有评分样本均分'}[tone.value])+'；缺项单列灰色。';
  }
  function nullNode(){return document.createTextNode('');}
  let playing=false,timer=null;

@@ -1642,7 +1642,7 @@ export function createStockDrawer(ctx) {
     if(!observed.length)break;
     historyBasis=result.dataQuality?.priceBasis||'unverified';
     historySource=result.dataQuality?.source||result.source||historySource;
-    const combined=[...daily,...observed],metadata=new Map(combined.map(b=>[b.date,b.amountMode?{amount:b.amount,amountMode:b.amountMode}:{}]));
+    const combined=[...daily,...observed],metadata=new Map([...combined].reverse().map(b=>[b.date,b.amountMode?{amount:b.amount,amountMode:b.amountMode}:{}]));
     daily=aggregate(combined,'day').map(b=>({...b,...metadata.get(b.date)}));
     if(row?.historicalClose&&cutoff&&daily.at(-1)?.date===cutoff){
      quote.hidden=false;meta.hidden=false;quote.textContent=format(daily.at(-1).close);
