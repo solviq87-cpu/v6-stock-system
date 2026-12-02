@@ -29,7 +29,7 @@ export function renderStrategyComparison(data){
      {label:'版本',value:r=>r.mixedVersions?'混合版本 · 仅描述':'未认证独立性'}],data.complementarity.pairs),
     h('p',{},'不调整原策略权重、不新增候选或订单。没有真实消融和成熟结果前，不宣称重复信号能增加收益。'))]:[]),
   h('p',{class:'fy-muted'},'本表仅比较原四体系；页面其他回测和混合策略指标分别保留，不能直接合并排名。'),
-  h('details',{class:'fy-details'},h('summary',{},'研究协议与限制'),
+  h('details',{class:'fy-details','data-fy-professional':'true'},h('summary',{},'研究协议与限制'),
    h('p',{},'原退出模型：入场后下一可执行交易日开盘研究退出，保留T+1、停牌和涨跌停限制；不能退出时仍保留持仓。估值截至 '+String(p.valuationThrough||'未知')+'。'),
    h('p',{},'最多持仓 '+value(p.maxPositions)+'，单笔研究资金比例 '+(finite(p.allocationPct)?format(p.allocationPct*100)+'%':'未知')+'；账面回撤暂停阈值 '+value(p.maxDrawdownPct)+'%。这些设定不改变正式账户风险预算。'),
    h('p',{},'输入记录的取得时点 '+(data.retrievedAt?dateTime(data.retrievedAt):'未知')+'（未独立核验）；不代表每个历史日当时已知的信息。'),

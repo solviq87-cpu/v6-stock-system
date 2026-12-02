@@ -7,6 +7,7 @@ proof of production deployment. The manifest verifies every Git tree blob.
 import argparse
 import hashlib
 import io
+import importlib.util
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -112,6 +113,51 @@ def fetch_blobs(repo, entries):
             raise ValueError("unexpected-git-output")
 
 
+def host_runtime_selector():
+    source = Path(__file__).with_name("build-windows-host-bundle.py")
+    spec = importlib.util.spec_from_file_location("existing_host_bundle", source)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.selected
+
+
+HOST_RUNTIME_SELECTED = host_runtime_selector()
+
+
+def included(name, profile):
+    """Select delivery content only; every shipped blob keeps its Git bytes."""
+    if profile not in ("full", "development", "runtime"):
+        raise ValueError("unknown-delivery-profile")
+    parts = PurePosixPath(name).parts
+    if profile == "full":
+        return True
+    if parts[0] == "archive":
+        return False
+    if profile == "development":
+        return True
+    if name.startswith(('V6_BO/tests/helpers/', 'V6_BO/tests/fixtures/', 'V6_BO/deploy/windows-host/')):
+        return True
+    if parts[0] in ("tests", "docs", "V6_WEB") or "tests" in parts:
+        return False
+    if parts[:2] == ("V6_BO", "docs"):
+        return False
+    filename = parts[-1]
+    if filename.startswith("_test") or filename.endswith((".test.js", ".test.mjs", ".test.cjs")):
+        return False
+    if parts[0] == "V6_BO":
+        return HOST_RUNTIME_SELECTED(str(PurePosixPath(*parts[1:])))
+    return True
+
+
+def delivery_entries(repo, sha, profile):
+    original = tree_files(repo, sha)
+    selected = [entry for entry in original if included(entry[0], profile)]
+    excluded = [{"path": name, "mode": mode, "gitBlobSha1": oid}
+                for name, mode, oid in original if not included(name, profile)]
+    proofs = [name for name in REQUIRED if included(name, profile)]
+    return selected, excluded, proofs
+
+
 def root_name(sha):
     return BUNDLE_ROOT.format(short=sha[:12])
 
@@ -129,18 +175,21 @@ def canonical(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
 
 
-def build(repo, sha, output):
+def build(repo, sha, output, profile="full"):
     repo, output = Path(repo).resolve(), Path(output).resolve()
     if repo == output or repo in output.parents:
         raise ValueError("archive-must-stay-outside-source-tree")
     if output.exists() or output.is_symlink():
         raise ValueError("output-already-exists")
-    entries = tree_files(repo, sha)
+    entries, excluded, proofs = delivery_entries(repo, sha, profile)
     output.parent.mkdir(parents=True, exist_ok=True)
     manifest = {"schemaVersion": 1, "repository": "solviq87-cpu/v6-stock-system",
-                "sourceSha": sha, "scope": "all-Git-tracked-source-docs-tests-and-config-templates",
+                "sourceSha": sha, "scope": "all-Git-tracked-source-docs-tests-and-config-templates" if profile == "full" else profile + "-same-Git-source-selection",
                 "gitHistoryIncluded": False, "runtimePrivateStateIncluded": False,
-                "featureProofPaths": list(REQUIRED), "files": []}
+                "featureProofPaths": proofs, "files": []}
+    if profile != "full":
+        manifest.update({"deliveryProfile": profile, "excluded": excluded,
+                         "restoreFrom": {"sourceSha": sha, "profile": "full"}})
     total = 0
     try:
         with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED, allowZip64=True) as zf:
@@ -156,7 +205,7 @@ def build(repo, sha, output):
             zf.writestr(zipinfo(root_name(sha) + "ENGINEERING_MANIFEST.json"), canonical(manifest))
             guide = ("天枢智策 V6 · 完整 Git 源码工程快照\n"
                      "来源提交：" + sha + "\n"
-                     "包含此提交跟踪的全部代码、电脑/手机网页、研究模块、测试、配置模板及已有文档。\n"
+                     "交付形态：" + profile + "。全部来源、文件及排除恢复索引见 ENGINEERING_MANIFEST.json。\n"
                      "不包含 .git 提交历史、未跟踪运行数据、个人持仓、密钥、凭据或云端部署状态。\n"
                      "先核验 ZIP 内 ENGINEERING_MANIFEST.json 的逐文件 SHA-256，再恢复依赖、运行测试。\n"
                      "必须使用仓库既定的 V6_BO/AGENTS.md 与 V6_BO/README.md；本包不是已上线证明。\n")
@@ -165,11 +214,11 @@ def build(repo, sha, output):
         if output.exists():
             output.unlink()
         raise
-    return verify(repo, sha, output)
+    return verify(repo, sha, output, profile)
 
 
-def verify(repo, sha, archive):
-    entries = tree_files(Path(repo).resolve(), sha)
+def verify(repo, sha, archive, profile="full"):
+    entries, excluded, proofs = delivery_entries(Path(repo).resolve(), sha, profile)
     expected = {n: (mode, oid) for n, mode, oid in entries}
     archive = Path(archive)
     if not archive.is_file() or archive.is_symlink():
@@ -185,9 +234,13 @@ def verify(repo, sha, archive):
             raise ValueError("incomplete-or-extra-archive-members")
         manifest = json.loads(zf.read(root_name(sha) + "ENGINEERING_MANIFEST.json"))
         if (manifest.get("schemaVersion") != 1 or manifest.get("sourceSha") != sha or
-                manifest.get("fileCount") != len(entries) or manifest.get("featureProofPaths") != list(REQUIRED) or
+                manifest.get("fileCount") != len(entries) or manifest.get("featureProofPaths") != proofs or
                 len(manifest.get("files", [])) != len(entries)):
             raise ValueError("invalid-bundle-manifest")
+        if profile != "full" and (manifest.get("deliveryProfile") != profile or
+                manifest.get("excluded") != excluded or
+                manifest.get("restoreFrom") != {"sourceSha": sha, "profile": "full"}):
+            raise ValueError("delivery-profile-or-restore-index-mismatch")
         total = 0
         for item in manifest["files"]:
             p = check_path(item["path"])
@@ -217,9 +270,10 @@ def main(argv=None):
     parser.add_argument("mode", choices=("build", "verify"))
     parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--sha", required=True)
+    parser.add_argument("--profile", choices=("full", "development", "runtime"), default="full")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
-    outcome = build(args.repo, args.sha, args.output) if args.mode == "build" else verify(args.repo, args.sha, args.output)
+    outcome = build(args.repo, args.sha, args.output, args.profile) if args.mode == "build" else verify(args.repo, args.sha, args.output, args.profile)
     print(json.dumps(outcome, ensure_ascii=False, sort_keys=True))
 
 

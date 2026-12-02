@@ -15,7 +15,7 @@ export function renderHoldingPeriodComparison(data){
    {label:'全部平仓后净值变化',value:r=>r.status==='closed-paper-estimate'&&finite(r.closedAccountReturnPct)?format(r.closedAccountReturnPct)+'%':'未形成全部平仓结果'},
    {label:'受阻订单',value:r=>r.blockedOrders}],data.periods),
   h('p',{class:'fy-note'},'账户轨迹会随持有期限改变，入场信号集合可能不同。止损可提前退出，停牌、跌停或容量限制可延后；未平仓估值不是成熟策略收益。'),
-  h('details',{class:'fy-details'},h('summary',{},'期限协议与完整证据'),
+  h('details',{class:'fy-details','data-fy-professional':'true'},h('summary',{},'期限协议与完整证据'),
    h('p',{},'仅比较原研究扫描器，不是原四体系或全部策略的竞技。各期限原委托、成交、未平仓、净值、现金流及原分割指标随本次证据完整导出。'),
    h('p',{},'原默认期限 '+value(p?.baselinePeriod)+'日结果直接复用；本次协议在计算前形成，但未认证独立预注册、试验额度或样本外。'),
    h('h3',{},'原信号、开盘成交与净收益核对'),

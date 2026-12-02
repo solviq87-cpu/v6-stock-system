@@ -10,8 +10,8 @@ async function worker(){
  let install,offline=true;
  const origin='https://fayo.invalid',absolute=url=>new URL(url,origin).href;
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../public/sw.js'),'utf8'),{
-  URL,Response,self:{location:{origin},addEventListener:(name,fn)=>{listeners[name]=fn;},skipWaiting:async()=>{}},
-  caches:{open:async()=>({addAll:async urls=>urls.forEach(url=>installed.add(absolute(url))),
+  URL,Response,Request,self:{location:{origin},addEventListener:(name,fn)=>{listeners[name]=fn;},skipWaiting:async()=>{}},
+  caches:{open:async()=>({addAll:async requests=>requests.forEach(request=>{assert.equal(request.cache,'reload');installed.add(absolute(request.url));}),
    match:async request=>{reads.push(request.url);return installed.has(request.url)?new Response('public shell',{status:200}):null;},
    put:async request=>{writes.push(request.url);}}),keys:async()=>[]},
   fetch:async()=>{if(offline)throw Error('offline');return new Response('network',{status:200});}

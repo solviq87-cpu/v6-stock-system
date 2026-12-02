@@ -1,0 +1,66 @@
+[
+  {
+    "name": "parse V6_BO/public/nova/app.js",
+    "ok": true
+  },
+  {
+    "name": "parse V6_BO/public/nova/decision-brief.mjs",
+    "ok": true
+  },
+  {
+    "name": "parse V6_BO/public/nova/operations.js",
+    "ok": true
+  },
+  {
+    "name": "parse V6_BO/public/nova/push-log-readout.mjs",
+    "ok": true
+  },
+  {
+    "name": "parse V6_BO/public/nova/market.js",
+    "ok": true
+  },
+  {
+    "name": "parse V6_BO/public/nova/decision-view.mjs",
+    "ok": true
+  },
+  {
+    "name": "parse V6_BO/public/nova/terminal-workbench.js",
+    "ok": true
+  },
+  {
+    "name": "parse V6_BO/src/core/investment-assistant-message.js",
+    "ok": true
+  },
+  {
+    "name": "parse V6_BO/tests/v6-terminal-workbench.test.js",
+    "ok": true
+  },
+  {
+    "name": "parse V6_BO/scripts/fayo-browser-check.js",
+    "ok": true
+  },
+  {
+    "name": "parse new native test",
+    "ok": true
+  },
+  {
+    "name": "structured sections preserve original",
+    "ok": true
+  },
+  {
+    "name": "unknown and internal classifications",
+    "ok": true
+  },
+  {
+    "name": "configuration draft no echo and original blank",
+    "ok": true
+  },
+  {
+    "name": "configured is not actual phone delivery",
+    "ok": true
+  },
+  {
+    "name": "template retains four section labels and budget",
+    "ok": true
+  }
+]

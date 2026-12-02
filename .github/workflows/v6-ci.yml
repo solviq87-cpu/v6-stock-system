@@ -171,8 +171,11 @@ jobs:
         working-directory: .
         run: |
           set -euo pipefail
-          node --test scripts/fayo-source-audit.test.js
+          node --test scripts/fayo-source-audit.test.js V6_BO/scripts/fayo-api-inventory.test.cjs V6_BO/scripts/fayo-release-handoff.test.cjs
           node scripts/fayo-source-audit.js "$GITHUB_WORKSPACE" "$RUNNER_TEMP/fayo-source-audit-$GITHUB_SHA" "$GITHUB_SHA"
+          node V6_BO/scripts/fayo-api-inventory.cjs > "$RUNNER_TEMP/fayo-source-audit-$GITHUB_SHA/fayo-api-inventory.json"
+          node V6_BO/scripts/fayo-coordination-benchmark.cjs > "$RUNNER_TEMP/fayo-source-audit-$GITHUB_SHA/fayo-coordination-benchmark.json"
+          node V6_BO/scripts/fayo-release-handoff.cjs > "$RUNNER_TEMP/fayo-source-audit-$GITHUB_SHA/fayo-release-handoff.json"
       - name: Save exact-commit non-sensitive audit inventory
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

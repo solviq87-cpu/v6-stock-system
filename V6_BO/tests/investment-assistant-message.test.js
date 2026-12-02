@@ -90,6 +90,8 @@ test('messages preserve source order, use four readable sections and enforce a b
   assert.ok(result.text.indexOf('依据：')<result.text.indexOf('条件：'));
   assert.ok(result.text.indexOf('条件：')<result.text.indexOf('风险：'));
   assert.ok([...result.text].length<=MAX_MESSAGE_CHARS);
+  for(const section of ['结论','依据','条件','风险'])assert.ok(result.text.includes('\n\n'+section+'：'),'every original Feishu section starts its own paragraph');
+  assert.ok(result.text.includes(result.renderedSections.risks));
   assert.equal(result.contentFingerprint,again.contentFingerprint);
   assert.equal(result.authorizesDelivery,false);assert.equal(result.canTrade,false);
   assert.equal(stocks.length,7);
