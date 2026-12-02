@@ -5498,11 +5498,16 @@ async function rebuildPool({follow = false} = {}) {
     coverage.listing=listing;coverage.expectedListed=listing.listed;
     for(const code of listing.missing)stages.set(code,'listed-without-source-row');
     for(const code of listing.outside)stages.set(code,'outside-dated-listing');
+    let listedScored=0;
+    for(const code of roster.codes)if(stages.get(code)==='scored')listedScored++;
+    coverage.listedScored=listedScored;
+    coverage.listedWithoutPoolScore=listing.listed-listedScored;
   }
   for(const row of picked)if(stages.get(row.code)==='scored')stages.set(row.code,'published');
   const scanReceipt = {
     coverage,
       day:tradeKey, receivedAt:universeReceivedAt, finishedAt:Date.now(),
+      strategyAttribution:V6ReferenceStrategyStats(picked,Date.now()),
       observed:coverage.uniqueReceived, eligible:all.length,
       prescreened:codes.length, scored:scored.length, currentHistory:codes.filter(code=>
         S.klines.get(code)?.rows?.at(-1)?.date===tradeKey).length, evidenceMissing:unjudgedN,
@@ -12007,8 +12012,16 @@ async function auctionTicksFor(code, targetTradeDate = NP.localDate()) {
   const hit = cache[code];
   // A successful historical session and a failed request for another day are
   // separate evidence. Never relabel or discard Friday on a Monday failure.
-  if (hit && hit.ok && normalizeDate(hit.date) === ds && hit.data?.tradeDate === ds) return hit.data;
-  if (hit && hit.failedFor === ds && hit.failAt && Date.now() - hit.failAt < 15 * 60 * 1000) return null;
+  const now=Date.now(),matchAt=Date.parse(ds+'T09:25:00+08:00');
+  if(hit?.ok&&normalizeDate(hit.date)===ds&&hit.data?.tradeDate===ds){
+    const observed=hit.data.receivedAt??hit.readAt;
+    const sameDay=ds===new Date(now+28800000).toISOString().slice(0,10);
+    const finalBar=hit.data.bars?.some(row=>row.t==='09:25'&&row.quoteAt===matchAt);
+    const phase=at=>at<matchAt-300000?1:at<matchAt?2:3;
+    if(!sameDay||finalBar&&now>=matchAt||Number.isSafeInteger(observed)&&observed<=now&&phase(observed)===phase(now)&&
+      (observed>=matchAt||now-observed<60000))return hit.data;
+  }
+  if(hit?.failedFor===ds&&hit.failAt&&now-hit.failAt<15*60*1000&&!(hit.failAt<matchAt&&now>=matchAt))return null;
   const failed = () => {
     cache[code] = { ...(hit || {}), date: hit?.date || null, ok: hit?.ok === true,
       data: hit?.data || null, failedFor: ds, failAt: Date.now() };
@@ -12017,7 +12030,7 @@ async function auctionTicksFor(code, targetTradeDate = NP.localDate()) {
   try {
     const d = await em.fetchAuctionTicks(code, ds);
     if (!d || d.tradeDate !== ds) return failed();
-    cache[code] = { date: d.tradeDate, ok: true, data: d, failedFor: null, failAt: 0 };
+    cache[code] = { date: d.tradeDate, ok: true, data: d, readAt:Date.now(), failedFor: null, failAt: 0 };
     return d;
   } catch (e) {
     return failed();

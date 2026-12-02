@@ -933,6 +933,32 @@ export function listingLabel(listing){
  const q=listing.quotes;
  return listing.day+' · 沪深北挂牌 '+listing.listed+' 只 · '+(q?'当批名册内有记录 '+q.matched+' 只，缺 '+q.absent+' 只 · 同日有时点价格 '+q.dated+' 只，冲突 '+q.conflict+' 只 · 报价批次 '+dateTime(q.batchAt):'当日行情覆盖待核验')+(listing.announcements?' · 供应商停复牌披露涉及当日挂牌 '+listing.announcements.overlappingListed+' 只':'')+' · 全市场可交易数待核验';
 }
+function marketCountDetails(listing,board){
+ const details=h('details',{class:'fy-details'},h('summary',{},'全市场数量 · 十二项口径'));
+ const q=listing?.quotes,scan=board.scan?.receipt;
+ const day=listing?.day,receipt=day&&scan?.day===day?scan:null;
+ const n=value=>Number.isSafeInteger(value)&&value>=0?String(value):'待核验';
+ const attribution=receipt?.strategyAttribution,stats=attribution?.items;
+ const level=decisionSelectionSummary(board);
+ const data=[
+  ['挂牌总数',n(listing?.listed)],
+  ['当日具备交易状态','待交易资格核验'],
+  ['停牌及其他受限',listing?.announcements?'待完整状态表，停复牌披露涉及 '+n(listing.announcements.overlappingListed):'待核验'],
+  ['名册内取得行情记录',n(q?.matched)],
+  ['行情有效性',q?'同日有时点价格 '+n(q.dated)+'，原时点在 15 秒内 '+n(q.within15s):'待核验'],
+  ['过期、缺失及冲突',q?'同日超过 15 秒 '+n(q.olderThan15s)+'，早于当日 '+n(q.priorDay)+'，缺记录 '+n(q.absent)+'，冲突 '+n(q.conflict)+'，证据未知 '+n(q.unknown):'待核验'],
+  ['基础筛查','实际进入主池预筛名单 '+n(receipt?.prescreened)],
+  ['已完成策略分析','主池已评分 '+n(receipt?.coverage?.funnel?.scored)+'，全四套覆盖待核验'],
+  ['尚未完成分析','本批挂牌未取得主池评分 '+n(receipt?.coverage?.listedWithoutPoolScore)+'（含不适用范围），全四套待核验'],
+  ['各策略入选','原候选池明确归属 · '+[['rule14','十四条'],['bazi','八字'],['gpt','GPT'],['python','Python']].map(([key,label])=>label+' '+n(stats?.[key]?.count)).join(' / ')],
+  ['四策略去重入选','有明确归属 '+n(attribution?.explicitUnique)+'，归属未核记录 '+n(attribution?.unresolvedRows)],
+  ['证据及风险审查后入选',level.title+' · '+n(level.count)]
+ ];
+ details.append(h('p',{class:'fy-muted'},'名册 '+(day||'日期待核验')+' · 行情批次 '+(q?dateTime(q.batchAt):'待核验')+
+  ' · 主池扫描 '+(receipt?dateTime(receipt.finishedAt):'待核验')+' · 决策复核 '+(board.calculatedAt?dateTime(board.calculatedAt):'待核验')),
+  h('dl',{class:'fy-stack'},data.map(([label,value])=>h('div',{},h('dt',{},label),h('dd',{},value)))));
+ return details;
+}
 export function intradayDiscoveryPanel(ctx,{preview=false}={}){
  const host=h('section',{class:'fy-panel fy-section','aria-label':'盘中新机会'}),body=h('div',{class:'fy-stack'});
  host.append(h('header',{},h('h2',{},'盘中新机会')),body);
@@ -1045,7 +1071,9 @@ export function renderAllOpportunities(ctx) {
    status.textContent+=' · 六条件快照已扫描 '+receipt.totalScanned+' 只，命中 '+receipt.totalStocks+' 只，已读取 '+receipt.items.length+' 只';
   }
   if(match?.error)status.textContent+=' · 全部命中：'+match.error;
-  diagnostics.replaceChildren(...remote.filter(entry=>!entry.private||ctx.role==='edit').map(entry=>h('p',{class:'fy-muted'},entry.label+'：'+(entry.error||entry.data?.note||rowsFrom(entry.data).length+' 只')+(entry.data?.hasMore?' · 可读取更多命中':'')+(entry.data?.snapshotDay?' · '+dayLabel(entry.data.snapshotDay):''))),
+  const countDetails=marketCountDetails(ctx.state?.exchangeListing,board);
+  countDetails.open=diagnostics.firstElementChild?.open===true;
+  diagnostics.replaceChildren(countDetails,...remote.filter(entry=>!entry.private||ctx.role==='edit').map(entry=>h('p',{class:'fy-muted'},entry.label+'：'+(entry.error||entry.data?.note||rowsFrom(entry.data).length+' 只')+(entry.data?.hasMore?' · 可读取更多命中':'')+(entry.data?.snapshotDay?' · '+dayLabel(entry.data.snapshotDay):''))),
    h('p',{class:'fy-muted'},(scan?.receipt?.coverage?.listing?scan.receipt.day+' 三所挂牌 '+scan.receipt.coverage.listing.listed+' 只，名册内取得行情 '+scan.receipt.coverage.listing.matched+' 只。':'全市场挂牌总数待证券名册核验。')+'后台候选扫描、六条件快照和各池汇总分别计数。各池日期和依据分别保留，收盘后不补造盘中结果。'));
  }
  async function loadMoreMatches(){

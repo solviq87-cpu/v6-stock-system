@@ -136,6 +136,22 @@ function createExchangeRoster(app){
  const root=path.join(app,'data','exchange-roster');
  let snapshot=null,lastAttempt=0,inFlight=false,cachedBatch=null,checkedDay=null,checkedAt=0;
  let notices=null,noticeAttempt=0,noticePending=false,noticeFile='';
+ let readNoticeAt=0,readNoticeKey='';
+ function readNotices(roster,now){
+  const close=now>=Date.parse(roster.day+'T15:00:00+08:00');
+  const files=close?['suspension-close.json','suspension-session.json']:['suspension-session.json'];
+  const key=roster.day+files[0];
+  if(key!==readNoticeKey||now-readNoticeAt>=60000){
+   readNoticeAt=now;readNoticeKey=key;
+   for(const name of files){
+    try{
+     const saved=JSON.parse(fs.readFileSync(path.join(root,roster.day,name),'utf8'));
+     if(announcementSummary(saved,roster,now)){notices=saved;break;}
+    }catch{}
+   }
+  }
+  return announcementSummary(notices,roster,now);
+ }
  function refreshNotices(roster,now){
   const day=roster.day,minute=Math.floor((now+28800000)/60000)%1440;
   const file=path.join(root,day,minute>=900?'suspension-close.json':'suspension-session.json');
@@ -180,7 +196,7 @@ function createExchangeRoster(app){
   const delta=roster.changes;
   if(delta?.status==='differences-pending')return {day,receivedAt:roster.receivedAt,listed:null,reportedListed:roster.codes.size,
    sha256:roster.sha256,changes:delta};
-  const result={day,receivedAt:roster.receivedAt,listed:roster.codes.size,changes:delta,byBoard:roster.counts,sha256:roster.sha256,announcements:announcementSummary(notices,roster,now)};
+  const result={day,receivedAt:roster.receivedAt,listed:roster.codes.size,changes:delta,byBoard:roster.counts,sha256:roster.sha256,announcements:readNotices(roster,now)};
   if(!Array.isArray(rows)||!rows.length||!Number.isSafeInteger(batchAt)||batchAt>now||dayAt(batchAt)!==day)return result;
   if(cachedBatch?.rows!==rows||cachedBatch.at!==batchAt||cachedBatch.roster!==roster)
    cachedBatch={rows,at:batchAt,roster,...quoteCounts(roster,rows,batchAt)};
