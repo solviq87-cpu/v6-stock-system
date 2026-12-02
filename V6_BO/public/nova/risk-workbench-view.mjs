@@ -83,7 +83,9 @@ function riskCard(risk,report,{ctx,compact=false,mutate,scope='workbench',canAct
       risk.executionStatus!=='not-applicable'?h('span',{},execution[risk.executionStatus]||'执行未知'):null,
       group?.muted?h('span',{},'通知静音 · 站内限制保留'):null),
     h('p',{},risk.facts?.[0]||'缺少具体事实'),
-    h('p',{class:'fy-muted'},'影响：'+risk.impact),
+    h('p',{class:'fy-muted'},'影响：'+(risk.impact||'原回执未明确影响范围')),
+    list(risk.riskContract?.missing).length?h('p',{class:'fy-note'},'需要补齐：'+list(risk.riskContract.missing).map(value=>contractMissing[value]||value).join('；')):null,
+    list(risk.checks).length?h('p',{},'建议检查：'+list(risk.checks).join('；')):null,
     risk.restrictions?.length?h('p',{},'当前限制：'+risk.restrictions.join('；')):null,
     risk.assessmentState==='not-triggered'?note('仅表示本次检查未发现已定义条件，不代表没有风险。'):null,
     risk.assessmentState==='unable-to-assess'?note('当前无法评估：'+(evidenceStates[risk.evidenceState]||'证据尚未验证')+' / '+
@@ -98,7 +100,7 @@ function riskCard(risk,report,{ctx,compact=false,mutate,scope='workbench',canAct
       detail('本次评估时间',dateTime(report.generatedAt)),
       detail('建议检查',list(risk.checks).join('；')),detail('解除条件',list(risk.releaseConditions).join('；')),
       detail('动作核验原因',list(risk.actionReasons).join('；')),detail('规则版本',risk.riskContract?.ruleVersion||'尚未取得'),
-      detail('待补证据',list(risk.riskContract?.missing).map(value=>contractMissing[value]||value).join('；')||'本合同必需字段已取得'),
+      detail('待补证据',Array.isArray(risk.riskContract?.missing)?(list(risk.riskContract.missing).map(value=>contractMissing[value]||value).join('；')||'本次合同未列出缺项，非独立核验通过'):'原风险合同缺项清单尚未返回'),
       detail('后续状态',risk.followUp||risk.status)),
     list(risk.sources).length>1?table(['证据来源','来源时点'],risk.sources.map(row=>[row.source,dateTime(row.sourceAt)])):null,
     list(risk.evidenceReferences).length?table(['原计划 / 观察','开仓事件 / 规则','原订单'],risk.evidenceReferences.map(ref=>[
@@ -186,7 +188,7 @@ function equityPanel(report){
   const e=report.equity,history=report.equityHistory?.history;
   return section('账户权益与观察回撤',
     note('来源为原权威模拟账户。手工申报持仓单独保留，不并入此权益。'),
-    h('div',{class:'fy-metrics'},metric('核验时点权益',e?.status==='complete'?yuan(e.equity):'未知',
+    h('div',{class:'fy-metrics'},metric('可用资金',yuan(report.rules?.occupancy?.availableCash),'原风控占用回执，不用现金替代'),metric('核验时点权益',e?.status==='complete'?yuan(e.equity):'未知',
       '有效估值 '+(e?.coverage?.pricedPositions??'未知')+' / '+(e?.coverage?.positions??'未知')+' 个持仓'),
       metric('已结算盈亏',yuan(e?.settledPnl),'原成交及公司行为证据'),metric('持仓浮盈亏',yuan(e?.unrealizedPnl),'缺报价保留未知'),
       metric('已观察最大回撤',percent(history?.observedMaxDrawdownPct),'仅覆盖已记录采样时点')),

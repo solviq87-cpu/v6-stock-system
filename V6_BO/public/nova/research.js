@@ -1,4 +1,4 @@
-import {createResearchReplay,replayTime} from './evidence-workbench.mjs';
+import {createResearchReplay,replayTime,createEvidenceGapPanel} from './evidence-workbench.mjs';
 import {renderStrategyComparison} from './strategy-comparison-view.mjs';
 import {renderHoldingPeriodComparison} from './holding-period-view.mjs';
 import {h as fyNode,button as fyAction} from './ui.js';
@@ -311,6 +311,7 @@ function learning(ctx){
 function sources(ctx){
   const root=n('div',undefined,'fy-stack'),code=symbolInput(ctx),provider=select([['auto','自动选择'],['eastmoney','东方财富'],['tencent','腾讯公开行情']]),days=input('number','120',{min:'30',max:'500',step:'1'});
   const quoteCode=symbolInput(ctx);
+  if(ctx.role==='edit')root.append(box('先核对缺口，再补证','使用原运行证据与采集入口，不另建任务。',btn('查看全域证据缺口',()=>{if(!ctx.signal?.aborted)ctx.navigate('lab','evidence');})));
   root.append(box(null,null,field('核对股票代码',quoteCode),quoteCrossCheckPanel(ctx,()=>quoteCode.value.trim())));
   const capture=workbench(ctx,'建立逐股证据包','保留日K、原始来源、市场同日匹配、冻结判断与后续复访。',[field('证券代码',code),field('采集来源',provider),field('历史天数',days)]);
   capture.action('采集并研究',()=>{const historyDays=Number(days.value);if(!Number.isInteger(historyDays)||historyDays<30||historyDays>500)throw Error('历史天数须为30至500之间的整数。');return request(ctx,'/api/research/observe-stock',{symbol:symbolValue(code),provider:provider.value,historyDays,includeContext:true});},{kind:'primary'});
@@ -366,6 +367,7 @@ function evidence(ctx){
     for(const event of projection.rows){
       const row=event.row;
       const e=row.evidence||{},card=box(e.title||'无标题',val(e.source)+' · '+event.revisionStatus,facts([['正文范围',e.bodyScope==='provider-summary'?'摘要或节选':'导入原文，未独立核实'],['发布',clock(e.publishedAt)],['接收',clock(e.receivedAt)],['归档可知时间',clock(event.knownAt)],['修订/撤稿',clock(e.revisedAt)],['证券主体',event.subjects.join('、')],['正式披露',event.formalDisclosure],...(!event.indexAdjustment?[['生效日期（原文声明，非核验时点）',event.effectiveDate?event.effectiveDate+' · '+event.effectiveQuote:'未知']]:[]),...(!event.capitalActivity?[['原文金额字样（非核定金额）',event.amounts.join('、')||'未知']]:[]),['修订链',event.chainComplete?'返回范围内连续':'不完整']]));
+      if(arr(event.missing).length)card.append(n('p','待核验事项：'+arr(event.missing).join('；')+'。影响：本条仍需原证据核对，不能据此确认买卖依据。','fy-note'));
       const adjustment=event.indexAdjustment;
       if(adjustment){
         const states={'future-date':'计划日期未到','date-reached-unverified':'已到计划日期，实施未核实','date-passed-unverified':'已过计划日期，实施未核实','unknown-date':'计划日期不明确','manual-review':'存在澄清或计划变更，待复核',inactive:'该截点不作为有效计划'};
@@ -414,7 +416,7 @@ function evidence(ctx){
     return root;
   }});
   if(ctx.signal){ctx.signal.addEventListener('abort',clear,{once:true});globalThis.addEventListener('offline',()=>{w.invalidate();clear();w.status.textContent='连接已离线，私有新闻及回放已清空，请重新读取。';},{signal:ctx.signal});}
-  return w.body;
+  return ctx.role==='edit'?fyNode('div',{class:'fy-stack'},createEvidenceGapPanel(ctx),w.body):w.body;
 }
 function models(ctx){
   const root=n('div',undefined,'fy-stack'),search=input('search','',{placeholder:'名称、任务、许可或运行条件'}),category=select([['','所有任务']]),adoption=select([['','所有状态'],['implemented','已采用设计'],['candidate','待实测'],['reference-only','参考']]),cards=n('div',undefined,'fy-grid'),comparison=n('div',undefined,'fy-grid'),status=n('output','正在读取公开资料目录…','fy-note');status.setAttribute('role','status');

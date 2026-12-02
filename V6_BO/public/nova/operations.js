@@ -8,7 +8,7 @@ import {renderDailyReview} from './market.js';
 import {renderManualLoop} from './manual-loop.js';
 import {renderParticipationLifecycle} from './participation-lifecycle.js';
 import {executionDay,paperEvidenceDay,readExecutionChecklist,readExecutionReport,readExecutionReportHistory} from './execution-evidence.mjs';
-import {renderRiskWorkbench} from './risk-workbench-view.mjs';
+import {renderRiskWorkbench,createRiskSummary} from './risk-workbench-view.mjs';
 import {renderInvestmentAssistant} from './investment-assistant-view.mjs';
 /* FAYO operations: independent presentation over the existing account authority.
    No old page, controller, stylesheet or account replica is embedded here. */
@@ -91,9 +91,11 @@ function holdingCards(ctx,host,items,reload,selected) {
     const card=el('article',{class:'fy-holding-card','data-holding-code':item.code});
     const choose=input('pick-'+item.code,'','checkbox',{'aria-label':'选择'+text(item.name||item.code)});choose.checked=selected.has(item.code);choose.addEventListener('change',()=>choose.checked?selected.add(item.code):selected.delete(item.code));
     card.append(el('div',{class:'fy-item-head'},choose,action(text(item.name||item.code),()=>ctx.selectStock(item.code,item),'text'),el('code',{},item.code),el('strong',{class:number(item.floatPct)>0?'fy-up':number(item.floatPct)<0?'fy-down':''},pct(item.floatPct))),el('div',{class:'fy-tagline'},arr(item.tags).map(tag=>el('span',{class:'fy-tag'},tag)),item.locked&&el('span',{class:'fy-tag'},'锁定'),item.muted&&el('span',{class:'fy-tag'},'静音'),item.valuationOnly&&el('span',{class:'fy-tag'},'仅估值')));
-    card.append(el('dl',{class:'fy-detail-grid'},[['申报资产估值',yuan(item.price)],['申报成本价',yuan(item.cost)],['申报股数',fmt(item.shares,0)],['申报仓位比例',pct(item.weight)],['申报估算盈亏',yuan(item.profitAmt)],['申报当日估算',yuan(item.dayPnl)],['主力净额',yuan(item.mainIn)],['行情近高回撤',pct(item.drawdown)]].map(([label,value])=>el('div',{},el('dt',{},label),el('dd',{},value)))));
+    const factRows=[['申报资产估值',yuan(item.price)],['申报成本价',yuan(item.cost)],['申报股数',fmt(item.shares,0)],['申报仓位比例',pct(item.weight)],['申报估算盈亏',yuan(item.profitAmt)],['申报当日估算',yuan(item.dayPnl)],['主力净额',yuan(item.mainIn)],['行情近高回撤',pct(item.drawdown)]];
+    const facts=rows=>el('dl',{class:'fy-detail-grid'},rows.map(([label,value])=>el('div',{},el('dt',{},label),el('dd',{},value))));
+    card.append(el('p',{class:'fy-muted'},'手工申报记录 · 非确认成交持仓'),el('p',{},item.level==='danger'?'原提醒：需要重点核对风险':item.level==='warn'?'原提醒：需要关注':item.valuationOnly?'仅估值，不是实时可执行报价':'本条风险以原提醒和证据为准'),facts(factRows.slice(0,6)),el('details',{class:'fy-details'},el('summary',{},'完整专业数据'),facts(factRows.slice(6))));
     if(item.note)card.append(el('p',{class:'fy-muted'},item.note));
-    card.append(el('div',{class:'fy-action-reasons'},arr(item.acts).length?arr(item.acts).map(a=>el('p',{},el('strong',{},a.type||'观察'),a.text&&' · '+a.text,el('small',{},a.why||''))):notice('未触发持仓处理条件')));
+    card.append(el('div',{class:'fy-action-reasons'},arr(item.acts).length?arr(item.acts).map(a=>el('p',{},el('strong',{},a.type||'观察'),a.text&&' · '+a.text,el('small',{},a.why||''))):notice(Array.isArray(item.acts)?'本次未返回持仓处理条件，不代表无风险':'原持仓处理条件尚未返回，风险待核验')));
     card.append(el('div',{class:'fy-toolbar'},action('编辑',()=>holdingForm(ctx,host,reload,item)),action(item.muted?'恢复提醒':'暂停提醒',async()=>{try{await mutation(ctx,'/api/holdings',{action:'mute',code:item.code,muted:!item.muted},reload);}catch(e){ctx.notify(e.message,'error');}}),action(item.locked?'解除锁定':'锁定仓位',async()=>{try{await mutation(ctx,'/api/holdings',{action:'setlocked',code:item.code,locked:!item.locked},reload);}catch(e){ctx.notify(e.message,'error');}}),action('移除',()=>review(ctx,host,'移除 '+text(item.name||item.code),'只移除资产簿记录，不会向券商卖出股票。',()=>mutation(ctx,'/api/holdings',{action:'remove',code:item.code},reload)),'danger')));
     return card;
   }));
@@ -335,7 +337,7 @@ function paper(ctx,ledger=false) {
       const account=records[key];if(!account)return panel(key==='pool'?'策略跟踪账户':'机会预选账户','',empty('账户数据尚未返回'));
       if(ledger)return renderLedgerAccount(account,key,ctx);
       const card=panel(account.name||(key==='pool'?'策略跟踪账户':'机会预选账户'),account.enabled===false?'自动跟踪已暂停':'保留策略、T+1与报价门禁');
-      const quote=account.pxBasis;card.append(el('div',{class:'fy-metrics'},metric('账面参考权益',yuan(account.equity)),metric('可用资金',yuan(account.cash)),metric('参考累计盈亏',yuan(account.totalPnl),pct(account.totalPct)),metric('初始资金',yuan(account.initial))));
+      const quote=account.pxBasis;card.append(el('div',{class:'fy-metrics'},metric('账面参考权益',yuan(account.equity)),metric('账面现金',yuan(account.cash)),metric('可用资金',yuan(account.availableCash)),metric('参考累计盈亏',yuan(account.totalPnl),pct(account.totalPct)),metric('初始资金',yuan(account.initial))));
       card.append(notice('报价缺失时以上估值可能沿用历史时点；风险中心分别展示核验时点权益、已结算与持仓浮盈亏。'),action('查看权益与风险证据',()=>ctx.navigate('assets','risk')));
       if(quote)card.append(notice(quote.note||quote.label||'账户估值沿用原始行情快照'));
       card.append(el('div',{class:'fy-toolbar'},action(account.enabled===false?'恢复策略跟踪':'暂停策略跟踪',()=>review(ctx,host,'切换策略跟踪状态',account.enabled===false?'恢复后，现有策略将在满足服务端交易与风控门禁时继续模拟跟踪。':'暂停后不再由该模拟账户继续自动跟踪。',()=>mutation(ctx,'/api/paper',{account:key,action:'toggle'},reload)),'primary'),action('刷新账户',()=>{scoreCache=null;scoreAt=0;return reload();})));
@@ -358,7 +360,7 @@ function paper(ctx,ledger=false) {
   }));return host;
 }
 function renderLedgerAccount(account,key,ctx) {
-  const totals=account.accounting||account.summary||account.balance||account;const metrics=el('div',{class:'fy-metrics'},metric('可用现金',yuan(totals.cash??totals.availableCash)),metric('初始资金',yuan(totals.initialCash)),metric('已实现盈亏',yuan(totals.realized??totals.realizedPnl)),metric('对账状态',totals.auditStatus==='passed'||account.reconciliation?.ok===true||account.audit?.ok===true?'已核对':totals.auditStatus==='replica'?'副本 · 主实例为准':'待核验'));
+  const totals=account.accounting||account.summary||account.balance||account;const metrics=el('div',{class:'fy-metrics'},metric('账面现金',yuan(totals.cash)),metric('可用现金',yuan(totals.availableCash)),metric('初始资金',yuan(totals.initialCash)),metric('已实现盈亏',yuan(totals.realized??totals.realizedPnl)),metric('对账状态',totals.auditStatus==='passed'||account.reconciliation?.ok===true||account.audit?.ok===true?'已核对':totals.auditStatus==='replica'?'副本 · 主实例为准':'待核验'));
   const positions=Array.isArray(totals.positions)?totals.positions:Array.isArray(account.positions)?account.positions:Object.values(account.positions||{});
   const events=arr(account.events||account.ledger||account.trades);
   return panel(account.name||(key==='pool'?'策略跟踪账本':'机会预选账本'),'账务投影来自账户权威，不创建第二本账。',metrics,table([['资产',r=>action(text(r.name||r.code||r.symbol),()=>ctx.selectStock(r.code||r.symbol,{...r,code:r.code||r.symbol}),'text')],['持有股数',r=>fmt(r.shares??r.quantity,0)],['可售股数',r=>fmt(r.sellableShares??r.sellable,0)],['账面成本',r=>yuan(r.cost??r.basis)],['估值',r=>yuan(r.marketValue??r.market)]],positions),el('h3',{},'账务事件'),table([['事件时间',r=>date(r.t||r.at||r.ts||r.time||r.tradeDate)],['报价时点',r=>date(r.quoteAt)],['类型',r=>text(r.type||r.side)],['资产',r=>text(r.code||r.symbol)],['金额',r=>yuan(r.amount??r.value)],['说明',r=>text(r.reason||r.note)]],events));
@@ -948,7 +950,26 @@ function authority(ctx) {
 function overview(ctx) {
   if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});
   host.append(panel('你的资产空间','实际持仓与模拟跟踪分开管理，始终沿用服务器上的同一份账户。',el('div',{class:'fy-portal-grid'},[['holdings','资产簿','记录成本、股数、标签与观察安排'],['risk','风险边界','查看持仓处理条件与风险参数'],['paper','策略跟踪账户','查看两套模拟账户与原有成交记录'],['ledger','账务证据','核对现金、仓位与账务事件'],['closure','执行复盘','冻结建议、登记成交、对账与验证候选'],['history','变更与恢复','追溯资产变更并恢复已有快照']].map(([sub,title,note])=>action(el('span',{},el('strong',{},title),el('small',{},note)),()=>ctx.navigate('assets',sub),'portal')))));
-  const metrics=el('div');const paint=()=>{if(ctx.signal?.aborted)return;const paper=ctx.state?.paper||{};metrics.replaceChildren(...(!paper.hidden&&paper.pool?[el('div',{class:'fy-metrics'},metric('策略跟踪权益',yuan(paper.pool.equity)),metric('机会预选权益',yuan(paper.pre?.equity)),metric('策略跟踪收益',pct(paper.pool.totalPct)),metric('机会预选收益',pct(paper.pre?.totalPct)))]:[]));};paint();ctx.onState?.(paint);host.append(metrics);
+  const metrics=el('div',{class:'fy-stack','aria-label':'模拟账户参考资产'});
+  const paint=()=>{
+    if(ctx.signal?.aborted||!editor(ctx)){metrics.replaceChildren();return;}
+    const state='channelRuntimeState'in ctx?ctx.channelRuntimeState:ctx.state,paper=state?.paper;
+    if(!paper||paper.hidden===true){metrics.replaceChildren(notice('模拟账户数据尚未取得或当前不可读；不能视为空仓。'));return;}
+    metrics.replaceChildren(...[['pool','策略跟踪'],['pre','机会预选']].map(([key,label])=>{
+      const a=paper[key];if(!a)return panel(label+'模拟账户','原账户未返回',notice('金额、持仓与风险均待核验。'));
+      return panel(label+'模拟账户','参考估值，不合并其他账户或申报资产。',el('div',{class:'fy-metrics'},
+        metric(label+'权益',yuan(a.equity),'账面参考权益'),metric('账面现金',yuan(a.cash)),metric('可用资金',yuan(a.availableCash),'只读取原可用资金字段'),
+        metric('参考累计盈亏',yuan(a.totalPnl)),metric(label+'收益',pct(a.totalPct)),metric('持仓数量',Array.isArray(a.positions)?String(a.positions.length)+' 只':'未知')),
+        a.pxBasis?notice(a.pxBasis.note||a.pxBasis.label||'原估值报价须核对时间'):notice('当前报价和完整权益待核验。'),
+        action('查看模拟持仓及流水',()=>ctx.navigate('assets','paper')));
+    }));
+  };
+  paint();ctx.onState?.(paint);ctx.signal?.addEventListener('abort',()=>metrics.replaceChildren(),{once:true});
+  host.prepend(metrics,panel('持仓身份与风险','用户确认成交、手工申报、模拟账户和研究候选分别保存，不能相加作为真实资产。',
+   action('用户确认成交及申报记录',()=>ctx.navigate('assets','holdings')),
+   action('研究候选（非持仓）',()=>ctx.navigate('opportunities','all')),
+   action('核验权益、可用资金及限制',()=>ctx.navigate('assets','risk'))));
+  host.insertBefore(createRiskSummary(ctx,{title:'策略跟踪模拟账户风险'}),host.lastChild);
   return host;
 }
 function diagnostics(ctx){

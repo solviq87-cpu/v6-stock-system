@@ -201,3 +201,7 @@
 .fy-drawer-summary .fy-stock-reading {display:grid;gap:6px;min-width:0}
 .fy-stock-reading p {margin:0;overflow-wrap:anywhere}
 .fy-stock-reading strong {margin-inline-end:6px}
+
+.fayo-app.fy-product-shell .fy-main [aria-label='全域证据缺口台账'] .fy-item{min-width:0;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main [data-operations-view] .fy-status:not(:empty){color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main [data-gap-kind=conflict]{border-inline-start:3px solid #b42338}

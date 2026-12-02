@@ -2555,3 +2555,8 @@ body{background:linear-gradient(165deg,#051026 0%,#08142b 55%,#050e20 100%);colo
 .fy-reference-shell :is(button,a,summary,input,select,textarea):focus-visible {
  outline:2px solid var(--fy-action-focus);outline-offset:2px;
 }
+
+/* Business status text is not the compact top-bar status indicator. */
+[data-operations-view] .fy-status:not(:empty){display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.65}
+[data-operations-view] .fy-status:empty{display:none}
+[data-operations-view] .fy-status::before{display:none}

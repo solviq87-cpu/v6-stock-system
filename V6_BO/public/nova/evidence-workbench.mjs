@@ -323,3 +323,105 @@ export function createDisciplineWorkbench(ctx,{symbol='',memory=null}={}){
  ctx.signal?.addEventListener('abort',()=>{turn++;result.replaceChildren();},{once:true});
  return details('个人纪律与改进跟踪',field('证券（留空查看全部）',stock),buttonRead,status,result);
 }
+
+
+// Present the existing server ledger, not a client-side evidence scheduler.
+export const GAP_LABELS=Object.freeze({'evidence-needed':'证据缺失','verification-needed':'待核验','recovery-needed':'接口或任务异常','configuration-required':'配置待核对','historical-only':'仅有历史数据','conflict':'来源或版本冲突','not-owner':'当前实例不负责','external-acceptance':'等待外部验收'});
+const gapCount=v=>Number.isSafeInteger(v)&&v>=0;
+const gapTexts=v=>arr(v).filter(x=>typeof x==='string'&&x.trim());
+const gapStamp=(v,at)=>Number.isSafeInteger(v)&&v>0&&v<=at?v:null;
+const depLabels={'authorized-live-data-and-full-coverage':'授权行情与全市场覆盖','original-account-external-reconciliation':'外部权威账户对账','mature-model-validation':'独立成熟模型样本','actual-notification-delivery':'实际设备收件','production-and-runtime-acceptance':'生产环境及运行验收'};
+export function projectReadinessGaps(report,now=Date.now()){
+ const unknown=reason=>({status:'unknown',reason,rows:[],normal:[],asOf:null,counts:null,cadence:[]});
+ const g=report?.evidenceGapLedger;
+ if(report?.protocol!=='fayo-system-readiness-v1'||report.schemaVersion!==1||report.readOnly!==true||report.canTrade!==false||report.canNotify!==false||report.writesAccount!==false||
+  !gapStamp(report.asOf,now)||!g||g.schemaVersion!==1||g.scope!=='existing-system-readiness-receipts'||g.asOf!==report.asOf||
+  !['primary','replica'].includes(report.instanceRole)||g.instanceRole!==report.instanceRole||g.completeSystemCoverage!==false||g.historyPersisted!==false||
+  g.actualDispatch!==false||g.researchOnly!==true||g.canTrade!==false||g.canNotify!==false||g.canTrain!==false||g.productionCertified!==false)
+  return unknown('尚未取得同版本、同实例的原证据缺口台账。');
+ if(!Array.isArray(report.components)||!Array.isArray(report.dependencies)||!Array.isArray(g.rows)||
+  report.components.length>128||report.dependencies.length>128||g.rows.length>4224||
+  g.componentCount!==report.components.length||g.dependencyCount!==report.dependencies.length||g.gapCount!==g.rows.length)
+  return unknown('原台账范围或数量不一致，不能确认缺口数量。');
+ const components=new Map(),deps=new Map(),expected=new Map(),normal=[];
+ const identity=v=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9_./-]{0,127}$/.test(v);
+ for(const c of report.components){
+  if(!identity(c?.id)||components.has(c.id))return unknown('原组件身份缺失或重复。');
+  components.set(c.id,c);
+  if(c.status==='normal'){normal.push(c);continue;}
+  const reasons=Array.isArray(c.reasonCodes)&&c.reasonCodes.length<=32?[...new Set(c.reasonCodes.filter(v=>typeof v==='string'&&/^[A-Z][A-Z0-9_]{0,95}$/.test(v)))]:[];
+  for(const reason of reasons.length?reasons:['REASON_UNAVAILABLE'])expected.set('component:'+c.id+':'+reason,{source:c,scope:'component',reason});
+ }
+ for(const d of report.dependencies){
+  if(!identity(d?.id)||deps.has(d.id))return unknown('原外部依赖身份缺失或重复。');
+  deps.set(d.id,d);
+  if(d.ready!==true)expected.set('dependency:'+d.id+':EXTERNAL_ACCEPTANCE_UNVERIFIED',{source:d,scope:'dependency',reason:'EXTERNAL_ACCEPTANCE_UNVERIFIED'});
+ }
+ if(g.observedNormal!==normal.length||g.externalReady!==report.dependencies.filter(d=>d.ready===true).length||expected.size!==g.rows.length)
+  return unknown('原回执与缺口清单的覆盖范围不一致。');
+ const counts=Object.fromEntries(Object.keys(GAP_LABELS).map(k=>[k,0])),rows=[],seen=new Set();
+ for(const row of g.rows){
+  const e=expected.get(row?.gapId);
+  if(!e||seen.has(row.gapId)||row.scope!==e.scope||row.componentId!==e.source.id||row.reasonCode!==e.reason||
+    !Object.hasOwn(GAP_LABELS,row.kind)||row.dispatchAllowed!==false||
+    row.lastAttemptAt!==gapStamp(e.source.lastAttemptAt,g.asOf)||row.lastSuccessAt!==gapStamp(e.source.lastSuccessAt,g.asOf))
+   return unknown('原缺口身份、时间或只读约束未通过核对。');
+  seen.add(row.gapId);counts[row.kind]++;
+  const c=e.source,dependency=e.scope==='dependency';
+  const progress=dependency?'外部验证尚未取得':row.kind==='not-owner'?'当前副本不执行此任务':
+   row.reasonCode==='FINANCIAL_ARCHIVE_VALIDATION_PENDING'?'原回执报告档案校验中':
+   ['FINANCIAL_ARCHIVE_QUEUE_FULL','COLLECTION_QUEUE_BUSY','HISTORY_RETRY_BUDGET'].includes(row.reasonCode)?'原回执报告排队、退避或预算限制':
+   '是否正在补证：原回执未明确提供';
+  rows.push({...row,label:dependency?(depLabels[c.id]||c.id):c.label||c.id,
+   missing:gapTexts(c.missing),affects:gapTexts(c.affects),next:dependency?'在原授权范围内取得独立外部回执':c.nextAction||'等待原来源进一步核验',progress});
+ }
+ if(Object.keys(counts).some(k=>g.counts?.[k]!==counts[k]))return unknown('缺口分类数量与原记录不一致。');
+ const c=report.sourceCadenceHealth,cadence=c?.scope==='existing-process-cadence-only'&&c.sourceHealthCertified===false&&c.completeSourceCoverage===false&&c.canTrade===false?
+   arr(c.rows).filter(v=>v?.evidenceVerified===false&&v.canTrade===false&&['limit-up-clock','cls-review-pool','industry-flow','concept-flow','limit-down-count'].includes(v.key)):[];
+ return {status:'observed',asOf:g.asOf,role:g.instanceRole,rows,normal,counts,cadence,dependencyCount:g.dependencyCount,componentCount:g.componentCount};
+}
+const cadenceLabels={'limit-up-clock':'涨停时点','cls-review-pool':'财联社复盘池','industry-flow':'行业资金','concept-flow':'概念资金','limit-down-count':'跌停统计'};
+const cadenceStates={queued:'排队',collecting:'原采集回调进行中','callback-fulfilled':'原回调结束（证据未认证）','callback-rejected':'原回调失败','clock-unverified':'时钟待核验',unverified:'待核验'};
+export function createEvidenceGapPanel(ctx){
+ const host=h('section',{class:'fy-panel fy-stack','aria-label':'全域证据缺口台账'});
+ if(ctx.role!=='edit')return h('p',{class:'fy-muted'},'全域运行证据仅授权编辑身份可查看。');
+ const filter=select([['','全部缺口'],...Object.entries(GAP_LABELS)],'','证据缺口分类'),summary=h('div'),body=h('div',{class:'fy-stack'});
+ let view=null,page=0,signature='';
+ function paintRows(){
+  if(!view||view.status!=='observed'){body.replaceChildren();return;}
+  const rows=view.rows.filter(row=>!filter.value||row.kind===filter.value),pages=Math.max(1,Math.ceil(rows.length/20));
+  page=Math.min(page,pages-1);
+  body.replaceChildren(h('p',{class:'fy-muted'},'本次回执范围：'+rows.length+' 条 · 第 '+(page+1)+' / '+pages+' 页'),
+   ...rows.slice(page*20,(page+1)*20).map(row=>h('article',{class:'fy-item','data-gap-kind':row.kind},
+    h('strong',{},row.label+' · '+GAP_LABELS[row.kind]),
+    h('p',{},'缺少：'+(row.missing.join('；')||'原回执未提供具体缺项')),
+    h('p',{},'影响：'+(row.affects.join('；')||'原回执未明确影响范围')),
+    h('p',{},row.progress),h('p',{},'下一步：'+row.next),
+    h('small',{},'替代渠道：须核对下方原渠道与采集回执，尚未确认可用替代证据。'),
+    details('原缺口编号、原因及时间',facts([['编号',row.gapId],['原原因码',row.reasonCode],['原动作码',row.nextActionCode],['最近尝试',dateTime(row.lastAttemptAt)],['最后成功回执',dateTime(row.lastSuccessAt)],['自动派发','本台账不派发']])))),
+   !rows.length?h('p',{class:'fy-muted'},'当前返回范围内无此类缺口，不代表全系统通过核验。'):null,
+   ...(pages>1?[h('div',{class:'fy-toolbar'},h('button',{type:'button',class:'fy-button',disabled:page===0,onClick:()=>{page--;paintRows();}},'上一页缺口'),h('button',{type:'button',class:'fy-button',disabled:page+1>=pages,onClick:()=>{page++;paintRows();}},'下一页缺口'))]:[]));
+ }
+ function paint(){
+  if(ctx.role!=='edit'||ctx.signal?.aborted){host.replaceChildren();return;}
+  const state='channelRuntimeState'in ctx?ctx.channelRuntimeState:ctx.state;
+  view=projectReadinessGaps(state?.systemReadiness);
+  const next=JSON.stringify(view);if(next===signature)return;signature=next;
+  if(view.status!=='observed'){summary.replaceChildren(note(view.reason));body.replaceChildren();return;}
+  summary.replaceChildren(h('p',{},'原回执时点 '+dateTime(view.asOf)+' · '+(view.role==='replica'?'副本':'主实例')+' · 已返回 '+view.componentCount+' 个组件'),
+   h('div',{class:'fy-metrics'},[['存在缺口',view.rows.length],['已有原运行回执',view.normal.length],['外部依赖',view.dependencyCount]].map(([label,value])=>h('div',{class:'fy-metric'},h('small',{},label),h('strong',{},value)))),
+   h('p',{class:'fy-note'},'仅核对本次原运行回执，正常回执不是独立证据核验通过；不证明全系统覆盖或实时可交易。'),
+   details('已有原回执的组件',...view.normal.map(row=>h('p',{},(row.label||row.id)+' · '+dateTime(row.lastSuccessAt)))),
+   details('原采集渠道、进度及下次允许重试',note('采集回调与实际有效证据分别判断；本页不启动新任务。'),
+    ...view.cadence.map(row=>h('article',{class:'fy-item'},h('strong',{},cadenceLabels[row.key]+' · '+(cadenceStates[row.status]||'待核验')),h('p',{},'原时段 '+(row.session||'未知')+' · 派发 '+dateTime(row.dispatchedAt)+' · 结束 '+dateTime(row.finishedAt)+' · 下次允许 '+dateTime(row.nextRetryAt)))),
+    !view.cadence.length?note('尚无该范围原采集回执。'):null));
+  paintRows();
+ }
+ filter.addEventListener('change',()=>{page=0;paintRows();});
+ host.append(h('h2',{},'全域证据核验与缺口'),note('原证据、已知限制和需要补齐的事项集中查看；本页不新增数据源、任务或写入。'),
+  h('div',{class:'fy-toolbar'},field('缺口状态',filter),button('读取最新状态',()=>{if(ctx.role==='edit'&&!ctx.signal?.aborted)void ctx.refresh?.();},'quiet'),
+   button('打开原数据采集',()=>{if(ctx.role==='edit'&&!ctx.signal?.aborted)ctx.navigate('lab','sources');},'quiet'),
+   button('查看原运行诊断',()=>{if(ctx.role==='edit'&&!ctx.signal?.aborted)ctx.navigate('settings','diagnostics');},'quiet')),summary,body);
+ ctx.onState?.(paint);if(ctx.signal){ctx.signal.addEventListener('abort',()=>host.replaceChildren(),{once:true});globalThis.addEventListener?.('offline',()=>{signature='';view=null;summary.replaceChildren(note('连接中断，原缺口回执需重新读取。'));body.replaceChildren();},{signal:ctx.signal});}
+ paint();return host;
+}
