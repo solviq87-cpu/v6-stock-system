@@ -65,7 +65,7 @@ function projectApprovedFactors(report,{signalDay,targetDay,now,loadedAt=now}={}
   return result;
 }
 
-function createApprovedFactorCache({clock=Date.now,isPrimary,enabled,session,calendar,readResearch,inputRevision,getAuthorityVersion=()=>0}={}){
+function createApprovedFactorCache({clock=Date.now,isPrimary,enabled,session,calendar,readResearch,inputRevision,getAuthorityVersion=()=>0,onChange=()=>{}}={}){
   if([clock,isPrimary,enabled,session,readResearch,getAuthorityVersion].some(fn=>typeof fn!=='function')||typeof calendar?.isOpen!=='function'||inputRevision!==undefined&&typeof inputRevision!=='function')
     throw Error('获批因子投影缺少原只读接口');
   let cached=null,busy=false,nextAt=0,lastError=null,generation=0,revision=null,authorityRevision=null;
@@ -117,6 +117,7 @@ function createApprovedFactorCache({clock=Date.now,isPrimary,enabled,session,cal
       cached=projectApprovedFactors(result.result,{signalDay,targetDay:day,now:loadedAt,loadedAt});
       // Reuse this authorized result; publishing the projection starts no research.
       require('../core/research-governance-cache').remember(result.result,{now:loadedAt});lastError=null;
+      try{const pending=onChange({asOf:loadedAt});if(pending?.then)void Promise.resolve(pending).catch(()=>{});}catch{/* An observer cannot fail the authorized read. */}
     }catch(error){if(generation!==startedGeneration)return;cached=null;lastError=String(error.message||'获批因子暂不可用').replace(/[\x00-\x1f\x7f]/g,' ').slice(0,300);}
     finally{busy=false;}
   }

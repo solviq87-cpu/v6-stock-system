@@ -163,11 +163,12 @@ function workbench(ctx,title,description,inputs=[]){
     const button=btn(label,()=>run(handler,true),options.kind||'secondary');
     if(options.editor!==false&&!['dev','developer','editor','edit','admin'].includes(ctx.role)){button.disabled=true;button.title='需要研究编辑权限，请从账户入口验证身份';}
     actions.append(button);
-    if(options.archive||options.auto)onResearchRead(ctx,()=>{
+    if(options.archive||options.auto)onResearchRead(ctx,meta=>{
+      if(!meta.initial&&!body.isConnected)return false;
       if(edited||button.disabled||body.matches(':focus-within')||output.querySelector('details[open]'))return;
       const read=options.archive?async()=>projectCardArchive(await readCardArchive(ctx,ctx.stock),options.archive):handler;
-      run(read,false);
-    });
+      return run(read,false);
+    },()=>{revision++;});
     return button;
   }
   return {body,output,status,actions,action,invalidate,current};

@@ -1,5 +1,3 @@
-const MARKET_FIELDS=['dashboard','pool','global','external','sectors','auction','ztPool','ztPre','trendScan','steadyUp','trendPool','smallyang','mainline','buzhang','pre','myrules','nextplan','signals'];
-const populated=value=>Array.isArray(value)?value.length>0:value&&typeof value==='object'?Object.keys(value).length>0:value!=null;
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 export function assertAuthoritySnapshot(value){
  if(!record(value)||!Object.keys(value).length)throw Error('服务端没有返回可用状态');
@@ -10,41 +8,15 @@ export function assertAuthoritySnapshot(value){
    typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||
    !Number.isFinite(Date.parse(day+'T00:00:00Z'))||new Date(Date.parse(day+'T00:00:00Z')).toISOString().slice(0,10)!==day)
    throw Error('状态协议版本或必要字段无法核验');
-  if(value.sessionRole==='view'&&Object.hasOwn(value,'systemReadiness'))throw Error('状态权限投影无法核验');
+  if(value.sessionRole==='view'&&['systemReadiness','learningRevision','pushLogRevision'].some(key=>Object.hasOwn(value,key)))throw Error('状态权限投影无法核验');
  }
  return value;
 }
 export function retainMarket(previous,incoming) {
-  if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw Error('服务端没有返回可用状态');
-  if(incoming.needAuth||incoming.needPassword||incoming.invalid||incoming.ok===false||(incoming.locked&&incoming.readOnly!==true)||(previous?.role&&incoming.role&&previous.role!==incoming.role)||(incoming.sessionRole&&previous?.sessionRole!==incoming.sessionRole))return incoming;
-  if(!previous||!(incoming.trading===false||incoming.isSnapshot===true||incoming.dashboard?.isSnapshot===true))return incoming;
-  const next={...incoming};
-  // Server-owned review rows and their source metadata must never be restored independently.
-  const keepFieldDay=(key,day='')=>{const fields=previous.snapshotFieldDays||{};next.snapshotFieldDays={...next.snapshotFieldDays,[key]:Object.hasOwn(fields,key)?fields[key]:day};};
-  for(const key of MARKET_FIELDS)if(!populated(next[key])&&populated(previous[key])){
-    next[key]=previous[key];keepFieldDay(key,key==='dashboard'?previous.dashboard.snapshotDay||previous.snapshotDay||'':'');
-  }
-  // Relay rows are private. A server permission projection must clear them;
-  // only an empty, still-authorized closed-session read may recover old rows.
-  const relayDenied=incoming.sessionRole==='view'||incoming.role==='view'||incoming.readOnly===true||incoming.paper?.hidden===true||incoming.yier?.hidden===true||incoming.lianban?.hidden===true;
-  if(!relayDenied)for(const [key,dayKey]of [['yierList','yierAsOf'],['lianbanList','lianbanAsOf']]){
-    if((!Array.isArray(next[key])||!next[key].length)&&Array.isArray(previous[key])&&previous[key].length){
-      next[key]=previous[key];next[dayKey]=previous[dayKey]||'';keepFieldDay(key);
-      if(previous[dayKey])next.snapshotFieldDays[key]=previous[dayKey];
-    }
-  }
-  // An empty pool object still has metadata keys. Preserve the entire prior
-  // result so its rows, counts and source dates cannot describe different runs.
-  if(!incoming.abMove?.items?.length&&previous.abMove?.items?.length){next.abMove=previous.abMove;keepFieldDay('abMove');}
-  if(incoming.dashboard&&previous.dashboard) {
-    const dashboard={...incoming.dashboard};
-    for(const key of ['rows','indices','strategies','counts','mood','pushes'])if(!(key==='pushes'&&relayDenied)&&!populated(dashboard[key])&&populated(previous.dashboard[key]))dashboard[key]=previous.dashboard[key];
-    if(!Array.isArray(incoming.dashboard.rows)||!incoming.dashboard.rows.length){
-      if(previous.dashboard.rows?.length){dashboard.counts=previous.dashboard.counts;dashboard.strategies=previous.dashboard.strategies;dashboard.snapshotDay=previous.dashboard.snapshotDay||previous.snapshotDay;dashboard.snapshotRetained=true;dashboard.isSnapshot=true;keepFieldDay('dashboard',dashboard.snapshotDay||'');}
-    }
-    next.dashboard=dashboard;
-  }
-  return next;
+  if(!record(incoming))throw Error('服务端没有返回可用状态');
+  // The server owns current results and legal closeSession references alike.
+  // Empty, missing, revoked and denied values cannot authorize browser recovery.
+  return incoming;
 }
 export class ApiError extends Error { constructor(message,status=0,body=null){super(message);this.name='ApiError';this.status=status;this.body=body;} }
 // Five-second cadence reads only the existing authenticated cloud snapshot.
@@ -143,7 +115,7 @@ export function createClient({onUnauthorized=()=>{},getToken=getSession,monitor}
 // time; events during a read leave a dirty bit, never event payload state.
 // Throttle elapsed time is monotonic, independent of quote/business clocks.
 export function createStateRefreshQueue({read,signal,visible=()=>true,now=()=>globalThis.performance.now(),interval=1000,schedule=setTimeout,cancel=clearTimeout}) {
- let queued=null,active=false,timer=null,last=-Infinity,stopped=false;
+ let queued=null,active=false,timer=null,last=-Infinity,stopped=false,revision=0;
  let queuedCompletion=null,activeCompletion=null;
  const clear=()=>{if(timer!==null){cancel(timer);timer=null;}};
  const stop=()=>{
@@ -159,14 +131,18 @@ export function createStateRefreshQueue({read,signal,visible=()=>true,now=()=>gl
   clear();const job=queued,completion=queuedCompletion;queued=null;queuedCompletion=null;
   active=true;activeCompletion=completion;last=now();
   try{
-   const result=await read(job);completion?.resolve(alive()&&result!==false);
+   const startedRevision=revision;
+   const result=await read(job,()=>alive()&&revision===startedRevision);completion?.resolve(alive()&&result!==false);
    return result;
   }catch(error){completion?.resolve(false);throw error;}
   finally{active=false;activeCompletion=null;void flush().catch(()=>{});}
  }
- function request({manual=false,showSuccess=true,invalidate=false,config=false}={}){
+ function request({manual=false,showSuccess=true,invalidate=false,config=false,domains}={}){
   if(!alive()||(!manual&&!invalidate&&(active||!visible())))return Promise.resolve(false);
-  queued={manual:manual||!!queued?.manual,showSuccess:(manual&&showSuccess)||!!queued?.showSuccess,...(config||queued?.config?{config:true}:{})};
+  if(invalidate)revision++;
+  const scoped=!manual&&Array.isArray(domains)&&domains.length&&domains.every(d=>DOMAINS.has(d))&&(!queued||Array.isArray(queued.domains));
+  const merged=scoped?[...new Set([...(queued?.domains||[]),...domains])]:null;
+  queued={manual:manual||!!queued?.manual,showSuccess:(manual&&showSuccess)||!!queued?.showSuccess,...(config||queued?.config?{config:true}:{}),...(invalidate||queued?.invalidate?{invalidate:true}:{}),...(merged?{domains:merged}:{})};
   if(!manual)return flush();
   // Every manual caller in the same queued batch awaits the actual state read,
   // not just the enqueue operation. One deferred per batch bounds bookkeeping.
@@ -262,11 +238,43 @@ export function createStateEventGate(invalidate,limit=256){
   invalidate(type);
  };
 }
-const STATE_EVENTS=new Set(['signal','bigmoney','pushed','similar','alert','close-snapshot','auction','release','holding','news','announcement']);
+const EVENT_DOMAINS=Object.freeze({
+ strategy:['strategy','risk'],market:['market','strategy','risk'],sectors:['market','sector','strategy','risk'],
+ signal:['market','strategy','risk'],bigmoney:['market','sector'],pushed:['push'],similar:['research','strategy'],
+ alert:['risk','push'], 'close-snapshot':['archive','market','strategy'],auction:['market','strategy'],
+ release:['system'],holding:['account','risk'],news:['news','evidence','risk'],announcement:['news','evidence','risk'],
+ learning:['model','research'],research:['research','model','risk'],
+ evidence:['evidence','research','strategy','risk'],'evidence-revoked':['evidence','research','strategy','risk','push']
+});
+const DOMAINS=new Set(Object.values(EVENT_DOMAINS).flat());
 export function stateEventReadOptions(type){
- // Unknown future events and recovery re-read both existing authority views.
- // Known market/business events still use the full state endpoint.
- return {invalidate:true,config:!STATE_EVENTS.has(type)};
+ const domains=Object.hasOwn(EVENT_DOMAINS,type)?EVENT_DOMAINS[type]:null;
+ return domains?{invalidate:true,config:false,domains:[...domains]}:{invalidate:true,config:true};
+}
+export function stateResearchChanged(previous,incoming){
+ if(!previous)return false;
+ if(previous.learningRevision!==incoming.learningRevision&&(typeof previous.learningRevision==='string'||typeof incoming.learningRevision==='string'))return true;
+ const before=previous.systemReadiness?.components,after=incoming.systemReadiness?.components;
+ if(!Array.isArray(before))return false;
+ if(!Array.isArray(after))return true;
+ return ['history-financial','feedback','model-evidence'].some(id=>{
+  const a=before.find(row=>row.id===id),b=after.find(row=>row.id===id);
+  return a?.lastSuccessAt!==b?.lastSuccessAt||a?.lastProjectionAt!==b?.lastProjectionAt||a?.status!==b?.status||a?.lastResultAt!==b?.lastResultAt;
+ });
+}
+export function stateEventAffectsRoute(route,domains){
+ if(!Array.isArray(domains)||!domains.length||domains.some(d=>!DOMAINS.has(d)))return true;
+ let uses;
+ if(route.view==='pulse'){
+  if(!route.sub||route.sub==='overview')return true;
+  uses=['market','sector','strategy','risk','news','evidence','archive'];
+ }else if(route.view==='opportunities')uses=['market','sector','strategy','risk','evidence','research','model','archive'];
+ else if(route.view==='assets')uses=['account','risk','market','strategy'];
+ else if(route.view==='lab')uses=['research','model','evidence','strategy','market','risk','archive'];
+ else if(route.view==='inbox')uses=['push','news'];
+ else if(route.view==='settings')uses=['system','push'];
+ else return true;
+ return domains.some(d=>uses.includes(d));
 }
 
 function waitStateReconnect(signal,ms=5000){

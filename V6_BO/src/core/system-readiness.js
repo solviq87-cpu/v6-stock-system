@@ -216,7 +216,7 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
   matchingBackground&&last?.status==='unavailable'||background?.status==='unavailable'?'failed':
   matchingBackground&&last?.status==='incomplete'?'missing-data':last?.status==='collected'&&backgroundCurrent?'normal':'unverified');
  components.push(component('history-financial','原历史与财报后台采集',bstatus,['研究证据','历史回验'],now,{
-  attempt:background?.lastAttempt?.at,success:background?.lastSuccessAt,
+  attempt:background?.lastAttempt?.at,success:background?.lastSuccessAt,extra:{lastResultAt:ts(last?.completedAt,now)},
   ...(diagnostic?{reason:last.reasonCode,missing:[diagnostic[1]],nextAction:diagnostic[2]}:{})}));
  const feedbackAttempt=feedback?.lastAttempt,feedbackResult=feedback?.lastResult;
  const feedbackAt=ts(feedbackAttempt?.recordedAt,now),feedbackDone=ts(feedbackResult?.recordedAt,now);
@@ -227,7 +227,7 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
   feedback?.status==='submitted'&&feedbackCurrent?'normal':
   ['insufficient-evidence','missing-calendar','missing-session','validation-rejected'].includes(feedback?.status)?'missing-data':'unverified';
  components.push(component('feedback','原反馈送验',fstatus,['模型研究','人工审批'],now,{
-  attempt:feedback?.lastAttempt?.recordedAt,success:feedback?.lastSuccessAt,extra:{approvalCertified:false}}));
+  attempt:feedback?.lastAttempt?.recordedAt,success:feedback?.lastSuccessAt,extra:{approvalCertified:false,lastResultAt:ts(feedbackResult?.recordedAt,now)}}));
  components.push(component('model-evidence','获批模型证据',model?.lastError?'failed':model?.loadedAt?'missing-data':'unverified',['策略研究'],now,{
   reason:'MODEL_APPROVAL_AND_COVERAGE_SEPARATE',missing:['缓存读取不证明独立成熟样本、效果或实际审批'],extra:{lastProjectionAt:ts(model?.loadedAt,now)}}));
  components.push(component('notification','原私密通知',notificationConfigured===false?'unconfigured':'unverified',['风险提醒','用户实际接收'],now,{

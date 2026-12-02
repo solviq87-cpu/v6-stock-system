@@ -116,7 +116,7 @@ function createFeedbackRunStore({root,clock=Date.now,canWrite=()=>false}={}){
   return {read,reserve,complete};
 }
 
-function createDecisionFeedbackRuntime({clock=Date.now,isPrimary,enabled,session,calendar,readResearch,submit,store}={}){
+function createDecisionFeedbackRuntime({clock=Date.now,isPrimary,enabled,session,calendar,readResearch,submit,store,onChange=()=>{}}={}){
   if([clock,isPrimary,enabled,session,readResearch,submit].some(fn=>typeof fn!=='function')||
      typeof calendar?.isOpen!=='function'||['read','reserve','complete'].some(key=>typeof store?.[key]!=='function'))
     throw Error('反馈调度缺少原研究验证接口');
@@ -196,6 +196,7 @@ function createDecisionFeedbackRuntime({clock=Date.now,isPrimary,enabled,session
       if(completed?.status!==result.status||!hashOk(completed.hash))throw Error('反馈调度未取得对应持久回执');
       state.lastResult=completed;state.status=completed.status;state.missing=result.status==='insufficient-evidence'?[result.reason]:[];
       if(result.status==='submitted')state.lastSuccessAt=state.lastResult.recordedAt;
+      try{const pending=onChange({asOf:completed.recordedAt});if(pending?.then)void Promise.resolve(pending).catch(()=>{});}catch{/* Committed feedback stays authoritative. */}
     }catch(error){
       state.status=permitted()?'unavailable':'disabled-or-replica';state.missing=[safe(error.message||'原研究反馈暂不可用')];
       if(attempt?.reserved&&permitted()){

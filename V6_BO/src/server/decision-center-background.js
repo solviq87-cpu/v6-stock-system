@@ -6,11 +6,12 @@ const NO_ARCHIVE='尚无已封存的原始财报回执';
 // One bounded research task per minute. Page reads never launch collectors and
 // neither collector can create executable quotes or modify the paper account.
 function createDecisionCenterBackground({enabled, isPrimary, session, candidates, getAuthorityVersion=()=>0,
-  collectHistory, collectFinancials, historyCandidates = async () => [], readExistingFinancials, clock = Date.now, trace=runtimeTrace}) {
+  collectHistory, collectFinancials, historyCandidates = async () => [], readExistingFinancials, clock = Date.now, trace=runtimeTrace, onChange}) {
   let pending = false, nextAt = 0, day = '', financialCursor=0;
   let historyCache = {day:'',at:0,codes:[],cursor:0};
   const attempts = new Map();
   const state = {running:false,lastAttempt:null,lastResult:null,lastSuccessAt:null,supplyReview:null};
+  const notify=value=>{if(typeof onChange==='function')try{void Promise.resolve(onChange(value)).catch(()=>{});}catch{/* Observers cannot alter collection receipts. */}};
   const normalizeDay = value => String(value || '').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
   const authorityVersion=()=>{try{const value=getAuthorityVersion();return Number.isSafeInteger(value)&&value>=0?value:null;}catch{return null;}};
   function due(kind, code, now) {
@@ -166,7 +167,8 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
        // Only local verifications occur here, under the original reader's budget.
        for(const check of review.rechecks||[]){
          const previous=attempts.get('financials/'+check.code),last=state.lastResult;
-         previous.success=!check.reasonCode;
+         const wasReady=previous.success;previous.success=!check.reasonCode;
+         if(wasReady!==previous.success)notify({code:check.code,kind:'financials',available:previous.success});
          if(last?.kind!=='financials'||last.code!==check.code||last.at!==previous.at||
            (last.reasonCode??null)===check.reasonCode)continue;
          state.lastResult={...last,completedAt:check.at,archiveRecheckedAt:check.at,status:previous.success?'collected':'incomplete',
@@ -247,7 +249,7 @@ function createDecisionCenterBackground({enabled, isPrimary, session, candidates
         ...(historyReceipt?{historyReceipt}:{}),...(reasonCode?{reasonCode}:{}),
         ...(deferredReason?{nextEligibleAt:row.count>=3?null:row.nextEligibleAt??row.at+15*60000}:{}),
         reason:deferredReason|| (checkFailure?'本次财报尚未由原决策档案读回同一版本':row.success?null:task.kind==='history'?'后复权独立来源或原时点证据未齐，保留原回执并退避重试':'财报原始回执未齐，保留缺项并退避重试')};
-      if(row.success)state.lastSuccessAt=state.lastResult.completedAt;
+      if(row.success){state.lastSuccessAt=state.lastResult.completedAt;notify({code:task.code,kind:task.kind,available:true});}
       return state.lastResult;
     } catch (error) {
       root.fail(error);

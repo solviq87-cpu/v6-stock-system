@@ -4,6 +4,8 @@ import {validateRiskRead,createRiskReceiptTracker,remainingRiskViewMs,riskViewMa
 const monotonicNow=()=>globalThis.performance.now();
 const expiredMessage='本次风险证据展示窗口已过期，需重新读取；原风险未解除。';
 
+const riskEvent=meta=>meta?.manual===true||meta?.invalidate===true&&(!meta.domains||meta.domains.some(domain=>['risk','account','evidence','research','market'].includes(domain)));
+
 const list=value=>Array.isArray(value)?value:[];
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const val=value=>finite(value)?format(value):'未知';
@@ -180,7 +182,7 @@ export function createRiskSummary(ctx,{title='需要处理的风险',code=null,a
     }}
   }
   ctx.signal?.addEventListener('abort',clear,{once:true});
-  ctx.onState?.(()=>{if(!edit(ctx))invalidate();else if(autoload&&requested&&connection.available()&&Date.now()-lastRead>=10000)void refresh();});
+  ctx.onState?.((_state,meta)=>{if(!edit(ctx))invalidate();else if(autoload&&requested&&connection.available()&&(riskEvent(meta)||Date.now()-lastRead>=10000)){if(riskEvent(meta))invalidate('风险依据已变化，正在重新核对；原风险未解除。');void refresh();}});
   if(autoload)queueMicrotask(()=>{if(requested)void refresh();});
   host.refresh=refresh;host.clear=clear;host.dispose=()=>{connection.dispose();clear();};return host;
 }
@@ -446,7 +448,7 @@ export function renderRiskWorkbench(ctx){
   const channelInfo=h('div',{'aria-live':'polite'});
   watchChannelStatus(ctx,()=>{const v=channelStatusFor(ctx,'private',channelFlag(report?.runtime?.privateChannel));channelInfo.replaceChildren(note('私密推送 · '+v.label+'；'+v.reason));});
   host.append(section('统一风险工作台',channelInfo,note('风险等级、证据状态、数据状态与动作状态分别展示；具体提交仍由原后端核验。'),h('div',{class:'fy-toolbar'},chooser,button('刷新风险',load,'quiet')),filters),content);
-  ctx.onState?.(()=>{if(!edit(ctx))clear();else if(connection.available()&&!busy&&Date.now()-lastRead>=10000)void load();});
+  ctx.onState?.((_state,meta)=>{if(!edit(ctx))clear();else if(connection.available()&&(riskEvent(meta)||!busy&&Date.now()-lastRead>=10000)){if(riskEvent(meta))clear('风险依据已变化，正在重新核对；原风险未解除。');void load();}});
   ctx.signal?.addEventListener('abort',()=>{clear();content.replaceChildren();},{once:true});
   host.dispose=()=>{connection.dispose();clear();content.replaceChildren();};
   queueMicrotask(load);return host;

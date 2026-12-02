@@ -1,0 +1,17 @@
+{
+  "checkout": "/workspace/fayo-authority-linkage",
+  "sha": "8d0e1301b07c3fa4c4a90c2114399e55105ea649",
+  "V6_BO": "5eb20cc559b18a972b91bb92f85670b44b892d05",
+  "args": [
+    "node",
+    "/tmp/fayo-linkage-dispatch-cost.cjs",
+    "/workspace/fayo-endogenous-evolution"
+  ],
+  "start": "2026-12-02T09:53:35.478144+00:00",
+  "end": "2026-12-02T09:53:40.880383+00:00",
+  "wallSeconds": 5.4022848659988085,
+  "cpuSeconds": 2.129492,
+  "peakProcessRssKiB": 141192,
+  "exitCode": 0,
+  "logSha256": "3e2f835a45713b3279475b4b343f852fbac10c42188c7678a423363a43e3f623"
+}

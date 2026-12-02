@@ -24,14 +24,23 @@ export function automaticSummary(x){
   note:'已读取 '+x.stock.bars.length+' 根日线 · '+x.source,observations:x.observations,...(x.publicReview?{publicReview:x.publicReview}:{})};
 }
 // The shell already manages market hours, visibility, reconnect and route cancellation.
-export function onResearchRead(ctx,run){
- let last='',at=0;
- const read=(_state,meta={})=>{
+export function onResearchRead(ctx,run,invalidate=()=>{}){
+ let last='',at=0,reading=false,pending=null;
+ const scope=ctx.signal||ctx;
+ const read=async(_state,meta={})=>{
   if(ctx.signal?.aborted||globalThis.document?.hidden||globalThis.navigator?.onLine===false)return;
+  const changed=meta.invalidate&&(!meta.domains||meta.domains.some(d=>['model','research','evidence','archive'].includes(d)));
+  if(changed){
+   const cache=requests.get(scope)||new Map();requests.set(scope,cache);
+   if(cache.event!==meta){cache.clear();cache.event=meta;}
+   invalidate();
+  }
+  if(reading){if(changed||meta.manual)pending=meta;return;}
   const state=ctx.state||{},day=closeSessionDay(state),key=[day||'live',researchCode(ctx),state.marketRecovery?.closeWatch?.knownAt||'',state.dabanke?.revision||''].join('/');
-  if(key===last&&!meta.manual&&Date.now()-at<(day||state.marketClock?.trading===false?300000:60000))return;
-  last=key;at=Date.now();run();
+  if(key===last&&!meta.manual&&!changed&&Date.now()-at<(day||state.marketClock?.trading===false?300000:60000))return;
+  last=key;at=Date.now();reading=true;
+  try{if(await run(meta)===false){last='';at=0;}}finally{reading=false;const next=pending;pending=null;if(next&&!ctx.signal?.aborted)await read(null,next);}
  };
- queueMicrotask(read);ctx.onState?.(read);
- if(ctx.signal)globalThis.addEventListener?.('online',()=>read(null,{manual:true}),{signal:ctx.signal});
+ queueMicrotask(()=>{void read(null,{initial:true}).catch(()=>{});});ctx.onState?.(read);
+ if(ctx.signal)globalThis.addEventListener?.('online',()=>{void read(null,{manual:true}).catch(()=>{});},{signal:ctx.signal});
 }

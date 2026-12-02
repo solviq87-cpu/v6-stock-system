@@ -113,7 +113,7 @@ function respond(url,req,body){
   return result;
  }
  if(p==='/api/reference-indexes')return {ok:true,asOf:new Date(sourceAt).toISOString(),source:'合成指数回执',items:{sh:indices[0]}};
- if(p==='/api/quant-picks'||p==='/api/auction-resonance')return {ok:true,asOf:sourceAt,board:url.searchParams.get('board')||'all',count:stocks.length,items:phase==='empty'?[]:stocks.map((stock,index)=>index===0?{...stock,price:11.11,vendorQuoteAt:sourceAt-1000,quoteAt:sourceAt-1000,hit:[...stock.hit,{text:'仅此选股池保存的合成依据'}]}:stock),snapshotDay:'20261113',snapshotRetained:true,isSnapshot:true,note:'合成周五完成的扫描'};
+ if(p==='/api/quant-picks'||p==='/api/auction-resonance')return {ok:true,asOf:sourceAt,board:url.searchParams.get('board')||'all',count:phase==='empty'?0:stocks.length,completeForScope:true,items:phase==='empty'?[]:stocks.map((stock,index)=>index===0?{...stock,price:11.11,vendorQuoteAt:sourceAt-1000,quoteAt:sourceAt-1000,hit:[...stock.hit,{text:'仅此选股池保存的合成依据'}]}:stock),snapshotDay:'20261113',snapshotRetained:true,isSnapshot:true,note:'合成周五完成的扫描'};
  if(p==='/api/v6/matches')return {ok:true,snapshotId:'synthetic-friday',scope:'quant-picks-six-rules',asOf:sourceAt,totalStocks:stocks.length,totalSignals:16,items:stocks,hasMore:false,nextCursor:null};
  if(p==='/api/kline'){
   if(url.searchParams.get('period')==='minute'){
@@ -1103,16 +1103,16 @@ const runChecks=async()=>{
    await search.fill('');
    assert.equal(await page.locator('.fy-pool-board .fy-stock-card').count(),8);
 
-   // A same-session empty response cannot erase Friday's known pool. This
-   // covers both /state and the independent quant results, not just a banner.
+   // A completed empty scope is authoritative, including during closed sessions.
+   // Legal historical references come from the server, never browser resurrection.
    phase='empty';
    await page.getByRole('button',{name:'刷新云端数据',exact:true}).click();
    await page.waitForTimeout(100);
    await page.getByRole('button',{name:'读取最新结果',exact:true}).click();
    await page.waitForTimeout(100);
-   assert.equal(await page.locator('.fy-pool-board .fy-stock-card').count(),8,'weekend empty replies retain the last valid Friday cards');
-   assert.match(await page.locator('.fy-snapshot').innerText(),/2026[-/]11[-/]13/,'the retained dashboard banner keeps its source day when the empty read carries a newer date');
-   assert.match(await page.locator('.fy-main').innerText(),/2026[-/]11[-/]13/);
+   assert.equal(await page.locator('.fy-pool-board .fy-stock-card').count(),0,'authoritative empty replies cannot revive old Friday cards');
+   assert.match(await page.locator('.fy-snapshot').innerText(),/2026[-/]11[-/]15/,'the banner uses the current server scope and does not relabel old rows');
+   assert.match(await page.locator('.fy-main').innerText(),/2026[-/]11[-/]15/);
    phase='normal';
    for(const view of ['lab','assets','settings','pulse']){
     await navigate(page,view);

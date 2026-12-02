@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const {assertAuthoritySnapshot,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,retainMarket,createStateEventParser,createStateEventGate,stateEventReadOptions,followStateStream}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
+const {assertAuthoritySnapshot,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,retainMarket,stateResearchChanged,createStateEventParser,createStateEventGate,stateEventReadOptions,followStateStream}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
 const deferred=()=>{let resolve,reject;const promise=new Promise((r,j)=>{resolve=r;reject=j;});return {resolve,reject,promise};};
 const clock=()=>{let at=0,id=0;const timers=new Map();return {now:()=>at,schedule:(fn,ms)=>{timers.set(++id,{fn,at:at+ms});return id;},cancel:i=>timers.delete(i),advance:ms=>{at+=ms;for(const [i,t]of timers)if(t.at<=at){timers.delete(i);t.fn();}},timers};};
@@ -17,7 +17,7 @@ test('manual refresh retains success intent and bypasses automatic throttle',asy
  const joined=q.request({manual:true});assert.equal(joined,manual,'one completion per queued batch');
  await turn();assert.equal(completed,false,'enqueue is not completion');
  first.resolve();await p;await turn();assert.equal(completed,false,'prior read is not manual completion');
- assert.deepEqual(jobs,[{manual:false,showSuccess:false},{manual:true,showSuccess:true}]);
+ assert.deepEqual(jobs,[{manual:false,showSuccess:false},{manual:true,showSuccess:true,invalidate:true}]);
  second.resolve();assert.equal(await manual,true);assert.equal(completed,true);
 });
 test('abort clears queued work and timers, and old completion cannot launch more reads',async()=>{const c=clock(),controller=new AbortController(),first=deferred();let reads=0;const q=createStateRefreshQueue({...c,signal:controller.signal,read:async()=>{reads++;await first.promise;}});const p=q.request();await q.request({invalidate:true});controller.abort();first.resolve();await p;c.advance(10000);await turn();assert.equal(reads,1);assert.equal(c.timers.size,0);assert.equal(q.pending,false);});
@@ -111,7 +111,7 @@ test('newest pool request owns cache publication, even after it has finished',()
  guard.finish('pool:all',latest);assert.equal(guard.current('pool:all',old),false);
  assert.equal(guard.current('trend:all',other),true);guard.reset();assert.equal(guard.current('trend:all',other),false);
 });
-test('actual app pool reader cannot overwrite a newer cache or repopulate after route/session cancellation',async()=>{
+test('actual app pool reader rejects superseded results and cannot republish after route/session cancellation',async()=>{
  const {runInNewContext}=await import('node:vm');
  const source=readFileSync(new URL('../public/nova/app.js',import.meta.url),'utf8');
  const start=source.indexOf('async function readPool('),end=source.indexOf('function context(',start);
@@ -123,12 +123,12 @@ test('actual app pool reader cannot overwrite a newer cache or repopulate after 
  const old=deferred(),newer={items:[{code:'600002'}],snapshotDay:'20261201'};
  const earlier=read('pool:all',()=>old.promise,{signal:route.signal});
  await read('pool:all',()=>newer,{signal:route.signal});old.resolve({items:[{code:'600001'}]});
- await earlier;assert.equal(sandbox.poolCache.get('pool:all'),newer);
+ await assert.rejects(earlier,{name:'AbortError'});assert.equal(sandbox.poolCache.size,0);
  const explicitEmpty={items:[],completeForScope:true};await read('pool:all',()=>explicitEmpty);
- assert.equal(sandbox.poolCache.get('pool:all'),explicitEmpty,'confirmed zero replaces old valid result');
+ assert.equal(await read('pool:all',()=>explicitEmpty),explicitEmpty,'confirmed zero is returned without a browser fallback');
  const late=deferred(),pending=read('pool:all',()=>late.promise,{signal:route.signal});
  route.abort();late.resolve(newer);await assert.rejects(pending,{name:'AbortError'});
- assert.equal(sandbox.poolCache.get('pool:all'),explicitEmpty);
+ assert.equal(sandbox.poolCache.size,0,'cancelled reads cannot build a shadow result cache');
  const privateLate=deferred(),privatePending=read('pool:all',()=>privateLate.promise);
  sandbox.sessionController=new AbortController();sandbox.poolCache.clear();sandbox.poolReadGuard.reset();
  privateLate.resolve(newer);await assert.rejects(privatePending,{name:'AbortError'});assert.equal(sandbox.poolCache.size,0);
@@ -180,7 +180,7 @@ test('actual app state reader preserves a successful transport read when compone
  const controller=new AbortController(),received={dashboard:{rows:[{code:'600001'},{code:'600002'}]}},errors=[],calls=[];
  const sandbox={channelReader:null,role:'edit',sessionController:controller,state:null,online:false,lastRead:0,lastReadMonotonic:0,Date,performance,
   logout:()=>{calls.push('logout');sandbox.role=null;},
-  api:async()=>received,assertAuthoritySnapshot,retainMarket,rowsFrom:v=>Array.isArray(v)?v:[],
+  api:async()=>received,assertAuthoritySnapshot,retainMarket,stateResearchChanged,rowsFrom:v=>Array.isArray(v)?v:[],
   quoteTrail:{add:row=>{if(row.code==='600001')throw Error('bad row');calls.push(row.code);}},
   snapshotStatus:()=>{throw Error('label');},main:null,renderRoute:async()=>{throw Error('page');},
   cancelFastRead:()=>calls.push('cancel fast'),configReads:{invalidate:()=>calls.push('invalidate config')},revisionHints:{shouldRead:()=>false},favoritesRevision:null,readFavoriteWorkspaces:async()=>{throw Error('favorite');},configListeners:new Set(),
@@ -223,7 +223,7 @@ test('bounded dedupe suppresses only an exact identified event and falls back on
 });
 test('existing event scope hints and unknown/recovery events retain the full authority read',()=>{
  for(const type of ['signal','bigmoney','pushed','similar','alert','close-snapshot','auction','release','holding','news','announcement']){
-  assert.deepEqual(stateEventReadOptions(type),{invalidate:true,config:false});
+  const options=stateEventReadOptions(type);assert.equal(options.invalidate,true);assert.equal(options.config,false);assert.ok(options.domains.length>0);
  }
  for(const type of ['config','resync','disconnect','message','new-producer','constructor']){
   assert.deepEqual(stateEventReadOptions(type),{invalidate:true,config:true});

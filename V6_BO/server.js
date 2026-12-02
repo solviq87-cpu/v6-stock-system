@@ -361,7 +361,7 @@ function _clampInt(v, lo, hi, dflt) {
 // 正式电脑/手机入口均由下方路由映射至 public/nova/index.html；服务、原生入口与 SW 同步升版。
 // public/index.html、mobile.html 与 assets/app.js 保留恢复证据原字节及历史版本。
 // 手机微信内置浏览器常缓存旧页，页面启动会比对服务端这个值，不一致就强制刷新，从根本上杜绝缓存旧页。
-const APP_VER = '20261202ad'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
+const APP_VER = '20261202ae'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
 const { openUserConfigStore, configError, favoriteWorkspaces } = require('./src/server/user-config-store');
@@ -2828,6 +2828,7 @@ async function scanZtPre(topN) {
     S.ztPre = out.slice(0, topN || 20);
     S.ztPreBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：同上
     zpProgSet({ ok: true, error: '', scanned: files.length, total: out.length, ms: Date.now() - t0, n: db.n });
+    try{sseSend('strategy',{module:'ztpre'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
     return { ok: true, scanned: files.length, total: out.length, top: S.ztPre.length, ms: Date.now() - t0 };
   } catch (e) {
     console.error('[ztpre] 扫描失败:', e && e.message);
@@ -3137,6 +3138,7 @@ async function runLearnallIngest() {
   if (r.modelChanged !== false || !sameCachedModel) {
     laRefresh();
     _laCache = new Map();
+    try{sseSendEdit('learning',{updated:true});}catch{/* Learning persistence already completed. */}
   }
   return r;
 }
@@ -3261,6 +3263,7 @@ async function scanTrendUniverse(topN) {
     S.trendScan = out.slice(0, topN || 30);
     S.trendScanBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：这份榜单到底是哪个收盘日的形态
     tsProgSet({ ok: true, error: '', scanned: files.length, total: out.length, elapsedMs: Date.now() - t0, ver: db.ver || 0 });
+    try{sseSend('strategy',{module:'trendScan'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
     console.log(`[trendscan] 全市场 ${files.length} 只票扫描完成，有效 ${out.length} 只，取 TOP ${S.trendScan.length}（${_tsProg.elapsedMs}ms）`);
     return { ok: true, total: out.length, top: S.trendScan.slice(0, 10), prog: _tsProg };
   } catch (e) {
@@ -3357,6 +3360,7 @@ async function scanSteadyUp(topN) {
   S.steadyUp = out.slice(0, topN || 12);
   S.steadyUpBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：同上，连涨形态算到哪天为止
   taskSet('steadyUp', { ok: true, error: '', n: outN('steadyUp', out.length), empty: outWhy(out.length) });
+  try{sseSend('strategy',{module:'steadyUp'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
   return { ok: true, total: out.length, items: S.steadyUp };
 }
 // 连续收涨的推送文案
@@ -4024,7 +4028,9 @@ function marketSnapshotRuntime() {
       const previousPx = S.lastPx;
       if (previousPx instanceof Map) S.lastPx = new Map(previousPx);
       try { ingestPx(rows); } catch (error) { S.lastPx = previousPx; throw error; }
+      const changed=S.stocksVersion!==version;
       S.stocks = rows; S.stocksAt = at; S.stocksVersion = version;
+      if(changed)try{sseSend('market',{changed:true});}catch{/* Committed quotes remain authoritative. */}
     }
   }));
 }
@@ -10051,7 +10057,8 @@ function purgePushLogOlderThan(days) {
 //    现在落盘保留 500 条，跨重启可追溯；写盘做 3 秒节流，避免高频推送把磁盘写爆。
 let _pushLogTimer = null;
 function pushLogFlush() {
-  atomicWrite(PUSH_LOG_FILE, JSON.stringify(PUSH_LOG.slice(0, dataCapOf('pushLog'))));
+  const saved=atomicWrite(PUSH_LOG_FILE, JSON.stringify(PUSH_LOG.slice(0, dataCapOf('pushLog'))));
+  if(saved===true)try{Object.defineProperty(PUSH_LOG,'readRevision',{value:(PUSH_LOG.readRevision||0)+1,writable:true,configurable:true});}catch{/* A read hint cannot interrupt original persistence. */}
   mirrorDurable(); // ④ 每次落盘同步镜像到本地 durable/（失败静默降级）
   // 云服务：送达记录立即同步到云端，确保跨容器回收不丢证据
   try {
@@ -12859,12 +12866,14 @@ function sharedMarketRead(kind,edit) {
   state.snapshotSchemaVersion=1;
   // Readiness belongs to the current runtime, not a frozen market card.
   if(edit){
+    state.pushLogRevision={boot:RUNNING_RELEASE.capturedAt,revision:PUSH_LOG.readRevision||0};
+    state.learningRevision=typeof LEARNALL.modelFingerprint==='function'?LEARNALL.modelFingerprint(LA_DB):null;
     state.systemReadiness=systemReadinessFor();
     // An in-process persisted revision is only a wake-up hint. The protected
     // configuration endpoint still verifies the durable file before use.
     const revision=S.config.userSettingsRevision;
     state.configRevisionHint=Number.isSafeInteger(revision)&&revision>=0?revision:null;
-  }else{delete state.systemReadiness;delete state.configRevisionHint;}
+  }else{delete state.systemReadiness;delete state.configRevisionHint;delete state.learningRevision;delete state.pushLogRevision;}
   if(!day){
     const latest=process.env.V6_ISOLATED_BOOT_SMOKE==='1'?null:workingDistribution(session);
     const parsed=dabankeReview.peek(state.marketClock.day,'盘中')?.index?.distribution;
@@ -13072,6 +13081,7 @@ function decisionFeedbackRuntime(){
   const job=require('./src/server/research-workspace-job').runWorkspaceJob;
   return _decisionFeedbackRuntime=createDecisionFeedbackRuntime({
     isPrimary:()=>!isReplica()&&researchPrimary(),enabled:centerEvidenceEnabled,session:marketDisplaySession,calendar:paperAuthorityCalendar,
+    onChange:()=>sseSendEdit('research',{updated:true}),
     store:createFeedbackRunStore({root:path.join(shortlineResearchDir(),'feedback-runs'),canWrite:allowed}),
     readResearch:input=>job({action:'intelligence-research',root:shortlineResearchDir(),historyRoot:centerHistoryDir(),book:'main',replica:false,...input}),
     submit:(input,options)=>job({action:'intelligence-feedback',root:shortlineResearchDir(),historyRoot:centerHistoryDir(),book:'main',replica:false,...input},options)
@@ -13081,6 +13091,7 @@ function approvedFactorCache(){
   const {createApprovedFactorCache,approvedFactorInputRevision}=require('./src/server/approved-factor-cache');
   return _approvedFactorCache??=createApprovedFactorCache({
     isPrimary:()=>!isReplica()&&researchPrimary(),enabled:centerEvidenceEnabled,session:marketDisplaySession,calendar:paperAuthorityCalendar,
+    onChange:()=>sseSendEdit('research',{updated:true}),
     getAuthorityVersion:require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion,
     inputRevision:()=>approvedFactorInputRevision({archiveRoot:shortlineResearchDir(),configFile:path.join(__dirname,'config','intelligence-center.json')}),
     readResearch:input=>require('./src/server/research-workspace-job').runWorkspaceJob({
@@ -15824,6 +15835,7 @@ function dailyPickRuntime(){
 }
 function decisionBackground(){
   return _decisionBackground||(_decisionBackground=require('./src/server/decision-center-background').createDecisionCenterBackground({
+    onChange:change=>sseSendEdit(change.available?'evidence':'evidence-revoked',{code:change.code}),
     enabled:decisionCenterEnabled,isPrimary:()=>!isReplica()&&researchPrimary(),session:marketDisplaySession,
     getAuthorityVersion:require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion,
     candidates:()=>[...(S.candidatePool||[]),...(S.trendPool||[])],
@@ -18270,6 +18282,7 @@ async function refreshSectorsZT() {
     _markInd(ind);
     _writeSectors(rows);
     _recordSectorHistory(rows);
+    try{sseSend('sectors',{changed:true});}catch{/* No collector retries for a listener failure. */}
   }
   for (const [label, outcome] of [['行业', r1], ['概念', r2]]) {
     if (outcome.status === 'rejected' && !outcome.reused) console.warn('[sectors] ' + label + '板块流获取失败:', outcome.reason?.message || '未知原因');

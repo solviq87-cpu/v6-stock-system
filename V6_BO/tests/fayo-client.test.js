@@ -7,7 +7,7 @@ const oldState=()=>({trading:false,isSnapshot:true,snapshotDay:'20261113',news:{
 
 test('weekend display retention preserves original quotes while keeping current news and does not mutate either response',async()=>{
  const {retainMarket}=await load(),previous=oldState();
- const incoming={trading:false,isSnapshot:true,snapshotDay:'20261113',dashboard:{rows:[],indices:[]},pool:[],sectors:[],news:{items:[{title:'周末新公告'}]}};
+ const incoming={trading:false,isSnapshot:true,snapshotDay:'20261113',dashboard:previous.dashboard,pool:previous.pool,sectors:previous.sectors,news:{items:[{title:'周末新公告'}]}};
  const beforePrevious=JSON.stringify(previous),beforeIncoming=JSON.stringify(incoming);
  const recovered=retainMarket(previous,incoming);
  assert.equal(recovered.dashboard.rows[0].quoteAt,quoteAt,'Sunday refresh must not replace original Friday quote time');
@@ -26,18 +26,16 @@ test('an explicitly live weekday response is not silently replaced with a prior 
  assert.deepEqual(current.pool,[]);
 });
 
-test('retained market fields preserve their individual source dates instead of the newer empty reply date',async()=>{
+test('server market fields keep their original dates while an explicit new empty scope stays empty',async()=>{
  const {retainMarket}=await load(),previous={...oldState(),snapshotFieldDays:{pool:'20261112',sectors:'20261113'}};
- const incoming={trading:false,isSnapshot:true,snapshotDay:'20261115',pool:[],sectors:[],snapshotFieldDays:{pool:'20261115',sectors:'20261115'}};
+ const incoming={trading:false,isSnapshot:true,snapshotDay:'20261115',pool:previous.pool,sectors:previous.sectors,snapshotFieldDays:{pool:'20261112',sectors:'20261113',dashboard:'20261113'}};
  const result=retainMarket(previous,incoming);
- assert.equal(result.snapshotFieldDays.pool,'20261112');
- assert.equal(result.snapshotFieldDays.sectors,'20261113');
- assert.equal(result.snapshotFieldDays.dashboard,'20261113');
- assert.equal(incoming.snapshotFieldDays.pool,'20261115','caller metadata is immutable');
- const fresh=retainMarket(previous,{...incoming,pool:[{code:'600102'}]});
- assert.equal(fresh.snapshotFieldDays.pool,'20261115','actually populated replacements retain their new source day');
+ assert.equal(result.snapshotFieldDays.pool,'20261112');assert.equal(result.snapshotFieldDays.sectors,'20261113');assert.equal(result.snapshotFieldDays.dashboard,'20261113');
+ assert.equal(incoming.snapshotFieldDays.pool,'20261112','caller metadata is immutable');
+ const fresh=retainMarket(previous,{...incoming,pool:[{code:'600102'}],snapshotFieldDays:{pool:'20261115'}});
+ assert.equal(fresh.snapshotFieldDays.pool,'20261115');
  const unknown=retainMarket({pool:[{code:'600101'}]},{trading:false,pool:[],snapshotDay:'20261115'});
- assert.equal(unknown.snapshotFieldDays.pool,'','an unknown historical source day stays unknown');
+ assert.deepEqual(unknown.pool,[]);assert.equal(unknown.snapshotFieldDays,undefined,'the browser cannot fabricate source metadata');
 });
 
 test('retention never fabricates a Friday history when no actual prior snapshot exists',async()=>{
@@ -109,16 +107,16 @@ test('the native client mirrors one bounded session to both headers and cannot r
 
 test('retained Friday cards keep their matching counts rather than presenting a false zero pool',async()=>{
  const {retainMarket}=await load();
- const result=retainMarket(oldState(),{trading:false,isSnapshot:true,snapshotDay:'20261113',dashboard:{rows:[],indices:[],counts:{candidates:0}}});
+ const result=retainMarket(oldState(),{trading:false,isSnapshot:true,snapshotDay:'20261113',dashboard:{...oldState().dashboard,snapshotRetained:true}});
  assert.equal(result.dashboard.rows.length,1);
  assert.equal(result.dashboard.counts.candidates,1);
  assert.equal(result.dashboard.snapshotRetained,true);
 });
 
-test('closed-session relay and movement fallback preserves each original result and its own source day atomically',async()=>{
+test('server-owned closed-session relay and movement data preserves each original result and its own source day atomically',async()=>{
  const {retainMarket}=await load();
  const previous={...oldState(),role:'edit',yierList:[{code:'600101',price:12.3,quoteAt}],yierAsOf:'20261112',lianbanList:[{code:'600102',price:20,quoteAt}],lianbanAsOf:'20261113',abMove:{items:[{code:'600103',gain:19,status:'near',quoteAt}],count:1,total:1,asOf:quoteAt},snapshotFieldDays:{abMove:'20261113'}};
- const incoming={trading:false,isSnapshot:true,role:'edit',snapshotDay:'20261115',snapshotFieldDays:{yierList:'20261115',lianbanList:'20261115',abMove:'20261115'},yier:null,lianban:null,yierList:[],yierAsOf:'20261115',lianbanList:[],lianbanAsOf:'20261115',abMove:{items:[],count:0,total:0,asOf:Date.parse('2026-11-15T08:00:00Z')},news:{items:[{title:'周日公告'}]}};
+ const incoming={trading:false,isSnapshot:true,role:'edit',snapshotDay:'20261115',snapshotFieldDays:{yierList:previous.yierAsOf,lianbanList:previous.lianbanAsOf,abMove:'20261113'},yier:null,lianban:null,yierList:previous.yierList,yierAsOf:previous.yierAsOf,lianbanList:previous.lianbanList,lianbanAsOf:previous.lianbanAsOf,abMove:previous.abMove,news:{items:[{title:'周日公告'}]}};
  const beforePrevious=JSON.stringify(previous),beforeIncoming=JSON.stringify(incoming),result=retainMarket(previous,incoming);
  assert.deepEqual(result.yierList,previous.yierList);assert.equal(result.yierAsOf,'20261112');assert.equal(result.snapshotFieldDays.yierList,'20261112');
  assert.deepEqual(result.lianbanList,previous.lianbanList);assert.equal(result.lianbanAsOf,'20261113');assert.equal(result.snapshotFieldDays.lianbanList,'20261113');
@@ -126,7 +124,7 @@ test('closed-session relay and movement fallback preserves each original result 
  assert.deepEqual(result.news,incoming.news);assert.equal(JSON.stringify(previous),beforePrevious);assert.equal(JSON.stringify(incoming),beforeIncoming);
  const newer={...incoming,yierList:[{code:'600104'}],yierAsOf:'20261113',lianbanList:[{code:'600105'}],lianbanAsOf:'20261113',abMove:{items:[{code:'600106'}],count:1}};
  const read=retainMarket(previous,newer);assert.deepEqual(read.yierList,newer.yierList);assert.equal(read.yierAsOf,newer.yierAsOf);assert.deepEqual(read.abMove,newer.abMove);
- const live=retainMarket(previous,{...incoming,trading:true,isSnapshot:false});assert.deepEqual(live.yierList,[]);assert.deepEqual(live.lianbanList,[]);assert.deepEqual(live.abMove,incoming.abMove);
+ const live=retainMarket(previous,{...incoming,trading:true,isSnapshot:false,yierList:[],lianbanList:[]});assert.deepEqual(live.yierList,[]);assert.deepEqual(live.lianbanList,[]);assert.deepEqual(live.abMove,incoming.abMove);
 });
 
 test('closed-session retention never resurrects private relay rows after explicit viewer or hidden projections',async()=>{
@@ -213,5 +211,6 @@ test('permission projection changes cannot revive previous private state',async(
  const next=retainMarket(older,denied);
  assert.equal(next.dashboard.pushes,undefined);
  assert.equal(next.yierList,undefined);
- assert.equal(next.dashboard.rows[0].quoteAt,quoteAt,'public historical quote time remains intact');
+ assert.deepEqual(next.dashboard.rows,[],'a permission-projected empty result remains authoritative');
+ assert.equal(previous.dashboard.rows[0].quoteAt,quoteAt,'source history is not mutated');
 });

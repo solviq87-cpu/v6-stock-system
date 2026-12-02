@@ -728,7 +728,7 @@ export function renderOpportunities(route,ctx) {
   const observation=closingWatchPanel(closeWatch,ctx,{board,query});
   expiry.watch(quoteExpiries(rows));
   if(!current.length&&unarchived){
-   replaceList(observation||h('p',{class:'fy-note'},'收盘记录会在同步完成后自动显示。'));
+   replaceList(observation||h('p',{class:'fy-note'},'当前范围尚未取得完整扫描回执；空列表不等于已完成筛选后的零入选。'));
    return;
   }
   const signal=r=>Array.isArray(r.signals)&&r.signals.length||['triggered','sent','pending'].includes(r.stage);
@@ -776,9 +776,9 @@ export function renderOpportunities(route,ctx) {
    summaryView.replaceChildren(...['cycle','timing','feedback','sectorView'].filter(key=>data[key]).map(key=>h('details',{class:'fy-details'},h('summary',{},({cycle:'短线周期',timing:'时机反馈',feedback:'历史反馈',sectorView:'板块结构'})[key]),renderEvidence(data[key]))));
    const target=closeSessionDay(state),day=reviewDate(data.snapshotDay);
    const completeEmpty=data.completeForScope===true||data.snapshotRetained===true&&!data.freezeUnavailable&&!data.boardFallback&&day===target;
-   unarchived=!!target&&!current.length&&!completeEmpty;
+   unarchived=!current.length&&!completeEmpty&&!!(target||!active[3].startsWith('state:'));
    closeWatch=target&&(unarchived||day&&day!==target)?closingWatch(state):null;
-   status.textContent=unarchived?target+' · '+active[1]+'尚无该日策略归档':
+   status.textContent=unarchived?(target?target+' · '+active[1]+'尚无该日策略归档':active[1]+' · 本次返回空列表，完整扫描回执待核对'):
     [active[1],current.length+' 只',day?'原始交易日 '+day:'',data.isSnapshot||data.snapshotRetained?'保留快照':''].filter(Boolean).join(' · ');
    if(readTime){
     const at=ctx.lastRead;
@@ -787,8 +787,8 @@ export function renderOpportunities(route,ctx) {
    }
    if(data.note&&!unarchived)status.textContent+=' · '+data.note;
    paint(background);
-  }catch(error){if(ctx.signal.aborted||turn!==loadGeneration)return;if(error.body?.status==='snapshot-changed'){cursor='';load(false);return;}
-   if(closeSessionDay(state)){closeWatch=closingWatch(state);unarchived=!current.length;status.textContent=closeSessionDay(state)+' · '+active[1]+'归档自动重试中';paint(background);}
+  }catch(error){if(ctx.signal.aborted||turn!==loadGeneration)return;if(!append){current=[];cursor='';}if(error.body?.status==='snapshot-changed'){cursor='';load(false);return;}
+   if(closeSessionDay(state)){closeWatch=closingWatch(state);unarchived=!current.length;status.textContent=closeSessionDay(state)+' · '+active[1]+'读取未完成：'+error.message+'；历史参考单独展示。';paint(background);}
    else if(auctionHost){strategyIssue=error.message.includes('行情未就绪')?'共振筛选正在等本交易日的个股与板块行情。':error.message;status.textContent='竞价共振策略';paint(background);}
    else{status.textContent=error.message;status.className='fy-note error';if(!current.length)body.replaceChildren(empty('此次读取未完成',error.message));ctx.notify(error.message,'error');}}
   finally{if(turn===loadGeneration){loadMore.disabled=false;readingBoard=null;}}

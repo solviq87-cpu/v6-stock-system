@@ -34,7 +34,8 @@ test('original background consumers publish existing research once without an op
   const {runWorkspaceJob}=require('../src/server/research-workspace-job');
   const {createDecisionFeedbackRuntime,createFeedbackRunStore,MIN_GAP}=require('../src/server/decision-feedback-runtime');
   const {createApprovedFactorCache,approvedFactorInputRevision}=require('../src/server/approved-factor-cache');
-  let now=Date.parse('2026-12-01T16:10:00+08:00'),reads=0,lastReport,primary=true,revokeAfterRead=false;
+  let now=Date.parse('2026-12-01T16:10:00+08:00'),reads=0,lastReport,primary=true,revokeAfterRead=false;const notices=[];
+  const onChange=value=>{notices.push(value);throw Error('isolated observer failure');};
   const revision=()=>approvedFactorInputRevision({archiveRoot:root,configFile});
   const readResearch=async input=>{
     reads++;
@@ -42,7 +43,7 @@ test('original background consumers publish existing research once without an op
     assert.equal(reply.ok,true,reply.error);lastReport=reply.result;if(revokeAfterRead)primary=false;return reply;
   };
   const store=createFeedbackRunStore({root:path.join(root,'feedback-runs'),clock:()=>now,canWrite:()=>true});
-  const runtime=createDecisionFeedbackRuntime({clock:()=>now,isPrimary:()=>primary,enabled:()=>true,
+  const runtime=createDecisionFeedbackRuntime({onChange,clock:()=>now,isPrimary:()=>primary,enabled:()=>true,
     session:time=>({day:'20261201',minute:new Date(time+28800000).getUTCHours()*60+new Date(time+28800000).getUTCMinutes()}),
     calendar:{isOpen:day=>day==='2026-12-01'},store,readResearch,
     submit:async()=>{throw Error('insufficient original samples must not submit a model');}});
@@ -51,15 +52,15 @@ test('original background consumers publish existing research once without an op
   assert.equal(projection.read({now}).sourceFingerprint,lastReport.fingerprint,'background result reaches the original risk projection without HTTP');
   assert.equal(projection.read({now}).canTrade,false);assert.equal(projection.read({now}).productionWeightsChanged,false);
   for(let i=0;i<1000;i++)runtime.status();
-  assert.equal(reads,1);assert.equal(store.read().attempts.length,1,'status reads add no research or journal attempts');
+  assert.equal(notices.length,1);assert.equal(reads,1);assert.equal(store.read().attempts.length,1,'status reads add no research or journal attempts');
   const accepted=projection.read({now});now+=MIN_GAP;revokeAfterRead=true;
-  assert.equal((await runtime.tick()).status,'disabled-or-replica');assert.equal(reads,2);
+  assert.equal((await runtime.tick()).status,'disabled-or-replica');assert.equal(reads,2);assert.equal(notices.length,1);
   assert.deepEqual(projection.read({now}),accepted,'revocation while awaiting a real worker cannot publish its result');
   primary=true;revokeAfterRead=false;
   now=Date.parse('2026-12-02T10:00:00+08:00');
-  const factors=createApprovedFactorCache({clock:()=>now,isPrimary:()=>true,enabled:()=>true,inputRevision:revision,
+  const factors=createApprovedFactorCache({onChange,clock:()=>now,isPrimary:()=>true,enabled:()=>true,inputRevision:revision,
     session:()=>({day:'20261202',minute:600}),calendar:{isOpen:day=>['2026-12-01','2026-12-02'].includes(day)},readResearch});
-  await factors.tick();assert.equal(reads,3);
+  await factors.tick();assert.equal(reads,3);assert.equal(notices.length,2);assert.deepEqual(Object.keys(notices[1]),['asOf']);
   assert.equal(projection.read({now}).sourceFingerprint,lastReport.fingerprint);
   assert.equal(projection.read({now}).asOf,lastReport.governance.asOf);
   assert.deepEqual(fs.readFileSync(file),original,'projection does not rewrite the research archive');

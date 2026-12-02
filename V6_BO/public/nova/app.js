@@ -2,7 +2,7 @@ import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations,wor
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
 import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge,createReadingMode} from './ui.js';
-import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream,createRevisionHintGate} from './client.js';
+import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,stateEventAffectsRoute,stateResearchChanged,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream,createRevisionHintGate} from './client.js';
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
 import {createChannelStatusReader} from './push-log-readout.mjs';
@@ -80,7 +80,7 @@ const ALIASES={
 };
 const LEGACY_ANCHORS={holdSec1:['assets','holdings'],holdSec2:['assets','holdings'],'v6-paper':['assets','paper'],'v6-market':['pulse','sectors'],'v6-stock':['opportunities','quant'],'v6-news':['inbox','all'],'v6-plan':['pulse','plans'],'v6-review':['pulse','review'],'v6-strategy':['lab','strategies'],'v6-release':['settings','release'],'workspace-settings':['settings','preferences'],researchWorkspace:['lab','records'],decisionWorkspace:['lab','desk'],newsEvidence:['lab','evidence'],stockCapture:['lab','sources'],linkedIntelligence:['lab','memory'],completeHeading:['lab','backtest'],learningWorkbench:['lab','learning']};
 let authInfo=null,state=null,role=null,route={view:'pulse',sub:'overview'},selectedStock=(/^\d{6}$/.test(new URLSearchParams(location.search).get('symbol')||'')?new URLSearchParams(location.search).get('symbol'):''),frame=null,main=null,workspaceNav=null,connection=null,snapshot=null,toast=null,drawer=null,routeController=null,sessionController=null,refreshQueue=null,online=true,lastRead=0,poll=null,searchController=null,gateGeneration=0,gateController=null;
-const poolCache=new Map(),poolReadGuard=createLatestReadGuard(),listeners=new Set(),configListeners=new Set();
+const poolReadGuard=createLatestReadGuard(),listeners=new Set(),configListeners=new Set();
 let lastReadMonotonic=-Infinity;
 let restoreController=null,gateActionBusy=false;
 function cancelRestore(){const c=restoreController;restoreController=null;c?.abort();}
@@ -139,7 +139,7 @@ function navigate(view,sub='') {
  changeHash(target);
 }
 function findStock(code) {
- const candidates=[...rowsFrom(state?.dashboard?.rows),...rowsFrom(state?.pool),...rowsFrom(state?.trendPool),...rowsFrom(state?.ztPool),...rowsFrom(state?.ztReviewPool),...[...poolCache.values()].flatMap(value=>rowsFrom(value.items||value))];
+ const candidates=[...rowsFrom(state?.dashboard?.rows),...rowsFrom(state?.pool),...rowsFrom(state?.trendPool),...rowsFrom(state?.ztPool),...rowsFrom(state?.ztReviewPool)];
  return candidates.find(row=>row.code===code)||null;
 }
 function selectStock(code,row,trigger){if(!role)return;selectedStock=code;drawer.open(code,row,trigger);}
@@ -175,21 +175,26 @@ function setDecision(value){
 function chooseDecision(card,trigger){const selection=setDecision(card);if(selection)drawer?.open(selection.code,selection.row,trigger);}
 function prefillPaper(card){if(!role||role!=='edit')return;const selection=setDecision(card);if(!selection)return;drawer?.close();navigate('assets','paper');}
 function returnToDecision(){drawer?.close();const [view,sub]=decisionOrigin.split('/');navigate(view||'pulse',sub||'overview');}
+function invalidateDecision(){
+ const hadResult=decisionPayload!==null;decisionPayload=null;decisionReadAt=0;
+ poolReadGuard.begin('@decision');
+ if(hadResult)publishReadListeners(decisionDataListeners,[null],{active:()=>!!role&&!sessionController?.signal.aborted,report:reportReadFailure('decision invalidation')});
+}
 async function loadDecisionCenter(){
  if(!role)return null;
  if(decisionPending)return decisionPending;
  if(decisionPayload&&performance.now()-decisionReadAt<2500)return decisionPayload;
- const controller=sessionController,session=gateGeneration;
+ const controller=sessionController,session=gateGeneration,ticket=poolReadGuard.begin('@decision');
  const pending=(async()=>{
   const value=await api('/api/decision-center',{signal:controller?.signal,timeoutMs:4500});
-  if(!role||controller?.signal.aborted||session!==gateGeneration)return null;
+  if(!role||controller?.signal.aborted||session!==gateGeneration||!poolReadGuard.current('@decision',ticket))return null;
   decisionPayload=value;decisionReadAt=performance.now();
-  const active=()=>!!role&&controller===sessionController&&!controller?.signal.aborted&&session===gateGeneration;
+  const active=()=>!!role&&controller===sessionController&&!controller?.signal.aborted&&session===gateGeneration&&poolReadGuard.current('@decision',ticket);
   publishReadListeners(decisionDataListeners,[value],{active,report:reportReadFailure('decision readout')});
   runReadConsumer(()=>drawer?.update?.(),[],{active,report:reportReadFailure('decision drawer')});return active()?value:null;
  })();
  decisionPending=pending;
- try{return await pending;}finally{if(decisionPending===pending)decisionPending=null;}
+ try{return await pending;}finally{if(decisionPending===pending)decisionPending=null;poolReadGuard.finish('@decision',ticket);}
 }
 async function readPool(key,loader,{append=false,signal}={}) {
  const controller=sessionController;
@@ -203,19 +208,13 @@ async function readPool(key,loader,{append=false,signal}={}) {
   const archived=board==='all'&&!append&&state?.closeSession?.cards?.[kind];
   const result=archived||await loader();
   assertActive();
-  // Superseded requests may be handled by their own page generation checks,
-  // but must never publish or revive the shared retained cache.
-  if(!append&&!poolReadGuard.current(key,token))return result;
-  const items=rowsFrom(result?.items||result);
-  const previous=poolCache.get(key),closed=state?.trading===false||state?.isSnapshot===true||state?.dashboard?.isSnapshot===true||result?.isSnapshot===true;
-  const verifiedEmpty=result?.completeForScope===true||Boolean(archived&&!archived.freezeUnavailable&&archived.snapshotRetained&&reviewDate(archived.snapshotDay)===state.closeSession?.day&&archived.count===0);
-  if(!append&&!items.length&&closed&&state?.marketClock?.trading!==true&&!verifiedEmpty&&rowsFrom(previous?.items||previous).length)return {...previous,isSnapshot:true,snapshotRetained:true,note:'上次有效结果'};
-  if(!append&&(items.length||result?.snapshotRetained||result?.completeForScope))poolCache.set(key,result);
+  // A superseded response is obsolete for the caller as well as shared views.
+  if(!append&&!poolReadGuard.current(key,token))throw new DOMException('读取已被较新结果取代','AbortError');
   return result;
  }finally{if(!append)poolReadGuard.finish(key,token);}
 }
 function context(signal) {
- const channels=channelReader;
+ const channels=channelReader,viewRoute={...route};
  return {
   channelReader:channels,get channelRuntimeState(){return role==='edit'&&online?state:null;},
   get state(){return ['pulse','opportunities'].includes(route.view)?projectClosingWorkspace(state):state;},get auth(){return authInfo;},get role(){return role;},get canEdit(){return role==='edit';},get stock(){return selectedStock;},
@@ -234,7 +233,7 @@ function context(signal) {
   chooseDecision,prefillPaper,returnToDecision,closeStock:()=>drawer?.close(),setDecisionPool(key,value){decisionPools[key]=value;},
   onDecisionSelection(fn){return subscribeReadListener(decisionListeners,fn,signal);},
   onDecisionCenter(fn){return subscribeReadListener(decisionDataListeners,fn,signal);},
-  quoteTrail,readPool:(key,loader,options)=>readPool(key,loader,{...options,signal}),onState(fn){return subscribeReadListener(listeners,fn,signal);},
+  quoteTrail,readPool:(key,loader,options)=>readPool(key,loader,{...options,signal}),onState(fn){return subscribeReadListener(listeners,(value,options)=>{if(stateEventAffectsRoute(viewRoute,options?.domains))return fn(value,options);},signal);},
   onConfigChange(fn){return subscribeReadListener(configListeners,fn,signal);},
   onFastMoves(fn){return subscribeReadListener(fastMoveListeners,fn,signal);}
  };
@@ -462,12 +461,13 @@ async function renderRoute() {
  }catch(error){if(controller.signal.aborted)return;main.replaceChildren(empty('该工作空间暂时未能打开',error.message),button('重新打开',renderRoute));notify(error.message,'error');}
  restoreView(controller,activeViewKey);
 }
-function refresh(manual=false,{showSuccess=true,invalidate=false,config=manual}={}) {
+function refresh(manual=false,{showSuccess=true,invalidate=false,config=manual,domains}={}) {
  if(!role||!refreshQueue)return Promise.resolve(false);
- return refreshQueue.request({manual,showSuccess,invalidate,config});
+ if(manual||invalidate&&(!domains||domains.some(domain=>['market','strategy','risk','account','evidence','research','model','archive'].includes(domain))))invalidateDecision();
+ return refreshQueue.request({manual,showSuccess,invalidate,config,domains});
 }
-async function readState({manual,showSuccess,config=false},controller) {
- const active=()=>!!role&&controller===sessionController&&!controller.signal.aborted;
+async function readState({manual,showSuccess,config=false,domains,invalidate=false},controller,current=()=>true) {
+ const active=()=>!!role&&controller===sessionController&&!controller.signal.aborted&&current();
  if(!active())return false;
  // Full authority refresh supersedes an in-flight lightweight read.
  cancelFastRead();
@@ -511,6 +511,9 @@ async function readState({manual,showSuccess,config=false},controller) {
  if(!active())return false;
  // Only an accepted authority read updates transport freshness. A local
  // component exception must never be reported as a failed server request.
+ if(oldState&&(oldState.pushLogRevision?.boot!==next.pushLogRevision?.boot||oldState.pushLogRevision?.revision!==next.pushLogRevision?.revision)){invalidate=true;if(domains)domains=[...new Set([...domains,'push'])];}
+ if(stateResearchChanged(oldState,next)){invalidateDecision();invalidate=true;if(domains)domains=[...new Set([...domains,'research','evidence','model','risk'])];}
+ if(oldState&&oldState.marketClock?.day!==next.marketClock?.day)invalidateDecision();
  state=next;lastRead=Date.now();lastReadMonotonic=performance.now();online=true;
  // A missed event can be repaired by the next ordinary authority snapshot.
  if(!config&&role==='edit'&&revisionHints.shouldRead(incoming.configRevisionHint,favoritesRevision))syncConfig();
@@ -527,7 +530,7 @@ async function readState({manual,showSuccess,config=false},controller) {
   if(!main?.firstElementChild||main.firstElementChild.matches('.fy-loading:not([data-pending-route])'))await renderRoute();
  }catch(error){if(active())reportReadFailure('workspace')(error);}
  if(!active())return false;
- publishReadListeners(listeners,[state,{manual}],{active,report:reportReadFailure('view')});
+ publishReadListeners(listeners,[state,{manual,...(invalidate?{invalidate:true}:{}),...(domains?{domains}:{})}],{active,report:reportReadFailure('view')});
  runReadConsumer(()=>drawer?.update?.({manual}),[],{active,report:reportReadFailure('drawer')});
  if(!active())return false;
  if(manual&&showSuccess)runReadConsumer(()=>notify('已读取云端状态，报价原始时点见页面'),[],{active,report:reportReadFailure('notification')});
@@ -567,14 +570,14 @@ function logout(message='') {
  decisionSelection=null;decisionPayload=null;decisionPending=null;decisionReadAt=0;decisionDataListeners.clear();decisionListeners.clear();viewMemories.clear();activeViewKey='';for(const key of Object.keys(decisionPools))delete decisionPools[key];
  gateGeneration++;role=null;state=null;
  channelReader?.invalidate('会话已结束');channelReader=null;
- refreshQueue?.stop();refreshQueue=null;lastRead=0;lastReadMonotonic=-Infinity;fastFrame=null;fastRequest=null;fastReadMonotonic=-Infinity;quoteTrail.clear();poolReadGuard.reset();poolCache.clear();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
+ refreshQueue?.stop();refreshQueue=null;lastRead=0;lastReadMonotonic=-Infinity;fastFrame=null;fastRequest=null;fastReadMonotonic=-Infinity;quoteTrail.clear();poolReadGuard.reset();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
 }
 async function enter(nextRole) {
  cancelRestore();gateActionBusy=false;
  gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();transportMonitor.reset();revisionHints.reset();const controller=sessionController;
  channelReader?.invalidate('会话已切换');
  channelReader=createChannelStatusReader({active:()=>role==='edit'&&navigator.onLine!==false&&!controller.signal.aborted,read:options=>client.api('/api/settings/feishu',options)});
- configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:job=>readState(job,controller)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
+ configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:(job,current)=>readState(job,controller,current)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
  // The existing snapshot endpoint is an internal read, not a provider poll.
  // Closed sessions still need authorization, task and business state refresh.
  poll=createSnapshotPoller({signal:controller.signal,
