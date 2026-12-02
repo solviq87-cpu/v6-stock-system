@@ -194,3 +194,17 @@ test('frozen object replacement during descriptor read fails closed',()=>tempora
  finally{fs.readSync=readSync;}
  assert.equal(read(root,{symbol:'600001',provider:'eastmoney',hash:saved.hash}).hash,saved.hash);
 }));
+
+test('bundled calendar submillisecond observation evidence freezes without rewriting its original precision',()=>temporary(root=>{
+ const calendar=require('../config/research-calendar-2026.json'),at=Date.parse('2026-12-02T02:30:00Z');
+ const request=input({decisionAt:at,marketContext:{calendar:{firstObservedAt:calendar.firstObservedAt,sourceEvidence:calendar.sourceEvidence}}});
+ const frozen=clock(at,()=>freeze(root,request));assert.equal(frozen.marketContext.calendar.firstObservedAt,calendar.firstObservedAt);
+ assert.deepEqual(frozen.marketContext.calendar.sourceEvidence,calendar.sourceEvidence);
+ assert.equal(read(root,{symbol:'600001',provider:'eastmoney',hash:frozen.hash,asOf:at}).hash,frozen.hash);
+}));
+test('submillisecond evidence time uses conservative availability and rejects malformed or future instants',()=>temporary(root=>{
+ const at=Date.parse('2026-12-02T02:30:00.551Z');
+ for(const stamp of ['2026-12-02T02:30:00.551001Z','2026-12-02T02:30:00.552000Z','2026-02-30T02:30:00.550001Z','2026-12-02T24:00:00.550001Z','2026-12-02T02:30:00.550001+24:00','2026-12-02T02:30:00.5500000001Z'])
+  assert.throws(()=>clock(at,()=>freeze(root,input({decisionAt:at,marketContext:{observedAt:stamp}}))),/校验/);
+ const stamp='2026-12-02T10:30:00.550999+08:00';const valid=clock(at,()=>freeze(root,input({decisionAt:at,marketContext:{observedAt:stamp}})));assert.equal(valid.marketContext.observedAt,stamp);
+}));

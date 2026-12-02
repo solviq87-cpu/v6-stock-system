@@ -1,3 +1,17 @@
+## 第四批20项原能力：采集、研究、档案与学习（20261202ah候选，未部署）
+
+基于#684/#686/#687有效成果，继续原117能力。新增capture/captureRead/captureStatus、sectorSaved/sectorCapture/sectorRelations、workspaceRead/workspaceWrite、newsEvidence、stockMemory/publicContext/linkedIntelligence、strategy36Evaluate/strategy36Observe、agentStatus、publicFactors、adaptiveRun/adaptiveLatest、learnRun的双端原生路径。供应商传输字节为严格URL白名单的合成curl输入；原解析、来源校验、工作器、存档及页面真实执行，不宣称真实渠道接通。新闻由原追加式档案入口写入合成记录，原生页面验证转义，未执行外部脚本或请求。研究偏好写回原档案，不改变生产策略。
+
+真实缺陷与修复：
+
+- 正式页面始终请求includeContext，但原证据冻结器拒绝自带日历中合法6位小数秒，使已采集行情无法完成冻结。现仅兼容严格校验的4至9位小数秒，原字符串参与指纹、不改写；可用时间向上取整至毫秒，连不足1毫秒的未来证据也拒绝。公司行为时点规则及证据准入不变。原测试新加2例先复现失败，再通过。
+- 原渲染器无条件解开research36，丢失完整观察的股票、历史、来源与限制。现保留完整观察并展示同一原规则结果，单个完整证据导出包含全部内容；嵌套展示有界，不增加重复导出按钮。
+- 逐股因子记录被误当成name/value/unit数值，实际显示undefined undefined。现复用原证据组件展示结构化记录，null保持未知，数值0保持0，不增加计算或推理。
+
+冻结板块关系未配置时保留unconfigured，不把当前成员档案改写成历史成员；手动自适应实验不冒充受控后台归档。未配置监控归档的实际回执和页面如实显示尚无归档。自适应样本不足时概率保持null；学习无成熟结果时不声称已训练或提高收益。均非生产、实机或前向效果证明。
+
+工作源码40个双端案例及82项定向回归先验通过，最终准确提交回执与完整CI另验。尝试合并执行浏览器检查不符合原逐脚本强制门禁，已放弃该候选并保留原顺序执行与全部失败传播检查，没有削弱验收器或延长单步期限。原117/40/305/48与单仓库决定均保留；没有新增依赖、API、常驻进程、治理AI或定时任务，未改生产/通知/交易/部署。
+
 ## 第三批20项原能力：资产、权威账户及授权路径（候选，未部署）
 
 原生双端→原HTTP→原文件/接口读回覆盖：holdings.read/remove/clear/capital/cfg/check、authority.read/audit/configure/settle/preview-risk-evidence-import/import-risk-evidence-batch/risk-evidence-status、online/pendingList/revoke/phone/authCode/bindPhone/pushLog。准确代码检查点 `b8572a875eb57af15ed238db8750a6f720275955` 的40个双端原生案例及67项原有定向回归通过（0失败/跳过/取消）。原始回执见 `validation/capability-account-paths/`；最终HEAD完整CI另验。
