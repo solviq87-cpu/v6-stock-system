@@ -94,8 +94,8 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
   const build=await esbuild.build({
     entryPoints:[path.join(sourceRoot,'app.js')],absWorkingDir:sourceRoot,
     bundle:true,write:false,metafile:true,format:'iife',platform:'browser',target:'es2020',
-    // 只压缩发布副本；保留变量名及原源码哈希，语法等价压缩复用原固定版本编译器。
-    charset:'utf8',sourcemap:false,legalComments:'none',minifyWhitespace:true,minifyIdentifiers:false,minifySyntax:true,logLevel:'silent',
+    // 只压缩发布副本的局部标识符；保留运行时函数/类名称、属性名、原源码哈希及原发布大小门禁。
+    charset:'utf8',sourcemap:false,legalComments:'none',minifyWhitespace:true,minifyIdentifiers:true,keepNames:true,minifySyntax:true,logLevel:'silent',
     plugins:[{name:'fayo-standalone-source',setup(builder){
       builder.onLoad({filter:/\.m?js$/},args=>{
         const real=fs.realpathSync(args.path);
@@ -141,7 +141,7 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
   const cssInline=compactStyles.code.replace(/<\/style/gi,'<\\/style');
   const scripts=[...source.matchAll(/<script\b[^>]*\bsrc=['"][^'"]+['"][^>]*>[^]*?<\/script\s*>/gi)];
   if(scripts.length!==1)throw Error('FAYO canonical entry assets are ambiguous');
-  let html=source.replace(cssTags[0][0],'<style data-fayo-inline="theme">\n'+cssInline+'\n</style>')
+  let html=source.replace(cssTags[0][0],()=>'<style data-fayo-inline="theme">\n'+cssInline+'\n</style>')
     .replace(scripts[0][0],'')
     .replace(/<link\b[^>]*\brel=['"]manifest['"][^>]*>\s*/gi,'')
     .replace(/\b(src|href)=(["'])\/nova\/mark\.svg(?:\?[^"']*)?\2/g,(_,attr,quote)=>attr+'='+quote+icon+quote);
@@ -150,7 +150,8 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
     .replace(/(<body\b[^>]*>)/i,'$1\n'+banner)
     // Canonical type=module is deferred. The standalone classic bundle must
     // execute only after the root element and boot markup have been parsed.
-    .replace(/<\/body\s*>/i,'<script data-fayo-inline="application">\n'+script+'\n</script>\n</body>');
+    // Callback replacement keeps literal dollar sequences in the bundled JS.
+    .replace(/<\/body\s*>/i,()=>'<script data-fayo-inline="application">\n'+script+'\n</script>\n</body>');
   for(const tag of cssTags.slice(1))html=html.replace(tag[0],'');
   validateArtifact(html);
   if(Buffer.byteLength(html)>MAX_BYTES-RELEASE_HEADROOM)throw Error('FAYO artifact leaves insufficient release metadata headroom');

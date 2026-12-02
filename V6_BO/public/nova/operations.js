@@ -1,4 +1,5 @@
 import {privateChallenge} from './ui.js';
+import {projectReadinessDiagnostics} from './readiness-diagnostics.mjs';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
 import {projectDiscipline} from './research-review.mjs';
 import {priceLine} from './stock-timeline.js';
@@ -494,17 +495,68 @@ function messageComposer(ctx) {
   });return{note:'请在上方预览中确认发送。'};}));return host;
 }
 // Load editor-only state once per visit so polling cannot overwrite a draft.
-function settingsRead(ctx,read,render) {
+function settingsRead(ctx,read,render,sync=false) {
   if(!editor(ctx))return privateView();
   const box=el('div',{class:'fy-stack'},notice('正在读取设置…'));
-  const load=async()=>{
+  let generation=0,activity=0,loading=false,pending=false,scheduled=false,retryAt=0;
+  const blocked=()=>!!box.querySelector('[data-setting-read="true"],[data-setting-form][data-dirty="true"],[data-setting-form] fieldset:disabled,[data-setting-form] [role="alertdialog"]:not([hidden])')||
+    (box.contains(document.activeElement)&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||''));
+  const warn=message=>{
+    let status=box.querySelector('[data-config-sync-status]');
+    if(!status){status=notice('');status.setAttribute('data-config-sync-status','true');box.prepend(status);}
+    status.textContent=message;
+  };
+  const active=()=>editor(ctx)&&!ctx.signal?.aborted;
+  function drain(){
+    if(scheduled||!pending)return;scheduled=true;
+    queueMicrotask(()=>{
+      scheduled=false;
+      if(!active()||loading||!pending||blocked()||performance.now()<retryAt)return;
+      pending=false;void load(true);
+    });
+  }
+  const load=async(automatic=false)=>{
+    const auto=automatic===true;
+    if(!active())return;
+    if(auto&&(blocked()||loading||performance.now()<retryAt)){
+      pending=true;
+      if(blocked())warn('其他设备的设置可能已更新。当前草稿已保留，请完成或取消后重新读取。');
+      return;
+    }
+    pending=false;retryAt=0;
+    const turn=++generation,startedActivity=activity;loading=true;
     try {
       const data=await read();
-      if(!ctx.signal?.aborted)box.replaceChildren(render(data,load));
+      if(active()&&turn===generation){
+        // A completed local action or a newer invalidation can make an older
+        // response obsolete even after the replacement form becomes clean.
+        if(auto&&(blocked()||startedActivity!==activity)){
+          pending=true;
+          if(blocked())warn('设置已变化，当前草稿已保留，请重新读取后核对。');
+          return;
+        }
+        box.replaceChildren(render(data,load));
+      }
     }catch(error){
-      if(!ctx.signal?.aborted)failure(box,error,load);
+      if(active()&&turn===generation){
+        if(auto){
+          pending=true;retryAt=performance.now()+15000;
+          warn('暂未核对到最新设置，保留上次已读取的状态，请稍后重新读取。');
+        }else failure(box,error,load);
+      }
+    }finally{
+      if(turn===generation){loading=false;drain();}
     }
   };
+  if(sync){
+    ctx.onConfigChange?.(()=>{activity++;void load(true);});
+    ctx.onState?.(drain);
+    for(const event of ['input','change','submit','reset','fayo-settings-receipt','fayo-settings-unlocked'])
+      box.addEventListener(event,()=>{activity++;});
+    // Reset is dispatched before the form marks itself clean. Microtask
+    // deferral checks the completed reset/unlock, never the earlier draft.
+    for(const event of ['focusout','reset','fayo-settings-unlocked'])box.addEventListener(event,drain);
+  }
   load();return box;
 }
 
@@ -535,6 +587,7 @@ function settingForm(ctx,{title,description,controls,save,secondary,cancel,confi
     discard.disabled=value||node.dataset.dirty!=='true';
     for(const b of confirm.querySelectorAll('button'))b.disabled=value;
     if(extra)extra.disabled=value;
+    if(!value)node.dispatchEvent(new Event('fayo-settings-unlocked',{bubbles:true}));
   }
   async function run(operation,clear){
     if(busy||ctx.signal?.aborted)return;
@@ -598,7 +651,7 @@ function preferences(ctx) {
     }});
     return el('div',{class:'fy-stack'},action('投资助理推送管理',()=>ctx.navigate('inbox','assistant')),
       form,action('放弃草稿并重新读取',reload));
-  });
+  },true);
 }
 
 function confirmPassword() {
@@ -607,12 +660,18 @@ function confirmPassword() {
 function challengeFor(ctx,purpose) {
   return privateChallenge({api:ctx.api,purpose,signal:ctx.signal});
 }
-function channelCard(ctx,kind,initial) {
+function channelCard(ctx,kind,initial,receipts) {
   const label=kind==='private'?'私密飞书':'公共飞书';
   const card=el('div',{class:'fy-stack'});
-  function paint(data,message=''){
+  let localActivity=0,manualLoading=false;
+  const activeCard=()=>editor(ctx)&&!ctx.signal?.aborted&&card.isConnected;
+  const formBusy=()=>!!card.querySelector('[data-setting-form] fieldset:disabled,[data-setting-form] [role="alertdialog"]:not([hidden])');
+  for(const event of ['input','change','submit','reset','fayo-settings-receipt','fayo-settings-unlocked'])
+    card.addEventListener(event,()=>{localActivity++;});
+  function paint(data,message){
     if(data?.ok!==true||!Number.isSafeInteger(data.revision)||typeof data[kind]?.configured!=='boolean')
       throw Error('缺少飞书配置回执，请重新读取。');
+    if(message!==undefined){if(message)receipts.set(kind,message);else receipts.delete(kind);}
     const channel=data[kind];
     const state=notice(label+' · '+(channel.configured?'已配置 '+(channel.masked||''):channel.status==='invalid'?'配置待核对':'未配置')+
       ' · 签名密钥'+(channel.hasSecret?'已设置':'未设置'));
@@ -655,12 +714,12 @@ function channelCard(ctx,kind,initial) {
         const fresh=await request(ctx,'/api/settings/feishu');
         if(r.stage==='awaiting_confirmation'){
           if(!fresh.pending?.ticket||fresh.pending.ticket!==r.pending?.ticket)throw Error('未读回待确认通道，请重新读取。');
-          if(!ctx.signal?.aborted)paint(fresh,'候选通道已收到网关受理回执，请输入候选机器人中的确认码。');
+          if(activeCard())paint(fresh,'候选通道已收到网关受理回执，请输入候选机器人中的确认码。');
           return '等待候选通道确认。';
         }
         if(r.stage!=='saved'||fresh.revision!==r.revision||fresh[kind]?.configured!==(action!=='disable'))
           throw Error('已有写入回执，但当前配置版本或状态已变化。请重新读取。');
-        if(!ctx.signal?.aborted)paint(fresh,'已保存并读回当前路由。');return '已保存并读回。';
+        if(activeCard())paint(fresh,'已保存并读回当前路由。');return '已保存并读回。';
       }});
     mode.addEventListener('change',()=>{hook.disabled=secret.disabled=mode.value==='disable';});
     form.addEventListener('reset',()=>{hook.disabled=false;secret.disabled=false;});
@@ -676,32 +735,64 @@ function channelCard(ctx,kind,initial) {
           r=await mutation(ctx,'/api/settings/feishu',{action:'confirm',channel:'private',ticket:data.pending.ticket,
             code:values.get('candidateCode'),expectedRevision:data.revision});
         }catch(error){
-          if(error.body?.code==='FEISHU_CONFIRMATION_FAILED'&&!ctx.signal?.aborted){
-            const latest=await request(ctx,'/api/settings/feishu');
-            if(!ctx.signal?.aborted)paint(latest,error.message);
+          if(error.body?.code==='FEISHU_CONFIRMATION_FAILED'&&activeCard()){
+            // Preserve the explicit rejection even if its follow-up read fails.
+            // The current form still reports the original rejection; no route
+            // or candidate state is invented from that rejection.
+            receipts.set(kind,error.message);
+            card.dispatchEvent(new Event('fayo-settings-receipt',{bubbles:true}));
+            try{
+              const latest=await request(ctx,'/api/settings/feishu');
+              if(activeCard())paint(latest,error.message);
+            }catch{
+              if(activeCard())ctx.notify('确认未成功，候选通道最新状态暂未核对，请重新读取。','error');
+            }
           }
           throw error;
         }
         const fresh=await request(ctx,'/api/settings/feishu');
         if(r?.stage!=='saved'||r.revision!==fresh.revision||fresh.pending||!fresh.private?.configured)
           throw Error('未能读回新私密通道，请刷新状态核对。');
-        if(!ctx.signal?.aborted)paint(fresh,'已确认并读回新的私密通道。');
+        if(activeCard())paint(fresh,'已确认并读回新的私密通道。');
         return '已保存并读回。';
       }
     }):null;
-    card.replaceChildren(state,...(message?[notice(message)]:[]),...(pending?[pending]:[]),form,action('放弃草稿并重新读取',async()=>{
-      try{const fresh=await request(ctx,'/api/settings/feishu');if(!ctx.signal?.aborted)paint(fresh);}
-      catch(error){if(!ctx.signal?.aborted)state.textContent=error.message;}
-    }));
+    // Explicit action receipts live only in this mounted settings view, not
+    // in persistent storage or a shared account. Automatic reads must not
+    // silently remove a failed candidate-confirmation or saved receipt.
+    const feedback=receipts.get(kind);
+    const reload=action('放弃草稿并重新读取',async()=>{
+      if(!activeCard()||manualLoading||formBusy())return;
+      // Only discard the draft that existed when the user chose to reload.
+      // A newer edit or mutation must win over this asynchronous readback.
+      manualLoading=true;card.setAttribute('data-setting-read','true');reload.disabled=true;
+      const startedActivity=localActivity;
+      try{
+        const fresh=await request(ctx,'/api/settings/feishu');
+        if(activeCard()){
+          if(startedActivity===localActivity&&!formBusy())paint(fresh,'');
+          else ctx.notify('读取期间已有新的操作，已保留当前表单，请重新核对。','error');
+        }
+      }catch(error){
+        if(activeCard())ctx.notify('暂未读到最新通道配置，已保留当前表单。','error');
+      }finally{
+        manualLoading=false;card.removeAttribute('data-setting-read');reload.disabled=false;
+        if(activeCard())card.dispatchEvent(new Event('fayo-settings-unlocked',{bubbles:true}));
+      }
+    });
+    card.replaceChildren(state,...(feedback?[el('div',{class:'fy-stack'},notice('上次本机操作回执（不代表当前通道状态）'),notice(feedback))]:[]),...(pending?[pending]:[]),form,reload);
+    if(message!==undefined)card.dispatchEvent(new Event('fayo-settings-receipt',{bubbles:true}));
   }
   paint(initial);return card;
 }
 function channels(ctx) {
   if(!editor(ctx))return privateView();
+  const receipts=new Map();
+  ctx.signal?.addEventListener('abort',()=>receipts.clear(),{once:true});
   const feishu=settingsRead(ctx,()=>request(ctx,'/api/settings/feishu'),data=>{
     if(data.writable===false||ctx.auth?.pushRole==='replica')return panel('飞书配置只读','请在主实例维护通知通道。',notice('当前是副本，自动飞书推送已停用。'));
-    return el('div',{class:'fy-stack'},channelCard(ctx,'public',data),channelCard(ctx,'private',data));
-  });
+    return el('div',{class:'fy-stack'},channelCard(ctx,'public',data,receipts),channelCard(ctx,'private',data,receipts));
+  },true);
   const mail=settingsRead(ctx,async()=>configSnapshot(await request(ctx,'/api/config')),(data,reload)=>{
     if(data.writable!==true)return empty('邮件配置只读');
     const otp=challengeFor(ctx,'sensitive-settings');otp.element.hidden=!ctx.state?.feishuSecReady||ctx.auth?.local===true;
@@ -718,7 +809,7 @@ function channels(ctx) {
         if(!fresh.mailReady||r.revision!==fresh.revision)throw Error('邮件路由读回状态有变化，请重新读取。');
         ctx.notify('邮件路由已保存并读回。','success');await reload();return '邮件路由已保存。';
       }}),action('放弃邮件草稿并重新读取',reload));
-  });
+  },true);
   const host=el('div',{class:'fy-stack'},feishu,mail);
   if(ctx.auth?.pushRole!=='replica')host.append(action('发送通道自检',()=>review(ctx,host,'发送一条私密通道自检消息',
     '将向当前已配置的私密机器人发送一条自检消息。',async()=>{
@@ -898,7 +989,37 @@ function diagnostics(ctx){
  if(!editor(ctx))return privateView();
  const fields=[['taskState','后台任务'],['staleState','更新时效'],['poolBasis','候选口径'],['needRule','条件门槛'],['empSkip','模型跳过原因'],['ztPreRules','形态规则'],['trendScanProg','扫描进度'],['ztPreBasis','形态来源'],['trendScanBasis','扫描来源'],['steadyUpBasis','稳态来源']];
  function record(value,depth=0){if(value==null)return el('span',{class:'fy-muted'},'尚无记录');if(typeof value!=='object')return el('span',{},String(value));if(depth>5)return el('span',{},'深层记录');if(Array.isArray(value))return el('div',{class:'fy-list'},value.map(item=>el('div',{class:'fy-item'},record(item,depth+1))));return el('dl',{class:'fy-facts'},Object.entries(value).filter(([key])=>!/(?:token|secret|password|webhook|credential)/i.test(key)).map(([key,item])=>el('div',{},el('dt',{},key),el('dd',{},typeof item==='object'&&item?el('details',{class:'fy-details'},el('summary',{},'查看记录'),record(item,depth+1)):record(item,depth+1)))));}
- const host=el('div',{class:'fy-stack'}),paint=()=>{if(!ctx.signal?.aborted)host.replaceChildren(...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key]))));};paint();ctx.onState?.(paint);return host;
+ function readinessPanel(){
+  const d=projectReadinessDiagnostics(ctx.state?.systemReadiness,{expectedVersion:ctx.auth?.appVer});
+  const known=v=>v==null?'待核验':String(v),labels={normal:'已有回执','missing-data':'缺证据',unconfigured:'未配置',failed:'失败','historical-snapshot':'历史观察',unverified:'待核验'};
+  if(d.status!=='observed')return panel('后端原始运行回执','当前不能确认该回执的版本、时钟或完整性。',notice(d.status));
+  const missing=d.components.filter(r=>r.status!=='normal').length,gaps=d.gaps;
+  return panel('后端原始运行回执','仅核对原权威快照；未授权补证、重启、通知或交易。',notice((d.instanceRole==='primary'?'主实例':'只读副本')+' · 后端版本 '+known(d.version)+' · 原回执 '+date(d.asOf)+' · 距当前 '+Math.floor(d.ageMs/1000)+' 秒'),
+   el('div',{class:'fy-metrics'},metric('运行回执非正常项',missing+' / '+d.components.length),metric('外部待验条件',d.dependencies.filter(r=>!r.ready).length+' / '+d.dependencies.length),metric('原证据缺口',gaps?gaps.rows.length:'待核验')),
+   el('details',{class:'fy-details','data-readiness-detail':'components'},el('summary',{},'后端组件与原始时间'),table([['组件',r=>r.id],['状态',r=>labels[r.status]],['最近尝试',r=>date(r.lastAttemptAt)],['最后正常',r=>date(r.lastSuccessAt)]],d.components)),
+   el('details',{class:'fy-details','data-readiness-detail':'gaps'},el('summary',{},'原缺口与建议核对动作'),gaps?table([['原模块',r=>r.id],['原因',r=>r.reason],['只读核对动作',r=>r.action]],gaps.rows):notice('原缺口账本不完整或未取得，不能显示为零。')),
+   notice('原运行链路：在途 '+known(d.trace?.active)+' · 丢弃 '+known(d.trace?.dropped)+' · 淘汰 '+known(d.trace?.evicted)+' · 问题回执 '+known(d.trace?.issueStatus)+' · 计时回执 '+known(d.trace?.timingStatus)),
+   ...['background','risk'].map(key=>{const lane=d.resources?.[key];return notice((key==='background'?'后台研究':'风险独立通道')+' · '+(lane?'线程 '+lane.active+'/'+lane.max+' · 声明内存 '+lane.declaredMb+'/'+lane.maxMb+' MiB':'资源回执待核验')+'（非实际主机内存）');}));
+ }
+ function transportPanel(){
+  const d=ctx.transportDiagnostics;if(!d)return null;
+  const states={unknown:'未观察',connecting:'正在连接',connected:'已连接',retry:'正在等待重连',stopped:'已停止'};
+  const reasons={'network':'网络或服务未响应','header-timeout':'连接响应超时','idle-timeout':'心跳超时','http':'HTTP失败','authorization':'授权未通过','content-type':'响应类型异常','empty-body':'响应体缺失','eof':'连接已关闭','parse':'事件格式异常'};
+  const version=d.version||{},s=d.stream||{},known=v=>v==null?'待核验':String(v);
+  return panel('当前设备通信诊断','仅记录本浏览器会话的真实请求回执，不代表行情实时性、后端根因或全系统健康。',
+   el('div',{class:'fy-metrics'},metric('事件连接',states[s.state]||'待核验'),metric('进行中请求',known(d.pending)),metric('成功读取P95',d.p95Ms==null?'待核验':d.p95Ms+' ms'),metric('近端样本',known(d.windowSize)+' / '+known(d.capacity))),
+   notice((d.networkHint?'浏览器报告联网':'浏览器报告离线')+' · 当前连接 '+known(s.active)+' · 本会话连接尝试 '+known(s.attempts)+' · 已收事件字节 '+known(s.bytes)),
+   notice((s.reason?reasons[s.reason]||'原因待核验':'暂无已记录的断线原因')+(s.retryMs==null?'':' · 重试等待 '+s.retryMs+' ms')),
+   notice('页面版本 '+known(version.frontend)+' · 后端版本 '+known(version.backend)+' · 页面修订 '+known(version.revision)+' · '+(version.status==='label-match'?'版本标签一致，非发布完整性证明':version.status==='mismatch'?'版本标签不一致，请核对发布':'版本待核验')),
+   el('details',{class:'fy-details','data-readiness-detail':'transport'},el('summary',{},'请求分类及最近回执（无业务载荷）'),
+    table([['分类',r=>r.scope],['样本',r=>known(r.samples)],['成功',r=>known(r.success)],['失败',r=>known(r.failed)],['取消',r=>known(r.cancelled)]],Object.entries(d.groups||{}).map(([scope,value])=>({scope,...value}))),
+    table([['本机追踪号',r=>r.id],['接口分类',r=>r.scope],['结果',r=>r.outcome],['HTTP',r=>known(r.status)],['耗时 ms',r=>known(r.ms)]],d.recent||[])));
+ }
+ const host=el('div',{class:'fy-stack'}),paint=()=>{if(ctx.signal?.aborted||!editor(ctx))return;
+  const expanded=new Set([...host.querySelectorAll('details[open][data-readiness-detail]')].map(n=>n.dataset.readinessDetail));
+  host.replaceChildren(...[transportPanel(),readinessPanel(),...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key])))].filter(Boolean));
+  for(const n of host.querySelectorAll('details[data-readiness-detail]'))n.open=expanded.has(n.dataset.readinessDetail);
+ };paint();ctx.onState?.(paint);return host;
 }
 
 export function renderManualLearning(ctx) {
