@@ -101,6 +101,11 @@ test('a relevant invalidation fences pending decision responses and expires even
  sandbox.api=async()=>({version:2});assert.equal((await fns.loadDecisionCenter()).version,2);assert.equal(sandbox.decisionPayload.version,2);
  fns.invalidateDecision();assert.equal(sandbox.decisionPayload,null);assert.deepEqual(seen,[{version:2},null]);
  sandbox.api=async()=>({version:3});assert.equal((await fns.loadDecisionCenter()).version,3,'invalidation bypasses the original TTL without restoring old results');
+ const waiting=[];sandbox.api=()=>new Promise(resolve=>waiting.push(resolve));fns.invalidateDecision();
+ const obsolete=fns.loadDecisionCenter();fns.invalidateDecision();const follower=fns.loadDecisionCenter();
+ waiting.shift()({version:4});assert.equal(await obsolete,null);await Promise.resolve();
+ assert.equal(waiting.length,1,'an existing consumer joins one fresh read after the obsolete request settles');
+ waiting.shift()({version:5});assert.equal((await follower).version,5);assert.equal(sandbox.decisionPayload.version,5);
  controller.abort();
 });
 test('the actual quote publisher emits only after real recoverable persistence and successful original price ingestion',async t=>{

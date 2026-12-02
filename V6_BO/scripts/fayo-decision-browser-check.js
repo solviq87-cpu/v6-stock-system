@@ -319,7 +319,7 @@ async function run(){
      report.rejections.push({path:viewport.path,case:rejected,text:await page.locator('.fy-decision-empty').innerText()});
     }
     mode='valid';phase('empty');await page.reload({waitUntil:'domcontentloaded'});
-    await page.waitForFunction(()=>document.querySelector('.fy-decision-empty')?.textContent.includes('没有源端策略候选'),null,{timeout:5000});
+    await page.waitForFunction(()=>document.querySelector('.fy-decision-empty')?.textContent.includes('没有源端策略候选')&&document.querySelector('.fy-brief-hero h2')?.textContent==='扫描完成情况未知'&&document.querySelector('.fy-brief-stats strong')?.textContent==='待核验',null,{timeout:5000});
     assert.equal(await page.locator('.fy-decision-card').count(),0,'empty upstream remains empty');
     assert.equal(await page.locator('.fy-brief-hero h2').innerText(),'扫描完成情况未知');
     const holdingsEntry=page.getByRole('button',{name:/确认成交持仓/});

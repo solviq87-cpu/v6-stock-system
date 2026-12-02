@@ -182,7 +182,12 @@ function invalidateDecision(){
 }
 async function loadDecisionCenter(){
  if(!role)return null;
- if(decisionPending)return decisionPending;
+ if(decisionPending){
+  const pending=decisionPending,controller=sessionController,session=gateGeneration;
+  await pending;
+  if(!role||controller!==sessionController||controller?.signal.aborted||session!==gateGeneration)return null;
+  return decisionPayload||loadDecisionCenter();
+ }
  if(decisionPayload&&performance.now()-decisionReadAt<2500)return decisionPayload;
  const controller=sessionController,session=gateGeneration,ticket=poolReadGuard.begin('@decision');
  const pending=(async()=>{
