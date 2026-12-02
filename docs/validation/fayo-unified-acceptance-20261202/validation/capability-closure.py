@@ -18,9 +18,16 @@ rows = list(csv.DictReader(ledger.open(), delimiter='\t'))
 functional = {r['id']: r for r in csv.DictReader((receipts/'functional-matrix.tsv').open(), delimiter='\t')}
 browser = json.loads((receipts/'capability-browser.json').read_text())
 assert not browser['pageErrors'] and not browser['externalRequests']
+assert browser.get('completed') is True and browser.get('mode') == 'full', 'incomplete/partial browser run cannot be accepted'
 by_id = {}
 for case in browser['cases']:
     by_id.setdefault(case['id'], []).append(case)
+expected_browser = {'ruleComparison','ruleComparison-input-change','strategy36Catalog','scan','ledger','nativeDaily','complete',
+                    'historicalPaper','workbook','learnRead','runtimeRead','devicePrune','setup',
+                    'holdings.add','holdings.update','holdings.mute','holdings.setlocked','holdings.lock','holdings.removeMany',
+                    'source','sourceSave','sourceAll'}
+assert set(by_id) == expected_browser
+assert all({c['width'] for c in cases} == {390,1366} and len(cases)==2 for cases in by_id.values())
 for name in ['api-business.tap.gz', 'api-digest-unit.tap.gz', 'functional-original.tap.gz', 'capability-access.tap.gz']:
     tap = gzip.decompress((receipts/name).read_bytes()).decode()
     assert re.search(r'^# fail 0$', tap, re.M), name

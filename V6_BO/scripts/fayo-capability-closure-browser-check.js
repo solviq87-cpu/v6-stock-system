@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
 const {createFixture}=require('../tests/helpers/v6-studio-fixture');
 const {workbook}=require('../tests/helpers/stock-workbook-fixture');
 if(process.env.FAYO_REQUIRE_LOOPBACK_ONLY==='1')assert.deepEqual(Object.keys(os.networkInterfaces()),['lo']);
-const report={scope:'native product + original HTTP/worker; synthetic inputs; no production or physical device',cases:[],externalRequests:[],pageErrors:[]};
+const report={scope:'native product + original HTTP/worker; synthetic inputs; no production or physical device',mode:process.env.FAYO_CAPABILITY_SECTION||'full',completed:false,cases:[],externalRequests:[],pageErrors:[]};
 (async()=>{
  const f=await createFixture({count:3});let browser;
  try{
@@ -18,14 +18,20 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    await context.addInitScript(({token})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');Object.defineProperty(Navigator.prototype,'onLine',{get:()=>true});},{token:f.token});
    const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>report.pageErrors.push(e.message));
    const session=await context.newCDPSession(page);await session.send('Network.enable');await session.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
-   await page.goto(origin+(width===390?'/m':'/')+'#/lab/strategies');
+   const initialState=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/state');
+   await page.goto(origin+(width===390?'/m':'/')+'#/lab/strategies');await(await initialState).finished();
    const main=page.locator('.fy-main');
    const panel=title=>main.locator('section').filter({has:page.getByRole('heading',{name:title,exact:true})}).first();
    const submit=async(region,label,endpoint)=>{
     const pending=page.waitForResponse(r=>new URL(r.url()).pathname===endpoint&&r.request().method()==='POST');
-    await region.getByRole('button',{name:label,exact:true}).click();
+    const control=region.getByRole('button',{name:label,exact:true});await control.click();
     const response=await pending,body=await response.json();assert.equal(body.ok,true,JSON.stringify(body));
-    await region.locator('output[role=status]').getByText('已读取研究结果',{exact:true}).waitFor();return body;
+    await page.waitForFunction(el=>!el.disabled,await control.elementHandle());
+    const result=body.result??body,rows=Array.isArray(result)?result:result?.items??result?.ranked??result?.rows;
+    const expected=Array.isArray(rows)&&rows.length===0?'已读取，本期没有符合条件的记录。':'已读取研究结果';
+    try{await region.locator('output[role=status]').getByText(expected,{exact:true}).waitFor();}
+    catch(error){if(process.env.V6_UI_QA_DIR)await page.screenshot({path:path.join(process.env.V6_UI_QA_DIR,'capability-failed-'+width+'.png')});throw Error(label+' | actual status: '+await region.locator('output[role=status]').textContent()+' | visible: '+await region.locator('output[role=status]').isVisible()+' | expected: '+expected);}
+    return body;
    };
    if(process.env.FAYO_CAPABILITY_SECTION!=='source'){
    const four=panel('规则交叉检验');await four.getByRole('heading',{name:'规则交叉检验',exact:true}).waitFor();
@@ -52,7 +58,7 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    const bars=Array.from({length:65},(_,i)=>({date:new Date(Date.UTC(2025,0,1+i)).toISOString().slice(0,10),open:10,high:11,low:9,close:10,volume:100000,amount:1000000}));
    await history.locator('textarea').fill(JSON.stringify({source:'fixture',asOf:bars.at(-1).date,stocks:[{symbol:'600000',market:'main',volumeUnit:'shares',feed:{source:'imported',timestamp:Date.now()},bars}]}));
    for(const [id,label,endpoint]of [['scan','仅扫描形态与条件','/api/research/scan'],['ledger','仅重建研究账本','/api/research/ledger'],['nativeDaily','原策略历史对照','/api/reference-strategy-research'],['complete','运行完整实验','/api/research/complete-run']]){
-    const body=await submit(history,label,endpoint);assert.ok(body.result||body.research);assert.ok((await history.innerText()).includes('导出本次证据'));
+    const body=await submit(history,label,endpoint);assert.ok(body.result||body.research);await history.getByRole('button',{name:'导出本次证据',exact:true}).waitFor();
     if(id==='complete'){assert.equal(body.result.reconciliation.paper.balanced,true);assert.equal(body.result.reconciliation.backtest.balanced,true);}
     report.cases.push({width,id,originalWorker:true,nativeResultVisible:true});
    }
@@ -76,6 +82,7 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    const runtime=panel('本地研究运行条件'),runtimeResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/learning-runtime');
    await runtime.getByRole('button',{name:'检查当前运行条件',exact:true}).click();const condition=await(await runtimeResponse).json();assert.equal(condition.ok,true);
    await runtime.locator('output').getByText('已读取研究结果',{exact:true}).waitFor();report.cases.push({width,id:'runtimeRead',nativeResultVisible:true,inferenceCertified:false});
+   if(process.env.FAYO_CAPABILITY_SECTION==='research'){await context.close();continue;}
    await page.evaluate(()=>location.hash='#/settings/devices');
    await main.getByRole('button',{name:'清理30天未活跃授权',exact:true}).click();
    const reviewed=page.getByRole('alertdialog',{name:'清理历史授权',exact:true}),pruneResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/lock/devices'&&r.request().method()==='POST');
@@ -137,13 +144,13 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    report.cases.push({width,id:'sourceAll',originalHTTP:true,downloadReceived:true,currentBytesIncluded:true});
    await context.close();
   }
-  for(const width of process.env.FAYO_CAPABILITY_SECTION==='source'?[]:[1366,390]){
+  for(const width of process.env.FAYO_CAPABILITY_SECTION?[]:[1366,390]){
    const bootstrap=await createFixture({count:1,bootstrap:true});let context;
    try{
     const base='http://127.0.0.1:'+bootstrap.port;context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
     await context.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
     await context.addInitScript(()=>Object.defineProperty(Navigator.prototype,'onLine',{get:()=>true}));
-    const page=await context.newPage();page.setDefaultTimeout(15000);const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+    const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>report.pageErrors.push(e.message));const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
     await page.goto(base+(width===390?'/m':'/'));
     const gate=page.locator('.fy-gate');await gate.getByLabel('访问口令',{exact:true}).fill(bootstrap.password);
     await gate.getByLabel('初始化凭证（按部署要求填写）',{exact:true}).fill(bootstrap.setupToken);
@@ -153,7 +160,7 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
     report.cases.push({width,id:'setup',nativeForm:true,privateCapabilityRequired:true,originalPersistenceVerified:true,authorizedProductVisible:true});
    }finally{await context?.close();await bootstrap.close();}
   }
-  assert.deepEqual(report.externalRequests,[]);assert.deepEqual(report.pageErrors,[]);
+  assert.deepEqual(report.externalRequests,[]);assert.deepEqual(report.pageErrors,[]);report.completed=true;
  }finally{await browser?.close();await f.close();if(process.env.FAYO_CAPABILITY_OUTPUT)fs.writeFileSync(process.env.FAYO_CAPABILITY_OUTPUT,JSON.stringify(report,null,2)+'\n');}
  console.log(JSON.stringify(report,null,2));
 })().catch(e=>{console.error(e);process.exitCode=1;});
