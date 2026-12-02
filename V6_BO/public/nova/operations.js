@@ -1,6 +1,6 @@
 import {privateChallenge} from './ui.js';
 import {accountRows,ledgerReadout,accountOverview} from './account-readout.mjs';
-import {projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft} from './push-log-readout.mjs';
+import {projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,readPushHistorySlices} from './push-log-readout.mjs';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
 import {projectDiscipline} from './research-review.mjs';
 import {priceLine} from './stock-timeline.js';
@@ -505,14 +505,16 @@ function pushLog(ctx) {
     historyState='loading';historyRows=[];historyReplica=null;paintChannels();
     container.replaceChildren(notice('正在读取投递轨迹…'));
     try{
-      const data=await request(ctx,'/api/push-log?n=200'+(category==='sent'?'&only=sent':''));
+      const {overview,list:data}=await readPushHistorySlices(path=>request(ctx,path),category==='sent');
       if(!active()||turn!==generation)return;
-      if(!Array.isArray(data?.log))throw Error('流水接口未返回有效记录集合');
-      historyRows=arr(data.log);historyState='ready';historyReplica=typeof data.replica==='boolean'?data.replica:null;paintChannels();
-      const instance=historyReplica===true?'副本':historyReplica===false?'主实例':'待核验';
+      historyRows=arr(overview?.log);historyState=overview?'ready':'unavailable';
+      historyReplica=typeof overview?.replica==='boolean'?overview.replica:null;paintChannels();
+      if(!data)throw Error('流水接口未返回有效记录集合');
+      const listReplica=typeof data.replica==='boolean'?data.replica:null;
+      const instance=listReplica===true?'副本':listReplica===false?'主实例':'待核验';
       const metrics=el('div',{class:'fy-metrics'},metric('今日外发记录',fmt(data.sentToday,0),'含回执未知'),metric('流水总数',fmt(data.count,0)),metric('本次读取',fmt(data.shown,0)),metric('实例身份',instance));
       const group=groupFilter.value;
-      const rows=historyRows.map(row=>({row,view:projectPushLogReadout(row),content:projectPushContent(row)})).filter(({view,content})=>
+      const rows=arr(data.log).map(row=>({row,view:projectPushLogReadout(row),content:projectPushContent(row)})).filter(({view,content})=>
        (!category||category==='sent'||view.category===category)&&(!day||view.day===day)&&
        (group?content.group===group:category==='internal'||category==='released'?content.group==='internal':content.group!=='internal'));
       const timeline=rows.length?el('div',{class:'fy-push-history'},rows.map(({row,view,content})=>el('article',{class:'fy-push-record','data-delivery-category':view.category,'data-reading-group':content.group},
@@ -531,9 +533,9 @@ function pushLog(ctx) {
          [['原始状态',row.status||'未知'],['消息生成时间',date(view.generatedAt)],['实际事件时间',date(view.eventAt)],['发送时间',date(view.sentAt)],['回执时间',date(view.receiptAt)],['手机实际送达','未取得设备回执']].map(([label,value])=>[el('dt',{},label),el('dd',{},value)])),
         row.deliveryBasis&&el('p',{},row.deliveryBasis),row.error&&el('p',{},'原失败原因：'+row.error),row.note&&el('p',{},'原记录说明：'+row.note),row.text&&el('p',{},row.text)),
        planNoticeDetails(ctx,row)))):empty('本次筛选没有匹配记录','仅筛选服务器本次返回的流水，不代表历史记录不存在。');
-      container.replaceChildren(el('div',{class:'fy-stack'},historyReplica===true?notice('当前是副本，自动飞书推送已停用。'):null,metrics,
+      container.replaceChildren(el('div',{class:'fy-stack'},listReplica===true?notice('当前是副本，自动飞书推送已停用。'):null,metrics,
        el('p',{class:'fy-muted'},'本页显示 '+rows.length+' 条。日期按北京时间流水时间筛选，最多读取最近 200 条；未删除历史记录。'),timeline));
-    }catch(error){if(active()&&turn===generation){historyState='unavailable';historyRows=[];paintChannels();failure(container,Error('历史流水读取失败或字段缺失，请重新读取。'),loadHistory);}}
+    }catch(error){if(active()&&turn===generation){if(historyState==='loading'){historyState='unavailable';historyRows=[];historyReplica=null;paintChannels();}failure(container,Error('历史流水读取失败或字段缺失，请重新读取。'),loadHistory);}}
   }
   const reload=()=>{void reader.refresh(true);void loadHistory();};
   filter.addEventListener('change',loadHistory);dayFilter.addEventListener('change',loadHistory);groupFilter.addEventListener('change',loadHistory);
