@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "sourceSha": "55fbcb76faf672a2eefa697d1b7e859c7d7e897e",
+  "filename": "V6_FULL_55fbcb76faf6.zip",
+  "zipBytes": 157275009,
+  "zipSha256": "aa84f48ebcf5c2fcfaf05f3b6c7d6e70cb6fc275e89fd18940c03035efbdb340",
+  "partBytes": 33554432,
+  "parts": [
+    {
+      "path": "V6_FULL_55fbcb76faf6.zip.part001",
+      "bytes": 33554432,
+      "sha256": "596c9827f7c6b2a2989577ea0c16cab507588f947fc2c55b3f503d7d71b94d16",
+      "gitBlobSha1": "6dbe07f933feaf0299f1ada125c239e4c5e032d4"
+    },
+    {
+      "path": "V6_FULL_55fbcb76faf6.zip.part002",
+      "bytes": 33554432,
+      "sha256": "9866d9e7bbf32bae1cb6c21970a699f386fac25656a93cdf4f54b96009c9049d",
+      "gitBlobSha1": "f7ce2dc07acc51b2cb1d3647f049667cfab24a24"
+    },
+    {
+      "path": "V6_FULL_55fbcb76faf6.zip.part003",
+      "bytes": 33554432,
+      "sha256": "52ca4a77f0437f140dfee37e003bca5b878288e9dd067bb1f64bc38b3cddd3c2",
+      "gitBlobSha1": "9ba686f4e3b874e67792240a3c05dcfa3ce526ea"
+    },
+    {
+      "path": "V6_FULL_55fbcb76faf6.zip.part004",
+      "bytes": 33554432,
+      "sha256": "92223e5b29b50ec35b1a846955fc4e0fefdd158e88dcb354bb268ad1a3b7e28c",
+      "gitBlobSha1": "1f0e4fa66e82e9ae3411fed86764c976910cbc0f"
+    },
+    {
+      "path": "V6_FULL_55fbcb76faf6.zip.part005",
+      "bytes": 23057281,
+      "sha256": "cf76a2537f79bf3e9bfbdb3021b443e32e7395913e508b88b574ec4e3cb1f098",
+      "gitBlobSha1": "da4ceffe7e19536a3466bf15e7f40b16c279c66f"
+    }
+  ]
+}
