@@ -176,3 +176,18 @@ b181b9e3d62a106fd63ed0e76be46dd3952ad5d9
 - fayo-browser-check.js：合并双方全部断言、原安全边界、扩大字号/键盘、对比度取证和新导航验证。
 
 总管应重新固定双方最新SHA，使用隔离组合工作树（不得强推或覆盖独立分支），完成冲突逐函数处理、静态入口2MiB检查、原生全量、所有真实浏览器用例、双组新增测试与对比度缺陷回验后，才可登记组合通过。当前不自动合并，DNS仍阻塞整仓检出，未运行真实组合版本。现为G=0、P=71、T=1；所有71项P仍保留完整验收要求，12.5不是已完成。未部署、未发送真实消息、未交易、未修改真实凭据。
+
+## 续作：真实CI回执与全站对比度缺陷收口（2026-12-02）
+
+上一完整候选 `fbbcc15010691b8a35a645b4f077fd4475fa28bd` 的 [V6 CI 46776904537](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46776904537)、[浏览器几何 46776904771](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46776904771)、[提交覆盖 46776904706](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46776904706) 全部 success。原生日志 job 143104657033：12351 tests / 12351 pass / 0 fail / 0 skipped / 0 cancelled；旧8项Request及独立HTML启动失败已在该候选全量复验通过。独立HTML与发布包校验通过；该版本隔离设置浏览器实际验证1440和390宽度、保存取消及重读、私密候选确认、新设备与找回OTP。此证据只绑定该候选及其PR测试合并树。
+
+实际下载上述浏览器 artifact 15555497901（v6-isolated-ui-geometry-3169，89352836字节），解析全部204份非检测器夹具的对比度JSON（排除故意制造失败的collector fixture）：28508次文字/控件观测，24069达标、3209低于阈值、1230未知，另46次禁用等豁免；145份报告有低对比度，无报告截断。跨路由/视口会重复观测，绝非3209个独立缺陷。SVG 3956次元素观测未纳入文字通过数。主要根因：浅色事实表旧淡紫文字、链接/标签/风险状态过浅，旧深色复盘卡继承浅色正文颜色。实际热点：assets/risk每视口200次，lab/models每视口195次。全站视觉对比度尚未通过，不能以几何CI绿色替代。
+
+修复候选 bf736b9d、c00a89b0：在现有 product-shell.css 配对实际浅/深阅读表面、嵌套浅色面板、事实表、风险状态、链接及语义涨跌颜色；不改账户、策略、权限、SVG或布局导航。57477b9a 增加原完整浏览器CSS级联23项固体表面观测和语义颜色断言。本地 Chromium 390/1366 隔离样本以已读相关原样式声明和新增规则复现（不是完整仓库）：每视口23次，旧各18项低对比度，新各23项达标，最低5.664:1，红涨绿跌保持。新候选57477b9a 的真实[浏览器运行46795099321](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/46795099321)失败，23项中21通过，实际股票卡中间灰背景两项红绿文字3.916/4.034:1；保留失败与断言，不关闭检测。
+
+继续源码修复 d0eab576f159e41bab58a47826fcb37de6c3f1d6：浅色股票卡不再对background做深浅色插值，浅色涨跌文字进一步加深，保持红/绿。实际本地Chromium隔离过渡复现：旧深→浅背景可在过渡中读到灰色，排除background过渡后立即白色；新红/绿在真实CI报出的灰色rgb(187,191,196)上分别为4.852/5.171:1。不是最新完整CSS或全站复验通过。最终候选仍须重跑现有完整浏览器、全量CI及2MiB包，并以新报告逐类比较达标、失败、未知、SVG和状态覆盖，不接受牺牲内容或隐藏文字造成的失败数下降。
+
+### 最新两组组合预审（12.5未实际集成）
+
+固定基线36f9daab7ec367096650aa96ad1d5c4c1ca1b5d0、第一组57477b9aa509c76271c272ce685f0d195ad054db（后续d0eab只修改既有product-shell.css）、第二组05c29ddc8e61d19d756a62950b9c1f9075a939e8，直接比较未截断完整Git树的路径、mode和blob。第一组44个改动文件（含#668），第二组65个，共同30个，其中12个完全相同、18个不同；第一组独有14个、第二组独有35个。不是Git实际合并冲突数。18个不同共享路径如下：
+DEPLOYMENT.md、HANDOFF.md、public/nova/app.js、decision-brief.mjs、fayo.css、home-layout.js、market.js、operations.js、product-shell.css、push-log-readout.mjs、risk-workbench-view.mjs、public/sw.js、scripts/fayo-browser-check.js、scripts/fayo-operations-browser-check.js、src/server/feishu-settings.js、tests/fayo-home-selection.test.js、tests/fayo-push-log-readout.test.mjs、tests/feishu-route-diagnostics.test.js（后16个均位于V6_BO/）。在此前组合约束上新增：保留第一组背景过渡/对比度修复及完整断言，同时保留第二组实际阅读主题及原数据。不能复制某一侧整体CSS或删除失败测试；先检查组合主题变量覆盖、所有新增静态模块并集、实际配置修订和旧请求取消。总管负责组合工作树，第一组不擅自合并；本环境GitHub DNS不可达，未完成真实合并运行。任务仍为71部分实现、1待组合完整验证、0全部口径验收；已经取得上述分轴真实CI证据，不抹去历史成功或失败。未部署、未访问生产、未发送真实飞书消息、未交易。
