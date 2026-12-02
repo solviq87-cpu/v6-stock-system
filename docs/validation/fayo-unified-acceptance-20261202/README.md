@@ -1,3 +1,7 @@
+## 117项续验第四批（20261202ah，未部署）
+
+#687已合并dev@ce84abc5。准确代码检查点6d93c05280ae06cee441707068a59195fd97f3ac的40个双端原生研究案例、82项定向测试及原纪律浏览器检查通过；全仓静态检查通过，最终HEAD完整CI另验。原117行台账97项具有限定原生展示证据、20项仍待补齐，完整业务/生产签收另计。[原始回执](validation/capability-research-paths/manifest.json) · [汇总](validation/capability-research-paths/summary.json)。
+
 ## 117项续验第三批（账户与授权，未部署）
 
 准确代码检查点b8572a875eb57af15ed238db8750a6f720275955：20项原能力、40个双端原生案例及67项原有安全/持久化定向测试通过（0失败/跳过/取消）。[原始回执](validation/capability-account-paths/manifest.json)与[汇总](validation/capability-account-paths/summary.json)绑定该提交，不代替最终HEAD完整CI。当前77项有有限原生展示证据，40项仍待补齐；完整业务和生产签收另计。
