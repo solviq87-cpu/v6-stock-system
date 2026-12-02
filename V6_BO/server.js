@@ -3701,6 +3701,9 @@ function commitUserConfig(patch, {expectedRevision} = {}) {
   const revision = userConfigStore.persist(next, expectedRevision);
   Object.assign(S.config, patch, {userSettingsRevision:revision});
   if(Object.hasOwn(patch,'investmentAssistant'))require('./src/research/shortline-notice-scheduler').revokeReviewNoticeAuthority();
+  // Only a durable, successful commit invalidates settings. No credentials,
+  // configuration values or private pending confirmation ticket enter SSE.
+  try { sseSendEdit('config',{revision}); } catch (_) { /* original save remains authoritative */ }
   return {revision};
 }
 function researchNoticeConfiguration(){
@@ -3755,6 +3758,9 @@ const saveCfg = () => {
   if(S.config?.pushRole==='replica')require('./src/research/shortline-notice-scheduler').revokeNoticeAuthority();
   try {
     S.config.userSettingsRevision = userConfigStore.persist(S.config);
+    // The original background writer also advances the durable revision.
+    // Startup may precede SSE initialization; persistence still wins.
+    try { sseSendEdit('config',{revision:S.config.userSettingsRevision}); } catch (_) {}
     return true;
   } catch { return _diskFail('config.json（面板配置）'); }
 };
@@ -12833,8 +12839,18 @@ function sharedMarketRead(kind,edit) {
     }
   }
   state.marketClock={day:today,trading:session.trading,nextOpenAt:require('./src/core/closing-card-snapshot').nextMarketOpenAt(session,d=>nextTradeDay(d+'T12:00:00'))};
+  // The current request's permission projection is not part of the frozen
+  // market snapshot. Both clients can reject a changed role before painting.
+  state.sessionRole=edit?'edit':'view';
+  state.snapshotSchemaVersion=1;
   // Readiness belongs to the current runtime, not a frozen market card.
-  if(edit)state.systemReadiness=systemReadinessFor();else delete state.systemReadiness;
+  if(edit){
+    state.systemReadiness=systemReadinessFor();
+    // An in-process persisted revision is only a wake-up hint. The protected
+    // configuration endpoint still verifies the durable file before use.
+    const revision=S.config.userSettingsRevision;
+    state.configRevisionHint=Number.isSafeInteger(revision)&&revision>=0?revision:null;
+  }else{delete state.systemReadiness;delete state.configRevisionHint;}
   if(!day){
     const latest=process.env.V6_ISOLATED_BOOT_SMOKE==='1'?null:workingDistribution(session);
     const parsed=dabankeReview.peek(state.marketClock.day,'盘中')?.index?.distribution;
@@ -21507,7 +21523,9 @@ function deviceList() {
 }
 function _write(set, evt, data) {
   if (!set.size) return;
-  const payload = `event: ${evt}\ndata: ${JSON.stringify(data || {})}\n\n`;
+  // Opaque per-broadcast transport identity, not a business revision or replay cursor.
+  // No sequence gaps reveal private events; retain existing event name and data.
+  const payload = `event: ${evt}\ndata: ${JSON.stringify(data || {})}\nid: fayo1-${require('node:crypto').randomUUID()}\n\n`;
   for (const res of [...set]) {
     // 每次广播前重新验证云端设备会话，避免撤权后直到下一次心跳前仍接收推送。
     // 对没有通过本路由登记的旧连接保守拒绝，避免越权。

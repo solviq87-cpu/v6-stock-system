@@ -184,6 +184,15 @@ const server=http.createServer((req,res)=>{
   let raw='';req.on('data',chunk=>raw+=chunk);req.on('end',()=>{
    let body;try{body=raw?JSON.parse(raw):null;}catch{body='invalid-json';}
    requests.push({path:url.pathname,query:Object.fromEntries(url.searchParams),method:req.method,body,authorization:req.headers.authorization||''});
+   // The normal-browser fixture models a healthy SSE connection. Returning the
+   // generic JSON fallback here creates an unintended reconnect/config-read storm.
+   // Explicit failure/reconnect cases are exercised by realtime coordination tests.
+   if(url.pathname==='/api/stream'){
+    res.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-store'});
+    res.write(': synthetic connected\n\n');
+    const pulse=setInterval(()=>res.write(': heartbeat\n\n'),20000);pulse.unref();
+    res.once('close',()=>clearInterval(pulse));return;
+   }
    res.setHeader('Content-Type','application/json; charset=utf-8');
    if(holdAnalysis&&url.pathname==='/api/analyze'&&url.searchParams.get('code')==='600101'){holdAnalysis=false;heldAnalysisReply=()=>res.end(JSON.stringify({ok:true,code:'600101',privateNote:'late-analysis-A-must-not-paint'}));return;}
    if(holdMarks&&url.pathname==='/api/kline-marks'){holdMarks=false;heldMarksReply=()=>res.end(JSON.stringify({ok:true,items:[{note:'late-marks-wrong-date-must-not-paint'}]}));return;}
@@ -526,6 +535,12 @@ const runChecks=async()=>{
    await page.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!==origin){external.push(url.href);return route.abort();}return route.continue();});
    const before=requests.length,entryStarted=performance.now();
    const streamRequest=page.waitForRequest(request=>new URL(request.url()).pathname==='/api/stream').catch(()=>null);
+   // The fixture must settle both initial GETs and post-connect authority
+   // reconciliation before measuring navigation-specific network effects.
+   // Keep the strict leadership path/method assertion below unchanged.
+   let stateReads=0,configReads=0;
+   const startupState=page.waitForResponse(r=>r.ok()&&r.request().method()==='GET'&&new URL(r.url()).pathname==='/api/state'&&++stateReads===2).catch(()=>null);
+   const startupConfig=page.waitForResponse(r=>r.ok()&&r.request().method()==='GET'&&new URL(r.url()).pathname==='/api/config'&&++configReads===2).catch(()=>null);
    await page.goto(origin+(width<500?'/m':'/'));
    await page.locator('.fy-header').waitFor({state:'visible'});
    await page.locator('.fy-product-title').getByRole('heading',{name:'决策首页',exact:true}).waitFor();
@@ -630,7 +645,11 @@ const runChecks=async()=>{
    assert.ok(deploymentBox&&deploymentBox.y>=0&&deploymentBox.y+deploymentBox.height<=page.viewportSize().height,'editor opens the deployment guide from the first screen at '+width);
    const stream=await streamRequest;
    assert.ok(stream,'the authenticated workspace requests its state stream');
+   const streamResponse=await stream.response();
+   assert.ok(streamResponse?.ok()&&/^text\/event-stream\b/i.test(streamResponse.headers()['content-type']||''),'normal browser fixture establishes a real SSE response');
    assert.equal(stream.headers()['x-qd-token'],'fayo-synthetic-session','stream also authenticates when the gateway owns Authorization');
+   assert.ok(await startupState,'initial connection reconciles full state');
+   assert.ok(await startupConfig,'initial connection reconciles protected configuration');
    assert.ok(!new URL(stream.url()).searchParams.has('token'),'stream credentials stay in headers');
    assert.equal(await page.locator('.fy-nav [data-fy-route]').count(),5,'five entirely new primary workspaces');
 
@@ -742,8 +761,9 @@ const runChecks=async()=>{
     assert.match(await panel.innerText(),/财联社同日收录 · 本股已收录 · 同业 1 \/ 4 只/);
     await panel.getByText('查看随后封板的同业',{exact:true}).click();
     assert.match(await panel.locator('ul').innerText(),/合成同业1 601101 · 09:31:05/);
-    assert.ok(requests.slice(beforeLeadership).every(entry=>['/api/state','/api/kline'].includes(entry.path)&&entry.method==='GET'),
-     'stock leadership reads the shared state and never starts an additional scan');
+    const unexpectedLeadershipReads=requests.slice(beforeLeadership).filter(entry=>!['/api/state','/api/kline'].includes(entry.path)||entry.method!=='GET');
+    assert.deepEqual(unexpectedLeadershipReads.map(({path,method})=>({path,method})),[],
+     'stock leadership reads the shared state and never starts an additional scan (paths/methods only)');
     await lens.locator('.fy-tabs').evaluate(tabs=>{tabs.scrollLeft=0;});
     await page.screenshot({path:path.join(output,'fayo-leadership-'+width+'.png'),fullPage:false});
     await lens.getByRole('button',{name:'关闭股票研究面板'}).click();
