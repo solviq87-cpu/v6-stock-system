@@ -50,7 +50,12 @@ const server=http.createServer((req,res)=>{
      if(p==='/api/release/requests')return{ok:true,requests:[{file:'a.json',summary:'合成请求甲'},{file:'b.json',summary:'合成请求乙'}]};
      if(p==='/api/lock/status')return{ok:true,role:'edit',hasPassword:!window.setupMode,hasViewPassword:true};
      if(p==='/api/settings/feishu'){if(window.channelFailure)throw Error('isolated settings unavailable');return{ok:true,revision:window.channelRevision||1,public:{configured:true},private:{configured:window.channelConfigured!==false}};}
-     if(p.startsWith('/api/push-log')){if(window.historyFailure)throw Error('isolated history unavailable');return{ok:true,replica:true,count:2,shown:2,sentToday:0,log:[{title:'隔离历史未配置记录',channel:'飞书·私密',status:'私密通道未配置',deliveryStatus:'not-sent',ts:1800000000000},{title:'隔离内部学习记录',status:'🧠 学习完成',deliveryStatus:'unknown',ts:1800000000000}]};}
+     if(p.startsWith('/api/push-log')){
+      const sent=new URL(p,location.origin).searchParams.get('only')==='sent';
+      if(window.historyFailure||(sent&&window.sentHistoryFailure)||(!sent&&window.diagnosticHistoryFailure))throw Error('isolated history unavailable');
+      const log=sent?[]:[{title:'隔离历史未配置记录',channel:'飞书·私密',status:'私密通道未配置',deliveryStatus:'not-sent',ts:1800000000000},{title:'隔离内部学习记录',status:'🧠 学习完成',deliveryStatus:'unknown',ts:1800000000000},{title:'隔离历史失败记录',channel:'飞书·私密',deliveryStatus:'unconfirmed',attemptFailed:true,ts:1800000001000}];
+      return{ok:true,replica:true,count:3,shown:log.length,sentToday:0,log};
+     }
      return{ok:true,items:[],list:[]};
     }};
     window.activeContext=ctx;document.getElementById('mount').replaceChildren(view==='pulse'?renderMarket({view,sub},ctx):view==='opportunities'?renderOpportunities({view,sub},ctx):renderOperations({view,sub},ctx));
@@ -83,6 +88,24 @@ const server=http.createServer((req,res)=>{
    await page.locator('select[name=push-reading-group]').selectOption('internal');
    await page.getByText('隔离内部学习记录',{exact:true}).waitFor();
    assert.equal(await page.getByText('隔离历史未配置记录',{exact:true}).count(),0,'internal log has its own reading category');
+   await page.locator('select[name=push-reading-group]').selectOption('');
+   await page.getByText('隔离历史失败记录',{exact:true}).waitFor();
+   const summary=page.locator('[data-channel-kind=private]');
+   const lastFailure=summary.locator('dt').filter({hasText:'最近失败流水'}).locator('xpath=following-sibling::dd[1]');
+   const observed=await lastFailure.innerText();assert.notEqual(observed,'时间未知');
+   await page.locator('select[name=push-delivery]').selectOption('sent');
+   await page.getByText('本次筛选没有匹配记录',{exact:true}).waitFor();
+   assert.equal(await lastFailure.innerText(),observed,'sent filter cannot erase unfiltered channel failure evidence');
+   await page.evaluate(()=>{window.sentHistoryFailure=true;});
+   await page.locator('input[name=push-day]').fill('2027-01-15');
+   await page.getByText('暂时无法读取',{exact:true}).waitFor();
+   assert.equal(await lastFailure.innerText(),observed,'list error cannot erase valid diagnostic history');
+   await page.evaluate(()=>{window.sentHistoryFailure=false;window.diagnosticHistoryFailure=true;});
+   await page.locator('input[name=push-day]').fill('2027-01-16');
+   await page.getByText('历史流水暂不可用，不影响当前配置读取。',{exact:true}).waitFor();
+   await page.getByText('本次筛选没有匹配记录',{exact:true}).waitFor();
+   assert.equal(await lastFailure.innerText(),'时间未知');
+   await page.evaluate(()=>{window.diagnosticHistoryFailure=false;});
   }
   for(const width of [1366,390]){
    await page.setViewportSize({width,height:900});

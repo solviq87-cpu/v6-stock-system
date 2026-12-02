@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projectPushLogReadout,projectPrivateChannel,projectChannelOverview,projectConfigurationHealth,pushLogDay,pushLogTimestamp,channelReadout,createChannelStatusReader} from '../public/nova/push-log-readout.mjs';
+import {projectPushLogReadout,projectPrivateChannel,projectChannelOverview,projectConfigurationHealth,pushLogDay,pushLogTimestamp,channelReadout,createChannelStatusReader,readPushHistorySlices} from '../public/nova/push-log-readout.mjs';
 
 test('authoritative gateway acceptance is distinct from device receipt and raw success text',()=>{
  const row={status:'✅ 已送达(私密)',deliveryStatus:'gateway-accepted',gatewayAccepted:true,receiverConfirmed:true};
@@ -189,4 +189,26 @@ test('reentrant forced refresh during loading keeps latest request deduplicated'
  await readerTick();assert.equal(pending.length,1);
  const joined=reader.refresh();assert.equal(joined,next);
  pending[0].resolve(configured(7));await joined;assert.equal(reader.snapshot().settings.revision,7);stop();
+});
+
+test('unfiltered channel diagnostics stay independent of the server-filtered sent list',async()=>{
+ const calls=[],all={ok:true,replica:false,log:[{channel:'飞书·私密',ts:1000,deliveryStatus:'unconfirmed',attemptFailed:true}]},sent={ok:true,replica:false,log:[]};
+ const read=async path=>{calls.push(path);return path.includes('only=sent')?sent:all;};
+ const slices=await readPushHistorySlices(read,true);
+ assert.equal(slices.overview,all);assert.equal(slices.list,sent);
+ assert.equal(projectChannelOverview(null,'private',false,slices.overview.log).lastFailureLogAt,1000);
+ assert.deepEqual(calls,['/api/push-log?n=200','/api/push-log?n=200&only=sent']);
+ calls.length=0;const both=await readPushHistorySlices(read,false);
+ assert.equal(both.overview,all);assert.equal(both.list,all);assert.equal(calls.length,1);
+});
+test('malformed and unavailable diagnostic/list slices fail independently without inventing empty history',async()=>{
+ const good={ok:true,log:[]};
+ for(const bad of [null,{ok:false,log:[]},{ok:true,log:null},new Error('synthetic failure')]){
+  const read=async path=>{const value=path.includes('only=sent')?good:bad;if(value instanceof Error)throw value;return value;};
+  const a=await readPushHistorySlices(read,true);assert.equal(a.overview,null);assert.equal(a.list,good);
+  const readOther=async path=>{const value=path.includes('only=sent')?bad:good;if(value instanceof Error)throw value;return value;};
+  const b=await readPushHistorySlices(readOther,true);assert.equal(b.overview,good);assert.equal(b.list,null);
+ }
+ const missing=await readPushHistorySlices(async()=>({ok:true}),false);
+ assert.equal(missing.overview,null);assert.equal(missing.list,null);
 });
