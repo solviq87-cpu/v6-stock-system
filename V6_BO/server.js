@@ -6017,7 +6017,7 @@ async function captureAuction(force) {
       auctionAmount: Number.isFinite(s.amount)?s.amount:null,
       // Preserve original receipt and monetary value separately from the legacy display.
       fourteenAuctionEvidence: { ...reviewSnapshotFields(s), code:s.code, quoteAt:s.quoteAt, receivedAt:s.receivedAt,
-        quoteSource:s.quoteSource, quoteMode:s.quoteMode, amount:s.amount,
+        quoteSource:s.quoteSource, quoteMode:s.quoteMode, price:s.price, amount:s.amount,
         pct:+(((pxo.px - s.preClose) / s.preClose) * 100).toFixed(2) },
       floatCap: fundsNumber(s.floatCap), turnover: fundsNumber(s.turnover),
       pct: s.pct, price: pxo.px, pxSrc: pxo.src,
@@ -13687,7 +13687,8 @@ async function auctionResonanceScan(opts = {}) {
   const board = ['main', 'gem'].includes(opts.board) ? opts.board : 'all';
   const now = Date.now();
   const fmtYuan = v => {
-    const n = +(v || 0);
+    if (!Number.isFinite(v)) return '待核验';
+    const n = v;
     if (Math.abs(n) >= 1e8) return (n / 1e8).toFixed(1) + '亿';
     if (Math.abs(n) >= 1e4) return Math.round(n / 1e4) + '万';
     return Math.round(n) + '';
@@ -13703,7 +13704,7 @@ async function auctionResonanceScan(opts = {}) {
   _auctionResonanceCache.set(board, cache);
   try {
     const stocks = (S.stocks || []).filter(s => {
-      if (!s || !s.code || !s.name || s.price <= 0) return false;
+      if (!s || !s.code || !s.name || !Number.isFinite(s.price) || s.price <= 0) return false;
       if (board === 'main') return A.isMainBoard(s.code);
       if (board === 'gem') return A.isGEM(s.code);
       return A.isMainOrGEM(s.code);
@@ -13745,13 +13746,13 @@ async function auctionResonanceScan(opts = {}) {
       const sectorRow = (S.sectors || []).find(s => s.name === sector);
       const rank = sectorRow ? (sectorRank.get(sector) || 999) : 999;
 
-      const secHist = [];
-      for (const d of day5) {
-        const row = (hist[d] || []).find(h => h.name === sector);
-        if (row) secHist.push(row);
-      }
-      const inflow5d = secHist.reduce((a, r) => a + (r.mainInflow || 0), 0);
-      const drawdown3d = maxDrawdown(secHist.slice(-3).map(r => r.mainInflow || 0));
+      const secHist = day5.map(d => (hist[d] || []).find(h => h.name === sector) || null);
+      const flows = secHist.map(row => row?.mainInflow);
+      const inflow5d = flows.length === 5 && flows.every(Number.isFinite) ? flows.reduce((sum,v) => sum + v, 0) : null;
+      const lastThree = flows.slice(-3);
+      const drawdown3d = lastThree.length === 3 && lastThree.every(Number.isFinite) ? maxDrawdown(lastThree) : null;
+      const opening = auctionEvidence.phase === 3
+        ? require('./src/core/auction-resonance-basis').finalOpeningEvidence(auc,auctionEvidence.auctionDay,now) : null;
 
       let score = 0;
       const reasons = [];
@@ -13770,7 +13771,7 @@ async function auctionResonanceScan(opts = {}) {
         reasons.push(`板块「${sector}」未进入当前强度榜`);
       }
 
-      if (inflow5d) {
+      if (inflow5d !== null) {
         score += Math.min(15, Math.max(0, inflow5d / 1e9 * 0.5));
         reasons.push(`近5日板块净流入 ${fmtYuan(inflow5d)}`);
       }
@@ -13780,8 +13781,8 @@ async function auctionResonanceScan(opts = {}) {
         reasons.push(`近3日板块资金回撤 ${(drawdown3d * 100).toFixed(1)}%`);
       }
 
-      const gain = auc ? auc.auctionPct : (+stock.pct || 0);
-      if (gain != null) {
+      const gain = auc ? auc.auctionPct : Number.isFinite(stock.pct) ? stock.pct : null;
+      if (Number.isFinite(gain)) {
         score += Math.min(12, Math.max(0, gain * 2));
         reasons.push(`${auc ? '竞价' : '盘中'}涨幅 ${gain.toFixed(2)}%`);
       }
@@ -13824,10 +13825,10 @@ async function auctionResonanceScan(opts = {}) {
         // CONDITION_EVIDENCE_BEGIN
         ...conditionMetadata,
         // CONDITION_EVIDENCE_END
-        auctionInputStatus: auc ? 'auction-snapshot-unverified' : 'sector-only',
-        auctionEvidenceStatus: auc ? auctionEvidence.status : 'no-matching-auction-evidence',
-        auctionQuoteAt: null, // Historical cache has no provider quote time.
-        pct: +stock.pct || 0,
+        auctionInputStatus: opening ? 'provider-opening-field' : auc ? 'auction-snapshot-unverified' : 'sector-only',
+        auctionEvidenceStatus: opening ? 'provider-opening-field-before-continuous' : auc ? auctionEvidence.status : 'no-matching-auction-evidence',
+        auctionQuoteAt: opening?.quoteAt ?? null, openingEvidence: opening,
+        pct: Number.isFinite(stock.pct) ? stock.pct : null,
         price: +stock.price || 0,
         score: _sm.score,
         rawScore: _sm.rawScore,
@@ -13879,9 +13880,9 @@ async function auctionResonanceScan(opts = {}) {
     const sealThreshOf = c => A.limitPctOf(c.code, c.name) - 0.6;
     const secAgg = new Map();
     for (const c of scored) {
-      if (!c.sector || c.sector === '未知') continue;
+      if (!c.sector || c.sector === '未知' || !Number.isFinite(c.auctionPct)) continue;
       const g = secAgg.get(c.sector) || { name: c.sector, rank: (c.rank === 999 ? null : c.rank), aucN: 0, sealedN: 0, gainSum: 0, picks: [] };
-      const ap = c.auctionPct != null ? c.auctionPct : (+c.pct || 0);
+      const ap = c.auctionPct;
       g.aucN++;
       g.gainSum += ap;
       if (c.auctionPct != null && c.auctionPct >= sealThreshOf(c)) g.sealedN++;
@@ -13889,10 +13890,12 @@ async function auctionResonanceScan(opts = {}) {
       secAgg.set(c.sector, g);
     }
     const sectorView = [...secAgg.values()]
-      .map(g => ({
+      .map(g => {
+        const avgGain = +(g.gainSum / g.aucN).toFixed(2);
+        return {
         name: g.name, rank: g.rank, aucN: g.aucN, sealedN: g.sealedN,
-        avgGain: +(g.gainSum / (g.aucN || 1)).toFixed(2),
-        secScore: Math.round(g.aucN * 10 + Math.max(0, g.avgGain) * 3 + (g.rank ? Math.max(0, 21 - g.rank) : 0) + g.sealedN * 6),
+        avgGain,
+        secScore: Math.round(g.aucN * 10 + Math.max(0, avgGain) * 3 + (g.rank ? Math.max(0, 21 - g.rank) : 0) + g.sealedN * 6),
         picks: g.picks.sort((a, b) => b.score - a.score).slice(0, 4).map(p => ({
           code: p.code, name: p.name, score: p.score, auctionPct: p.auctionPct, pct: p.pct, price: p.price,
           probToday: p.probToday, probNd: p.probNd,
@@ -13901,7 +13904,8 @@ async function auctionResonanceScan(opts = {}) {
           chipVol: p.chipVol || '',
           reasons: (p.reasons || []).slice(0, 3)
         }))
-      }))
+        };
+      })
       .filter(g => g.aucN >= 2 || g.sealedN >= 1)
       .sort((a, b) => b.secScore - a.secScore)
       .slice(0, 4);
@@ -13923,7 +13927,7 @@ async function auctionResonanceScan(opts = {}) {
     rememberMarketScan('auction',board,data);
     // Viewer reads can never send private messages or mutate the learning log.
     // The server-owned schedule below retains eligible legacy automation.
-    const evidenceRows = reviewedRows(top.filter(x => x.auctionInputStatus === 'auction-snapshot-unverified'));
+    const evidenceRows = reviewedRows(top.filter(x => x.openingEvidence));
     if (internal && auctionEvidence.eligibleForAuctionEvidence) {
       if (board === 'all' && top.length && isTradingTime() && evidenceRows.length)
         pushAuctionResonanceTop3(evidenceRows);
@@ -15475,9 +15479,17 @@ function pushAuctionResonanceTop3(items) {
   //    正是 2026-09-29「10:02 才补抓到快照、标题却自称 9:25 竞价异动」那类马后炮。
   //    面板查看与 aucres 学习入库照旧全天可算，只把**外发**卡在竞价时段（< 9:30，与定稿 9:30 硬停同一口径）。
   const _arNow = new Date();
-  if (_arNow.getHours() * 60 + _arNow.getMinutes() >= 9 * 60 + 30) return;
+  const minute = _arNow.getHours() * 60 + _arNow.getMinutes();
+  if (minute < 565 || minute >= 570) return;
   if (_arLastPush.date !== ds) _arLastPush = { date: ds, sig: '', ts: 0, n: 0 };
-  const top3 = reviewedRows(items).slice(0, 3);
+  const top3 = reviewedRows(items).filter(x => {
+    const proof = x.openingEvidence;
+    const cutoff = Date.parse(ds.slice(0,4)+'-'+ds.slice(4,6)+'-'+ds.slice(6,8)+'T09:25:00+08:00');
+    return proof?.code === x.code && ['eastmoney','tencent'].includes(proof.source) &&
+      Number.isFinite(proof.price) && proof.price > 0 && Number.isFinite(proof.amount) && proof.amount > 0 &&
+      Number.isSafeInteger(proof.quoteAt) && Number.isSafeInteger(proof.receivedAt) && proof.quoteAt >= cutoff &&
+      proof.quoteAt <= proof.receivedAt && proof.receivedAt <= _arNow.getTime();
+  }).slice(0, 3);
   if (!top3.length) return;
   const codes = top3.map(x => x.code);
   const sig = codes.slice().sort().join('|');
@@ -15490,9 +15502,9 @@ function pushAuctionResonanceTop3(items) {
   _arLastPush = { date: ds, sig, ts: Date.now(), n: _arLastPush.n + 1 };
   const lines = top3.map((x, i) => {
     const gain = x.auctionPct != null ? `竞价${x.auctionPct > 0 ? '+' : ''}${x.auctionPct.toFixed(2)}%` : `现涨${x.pct > 0 ? '+' : ''}${x.pct.toFixed(2)}%`;
-    return `${i + 1}. ${x.name}(${x.code}) ${gain} · 板块${x.sector || '未知'} · 评分${x.score}`;
+    return `${i + 1}. ${x.name}(${x.code}) ${gain} · 板块${x.sector || '未知'} · 评分${x.score}\n竞价参考价 ${x.openingEvidence.price} · 原时点 ${new Date(x.openingEvidence.quoteAt).toLocaleTimeString('zh-CN')} · ${x.openingEvidence.source}\n${(x.reasons || []).slice(0,3).join('；')}`;
   }).join('\n');
-  const text = `═══ 🔥 竞价共振 · TOP3 ═══\n${new Date().toLocaleTimeString('zh-CN')}\n${lines}\n\n推断依据：竞价分 + 板块强度 + 近5日板块净流入 + 近3日资金回撤`;
+  const text = `═══ 🔥 竞价共振 · TOP3 ═══\n${new Date().toLocaleTimeString('zh-CN')}\n${lines}\n\n研究观察。开盘后复核价格、板块与可成交条件；策略收益待验证。`;
   pushAll(text, false, recommendationSendOptions(top3, { private: true }));
 }
 

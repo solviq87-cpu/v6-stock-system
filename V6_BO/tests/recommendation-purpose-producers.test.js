@@ -52,7 +52,9 @@ test('actual auction resonance and morning relay outputs require each candidate 
   const e=engine(at);e.c.pushAuctionResonanceTop3([{...live,...bad}]);assert.equal(e.sent.length,0);assert.equal(e.c._arLastPush.n,0);assert.equal(e.c._arLastPush.sig,'');
   e.c.scanYiErAuction=()=>[{...live,...bad}];e.c.pushYiErAuction();assert.equal(e.sent.length,0);assert.equal(e.c.yierAuctionSentDate,'');
  }
- const good=engine(at);good.c.pushAuctionResonanceTop3([live]);assert.equal(good.sent.length,1);assert.equal(good.c._arLastPush.n,1);
+ const good=engine(at);good.c.pushAuctionResonanceTop3([live]);assert.equal(good.sent.length,0);
+ const openingEvidence={code:live.code,price:live.price,quoteAt:at-1000,receivedAt:at,source:'tencent',amount:1e8};
+ good.c.pushAuctionResonanceTop3([{...live,openingEvidence}]);assert.equal(good.sent.length,1);assert.equal(good.c._arLastPush.n,1);
  good.c.scanYiErAuction=()=>[live];good.c.pushYiErAuction();assert.equal(good.sent.length,2);assert.equal(good.c.yierAuctionSentDate,'20261113');
 });
 test('actual sector scan shares its normalized key with message construction and does not consume cooldown for missing evidence',async()=>{

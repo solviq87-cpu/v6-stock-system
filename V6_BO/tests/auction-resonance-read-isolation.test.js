@@ -60,6 +60,14 @@ function engine(){
  const scan=vm.runInNewContext(['reviewRecommendation','reviewedRows','reviewSnapshotFields','signalCondition','annotateSignalConditions','learningSignalExtra'].map(helper).join('\n')+'\n'+match[0]+'\nauctionResonanceScan;',context);
  return {scan,S,events};
 }
+function attachOpeningReceipts(S){
+ for(const entry of S.auction.strong){
+  const stock=S.stocks.find(row=>row.code===entry.code);
+  Object.assign(entry,{auctionEvidenceKind:'provider-opening-field-before-continuous',price:stock.price,
+   quoteAt:now-1000,receivedAt:now,quoteSource:'tencent',
+   fourteenAuctionEvidence:{code:entry.code,price:stock.price,amount:entry.auctionAmount,pct:entry.auctionPct,quoteAt:now-1000,receivedAt:now,quoteSource:'tencent'}});
+ }
+}
 test('viewer GET recomputes market research without push, learning writes or trading commands',async()=>{
  const {scan,events}=engine();
  const r=await scan({board:'all',max:2,force:false});
@@ -89,7 +97,8 @@ test('different page max counts do not poison 30 second board cache',async()=>{
  assert.equal(events.pushed,0);assert.equal(events.logged,0);
 });
 test('only internal scheduled scan may emit existing legacy learning/Feishu event',async()=>{
- const {scan,events}=engine();
+ const {scan,S,events}=engine();
+ attachOpeningReceipts(S);
  await scan({board:'all',max:2,force:true});
  assert.equal(events.logged,0);assert.equal(events.pushed,0,'editor force is not authorization for broadcast');
  await scan({board:'all',max:2,force:true,internal:true});
@@ -118,10 +127,28 @@ test('Friday recovered auction and Monday stock quotes never mix; internal tick 
 });
 test('an internal scan cannot notify or log recommendations with missing candidate evidence even when auction basis is current',async()=>{
  const {scan,S,events}=engine();
+ attachOpeningReceipts(S);
  S.stocks[0].quoteAt=null;S.stocks[1].canNotify=false;
  const result=await scan({board:'all',max:2,internal:true,force:true});
  assert.equal(result.items.length,2,'unverified candidates remain visible for observation');
  assert.equal(events.logged,0);assert.equal(events.pushed,0);
+});
+test('dated cache alone cannot authorize a matched shortlist and missing flows cannot masquerade as zero',async()=>{
+ const {scan,S,events}=engine();
+ S.sectors[0].mainInflow=null;
+ const observed=await scan({board:'all',internal:true,force:true});
+ assert.equal(events.pushed,0);assert.equal(events.logged,0);
+ assert.equal(observed.items[0].inflow5d,null);assert.equal(observed.items[0].drawdown3d,null);
+ assert.match(observed.items[0].reasons.join(' '),/净流入 待核验/);
+ assert.equal(observed.sectorView[0].avgGain,2.25);assert.equal(observed.sectorView[0].secScore,47);
+ attachOpeningReceipts(S);
+ S.auction.strong[0].fourteenAuctionEvidence.amount=1;
+ const final=await scan({board:'all',internal:true,force:true});
+ assert.equal(events.pushed,1);assert.equal(events.logged,1);
+ assert.equal(final.items.find(row=>row.code==='000001').openingEvidence,null);
+ assert.equal(final.items.find(row=>row.code==='000002').openingEvidence.price,10.3);
+ S.auction.strong=[];const noMatch=await scan({board:'all',force:true});
+ assert.equal(noMatch.sectorView.length,0);
 });
 test('Monday 09:00 with Friday old snapshot cannot be treated as current auction even when quoteBasis is Friday',async()=>{
  const {scan,S,events}=engine();
