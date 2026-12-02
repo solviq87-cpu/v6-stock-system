@@ -14,6 +14,16 @@ const entryKey=row=>(row.publicMarketDiscovery===true?'public:':'private:')+row.
 const signalFamily=type=>/竞价/.test(type)?'auction':/连板|涨停|反包/.test(type)?'relay':/龙头/.test(type)?'leader':/资金|大单|流入/.test(type)?'funds':/回踩|修复|弱转强/.test(type)?'repair':/趋势|突破/.test(type)?'trend':/板块|轮动/.test(type)?'sector':/公告|事件|业绩/.test(type)?'event':'intraday';
 const CATEGORIES = ['刚刚发现','即将触发','提前观察','重点机会','信号增强','盘中突破','连板接力','潜在龙头','趋势牛股','资金异动','基本面改善','板块轮动','弱转强','多策略共振','事件催化','机会减弱','已失效','风险警报'];
 
+// Merge provenance only when both original observations refer to the same
+// raw quote. Their count never votes on probability or trading permission.
+function mergeSameQuote(left,right,now){
+ if(!left||left.quoteAt!==right.quoteAt||left.quoteSource!==right.quoteSource||![left.ts,right.ts].every(t=>Number.isSafeInteger(t)&&t<=now&&now-t<=15000))return right;
+ const hits=row=>row.matchedStrategies||[{id:'native/'+row.type,label:row.type||'原候选研究',family:signalFamily(row.type||'')}];
+ const matchedStrategies=[...new Map([...hits(left),...hits(right)].map(hit=>[hit.id,hit])).values()].slice(0,24);
+ return {...right,matchedStrategies,mergedSignalIds:[...new Set([...(left.mergedSignalIds||[]),left.signalId,...(right.mergedSignalIds||[]),right.signalId].filter(Boolean))],
+  logic:[...new Set([left.logic,right.logic].filter(Boolean))].join('；'),risk:[...new Set([left.risk,right.risk].filter(Boolean))].join('；')};
+}
+
 function conditionView(condition, now) {
   const {id, label, value, threshold, operator, updatedAt, source} = condition || {};
   const known = finite(value) && finite(threshold) && Number.isSafeInteger(updatedAt) && updatedAt <= now && !!source;
@@ -99,7 +109,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     const sources=new Map();
     for(const row of candidates)if(/^\d{6}$/.test(row?.code)&&row.conditionEvidence?.length) sources.set('public:'+row.code,{...row,publicMarketDiscovery:true,waiting:true});
     for(const observation of observations)if(observation.publicMarketDiscovery===true)sources.set('public:'+observation.code,observation);
-    for(const signal of [...signals].reverse())if((publicSignals([signal]).length||signal.watchCondition&&signal.evidenceArchiveStatus==='archived')&&dayOf(signal.ts)===day) {const prior=sources.get(entryKey(signal));if(!prior||!prior.observationSignature||signal.ts>=prior.ts||signal.retracted===true||signal.status==='withdrawn')sources.set(entryKey(signal),signal);}
+    for(const signal of [...signals].reverse())if((publicSignals([signal]).length||signal.watchCondition&&signal.evidenceArchiveStatus==='archived')&&dayOf(signal.ts)===day) {const prior=sources.get(entryKey(signal));if(!prior||!prior.observationSignature||signal.ts>=prior.ts||signal.retracted===true||signal.status==='withdrawn')sources.set(entryKey(signal),mergeSameQuote(prior,signal,now));}
     for(const [key,old] of entries)if(!sources.has(key)&&(!publicOnly||old.publicMarketDiscovery))sources.set(key,{...old,restored:true});
     for(const [key,source] of sources) {
       const code=source.code,old=entries.get(key),quote=byQuote.get(code),rawTime=source.ts||source.quoteAt;
@@ -122,12 +132,12 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       if(/大单|流入/.test(source.type||''))categories.push('资金异动');
       if(/趋势/.test(source.type||''))categories.push('信号增强');
       const families={intraday:'盘中突破',latent:'提前观察',relay:'连板接力',leader:'潜在龙头',trend:'趋势牛股',funds:'资金异动',sector:'板块轮动',event:'事件催化',resonance:'多策略共振',repair:'弱转强'};for(const hit of source.matchedStrategies||[])if(families[hit.family]&&!categories.includes(families[hit.family]))categories.push(families[hit.family]);
-      const support=[...new Set([...(old?.support||[]),source.logic,source.msg].filter(Boolean))].slice(0,12);
+      const support=[...new Set([...(source.restored?old?.support||[]:[]),source.logic,source.msg].filter(Boolean))].slice(0,12);
       const opposition=[source.risk,invalid?'原新闻避险或信号撤回已触发':null,review.status==='unknown'?'当前新闻证据待核验':null].filter(Boolean);
       const rootSignalId=old?.rootSignalId||source.signalId||hash(['original-candidate',code,first,source.strategyVersion,source.conditionEvidence]);
       const previousIds=old?.signalIds||[];
-      const signalIds=[...new Set([...previousIds,source.signalId].filter(Boolean))];
-      const signature=hash([kind,source.signalId||old?.signalIds?.at(-1)||null,conditions.map(c=>[c.id,c.satisfied]),review.status,source.observationSignature||null]);
+      const signalIds=[...new Set([...previousIds,...(source.mergedSignalIds||[]),source.signalId].filter(Boolean))];
+      const signature=hash([kind,source.signalId||old?.signalIds?.at(-1)||null,conditions.map(c=>[c.id,c.satisfied]),review.status,source.observationSignature||null,(source.matchedStrategies||[]).map(x=>x.id)]);
       if(kind==='observed'&&use.canNotify&&!duplicates.has(code))confirmations.set(key,{quoteAt:use.quoteAt,price:quote.price,source:use.quoteSource});else confirmations.delete(key);
       if(old?.signature===signature)continue;
       if(old?.kind==='invalid'&&invalid&&(!source.signalId||old.signalIds.includes(source.signalId)))continue;
@@ -138,7 +148,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
         firstSource:old?.firstSource||source.quoteSource,observedAt:now,lastConfirmedAt:kind==='observed'?now:old?.lastConfirmedAt||null,
         invalidAt:invalid?(old?.invalidAt||now):null,kind,categories,stage:invalid?'失效':kind==='waiting'?'蓄势':'确认',
         strategies:source.matchedStrategies?.map(m=>m.label)||source.strategies||[source.type||'原候选研究'],riskLevel:invalid?'原风险触发':'待独立核验',strategyVersion:source.strategyVersion||old?.strategyVersion||null,sector:source.sector||old?.sector||null,
-        support,opposition,unknown:['策略收益尚待实证',...(!use.canNotify?['当前行情不可用于确认']:[]),...(conditions.some(c=>c.satisfied===null)?['部分原条件缺少原值']:[])],
+        support,opposition,unknown:['策略收益尚待实证','同上游或相关策略不按命中数量提高事实置信度',...(!use.canNotify?['当前行情不可用于确认']:[]),...(conditions.some(c=>c.satisfied===null)?['部分原条件缺少原值']:[])],
         invalidWhen:source.invalidWhen||old?.invalidWhen||null,rawConditions:source.conditionEvidence||old?.rawConditions||[],conditions,
         history:[...(old?.history||[]),{at:now,kind,signalId:source.signalId||rootSignalId,quoteAt:use.quoteAt,price:current}].slice(-100)};
       try{commit(next,quote);changed=true;}catch{error='状态未保存，原记录保留';}
