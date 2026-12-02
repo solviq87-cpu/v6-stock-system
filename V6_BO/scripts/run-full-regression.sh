@@ -5,6 +5,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 NODE_BIN="$(command -v node)"
 if [[ -z "$NODE_BIN" ]]; then echo 'node is required' >&2; exit 2; fi
+# Node 22.6–22.11 gates synchronous ESM loading behind a startup switch.
+# NODE_OPTIONS also covers test subprocesses that launch a new Node binary.
+case "$("$NODE_BIN" -p 'process.versions.node')" in
+  22.6.*|22.7.*|22.8.*|22.9.*|22.10.*|22.11.*)
+    export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--experimental-require-module --experimental-detect-module" ;;
+esac
 if [[ -n "${V6_NATIVE_PYTHON:-}" ]]; then
   NATIVE_PYTHON="${V6_NATIVE_PYTHON}"
 elif [[ -x /usr/bin/python3 ]]; then

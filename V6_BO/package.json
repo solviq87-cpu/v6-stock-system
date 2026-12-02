@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "update:repository": "node scripts/repository-auto-update.js",
-    "start": "node server.js",
+    "start": "node --experimental-require-module server.js",
     "research:linkages": "node scripts/run-six-linkages.js",
     "check:tactics": "tsc --noEmit",
     "build:tactics": "tsc",

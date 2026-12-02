@@ -1,3 +1,5 @@
+2026-12-02 · 20261203ax 最低 Node 版本补充。Node.js 22.6 至 22.11 需要显式开启同步加载 ESM。原 npm 启动入口、全量回归和 Windows/WSL 控制器现已提供兼容设置。NOVA 原生前端与共用短线 CommonJS 函数分别声明模块类型。Node 22.6 的相关 34 项及主机控制器 25 项通过，静态发布文件 SHA-256 与既有 22.16 构建一致。最新工程包摘要及精确提交见[PR #698](https://github.com/solviq87-cpu/v6-stock-system/pull/698)。
+
 2026-12-02 · 绯曜 20261203ax 集成候选基于 dev@87516a8a，运行代码为 `86e8743e9693418dea77daede278d49da6a12d36`。电脑与手机沿用原后台、信号档案、行情权限及私密队列。此次汇入 #697 的归档图层、#690 可选 iFinD 和 #683 私有部署核验，另修复过期行情、同股合并、条件乱序、缓存与提醒预留并发。原静态发布、Windows/WSL 包和完整源码包均按此 SHA 构建。原运行目录保留配置、授权、模拟账本、研究设备、信号及读取状态。正式部署、独立介质恢复、真机锁屏和个人电脑关机后联网仍待现场验证。 [验收索引](docs/validation/fayo-system-integration/README.md) · [PR #698](https://github.com/solviq87-cpu/v6-stock-system/pull/698)
 
 专业图表候选 20261203av 接入已合并的原生机会雷达 #693、提醒修复 #694、统一卡片 #696 及图表与规则 #695，集成基线 87516a8a477ec4f3afc7053a34202fff3fef61e4。首页、盘中新机会、个股图层及收盘复盘入口与验收见 [专项记录](docs/validation/fayo-visual-research/README.md)。
