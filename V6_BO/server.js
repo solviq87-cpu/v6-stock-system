@@ -13007,13 +13007,16 @@ function sharedMarketRead(kind,edit) {
 }
 const {createQuoteCrossCheck,supportsQuoteCheck}=require('./src/core/quote-cross-check');
 const decisionCrossChecks=new Map();
-const readStockCrossCheck=createQuoteCrossCheck({isOpenDay:at=>marketDisplaySession(at).openDay});
+const readBudgetedIfind=require('./src/core/ifind-stock-quote').createBudgetedIfindQuote();
+const readStockCrossCheck=createQuoteCrossCheck({isOpenDay:at=>marketDisplaySession(at).openDay,
+  readIfind:(code,opts)=>isReplica()?{id:'ifind',status:'unconfigured',reason:'replica-disabled',requestAttempted:false}:readBudgetedIfind(code,opts)});
 const checkStockQuote=async code=>{
   const result=await readStockCrossCheck(code);
   // Retain the diagnostic exactly as observed. It may exclude a centre input;
   // it can never certify a feed, replace a quote or grant trading permission.
   if(result?.mode==='multi-source-price-consensus-research'&&result.code===code){
-    decisionCrossChecks.set(code,result);
+    const {ifindResearch,ifindProbe,...originalPublicResult}=result;
+    decisionCrossChecks.set(code,originalPublicResult);
     while(decisionCrossChecks.size>60)decisionCrossChecks.delete(decisionCrossChecks.keys().next().value);
   }
   return result;

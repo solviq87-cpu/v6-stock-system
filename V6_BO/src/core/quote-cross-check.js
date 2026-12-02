@@ -11,7 +11,7 @@ const INTERVAL_MS=30000;
 const QUOTE_MAX_AGE_MS=15000;
 const supportsQuoteCheck=code=>typeof code==='string'&&/^(?:60|68|00|30)\d{4}$/.test(code);
 
-function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketRequests, fetchImpl=globalThis.fetch}) {
+function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketRequests, fetchImpl=globalThis.fetch, readIfind}) {
   let active=null, last=null, nextStart=0,lastSeenAt=0,clockFaults=0;
   // Request cooldown and original quote freshness are separate constraints.
   // A backwards or malformed clock must not resurrect expired evidence.
@@ -39,10 +39,18 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
       // Do not mutate the original report; downstream cannot reuse old votes.
       return {...status(result.code,'cached-evidence-expired',original),cacheEvaluatedAt:new Date(at).toISOString()};
     }
+    // The optional comparison must independently respect original quote ages.
+    if(result.ifindResearch?.sourceStatuses?.some(row=>(row.status==='eligible-for-comparison'||row.inConsensus===true)&&
+       (!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>original||at-row.quoteAt>QUOTE_MAX_AGE_MS))){
+      return {...result,ifindResearch:null,ifindProbe:{...result.ifindProbe,status:'expired',reason:'quote-expired'}};
+    }
     return result;
   }
 
   async function compare(code,faultMark) {
+    // Reuse the existing cadence, single flight and request governor.
+    const extra=typeof readIfind==='function'?Promise.resolve().then(()=>readIfind(code,{clock:captureClock,isOpenDay:open}))
+      .catch(()=>({id:'ifind',status:'unavailable',reason:'provider-or-contract-failure',requestAttempted:false})):null;
     const capture=await createPublicMarket({code,providers:PROVIDERS,clock:captureClock,timeoutMs:5500,
       fetchImpl:(url,options)=>governor.run(url,async()=>{
         options.signal.throwIfAborted();
@@ -51,6 +59,7 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
         governor.checkResponse(url,response.status,response.headers);
         return response;
       })}).sync();
+    const ifind=extra?await extra:null;
     const at=captureClock();
     if(clockFaults!==faultMark)return status(code,'clock-invalid',null);
     if(!open(at))return status(code,'session-closed',at);
@@ -62,7 +71,21 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
     const receipts=new Map(capture.sources.filter(s=>s.status==='ok')
       .map(s=>[s.id,s.snapshot.observedAt]));
     const sources=projected.sources.map(s=>({...s,receivedAt:receipts.get(s.id)??null}));
-    return fuseMultiSourcePrices({code,now:at,sources});
+    const result=fuseMultiSourcePrices({code,now:at,sources});
+    if(!ifind)return result;
+    const reasons=['replica-disabled','credentials-required','invalid-credential-format','free-entitlement-or-budget-unconfirmed','free-budget-unavailable','outside-weekday-session','trading-calendar-unavailable','outside-research-trading-calendar','provider-request-blocked','provider-or-contract-failure'];
+    const safe=ifind.id==='ifind'&&['unconfigured','unavailable','dated-snapshot','fresh-unverified'].includes(ifind.status);
+    let research=null;
+    // The original public decision result remains separate from iFinD.
+    if(safe&&ifind.quote){
+      try{research=fuseMultiSourcePrices({code,now:at,sources:[...sources,ifind]});}catch{}
+    }
+    return {...result,ifindResearch:research,ifindProbe:{
+      status:safe?(research?.sourceStatuses.find(row=>row.provider==='ifind')?.status??ifind.status):'unavailable',
+      reason:reasons.includes(ifind.reason)?ifind.reason:null,requestAttempted:ifind.requestAttempted===true,
+      dataVol:Number.isSafeInteger(ifind.dataVol)&&ifind.dataVol>=0&&ifind.dataVol<=4?ifind.dataVol:null,
+      canTrade:false}};
+
   }
 
   return async function check(code) {

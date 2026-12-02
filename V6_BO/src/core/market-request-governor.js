@@ -20,7 +20,7 @@ function providerFor(target) {
   if (belongsTo(host, 'eastmoney.com')) return 'eastmoney';
   if (['gtimg.cn', 'gtimg.com', 'qq.com'].some(domain => belongsTo(host, domain))) return 'tencent';
   if (['sinajs.cn', 'sina.com.cn', 'sina.cn'].some(domain => belongsTo(host, domain))) return 'sina';
-  if (belongsTo(host, '10jqka.com.cn')) return 'ths';
+  if (belongsTo(host, '10jqka.com.cn') || host === 'quantapi.51ifind.com') return 'ths';
   // Unknown hosts share a conservative bucket; changing a hostname does not
   // create an unlimited collection of independent queues.
   return 'other';
