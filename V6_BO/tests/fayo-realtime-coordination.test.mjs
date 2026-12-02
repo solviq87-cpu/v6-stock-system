@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const {createStateRefreshQueue,createLatestReadGuard,createStateEventParser,followStateStream}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
+const {createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,retainMarket,createStateEventParser,followStateStream}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {resolve,promise};};
 const clock=()=>{let at=0,id=0;const timers=new Map();return {now:()=>at,schedule:(fn,ms)=>{timers.set(++id,{fn,at:at+ms});return id;},cancel:i=>timers.delete(i),advance:ms=>{at+=ms;for(const [i,t]of timers)if(t.at<=at){timers.delete(i);t.fn();}},timers};};
@@ -132,4 +132,66 @@ test('actual app pool reader cannot overwrite a newer cache or repopulate after 
  const privateLate=deferred(),privatePending=read('pool:all',()=>privateLate.promise);
  sandbox.sessionController=new AbortController();sandbox.poolCache.clear();sandbox.poolReadGuard.reset();
  privateLate.resolve(newer);await assert.rejects(privatePending,{name:'AbortError'});assert.equal(sandbox.poolCache.size,0);
+});
+
+
+test('scoped subscriptions never register after cancellation and explicit unsubscribe removes the abort hook',()=>{
+ const set=new Set(),controller=new AbortController();let calls=0;
+ const remove=subscribeReadListener(set,()=>calls++,controller.signal);
+ publishReadListeners(set);assert.equal(calls,1);
+ remove();publishReadListeners(set);assert.equal(set.size,0);assert.equal(calls,1);
+ controller.abort();subscribeReadListener(set,()=>calls++,controller.signal);
+ publishReadListeners(set);assert.equal(set.size,0);assert.equal(calls,1);
+});
+test('synchronous and asynchronous listener failures do not block other listeners or escape the dispatch',async()=>{
+ const set=new Set(),errors=[],calls=[];
+ subscribeReadListener(set,()=>{throw Error('sync');});
+ subscribeReadListener(set,async()=>{throw Error('async');});
+ subscribeReadListener(set,()=>calls.push('healthy'));
+ publishReadListeners(set,[],{report:e=>errors.push(e.message)});
+ await turn();
+ assert.deepEqual(calls,['healthy']);assert.deepEqual(errors,['sync','async']);
+});
+test('a subscriber removed during dispatch is skipped and a cancelled async error is not reported to a new session',async()=>{
+ const controller=new AbortController(),set=new Set(),calls=[],errors=[];
+ let reject;const pending=new Promise((_,fail)=>{reject=fail;});
+ let removeSecond;
+ subscribeReadListener(set,()=>{removeSecond();return pending;},controller.signal);
+ removeSecond=subscribeReadListener(set,()=>calls.push('removed'),controller.signal);
+ subscribeReadListener(set,()=>calls.push('active'),controller.signal);
+ publishReadListeners(set,[],{report:e=>errors.push(e.message)});
+ controller.abort();reject(Error('old session'));await turn();
+ assert.deepEqual(calls,['active']);assert.deepEqual(errors,[]);assert.equal(set.size,0);
+});
+test('logout inside a notification stops dispatch to the remaining consumers',()=>{
+ let active=true,calls=0;
+ const set=new Set([()=>{active=false;},()=>calls++]);
+ publishReadListeners(set,[],{active:()=>active});
+ assert.equal(calls,0);
+});
+test('array-shaped transport response cannot replace the retained market state',()=>{
+ assert.throws(()=>retainMarket({dashboard:{rows:[]}},[]),/状态/);
+});
+test('actual app state reader preserves a successful transport read when component rendering fails',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const source=readFileSync(new URL('../public/nova/app.js',import.meta.url),'utf8');
+ const start=source.indexOf('async function readState('),end=source.indexOf('async function refreshAutomatically(',start);
+ assert.ok(start>=0&&end>start);
+ const controller=new AbortController(),received={dashboard:{rows:[{code:'600001'},{code:'600002'}]}},errors=[],calls=[];
+ const sandbox={role:'edit',sessionController:controller,state:null,online:false,lastRead:0,lastReadMonotonic:0,Date,performance,
+  api:async()=>received,retainMarket,rowsFrom:v=>Array.isArray(v)?v:[],
+  quoteTrail:{add:row=>{if(row.code==='600001')throw Error('bad row');calls.push(row.code);}},
+  snapshotStatus:()=>{throw Error('label');},main:null,renderRoute:async()=>{throw Error('page');},
+  readFavoriteWorkspaces:async()=>{throw Error('favorite');},configListeners:new Set(),
+  listeners:new Set([async()=>{throw Error('async card');},()=>calls.push('healthy card')]),
+  drawer:{update(){throw Error('drawer');}},notify:(...args)=>calls.push(args[0]),
+  runReadConsumer,publishReadListeners,reportReadFailure:scope=>()=>errors.push(scope)};
+ const read=runInNewContext(source.slice(start,end)+'\nreadState',sandbox);
+ assert.equal(await read({manual:true,showSuccess:true,config:true},controller),true);
+ await turn();
+ assert.equal(sandbox.state,received);assert.equal(sandbox.online,true);assert.ok(sandbox.lastRead>0);
+ assert.ok(calls.includes('600002')&&calls.includes('healthy card'));assert.ok(errors.includes('view')&&errors.includes('drawer'));
+ const stamp=sandbox.lastRead;sandbox.api=async()=>[];
+ assert.equal(await read({manual:true,showSuccess:false},controller),false);
+ assert.equal(sandbox.online,false);assert.equal(sandbox.state,received);assert.equal(sandbox.lastRead,stamp);
 });

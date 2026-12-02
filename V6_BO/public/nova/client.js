@@ -1,7 +1,7 @@
 const MARKET_FIELDS=['dashboard','pool','global','external','sectors','auction','ztPool','ztPre','trendScan','steadyUp','trendPool','smallyang','mainline','buzhang','pre','myrules','nextplan','signals'];
 const populated=value=>Array.isArray(value)?value.length>0:value&&typeof value==='object'?Object.keys(value).length>0:value!=null;
 export function retainMarket(previous,incoming) {
-  if(!incoming||typeof incoming!=='object')throw Error('服务端没有返回可用状态');
+  if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw Error('服务端没有返回可用状态');
   if(incoming.needAuth||incoming.needPassword||incoming.invalid||incoming.ok===false||(incoming.locked&&incoming.readOnly!==true)||(previous?.role&&incoming.role&&previous.role!==incoming.role))return incoming;
   if(!previous||!(incoming.trading===false||incoming.isSnapshot===true||incoming.dashboard?.isSnapshot===true))return incoming;
   const next={...incoming};
@@ -174,6 +174,32 @@ export function createLatestReadGuard(){
   finish(key,token){if(turns.get(key)===token)turns.delete(key);},
   reset(){turns.clear();}
  };
+}
+
+// Scoped notification, not another source of business truth. Listener errors
+// cannot abort the remaining subscribers or turn a good HTTP read into offline.
+export function subscribeReadListener(set,fn,signal){
+ if(signal?.aborted)return ()=>{};
+ const wrapped=(...args)=>{if(!signal?.aborted)return fn(...args);};
+ const remove=()=>{set.delete(wrapped);signal?.removeEventListener('abort',remove);};
+ set.add(wrapped);signal?.addEventListener('abort',remove,{once:true});
+ return remove;
+}
+export function runReadConsumer(fn,args=[],{active=()=>true,report=()=>{}}={}){
+ const failed=error=>{
+  if(active())try{report(error);}catch{}
+ };
+ if(!active())return;
+ try{
+  const result=fn(...args);
+  if(result!=null)void Promise.resolve(result).catch(failed);
+ }catch(error){failed(error);}
+}
+export function publishReadListeners(set,args=[],{active=()=>true,report=()=>{}}={}){
+ for(const fn of [...set]){
+  if(!active())break;
+  if(set.has(fn))runReadConsumer(fn,args,{active:()=>active()&&set.has(fn),report});
+ }
 }
 
 // Parse SSE framing, not business payloads. Heartbeats are not invalidations.

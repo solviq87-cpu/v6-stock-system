@@ -2,7 +2,7 @@ import {PRODUCT_GROUPS,visibleProductRows,activeProduct} from './product-workspa
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
 import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge} from './ui.js';
-import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,createStateRefreshQueue,createLatestReadGuard,followStateStream} from './client.js';
+import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,followStateStream} from './client.js';
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
 
@@ -88,6 +88,7 @@ const fastMoveListeners=new Set();
 let fastFrame=null,fastRequest=null,fastReadMonotonic=-Infinity;
 const client=createClient({onUnauthorized:()=>logout('本次授权已失效，请重新登录。')});
 const api=(path,options)=>client.api(path,options);
+const reportReadFailure=scope=>error=>console.error('FAYO '+scope+' update failed',error?.name||'Error');
 function notify(message,tone='') {
  if(!toast){toast=h('div',{class:'fy-toast',role:'status','aria-live':'polite'});document.body.append(toast);}
  toast.className='fy-toast '+tone;toast.textContent=String(message||'');toast.hidden=false;clearTimeout(notify.timer);notify.timer=setTimeout(()=>{if(toast)toast.hidden=true;},6000);
@@ -146,7 +147,8 @@ function setDecision(value){
  if(activeViewKey==='pulse/overview'){rememberView();decisionOrigin=activeViewKey;}
  decisionSelection={code:value.code,day:value.day,row,plan,authority:value.authority||plan.authority,
   decisionId:value.decisionId||plan.decisionId};selectedStock=value.code;
- for(const fn of [...decisionListeners])try{fn(decisionSelection);}catch(error){console.error('FAYO selection update failed',error.name);}
+ const controller=sessionController;
+ publishReadListeners(decisionListeners,[decisionSelection],{active:()=>!!role&&controller===sessionController&&!controller?.signal.aborted,report:reportReadFailure('selection')});
  return decisionSelection;
 }
 function chooseDecision(card,trigger){const selection=setDecision(card);if(selection)drawer?.open(selection.code,selection.row,trigger);}
@@ -161,8 +163,9 @@ async function loadDecisionCenter(){
   const value=await api('/api/decision-center',{signal:controller?.signal,timeoutMs:4500});
   if(!role||controller?.signal.aborted||session!==gateGeneration)return null;
   decisionPayload=value;decisionReadAt=performance.now();
-  for(const fn of [...decisionDataListeners])try{fn(value);}catch(error){console.error('FAYO decision readout failed',error.name);}
-  drawer?.update?.();return value;
+  const active=()=>!!role&&controller===sessionController&&!controller?.signal.aborted&&session===gateGeneration;
+  publishReadListeners(decisionDataListeners,[value],{active,report:reportReadFailure('decision readout')});
+  runReadConsumer(()=>drawer?.update?.(),[],{active,report:reportReadFailure('decision drawer')});return active()?value:null;
  })();
  decisionPending=pending;
  try{return await pending;}finally{if(decisionPending===pending)decisionPending=null;}
@@ -199,11 +202,11 @@ function context(signal) {
   get viewMemory(){if(!viewMemories.has(activeViewKey))viewMemories.set(activeViewKey,{});return viewMemories.get(activeViewKey);},
   signal,api,workspaceNavigation:true,refresh:options=>refresh(true,options),navigate,selectStock,findStock,notify,logout,passwordCreated:()=>{authInfo={...authInfo,hasPassword:true};},
   chooseDecision,prefillPaper,returnToDecision,closeStock:()=>drawer?.close(),setDecisionPool(key,value){decisionPools[key]=value;},
-  onDecisionSelection(fn){decisionListeners.add(fn);signal?.addEventListener('abort',()=>decisionListeners.delete(fn),{once:true});return ()=>decisionListeners.delete(fn);},
-  onDecisionCenter(fn){decisionDataListeners.add(fn);signal?.addEventListener('abort',()=>decisionDataListeners.delete(fn),{once:true});return ()=>decisionDataListeners.delete(fn);},
-  quoteTrail,readPool:(key,loader,options)=>readPool(key,loader,{...options,signal}),onState(fn){listeners.add(fn);signal?.addEventListener('abort',()=>listeners.delete(fn),{once:true});return ()=>listeners.delete(fn);},
-  onConfigChange(fn){configListeners.add(fn);signal?.addEventListener('abort',()=>configListeners.delete(fn),{once:true});return ()=>configListeners.delete(fn);},
-  onFastMoves(fn){fastMoveListeners.add(fn);signal?.addEventListener('abort',()=>fastMoveListeners.delete(fn),{once:true});}
+  onDecisionSelection(fn){return subscribeReadListener(decisionListeners,fn,signal);},
+  onDecisionCenter(fn){return subscribeReadListener(decisionDataListeners,fn,signal);},
+  quoteTrail,readPool:(key,loader,options)=>readPool(key,loader,{...options,signal}),onState(fn){return subscribeReadListener(listeners,fn,signal);},
+  onConfigChange(fn){return subscribeReadListener(configListeners,fn,signal);},
+  onFastMoves(fn){return subscribeReadListener(fastMoveListeners,fn,signal);}
  };
 }
 function snapshotStatus() {
@@ -411,33 +414,50 @@ async function renderRoute() {
  restoreView(controller,activeViewKey);
 }
 function refresh(manual=false,{showSuccess=true,invalidate=false,config=manual}={}) {
- if(!role||!refreshQueue)return Promise.resolve();
+ if(!role||!refreshQueue)return Promise.resolve(false);
  return refreshQueue.request({manual,showSuccess,invalidate,config});
 }
 async function readState({manual,showSuccess,config=false},controller) {
  const active=()=>!!role&&controller===sessionController&&!controller.signal.aborted;
- if(!active())return;
+ if(!active())return false;
  // Configuration reads are independent of market snapshot success and still
  // pass the original protected API and revision checks.
  if(config&&role==='edit'){
-  void readFavoriteWorkspaces(controller.signal).catch(()=>{});
-  for(const listener of [...configListeners]){if(!active())return;try{listener();}catch(error){console.error('FAYO config update failed',error.name);}}
+  runReadConsumer(()=>readFavoriteWorkspaces(controller.signal),[],{active,report:reportReadFailure('favorites')});
+  publishReadListeners(configListeners,[],{active,report:reportReadFailure('config')});
  }
- try {
-  const incoming=await api('/api/state',{signal:controller?.signal});
-  if(!active())return;
-  state=retainMarket(state,incoming);
-  for(const row of [...rowsFrom(incoming.dashboard?.rows),...rowsFrom(incoming.pool),...rowsFrom(incoming.ztPool)])quoteTrail.add(row);
-  lastRead=Date.now();lastReadMonotonic=performance.now();online=true;snapshotStatus();
+ if(!active())return false;
+ let incoming,next;
+ try{
+  incoming=await api('/api/state',{signal:controller.signal});
+  if(!active())return false;
+  next=retainMarket(state,incoming);
+ }catch(error){
+  if(!active())return false;
+  online=false;
+  runReadConsumer(snapshotStatus,[],{active,report:reportReadFailure('connection label')});
+  if(manual)runReadConsumer(()=>notify(error.message,'error'),[],{active,report:reportReadFailure('notification')});
+  return false;
+ }
+ if(!active())return false;
+ // Only an accepted authority read updates transport freshness. A local
+ // component exception must never be reported as a failed server request.
+ state=next;lastRead=Date.now();lastReadMonotonic=performance.now();online=true;
+ runReadConsumer(()=>{
+  for(const row of [...rowsFrom(incoming.dashboard?.rows),...rowsFrom(incoming.pool),...rowsFrom(incoming.ztPool)])
+   runReadConsumer(()=>quoteTrail.add(row),[],{active,report:reportReadFailure('quote trail')});
+ },[],{active,report:reportReadFailure('quote trail input')});
+ runReadConsumer(snapshotStatus,[],{active,report:reportReadFailure('connection label')});
+ if(!active())return false;
+ try{
   if(!main?.firstElementChild||main.firstElementChild.matches('.fy-loading:not([data-pending-route])'))await renderRoute();
-  if(!active())return;
-  for(const listener of [...listeners]){if(!active())return;try{listener(state,{manual});}catch(error){console.error('FAYO view update failed',error.name);}}
-  if(!active())return;
-  drawer?.update?.({manual});
-  if(manual&&showSuccess)notify('已读取云端状态，报价原始时点见页面');
-  return true;
- }catch(error){if(!active())return false;online=false;snapshotStatus();if(manual)notify(error.message,'error');return false;}
-
+ }catch(error){if(active())reportReadFailure('workspace')(error);}
+ if(!active())return false;
+ publishReadListeners(listeners,[state,{manual}],{active,report:reportReadFailure('view')});
+ runReadConsumer(()=>drawer?.update?.({manual}),[],{active,report:reportReadFailure('drawer')});
+ if(!active())return false;
+ if(manual&&showSuccess)runReadConsumer(()=>notify('已读取云端状态，报价原始时点见页面'),[],{active,report:reportReadFailure('notification')});
+ return active();
 }
 async function refreshAutomatically() {
  if(!role||document.visibilityState!=='visible')return;
@@ -451,7 +471,7 @@ async function refreshAutomatically() {
   if(frame.schemaVersion!==1||!Number.isFinite(frame.servedAt))return refresh(false);
   fastReadMonotonic=performance.now();
   fastFrame={...frame,readAt:Date.now(),readMs:fastReadMonotonic-started};
-  for(const listener of [...fastMoveListeners])listener();
+  publishReadListeners(fastMoveListeners,[],{active:()=>!!role&&controller===routeController&&!controller.signal.aborted&&fastRequest===request,report:reportReadFailure('fast moves')});
  }catch {
   if(role&&!controller.signal.aborted)await refresh(false);
  }finally{if(fastRequest===request)fastRequest=null;}
