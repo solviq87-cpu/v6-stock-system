@@ -259,9 +259,13 @@ def verify(repo, sha, archive, profile="full"):
         if seen != set(expected) or manifest.get("sourceBytes") != total:
             raise ValueError("zip-manifest-count-mismatch")
         zf.read(root_name(sha) + "ENGINEERING_README.txt")
+    archive_digest = hashlib.sha256()
+    with archive.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            archive_digest.update(block)
     return {"result": "verified", "sourceSha": sha, "gitTrackedFiles": len(entries),
             "payloadBytes": total, "zipBytes": archive.stat().st_size,
-            "zipSha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
+            "zipSha256": archive_digest.hexdigest(),
             "output": str(archive), "productionDeployed": False}
 
 
