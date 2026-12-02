@@ -20,7 +20,12 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    await context.addInitScript(({token})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');Object.defineProperty(Navigator.prototype,'onLine',{get:()=>true});},{token:f.token});
    const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>report.pageErrors.push(e.message));
    const session=await context.newCDPSession(page);await session.send('Network.enable');await session.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
-   const initialState=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/state');
+   let startupStates=0,streamConnected=false;
+   page.on('response',r=>{if(new URL(r.url()).pathname==='/api/stream'&&r.status()===200)streamConnected=true;});
+   // The stream deliberately requests a full resync on first connection. Let
+   // that authority recovery complete before testing a manual frozen study;
+   // it must remain able to invalidate a study started before recovery.
+   const initialState=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/state'&&r.status()===200&&++startupStates>=2&&streamConnected);
    await page.goto(origin+(width===390?'/m':'/')+'#/lab/strategies');await(await initialState).finished();
    const main=page.locator('.fy-main');
    const panel=title=>main.locator('section').filter({has:page.getByRole('heading',{name:title,exact:true})}).first();
