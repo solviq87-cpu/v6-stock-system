@@ -120,3 +120,10 @@ test('dated suspension report joins disclosed intervals by listing identity and 
  const truncated=Buffer.from(JSON.stringify({result:{pages:1,count:1,data:[]}}));
  await assert.rejects(fetchSuspensionInventory(day,async()=>truncated,()=>at),/总行数/);
 });
+
+test('public market broadcasts and state expose only independently public frozen triggers',()=>{
+ const {publicSignals}=require('../src/core/intraday-discoveries');
+ const common={code:'600001',publicMarketDiscovery:true,evidenceArchiveStatus:'archived',signalId:'observed'};
+ assert.deepEqual(publicSignals([common,{...common,code:'600002',publicMarketDiscovery:false},
+  {...common,code:'600003',publicMarketDiscovery:undefined},{...common,code:'600004',evidenceArchiveStatus:'unavailable'}]),[common]);
+});

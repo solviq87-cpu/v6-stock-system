@@ -6932,10 +6932,12 @@ async function tick() {
     if (fired.length) {
       enqueueIntraday(fired,firedReservations);   // 原占位随同一事件进入合并器；确定未发送才退回。
       // 实时触达面板（尤其"后排涨停概率"这类秒级机会）
-      sseSend('signal', {
-        time: new Date().toLocaleTimeString('zh-CN'),
-        items: fired.slice(0, 8).map(a => ({ type: a.type, name: a.name, code: a.code, price: a.price, pct: a.pct, prob: a.prob }))
-      });
+      const publicRows=require('./src/core/intraday-discoveries').publicSignals(fired),publicSet=new Set(publicRows);
+      const privateRows=fired.filter(row=>!publicSet.has(row));
+      const event=rows=>({time:new Date().toLocaleTimeString('zh-CN'),
+        items:rows.slice(0,8).map(a=>({type:a.type,name:a.name,code:a.code,price:a.price,pct:a.pct,prob:a.prob}))});
+      if(publicRows.length)sseSend('signal',event(publicRows));
+      if(privateRows.length)sseSendEdit('signal',event(privateRows));
     }
     // 模拟盘实时巡检：全量持仓喂最新价（修复②：以前只喂候选池前100的tick价，
     // 池外持仓价格冻结在买入价 → 止盈止损对假价格执行）
@@ -15495,7 +15497,8 @@ function pushAuctionResonanceTop3(items) {
 }
 
 function buildDashboardState(_stEdit = false) {
-    const display=marketDisplayState(), D=display.state;
+    const display=marketDisplayState(), D=_stEdit?display.state:{...display.state,
+      signals:require('./src/core/intraday-discoveries').publicSignals(display.state.signals)};
     const asOf=Date.now();
     const isSnapshotQuote=row=>Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&row.quoteAt<=asOf&&
       new Date(row.quoteAt+28800000).toISOString().slice(0,10).replaceAll('-','')===display.meta.snapshotDay;
@@ -15946,7 +15949,8 @@ async function runPaperConditionalOrders(){
 }
 
 function buildMobileDigest(includePrivate = false) {
-  const display=marketDisplayState(), D=display.state;
+  const display=marketDisplayState(), D=includePrivate?display.state:{...display.state,
+      signals:require('./src/core/intraday-discoveries').publicSignals(display.state.signals)};
   const mood = display.mood;
   const auc = D.auction || {};
   let zt = D.ztPool || [];

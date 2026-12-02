@@ -22,4 +22,9 @@ function intradayDiscoveries(signals,day,now){
  }
  return {day,scope:'current-instance-retained-public-frozen-triggers',items:[...latest.values()].sort((a,b)=>b.discoveredAt-a.discoveredAt)};
 }
-module.exports={intradayDiscoveries};
+// Public monitoring must not reveal a symbol whose only origin is a private
+// account. Unclassified historical records remain available to its editor.
+function publicSignals(rows){
+ return (rows||[]).filter(row=>row?.publicMarketDiscovery===true&&row.evidenceArchiveStatus==='archived'&&row.signalId);
+}
+module.exports={intradayDiscoveries,publicSignals};
