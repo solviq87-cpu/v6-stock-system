@@ -17,18 +17,23 @@ function readRoster(root,day){
   for(const source of data.sources){
    const at=Date.parse(source.receivedAt);
    if(!Number.isFinite(at)||at>data.receivedAt||dayAt(at)!==day||!/^[0-9a-f]{64}$/.test(source.sha256)||labels.has(source.label))return null;
+   if(!/^(?:sse-main|sse-star|szse|szse-meta|bse(?:-[1-9]\d*)?)$/.test(source.label))return null;
+   const archive=path.join(root,day,source.label+'.gz');
+   if(fs.statSync(archive).size>8_010_000)return null;
+   const original=require('node:zlib').gunzipSync(fs.readFileSync(archive),{maxOutputLength:8_000_000});
+   if(require('node:crypto').createHash('sha256').update(original).digest('hex')!==source.sha256)return null;
    labels.add(source.label);
   }
   if(!['sse-main','sse-star','szse','szse-meta','bse'].every(label=>labels.has(label)))return null;
-  const counts={},codes=new Set();
+  const counts={},codes=new Set(),listedDates=new Map();
   for(const [code,fields] of Object.entries(data.securities)){
    if(!/^\d{6}$/.test(code)||!Array.isArray(fields)||!boards.has(fields[0])||!fields[1]||
      !/^\d{4}-\d{2}-\d{2}$/.test(fields[2])||fields[2]>day||fields[3]&&fields[3]<=day)return null;
-   codes.add(code);
+   codes.add(code);listedDates.set(code,fields[2]);
    counts[fields[0]]=(counts[fields[0]]||0)+1;
   }
   if(Object.keys(counts).length!==boards.size)return null;
-  return {day,receivedAt:data.receivedAt,codes,counts,sha256:require('node:crypto').createHash('sha256').update(bytes).digest('hex')};
+  return {day,receivedAt:data.receivedAt,codes,counts,listedDates,sha256:require('node:crypto').createHash('sha256').update(bytes).digest('hex')};
  }catch{return null;}
 }
 
@@ -108,10 +113,40 @@ function createListingSupplement(){
  };
 }
 
+function announcementSummary(inventory,roster,now){
+ if(inventory?.day!==roster.day||inventory.source!=='eastmoney-suspension-announcements'||!Number.isSafeInteger(inventory.receivedAt)||
+   inventory.receivedAt>now||!Array.isArray(inventory.rows)||!inventory.sources?.length)return null;
+ const codes=new Set();
+ for(const row of inventory.rows){
+  if(!roster.codes.has(row.code)||!row.from)continue;
+  const start=row.from.slice(0,10),end=row.to?.slice(0,10);
+  if(start<=roster.day&&(!end||end>=roster.day)&&(!row.expectedResume||row.expectedResume>roster.day||end===roster.day))codes.add(row.code);
+ }
+ return {source:inventory.source,receivedAt:inventory.receivedAt,datedReportRows:inventory.rows.length,
+  overlappingListed:codes.size,codes:[...codes].sort(),scope:'reported-suspension-intervals',tradableCount:null};
+}
+
 // Driven by the existing market timer. A completed daily acquisition is immutable.
 function createExchangeRoster(app){
  const root=path.join(app,'data','exchange-roster');
  let snapshot=null,lastAttempt=0,inFlight=false,cachedBatch=null,checkedDay=null,checkedAt=0;
+ let notices=null,noticeAttempt=0,noticePending=false,noticeFile='';
+ function refreshNotices(roster,now){
+  const day=roster.day,minute=Math.floor((now+28800000)/60000)%1440;
+  const file=path.join(root,day,minute>=900?'suspension-close.json':'suspension-session.json');
+  if(noticePending||noticeFile===file&&now-noticeAttempt<3600000)return;
+  noticeAttempt=now;noticeFile=file;
+  try{const saved=JSON.parse(fs.readFileSync(file,'utf8'));if(announcementSummary(saved,roster,now)){notices=saved;return;}}catch{}
+  noticePending=true;
+  require('../core/public-stock-status-evidence').fetchSuspensionInventory(day).then(data=>{
+   const temp=file+'.'+require('node:crypto').randomUUID()+'.tmp';
+   try{
+    fs.writeFileSync(temp,JSON.stringify(data),{flag:'wx',mode:0o600});
+    try{fs.linkSync(temp,file);notices=data;}
+    catch(error){if(error.code!=='EEXIST')throw error;notices=JSON.parse(fs.readFileSync(file,'utf8'));}
+   }finally{try{fs.unlinkSync(temp);}catch{}}
+  }).catch(()=>console.warn('[名册] 本交易日停复牌披露待核验')).finally(()=>{noticePending=false;});
+ }
  function forDay(day){
   if(snapshot?.day!==day&&(checkedDay!==day||Date.now()-checkedAt>=10000)){
    checkedDay=day;checkedAt=Date.now();snapshot=readRoster(root,day);
@@ -120,7 +155,10 @@ function createExchangeRoster(app){
  }
  function refresh(session,now=Date.now()){
   const day=dayAt(now);
-  if(!session.openDay||session.day!==day.replaceAll('-','')||session.minute<8*60||inFlight||now-lastAttempt<3600000||forDay(day))return;
+  if(!session.openDay||session.day!==day.replaceAll('-','')||session.minute<8*60)return;
+  const roster=forDay(day);
+  if(roster){refreshNotices(roster,now);return;}
+  if(inFlight||now-lastAttempt<3600000)return;
   inFlight=true;lastAttempt=now;
   execFile('python3',[path.join(app,'scripts','exchange-roster.py'),root],{timeout:240000},error=>{
    inFlight=false;checkedDay=null;
@@ -130,7 +168,7 @@ function createExchangeRoster(app){
  function display(day,rows,batchAt,now){
   const roster=forDay(day);
   if(!roster||roster.receivedAt>now)return null;
-  const result={day,receivedAt:roster.receivedAt,listed:roster.codes.size,byBoard:roster.counts,sha256:roster.sha256};
+  const result={day,receivedAt:roster.receivedAt,listed:roster.codes.size,byBoard:roster.counts,sha256:roster.sha256,announcements:announcementSummary(notices,roster,now)};
   if(!Array.isArray(rows)||!rows.length||!Number.isSafeInteger(batchAt)||batchAt>now||dayAt(batchAt)!==day)return result;
   if(cachedBatch?.rows!==rows||cachedBatch.at!==batchAt||cachedBatch.roster!==roster)
    cachedBatch={rows,at:batchAt,roster,...quoteCounts(roster,rows,batchAt)};
@@ -141,4 +179,4 @@ function createExchangeRoster(app){
  }
  return {forDay,refresh,display};
 }
-module.exports={createExchangeRoster,reconcile,readRoster,quoteCounts,createListingSupplement};
+module.exports={createExchangeRoster,reconcile,readRoster,quoteCounts,createListingSupplement,announcementSummary};

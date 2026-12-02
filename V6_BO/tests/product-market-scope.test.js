@@ -103,3 +103,20 @@ test('spare monitor capacity rotates eligible public anomalies without displacin
  }
  assert.equal(seen.size,16);
 });
+
+test('dated suspension report joins disclosed intervals by listing identity and leaves tradability unknown',async()=>{
+ const {fetchSuspensionInventory}=require('../src/core/public-stock-status-evidence');
+ const {announcementSummary}=require('../src/server/exchange-roster');
+ const raw=Buffer.from(JSON.stringify({result:{count:3,pages:1,data:[
+  {SECURITY_CODE:'600001',SUSPEND_START_TIME:'2026-12-02 09:30:00',SUSPEND_END_TIME:'2026-12-02 15:00:00'},
+  {SECURITY_CODE:'600002',SUSPEND_START_TIME:'2026-12-03 09:30:00'},
+  {SECURITY_CODE:'600003',SUSPEND_START_TIME:'2026-11-30 09:30:00',PREDICT_RESUME_DATE:'2026-12-01'}
+ ]}}));
+ const inventory=await fetchSuspensionInventory(day,async()=>raw,()=>at);
+ const roster={day,codes:new Set(['600001','600002','600003'])};
+ const view=announcementSummary(inventory,roster,at);
+ assert.equal(view.datedReportRows,3);assert.deepEqual(view.codes,['600001']);assert.equal(view.tradableCount,null);
+ assert.equal(announcementSummary(inventory,roster,at-1),null);
+ const truncated=Buffer.from(JSON.stringify({result:{pages:1,count:1,data:[]}}));
+ await assert.rejects(fetchSuspensionInventory(day,async()=>truncated,()=>at),/总行数/);
+});

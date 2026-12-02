@@ -1,0 +1,143 @@
+{
+  "day": "2026-12-02",
+  "source": "https://datacenter-web.eastmoney.com/api/data/v1/get?sortColumns=SUSPEND_START_DATE&sortTypes=-1&pageSize=500&pageNumber=1&reportName=RPT_CUSTOM_SUSPEND_DATA_INTERFACE&columns=ALL&source=WEB&client=WEB&filter=%28MARKET%3D%22%E5%85%A8%E9%83%A8%22%29%28DATETIME%3D%272026-12-02%27%29",
+  "receivedAt": 1796223724502,
+  "rawSha256": "ac8e5ddf6a7308eb0fd0b5b929c01a016e64cd894f3e96f5404f6caffc23d8c2",
+  "reported": 11,
+  "rows": [
+    {
+      "code": "603213",
+      "name": "镇洋发展",
+      "listed": true,
+      "missingInFirstBatch": false,
+      "from": "2026-12-04 09:30:00",
+      "to": null,
+      "expectedResumption": null,
+      "reason": "刊登重要公告"
+    },
+    {
+      "code": "000877",
+      "name": "天山股份",
+      "listed": true,
+      "missingInFirstBatch": false,
+      "from": "2026-12-03 09:30:00",
+      "to": "2026-12-03 15:00:00",
+      "expectedResumption": "2026-12-04 00:00:00",
+      "reason": "刊登重要公告"
+    },
+    {
+      "code": "000698",
+      "name": "ST沈化",
+      "listed": true,
+      "missingInFirstBatch": true,
+      "from": "2026-12-02 09:30:00",
+      "to": "2026-12-02 15:00:00",
+      "expectedResumption": "2026-12-03 00:00:00",
+      "reason": "刊登重要公告"
+    },
+    {
+      "code": "300663",
+      "name": "科蓝软件",
+      "listed": true,
+      "missingInFirstBatch": false,
+      "from": "2026-12-01 09:30:00",
+      "to": "2026-12-01 15:00:00",
+      "expectedResumption": "2026-12-02 00:00:00",
+      "reason": "刊登重要公告"
+    },
+    {
+      "code": "603030",
+      "name": "全筑股份",
+      "listed": true,
+      "missingInFirstBatch": true,
+      "from": "2026-12-01 09:30:00",
+      "to": null,
+      "expectedResumption": null,
+      "reason": "交易异常波动"
+    },
+    {
+      "code": "600180",
+      "name": "*ST瑞茂",
+      "listed": true,
+      "missingInFirstBatch": true,
+      "from": "2026-12-01 09:30:00",
+      "to": null,
+      "expectedResumption": null,
+      "reason": "交易异常波动"
+    },
+    {
+      "code": "688059",
+      "name": "华锐精密",
+      "listed": true,
+      "missingInFirstBatch": true,
+      "from": "2026-12-01 09:30:00",
+      "to": null,
+      "expectedResumption": null,
+      "reason": "拟筹划重大资产重组"
+    },
+    {
+      "code": "300366",
+      "name": "ST创意",
+      "listed": true,
+      "missingInFirstBatch": false,
+      "from": "2026-12-01 09:30:00",
+      "to": "2026-12-01 15:00:00",
+      "expectedResumption": "2026-12-02 00:00:00",
+      "reason": "刊登重要公告"
+    },
+    {
+      "code": "688121",
+      "name": "*ST卓然",
+      "listed": true,
+      "missingInFirstBatch": true,
+      "from": "2026-10-29 09:30:00",
+      "to": "2026-12-03 15:00:00",
+      "expectedResumption": null,
+      "reason": "刊登重要公告"
+    },
+    {
+      "code": "002717",
+      "name": "*ST岭南",
+      "listed": true,
+      "missingInFirstBatch": true,
+      "from": "2026-10-13 09:30:00",
+      "to": null,
+      "expectedResumption": null,
+      "reason": "刊登重要公告"
+    },
+    {
+      "code": "688496",
+      "name": "*ST清越",
+      "listed": true,
+      "missingInFirstBatch": true,
+      "from": "2026-09-11 09:30:00",
+      "to": null,
+      "expectedResumption": null,
+      "reason": "刊登重要公告"
+    }
+  ],
+  "unmatchedInFirstBatch": [
+    "600182"
+  ],
+  "scope": "Dated vendor announcement inventory; actual daily eligibility not certified",
+  "runtimeReadback": {
+    "source": "eastmoney-suspension-announcements",
+    "receivedAt": 1796223903987,
+    "datedReportRows": 11,
+    "overlappingListed": 7,
+    "codes": [
+      "000698",
+      "002717",
+      "600180",
+      "603030",
+      "688059",
+      "688121",
+      "688496"
+    ],
+    "scope": "reported-suspension-intervals",
+    "tradableCount": null
+  },
+  "runtimeSourceHashes": [
+    "ac8e5ddf6a7308eb0fd0b5b929c01a016e64cd894f3e96f5404f6caffc23d8c2"
+  ]
+}

@@ -4125,12 +4125,13 @@ const todayStr = () => {
 //    '20261006' - 30 = 20260976，9 月全月上市的新股全部满足 <= 阈值被放行，
 //    '20261101' - 30 = 20261071，10 月全月同理。跨月即失效，等于这道过滤形同虚设。
 function listedDaysAgo(ld) {
-  const v = Number(ld || 0);
-  if (!(v > 20000000)) return null;
-  const s = String(v);
-  const t = new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)).getTime();
-  if (!Number.isFinite(t)) return null;
-  return (Date.now() - t) / 86400000;
+  const input=String(ld??'');
+  const m=/^(\d{4})(-?)(\d{2})\2(\d{2})$/.exec(input);
+  if(!m)return null;
+  const day=m[1]+'-'+m[3]+'-'+m[4],t=Date.parse(day+'T00:00:00Z');
+  if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==day)return null;
+  const days=Math.floor((Date.now()+8*3600000)/86400000)-t/86400000;
+  return days>=0?days:null;
 }
 
 // ── 新股「无涨跌幅限制期」注入（2026-10-06 修·限量纲/规则边界）────────────────
@@ -5973,7 +5974,14 @@ async function captureAuction(force) {
   //    面板显示「有效样本 0 只」、竞价异动整段没内容。竞价未撮合时以 price(虚拟匹配价) 为准。
   const _inAuction = (_ph === 1 || _ph === 2);
   const tape=_inAuction?sessionAuctionDisplay(marketDisplaySession(),null,marketRecovery().display()):null;
-  const valid=require('./src/core/auction-source-rows').auctionSourceRows(snaps,_ph,_nd.getTime(),tape);
+  const sourceRows=require('./src/core/auction-source-rows').auctionSourceRows(snaps,_ph,_nd.getTime(),tape);
+  const auctionDay=new Date(_nd.getTime()+28800000).toISOString().slice(0,10);
+  const roster=exchangeRoster.forDay(auctionDay);
+  const valid=sourceRows.map(row=>{
+    if(!roster||roster.receivedAt>_nd.getTime())return row;
+    const listedDate=roster.listedDates.get(row.code);
+    return {...row,listedDate:listedDate||null,listingIdentityUnknown:!listedDate};
+  });
   // ⛔ 2026-10-28 修（数据准确性 · 空样本不许覆盖好档）：8:30~9:15 盘前重启/手动刷新时，全A快照的
   //    open 还是 0（当天还没开盘）→ 走 phase=0 口径要求 open>0 → valid 必然全空。旧逻辑照样往下算，
   //    把 S.auction 覆写成 strong:[] —— 启动链刚 loadAuctionSnapshot 恢复的最近竞价面板，当场被抹成空白
@@ -6003,9 +6011,9 @@ async function captureAuction(force) {
       fourteenAuctionEvidence: { ...reviewSnapshotFields(s), code:s.code, quoteAt:s.quoteAt, receivedAt:s.receivedAt,
         quoteSource:s.quoteSource, quoteMode:s.quoteMode, amount:s.amount,
         pct:+(((pxo.px - s.preClose) / s.preClose) * 100).toFixed(2) },
-      floatCap: s.floatCap || 0, turnover: s.turnover || 0,
+      floatCap: fundsNumber(s.floatCap), turnover: fundsNumber(s.turnover),
       pct: s.pct, price: pxo.px, pxSrc: pxo.src,
-      mainInflow: s.mainInflow || 0, mainPct: s.mainPct || 0,
+      mainInflow: fundsNumber(s.mainInflow), mainPct: fundsNumber(s.mainPct),
       // ⛔ 2026-10-28 补：带上快照自带的行业归属（东财全A快照 sector / 新浪降级时为空串）。
       //    下游 inferZTProb 要按题材归并算主线强度，之前条目里根本没有题材字段 → themeKeyOf 一律「未知」。
       sector: s.sector || ''
@@ -6016,7 +6024,7 @@ async function captureAuction(force) {
   // 竞价额可靠窗口：amount 是「当日累计成交额」，只有 9:25~9:30 抓取时才 ≈ 竞价额。
   //   盘中手动刷新 / 服务盘中启动抓到的 amount 是全天累计，当竞价额用会严重虚高。
   const _amtReliable = (_ph === 3);
-  const _byAmt = [...items].sort((a, b) => (b.auctionAmount || 0) - (a.auctionAmount || 0));
+  const _byAmt = items.filter(row=>Number.isFinite(row.auctionAmount)).sort((a,b)=>b.auctionAmount-a.auctionAmount);
   const _amtRank = new Map(); _byAmt.forEach((x, i) => _amtRank.set(x.code, i));
   // 强势池：先「竞价涨幅达标 + 排除不该推的票」粗筛，再按多维竞价分排序取前 60。
   //   （旧逻辑按主力净流入排序取前 60 —— 但竞价期间 f62 主力资金几乎全为 0，
@@ -6024,18 +6032,16 @@ async function captureAuction(force) {
   const _ok = new Set(), _blockedArr = [];
   let _blocked = 0, _noLd = 0;
   for (const s of valid) {
-    const b = auctionBlocked(s);
-    if (b) { _blocked++; if (_blockedArr.length < 12) _blockedArr.push({ code: s.code, name: s.name,auctionEvidenceKind:s.auctionEvidenceKind, why: b }); continue; }
-    // ⛔ 次新股闸门**没能执行**必须留痕（2026-10-06 修，本轮角度：降级路径与正常路径同一把尺子）。
-    //    auctionBlocked 的判据是 `ago != null && ago < 60` —— 而 ago 来自 listedDaysAgo(s.listedDate)，
-    //    快照里没有上市日期时它返回 null，这行的结果就是「不拦」。
-    //    偏偏**竞价期最容易走备用源**（上面就写着：竞价期高频全量拉取会把东财拉到 socket hang up
-    //    而降级到新浪，新浪不带 listedDate）→ 于是「次新股闸门」恰好在最需要它的那 10 分钟里
-    //    静默失效，次新股（波动最大的一群）混进竞价强势池。不拦可以，但不能不吭声。
-    if (listedDaysAgo(s.listedDate) == null) _noLd++;
+    const missingDate=listedDaysAgo(s.listedDate)==null;
+    if(missingDate)_noLd++;
+    const b=s.listingIdentityUnknown?'未匹配当时证券名册':missingDate?'上市日期待核验':auctionBlocked(s);
+    if(b){
+      _blocked++;if(_blockedArr.length<12)_blockedArr.push({code:s.code,name:s.name,auctionEvidenceKind:s.auctionEvidenceKind,why:b});
+      continue;
+    }
     _ok.add(s.code);
   }
-  if (_noLd) console.log(`[竞价] ⚠️ ${_noLd}/${valid.length} 只缺上市日期（行情源降级中）—— 次新股闸门本轮未生效`);
+  if (_noLd) console.log(`[竞价] ⚠️ ${_noLd}/${valid.length} 只缺上市日期（行情源降级中）—— 保留观察，暂缓强势筛选`);
   let strong = items.filter(x => _ok.has(x.code) && x.auctionPct >= 1.5);
   if (strong.length < 20) strong = items.filter(x => _ok.has(x.code) && x.auctionPct > 0.5);
   const roleOf = buildZTRoleMap();
@@ -6060,7 +6066,7 @@ async function captureAuction(force) {
       } catch {}
     }
   }
-  strong = strong.map(x => ({ ...x, ...auctionScoreOf(x, { amtRank: _amtRank, n: items.length || 1, amtReliable: _amtReliable, roleOf }) }))
+  strong = strong.map(x => ({ ...x, ...auctionScoreOf(x, { amtRank: _amtRank, n: _byAmt.length, amtReliable: _amtReliable, roleOf }) }))
     .sort((a, b) => b.score - a.score).slice(0, 60);
   // ⛔ 市值硬门槛：35亿以下除非特别突出（近一字或评分≥85），否则不进竞价强势池
   strong = strong.filter(x => (x.floatCap || 0) >= 3.5e9 || x.auctionPct > 9 || (x.score || 0) >= 85);
@@ -6177,7 +6183,7 @@ function auctionTrapOf(ticks, preClose) {
   const beforeGain = (beforeHigh - pre) / pre;
   const drop = (beforeHigh - afterLast) / (beforeHigh || 1);
   if (beforeGain >= 0.05 && drop >= 0.015) {
-    return { trap: true, score: +(drop * 100).toFixed(1), why: `竞价撤单诱多：9:20前冲高+${(beforeGain * 100).toFixed(1)}%→9:20后回落${(drop * 100).toFixed(1)}%` };
+    return { trap: true, score: +(drop * 100).toFixed(1), why: `竞价指示价波动：9:20前冲高+${(beforeGain * 100).toFixed(1)}%→9:20后回落${(drop * 100).toFixed(1)}%` };
   }
   return { trap: false, score: 0, why: '' };
 }
@@ -6200,26 +6206,26 @@ function auctionScoreOf(x, ctx) {
   else { s += 4; why.push(`竞价${p}%温和`); factors.push('竞价涨幅温和'); }
   // 竞价额：按全市场分位给分（绝对金额受股价/盘子大小影响太大，分位更可比）
   const q = (c.amtRank && c.amtRank.get(x.code));
-  // ⛔ 2026-10-28 修（判不出不硬判）：原来 `q == null ? 1 : q` —— 拿不到排名时把名次当作第 1 名，
-  //    分位≈0 直接吃「居前1%」25 分满分：**查不到**被当成**全市场最好**。
-  //    缺排名（不在本轮排名表内 / 金额缺失）按中位 0.25 处理，落 8 分中性档，不奖也不罚。
-  const pctile = (q == null || !isFinite(q)) ? 0.25 : q / (c.n || 1);
-  let amtScore = pctile < 0.01 ? 25 : pctile < 0.05 ? 20 : pctile < 0.15 ? 14 : pctile < 0.35 ? 8 : 2;
-  const amtTag = pctile < 0.01 ? '竞价额居前1%' : pctile < 0.05 ? '竞价额居前5%' : pctile < 0.15 ? '竞价额居前15%' : pctile < 0.35 ? '竞价额居前35%' : '';
-  if (!c.amtReliable) { amtScore = Math.round(amtScore * 0.5); }   // 非竞价窗口：累计额不可信，权重减半
-  s += amtScore;
-  if (amtTag) { factors.push(amtTag); why.push(c.amtReliable ? `竞价额${amtTag.slice(3)}` : `成交额居前(累计额)`); }
-  // ⛔ 冲高回落硬闸门：竞价高开 >7% 但量能不在前 5%，极易冲高回落，大幅扣分
-  if (p > 7) {
-    if (pctile > 0.05) { s -= 14; risk.push('高开量能不足，极易冲高回落'); }
-    else { risk.push('高开较多，注意冲高回落'); }
+  const pctile=Number.isInteger(q)&&q>=0&&c.n>q?q/c.n:null;
+  if(pctile===null){
+    risk.push('竞价额排名未知');
+  }else{
+    const amtScore=pctile<0.01?25:pctile<0.05?20:pctile<0.15?14:pctile<0.35?8:2;
+    s+=c.amtReliable?amtScore:Math.round(amtScore*0.5);
+    const percentile=pctile<0.01?1:pctile<0.05?5:pctile<0.15?15:pctile<0.35?35:null;
+    if(percentile){const tag='本批金额居前'+percentile+'%';factors.push(tag);why.push(tag);}
   }
-  const mp = x.mainPct || 0;
-  if (mp > 0) { s += Math.min(+(mp * 1.8).toFixed(1), 15); why.push(`主力净占比${mp.toFixed(1)}%抢筹`); factors.push('竞价主力抢筹'); }
-  else if ((x.mainInflow || 0) < 0) { s -= 8; risk.push('竞价主力净流出'); factors.push('竞价主力流出'); }
-  else { s -= 6; risk.push('无竞价抢筹·高胜率路径稀释'); factors.push('缺竞价抢筹'); }
+  if(p>7){
+    if(pctile!==null&&pctile>0.05){s-=14;risk.push('高开量能不足，注意冲高回落');}
+    else risk.push('高开较多，注意冲高回落');
+  }
+  const mp=x.mainPct;
+  if(Number.isFinite(mp)&&mp>0){s+=Math.min(+(mp*1.8).toFixed(1),15);why.push(`供应商大单净占比${mp.toFixed(1)}%`);factors.push('竞价大单净流入');}
+  else if(Number.isFinite(x.mainInflow)&&x.mainInflow<0){s-=8;risk.push('供应商统计大单净流出');factors.push('竞价大单净流出');}
+  else if(Number.isFinite(mp)&&Number.isFinite(x.mainInflow)){s-=6;risk.push('本批未见正向大单占比');factors.push('缺竞价抢筹');}
+  else risk.push('竞价资金证据待核验');
   // ①-3 撤单陷阱拒识：9:20 前冲高→9:20 后回落的诱多形态强降权（x.trap 由 captureAuction 补拉竞价分时判定）
-  if (x.trap) { s -= 22; risk.push(x.trapWhy || '竞价撤单诱多'); factors.push('竞价诱多陷阱'); }
+  if (x.trap) { s -= 22; risk.push(x.trapWhy || '竞价指示价冲高回落'); factors.push('竞价指示价冲高回落'); }
   const r = (c.roleOf && c.roleOf.get(x.code));
   if (r) {
     // ⛔ 日子由池子的归属日决定，不许写死"昨日"（竞价时段与盘中补抓时它指的不是同一批涨停，见 ztDayTag）
@@ -6431,8 +6437,7 @@ function auctionFrontRunNote(timeStr) {
   return '\n开盘后应按新的价格、流动性与风险复核参与条件。'+(timeStr?'竞价记录时点 '+String(timeStr)+'。':'');
 }
 
-function buildAuctionStrongMessage(topN) {
-  const au = S.auction;
+function buildAuctionStrongMessage(topN, au = S.auction) {
   if (!au || !(au.strong || []).length) return null;
   const n = topN || 10;
   const map = au.ztProbMap || {};
@@ -6449,7 +6454,7 @@ function buildAuctionStrongMessage(topN) {
   const ds = (au && au.date) || ((typeof todayStr === 'function') ? todayStr() : '');
   const dstr = ds ? `${ds.slice(0, 4)}-${ds.slice(4, 6)}-${ds.slice(6, 8)}` : '';
   const _amtTip = au.amtReliable === false ? '（匹配量额待最终成交核验）' : '';
-  let msg = `═══ 🔥 竞价强势票 · 选股依据与风险 ═══\n${dstr} ${au.time || ''} · 有效样本 ${au.validCount || 0} 只 · 取价口径 ${au.pxSrc || '开盘价'}${_amtTip}\n`;
+  let msg = `═══ 🔥 竞价强势票 · 选股依据与风险 ═══\n${dstr} ${au.time || ''} · 有效样本 ${Number.isSafeInteger(au.validCount)?au.validCount:'待核验'} 只 · 取价口径 ${au.pxSrc || '开盘价'}${_amtTip}\n`;
   list.forEach((x, i) => {
     const zi = map[x.code];
     const reason = (zi && zi.reason) || pickLogic(x) || '具体规则依据待核验';
@@ -6513,14 +6518,14 @@ function buildAuctionAlertMessage(au, manual) {
   //    行情源降级（备用源不带上市日期）时，本该被排除的次新股会混在这批"竞价强势"里，
   //    而次新股恰恰是开盘波动最大的一群 —— 不说就是让用户替我们承担这个风险。
   if (au.newGateUnknown > 0) {
-    msg += `⚠️ 本批快照有 ${au.newGateUnknown} 只缺少上市日期（行情源降级中）：次新股闸门本轮未能执行，下面可能混入次新股。\n\n`;
+    msg += `⚠️ 本批快照有 ${au.newGateUnknown} 只缺少上市日期（行情源降级中）：相应股票保留在待核验范围。\n\n`;
   }
   // ⛔ id 轮：正文顶部标注市场情绪（与盘面总览 moodCard 同源）
   const _m = marketMood();
   if (_m && _m.advice) msg += `📊 市场情绪: ${_m.mood || '-'} · 建议【${_m.advice}】｜竞价推断已按情绪加权\n\n`;
   const L = au.globalLeader;
   // ⛔ 判不出不硬判：领涨股涨幅/板内涨跌家数缺失就显示「—」，绝不打印 null% / undefined 糊弄人
-  if (L) msg += `板块来源记载领涨（非个股推荐）: ${L.leaderName}(${L.leaderCode}) ${L.leaderPct == null ? '—' : (L.leaderPct > 0 ? '+' : '') + L.leaderPct + '%'}\n  板块【${L.sector}】主力净流入${((L.sectorInflow || 0) / 1e8).toFixed(1)}亿 板内上涨${L.upCount == null ? '—' : L.upCount}/${L.totalCount == null ? '—' : L.totalCount}\n`;
+  if (L) msg += `板块来源记载领涨（非个股推荐）: ${L.leaderName}(${L.leaderCode}) ${L.leaderPct == null ? '—' : (L.leaderPct > 0 ? '+' : '') + L.leaderPct + '%'}\n  板块【${L.sector}】主力净流入${Number.isFinite(L.sectorInflow)?(L.sectorInflow/1e8).toFixed(1)+'亿':'待核验'} 板内上涨${L.upCount == null ? '—' : L.upCount}/${L.totalCount == null ? '—' : L.totalCount}\n`;
   const strong = reviewedRows(au.strong).slice(0, 8);
   if (strong.length) msg += '【竞价强势】\n' + strong.map(x =>
     `▪ ${x.name}(${x.code}) 竞价${x.auctionPct > 0 ? '+' : ''}${x.auctionPct}% 主力${x.mainInflow >= 1e8 ? (x.mainInflow / 1e8).toFixed(1) + '亿' : Math.round(x.mainInflow / 1e4) + '万'}\n  ${pickLogic(x)}`).join('\n')
@@ -6718,11 +6723,11 @@ async function tick() {
               signalCondition('flow-delta','连续资金变化',delta,0,'>=',now),
               ...(badHit?[signalCondition('negative-news-gate','利空时评分门',probC,92,'>=',now)]:[])],
             ruleInputs:{model:prob*100,modelAfterAdjustment:probC,mainInflow:s.mainInflow,mainPct:s.mainPct,delta,gap,streakMin,ztInSector,goodHit:!!goodHit,badHit:!!badHit},
-            logic: `板块后排补涨：距涨停${gap.toFixed(1)}%空间 + 主力净占比${(s.mainPct || 0).toFixed(1)}% + 1分钟净流入${Math.round(delta / 1e4)}万 + 板块已${ztInSector}只涨停`,
+            logic: `板块后排补涨：距涨停${gap.toFixed(1)}%空间 + 供应商大单净占比${Number.isFinite(s.mainPct)?s.mainPct.toFixed(1)+'%':'待核验'} + 1分钟净流入${Math.round(delta / 1e4)}万 + 板块已${ztInSector}只涨停`,
             risk: riskNoteOf(s, { gap, badHit, goodHit }),
             stopRef: stopRefOf(s),invalidWhen:'连续资金窗口中断、净流入转负、距涨停空间或原模型门槛不再满足时，本次观察依据失效。',
             // ⛔ 后排补涨赌的是【当日】封板（下面那句"距涨停 X% 空间"就是当日的剩余空间）
-            msg: `【后排蓄势】${s.name}(${s.code}) 涨${s.pct}% 主力净占比${(s.mainPct || 0).toFixed(1)}% 1分钟流入${Math.round(delta / 1e4)}万 ${probDef('ztToday')}概率${probC.toFixed(0)}%（模型估值，未独立校准）\n  选股逻辑: 板块后排补涨（距涨停 ${gap.toFixed(1)}% 空间 + 主力净占比${(s.mainPct || 0).toFixed(1)}% + 1分钟净流入${Math.round(delta / 1e4)}万，${probDef('ztToday')}概率模型${probC.toFixed(0)}%）`
+            msg: `【后排蓄势】${s.name}(${s.code}) 涨${s.pct}% 供应商大单净占比${Number.isFinite(s.mainPct)?s.mainPct.toFixed(1)+'%':'待核验'} 1分钟流入${Math.round(delta / 1e4)}万 ${probDef('ztToday')}概率${probC.toFixed(0)}%（模型估值，未独立校准）\n  选股逻辑: 板块后排补涨（距涨停 ${gap.toFixed(1)}% 空间 + 供应商大单净占比${Number.isFinite(s.mainPct)?s.mainPct.toFixed(1)+'%':'待核验'} + 1分钟净流入${Math.round(delta / 1e4)}万，${probDef('ztToday')}概率模型${probC.toFixed(0)}%）`
           });
           // ⚠️ 不在这里登记：alerts 只是"命中条件"，还要过去重那一关。
           //    只有真正推送出去的票才进学习库（见下方 fired 循环），
@@ -6808,10 +6813,10 @@ async function tick() {
           conditionEvidence:[signalCondition('limit-price','触及涨停区间',s.pct,A.limitPctOf(s.code,s.name)-0.25,'>=',now),
             signalCondition('sector-or-flow','板块梯队或资金背书',secZT>=2||s.mainPct>=3?1:0,1,'>=',now)],
           ruleInputs:{sectorCount:secZT,mainPct:s.mainPct,limitPct:A.limitPctOf(s.code,s.name),tolerance:0.25},
-          logic: `封板：触及涨停价 + 板块【${sec}】(${secZT}只涨停) + 主力净占比${(s.mainPct || 0).toFixed(1)}%`,
+          logic: `封板：触及涨停价 + 板块【${sec}】(${secZT}只涨停) + 供应商大单净占比${Number.isFinite(s.mainPct)?s.mainPct.toFixed(1)+'%':'待核验'}`,
           risk: `炸板风险（封单不牢会被打开，追高易被套）${_bad ? ' | 负面资讯线索（原避险流程，未独立核实）' : ''}`,
           stopRef: stopRefOf(s),invalidWhen:'价格离开原涨停容差区间，或原板块梯队和资金背书同时不再成立时，本次封板观察依据失效。',
-          msg: `【涨停】${s.name}(${s.code}) 封板！板块:${sec}(${secZT}只涨停) 主力净占比${(s.mainPct || 0).toFixed(1)}%`
+          msg: `【涨停】${s.name}(${s.code}) 封板！板块:${sec}(${secZT}只涨停) 供应商大单净占比${Number.isFinite(s.mainPct)?s.mainPct.toFixed(1)+'%':'待核验'}`
         });
       }
     }
@@ -20786,7 +20791,7 @@ async function init() {
         m += `⏱ 比定稿早 5 分钟：这是 9:20 起不可撤单阶段的匹配价快照（9:25 定稿另发完整版）\n`;
         const L = au.globalLeader;
         // ⛔ 判不出不硬判：缺失显示「—」，绝不打印 null% / undefined
-        if (L) m += `\n板块来源记载领涨（非个股推荐）: ${L.leaderName}(${L.leaderCode}) ${L.leaderPct == null ? '—' : (L.leaderPct > 0 ? '+' : '') + L.leaderPct + '%'}\n  板块【${L.sector}】主力净流入${((L.sectorInflow || 0) / 1e8).toFixed(1)}亿 板内上涨${L.upCount == null ? '—' : L.upCount}/${L.totalCount == null ? '—' : L.totalCount}\n`;
+        if (L) m += `\n板块来源记载领涨（非个股推荐）: ${L.leaderName}(${L.leaderCode}) ${L.leaderPct == null ? '—' : (L.leaderPct > 0 ? '+' : '') + L.leaderPct + '%'}\n  板块【${L.sector}】主力净流入${Number.isFinite(L.sectorInflow)?(L.sectorInflow/1e8).toFixed(1)+'亿':'待核验'} 板内上涨${L.upCount == null ? '—' : L.upCount}/${L.totalCount == null ? '—' : L.totalCount}\n`;
         const strong = reviewedRows(au.strong).slice(0, 5);
         if (strong.length) m += '\n【竞价强势 Top5】\n' + strong.map(x =>
           `▪ ${x.name}(${x.code}) ${x.auctionPct > 0 ? '+' : ''}${x.auctionPct}% 主力${x.mainInflow >= 1e8 ? (x.mainInflow / 1e8).toFixed(1) + '亿' : Math.round(x.mainInflow / 1e4) + '万'}`).join('\n') + '\n';
@@ -20902,8 +20907,8 @@ async function init() {
           //    隔 4 秒发，避免两条同时到达被飞书合并/限频。
           setTimeout(() => {
             try {
-              const m2 = buildAuctionStrongMessage(10);
-              if (m2) { pushAll(m2, true, auctionSendOptions(S.auction, m2)); console.log('[竞价强势票] 已推送'); }
+              const m2 = buildAuctionStrongMessage(10,au);
+              if (m2) { pushAll(m2, true, auctionSendOptions(au, m2)); console.log('[竞价强势票] 已推送'); }
               else console.log('[竞价强势票] 强势票为空，跳过');
             } catch (e) { console.error('[竞价强势票] 推送失败:', e && e.message); }
           }, 4000);

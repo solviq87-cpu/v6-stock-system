@@ -116,6 +116,7 @@ jobs:
           node scripts/fayo-chart-ink-browser-check.js
           node scripts/fayo-authority-linkage-browser-check.js
           node scripts/fayo-capability-closure-browser-check.js
+          node scripts/fayo-intraday-discovery-browser-check.js
           node scripts/fayo-capability-market-browser-check.js
           node scripts/fayo-capability-account-browser-check.js
           # 历史只读夹具各用随机端口/独立进程且报告不重名；与当前产品检查并行，合计最多两组。
