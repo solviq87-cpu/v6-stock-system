@@ -148,6 +148,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       const next={version:1,revision:(old?.revision||0)+1,code,name:source.name||old?.name||code,rootSignalId,signalIds,signature,publicMarketDiscovery:source.publicMarketDiscovery===true,watchCondition:source.watchCondition||old?.watchCondition||null,
         observationSignature:source.observationSignature||null,confirmedQuote:kind==='observed'?{quoteAt:use.quoteAt,price:quote?.price,source:use.quoteSource}:old?.confirmedQuote||null,
         firstDiscoveredAt:first,firstPrice:old?.firstPrice||source.price,firstQuoteAt:old?.firstQuoteAt||source.quoteAt,
+        concepts:old?.concepts||((Array.isArray(quote?.concepts)?quote.concepts:[]).filter(x=>typeof x==='string').slice(0,12)),firstPct:old?old.firstPct??null:use.canNotify&&quote.quoteAt===source.quoteAt&&finite(quote.pct)?quote.pct:null,
         firstSource:old?.firstSource||source.quoteSource,observedAt:now,lastConfirmedAt:kind==='observed'?now:old?.lastConfirmedAt||null,
         invalidAt:invalid?(old?.invalidAt||now):null,kind,categories,stage:invalid?'失效':kind==='waiting'?'蓄势':'确认',
         strategies:source.matchedStrategies?.map(m=>m.label)||source.strategies||[source.type||'原候选研究'],riskLevel:invalid?'原风险触发':'待独立核验',strategyVersion:source.strategyVersion||old?.strategyVersion||null,sector:source.sector||old?.sector||null,
