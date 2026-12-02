@@ -1,0 +1,119 @@
+{
+  "init": {
+    "code": "initialized",
+    "sourceSha": "6da29588c6c7ca971ef382760f0f7b40376c67e6",
+    "dependencies": {
+      "node": {
+        "ok": true,
+        "version": "22.16.0"
+      },
+      "python3": {
+        "ok": true,
+        "version": "3.12.14"
+      },
+      "curl": {
+        "ok": true,
+        "version": "8.14.1"
+      },
+      "flock": {
+        "ok": true,
+        "version": "2.41.5"
+      }
+    },
+    "phoneConnected": false
+  },
+  "start": {
+    "code": "started",
+    "sourceSha": "6da29588c6c7ca971ef382760f0f7b40376c67e6",
+    "mode": "smoke",
+    "health": true,
+    "url": "http://127.0.0.1:8787",
+    "phoneConnected": false
+  },
+  "check1": {
+    "code": "running",
+    "sourceSha": "6da29588c6c7ca971ef382760f0f7b40376c67e6",
+    "dependencies": {
+      "node": {
+        "ok": true,
+        "version": "22.16.0"
+      },
+      "python3": {
+        "ok": true,
+        "version": "3.12.14"
+      },
+      "curl": {
+        "ok": true,
+        "version": "8.14.1"
+      },
+      "flock": {
+        "ok": true,
+        "version": "2.41.5"
+      }
+    },
+    "mode": "smoke",
+    "health": true,
+    "phoneConnected": false
+  },
+  "stop": {
+    "code": "stopped",
+    "sourceSha": "6da29588c6c7ca971ef382760f0f7b40376c67e6"
+  },
+  "restart": {
+    "code": "started",
+    "sourceSha": "6da29588c6c7ca971ef382760f0f7b40376c67e6",
+    "mode": "smoke",
+    "health": true,
+    "url": "http://127.0.0.1:8787",
+    "phoneConnected": false
+  },
+  "check2": {
+    "code": "running",
+    "sourceSha": "6da29588c6c7ca971ef382760f0f7b40376c67e6",
+    "dependencies": {
+      "node": {
+        "ok": true,
+        "version": "22.16.0"
+      },
+      "python3": {
+        "ok": true,
+        "version": "3.12.14"
+      },
+      "curl": {
+        "ok": true,
+        "version": "8.14.1"
+      },
+      "flock": {
+        "ok": true,
+        "version": "2.41.5"
+      }
+    },
+    "mode": "smoke",
+    "health": true,
+    "phoneConnected": false
+  },
+  "stop2": {
+    "code": "stopped",
+    "sourceSha": "6da29588c6c7ca971ef382760f0f7b40376c67e6"
+  },
+  "sourceSha": "6da29588c6c7ca971ef382760f0f7b40376c67e6",
+  "sourcePackage": {
+    "code": "bundle-created",
+    "sourceSha": "6da29588c6c7ca971ef382760f0f7b40376c67e6",
+    "payloadFiles": 1564,
+    "payloadBytes": 19417141,
+    "bundleBytes": 7554903,
+    "bundleHash": "80eb424bfb10faea306504ad1db96567d454f11dd6ac5d7803581efbd9d41e52",
+    "productionDeployed": false,
+    "ciUrl": null,
+    "buildStartedAt": "2026-12-02T18:35:04.551813+00:00",
+    "buildFinishedAt": "2026-12-02T18:35:07.423080+00:00",
+    "builderPython": "3.12.14",
+    "manifestSha256": "d1b4f5c08d2583ec44cb763fa11d19ff49fe3b3f4186e777363ef951f7eb62ca",
+    "sbomComponentCount": 2,
+    "ciVerified": false,
+    "signatureVerified": false
+  },
+  "scope": "new disposable Linux installation, original Windows/WSL runtime controller, smoke network guard; program only",
+  "restartConfigAndPaperHashesStable": true
+}

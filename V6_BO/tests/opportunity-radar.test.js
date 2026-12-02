@@ -33,6 +33,23 @@ test('legacy watch rows survive editing and invalid user thresholds are rejected
  assert.throws(()=>store.set('600001',true,'测试',{...c,price:NaN}));assert.throws(()=>store.set('600001',true,'测试',{...c,expiresAt:8640000000000001}));store.set('600001',true,'测试');assert.deepEqual(store.read()[0].condition,c);
  store.set('600001',true,'测试',null);assert.equal(store.read()[0].condition,undefined);
 });
+test('the journal records score changes only across confirmed, comparable signals and archives the news veto',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ function observe(id,score,version,news='available'){
+  f.advance(1000);
+  const now=f.clock();
+  r.observe({signals:[{...signal(now),signalId:id.repeat(64),strategyVersion:version,probKind:'score',prob:score}],
+   quotes:[quote(now)],newsReview:()=>({status:news})});
+  return r.view({day,quotes:[quote(now)]}).items[0].history.at(-1).eventTypes;
+ }
+ assert.deepEqual(observe('a',27,'v1'),['confirmed']);
+ assert.deepEqual(observe('b',30,'v1'),['strengthened']);
+ assert.deepEqual(observe('c',28,'v1'),['weakened']);
+ assert.deepEqual(observe('d',20,'v2'),[]);
+ assert.deepEqual(observe('e',10,'v2','blocked'),['risk','invalidated']);
+ const reopened=createOpportunityRadar({...f,canWrite:()=>true});
+ assert.deepEqual(reopened.view({day,quotes:[quote(f.clock())]}).items[0].history.at(-1).eventTypes,['risk','invalidated']);
+});
 
 test('same-state quotes update the displayed condition gap without rewriting the frozen event, and expiry invalidates a fresh quote',t=>{
  const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true}),q=quote(base),c={direction:'above',price:10.1,approachDistance:.2,expiresAt:base+1000};

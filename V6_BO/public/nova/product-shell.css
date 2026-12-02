@@ -561,3 +561,5 @@
 .fy-radar-preview>summary{min-height:40px;align-content:center;cursor:pointer}
 
 .fy-actions .fy-button:has(.fy-radar-unread){position:relative}.fy-actions .fy-radar-unread{position:absolute;top:0;right:0;min-width:18px;padding:1px 4px;border-radius:12px;background:#a52563;color:white;font-size:11px}.fy-radar-unread[hidden]{display:none}
+.fy-discovery-map { position: relative; height: clamp(12rem, 36vw, 20rem); margin-block: .75rem; }
+.fy-discovery-map > button { position: absolute; overflow: hidden; min-height: 0; min-width: 0; border: 1px solid currentColor; background: var(--fy-panel, #36243f); }

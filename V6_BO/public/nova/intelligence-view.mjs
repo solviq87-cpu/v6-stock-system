@@ -1,3 +1,4 @@
+import binaryTile from './treemap-binary.mjs';
 import {h,button,format,money,dateTime,updateReadout,table} from './ui.js';
 
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
@@ -23,27 +24,14 @@ const panel=(title,...children)=>h('section',{class:'fy-intelligence-panel'},h('
 
 // Recursive partitions conserve area exactly. No missing or small security is
 // replaced with a fabricated "other" value, and labels never determine area.
-export function marketRectangles(items,{x=0,y=0,width=960,height=420}={}){
- const rows=list(items).filter(row=>finite(row.marketCapYuan)&&row.marketCapYuan>0);
- const output=[];
- function partition(values,x,y,width,height){
-  if(!values.length)return;
-  if(values.length===1){output.push({...values[0],x,y,width,height});return;}
-  const total=values.reduce((sum,row)=>sum+row.marketCapYuan,0);
-  let split=1,left=values[0].marketCapYuan;
-  while(split<values.length-1&&Math.abs(total/2-(left+values[split].marketCapYuan))<Math.abs(total/2-left)){
-   left+=values[split++].marketCapYuan;
-  }
-  const fraction=left/total;
-  if(width>=height){
-   partition(values.slice(0,split),x,y,width*fraction,height);
-   partition(values.slice(split),x+width*fraction,y,width*(1-fraction),height);
-  }else{
-   partition(values.slice(0,split),x,y,width,height*fraction);
-   partition(values.slice(split),x,y+height*fraction,width,height*(1-fraction));
-  }
- }
- partition(rows,x,y,width,height);return output;
+export function marketRectangles(items,{x=0,y=0,width=960,height=420,weight='marketCapYuan'}={}){
+ const rows=list(items).filter(row=>finite(row[weight])&&row[weight]>0);
+ if(!rows.length)return [];
+ const children=rows.map(row=>({value:row[weight]}));
+ const total=children.reduce((sum,node)=>sum+node.value,0);
+ if(!Number.isFinite(total))return [];
+ binaryTile({children,value:total},x,y,x+width,y+height);
+ return children.map((node,i)=>({...rows[i],x:node.x0,y:node.y0,width:node.x1-node.x0,height:node.y1-node.y0}));
 }
 
 export function marketHeatmap(data,ctx){

@@ -1,0 +1,126 @@
+{
+  "scope": "synthetic isolated session; real watch HTTP, journal, monitor and two native home pages; no actual gateway send",
+  "receipts": [
+    {
+      "queue": [
+        {
+          "code": "600321",
+          "signalId": "04fb9ffee8b274c9e6b3198864a16d82b8eff77a006d7d1ffe6d97d9837be9cd",
+          "type": "自选条件接近"
+        }
+      ],
+      "stage": "near",
+      "rootSignalId": "04fb9ffee8b274c9e6b3198864a16d82b8eff77a006d7d1ffe6d97d9837be9cd",
+      "firstPrice": 10.7,
+      "kind": "waiting",
+      "currentPrice": 10.7,
+      "signalIds": [
+        "04fb9ffee8b274c9e6b3198864a16d82b8eff77a006d7d1ffe6d97d9837be9cd"
+      ],
+      "history": [
+        {
+          "at": 1796265004892,
+          "kind": "waiting",
+          "signalId": "04fb9ffee8b274c9e6b3198864a16d82b8eff77a006d7d1ffe6d97d9837be9cd",
+          "quoteAt": 1796265004678,
+          "price": 10.7,
+          "eventTypes": [
+            "near"
+          ]
+        }
+      ]
+    },
+    {
+      "queue": [
+        {
+          "code": "600321",
+          "signalId": "5cd9dd2a419f28c9bf50caf6f79a80d024feaf89cd1e09e1777a68735c216133",
+          "type": "自选条件成立"
+        }
+      ],
+      "stage": "confirmed",
+      "rootSignalId": "04fb9ffee8b274c9e6b3198864a16d82b8eff77a006d7d1ffe6d97d9837be9cd",
+      "firstPrice": 10.7,
+      "kind": "observed",
+      "currentPrice": 10.9,
+      "signalIds": [
+        "04fb9ffee8b274c9e6b3198864a16d82b8eff77a006d7d1ffe6d97d9837be9cd",
+        "5cd9dd2a419f28c9bf50caf6f79a80d024feaf89cd1e09e1777a68735c216133"
+      ],
+      "history": [
+        {
+          "at": 1796265004892,
+          "kind": "waiting",
+          "signalId": "04fb9ffee8b274c9e6b3198864a16d82b8eff77a006d7d1ffe6d97d9837be9cd",
+          "quoteAt": 1796265004678,
+          "price": 10.7,
+          "eventTypes": [
+            "near"
+          ]
+        },
+        {
+          "at": 1796265006857,
+          "kind": "observed",
+          "signalId": "5cd9dd2a419f28c9bf50caf6f79a80d024feaf89cd1e09e1777a68735c216133",
+          "quoteAt": 1796265006652,
+          "price": 10.9,
+          "eventTypes": [
+            "confirmed"
+          ]
+        }
+      ]
+    },
+    {
+      "queue": [
+        {
+          "code": "600321",
+          "signalId": "2da55727723a1f4506dfeb6e270cc167e23ba9594388aa6b3344f035e226ea62",
+          "type": "自选条件撤回"
+        }
+      ],
+      "stage": "withdrawn",
+      "rootSignalId": "04fb9ffee8b274c9e6b3198864a16d82b8eff77a006d7d1ffe6d97d9837be9cd",
+      "firstPrice": 10.7,
+      "kind": "invalid",
+      "currentPrice": 10.4,
+      "signalIds": [
+        "04fb9ffee8b274c9e6b3198864a16d82b8eff77a006d7d1ffe6d97d9837be9cd",
+        "5cd9dd2a419f28c9bf50caf6f79a80d024feaf89cd1e09e1777a68735c216133",
+        "2da55727723a1f4506dfeb6e270cc167e23ba9594388aa6b3344f035e226ea62"
+      ],
+      "history": [
+        {
+          "at": 1796265004892,
+          "kind": "waiting",
+          "signalId": "04fb9ffee8b274c9e6b3198864a16d82b8eff77a006d7d1ffe6d97d9837be9cd",
+          "quoteAt": 1796265004678,
+          "price": 10.7,
+          "eventTypes": [
+            "near"
+          ]
+        },
+        {
+          "at": 1796265006857,
+          "kind": "observed",
+          "signalId": "5cd9dd2a419f28c9bf50caf6f79a80d024feaf89cd1e09e1777a68735c216133",
+          "quoteAt": 1796265006652,
+          "price": 10.9,
+          "eventTypes": [
+            "confirmed"
+          ]
+        },
+        {
+          "at": 1796265007542,
+          "kind": "invalid",
+          "signalId": "2da55727723a1f4506dfeb6e270cc167e23ba9594388aa6b3344f035e226ea62",
+          "quoteAt": 1796265007341,
+          "price": 10.4,
+          "eventTypes": [
+            "invalidated"
+          ]
+        }
+      ]
+    }
+  ],
+  "pageErrors": []
+}

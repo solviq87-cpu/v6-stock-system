@@ -1,0 +1,24 @@
+{
+  "sourceSha": "6da29588c6c7ca971ef382760f0f7b40376c67e6",
+  "dataset": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+  "stock": "600000",
+  "priceBasis": "unadjusted",
+  "asOf": "2026-11-27",
+  "signalDays": 120,
+  "numberOfStocks": 1,
+  "feature": {
+    "id": "qlib_sumd20",
+    "version": "1.0.0",
+    "value": null,
+    "status": "unavailable",
+    "reasons": [
+      "SOURCE_METADATA_REQUIRED"
+    ]
+  },
+  "reasons": [
+    "SOURCE_METADATA_REQUIRED"
+  ],
+  "matchedOutOfSampleCrossSections": 0,
+  "correlation": null,
+  "netReturn": null
+}

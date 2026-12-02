@@ -1,3 +1,4 @@
+import {relativeCharts} from './relative-charts.mjs';
 import {readCardArchive} from './research-card-archive.mjs';
 import {readAutomatic,researchCode} from './automatic-research.js';
 import {activeBook,bookHeaders} from './shortline/book-session.mjs';
@@ -173,7 +174,7 @@ export function renderKlineLearning(ctx){
     sourceMode='synced';records={stock:rows,market:[],sector:[],minute:[]};samples=causal;
     corrections=[];selected=null;reason.value='';target.textContent='未选择要修正的K线';
     sourceFiles={source:'V6 私有短线档案',book,revision:dataset.revision,code};if(!preserveFilter)sampleScope.value='all';
-    synced.append(field('已同步标的',choose),miniCandles(rows.slice(-60)),facts([
+    synced.append(field('已同步标的',choose),miniCandles(rows.slice(-60)),relativeCharts(dataset,code),facts([
       ['原始交易日',latest.date],['开 / 高 / 低 / 收', [latest.open,latest.high,latest.low,latest.close].map(x=>fmt(x)).join(' / ')],
       ['成交量（股） / 成交额（元）',out(latest.volume)+' / '+out(latest.amount)],['换手率',out(latest.turnover,'%')],
       ['归档全A趋势',market?.marketTrend],['同期板块 / 助攻',sector?sector.code+' / '+out(sector.assistCount):null],

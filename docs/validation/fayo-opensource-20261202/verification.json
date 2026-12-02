@@ -1,0 +1,135 @@
+{
+  "backendFull": {
+    "sha256": "b00e81c1764271922ea88a5e42b9024c3b7c73cc661e34369cccb30dd51869ce",
+    "runs": [
+      {
+        "total": 12641,
+        "passed": 12641,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "directed": {
+    "sha256": "057c9d0256bf4436a83f04b82e68da06b7ad3f9b4d9c7bc45980292481b002dd",
+    "runs": [
+      {
+        "total": 58,
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "strategyLab": {
+    "sha256": "33c8aac31b5b3907b219c7261cc546025cd8e38f7fce6648d609bac06793077e",
+    "runs": [
+      {
+        "total": 20,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "frontendSuites": {
+    "sha256": "fd317bd3c86097b1131dac4e639863f333f957363ac4570cadf591eebace2d40",
+    "runs": [
+      {
+        "total": 13,
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "total": 22,
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "powerShellWrapper": {
+    "sha256": "0e3e95777f039044963341966ce0c1f845035bf31e0dfb6b9ed95bf95097999a",
+    "runs": [
+      {
+        "total": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "runtimeSha": "6da29588c6c7ca971ef382760f0f7b40376c67e6",
+  "node": "22.16.0",
+  "nativePython": "/usr/bin/python3",
+  "powerShell": "7.4.13 Linux",
+  "backendConcurrency": 4,
+  "pythonHostBundleUnitTests": 26,
+  "backendStaticChecks": "passed",
+  "webBuild": "passed",
+  "npmAudit": {
+    "bo": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "dependencies": {
+        "prod": 1,
+        "dev": 1,
+        "optional": 1,
+        "peer": 0,
+        "peerOptional": 0,
+        "total": 2
+      }
+    },
+    "web": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "dependencies": {
+        "prod": 1,
+        "dev": 77,
+        "optional": 26,
+        "peer": 0,
+        "peerOptional": 0,
+        "total": 77
+      }
+    }
+  },
+  "strategyLabAndFrontendTestedAt": "281bede9f920c13e9c4a76cd34ec27f3518f1892",
+  "productionChecked": false
+}

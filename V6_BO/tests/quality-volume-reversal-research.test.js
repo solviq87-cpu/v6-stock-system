@@ -112,3 +112,11 @@ test('simulation can show why the indicator matched, but cannot enter public res
  assert.equal(report.researchWatchlist.length,0);
  assert.equal(report.candidates[0].rationale.selection.watchEligible,false);
 });
+
+test('constant close has undefined regression fit and no measured trend-quality match',()=>{
+ const stock=sample('trend').stocks[0];
+ for(const b of stock.bars)Object.assign(b,{open:10,close:10,high:10,low:10});
+ const r=evaluate(stock);
+ assert.equal(r.factors.find(f=>f.id==='quality_r2_20').value,null);
+ assert.equal(r.strategies[0].status,'insufficient_data');
+});

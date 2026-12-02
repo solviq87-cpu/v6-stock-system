@@ -1,0 +1,23 @@
+{
+  "scope": "retrospective-close-observation; received once, no contemporary signal certification",
+  "sourceSha": "281bede9f920c13e9c4a76cd34ec27f3518f1892",
+  "labClose": {
+    "code": "600000",
+    "day": "2026-11-27",
+    "source": "sina",
+    "priceBasis": "unadjusted",
+    "asOf": 1795794481090,
+    "observationHash": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+    "knownAt": 1795794481090,
+    "close": 10.55,
+    "ma5": 10.675999999999998,
+    "ma10": 10.731,
+    "ma20": 10.4265,
+    "distancePct": 1.1844818491344165,
+    "near": false,
+    "bull": false
+  },
+  "issues": [
+    "未取得可归因的个股资金原响应与完整接收时点"
+  ]
+}

@@ -82,3 +82,11 @@ for(const name of ['lightgbm','xgboost']){
   assert.deepEqual(first.scores.ridge,result(run({...data,models:['ridge']})).scores.ridge);
  });
 }
+
+test('day-grouped ranker requires comparable relevance within a day',t=>{
+ if(spawnSync(python,['-c','import lightgbm']).status!==0)return t.skip('optional LightGBM absent');
+ const data={...fixture(),models:['lightgbmRanker'],groups:[32,32]};
+ assert.ok(result(run(data)).scores.lightgbmRanker.every(Number.isFinite));
+ assert.match(run({...data,groups:[63]}).stderr,/逐交易日/);
+ assert.match(run({...data,y:[...Array(32).fill(-.1),...Array(32).fill(.1)]}).stderr,/没有可比较/);
+});

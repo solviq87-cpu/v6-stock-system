@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
+const {discoveryRuleFacts}=require('../core/discovery-rule-facts');
 const journal = require('../core/production-signal-journal');
 const evidence = require('../core/signal-evidence-chain');
 const {quoteUseEligibility} = require('../core/quote-observation-view');
@@ -153,6 +154,35 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
         support,opposition,unknown:['策略收益尚待实证','同上游或相关策略不按命中数量提高事实置信度',...(!use.canNotify?['当前行情不可用于确认']:[]),...(conditions.some(c=>c.satisfied===null)?['部分原条件缺少原值']:[])],
         invalidWhen:source.invalidWhen||old?.invalidWhen||null,rawConditions:source.conditionEvidence||old?.rawConditions||[],conditions,
         history:[...(old?.history||[]),{at:now,kind,signalId:source.signalId||rootSignalId,quoteAt:use.quoteAt,price:current}].slice(-100)};
+      const priorChecks=new Map((old?.conditions||[]).map(c=>[c.id,c]));
+      const comparable=old&&source.type&&old.scoreReview?.type===source.type&&source.strategyVersion&&old.strategyVersion===source.strategyVersion;
+      const changes=[];
+      if(comparable){
+        for(const c of conditions){
+          const prior=priorChecks.get(c.id);
+          if(prior&&prior.satisfied!==c.satisfied)changes.push({label:c.label,from:prior.satisfied,to:c.satisfied});
+          else if(!prior&&c.satisfied!==null)changes.push({label:c.label,from:null,to:c.satisfied});
+          priorChecks.delete(c.id);
+        }
+        for(const c of priorChecks.values())if(c.satisfied!==null)changes.push({label:c.label,from:c.satisfied,to:null});
+      }
+      const score=source.probKind==='score'&&finite(source.prob)?source.prob:null;
+      next.scoreReview={at:now,type:source.type||null,value:score,
+        prior:comparable?old.scoreReview.value:null,
+        changes:changes.slice(0,128),riskAdded:opposition.filter(v=>!(old?.opposition||[]).includes(v))};
+      const eventTypes=[];
+      if(source.watchCondition?.state==='near'&&old?.watchCondition?.state!=='near')eventTypes.push('near');
+      if(kind==='observed'&&old?.kind!=='observed')eventTypes.push('confirmed');
+      if(kind==='observed'&&finite(score)&&finite(next.scoreReview.prior)&&score!==next.scoreReview.prior)
+        eventTypes.push(score>next.scoreReview.prior?'strengthened':'weakened');
+      if(review.status==='blocked'&&old?.kind!=='invalid')eventTypes.push('risk');
+      if(kind==='invalid'&&old?.kind!=='invalid')eventTypes.push('invalidated');
+      next.history.at(-1).eventTypes=eventTypes;
+      if(source.publicMarketDiscovery===true&&source.qualityEvidence?.canNotify===true&&source.evidenceArchiveStatus==='archived'&&source.signalId&&source.originalQuote){
+        next.labEvidence=old?.labEvidence?.signalId===source.signalId?old.labEvidence:
+          {version:1,signalId:source.signalId,at:source.ts,source:source.quoteSource,quoteAt:source.quoteAt,
+           receivedAt:source.receivedAt,facts:discoveryRuleFacts(source)};
+      }else if(old?.labEvidence)next.labEvidence=old.labEvidence;
       try{commit(next,quote);changed=true;}catch{error='状态未保存，原记录保留';}
     }
     scanReceipt={day,checkedAt:now,received:quotes.length,qualified:quotes.filter(q=>!duplicates.has(q.code)&&quoteUseEligibility(q,now).canNotify).length,scope:'original-monitor-input',fullMarketCertified:false};
