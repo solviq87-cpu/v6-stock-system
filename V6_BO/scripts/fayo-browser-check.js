@@ -183,6 +183,15 @@ const server=http.createServer((req,res)=>{
   let raw='';req.on('data',chunk=>raw+=chunk);req.on('end',()=>{
    let body;try{body=raw?JSON.parse(raw):null;}catch{body='invalid-json';}
    requests.push({path:url.pathname,query:Object.fromEntries(url.searchParams),method:req.method,body,authorization:req.headers.authorization||''});
+   // The normal-browser fixture models a healthy SSE connection. Returning the
+   // generic JSON fallback here creates an unintended reconnect/config-read storm.
+   // Explicit failure/reconnect cases are exercised by realtime coordination tests.
+   if(url.pathname==='/api/stream'){
+    res.writeHead(200,{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-store'});
+    res.write(': synthetic connected\n\n');
+    const pulse=setInterval(()=>res.write(': heartbeat\n\n'),20000);pulse.unref();
+    res.once('close',()=>clearInterval(pulse));return;
+   }
    res.setHeader('Content-Type','application/json; charset=utf-8');
    if(holdAnalysis&&url.pathname==='/api/analyze'&&url.searchParams.get('code')==='600101'){holdAnalysis=false;heldAnalysisReply=()=>res.end(JSON.stringify({ok:true,code:'600101',privateNote:'late-analysis-A-must-not-paint'}));return;}
    if(holdMarks&&url.pathname==='/api/kline-marks'){holdMarks=false;heldMarksReply=()=>res.end(JSON.stringify({ok:true,items:[{note:'late-marks-wrong-date-must-not-paint'}]}));return;}
@@ -445,6 +454,8 @@ const runChecks=async()=>{
    assert.ok(deploymentBox&&deploymentBox.y>=0&&deploymentBox.y+deploymentBox.height<=page.viewportSize().height,'editor opens the deployment guide from the first screen at '+width);
    const stream=await streamRequest;
    assert.ok(stream,'the authenticated workspace requests its state stream');
+   const streamResponse=await stream.response();
+   assert.ok(streamResponse?.ok()&&/^text\/event-stream\b/i.test(streamResponse.headers()['content-type']||''),'normal browser fixture establishes a real SSE response');
    assert.equal(stream.headers()['x-qd-token'],'fayo-synthetic-session','stream also authenticates when the gateway owns Authorization');
    assert.ok(!new URL(stream.url()).searchParams.has('token'),'stream credentials stay in headers');
    assert.equal(await page.locator('.fy-nav [data-fy-route]').count(),5,'five entirely new primary workspaces');
