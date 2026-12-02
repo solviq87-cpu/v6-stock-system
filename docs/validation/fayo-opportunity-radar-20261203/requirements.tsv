@@ -1,6 +1,6 @@
 编号	方向	当前状态	原实现或本轮接线	剩余条件
 B01	多周期强度及排名变化	新增可选研究	multihorizon-relative-strength.js；universe-scanner.js	同日期样本内排名；全市场、行业超额与交易日连续性缺证
-B02	涨停历史基因	复用活动PR #691	research-v2-limit-ladder-engine.js	真实触板/炸板和独立可成交样本待验
+B02	涨停历史基因	已接收 #691 原提交	research-v2-limit-ladder-engine.js	真实触板/炸板和独立可成交样本待验
 B03	蓄势突破	复用	early-opportunity-research.js；a-share-patterns.js	原形态保留观察，样本外有效性待验
 B04	分时机会	复用及接线	原tick；fast-stock-moves	同交易时段RVOL与完整分钟历史缺证
 B05	多周期共振	复用	原分钟K线与完整bar门禁	1分钟合法覆盖、不同周期可成交结果待验
