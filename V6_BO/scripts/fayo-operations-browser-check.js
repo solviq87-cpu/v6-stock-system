@@ -97,11 +97,11 @@ const server=http.createServer((req,res)=>{
    await page.getByText('本次筛选没有匹配记录',{exact:true}).waitFor();
    assert.equal(await lastFailure.innerText(),observed,'sent filter cannot erase unfiltered channel failure evidence');
    await page.evaluate(()=>{window.sentHistoryFailure=true;});
-   await page.locator('select[name=push-day]').fill('2027-01-15');
+   await page.locator('input[name=push-day]').fill('2027-01-15');
    await page.getByText('暂时无法读取',{exact:true}).waitFor();
    assert.equal(await lastFailure.innerText(),observed,'list error cannot erase valid diagnostic history');
    await page.evaluate(()=>{window.sentHistoryFailure=false;window.diagnosticHistoryFailure=true;});
-   await page.locator('select[name=push-day]').fill('2027-01-16');
+   await page.locator('input[name=push-day]').fill('2027-01-16');
    await page.getByText('历史流水暂不可用，不影响当前配置读取。',{exact:true}).waitFor();
    await page.getByText('本次筛选没有匹配记录',{exact:true}).waitFor();
    assert.equal(await lastFailure.innerText(),'时间未知');
