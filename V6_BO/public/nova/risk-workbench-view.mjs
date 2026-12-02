@@ -1,4 +1,5 @@
 import {h,button,format,money,dateTime,updateReadout} from './ui.js';
+import {channelStatusFor,channelFlag,watchChannelStatus} from './push-log-readout.mjs';
 import {validateRiskRead,createRiskReceiptTracker,remainingRiskViewMs,riskViewMatches,createRiskScope,boundRiskResearch,watchRiskVisibility,boundRiskAlerts,buildRiskAlertMutation,createRiskMutationGate,projectRiskNotificationHistory} from './risk-workbench-read-scope.mjs';
 const monotonicNow=()=>globalThis.performance.now();
 const expiredMessage='本次风险证据展示窗口已过期，需重新读取；原风险未解除。';
@@ -385,7 +386,7 @@ export function renderRiskWorkbench(ctx){
     const unseen=lifecycle.filter(row=>row.status!=='resolved'&&!represented.has(row.rootCauseId));
     const riskList=section('需要处理的事项',note(report.account.label+' · 来源读取 '+dateTime(report.generatedAt)),
       h('div',{class:'fy-metrics'},metric('需要处理',String(report.summary.actionable)),metric('证据未知',String(report.summary.unknown)),
-        metric('私密通知',report.runtime?.privateChannel==='configured'?'已配置':report.runtime?.privateChannel==='unconfigured'?'未配置':'配置未知','无接收证据不称送达')),
+        metric('风险读取时私密通知',report.runtime?.privateChannel==='configured'?'已配置':report.runtime?.privateChannel==='unconfigured'?'未就绪':'配置未知','当前配置见通道状态；无接收证据不称送达')),
       ...primary.map(row=>riskCard(row,report,{ctx,mutate,canAct})),
       secondary.length?h('details',{class:'fy-details',id:'risk-other-evidence'},h('summary',{},'其他风险与证据缺口（'+secondary.length+'）'),
         ...secondary.map(row=>riskCard(row,report,{ctx,mutate,canAct}))):null,
@@ -433,7 +434,9 @@ export function renderRiskWorkbench(ctx){
   }
   filters.append(button('全部',()=>{activeCategory='';render();},'quiet'),...Object.entries(category).map(([id,label])=>button(label,()=>{activeCategory=id;render();},'quiet')));
   chooser.addEventListener('change',()=>{accountId=chooser.value;dropReceipt();report=null;content.replaceChildren(unknown('正在读取所选原账户…'));void load();});
-  host.append(section('统一风险工作台',note('风险等级、证据状态、数据状态与动作状态分别展示；具体提交仍由原后端核验。'),h('div',{class:'fy-toolbar'},chooser,button('刷新风险',load,'quiet')),filters),content);
+  const channelInfo=h('div',{'aria-live':'polite'});
+  watchChannelStatus(ctx,()=>{const v=channelStatusFor(ctx,'private',channelFlag(report?.runtime?.privateChannel));channelInfo.replaceChildren(note('私密推送 · '+v.label+'；'+v.reason));});
+  host.append(section('统一风险工作台',channelInfo,note('风险等级、证据状态、数据状态与动作状态分别展示；具体提交仍由原后端核验。'),h('div',{class:'fy-toolbar'},chooser,button('刷新风险',load,'quiet')),filters),content);
   ctx.onState?.(()=>{if(!edit(ctx))clear();else if(connection.available()&&!busy&&Date.now()-lastRead>=10000)void load();});
   ctx.signal?.addEventListener('abort',()=>{clear();content.replaceChildren();},{once:true});
   host.dispose=()=>{connection.dispose();clear();content.replaceChildren();};

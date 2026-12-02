@@ -1,6 +1,7 @@
 import {h, icon, format, dateTime, plainResearchMeaning} from './ui.js';
 import {createDailyPickReview} from './daily-pick-review.mjs';
 import {latestSourcedNews} from './market-evidence.js';
+import {channelStatusFor,watchChannelStatus} from './push-log-readout.mjs';
 
 // A decision timestamp confirms a calculation, while its scan receipt determines
 // whether an empty display represents an observed zero.
@@ -111,9 +112,9 @@ export function createDecisionBrief(ctx) {
     ledger.set(data?ledgerLine('pool','精选'):unavailable,data?ledgerLine('pre','预选'):'分账户模拟流水');
     const delivered=n?.state==='observed'||n?.state==='empty';
     const when=t=>t?dateTime(t):'未见记录';
-    const channel = !editor?'':ctx.state?.feishuSecReady===true?'通道已配置 · ':ctx.state?.feishuSecReady===false?'通道未配置 · ':'通道配置未知 · ';
-    notice.set(delivered?(n.window?'发送 '+when(n.sendingAt):'留存区间 0 条'):unavailable,
-      delivered?channel+'最近 '+n.window+' 条助理状态 · 网关受理 '+when(n.acceptedAt)+' · 未确认 '+when(n.unknownAt)+' · 失败 '+when(n.failedAt)+' · 设备送达与已读待核验':'私密投资助理状态回执'+readTime);
+    const channel = editor?channelStatusFor(ctx,'private'):null;
+    notice.set(channel?channel.label:unavailable,
+      (channel?channel.reason+' · ':'')+(delivered?'最近 '+n.window+' 条助理状态 · 网关受理 '+when(n.acceptedAt)+' · 未确认 '+when(n.unknownAt)+' · 失败 '+when(n.failedAt)+' · 设备送达与已读待核验':'私密投资助理状态回执'+readTime));
   }
   function render() {
     const editor = ctx.role === 'edit', verified = Number.isSafeInteger(board?.calculatedAt);
@@ -174,6 +175,7 @@ export function createDecisionBrief(ctx) {
       quote.originalAt?dateTime(quote.originalAt)+' · '+(age>=0&&age<=15000?'15 秒内观测':'历史报价'):quote.kind+' · '+quote.day+' · 原始报价时点未知':'缺少带来源和日期的指数观测');
 
   }
+  watchChannelStatus(ctx,()=>paintAccounts(ctx.role==='edit'));
   return {hero,overview,account,review:review.node,
     decisions(next,error='') {board=next;failed=error;render();},
     facts(next,holding,parts) {session=next;pos=holding;marketParts=parts;breadth=parts.breadth;breadthBasis=parts.breadthLabel;render();refreshPrivate();},

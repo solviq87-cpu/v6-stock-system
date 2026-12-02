@@ -394,7 +394,7 @@ async function checkWorkspaceTabs(page,width){
      await page.getByRole('img',{name:'模拟账户已实现收益曲线'}).waitFor();
      assert.match(await page.locator('.fy-observed-line figcaption').first().innerText(),/345.67/);
     }
-    if(child==='inbox/all')await page.getByText(/私密飞书 · 未配置/).waitFor();
+    if(child==='inbox/all')await page.getByText(/私密飞书 · 配置状态待核验/).waitFor();
     if(child==='lab/strategies'){
      const rules=page.locator('.fy-strategy-workbenches>section').first();
      await rules.getByText('合成封存测试股票',{exact:false}).first().waitFor();

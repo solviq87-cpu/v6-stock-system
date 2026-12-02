@@ -284,7 +284,7 @@ export function marketOverviewParts(state,{homeDay}={}){
  const needed=[['upLimit','涨停家数'],['downLimit','跌停家数'],['breakRate','炸板率'],['height','连板高度'],['leader','高标反馈'],['diffusion','题材扩散度']];
  const missing=needed.filter(([key])=>{const value=recoveredMetric(recovery,key,target||currentDay);return !value||value.date!==(target||currentDay);}).map(x=>x[1]);
  const emotionText=emotion?'当前处于'+emotion.value+'阶段，规则判定分 '+format(emotion.confidence,0)+' / 100（非胜率）。':
-  '数据不足，暂不判断。'+(missing.length?'还需核对 '+missing.join('、')+' 的多日记录。':'现有多日记录尚未形成一致的周期证据。');
+  '数据不足，暂不判断。'+(missing.length&&(recovery?.referenceDay||target)?'还需核对 '+missing.join('、')+' 的多日记录。':'现有多日记录尚未形成一致的周期证据。');
  const sentiment=h('article',{},h('h3',{},'市场情绪 ',glossary('情绪周期',plainResearchMeaning('情绪周期'))),
    h('p',{},emotionText),breadth!==null?h('div',{class:'fy-breadth-gauge',style:'--breadth:'+Math.round(breadth*1.8)+'deg'},h('strong',{},format(breadth,1)+'%')):null,
    h('small',{class:'fy-home-breadth-basis'},[breadthLabel,emotion?.date].filter(Boolean).join(' · ')),
@@ -1182,7 +1182,10 @@ export function createStockDrawer(ctx) {
   const uniqueEvents=[...new Map(events.map(e=>[e.url,e])).values()].slice(0,3);
   const why=[row?.selectionWhy,...pickReasons(row||{}),row?.reasonRaw,row?.reason,fact?.logic].find(x=>typeof x==='string'&&x.trim());
   const conclusion=historical?null:ctx.decisionPayload?.conclusions?.[code]||row?.conclusion;
-  updateReadout(overview,historical?h('p',{class:'fy-note'},'历史价格/原记录展示；当时可知的证据请进入联动回放，不用于当前执行。'):conclusionBar({...row,conclusion},{day:chartDay,now}),h('strong',{},why||'当前没有可核实的入选依据。'),
+  const formal=historical?null:readDecisionBoard(ctx.decisionPayload,{now}).cards.find(card=>card.code===code&&card.day===chartDay&&card.decisionId===row?.decisionPlan?.decisionId);
+  const risk=[row?.selectionRisk,...(Array.isArray(fact?.risks)?fact.risks:[])].filter(x=>typeof x==='string'&&x.trim());
+  const invalidation=formal?'原计划止损 '+format(formal.plan.stop)+' 元；报价及决策时效到期或原风控不再通过，须重新核验。':'未取得同股同日有效决策计划，不能确认当前失效价位；历史记录不用于当前执行。';
+  updateReadout(overview,historical?h('p',{class:'fy-note'},'历史价格/原记录展示；当时可知的证据请进入联动回放，不用于当前执行。'):conclusionBar({...row,conclusion},{day:chartDay,now}),h('div',{class:'fy-stock-reading'},h('p',{},h('strong',{},'研究原因'),why||'当前没有可核实的入选依据。'),h('p',{},h('strong',{},'已列明支持依据'),pickReasons(row||{}).slice(0,3).join('；')||'原记录尚未返回'),h('p',{},h('strong',{},'风险与反向观察'),risk.join('；')||'尚未返回具体风险，不代表无风险'),h('p',{},h('strong',{},'判断失效条件'),invalidation)),
    h('p',{class:'fy-muted'},tags.length?'所属题材 · '+tags.join(' / '):row?.sector?'所属行业或板块 · '+row.sector:'本股暂无已记录题材'),
    h('details',{class:'fy-details',id:'fy-stock-notices-'+code},h('summary',{},'近期公告 · '+uniqueEvents.length+' 条'),
     uniqueEvents.length?uniqueEvents.map(e=>h('p',{},safeLink(e.url,e.title),' · '+dateTime(e.publishedAt))):h('p',{},'本次公告源中没有该股的匹配记录。')));
@@ -1297,7 +1300,7 @@ export function createStockDrawer(ctx) {
      dbk.dragon&&'龙虎榜第 '+dbk.dragon.rank+' 名 · '+dbk.dragon.span.start+' 至 '+dbk.dragon.span.end+' · 披露买入 '+money(dbk.dragon.buy)+' · 净额 '+money(dbk.dragon.net)].filter(Boolean).join(' · ')):document.createDocumentFragment(),
     Number.isFinite(row?.risePct)?section('近一分钟异动',day,h('p',{},'+'+format(row.risePct,2)+'% / '+Math.round(row.spanMs/1000)+' 秒 · '+quoteLabel(row))):document.createDocumentFragment(),
     section('涨停原因',day,review?.reason?h('p',{},review.reason+' · '+reviewSupplier(review.reasonSource)):note('当前没有该股同日的原始涨停原因')),
-    ...(watch?[watch]:[]),stockTactics(daily,day,Date.now(),historySource),section('实际命中与风险','只展示当前返回的条件',reasons(row).length?h('ol',{class:'fy-evidence-list'},reasons(row).map(r=>h('li',{},r))):empty('尚未返回逐条命中依据','可以在实验室读取同股研究档案。')),renderEvidence(row?.conditions||row?.conditionEvidence||row?.conditionInputs||row?.items||null),h('details',{class:'fy-details'},h('summary',{},'完整研究记录'),renderEvidence(row)));
+    ...(watch?[watch]:[]),stockTactics(daily,day,Date.now(),historySource),section('实际命中与风险','只展示当前返回的条件',reasons(row).length?h('ol',{class:'fy-evidence-list'},reasons(row).map(r=>h('li',{},r))):empty('尚未返回逐条命中依据','可以在实验室读取同股研究档案。')),renderEvidence(row?.conditions||row?.conditionEvidence||row?.conditionInputs||row?.items||null),h('details',{class:'fy-details'},h('summary',{},'完整研究记录（含原策略、技术与基本面字段）'),renderEvidence(row)));
   }else if(tab==='leadership'){
    paintLeadership();
   }else if(tab==='company'){

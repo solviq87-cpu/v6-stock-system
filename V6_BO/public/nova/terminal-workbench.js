@@ -534,7 +534,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
      h('strong',{},button(nameOf(row),()=>ctx.selectStock(row.code,row),'quiet')),
      h('span',{class:'fy-terminal-mobile-board'},level+' 板'))):[empty('暂无连板梯队')]));
   const paper=ctx.role==='edit'&&state.paper?.hidden!==true?state.paper?.pool:null;
-  const accountValues=[['参考权益',paper?.equity],['账面现金',paper?.cash],['参考持仓市值',paper?.marketValue],['参考累计盈亏',paper?.totalPnl]];
+  const accountValues=[['参考权益',paper?.equity],['账面现金',paper?.cash],['可用资金',paper?.availableCash],['参考持仓市值',paper?.marketValue],['参考累计盈亏',paper?.totalPnl]];
   const hasPositions=Array.isArray(paper?.positions),hasAccount=hasPositions||accountValues.some(([,value])=>valid(value));
   updateReadout(accountContent,...(hasAccount?[
    h('small',{class:'fy-muted'},'A · 跟单盘'),

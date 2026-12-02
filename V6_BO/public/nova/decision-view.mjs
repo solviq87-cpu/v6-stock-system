@@ -1,5 +1,6 @@
 import {h,button,format,money,dateTime,updateReadout} from './ui.js';
 import {decisionSelectionSummary} from './decision-brief.mjs';
+import {channelStatusFor,watchChannelStatus} from './push-log-readout.mjs';
 import {readDecisionBoard,stockConclusion} from './decision-model.mjs';
 import {createCommandSelection} from './command-selection.mjs';
 import {readDecisionMiniKline} from './decision-mini-kline.mjs';
@@ -65,7 +66,7 @@ export function linkedDecisionPanel(ctx,{compact=false,when=()=>true}={}){
 export function conclusionBar(row,{day,now=Date.now()}={}){
  const result=stockConclusion(row||{},{day,now});
  return h('section',{class:'fy-stock-conclusion','data-conclusion':result.label,'aria-label':'个股结论'},
-  h('strong',{},result.label),h('span',{},result.reason),
+  h('strong',{},result===row?.conclusion?result.label:'待核验 · 暂时回避'),h('span',{},result.reason),
   h('dl',{},(result.evidence||[]).map(e=>h('div',{},h('dt',{},e.label||e.kind),h('dd',{},e.text||'待核验')))));
 }
 
@@ -189,7 +190,7 @@ export function createDecisionHome(ctx,brief=null){
   updateReadout(checklist,...(items.length?items.map(item=>h('li',{'data-execution-code':item.code,'data-execution-state':item.state,'data-day':item.day,title:item.name+' · '+item.reason},item.code+' · '+item.label)):
    [h('li',{'data-execution-state':execution.status},execution.status==='private'?'编辑身份可查看执行状态':execution.status==='no-plans'?'尚无执行计划':'执行状态未知')]));
   paintExecutionProof();
-  coverage.textContent='共振统计命中的策略名称。多项策略可共用同一份报价，独立贡献待验证。私密飞书 · '+(ctx.state?.feishuSecReady===true?'已配置':ctx.state?.feishuSecReady===false?'未配置':'配置待核验');
+  paintCoverage();
   const lines=[...(w.basis||[]).map(item=>typeof item==='string'?item:
    [({breadth:'市场宽度',limits:'涨跌停',sealing:'封板率'})[item.kind],item.source,item.scope,item.day].filter(Boolean).join(' · ')),
    ...(w.missing||[]).map(x=>'待核验：'+x)];
@@ -200,6 +201,8 @@ export function createDecisionHome(ctx,brief=null){
    h('p',{},Object.entries(board.blockedCounts||{}).map(([key,value])=>key+' '+value).join(' · ')||(Number.isSafeInteger(board.calculatedAt)?'暂无被排除的候选':'阻断统计待核验')));
   for(const card of board.cards)void loadMini(card);
  }
+ function paintCoverage(){const channel=ctx.canEdit?channelStatusFor(ctx,'private'):null;coverage.textContent='共振统计命中的策略名称。多项策略可共用同一份报价，独立贡献待验证。'+(channel?'私密飞书 · '+channel.label+'；'+channel.reason:'');}
+ watchChannelStatus(ctx,paintCoverage);
  async function refreshDecisions(){
   if(!active())return;
   try{

@@ -56,7 +56,8 @@
 .fy-brief-board[data-has-plans=true] > .fy-decision-execution {order:1;margin:0}
 .fy-brief-board[data-has-plans=true] > .fy-decision-cards {order:2}
 .fy-brief-board[data-has-plans=true] > :is(.fy-brief-overview,.fy-brief-accounts) {order:3}
-.fy-brief-board[data-has-plans=true] .fy-brief-copy {padding-block:10px}
+.fy-brief-board[data-has-plans=true] .fy-brief-copy {padding-block:6px}
+.fy-reference-shell .fy-home-layout > .fy-brief-board[data-has-plans=true] {gap:10px}
 .fy-brief-board[data-has-plans=true] .fy-brief-copy h2 {font-size:20px;margin:3px 0}
 .fy-brief-board[data-has-plans=true] .fy-brief-copy .fy-brief-link {display:inline-flex}
 .fy-brief-guidance {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:9px 0 0;max-width:100%;font-size:12px;line-height:1.55}
