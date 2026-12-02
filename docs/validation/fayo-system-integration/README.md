@@ -2,7 +2,9 @@
 
 正式入口为电脑 `/` 和手机 `/m`，两者连接同一后台。机会雷达在首页，完整图层位于「机会 → 盘中新机会」，个股抽屉可以打开归档标记、评分归因与三线对比。研究账户的设备设置位于「研究 → 短线设置 → 管理本机网页通知」。
 
-开发始于 `dev@b7d83f8f6a25f6de165a6c227f56f23c2d32369c`。执行中 #695 合入 dev，集成分支已接收 `87516a8a477ec4f3afc7053a34202fff3fef61e4`。整合 #697 至 `78b95de41500033d18eb352bcbb62fd38ec50ae5`、#690 至 `ea4a46053a21c07a75a51c8741f0ede996a4f90d`、#683 至 `0c05a469c3338046ea0ab8b3bf3f12143beeb59b`。本地最终独立检出的运行代码为 `86e8743e9693418dea77daede278d49da6a12d36`。变更供独立审查，生产状态需现场读回。[PR #698](https://github.com/solviq87-cpu/v6-stock-system/pull/698)
+开发始于 `dev@b7d83f8f6a25f6de165a6c227f56f23c2d32369c`。执行中 #695 合入 dev，集成分支已接收 `87516a8a477ec4f3afc7053a34202fff3fef61e4`。整合 #697 至 `78b95de41500033d18eb352bcbb62fd38ec50ae5`、#690 至 `ea4a46053a21c07a75a51c8741f0ede996a4f90d`、#683 至 `0c05a469c3338046ea0ab8b3bf3f12143beeb59b`。业务、浏览器及发布回执使用的独立检出为 `86e8743e9693418dea77daede278d49da6a12d36`。变更供独立审查，生产状态需现场读回。[PR #698](https://github.com/solviq87-cpu/v6-stock-system/pull/698)
+
+Node 22.6 最低版本补充验收发现旧运行时默认关闭同步 ESM 加载。原启动和全量入口现自动配置，私有主机只加入固定的兼容开关。NOVA 浏览器源与短线 CommonJS 库分别声明类型。原生入口 34 项、主机控制器 25 项已在 Node 22.6 通过，两个 Node 版本构建的单文件字节一致。本文既有业务和浏览器记录按各自 SHA 保留。[适用范围及最新构建回执见 PR](https://github.com/solviq87-cpu/v6-stock-system/pull/698)
 
 ## 架构与业务入口
 

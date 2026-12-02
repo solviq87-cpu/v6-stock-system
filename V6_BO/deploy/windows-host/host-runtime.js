@@ -147,7 +147,9 @@ async function start({root,smoke=false},deps={}){const env=deps.env||process.env
  }requireThat(archiveStoppedRecord(root,old),'stale-process-record');}
  const port=deps.port||8787;requireThat(await portFree(port),'port-in-use');let child;
  const childEnv=childEnvironment(env,port,smoke);
- if(smoke){const guard=path.join(root,'run/smoke-guard.cjs');requireThat(read(guard,65536,true).toString()===smokeGuard(root),'smoke-guard-changed');childEnv.NODE_OPTIONS='--require '+JSON.stringify(guard);}
+ // Use a fixed compatibility flag without inheriting the caller’s NODE_OPTIONS.
+ if(/^22\.(?:[6-9]|10|11)\./.test(process.versions.node))childEnv.NODE_OPTIONS='--experimental-require-module';
+ if(smoke){const guard=path.join(root,'run/smoke-guard.cjs');requireThat(read(guard,65536,true).toString()===smokeGuard(root),'smoke-guard-changed');childEnv.NODE_OPTIONS=[childEnv.NODE_OPTIONS,'--require '+JSON.stringify(guard)].filter(Boolean).join(' ');}
  const out=fs.openSync(path.join(root,'run/server.log'),fs.constants.O_CREAT|fs.constants.O_WRONLY|fs.constants.O_APPEND|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK,0o600);
  try{const stat=fs.fstatSync(out);requireThat(stat.isFile()&&stat.nlink===1&&stat.uid===process.getuid()&&!(stat.mode&0o077),'unsafe-log');
  child=spawn(fs.realpathSync(process.execPath),[path.join(root,'app/server.js')],{cwd:path.join(root,'app'),env:childEnv,detached:true,stdio:['ignore',out,out]});}finally{fs.closeSync(out);}
