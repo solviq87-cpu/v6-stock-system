@@ -30,7 +30,7 @@ function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requir
   if(seen.has(symbol)){quality.errors.push('重复股票代码');quality.usable=false;}
   seen.add(symbol);
   const evaluated=quality.usable?evaluateCandidate({stock,market,researchContext,factorOptions:{requireLiquidityEvidence:requireReal}}):null;
-  const ladder=quality.usable?classifyLimitLadder(stock):null;
+  const ladder=quality.usable?classifyLimitLadder(stock,{asOf:now}):null;
   const tradable=!!(evaluated&&evaluated.pass&&!stock.isST&&!stock.suspended&&stock.tradable!==false&&quality.fresh);
   const patterns=quality.usable?detectPatterns(stock):null;
   const blockedBySafety=Boolean(stock.isST||stock.suspended||stock.tradable===false||
@@ -48,7 +48,7 @@ function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requir
    strategy:evaluated?{version:evaluated.strategyVersion,configHash:evaluated.strategyConfigHash,
     pass:evaluated.pass,regime:evaluated.regime,legacyScore:evaluated.legacyScore,topDrivers:evaluated.topDrivers,
     extendedFactors:evaluated.extendedFactors,playbookAnalysis:evaluated.playbookAnalysis,riskFilter:evaluated.riskFilter,...(evaluated.strategyResearch?{strategyResearch:evaluated.strategyResearch}:{})}:null,
-   ladder:ladder?{eligible:ladder.eligible,reason:ladder.reason,stage:ladder.stage,next:ladder.next,streak:ladder.streak,score:ladder.score,warnings:ladder.warnings}:null});
+   ladder:ladder?{eligible:ladder.eligible,reason:ladder.reason,stage:ladder.stage,next:ladder.next,streak:ladder.streak,score:ladder.score,warnings:ladder.warnings,continuationResearch:ladder.continuationResearch??null}:null});
  }
  attachRps(stocks,items);
  if(opportunityEnabled){const ranks=require('./multihorizon-relative-strength').relativeStrengthResearch(stocks,items,now);
