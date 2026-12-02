@@ -167,7 +167,7 @@ test('actual standalone app executes after its root markup and reaches the nativ
  }});
  try{
   for(let attempt=0;attempt<50&&!dom.window.document.querySelector('.fy-gate');attempt++)await new Promise(resolve=>setTimeout(resolve,10));
-  assert.ok(dom.window.document.querySelector('.fy-gate'),'bundled native app renders login rather than retaining a null root');
+  assert.ok(dom.window.document.querySelector('.fy-gate'),'bundled native app renders login rather than retaining a null root; jsdom errors: '+JSON.stringify(errors));
   assert.match(dom.window.document.getElementById('fayo-root').textContent,/欢迎来到绯曜/);
   assert.ok(calls.some(call=>call.input.includes('/api/lock/status')),'actual app still requests its real backend identity route');
   assert.deepEqual(errors,[]);
@@ -195,7 +195,7 @@ test('actual standalone models page renders the embedded catalog when network as
  try{
   for(let attempt=0;attempt<100&&!dom.window.document.querySelector('input[type=checkbox]');attempt++)await new Promise(resolve=>setTimeout(resolve,10));
   const page=dom.window.document;
-  assert.equal(page.querySelectorAll('input[type=checkbox]').length,built.embeddedCatalogCount,'all committed public catalog records render offline from the standalone bundle');
+  assert.equal(page.querySelectorAll('input[type=checkbox]').length,built.embeddedCatalogCount,'all committed public catalog records render offline from the standalone bundle; jsdom errors: '+JSON.stringify(errors));
   assert.match(page.getElementById('fayo-root').textContent,/模型与方法资料库/);
   assert.deepEqual(networkAssets,[],'models does not request a catalog, module, image or stylesheet from the static host');
   assert.ok(calls.includes('/api/lock/status')&&calls.includes('/api/state'),'identity and real market state remain backed by the service');
@@ -255,5 +255,15 @@ test('artifact-only identifier compaction preserves public properties, function 
   assert.equal(sandbox.compactionFixture.value.sourceDay,'20261113');
   assert.equal(sandbox.compactionFixture.value.isSnapshot,true);
   assert.equal(fs.readFileSync(app,'utf8'),original);
+ }finally{f.close();}
+});
+
+test('standalone insertion preserves literal JavaScript replacement sequences',async()=>{
+ const f=fixture();try{
+  const literal=['$$','$&',"$'",'$'+String.fromCharCode(96),'$1'];
+  fs.appendFileSync(path.join(f.frontendDir,'app.js'),'\nglobalThis.literalDollars='+JSON.stringify(literal)+';');
+  const built=await buildFayoStatic(f),sandbox={location:new URL('https://test.example/review.html'),URL,Request,Response,DOMException,Promise,console,navigator:{},fetch:async()=>new Response('{}')};
+  vm.createContext(sandbox);vm.runInContext(script(built.html),sandbox);
+  assert.deepEqual(Array.from(sandbox.literalDollars),literal);
  }finally{f.close();}
 });

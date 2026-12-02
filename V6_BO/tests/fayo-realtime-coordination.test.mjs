@@ -68,3 +68,14 @@ test('the original durable config commit emits only a private revision invalidat
  fail=true;assert.throws(()=>commit({favoriteWorkspaces:['other']},{expectedRevision:8}),/disk/);assert.equal(events.length,1);assert.equal(S.config.favoriteWorkspaces[0],'market');
  S.config.pushRole='replica';assert.throws(()=>commit({favoriteWorkspaces:[]},{expectedRevision:8}),/denied/);assert.equal(writes.length,2);
 });
+
+test('frozen or backward wall clock cannot starve pending invalidations',async t=>{
+ let wall=10000,monotonic=0,reads=0,callback;
+ t.mock.method(Date,'now',()=>wall);t.mock.method(performance,'now',()=>monotonic);
+ const queue=createStateRefreshQueue({read:()=>{reads++;},schedule:fn=>{callback=fn;return 1;},cancel:()=>{}});
+ try{
+  await queue.request();await queue.request({invalidate:true});assert.equal(reads,1);
+  wall=5000;monotonic=1000;callback();await turn();
+  assert.equal(reads,2);assert.equal(queue.pending,false);
+ }finally{queue.stop();}
+});

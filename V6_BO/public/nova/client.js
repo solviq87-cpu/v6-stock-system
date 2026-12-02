@@ -125,7 +125,8 @@ export function createClient({onUnauthorized=()=>{},getToken=getSession}={}) {
 
 // Session-scoped invalidation queue: at most one authoritative state read at a
 // time; events during a read leave a dirty bit, never event payload state.
-export function createStateRefreshQueue({read,signal,visible=()=>true,now=Date.now,interval=1000,schedule=setTimeout,cancel=clearTimeout}) {
+// Throttle elapsed time is monotonic, independent of quote/business clocks.
+export function createStateRefreshQueue({read,signal,visible=()=>true,now=()=>globalThis.performance.now(),interval=1000,schedule=setTimeout,cancel=clearTimeout}) {
  let queued=null,active=false,timer=null,last=-Infinity,stopped=false;
  const clear=()=>{if(timer!==null){cancel(timer);timer=null;}};
  const stop=()=>{stopped=true;queued=null;clear();signal?.removeEventListener('abort',stop);};
