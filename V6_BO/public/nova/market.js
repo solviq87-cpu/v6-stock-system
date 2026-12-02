@@ -669,7 +669,7 @@ export function renderOpportunities(route,ctx) {
  if(route.sub==='all')return renderAllOpportunities(ctx);
  if(!route.sub)route={...route,sub:'ranked'};
  if(['relay-first','relay-second'].includes(route.sub))return renderRelayCard(ctx,route.sub);
- let active=POOLS.find(x=>x[0]===route.sub)||POOLS.find(x=>x[0]==='quant'),current=[],query='',board='all',sort='score',cursor='',max=50,loadGeneration=0,snapshotIdentity='',closeWatch=null,unarchived=false;
+ let active=POOLS.find(x=>x[0]===route.sub)||POOLS.find(x=>x[0]==='quant'),current=[],query='',board='all',sort='score',cursor='',max=50,loadGeneration=0,snapshotIdentity='',closeWatch=null,unarchived=false,emptyReceipt='';
  const curated=active[0]==='ranked';
  const auctionHost=active[0]==='auction'?h('div',{'data-auction-observations':''}):null;
  let endpointAuction=null,readingBoard=null,strategyIssue='';
@@ -735,7 +735,7 @@ export function renderOpportunities(route,ctx) {
   const groups=[['正在探索',rows.filter(r=>!signal(r)&&!r.focused),'研究候选'],['重点跟踪',rows.filter(r=>!signal(r)&&r.focused),'重点关注'],['已有信号',rows.filter(signal),'已返回的策略信号']];
   const populatedGroups=groups.filter(([,list])=>list.length);
   const stageStrip=h('div',{class:'fy-stage-strip','aria-label':'观察阶段数量'},groups.map(([label,list])=>h('span',{class:'fy-stage-chip'},label,h('b',{},list.length))));
-  replaceList(stageStrip,populatedGroups.length?h('div',{class:'fy-pool-board fy-lanes-'+populatedGroups.length},populatedGroups.map(([label,list,description])=>h('section',{class:'fy-pool-column'},h('header',{},h('h2',{},label),h('span',{class:'fy-tag'},list.length)),h('p',{class:'fy-muted'},description),h('div',{class:'fy-stock-grid'},list.map(r=>stockCard(r,ctx)))))):auctionHost?h('p',{class:'fy-muted'},strategyIssue||'本轮没有通过板块共振条件的策略信号。'):empty('当前筛选没有匹配'),...(observation?[observation]:[]));
+  replaceList(stageStrip,populatedGroups.length?h('div',{class:'fy-pool-board fy-lanes-'+populatedGroups.length},populatedGroups.map(([label,list,description])=>h('section',{class:'fy-pool-column'},h('header',{},h('h2',{},label),h('span',{class:'fy-tag'},list.length)),h('p',{class:'fy-muted'},description),h('div',{class:'fy-stock-grid'},list.map(r=>stockCard(r,ctx)))))):auctionHost?h('p',{class:'fy-muted'},strategyIssue||'本轮没有通过板块共振条件的策略信号。'):empty('当前筛选没有匹配',emptyReceipt),...(observation?[observation]:[]));
  }
  function paintFastMoves() {
   if(!fastMoves||fastMoves.contains(document.activeElement)&&document.activeElement.tagName!=='SUMMARY')return;
@@ -776,6 +776,7 @@ export function renderOpportunities(route,ctx) {
    summaryView.replaceChildren(...['cycle','timing','feedback','sectorView'].filter(key=>data[key]).map(key=>h('details',{class:'fy-details'},h('summary',{},({cycle:'短线周期',timing:'时机反馈',feedback:'历史反馈',sectorView:'板块结构'})[key]),renderEvidence(data[key]))));
    const target=closeSessionDay(state),day=reviewDate(data.snapshotDay);
    const completeEmpty=data.completeForScope===true||data.snapshotRetained===true&&!data.freezeUnavailable&&!data.boardFallback&&day===target;
+   emptyReceipt=!current.length&&completeEmpty?[day?'原始交易日 '+day:'',active[1]+' · 当前范围已完成筛选，0只'].filter(Boolean).join(' · '):'';
    unarchived=!current.length&&!completeEmpty&&!!(target||!active[3].startsWith('state:'));
    closeWatch=target&&(unarchived||day&&day!==target)?closingWatch(state):null;
    status.textContent=unarchived?(target?target+' · '+active[1]+'尚无该日策略归档':active[1]+' · 本次返回空列表，完整扫描回执待核对'):
@@ -787,7 +788,7 @@ export function renderOpportunities(route,ctx) {
    }
    if(data.note&&!unarchived)status.textContent+=' · '+data.note;
    paint(background);
-  }catch(error){if(ctx.signal.aborted||turn!==loadGeneration)return;if(!append){current=[];cursor='';}if(error.body?.status==='snapshot-changed'){cursor='';load(false);return;}
+  }catch(error){if(ctx.signal.aborted||turn!==loadGeneration)return;if(!append){current=[];cursor='';emptyReceipt='';}if(error.body?.status==='snapshot-changed'){cursor='';load(false);return;}
    if(closeSessionDay(state)){closeWatch=closingWatch(state);unarchived=!current.length;status.textContent=closeSessionDay(state)+' · '+active[1]+'读取未完成：'+error.message+'；历史参考单独展示。';paint(background);}
    else if(auctionHost){strategyIssue=error.message.includes('行情未就绪')?'共振筛选正在等本交易日的个股与板块行情。':error.message;status.textContent='竞价共振策略';paint(background);}
    else{status.textContent=error.message;status.className='fy-note error';if(!current.length)body.replaceChildren(empty('此次读取未完成',error.message));ctx.notify(error.message,'error');}}

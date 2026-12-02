@@ -1,0 +1,700 @@
+TAP version 13
+# Subtest: explicit zero, revocation, missing and permission projections never resurrect browser rows
+ok 1 - explicit zero, revocation, missing and permission projections never resurrect browser rows
+  ---
+  duration_ms: 3.536113
+  type: 'test'
+  ...
+# Subtest: legal server-owned historical reference keeps its original source and day without client promotion
+ok 2 - legal server-owned historical reference keeps its original source and day without client promotion
+  ---
+  duration_ms: 0.447163
+  type: 'test'
+  ...
+# Subtest: formal pool reader returns authoritative empty and failed results and rejects superseded publication
+ok 3 - formal pool reader returns authoritative empty and failed results and rejects superseded publication
+  ---
+  duration_ms: 6.061727
+  type: 'test'
+  ...
+# Subtest: targeted event domains coalesce, full recovery dominates, and in-flight old reads cannot publish
+ok 4 - targeted event domains coalesce, full recovery dominates, and in-flight old reads cannot publish
+  ---
+  duration_ms: 8.724205
+  type: 'test'
+  ...
+# Subtest: completed research invalidates the existing shared read once and bypasses only its own cooldown
+ok 5 - completed research invalidates the existing shared read once and bypasses only its own cooldown
+  ---
+  duration_ms: 5.064755
+  type: 'test'
+  ...
+# Subtest: a completion during opening fences the older result and coalesces the burst into one follow-up
+ok 6 - a completion during opening fences the older result and coalesces the burst into one follow-up
+  ---
+  duration_ms: 26.686656
+  type: 'test'
+  ...
+# Subtest: hidden research does no work and foreground full recovery cannot be swallowed by the old cooldown
+ok 7 - hidden research does no work and foreground full recovery cannot be swallowed by the old cooldown
+  ---
+  duration_ms: 1.853651
+  type: 'test'
+  ...
+# Subtest: ordinary authority polling detects a missed research event using existing receipt versions rather than whole-state hashes
+ok 8 - ordinary authority polling detects a missed research event using existing receipt versions rather than whole-state hashes
+  ---
+  duration_ms: 0.492682
+  type: 'test'
+  ...
+# Subtest: the original push persistence publishes a non-durable read revision only after successful writes
+ok 9 - the original push persistence publishes a non-durable read revision only after successful writes
+  ---
+  duration_ms: 21.842404
+  type: 'test'
+  ...
+# Subtest: a queued full reconciliation dominates scoped changes and never loses its configuration read
+ok 10 - a queued full reconciliation dominates scoped changes and never loses its configuration read
+  ---
+  duration_ms: 0.625501
+  type: 'test'
+  ...
+# Subtest: a relevant invalidation fences pending decision responses and expires even the 2.5 second result cache
+ok 11 - a relevant invalidation fences pending decision responses and expires even the 2.5 second result cache
+  ---
+  duration_ms: 2.751002
+  type: 'test'
+  ...
+# Subtest: the actual quote publisher emits only after real recoverable persistence and successful original price ingestion
+ok 12 - the actual quote publisher emits only after real recoverable persistence and successful original price ingestion
+  ---
+  duration_ms: 34.16075
+  type: 'test'
+  ...
+# Subtest: weekend display retention preserves original quotes while keeping current news and does not mutate either response
+ok 13 - weekend display retention preserves original quotes while keeping current news and does not mutate either response
+  ---
+  duration_ms: 15.778886
+  type: 'test'
+  ...
+# Subtest: an explicitly live weekday response is not silently replaced with a prior Friday pool
+ok 14 - an explicitly live weekday response is not silently replaced with a prior Friday pool
+  ---
+  duration_ms: 0.783039
+  type: 'test'
+  ...
+# Subtest: server market fields keep their original dates while an explicit new empty scope stays empty
+ok 15 - server market fields keep their original dates while an explicit new empty scope stays empty
+  ---
+  duration_ms: 2.363348
+  type: 'test'
+  ...
+# Subtest: retention never fabricates a Friday history when no actual prior snapshot exists
+ok 16 - retention never fabricates a Friday history when no actual prior snapshot exists
+  ---
+  duration_ms: 0.822167
+  type: 'test'
+  ...
+# Subtest: revoked authorization aborts concurrent requests and late private responses cannot return to the caller
+ok 17 - revoked authorization aborts concurrent requests and late private responses cannot return to the caller
+  ---
+  duration_ms: 1.984748
+  type: 'test'
+  ...
+# Subtest: the new transport refuses external services and URL credentials before making any request
+ok 18 - the new transport refuses external services and URL credentials before making any request
+  ---
+  duration_ms: 0.781807
+  type: 'test'
+  ...
+# Subtest: the native client mirrors one bounded session to both headers and cannot reuse caller-supplied credentials
+ok 19 - the native client mirrors one bounded session to both headers and cannot reuse caller-supplied credentials
+  ---
+  duration_ms: 1.776224
+  type: 'test'
+  ...
+# Subtest: retained Friday cards keep their matching counts rather than presenting a false zero pool
+ok 20 - retained Friday cards keep their matching counts rather than presenting a false zero pool
+  ---
+  duration_ms: 0.574024
+  type: 'test'
+  ...
+# Subtest: server-owned closed-session relay and movement data preserves each original result and its own source day atomically
+ok 21 - server-owned closed-session relay and movement data preserves each original result and its own source day atomically
+  ---
+  duration_ms: 0.939024
+  type: 'test'
+  ...
+# Subtest: closed-session retention never resurrects private relay rows after explicit viewer or hidden projections
+ok 22 - closed-session retention never resurrects private relay rows after explicit viewer or hidden projections
+  ---
+  duration_ms: 0.991603
+  type: 'test'
+  ...
+# Subtest: a semantic read-only denial does not revoke an otherwise valid reader session
+ok 23 - a semantic read-only denial does not revoke an otherwise valid reader session
+  ---
+  duration_ms: 2.217629
+  type: 'test'
+  ...
+# Subtest: readonly review rows and metadata remain one server-owned pair across closed-session failures and new dates
+ok 24 - readonly review rows and metadata remain one server-owned pair across closed-session failures and new dates
+  ---
+  duration_ms: 0.563738
+  type: 'test'
+  ...
+# Subtest: closed snapshots never restore previous identity data after auth failure or explicit role change
+ok 25 - closed snapshots never restore previous identity data after auth failure or explicit role change
+  ---
+  duration_ms: 0.528636
+  type: 'test'
+  ...
+# Subtest: logout and credential rotation in another tab invalidate reads without clearing the new identity
+ok 26 - logout and credential rotation in another tab invalidate reads without clearing the new identity
+  ---
+  duration_ms: 2.373284
+  type: 'test'
+  ...
+# Subtest: versioned authority envelope rejects unsupported version, malformed clock and private viewer projection
+ok 27 - versioned authority envelope rejects unsupported version, malformed clock and private viewer projection
+  ---
+  duration_ms: 1.26823
+  type: 'test'
+  ...
+# Subtest: permission projection changes cannot revive previous private state
+ok 28 - permission projection changes cannot revive previous private state
+  ---
+  duration_ms: 0.335294
+  type: 'test'
+  ...
+# Subtest: events during an in-flight read coalesce into exactly one later read; periodic tick is not queued
+ok 29 - events during an in-flight read coalesce into exactly one later read; periodic tick is not queued
+  ---
+  duration_ms: 13.240944
+  type: 'test'
+  ...
+# Subtest: event in throttle window is delayed, not discarded
+ok 30 - event in throttle window is delayed, not discarded
+  ---
+  duration_ms: 3.279507
+  type: 'test'
+  ...
+# Subtest: hidden invalidations survive until visible full read
+ok 31 - hidden invalidations survive until visible full read
+  ---
+  duration_ms: 1.549723
+  type: 'test'
+  ...
+# Subtest: manual refresh retains success intent and bypasses automatic throttle
+ok 32 - manual refresh retains success intent and bypasses automatic throttle
+  ---
+  duration_ms: 1.402692
+  type: 'test'
+  ...
+# Subtest: abort clears queued work and timers, and old completion cannot launch more reads
+ok 33 - abort clears queued work and timers, and old completion cannot launch more reads
+  ---
+  duration_ms: 0.897431
+  type: 'test'
+  ...
+# Subtest: failed read still releases the gate and retains queued invalidation
+ok 34 - failed read still releases the gate and retains queued invalidation
+  ---
+  duration_ms: 0.952364
+  type: 'test'
+  ...
+# Subtest: heartbeat and event name alone do not invalidate; split CRLF and multiline data do
+ok 35 - heartbeat and event name alone do not invalidate; split CRLF and multiline data do
+  ---
+  duration_ms: 0.480643
+  type: 'test'
+  ...
+# Subtest: oversized unfinished event is rejected without dispatch
+ok 36 - oversized unfinished event is rejected without dispatch
+  ---
+  duration_ms: 0.381064
+  type: 'test'
+  ...
+# Subtest: HTTP 503, 403, and wrong content type all retry; reconnect requests full state
+ok 37 - HTTP 503, 403, and wrong content type all retry; reconnect requests full state
+  ---
+  duration_ms: 38.452465
+  type: 'test'
+  ...
+# Subtest: failed partial frame is discarded and reconnection reconciles state
+ok 38 - failed partial frame is discarded and reconnection reconciles state
+  ---
+  duration_ms: 1.44151
+  type: 'test'
+  ...
+# Subtest: aborted connection cannot invalidate after a late open
+ok 39 - aborted connection cannot invalidate after a late open
+  ---
+  duration_ms: 0.498691
+  type: 'test'
+  ...
+# Subtest: configuration invalidation survives coalescing with ordinary market events
+ok 40 - configuration invalidation survives coalescing with ordinary market events
+  ---
+  duration_ms: 3.395042
+  type: 'test'
+  ...
+# Subtest: SSE event type is a bounded routing hint; data is never handed to consumers
+ok 41 - SSE event type is a bounded routing hint; data is never handed to consumers
+  ---
+  duration_ms: 0.274723
+  type: 'test'
+  ...
+# Subtest: repeated failed stream opens use bounded retry intervals
+ok 42 - repeated failed stream opens use bounded retry intervals
+  ---
+  duration_ms: 2.212541
+  type: 'test'
+  ...
+# Subtest: header timeout aborts only the current connection and permits a retry
+ok 43 - header timeout aborts only the current connection and permits a retry
+  ---
+  duration_ms: 0.453433
+  type: 'test'
+  ...
+# Subtest: a silent established stream is cancelled after the heartbeat deadline
+ok 44 - a silent established stream is cancelled after the heartbeat deadline
+  ---
+  duration_ms: 5.302943
+  type: 'test'
+  ...
+# Subtest: foreground recovery explicitly requests full state despite a pending lightweight read
+ok 45 - foreground recovery explicitly requests full state despite a pending lightweight read
+  ---
+  duration_ms: 1.173657
+  type: 'test'
+  ...
+# Subtest: the original durable config commit emits only a private revision invalidation after success
+ok 46 - the original durable config commit emits only a private revision invalidation after success
+  ---
+  duration_ms: 22.64306
+  type: 'test'
+  ...
+# Subtest: frozen or backward wall clock cannot starve pending invalidations
+ok 47 - frozen or backward wall clock cannot starve pending invalidations
+  ---
+  duration_ms: 1.739449
+  type: 'test'
+  ...
+# Subtest: manual waiters settle unsuccessfully on session stop, even if old work is still in flight
+ok 48 - manual waiters settle unsuccessfully on session stop, even if old work is still in flight
+  ---
+  duration_ms: 0.678131
+  type: 'test'
+  ...
+# Subtest: manual completion is false on rejected or explicitly failed authoritative read
+ok 49 - manual completion is false on rejected or explicitly failed authoritative read
+  ---
+  duration_ms: 0.476688
+  type: 'test'
+  ...
+# Subtest: newest pool request owns cache publication, even after it has finished
+ok 50 - newest pool request owns cache publication, even after it has finished
+  ---
+  duration_ms: 0.224468
+  type: 'test'
+  ...
+# Subtest: actual app pool reader rejects superseded results and cannot republish after route/session cancellation
+ok 51 - actual app pool reader rejects superseded results and cannot republish after route/session cancellation
+  ---
+  duration_ms: 2.215075
+  type: 'test'
+  ...
+# Subtest: scoped subscriptions never register after cancellation and explicit unsubscribe removes the abort hook
+ok 52 - scoped subscriptions never register after cancellation and explicit unsubscribe removes the abort hook
+  ---
+  duration_ms: 1.164553
+  type: 'test'
+  ...
+# Subtest: synchronous and asynchronous listener failures do not block other listeners or escape the dispatch
+ok 53 - synchronous and asynchronous listener failures do not block other listeners or escape the dispatch
+  ---
+  duration_ms: 1.642132
+  type: 'test'
+  ...
+# Subtest: a subscriber removed during dispatch is skipped and a cancelled async error is not reported to a new session
+ok 54 - a subscriber removed during dispatch is skipped and a cancelled async error is not reported to a new session
+  ---
+  duration_ms: 0.735006
+  type: 'test'
+  ...
+# Subtest: logout inside a notification stops dispatch to the remaining consumers
+ok 55 - logout inside a notification stops dispatch to the remaining consumers
+  ---
+  duration_ms: 0.228354
+  type: 'test'
+  ...
+# Subtest: array-shaped transport response cannot replace the retained market state
+ok 56 - array-shaped transport response cannot replace the retained market state
+  ---
+  duration_ms: 0.228845
+  type: 'test'
+  ...
+# Subtest: actual app state reader preserves a successful transport read when component rendering fails
+ok 57 - actual app state reader preserves a successful transport read when component rendering fails
+  ---
+  duration_ms: 4.069296
+  type: 'test'
+  ...
+# Subtest: SSE parser accepts optional versioned IDs without carrying an ID into the next event
+ok 58 - SSE parser accepts optional versioned IDs without carrying an ID into the next event
+  ---
+  duration_ms: 0.506051
+  type: 'test'
+  ...
+# Subtest: bounded dedupe suppresses only an exact identified event and falls back on conflicting types
+ok 59 - bounded dedupe suppresses only an exact identified event and falls back on conflicting types
+  ---
+  duration_ms: 0.190006
+  type: 'test'
+  ...
+# Subtest: existing event scope hints and unknown/recovery events retain the full authority read
+ok 60 - existing event scope hints and unknown/recovery events retain the full authority read
+  ---
+  duration_ms: 0.363748
+  type: 'test'
+  ...
+# Subtest: identified duplicate frames across reconnect do not suppress full resync or later legacy events
+ok 61 - identified duplicate frames across reconnect do not suppress full resync or later legacy events
+  ---
+  duration_ms: 1.186466
+  type: 'test'
+  ...
+# Subtest: hidden skips fast read
+ok 62 - hidden skips fast read
+  ---
+  duration_ms: 1.227208
+  type: 'test'
+  ...
+# Subtest: logged out skips fast read
+ok 63 - logged out skips fast read
+  ---
+  duration_ms: 0.711691
+  type: 'test'
+  ...
+# Subtest: full read busy skips fast read
+ok 64 - full read busy skips fast read
+  ---
+  duration_ms: 1.131844
+  type: 'test'
+  ...
+# Subtest: throttled skips fast read
+ok 65 - throttled skips fast read
+  ---
+  duration_ms: 0.797771
+  type: 'test'
+  ...
+# Subtest: offline uses full read
+ok 66 - offline uses full read
+  ---
+  duration_ms: 0.889339
+  type: 'test'
+  ...
+# Subtest: queued full read uses full read
+ok 67 - queued full read uses full read
+  ---
+  duration_ms: 1.529412
+  type: 'test'
+  ...
+# Subtest: closed market uses full read
+ok 68 - closed market uses full read
+  ---
+  duration_ms: 1.747871
+  type: 'test'
+  ...
+# Subtest: different route uses full read
+ok 69 - different route uses full read
+  ---
+  duration_ms: 1.470464
+  type: 'test'
+  ...
+# Subtest: drawer open uses full read
+ok 70 - drawer open uses full read
+  ---
+  duration_ms: 1.430854
+  type: 'test'
+  ...
+# Subtest: no snapshot uses full read
+ok 71 - no snapshot uses full read
+  ---
+  duration_ms: 1.46811
+  type: 'test'
+  ...
+# Subtest: stale snapshot uses full read
+ok 72 - stale snapshot uses full read
+  ---
+  duration_ms: 1.196201
+  type: 'test'
+  ...
+# Subtest: valid fast frame publishes once
+ok 73 - valid fast frame publishes once
+  ---
+  duration_ms: 1.138244
+  type: 'test'
+  ...
+# Subtest: a second fast tick is skipped
+ok 74 - a second fast tick is skipped
+  ---
+  duration_ms: 1.073206
+  type: 'test'
+  ...
+# Subtest: full read cancellation rejects late fast result
+ok 75 - full read cancellation rejects late fast result
+  ---
+  duration_ms: 1.110842
+  type: 'test'
+  ...
+# Subtest: route abort rejects late fast result
+ok 76 - route abort rejects late fast result
+  ---
+  duration_ms: 1.080857
+  type: 'test'
+  ...
+# Subtest: session abort rejects late fast result
+ok 77 - session abort rejects late fast result
+  ---
+  duration_ms: 0.947237
+  type: 'test'
+  ...
+# Subtest: new session identity rejects late fast result
+ok 78 - new session identity rejects late fast result
+  ---
+  duration_ms: 1.490604
+  type: 'test'
+  ...
+# Subtest: new route identity rejects late fast result
+ok 79 - new route identity rejects late fast result
+  ---
+  duration_ms: 1.592317
+  type: 'test'
+  ...
+# Subtest: invalid fast schema safely falls back
+ok 80 - invalid fast schema safely falls back
+  ---
+  duration_ms: 1.243121
+  type: 'test'
+  ...
+# Subtest: network failure falls back but cancellation does not
+ok 81 - network failure falls back but cancellation does not
+  ---
+  duration_ms: 2.076516
+  type: 'test'
+  ...
+# Subtest: the entry installs one viewport observer before its initial session restoration
+ok 82 - the entry installs one viewport observer before its initial session restoration
+  ---
+  duration_ms: 0.348094
+  type: 'test'
+  ...
+# Subtest: duplicate automatic restore requests are coalesced
+ok 83 - duplicate automatic restore requests are coalesced
+  ---
+  duration_ms: 1.278505
+  type: 'test'
+  ...
+# Subtest: manual login or a newer gate supersedes old restore even if transport returns late
+ok 84 - manual login or a newer gate supersedes old restore even if transport returns late
+  ---
+  duration_ms: 4.528848
+  type: 'test'
+  ...
+# Subtest: unknown server role cannot fall through to editor
+ok 85 - unknown server role cannot fall through to editor
+  ---
+  duration_ms: 1.019024
+  type: 'test'
+  ...
+# Subtest: network recovery cannot interrupt a manual authentication action
+ok 86 - network recovery cannot interrupt a manual authentication action
+  ---
+  duration_ms: 0.914627
+  type: 'test'
+  ...
+# Subtest: revision hint triggers read only, debounces repeated differences and retries after cooldown
+ok 87 - revision hint triggers read only, debounces repeated differences and retries after cooldown
+  ---
+  duration_ms: 0.698131
+  type: 'test'
+  ...
+# Subtest: background config persistence broadcasts only after original durable success
+ok 88 - background config persistence broadcasts only after original durable success
+  ---
+  duration_ms: 20.350958
+  type: 'test'
+  ...
+# Subtest: a new configuration invalidation supersedes an older automatic read
+ok 89 - a new configuration invalidation supersedes an older automatic read
+  ---
+  duration_ms: 10.991388
+  type: 'test'
+  ...
+# Subtest: a completed local receipt prevents an earlier automatic read overwriting a clean form
+ok 90 - a completed local receipt prevents an earlier automatic read overwriting a clean form
+  ---
+  duration_ms: 2.070147
+  type: 'test'
+  ...
+# Subtest: draft changes during a read remain pending until the form is clean
+ok 91 - draft changes during a read remain pending until the form is clean
+  ---
+  duration_ms: 6.544282
+  type: 'test'
+  ...
+# Subtest: configuration read completion after route abort cannot repaint or restart
+ok 92 - configuration read completion after route abort cannot repaint or restart
+  ---
+  duration_ms: 1.974273
+  type: 'test'
+  ...
+# Subtest: failed automatic settings read retains previous view and cannot bypass cooldown via repeated invalidations
+ok 93 - failed automatic settings read retains previous view and cannot bypass cooldown via repeated invalidations
+  ---
+  duration_ms: 2.137848
+  type: 'test'
+  ...
+# Subtest: local form edits alone do not create extra settings requests
+ok 94 - local form edits alone do not create extra settings requests
+  ---
+  duration_ms: 1.601872
+  type: 'test'
+  ...
+# Subtest: an invalidation while the form is blocked resumes after focus leaves
+ok 95 - an invalidation while the form is blocked resumes after focus leaves
+  ---
+  duration_ms: 1.900871
+  type: 'test'
+  ...
+# Subtest: manual channel reload clears the prior receipt only after a current successful readback
+ok 96 - manual channel reload clears the prior receipt only after a current successful readback
+  ---
+  duration_ms: 2.913816
+  type: 'test'
+  ...
+# Subtest: manual channel reload coalesces repeated clicks
+ok 97 - manual channel reload coalesces repeated clicks
+  ---
+  duration_ms: 1.098123
+  type: 'test'
+  ...
+# Subtest: manual channel reload cannot start while a form action or confirmation is active
+ok 98 - manual channel reload cannot start while a form action or confirmation is active
+  ---
+  duration_ms: 1.063981
+  type: 'test'
+  ...
+# Subtest: manual channel reload cannot erase newer input
+ok 99 - manual channel reload cannot erase newer input
+  ---
+  duration_ms: 1.105474
+  type: 'test'
+  ...
+# Subtest: manual channel reload cannot erase newer change
+ok 100 - manual channel reload cannot erase newer change
+  ---
+  duration_ms: 0.971823
+  type: 'test'
+  ...
+# Subtest: manual channel reload cannot erase newer submit
+ok 101 - manual channel reload cannot erase newer submit
+  ---
+  duration_ms: 0.911002
+  type: 'test'
+  ...
+# Subtest: manual channel reload cannot erase newer reset
+ok 102 - manual channel reload cannot erase newer reset
+  ---
+  duration_ms: 0.960146
+  type: 'test'
+  ...
+# Subtest: manual channel reload cannot erase newer fayo-settings-receipt
+ok 103 - manual channel reload cannot erase newer fayo-settings-receipt
+  ---
+  duration_ms: 0.964662
+  type: 'test'
+  ...
+# Subtest: manual channel reload cannot erase newer fayo-settings-unlocked
+ok 104 - manual channel reload cannot erase newer fayo-settings-unlocked
+  ---
+  duration_ms: 0.959855
+  type: 'test'
+  ...
+# Subtest: manual channel reload cannot replace a form locked during readback
+ok 105 - manual channel reload cannot replace a form locked during readback
+  ---
+  duration_ms: 0.994487
+  type: 'test'
+  ...
+# Subtest: failed manual channel readback leaves the prior view and explicit receipt intact
+ok 106 - failed manual channel readback leaves the prior view and explicit receipt intact
+  ---
+  duration_ms: 0.983431
+  type: 'test'
+  ...
+# Subtest: manual channel readback is ignored after abort
+ok 107 - manual channel readback is ignored after abort
+  ---
+  duration_ms: 1.089721
+  type: 'test'
+  ...
+# Subtest: manual channel readback is ignored after detach
+ok 108 - manual channel readback is ignored after detach
+  ---
+  duration_ms: 0.851392
+  type: 'test'
+  ...
+# Subtest: manual channel readback is ignored after revoke
+ok 109 - manual channel readback is ignored after revoke
+  ---
+  duration_ms: 0.923571
+  type: 'test'
+  ...
+# Subtest: wrong candidate code retains a separate receipt if follow-up read fails
+ok 110 - wrong candidate code retains a separate receipt if follow-up read fails
+  ---
+  duration_ms: 4.797563
+  type: 'test'
+  ...
+# Subtest: wrong candidate code readback after card removal cannot replace the prior visible state
+ok 111 - wrong candidate code readback after card removal cannot replace the prior visible state
+  ---
+  duration_ms: 1.471816
+  type: 'test'
+  ...
+# Subtest: wrong candidate code with successful readback retains the explicit rejection
+ok 112 - wrong candidate code with successful readback retains the explicit rejection
+  ---
+  duration_ms: 1.322932
+  type: 'test'
+  ...
+# Subtest: a manual channel reload releases its local lock after a malformed reply
+ok 113 - a manual channel reload releases its local lock after a malformed reply
+  ---
+  duration_ms: 1.004522
+  type: 'test'
+  ...
+# Subtest: a detached channel does not start manual reload
+ok 114 - a detached channel does not start manual reload
+  ---
+  duration_ms: 0.9101
+  type: 'test'
+  ...
+# Subtest: newly authorized public channel readback does not discard a private action receipt
+ok 115 - newly authorized public channel readback does not discard a private action receipt
+  ---
+  duration_ms: 0.973796
+  type: 'test'
+  ...
+1..115
+# tests 115
+# suites 0
+# pass 115
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 323.99001

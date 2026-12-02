@@ -1112,7 +1112,8 @@ const runChecks=async()=>{
    await page.waitForTimeout(100);
    assert.equal(await page.locator('.fy-pool-board .fy-stock-card').count(),0,'authoritative empty replies cannot revive old Friday cards');
    assert.match(await page.locator('.fy-snapshot').innerText(),/2026[-/]11[-/]15/,'the banner uses the current server scope and does not relabel old rows');
-   assert.match(await page.locator('.fy-main').innerText(),/2026[-/]11[-/]15/);
+   assert.match(await page.locator('.fy-main').innerText(),/原始交易日 2026[-/]11[-/]13/,'empty scope uses the actual completed scan date, separately from the server session banner');
+   assert.match(await page.locator('.fy-main').innerText(),/当前范围已完成筛选，0只/,'complete scope receipt is visible in ordinary mode');
    phase='normal';
    for(const view of ['lab','assets','settings','pulse']){
     await navigate(page,view);
