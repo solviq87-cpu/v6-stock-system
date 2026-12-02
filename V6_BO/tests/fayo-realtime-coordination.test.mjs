@@ -323,7 +323,7 @@ async function settingsReadFixture(){
  const box={querySelector(q){return q==='[data-config-sync-status]'?null:blocked?{}:null;},contains(){return false;},prepend(node){warnings.push(node);},replaceChildren(value){painted.push(value);},addEventListener(type,fn){const list=handlers.get(type)||[];list.push(fn);handlers.set(type,list);}};
  const ctx={signal:controller.signal,onConfigChange(fn){config=fn;},onState(fn){state=fn;}};
  const read=()=>{const d=deferred();reads.push(d);return d.promise;};
- const mount=runInNewContext(source.slice(start,end)+'\\nsettingsRead',{editor:()=>true,el:()=>box,notice:()=>({textContent:'',setAttribute(){}}),document:{activeElement:null},performance:{now:()=>now},queueMicrotask,failure:()=>{throw Error('unexpected initial failure');}});
+ const mount=runInNewContext(source.slice(start,end)+String.fromCharCode(10)+'settingsRead',{editor:()=>true,el:()=>box,notice:()=>({textContent:'',setAttribute(){}}),document:{activeElement:null},performance:{now:()=>now},queueMicrotask,failure:()=>{throw Error('unexpected initial failure');}});
  mount(ctx,read,value=>value,true);reads[0].resolve('initial');await turn();
  return {reads,painted,warnings,config,state,controller,block:value=>{blocked=value;},advance:ms=>{now+=ms;},event:type=>{for(const fn of handlers.get(type)||[])fn();}};
 }
