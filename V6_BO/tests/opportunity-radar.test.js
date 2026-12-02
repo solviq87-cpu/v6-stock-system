@@ -33,3 +33,12 @@ test('legacy watch rows survive editing and invalid user thresholds are rejected
  assert.throws(()=>store.set('600001',true,'测试',{...c,price:NaN}));assert.throws(()=>store.set('600001',true,'测试',{...c,expiresAt:8640000000000001}));store.set('600001',true,'测试');assert.deepEqual(store.read()[0].condition,c);
  store.set('600001',true,'测试',null);assert.equal(store.read()[0].condition,undefined);
 });
+
+test('same-state quotes update the displayed condition gap without rewriting the frozen event, and expiry invalidates a fresh quote',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true}),q=quote(base),c={direction:'above',price:10.1,approachDistance:.2,expiresAt:base+1000};
+ const event=watchConditionAlert({code:q.code,condition:c},q,{now:base});r.observe({signals:[{...signal(base),...event}],quotes:[q]});
+ f.advance(500);let row=r.view({day,publicOnly:false,quotes:[{...quote(f.clock()),price:10.05}]}).items[0];
+ assert.equal(row.conditions[0].value,10.05);assert.equal(row.conditions[0].gap,-.05);assert.equal(row.history.length,1);assert.equal(row.firstPrice,10);
+ f.advance(501);row=r.view({day,publicOnly:false,quotes:[{...quote(f.clock()),price:10.2}]}).items[0];
+ assert.equal(row.kind,'invalid');assert.equal(row.stage,'失效');assert.equal(row.currentValid,false);
+});
