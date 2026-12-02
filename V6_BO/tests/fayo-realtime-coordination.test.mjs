@@ -310,3 +310,39 @@ test('background config persistence broadcasts only after original durable succe
  assert.equal(save(),true);assert.equal(S.config.userSettingsRevision,3);assert.deepEqual(events,[['config','{"revision":3}']]);
  failed=true;assert.equal(save(),false);assert.equal(events.length,1);assert.equal(S.config.userSettingsRevision,3);
 });
+
+// Exercise the actual settings reader with a deterministic minimal DOM boundary;
+// the real settings browser regression remains required for the full workflow.
+async function settingsReadFixture(){
+ const {runInNewContext}=await import('node:vm');
+ const source=readFileSync(new URL('../public/nova/operations.js',import.meta.url),'utf8');
+ const start=source.indexOf('function settingsRead('),end=source.indexOf('function settingForm(',start);
+ assert.ok(start>=0&&end>start);
+ const handlers=new Map(),reads=[],painted=[],warnings=[];let config,state,now=0,blocked=false;
+ const controller=new AbortController();
+ const box={querySelector(q){return q==='[data-config-sync-status]'?null:blocked?{}:null;},contains(){return false;},prepend(node){warnings.push(node);},replaceChildren(value){painted.push(value);},addEventListener(type,fn){const list=handlers.get(type)||[];list.push(fn);handlers.set(type,list);}};
+ const ctx={signal:controller.signal,onConfigChange(fn){config=fn;},onState(fn){state=fn;}};
+ const read=()=>{const d=deferred();reads.push(d);return d.promise;};
+ const mount=runInNewContext(source.slice(start,end)+'\\nsettingsRead',{editor:()=>true,el:()=>box,notice:()=>({textContent:'',setAttribute(){}}),document:{activeElement:null},performance:{now:()=>now},queueMicrotask,failure:()=>{throw Error('unexpected initial failure');}});
+ mount(ctx,read,value=>value,true);reads[0].resolve('initial');await turn();
+ return {reads,painted,warnings,config,state,controller,block:value=>{blocked=value;},advance:ms=>{now+=ms;},event:type=>{for(const fn of handlers.get(type)||[])fn();}};
+}
+test('a new configuration invalidation supersedes an older automatic read',async()=>{
+ const f=await settingsReadFixture();f.config();f.config();assert.equal(f.reads.length,2);
+ f.reads[1].resolve('obsolete');await turn();assert.deepEqual(f.painted,['initial']);assert.equal(f.reads.length,3);
+ f.reads[2].resolve('current');await turn();assert.deepEqual(f.painted,['initial','current']);
+});
+test('a completed local receipt prevents an earlier automatic read overwriting a clean form',async()=>{
+ const f=await settingsReadFixture();f.config();f.event('fayo-settings-receipt');f.event('fayo-settings-unlocked');
+ f.reads[1].resolve('obsolete');await turn();assert.deepEqual(f.painted,['initial']);assert.equal(f.reads.length,3);
+ f.reads[2].resolve('current');await turn();assert.deepEqual(f.painted,['initial','current']);
+});
+test('draft changes during a read remain pending until the form is clean',async()=>{
+ const f=await settingsReadFixture();f.config();f.block(true);f.event('input');f.reads[1].resolve('obsolete');await turn();
+ assert.deepEqual(f.painted,['initial']);assert.equal(f.reads.length,2);assert.ok(f.warnings.length);
+ f.block(false);f.event('reset');await turn();assert.equal(f.reads.length,3);f.reads[2].resolve('current');await turn();assert.deepEqual(f.painted,['initial','current']);
+});
+test('configuration read completion after route abort cannot repaint or restart',async()=>{
+ const f=await settingsReadFixture();f.config();f.config();f.controller.abort();f.reads[1].resolve('late');await turn();
+ assert.deepEqual(f.painted,['initial']);assert.equal(f.reads.length,2);
+});

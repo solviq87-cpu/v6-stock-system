@@ -498,7 +498,7 @@ function messageComposer(ctx) {
 function settingsRead(ctx,read,render,sync=false) {
   if(!editor(ctx))return privateView();
   const box=el('div',{class:'fy-stack'},notice('正在读取设置…'));
-  let generation=0,loading=false,pending=false,scheduled=false,retryAt=0;
+  let generation=0,activity=0,loading=false,pending=false,scheduled=false,retryAt=0;
   const blocked=()=>!!box.querySelector('[data-setting-form][data-dirty="true"],[data-setting-form] fieldset:disabled,[data-setting-form] [role="alertdialog"]:not([hidden])')||
     (box.contains(document.activeElement)&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||''));
   const warn=message=>{
@@ -524,11 +524,17 @@ function settingsRead(ctx,read,render,sync=false) {
       return;
     }
     pending=false;retryAt=0;
-    const turn=++generation;loading=true;
+    const turn=++generation,startedActivity=activity;loading=true;
     try {
       const data=await read();
       if(active()&&turn===generation){
-        if(auto&&blocked()){pending=true;warn('设置已变化，当前草稿已保留，请重新读取后核对。');return;}
+        // A completed local action or a newer invalidation can make an older
+        // response obsolete even after the replacement form becomes clean.
+        if(auto&&(blocked()||startedActivity!==activity)){
+          pending=true;
+          if(blocked())warn('设置已变化，当前草稿已保留，请重新读取后核对。');
+          return;
+        }
         box.replaceChildren(render(data,load));
       }
     }catch(error){
@@ -543,8 +549,10 @@ function settingsRead(ctx,read,render,sync=false) {
     }
   };
   if(sync){
-    ctx.onConfigChange?.(()=>{void load(true);});
+    ctx.onConfigChange?.(()=>{activity++;void load(true);});
     ctx.onState?.(drain);
+    for(const event of ['input','change','submit','reset','fayo-settings-receipt','fayo-settings-unlocked'])
+      box.addEventListener(event,()=>{activity++;});
     // Reset is dispatched before the form marks itself clean. Microtask
     // deferral checks the completed reset/unlock, never the earlier draft.
     for(const event of ['focusout','reset','fayo-settings-unlocked'])box.addEventListener(event,drain);
@@ -652,12 +660,13 @@ function confirmPassword() {
 function challengeFor(ctx,purpose) {
   return privateChallenge({api:ctx.api,purpose,signal:ctx.signal});
 }
-function channelCard(ctx,kind,initial) {
+function channelCard(ctx,kind,initial,receipts) {
   const label=kind==='private'?'私密飞书':'公共飞书';
   const card=el('div',{class:'fy-stack'});
-  function paint(data,message=''){
+  function paint(data,message){
     if(data?.ok!==true||!Number.isSafeInteger(data.revision)||typeof data[kind]?.configured!=='boolean')
       throw Error('缺少飞书配置回执，请重新读取。');
+    if(message!==undefined){if(message)receipts.set(kind,message);else receipts.delete(kind);}
     const channel=data[kind];
     const state=notice(label+' · '+(channel.configured?'已配置 '+(channel.masked||''):channel.status==='invalid'?'配置待核对':'未配置')+
       ' · 签名密钥'+(channel.hasSecret?'已设置':'未设置'));
@@ -734,18 +743,25 @@ function channelCard(ctx,kind,initial) {
         return '已保存并读回。';
       }
     }):null;
-    card.replaceChildren(state,...(message?[notice(message)]:[]),...(pending?[pending]:[]),form,action('放弃草稿并重新读取',async()=>{
-      try{const fresh=await request(ctx,'/api/settings/feishu');if(!ctx.signal?.aborted)paint(fresh);}
+    // Explicit action receipts live only in this mounted settings view, not
+    // in persistent storage or a shared account. Automatic reads must not
+    // silently remove a failed candidate-confirmation or saved receipt.
+    const feedback=receipts.get(kind);
+    card.replaceChildren(state,...(feedback?[notice(feedback)]:[]),...(pending?[pending]:[]),form,action('放弃草稿并重新读取',async()=>{
+      try{const fresh=await request(ctx,'/api/settings/feishu');if(!ctx.signal?.aborted)paint(fresh,'');}
       catch(error){if(!ctx.signal?.aborted)state.textContent=error.message;}
     }));
+    if(message!==undefined)card.dispatchEvent(new Event('fayo-settings-receipt',{bubbles:true}));
   }
   paint(initial);return card;
 }
 function channels(ctx) {
   if(!editor(ctx))return privateView();
+  const receipts=new Map();
+  ctx.signal?.addEventListener('abort',()=>receipts.clear(),{once:true});
   const feishu=settingsRead(ctx,()=>request(ctx,'/api/settings/feishu'),data=>{
     if(data.writable===false||ctx.auth?.pushRole==='replica')return panel('飞书配置只读','请在主实例维护通知通道。',notice('当前是副本，自动飞书推送已停用。'));
-    return el('div',{class:'fy-stack'},channelCard(ctx,'public',data),channelCard(ctx,'private',data));
+    return el('div',{class:'fy-stack'},channelCard(ctx,'public',data,receipts),channelCard(ctx,'private',data,receipts));
   },true);
   const mail=settingsRead(ctx,async()=>configSnapshot(await request(ctx,'/api/config')),(data,reload)=>{
     if(data.writable!==true)return empty('邮件配置只读');
