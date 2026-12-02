@@ -1,3 +1,4 @@
+import {createRadarNotifier} from './opportunity-radar.js';
 import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations,workspaceSubLabel} from './product-workspaces.mjs';
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
@@ -338,7 +339,8 @@ function createFrame() {
  connection=h('span',{class:'fy-status','aria-live':'polite'});
  const search=button(icon('search'),openSearch,'quiet');search.setAttribute('aria-label','搜索股票与功能');search.setAttribute('aria-keyshortcuts','Control+K Meta+K');
  const refreshButton=button(icon('refresh'),()=>refresh(true),'quiet');refreshButton.setAttribute('aria-label','刷新云端数据');
- const inbox=button(icon('bell'),()=>navigate('inbox','all'),'quiet');inbox.setAttribute('aria-label','资讯与通知');
+ const badge=h('b',{class:'fy-radar-unread',hidden:true});const inbox=button(icon('bell'),()=>navigate('inbox','all'),'quiet');inbox.append(badge);
+ const notifier=createRadarNotifier(notify);subscribeReadListener(listeners,()=>{const radar=state?.opportunityRadar,n=radar?.system?.unreadCount;badge.hidden=!(n>0);badge.textContent=n>99?'99+':String(n??'');notifier.update(radar);},sessionController?.signal);sessionController?.signal.addEventListener('abort',()=>notifier.stop(),{once:true});inbox.setAttribute('aria-label','资讯与通知');
  const identity=button(icon('user'),openIdentity,'quiet');identity.setAttribute('aria-label','账户与授权');identity.setAttribute('title',role==='edit'?'管理者':'观察者');
  const actions=h('div',{class:'fy-actions'},search,refreshButton,inbox,identity);
  const header=h('header',{class:'fy-header'},brand,referenceTop,nav,actions);

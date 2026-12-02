@@ -123,6 +123,7 @@ jobs:
           node scripts/fayo-capability-closure-browser-check.js
           node scripts/fayo-intraday-discovery-browser-check.js
           node scripts/fayo-opportunity-radar-browser-check.js
+          node scripts/fayo-radar-card-browser-check.js
           node scripts/fayo-capability-market-browser-check.js
           node scripts/fayo-capability-account-browser-check.js
           node scripts/fayo-capability-research-browser-check.js

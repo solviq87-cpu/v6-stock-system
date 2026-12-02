@@ -33,7 +33,7 @@ export function decisionReadingGuide(board,readError=''){
 
 // Readouts consume the decision board and the same dated market, sector and
 // account projections already painted in their workspaces. Rendering never requests data.
-export function createDecisionBrief(ctx) {
+export function createDecisionBrief(ctx,{separateWeather=false}={}) {
   const review=createDailyPickReview(ctx);
   const go = (view, sub) => {
     if (!ctx.signal?.aborted) ctx.navigate(view, sub);
@@ -47,7 +47,7 @@ export function createDecisionBrief(ctx) {
   const selected = h('strong'), positions = h('strong'), asOfDay = h('strong');
   const metric = (label,value) => h('div', {}, h('small', {}, label), value);
   const hero = h('section', {class:'fy-brief-hero','aria-label':'决策摘要'},
-    h('div',{class:'fy-brief-copy'}, weather, headline, reason,
+    h('div',{class:'fy-brief-copy'}, separateWeather?null:weather, headline, reason,
       h('dl',{class:'fy-brief-guidance','aria-label':'适合关注与应避免'},h('div',{},h('dt',{},'适合关注'),h('dd',{},watchToday)),h('div',{},h('dt',{},'应避免'),h('dd',{},avoidToday))),
       jump('查看系统选股依据 →','opportunities','ranked',{class:'fy-brief-link'})),
     h('div',{class:'fy-brief-stats'},metric('决策入选',selected),metric('精选模拟持仓',positions),metric('行情基准日',asOfDay)));
@@ -176,7 +176,7 @@ export function createDecisionBrief(ctx) {
 
   }
   watchChannelStatus(ctx,()=>paintAccounts(ctx.role==='edit'));
-  return {hero,overview,account,review:review.node,
+  return {hero,weather,overview,account,review:review.node,
     decisions(next,error='') {board=next;failed=error;render();},
     facts(next,holding,parts) {session=next;pos=holding;marketParts=parts;breadth=parts.breadth;breadthBasis=parts.breadthLabel;render();refreshPrivate();},
     sectors(day,rows) {

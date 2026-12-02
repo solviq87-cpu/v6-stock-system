@@ -361,7 +361,7 @@ function _clampInt(v, lo, hi, dflt) {
 // 正式电脑/手机入口均由下方路由映射至 public/nova/index.html；服务、原生入口与 SW 同步升版。
 // public/index.html、mobile.html 与 assets/app.js 保留恢复证据原字节及历史版本。
 // 手机微信内置浏览器常缓存旧页，页面启动会比对服务端这个值，不一致就强制刷新，从根本上杜绝缓存旧页。
-const APP_VER = '20261203aa'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
+const APP_VER = '20261203ab'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
 const { openUserConfigStore, configError, favoriteWorkspaces } = require('./src/server/user-config-store');
@@ -4036,6 +4036,7 @@ function marketSnapshotRuntime() {
       try { ingestPx(rows); } catch (error) { S.lastPx = previousPx; throw error; }
       const changed=S.stocksVersion!==version;
       S.stocks = rows; S.stocksAt = at; S.stocksVersion = version;
+      if(changed&&typeof observePublicRadarQuotes==='function')observePublicRadarQuotes(rows,'all-market-publication');
       if(changed)try{sseSend('market',{changed:true});}catch{/* Committed quotes remain authoritative. */}
     }
   }));
@@ -6654,8 +6655,23 @@ function replaceQueuedWatchObservation(row) {
   INTRADAY.buf.delete(key);INTRADAY.buf.set(row.type+':'+row.code,next);
   return true;
 }
+let _radarEvaluatedQuotes=new Map(),_radarPublicObservations=new Map();
+function observePublicRadarQuotes(quotes,scope){
+ if(isReplica()||!isContinuousTrading()||!Array.isArray(quotes))return;
+ try{const now=Date.now(),evaluate=require('./src/strategy/opportunity-observations').createOpportunityEvaluator({quotes,now,getHistory:code=>S.klines.get(code),getFundDays:code=>S.fundDays.get(code),candidateRows:S.candidatePool}),counts=new Map(),observations=[];
+  for(const q of quotes)counts.set(q?.code,(counts.get(q?.code)||0)+1);
+  for(const q of quotes){if(counts.get(q?.code)!==1||!require('./src/core/quote-observation-view').quoteUseEligibility(q,now).canNotify)continue;
+   const key=JSON.stringify([q.quoteAt,q.quoteSource,q.price,q.pct,q.speed,q.amount,q.turnover,q.floatCap,evaluate.contextFor(q)]),prior=_radarEvaluatedQuotes.get(q.code);
+   const matches=prior?.key===key?prior.matches:evaluate(q);_radarEvaluatedQuotes.set(q.code,{key,matches});if(!matches.length){const old=_radarPublicObservations.get(q.code);if(old)_radarPublicObservations.set(q.code,{...old,...q,ts:now,status:'withdrawn',retracted:true});continue;}
+   observations.push({...q,ts:now,type:matches.map(m=>m.label).join(' / '),publicMarketDiscovery:true,logic:matches.map(m=>m.reason).join('；'),risk:matches.map(m=>m.risk).filter(Boolean).join('；'),invalidWhen:matches.map(m=>m.invalidWhen).filter(Boolean).join('；'),matchedStrategies:matches.map(m=>({id:m.id,label:m.label,family:m.family})),observationSignature:matches.map(m=>m.id).sort().join('|'),conditionEvidence:[],strategyVersion:productionSignalVersion()});
+  }
+  if(_radarEvaluatedQuotes.size>6500)_radarEvaluatedQuotes.clear();
+  for(const row of observations)_radarPublicObservations.set(row.code,row);if(_radarPublicObservations.size>6500)_radarPublicObservations.clear();
+  if(opportunityRadar().observe({observations:[..._radarPublicObservations.values()],quotes,publicOnly:true,newsReview:reviewRecommendationNews,now}))sseSend('signal',{opportunityRadarChanged:true});
+ }catch{console.warn('[opportunity-radar] 公开观察待核验，保留原行情及独立风控');}
+}
 function observeOpportunityRadar(now, watchQuotes=[]) {
-  opportunityRadar().observe({signals:S.signals,candidates:S.candidatePool,quotes:[...watchQuotes,...Object.values(participationQuotes()).filter(row=>!watchQuotes.some(q=>q.code===row.code))],
+  opportunityRadar().observe({signals:S.signals,candidates:S.candidatePool,observations:[..._radarPublicObservations.values()],quotes:[...watchQuotes,...Object.values(participationQuotes()).filter(row=>!watchQuotes.some(q=>q.code===row.code))],
     newsReview:reviewRecommendationNews,now});
 }
 async function tick() {
@@ -6703,6 +6719,7 @@ async function tick() {
     const returnedCodes = new Set(snaps.map(row => row.code));
     for (const code of requestedCodes) if (!returnedCodes.has(code)) S.inflowHistory.delete(code);
     ingestPx(snaps); // 5秒级tick价并入全市场价表（模拟盘成交/估值用最新价）
+    observePublicRadarQuotes(snaps.filter(q=>plan.marketCodes.includes(q.code)),'original-monitor');
     const alerts = [];let watchChanged=false;
     for(const watched of watchedItems) {
       const q=watchQuotes.find(row=>row.code===watched.code);
@@ -26198,6 +26215,19 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if(req.method!=='GET'){res.writeHead(405,{'Content-Type':'application/json; charset=utf-8'});return res.end(JSON.stringify({ok:false,error:'仅允许GET'}));}
     return json(res,{ok:true,result:systemReadinessFor()},req);
   }
+  if(p==='/api/opportunity-radar/receiver'){
+    res.setHeader('Cache-Control','private, no-store');const edit=isEditorReq(req,''),actor=edit?'edit':roleOf(req.__tok,clientIp(req));
+    if(!['edit','view'].includes(actor))return json(res,{ok:false,locked:true,error:'需要已授权设备'});
+    try{
+      const day=u.searchParams.get('day'),today=require('./src/core/a-share-calendar').aShareCalendarDate();
+      if(day&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>today))throw Error('历史日期无效');
+      const history=day&&day!==today?require('./src/server/opportunity-radar').createOpportunityRadar({root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence')}):null;
+      const read=()=>history?history.view({day,publicOnly:!edit,actor}):sharedMarketRead('state',edit).opportunityRadar;
+      if(req.method==='POST'){if(isReplica()||!sameOriginOk(req))throw Error('当前实例或来源不允许修改');const revision=opportunityRadar().updateReceiver(actor,JSON.parse(body||'{}'),read().items);sseSend('signal',{opportunityReceiverRevision:revision});}
+      else if(req.method!=='GET')throw Error('仅支持GET或POST');
+      return json(res,{ok:true,result:read()});
+    }catch(e){res.writeHead(e.statusCode===409?409:400,{'Content-Type':'application/json; charset=utf-8'});return res.end(JSON.stringify({ok:false,error:e.statusCode===409?e.message:'接收状态或历史无法读取，请重新核对'}));}
+  }
   if (p === '/api/state') {
     return json(res, sharedMarketRead('state',isEditorReq(req,'')));
   }
@@ -26507,7 +26537,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     const _rfEdit = isEditorReq(req, _rfTok);
     // ⛔ yier / lianban 是纯计算（只扫内存涨停池、不推送；gc 起会把算出的快照落 strategy_cards.json，
     //    那是公开行情算出的缓存、不含任何用户私有数据），只读身份也能刷
-    const RO_MODS = ['global', 'ext', 'auction', 'sectors', 'review-evidence', 'pool', 'bigmoney', 'abmove', 'yier', 'lianban'];   // 只读可刷：纯行情
+    const RO_MODS = ['stocks','global', 'ext', 'auction', 'sectors', 'review-evidence', 'pool', 'bigmoney', 'abmove', 'yier', 'lianban'];   // 只读可刷：纯行情
     const ED_MODS = ['paper', 'review', 'news', 'holdings', 'nextplan', 'myrules', 'pre']; // 只有开发者能跑
     if (!_rfEdit && ED_MODS.indexOf(mod) >= 0) {
       return json(res, {
@@ -26517,7 +26547,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     }
     // 只读点「全部刷新」时自动降级：只跑行情类模块，不越权碰写类模块
     const frozenCards=!marketDisplaySession().trading;
-    const frozenModules=new Set(['global','ext','auction','sectors','pool','bigmoney','abmove','nextplan','myrules','pre']);
+    const frozenModules=new Set(['stocks','global','ext','auction','sectors','pool','bigmoney','abmove','nextplan','myrules','pre']);
     if(frozenCards&&frozenModules.has(mod))return json(res,{ok:true,marketFrozen:true,note:'休市读取已保存的盘中卡片；复盘、一进二和二进三可独立更新'});
     const _want = (m) => (mod === 'all' || mod === m) && (!frozenCards||!frozenModules.has(m)) && (_rfEdit || ED_MODS.indexOf(m) < 0);
     const tasks = [];
@@ -26537,6 +26567,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       if(!admission.allowed){_cached.push({module:name,retryAfterMs:admission.retryAfterMs});return Promise.resolve();}
       return guard(name, fn)();
     };
+    if(mod==='stocks')tasks.push(_g('allStocks',()=>refreshAllStocks()));
     // Both aliases share one acquisition; the scheduled trading path is not a panel action.
     if (_want('global') || _want('ext')) tasks.push(_g('global', () => refreshGlobalForDisplay()));
     if (_want('auction')) tasks.push(_g('auction', () => captureAuction()));
