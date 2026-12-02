@@ -111,7 +111,11 @@ function prepare(input, config, env) {
   for (const key of ['webhook','secret']) {
     if (input[key] !== undefined && typeof input[key] !== 'string') throw fault(400, 'INVALID_FEISHU_REQUEST', '通道字段格式错误。');
   }
-  const webhook = input.webhook?.trim() || current.webhook;
+  // An explicit draft must be checked byte-for-byte, never silently repaired.
+  // Only an omitted or exactly empty string may reuse the saved address.
+  if (typeof input.webhook === 'string' && /\s/u.test(input.webhook))
+    throw fault(400, 'INVALID_FEISHU_CREDENTIALS', '请逐字符核对原始飞书机器人 HTTPS 地址，不得包含空格或换行。');
+  const webhook = input.webhook || current.webhook;
   const secret = input.secret?.trim() || current.secret;
   const id = hookId(webhook);
   if (!id || secret.length > 512 || /[\u0000-\u001f]/.test(secret)) {
