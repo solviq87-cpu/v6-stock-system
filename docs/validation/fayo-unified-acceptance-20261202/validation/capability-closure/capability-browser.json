@@ -1,0 +1,314 @@
+{
+  "scope": "native product + original HTTP/worker; synthetic inputs; no production or physical device",
+  "mode": "full",
+  "completed": true,
+  "cases": [
+    {
+      "width": 1366,
+      "id": "ruleComparison",
+      "backendStatuses": [
+        "pass",
+        "fail",
+        "unknown"
+      ],
+      "nativeResultVisible": true
+    },
+    {
+      "width": 1366,
+      "id": "ruleComparison-input-change",
+      "oldResultRemoved": true,
+      "invalidJsonRejected": true
+    },
+    {
+      "width": 1366,
+      "id": "strategy36Catalog",
+      "uniqueRules": 36,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 1366,
+      "id": "scan",
+      "originalWorker": true,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 1366,
+      "id": "ledger",
+      "originalWorker": true,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 1366,
+      "id": "nativeDaily",
+      "originalWorker": true,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 1366,
+      "id": "complete",
+      "originalWorker": true,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 1366,
+      "id": "historicalPaper",
+      "originalWorker": true,
+      "nativeResultVisible": true,
+      "persistedRevision": 1,
+      "replayUpdated": false
+    },
+    {
+      "width": 1366,
+      "id": "workbook",
+      "serverImported": 2,
+      "duplicates": 1,
+      "nativeSelectable": 2,
+      "persisted": false
+    },
+    {
+      "width": 1366,
+      "id": "learnRead",
+      "total": 0,
+      "matured": 0,
+      "nativeResultVisible": true,
+      "realMaturedSamples": false
+    },
+    {
+      "width": 1366,
+      "id": "runtimeRead",
+      "nativeResultVisible": true,
+      "inferenceCertified": false
+    },
+    {
+      "width": 1366,
+      "id": "devicePrune",
+      "explicitReview": true,
+      "nativeServerResponse": true,
+      "removed": 0,
+      "positiveRemoval": "separate fayo-capability-access-http test"
+    },
+    {
+      "width": 1366,
+      "id": "holdings.add",
+      "nativeForm": true,
+      "persistedShares": 100,
+      "nativeReload": true
+    },
+    {
+      "width": 1366,
+      "id": "holdings.update",
+      "persistedShares": 200,
+      "nativeReload": true,
+      "secondClientAutomaticallyUpdated": true,
+      "sharedSyntheticSession": true
+    },
+    {
+      "width": 1366,
+      "id": "holdings.mute",
+      "persistedMute": true,
+      "nativeReload": true
+    },
+    {
+      "width": 1366,
+      "id": "holdings.setlocked",
+      "persistedLocked": true,
+      "nativeReload": true
+    },
+    {
+      "width": 1366,
+      "id": "holdings.lock",
+      "persistedShares": 300,
+      "nativeReload": true
+    },
+    {
+      "width": 1366,
+      "id": "holdings.removeMany",
+      "persistedItems": 0,
+      "nativeReload": true
+    },
+    {
+      "width": 1366,
+      "id": "source",
+      "originalHTTP": true,
+      "lateResponseIgnored": true,
+      "currentFileUnchanged": true
+    },
+    {
+      "width": 1366,
+      "id": "sourceSave",
+      "originalHTTP": true,
+      "reviewedContentPersisted": true,
+      "previousBytesBackedUp": true
+    },
+    {
+      "width": 1366,
+      "id": "sourceAll",
+      "originalHTTP": true,
+      "downloadReceived": true,
+      "currentBytesIncluded": true
+    },
+    {
+      "width": 390,
+      "id": "ruleComparison",
+      "backendStatuses": [
+        "pass",
+        "fail",
+        "unknown"
+      ],
+      "nativeResultVisible": true
+    },
+    {
+      "width": 390,
+      "id": "ruleComparison-input-change",
+      "oldResultRemoved": true,
+      "invalidJsonRejected": true
+    },
+    {
+      "width": 390,
+      "id": "strategy36Catalog",
+      "uniqueRules": 36,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 390,
+      "id": "scan",
+      "originalWorker": true,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 390,
+      "id": "ledger",
+      "originalWorker": true,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 390,
+      "id": "nativeDaily",
+      "originalWorker": true,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 390,
+      "id": "complete",
+      "originalWorker": true,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 390,
+      "id": "historicalPaper",
+      "originalWorker": true,
+      "nativeResultVisible": true,
+      "persistedRevision": 1,
+      "replayUpdated": false
+    },
+    {
+      "width": 390,
+      "id": "workbook",
+      "serverImported": 2,
+      "duplicates": 1,
+      "nativeSelectable": 2,
+      "persisted": false
+    },
+    {
+      "width": 390,
+      "id": "learnRead",
+      "total": 0,
+      "matured": 0,
+      "nativeResultVisible": true,
+      "realMaturedSamples": false
+    },
+    {
+      "width": 390,
+      "id": "runtimeRead",
+      "nativeResultVisible": true,
+      "inferenceCertified": false
+    },
+    {
+      "width": 390,
+      "id": "devicePrune",
+      "explicitReview": true,
+      "nativeServerResponse": true,
+      "removed": 0,
+      "positiveRemoval": "separate fayo-capability-access-http test"
+    },
+    {
+      "width": 390,
+      "id": "holdings.add",
+      "nativeForm": true,
+      "persistedShares": 100,
+      "nativeReload": true
+    },
+    {
+      "width": 390,
+      "id": "holdings.update",
+      "persistedShares": 200,
+      "nativeReload": true,
+      "secondClientAutomaticallyUpdated": true,
+      "sharedSyntheticSession": true
+    },
+    {
+      "width": 390,
+      "id": "holdings.mute",
+      "persistedMute": true,
+      "nativeReload": true
+    },
+    {
+      "width": 390,
+      "id": "holdings.setlocked",
+      "persistedLocked": true,
+      "nativeReload": true
+    },
+    {
+      "width": 390,
+      "id": "holdings.lock",
+      "persistedShares": 300,
+      "nativeReload": true
+    },
+    {
+      "width": 390,
+      "id": "holdings.removeMany",
+      "persistedItems": 0,
+      "nativeReload": true
+    },
+    {
+      "width": 390,
+      "id": "source",
+      "originalHTTP": true,
+      "lateResponseIgnored": true,
+      "currentFileUnchanged": true
+    },
+    {
+      "width": 390,
+      "id": "sourceSave",
+      "originalHTTP": true,
+      "reviewedContentPersisted": true,
+      "previousBytesBackedUp": true
+    },
+    {
+      "width": 390,
+      "id": "sourceAll",
+      "originalHTTP": true,
+      "downloadReceived": true,
+      "currentBytesIncluded": true
+    },
+    {
+      "width": 1366,
+      "id": "setup",
+      "nativeForm": true,
+      "privateCapabilityRequired": true,
+      "originalPersistenceVerified": true,
+      "authorizedProductVisible": true
+    },
+    {
+      "width": 390,
+      "id": "setup",
+      "nativeForm": true,
+      "privateCapabilityRequired": true,
+      "originalPersistenceVerified": true,
+      "authorizedProductVisible": true
+    }
+  ],
+  "externalRequests": [],
+  "pageErrors": [],
+  "serviceClock": "wall clock; synthetic historical inputs retain their own dates"
+}

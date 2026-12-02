@@ -69,6 +69,8 @@ with ledger.open('w') as f:
 summary = {'originalCapabilities':117, 'currentScopedResultEvidence':117,
            'newNativeBrowserIds':len(set(by_id)-{'ruleComparison-input-change'}),
            'newNativeBrowserCases':len(browser['cases']),
+           'nativePresentationReceipts':sum(not r['closure_native_browser'].startswith('尚缺') for r in rows),
+           'withoutScopedNativePresentationReceipt':sum(r['closure_native_browser'].startswith('尚缺') for r in rows),
            'fullBusinessAcceptanceClaimed':False, 'productionAcceptanceClaimed':False,
            'resultScopes':dict(Counter(r['closure_result_scope'] for r in rows))}
 (receipts/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
