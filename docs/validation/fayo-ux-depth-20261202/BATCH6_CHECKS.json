@@ -42,5 +42,21 @@
   {
     "name": "projection does not mutate source",
     "ok": true
+  },
+  {
+    "name": "final evidence module syntax",
+    "ok": true
+  },
+  {
+    "name": "new native test syntax",
+    "ok": true
+  },
+  {
+    "name": "misclassified original gap is rejected",
+    "ok": true
+  },
+  {
+    "name": "isolated DOM original pagination, refresh only by user, and role clearing",
+    "ok": true
   }
 ]

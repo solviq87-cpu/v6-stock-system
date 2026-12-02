@@ -1,5 +1,5 @@
 // Shared native research UI for / and /m. No account/strategy mutations.
-import {h,button,field,note,section,dateTime,format,professionalDetails} from './ui.js';
+import {h,button,field,note,section,dateTime,format,professionalDetails,updateReadout} from './ui.js';
 const arr=v=>Array.isArray(v)?v:[];
 const text=v=>v==null?'未知':typeof v==='string'?v:String(v);
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
@@ -327,7 +327,6 @@ export function createDisciplineWorkbench(ctx,{symbol='',memory=null}={}){
 
 // Present the existing server ledger, not a client-side evidence scheduler.
 export const GAP_LABELS=Object.freeze({'evidence-needed':'证据缺失','verification-needed':'待核验','recovery-needed':'接口或任务异常','configuration-required':'配置待核对','historical-only':'仅有历史数据','conflict':'来源或版本冲突','not-owner':'当前实例不负责','external-acceptance':'等待外部验收'});
-const gapCount=v=>Number.isSafeInteger(v)&&v>=0;
 const gapTexts=v=>arr(v).filter(x=>typeof x==='string'&&x.trim());
 const gapStamp=(v,at)=>Number.isSafeInteger(v)&&v>0&&v<=at?v:null;
 const depLabels={'authorized-live-data-and-full-coverage':'授权行情与全市场覆盖','original-account-external-reconciliation':'外部权威账户对账','mature-model-validation':'独立成熟模型样本','actual-notification-delivery':'实际设备收件','production-and-runtime-acceptance':'生产环境及运行验收'};
@@ -366,8 +365,13 @@ export function projectReadinessGaps(report,now=Date.now()){
     !Object.hasOwn(GAP_LABELS,row.kind)||row.dispatchAllowed!==false||
     row.lastAttemptAt!==gapStamp(e.source.lastAttemptAt,g.asOf)||row.lastSuccessAt!==gapStamp(e.source.lastSuccessAt,g.asOf))
    return unknown('原缺口身份、时间或只读约束未通过核对。');
-  seen.add(row.gapId);counts[row.kind]++;
   const c=e.source,dependency=e.scope==='dependency';
+  const ordinary={'missing-data':['evidence-needed','MATCH_EXISTING_EVIDENCE'],unverified:['verification-needed','VERIFY_ORIGINAL_RECEIPT'],failed:['recovery-needed','INSPECT_EXISTING_RECOVERY'],unconfigured:['configuration-required','CHECK_ORIGINAL_CONFIGURATION'],'historical-snapshot':['historical-only','WAIT_ORIGINAL_SESSION']};
+  const [kind,action]=dependency?['external-acceptance','OBTAIN_EXTERNAL_ACCEPTANCE']:
+   c.status==='unconfigured'&&g.instanceRole==='replica'&&['risk-observation','plan-observer','history-financial','feedback'].includes(c.id)?['not-owner','READ_PRIMARY_RECEIPT_ONLY']:
+   row.reasonCode.includes('CONFLICT')?['conflict','REVIEW_CONFLICT_WITHOUT_OVERRIDE']:ordinary[c.status]||['verification-needed','VERIFY_ORIGINAL_RECEIPT'];
+  if(row.kind!==kind||row.nextActionCode!==action)return unknown('原缺口分类与原组件状态不一致。');
+  seen.add(row.gapId);counts[row.kind]++;
   const progress=dependency?'外部验证尚未取得':row.kind==='not-owner'?'当前副本不执行此任务':
    row.reasonCode==='FINANCIAL_ARCHIVE_VALIDATION_PENDING'?'原回执报告档案校验中':
    ['FINANCIAL_ARCHIVE_QUEUE_FULL','COLLECTION_QUEUE_BUSY','HISTORY_RETRY_BUDGET'].includes(row.reasonCode)?'原回执报告排队、退避或预算限制':
@@ -388,11 +392,11 @@ export function createEvidenceGapPanel(ctx){
  const filter=select([['','全部缺口'],...Object.entries(GAP_LABELS)],'','证据缺口分类'),summary=h('div'),body=h('div',{class:'fy-stack'});
  let view=null,page=0,signature='';
  function paintRows(){
-  if(!view||view.status!=='observed'){body.replaceChildren();return;}
+  if(ctx.role!=='edit'||ctx.signal?.aborted||!view||view.status!=='observed'){body.replaceChildren();return;}
   const rows=view.rows.filter(row=>!filter.value||row.kind===filter.value),pages=Math.max(1,Math.ceil(rows.length/20));
   page=Math.min(page,pages-1);
-  body.replaceChildren(h('p',{class:'fy-muted'},'本次回执范围：'+rows.length+' 条 · 第 '+(page+1)+' / '+pages+' 页'),
-   ...rows.slice(page*20,(page+1)*20).map(row=>h('article',{class:'fy-item','data-gap-kind':row.kind},
+  updateReadout(body,h('p',{class:'fy-muted'},'本次回执范围：'+rows.length+' 条 · 第 '+(page+1)+' / '+pages+' 页'),
+   ...rows.slice(page*20,(page+1)*20).map(row=>h('article',{class:'fy-item',id:'fy-gap-'+row.gapId,'data-gap-kind':row.kind},
     h('strong',{},row.label+' · '+GAP_LABELS[row.kind]),
     h('p',{},'缺少：'+(row.missing.join('；')||'原回执未提供具体缺项')),
     h('p',{},'影响：'+(row.affects.join('；')||'原回执未明确影响范围')),
@@ -408,7 +412,7 @@ export function createEvidenceGapPanel(ctx){
   view=projectReadinessGaps(state?.systemReadiness);
   const next=JSON.stringify(view);if(next===signature)return;signature=next;
   if(view.status!=='observed'){summary.replaceChildren(note(view.reason));body.replaceChildren();return;}
-  summary.replaceChildren(h('p',{},'原回执时点 '+dateTime(view.asOf)+' · '+(view.role==='replica'?'副本':'主实例')+' · 已返回 '+view.componentCount+' 个组件'),
+  updateReadout(summary,h('p',{},'原回执时点 '+dateTime(view.asOf)+' · '+(view.role==='replica'?'副本':'主实例')+' · 已返回 '+view.componentCount+' 个组件'),
    h('div',{class:'fy-metrics'},[['存在缺口',view.rows.length],['已有原运行回执',view.normal.length],['外部依赖',view.dependencyCount]].map(([label,value])=>h('div',{class:'fy-metric'},h('small',{},label),h('strong',{},value)))),
    h('p',{class:'fy-note'},'仅核对本次原运行回执，正常回执不是独立证据核验通过；不证明全系统覆盖或实时可交易。'),
    details('已有原回执的组件',...view.normal.map(row=>h('p',{},(row.label||row.id)+' · '+dateTime(row.lastSuccessAt)))),
