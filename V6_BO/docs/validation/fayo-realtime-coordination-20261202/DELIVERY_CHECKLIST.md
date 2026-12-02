@@ -24,3 +24,15 @@
 ### 身份恢复与双端接口回归
 
 原生隔离入口 `cd V6_BO && node --test tests/fayo-realtime-coordination.test.mjs tests/fayo-shared-authority-http.test.js`。新增 sessionRole 是本次请求的权限投影标签，不是业务版本或新增授权机制。旧服务缺字段仍可用；新服务明确角色变化时前端必须退出并清理旧私有状态。升级现场需核验同一合法编辑身份/观察身份、匿名拒绝、切换身份/撤权、网络中断期间手工登录和恢复；不得为验证在生产修改口令、授权、通知、持仓或账本。
+
+### 性能对照与版本交接机器回执
+
+在精确检出、安装原锁定 V6_WEB 构建依赖后：
+
+```sh
+node V6_BO/scripts/fayo-coordination-benchmark.cjs
+node V6_BO/scripts/fayo-release-handoff.cjs
+node V6_BO/scripts/fayo-release-handoff.cjs --compare before.json after.json
+```
+
+原CI verify-web 归档 `fayo-coordination-benchmark.json`、`fayo-release-handoff.json` 与原源码/API审计。报告的SHA须绑定最终接收提交；性能为同输入合成控制组对照，并非实际历史生产版本；发布回执仅证明指定源文件、构建来源与静态产物绑定，不代替实际部署、权限、备份恢复、生产配置继承及真机验收。若标签未变而源文件或产物变化，列入发布前人工核对，不自动升级或回退。
