@@ -2,7 +2,7 @@ import {PRODUCT_GROUPS,visibleProductRows,activeProduct} from './product-workspa
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
 import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge} from './ui.js';
-import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,followStateStream,createSessionRead} from './client.js';
+import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,followStateStream,createSessionRead,createTransportMonitor} from './client.js';
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
 
@@ -86,7 +86,8 @@ const decisionDataListeners=new Set();
 let decisionPayload=null,decisionPending=null,decisionReadAt=0;
 const fastMoveListeners=new Set();
 let fastFrame=null,fastRequest=null,fastReadMonotonic=-Infinity;
-const client=createClient({onUnauthorized:()=>logout('本次授权已失效，请重新登录。')});
+const transportMonitor=createTransportMonitor();
+const client=createClient({monitor:transportMonitor,onUnauthorized:()=>logout('本次授权已失效，请重新登录。')});
 let configReads=null;
 const api=(path,options={})=>{
  const reads=configReads;
@@ -207,6 +208,13 @@ function context(signal) {
  return {
   get state(){return ['pulse','opportunities'].includes(route.view)?projectClosingWorkspace(state):state;},get auth(){return authInfo;},get role(){return role;},get canEdit(){return role==='edit';},get stock(){return selectedStock;},
   get lastRead(){return lastRead;},get fastFrame(){return fastFrame;},
+  get transportDiagnostics(){
+   if(role!=='edit')return null;
+   const label=v=>typeof v==='string'&&/^[A-Za-z0-9._-]{1,100}$/.test(v)?v:null;
+   const frontend=label(document.querySelector('meta[name="application-version"]')?.content),backend=label(authInfo?.appVer);
+   return {...transportMonitor.snapshot(),networkHint:navigator.onLine!==false,lastStateRead:lastRead||null,
+    version:{frontend,backend,revision:label(document.querySelector('meta[name="frontend-revision"]')?.content),status:!frontend||!backend?'unknown':frontend===backend?'label-match':'mismatch'}};
+  },
   get decisionSelection(){return decisionSelection;},get decisionPools(){return decisionPools;},
   get decisionPayload(){return decisionPayload;},get decisionResonance(){return decisionPayload?.resonanceByCode||null;},loadDecisionCenter,
   get viewMemory(){if(!viewMemories.has(activeViewKey))viewMemories.set(activeViewKey,{});return viewMemories.get(activeViewKey);},
@@ -507,7 +515,7 @@ function logout(message='') {
  gateGeneration++;role=null;state=null;refreshQueue?.stop();refreshQueue=null;lastRead=0;lastReadMonotonic=-Infinity;fastFrame=null;fastRequest=null;fastReadMonotonic=-Infinity;quoteTrail.clear();poolReadGuard.reset();poolCache.clear();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
 }
 async function enter(nextRole) {
- gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();const controller=sessionController;configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:job=>readState(job,controller)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
+ gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();transportMonitor.reset();const controller=sessionController;configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:job=>readState(job,controller)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
  // The existing snapshot endpoint is an internal read, not a provider poll.
  // Closed sessions still need authorization, task and business state refresh.
  poll=createSnapshotPoller({signal:controller.signal,
@@ -523,6 +531,7 @@ async function subscribeChanges(controller) {
  // hours. The session queue coalesces bursts without dropping in-flight changes.
  await followStateStream({
   signal:controller.signal,
+  observe:(kind,value)=>{if(role&&controller===sessionController&&!controller.signal.aborted)transportMonitor.observe(kind,value);},
   invalidate:type=>{if(role&&controller===sessionController&&!controller.signal.aborted)void refresh(false,stateEventReadOptions(type));},
   open:signal=>{
    const token=getSession(),query=new URLSearchParams({dev:deviceId(),dname:'绯曜设备'});

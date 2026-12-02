@@ -921,7 +921,21 @@ function diagnostics(ctx){
  if(!editor(ctx))return privateView();
  const fields=[['taskState','后台任务'],['staleState','更新时效'],['poolBasis','候选口径'],['needRule','条件门槛'],['empSkip','模型跳过原因'],['ztPreRules','形态规则'],['trendScanProg','扫描进度'],['ztPreBasis','形态来源'],['trendScanBasis','扫描来源'],['steadyUpBasis','稳态来源']];
  function record(value,depth=0){if(value==null)return el('span',{class:'fy-muted'},'尚无记录');if(typeof value!=='object')return el('span',{},String(value));if(depth>5)return el('span',{},'深层记录');if(Array.isArray(value))return el('div',{class:'fy-list'},value.map(item=>el('div',{class:'fy-item'},record(item,depth+1))));return el('dl',{class:'fy-facts'},Object.entries(value).filter(([key])=>!/(?:token|secret|password|webhook|credential)/i.test(key)).map(([key,item])=>el('div',{},el('dt',{},key),el('dd',{},typeof item==='object'&&item?el('details',{class:'fy-details'},el('summary',{},'查看记录'),record(item,depth+1)):record(item,depth+1)))));}
- const host=el('div',{class:'fy-stack'}),paint=()=>{if(!ctx.signal?.aborted)host.replaceChildren(...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key]))));};paint();ctx.onState?.(paint);return host;
+ function transportPanel(){
+  const d=ctx.transportDiagnostics;if(!d)return null;
+  const states={unknown:'未观察',connecting:'正在连接',connected:'已连接',retry:'正在等待重连',stopped:'已停止'};
+  const reasons={'network':'网络或服务未响应','header-timeout':'连接响应超时','idle-timeout':'心跳超时','http':'HTTP失败','authorization':'授权未通过','content-type':'响应类型异常','empty-body':'响应体缺失','eof':'连接已关闭','parse':'事件格式异常'};
+  const version=d.version||{},s=d.stream||{},known=v=>v==null?'待核验':String(v);
+  return panel('当前设备通信诊断','仅记录本浏览器会话的真实请求回执，不代表行情实时性、后端根因或全系统健康。',
+   el('div',{class:'fy-metrics'},metric('事件连接',states[s.state]||'待核验'),metric('进行中请求',known(d.pending)),metric('成功读取P95',d.p95Ms==null?'待核验':d.p95Ms+' ms'),metric('近端样本',known(d.windowSize)+' / '+known(d.capacity))),
+   notice((d.networkHint?'浏览器报告联网':'浏览器报告离线')+' · 当前连接 '+known(s.active)+' · 本会话连接尝试 '+known(s.attempts)+' · 已收事件字节 '+known(s.bytes)),
+   notice((s.reason?reasons[s.reason]||'原因待核验':'暂无已记录的断线原因')+(s.retryMs==null?'':' · 重试等待 '+s.retryMs+' ms')),
+   notice('页面版本 '+known(version.frontend)+' · 后端版本 '+known(version.backend)+' · 页面修订 '+known(version.revision)+' · '+(version.status==='label-match'?'版本标签一致，非发布完整性证明':version.status==='mismatch'?'版本标签不一致，请核对发布':'版本待核验')),
+   el('details',{class:'fy-details'},el('summary',{},'请求分类及最近回执（无业务载荷）'),
+    table([['分类',r=>r.scope],['样本',r=>known(r.samples)],['成功',r=>known(r.success)],['失败',r=>known(r.failed)],['取消',r=>known(r.cancelled)]],Object.entries(d.groups||{}).map(([scope,value])=>({scope,...value}))),
+    table([['本机追踪号',r=>r.id],['接口分类',r=>r.scope],['结果',r=>r.outcome],['HTTP',r=>known(r.status)],['耗时 ms',r=>known(r.ms)]],d.recent||[])));
+ }
+ const host=el('div',{class:'fy-stack'}),paint=()=>{if(!ctx.signal?.aborted)host.replaceChildren(...[transportPanel(),...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key])))].filter(Boolean));};paint();ctx.onState?.(paint);return host;
 }
 
 export function renderManualLearning(ctx) {

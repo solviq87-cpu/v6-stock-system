@@ -1,0 +1,18 @@
+# 第三组统一交接核对（开发软件→原部署软件）
+
+本清单关联原07–12章，不替换或重编号173项总任务；以下是具体可执行交付物及验证边界。继承根目录 DEPLOYMENT.md 与原发布门禁。禁止自行部署、创建第二主实例、恢复旧卷、发送通知或执行交易。
+
+| 交付/核对项 | 入口或证据 | 当前边界 |
+|---|---|---|
+| API静态依赖候选 | cd V6_BO && node scripts/fayo-api-inventory.cjs | 仅读取本地已提交源文件；JSON stdout，失败退出非零；动态调用、权限与数据契约仍待逐一核对 |
+| 本机传输诊断 | 中枢→运行状态 | 仅管理者、当前会话、最近64条；不含URL参数、凭据、业务载荷、错误原文 |
+| 前后端版本标签 | 运行状态及原锁状态/HTML meta | 标签一致不代表源文件、SW缓存或部署完整性 |
+| 发布来源与依赖完整性 | 原 src/core/release-provenance.js 的 sourceVersions/inspectReleaseProvenance | 沿用原机制，不以开发态等同正式部署 |
+| 语法与依赖门禁 | npm ci（V6_BO、V6_WEB按原要求）、npm run check | 使用原锁文件，不升级依赖或放宽门禁 |
+| 原生全量及浏览器 | 原 V6 CI、V6 UI Browser Geometry、V6 PR Commit Coverage | 绑定最终精确SHA，原工作流仍启用 |
+| 静态发布容量、资源及凭据 | 原 build-fayo-static.js、build-workbuddy-static.js | 2MiB和1024字节预留不改 |
+| 两端部署交接 | 根 DEPLOYMENT.md 原正式Node后台、WorkBuddy静态前端 | 原部署软件只更新原实例，现场签收另行执行 |
+| 数据保全 | 原私有卷、配置/身份/授权、账户/订单/研究与通知archive/index | 不新建卷，不覆盖最新状态，不清除unknown |
+| 失败与回退 | 先记录最终SHA、原健康/配置版本和备份代次 | 先停新写入，保全数据，再按原部署软件回退代码并核查兼容 |
+
+验收记录必须包含：最终SHA、原始回执链接、验证环境（隔离/正式）、预期和实测、失败/未知、下一步与实际签收者；不得以本清单或接口HTTP200替代验收。
