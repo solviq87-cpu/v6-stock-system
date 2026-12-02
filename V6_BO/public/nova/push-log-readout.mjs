@@ -219,9 +219,45 @@ export function projectPushContent(row={}){
   validUntil:pushLogTimestamp(row?.validUntil??row?.expiresAt),original:body};
 }
 export function validateFeishuDraft(webhook,secret,configured){
- const hook=shortText(webhook),sig=shortText(secret);
+ const hook=webhook===undefined||webhook===null?'':webhook,sig=shortText(secret);
+ if(typeof hook!=='string'||/\s/u.test(hook))return '请逐字符核对原始飞书机器人 HTTPS 地址，不得包含空格或换行。';
  if(!hook&&!configured)return '请输入完整机器人地址';
  if(hook&&!/^https:\/\/open\.feishu\.cn\/open-apis\/bot\/v2\/hook\/[\w-]{8,128}\/?$/.test(hook))return '机器人地址格式不正确，请复制完整的飞书机器人 HTTPS 地址（完整 HTTPS Webhook 地址），不要填写机器人名称或确认码。';
  if(sig.length>512||/[\u0000-\u001f]/.test(sig))return '签名密钥格式不正确，请核对原签名设置。';
  return null;
+}
+
+// The diagnostic window is always unfiltered. A sent-only list must not erase
+// failed/blocked history from the channel summary or alter its instance proof.
+// The cache is page-local and read-only; explicit refresh replaces it.
+export function createPushHistoryReader({read,active=()=>true,onChange=()=>{}}){
+ let current={status:'loading',data:null},generation=0,flight=null;
+ const publish=(status,data=null)=>{current={status,data};onChange();return data;};
+ const checked=data=>{
+  if(!Array.isArray(data?.log)||data.ok===false)throw Error('流水接口未返回有效记录集合');
+  return data;
+ };
+ function full(force=false){
+  if(!active())return Promise.resolve(null);
+  if(!force&&flight)return flight;
+  if(!force&&current.status==='ready')return Promise.resolve(current.data);
+  const turn=++generation;
+  const alive=()=>active()&&turn===generation;
+  const pending=Promise.resolve().then(()=>alive()?read('/api/push-log?n=200'):null)
+   .then(data=>alive()?publish('ready',checked(data)):null)
+   .catch(()=>alive()?publish('unavailable'):null)
+   .finally(()=>{if(turn===generation)flight=null;});
+  flight=pending;publish('loading');return pending;
+ }
+ async function list(category,force=false){
+  const diagnostic=full(force);
+  if(!active())return null;
+  // Do not wait for the diagnostic call or let its failure suppress the list.
+  if(category==='sent'){
+   const data=await read('/api/push-log?n=200&only=sent');
+   return active()?checked(data):null;
+  }
+  return diagnostic;
+ }
+ return {snapshot:()=>current,list};
 }
