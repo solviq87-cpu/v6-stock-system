@@ -30,3 +30,9 @@ test('observer clears geometry on blur, rotation, zoom and disposal, without tou
  doc.activeElement=null;fire(doc,'focusout');assert.equal(root.dataset.fyKeyboard,undefined);
  dispose();assert.equal(root.style.values.size,0);fire(win,'resize');assert.equal(root.dataset.fyKeyboard,undefined);
 });
+
+test('missing optional browser viewport APIs never block standalone application startup',()=>{
+ for(const [win,doc] of [[{},{}],[{}, {documentElement:{}}],[{matchMedia:()=>({matches:false})},{documentElement:{}}]]){
+  const dispose=attachMobileViewport(win,doc);assert.equal(typeof dispose,'function');assert.doesNotThrow(dispose);
+ }
+});
