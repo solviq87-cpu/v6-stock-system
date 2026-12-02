@@ -275,9 +275,10 @@ function backtest(ctx){
   paper.action('追加历史至模拟账本',async()=>{const input=await historyInput();if(input.observation)return preview(input);return request(ctx,'/api/research/paper-account',{accountId:account.value.trim(),action:'append',history:input.history||input,...(input.paperConfig?{config:input.paperConfig}:{})});});
   root.append(paper.body);return root;
 }
+function learningCount(value){return Number.isSafeInteger(value)&&value>=0?value:'未知';}
 function learningStatus(ctx){
   const root=n('div',undefined,'fy-stack'),limit=input('number','30',{min:'1',max:'60',step:'1'}),progress=workbench(ctx,'学习进度与复访','只把具备独立目标日证据的研究计入完成；历史匹配频率与实际收益分开。',[field('本次最多处理',limit)]);
-  const render=data=>{const s=data.result??(typeof data.status==='object'&&data.status!==null?data.status:data),c=s?.counts||{};return append(n('div',undefined,'fy-stack'),metrics([['总记录',c.total??'未知'],['待到期',c.pending??'未知'],['已成熟记录',c.matured??'未知'],['无效证据',c.invalid??'未知']]),n('p','成熟记录数不等于独立成熟样本数，也不证明预测能力提高。独立性和样本外效果以原验证报告为准。','fy-note'),professionalDetail('完整学习记录、验证依据与限制',evidenceTree(s)));};
+  const render=data=>{const s=data?.result??(typeof data?.status==='object'&&data.status!==null?data.status:data),c=s?.counts||{};return append(n('div',undefined,'fy-stack'),metrics([['总记录',learningCount(c.total)],['待到期',learningCount(c.pending)],['已成熟记录',learningCount(c.matured)],['无效证据',learningCount(c.invalid)]]),n('p','成熟记录数不等于独立成熟样本数，也不证明预测能力提高。独立性和样本外效果以原验证报告为准。','fy-note'),n('p','待到期表示尚不能评价；无效证据不是预测错误，成熟也不是预测正确。正确、错误及独立样本数量不能从这四项计数推算。','fy-note'),professionalDetail('完整学习记录、验证依据与限制',evidenceTree(s)));};
   progress.action('读取学习进度',()=>request(ctx,'/api/learn-status'),{render,auto:true});
   progress.action('处理已到期证据',()=>{const value=Number(limit.value);if(!Number.isInteger(value)||value<1||value>60)throw Error('每次处理数量需要在1到60之间。');return request(ctx,'/api/learn-status',{force:true,limit:value});},{render});root.append(progress.body);
   const runtime=workbench(ctx,'本地研究运行条件','当前预检、模型摘要与上次运行记录分别呈现，不把历史成功当作后台仍在运行。');
@@ -287,6 +288,7 @@ function learningStatus(ctx){
 }
 function learning(ctx){
   const root=n('div',undefined,'fy-stack'),tabs=n('nav',undefined,'fy-tabs'),content=n('div',undefined,'fy-stack');
+  root.setAttribute('data-learning-reading','true');
   tabs.setAttribute('aria-label','智能学习中心分区');
   const sections=[
     ['history','历史K线样本'],['manual','人工交易样本'],['verify','战法校验与回测'],['progress','已有学习进度']
@@ -305,7 +307,9 @@ function learning(ctx){
     content.replaceChildren(panes.get(key));
   };
   for(const [key,label] of sections){const control=btn(label,()=>choose(key),'secondary');buttons.set(key,control);tabs.append(control);}
-  root.append(box('战法验证与智能学习中心','授权后自动读取 V6 同步行情。已核对的人工成交回流到短线样本和复盘；本地 CSV 可在当前浏览器分析。'),tabs,content);
+  root.append(box('战法验证与智能学习中心','授权后自动读取 V6 同步行情。已核对的人工成交回流到短线样本和复盘；本地 CSV 可在当前浏览器分析。',
+    n('p','先选择要看的内容：历史行情用于回放，人工成交用于复盘，战法校验用于验证，学习进度用于核对到期和证据状态。','fy-note'),
+    n('p','历史观察结果、模拟研究及未来真实验证独立呈现；未验证的效果不作为模型晋级或交易依据。','fy-note')),tabs,content);
   choose('history');return root;
 }
 function sources(ctx){
@@ -444,7 +448,8 @@ function models(ctx){
     if(!rows.length)cards.append(empty('没有符合筛选的资料','可以清除关键词，或切换任务类别。'));renderCompare();status.textContent='显示 '+rows.length+' / '+catalogue.entries.length+' 项 · 核对日期 '+catalogue.reviewDate+' · 未执行模型。';
   }
   for(const element of [search,category,adoption])element.addEventListener(element===search?'input':'change',render);
-  root.append(box('模型与方法资料库','比较任务、来源、许可和运行条件，不把不同任务合成为收益榜。',summary,toolbar(field('搜索',search),field('任务',category),field('采用状态',adoption)),status),cards,box('并列对照','最多三项；筛选后仍保留当前对照。',toolbar(exportButton,clear,share),shared,comparison));
+  root.setAttribute('data-model-reading','true');
+  root.append(box('模型与方法资料库','比较任务、来源、许可和运行条件，不把不同任务合成为收益榜。',n('p','已采用设计不等于已通过实测；待实测与仅供参考不是已验证的预测能力。对照可查看原许可、固定版本和运行条件，导出保留目录原字段。','fy-note'),summary,toolbar(field('搜索',search),field('任务',category),field('采用状态',adoption)),status),cards,box('并列对照','最多三项；筛选后仍保留当前对照。',toolbar(exportButton,clear,share),shared,comparison));
   const reload=btn('重新读取目录',load);root.firstChild.append(reload);
   async function load(){status.textContent='正在读取公开目录…';reload.disabled=true;try{
     const response=await fetch('/assets/model-library-catalog.json',{credentials:'omit',cache:'no-store',redirect:'error',signal:ctx.signal});if(!response.ok)throw Error('目录读取失败。');const value=await response.json();if(ctx.signal?.aborted)return;

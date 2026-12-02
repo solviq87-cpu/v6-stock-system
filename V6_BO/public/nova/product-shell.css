@@ -205,3 +205,18 @@
 .fayo-app.fy-product-shell .fy-main [aria-label='全域证据缺口台账'] .fy-item{min-width:0;overflow-wrap:anywhere}
 .fayo-app.fy-product-shell .fy-main [data-operations-view] .fy-status:not(:empty){color:var(--product-muted)}
 .fayo-app.fy-product-shell .fy-main [data-gap-kind=conflict]{border-inline-start:3px solid #b42338}
+
+/* Round 7: readable research / risk panels; keep the same source and controls on both entries. */
+.fayo-app.fy-product-shell .fy-main :is([data-learning-reading],[data-model-reading],.fy-risk-action-reading){min-width:0;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-risk-action-reading{border:1px solid var(--product-line);border-radius:8px;padding:12px;margin-block:8px;display:grid;gap:8px}
+.fayo-app.fy-product-shell .fy-main .fy-risk-action-reading h3{margin:0;line-height:1.5}
+.fayo-app.fy-product-shell .fy-main :is([data-learning-reading],[data-model-reading]) .fy-grid{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.fayo-app.fy-product-shell .fy-main :is([data-learning-reading],[data-model-reading]) :is(.fy-grid,.fy-toolbar,.fy-table-wrap,.fy-field){min-width:0;max-width:100%}
+.fayo-app.fy-product-shell .fy-main [data-learning-reading] .fy-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.fayo-app.fy-product-shell .fy-main [data-learning-reading] .fy-tabs button{flex:1 1 150px;white-space:normal;line-height:1.5}
+@media(max-width:620px){
+ .fayo-app.fy-product-shell .fy-main :is([data-learning-reading],[data-model-reading],.fy-risk-action-reading) :is(.fy-grid,.fy-metrics){grid-template-columns:minmax(0,1fr)}
+ .fayo-app.fy-product-shell .fy-main [data-learning-reading] .fy-tabs button{flex:1 1 calc(50% - 6px);min-width:0;min-height:44px}
+ .fayo-app.fy-product-shell .fy-main [data-model-reading] .fy-toolbar{flex-wrap:wrap}
+ .fayo-app.fy-product-shell .fy-main [data-model-reading] .fy-toolbar .fy-field{flex:1 1 100%}
+}

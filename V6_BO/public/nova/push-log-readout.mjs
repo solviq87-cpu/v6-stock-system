@@ -217,7 +217,7 @@ export function projectPushContent(row={}){
 export function validateFeishuDraft(webhook,secret,configured){
  const hook=shortText(webhook),sig=shortText(secret);
  if(!hook&&!configured)return '请输入完整机器人地址';
- if(hook&&!/^https:\/\/open\.feishu\.cn\/open-apis\/bot\/v2\/hook\/[\w-]{8,128}\/?$/.test(hook))return '机器人地址格式不正确，请从飞书复制完整 HTTPS Webhook 地址，不要填写机器人名称或确认码。';
+ if(hook&&!/^https:\/\/open\.feishu\.cn\/open-apis\/bot\/v2\/hook\/[\w-]{8,128}\/?$/.test(hook))return '机器人地址格式不正确，请复制完整的飞书机器人 HTTPS 地址（完整 HTTPS Webhook 地址），不要填写机器人名称或确认码。';
  if(sig.length>512||/[\u0000-\u001f]/.test(sig))return '签名密钥格式不正确，请核对原签名设置。';
  return null;
 }
