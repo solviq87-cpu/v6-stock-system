@@ -128,23 +128,52 @@ export function createClient({onUnauthorized=()=>{},getToken=getSession}={}) {
 // Throttle elapsed time is monotonic, independent of quote/business clocks.
 export function createStateRefreshQueue({read,signal,visible=()=>true,now=()=>globalThis.performance.now(),interval=1000,schedule=setTimeout,cancel=clearTimeout}) {
  let queued=null,active=false,timer=null,last=-Infinity,stopped=false;
+ let queuedCompletion=null,activeCompletion=null;
  const clear=()=>{if(timer!==null){cancel(timer);timer=null;}};
- const stop=()=>{stopped=true;queued=null;clear();signal?.removeEventListener('abort',stop);};
+ const stop=()=>{
+  stopped=true;queued=null;clear();
+  queuedCompletion?.resolve(false);activeCompletion?.resolve(false);
+  queuedCompletion=null;activeCompletion=null;signal?.removeEventListener('abort',stop);
+ };
  const alive=()=>!stopped&&!signal?.aborted;
  async function flush(){
   if(!alive()||active||!queued||(!queued.manual&&!visible()))return;
   const wait=queued.manual?0:Math.max(0,interval-(now()-last));
   if(wait){if(timer===null)timer=schedule(()=>{timer=null;void flush().catch(()=>{});},wait);return;}
-  clear();const job=queued;queued=null;active=true;last=now();
-  try{await read(job);}finally{active=false;void flush().catch(()=>{});}
+  clear();const job=queued,completion=queuedCompletion;queued=null;queuedCompletion=null;
+  active=true;activeCompletion=completion;last=now();
+  try{
+   const result=await read(job);completion?.resolve(alive()&&result!==false);
+   return result;
+  }catch(error){completion?.resolve(false);throw error;}
+  finally{active=false;activeCompletion=null;void flush().catch(()=>{});}
  }
  function request({manual=false,showSuccess=true,invalidate=false,config=false}={}){
-  if(!alive()||(!manual&&!invalidate&&(active||!visible())))return Promise.resolve();
+  if(!alive()||(!manual&&!invalidate&&(active||!visible())))return Promise.resolve(false);
   queued={manual:manual||!!queued?.manual,showSuccess:(manual&&showSuccess)||!!queued?.showSuccess,...(config||queued?.config?{config:true}:{})};
-  return flush();
+  if(!manual)return flush();
+  // Every manual caller in the same queued batch awaits the actual state read,
+  // not just the enqueue operation. One deferred per batch bounds bookkeeping.
+  if(!queuedCompletion){
+   let resolve;const promise=new Promise(done=>{resolve=done;});
+   queuedCompletion={promise,resolve};
+  }
+  const promise=queuedCompletion.promise;void flush().catch(()=>{});return promise;
  }
  if(signal?.aborted)stop();else signal?.addEventListener('abort',stop,{once:true});
- return {request,stop,get pending(){return queued!==null;}};
+ return {request,stop,get pending(){return queued!==null;},get busy(){return active;}};
+}
+
+// Only the newest started read may publish a cache entry for its scope.
+// Finishing a newer request cannot resurrect an older ticket.
+export function createLatestReadGuard(){
+ const turns=new Map();
+ return {
+  begin(key){const token={};turns.set(key,token);return token;},
+  current(key,token){return turns.get(key)===token;},
+  finish(key,token){if(turns.get(key)===token)turns.delete(key);},
+  reset(){turns.clear();}
+ };
 }
 
 // Parse SSE framing, not business payloads. Heartbeats are not invalidations.

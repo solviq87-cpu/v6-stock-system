@@ -1,14 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const {createStateRefreshQueue,createStateEventParser,followStateStream}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
+const {createStateRefreshQueue,createLatestReadGuard,createStateEventParser,followStateStream}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {resolve,promise};};
 const clock=()=>{let at=0,id=0;const timers=new Map();return {now:()=>at,schedule:(fn,ms)=>{timers.set(++id,{fn,at:at+ms});return id;},cancel:i=>timers.delete(i),advance:ms=>{at+=ms;for(const [i,t]of timers)if(t.at<=at){timers.delete(i);t.fn();}},timers};};
 test('events during an in-flight read coalesce into exactly one later read; periodic tick is not queued',async()=>{const c=clock(),first=deferred();let reads=0;const q=createStateRefreshQueue({...c,read:async()=>{if(++reads===1)await first.promise;}});const start=q.request();await q.request();assert.equal(q.pending,false);for(let i=0;i<20;i++)await q.request({invalidate:true});assert.equal(q.pending,true);first.resolve();await start;assert.equal(reads,1);c.advance(1000);await turn();assert.equal(reads,2);assert.equal(q.pending,false);});
 test('event in throttle window is delayed, not discarded',async()=>{const c=clock();let reads=0;const q=createStateRefreshQueue({...c,read:()=>{reads++;}});await q.request();await q.request({invalidate:true});assert.equal(reads,1);c.advance(999);assert.equal(reads,1);c.advance(1);await turn();assert.equal(reads,2);});
 test('hidden invalidations survive until visible full read',async()=>{let visible=false,reads=0;const q=createStateRefreshQueue({interval:0,visible:()=>visible,read:()=>{reads++;}});await q.request({invalidate:true});assert.equal(reads,0);assert.equal(q.pending,true);visible=true;await q.request();assert.equal(reads,1);});
-test('manual refresh retains success intent and bypasses automatic throttle',async()=>{const c=clock(),jobs=[],first=deferred();const q=createStateRefreshQueue({...c,read:async job=>{jobs.push(job);if(jobs.length===1)await first.promise;}});const p=q.request();await q.request({manual:true,showSuccess:false});await q.request({invalidate:true});await q.request({manual:true});first.resolve();await p;await turn();assert.deepEqual(jobs,[{manual:false,showSuccess:false},{manual:true,showSuccess:true}]);});
+test('manual refresh retains success intent and bypasses automatic throttle',async()=>{
+ const c=clock(),jobs=[],first=deferred(),second=deferred();
+ const q=createStateRefreshQueue({...c,read:async job=>{jobs.push(job);await (jobs.length===1?first:second).promise;}});
+ const p=q.request();let completed=false;
+ const manual=q.request({manual:true,showSuccess:false});manual.then(()=>{completed=true;});
+ await q.request({invalidate:true});
+ const joined=q.request({manual:true});assert.equal(joined,manual,'one completion per queued batch');
+ await turn();assert.equal(completed,false,'enqueue is not completion');
+ first.resolve();await p;await turn();assert.equal(completed,false,'prior read is not manual completion');
+ assert.deepEqual(jobs,[{manual:false,showSuccess:false},{manual:true,showSuccess:true}]);
+ second.resolve();assert.equal(await manual,true);assert.equal(completed,true);
+});
 test('abort clears queued work and timers, and old completion cannot launch more reads',async()=>{const c=clock(),controller=new AbortController(),first=deferred();let reads=0;const q=createStateRefreshQueue({...c,signal:controller.signal,read:async()=>{reads++;await first.promise;}});const p=q.request();await q.request({invalidate:true});controller.abort();first.resolve();await p;c.advance(10000);await turn();assert.equal(reads,1);assert.equal(c.timers.size,0);assert.equal(q.pending,false);});
 test('failed read still releases the gate and retains queued invalidation',async()=>{const c=clock(),first=deferred();let reads=0;const q=createStateRefreshQueue({...c,read:async()=>{if(++reads===1){await first.promise;throw Error('fixture');}}});const p=q.request();await q.request({invalidate:true});first.resolve();await assert.rejects(p,/fixture/);c.advance(1000);await turn();assert.equal(reads,2);});
 test('heartbeat and event name alone do not invalidate; split CRLF and multiline data do',()=>{let n=0;const parse=createStateEventParser(()=>n++);parse(': ping\r\n\r\n');parse('event: holding\n\n');assert.equal(n,0);parse('event: confi');parse('g\r');parse('\ndata: a\r\ndata: b\r');assert.equal(n,0);parse('\n\r');parse('\n');assert.equal(n,1);parse('data: x\n\ndata: y\n\n');assert.equal(n,3);});
@@ -78,4 +89,47 @@ test('frozen or backward wall clock cannot starve pending invalidations',async t
   wall=5000;monotonic=1000;callback();await turn();
   assert.equal(reads,2);assert.equal(queue.pending,false);
  }finally{queue.stop();}
+});
+
+
+test('manual waiters settle unsuccessfully on session stop, even if old work is still in flight',async()=>{
+ const controller=new AbortController(),first=deferred();let reads=0;
+ const q=createStateRefreshQueue({signal:controller.signal,read:async()=>{reads++;await first.promise;}});
+ const active=q.request({manual:true}),queued=q.request({manual:true});
+ controller.abort();assert.equal(await active,false);assert.equal(await queued,false);
+ first.resolve();await turn();assert.equal(reads,1);assert.equal(q.pending,false);
+});
+test('manual completion is false on rejected or explicitly failed authoritative read',async()=>{
+ const q=createStateRefreshQueue({read:async()=>{throw Error('fixture');}});
+ assert.equal(await q.request({manual:true}),false);
+ const r=createStateRefreshQueue({read:()=>false});assert.equal(await r.request({manual:true}),false);
+});
+test('newest pool request owns cache publication, even after it has finished',()=>{
+ const guard=createLatestReadGuard(),old=guard.begin('pool:all'),latest=guard.begin('pool:all'),other=guard.begin('trend:all');
+ assert.equal(guard.current('pool:all',old),false);assert.equal(guard.current('pool:all',latest),true);
+ guard.finish('pool:all',old);assert.equal(guard.current('pool:all',latest),true);
+ guard.finish('pool:all',latest);assert.equal(guard.current('pool:all',old),false);
+ assert.equal(guard.current('trend:all',other),true);guard.reset();assert.equal(guard.current('trend:all',other),false);
+});
+test('actual app pool reader cannot overwrite a newer cache or repopulate after route/session cancellation',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const source=readFileSync(new URL('../public/nova/app.js',import.meta.url),'utf8');
+ const start=source.indexOf('async function readPool('),end=source.indexOf('function context(',start);
+ assert.ok(start>=0&&end>start);
+ const session=new AbortController(),route=new AbortController();
+ const sandbox={role:'edit',sessionController:session,state:{trading:false},poolCache:new Map(),poolReadGuard:createLatestReadGuard(),
+  rowsFrom:v=>Array.isArray(v)?v:[],reviewDate:v=>v,DOMException};
+ const read=runInNewContext(source.slice(start,end)+'\nreadPool',sandbox);
+ const old=deferred(),newer={items:[{code:'600002'}],snapshotDay:'20261201'};
+ const earlier=read('pool:all',()=>old.promise,{signal:route.signal});
+ await read('pool:all',()=>newer,{signal:route.signal});old.resolve({items:[{code:'600001'}]});
+ await earlier;assert.equal(sandbox.poolCache.get('pool:all'),newer);
+ const explicitEmpty={items:[],completeForScope:true};await read('pool:all',()=>explicitEmpty);
+ assert.equal(sandbox.poolCache.get('pool:all'),explicitEmpty,'confirmed zero replaces old valid result');
+ const late=deferred(),pending=read('pool:all',()=>late.promise,{signal:route.signal});
+ route.abort();late.resolve(newer);await assert.rejects(pending,{name:'AbortError'});
+ assert.equal(sandbox.poolCache.get('pool:all'),explicitEmpty);
+ const privateLate=deferred(),privatePending=read('pool:all',()=>privateLate.promise);
+ sandbox.sessionController=new AbortController();sandbox.poolCache.clear();sandbox.poolReadGuard.reset();
+ privateLate.resolve(newer);await assert.rejects(privatePending,{name:'AbortError'});assert.equal(sandbox.poolCache.size,0);
 });
