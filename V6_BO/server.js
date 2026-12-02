@@ -6645,6 +6645,15 @@ function opportunityRadar() {
     root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),canWrite:()=>!isReplica()});
   return _opportunityRadar;
 }
+function replaceQueuedWatchObservation(row) {
+  const previous=[...INTRADAY.buf.entries()].find(([,entry])=>entry.row.watchCondition?.key===row.watchCondition.key);
+  if(!previous)return false;
+  const [key,entry]=previous,producer=assistantIntradayProducer();
+  const next=producer.captureRow(row,entry.reservation,[entry]);
+  if(producer.select([next]).rejected.length)return false;
+  INTRADAY.buf.delete(key);INTRADAY.buf.set(row.type+':'+row.code,next);
+  return true;
+}
 function observeOpportunityRadar(now, watchQuotes=[]) {
   opportunityRadar().observe({signals:S.signals,candidates:S.candidatePool,quotes:[...watchQuotes,...Object.values(participationQuotes()).filter(row=>!watchQuotes.some(q=>q.code===row.code))],
     newsReview:reviewRecommendationNews,now});
@@ -6694,7 +6703,7 @@ async function tick() {
     const returnedCodes = new Set(snaps.map(row => row.code));
     for (const code of requestedCodes) if (!returnedCodes.has(code)) S.inflowHistory.delete(code);
     ingestPx(snaps); // 5秒级tick价并入全市场价表（模拟盘成交/估值用最新价）
-    const alerts = [];
+    const alerts = [];let watchChanged=false;
     for(const watched of watchedItems) {
       const q=watchQuotes.find(row=>row.code===watched.code);
       const event=require('./src/core/watch-condition-alert').watchConditionAlert(watched,q,
@@ -6703,8 +6712,9 @@ async function tick() {
         const record={...event,ts:now};
         const frozen=captureProductionSignal(record,event,[],{recordKind:'observation'});
         if(frozen.evidenceArchiveStatus==='archived'){
+          watchChanged=true;
           S.signals.unshift(frozen);if(S.signals.length>dataCapOf('signals'))S.signals.pop();
-          alerts.push({...event,radarFrozen:frozen});
+          if(!replaceQueuedWatchObservation(frozen))alerts.push({...event,radarFrozen:frozen});
         }
       }
     }
@@ -7037,7 +7047,7 @@ async function tick() {
       }
     } catch (e) { console.error('[竞价接近涨停检测]', e && e.message); }
     try{observeOpportunityRadar(now,watchQuotes);}catch{console.warn?.('[opportunity-radar] 状态待核验');}
-    if(alerts.some(row=>row.watchCondition))sseSendEdit('signal',{observed:true});
+    if(watchChanged)sseSendEdit('signal',{observed:true});
     S.loop.lastTick = now;
     S.loop.tickCount++;
     S.loop.lastError = null;

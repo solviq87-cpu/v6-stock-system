@@ -115,12 +115,12 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       const watch=row.watchCondition,watchConfirmed=watch&&watch.expiresAt>now&&fresh&&
         (watch.direction==='above'?price>=watch.price:price<=watch.price);
       const currentConfirmed=watch?watchConfirmed:now-row.lastConfirmedAt<=15000;
-      const notifications=pushes.filter(p=>p.signalRefs?.some(ref=>row.signalIds.includes(ref.signalId)));
+      const notifications=pushes.filter(p=>(p.signalRefs||p.extra?.signalRefs||[]).some(ref=>row.signalIds.includes(ref.signalId)));
       return {...row,kind:row.kind==='invalid'?'invalid':fresh?(row.kind==='observed'&&!currentConfirmed?'waiting':row.kind):'unknown',currentPrice:price,currentQuoteAt:fresh?use.quoteAt:null,
         changeSinceDiscoveryPct:price===null?null:Number(((price/row.firstPrice-1)*100).toFixed(3)),
         currentValid:row.kind==='observed'&&fresh&&currentConfirmed,canTrade:false,probability:null,performanceScope:'observed-price-change-only',
         maxFavorablePct:null,maxAdversePct:null,extremaReason:'完整后续价格路径尚未取得',
-        notifications:notifications.map(p=>({at:p.ts,status:p.status,id:p.id||null})),
+        notifications:notifications.map(p=>{const n=require('../core/notification-delivery-view').projectPushLogDelivery(p);return {at:p.ts,status:n.deliveryLabel,id:p.id||null,receiverConfirmed:n.receiverConfirmed};}),
         waiting:row.conditions.filter(c=>c.satisfied!==true),timeInObservationMs:now-row.firstDiscoveredAt};
     }).sort((a,b)=>(b.kind==='invalid')-(a.kind==='invalid')||b.observedAt-a.observedAt);
     const merged=new Map();

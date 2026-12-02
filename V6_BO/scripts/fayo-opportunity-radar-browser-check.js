@@ -15,7 +15,7 @@ setInterval(async()=>{
   const q={code:'600321',name:'条件验收股票',price,pct:1,volume:100000,amount:1e7,turnover:1,mainInflow:null,
    quoteAt:now-(stage==='stale'?16000:200),receivedAt:now,quoteSource:'tencent',quoteMode:'public-live-unverified',canNotify:true,canTrade:true};
   S.stocks=[];S.candidatePool=[];S.stocksAt=now;em.fetchBatchSnapshot=async codes=>codes.includes(q.code)?[q]:[];
-  await tick();fs.writeFileSync(path.join(__dirname,'radar-result'),JSON.stringify({stage,error:S.loop.lastError}));
+  await tick();fs.writeFileSync(path.join(__dirname,'radar-result'),JSON.stringify({stage,error:S.loop.lastError,queued:[...INTRADAY.buf.values()].map(entry=>({code:entry.row.code,signalId:entry.row.signalId,type:entry.row.type})),signalIds:S.signals.filter(row=>row.watchCondition).map(row=>row.signalId)}));
  }finally{radarBusy=false;}
 },50).unref();
 `;
@@ -46,7 +46,10 @@ setInterval(async()=>{
     if(out)await panel.screenshot({path:path.join(out,value+'-'+width+'.png')});
    }
    const response=(await f.request('/api/state')).body.opportunityRadar,record=response.items.find(r=>r.code==='600321');
-   receipts.push({stage:value,rootSignalId:record.rootSignalId,firstPrice:record.firstPrice,kind:record.kind,currentPrice:record.currentPrice,signalIds:record.signalIds,history:record.history});
+   const queued=JSON.parse(fs.readFileSync(path.join(f.tmp,'radar-result'),'utf8'));
+   assert.equal(queued.error,null);
+   assert.ok(queued.queued.some(entry=>record.signalIds.at(-1)===entry.signalId),'original private queue must retain the archived signal ID');
+   receipts.push({queue:queued.queued,stage:value,rootSignalId:record.rootSignalId,firstPrice:record.firstPrice,kind:record.kind,currentPrice:record.currentPrice,signalIds:record.signalIds,history:record.history});
    const publicResponse=await f.request('/api/state','GET',null,f.viewerToken);
    assert.ok(!publicResponse.body?.opportunityRadar?.items?.some(row=>row.code==='600321'));
   }

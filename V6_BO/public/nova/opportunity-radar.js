@@ -23,7 +23,7 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
    const condition={direction:direction.value,price:Number(price.value),approachDistance:Number(distance.value),expiresAt:at};
    try{const data=await ctx.api('/api/fast-stock-moves/watch',{method:'POST',body:{code:code.value,enabled:true,condition}});if(!data.ok)throw Error(data.error);show(data);result.textContent='已保存并读回价格条件。满足价格条件后仍需独立策略及风险核验。';}
    catch(e){result.textContent=e.message;}
-  }},h('div',{class:'fy-grid two'},h('label',{},'股票代码',code),h('label',{},'价格方向',direction),h('label',{},'观察价格（元）',price),h('label',{},'接近差值（元）',distance),h('label',{style:'grid-column:1/-1'},'截止时间（北京时间）',expires)),h('small',{},'截止时间使用北京时间；接近差值由你设定，单位为元。'),h('button',{type:'submit',class:'fy-button primary'},'保存观察条件'));
+  }},h('div',{class:'fy-grid two'},h('label',{},'股票代码',code),h('label',{},'价格方向',direction),h('label',{},'观察价格（元）',price),h('label',{},'接近差值（元）',distance),h('label',{style:'grid-column:1/-1'},'截止时间（北京时间）',expires)),h('small',{class:'fy-muted'},'截止时间使用北京时间；接近差值由你设定，单位为元。'),h('button',{type:'submit',class:'fy-button primary'},'保存观察条件'));
   const settings=h('details',{class:'fy-details'},h('summary',{},'自定义价格观察'),form,result,list);
   let loaded=false;settings.addEventListener('toggle',()=>{if(!settings.open||loaded||ctx.signal?.aborted)return;loaded=true;
    ctx.api('/api/fast-stock-moves/watch',{signal:ctx.signal}).then(show).catch(error=>{loaded=false;if(!ctx.signal?.aborted)result.textContent=error.message;});});
