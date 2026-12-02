@@ -317,10 +317,60 @@ export function ticker(state,{verifiedOnly=false}={}) {
  const data=state?.dashboard?.indices||[];
  return h('section',{class:'fy-market-ticker fy-index-evidence','aria-label':'指数快照'},Object.entries(labels).filter(([code])=>{if(!verifiedOnly)return true;const r=data.find(x=>x.code===code);return Number.isFinite(r?.price)&&r.price>0&&Number.isFinite(quoteAt(r))&&quoteAt(r)>0&&quoteAt(r)<=Date.now()&&!!(r.quoteSource||r.source||r.quoteProvider);}).map(([code,name])=>{const row=data.find(x=>x.code===code)||{};return h('div',{},h('span',{},name),h('strong',{class:direction(row.pct)},format(row.price)),h('small',{class:direction(row.pct)},percent(row.pct)),h('small',{class:'fy-quote-time'},quoteLabel(row)),h('small',{class:'fy-muted'},'单源观测 · 尚未交叉核验'));}));
 }
+function digestDiscipline(digest) {
+ const item=digest?.idxDisc,day=typeof item?.day==='string'&&/^\d{4}-?\d{2}-?\d{2}$/.test(item.day)?reviewDate(item.day):null;
+ const stamp=day?Date.parse(day+'T00:00:00Z'):NaN;
+ const validDay=Number.isFinite(stamp)&&new Date(stamp).toISOString().slice(0,10)===day&&day<=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+ const signals={entry:'收盘高于前日最高点',exit:'收盘低于前日最低点',flat:'收盘位于前日高低点之间'};
+ const points=[['收盘',item?.close],['前日最高',item?.prevHigh],['前日最低',item?.prevLow]];
+ const knownPoints=points.every(([,value])=>Number.isFinite(value)&&value>0)&&item.prevHigh>=item.prevLow;
+ const sourceSignal=Object.hasOwn(signals,item?.signal)?item.signal:null;
+ const consistent=knownPoints&&sourceSignal===(item.close>item.prevHigh?'entry':item.close<item.prevLow?'exit':'flat');
+ const evidence=item?h('div',{},
+   h('p',{},'原始交易日 '+(day||'缺失')+' · '+(validDay&&consistent?signals[sourceSignal]+'（'+sourceSignal+'）':'指数纪律待核验')),
+   h('p',{},points.map(([label,value])=>label+' '+(Number.isFinite(value)?value.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:20})+(value<=0?'（无效点位）':''):'未提供')).join(' · ')),
+   h('p',{},item.fresh===true?'原摘要标记为近期取得。':item.fresh===false?'原摘要记录已超过更新窗口。':'原摘要更新时间状态未知。')
+ ):h('p',{},'原摘要未提供指数纪律记录。');
+ const status=(value,on,off)=>value===true?on:value===false?off:'未知';
+ const names=Array.isArray(digest?.mainline)?digest.mainline.map(row=>typeof row?.sector==='string'?row.sector.trim():'').filter(Boolean):null;
+ return h('div',{},h('h3',{},'指数纪律'),evidence,h('p',{class:'fy-muted'},'历史日 K 线参考；当前交易权限以账户风控为准。'),
+   h('p',{},'盘面摘要就绪状态：'+status(digest?.ready,'已就绪','未就绪')+' · 定时摘要静默：'+status(digest?.digestSilent,'已开启','已关闭')),
+   h('p',{},'摘要主线：'+(names?.length?names.join('、'):Array.isArray(digest?.mainline)&&!digest.mainline.length?'本次记录 0 个板块':'未提供有效板块')));
+}
+export function marketDigestDetails(ctx) {
+ const output=h('div',{role:'status','aria-live':'polite'});
+ const details=h('details',{id:'fy-market-digest-details',class:'fy-details'},h('summary',{},'指数纪律与原盘面摘要'),output);
+ let request=null,role=ctx.role;
+ function clear(){
+  request?.abort();request=null;output.replaceChildren();
+ }
+ function syncRole(){
+  if(ctx.role!==role){role=ctx.role;clear();details.open=false;}
+ }
+ details.addEventListener('toggle',async()=>{
+  clear();syncRole();
+  if(!details.open||ctx.signal?.aborted||!['edit','view'].includes(role))return;
+  const controller=new AbortController(),readerRole=role;
+  request=controller;
+  const current=()=>request===controller&&details.open&&!ctx.signal?.aborted&&ctx.role===readerRole;
+  output.textContent='正在读取原盘面摘要…';
+  try{
+   const digest=await ctx.api('/api/mobile-digest',{signal:controller.signal});
+   if(!current())return;
+   if(!digest||typeof digest!=='object'||Array.isArray(digest)||digest.ok===false)throw Error('digest unavailable');
+   output.replaceChildren(digestDiscipline(digest));
+  }catch{
+   if(current())output.textContent='原盘面摘要读取失败。收起后重新展开可再试。';
+  }
+ });
+ ctx.signal?.addEventListener('abort',clear,{once:true});
+ ctx.onState?.(syncRole);
+ return details;
+}
 export function renderPulse(route,ctx) {
  if(!route.sub||route.sub==='overview')return renderAllOpportunities(ctx);
  if(route.sub!=='market-overview')return renderMarket(route,ctx);
- const view=h('div',{class:'fy-market-workspace fy-stack'});
+ const view=h('div',{class:'fy-market-workspace fy-stack'}),digest=marketDigestDetails(ctx);
  function paint(){
  const state=ctx.state||{},dashboard=state.dashboard||{},rows=unique(rowsFrom(dashboard.rows)),mood=dashboard.mood||{};
  const counters=[['候选',dashboard.counts?.candidates,'opportunities','all'],['重点跟踪',dashboard.counts?.focused,'opportunities','focused'],
@@ -341,7 +391,7 @@ export function renderPulse(route,ctx) {
   h('div',{class:'fy-briefing-grid'},
    rows.length?section('行情候选','',h('div',{class:'fy-grid two'},rows.slice(0,4).map(row=>stockCard(row,ctx)))):null,
    phase||validBreadth?professionalDetails('原情绪判定与报价样本',phase?h('p',{},(phase.historical?'最近已判定周期 · ':'')+phase.value+' · '+phase.date+' · '+phase.source+' · 取得 '+dateTime(phase.knownAt)):null,
-    validBreadth?h('div',{class:'fy-climate'},h('strong',{},percent(mood.upRatio)),h('span',{},'上涨家数占比 · '+marketDay+' · '+moodSource)):null):null));
+    validBreadth?h('div',{class:'fy-climate'},h('strong',{},percent(mood.upRatio)),h('span',{},'上涨家数占比 · '+marketDay+' · '+moodSource)):null):null),digest);
 
  }
  ctx.onState?.(paint);paint();return view;

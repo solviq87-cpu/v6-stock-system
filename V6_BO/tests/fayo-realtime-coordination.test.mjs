@@ -117,7 +117,7 @@ test('actual app pool reader cannot overwrite a newer cache or repopulate after 
  const start=source.indexOf('async function readPool('),end=source.indexOf('function context(',start);
  assert.ok(start>=0&&end>start);
  const session=new AbortController(),route=new AbortController();
- const sandbox={channelReader:null,role:'edit',sessionController:session,state:{trading:false},poolCache:new Map(),poolReadGuard:createLatestReadGuard(),
+ const sandbox={role:'edit',sessionController:session,state:{trading:false},poolCache:new Map(),poolReadGuard:createLatestReadGuard(),
   rowsFrom:v=>Array.isArray(v)?v:[],reviewDate:v=>v,DOMException};
  const read=runInNewContext(source.slice(start,end)+'\nreadPool',sandbox);
  const old=deferred(),newer={items:[{code:'600002'}],snapshotDay:'20261201'};
@@ -192,6 +192,7 @@ test('actual app state reader preserves a successful transport read when compone
  await turn();
  assert.equal(sandbox.state,received);assert.equal(sandbox.online,true);assert.ok(sandbox.lastRead>0);
  assert.ok(calls.includes('cancel fast')&&calls.includes('invalidate config')&&calls.includes('600002')&&calls.includes('healthy card'));assert.ok(errors.includes('view')&&errors.includes('drawer'));
+ assert.ok(!errors.includes('channels'),'an absent channel reader must not report a callback failure');
  const stamp=sandbox.lastRead;sandbox.api=async()=>[];
  assert.equal(await read({manual:true,showSuccess:false},controller),false);
  assert.equal(sandbox.online,false);assert.equal(sandbox.state,received);assert.equal(sandbox.lastRead,stamp);
@@ -262,11 +263,16 @@ test('network failure falls back but cancellation does not',async()=>{const f=fa
 // Test actual restoration code using controlled pending requests, not a second
 // implementation of the application's session lifecycle.
 const restoreFile=readFileSync(new URL('../public/nova/app.js',import.meta.url),'utf8');
-const restoreStart=restoreFile.indexOf('async function restoreSession(){'),restoreEnd=restoreFile.indexOf('\nvoid restoreSession();',restoreStart);
+const restoreStart=restoreFile.indexOf('async function restoreSession(){');
+const restoreEnd=restoreFile.indexOf('\n}',restoreStart)+2;
 assert.ok(restoreStart>=0&&restoreEnd>restoreStart);
+test('the entry installs one viewport observer before its initial session restoration',()=>{
+ assert.equal(restoreFile.match(/^attachMobileViewport\(\);$/gm)?.length,1);
+ assert.match(restoreFile.slice(restoreEnd),/^\s*attachMobileViewport\(\);\s*void restoreSession\(\);/);
+});
 function restoreFixture(){
  const work=deferred(),calls=[];let requests=0,token='fixture-session';
- const ctx={attachMobileViewport:()=>{},restoreController:null,role:null,gateActionBusy:false,gateGeneration:1,authInfo:null,AbortController,getSession:()=>token,
+ const ctx={restoreController:null,role:null,gateActionBusy:false,gateGeneration:1,authInfo:null,AbortController,getSession:()=>token,
  api:(_path,options)=>{requests++;calls.push(options.signal);return work.promise;},
  enter:async role=>{calls.push(role);ctx.role=role;},showGate:message=>calls.push(message||'gate')};
  const restore=runFastSource(restoreFile.slice(restoreStart,restoreEnd)+'\nrestoreSession',ctx);
@@ -373,7 +379,7 @@ async function channelCardFixture(kind='private',initialReceipt='previous receip
  let busy=false,editable=true;const signal={aborted:false},reads=[],writes=[],notifications=[];
  const node=(tag,props={},...children)=>{
   const listeners=new Map(),attrs=new Map();
-  return {tag,props,children,dataset:{},isConnected:true,disabled:false,value:'',textContent:'',reset(){this.dispatchEvent(new Event('reset'));},setCustomValidity(){},reportValidity(){return true;},
+  return {tag,props,children,isConnected:true,disabled:false,value:'',textContent:'',
    addEventListener(type,fn){const list=listeners.get(type)||[];list.push(fn);listeners.set(type,list);},
    dispatchEvent(event){for(const fn of listeners.get(event.type)||[])fn(event);},
    querySelector(){return busy?{}:null;},replaceChildren(...next){this.children=next;},

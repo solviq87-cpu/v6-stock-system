@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "scope": "offline-client-coordination-synthetic",
+  "sourceSha": "bf538773d161aa2f5879466e927bc902c9808644",
+  "clientSha256": "d2b8620755e32191f80d2b88c6958666a1483906777393c8313b787a20b99386",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "fixture": {
+    "waves": 12,
+    "callers": 20,
+    "delayMs": 8,
+    "payloadRows": 256,
+    "events": 20
+  },
+  "cases": [
+    {
+      "mode": "direct-control",
+      "requests": 240,
+      "parses": 240,
+      "peakConcurrentReads": 20,
+      "syntheticPayloadBytesPerRead": 6836,
+      "syntheticPayloadBytesRead": 1640640,
+      "inputSha256": "cc9fc3e502f9d7709fe5b7ba9fd0ead919c0d26297f00d5526c77139d55626d4",
+      "elapsedMs": 131.084307,
+      "p50WaveMs": 9.785899,
+      "p95WaveMs": 11.925839000000025,
+      "cpuUserMs": 29.276,
+      "cpuSystemMs": 0,
+      "resultsIdentical": true,
+      "realNetworkRequests": 0
+    },
+    {
+      "mode": "joined",
+      "requests": 12,
+      "parses": 12,
+      "peakConcurrentReads": 1,
+      "syntheticPayloadBytesPerRead": 6836,
+      "syntheticPayloadBytesRead": 82032,
+      "inputSha256": "cc9fc3e502f9d7709fe5b7ba9fd0ead919c0d26297f00d5526c77139d55626d4",
+      "elapsedMs": 118.61477999999997,
+      "p50WaveMs": 8.501034999999973,
+      "p95WaveMs": 11.185921000000008,
+      "cpuUserMs": 13.845,
+      "cpuSystemMs": 0,
+      "resultsIdentical": true,
+      "realNetworkRequests": 0
+    }
+  ],
+  "refresh": {
+    "initialRead": 1,
+    "invalidations": 20,
+    "followupReads": 1,
+    "peakConcurrentReads": 1,
+    "firstRevision": 1,
+    "latestRevision": 21,
+    "finalObservedRevision": 21,
+    "latestRevisionPreserved": true,
+    "syntheticThrottleMs": 1000,
+    "realNetworkRequests": 0
+  },
+  "requestReduction": {
+    "before": 240,
+    "after": 12,
+    "saved": 228,
+    "fraction": 0.95
+  },
+  "historicalBaselineCertified": false,
+  "productionPerformanceCertified": false,
+  "deliveryCertified": false,
+  "limitations": [
+    "control is explicitly uncoalesced, not a historical version",
+    "JSON and timer transport are synthetic",
+    "timings and CPU describe this run only",
+    "no market, account, provider, device or production requests"
+  ]
+}

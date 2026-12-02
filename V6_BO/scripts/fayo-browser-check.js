@@ -336,6 +336,7 @@ async function verifyProductReading(page,selector,label,minimum=1){
  assert.ok(result.every(r=>r.contrast!==null&&r.contrast>=4.5),label+' reading contrast: '+JSON.stringify(result));
  return result;
 }
+const geometryFailures=[];
 async function geometry(page,label){
  const result=await page.evaluate(()=>{
   const visible=node=>{const r=node.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(node).visibility!=='hidden';};
@@ -356,13 +357,16 @@ async function geometry(page,label){
  // Keep the real route-level contrast evidence even if another assertion fails.
  const contrast=await page.evaluate(collectTextContrast);
  fs.writeFileSync(path.join(output,'fayo-contrast-'+label.replace(/[^\p{L}\p{N}_.-]/gu,'_')+'.json'),JSON.stringify({label,scope:'visible HTML text on resolvable solid surfaces; SVG, images, gradients and composited backgrounds require review',...contrast},null,2));
- assert.equal(contrast.fail,0,label+' visible text on resolved surfaces must retain readable contrast');
+ const surfaceFailures=contrast.surfaceProfiles.filter(row=>row.status==='fail');
+ if(contrast.fail||surfaceFailures.length)geometryFailures.push({label,reason:'text-contrast',solidFailures:contrast.fail,surfaceFailures});
+ try{
  assert.ok(result.scrollWidth<=result.width+1,label+' never clips content horizontally: '+JSON.stringify(result));
  assert.deepEqual(result.duplicateIds,[],label+' has no duplicate identities');
  assert.equal(result.iframeCount,0,label+' does not embed a previous page');
  assert.equal(result.oldShells,0,label+' does not retain the previous shell');
  assert.match(result.brand,/(?=.*绯曜)(?=.*FAYO)/is,label+' the approved V6 product brand is visible');
  assert.ok(result.brandBox&&result.brandBox.top>=-1&&result.brandBox.left>=0&&result.brandBox.right<=result.width+1&&result.brandBox.height>0,label+' new brand mark and name stay in the visible header: '+JSON.stringify(result.brandBox));
+ }catch(error){geometryFailures.push({label,reason:'route-geometry',message:error.message});}
  return result;
 }
 const primaryProducts={
@@ -520,6 +524,11 @@ const runChecks=async()=>{
    assert.equal(marketPalettes,true,'market evidence retains A-share red rise and green fall');
 
 
+   await contrastFixture.setContent('<body style="background:#fff"><p style="color:white;background:linear-gradient(0deg,rgb(10,20,30),rgb(20,30,40))">bright on dark</p><p style="color:#182333;background:linear-gradient(0deg,rgb(10,20,30),rgb(20,30,40))">dark on dark</p><p style="color:#333;background:linear-gradient(0deg,white,black)">crossing</p><p style="color:white;background:rgba(20,20,20,.94);backdrop-filter:blur(10px)">bounded backdrop</p><svg><text x="0" y="15">tick</text></svg></body>');
+   const profiles=(await contrastFixture.evaluate(collectTextContrast)).surfaceProfiles;
+   for(const expected of ['pass','fail','unresolved'])assert.ok(profiles.some(p=>p.base==='opaque-gradient'&&p.status===expected));
+   assert.ok(profiles.some(p=>p.base==='bounded-filtered-backdrop'&&p.status==='pass'));
+   assert.ok(profiles.some(p=>p.kind==='svg-text'&&p.status==='unresolved'));
   }finally{await contrastFixture.close();}
   const origin='http://127.0.0.1:'+server.address().port;
   const widths=process.env.FAYO_UI_WIDTHS?process.env.FAYO_UI_WIDTHS.split(',').map(Number) :[320,390,402,768,1366,1920];
@@ -1251,7 +1260,8 @@ const runChecks=async()=>{
   const oldResources=resources.filter(resource=>/\/assets\/(?:app|terminal-dashboard|unified-workspace|original-workspace|v6-design|reference-match)\.(?:js|css)/.test(resource));
   assert.deepEqual(oldResources,[],'new frontend never loads the previous frontend');
   assert.ok(resources.some(resource=>resource.startsWith('/nova/app.js'))&&resources.some(resource=>resource.startsWith('/nova/fayo.css')),'the actual new product assets loaded');
-  fs.writeFileSync(path.join(output,'fayo-browser-report.json'),JSON.stringify({scope:'real new FAYO modules and CSS; synthetic isolated HTTP only; no actual account/market/physical-device certification',report,requests,resources,performanceScope:'isolated navigation wall time to authenticated home; not production latency or a cross-device benchmark'},null,2));
+  fs.writeFileSync(path.join(output,'fayo-browser-report.json'),JSON.stringify({scope:'real new FAYO modules and CSS; synthetic isolated HTTP only; no actual account/market/physical-device certification',report,requests,resources,geometryFailures,performanceScope:'isolated navigation wall time to authenticated home; not production latency or a cross-device benchmark'},null,2));
+  assert.deepEqual(geometryFailures,[],'Measured browser layout or contrast regressions; see fayo-browser-report.json');
   console.log('FAYO native product: '+report.length+' scenarios across '+widths.length+' viewport widths passed; report and synthetic-data screenshots '+output);
  }finally{if(heldAnalysisReply){heldAnalysisReply();heldAnalysisReply=null;}if(heldMarksReply){heldMarksReply();heldMarksReply=null;}await browser?.close();await new Promise(resolve=>server.close(resolve));}
 };

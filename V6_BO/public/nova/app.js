@@ -92,15 +92,14 @@ const fastMoveListeners=new Set();
 let fastFrame=null,fastRequest=null,fastReadMonotonic=-Infinity;
 const transportMonitor=createTransportMonitor();
 const client=createClient({monitor:transportMonitor,onUnauthorized:()=>logout('本次授权已失效，请重新登录。')});
-let configReads=null;
-let channelReader=null;
+let channelReader=null,configReads=null;
 const revisionHints=createRevisionHintGate();
 const api=(path,options={})=>{
- const reads=configReads;
  if(path==='/api/settings/feishu'&&options.method==='POST'&&['save','disable','confirm'].includes(options.body?.action)){
   const end=channelReader?.beginChange();
   return client.api(path,options).finally(()=>end?.());
  }
+ const reads=configReads;
  if(path!=='/api/config'||!reads)return client.api(path,options);
  const method=(options.method||'GET').toUpperCase();
  if(method==='GET'&&Object.keys(options).every(key=>key==='method'||key==='signal'))return reads.request(options.signal);
@@ -474,7 +473,11 @@ async function readState({manual,showSuccess,config=false},controller) {
  cancelFastRead();
  // Configuration reads are independent of market snapshot success and still
  // pass the original protected API and revision checks.
+ let channelsRefreshed=false;
  const syncConfig=()=>{
+  runReadConsumer(()=>{
+   if(channelReader?.hasSubscribers()){channelsRefreshed=true;return channelReader.refresh(true);}
+  },[],{active,report:reportReadFailure('channels')});
   // Never satisfy a newer invalidation with a pre-event response.
   configReads?.invalidate();
   runReadConsumer(()=>readFavoriteWorkspaces(controller.signal),[],{active,report:reportReadFailure('favorites')});
@@ -482,6 +485,7 @@ async function readState({manual,showSuccess,config=false},controller) {
  };
  if(config&&role==='edit'){revisionHints.shouldRead(state?.configRevisionHint,favoritesRevision,{force:true});syncConfig();}
  if(!active())return false;
+ const oldState=state;
  let incoming,next;
  try{
   incoming=await api('/api/state',{signal:controller.signal});
@@ -495,8 +499,11 @@ async function readState({manual,showSuccess,config=false},controller) {
   next=retainMarket(state,incoming);
  }catch(error){
   if(!active())return false;
-  online=false;channelReader?.runtimeChanged();
-  if(channelReader?.hasSubscribers())void channelReader.refresh(manual);
+  online=false;
+  runReadConsumer(()=>{
+   channelReader?.runtimeChanged();
+   if(!channelsRefreshed&&channelReader?.hasSubscribers())return channelReader.refresh(manual);
+  },[],{active,report:reportReadFailure('channels')});
   runReadConsumer(snapshotStatus,[],{active,report:reportReadFailure('connection label')});
   if(manual)runReadConsumer(()=>notify(error.message,'error'),[],{active,report:reportReadFailure('notification')});
   return false;
@@ -504,11 +511,12 @@ async function readState({manual,showSuccess,config=false},controller) {
  if(!active())return false;
  // Only an accepted authority read updates transport freshness. A local
  // component exception must never be reported as a failed server request.
- const oldState=state;
  state=next;lastRead=Date.now();lastReadMonotonic=performance.now();online=true;
- if(channelReader?.hasSubscribers())void channelReader.refresh(manual||oldState?.wecomReady!==state?.wecomReady||oldState?.feishuSecReady!==state?.feishuSecReady);
  // A missed event can be repaired by the next ordinary authority snapshot.
  if(!config&&role==='edit'&&revisionHints.shouldRead(incoming.configRevisionHint,favoritesRevision))syncConfig();
+ runReadConsumer(()=>{
+  if(!channelsRefreshed&&channelReader?.hasSubscribers())return channelReader.refresh(manual||oldState?.wecomReady!==state?.wecomReady||oldState?.feishuSecReady!==state?.feishuSecReady);
+ },[],{active,report:reportReadFailure('channels')});
  runReadConsumer(()=>{
   for(const row of [...rowsFrom(incoming.dashboard?.rows),...rowsFrom(incoming.pool),...rowsFrom(incoming.ztPool)])
    runReadConsumer(()=>quoteTrail.add(row),[],{active,report:reportReadFailure('quote trail')});
@@ -557,11 +565,16 @@ function logout(message='') {
  configReads?.stop();configReads=null;revisionHints.reset();
  favorites=[];favoritesRevision=null;favoritesReadTurn++;configListeners.clear();recentWorkspaces.length=0;
  decisionSelection=null;decisionPayload=null;decisionPending=null;decisionReadAt=0;decisionDataListeners.clear();decisionListeners.clear();viewMemories.clear();activeViewKey='';for(const key of Object.keys(decisionPools))delete decisionPools[key];
- gateGeneration++;role=null;state=null;channelReader?.invalidate('会话已结束');channelReader=null;refreshQueue?.stop();refreshQueue=null;lastRead=0;lastReadMonotonic=-Infinity;fastFrame=null;fastRequest=null;fastReadMonotonic=-Infinity;quoteTrail.clear();poolReadGuard.reset();poolCache.clear();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
+ gateGeneration++;role=null;state=null;
+ channelReader?.invalidate('会话已结束');channelReader=null;
+ refreshQueue?.stop();refreshQueue=null;lastRead=0;lastReadMonotonic=-Infinity;fastFrame=null;fastRequest=null;fastReadMonotonic=-Infinity;quoteTrail.clear();poolReadGuard.reset();poolCache.clear();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
 }
 async function enter(nextRole) {
  cancelRestore();gateActionBusy=false;
- gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();transportMonitor.reset();revisionHints.reset();const controller=sessionController;channelReader?.invalidate('会话已切换');channelReader=createChannelStatusReader({active:()=>role==='edit'&&navigator.onLine!==false&&!controller.signal.aborted,read:options=>client.api('/api/settings/feishu',options)});configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:job=>readState(job,controller)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
+ gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();transportMonitor.reset();revisionHints.reset();const controller=sessionController;
+ channelReader?.invalidate('会话已切换');
+ channelReader=createChannelStatusReader({active:()=>role==='edit'&&navigator.onLine!==false&&!controller.signal.aborted,read:options=>client.api('/api/settings/feishu',options)});
+ configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:job=>readState(job,controller)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(false);if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
  // The existing snapshot endpoint is an internal read, not a provider poll.
  // Closed sessions still need authorization, task and business state refresh.
  poll=createSnapshotPoller({signal:controller.signal,
@@ -748,8 +761,8 @@ addEventListener('hashchange',event=>{
 addEventListener('beforeunload',event=>{
  if(pendingSettings()){event.preventDefault();event.returnValue='';}
 });
-addEventListener('offline',()=>{channelReader?.invalidate('网络已断开，配置待核验');online=false;cancelFastRead();if(role){transportMonitor.observe('fault','network');transportMonitor.observe('retry',null);}snapshotStatus();});
-addEventListener('online',()=>{if(!role&&getSession())void restoreSession();else if(channelReader?.hasSubscribers())void channelReader.refresh(true);});
+addEventListener('offline',()=>{online=false;cancelFastRead();channelReader?.invalidate('网络已断开，配置待核验');if(role){transportMonitor.observe('fault','network');transportMonitor.observe('retry',null);}snapshotStatus();});
+addEventListener('online',()=>{if(!role&&getSession())void restoreSession();});
 document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&role){event.preventDefault();openSearch();}});
 async function restoreSession(){
  if(role||gateActionBusy||restoreController)return;

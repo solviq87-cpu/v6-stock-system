@@ -99,8 +99,13 @@ const server=http.createServer((req,res)=>{
    await page.getByText('隔离网关受理',{exact:true}).waitFor();
    assert.equal(await page.getByText('隔离历史失败',{exact:true}).count(),0,'sent-only list uses server filter');
    assert.equal(await failureTime.innerText(),failedAt,'sent-only filter preserves unfiltered failure diagnostics');
+   const dayInput=page.locator('input[name=push-day]');
+   await dayInput.fill('2027-01-16');
+   await page.getByText('本次筛选没有匹配记录',{exact:true}).waitFor();
+   assert.equal(await failureTime.innerText(),failedAt,'empty date slice cannot erase original failure');
    await page.evaluate(()=>{window.sentHistoryFailure=true;});
-   await page.getByRole('button',{name:'重新读取',exact:true}).click();
+   await dayInput.fill('2027-01-15');
+   await page.getByText('暂时无法读取',{exact:true}).waitFor();
    await page.getByText('历史流水读取失败或字段缺失，请重新读取。',{exact:true}).waitFor();
    await page.getByText('历史受理和失败仅来自本次读取的流水范围，不代表当前通道健康。',{exact:true}).waitFor();
    assert.equal(await failureTime.innerText(),failedAt,'list failure does not erase successful diagnostic read');
@@ -109,6 +114,9 @@ const server=http.createServer((req,res)=>{
    await page.getByText('隔离网关受理',{exact:true}).waitFor();
    await page.getByText('历史流水暂不可用，不影响当前配置读取。',{exact:true}).waitFor();
    assert.equal(await failureTime.innerText(),'时间未知','failed diagnostic does not reuse stale success');
+   await dayInput.fill('2027-01-16');
+   await page.getByText('本次筛选没有匹配记录',{exact:true}).waitFor();
+   assert.equal(await failureTime.innerText(),'时间未知','empty dated list cannot recover unavailable diagnostics');
    await page.evaluate(()=>{window.fullHistoryFailure=false;});
   }
   for(const width of [1366,390]){

@@ -5,14 +5,30 @@
   "scope": "117 endpoint/action capabilities from the existing desktop/mobile/research applications, plus supplemental state-field observations. This is an implementation migration review, not a claim that all production flows passed.",
   "count": 117,
   "summary": {
-    "native_form": 100,
-    "consolidated": 3,
+    "native_form": 101,
+    "consolidated": 2,
     "advanced_input": 14
   },
   "implementationSummary": {
-    "implementedAgainstOriginalEndpoint": 114,
-    "consolidatedIntoSharedCurrentEndpoint": 3,
+    "implementedAgainstOriginalEndpoint": 115,
+    "consolidatedIntoSharedCurrentEndpoint": 2,
     "notImplemented": 0
+  },
+  "supplementalReview": {
+    "date": "2026-12-02",
+    "scope": "digest-only",
+    "originalSummary": {
+      "summary": {
+        "native_form": 100,
+        "consolidated": 3,
+        "advanced_input": 14
+      },
+      "implementationSummary": {
+        "implementedAgainstOriginalEndpoint": 114,
+        "consolidatedIntoSharedCurrentEndpoint": 3,
+        "notImplemented": 0
+      }
+    }
   },
   "statusDefinitions": {
     "native_form": "Reachable native route, control, endpoint and payload reviewed statically.",
@@ -89,15 +105,15 @@
       "role": "view",
       "payload": null,
       "native": {
-        "file": "V6_BO/public/nova/app.js",
-        "route": "#/pulse/overview",
-        "control": "renderPulse",
-        "status": "consolidated",
-        "note": "Mobile and desktop use the same /api/state dashboard. The old mobile-only transport is not called.",
-        "staticConfidence": "medium",
-        "line": 107,
-        "verification": "source_action_and_payload_review_only",
-        "runtime": "not_exercised_by_this_audit"
+        "file": "V6_BO/public/nova/market.js",
+        "route": "#/pulse/market-overview",
+        "control": "marketDigestDetails",
+        "status": "native_form",
+        "note": "The native market disclosure reads the original role-scoped GET /api/mobile-digest on demand. It shows dated index discipline, original reference levels and signal, market readiness, leading sectors and the scheduled digest mute setting. Historical observations have no order authority.",
+        "staticConfidence": "high",
+        "line": 340,
+        "verification": "source_binding_and_original_http_browser_fixture",
+        "runtime": "Isolated editor and viewer Chromium fixtures verified the original historical fields. The native settings control saved and read back digestSilent in both directions. Live market, physical devices and external delivery require separate evidence."
       }
     },
     {
