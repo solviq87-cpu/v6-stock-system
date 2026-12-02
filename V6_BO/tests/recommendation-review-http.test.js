@@ -20,9 +20,10 @@ test('real authenticated auction preview keeps same-row review through capture a
   const account=()=>{const salt=crypto.randomBytes(16).toString('hex');return {salt,hash:crypto.scryptSync('fixture-only',salt,32).toString('hex'),devices:{}};};
   const access=account();access.view=account();access.devices[digest(editor)]={role:'edit',ts:at};access.view.devices[digest(viewer)]={role:'view',ts:at};
   fs.writeFileSync(path.join(tmp,'access.json'),JSON.stringify(access));
+  // Disposable vendor-format input exercising the original Eastmoney opening-field contract.
   const rows=Array.from({length:501},(_,i)=>({code:String(600000+i),name:'正常股票'+i,price:10.2,open:10.2,preClose:10,pct:2,
    amount:2e8,volume:1e6,turnover:5,floatCap:1e10,mainPct:2,mainInflow:1e8,listedDate:'2000-01-01',sector:'半导体',
-   quoteAt:at-1000,receivedAt:at,quoteSource:'vendor-original',quoteMode:'public-live-unverified',canNotify:true}));
+   quoteAt:at-1000,receivedAt:at,quoteSource:'eastmoney',quoteMode:'public-live-unverified',canNotify:true}));
   const rowsFile=path.join(tmp,'source-rows.json');fs.writeFileSync(rowsFile,JSON.stringify(rows));
   const preload=`const fs=require('node:fs'),NativeDate=Date;global.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[${at}]));}static now(){return ${at};}};
 const em=require('./em.js');em.fetchAllStocks=async()=>JSON.parse(fs.readFileSync('./source-rows.json','utf8'));em.fetchAuctionTicks=async()=>[];

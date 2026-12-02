@@ -753,7 +753,7 @@ export function renderOpportunities(route,ctx) {
  }
  async function load(append=false,background=false) {
   paintOpening();
-  if(auctionHost&&background&&readingBoard===board)return;
+  if((auctionHost||active[0]==='matches')&&background&&readingBoard===board)return;
   const state=ctx.state||{},turn=++loadGeneration,requestedBoard=board;
   readingBoard=board;
   paintFastMoves();
@@ -772,9 +772,15 @@ export function renderOpportunities(route,ctx) {
     if(auctionHost&&data?.auctionObservations){endpointAuction=data.auctionObservations;paintOpening();}
     if(!(state.closeSession&&data.status==='pending')&&!(state.closeSession&&data.status==='unknown'))requirePoolReady(data);
     if(append&&snapshotIdentity&&data.snapshotId&&data.snapshotId!==snapshotIdentity){cursor='';ctx.notify('扫描快照已更新，将读取新的第一页');load(false);return;}
-    snapshotIdentity=data.snapshotId||snapshotIdentity;
-    const incoming=unique(rowsFrom(data.items||data)).map(row=>data.forwardTracking&&!row.forwardTracking?{...row,forwardTracking:data.forwardTracking}:row);current=append?unique([...current,...incoming]):incoming;
-    cursor=data.nextCursor||'';loadMore.hidden=!data.hasMore;
+    const sameSnapshot=active[0]==='matches'&&!!snapshotIdentity&&data.snapshotId===snapshotIdentity;
+    const incoming=unique(rowsFrom(data.items||data)).map(row=>data.forwardTracking&&!row.forwardTracking?{...row,forwardTracking:data.forwardTracking}:row);
+    // A refresh of the immutable first page must not discard a user's later pages.
+    const retainPages=!append&&sameSnapshot&&current.length>incoming.length;
+    snapshotIdentity=data.snapshotId||'';
+    if(!retainPages){
+     current=append?unique([...current,...incoming]):incoming;
+     cursor=data.nextCursor||'';loadMore.hidden=!data.hasMore;
+    }
    }
    if(ctx.signal.aborted||turn!==loadGeneration)return;
    strategyIssue='';

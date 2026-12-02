@@ -6096,6 +6096,7 @@ async function captureAuction(force) {
   inferZTProb();
   logAuctionSignals(_tickMap);   // ①-4：竞价信号留档（含竞价分时），供复盘 UI 同屏归因
   saveAuctionSnapshot();   // mp 轮：竞价快照落盘（盘后重启可恢复，#327 巡检⑥不再误报"无归属日"）
+  return S.auction;
 }
 
 // ⛔ 「板块 N 只涨停」这个数量词指的是哪一天的涨停？（2026-10-08 dc 轮）
@@ -6427,7 +6428,7 @@ function inferZTProb() {
 // hn 轮：用户质疑"竞价推送是马后炮补的"——统一在竞价家族推送正文加"开盘前选出·非盘中追涨"标注 + 真实快照时间，
 // 让一眼看出是前置信号（竞价推送全在 09:15-09:25 发出，09:30 才开盘、涨停只能在盘中发生，发出时票根本还没涨停）。
 function auctionFrontRunNote(timeStr) {
-  return `\n⏰ 开盘前竞价时段(09:15-09:25)虚拟匹配价选出 · 非盘中追涨${timeStr ? '（快照 ' + String(timeStr) + '）' : ''}；09:30 开盘后才知能否真涨停，本推送不等同买入建议。`;
+  return '\n开盘后应按新的价格、流动性与风险复核参与条件。'+(timeStr?'竞价记录时点 '+String(timeStr)+'。':'');
 }
 
 function buildAuctionStrongMessage(topN) {
@@ -6447,38 +6448,25 @@ function buildAuctionStrongMessage(topN) {
   }
   const ds = (au && au.date) || ((typeof todayStr === 'function') ? todayStr() : '');
   const dstr = ds ? `${ds.slice(0, 4)}-${ds.slice(4, 6)}-${ds.slice(6, 8)}` : '';
-  const _amtTip = au.amtReliable === false ? '（非竞价窗口·成交额为当日累计值，仅作参考）' : '';
-  let msg = `═══ 🔥 竞价强势票 · 选股逻辑与涨停概率 ═══\n${dstr} ${au.time || ''} · 有效样本 ${au.validCount || 0} 只 · 取价口径 ${au.pxSrc || '开盘价'}${_amtTip}\n`;
+  const _amtTip = au.amtReliable === false ? '（匹配量额待最终成交核验）' : '';
+  let msg = `═══ 🔥 竞价强势票 · 选股依据与风险 ═══\n${dstr} ${au.time || ''} · 有效样本 ${au.validCount || 0} 只 · 取价口径 ${au.pxSrc || '开盘价'}${_amtTip}\n`;
   list.forEach((x, i) => {
     const zi = map[x.code];
-    const prob = zi ? zi.prob : null;
-    const reason = (zi && zi.reason) || pickLogic(x) || '竞价放量高开';
-    // 后续上涨概率：复用盘中同一套口径（主力净占比 + 命中因子数 + 涨幅过高扣分）
-    let rise = null;
-    try {
-      rise = riseProbOf({ pct: x.auctionPct || 0, mainPct: x.mainPct || 0 }, {
-        condCount: String(reason).split('+').length,
-        goodHit: /利好/.test(reason)
-      });
-    } catch {}
+    const reason = (zi && zi.reason) || pickLogic(x) || '具体规则依据待核验';
     let risk = '';
     try {
       risk = riskNoteOf({ pct: x.auctionPct || 0, mainPct: x.mainPct || 0 }, { badHit: false });
     } catch {}
-    const stop = (x.price > 0) ? (x.price * 0.97).toFixed(2) : '';
+
     const amt = !Number.isFinite(x.auctionAmount) ? '待核验' : x.auctionAmount >= 1e8 ? (x.auctionAmount / 1e8).toFixed(2) + '亿'
       : (x.auctionAmount || 0) >= 1e4 ? Math.round(x.auctionAmount / 1e4) + '万' : (x.auctionAmount || 0) + '元';
-    const mi = (x.mainInflow || 0) >= 1e8 ? (x.mainInflow / 1e8).toFixed(2) + '亿'
+    const mi = !Number.isFinite(x.mainInflow)?'未知':x.mainInflow >= 1e8 ? (x.mainInflow / 1e8).toFixed(2) + '亿'
       : (x.mainInflow || 0) >= 1e4 ? Math.round(x.mainInflow / 1e4) + '万' : (x.mainInflow || 0) + '元';
-    msg += `\n${i + 1}️⃣ ${x.name}(${x.code}) 竞价${(x.auctionPct || 0) > 0 ? '+' : ''}${x.auctionPct}% 额${amt}${au.amtReliable === false ? '(累计)' : ''} 主力${(x.mainInflow || 0) > 0 ? '+' : ''}${mi}\n`;
-    // ⛔ 竞价推断赌的是【当日】封板（inferZTProb 注释：竞价分 → 今日涨停概率），与复盘/板块异动的"次日"不是一回事；
-    //    「后续上涨概率」则是被按 sig.nd 回验的口径（次日最高涨≥HIT_THR%）—— 三个百分数，三件事。
-    msg += `   🎯 涨停概率 ${prob == null ? '—' : prob + '%'}${probTag('ztToday', prob)}`
-      + (rise != null ? ` · ${probDef('up3Next')}概率 ${rise}%` : '')
-      + (zi && zi.score != null ? ` · 竞价分 ${zi.score}` : '') + '\n';
+    msg += `\n${i + 1}️⃣ ${x.name}(${x.code}) 竞价${(x.auctionPct || 0) > 0 ? '+' : ''}${x.auctionPct}% 额${amt}${au.amtReliable === false ? '(累计)' : ''} 供应商资金净额${(x.mainInflow || 0) > 0 ? '+' : ''}${mi}\n`;
+    msg += '   研究状态 · 当日封板预测尚待独立校准'+(Number.isFinite(zi?.score)?' · 竞价分 '+zi.score:'')+'\n';
     msg += `   📌 选股逻辑：${reason}\n`;
     const rk = [zi && zi.risk, risk].filter(Boolean).join(' | ');
-    msg += `   ⚠️ ${rk || '暂无明显风险信号'}${stop ? ` · 参考止损 ${stop}${stopRefNote()}` : ''}\n`;
+    msg += `   ⚠️ ${rk || '逐股风险待核验'}\n`;
   });
   msg += '\n说明：当日封板模型估值来自竞价评分映射与风险修正，未经独立样本外校准，非承诺收益；'
     + '\n竞价未撮合前取虚拟匹配价（可撤单，越接近 9:25 越准），9:25 后取法定开盘价；'
@@ -6566,15 +6554,9 @@ function buildAuctionAlertMessage(au, manual) {
   });
   zi = _ziDedup.slice(0, 6); // 阈值由 AUCZT_PUSH_PROB 定（面板 panelNotes().ztInferN 同读这一处）
   // ⛔ 2026-10-28：标题不许再写「回测概率>55%」—— 55 是永假闸（auczt 封顶 45），且 18% 也不是回测胜率。
-  if (zi.length) msg += '\n\n【🔥 涨停推断 · 模型概率≥' + AUCZT_PUSH_PROB + '%】\n' + zi.map(x =>
-    // ⛔ 2026-10-07 补（本轮角度：数据血缘）：这批竞价推断票不走 govFilter/govTake，
-    //    因此从来没有 `_fz`，文案里的"涨停概率"是模型原值 —— 与补涨龙/大单那些模块
-    //    （显示的是学后胜率）不是同一个口径。这里补算一次融合值再交给 fuseLine，
-    //    ⚠ 只算不登记（样本由 logSignal 那条链路负责，别重复入学习库）。
-    (x._fz = x._fz || fusedProb(x.code, x.name || '', krowsOf(x.code), 'auczt', x.prob),
-      `▪ ${x.name}(${x.code}) 涨停概率${x.prob}%${probTag('ztToday', x.prob)} 竞价${x.auctionPct > 0 ? '+' : ''}${x.auctionPct}%\n  推断依据: ${x.reason}${x.themeStrength ? `｜板块:${x.themeStrength}(${x.themeScore})·持久度:${x.persist}` : ''}${fuseLine(x)}`)).join('\n')
-    // ⛔ 概率诚实化（铁律）：18% 是入选线不是命中率承诺，实测分档必须一起给，否则用户会把「模型概率」当保证
-    + '\n（模型估值非回测胜率；竞价分 50+ 档实测当日封板率 28%~46%，非承诺）';
+  if (zi.length) msg += '\n【当日封板研究 · 原策略筛选】\n' + zi.map(x=>
+    `▪ ${x.name}(${x.code}) · 竞价涨幅 ${x.auctionPct}% · ${x.reason||'原始依据待核验'}`).join('\n')
+    +'\n封板模型尚缺本范围独立校准结果，开盘后复核。';
   if (!strong.length && !secs.length && !zi.length) msg += `⚠️ 竞价快照有效样本仅 ${readyCount} 只，内容为空（行情源未刷新出竞价结果）`;
   if (!isLate) msg += auctionFrontRunNote(au.time);
   return msg;
@@ -6659,10 +6641,11 @@ async function tick() {
     let watch = [];
     try { watch = fastStockWatch.read().map(item => item.code); }
     catch { /* A damaged optional watch must not stop the holding patrol. */ }
-    const plan = monitorPlan(PAPER, S.candidatePool, S.sectors, S.loop.monitorNextOffset, watch, {rows:S.stocks,receivedAt:S.stocksAt,now:Date.now()});
+    const plan = monitorPlan(PAPER, S.candidatePool, S.sectors, S.loop.monitorNextOffset, watch, {rows:S.stocks,receivedAt:S.stocksAt,now:Date.now(),afterCode:S.loop.monitorDiscoveryCursor});
     const codes = plan.codes;
     monitorCodes = plan.strategyCodes;
     S.loop.monitorNextOffset = plan.nextOffset;
+    S.loop.monitorDiscoveryCursor = plan.nextDiscoveryCode;
     S.loop.monitor = monitorCoverage(plan, [], Date.now(), 'fetching');
     // A capacity-deferred symbol is a sampling gap, not an uninterrupted funds window.
     const requestedCodes = new Set(plan.strategyCodes);
@@ -20868,8 +20851,7 @@ async function init() {
     (async () => {
       try {
         // ⚠️ force=true：必须重新拉快照，9:25 的竞价结果不能用 6 分钟前的旧数据
-        try { await captureAuction(true); } catch {}
-        const au = S.auction;
+        const au=await captureAuction(true).catch(()=>null);
         const readyCount = (au && au.validCount) || 0;
         // ⛔ 2026-10-28 修（跨日串档 · 自检①的推送侧）：这里只校验样本数、不校验快照归属日 ——
         //    而“昨日快照”的 validCount 同样是几千只。一旦今天 9:25 全量重拉失败（限流退避可到 120s），
@@ -24090,7 +24072,8 @@ function handle(req, res, u, body) {
     // dry=同步返回预览（便于核对文案）；真发=秒回 pending + 后台异步，
     // 避免东财慢的时候（实测最长 40s）把线上网关拖到 504。
     if (aDry) {
-      captureAuction(true).catch(() => {}).then(() => {
+      captureAuction(true).catch(() => null).then(current => {
+        if(!current||current!==S.auction)return json(res,{ok:false,error:'本轮未取得有效竞价证据，当前精选待核验'});
         const msg = buildAuctionStrongMessage(aTop);
         if (!msg) return json(res, { ok: false, error: '竞价强势票为空（有效样本 ' + ((S.auction && S.auction.validCount) || 0) + ' 只，可能还没到竞价时段）' });
         return json(res, {
@@ -24107,7 +24090,8 @@ function handle(req, res, u, body) {
     json(res, { ok: true, pending: true, note: '正在重抓竞价快照并推送，约 10~40 秒后在「📋 推送流水」看结果' });
     (async () => {
       try {
-        await captureAuction(true);
+        const current=await captureAuction(true);
+        if(!current||current!==S.auction)return;
         const msg = buildAuctionStrongMessage(aTop);
         if (!msg) throw new Error('竞价强势票为空（有效样本 ' + ((S.auction && S.auction.validCount) || 0) + ' 只）');
         // ⛔ 2026-10-08 修：用户要求"竞价推送全部走私密通道" —— 竞价强势票改私密机器人
@@ -24131,8 +24115,7 @@ function handle(req, res, u, body) {
     try { const b4 = JSON.parse(body || '{}'); sTok = b4.token || ''; sDry = b4.dry === true; } catch {}
     if (!sTok) sTok = (u.searchParams && u.searchParams.get('token')) || '';
     if (!requireEditor(res, sTok, req)) return;
-    captureAuction(true).catch(() => {}).then(() => {
-      const au = S.auction;
+    captureAuction(true).catch(() => null).then(au => {
       const readyCount = (au && au.validCount) || 0;
       // ⛔ 2026-10-28 修（与自动闸门同一把尺子）：手动补发也必须认快照归属日 —— 否则盘前/数据源挂掉时，
       //    会把恢复出来的昨日快照按「📯 9:25 竞价异动（手动补发）」发出去，比自动版更容易骗过人。

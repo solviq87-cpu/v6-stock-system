@@ -81,8 +81,9 @@ async function revealEvidence(target){
    await paperPane().getByRole('button',{name:'刷新账户',exact:true}).waitFor();assert.equal(account.cash,account.initial);assert.deepEqual(account.positions,[]);
    report.cases.push({id:'paper.read',width,cash:account.cash,initial:account.initial,positions:0,nativeAccountVisible:true});
    const paperAction=async(control,action)=>{
-    const accepted=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/paper'&&r.request().method()==='POST'&&r.request().postDataJSON().action===action);
-    await control.click();const review=page.getByRole('alertdialog');await review.getByRole('button',{name:'确认执行',exact:true}).click();const body=await(await accepted).json();assert.equal(body.ok,true,JSON.stringify(body));await review.waitFor({state:'detached'});
+    await control.click();const review=page.getByRole('alertdialog');
+    const [accepted]=await Promise.all([page.waitForResponse(r=>new URL(r.url()).pathname==='/api/paper'&&r.request().method()==='POST'&&r.request().postDataJSON().action===action),review.getByRole('button',{name:'确认执行',exact:true}).click()]);
+    const body=await accepted.json();assert.equal(body.ok,true,JSON.stringify(body));await review.waitFor({state:'detached'});
     const fresh=await paperRead(),persisted=(await f.request('/api/research/order-account','POST',{accountId:'pool',action:'read'})).body;
     assert.equal(persisted.ok,true);assert.equal(persisted.result.account.cash,fresh.cash);assert.ok(fs.existsSync(path.join(f.tmp,'data/order-accounts/pool.json')));return{fresh,body,revision:persisted.result.revision};
    };

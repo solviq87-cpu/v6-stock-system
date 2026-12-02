@@ -89,3 +89,17 @@ test('official auction calculation rejects ordinary prices, stale sessions, dupl
  const [ind]=auctionSourceRows([good],2,at-1000,{day,indicativeObserved:[observed]});
  assert.equal(ind.amount,null);assert.equal(ind.quoteAt,observed.quoteAt);assert.equal(ind.canNotify,false);
 });
+
+test('spare monitor capacity rotates eligible public anomalies without displacing held symbols',()=>{
+ const positions=Object.fromEntries(Array.from({length:216},(_,i)=>[String(600000+i),{}]));
+ const rows=Array.from({length:16},(_,i)=>row(String(601000+i),{speed:16-i}));
+ const seen=new Set();let afterCode='';
+ for(let pass=0;pass<8;pass++){
+  const plan=monitorPlan({pool:{positions}},[],[],0,[],{rows,receivedAt:at,now:at+1000,afterCode});
+  assert.equal(plan.codes.length,220);assert.ok(Object.keys(positions).every(code=>plan.codes.includes(code)));
+  assert.ok(plan.marketCodes.includes('601000'));
+  for(const code of plan.marketCodes)seen.add(code);
+  afterCode=plan.nextDiscoveryCode;
+ }
+ assert.equal(seen.size,16);
+});

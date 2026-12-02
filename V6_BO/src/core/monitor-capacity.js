@@ -52,12 +52,23 @@ function monitorPlan(accounts, candidates, sectors, offset = 0, watch = [], batc
   // holding plan has been allocated. Its quotes are for observation only.
   for (const code of watch) if (requested.size < MONITOR_CAPACITY) requested.add(code);
   // Discoveries are public-market inputs. A watch-only code retains its read-only role.
-  for(const code of batchDiscoveryCodes(batch)){
-    if(requested.size>=MONITOR_CAPACITY)break;
-    if(requested.has(code)||typeof code!=='string'||!/^\d{6}$/.test(code))continue;
-    requested.add(code);strategyCodes.push(code);optional.add(code);
+  const candidatesBySpeed=batchDiscoveryCodes(batch).filter(code=>!requested.has(code));
+  const seats=MONITOR_CAPACITY-requested.size;
+  let cursor=batch?.afterCode||'';
+  let selected=candidatesBySpeed;
+  if(candidatesBySpeed.length>seats){
+    // Keep half of spare places for newly accelerating symbols. Rotate the rest
+    // by identity so a stable high-speed group cannot starve the same tail.
+    const leaders=candidatesBySpeed.slice(0,Math.floor(seats/2));
+    const tail=candidatesBySpeed.slice(leaders.length).sort();
+    const after=tail.findIndex(code=>code>cursor);
+    const circulating=after>0?[...tail.slice(after),...tail.slice(0,after)]:tail;
+    const rotated=circulating.slice(0,seats-leaders.length);
+    if(rotated.length)cursor=rotated[rotated.length-1];
+    selected=[...leaders,...rotated];
   }
-  return { codes: [...requested], strategyCodes, held, nextOffset,
+  for(const code of selected){requested.add(code);strategyCodes.push(code);optional.add(code);}
+  return { codes: [...requested], strategyCodes, held, nextOffset, nextDiscoveryCode:cursor,
     watchRequested: watch.filter(code => requested.has(code)).length, watchTotal: watch.length,
     marketCodes: strategyCodes.filter(code => optional.has(code)),
     optional: [...optional].filter(code => !heldSet.has(code)) };
