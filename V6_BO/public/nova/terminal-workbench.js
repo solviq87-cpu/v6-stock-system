@@ -344,7 +344,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
   ['龙头榜','opportunities','relay-first','spark'],['K线图谱','pulse','market-overview','pulse'],
   ['回测','lab','backtest','lab'],['模拟盘','assets','paper','assets']
  ],ctx,'fy-reference-mobile-links');
- const brief=reviewOnly?null:createDecisionBrief(ctx);
+ const brief=reviewOnly?null:createDecisionBrief(ctx,{separateWeather:true});
  const home=reviewOnly?null:createTradingHome(ctx,accountPanel,brief);
  const candidateSlot=adaptivePanel('收盘与策略精选',candidates),fundsSlot=adaptivePanel('板块资金',fundsPanel);
  if(reviewOnly){
@@ -356,7 +356,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
    strategiesPanel,decisionsHost,riskPanel,syncPanel,mobileLinks,quick);
   const more=h('details',{class:'fy-home-research'},h('summary',{},h('strong',{},'更多研究'),
    h('span',{},'复盘、策略与同步')),researchBody);
-  const decisionBoard=createDecisionHome(ctx,brief),weather=decisionBoard.querySelector('.fy-decision-weather');
+  const decisionBoard=createDecisionHome(ctx,brief),weather=brief?.weather;
   if(weather){weather.classList.add('fy-radar-market-weather');view.append(weather);}
   view.append(createOpportunityRadarPanel(ctx,{preview:true}),decisionBoard,createRiskSummary(ctx),home.market,home.opportunity,home.risk,createIntelligenceCenter(ctx),...(ctx.canEdit?[renderEvolutionPriority(ctx)]:[]),more);
   if(ctx.canEdit===true){

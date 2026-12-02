@@ -563,3 +563,14 @@
    the first screen; moving the node preserves its existing update/expiry path. */
 .fayo-app.fy-product-shell .fy-home-layout>.fy-radar-market-weather{order:-4;grid-column:1/-1;margin:0;padding:8px 12px;background:#f7edf6;color:#443249;border-color:#d0bacf}
 .fayo-app.fy-product-shell .fy-home-layout>.fy-radar-market-weather :is(b,span){color:inherit}
+/* The home preview keeps the live radar and the existing first decision usable
+   together. Full stock facts and filters remain reachable in their disclosures. */
+.fayo-app.fy-product-shell .fy-main .fy-opportunity-radar[data-radar-preview=true]{padding:10px 12px}
+.fy-opportunity-radar[data-radar-preview=true]>.fy-note{margin:4px 0;font-size:12px;line-height:1.4}
+.fy-opportunity-radar[data-radar-preview=true]>p:empty{display:none}
+.fy-opportunity-radar[data-radar-preview=true] .fy-radar-counts{margin:4px 0;gap:6px}
+.fy-opportunity-radar[data-radar-preview=true] .fy-radar-counts>span{padding:2px 7px;font-size:12px}
+.fy-opportunity-radar[data-radar-preview=true] .fy-radar-heading h2{font-size:18px;line-height:1.3}
+.fy-radar-advanced{margin:0;padding:0;border:0;background:none}
+.fy-radar-advanced>summary{min-height:40px;display:list-item;align-content:center;cursor:pointer}
+.fy-radar-preview-list{margin:4px 0}.fy-radar-preview-list>summary{min-height:40px;align-content:center;cursor:pointer}

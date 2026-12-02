@@ -40,10 +40,11 @@ export function createOpportunityRadarPanel(ctx,{preview=false}={}){
  let data=null,generation=0,reading=false,historyDay='',lastRevision=null,pageOffset=0,lastData=null,receivedMono=0;
  const live=()=>!ctx.signal?.aborted;
  const expiry=createExpiryRepaint({signal:ctx.signal,repaint:paint});
- const controls=h('div',{class:'fy-radar-controls'},query,family,state,sort);
+ const controls=h('div',{class:'fy-radar-controls'},query,family,state,sort),previewSummary=h('summary',{},'最新观察与完整资料'),previewList=h('details',{class:'fy-radar-preview-list',open:true},previewSummary,list);let previewChosen=false,previewPlans=null;previewSummary.addEventListener('click',()=>{previewChosen=true;});
+ if(preview)host.dataset.radarPreview='true';
  const current=()=>historyDay||!preview?data:ctx.state?.opportunityRadar;
- async function historyRead(){const turn=++generation;reading=true;status.textContent='正在读取原机会档案…';try{const r=await ctx.api('/api/opportunity-radar?offset='+pageOffset+'&q='+encodeURIComponent(query.value)+(historyDay?'&day='+encodeURIComponent(historyDay):''),{signal:ctx.signal});if(live()&&turn===generation){data=r.result;paint();}}catch(e){if(live()&&turn===generation)actionReceipt.textContent=e.message;}finally{if(turn===generation)reading=false;}}
- async function mutate(payload){const source=current();if(!source||reading)return;const turn=++generation;reading=true;try{const r=await ctx.api('/api/opportunity-radar'+(historyDay?'?day='+encodeURIComponent(historyDay):''),{method:'POST',body:{...payload,revision:source.revision},signal:ctx.signal});if(live()&&turn===generation){data=r.result;if(!historyDay)await ctx.refresh(false);paint();}}catch(e){if(live()&&turn===generation)actionReceipt.textContent=e.message;}finally{if(turn===generation)reading=false;}}
+ async function historyRead(){const turn=++generation;reading=true;paint();status.textContent='正在读取原机会档案…';try{const r=await ctx.api('/api/opportunity-radar?offset='+pageOffset+'&q='+encodeURIComponent(query.value)+(historyDay?'&day='+encodeURIComponent(historyDay):''),{signal:ctx.signal});if(live()&&turn===generation){data=r.result;paint();}}catch(e){if(live()&&turn===generation)actionReceipt.textContent=e.message;}finally{if(turn===generation){reading=false;paint();}}}
+ async function mutate(payload){const source=current();if(!source||reading)return;const turn=++generation;reading=true;paint();try{const r=await ctx.api('/api/opportunity-radar'+(historyDay?'?day='+encodeURIComponent(historyDay):''),{method:'POST',body:{...payload,revision:source.revision},signal:ctx.signal});if(live()&&turn===generation){data=r.result;if(!historyDay)await ctx.refresh(false);paint();}}catch(e){if(live()&&turn===generation)actionReceipt.textContent=e.message;}finally{if(turn===generation){reading=false;paint();}}}
  const preference=h('details',{class:'fy-details'},h('summary',{},'提醒方式与历史查询'));
  const popup=h('input',{type:'checkbox','aria-label':'页面内提醒'}),sound=h('input',{type:'checkbox','aria-label':'声音提醒'}),desktop=h('input',{type:'checkbox','aria-label':'浏览器系统通知'});
  const priority=h('select',{'aria-label':'最低提醒级别'},h('option',{value:3},'包含提前观察'),h('option',{value:2},'值得关注及以上'),h('option',{value:1},'仅原正式重点机会'));
@@ -54,12 +55,14 @@ export function createOpportunityRadarPanel(ctx,{preview=false}={}){
    if(desktop.checked&&globalThis.Notification?.permission==='default'){try{await Notification.requestPermission();}catch{status.textContent='当前浏览器未批准系统通知，请使用页面提醒或原飞书通道。';}}
    await mutate({action:'preferences',preferences:{popup:popup.checked,sound:sound.checked,desktop:desktop.checked,minimumPriority:Number(priority.value),families:Object.keys(familyPrefs).filter(k=>familyPrefs[k].checked)}});
   }));
- host.append(h('header',{class:'fy-radar-heading'},h('div',{},h('h2',{},'实时机会雷达'),h('p',{class:'fy-muted'},'全市场主动观察 · 沿用原策略与风险门禁')),
-  button('刷新机会',async()=>{try{if(historyDay)await historyRead();else{const reply=await ctx.api('/api/refresh',{method:'POST',body:{module:'stocks'},signal:ctx.signal});actionReceipt.textContent=reply.errors?.length?'原行情更新失败，保留原始报价时点：'+reply.errors.join('；'):reply.cached?.length?'原接口复用现有快照，未刷新供应商原始时间。':reply.note||'已请求原行情发布链路；机会仍以实际证据为准。';await ctx.refresh();}}catch(e){if(live())actionReceipt.textContent='原行情更新未完成：'+e.message;}},'quiet')),status,actionReceipt,counts,preview?h('details',{class:'fy-details'},h('summary',{},'筛选与排序'),controls):controls,list,
-  h('div',{class:'fy-inline'},button('查看全部机会',()=>ctx.navigate('opportunities','radar'),'primary'),button('消息与未读',()=>ctx.navigate('inbox','radar'),'quiet')),preference,history);
+ const refresh=button('刷新机会',async()=>{try{if(historyDay)await historyRead();else{const reply=await ctx.api('/api/refresh',{method:'POST',body:{module:'stocks'},signal:ctx.signal});actionReceipt.textContent=reply.errors?.length?'原行情更新失败，保留原始报价时点：'+reply.errors.join('；'):reply.cached?.length?'原接口复用现有快照，未刷新供应商原始时间。':reply.note||'已请求原行情发布链路；机会仍以实际证据为准。';await ctx.refresh();}}catch(e){if(live())actionReceipt.textContent='原行情更新未完成：'+e.message;}},'quiet');
+ const advanced=preview?h('details',{class:'fy-details fy-radar-advanced'},h('summary',{},'筛选与排序'),refresh,controls,preference,history):null;
+ host.append(h('header',{class:'fy-radar-heading'},h('div',{},h('h2',{},'实时机会雷达'),!preview?h('p',{class:'fy-muted'},'全市场主动观察 · 沿用原策略与风险门禁'):null),preview?advanced:refresh),status,actionReceipt,counts,...(preview?[previewList]:[controls,list]),
+  h('div',{class:'fy-inline'},button('查看全部机会',()=>ctx.navigate('opportunities','radar'),'primary'),button('消息与未读',()=>ctx.navigate('inbox','radar'),'quiet')),...(!preview?[preference,history]:[]));
  for(const input of [query,family,state,sort])input.addEventListener('input',paint);
+ function busyButton(...args){const node=button(...args);node.disabled=reading;return node;}
  function paint(){
-  if(!live())return;const d=current();
+  if(!live())return;for(const node of host.querySelectorAll?.('button')||[])node.disabled=reading;const d=current();
   if(!d||!Array.isArray(d.items)){status.textContent=d?.status==='storage-error'?'机会档案暂不可用，不能当作零机会。':'正在等待权威机会状态…';updateReadout(counts);updateReadout(list);return;}
   
   if(d!==lastData){lastData=d;receivedMono=performance.now();}
@@ -67,25 +70,27 @@ export function createOpportunityRadarPanel(ctx,{preview=false}={}){
   expiry.watch(rows.map(x=>Date.now()+Math.max(0,x.currentQuote?.quoteAt+15001-now)).filter(Number.isFinite));
   const label={ 'history-unavailable':'该历史范围未留存完整扫描回执，不代表当日零机会','not-scanned':'本交易日尚未完成机会扫描','data-unavailable':'当前行情不可用，机会数量不能当作零','valid-empty':'本批已完成筛查，当前范围零机会','storage-error':'机会档案不可用',observed:'已读取原机会档案'}[d.status]||'机会状态待核验';
   status.textContent=label+' · '+d.day+(d.receipt?' · 原批次 '+dateTime(d.receipt.checkedAt)+' · 取得 '+d.receipt.received+' / 合格 '+d.receipt.qualified+' 条':'');
-  updateReadout(counts,...[['当前有效',rows.filter(x=>x.status==='observing').length],['当日发现',d.total],['未读',d.unread],['已失效',d.invalidated],['已过期',rows.filter(x=>x.status==='expired').length]].map(([k,v])=>h('span',{},k+' ',h('b',{},v))));
+  const metrics=[['当前有效',rows.filter(x=>x.status==='observing').length],['行情发现',d.liveDiscovered],['待复核研究',d.referenceOnly],['未读',d.unread],['已失效',d.invalidated],['已过期',rows.filter(x=>x.status==='expired').length]];
+  updateReadout(counts,...(preview?metrics.filter(([k])=>['当前有效','行情发现','未读'].includes(k)):metrics).map(([k,v])=>h('span',{},k+' ',h('b',{},v))));
+  if(preview){const plans=Array.isArray(ctx.decisionPayload?.cards)&&ctx.decisionPayload.cards.length>0;if(!previewChosen&&previewPlans!==plans)previewList.open=!plans;previewPlans=plans;previewList.hidden=rows.length===0;previewSummary.textContent=rows[0]?'最新 '+rows[0].name+' '+rows[0].code+' · '+(states[rows[0].status]||rows[0].status):'最新观察与完整资料';}
   if(!preference.matches(':focus-within')){const p=d.preferences;if(p){popup.checked=p.popup;sound.checked=p.sound;desktop.checked=p.desktop;priority.value=String(p.minimumPriority);for(const [k,input]of Object.entries(familyPrefs))input.checked=p.families.includes(k);}}
   permission.textContent='浏览器通知：'+(globalThis.Notification?.permission||'本设备不支持')+'；网页关闭后的手机提醒由原后台飞书链路承担，网关受理不代表手机送达。';
   const q=query.value.trim().toLowerCase();let shown=rows.filter(x=>(!q||[x.name,x.code,x.sector,...x.matches.map(m=>m.label)].join(' ').toLowerCase().includes(q))&&(!family.value||x.matches.some(m=>m.family===family.value))&&(!state.value||state.value==='unread'?(!state.value||x.unread):state.value==='focus'?x.focused:x.status===state.value));
   shown.sort((a,b)=>sort.value==='latest'?b.discoveredAt-a.discoveredAt:a.priority-b.priority||b.discoveredAt-a.discoveredAt);
-  const visible=shown.slice(0,preview?3:100);
+  const visible=shown.slice(0,preview?1:100);
   updateReadout(history,...(!preview?[h('p',{class:'fy-muted'},'档案搜索结果 '+d.totalMatches+' 条；本页 '+d.items.length+' 条（最多保留 '+d.retention?.maxItems+' 条，非终身全量归档）'),button('查询全部档案',()=>{pageOffset=0;void historyRead();},'quiet'),button('上一页',()=>{pageOffset=Math.max(0,pageOffset-100);void historyRead();},'quiet'),button('下一页',()=>{if(pageOffset+100<d.totalMatches){pageOffset+=100;void historyRead();}},'quiet')]:[]));
   updateReadout(list,...(visible.length?visible.map(row=>{
-   const quote=row.currentQuote||row.discoveryQuote;
+   const quote=row.currentQuote||row.firstLiveQuote||row.discoveryQuote;
    return h('article',{class:'fy-radar-stock','data-radar-code':row.code,'data-code':row.code,'data-opportunity-status':row.status},
     h('div',{class:'fy-radar-stock-heading'},button((row.unread?'● ':'')+row.name+' '+row.code,event=>{ctx.selectStock(row.code,{...row,price:quote.price,quoteAt:quote.quoteAt,quoteSource:quote.quoteSource},event.currentTarget);},'quiet'),h('strong',{},states[row.status]||row.status)),
     h('p',{},(row.sector||'板块待核验')+' · '+(row.currentQuote?'当前有效价 ':'发现时历史价 ')+value(quote.price)+' · '+(Number.isFinite(quote.pct)?percent(quote.pct):'涨跌未知')),
-    h('p',{class:'fy-muted'},'发现 '+dateTime(row.discoveredAt)+' · 原行情 '+dateTime(quote.quoteAt)+' · '+quote.quoteSource),
+    h('p',{class:'fy-muted'},(row.firstLiveAt?'行情发现 '+dateTime(row.firstLiveAt):'研究登记 '+dateTime(row.discoveredAt))+' · 原行情 '+dateTime(quote.quoteAt)+' · '+quote.quoteSource),
     h('p',{},row.matches.map(m=>m.label).join(' / ')||row.reason||'原条件已失效'),
     h('p',{class:'fy-muted'},row.delivery?'提醒：原推送队列 '+dateTime(row.delivery.queuedAt)+' · '+(row.delivery.receipt?.status||'尚无渠道回执')+' · 手机送达未知':'提醒：已进入原消息中心；外发须原策略、订阅、证据及风控审核通过'),
     h('p',{class:'fy-muted'},'研究风险：待独立核验 · 可成交性未知 · '+(row.matches[0]?.risk||'原观察不再有效')),
-    h('details',{class:'fy-details'},h('summary',{},'依据、失效条件与跟踪'),row.matches.map(m=>h('div',{},h('b',{},m.label+(m.kind==='dated-reference'?' · 原研究参考':'')),m.kind==='dated-reference'?h('p',{class:'fy-muted'},'原行情 '+dateTime(m.originalAt)+' · 系统获知 '+dateTime(m.knownAt)+'；新报价不续期原结论'):null,h('p',{},m.reason),h('p',{},'失效条件：'+(m.invalidWhen||'条件改变或证据撤回')))),h('p',{},row.independence),h('p',{},'原证据归档：'+(row.evidence?.status==='archived'?(row.evidence.signalId+' · '+row.evidence.quality):'尚无完整归档回执；不代表已经核验通过')),row.history.map(e=>h('p',{class:'fy-muted'},dateTime(e.at)+' · '+(states[e.status]||e.status)+' · 原行情 '+dateTime(e.quoteAt))),h('p',{},'完整K线、资金、新闻与原策略请打开个股详情。')),
-    h('div',{class:'fy-inline'},button(row.unread?'标为已读':'已读',()=>mutate({action:'read',items:[{id:row.id,version:row.version}]}),'quiet'),
-     button(row.focused?'取消重点关注':'重点关注',()=>mutate({action:'preferences',preferences:{focus:row.focused?d.preferences.focus.filter(c=>c!==row.code):[...new Set([...(d.preferences?.focus||[]),row.code])]}}),'quiet')));
+    h('details',{class:'fy-details'},h('summary',{},'依据、失效条件与跟踪'),row.matches.map(m=>h('div',{},h('b',{},m.label+(m.kind==='dated-reference'?' · 原研究参考':'')),m.kind==='dated-reference'?h('p',{class:'fy-muted'},'原行情 '+dateTime(m.originalAt)+' · 原价 '+value(m.originalPrice)+' · 系统获知 '+dateTime(m.knownAt)+'；新报价不续期原结论'):null,h('p',{},m.reason),h('p',{},'失效条件：'+(m.invalidWhen||'条件改变或证据撤回')))),h('p',{},row.independence),h('p',{},'原证据归档：'+(row.evidence?.status==='archived'?(row.evidence.signalId+' · '+row.evidence.quality):'尚无完整归档回执；不代表已经核验通过')),row.history.map(e=>h('p',{class:'fy-muted'},dateTime(e.at)+' · '+(states[e.status]||e.status)+' · 原行情 '+dateTime(e.quoteAt))),h('p',{},'完整K线、资金、新闻与原策略请打开个股详情。')),
+    h('div',{class:'fy-inline'},busyButton(row.unread?'标为已读':'已读',()=>mutate({action:'read',items:[{id:row.id,version:row.version}]}),'quiet'),
+     busyButton(row.focused?'取消重点关注':'重点关注',()=>mutate({action:'preferences',preferences:{focus:row.focused?d.preferences.focus.filter(c=>c!==row.code):[...new Set([...(d.preferences?.focus||[]),row.code])]}}),'quiet')));
   }):[h('p',{class:'fy-muted'},shown.length?'本页范围无可显示记录':'当前筛选范围没有记录；请同时核对上方扫描及来源状态。')]));
  }
  ctx.onState?.(()=>{const d=ctx.state?.opportunityRadar;if((historyDay||!preview)&&d?.revision!==lastRevision){lastRevision=d?.revision;void historyRead();}else paint();});if(!preview)void historyRead();paint();return host;

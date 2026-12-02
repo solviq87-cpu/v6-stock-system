@@ -20,3 +20,4 @@ test('code inventory refuses a symlink to private data and bounds source reads',
  fs.writeFileSync(path.join(dir,'server.js'),Buffer.alloc(8*1024*1024+1));assert.equal(manifest(dir).files.find(file=>file.path==='server.js').status,'unknown');
  assert.throws(()=>manifest('relative'),/根目录/);
 });
+test('radar evaluator and lifecycle source changes are included in the original immutable evidence version',t=>{const dir=root(t);for(const file of manifest(dir).files){const target=path.join(dir,file.path);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,'// original source\n');}const first=manifest(dir);assert.ok(first.files.some(x=>x.path==='src/core/opportunity-radar.js'));fs.appendFileSync(path.join(dir,'src/strategy/opportunity-observations.js'),'// revised observation\n');assert.notEqual(manifest(dir).fingerprint,first.fingerprint);});

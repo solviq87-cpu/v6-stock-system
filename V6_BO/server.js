@@ -12009,7 +12009,7 @@ async function computeMyRules(limitN) {
     all: r.all.slice(0, 30),
   };
   staleMark('myrules', 'fresh');
-  if(typeof publishOriginalRadarResearch==='function')publishOriginalRadarResearch(S.myrules.items,'original-fourteen','原十四条选股研究','resonance');
+  if(typeof publishOriginalRadarResearch==='function'){const original=require('./src/core/opportunity-radar').bindOriginalResearchQuotes(S.myrules.items,cands.map(c=>c.fourteenRaw||c));publishOriginalRadarResearch(original,'original-fourteen','原十四条选股研究','resonance');}
   console.log(`[myrules] 扫描 ${cands.length} → K线充足 ${list.length} → 符合十四条 ${r.count} 只`);
   return S.myrules;
 }
@@ -12865,7 +12865,7 @@ function systemReadinessFor(asOf){
 }
 let _opportunityRadar=null,_radarDeliveryHead=null,_radarDeliveryReceipts=new Map();
 function opportunityDeliveryReceipt(delivery){
- if(_radarDeliveryHead!==PUSH_LOG[0]){_radarDeliveryHead=PUSH_LOG[0];_radarDeliveryReceipts=new Map();for(const rec of PUSH_LOG)for(const ref of Array.isArray(rec.extra?.signalRefs)?rec.extra.signalRefs:[]){if(!/^[a-f0-9]{64}$/.test(ref.signalId||'')||_radarDeliveryReceipts.has(ref.signalId))continue;_radarDeliveryReceipts.set(ref.signalId,{status:rec.status,at:rec.ts,deviceDelivery:'unknown'});}}
+ if(_radarDeliveryHead!==PUSH_LOG[0]){_radarDeliveryHead=PUSH_LOG[0];_radarDeliveryReceipts=new Map();for(const rec of PUSH_LOG)for(const ref of Array.isArray(rec.extra?.signalRefs)?rec.extra.signalRefs:[]){if(!/^[a-f0-9]{64}$/.test(ref.signalId||'')||_radarDeliveryReceipts.has(ref.signalId))continue;const proof=require('./src/core/notification-delivery-view').projectPushLogDelivery(rec),labels={'gateway-accepted':'网关受理，手机未确认',queued:'已排队，尚无渠道回执','not-sent':'本次未发送',unconfirmed:proof.attemptFailed?'发送失败，手机未确认':'投递未确认',unknown:'投递状态未知'};_radarDeliveryReceipts.set(ref.signalId,{status:labels[proof.deliveryStatus]||labels.unknown,statusCode:proof.deliveryStatus,at:Number.isSafeInteger(rec.ts)?rec.ts:null,gatewayAccepted:proof.gatewayAccepted===true,deviceDelivery:'unknown'});}}
  return _radarDeliveryReceipts.get(delivery.signalId)||null;
 }
 function recordRadarQueue(row){try{if(typeof _opportunityRadar!=='undefined'&&_opportunityRadar)_opportunityRadar.recordQueue(row);}catch{/* A radar projection cannot prevent the original risk-reviewed queue. */}}
@@ -15467,6 +15467,7 @@ async function washTrendScan(opts = {}) {
       }
     }
     S.washTrend = data;
+    if(typeof publishOriginalRadarResearch==='function')publishOriginalRadarResearch(data.items,'original-repair','原洗盘及修复研究','repair');
     if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
       S.nextplan.plan.repairResearch, captured.signals, {now: Date.now()});
     cache.ts = now; cache.data = data;   // busy 释放走外层 finally（锁配对守门只认 finally）

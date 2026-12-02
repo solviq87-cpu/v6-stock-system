@@ -6,7 +6,7 @@ const {privateRoot}=require('./research-workspace-store');
 const {withAccountLock}=require('./account-process-lock');
 const {writePrivateSettings}=require('../server/settings-paths');
 const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
-const {quoteUseEligibility}=require('./quote-observation-view');
+const {quoteUseEligibility,quoteObservationView}=require('./quote-observation-view');
 const {aShareCalendarDate}=require('./a-share-calendar');
 const MAX_ITEMS=1200,MAX_BYTES=8*1024*1024;
 const FAMILIES=Object.freeze({intraday:'盘中新发现',latent:'潜伏启动',auction:'竞价强势',relay:'连板接力',leader:'潜在龙头',repair:'弱转强与反包',trend:'趋势突破',funds:'资金异动',sector:'板块轮动',event:'事件驱动',resonance:'多策略共振'});
@@ -21,6 +21,12 @@ const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const validCode=x=>typeof x==='string'&&/^\d{6}$/.test(x);
 const key=(d,c)=>d+':'+c;
 function signalFamily(type){return /竞价/.test(type)?'auction':/连板|一进二|二进三|反包/.test(type)?'relay':/龙头/.test(type)?'leader':/资金|大单|流入/.test(type)?'funds':/回踩|修复|弱转强/.test(type)?'repair':/趋势|突破/.test(type)?'trend':/板块|轮动/.test(type)?'sector':/公告|事件|业绩/.test(type)?'event':/潜伏|连阳|涨停前/.test(type)?'latent':'intraday';}
+function bindOriginalResearchQuotes(results,inputs){
+ const source=new Map(),duplicate=new Set();for(const row of inputs||[]){if(source.has(row?.code))duplicate.add(row.code);source.set(row?.code,row);}
+ return (results||[]).map(result=>{const raw=source.get(result?.code);if(!raw||duplicate.has(result.code)||raw.code!==result.code||!finite(result.price)||result.price!==raw.price)return result;
+  const provenance={};for(const k of ['quoteAt','receivedAt','quoteSource','quoteMode','mode','priceBasis','pct','sector','source','quoteProvider','tradeDate','sourceConflict','quoteSourceConflict','conflict','evidenceStatus','quoteStatus','simulated','readOnlyBackup','imported','fixture','mock','synthetic','tradable','suspended'])if(Object.hasOwn(raw,k))provenance[k]=raw[k];
+  return {...result,...provenance,canTrade:false,canNotify:false};});
+}
 function createOpportunityRadar({file,clock=Date.now,quoteFor=()=>null,session=()=>({trading:false}),publish=()=>{},deliveryFor=()=>null,archive=()=>null}={}){
  if(typeof file!=='string'||!path.isAbsolute(file))throw Error('机会档案需要私有绝对路径');
  const root=path.dirname(file);privateRoot(root);let cache=null,identity=null;const observedQuotes=new Map();
@@ -54,7 +60,8 @@ function createOpportunityRadar({file,clock=Date.now,quoteFor=()=>null,session=(
   if(!referencesOnly&&item&&item.lastEvidenceAt>q.quoteAt)return false;
   if(!referencesOnly)validated.set(q.code,{shape,quoteAt:q.quoteAt});
   if(item&&item.shape===shape&&item.status===status)return false;
-  if(!item){item={id:key(day(now),q.code),day:day(now),code:q.code,name:text(q.name,80)||q.code,sector:text(q.sector,80)||null,discoveredAt:now,discoveryQuote:{price:q.price,pct:finite(q.pct)?q.pct:null,quoteAt:q.quoteAt,receivedAt:q.receivedAt,quoteSource:q.quoteSource},version:0,history:[]};d.items.push(item);}
+  if(!item){item={id:key(day(now),q.code),day:day(now),code:q.code,name:text(q.name,80)||q.code,sector:text(q.sector,80)||null,discoveryKind:'live-observation',discoveredAt:now,discoveryQuote:{price:q.price,pct:finite(q.pct)?q.pct:null,quoteAt:q.quoteAt,receivedAt:q.receivedAt,quoteSource:q.quoteSource},version:0,history:[]};d.items.push(item);}
+  if(!referencesOnly&&matches.length&&!item.firstLiveAt){item.firstLiveAt=now;item.firstLiveQuote={price:q.price,pct:finite(q.pct)?q.pct:null,quoteAt:q.quoteAt,receivedAt:q.receivedAt,quoteSource:q.quoteSource};}
   item.version++;item.updatedAt=now;item.shape=shape;item.status=status;item.matches=combined;item.lastEvidenceAt=Math.max(item.lastEvidenceAt||0,q.quoteAt);item.reason=reason||null;
   item.priority=combined.some(x=>x.importance===2)?2:3; // No count/score creates level one, probability or trade authority.
   let evidence=null;try{evidence=archive({code:item.code,name:item.name,matches:referencesOnly?(item.references||[]):combined,status:referencesOnly?'research-reference':status,now,quote:q});}catch{/* Missing archival proof remains explicit; no notification permission is granted. */}
@@ -99,12 +106,15 @@ function createOpportunityRadar({file,clock=Date.now,quoteFor=()=>null,session=(
  function recordResearch({producer,label,family,rows,now=clock()}={}){
   if(typeof producer!=='string'||!/^[-a-z0-9]{1,64}$/.test(producer)||typeof label!=='string'||label.length>100||!Object.hasOwn(FAMILIES,family)||!Array.isArray(rows)||rows.length>1000||!Number.isSafeInteger(now)||now<=0)throw Error('原研究发布回执无效');
   const unique=new Map(),duplicates=new Set();for(const row of rows){if(!validCode(row?.code))continue;if(unique.has(row.code))duplicates.add(row.code);unique.set(row.code,row);}
+  for(const [code,row]of unique){const view=quoteObservationView(row,now);if(duplicates.has(code)||!['stale','recent-unverified'].includes(view.quoteStatus)||view.receivedAt===null||['simulated','readOnlyBackup','imported','fixture','mock','synthetic'].some(k=>row[k]===true)||/simulat|mock|fixture|synthetic|(?:^|[-_:])test(?:$|[-_:])/i.test((row.quoteSource||'')+' '+(row.quoteMode||'')+' '+(row.mode||'')))unique.delete(code);}
+  if(!unique.size)return {changed:false};
+  if(load().receipt?.checkedAt>now||load().items.some(x=>x.discoveredAt>now))throw Error('机会时钟回退，保留原研究记录');
   return change(d=>{let changed=false;for(const [code,row]of unique){
    if(duplicates.has(code)||!finite(row.price)||row.price<=0||!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>now||typeof row.quoteSource!=='string'||!row.quoteSource||row.quoteSource.length>100)continue;
-   const id=key(day(now),code),old=d.items.find(x=>x.id===id),reason=text(row.radarReason||row.logic||row.reason||row.selectionWhy||row.pathWhy?.join('；'))||'原模块返回的研究记录；完整条件与反面证据须打开原研究核验。';
-   const reference={id:'reference/'+producer,family,label,kind:'dated-reference',reason,risk:text(row.risk)||'原研究记录不代表当前参与资格；数据、独立风险和可成交性待核验',invalidWhen:'原模块撤回、数据修订或证据失效；日期与原始报价不能由新价格续期',importance:3,source:row.quoteSource,originalAt:row.quoteAt,knownAt:now,producer};
+   const id=key(day(now),code),old=d.items.find(x=>x.id===id),reason=text(row.radarReason||row.logic||row.reason||row.selectionWhy||[...(Array.isArray(row.pathWhy)?row.pathWhy:Object.values(row.pathWhy||{})),...(Array.isArray(row.reasons)?row.reasons:[]),...(Array.isArray(row.items)?row.items.filter(x=>x?.ok===true).map(x=>'条件'+x.i+'：'+(x.note||x.label||'原条件命中')):[])].filter(x=>typeof x==='string').join('；'))||'原模块返回的研究记录；完整条件与反面证据须打开原研究核验。';
+   const reference={id:'reference/'+producer,family,label,kind:'dated-reference',reason,risk:text(row.risk)||'原研究记录不代表当前参与资格；数据、独立风险和可成交性待核验',invalidWhen:'原模块撤回、数据修订或证据失效；日期与原始报价不能由新价格续期',importance:3,source:row.quoteSource,originalAt:row.quoteAt,originalPrice:row.price,originalReceivedAt:row.receivedAt,knownAt:now,producer};
    const previous=old?.references?.find(x=>x.id===reference.id);if(previous&&['family','label','reason','risk'].every(k=>previous[k]===reference[k]))continue;
-   let item=old;if(!item){item={id,day:day(now),code,name:text(row.name,80)||code,sector:text(row.sector,80)||null,discoveredAt:now,discoveryQuote:{price:row.price,pct:finite(row.pct)?row.pct:null,quoteAt:row.quoteAt,receivedAt:Number.isSafeInteger(row.receivedAt)?row.receivedAt:null,quoteSource:row.quoteSource},version:0,history:[]};d.items.push(item);}
+   let item=old;if(!item){item={id,day:day(now),code,name:text(row.name,80)||code,sector:text(row.sector,80)||null,discoveryKind:'dated-reference',firstLiveAt:null,discoveredAt:now,discoveryQuote:{price:row.price,pct:finite(row.pct)?row.pct:null,quoteAt:row.quoteAt,receivedAt:Number.isSafeInteger(row.receivedAt)?row.receivedAt:null,quoteSource:row.quoteSource},version:0,history:[]};d.items.push(item);}
    item.references=[...(item.references||[]).filter(x=>x.id!==reference.id),reference].slice(-12);
    const current=(item.matches||[]).filter(x=>x.kind!=='dated-reference');changed=transition(d,item,current,row,now,'original-research-reference-published',true)||changed;
   }return {changed};});
@@ -125,16 +135,17 @@ function createOpportunityRadar({file,clock=Date.now,quoteFor=()=>null,session=(
    const external=quoteFor(item.code),observed=observedQuotes.get(item.code),q=observed&&(!external||observed.quoteAt>=external.quoteAt)?observed:external,use=quoteUseEligibility(q,now),live=item.updatedAt<=now&&item.day===today&&session(now).trading===true&&use.canNotify===true&&q.quoteAt>=item.lastEvidenceAt;
    const proof=validated.get(item.code),conditionsCurrent=proof&&proof.shape===item.shape&&now-proof.quoteAt<=15000;
    const status=item.status==='invalidated'?'invalidated':item.day!==today?'historical':item.status==='awaiting-revalidation'?'awaiting-revalidation':!live?'expired':!conditionsCurrent?'awaiting-revalidation':'observing';
-   return {...item,status,currentQuote:live?{price:q.price,pct:finite(q.pct)?q.pct:null,quoteAt:use.quoteAt,receivedAt:use.receivedAt,quoteSource:use.quoteSource}:null,
+   const firstLiveAt=item.firstLiveAt||(item.discoveryKind!=='dated-reference'?item.discoveredAt:null);
+   return {...item,firstLiveAt,status,currentQuote:live?{price:q.price,pct:finite(q.pct)?q.pct:null,quoteAt:use.quoteAt,receivedAt:use.receivedAt,quoteSource:use.quoteSource}:null,
     delivery:item.delivery?{...item.delivery,receipt:deliveryFor(item.delivery)||null}:null,
     unread:['edit','view'].includes(name)&&(personal.read[item.id]||0)<item.version,focused:personal.preferences.focus.includes(item.code),
-    probability:null,executionStatus:'unknown',canTrade:false,canNotify:false,independence:'同一上游/相关技术条件不计独立事实',timing:{originalQuoteAt:item.discoveryQuote.quoteAt,receivedAt:item.discoveryQuote.receivedAt,identifiedAt:item.discoveredAt,alertGeneratedAt:item.discoveredAt,renderedAt:null},
+    probability:null,executionStatus:'unknown',canTrade:false,canNotify:false,independence:'同一上游/相关技术条件不计独立事实',timing:{originalQuoteAt:item.discoveryQuote.quoteAt,receivedAt:item.discoveryQuote.receivedAt,identifiedAt:firstLiveAt,alertGeneratedAt:item.updatedAt,renderedAt:null},
     missing:['可成交性、独立风险/反面证据和正式决策资格须按原流程核验'],scope:'research-observation-not-trade-instruction'};
   }).sort((a,b)=>a.priority-b.priority||b.updatedAt-a.updatedAt);
   const receipt=d.receipt?.day===selectedDay?d.receipt:null;
   const needle=query.trim().toLowerCase(),filtered=rows.filter(x=>!needle||[x.code,x.name,x.sector,...x.matches.map(m=>m.label)].join(' ').toLowerCase().includes(needle));
   return {schemaVersion:1,revision:d.revision,day:selectedDay,asOf:now,status:rows.length?'observed':!receipt?(selectedDay===today?'not-scanned':'history-unavailable'):receipt.status==='data-unavailable'?'data-unavailable':'valid-empty',receipt,
-   items:filtered.slice(offset,offset+limit),offset,limit,totalMatches:filtered.length,total:rows.length,unread:rows.filter(x=>x.unread).length,active:rows.filter(x=>x.status==='observing').length,invalidated:rows.filter(x=>x.status==='invalidated').length,expired:rows.filter(x=>x.status==='expired').length,
+   items:filtered.slice(offset,offset+limit),liveDiscovered:rows.filter(x=>x.firstLiveAt!==null).length,referenceOnly:rows.filter(x=>x.firstLiveAt===null).length,offset,limit,totalMatches:filtered.length,total:rows.length,unread:rows.filter(x=>x.unread).length,active:rows.filter(x=>x.status==='observing').length,invalidated:rows.filter(x=>x.status==='invalidated').length,expired:rows.filter(x=>x.status==='expired').length,
    preferences:['edit','view'].includes(name)?structuredClone(personal.preferences):null,historyDays:[...new Set(d.items.map(x=>x.day))].sort().reverse(),retention:{maxItems:MAX_ITEMS,historyTransitionsPerStock:24,completeLifetimeHistory:false},stats:{...stats},families:FAMILIES};
  }
  function update(name,payload){
@@ -161,4 +172,4 @@ function createOpportunityRadar({file,clock=Date.now,quoteFor=()=>null,session=(
  }
  return {observe,recordResearch,recordQueue,view,update,FAMILIES,stats};
 }
-module.exports={createOpportunityRadar,FAMILIES,signalFamily};
+module.exports={createOpportunityRadar,FAMILIES,signalFamily,bindOriginalResearchQuotes};
