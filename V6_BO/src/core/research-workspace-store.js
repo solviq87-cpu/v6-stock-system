@@ -141,7 +141,7 @@ function confirmCommit(dir,event){
  confirmEventFile(file,event);
  const fd=fs.openSync(dir,'r');try{fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
 }
-function appendEvent(root,kind,data,{requestId,expectedRevision,now=Date.now(),beforeCommit,beforeCommitLocked}={}){
+function appendEvent(root,kind,data,{requestId,expectedRevision,now=Date.now(),beforeCommit,beforeCommitLocked,waitForReaders=false}={}){
  if(!EVENT_KINDS.includes(kind)||!Number.isSafeInteger(now)||now<=0||now>Date.now())throw Error('研究记录类型或时点无效');
  if(typeof requestId!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(requestId))throw Error('需要有效的研究请求ID');
  const clean=canonical(data),inputHash=digest({kind,data:clean});
@@ -183,7 +183,7 @@ function appendEvent(root,kind,data,{requestId,expectedRevision,now=Date.now(),b
    try{fs.unlinkSync(temp);}catch(e){if(e.code!=='ENOENT')console.warn('[研究保存] 暂存文件清理失败，请在私有目录核验');}
   }
   return {...event,reused:false};
- });
+ },{waitForReaders});
 }
 function preferenceInput(value){
  if(!value||Array.isArray(value)||typeof value!=='object'||Object.keys(value).some(k=>!['objective','horizonDays','maxPositionPct','avoidSectors','excludedSymbols','unresolved'].includes(k)))throw Error('研究约束字段无效');
