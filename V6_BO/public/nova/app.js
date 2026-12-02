@@ -6,6 +6,7 @@ import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshot
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
 import {createChannelStatusReader} from './push-log-readout.mjs';
+import {attachMobileViewport} from './mobile-viewport.mjs';
 
 const root=document.getElementById('fayo-root');
 const quoteTrail=createQuoteTrail();
@@ -387,8 +388,11 @@ async function renderRoute() {
   else if(route.view==='pulse'&&route.sub==='review')main.replaceChildren(renderReferenceReview(ctx));
   else if(route.view==='pulse'&&route.sub==='review-details')main.replaceChildren(renderDailyReview(ctx));
   else if(route.view==='pulse'&&['etf','events'].includes(sub)){
+   main.replaceChildren(h('div',{class:'fy-loading',role:'status','data-pending-route':route.view+'/'+sub},'正在打开工作空间…'));
+   const requestedRoute={...route};
    const {renderCapitalPolicy}=await import('./capital-policy-workspaces.mjs');
-   const content=await renderCapitalPolicy(route,ctx);
+   if(controller.signal.aborted)return;
+   const content=await renderCapitalPolicy(requestedRoute,ctx);
    if(!controller.signal.aborted)main.replaceChildren(content);
   }
   else if(route.view==='pulse'&&['stock','chart'].includes(sub)){
@@ -658,5 +662,6 @@ async function restoreSession(){
   if(status.role||status.local)await enter(status.role||'edit');else showGate();
  }catch(error){showGate(error.message);}
 }
+attachMobileViewport();
 void restoreSession();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
