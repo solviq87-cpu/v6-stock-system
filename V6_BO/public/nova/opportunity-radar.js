@@ -30,7 +30,8 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
    ctx.api('/api/fast-stock-moves/watch',{signal:ctx.signal}).then(show).catch(error=>{loaded=false;if(!ctx.signal?.aborted)result.textContent=error.message;});});
   host.append(settings);
  }
- let selected='',search='',shown=preview?3:24,categoriesLoaded=false;
+ const linked=new URLSearchParams(globalThis.location?.search||'');
+ let selected='',search=linked.get('symbol')||'',shown=preview?3:24,categoriesLoaded=false;query.value=search;
  const more=button('显示更多雷达记录',()=>{shown+=24;paint();});host.append(more);
  category.addEventListener('change',()=>{selected=category.value;paint();});
  query.addEventListener('input',()=>{search=query.value.trim().toLowerCase();paint();});
@@ -50,7 +51,7 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
    const fresh=Number.isSafeInteger(row.currentQuoteAt)&&Date.now()>=row.currentQuoteAt&&Date.now()-row.currentQuoteAt<=15000;
    const price=fresh?row.currentPrice:null;
    const label=row.kind==='invalid'?'已失效':!fresh?'当前资料待核验':row.kind==='waiting'?'等待原条件':'原始触发记录';
-   const detail=h('details',{class:'fy-details'},h('summary',{},'依据、条件与跟踪历史'),
+   const detail=h('details',{class:'fy-details',open:row.signalIds.includes(linked.get('signal'))},h('summary',{},'依据、条件与跟踪历史'),
     h('p',{},'支持依据 '+(row.support.join('；')||'原规则细节待核验')),
     h('p',{},'反向证据 '+(row.opposition.join('；')||'尚无已核对反证')),
     h('p',{},'当前未知 '+row.unknown.join('；')),

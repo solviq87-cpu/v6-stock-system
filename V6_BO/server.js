@@ -11520,7 +11520,7 @@ function flushIntraday() {
     const origin=process.env.QD_PUBLIC_URL||require('./config/repository-auto-update-owner.json').targetOrigin;
     const base=new URL(origin);
     if(['https:','http:'].includes(base.protocol)&&!base.username&&!base.password)
-      msg+='\n'+top.filter(row=>/^[a-f0-9]{64}$/.test(row.signalId||'')).map(row=>{
+      msg+='\n'+(opt.signalRefs||[]).filter(row=>/^[a-f0-9]{64}$/.test(row.signalId||'')).map(row=>{
         const link=new URL('/',base);link.searchParams.set('symbol',row.code);link.searchParams.set('signal',row.signalId);
         link.hash='/opportunities/intraday';return row.code+' 发现依据 '+link.href;
       }).join('\n');
