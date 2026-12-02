@@ -112,6 +112,7 @@ jobs:
           FAYO_CAPABILITY_MARKET_OUTPUT: ${{ runner.temp }}/v6-ui-report/capability-market.json
           FAYO_CAPABILITY_ACCOUNT_OUTPUT: ${{ runner.temp }}/v6-ui-report/capability-account.json
           FAYO_CAPABILITY_RESEARCH_OUTPUT: ${{ runner.temp }}/v6-ui-report/capability-research.json
+          FAYO_RADAR_QA_DIR: ${{ runner.temp }}/v6-ui-report/opportunity-radar
           V6_UI_SCREENSHOTS: '1'
         run: |
           set -euo pipefail
@@ -121,6 +122,7 @@ jobs:
           node scripts/fayo-authority-linkage-browser-check.js
           node scripts/fayo-capability-closure-browser-check.js
           node scripts/fayo-intraday-discovery-browser-check.js
+          node scripts/fayo-opportunity-radar-browser-check.js
           node scripts/fayo-capability-market-browser-check.js
           node scripts/fayo-capability-account-browser-check.js
           node scripts/fayo-capability-research-browser-check.js

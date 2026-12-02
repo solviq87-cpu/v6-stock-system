@@ -7,6 +7,11 @@ const {writePrivateSettings} = require('../server/settings-paths');
 const MAX_WATCH = 20;
 const isWatchCode = code => typeof code === 'string' && /^(?:00|30|60|68|43|83|87|88|92)\d{4}$/.test(code);
 
+function validCondition(value) {
+  return value && ['above','below'].includes(value.direction) && Number.isFinite(value.price) && value.price > 0 &&
+    Number.isFinite(value.approachDistance) && value.approachDistance >= 0 && value.approachDistance < value.price &&
+    Number.isSafeInteger(value.expiresAt) && value.expiresAt > 0 && Number.isFinite(new Date(value.expiresAt).getTime());
+}
 function createFastStockWatch(file) {
   function read() {
     let descriptor;
@@ -17,8 +22,9 @@ function createFastStockWatch(file) {
       const { schemaVersion, items } = JSON.parse(fs.readFileSync(descriptor, 'utf8'));
       if (schemaVersion !== 1 || !Array.isArray(items) || items.length > MAX_WATCH ||
           items.some(item => !isWatchCode(item?.code) || typeof item.name !== 'string' || item.name.length > 50) ||
+          items.some(item => item.condition !== undefined && !validCondition(item.condition)) ||
           new Set(items.map(item => item.code)).size !== items.length) throw Error('invalid watch list');
-      return items.map(({ code, name }) => ({ code, name }));
+      return items.map(({ code, name, condition }) => ({ code, name, ...(condition ? {condition} : {}) }));
     } catch (error) {
       if (error.code === 'ENOENT') return [];
       throw error;
@@ -27,13 +33,16 @@ function createFastStockWatch(file) {
     }
   }
 
-  function set(code, enabled, officialName) {
+  function set(code, enabled, officialName, condition) {
+    if(condition !== undefined && condition !== null && !validCondition(condition))throw Error('invalid watch condition');
     if (!isWatchCode(code) || typeof enabled !== 'boolean') throw Error('invalid watch selection');
     const items = read();
-    if (enabled === items.some(item => item.code === code)) return items;
-    if (enabled && items.length >= MAX_WATCH) throw Error('watch capacity');
+    if (condition === undefined && enabled === items.some(item => item.code === code)) return items;
+    if (enabled && !items.some(item=>item.code===code) && items.length >= MAX_WATCH) throw Error('watch capacity');
     const name = typeof officialName === 'string' ? officialName.trim().slice(0, 50) : '';
-    const next = enabled ? [...items, { code, name }] : items.filter(item => item.code !== code);
+    const prior=items.find(item=>item.code===code);
+    const next = enabled ? [...items.filter(item=>item.code!==code), {code,name:name||prior?.name||'',
+      ...((condition===undefined?prior?.condition:condition)?{condition:condition===undefined?prior.condition:condition}:{})}] : items.filter(item => item.code !== code);
     fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
     writePrivateSettings(file, JSON.stringify({schemaVersion:1, items:next}));
     return next;
@@ -42,4 +51,4 @@ function createFastStockWatch(file) {
   return { read, set };
 }
 
-module.exports = { createFastStockWatch, isWatchCode, MAX_WATCH };
+module.exports = { createFastStockWatch, isWatchCode, MAX_WATCH, validCondition };

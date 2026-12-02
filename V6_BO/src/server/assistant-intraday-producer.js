@@ -35,7 +35,7 @@ function sourceOf(row){
  * establish TTLs, or replace the separately delivered rule catalog/H01 contract.
  * There is no timer, sender, config store or delivery ledger here.
  */
-function createAssistantIntradayProducer({readConfiguration,readHoldings,readWatchlist}={}){
+function createAssistantIntradayProducer({readConfiguration,readHoldings,readWatchlist,clock=Date.now}={}){
   if([readConfiguration,readHoldings,readWatchlist].some(fn=>typeof fn!=='function'))
     throw TypeError('盘中推送原配置和个人范围读取器缺失');
   const owned=new WeakSet(),managed=new WeakSet();
@@ -75,6 +75,17 @@ function createAssistantIntradayProducer({readConfiguration,readHoldings,readWat
   }
   function reason(entry,state){
     if(!owned.has(entry))return 'original-input-unavailable';
+    const conditions=entry.rows.filter(row=>row.watchCondition);
+    if(conditions.length){
+      let watches;try{watches=readWatchlist();}catch{return 'watch-condition-scope-unavailable';}
+      for(const row of conditions){
+        const condition=row.watchCondition;
+        if(!time(condition.expiresAt)||condition.expiresAt<=clock())return 'watch-condition-expired';
+        if(!Array.isArray(watches)||!watches.some(item=>item.code===row.code&&item.condition&&
+          ['direction','price','approachDistance','expiresAt'].every(key=>item.condition[key]===condition[key])))
+          return 'watch-condition-removed-or-changed';
+      }
+    }
     if(state.unavailable)return 'settings-or-personal-scope-unavailable';
     if(!state.configured)return null;
     const p=state.preferences;

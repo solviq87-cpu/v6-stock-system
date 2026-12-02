@@ -1,3 +1,4 @@
+import {opportunityRadarPanel} from './opportunity-radar.js';
 import {createResearchReplay} from './evidence-workbench.mjs';
 import {indexContinuityRows,indexHistoryDisclosure,indexHypothesisDisclosure} from './index-continuity-view.mjs';
 import {minutePoint,archivePoints,priceLine} from './stock-timeline.js';
@@ -959,29 +960,8 @@ function marketCountDetails(listing,board){
   h('dl',{class:'fy-stack'},data.map(([label,value])=>h('div',{},h('dt',{},label),h('dd',{},value)))));
  return details;
 }
-export function intradayDiscoveryPanel(ctx,{preview=false}={}){
- const host=h('section',{class:'fy-panel fy-section','aria-label':'盘中新机会'}),body=h('div',{class:'fy-stack'});
- host.append(h('header',{},h('h2',{},'盘中新机会')),body);
- if(preview)host.append(button('查看全部盘中记录',()=>ctx.navigate('opportunities','intraday'),'quiet'));
- const expiry=createExpiryRepaint({signal:ctx.signal,repaint:paint});
- function paint(){
-  if(ctx.signal?.aborted)return;
-  const data=ctx.state?.intradayDiscoveries,items=Array.isArray(data?.items)?data.items:[];
-  const board=readDecisionBoard(ctx.decisionPayload),cards=board.cards;
-  expiry.watch(cards.map(card=>card.quoteAt+15001));
-  const rows=items.slice(0,preview?3:items.length).map(row=>{
-   const card=cards.find(c=>c.code===row.code);
-   return h('article',{class:'fy-stack'},button(row.name+' '+row.code,ev=>ctx.selectStock(row.code,row,ev.currentTarget),'quiet'),
-    h('strong',{},row.type+' · '+(card?'优先研究':'原始触发记录')),
-    h('small',{class:'fy-muted'},'发现 '+dateTime(row.discoveredAt)+' · 当时 '+format(row.price)+' 元 · '+(Number.isFinite(row.pct)?percent(row.pct):'涨跌未知')+' · '+(row.sector||'板块未知')),
-    h('small',{class:'fy-muted'},row.quoteSource+' · 行情 '+dateTime(row.quoteAt)+' · 策略 '+(row.strategyVersion||'版本待核验')),
-    h('p',{class:'fy-muted'},card?'当前核验 '+format(card.price)+' 元 · '+card.conclusion.reason:'当前价格及参与条件待重新核验'),
-    h('small',{class:'fy-muted'},row.risk||'风险条件待核验',row.invalidWhen?' · 失效条件 '+row.invalidWhen:''));
-  });
-  updateReadout(body,...(rows.length?rows:[h('p',{class:'fy-muted'},'暂未取得本交易日已冻结的公开策略触发记录。')]));
- }
- ctx.onState?.(paint);ctx.onDecisionCenter?.(paint);paint();return host;
-}
+export function intradayDiscoveryPanel(ctx,options={}){return opportunityRadarPanel(ctx,options);}
+
 function simpleNavigation(ctx,active='all') {
  return h('nav',{class:'fy-grid two fy-pick-shortcuts','aria-label':'常用卡片'},
   [['all','全部选股','opportunities'],['review','今日复盘','pulse'],['relay-first','一进二','opportunities'],['relay-second','二进三','opportunities']]
