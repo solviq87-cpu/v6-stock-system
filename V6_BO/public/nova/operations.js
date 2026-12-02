@@ -1,6 +1,6 @@
 import {privateChallenge} from './ui.js';
 import {accountRows,ledgerReadout,accountOverview} from './account-readout.mjs';
-import {projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,readPushHistorySlices} from './push-log-readout.mjs';
+import {projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader} from './push-log-readout.mjs';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
 import {projectDiscipline} from './research-review.mjs';
 import {priceLine} from './stock-timeline.js';
@@ -481,9 +481,12 @@ function pushLog(ctx) {
   const groupFilter=select('push-reading-group',[['','全部用户消息'],...PUSH_READING_GROUPS,['internal','后台运行记录']],'');
   const active=()=>editor(ctx)&&!ctx.signal?.aborted;
   const reader=ctx.channelReader||createChannelStatusReader({read:options=>ctx.api('/api/settings/feishu',options),active});
-  let generation=0,historyRows=[],historyState='loading',historyReplica=null;
+  let generation=0;
+  const historyReader=createPushHistoryReader({read:path=>request(ctx,path),active,onChange:paintChannels});
   function paintChannels(){
     if(!active()){channelHost.replaceChildren(privateView());return;}
+    const {status:historyState,data}=historyReader.snapshot();
+    const historyRows=arr(data?.log),historyReplica=typeof data?.replica==='boolean'?data.replica:null;
     const roleReplica=channelReplica(ctx),replica=roleReplica??historyReplica;
     const cards=['public','private'].map(kind=>{
       const v=channelReadout(reader.snapshot(),channelRuntime(ctx),kind,replica,historyRows);
@@ -499,17 +502,14 @@ function pushLog(ctx) {
       notice(historyState==='ready'?'历史受理和失败仅来自本次读取的流水范围，不代表当前通道健康。':historyState==='loading'?'历史流水正在独立读取。':'历史流水暂不可用，不影响当前配置读取。'),
       action('查看通道设置与安全测试',()=>{if(active())ctx.navigate('settings','channels');},'secondary')));
   }
-  async function loadHistory(){
+  async function loadHistory(force=false){
     if(!active())return;
     const turn=++generation,category=filter.value,day=dayFilter.value;
-    historyState='loading';historyRows=[];historyReplica=null;paintChannels();
     container.replaceChildren(notice('正在读取投递轨迹…'));
     try{
-      const {overview,list:data}=await readPushHistorySlices(path=>request(ctx,path),category==='sent');
+      const data=await historyReader.list(category,force);
       if(!active()||turn!==generation)return;
-      historyRows=arr(overview?.log);historyState=overview?'ready':'unavailable';
-      historyReplica=typeof overview?.replica==='boolean'?overview.replica:null;paintChannels();
-      if(!data)throw Error('流水接口未返回有效记录集合');
+      if(!Array.isArray(data?.log))throw Error('流水接口未返回有效记录集合');
       const listReplica=typeof data.replica==='boolean'?data.replica:null;
       const instance=listReplica===true?'副本':listReplica===false?'主实例':'待核验';
       const metrics=el('div',{class:'fy-metrics'},metric('今日外发记录',fmt(data.sentToday,0),'含回执未知'),metric('流水总数',fmt(data.count,0)),metric('本次读取',fmt(data.shown,0)),metric('实例身份',instance));
@@ -535,14 +535,15 @@ function pushLog(ctx) {
        planNoticeDetails(ctx,row)))):empty('本次筛选没有匹配记录','仅筛选服务器本次返回的流水，不代表历史记录不存在。');
       container.replaceChildren(el('div',{class:'fy-stack'},listReplica===true?notice('当前是副本，自动飞书推送已停用。'):null,metrics,
        el('p',{class:'fy-muted'},'本页显示 '+rows.length+' 条。日期按北京时间流水时间筛选，最多读取最近 200 条；未删除历史记录。'),timeline));
-    }catch(error){if(active()&&turn===generation){if(historyState==='loading'){historyState='unavailable';historyRows=[];historyReplica=null;paintChannels();}failure(container,Error('历史流水读取失败或字段缺失，请重新读取。'),loadHistory);}}
+    }catch(error){if(active()&&turn===generation)failure(container,Error('历史流水读取失败或字段缺失，请重新读取。'),()=>loadHistory(true));}
   }
-  const reload=()=>{void reader.refresh(true);void loadHistory();};
-  filter.addEventListener('change',loadHistory);dayFilter.addEventListener('change',loadHistory);groupFilter.addEventListener('change',loadHistory);
+  const reload=()=>{void reader.refresh(true);void loadHistory(true);};
+  const filterChanged=()=>void loadHistory();
+  filter.addEventListener('change',filterChanged);dayFilter.addEventListener('change',filterChanged);groupFilter.addEventListener('change',filterChanged);
   host.append(channelHost,panel('投递追踪','查看通道回执和各道推送门槛的处理结果。',
    el('div',{class:'fy-toolbar fy-push-filters'},field('消息分类',groupFilter),field('投递状态',filter),field('流水日期',dayFilter),action('重新读取',reload)),container));
   reader.subscribe(paintChannels,ctx.signal);ctx.onState?.(paintChannels);
-  queueMicrotask(loadHistory);return host;
+  queueMicrotask(()=>loadHistory(true));return host;
 }
 function messageComposer(ctx) {
   if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});const title=input('title','','text',{required:true,maxlength:40});const content=el('textarea',{class:'fy-input',name:'text',required:true,maxlength:4000,rows:7});const channel=select('channel',[['private','个人私密通道']],'private');

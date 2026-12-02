@@ -242,3 +242,38 @@ export function validateFeishuDraft(webhook,secret,configured){
  if(sig.length>512||/[\u0000-\u001f]/.test(sig))return '签名密钥格式不正确，请核对原签名设置。';
  return null;
 }
+
+// The diagnostic window is always unfiltered. A sent-only list must not erase
+// failed/blocked history from the channel summary or alter its instance proof.
+// The cache is page-local and read-only; explicit refresh replaces it.
+export function createPushHistoryReader({read,active=()=>true,onChange=()=>{}}){
+ let current={status:'loading',data:null},generation=0,flight=null;
+ const publish=(status,data=null)=>{current={status,data};onChange();return data;};
+ const checked=data=>{
+  if(!Array.isArray(data?.log)||data.ok===false)throw Error('流水接口未返回有效记录集合');
+  return data;
+ };
+ function full(force=false){
+  if(!active())return Promise.resolve(null);
+  if(!force&&flight)return flight;
+  if(!force&&current.status==='ready')return Promise.resolve(current.data);
+  const turn=++generation;
+  const alive=()=>active()&&turn===generation;
+  const pending=Promise.resolve().then(()=>alive()?read('/api/push-log?n=200'):null)
+   .then(data=>alive()?publish('ready',checked(data)):null)
+   .catch(()=>alive()?publish('unavailable'):null)
+   .finally(()=>{if(turn===generation)flight=null;});
+  flight=pending;publish('loading');return pending;
+ }
+ async function list(category,force=false){
+  const diagnostic=full(force);
+  if(!active())return null;
+  // Do not wait for the diagnostic call or let its failure suppress the list.
+  if(category==='sent'){
+   const data=await read('/api/push-log?n=200&only=sent');
+   return active()?checked(data):null;
+  }
+  return diagnostic;
+ }
+ return {snapshot:()=>current,list};
+}
