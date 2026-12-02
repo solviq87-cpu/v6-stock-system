@@ -1,5 +1,6 @@
 'use strict';
 const {inspectCandidateAmount}=require('../strategy/risk-filter');
+const {MAX_MARKET_INSTANT}=require('./a-share-calendar');
 const {quoteUseEligibility}=require('./quote-observation-view');
 
 // One row per distinct lab fact. IDs refer to the original catalog clauses.
@@ -16,10 +17,11 @@ const definitions=[
 
 function discoveryRuleFacts(signal){
  const q=signal.originalQuote;
- const conflict=q&&(q.sourceConflict===true||q.quoteSourceConflict===true||q.conflict===true||q.evidenceStatus==='conflict'||q.quoteStatus==='conflict');
+ const eligibility=q&&Number.isSafeInteger(signal.ts)&&signal.ts>0&&signal.ts<=MAX_MARKET_INSTANT?quoteUseEligibility(q,signal.ts):null;
+ const conflict=eligibility?.missingReason==='conflicting-quote-evidence';
  const bound=!conflict&&q&&q.retracted!==true&&q.withdrawn!==true&&q.testSample!==true&&q.code===signal.code&&q.price===signal.price&&q.quoteAt===signal.quoteAt&&
   q.receivedAt===signal.receivedAt&&q.quoteSource==='eastmoney'&&q.quoteSource===signal.quoteSource&&
-  q.quoteMode==='public-live-unverified'&&quoteUseEligibility(q,signal.ts).canNotify;
+  q.quoteMode==='public-live-unverified'&&eligibility?.canNotify;
  const values={};
  if(bound){
   if(Number.isFinite(q.turnover)&&q.turnover>=0&&q.turnover<=100)values.turnover=q.turnover;

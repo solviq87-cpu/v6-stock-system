@@ -116,9 +116,17 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       }
       const score=source.probKind==='score'&&finite(source.prob)?source.prob:null;
       next.scoreReview={at:now,type:source.type||null,value:score,
-        prior:comparable&&source.type&&old.scoreReview?.type===source.type?old.scoreReview.value:null,
+        prior:comparable?old.scoreReview.value:null,
         changes:changes.slice(0,128),riskAdded:opposition.filter(v=>!(old?.opposition||[]).includes(v))};
-      if(source.publicMarketDiscovery===true&&source.evidenceArchiveStatus==='archived'&&source.signalId&&source.originalQuote){
+      const eventTypes=[];
+      if(source.watchCondition?.state==='near'&&old?.watchCondition?.state!=='near')eventTypes.push('near');
+      if(kind==='observed'&&old?.kind!=='observed')eventTypes.push('confirmed');
+      if(kind==='observed'&&finite(score)&&finite(next.scoreReview.prior)&&score!==next.scoreReview.prior)
+        eventTypes.push(score>next.scoreReview.prior?'strengthened':'weakened');
+      if(review.status==='blocked'&&old?.kind!=='invalid')eventTypes.push('risk');
+      if(kind==='invalid'&&old?.kind!=='invalid')eventTypes.push('invalidated');
+      next.history.at(-1).eventTypes=eventTypes;
+      if(source.publicMarketDiscovery===true&&source.qualityEvidence?.canNotify===true&&source.evidenceArchiveStatus==='archived'&&source.signalId&&source.originalQuote){
         next.labEvidence=old?.labEvidence?.signalId===source.signalId?old.labEvidence:
           {version:1,signalId:source.signalId,at:source.ts,source:source.quoteSource,quoteAt:source.quoteAt,
            receivedAt:source.receivedAt,facts:discoveryRuleFacts(source)};

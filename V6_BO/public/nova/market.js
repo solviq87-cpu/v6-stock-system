@@ -1413,7 +1413,9 @@ export function createStockDrawer(ctx) {
   const radar=ctx.state?.opportunityRadar,record=radar?.items?.find(r=>r.code===code);
   if(!record||radar.day!==chartDay||row?.historicalClose)return [];
   const labels={observed:'条件确认',waiting:'条件观察',invalid:'机会失效',conflict:'证据冲突',unknown:'条件待核验'};
-  return [{at:record.firstDiscoveredAt,label:'首次发现'},...(record.history||[]).map(e=>({at:e.at,label:labels[e.kind]})),
+  const transitions={near:'临界条件',confirmed:'条件确认',strengthened:'信号增强',weakened:'信号减弱',risk:'风险触发',invalidated:'机会失效'};
+  const history=(record.history||[]).flatMap(e=>(Array.isArray(e.eventTypes)?e.eventTypes.map(t=>transitions[t]):[labels[e.kind]]).map(label=>({at:e.at,label})));
+  return [{at:record.firstDiscoveredAt,label:'首次发现'},...history,
    ...(record.notifications||[]).map(n=>({at:n.at,label:n.status}))].filter(e=>e.label&&Number.isSafeInteger(e.at)&&e.at>0&&e.at<=Date.now()&&new Date(e.at+28800000).toISOString().slice(0,10)===chartDay)
    .map(e=>({...e,day:chartDay}));
  }
@@ -1506,6 +1508,9 @@ export function createStockDrawer(ctx) {
   if(tab==='chart'){
    const controls=h('div',{class:'fy-tabs'},[['day','日 K'],['month','月 K'],['year','年 K']].map(([key,label])=>h('button',{type:'button','data-period':key,'aria-pressed':String(period===key),onClick:()=>{period=key;paint();if(key!=='day')loadHistory(true);}},label)));
    const bars=aggregate(daily,period);updateReadout(minuteSlot,intraday());body.replaceChildren(minuteSlot,controls,h('div',{class:'fy-chart'},chart(bars.slice(-90),period==='day'?archivedEvents():[])),h('p',{class:'fy-muted'},daily.length?'实际日线 '+daily.length+' 条 · '+(period==='day'?'原始日线':'仅聚合已有日线；当前周期可能尚未结束'):historyPending?'日 K 加载中…':'该股没有已返回的日 K 记录。'),button('加载更早的历史',()=>loadHistory(true),'quiet'));
+   const events=archivedEvents();
+   if(events.length)body.append(h('details',{class:'fy-details'},h('summary',{},'查看图表归档事件 · '+events.length),
+     events.sort((a,b)=>a.at-b.at).map(e=>h('p',{},dateTime(e.at)+' · '+e.label))));
   }else if(tab==='evidence'){
    const review=row?.historicalClose?row:dailyReviewEvidence(ctx.state||{}).rows.find(item=>item.code===code&&item.reasonDay===day);
    const source=ctx.state?.dabanke;
