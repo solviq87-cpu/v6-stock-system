@@ -1,0 +1,13 @@
+{
+  "protocol": "existing-four-strategy-frozen-source-comparison",
+  "newFinancialSamples": 0,
+  "commonExecutableReturnDenominator": 0,
+  "independentTradingDaysWithVerifiedNetReturn": 0,
+  "randomBaseline": null,
+  "momentumBaseline": null,
+  "originalFourStrategyBaseline": null,
+  "probabilityCalibration": null,
+  "promotionAuthorized": false,
+  "reason": "四策略原时点缺同日因子、资金板块、原Python三轮与交易可行性共同样本。公开模型未训练，不能产生同口径增量优势结论。",
+  "originalEvidence": "../fayo-product-closure-20261202/strategy-replay.json"
+}

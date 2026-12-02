@@ -1,0 +1,87 @@
+{
+  "scope": "synthetic isolated session; real watch HTTP, journal, monitor and two native home pages; no actual gateway send",
+  "receipts": [
+    {
+      "stage": "near",
+      "rootSignalId": "c22617edc5cd7a7ccb62d8001fab55f152699751cde39645e7cd2acb194a1984",
+      "firstPrice": 10.7,
+      "kind": "waiting",
+      "currentPrice": 10.7,
+      "signalIds": [
+        "c22617edc5cd7a7ccb62d8001fab55f152699751cde39645e7cd2acb194a1984"
+      ],
+      "history": [
+        {
+          "at": 1796265004268,
+          "kind": "waiting",
+          "signalId": "c22617edc5cd7a7ccb62d8001fab55f152699751cde39645e7cd2acb194a1984",
+          "quoteAt": 1796265004058,
+          "price": 10.7
+        }
+      ]
+    },
+    {
+      "stage": "confirmed",
+      "rootSignalId": "c22617edc5cd7a7ccb62d8001fab55f152699751cde39645e7cd2acb194a1984",
+      "firstPrice": 10.7,
+      "kind": "observed",
+      "currentPrice": 10.9,
+      "signalIds": [
+        "c22617edc5cd7a7ccb62d8001fab55f152699751cde39645e7cd2acb194a1984",
+        "581565493193185e42aa1eccd2b613bac07f55a4a0ca5a61fb27723a877aeada"
+      ],
+      "history": [
+        {
+          "at": 1796265004268,
+          "kind": "waiting",
+          "signalId": "c22617edc5cd7a7ccb62d8001fab55f152699751cde39645e7cd2acb194a1984",
+          "quoteAt": 1796265004058,
+          "price": 10.7
+        },
+        {
+          "at": 1796265006008,
+          "kind": "observed",
+          "signalId": "581565493193185e42aa1eccd2b613bac07f55a4a0ca5a61fb27723a877aeada",
+          "quoteAt": 1796265005808,
+          "price": 10.9
+        }
+      ]
+    },
+    {
+      "stage": "withdrawn",
+      "rootSignalId": "c22617edc5cd7a7ccb62d8001fab55f152699751cde39645e7cd2acb194a1984",
+      "firstPrice": 10.7,
+      "kind": "invalid",
+      "currentPrice": 10.4,
+      "signalIds": [
+        "c22617edc5cd7a7ccb62d8001fab55f152699751cde39645e7cd2acb194a1984",
+        "581565493193185e42aa1eccd2b613bac07f55a4a0ca5a61fb27723a877aeada",
+        "9f7b5815bb720495bcf4e4c8782c19692eec69c20027a8aee8a99db1deffd80c"
+      ],
+      "history": [
+        {
+          "at": 1796265004268,
+          "kind": "waiting",
+          "signalId": "c22617edc5cd7a7ccb62d8001fab55f152699751cde39645e7cd2acb194a1984",
+          "quoteAt": 1796265004058,
+          "price": 10.7
+        },
+        {
+          "at": 1796265006008,
+          "kind": "observed",
+          "signalId": "581565493193185e42aa1eccd2b613bac07f55a4a0ca5a61fb27723a877aeada",
+          "quoteAt": 1796265005808,
+          "price": 10.9
+        },
+        {
+          "at": 1796265007248,
+          "kind": "invalid",
+          "signalId": "9f7b5815bb720495bcf4e4c8782c19692eec69c20027a8aee8a99db1deffd80c",
+          "quoteAt": 1796265007048,
+          "price": 10.4
+        }
+      ]
+    }
+  ],
+  "pageErrors": []
+}
