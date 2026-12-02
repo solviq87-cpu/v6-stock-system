@@ -361,7 +361,7 @@ function _clampInt(v, lo, hi, dflt) {
 // 正式电脑/手机入口均由下方路由映射至 public/nova/index.html；服务、原生入口与 SW 同步升版。
 // public/index.html、mobile.html 与 assets/app.js 保留恢复证据原字节及历史版本。
 // 手机微信内置浏览器常缓存旧页，页面启动会比对服务端这个值，不一致就强制刷新，从根本上杜绝缓存旧页。
-const APP_VER = '20261202ac'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
+const APP_VER = '20261202ad'; // mv 轮（2026-10-29，10-28 抽查遗留清尾）：启动扫描不再卡死面板——scanZtPre/scanTrendUniverse/scanSteadyUp/runZtpreIngest/runLearnallIngest/seedLearnFromHistory 六处全市场同步循环每 SCAN_YIELD_EVERY=10 只 await setImmediate 让出（10-28 实测 [trendscan] 193.6s、[ztpre] 11.5s 独占事件循环=启动期面板白屏主因，kdc 轮同款事故第二批；让出点在读盘前，批量不许放大回几百）。守门 _test_scan_yield 38 断言（六循环删让出行必红+批量上界≤20+宏任务让出真跑·微任务 await null 反证）。同轮版本注释链瘦身：近 3 轮留 mv/mu/mt，ms 及更早原样挪 CHANGELOG.md 第二批。｜ // mu 轮（2026-10-28，用户「有问题就修修完后发布」）：S.fundDays 启动竞态修复——原先只在精选池重建里懒初始化，池还没重建完就有接口裸调 S.fundDays.get → TypeError 把请求打崩（22:18 日志实证 Cannot read properties of undefined (reading 'get')），改为与 klines/inflowHistory 同款在 S 初始化器落地 new Map()，懒初始化行保留作幂等兜底；配套守门 _test_funddays_init 7 断言（含「删掉初始化行必红」反证）。同类懒初始化已全库普查：ztSentLog 读点均有 || [] 兜底、extCache 自带 !S.extCache 判空、bigMoney/nextplan/myrules/secStocks/stockBoards 均在模块顶层初始化，无第二处同类隐患。｜ // mt 轮（本轮，用户「有问题就修修完后发布」）：数据源三修+并行空间合并发布——①fetchBoardStocks 多源链补齐：原两条通道都是 push2 同 host 两种传输，host 挂了全挂（10-28 实测整域拒连，补涨龙/启动前埋伏双双 0 条），东财失败后走 stockBoards.json 反查兜底（2314 只反转，BK0567 可查 91 只，随包落盘重启不丢）标注 stale；②financials.updated 未来日期钳到今天（东财 UPDATE_DATE 是隔夜批次生效日，实测 10-28 返回 10-29）原始值留 updatedSrc；③_test_datasource_fallback 断言漂移修（固定字符窗口→按函数体钉语义）。守门 13 套 327 断言全绿。
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile, writePrivateSettings } = require('./src/server/settings-paths');
 const { openUserConfigStore, configError, favoriteWorkspaces } = require('./src/server/user-config-store');
@@ -2923,18 +2923,27 @@ function laWhy(pr, maxN) {
     .join('、');
 }
 // 自学模型缓存：predictML 一次要查几十个统计立方格，推送闸门每分钟对几十只票各问一遍，
-// 不缓存的话等于把同一只票同一个形态反复算。key 里带「K线根数 + 最后一根日期」——
-// 只要这只票的K线没长出新的一根，形态特征就不会变，答案也就不该变。
+// 同日、同根数的OHLCV仍会修订；只复用同一原模型、证券、目标及原始输入的结果。
 let _laCache = new Map();
 const LA_CACHE_TTL = 10 * 60 * 1000;
 function laProbCached(code, name, rows, target) {
   if (!Array.isArray(rows) || rows.length < 6) return null;
+  const db = laDb();
+  if (!db || !db.n) return null;
   const last = rows[rows.length - 1];
-  const key = code + '|' + rows.length + '|' + String((last && last.date) || '') + '|' + (target || 'up3');
+  const model = typeof LEARNALL.modelFingerprint === 'function' ? LEARNALL.modelFingerprint(db) : null;
+  if (!model) return laProb(code,name,rows,target);
+  let input;
+  try {
+    // Hash original input, including aliases/revisions, without repeating feature work.
+    input = require('node:crypto').createHash('sha256').update(JSON.stringify(rows)).digest('hex');
+  } catch { return laProb(code,name,rows,target); }
+  const key = JSON.stringify([code,name||'',rows.length,String(last?.date||''),target||'up3',model,input]);
   const hit = _laCache.get(key);
-  if (hit && Date.now() - hit.t < LA_CACHE_TTL) return hit.v;
+  const now = Date.now();
+  if (hit && now >= hit.t && now - hit.t < LA_CACHE_TTL) return hit.v;
   const v = laProb(code, name, rows, target);
-  _laCache.set(key, { t: Date.now(), v });
+  _laCache.set(key, { t: now, v });
   if (_laCache.size > 4000) {                       // 老化清理：只留最近一半，避免无上限增长
     const arr = [..._laCache.entries()].sort((a, b) => b[1].t - a[1].t).slice(0, 2000);
     _laCache = new Map(arr);
@@ -3121,9 +3130,8 @@ async function runLearnallIngest() {
   const cnt = Object.keys(rowsByCode).length;
   if (!cnt) { const db = laDb(); return { added: 0, total: db ? db.n : 0, buckets: {} }; }
   const r = LEARNALL.ingestAll(rowsByCode);
-  // Refresh only after an actual model change; identical input keeps the
-  // already-computed inference cache. An older adapter without the field
-  // retains its original refresh behavior.
+  // Keep inference only when the original persisted model bytes are unchanged.
+  // Older adapters still take the original refresh path.
   const sameCachedModel = r.modelFingerprint && typeof LEARNALL.modelFingerprint === 'function' &&
     r.modelFingerprint === LEARNALL.modelFingerprint(LA_DB);
   if (r.modelChanged !== false || !sameCachedModel) {

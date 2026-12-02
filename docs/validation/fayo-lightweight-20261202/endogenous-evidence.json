@@ -1,0 +1,509 @@
+{
+  "baselineDev": "55fbcb76faf672a2eefa697d1b7e859c7d7e897e",
+  "phase": "precommit targeted validation; final regression and CI must bind the PR exact HEAD",
+  "atUtc": "2026-12-02T07:57:39.869932+00:00",
+  "sources": {
+    "V6_BO/learnall.js": "d0240c7dd5ea2a975aeee54e154f010e91b961f83994263b39e6720441278241",
+    "V6_BO/server.js": "90f8e4808b4efd60b3d079a4dc9ec403d0ca6d8a0c1876b64b5200fc71465a22",
+    "V6_BO/src/server/approved-factor-cache.js": "cb8236ab6f4f626a6bf35300e304e81af87494d95ffd71b0433d41944f93c7d9",
+    "V6_BO/src/server/decision-feedback-runtime.js": "8db917916ec57c0db0439027b371620abf75b993670a437dfebeb14b33fbf950",
+    "V6_BO/scripts/build-complete-engineering-bundle.py": "cfda6d4895c7c1b3a27fd3c4509be850eb9435ecc45039963d1bf0f0deb6878f",
+    "V6_BO/tests/learnall-passive-reuse.test.js": "49057e7af4f1694a779f8574483dfd2a7873ea92c1c3f825ef5dfb54b457679c",
+    "V6_BO/tests/fayo-research-governance-integration.test.js": "d86d57dd58b2a9c04c1460556c728871c3a01169ba79ddae08cd898eb372f3f3"
+  },
+  "learningSameClockSamples": [
+    {
+      "mode": "baseline",
+      "sourceSha256": "edd3f5c83818cf134040c75e896731755966f2bca0353ae34564ddd381f925c4",
+      "repetitions": 20,
+      "newSamples": 0,
+      "miningCalls": 40,
+      "writes": 20,
+      "elapsedMs": 48.134839,
+      "cpuMicros": {
+        "user": 63906,
+        "system": 10669
+      },
+      "maxRssKiB": 63292,
+      "modelSha256": "ea5e79efbee238f1995b5827a791c5634c5d5ee8bc52353e7cb07396781827b7",
+      "predictionSha256": "60875896c7fd5793520d2d3b0c09c6859eef8b39a5cfa8c1a44703e4e6b59b4d",
+      "scope": "controlled identical clock and isolated synthetic mature history; original module code with counters and redirected private file only; no production learning or trading"
+    },
+    {
+      "mode": "candidate",
+      "sourceSha256": "d0240c7dd5ea2a975aeee54e154f010e91b961f83994263b39e6720441278241",
+      "repetitions": 20,
+      "newSamples": 0,
+      "miningCalls": 0,
+      "writes": 0,
+      "elapsedMs": 9.48148,
+      "cpuMicros": {
+        "user": 10512,
+        "system": 0
+      },
+      "maxRssKiB": 59716,
+      "modelSha256": "ea5e79efbee238f1995b5827a791c5634c5d5ee8bc52353e7cb07396781827b7",
+      "predictionSha256": "60875896c7fd5793520d2d3b0c09c6859eef8b39a5cfa8c1a44703e4e6b59b4d",
+      "scope": "controlled identical clock and isolated synthetic mature history; original module code with counters and redirected private file only; no production learning or trading"
+    },
+    {
+      "mode": "candidate",
+      "sourceSha256": "d0240c7dd5ea2a975aeee54e154f010e91b961f83994263b39e6720441278241",
+      "repetitions": 20,
+      "newSamples": 0,
+      "miningCalls": 0,
+      "writes": 0,
+      "elapsedMs": 9.316957,
+      "cpuMicros": {
+        "user": 10156,
+        "system": 0
+      },
+      "maxRssKiB": 60412,
+      "modelSha256": "ea5e79efbee238f1995b5827a791c5634c5d5ee8bc52353e7cb07396781827b7",
+      "predictionSha256": "60875896c7fd5793520d2d3b0c09c6859eef8b39a5cfa8c1a44703e4e6b59b4d",
+      "scope": "controlled identical clock and isolated synthetic mature history; original module code with counters and redirected private file only; no production learning or trading"
+    },
+    {
+      "mode": "baseline",
+      "sourceSha256": "edd3f5c83818cf134040c75e896731755966f2bca0353ae34564ddd381f925c4",
+      "repetitions": 20,
+      "newSamples": 0,
+      "miningCalls": 40,
+      "writes": 20,
+      "elapsedMs": 49.906697,
+      "cpuMicros": {
+        "user": 60977,
+        "system": 15343
+      },
+      "maxRssKiB": 61624,
+      "modelSha256": "ea5e79efbee238f1995b5827a791c5634c5d5ee8bc52353e7cb07396781827b7",
+      "predictionSha256": "60875896c7fd5793520d2d3b0c09c6859eef8b39a5cfa8c1a44703e4e6b59b4d",
+      "scope": "controlled identical clock and isolated synthetic mature history; original module code with counters and redirected private file only; no production learning or trading"
+    }
+  ],
+  "originalResearchEventSamples": [
+    {
+      "source": "/tmp/fayo-ui-review-de800fc",
+      "elapsedMs": 525.733123,
+      "cpuMicros": {
+        "user": 422702,
+        "system": 229895
+      },
+      "maxRssKiB": 100028,
+      "fingerprints": [
+        "f11de17b940c7a751735ca78c446b715173be8d5e485d2e82fc6da789e238796",
+        "912a6a9691540d17d1b485d6661d4c08d7c05dd47e375909a9443eee2d6ee017"
+      ],
+      "workerStats": {
+        "background": {
+          "maxWorkers": 2,
+          "maxOldGenerationSizeMb": 768,
+          "active": 0,
+          "declaredOldGenerationSizeMb": 0
+        },
+        "risk": {
+          "maxWorkers": 1,
+          "maxOldGenerationSizeMb": 128,
+          "active": 0,
+          "declaredOldGenerationSizeMb": 0
+        },
+        "admitted": 2,
+        "rejected": 0
+      },
+      "reads": 2,
+      "attempts": 2,
+      "results": 2,
+      "first": "insufficient-evidence",
+      "second": "insufficient-evidence",
+      "projection": "missing-research",
+      "projectionFingerprint": null,
+      "mode": "baseline"
+    },
+    {
+      "source": "/workspace/fayo-endogenous-evolution",
+      "elapsedMs": 421.233705,
+      "cpuMicros": {
+        "user": 479923,
+        "system": 65687
+      },
+      "maxRssKiB": 97924,
+      "fingerprints": [
+        "f11de17b940c7a751735ca78c446b715173be8d5e485d2e82fc6da789e238796",
+        "912a6a9691540d17d1b485d6661d4c08d7c05dd47e375909a9443eee2d6ee017"
+      ],
+      "workerStats": {
+        "background": {
+          "maxWorkers": 2,
+          "maxOldGenerationSizeMb": 768,
+          "active": 0,
+          "declaredOldGenerationSizeMb": 0
+        },
+        "risk": {
+          "maxWorkers": 1,
+          "maxOldGenerationSizeMb": 128,
+          "active": 0,
+          "declaredOldGenerationSizeMb": 0
+        },
+        "admitted": 2,
+        "rejected": 0
+      },
+      "reads": 2,
+      "attempts": 2,
+      "results": 2,
+      "first": "insufficient-evidence",
+      "second": "insufficient-evidence",
+      "projection": "unknown",
+      "projectionFingerprint": "912a6a9691540d17d1b485d6661d4c08d7c05dd47e375909a9443eee2d6ee017",
+      "mode": "candidate"
+    },
+    {
+      "source": "/workspace/fayo-endogenous-evolution",
+      "elapsedMs": 459.500677,
+      "cpuMicros": {
+        "user": 473511,
+        "system": 107319
+      },
+      "maxRssKiB": 99080,
+      "fingerprints": [
+        "f11de17b940c7a751735ca78c446b715173be8d5e485d2e82fc6da789e238796",
+        "912a6a9691540d17d1b485d6661d4c08d7c05dd47e375909a9443eee2d6ee017"
+      ],
+      "workerStats": {
+        "background": {
+          "maxWorkers": 2,
+          "maxOldGenerationSizeMb": 768,
+          "active": 0,
+          "declaredOldGenerationSizeMb": 0
+        },
+        "risk": {
+          "maxWorkers": 1,
+          "maxOldGenerationSizeMb": 128,
+          "active": 0,
+          "declaredOldGenerationSizeMb": 0
+        },
+        "admitted": 2,
+        "rejected": 0
+      },
+      "reads": 2,
+      "attempts": 2,
+      "results": 2,
+      "first": "insufficient-evidence",
+      "second": "insufficient-evidence",
+      "projection": "unknown",
+      "projectionFingerprint": "912a6a9691540d17d1b485d6661d4c08d7c05dd47e375909a9443eee2d6ee017",
+      "mode": "candidate"
+    },
+    {
+      "source": "/tmp/fayo-ui-review-de800fc",
+      "elapsedMs": 385.185627,
+      "cpuMicros": {
+        "user": 452812,
+        "system": 58690
+      },
+      "maxRssKiB": 95524,
+      "fingerprints": [
+        "f11de17b940c7a751735ca78c446b715173be8d5e485d2e82fc6da789e238796",
+        "912a6a9691540d17d1b485d6661d4c08d7c05dd47e375909a9443eee2d6ee017"
+      ],
+      "workerStats": {
+        "background": {
+          "maxWorkers": 2,
+          "maxOldGenerationSizeMb": 768,
+          "active": 0,
+          "declaredOldGenerationSizeMb": 0
+        },
+        "risk": {
+          "maxWorkers": 1,
+          "maxOldGenerationSizeMb": 128,
+          "active": 0,
+          "declaredOldGenerationSizeMb": 0
+        },
+        "admitted": 2,
+        "rejected": 0
+      },
+      "reads": 2,
+      "attempts": 2,
+      "results": 2,
+      "first": "insufficient-evidence",
+      "second": "insufficient-evidence",
+      "projection": "missing-research",
+      "projectionFingerprint": null,
+      "mode": "baseline"
+    }
+  ],
+  "existingArchiveHashSamples": [
+    {
+      "mode": "original",
+      "bytes": 157275010,
+      "sha256": "ef238ff1399a229cecd544299801ba0c7efbbfd3f6dface21d35cc60770f7cd0",
+      "wallSeconds": 0.8489286829999401,
+      "cpuSeconds": 0.825124083,
+      "maxRssKiB": 163072,
+      "scope": "existing identical archive; hashing only; no repack or production workload"
+    },
+    {
+      "mode": "stream",
+      "bytes": 157275010,
+      "sha256": "ef238ff1399a229cecd544299801ba0c7efbbfd3f6dface21d35cc60770f7cd0",
+      "wallSeconds": 0.12335392400018463,
+      "cpuSeconds": 0.12335314399999998,
+      "maxRssKiB": 11648,
+      "scope": "existing identical archive; hashing only; no repack or production workload"
+    },
+    {
+      "mode": "stream",
+      "bytes": 157275010,
+      "sha256": "ef238ff1399a229cecd544299801ba0c7efbbfd3f6dface21d35cc60770f7cd0",
+      "wallSeconds": 0.11593066899968107,
+      "cpuSeconds": 0.115930128,
+      "maxRssKiB": 11648,
+      "scope": "existing identical archive; hashing only; no repack or production workload"
+    },
+    {
+      "mode": "original",
+      "bytes": 157275010,
+      "sha256": "ef238ff1399a229cecd544299801ba0c7efbbfd3f6dface21d35cc60770f7cd0",
+      "wallSeconds": 0.5807781349994912,
+      "cpuSeconds": 0.5801991950000001,
+      "maxRssKiB": 163072,
+      "scope": "existing identical archive; hashing only; no repack or production workload"
+    },
+    {
+      "mode": "original",
+      "bytes": 157275010,
+      "sha256": "ef238ff1399a229cecd544299801ba0c7efbbfd3f6dface21d35cc60770f7cd0",
+      "wallSeconds": 0.16094787500060193,
+      "cpuSeconds": 0.16094570200000002,
+      "maxRssKiB": 163072,
+      "scope": "existing identical archive; hashing only; no repack or production workload"
+    },
+    {
+      "mode": "stream",
+      "bytes": 157275010,
+      "sha256": "ef238ff1399a229cecd544299801ba0c7efbbfd3f6dface21d35cc60770f7cd0",
+      "wallSeconds": 0.12104275099954975,
+      "cpuSeconds": 0.12103346499999999,
+      "maxRssKiB": 11648,
+      "scope": "existing identical archive; hashing only; no repack or production workload"
+    }
+  ],
+  "stageLogFingerprints": [
+    {
+      "name": "endogenous-combined-target.json",
+      "bytes": 1209,
+      "sha256": "a2e76c1ccda6595c2b203084b64ca36c6322e1fd76818987e65ab078aacfe1e9"
+    },
+    {
+      "name": "endogenous-combined-target.log",
+      "bytes": 28104,
+      "sha256": "f6fdc0313f08b843405bc0b5a9af7a0f23278a6653379e144814fb3e2838deca"
+    },
+    {
+      "name": "endogenous-learning-cache-final.json",
+      "bytes": 662,
+      "sha256": "0c9ed203c3b2861b0800f6a3f9c5c13a2af768ba4f59f3382c43d9704f71b010"
+    },
+    {
+      "name": "endogenous-learning-cache-final.log",
+      "bytes": 6783,
+      "sha256": "9252b6ee64efa556c133f9b04e8a7891f3f953bc656ce6694f147c765b26b387"
+    },
+    {
+      "name": "endogenous-cache-recheck.json",
+      "bytes": 663,
+      "sha256": "6600ea85a9c2d1552c6d7fdde9c96142e5588b47e6884114a2d345c8ba520c53"
+    },
+    {
+      "name": "endogenous-cache-recheck.log",
+      "bytes": 5985,
+      "sha256": "c5003b8421bfcca8d4e70daa187f57aff2b62ca4496cd781fa857d9dea32e070"
+    },
+    {
+      "name": "endogenous-learning-http.json",
+      "bytes": 542,
+      "sha256": "75db3a1167d3e893aa02e5336f7e82e2042c297de84ca24155c2df5a3aed8ad5"
+    },
+    {
+      "name": "endogenous-learning-http.log",
+      "bytes": 2677,
+      "sha256": "95ca0bd396d832cd8f01916b62c60d08e96cb217ea13b2bb3711d56410f1dd3d"
+    },
+    {
+      "name": "endogenous-original-negative.json",
+      "bytes": 601,
+      "sha256": "05460dd83b9cc42f2e9e1941c76215f4a38443cd55899428c672a92ee1db608e"
+    },
+    {
+      "name": "endogenous-original-negative.log",
+      "bytes": 1535,
+      "sha256": "5434ca10db8d0a5a85a2f68535850e071d4e817a2e793bd4e0872a62a84e5923"
+    },
+    {
+      "name": "endogenous-native-valid-archive.json",
+      "bytes": 556,
+      "sha256": "3bd6ac9f5cca259e752e5ddfeafefe3d76fdfe0eec690a5666e93b25f80c3cc0"
+    },
+    {
+      "name": "endogenous-native-valid-archive.log",
+      "bytes": 659,
+      "sha256": "7314a0f47c01b300cdcf40113fb78ec51231ba2d9eaa3048164eb685da54eabe"
+    },
+    {
+      "name": "endogenous-all-target.json",
+      "bytes": 1315,
+      "sha256": "3ccbd27c06d26af3f86e789f66717794feecd000bd7ba1a363dd3b27245116a3"
+    },
+    {
+      "name": "endogenous-all-target.log",
+      "bytes": 33720,
+      "sha256": "7f2822a26e8fedd587657a7ee831e3863043561ea3a55fea0be5640a48805af3"
+    },
+    {
+      "name": "endogenous-learning-value.json",
+      "bytes": 552,
+      "sha256": "00ce7d5d5ec5b6335b12c4333d894c92549771135e9f0d60b148c2934c220586"
+    },
+    {
+      "name": "endogenous-learning-value.log",
+      "bytes": 1962,
+      "sha256": "86b20760f7e91635ca71ff6db35178121a6acacc65251f612904604ea074dfd1"
+    },
+    {
+      "name": "endogenous-learning-http-confirmed.json",
+      "bytes": 543,
+      "sha256": "74dc65b21663e4a1d529a633e90a9d8435ed8dc8d7cc77c6d462801774130c4d"
+    },
+    {
+      "name": "endogenous-learning-http-confirmed.log",
+      "bytes": 1962,
+      "sha256": "f1f1afabd6eb3a966f74fbf1ba7035c2f884784a8e6bd511f974a006d6a68988"
+    }
+  ],
+  "limits": [
+    "isolated synthetic histories and temporary private model files only",
+    "research event sample baseline source has the same V6_BO tree as baseline dev",
+    "old-source counterfactual uses new regression test over otherwise unchanged baseline sources and must fail",
+    "timestamps in initial unbounded-clock learning benchmark differed; final learning comparison uses an identical controlled clock",
+    "same-input hash benchmark is the old already-built UI archive; no new archive was built for this task",
+    "no production, real notification, account modification or investment efficacy certification"
+  ],
+  "sourceIdentityNote": "Precommit Git HEAD is the baseline; candidate file hashes below identify actual modified bytes. Final exact-HEAD checks and CI are recorded on the delivery PR.",
+  "stageResult": {
+    "testFiles": 15,
+    "tests": 138,
+    "passed": 138,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "developmentBaseline": "3071dbfa1b015959d9eac5f7c0e53ac7b22bbb28",
+  "baselineScope": "old measurement checkpoint; learnall and archive hashing improvements were subsequently merged via PR679 and are reused, not reimplemented",
+  "inferenceReuseCost": {
+    "phase": "precommit isolated actual server function body; final CI binds exact head",
+    "scope": "100 warmups then 1000 same-input reads from 220 already-loaded synthetic bars; no production benchmark. Intermediate feature-key design was rejected for duplicate feature extraction; original unsafe baseline is not an acceptable rollback. RSS is per-process and includes fixture/model setup.",
+    "samples": [
+      {
+        "mode": "baseline",
+        "scope": "isolated actual function bodies, 100 warmups then 1000 equivalent reads; baseline misses same-day revisions and is not a safe alternative",
+        "repetitions": 1000,
+        "wallMs": 1.006935,
+        "cpuMicros": {
+          "user": 863,
+          "system": 173
+        },
+        "predictions": 0,
+        "features": 0,
+        "processMaxRssKiB": 66260,
+        "nonNull": true,
+        "outputSha256": "4dac1411cfd0b90b8d8393f0c5e34c0497122da5dba65e435a8719ab2d20d648",
+        "design": "original-unsafe-key",
+        "sourceSha256": "a79fd8ad013d188dbd97489625082b5c99edec4d404fe8b902b0babc8d0643ec"
+      },
+      {
+        "mode": "candidate",
+        "scope": "isolated actual function bodies, 100 warmups then 1000 equivalent reads; baseline misses same-day revisions and is not a safe alternative",
+        "repetitions": 1000,
+        "wallMs": 436.080311,
+        "cpuMicros": {
+          "user": 455644,
+          "system": 16180
+        },
+        "predictions": 0,
+        "features": 1000,
+        "processMaxRssKiB": 73168,
+        "nonNull": true,
+        "outputSha256": "4dac1411cfd0b90b8d8393f0c5e34c0497122da5dba65e435a8719ab2d20d648",
+        "design": "discarded-feature-recalculation",
+        "sourceSha256": "90f8e4808b4efd60b3d079a4dc9ec403d0ca6d8a0c1876b64b5200fc71465a22"
+      },
+      {
+        "mode": "baseline",
+        "scope": "isolated actual function bodies, 100 warmups then 1000 equivalent reads; baseline misses same-day revisions and is not a safe alternative",
+        "repetitions": 1000,
+        "wallMs": 1.117992,
+        "cpuMicros": {
+          "user": 1080,
+          "system": 62
+        },
+        "predictions": 0,
+        "features": 0,
+        "processMaxRssKiB": 66200,
+        "nonNull": true,
+        "outputSha256": "4dac1411cfd0b90b8d8393f0c5e34c0497122da5dba65e435a8719ab2d20d648",
+        "design": "original-unsafe-key",
+        "sourceSha256": "a79fd8ad013d188dbd97489625082b5c99edec4d404fe8b902b0babc8d0643ec"
+      },
+      {
+        "mode": "candidate",
+        "scope": "isolated actual function bodies, 100 warmups then 1000 equivalent reads; baseline misses same-day revisions and is not a safe alternative",
+        "repetitions": 1000,
+        "wallMs": 435.718106,
+        "cpuMicros": {
+          "user": 435586,
+          "system": 29618
+        },
+        "predictions": 0,
+        "features": 1000,
+        "processMaxRssKiB": 73328,
+        "nonNull": true,
+        "outputSha256": "4dac1411cfd0b90b8d8393f0c5e34c0497122da5dba65e435a8719ab2d20d648",
+        "design": "discarded-feature-recalculation",
+        "sourceSha256": "90f8e4808b4efd60b3d079a4dc9ec403d0ca6d8a0c1876b64b5200fc71465a22"
+      },
+      {
+        "mode": "candidate",
+        "scope": "isolated actual function bodies, 100 warmups then 1000 equivalent reads; baseline misses same-day revisions and is not a safe alternative",
+        "repetitions": 1000,
+        "wallMs": 165.620736,
+        "cpuMicros": {
+          "user": 162724,
+          "system": 4043
+        },
+        "predictions": 0,
+        "features": 0,
+        "processMaxRssKiB": 68440,
+        "nonNull": true,
+        "outputSha256": "4dac1411cfd0b90b8d8393f0c5e34c0497122da5dba65e435a8719ab2d20d648",
+        "design": "original-input-hash",
+        "sourceSha256": "2b6a73a1b32b58d0e96ef374e7dc2c8dfd38a013af96ab5708ad16b3bea626b0"
+      },
+      {
+        "mode": "candidate",
+        "scope": "isolated actual function bodies, 100 warmups then 1000 equivalent reads; baseline misses same-day revisions and is not a safe alternative",
+        "repetitions": 1000,
+        "wallMs": 184.501887,
+        "cpuMicros": {
+          "user": 176840,
+          "system": 8725
+        },
+        "predictions": 0,
+        "features": 0,
+        "processMaxRssKiB": 68488,
+        "nonNull": true,
+        "outputSha256": "4dac1411cfd0b90b8d8393f0c5e34c0497122da5dba65e435a8719ab2d20d648",
+        "design": "original-input-hash",
+        "sourceSha256": "2b6a73a1b32b58d0e96ef374e7dc2c8dfd38a013af96ab5708ad16b3bea626b0"
+      }
+    ]
+  }
+}

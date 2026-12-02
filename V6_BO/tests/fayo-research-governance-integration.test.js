@@ -20,6 +20,51 @@ const freePort = () => new Promise((resolve, reject) => {
     listener.close(() => resolve(port));
   });
 });
+
+test('original background consumers publish existing research once without an open page or a governance task', {timeout: 30000}, async t => {
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-passive-background-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const {shortlineJob}=await import('../src/research/shortline/store.mjs');
+  const archive=(await shortlineJob({root,book:'main'})).state;
+  delete archive.catalog;delete archive.permissions;
+  archive.revision=1;
+  const file=path.join(root,'research.json'),configFile=path.join(root,'center.json');
+  fs.writeFileSync(file,JSON.stringify({digest:hash(JSON.stringify(archive)),state:archive}),{mode:0o600});fs.writeFileSync(configFile,'{}',{mode:0o600});
+  const original=fs.readFileSync(file),projection=require('../src/core/research-governance-cache');
+  const {runWorkspaceJob}=require('../src/server/research-workspace-job');
+  const {createDecisionFeedbackRuntime,createFeedbackRunStore,MIN_GAP}=require('../src/server/decision-feedback-runtime');
+  const {createApprovedFactorCache,approvedFactorInputRevision}=require('../src/server/approved-factor-cache');
+  let now=Date.parse('2026-12-01T16:10:00+08:00'),reads=0,lastReport,primary=true,revokeAfterRead=false;
+  const revision=()=>approvedFactorInputRevision({archiveRoot:root,configFile});
+  const readResearch=async input=>{
+    reads++;
+    const reply=await runWorkspaceJob({action:'intelligence-research',root,historyRoot:path.join(root,'history'),book:'main',replica:false,...input});
+    assert.equal(reply.ok,true,reply.error);lastReport=reply.result;if(revokeAfterRead)primary=false;return reply;
+  };
+  const store=createFeedbackRunStore({root:path.join(root,'feedback-runs'),clock:()=>now,canWrite:()=>true});
+  const runtime=createDecisionFeedbackRuntime({clock:()=>now,isPrimary:()=>primary,enabled:()=>true,
+    session:time=>({day:'20261201',minute:new Date(time+28800000).getUTCHours()*60+new Date(time+28800000).getUTCMinutes()}),
+    calendar:{isOpen:day=>day==='2026-12-01'},store,readResearch,
+    submit:async()=>{throw Error('insufficient original samples must not submit a model');}});
+  assert.equal(typeof revision(),'string','original private archive identity is available');
+  const first=await runtime.tick();assert.equal(first.status,'insufficient-evidence',JSON.stringify(first.missing));
+  assert.equal(projection.read({now}).sourceFingerprint,lastReport.fingerprint,'background result reaches the original risk projection without HTTP');
+  assert.equal(projection.read({now}).canTrade,false);assert.equal(projection.read({now}).productionWeightsChanged,false);
+  for(let i=0;i<1000;i++)runtime.status();
+  assert.equal(reads,1);assert.equal(store.read().attempts.length,1,'status reads add no research or journal attempts');
+  const accepted=projection.read({now});now+=MIN_GAP;revokeAfterRead=true;
+  assert.equal((await runtime.tick()).status,'disabled-or-replica');assert.equal(reads,2);
+  assert.deepEqual(projection.read({now}),accepted,'revocation while awaiting a real worker cannot publish its result');
+  primary=true;revokeAfterRead=false;
+  now=Date.parse('2026-12-02T10:00:00+08:00');
+  const factors=createApprovedFactorCache({clock:()=>now,isPrimary:()=>true,enabled:()=>true,inputRevision:revision,
+    session:()=>({day:'20261202',minute:600}),calendar:{isOpen:day=>['2026-12-01','2026-12-02'].includes(day)},readResearch});
+  await factors.tick();assert.equal(reads,3);
+  assert.equal(projection.read({now}).sourceFingerprint,lastReport.fingerprint);
+  assert.equal(projection.read({now}).asOf,lastReport.governance.asOf);
+  assert.deepEqual(fs.readFileSync(file),original,'projection does not rewrite the research archive');
+  assert.equal(fs.existsSync(path.join(root,'history')),false,'no added governance archive or collection');
+});
 function request(port, url, {token = '', headers = {}, method = 'GET'} = {}) {
   return new Promise((resolve, reject) => {
     const req = http.request({hostname: '127.0.0.1', port, path: url, method, timeout: 10000,

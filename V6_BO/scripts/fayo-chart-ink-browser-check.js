@@ -144,6 +144,7 @@ async function main() {
     assert.ok(samples.some(r => r.key === 'stockBasis' && r.glyphPixels), 'stock text must be painted and measured');
     assert.ok(samples.some(r => r.key === 'score' && r.glyphPixels), 'ring must be painted and measured');
     assert.equal(samples.filter(r=>r.status==='fail').length,0,'Measured text contrast failures');
+    assert.equal(samples.filter(r=>r.status==='unresolved').length,0,'Every rendered text probe must have a stable contrast measurement');
   } finally {await browser?.close();await new Promise(resolve=>server.close(resolve));}
 }
 main().catch(error => {console.error(error);process.exitCode=1;});
