@@ -83,7 +83,9 @@ function riskCard(risk,report,{ctx,compact=false,mutate,scope='workbench',canAct
       risk.executionStatus!=='not-applicable'?h('span',{},execution[risk.executionStatus]||'执行未知'):null,
       group?.muted?h('span',{},'通知静音 · 站内限制保留'):null),
     h('p',{},risk.facts?.[0]||'缺少具体事实'),
-    h('p',{class:'fy-muted'},'影响：'+risk.impact),
+    h('p',{class:'fy-muted'},'影响：'+(risk.impact||'原回执未明确影响范围')),
+    list(risk.riskContract?.missing).length?h('p',{class:'fy-note'},'需要补齐：'+list(risk.riskContract.missing).map(value=>contractMissing[value]||value).join('；')):null,
+    list(risk.checks).length?h('p',{},'建议检查：'+list(risk.checks).join('；')):null,
     risk.restrictions?.length?h('p',{},'当前限制：'+risk.restrictions.join('；')):null,
     risk.assessmentState==='not-triggered'?note('仅表示本次检查未发现已定义条件，不代表没有风险。'):null,
     risk.assessmentState==='unable-to-assess'?note('当前无法评估：'+(evidenceStates[risk.evidenceState]||'证据尚未验证')+' / '+
@@ -187,7 +189,8 @@ function equityPanel(report){
   const e=report.equity,history=report.equityHistory?.history;
   return section('账户权益与观察回撤',
     note('来源为原权威模拟账户。手工申报持仓单独保留，不并入此权益。'),
-    h('div',{class:'fy-metrics'},metric('核验时点权益',e?.status==='complete'?yuan(e.equity):'未知',
+    note('本页账户：'+(report.account?.label||report.account?.id||'未知')+'；账户修订 '+(report.accountRevision??'未知')+'；本次读取 '+dateTime(report.generatedAt)+'。可用资金与账面现金是不同口径。'),
+    h('div',{class:'fy-metrics'},metric('可用资金',yuan(report.rules?.occupancy?.availableCash),'原风控占用回执，不用现金替代'),metric('核验时点权益',e?.status==='complete'?yuan(e.equity):'未知',
       '有效估值 '+(e?.coverage?.pricedPositions??'未知')+' / '+(e?.coverage?.positions??'未知')+' 个持仓'),
       metric('已结算盈亏',yuan(e?.settledPnl),'原成交及公司行为证据'),metric('持仓浮盈亏',yuan(e?.unrealizedPnl),'缺报价保留未知'),
       metric('已观察最大回撤',percent(history?.observedMaxDrawdownPct),'仅覆盖已记录采样时点')),
@@ -210,6 +213,7 @@ function rulePanel(report){
   const rules=report.rules,auto=rules?.automaticRules;
   return section('当前账户实际生效规则',
     note('规则版本 '+(rules?.policyVersion||(rules?.policyConfigured===false?'未配置统一限额':'配置版本未知'))+' · 测量 '+dateTime(rules?.generatedAt)),
+    note(Array.isArray(rules?.rules)?'本次回执列出 '+rules.rules.length+' 条规则；未列出或未启用不表示允许交易。':'规则清单尚未返回，实际限制未知。'),
     table(['规则','状态','限额','占用','剩余','证据'],list(rules?.rules).map(row=>[
       row.label,configuration[row.configurationStatus]||'配置未知',row.enabled?val(row.limit)+' '+row.unit:row.configurationStatus==='not-configured'?'未启用':'未知',
       val(row.used),val(row.remaining),[evidence[row.evidenceStatus],...list(row.missing)].filter(Boolean).join('；')])),
@@ -225,9 +229,13 @@ function rulePanel(report){
 function actionPanel(report){
   return section('风险动作与实际可执行性',
     note('计划止损价不是成交承诺。条件、执行许可、订单提交与成交分别保留证据。'),
-    ...list(report.actions?.items).map(row=>h('details',{class:'fy-details',id:'risk-action-'+row.id.replace(/[^a-zA-Z0-9_-]/g,'-'),'data-risk-action':row.id},
-      h('summary',{},(row.name||row.code)+' · '+(execution[row.status]||'执行未知')+(row.continueObserving?' · 剩余持仓继续观察':'')),
+    ...list(report.actions?.items).map(row=>h('article',{class:'fy-risk-action-reading'},
+      h('h3',{},(row.name||row.code)+' · '+(execution[row.status]||'执行未知')+(row.continueObserving?' · 剩余持仓继续观察':'')),
       note(row.execution?.reason||'原执行许可未知'),
+      h('div',{class:'fy-metrics'},metric('可卖数量',finite(row.constraints?.sellableQuantity)?val(row.constraints.sellableQuantity)+' 股':'未知'),metric('当日买入限制',finite(row.constraints?.todayLockedQuantity)?val(row.constraints.todayLockedQuantity)+' 股':'未知'),metric('冻结数量',finite(row.constraints?.frozenQuantity)?val(row.constraints.frozenQuantity)+' 股':'未知')),
+      note('这些是本次原回执的限制，不是下单许可；执行前仍由原账户核对。'),
+      h('details',{class:'fy-details',id:'risk-action-'+row.id.replace(/[^a-zA-Z0-9_-]/g,'-'),'data-risk-action':row.id},
+      h('summary',{},(row.name||row.code)+' · '+(execution[row.status]||'执行未知')+(row.continueObserving?' · 剩余持仓继续观察':'')+' · 查看完整依据'),
       h('dl',{class:'fy-detail-grid'},detail('可卖数量',val(row.constraints?.sellableQuantity)+' 股'),
         detail('当日买入限制',val(row.constraints?.todayLockedQuantity)+' 股'),detail('冻结数量',val(row.constraints?.frozenQuantity)+' 股'),
         detail('剩余持仓',val(row.constraints?.remainingQuantity)+' 股'),
@@ -239,7 +247,7 @@ function actionPanel(report){
       note(row.observationCoverage?.note||'观察覆盖未知'),...list(row.missing).map(value=>note(value)),
       table(['原订单','状态','已成交','剩余'],list(row.orders).map(order=>[order.orderId,order.status,val(order.filledQuantity),val(order.remainingQuantity)])),
       table(['成交事件','原订单','成交时点','数量','实际成交价'],list(row.fills).map(fill=>[
-        fill.eventId,fill.orderId,dateTime(fill.executionAt),val(fill.quantity),yuan(fill.price)])))),
+        fill.eventId,fill.orderId,dateTime(fill.executionAt),val(fill.quantity),yuan(fill.price)]))))),
     !report.actions?.items?.length?unknown('没有已读取的计划或可核验持仓动作；不据此断言无风险。'):null);
 }
 function adversePathPanel(stress){

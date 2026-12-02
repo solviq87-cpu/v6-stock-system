@@ -50,7 +50,7 @@ const server=http.createServer((req,res)=>{
      if(p==='/api/release/requests')return{ok:true,requests:[{file:'a.json',summary:'合成请求甲'},{file:'b.json',summary:'合成请求乙'}]};
      if(p==='/api/lock/status')return{ok:true,role:'edit',hasPassword:!window.setupMode,hasViewPassword:true};
      if(p==='/api/settings/feishu'){if(window.channelFailure)throw Error('isolated settings unavailable');return{ok:true,revision:window.channelRevision||1,public:{configured:true},private:{configured:window.channelConfigured!==false}};}
-     if(p.startsWith('/api/push-log')){if(window.historyFailure)throw Error('isolated history unavailable');return{ok:true,replica:true,count:1,shown:1,sentToday:0,log:[{title:'隔离历史未配置记录',channel:'飞书·私密',status:'私密通道未配置',deliveryStatus:'not-sent',ts:1800000000000}]};}
+     if(p.startsWith('/api/push-log')){if(window.historyFailure)throw Error('isolated history unavailable');return{ok:true,replica:true,count:2,shown:2,sentToday:0,log:[{title:'隔离历史未配置记录',channel:'飞书·私密',status:'私密通道未配置',deliveryStatus:'not-sent',ts:1800000000000},{title:'隔离内部学习记录',status:'🧠 学习完成',deliveryStatus:'unknown',ts:1800000000000}]};}
      return{ok:true,items:[],list:[]};
     }};
     window.activeContext=ctx;document.getElementById('mount').replaceChildren(view==='pulse'?renderMarket({view,sub},ctx):view==='opportunities'?renderOpportunities({view,sub},ctx):renderOperations({view,sub},ctx));
@@ -79,6 +79,10 @@ const server=http.createServer((req,res)=>{
    await page.getByRole('button',{name:'重新读取',exact:true}).click();
    await page.getByText('私密推送 · 未配置',{exact:true}).waitFor();
    assert.ok(await page.getByText('主推送 · 已配置',{exact:true}).isVisible());
+   assert.equal(await page.getByText('隔离内部学习记录',{exact:true}).count(),0,'internal records do not appear in default user messages');
+   await page.locator('select[name=push-reading-group]').selectOption('internal');
+   await page.getByText('隔离内部学习记录',{exact:true}).waitFor();
+   assert.equal(await page.getByText('隔离历史未配置记录',{exact:true}).count(),0,'internal log has its own reading category');
   }
   for(const width of [1366,390]){
    await page.setViewportSize({width,height:900});
@@ -107,6 +111,7 @@ const server=http.createServer((req,res)=>{
   for(const [sub,key]of [['sectors','sectors'],['global','global'],['plans','nextplan'],['review','review']]){
    await page.evaluate(sub=>window.renderRoute('pulse',sub),sub);
    await page.evaluate(key=>{window.activeContext.state[key]=key==='review'?{date:'20261117',items:[],note:'更新后的共享市场证据'}:[{note:'更新后的共享市场证据'}];window.stateListeners.forEach(fn=>fn());},key);
+   if(sub==='sectors')await page.getByText(/查看全部原始板块记录与依据/).click();
    assert.equal(await page.getByText('更新后的共享市场证据',{exact:true}).filter({visible:true}).isVisible(),true,'open '+sub+' follows independent cloud reads');
   }
   await page.evaluate(()=>window.renderRoute('assets','overview'));
@@ -126,10 +131,10 @@ const server=http.createServer((req,res)=>{
   await page.getByText('新的后台记录',{exact:true}).waitFor();
   assert.equal(await page.locator('details[data-diagnostic-path]').filter({hasText:'新的后台记录'}).evaluate(node=>node.open),true,'real changes preserve the same diagnostic group disclosure');
   await page.evaluate(()=>window.renderRoute('opportunities','ranked'));
-  const datedStatus=await page.locator('#mount .fy-note').innerText();
-  assert.match(datedStatus,/系统精选.*待核验/,'an undated result is not an observed zero');
-  assert.doesNotMatch(datedStatus,/\d{4}[-/]?\d{2}[-/]?\d{2}|实时行情/,'an undated result cannot acquire the latest read date or a live label');
-  assert.doesNotMatch(await page.locator('#mount .fy-note').innerText(),/2026[-/]11[-/]16/);
+  const datedStatus=await page.locator('#mount .fy-note').filter({hasText:/系统精选 ·/}).innerText();
+  assert.match(datedStatus,/系统精选 · 待核验/,'missing original scan receipt does not certify an empty selection');
+  assert.doesNotMatch(datedStatus,/\d{4}[-/]?\d{2}[-/]?\d{2}|实时行情|0 只/,'an undated result cannot acquire the latest read date, a live label or a confirmed zero');
+  assert.doesNotMatch(datedStatus,/2026[-/]11[-/]16/);
   await page.evaluate(()=>window.renderRoute('settings','preferences'));
   const configBefore=await page.evaluate(()=>window.calls.filter(c=>c.path==='/api/config'&&c.method==='POST').length);
   assert.equal(await page.getByRole('button',{name:'保存',exact:true}).isDisabled(),true);
