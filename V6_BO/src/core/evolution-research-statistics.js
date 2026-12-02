@@ -738,7 +738,9 @@ function buildEvolutionStatistics({ archive = {}, events = [], history = null, a
   const rows = options.rows || workspaceStatisticalRows(events, settings), common = commonCohorts(rows, settings);
   const paper = common.groups.map(g => ({ id: g.id, regime: g.regime, versions: g.versions, ...distribution(g.rows.map(r => r.netReturnPct)) }));
   const signalDays = researchSignalDays(events, { asOf });
-  return report({ status: 'research-only', asOf, competition: strategyCompetition(rows, settings), fusion: fusionStudy(rows, settings),
+  return report({ status: 'research-only', asOf,
+    indicatorDictionary: require('../strategy/historical-indicator-dictionary').historicalIndicatorDictionary(),
+    competition: strategyCompetition(rows, settings), fusion: fusionStudy(rows, settings),
     expectation: { ...flags, settlements: tradeExpectation(archive.scope === 'demo' ? [] : archive.rows || archive.trades || [], { asOf }),
       paperSignals: report({ status: paper.length ? 'descriptive-only' : 'not-evaluated', source: 'mature-common-candidate-labels', groups: paper,
         meaning: '候选纸面净成本收益，包含被拒绝机会；不与结算收益相加' }) },

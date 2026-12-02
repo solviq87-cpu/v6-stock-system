@@ -1,0 +1,5085 @@
+{
+  "schemaVersion": 1,
+  "title": "FAYO 第二阶段136项缺口与证据登记（非完成报告）",
+  "requestedBaseline": "87516a8a477ec4f3afc7053a34202fff3fef61e4",
+  "integrationParent": "86e8743e9693418dea77daede278d49da6a12d36",
+  "acceptedClassifications": [
+    "已实现并有效",
+    "已有但缺接线",
+    "有缺陷",
+    "可复用",
+    "数据或授权不足",
+    "不适用"
+  ],
+  "prior65Reconciliation": {
+    "status": "blocked-exact-text-not-located",
+    "retained": true,
+    "doNotSubstitute": [
+      "117 capabilities",
+      "40/305 integration requirements",
+      "95/363 research rules and 95/340 production rules"
+    ]
+  },
+  "acceptanceAxes": [
+    "code",
+    "targeted",
+    "full-regression-exact-SHA",
+    "desktop-browser",
+    "mobile-browser",
+    "physical-device",
+    "production",
+    "actual-delivery",
+    "independent-monitor",
+    "out-of-sample",
+    "independent-online-node"
+  ],
+  "tasks": [
+    {
+      "id": "A01",
+      "title": "自适应均线族",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/historical-indicators.js"
+      ],
+      "gapAndValue": "十种自适应均线尚无同窗平滑、响应和独立贡献证据；不自动加入评分。",
+      "references": [
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "十种自适应均线尚无同窗平滑、响应和独立贡献证据；不自动加入评分。",
+      "evidenceId": "8ac65d4fbb7a684750fac15df713e792d8ffc6e295879dea64725d87b062dd6f"
+    },
+    {
+      "id": "A02",
+      "title": "趋势质量与震荡识别",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/market-regime.js"
+      ],
+      "gapAndValue": "原情绪分层可复用；尚缺所列趋势族同样本误判及去重比较。",
+      "references": [
+        "S01",
+        "S02"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原情绪分层可复用；尚缺所列趋势族同样本误判及去重比较。",
+      "evidenceId": "885f3a71805391e59603e20ce8025ac304a8f0b6e2e893ab0e5f3cd9cb3e61fe"
+    },
+    {
+      "id": "A03",
+      "title": "多尺度动量指标",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/historical-indicators.js"
+      ],
+      "gapAndValue": "原MACD可作为冻结基线；首次启动提前量、假启动率和成本未验证。",
+      "references": [
+        "S01",
+        "S02"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原MACD可作为冻结基线；首次启动提前量、假启动率和成本未验证。",
+      "evidenceId": "bfec1dcd3fc5eabcbc9aac278278558d24663067520f7567104d0234ea7521fd"
+    },
+    {
+      "id": "A04",
+      "title": "动量极值与修复",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/repair-pattern-research.js"
+      ],
+      "gapAndValue": "修复研究保留；所列极值指标在板位/风格下的失败样本不足。",
+      "references": [
+        "S01",
+        "S02"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "修复研究保留；所列极值指标在板位/风格下的失败样本不足。",
+      "evidenceId": "a13f18232d855cb3721d62e0bfae2cace990a192410094c4b5ff662658f25629"
+    },
+    {
+      "id": "A05",
+      "title": "自适应周期与噪声过滤",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/research-causal-diagnostics.js"
+      ],
+      "gapAndValue": "MAMA/Hilbert/Ehlers未接正式信号；需离线核验因果延迟，不使用对称未来窗口。",
+      "references": [
+        "S02"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "MAMA/Hilbert/Ehlers未接正式信号；需离线核验因果延迟，不使用对称未来窗口。",
+      "evidenceId": "6dccceb6b25b779b292823ebc9e3cdd32f6644e048fa6bfd5b307e2f3ebd799a"
+    },
+    {
+      "id": "A06",
+      "title": "信号相位与趋势持续期",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/research-signal-episodes.js"
+      ],
+      "gapAndValue": "原信号持续期及冻结记录可复用；趋势首次/二次确认的独立对照未认证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原信号持续期及冻结记录可复用；趋势首次/二次确认的独立对照未认证。",
+      "evidenceId": "3a1adbd311c92017e862753e10a07aab451e63a5b8a36db478578fb2de720db8"
+    },
+    {
+      "id": "A07",
+      "title": "指标统一字典",
+      "priority": "工程",
+      "classification": "已有但缺接线",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "partial-candidate",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/historical-indicator-dictionary.js"
+      ],
+      "gapAndValue": "本轮补八个原输出公式、种子、单位、预热和可用时点并接原研究HTTP/双端；尚非全域全部指标字典。",
+      "references": [
+        "S01",
+        "S02"
+      ],
+      "changes": [
+        "V6_BO/src/strategy/historical-indicator-dictionary.js",
+        "V6_BO/src/core/evolution-research-statistics.js",
+        "V6_BO/public/nova/evolution-view.js"
+      ],
+      "interfaces": [
+        "GET /api/research/evolution (editor-only, private no-store; additive statistics.indicatorDictionary)"
+      ],
+      "pageEntry": "/#/lab/evolution and /m#/lab/evolution → 检验、竞争与融合 → 原指标公式与可用时点",
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "本轮补八个原输出公式、种子、单位、预热和可用时点并接原研究HTTP/双端；尚非全域全部指标字典。",
+      "evidenceId": "f2d7a46f63bb4e38475ce26a2055af4ced05f27a32213f84f470af37e4bb0edd"
+    },
+    {
+      "id": "A08",
+      "title": "指标选择与去冗余",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/factor-redundancy.js"
+      ],
+      "gapAndValue": "原冗余与边际贡献模块可复用；所列新增指标族尚缺同窗聚类/消融/页面映射。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原冗余与边际贡献模块可复用；所列新增指标族尚缺同窗聚类/消融/页面映射。",
+      "evidenceId": "fa59a3d241e136ffbf30364c3f281845f92144adb8d637b967b01027f36eeb2c"
+    },
+    {
+      "id": "B01",
+      "title": "波动收缩与扩张",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/open-source-research-signals.js"
+      ],
+      "gapAndValue": "原布林/ATR规则仅研究；Squeeze、NR和低流动性失败对照缺可靠样本。",
+      "references": [
+        "S01",
+        "S02"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原布林/ATR规则仅研究；Squeeze、NR和低流动性失败对照缺可靠样本。",
+      "evidenceId": "28552dfdec26efe307e69a496052aeb1108a3f1115619cb068aea8f9c9d05833"
+    },
+    {
+      "id": "B02",
+      "title": "OHLC波动估计与跳空分解",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/performance-statistics.js"
+      ],
+      "gapAndValue": "不能将现有收益波动代替Parkinson/GK/RS/YZ；独立公式和边界未认证。",
+      "references": [
+        "S01",
+        "S02"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "不能将现有收益波动代替Parkinson/GK/RS/YZ；独立公式和边界未认证。",
+      "evidenceId": "10dae378686dc03d43d7b4ad7297495efda7c6d5616ad934fdbab41119e130fd"
+    },
+    {
+      "id": "B03",
+      "title": "量价与资金代理",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/volume-process-research.js"
+      ],
+      "gapAndValue": "原量价及来源语义可复用；所列资金代理无真实资金增量对照，不称机构净流入。",
+      "references": [
+        "S01",
+        "S02"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原量价及来源语义可复用；所列资金代理无真实资金增量对照，不称机构净流入。",
+      "evidenceId": "070aa475fb5d8ce9c48641dad883ab0a2c6a37fa316ebb043e8a235e5db5fcd5"
+    },
+    {
+      "id": "B04",
+      "title": "价格接受程度与锚点",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/volume-profile-research.js"
+      ],
+      "gapAndValue": "原价格区间研究可复用；合法事件锚点及日K近似误差待独立验证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原价格区间研究可复用；合法事件锚点及日K近似误差待独立验证。",
+      "evidenceId": "843ec4724970283ed2a4d14af6e0cae9633b94d4d0838f904ee25892cc3cc3f7"
+    },
+    {
+      "id": "B05",
+      "title": "K线组合与上下文",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/a-share-patterns.js"
+      ],
+      "gapAndValue": "原形态库保留；阶段、板块、波动及横盘/失败分层需同口径实证。",
+      "references": [
+        "S02"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原形态库保留；阶段、板块、波动及横盘/失败分层需同口径实证。",
+      "evidenceId": "f82192bc55807c593853583deeaff2abb8df6af6eec22fd812a25de0ba0845d1"
+    },
+    {
+      "id": "B06",
+      "title": "高级市场广度",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/market-breadth.js"
+      ],
+      "gapAndValue": "原广度有范围语义；McClellan/TRIN/历史成员和长期均线分母未逐项认证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原广度有范围语义；McClellan/TRIN/历史成员和长期均线分母未逐项认证。",
+      "evidenceId": "764d661b145541fe01a14ea5c999892c303af20d03b90ca2a6b431db54a3a474"
+    },
+    {
+      "id": "B07",
+      "title": "风险与路径质量指标",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/advanced-portfolio-evidence.js"
+      ],
+      "gapAndValue": "原风险研究可复用；CVaR、恢复期等尾部样本及重复扣分消融未认证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原风险研究可复用；CVaR、恢复期等尾部样本及重复扣分消融未认证。",
+      "evidenceId": "7f3bfb83c833de6b695849923ad279931f6a9157f551c70858c433ed304ef3b4"
+    },
+    {
+      "id": "B08",
+      "title": "防重绘专项认证",
+      "priority": "P0",
+      "classification": "有缺陷",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "partial-candidate",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/historical-indicators.js"
+      ],
+      "gapAndValue": "本轮拒绝显式未完成K线及日期混杂/乱序/重复/非法；80前缀独立算术不替代ZigZag、一目和复权全域审计。",
+      "references": [],
+      "changes": [
+        "V6_BO/src/strategy/historical-indicators.js",
+        "V6_WEB/src/vendor/historical-indicators.js"
+      ],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [
+        "V6_BO/tests/stage2-indicator-contract.test.js",
+        "V6_BO/tests/evolution-server-integration.test.js"
+      ],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "本轮拒绝显式未完成K线及日期混杂/乱序/重复/非法；80前缀独立算术不替代ZigZag、一目和复权全域审计。",
+      "evidenceId": "0eede8f97bc340989745a5a01f2910f6a6c674083ad3e0ed783612edf8a7458d"
+    },
+    {
+      "id": "C01",
+      "title": "稳健异常与横截面标准化",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/factor-rank-baselines.js"
+      ],
+      "gapAndValue": "原排名基线可复用；MAD/行业标准化与异常源门禁、分母需要冻结样本对照。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原排名基线可复用；MAD/行业标准化与异常源门禁、分母需要冻结样本对照。",
+      "evidenceId": "49237287d7796abf74caa8b4e1e9f17e7c29b2b3b1d724edbb8a867fa4b2e52a"
+    },
+    {
+      "id": "C02",
+      "title": "财务质量九项信号",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/public-stock-financials.js"
+      ],
+      "gapAndValue": "原披露财务可复用；F-Score九项完整PIT财报及金融行业分层不足。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原披露财务可复用；F-Score九项完整PIT财报及金融行业分层不足。",
+      "evidenceId": "c6e5e3537c64605d743f843b308f4fdb9f3cd1166c0ff3ae92eca125754b34d2"
+    },
+    {
+      "id": "C03",
+      "title": "盈利质量和资产效率",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/fayo-e3-financial-table.js"
+      ],
+      "gapAndValue": "原财报取证保留；单季/累计/TTM及合并口径的历史完整字段不足。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原财报取证保留；单季/累计/TTM及合并口径的历史完整字段不足。",
+      "evidenceId": "9d240c19a12ecfaa51ee26839e79c16a160974a0465183c47ce3d7dd831e72e2"
+    },
+    {
+      "id": "C04",
+      "title": "财报公告后漂移",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/catalyst-window-review.js"
+      ],
+      "gapAndValue": "原事件窗口可复用；可靠事前预期和无影响对照不足，已披露增长不冒充预期差。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原事件窗口可复用；可靠事前预期和无影响对照不足，已披露增长不冒充预期差。",
+      "evidenceId": "6f97181bc30d72da16b3894286c1fd861e3243a8200a906f28ede929b60b5ffb"
+    },
+    {
+      "id": "C05",
+      "title": "残差动量与独立收益",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/multihorizon-relative-strength.js"
+      ],
+      "gapAndValue": "原简单相对强度作基线；市场/行业Beta与残差样本外比较未认证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原简单相对强度作基线；市场/行业Beta与残差样本外比较未认证。",
+      "evidenceId": "6bddd2c3c4425f3f856e351280b1c6f583851d46abf8c6c130a709a0a7fa3dbc"
+    },
+    {
+      "id": "C06",
+      "title": "极端投机与彩票型风险",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/common-entry-risk.js"
+      ],
+      "gapAndValue": "原高位及四连板门禁不变；彩票型风险与真实连板延续的匹配分布不足。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原高位及四连板门禁不变；彩票型风险与真实连板延续的匹配分布不足。",
+      "evidenceId": "64f94c959252cbc53b725f1cb0ab2bc4b9376731d6a71d3fadb3a4c51f7a637a"
+    },
+    {
+      "id": "C07",
+      "title": "跨周期动态关联与拥挤",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/crowding-shadow-review.js"
+      ],
+      "gapAndValue": "原拥挤影子研究可复用；跨市场状态覆盖与风格反转的置信度不足。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原拥挤影子研究可复用；跨市场状态覆盖与风格反转的置信度不足。",
+      "evidenceId": "b4045618e1aecad1a33330dd0846dd517ce4a5eab6ace9377ce3ffc49fc4eca4"
+    },
+    {
+      "id": "C08",
+      "title": "因子组合正交与稳定性",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/factor-marginal-contribution.js"
+      ],
+      "gapAndValue": "原删减及边际贡献可复用；训练期拟合的正交化同样本成本/效果未认证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原删减及边际贡献可复用；训练期拟合的正交化同样本成本/效果未认证。",
+      "evidenceId": "c432f4b983ab322db0775988b293ed399fc32c87e152eea4aec6f7c6a4a83f0b"
+    },
+    {
+      "id": "D01",
+      "title": "持续强势而非瞬时高分",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/opportunity-observations.js"
+      ],
+      "gapAndValue": "原首次冻结/后续确认可复用；首次与持续提醒的前向误报/时效样本不足。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原首次冻结/后续确认可复用；首次与持续提醒的前向误报/时效样本不足。",
+      "evidenceId": "32ebabf03f08325d949f0750c845630f82dbc40df665c89ce17390817eeee63a"
+    },
+    {
+      "id": "D02",
+      "title": "量能日内季节性与成交异常",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/qualified-volume-research.js"
+      ],
+      "gapAndValue": "原同时段语义保留；合法分钟历史覆盖不足，不由日K捏造精确分时因子。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原同时段语义保留；合法分钟历史覆盖不足，不由日K捏造精确分时因子。",
+      "evidenceId": "a17eab0334ec2a03c328a547a839ac3885eef49b1e1493f587340848c518d2e5"
+    },
+    {
+      "id": "D03",
+      "title": "隔夜收益和盘中承接解耦",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/recent-market-expansion.js"
+      ],
+      "gapAndValue": "已有开盘缺口及盘中路径研究；除权与竞价匹配、次日隔离对照未全验。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "已有开盘缺口及盘中路径研究；除权与竞价匹配、次日隔离对照未全验。",
+      "evidenceId": "64dfeb57e00b97dc0a8630edae5301d4cf7f8445cfb2a378fc8e40a420e6f5f7"
+    },
+    {
+      "id": "D04",
+      "title": "市场回撤后的恢复速度",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/market-sector-resilience.js"
+      ],
+      "gapAndValue": "原修复与韧性可复用；匹配恐慌环境和二次破位失败对照不足。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原修复与韧性可复用；匹配恐慌环境和二次破位失败对照不足。",
+      "evidenceId": "573403a12b6b360104ad5a3acc52215c99a24a4e00a5d188f9ef62539784e13a"
+    },
+    {
+      "id": "D05",
+      "title": "领先—滞后与板块扩散",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/sector-relations.js"
+      ],
+      "gapAndValue": "原关系研究可复用；有效日期成员和独立反例不足，不声明因果传导。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原关系研究可复用；有效日期成员和独立反例不足，不声明因果传导。",
+      "evidenceId": "8e35fbefbe03c0e3c79ec732fe166504f594a62108b6848eaba3e967c7d886e7"
+    },
+    {
+      "id": "D06",
+      "title": "交易制度标准化强度",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/historical-session.js"
+      ],
+      "gapAndValue": "原历史限幅及风控保留；各证券历史制度证据与新股/ST/停复牌状态仍需全样本复核。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原历史限幅及风控保留；各证券历史制度证据与新股/ST/停复牌状态仍需全样本复核。",
+      "evidenceId": "8764e941d9757346933c3ef1394e83e2552f52e1807061f81997b00d8f45b128"
+    },
+    {
+      "id": "D07",
+      "title": "事件触发与形态相似搜索",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/pattern-outcome-study.js"
+      ],
+      "gapAndValue": "原相似形态浏览研究可复用；STUMPY未启用，独立非重叠样本价值未证明。",
+      "references": [
+        "S09"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原相似形态浏览研究可复用；STUMPY未启用，独立非重叠样本价值未证明。",
+      "evidenceId": "2312cf5d8389428a06907eba301f11beb03866ab7e835f93a0fb7b8c0a5c747b"
+    },
+    {
+      "id": "D08",
+      "title": "风险候选与漏报反向筛选",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/rejection-audit.js"
+      ],
+      "gapAndValue": "原拒绝审计/漏斗可复用；近失配阈值、预定义漏报目标与实际双端链需认证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原拒绝审计/漏斗可复用；近失配阈值、预定义漏报目标与实际双端链需认证。",
+      "evidenceId": "273d444fa9fb8571ee36e3d14601e1a7feb1d89553d180152198ec367fcb5fe6"
+    },
+    {
+      "id": "E01",
+      "title": "三重障碍与路径标签",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/event-path-review.js"
+      ],
+      "gapAndValue": "原路径标签可复用；同根双触界顺序不确定、T+1和可成交标签需统一验证。",
+      "references": [
+        "S04"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原路径标签可复用；同根双触界顺序不确定、T+1和可成交标签需统一验证。",
+      "evidenceId": "1c17b653276d23dcec2ae457d6a19790feb2af8ac9fe7b25ac4bcb58c56d9d1b"
+    },
+    {
+      "id": "E02",
+      "title": "Meta-Labeling二次筛选",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/conditional-model-research.js"
+      ],
+      "gapAndValue": "不隐藏原四策略；尚缺同候选/提醒预算/市场条件样本外增量证据。",
+      "references": [
+        "S04"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "不隐藏原四策略；尚缺同候选/提醒预算/市场条件样本外增量证据。",
+      "evidenceId": "6f46ac79975262e8270e939ec1ff40d2120765f018cf8e253b91a5d1dc45c2ad"
+    },
+    {
+      "id": "E03",
+      "title": "样本唯一性与重叠标签权重",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/research-cohort-coverage.js"
+      ],
+      "gapAndValue": "原共同样本可复用；跨证券/交易日唯一性和Sequential Bootstrap未认证。",
+      "references": [
+        "S04"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原共同样本可复用；跨证券/交易日唯一性和Sequential Bootstrap未认证。",
+      "evidenceId": "857e6915175d8d1ea205b164486fefc56a5ed0a1a940457b5ec19c272c0aab63"
+    },
+    {
+      "id": "E04",
+      "title": "CUSUM及事件驱动采样",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/event-prewindow-research.js"
+      ],
+      "gapAndValue": "完整扫描继续保留；事件阈值预登记、过密/慢变/跨日重置对照缺失。",
+      "references": [
+        "S04"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "完整扫描继续保留；事件阈值预登记、过密/慢变/跨日重置对照缺失。",
+      "evidenceId": "65394a7d81304e43579c48f225b2d269c4fdf793e6d2473eff0a72bd0abfec2b"
+    },
+    {
+      "id": "E05",
+      "title": "预测区间及覆盖率",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/probability-reliability.js"
+      ],
+      "gapAndValue": "原可靠性模块可复用；条件覆盖与极端行情样本不足，拒绝编造区间数值。",
+      "references": [
+        "S10"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原可靠性模块可复用；条件覆盖与极端行情样本不足，拒绝编造区间数值。",
+      "evidenceId": "dc008254044a4655877e00229f5a18adaed676b2321cdac4375999a2ae12397f"
+    },
+    {
+      "id": "E06",
+      "title": "困难负样本与不平衡标签",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/model-forward-evaluation.js"
+      ],
+      "gapAndValue": "原前向评估保留；难负样本类别、Precision@K/召回及真实候选分母未冻结。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原前向评估保留；难负样本类别、Precision@K/召回及真实候选分母未冻结。",
+      "evidenceId": "f3c16a12de6a048cc8e3a313c0d9d7b89bbb023bab82970cea8baa2bf11720ec"
+    },
+    {
+      "id": "E07",
+      "title": "市场状态模型",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/observed-market-regime.js"
+      ],
+      "gapAndValue": "原观察状态可复用；Markov/River尚未接线，过滤与平滑须分开且不回填。",
+      "references": [
+        "S05",
+        "S06"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原观察状态可复用；Markov/River尚未接线，过滤与平滑须分开且不回填。",
+      "evidenceId": "2a8c5635d4693ab5b1d1ce016c58fc9c9eb7c3e9fd7662cbbd15bde99ecfc7e3"
+    },
+    {
+      "id": "E08",
+      "title": "多目标与模型分歧",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/strategy-ensemble-research.js"
+      ],
+      "gapAndValue": "原体系分歧保留；各可成交/寿命/封板标签独立样本和误差相关性不足。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原体系分歧保留；各可成交/寿命/封板标签独立样本和误差相关性不足。",
+      "evidenceId": "76b303f725ba50499714dcdf4c53f9432c4361bf6129237faefd4465f7755a3b"
+    },
+    {
+      "id": "F01",
+      "title": "多重比较与回测过拟合",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/evolution-research-statistics.js"
+      ],
+      "gapAndValue": "已有DSR/PBO/区块方法；完整试验次数与同期净收益矩阵不足，不认证显著性。",
+      "references": [
+        "S07"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "已有DSR/PBO/区块方法；完整试验次数与同期净收益矩阵不足，不认证显著性。",
+      "evidenceId": "73df18326b03aca4f3cbcdf4dd7b9e5a913fabc6563402e43bbaec1bd6ade784"
+    },
+    {
+      "id": "F02",
+      "title": "研究预算和停止规则",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/factor-global-trial-budget.js"
+      ],
+      "gapAndValue": "原全局试验预算可复用；全部已启动/失败任务和预登记空间的一致治理待核。",
+      "references": [
+        "S11"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原全局试验预算可复用；全部已启动/失败任务和预登记空间的一致治理待核。",
+      "evidenceId": "a233631ab8a320ff0b80143267e59e71cda1ea8b103109cee49b2c893fc9479a"
+    },
+    {
+      "id": "F03",
+      "title": "负面结果永久档案",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/factor-shadow-evolution.js"
+      ],
+      "gapAndValue": "原保留/暂停档案可复用；全域负面查询与重复研究阻断需逐路径认证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原保留/暂停档案可复用；全域负面查询与重复研究阻断需逐路径认证。",
+      "evidenceId": "96ed4f3236a08395558f3ea3f22f3d5b6dc85b6e81ef8431daa89d96beee11f1"
+    },
+    {
+      "id": "F04",
+      "title": "可复现实验与决策证据ID",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/evolution-diagnostic-version.js"
+      ],
+      "gapAndValue": "原源码依赖指纹与journal可复用；全域数据/模型/依赖/种子闭环尚未逐项认证。",
+      "references": [
+        "S12",
+        "S13",
+        "S14"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原源码依赖指纹与journal可复用；全域数据/模型/依赖/种子闭环尚未逐项认证。",
+      "evidenceId": "fb2981c10dab43d48f500b46ae548150a7d52f623728fd5507e85dbf6287b213"
+    },
+    {
+      "id": "F05",
+      "title": "历史事件研究及对照",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/event-prewindow-research.js"
+      ],
+      "gapAndValue": "原事件窗口可复用；估计窗口/重叠事件和市场行业对照的真实历史不足。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原事件窗口可复用；估计窗口/重叠事件和市场行业对照的真实历史不足。",
+      "evidenceId": "752500a4db1ed942547a7ebf85d820cd4de0a4064c1b4613133bc1e82b7d85ab"
+    },
+    {
+      "id": "F06",
+      "title": "训练—回测—实时计算一致",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/native-strategy-daily-runner.js"
+      ],
+      "gapAndValue": "保留同源原生核心与浏览器字节镜像，本轮同步门禁；全因子线上字段与逐步重放待核。",
+      "references": [],
+      "changes": [
+        "V6_BO/src/strategy/historical-indicators.js",
+        "V6_WEB/src/vendor/historical-indicators.js"
+      ],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [
+        "V6_BO/tests/stage2-indicator-contract.test.js",
+        "V6_BO/tests/evolution-server-integration.test.js"
+      ],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "保留同源原生核心与浏览器字节镜像，本轮同步门禁；全因子线上字段与逐步重放待核。",
+      "evidenceId": "453e200b13e940f5b61c104761e3fa24021409c8713dfe02ebd9570b0881372c"
+    },
+    {
+      "id": "F07",
+      "title": "模型贡献解释和稳定性",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/factor-marginal-contribution.js"
+      ],
+      "gapAndValue": "优先原消融/贡献分解；SHAP依赖与相关因子解释漂移尚无收益证据，不安装。",
+      "references": [
+        "S15"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "优先原消融/贡献分解；SHAP依赖与相关因子解释漂移尚无收益证据，不安装。",
+      "evidenceId": "05db4409663f12003e7c70f348b4ba22f1930e0221c1dc223af65a90747b2dd4"
+    },
+    {
+      "id": "F08",
+      "title": "研究晋级与退役",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/learning-profile-registry.js"
+      ],
+      "gapAndValue": "原审批/档案可复用；六状态及回退成熟度全链未逐路径认证，不扩大权限。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原审批/档案可复用；六状态及回退成熟度全链未逐路径认证，不扩大权限。",
+      "evidenceId": "b62174e57895668cc9502423a65d6f33053111e0d53df5d5c649c9b308861100"
+    },
+    {
+      "id": "G01",
+      "title": "双时间与修订影响图",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/production-signal-journal.js"
+      ],
+      "gapAndValue": "原不可变证据与修订研究保留；字段级影响图、原始/修订重放全域未认证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原不可变证据与修订研究保留；字段级影响图、原始/修订重放全域未认证。",
+      "evidenceId": "1aa10df7384247c771b8a68e9bbb7676637a7c56459652ff509816e838e4f88d"
+    },
+    {
+      "id": "G02",
+      "title": "交易时段及制度复核",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/research-calendar-source.js"
+      ],
+      "gapAndValue": "原交易所日历证据可复用；临时停牌/历史竞价/限幅及跨UTC全域待证。",
+      "references": [
+        "S08"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原交易所日历证据可复用；临时停牌/历史竞价/限幅及跨UTC全域待证。",
+      "evidenceId": "579cf965530e4d579a14082505335d144374bc25fa2a6fe1951f38187b188f67"
+    },
+    {
+      "id": "G03",
+      "title": "证券身份和历史股票池",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/historical-universe.js"
+      ],
+      "gapAndValue": "原历史池/身份模块保留；代码复用/退市/有效名称和成员全数据覆盖不足。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原历史池/身份模块保留；代码复用/退市/有效名称和成员全数据覆盖不足。",
+      "evidenceId": "0038eefde7b1ce1bbba8274b009d72f1293404616c9ffd55f7afbd7fc996cc33"
+    },
+    {
+      "id": "G04",
+      "title": "真实值、代理值与估算值契约",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/quote-observation-view.js"
+      ],
+      "gapAndValue": "原来源/单位/null门禁可复用；全财务/盘口/成交额字段逐项口径仍待核验。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原来源/单位/null门禁可复用；全财务/盘口/成交额字段逐项口径仍待核验。",
+      "evidenceId": "35853519cdb48bdb3683c14fe75c4cdb298866569b6499bd89418c3256d1e0d3"
+    },
+    {
+      "id": "G05",
+      "title": "多源独立性与质量评分",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/data-source-lineage.js"
+      ],
+      "gapAndValue": "原上游家族/冲突留档可复用；主备用恢复及全部接口实际独立性待业务验证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原上游家族/冲突留档可复用；主备用恢复及全部接口实际独立性待业务验证。",
+      "evidenceId": "cd41ca4159dd3a6ff5b6e3f16576d4eaa24a9bf6e5486ba2cc1d2b9f5332540a"
+    },
+    {
+      "id": "G06",
+      "title": "全市场覆盖与排名稳定",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/candidate-scan-coverage.js"
+      ],
+      "gapAndValue": "原漏斗明确source-rows-only且expectedListed=null；应有股票池版本及过期/未知分母未补全。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原漏斗明确source-rows-only且expectedListed=null；应有股票池版本及过期/未知分母未补全。",
+      "evidenceId": "f8407e500f4fba7afae9fe1c7db0bf417bb8bd374d80e8c3c6caeb9a327b903e"
+    },
+    {
+      "id": "G07",
+      "title": "供应商预算与资源共用",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/market-request-governor.js"
+      ],
+      "gapAndValue": "原共享治理器及iFinD专用额度保留；响应头/全部家族和同股合并需故障对照。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原共享治理器及iFinD专用额度保留；响应头/全部家族和同股合并需故障对照。",
+      "evidenceId": "3670dd98b187c3798a23bb76c73697b74290dfe0fd89b834441a41c017518208"
+    },
+    {
+      "id": "G08",
+      "title": "数据隔离和历史检索",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/research-workspace-store.js"
+      ],
+      "gapAndValue": "原私有研究与权威账户分离；损坏分片/按字段分区和恢复边界待完整演练。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原私有研究与权威账户分离；损坏分片/按字段分区和恢复边界待完整演练。",
+      "evidenceId": "1643c6fe8489a21714d98727d8d65fd89d6ccdd35a841e747c35c5f3a616400a"
+    },
+    {
+      "id": "H01",
+      "title": "公共表达式有向依赖图",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/server/approved-factor-cache.js"
+      ],
+      "gapAndValue": "已有有界推理复用；全指标表达式身份/复权窗口DAG尚未建立并证明收益。",
+      "references": [
+        "S16"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "已有有界推理复用；全指标表达式身份/复权窗口DAG尚未建立并证明收益。",
+      "evidenceId": "a128a0bd0559df2793f1020d78d38bffee7c6b577b5dd67c6fd9f265a49a83d6"
+    },
+    {
+      "id": "H02",
+      "title": "精确增量失效与重算",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/persistent-research-cache.js"
+      ],
+      "gapAndValue": "已有OHLCV指纹失效；字段/区间精确失效与旧代次防覆盖仍需完整比较。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "已有OHLCV指纹失效；字段/区间精确失效与旧代次防覆盖仍需完整比较。",
+      "evidenceId": "84de0f27db8fa72fdec2fbdc9da1d9f4d277ee098c7b28684260dfcb41e4e80b"
+    },
+    {
+      "id": "H03",
+      "title": "稳定数学与误差控制",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/performance-statistics.js"
+      ],
+      "gapAndValue": "原稳定统计可复用；全算法极端/常量误差未认证，统计容差不进入账本。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原稳定统计可复用；全算法极端/常量误差未认证，统计容差不进入账本。",
+      "evidenceId": "59aa15fe1c9c859662d222194b36638611f56d5febf98011915b0bae952baf73"
+    },
+    {
+      "id": "H04",
+      "title": "增量排名、Top-K和稳定排序",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/universe-scanner.js"
+      ],
+      "gapAndValue": "原排序可作为完整基线；Top-K优化须先测确定同分键和完整分母，不直接换算法。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原排序可作为完整基线；Top-K优化须先测确定同分键和完整分母，不直接换算法。",
+      "evidenceId": "606e2e58f4cf5569ae7c362a6b82ddd13c90a17154c5123c1c641e2d31552adb"
+    },
+    {
+      "id": "H05",
+      "title": "有界队列、背压和任务截止",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/stock-observation-queue.js"
+      ],
+      "gapAndValue": "原队列/代次可复用；风险不可丢与低价值可替代分类和重启故障全链待验。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原队列/代次可复用；风险不可丢与低价值可替代分类和重启故障全链待验。",
+      "evidenceId": "89790a959c696d21f178b2177c272219f40b7f334fca9bc1b1036031b0c1f5e2"
+    },
+    {
+      "id": "H06",
+      "title": "工作器隔离及任务取消",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/server/research-worker.js"
+      ],
+      "gapAndValue": "原工作器/让出与取消保留；训练实质变化和无观看UI节能需真实延迟基线。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原工作器/让出与取消保留；训练实质变化和无观看UI节能需真实延迟基线。",
+      "evidenceId": "5c26dfb0029187ff850c7e97666facd5fc82b29b465e59a49ba12c87b3207118"
+    },
+    {
+      "id": "H07",
+      "title": "内存、磁盘及长时间运行",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/runtime-trace.js"
+      ],
+      "gapAndValue": "原运行跟踪可复用；固定负载长时RSS/堆/句柄/SSE/磁盘满自然运行证据不足。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原运行跟踪可复用；固定负载长时RSS/堆/句柄/SSE/磁盘满自然运行证据不足。",
+      "evidenceId": "da88e2f071b0910ffc72b08a81a0146583537b6ac8bbc2cf47de391699ece497"
+    },
+    {
+      "id": "H08",
+      "title": "历史查询与压缩",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/segmented-audit-store.js"
+      ],
+      "gapAndValue": "优先原分片布局；DuckDB/Arrow/Brotli新增依赖无测量增益，不迁移账本。",
+      "references": [
+        "S17",
+        "S18",
+        "S19"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "优先原分片布局；DuckDB/Arrow/Brotli新增依赖无测量增益，不迁移账本。",
+      "evidenceId": "3f53d6ef19df111eb679da12219149a2529e42d05c8dd0a2b060461824fd6186"
+    },
+    {
+      "id": "I01",
+      "title": "统一指标状态矩阵",
+      "priority": "产品",
+      "classification": "已有但缺接线",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "partial-candidate",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/public/nova/evolution-view.js"
+      ],
+      "gapAndValue": "本轮原研究页补公式/预热/未知口径；个股六族实值分位及策略关联尚未完整接线。",
+      "references": [],
+      "changes": [
+        "V6_BO/src/strategy/historical-indicator-dictionary.js",
+        "V6_BO/src/core/evolution-research-statistics.js",
+        "V6_BO/public/nova/evolution-view.js"
+      ],
+      "interfaces": [
+        "GET /api/research/evolution (editor-only, private no-store; additive statistics.indicatorDictionary)"
+      ],
+      "pageEntry": "/#/lab/evolution and /m#/lab/evolution → 检验、竞争与融合 → 原指标公式与可用时点",
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "本轮原研究页补公式/预热/未知口径；个股六族实值分位及策略关联尚未完整接线。",
+      "evidenceId": "b55683b08e10beeecc29edbc21fcc2d0996089db6106ad658a7ce575d6a5e96a"
+    },
+    {
+      "id": "I02",
+      "title": "多维强度散点图",
+      "priority": "产品",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/public/nova/opportunity-map.mjs"
+      ],
+      "gapAndValue": "原雷达可视化可复用；相对强度×变化、真实成交额气泡需字段与页面专验。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原雷达可视化可复用；相对强度×变化、真实成交额气泡需字段与页面专验。",
+      "evidenceId": "0e5eecacfd5859a59ba730dbf429af9528d047c099668ab4abae48e45a722419"
+    },
+    {
+      "id": "I03",
+      "title": "条件证据进度与差一点入选",
+      "priority": "产品",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/server/opportunity-radar.js",
+        "V6_BO/public/nova/opportunity-radar.js"
+      ],
+      "gapAndValue": "原冻结条件及状态保留；近阈值/冲突与逐条件历史全链双端待验。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原冻结条件及状态保留；近阈值/冲突与逐条件历史全链双端待验。",
+      "evidenceId": "7cc3b51379bd69b7618317fea781e81530f845747062b247ada9f4e9f0225086"
+    },
+    {
+      "id": "I04",
+      "title": "横向比较及排序差异",
+      "priority": "产品",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/public/nova/opportunity-stock.mjs"
+      ],
+      "gapAndValue": "原股/板块/指数比较可复用；同机会卡多股并列及排名差异解释未接完整路径。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原股/板块/指数比较可复用；同机会卡多股并列及排名差异解释未接完整路径。",
+      "evidenceId": "c0cdd6afae58741248520672b2134380657fd0b749530a8816ffcfdb97f06173"
+    },
+    {
+      "id": "I05",
+      "title": "个人研究视图与事件日历",
+      "priority": "产品",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/public/nova/evolution-view.js"
+      ],
+      "gapAndValue": "原双端偏好/CAS可复用；事件计划/实际/变更/取消和合法提醒未完整接线。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原双端偏好/CAS可复用；事件计划/实际/变更/取消和合法提醒未完整接线。",
+      "evidenceId": "138533e9a18a500914988c337c3b26dd9bccd02209992c7947d77ee6ff7ea2f7"
+    },
+    {
+      "id": "I06",
+      "title": "回放及情景分析增强",
+      "priority": "产品",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/public/nova/opportunity-stock.mjs"
+      ],
+      "gapAndValue": "原五图/归档/只读情景保留；版本选择及失效点全域双端需原证据验收。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原五图/归档/只读情景保留；版本选择及失效点全域双端需原证据验收。",
+      "evidenceId": "4abb1034f0246b8737cf9d9e7e8d93efd1fc1ed0506ad9c1ac1970e0701e632a"
+    },
+    {
+      "id": "I07",
+      "title": "大列表与可访问性",
+      "priority": "产品",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/public/nova/product-shell.css"
+      ],
+      "gapAndValue": "原列表/触控可复用；虚拟化收益、动态行高、焦点/读屏和深浅对比全验尚缺。",
+      "references": [
+        "S20",
+        "S21",
+        "S22"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原列表/触控可复用；虚拟化收益、动态行高、焦点/读屏和深浅对比全验尚缺。",
+      "evidenceId": "3ead239caab1789d037fa5cdb205064f5031d3b243b323581b414c7a7be6a922"
+    },
+    {
+      "id": "I08",
+      "title": "一键追溯发现链",
+      "priority": "产品",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/signal-evidence-chain.js"
+      ],
+      "gapAndValue": "原证据链可复用；机会/个股/通知统一入口及各失败原因全链仍需核验。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原证据链可复用；机会/个股/通知统一入口及各失败原因全链仍需核验。",
+      "evidenceId": "3780e3e0520ed168d40cd95e3d0c9d89c2fd94389d431c5682914032da15b4b9"
+    },
+    {
+      "id": "J01",
+      "title": "事务发件箱与幂等发送",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/server/investment-assistant-runtime.js"
+      ],
+      "gapAndValue": "原队列/租约/信号档案保留；业务提交与外发原子性及不确定受理补偿需故障注入。",
+      "references": [
+        "S23"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原队列/租约/信号档案保留；业务提交与外发原子性及不确定受理补偿需故障注入。",
+      "evidenceId": "0b6eab1654c3d604d48ce3c928217af3e7717938c253fab76e1e2e37da8d8d2e"
+    },
+    {
+      "id": "J02",
+      "title": "消息时效、到期及更正",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/notification-delivery-view.js"
+      ],
+      "gapAndValue": "原时点/失效和受理视图可复用；离线补发、更正与设备证据仍待实际验证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原时点/失效和受理视图可复用；离线补发、更正与设备证据仍待实际验证。",
+      "evidenceId": "b1dfcfcf3f04a439b0084f329369e39129fba3ca7f312b8aa285cb692e0a9998"
+    },
+    {
+      "id": "J03",
+      "title": "iOS推送渠道实测",
+      "priority": "产品",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/server/assistant-delivery-readiness.js"
+      ],
+      "gapAndValue": "原飞书双通道和可选Bark保留；真实授权/锁屏/APNs条件不足，企业微信完全排除。",
+      "references": [
+        "S24",
+        "S25"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原飞书双通道和可选Bark保留；真实授权/锁屏/APNs条件不足，企业微信完全排除。",
+      "evidenceId": "c17546f0b90ad95dc1f9e9fc0e6e71a5c71b191120405b4be95e90b44ce54649"
+    },
+    {
+      "id": "J04",
+      "title": "通知快捷入口和隐私",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/investment-assistant-message.js"
+      ],
+      "gapAndValue": "原私密路由/授权保留；锁屏隐私及实际设备快捷入口需实机验证，不泄露长期令牌。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原私密路由/授权保留；锁屏隐私及实际设备快捷入口需实机验证，不泄露长期令牌。",
+      "evidenceId": "51fbde3317e67e3e01926ef1b431c7dad9ce8404896bd39c34539bc6d3441e2b"
+    },
+    {
+      "id": "J05",
+      "title": "分组、节流及升级",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/investment-assistant-preferences.js"
+      ],
+      "gapAndValue": "原偏好/静默和幂等可复用；重要失效/撤权不被普通防抖延迟的全链未认证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原偏好/静默和幂等可复用；重要失效/撤权不被普通防抖延迟的全链未认证。",
+      "evidenceId": "51cc82723155801bbfb961b8d8577dfa59246a6ca280da0529f1a4ba14a2ab89"
+    },
+    {
+      "id": "J06",
+      "title": "手机通知送达诊断",
+      "priority": "产品",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/public/nova/push-log-readout.mjs"
+      ],
+      "gapAndValue": "原双通道诊断保留；缺授权真实测试和设备回执，HTTP受理不算送达。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原双通道诊断保留；缺授权真实测试和设备回执，HTTP受理不算送达。",
+      "evidenceId": "6336fcccfe86a54bc62703d28278862285c429aaf1e62ec5f66d68c4fd5af2d9"
+    },
+    {
+      "id": "J07",
+      "title": "独立后台失联提醒",
+      "priority": "工程",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/system-readiness.js"
+      ],
+      "gapAndValue": "业务健康可复用；未发现已授权独立监测节点，后台整体停机告警不能保证。",
+      "references": [
+        "S26"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "业务健康可复用；未发现已授权独立监测节点，后台整体停机告警不能保证。",
+      "evidenceId": "3e5a447562f1a3157e50f09a15ae13605e593e67b5fedb5806904e8f63b60314"
+    },
+    {
+      "id": "J08",
+      "title": "休市与跨时区通知",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/a-share-calendar.js"
+      ],
+      "gapAndValue": "原中国时间及休市冻结保留；午休/时钟偏差/切网恢复与真实跨设备尚待验。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原中国时间及休市冻结保留；午休/时钟偏差/切网恢复与真实跨设备尚待验。",
+      "evidenceId": "09f49fbaccb8d3c0ae0767c2f2b0a0c1b2cc4b871cf6fca337b170ccc78ae0ae"
+    },
+    {
+      "id": "K01",
+      "title": "自动依赖边界",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/evolution-diagnostic-version.js"
+      ],
+      "gapAndValue": "已有诊断依赖源码图；全模块研究→风控/前后端/恢复边界CI需基于实际图补足。",
+      "references": [
+        "S27"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "已有诊断依赖源码图；全模块研究→风控/前后端/恢复边界CI需基于实际图补足。",
+      "evidenceId": "3e6303d2371f114e7fd05347e402517068b7eb830dd751728aa14e070ab622a8"
+    },
+    {
+      "id": "K02",
+      "title": "API变化和旧移动端保护",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/server/evolution-http.js"
+      ],
+      "gapAndValue": "本轮字典为附加字段，旧后端前端有未知提示；全接口枚举/错误/旧客户端契约仍待全验。",
+      "references": [
+        "S28"
+      ],
+      "changes": [
+        "V6_BO/src/strategy/historical-indicator-dictionary.js",
+        "V6_BO/src/core/evolution-research-statistics.js",
+        "V6_BO/public/nova/evolution-view.js"
+      ],
+      "interfaces": [
+        "GET /api/research/evolution (editor-only, private no-store; additive statistics.indicatorDictionary)"
+      ],
+      "pageEntry": "/#/lab/evolution and /m#/lab/evolution → 检验、竞争与融合 → 原指标公式与可用时点",
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "本轮字典为附加字段，旧后端前端有未知提示；全接口枚举/错误/旧客户端契约仍待全验。",
+      "evidenceId": "c4517d7f40c5b6465383686de5e837a3ea2e969e30b330f0f57c1bc2224f714b"
+    },
+    {
+      "id": "K03",
+      "title": "独立指标算术基准",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "partial-candidate",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/historical-indicators.js"
+      ],
+      "gapAndValue": "本轮八个原输出有独立算术；上游RSI/EMA种子差异已核查，非TA-Lib运行全库对照。",
+      "references": [
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "changes": [
+        "V6_BO/src/strategy/historical-indicators.js",
+        "V6_WEB/src/vendor/historical-indicators.js"
+      ],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [
+        "V6_BO/tests/stage2-indicator-contract.test.js",
+        "V6_BO/tests/evolution-server-integration.test.js"
+      ],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "本轮八个原输出有独立算术；上游RSI/EMA种子差异已核查，非TA-Lib运行全库对照。",
+      "evidenceId": "340518aa415ed2e89e0d113465d91395121e8d7dbfc6566decff592afdffcfb6"
+    },
+    {
+      "id": "K04",
+      "title": "变形与不变量测试",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "partial-candidate",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/research-causal-diagnostics.js"
+      ],
+      "gapAndValue": "本轮80前缀/比例/未知/输入不变通过定向；账本守恒、权限撤销和代次仍沿用原门禁另验。",
+      "references": [
+        "S29"
+      ],
+      "changes": [
+        "V6_BO/src/strategy/historical-indicators.js",
+        "V6_WEB/src/vendor/historical-indicators.js"
+      ],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [
+        "V6_BO/tests/stage2-indicator-contract.test.js",
+        "V6_BO/tests/evolution-server-integration.test.js"
+      ],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "本轮80前缀/比例/未知/输入不变通过定向；账本守恒、权限撤销和代次仍沿用原门禁另验。",
+      "evidenceId": "a276a03aafcfb1beaa6b67a8145baee29698d179b0b8cb1d66963703646fba9b"
+    },
+    {
+      "id": "K05",
+      "title": "新旧版本业务差异",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/strategy-evidence-replay.js"
+      ],
+      "gapAndValue": "本轮仅明确日期/完成状态拒绝为预期变化；全机会/风控/订单/账户/消息隔离双版回放未完成。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "本轮仅明确日期/完成状态拒绝为预期变化；全机会/风控/订单/账户/消息隔离双版回放未完成。",
+      "evidenceId": "b157de85287ba34c91945f00d4ec7eed2ebb9c211552f93cbb21453df9c4f446"
+    },
+    {
+      "id": "K06",
+      "title": "测试有效性和关键反例",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "partial-candidate",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/tests/stage2-indicator-contract.test.js"
+      ],
+      "gapAndValue": "本轮门禁反例须在父版本失败并新版本通过；保留原HTTP/浏览器，非全测试变异认证。",
+      "references": [
+        "S29"
+      ],
+      "changes": [
+        "V6_BO/src/strategy/historical-indicators.js",
+        "V6_WEB/src/vendor/historical-indicators.js"
+      ],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [
+        "V6_BO/tests/stage2-indicator-contract.test.js",
+        "V6_BO/tests/evolution-server-integration.test.js"
+      ],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "本轮门禁反例须在父版本失败并新版本通过；保留原HTTP/浏览器，非全测试变异认证。",
+      "evidenceId": "b6ed95d651ac7bf9c220025a09d04ca31823a1413ef111508ae18d9f141fe2f8"
+    },
+    {
+      "id": "K07",
+      "title": "部署与工作流静态检查",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/repository-auto-update.js"
+      ],
+      "gapAndValue": "原workflow校验保留；本轮不新增脚本执行工具，全部部署入口静态/注入审计仍待证。",
+      "references": [
+        "S30",
+        "S31"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原workflow校验保留；本轮不新增脚本执行工具，全部部署入口静态/注入审计仍待证。",
+      "evidenceId": "a8bc2194843e8689f2a97f9ae61a04540aef3ec9e78da7873ce17205957609db"
+    },
+    {
+      "id": "K08",
+      "title": "故障矩阵与事务认证",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/paper-transaction-coordinator.js"
+      ],
+      "gapAndValue": "原事务恢复/幂等可复用；磁盘满、升级中断、旧客户端等完整组合矩阵未全验。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原事务恢复/幂等可复用；磁盘满、升级中断、旧客户端等完整组合矩阵未全验。",
+      "evidenceId": "eca12ee4ac76c4d7a2422e64e4a6313f3922581f14f8df6d34bd17ac70f80cf3"
+    },
+    {
+      "id": "L01",
+      "title": "故障熔断与隔离舱",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/market-request-governor.js"
+      ],
+      "gapAndValue": "原供应商退避/预算保留；共享熔断探测及非幂等写入边界需实际故障矩阵。",
+      "references": [
+        "S32"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原供应商退避/预算保留；共享熔断探测及非幂等写入边界需实际故障矩阵。",
+      "evidenceId": "437b7e2cfad1de9ffee27020b032c4c21d844fc817a4fd1d5a153ae4d31d89ec"
+    },
+    {
+      "id": "L02",
+      "title": "功能开关与受控降级",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/optional-research-view.js"
+      ],
+      "gapAndValue": "原可选研究/权限保持；统一功能状态与降级原因未全域验收，安全门禁不得关闭。",
+      "references": [
+        "S33"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原可选研究/权限保持；统一功能状态与降级原因未全域验收，安全门禁不得关闭。",
+      "evidenceId": "2e9bc593488ee717e6c1176b92d7d27af988cb2c63e720117f7c760d9ab1b143"
+    },
+    {
+      "id": "L03",
+      "title": "真实业务健康分层",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/system-readiness.js"
+      ],
+      "gapAndValue": "原运行与真实业务就绪度保留；盘中/休市层级及消息/设备证据仍需运行节点读回。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原运行与真实业务就绪度保留；盘中/休市层级及消息/设备证据仍需运行节点读回。",
+      "evidenceId": "96499be4d279c72afc92d91907a02e47a2a2896c6224f897d2d9f2253047932b"
+    },
+    {
+      "id": "L04",
+      "title": "按交易时段定义服务目标",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/runtime-trace.js"
+      ],
+      "gapAndValue": "原追踪可复用；缺真实资源持续P50/P95/P99/超时与覆盖基线，不虚定SLO。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原追踪可复用；缺真实资源持续P50/P95/P99/超时与覆盖基线，不虚定SLO。",
+      "evidenceId": "7eca86c6e8d0cafce129943f3db9aa5183952f493bf54238a822dd7210fe39df"
+    },
+    {
+      "id": "L05",
+      "title": "结构化日志与故障归因",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/server/client-error-diagnostics.js"
+      ],
+      "gapAndValue": "原去敏/关联日志可复用；手机摘要和全阶段恢复归因待链路验证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原去敏/关联日志可复用；手机摘要和全阶段恢复归因待链路验证。",
+      "evidenceId": "63d3812e1d5d417f55e2e86fa977461731b4e6e3944a70feade24aed5620138f"
+    },
+    {
+      "id": "L06",
+      "title": "自动恢复分级与保护",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/account-safety-state.js"
+      ],
+      "gapAndValue": "原权威损坏保护可复用；网络/缓存/工作器和账本权限配置分级全域故障仍待验。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原权威损坏保护可复用；网络/缓存/工作器和账本权限配置分级全域故障仍待验。",
+      "evidenceId": "cf7c6436bf251a9490e3e7e33bd34870921862b5eed094ecd0d2fe695a523305"
+    },
+    {
+      "id": "L07",
+      "title": "策略和数据漂移监测",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/factor-health.js"
+      ],
+      "gapAndValue": "原因子健康保留；ADWIN/Page-Hinkley误报与源变更区分缺成熟前向样本，不自动改权重。",
+      "references": [
+        "S06"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原因子健康保留；ADWIN/Page-Hinkley误报与源变更区分缺成熟前向样本，不自动改权重。",
+      "evidenceId": "23dc7741a57be6fef2fd3aadd7ccd73d6450d78dff397525834a12118b8a330a"
+    },
+    {
+      "id": "L08",
+      "title": "运行维护和恢复手册",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/system-readiness.js"
+      ],
+      "gapAndValue": "原零成本部署/安全更新手册保留；统一故障码及每类实际业务恢复读回未全部取证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原零成本部署/安全更新手册保留；统一故障码及每类实际业务恢复读回未全部取证。",
+      "evidenceId": "e4c143f1ac2813e2cb98ea4543f3b377ac08037bf106e711e4fa864fea78e86e"
+    },
+    {
+      "id": "M01",
+      "title": "可选通行密钥登录",
+      "priority": "产品",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/server/access-settings.js"
+      ],
+      "gapAndValue": "现有密码/设备审批保留；无生产HTTPS/RP/恢复实测，Passkey候选不启用。",
+      "references": [
+        "S34"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "现有密码/设备审批保留；无生产HTTPS/RP/恢复实测，Passkey候选不启用。",
+      "evidenceId": "8aaba1be2dab02d36df3ff7474eb181423ef94e0c9477c667d43b69703fd22e9"
+    },
+    {
+      "id": "M02",
+      "title": "持续鉴权与撤权传播",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/server/access-settings.js"
+      ],
+      "gapAndValue": "原持续鉴权/SSE撤权保留；长连接/旧页/消息深链/SW及网络恢复实机仍待验。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原持续鉴权/SSE撤权保留；长连接/旧页/消息深链/SW及网络恢复实机仍待验。",
+      "evidenceId": "4202c0f2aa7f8efc9856a05d69281e3ccad778642e27b1e9bd16eec234aa4026"
+    },
+    {
+      "id": "M03",
+      "title": "输入污染与提示注入",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/push-rules/content-safety.js"
+      ],
+      "gapAndValue": "原内容与结构解析可复用；全部新闻/模型/README入口的恶意指令反例尚未全链认证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原内容与结构解析可复用；全部新闻/模型/README入口的恶意指令反例尚未全链认证。",
+      "evidenceId": "e2bf74edf13f278510c94c2e2b38ef226a23764d64315260b8f8bc9f460b799e"
+    },
+    {
+      "id": "M04",
+      "title": "模型和归档加载安全",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/research-upload-validator.js"
+      ],
+      "gapAndValue": "原有界加载/路径门禁可复用；模型固定哈希及压缩炸弹/链接逃逸全链仍待验。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原有界加载/路径门禁可复用；模型固定哈希及压缩炸弹/链接逃逸全链仍待验。",
+      "evidenceId": "2697b399ead55f2b7b12c79ff757f0952adc7054b7e4b61fef036217e3800fed"
+    },
+    {
+      "id": "M05",
+      "title": "开源质量与供应链审查",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "partial-candidate",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/release-provenance.js"
+      ],
+      "gapAndValue": "本轮37组来源登记固定SHA/许可证证据；依赖/CVE/来源构建和维护质量非仅元数据可认证。",
+      "references": [
+        "S35"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "本轮37组来源登记固定SHA/许可证证据；依赖/CVE/来源构建和维护质量非仅元数据可认证。",
+      "evidenceId": "d6498b72817f1c074d333b3686031a08f76bf03a9e81aab15a8a7df03a81c2f5"
+    },
+    {
+      "id": "M06",
+      "title": "最小权限运维和秘密分离",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/server/settings-paths.js"
+      ],
+      "gapAndValue": "原私有配置/角色边界保留；各维护/研究/更新器权限与审计需真实主机验证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原私有配置/角色边界保留；各维护/研究/更新器权限与审计需真实主机验证。",
+      "evidenceId": "ffc9dd68fbcefe7639d46a38893475e4db199e19695532fc6bee9513a9bcf0c7"
+    },
+    {
+      "id": "M07",
+      "title": "请求预算与滥用防护",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/server/worker-admission-budget.js"
+      ],
+      "gapAndValue": "原资源预算/限时可复用；所有搜索/上传/公式入口复杂度与未认证失败路径待核。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原资源预算/限时可复用；所有搜索/上传/公式入口复杂度与未认证失败路径待核。",
+      "evidenceId": "ef9f9ea06be99db108900ccb95b1faa57b92d2d89b5e18a1d8f7a95fafd13273"
+    },
+    {
+      "id": "M08",
+      "title": "版本与产物信任",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/release-provenance.js"
+      ],
+      "gapAndValue": "沿用准确Git构建与单文件2MiB门禁；本次产物和运行安装包读回分别取证，生产未验。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "沿用准确Git构建与单文件2MiB门禁；本次产物和运行安装包读回分别取证，生产未验。",
+      "evidenceId": "a99038b1d851d2db5f480f24d7c970bd6911ac0932425878e6ade46c1d5046fc"
+    },
+    {
+      "id": "N01",
+      "title": "部署能力真实盘点",
+      "priority": "P0",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/runtime-acceptance.js"
+      ],
+      "gapAndValue": "仅有临时Cloud开发机及原Windows/WSL文档；无已授权独立在线节点/私有资源回执。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "仅有临时Cloud开发机及原Windows/WSL文档；无已授权独立在线节点/私有资源回执。",
+      "evidenceId": "377d144cbe2f32e6a8c28a829c0d9e52ac74a04811e05cb6f2b2e3dac1e9093a"
+    },
+    {
+      "id": "N02",
+      "title": "在线核心与离线研究分工",
+      "priority": "工程",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/server/research-worker.js"
+      ],
+      "gapAndValue": "原单主后台/研究隔离可复用；个人电脑关机后的独立核心依赖实际节点，未具备。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原单主后台/研究隔离可复用；个人电脑关机后的独立核心依赖实际节点，未具备。",
+      "evidenceId": "ff831264bc4856915987fe465f2848010b7f2d5679ed065cff3a7085e33b3f4e"
+    },
+    {
+      "id": "N03",
+      "title": "免费方案真实可用性对照",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/runtime-acceptance.js"
+      ],
+      "gapAndValue": "已有Windows/WSL成本为现有设备；临时Cloud/静态站/隧道均非永久后台，无授权免费节点实证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "已有Windows/WSL成本为现有设备；临时Cloud/静态站/隧道均非永久后台，无授权免费节点实证。",
+      "evidenceId": "ed6c0aa8b5179757bcd772108b4c16bba2c9b640839b165235989ff51c480b3e"
+    },
+    {
+      "id": "N04",
+      "title": "可复现部署与工具复用",
+      "priority": "P0",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/repository-auto-update.js"
+      ],
+      "gapAndValue": "保留唯一更新器/Windows/WSL/systemd/Tailscale；独立主机没有权限/卷和HTTPS读回。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "保留唯一更新器/Windows/WSL/systemd/Tailscale；独立主机没有权限/卷和HTTPS读回。",
+      "evidenceId": "1c060c0e15d641d4ea24235b13b346716e3941090cb4dd73a287f72e1ca6ebe8"
+    },
+    {
+      "id": "N05",
+      "title": "安全主备切换",
+      "priority": "P0",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/account-process-lock.js"
+      ],
+      "gapAndValue": "跨机flock不认证唯一写者；无可信协调与写入fencing，保持人工停旧/核验/启新流程。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "跨机flock不认证唯一写者；无可信协调与写入fencing，保持人工停旧/核验/启新流程。",
+      "evidenceId": "424571c833777577c6cab782d6277abbde7422ac11e7dcb2ba5f63768b7f5eda"
+    },
+    {
+      "id": "N06",
+      "title": "GPT/Codex机器可读维护入口",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/runtime-acceptance.js"
+      ],
+      "gapAndValue": "原只读环境/版本与健康可复用；本轮矩阵机器可读，不让聊天窗口代替长期后台。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原只读环境/版本与健康可复用；本轮矩阵机器可读，不让聊天窗口代替长期后台。",
+      "evidenceId": "dd09f3efc7165c41d2c52d944668dd759ca35e0d69e2b138a0db8f925f0f1706"
+    },
+    {
+      "id": "N07",
+      "title": "手机独立运行与真实测试",
+      "priority": "P0",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/runtime-acceptance.js"
+      ],
+      "gapAndValue": "缺独立在线节点和物理手机，电脑关机/锁屏/切网/重启/撤权实测阻塞。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "缺独立在线节点和物理手机，电脑关机/锁屏/切网/重启/撤权实测阻塞。",
+      "evidenceId": "e0bdd257b309a0c98e58fd2ca5a587f83f9055962559a1293c80b1dc2be54ca3"
+    },
+    {
+      "id": "N08",
+      "title": "移动缓存、域名和发布兼容",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/public/sw.js"
+      ],
+      "gapAndValue": "保留nova/PWA、敏感接口不缓存与2MiB限制；新旧SW/域名/HTTPS实机仍需现场。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "保留nova/PWA、敏感接口不缓存与2MiB限制；新旧SW/域名/HTTPS实机仍需现场。",
+      "evidenceId": "d1a7c13e38db8b12ee47ad95badbcdd25179753aa54ecdfb8c5e948f78026639"
+    },
+    {
+      "id": "O01",
+      "title": "成交价差与价格冲击",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/microstructure-cost-review.js"
+      ],
+      "gapAndValue": "原盘口/成本研究可复用；合法买卖报价/逐笔方向不足，不将OHLC估计当真实价差。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原盘口/成本研究可复用；合法买卖报价/逐笔方向不足，不将OHLC估计当真实价差。",
+      "evidenceId": "3286ba739209503e33deba190a705ba8a3e735376daabb381f6177b95c222837"
+    },
+    {
+      "id": "O02",
+      "title": "执行容量与成交参与率",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/microstructure-evidence-review.js"
+      ],
+      "gapAndValue": "原容量研究保留；真实成交额与订单规模成本分布不足，一字板等门禁不变。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原容量研究保留；真实成交额与订单规模成本分布不足，一字板等门禁不变。",
+      "evidenceId": "bf8b4eb4021687d26f44358579e19e85abcd6b3deaf3ee8ee09c77aa9bfe3d3a"
+    },
+    {
+      "id": "O03",
+      "title": "实际执行与理想研究差异",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/pick-execution-evidence.js"
+      ],
+      "gapAndValue": "原提交/可能/不可成交证据保留；实际模拟延迟、成本与排队上下界需真实路径对照。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原提交/可能/不可成交证据保留；实际模拟延迟、成本与排队上下界需真实路径对照。",
+      "evidenceId": "a8b15f9ea981ceb45321f4722871dabe4b04b44ba77c6fbc57c19ee13f7e6790"
+    },
+    {
+      "id": "O04",
+      "title": "组合研究约束与风险预算",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/strategy-portfolio-lab.js"
+      ],
+      "gapAndValue": "原只读组合研究可复用；cvxportfolio未装，行业/流动性/风险预算增量未证明。",
+      "references": [
+        "S37"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原只读组合研究可复用；cvxportfolio未装，行业/流动性/风险预算增量未证明。",
+      "evidenceId": "b09a346d04069ac2741cdc30215bf3ef39134bd2eca2c4f81c0772e35614fc7d"
+    },
+    {
+      "id": "O05",
+      "title": "极端情景压力测试",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/portfolio-stress-evidence.js"
+      ],
+      "gapAndValue": "原冻结压力研究保留；流动性枯竭/供应商延迟/不可卖情景匹配真实组合不足。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原冻结压力研究保留；流动性枯竭/供应商延迟/不可卖情景匹配真实组合不足。",
+      "evidenceId": "17b72438615274267000fc675be8ed8c51bff74d5f9c3fbc86abea3c42a4fd4a"
+    },
+    {
+      "id": "O06",
+      "title": "组合和选股贡献归因",
+      "priority": "研究",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/independent-strategy-attribution.js"
+      ],
+      "gapAndValue": "原四策略配对归因保留；缺真实历史持仓/基准时为未知，不填补个人业绩。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "授权、同口径且带首次可用时点的真实数据"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原四策略配对归因保留；缺真实历史持仓/基准时为未知，不填补个人业绩。",
+      "evidenceId": "a7150971ac4a7afdb9fe54a819804307cc04cd31920c77cbb5a493ec4e4f1cd4"
+    },
+    {
+      "id": "O07",
+      "title": "风险集中及共同暴露诊断",
+      "priority": "产品",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/advanced-portfolio-evidence.js"
+      ],
+      "gapAndValue": "原组合风险证据可复用；雷达候选×已授权持仓的私密诊断入口仍需接线认证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原组合风险证据可复用；雷达候选×已授权持仓的私密诊断入口仍需接线认证。",
+      "evidenceId": "8cb381cc2b24891b9c8754e4da5d147b87658770e22f01e5ce21ce936a526bc2"
+    },
+    {
+      "id": "O08",
+      "title": "模拟执行质量专项",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/paper-application-service.js"
+      ],
+      "gapAndValue": "保留原撮合/账户；部分成交/撤单/费用/重启/重复及账本守恒须精确候选全量和真实路径。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "保留原撮合/账户；部分成交/撤单/费用/重启/重复及账本守恒须精确候选全量和真实路径。",
+      "evidenceId": "89f929b7e1c75aca61855e8ec0788ce1f5c5806416926b5a55173cccbb5ae8a0"
+    },
+    {
+      "id": "P01",
+      "title": "研究证据检索与收藏",
+      "priority": "产品",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/research-interaction-workbench.js"
+      ],
+      "gapAndValue": "原历史/交互可复用；组合检索、私密收藏/批注及跨端同步未完整验收。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原历史/交互可复用；组合检索、私密收藏/批注及跨端同步未完整验收。",
+      "evidenceId": "8158b948a0acebefdc298c38a572fe0bac730913941fe5431ed56a353ebf3184"
+    },
+    {
+      "id": "P02",
+      "title": "多窗口与跨设备续看",
+      "priority": "产品",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/public/nova/evolution-view.js"
+      ],
+      "gapAndValue": "原路由/草稿/双端偏好保留；跨个股/板块/雷达的具体证据续看与过期校验待认证。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原路由/草稿/双端偏好保留；跨个股/板块/雷达的具体证据续看与过期校验待认证。",
+      "evidenceId": "a5367ce53c0c1019b8d4e987017b86ce2af0ac347206d1ee0e7cb88fe114b997"
+    },
+    {
+      "id": "P03",
+      "title": "移动批量关注与无障碍",
+      "priority": "产品",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/stock-research-watchlist.js"
+      ],
+      "gapAndValue": "原关注池可复用；批量范围/失败保留/读屏触控真实浏览器未专项认证，不涉及交易。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原关注池可复用；批量范围/失败保留/读屏触控真实浏览器未专项认证，不涉及交易。",
+      "evidenceId": "038e2d70ab4c289d12d7aa4faeb78adc2e378bf7d71b8f2af66501bb1c574189"
+    },
+    {
+      "id": "P04",
+      "title": "研究意见反馈与优先级",
+      "priority": "产品",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/fayo-review-feedback.js"
+      ],
+      "gapAndValue": "原价值/迟到/频繁反馈保留；处理结果查询及只调研究优先级的全链待验。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原价值/迟到/频繁反馈保留；处理结果查询及只调研究优先级的全链待验。",
+      "evidenceId": "c0ef5fedc76340d1a02f642685064a0d55299e855e79f54b25fb2c95c74c289e"
+    },
+    {
+      "id": "P05",
+      "title": "安全分享和研究导出",
+      "priority": "产品",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/strategy/research-upload-validator.js"
+      ],
+      "gapAndValue": "原私有报告导出保留；公开去敏/CSV前导零/公式注入及授权逐项仍待验。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原私有报告导出保留；公开去敏/CSV前导零/公式注入及授权逐项仍待验。",
+      "evidenceId": "6526bb83bd1cdcd813b19538c3304183515854eec4b046a523b8bd76c4b3d1de"
+    },
+    {
+      "id": "P06",
+      "title": "研究任务可恢复检查点",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/research-workspace-store.js"
+      ],
+      "gapAndValue": "原可信档案可复用；长任务阶段游标/摘要/期限与版本兼容恢复尚未全验。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原可信档案可复用；长任务阶段游标/摘要/期限与版本兼容恢复尚未全验。",
+      "evidenceId": "b83e1ded0684ebb0b231e6729b819800646963ccbb2b16ac0d570eab5b27bc93"
+    },
+    {
+      "id": "P07",
+      "title": "AI协作变更范围管理",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "partial-candidate",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/evolution-diagnostic-version.js"
+      ],
+      "gapAndValue": "本轮固定dev和#698父SHA、独立分支及允许文件；活动PR重核与准确合并SHA需交付前再核。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "本轮固定dev和#698父SHA、独立分支及允许文件；活动PR重核与准确合并SHA需交付前再核。",
+      "evidenceId": "993c4d663bb18ed1be57d6b3be810eed7c59180aa325121f7bc9ff388e51e6c6"
+    },
+    {
+      "id": "P08",
+      "title": "手机简明运维指导",
+      "priority": "产品",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/public/nova/operations.js"
+      ],
+      "gapAndValue": "原维护工作区保留；故障影响/安全状态/受权修复读回需手机实际验收，不开放任意Shell。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原维护工作区保留；故障影响/安全状态/受权修复读回需手机实际验收，不开放任意Shell。",
+      "evidenceId": "4d401f1bb89c1b3569808e1466fbdb04a09ad4417bc0f3920265a80a9adec6b7"
+    },
+    {
+      "id": "Q01",
+      "title": "安全版本切换",
+      "priority": "P0",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/repository-auto-update.js"
+      ],
+      "gapAndValue": "原唯一更新器/停写/校验保留；本次不具生产卷/授权发布端，正式切换与读回阻塞。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原唯一更新器/停写/校验保留；本次不具生产卷/授权发布端，正式切换与读回阻塞。",
+      "evidenceId": "49a2b202c8f1c04baad6abceb542b3914c3592fc0bbe80d481f484cbec5b4007"
+    },
+    {
+      "id": "Q02",
+      "title": "向后兼容及迁移策略",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/server/user-config-store.js"
+      ],
+      "gapAndValue": "本轮字典为附加字段，无配置迁移；原数据/飞书/权限/账户不重置，旧客户端全域需另验。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "本轮字典为附加字段，无配置迁移；原数据/飞书/权限/账户不重置，旧客户端全域需另验。",
+      "evidenceId": "0d8ae039259cffcc35ace4de07d7b6c4144b8077f3d292720fd46374df334920"
+    },
+    {
+      "id": "Q03",
+      "title": "升级中断与原子恢复",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/repository-auto-update.js"
+      ],
+      "gapAndValue": "原升级事务保留；完整下载/磁盘满/中断/双主/回滚再次中断矩阵仍待隔离演练。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原升级事务保留；完整下载/磁盘满/中断/双主/回滚再次中断矩阵仍待隔离演练。",
+      "evidenceId": "a4b3b2915d34a3945e3560f20f097d499d6590096635e06409a08dd9abdaedc8"
+    },
+    {
+      "id": "Q04",
+      "title": "增量加密备份与恢复",
+      "priority": "工程",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/authority-audit-backup.js"
+      ],
+      "gapAndValue": "原加密备份保留；无原机外备份/恢复证据，不强制迁SQLite或新增备份服务。",
+      "references": [
+        "S36"
+      ],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原加密备份保留；无原机外备份/恢复证据，不强制迁SQLite或新增备份服务。",
+      "evidenceId": "6cd3482689299a23e5cccece78e3f4b233280c7d4fc53dac4c5b55ed10d8637c"
+    },
+    {
+      "id": "Q05",
+      "title": "运行版本与配置指纹",
+      "priority": "P0",
+      "classification": "数据或授权不足",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/release-provenance.js"
+      ],
+      "gapAndValue": "原版本/源码/构建回执可复用；本次实际安装包/运行读回缺现场，不用版号代替哈希。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "原版本/源码/构建回执可复用；本次实际安装包/运行读回缺现场，不用版号代替哈希。",
+      "evidenceId": "ec1f5de9101dcbbc973f5812c801942a94edf1935cca7c0842098fb7add7b718"
+    },
+    {
+      "id": "Q06",
+      "title": "统一差异、预算和退化门禁",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/product-quality-evaluation.js"
+      ],
+      "gapAndValue": "本轮零新增生产依赖、体积重测和预期拒绝差异；全场景CPU/RSS/覆盖成本需运行基线。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "本轮零新增生产依赖、体积重测和预期拒绝差异；全场景CPU/RSS/覆盖成本需运行基线。",
+      "evidenceId": "0e76170f6fc9e413745596d9e76c7111ec773fc6ba4c8c1fc8547965c917d11f"
+    },
+    {
+      "id": "Q07",
+      "title": "全域横向比较收口机制",
+      "priority": "工程",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "partial-candidate",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/evidence-gap-ledger.js"
+      ],
+      "gapAndValue": "本轮136行及37组统一登记；前65原文未定位，不能以117/40/305现有清单冒充逐条去重完成。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "本轮136行及37组统一登记；前65原文未定位，不能以117/40/305现有清单冒充逐条去重完成。",
+      "evidenceId": "a7b0d274a2375234eaa4cbaf8247e2d4550cf1b53a5c3992b28248bbc5b991db"
+    },
+    {
+      "id": "Q08",
+      "title": "最终业务签收和交接",
+      "priority": "P0",
+      "classification": "可复用",
+      "classificationScope": "task-level gap, not an acceptance certificate",
+      "status": "pending-verification",
+      "completed": false,
+      "existingFiles": [
+        "V6_BO/src/core/runtime-acceptance.js"
+      ],
+      "gapAndValue": "本轮不预填全域成功；精确回归、双端软件证据与生产/实机/样本外/在线节点各轴交付。",
+      "references": [],
+      "changes": [],
+      "interfaces": [],
+      "pageEntry": null,
+      "requirements": [
+        "精确提交、隔离环境；生产及设备按实际授权"
+      ],
+      "testEvidence": [],
+      "outOfSample": {
+        "status": "not-certified",
+        "netReturn": null
+      },
+      "cost": {
+        "addedProductionDependencies": 0,
+        "paidServicesCreated": 0,
+        "cpu": "not-measured-per-task",
+        "memory": "not-measured-per-task",
+        "latency": "not-measured-per-task"
+      },
+      "finalSourceSha": "see exact-source validation manifest; never substitute baseline",
+      "rollback": "revert only reviewed code changes; retain latest lawful private data, settings, accounts, permissions and signal/notification records",
+      "unverifiedReason": "本轮不预填全域成功；精确回归、双端软件证据与生产/实机/样本外/在线节点各轴交付。",
+      "evidenceId": "40e02ba5abf0ebca4e0f72df68abc70c157d426deb335dce3ab519587f196fb8"
+    }
+  ]
+}

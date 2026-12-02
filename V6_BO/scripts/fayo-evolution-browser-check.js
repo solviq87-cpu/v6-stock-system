@@ -86,6 +86,13 @@ async function main(){
    await fixture.request('/api/research/evolution','POST',{action:'preferences',requestId:'restore_device_'+id,expectedRevision:reset.revision,value:{...reset.value,search:'600001'}});
    await root.getByRole('button',{name:'恢复已保存布局',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.fy-evolution output')?.textContent.includes('布局版本'));
    await root.locator('details[data-section=research]').evaluate(el=>el.open=true);
+   const formulas=root.getByText('原指标公式与可用时点',{exact:true});await formulas.click();
+   assert.match(await root.locator('details[data-section=research]').innerText(),/窗口涨跌和/);
+   const rsi=root.getByText('RSI14（窗口涨跌和）',{exact:true});await rsi.click();
+   assert.match(await root.locator('details[data-section=research]').innerText(),/fayo\.rsi\.rolling-sums\.14\.v1/);
+   assert.match(await root.locator('details[data-section=research]').innerText(),/NOT Wilder/);
+   await page.screenshot({path:path.join(output,id+'-indicator-contract.png'),fullPage:false});
+   report.checks.push(id+': original indicator dictionary, RSI formula identity and availability visible');
    await root.getByRole('button',{name:'运行因果与稳定性检查',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.fy-evolution output')?.textContent.includes('检查已结束并保存'));
    assert.match(await root.locator('details[data-section=research]').innerText(),/缺少封存行情/);
    const downloaded=page.waitForEvent('download');await root.getByRole('button',{name:'导出私有报告',exact:true}).click();const download=await downloaded;

@@ -22,6 +22,14 @@ function sma(values,period){
 function barsToIndicators(bars=[]){
  if(!Array.isArray(bars)||!bars.length)return {valid:false,reason:'无历史K线',bars:0};
  if(bars.some(b=>!completeOHLCV(b)))return {valid:false,reason:'K线字段缺失或无效',bars:bars.length};
+ // Undated legacy arrays remain supported. Once dates are supplied, they
+ // must describe a single ordered daily series; never silently sort history.
+ const dated=bars.some(b=>Object.hasOwn(b,'date'));
+ if(bars.some((b,i)=>b.complete===false||dated&&(
+  typeof b.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||
+  !Number.isFinite(Date.parse(b.date))||new Date(b.date).toISOString().slice(0,10)!==b.date||
+  i>0&&b.date<=bars[i-1].date)))
+  return {valid:false,reason:'K线未完成或日期缺失、无效、重复、乱序',bars:bars.length};
  const clean=bars.map(b=>({open:Number(b.open),high:Number(b.high),low:Number(b.low),close:Number(b.close),volume:Number(b.volume ?? b.vol)}));
  if(clean.some(b=>!Object.values(b).every(finite)||b.close<=0||b.open<=0||b.high<Math.max(b.open,b.close,b.low)||b.low<=0||b.low>Math.min(b.open,b.close)||b.volume<0))
   return {valid:false,reason:'K线字段无效',bars:bars.length};
