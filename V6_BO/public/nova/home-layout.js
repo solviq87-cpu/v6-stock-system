@@ -86,7 +86,7 @@ export function createTradingHome(ctx,accountPanel,brief){
  const featured=h('div',{class:'fy-home-featured','aria-label':'系统精选'});
  let active='ranked';
  const opportunity=h('section',{class:'fy-home-section fy-home-opportunity','aria-label':'今日机会'},
-  h('header',{},h('h2',{},'今日机会'),go),featured,tabList,detail);
+  h('header',{},h('h2',{},'今日机会'),go),h('p',{class:'fy-muted'},'下方为研究观察，与上方后台正式决策分开。'),featured,tabList,detail);
  const riskFacts=h('div',{class:'fy-home-risk-facts'}),portfolio=h('div',{class:'fy-home-portfolio'});
  const positionCount=h('small',{class:'fy-home-position-count'});
  const risk=h('section',{class:'fy-home-section fy-home-risk','aria-label':'风险与持仓'},
@@ -117,7 +117,7 @@ export function createTradingHome(ctx,accountPanel,brief){
   }
   const rows=lists[active];
   if(!rows.length){
-   const notice={ranked:rankedScope?'本期无符合条件的标的':'尚无同日可核验的精选结果',auction:'本期暂无已核实记录',movement:'本期暂无同日异动记录','relay-first':'本期暂无符合条件的首板标的'}[active];
+   const notice={ranked:'尚无同日可核验的精选结果',auction:'本期暂无已核实记录',movement:'本期暂无同日异动记录','relay-first':'本期暂无符合条件的首板标的'}[active];
    const fold=homeEmpty(label,notice,h('p',{},[lastSession.day,'打开'+label+'可查看当期来源和筛选范围。'].filter(Boolean).join(' · ')));
    fold.id='fy-home-empty-'+active;
    updateReadout(detail,fold);
@@ -127,7 +127,7 @@ export function createTradingHome(ctx,accountPanel,brief){
   const stock=({row,why,source,readout},i)=>h('button',{type:'button',class:'fy-stock-card fy-home-stock','data-code':row.code,
    onClick:event=>{if(lastRole===ctx.role&&active===channel&&remember(channel))ctx.selectStock(row.code,row,event.currentTarget);}},
    h('strong',{},row.name||row.code),h('small',{},row.code),i===0?h('span',{class:'fy-home-pick-source'},source):null,
-   h('span',{class:'fy-home-pick-why'},why),researchFacts(readout));
+   h('span',{class:'fy-home-pick-why'},why||'原记录未提供具体依据'),researchFacts(readout));
   const others=rows.slice(1,3);
   const more=others.length?h('details',{class:'fy-home-other',id:'fy-home-other-'+channel,
    onToggle:event=>{if(lastRole===ctx.role&&active===channel&&event.currentTarget.open)remember(channel);}},
@@ -159,7 +159,7 @@ export function createTradingHome(ctx,accountPanel,brief){
    accountReady=accountMode;
   }
   lastSession=session;lastRole=ctx.role;lastLists=opportunityLists(state,picks,session,lastRole==='edit');
-  rankedScope=!!session.day&&picks?.day===session.day&&picks?.label==='策略精选'&&Array.isArray(picks.items)&&picks.items.length===lastLists.ranked.length;
+  rankedScope=!!session.day&&picks?.day===session.day&&Array.isArray(picks.items)&&picks.items.length>0&&picks.items.length===lastLists.ranked.length&&lastLists.ranked.some(item=>item.row.pickSource==='V6 策略命中');
   expiry.watch(Object.values(lastLists).flat().map(item=>item.readout?.quoteAt).filter(Number.isSafeInteger).map(at=>at+15001));
   const selected=lastLists.ranked.filter(item=>item.row.pickSource==='V6 策略命中');
   updateReadout(featured,h('h3',{},rankedScope?'系统精选 · '+selected.length+' 只 ':'系统精选 · 待核验 ',
@@ -167,7 +167,7 @@ export function createTradingHome(ctx,accountPanel,brief){
    ...(selected.length?selected.map(({row,why,readout})=>h('button',{type:'button',class:'fy-stock-card fy-home-stock','data-code':row.code,
     onClick:event=>{if(live()&&lastRole===ctx.role)ctx.selectStock(row.code,row,event.currentTarget);}},h('strong',{},row.name||row.code),h('small',{},row.code),
     h('b',{class:'fy-home-pick-score'},readout.score!==null?readout.score+' 分':'源端未提供评分'),
-    h('span',{class:'fy-home-pick-why'},why),researchFacts(readout))):[h('p',{class:'fy-muted'},rankedScope?'本期没有通过精选条件的标的。':'尚无同日可核验的精选结果。')]));
+    h('span',{class:'fy-home-pick-why'},why||'原记录未提供具体依据'),researchFacts(readout))):[h('p',{class:'fy-muted'},'尚无同日可核验的精选结果；有效零入选以上方后台决策回执为准。')]));
   paintSelection();
  }
  paintSelection();

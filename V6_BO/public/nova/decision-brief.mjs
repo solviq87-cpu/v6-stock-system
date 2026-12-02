@@ -1,4 +1,4 @@
-import {h, icon, format, dateTime} from './ui.js';
+import {h, icon, format, dateTime, plainResearchMeaning} from './ui.js';
 import {createDailyPickReview} from './daily-pick-review.mjs';
 import {latestSourcedNews} from './market-evidence.js';
 import {channelStatusFor,watchChannelStatus} from './push-log-readout.mjs';
@@ -18,6 +18,19 @@ export function decisionSelectionSummary(board){
  return {count:null,title:status[scan?.status]||'扫描完成情况未知',metric:'待核验'};
 }
 
+// Only a checked readDecisionBoard projection reaches this presentation.
+export function decisionReadingGuide(board,readError=''){
+ const selection=decisionSelectionSummary(board),weather=board?.weather;
+ if(readError||!Number.isSafeInteger(board?.calculatedAt)||board.calculatedAt<=0||!weather)
+  return {watch:'核对原行情与决策回执',avoid:'不把待核验或历史候选当成有效信号'};
+ if(board.sessionOpen!==true)return {watch:'查看已有行情、公告及历史复盘',avoid:'不把休市研究当成当前可执行计划'};
+ if(weather.canConsider!==true||!['green','yellow'].includes(weather.status)||weather.missing?.length)
+  return {watch:'优先查看市场风险和缺失依据',avoid:'原风险或证据门禁尚未通过，不据此参与'};
+ if(selection.count===0)return {watch:'查看本次未入选原因',avoid:'不因零入选而强行推荐股票'};
+ if(selection.count>0)return {watch:'核对后台入选股票的原计划与失效条件',avoid:'不将研究评分、目标价或预填计划当成成交保证'};
+ return {watch:'等待本次完整筛选回执',avoid:'不把普通研究候选当成正式入选'};
+}
+
 // Readouts consume the decision board and the same dated market, sector and
 // account projections already painted in their workspaces. Rendering never requests data.
 export function createDecisionBrief(ctx) {
@@ -28,13 +41,14 @@ export function createDecisionBrief(ctx) {
   const jump = (label, view, sub, attrs = {}) => h('button', {
     type:'button', ...attrs, onClick:() => go(view, sub)
   }, label);
-  const sessionLabel = h('span'), environment = h('b'), headline = h('h2'), reason = h('p');
+  const sessionLabel = h('span'), environment = h('b'), headline = h('h2'), reason = h('p',{class:'fy-brief-reason'}),watchToday=h('span'),avoidToday=h('span');
   const weather = h('div', {class:'fy-decision-weather fy-brief-weather',role:'status'},
     h('i', {class:'fy-weather-light', 'aria-hidden':'true'}), environment, sessionLabel);
   const selected = h('strong'), positions = h('strong'), asOfDay = h('strong');
   const metric = (label,value) => h('div', {}, h('small', {}, label), value);
   const hero = h('section', {class:'fy-brief-hero','aria-label':'决策摘要'},
     h('div',{class:'fy-brief-copy'}, weather, headline, reason,
+      h('dl',{class:'fy-brief-guidance','aria-label':'适合关注与应避免'},h('div',{},h('dt',{},'适合关注'),h('dd',{},watchToday)),h('div',{},h('dt',{},'应避免'),h('dd',{},avoidToday))),
       jump('查看系统选股依据 →','opportunities','ranked',{class:'fy-brief-link'})),
     h('div',{class:'fy-brief-stats'},metric('决策入选',selected),metric('精选模拟持仓',positions),metric('行情基准日',asOfDay)));
 
@@ -110,6 +124,7 @@ export function createDecisionBrief(ctx) {
     environment.textContent='市场环境 · '+(verified ? board.weather.label : '待核验');
     weather.dataset.weather=verified ? board.weather.status : 'unknown';
     headline.textContent=selection.title;
+    const guide=decisionReadingGuide(board,failed);watchToday.textContent=guide.watch;avoidToday.textContent=guide.avoid;
     reason.textContent = failed || (verified ? board.weather.summary : board?.reasons?.[0]) || '正在核对后台决策依据。';
     if(verified&&session?.day&&session.day!==board.day){
       reason.textContent+=' · 决策 '+board.day+'，下方市场观测 '+session.day+'，分日展示。';
@@ -139,7 +154,7 @@ export function createDecisionBrief(ctx) {
     const counts=scan?'收到 '+(receipt?.observed??'未知')+' · 预筛 '+(receipt?.prescreened??'未知')+
       ' · 决策复核 '+scan.examined+' · 有效报价 '+scan.validQuotes+' · 排序前拦截 '+scan.blockedBeforeRanking:'缺少原始扫描回执';
     participation.set(count===null?selection.title:count?'入选 '+count+' 只':scanLabel,
-      counts+(board?.blockedCounts&&Object.keys(board.blockedCounts).length?' · '+Object.keys(board.blockedCounts)[0]:''));
+      counts+(selection.count===0&&scan?.outcome==='screened-empty'?' · '+plainResearchMeaning('有效零入选'):'')+(board?.blockedCounts&&Object.keys(board.blockedCounts).length?' · '+Object.keys(board.blockedCounts)[0]:''));
     risk.node.disabled=!editor;
     risk.set(!editor?'仅编辑可见':pos===null?'持仓待核验':pos===0?'精选模拟账户空仓':'精选模拟持仓 '+pos+' 只',
       !editor?'账户持仓和风险按身份展示。':pos===0?'当前账户没有模拟持仓。':'查看逐项风险、触发原因及解除条件。');

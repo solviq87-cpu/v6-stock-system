@@ -181,3 +181,47 @@ export function watchChannelStatus(ctx,paint){
  else live();
  ctx.onState?.(live);
 }
+
+// Display categories do not grant dispatch permission. Unmapped records remain
+// in history; classification never changes the original delivery record.
+export const PUSH_READING_GROUPS=Object.freeze([
+ ['opportunity','重要机会'],['holding-risk','持仓风险'],['market-risk','市场风险'],['news','重要新闻与公告'],
+ ['daily','每日市场总结'],['selection','选股结果及跟踪'],['operations','系统运行通知'],['history','历史推送及发送记录']
+]);
+const shortText=value=>typeof value==='string'?value.trim():'';
+export function pushReadingGroup(row={}){
+ const delivery=projectPushLogReadout(row);
+ if(delivery.category==='internal'||delivery.category==='released')return 'internal';
+ const kind=shortText(row?.kind),center=shortText(row?.center),title=shortText(row?.title);
+ const cats=Array.isArray(row?.contentCategories)?row.contentCategories:[];
+ if(cats.includes('operations')||center==='operations'||title==='推送通道自检')return 'operations';
+ if(center==='portfolio'||row?.extra?.planNotice?.deliveryId)return 'holding-risk';
+ if(cats.includes('news')||cats.includes('announcement')||['新闻摘要','公告摘要','新闻与公告'].includes(title))return 'news';
+ if(['盘前计划','集合竞价分析','午间总结','收盘复盘','明日投资预案','本周总结与下周观察'].includes(title)||/^绯曜 FAYO · .+ · (盘前计划|集合竞价分析|午间总结|收盘复盘|明日投资预案|本周总结与下周观察)$/.test(title))return 'daily';
+ if(center==='market'&&kind==='risk')return 'market-risk';
+ if(center==='stock'&&kind==='intraday-recommendation')return 'opportunity';
+ if(center==='stock'||center==='research')return 'selection';
+ if(/^绯曜 FAYO · 持仓与账户风险$/.test(title))return 'holding-risk';
+ if(/^绯曜 FAYO · 系统运维与账户安全$/.test(title))return 'operations';
+ return 'history';
+}
+export function projectPushContent(row={}){
+ const body=shortText(row?.text),parts={};let key='';
+ for(const line of body.split(/\r?\n/)){
+  const hit=/^(结论|依据|条件|风险|详情)：(.*)$/.exec(line);
+  if(hit){key=hit[1];parts[key]=[parts[key],hit[2]].filter(Boolean).join('\n');}
+  else if(key&&line.trim())parts[key]=[parts[key],line].filter(Boolean).join('\n');
+ }
+ const trim=value=>{const a=[...shortText(value)];return a.length>240?a.slice(0,239).join('')+'…（展开原文）':a.join('');};
+ const summary=parts['结论']?trim(parts['结论']):body?trim(body):'服务端未提供消息正文';
+ return {group:pushReadingGroup(row),summary,basis:trim(parts['依据']),risk:trim(parts['风险']),conditions:trim(parts['条件']),
+  codes:[...new Set([row?.code,...(Array.isArray(row?.codes)?row.codes:[])].filter(x=>typeof x==='string'&&/^\d{6}$/.test(x)))],
+  validUntil:pushLogTimestamp(row?.validUntil??row?.expiresAt),original:body};
+}
+export function validateFeishuDraft(webhook,secret,configured){
+ const hook=shortText(webhook),sig=shortText(secret);
+ if(!hook&&!configured)return '请输入完整机器人地址';
+ if(hook&&!/^https:\/\/open\.feishu\.cn\/open-apis\/bot\/v2\/hook\/[\w-]{8,128}\/?$/.test(hook))return '机器人地址格式不正确，请复制完整的飞书机器人 HTTPS 地址（完整 HTTPS Webhook 地址），不要填写机器人名称或确认码。';
+ if(sig.length>512||/[\u0000-\u001f]/.test(sig))return '签名密钥格式不正确，请核对原签名设置。';
+ return null;
+}

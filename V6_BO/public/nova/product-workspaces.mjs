@@ -26,7 +26,20 @@ export const productRows = PRODUCT_GROUPS.flatMap(([,items])=>items);
 export function visibleProductRows(role) {
  return productRows.filter(([, , , , , access])=>!access || access===role);
 }
+// Deduplicate by destination, not label. Matching precedes deduplication so
+// old synonyms remain searchable; filter roles before accepting a route.
+export function distinctDestinations(rows,role,{query='',seen=new Set()}={}){
+ const q=String(query).trim().toLocaleLowerCase('zh-CN');
+ return rows.filter(row=>{
+  const [label,view,sub,access]=row;
+  if(access&&access!==role||q&&!label.toLocaleLowerCase('zh-CN').includes(q))return false;
+  const key=view+'/'+sub;if(seen.has(key))return false;seen.add(key);return true;
+ });
+}
 export function activeProduct(view, sub) {
+ sub=typeof sub==='string'?sub:'';
+ if(view==='pulse'&&!sub)sub='overview';
+ if(view==='assets'&&sub==='overview')sub='holdings';
  const exact=productRows.find(([, ,v,s])=>view===v && sub===s);
  if(exact)return exact;
  let group;
@@ -34,7 +47,7 @@ export function activeProduct(view, sub) {
  else if(view==='settings')group='ops';
  else if(view==='assets')group=({ledger:'paper',authority:'risk','daily-review':'evolution',closure:'evolution'})[sub]||'portfolio';
  else if(view==='inbox')group='notice';
- else if(view==='lab')group=sub.includes('backtest')?'backtest':['sources','shortline-import'].includes(sub)?'data':sub==='evolution'||sub.includes('review')||sub==='learning'?'evolution':'research';
+ else if(view==='lab')group=sub.includes('backtest')?'backtest':['sources','shortline-import'].includes(sub)?'data':sub==='evolution'||sub.includes('review')||sub==='learning'?'evolution':sub==='strategies'?'strategy':'research';
  else group=sub==='chart'?'stock':sub==='plans'?'picks':sub.includes('review')?'evolution':'market';
  return productRows.find(([key])=>key===group);
 }
