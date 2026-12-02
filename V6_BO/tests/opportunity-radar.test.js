@@ -59,3 +59,38 @@ test('same-state quotes update the displayed condition gap without rewriting the
  f.advance(501);row=r.view({day,publicOnly:false,quotes:[{...quote(f.clock()),price:10.2}]}).items[0];
  assert.equal(row.kind,'invalid');assert.equal(row.stage,'失效');assert.equal(row.currentValid,false);
 });
+
+test('future signals and replayed identities cannot reconfirm a withdrawn opportunity after restart',t=>{
+ const f=fixture(t),opts={...f,canWrite:()=>true},radar=createOpportunityRadar(opts);
+ radar.observe({signals:[signal(base)],quotes:[quote(base)]});
+ f.advance(1000);
+ radar.observe({signals:[signal(base)],quotes:[quote(f.clock())],newsReview:()=>({status:'blocked'})});
+ const restored=createOpportunityRadar(opts);
+ f.advance(1000);
+ for(const ts of [base,base+3000,Number.MAX_SAFE_INTEGER]){
+  restored.observe({signals:[{...signal(ts),signalId:'b'.repeat(64)}],quotes:[quote(f.clock())]});
+  assert.equal(restored.view({day}).items[0].kind,'invalid');
+ }
+ restored.observe({signals:[{...signal(f.clock()),signalId:'c'.repeat(64)}],quotes:[quote(f.clock())]});
+ assert.equal(restored.view({day}).items[0].currentValid,true);
+});
+
+test('a delayed batch keeps the newer price and a read-only instance reports no committed event',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ r.observe({signals:[signal(base)],quotes:[quote(base)]});
+ f.advance(2000);
+ r.observe({signals:[signal(f.clock())],quotes:[{...quote(f.clock()),price:11}]});
+ r.observe({signals:[signal(base)],quotes:[quote(base)]});
+ const row=r.view({day}).items[0];
+ assert.equal(row.currentPrice,11);
+ assert.equal(row.currentValid,true);
+ const replica=createOpportunityRadar(f);
+ assert.equal(replica.observe({signals:[{...signal(f.clock()),retracted:true}],quotes:[quote(f.clock())]}),false);
+});
+
+test('unknown operator names stay unknown',()=>{
+ const {conditionView}=require('../src/server/opportunity-radar');
+ for(const operator of ['constructor','toString','hasOwnProperty','?']){
+  assert.equal(conditionView({value:1,threshold:1,source:'test',updatedAt:base,operator},base).satisfied,null);
+ }
+});

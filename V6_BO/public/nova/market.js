@@ -1,4 +1,4 @@
-import {opportunityRadarPanel,opportunityEventLabel} from './opportunity-radar.js';
+import {opportunityRadarPanel} from './opportunity-radar.js';
 import {createResearchReplay} from './evidence-workbench.mjs';
 import {indexContinuityRows,indexHistoryDisclosure,indexHypothesisDisclosure} from './index-continuity-view.mjs';
 import {minutePoint,archivePoints,priceLine} from './stock-timeline.js';

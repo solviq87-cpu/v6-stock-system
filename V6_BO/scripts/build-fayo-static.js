@@ -6,6 +6,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
+const {deflateRawSync}=require('node:zlib');
 const ROOT=path.resolve(__dirname,'../..');
 const FRONTEND=path.join(ROOT,'V6_BO/public/nova');
 const CATALOG=path.join(ROOT,'V6_BO/public/assets/model-library-catalog.json');
@@ -64,6 +65,20 @@ function validateArtifact(html){
   const styles=[...html.matchAll(/<style\b[^>]*>([^]*?)<\/style\s*>/gi)].map(match=>match[1]).join('\n');
   validateStyles(styles);
   return html;
+}
+
+// Store only already-validated public CSS as DEFLATE data. Install the theme
+// before the original synchronous boot; the normal web entry still uses CSS links.
+async function packTheme(css,esbuild){
+  if(Buffer.byteLength(css)<128*1024||css.includes('/*!'))return {style:css,bootstrap:'',license:''};
+  const root=path.join(ROOT,'V6_WEB/node_modules/fflate');
+  const data=deflateRawSync(Buffer.from(css),{level:9}).toString('base64');
+  const entry=`import {inflateSync,strFromU8} from 'fflate';
+    const bytes=Uint8Array.from(atob(${JSON.stringify(data)}),c=>c.charCodeAt(0));
+    document.querySelector('style[data-fayo-inline="theme"]').textContent=strFromU8(inflateSync(bytes));`;
+  const built=await esbuild.build({stdin:{contents:entry,resolveDir:path.join(ROOT,'V6_WEB')},
+    platform:'browser',target:'es2020',format:'iife',bundle:true,minify:true,write:false});
+  return {style:'',bootstrap:built.outputFiles[0].text,license:regular(path.join(root,'LICENSE'))};
 }
 
 async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputFile}={}){
@@ -139,7 +154,22 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
   const compactStyles=await esbuild.transform(cssSource,{loader:'css',charset:'utf8',
     minifyWhitespace:true,minifyIdentifiers:false,minifySyntax:false,legalComments:'inline',logLevel:'silent'});
   if(compactStyles.warnings.length)throw Error('FAYO stylesheet cannot be compacted without warnings');
-  const cssInline=compactStyles.code.replace(/<\/style/gi,'<\\/style');
+  const theme=await packTheme(compactStyles.code,esbuild);
+  const notices=[theme.license];
+  for(const [asset,files] of [
+    ['vendor/lightweight-charts/lightweight-charts.standalone.production.mjs',['vendor/lightweight-charts/LICENSE','vendor/lightweight-charts/NOTICE','vendor/lightweight-charts/fancy-canvas.LICENSE']],
+    ['opportunity-patterns.mjs',['vendor/ruptures/LICENSE','vendor/tslearn/LICENSE']]
+  ]){
+    if(!snapshots.has(asset))continue;
+    for(const file of files){
+      const resolved=fs.realpathSync(path.join(sourceRoot,file));
+      if(!inside(sourceRoot,resolved))throw Error('License escapes native frontend');
+      const notice=regular(resolved);
+      snapshots.set(file,hash(notice));notices.push(file+'\n'+notice);
+    }
+  }
+  const credits=notices.filter(Boolean).join('\n\n').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const cssInline=theme.style.replace(/<\/style/gi,'<\\/style');
   const scripts=[...source.matchAll(/<script\b[^>]*\bsrc=['"][^'"]+['"][^>]*>[^]*?<\/script\s*>/gi)];
   if(scripts.length!==1)throw Error('FAYO canonical entry assets are ambiguous');
   // Generated CSS/JS may contain $&, $$, or other replacement tokens (in
@@ -155,7 +185,8 @@ async function buildFayoStatic({frontendDir=FRONTEND,catalogFile=CATALOG,outputF
     // Canonical type=module is deferred. The standalone classic bundle must
     // execute only after the root element and boot markup have been parsed.
     // Callback replacement keeps literal dollar sequences in the bundled JS.
-    .replace(/<\/body\s*>/i,()=>'<script data-fayo-inline="application">\n'+script+'\n</script>\n</body>');
+    .replace(/<\/body\s*>/i,()=>'<script data-fayo-inline="application">\n'+theme.bootstrap+script+'\n</script>\n</body>');
+  if(credits)html=html.replace(/<\/body\s*>/i,()=>'<template id="fayo-third-party-notices"><pre>'+credits+'</pre></template>\n</body>');
   for(const tag of cssTags.slice(1))html=html.replace(tag[0],'');
   validateArtifact(html);
   if(Buffer.byteLength(html)>MAX_BYTES-RELEASE_HEADROOM)throw Error('FAYO artifact leaves insufficient release metadata headroom');
