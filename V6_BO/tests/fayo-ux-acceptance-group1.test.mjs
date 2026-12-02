@@ -53,7 +53,8 @@ test('manual close survives unrelated insertions and revoked session prevents fu
 });
 test('real report keeps explicit conclusions, supporting evidence, risk and full original evidence; release gate before metrics',()=>{
  for(const x of ['原结论：','服务端未返回明确结论','支持：','反对及风险：','查看全部支持、反对及逐项依据','导出本次证据'])assert.ok(research.includes(x),x);
- assert.ok(research.indexOf("readingLayer(box('研究门禁'")<research.indexOf('if(r.observations?.length)'));
+ const gate=research.indexOf("readingLayer(box('研究门禁'"),observations=research.indexOf('const observations=arr(r.observations)');
+ assert.ok(gate>=0&&observations>=0&&gate<observations);
  assert.equal((research.match(/box\('研究门禁'/g)||[]).length,1);
 });
 test('risk release controls stay unmarked while read-only history and classification evidence support professional mode',()=>{

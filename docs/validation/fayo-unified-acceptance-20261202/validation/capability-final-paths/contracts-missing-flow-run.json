@@ -1,0 +1,17 @@
+{
+  "checkout": "/workspace/fayo-capability-final",
+  "sha": "018f3cda259146cee2a4c83dd0c6c138e3870bab",
+  "V6_BO": "1cc5b6d38e7b04c7a3eba53c07f76c43cef23874",
+  "args": [
+    "bash",
+    "-c",
+    "export PATH=\"$PATH:/usr/sbin\"; unshare -Urn -- bash -c \"ip link set lo up; node docs/validation/fayo-unified-acceptance-20261202/validation/api-contracts.cjs \\\"\\$PWD\\\"\""
+  ],
+  "start": "2026-12-02T15:14:38.795102+00:00",
+  "end": "2026-12-02T15:14:42.925150+00:00",
+  "wallSeconds": 4.130058705006377,
+  "cpuSeconds": 2.141821,
+  "peakProcessRssKiB": 159260,
+  "exitCode": 0,
+  "logSha256": "d3b235b267808b9f3411261b38fd9b0ddefb6790cfa93791ed20eb7185d47e6c"
+}

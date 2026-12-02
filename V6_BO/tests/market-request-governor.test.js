@@ -409,3 +409,11 @@ test('invalid persistence locations fail closed rather than falling back to anot
   await assertStopped(create(clock, {stateFile: 42}));
   await assertStopped(create(clock, {stateFile: '/cooldown.json'}));
 });
+
+test('official iFinD route shares the Tonghuashun request restrictions',()=>{
+ const clock=fakeClock(),g=create(clock);
+ assert.equal(g.state('https://quantapi.51ifind.com/api/v1/real_time_quotation').provider,'ths');
+ assert.equal(g.state('https://quantapi.51ifind.com.example.org/').provider,'other');
+ assert.throws(()=>g.checkResponse('https://d.10jqka.com.cn/line',429,{}),isMarketRestrictionError);
+ assert.equal(g.state('https://quantapi.51ifind.com/api/v1/real_time_quotation').cooldownLeftMs,60000);
+});
