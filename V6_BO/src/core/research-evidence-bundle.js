@@ -21,13 +21,24 @@ function canonical(x,depth=0){
 }
 const encode=x=>JSON.stringify(canonical(x)),sha=x=>crypto.createHash('sha256').update(encode(x)).digest('hex');
 function identity(symbol,provider){if(typeof symbol!=='string'||!/^\d{6}$/.test(symbol)||typeof provider!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$/.test(provider))throw Error('invalid identity');return {symbol,provider};}
+function evidenceTimestamp(value){
+ if(typeof value==='number')return value;
+ if(typeof value!=='string')return NaN;
+ // The bundled calendar legitimately records microseconds. Validate the
+ // same civil time/zone contract, retain the original string in the hash,
+ // and round availability UP so submillisecond future evidence cannot pass.
+ const precise=/\.(\d{4,9})(Z|[+-]\d{2}:\d{2})$/.exec(value);
+ const normalized=precise?value.slice(0,precise.index)+'.'+precise[1].slice(0,3)+precise[2]:value;
+ if(!normalized.includes('T')||!validPublication(normalized))return NaN;
+ return Date.parse(normalized)+(precise&&/[1-9]/.test(precise[1].slice(3))?1:0);
+}
 function validateTimes(value,decisionAt){
  if(!value||typeof value!=='object')return;
  for(const [key,item]of Object.entries(value)){
   if(timestampKey(key)&&item!==null&&item!==undefined){
    // Date-only asOf labels a dataset date, not its availability.
    if(key==='asOf'&&validDay(item))continue;
-   const time=typeof item==='number'?item:typeof item==='string'&&item.includes('T')&&validPublication(item)?Date.parse(item):NaN;
+   const time=evidenceTimestamp(item);
    if(!instant(time)||time>decisionAt)throw Error('future or invalid evidence timestamp');
   }
   validateTimes(item,decisionAt);

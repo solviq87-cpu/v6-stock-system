@@ -69,9 +69,12 @@ function stockRows(rows,ctx){return dataTable([
   ['依据',row=>row.reason||arr(row.hit).map(x=>x.text||x).join(' · ')||arr(row.signals).join(' · ')],
   ['来源日',row=>row.tradeDate||row.quoteDate||(row.quoteAt?clock(row.quoteAt):'未知')]
 ],rows);}
-function renderReport(result,ctx){
+function renderReport(result,ctx,includeRules=true){
   let r=result?.result??result?.analysis??result?.research??result;
-  if(r?.research36)r=r.research36;
+  // Only unwrap a rules-only envelope. A captured stock observation also
+  // carries history, provenance and readiness; discarding it hides evidence
+  // that the original worker has successfully archived.
+  if(r?.research36&&Object.keys(r).length===1)r=r.research36;
   const el=n('div',undefined,'fy-stack');
   if(!r||typeof r!=='object')return empty('尚无完整研究结果','本次服务未返回可核验的结果。');
   const overview=['status','tradeDate','date','source','provider','asOf','totalScanned','accepted','selected','note','reason','warning'].filter(key=>r[key]!==undefined&&r[key]!==null&&typeof r[key]!=='object').map(key=>[labels[key]||key,key==='asOf'?clock(r[key]):r[key]]);
@@ -82,7 +85,14 @@ function renderReport(result,ctx){
     const proof=r.publicReview,f=proof.facts,items=[f.tier,f.status,f.performance,f.history,...(f.patterns||[]),...(f.risks||[]),...(f.themes||[])].filter(Boolean);
     if(items.length)el.append(box('同日复盘依据',proof.day+' · '+proof.source+' · 取得 '+clock(proof.knownAt),n('p',[...new Set(items)].join(' · '))));
   }
-  if(r.observations?.length)el.append(metrics(r.observations.map(o=>[o.name,o.value+' '+o.unit])));
+  const observations=arr(r.observations);
+  if(observations.length){
+    const scalar=row=>typeof row?.name==='string'&&Object.hasOwn(row,'value');
+    const values=observations.filter(scalar);
+    if(values.length)el.append(metrics(values.map(o=>[o.name,val(o.value)+(typeof o.unit==='string'&&o.unit?' '+o.unit:'')])));
+    const structured=observations.filter(row=>!scalar(row));
+    if(structured.length)el.append(box('逐股因子观察','按原字段展示；缺失值保持未知，不补成零。',evidenceTree(structured)));
+  }
   if(Array.isArray(r.systems))for(const sys of r.systems){
     const support=arr(sys.support).map(v=>v?.label||v?.reason).filter(Boolean),opposition=arr(sys.opposition).map(v=>v?.label||v?.reason).filter(Boolean);
     const known=Number.isSafeInteger(sys.known)&&sys.known>=0?sys.known:'未知',total=Number.isSafeInteger(sys.total)&&sys.total>=0?sys.total:'未知';
@@ -131,9 +141,13 @@ function renderReport(result,ctx){
   if(r.patternPools)el.append(box('形态研究分池','同一只股票可命中多项研究条件。',...Object.entries(r.patternPools).map(([name,list])=>detail(name+' · '+arr(list).length+'只',stockRows(list,ctx)))));
   if(r.strategyComparison)el.append(renderStrategyComparison(r.strategyComparison));
   if(r.holdingPeriodComparison)el.append(renderHoldingPeriodComparison(r.holdingPeriodComparison));
+  if(includeRules&&r.research36)el.append(box('36项规则观察','沿用本次证据的原规则结果，未补齐的条件仍保持未知。',renderReport({result:r.research36},ctx,false)));
   const used=new Set(['ranked','items','stocks','stock','systems','evaluations','releaseGate','patternPools','metrics','strategyComparison','holdingPeriodComparison']);
+  if(includeRules&&r.research36)used.add('research36');
+  if(observations.length)used.add('observations');
   const summary=Object.fromEntries(Object.entries(r).filter(([key])=>!used.has(key)));
-  el.append(professionalDetail('完整证据与检验链',evidenceTree(summary)),toolbar(btn('导出本次证据',()=>download('fayo-research-evidence.json',r))));
+  el.append(professionalDetail('完整证据与检验链',evidenceTree(summary)));
+  if(includeRules)el.append(toolbar(btn('导出本次证据',()=>download('fayo-research-evidence.json',r))));
   return el;
 }
 function workbench(ctx,title,description,inputs=[]){

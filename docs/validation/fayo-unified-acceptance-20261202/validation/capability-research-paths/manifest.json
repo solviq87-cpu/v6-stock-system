@@ -1,0 +1,19 @@
+{
+  "sourceSHA": "6d93c05280ae06cee441707068a59195fd97f3ac",
+  "V6_BO_tree": "cd90009299475a4fd3c820088027a355b0ccf956",
+  "scope": "original native/HTTP/archive with synthetic supplier bytes; not actual supplier connectivity or forward observation",
+  "redReproductions": "development working source before the relevant fix; not an exact baseline checkout",
+  "originalBrowserEnvironment": "loopback-only attempt passed replay but navigator reported offline so the automatic archive read was correctly silent; unchanged discipline script separately passed in CI-equivalent online browser mode with all external requests denied",
+  "files": {
+    "browser-run.json": "848128f765b1943548d524836d3856dd9dfc297833dd7a80f9f21428f6777df1",
+    "research-browser.json": "a2e8d26e3156b3c6312e01c630fa826e273b74c24cb98d1761cbd8445d969027",
+    "guards-run.json": "d21a348bc551175bd55130b3aa936a4fa9689303f54a8682151c04cbba6181e0",
+    "development-factor-display-red.log.gz": "b26ef22323182530b623a29de4ee2429b068e090db72592336dbaa4a87dd99ba",
+    "original-discipline-run.json": "a666af58cd0067cc8b737385a9ab4631542be7042e73eea6805df85f57ea5ecb",
+    "guards.tap.gz": "e86d7d45e8154ee1a6895e2b03532edbb52ab74fb1b3edbe1c33dc472b604fd7",
+    "development-calendar-red.tap.gz": "4d62d43a25f5fd33f5a3e74852397c7473d834194df689ff7e77b674b3e599d7",
+    "original-discipline.json": "389254e94f2a4cb0627024066d58735b9dd6fecba5c8fb3938c52965aec7fb7c",
+    "source-check-run.json": "ab3d706f853b8aef4efb35389045a40911e2303cec1bfce7ce6ad66ba379afd4",
+    "original-offline-discipline-attempt.log.gz": "002ad5b29d5ee780e6269d7ddee75166cf0ef7532971751322ab26e4c371c4cc"
+  }
+}
