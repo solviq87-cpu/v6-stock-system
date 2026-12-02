@@ -356,7 +356,9 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
    strategiesPanel,decisionsHost,riskPanel,syncPanel,mobileLinks,quick);
   const more=h('details',{class:'fy-home-research'},h('summary',{},h('strong',{},'更多研究'),
    h('span',{},'复盘、策略与同步')),researchBody);
-  view.append(createOpportunityRadarPanel(ctx,{preview:true}),createDecisionHome(ctx,brief),createRiskSummary(ctx),home.market,home.opportunity,home.risk,createIntelligenceCenter(ctx),...(ctx.canEdit?[renderEvolutionPriority(ctx)]:[]),more);
+  const decisionBoard=createDecisionHome(ctx,brief),weather=decisionBoard.querySelector('.fy-decision-weather');
+  if(weather){weather.classList.add('fy-radar-market-weather');view.append(weather);}
+  view.append(createOpportunityRadarPanel(ctx,{preview:true}),decisionBoard,createRiskSummary(ctx),home.market,home.opportunity,home.risk,createIntelligenceCenter(ctx),...(ctx.canEdit?[renderEvolutionPriority(ctx)]:[]),more);
   if(ctx.canEdit===true){
    const readinessBody=h('div',{'aria-live':'polite'}),readinessPanel=h('details',{class:'fy-details','data-system-readiness':true},
     h('summary',{},'系统运行就绪度'),readinessBody);

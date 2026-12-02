@@ -558,3 +558,8 @@
 .fayo-app.fy-product-shell .fy-actions .fy-button:has(.fy-radar-unread){position:relative}
 .fayo-app.fy-product-shell .fy-actions .fy-radar-unread{position:absolute;top:0;right:0;font-weight:600}
 .fayo-app.fy-product-shell .fy-actions .fy-radar-unread[hidden]{display:none}
+
+/* Keep the original authority-backed weather node and the radar together on
+   the first screen; moving the node preserves its existing update/expiry path. */
+.fayo-app.fy-product-shell .fy-home-layout>.fy-radar-market-weather{order:-4;grid-column:1/-1;margin:0;padding:8px 12px;background:#f7edf6;color:#443249;border-color:#d0bacf}
+.fayo-app.fy-product-shell .fy-home-layout>.fy-radar-market-weather :is(b,span){color:inherit}
