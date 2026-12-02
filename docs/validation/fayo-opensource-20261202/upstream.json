@@ -1,0 +1,206 @@
+[
+  {
+    "id": "A01",
+    "repository": "bennycode/trading-signals",
+    "sha": "ff342662805f57f26ef264d069b07904360455b3",
+    "path": "packages/trading-signals/src/momentum/RSI/RSI.ts",
+    "blob": "7e2867bc0b41a41776f4f945bedf0776a22ee8c0",
+    "license": null,
+    "licensePath": null,
+    "notice": []
+  },
+  {
+    "id": "A02",
+    "repository": "anandanand84/technicalindicators",
+    "sha": "7740f17cf681a2b1ace3009f5f396c14cbadf1f1",
+    "path": "src/oscillators/RSI.ts",
+    "blob": "98ca0ebaaedc82b9be6648507dcca25bed6b27f3",
+    "license": "MIT",
+    "licensePath": "LICENSE",
+    "notice": []
+  },
+  {
+    "id": "A03",
+    "repository": "simple-statistics/simple-statistics",
+    "sha": "cc130a5adac67d13fe775d98739b6692aaee379a",
+    "path": "src/linear_regression.js",
+    "blob": "51aab43c13cd1c2fd3f5295207e876c3ce0847f2",
+    "license": "ISC",
+    "licensePath": "LICENSE",
+    "notice": []
+  },
+  {
+    "id": "A04",
+    "repository": "jwadhams/json-logic-js",
+    "sha": "c5c73601c90b11e98f6846609bac4dec203d1c18",
+    "path": "logic.js",
+    "blob": "3d238d5ffc7ef4997a6192aaf434eba5ecf88f4a",
+    "license": "MIT",
+    "licensePath": "LICENSE",
+    "notice": []
+  },
+  {
+    "id": "A05",
+    "repository": "EricSmekens/jsep",
+    "sha": "b1f66cb043c12cb63a5dd866a5969b3e78b368e6",
+    "path": "src/jsep.js",
+    "blob": "aa547ebcc5697eb1daef13b8fc2b250b059ab797",
+    "license": "MIT",
+    "licensePath": "LICENSE",
+    "notice": []
+  },
+  {
+    "id": "A06",
+    "repository": "d3/d3-hierarchy",
+    "sha": "41f11f82647566c90150272210c50188dec4071b",
+    "path": "src/treemap/binary.js",
+    "blob": "a9395dc2598fe50900dc49b5ecd5a98254952e89",
+    "license": "ISC",
+    "licensePath": "LICENSE",
+    "notice": []
+  },
+  {
+    "id": "A07",
+    "repository": "leeoniya/uPlot",
+    "sha": "acff562e6256cde2f781b6703d383e5266bf4230",
+    "path": "src/uPlot.js",
+    "blob": "a2df45f0ad5cc72967079a187bb357766ad21b59",
+    "license": "MIT",
+    "licensePath": "LICENSE",
+    "notice": []
+  },
+  {
+    "id": "A08",
+    "repository": "tradingview/lightweight-charts",
+    "sha": "cd3aba9b3dcb84782398eb9a8aa12bd07f414022",
+    "path": "src/model/series.ts",
+    "blob": "ba45c54804697532e813cd9489e94c2c210f1bd7",
+    "license": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "notice": [
+      "NOTICE"
+    ]
+  },
+  {
+    "id": "B01",
+    "repository": "microsoft/qlib",
+    "sha": "54355232463878d2eebb91fe0ee5fa7fa1f5976c",
+    "path": "qlib/contrib/data/loader.py",
+    "blob": "4d11f3a34cc1d12728723956c8e9324556eee8e3",
+    "license": "MIT",
+    "licensePath": "LICENSE",
+    "notice": []
+  },
+  {
+    "id": "B02",
+    "repository": "vnpy/vnpy",
+    "sha": "c6e231caf32b7fc97e6459817fff66458cf7e7c4",
+    "path": "vnpy/alpha/dataset/datasets/alpha_101.py",
+    "blob": "38887e7502b1344794de2eb8b34a31ad580b7dc0",
+    "license": "MIT",
+    "licensePath": "LICENSE",
+    "notice": []
+  },
+  {
+    "id": "B03",
+    "repository": "vnpy/vnpy",
+    "sha": "c6e231caf32b7fc97e6459817fff66458cf7e7c4",
+    "path": "vnpy/alpha/dataset/datasets/alpha_158.py",
+    "blob": "a527bbb523ebe9a0422bbc5e6ec31a53b5c7e7d2",
+    "license": "MIT",
+    "licensePath": "LICENSE",
+    "notice": []
+  },
+  {
+    "id": "B05",
+    "repository": "bukosabino/ta",
+    "sha": "a890410710a6e483c9ba08da7f3dd5089e4b9dff",
+    "path": "ta/volatility.py",
+    "blob": "3bbf57e1e6cfde105f2c159e29c0e1819c149d9c",
+    "license": "MIT",
+    "licensePath": "LICENSE",
+    "notice": []
+  },
+  {
+    "id": "D02",
+    "repository": "microsoft/LightGBM",
+    "sha": "a9f6c232585b498010d93c04ea2e12ee86131a8b",
+    "path": "python-package/lightgbm/sklearn.py",
+    "blob": "843f42c612e94cda909492daf52186fd7b057fe7",
+    "license": "MIT",
+    "licensePath": "LICENSE",
+    "notice": []
+  },
+  {
+    "id": "D03",
+    "repository": "scikit-learn/scikit-learn",
+    "sha": "990620c9c9e9b331e18da617dfb0c7ebddfe5a96",
+    "path": "sklearn/model_selection/_split.py",
+    "blob": "bef3f1adb3c83051a47acb3613c988cb16c746d6",
+    "license": "BSD-3-Clause",
+    "licensePath": "COPYING",
+    "notice": []
+  },
+  {
+    "id": "D04",
+    "repository": "online-ml/river",
+    "sha": "ecbd2268c6594652bb9a0203acc64cc92e44ebd9",
+    "path": "river/drift/page_hinkley.py",
+    "blob": "c14c82121e19afc9d251fdb5339a00a89f3f48f8",
+    "license": "BSD-3-Clause",
+    "licensePath": "LICENSE",
+    "notice": []
+  },
+  {
+    "id": "F01",
+    "repository": "prometheus/alertmanager",
+    "sha": "562507728c2e0b32be4aaa14599b81bf3c107d84",
+    "path": "docs/alertmanager.md",
+    "blob": "f35634350747a0e32e06bc50940ba8664fafa01d",
+    "license": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "notice": [
+      "NOTICE"
+    ]
+  },
+  {
+    "id": "G01",
+    "repository": "dubzzz/fast-check",
+    "sha": "88b9ca81e9155fc33b6cfa29a95b9c6781d61894",
+    "path": "packages/fast-check/src/check/runner/Runner.ts",
+    "blob": null,
+    "license": "MIT",
+    "licensePath": "LICENSE",
+    "notice": []
+  },
+  {
+    "id": "H02",
+    "repository": "tailscale/tailscale",
+    "sha": "e3ddebe50c7b40ca517d8c9ee51d0007c3bb3cd3",
+    "path": "client/local/serve.go",
+    "blob": "98538e62857f4ef412794e16cfc3861e9d785d68",
+    "license": "BSD-3-Clause",
+    "licensePath": "LICENSE",
+    "notice": []
+  },
+  {
+    "id": "H03",
+    "repository": "restic/restic",
+    "sha": "9a2accfdde2fcfa9a831d560677868bf3761e7e4",
+    "path": "internal/archiver/archiver.go",
+    "blob": "52346a30b050e915545369314cd9422c02cc8868",
+    "license": "BSD-2-Clause",
+    "licensePath": "LICENSE",
+    "notice": []
+  },
+  {
+    "id": "补充",
+    "repository": "TA-Lib/ta-lib",
+    "sha": "e40c030496eaec27a86c15e049d0e5c5508cf3f2",
+    "path": "src/ta_func/ta_ADX.c",
+    "blob": "080232d6bebd4baa9d3c5de0c2564da5a77c3de7",
+    "license": "BSD-3-Clause",
+    "licensePath": "LICENSE",
+    "notice": []
+  }
+]

@@ -547,3 +547,6 @@
 .fayo-app.fy-product-shell .fy-main .fy-terminal-mobile-stock{--fy-read-muted:#aec6df}
 /* The tick labels are painted inside the chart on the light reference panel. */
 .fayo-app.fy-product-shell .fy-main .fy-reference-chart-body svg text{fill:var(--product-muted)}
+
+.fy-discovery-map { position: relative; height: clamp(12rem, 36vw, 20rem); margin-block: .75rem; }
+.fy-discovery-map > button { position: absolute; overflow: hidden; min-height: 0; min-width: 0; border: 1px solid currentColor; background: var(--fy-panel, #36243f); }

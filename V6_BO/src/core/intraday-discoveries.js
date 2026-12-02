@@ -1,4 +1,5 @@
 'use strict';
+const {discoveryRuleFacts}=require('./discovery-rule-facts');
 const dayAt=at=>new Date(at+28800000).toISOString().slice(0,10);
 const types=new Set(['后排涨停概率','大单快速流入','趋势票','涨停','🔁 持续大单流入']);
 
@@ -15,7 +16,7 @@ function intradayDiscoveries(signals,day,now){
     !Number.isFinite(signal.price)||signal.price<=0||!signal.quoteSource)continue;
   const old=latest.get(signal.code);
   if(old&&old.discoveredAt>=signal.ts)continue;
-  latest.set(signal.code,{code:signal.code,name:signal.name,discoveredAt:signal.ts,quoteAt:signal.quoteAt,
+  latest.set(signal.code,{ruleFacts:discoveryRuleFacts(signal),code:signal.code,name:signal.name,discoveredAt:signal.ts,quoteAt:signal.quoteAt,
    receivedAt:signal.receivedAt,quoteSource:signal.quoteSource,price:signal.price,pct:Number.isFinite(signal.pct)?signal.pct:null,
    sector:signal.sector||null,signalId:signal.signalId,type:signal.type,strategyVersion:signal.strategyVersion||null,
    risk:typeof signal.risk==='string'?signal.risk:null,invalidWhen:typeof signal.invalidWhen==='string'?signal.invalidWhen:null});

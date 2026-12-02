@@ -87,7 +87,7 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
  const input={stock:{code,bars,features},asOf,config};
  const result=evaluateResearch36(input);
  result.pipeline={version:'research36-observation-v1',mode:'existing-observation-pipeline',observationHash:hash(version)?version:null,
-  barsUsed:bars.length,derivedFields:Object.keys({...require('./research36').technicalFeatures(input.stock,asOf),...features}).sort(),issues,
+  barsUsed:bars.length,derivedFields:result.derivedFields,issues,
   temporalScope:'current-analysis-only; new receipt does not certify historical availability',
   incompleteStrategies:result.evaluations.filter(r=>r.missing.length).map(r=>({id:r.id,fields:r.missing.map(c=>c.field)})),
   limitations:['未复权价格可能受公司行为影响；缺状态不能认证可成交性','收盘时刻表示日线覆盖期终点，不是供应商发布时间；本次已知时点保留实际记录时间','资金按供应商订单大小估算，不表示机构真实身份','相对强弱基准为上证指数；不等于行业或全市场超额收益']};

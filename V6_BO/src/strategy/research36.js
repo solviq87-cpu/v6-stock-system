@@ -133,7 +133,7 @@ function evaluateResearch36({stock,asOf,config={}}={}){
  });
  return {schemaVersion:1,catalogVersion:catalog.version,code:stock.code,asOf,configHash:hash(strategies),inputHash:hash({stock,asOf}),
   researchOnly:true,canTrade:false,canNotify:false,verifiedExternal:false,productionWeightsChanged:false,predictionProbability:null,
-  evaluations,families,matched:evaluations.filter(r=>r.status==='research_candidate').length,
+  derivedFields:Object.keys(features).sort(),evaluations,families,matched:evaluations.filter(r=>r.status==='research_candidate').length,
   note:'调用方证据尚未独立认证；满足研究条件不代表可交易、已校准概率或样本外有效。'};
 }
 function validateResearchBacktest(stocks,evidenceByDate,config,options){

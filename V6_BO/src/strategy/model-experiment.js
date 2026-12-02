@@ -26,7 +26,7 @@ function rawAvailableAt(bar){
 }
 
 const defaultModels=['ridge','extraTrees','histBoost'];
-const supportedModels=[...defaultModels,'lightgbm','xgboost'];
+const supportedModels=[...defaultModels,'lightgbm','xgboost','lightgbmRanker'];
 
 function modelExperiment(options) {
   const {stocks,splitDay,source='imported',holdDays=1}=options;
@@ -71,7 +71,7 @@ function modelExperiment(options) {
   const signalCutoffs=dates.map(date=>Date.parse(date+'T23:59:59.999+08:00'));
   const rawWindowReady=(stock,day)=>rawAvailability.get(stock).slice(day-60,day+1).every(at=>at<=signalCutoffs[day]);
   const x=[],y=[],test=[],rows=[];
-  const trainingDays=new Set();
+  const trainingDays=new Map();
   const sampleAudit={training:{considered:0,accepted:0,rejected:{}},evaluation:{considered:0,accepted:0,rejected:{}}};
   const reject=(audit,reasons)=>{for(const reason of reasons)audit.rejected[reason]=(audit.rejected[reason]||0)+1;};
   let lastLabelDay=null;
@@ -132,14 +132,14 @@ function modelExperiment(options) {
         }
         const target=exit.open/entry.open-1;
         if(!Number.isFinite(target)){reject(audit,['NONFINITE_LABEL']);continue;}
-        x.push(vector);y.push(target);trainingDays.add(day);lastLabelDay=day+2;
+        x.push(vector);y.push(target);trainingDays.set(day,(trainingDays.get(day)||0)+1);lastLabelDay=day+2;
       }
       audit.accepted++;
     }
   }
   if(x.length<40||trainingDays.size<20||!rows.length)throw Error('有效训练数据需至少40行、20个信号日，并有可评估样本');
   const fit=spawnSync(process.env.V6_MODEL_PYTHON||'python3',[path.join(__dirname,'../../tools/fit-market-models.py')],{
-    input:JSON.stringify({x,y,test,models}),encoding:'utf8',timeout:180000,maxBuffer:128*1024*1024,
+    input:JSON.stringify({x,y,test,models,...(models.includes('lightgbmRanker')?{groups:[...trainingDays.values()]}:{})}),encoding:'utf8',timeout:180000,maxBuffer:128*1024*1024,
     env:{...process.env,OMP_NUM_THREADS:'1',OPENBLAS_NUM_THREADS:'1',MKL_NUM_THREADS:'1'}});
   if(fit.error||fit.status!==0)throw Error('模型训练失败 '+(fit.error?.message||fit.stderr.trim()));
   const {version,scores,modelVersions}=JSON.parse(fit.stdout);
@@ -193,7 +193,7 @@ function modelExperiment(options) {
   backtest.tradingDates=options.tradingDates??dates;
   backtest.externalEntryEligibility=typeof options.entryEligibility==='function';
   return {source,verifiedLive:false,autoTrade:false,sklearn:version,modelVersions,features:names,
-    protocol:{featureSet,featureInputTransforms:extraNames.includes('amihud_illiq20_rmb')?{amihud_illiq20_rmb:{multiplier:1e8,unit:'per-100-million-CNY'}}:{},publicFactorCatalogFingerprint:extraNames.length?catalogFingerprint:null,models:[...models],modelFilters:{...modelFilters},minPriorTurnover:options.minPriorTurnover??null,
+    protocol:{...(models.includes('lightgbmRanker')?{ranking:{model:'lightgbmRanker',group:'signal-trading-day',relevance:'0: return <= 0; 1: 0 < return <= 2%; 2: return > 2%',scoreKind:'ordinal-ranking-score'}}:{}),featureSet,featureInputTransforms:extraNames.includes('amihud_illiq20_rmb')?{amihud_illiq20_rmb:{multiplier:1e8,unit:'per-100-million-CNY'}}:{},publicFactorCatalogFingerprint:extraNames.length?catalogFingerprint:null,models:[...models],modelFilters:{...modelFilters},minPriorTurnover:options.minPriorTurnover??null,
       datasetSha256,universeMode:options.universeHistory?'provided-unverified':'legacy-unverified',
       target:'next-open-to-following-open-gross-return',splitDay,end,backtest,
       rawAvailability:{declaredBars:declaredRawBars,legacyUndeclaredBars:legacyRawBars,
