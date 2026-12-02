@@ -1,4 +1,5 @@
 import {privateChallenge} from './ui.js';
+import {accountRows,ledgerReadout,accountOverview} from './account-readout.mjs';
 import {projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader} from './push-log-readout.mjs';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
 import {projectDiscipline} from './research-review.mjs';
@@ -32,6 +33,12 @@ function el(tag, attrs = {}, ...children) {
   const append = child => { if (Array.isArray(child)) child.forEach(append); else if (child instanceof Node) node.append(child); else if (child !== null && child !== undefined && child !== false) node.append(document.createTextNode(String(child))); };
   children.forEach(append);
   return node;
+}
+// These readouts have no data-bound mutations. Keep identical DOM and focus
+// instead of replacing the subtree on every unrelated shared-state tick.
+function replacePassiveReadout(host,...nodes){
+ if(host.childNodes.length===nodes.length&&nodes.every((node,i)=>host.childNodes[i].isEqualNode?.(node)))return;
+ host.replaceChildren(...nodes);
 }
 const action = (label, run, kind='secondary', attrs={}) => el('button',{type:'button',class:'fy-button '+kind,...attrs,onclick:run},label);
 const empty = (title, detail='') => el('div',{class:'fy-empty'},el('strong',{},title),detail && el('p',{},detail));
@@ -73,7 +80,8 @@ function form(title, description, fields, submitLabel, submit) {
   const result=notice('');result.hidden=true;
   const button=el('button',{type:'submit',class:'fy-button primary'},submitLabel);
   node.append(el('div',{class:'fy-toolbar'},button),result);
-  node.addEventListener('submit',async event=>{event.preventDefault();if(!node.reportValidity())return;button.disabled=true;result.hidden=false;result.textContent='正在保存…';try{const data=await submit(new FormData(node),node);result.textContent=data?.msg||data?.note||'服务端已确认';}catch(error){result.textContent=error.message;}finally{button.disabled=false;}});
+  let busy=false;
+  node.addEventListener('submit',async event=>{event.preventDefault();if(busy||!node.reportValidity())return;busy=true;button.disabled=true;result.hidden=false;result.textContent='正在保存…';try{const data=await submit(new FormData(node),node);result.textContent=data?.msg||data?.note||'服务端已确认';}catch(error){result.textContent=error.message;}finally{busy=false;button.disabled=false;}});
   return node;
 }
 function holdingForm(ctx,host,reload,item) {
@@ -93,7 +101,8 @@ function holdingCards(ctx,host,items,reload,selected) {
     card.append(el('div',{class:'fy-item-head'},choose,action(text(item.name||item.code),()=>ctx.selectStock(item.code,item),'text'),el('code',{},item.code),el('strong',{class:number(item.floatPct)>0?'fy-up':number(item.floatPct)<0?'fy-down':''},pct(item.floatPct))),el('div',{class:'fy-tagline'},arr(item.tags).map(tag=>el('span',{class:'fy-tag'},tag)),item.locked&&el('span',{class:'fy-tag'},'锁定'),item.muted&&el('span',{class:'fy-tag'},'静音'),item.valuationOnly&&el('span',{class:'fy-tag'},'仅估值')));
     card.append(el('dl',{class:'fy-detail-grid'},[['申报资产估值',yuan(item.price)],['申报成本价',yuan(item.cost)],['申报股数',fmt(item.shares,0)],['申报仓位比例',pct(item.weight)],['申报估算盈亏',yuan(item.profitAmt)],['申报当日估算',yuan(item.dayPnl)],['主力净额',yuan(item.mainIn)],['行情近高回撤',pct(item.drawdown)]].map(([label,value])=>el('div',{},el('dt',{},label),el('dd',{},value)))));
     if(item.note)card.append(el('p',{class:'fy-muted'},item.note));
-    card.append(el('div',{class:'fy-action-reasons'},arr(item.acts).length?arr(item.acts).map(a=>el('p',{},el('strong',{},a.type||'观察'),a.text&&' · '+a.text,el('small',{},a.why||''))):notice('未触发持仓处理条件')));
+    const acts=accountRows(item.acts);
+    card.append(el('div',{class:'fy-action-reasons'},acts?.length?acts.map(a=>el('p',{},el('strong',{},a.type||'观察'),a.text&&' · '+a.text,el('small',{},a.why||''))):notice(acts!==null?'未触发持仓处理条件':'持仓处理条件待核验')));
     card.append(el('div',{class:'fy-toolbar'},action('编辑',()=>holdingForm(ctx,host,reload,item)),action(item.muted?'恢复提醒':'暂停提醒',async()=>{try{await mutation(ctx,'/api/holdings',{action:'mute',code:item.code,muted:!item.muted},reload);}catch(e){ctx.notify(e.message,'error');}}),action(item.locked?'解除锁定':'锁定仓位',async()=>{try{await mutation(ctx,'/api/holdings',{action:'setlocked',code:item.code,locked:!item.locked},reload);}catch(e){ctx.notify(e.message,'error');}}),action('移除',()=>review(ctx,host,'移除 '+text(item.name||item.code),'只移除资产簿记录，不会向券商卖出股票。',()=>mutation(ctx,'/api/holdings',{action:'remove',code:item.code},reload)),'danger')));
     return card;
   }));
@@ -102,8 +111,9 @@ function holdings(ctx,risk=false) {
   const host=el('div',{class:'fy-stack'});if(!editor(ctx))return privateView();
   if(!risk)host.append(renderParticipationLifecycle(ctx,{scope:'positions'}));
   host.append(asyncRegion(ctx,()=>request(ctx,'/api/holdings'),(data,reload)=>{
-    const items=arr(data.items),summary=data.summary||{},cfg=data.cfg||{},selected=new Set();
+    const items=accountRows(data?.items),summary=data?.summary||{},cfg=data?.cfg||{},selected=new Set();
     const wrap=el('div',{class:'fy-stack'},notice('原手工申报资产簿：保留既有录入与偏好。以下估值和盈亏按申报计算，不计入上方逐笔确认成交持仓；行情近高也不是本次持仓高点。'),el('div',{class:'fy-metrics'},metric('申报资产估值',yuan(summary.market)),metric('申报估算盈亏',yuan(summary.profit),pct(summary.floatPct)),metric('申报仓位',pct(summary.positionPct)),metric('申报总资金',yuan(summary.capital))));
+    if(items===null){wrap.append(panel('资产簿状态待核验','持仓集合未返回或格式异常；不代表空仓。',action('重新读取资产簿',reload)));return wrap;}
     const list=el('div');const search=input('holding-search','','search',{placeholder:'搜索股票、代码或标签','aria-label':'筛选资产'});const tags=select('holding-tag',[['','全部标签'],...arr(data.allTags).map(tag=>[tag,tag]),['__locked','只看锁仓'],['__muted','只看静音']]);
     const render=()=>{const q=search.value.trim().toLowerCase(),tag=tags.value;const rows=items.filter(item=>(!q||[item.name,item.code,...arr(item.tags)].join(' ').toLowerCase().includes(q))&&(!tag||tag==='__locked'?(!tag||item.locked):tag==='__muted'?item.muted:arr(item.tags).includes(tag)));list.replaceChildren(rows.length?holdingCards(ctx,host,rows,reload,selected):empty('当前分组没有资产','调整筛选，或记录第一笔持仓。'));};
     search.addEventListener('input',render);tags.addEventListener('change',render);
@@ -331,14 +341,14 @@ function paper(ctx,ledger=false) {
   host.append(asyncRegion(ctx,load,(data,reload)=>{
     reloadAccounts=reload;
     const opened=new Set([...host.querySelectorAll('[data-execution-evidence] details[open][id]')].map(node=>node.id));
-    const records=data.paper||{};return el('div',{class:'fy-stack'},['pool','pre'].map(key=>{
-      const account=records[key];if(!account)return panel(key==='pool'?'策略跟踪账户':'机会预选账户','',empty('账户数据尚未返回'));
+    const records=data?.paper||{};if(records.hidden===true)return privateView();return el('div',{class:'fy-stack'},['pool','pre'].map(key=>{
+      const account=records[key];if(!account||typeof account!=='object'||Array.isArray(account))return panel(key==='pool'?'策略跟踪账户':'机会预选账户','',empty('账户数据尚未返回'));
       if(ledger)return renderLedgerAccount(account,key,ctx);
-      const card=panel(account.name||(key==='pool'?'策略跟踪账户':'机会预选账户'),account.enabled===false?'自动跟踪已暂停':'保留策略、T+1与报价门禁');
+      const card=panel(account.name||(key==='pool'?'策略跟踪账户':'机会预选账户'),account.enabled===false?'自动跟踪已暂停':account.enabled===true?'保留策略、T+1与报价门禁':'自动跟踪状态待核验');
       const quote=account.pxBasis;card.append(el('div',{class:'fy-metrics'},metric('账面参考权益',yuan(account.equity)),metric('可用资金',yuan(account.cash)),metric('参考累计盈亏',yuan(account.totalPnl),pct(account.totalPct)),metric('初始资金',yuan(account.initial))));
       card.append(notice('报价缺失时以上估值可能沿用历史时点；风险中心分别展示核验时点权益、已结算与持仓浮盈亏。'),action('查看权益与风险证据',()=>ctx.navigate('assets','risk')));
       if(quote)card.append(notice(quote.note||quote.label||'账户估值沿用原始行情快照'));
-      card.append(el('div',{class:'fy-toolbar'},action(account.enabled===false?'恢复策略跟踪':'暂停策略跟踪',()=>review(ctx,host,'切换策略跟踪状态',account.enabled===false?'恢复后，现有策略将在满足服务端交易与风控门禁时继续模拟跟踪。':'暂停后不再由该模拟账户继续自动跟踪。',()=>mutation(ctx,'/api/paper',{account:key,action:'toggle'},reload)),'primary'),action('刷新账户',()=>{scoreCache=null;scoreAt=0;return reload();})));
+      card.append(el('div',{class:'fy-toolbar'},typeof account.enabled==='boolean'?action(account.enabled===false?'恢复策略跟踪':'暂停策略跟踪',()=>review(ctx,host,'切换策略跟踪状态',account.enabled===false?'恢复后，现有策略将在满足服务端交易与风控门禁时继续模拟跟踪。':'暂停后不再由该模拟账户继续自动跟踪。',()=>mutation(ctx,'/api/paper',{account:key,action:'toggle'},reload)),'primary'):notice('自动跟踪状态未知，重新读取后操作。'),action('刷新账户',()=>{scoreCache=null;scoreAt=0;return reload();})));
       const curve=arr(account.realizedSeries).map(x=>({at:Date.parse(x.day+'T00:00:00+08:00'),value:x.value,day:x.day}));
       card.append(el('h3',{},'已实现收益曲线'),el('small',{},'按成交日累计，单位为元，未计持仓浮盈。'),
         curve.length?priceLine(curve,'模拟账户已实现收益曲线',{timeLabel:p=>p.day}):empty('暂无可核实的成交流水'));
@@ -347,9 +357,10 @@ function paper(ctx,ledger=false) {
         for(const details of evidence.querySelectorAll('details[id]'))if(opened.has(details.id))details.open=true;
         card.append(evidence);
       }
-      card.append(el('h3',{},'当前仓位'),table([['资产',row=>action(text(row.name||row.code),()=>ctx.selectStock(row.code,row),'text')],['股数',row=>fmt(row.shares,0)],['买入价',row=>yuan(row.buyPrice)],['估值价',row=>yuan(row.lastPrice)],['盈亏',row=>el('span',{class:number(row.pnl)>0?'fy-up':'fy-down'},yuan(row.pnl))],['交易日',row=>fmt(row.days,0)],['报价状态',row=>text(row.valuationQuote?.status||row.valuationQuote?.note||'原始时点待核验')]],arr(account.positions)));
-      card.append(el('h3',{},'最近成交 · '+(account.tradesShown??arr(account.trades).length)+' / '+text(account.tradesTotal)),table([['成交时间',row=>date(row.t||row.ts||row.time||row.tradeDate||row.date)],['报价时点',row=>date(row.quoteAt||row.fillEvidence?.quoteAt)],['方向',row=>text(row.side||row.action||row.type)],['资产',row=>action(text(row.name||row.code),()=>ctx.selectStock(row.code,row),'text')],['成交价',row=>yuan(row.price)],['股数',row=>fmt(row.shares,0)],['依据',row=>text(row.reason||row.note||row.source)]],arr(account.trades)));
-      const audit=account.audit||{};card.append(notice(audit.replica?'当前是副本视图，账户以主实例为准。':audit.ok===true?'账户与流水核对通过':audit.incomplete?'对账证据不完整，保留未知。':audit.note||'账户对账状态待核验'));
+      const positions=accountRows(account.positions),trades=accountRows(account.trades);
+      card.append(el('h3',{},'当前仓位'),positions===null?empty('模拟持仓待核验','缺少有效持仓集合，不代表空仓。'):table([['资产',row=>action(text(row.name||row.code),()=>ctx.selectStock(row.code,row),'text')],['股数',row=>fmt(row.shares,0)],['买入价',row=>yuan(row.buyPrice)],['估值价',row=>yuan(row.lastPrice)],['盈亏',row=>el('span',{class:number(row.pnl)>0?'fy-up':'fy-down'},yuan(row.pnl))],['交易日',row=>fmt(row.days,0)],['报价状态',row=>text(row.valuationQuote?.status||row.valuationQuote?.note||'原始时点待核验') ]],positions));
+      card.append(el('h3',{},'最近成交 · '+text(trades===null?null:account.tradesShown??trades.length)+' / '+text(account.tradesTotal)),trades===null?empty('模拟成交记录待核验','缺少有效成交集合，不代表零成交。'):table([['成交时间',row=>date(row.t||row.ts||row.time||row.tradeDate||row.date)],['报价时点',row=>date(row.quoteAt||row.fillEvidence?.quoteAt)],['方向',row=>text(row.side||row.action||row.type)],['资产',row=>action(text(row.name||row.code),()=>ctx.selectStock(row.code,row),'text')],['成交价',row=>yuan(row.price)],['股数',row=>fmt(row.shares,0)],['依据',row=>text(row.reason||row.note||row.source) ]],trades));
+      const audit=account.audit||{};card.append(notice(audit.replica===true?'当前是副本视图，账户以主实例为准。':audit.incomplete===true?'对账证据不完整，保留未知。':audit.ok===true?'账户与流水核对通过':audit.note||'账户对账状态待核验'));
       const initial=input('amount',account.initial??'','number',{min:10000,max:1e9,step:1,required:true});
       const maintain=form('账户维护','调整本金或修复记录前，请核对将影响的账户。',[field('新本金（元）',initial)],'预览本金调整',async values=>{const amount=Number(values.get('amount'));review(ctx,host,'调整模拟账户本金',`将 ${account.name||key} 的本金改为 ${yuan(amount)}，保留当前持仓与流水。`,()=>mutation(ctx,'/api/paper',{account:key,action:'setInitialKeep',amount},reload));return{note:'请在上方预览中确认执行'};});
       maintain.append(el('div',{class:'fy-toolbar'},action('重新开始账户',()=>review(ctx,host,'重置模拟账户',`将清空 ${account.name||key} 的持仓与交易记录，本金回到 ${yuan(account.initial)}。`,()=>mutation(ctx,'/api/paper',{account:key,action:'reset'},reload)),'danger'),action('改本金并清空记录',()=>{const amount=Number(initial.value);if(!Number.isFinite(amount)||amount<10000||amount>1e9)return ctx.notify('本金需在1万至10亿之间','error');review(ctx,host,'改本金并重新开始',`本金将改为 ${yuan(amount)}，同时清空本账户持仓与交易记录。`,()=>mutation(ctx,'/api/paper',{account:key,action:'setInitial',amount},reload));},'danger'),action('核对并修复仓位',()=>review(ctx,host,'按完整流水修复仓位','服务端将按原有权威规则处理；副本只转交主实例，不用本地混合流水重建。',()=>mutation(ctx,'/api/paper',{account:key,action:'repairPositions'},reload))),action('归档多余流水',()=>review(ctx,host,'归档未匹配的流水','以账户现有仓位为准，服务端会把未匹配的流水移入归档，保留证据。',()=>mutation(ctx,'/api/paper',{account:key,action:'archivePhantomTrades'},reload)))));
@@ -358,10 +369,8 @@ function paper(ctx,ledger=false) {
   }));return host;
 }
 function renderLedgerAccount(account,key,ctx) {
-  const totals=account.accounting||account.summary||account.balance||account;const metrics=el('div',{class:'fy-metrics'},metric('可用现金',yuan(totals.cash??totals.availableCash)),metric('初始资金',yuan(totals.initialCash)),metric('已实现盈亏',yuan(totals.realized??totals.realizedPnl)),metric('对账状态',totals.auditStatus==='passed'||account.reconciliation?.ok===true||account.audit?.ok===true?'已核对':totals.auditStatus==='replica'?'副本 · 主实例为准':'待核验'));
-  const positions=Array.isArray(totals.positions)?totals.positions:Array.isArray(account.positions)?account.positions:Object.values(account.positions||{});
-  const events=arr(account.events||account.ledger||account.trades);
-  return panel(account.name||(key==='pool'?'策略跟踪账本':'机会预选账本'),'账务投影来自账户权威，不创建第二本账。',metrics,table([['资产',r=>action(text(r.name||r.code||r.symbol),()=>ctx.selectStock(r.code||r.symbol,{...r,code:r.code||r.symbol}),'text')],['持有股数',r=>fmt(r.shares??r.quantity,0)],['可售股数',r=>fmt(r.sellableShares??r.sellable,0)],['账面成本',r=>yuan(r.cost??r.basis)],['估值',r=>yuan(r.marketValue??r.market)]],positions),el('h3',{},'账务事件'),table([['事件时间',r=>date(r.t||r.at||r.ts||r.time||r.tradeDate)],['报价时点',r=>date(r.quoteAt)],['类型',r=>text(r.type||r.side)],['资产',r=>text(r.code||r.symbol)],['金额',r=>yuan(r.amount??r.value)],['说明',r=>text(r.reason||r.note)]],events));
+  const {totals,positions,events,audit}=ledgerReadout(account);const metrics=el('div',{class:'fy-metrics'},metric('可用现金',yuan(totals.cash??totals.availableCash)),metric('初始资金',yuan(totals.initialCash)),metric('已实现盈亏',yuan(totals.realizedPnl??totals.realized)),metric('对账状态',audit));
+  return panel(account.name||(key==='pool'?'策略跟踪账本':'机会预选账本'),'账务投影来自账户权威，不创建第二本账。',metrics,positions===null?empty('账本持仓待核验','原持仓集合缺失或格式异常，不代表空仓。'):table([['资产',r=>action(text(r.name||r.code||r.symbol),()=>ctx.selectStock(r.code||r.symbol,{...r,code:r.code||r.symbol}),'text')],['持有股数',r=>fmt(r.shares??r.quantity,0)],['可售股数',r=>fmt(r.sellableShares??r.sellable,0)],['账面成本',r=>yuan(r.cost??r.basis)],['估值',r=>yuan(r.marketValue??r.market)]],positions),el('h3',{},'账务事件'),events===null?empty('账务事件待核验','原事件集合缺失或格式异常，不代表无成交。'):table([['事件时间',r=>date(r.t||r.at||r.ts||r.time||r.tradeDate)],['报价时点',r=>date(r.quoteAt)],['类型',r=>text(r.type||r.side)],['资产',r=>text(r.code||r.symbol)],['金额',r=>yuan(r.amount??r.value)],['说明',r=>text(r.reason||r.note)]],events));
 }
 function newsFeed(ctx,kind) {
   let displayed='',pending=false;
@@ -481,7 +490,7 @@ function pushLog(ctx) {
        el('dl',{class:'fy-push-times'},
         [['当前连接',v.connection],['最近自检受理流水',date(v.lastProbeLogAt)],['最近服务商受理流水',date(v.lastAcceptedLogAt)],['最近原始发送时间',date(v.lastSentAt)],['最近失败流水',date(v.lastFailureLogAt)],['手机实际送达','未取得设备回执'],['配置持久化',v.persistence],['配置迁移',v.migration]].map(([key,value])=>[el('dt',{},key),el('dd',{},value)])));
     });
-    channelHost.replaceChildren(el('section',{class:'fy-stack','aria-label':'当前双通道状态'},
+    replacePassiveReadout(channelHost,el('section',{class:'fy-stack','aria-label':'当前双通道状态'},
       el('div',{class:'fy-channel-health-grid'},cards),
       roleReplica!==null&&historyReplica!==null&&roleReplica!==historyReplica?notice('身份接口与流水实例角色不一致，请核对实例。'):null,
       notice(historyState==='ready'?'历史受理和失败仅来自本次读取的流水范围，不代表当前通道健康。':historyState==='loading'?'历史流水正在独立读取。':'历史流水暂不可用，不影响当前配置读取。'),
@@ -652,29 +661,48 @@ function confirmPassword() {
 function challengeFor(ctx,purpose) {
   return privateChallenge({api:ctx.api,purpose,signal:ctx.signal});
 }
-function channelCard(ctx,kind,initial) {
+function channelCard(ctx,kind,initial,onReadback) {
   const label=kind==='private'?'私密飞书':'公共飞书';
-  const card=el('div',{class:'fy-stack'});
-  function paint(data,message=''){
-    if(data?.ok!==true||!Number.isSafeInteger(data.revision)||typeof data[kind]?.configured!=='boolean')
-      throw Error('缺少飞书配置回执，请重新读取。');
+  const card=el('div',{class:'fy-stack','data-channel-config-kind':kind});let clearHook=()=>{};
+  card.disposeDraft=()=>clearHook();
+  const readback=(data,message='')=>{if(!ctx.signal?.aborted&&editor(ctx))onReadback(data,message,kind);};
+  function paint(data){
+    clearHook();
+    if(data?.ok!==true||!Number.isSafeInteger(data.revision)||data.revision<0||typeof data[kind]?.configured!=='boolean'){
+      const status=notice(label+' · 配置状态待核验');
+      card.replaceChildren(status,action('重新读取通道状态',async()=>{
+        try{readback(await request(ctx,'/api/settings/feishu'));}
+        catch{if(!ctx.signal?.aborted)status.textContent=label+' · 配置读取失败，状态待核验';}
+      }));return;
+    }
+    card.dataset.settingRevision=String(data.revision);
     const channel=data[kind];
     const state=notice(label+' · '+(channel.status==='invalid'?'配置待核对':channel.configured?'已配置 '+(channel.masked||''):'未配置')+
       ' · 签名密钥'+(channel.hasSecret===true?'已设置':channel.hasSecret===false?'未设置':'状态待核验'));
     const mode=select('mode',[['save','保存路由'],...(channel.configured?[['disable','停用路由']]:[])],'save');
-    const hook=input('webhook','','password',{placeholder:channel.configured?'留空沿用已保存地址':'输入机器人 Webhook',autocomplete:'off',spellcheck:false});
+    const hook=input('webhook','','password',{id:'fy-webhook-'+kind,placeholder:channel.configured?'留空沿用已保存地址':'输入机器人 Webhook',autocomplete:'off',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'机器人地址'});
+    const reveal=el('button',{type:'button',class:'fy-button','aria-controls':hook.id,'aria-pressed':'false','aria-label':'显示地址'},'👁 显示地址');
+    function showHook(show){hook.type=show?'text':'password';reveal.setAttribute('aria-pressed',String(show));reveal.setAttribute('aria-label',show?'隐藏地址':'显示地址');reveal.textContent=show?'隐藏地址':'👁 显示地址';}
+    reveal.addEventListener('click',()=>showHook(hook.type==='password'));
+    let rejectedPaste=false;
+    const formatError='请填写完整的飞书机器人 HTTPS 地址；请核对原始链接，不得包含空格或换行。';
+    hook.addEventListener('paste',e=>{const raw=e.clipboardData?.getData('text');if(typeof raw==='string'&&/[\r\n]/.test(raw)){e.preventDefault();rejectedPaste=true;hook.setCustomValidity(formatError);hook.reportValidity();}});
+    hook.addEventListener('input',()=>{rejectedPaste=false;hook.setCustomValidity('');});
+    const clearDraft=()=>{hook.value='';rejectedPaste=false;hook.setCustomValidity('');showHook(false);};clearHook=clearDraft;
     const secret=input('secret','','password',{autocomplete:'new-password',placeholder:'留空沿用当前签名设置'});
     const otp=challengeFor(ctx,'change-feishu');
     const recovery=input('recoveryCode','','password',{autocomplete:'off',maxlength:256});
     const emergency=el('details',{class:'fy-details'},el('summary',{},'旧私密通道不可用'),
       field('部署方签发的一次性飞书配置恢复凭证',recovery));
     emergency.addEventListener('toggle',()=>{if(!emergency.open)recovery.value='';});
-    const fields=[field('操作',mode),field('机器人地址',hook),field('签名密钥',secret),confirmPassword(),
+    const fields=[field('操作',mode),el('div',{class:'fy-stack'},field('机器人地址',hook),reveal,el('small',{},'直接粘贴原始链接；请逐字符核对。格式正确不代表网关受理。')),field('签名密钥',secret),confirmPassword(),
       data.requiresOtp?otp.element:null,data.requiresOtp?emergency:null];
     const invoke=async(action,values)=>{
       const body={channel:kind,action,expectedRevision:data.revision};
       if(action!=='disable'){
-        if(values.get('webhook')?.trim())body.webhook=values.get('webhook').trim();
+        const raw=values.get('webhook');
+        if(rejectedPaste||typeof raw==='string'&&raw!==''&&(/\s/.test(raw)||!/^https:\/\/open\.feishu\.cn\/open-apis\/bot\/v2\/hook\/[\w-]{8,128}\/?$/.test(raw)))throw Error(formatError);
+        if(raw)body.webhook=raw;
         if(values.get('secret')?.trim())body.secret=values.get('secret').trim();
         if(!body.webhook&&!channel.configured)throw Error('请输入机器人地址');
       }
@@ -685,9 +713,10 @@ function channelCard(ctx,kind,initial) {
           else{body.otpToken=otp.take();if(!body.otpToken)throw Error('请先完成飞书配置变更的验证码核验。');}
         }
       }
+      showHook(false);
       return mutation(ctx,'/api/settings/feishu',body);
     };
-    const form=settingForm(ctx,{title:label+'配置',description:'测试会发送一条通道体检消息。停用将清除该路由的凭据。',controls:fields,cancel:otp.clear,
+    const form=settingForm(ctx,{title:label+'配置',description:'测试会发送一条通道体检消息。停用将清除该路由的凭据。',controls:fields,cancel:()=>{clearDraft();otp.clear();},confirmText:'请逐字符核对机器人地址与原始链接完全一致，再确认保存。',
       secondary:{label:'发送测试消息',run:async values=>{
         const r=await invoke('test',values);
         if(!r?.ok||r.gatewayStatus!=='accepted')throw Error('测试消息未取得网关受理回执。');
@@ -697,18 +726,20 @@ function channelCard(ctx,kind,initial) {
         const action=values.get('mode');
         const r=await invoke(action,values);
         if(r?.ok!==true)throw Error('未取得保存回执。');
+        // Even if the readback fails after a successful write, do not retain draft secrets.
+        form.reset();otp.clear();clearDraft();
         const fresh=await request(ctx,'/api/settings/feishu');
         if(r.stage==='awaiting_confirmation'){
           if(!fresh.pending?.ticket||fresh.pending.ticket!==r.pending?.ticket)throw Error('未读回待确认通道，请重新读取。');
-          if(!ctx.signal?.aborted)paint(fresh,'候选通道已收到网关受理回执，请输入候选机器人中的确认码。');
+          readback(fresh,'候选通道已收到网关受理回执，请输入候选机器人中的确认码。');
           return '等待候选通道确认。';
         }
         if(r.stage!=='saved'||fresh.revision!==r.revision||fresh[kind]?.configured!==(action!=='disable'))
           throw Error('已有写入回执，但当前配置版本或状态已变化。请重新读取。');
-        if(!ctx.signal?.aborted)paint(fresh,'已保存并读回当前路由。');return '已保存并读回。';
+        readback(fresh,'已保存并读回当前路由。');return '已保存并读回。';
       }});
-    mode.addEventListener('change',()=>{hook.disabled=secret.disabled=mode.value==='disable';});
-    form.addEventListener('reset',()=>{hook.disabled=false;secret.disabled=false;});
+    mode.addEventListener('change',()=>{hook.disabled=secret.disabled=reveal.disabled=mode.value==='disable';if(hook.disabled)clearDraft();});
+    form.addEventListener('reset',()=>{hook.disabled=secret.disabled=reveal.disabled=false;clearDraft();});
     const pending=kind==='private'&&data.pending?.ticket?settingForm(ctx,{
       title:'确认新的私密接收通道',
       description:'候选机器人 '+data.pending.masked+' · 确认有效至 '+date(data.pending.expiresAt)+'。确认生效前继续使用既有路由。',
@@ -723,20 +754,21 @@ function channelCard(ctx,kind,initial) {
         }catch(error){
           if(error.body?.code==='FEISHU_CONFIRMATION_FAILED'&&!ctx.signal?.aborted){
             const latest=await request(ctx,'/api/settings/feishu');
-            if(!ctx.signal?.aborted)paint(latest,error.message);
+            readback(latest,error.message);
           }
           throw error;
         }
         const fresh=await request(ctx,'/api/settings/feishu');
         if(r?.stage!=='saved'||r.revision!==fresh.revision||fresh.pending||!fresh.private?.configured)
           throw Error('未能读回新私密通道，请刷新状态核对。');
-        if(!ctx.signal?.aborted)paint(fresh,'已确认并读回新的私密通道。');
+        readback(fresh,'已确认并读回新的私密通道。');
         return '已保存并读回。';
       }
     }):null;
-    card.replaceChildren(state,...(message?[notice(message)]:[]),...(pending?[pending]:[]),form,action('放弃草稿并重新读取',async()=>{
-      try{const fresh=await request(ctx,'/api/settings/feishu');if(!ctx.signal?.aborted)paint(fresh);}
-      catch(error){if(!ctx.signal?.aborted)state.textContent=error.message;}
+    clearHook=()=>{form.reset();otp.clear();pending?.reset();clearDraft();};
+    card.replaceChildren(state,...(pending?[pending]:[]),form,action('放弃草稿并重新读取',async()=>{
+      try{readback(await request(ctx,'/api/settings/feishu'));}
+      catch(error){if(!ctx.signal?.aborted)state.textContent=label+' · 配置读取失败，状态待核验';}
     }));
   }
   paint(initial);return card;
@@ -744,8 +776,25 @@ function channelCard(ctx,kind,initial) {
 function channels(ctx) {
   if(!editor(ctx))return privateView();
   const feishu=settingsRead(ctx,()=>request(ctx,'/api/settings/feishu'),data=>{
-    if(data.writable===false||ctx.auth?.pushRole==='replica')return panel('飞书配置只读','请在主实例维护通知通道。',notice('当前是副本，自动飞书推送已停用。'));
-    return el('div',{class:'fy-stack'},channelCard(ctx,'public',data),channelCard(ctx,'private',data));
+    // One authoritative readback for both cards. A public write also changes
+    // the global revision used by private writes (and vice versa).
+    const area=el('div',{class:'fy-stack'});let revision=-1,cards=[];
+    function apply(fresh,message='',sourceKind=null){
+      if(ctx.signal?.aborted||!editor(ctx))return;
+      const next=Number.isSafeInteger(fresh?.revision)&&fresh.revision>=0?fresh.revision:null;
+      const shared=ctx.channelReader?.snapshot()?.settings?.revision;
+      if(next!==null&&(next<revision||Number.isSafeInteger(shared)&&next<shared))throw Error('配置读取版本低于已确认修订，请重新读取。');
+      const discarded=cards.some(card=>card.dataset.channelConfigKind!==sourceKind&&card.querySelector('[data-setting-form][data-dirty="true"]'));
+      for(const card of cards)card.disposeDraft();cards=[];
+      if(next!==null)revision=next;
+      const notes=[...(message?[notice(message)]:[]),...(discarded?[notice('双通道已重新读取，另一通道未保存的安全输入已清除，请重新核对。')]:[])];
+      if(fresh?.writable===false||ctx.auth?.pushRole==='replica'){
+        area.replaceChildren(...notes,panel('飞书配置只读','请在有写入权限的主实例维护通知通道。',notice(ctx.auth?.pushRole==='replica'?'当前是副本，自动飞书推送已停用。':'当前配置接口未授予写入权限。')));return;
+      }
+      cards=['public','private'].map(kind=>channelCard(ctx,kind,fresh,apply));
+      area.replaceChildren(...notes,...cards);
+    }
+    apply(data);return area;
   });
   const mail=settingsRead(ctx,async()=>configSnapshot(await request(ctx,'/api/config')),(data,reload)=>{
     if(data.writable!==true)return empty('邮件配置只读');
@@ -938,13 +987,26 @@ function authority(ctx) {
 function overview(ctx) {
   if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});
   host.append(panel('你的资产空间','实际持仓与模拟跟踪分开管理，始终沿用服务器上的同一份账户。',el('div',{class:'fy-portal-grid'},[['holdings','资产簿','记录成本、股数、标签与观察安排'],['risk','风险边界','查看持仓处理条件与风险参数'],['paper','策略跟踪账户','查看两套模拟账户与原有成交记录'],['ledger','账务证据','核对现金、仓位与账务事件'],['closure','执行复盘','冻结建议、登记成交、对账与验证候选'],['history','变更与恢复','追溯资产变更并恢复已有快照']].map(([sub,title,note])=>action(el('span',{},el('strong',{},title),el('small',{},note)),()=>ctx.navigate('assets',sub),'portal')))));
-  const metrics=el('div');const paint=()=>{if(ctx.signal?.aborted)return;const paper=ctx.state?.paper||{};metrics.replaceChildren(...(!paper.hidden&&paper.pool?[el('div',{class:'fy-metrics'},metric('策略跟踪权益',yuan(paper.pool.equity)),metric('机会预选权益',yuan(paper.pre?.equity)),metric('策略跟踪收益',pct(paper.pool.totalPct)),metric('机会预选收益',pct(paper.pre?.totalPct)))]:[]));};paint();ctx.onState?.(paint);host.append(metrics);
+  const metrics=el('div');const paint=()=>{if(ctx.signal?.aborted)return;const {pool,pre,hidden}=accountOverview(ctx.state?.paper);if(!editor(ctx)||hidden){metrics.replaceChildren();return;}replacePassiveReadout(metrics,el('div',{class:'fy-metrics'},metric('策略跟踪权益',yuan(pool?.equity)),metric('机会预选权益',yuan(pre?.equity)),metric('策略跟踪收益',pct(pool?.totalPct)),metric('机会预选收益',pct(pre?.totalPct))),...(!pool||!pre?[notice('部分账户状态待核验；缺失数值不代表零。')]:[]));};paint();ctx.onState?.(paint);host.append(metrics);
   return host;
 }
 function diagnostics(ctx){
  if(!editor(ctx))return privateView();
  const fields=[['taskState','后台任务'],['staleState','更新时效'],['poolBasis','候选口径'],['needRule','条件门槛'],['empSkip','模型跳过原因'],['ztPreRules','形态规则'],['trendScanProg','扫描进度'],['ztPreBasis','形态来源'],['trendScanBasis','扫描来源'],['steadyUpBasis','稳态来源']];
- function record(value,depth=0){if(value==null)return el('span',{class:'fy-muted'},'尚无记录');if(typeof value!=='object')return el('span',{},String(value));if(depth>5)return el('span',{},'深层记录');if(Array.isArray(value))return el('div',{class:'fy-list'},value.map(item=>el('div',{class:'fy-item'},record(item,depth+1))));return el('dl',{class:'fy-facts'},Object.entries(value).filter(([key])=>!/(?:token|secret|password|webhook|credential)/i.test(key)).map(([key,item])=>el('div',{},el('dt',{},key),el('dd',{},typeof item==='object'&&item?el('details',{class:'fy-details'},el('summary',{},'查看记录'),record(item,depth+1)):record(item,depth+1)))));}
+ function record(value,depth=0,path=null,expanded=new Set()){
+  if(value==null)return el('span',{class:'fy-muted'},'尚无记录');
+  if(typeof value!=='object')return el('span',{},String(value));
+  if(depth>5)return el('span',{},'深层记录');
+  // Array positions are not stable identities: do not restore disclosures
+  // from one security/record to a different item after a reorder.
+  if(Array.isArray(value))return el('div',{class:'fy-list'},value.map(item=>el('div',{class:'fy-item'},record(item,depth+1,null,expanded))));
+  return el('dl',{class:'fy-facts'},Object.entries(value).filter(([key])=>!/(?:token|secret|password|webhook|credential)/i.test(key)).map(([key,item])=>{
+   const next=path?[...path,key]:null,id=next?JSON.stringify(next):null;
+   return el('div',{},el('dt',{},key),el('dd',{},typeof item==='object'&&item?
+    el('details',{class:'fy-details','data-diagnostic-path':id,open:id!==null&&expanded.has(id)},el('summary',{},'查看记录'),record(item,depth+1,next,expanded)):
+    record(item,depth+1,next,expanded)));
+  }));
+ }
  const details=el('div',{class:'fy-stack'}),health=el('div',{'aria-live':'polite'});
  const active=()=>editor(ctx)&&!ctx.signal?.aborted;
  const reader=ctx.channelReader||createChannelStatusReader({read:options=>ctx.api('/api/settings/feishu',options),active});
@@ -953,13 +1015,16 @@ function diagnostics(ctx){
   const v=channelReadout(reader.snapshot(),channelRuntime(ctx),'private',channelReplica(ctx));
   const pub=channelReadout(reader.snapshot(),channelRuntime(ctx),'public',channelReplica(ctx));
   const issues=[pub,v].filter(c=>c.status!=='configured'||c.conflict);
-  health.replaceChildren(el('strong',{},issues.length?'配置需核对':'配置已读取；连接、持久化及设备送达仍待现场验证'),
+  replacePassiveReadout(health,el('strong',{},issues.length?'配置需核对':'配置已读取；连接、持久化及设备送达仍待现场验证'),
    el('p',{class:'fy-muted'},'主推送：'+pub.label+' · 私密推送：'+v.label+' · '+v.instance),
    ...issues.map(c=>notice(c.reason)),notice(v.persistence+'。站内诊断不发送消息，不证明设备已接收。'));
  }
  const host=el('div',{class:'fy-stack'},panel('配置与私密通道健康','独立于飞书送达的站内诊断。',health,
   el('div',{class:'fy-toolbar'},action('重新核对配置',()=>reader.refresh(true)),action('查看通知路由',()=>{if(active())ctx.navigate('settings','channels');}))),details);
- const paint=()=>{if(active()){details.replaceChildren(...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key]))));paintHealth();}};
+ const paint=()=>{if(active()){
+  const expanded=new Set([...details.querySelectorAll('details[open][data-diagnostic-path]')].map(node=>node.dataset.diagnosticPath));
+  replacePassiveReadout(details,...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key],0,[key],expanded))));paintHealth();
+ }};
  reader.subscribe(paintHealth,ctx.signal);paint();ctx.onState?.(paint);return host;
 }
 

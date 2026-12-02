@@ -58,7 +58,7 @@ test('valid explicit choice uses the captured view memory, not a different route
  const f=fixture();f.paint();const other={};f.switchMemory(other);f.tab('精选').click();assert.equal(f.memory.homeChannel,'ranked');assert.deepEqual(other,{});
 });
 test('missing or mismatched candidate scope shows an unverified state rather than a confirmed zero',()=>{
- const f=fixture();f.paint({day:'2026-11-12',items:[]});assert.match(f.home.opportunity.textContent,/系统精选 · 待核验/);f.tab('精选').click();assert.match(f.detail().textContent,/尚无同日可核验/);f.paint({day,items:[]});assert.match(f.home.opportunity.textContent,/系统精选 · 0 只/);assert.doesNotMatch(f.detail().textContent,/尚无同日可核验/);
+ const f=fixture();f.paint({day:'2026-11-12',items:[]});assert.match(f.home.opportunity.textContent,/系统精选 · 待核验/);f.tab('精选').click();assert.match(f.detail().textContent,/尚无同日可核验/);f.paint({day,items:[]});assert.match(f.home.opportunity.textContent,/系统精选 · 待核验/);assert.match(f.detail().textContent,/尚无同日可核验/);
 });
 
 test('integrated home tolerates malformed observation collections without dropping the original full-list entry',()=>{
@@ -82,11 +82,16 @@ test('integrated pick readout preserves original quote time at expiry and never 
  assert.equal(Object.hasOwn(fresh,'canTrade'),false);assert.equal(JSON.stringify(row),before);
 });
 
-test('closing observations are shown separately while system selected remains zero',()=>{
+test('closing observations remain separate and cannot establish a completed zero-selection scan',()=>{
  const f=fixture({memory:{homeChannel:'ranked'}});
  f.paint({day,items:[{code:'600001',name:'收盘观察样本',poolDay:day,pickSource:'收盘观察精选',selectionWhy:'隔离测试'}]});
- assert.match(f.home.opportunity.textContent,/系统精选 · 0 只/);
+ assert.match(f.home.opportunity.textContent,/系统精选 · 待核验/);
  assert.match(f.detail().textContent,/收盘观察 · 研究候选/);
  assert.match(f.detail().textContent,/收盘观察样本/);
  f.abort();
+});
+
+test('same-day strategy matches still count as selected',()=>{
+ const f=fixture();f.paint({day,label:'策略精选',items:[{code:'600001',name:'策略命中样本',poolDay:day,pickSource:'V6 策略命中',selectionWhy:'原条件'}]});
+ assert.match(f.home.opportunity.textContent,/系统精选 · 1 只/);assert.match(f.home.opportunity.textContent,/策略命中样本/);f.abort();
 });

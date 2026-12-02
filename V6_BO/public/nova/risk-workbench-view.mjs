@@ -1,6 +1,6 @@
 import {h,button,format,money,dateTime,updateReadout} from './ui.js';
 import {channelStatusFor,channelFlag,watchChannelStatus} from './push-log-readout.mjs';
-import {validateRiskRead,createRiskReceiptTracker,remainingRiskViewMs,riskViewMatches,createRiskScope,boundRiskResearch,watchRiskVisibility,boundRiskAlerts,buildRiskAlertMutation,createRiskMutationGate,projectRiskNotificationHistory} from './risk-workbench-read-scope.mjs';
+import {validateRiskRead,createRiskReceiptTracker,remainingRiskViewMs,riskViewMatches,createRiskScope,boundRiskResearch,watchRiskVisibility,boundRiskAlerts,buildRiskAlertMutation,createRiskMutationGate,projectRiskNotificationHistory,riskMissingFields,riskSummaryCount} from './risk-workbench-read-scope.mjs';
 const monotonicNow=()=>globalThis.performance.now();
 const expiredMessage='本次风险证据展示窗口已过期，需重新读取；原风险未解除。';
 
@@ -91,6 +91,7 @@ function riskCard(risk,report,{ctx,compact=false,mutate,scope='workbench',canAct
     previous&&(risk.assessmentState==='unable-to-assess'||group?.observationGap)?note('上次有效风险：'+
       (levels[previous.riskLevel]||'等级未知')+' · '+dateTime(previous.sourceAt)+'；当前无法继续判断，原风险未解除。'):null,
     risk.resolutionBlockedReason||group?.resolutionBlockedReason?note(risk.resolutionBlockedReason||group.resolutionBlockedReason):null);
+  const missing=riskMissingFields(risk.riskContract);
   const details=h('details',{class:'fy-details',id:'risk-proof-'+scope+'-'+risk.id},h('summary',{},'来源、检查与解除条件'),
     h('ul',{},list(risk.facts).slice(1).map(value=>h('li',{},value))),
     h('dl',{class:'fy-detail-grid'},detail('来源',risk.source),detail('来源时点',dateTime(risk.sourceAt)),
@@ -98,7 +99,7 @@ function riskCard(risk,report,{ctx,compact=false,mutate,scope='workbench',canAct
       detail('本次评估时间',dateTime(report.generatedAt)),
       detail('建议检查',list(risk.checks).join('；')),detail('解除条件',list(risk.releaseConditions).join('；')),
       detail('动作核验原因',list(risk.actionReasons).join('；')),detail('规则版本',risk.riskContract?.ruleVersion||'尚未取得'),
-      detail('待补证据',list(risk.riskContract?.missing).map(value=>contractMissing[value]||value).join('；')||'本合同必需字段已取得'),
+      detail('待补证据',missing===null?'待补清单未返回，证据完整性待核验':missing.length?missing.map(value=>contractMissing[value]||value).join('；'):'本合同未列待补必需字段，不代表风险解除'),
       detail('后续状态',risk.followUp||risk.status)),
     list(risk.sources).length>1?table(['证据来源','来源时点'],risk.sources.map(row=>[row.source,dateTime(row.sourceAt)])):null,
     list(risk.evidenceReferences).length?table(['原计划 / 观察','开仓事件 / 规则','原订单'],risk.evidenceReferences.map(ref=>[
@@ -108,7 +109,7 @@ function riskCard(risk,report,{ctx,compact=false,mutate,scope='workbench',canAct
     list(risk.references?.orderIds).length?note('原订单 '+risk.references.orderIds.join('、')):null,
     group?h('dl',{class:'fy-detail-grid'},detail('首次出现',dateTime(group.firstSeenAt)),detail('最后观察',dateTime(group.lastSeenAt)),
       detail('查看状态',group.viewed?'已查看':'未查看'),detail('通知状态',notificationLabel(group.notification)),
-      detail('接收端确认',group.notification?.receiverConfirmed?'已有确认':'尚无接收证据')):note('尚未持久记录提醒生命周期'),
+      detail('接收端确认',group.notification?.receiverConfirmed===true&&group.notification?.status==='receiver-confirmed'?'已有确认':'尚无接收证据')):note('尚未持久记录提醒生命周期'),
     group?.notification?.admissionReason?note(group.notification.admissionReason):null,
     group?.observationGap?note('后续观察缺档，尚未解除原风险。'):null);
   card.append(details);
@@ -170,7 +171,7 @@ export function createRiskSummary(ctx,{title='需要处理的风险',code=null,a
       updateReadout(host,h('h2',{},title),note(report.account.label+' · '+dateTime(report.generatedAt)),
         ...risks.slice(0,3).map(row=>riskCard(row,report,{compact:true,scope})),
         !risks.length?note('本次未返回待处理事项；仅代表已核对的证据范围。'):null,
-        note('需处理 '+report.summary.actionable+' 项 · 证据未知 '+report.summary.unknown+' 项'),
+        note('需处理 '+riskSummaryCount(report.summary.actionable)+' 项 · 证据未知 '+riskSummaryCount(report.summary.unknown)+' 项'),
         button('打开风险中心',()=>ctx.navigate('assets','risk'),'quiet'));
     }catch(error){if(!edit(ctx))invalidate();else if(turn===epoch&&!active.signal.aborted&&connection.available()){
       dropReceipt();lastRead=0;updateReadout(host,h('h2',{},title),unknown(error.message));
@@ -385,7 +386,7 @@ export function renderRiskWorkbench(ctx){
     const lifecycle=list(report.alerts?.groups),represented=new Set(report.risks.map(row=>row.rootCauseId));
     const unseen=lifecycle.filter(row=>row.status!=='resolved'&&!represented.has(row.rootCauseId));
     const riskList=section('需要处理的事项',note(report.account.label+' · 来源读取 '+dateTime(report.generatedAt)),
-      h('div',{class:'fy-metrics'},metric('需要处理',String(report.summary.actionable)),metric('证据未知',String(report.summary.unknown)),
+      h('div',{class:'fy-metrics'},metric('需要处理',riskSummaryCount(report.summary.actionable)),metric('证据未知',riskSummaryCount(report.summary.unknown)),
         metric('风险读取时私密通知',report.runtime?.privateChannel==='configured'?'已配置':report.runtime?.privateChannel==='unconfigured'?'未就绪':'配置未知','当前配置见通道状态；无接收证据不称送达')),
       ...primary.map(row=>riskCard(row,report,{ctx,mutate,canAct})),
       secondary.length?h('details',{class:'fy-details',id:'risk-other-evidence'},h('summary',{},'其他风险与证据缺口（'+secondary.length+'）'),

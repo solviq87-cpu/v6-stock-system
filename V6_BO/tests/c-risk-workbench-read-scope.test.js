@@ -67,3 +67,12 @@ test('C11.3 explicit historical or unavailable risk rows do not fabricate curren
  assert.equal(a.remainingRiskViewMs(receipt(a,r),200),14900);
  r.risks[0].dataState='valid';assert.equal(receipt(a,r),null);
 });
+
+test('UI evidence gap lists and risk counts distinguish omitted fields from explicit empty and zero',async()=>{
+ const {riskMissingFields,riskSummaryCount}=await api;
+ for(const value of [undefined,null,{}, {missing:null},{missing:false},{missing:[null]},{missing:['']}])assert.equal(riskMissingFields(value),null);
+ assert.deepEqual(riskMissingFields({missing:[]}),[]);
+ assert.deepEqual(riskMissingFields({missing:['rule-version','original-evidence-time']}),['rule-version','original-evidence-time']);
+ for(const value of [undefined,null,false,'0',-1,NaN])assert.equal(riskSummaryCount(value),'未知');
+ assert.equal(riskSummaryCount(0),'0');assert.equal(riskSummaryCount(3),'3');
+});

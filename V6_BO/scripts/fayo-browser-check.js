@@ -6,6 +6,7 @@
 // synthetic-source rejection is separately retained by the home consumer tests.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
+const {collectTextContrast}=require('./fayo-contrast-audit');
 const {buildRiskWorkbench,filterRiskWorkbench}=require('../src/core/risk-workbench');
 const publicRoot=path.resolve(__dirname,'../public');
 const releaseVersion=fs.readFileSync(path.join(publicRoot,'nova/index.html'),'utf8').match(/<meta name="application-version" content="([^"]+)"/)[1];
@@ -48,7 +49,7 @@ function leadershipFixture(){
  return {ztReviewPool:pool.rows,ztReviewPoolMeta:pool.meta};
 }
 function state(){
- const rows=phase==='empty'?[]:stocks;
+ const rows=phase==='empty'?[]:phase==='picks-unverified'?stocks.map(row=>({...row,signals:[],hit:[],explanation:[],hitIds:[]})):stocks;
  const dashboard={observedAt:Date.now(),indexObservedAt:sourceAt,source:'合成浏览器数据 · 非真实行情',snapshotDay:phase==='empty'?'20261115':'20261113',snapshotRetained:true,isSnapshot:true,trading:false,indices:phase==='empty'?[]:indices,rows,counts:{candidates:rows.length,focused:3,signals:2,risk:1},mood:{upRatio:62,label:'休市观察',note:'保留合成周五快照'},strategies:[{label:'十四条选股',count:3},{label:'八字口诀',count:2},{label:'GPT 五策略',count:1},{label:'Python 三轮筛选',count:2}],pushes:{items:rows.slice(0,2).map(row=>({...row,stage:'history',triggerAt:sourceAt,sentAt:sourceAt,sendStatus:'sent'}))}};
  const sourcePanels={
   ...leadershipFixture(),
@@ -295,6 +296,9 @@ async function geometry(page,label){
    brand:brand?.innerText||'',
    brandBox:(()=>{const r=brand?.getBoundingClientRect();return r?{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;})()};
  });
+ // Keep the real route-level contrast evidence even if another assertion fails.
+ const contrast=await page.evaluate(collectTextContrast);
+ fs.writeFileSync(path.join(output,'fayo-contrast-'+label.replace(/[^\p{L}\p{N}_.-]/gu,'_')+'.json'),JSON.stringify({label,scope:'visible HTML text on resolvable solid surfaces; SVG, images, gradients and composited backgrounds require review',...contrast},null,2));
  assert.ok(result.scrollWidth<=result.width+1,label+' never clips content horizontally: '+JSON.stringify(result));
  assert.deepEqual(result.duplicateIds,[],label+' has no duplicate identities');
  assert.equal(result.iframeCount,0,label+' does not embed a previous page');
@@ -415,6 +419,28 @@ const runChecks=async()=>{
  const report=[];
  try{
   browser=await chromium.launch({headless:true,executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+  // Prove that the audit does not declare inaccessible/unknown text as passing.
+  const contrastFixture=await browser.newPage();
+  try{
+   await contrastFixture.setContent('<body style="background:white;color:black"><p style="color:#111">readable</p><p style="color:#aaa">low contrast</p><p style="color:#777;font-size:24px">large</p><p style="background:linear-gradient(white,black)">manual review</p><button disabled>disabled</button><input style="color:black;background:white" placeholder="fixture"></body>');
+   const audit=await contrastFixture.evaluate(collectTextContrast);
+   assert.ok(audit.pass>=2&&audit.fail>=1&&audit.unresolved>=1&&audit.exempt>=1,'contrast collector distinguishes pass, fail, unresolved and exempt: '+JSON.stringify(audit));
+   assert.ok(audit.failExamples.some(x=>x.threshold===4.5&&x.ratio<4.5));
+   assert.ok(audit.unresolvedReasons['image-or-gradient']>=1);
+   fs.writeFileSync(path.join(output,'fayo-contrast-collector-fixture.json'),JSON.stringify(audit,null,2));
+   // Actual production cascade on shared solid reading surfaces.
+   await contrastFixture.setContent('<body><div class="fayo-app fy-product-shell"><main class="fy-main"><section class="fy-panel"><dl class="fy-detail-grid"><div><dt>字段</dt><dd>数值</dd></div></dl><dl class="fy-facts"><div><dt>来源</dt><dd>原回执</dd></div></dl><div class="fy-risk-statuses"><span>证据未知</span></div><a href="#fixture">原始资料</a><p class="fy-decision-coverage">原样本范围</p><div class="fy-advanced"><p>原操作说明</p></div></section><section class="fy-panel fy-close-review"><div class="fy-close-kpis"><article class="fy-close-kpi"><span>统计范围</span><strong>10</strong><small>原始时点</small></article></div><dl class="fy-close-facts"><div><dt>证据</dt><dd>原记录</dd></div></dl><section class="fy-close-watch"><h3>观察</h3><p class="fy-muted">历史证据</p><strong class="fy-positive">+1%</strong><strong class="fy-negative">-1%</strong><section class="fy-panel"><dl class="fy-detail-grid"><div><dt>核验</dt><dd>原依据</dd></div></dl><a href="#fixture">详情</a></section></section></section><div class="fy-stock-grid"><button class="fy-stock-card"><span class="fy-score-ring"><small>评分</small></span><b class="fy-positive">+1%</b><b class="fy-negative">-1%</b></button></div></main></div></body>');
+   for(const file of ['fayo.css','product-shell.css','decision-brief.css'])await contrastFixture.addStyleTag({path:path.join(publicRoot,'nova',file)});
+   const colors=await contrastFixture.evaluate(collectTextContrast);
+   fs.writeFileSync(path.join(output,'fayo-contrast-shared-surfaces-fixture.json'),JSON.stringify(colors,null,2));
+   assert.ok(colors.pass>=20&&colors.fail===0&&colors.unresolved===0,'shared solid reading surfaces must meet contrast thresholds: '+JSON.stringify(colors));
+   const palettes=await contrastFixture.evaluate(()=>{
+    const rgb=s=>s.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number);
+    return [...document.querySelectorAll('.fy-positive,.fy-negative')].every(el=>{const [r,g,b]=rgb(getComputedStyle(el).color);return el.matches('.fy-positive')?r>g&&r>b:g>r&&g>b;});
+   });
+   assert.equal(palettes,true,'both surface palettes retain A-share red rise and green fall');
+
+  }finally{await contrastFixture.close();}
   const origin='http://127.0.0.1:'+server.address().port;
   const widths=process.env.FAYO_UI_WIDTHS?process.env.FAYO_UI_WIDTHS.split(',').map(Number) :[320,390,402,768,1366,1920];
   for(const width of widths){
@@ -439,6 +465,35 @@ const runChecks=async()=>{
    assert.match(await visibleBrand.innerText(),/(?=.*绯曜)(?=.*FAYO)/is);
    assert.equal(await visibleBrand.getAttribute('href'),'#/pulse/overview');
    await page.locator('.fy-home-opportunity .fy-home-stock').first().waitFor({state:'visible'});
+   if(width===320||width===390){
+    // Deliberately enlarge the actual brand text and all visible stock facts.
+    // This is a CSS reflow test, not a physical mobile accessibility certificate.
+    const enlarged=await page.evaluate(()=>{
+     const elements=[document.querySelector('.fy-header .fy-brand strong'),...document.querySelectorAll('.fy-home-stock > :is(strong,.fy-home-pick-source,.fy-home-pick-why,.fy-home-pick-score)')].filter(Boolean);
+     const previous=elements.map(node=>[node,node.style.fontSize]);
+     for(const node of elements)node.style.fontSize=parseFloat(getComputedStyle(node).fontSize)*2+'px';
+     const brand=document.querySelector('.fy-header .fy-brand strong').getBoundingClientRect(),header=document.querySelector('.fy-header').getBoundingClientRect();
+     const result={fits:brand.top>=header.top-1&&brand.bottom<=header.bottom+1&&brand.right<=innerWidth+1,scroll:document.documentElement.scrollWidth,width:innerWidth};
+     for(const [node,font]of previous)node.style.fontSize=font;
+     return result;
+    });
+    assert.ok(enlarged.fits&&enlarged.scroll<=enlarged.width+1,'large text retains complete header and cards: '+JSON.stringify(enlarged));
+   }
+   if(width===390){
+    // Resize the actual Chromium layout viewport while editing. This models
+    // the resize branch of keyboard geometry only, not the physical OS IME.
+    const normal=page.viewportSize();
+    await page.getByRole('button',{name:'搜索股票与功能',exact:true}).click();
+    const dialog=page.getByRole('dialog',{name:'全局搜索'}),input=dialog.locator('input').first();
+    await input.focus();await page.setViewportSize({width,height:440});
+    await page.waitForFunction(()=>document.documentElement.dataset.fyKeyboard==='open');
+    assert.equal(await page.locator('.fy-dock').isVisible(),false,'the dock yields to the editable visible viewport');
+    const bounds=await dialog.boundingBox();
+    assert.ok(bounds&&bounds.y>=-1&&bounds.y+bounds.height<=441,'search stays within the reduced visible height');
+    await page.setViewportSize(normal);await input.press('Escape');
+    await page.waitForFunction(()=>!document.documentElement.dataset.fyKeyboard);
+    assert.equal(await page.locator('.fy-dock').isVisible(),true,'navigation returns after keyboard-sized obstruction');
+   }
    // Actual rendered stock facts must occupy independent rows, not the old shared grid-row:3.
    const factGeometry=await page.locator('.fy-home-stock').evaluateAll(cards=>cards.flatMap(card=>{
     const lines=[...card.querySelectorAll(':scope > .fy-home-pick-source,:scope > .fy-home-pick-why')].map(n=>n.getBoundingClientRect()).filter(r=>r.height>0);
@@ -601,7 +656,18 @@ const runChecks=async()=>{
     assert.ok(requests.slice(beforePicks).some(entry=>entry.path==='/api/state'&&entry.method==='GET'));
     assert.ok(!requests.slice(beforePicks).some(entry=>['/api/quant-picks','/api/intraday-strong','/api/refresh'].includes(entry.path)),
      'opening and refreshing system picks only reads the shared state');
+    const pickSearch=page.getByRole('searchbox',{name:'筛选股票池'});
+    await pickSearch.fill('fixture-no-matching-symbol');
+    await page.getByText('没有符合筛选条件的精选',{exact:true}).waitFor();
+    assert.match(await page.locator('.fy-system-picks-meta').innerText(),/系统精选 · 0 只/);
+    await pickSearch.fill('');
+    phase='picks-unverified';
+    await page.getByRole('button',{name:'刷新结果',exact:true}).click();
+    await page.getByText('尚无可核验的精选结果',{exact:true}).waitFor();
+    assert.match(await page.locator('.fy-system-picks-meta').innerText(),/系统精选 · 待核验/);
     phase='normal';
+    await page.getByRole('button',{name:'刷新结果',exact:true}).click();
+    await selected.locator('[data-code="600101"]').waitFor();
     await navigate(page,'opportunities','movement');
     const fastMoves=page.locator('[data-fast-stock-moves]');
     await fastMoves.waitFor({state:'visible'});
