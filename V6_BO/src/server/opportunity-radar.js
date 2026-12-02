@@ -12,7 +12,7 @@ const finite = Number.isFinite;
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const entryKey=row=>(row.publicMarketDiscovery===true?'public:':'private:')+row.code;
 const signalFamily=type=>/竞价/.test(type)?'auction':/连板|涨停|反包/.test(type)?'relay':/龙头/.test(type)?'leader':/资金|大单|流入/.test(type)?'funds':/回踩|修复|弱转强/.test(type)?'repair':/趋势|突破/.test(type)?'trend':/板块|轮动/.test(type)?'sector':/公告|事件|业绩/.test(type)?'event':'intraday';
-const CATEGORIES = ['刚刚发现','即将触发','提前观察','重点机会','信号增强','盘中突破','连板接力','潜在龙头','趋势牛股','资金异动','基本面改善','板块轮动','弱转强','多策略共振','事件催化','机会减弱','已失效','风险警报'];
+const CATEGORIES = ['刚刚发现','即将触发','提前观察','重点机会','信号增强','盘中突破','连板接力','潜在龙头','趋势牛股','资金异动','基本面改善','原策略观察','板块轮动','弱转强','多策略共振','事件催化','机会减弱','已失效','风险警报'];
 
 // Merge provenance only when both original observations refer to the same
 // raw quote. Their count never votes on probability or trading permission.
@@ -131,7 +131,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       const categories=invalid?['已失效','风险警报']:source.watchCondition?.state==='near'?['即将触发']:source.waiting?['提前观察']:['刚刚发现'];
       if(/大单|流入/.test(source.type||''))categories.push('资金异动');
       if(/趋势/.test(source.type||''))categories.push('信号增强');
-      const families={intraday:'盘中突破',latent:'提前观察',relay:'连板接力',leader:'潜在龙头',trend:'趋势牛股',funds:'资金异动',sector:'板块轮动',event:'事件催化',resonance:'多策略共振',repair:'弱转强'};for(const hit of source.matchedStrategies||[])if(families[hit.family]&&!categories.includes(families[hit.family]))categories.push(families[hit.family]);
+      const families={intraday:'盘中突破',latent:'提前观察',relay:'连板接力',leader:'潜在龙头',trend:'趋势牛股',funds:'资金异动',sector:'板块轮动',event:'事件催化',resonance:'原策略观察',repair:'弱转强'};for(const hit of source.matchedStrategies||[])if(families[hit.family]&&!categories.includes(families[hit.family]))categories.push(families[hit.family]);
       const support=[...new Set([...(source.restored?old?.support||[]:[]),source.logic,source.msg].filter(Boolean))].slice(0,12);
       const opposition=[source.risk,invalid?'原新闻避险或信号撤回已触发':null,review.status==='unknown'?'当前新闻证据待核验':null].filter(Boolean);
       const rootSignalId=old?.rootSignalId||source.signalId||hash(['original-candidate',code,first,source.strategyVersion,source.conditionEvidence]);
