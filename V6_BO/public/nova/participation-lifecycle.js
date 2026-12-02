@@ -331,6 +331,7 @@ export function renderParticipationLifecycle(ctx,{scope='all'}={}){
     const deadlines=[at(observed.currentQuoteAt)+15001];
     const card=h('article',{class:'fy-panel fy-stack','data-confirmed-position':position.positionId},
       h('h3',{},text(position.name)+' '+position.symbol+' · '+(position.quantity>0?'已确认持仓':'已清仓')),
+      h('p',{class:'fy-note'},readout(()=>closed?'本期已清仓':!currentQuote()?'当前报价或监测待核验，不代表风险解除':list(observed.alerts).length?'原监测有提醒，请先核对风险与限制':'本次原监测未列出提醒，不代表无风险',deadlines)),
       facts([['实际数量',format(position.quantity,0)+' 股'],['可卖数量',number(position.availableToSell)===null?'待核对':format(position.availableToSell,0)+' 股'],
         ['当前成本价',amount(position.costPrice)],['剩余成本',cents(position.costCents)],['已实现盈亏',cents(position.realizedPnlCents)],
         ['本期已申报总费用',cents(position.fees?.totalCents)],
@@ -507,9 +508,11 @@ export function renderParticipationLifecycle(ctx,{scope='all'}={}){
         button('查看本计划成交与复盘',()=>goManual(plan.id))))):empty('尚无已保存计划', '到交易计划中核对候选并保存版本。'),
       button('查看当前候选',()=>ctx.navigate('pulse','plans'))));
     if(scope==='all'||scope==='positions'){
-      const positions=list(current.manual.positions).filter(p=>p.userConfirmed===true);
-      content.push(section('用户确认成交持仓','逐笔成交派生的持仓周期与监测记录',
-        positions.length?h('div',{class:'fy-stack'},positions.map(positionCard)):empty('尚无用户确认成交','推送和观察记录不会自动变成真实持仓。'),
+      const positions=list(current.manual.positions).filter(p=>p.userConfirmed===true),opened=positions.filter(p=>p.quantity>0),closed=positions.filter(p=>!(p.quantity>0));
+      content.push(section('用户确认成交持仓','逐笔用户确认成交派生，未经券商独立认证；与申报和模拟账户分开。',
+        h('p',{},'当前确认持仓周期 '+opened.length+' 个 · 历史或非开放周期 '+closed.length+' 个'),
+        opened.length?h('div',{class:'fy-stack'},opened.map(positionCard)):empty('当前没有开放的用户确认成交持仓','推送和观察记录不会自动变成真实持仓。'),
+        closed.length?h('details',{class:'fy-details'},h('summary',{},'历史确认成交周期（'+closed.length+'）'),...closed.map(positionCard)):null,
         button('登记成交与复盘',()=>goManual(null))));
     }
     if(scope!=='candidates'){

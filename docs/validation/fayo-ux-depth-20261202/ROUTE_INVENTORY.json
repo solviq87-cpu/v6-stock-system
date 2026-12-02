@@ -1,0 +1,2050 @@
+{
+  "schemaVersion": 1,
+  "sourceRef": "afce9c66a897eb1c9809a83369e4512a2b6b7284",
+  "source": "Current original route catalog plus this candidate's additive secondary entries. Historical 117 mappings are inherited, not newly authenticated.",
+  "canonicalWorkspaces": [
+    [
+      "home",
+      "决策首页",
+      "pulse",
+      "overview",
+      "pulse"
+    ],
+    [
+      "market",
+      "市场行情",
+      "pulse",
+      "market-overview",
+      "pulse"
+    ],
+    [
+      "sector",
+      "板块与主线",
+      "pulse",
+      "sectors",
+      "bars"
+    ],
+    [
+      "etf",
+      "ETF 及大资金",
+      "pulse",
+      "etf",
+      "assets"
+    ],
+    [
+      "events",
+      "政策事件",
+      "pulse",
+      "events",
+      "bell"
+    ],
+    [
+      "picks",
+      "智能选股",
+      "opportunities",
+      "ranked",
+      "spark"
+    ],
+    [
+      "stock",
+      "个股研究",
+      "pulse",
+      "stock",
+      "search"
+    ],
+    [
+      "strategy",
+      "策略竞争",
+      "lab",
+      "strategies",
+      "lab"
+    ],
+    [
+      "research",
+      "AI 研究与因子",
+      "lab",
+      "models",
+      "lab"
+    ],
+    [
+      "backtest",
+      "历史回测",
+      "lab",
+      "backtest",
+      "clock"
+    ],
+    [
+      "evolution",
+      "复盘与进化",
+      "pulse",
+      "review",
+      "refresh"
+    ],
+    [
+      "portfolio",
+      "资产持仓",
+      "assets",
+      "holdings",
+      "assets",
+      "edit"
+    ],
+    [
+      "risk",
+      "独立风险",
+      "assets",
+      "risk",
+      "shield",
+      "edit"
+    ],
+    [
+      "paper",
+      "模拟交易",
+      "assets",
+      "paper",
+      "assets",
+      "edit"
+    ],
+    [
+      "notice",
+      "资讯与推送",
+      "inbox",
+      "all",
+      "bell"
+    ],
+    [
+      "data",
+      "金融数据",
+      "lab",
+      "sources",
+      "bars"
+    ],
+    [
+      "ops",
+      "运维与安全",
+      "settings",
+      "diagnostics",
+      "settings",
+      "edit"
+    ]
+  ],
+  "secondaryWorkspaces": {
+    "首页": [],
+    "行情": [
+      [
+        "市场概览",
+        "pulse",
+        "market-overview"
+      ],
+      [
+        "全球行情",
+        "pulse",
+        "global"
+      ],
+      [
+        "个股研究",
+        "pulse",
+        "stock"
+      ],
+      [
+        "专业图表",
+        "pulse",
+        "chart"
+      ],
+      [
+        "ETF 及大资金",
+        "pulse",
+        "etf"
+      ],
+      [
+        "政策事件",
+        "pulse",
+        "events"
+      ],
+      [
+        "行情数据与来源",
+        "lab",
+        "sources"
+      ]
+    ],
+    "选股": [
+      [
+        "系统精选",
+        "opportunities",
+        "ranked",
+        null
+      ],
+      [
+        "全部候选",
+        "opportunities",
+        "all"
+      ],
+      [
+        "量化发现",
+        "opportunities",
+        "quant",
+        null
+      ],
+      [
+        "竞价引力",
+        "opportunities",
+        "auction",
+        null
+      ],
+      [
+        "盘中动量",
+        "opportunities",
+        "intraday",
+        null
+      ],
+      [
+        "一进二",
+        "opportunities",
+        "relay-first",
+        "edit"
+      ],
+      [
+        "二进三",
+        "opportunities",
+        "relay-second",
+        "edit"
+      ],
+      [
+        "连板接力（含高板）",
+        "opportunities",
+        "relay-next",
+        "edit"
+      ],
+      [
+        "异动轨迹",
+        "opportunities",
+        "movement",
+        null
+      ],
+      [
+        "十四条件",
+        "opportunities",
+        "conditions",
+        null
+      ],
+      [
+        "重点跟踪",
+        "opportunities",
+        "focused",
+        null
+      ],
+      [
+        "全部命中",
+        "opportunities",
+        "matches",
+        null
+      ],
+      [
+        "趋势轨道",
+        "opportunities",
+        "trend",
+        null
+      ],
+      [
+        "形态前沿",
+        "opportunities",
+        "ztpre",
+        null
+      ],
+      [
+        "全市场扫描",
+        "opportunities",
+        "scan",
+        null
+      ],
+      [
+        "稳态上行",
+        "opportunities",
+        "steady",
+        null
+      ],
+      [
+        "小阳线",
+        "opportunities",
+        "smallyang",
+        null
+      ],
+      [
+        "蓄势池",
+        "opportunities",
+        "pre",
+        null
+      ],
+      [
+        "补涨链",
+        "opportunities",
+        "buzhang",
+        null
+      ],
+      [
+        "涨停图谱",
+        "opportunities",
+        "limits",
+        null
+      ],
+      [
+        "洗盘观察",
+        "opportunities",
+        "wash",
+        "edit"
+      ],
+      [
+        "封板前哨",
+        "opportunities",
+        "preseal",
+        "edit"
+      ],
+      [
+        "短线信号",
+        "opportunities",
+        "shortline",
+        "edit"
+      ]
+    ],
+    "策略": [
+      [
+        "策略与因子",
+        "lab",
+        "strategies"
+      ],
+      [
+        "研究决策",
+        "lab",
+        "desk"
+      ],
+      [
+        "研究档案",
+        "lab",
+        "records"
+      ],
+      [
+        "模型资料",
+        "lab",
+        "models"
+      ],
+      [
+        "市场记忆",
+        "lab",
+        "memory"
+      ],
+      [
+        "明日计划",
+        "pulse",
+        "plans"
+      ],
+      [
+        "短线研究总览",
+        "lab",
+        "shortline-overview",
+        "edit"
+      ],
+      [
+        "短线自动校验",
+        "lab",
+        "shortline-new",
+        "edit"
+      ],
+      [
+        "校验记录",
+        "lab",
+        "shortline-checks",
+        "edit"
+      ],
+      [
+        "95项战法因子",
+        "lab",
+        "shortline-library",
+        "edit"
+      ],
+      [
+        "参数验证与审批",
+        "lab",
+        "shortline-versions",
+        "edit"
+      ],
+      [
+        "参数与黑名单",
+        "lab",
+        "shortline-settings",
+        "edit"
+      ],
+      [
+        "因子代号词典",
+        "lab",
+        "shortline-dictionary",
+        "edit"
+      ],
+      [
+        "题材梯队",
+        "lab",
+        "shortline-structure",
+        "edit"
+      ],
+      [
+        "公告压力与筹码",
+        "lab",
+        "shortline-pressure",
+        "edit"
+      ]
+    ],
+    "回测": [
+      [
+        "回测验证",
+        "lab",
+        "backtest"
+      ],
+      [
+        "研究进化工作台",
+        "lab",
+        "evolution",
+        "edit"
+      ],
+      [
+        "K线样本回测",
+        "lab",
+        "shortline-backtest",
+        "edit"
+      ],
+      [
+        "数据导入",
+        "lab",
+        "shortline-import",
+        "edit"
+      ]
+    ],
+    "复盘": [
+      [
+        "盘后总览",
+        "pulse",
+        "review"
+      ],
+      [
+        "完整来源池",
+        "pulse",
+        "review-details"
+      ],
+      [
+        "竞价复盘",
+        "pulse",
+        "auction-review"
+      ],
+      [
+        "今日交易复盘",
+        "assets",
+        "daily-review",
+        "edit"
+      ],
+      [
+        "历史学习",
+        "lab",
+        "learning"
+      ],
+      [
+        "人工执行记录",
+        "assets",
+        "closure",
+        "edit"
+      ],
+      [
+        "交易样本学习",
+        "lab",
+        "shortline-trades",
+        "edit"
+      ],
+      [
+        "结构化复盘",
+        "lab",
+        "shortline-review",
+        "edit"
+      ],
+      [
+        "纪律与错题",
+        "lab",
+        "shortline-mistakes",
+        "edit"
+      ],
+      [
+        "日志与打包",
+        "lab",
+        "shortline-journal",
+        "edit"
+      ],
+      [
+        "开始使用",
+        "lab",
+        "shortline-setup",
+        "edit"
+      ]
+    ],
+    "资讯": [
+      [
+        "新闻与公告",
+        "inbox",
+        "all"
+      ],
+      [
+        "投资助理",
+        "inbox",
+        "assistant",
+        "edit"
+      ],
+      [
+        "利空线索",
+        "inbox",
+        "alerts"
+      ],
+      [
+        "策略信号",
+        "inbox",
+        "signals"
+      ],
+      [
+        "新闻证据",
+        "lab",
+        "evidence"
+      ],
+      [
+        "投递追踪",
+        "inbox",
+        "push",
+        "edit"
+      ],
+      [
+        "写通知",
+        "inbox",
+        "compose",
+        "edit"
+      ]
+    ],
+    "资金流": [
+      [
+        "板块强度与资金",
+        "pulse",
+        "sectors"
+      ]
+    ],
+    "风控": [
+      [
+        "持仓风控",
+        "assets",
+        "risk",
+        "edit"
+      ],
+      [
+        "主账户风控",
+        "assets",
+        "authority",
+        "edit"
+      ]
+    ],
+    "模拟盘": [
+      [
+        "模拟跟踪",
+        "assets",
+        "paper",
+        "edit"
+      ],
+      [
+        "模拟账务",
+        "assets",
+        "ledger",
+        "edit"
+      ]
+    ],
+    "我的": [
+      [
+        "我的持仓",
+        "assets",
+        "holdings",
+        "edit"
+      ],
+      [
+        "资产总览",
+        "assets",
+        "overview",
+        "edit"
+      ],
+      [
+        "资产变更与恢复",
+        "assets",
+        "history",
+        "edit"
+      ],
+      [
+        "系统偏好",
+        "settings",
+        "preferences",
+        "edit"
+      ],
+      [
+        "运行状态",
+        "settings",
+        "diagnostics",
+        "edit"
+      ],
+      [
+        "通知路由",
+        "settings",
+        "channels",
+        "edit"
+      ],
+      [
+        "设备授权",
+        "settings",
+        "devices",
+        "edit"
+      ],
+      [
+        "访问安全",
+        "settings",
+        "security",
+        "edit"
+      ],
+      [
+        "受控源文件",
+        "settings",
+        "source",
+        "edit"
+      ],
+      [
+        "发布收件箱",
+        "settings",
+        "release",
+        "edit"
+      ]
+    ]
+  },
+  "pools": [
+    [
+      "ranked",
+      "系统精选",
+      "按当日证据精选最多 3 只，查看入选理由和观察条件",
+      "state:pool"
+    ],
+    [
+      "quant",
+      "量化发现",
+      "四策略与实际命中条件",
+      "/api/quant-picks"
+    ],
+    [
+      "auction",
+      "竞价引力",
+      "开盘前共振线索",
+      "/api/auction-resonance"
+    ],
+    [
+      "intraday",
+      "盘中动量",
+      "量价异动观察",
+      "/api/intraday-strong"
+    ],
+    [
+      "relay-first",
+      "一进二",
+      "首板次日的实际候选",
+      "state:yierList",
+      "edit"
+    ],
+    [
+      "relay-second",
+      "二进三",
+      "二板晋级三板的实际候选",
+      "state:lianbanList",
+      "edit"
+    ],
+    [
+      "relay-next",
+      "连板接力（含高板）",
+      "连板梯队与板块依据",
+      "state:lianbanList",
+      "edit"
+    ],
+    [
+      "movement",
+      "异动轨迹",
+      "涨幅异动与状态变化",
+      "state:abMove"
+    ],
+    [
+      "conditions",
+      "十四条件",
+      "逐条命中、未命中与缺数状态",
+      "state:myrules"
+    ],
+    [
+      "focused",
+      "重点跟踪",
+      "服务端已有重点关注",
+      "state:focused"
+    ],
+    [
+      "matches",
+      "全部命中",
+      "完整扫描与分页快照",
+      "/api/v6/matches"
+    ],
+    [
+      "trend",
+      "趋势轨道",
+      "趋势票池",
+      "state:trendPool"
+    ],
+    [
+      "ztpre",
+      "形态前沿",
+      "涨停前形态",
+      "state:ztPre"
+    ],
+    [
+      "scan",
+      "全市场扫描",
+      "趋势扫描实际结果",
+      "state:trendScan"
+    ],
+    [
+      "steady",
+      "稳态上行",
+      "连续温和上涨",
+      "state:steadyUp"
+    ],
+    [
+      "smallyang",
+      "小阳线",
+      "连续小阳线观察",
+      "state:smallyang"
+    ],
+    [
+      "pre",
+      "蓄势池",
+      "启动前埋伏",
+      "state:pre"
+    ],
+    [
+      "buzhang",
+      "补涨链",
+      "补涨龙头观察",
+      "state:buzhang"
+    ],
+    [
+      "limits",
+      "涨停图谱",
+      "实际涨停池",
+      "state:ztPool"
+    ],
+    [
+      "wash",
+      "洗盘观察",
+      "洗盘趋势观察",
+      "/api/wash-trend",
+      "edit"
+    ],
+    [
+      "preseal",
+      "封板前哨",
+      "封板前预警",
+      "/api/preseal",
+      "edit"
+    ],
+    [
+      "shortline",
+      "短线信号",
+      "短线速览",
+      "/api/shortline",
+      "edit"
+    ]
+  ],
+  "originalCapabilities": [
+    {
+      "id": "state",
+      "label": "共享市场状态",
+      "method": "GET",
+      "endpoint": "/api/state",
+      "role": "view",
+      "nativeFile": "V6_BO/public/nova/app.js",
+      "nativeRoute": "#/pulse/overview",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "digest",
+      "label": "手机市场摘要",
+      "method": "GET",
+      "endpoint": "/api/mobile-digest",
+      "role": "view",
+      "nativeFile": "V6_BO/public/nova/app.js",
+      "nativeRoute": "#/pulse/overview",
+      "priorStatus": "consolidated",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "quant",
+      "label": "量化候选",
+      "method": "GET",
+      "endpoint": "/api/quant-picks",
+      "role": "view",
+      "nativeFile": "V6_BO/public/nova/market.js",
+      "nativeRoute": "#/opportunities/quant",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "auction",
+      "label": "竞价共振",
+      "method": "GET",
+      "endpoint": "/api/auction-resonance",
+      "role": "view",
+      "nativeFile": "V6_BO/public/nova/market.js",
+      "nativeRoute": "#/opportunities/auction",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "intraday",
+      "label": "盘中强势",
+      "method": "GET",
+      "endpoint": "/api/intraday-strong",
+      "role": "view",
+      "nativeFile": "V6_BO/public/nova/market.js",
+      "nativeRoute": "#/opportunities/intraday",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "wash",
+      "label": "洗盘趋势",
+      "method": "GET",
+      "endpoint": "/api/wash-trend",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/market.js",
+      "nativeRoute": "#/opportunities/wash",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "preseal",
+      "label": "封板前哨",
+      "method": "GET",
+      "endpoint": "/api/preseal",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/market.js",
+      "nativeRoute": "#/opportunities/preseal",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "shortline",
+      "label": "短线速览",
+      "method": "GET",
+      "endpoint": "/api/shortline",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/market.js",
+      "nativeRoute": "#/opportunities/shortline",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "matches",
+      "label": "全部命中分页",
+      "method": "GET",
+      "endpoint": "/api/v6/matches",
+      "role": "view",
+      "nativeFile": "V6_BO/public/nova/market.js",
+      "nativeRoute": "#/opportunities/matches",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "indices",
+      "label": "指数雷达",
+      "method": "GET",
+      "endpoint": "/api/reference-indexes",
+      "role": "view",
+      "nativeFile": "V6_BO/public/nova/market.js",
+      "nativeRoute": "#/pulse/sectors",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "strategyStats",
+      "label": "原策略比较统计",
+      "method": "GET",
+      "endpoint": "/api/reference-strategy-stats",
+      "role": "view",
+      "nativeFile": "V6_BO/public/nova/research-extensions.js",
+      "nativeRoute": "#/lab/strategies",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "search",
+      "label": "搜索股票",
+      "method": "GET",
+      "endpoint": "/api/search",
+      "role": "view",
+      "nativeFile": "V6_BO/public/nova/app.js",
+      "nativeRoute": "global command search",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "analyze",
+      "label": "个股分析",
+      "method": "GET",
+      "endpoint": "/api/analyze",
+      "role": "view",
+      "nativeFile": "V6_BO/public/nova/market.js",
+      "nativeRoute": "stock drawer / 诊断",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "kline",
+      "label": "日/月/年历史K线及旧页",
+      "method": "GET",
+      "endpoint": "/api/kline",
+      "role": "view",
+      "nativeFile": "V6_BO/public/nova/market.js",
+      "nativeRoute": "stock drawer / 走势",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "marks",
+      "label": "K线策略标记/指定日解释",
+      "method": "GET",
+      "endpoint": "/api/kline-marks",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/market.js",
+      "nativeRoute": "stock drawer / 当日标记",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "auctionLog",
+      "label": "竞价复盘列表",
+      "method": "GET",
+      "endpoint": "/api/auction-log",
+      "role": "view",
+      "nativeFile": "V6_BO/public/nova/market.js",
+      "nativeRoute": "#/pulse/auction-review",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "auctionReview",
+      "label": "竞价原分时与次日表现",
+      "method": "GET",
+      "endpoint": "/api/auction-review",
+      "role": "view",
+      "nativeFile": "V6_BO/public/nova/market.js",
+      "nativeRoute": "#/pulse/auction-review",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "strategyDashboard",
+      "label": "策略仪表盘",
+      "method": "GET",
+      "endpoint": "/api/strategy/dashboard",
+      "role": "view",
+      "nativeFile": "V6_BO/public/nova/research-extensions.js",
+      "nativeRoute": "#/lab/strategies",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "backtestStart",
+      "label": "启动原历史回测",
+      "method": "POST",
+      "endpoint": "/api/backtest",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research-extensions.js",
+      "nativeRoute": "#/lab/backtest",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "backtestRead",
+      "label": "读取回测结果",
+      "method": "GET",
+      "endpoint": "/api/backtest/result",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research-extensions.js",
+      "nativeRoute": "#/lab/backtest",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "holdings.read",
+      "label": "读取持仓",
+      "method": "GET",
+      "endpoint": "/api/holdings",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/holdings",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "holdings.add",
+      "label": "新增持仓",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/holdings",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "holdings.update",
+      "label": "编辑持仓",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/holdings",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "holdings.remove",
+      "label": "删除持仓",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/holdings",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "holdings.removeMany",
+      "label": "批量删除持仓",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/holdings",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "holdings.clear",
+      "label": "清空持仓",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/holdings",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "holdings.mute",
+      "label": "持仓静默",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/holdings",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "holdings.setlocked",
+      "label": "持仓锁定",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/holdings",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "holdings.lock",
+      "label": "快捷锁仓",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/holdings",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "holdings.capital",
+      "label": "总资金",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/risk",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "holdings.cfg",
+      "label": "风控参数",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/risk",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "holdings.check",
+      "label": "巡检并提醒",
+      "method": "POST",
+      "endpoint": "/api/holdings",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/risk",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "paper.read",
+      "label": "读取双模拟盘",
+      "method": "GET",
+      "endpoint": "/api/paper",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/paper",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "paper.toggle",
+      "label": "暂停/继续",
+      "method": "POST",
+      "endpoint": "/api/paper",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/paper",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "paper.reset",
+      "label": "重置账户",
+      "method": "POST",
+      "endpoint": "/api/paper",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/paper",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "paper.setInitial",
+      "label": "改本金并清空",
+      "method": "POST",
+      "endpoint": "/api/paper",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/paper",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "paper.setInitialKeep",
+      "label": "只改本金",
+      "method": "POST",
+      "endpoint": "/api/paper",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/paper",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "paper.repairPositions",
+      "label": "修复持仓账实",
+      "method": "POST",
+      "endpoint": "/api/paper",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/paper",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "paper.archivePhantomTrades",
+      "label": "归档虚假交易",
+      "method": "POST",
+      "endpoint": "/api/paper",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/paper",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "authority.read",
+      "label": "读取权威账本",
+      "method": "POST",
+      "endpoint": "/api/research/order-account",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/authority",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "authority.audit",
+      "label": "审计账本",
+      "method": "POST",
+      "endpoint": "/api/research/order-account",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/authority",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "authority.configure",
+      "label": "保存风控上限",
+      "method": "POST",
+      "endpoint": "/api/research/order-account",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/authority",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "authority.settle",
+      "label": "导入权益结算",
+      "method": "POST",
+      "endpoint": "/api/research/order-account",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/authority",
+      "priorStatus": "advanced_input",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "authority.preview-risk-evidence-import",
+      "label": "预检风险证据",
+      "method": "POST",
+      "endpoint": "/api/research/order-account",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/authority",
+      "priorStatus": "advanced_input",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "authority.import-risk-evidence-batch",
+      "label": "提交已预检证据",
+      "method": "POST",
+      "endpoint": "/api/research/order-account",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/authority",
+      "priorStatus": "advanced_input",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "authority.risk-evidence-status",
+      "label": "核对证据齐备",
+      "method": "POST",
+      "endpoint": "/api/research/order-account",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/assets/authority",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "devices",
+      "label": "受信设备",
+      "method": "GET",
+      "endpoint": "/api/lock/devices",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/devices",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "online",
+      "label": "在线设备",
+      "method": "GET",
+      "endpoint": "/api/devices",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/devices",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "phone",
+      "label": "找回手机状态",
+      "method": "GET",
+      "endpoint": "/api/lock/phone",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/security",
+      "priorStatus": "consolidated",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "pushLog",
+      "label": "推送记录",
+      "method": "GET",
+      "endpoint": "/api/push-log",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/inbox/push",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "source",
+      "label": "读取源码",
+      "method": "GET",
+      "endpoint": "/api/source",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/source",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "sourceAll",
+      "label": "完整源码",
+      "method": "GET",
+      "endpoint": "/api/source-all",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/source",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "releaseRequests",
+      "label": "发布请求",
+      "method": "GET",
+      "endpoint": "/api/release/requests",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/release",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "devicePrune",
+      "label": "清理旧设备",
+      "method": "POST",
+      "endpoint": "/api/lock/devices",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/devices",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "pendingList",
+      "label": "读取待批准设备",
+      "method": "POST",
+      "endpoint": "/api/lock/pending-list",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/devices",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "pendingApprove",
+      "label": "批准/拒绝设备",
+      "method": "POST",
+      "endpoint": "/api/lock/pending-approve",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/devices",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "revoke",
+      "label": "撤销设备",
+      "method": "POST",
+      "endpoint": "/api/lock/revoke",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/devices",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "authCode",
+      "label": "生成设备授权码",
+      "method": "POST",
+      "endpoint": "/api/auth/code",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/security",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "password",
+      "label": "修改密码",
+      "method": "POST",
+      "endpoint": "/api/lock/change",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/security",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "viewPassword",
+      "label": "设置观看密码",
+      "method": "POST",
+      "endpoint": "/api/lock/change",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/security",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "bindPhone",
+      "label": "绑定找回手机",
+      "method": "POST",
+      "endpoint": "/api/lock/bind-phone",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/security",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "config",
+      "label": "保存通道/策略配置",
+      "method": "POST",
+      "endpoint": "/api/config",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/preferences and #/settings/channels",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "testPush",
+      "label": "测试推送",
+      "method": "POST",
+      "endpoint": "/api/test-push",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/channels",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "sourceSave",
+      "label": "保存源码",
+      "method": "POST",
+      "endpoint": "/api/source",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/source",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "releasePublish",
+      "label": "确认发布请求",
+      "method": "POST",
+      "endpoint": "/api/release/publish",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/release",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "releaseUpdate",
+      "label": "复核发布请求",
+      "method": "POST",
+      "endpoint": "/api/release/update",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/operations.js",
+      "nativeRoute": "#/settings/release",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "authStatus",
+      "label": "身份状态",
+      "method": "GET",
+      "endpoint": "/api/lock/status",
+      "role": "public",
+      "nativeFile": "V6_BO/public/nova/app.js",
+      "nativeRoute": "authorization gate",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "unlock",
+      "label": "密码登录",
+      "method": "POST",
+      "endpoint": "/api/lock/unlock",
+      "role": "public",
+      "nativeFile": "V6_BO/public/nova/app.js",
+      "nativeRoute": "authorization gate",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "trust",
+      "label": "信任本设备",
+      "method": "POST",
+      "endpoint": "/api/lock/trust",
+      "role": "public",
+      "nativeFile": "V6_BO/public/nova/app.js",
+      "nativeRoute": "authorization gate",
+      "priorStatus": "consolidated",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "setup",
+      "label": "首次配置",
+      "method": "POST",
+      "endpoint": "/api/lock/setup",
+      "role": "public",
+      "nativeFile": "V6_BO/public/nova/app.js",
+      "nativeRoute": "authorization gate",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "redeem",
+      "label": "授权码登录",
+      "method": "POST",
+      "endpoint": "/api/auth/redeem",
+      "role": "public",
+      "nativeFile": "V6_BO/public/nova/app.js",
+      "nativeRoute": "authorization gate",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "pendingStatus",
+      "label": "等待批准",
+      "method": "GET",
+      "endpoint": "/api/lock/pending-status",
+      "role": "public",
+      "nativeFile": "V6_BO/public/nova/app.js",
+      "nativeRoute": "authorization gate",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "forgot",
+      "label": "发送找回验证码",
+      "method": "POST",
+      "endpoint": "/api/lock/forgot",
+      "role": "public",
+      "nativeFile": "V6_BO/public/nova/app.js",
+      "nativeRoute": "authorization gate",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "verifyCode",
+      "label": "核对找回验证码",
+      "method": "POST",
+      "endpoint": "/api/lock/verify-code",
+      "role": "public",
+      "nativeFile": "V6_BO/public/nova/app.js",
+      "nativeRoute": "authorization gate",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "resetPassword",
+      "label": "重置密码",
+      "method": "POST",
+      "endpoint": "/api/lock/reset-pwd",
+      "role": "public",
+      "nativeFile": "V6_BO/public/nova/app.js",
+      "nativeRoute": "authorization gate",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "workspaceRead",
+      "label": "研究档案分页/回放/导出",
+      "method": "GET",
+      "endpoint": "/api/research/workspace",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research-records.js",
+      "nativeRoute": "#/lab/records",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "workspaceWrite",
+      "label": "研究复核/偏好/模板/预测封存",
+      "method": "POST",
+      "endpoint": "/api/research/workspace",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research-records.js",
+      "nativeRoute": "#/lab/records",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "capture",
+      "label": "采集同股历史",
+      "method": "POST",
+      "endpoint": "/api/research/observe-stock",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/sources",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "captureRead",
+      "label": "读取同股历史",
+      "method": "GET",
+      "endpoint": "/api/research/stock-observations",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/sources",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "captureStatus",
+      "label": "采集队列状态",
+      "method": "GET",
+      "endpoint": "/api/research/stock-observation-status",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/sources",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "sectorSaved",
+      "label": "读取板块档案",
+      "method": "GET",
+      "endpoint": "/api/research/public-sectors",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/sources",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "sectorCapture",
+      "label": "采集板块",
+      "method": "POST",
+      "endpoint": "/api/research/public-sectors",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/sources",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "sectorRelations",
+      "label": "板块关联采集",
+      "method": "POST",
+      "endpoint": "/api/research/sector-capture-relations",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research-extensions.js",
+      "nativeRoute": "#/lab/sources",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "newsEvidence",
+      "label": "新闻证据",
+      "method": "GET",
+      "endpoint": "/api/research/news-evidence",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/evidence",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "stockMemory",
+      "label": "个股研究记忆",
+      "method": "GET",
+      "endpoint": "/api/research/stock-memory",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/memory",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "publicContext",
+      "label": "读取公共上下文",
+      "method": "POST",
+      "endpoint": "/api/research/public-context",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/memory",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "linkedIntelligence",
+      "label": "联动研究",
+      "method": "POST",
+      "endpoint": "/api/research/linked-intelligence",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/memory",
+      "priorStatus": "advanced_input",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "strategy36Catalog",
+      "label": "36规则目录",
+      "method": "GET",
+      "endpoint": "/api/research/strategy36",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/strategies",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "strategy36Evaluate",
+      "label": "36规则评估",
+      "method": "POST",
+      "endpoint": "/api/research/strategy36",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/strategies",
+      "priorStatus": "advanced_input",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "strategy36Observe",
+      "label": "36规则采集评估",
+      "method": "POST",
+      "endpoint": "/api/research/strategy36/observe",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/strategies",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "riskCenter",
+      "label": "风险研究中心",
+      "method": "GET",
+      "endpoint": "/api/research/risk-center",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research-extensions.js",
+      "nativeRoute": "#/lab/desk",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "agentStatus",
+      "label": "研究代理状态",
+      "method": "GET",
+      "endpoint": "/api/research/agent-status",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/strategies and #/lab/learning",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "publicFactors",
+      "label": "因子计算",
+      "method": "POST",
+      "endpoint": "/api/research/public-factors",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/strategies",
+      "priorStatus": "advanced_input",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "adaptiveLatest",
+      "label": "最近自适应研究",
+      "method": "GET",
+      "endpoint": "/api/research/adaptive-latest",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/strategies",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "adaptiveRun",
+      "label": "自适应研究",
+      "method": "POST",
+      "endpoint": "/api/research/adaptive-market",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/strategies",
+      "priorStatus": "advanced_input",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "complete",
+      "label": "完整历史研究",
+      "method": "POST",
+      "endpoint": "/api/research/complete-run",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/backtest",
+      "priorStatus": "advanced_input",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "historicalPaper",
+      "label": "历史研究账户",
+      "method": "POST",
+      "endpoint": "/api/research/paper-account",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/backtest",
+      "priorStatus": "advanced_input",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "learnRead",
+      "label": "学习状态",
+      "method": "GET",
+      "endpoint": "/api/learn-status",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/learning",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "learnRun",
+      "label": "更新学习",
+      "method": "POST",
+      "endpoint": "/api/learn-status",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/learning",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "runtimeRead",
+      "label": "研究运行条件",
+      "method": "GET",
+      "endpoint": "/api/research/learning-runtime",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/learning",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "runtimeProbe",
+      "label": "本地模型检查",
+      "method": "POST",
+      "endpoint": "/api/research/learning-runtime",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/learning",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "capabilities",
+      "label": "研究容量",
+      "method": "GET",
+      "endpoint": "/api/research/capabilities",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/backtest",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "scan",
+      "label": "导入历史扫描",
+      "method": "POST",
+      "endpoint": "/api/research/scan",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/backtest",
+      "priorStatus": "advanced_input",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "ledger",
+      "label": "导入历史账本",
+      "method": "POST",
+      "endpoint": "/api/research/ledger",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/backtest",
+      "priorStatus": "advanced_input",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "cacheScan",
+      "label": "内存扫描",
+      "method": "POST",
+      "endpoint": "/api/research/cache-scan",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/backtest",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "cacheLedger",
+      "label": "内存回测",
+      "method": "POST",
+      "endpoint": "/api/research/cache-ledger",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/backtest",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "diskSave",
+      "label": "保存K线缓存",
+      "method": "POST",
+      "endpoint": "/api/research/disk-save",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/backtest",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "diskScan",
+      "label": "磁盘扫描",
+      "method": "POST",
+      "endpoint": "/api/research/disk-scan",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/backtest",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "diskLedger",
+      "label": "磁盘回测",
+      "method": "POST",
+      "endpoint": "/api/research/disk-ledger",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/backtest",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "historyRefresh",
+      "label": "刷新历史",
+      "method": "POST",
+      "endpoint": "/api/research/history-refresh",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/backtest",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "observedRegime",
+      "label": "导入市场环境",
+      "method": "POST",
+      "endpoint": "/api/research/observed-regime",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/desk",
+      "priorStatus": "advanced_input",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "breadth",
+      "label": "市场宽度",
+      "method": "POST",
+      "endpoint": "/api/research/eastmoney-breadth",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/desk",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "liveMarket",
+      "label": "市场与候选交集",
+      "method": "POST",
+      "endpoint": "/api/research/live-market",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/desk",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "decisionPipeline",
+      "label": "研究主链",
+      "method": "POST",
+      "endpoint": "/api/research/decision-pipeline",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/desk",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "ruleComparison",
+      "label": "四体系对照",
+      "method": "POST",
+      "endpoint": "/api/research/rule-comparison",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/strategies",
+      "priorStatus": "advanced_input",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "nativeDaily",
+      "label": "原生四体系逐日研究",
+      "method": "POST",
+      "endpoint": "/api/reference-strategy-research",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/research.js",
+      "nativeRoute": "#/lab/backtest",
+      "priorStatus": "advanced_input",
+      "review": "retained-historical-mapping-runtime-pending"
+    },
+    {
+      "id": "workbook",
+      "label": "表格导入",
+      "method": "POST",
+      "endpoint": "/api/research/import-workbook",
+      "role": "edit",
+      "nativeFile": "V6_BO/public/nova/workbook-view.js",
+      "nativeRoute": "#/lab/sources",
+      "priorStatus": "native_form",
+      "review": "retained-historical-mapping-runtime-pending"
+    }
+  ]
+}

@@ -1,4 +1,21 @@
 // Shared by the V6 pool scanner and both dashboard entry points.
+// A research list is not the authoritative decision receipt.
+export function partitionResearchPicks(picks){
+ const rows=Array.isArray(picks?.items)?picks.items:[];
+ const selected=rows.filter(row=>row?.pickSource==='V6 策略命中'),observed=rows.filter(row=>row?.pickSource!=='V6 策略命中');
+ return {selected,observed,count:selected.length||null};
+}
+export function opportunityPoolGroups(pools,role){
+ const membership=[
+  ['系统精选',['ranked']],
+  ['重点研究',['quant','conditions','matches','trend','scan','steady','smallyang','limits','shortline']],
+  ['等待机会',['auction','ztpre','pre','buzhang','preseal','relay-first','relay-second','relay-next']],
+  ['持续跟踪',['focused','movement','intraday','wash']]
+ ];
+ const allowed=pools.filter(row=>!row[4]||row[4]===role);
+ const known=new Set(membership.flatMap(([,keys])=>keys));
+ return membership.map(([label,keys],i)=>[label,allowed.filter(row=>keys.includes(row[0])||i===1&&!known.has(row[0]))]);
+}
 export function eligiblePick(row) {
   return !!row && typeof row.code === 'string' && /^\d{6}$/.test(row.code) && !/^(?:S\*?ST|\*+\s*ST|ST)|退市/i.test(row.name || '') &&
     !['excluded','blocked','bad','riskBlocked','riskWarning','isST','halt','suspended','synthetic','simulated','fixture','mock','blacklisted','buyHeld','heldRecord'].some(key => row[key] === true) &&
