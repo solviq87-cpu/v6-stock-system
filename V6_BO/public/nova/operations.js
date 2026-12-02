@@ -888,7 +888,8 @@ function channels(ctx) {
       const discarded=cards.some(card=>card.dataset.channelConfigKind!==sourceKind&&card.querySelector('[data-setting-form][data-dirty="true"]'));
       for(const card of cards)card.disposeDraft();cards=[];
       if(next!==null)revision=next;
-      const notes=[...(message?[notice(message)]:[]),...(discarded?[notice('双通道已重新读取，另一通道未保存的安全输入已清除，请重新核对。')]:[])];
+      if(sourceKind&&message!==undefined){if(message)receipts.set(sourceKind,message);else receipts.delete(sourceKind);}
+      const notes=[...(!sourceKind&&message?[notice(message)]:[]),...(discarded?[notice('双通道已重新读取，另一通道未保存的安全输入已清除，请重新核对。')]:[])];
       if(fresh?.writable===false||ctx.auth?.pushRole==='replica'){
         area.replaceChildren(...notes,panel('飞书配置只读','请在有写入权限的主实例维护通知通道。',notice(ctx.auth?.pushRole==='replica'?'当前是副本，自动飞书推送已停用。':'当前配置接口未授予写入权限。')));return;
       }
@@ -1114,7 +1115,32 @@ function overview(ctx) {
 function diagnostics(ctx){
  if(!editor(ctx))return privateView();
  const fields=[['taskState','后台任务'],['staleState','更新时效'],['poolBasis','候选口径'],['needRule','条件门槛'],['empSkip','模型跳过原因'],['ztPreRules','形态规则'],['trendScanProg','扫描进度'],['ztPreBasis','形态来源'],['trendScanBasis','扫描来源'],['steadyUpBasis','稳态来源']];
- function record(value,depth=0){if(value==null)return el('span',{class:'fy-muted'},'尚无记录');if(typeof value!=='object')return el('span',{},String(value));if(depth>5)return el('span',{},'深层记录');if(Array.isArray(value))return el('div',{class:'fy-list'},value.map(item=>el('div',{class:'fy-item'},record(item,depth+1))));return el('dl',{class:'fy-facts'},Object.entries(value).filter(([key])=>!/(?:token|secret|password|webhook|credential)/i.test(key)).map(([key,item])=>el('div',{},el('dt',{},key),el('dd',{},typeof item==='object'&&item?el('details',{class:'fy-details'},el('summary',{},'查看记录'),record(item,depth+1)):record(item,depth+1)))));}
+ function record(value,depth=0,path=null,expanded=new Set()){
+  if(value==null)return el('span',{class:'fy-muted'},'尚无记录');
+  if(typeof value!=='object')return el('span',{},String(value));
+  if(depth>5)return el('span',{},'深层记录');
+  // Array positions are not stable identities: do not restore disclosures
+  // from one security/record to a different item after a reorder.
+  if(Array.isArray(value))return el('div',{class:'fy-list'},value.map(item=>el('div',{class:'fy-item'},record(item,depth+1,null,expanded))));
+  return el('dl',{class:'fy-facts'},Object.entries(value).filter(([key])=>!/(?:token|secret|password|webhook|credential)/i.test(key)).map(([key,item])=>{
+   const next=path?[...path,key]:null,id=next?JSON.stringify(next):null;
+   return el('div',{},el('dt',{},key),el('dd',{},typeof item==='object'&&item?
+    el('details',{class:'fy-details','data-diagnostic-path':id,open:id!==null&&expanded.has(id)},el('summary',{},'查看记录'),record(item,depth+1,next,expanded)):
+    record(item,depth+1,next,expanded)));
+  }));
+ }
+ const details=el('div',{class:'fy-stack'}),health=el('div',{'aria-live':'polite'});
+ const active=()=>editor(ctx)&&!ctx.signal?.aborted;
+ const reader=ctx.channelReader||createChannelStatusReader({read:options=>ctx.api('/api/settings/feishu',options),active});
+ function paintHealth(){
+  if(!active()){health.replaceChildren(privateView());return;}
+  const v=channelReadout(reader.snapshot(),channelRuntime(ctx),'private',channelReplica(ctx));
+  const pub=channelReadout(reader.snapshot(),channelRuntime(ctx),'public',channelReplica(ctx));
+  const issues=[pub,v].filter(c=>c.status!=='configured'||c.conflict);
+  replacePassiveReadout(health,el('strong',{},issues.length?'配置需核对':'配置已读取；连接、持久化及设备送达仍待现场验证'),
+   el('p',{class:'fy-muted'},'主推送：'+pub.label+' · 私密推送：'+v.label+' · '+v.instance),
+   ...issues.map(c=>notice(c.reason)),notice(v.persistence+'。站内诊断不发送消息，不证明设备已接收。'));
+ }
  function readinessPanel(){
   const d=projectReadinessDiagnostics(ctx.state?.systemReadiness,{expectedVersion:ctx.auth?.appVer});
   const known=v=>v==null?'待核验':String(v),labels={normal:'已有回执','missing-data':'缺证据',unconfigured:'未配置',failed:'失败','historical-snapshot':'历史观察',unverified:'待核验'};
@@ -1141,11 +1167,15 @@ function diagnostics(ctx){
     table([['分类',r=>r.scope],['样本',r=>known(r.samples)],['成功',r=>known(r.success)],['失败',r=>known(r.failed)],['取消',r=>known(r.cancelled)]],Object.entries(d.groups||{}).map(([scope,value])=>({scope,...value}))),
     table([['本机追踪号',r=>r.id],['接口分类',r=>r.scope],['结果',r=>r.outcome],['HTTP',r=>known(r.status)],['耗时 ms',r=>known(r.ms)]],d.recent||[])));
  }
- const host=el('div',{class:'fy-stack'}),paint=()=>{if(ctx.signal?.aborted||!editor(ctx))return;
-  const expanded=new Set([...host.querySelectorAll('details[open][data-readiness-detail]')].map(n=>n.dataset.readinessDetail));
-  host.replaceChildren(...[transportPanel(),readinessPanel(),...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key])))].filter(Boolean));
-  for(const n of host.querySelectorAll('details[data-readiness-detail]'))n.open=expanded.has(n.dataset.readinessDetail);
- };paint();ctx.onState?.(paint);return host;
+ const runtime=el('div',{class:'fy-stack'});
+ const host=el('div',{class:'fy-stack'},health,runtime,details),paint=()=>{if(!active())return;
+  const expanded=new Set([...runtime.querySelectorAll('details[open][data-readiness-detail]')].map(n=>n.dataset.readinessDetail));
+  const diagnosticExpanded=new Set([...details.querySelectorAll('details[open][data-diagnostic-path]')].map(n=>n.dataset.diagnosticPath));
+  replacePassiveReadout(runtime,...[transportPanel(),readinessPanel()].filter(Boolean));
+  for(const n of runtime.querySelectorAll('details[data-readiness-detail]'))n.open=expanded.has(n.dataset.readinessDetail);
+  replacePassiveReadout(details,...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key],0,[key],diagnosticExpanded))));
+  paintHealth();
+ };reader.subscribe(paintHealth,ctx.signal);paint();ctx.onState?.(paint);return host;
 }
 
 export function renderManualLearning(ctx) {

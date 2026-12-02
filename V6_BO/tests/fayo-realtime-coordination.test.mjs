@@ -266,7 +266,7 @@ const restoreStart=restoreFile.indexOf('async function restoreSession(){'),resto
 assert.ok(restoreStart>=0&&restoreEnd>restoreStart);
 function restoreFixture(){
  const work=deferred(),calls=[];let requests=0,token='fixture-session';
- const ctx={restoreController:null,role:null,gateActionBusy:false,gateGeneration:1,authInfo:null,AbortController,getSession:()=>token,
+ const ctx={attachMobileViewport:()=>{},restoreController:null,role:null,gateActionBusy:false,gateGeneration:1,authInfo:null,AbortController,getSession:()=>token,
  api:(_path,options)=>{requests++;calls.push(options.signal);return work.promise;},
  enter:async role=>{calls.push(role);ctx.role=role;},showGate:message=>calls.push(message||'gate')};
  const restore=runFastSource(restoreFile.slice(restoreStart,restoreEnd)+'\nrestoreSession',ctx);
