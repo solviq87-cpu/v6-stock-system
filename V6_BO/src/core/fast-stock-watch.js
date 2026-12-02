@@ -10,7 +10,7 @@ const isWatchCode = code => typeof code === 'string' && /^(?:00|30|60|68|43|83|8
 function validCondition(value) {
   return value && ['above','below'].includes(value.direction) && Number.isFinite(value.price) && value.price > 0 &&
     Number.isFinite(value.approachDistance) && value.approachDistance >= 0 && value.approachDistance < value.price &&
-    Number.isSafeInteger(value.expiresAt) && value.expiresAt > 0;
+    Number.isSafeInteger(value.expiresAt) && value.expiresAt > 0 && Number.isFinite(new Date(value.expiresAt).getTime());
 }
 function createFastStockWatch(file) {
   function read() {

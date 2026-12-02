@@ -30,6 +30,6 @@ test('watch prices and conditions stay private in the original journal, and equa
 test('legacy watch rows survive editing and invalid user thresholds are rejected',t=>{
  const f=fixture(t),store=createFastStockWatch(path.join(f.root,'watch.json'));store.set('600001',true,'测试');assert.deepEqual(store.read(),[{code:'600001',name:'测试'}]);
  const c={direction:'below',price:10,approachDistance:0,expiresAt:base+60000};store.set('600001',true,'测试',c);assert.deepEqual(store.read()[0].condition,c);
- assert.throws(()=>store.set('600001',true,'测试',{...c,price:NaN}));store.set('600001',true,'测试');assert.deepEqual(store.read()[0].condition,c);
+ assert.throws(()=>store.set('600001',true,'测试',{...c,price:NaN}));assert.throws(()=>store.set('600001',true,'测试',{...c,expiresAt:8640000000000001}));store.set('600001',true,'测试');assert.deepEqual(store.read()[0].condition,c);
  store.set('600001',true,'测试',null);assert.equal(store.read()[0].condition,undefined);
 });
