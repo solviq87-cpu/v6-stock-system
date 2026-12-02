@@ -1,0 +1,16 @@
+{
+  "checkout": "/workspace/fayo-authority-linkage",
+  "sha": "cc38cfd43203f08a532eb674f996e555b4c7ee70",
+  "V6_BO": "3939b7df17f77c08fcac98a0099edb0cfe81a915",
+  "args": [
+    "node",
+    "V6_BO/scripts/fayo-authority-linkage-browser-check.js"
+  ],
+  "start": "2026-12-02T10:43:46.196986+00:00",
+  "end": "2026-12-02T10:44:17.937017+00:00",
+  "wallSeconds": 31.74007654399975,
+  "cpuSeconds": 6.286587,
+  "peakProcessRssKiB": 149136,
+  "exitCode": 0,
+  "logSha256": "7800216cebed2733b270d06cb974f5f1a0d8f370ed09f7cdf270666c76c27680"
+}

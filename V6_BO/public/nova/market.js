@@ -775,7 +775,7 @@ export function renderOpportunities(route,ctx) {
    strategyIssue='';
    summaryView.replaceChildren(...['cycle','timing','feedback','sectorView'].filter(key=>data[key]).map(key=>h('details',{class:'fy-details'},h('summary',{},({cycle:'短线周期',timing:'时机反馈',feedback:'历史反馈',sectorView:'板块结构'})[key]),renderEvidence(data[key]))));
    const target=closeSessionDay(state),day=reviewDate(data.snapshotDay);
-   const completeEmpty=data.completeForScope===true||data.snapshotRetained===true&&data.count===0&&!data.freezeUnavailable&&!data.boardFallback&&day===target;
+   const completeEmpty=!data.freezeUnavailable&&!data.boardFallback&&(!Object.hasOwn(data,'count')||data.count===0)&&(data.completeForScope===true||data.completeForScope!==false&&data.snapshotRetained===true&&data.count===0&&day===target);
    emptyReceipt=!current.length&&completeEmpty?[day?'原始交易日 '+day:'',active[1]+' · 当前范围已完成筛选，0只'].filter(Boolean).join(' · '):'';
    unarchived=!current.length&&!completeEmpty&&!!(target||!active[3].startsWith('state:'));
    closeWatch=target&&(unarchived||day&&day!==target)?closingWatch(state):null;
