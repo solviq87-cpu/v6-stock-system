@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "mode": "two-source-public-quote-diagnostic",
+  "code": "600000",
+  "asOf": "2026-12-02T18:40:29.312Z",
+  "source1": "tencent",
+  "source2": "eastmoney",
+  "providerLicensed": false,
+  "exchangeVerified": false,
+  "calendarVerified": false,
+  "certifiedLive": false,
+  "canTrade": false,
+  "canNotify": false,
+  "status": "outside-weekday-session-window",
+  "discrepancyBps": null,
+  "quoteAt": null,
+  "sourceStatuses": [],
+  "note": "未处于中国大陆常规工作日连续竞价时段；节假日未认证，不进行联网探测。"
+}

@@ -1,0 +1,11 @@
+编号	因子家族	原有同类入口或代号	处理与缺口
+C01	趋势质量	quality_r2_20、Qlib SLOPE/RSQR/RESI 与 SUMD	修正恒定价格 R²，单列 qlib_sumd20 可选项；与回报及 RSI 的增量待有同口径样本后测量。
+C02	相对强度	relative_strength、sector-cohort-rps	独立强度需同时点板块和指数；各期横截面完整覆盖未验。
+C03	波动收缩	bollinger、bandWidthRatio	已有带宽、波动及收缩研究；未把带宽变化和分位数当同一指标。
+C04	突破质量	platform、new_high、priorBreakoutRetestHeld	沿用判断日前高与突破后的独立回踩窗。
+C05	盘中同时段量能	intraday-discoveries、qualified-volume-research	日累计额只用于金额门槛；同分钟历史分布及有效覆盖仍需采集。
+C06	涨停历史	limit-ladder-engine、first_board、one_to_two	触板、炸板、回封、排队成交需盘口序列、交易制度及完整分母。
+C07	板块关联	sector-cohort-rps、sector-rotation-history	三线与相对轨迹沿用同口径已收盘归档；成员变更、扩散和独立强度分别验证。
+C08	流动性及价格冲击	amihud_illiq20_rmb	沿用真实人民币成交额；只在授权且同口径时可算。
+C09	反转与过热	oversold、engulfing、quality-volume-reversal-research	原反转与风险门继续共用；修复及续跌对照仍需成交样本。
+C10	基本面变化	public-stock-financials、cashflow、earnings_accel	需要财报初次公开和接收时间；保留迟到或修订标记。
