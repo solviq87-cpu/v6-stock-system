@@ -501,3 +501,38 @@
  * background with product-shell dark text. Keep both on the light header. */
 .fayo-app.fy-product-shell .fy-header .fy-reference-topnav{background:var(--product-paper);border-color:var(--product-line)}
 .fayo-app.fy-product-shell .fy-header .fy-reference-topnav button[aria-current=page]{background:#f1e3e8;color:var(--product-wine)}
+/* Operations readability: preserve all data and controls on the white product surfaces. */
+.fayo-app.fy-product-shell .fy-main .fy-operations .fy-panel>.fy-section-heading>p{color:var(--product-muted);max-width:100%;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-operations .fy-table td>.fy-button.text{color:var(--product-wine)}
+.fayo-app.fy-product-shell .fy-main .fy-operations .fy-table td>.fy-button.text:hover:not(:disabled){background:#f1e3e8;color:#63213f}
+@media(max-width:650px){
+ .fayo-app.fy-product-shell .fy-main .fy-operations .fy-panel>.fy-section-heading{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:14px}
+ .fayo-app.fy-product-shell .fy-main .fy-operations .fy-panel>.fy-section-heading>h2{margin:0;overflow-wrap:anywhere}
+ .fayo-app.fy-product-shell .fy-main .fy-operations[data-operations-sub="ledger"] .fy-metric{padding-inline:10px}
+ .fayo-app.fy-product-shell .fy-main .fy-operations[data-operations-sub="ledger"] .fy-metric>strong{font-size:clamp(17px,4.6vw,22px);line-height:1.35;letter-spacing:-.02em;overflow-wrap:anywhere}
+}
+@media(max-width:370px){.fayo-app.fy-product-shell .fy-main .fy-operations[data-operations-sub="ledger"] .fy-metrics{grid-template-columns:minmax(0,1fr)}}
+
+/* Final visual review: pair the light product reading surfaces with readable foregrounds. */
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-overview-six>article{background:var(--product-paper);color:var(--product-ink);border-color:var(--product-line)}
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-overview-six>article :is(h3,p,strong,b):where(:not(.fy-up):not(.fy-down):not(.fy-positive):not(.fy-negative)){color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-overview-six>article small{color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-overview-six .fy-breadth-gauge::before{background:var(--product-paper)}
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-overview-six :is(.fy-up,.fy-positive){color:#8c1e2f}
+.fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-overview-six :is(.fy-down,.fy-negative){color:#104f38}
+.fayo-app.fy-product-shell .fy-main .fy-system-picks .fy-view-heading>div>p{color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-close-review .fy-close-phase>strong{background:#412753;color:#f6d3ed}
+.fayo-app.fy-product-shell .fy-main .fy-close-review .fy-close-phase>p{color:var(--product-muted)}
+.fayo-app.fy-product-shell .fy-main .fy-close-review .fy-close-links>a{color:var(--product-wine);text-decoration:underline}
+
+/* Batch acceptance 1: shared reading components; keep market/risk colors semantic. */
+.fy-product-title{min-width:0}
+.fy-product-title>small{display:block;overflow-wrap:anywhere;letter-spacing:.03em}
+.fy-mode-description{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.fayo-app.fy-product-shell .fy-main .fy-table td>small{color:var(--product-muted);overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main :is(.fy-panel,.fy-card,.fy-operations) :is(input,textarea)::placeholder{color:var(--product-muted);opacity:1}
+.fayo-app.fy-product-shell .fy-main .fy-panel [data-fy-layer="conclusion"]{font-weight:650;color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-panel [data-fy-layer="basis"]{color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-panel [data-fy-layer="risk"]{border-inline-start:3px solid var(--product-wine);padding-inline-start:10px;color:var(--product-ink)}
+.fayo-app.fy-product-shell .fy-main .fy-panel details[data-fy-layer="evidence"]{min-width:0;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-panel details[data-fy-professional="true"]>summary{overflow-wrap:anywhere}
