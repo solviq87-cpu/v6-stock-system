@@ -1,3 +1,7 @@
+## 117项续验第三批（账户与授权，未部署）
+
+准确代码检查点b8572a875eb57af15ed238db8750a6f720275955：20项原能力、40个双端原生案例及67项原有安全/持久化定向测试通过（0失败/跳过/取消）。[原始回执](validation/capability-account-paths/manifest.json)与[汇总](validation/capability-account-paths/summary.json)绑定该提交，不代替最终HEAD完整CI。当前77项有有限原生展示证据，40项仍待补齐；完整业务和生产签收另计。
+
 ## 117项续验第二批（20261202ag，未部署）
 
 #684已合并dev@a7c2e2d。本批20项原能力、40个双端原生案例及59项定向回归，准确代码检查点71acb4e8f3366b9ed8f628632579fe0340062656通过；完整CI另验。原117行台账当前57项具有有限原生展示证据、60项仍须补齐；所有117项完整业务与生产验收均未据此签收。见[原始回执](validation/capability-market-paths/manifest.json)、[汇总](validation/capability-market-paths/summary.json)及[实际修复和剩余条件](CAPABILITY_CLOSURE.md)。
