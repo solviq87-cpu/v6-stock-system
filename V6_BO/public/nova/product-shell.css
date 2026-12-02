@@ -312,7 +312,7 @@
 .fayo-app.fy-product-shell .fy-main :is(.fy-panel,.fy-card,.fy-metric,.fy-home-section,.fy-details,.fy-empty,.fy-view-heading,.fy-operations,.fy-toolbar,.fy-overview-six>article,.fy-market-workspace .fy-market-ticker>div,.fy-home-indices .fy-overview-index,.fy-home-climate>article,.fy-home-risk-facts,.fy-home-portfolio,.fy-brief-watch,.fy-brief-tile){
  --fy-read-ink:var(--product-ink);--fy-read-muted:var(--product-muted);--fy-read-link:var(--product-wine);--fy-read-up:#a62235;--fy-read-down:#126143
 }
-.fayo-app.fy-product-shell .fy-main :is(.fy-distribution,.fy-close-watch,.fy-close-kpi,.fy-close-facts>div,.fy-close-items article,.fy-close-reason,.fy-kpi,.fy-news-item,.fy-holding-card,.fy-stock-card,.fy-decision-card,.fy-decision-empty,.fy-decision-linked,.fy-intelligence-panel,.fy-intelligence-center,.fy-brief-hero):not(.fy-panel):not(.fy-card){
+.fayo-app.fy-product-shell .fy-main :is(.fy-distribution,.fy-close-watch,.fy-close-kpi,.fy-close-facts>div,.fy-close-items article,.fy-close-reason,.fy-kpi,.fy-news-item,.fy-holding-card,.fy-stock-card,.fy-decision-card,.fy-decision-empty,.fy-decision-linked,.fy-intelligence-panel,.fy-intelligence-center,.fy-brief-hero):where(:not(.fy-panel):not(.fy-card)){
  --fy-read-ink:#f3edf7;--fy-read-muted:#c8c0d4;--fy-read-link:#efbfdc;--fy-read-up:#ff9bb0;--fy-read-down:#83e5bf;color:var(--fy-read-ink)
 }
 .fayo-app.fy-product-shell .fy-main :is(.fy-home-section button.fy-home-stock,.fy-stock-grid button.fy-stock-card){
@@ -329,16 +329,14 @@
 .fayo-app.fy-product-shell .fy-main :is(.fy-panel,.fy-home-section,.fy-stock-grid,.fy-market-workspace,.fy-overview-six,.fy-close-review,.fy-operations) :is(.fy-muted,.fy-quote-time,.fy-index-meta){
  color:var(--fy-read-muted)
 }
-.fayo-app.fy-product-shell .fy-main :is(.fy-close-kpi,.fy-close-facts,.fy-close-items,.fy-close-watch,.fy-distribution,.fy-news-item,.fy-holding-card,.fy-stock-card,.fy-kpi) :is(h3,strong,b,dd):not(.fy-positive):not(.fy-negative):not(.fy-up):not(.fy-down):not(.fy-role-badge){
+.fayo-app.fy-product-shell .fy-main :is(.fy-close-kpi>strong,.fy-close-facts dd,.fy-close-items article>h3,.fy-close-watch :is(h3,strong,b),.fy-distribution :is(h3,strong,b),.fy-news-item h3,.fy-holding-card .fy-item-head>strong,.fy-kpi>strong):where(:not(.fy-positive):not(.fy-negative):not(.fy-up):not(.fy-down):not(.fy-role-badge)){
  color:var(--fy-read-ink)
 }
-.fayo-app.fy-product-shell .fy-main :is(.fy-close-kpi,.fy-close-facts,.fy-close-items,.fy-close-watch,.fy-distribution,.fy-news-item,.fy-holding-card,.fy-stock-card,.fy-kpi) :is(small,p,dt):not(.fy-note):not(.fy-positive):not(.fy-negative):not(.fy-up):not(.fy-down){
+.fayo-app.fy-product-shell .fy-main :is(.fy-close-kpi,.fy-close-facts,.fy-close-items,.fy-close-watch,.fy-distribution,.fy-news-item,.fy-holding-card,.fy-kpi) :is(small,p,dt):where(:not(.fy-note):not(.fy-positive):not(.fy-negative):not(.fy-up):not(.fy-down)){
  color:var(--fy-read-muted)
 }
-.fayo-app.fy-product-shell .fy-main :is(.fy-positive,.fy-up):not(.fy-role-badge){color:var(--fy-read-up)}
-.fayo-app.fy-product-shell .fy-main :is(.fy-negative,.fy-down):not(.fy-role-badge){color:var(--fy-read-down)}
-.fayo-app.fy-product-shell .fy-main :is(.fy-home-section,.fy-stock-grid,.fy-market-workspace,.fy-overview-six,.fy-close-review,.fy-terminal-index,.fy-operations) :is(.fy-positive,.fy-up):not(.fy-role-badge){color:var(--fy-read-up)}
-.fayo-app.fy-product-shell .fy-main :is(.fy-home-section,.fy-stock-grid,.fy-market-workspace,.fy-overview-six,.fy-close-review,.fy-terminal-index,.fy-operations) :is(.fy-negative,.fy-down):not(.fy-role-badge){color:var(--fy-read-down)}
+.fayo-app.fy-product-shell .fy-main :is(.fy-home-stock,.fy-stock-grid button.fy-stock-card,.fy-market-workspace .fy-market-ticker>div,.fy-overview-six>article,.fy-close-watch,.fy-distribution,.fy-close-facts,.fy-close-kpi,.fy-close-items article,.fy-holding-card,.fy-reference-account-values) :is(.fy-positive,.fy-up):not(.fy-role-badge){color:var(--fy-read-up)}
+.fayo-app.fy-product-shell .fy-main :is(.fy-home-stock,.fy-stock-grid button.fy-stock-card,.fy-market-workspace .fy-market-ticker>div,.fy-overview-six>article,.fy-close-watch,.fy-distribution,.fy-close-facts,.fy-close-kpi,.fy-close-items article,.fy-holding-card,.fy-reference-account-values) :is(.fy-negative,.fy-down):not(.fy-role-badge){color:var(--fy-read-down)}
 /* The legacy ticker sets light movement colors on every descendant. On the
  * actual light market tiles keep the original red/green meaning with dark ink. */
 .fayo-app.fy-product-shell .fy-main .fy-market-workspace .fy-market-ticker>div :is(.fy-positive,.fy-up){color:var(--fy-read-up)}
