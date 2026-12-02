@@ -294,3 +294,15 @@
  .fayo-app.fy-product-shell .fy-workspace-nav button{flex-shrink:0}
  .fy-gate{padding-top:var(--fy-safe-top);padding-bottom:var(--fy-safe-bottom);padding-inline:var(--fy-safe-left) var(--fy-safe-right)}
 }
+
+/* Operations readability: preserve all data and controls on the white product surfaces. */
+.fayo-app.fy-product-shell .fy-main .fy-operations .fy-panel>.fy-section-heading>p{color:var(--product-muted);max-width:100%;overflow-wrap:anywhere}
+.fayo-app.fy-product-shell .fy-main .fy-operations .fy-table td>.fy-button.text{color:var(--product-wine)}
+.fayo-app.fy-product-shell .fy-main .fy-operations .fy-table td>.fy-button.text:hover:not(:disabled){background:#f1e3e8;color:#63213f}
+@media(max-width:650px){
+ .fayo-app.fy-product-shell .fy-main .fy-operations .fy-panel>.fy-section-heading{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:14px}
+ .fayo-app.fy-product-shell .fy-main .fy-operations .fy-panel>.fy-section-heading>h2{margin:0;overflow-wrap:anywhere}
+ .fayo-app.fy-product-shell .fy-main .fy-operations[data-operations-sub="ledger"] .fy-metric{padding-inline:10px}
+ .fayo-app.fy-product-shell .fy-main .fy-operations[data-operations-sub="ledger"] .fy-metric>strong{font-size:clamp(17px,4.6vw,22px);line-height:1.35;letter-spacing:-.02em;overflow-wrap:anywhere}
+}
+@media(max-width:370px){.fayo-app.fy-product-shell .fy-main .fy-operations[data-operations-sub="ledger"] .fy-metrics{grid-template-columns:minmax(0,1fr)}}

@@ -949,6 +949,30 @@ const runChecks=async()=>{
    assert.match(await page.locator('.fy-main').innerText(),/345\.67/,'ledger reads authoritative realizedPnl');
    const ledgerText=await page.locator('.fy-main').innerText();
    const ledgerParity={positionCode:ledgerText.includes('600101'),authoritativeCash:ledgerText.includes('88,888.88'),realizedPnl:ledgerText.includes('345.67')};
+   // Real mounted ledger, not a substitute DOM. Verify readability as well as geometry.
+   const ledgerReading=await page.evaluate(()=>{
+    const host=document.querySelector('.fy-operations[data-operations-sub="ledger"]');
+    const panels=[...host.querySelectorAll('.fy-panel>.fy-section-heading')].filter(n=>n.querySelector('h2')&&n.querySelector('p'));
+    const luminance=color=>{
+     const values=(color.match(/[0-9.]+/g)||[]).slice(0,3).map(Number);
+     if(values.length!==3)return NaN;
+     const [r,g,b]=values.map(n=>{const x=n/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});
+     return .2126*r+.7152*g+.0722*b;
+    };
+    const ratio=(fg,bg)=>{const a=luminance(fg),b=luminance(bg);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+    const headings=panels.map(n=>{
+     const h=n.querySelector('h2'),p=n.querySelector('p');
+     return {contrast:ratio(getComputedStyle(p).color,getComputedStyle(n.parentElement).backgroundColor),
+      stacked:p.getBoundingClientRect().top>=h.getBoundingClientRect().bottom-1};
+    });
+    const links=[...host.querySelectorAll('.fy-table td>.fy-button.text')].map(b=>ratio(getComputedStyle(b).color,getComputedStyle(b.parentElement).backgroundColor));
+    const metrics=[...host.querySelectorAll('.fy-metric>strong')].map(n=>({value:n.textContent,contained:n.scrollWidth<=n.clientWidth+1}));
+    return {headings,links,metrics};
+   });
+   assert.ok(ledgerReading.headings.length>0&&ledgerReading.links.length>0&&ledgerReading.metrics.length>0,'real ledger content exercised');
+   assert.ok(ledgerReading.headings.every(x=>x.contrast>=4.5&&(width>650||x.stacked)),'ledger caption readable and mobile title not squeezed');
+   assert.ok(ledgerReading.links.every(x=>x>=4.5),'ledger stock links readable on light table');
+   assert.ok(ledgerReading.metrics.every(x=>x.contained),'ledger full monetary values contained, not clipped');
    await page.screenshot({path:path.join(output,'fayo-ledger-'+width+'.png'),fullPage:false});
    if(width===390){
     await navigate(page,'inbox','all');
@@ -983,7 +1007,7 @@ const runChecks=async()=>{
    assert.equal(await page.evaluate(()=>localStorage.getItem('qd_device')),null,'revoked device token is cleared');
    assert.deepEqual(errors,[],'no application exceptions at '+width);
    assert.deepEqual(external,[],'no third-party data/font/model requests at '+width);
-   report.push({width,metrics,workspaces,ledgerParity,shellTouch,entryReadyMs,requests:browsing.length,checks:['new-native-shell','five-workspaces','workflow-board','source-date','three-period-chart','older-history','focus-return','local-filter','weekend-retention','accounting-schema','no-automatic-writes','revocation-clears','no-external-egress']});
+   report.push({width,metrics,workspaces,ledgerParity,ledgerReading,shellTouch,entryReadyMs,requests:browsing.length,checks:['new-native-shell','five-workspaces','workflow-board','source-date','three-period-chart','older-history','focus-return','local-filter','weekend-retention','accounting-schema','no-automatic-writes','revocation-clears','no-external-egress']});
    await context.close();
   }
   // Compare actual route catalog and the same accounting fixture across both entries.
