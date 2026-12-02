@@ -25,11 +25,13 @@ function barsToIndicators(bars=[]){
  // Undated legacy arrays remain supported. Once dates are supplied, they
  // must describe a single ordered daily series; never silently sort history.
  const dated=bars.some(b=>Object.hasOwn(b,'date'));
- if(bars.some((b,i)=>b.complete===false||dated&&(
-  typeof b.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||
+ if(bars.some(b=>b.complete===false))return {valid:false,reason:'历史K线未完成',bars:bars.length};
+ if(dated&&bars.some(b=>b.date===undefined||b.date===null||b.date===''))
+  return {valid:false,reason:'历史K线日期字段不一致',bars:bars.length};
+ if(dated&&bars.some((b,i)=>typeof b.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||
   !Number.isFinite(Date.parse(b.date))||new Date(b.date).toISOString().slice(0,10)!==b.date||
-  i>0&&b.date<=bars[i-1].date)))
-  return {valid:false,reason:'K线未完成或日期缺失、无效、重复、乱序',bars:bars.length};
+  i>0&&b.date<=bars[i-1].date))
+  return {valid:false,reason:'历史K线日期无效、重复或倒序',bars:bars.length};
  const clean=bars.map(b=>({open:Number(b.open),high:Number(b.high),low:Number(b.low),close:Number(b.close),volume:Number(b.volume ?? b.vol)}));
  if(clean.some(b=>!Object.values(b).every(finite)||b.close<=0||b.open<=0||b.high<Math.max(b.open,b.close,b.low)||b.low<=0||b.low>Math.min(b.open,b.close)||b.volume<0))
   return {valid:false,reason:'K线字段无效',bars:bars.length};

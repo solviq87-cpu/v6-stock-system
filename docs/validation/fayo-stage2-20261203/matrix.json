@@ -293,7 +293,11 @@
       "requirements": [
         "精确提交、隔离环境；生产及设备按实际授权"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "V6_BO/tests/stage2-indicator-contract.test.js",
+        "V6_BO/tests/evolution-server-integration.test.js",
+        "V6_BO/scripts/fayo-evolution-browser-check.js"
+      ],
       "outOfSample": {
         "status": "not-certified",
         "netReturn": null
@@ -2443,7 +2447,11 @@
       "requirements": [
         "精确提交、隔离环境；生产及设备按实际授权"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "V6_BO/tests/stage2-indicator-contract.test.js",
+        "V6_BO/tests/evolution-server-integration.test.js",
+        "V6_BO/scripts/fayo-evolution-browser-check.js"
+      ],
       "outOfSample": {
         "status": "not-certified",
         "netReturn": null
@@ -3077,7 +3085,11 @@
       "requirements": [
         "精确提交、隔离环境；生产及设备按实际授权"
       ],
-      "testEvidence": [],
+      "testEvidence": [
+        "V6_BO/tests/stage2-indicator-contract.test.js",
+        "V6_BO/tests/evolution-server-integration.test.js",
+        "V6_BO/scripts/fayo-evolution-browser-check.js"
+      ],
       "outOfSample": {
         "status": "not-certified",
         "netReturn": null
@@ -5081,5 +5093,6 @@
       "unverifiedReason": "本轮不预填全域成功；精确回归、双端软件证据与生产/实机/样本外/在线节点各轴交付。",
       "evidenceId": "40e02ba5abf0ebca4e0f72df68abc70c157d426deb335dce3ab519587f196fb8"
     }
-  ]
+  ],
+  "coordinatedUpstreamHead": "669da6bd2e4aef7e224f957627926ed1603ed0de"
 }

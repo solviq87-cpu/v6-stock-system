@@ -1,0 +1,139 @@
+{
+  "runtimeSha": "86e8743e9693418dea77daede278d49da6a12d36",
+  "version": "20261203ax",
+  "static": {
+    "bytes": 1913493,
+    "sha256": "34c474ddf9baa2448b31882d5d328f92dc6f75a3c9fb5b2306036bd45d9a3e27",
+    "limit": 2097152
+  },
+  "host": {
+    "code": "bundle-created",
+    "sourceSha": "86e8743e9693418dea77daede278d49da6a12d36",
+    "payloadFiles": 1586,
+    "payloadBytes": 19781256,
+    "bundleBytes": 7689906,
+    "bundleHash": "272ba075897eb38e3edbd057c98f694b187eaea48d57885af0c428f60442e655",
+    "productionDeployed": false,
+    "ciUrl": null,
+    "buildStartedAt": "2026-12-02T20:58:02.244843+00:00",
+    "buildFinishedAt": "2026-12-02T20:58:06.703665+00:00",
+    "builderPython": "3.12.14",
+    "manifestSha256": "3d19877e6785a80e058670c4890c27183e2041277cd4a2ef46d4cbfe279793dd",
+    "sbomComponentCount": 2,
+    "ciVerified": false,
+    "signatureVerified": false
+  },
+  "full": {
+    "gitTrackedFiles": 7682,
+    "payloadBytes": 302015231,
+    "productionDeployed": false,
+    "result": "verified",
+    "sourceSha": "86e8743e9693418dea77daede278d49da6a12d36",
+    "zipBytes": 161698053,
+    "zipSha256": "f33ca1b78eede1c4000f22aa5048e3ee22d072b38079775d9b01a2796533f8ff"
+  },
+  "independentVerifyMatchesBuild": true,
+  "isolatedLinuxController": [
+    {
+      "code": "initialized",
+      "sourceSha": "86e8743e9693418dea77daede278d49da6a12d36",
+      "dependencies": {
+        "node": {
+          "ok": true,
+          "version": "22.16.0"
+        },
+        "python3": {
+          "ok": true,
+          "version": "3.12.14"
+        },
+        "curl": {
+          "ok": true,
+          "version": "8.14.1"
+        },
+        "flock": {
+          "ok": true,
+          "version": "2.41.5"
+        }
+      },
+      "phoneConnected": false
+    },
+    {
+      "code": "started",
+      "sourceSha": "86e8743e9693418dea77daede278d49da6a12d36",
+      "mode": "smoke",
+      "health": true,
+      "url": "http://127.0.0.1:8787",
+      "phoneConnected": false
+    },
+    {
+      "code": "running",
+      "sourceSha": "86e8743e9693418dea77daede278d49da6a12d36",
+      "dependencies": {
+        "node": {
+          "ok": true,
+          "version": "22.16.0"
+        },
+        "python3": {
+          "ok": true,
+          "version": "3.12.14"
+        },
+        "curl": {
+          "ok": true,
+          "version": "8.14.1"
+        },
+        "flock": {
+          "ok": true,
+          "version": "2.41.5"
+        }
+      },
+      "mode": "smoke",
+      "health": true,
+      "phoneConnected": false
+    },
+    {
+      "code": "stopped",
+      "sourceSha": "86e8743e9693418dea77daede278d49da6a12d36"
+    },
+    {
+      "code": "started",
+      "sourceSha": "86e8743e9693418dea77daede278d49da6a12d36",
+      "mode": "smoke",
+      "health": true,
+      "url": "http://127.0.0.1:8787",
+      "phoneConnected": false
+    },
+    {
+      "code": "running",
+      "sourceSha": "86e8743e9693418dea77daede278d49da6a12d36",
+      "dependencies": {
+        "node": {
+          "ok": true,
+          "version": "22.16.0"
+        },
+        "python3": {
+          "ok": true,
+          "version": "3.12.14"
+        },
+        "curl": {
+          "ok": true,
+          "version": "8.14.1"
+        },
+        "flock": {
+          "ok": true,
+          "version": "2.41.5"
+        }
+      },
+      "mode": "smoke",
+      "health": true,
+      "phoneConnected": false
+    },
+    {
+      "code": "stopped",
+      "sourceSha": "86e8743e9693418dea77daede278d49da6a12d36"
+    }
+  ],
+  "configGuardAndPaperIdentical": true,
+  "disasterRecoveryAndUpgradeTests": 86,
+  "productionDeployed": false,
+  "independentBackupMediumVerified": false
+}
