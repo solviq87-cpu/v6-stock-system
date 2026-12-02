@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {rotationTrail,groupOpportunities} from '../public/nova/opportunity-map.mjs';
-import {comparisonSeries,syncedDataset} from '../public/nova/kline-synced-history.js';
+import {comparisonSeries,syncedDataset,candidateCorrelations} from '../public/nova/kline-synced-history.js';
 import {changePoints,shapeDistance,archivedPatterns} from '../public/nova/opportunity-patterns.mjs';
 import {parseSelectionCommand,evaluateSelectionCommand} from '../public/nova/command-selection.mjs';
 const require=createRequire(import.meta.url);
@@ -97,4 +97,11 @@ test('original public and private journal receipts replay at their recorded time
  assert.deepEqual(createOpportunityStudy(opts).research({day,until:at}),before);
  assert.equal(study.research({day,until:at,step:'next'}).until,now);
  assert.throws(()=>study.research({day,until:now+1}));assert.throws(()=>study.research({day,fromDay:'2001-01-01'}));
+});
+
+test('candidate correlation pairs require shared return intervals and variation',()=>{
+ const rows=Array.from({length:32},(_,i)=>({date:new Date(Date.UTC(2026,8,1+i)).toISOString().slice(0,10),close:30+i+Math.sin(i),source:'V6/tencent',learningEligible:true}));
+ const data={stocks:new Map([['600001',rows],['600002',rows.map(r=>({...r,close:r.close*2}))],['600003',rows.map(r=>({...r,close:10}))]])};
+ const pairs=candidateCorrelations(data,[...data.stocks.keys()],'2026-10-31');assert.equal(pairs.length,1);assert.ok(pairs[0].r>.9999);assert.equal(pairs[0].n,31);
+ assert.deepEqual(candidateCorrelations(data,['600001','600002'],'2026-09-08'),[]);
 });

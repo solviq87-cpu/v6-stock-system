@@ -5522,6 +5522,9 @@ async function rebuildPool({follow = false} = {}) {
     try { await followSystemPicks(picked,tradeKey); }
     catch (error) { console.error('[paper/pool] 精选跟单未完成',error.message); }
   }
+  if(typeof opportunityStudy==='function'&&!isReplica()){
+    try{opportunityStudy().recordScores(picked,S.stocks);}catch{console.warn('[opportunity-study] 原评分未归档');}
+  }
   // ⛔ 陈旧监控接线（2026-10-27 选股体系会话）：精选池此前只登记 STALE_RULE(L3719) 却从不调 staleMark，
   //    导致面板恒显「未产出」(t=0) 掩盖真实产出。rebuildPool 跑完即标记 fresh(有票)/empty(宁缺毋滥空池)，
   //    与 ztPool/sectors 等数组池口径一致（数组池 .time 不挂，line 显示「更新于 」同源行为，非本改引入）。
@@ -6656,7 +6659,7 @@ function opportunityStudy(){
   file:path.join(__dirname,'data','opportunity-study','index.json'),canWrite:()=>!isReplica()});
 }
 function publishOpportunityStudy(rows,now,full){
- try{if(!isReplica()&&marketDisplaySession().trading)opportunityStudy().publish({quotes:rows,candidates:S.candidatePool,now,full,focus:fastStockWatch.read().map(w=>w.code)});}
+ try{if(!isReplica()&&marketDisplaySession().trading)opportunityStudy().publish({quotes:rows,candidates:S.candidatePool,now,full,focus:()=>fastStockWatch.read().map(w=>w.code)});}
  catch{console.warn('[opportunity-study] 原研究资料未更新');}
 }
 function replaceQueuedWatchObservation(row) {

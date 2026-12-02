@@ -200,3 +200,28 @@ export function comparisonSeries(data,code,endDay='9999-12-31'){
  const first=rows[0];
  return rows.map(r=>({...r,stock:100*r.stock/first.stock,sector:100*r.sector/first.sector,index:100*r.index/first.index}));
 }
+
+// Align identical close-to-close intervals. A missing bar must never turn one
+// security's two-day return into another security's one-day return.
+export function candidateCorrelations(data,codes,endDay){
+ const returns=new Map();
+ for(const code of [...new Set(codes)].slice(0,24)){
+  const rows=(data.stocks.get(code)||[]).filter(b=>b.date<=endDay).slice(-61),moves=new Map();
+  for(let i=1;i<rows.length;i++){
+   const a=rows[i-1],b=rows[i];
+   if(!a.learningEligible||!b.learningEligible||a.source!==b.source||a.exRights||b.exRights||a.corporateAction||b.corporateAction||a.suspended||b.suspended)continue;
+   const v=Math.log(b.close/a.close);if(Number.isFinite(v))moves.set(a.date+'/'+b.date,v);
+  }
+  returns.set(code,moves);
+ }
+ const symbols=[...returns.keys()],pairs=[];
+ for(let i=0;i<symbols.length;i++)for(const other of symbols.slice(i+1)){
+  const one=symbols[i],x=returns.get(one),y=returns.get(other),aligned=[...x].filter(([key])=>y.has(key));
+  if(aligned.length<20)continue;
+  const mx=aligned.reduce((a,[,v])=>a+v,0)/aligned.length,my=aligned.reduce((a,[k])=>a+y.get(k),0)/aligned.length;
+  let covariance=0,vx=0,vy=0;
+  for(const [key,value] of aligned){const dx=value-mx,dy=y.get(key)-my;covariance+=dx*dy;vx+=dx*dx;vy+=dy*dy;}
+  if(vx>0&&vy>0)pairs.push({one,other,r:Math.min(1,Math.max(-1,covariance/Math.sqrt(vx*vy))),n:aligned.length});
+ }
+ return pairs.sort((a,b)=>b.r-a.r);
+}

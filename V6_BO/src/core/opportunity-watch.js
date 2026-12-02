@@ -36,7 +36,7 @@ function applyWatch(w,quotes,{now,focus,candidates,duplicates,full}){
   observed.add(q.code);
   const c=q.code,prev=w.states[c];
   if(!eligible(q)){remove(c,'removed');continue;}
-  const ok=!duplicates.has(c)&&quoteUseEligibility(q,now).canNotify&&finite(q[w.metric]);
+  const ok=!duplicates.has(c)&&q.revoked!==true&&!['invalidated','expired','rejected'].includes(q.status)&&quoteUseEligibility(q,now).canNotify&&finite(q[w.metric]);
   if(!ok){remove(c,'blocked');continue;}
   if(prev&&q.quoteAt<=prev.last)continue;
   const gap=w.op==='>='?q[w.metric]-w.value:w.value-q[w.metric];

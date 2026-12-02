@@ -34,6 +34,27 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false}){
    data.revision++;const dataText=JSON.stringify({...data,hash:digest(data)});if(Buffer.byteLength(dataText)>maxBytes)throw Error('研究资料超过容量');
    writePrivateSettings(file,dataText);snapshot=data;identity=identityOf(file);return true;});
  }
+ function addScores(data,scores){
+  let changed=false;
+  for(const score of scores){
+   const prior=data.scores.findLast(s=>s.code===score.code);
+   if(prior&&prior.total===score.total&&prior.model===score.model&&prior.stage===score.stage&&JSON.stringify(prior.axes)===JSON.stringify(score.axes)&&JSON.stringify(prior.why)===JSON.stringify(score.why))continue;
+   data.scores.push(score);changed=true;
+  }
+  if(data.scores.length>1800)data.scores=data.scores.slice(-1800);
+  return changed;
+ }
+ function recordScores(candidates,quotes,now=clock()){
+  if(!canWrite()||!candidates.length)return;
+  const byCode=new Map(),seen=new Set(),repeated=new Set(),scores=[];
+  for(const q of quotes){if(byCode.has(q.code))repeated.add(q.code);byCode.set(q.code,q);}
+  for(const candidate of candidates){if(seen.has(candidate.code))repeated.add(candidate.code);seen.add(candidate.code);}
+  for(const candidate of candidates){
+   const q=byCode.get(candidate.code);if(!q||repeated.has(q.code)||!quoteUseEligibility(q,now).canNotify)continue;
+   const score=scoreObservation(candidate,q,now);if(score)scores.push({...score,code:q.code});
+  }
+  if(scores.length)write(d=>addScores(d,scores));
+ }
  function publish({quotes=[],candidates=[],focus=[],now=clock(),full=false}){
   if(!canWrite()||!Array.isArray(quotes)||quotes.length>10000)return;
   const data=load();if(!full&&!data.watches.length)return;
@@ -47,9 +68,10 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false}){
   write(d=>{
    let changed=false;
    if(frame){if(d.frames.at(-1)?.at>now)throw Error('行情时钟回退');if(d.frames.at(-1)?.at===now)d.frames.pop();d.frames.push(frame);d.frames=d.frames.slice(-32);changed=true;}
-   for(const s of scores){const prev=d.scores.findLast(old=>old.code===s.code);if(!prev||prev.model!==s.model||prev.total!==s.total||prev.stage!==s.stage||JSON.stringify(prev.axes)!==JSON.stringify(s.axes)){d.scores.push(s);changed=true;}}
-   if(d.scores.length>1800)d.scores=d.scores.slice(-1800);
-   const context={now,focus:new Set(focus),candidates:ids,duplicates,full};
+   changed=addScores(d,scores)||changed;
+   const tracked=Object.entries(d.feedback).filter(([,records])=>records.some(r=>r.kind==='track')).map(([id])=>id.split('/')[1]);
+   const group=d.watches.some(w=>w.scope==='focus')?(typeof focus==='function'?focus():focus):[];
+   const context={now,focus:new Set([...group,...tracked]),candidates:ids,duplicates,full};
    for(const w of d.watches)changed=applyWatch(w,quotes,context)||changed;
    return changed;
   });
@@ -85,8 +107,10 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false}){
   const prior=historyCache.get(directory);if(prior?.id===id)return prior.rows;
   const read=journal.readEvidence(root,{date,code,limit:200});
   const rows=read.records.filter(x=>x.evidence?.inputs?.metrics?.opportunityRadar?.code===code).sort((a,b)=>a.recordedAt-b.recordedAt||a.evidence.inputs.metrics.opportunityRadar.revision-b.evidence.inputs.metrics.opportunityRadar.revision);
-  if(historyCache.size>=240)historyCache.delete(historyCache.keys().next().value);
-  historyCache.set(directory,{id,rows});return rows;
+  const bytes=Buffer.byteLength(JSON.stringify(rows));
+  let occupied=bytes;for(const entry of historyCache.values())occupied+=entry.bytes;
+  while(historyCache.size&&(historyCache.size>=160||occupied>maxBytes)){const key=historyCache.keys().next().value;occupied-=historyCache.get(key).bytes;historyCache.delete(key);}
+  if(bytes<=maxBytes)historyCache.set(directory,{id,rows,bytes});return rows;
  }
  function readCode(date,code,until,publicOnly){
   const visible=records(date,code).filter(record=>{const e=record.evidence,s=e.inputs.metrics.opportunityRadar;return record.recordedAt<=until&&e.capturedAt<=until&&s.observedAt<=until&&(!publicOnly||s.publicMarketDiscovery===true);});
@@ -128,6 +152,6 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false}){
   }
   return {day,until,rows,frames:fromDay?[]:allFrames.filter(f=>f.at<=until),quality:qualityOf(rows),historyLimit:200};
  }
- return {publish,research,settings,update,frameAt:()=>load().frames.at(-1)?.at||0};
+ return {publish,recordScores,research,settings,update,frameAt:()=>load().frames.at(-1)?.at||0};
 }
 module.exports={createOpportunityStudy};
