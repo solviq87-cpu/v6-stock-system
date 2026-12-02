@@ -278,6 +278,29 @@ async function checkHomeUpdates(page){
  assert.ok(result.refusedUnproven,'a same-day amount without source, unit, method and receipt evidence never becomes a funds ranking');
 }
 
+async function verifyMobileShell(page,width){
+ if(width>820)return null;
+ const result=await page.evaluate(()=>{
+  const root=document.documentElement,keys=['--fy-safe-top','--fy-safe-bottom','--fy-safe-left','--fy-safe-right'];
+  for(const [i,key]of keys.entries())root.style.setProperty(key,['24px','20px','8px','8px'][i]);
+  try{
+   const header=document.querySelector('.fy-header'),dock=document.querySelector('.fy-dock');
+   const bounds=header.getBoundingClientRect(),bottom=dock.getBoundingClientRect();
+   const controls=[...header.querySelectorAll('.fy-actions button'),...dock.querySelectorAll('button')].map(button=>{
+    const r=button.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    return {width:r.width,height:r.height,top:r.top,bottom:r.bottom,hit:!!hit&&button.contains(hit)};
+   });
+   return {headerTop:bounds.top,headerPadding:parseFloat(getComputedStyle(header).paddingTop),
+    dockPadding:parseFloat(getComputedStyle(dock).paddingBottom),dockBottom:bottom.bottom,
+    viewportHeight:innerHeight,controls,overflow:root.scrollWidth-innerWidth};
+  }finally{for(const key of keys)root.style.removeProperty(key);}
+ });
+ assert.ok(result.headerTop>=-1&&result.headerPadding>=24&&result.dockPadding>=20,'emulated environment insets reserve real layout space');
+ assert.ok(result.overflow<=1&&result.dockBottom<=result.viewportHeight+1,'safe-area simulation keeps shell in viewport');
+ assert.equal(result.controls.length,9,'all four top and five dock actions remain accessible');
+ for(const item of result.controls)assert.ok(item.width>=44&&item.height>=44&&item.hit&&item.top>=0&&item.bottom<=result.viewportHeight+1,'unobstructed touch target '+JSON.stringify(item));
+ return result;
+}
 async function geometry(page,label){
  const result=await page.evaluate(()=>{
   const visible=node=>{const r=node.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(node).visibility!=='hidden';};
@@ -427,15 +450,16 @@ const runChecks=async()=>{
    const page=await context.newPage(),errors=[],external=[];
    page.on('pageerror',error=>errors.push(error.message));
    await page.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!==origin){external.push(url.href);return route.abort();}return route.continue();});
-   const before=requests.length;
+   const before=requests.length,entryStarted=performance.now();
    const streamRequest=page.waitForRequest(request=>new URL(request.url()).pathname==='/api/stream').catch(()=>null);
    await page.goto(origin+(width<500?'/m':'/'));
    await page.locator('.fy-header').waitFor({state:'visible'});
    await page.locator('.fy-product-title').getByRole('heading',{name:'决策首页',exact:true}).waitFor();
    assert.equal(await page.title(),'决策首页 · 绯曜 FAYO');
+   const entryReadyMs=Math.round(performance.now()-entryStarted);
    // Exercise the actual shared control, including dynamically mounted and
    // unmarked native details. Remove the isolated fixture before screenshots.
-   if(width===390||width===1440){
+   if(width===390||width===1366||width===1440){
     const plain=page.getByRole('button',{name:'普通模式',exact:true}),pro=page.getByRole('button',{name:'专业模式',exact:true});
     assert.equal(await plain.getAttribute('aria-pressed'),'true');
     await page.evaluate(()=>{
@@ -458,6 +482,7 @@ const runChecks=async()=>{
     assert.equal(await marked.textContent(),'fy-test-professionalisolated original evidence');
     await page.evaluate(()=>document.getElementById('fy-reading-mode-isolated-fixture')?.remove());
    }
+   const shellTouch=await verifyMobileShell(page,width);
    const visibleBrand=page.locator('.fy-product-brand:visible,.fy-header .fy-brand:visible');
    assert.equal(await visibleBrand.count(),1);
    assert.match(await visibleBrand.innerText(),/(?=.*绯曜)(?=.*FAYO)/is);
@@ -922,6 +947,8 @@ const runChecks=async()=>{
    await page.waitForFunction(()=>document.querySelector('.fy-main')?.textContent.includes('88,888.88'));
    assert.match(await page.locator('.fy-main').innerText(),/600101/,'ledger reads authoritative accounting.positions');
    assert.match(await page.locator('.fy-main').innerText(),/345\.67/,'ledger reads authoritative realizedPnl');
+   const ledgerText=await page.locator('.fy-main').innerText();
+   const ledgerParity={positionCode:ledgerText.includes('600101'),authoritativeCash:ledgerText.includes('88,888.88'),realizedPnl:ledgerText.includes('345.67')};
    await page.screenshot({path:path.join(output,'fayo-ledger-'+width+'.png'),fullPage:false});
    if(width===390){
     await navigate(page,'inbox','all');
@@ -956,15 +983,18 @@ const runChecks=async()=>{
    assert.equal(await page.evaluate(()=>localStorage.getItem('qd_device')),null,'revoked device token is cleared');
    assert.deepEqual(errors,[],'no application exceptions at '+width);
    assert.deepEqual(external,[],'no third-party data/font/model requests at '+width);
-   report.push({width,metrics,workspaces,requests:browsing.length,checks:['new-native-shell','five-workspaces','workflow-board','source-date','three-period-chart','older-history','focus-return','local-filter','weekend-retention','accounting-schema','no-automatic-writes','revocation-clears','no-external-egress']});
+   report.push({width,metrics,workspaces,ledgerParity,shellTouch,entryReadyMs,requests:browsing.length,checks:['new-native-shell','five-workspaces','workflow-board','source-date','three-period-chart','older-history','focus-return','local-filter','weekend-retention','accounting-schema','no-automatic-writes','revocation-clears','no-external-egress']});
    await context.close();
   }
+  // Compare actual route catalog and the same accounting fixture across both entries.
+  const desktop=report.find(x=>x.width===1366),mobile=report.find(x=>x.width===390);
+  if(desktop&&mobile){assert.deepEqual(desktop.workspaces,mobile.workspaces,'both entries expose identical permitted secondary routes');assert.deepEqual(desktop.ledgerParity,mobile.ledgerParity,'both entries render the same authoritative accounting fixture');}
   // Read-only access remains usable without attempting editor endpoints.
   phase='normal';role='view';
   const reader=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'});
   await reader.addInitScript(()=>{localStorage.setItem('qd_device','fayo-synthetic-reader');localStorage.setItem('qd_role','view');});
   const readPage=await reader.newPage(),readerStart=requests.length;
-  await readPage.goto(origin+'/');await readPage.locator('.fy-header').waitFor({state:'visible'});
+  await readPage.goto(origin+'/m');await readPage.locator('.fy-header').waitFor({state:'visible'});
   await readPage.locator('.fy-reference-home').waitFor({state:'visible'});
   assert.equal(await readPage.getByRole('link',{name:'部署交接文档',exact:true}).count(),0,'viewer has no editor deployment shortcut');
   await openPrimary(readPage,'机会');
@@ -987,6 +1017,13 @@ const runChecks=async()=>{
   assert.equal(await readPage.locator('.fy-stock-card,.fy-stock-drawer').count(),0,'switching identity physically clears the previous research views');
   report.push({kind:'readonly',width:390,checks:['restricted-features-explained','no-private-endpoint-attempt','valid-reader-session-retained','native-identity-switch','prior-session-and-views-cleared']});
   await reader.close();
+  const desktopReader=await browser.newContext({viewport:{width:1366,height:900},serviceWorkers:'block'});
+  await desktopReader.addInitScript(()=>{localStorage.setItem('qd_device','fayo-synthetic-reader');localStorage.setItem('qd_role','view');});
+  const desktopReadPage=await desktopReader.newPage(),desktopReaderStart=requests.length;
+  await desktopReadPage.goto(origin+'/#/settings/channels');
+  await desktopReadPage.waitForFunction(()=>document.querySelector('.fy-main')?.textContent.includes('私人工作区'));
+  assert.equal(requests.slice(desktopReaderStart).filter(r=>r.path==='/api/settings/feishu').length,0,'desktop viewer also never reads private channel configuration');
+  await desktopReader.close();
 
   phase='normal';role='edit';
   const anonymous=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'}),gatePage=await anonymous.newPage();
@@ -1009,7 +1046,7 @@ const runChecks=async()=>{
   const oldResources=resources.filter(resource=>/\/assets\/(?:app|terminal-dashboard|unified-workspace|original-workspace|v6-design|reference-match)\.(?:js|css)/.test(resource));
   assert.deepEqual(oldResources,[],'new frontend never loads the previous frontend');
   assert.ok(resources.some(resource=>resource.startsWith('/nova/app.js'))&&resources.some(resource=>resource.startsWith('/nova/fayo.css')),'the actual new product assets loaded');
-  fs.writeFileSync(path.join(output,'fayo-browser-report.json'),JSON.stringify({scope:'real new FAYO modules and CSS; synthetic isolated HTTP only; no actual account/market/physical-device certification',report,requests,resources},null,2));
+  fs.writeFileSync(path.join(output,'fayo-browser-report.json'),JSON.stringify({scope:'real new FAYO modules and CSS; synthetic isolated HTTP only; no actual account/market/physical-device certification',report,requests,resources,performanceScope:'isolated navigation wall time to authenticated home; not production latency or a cross-device benchmark'},null,2));
   console.log('FAYO native product: '+report.length+' scenarios across '+widths.length+' viewport widths passed; report and synthetic-data screenshots '+output);
  }finally{if(heldAnalysisReply){heldAnalysisReply();heldAnalysisReply=null;}if(heldMarksReply){heldMarksReply();heldMarksReply=null;}await browser?.close();await new Promise(resolve=>server.close(resolve));}
 };

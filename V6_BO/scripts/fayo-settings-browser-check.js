@@ -97,7 +97,21 @@ async function run() {
       await page.reload();
       await toggle.waitFor();
       assert.equal(await toggle.isChecked(),!baseline);
-      assert.equal((await server.request('/api/config')).body.cfgSet[key].value,!baseline);
+      const authority=(await server.request('/api/config')).body;
+      assert.equal(authority.cfgSet[key].value,!baseline);
+      // The opposite entry uses the same context and persisted backend.
+      const opposite=await context.newPage();
+      try{
+        await opposite.goto(url+(width===390?'/':'/m')+'#/settings/preferences');
+        const otherForm=opposite.locator('form').filter({has:opposite.getByRole('heading',{name:'自动化偏好',exact:true})});
+        const otherToggle=otherForm.locator('input[type=checkbox]').first();
+        await otherToggle.waitFor();
+        assert.equal(await otherToggle.getAttribute('name'),key);
+        assert.equal(await otherToggle.isChecked(),!baseline,'opposite entry reads the persisted value');
+        const reread=(await server.request('/api/config')).body;
+        assert.equal(reread.revision,authority.revision,'opening opposite entry makes no configuration write');
+      }finally{await opposite.close();}
+
 
       await page.evaluate(()=>{location.hash='/settings/channels';});
       const channel = page.locator('form').filter({has:page.getByRole('heading',{name:'私密飞书配置',exact:true})});
