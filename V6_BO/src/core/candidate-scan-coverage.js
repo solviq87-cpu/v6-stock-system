@@ -2,7 +2,7 @@
 const {symbolExchange}=require('./research-calendar-source');
 const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 const codeOK=value=>typeof value==='string'&&/^\d{6}$/.test(value);
-function scanCoverage({universe,prescreened,scored}){
+function scanCoverage({universe,prescreened,scored},stages){
  const selected=new Set(prescreened.filter(codeOK)),evaluated=new Set(scored.map(s=>s?.code).filter(codeOK)),rows=new Map(),duplicates=new Set();
  let duplicateSourceRows=0;
  let invalidIdentifiers=0;
@@ -37,11 +37,12 @@ function scanCoverage({universe,prescreened,scored}){
  const exclusions={'ambiguous-source-security':0,'price-unavailable':0,'not-prescreened':0,'not-scored':0};
  let completed=0;
  for(const row of rows.values()){
-  if(duplicates.has(row.code))exclusions['ambiguous-source-security']++;
-  else if(!positive(row.price))exclusions['price-unavailable']++;
-  else if(!selected.has(row.code))exclusions['not-prescreened']++;
-  else if(!evaluated.has(row.code))exclusions['not-scored']++;
-  else completed++;
+  const stage=duplicates.has(row.code)?'ambiguous-source-security':
+   !positive(row.price)?'price-unavailable':!selected.has(row.code)?'not-prescreened':
+   !evaluated.has(row.code)?'not-scored':'scored';
+  if(stage==='scored')completed++;
+  else exclusions[stage]++;
+  stages?.set(row.code,stage);
  }
  const funnel={providedRows:universe.length,uniqueReceived:rows.size,duplicateSourceRows,invalidIdentifiers,
   scored:completed,exclusions,rejectionCauseVerified:false,
@@ -56,4 +57,42 @@ function scanCoverage({universe,prescreened,scored}){
  return {funnel,expectedListed:null,uniqueReceived:rows.size,invalidIdentifiers,duplicates:duplicates.size,positivePrices,
   lowerQuartile,groups:[...groups.values()],scope:'source-rows-only'};
 }
-module.exports={scanCoverage};
+function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall}){
+  const seen=new Set(),ambiguous=new Set();
+  for(const row of universe){
+    if(!codeOK(row?.code))continue;
+    if(seen.has(row.code))ambiguous.add(row.code);
+    seen.add(row.code);
+  }
+  const all=universe.filter(s=>codeOK(s?.code)&&!ambiguous.has(s.code)&&typeof s.name==='string'&&s.name.trim()&&
+    !s.sourceConflict&&!s.quoteSourceConflict&&!s.synthetic&&!s.simulated&&
+    !isJunkName(s.name) && !s.name.includes('N') && !s.name.includes('C ') &&
+    (!s.listedDate || listedDaysAgo(s.listedDate) == null || listedDaysAgo(s.listedDate) >= 30) && positive(s.price) && // 上市满30日；备用源无上市日期时放行
+    !s.code.startsWith('30') && !s.code.startsWith('68') && !capTooSmall(s)  // 用户要求：剔除创业板/科创板仅主板 + lj 全模块<40亿不选
+  );
+  // 预筛：换手/涨幅/主力流入/超跌 取并集，控制K线请求数（byDown 专供"筹码峰<11%""低位启动"这类底部条件候选）
+  const byTurnover = all.filter(s=>Number.isFinite(s.turnover)&&s.turnover>=0).sort((a, b) => b.turnover - a.turnover).slice(0, 300);
+  const byInflow = all.filter(s=>Number.isFinite(s.mainInflow)).sort((a, b) => b.mainInflow - a.mainInflow).slice(0, 200);
+  const byPct = all.filter(s => Number.isFinite(s.pct) && s.pct > 0 && s.pct <= 9.5).sort((a, b) => b.pct - a.pct).slice(0, 150);
+  const byDown = all.filter(s => Number.isFinite(s.pct) && s.pct < 0).sort((a, b) => a.pct - b.pct).slice(0, 220); // 跌幅榜：超跌/低位筹码密集
+  const set = new Map();
+  for (const s of [...byTurnover, ...byInflow, ...byPct, ...byDown]) set.set(s.code, s);
+  return {all,set};
+}
+function twoDayTurnover(stock,bars,day){
+ if(!Array.isArray(bars)||bars.length<5||bars.at(-1)?.date!==day)return null;
+ const dated=String(stock.tradeDate??'').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
+ const stamp=stock.vendorQuoteAt??stock.quoteAt;
+ if(stamp!=null&&(!Number.isSafeInteger(stamp)||stamp<=0||stamp>Date.now()||
+    new Date(stamp+28800000).toISOString().slice(0,10)!==day))return null;
+ if(dated?dated!==day:stamp==null)return null;
+ if(!Number.isFinite(stock.turnover)||stock.turnover<0)return null;
+ const previous=bars.at(-2)?.turnover;
+ if(!Number.isFinite(previous)||previous<0)return null;
+ for(let i=0;i<bars.length;i++){
+  const date=bars[i]?.date;
+  if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||i&&date<=bars[i-1].date)return null;
+ }
+ return (stock.turnover+previous)/2;
+}
+module.exports={scanCoverage,prescreenCandidates,twoDayTurnover};

@@ -35,3 +35,19 @@ test('auction failure TTL preserves historical data and retries after fifteen mi
  assert.equal(await c.auctionTicksFor('600000'),null);assert.equal(calls,1);
  instant+=16*60000;assert.equal((await c.auctionTicksFor('600000')).tradeDate,'2026-11-16');assert.equal(calls,2);assert.equal(state.auctionTicks['600000'].failAt,0);
 });
+
+test('early indicative data refreshes on phase transitions and never becomes the final auction',async()=>{
+ const day='2026-11-16',at=minute=>Date.parse(day+'T'+minute+':00+08:00');
+ let instant=at('09:19'),calls=0;
+ class AuctionClock extends Date{static now(){return instant;}}
+ const c=vm.createContext({S:{},NP:{localDate:()=>day},Date:AuctionClock,em:{fetchAuctionTicks:async()=>{
+  calls++;const t=instant<at('09:20')?'09:19':instant<at('09:25')?'09:20':'09:25';
+  return {tradeDate:day,receivedAt:instant,bars:[{t,quoteAt:instant}]};
+ }}});
+ vm.runInContext(fn(server,'auctionTicksFor'),c);
+ assert.equal((await c.auctionTicksFor('600000')).bars[0].t,'09:19');
+ await c.auctionTicksFor('600000');assert.equal(calls,1);
+ instant=at('09:20');assert.equal((await c.auctionTicksFor('600000')).bars[0].t,'09:20');
+ instant=at('09:25');assert.equal((await c.auctionTicksFor('600000')).bars[0].t,'09:25');
+ await c.auctionTicksFor('600000');assert.equal(calls,3);
+});

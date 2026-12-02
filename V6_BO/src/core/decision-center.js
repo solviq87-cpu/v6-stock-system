@@ -244,13 +244,13 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
  const current=receipt&&receipt.day===board.day&&validTime(receipt.receivedAt)&&
   chinaDay(receipt.receivedAt)===board.day&&receipt.receivedAt<=receipt.finishedAt&&receipt.finishedAt<=now;
  const scanState=!receipt?'unconfirmed':!current?'stale':!receipt.observed||!receipt.coverage?.positivePrices?'source-unavailable':
-  receipt.coverage.invalidIdentifiers||receipt.coverage.duplicates||receipt.coverage.positivePrices<receipt.coverage.uniqueReceived?'partial':
+  receipt.coverage.listing?.missing.length||receipt.coverage.listing?.outside.length||receipt.coverage.invalidIdentifiers||receipt.coverage.duplicates||receipt.coverage.positivePrices<receipt.coverage.uniqueReceived?'partial':
   receipt.prescreened!==receipt.scored||receipt.currentHistory!==receipt.prescreened||receipt.evidenceMissing?'partial':'finished';
  const admittedCodes=rows=>policy.enabled===false?[]:rows.filter(r=>r.positionPct<=cap+1e-9).map(r=>r.code);
  board.reviewStudy={...board.reviewStudy,baseline:admittedCodes(board.reviewStudy.baseline),
   without:board.reviewStudy.without.map(r=>({remove:r.remove,codes:admittedCodes(r.top)}))};
  board.scan={scope:'received-universe-and-strategy-prescreen',status:scanState,receipt:receipt||null,
-  enabled:policy.enabled!==false,unassessed:board.unassessed,expectedListed:null,examined:board.examined,validQuotes:board.validQuotes,qualified:board.qualifiedCount,
+  enabled:policy.enabled!==false,unassessed:board.unassessed,expectedListed:current?receipt.coverage?.expectedListed??null:null,examined:board.examined,validQuotes:board.validQuotes,qualified:board.qualifiedCount,
   blockedBeforeRanking:board.examined-board.qualifiedCount,selected:board.cards.length};
  board.scan.outcome=board.cards.length?'selected':policy.enabled===false?'disabled':!board.sessionOpen?'session-closed':
   scanState!=='finished'||board.unassessed>0||board.weather.missing.length?'incomplete':

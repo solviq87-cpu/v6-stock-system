@@ -78,7 +78,7 @@ test('full-A EM uses its own f124 while price time never becomes funds time',()=
 
 test('Sina full-A cannot guess the original date from HH:MM or the local clock',async()=>{
  let calls=0;
- const c=run(em,['fetchAllStocksSina'],{txGet:async()=>Buffer.from(JSON.stringify(calls++?[]:[{
+ const c=run(em,['fetchAllStocksSina','observedFlowNumber'],{txGet:async()=>Buffer.from(JSON.stringify(calls++?[]:[{
   code:'000001',name:'fixture',trade:'9',amount:'100',ticktime:'10:00:00'}])),delay:async()=>{}});
  const [q]=await c.fetchAllStocksSina();
  assert.equal(q.price,9);assert.equal(q.quoteSource,'sina');assert.equal(q.receivedAt,now);

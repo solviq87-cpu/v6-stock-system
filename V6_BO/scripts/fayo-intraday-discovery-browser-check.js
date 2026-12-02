@@ -1,0 +1,101 @@
+'use strict';
+// Two native clients on an isolated backend. Only the quote/news transports,
+// clock and inputs are fixtures. The monitor, journal, permissions, queue,
+// stream and public clients are the real application paths.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {chromium}=require('playwright');
+const {createFixture}=require('../tests/helpers/v6-studio-fixture');
+
+const anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';
+const trigger=`
+const testFile=path.join(__dirname,'discovery-request');
+const testTimer=setInterval(async()=>{
+ if(!fs.existsSync(testFile))return;
+ clearInterval(testTimer);
+ const code='600321',base={code,name:'隔离验收股票',price:10.5,pct:5,speed:1,turnover:5,volume:500000,
+  amount:5e8,floatCap:5e9,mktcap:8e9,mainInflow:3e7,mainPct:6,quoteSource:'eastmoney',
+  quoteMode:'public-live-unverified',canNotify:true,canTrade:true,tradeDate:'2026-12-02'};
+ const setQuotes=()=>{
+  const t=Date.now();S.stocks=[{...base,quoteAt:t-1000,receivedAt:t}];S.stocksAt=t;
+  em.fetchBatchSnapshot=async codes=>codes.includes(code)?[{...base,price:11,pct:10,quoteAt:t-250,receivedAt:t}]:[];
+ };
+ S.candidatePool=[];setQuotes();await tick();
+ const rejectedSignals=S.signals.length;
+ fetchNewsPage=async()=>({data:{fastNewsList:[]}});
+ await refreshNews();setQuotes();await tick();
+ fs.writeFileSync(path.join(__dirname,'discovery-result'),JSON.stringify({rejectedSignals,monitored:monitorCodes.includes(code),freshNews:S.news.riskSnapshot.status}));
+},100);
+`;
+
+function instrument({token,offset}){
+ localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');
+ Object.defineProperty(Navigator.prototype,'onLine',{get:()=>true});
+ const Clock=Date;
+ window.Date=class extends Clock{
+  constructor(...args){super(...(args.length?args:[Clock.now()+offset]));}
+  static now(){return Clock.now()+offset;}
+ };
+ const transport=window.fetch;
+ window.discoveryStream={connected:false,signalAt:null};
+ window.fetch=async(...args)=>{
+  const response=await transport(...args);
+  if(new URL(args[0],location.href).pathname==='/api/stream'&&response.ok){
+   const reader=response.clone().body.getReader();
+   (async()=>{
+    const decoder=new TextDecoder();let tail='';
+    for(;;){
+     const {value,done}=await reader.read();if(done)return;
+     tail=(tail+decoder.decode(value,{stream:true})).slice(-16384);
+     if(tail.includes('\n'))window.discoveryStream.connected=true;
+     if(tail.includes('event: signal')){window.discoveryStream.signalAt=Date.now();return;}
+    }
+   })().catch(()=>{});
+  }
+  return response;
+ };
+}
+(async()=>{
+ const offset=Date.parse('2026-12-02T10:30:00+08:00')-Date.now();
+ const source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
+ assert.equal(source.split(anchor).length,2);
+ const f=await createFixture({count:1,clockOffsetMs:offset,serverSource:source.replace(anchor,anchor+trigger)});
+ let browser;
+ try{
+  browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+  const origin='http://127.0.0.1:'+f.port,clients=[];
+  for(const [width,route] of [[1440,'/#/pulse/overview'],[390,'/m#/opportunities/intraday']]){
+   const context=await browser.newContext({viewport:{width,height:850},serviceWorkers:'block'});
+   await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+   await context.addInitScript(instrument,{token:f.token,offset});
+   const page=await context.newPage();await page.goto(origin+route);
+   const panel=page.getByRole('region',{name:'盘中新机会',exact:true});
+   await panel.getByText(/暂未取得/).waitFor();
+   await page.waitForFunction(()=>window.discoveryStream.connected);
+   clients.push({page,panel,width,route});
+  }
+  fs.writeFileSync(path.join(f.tmp,'discovery-request'),'1');
+  const receipts=await Promise.all(clients.map(async({page,panel,width,route})=>{
+   const stock=panel.getByRole('button',{name:'隔离验收股票 600321',exact:true});
+   await stock.waitFor();const visibleAt=Date.now()+offset;
+   const {items}=(await f.request('/api/state')).body.intradayDiscoveries;
+   assert.equal(items.length,1);const item=items[0];
+   assert.equal(item.code,'600321');assert.equal(item.price,11);assert.equal(await stock.count(),1);
+   assert.match(await panel.innerText(),/原始触发记录/);
+   const signalFrameAt=await page.evaluate(()=>window.discoveryStream.signalAt);
+   assert.ok(signalFrameAt>=item.discoveredAt);
+   return {width,route,visibleAt,delayFromOriginalMs:visibleAt-item.quoteAt,signalFrameAt,
+    code:item.code,signalId:item.signalId,quoteAt:item.quoteAt,receivedAt:item.receivedAt,discoveredAt:item.discoveredAt};
+  }));
+  const result=JSON.parse(fs.readFileSync(path.join(f.tmp,'discovery-result'),'utf8'));
+  assert.deepEqual(result,{rejectedSignals:0,monitored:true,freshNews:'available'});
+  assert.match(f.logs(),/NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE/);
+  assert.match(f.logs(),/入队 1 条/);
+  assert.equal(receipts[0].signalId,receipts[1].signalId);
+  const output={scope:'synthetic isolated session; local loopback only',...result,receipts,queued:true,gatewayAcceptedAt:null};
+  const json=JSON.stringify(output,null,2)+'\n';
+  if(process.env.FAYO_DISCOVERY_REPORT)fs.writeFileSync(process.env.FAYO_DISCOVERY_REPORT,json);
+  process.stdout.write(json);
+ }finally{await browser?.close();await f.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

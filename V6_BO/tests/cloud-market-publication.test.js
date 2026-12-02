@@ -20,7 +20,9 @@ function harness(t,{writeFailure=false}={}){
  const file=path.join(dir,'stocks_snapshot.json'),oldText=JSON.stringify({at:S.stocksAt,rows:original});
  fs.writeFileSync(file,oldText);
  const nativeRequire=createRequire(serverFile);
- const c={S,STOCKS_SNAP_FILE:file,_stocksSnapshotRuntime:null,Map,Date:{now:()=>now},
+ const c={S,STOCKS_SNAP_FILE:file,_stocksSnapshotRuntime:null,Map,Date:class extends Date{static now(){return now;}},
+  exchangeRoster:require('../src/server/exchange-roster').createExchangeRoster(dir),
+  supplementMarketListings:require('../src/server/exchange-roster').createListingSupplement(),
   em:{fetchAllStocks:async()=>rows()},ingestPx:value=>ingested.push(value),_diskFail:()=>errors.push('write-failed'),
   atomicWrite:(target,text)=>{if(writeFailure)return false;fs.writeFileSync(target,text);return true;},
   require:id=>{

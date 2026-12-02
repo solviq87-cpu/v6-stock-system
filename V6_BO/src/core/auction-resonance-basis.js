@@ -52,4 +52,18 @@ function auditAuctionResonanceBasis({auction,stockSnapshotAt,now,calendarDay,exp
     eligibleForAuctionEvidence:true,
     reason:'日期与竞价窗口相符，但仅有系统快照归属日；逐票原始报价和9:25成交额仍未经认证'};
 }
-module.exports={auditAuctionResonanceBasis};
+function finalOpeningEvidence(row,day,now){
+ if(!validDay(day)||!validTime(now)||row?.auctionEvidenceKind!=='provider-opening-field-before-continuous'||
+    !['eastmoney','tencent'].includes(row.quoteSource)||!validTime(row.quoteAt)||!validTime(row.receivedAt)||
+    !Number.isFinite(row.price)||row.price<=0||!Number.isFinite(row.auctionAmount)||row.auctionAmount<=0||
+    !Number.isFinite(row.auctionPct)||row.sourceConflict||row.quoteSourceConflict||row.conflict||
+    row.code!==row.fourteenAuctionEvidence?.code||row.simulated||row.synthetic||row.fixture||row.mock)return null;
+ const cutoff=Date.parse(isoDay(day)+'T09:25:00+08:00'),continuous=cutoff+300000;
+ if(row.quoteAt<cutoff||row.quoteAt>row.receivedAt||row.receivedAt>=continuous||row.receivedAt>now)return null;
+ const original=row.fourteenAuctionEvidence;
+ if(original.quoteAt!==row.quoteAt||original.receivedAt!==row.receivedAt||original.quoteSource!==row.quoteSource||
+    original.price!==row.price||original.amount!==row.auctionAmount||original.pct!==row.auctionPct||
+    /mock|synthetic|fixture|simulat|histor|import/i.test(original.quoteMode||''))return null;
+ return {code:row.code,price:row.price,quoteAt:row.quoteAt,receivedAt:row.receivedAt,source:row.quoteSource,amount:row.auctionAmount};
+}
+module.exports={auditAuctionResonanceBasis,finalOpeningEvidence};

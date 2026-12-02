@@ -297,7 +297,7 @@ export function decisionResonance(state={}, {day,now=Date.now(),ranked=[],quoteI
  if(nextDay===target)add(state.lianbanList,'relay-next','连板接力',nextDay);
  const auction=state.decisionPools?.auction,basis=auction?.auctionEvidence;
  if(readyPool(auction)&&time(auction.asOf)&&auction.asOf<=now&&basis?.eligibleForAuctionEvidence===true&&decisionDay(basis.auctionDay)===target){
-  add(auction.items,'auction','竞价引力',target,row=>row.auctionInputStatus==='auction-snapshot-unverified');
+  add(auction.items,'auction','竞价引力',target,row=>['auction-snapshot-unverified','provider-opening-field'].includes(row.auctionInputStatus));
  }
  // Count strategy membership, never the multiple factors within one strategy.
  return new Map([...byCode].map(([symbol,strategies])=>[symbol,[...strategies.values()]]));

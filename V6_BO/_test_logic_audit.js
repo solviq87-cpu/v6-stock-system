@@ -35,10 +35,13 @@ ok('auctionBlocked 复用同一口径（不再内联日期运算）',
   /const ago = listedDaysAgo\(s\.listedDate\);/.test(S));
 {
   // listedDaysAgo 必须是真·日期差：拿今天和一个跨月的上市日验证
-  const m = SRC.match(/function listedDaysAgo\(ld\)[\s\S]*?\n}/);
+  const m = SRC.match(/function listedDaysAgo\(ld, asOf=Date\.now\(\)\)[\s\S]*?\n}/);
   ok('listedDaysAgo 可提取', !!m);
   if (m) {
     const fn = new Function('return ' + m[0])();
+    const cutoff=Date.parse('2026-12-02T00:01:00+08:00');
+    ok('交易日截止按北京时间使用 ISO 和数字上市日',fn('2026-12-01',cutoff)===1&&fn(20261201,cutoff)===1);
+    ok('超过截止的上市日期和不存在的日历日期保持未知',fn('2026-12-03',cutoff)===null&&fn('2026-02-30',cutoff)===null);
     const now = new Date();
     const d = (n) => {
       const x = new Date(now.getTime() - n * 86400000);

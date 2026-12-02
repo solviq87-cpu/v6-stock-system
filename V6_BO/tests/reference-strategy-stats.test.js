@@ -34,3 +34,11 @@ test('invalid input is safe and response explains count semantics', () => {
   assert.ok(Number.isFinite(result.asOf));
   assert.match(result.note, /不是策略绩效或收益统计/);
 });
+
+test('mixed strategy identity formats conserve the attributed union and reject ambiguous instruments',()=>{
+ const rows=[['SH600000','rule14'],['600000.SH','gpt'],['sh000001','gpt'],['600001/600002','gpt'],['510300','bazi'],['689009','python']];
+ const result=buildReferenceStrategyStats(rows.map(([code,strategy])=>({code,strategy})));
+ assert.equal(result.explicitUnique,1);assert.equal(result.unresolvedRows,4);
+ assert.equal(result.items.rule14.count,1);assert.equal(result.items.gpt.count,1);
+ assert.equal(result.items.bazi.count,null);assert.equal(result.items.python.count,null);
+});

@@ -138,4 +138,28 @@ async function fetchPublicStockStatusEvidence({symbol,date}={}, {now=Date.now,re
  })()]);
  return {schemaVersion:1,source:'public-stock-status-evidence',symbol,status:[dividendEvents,suspensionAnnouncements,priceLimits].some(v=>v.status==='observed-unverified')?'observed-unverified':'unknown',startedAt,observedAt:sampleClock(),requestedDate:date,dividendEvents,suspensionAnnouncements,priceLimits,errors,rawEvidence,requestCount,bounds:{maxRequests:MAX_REQUESTS,maxConcurrency:2,totalTimeoutMs:MAX_TOTAL_MS,maxResponseBytes:MAX_BYTES},uncertainties:['公告和计划不等于逐日交易状态；未出现不证明可交易或非ST','分红送配只覆盖供应商事件范围，不证明不存在所有公司行动','公告原文日期精度保留；knownAt只表示本系统实际收到响应的时间','盘后/跨日限价仅归档；只有目标日盘前实际收到的同日报价才标preopenObserved','供应商时间、完整性和数据许可未获交易所独立认证'],researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false};
 }
-module.exports={fetchPublicStockStatusEvidence,requestPublicStockStatusRaw};
+// One market report covers all symbols. Its publication describes announcements,
+// including expired and future intervals. Absence cannot certify tradability.
+async function fetchSuspensionInventory(day,read=requestPublicStockStatusRaw,now=Date.now){
+ if(!dateOK(day))throw issue('invalid-date','交易日无效');
+ const rows=[],sources=[],seen=new Set();let pages=null,total=null;
+ for(let page=1;page<=MAX_REQUESTS;page++){
+  const url=reportUrl('suspensionAnnouncements','',day,page);
+  const response=await read(url),raw=Buffer.isBuffer(response)?response:response.raw;
+  const at=now(),result=JSON.parse(raw.toString('utf8')).result;
+  if(chinaDay(at)!==day||!result||!Number.isSafeInteger(result.pages)||result.pages<0||result.pages>MAX_REQUESTS||
+    !Number.isSafeInteger(result.count)||result.count<0||!Array.isArray(result.data)||result.data.length>500||
+    page>1&&(result.pages!==pages||result.count!==total))throw issue('incomplete-pagination','停复牌披露范围不完整');
+  pages=result.pages;total=result.count;sources.push({url,sha256:sha(raw),receivedAt:at});
+  for(const r of result.data){
+   const v=record('suspensionAnnouncements',r,r.SECURITY_CODE,at);
+   if(seen.has(v.sourceRecordId))throw issue('duplicate-record','停复牌披露行重复');
+   seen.add(v.sourceRecordId);
+   rows.push({code:v.symbol,from:v.suspendStartTime,to:v.suspendEndTime,expectedResume:v.predictResumeDate,recordId:v.sourceRecordId});
+  }
+  if(page>=Math.max(pages,1))break;
+ }
+ if(rows.length!==total||pages===0&&total!==0)throw issue('incomplete-pagination','停复牌披露总行数不符');
+ return {day,receivedAt:sources.at(-1).receivedAt,source:'eastmoney-suspension-announcements',sources,rows};
+}
+module.exports={fetchPublicStockStatusEvidence,requestPublicStockStatusRaw,fetchSuspensionInventory};

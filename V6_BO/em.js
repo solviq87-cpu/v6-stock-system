@@ -315,7 +315,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
       fundsSource: e.fundsSource || null, fundsMethod: e.fundsMethod || null,
       fundsRetrievedAt: e.fundsRetrievedAt ?? null, fundsSourceTimestamp: e.fundsSourceTimestamp ?? null,
       fundsUnit:e.fundsUnit||null,
-      listedDate: Number.isFinite(Number(e.listedDate)) ? Number(e.listedDate) : 0
+      listedDate: toObservedNumber(e.listedDate)
     };
   });
 }
@@ -1692,7 +1692,7 @@ async function fetchBatchSnapshotTx(codes) {
           volume: scaled(f[6]), amount: scaled(f[37], 1e4), turnover: scaled(f[38]),
           high: scaled(f[33]), low: scaled(f[34]), open: scaled(f[5]), preClose: scaled(f[4]),
           mktcap: scaled(f[45], 1e8), floatCap: scaled(f[44], 1e8),
-          speed: 0, listedDate: 0, mainInflow: null, mainPct: null
+          speed: null, listedDate: null, mainInflow: null, mainPct: null
         });
       }
       completed++;
@@ -1745,13 +1745,13 @@ async function fetchAllStocksSina() {
     } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; break; }
     let arr;
     try { arr = JSON.parse(text); } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; break; }
-    if (!arr || !arr.length) break;
+    if (!Array.isArray(arr) || !arr.length) break;
     for (const d of arr) {
-      const code = d.code;
-      if (!/^\d{6}$/.test(code)) continue;   // 仅过滤非6位代码；8/4/92（北交所）与 688（科创）均保留 = 全量
+      const code = d?.code;
+      if (typeof code !== 'string' || !/^\d{6}$/.test(code)) continue;   // 仅过滤非6位代码；8/4/92（北交所）与 688（科创）均保留 = 全量
       const name = String(d.name || '');
-      const price = +d.trade;
-      const amount = +d.amount;
+      const price = observedFlowNumber(d.trade);
+      const amount = observedFlowNumber(d.amount);
       // ⛔ jj 轮（2026-10-21）：数据源会夹带已退市/未股改股（S 开头、S*ST、退市），这些票
       //    没有真实交易意义，在源头剔除；价格为 0/成交额为 0 的同样剔（停牌无成交）。
       // ⛔⛔ jn 轮（2026-10-21）：ST/*ST 【不再】在源头剔除 —— 2026-04 沪深规则修订后风险警示板
@@ -1764,17 +1764,18 @@ async function fetchAllStocksSina() {
       if (!name || JUNK_NAME_RE.test(name)) continue;
       if (!Number.isFinite(price) || price <= 0) continue;
       if (!Number.isFinite(amount) || amount <= 0) continue;
+      const cap = observedFlowNumber(d.mktcap), floatCap = observedFlowNumber(d.nmc);
       out.push({
         code, name,
         quoteSource:'sina',quoteAt:null,receivedAt:Date.now(),tradeDate:null,
         quoteMode:'public-observation',quoteFreshness:'unknown',canTrade:false,canNotify:false,
         quoteMissingReason:'source-date-unavailable',
-        price, pct: +d.changepercent,
-        volume: +d.volume, amount,
-        turnover: +d.turnoverratio,
-        high: +d.high, low: +d.low, open: +d.open, preClose: +d.settlement,
-        mktcap: +d.mktcap * 1e4, floatCap: +d.nmc * 1e4,
-        speed: 0, listedDate: 0, mainInflow: null, mainPct: null
+        price, pct: observedFlowNumber(d.changepercent),
+        volume: observedFlowNumber(d.volume), amount,
+        turnover: observedFlowNumber(d.turnoverratio),
+        high: observedFlowNumber(d.high), low: observedFlowNumber(d.low), open: observedFlowNumber(d.open), preClose: observedFlowNumber(d.settlement),
+        mktcap: cap === null ? null : cap * 1e4, floatCap: floatCap === null ? null : floatCap * 1e4,
+        speed: null, listedDate: null, mainInflow: null, mainPct: null
       });
     }
     await delay(150);

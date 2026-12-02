@@ -114,6 +114,9 @@ test('the actual quote publisher emits only after real recoverable persistence a
  const source=readFileSync(new URL('../server.js',import.meta.url),'utf8'),take=name=>{const start=source.indexOf('function '+name+'('),end=source.indexOf('\n}',start);assert.ok(start>=0&&end>start);return source.slice(start,end+2);};
  let now=Date.now();const events=[],rows=Array.from({length:100},(_,i)=>({code:String(600000+i),price:10,quoteAt:now,receivedAt:now,quoteSource:'isolated-source',synthetic:true,canTrade:false}));
  const sandbox={require:createRequire(new URL('../server.js',import.meta.url)),Date:class extends Date{static now(){return now;}},Map,_stocksSnapshotRuntime:null,STOCKS_SNAP_FILE:path.join(root,'quotes.json'),em:{fetchAllStocks:async()=>rows},S:{stocks:[],lastPx:new Map()},_diskFail:()=>{},sseSend:type=>events.push(type)};
+ const roster=sandbox.require('./src/server/exchange-roster');
+ sandbox.exchangeRoster=roster.createExchangeRoster(root);
+ sandbox.supplementMarketListings=roster.createListingSupplement();
  const context=vm.createContext(sandbox),runtime=vm.runInContext(take('ingestPx')+'\n'+take('marketSnapshotRuntime')+'\nmarketSnapshotRuntime()',context);
  await runtime.refresh();assert.equal(runtime.status().status,'normal');assert.equal(sandbox.S.stocks,rows);assert.equal(sandbox.S.lastPx.size,0,'read-only fixture data cannot become executable prices');assert.deepEqual(events,['market']);
  await runtime.refresh();assert.deepEqual(events,['market'],'the same persisted version does not create another market event');

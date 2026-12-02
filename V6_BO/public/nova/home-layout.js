@@ -1,5 +1,5 @@
 import {h,button,updateReadout,dateTime,percent,format,createExpiryRepaint} from './ui.js';
-import {POOLS,closeSessionDay,marketOverviewParts,poolStateResult,selectResearchPicks} from './market.js';
+import {listingLabel,intradayDiscoveryPanel,POOLS,closeSessionDay,marketOverviewParts,poolStateResult,selectResearchPicks} from './market.js';
 import {projectHomeSession} from './home-session.mjs';
 import {projectHomePick} from './home-pick-readout.mjs';
 
@@ -66,9 +66,10 @@ function opportunityLists(state,picks,session,editor){
 
 export function createTradingHome(ctx,accountPanel,brief){
  const indexHost=h('div',{class:'fy-home-indices fy-terminal-index'}),climate=h('div',{class:'fy-home-climate'});
+ const coverage=h('p',{class:'fy-muted'});
  const stamp=h('small',{class:'fy-home-stamp'});
  const market=h('section',{class:'fy-home-section fy-home-market','aria-label':'大盘一眼看'},
-  h('header',{},h('h2',{},'大盘一眼看'),stamp),indexHost,climate);
+  h('header',{},h('h2',{},'大盘一眼看'),stamp),indexHost,climate,coverage);
  const detail=h('div',{class:'fy-home-opportunity-detail'}),tabList=h('div',{class:'fy-home-tabs',role:'group','aria-label':'机会类型'});
  // View memory belongs to this mounted route, not whichever route is active later.
  const memory=ctx.viewMemory;
@@ -86,7 +87,7 @@ export function createTradingHome(ctx,accountPanel,brief){
  const featured=h('div',{class:'fy-home-featured','aria-label':'系统精选'});
  let active='ranked';
  const opportunity=h('section',{class:'fy-home-section fy-home-opportunity','aria-label':'今日机会'},
-  h('header',{},h('h2',{},'今日机会'),go),h('p',{class:'fy-muted'},'下方为研究观察，与上方后台正式决策分开。'),featured,tabList,detail);
+  h('header',{},h('h2',{},'今日机会'),go),h('p',{class:'fy-muted'},'下方为研究观察，与上方后台正式决策分开。'),featured,tabList,detail,button('集合竞价与冻结回执',()=>ctx.navigate('opportunities','auction'),'quiet'),intradayDiscoveryPanel(ctx,{preview:true}));
  const riskFacts=h('div',{class:'fy-home-risk-facts'}),portfolio=h('div',{class:'fy-home-portfolio'});
  const positionCount=h('small',{class:'fy-home-position-count'});
  const risk=h('section',{class:'fy-home-section fy-home-risk','aria-label':'风险与持仓'},
@@ -138,6 +139,7 @@ export function createTradingHome(ctx,accountPanel,brief){
   if(!live())return;
   lastPaint=[state,picks,hasAccount,positions];
   const session=sessionOf(state),parts=marketOverviewParts(state,{homeDay:session.day});
+  coverage.textContent=listingLabel(state.exchangeListing);
   stamp.textContent=[session.label,session.day].filter(Boolean).join(' · ');
   stamp.dataset.marketPhase=session.phase;
   stamp.dataset.dataDay=session.day||'';

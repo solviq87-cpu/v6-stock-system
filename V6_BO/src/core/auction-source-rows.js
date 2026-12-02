@@ -1,0 +1,38 @@
+'use strict';
+const {quoteObservationView}=require('./quote-observation-view');
+const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+
+// The opening field and accumulated turnover describe the auction only in the
+// interval after matching and before continuous trading on this exchange day.
+function auctionSourceRows(rows,phase,now,tape){
+ const day=new Date(now+28800000).toISOString().slice(0,10),cutoff=Date.parse(day+'T09:25:00+08:00');
+ const byCode=new Map(),duplicates=new Set();
+ for(const row of rows){
+  if(!row||typeof row.code!=='string'||!/^\d{6}$/.test(row.code))continue;
+  if(byCode.has(row.code))duplicates.add(row.code);
+  else byCode.set(row.code,row);
+ }
+ if(phase===3&&now>=cutoff&&now<cutoff+300000){
+  return [...byCode.values()].filter(row=>{
+   if(duplicates.has(row.code)||!['eastmoney','tencent'].includes(row.quoteSource)||row.listingSupplement||
+      row.suspended===true||row.halt===true||[row.simulated,row.synthetic,row.mock,row.fixture,row.imported].includes(true)||
+      [row.mode,row.quoteMode].some(value=>/mock|fixture|synthetic|simulat|histor|import/i.test(value))||
+      !positive(row.open)||row.price!==row.open||!positive(row.preClose)||!positive(row.amount)||!positive(row.volume))return false;
+   const q=quoteObservationView(row,now);
+   return q.quoteAt>=cutoff&&q.quoteAt<cutoff+300000&&q.receivedAt>=q.quoteAt&&q.receivedAt<=now&&
+     (q.missingReason===null||q.missingReason==='stale-original-time');
+  }).map(row=>({...row,auctionEvidenceKind:'provider-opening-field-before-continuous'}));
+ }
+ if(![1,2].includes(phase)||!tape||tape.day!==day||now<cutoff-600000||now>=cutoff)return [];
+ const start=phase===2?cutoff-300000:cutoff-600000;
+ return (tape.indicativeObserved||[]).filter(r=>r.day===day&&!duplicates.has(r.code)&&r.source==='东方财富竞价分时'&&
+  Number.isSafeInteger(r.quoteAt)&&r.quoteAt>=start&&r.quoteAt<=r.receivedAt&&r.receivedAt<=r.knownAt&&r.knownAt<=now&&
+  now-r.quoteAt<=120000&&positive(r.price)&&positive(r.preClose)).map(r=>{
+   const meta=byCode.get(r.code);
+   return {code:r.code,name:r.name,price:r.price,preClose:r.preClose,open:null,pct:r.openPct,volume:null,amount:null,
+    turnover:null,sector:meta?.sector||null,floatCap:meta?.floatCap??null,mktcap:meta?.mktcap??null,listedDate:meta?.listedDate??null,
+    quoteSource:'eastmoney-auction',quoteAt:r.quoteAt,receivedAt:r.receivedAt,canNotify:false,canTrade:false,
+    auctionEvidenceKind:'indicative-reference'};
+  });
+}
+module.exports={auctionSourceRows};

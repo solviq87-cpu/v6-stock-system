@@ -13,7 +13,8 @@ function normalize(value) {
 
 function buildReferenceStrategyStats(rows, asOf = Date.now()) {
   const source = Array.isArray(rows) ? rows : [];
-  const items = {};
+  const items = {}, union=new Set();
+  let knownRows=0;
   for (const [key, aliases] of Object.entries(DEFINITIONS)) {
     const accepted = new Set(aliases.map(normalize));
     const codes = new Set();
@@ -23,13 +24,18 @@ function buildReferenceStrategyStats(rows, asOf = Date.now()) {
       const raw = row.strategy ?? row.strategyName ?? row.strategyKey ?? row.source;
       if (!accepted.has(normalize(raw))) continue;
       attributedRows++;
-      const code = String(row.code ?? row.symbol ?? '').replace(/\D/g, '').slice(0, 6);
-      if (/^\d{6}$/.test(code)) codes.add(code);
+      const identity=row.code??row.symbol;
+      if(typeof identity!=='string')continue;
+      const input=identity.trim().toUpperCase();
+      try{require('../core/research-calendar-source').symbolExchange(input);}catch{continue;}
+      const code=input.match(/\d{6}/)?.[0];
+      if(!code||!/^(?:60\d{4}|68[89]\d{3}|00[0-3]\d{3}|30[01]\d{3}|(?:43|83|87|88|92)\d{4})$/.test(code)||code.startsWith('689'))continue;
+      codes.add(code);union.add(code);knownRows++;
     }
     items[key] = {
-      count: attributedRows ? codes.size : null,
+      count: codes.size || null,
       attributedRows,
-      status: attributedRows ? 'attributed' : 'unavailable'
+      status: codes.size ? 'attributed' : 'unavailable'
     };
   }
   return {
@@ -37,6 +43,7 @@ function buildReferenceStrategyStats(rows, asOf = Date.now()) {
     source: 'candidatePool-explicit-strategy-attribution',
     asOf: Number.isFinite(Number(asOf)) ? Number(asOf) : Date.now(),
     candidatePoolSize: source.length,
+    explicitUnique:knownRows?union.size:null,unresolvedRows:source.length-knownRows,
     items,
     note: '仅统计候选记录中明确标注的策略来源；未标注不推断归属。该数量不是策略绩效或收益统计。'
   };

@@ -1,0 +1,186 @@
+{
+  "base": "82f93c8e89978db80c3b13d32e0d030384a441d8",
+  "inputSha256": "0497c81188998368cbbc5aa03903b3fce798dee53e28d1a84373ca45bd30d3e4",
+  "received": 5573,
+  "sourceCounts": {
+    "tencent": 5573
+  },
+  "dated": 5573,
+  "flowKnown": 0,
+  "before": {
+    "eligibleScope": 2035,
+    "prescreened": 699
+  },
+  "after": {
+    "eligibleScope": 2035,
+    "prescreened": 552
+  },
+  "onlyOld": 147,
+  "onlyNew": 0,
+  "runtime": "v24.22.3",
+  "timingMs": {
+    "before": [
+      8.466895999999991,
+      2.5497210000000052,
+      2.0004459999999824,
+      1.4102480000000241,
+      1.8899049999999988,
+      2.984661000000017,
+      2.0284619999999904,
+      1.6746629999999811,
+      1.404500000000013,
+      1.4074740000000077,
+      2.6316440000000227,
+      1.7080839999999853,
+      1.8669209999999907,
+      1.4625660000000096,
+      1.610607999999985,
+      1.39181099999999,
+      1.3241889999999898,
+      1.3668030000000044,
+      1.6968560000000252,
+      1.4552249999999844,
+      1.394153000000017
+    ],
+    "after": [
+      11.625568999999984,
+      8.618382999999994,
+      3.040334999999999,
+      3.3175390000000107,
+      3.913669999999996,
+      6.522240000000011,
+      3.448554999999999,
+      2.10312399999998,
+      2.2380859999999814,
+      2.2864879999999914,
+      2.0477809999999863,
+      1.9333799999999997,
+      2.851222000000007,
+      2.0755920000000003,
+      6.6072770000000105,
+      6.927595999999994,
+      2.0295040000000313,
+      2.031616999999983,
+      2.0133299999999963,
+      2.051957000000016,
+      2.116773999999964
+    ]
+  },
+  "historyEvaluationRun": false,
+  "coverage": {
+    "funnel": {
+      "providedRows": 5573,
+      "uniqueReceived": 5573,
+      "duplicateSourceRows": 0,
+      "invalidIdentifiers": 0,
+      "scored": 0,
+      "exclusions": {
+        "ambiguous-source-security": 0,
+        "price-unavailable": 0,
+        "not-prescreened": 5021,
+        "not-scored": 552
+      },
+      "rejectionCauseVerified": false,
+      "anomalies": {
+        "invalidPrescreenRows": 0,
+        "prescreenedOutsideUniverse": 0,
+        "invalidScoredRows": 0,
+        "duplicateScoredRows": 0,
+        "scoredOutsideUniverse": 0,
+        "scoredWithoutPrescreen": 0
+      },
+      "scope": "one-completed-scan-source-rows",
+      "note": "阶段未抵达与实际拒绝原因分开；无原始逐股规则回执时，不推定为风控过严或已错失机会。"
+    },
+    "expectedListed": null,
+    "uniqueReceived": 5573,
+    "invalidIdentifiers": 0,
+    "duplicates": 0,
+    "positivePrices": 5573,
+    "lowerQuartile": 36930000,
+    "groups": [
+      {
+        "dimension": "exchange",
+        "name": "BSE",
+        "received": 357,
+        "positivePrice": 357,
+        "prescreened": 9,
+        "scored": 0,
+        "duplicates": 0
+      },
+      {
+        "dimension": "sector",
+        "name": "未知",
+        "received": 5573,
+        "positivePrice": 5573,
+        "prescreened": 552,
+        "scored": 0,
+        "duplicates": 0
+      },
+      {
+        "dimension": "volume",
+        "name": "有成交量",
+        "received": 5573,
+        "positivePrice": 5573,
+        "prescreened": 552,
+        "scored": 0,
+        "duplicates": 0
+      },
+      {
+        "dimension": "liquidity",
+        "name": "当批成交额低四分位",
+        "received": 1394,
+        "positivePrice": 1394,
+        "prescreened": 9,
+        "scored": 0,
+        "duplicates": 0
+      },
+      {
+        "dimension": "suspension",
+        "name": "未知",
+        "received": 5573,
+        "positivePrice": 5573,
+        "prescreened": 552,
+        "scored": 0,
+        "duplicates": 0
+      },
+      {
+        "dimension": "listingDate",
+        "name": "无上市日期",
+        "received": 5573,
+        "positivePrice": 5573,
+        "prescreened": 552,
+        "scored": 0,
+        "duplicates": 0
+      },
+      {
+        "dimension": "liquidity",
+        "name": "当批其余成交额",
+        "received": 4179,
+        "positivePrice": 4179,
+        "prescreened": 543,
+        "scored": 0,
+        "duplicates": 0
+      },
+      {
+        "dimension": "exchange",
+        "name": "SSE",
+        "received": 2313,
+        "positivePrice": 2313,
+        "prescreened": 275,
+        "scored": 0,
+        "duplicates": 0
+      },
+      {
+        "dimension": "exchange",
+        "name": "SZSE",
+        "received": 2903,
+        "positivePrice": 2903,
+        "prescreened": 268,
+        "scored": 0,
+        "duplicates": 0
+      }
+    ],
+    "scope": "source-rows-only"
+  }
+}

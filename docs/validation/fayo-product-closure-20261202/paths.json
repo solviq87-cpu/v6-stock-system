@@ -1,0 +1,128 @@
+[
+  {
+    "width": 1440,
+    "route": "pulse/overview",
+    "listingDisplayed": true,
+    "heading": "决策模块未启用",
+    "scrollWidth": 1440,
+    "elapsedIncludingSettle": 555,
+    "pageErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "pulse/market-overview",
+    "listingDisplayed": true,
+    "heading": "实时行情",
+    "scrollWidth": 1440,
+    "elapsedIncludingSettle": 549,
+    "pageErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "opportunities/all",
+    "listingDisplayed": true,
+    "heading": "选好的票，直接看",
+    "scrollWidth": 1440,
+    "elapsedIncludingSettle": 521,
+    "pageErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "opportunities/auction",
+    "listingDisplayed": false,
+    "heading": "竞价引力",
+    "scrollWidth": 1440,
+    "elapsedIncludingSettle": 480,
+    "pageErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "opportunities/intraday",
+    "listingDisplayed": false,
+    "heading": "盘中动量",
+    "scrollWidth": 1440,
+    "elapsedIncludingSettle": 436,
+    "pageErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "assets/holdings",
+    "listingDisplayed": false,
+    "heading": "用户确认成交持仓",
+    "scrollWidth": 1440,
+    "elapsedIncludingSettle": 552,
+    "pageErrors": []
+  },
+  {
+    "width": 1440,
+    "route": "pulse/review",
+    "listingDisplayed": false,
+    "heading": "A 股收盘复盘",
+    "scrollWidth": 1440,
+    "elapsedIncludingSettle": 487,
+    "pageErrors": []
+  },
+  {
+    "width": 390,
+    "route": "pulse/overview",
+    "listingDisplayed": true,
+    "heading": "等待决策数据",
+    "scrollWidth": 390,
+    "elapsedIncludingSettle": 619,
+    "pageErrors": []
+  },
+  {
+    "width": 390,
+    "route": "pulse/market-overview",
+    "listingDisplayed": true,
+    "heading": "实时行情",
+    "scrollWidth": 390,
+    "elapsedIncludingSettle": 507,
+    "pageErrors": []
+  },
+  {
+    "width": 390,
+    "route": "opportunities/all",
+    "listingDisplayed": true,
+    "heading": "选好的票，直接看",
+    "scrollWidth": 390,
+    "elapsedIncludingSettle": 543,
+    "pageErrors": []
+  },
+  {
+    "width": 390,
+    "route": "opportunities/auction",
+    "listingDisplayed": false,
+    "heading": "竞价引力",
+    "scrollWidth": 390,
+    "elapsedIncludingSettle": 458,
+    "pageErrors": []
+  },
+  {
+    "width": 390,
+    "route": "opportunities/intraday",
+    "listingDisplayed": false,
+    "heading": "盘中动量",
+    "scrollWidth": 390,
+    "elapsedIncludingSettle": 460,
+    "pageErrors": []
+  },
+  {
+    "width": 390,
+    "route": "assets/holdings",
+    "listingDisplayed": false,
+    "heading": "用户确认成交持仓",
+    "scrollWidth": 390,
+    "elapsedIncludingSettle": 721,
+    "pageErrors": []
+  },
+  {
+    "width": 390,
+    "route": "pulse/review",
+    "listingDisplayed": false,
+    "heading": "A 股收盘复盘",
+    "scrollWidth": 390,
+    "elapsedIncludingSettle": 492,
+    "pageErrors": []
+  }
+]

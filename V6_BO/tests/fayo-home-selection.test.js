@@ -4,8 +4,11 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 // The existing Chromium suite independently checks real DOM/layout behavior.
 const source=fs.readFileSync(path.join(__dirname,'../public/nova/home-layout.js'),'utf8')
  .replace(/^import .*;\r?$/gm,'').replace(/^export function /gm,'function ');
-let projectHomeSession,projectHomePick,createExpiryRepaint;
+const market=fs.readFileSync(path.join(__dirname,'../public/nova/market.js'),'utf8');
+const discovery=market.slice(market.indexOf('export function listingLabel'),market.indexOf('function simpleNavigation')).replace(/^export function /gm,'function ');
+let projectHomeSession,projectHomePick,createExpiryRepaint,readDecisionBoard;
 test.before(async()=>{
+ ({readDecisionBoard}=await import('../public/nova/decision-model.mjs'));
  ({projectHomeSession}=await import('../public/nova/home-session.mjs'));
  ({projectHomePick}=await import('../public/nova/home-pick-readout.mjs'));
  // ui.js has no imports; load its actual ESM bytes without changing the
@@ -28,7 +31,7 @@ const day='2026-11-13',at=Date.parse(day+'T09:25:00+08:00');
 function fixture({role='edit',memory={},hasMemory=true}={}){
  const calls=[],controller=new AbortController();let currentMemory=memory;
  const ctx={role,signal:controller.signal,get viewMemory(){return hasMemory?currentMemory:undefined;},navigate:(...args)=>calls.push(['navigate',...args]),selectStock:(code)=>calls.push(['stock',code])};
- const create=vm.runInNewContext(source+'\ncreateTradingHome',{Date,h,button:(label,onClick)=>h('button',{onClick},label),updateReadout:(node,...children)=>node.replaceChildren(...children),dateTime:String,percent:String,format:String,projectHomeSession,projectHomePick,createExpiryRepaint,
+ const create=vm.runInNewContext(discovery+source+'\ncreateTradingHome',{Date,readDecisionBoard,h,button:(label,onClick)=>h('button',{onClick},label),updateReadout:(node,...children)=>node.replaceChildren(...children),dateTime:String,percent:String,format:String,projectHomeSession,projectHomePick,createExpiryRepaint,
   POOLS:[['relay-first']],closeSessionDay:s=>s.closeSession?.day??null,reviewDate:v=>v||null,marketOverviewParts:()=>({indexAvailability:[],indices:[],sentiment:h('p',{}),environment:h('p',{}),risk:h('p',{}),hasSentiment:true,hasEnvironment:true,hasRisk:true}),
   poolStateResult:(pool,state)=>state.relay,selectResearchPicks:(_state,{native})=>native||{day,items:[]}});
  const home=create(ctx,h('div',{}));const nodes=()=>descendants(home.opportunity);
