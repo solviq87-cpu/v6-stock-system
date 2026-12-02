@@ -28,3 +28,25 @@ test('gateway rejection guides original-link comparison and never claims link in
  assert.equal(probes,1);assert.deepEqual(config,{});
  await assert.rejects(change(input,{...deps,probe:async()=>({status:'unknown'})}),err=>err.gatewayStatus==='unknown'&&/有效回执/.test(err.message));
 });
+
+
+test('explicit webhook drafts are never trimmed or substituted for the saved route',async()=>{
+ const {change}=require('../src/server/feishu-settings');
+ const address=hook('synthetic-exact-address');
+ const config={feishuWebhook:address},env={};
+ const original=JSON.stringify(config);const probes=[];let writes=0;
+ const deps={config,env,authorized:()=>true,binding:()=> 'fixture',revision:()=>0,
+  probe:async(id)=>{probes.push(id);return {status:'accepted',ok:true};},
+  commit:()=>{writes++;throw Error('unexpected write');},verifyIdentity:()=>{throw Error('unexpected identity check');}};
+ for(const webhook of [' '+address,address+' ',address+'\n','\t'+address,' ','\u3000',address+'\u00a0']){
+  await assert.rejects(change({action:'test',channel:'public',webhook},deps),e=>e.code==='INVALID_FEISHU_CREDENTIALS'&&e.statusCode===400&&!e.message.includes(address));
+  await assert.rejects(change({action:'save',channel:'public',webhook,expectedRevision:0},deps),e=>e.code==='INVALID_FEISHU_CREDENTIALS'&&e.statusCode===400);
+ }
+ assert.deepEqual(probes,[]);assert.equal(writes,0);assert.equal(JSON.stringify(config),original);
+ for(const fields of [{},{webhook:''},{webhook:address},{webhook:address+'/'}]){
+  const result=await change({action:'test',channel:'public',...fields},deps);
+  assert.equal(result.stage,'tested');assert.equal(result.gatewayStatus,'accepted');
+ }
+ assert.deepEqual(probes,Array(4).fill('synthetic-exact-address'));
+ assert.equal(JSON.stringify(config),original);assert.equal(writes,0);
+});
