@@ -1,0 +1,173 @@
+"""Collect one dated public A-share listing snapshot. Python standard library only."""
+import argparse
+import datetime as dt
+import gzip
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import tempfile
+import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+import zipfile
+from email.utils import parsedate_to_datetime
+
+CHINA = dt.timezone(dt.timedelta(hours=8))
+SSE = 'https://query.sse.com.cn/sseQuery/commonQuery.do'
+SZSE = 'https://www.szse.cn/api/report/ShowReport'
+BSE = 'https://www.bse.cn/nqxxController/nqxxCnzq.do'
+NS = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def xml_member(archive, name):
+    require(archive.getinfo(name).file_size <= 32_000_000, 'oversize workbook member')
+    xml = archive.read(name)
+    require(b'<!DOCTYPE' not in xml and b'<!ENTITY' not in xml, 'invalid workbook')
+    return ET.fromstring(xml)
+
+
+def shenzhen_rows(body):
+    with zipfile.ZipFile(io.BytesIO(body)) as archive:
+        sheet = xml_member(archive, 'xl/workbook.xml').find(f'{NS}sheets/{NS}sheet')
+        require(sheet is not None and sheet.get('name') == 'A股列表', 'unexpected workbook')
+        shared = []
+        if 'xl/sharedStrings.xml' in archive.namelist():
+            shared = [''.join(item.itertext()) for item in xml_member(archive, 'xl/sharedStrings.xml')]
+        data = xml_member(archive, 'xl/worksheets/sheet1.xml').find(f'{NS}sheetData')
+        header = {}
+        for row in data:
+            cells = {}
+            for cell in row:
+                column = re.fullmatch(r'([A-Z]+)[0-9]+', cell.attrib['r'])[1]
+                value = cell.findtext(f'{NS}v', '')
+                if cell.get('t') == 's':
+                    value = shared[int(value)]
+                elif cell.get('t') == 'inlineStr':
+                    value = ''.join(part.text or '' for part in cell.iter(f'{NS}t'))
+                cells[column] = value
+            if not header:
+                header = {value: key for key, value in cells.items()}
+            else:
+                yield [cells[header[key]] for key in ('板块', 'A股代码', 'A股简称', 'A股上市日期')]
+
+
+def parse_date(value):
+    if re.fullmatch(r'[0-9]{8}', value):
+        return dt.datetime.strptime(value, '%Y%m%d').date().isoformat()
+    return dt.date.fromisoformat(value).isoformat()
+
+
+def collect(day, read):
+    securities, excluded, seen = {}, [], set()
+
+    def add(board, code, name, listed, delisted=None):
+        require(isinstance(code, str) and re.fullmatch(r'[0-9]{6}', code) and name.strip(), 'invalid security')
+        listed = parse_date(listed)
+        if delisted and delisted != '-':
+            delisted = parse_date(delisted)
+        else:
+            delisted = None
+        require(code not in seen, 'duplicate security ' + code)
+        seen.add(code)
+        if listed > day or delisted and delisted <= day:
+            excluded.append([code, 'outside-listing-interval'])
+        elif board == '科创板' and code.startswith('689'):
+            excluded.append([code, '科创板存托凭证'])
+        else:
+            securities[code] = [board, name.strip(), listed, delisted]
+
+    for label, category, board, exchange_board in [('sse-main', '1', '沪市主板', '1'), ('sse-star', '8', '科创板', '2')]:
+        params = {'sqlId': 'COMMON_SSE_CP_GPJCTPZ_GPLB_GP_L', 'COMPANY_STATUS': '2,4,5,7,8',
+                  'STOCK_TYPE': category, 'isPagination': 'true', 'pageHelp.pageSize': '10000',
+                  'pageHelp.pageNo': '1', 'pageHelp.beginPage': '1', 'pageHelp.endPage': '1',
+                  'type': 'inParams', 'STOCK_CODE': '', 'CSRC_CODE': '', 'REG_PROVINCE': ''}
+        data = json.loads(read(label, SSE, params, False, 'https://www.sse.com.cn/assortment/stock/list/share/'))
+        page, rows = data['pageHelp'], data['result']
+        require(page['pageCount'] == page['pageNo'] == 1 and len(rows) == page['total'] > 0, 'incomplete SSE listing')
+        for item in rows:
+            require(item['STOCK_TYPE'] == category and item['LIST_BOARD'] == exchange_board, 'wrong SSE board')
+            add(board, item['A_STOCK_CODE'], item['SEC_NAME_CN'], item['LIST_DATE'], item['DELIST_DATE'])
+
+    params = {'SHOWTYPE': 'JSON', 'CATALOGID': '1110', 'TABKEY': 'tab1', 'PAGENO': '1'}
+    refer = 'https://www.szse.cn/market/product/stock/list/index.html'
+    meta = json.loads(read('szse-meta', SZSE + '/data', params, False, refer))[0]['metadata']
+    require(meta['name'] == 'A股列表' and meta['subname'].strip() == day and meta['tabkey'] == 'tab1', 'stale SZSE report')
+    rows = list(shenzhen_rows(read('szse', SZSE, {'SHOWTYPE': 'xlsx', 'CATALOGID': '1110', 'TABKEY': 'tab1'}, False, refer)))
+    require(len(rows) == meta['recordcount'] > 0, 'incomplete SZSE workbook')
+    for board, code, name, listed in rows:
+        add({'主板': '深市主板', '创业板': '创业板'}[board], code, name, listed)
+
+    index, received, pages, total = 0, 0, None, None
+    while pages is None or index < pages:
+        form = {'page': str(index), 'typejb': 'T', 'xxfcbj[]': '2', 'xxzqdm': '', 'sortfield': 'xxzqdm', 'sorttype': 'asc'}
+        body = read('bse' if not index else f'bse-{index}', BSE, form, True, 'https://www.bse.cn/nq/listedcompany.html')
+        match = re.fullmatch(rb'\s*null\((.*)\);?\s*', body, re.S)
+        require(match, 'invalid BSE page')
+        page = json.loads(match[1])[0]
+        if index == 0:
+            pages, total = page['totalPages'], page['totalElements']
+            require(0 < pages <= 500 and total > 0, 'invalid BSE totals')
+        require(page['number'] == index and page['totalPages'] == pages and page['totalElements'] == total and
+                len(page['content']) == page['numberOfElements'] > 0 and page['lastPage'] == (index == pages - 1), 'incomplete BSE page')
+        for item in page['content']:
+            require(item['xxjsrq'] == day.replace('-', '') and item['xxzqjb'] == 'T' and item['xxfcbj'] == '2', 'wrong BSE scope')
+            add('北交所', item['xxzqdm'], item['xxzqjc'], item['fxssrq'])
+        received += len(page['content'])
+        index += 1
+    require(received == total, 'incomplete BSE listing')
+    return dict(sorted(securities.items())), excluded
+
+
+def archive(root, day):
+    root.mkdir(parents=True, exist_ok=True)
+    target = root / day
+    if target.is_dir():
+        return
+    staging = Path(tempfile.mkdtemp(dir=root, prefix='.collect-'))
+    receipts = []
+
+    def read(label, url, params, post, refer):
+        if post and label != 'bse':
+            time.sleep(1)
+        query = urllib.parse.urlencode(params)
+        request = urllib.request.Request(url if post else url + '?' + query, data=query.encode() if post else None,
+                                         headers={'Referer': refer, 'User-Agent': 'FAYO public listing verification'})
+        with urllib.request.urlopen(request, timeout=15) as response:
+            body = response.read(8_000_001)
+            source_day = parsedate_to_datetime(response.headers['Date']).astimezone(CHINA).date().isoformat()
+        stamp = dt.datetime.now(CHINA)
+        require(len(body) <= 8_000_000 and source_day == day == stamp.date().isoformat(), 'oversize or different-day response')
+        (staging / (label + '.gz')).write_bytes(gzip.compress(body, mtime=0))
+        receipts.append(dict(label=label, url=url, method='POST' if post else 'GET', params=params,
+                             receivedAt=stamp.isoformat(), sha256=hashlib.sha256(body).hexdigest()))
+        return body
+    try:
+        securities, excluded = collect(day, read)
+        payload = dict(schema=1, day=day, receivedAt=int(time.time()*1000), sources=receipts,
+                       securities=securities, excluded=excluded)
+        (staging / 'roster.json').write_text(json.dumps(payload, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+        try:
+            os.rename(staging, target)
+        except OSError:
+            if not (target / 'roster.json').is_file():
+                raise
+    finally:
+        if staging.exists():
+            shutil.rmtree(staging)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('directory', type=Path)
+    args = parser.parse_args()
+    archive(args.directory, dt.datetime.now(CHINA).date().isoformat())

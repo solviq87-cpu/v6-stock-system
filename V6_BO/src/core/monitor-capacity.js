@@ -11,7 +11,24 @@ function heldCodes(accounts) {
   return [...new Set(Object.values(accounts || {}).flatMap(account =>
     Object.keys(account?.positions || {}).filter(code => /^\d{6}$/.test(code))))];
 }
-function monitorPlan(accounts, candidates, sectors, offset = 0, watch = []) {
+const batchCache=new WeakMap();
+function batchDiscoveryCodes(batch){
+  if(!Array.isArray(batch?.rows)||!Number.isSafeInteger(batch.receivedAt)||batch.now<batch.receivedAt||batch.now-batch.receivedAt>90000)return [];
+  const cached=batchCache.get(batch.rows);
+  if(cached?.at===batch.receivedAt)return cached.codes;
+  const seen=new Set(),duplicates=new Set();
+  for(const row of batch.rows){if(seen.has(row?.code))duplicates.add(row?.code);seen.add(row?.code);}
+  const {isJunkName}=require('../../analysis');
+  const codes=batch.rows.filter(row=>row&&typeof row.code==='string'&&/^(?:00|30|60)\d{4}$/.test(row.code)&&
+    !duplicates.has(row.code)&&typeof row.name==='string'&&row.name.trim()&&!isJunkName(row.name)&&
+    quoteUseEligibility(row,batch.receivedAt).canNotify&&
+    [row.pct,row.speed,row.turnover,row.amount,row.floatCap].every(Number.isFinite)&&
+    row.pct>=2&&row.pct<8&&row.speed>0&&row.turnover>=2&&row.turnover<=15&&row.amount>=2e8&&row.floatCap>=35e8)
+    .sort((a,b)=>b.speed-a.speed||a.code.localeCompare(b.code)).map(row=>row.code);
+  batchCache.set(batch.rows,{at:batch.receivedAt,codes});
+  return codes;
+}
+function monitorPlan(accounts, candidates, sectors, offset = 0, watch = [], batch = null) {
   const held = heldCodes(accounts);
   // Normal-sized portfolios retain their existing request order. Oversized
   // portfolios rotate a stable order, without increasing the provider budget.
@@ -34,6 +51,12 @@ function monitorPlan(accounts, candidates, sectors, offset = 0, watch = []) {
   // An optional watch may fill spare places once the existing strategy and
   // holding plan has been allocated. Its quotes are for observation only.
   for (const code of watch) if (requested.size < MONITOR_CAPACITY) requested.add(code);
+  // Discoveries are public-market inputs. A watch-only code retains its read-only role.
+  for(const code of batchDiscoveryCodes(batch)){
+    if(requested.size>=MONITOR_CAPACITY)break;
+    if(requested.has(code)||typeof code!=='string'||!/^\d{6}$/.test(code))continue;
+    requested.add(code);strategyCodes.push(code);optional.add(code);
+  }
   return { codes: [...requested], strategyCodes, held, nextOffset,
     watchRequested: watch.filter(code => requested.has(code)).length, watchTotal: watch.length,
     marketCodes: strategyCodes.filter(code => optional.has(code)),

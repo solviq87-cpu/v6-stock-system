@@ -1,0 +1,104 @@
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const {execFile}=require('node:child_process');
+const dayAt=at=>new Date(at+28800000).toISOString().slice(0,10);
+const boards=new Set(['沪市主板','科创板','深市主板','创业板','北交所']);
+
+function readRoster(root,day){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return null;
+ try{
+  const file=path.join(root,day,'roster.json');
+  if(fs.statSync(file).size>8_000_000)return null;
+  const bytes=fs.readFileSync(file);
+  const data=JSON.parse(bytes);
+  if(data.schema!==1||data.day!==day||!Number.isSafeInteger(data.receivedAt)||dayAt(data.receivedAt)!==day)return null;
+  const labels=new Set();
+  for(const source of data.sources){
+   const at=Date.parse(source.receivedAt);
+   if(!Number.isFinite(at)||at>data.receivedAt||dayAt(at)!==day||!/^[0-9a-f]{64}$/.test(source.sha256)||labels.has(source.label))return null;
+   labels.add(source.label);
+  }
+  if(!['sse-main','sse-star','szse','szse-meta','bse'].every(label=>labels.has(label)))return null;
+  const counts={},codes=new Set();
+  for(const [code,fields] of Object.entries(data.securities)){
+   if(!/^\d{6}$/.test(code)||!Array.isArray(fields)||!boards.has(fields[0])||!fields[1]||
+     !/^\d{4}-\d{2}-\d{2}$/.test(fields[2])||fields[2]>day||fields[3]&&fields[3]<=day)return null;
+   codes.add(code);
+   counts[fields[0]]=(counts[fields[0]]||0)+1;
+  }
+  if(Object.keys(counts).length!==boards.size)return null;
+  return {day,receivedAt:data.receivedAt,codes,counts,sha256:require('node:crypto').createHash('sha256').update(bytes).digest('hex')};
+ }catch{return null;}
+}
+
+function reconcile(roster,universe,day,cutoff){
+ if(!roster||roster.day!==day||!Number.isSafeInteger(cutoff)||roster.receivedAt>cutoff||dayAt(cutoff)!==day)return null;
+ const observed=new Set(universe.map(row=>row?.code).filter(code=>typeof code==='string'&&/^\d{6}$/.test(code)));
+ const missing=[...roster.codes].filter(code=>!observed.has(code));
+ const outside=[...observed].filter(code=>!roster.codes.has(code)).sort();
+ return {day,receivedAt:roster.receivedAt,sha256:roster.sha256,byBoard:roster.counts,listed:roster.codes.size,
+  matched:roster.codes.size-missing.length,missing,outside};
+}
+
+// Count only a dated, actually acquired batch. The archive can arrive after
+// the batch for a retrospective display; a frozen scan uses reconcile's cutoff.
+function quoteCounts(roster,rows,batchAt){
+ const {quoteObservationView}=require('../core/quote-observation-view');
+ const byCode=new Map(),conflicts=new Set();
+ for(const row of rows){
+  if(!roster.codes.has(row?.code))continue;
+  if(byCode.has(row.code))conflicts.add(row.code);
+  else byCode.set(row.code,row);
+ }
+ const totals={matched:byCode.size,absent:roster.codes.size-byCode.size,conflict:0,unknown:0,priorDay:0,dated:0,
+  rising:0,falling:0,flat:0,changeUnknown:0};
+ const times=[];
+ for(const [code,row] of byCode){
+  const q=quoteObservationView(row,batchAt);
+  if(conflicts.has(code)||q.missingReason==='conflicting-quote-evidence'){totals.conflict++;continue;}
+  if(!q.quoteSource||!q.quoteAt||!q.receivedAt||q.receivedAt>batchAt||q.quoteAt>q.receivedAt||
+     !Number.isFinite(row.price)||row.price<=0||[row.mode,row.quoteMode,row.quoteSource].some(v=>/mock|fixture|synthetic|simulat/i.test(v))||
+     [row.simulated,row.fixture,row.mock,row.synthetic].includes(true)){totals.unknown++;continue;}
+  if(dayAt(q.quoteAt)!==roster.day){totals.priorDay++;continue;}
+  totals.dated++;times.push(q.quoteAt);
+  if(!Number.isFinite(row.pct))totals.changeUnknown++;
+  else if(row.pct>0)totals.rising++;else if(row.pct<0)totals.falling++;else totals.flat++;
+ }
+ return {totals,times:times.sort((a,b)=>a-b)};
+}
+
+// Driven by the existing market timer. A completed daily acquisition is immutable.
+function createExchangeRoster(app){
+ const root=path.join(app,'data','exchange-roster');
+ let snapshot=null,lastAttempt=0,inFlight=false,cachedBatch=null,checkedDay=null,checkedAt=0;
+ function forDay(day){
+  if(snapshot?.day!==day&&(checkedDay!==day||Date.now()-checkedAt>=10000)){
+   checkedDay=day;checkedAt=Date.now();snapshot=readRoster(root,day);
+  }
+  return snapshot;
+ }
+ function refresh(session,now=Date.now()){
+  const day=dayAt(now);
+  if(!session.openDay||session.day!==day.replaceAll('-','')||session.minute<8*60||inFlight||now-lastAttempt<3600000||forDay(day))return;
+  inFlight=true;lastAttempt=now;
+  execFile('python3',[path.join(app,'scripts','exchange-roster.py'),root],{timeout:240000},error=>{
+   inFlight=false;checkedDay=null;
+   if(error||!forDay(day))console.warn('[名册] 当日交易所名册未完成，挂牌分母待核验');
+  });
+ }
+ function display(day,rows,batchAt,now){
+  const roster=forDay(day);
+  if(!roster||roster.receivedAt>now)return null;
+  const result={day,receivedAt:roster.receivedAt,listed:roster.codes.size,byBoard:roster.counts,sha256:roster.sha256};
+  if(!Array.isArray(rows)||!rows.length||!Number.isSafeInteger(batchAt)||batchAt>now||dayAt(batchAt)!==day)return result;
+  if(cachedBatch?.rows!==rows||cachedBatch.at!==batchAt||cachedBatch.roster!==roster)
+   cachedBatch={rows,at:batchAt,roster,...quoteCounts(roster,rows,batchAt)};
+  const {times,totals}=cachedBatch;
+  let lo=0,hi=times.length;
+  while(lo<hi){const mid=(lo+hi)>>>1;if(times[mid]<now-15000)lo=mid+1;else hi=mid;}
+  return {...result,quotes:{...totals,batchAt,evaluatedAt:now,within15s:times.length-lo,olderThan15s:lo}};
+ }
+ return {forDay,refresh,display};
+}
+module.exports={createExchangeRoster,reconcile,readRoster,quoteCounts};

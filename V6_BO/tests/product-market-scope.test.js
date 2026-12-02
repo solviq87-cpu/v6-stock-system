@@ -1,0 +1,58 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {reconcile,quoteCounts}=require('../src/server/exchange-roster');
+const {monitorPlan}=require('../src/core/monitor-capacity');
+const {intradayDiscoveries}=require('../src/core/intraday-discoveries');
+const {createAuctionDisplay}=require('../src/research/auction-display');
+const day='2026-12-02',at=Date.parse(day+'T09:25:00+08:00');
+const row=(code,extras={})=>({code,name:'研究股票',price:10,quoteAt:at-1000,receivedAt:at,quoteSource:'eastmoney',
+ canTrade:true,canNotify:true,pct:4,speed:1,amount:3e8,floatCap:4e9,turnover:3,...extras});
+
+test('exchange join uses identities and acquisition cutoff; quote categories conserve the roster',()=>{
+ const rows=[row('600001',{pct:0}),row('600002'),row('600002'),row('600003',{quoteAt:null}),row('600004',{quoteAt:at-86400000}),row('000001')];
+ const roster={codes:new Set(['600001','600002','600003','600004','600005']),day,receivedAt:at,counts:{}};
+ const result=reconcile(roster,rows,day,at);
+ assert.deepEqual(result.missing,['600005']);assert.deepEqual(result.outside,['000001']);
+ assert.equal(result.matched,4);assert.equal(result.listed,5);assert.equal(reconcile(roster,rows,day,at-1),null);
+ const {totals}=quoteCounts(roster,rows,at);
+ assert.equal(totals.absent+totals.conflict+totals.unknown+totals.priorDay+totals.dated,result.listed);
+ assert.deepEqual([totals.absent,totals.unknown,totals.priorDay,totals.conflict,totals.flat],[1,1,1,1,1]);
+});
+
+test('public batch changes can enter the original strategy patrol with no premarket selection',()=>{
+ const rows=[row('600001'),row('600003',{speed:null}),row('600004',{quoteAt:at-15001}),row('600005',{canTrade:false}),
+  row('600006'),row('600006'),row('600008',{name:'*ST案例'})];
+ const batch={rows,now:at,receivedAt:at};
+ const plan=monitorPlan({},[],[],0,['600009'],batch);
+ assert.deepEqual(plan.strategyCodes,['600001']);assert.deepEqual(plan.marketCodes,['600001']);assert.deepEqual(plan.codes,['600009','600001']);
+ assert.deepEqual(monitorPlan({},[],[],0,[],{...batch,now:at+90001}).codes,[]);
+ const base={publicMarketDiscovery:true,code:'600001',name:'研究股票',signalId:'example',type:'趋势票',ts:at,
+  quoteAt:at-1000,receivedAt:at,qualityEvidence:{canNotify:true},price:10,quoteSource:'eastmoney',evidenceArchiveStatus:'archived'};
+ const signals=[base,{...base,signalId:'new',ts:at+1000},{...base,code:'600002',publicMarketDiscovery:false},
+  {...base,code:'600003',evidenceArchiveStatus:'unavailable'},{...base,code:'600004',quoteAt:at-15001}];
+ assert.deepEqual(intradayDiscoveries(signals,day,at+1000).items.map(r=>[r.code,r.signalId]),[['600001','new']]);
+});
+
+test('auction freezes the observations actually known by 09:25 and restores identical bytes after late evidence',async t=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-auction-cutoff-'));
+ t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
+ let now=at-60000;
+ const options={directory,clock:()=>now,readSeals:async()=>[],readPrint:async()=>null,
+  readIndicative:async code=>({code,tradeDate:day,quoteSource:'eastmoney-auction',preClose:10,receivedAt:now,
+   bars:[{quoteAt:now-1000,price:10.5}]}),listingForDay:()=>({codes:new Set(['600001']),receivedAt:at+1})};
+ const read=createAuctionDisplay(options);
+ const params={day,previousDay:'2026-12-01',previousWatch:{day:'2026-12-01',knownAt:now-86400000,items:[{code:'600001',name:'研究股票'}]}};
+ const visit=(fn,minute,index)=>fn({...params,session:{day:'20261202',trading:true,minute},index});
+ visit(read,564);await new Promise(resolve=>setImmediate(resolve));
+ now=at+2000;
+ const snapshot=visit(read,565).cutoffReceipt;
+ assert.equal(snapshot.indicativeRecords,1);assert.equal(snapshot.finalEvidenceCount,0);assert.equal(snapshot.expectedListed,null);
+ assert.equal(snapshot.recordedAt,now);
+ const file=path.join(directory,day+'.cutoff.json'),bytes=fs.readFileSync(file,'utf8');
+ now=at+300000;
+ const late={day,knownAt:now,tiers:[{name:'1进2',members:[{code:'600001',name:'研究股票',firstSeal:'09:25:00'}]}]};
+ const recovered=visit(createAuctionDisplay(options),570,late);
+ assert.deepEqual(recovered.cutoffReceipt,snapshot);assert.equal(recovered.items[0].knownAt,now);
+ assert.equal(fs.readFileSync(file,'utf8'),bytes);
+});

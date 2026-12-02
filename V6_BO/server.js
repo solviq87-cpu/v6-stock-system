@@ -4009,6 +4009,7 @@ function loadAuctionSnapshot() {
 // ⛔ 渠道健壮性（fw 轮）：全A快照 / 涨停池快照的落盘与冷启动恢复。
 //    云端实例冷启动或被平台回收后，若行情源出网不稳，S.stocks / S.ztPool 会一直空到某次 fetch 成功，
 //    面板与推送整段显 0。这里把每次成功拉到的最后一份好快照落到磁盘，启动即读回，至少先有数据。
+const exchangeRoster = require('./src/server/exchange-roster').createExchangeRoster(__dirname);
 const STOCKS_SNAP_FILE = path.join(__dirname, 'stocks_snapshot.json');
 const ZTPOOL_SNAP_FILE = path.join(__dirname, 'ztPool_snapshot.json');
 const SECTORS_FILE = path.join(__dirname, 'sectors.json');
@@ -5484,6 +5485,11 @@ async function rebuildPool({follow = false} = {}) {
   if (beforeCapN > POOL_CAP) console.log(`[pool] 过闸 ${beforeCapN} 只，按最终顺序取前 ${POOL_CAP} 只入池（池上限）`);
   const stages=new Map();
   const coverage=scanCoverage({universe,prescreened:codes,scored},stages);
+  const listing=require('./src/server/exchange-roster').reconcile(exchangeRoster.forDay(tradeKey),universe,tradeKey,universeReceivedAt);
+  if(listing){
+    coverage.listing=listing;coverage.expectedListed=listing.listed;
+    for(const code of listing.missing)stages.set(code,'listed-without-source-row');
+  }
   for(const row of picked)if(stages.get(row.code)==='scored')stages.set(row.code,'published');
   const scanReceipt = {
     coverage,
@@ -6647,7 +6653,7 @@ async function tick() {
     let watch = [];
     try { watch = fastStockWatch.read().map(item => item.code); }
     catch { /* A damaged optional watch must not stop the holding patrol. */ }
-    const plan = monitorPlan(PAPER, S.candidatePool, S.sectors, S.loop.monitorNextOffset, watch);
+    const plan = monitorPlan(PAPER, S.candidatePool, S.sectors, S.loop.monitorNextOffset, watch, {rows:S.stocks,receivedAt:S.stocksAt,now:Date.now()});
     const codes = plan.codes;
     monitorCodes = plan.strategyCodes;
     S.loop.monitorNextOffset = plan.nextOffset;
@@ -6889,6 +6895,7 @@ async function tick() {
           learningSignalExtra(a, { sector: a.sector || '', mainPct: a.mainPct ?? null, pushNo: a.pushNo || 1 }));
         if (_fz) a._fz = _fz;   // 学后胜率：文案与闸门用同一个数
       } catch {}
+      a.publicMarketDiscovery=plan.marketCodes.includes(a.code);
       const frozenSignal=captureProductionSignal(a,a.originalQuote||a,krowsOf(a.code),
         {recordKind:'trigger',funds:S.inflowHistory.get(a.code)||[],metrics:a.ruleInputs||null,
           news:{goodHit:newsSupportsCode(a.code),badHit:newsWarnsCode(a.code),originalEvidence:null}});
@@ -12425,7 +12432,7 @@ const sessionIndices=require('./src/core/session-index-feed').createSessionIndex
   primary:()=>em.fetchIdxRt(),onUpdate:indices=>{S.idxRt=indices;}
 });
 const readAuctionDisplay=require('./src/research/auction-display').createAuctionDisplay({
-  directory:path.join(__dirname,'data','auction-observations'),canPersist:()=>!isReplica(),readIndicative:em.fetchAuctionTicks
+  directory:path.join(__dirname,'data','auction-observations'),listingForDay:day=>exchangeRoster.forDay(day),canPersist:()=>!isReplica(),readIndicative:em.fetchAuctionTicks
 });
 const closingCardSnapshots=require('./src/core/closing-card-snapshot').createClosingCardSnapshot({file:path.join(__dirname,'data','closing-card-snapshots.json'),onError:code=>console.error('[closing-cards] '+code)});
 function marketCardContext(){const session=marketDisplaySession();return {session,sourceDay:marketDisplayState().meta.snapshotDay};}
@@ -12837,8 +12844,11 @@ function sharedMarketRead(kind,edit) {
   const day=require('./src/core/closing-card-snapshot').closeDisplayDay(session,previousResearchDay);
   if(day&&process.env.V6_ISOLATED_BOOT_SMOKE!=='1')void marketRecovery().tick().catch(()=>{});
   const state=marketCardState(kind,kind==='state'?buildDashboardState(edit):buildMobileDigest(edit));
+  state.exchangeListing=exchangeRoster.display(day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),S.stocks,S.stocksAt,Date.now());
   state.dabanke=sharedDabanke(session,day);
   state.auctionObservations=sessionAuctionDisplay(session,day,state.marketRecovery);
+  state.intradayDiscoveries=require('./src/core/intraday-discoveries').intradayDiscoveries(S.signals,
+    day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),Date.now());
   const today=require('./src/core/limit-reason-evidence').normalizeDay(session.day);
   // Reading existing research is independent of dispatching supplier requests.
   if(edit&&session.trading&&(!day||day===today))state.indexWindowResearch=indexWindowResearch.view(Date.now());
@@ -14015,16 +14025,17 @@ async function intradayStrongScan(opts = {}) {
   const cacheKey = board + ':' + max;
   const cache = _intradayStrongCache.get(cacheKey) || { ts: 0, data: null, busy: false };
   _intradayStrongCache.set(cacheKey, cache);
+  const sourceBatch=S.stocks;
   if (cache.busy) {
-    return { ...(cache.data || { asOf: now, count: 0, total: 0, items: [] }), board,
+    return { ...(cache.batch===sourceBatch&&cache.data || { asOf: now, count: 0, total: 0, items: [] }), board,
       status: 'computing', note: '正在计算...' };
   }
-  if (!force && cache.data && (now - cache.ts) < INTRADAY_STRONG_CACHE_MS) return cache.data;
+  if (!force && cache.batch===sourceBatch && cache.data && (now - cache.ts) < INTRADAY_STRONG_CACHE_MS) return cache.data;
   cache.busy = true;
   try {
     const stocks = (S.stocks || []).filter(s => s && s.code && s.name && s.price > 0 && !A.isJunkName(s.name));
     if (!stocks.length) {
-      cache.ts = now;
+      cache.batch=sourceBatch;cache.ts = now;
       cache.data = { asOf: now, board, status: 'unavailable', count: 0, total: 0, items: [], note: '行情未就绪' };
       return cache.data;
     }
@@ -14204,7 +14215,8 @@ async function intradayStrongScan(opts = {}) {
       sectorView,
       note: `扫描 ${stocks.length} 只，候选 ${candidates.length} 只，展示 TOP ${top.length}；量价异动 + 主力资金 + 板块热度 + 技术位置综合评分。`
     };
-    cache.ts = now;
+    if(S.stocks!==sourceBatch)return {board,status:'computing',items:[],note:'全市场行情已更新，等待同批策略结果'};
+    cache.batch=sourceBatch;cache.ts = now;
     cache.data = data;
     return data;
   } catch (e) {
@@ -21727,6 +21739,7 @@ const _httpBootstrap = createDashboardServer({
       let displayWarmDay='';
       const displaySnapshotTimer=setInterval(()=>{try{
         const session=marketDisplaySession();marketDisplayState();
+        if(!isReplica())exchangeRoster.refresh(session);
         const closedDay=require('./src/core/closing-card-snapshot').closeDisplayDay(session,previousResearchDay);
         sharedDabanke(session,closedDay);
         if(session.trading)sessionAuctionDisplay(session,closedDay,marketRecovery().display());

@@ -142,7 +142,7 @@ export function createDecisionBrief(ctx) {
       scanShown=receipt?.finishedAt??'missing';scanBody.replaceChildren();
       const coverage=receipt?.coverage;
       scanBody.append(h('p',{},coverage?'源端去重 '+coverage.uniqueReceived+' · 正价格 '+coverage.positivePrices+
-        ' · 重复身份 '+coverage.duplicates+' · 无效身份 '+coverage.invalidIdentifiers+' · 应覆盖的挂牌证券总数未知。':'尚无原扫描覆盖回执。'));
+        ' · 重复身份 '+coverage.duplicates+' · 无效身份 '+coverage.invalidIdentifiers+(coverage.listing?' · 同日三所挂牌 '+coverage.listing.listed+' · 名册内收到 '+coverage.listing.matched+' · 缺行情 '+coverage.listing.missing.length+' · 名册外 '+coverage.listing.outside.length:' · 应覆盖的挂牌证券总数未知。'):'尚无原扫描覆盖回执。'));
       if(coverage)for(const facet of [['exchange','交易所'],['sector','板块'],['liquidity','成交额分组'],['suspension','停牌状态'],['listingDate','上市日期']]){
         const rows=coverage.groups.filter(row=>row.dimension===facet[0]);
         scanBody.append(h('details',{},h('summary',{},facet[1]),...rows.map(row=>h('p',{},row.name+' · 收到 '+row.received+

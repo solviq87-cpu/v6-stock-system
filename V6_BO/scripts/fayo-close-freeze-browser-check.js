@@ -82,6 +82,12 @@ const { chromium } = require('playwright'),
         '2.00',
     );
     assert.equal(await price(desktop), '1.00');
+    async function assertFrozenConflict(page) {
+      const facts=await page.locator('#pulse [data-conflicting-quotes]').first().textContent();
+      assert.match(facts,/候选池快照 2\.00/);
+      assert.match(facts,/一进二 99\.00/);
+      assert.equal(await page.locator('#pulse .fy-stock-meta>small').first().textContent(),'价格未知');
+    }
     f.setTime('15:00:00');
     for (const page of [phone, desktop]) {
       await page.locator('#refresh').click();
@@ -90,11 +96,11 @@ const { chromium } = require('playwright'),
           document.querySelector('#relay [data-field="price"]>strong')
             ?.textContent === '99.00',
       );
-      assert.equal(await price(page), '2.00');
+      await assertFrozenConflict(page);
     }
     // A third client has no browser snapshot or prior local state.
     const third = await pageAt(390);
-    assert.equal(await price(third), '2.00');
+    await assertFrozenConflict(third);
     for (const [width, page] of [
       [320, phone],
       [390, third],

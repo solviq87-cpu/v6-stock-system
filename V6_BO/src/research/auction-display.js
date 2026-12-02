@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{randomUUID}=require('node:crypto');
 const {requestResearchBytes}=require('../core/research-curl-bytes');
+const cutoffArchive=require('./auction-cutoff');
 const {timestamp}=require('../core/public-market');
 const {normalizeDay}=require('../core/limit-reason-evidence');
 const symbol=code=>/^(?:60|68)\d{4}$/.test(code)?'sh'+code:/^(?:00|30)\d{4}$/.test(code)?'sz'+code:null;
@@ -56,7 +57,7 @@ async function fetchSeals(day){
   return thsSeals(reply,day,at);
 }
 
-function createAuctionDisplay({directory,canPersist=()=>true,clock=Date.now,readPrint=fetchPrint,readSeals=fetchSeals,readIndicative}={}){
+function createAuctionDisplay({directory,canPersist=()=>true,clock=Date.now,readPrint=fetchPrint,readSeals=fetchSeals,readIndicative,listingForDay}={}){
   let state=null;
   function valid(r,day){
     const seal=['同花顺涨停聚焦','打板客连板梯队'].includes(r?.sealSource);
@@ -83,7 +84,7 @@ function createAuctionDisplay({directory,canPersist=()=>true,clock=Date.now,read
   }
   function sessionState(day){
     if(state?.day===day)return state;
-    state={day,dirty:false,saveAfter:0,rows:new Map(),attempts:new Map(),indicative:new Map(),nextIndicative:0,nextSeal:0,sealBusy:false,printBusy:false,channels:{}};
+    state={day,frozen:cutoffArchive.load(directory,day),firstObservedAt:null,series:[],freezeRetry:0,dirty:false,saveAfter:0,rows:new Map(),attempts:new Map(),indicative:new Map(),nextIndicative:0,nextSeal:0,sealBusy:false,printBusy:false,channels:{}};
     if(directory){
       try{const file=path.join(directory,day+'.json');
         if(fs.statSync(file).size<256*1024)for(const r of JSON.parse(fs.readFileSync(file,'utf8')))if(valid(r,day))state.rows.set(r.code,r);
@@ -95,6 +96,7 @@ function createAuctionDisplay({directory,canPersist=()=>true,clock=Date.now,read
     if(normalizeDay(day)!==day||!day)return null;
     const s=sessionState(day),now=clock(),at=cutoff(day);
     const live=session.trading&&normalizeDay(session.day)===day&&network;
+    if(live&&now>=at-600000&&now<at&&s.firstObservedAt===null)s.firstObservedAt=now;
     const seeds=new Map();
     if(index?.day===day&&index.knownAt>=at&&index.knownAt<=now){
       const seals=[];
@@ -122,8 +124,11 @@ function createAuctionDisplay({directory,canPersist=()=>true,clock=Date.now,read
         const bar=q.bars?.at(-1);
         if(!finitePositive(bar?.price)||!Number.isSafeInteger(bar.quoteAt)||bar.quoteAt<at-600000||bar.quoteAt>=at||
           bar.quoteAt>q.receivedAt||knownAt-bar.quoteAt>120000)return;
-        s.indicative.set(code,{code,name,day,quoteAt:bar.quoteAt,knownAt,price:bar.price,
-          openPct:Math.round((bar.price/q.preClose-1)*10000)/100,source:'东方财富竞价分时'});
+        const old=s.indicative.get(code);
+        if(old&&(bar.quoteAt<old.quoteAt||bar.quoteAt===old.quoteAt&&bar.price===old.price))return;
+        const observation={code,name,day,quoteAt:bar.quoteAt,knownAt,receivedAt:q.receivedAt,price:bar.price,
+          openPct:Math.round((bar.price/q.preClose-1)*10000)/100,source:'东方财富竞价分时'};
+        s.series.push(observation);s.indicative.set(code,observation);
       })).finally(()=>{s.indicativeBusy=false;});
     }
     if(live&&now>=at&&!s.sealBusy&&now>=s.nextSeal){
@@ -149,9 +154,19 @@ function createAuctionDisplay({directory,canPersist=()=>true,clock=Date.now,read
       }
     }
     if(s.dirty)update(s,[]);
+    if(live&&now>=at&&s.firstObservedAt!==null&&!s.frozen&&directory&&canPersist()&&now>=s.freezeRetry){
+      try{
+        const roster=listingForDay?.(day);
+        const listing=roster&&roster.receivedAt<=at?{day,listed:roster.codes.size,receivedAt:roster.receivedAt,sha256:roster.sha256}:null;
+        s.frozen=cutoffArchive.freeze(directory,{schema:1,day,cutoffAt:at,recordedAt:now,firstObservedAt:s.firstObservedAt,
+          listing,indicative:s.series,finalEvidence:[...s.rows.values()].filter(row=>row.knownAt<=at),
+          qualifiedCandidates:null,scope:'observed-securities-only'});
+        if(!s.frozen)throw Error('missing frozen receipt');
+      }catch{s.freezeRetry=now+30000;console.error('[auction-display] 截止回执待核验');}
+    }
     const all=[...s.rows.values()];
     const items=all.filter(r=>r.sealSource||r.openPct>=2).sort((a,b)=>Number(!!b.sealSource)-Number(!!a.sealSource)||(b.openPct??-Infinity)-(a.openPct??-Infinity)||(b.amountYuan||0)-(a.amountYuan||0)||a.code.localeCompare(b.code));
-    return {day,items,indicative:now<at?[...s.indicative.values()].filter(r=>now-r.quoteAt<=120000&&r.openPct>=2).sort((a,b)=>b.openPct-a.openPct):[],printCount:all.filter(r=>r.source).length,channels:{...s.channels},
+    return {day,items,cutoffReceipt:cutoffArchive.cutoffSummary(s.frozen),indicative:now<at?[...s.indicative.values()].filter(r=>now-r.quoteAt<=120000&&r.openPct>=2).sort((a,b)=>b.openPct-a.openPct):[],printCount:all.filter(r=>r.source).length,channels:{...s.channels},
       phase:now<at?'before-match':'matched',scope:'09:25 封板及昨日梯队高开观察',canTrade:false,canNotify:false};
   };
 }
