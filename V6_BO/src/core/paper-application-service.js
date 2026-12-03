@@ -13,6 +13,7 @@ const {createRejectionAudit}=require('./rejection-audit');
 const {resolveEvidence,planEvidenceImport}=require('./imported-risk-evidence');
 const {createFillEvidence,fillEvidenceOf}=require('./paper-fill-evidence');
 const {projectPaperPositionReadout}=require('./paper-account-readout');
+const {directoryHandle,sameEntry}=require('./private-output-directory');
 const {openingReconciliationEvidence,pendingBuyOrderBudget,assertAccountReconciliation,reconcileAccountSnapshot,defensiveStatus,appendDefensiveEvent}=require('./account-safety-state');
 const runtimeTrace=require('./runtime-trace');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -117,6 +118,20 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   if(result.noChange)return result.snapshot;
   return publish(result.snapshot,s?.revision||0,result.validateBeforeWrite);
  });}
+ function stagedTransaction(account,order,event,date,prefix){
+  const parentPath=path.dirname(file),parent=directoryHandle(parentPath);let stage,owned,directory;
+  try{
+   parent.check();stage=fs.mkdtempSync(parent.path(prefix));owned=fs.lstatSync(stage);
+   const logicalStage=path.join(parentPath,path.basename(stage));directory=directoryHandle(stage,logicalStage);
+   if(directory.owned.dev!==owned.dev||directory.owned.ino!==owned.ino)throw Error('账户成交暂存目录已变化');
+   directory.check();const accountFile=directory.path('account.json');fs.writeFileSync(accountFile,JSON.stringify(account),{mode:0o600,flag:'wx'});
+   const result=createPaperAccountLedger(accountFile).transact(order,event,date);
+   parent.check();directory.check();return result;
+  }finally{
+   if(owned)try{parent.retained();if(sameEntry(stage,owned)){fs.rmSync(stage,{recursive:true,force:true});parent.sync();}}catch{}
+   if(directory)directory.close();parent.close();
+  }
+ }
  function evidenceFormat(s){if(s.fillEvidenceVersion===undefined){s.fillEvidenceVersion=1;s.legacyFillEvidenceCount=s.account.events.length;}}
  function initialize(cash){if(typeof cash!=='number'||!Number.isFinite(cash)||cash<=0||cash>1e12)throw Error('初始资金无效');return mutate(s=>{if(s)throw Error('账户已经存在');const account={schemaVersion:1,cash,positions:{},events:[],eventHashes:{}};account.fingerprint=ledgerHash(account);return {snapshot:{schemaVersion:1,initialCash:cash,feePolicy:{...feePolicy},account,orders:{},reconciliationOpening:openingReconciliationEvidence(account,{kind:'empty-initialization',at:clock()}),paperOnly:true,brokerConnected:false}};});}
  function feeFor(s,side,quantity,price,date,priorFills=[]){return tradingFees({side,quantity,price,tradeDate:date,policy:s.feePolicy,schedules:s.feeSchedules||null,priorFills});}
@@ -314,8 +329,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   const events=[...item.events,event],state=reducePaperOrderEvents(item.order,events);
   // Existing ledger enforces cash, lots and T+1 in an isolated staging file.
   // Only the final combined snapshot is authoritative; a crash cannot publish half a fill.
-  const stage=fs.mkdtempSync(path.join(path.dirname(file),'.paper-stage-'));
-  try{const accountFile=path.join(stage,'account.json');fs.writeFileSync(accountFile,JSON.stringify(s.account),{mode:0o600});s.account=createPaperAccountLedger(accountFile).transact(item.order,event,quote.tradeDate);s.account.events.at(-1).feeEvidence=feeEvidence;s.account.events.at(-1).entryRisk=entryRisk;s.account.events.at(-1).accountRevision=s.revision+1;s.account.fingerprint=ledgerHash(s.account);}finally{fs.rmSync(stage,{recursive:true,force:true});}
+  s.account=stagedTransaction(s.account,item.order,event,quote.tradeDate,'.paper-stage-');s.account.events.at(-1).feeEvidence=feeEvidence;s.account.events.at(-1).entryRisk=entryRisk;s.account.events.at(-1).accountRevision=s.revision+1;s.account.fingerprint=ledgerHash(s.account);
   item.events=events;item.state=state;s.lastTradeDate=quote.tradeDate;return {snapshot:s,validateBeforeWrite:()=>requireExecutionClock(s,now,clock())};});}
  function adoptLegacy(legacy){return mutate(s=>{if(s){if(!s.legacy)throw Error('同名账户不是历史迁入账户，拒绝覆盖');return {snapshot:s,noChange:true};}const account=openingAccount(legacy);return {snapshot:{schemaVersion:1,initialCash:account.cash,feePolicy:{version:'legacy-A-B',feeBps:2.5,minFee:5,sellTaxBps:5},account,orders:{},reconciliationOpening:openingReconciliationEvidence(account,{kind:'legacy-adoption',at:clock(),sourceFingerprint:hash(legacy)}),legacy,legacyOpeningTrades:legacy.trades,legacyOpeningRealized:legacy.realized||0,paperOnly:true,brokerConnected:false}};});}
  function saveLegacy(legacy,expectedRevision,{action='sync',quotes={},entryBinding=null}={}){return mutate(s=>{
@@ -361,8 +375,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
    const fillEvidence=createFillEvidence(q,{executionAt:t.t,executionKind:'automatic-paper',symbol:t.code,tradeDate:date,price:t.price});
    evidenceFormat(s);
    const event={eventId:id,orderId:id,sequence:1,type:'fill',quantity:t.shares,price:t.price,fee:t.fee,date,requestHash:hash(t),feeEvidence,entryRisk,accountRevision:s.revision+1,timestamp:t.t,fillEvidence};
-   const stage=fs.mkdtempSync(path.join(path.dirname(file),'.legacy-stage-'));
-   try{const target=path.join(stage,'account.json');fs.writeFileSync(target,JSON.stringify(s.account),{mode:0o600});s.account=createPaperAccountLedger(target).transact(order,event,date);const e=s.account.events.at(-1);e.timestamp=t.t;e.reason=t.reason;e.feeEvidence=feeEvidence;e.entryRisk=entryRisk;e.accountRevision=s.revision+1;s.account.fingerprint=ledgerHash(s.account);}finally{fs.rmSync(stage,{recursive:true,force:true});}
+   s.account=stagedTransaction(s.account,order,event,date,'.legacy-stage-');const e=s.account.events.at(-1);e.timestamp=t.t;e.reason=t.reason;e.feeEvidence=feeEvidence;e.entryRisk=entryRisk;e.accountRevision=s.revision+1;s.account.fingerprint=ledgerHash(s.account);
    s.orders[id]={order,events:[event],state:reducePaperOrderEvents(order,[event])};s.lastTradeDate=date;
   }
   if(action==='archivePhantomTrades'){const retained=new Set(legacy.trades.map(t=>hash(t)));s.legacyOpeningTrades=(s.legacyOpeningTrades||[]).filter(t=>retained.has(hash(t)));}
