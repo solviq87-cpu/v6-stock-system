@@ -170,6 +170,47 @@
           "V6_BO/src/strategy/public-factor-features.js": "dfc4914ef635a3213b4a6b96d4124a2bff00dfc2a416e4c237af89cf350f6d0e",
           "V6_BO/src/strategy/model-public-features.js": "fdfe4741bac5c2e3b9938d2227046b0b6267086289e524e1238409c13e29171a"
         }
+      },
+      "originalFactorFusionConsumerExtension": {
+        "baselineSha": "b46db7240bb5c7c1bf2de2d833e52bfa98955a3c",
+        "implementationPath": "V6_BO/src/strategy/extended-factor-engine.js",
+        "consumer": "原strategy-service.evaluateCandidate→scoreExtendedFactors→verifyFactorEvidence→原20%上限扩展融合",
+        "actualProducerContract": "原factor-evidence-capture→factor-shadow-evolution.normalizeFactorObservation明确登记firstKnownAt、revisedAt；只读未改producer",
+        "before": {
+          "tests": 5,
+          "passed": 1,
+          "failed": 4,
+          "evidence": "evidence/quant-extended-first-known-before.tap.gz",
+          "example": "firstKnownAt晚1ms仍15项扩展、weight0.2、finalScore16而legacy0"
+        },
+        "revisionBefore": {
+          "tests": 9,
+          "passed": 6,
+          "failed": 3,
+          "evidence": "evidence/quant-extended-revision-before.tap.gz",
+          "state": "已补firstKnownAt，尚未补revisedAt的中间源码"
+        },
+        "after": {
+          "tests": 175,
+          "passed": 175,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-factor-assistant-after.tap.gz",
+          "scope": "两根因新测试加原冻结producer/策略融合/资金/消息消费者"
+        },
+        "fix": "原parseInstant与opt-in gate上仅补已登记firstKnownAt接收下界、revisedAt上界。合法修订可早于随后观察；未扩展任意At字段或expiry。",
+        "excludedInitialProbe": {
+          "field": "retrievedAt",
+          "reason": "未登记在此proof producer合同，可能是回放重读时间；最初9项1过8失败探针包含4个未证实语义假设，不能算8个有效反例。修正为登记时钟5项1过4失败，并保护未登记重读metadata兼容。",
+          "evidence": "evidence/quant-extended-factor-clocks-before.tap.gz"
+        },
+        "limits": [
+          "不改权重、默认未启用证据门禁评分、feed门禁或正式交易权限。",
+          "旧null未知/未声明仍按原兼容；verifiedLive仍false，不认证历史授权、源覆盖或收益。"
+        ],
+        "sourceFingerprintAtSave": "e9e62b44af814708905f585bf19aafa727119db42fb4571c5de352aa0afae22d"
       }
     },
     {
@@ -462,6 +503,36 @@
           "报价/资金算法阈值与原真实权限不变；未实际供应商接通或发消息。"
         ],
         "sourceFingerprintAtSave": "f9a84c708ecb1c0d163c38c499862962011a44f99c27604f83dbe23409437fd1"
+      },
+      "assistantFundsConsumerExtension": {
+        "baselineSha": "b46db7240bb5c7c1bf2de2d833e52bfa98955a3c",
+        "implementationPaths": [
+          "V6_BO/src/core/quote-observation-view.js:reportedEstimateEligible",
+          "V6_BO/src/core/investment-assistant-message.js:projectAssistantFunds"
+        ],
+        "consumer": "原projectAssistantStock及原消息生产projectAssistantFunds",
+        "before": {
+          "tests": 31,
+          "passed": 1,
+          "failed": 30,
+          "evidence": "evidence/quant-assistant-funds-before.tap.gz"
+        },
+        "after": {
+          "tests": 175,
+          "passed": 175,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-factor-assistant-after.tap.gz",
+          "scope": "两根因新测试加原冻结producer/策略融合/资金/消息消费者"
+        },
+        "fix": "原资金helper集中原供应商估算可读证据合同并输出reportedEstimateEligible，原AI投影只读取此boolean，删除其重复regex/flag名单。过期来源估算仍可查看但currentValue=null，未核状态不冒充供应商实测，volume/amount继续独立turnover-proxy。",
+        "compatibility": "新helper返回字段为增加字段；不从row反读该字段授信。原字段/状态、价格源/时点及合法0/负值不变，无新依赖/后台/外发。",
+        "sourceFingerprintsAtSave": {
+          "V6_BO/src/core/quote-observation-view.js": "259d4267a9715c3a4088b4512a08ed5466ca449b7a8e7e148aa660af64b78100",
+          "V6_BO/src/core/investment-assistant-message.js": "97b650d0e3eb416d8cc3d36ee5f05b35237272f29fddb2d98249ea37b24e182a"
+        }
       }
     }
   ],
@@ -615,6 +686,21 @@
       "path": "V6_BO/src/core/opportunity-visuals.js",
       "scope": "marketFrame真实current funds聚合及未知/0/负值正反例，其他图表段只读",
       "result": "AUD-QUANT-P1-003 same-root extension; no write to consumer"
+    },
+    {
+      "path": "V6_BO/src/strategy/extended-factor-engine.js",
+      "scope": "原严格可选因子融合及与冻结producer对照",
+      "result": "same-root targeted extension; no additional issue count"
+    },
+    {
+      "path": "V6_BO/src/core/investment-assistant-message.js",
+      "scope": "原资金投影消费者，其他AI生产/权限不由本批认证",
+      "result": "same-root targeted extension; no additional issue count"
+    },
+    {
+      "path": "V6_BO/src/core/factor-shadow-evolution.js",
+      "scope": "只读normalizeFactorObservation已登记时钟合同",
+      "result": "same-root targeted extension; no additional issue count"
     }
   ],
   "unreviewed": "其余模块与各策略全部规则、公式、实盘/自然交易日/生产资源均未凭本批签收",
@@ -636,11 +722,10 @@
     }
   ],
   "currentSave": {
-    "baselineSha": "7b3130fe13bda2fce6908867594d0ea61a22e24a",
-    "worktreeTargetedResult": "101/101 funds/quote/parity; overlapping original funds consumers92/92; exact commit replay next",
+    "baselineSha": "b46db7240bb5c7c1bf2de2d833e52bfa98955a3c",
+    "worktreeTargetedResult": "175/175 declared clocks, original frozen producer and funds/assistant consumers; exact commit replay next",
     "commands": [
-      "node --test V6_BO/tests/quant-funds-use-flag-types.test.js V6_BO/tests/quant-quote-use-flag-types.test.js V6_BO/tests/fayo-third-batch-quote-funds.test.js V6_BO/tests/market-consumer-contract.test.js V6_BO/tests/shared-observation-contract.test.js V6_BO/tests/cloud-quote-consumption-integrity.test.js V6_BO/tests/quote-observation-view.test.js",
-      "node --test V6_BO/tests/quant-funds-use-flag-types.test.js V6_BO/tests/fayo-third-batch-quote-funds.test.js V6_BO/tests/fayo-third-batch-funds-monitor-evidence.test.js V6_BO/tests/sector-flow-semantics.test.js V6_BO/tests/ths-active-funds-integrity.test.js V6_BO/tests/funds-linkage-integrity.test.js V6_BO/tests/opportunity-radar.test.js V6_BO/tests/investment-assistant-message.test.js"
+      "node --test V6_BO/tests/quant-assistant-funds-contract.test.js V6_BO/tests/quant-funds-use-flag-types.test.js V6_BO/tests/quant-extended-factor-clocks.test.js V6_BO/tests/factor-evidence-gate.test.js V6_BO/tests/factor-feed-integration.test.js V6_BO/tests/factor-evidence-integration.test.js V6_BO/tests/factor-evidence-batch-isolation.test.js V6_BO/tests/extended-factor-fusion.test.js V6_BO/tests/factor-evidence-capture.test.js V6_BO/tests/investment-assistant-message.test.js V6_BO/tests/fayo-third-batch-quote-funds.test.js V6_BO/tests/fayo-third-batch-funds-monitor-evidence.test.js V6_BO/tests/sector-flow-semantics.test.js V6_BO/tests/ths-active-funds-integrity.test.js V6_BO/tests/funds-linkage-integrity.test.js V6_BO/tests/opportunity-radar.test.js"
     ],
     "counts": {
       "confirmedP1": 3,

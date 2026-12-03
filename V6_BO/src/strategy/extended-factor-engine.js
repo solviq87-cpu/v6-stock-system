@@ -41,10 +41,18 @@ function verifyFactorEvidence(field,evidence,options={}){
   const raw=parseInstant(e[key]);
   if(raw===null||raw!==timestamp)return fail('因子原始观察时间冲突');
  }
- for(const key of ['receivedAt','knownAt','availableAt','recordedAt']){
+ // firstKnownAt is the original proof availability clock shared with the
+ // frozen learning producer. Unregistered read/replay metadata is not one.
+ for(const key of ['receivedAt','knownAt','firstKnownAt','availableAt','recordedAt']){
   if(!own(e,key)||e[key]==null)continue;
   const at=parseInstant(e[key]);
   if(at===null||at<timestamp||at>asOf)return fail('因子接收或可知时间无效');
+ }
+ // The original frozen proof also registers revisions. Unlike receipt clocks,
+ // an already-known revision may precede a later source observation.
+ if(own(e,'revisedAt')&&e.revisedAt!=null){
+  const revisedAt=parseInstant(e.revisedAt);
+  if(revisedAt===null||revisedAt>asOf)return fail('因子修订时点无效');
  }
  const identities=[e.code,e.symbol].filter(v=>v!=null);
  const ids=record(subject)?[subject.code,subject.symbol].filter(v=>v!=null):[];
