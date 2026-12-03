@@ -34,3 +34,19 @@ test('each timeout handler must preserve the private receipt and stop before quo
   assert.match(result.stdout,/❌ 送达结果未知保护防重复/);
  }
 });
+
+
+test('audit metadata adaptation still detects wrong private routing, missing rollback and public fallback',t=>{
+ const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-private-routing-mutation-'));
+ t.after(()=>fs.rmSync(temp,{recursive:true,force:true}));
+ const name='_test_priv_no_leak.js',src=fs.readFileSync(path.join(root,'server.js'),'utf8');fs.copyFileSync(path.join(root,name),path.join(temp,name));
+ for(const [before,after,check]of [
+  ['feishuProbeSend(job.id,job.secret,job.text)','feishuProbeSend(feishuId(),job.secret,job.text)','私密分支只向私密机器人发送'],
+  ["_release('私密通道拒收',deliveryAudit);",'/* missing original quota rollback */','明确拒绝和异常后回滚额度，不改发群'],
+  ["console.error('[priv] 私密机器人拒收；禁止退回公共群:'","feishuSend(text);console.error('[priv] 私密机器人拒收；禁止退回公共群:'",'私密分支没有公共飞书发送']
+ ]){
+  assert.ok(src.includes(before),'original producer mutation anchor');const mutation=src.replace(before,after);assert.notEqual(mutation,src);
+  fs.writeFileSync(path.join(temp,'server.js'),mutation);const result=spawnSync(process.execPath,[path.join(temp,name)],{encoding:'utf8',timeout:10000});
+  assert.equal(result.error,undefined);assert.equal(result.status,1);assert.ok(result.stdout.includes('❌ '+check),result.stdout);
+ }
+});
