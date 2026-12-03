@@ -17380,6 +17380,7 @@ function paperSnap(key, pmPaper) {
 // ---------------- 4.6 消息面：利空雷达 + 利好消息近3日归档（东财7×24 · 关键词分类 · stockList代码联动） ----------------
 const NEWS_FILE = path.join(__dirname, 'news.json');
 const NEWS_EVIDENCE_ROOT=process.env.V6_NEWS_EVIDENCE_DIR||path.join(__dirname,'data','news-evidence');
+const newsRetrievalCoverage=require('./src/core/news-retrieval-coverage').createTracker({now:()=>Date.now()});
 function captureNewsEvidence(raw){
   try{
     S.news.evidenceIntake=require('./src/core/news-evidence-journal').captureProviderBatch(NEWS_EVIDENCE_ROOT,raw);
@@ -17562,6 +17563,7 @@ const NEWS_ARCHIVE_CAP = 300;
 S.news = { time: null, bad: [], good: [], badAll: [], goodAll: [], neutralAll: [], badCodes: new Set(), goodCodes: new Set(), badSectors: new Set(), goodPushed: new Set(), baseline: false, holidayBuf: [] };
 try { // 3日归档落盘：重启不丢历史
   const nj = JSON.parse(fs.readFileSync(NEWS_FILE, 'utf8'));
+  newsRetrievalCoverage.restore(nj.retrievalCoverageSnapshot);
   if (Array.isArray(nj.badAll)) S.news.badAll = nj.badAll;
   if (Array.isArray(nj.goodAll)) S.news.goodAll = nj.goodAll;
   if (Array.isArray(nj.neutralAll)) S.news.neutralAll = nj.neutralAll;
@@ -17644,12 +17646,13 @@ function newsIsBad(title, summary) {
 }
 function saveNews() {
   // ⛔ 三个归档用同一个上限常量（见 NEWS_ARCHIVE_CAP 注释）：内存截多少，磁盘就截多少。
-  const _o = atomicWrite(NEWS_FILE, JSON.stringify({ badAll: S.news.badAll.slice(0, NEWS_ARCHIVE_CAP), goodAll: S.news.goodAll.slice(0, NEWS_ARCHIVE_CAP), neutralAll: S.news.neutralAll.slice(0, NEWS_ARCHIVE_CAP), goodPushed: [...S.news.goodPushed].slice(-600), holidayBuf: (S.news.holidayBuf || []).slice(0, HOLIDAY_BUF_CAP) }));
+  const _o = atomicWrite(NEWS_FILE, JSON.stringify({ badAll: S.news.badAll.slice(0, NEWS_ARCHIVE_CAP), goodAll: S.news.goodAll.slice(0, NEWS_ARCHIVE_CAP), neutralAll: S.news.neutralAll.slice(0, NEWS_ARCHIVE_CAP), goodPushed: [...S.news.goodPushed].slice(-600), holidayBuf: (S.news.holidayBuf || []).slice(0, HOLIDAY_BUF_CAP), retrievalCoverageSnapshot:newsRetrievalCoverage.snapshot() }));
   // ⛔ 内存里的 Set 必须跟着一起裁：以前只截断落盘的那份，Set 本身只 add 从不删，
   //    而东财快讯 id 是永不复用的纯时间维度 key → 一年涨到上百万条，
   //    且每 2 分钟 saveNews 都要 [...Set] 全量展开一次，直接阻塞事件循环。
   //    Set 保持插入顺序，slice(-600) 取的就是最近 600 个，语义与落盘一致。
   if (S.news.goodPushed.size > 600) S.news.goodPushed = new Set([...S.news.goodPushed].slice(-600));
+  if(_o)newsRetrievalCoverage.markPersisted();
   return _o ? true : _diskFail('news.json（利好/利空归档与已推标记）');
 }
 // Reclassify both directions from the bound provider body, including holiday
@@ -17814,10 +17817,17 @@ function mergeArchive(list, items, keepAll) { // 按 id 去重合并 → （keep
   const arr=[...current.values()].filter(x=>newsEvidenceAllowsItem(x)&&(keepAll||within3Days(x.t)));
   return arr.sort((a, b) => (a.t < b.t ? 1 : -1)).slice(0, keepAll ? HOLIDAY_BUF_CAP : NEWS_ARCHIVE_CAP);
 }
-async function fetchNewsPage(column, sortEnd, size) {
+async function fetchNewsPage(column, sortEnd, size, context={}) {
   const u = `https://np-weblist.eastmoney.com/comm/web/getFastNewsList?client=web&biz=web_724&fastColumn=${column}&sortEnd=${encodeURIComponent(sortEnd || '')}&pageSize=${size}&req_trace=${Date.now()}${column}${Math.floor(Math.random() * 999)}`;
-  const r = await em.get(u, 8000);
-  return r && r.data ? r : null;
+  const requestedAt=Date.now();
+  try{
+    const r=await em.get(u,8000);
+    newsRetrievalCoverage.record({column,pageSize:size,sortEnd,context,requestedAt,finishedAt:Date.now(),result:r});
+    return r&&r.data?r:null;
+  }catch(error){
+    newsRetrievalCoverage.record({column,pageSize:size,sortEnd,context,requestedAt,finishedAt:Date.now(),error});
+    throw error;
+  }
 }
 // 启动播种：向回翻页抓取近3日快讯（每栏目3页×100条），分类后入归档
 async function seedNews() {
@@ -17828,7 +17838,7 @@ async function seedNews() {
       const seenCursors = new Set();
       for (let page = 0; page < 3; page++) {
         try {
-          const r = await fetchNewsPage(col, sortEnd, 100);
+          const r = await fetchNewsPage(col,sortEnd,100,{operationMode:'seed-limited-pagination',pageOrdinal:page,seenCursors});
           const rows = r?.data?.fastNewsList;
           if (!Array.isArray(rows) || !rows.length) break;
           raw.push(...rows);
@@ -17839,7 +17849,7 @@ async function seedNews() {
         } catch { console.warn(`[news] 播种栏目 ${col} 暂不可用，保留已取得页面`); break; }
       }
     }
-    if (!raw.length) return;
+    if (!raw.length) { saveNews(); return; }
     captureNewsEvidence(raw);
     const nameOf = new Map(S.stocks.map(s => [s.code, s.name]));
     const items = classifyNews(raw, nameOf);
@@ -17863,7 +17873,7 @@ async function seedNews() {
 // 增量刷新：拉最新两栏目各100条，分类合并入3日归档；新利好(带A股码)聚合推送
 async function refreshNews() {
   try {
-    const rs = await Promise.allSettled([fetchNewsPage(101, '', 100), fetchNewsPage(104, '', 100)]);
+    const rs = await Promise.allSettled([fetchNewsPage(101,'',100,{operationMode:'refresh-latest',pageOrdinal:0}),fetchNewsPage(104,'',100,{operationMode:'refresh-latest',pageOrdinal:0})]);
     const raw = [];
     const complete=rs.length===2&&rs.every(r=>r.status==='fulfilled'&&Array.isArray(r.value?.data?.fastNewsList));
     for (const r of rs) if (r.status === 'fulfilled' && Array.isArray(r.value?.data?.fastNewsList)) raw.push(...r.value.data.fastNewsList);
@@ -17872,7 +17882,7 @@ async function refreshNews() {
     // Preserve successful evidence during partial outages, while holding recommendations.
     if(complete&&S.news.evidenceIntake?.status!=='unknown'&&!(S.news.evidenceIntake?.rejected>0))
       S.news.riskSnapshot={status:'available',checkedAt:Date.now(),source:'eastmoney-fast-news',columnsComplete:true};
-    if (!raw.length) return;
+    if (!raw.length) { saveNews(); return; }
     const nameOf = new Map(S.stocks.map(s => [s.code, s.name]));
     const items = classifyNews(raw, nameOf);
     const neutral = classifyNeutral(raw.filter(n => !items.some(x => x.id === n.code)), nameOf);
@@ -25474,7 +25484,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       const result=historical?journal.queryAt(NEWS_EVIDENCE_ROOT,{...query,
         asOf:u.searchParams.has('asOf')?Number(u.searchParams.get('asOf')):now,
         offset:u.searchParams.has('offset')?Number(u.searchParams.get('offset')):0}):journal.query(NEWS_EVIDENCE_ROOT,query);
-      return reply(200,{ok:true,result});
+      return reply(200,{ok:true,result:{...result,retrievalCoverage:newsRetrievalCoverage.project({asOf:Number.isSafeInteger(result.asOf)?result.asOf:now,now})}});
     }catch{return reply(422,{ok:false,status:'unknown',error:'新闻证据不可用、完整性校验失败或查询参数无效'});}
   }
   if(p==='/api/research/order-account'){
