@@ -434,5 +434,31 @@
       "receiptSha256": "03979c9adbb4c52d7f5ead4353c8e2262ac1b61157545ab820bdb3be2ab7d1d2",
       "replay": "Use isolated baseline source and introduced test fixture from fixed commit; never replace production files or weaken assertions."
     }
-  ]
+  ],
+  "comparabilityContinuation": {
+    "taskId": "C08",
+    "state": "partial-wired-strict-unknown",
+    "originalHelper": "V6_BO/src/core/research-statement-comparability.js",
+    "originalHelperSha": "422b35223560e7939a0f718a38d4215ce7fcd596",
+    "helperChanged": false,
+    "actualConsumers": [
+      "fayo-e3-financial-table.reviewFinancialReport",
+      "news-evidence-journal.queryAt",
+      "GET /api/research/news-evidence",
+      "native evidence room comparable-period detail"
+    ],
+    "input": "Only original source rows, exact normalized CNY/reported units, declared scopes/periods/cells and actual knownAt. Publication day comes from original catalogue attachment if present; receipt time never fills it. Entity/perimeter/basis/restatement remain null, never invented from a prior PDF column.",
+    "behavior": "Calls original comparablePair and, only if an actual adjacent cumulative candidate exists, deriveSingleQuarter. Inter-period delta/single-quarter values stay null without certified identity/basis; original legal current-period operatingCashToProfit and exact freeCashflow retain their prior values.",
+    "evidence": [
+      "function-integration-financial-report.test.js: two new C08 cases",
+      "comparability-before.log:17 pass/2 fail on b9bb852d35f144029191a3cff50265656d56b4c0",
+      "comparability-after.log:32 pass/0 fail",
+      "browser-comparability.log:actual synthetic PDF through original bwrap/Poppler→CLI→journal→private HTTP→native1366/390; current FCF2002099.55 visible beside unknown comparisons"
+    ],
+    "C06H03Boundary": "Existing latest-invalid goodwill/zero/negative-equity/conflict/date/receipt tests retained; actual synthetic financial PDF uses万元 profit and元 cash/capex through original parser. None is real issuer performance or financial certification.",
+    "publicFinancialReadOnlyReview": "public-stock-financials.periodOperatingReview and original financial-cash-ratio tests inspected: current/latest raw row revision selection, generic-enterprise scope, matching prior-year dates, peer conflicts and stated substitution formula already guarded. No confirmed wrong arithmetic/source mismatch reproduced; no source change or invented audit defect. Full consolidation/restatement certification is not present in this supplier-row research path and remains a research limitation, not implicitly signed off.",
+    "next": "Obtain genuine complete reports and independently certified entity, consolidation scope, restatement/basis identities before comparison; root binds final combined SHA and full regression. C03/C04 real-source numeric studies remain pending.",
+    "fullTaskAccepted": false,
+    "rollback": "Revert this additive batch; immutable archive, existing FCF/current ratio, accounts and configuration are not migrated."
+  }
 }

@@ -408,6 +408,20 @@ function evidence(ctx){
           ['归档时点',clock(flow.recordedAt)],['行业与资本开支质量','需结合同业及季节性核验']
         ])));
       }
+      const comparable=financial?.statementComparability;
+      if(comparable&&financial.symbol===e.securities[0]&&comparable.knownAt===event.knownAt&&comparable.knownAt<=asOf&&arr(comparable.pairs).length){
+        const names={'net-profit':'净利润','parent-net-profit':'归母净利润','operating-cash-flow':'经营现金流净额','long-lived-asset-cash-purchases':'购建长期资产支付现金',revenue:'营业收入'};
+        const missing={entityId:'主体连续性',consolidationScopeId:'合并范围',basisVersion:'会计基础版本',restated:'重述状态',declaredPublicationDay:'来源披露日',exactNumericValue:'可精确比较的数值'};
+        const panel=detail('两期财报可比性 · 未认证',n('p',comparable.note,'fy-note'));
+        for(const pair of arr(comparable.pairs)){
+          const a=pair.left||{},b=pair.right||{};
+          panel.append(detail((names[pair.metric]||pair.metric)+' · 两列原值',facts([
+            ['原表前期',a.periodStart+' 至 '+a.periodEnd],['前期列金额（元）',a.valueCnyDecimal],['前期列原报单位',a.reportedUnit],['前期列原表页码',a.cellLocation?.page],
+            ['原表本期',b.periodStart+' 至 '+b.periodEnd],['本期列金额（元）',b.valueCnyDecimal],['本期列原报单位',b.reportedUnit],['本期列原表页码',b.cellLocation?.page],
+            ['同比与单季衍生值','未知；不以同一 PDF 上期列推定可比'],['待补证',arr(pair.missing).map(k=>missing[k]||k).join('、')],['这些列的首次本地可知时间',clock(comparable.knownAt)]])));
+        }
+        card.append(panel);
+      }
       const disclosure=financial?.disclosureReview;
       if(disclosure&&disclosure.symbol===e.securities[0]&&disclosure.knownAt===event.knownAt&&disclosure.knownAt<=asOf&&
         disclosure.sourceRevisionId===e.sourceRevisionId&&disclosure.sourceUrl===e.url&&disclosure.claimVerified===false){

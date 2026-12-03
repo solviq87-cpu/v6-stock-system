@@ -185,6 +185,47 @@ function cnyDifference(left,right){
  const fraction=digits.slice(-8).replace(/0+$/,'');
  return (amount<0n?'-':'')+digits.slice(0,-8)+(fraction?'.'+fraction:'');
 }
+// C08 consumes the original comparability contract. A prior column in this
+// PDF is source-visible, but does not establish entity/perimeter/restatement
+// continuity or the original availability of the prior-period filing.
+function reviewStatementComparability(parsed,options){
+ const helper=require('./research-statement-comparability');
+ const disclosedAt=day(options.source.publicationDate)?options.source.publicationDate:null;
+ function input(row){
+  const p=row.period,quarterEnd=/-(?:03-31|06-30|09-30|12-31)$/.test(p.end),start=p.start?.slice(5);
+  const periodType=p.kind!=='interval'||!quarterEnd?null:start==='01-01'?(p.end.endsWith('-12-31')?'annual':'quarter-cumulative'):
+   ['04-01','07-01','10-01'].includes(start)?'quarter-single':null;
+  const n=row.valueCnyDecimal===null?null:Number(row.valueCnyDecimal);
+  return {scope:row.scope==='parent-only'?'parent':row.scope,periodType,periodStart:p.start,periodEnd:p.end,fiscalYear:p.end.slice(0,4),
+   disclosedAt,currency:'CNY',unit:'CNY',value:n!==null&&Number.isFinite(n)&&String(n)===row.valueCnyDecimal?n:null,
+   entityId:null,consolidationScopeId:null,basisVersion:null,restated:null,restatementVersion:null,
+   valueCnyDecimal:row.valueCnyDecimal,reportedUnit:row.reportedUnit,knownAt:options.source.knownAt,
+   cellLocation:row.locations.cell,headerLocations:row.locations.header};
+ }
+ const pairs=[],asOf=new Date(options.asOf+28800000).toISOString().slice(0,10);
+ for(const current of parsed.rows.filter(r=>r.column===0&&r.period.kind==='interval')){
+  const prior=parsed.rows.filter(r=>r.column===1&&r.metric===current.metric&&r.scope===current.scope&&
+   JSON.stringify(r.locations.header)===JSON.stringify(current.locations.header));
+  if(prior.length!==1)continue;
+  const left=input(prior[0]),right=input(current),gate=helper.comparablePair(left,right,{asOf});
+  const missing=['entityId','consolidationScopeId','basisVersion','restated'];
+  if(!disclosedAt)missing.push('declaredPublicationDay');
+  if(left.value===null||right.value===null)missing.push('exactNumericValue');
+  pairs.push({metric:current.metric,scope:current.scope,left,right,missing,gate,
+   helper:'research-statement-comparability.comparablePair',deltaCnyDecimal:null,...flags});
+ }
+ // A prior-year comparative column is never an adjacent same-year cumulative
+ // quarter. Missing proof stays local and must not erase a valid current FCF.
+ const current=parsed.rows.filter(r=>r.column===0&&r.period.kind==='interval'&&r.period.start.endsWith('-01-01'))
+  .sort((a,b)=>b.period.end.localeCompare(a.period.end))[0];
+ const previous=current&&parsed.rows.filter(r=>r.column===0&&r.metric===current.metric&&r.scope===current.scope&&
+  r.period.start===current.period.start&&r.period.end<current.period.end).sort((a,b)=>b.period.end.localeCompare(a.period.end))[0];
+ const singleQuarter={status:'unknown',valueCnyDecimal:null,helper:'research-statement-comparability.deriveSingleQuarter',
+  gate:current&&previous?helper.deriveSingleQuarter(input(current),input(previous),{asOf}):
+   {status:'unknown',reason:'no-certified-adjacent-same-year-cumulative-pair'},...flags};
+ return {status:parsed.rows.length?'unknown':'no-supported-comparison',pairs,singleQuarter,knownAt:options.source.knownAt,
+  note:'原表两列可见不等于原始两期已同口径披露；不推定主体、合并范围或重述版本，不以接收时间充当披露时间。',...flags};
+}
 function reviewFinancialReport(options){
  const parsed=extractFinancialReport(options);
  const candidates=parsed.rows.filter(r=>r.scope==='consolidated'&&r.period.kind==='interval'&&r.column===0&&r.valueCnyDecimal!==null);
@@ -222,7 +263,7 @@ function reviewFinancialReport(options){
  if(feature)fields.operatingCashToProfit=feature;
  if(freeCashflow)fields.freeCashflow=freeCashflow;
  const research=engine.evaluateResearch36({stock:{code:options.symbol,bars:[],features:fields},asOf:options.asOf});
- return {...parsed,freeCashflow,operatingCashToProfit:feature,originalCashflowResearch:research.evaluations.find(r=>r.id==='cashflow')??null,
+ return {...parsed,statementComparability:reviewStatementComparability(parsed,options),freeCashflow,operatingCashToProfit:feature,originalCashflowResearch:research.evaluations.find(r=>r.id==='cashflow')??null,
   parserVersion:'cninfo-two-column-continuation-v2',interpretation:'source-located-table-clues',...flags};
 }
 module.exports.extractFinancialReport=extractFinancialReport;
@@ -398,7 +439,7 @@ function reviewArchivedFinancialReport(evidence,{knownAt,asOf}={}){
   return {status:'not-applicable',...flags};
  const texts=evidence.body.split('\f');if(!texts.at(-1)?.trim())texts.pop();
  const options={pages:texts.map((text,i)=>({pageNumber:i+1,text,textHash:sha(text)})),
-  symbol:evidence.securities[0],asOf,source:{sourceUrl:evidence.url,rawSha256:evidence.sourceRevisionId,knownAt}};
+  symbol:evidence.securities[0],asOf,source:{sourceUrl:evidence.url,rawSha256:evidence.sourceRevisionId,knownAt,publicationDate:evidence.attachment?.publicationDate??null}};
  const disclosureReview=reviewDisclosureSections(evidence,{knownAt,asOf},options.pages);
  try{const result=reviewFinancialReport(options);return {status:result.rows.length?'parsed-research-clues':'no-supported-table',...result,disclosureReview};}
  catch{return {status:'unsupported-or-unbound-layout',parserVersion:'cninfo-two-column-continuation-v2',...flags,disclosureReview};}
