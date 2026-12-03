@@ -20,3 +20,8 @@ test('broken grouping and extra columns rejected',()=>{assert.throws(()=>extract
 test('layout position must match exact text, not detached number',()=>{const x=specimen();x.table.rows[0].value=x.table.rows[1].value;assert.throws(()=>extractFinancialTable(x));});
 test('explicit zero remains zero, decimal sub-cent values retain precision',()=>{const r=extractFinancialTable(specimen({unit:'元',rows:[['营业收入','0.00000001'],['净利润','-0.00']]}));assert.deepEqual(r.rows.map(x=>x.valueCnyDecimal),['0.00000001','0']);});
 test('financial statement type is not interchangeable and credential URL rejected',()=>{const r=extractFinancialTable(specimen({scope:'合并利润表'}));assert.equal(r.rows.length,2);const x=specimen();x.source.sourceUrl='https://a:b@example.org/doc.pdf';assert.throws(()=>extractFinancialTable(x));});
+test('H03 accounting parentheses retain a negative exact amount and missing remains distinct from zero',()=>{
+ const r=extractFinancialTable(specimen({rows:[['营业收入','(1,234.50)'],['净利润','（0.00）'],['经营活动产生的现金流量净额','未披露']]}));
+ assert.deepEqual(r.rows.map(x=>x.valueCnyDecimal),['-12345000','0',null]);
+ for(const value of ['(1.00）','（-1.00）','(1,23)'])assert.throws(()=>extractFinancialTable(specimen({rows:[['净利润',value]]})),/INVALID_NUMERIC_CELL/);
+});

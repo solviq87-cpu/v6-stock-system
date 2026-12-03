@@ -5,6 +5,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../..'),source=fs.readFileSync(path.join(root,'server.js'),'utf8');
 const {createQueue}=require('../../feishuq');
+const audit=require('../../src/server/feishu-delivery-audit');
 const section=(from,to)=>{const a=source.indexOf(from),b=source.indexOf(to,a+from.length);assert.ok(a>=0&&b>a,from);return source.slice(a,b);};
 const pending=section('  function _vpBag() {','  // ---------------- 忘记密码：');
 const revoke=section("  if (p === '/api/lock/revoke' && req.method === 'POST') {","  // 一键清理重复/过期设备");
@@ -15,9 +16,9 @@ const rollback=section('function saveAccessOrRestore(previousAccess) {','// ─�
 const idle=section('function viewIdleKeys(devs, now, idleMs, opts) {','function expireIdleViewDevices(');
 const START=Date.parse('2026-11-30T10:00:00+08:00');
 function fixture(){
-  const f={at:START,revision:1,epoch:1,primary:true,editor:true,rawCalls:[],sleeps:[],logs:[],jobs:[],failSave:false};
+  const f={at:START,revision:1,epoch:1,primary:true,editor:true,rawCalls:[],sleeps:[],logs:[],jobs:[],auditLoads:0,failSave:false};
   class Clock extends Date{constructor(...a){super(...(a.length?a:[f.at]));}static now(){return f.at;}}
-  const c={Date:Clock,crypto,structuredClone,console:{log(){},error(){},warn(){}},process:{env:{}},
+  const c={require(name){assert.equal(name,'./src/server/feishu-delivery-audit','only the original metadata helper is admitted');f.auditLoads++;return audit;},Date:Clock,crypto,structuredClone,console:{log(){},error(){},warn(){}},process:{env:{}},
     accessSecret:{hash:'isolated-account',gen:1,devices:{},view:{hash:'isolated-view',gen:1,devices:{},pending:{}}},
     S:{config:{pushRole:'primary',investmentAssistant:{enabled:false}},stocks:[],sectors:[]},_pushLast:{sent:false},
     clientIp:()=> 'isolated-origin',viewStore:()=>c.accessSecret.view,viewIdleMs:()=>86400000,
@@ -45,7 +46,7 @@ function fixture(){
   f.request=()=>{
     let result;c.json=(_res,value)=>(result=value);
     f.call('audit-request',{fp:'isolated-device',name:'isolated device'});
-    assert.equal(result.pending,true);f.id=result.req;return result;
+    assert.equal(result.pending,true);assert.ok(f.jobs.length>0,'original request must reach the original private queue');assert.ok(f.auditLoads>0,'original audit helper must load before testing later cancellation');f.id=result.req;return result;
   };
   f.approve=allow=>f.call('/api/lock/pending-approve',{req:f.id,allow});
   f.status=()=>handler('/api/lock/pending-status',{method:'GET'}, {},'',new URL('http://localhost/api/lock/pending-status?req='+f.id));

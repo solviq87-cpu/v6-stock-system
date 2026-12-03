@@ -13,17 +13,9 @@ const {validateExecutionRisk,executionCapacity}=require('../core/execution-risk'
 const {validateModelFilters,evaluateModelFilters}=require('./model-selection-conditions');
 const {scanUniverse}=require('./research-v2-universe-scanner');
 const {assertUnadjustedExecutionPriceBasis}=require('../core/historical-execution-price-basis');
+const {barOwnersMatch}=require('./kline-bar-validation');
 
-// Explicit availability of a complete raw daily bar is causal evidence.
-// Omitted metadata is the original legacy research contract, not a verified
-// observation. Invalid or contradictory declared clocks must stay unknown.
-function rawAvailableAt(bar){
-  if(!Object.hasOwn(bar,'availableAt'))return -Infinity;
-  const v=bar.availableAt;
-  const at=typeof v==='number'&&Number.isSafeInteger(v)?v:
-    typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(v)?Date.parse(v):NaN;
-  return Number.isFinite(at)&&at>=Date.parse(bar.date+'T15:00:00+08:00')&&at<=8e15?at:Infinity;
-}
+const {dailyModelClock,receiptFields,sourceFields}=require('./model-evidence-clock');
 
 const defaultModels=['ridge','extraTrees','histBoost'];
 const supportedModels=[...defaultModels,'lightgbm','xgboost','lightgbmRanker'];
@@ -56,10 +48,16 @@ function modelExperiment(options) {
   const labelCutoff=Date.parse(dates[splitDay]+'T00:00:00+08:00');
   for(const stock of stocks){
     assertUnadjustedExecutionPriceBasis(stock);
+    // Match the original scanner's declared same-security contract before
+    // constructing ANY model matrix. A foreign bar cannot be relabelled by
+    // the enclosing stock or revive after it leaves a feature window.
+    const identity={...stock};
+    for(const field of ['code','symbol'])if(identity[field]!=null)identity[field]=String(identity[field]);
+    if(!barOwnersMatch(identity,stock.bars.slice(0,end+1)))throw Error('原始日K证券或市场身份不一致');
     const availability=[];
     for(const bar of stock.bars.slice(0,end+1)){
       assertUnadjustedExecutionPriceBasis(bar);
-      const known=rawAvailableAt(bar);
+      const known=dailyModelClock(bar,-Infinity,source==='simulated');
       availability.push(known);
       if(known===-Infinity)legacyRawBars++;else declaredRawBars++;
       if(![bar.open,bar.high,bar.low,bar.close,bar.volume].every(Number.isFinite) ||
@@ -137,7 +135,13 @@ function modelExperiment(options) {
       audit.accepted++;
     }
   }
-  if(x.length<40||trainingDays.size<20||!rows.length)throw Error('有效训练数据需至少40行、20个信号日，并有可评估样本');
+  if(x.length<40||trainingDays.size<20||!rows.length){
+    throw Error('有效训练数据需至少40行、20个信号日，并有可评估样本。'+
+      '实际训练 '+x.length+'/'+sampleAudit.training.considered+' 行、'+trainingDays.size+' 日，评估 '+
+      rows.length+'/'+sampleAudit.evaluation.considered+' 行；因原始日线可用时间排除训练 '+
+      (sampleAudit.training.rejected.RAW_WINDOW_NOT_KNOWN||0)+' 行、评估 '+
+      (sampleAudit.evaluation.rejected.RAW_WINDOW_NOT_KNOWN||0)+' 行。');
+  }
   const fit=spawnSync(process.env.V6_MODEL_PYTHON||'python3',[path.join(__dirname,'../../tools/fit-market-models.py')],{
     input:JSON.stringify({x,y,test,models,...(models.includes('lightgbmRanker')?{groups:[...trainingDays.values()]}:{})}),encoding:'utf8',timeout:180000,maxBuffer:128*1024*1024,
     env:{...process.env,OMP_NUM_THREADS:'1',OPENBLAS_NUM_THREADS:'1',MKL_NUM_THREADS:'1'}});
@@ -198,6 +202,8 @@ function modelExperiment(options) {
       target:'next-open-to-following-open-gross-return',splitDay,end,backtest,
       rawAvailability:{declaredBars:declaredRawBars,legacyUndeclaredBars:legacyRawBars,
         scope:'declared-daily-evidence-unverified',signalCutoff:'same-market-day-end',
+        knowledgeClocks:[...receiptFields],clockPolicy:'latest-explicit-clock; invalid-clock-or-incomplete-bar-unavailable; undeclared-legacy-unverified',
+        sourceClocks:[...sourceFields],sourceClockMeaning:'约束可用时点下界，不认证实际接收或来源真实性；合法null保留未知',
         trainingLabelCutoff:new Date(labelCutoff).toISOString(),purgedSignalSessions:2,
         verifiedExternal:false}},sampleAudit,
     valueSignalDays,trainingRows:x.length,trainingDays:trainingDays.size,lastTrainingLabelDate:dates[lastLabelDay],

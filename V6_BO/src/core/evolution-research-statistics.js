@@ -785,18 +785,32 @@ function diagnosticInputsFromEvents(events, history, { asOf = Date.now() } = {})
   }
   return { snapshots, pythonEvidence, source: 'first-server-receipt-native-inputs', nativeEvidenceCount: Object.keys(snapshots).length + Object.keys(pythonEvidence).length, exclusions };
 }
-async function runEvolutionDiagnostics({ history, ohlcSeries = [], archive = {}, trustedPython = null, snapshots = {}, pythonEvidence = {}, announcements = [], labels = [], cutoff, asOf = Date.now(), options = {} } = {}) {
+async function runEvolutionDiagnostics({ history, ohlcSeries = [], archive = {}, trustedPython = null, snapshots = {}, pythonEvidence = {}, announcements = [], labels = [], cutoff, asOf = Date.now(), options = {}, stage4Inputs = null, validationInputs = null } = {}) {
   if (!stamp(asOf)) throw Error('诊断截至时点无效');
   const deadlineAt = Date.now() + 45000;
   const { modelCausalDiagnostics } = require('./evolution-model-causality');
   if(history)boundedHistory(history);
   if(!Array.isArray(ohlcSeries)||ohlcSeries.length>4||ohlcSeries.some(s=>!Array.isArray(s?.bars)||s.bars.length>601))throw Error('描述性OHLC研究超出原交互预算');
+  const stage4Indicators=require('./research-stage4-indicator-evidence').buildStage4IndicatorEvidence({ohlcSeries,asOf});
+  const stage4CrossAsset=stage4Inputs?.inputCount>2000?unavailable('跨资产档案超过2000事件交互预算；未截断分母或影响原核心诊断'):
+    require('./research-stage4-crossasset').buildCrossAssetResearch({events:stage4Inputs?.events||[],code:stage4Inputs?.code,archive,history,asOf});
+  let stage4Validation;
+  const validationEvents=validationInputs?.events||[];
+  // Reuse the original 6000-bar interactive envelope. This optional review
+  // never clips a candidate denominator or changes the core diagnostic.
+  const validationBarInputs=validationEvents.reduce((n,e)=>n+(Array.isArray(e.data?.bars)?e.data.bars.length:0),0);
+  if(validationEvents.length>2000||validationBarInputs>6000)stage4Validation=unavailable('共同样本校验超过原6000根交互预算；未截断候选分母');
+  else try{
+    const cohorts=commonCohorts(workspaceStatisticalRows(validationEvents,{asOf}),{asOf,horizon:5});
+    stage4Validation=await require('./research-stage4-validation-review').buildStage4ValidationReview({archive,events:validationEvents,cohorts,
+      validationArchive:validationInputs?.validationArchive||{},asOf,code:validationInputs?.code,deadlineAt});
+  }catch{stage4Validation=unavailable('原研究校验资料暂不可核验；其余原诊断继续保留');}
   const volatilityResearch = (ohlcSeries.length?ohlcSeries:history?.stocks||[]).map(s=>{
     const result=require('./ohlc-volatility-research').ohlcVolatilityResearch(s.bars,{asOf,symbol:s.symbol||s.code,priceBasis:s.priceBasis||history?.priceBasis,source:s.source||history?.source,sampleSet:s.sampleSet});
     return {symbol:String(s.symbol||s.code),...result,...(s.inputIssue&&result.status==='not-evaluated'?{reason:s.inputIssue}:{})};
   });
   if (!history) return unavailable('缺少封存行情；数值档案诊断与Python运行状态分别列示', {
-    volatilityResearch,
+    volatilityResearch,stage4Indicators,stage4CrossAsset,stage4Validation,
     modelCausality: await modelCausalDiagnostics({ archive, asOf, trustedPython, deadlineAt }) });
   if (history.asOf > new Date(asOf + 28800000).toISOString().slice(0, 10)) return unavailable('历史行情晚于诊断查询时点');
   const { nativeCausalDiagnostics, indicatorPathDiagnostics } = require('./research-causal-diagnostics');
@@ -811,7 +825,7 @@ async function runEvolutionDiagnostics({ history, ohlcSeries = [], archive = {},
   return report({ status: causal.status === 'fail' || modelCausality.status === 'fail' || indicators.some(x => x.status === 'fail') ? 'fail' : 'research-only', asOf,
     dataFingerprint: hash(history), causal, modelCausality,
     allModelsCausalityVerified: causal.status === 'pass' && modelCausality.status === 'pass',
-    indicators, volatilityResearch, benchmarks, robustness, inspectedConfigurations: robustness.inspectedConfigurations || 0 });
+    indicators, volatilityResearch, stage4Indicators, stage4CrossAsset, stage4Validation, benchmarks, robustness, inspectedConfigurations: robustness.inspectedConfigurations || 0 });
 }
 module.exports = { buildEvolutionStatistics, runEvolutionDiagnostics, workspaceStatisticalRows, commonCohorts, strategyCompetition,
   fusionStudy, deflatedSharpe, probabilityOfBacktestOverfitting, blockBootstrap, tradeExpectation, benchmarkComparison, sensitivityStudy, overfittingStudy, readEvolutionTrialInputs, diagnosticInputsFromEvents, researchSignalDays };

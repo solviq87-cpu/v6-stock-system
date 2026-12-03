@@ -97,18 +97,26 @@ test('default private queue serializes actual probes and rechecks queued evidenc
   now:c.now,setTimer:(fn,ms)=>c.setTimer(ms,fn),clearTimer:c.clearTimer});
  const context=vm.createContext({FSQ:{createQueue:(send,options)=>Q.createQueue(send,{...options,minGap:1200,now:c.now,sleep:c.setTimer,setTimer:(fn,ms)=>c.setTimer(ms,fn),clearTimer:c.clearTimer})},
   feishuTransportScheduler:scheduler,
-  userConfigStore:{verify:()=>0},require:name=>{assert.equal(name,'./src/research/shortline-notice-scheduler');return require('../src/research/shortline-notice-scheduler');},
+  userConfigStore:{verify:()=>0},require:name=>{
+   if(name==='./src/research/shortline-notice-scheduler')return require('../src/research/shortline-notice-scheduler');
+   if(name==='./src/server/feishu-delivery-audit')return require('../src/server/feishu-delivery-audit');
+   assert.fail('unexpected private queue dependency: '+name);
+  },
   process:{env:{V6_FEISHU_PRIVATE_SECRET:'key'}},S:{config:{}},feishuChannel:()=>({secret:'key',revision:0}), feishuSecId:()=> 'original',isReplica:()=>false,console:{warn(){},error(){}},
   prepareRecommendationDelivery:()=>({canRecommend:true}),feishuProbeSend:(id,key,text)=>{sent.push({id,key,text,at:c.now()});return new Promise(resolve=>pending.push(resolve));}});
  const a=source.indexOf('const _fsPrivateQueue ='),b=source.indexOf('// opts.priority',a);
- vm.runInContext(fn('feishuProbeAuthority'),context);
+ vm.runInContext(fn('feishuProbeAuthority')+'\n'+fn('sendResultUnknown'),context);
  vm.runInContext(source.slice(a,b),context);
  const one=context.feishuSendPrivate('first',{}),two=context.feishuSendPrivate('second',{});
  c.step();assert.equal(sent.length,1);pending.shift()({ok:true,msg:'ok'});await Promise.resolve();await Promise.resolve();
- c.advance(1200);assert.equal(sent.length,2);assert.ok(sent[1].at-sent[0].at>=1200);pending.shift()({ok:true,msg:'ok'});await one;await two;
+ c.advance(1200);assert.equal(sent.length,2);assert.ok(sent[1].at-sent[0].at>=1200);pending.shift()({ok:true,msg:'ok'});const received=[await one,await two];
+ for(const r of received){assert.equal(r.ok,true);assert.equal(r.deliveryAudit.recipientClass,'private');assert.equal(r.deliveryAudit.channelRevision,0);assert.equal(r.deliveryAudit.attemptCount,1);assert.equal(r.deliveryAudit.receiverConfirmed,false);assert.equal(r.deliveryAudit.events.at(-1).queueOutcome,'accepted');assert.doesNotMatch(JSON.stringify(r.deliveryAudit),/original|first|second|key/);}
  const third=context.feishuSendPrivate('stale',{recommendationRows:[{}]});context.prepareRecommendationDelivery=()=>({canRecommend:false});c.run();assert.equal((await third).ok,false);assert.equal(sent.length,2);
  const fourth=context.feishuSendPrivate('wrong recipient',{});context.feishuSecId=()=> 'replacement';c.run();assert.equal((await fourth).ok,false);assert.equal(sent.length,2);
  const fifth=context.feishuSendPrivate('old primary',{});context.isReplica=()=>true;c.run();assert.equal((await fifth).ok,false);assert.equal(sent.length,2);
+ context.isReplica=()=>false;context.feishuSecId=()=> 'original';
+ const uncertain=context.feishuSendPrivate('isolated unknown',{});c.step();assert.equal(sent.length,3);pending.shift()({ok:false,msg:'请求超时（隔离回执未知）'});
+ const unresolved=await uncertain;assert.equal(unresolved.ok,false);assert.equal(unresolved.deliveryAudit.events.at(-1).queueOutcome,'unknown');assert.equal(unresolved.deliveryAudit.attemptCount,1);assert.equal(unresolved.deliveryAudit.receiverConfirmed,false);c.run();assert.equal(sent.length,3,'adding metadata cannot resubmit an unknown receipt');
 });
 test('unknown receipt preserves the existing send-result-unknown contract',()=>{
  const c=vm.createContext({});vm.runInContext(fn('sendResultUnknown'),c);

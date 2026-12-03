@@ -13,7 +13,8 @@ const ALLOWED = {
 // null, or arbitrary objects into order/price/sequence evidence.
 const numeric = value => (typeof value === 'number' || typeof value === 'string' && value.trim() !== '') && Number.isFinite(Number(value)) ? Number(value) : NaN;
 const identifier = value => typeof value === 'string' && value.trim() ? value : Number.isSafeInteger(value) && value > 0 ? String(value) : '';
-function reducePaperOrderEvents(order, events) {
+function reducePaperOrderEvents(order, events, { averagePriceVersion = 2 } = {}) {
+  if (averagePriceVersion !== 1 && averagePriceVersion !== 2) throw new Error('成交均价计算版本无效');
   if (!order || typeof order !== 'object' || Array.isArray(order)) throw new Error('订单对象无效');
   const quantity = numeric(order.quantity);
   if (!Number.isSafeInteger(quantity) || quantity <= 0 || (quantity % 100 !== 0 && !(order.side==='sell'&&order.liquidateOddLot===true))) throw new Error('订单数量必须为正整数手');
@@ -21,10 +22,12 @@ function reducePaperOrderEvents(order, events) {
   const state = {
     orderId: identifier(order.orderId), symbol: identifier(order.symbol), side: order.side,
     quantity, status: 'pending', filledQuantity: 0, remainingQuantity: quantity,
-    averageFillPrice: 0, fills: [], events: [], lastSequence: 0
+    averageFillPrice: 0, fills: [], events: [], lastSequence: 0,
+    ...(averagePriceVersion === 2 ? { averagePriceVersion: 2 } : {})
   };
   if (!state.orderId || !/^\d{6}$/.test(state.symbol) || !['buy', 'sell'].includes(state.side)) throw new Error('订单标识、股票代码或方向无效');
   const seen = new Map();
+  let fillNotional = 0, notionalCorrection = 0;
   for (const event of events) {
     if (!event || typeof event !== 'object' || Array.isArray(event)) throw new Error('订单事件格式无效');
     const id = identifier(event.eventId);
@@ -44,12 +47,21 @@ function reducePaperOrderEvents(order, events) {
       if (!Number.isFinite(price) || price <= 0) throw new Error('成交价格无效');
       if (Object.hasOwn(event, 'fee') && (!Number.isFinite(numeric(event.fee)) || numeric(event.fee) < 0)) throw new Error('成交费用无效');
       if (qty > state.remainingQuantity) throw new Error('成交数量超过剩余委托数量');
-      const oldValue = state.averageFillPrice * state.filledQuantity;
+      // V1 is retained only for verifying original persisted fingerprints.
+      // New events derive the displayed average from all original fill values,
+      // never from an already rounded displayed price. Compensated addition
+      // keeps long partial-fill histories from accumulating avoidable error.
+      const oldValue = averagePriceVersion === 1 ? state.averageFillPrice * state.filledQuantity : fillNotional;
       const fillValue = qty * price;
-      const totalValue = oldValue + fillValue;
+      const correctedValue = averagePriceVersion === 1 ? fillValue : fillValue - notionalCorrection;
+      const totalValue = oldValue + correctedValue;
       const nextQuantity = state.filledQuantity + qty;
       const average = Math.round((totalValue / nextQuantity + Number.EPSILON) * 10000) / 10000;
       if (![oldValue, fillValue, totalValue, average].every(Number.isFinite) || average <= 0) throw new Error('成交金额或均价超出有效计算范围');
+      if (averagePriceVersion === 2) {
+        notionalCorrection = (totalValue - oldValue) - correctedValue;
+        fillNotional = totalValue;
+      }
       state.filledQuantity = nextQuantity;
       state.remainingQuantity -= qty;
       state.averageFillPrice = average;
@@ -77,4 +89,13 @@ function reducePaperOrderEvents(order, events) {
   return state;
 }
 
-module.exports = { reducePaperOrderEvents };
+// Old records contain no arithmetic marker. A read must replay their exact
+// original algorithm without rewriting the journal or its fingerprints. The
+// caller still compares the complete rebuilt state/fingerprint to the record.
+function rebuildPaperOrderState(order, events, state) {
+  if (!state || typeof state !== 'object' || Array.isArray(state)) throw new Error('订单状态无效');
+  const marked = Object.hasOwn(state, 'averagePriceVersion');
+  if (marked && state.averagePriceVersion !== 2) throw new Error('成交均价计算版本无效');
+  return reducePaperOrderEvents(order, events, { averagePriceVersion: marked ? 2 : 1 });
+}
+module.exports = { reducePaperOrderEvents, rebuildPaperOrderState };

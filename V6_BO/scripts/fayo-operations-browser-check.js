@@ -2,6 +2,7 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
+const {holdingsReadCalls}=require('./helpers/holdings-browser-observation');
 const root=path.resolve(__dirname,'../public');
 const server=http.createServer((req,res)=>{
  const pathname=new URL(req.url,'http://127.0.0.1').pathname;
@@ -25,8 +26,12 @@ const server=http.createServer((req,res)=>{
    const account={cash:100000,equity:100000,initial:100000,realized:0,totalPnl:0,totalPct:0,positions:[],trades:[],enabled:true};
    window.renderRoute=(view,sub,role='edit')=>{
     window.routeController?.abort();window.routeController=new AbortController();window.stateListeners=[];
+    const routeEpoch=window.routeEpoch=(window.routeEpoch||0)+1;
+    window.routeReadScope={routeEpoch,afterId:window.calls.length};
     const ctx={role,logout:()=>{},passwordCreated:()=>{window.firstPasswordInitialized=true;},auth:{hasPassword:!window.setupMode,pushRole:'replica'},onState:fn=>window.stateListeners.push(fn),signal:window.routeController.signal,state:{snapshotDay:'20261116',snapshotFieldDays:{pool:''},pool:[{code:'600101',name:'原日期未知的保留票',price:10}],paper:{pool:account,pre:account},cfgSet:{quiet:{kind:'bool',label:'静默',value:false},refreshSecs:{kind:'num',label:'刷新间隔',value:15}},cfgRange:{scoreGate:{label:'门槛',cur:50,min:0,max:100}},goodNews:{items:[{title:'合成资讯',publishedAt:'2026-11-13T15:00:00+08:00'}]},badNews:{items:[]}},notify:(...args)=>window.notices.push(args),navigate:()=>{},selectStock:()=>{},refresh:async()=>{},api:async(p,options={})=>{
-     window.calls.push({path:p,method:options.method||'GET',body:options.body});
+     const call={id:window.calls.length+1,routeEpoch,path:p,method:options.method||'GET',body:options.body,outcome:'pending'};
+     window.calls.push(call);
+     const respond=async()=>{
      if(options.signal?.aborted)throw new DOMException('aborted','AbortError');
      if(p==='/api/config'){
       if(options.method==='POST'){
@@ -58,6 +63,9 @@ const server=http.createServer((req,res)=>{
       return{ok:true,replica:true,count:4,shown:log.length,sentToday:1,log};
      }
      return{ok:true,items:[],list:[]};
+     };
+     try{const result=await respond();call.outcome='fulfilled';return result;}
+     catch(error){call.outcome='rejected';throw error;}
     }};
     window.activeContext=ctx;document.getElementById('mount').replaceChildren(view==='pulse'?renderMarket({view,sub},ctx):view==='opportunities'?renderOpportunities({view,sub},ctx):renderOperations({view,sub},ctx));
    };
@@ -188,14 +196,29 @@ const server=http.createServer((req,res)=>{
   await page.evaluate(()=>{window.activeContext.state.goodNews.items.push({title:'合成周末新公告',publishedAt:'2026-11-15T12:00:00+08:00'});window.stateListeners.forEach(fn=>fn());});
   assert.equal(await page.getByText('合成周末新公告',{exact:true}).isVisible(),true,'weekend news refreshes independently of frozen market prices');
   assert.equal(await page.getByRole('searchbox',{name:'筛选资讯'}).inputValue(),'合成','state updates preserve the active news filter');
-  await page.evaluate(()=>window.renderRoute('assets','holdings'));
+  // Exercise a fresh route, then prove the actual state listener reloads it
+  // while clean. A previous route or a POST cannot satisfy this witness.
+  await page.clock.install();
+  const draftScope=await page.evaluate(()=>{window.renderRoute('assets','holdings');return window.routeReadScope;});
   await page.getByText('合成资产甲',{exact:true}).waitFor();
+  const holdingsCalls=()=>page.evaluate(holdingsReadCalls,draftScope);
+  const initialHoldingsReads=await holdingsCalls();
+  assert.ok(initialHoldingsReads.length>0&&initialHoldingsReads.every(call=>call.outcome==='fulfilled'),'this holdings route completed its declared-view GET');
+  const fireState=async()=>{
+   const count=await page.evaluate(async()=>{const listeners=[...window.stateListeners];await Promise.all(listeners.map(fn=>fn()));return listeners.length;});
+   assert.ok(count>0,'this route has a live state listener');
+   await page.clock.runFor(1000);
+  };
+  await fireState();
+  const cleanHoldingsReads=await holdingsCalls();
+  assert.equal(cleanHoldingsReads.length,initialHoldingsReads.length+1,'the clean route actually reloads on the same state event');
+  assert.ok(cleanHoldingsReads.every(call=>call.outcome==='fulfilled'),'the clean refresh completed before editing');
   await page.getByRole('button',{name:'记录持仓',exact:true}).click();
   await page.locator('form input[name=cost]').fill('123.45');
-  const beforeDraftRefresh=await page.evaluate(()=>window.calls.filter(c=>c.path==='/api/holdings').length);
-  await page.evaluate(()=>window.stateListeners.forEach(fn=>fn()));await page.waitForTimeout(30);
+  const beforeDraftRefresh=await holdingsCalls();
+  await fireState();
   assert.equal(await page.locator('form input[name=cost]').inputValue(),'123.45','background state updates do not erase a holdings draft');
-  assert.equal(await page.evaluate(()=>window.calls.filter(c=>c.path==='/api/holdings').length),beforeDraftRefresh,'dirty private forms are not silently reloaded');
+  assert.deepEqual(await holdingsCalls(),beforeDraftRefresh,'dirty private forms are not silently reloaded within the controlled 1000ms observation window');
   await page.evaluate(()=>{window.setupMode=true;window.renderRoute('settings','security');});
   const setup=page.locator('form').filter({has:page.getByRole('heading',{name:'创建编辑口令',exact:true})});
   await setup.locator('input[name=password]').fill('fayo-first-synthetic-password');

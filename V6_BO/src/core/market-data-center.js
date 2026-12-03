@@ -6,6 +6,7 @@ const crypto=require('node:crypto');
 const {validateDataset}=require('./historical-validation');
 const {assertAppend}=require('./paper-session');
 const {aShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
+const {observedTime}=require('./research-calendar-source');
 const {compareMarketFeeds}=require('./market-feed-consensus');
 const evidence=require('./market-data-evidence');
 const {withAccountLock}=require('./account-process-lock');
@@ -30,6 +31,24 @@ function validateImport(data,{provider,datasetId,now=Date.now()}={}){
  if(data.observedAt!==undefined&&(!Number.isSafeInteger(data.observedAt)||data.observedAt<=0||data.observedAt>now))throw Error('行情声明的采集时点无效或位于接收时钟未来');
  const details=validateDataset(data);
  if(!details.firstDate||!details.lastDate)throw Error('外部行情必须包含完整交易日期');
+ // This importer hands off COMPLETE historical daily bars. Its admission
+ // clock does not repair an explicitly unfinished row or an impossible first
+ // knowledge/receipt claim. Live, unfinished chart/quote adapters are separate.
+ const receiptClocks=['knownAt','firstKnownAt','availableAt','receivedAt','recordedAt','retrievedAt','observedAt'];
+ const sourceClocks=['sourceTimestamp','quoteAt'];
+ const knowledge=(row,date,label)=>{
+  const close=Date.parse(date+'T15:00:00+08:00');
+  for(const field of [...receiptClocks,...sourceClocks]){
+   if(!Object.hasOwn(row,field))continue;
+   const value=row[field];
+   // Original provider quote clocks can legitimately be unknown; they must
+   // not be filled from an import time or mistaken for a known zero.
+   if(sourceClocks.includes(field)&&value===null)continue;
+   const at=typeof value==='string'&&/\.\d{4,}/.test(value)?NaN:observedTime(value);
+   if(!Number.isFinite(at)||at>now||receiptClocks.includes(field)&&at<close)
+    throw Error('历史日K已知或接收时点无效: '+label+'.'+field);
+  }
+ };
  if(!/^\d{4}-\d{2}-\d{2}$/.test(data.asOf)||data.asOf<details.lastDate)throw Error('行情截至日期无效');
  // Imported historical snapshots cannot claim knowledge of a future trading day.
  const today=aShareCalendarDate(now);
@@ -39,6 +58,16 @@ function validateImport(data,{provider,datasetId,now=Date.now()}={}){
  // research upload and cached K-line adapters. This is not provider certification.
  const gate=assessDailyBarFinality(details.lastDate,{observedAt:data.observedAt??now,now});
  if(!gate.usable)throw Error(gate.reason||'日K完成度门禁未通过');
+ // Preserve the original source-time finality reason before inspecting the
+ // additional declared clocks. Both gates must pass before any handoff.
+ knowledge(data,details.lastDate,'dataset');
+ for(const stock of data.stocks){
+  const symbol=String(stock.symbol||stock.code);knowledge(stock,stock.bars.at(-1).date,symbol);
+  for(const bar of stock.bars){
+   if(['complete','closed','isClosed','final'].some(field=>bar[field]===false))throw Error('历史完整日K明确未闭合: '+symbol+'/'+bar.date);
+   knowledge(bar,bar.date,symbol+'/'+bar.date);
+  }
+ }
  return details;
 }
 function createMarketDataCenter({url,outputFile,provider,datasetId,fetchImpl=globalThis.fetch,timeoutMs=12000,maxBytes=30*1024*1024,clock=Date.now,secondaryFile,evidenceRoot,canWrite=()=>true}={}){

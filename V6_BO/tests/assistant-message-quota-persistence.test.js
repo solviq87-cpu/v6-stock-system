@@ -424,16 +424,28 @@ test('index read rejects hidden metadata and mismatched event keys', () => {
   assert.equal(schema.normalizeIndex({ ...valid, entries: { ['b'.repeat(64)]: row } }), null);
 });
 test('quota release error still releases other handles and logs the unconfirmed result honestly', () => {
-  const start = source.indexOf('  const _release = (why) => {', source.indexOf('function pushAll('));
-  const end = source.indexOf('\n  };', start) + '\n  };'.length;
-  assert.ok(start >= 0 && end > start);
-  const events = [];
-  const release = new Function('_mg', 'govReleaseAll', 'modDayRelease', 'pushLog', 'console',
-    `const _undo=['stock'],opts={modDay:['a','b']},text='fixture';const _extra=v=>v;let _released=false;${source.slice(start, end)};return _release;`)(
-    { release() { throw Error('fixture persistence'); } }, () => events.push('stock'), value => events.push(value),
-    (status, text, extra) => events.push({ status, ...extra }), { error() {} });
-  release('definite rejection'); release('duplicate');
-  assert.deepEqual(events.slice(0, 3), ['stock', 'a', 'b']);
-  assert.match(events[3].note, /消息额度退回未确认/);
-  assert.doesNotMatch(events[3].note, /消息额度和相关占位已退回/);
+  const audit=serverRequire('./src/server/feishu-delivery-audit').createFeishuDeliveryAudit({
+    recipientClass:'private',channelRevision:3,authority:{revision:4,epoch:5},capturedAt:NOW,clock:()=>NOW}).settle('rejected');
+  function exercise(candidate){
+    const pushStart=candidate.indexOf('function pushAll('),pushEnd=candidate.indexOf('const pushWecom = pushAll;',pushStart),push=candidate.slice(pushStart,pushEnd);
+    const signatures=[...push.matchAll(/^  const _release = \(why,\s*deliveryAudit\) => \{/gm)];assert.equal(signatures.length,1,'one actual quota release implementation');
+    const begin=signatures[0].index,end=push.indexOf('\n  };',begin)+'\n  };'.length;assert.ok(end>begin);
+    const extraStart=push.indexOf('  const _extra = (base,deliveryAudit)'),extraEnd=push.indexOf(';\n',extraStart)+1;assert.ok(extraStart>=0&&extraEnd>extraStart);
+    const events=[];
+    const release=new Function('_mg','govReleaseAll','modDayRelease','pushLog','console',
+      `const _undo=['stock'],opts={modDay:['a','b']},text='fixture',_codes=['600000'],planNotice=null;${push.slice(extraStart,extraEnd)};let _released=false;${push.slice(begin,end)};return _release;`)(
+      {release(){throw Error('fixture persistence');}},()=>events.push('stock'),v=>events.push(v),
+      (status,text,extra)=>events.push({status,...extra}),{error(){}});
+    release('definite rejection',audit);release('duplicate',audit);return events;
+  }
+  function verify(events){
+    assert.deepEqual(events.slice(0,3),['stock','a','b']);assert.equal(events.length,4,'duplicate rollback must stay idempotent');
+    assert.match(events[3].note,/消息额度退回未确认/);assert.doesNotMatch(events[3].note,/消息额度和相关占位已退回/);
+    assert.equal(events[3].deliveryAudit,audit,'original extra preserves metadata without changing quota outcome');
+  }
+  verify(exercise(source));
+  for(const [before,after]of [['if (_released) return;','/* lost idempotency */'],['catch { messageReleased = false; }','catch { messageReleased = true; }']]){
+    assert.ok(source.includes(before));const mutation=source.replace(before,after);assert.notEqual(mutation,source);
+    assert.throws(()=>verify(exercise(mutation)),assert.AssertionError,'original release counterexample must reject '+before);
+  }
 });

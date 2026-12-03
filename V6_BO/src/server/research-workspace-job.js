@@ -2,6 +2,7 @@
 // Archive validation and aggregation must not block quote polling on the server.
 const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads');
 const workerBudget=require('./worker-admission-budget');
+const {requestCommit,answerCommit}=require('./worker-commit-permit');
 const observation=require('./worker-runtime-trace');
 const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
 // Desktop/mobile can open the same private archive concurrently. Share only
@@ -61,7 +62,7 @@ function runWorker(payload,authorize){
   try{worker=lease.watch(new Worker(__filename,lease.options(observation.payload({...payload,__v6ResearchWorkspaceJob:true,...(permit?{__v6CenterCommitPermit:permit}:{})}))));
    worker.on('message',value=>{
     if(guarded&&value?.__v6CenterCommitAuthorization===true){
-      const control=new Int32Array(permit);Atomics.store(control,0,!done&&allowed()?1:-1);Atomics.notify(control,0);return;
+      answerCommit(permit,!done&&allowed());return;
     }
     void finish(value);
    });worker.once('error',()=>finish({ok:false,httpStatus:503,error:'研究档案任务未完成，原档案保留'}));
@@ -72,16 +73,7 @@ function runWorker(payload,authorize){
 }
 if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerData,W=require('../core/research-workspace'),parent=observation.take(p);observation.execute(parent,'research.worker-execute',async()=>{
  try{
-  const authorizedCheckpoint=()=>{
-    if(!(p.__v6CenterCommitPermit instanceof SharedArrayBuffer))return false;
-    const control=new Int32Array(p.__v6CenterCommitPermit);
-    // Every checkpoint requires a fresh answer. A grant before a slow supplier
-    // request cannot authorize a later write after the role is revoked.
-    Atomics.store(control,0,0);
-    parentPort.postMessage({__v6CenterCommitAuthorization:true});
-    Atomics.wait(control,0,0,5000);
-    return Atomics.load(control,0)===1;
-  };
+  const authorizedCheckpoint=()=>requestCommit(p.__v6CenterCommitPermit,parentPort);
   if(p.action==='home-account-read'){
     let manual=null,pickReview=null;
     try{const ledger=require('../core/manual-decision-loop').view(p.manualRoot);
@@ -221,7 +213,14 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     try{return {ok:true,result:await require('../core/research-interaction-workbench').run(p.roots,p.query,p.input,{authorize:authorizedCheckpoint})};}
     catch(e){return {ok:false,httpStatus:e.httpStatus||422,error:'研究证据请求未通过身份、时点、版本或档案校验；原记录保留'};}
   }
-  if(p.action==='view'){const view=W.workspaceView(p.root,p.query,{accounts:p.accounts,quotes:new Map(p.quotes||[]),now:p.now});return {ok:true,result:p.export?W.exportResearch(view):view};}
+  if(p.action==='view'){
+   try{const view=W.workspaceView(p.root,p.query,{accounts:p.accounts,quotes:new Map(p.quotes||[]),now:p.now});return {ok:true,result:p.export?W.exportResearch(view):view};}
+   catch(error){
+    if(error?.code==='WORKSPACE_SNAPSHOT_CHANGED'&&error.retryable===true&&error.attempts===3)
+     return {ok:false,httpStatus:409,error:'研究资料正在更新，请稍后重新读取',code:error.code,retryable:true,attempts:error.attempts};
+    throw error;
+   }
+  }
   const commitOptions=p.guardWorkspaceWrite||['forecast','research-problem'].includes(p.action)?{beforeCommit:authorizedCheckpoint}:{};
   if(p.action==='review')return await W.reviewStored(p.input,p.options,commitOptions);
   if(p.action==='forecast')return W.saveModelForecast(p.root,p.input,commitOptions);

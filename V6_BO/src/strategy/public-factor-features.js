@@ -2,6 +2,10 @@
 // Independent implementations of attributed mathematical definitions. This
 // module neither scores stocks nor evaluates future returns or changes weights.
 const {createHash}=require('node:crypto');
+const {observedTime}=require('../core/research-calendar-source');
+const {barOwnersMatch}=require('./kline-bar-validation');
+const {dailyModelClock,modelEvidenceClock,clockFields,nullableSourceFields}=require('./model-evidence-clock');
+const {researchInstant}=require('../core/observed-market-timing');
 const definition=require('../../strategies/public-research-factors.json');
 const catalog=Object.freeze(definition.factors.map(f=>Object.freeze({...f,
   requiredFields:Object.freeze([...f.requiredFields])})));
@@ -11,12 +15,29 @@ const text=x=>typeof x==='string'&&x.trim().length>0&&x.length<=256;
 const dateOK=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
   Number.isFinite(Date.parse(x+'T00:00:00Z'))&&
   new Date(x+'T00:00:00Z').toISOString().slice(0,10)===x;
-const timestamp=x=>typeof x==='number'?(Number.isSafeInteger(x)&&x>0&&x<=8640000000000000?x:NaN):typeof x==='string'&&
-  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(x)&&
-  dateOK(x.slice(0,10))?Date.parse(x):NaN;
+const timestamp=x=>typeof x==='string'&&/\.\d{4,}/.test(x)?NaN:observedTime(x);
 const closeTime=date=>Date.parse(date+'T15:00:00+08:00');
 const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+// The shared clock owns version/receipt/revision validity. Keep normalized
+// original declarations separately for identity/provenance and legacy hashes.
+function declaredClocks(record,cutoff,minTime=null){
+  const clocks={};
+  if(record==null)return {valid:true,clocks};
+  if(typeof record!=='object'||Array.isArray(record))return {valid:false,clocks};
+  for(const field of clockFields){
+    if(!Object.hasOwn(record,field))continue;
+    const value=record[field];
+    if(nullableSourceFields.includes(field)&&value===null){clocks[field]=null;continue;}
+    const t=timestamp(value);
+    if(!finite(t)||t>cutoff)return {valid:false,clocks};
+    clocks[field]=t;
+  }
+  const earliest=minTime??Math.min(cutoff,...Object.values(clocks).filter(finite));
+  const available=modelEvidenceClock(record,earliest,earliest);
+  return {valid:finite(available)&&available<=cutoff,clocks};
+}
+const declaredIdentity=record=>Object.fromEntries(['code','symbol','market','exchange'].filter(k=>record&&Object.hasOwn(record,k)).map(k=>[k,record[k]]));
 
 /**
  * asOf is an explicit completed China equity session, observedAt is its
@@ -27,7 +48,7 @@ const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
  * priceAdjustment='split-dividend-adjusted', volumeAdjustment='split-adjusted',
  * adjustmentAsOf, volumeUnit='shares'. Optional amountUnit='CNY' additionally
  * requires amountBasis='actual-unadjusted-turnover' for the Amihud adaptation.
- * Every used bar needs complete:true and its original publication availableAt.
+ * Every used bar needs complete:true and a valid local receipt for this version.
  */
 function featureObservation(stock={},options={}){
   stock=stock||{};options=options||{};
@@ -49,7 +70,9 @@ function featureObservation(stock={},options={}){
   if(metadata.priceAdjustment!=='split-dividend-adjusted'||metadata.volumeAdjustment!=='split-adjusted'||
     metadata.volumeUnit!=='shares')return stop('ADJUSTMENT_OR_VOLUME_UNIT_UNVERIFIED');
   const adjustmentAt=timestamp(metadata.adjustmentAsOf);
-  if(!finite(adjustmentAt)||adjustmentAt>cutoff)return stop('ADJUSTMENT_VINTAGE_UNAVAILABLE');
+  if(!finite(adjustmentAt)||modelEvidenceClock(metadata,adjustmentAt,adjustmentAt)>cutoff)return stop('ADJUSTMENT_VINTAGE_UNAVAILABLE');
+  const parent=options.parentEvidence,stockTimes=declaredClocks(stock,cutoff),metadataTimes=declaredClocks(metadata,cutoff,adjustmentAt),parentTimes=declaredClocks(parent,cutoff);
+  if(!stockTimes.valid||!metadataTimes.valid||!parentTimes.valid)return stop('CONTEXT_NOT_AVAILABLE_AT_CUTOFF');
   if(!Array.isArray(tradingDates)||tradingDates.length<21||tradingDates.length>20000||
     tradingDates.some((d,i)=>!dateOK(d)||(i>0&&d<=tradingDates[i-1])))return stop('INVALID_TRADING_CALENDAR');
   const end=tradingDates.indexOf(asOf);
@@ -66,14 +89,19 @@ function featureObservation(stock={},options={}){
   }
   const window=prefix.slice(-21);
   if(window.length!==21||window.some((b,i)=>b.date!==requiredDates[i]))return stop('MISSING_TRADING_SESSION');
+  const identity={...stock};for(const key of ['code','symbol'])if(identity[key]!=null)identity[key]=String(identity[key]);
+  if(!barOwnersMatch(identity,window)||!barOwnersMatch({...identity,feed:metadata},window)||
+    parent!=null&&!barOwnersMatch({...identity,feed:parent},window))return stop('SECURITY_IDENTITY_CONFLICT');
+  const barTimes=[],clocks=[];
   for(const b of window){
-    if(b.complete!==true)return stop('INCOMPLETE_BAR');
+    if(b.complete!==true||b.closed===false||b.isClosed===false||b.final===false)return stop('INCOMPLETE_BAR');
     if(![b.open,b.high,b.low,b.close,b.volume].every(finite)||
       Math.min(b.open,b.high,b.low,b.close)<=0||b.volume<0||
       b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close))return stop('INVALID_OHLCV');
     if(b.suspended===true||b.tradable===false||b.volume===0)return stop('SUSPENDED_OR_ZERO_VOLUME');
-    const available=timestamp(b.availableAt);
-    if(!finite(available)||available<closeTime(b.date)||available>cutoff)return stop('BAR_NOT_AVAILABLE_AT_CUTOFF');
+    const timing=declaredClocks(b,cutoff,closeTime(b.date)),available=dailyModelClock(b);
+    if(!timing.valid||!finite(available)||available>cutoff)return stop('BAR_NOT_AVAILABLE_AT_CUTOFF');
+    clocks.push(available);barTimes.push(timing.clocks);
     for(const key of ['source','datasetVersion','priceAdjustment','volumeAdjustment','volumeUnit'])
       if(b[key]!==undefined&&b[key]!==metadata[key])return stop('MIXED_BAR_METADATA');
     if(b.adjustmentAsOf!==undefined&&timestamp(b.adjustmentAsOf)!==adjustmentAt)return stop('MIXED_BAR_METADATA');
@@ -119,18 +147,30 @@ function featureObservation(stock={},options={}){
   const available=result.factors.filter(f=>f.status==='available').length;
   result.status=available===activeCatalog.length?'available':available?'partial':'unavailable';
   result.reasons=[...new Set(result.factors.flatMap(f=>f.reasons))];
-  const declarations={source:metadata.source,datasetVersion:metadata.datasetVersion,
+  // Preserve the original availableAt-only hash shape and bind any additional
+  // clock declarations to the actual factor version used in the comparison.
+  const clockProvenance=(row,hasCanonicalClock=false)=>clockFields.some(k=>(!hasCanonicalClock||k!=='availableAt')&&Object.hasOwn(row,k))?
+    {evidenceClocks:Object.fromEntries(clockFields.filter(k=>Object.hasOwn(row,k)).map(k=>[k,researchInstant(row[k])]))}:{};
+  const declarations={...clockProvenance(metadata),source:metadata.source,datasetVersion:metadata.datasetVersion,
     priceAdjustment:metadata.priceAdjustment,volumeAdjustment:metadata.volumeAdjustment,
     adjustmentAsOf:adjustmentAt,volumeUnit:metadata.volumeUnit,
     amountUnit:typeof metadata.amountUnit==='string'?metadata.amountUnit:null,
-    amountBasis:typeof metadata.amountBasis==='string'?metadata.amountBasis:null};
-  const usedBars=window.map(b=>({date:b.date,open:b.open,high:b.high,low:b.low,close:b.close,
-    volume:b.volume,amount:finite(b.amount)?b.amount:null,availableAt:timestamp(b.availableAt),
+    amountBasis:typeof metadata.amountBasis==='string'?metadata.amountBasis:null,
+    ...metadataTimes.clocks,...declaredIdentity(metadata)};
+  const usedBars=window.map((b,i)=>({date:b.date,open:b.open,high:b.high,low:b.low,close:b.close,
+    volume:b.volume,amount:finite(b.amount)?b.amount:null,availableAt:clocks[i],
+    ...clockProvenance(b,true),
     amountUnit:typeof b.amountUnit==='string'?b.amountUnit:null,
-    amountBasis:typeof b.amountBasis==='string'?b.amountBasis:null}));
+    amountBasis:typeof b.amountBasis==='string'?b.amountBasis:null,...barTimes[i],...declaredIdentity(b)}));
+  const context={...stockTimes.clocks,...declaredIdentity(stock)},parentContext={...parentTimes.clocks,...declaredIdentity(parent)};
+  // The normal legacy symbol is already in the original fingerprint. Preserve
+  // that identity when no extra evidence was declared, while binding every
+  // newly consumed receipt and parent/metadata identity to the input hash.
+  delete context.symbol;
   result.provenance={...declarations,verification:'declared-unverified',firstSession:window[0].date,
     lastSession:asOf,sessions:21,calendarSha256:hash(requiredDates),
-    inputSha256:hash({symbol:result.symbol,asOf,observedAt:cutoff,metadata:declarations,bars:usedBars})};
+    inputSha256:hash({symbol:result.symbol,asOf,observedAt:cutoff,metadata:declarations,bars:usedBars,
+      ...(Object.keys(context).length?{context}:{}),...(Object.keys(parentContext).length?{parentContext}:{})})};
   return result;
 }
 module.exports={catalog,names,featureObservation};

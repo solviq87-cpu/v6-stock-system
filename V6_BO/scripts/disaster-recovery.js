@@ -4,11 +4,10 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
+const {entry,sameEntry,noSymlinkAncestors,syncDirectory,directoryHandle,privateParent}=require('../src/core/private-output-directory');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 function safeName(name){return typeof name==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/.test(name)&&name!=='.'&&name!=='..'}
 function regularFile(p,maxBytes=64*1024*1024){const s=fs.lstatSync(p);if(!s.isFile()||s.size>maxBytes)throw Error('not a regular state file or too large: '+p);return s}
-function noSymlinkAncestors(target){let current=path.resolve(target);while(true){{try{const stat=fs.lstatSync(current);if(stat.isSymbolicLink())throw Error('symlink in backup/restore path: '+current)}catch(e){if(e.code!=='ENOENT')throw e}}const parent=path.dirname(current);if(parent===current)break;current=parent}}
-function syncDirectory(dir){let fd;try{fd=typeof dir==='number'?dir:fs.openSync(dir,'r');fs.fsyncSync(fd)}catch(e){if(!['EINVAL','ENOTSUP','EISDIR','EPERM'].includes(e.code))throw e}finally{if(fd!==undefined&&typeof dir!=='number')fs.closeSync(fd)}}
 function writeAtomic(dest,bytes){fs.mkdirSync(path.dirname(dest),{recursive:true});const tmp=dest+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';let fd;try{fd=fs.openSync(tmp,'wx',0o600);fs.writeFileSync(fd,bytes);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;fs.renameSync(tmp,dest);syncDirectory(path.dirname(dest))}finally{if(fd!==undefined)try{fs.closeSync(fd)}catch{};try{fs.unlinkSync(tmp)}catch{}}}
 function captureFailure(code){const error=Error(code);error.code=code;throw error}
 function captureOptions(options){
@@ -55,9 +54,22 @@ function backup(files,backupDir,options={}){
  const seen=new Set(),records=[];const contents=[];let total=0;
  for(const file of files){const name=path.basename(file);if(!safeName(name)||name==='manifest.json'||seen.has(name))throw Error('unsafe or duplicate state filename');seen.add(name);if(expected&&!expected.has(name))captureFailure('BACKUP_EXPECTED_FILES_MISMATCH');const bytes=captureBytes(file,expected?.get(name),maxTotalBytes-total);total+=bytes.length;records.push({name,size:bytes.length,sha256:sha(bytes)});contents.push(bytes)}
  if(expected&&expected.size!==seen.size)captureFailure('BACKUP_EXPECTED_FILES_MISMATCH');
- fs.mkdirSync(dir,{recursive:false,mode:0o700});
- try{for(let i=0;i<records.length;i++)writeAtomic(path.join(dir,records[i].name),contents[i]);const manifest={schema:1,createdAt:new Date().toISOString(),files:records};writeAtomic(path.join(dir,'manifest.json'),Buffer.from(JSON.stringify(manifest,null,2)+'\n'));return manifest}
- catch(e){fs.rmSync(dir,{recursive:true,force:true});throw e}
+ const parent=directoryHandle(path.dirname(dir)),target=parent.path(path.basename(dir));let owned=null,directory;
+ const check=()=>{parent.check();noSymlinkAncestors(dir);if(!owned||!sameEntry(dir,owned))throw Error('backup destination changed');};
+ try{
+  parent.check();fs.mkdirSync(target,{recursive:false,mode:0o700});owned=fs.lstatSync(target);
+  check();directory=directoryHandle(target,dir);
+  if(directory.owned.ino!==owned.ino||directory.owned.dev!==owned.dev)throw Error('backup destination changed');
+  for(let i=0;i<records.length;i++){check();writeAtomic(directory.path(records[i].name),contents[i]);}
+  const manifest={schema:1,createdAt:new Date().toISOString(),files:records};
+  check();writeAtomic(directory.path('manifest.json'),Buffer.from(JSON.stringify(manifest,null,2)+'\n'));
+  check();directory.sync();if(JSON.stringify(verify(dir))!==JSON.stringify(manifest))throw Error('backup verification changed');
+  check();parent.sync();return manifest;
+ }catch(error){
+  // A concurrent rename must never make cleanup delete a different directory.
+  if(owned)try{parent.retained();if(sameEntry(target,owned)){fs.rmSync(target,{recursive:true,force:true});parent.sync();}}catch{}
+  throw error;
+ }finally{if(directory)directory.close();parent.close();}
 }
 function checkedBackupBytes(directory,item){
  try{return captureBytes(path.join(directory,item.name),item,item.size);}
@@ -89,23 +101,46 @@ function verify(backupDir){
 function restore(backupDir,destination,{apply=false}={}){
  const manifest=verify(backupDir),dest=path.resolve(destination);
  noSymlinkAncestors(dest);if(path.relative(path.resolve(backupDir),dest)===''||!path.relative(path.resolve(backupDir),dest).startsWith('..'+path.sep)&&path.relative(path.resolve(backupDir),dest)!=='..')throw Error('restore destination overlaps backup');
- if(fs.existsSync(dest)&&(!fs.lstatSync(dest).isDirectory()||fs.readdirSync(dest).length))throw Error('restore destination must be empty');
+ const initialDestination=entry(dest);
+ if(initialDestination&&(!initialDestination.isDirectory()||fs.readdirSync(dest).length))throw Error('restore destination must be empty');
  if(!apply)return {verified:true,restored:false,files:manifest.files.map(x=>x.name)};
- const parent=path.dirname(dest),base=path.basename(dest);fs.mkdirSync(parent,{recursive:true});noSymlinkAncestors(parent);
- const stage=path.join(parent,'.'+base+'.restore-'+crypto.randomBytes(8).toString('hex'));
- fs.mkdirSync(stage,{recursive:false,mode:0o700});
+ const parent=privateParent(path.dirname(dest)),base=path.basename(dest),stageName='.'+base+'.restore-'+crypto.randomBytes(8).toString('hex');
+ const stage=parent.path(stageName),logicalStage=path.join(path.dirname(dest),stageName),target=parent.path(base);
+ let owned=null,directory,published=false;
+ const check=()=>{parent.check();noSymlinkAncestors(logicalStage);if(!owned||!sameEntry(logicalStage,owned))throw Error('restore stage changed');};
  try{
+  parent.check();fs.mkdirSync(stage,{recursive:false,mode:0o700});owned=fs.lstatSync(stage);
+  check();directory=directoryHandle(stage,logicalStage);
+  if(directory.owned.ino!==owned.ino||directory.owned.dev!==owned.dev)throw Error('restore stage changed');
   // Verify each bounded read against the exact earlier manifest. A source
   // replaced after verify() must not be copied as an unchecked payload.
-  for(const item of manifest.files)writeAtomic(path.join(stage,item.name),checkedBackupBytes(path.resolve(backupDir),item));
-  const stagedNames=fs.readdirSync(stage).sort(),expected=manifest.files.map(x=>x.name).sort();
+  for(const item of manifest.files){check();writeAtomic(directory.path(item.name),checkedBackupBytes(path.resolve(backupDir),item));}
+  check();const stagedNames=fs.readdirSync(logicalStage).sort(),expected=manifest.files.map(x=>x.name).sort();
   if(JSON.stringify(stagedNames)!==JSON.stringify(expected))throw Error('staged restore contents mismatch');
-  for(const item of manifest.files)checkedBackupBytes(stage,item);
-  syncDirectory(stage);
-  if(fs.existsSync(dest)){const st=fs.lstatSync(dest);if(st.isSymbolicLink()||!st.isDirectory()||fs.readdirSync(dest).length)throw Error('restore destination must be empty');fs.rmdirSync(dest)}
-  fs.renameSync(stage,dest);syncDirectory(parent);
- }catch(e){fs.rmSync(stage,{recursive:true,force:true});throw e}
- return {verified:true,restored:true,files:manifest.files.map(x=>x.name)};
+  for(const item of manifest.files){check();checkedBackupBytes(logicalStage,item);}
+  check();
+  // File reads can race with an additional member. A verified payload is the
+  // complete manifest set, not merely the subset whose checksums were read.
+  if(JSON.stringify(fs.readdirSync(logicalStage).sort())!==JSON.stringify(expected))throw Error('staged restore contents changed');
+  directory.sync();parent.check();noSymlinkAncestors(dest);
+  if(initialDestination){
+   if(!sameEntry(target,initialDestination)||fs.readdirSync(target).length)throw Error('restore destination changed');
+   fs.rmdirSync(target);
+  }else if(entry(target))throw Error('restore destination changed');
+  fs.renameSync(stage,target);published=true;
+  parent.check();if(!sameEntry(dest,owned))throw Error('restore publication changed');
+  for(const item of manifest.files)checkedBackupBytes(dest,item);
+  parent.check();if(!sameEntry(dest,owned))throw Error('restore publication changed');
+  if(JSON.stringify(fs.readdirSync(dest).sort())!==JSON.stringify(expected))throw Error('restored contents changed');
+  // Without directory descriptors the stage's old logical name no longer
+  // exists after publication; sync the verified new destination instead.
+  syncDirectory(directory.fd===undefined?dest:directory.fd);parent.sync();
+  parent.check();if(!sameEntry(dest,owned))throw Error('restore publication changed');
+ }catch(error){
+  if(owned)try{parent.retained();const ownPath=published?target:stage;if(sameEntry(ownPath,owned)){fs.rmSync(ownPath,{recursive:true,force:true});parent.sync();}}catch{}
+  throw error;
+ }finally{if(directory)directory.close();parent.close();}
+ return {verified:true,restored:true,files:manifest.files.map(x=>x.name),publicationIdentity:{dev:owned.dev,ino:owned.ino}};
 }
 if(require.main===module){try{const [action,...args]=process.argv.slice(2);let result;if(action==='backup'&&args.length>=2)result=backup(args.slice(1),args[0]);else if(action==='verify'&&args.length===1)result=verify(args[0]);else if(action==='restore'&&(args.length===2||args.length===3&&args[2]==='--apply'))result=restore(args[0],args[1],{apply:args[2]==='--apply'});else throw Error('usage: backup <new-dir> <state-file...> | verify <backup-dir> | restore <backup-dir> <empty-dir> [--apply]');console.log(JSON.stringify(result,null,2))}catch(e){console.error(e.message);process.exitCode=1}}
 module.exports={backup,verify,restore,readBackupManifest,validateBackupManifest,checkBackupContents,captureBytes,noSymlinkAncestors,syncDirectory};

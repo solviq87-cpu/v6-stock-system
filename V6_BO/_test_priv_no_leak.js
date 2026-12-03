@@ -41,7 +41,7 @@ check('私密通道不可用时阻止外发并回滚',/if\s*\(!privReady\(\)\)/.
 const privateQueue=between(src,'const _fsPrivateQueue =','// opts.priority');
 check('私密分支只向私密机器人发送',/feishuSendPrivate\(text, \{\.\.\.opts, manual:_manual,/.test(priv)&&
  /beforeSend:_newsBeforeSend\|\|undefined\}\)\.then\(r =>/.test(priv)&&
- /id:feishuSecId\(\)/.test(privateQueue)&&/feishuProbeSend\(job\.id, job\.secret, job\.text\)/.test(privateQueue)&&
+ /id:feishuSecId\(\)/.test(privateQueue)&&/feishuProbeSend\(job\.id,\s*job\.secret,\s*job\.text\)/.test(privateQueue)&&
  !/\b(?:feishuSend|feishuId|sendMail|mailSend)\s*\(/.test(privateQueue));
 check('私密队列共享限流始终绑定捕获的私密机器人',
  /scheduleAttempt:\(job,attempt\)=>feishuTransportScheduler\.schedule\(\{key:job\.id,\.\.\.attempt\}\)/.test(privateQueue));
@@ -50,7 +50,7 @@ check('私密分支没有邮件或旧群直发',!/\b(?:sendMail|mailSend|pushWec
 check('明确拒绝和异常都写脱敏私密失败流水',
  (priv.match(/pushLog\('🔒 私密未送达·不外发', '\[私密消息已隐藏\]'/g)||[]).length>=3);
 check('明确拒绝和异常后回滚额度，不改发群',
- /_release\('私密通道拒收'\)/.test(priv)&&/_release\('私密通道异常'\)/.test(priv));
+ /_release\('私密通道拒收'(?:,\s*deliveryAudit)?\)/.test(priv)&&/_release\('私密通道异常'\)/.test(priv));
 check('明确拒绝和异常时不以mustDeliver作为公开发送例外',
  !/\bif\s*\([^)]*mustDeliver/.test(priv)&&!/\bfeishuSend\s*\(/.test(priv));
 // Check the two actual timeout handlers independently. A third, unrelated

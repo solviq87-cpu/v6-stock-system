@@ -5,7 +5,7 @@ const crypto=require('node:crypto');
 const {validateHistoricalBars}=require('./feed-quality');
 const {assessDailyBarFinality,aShareCalendarDate}=require('../core/a-share-calendar');
 const {createTradingCalendar}=require('../core/trading-calendar');
-const {readResearchCalendar,symbolExchange}=require('../core/research-calendar-source');
+const {readResearchCalendar,symbolExchange,observedTime}=require('../core/research-calendar-source');
 const DATE=/^\d{4}-\d{2}-\d{2}$/;
 function dateOk(d){return typeof d==='string'&&DATE.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&
  new Date(Date.parse(d+'T00:00:00Z')).toISOString().slice(0,10)===d;}
@@ -31,7 +31,7 @@ function validCalendar(c,d){
 function timestamp(v){
  if(instant(v))return v;
  if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}T\d\d:\d\d:\d\d(?:\.\d{1,3})?(?:Z|[+-]\d\d:\d\d)$/.test(v)||!dateOk(v.slice(0,10)))return null;
- const n=Date.parse(v);return instant(n)?n:null;
+ const n=observedTime(v);return instant(n)?n:null;
 }
 function barProblem(b,stock,code,now){
  if(!identityOK(b,code)||bad(b)||bad(stock)||b.suspended===true||b.status==='suspended'||b.tradable===false||b.corporateAction===true||

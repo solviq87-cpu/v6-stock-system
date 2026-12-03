@@ -81,9 +81,62 @@ test('original one-sided limits, inferred board rules, ex-rights reference and o
  assert.equal(both({open:10},prior,{market:'unknown'},'buy').blocked,true);
 });
 
+test('stage4 B02 known 2026 SSE/SZSE opening gates use the certified minimum tick instead of locking a flat two-cent stock',()=>{
+ for(const security of [{market:'main',symbol:'600000'},{market:'main',code:'000001'},
+   {market:'chinext',symbol:'300750'},{market:'star',symbol:'688981'}]){
+  for(const date of ['2026-07-06','2026-12-03']){
+   const buy=both({date,open:.02},{close:.02},security,'buy');
+   const sell=both({date,open:.02},{close:.02},security,'sell');
+   assert.deepEqual(buy,{blocked:false,boundary:.03,reason:null});
+   assert.deepEqual(sell,{blocked:false,boundary:.01,reason:null});
+   assert.equal(both({date,open:.03},{close:.02},security,'buy').blocked,true);
+   assert.equal(both({date,open:.01},{close:.02},security,'sell').blocked,true);
+  }
+ }
+ assert.equal(both({date:'2026-12-03',open:.01},{close:.01},{market:'main',code:'600000'},'sell').blocked,true,
+  'the one-cent absolute floor still blocks an opening exactly at its lower bound');
+});
+
+test('stage4 B02 original ledger backtest actually fills the flat dated opening after the corrected bound',()=>{
+ const {ledgerBacktest}=require('../src/strategy/research-v2-position-ledger-backtest');
+ const dates=require('../config/research-calendar-2026.json').sessions.filter(row=>row.open&&row.date<='2026-12-04').slice(-31).map(row=>row.date);
+ assert.equal(dates.length,31);
+ const security={market:'main',symbol:'600000',bars:dates.map(date=>({date,open:.02,close:.02,high:.02,low:.02,
+  volume:100000,amount:2000}))};
+ const input={stocks:[security],start:27,end:30,initialCash:10,feeBps:0,slippageBps:0,sellTaxBps:0,
+  holdDays:1,selectCandidates:()=>[security.symbol]};
+ const frozen=structuredClone(input.stocks),result=ledgerBacktest(input);
+ const buy=result.orders.find(order=>order.side==='buy'&&order.status==='filled');
+ assert.ok(buy,'the real queued buy must reach the original fill consumer');
+ assert.equal(buy.day,28);assert.equal(buy.price,.02);assert.equal(buy.shares,500);assert.equal(buy.fees,0);
+ const sold=result.trades.find(trade=>trade.buyDay===28);
+ assert.ok(sold);assert.equal(sold.sellDay,29);assert.equal(sold.shares,500);assert.equal(sold.netPnl,0);
+ assert.equal(result.equity.at(-1).value,10);assert.deepEqual(input.stocks,frozen);
+});
+
+test('stage4 B02 exact rounding preserves supplied percentages and does not certify old, unknown or BSE minimum displacement',()=>{
+ for(const security of [{market:'main',code:'600000'},{market:'main',symbol:'000001'}])
+  for(const date of ['2026-07-03',undefined,'2026-02-30'])
+   for(const side of ['buy','sell'])assert.deepEqual(both({date,open:.02},{close:.02},security,side),
+    {blocked:true,boundary:.02,reason:'开盘触及涨跌停，无法确认排队成交'});
+ for(const security of [{market:'main',code:'123456'},{market:'main'},{market:'unknown',code:'600000',limitPct:10}])
+  assert.equal(both({date:'2026-12-03',open:.02},{close:.02},security,'buy').boundary,.02);
+ assert.equal(both({date:'2026-12-03',open:.01},{close:.01},{market:'bse',code:'830799'},'buy').boundary,.01);
+ assert.equal(both({date:'2026-12-03',open:10},{close:10},{market:'main',code:'600000',isST:true},'buy').boundary,10.5,
+  'do not substitute the research rate table for the existing five-percent ST caller contract');
+ assert.equal(both({date:'2026-12-03',open:10},{close:10},{market:'chinext',symbol:'300750',limitPct:10},'buy').boundary,11);
+ assert.equal(both({date:'2026-12-03',open:.02,upperLimit:.02},{close:.02},{market:'main',code:'600000'},'buy').blocked,true,
+  'an explicit observed boundary remains authoritative rather than being silently recomputed');
+ assert.equal(both({date:'2026-12-03',open:.02,corporateAction:{referenceClose:.02}},prior,{market:'main',code:'600000'},'buy').boundary,.03);
+ for(const close of [.025,Number.MAX_SAFE_INTEGER/10])
+  assert.equal(both({date:'2026-12-03',open:.02},{close},{market:'main',code:'600000',priceBasis:'unadjusted'},'buy').blocked,true);
+});
+
 test('browser retains the exact existing shared historical-session implementation',()=>{
  const root=path.resolve(__dirname,'../..');
  assert.deepEqual(fs.readFileSync(path.join(root,'V6_BO/src/strategy/historical-session.js')),fs.readFileSync(path.join(root,'V6_WEB/src/vendor/historical-session.js')));
+ assert.deepEqual(fs.readFileSync(path.join(root,'V6_BO/src/core/a-share-price-limit.js')),fs.readFileSync(path.join(root,'V6_WEB/src/core/a-share-price-limit.js')));
+ assert.deepEqual(fs.readFileSync(path.join(root,'V6_BO/src/core/historical-execution-price-basis.js')),fs.readFileSync(path.join(root,'V6_WEB/src/core/historical-execution-price-basis.js')));
 });
 
 test('historical snapshots use the signal-day limit and exemption flags with future rows isolated',()=>{
