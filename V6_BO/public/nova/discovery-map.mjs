@@ -4,14 +4,17 @@ import {marketRectangles} from './intelligence-view.mjs';
 
 // The server has already selected one archived public trigger per security.
 export function discoveryMap(ctx,readRadar=()=>ctx.state?.opportunityRadar,study=null){
+ const memory=ctx.viewMemory,saved=memory?.discoveryMap;
  const panel=h('details',{class:'fy-details'},h('summary',{},'机会热力图'));
  const mode=h('select',{'aria-label':'机会分组'},h('option',{value:'sector'},'按板块'),h('option',{value:'categories'},'按主机会类别'),h('option',{value:'stage'},'按信号阶段'),h('option',{value:'risk'},'按风险状态'));
+ if(['sector','categories','stage','risk'].includes(saved?.mode))mode.value=saved.mode;
  const tiles=h('div',{class:'fy-discovery-map'}),list=h('div',{'aria-live':'polite'});
  const live=h('div',{},mode,tiles,list);
  if(study)study.addEventListener('toggle',()=>{live.hidden=study.open;if(!study.open)paint();});
  panel.append(live);if(study)panel.append(study);
  panel.append(h('details',{},h('summary',{},'布局算法许可'),h('p',{},layoutLicense)));
- let selected=null,lastDay=null,lastSignature=null;
+ let selected=typeof saved?.selected==='string'?saved.selected:null,lastDay=saved?.day||null,lastSignature=null;
+ const remember=()=>{if(memory)memory.discoveryMap={mode:mode.value,selected,day:lastDay};};
  function paint(){
   if(!panel.open||study?.open||ctx.signal?.aborted)return;
   const data=readRadar(),groups=new Map();
@@ -33,13 +36,13 @@ export function discoveryMap(ctx,readRadar=()=>ctx.state?.opportunityRadar,study
     [h('p',{},groups.size?'面积表示所选日期雷达已归档的股票数。选择分组查看股票。':'所选日期尚无可见归档记录。')]));
   };
   const buttons=marketRectangles(weights,{width:100,height:100,weight:'count'}).map(cell=>{
-   const tile=button(cell.name+' · '+cell.count,()=>{selected=cell.name;show();},'quiet');
+   const tile=button(cell.name+' · '+cell.count,()=>{selected=cell.name;remember();show();},'quiet');
    Object.assign(tile.style,{left:cell.x+'%',top:cell.y+'%',width:cell.width+'%',height:cell.height+'%'});
    tile.title=cell.name+' · '+cell.count+' 只';return tile;
   });
-  tiles.replaceChildren(...buttons);tiles.hidden=!buttons.length;show();
+  tiles.replaceChildren(...buttons);tiles.hidden=!buttons.length;remember();show();
  }
- mode.addEventListener('change',()=>{selected=null;paint();});
+ mode.addEventListener('change',()=>{selected=null;remember();paint();});
  panel.addEventListener('toggle',()=>{if(!panel.open&&study)study.open=false;paint();});
  return {panel,paint};
 }

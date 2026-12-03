@@ -9,6 +9,7 @@ const path = require('node:path');
 
 const WORKFLOWS = ['v6-ci.yml', 'v6-pr-commit-coverage.yml', 'v6-ui-browser.yml'];
 const RULESET = '.github/rulesets/v6-dev-required-checks.json';
+const isFayoBrowserScript=name=>/^fayo-.*browser(?:-check)?\.(?:js|cjs|mjs)$/.test(name);
 
 function entries(lines, indent) {
   const found = [];
@@ -142,7 +143,7 @@ function auditIntegrationGates(repoRoot = path.resolve(__dirname, '../..')) {
     const visual = ui?.jobList.find(job => scalar(entries(job.body, 4).find(field => field.key === 'name')?.value || job.key) === 'visual-geometry');
     if (visual) {
       const steps = onlyEntry(blocks(visual.body, 4, ui.file), 'steps', ui.file);
-      browserScripts = fs.readdirSync(path.join(repoRoot, 'V6_BO/scripts')).filter(name => /^fayo-.*browser-check\.js$/.test(name)).sort();
+      browserScripts = fs.readdirSync(path.join(repoRoot, 'V6_BO/scripts')).filter(isFayoBrowserScript).sort();
       if (!browserScripts.length) fail('browser-inventory-empty', ui.file, 'No FAYO browser verification scripts found');
       const segments = [];
       for (const line of steps?.body || []) {
@@ -176,4 +177,4 @@ if (require.main === module) {
   if (!result.ok) process.exitCode = 1;
 }
 
-module.exports = {auditIntegrationGates};
+module.exports = {auditIntegrationGates,isFayoBrowserScript};

@@ -6,7 +6,7 @@ test('B04 阶段边界：9:20-9:25 与收盘竞价不可撤，撤单受理不等
  const noCancel=orderActionBoundary({hhmm:'09:22',action:'cancel'});
  assert.equal(noCancel.allowed,false);
  assert.ok(noCancel.note.includes('取消成功'),'honest accept-vs-confirm separation');
- assert.equal(orderActionBoundary({hhmm:'09:27',action:'submit'}).allowed,true,'9:25-9:30 接受暂存');
+ assert.equal(orderActionBoundary({hhmm:'09:27',action:'submit'}).allowed,false,'SSE/SZSE3.3.1：交易所不接受，券商暂存不等于接受');
  assert.equal(orderActionBoundary({hhmm:'09:27',action:'cancel'}).allowed,false);
  assert.equal(orderActionBoundary({hhmm:'12:00',action:'submit'}).allowed,false,'午休');
  assert.equal(orderActionBoundary({hhmm:'12:00',action:'cancel'}).allowed,false);
@@ -14,7 +14,7 @@ test('B04 阶段边界：9:20-9:25 与收盘竞价不可撤，撤单受理不等
  assert.equal(orderActionBoundary({hhmm:'14:58',action:'submit'}).allowed,true);
  assert.equal(orderActionBoundary({hhmm:'15:30',action:'submit'}).allowed,false,'闭市后');
  assert.equal(sessionPhase('9:05').status,'unknown','非法时间格式拒绝');
- assert.equal(sessionPhase('25:00').phase.id,'closed');
+ assert.equal(sessionPhase('25:00').status,'unknown','非法民用时间不能解释为正常闭市');
  assert.equal(orderActionBoundary({hhmm:'10:00',action:'cancel'}).regime,'baseline-phase-table-pending-2026-audit');
 });
 test('G05 权利时点三段分离：登记确认、除权调价、派发到账互不提前',()=>{

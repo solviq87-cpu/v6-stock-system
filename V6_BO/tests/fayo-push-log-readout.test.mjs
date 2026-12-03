@@ -29,6 +29,17 @@ test('log time is not event, generation, send or receipt time, and dates are Sha
  assert.equal(pushLogDay(null),'');
  assert.equal(projectPushLogReadout({ts:at,receiptAt:at+1}).receiptAt,at+1);
 });
+test('notification time rejects normalized impossible civil dates and times instead of changing their day',()=>{
+ for(const value of ['2026-02-30T09:30:00+08:00','2026-04-31T01:00:00Z','2026-12-01T24:00:00Z',
+  '2026-12-01T09:60:00+08:00','2026-12-01T09:30:60+08:00','2026-12-01T09:30:00+24:00']){
+  assert.equal(pushLogTimestamp(value),null,value);
+  const view=projectPushLogReadout({time:value,generatedAt:value,eventAt:value,sentAt:value,receiptAt:value});
+  assert.equal(view.day,'',value);
+  for(const key of ['recordedAt','generatedAt','eventAt','sentAt','receiptAt'])assert.equal(view[key],null,key+' '+value);
+ }
+ assert.equal(pushLogTimestamp('2024-02-29T09:30:12.125+08:00'),Date.UTC(2024,1,29,1,30,12,125));
+ assert.equal(pushLogTimestamp('2026-12-01T16:01Z'),Date.UTC(2026,11,1,16,1));
+});
 test('current private route requires a valid separate settings response; replicas never become writable',()=>{
  assert.equal(projectPrivateChannel(null,false).status,'unknown');
  assert.equal(projectPrivateChannel({ok:true,revision:2,private:{configured:false}},false).status,'missing');

@@ -106,13 +106,13 @@
     },
     {
       "id": 10,
-      "status": "pending",
-      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+      "status": "partial",
+      "scope": "有限备份/恢复输出、引用包与边界故障；不代表权限/账本/灾备全节签收"
     },
     {
       "id": 11,
-      "status": "pending",
-      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+      "status": "partial",
+      "scope": "有限备份/恢复输出、引用包与边界故障；不代表权限/账本/灾备全节签收"
     },
     {
       "id": 12,
@@ -121,8 +121,8 @@
     },
     {
       "id": 13,
-      "status": "pending",
-      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+      "status": "partial",
+      "scope": "有限备份/恢复输出、引用包与边界故障；不代表权限/账本/灾备全节签收"
     },
     {
       "id": 14,
@@ -172,6 +172,17 @@
       "scope": "current producer labels to original read-only close-outcome task/store",
       "issue": "AUD-P1-001",
       "verification": "43 targeted + original persisted task and actual localhost self-test"
+    },
+    {
+      "files": [
+        "V6_BO/scripts/disaster-recovery.js",
+        "V6_BO/scripts/secure-backup.js",
+        "V6_BO/src/core/private-output-directory.js",
+        "V6_BO/src/core/authority-audit-backup.js"
+      ],
+      "scope": "plain/encrypted offline output identity, safe failure cleanup and reference-complete account bundle; outer account wrapper read-only handed to accounts owner",
+      "issue": "AUD-P1-002",
+      "verification": "67 targeted plus original real filesystem account/archive CLI"
     }
   ]
 }

@@ -7,19 +7,22 @@
 // E08 分布外拒绝：以训练期特征范围（分位围栏）与类别集合识别超范围
 // 样本，输出逐特征原因，供原规则回退；先验证覆盖率与误拒绝再谈启用。
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
+const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 // ---- E03 ----
 function hierarchicalShrinkage(groups){
  // groups: [{id, successes, trials}]
  if(!Array.isArray(groups)||groups.length<2||groups.length>10000)return {status:'unknown',reason:'invalid-groups'};
  for(const g of groups)if(!g||typeof g.id!=='string'||!Number.isSafeInteger(g.successes)||!Number.isSafeInteger(g.trials)||g.successes<0||g.trials<1||g.successes>g.trials)return {status:'unknown',reason:'invalid-groups'};
+ if(new Set(groups.map(g=>g.id)).size!==groups.length)return {status:'unknown',reason:'duplicate-group'};
  const rawP=groups.map(g=>g.successes/g.trials);
  const totalS=groups.reduce((s,g)=>s+g.successes,0),totalT=groups.reduce((s,g)=>s+g.trials,0),grand=totalS/totalT;
+ if(!Number.isSafeInteger(totalS)||!Number.isSafeInteger(totalT))return {status:'unknown',reason:'unsafe-total-count'};
  // 组间方差 tau² 的矩估计（超出二项抽样方差的部分），下限 0
  const binomVar=groups.map((g,i)=>grand*(1-grand)/g.trials);
  const observedVar=rawP.reduce((s,p)=>s+(p-grand)**2,0)/(groups.length-1);
  const tau2=Math.max(0,observedVar-binomVar.reduce((s,v)=>s+v,0)/groups.length);
  const results=groups.map((g,i)=>{
-  const lambda=tau2/(tau2+binomVar[i]); // 1=完全信任本组，0=完全收缩到总体
+  const lambda=tau2+binomVar[i]>0?tau2/(tau2+binomVar[i]):0; // 全0/全1时共同经验频率仍有限
   return {id:g.id,trials:g.trials,successes:g.successes,rawRate:rawP[i],
    lambda,shrunkRate:lambda*rawP[i]+(1-lambda)*grand,
    note:g.trials<30?'低样本组：估计以总体信息为主，不得按 rawRate 精度解读':null};
@@ -29,20 +32,24 @@ function hierarchicalShrinkage(groups){
 // ---- E07 ----
 function weightedEstimate(points,{mode='equal',halfLifeDays=null}={}){
  // points: [{day, value, weight?}]；day 用于 decay 模式（距样本末日天数）
- const dayRe=/^\d{4}-\d{2}-\d{2}$/;
  if(!Array.isArray(points)||!points.length||points.length>500000)return {status:'unknown',reason:'invalid-points'};
- for(const p of points)if(!p||!finite(p.value)||(mode==='decay'&&(typeof p.day!=='string'||!dayRe.test(p.day)))||(mode==='explicit'&&!(finite(p.weight)&&p.weight>0)))return {status:'unknown',reason:'invalid-points'};
+ for(const p of points)if(!p||!finite(p.value)||(mode==='decay'&&!validDay(p.day))||(mode==='explicit'&&!(finite(p.weight)&&p.weight>0)))return {status:'unknown',reason:'invalid-points'};
  if(!['equal','decay','explicit'].includes(mode))return {status:'unknown',reason:'invalid-mode'};
  if(mode==='decay'&&!(finite(halfLifeDays)&&halfLifeDays>0&&halfLifeDays<100000))return {status:'unknown',reason:'invalid-half-life'};
  let weights;
  if(mode==='equal')weights=points.map(()=>1);
  else if(mode==='explicit')weights=points.map(p=>p.weight);
  else{
-  const end=Math.max(...points.map(p=>Date.parse(p.day)));
+  const end=points.reduce((last,p)=>Math.max(last,Date.parse(p.day)),-Infinity);
   weights=points.map(p=>Math.pow(0.5,(end-Date.parse(p.day))/86400000/halfLifeDays));
  }
- const sumW=weights.reduce((s,w)=>s+w,0),est=points.reduce((s,p,i)=>s+p.value*weights[i],0)/sumW;
- return {status:'ok',mode,halfLifeDays:mode==='decay'?halfLifeDays:null,estimate:est,effectiveN:sumW*sumW/weights.reduce((s,w)=>s+w*w,0),n:points.length,
+ // Weight units must not change the result or overflow the sum of weights.
+ const scale=weights.reduce((m,w)=>Math.max(m,w),0);
+ weights=weights.map(w=>w/scale);
+ const sumW=weights.reduce((s,w)=>s+w,0),est=points.reduce((s,p,i)=>s+p.value*(weights[i]/sumW),0);
+ const effectiveN=sumW*sumW/weights.reduce((s,w)=>s+w*w,0);
+ if(!finite(est)||!finite(effectiveN))return {status:'unknown',reason:'numerical-overflow'};
+ return {status:'ok',mode,halfLifeDays:mode==='decay'?halfLifeDays:null,estimate:est,effectiveN,n:points.length,
   note:mode==='decay'?'时间衰减仅是训练假设，须固定参数后分时期评估':'ok'};
 }
 // ---- E08 ----

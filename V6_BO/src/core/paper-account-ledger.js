@@ -163,4 +163,4 @@ function createPaperAccountLedger(filePath, { faultInjector } = {}) {
   }
   return Object.freeze({ transact, read });
 }
-module.exports = { createPaperAccountLedger, validateAccount };
+module.exports = { createPaperAccountLedger, validateAccount, availableLotQuantity };
