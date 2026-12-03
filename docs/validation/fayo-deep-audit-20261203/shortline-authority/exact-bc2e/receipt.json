@@ -1,0 +1,50 @@
+{
+  "sourceSha": "bc2e204d154cb564003edceb5e1f907b9043707d",
+  "sourceTreeCleanBothEnds": true,
+  "directedNode226": {
+    "tests": 103,
+    "pass": 103,
+    "fail": 0,
+    "skip": 0
+  },
+  "directedNode2216": {
+    "tests": 103,
+    "pass": 103,
+    "fail": 0,
+    "skip": 0
+  },
+  "independentProductReview": {
+    "tests": 32,
+    "pass": 32,
+    "fail": 0,
+    "skip": 0
+  },
+  "fullRegression": null,
+  "laterSourceAcceptance": false,
+  "artifacts": [
+    {
+      "path": "shortline-auth-node226.result.json",
+      "sha256": "e1fb20f22ed5c9f04a7647eabc2e6664077befa8957d42cf48cf0a67ca2837ec"
+    },
+    {
+      "path": "shortline-auth-node226.log.gz",
+      "sha256": "62c3cd0fcfae5ee5cbf995e74d76909e538aff7f1d3733be65e060ca5009f03e"
+    },
+    {
+      "path": "shortline-auth-node2216.result.json",
+      "sha256": "dcf9aaee10e8e0cffed8b63f91bf80f5d1251b9be694d2cd774ff15b25df3b7f"
+    },
+    {
+      "path": "shortline-auth-node2216.log.gz",
+      "sha256": "ff6411bd6fa9bdc74c2179102185e88d541db5f523f0d0e784d037430bf18116"
+    },
+    {
+      "path": "product-independent-shortline-auth.result.json",
+      "sha256": "f1598ad991a1c58f2a6d3615d67f12417ef1c959bce305d143c71c94daacacbb"
+    },
+    {
+      "path": "product-independent-shortline-auth.log.gz",
+      "sha256": "aa23fbfab7e0b3088fb227b0ac188b62412a4409a0686c2fba4824c990ac987f"
+    }
+  ]
+}

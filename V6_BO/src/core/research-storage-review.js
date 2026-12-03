@@ -41,7 +41,8 @@ function compatibility(e){
   status:e.kind==='analysis'?(missing.length?'legacy-partial':'recognized-shape'):'kind-specific',...counts,unknownFields:missing,
   canAssumePassed:false,innerShapeCertifiesEvidence:false,originalRecordPreserved:true};
 }
-function lineage(e,visible){
+function lineage(e,visible,asOf){
+ const execution=require('./research-job-metadata').readExecutionReceipt(e.executionReceipt,{inputHash:e.inputHash,asOf}),receipt=execution.receipt;
  const d=object(e.data),refs=Array.isArray(d.sourceRefs)?d.sourceRefs:null;
  const inputEvidence={observation:{hash:hash(d.observationHash),status:hash(d.observationHash)?'declared-hash-only':'unknown'},
   bundle:{hash:hash(d.bundleHash),status:hash(d.bundleHash)?'declared-hash-only':'unknown'},externalObjectsVerified:false,
@@ -51,7 +52,9 @@ function lineage(e,visible){
  const code=object(d.codeVersion),stageCount=count(d.stages)??count(d.diagnostics);
  return {runId:e.hash,jobKind:e.kind,inputHash:hash(e.inputHash),parent,inputEvidence,
   code:{fingerprint:hash(code.fingerprint),commit:typeof code.commit==='string'&&/^[a-f0-9]{40}$/.test(code.commit)?code.commit:null},
-  requestFingerprint:hash(d.requestFingerprint),parameters:null,stageCount,workerIdentity:null,randomSeed:null,
+  requestFingerprint:hash(d.requestFingerprint),parameters:receipt?.parameters??null,stageCount,workerIdentity:receipt?{...receipt.worker,jobId:receipt.job.id,action:receipt.job.action}:null,randomSeed:receipt?.randomness.seed??null,
+  execution:{status:execution.status,job:receipt?.job??null,capturedAt:receipt?.capturedAt??null,fingerprint:receipt?.fingerprint??null,source:receipt?.source??null,randomness:receipt?.randomness??null},
+  output:{dataHash:hash(e.inputHash),recordHash:hash(e.hash)},
   contract:'original-record-fields-only',sourceContentsRevalidated:false,causalOrReproducibilityCertification:false};
 }
 function buildStorageReview(receipt,{symbol:filterSymbol,offset=0,limit=20}={},classifications=classifyAnalysisReads(receipt?.rows??[])){
@@ -71,7 +74,7 @@ function buildStorageReview(receipt,{symbol:filterSymbol,offset=0,limit=20}={},c
  }
  const rows=selected.slice().reverse().slice(offset,offset+limit).map(e=>({runId:e.hash,sequence:e.sequence,kind:e.kind,recordedAt:e.recordedAt,
   evidenceAsOf:timestamp(e.data?.asOf),symbol:symbol(e.data?.symbol),tradeDate:day(e.data?.tradeDate),bytes:sizes.get(e.hash)??null,
-  compatibility:{...compatibility(e),analysisRead:classifications.get(e.hash)??null},lineage:lineage(e,visible)}));
+  compatibility:{...compatibility(e),analysisRead:classifications.get(e.hash)??null},lineage:lineage(e,visible,receipt.asOf)}));
  const visibleBytes=events.reduce((sum,e)=>sum+(sizes.get(e.hash)??0),0);
  return {schemaVersion:1,mode:'research-storage-review',...FLAGS,availability:receipt.availability,asOf:receipt.asOf,observedAt:receipt.observedAt,
   counts:{physicalCommitted:physical.length,cutoffVisible:events.length,hiddenAfterCutoff:physical.length-events.length,selected:selected.length},

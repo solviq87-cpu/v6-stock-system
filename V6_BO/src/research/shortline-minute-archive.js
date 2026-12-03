@@ -36,8 +36,8 @@ function read(file){
     return envelope.data;
   }finally{fs.closeSync(fd);}
 }
-function write(file,data){
-  atomicWrite(file,gzipSync(JSON.stringify({v:1,sha256:digest(JSON.stringify(data)),data})));
+function write(file,data,beforeCommit){
+  atomicWrite(file,gzipSync(JSON.stringify({v:1,sha256:digest(JSON.stringify(data)),data})),{beforeRename:beforeCommit});
 }
 // End-of-bar timestamps, not the opening auction or lunch interval.
 function minuteEnd(date,day,period){
@@ -85,7 +85,7 @@ function shardFor(dir,day,key,required=false){
 // A V6 sync holds the existing account-process lock across all shard writes.
 // Share sector files between stocks; per-stock links are published last. A
 // retry after interruption reuses any already-verified rows without appending.
-function saveMinuteBars(root,{day,code,observedAtMs},rows){
+function saveMinuteBars(root,{day,code,observedAtMs},rows,{beforeCommit}={}){
   if(!stockCode.test(code)||!validDay(day)||!Number.isSafeInteger(observedAtMs)||!Array.isArray(rows)||rows.length>2048)throw invalid();
   const result={added:0,confirmed:0,conflicts:0};
   if(!rows.length)return result;
@@ -133,13 +133,13 @@ function saveMinuteBars(root,{day,code,observedAtMs},rows){
     if(audit&&audit.completeAt===null&&byMinute.size===(key.endsWith('-1m')?240:48)){
       audit.completeAt=observedAtMs;changed=true;
     }
-    if(changed)write(path.join(dir,key+'.json.gz'),{day,key,...(audit?{turnoverAudit:audit}:{}),rows:[...byMinute.values()].sort((a,b)=>a.date.localeCompare(b.date))});
+    if(changed)write(path.join(dir,key+'.json.gz'),{day,key,...(audit?{turnoverAudit:audit}:{}),rows:[...byMinute.values()].sort((a,b)=>a.date.localeCompare(b.date))},beforeCommit);
     if(!Object.hasOwn(links,key)){
       // Sector membership is observed for this particular stock at this sync.
       links[key]=observedAtMs;newLinks=true;
     }
   }
-  if(newLinks)write(path.join(dir,'links-'+code+'.json.gz'),{day,code,links});
+  if(newLinks)write(path.join(dir,'links-'+code+'.json.gz'),{day,code,links},beforeCommit);
   return result;
 }
 
