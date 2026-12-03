@@ -368,9 +368,35 @@ const disclosureHeadings=[
  ['C05','资本配置与回报',/^(?:利润分配方案|利润分配及资本公积金转增股本预案|股份回购情况|回购股份情况|回购公司股份的实施情况|现金分红情况|资本开支情况)$/],
  ['C07','订单与合同兑现',/^(?:重大合同|重大合同履行情况|重大订单|订单及产能情况|产能情况)$/]
 ];
-function statementStage(taskId,quote){
+function auditStatement(quote,knownAt){
+ const out={stage:'context-only',auditOpinionType:null,auditPeriod:null,emphasisMatter:null,goingConcernUncertainty:null,
+  auditConclusion:null,auditorFirmChange:null,statementCertification:'source-text-only'};
+ const text=compactText(quote),year=/20\d{2}(?=年度)/.exec(text)?.[0];
+ // A source-literal opinion is not a certified opinion or a regulatory finding.
+ // Do not transfer a subsidiary's, planned, quoted or period-less declaration.
+ if(!time(knownAt)||!year||Date.parse(year+'-12-31T23:59:59.999+08:00')>knownAt||
+  /子公司|关联方|控股股东|实际控制人|例如|假设|如果|可能|预计|计划|尚未|暂未|未(?:对|出具|能|曾)|没有|拟|将(?:会)?出具|并非|不属于|不适用/.test(text)||
+  !/(?:本公司|公司)(?:的)?20\d{2}年度/.test(text)||
+  !/^(?:会计师|本公司|公司)/.test(text))return out;
+ out.auditPeriod={kind:'declared-fiscal-year',year};
+ const types={'标准无保留意见':'unqualified','无保留意见':'unqualified','保留意见':'qualified','否定意见':'adverse','无法表示意见':'disclaimer'};
+ const opinions=[...text.matchAll(/出具(?:了)?(?:(?:包含|带有|带)(?:强调事项段|持续经营重大不确定性段)的)?(标准无保留意见|无保留意见|保留意见|否定意见|无法表示意见)(?:的)?审计报告/g)].map(m=>types[m[1]]);
+ const unique=[...new Set(opinions)];out.auditOpinionType=unique.length===1?unique[0]:null;
+ const noConcern=/不存在与持续经营相关的重大不确定性/.test(text);
+ const concern=/存在与持续经营相关的重大不确定性/.test(text.replace(/不存在与持续经营相关的重大不确定性/g,''));
+ const noEmphasis=/审计报告(?:中)?(?:不包含|不含|未包含|未含)强调事项段/.test(text);
+ const emphasis=/审计报告(?:中)?(?:包含|带有|带)强调事项段|出具(?:了)?(?:带有|带|包含)强调事项段的/.test(text);
+ const tri=(yes,no)=>yes&&no?null:yes?true:no?false:null;
+ out.goingConcernUncertainty=tri(concern,noConcern);out.emphasisMatter=tri(emphasis,noEmphasis);
+ out.stage=unique.length>1||concern&&noConcern||emphasis&&noEmphasis?'conflicting-source-words':
+  out.auditOpinionType?'reported-audit-opinion':out.goingConcernUncertainty!==null?'reported-going-concern-statement':
+  out.emphasisMatter!==null?'reported-emphasis-statement':'context-only';
+ return out;
+}
+function statementStage(taskId,quote,{knownAt}={}){
  const subjectRole=/^(?:(?:本公司|公司)(?:的)?)?(?:(?:控股|全资)(?:的)?)?(?:子公司|参股公司)|^(?:(?:本公司|公司)(?:的)?)?(?:控股股东|实际控制人|关联方|供应商|客户公司)/.test(quote)?'related-party':/^(?:本公司|公司)/.test(quote)?'issuer-declared':'unknown';
  const result={quote,subjectRole,stage:'context-only',amountCny:null,verified:false};
+ if(taskId==='C01')return {...result,...auditStatement(quote,knownAt)};
  if(taskId!=='C05'&&taskId!=='C07')return result;
  const negativeCash=/(?:尚未|暂未|未)(?:收到|收回|回收|回款|收款)/.test(quote),negativeRevenue=/(?:尚未|暂未|未)(?:确认|实现)(?:销售)?收入/.test(quote);
  const positiveCash=/已(?:经)?(?:收到|收回|回收).{0,12}(?:款|现金)|已(?:经)?回款/.test(quote);
@@ -420,7 +446,7 @@ function reviewDisclosureSections(evidence,{knownAt,asOf},pages){
    if(/^(?:其他重要事项|子公司情况|关联方情况|附注|合并(?:资产负债|利润|现金流量)表|母公司(?:资产负债|利润|现金流量)表)$/.test(title)){active=null;continue;}
    if(!active||/^(?:证券代码|股票代码)[：:]|年度报告$|季度报告$/.test(trim))continue;
    if(active.excerpts.length>=8||raw.length>1200){truncated=true;continue;}
-   active.excerpts.push(ref);active.statements.push(statementStage(active.taskId,trim));
+   active.excerpts.push(ref);active.statements.push(statementStage(active.taskId,trim,{knownAt}));
   }
  }
  return {schemaVersion:1,status:sections.length?'source-excerpts':'no-supported-section',symbol:evidence.securities[0],knownAt,
