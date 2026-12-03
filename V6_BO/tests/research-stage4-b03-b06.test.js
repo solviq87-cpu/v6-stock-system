@@ -43,3 +43,10 @@ test('B06 needs a complete dated calendar; long holiday is not a natural-day app
  assert.equal(listingStageStatus({...context,listingKind:'relisting'}).status,'unknown');
  assert.equal(listingStageStatus({...context,asOf:'2026-09-29'}).reason,'invalid-dates');
 });
+test('B06 calendar observation clock requires a real unambiguous source instant',()=>{
+ const c=calendar(),context={listDate:'2026-09-30',market:'sh-main',asOf:'2026-10-08'};
+ for(const firstObservedAt of ['2026-02-30T00:00:00Z',0,'01/02/2026','2026-01-01T24:00:00Z','2026-01-01T00:00:00']){
+  assert.equal(listingStageStatus({...context,calendarData:{...c,firstObservedAt}}).status,'unknown',String(firstObservedAt));
+ }
+ assert.equal(listingStageStatus({...context,calendarData:{...c,firstObservedAt:Date.parse('2026-01-01T00:00:00Z')}}).status,'ok');
+});

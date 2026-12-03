@@ -1,14 +1,27 @@
 'use strict';
 // Bounded immutable JSON evidence snapshots, without executable/custom objects.
+const {isProxy}=require('node:util').types;
 function snapshot(value){
- const copy=structuredClone(value),ancestors=new WeakSet();let nodes=0;
+ const ancestors=new WeakSet();let nodes=0;
  function visit(v,depth){
   if(++nodes>4096||depth>16)throw Error('research value budget');
   if(v===null||typeof v==='string'||typeof v==='boolean')return;
   if(typeof v==='number'&&Number.isFinite(v))return;
-  if(!v||typeof v!=='object'||!Array.isArray(v)&&![Object.prototype,null].includes(Object.getPrototypeOf(v))||ancestors.has(v))throw Error('non JSON research value');
-  ancestors.add(v);for(const x of Object.values(v))visit(x,depth+1);ancestors.delete(v);Object.freeze(v);
+  if(!v||typeof v!=='object'||isProxy(v)||!Array.isArray(v)&&![Object.prototype,null].includes(Object.getPrototypeOf(v))||ancestors.has(v))throw Error('non JSON research value');
+  if(Object.getOwnPropertySymbols(v).length)throw Error('non JSON research value');
+  const fields=Object.getOwnPropertyDescriptors(v),array=Array.isArray(v);
+  if(array&&(v.length>4096||Array.from({length:v.length},(_,i)=>!Object.hasOwn(fields,String(i))).some(Boolean)))throw Error('sparse research value');
+  ancestors.add(v);
+  for(const [key,field] of Object.entries(fields)){
+   if(array&&key==='length')continue;
+   if(!Object.hasOwn(field,'value')||!field.enumerable||array&&!/^(0|[1-9]\d*)$/.test(key))throw Error('non JSON research value');
+   visit(field.value,depth+1);
+  }
+  ancestors.delete(v);
  }
- visit(copy,0);if(Buffer.byteLength(JSON.stringify(copy))>65536)throw Error('research value budget');return copy;
+ visit(value,0);if(Buffer.byteLength(JSON.stringify(value))>65536)throw Error('research value budget');
+ const copy=structuredClone(value);
+ function freeze(v){if(v&&typeof v==='object'){for(const x of Object.values(v))freeze(x);Object.freeze(v);}}
+ freeze(copy);return copy;
 }
 module.exports={snapshot};

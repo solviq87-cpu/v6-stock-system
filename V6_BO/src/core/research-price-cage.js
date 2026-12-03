@@ -2,6 +2,7 @@
 // Date-scoped shadow calculations. None of these observations approve an
 // order or bypass the original quote, risk, account or device gates.
 const {createTradingCalendar}=require('./trading-calendar');
+const {observedTime}=require('./research-calendar-source');
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const flags={researchOnly:true,canTrade:false,canNotify:false,ruleApprovalGranted:false};
 const RULES={
@@ -54,7 +55,7 @@ function listingStageStatus({listDate,asOf,market,calendarData,listingKind='ipo'
  if(!RULES[market]||asOf<'2026-07-06'||listDate<'2026-07-06'||listingKind!=='ipo'||noLimitDays!==undefined&&noLimitDays!==5)return unknown('unverified-listing-regime');
  if(!calendarData)return unknown('trading-calendar-required');
  const expected=['sh-main','star'].includes(market)?'SSE':'SZSE';
- const known=Date.parse(calendarData.firstObservedAt);
+ const known=observedTime(calendarData.firstObservedAt);
  if(calendarData.exchange!==expected||!Number.isFinite(known)||known>Date.parse(asOf+'T23:59:59.999+08:00'))return unknown('calendar-identity-or-knowledge-invalid');
  let calendar,sessions=0;
  try{
