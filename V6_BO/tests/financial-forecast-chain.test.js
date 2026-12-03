@@ -57,6 +57,12 @@ test('C02 importer -> immutable journal cutoff attaches the same source-only ref
  const read=J.queryAt(root,{symbol:'600001',asOf:at+1,now:at+1}),chain=read.rows[0].financialReview.disclosureReview.forecastChain;
  assert.equal(chain.status,'source-reference-linked');assert.equal(chain.references[0].eventHash,read.rows[1].eventHash);
  assert.equal(J.queryAt(root,{symbol:'600001',asOf:at,now:at+1}).rows.length,1);
+ const duplicate=input('9999','2026-001','2026年第三季度业绩预告');duplicate.receivedAt=at+2;save(duplicate);
+ const quarantined=J.queryAt(root,{symbol:'600001',asOf:at+2,now:at+2});
+ assert.equal(quarantined.rows.find(r=>r.evidence.eventId==='1235').financialReview.disclosureReview.forecastChain.status,'conflicting-source-chain');
+ assert.equal(quarantined.rows[0].financialReview.disclosureReview.forecastChain.fieldGate.allowed,false);
+ assert.equal(J.queryAt(root,{symbol:'600001',asOf:at+1,now:at+2}).rows[0].financialReview.disclosureReview.forecastChain.status,'source-reference-linked');
+
 });
 
 test('C02 report titles never infer single-quarter vs cumulative ranges; absent and contradictory ranges cannot link',()=>{
@@ -71,4 +77,25 @@ test('C02 cyclic source references are quarantined with no recursive unbounded w
  const rows=[row(a),row(revised())],result=F.linkForecastDisclosures(rows,{asOf:at});
  assert.equal(result.byEventHash[rows[0].eventHash].status,'conflicting-source-chain');
  assert.equal(result.byEventHash[rows[1].eventHash].status,'conflicting-source-chain');
+});
+
+test('H08 original field registry gates conflicting announcement identities without stopping unrelated issuer fields',()=>{
+ const duplicate=row(input('9999','2026-001','2026年第三季度业绩预告'));
+ const a=row(first()),b=row(revised());
+ const other=row(input('2234','2026-001','2026年第三季度业绩预告','','600002'));
+ const otherRevision=row(input('2235','2026-002','2026年第三季度业绩预告修正公告','原业绩预告公告编号：2026-001','600002'));
+ const r=F.linkForecastDisclosures([a,b,duplicate,other,otherRevision],{asOf:at});
+ assert.equal(r.byEventHash[a.eventHash].status,'conflicting-source-chain');
+ assert.equal(r.byEventHash[a.eventHash].fieldGate.allowed,false);
+ assert.equal(r.byEventHash[a.eventHash].fieldGate.registry,'research-announcement-chain.createConflictRegistry');
+ assert.match(r.byEventHash[a.eventHash].fieldGate.conflictId,/^cf-/);
+ assert.equal(r.byEventHash[other.eventHash].fieldGate.allowed,true);
+ assert.equal(r.byEventHash[otherRevision.eventHash].status,'source-reference-linked');
+});
+
+test('H08 a late conflicting identity raises conflict known-time and cannot backdate quarantine',()=>{
+ const a=row(first()),duplicate=row(input('9999','2026-001','2026年第三季度业绩预告'),at+100);
+ const early=F.linkForecastDisclosures([a,duplicate],{asOf:at}).byEventHash[a.eventHash];assert.equal(early.status,'root-source');
+ const late=F.linkForecastDisclosures([a,duplicate],{asOf:at+100}).byEventHash[a.eventHash];
+ assert.equal(late.status,'conflicting-source-chain');assert.equal(late.knownAt,at+100);assert.equal(late.fieldGate.knownAt,at+100);
 });

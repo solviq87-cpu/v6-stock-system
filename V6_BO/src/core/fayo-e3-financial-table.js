@@ -272,13 +272,28 @@ function linkForecastDisclosures(rows,{asOf}={}){
  });
  const period=doc=>JSON.stringify(doc.accountingPeriod),byNumber=new Map();
  for(const doc of documents){const key=JSON.stringify([doc.symbol,doc.announcementNumber]),group=byNumber.get(key)||[];group.push(doc);byNumber.set(key,group);}
+ // Reuse H08's original field quarantine. This ephemeral read index is
+ // rebuilt from immutable visible evidence, never a second authority store.
+ const registry=require('./research-announcement-chain').createConflictRegistry(),conflictIds=new Map();
+ const fieldKey=doc=>'forecast:'+doc.symbol+':'+doc.announcementNumber;
+ for(const group of byNumber.values())if(group.length>1){
+  const key=fieldKey(group[0]),registered=registry.register(key,
+   group.map(d=>({eventHash:d.eventHash,sourceRevisionId:d.sourceRevisionId,sourceUrl:d.sourceUrl})),
+   group.map(d=>d.eventHash),{at:Math.max(...group.map(d=>d.knownAt))});
+  conflictIds.set(key,registered.status==='ok'?registered.conflictId:null);
+ }
+ const gateFor=doc=>{const key=fieldKey(doc),gate=registry.conclusionGate([key]);
+  return {registry:'research-announcement-chain.createConflictRegistry',fieldKey:key,
+   allowed:gate.status==='ok'&&gate.allowed&&(!conflictIds.has(key)||conflictIds.get(key)!==null),
+   conflictId:conflictIds.get(key)??null,knownAt:Math.max(...(byNumber.get(JSON.stringify([doc.symbol,doc.announcementNumber]))||[doc]).map(d=>d.knownAt))};};
  const rank={'forecast':0,'revised-forecast':1,flash:2,'financial-report':3},memo=new Map();let steps=0;
  function resolve(doc,path=new Set()){
   if(++steps>2000)throw Error('FORECAST_LINK_BUDGET');
   if(memo.has(doc.eventHash))return memo.get(doc.eventHash);
   const base={announcementNumber:doc.announcementNumber,announcementLocation:doc.announcementLocation,documentStage:doc.stage,accountingPeriod:doc.accountingPeriod,periodLocations:doc.periodLocations,
-   knownAt:doc.knownAt,publishedAt:doc.publishedAt,references:[],forecastValue:null,realizedProfit:null,sourceTimeCertified:false,...flags};
-  if(path.has(doc.eventHash)||path.size>=16)return {...base,status:'conflicting-source-chain'};
+   knownAt:doc.knownAt,publishedAt:doc.publishedAt,fieldGate:gateFor(doc),references:[],forecastValue:null,realizedProfit:null,sourceTimeCertified:false,...flags};
+  base.knownAt=Math.max(base.knownAt,base.fieldGate.knownAt);
+  if(!base.fieldGate.allowed||path.has(doc.eventHash)||path.size>=16)return {...base,status:'conflicting-source-chain'};
   const nextPath=new Set(path);nextPath.add(doc.eventHash);let status=!doc.accountingPeriod?'incomplete-source-chain':doc.references.length?'source-reference-linked':doc.stage==='forecast'?'root-source':'incomplete-source-chain';
   for(const ref of doc.references){
    const peers=byNumber.get(JSON.stringify([doc.symbol,ref.number]))||[],matched=peers.filter(p=>p.accountingPeriod&&doc.accountingPeriod&&period(p)===period(doc));
