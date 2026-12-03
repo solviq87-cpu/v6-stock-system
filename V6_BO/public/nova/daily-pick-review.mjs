@@ -11,6 +11,43 @@ export function settledReturnText(result){
  return '人工记录已对账 · 净盈亏 '+format(result.netPnlCny,2)+' 元 · 净收益率 '+format(result.netReturnPct,2)+'% · 买入含费成本 '+
   format(result.costBasisCny,2)+' 元 · 买卖费用 '+format(result.feesCny,2)+' 元 · 券商核验未知';
 }
+function observationExecutionReadout(row){
+ const detail=h('details',{class:'fy-details','data-observation-execution':true,style:'overflow-wrap:anywhere'},h('summary',{},'原发现与执行证据（分口径）'));
+ const r=row.execution?.observationExecution,time=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
+ const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v),positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+ const price=v=>positive(v)?format(v,2)+' 元':'未知',stamp=t=>time(t)?dateTime(t):'未知';
+ if(!r||r.version!==1||r.symbol!==row.code||!hash(r.decisionId)||r.decisionId!==row.decisionId||r.researchOnly!==true||
+  r.canTrade!==false||r.canNotify!==false||r.accountMutated!==false||r.brokerVerified!==false){
+  detail.append(h('p',{},'此原记录缺少可核对的分口径执行回执，保持未知；不从后续涨跌推断成交。'));return detail;
+ }
+ const discovery=r.discovery,known=discovery?.kind==='first-frozen-selection-price'&&discovery.freezeHash===row.freezeHash&&
+  positive(discovery.price)&&discovery.price===row.price&&discovery.quoteAt===row.quoteAt&&discovery.receivedAt===row.receivedAt&&discovery.observedAt===row.at&&
+  typeof discovery.source==='string'&&!!discovery.source.trim()&&time(discovery.quoteAt)&&time(discovery.receivedAt)&&time(discovery.observedAt)&&discovery.quoteAt<=discovery.receivedAt&&discovery.receivedAt<=discovery.observedAt;
+ detail.append(h('p',{},known?'原冻结发现价 '+price(discovery.price)+' · 报价 '+stamp(discovery.quoteAt)+' · 接收 '+stamp(discovery.receivedAt)+' · 发现 '+stamp(discovery.observedAt)+' · '+discovery.source:'原冻结发现价或时点未知'),
+  h('small',{},known?'原发现封存 '+discovery.freezeHash:'原发现凭据未匹配'),
+  h('p',{},'研究目标 '+price(r.researchTarget?.target)+' · 观察区间 '+price(r.researchTarget?.buyLow)+'–'+price(r.researchTarget?.buyHigh)+' · 失效参考 '+price(r.researchTarget?.stop)+'（研究价格，不代表可成交）'));
+ const intent=r.intent,statuses={pending:'原记录等待模拟条件',executed:'原模拟意图已执行',cancelled:'原模拟意图已取消',expired:'原模拟意图已到期',unauthorized:'原模拟意图授权失效'};
+ const validIntent=intent?.source==='original-paper-conditional-intent'&&intent.exchangeSubmissionCertified===false&&Object.hasOwn(statuses,intent.status)&&time(intent.createdAt)&&time(intent.updatedAt)&&intent.updatedAt>=intent.createdAt;
+ detail.append(h('p',{},validIntent?'订单意图：'+statuses[intent.status]+' · 创建 '+stamp(intent.createdAt)+' · 更新 '+stamp(intent.updatedAt)+' · 到期 '+stamp(intent.expiresAt):'订单意图：缺少匹配的原模拟条件回执'),
+  h('small',{},'意图仅代表原更新时间的状态，不认证当前仍可执行。'),
+  h('p',{},r.submission===null?'交易所申报：未知（未取得原始申报回执；意图不等于申报）':'交易所申报：原回执仍需独立核验'));
+ const fill=r.paperFill,validPaper=fill?.source==='original-paper-ledger'&&typeof fill.eventId==='string'&&hash(fill.reportHash)&&positive(fill.price)&&Number.isSafeInteger(fill.quantity)&&fill.quantity>0&&time(fill.executionAt);
+ detail.append(h('p',{},validPaper?'原模拟入场 '+price(fill.price)+' × '+fill.quantity+' 股 · 成交 '+stamp(fill.executionAt)+' · 费用 '+(Number.isFinite(fill.feeCny)&&fill.feeCny>=0?format(fill.feeCny,2)+' 元':'未知'):'原模拟成交：未知（缺少唯一匹配的原账本入场回执）'),
+  ...(validPaper?[h('small',{},'原模拟事件 '+fill.eventId+' · 执行报告 '+fill.reportHash)]:[]),
+  h('p',{},'原模拟账本净收益：未知；本回执未提供完整模拟往返结算。'));
+ const manual=Array.isArray(r.manualFills)&&r.manualFills.every(f=>f?.source==='user-entered-manual-journal'&&f.brokerVerified===false&&hash(f.id)&&
+  ['buy','sell'].includes(f.side)&&positive(f.price)&&Number.isSafeInteger(f.quantity)&&f.quantity>0&&Number.isFinite(f.feeCny)&&f.feeCny>=0&&time(f.executedAt)&&time(f.recordedAt)&&f.recordedAt>=f.executedAt)?r.manualFills:null;
+ detail.append(h('p',{},manual===null?'人工成交记录：未取得唯一匹配的原人工档案':manual.length?'原人工录入成交 '+manual.length+' 条（未获券商核验）':'原人工档案明确 0 条成交'),
+  ...(manual||[]).map(f=>h('p',{},'人工录入 '+(f.side==='buy'?'买入':'卖出')+' '+price(f.price)+' × '+f.quantity+' 股 · 费用 '+format(f.feeCny,2)+' 元 · 执行 '+stamp(f.executedAt)+' · 录入 '+stamp(f.recordedAt))));
+ const settlement=r.manualSettlement,validSettlement=settlement?.basis==='reconciled-user-manual-round-trip'&&settlement.brokerVerified===false&&settlement.paperLedgerReturn===false&&
+  manual!==null&&manual.length>0&&manual.every(f=>f.planRecordId===settlement.planRecordId)&&
+  hash(settlement.planRecordId)&&hash(settlement.reconciliationId)&&hash(settlement.sourceFingerprint)&&positive(settlement.costBasisCny)&&
+  [settlement.netPnlCny,settlement.netReturnPct,settlement.feesCny].every(Number.isFinite)&&settlement.feesCny>=0;
+ detail.append(h('p',{},validSettlement?'人工对账净盈亏 '+format(settlement.netPnlCny,2)+' 元 · 人工净收益率 '+format(settlement.netReturnPct,2)+'% · 买入含费成本 '+format(settlement.costBasisCny,2)+' 元 · 往返费用 '+format(settlement.feesCny,2)+' 元':'人工净收益：未知（缺少当前匹配的人工往返对账）'),
+  h('small',{},validSettlement?'人工对账引用 '+settlement.reconciliationId+' · 来源指纹 '+settlement.sourceFingerprint:'人工对账凭据未匹配'),
+  h('p',{},'人工对账不是模拟账本收益或券商核验成交。次日价格观察在上方独立展示，本执行回执未提供已认证的后续路径极值。'));
+ return detail;
+}
 export function createDailyPickReview(ctx,{embedded=false}={}){
  const title=h('h2',{},'上一交易日选股复盘'),summary=h('p',{'aria-live':'polite'},ctx.role==='edit'?'正在读取冻结名单':'仅编辑可见');
  const body=h('div'),day=h('input',{type:'date','aria-label':'冻结名单日期'}),filter=h('input',{type:'search','aria-label':'按股票或策略筛选',placeholder:'股票代码或策略'});
@@ -83,6 +120,7 @@ export function createDailyPickReview(ctx,{embedded=false}={}){
    section.append(h('p',{},(paper?'模拟买入 '+format(paper.price,2)+' × '+paper.quantity+' · '+dateTime(paper.at):'模拟成交缺少原决策关联回执')+' · 模拟净收益未知'),
     h('p',{},execution?.confirmed?.length?'人工确认 '+execution.confirmed.map(f=>(f.side==='buy'?'买入 ':'卖出 ')+format(f.price,2)+' × '+f.quantity+'，费用 '+format(f.fee,2)).join('；'):'人工确认成交未知'),
     h('p',{},settledReturnText(execution?.settledReturn)),
+    observationExecutionReadout(row),
     h('small',{},'冻结记录 '+row.freezeHash.slice(0,12)));
    body.append(section);
   }

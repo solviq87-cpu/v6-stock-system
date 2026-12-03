@@ -54,6 +54,41 @@ function evidence(data,depth=0){
  }
  return h('div',{class:'fy-stack'},facts(simple),...details);
 }
+function covarianceReadout(result,asOf){
+ const host=h('details',{class:'fy-details','data-covariance-diagnostics':true,style:'overflow-wrap:anywhere'},h('summary',{},'共同窗口协方差质量（只读）'));
+ const validTime=n=>Number.isSafeInteger(n)&&n>0&&n<8e15;
+ const symbols=result?.symbols,n=symbols?.length;
+ const matrix=m=>Array.isArray(m)&&m.length===n&&m.every(row=>Array.isArray(row)&&row.length===n&&row.every(v=>typeof v==='number'&&Number.isFinite(v)));
+ const diag=d=>d&&typeof d.psd==='boolean'&&typeof d.positiveDefinite==='boolean'&&Number.isSafeInteger(d.numericalRank)&&d.numericalRank>=0&&d.numericalRank<=n&&
+  Number.isFinite(d.minimumEigenvalue)&&(d.conditionNumber===null||Number.isFinite(d.conditionNumber))&&Number.isFinite(d.relativeTolerance);
+ const usable=result?.status==='descriptive-aligned-history'&&result.researchOnly===true&&result.canTrade===false&&result.canNotify===false&&result.weightsChanged===false&&result.actualExecutionClaim===false&&
+  Array.isArray(symbols)&&n>0&&n<=12&&new Set(symbols).size===n&&symbols.every(s=>typeof s==='string'&&/^\d{6}$/.test(s))&&
+  Number.isSafeInteger(result.sampleCount)&&result.sampleCount>=20&&result.sampleCount<=60&&Number.isSafeInteger(result.horizonDays)&&result.horizonDays>0&&result.horizonDays<=60&&
+  validTime(result.knownAt)&&validTime(result.asOf)&&result.knownAt<=result.asOf&&result.asOf===asOf&&
+  typeof result.source==='string'&&!!result.source.trim()&&/^[a-f0-9]{64}$/.test(result.sampleFingerprint||'')&&result.priceBasis==='unadjusted-with-explicit-entitlements'&&
+  result.units==='squared-fractional-return-per-fixed-horizon'&&result.annualized===false&&
+  result.shrinkageEstimator==='fixed-scaled-identity-comparison-not-Ledoit-Wolf'&&matrix(result.covariance)&&matrix(result.downsideSemicovariance)&&diag(result.diagnostics)&&diag(result.downsideDiagnostics)&&
+  Array.isArray(result.comparisons)&&result.comparisons.length===4&&result.comparisons.every((c,i)=>c?.intensity===[0,.25,.5,1][i]&&c.parameterPolicy==='fixed-before-comparison'&&matrix(c.matrix)&&diag(c.diagnostics));
+ if(!usable){host.append(note('共同窗口协方差质量未知；未取得同一固定窗口、完整标的和匹配时点的可用诊断，未补零或拼接不同样本。'));
+   if(result?.reason)host.append(note('原回执原因：'+result.reason));return host;}
+ // Keep small-scale values visible: a legal positive eigenvalue must not be
+ // rounded to a displayed zero while the original diagnostics say PD.
+ const number=v=>v===null?'未知':typeof v==='number'&&Number.isFinite(v)?v!==0&&(Math.abs(v)<1e-5||Math.abs(v)>=1e8)?v.toExponential(6):String(v):'未知';
+ const properties=d=>facts([['半正定（PSD）',d.psd],['正定（PD）',d.positiveDefinite],['数值秩',d.numericalRank],
+  ['最小特征值（同方差单位）',number(d.minimumEigenvalue)],['条件数（奇异则未知）',number(d.conditionNumber)],['相对数值容差',number(d.relativeTolerance)]]);
+ const matrixView=m=>table([{label:'标的',value:r=>r.symbol},...symbols.map((s,i)=>({label:s,value:r=>number(r.values[i])}))],m.map((values,i)=>({symbol:symbols[i],values})));
+ host.append(note('仅描述原封存共同窗口；半正定与正定分别展示。预先固定的缩放单位阵收缩比较不是 Ledoit–Wolf 最优强度估计，不改变原组合权重。'),
+  facts([['共同标的',symbols.join('、')],['共同成熟窗口数',result.sampleCount],['每窗交易日',result.horizonDays],['起止日期',result.firstDate+' → '+result.lastDate],
+   ['原窗口可知时点',dateTime(result.knownAt)],['研究截点',dateTime(result.asOf)],['来源',result.source],['价格口径',result.priceBasis],
+   ['单位','小数收益平方 / 固定持有周期'],['是否年化',false],['小样本提示',result.smallSample],['样本指纹',result.sampleFingerprint]]),
+  h('details',{class:'fy-details'},h('summary',{},'原样本协方差与半正定诊断'),properties(result.diagnostics),matrixView(result.covariance)),
+  h('details',{class:'fy-details'},h('summary',{},'零阈值下行半协方差'),properties(result.downsideDiagnostics),matrixView(result.downsideSemicovariance)),
+  h('details',{class:'fy-details'},h('summary',{},'固定收缩强度对照'),
+   table([{label:'固定强度',value:r=>r.intensity},{label:'半正定',value:r=>value(r.diagnostics.psd)},{label:'正定',value:r=>value(r.diagnostics.positiveDefinite)},
+    {label:'数值秩',value:r=>r.diagnostics.numericalRank},{label:'最小特征值',value:r=>number(r.diagnostics.minimumEigenvalue)},{label:'条件数',value:r=>number(r.diagnostics.conditionNumber)}],result.comparisons),
+   ...result.comparisons.map(c=>h('details',{class:'fy-details'},h('summary',{},'强度 '+c.intensity+' 的原矩阵'),matrixView(c.matrix)))),
+  ...arr(result.limitations).map(text=>note(text)));return host;
+}
 function exportReport(report,name){const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
  const link=h('a',{href:url,download:name});link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
@@ -299,8 +334,11 @@ export function renderDeepResearch(ctx){
   if(choose.value==='events')output.append(renderBackgroundArchive(report.background),...modules([67,68]));
   if(choose.value==='relations')output.append(...modules([69,72]),renderDeepRiskObservations(report));
   if(choose.value==='sessions')output.append(...modules([70,71]));
-  if(choose.value==='portfolio')output.append(...['portfolio','rebalance','robustness'].map((key,index)=>section(titles[index+73],'研究候选须经原风控与批准流程。',evidence(report.decisions?.[key]))),
-   h('details',{class:'fy-details'},h('summary',{},'原历史证据与描述性参照'),evidence(report.decisions?.archiveEvidence)));
+  if(choose.value==='portfolio'){
+   const archive=report.decisions?.archiveEvidence,{covarianceDiagnostics,...other}=archive||{};
+   output.append(...['portfolio','rebalance','robustness'].map((key,index)=>section(titles[index+73],'研究候选须经原风控与批准流程。',evidence(report.decisions?.[key]))),
+    h('details',{class:'fy-details'},h('summary',{},'原历史证据与描述性参照'),covarianceReadout(covarianceDiagnostics,report.generatedAt),evidence(archive?other:null)));
+  }
   if(choose.value==='review'){
    const horizon=h('select',{'aria-label':'对照持有周期'},[1,5,20,60].map(n=>h('option',{value:n},n+'个交易日')));
    const selected=h('select',{'aria-label':'当前研究选择'},h('option',{value:'hold'},'继续持有'),h('option',{value:'cash'},'保持现金'));

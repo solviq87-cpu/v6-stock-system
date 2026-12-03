@@ -72,3 +72,14 @@
 - 私密持仓原 `research-structure-unavailable` 读回清楚显示“当前研究未知（结构不完整）”与当前原 ID/此前可读 ID，不回退为旧正常判断；保留原反对证据。测试仅在原临时 `paper.json` 开仓夹具经原启动迁入账本，未接触用户账户/配置。
 - 原生回执 `records-legacy-before.log` 保存真实前端失败；完整 2676e6a2 + 本 UI 的 `records-storage-after.log/json` 两端实际读取、展开存储/写入日/血缘、切分歧/市场/持仓标签、展开未知持仓、下载原 legacy 字段、切回完整原 run 通过。读取计数绑定本次请求代次并有非零完成回执；本地标签追加 GET **0**，原已提交档案保持原字节/身份，无写入或删除。截图 `records-storage-legacy-{1440,390}.png`、`records-storage-{1440,390}.png`。
 - 原 JSON 导出 `product-export-after-compatibility.log` 双端继续通过；原 `fayo-intelligence-browser-check.js` 读回/权限/前向评测邻接流程通过（`intelligence-records-neighbour.log`）。Node 22 语法及 diff 检查通过。没有借此签收后台完整历史/外部对象或最终整机；最终组合准确 SHA 仍须统一重验。
+
+
+## 第八批：G06/G07 复用原私密工作台接线（交叉 J03/J08）
+
+- 唯一消费文件为 `deep-research.js:renderDeepResearch/covarianceReadout` 和 `daily-pick-review.mjs:createDailyPickReview/observationExecutionReadout`。依赖账户线 `a9ffb2e86d12a7c45f786773a6aead7e3268052f`（G06）与 `c9c0ad08ce992ca191241549b7837aae72dc1e61`（G07）；验证组合基线 `c6c1c17394ea5e202dd4c26b93db00da3cbc9068` 加本批两份消费者，精确消费者 SHA-256 保存在 `risk-execution-browser.json`。不复制后端实现、不扩大原10项产品台账分母。
+- 已复现 `PROD-P2-006`：原私密 `GET /api/research/deep` 取得非零小尺度协方差，原通用树保留英文诊断但以六位小数显示成 0（原生浏览器 `actual:0` 反例）。原组合“原历史证据与描述性参照”内部就地增加低优先只读折叠：共同标的、成熟窗口、固定持有周期、原可知时点、来源/样本指纹、收益平方单位、非年化；小尺度科学计数，PSD 与 PD 独立表达。四个预先固定的缩放单位阵收缩强度不是 Ledoit–Wolf 最优强度，不更改权重/执行权限。缺失或合同/截点不匹配保持未知，不补零或拼接不同窗口。
+- 原逐股复盘保留旧字段和全部文字，消费同次 `GET /api/decision-center/pick-review` 的 `observationExecution`：原冻结发现价/身份、研究目标、原意图更新时间、交易所申报、原模拟入场和人工录入/往返对账分别呈现。意图原记录 pending 不被重写为到期或认证当前可执行；申报没有原回执就是未知；入场不等于已取得完整模拟往返净收益，人工净 67 元绝不转为模拟或券商净收益。
+- 新 `scripts/fayo-risk-execution-evidence-browser.cjs` 启动原完整隔离后台与工作器，读取原带原生字节摘要的短线档案；44 个共同成熟窗口产生真实原算法非零协方差（PSD 是、PD 否）。模拟正例通过原 `saveLegacy` 校验/权威账本、原绑定计划标记和原 `createPaperExecutionReportStore.save` 生成 10 元×100 股入场；人工正例通过原冻结参与计划/人工成交/原对账产生净67、含费成本1027、往返费用11，不手填 paper source 或成交事件。所有资料都是明确合成夹具，绝非真实供应商/券商实测。
+- 1440/390 两个原生视口实际点击原读取按钮、主题、所有新增诊断/矩阵折叠及四只股票的执行折叠；窄表可在原表容器横向读取，整页无横向溢出。同一次读取内折叠追加私密 GET 为0；缺第二只股票时原 API 真返回 null，页面未知且不渲染伪0矩阵。通过原 pending→编辑者批准→pending-status 取得真正 role=view 令牌，view/匿名原API与两个视口均无私密诊断/人工收益泄漏。
+- 回执：`risk-execution-before.log` 原生数值反例；`risk-execution-after.log/json`、`covariance-private-{1440,390}.png`、`covariance-missing-{1440,390}.png`、`execution-manual-private-{1440,390}.png`。原协方差/执行投影/真实HTTP/冻结复盘四文件定向26/26，0失败/取消/跳过/TODO；原 `fayo-deep-research-browser-check.js` 双宽证据导入/原报告导出/乱序/权限回归通过，`fayo-pick-review-browser.cjs` 双宽原名单/日期/失败隔离/权限回归通过，日志分别 `deep-risk-neighbour.log`、`pick-execution-neighbour.log`。Node22语法及diff检查通过。
+- 成本与回滚：无新依赖/服务/HTTP/扫描，最多12标的、60窗口的既有诊断只读呈现；反向本批两消费者即可，账本/档案/配置不回滚。最终静态2MiB、准确组合SHA全量与整机仍由集成线统一重验；真机、自然交易日、实际手机送达、独立在线/生产部署没有本批证据。真实外发0、真实交易0。

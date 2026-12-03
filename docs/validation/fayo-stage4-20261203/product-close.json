@@ -511,5 +511,71 @@
       "result": "旧200→null.id反例修复；原生双端读取/展开/标签0追加GET/原字段下载/切正常原run/当前持仓未知通过，旧接口导出与邻接界面通过。",
       "finalAccepted": false
     }
+  ],
+  "crossConsumerBatches": [
+    {
+      "taskIds": [
+        "G06",
+        "G07"
+      ],
+      "relatedProductTaskIds": [
+        "J03",
+        "J08"
+      ],
+      "workLine": "stage4-product-acceptance",
+      "issueId": "PROD-P2-006",
+      "sourceBaseSha": "c6c1c17394ea5e202dd4c26b93db00da3cbc9068",
+      "dependencyShas": [
+        "a9ffb2e86d12a7c45f786773a6aead7e3268052f",
+        "c9c0ad08ce992ca191241549b7837aae72dc1e61"
+      ],
+      "consumerSha256": {
+        "deep-research.js": "5f4f3459f92e92c9babeba524f67c3b5bfb43cc86fd1ad2208da3c886d02c009",
+        "daily-pick-review.mjs": "978e9ec87b75debe997e519167b61f82a88db8bcea83f486da91304ade58edc5"
+      },
+      "implementation": [
+        "V6_BO/public/nova/deep-research.js:covarianceReadout",
+        "V6_BO/public/nova/daily-pick-review.mjs:observationExecutionReadout"
+      ],
+      "consumer": [
+        "原组合与稳健性→原历史证据与描述性参照",
+        "原盘中雷达→冻结名单→逐股复盘"
+      ],
+      "api": [
+        "GET /api/research/deep",
+        "GET /api/decision-center/pick-review?day=2026-11-02"
+      ],
+      "inputAndTime": "原共同成熟窗口/原可知时点/同报告generatedAt；原证券+decisionId+freezeHash+原发现时钟；原模拟账本与原人工对账互不替代",
+      "status": "local-evidence-passed",
+      "finalAccepted": false,
+      "tests": {
+        "risk-execution-before.log": "原生非零协方差显示0反例，expected failure",
+        "risk-execution-after.log": "1440/390完整原后台+worker，44共同窗口、原模拟入场10、人工净67、真实批准view/匿名负例、缺数据双宽未知、折叠追加GET0",
+        "risk-execution-targeted.tap": {
+          "files": 4,
+          "pass": 26,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "deep-risk-neighbour.log": "原深研双端导入/导出/乱序/角色通过",
+        "pick-execution-neighbour.log": "原双端复盘/日期/失败隔离/角色通过"
+      },
+      "cost": {
+        "dependenciesAdded": 0,
+        "servicesAdded": 0,
+        "additionalHttpReadsForFolds": 0,
+        "externalMessages": 0,
+        "realTrades": 0
+      },
+      "limits": [
+        "明确合成夹具与浏览器视口，不是供应商/券商/手机实机证据",
+        "无申报回执、模拟往返净收益及后续路径极值则未知",
+        "准确最终集成SHA全量/静态2MiB/整机/现场仍待统一核验"
+      ],
+      "next": "根集成线cherry后绑定准确最终SHA重新全量/整机；无需重造两个后台producer",
+      "rollback": "反向本批两个消费者；不回滚合法档案/账本/配置"
+    }
   ]
 }
