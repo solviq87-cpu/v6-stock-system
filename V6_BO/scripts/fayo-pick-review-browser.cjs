@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 const {createFixture}=require('../tests/helpers/v6-studio-fixture');
 const {freezeBoard,dailyReview}=require('../src/core/daily-pick-review');
 const {appendEvent}=require('../src/core/research-workspace-store');
-const out=process.argv[2],tmp=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-review-check-'));
+const out=process.argv[2]||(process.env.V6_UI_QA_DIR?path.join(process.env.V6_UI_QA_DIR,'pick-review'):null),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-review-check-'));
 const day='2026-11-20',at=Date.parse(day+'T10:00:00+08:00'),target='2026-11-23',now=Date.parse(target+'T16:30:00+08:00');
 async function run(){
  if(!out)throw Error('需要核验输出目录');fs.mkdirSync(out,{recursive:true});
