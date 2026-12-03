@@ -32,3 +32,16 @@ test('a retained file that grows after the inspected stat is rejected without an
  assert.throws(()=>Journal.readEvidence(dir,{date,code,id:evidence.signalId}),/读取期间变化/);assert.equal(injected,true);
  t.mock.restoreAll();assert.equal(fs.readFileSync(file).length,before.length+1,'the read preserves the changed original entry for investigation');
 });
+test('the original private HTTP reader rejects an abnormal entry while the full backend keeps responding',{skip:process.platform==='win32',timeout:20000},async()=>{
+ const {createFixture}=require('./helpers/v6-studio-fixture');const f=await createFixture({count:0});
+ try{
+  const folder=path.join(f.tmp,'data/signal-evidence',date,code);fs.mkdirSync(folder,{recursive:true,mode:0o700});
+  const privateRoot=path.join(f.tmp,'data/signal-evidence');fs.chmodSync(privateRoot,0o700);
+  const file=path.join(folder,'a'.repeat(64)+'.json');assert.equal(spawnSync('mkfifo',['-m','600',file]).status,0);
+  const url='/api/signals/evidence?date='+date+'&code='+code+'&limit=1';
+  const denied=await f.request(url,'GET',null,'');assert.notEqual(denied.body?.ok,true);assert.equal(denied.raw.includes(privateRoot),false);
+  const rejected=await f.request(url);assert.equal(rejected.status,422);assert.equal(rejected.body.ok,false);assert.equal(rejected.raw.includes(privateRoot),false);assert.equal(rejected.headers['cache-control'],'no-store');
+  const alive=await f.request('/api/research/workspace');assert.equal(alive.status,200,alive.raw);assert.equal(alive.body.ok,true,alive.raw);
+  assert.equal(fs.lstatSync(file).isFIFO(),true);
+ }finally{await f.close();}
+});

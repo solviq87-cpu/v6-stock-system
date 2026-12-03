@@ -191,7 +191,7 @@
         "V6_BO/tests/production-signal-read-budget.test.js"
       ],
       "consumer": [
-        "server.js /api/opportunities/evidence 原同步HTTP读取",
+        "server.js /api/signals/evidence 原同步HTTP读取",
         "原机会雷达历史读取",
         "原append幂等读回"
       ],
