@@ -94,6 +94,15 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/v6-ui-driver/node_modules
         run: node scripts/verify-browser-clock.js
+      - name: Check original offline PDF parser runtime for native financial evidence
+        run: |
+          set -euo pipefail
+          if ! command -v bwrap >/dev/null || ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends bubblewrap poppler-utils
+          fi
+          bwrap --version
+          pdftotext -v
       - name: Check actual DOM rectangles and visual screenshots on 9 CSS viewports
         env:
           NODE_PATH: ${{ runner.temp }}/v6-ui-driver/node_modules
@@ -117,6 +126,31 @@ jobs:
           V6_UI_SCREENSHOTS: '1'
         run: |
           set -euo pipefail
+          # Ubuntu 24.04 permits userns creation but denies capabilities inside
+          # an unprofiled namespace. Use its package-owned restricted profile:
+          # bwrap may set up isolation, then its children are denied capabilities.
+          # Source a34bc3b84aa3419beacd7ed3482402fb771dcffa, apparmor-profiles
+          # 4.0.1really4.0.1-0ubuntu0.24.04.9; GPL-2+. Never disable global policy.
+          restriction=/proc/sys/kernel/apparmor_restrict_unprivileged_userns
+          if test -r "$restriction" && test "$(cat "$restriction")" = 1; then
+            profile=/usr/share/apparmor/extra-profiles/bwrap-userns-restrict
+            if ! test -r "$profile"; then
+              timeout --signal=TERM --kill-after=5s 90s sudo apt-get -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 update
+              timeout --signal=TERM --kill-after=5s 90s sudo env DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y --no-install-recommends apparmor-profiles
+            fi
+            test "$(readlink -f /usr/bin/bwrap)" = /usr/bin/bwrap
+            test "$(stat -c '%u:%a' /usr/bin/bwrap)" = 0:755
+            test ! -e /etc/apparmor.d/local/bwrap-userns-restrict
+            test ! -e /etc/apparmor.d/local/unpriv_bwrap
+            printf '%s\n' '11d39094f044f0cda0febb3ad517b830301da6b2ce929664af09ee9e4dd264f9  /usr/share/apparmor/extra-profiles/bwrap-userns-restrict' | sha256sum --check --strict
+            # Add only: an existing conflicting profile must fail, never be replaced.
+            sudo apparmor_parser --add "$profile"
+            sudo cat /sys/kernel/security/apparmor/profiles | grep -Fx 'bwrap (enforce)'
+            sudo cat /sys/kernel/security/apparmor/profiles | grep -Fx 'unpriv_bwrap (enforce)'
+            test "$(cat "$restriction")" = 1
+            dpkg-query -W -f='${Package} ${Version}\n' apparmor apparmor-profiles bubblewrap poppler-utils
+          fi
+          node scripts/check-pdf-sandbox-runtime.js
           node scripts/fayo-browser-check.js
           node scripts/fayo-safe-area-browser-check.js
           node scripts/fayo-chart-ink-browser-check.js
