@@ -210,7 +210,23 @@
       "result": "原2反例均失败；修后22/22（0跳过），含增长文件反例及原档案/业务/雷达相邻保护",
       "limits": "仅隔离文件系统故障；不宣称全系统安全或生产现场恢复完成，Windows FIFO不适用会显式skip，普通读回由原跨平台路径核验",
       "next": "准确提交/最低Node/真实HTTP及最终统一全量继续",
-      "rollback": "仅回程序，原档案与异常证据保留，不删除用户目录或回滚合法数据"
+      "rollback": "仅回程序，原档案与异常证据保留，不删除用户目录或回滚合法数据",
+      "scopeExtensions": [
+        {
+          "baselineSha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+          "files": [
+            "V6_BO/src/core/news-evidence-journal.js",
+            "V6_BO/tests/news-evidence-read-budget.test.js"
+          ],
+          "consumer": [
+            "GET /api/research/news-evidence (original synchronous editor reader)",
+            "original news provider archive intake and revalidation"
+          ],
+          "evidence": "news-reader/receipt.json",
+          "state": "fixed-targeted-new-commit-pending",
+          "newDefectCount": 0
+        }
+      ]
     }
   ],
   "crossReferences": [

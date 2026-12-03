@@ -1,0 +1,62 @@
+{
+  "issueId": "AUD-P2-004",
+  "scopeExtension": true,
+  "countsAsNewIndependentDefect": false,
+  "baselineSha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+  "consumer": [
+    "GET /api/research/news-evidence (original synchronous editor reader)",
+    "original news provider archive intake and revalidation"
+  ],
+  "before": {
+    "fifo": "original reader ETIMEDOUT at 4s",
+    "growingFile": "actual descriptor read 500855 bytes after inspected 855, expected at most856",
+    "originalHttp": "original authenticated GET timed out at5s"
+  },
+  "fix": "O_NONBLOCK before ordinary-file check; original permissions, hashes and full-chain checks retained; actual descriptor reads bounded by inspected size+1 and original remaining128MiB budget; size/ctime/mtime rechecked. No repair, removal or synthetic evidence.",
+  "after": {
+    "node2216": {
+      "files": 5,
+      "tests": 62,
+      "pass": 62,
+      "fail": 0,
+      "skip": 0
+    },
+    "node226": {
+      "files": 9,
+      "tests": 80,
+      "pass": 80,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "excluded": "The initial growth probe observed no descriptor bytes on readFileSync, so its apparent pass was excluded and the probe fixed with a mandatory nonzero guard before the retained before run.",
+  "limitations": [
+    "Isolated local filesystem faults, not a public capability to create FIFO",
+    "No production experiment or claim of universal filesystem nonblocking guarantees",
+    "Final combined SHA regression and browser/build gates pending"
+  ],
+  "externalMessages": 0,
+  "realTrades": 0,
+  "artifacts": [
+    {
+      "path": "before-real-read-counter.log.gz",
+      "sha256": "a7cb124bfb00a79d7258cf5532ad9d6806ee5ac3afc27f2cd7c8079a5caf7947",
+      "decodedSha256": "46f33a50899fd82e27c7861889903b4dc07f7fd39c0cb6dbd04e05c989e2b591"
+    },
+    {
+      "path": "before-http.log.gz",
+      "sha256": "91e81247b2608468c9bd06bd3a71269a7003de3bfcdd23009ac5fd3e252d168f",
+      "decodedSha256": "f1800f19e028f8d845d1a47b25233e593ce6af7acb175b82b832f46be3dda808"
+    },
+    {
+      "path": "after-node2216.log.gz",
+      "sha256": "38de1d76c8a4af841bca25234d1a6449cf92aa52c399591083a3b35ca6fa600e",
+      "decodedSha256": "49e163dd1df345948c47c030b7e5f68e1ad1e60d5ada5129d53ebaa2e764adc9"
+    },
+    {
+      "path": "after-node226.log.gz",
+      "sha256": "72f5a140d0013480e6eb5c43c392c376218b5160f22ad1e910fb46b8137c7db3",
+      "decodedSha256": "43065cda431528b4c5d2a32adfea3d51a47a3d6a9bd45008524826222c9e0c8d"
+    }
+  ]
+}
