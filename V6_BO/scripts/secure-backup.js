@@ -1,43 +1,12 @@
 #!/usr/bin/env node
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const {verify,readBackupManifest,validateBackupManifest,checkBackupContents,captureBytes,noSymlinkAncestors,syncDirectory}=require('./disaster-recovery');
+const {verify,readBackupManifest,validateBackupManifest,checkBackupContents,captureBytes}=require('./disaster-recovery');
+const {entry,sameEntry,noSymlinkAncestors,directoryHandle,privateParent}=require('../src/core/private-output-directory');
 const PAYLOAD_LIMIT=64*1024*1024,ENVELOPE_LIMIT=100*1024*1024;
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const key=(password,salt)=>{if(typeof password!=='string'||password.length<16)throw Error('备份口令至少16字符');return crypto.scryptSync(password,salt,32);};
-function entry(file){try{return fs.lstatSync(file);}catch(error){if(error.code==='ENOENT')return null;throw error;}}
-function sameEntry(file,owned){const current=entry(file);return !!current&&current.dev===owned.dev&&current.ino===owned.ino&&current.isDirectory()===owned.isDirectory()&&current.isFile()===owned.isFile();}
 function unused(file){noSymlinkAncestors(file);if(entry(file))throw Error('禁止覆盖已有备份或恢复目标');}
-function directoryHandle(dir,logical=dir){
- let fd;
- try{fd=fs.openSync(dir,fs.constants.O_RDONLY|(fs.constants.O_DIRECTORY||0)|(fs.constants.O_NOFOLLOW||0));}
- catch(error){if(!['EINVAL','ENOTSUP','EISDIR','EPERM'].includes(error.code))throw error;}
- let owned;
- try{owned=fd===undefined?fs.lstatSync(dir):fs.fstatSync(fd);}
- catch(error){if(fd!==undefined)fs.closeSync(fd);throw error;}
- let bound=dir;
- // Linux/WSL can create and clean through a retained kernel directory handle,
- // so a renamed parent cannot redirect a later write. Other platforms keep
- // their original strict path checks; no equivalent hostile-parent claim.
- if(fd!==undefined&&process.platform==='linux'){
-  const kernel='/proc/self/fd/'+fd;
-  try{const actual=fs.statSync(kernel);if(actual.isDirectory()&&actual.dev===owned.dev&&actual.ino===owned.ino)bound=kernel;}catch{}
- }
- const check=()=>{noSymlinkAncestors(logical);if(!owned.isDirectory()||!sameEntry(logical,owned))throw Error('备份目录已变化');};
- const retained=()=>{
-  if(bound===dir)return check();
-  const current=fs.statSync(bound);if(!current.isDirectory()||current.dev!==owned.dev||current.ino!==owned.ino)throw Error('备份目录句柄已变化');
- };
- try{check();return {fd,owned,check,retained,path:name=>path.join(bound,name),
-  sync:()=>syncDirectory(fd===undefined?logical:fd),close:()=>{if(fd!==undefined)fs.closeSync(fd);}};}
- catch(error){if(fd!==undefined)fs.closeSync(fd);throw error;}
-}
-function privateParent(dir){
- noSymlinkAncestors(dir);
- const created=fs.mkdirSync(dir,{recursive:true,mode:0o700});noSymlinkAncestors(dir);
- if(created){let cursor=dir;const stop=path.dirname(created);while(true){syncDirectory(cursor);if(cursor===stop)break;cursor=path.dirname(cursor);}}
- return directoryHandle(dir);
-}
 function writeExclusive(file,bytes){
  const fd=fs.openSync(file,fs.constants.O_WRONLY|fs.constants.O_CREAT|fs.constants.O_EXCL|(fs.constants.O_NOFOLLOW||0),0o600);
  try{fs.writeFileSync(fd,bytes);fs.fsyncSync(fd);return fs.fstatSync(fd);}finally{fs.closeSync(fd);}
