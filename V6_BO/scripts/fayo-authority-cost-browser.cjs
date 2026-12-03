@@ -45,9 +45,19 @@ async function run(){
     assert.equal(await row.locator('td').nth(7).innerText(),'0');
     await page.getByText(/原账务核验 2026-11-16/).waitFor();
    }else await page.getByText(/可卖数量未知：/).waitFor();
+   if(process.env.FAYO_EXPECT_RULE_EXPLANATION==='1'){
+    const rules=page.locator('[data-rule-explanation]');await rules.locator('summary').first().click();
+    assert.match(await rules.innerText(),/制度影子参考/);assert.equal(await rules.locator('details').count(),11);
+    assert.match(await rules.innerText(),/来源晚于该时点 · 仅后验参考/,'a November replay cannot claim December-observed documents were then known');
+    await rules.locator('details').first().locator('summary').click();
+    assert.match(await rules.getByRole('link',{name:'查看交易所官方原件',exact:true}).first().getAttribute('href'),/^https:\/\/www\.sse\.com\.cn\//);
+    assert.match(await rules.innerText(),/官方原件字节 SHA-256/);assert.match(await rules.innerText(),/实际通道及证券状态未认证/);
+    if(out)await rules.screenshot({path:path.join(out,'authority-rule-source-'+width+'.png')});
+   }
    if(out)await holdings.screenshot({path:path.join(out,'authority-lot-cost-'+width+'.png')});
    assert.deepEqual(writes,[],'read UI cannot mutate authoritative ledger');assert.deepEqual(errors,[]);
-   results.push({width,quantity:200,cost:2110,lots:2,actualAccountWrites:writes.length,errors});await context.close();
+   results.push({width,quantity:200,cost:2110,lots:2,actualAccountWrites:writes.length,
+    ruleExplanationTested:process.env.FAYO_EXPECT_RULE_EXPLANATION==='1',errors});await context.close();
   }
   const after=await call('read');assert.equal(after.revision,revision);assert.equal(after.account.events.length,events);
   const result={scope:'native-HTTP-simulated-fills-to-original-authority-UI',actualDevice:false,realTrades:0,externalMessages:0,revisionUnchanged:true,results};

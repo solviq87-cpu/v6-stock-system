@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability} from '../public/nova/account-readout.mjs';
+import {accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout} from '../public/nova/account-readout.mjs';
 
 test('only an explicit well-formed collection can be shown as an empty account',()=>{
  for(const value of [undefined,null,false,0,'',{},[null],[false],[1]])assert.equal(accountRows(value),null);
@@ -79,4 +79,26 @@ test('current available quantity requires original same snapshot, both fingerpri
  const partlyUnknown=authorityAvailability(snapshot,{...receipt,positions:[{...receipt.positions[0],pendingSellQuantity:null,availableQuantity:null}]},{now});
  assert.equal(partlyUnknown.positions.get('000001').sellableQuantity,300);
  assert.equal(partlyUnknown.positions.get('000001').availableQuantity,null,'an explicitly unknown overflow result is not zero');
+});
+test('rule explanation remains a bounded official source reference and cannot approve account actions',()=>{
+ const now=Date.parse('2026-12-03T19:00:00+08:00'),value={version:1,asOf:'2026-12-03',checkedAt:now,scope:'exchange-rule-shadow-reference',
+  researchOnly:true,ruleApprovalGranted:false,canTrade:false,canNotify:false,originalExecutionGatesUnchanged:true,
+  evidence:[{ruleId:'SSE-2026-main-cage',exchange:'SSE',sourceUrl:'https://www.sse.com.cn/official.docx',sourceSha256:'a'.repeat(64),
+   observedAt:'2026-12-03T10:00:00.000Z',clauses:['3.3.14'],scope:'A-share',effectiveFrom:'2026-07-06',reviewedThrough:'2026-12-03',
+   status:'bounded-official-text-inspected',originalConsumers:['research-price-cage.priceCage']}],
+  availability:{priceCage:'input-not-certified',listingStage:'input-not-certified',afterHours:'channel-and-state-not-certified'}};
+ const before=JSON.stringify(value),view=authorityRuleReadout(value,{now});
+ assert.match(view.evidence[0].status,/非逐证券认证/);assert.equal(view.evidence[0].sourceSha256,'a'.repeat(64));assert.match(view.availability.afterHours,/未认证/);
+ assert.equal(JSON.stringify(value),before);
+ for(const patch of [{canTrade:true},{canNotify:true},{ruleApprovalGranted:true},{originalExecutionGatesUnchanged:false},{version:2},{checkedAt:now+1},{asOf:'2026-12-02'}]){
+  assert.equal(authorityRuleReadout({...value,...patch},{now}),null,JSON.stringify(patch));
+ }
+ const row=value.evidence[0];
+ for(const sourceUrl of ['javascript:alert(1)','https://sse.com.cn.evil.example/x','https://user:token@www.sse.com.cn/x','https://www.sse.com.cn/x?token=synthetic']){
+  const invalid=authorityRuleReadout({...value,evidence:[{...row,sourceUrl}]},{now});assert.equal(invalid.evidence[0].sourceUrl,null);assert.match(invalid.evidence[0].status,/待核验/);
+ }
+ const later=authorityRuleReadout({...value,evidence:[{...row,observedAt:'2026-12-03T12:00:00Z'}]},{now});
+ assert.match(later.evidence[0].status,/来源时点冲突/);
+ const invalid=authorityRuleReadout({...value,evidence:[{...row,effectiveFrom:'2026-02-30',status:'__proto__'}]},{now});
+ assert.equal(invalid.evidence[0].effectiveFrom,'未知');assert.equal(invalid.evidence[0].status,'来源状态未知');
 });
