@@ -19,10 +19,12 @@ const {barOwnersMatch}=require('./kline-bar-validation');
 // Explicit availability of a complete raw daily bar is causal evidence.
 // Omitted metadata is the original legacy research contract, not a verified
 // observation. Invalid or contradictory declared clocks must stay unknown.
-const RAW_KNOWLEDGE_CLOCKS=Object.freeze(['availableAt','knownAt','firstKnownAt','receivedAt','recordedAt','retrievedAt']);
+const RAW_KNOWLEDGE_CLOCKS=Object.freeze(['availableAt','knownAt','firstKnownAt','receivedAt','recordedAt','retrievedAt','observedAt']);
+const RAW_SOURCE_CLOCKS=Object.freeze(['sourceTimestamp','quoteAt']);
 function rawAvailableAt(bar){
   if(['complete','closed','isClosed','final'].some(key=>bar[key]===false))return Infinity;
-  const declared=RAW_KNOWLEDGE_CLOCKS.filter(key=>Object.hasOwn(bar,key));
+  const declared=[...RAW_KNOWLEDGE_CLOCKS.filter(key=>Object.hasOwn(bar,key)),
+    ...RAW_SOURCE_CLOCKS.filter(key=>Object.hasOwn(bar,key)&&bar[key]!==null)];
   if(!declared.length)return -Infinity;
   const close=Date.parse(bar.date+'T15:00:00+08:00');
   const times=declared.map(key=>{
@@ -34,7 +36,8 @@ function rawAvailableAt(bar){
   });
   // A source's earlier publication is weaker than a later actual receipt.
   // No explicitly invalid clock may be erased by another valid alias.
-  return times.every(at=>Number.isFinite(at)&&at>=close&&at<=8e15)?Math.max(...times):Infinity;
+  return times.every((at,i)=>Number.isFinite(at)&&at<=8e15&&
+    (!RAW_KNOWLEDGE_CLOCKS.includes(declared[i])||at>=close))?Math.max(...times):Infinity;
 }
 
 const defaultModels=['ridge','extraTrees','histBoost'];
@@ -217,6 +220,7 @@ function modelExperiment(options) {
       rawAvailability:{declaredBars:declaredRawBars,legacyUndeclaredBars:legacyRawBars,
         scope:'declared-daily-evidence-unverified',signalCutoff:'same-market-day-end',
         knowledgeClocks:[...RAW_KNOWLEDGE_CLOCKS],clockPolicy:'latest-explicit-clock; invalid-clock-or-incomplete-bar-unavailable; undeclared-legacy-unverified',
+        sourceClocks:[...RAW_SOURCE_CLOCKS],sourceClockMeaning:'约束可用时点下界，不认证实际接收或来源真实性；合法null保留未知',
         trainingLabelCutoff:new Date(labelCutoff).toISOString(),purgedSignalSessions:2,
         verifiedExternal:false}},sampleAudit,
     valueSignalDays,trainingRows:x.length,trainingDays:trainingDays.size,lastTrainingLabelDate:dates[lastLabelDay],

@@ -11,10 +11,11 @@ function feed(provider){return {source:'imported',provider,datasetId:'quant-hist
 function fixture(t,{secondary=true}={}){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-quant-history-import-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const primary=feed('eastmoney-public-history'),reference=feed('baostock'),outputFile=path.join(dir,'history.json'),secondaryFile=path.join(dir,'reference.json'),evidenceRoot=path.join(dir,'evidence');
+ let clock=now;
  const center=createMarketDataCenter({url:'https://data.example.org/history',provider:primary.provider,datasetId:primary.datasetId,outputFile,evidenceRoot,
-  ...(secondary?{secondaryFile}:{}),clock:()=>now,fetchImpl:async()=>new Response(JSON.stringify(primary),{status:200,headers:{'content-type':'application/json'}})});
+  ...(secondary?{secondaryFile}:{}),clock:()=>clock,fetchImpl:async()=>new Response(JSON.stringify(primary),{status:200,headers:{'content-type':'application/json'}})});
  const sync=async()=>{fs.writeFileSync(secondaryFile,JSON.stringify(reference));return center.sync();};
- return {primary,reference,center,sync,outputFile,evidenceRoot};
+ return {primary,reference,center,sync,outputFile,evidenceRoot,advance:value=>{clock=value;}};
 }
 function quarantined(f,result){
  assert.equal(result.updated,false,JSON.stringify(result));assert.equal(result.evidence?.status,'quarantined',JSON.stringify(result));
@@ -43,4 +44,14 @@ test('valid legacy and explicit daily receipts remain accepted, and a later inco
  const before=fs.readFileSync(f.outputFile);f.primary.stocks[0].bars.at(-1).complete=false;
  const later=await f.sync();assert.equal(later.updated,false);assert.equal(later.evidence.status,'quarantined');assert.deepEqual(fs.readFileSync(f.outputFile),before);
  assert.equal(f.center.status().canTrade,false);
+});
+for(const kind of ['unfinished','late-knowledge'])test('original immutable-raw replay cannot cure '+kind+' by waiting',async t=>{
+ const f=fixture(t),bar=f.primary.stocks[0].bars.at(-1);
+ if(kind==='unfinished')bar.complete=false;else bar.knownAt=now+1;
+ const first=await f.sync();quarantined(f,first);f.advance(now+86400000);
+ const later=await f.center.replay({quarantineId:first.evidence.id,reviewerId:'isolated-quant-reviewer',reason:'isolated original-byte replay after one day',requestId:'quant_original_replay_'+kind.replaceAll('-','_')});
+ assert.equal(later.updated,false);assert.equal(later.evidence.status,'quarantined');assert.equal(fs.existsSync(f.outputFile),false);
+ const events=archive.readReceipts(f.evidenceRoot,{provider:f.primary.provider,datasetId:f.primary.datasetId,verifyRaw:true});assert.equal(events.length,2);
+ assert.ok(events.every(e=>e.data.status==='quarantined'));assert.equal(events[1].data.replayOf,first.evidence.id);assert.equal(events[1].data.receivedAt,events[0].data.receivedAt);
+ assert.deepEqual(archive.readRaw(f.evidenceRoot,events[1].data.rawEvidence),archive.readRaw(f.evidenceRoot,events[0].data.rawEvidence));
 });
