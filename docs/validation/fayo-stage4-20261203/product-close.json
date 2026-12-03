@@ -575,7 +575,30 @@
         "准确最终集成SHA全量/静态2MiB/整机/现场仍待统一核验"
       ],
       "next": "根集成线cherry后绑定准确最终SHA重新全量/整机；无需重造两个后台producer",
-      "rollback": "反向本批两个消费者；不回滚合法档案/账本/配置"
+      "rollback": "反向本批两个消费者；不回滚合法档案/账本/配置",
+      "receiptCorrection": {
+        "incompleteCommit": "20d2795e4ceaa6058818f054e092e6f7ee6e4f70",
+        "preservedReceipt": "risk-execution-incomplete-20d2795e.{log,json}",
+        "excludedOldClaims": [
+          "缺股双宽DOM",
+          "view/匿名双宽mounted DOM",
+          "折叠零追加GET"
+        ],
+        "correction": "显式原页面挂载/门禁、非零本次已完成HTTP scope和0增量断言补回后整脚本重跑；旧未断言旗标不签收",
+        "consumerSourceChanged": false,
+        "reviewedAdditionalScripts": [
+          "fayo-product-close-browser.cjs",
+          "fayo-authority-cost-browser.cjs",
+          "fayo-product-export-browser.cjs",
+          "fayo-records-storage-browser.cjs"
+        ],
+        "additionalFlagAudit": "对应结果均有先行DOM/下载/原read或非零本次请求代次断言；未发现另一组丢失断言固定成功旗标",
+        "newExecutionEvidence": {
+          "risk-execution-after.log": "1440/390同scope深研成功完成1/复盘完成2；启动含原busy重试2/2；折叠新启动/完成0；2缺股DOM+4已挂载角色/门禁负例",
+          "product-browser-scope.log": "两端本次重读完成requestId2/3；原seed token role=view后拒绝",
+          "product-export-view-role.log": "两端原JSON下载逐字段一致；原seed token role=view后拒绝"
+        }
+      }
     }
   ]
 }
