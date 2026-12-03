@@ -52,7 +52,7 @@ export function renderRecords(ctx){
  const privateTools=n('div',null,'record-tools');
  const main=n('div',null,'record-layout');main.append(deck,body);
  let view=null,offset=0,selectedId='',activeTab='evidence',generation=0,busy=false,nativeEvidence=null,prediction=null,undo=null;
- let evidenceSession=null;
+ let evidenceSession=null,evidenceWarning='';
  let preferenceRevision=null,preferenceDirty=false,preferenceConflict=false;
  const canEdit=ctx.role==='edit';
  const tabs=[['evidence','封存证据'],['replay','证据联动回放'],['timeline','判断轨迹'],['systems','体系分歧'],['screening','筛选去向'],['market','市场位置'],['scorecard','前向评测'],['defense','持仓防守'],['diagnostics','数据诊断']];
@@ -60,7 +60,7 @@ export function renderRecords(ctx){
  const historical=()=>Boolean(at.value);
  const alive=id=>id===generation&&!ctx.signal?.aborted;
  const notice=(message,tone='info')=>{status.textContent=message;status.dataset.tone=tone;};
- function clear(message,privacy=false){evidenceSession?.cancel();generation++;busy=false;view=null;selectedId='';deck.replaceChildren();body.replaceChildren();if(privacy){nativeEvidence=null;prediction=null;nativeFile.value='';forecastFile.value='';preferenceRevision=null;preferenceDirty=false;preferenceConflict=false;for(const item of Object.values(pref))item.value='';}notice(message);sync();}
+ function clear(message,privacy=false){evidenceSession?.cancel();evidenceWarning='';generation++;busy=false;view=null;selectedId='';deck.replaceChildren();body.replaceChildren();if(privacy){nativeEvidence=null;prediction=null;nativeFile.value='';forecastFile.value='';preferenceRevision=null;preferenceDirty=false;preferenceConflict=false;for(const item of Object.values(pref))item.value='';}notice(message);sync();}
  async function evidenceContext(run,asOf,signal=ctx.signal){
   const response=await ctx.api('/api/research/evidence-workbench?'+new URLSearchParams({mode:'evidence-gaps',symbol:run.symbol,runId:run.id,asOf:String(asOf)}),{signal,timeoutMs:55000});
   const r=response.result,c=r?.evidenceContext;
@@ -78,7 +78,7 @@ export function renderRecords(ctx){
  async function read(extra={}, {automatic=false}={}){
   // Ordinary background reads are not new user intent. In particular they
   // cannot silently cancel a previously requested, explicitly frozen export.
-  const id=automatic?generation:++generation;if(!automatic)evidenceSession?.cancel();busy=true;sync();notice('正在读取封存记录…');
+  const id=automatic?generation:++generation;if(!automatic){evidenceSession?.cancel();evidenceWarning='';}busy=true;sync();notice('正在读取封存记录…');
   try{const result=await ctx.api('/api/research/workspace?'+query(extra),{signal:ctx.signal});if(!alive(id))return;
    if(!result.ok||!result.result)throw Error(result.error||'档案不可用');
    const next=result.result,session=evidenceSession;
@@ -91,7 +91,8 @@ export function renderRecords(ctx){
     if(!alive(id)||session!==evidenceSession)return;
     if(prior&&current?.sourceFingerprint===prior.sourceFingerprint){view=next;selectedId=view.selectedRun.id;settings();notice(`后台已核对同一原来源；保留本次说明截点 ${clock(session.asOf)}，可返回最新版本重新查看。`);return;}
    }
-   evidenceSession?.cancel();view=next;selectedId=view.selectedRun?.id||selectedId;render();settings();notice(`已读取 ${clock(view.asOf)} 的封存记录。`);
+   if(evidenceSession)evidenceWarning='原来源、版本或身份已变化/无法核对，旧研究说明已失效；';
+   evidenceSession?.cancel();view=next;selectedId=view.selectedRun?.id||selectedId;render();settings();notice(`${evidenceWarning}已读取 ${clock(view.asOf)} 的封存记录。`);
   }catch(error){if(alive(id)){if([401,403].includes(error.status)||error.body?.locked||error.body?.needAuth){clear('研究授权已失效，私有记录和偏好已清空。',true);}else{evidenceSession?.cancel();view=null;deck.replaceChildren();body.replaceChildren();notice(error.message||'研究记录读取失败','error');}}}
   finally{if(alive(id)){busy=false;sync();}}
  }
