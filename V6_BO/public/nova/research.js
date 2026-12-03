@@ -439,7 +439,7 @@ function evidence(ctx){
           }
           reading.append(links);
         }
-        const stages={plan:'计划字样',intention:'意向字样','not-executed':'未实施字样','reported-execution':'已披露执行字样',cancelled:'取消或终止字样',
+        const stages={plan:'计划字样',intention:'意向字样','not-executed':'未实施字样','in-progress':'尚未实施完毕字样','conflicting-source-words':'同段正反声明冲突，待核','reported-execution':'已披露执行字样',cancelled:'取消或终止字样',
           'contract-signed':'合同签订字样','revenue-recognized':'收入确认字样','cash-received':'现金回收字样','context-only':'上下文，进展未知'};
         const subjects={'issuer-declared':'公司自述，主体待核','related-party':'涉及子公司或关联方，不能归属发行人',unknown:'主体未知'};
         for(const section of arr(disclosure.sections)){
