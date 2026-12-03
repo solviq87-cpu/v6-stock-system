@@ -281,3 +281,46 @@ test('actual learning signal projection retains original quote vetoes through th
  const e=Journal.readEvidence(dir,{date:'2026-11-12',code:row.code,id:clean.signalId}).records[0].evidence;
  assert.equal(Object.hasOwn(e.quote,'negativeEvidence'),false);
 });
+
+test('only factory-sealed evidence reuses a successful integrity fingerprint',t=>{
+ const crypto=require('node:crypto');
+ const original=crypto.createHash;
+ const record=Evidence.createProductionSignalEvidence(input());
+ let fingerprints=0;
+ t.mock.method(crypto,'createHash',function(...args){fingerprints++;return original.apply(this,args);});
+ assert.equal(Evidence.validateProductionSignalEvidence(record).ok,true);
+ assert.equal(Evidence.validateProductionSignalEvidence(record).ok,true);
+ assert.equal(fingerprints,1,'same immutable factory record needs one full verification');
+ const detached=structuredClone(record);
+ assert.equal(Evidence.validateProductionSignalEvidence(detached).ok,true);
+ assert.equal(Evidence.validateProductionSignalEvidence(detached).ok,true);
+ assert.equal(fingerprints,3,'deserialized records are fully verified on each read');
+ detached.quote.price=11;
+ assert.equal(Evidence.validateProductionSignalEvidence(detached).ok,false);
+ assert.equal(fingerprints,4,'a prior successful read cannot hide later mutation');
+ const frozenCopy=Object.freeze(structuredClone(record));
+ assert.equal(Evidence.validateProductionSignalEvidence(frozenCopy).ok,true);
+ frozenCopy.quote.price=12;
+ assert.equal(Evidence.validateProductionSignalEvidence(frozenCopy).ok,false);
+ assert.equal(fingerprints,6,'a frozen outer object cannot certify mutable children');
+ assert.equal(record.quote.price,10);
+ assert.equal(record.canTrade,false);
+});
+
+test('fingerprint reuse preserves semantic review and archived tamper detection',t=>{
+ const record=Evidence.createProductionSignalEvidence(input()),dir=root(t);
+ const before=Evidence.reviewProductionSignalEvidence(record);
+ Journal.appendEvidence(dir,record,{clock:()=>at});
+ assert.deepEqual(Evidence.reviewProductionSignalEvidence(record),before);
+ const file=path.join(dir,'2026-11-12','000001',record.signalId+'.json');
+ const stored=JSON.parse(fs.readFileSync(file,'utf8'));
+ const read=Journal.readEvidence(dir,{date:'2026-11-12',code:'000001',id:record.signalId}).records[0];
+ assert.equal(read.evidence.quote.price,10);
+ read.evidence.quote.price=13;
+ assert.equal(Journal.readEvidence(dir,{date:'2026-11-12',code:'000001',id:record.signalId}).records[0].evidence.quote.price,10);
+ stored.evidence.quote.price=14;
+ fs.writeFileSync(file,JSON.stringify(stored));
+ assert.throws(()=>Journal.readEvidence(dir,{date:'2026-11-12',code:'000001',id:record.signalId}),/完整性/);
+ assert.equal(before.canTrade,false);
+ assert.equal(before.providerVerified,false);
+});

@@ -152,16 +152,16 @@ function readState(root){
  }
  return {base,wdir,hdir,watches,history,latest,bytes:wl.bytes+hl.bytes};
 }
-function publish(dir,sequence,event,max){
+function publish(dir,sequence,event,max,assertCurrent){
  const raw=encode(event);if(Buffer.byteLength(raw)>max)throw Error('record capacity');
  const file=path.join(dir,String(sequence).padStart(6,'0')+'.json'),temp=file+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';let fd;
  try{fd=fs.openSync(temp,'wx',0o600);fs.writeFileSync(fd,raw);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;
-  fs.linkSync(temp,file);
+  assertCurrent?.();fs.linkSync(temp,file);
  }catch(e){if(e.code==='EEXIST')return false;throw e;}
  finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(temp);}catch(e){if(e.code!=='ENOENT')throw e;}}
  const d=fs.openSync(dir,'r');try{fs.fsyncSync(d);}finally{fs.closeSync(d);}return true;
 }
-function registerResearchWatch(root,input){
+function registerResearchWatch(root,input,assertCurrent){
  try{
   const watch=identity(input),recordedAt=Date.now(),id=hash([watch.symbol,watch.provider]);
   const base=privateDir(root,true);privateDir(path.join(base,'watches'),true);privateDir(path.join(base,'history'),true);
@@ -173,7 +173,7 @@ function registerResearchWatch(root,input){
    const body={schemaVersion:1,mode:'stock-research-watch-v1',sequence:state.watches.length+1,
     previousHash:state.watches.at(-1)?.recordHash||null,id,watch,recordedAt,...FLAGS},event={...body,recordHash:hash(body)};
    if(state.bytes+Buffer.byteLength(encode(event))>MAX_BYTES)return {registered:false,blocked:true,reason:'WATCH_BYTES_CAPACITY',...FLAGS};
-   if(publish(state.wdir,body.sequence,event,2048))return {registered:true,reused:false,id,...watch,...FLAGS};
+   if(publish(state.wdir,body.sequence,event,2048,assertCurrent))return {registered:true,reused:false,id,...watch,...FLAGS};
   }
   return {registered:false,blocked:true,reason:'WATCH_PUBLICATION_CONFLICT',...FLAGS};
  }catch{throw Error('股票研究关注参数、私有存储或完整性校验失败');}

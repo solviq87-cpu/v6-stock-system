@@ -70,3 +70,16 @@ test('留出首日价格不会进入训练标签；风险否决不参与排序',
   assert.equal(original.latest[1].scores[name],changed.latest[1].scores[name]);
  }
 });
+
+test('value comparison respects publication, receipt, revision and withdrawal of the profit used',()=>{
+ const date='2025-01-02',publishedAt='2024-12-30T15:00:00+08:00',timely=date+'T14:30:00+08:00';
+ const rows=Array.from({length:10},(_,i)=>({symbol:String(i),marketCap:i+1,financials:{ttmProfit:2,publishedAt}}));
+ Object.assign(rows[3].financials,{knownAt:timely});
+ assert.equal(chinaValue(rows,date).get('3'),.5);
+ for(const patch of [{publishedAt:'2024-02-30T15:00:00+08:00'},{retracted:true},{receivedAt:null},{availableAt:0},
+  {revisedAt:timely,recordedAt:publishedAt},{recordedAt:timely,receivedAt:date+'T15:00:01+08:00'},
+  {receivedAt:date+'T15:00:01+08:00'},{sourceTimestamp:timely}]){
+  rows[3].financials={ttmProfit:2,publishedAt,...patch};
+  assert.ok(!chinaValue(rows,date).has('3'),JSON.stringify(patch));
+ }
+});

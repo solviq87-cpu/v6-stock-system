@@ -252,3 +252,126 @@ test('shared PC and mobile view labels reconciled, zero, nonexecuted and unknown
  assert.match(settledReturnText({...row,status:'not-executed'}),/未执行/);
  assert.equal(settledReturnText(undefined),'人工记录净收益未知');
 });
+
+function backfillRuntime(collect,needed=[{provider:'tencent',symbol:'600000'}]){
+ const {createDailyPickRuntime}=require('../src/server/daily-pick-runtime');
+ let clock=after,enabled=true;
+ const runtime=createDailyPickRuntime({enabled:()=>enabled,session:()=>({openDay:false}),options:()=>({}),now:()=>clock,
+  collect,job:async()=>({ok:true,result:{day,needed}})});
+ return {tick:()=>runtime.tick(),advance:minutes=>{clock+=minutes*60000;},enable:value=>{enabled=value;}};
+}
+function savedPickHistory(row){
+ return {ok:true,result:{stock:{symbol:row.symbol,provider:row.provider,priceBasis:'unadjusted'},
+  workspace:{status:'saved',runId:'a'.repeat(64)}}};
+}
+test('review backfill retries actual busy receipt on the next sweep and coalesces outstanding reads',async()=>{
+ let finish,started,calls=0;const ready=new Promise(resolve=>{started=resolve;});
+ const flow=backfillRuntime(async row=>{calls++;if(calls===1){started();await new Promise(resolve=>{finish=resolve;});
+  return {ok:false,code:'WORKSPACE_BUSY'};}return savedPickHistory(row);});
+ const first=flow.tick();await ready;const second=flow.tick();assert.equal(second,first);assert.equal(calls,1);
+ finish();await Promise.all([first,second]);
+ flow.advance(1);await flow.tick();
+ assert.equal(calls,2,'a worker which never started cannot reserve the six-hour success cooldown');
+ flow.advance(1);await flow.tick();assert.equal(calls,2);
+ flow.advance(360);await flow.tick();assert.equal(calls,3);
+});
+test('review backfill separates permission refusal, incomplete archive and short recoverable failure',async()=>{
+ for(const response of [()=>({ok:true,result:{workspace:{status:'failed'}}}),()=>({ok:false}),
+  row=>savedPickHistory({...row,symbol:'000001'})]){
+  let calls=0;const flow=backfillRuntime(row=>{calls++;return calls===1?response(row):savedPickHistory(row);});
+  await flow.tick();flow.advance(1);await flow.tick();assert.equal(calls,1);
+  flow.advance(4);await flow.tick();assert.equal(calls,2);
+ }
+ let stopped=0;const throws=backfillRuntime(row=>{if(++stopped===1)throw Error('collector stopped');return savedPickHistory(row);});
+ await assert.rejects(throws.tick(),/collector stopped/);
+ throws.advance(1);await throws.tick();assert.equal(stopped,1);
+ throws.advance(4);assert.equal((await throws.tick()).collection,'saved');
+ let denied=0;const flow=backfillRuntime(()=>{denied++;return {ok:false,httpStatus:403};});
+ assert.equal((await flow.tick()).collection,'denied');flow.advance(5);await flow.tick();assert.equal(denied,1);
+ flow.enable(false);flow.advance(360);await flow.tick();assert.equal(denied,1);
+ flow.enable(true);await flow.tick();assert.equal(denied,2);
+});
+
+test('one repeatedly failed source does not occupy another source for the same stock',async()=>{
+ const calls=[],needed=['tencent','eastmoney'].map(provider=>({symbol:'600000',provider}));
+ const flow=backfillRuntime(row=>{calls.push(row.provider);return row.provider==='eastmoney'?savedPickHistory(row):{ok:false};},needed);
+ assert.equal((await flow.tick()).collection,'failed');
+ flow.advance(1);assert.equal((await flow.tick()).collection,'saved');
+ flow.advance(4);assert.equal((await flow.tick()).collection,'failed');
+ flow.advance(5);assert.equal(await flow.tick(),undefined);
+ flow.advance(5);assert.equal((await flow.tick()).collection,'failed');
+ assert.deepEqual(calls,['tencent','eastmoney','tencent','tencent']);
+});
+
+test('runtime and frozen journal retain material control and selected inputs once per original quote',async t=>{
+ const cfg=setup(t),b=board(),service=require('../src/server/daily-pick-runtime');
+ b.reviewControls=[{code:'000001',role:'near',reason:'排名未入前三',score:71,price:9,priceBasis:'unadjusted',
+  quoteAt:at-300,receivedAt:at-100,source:'tencent'}];
+ let when=at,calls=0;
+ const runtime=service.createDailyPickRuntime({enabled:()=>true,session:()=>({openDay:true,minute:610}),now:()=>when,decision:()=>b,options:()=>({}),
+  job:async()=>{calls++;freezeBoard(cfg.root,b,{now:when,authorize});return {ok:true};}});
+ const tick=async()=>{b.calculatedAt=when;await runtime.tick();when+=100;};
+ const read=()=>readEvents(path.join(cfg.root,day)).filter(e=>e.data.type==='daily-pick-freeze');
+ await tick();const first=read()[0].hash;
+ const c=b.reviewControls[0],s=b.cards[0];
+ c.receivedAt+=50;s.quoteBasis.receivedAt+=50;await tick();
+ assert.equal(calls,1,'rereading the original quote does not dispatch a freeze');
+ for(const patch of [{price:9.5},{quoteAt:at-100},{score:72},{source:'eastmoney'},{priceBasis:'unknown'}]){
+  const before=read().length;Object.assign(c,patch);await tick();assert.equal(read().length,before+1,JSON.stringify(patch));
+ }
+ for(const mutate of [()=>{s.quoteBasis.quoteAt+=100;},()=>{s.plan.target+=0.1;}]){
+  const before=read().length;mutate();await tick();assert.equal(read().length,before+1);
+ }
+ const review=dailyReview({...cfg,now:when});
+ assert.equal(review.counts.selected,1);assert.equal(review.rows.filter(row=>row.role==='near').length,1);
+ assert.equal(review.rows.find(row=>row.role==='near').price,9);assert.equal(review.rows.find(row=>row.role==='selected').freezeHash,first);
+ const lookup=require('../src/core/daily-pick-review').frozenRevision({...cfg,code:c.code,revision:read().at(-1).hash,now:when});
+ assert.equal(lookup.price,9.5);assert.equal(lookup.score,72);assert.equal(lookup.priceBasis,'unknown');
+});
+
+test('original control journal changes on a new price under the same role and reason',t=>{
+ const cfg=setup(t),b=board();
+ b.reviewControls=[{code:'000001',role:'blocked',reason:'证据不足',score:0,price:8.01,quoteAt:at-500,
+  receivedAt:at-250,source:'tencent',priceBasis:'unadjusted'}];
+ const first=freezeBoard(cfg.root,b,{now:at,authorize});
+ b.reviewControls[0].price=8.02;
+ const revised=freezeBoard(cfg.root,b,{now:at+1000,authorize});
+ assert.notEqual(revised.hash,first.hash);
+ assert.equal(revised.data.controls[0].price,8.02);assert.equal(first.data.controls[0].score,0);
+});
+
+test('a legacy freeze is revalidated under its original receipt without a migration write',t=>{
+ const cfg=setup(t),b=board(),{digest}=require('../src/core/research-workspace-store');
+ b.reviewControls=[{code:'600001',role:'blocked',reason:'同一原因',score:0,price:8,priceBasis:'unadjusted',
+  quoteAt:at-500,receivedAt:at-300,source:'eastmoney'}];
+ const initial=freezeBoard(cfg.root,b,{now:at,authorize}),legacyRoot=path.join(cfg.root,'prior-format');
+ const data=structuredClone(initial.data);
+ delete data.inputKeyVersion;for(const row of data.selected){delete row.score;delete row.plan.positionPct;}
+ data.key=digest({status:data.status,protocol:data.protocol?.fingerprint||null,study:data.study,rule:data.rule,ruleFingerprint:data.ruleFingerprint||null,
+  weather:data.weather,scanStatus:b.scan.status,scanReceipt:b.scan.receipt||null,
+  selected:data.selected.map(s=>[s.decisionId,s.reason,s.strategies,s.sharedQuoteGroups,s.opposition,s.evidence]),controls:data.controls.map(r=>[r.code,r.role,r.reason])});
+ const prior=appendEvent(path.join(legacyRoot,day),'diagnostic',data,{requestId:'original_daily_freeze',now:at});
+ b.calculatedAt+=200;b.reviewControls[0].receivedAt+=150;
+ assert.equal(freezeBoard(legacyRoot,b,{now:at+200,authorize}).hash,prior.hash);
+ assert.equal(readEvents(path.join(legacyRoot,day)).length,1);
+ b.reviewControls[0].score=74;
+ const next=freezeBoard(legacyRoot,b,{now:at+300,authorize});assert.notEqual(next.hash,prior.hash);
+ assert.equal(next.data.inputKeyVersion,2);
+});
+
+test('revoking and restoring primary during collection cannot record success or suppress a fresh epoch',async()=>{
+ const {revokeNoticeAuthority}=require('../src/research/shortline-notice-scheduler');
+ const {createDailyPickRuntime}=require('../src/server/daily-pick-runtime');
+ let clock=after,calls=0,finish,started;
+ const ready=new Promise(resolve=>{started=resolve;});
+ const row={symbol:'600000',provider:'tencent'};
+ const rt=createDailyPickRuntime({enabled:()=>true,session:()=>({openDay:false}),now:()=>clock,options:()=>({}),
+  job:async()=>({ok:true,result:{needed:[row]}}),collect:async(input,{authorize})=>{
+   assert.equal(authorize(),true);
+   if(++calls===1){started();await new Promise(r=>{finish=r;});assert.equal(authorize(),false);}
+   return savedPickHistory(input);
+  }});
+ const first=rt.tick();await ready;revokeNoticeAuthority();finish();
+ assert.equal((await first).collection,'denied');
+ clock+=60000;assert.equal((await rt.tick()).collection,'saved');assert.equal(calls,2);
+});
