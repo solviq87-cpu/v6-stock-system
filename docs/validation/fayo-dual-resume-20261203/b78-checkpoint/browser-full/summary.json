@@ -1,0 +1,11 @@
+{
+  "sourceSha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+  "commandsPlanned": 65,
+  "commandsExecuted": 65,
+  "passed": 63,
+  "failed": 2,
+  "notExecuted": 0,
+  "actualDevice": false,
+  "productionDeployed": false,
+  "resultsFile": "/workspace/fayo-resume-evidence/integrated/b78af47d/browser-full/commands-results.json"
+}

@@ -1,0 +1,179 @@
+{
+  "sourceSha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+  "sourceTree": "eb2e0f84ca357219fe8e969e26d0048534c7cf45",
+  "meaning": "Retained interim source receipts; never acceptance of a later commit or all tasks.",
+  "localFull": {
+    "node22.6": {
+      "tests": 13345,
+      "pass": 13344,
+      "fail": 0,
+      "skip": 1
+    },
+    "node22.16": {
+      "tests": 13345,
+      "pass": 13344,
+      "fail": 0,
+      "skip": 1
+    },
+    "skipReason": "Original conditional PowerShell test; pwsh unavailable locally"
+  },
+  "browser": {
+    "commands": 65,
+    "pass": 63,
+    "fail": 2,
+    "notExecuted": 0,
+    "failures": [
+      "28 detached dynamic screenshot element",
+      "30 mobile export download timed out"
+    ]
+  },
+  "remoteCi": {
+    "fullTests": {
+      "tests": 13345,
+      "pass": 13342,
+      "fail": 3,
+      "skip": 0
+    },
+    "status": "failed",
+    "failures": [
+      "Three fixture clones lost directory 0700 on Node22.23.5",
+      "Real PDF sandbox failed in Ubuntu24 browser job"
+    ],
+    "prCommitCoverage": "success, run 47132628680",
+    "perCommitSmoke": "success, run 47132237627"
+  },
+  "retainedCoverageRetry": {
+    "pr": 704,
+    "run": 47094383251,
+    "attempt": 3,
+    "job": 144322699980,
+    "conclusion": "success",
+    "sourceSha": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c"
+  },
+  "notAccepted": [
+    "All 120 requirements",
+    "Whole-repository audit completion",
+    "Later source acceptance",
+    "Physical iPhone delivery",
+    "Production deployment",
+    "Independent always-online backend",
+    "Natural trading day",
+    "Strategy out-of-sample value"
+  ],
+  "actualExternalMessages": 0,
+  "realTrades": 0,
+  "artifacts": [
+    {
+      "path": "full-regression-node226.log.gz",
+      "bytes": 637772,
+      "sha256": "a58aa8d2ba0dbb0e3cb7156ff647cf7519741f2edfbb4341326cb5d5568db540",
+      "decodedBytes": 3341485,
+      "decodedSha256": "34c3828c84c39c88ff89f0ef325f1e20ac76423ff648ace3159b57942b5ecf09"
+    },
+    {
+      "path": "full-regression-node226.result.json",
+      "bytes": 1217,
+      "sha256": "0c764b9bc73e6235c1fad3037dcb469bd4c004145163e4446ce144ab6de63d6e",
+      "decodedBytes": 1217,
+      "decodedSha256": "0c764b9bc73e6235c1fad3037dcb469bd4c004145163e4446ce144ab6de63d6e"
+    },
+    {
+      "path": "full-regression-node2216.log.gz",
+      "bytes": 630130,
+      "sha256": "06209f3482002ca0eade966f045c85b1f59c2dfd82d89b94baf98d58f15212b6",
+      "decodedBytes": 3219776,
+      "decodedSha256": "e42adfbd20bc0d1d7387b9e7e4ca48337f92eacdb8b70e2c253d5bcaec1753f3"
+    },
+    {
+      "path": "full-regression-node2216.result.json",
+      "bytes": 1219,
+      "sha256": "435f2bc45a6587cdcf09d501196ba5bbba3579fd2694f099e041c68e87b61f52",
+      "decodedBytes": 1219,
+      "decodedSha256": "435f2bc45a6587cdcf09d501196ba5bbba3579fd2694f099e041c68e87b61f52"
+    },
+    {
+      "path": "browser-full/summary.json",
+      "bytes": 327,
+      "sha256": "fe1fbe32f26ccba86342ebc7d6e12f166195b0576f0fb90e6980924c41c28474",
+      "decodedBytes": 327,
+      "decodedSha256": "fe1fbe32f26ccba86342ebc7d6e12f166195b0576f0fb90e6980924c41c28474"
+    },
+    {
+      "path": "browser-full/commands-results.json",
+      "bytes": 129730,
+      "sha256": "93238f207c3a106244c80beef13d9fe21082fa163a09e7faf597bb622756ef02",
+      "decodedBytes": 129730,
+      "decodedSha256": "93238f207c3a106244c80beef13d9fe21082fa163a09e7faf597bb622756ef02"
+    },
+    {
+      "path": "browser-full/verified-command-details.json",
+      "bytes": 205958,
+      "sha256": "6e3caccbb7daf7cbf8fab48a12691234df4ef5c101c654d3ddf7d6b5c2c99a74",
+      "decodedBytes": 205958,
+      "decodedSha256": "6e3caccbb7daf7cbf8fab48a12691234df4ef5c101c654d3ddf7d6b5c2c99a74"
+    },
+    {
+      "path": "browser-full/source-certification.json",
+      "bytes": 13827,
+      "sha256": "c6005163061c4fd23726af1cf1cba930853eb3b3a2675f7277140ce5aba53511",
+      "decodedBytes": 13827,
+      "decodedSha256": "c6005163061c4fd23726af1cf1cba930853eb3b3a2675f7277140ce5aba53511"
+    },
+    {
+      "path": "replay-crossreview/acceptance.json",
+      "bytes": 17178,
+      "sha256": "885fb1ea442ca34f4470eadd6f2d5db711ff5bd5239f855e96086b4a5d1a2f1f",
+      "decodedBytes": 17178,
+      "decodedSha256": "885fb1ea442ca34f4470eadd6f2d5db711ff5bd5239f855e96086b4a5d1a2f1f"
+    },
+    {
+      "path": "replay-crossreview/acceptance.md",
+      "bytes": 3648,
+      "sha256": "766e317a0eebe1bd54fe3e49976a2dd48f0bffc97df5b902e3d2e97f889cfa7c",
+      "decodedBytes": 3648,
+      "decodedSha256": "766e317a0eebe1bd54fe3e49976a2dd48f0bffc97df5b902e3d2e97f889cfa7c"
+    },
+    {
+      "path": "replay-crossreview/artifact-manifest.json",
+      "bytes": 6160,
+      "sha256": "c772e83e84b8309a9d00ff54fa03176b1dc9da85b2eb0fca34d28f5b59da7e69",
+      "decodedBytes": 6160,
+      "decodedSha256": "c772e83e84b8309a9d00ff54fa03176b1dc9da85b2eb0fca34d28f5b59da7e69"
+    },
+    {
+      "path": "remote-ci/raw-log-manifest.json",
+      "bytes": 1928,
+      "sha256": "62893c2f78e908e94cc76093e01e22b7ec20902335bb6ececf27bcb85c542a7d",
+      "decodedBytes": 1928,
+      "decodedSha256": "62893c2f78e908e94cc76093e01e22b7ec20902335bb6ececf27bcb85c542a7d"
+    },
+    {
+      "path": "remote-ci/job-144344770413.log.gz",
+      "bytes": 46272,
+      "sha256": "30e2f1a2b41aba6b78c5ab26267f835048e1466e001cde79bb63643fb4e229cd",
+      "decodedBytes": 274864,
+      "decodedSha256": "e22d72ccc5a1e80a5051535d4a3b5112112ef0f96e29c45eb01d5675aa6c6c89"
+    },
+    {
+      "path": "remote-ci/job-144344771346.log.gz",
+      "bytes": 1057541,
+      "sha256": "fd1fd2a5b8ab64873436442d73b3ec0c088bee62c8b29db0bd934b4f90015aa6",
+      "decodedBytes": 5613152,
+      "decodedSha256": "51bdfcaa923b898b533f33d33278d46a21927d37a46736115b47e09eb03577e8"
+    },
+    {
+      "path": "remote-ci/job-144346168019.log.gz",
+      "bytes": 46715,
+      "sha256": "a19b9a82fbc097808efce43f535c9667c62de1fcb0fbf96cff342df10bd9319b",
+      "decodedBytes": 275644,
+      "decodedSha256": "5faf2a2d00a249c992f0eb9e9b8844ef458951c10d5f46184597741875d6b116"
+    },
+    {
+      "path": "remote-ci/job-144346168456.log.gz",
+      "bytes": 1054932,
+      "sha256": "a948b1d5a7d0ace0724b718d2da837b26c4398713462ede364d6d59abcaa92c5",
+      "decodedBytes": 5613833,
+      "decodedSha256": "4c60409688105f891c08832874e539e25d61975107cd5a96b308ca2f7130c2a0"
+    }
+  ]
+}
