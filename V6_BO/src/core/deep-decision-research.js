@@ -548,7 +548,7 @@ function deriveDecisionReplayHistory(archive={},workspaceEvents=[],{asOf=Date.no
  * correlation may fill missing inputs. Expected returns remain unknown. */
 function derivePortfolioArchiveEvidence(archive={},workspaceEvents=[],input={}, {asOf=Date.now()}={}) {
   atTime(asOf);const portfolio=clone(input),rows=arr(portfolio.candidates),ids=rows.map(r=>r?.symbol),h=portfolio.horizonDays,missing=[],liquidity=[];
-  const base={schemaVersion:1,asOf,input:portfolio,liquidity,correlation:null,descriptiveBaseline:[],sourceAuthenticated:false,...FLAGS};
+  const base={schemaVersion:1,asOf,input:portfolio,liquidity,correlation:null,covarianceDiagnostics:null,descriptiveBaseline:[],sourceAuthenticated:false,...FLAGS};
   if(!ids.length||ids.length>12||new Set(ids).size!==ids.length||ids.some(id=>!symbol(id))||!Number.isSafeInteger(h)||h<1||h>60)return {...base,status:'partial',missing:['需复用原候选集合和明确研究持有周期，不能由历史收益事后选股']};
   const history=deriveDecisionReplayHistory(archive,workspaceEvents,{asOf,informationCutoff:asOf,symbols:ids});
   const bySymbol=new Map(history.stocks.map(s=>[s.symbol,s]));
@@ -583,6 +583,7 @@ function derivePortfolioArchiveEvidence(archive={},workspaceEvents=[],input={}, 
   const covariance=ids.map((_,i)=>ids.map((_,j)=>samples.reduce((sum,s)=>sum+(s.values[i]-means[i])*(s.values[j]-means[j]),0)/(n-1)));
   const volatility=ids.map((_,i)=>Math.sqrt(Math.max(0,covariance[i][i]))),source='original-calendar-aligned-gross-marks/'+S.digest(samples).slice(0,24);
   const knownAt=Math.max(history.calendar.knownAt,...history.stocks.flatMap(s=>s.bars.flatMap(b=>[b.knownAt,b.corporateActionKnownAt])));
+  const covarianceDiagnostics=require('./portfolio-covariance-diagnostics').fromAlignedArchiveWindows({symbols:ids,windows:samples,horizonDays:h,knownAt,asOf,source,priceBasis:'unadjusted-with-explicit-entitlements'});
   const descriptiveBaseline=ids.map((id,i)=>({symbol:id,horizonDays:h,sampleCount:n,meanGrossReturn:round(means[i]),volatility:round(volatility[i]),
     standardErrorUnderIndependentWindows:round(volatility[i]/Math.sqrt(n)),source,knownAt,expectedReturn:null,
     interpretation:'所给固定标的、固定窗口的历史收盘估值分布；未扣费、未经未来预测验证，不是可成交收益或胜率'}));
@@ -593,7 +594,7 @@ function derivePortfolioArchiveEvidence(archive={},workspaceEvents=[],input={}, 
     if(portfolio.correlation==null)portfolio.correlation=correlation;
   }else missing.push('历史窗口零方差，相关性未定义');
   for(const row of rows)if(!row.estimate)missing.push('历史均值未冒充事前收益估计 '+row.symbol);
-  return {...base,status:missing.length?'partial':'observed',correlation,descriptiveBaseline,sourceRefs:history.sourceRefs,
+  return {...base,status:missing.length?'partial':'observed',correlation,covarianceDiagnostics,descriptiveBaseline,sourceRefs:history.sourceRefs,
     windows:samples.map(({start,end})=>({start,end})),missing:[...new Set(missing)],limitations:['失败和反向窗口保留；缺失窗口不会删除后重算漂亮样本','只补已有真实成交额和历史相关性，不从分数、已卖出交易或历史均值生成预期收益','无前瞻验证时无法断言收益稳定、可成交或生产适用']};
 }
 
