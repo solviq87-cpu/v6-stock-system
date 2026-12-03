@@ -7,6 +7,8 @@ const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const ENDPOINT='https://push2.eastmoney.com/api/qt/clist/get';
 // Each row is one provider quote. f5 is provider-native lots (手), NOT shares.
 const FIELDS='f12,f14,f3,f6,f13,f2,f124,f5,f8,f20,f21,f62,f184,f17,f18';
+const DEFAULT_FS='m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23';
+const BEIJING_FS=DEFAULT_FS+',m:0+t:81+s:2048';
 function sourceNumber(value,{min=-Infinity,max=Infinity}={}){
  if(typeof value!=='number'&&
     !(typeof value==='string'&&/^-?(?:\d+)(?:\.\d+)?$/.test(value)))
@@ -53,6 +55,10 @@ function toStock(item){
 }
 async function fetchEastmoneySnapshot(options={}){
  const {fetchImpl=globalThis.fetch,now=Date.now(),pageSize=500,maxPages=15,timeoutMs=7000,maxSamplingMs=120000}=options;
+ // Keep the request identity canonical before transport: a trusted caller may
+ // select the existing full-A scope, never rewrite fs behind redirect checks.
+ const includeBeijing=Object.hasOwn(options,'includeBeijing')?options.includeBeijing:false;
+ if(typeof includeBeijing!=='boolean')throw Error('行情地区范围includeBeijing必须为布尔值');
  // A supplied `now` is a deliberate frozen test/replay clock unless `clock`
  // is also supplied. Live requests use a real clock to detect session rollover.
  const clock=options.clock ?? (Object.hasOwn(options,'now')?()=>now:Date.now);
@@ -81,7 +87,7 @@ async function fetchEastmoneySnapshot(options={}){
  for(let pn=1;pn<=maxPages;pn++){
   const url=new URL(ENDPOINT);url.searchParams.set('pn',String(pn));url.searchParams.set('pz',String(pageSize));
   url.searchParams.set('po','1');url.searchParams.set('np','1');url.searchParams.set('fltt','2');
-  url.searchParams.set('fid','f3');url.searchParams.set('fs','m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23');url.searchParams.set('fields',FIELDS);
+  url.searchParams.set('fid','f3');url.searchParams.set('fs',includeBeijing?BEIJING_FS:DEFAULT_FS);url.searchParams.set('fields',FIELDS);
   const target=url.toString(),request=async()=>{
    // Queue time counts toward the sampling span, but never consumes a wire
    // timeout. Recheck after waiting so an expired snapshot sends no new page.

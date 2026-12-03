@@ -131,5 +131,56 @@
     },
     "sourceShaReceipt": "/workspace/fayo-resume-evidence/next/transport-clock/final-receipt.json after exact saved commit rerun",
     "fullAggregateAccepted": false
+  },
+  "defaultBreadthContinuation": {
+    "issueId": "S4-M01-002",
+    "severity": "P1",
+    "baselineSha": "db99b2c5ae2e6b9d0c3040461c5adc6cec840e37",
+    "implementationPaths": [
+      "V6_BO/src/core/eastmoney-market-snapshot.js",
+      "V6_BO/src/research/shortline-breadth-fallback.js"
+    ],
+    "consumer": "Original createBreadthFallback defaultSnapshot -> fetchEastmoneySnapshot -> parsePage/toStock -> same-day coverage and breadth",
+    "trigger": "Original fetchImpl rewrote fs to include Beijing after target construction; native response.url represented actual expanded request, which original redirect identity check rejected.",
+    "before": {
+      "tests": 2,
+      "pass": 1,
+      "fail": 1,
+      "failureCode": "ERR_ASSERTION",
+      "message": "adv undefined !=1501",
+      "receipt": "default-scope-before.log"
+    },
+    "correction": "Canonical target selected using explicit boolean includeBeijing before transport; original producer passes true. Default/false fs byte-identical; redirect gate unchanged.",
+    "testPath": "V6_BO/tests/m-default-breadth-request.test.js",
+    "inputAndTime": "Explicit synthetic native loopback HTTP; original parser/default breadth consumer and governor. Provider URL metadata bridged to actual requested URL, never pre-rewrite target. Frozen clock; no production time changes.",
+    "negativeAssertions": [
+      "Actual302 remains blocked",
+      "3001 declared rows without Beijing not accepted as full three-exchange breadth",
+      "Nonboolean explicit scope rejected before wire request",
+      "Default/false original Shanghai-Shenzhen fs unchanged"
+    ],
+    "domainResult": {
+      "node": "22.6.0",
+      "tests": 136,
+      "pass": 136,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "exitCode": 0,
+      "receipt": "default-scope-adjacent-22.6.log"
+    },
+    "cost": "No dependencies; original source request governor and500-row paging retained. Four cases approximately14 seconds with original rate budgets.",
+    "state": "fixed-domain-targeted-passed-final-aggregate-pending",
+    "wholeTaskAccepted": false,
+    "externalRequests": 0,
+    "limitations": [
+      "Not public supplier connectivity evidence",
+      "Source-declared total is not independently certified all-market identity coverage",
+      "Final integrated SHA/full regression/natural trading day/physical device pending"
+    ],
+    "next": "Parent cherry-picks exact isolated source/test/docs commit; final candidate reruns original aggregate gate.",
+    "rollback": "Revert explicit source scope option and original producer call together, no configuration/data migration; this restores documented baseline failure.",
+    "sourceShaReceipt": "external default-scope-final-receipt.json after exact committed-SHA rerun"
   }
 }
