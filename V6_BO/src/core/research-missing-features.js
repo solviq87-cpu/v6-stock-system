@@ -18,12 +18,16 @@ function simulateMissingFeatures(evaluate,sample,scenarios){
   if(!out||typeof out!=='object'){results.push({scenario:sc.name,verdict:'contract-violation'});continue;}
   const missing=sc.drop.filter(k=>k in sample);
   const relevant=sc.relevant!==false; // 场景可声明该特征对评估器相关；默认相关
-  // 探针一：相关特征缺席但输出与基线逐比特一致 → 被静默忽略（当成0或无关）
+  // 探针一：相关特征缺席但输出与基线逐比特一致 → 被静默忽略
   const blindToMissing=relevant&&JSON.stringify(out)===JSON.stringify(baseline)&&missing.length>0;
   // 探针二：缺关键特征仍给出与基线同级的确定结论且无降级标记
   const noDegradation=relevant&&out.degraded!==true&&out.confidence===baseline.confidence&&missing.length>0;
+  // 探针三：缺失输出与显式置零输出逐比特一致 → 缺失被当成 0（而非未知）
+  const zeroed={...sample};for(const k of missing)zeroed[k]=0;
+  const zeroOut=missing.length?evaluate(zeroed):null;
+  const missingAsZero=relevant&&zeroOut&&JSON.stringify(out)===JSON.stringify(zeroOut)&&missing.length>0;
   results.push({scenario:sc.name,dropped:missing,relevant,
-   verdict:!relevant?'unused-feature':blindToMissing?'missing-silently-ignored':noDegradation?'no-degradation-signalled':'degraded-honestly',
+   verdict:!relevant?'unused-feature':blindToMissing?'missing-silently-ignored':missingAsZero?'missing-treated-as-zero':noDegradation?'no-degradation-signalled':'degraded-honestly',
    confidence:out.confidence??null,degraded:out.degraded===true});
  }
  return {status:'ok',baselineConfidence:baseline.confidence??null,results,

@@ -40,7 +40,7 @@ test('E04 缺失特征仿真：静默当0与无降级两种失败模式都被检
  assert.equal(h.results[1].verdict,'unused-feature','未被消费的特征缺席不算静默忽略');
  const b=simulateMissingFeatures(blind,sample,scenarios);
  assert.equal(b.allHonest,false);
- assert.equal(b.results[0].verdict,'missing-silently-ignored','缺turnover输出与基线一致被检出');
+ assert.equal(b.results[0].verdict,'missing-treated-as-zero','缺turnover被当成0被检出');
  const o=simulateMissingFeatures(overconfident,sample,scenarios);
  assert.equal(o.results[0].verdict,'no-degradation-signalled');
  assert.equal(simulateMissingFeatures(null,sample,scenarios).reason,'invalid-evaluator');
