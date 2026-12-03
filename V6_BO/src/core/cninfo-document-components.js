@@ -72,7 +72,7 @@ function checkParent(index,evidence){
 function projectDocumentComponents(row,visible,{asOf}){
  const base={schemaVersion:1,status:'unknown',scope:'operator-declared-components-only',completeSetCertified:false,
   semanticContentsVerified:false,parentRelationIndependentlyVerified:false,canTrade:false,canTrain:false,canNotify:false};
- if(!row.current||row.evidence.kind==='retracted')return {...base,reason:'primary-not-current',components:[]};
+ if(!row.current||row.associated===false||row.evidence.kind==='retracted')return {...base,reason:'primary-not-current-or-associated',components:[]};
  const latest=visible.filter(e=>e.evidence.source===SOURCE&&e.evidence.eventId===row.evidence.eventId).at(-1);
  if(!latest)return {...base,reason:'no-component-observation',components:[]};
  const body=parseEnvelope(latest.evidence);

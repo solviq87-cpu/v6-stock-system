@@ -1,5 +1,11 @@
 # H02：原公告附件取得观察
 
+**低额度保存草稿，禁止据本批签收或直接整合。** 首批 a437 后继续核查发现两个既有 raw-journal 消费者需要配合排除本批新增 namespace：event-candidate-tracking 在验证完整链后仍把辅助记录计入 totalEvents/100条上限（真实反例2≠1）；fayo-policy-macro-study 的非精确 policy anchor 可误将元数据作为原文证据。尚未修改这两个文件，唯一修改归属交总管；自有新增回归目前明确失败，日志 `consumer-before.log`，另有 `policy-before.json`。
+
+另一个未完成门禁是新测试的环境可移植性：当前默认 unit 需要实际 bwrap/Poppler，且 pinned b78 reader 通过 git show 取历史；现远端普通 V6 CI 是浅克隆且不保证安装沙箱。下一步应固化旧可信读器为 SHA 绑定 fixture、将实际 CLI/沙箱/HTTP 验证复用到已配置沙箱的原 financial browser 路径，并使普通合同 unit 采用明确注入夹具；不可取消运行时沙箱、跳过断言或把本机通过冒充远端可运行。该改造尚未实施。
+
+本次草稿另外已收紧组件 observedAt 至实际容器解析完成后、读取期间 ENOENT 不当初始缺失、主关联失效返回未知；保存这几处及原失败测试后停止写入，由总管继续。停止前最后一组52/52是增加上述交叉 consumer 失败断言之前的本机定向，不是最终草稿通过报告。
+
 工作线：第四阶段。基线 `c196662d01e1c7a30ea1c2a3ff71143af4cf9a88`；独立分支 `work/fayo-stage4-document-components-20261203`。不修改 server、冻结 readFile、财报解析器、正式页面、版本、生产配置或原权威数据。
 
 ## 实际缺口与消费者

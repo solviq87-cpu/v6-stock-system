@@ -190,17 +190,24 @@ function runComponentCommand(mode, files, {root, clock, extractText}) {
         if (totalBytes > contract.MAX_TOTAL_BYTES) throw Error('COMPONENT_TOTAL_BYTE_BUDGET');
         if (!hash(item.sha256) || sha(bytes) !== item.sha256 || bytes.subarray(0,5).toString('ascii') !== '%PDF-')
           throw Error('COMPONENT_HASH_OR_CONTENT_TYPE_MISMATCH');
-        const observedAt = clock();
-        if (!Number.isSafeInteger(observedAt) || observedAt < lastObservedAt) throw Error('DOCUMENT_CLOCK_ROLLBACK');
+        const parseStartedAt = clock();
+        if (!Number.isSafeInteger(parseStartedAt) || parseStartedAt < lastObservedAt) throw Error('DOCUMENT_CLOCK_ROLLBACK');
         const parsed = require('./fayo-e3-pdf-pages').parsePdfDocument(bytes,
-          {sourceUrl:item.url,rawSha256:item.sha256,receivedAt:observedAt,knownAt:observedAt,asOf:observedAt});
+          {sourceUrl:item.url,rawSha256:item.sha256,receivedAt:parseStartedAt,knownAt:parseStartedAt,asOf:parseStartedAt});
         if (!['text-extracted-review','text-unavailable'].includes(parsed.status) || parsed.limited !== false ||
             parsed.parserWarnings !== false || !parsed.pages?.length)
           throw Error('COMPONENT_PDF_CONTAINER_UNVERIFIED');
+        const observedAt = clock();
+        if (!Number.isSafeInteger(observedAt) || observedAt < parseStartedAt) throw Error('DOCUMENT_CLOCK_ROLLBACK');
         Object.assign(result,{status:'obtained',reason:null,sha256:sha(bytes),bytes:bytes.length,
           contentType:'application/pdf',typeValidation:'sandboxed-pdf-container',observedAt});
         lastObservedAt = observedAt;
       }
+    }
+    if (result.status === 'missing') {
+      const absentAt = clock();
+      if (!Number.isSafeInteger(absentAt) || absentAt < lastObservedAt) throw Error('DOCUMENT_CLOCK_ROLLBACK');
+      result.observedAt = lastObservedAt = absentAt;
     }
     return result;
   });

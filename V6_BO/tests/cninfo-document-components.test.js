@@ -105,6 +105,44 @@ test('new envelope rejects future clocks, invented status and source identity ed
   assert.throws(()=>J.appendBatch(f.root,[input],{now:at}),undefined);
  }
 });
+test('local component availability follows completed actual parsing; changed reads reject rather than becoming a missing receipt',t=>{
+ const f=setup(t);f.acquire();
+ const parser=require('../src/core/fayo-e3-pdf-pages'),original=parser.parsePdfDocument;
+ let childParsed=false;
+ parser.parsePdfDocument=function(bytes,receipt){const result=original(bytes,receipt);if(receipt.rawSha256===C.digest(f.child))childParsed=true;return result;};
+ try{
+  const result=runDocumentCommand('inspect-cninfo-components',f.files,{root:f.root,clock:()=>at+(childParsed?100:0)});
+  assert.equal(result.documentComponents.components[0].observedAt,at+100);
+  assert.equal(result.documentComponents.observedAt,at+100);
+ }finally{parser.parsePdfDocument=original;}
+ assert.equal(fs.existsSync(f.root),false);
+ const reader=require('../src/core/bounded-evidence-json'),read=reader.readBoundedEvidenceBytes;
+ reader.readBoundedEvidenceBytes=function(filename,options){if(filename===path.join(f.dir,f.entry.file)){const error=Error('changed after initial existence');error.code='ENOENT';throw error;}return read(filename,options);};
+ try{assert.throws(()=>f.run(),/changed after initial existence/);assert.equal(fs.existsSync(f.root),false);}
+ finally{reader.readBoundedEvidenceBytes=read;}
+});
+test('a same-URL primary replacement invalidates the previous component observation until a new bound acquisition is recorded',t=>{
+ const f=setup(t);f.run();const events=J.readJournal(f.root,{now:at}),original=events[0];
+ const {bodyHash,uncertainty,...raw}=original.evidence;
+ const replacement={...raw,kind:'revised',supersedes:original.eventHash,sourceRevisionId:'a'.repeat(64),
+  body:raw.body+'后续修订，明确隔离测试。',receivedAt:at+1000,revisedAt:null};
+ const saved=J.appendBatch(f.root,[replacement],{now:at+1000}).results[0];
+ const view=J.queryAt(f.root,{symbol:'600001',asOf:at+1000,now:at+1000});
+ assert.equal(view.rows[0].eventHash,saved.eventHash);assert.equal(view.rows[0].documentComponents.status,'unknown');
+ assert.equal(view.rows[0].documentComponents.reason,'component-observation-not-applicable');
+ assert.equal(view.rows[1].documentComponents.status,'unknown');
+ assert.equal(J.queryAt(f.root,{symbol:'600001',asOf:at,now:at+1000}).rows[0].documentComponents.status,'partial');
+ assert.equal(C.projectDocumentComponents({...view.rows[0],associated:false},events,{asOf:at+1000}).status,'unknown');
+});
+test('acquisition metadata cannot occupy event candidate slots or anchor an explicit policy declaration',t=>{
+ const f=setup(t);f.run();const events=J.readJournal(f.root,{now:at});
+ const tracking=require('../src/core/event-candidate-tracking').trackEventCandidates({journalRows:events,workspaceEvents:[],asOf:at});
+ assert.equal(tracking.totalEvents,1);assert.equal(tracking.rows.length,1);assert.equal(tracking.rows[0].source,'cninfo-operator-pdf');
+ const declaration={id:'synthetic-policy-stage',revision:1,source:C.SOURCE,kind:'stage',newsRef:events[1].eventHash,
+  policyId:'synthetic-policy',stage:'announced',effectiveDate:null,recordedAt:at+1,inputOrigin:'explicit-private-import',archiveHash:'b'.repeat(64)};
+ const policy=require('../src/core/fayo-policy-macro-study').policyStudy([declaration],events,undefined,{asOf:at+1});
+ assert.equal(policy.stages.length,1);assert.equal(policy.stages[0].status,'unbound');assert.equal(policy.stages[0].evidence,null);
+});
 test('original CLI to editor-only original HTTP exposes actual missing/obtained observations, never public metadata or a write endpoint',{timeout:45000},async t=>{
  const f=setup(t),{createFixture}=require('./helpers/v6-studio-fixture'),app=await createFixture({count:0});
  t.after(()=>app.close());
