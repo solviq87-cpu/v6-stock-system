@@ -39,6 +39,7 @@ function classify(stderr){
  // Only fixed classifications leave this process; raw stderr may contain host
  // paths, so an unknown diagnostic is hashed rather than echoed to a CI log.
  const out=[];
+ if(stderr==='bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted\n')out.push('network-namespace-loopback-permission-denied');
  if(/(?:No permissions to create new namespace|(?:[Nn]amespace|unshare)[^\n]{0,160}(?:[Pp]ermission denied|[Oo]peration not permitted)|(?:[Pp]ermission denied|[Oo]peration not permitted)[^\n]{0,160}(?:[Nn]amespace|unshare))/.test(stderr))out.push('namespace-permission-denied');
  if(/(?:[Uu]ser namespace|userns)[^\n]{0,160}(?:disabled|not allowed|not permitted|restrict)/.test(stderr))out.push('user-namespace-restricted');
  if(/(?:[Nn]amespace|userns)[^\n]{0,160}(?:No space left on device|[Ll]imit|[Qq]uota|nesting depth|exceeded)/.test(stderr))out.push('namespace-quota-or-nesting-limit');
