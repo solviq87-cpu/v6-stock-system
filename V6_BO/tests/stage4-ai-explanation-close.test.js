@@ -75,7 +75,8 @@ test('I02/I04/I07 original authenticated HTTP/worker returns priorities and unco
  const before=process.env.V6_RESEARCH_EXPLAIN_ENABLE_LOCAL;let app;
  try{process.env.V6_RESEARCH_EXPLAIN_ENABLE_LOCAL='0';app=await createFixture({count:0});}
  finally{if(before===undefined)delete process.env.V6_RESEARCH_EXPLAIN_ENABLE_LOCAL;else process.env.V6_RESEARCH_EXPLAIN_ENABLE_LOCAL=before;}
- t.after(()=>app.close());const target=path.join(app.tmp,'data/research-workspace');fs.cpSync(x.roots.root,target,{recursive:true});
+ // Precreate this disposable clone privately; never chmod an existing invalid research root.
+ t.after(()=>app.close());const target=path.join(app.tmp,'data/research-workspace');S.privateRoot(target,true);fs.cpSync(x.roots.root,target,{recursive:true});
  const endpoint='/api/research/evidence-workbench',query='?mode=evidence-gaps&symbol='+x.d.symbol+'&runId='+x.event.hash+'&asOf='+x.now;
  const gaps=await app.request(endpoint+query);assert.equal(gaps.status,200);assert.ok(gaps.body.result.evidenceNeeds.length);
  assert.equal(gaps.headers['cache-control'],'private, no-store');

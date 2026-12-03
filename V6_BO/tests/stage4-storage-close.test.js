@@ -1,5 +1,6 @@
 'use strict';
 // Disposable private research chains only. No cleanup/repair is exposed by the report.
+// cpSync directory modes vary across Node22 patches; precreate only test clone roots through the original strict private creator.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const S=require('../src/core/research-workspace-store'),W=require('../src/core/research-workspace');
 const {fixture,at}=require('./helpers/research-workspace-fixtures');
@@ -60,10 +61,23 @@ test('L03 corrupt/missing/unknown files cannot become a successful zero-count re
  fs.renameSync(path.join(root,'000001.json'),path.join(root,'000002.json'));const names=fs.readdirSync(root);
  assert.throws(()=>W.workspaceView(root),/链缺失/);assert.deepEqual(fs.readdirSync(root),names);
 });
+test('L02 fixture setup preserves original creator and rejects existing public permissions under umask022',t=>{
+ const {dir}=setup(t),{spawnSync}=require('node:child_process'),storeFile=require.resolve('../src/core/research-workspace-store');
+ // Isolate the controlled umask from the test runner and concurrently running tests.
+ const code=`const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),S=require(process.argv[1]);
+ process.umask(0o022);const parent=process.argv[2],root=path.join(parent,'created'),event=S.appendEvent(root,'diagnostic',{status:'completed'},{requestId:'umask_original_creator'});
+ assert.equal(fs.statSync(root).mode&0o777,0o700);assert.equal(fs.statSync(path.join(root,'000001.json')).mode&0o777,0o600);assert.equal(S.readEvents(root)[0].hash,event.hash);
+ const bad=path.join(parent,'insecure');fs.mkdirSync(bad,{mode:0o755});assert.equal(fs.statSync(bad).mode&0o777,0o755);
+ assert.throws(()=>S.privateRoot(bad,true),/0700/);assert.throws(()=>S.appendEvent(bad,'diagnostic',{status:'completed'},{requestId:'umask_bad_directory'}),/0700/);
+ assert.equal(fs.statSync(bad).mode&0o777,0o755);assert.deepEqual(fs.readdirSync(bad),[]);
+ console.log(JSON.stringify({node:process.version,umask:process.umask().toString(8),createdDirectoryMode:'700',createdFileMode:'600',existing755Rejected:true,existing755Unchanged:true}));`;
+ const child=spawnSync(process.execPath,['-e',code,storeFile,dir],{encoding:'utf8'});assert.equal(child.status,0,child.stderr||child.stdout);
+ const receipt=JSON.parse(child.stdout);assert.equal(receipt.umask,'22');assert.equal(receipt.existing755Rejected,true);assert.equal(receipt.existing755Unchanged,true);
+});
 test('L02-L07 original authenticated HTTP worker consumes the report without mutation, path exposure or viewer access',{timeout:20000},async t=>{
  const {root}=setup(t);S.appendEvent(root,'diagnostic',{status:'completed'},{requestId:'storage-http-diagnostic'});
  const {createFixture}=require('./helpers/v6-studio-fixture'),app=await createFixture({count:0});t.after(()=>app.close());
- const target=path.join(app.tmp,'data/research-workspace');fs.cpSync(root,target,{recursive:true});const before=S.readEvents(target);
+ const target=path.join(app.tmp,'data/research-workspace');S.privateRoot(target,true);fs.cpSync(root,target,{recursive:true});const before=S.readEvents(target);
  const reply=await app.request('/api/research/workspace');assert.equal(reply.status,200);const r=reply.body.result.storageReview;assert.ok(r);
  assert.equal(r.counts.cutoffVisible,1);assert.equal(r.retention.deletableCommittedRecords,0);assert.equal(r.coverage.completeHistoryCertified,false);
  assert.ok(!JSON.stringify(r).includes(app.tmp));assert.match(reply.headers['cache-control'],/no-store/);assert.deepEqual(S.readEvents(target),before);
@@ -72,7 +86,7 @@ test('L02-L07 original authenticated HTTP worker consumes the report without mut
 test('L05 original HTTP retains a legacy run identity and readable unknowns while valid later analyses still evaluate',{timeout:20000},async t=>{
  const {root}=setup(t),now=at(70),legacy=S.appendEvent(root,'analysis',{symbol:'600000',tradeDate:'2026-10-01',asOf:now},{now,requestId:'storage-http-legacy-run'});
  const valid=W.saveObservation(fixture(),{workspaceRoot:root});const original=S.readEvents(root);
- const {createFixture}=require('./helpers/v6-studio-fixture'),app=await createFixture({count:0});t.after(()=>app.close());fs.cpSync(root,path.join(app.tmp,'data/research-workspace'),{recursive:true});
+ const {createFixture}=require('./helpers/v6-studio-fixture'),app=await createFixture({count:0});t.after(()=>app.close());const target=path.join(app.tmp,'data/research-workspace');S.privateRoot(target,true);fs.cpSync(root,target,{recursive:true});
  const reply=await app.request('/api/research/workspace?runId='+legacy.hash);assert.equal(reply.status,200,JSON.stringify(reply.body));assert.equal(reply.body.ok,true);
  const v=reply.body.result;assert.equal(v.runs.total,2);assert.equal(v.selectedRun.id,legacy.hash);assert.equal(v.selectedRun.systems,undefined);
  assert.equal(v.readCompatibility.selected.numericalEvaluation,'unavailable');assert.equal(v.readCompatibility.quarantinedAnalysisCount,1);
