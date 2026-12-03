@@ -37,7 +37,7 @@ function pair(i){
 test('D06 only driver already public before target open contributes; opposite and flat cases retained',()=>{
  const rows=Array.from({length:22},(_,i)=>pair(i));rows[0].industryAfter.value=99;rows[1].industryAfter.value=101;
  const p=ref({hypothesisId:'predeclared-industry-driver',registeredAt:T-86400000,receivedAt:T-86400000,publishedAt:T-86400001,direction:'positive',rows});
- const r=R.sensitivityReview([p],T+23*86400000).metrics.hypotheses[0];assert.equal(r.denominator,22);assert.equal(r.matched,22);assert.equal(r.oppositeCoMovement,1);assert.equal(r.noSignedCoMovement,1);assert.equal(r.causalInferenceVerified,false);
+ const r=R.sensitivityReview([p],T+23*86400000).metrics.hypotheses[0];assert.equal(r.denominator,22);assert.equal(r.matched,22);assert.equal(r.oppositeCoMovement,1);assert.equal(r.noSignedCoMovement,1);assert.equal(r.causalInferenceVerified,false);assert.equal(r.registeredBeforeObservations,false);
  rows[4].driverAfter.receivedAt=rows[4].industryBefore.valuationAt+1;
  const q=R.sensitivityReview([p],T+23*86400000).metrics.hypotheses[0];assert.equal(q.denominator,22);assert.equal(q.matched,21);assert.equal(q.excluded[0].id,'pair_4');
 });
@@ -52,7 +52,7 @@ function stress(){
  return ref({id:'stress_1',registeredAt:T-86400000,snapshotAt:T-2000,expected:kinds.map((kind,i)=>({id:'s'+i,kind,operator:'gte',threshold:i,unit:'percentage-points'})),observations:kinds.map((kind,i)=>m(i,{id:'s'+i,kind,unit:'percentage-points'})),originalMarketModel:ref({state:'risk-off',valuationAt:T-2000})});
 }
 test('D08 joint snapshot retains complete denominator, missing member and old regime do not pass',()=>{
- const p=stress();let r=R.commonStressReview([p],asOf).metrics.snapshots[0];assert.equal(r.status,'descriptive-common-snapshot');assert.equal(r.jointThreshold,true);assert.equal(r.denominator,4);assert.equal(r.covered,4);
+ const p=stress();let r=R.commonStressReview([p],asOf).metrics.snapshots[0];assert.equal(r.status,'descriptive-common-snapshot');assert.equal(r.jointThreshold,true);assert.equal(r.denominator,4);assert.equal(r.covered,4);assert.equal(r.registeredBeforeSnapshot,false);
  p.observations.pop();r=R.commonStressReview([p],asOf).metrics.snapshots[0];assert.equal(r.covered,3);assert.equal(r.denominator,4);assert.equal(r.jointThreshold,null);
  p.observations.push(m(3,{id:'s3',kind:'single-name-risk',unit:'percentage-points'}));p.originalMarketModel.valuationAt--;
  r=R.commonStressReview([p],asOf).metrics.snapshots[0];assert.equal(r.status,'incomplete-common-snapshot');assert.equal(r.originalMarketState,null);assert.equal(r.jointThreshold,null);
@@ -114,4 +114,17 @@ test('original teaching markers and synthetic security identity cannot inflate F
  assert.equal(R.coverageReview([e],at(71)).metrics.attempts,0);
  const fund=etf();fund.synthetic=true;assert.equal(R.etfReview([fund],T).metrics.covered,0);
  const sameIssuer=ah();sameIssuer.testSample=true;assert.equal(R.ahReview([sameIssuer],T).metrics.covered,0);
+});
+test('D06 preregistration requires original server freeze, exact objective/panel/cohort hash and interval',t=>{
+ const workspaceRoot=setup(t),rows=Array.from({length:21},(_,i)=>pair(i+1)),p={hypothesisId:'driver-prospective-1',direction:'positive',rows,expectedPairIds:rows.map(x=>x.id)};
+ const panel=R.sensitivityReview([p],T+31*86400000).metrics.hypotheses[0].panelFingerprint,frozen={...plan(),trialId:p.hypothesisId,objective:'industry-driver-matched-excess-correlation',testEnd:T+30*86400000,baseline:['market-index'],
+  featureFingerprint:H({method:'known-before-open-driver-excess-v1',panelFingerprint:panel,direction:p.direction}),datasetFingerprint:H({method:'known-before-open-driver-excess-v1',expectedPairIds:p.expectedPairIds.slice().sort()}),acceptance:{metric:'matched-driver-excess-correlation',minimumAbsoluteCorrelation:.3,maximumOppositeFraction:.4,minimumMatched:20}};
+ p.protocolFingerprint=H(frozen);
+ R.importCrossAssetEvidence({workspaceRoot,input:{asOf:T,source:'explicit-contract-review',blindReviewPlans:[frozen]},now:T,requestId:'crossasset_driver_plan_001',beforeCommit:()=>true});
+ R.importCrossAssetEvidence({workspaceRoot,input:{asOf:T+31*86400000,source:'explicit-contract-review',sensitivity:[p]},now:T+31*86400000,requestId:'crossasset_driver_data_001',beforeCommit:()=>true});
+ let r=R.buildCrossAssetResearch({events:S.readEvents(workspaceRoot),asOf:T+32*86400000}).items.find(x=>x.taskId==='D06').metrics.hypotheses[0];
+ assert.equal(r.registeredBeforeObservations,true);assert.equal(r.registeredAt,T);assert.ok(r.registrationEvidenceId);assert.equal(r.expectedDenominator,21);
+ const altered=structuredClone(p);altered.expectedPairIds=altered.expectedPairIds.slice(1);r=R.sensitivityReview([altered],T+32*86400000).metrics.hypotheses[0];assert.equal(r.registeredBeforeObservations,false);
+ const wrong=structuredClone(frozen);wrong.acceptance={metric:'heldout-mse-vs-best-frozen-baseline',minimumImprovementPct:0};assert.equal(R.validBlindPlan(wrong),false);
+ const mixed=structuredClone(p);mixed.rows[0].driverBefore.seriesId=mixed.rows[0].driverAfter.seriesId='different-commodity';r=R.sensitivityReview([mixed],T+32*86400000).metrics.hypotheses[0];assert.equal(r.status,'conflicting-panel-identity');assert.equal(r.driverVsExcessCorrelation,null);
 });
