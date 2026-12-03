@@ -15,7 +15,7 @@ const {createFillEvidence,fillEvidenceOf}=require('./paper-fill-evidence');
 const {projectPaperPositionReadout}=require('./paper-account-readout');
 const {accountRuleExplanation}=require('./research-trading-rule-evidence');
 const {directoryHandle,sameEntry}=require('./private-output-directory');
-const {openingReconciliationEvidence,pendingBuyOrderBudget,assertAccountReconciliation,reconcileAccountSnapshot,defensiveStatus,appendDefensiveEvent}=require('./account-safety-state');
+const {openingReconciliationEvidence,inspectOpeningAmount,pendingBuyOrderBudget,assertAccountReconciliation,reconcileAccountSnapshot,defensiveStatus,appendDefensiveEvent}=require('./account-safety-state');
 const runtimeTrace=require('./runtime-trace');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const ledgerHash=a=>hash({cash:a.cash,positions:a.positions,events:a.events});
@@ -104,6 +104,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   rejectionAudit.read({limit:1});
   const s=fs.existsSync(file)?read():null;let result;
   if(s&&inspectSettlementAmounts(s.corporateEvents).requiresProtection)throw Error('历史权益金额证据矛盾或未认证，账户进入只读保护；保留原账本并核验，不自动修复');
+  if(s&&inspectOpeningAmount(s).requiresProtection)throw Error('原初始资金不是安全整数分，账户进入只读保护；保留原账本并核验，不自动舍入或补差');
   try{result=fn(s);}catch(error){
    // Latch under this same original account lock, before another writer can
    // change the revision. Reload the untouched authoritative file: a rejected
@@ -144,7 +145,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   }
  }
  function evidenceFormat(s){if(s.fillEvidenceVersion===undefined){s.fillEvidenceVersion=1;s.legacyFillEvidenceCount=s.account.events.length;}}
- function initialize(cash){if(typeof cash!=='number'||!Number.isFinite(cash)||cash<=0||cash>1e12)throw Error('初始资金无效');return mutate(s=>{if(s)throw Error('账户已经存在');const account={schemaVersion:1,cash,positions:{},events:[],eventHashes:{}};account.fingerprint=ledgerHash(account);return {snapshot:{schemaVersion:1,initialCash:cash,feePolicy:{...feePolicy},account,orders:{},reconciliationOpening:openingReconciliationEvidence(account,{kind:'empty-initialization',at:clock()}),paperOnly:true,brokerConnected:false}};});}
+ function initialize(cash){if(typeof cash!=='number'||!Number.isFinite(cash)||cash<=0||cash>1e12||inspectOpeningAmount({initialCash:cash}).status!=='safe-integer-cents')throw Error('初始资金须为限额内正数且为安全整数分');return mutate(s=>{if(s)throw Error('账户已经存在');const account={schemaVersion:1,cash,positions:{},events:[],eventHashes:{}};account.fingerprint=ledgerHash(account);return {snapshot:{schemaVersion:1,initialCash:cash,feePolicy:{...feePolicy},account,orders:{},reconciliationOpening:openingReconciliationEvidence(account,{kind:'empty-initialization',at:clock()}),paperOnly:true,brokerConnected:false}};});}
  function feeFor(s,side,quantity,price,date,priorFills=[]){return tradingFees({side,quantity,price,tradeDate:date,policy:s.feePolicy,schedules:s.feeSchedules||null,priorFills});}
  function checkRisk(s,order,context=null,excludeId=null){
   const enforceDefense=()=>{if(order.side!=='sell'&&defensiveStatus(s).state==='restricted'){const error=Error('防御状态已限制新增风险；需原账户明确审批解除');error.reasonCodes=['DEFENSIVE_RESTRICTION'];throw error;}};

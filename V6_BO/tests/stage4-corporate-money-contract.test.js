@@ -43,3 +43,12 @@ test('stored money inspection preserves legacy unknowns, detects only supported 
  const missingStrict={...old,amountContractVersion:1};delete missingStrict.expectedCostBasis;assert.equal(inspectSettlementAmounts([missingStrict]).requiresProtection,true);
  const many=inspectSettlementAmounts(Array.from({length:30},(_,i)=>({...old,eventId:'bad-'+i,basisDelta:40.01})));assert.equal(many.contradictions,30);assert.equal(many.diagnostics.length,25);assert.equal(many.diagnosticsTruncated,true);
 });
+test('stored opening cash inspection separates proved half-cent amounts from unknown legacy binary representation',()=>{
+ const {inspectOpeningAmount}=require('../src/core/account-safety-state');
+ for(const initialCash of [0,.01,.29,100000,1e12]){const e=inspectOpeningAmount({initialCash});assert.equal(e.status,'safe-integer-cents');assert.equal(e.requiresProtection,false);}
+ for(const initialCash of [.005,100000.005,1e12-.005]){const e=inspectOpeningAmount({initialCash});assert.equal(e.status,'non-cent-opening-cash');assert.equal(e.requiresProtection,true);}
+ assert.equal(inspectOpeningAmount({initialCash:1e14}).status,'unsafe-opening-cash');
+ assert.equal(inspectOpeningAmount({initialCash:.1+.2}).status,'legacy-representation-unknown');assert.equal(inspectOpeningAmount({initialCash:.1+.2}).requiresProtection,false);
+ for(const initialCash of [undefined,null,'100000',NaN])assert.equal(inspectOpeningAmount({initialCash}).requiresProtection,false,'unknown legacy input is not guessed into a proved monetary contradiction');
+ const old={initialCash:100000.005},before=JSON.stringify(old);inspectOpeningAmount(old);assert.equal(JSON.stringify(old),before);
+});

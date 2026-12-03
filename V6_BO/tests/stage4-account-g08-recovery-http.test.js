@@ -6,7 +6,7 @@ const {createFixture}=require('./helpers/v6-studio-fixture');
 
 // Drive the unchanged complete server, with only disposable accounts and its
 // original test clock. The existing fixture denies all external network sends.
-async function setup(t){
+async function setup(t,{initialize=true}={}){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-g08-http-'));
  const accounts=path.join(root,'accounts'),file=path.join(accounts,'g08_recovery.json'),clockFile=path.join(root,'clock');
  fs.writeFileSync(clockFile,String(Date.parse('2026-11-16T10:00:00+08:00')));
@@ -46,7 +46,7 @@ async function setup(t){
   for(const token of ['',fixture.viewerToken])assert.notEqual((await request('read',{},token)).body?.ok,true);
   assert.deepEqual(fs.readFileSync(file),before);
  };
- await call('initialize',{initialCash:100000});
+ if(initialize)await call('initialize',{initialCash:100000});
  return {file,now,day,request,call,unchanged,quote,advance,restart,privateOnly};
 }
 
@@ -155,4 +155,30 @@ for(const kind of ['valid','conflict'])test('G08 original HTTP reads '+kind+' un
   assert.equal(JSON.stringify(updated.corporateEvents[0]),originalEvent);assert.equal(updated.account.cash,98955);
  }
  await f.privateOnly();
+});
+
+test('new authority initialization rejects half-cent capital without creating a file and preserves exact cent boundaries',{timeout:45000},async t=>{
+ const f=await setup(t,{initialize:false});
+ for(const initialCash of [100000.005,.005,1e12-.005]){
+  const r=await f.request('initialize',{initialCash});assert.equal(r.body?.ok,false,'new half-cent capital cannot be silently rounded during later trades');
+  assert.match(r.body.error,/初始资金|整数分/);assert.equal(fs.existsSync(f.file),false);
+ }
+ for(const [i,initialCash] of [.01,.29,1e12,100000].entries()){
+  const accountId='opening_cent_'+i,book=await f.call('initialize',{accountId,initialCash});
+  assert.equal(book.initialCash,initialCash);assert.equal(book.account.cash,initialCash);assert.equal(book.reconciliationOpening.cash,initialCash);
+  const file=path.join(path.dirname(f.file),accountId+'.json'),before=fs.readFileSync(file);
+  const report=await f.call('reconcile',{accountId});assert.equal(report.status,'consistent');assert.equal(report.openingAmountEvidence.status,'safe-integer-cents');assert.deepEqual(fs.readFileSync(file),before);
+ }
+});
+
+test('original HTTP preserves a proved old half-cent opening and blocks subsequent writes without guessing its adjustment',{timeout:45000},async t=>{
+ const f=await setup(t),bytes=gunzipSync(fs.readFileSync(path.join(__dirname,'fixtures','stage4-original-opening-half-cent.json.gz')));
+ fs.writeFileSync(f.file,bytes);
+ const old=await f.call('read'),report=await f.call('reconcile');assert.equal(old.initialCash,100000.005);assert.equal(old.account.cash,100000.005);assert.equal(old.reconciliationOpening.cash,100000.005);
+ assert.equal(report.status,'restricted');assert.equal(report.newExposureAllowed,false);assert.ok(report.reasonCodes.includes('OPENING_CASH_PRECISION_CONFLICT'));
+ assert.equal(report.openingAmountEvidence.status,'non-cent-opening-cash');assert.equal(report.openingAmountEvidence.requiresProtection,true);assert.equal(report.openingAmountEvidence.accountMutated,false);
+ assert.deepEqual(fs.readFileSync(f.file),bytes);
+ await f.unchanged('submit',{order:{orderId:'no-round-buy',symbol:'600000',side:'buy',quantity:100,limitPrice:11,tradeDate:f.day()}},/只读保护/);
+ await f.unchanged('configure',{configuration:{expectedRevision:old.revision,feeSchedules:null}},/只读保护/);
+ await f.restart();assert.equal((await f.call('read')).initialCash,100000.005);assert.deepEqual(fs.readFileSync(f.file),bytes);await f.privateOnly();
 });
