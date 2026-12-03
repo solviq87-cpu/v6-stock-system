@@ -150,7 +150,43 @@ async function run(){
    if(out){await capture(scores,'fixture-score-'+fileTag+'.png');await capture(drawer.locator('.fy-archive-price-plot').first(),'fixture-markers-'+fileTag+'.png');}
    await scores.getByText('假设条件敏感性',{exact:true}).click();await scores.getByLabel('假设维度分').fill('30');
    await scores.getByText(/假设 趋势 为 30 分/).waitFor();assert.deepEqual(errors,[]);
-   results.push({width,colorScheme,...(measureThemes?{probes,focus}:{}),heatGroups:archive.frames.at(-1).groups.length,frames:archive.frames.length,scoreSnapshots:stock.scores.length,drilldown:true,namedGroupTransitions:true,viewerGroupAccessDenied:true,candleClick:true,attributionClick:true,frozenEvidence:true,replayIsolation:true,errors});await ctx.close();
+   await drawer.getByRole('button',{name:'关闭股票研究面板',exact:true}).click();
+   const radar=page.locator('.fy-opportunity-radar').last();
+   await radar.getByRole('searchbox',{name:'搜索机会雷达'}).fill('600000');
+   await radar.getByLabel('机会排序',{exact:true}).selectOption('latest');
+   await radar.getByLabel('雷达历史日期',{exact:true}).fill('2026-12-02');
+   const historyRead=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/opportunity-radar/receiver'&&new URL(r.url()).searchParams.get('day')==='2026-12-02'&&r.request().method()==='GET');
+   await radar.getByRole('button',{name:'查询历史机会',exact:true}).click();assert.equal((await historyRead).status(),200);
+   await radar.getByRole('button',{name:'形态、强度与样本外研究',exact:true}).click();
+   await page.waitForURL(/#\/lab\/backtest$/);await page.goBack();await radar.getByRole('searchbox',{name:'搜索机会雷达'}).waitFor();
+   assert.equal(await radar.getByRole('searchbox',{name:'搜索机会雷达'}).inputValue(),'600000','native back navigation restores radar search');
+   assert.equal(await radar.getByLabel('机会排序',{exact:true}).inputValue(),'latest');
+   assert.equal(await radar.getByLabel('雷达历史日期',{exact:true}).inputValue(),'2026-12-02');
+   if(out)await capture(radar,'fixture-radar-return-'+fileTag+'.png');
+   const receiverPath='/api/opportunity-radar/receiver?day=2026-12-02',beforeFocus=(await fixture.request(receiverPath)).body.result;
+   const linkedRow=beforeFocus.items.find(r=>r.code==='600000');assert.ok(linkedRow?.rootSignalId);
+   const firstFocus=radar.getByRole('button',{name:linkedRow.focused?'取消重点关注':'重点关注',exact:true});
+   await firstFocus.click();await radar.getByText('已保存并读取权威接收状态。',{exact:true}).waitFor();
+   const afterFocus=(await fixture.request(receiverPath)).body.result;
+   assert.equal(afterFocus.items.find(r=>r.code==='600000').focused,!linkedRow.focused);
+   assert.deepEqual(afterFocus.items.map(r=>r.rootSignalId).sort(),beforeFocus.items.map(r=>r.rootSignalId).sort(),'personal focus cannot replace original candidate identities');
+   await radar.getByRole('button',{name:linkedRow.focused?'重点关注':'取消重点关注',exact:true}).click();
+   // This fixture originates from candidate rows without an original source
+   // signal. Its stateEvidenceId is the actual immutable journal receipt;
+   // rootSignalId is only the stable candidate identity in this case.
+   const signal=linkedRow.stateEvidenceId;assert.match(signal,/^[a-f0-9]{64}$/);
+   const link=new URLSearchParams({symbol:'600000',signal,day:'2026-12-02'});
+   await page.goto(origin+(width===390?'/m':'/')+'?'+link+'#/opportunities/intraday');
+   await radar.getByText('通知引用的归档 · 2026-12-02 · '+signal,{exact:true}).waitFor();
+   const originalRead=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/signals/evidence'&&new URL(r.url()).searchParams.get('id')===signal);
+   await radar.getByRole('button',{name:'读取通知引用的冻结依据',exact:true}).click();
+   const originalEvidence=await (await originalRead).json();assert.ok(Array.isArray(originalEvidence.records),JSON.stringify(originalEvidence));assert.ok(originalEvidence.records.some(r=>r.evidence?.signalId===signal&&r.evidence?.code==='600000'),'deep link reads the original signal identity');
+   if(out)await capture(radar,'fixture-notification-identity-'+fileTag+'.png');
+   link.set('signal','f'.repeat(64));
+   await page.goto(origin+(width===390?'/m':'/')+'?'+link+'#/opportunities/intraday');
+   await radar.getByText('当前日期与权限下未找到通知所引用的机会。',{exact:true}).waitFor();
+   assert.equal(await radar.getByRole('button',{name:'读取通知引用的冻结依据',exact:true}).count(),0,'missing historical identity cannot fall back to the latest opportunity');
+   results.push({width,colorScheme,...(measureThemes?{probes,focus}:{}),heatGroups:archive.frames.at(-1).groups.length,frames:archive.frames.length,scoreSnapshots:stock.scores.length,drilldown:true,namedGroupTransitions:true,viewerGroupAccessDenied:true,candleClick:true,attributionClick:true,frozenEvidence:true,replayIsolation:true,radarViewRestored:true,focusIdentityIsolated:true,notificationIdentityExact:true,missingNotificationNeverFallsBack:true,errors});await ctx.close();
   }
   const json=JSON.stringify({scope:'synthetic inputs through native publication; isolated browser engineering evidence',results},null,2)+'\n';
   if(out)fs.writeFileSync(path.join(out,'fixture-browser.json'),json);process.stdout.write(json);

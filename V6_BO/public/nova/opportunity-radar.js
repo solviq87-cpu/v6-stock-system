@@ -49,10 +49,11 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
  const receipt=h('p',{class:'fy-muted',role:'status'});
  function returnToday(){
   pinned=false;historyRequest++;loadingHistory=false;historyDate.value='';historyData=null;
-  receipt.textContent='';paint();syncArchiveDay?.();
+  remember();receipt.textContent='';paint();syncArchiveDay?.();
  }
  async function queryHistory(){
   const day=historyDate.value;if(!day){returnToday();return;}
+  remember();
   const ticket=++historyRequest;
   loadingHistory=true;receipt.textContent='正在读取 '+day+' 的归档';paint();
   try{
@@ -124,12 +125,19 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
  const linked=new URLSearchParams(globalThis.location?.search||'');
  const linkedCode=linked.get('symbol'),linkedSignal=linked.get('signal'),linkedDay=linked.get('day');
  let pinned=linked.has('signal')&&!preview;
+ const viewMemory=preview?null:ctx.viewMemory,stored=!pinned?viewMemory?.opportunityRadar:null;
  const linkedRow=row=>row.code===linkedCode&&/^[a-f0-9]{64}$/.test(linkedSignal||'')&&
   (row.signalIds?.includes(linkedSignal)||row.rootSignalId===linkedSignal||row.stateEvidenceId===linkedSignal);
- let lastRadar=null,receivedAt=0;let selected='',search=linked.get('symbol')||'',shown=preview?3:24,categoriesLoaded=false;query.value=search;
- const more=button('显示更多雷达记录',()=>{shown+=24;paint();});(preview?content:host).append(more);
- category.addEventListener('change',()=>{selected=category.value;paint();});order.addEventListener('change',paint);
- query.addEventListener('input',()=>{pinned=false;search=query.value.trim().toLowerCase();paint();});
+ let lastRadar=null,receivedAt=0;let selected=typeof stored?.category==='string'?stored.category:'',search=linked.get('symbol')||(typeof stored?.search==='string'?stored.search:''),shown=preview?3:Number.isSafeInteger(stored?.shown)&&stored.shown>=24?stored.shown:24,categoriesLoaded=false;query.value=search;
+ if(stored?.order==='latest')order.value='latest';
+ function remember(){
+  // Route-local UI preferences only. Original evidence is always read again
+  // through the authorized API; logout clears the existing shared view memory.
+  if(viewMemory&&!pinned)viewMemory.opportunityRadar={search,category:selected,order:order.value,shown,day:historyDate.value};
+ }
+ const more=button('显示更多雷达记录',()=>{shown+=24;remember();paint();});(preview?content:host).append(more);
+ category.addEventListener('change',()=>{selected=category.value;remember();paint();});order.addEventListener('change',()=>{remember();paint();});
+ query.addEventListener('input',()=>{pinned=false;search=query.value.trim().toLowerCase();remember();paint();});
  const expiry=createExpiryRepaint({signal:ctx.signal,repaint:paint});
  function rowAction(...args){const b=button(...args);b.disabled=saving||loadingHistory;return b;}
  function paint() {
@@ -147,7 +155,7 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
    settings=radar.studyPreferences;watches?.paint(settings.watches);
 
   }
-  if(!categoriesLoaded&&radar?.categories){for(const name of radar.categories)category.append(h('option',{value:name},name));categoriesLoaded=true;}
+  if(!categoriesLoaded&&radar?.categories){for(const name of radar.categories)category.append(h('option',{value:name},name));categoriesLoaded=true;category.value=selected;if(category.value!==selected)selected=category.value;}
   const filtered=all.filter(row=>(!pinned||linkedRow(row)&&(!linkedDay||radar?.day===linkedDay))&&(!selected||(selected==='@unread'?row.unread===true:selected==='@focus'?row.focused===true:row.categories.includes(selected)))&&(!search||[row.code,row.name,row.sector,row.strategyVersion,...(row.strategies||[])].join(' ').toLowerCase().includes(search)));
   filtered.sort((a,b)=>order.value==='latest'?b.firstDiscoveredAt-a.firstDiscoveredAt:Number(b.kind==='invalid')-Number(a.kind==='invalid')||Number(b.currentValid)-Number(a.currentValid)||b.observedAt-a.observedAt);
   const monitor=radar?.system?.monitor,listing=radar?.system?.listing,q=listing?.quotes;
@@ -254,6 +262,7 @@ export function opportunityRadarPanel(ctx,{preview=false}={}) {
  }
  ctx.onState?.(paint);ctx.onDecisionCenter?.(paint);paint();
  if(pinned&&linkedDay){historyDate.value=linkedDay;if(historyDate.value===linkedDay)void queryHistory();}
+ else if(/^\d{4}-\d{2}-\d{2}$/.test(stored?.day||'')){historyDate.value=stored.day;if(historyDate.value===stored.day)void queryHistory();}
  return host;
 }
 

@@ -23,6 +23,14 @@ async function run(){
    observationHash:'8'.repeat(64),bars:[{date:target,open:10,high:11.5,low:8.9,close:9.6,volume:2000,corporateAction:false,corporateActionKnownAt:now-3000,knownAt:now-2500}]},{requestId:'isolated_daily_bar',now:now-1000});
   const result=dailyReview({root,workspaceRoot,day,now,authorize,save:true});
   const endpoint=await server.request('/api/decision-center/pick-review?day='+day);assert.equal(endpoint.body.result.reviewHash,result.reviewHash);
+  // A different later cohort must never replace the original Friday list.
+  const laterAt=Date.parse(target+'T10:00:00+08:00'),laterId='9'.repeat(64);
+  freezeBoard(root,{authority:'fayo-decision-center',schemaVersion:1,day:target,calculatedAt:laterAt,ruleVersion:'isolated-later-fixture',
+   sessionOpen:true,weather:{status:'green',canConsider:true},scan:{status:'finished',validQuotes:1,examined:1},reasons:[],
+   cards:[{code:'000001',name:'隔离后续样本',authority:'fayo-decision-center',day:target,decisionId:laterId,priceBasis:'unadjusted',reason:'另一个交易日冻结名单',
+    quoteBasis:{code:'000001',price:10,source:'tencent',quoteAt:laterAt-1000,receivedAt:laterAt-500},
+    plan:{decisionId:laterId,buyLow:9.8,buyHigh:10,target:11,stop:9},resonanceStrategies:[{id:'ranked',label:'精选'}]}]},
+   {now:laterAt,authorize});
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   const views=[];
   for(const [width,route] of [[1440,'/'],[390,'/m']]){
@@ -66,6 +74,15 @@ async function run(){
    assert.match(await radar.innerText(),/T\+1.*已回验.*收 9.60/);
    await radar.getByLabel('按股票或策略筛选').fill('000001');
    await radar.getByText(/已核对 1 条冻结记录/).waitFor();
+   await radar.getByLabel('按股票或策略筛选').fill('');
+   await radar.getByLabel('冻结名单日期').fill(target);
+   await radar.getByRole('heading',{name:/000001.*首次入选/}).waitFor();
+   assert.equal(await radar.getByRole('heading',{name:/600000.*首次入选/}).count(),0,'a date change cannot retain another cohort');
+   await radar.getByLabel('冻结名单日期').fill(day);
+   await radar.getByRole('heading',{name:/600000.*首次入选/}).waitFor();
+   assert.equal(await radar.getByRole('heading',{name:/000001.*首次入选/}).count(),0,'later selections cannot replace the original list');
+   const preserved=(await server.request('/api/decision-center/pick-review?day='+day)).body.result;
+   assert.equal(preserved.rows[0].freezeHash,freeze.hash);assert.equal(preserved.reviewHash,result.reviewHash);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    assert.deepEqual(external,[]);
    assert.equal(writes.some(p=>/paper|push|save|order|trade/.test(p)),false);await context.close();

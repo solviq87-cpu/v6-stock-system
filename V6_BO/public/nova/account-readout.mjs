@@ -25,6 +25,27 @@ export function authorityPositionReadout(position={}){
  return {quantity,lots,cost:explicit?authoritative===null?null:authoritative/100:complete?totalCents/100:null,
   costSource:explicit?'account-total':complete?'remaining-lots':'unknown',currentSellable:null};
 }
+export function authorityAvailability(snapshot,receipt,{now=Date.now()}={}){
+ const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+ const whole=v=>Number.isSafeInteger(v)&&v>=0;
+ if(!record(snapshot)||!record(receipt)||!Number.isSafeInteger(now)||now<=0||now>=8e15||
+  receipt.version!==1||receipt.readOnly!==true||receipt.canTrade!==false||receipt.source!=='original-authority-lots-and-orders'||
+  receipt.accountRevision!==snapshot.revision||!hash(snapshot.fingerprint)||receipt.snapshotFingerprint!==snapshot.fingerprint||
+  !hash(snapshot.account?.fingerprint)||receipt.accountFingerprint!==snapshot.account.fingerprint||
+  !Number.isSafeInteger(receipt.checkedAt)||receipt.checkedAt<=0||receipt.checkedAt>now||
+  receipt.tradeDate!==new Date(now+28800000).toISOString().slice(0,10)||
+  !Array.isArray(receipt.positions)||!record(snapshot.account?.positions))return null;
+ const positions=new Map();
+ for(const row of receipt.positions){
+  const original=snapshot.account.positions[row?.symbol];
+  if(!/^\d{6}$/.test(row?.symbol||'')||positions.has(row.symbol)||!record(original)||
+   row.quantity!==original.quantity||!whole(row.quantity)||
+   ['sellableQuantity','lotReservedQuantity','pendingSellQuantity','availableQuantity'].some(k=>!whole(row[k])||row[k]>row.quantity))return null;
+  positions.set(row.symbol,row);
+ }
+ if(Object.keys(snapshot.account.positions).some(symbol=>!positions.has(symbol)))return null;
+ return {positions,tradeDate:receipt.tradeDate,checkedAt:receipt.checkedAt};
+}
 export function accountRows(value,{keyed=false}={}){
  const rows=Array.isArray(value)?value:keyed&&record(value)?Object.values(value):null;
  return rows&&rows.every(record)?rows:null;
