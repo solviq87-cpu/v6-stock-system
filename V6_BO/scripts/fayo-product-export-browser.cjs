@@ -24,15 +24,32 @@ async function run(){
    const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block',acceptDownloads:true}),errors=[],writes=[];
    await context.route('**/*',r=>{if(new URL(r.request().url()).origin!==origin)return r.abort();if(r.request().method()!=='GET')writes.push(new URL(r.request().url()).pathname);return r.continue();});
    await context.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');},fixture.token);
-   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+   const page=await context.newPage(),requestIds=new WeakMap();let requestCount=0;page.on('pageerror',e=>errors.push(e.message));
+   page.on('request',r=>{if(new URL(r.url()).pathname==='/api/research/workspace'&&r.method()==='GET')requestIds.set(r,++requestCount);});
    await page.goto(origin+(width===390?'/m':'/')+'?symbol=000001#/lab/records');
    const records=page.locator('.fy-record-layout').locator('..');await records.waitFor();
-   const reading=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/workspace'&&!new URL(r.url()).searchParams.has('export')&&r.request().method()==='GET');
+   const beforeRead=requestCount,reading=page.waitForResponse(r=>(requestIds.get(r.request())||0)>beforeRead&&new URL(r.url()).pathname==='/api/research/workspace'&&!new URL(r.url()).searchParams.has('export')&&r.request().method()==='GET');
    await records.getByRole('button',{name:'读取研究档案',exact:true}).click();
    const shown=(await (await reading).json()).result;
    const exportButton=records.getByRole('button',{name:'导出当前证据',exact:true});await exportButton.waitFor();
    await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent==='导出当前证据'&&!b.disabled));
-   const exported=page.waitForEvent('download');await exportButton.click();const download=await exported;
+   // Hold only the original server's real successful response. A normal
+   // background reread of this same immutable run must not swallow its download.
+   let capture,captureError,release;
+   const captured=new Promise((resolve,reject)=>{capture=resolve;captureError=reject;}),gate=new Promise(resolve=>release=resolve);
+   await page.route(u=>u.origin===origin&&u.pathname==='/api/research/workspace'&&u.searchParams.get('export')==='1',async route=>{
+    try{const response=await route.fetch({maxRedirects:0}),body=await response.json();assert.equal(response.status(),200);assert.equal(body.ok,true);assert.equal(body.result.run.id,event.hash);capture();await gate;await route.fulfill({response});}
+    catch(error){captureError(error);await route.abort().catch(()=>{});}
+   });
+   const exported=page.waitForEvent('download').then(download=>({download}),error=>({error}));let download;
+   try{
+    await exportButton.click();await captured;
+    const beforeAuto=requestCount,reread=page.waitForResponse(r=>(requestIds.get(r.request())||0)>beforeAuto&&new URL(r.url()).pathname==='/api/research/workspace'&&!new URL(r.url()).searchParams.has('export')&&r.request().method()==='GET');
+    await page.evaluate(()=>{document.activeElement?.blur();globalThis.dispatchEvent(new Event('online'));});
+    const refreshed=await (await reread).json();assert.equal(refreshed.ok,true);assert.equal(refreshed.result.selectedRun.id,event.hash);release();
+    const result=await exported;if(result.error)throw result.error;download=result.download;
+   }catch(error){release();if(out){fs.writeFileSync(path.join(out,'research-export-failure-'+width+'.json'),JSON.stringify({width,message:error.message,status:await page.evaluate(()=>document.querySelector('.fy-record-layout')?.parentElement.querySelector('p[role=status]')?.textContent||'unavailable'),requests:requestCount,errors},null,2));await page.screenshot({path:path.join(out,'research-export-failure-'+width+'.png')}).catch(()=>{});}throw error;}
+
    assert.equal(download.suggestedFilename(),'fayo-research-evidence.json');
    const raw=fs.readFileSync(await download.path(),'utf8'),data=JSON.parse(raw);
    assert.equal(data.mode,'research-reproducible-export');assert.equal(data.run.id,event.hash);
@@ -45,7 +62,7 @@ async function run(){
    assert.match(await records.innerText(),/000001/);assert.deepEqual(errors,[]);
    assert.equal(writes.some(p=>/order|trade|push|save/.test(p)),false);
    if(out){await records.screenshot({path:path.join(out,'original-research-export-'+width+'.png')});fs.writeFileSync(path.join(out,'research-export-'+width+'.json'),raw);}
-   results.push({width,format:'application/json',code:'000001',run:event.hash,sourceVersion:'e'.repeat(64),privateDataOmitted:true,errors});await context.close();
+   results.push({width,format:'application/json',code:'000001',run:event.hash,sourceVersion:'e'.repeat(64),privateDataOmitted:true,sameSourceAutomaticReadCompleted:true,originalExportSurvived:true,errors});await context.close();
   }
   const result={scope:'native-authorized-workspace-HTTP-to-original-records-download',actualDevice:false,viewerDenied:true,externalMessages:0,realTrades:0,results};
   if(out)fs.writeFileSync(path.join(out,'product-export-browser.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
