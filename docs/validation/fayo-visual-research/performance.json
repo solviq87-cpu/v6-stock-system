@@ -6,18 +6,18 @@
       "sectorCount": 40,
       "scoreCandidates": 30,
       "samplesMs": [
-        35.863178999999946,
-        54.18582900000001,
-        25.29605500000025,
-        45.96813999999995,
-        36.04526999999962,
-        21.298758000000362,
-        47.93425700000034,
-        21.235106000000087
+        26.91643899999997,
+        20.98781900000006,
+        23.575056000000018,
+        27.500106999999957,
+        25.389548999999988,
+        25.16175499999997,
+        27.10170699999992,
+        10.885717
       ],
       "cpuMicros": {
-        "user": 111669,
-        "system": 46918
+        "user": 58460,
+        "system": 147058
       },
       "universeBytes": 682095,
       "additionalArchiveBytes": 0
@@ -25,33 +25,33 @@
     "home": [
       {
         "width": 1440,
-        "ms": 1534.5008629999993,
-        "encodedCompletedResourceBytes": 1119422
+        "ms": 697.2169790000003,
+        "encodedCompletedResourceBytes": 1140409
       },
       {
         "width": 390,
-        "ms": 1559.2516739999992,
-        "encodedCompletedResourceBytes": 1184247
+        "ms": 659.6149500000001,
+        "encodedCompletedResourceBytes": 1205229
       },
       {
         "width": 1440,
-        "ms": 1458.2069609999999,
-        "encodedCompletedResourceBytes": 1184260
+        "ms": 636.2579290000003,
+        "encodedCompletedResourceBytes": 1208059
       },
       {
         "width": 390,
-        "ms": 1606.597855,
-        "encodedCompletedResourceBytes": 1185373
+        "ms": 584.60052,
+        "encodedCompletedResourceBytes": 1204169
       },
       {
         "width": 1440,
-        "ms": 1493.633256000001,
-        "encodedCompletedResourceBytes": 1185382
+        "ms": 670.6130780000003,
+        "encodedCompletedResourceBytes": 1206355
       },
       {
         "width": 390,
-        "ms": 1824.8035630000013,
-        "encodedCompletedResourceBytes": 1184260
+        "ms": 607.62435,
+        "encodedCompletedResourceBytes": 1206354
       }
     ]
   },
@@ -61,53 +61,55 @@
       "sectorCount": 40,
       "scoreCandidates": 30,
       "samplesMs": [
-        102.51151700000037,
-        121.30802100000028,
-        90.23763999999983,
-        116.8126199999997,
-        120.10021800000004,
-        115.86529800000017,
-        73.20886300000029,
-        170.86286800000016
+        55.232192000000055,
+        69.15153700000008,
+        36.14935999999989,
+        39.162177000000156,
+        38.42469499999993,
+        47.057268999999906,
+        57.835063999999875,
+        62.91010000000006
       ],
       "cpuMicros": {
-        "user": 540072,
-        "system": 98553
+        "user": 388862,
+        "system": 107375
       },
       "universeBytes": 682095,
-      "additionalArchiveBytes": 113274
+      "additionalArchiveBytes": 152034
     },
     "home": [
       {
         "width": 1440,
-        "ms": 1916.1975999999995,
-        "encodedCompletedResourceBytes": 1214232
+        "ms": 711.4290540000002,
+        "encodedCompletedResourceBytes": 1161665
       },
       {
         "width": 390,
-        "ms": 1694.7572660000005,
-        "encodedCompletedResourceBytes": 1213172
+        "ms": 668.0258830000002,
+        "encodedCompletedResourceBytes": 1227604
       },
       {
         "width": 1440,
-        "ms": 1457.205705999997,
-        "encodedCompletedResourceBytes": 1213177
+        "ms": 554.0252760000003,
+        "encodedCompletedResourceBytes": 1226506
       },
       {
         "width": 390,
-        "ms": 1339.8542560000024,
-        "encodedCompletedResourceBytes": 1213177
+        "ms": 676.2888549999989,
+        "encodedCompletedResourceBytes": 1226502
       },
       {
         "width": 1440,
-        "ms": 1719.9546770000015,
-        "encodedCompletedResourceBytes": 1213179
+        "ms": 627.1283109999986,
+        "encodedCompletedResourceBytes": 1227615
       },
       {
         "width": 390,
-        "ms": 1827.1504619999978,
-        "encodedCompletedResourceBytes": 1213176
+        "ms": 662.1438949999992,
+        "encodedCompletedResourceBytes": 1226498
       }
     ]
-  }
+  },
+  "baselineSha": "87516a8a477ec4f3afc7053a34202fff3fef61e4",
+  "candidateSha": "93258d1118eb82a5de24be9fcd248169007f71b8"
 }

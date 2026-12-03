@@ -6653,11 +6653,21 @@ function opportunityRadar() {
     root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),canWrite:()=>!isReplica()});
   return _opportunityRadar;
 }
-let _opportunityStudy;
+let _opportunityStudy,_watchGroupCache;
+function originalRadarWatchGroups(now){
+ const root=require('./src/core/research-workspace-store').privateRoot(stockObservationOptions().workspaceRoot);
+ if(!fs.existsSync(root))return [];
+ // Preferences are append-only. Adding, replacing or removing a committed
+ // entry changes the directory generation, including from another process.
+ const stat=fs.lstatSync(root,{bigint:true}),identity=[root,stat.dev,stat.ino,stat.ctimeNs,stat.mtimeNs].join('|');
+ if(_watchGroupCache?.identity===identity&&_watchGroupCache.at<=now)return _watchGroupCache.groups;
+ const groups=require('./src/core/evolution-workflow').readEvolutionPreferences(root,{asOf:now}).value.groups;
+ _watchGroupCache={identity,at:now,groups};return groups;
+}
 function opportunityStudy(){
  return _opportunityStudy ||= require('./src/server/opportunity-study').createOpportunityStudy({
   root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),
-  file:path.join(__dirname,'data','opportunity-study','index.json'),canWrite:()=>!isReplica()});
+  file:path.join(__dirname,'data','opportunity-study','index.json'),canWrite:()=>!isReplica(),readGroups:originalRadarWatchGroups});
 }
 function publishOpportunityStudy(rows,now,full){
  try{if(!isReplica()&&marketDisplaySession().trading)opportunityStudy().publish({quotes:rows,candidates:S.candidatePool,now,full,focus:()=>fastStockWatch.read().map(w=>w.code)});}
@@ -23807,6 +23817,15 @@ function handle(req, res, u, body) {
   }
   // Project existing daily-funds receipts only; this read never starts a scan.
   if (p === '/api/selection-command/context' && req.method === 'GET') {
+    if(u.searchParams.get('view')==='conditions'){
+      res.setHeader('Cache-Control','private, no-store');
+      const display=marketDisplayState(),day=u.searchParams.get('day');
+      if(day!==display.meta.snapshotDay)return json(res,{ok:false,error:'选股范围与交易日不一致'},req);
+      const result=require('./src/core/command-selection-view').commandConditionContext({...S,candidatePool:display.state.candidatePool},{
+        day,now:Date.now(),isTradingDay:d=>isTradeDay(new Date(d+'T12:00:00+08:00')),
+        financials:u.searchParams.get('financials')==='1'&&isEditorReq(req,'')?(codes,at)=>decisionFinancialReader().read(codes,{now:at}):null});
+      return json(res,result,req);
+    }
     const raw=u.searchParams.get('days')||'5';
     if(!/^(?:[1-9]|10)$/.test(raw)){
       res.writeHead(422,{'Content-Type':'application/json','Cache-Control':'no-store'});
@@ -26275,10 +26294,14 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if(!['edit','view'].includes(role))return json(res,{ok:false,locked:true,error:'请使用已授权设备'});
     try{
       const study=opportunityStudy();
+      if(req.method==='GET'&&u.searchParams.get('view')==='market-frame')
+        return json(res,{ok:true,frame:study.marketSnapshot(u.searchParams.get('day'))},req);
       if(req.method==='GET'&&u.searchParams.get('view')==='research'){
         return json(res,{ok:true,result:study.research({day:u.searchParams.get('day'),fromDay:u.searchParams.get('fromDay'),code:u.searchParams.get('code'),until:u.searchParams.has('until')?Number(u.searchParams.get('until')):Date.now(),step:u.searchParams.get('step'),publicOnly:!edit,pushes:edit?PUSH_LOG:[]})},req);
       }
       if(!edit)return json(res,{ok:false,error:'需要编辑授权'});
+      if(req.method==='GET'&&u.searchParams.get('view')==='watch-groups')
+        return json(res,{ok:true,groups:originalRadarWatchGroups(Date.now()).map(({id,name})=>({id,name}))},req);
       if(req.method==='POST'){
         if(isReplica()||!sameOriginOk(req))throw Error('研究写入未授权');
         study.update(JSON.parse(body||'{}'),()=>isEditorReq(req,'')&&!isReplica());

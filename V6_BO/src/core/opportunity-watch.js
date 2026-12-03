@@ -9,11 +9,12 @@ function validateWatch(raw,now){
  if(typeof name!=='string'||!name.trim()||name.length>36||!spec||!['>=','<='].includes(op)||unit!==spec.unit||
     !finite(value)||value<spec.min||value>spec.max||!finite(band)||band<0||band>spec.max||
     !Number.isSafeInteger(seconds)||seconds<0||seconds>300||!Number.isSafeInteger(end)||end<=now||end-now>90*86400000||typeof rearm!=='boolean')throw Error('提醒数值、单位或期限无效');
- if(!['stock','focus','sector','candidate'].includes(scope)||scope==='stock'&&!code(target)||
+ if(!['stock','focus','sector','candidate','group'].includes(scope)||scope==='stock'&&!code(target)||
+    scope==='group'&&(typeof target!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(target))||
     scope==='sector'&&(typeof target!=='string'||!target.trim()||target.length>80)||['candidate','focus'].includes(scope)&&target!=='')throw Error('股票范围无效');
  return {name:name.trim(),scope,target,metric,op,value,unit,band,seconds,end,rearm};
 }
-function applyWatch(w,quotes,{now,focus,candidates,duplicates,full}){
+function applyWatch(w,quotes,{now,focus,candidates,duplicates,full,groups=new Map()}){
  let changed=false;
  // Once a state is removed, retain its cutoff while a late quote could
  // still satisfy the original 15-second gate, including across restarts.
@@ -21,7 +22,8 @@ function applyWatch(w,quotes,{now,focus,candidates,duplicates,full}){
  for(const [symbol,at] of Object.entries(cutoffs)){
   if(now-at>15000){delete cutoffs[symbol];changed=true;}
  }
- const eligible=q=>w.scope==='stock'?q.code===w.target:w.scope==='focus'?focus.has(q.code):w.scope==='candidate'?candidates.has(q.code):q.sector===w.target;
+ const group=groups.get(w.target);
+ const eligible=q=>w.scope==='stock'?q.code===w.target:w.scope==='focus'?focus.has(q.code):w.scope==='candidate'?candidates.has(q.code):w.scope==='group'?group?.has(q.code):q.sector===w.target;
  const record=(symbol,at,kind,q)=>{
   w.sequence++;
   w.log.push({sequence:w.sequence,code:symbol,at,kind,value:finite(q?.[w.metric])?q[w.metric]:null,quoteAt:q?.quoteAt??null});
@@ -35,7 +37,7 @@ function applyWatch(w,quotes,{now,focus,candidates,duplicates,full}){
  };
  if(now>=w.end){for(const c of Object.keys(w.states))remove(c,'expired');return changed;}
  for(const c of Object.keys(w.states)){
-  if(w.scope==='candidate'&&!candidates.has(c)||w.scope==='focus'&&!focus.has(c))remove(c,'removed');
+  if(w.scope==='candidate'&&!candidates.has(c)||w.scope==='focus'&&!focus.has(c)||w.scope==='group'&&!group?.has(c))remove(c,'removed');
  }
  const observed=new Set();
  for(const q of quotes){
