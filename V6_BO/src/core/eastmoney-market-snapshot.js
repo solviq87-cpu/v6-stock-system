@@ -15,7 +15,9 @@ function sourceNumber(value,{min=-Infinity,max=Infinity}={}){
  return Number.isFinite(n)&&n>=min&&n<=max?n:undefined;
 }
 const textValue=value=>typeof value==='string'&&value.length>0&&
- value.length<=64&&!/[\u0000-\u001f<>]/.test(value)?value:undefined;
+ // A native decoder may replace malformed bytes by U+FFFD. Keep this whole
+ // optional field unknown; deleting the character could invent another name.
+ value.length<=64&&!/[\u0000-\u001f<>\ufffd]/.test(value)?value:undefined;
 function parsePage(payload){
  const d=payload?.data;
  if(!d||payload.rc!==undefined&&payload.rc!==0||!Number.isSafeInteger(d.total)||d.total<1||!Array.isArray(d.diff)||

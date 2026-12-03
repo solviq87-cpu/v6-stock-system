@@ -10757,7 +10757,7 @@ function pushAll(text, force, opts) {
   const _codes = extractStockCodes(text);
   const planNotice = opts.private && opts.planNotice &&
     require('./src/core/paper-plan-notice-review').noticeRef(opts.planNotice,opts.signalRefs);
-  const _extra = base => Object.assign({}, base, { extra: { codes: _codes,
+  const _extra = (base,deliveryAudit) => Object.assign({}, base, deliveryAudit?{deliveryAudit}:{}, { extra: { codes: _codes,
     ...(planNotice?{planNotice}:{}),
     signalRefs: Array.isArray(opts.signalRefs) ? opts.signalRefs.map(a => ({ code: a.code, type: a.type, ts: a.ts, ...(/^[a-f0-9]{64}$/.test(a.signalId||'')?{signalId:a.signalId}:{}) })) : [] } });
   // ⛔ 2026-10-02 改：以前 essential=true 会让【副本实例也照发】（本意是"找回密码不能被副本吞掉"），
@@ -10813,7 +10813,7 @@ function pushAll(text, force, opts) {
   // 只有确认未发送时才撤销消息额度、个股占位和模块配额。回执未知时保留占位，避免重复投递。
   const _undo = opts && opts.undo;
   let _released=false;
-  const _release = (why) => {
+  const _release = (why,deliveryAudit) => {
     if (_released) return;
     _released = true;
     let messageReleased = true, otherReleased = true;
@@ -10827,9 +10827,9 @@ function pushAll(text, force, opts) {
     }
     try {
       if (messageReleased && otherReleased)
-        pushLog('↩️ 占位已退回', text, _extra({ note: '未发送（' + why + '），消息额度和相关占位已退回' }));
+        pushLog('↩️ 占位已退回', text, _extra({ note: '未发送（' + why + '），消息额度和相关占位已退回' },deliveryAudit));
       else pushLog('↩️ 占位退回待核验', text, _extra({ note: '未发送（' + why + '），' +
-        (!messageReleased ? '消息额度退回未确认；' : '') + (!otherReleased ? '部分相关占位退回未确认' : '其他占位已执行退回') }));
+        (!messageReleased ? '消息额度退回未确认；' : '') + (!otherReleased ? '部分相关占位退回未确认' : '其他占位已执行退回') },deliveryAudit));
     } catch (e) { console.error('[gov] 占位回滚记录失败:', e && e.message); }
   };
   if (inQuietHours() && !(_assistantGrant ? _assistantGrant.bypassQuietHours : force)) {
@@ -10915,10 +10915,11 @@ function pushAll(text, force, opts) {
       beforeSend:_newsBeforeSend||undefined}).then(r => {
       // Derived risk delivery evidence consumes the original queue receipt.
       // A gateway acceptance never certifies the receiving device.
+      const deliveryAudit=r&&r.deliveryAudit;
       try{if(typeof opts.onReceipt==='function')opts.onReceipt(r);}catch{}
       if(r&&r.localReview){
         _pushLast={ret:false,sent:false,why:r.localReview.why||'派发前新闻审核未通过',t:Date.now()};
-        _release(_pushLast.why);return;
+        _release(_pushLast.why,deliveryAudit);return;
       }
       if (r && r.ok) {
         // The queue preserves the classifier's (ok, msg) pair. Only the
@@ -10926,7 +10927,7 @@ function pushAll(text, force, opts) {
         const accepted = r.ok === true && r.msg === 'ok';
         _pushLast = {ret:true, sent:accepted ? true : null, why:accepted ? '' : '私密通道回执未确认', t:Date.now()};
         pushLog(accepted ? '✅ 网关已受理(私密)' : '⚠️ 送达结果未知(私密)', text, _extra({channel:'飞书·私密',
-          detail:accepted ? 'accepted' : 'unknown', receiverConfirmed:false, note:'尚未确认接收端收到；仅本人可见：' + feishuSecMask()}));
+          detail:accepted ? 'accepted' : 'unknown', receiverConfirmed:false, note:'尚未确认接收端收到；仅本人可见：' + feishuSecMask()},deliveryAudit));
         return;
       }
       // ⛔⛔ fz 轮：私密通道「结果未知」（超时/断连）时**不许退回群机器人**。
@@ -10938,7 +10939,7 @@ function pushAll(text, force, opts) {
         pushLog('⚠️ 送达结果未知(私密)', text, _extra({
           channel: '飞书·私密', error: (r && r.msg) || '',
           note: '超时/网络异常：私密消息可能已经送到本人，只是没拿到回执。不再改发群机器人（既会重复、又会泄露），也不撤销去重；确实没收到可在面板手动补发'
-        }));
+        },deliveryAudit));
         return;
       }
       // ⛔⛔ 2026-10-28 改（用户铁律：所有推送一律私密通道，发群必须显式 {public:true}）：
@@ -10951,8 +10952,8 @@ function pushAll(text, force, opts) {
       // Private content is never eligible for a public fallback, including mustDeliver.
       console.error('[priv] 私密机器人拒收；禁止退回公共群:', (r && r.msg) || '');
       _pushLast = { ret: true, sent: false, why: '私密通道拒收（禁止公开退回）', t: Date.now() };
-      pushLog('🔒 私密未送达·不外发', '[私密消息已隐藏]', _extra({ channel: '飞书·私密', note: '仅私密通道允许发送；未退回公共群' }));
-      _release('私密通道拒收');
+      pushLog('🔒 私密未送达·不外发', '[私密消息已隐藏]', _extra({ channel: '飞书·私密', note: '仅私密通道允许发送；未退回公共群' },deliveryAudit));
+      _release('私密通道拒收',deliveryAudit);
     }).catch(e => {
       try{if(typeof opts.onReceipt==='function')opts.onReceipt({ok:false,status:'unknown',msg:String(e?.message||'通知结果待核对')});}catch{}
       // ⛔ fz 轮：同上，异常若是超时/断连也按「结果未知」处理，不退回群（否则重复 + 泄露）。
@@ -11003,9 +11004,9 @@ function pushAll(text, force, opts) {
     _release(_mailOn ? '飞书与邮箱都没送到' : '飞书未送达');
   };
   _pushLast = { ret: true, sent: null, why: '异步发送中', t: Date.now() };
-  feishuSend(text, (ok, info) => {
-    if (ok) pushLog('✅ 网关已受理', text, _extra({ channel: '飞书', detail: 'accepted' }));
-    else pushLog(sendResultUnknown(info) ? '⚠️ 送达结果未知' : '❌ 发送失败', text, _extra({ channel: '飞书', error: info }));
+  feishuSend(text, (ok, info,deliveryAudit) => {
+    if (ok) pushLog('✅ 网关已受理', text, _extra({ channel: '飞书', detail: 'accepted' },deliveryAudit));
+    else pushLog(sendResultUnknown(info) ? '⚠️ 送达结果未知' : '❌ 发送失败', text, _extra({ channel: '飞书', error: info },deliveryAudit));
     _fsOk = !!ok; _fsInfo = String(info || ''); _settle();
   }, _newsBeforeSend ? {beforeSend:_newsBeforeSend} : undefined);
   const _mailReview=_mailOn&&_newsBeforeSend?_newsBeforeSend():{ok:true};
@@ -11254,7 +11255,16 @@ function sendResultUnknown(info) {
 const FSQ = require('./feishuq.js');
 const feishuTransportScheduler=require('./src/server/feishu-transport-scheduler').createFeishuTransportScheduler({minGap:1200});
 const _fsQueue = FSQ.createQueue(
-  (text, cb) => feishuSendOnce(text, cb),
+  (job, cb) => {
+    // Preserve legacy direct string callers. New jobs carry only their own
+    // in-memory frozen audit; no current config is substituted on receipt.
+    if(typeof job==='string')return feishuSendOnce(job,cb);
+    const attempt=job.deliveryAudit.attempt();
+    try{return feishuSendOnce(job.text,(ok,msg)=>{
+      job.deliveryAudit.receipt(attempt,ok===true?(msg==='ok'?'accepted':'unknown'):sendResultUnknown(msg)?'unknown':'rejected');
+      cb(ok,msg);
+    });}catch(error){job.deliveryAudit.receipt(attempt,'unknown');throw error;}
+  },
   { minGap: 1200, maxQ: 200, retry: 2,
     scheduleAttempt:(_text,attempt)=>feishuTransportScheduler.schedule({key:feishuId(),...attempt}),
     log: { warn: m => console.warn('[feishu] ' + m), error: m => console.error('[feishu] ' + m) } }
@@ -11275,7 +11285,14 @@ const _fsPrivateQueue = FSQ.createQueue(
     if(!job.authority||!currentAuthority||currentAuthority.epoch!==job.authority.epoch||
       currentAuthority.revision!==job.authority.revision)
       return cb(false,'发送权限或配置版本已变化，排队消息未发送');
-    return feishuProbeSend(job.id, job.secret, job.text).then(r => cb(r.ok, r.msg), () => cb(false, '送达结果未知：私密请求异常'));
+    const attempt=job.deliveryAudit?.attempt();
+    let pending;
+    try{pending=feishuProbeSend(job.id,job.secret,job.text);}
+    catch(error){job.deliveryAudit?.receipt(attempt,'unknown');throw error;}
+    return pending.then(r=>{
+      job.deliveryAudit?.receipt(attempt,r.ok===true?(r.msg==='ok'?'accepted':'unknown'):sendResultUnknown(r.msg)?'unknown':'rejected');
+      cb(r.ok,r.msg);
+    },()=>{job.deliveryAudit?.receipt(attempt,'unknown');cb(false,'送达结果未知：私密请求异常');});
   },
   { minGap: 1200, maxQ: 200, retry: 2,
     scheduleAttempt:(job,attempt)=>feishuTransportScheduler.schedule({key:job.id,...attempt}),
@@ -11288,21 +11305,30 @@ function feishuSendPrivate(text, opts) {
   if(Array.isArray(options.newsRecommendationRows))options.newsRecommendationRows=freezeNewsRecommendationRows(options.newsRecommendationRows);
   const job = {id:feishuSecId(), secret:feishuChannel('private').secret, channelRevision:feishuChannel('private').revision,
     authority:feishuProbeAuthority(),text, options};
-  if (!job.id) return Promise.resolve({ok:false,msg:'私密通道未配置'});
+  job.deliveryAudit=require('./src/server/feishu-delivery-audit').createFeishuDeliveryAudit({recipientClass:'private',
+    channelRevision:job.channelRevision,authority:job.authority,capturedAt:Date.now(),clock:()=>Date.now()});
+  if (!job.id) return Promise.resolve({ok:false,msg:'私密通道未配置',deliveryAudit:job.deliveryAudit.settle('rejected')});
   let localReview=null;
   const queueOptions={...options};
   if(typeof options.beforeSend==='function')queueOptions.beforeSend=()=>{
     try{const checked=options.beforeSend();if(checked!==true&&(!checked||checked.ok!==true))localReview=checked||{ok:false,why:'新闻审核未通过'};return checked;}
     catch(_){localReview={ok:false,why:'新闻审核不可用'};return localReview;}
   };
-  return new Promise(resolve => _fsPrivateQueue.send(job, (ok, msg) => resolve({ok,msg,...(localReview?{localReview}:{})}), queueOptions));
+  return new Promise(resolve => _fsPrivateQueue.send(job, (ok, msg) => resolve({ok,msg,
+    deliveryAudit:job.deliveryAudit.settle(ok===true?(msg==='ok'?'accepted':'unknown'):sendResultUnknown(msg)?'unknown':'rejected'),
+    ...(localReview?{localReview}:{})}), queueOptions));
 }
 
 // opts.priority = true 的消息插到队首：验证码 / 凭证卡这类有时效的东西不能排在一堆行情快报后面。
 function feishuSend(text, cb, opts) {
   const channel = feishuChannel('public');
   const authority=feishuProbeAuthority();
-  _fsQueue.send(text, cb, {...opts, beforeSend() {
+  const deliveryAudit=require('./src/server/feishu-delivery-audit').createFeishuDeliveryAudit({recipientClass:'public',
+    channelRevision:channel.revision,authority,capturedAt:Date.now(),clock:()=>Date.now()});
+  _fsQueue.send({text,deliveryAudit},(ok,msg)=>{
+    const receipt=deliveryAudit.settle(ok===true?(msg==='ok'?'accepted':'unknown'):sendResultUnknown(msg)?'unknown':'rejected');
+    if(typeof cb==='function')cb(ok,msg,receipt);
+  }, {...opts, beforeSend() {
     const checked=opts?.beforeSend ? opts.beforeSend() : true;
     if(checked!==true&&checked?.ok!==true)return checked;
     const currentAuthority=feishuProbeAuthority();
