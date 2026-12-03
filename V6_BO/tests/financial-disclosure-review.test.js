@@ -220,3 +220,52 @@ test('C03 cross-page continuation without repeated bound headers and conflicting
   const table=segmentReview(body);assert.notEqual(table?.status,'reported-table-clues');assert.deepEqual(table?.rows??[],[]);
  }
 });
+
+function impairmentReview(line){
+ const body='证券代码：600001\n示例公司2025年年度报告\n商誉及减值\n'+line;
+ return review(body).disclosureReview.sections.find(s=>s.taskId==='C06')?.statements??[];
+}
+test('C06 explicit zero recognition and no-recognition statements have different amount semantics',()=>{
+ const zero=impairmentReview('本公司2025年度计提商誉减值损失人民币0万元。')[0];
+ assert.equal(zero?.impairmentStatement?.metric,'goodwill-impairment');assert.equal(zero?.impairmentStatement?.amountCnyDecimal,'0');
+ assert.equal(zero?.impairmentStatement?.operation,'recognition-declared');assert.equal(zero?.impairmentStatement?.pnlImpactCnyDecimal,null);
+ const no=impairmentReview('本公司2025年度未计提商誉减值损失。')[0];
+ assert.equal(no?.impairmentStatement?.operation,'nonrecognition-declared');assert.equal(no?.impairmentStatement?.amountCnyDecimal,null);
+ assert.equal(no?.verified,false);assert.equal(no?.amountCny,null);
+});
+test('C06 source sign, loss type and explicit asset reversal stay separate without netting',()=>{
+ const lines=['本公司2025年度计提商誉减值损失人民币（12.50）万元。','本公司2025年度计提资产减值损失人民币20万元。','本公司2025年度转回资产减值损失人民币3万元。','本公司2025年度计提信用减值损失人民币1万元。'];
+ const rows=impairmentReview(lines.join('\n'));
+ assert.deepEqual(rows.map(r=>r.impairmentStatement?.metric),['goodwill-impairment','asset-impairment','asset-impairment','credit-impairment']);
+ assert.equal(rows[0].impairmentStatement.amountCnyDecimal,'-125000');assert.equal(rows[0].impairmentStatement.operation,'recognition-declared');
+ assert.equal(rows[2].impairmentStatement.amountCnyDecimal,'30000');assert.equal(rows[2].impairmentStatement.operation,'reversal-declared');
+ for(const row of rows){assert.equal(row.impairmentStatement.netImpairmentCnyDecimal,null);assert.equal(row.impairmentStatement.pnlImpactCnyDecimal,null);assert.equal(row.verified,false);}
+});
+test('C06 performance commitment and accounting estimate output only explicit source enums',()=>{
+ const rows=impairmentReview('本公司2025年度业绩承诺未完成。\n本公司2025年度未发生重大会计估计变更。');
+ assert.equal(rows[0]?.commitmentStatement?.status,'not-completed-declared');assert.equal(rows[0]?.commitmentStatement?.contractId,null);assert.equal(rows[0]?.commitmentStatement?.auditedConclusion,null);
+ assert.equal(rows[1]?.estimateChangeStatement?.occurred,false);assert.equal(rows[1]?.estimateChangeStatement?.pnlImpactCnyDecimal,null);
+ assert.equal(impairmentReview('本公司2025年度业绩承诺已完成。')[0]?.commitmentStatement?.status,'completed-declared');
+ assert.equal(impairmentReview('本公司2025年度发生重大会计估计变更。')[0]?.estimateChangeStatement?.occurred,true);
+});
+test('C06 unknown currency, units, period, subsidiaries, reported allegations or negated numbers do not make typed facts',()=>{
+ for(const line of ['本公司2025年度计提商誉减值损失0万元。','本公司2025年度计提商誉减值损失人民币0。',
+  '本公司2027年度计提商誉减值损失人民币0万元。','本公司计提商誉减值损失人民币0万元。',
+  '本公司控股子公司2025年度计提商誉减值损失人民币0万元。','据报道，本公司2025年度计提商誉减值损失人民币0万元。',
+  '本公司2025年度预计计提商誉减值损失人民币0万元。','本公司2025年度并非计提商誉减值损失人民币0万元。',
+  '本公司2025年度计提商誉减值损失人民币(-1)万元。','本公司2025年度冲回商誉减值损失人民币1万元。',
+  '本公司2025年度未计提商誉减值损失人民币0万元。']){
+  const row=impairmentReview(line)[0];assert.ok(row,'source excerpt remains visible: '+line);assert.equal(row.impairmentStatement??null,null,line);
+ }
+});
+test('C06 same-field contradictions, correction statements and incomplete reading scopes cannot certify source amounts',()=>{
+ for(const lines of [['本公司2025年度计提商誉减值损失人民币1万元。','本公司2025年度未计提商誉减值损失。'],
+  ['本公司2025年度计提资产减值损失人民币1万元。','本公司2025年度计提资产减值损失人民币2万元。'],
+  ['本公司2025年度业绩承诺已完成。','本公司2025年度业绩承诺未完成。'],
+  ['本公司2025年度发生重大会计估计变更。','本公司2025年度未发生重大会计估计变更。'],
+  ['本公司2025年度计提商誉减值损失人民币1万元。','上述计提金额有误，已撤回。'],
+  ['本公司2025年度计提商誉减值损失人民币1万元。',...Array(8).fill('其他原文信息。')]]){
+  const rows=impairmentReview(lines.join('\n'));assert.equal(rows.length,Math.min(lines.length,8),'bounded raw excerpts must actually execute');
+  for(const row of rows){assert.equal(row.impairmentStatement??null,null);assert.equal(row.commitmentStatement??null,null);assert.equal(row.estimateChangeStatement??null,null);}
+ }
+});

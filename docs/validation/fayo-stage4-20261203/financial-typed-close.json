@@ -215,6 +215,59 @@
       ],
       "next": "Root integrates and binds final SHA; future real-layout support needs independent source fixtures and original full table scope. H02/H07 typed contracts will use the existing UI separately.",
       "rollback": "Revert additive same-page source adapter/UI; original journal/account/config/permission/FCF paths unchanged."
+    },
+    {
+      "taskId": "C06",
+      "state": "additional-partial-wired-targeted-passed",
+      "wholeTaskAccepted": false,
+      "baselineSha": "7e3916416711e5d03d786fd3d2c8d449a3a38430",
+      "implementation": "Existing source section/statementStage and native financial excerpts; original decimal/units/ref and immutable journal visibility reused",
+      "consumer": "Marked synthetic PDF -> unchanged original bwrap/Poppler -> existing importer/journal/private HTTP -> original evidence room1366/390",
+      "inputAndTime": "Same-line company, explicit closed fiscal year and narrow completed source wording. Numeric declarations require their own人民币 and unit. Goodwill,asset and credit impairment metrics remain different.",
+      "values": "0 is literal0; explicit未计提 is a separate source enum with amount:null. Recognition/reversal are explicit verbs; signed amounts and parentheses are retained without absolute value or deriving reversal/P&L from sign. Only explicit asset reversals accepted; goodwill/credit reversals stay untyped. No netting, risk score, abnormality determination, completed audit or account entry. Commitments/estimate changes are source enums with contract/obligor/actual/target/effective time/audit conclusions unknown.",
+      "before": {
+        "tests": 28,
+        "pass": 23,
+        "fail": 5,
+        "exitCode": 1,
+        "reason": "Five new requirement groups failed before C06 heading/type support; negative tests require actual visible source excerpts, no empty-loop pass."
+      },
+      "targeted": {
+        "node": "22.6.0",
+        "tests": 131,
+        "pass": 131,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "exitCode": 0,
+        "scope": "Original financial+journal+pressure/revision domain only"
+      },
+      "browser": {
+        "node": "22.16.0",
+        "viewports": [
+          1366,
+          390
+        ],
+        "originalSandboxAndFourMarkedSyntheticPdfs": true,
+        "extractTextInjected": false,
+        "immutableJournalAndPrivateHttp": true,
+        "zeroAndSignedNegativeSourceVisible": true,
+        "noRecognitionAmountNullVisible": true,
+        "commitmentAndEstimateUncertifiedVisible": true,
+        "fcfComparabilityAndOtherFinancialSourcesPreserved": true,
+        "externalRequests": 0,
+        "physicalDevice": false
+      },
+      "cost": "No dependency/API/network/source/service; original8excerpt/section bounds; only ephemeral bounded source groups, no new store or scheduler. Full combined build/resources separate.",
+      "limitations": [
+        "Only exact same-line annual source declarations supported, not complete real-table annual/quarterly impairment certification",
+        "Accounting permissibility, asset identity, impairment test assumptions, commitment contract and legal obligor, audit and true P&L remain unverified",
+        "Original pressure.goodwill/equity/known-time/denominator protections and impairmentStatus:not-assessed intentionally unchanged; these source declarations cannot certify a new risk fact",
+        "Marked synthetic data and local real parser/browser execution do not prove public-company empirical or device/production results"
+      ],
+      "next": "Root rebinds final aggregate; original H02/H07 typed contracts will reuse the same native page. No duplicate capital collector or risk/financial engine.",
+      "rollback": "Revert additive C06 reading/UI fields only; original archive/account/pressure/config/permissions unchanged."
     }
   ],
   "dedupReview": {
@@ -225,7 +278,26 @@
         "V6_BO/tests/fayo-capital-activity.test.mjs",
         "V6_BO/tests/fayo-capital-time-basis.test.mjs"
       ],
-      "result": "Existing typed source quantities already separate plan/cumulative/period/reported/non-executed, original money/share/price/ratio/duration units, explicit currency and dates. financial statement amountCny:null is not evidence of whole-task absence. No duplicate extraction added; full firm action/outcome chain remains partial."
+      "result": "Existing typed source quantities already separate plan/cumulative/period/reported/non-executed, original money/share/price/ratio/duration units, explicit currency and dates. financial statement amountCny:null is not evidence of whole-task absence. No duplicate extraction added; full firm action/outcome chain remains partial.",
+      "additionalDividendEvidence": {
+        "sourceSha": "7e3916416711e5d03d786fd3d2c8d449a3a38430",
+        "paths": [
+          "src/core/public-stock-status-evidence.js",
+          "src/core/stock-observation-research.js",
+          "src/core/research-evidence-bundle.js",
+          "src/core/corporate-source-linkage.js",
+          "scripts/audit-corporate-source-linkage.js",
+          "public/assets/stock-capture-workbench.js"
+        ],
+        "tests": [
+          "public-stock-status-evidence.test.js",
+          "corporate-source-linkage.test.js",
+          "corporate-settlements.test.js",
+          "stock-capture-ui.test.js",
+          "stock-research-closed-loop.test.js"
+        ],
+        "result": "50/50 minimumNode22.6,0failure/cancel/skip/TODO; existing raw supplier-shaped receipts/read-only CLI/isolated settlement/legacy VM only. Legacy stockStatus JSON does not prove native structured dividend panel or actual account entitlement. Native company dividend panel is assigned to product owner; no duplicate source/parser/settlement implementation here."
+      }
     },
     "C07": "Existing source-only intention/contract/revenue/cash/cancel/negative/conflict stages are wired. Exact normalized scale relative to the company, contract identity and later fulfillment across original documents are still unimplemented/unaccepted, requiring matched source evidence; not inferred from a news keyword.",
     "H02": "Existing imported PDF bytes/page count/hashes and attachment-reference-vs-acquired status are wired. A trustworthy multi-component attachment catalogue/parent-child manifest and actual completeness checks remain engineering+source gaps; same title/issuer cannot prove them.",
