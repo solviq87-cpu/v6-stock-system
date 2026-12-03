@@ -425,7 +425,44 @@
       },
       "rollback": "仅回退本批程序及新测试，保留合法账本、档案和配置；旧非布尔用途不能因回退被重新认证。",
       "next": "准确保存提交最低Node22.6与npm check；继续有限未审消费者。",
-      "fixCheckpointSha": "34683cf57e0387c2d8f583b4b56f909fbccd840d"
+      "fixCheckpointSha": "34683cf57e0387c2d8f583b4b56f909fbccd840d",
+      "fundsConsumerExtension": {
+        "baselineSha": "7b3130fe13bda2fce6908867594d0ea61a22e24a",
+        "reason": "同一已声明boolean用途合同扩展，不新增问题数；没有复制资金算法或变更原合法来源",
+        "implementationPath": "V6_BO/src/core/quote-observation-view.js:fundsObservationView",
+        "consumer": "原opportunity-visuals.marketFrame当前板块资金聚合",
+        "before": {
+          "tests": 31,
+          "passed": 1,
+          "failed": 30,
+          "evidence": "evidence/quant-funds-flags-before.tap.gz"
+        },
+        "after": {
+          "tests": 101,
+          "passed": 101,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-funds-flags-after.tap.gz"
+        },
+        "additionalConsumers": {
+          "tests": 92,
+          "passed": 92,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-funds-flags-consumers.tap.gz",
+          "scope": "原THS parser/资金来源语义/资金联动/资金监视/机会雷达/原assistant消息；与101部分重叠，不累计为193独立测试"
+        },
+        "fix": "同helper一行复用invalidBooleanFlags，六个明确非布尔资金来源状态拒绝current/receipt分析；保留raw value/source/time，合法0、负值、遗漏/false及四来源正对照。",
+        "limits": [
+          "AI消息projectAssistantFunds的documented分类由其他工作线核验，不越权改共享模块；该函数原只读资金观察标签不由本批认证。",
+          "报价/资金算法阈值与原真实权限不变；未实际供应商接通或发消息。"
+        ],
+        "sourceFingerprintAtSave": "f9a84c708ecb1c0d163c38c499862962011a44f99c27604f83dbe23409437fd1"
+      }
     }
   ],
   "coverage": [
@@ -573,6 +610,11 @@
       "path": "V6_BO/src/strategy/auction-evidence-rules.js",
       "scope": "原竞价证券/时点/虚拟与实际量价隔离，定向阅读",
       "result": "read-only; no separate confirmed issue in this checkpoint; not whole-module certification"
+    },
+    {
+      "path": "V6_BO/src/core/opportunity-visuals.js",
+      "scope": "marketFrame真实current funds聚合及未知/0/负值正反例，其他图表段只读",
+      "result": "AUD-QUANT-P1-003 same-root extension; no write to consumer"
     }
   ],
   "unreviewed": "其余模块与各策略全部规则、公式、实盘/自然交易日/生产资源均未凭本批签收",
@@ -594,10 +636,11 @@
     }
   ],
   "currentSave": {
-    "baselineSha": "115a76c9ea436d3d1dfe9e02f572cea5e8a3a9a5",
-    "worktreeTargetedResult": "157/157 quote use plus original adjacent; exact commit replay next",
+    "baselineSha": "7b3130fe13bda2fce6908867594d0ea61a22e24a",
+    "worktreeTargetedResult": "101/101 funds/quote/parity; overlapping original funds consumers92/92; exact commit replay next",
     "commands": [
-      "node --test V6_BO/tests/quant-quote-use-flag-types.test.js V6_BO/tests/quote-observation-view.test.js V6_BO/tests/cloud-quote-consumption-integrity.test.js V6_BO/tests/market-consumer-contract.test.js V6_BO/tests/shared-observation-contract.test.js V6_BO/tests/pool-quote-provenance.test.js V6_BO/tests/account-equity-evidence.test.js V6_BO/tests/manual-holding-risk-watch.test.js V6_BO/tests/paper-plan-entry-check.test.js V6_BO/tests/paper-plan-entry-binding.test.js V6_BO/tests/paper-plan-observer.test.js V6_BO/tests/paper-decision-plan.test.js V6_BO/tests/fayo-third-batch-quote-funds.test.js V6_BO/tests/recommendation-evidence-review.test.js"
+      "node --test V6_BO/tests/quant-funds-use-flag-types.test.js V6_BO/tests/quant-quote-use-flag-types.test.js V6_BO/tests/fayo-third-batch-quote-funds.test.js V6_BO/tests/market-consumer-contract.test.js V6_BO/tests/shared-observation-contract.test.js V6_BO/tests/cloud-quote-consumption-integrity.test.js V6_BO/tests/quote-observation-view.test.js",
+      "node --test V6_BO/tests/quant-funds-use-flag-types.test.js V6_BO/tests/fayo-third-batch-quote-funds.test.js V6_BO/tests/fayo-third-batch-funds-monitor-evidence.test.js V6_BO/tests/sector-flow-semantics.test.js V6_BO/tests/ths-active-funds-integrity.test.js V6_BO/tests/funds-linkage-integrity.test.js V6_BO/tests/opportunity-radar.test.js V6_BO/tests/investment-assistant-message.test.js"
     ],
     "counts": {
       "confirmedP1": 3,

@@ -119,7 +119,8 @@ function fundsObservationView(row,now=Date.now()){
  }else if(now-quoteAt>15000){freshness='stale';missingReason='stale-original-time';}
  else if(receivedAt===null)missingReason='missing-received-time';
  else freshness='recent-unverified';
- const unsupportedSource=!!source&&/simulat|mock|fixture|synthetic|(?:^|[-_:/\.\s])(?:test|import(?:ed)?|demo)(?:$|[-_:/\.\s])/i.test(source)||
+ const unsupportedSource=invalidBooleanFlags(row,['simulated','mock','fixture','synthetic','imported','fundsSynthetic'])||
+  !!source&&/simulat|mock|fixture|synthetic|(?:^|[-_:/\.\s])(?:test|import(?:ed)?|demo)(?:$|[-_:/\.\s])/i.test(source)||
   ['simulated','mock','fixture','synthetic','imported','fundsSynthetic'].some(k=>row?.[k]===true);
  // A historical amount remains displayable; only the separately qualified
  // value can be consumed as current funds analysis. Never convert missing to 0.
