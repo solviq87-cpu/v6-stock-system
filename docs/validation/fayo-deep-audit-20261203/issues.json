@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "baselineSha": "0436ae9656f8ec50b9d11f903a0962bfb730d1b7",
+  "inheritedPR": 701,
+  "inheritedFix": "0436ae96已修view=declared精确字符串计数；原问题与本次scope/timing补缺分开",
+  "newConfirmedDefects": {
+    "P0": 0,
+    "P1": 1,
+    "P2": 2,
+    "P3": 0
+  },
+  "issues": [
+    {
+      "issueId": "AUD-P2-001",
+      "workline": "independent-deep-audit",
+      "baselineSha": "0436ae9656f8ec50b9d11f903a0962bfb730d1b7",
+      "severity": "P2",
+      "title": "持仓草稿测试累计旧路由/写入计数，且30ms窗口漏掉延迟重读",
+      "files": [
+        "V6_BO/scripts/fayo-operations-browser-check.js:195",
+        "V6_BO/scripts/helpers/holdings-browser-observation.js"
+      ],
+      "consumer": "原operations浏览器CI脚本",
+      "trigger": "dirty事件中注入1000ms后原read()；原#701完整浏览器脚本exit0；120ms版本错误在后续viewer累计计数失败",
+      "impact": "错误实现可通过草稿断言，旧路由GET/POST可使非零守卫假通过或误归因权限错误；是测试证据缺陷，未证明生产存在此静默读",
+      "fix": "限定新routeEpoch、起始ID、GET及view=declared；记录pending/fulfilled/rejected；先用同事件证明clean刷新完成，再受控1000ms观察dirty请求集不变",
+      "state": "fixed-targeted-exact-commit",
+      "testCommands": [
+        "node --test V6_BO/tests/holdings-browser-observation.test.js",
+        "NODE_PATH=/tmp/fayo-stage2/browser-driver/node_modules V6_UI_BROWSER=/usr/bin/chromium node V6_BO/scripts/fayo-operations-browser-check.js"
+      ],
+      "evidence": [
+        "evidence/701-delayed-1000-before.txt",
+        "evidence/701-delayed-1000-after.txt"
+      ],
+      "result": "原脚本变异exit0；新脚本同变异exit1且在dirty断言失败；未变异新脚本exit0，2个采样反例通过",
+      "limits": "1000ms受控观察并非任意未来时长的无请求证明；最终组合SHA完整回归由总管执行",
+      "next": "最终组合SHA全量由总管集中执行",
+      "rollback": "仅回退测试脚本/helper，不触及任何生产数据或权限",
+      "sourceSha": "a030341ee8ca032bc725948f6ba19fcbf37f2e05"
+    },
+    {
+      "issueId": "AUD-P2-002",
+      "workline": "independent-deep-audit",
+      "baselineSha": "a030341ee8ca032bc725948f6ba19fcbf37f2e05",
+      "severity": "P2",
+      "title": "私密风险发送器丢弃非2xx业务体，将矛盾/不确定回执误归为拒绝",
+      "files": [
+        "V6_BO/src/core/private-risk-feishu-delivery.js:220"
+      ],
+      "consumer": [
+        "V6_BO/scripts/private-risk-notify.js",
+        "原私密风险monitor"
+      ],
+      "trigger": "HTTP403含code:0、429含矛盾业务别名、400含timeout文本时response.ok=false导致payload=null",
+      "impact": "真实发送状态误报gateway-rejected；既有去重仍抑制重发，未发现账户泄漏或重复发送",
+      "fix": "读取200–499 JSON并交既有统一分类器；无JSON四百段仍明确拒绝，2xx无JSON与5xx保持未知",
+      "state": "fixed-targeted-exact-commit",
+      "testCommands": [
+        "node --test V6_BO/tests/private-risk-feishu-delivery.test.js V6_BO/tests/private-risk-escalation-identity.test.js V6_BO/tests/private-risk-journal-monitor.test.js V6_BO/tests/private-risk-monitor-identity.test.js V6_BO/tests/feishu-receipt.test.js"
+      ],
+      "evidence": [
+        "evidence/private-risk-before.json",
+        "evidence/private-risk-before.txt",
+        "evidence/private-risk-after.txt"
+      ],
+      "result": "原反例exit1：gateway-rejected != pending-unknown；修复后28/28，含真实localhost HTTP403+JSON、持久预留、重试幂等和响应隐私",
+      "limits": "全部为隔离传输/夹具，没有对真实飞书通道外发；不认证手机送达",
+      "next": "最终组合SHA全量由总管集中执行",
+      "rollback": "仅撤销sender解析/新增测试；保留合法私密去重记录与原配置，禁止重置历史",
+      "sourceSha": "0b1be9237baab847200798abf543b61563b6a29c"
+    },
+    {
+      "issueId": "AUD-P1-001",
+      "workline": "independent-deep-audit",
+      "baselineSha": "0b1be9237baab847200798abf543b61563b6a29c",
+      "severity": "P1",
+      "title": "现行网关成功流水无法进入原收盘结果复盘",
+      "files": [
+        "V6_BO/src/core/pushed-outcome-review.js:41",
+        "V6_BO/server.js:10928",
+        "V6_BO/server.js:11007"
+      ],
+      "consumer": [
+        "server sendOutcomesReport→createPushedOutcomeReviewTask",
+        "V6_BO/scripts/pushed-outcome-review.js",
+        "原收盘结果JSON/日报"
+      ],
+      "trigger": "当前pushAll生成✅ 网关已受理及私密别名且detail=accepted，原复盘预筛只准旧✅ 已送达或gateway-accepted",
+      "impact": "真实接受流水明明被投递投影承认，却被复盘忽略；全为新标签时原任务抛没有可核对记录，保留旧结果而无法纳入新股票",
+      "fix": "补现行三种网关标签，仍逐行用既有投递投影验证accepted；缺回执/矛盾/不确定/安全验证码保持拒绝",
+      "state": "fixed-targeted-precommit",
+      "testCommands": [
+        "node --test V6_BO/tests/pushed-outcome-review.test.js V6_BO/tests/fayo-a-pushed-outcome-integrity.test.js V6_BO/tests/notification-delivery-view.test.js V6_BO/tests/feishu-self-test-history.test.js"
+      ],
+      "evidence": [
+        "evidence/pushed-outcome-before.json",
+        "evidence/pushed-outcome-before.txt",
+        "evidence/pushed-outcome-after.txt"
+      ],
+      "result": "反例14通过/2失败；修复后43/43，含原持久化任务实际文件和幂等；始终trainEligible=false/device未认证",
+      "limits": "不补写历史缺失特征或假造设备收到；现有结果库存不迁移，实际发送0条",
+      "next": "精确提交重验、推送；最终组合整机核对",
+      "rollback": "仅回退消费者标签兼容代码，保留原推送流水与合法复盘文件"
+    }
+  ],
+  "crossReferences": [
+    {
+      "workline": "stage4",
+      "taskId": "H03",
+      "candidateSha": "cd98d2a7077a5407c4eefb38306612ae7160cd64",
+      "status": "counterexample-reported-to-owner",
+      "finding": "编号标题（（二）母公司利润表、7、合并所有者权益变动表）未终止前表单位/主体，仍可产出旧consolidated万元利润与现金流比2",
+      "fixOwner": "task-one-stage4",
+      "countedAsNewAuditFix": false
+    }
+  ]
+}

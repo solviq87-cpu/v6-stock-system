@@ -1,0 +1,11 @@
+AssertionError [ERR_ASSERTION]: viewer cannot read private account endpoints
+
+93 !== 92
+
+    at /workspace/fayo-audit/V6_BO/scripts/fayo-operations-browser-check.js:212:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 93,
+  expected: 92,
+  operator: 'strictEqual'
+}

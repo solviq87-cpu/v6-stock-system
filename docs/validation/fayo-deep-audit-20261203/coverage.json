@@ -1,0 +1,177 @@
+{
+  "baselineSha": "0436ae9656f8ec50b9d11f903a0962bfb730d1b7",
+  "scope": "捕获脚本定向审查，不是全仓已审认证",
+  "callCaptureScripts": [
+    {
+      "file": "V6_BO/scripts/fayo-operations-browser-check.js",
+      "status": "targeted-review",
+      "finding": "本次真实浏览器/旧代码变异；见AUD-P2-001"
+    },
+    {
+      "file": "V6_BO/scripts/fayo-source-review-browser-check.js",
+      "status": "targeted-review",
+      "finding": "零调用断言直接检查完整数组，不需要正调用守卫"
+    },
+    {
+      "file": "V6_BO/scripts/fayo-research-discipline-browser-check.js",
+      "status": "targeted-review",
+      "finding": "显式模型操作由resolveModel及结果DOM提供正见证；末尾every仅核对已产生POST语义"
+    },
+    {
+      "file": "V6_BO/scripts/fayo-kline-learning-browser-check.js",
+      "status": "targeted-review",
+      "finding": "原生HTTP请求/response独立捕获，GET正存在断言；尚未重新运行"
+    },
+    {
+      "file": "V6_BO/scripts/ui-model-forecast-check.js",
+      "status": "targeted-review",
+      "finding": "读取完成DOM为正见证，POST零数量是有意安全断言"
+    },
+    {
+      "file": "V6_BO/scripts/ui-picks-three-k-browser-check.js",
+      "status": "targeted-review",
+      "finding": "history三页精确数量使后续every非空；纯GET安全约束"
+    },
+    {
+      "file": "V6_BO/scripts/fayo-deep-research-browser-check.js",
+      "status": "targeted-review",
+      "finding": "按实际response status过滤，等待成功读/操作/abort；尚未运行"
+    },
+    {
+      "file": "V6_BO/scripts/check-cloud-detached-background.js",
+      "status": "targeted-review",
+      "finding": "源调用jsonl解析及恢复数量为正证据；worker/thread范围仍待故障复测"
+    },
+    {
+      "file": "V6_BO/scripts/ui-stock-list-import-browser-check.js",
+      "status": "targeted-review",
+      "finding": "observe-stock数量精确1并解析body；查询串变化会失败而非空转"
+    },
+    {
+      "file": "V6_BO/scripts/fayo-manual-loop-browser-check.js",
+      "status": "targeted-review",
+      "finding": "草稿POST计数仅证明该同步事件未写，未声称无限未来；角色降权DOM另验"
+    },
+    {
+      "file": "V6_BO/scripts/workbuddy-news-browser-check.js",
+      "status": "targeted-review",
+      "finding": "源调用news至少8并排除other-public；未复跑"
+    }
+  ],
+  "audits": [
+    {
+      "id": 1,
+      "status": "partial",
+      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+    },
+    {
+      "id": 2,
+      "status": "partial",
+      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+    },
+    {
+      "id": 3,
+      "status": "partial",
+      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+    },
+    {
+      "id": 4,
+      "status": "pending",
+      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+    },
+    {
+      "id": 5,
+      "status": "pending",
+      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+    },
+    {
+      "id": 6,
+      "status": "partial",
+      "scope": "仅真实回执/复盘标签链及对应反例，不是该节完整覆盖"
+    },
+    {
+      "id": 7,
+      "status": "partial",
+      "scope": "仅真实回执/复盘标签链及对应反例，不是该节完整覆盖"
+    },
+    {
+      "id": 8,
+      "status": "pending",
+      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+    },
+    {
+      "id": 9,
+      "status": "partial",
+      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+    },
+    {
+      "id": 10,
+      "status": "pending",
+      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+    },
+    {
+      "id": 11,
+      "status": "pending",
+      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+    },
+    {
+      "id": 12,
+      "status": "partial",
+      "scope": "仅真实回执/复盘标签链及对应反例，不是该节完整覆盖"
+    },
+    {
+      "id": 13,
+      "status": "pending",
+      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+    },
+    {
+      "id": 14,
+      "status": "pending",
+      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+    },
+    {
+      "id": 15,
+      "status": "partial",
+      "scope": "仅真实回执/复盘标签链及对应反例，不是该节完整覆盖"
+    },
+    {
+      "id": 16,
+      "status": "partial",
+      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+    },
+    {
+      "id": 17,
+      "status": "pending",
+      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+    },
+    {
+      "id": 18,
+      "status": "pending",
+      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+    }
+  ],
+  "unreviewed": "生产账户/策略/通知/存储及全仓其他模块尚未按本专项完整读取；stage4独有文件由任务一负责，跨问题引用其台账",
+  "productionPathsRead": [
+    {
+      "files": [
+        "V6_BO/src/core/private-risk-feishu-delivery.js",
+        "V6_BO/src/core/feishu-receipt.js",
+        "V6_BO/scripts/private-risk-notify.js"
+      ],
+      "scope": "private digest transport, status classification and durable dedup",
+      "issue": "AUD-P2-002",
+      "verification": "28 targeted + actual localhost HTTP"
+    },
+    {
+      "files": [
+        "V6_BO/src/core/pushed-outcome-review.js",
+        "V6_BO/scripts/pushed-outcome-review.js",
+        "V6_BO/src/core/notification-delivery-view.js",
+        "V6_BO/server.js:10928,11007,12528"
+      ],
+      "scope": "current producer labels to original read-only close-outcome task/store",
+      "issue": "AUD-P1-001",
+      "verification": "43 targeted + original persisted task and actual localhost self-test"
+    }
+  ]
+}

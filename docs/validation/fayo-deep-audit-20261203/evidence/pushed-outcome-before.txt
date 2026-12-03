@@ -1,0 +1,53 @@
+✔ review uses exact historical day, never latest price or same-day close features for training (5.199845ms)
+✔ unknown, queued, failed and replica logs do not count as accepted notifications (1.519149ms)
+✖ current public and private accepted-gateway log labels reach the original close review (0.344388ms)
+✔ current gateway wording still requires an accepted receipt and cannot turn security notices into stock outcomes (0.833766ms)
+✖ the original persisted outcome task consumes current producer labels without erasing legacy results or creating training data (3.454364ms)
+✔ same-day post-close messages cannot claim earlier close as a later outcome (0.680795ms)
+✔ missing or duplicate target bars cannot overwrite valid results with empty success (0.61712ms)
+✔ receipt deduplication and explicit close-limit observations have separate denominators (8.394689ms)
+✔ legacy CLI preserves v1 and prior v2 on missing data, is idempotent, rejects revisions (208.36815ms)
+✔ intraday cache cannot become a final close just because the clock moved past close (0.566634ms)
+✔ partial close review preserves explicit failed evidence and never claims device receipt or latency (1.028479ms)
+✔ entirely unobserved push coverage fails without an empty success overwrite and exposes gap details (0.169805ms)
+✔ explicit simulated or withdrawn source cannot be passed off as an accepted gateway observation (0.254914ms)
+✔ explicit additional original outcome clocks cannot be hidden by a valid receipt (0.576149ms)
+✔ legacy nested vetoes and explicit invalid archived samples fail closed (0.355225ms)
+✔ scheduled close review rechecks original future outcome clocks without replacing their value (2.54218ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 14
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 322.400038
+
+✖ failing tests:
+
+test at V6_BO/tests/pushed-outcome-review.test.js:16:1
+✖ current public and private accepted-gateway log labels reach the original close review (0.344388ms)
+  Error: 目标日没有可核对的盘中网关接受记录；保留既有结果
+      at collectAcceptedGroups (/workspace/fayo-audit/V6_BO/src/core/pushed-outcome-review.js:50:24)
+      at reviewPushedOutcomes (/workspace/fayo-audit/V6_BO/src/core/pushed-outcome-review.js:54:36)
+      at TestContext.<anonymous> (/workspace/fayo-audit/V6_BO/tests/pushed-outcome-review.test.js:18:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at V6_BO/tests/pushed-outcome-review.test.js:29:1
+✖ the original persisted outcome task consumes current producer labels without erasing legacy results or creating training data (3.454364ms)
+  Error: 目标日没有可核对的盘中网关接受记录；保留既有结果
+      at collectAcceptedGroups (/workspace/fayo-audit/V6_BO/src/core/pushed-outcome-review.js:50:24)
+      at writePushedOutcomeReview (/workspace/fayo-audit/V6_BO/scripts/pushed-outcome-review.js:22:21)
+      at generate (/workspace/fayo-audit/V6_BO/scripts/pushed-outcome-review.js:67:20)
+      at TestContext.<anonymous> (/workspace/fayo-audit/V6_BO/tests/pushed-outcome-review.test.js:36:48)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

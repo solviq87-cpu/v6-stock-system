@@ -13,6 +13,34 @@ test('unknown, queued, failed and replica logs do not count as accepted notifica
  for(const status of ['⚠️ 送达结果未知(私密)','发送中','❌ 发送失败','副本拦截(不外发)',''])assert.throws(()=>review({...input(),pushlog:[log(status)]}),/没有可核对/);
  const r=review({...input(),pushlog:[log(),log('⚠️ 送达结果未知(私密)')]});assert.equal(r.samples.length,1);assert.equal(r.skipped.unconfirmed,1);
 });
+test('current public and private accepted-gateway log labels reach the original close review',()=>{
+ for(const status of ['✅ 网关已受理','✅ 网关已受理(私密)','网关已受理(私密)']){
+  const r=review({...input(),pushlog:[log(status,{detail:'accepted',codes:['600000']})]});
+  assert.equal(r.samples.length,1,status);assert.equal(r.samples[0].code,'600000');
+  assert.equal(r.samples[0].deliveryBasis,'recorded-gateway-acceptance-not-device-confirmed');
+  assert.equal(r.samples[0].trainEligible,false);assert.equal(r.summary.strategyReturnVerified,false);
+ }
+});
+test('current gateway wording still requires an accepted receipt and cannot turn security notices into stock outcomes',()=>{
+ for(const extra of [{},{detail:'rejected'},{detail:'accepted',gatewayAccepted:false},{detail:'accepted',error:'timeout'}])
+  assert.throws(()=>review({...input(),pushlog:[log('✅ 网关已受理(私密)',extra)]}),/没有可核对/);
+ assert.throws(()=>review({...input(),pushlog:[log('验证码(安全通道)',{detail:'accepted'})]}),/没有可核对/);
+});
+test('the original persisted outcome task consumes current producer labels without erasing legacy results or creating training data',()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'v6-current-outcome-'));
+ try{
+  fs.mkdirSync(path.join(root,'.kline_cache'));
+  fs.writeFileSync(path.join(root,'pushlog.json'),JSON.stringify([log('✅ 网关已受理(私密)',{detail:'accepted',codes:['600000']})]));
+  fs.writeFileSync(path.join(root,'.kline_cache','600000.json'),JSON.stringify({rows:input().histories['600000']}));
+  const {createPushedOutcomeReviewTask}=require('../scripts/pushed-outcome-review');
+  const task=createPushedOutcomeReviewTask(),r=task({date:'20261112',now,root});
+  assert.equal(r.samples.length,1);assert.equal(r.samples[0].trainEligible,false);
+  const file=path.join(root,'learn_pushed_outcomes_review.json'),before=fs.readFileSync(file,'utf8');
+  assert.equal(task({date:'20261112',now,root}).samples.length,1);
+  assert.equal(fs.readFileSync(file,'utf8'),before,'same source does not duplicate or rewrite a frozen outcome');
+  assert.equal(fs.existsSync(file+'.lock'),false);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
 test('same-day post-close messages cannot claim earlier close as a later outcome',()=>{
  assert.throws(()=>review({...input(),pushlog:[log(undefined,{ts:ts+5*3600000})]}),/没有可核对/);assert.throws(()=>review({...input(),now:ts}),/尚未收盘/);assert.throws(()=>review({...input(),date:'20260230'}),/日期无效/);
 });
