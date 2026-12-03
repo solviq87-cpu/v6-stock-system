@@ -4,7 +4,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const F=require('../src/core/model-forward-evaluation');
 const source=fs.readFileSync(path.resolve(__dirname,'../public/nova/research-records.js'),'utf8');
-const prefix=source.split('export function renderRecords')[0].replace(/^import .*$/gm,'');
+const prefix=source.split('export function renderRecords')[0].replace(/^import .*$/gm,'').replace(/^export /gm,'');
 class Element{
  constructor(tag){this.tagName=tag;this.children=[];this.own='';}
  set textContent(x){this.own=String(x);this.children=[];}get textContent(){return this.own+this.children.map(n=>n.textContent).join('');}

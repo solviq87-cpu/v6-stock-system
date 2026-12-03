@@ -91,10 +91,13 @@ test('workspace keeps its bounded local queue and authorization without reservin
  const request={action:'shortline',root:'/unused-a'},first=workspace.runWorkspaceJob(request);pending.push(first);
  assert.equal(workspace.runWorkspaceJob(request),first,'identical original reads coalesce');
  const second=workspace.runWorkspaceJob({action:'shortline',root:'/unused-b'});pending.push(second);
- const edit=workspace.runWorkspaceJob({action:'shortline',root:'/unused-a',input:{revision:1}});pending.push(edit);
+ const edit=workspace.runWorkspaceJob({action:'shortline',root:'/unused-a',input:{revision:1}},{authorize:()=>true});pending.push(edit);
  const denied=await workspace.runWorkspaceJob({action:'shortline',root:'/unused-c'});assert.ok(busy(denied));
  await tick();assert.equal(x.workers.length,1);assert.equal(budget.stats().background.active,2);
- for(let i=0;i<3;i++){assert.ok(x.workers[i]);x.workers[i].emit('message',{ok:true});await tick();}
+ for(let i=0;i<3;i++){
+  for(let turn=0;turn<20&&!x.workers[i];turn++)await tick();
+  assert.ok(x.workers[i]);x.workers[i].emit('message',{ok:true});await tick();
+ }
  await Promise.all(pending);assert.equal(budget.stats().background.active,1);
  const count=x.workers.length;
  const unauthorized=await workspace.runWorkspaceJob({action:'intelligence-feedback'},{authorize:()=>false});

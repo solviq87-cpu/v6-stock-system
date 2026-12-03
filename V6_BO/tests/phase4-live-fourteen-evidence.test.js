@@ -72,6 +72,7 @@ test('real server projection preserves legacy next-plan fields while using raw e
   Date:DateFixture,console:{log(){},error(){}},require:id=>{
    if(id==='./src/core/live-fourteen-evidence')return gate;
    if(id==='./src/core/recommendation-evidence-review')return require('../src/core/recommendation-evidence-review');
+   if(id==='./src/core/recommendation-board-risk')return require('../src/core/recommendation-board-risk');
    assert.fail('unexpected projection dependency: '+id);
   }};
  // The production projection now preserves the original quote through this

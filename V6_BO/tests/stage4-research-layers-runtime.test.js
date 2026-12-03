@@ -86,7 +86,7 @@ test('I01/I05 actual original HTTP and worker return the same immutable layers, 
  const x=setup(t),{createFixture}=require('./helpers/v6-studio-fixture'),before=process.env.V6_RESEARCH_EXPLAIN_ENABLE_LOCAL;let app;
  try{process.env.V6_RESEARCH_EXPLAIN_ENABLE_LOCAL='0';app=await createFixture({count:0});}
  finally{if(before===undefined)delete process.env.V6_RESEARCH_EXPLAIN_ENABLE_LOCAL;else process.env.V6_RESEARCH_EXPLAIN_ENABLE_LOCAL=before;}
- t.after(()=>app.close());const target=path.join(app.tmp,'data/research-workspace');fs.cpSync(x.root,target,{recursive:true});const archived=S.readEvents(target);
+ t.after(()=>app.close());const target=path.join(app.tmp,'data/research-workspace');fs.mkdirSync(target,{recursive:true,mode:0o700});fs.cpSync(x.root,target,{recursive:true});const archived=S.readEvents(target);
  const endpoint='/api/research/evidence-workbench',q='?mode=evidence-gaps&symbol='+x.d.symbol+'&runId='+x.event.hash+'&asOf='+x.d.asOf;
  const get=await app.request(endpoint+q),post=await app.request(endpoint,'POST',x.input);
  assert.equal(get.status,200);assert.equal(post.status,200);assert.equal(post.body.result.modelCalled,false);

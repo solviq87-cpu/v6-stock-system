@@ -135,7 +135,9 @@ function scorecards(events,options={}){
  };
  // The first server receipt owns the signal; a later backdated analysis must
  // not replace an already frozen pass/fail or remove its outcome sample.
- for(const e of runs.slice().sort((a,b)=>a.recordedAt-b.recordedAt||a.sequence-b.sequence)){const d=e.data;for(const s of d.systems){const key=[d.symbol,d.provider,d.tradeDate,s.id,s.version].join('|');if(!first.has(key))first.set(key,{run:e,data:d,system:s});}}
+ // Older sealed evidence can predate strategy summaries. Keep it readable;
+ // absent systems supply no scorecard samples and cannot become a pass.
+ for(const e of runs.slice().sort((a,b)=>a.recordedAt-b.recordedAt||a.sequence-b.sequence)){const d=e.data;for(const s of array(d.systems)){const key=[d.symbol,d.provider,d.tradeDate,s.id,s.version].join('|');if(!first.has(key))first.set(key,{run:e,data:d,system:s});}}
  const buckets=new Map(),observations=[],attempts=[],protocolContexts=new Map(),calendarValidity=new Map();
  const calendarFor=data=>{if(!calendarValidity.has(data))calendarValidity.set(data,evaluationProtocol.validCalendar(data?.tradeDates)?data.tradeDates:[]);return calendarValidity.get(data);};
  for(const {run,data:d,system:s}of first.values())for(const horizon of [1,5,20,60]){
