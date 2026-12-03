@@ -158,7 +158,7 @@ function readChain(root,id,{asOf,adverseDates}={}){
  }
  return state;
 }
-function retainStockObservation(root,{stock,observedAt,context={}}={}){
+function retainStockObservation(root,{stock,observedAt,context={}}={},assertCurrent){
  if(!Number.isSafeInteger(observedAt)||observedAt<=0||observedAt>Date.now())throw Error('观察时间无效或位于未来');
  const {id,raw}=validateStock(stock,observedAt),safeContext=canonical(context);
  if(Buffer.byteLength(encode(safeContext))>32768)throw Error('观察上下文超过上限');
@@ -180,7 +180,7 @@ function retainStockObservation(root,{stock,observedAt,context={}}={}){
   const observationHash=hash(payload),serialized=encode({...payload,observationHash});
   if(Buffer.byteLength(serialized)>MAX_BYTES||state.totalBytes+Buffer.byteLength(serialized)>MAX_TOTAL_BYTES)throw Error('观察档案超过大小上限');
   const file=path.join(dir,String(payload.revision).padStart(6,'0')+'.json'),temp=file+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';let fd,conflict=false;
-  try{fd=fs.openSync(temp,'wx',0o600);fs.writeFileSync(fd,serialized);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;fs.linkSync(temp,file);}
+  try{fd=fs.openSync(temp,'wx',0o600);fs.writeFileSync(fd,serialized);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;assertCurrent?.();fs.linkSync(temp,file);}
   catch(e){if(e.code==='EEXIST')conflict=true;else throw e;}
   finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(temp);}catch(e){if(e.code!=='ENOENT')throw e;}}
   if(conflict)continue;

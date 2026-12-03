@@ -1,6 +1,7 @@
 'use strict';
 const {featureObservation,names,catalog}=require('./public-factor-features');
 const {createHash}=require('node:crypto');
+const {dailyModelClock}=require('./model-evidence-clock');
 const sets=Object.freeze({
  'public-trend-path-v1':Object.freeze(['qlib_sumd20']),
  'baseline-v1':Object.freeze([]),
@@ -13,7 +14,7 @@ function selectPublicFeatures(name){
 }
 function publicFeaturesAt(stock,day,tradingDates,featureSet){
  const signal=stock.bars[day],history=stock.factorHistory;
- const stamp=typeof signal.availableAt==='number'?signal.availableAt:Date.parse(signal.availableAt);
+ const stamp=dailyModelClock(signal);
  // Research formation is a same-session close decision. Later restatements
  // cannot trade at an earlier next-open label even if their timestamps parse.
  const dayEnd=Date.parse(signal.date+'T23:59:59.999+08:00');
@@ -21,7 +22,7 @@ function publicFeaturesAt(stock,day,tradingDates,featureSet){
  // Adjusted feature bars are deliberately separate from executable raw prices.
  // Never feed an adjusted close into the existing order/cost ledger.
  return featureObservation({symbol:String(stock.symbol||stock.code),bars:history?.bars}, {
-  includeTrend:featureSet==='public-trend-path-v1',asOf:signal.date,observedAt:signal.availableAt,tradingDates,
+  includeTrend:featureSet==='public-trend-path-v1',asOf:signal.date,observedAt:stamp,tradingDates,
   metadata:history?.metadataByDate?.[signal.date]??history?.metadata
  });
 }

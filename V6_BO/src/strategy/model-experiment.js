@@ -13,29 +13,9 @@ const {validateExecutionRisk,executionCapacity}=require('../core/execution-risk'
 const {validateModelFilters,evaluateModelFilters}=require('./model-selection-conditions');
 const {scanUniverse}=require('./research-v2-universe-scanner');
 const {assertUnadjustedExecutionPriceBasis}=require('../core/historical-execution-price-basis');
-const {observedTime}=require('../core/research-calendar-source');
 const {barOwnersMatch}=require('./kline-bar-validation');
 
-// Explicit availability of a complete raw daily bar is causal evidence.
-// Omitted metadata is the original legacy research contract, not a verified
-// observation. Invalid or contradictory declared clocks must stay unknown.
-const RAW_KNOWLEDGE_CLOCKS=Object.freeze(['availableAt','knownAt','firstKnownAt','receivedAt','recordedAt','retrievedAt']);
-function rawAvailableAt(bar){
-  if(['complete','closed','isClosed','final'].some(key=>bar[key]===false))return Infinity;
-  const declared=RAW_KNOWLEDGE_CLOCKS.filter(key=>Object.hasOwn(bar,key));
-  if(!declared.length)return -Infinity;
-  const close=Date.parse(bar.date+'T15:00:00+08:00');
-  const times=declared.map(key=>{
-    const value=bar[key];
-    // Preserve this consumer's millisecond contract. Sub-ms timestamps cannot
-    // be rounded down to make a not-yet-known observation enter a cutoff.
-    if(typeof value==='string'&&/\.\d{4,}/.test(value))return NaN;
-    return observedTime(value);
-  });
-  // A source's earlier publication is weaker than a later actual receipt.
-  // No explicitly invalid clock may be erased by another valid alias.
-  return times.every(at=>Number.isFinite(at)&&at>=close&&at<=8e15)?Math.max(...times):Infinity;
-}
+const {dailyModelClock,receiptFields}=require('./model-evidence-clock');
 
 const defaultModels=['ridge','extraTrees','histBoost'];
 const supportedModels=[...defaultModels,'lightgbm','xgboost','lightgbmRanker'];
@@ -77,7 +57,7 @@ function modelExperiment(options) {
     const availability=[];
     for(const bar of stock.bars.slice(0,end+1)){
       assertUnadjustedExecutionPriceBasis(bar);
-      const known=rawAvailableAt(bar);
+      const known=dailyModelClock(bar,-Infinity,source==='simulated');
       availability.push(known);
       if(known===-Infinity)legacyRawBars++;else declaredRawBars++;
       if(![bar.open,bar.high,bar.low,bar.close,bar.volume].every(Number.isFinite) ||
@@ -155,7 +135,13 @@ function modelExperiment(options) {
       audit.accepted++;
     }
   }
-  if(x.length<40||trainingDays.size<20||!rows.length)throw Error('有效训练数据需至少40行、20个信号日，并有可评估样本');
+  if(x.length<40||trainingDays.size<20||!rows.length){
+    throw Error('有效训练数据需至少40行、20个信号日，并有可评估样本。'+
+      '实际训练 '+x.length+'/'+sampleAudit.training.considered+' 行、'+trainingDays.size+' 日，评估 '+
+      rows.length+'/'+sampleAudit.evaluation.considered+' 行；因原始日线可用时间排除训练 '+
+      (sampleAudit.training.rejected.RAW_WINDOW_NOT_KNOWN||0)+' 行、评估 '+
+      (sampleAudit.evaluation.rejected.RAW_WINDOW_NOT_KNOWN||0)+' 行。');
+  }
   const fit=spawnSync(process.env.V6_MODEL_PYTHON||'python3',[path.join(__dirname,'../../tools/fit-market-models.py')],{
     input:JSON.stringify({x,y,test,models,...(models.includes('lightgbmRanker')?{groups:[...trainingDays.values()]}:{})}),encoding:'utf8',timeout:180000,maxBuffer:128*1024*1024,
     env:{...process.env,OMP_NUM_THREADS:'1',OPENBLAS_NUM_THREADS:'1',MKL_NUM_THREADS:'1'}});
@@ -216,7 +202,7 @@ function modelExperiment(options) {
       target:'next-open-to-following-open-gross-return',splitDay,end,backtest,
       rawAvailability:{declaredBars:declaredRawBars,legacyUndeclaredBars:legacyRawBars,
         scope:'declared-daily-evidence-unverified',signalCutoff:'same-market-day-end',
-        knowledgeClocks:[...RAW_KNOWLEDGE_CLOCKS],clockPolicy:'latest-explicit-clock; invalid-clock-or-incomplete-bar-unavailable; undeclared-legacy-unverified',
+        knowledgeClocks:[...receiptFields],clockPolicy:'latest-explicit-clock; invalid-clock-or-incomplete-bar-unavailable; undeclared-legacy-unverified',
         trainingLabelCutoff:new Date(labelCutoff).toISOString(),purgedSignalSessions:2,
         verifiedExternal:false}},sampleAudit,
     valueSignalDays,trainingRows:x.length,trainingDays:trainingDays.size,lastTrainingLabelDate:dates[lastLabelDay],

@@ -15995,9 +15995,9 @@ function dailyPickRuntime(){
   return _dailyPickRuntime??=require('./src/server/daily-pick-runtime').createDailyPickRuntime({
     options:dailyPickOptions,enabled:()=>!isReplica()&&researchPrimary()&&decisionCenterEnabled(),
     session:marketDisplaySession,decision:()=>decisionCenterFor(true),indices:()=>marketRecovery().display().indexSeries||[],
-    collect:({symbol,provider})=>require('./src/server/stock-observation-job').runStockObservationJob({
+    collect:({symbol,provider},{authorize})=>require('./src/server/stock-observation-job').runStockObservationJob({
       symbol,provider,historyDays:120,includeContext:false,includeFinancials:false,trigger:'decision-review-history'
-    },{...stockObservationOptions(),jobGroup:'automatic'}),
+    },{...stockObservationOptions(),jobGroup:'automatic'},{authorize}),
     job:require('./src/server/research-workspace-job').runWorkspaceJob
   });
 }
@@ -16017,7 +16017,8 @@ function decisionBackground(){
       if(!authorize())throw Error('后台采集权限已失效');
       const result=await require('./src/server/stock-observation-job').runStockObservationJob({symbol:code,provider:'auto',historyDays:120,
         includeContext:false,includeFinancials:true,trigger:'decision-center-financial-refresh'},
-        {...stockObservationOptions(),jobGroup:'automatic'});
+        {...stockObservationOptions(),jobGroup:'automatic'},
+        {authorize:()=>authorize()&&!isReplica()&&researchPrimary()&&decisionCenterEnabled()});
       if(authorize())decisionFinancialReader().invalidate(code);return result;
     }
   }));
@@ -25407,8 +25408,9 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       input={symbol:b.symbol,provider:b.provider??'auto',historyDays:b.historyDays??120,includeContext:true,includeFinancials:true,research36Config:b.config??{}};
     }catch{return reply(422,{ok:false,error:'股票、来源、长度或研究配置无效'});}
     // One bounded existing worker owns capture, provider budgets and immutable archives.
-    return require('./src/server/stock-observation-job').runStockObservationJob(input,stockObservationOptions())
-      .then(result=>reply(result.ok?200:422,result));
+    return require('./src/server/stock-observation-job').runStockObservationJob(input,stockObservationOptions(),
+      {authorize:()=>isEditorReq(req,req.__tok)})
+      .then(result=>reply(result.ok?200:result.httpStatus||422,result));
   }
   if(p==='/api/research/strategy36'){
     res.setHeader('Cache-Control','no-store');
@@ -25489,8 +25491,9 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if(!['GET','POST'].includes(req.method))return reply(405,{ok:false,error:'仅允许GET或POST'});
     if(Buffer.byteLength(body||'','utf8')>8192)return reply(413,{ok:false,error:'板块请求超过8KiB'});
     let input={};if(req.method==='POST')try{const b=JSON.parse(body||'{}');if(!b||Array.isArray(b)||typeof b!=='object')throw Error();input={boards:b.boards};}catch{return reply(400,{ok:false,error:'需要板块选择对象'});}
-    return require('./src/server/stock-observation-job').runStockObservationJob(input,{...stockObservationOptions(),action:req.method==='GET'?'read-public-sectors':'capture-public-sectors'})
-      .then(result=>reply(result.ok?200:422,result));
+    return require('./src/server/stock-observation-job').runStockObservationJob(input,{...stockObservationOptions(),action:req.method==='GET'?'read-public-sectors':'capture-public-sectors'},
+      req.method==='POST'?{authorize:()=>isEditorReq(req,req.__tok)}:{})
+      .then(result=>reply(result.ok?200:result.httpStatus||422,result));
   }
   if (['/api/research/observe-stock','/api/research/stock-observations','/api/research/sector-capture-relations'].includes(p)) {
     if(!requireEditor(res,req.__tok,req))return;
@@ -25509,7 +25512,8 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if(!b||typeof b!=='object'||Array.isArray(b))return reply(400,{ok:false,error:'需要股票研究参数对象'});
     if(p==='/api/research/sector-capture-relations')return require('./src/server/stock-observation-job').runStockObservationJob({sectorIds:b.sectorIds},{...options,action:'sector'}).then(result=>reply(result.ok?200:422,result));
     const input={symbol:b.symbol,provider:b.provider??'auto',historyDays:b.historyDays??120,includeContext:b.includeContext??false,sectorCode:b.sectorCode};
-    return require('./src/server/stock-observation-job').runStockObservationJob(input,options).then(result=>reply(result.ok?200:422,result));
+    return require('./src/server/stock-observation-job').runStockObservationJob(input,options,
+      {authorize:()=>isEditorReq(req,req.__tok)}).then(result=>reply(result.ok?200:result.httpStatus||422,result));
   }
   if (['/api/research/linked-intelligence','/api/research/stock-memory','/api/research/public-context'].includes(p)) {
     if(!requireEditor(res,req.__tok,req))return;

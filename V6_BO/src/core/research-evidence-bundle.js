@@ -127,11 +127,11 @@ function readState(root,id,{asOf,hash:wantedHash,financialsOnly=false}={}){
  for(const name of objectNames)if(!referenced.has(name))loadObject(dirs.objects,name,id);
  return {...dirs,count:metadata.length,objectCount:objects.committed.length,totalBytes,lastReceipt:previous,metadata,latest};
 }
-function publish(dir,name,object,max){const serialized=encode(object);if(Buffer.byteLength(serialized)>max)throw Error('evidence object size limit');const file=path.join(dir,name),temp=file+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';let fd;
- try{fd=fs.openSync(temp,'wx',0o600);fs.writeFileSync(fd,serialized);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;fs.linkSync(temp,file);}catch(e){if(e.code==='EEXIST')return false;throw e;}finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(temp);}catch(e){if(e.code!=='ENOENT')throw e;}}
+function publish(dir,name,object,max,assertCurrent){const serialized=encode(object);if(Buffer.byteLength(serialized)>max)throw Error('evidence object size limit');const file=path.join(dir,name),temp=file+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';let fd;
+ try{fd=fs.openSync(temp,'wx',0o600);fs.writeFileSync(fd,serialized);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;assertCurrent?.();fs.linkSync(temp,file);}catch(e){if(e.code==='EEXIST')return false;throw e;}finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(temp);}catch(e){if(e.code!=='ENOENT')throw e;}}
  const d=fs.openSync(dir,'r');try{fs.fsyncSync(d);}finally{fs.closeSync(d);}return true;
 }
-function freezeResearchEvidenceBundle(root,input){
+function freezeResearchEvidenceBundle(root,input,assertCurrent){
  try{const clean=cleanInput(input),id=identity(clean.symbol,clean.provider),intakeHash=sha(clean);if(clean.decisionAt>Date.now())throw Error('future decision');directories(root,id,true);
   for(let retry=0;retry<5;retry++){
    const state=readState(root,id),same=state.metadata.find(r=>r.intakeHash===intakeHash);if(same)return {...loadObject(state.objects,same.hash,id),revision:same.revision,reused:true};
@@ -139,8 +139,8 @@ function freezeResearchEvidenceBundle(root,input){
    if(state.count>=MAX_EVENTS)throw Error('evidence revision capacity');const body={schemaVersion:1,mode:'research-evidence-bundle',...flags,...clean,recordedAt},hash=sha(body),object={...body,hash};
    const receipt={schemaVersion:1,revision:state.count+1,previousHash:state.lastReceipt?.receiptHash||null,hash,intakeHash,decisionAt:clean.decisionAt,recordedAt},record={...receipt,receiptHash:sha(receipt)};
    if(state.objectCount>=1000&&!fs.existsSync(path.join(state.objects,hash+'.json'))||Buffer.byteLength(encode(object))>MAX_OBJECT||state.totalBytes+Buffer.byteLength(encode(object))+Buffer.byteLength(encode(record))>MAX_TOTAL)throw Error('evidence byte capacity');
-   if(!publish(state.objects,hash+'.json',object,MAX_OBJECT)&&encode(loadObject(state.objects,hash,id))!==encode(object))throw Error('existing evidence object differs');
-   if(publish(state.receipts,String(receipt.revision).padStart(6,'0')+'.json',record,MAX_RECEIPT))return {...object,revision:receipt.revision,reused:false};
+   if(!publish(state.objects,hash+'.json',object,MAX_OBJECT,assertCurrent)&&encode(loadObject(state.objects,hash,id))!==encode(object))throw Error('existing evidence object differs');
+   if(publish(state.receipts,String(receipt.revision).padStart(6,'0')+'.json',record,MAX_RECEIPT,assertCurrent))return {...object,revision:receipt.revision,reused:false};
   }throw Error('evidence publication conflict');
  }catch{throw Error('研究证据冻结参数、时点、容量或完整性校验失败');}
 }

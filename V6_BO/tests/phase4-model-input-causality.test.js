@@ -70,4 +70,65 @@ test('same-session declared daily availability and legacy omission preserve exis
  const b=harness(),r=b.run(d);
  assert.equal(JSON.stringify(b.fits[0]),original);assert.equal(r.trainingRows,before.trainingRows);
  assert.equal(r.protocol.rawAvailability.declaredBars,520);assert.equal(r.protocol.rawAvailability.verifiedExternal,false);
+ assert.deepEqual(r.protocol.rawAvailability.knowledgeClocks,['availableAt','knownAt','firstKnownAt','receivedAt','recordedAt','retrievedAt']);
+ assert.equal(r.protocol.rawAvailability.clockPolicy,'latest-explicit-clock; invalid-clock-or-incomplete-bar-unavailable; undeclared-legacy-unverified');
+});
+
+test('native daily receipt aliases cannot bypass the existing raw feature or label cutoffs',()=>{
+ const keys=['knownAt','firstKnownAt','receivedAt','retrievedAt','recordedAt','revisedAt'];
+ for(const key of keys){
+  const h=harness(),d=fixture(),bar=d.stocks[0].bars[87];
+  bar.availableAt=bar.date+'T15:10:00+08:00';
+  bar[key]=d.tradingDates[d.splitDay]+'T00:00:00+08:00';
+  const r=h.run(d);
+  assert.equal(r.trainingRows,129,key);
+  assert.equal(r.sampleAudit.training.rejected.LABEL_NOT_KNOWN_BEFORE_SPLIT,1,key);
+  assert.equal(r.protocol.rawAvailability.declaredBars,1,key);
+ }
+ const h=harness(),d=fixture();
+ for(const bar of d.stocks[0].bars)bar.knownAt=d.tradingDates.at(-1)+'T16:05:00+08:00';
+ const r=h.run(d);
+ assert.equal(r.sampleAudit.training.rejected.RAW_WINDOW_NOT_KNOWN,26);
+ assert.equal(r.sampleAudit.evaluation.rejected.RAW_WINDOW_NOT_KNOWN,15);
+ assert.equal(r.protocol.rawAvailability.declaredBars,104);
+ assert.equal(r.protocol.rawAvailability.legacyUndeclaredBars,416);
+ assert.equal(r.latest.length,5);
+});
+
+test('declared null, invalid and contradictory clocks never become a legacy sample',()=>{
+ for(const patch of [
+  {availableAt:null,knownAt:'valid'}, {knownAt:null,availableAt:'valid'},
+  {retrievedAt:'2025-02-30T16:00:00+08:00'}, {recordedAt:'invalid'},
+  {sourceTimestamp:'valid'}, {revisedAt:'valid'}, {observedAt:'valid',receivedAt:'early'},
+  {receivedAt:'late',recordedAt:'valid'}
+ ]){
+  const h=harness(),d=fixture(),bar=d.stocks[0].bars[59];
+  for(const [key,value] of Object.entries(patch))
+   bar[key]=({valid:bar.date+'T16:00:00+08:00',early:bar.date+'T15:10:00+08:00',late:bar.date+'T18:00:00+08:00'})[value]??value;
+  const r=h.run(d);
+  assert.equal(r.sampleAudit.training.rejected.RAW_WINDOW_NOT_KNOWN,26,JSON.stringify(patch));
+  assert.equal(r.protocol.rawAvailability.declaredBars,1);
+ }
+});
+
+test('withdrawn, unfinished or malformed raw evidence stays excluded even without a legacy clock',()=>{
+ for(const patch of [{complete:false},{isClosed:null},{quality:null},{quality:{usable:null}},
+   {final:false},{retracted:true},{status:'withdrawn'},{sourceConflict:true},
+   {availableAt:'valid',receivedAt:'valid',revisedAt:'later'},
+   {knownAt:'valid',firstKnownAt:'later'}]){
+  const h=harness(),d=fixture(),bar=d.stocks[0].bars[59];
+  for(const [key,value] of Object.entries(patch))
+   bar[key]=value==='valid'?bar.date+'T15:10:00+08:00':value==='later'?bar.date+'T15:20:00+08:00':value;
+  const r=h.run(d);
+  assert.equal(r.sampleAudit.training.rejected.RAW_WINDOW_NOT_KNOWN,26,JSON.stringify(patch));
+  assert.ok(h.scans.every(group=>!group.includes('600000')));
+ }
+});
+
+test('the explicitly selected simulated legacy input preserves simulation provenance without overriding a withdrawal',()=>{
+ const d=fixture();
+ for(const b of d.stocks[0].bars)Object.assign(b,{source:'simulated',simulated:true,quality:{simulated:true}});
+ assert.equal(harness().run(d).trainingRows,130);
+ d.stocks[0].bars[59].withdrawn=true;
+ assert.equal(harness().run(d).trainingRows,104);
 });

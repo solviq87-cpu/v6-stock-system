@@ -1,0 +1,114 @@
+{
+  "README.md": {
+    "bytes": 10850,
+    "sha256": "99ac9f80fbdde615805cc461f7f8129439e5db70aeb9b9df04aebbea17852ccf"
+  },
+  "batch2-combined.tap.gz": {
+    "bytes": 4062,
+    "sha256": "acd5469f5327226c67a22ed9c71564afd65e17edd51036e453e4f2e453aaab17"
+  },
+  "controls-after.json": {
+    "bytes": 600,
+    "sha256": "413718d1288b7a9223d054c444f64c90849d06292714a26528f44f4dc4fe2436"
+  },
+  "controls-before.json": {
+    "bytes": 550,
+    "sha256": "d5613f6913d69afb01d1a9b1dfbae8d31fd0bda593aa0424bee9ce11611e8a10"
+  },
+  "controls-replay.cjs": {
+    "bytes": 2846,
+    "sha256": "140601b3a23b4180050c9b7ca09372f5868be1df3979753ae1cc261e091927c1"
+  },
+  "fingerprint-after.tap.gz": {
+    "bytes": 2876,
+    "sha256": "77653e7138380a7d8caa2db3efa088b7328a35cc8fa95dc4df192e382c7dd65d"
+  },
+  "fingerprint-before.tap.gz": {
+    "bytes": 1756,
+    "sha256": "56f54d010ef5e3db67dff471bfa57a06a87b03ebffcec7524fea7b31de5e2c96"
+  },
+  "notice/baseline.tap.gz": {
+    "bytes": 589,
+    "sha256": "63dbff7c0d348caba49105c771e4ab5f2b55b8d9583b3ce6cd663b91283f4d84"
+  },
+  "notice/browser.json": {
+    "bytes": 819,
+    "sha256": "14d2eeb2daa89a03fa75afe5dade1e92e95fa3a8437569690da3662ba889654e"
+  },
+  "notice/evidence.json": {
+    "bytes": 2171,
+    "sha256": "f8274def7677794daef08cac3a40c86b16e2d31d911668ab627341a435dfc520"
+  },
+  "notice/notice-attempts-1366.png": {
+    "bytes": 178257,
+    "sha256": "6839d8c7999a2a616f805766b2a05d619a7164e3dac4b95338ce329c7572e8ec"
+  },
+  "notice/notice-attempts-390.png": {
+    "bytes": 80482,
+    "sha256": "1dcf7fd4f655410003e301234ee1d0d8277981d6a8c644d93cccbac472735e6c"
+  },
+  "notice/static.json": {
+    "bytes": 13188,
+    "sha256": "e3423874ed4dbed6c084757a11e7ca0718f5467ed351d19c26a93e9a326d35e5"
+  },
+  "notice/targeted.tap.gz": {
+    "bytes": 3214,
+    "sha256": "809e945e67ff0e16df08a4e737f58023338752ac9cd1df9afe649fef5f012b26"
+  },
+  "performance/fingerprint-evidence.zip": {
+    "bytes": 276836,
+    "sha256": "eeb99501095d84f7de5d958c41ec4fc926810a887812a32f351abd0211d70e8e"
+  },
+  "performance/immutable-evidence.md": {
+    "bytes": 5952,
+    "sha256": "d448e40ce0f04016a789c68bb8ca9ba2e76636a05c14cb2d0ed685d13623e849"
+  },
+  "performance/latency-analysis.md": {
+    "bytes": 6459,
+    "sha256": "dea896e7ab5313331219b2ca97f86876ee9c7b91387ed5a189390a482000a760"
+  },
+  "performance/latency-evidence.zip": {
+    "bytes": 255995,
+    "sha256": "a44d884273afada369ab0d1ad74cdd1ce9376561389ba6ad804744b99bec92d6"
+  },
+  "prior-task-crosswalk.json": {
+    "bytes": 427715,
+    "sha256": "d381586be8f8d6cdc83fb6a8563196e91e4a5d50708d479bd9db1cc3820dbe7c"
+  },
+  "stock-observation-authority/README.md": {
+    "bytes": 3220,
+    "sha256": "8d34276259c475cb44d48f0e30678cbc2611d7a257cd69d905367d900364831e"
+  },
+  "stock-observation-authority/baseline-red.tap.gz": {
+    "bytes": 547,
+    "sha256": "bdda4ce4d4dff317e95e6f84d07cb17269e428fffe9182dd394674c58c1053a4"
+  },
+  "stock-observation-authority/http-after.tap.gz": {
+    "bytes": 316,
+    "sha256": "a4bd1e99a54ae46fa3bc67458a90366ed35589f7ff8b023783ee7ec9abf7ca57"
+  },
+  "stock-observation-authority/http-before.tap.gz": {
+    "bytes": 1560,
+    "sha256": "4a9cd17258b3ba589cde85964a7c0ef45eaf009a3d23792b2b383adbbee65590"
+  },
+  "stock-observation-authority/node-22.16.0.tap.gz": {
+    "bytes": 10543,
+    "sha256": "22100efae237e526986eda167640d2f91f5e17cc272e80d768d42bda73196f2a"
+  },
+  "stock-observation-authority/node-22.6.0.tap.gz": {
+    "bytes": 3445,
+    "sha256": "e0a313e27a5d8754594aad619fbf4587efd0b2c534c76a33536a986df2dbdaaf"
+  },
+  "stock-observation-authority/replay-results.json": {
+    "bytes": 2928,
+    "sha256": "d2e6e2fccbae44cc1b208da68f1f8327edbff6458630593682496e7aca2b69ff"
+  },
+  "stock-observation-authority/replay.cjs": {
+    "bytes": 2599,
+    "sha256": "c11ff905a38e0779e8d4b4dd633961bc67d8b5df1989bcea284b8893505c69dd"
+  },
+  "stock-observation-authority/root-targeted.tap.gz": {
+    "bytes": 2482,
+    "sha256": "71f48b9f517092015ec9615768a31692e3085b7b957c90ab5a3d7dfb504d9aed"
+  }
+}

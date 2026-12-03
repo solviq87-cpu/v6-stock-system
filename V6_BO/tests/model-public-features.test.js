@@ -44,3 +44,18 @@ test('optional monetary liquidity inputs have fixed declared units for tree mode
  assert.equal(out.protocol.featureInputTransforms.amihud_illiq20_rmb.unit,'per-100-million-CNY');
  assert.ok(Number.isFinite(out.latest[0].scores.ridge));
 });
+
+test('public model feature uses the native signal receipt and independently checks the adjusted window',()=>{
+ const {publicFeaturesAt}=require('../src/strategy/model-public-features');
+ const d=fixture(),s=d.stocks[0],day=88,signal=s.bars[day];
+ const observe=()=>publicFeaturesAt(s,day,d.tradingDates,'public-trend-path-v1');
+ const expected=observe().values.qlib_sumd20;assert.ok(Number.isFinite(expected));
+ signal.knownAt=signal.availableAt;delete signal.availableAt;
+ assert.equal(observe().values.qlib_sumd20,expected);
+ const adjusted=s.factorHistory.bars[day];
+ adjusted.revisedAt=signal.date+'T15:20:00+08:00';
+ assert.equal(observe().values.qlib_sumd20,null);
+ adjusted.receivedAt=signal.date+'T15:21:00+08:00';
+ signal.recordedAt=signal.date+'T15:22:00+08:00';
+ assert.equal(observe().values.qlib_sumd20,expected);
+});

@@ -189,7 +189,7 @@ function readStockMemory(root,symbol,{asOf=Date.now(),limit=100}={}){
  for(const kind of ['direction','limitUp'])Object.assign(forwardValidation[kind],{legacyEvaluated:legacy.filter(o=>o.kind===kind).length,newProtocolEvaluated:current.filter(o=>o.kind===kind).length,evidenceScope:'historical-protocol-compatibility-summary'});
  return {schemaVersion:1,mode:'stock-intelligence-memory',...flags,symbol:String(symbol),asOf,totalRevisions:events.length,revisions:events.slice(-limit),frozenPredictionOutcomes:outcomes,forwardValidation,legacyForwardValidation:summarize(legacy),newProtocolForwardValidation:summarize(current)};
 }
-function appendSnapshot(root,{stock,context={},forecast=null,decisionAt}={}){
+function appendSnapshot(root,{stock,context={},forecast=null,decisionAt}={},assertCurrent){
  if(!Number.isSafeInteger(decisionAt)||decisionAt<=0||decisionAt>Date.now())throw Error('决策时点无效或位于未来');
  const s=normalizeStock(stock),observed=stamp(s.observedAt);if(!finite(observed)||observed>decisionAt||!s.source||!s.priceBasis)throw Error('历史来源、口径或原始采集时间缺失');
  if(encode(context).length>32768)throw Error('上下文超过上限');
@@ -208,7 +208,7 @@ function appendSnapshot(root,{stock,context={},forecast=null,decisionAt}={}){
   // Atomic no-overwrite publication is the compare-and-swap: concurrent writers
   // can build the same next revision, but only one may link it into the chain.
   // The loser gets EEXIST and can retry against the newly committed revision.
-  try{dest=fs.openSync(temp,'wx',0o600);fs.writeFileSync(dest,raw);fs.fsyncSync(dest);fs.closeSync(dest);dest=undefined;fs.linkSync(temp,file);}finally{if(dest!==undefined)fs.closeSync(dest);try{fs.unlinkSync(temp);}catch{}}
+  try{dest=fs.openSync(temp,'wx',0o600);fs.writeFileSync(dest,raw);fs.fsyncSync(dest);fs.closeSync(dest);dest=undefined;assertCurrent?.();fs.linkSync(temp,file);}finally{if(dest!==undefined)fs.closeSync(dest);try{fs.unlinkSync(temp);}catch{}}
   const d=fs.openSync(dir,'r');try{fs.fsyncSync(d);}finally{fs.closeSync(d);}
   return {revision:event.revision,eventHash:event.eventHash,reused:false,...flags};
 }

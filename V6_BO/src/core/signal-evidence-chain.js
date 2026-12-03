@@ -1,6 +1,10 @@
 'use strict';
 /** Immutable provenance envelope linking a strategy signal to a paper intent. */
 const crypto = require('node:crypto');
+// Only records created here have a detached, recursively frozen JSON payload.
+// Deserialized data and caller-frozen objects still require the full hash check.
+const sealedProductionEvidence = new WeakSet();
+const verifiedProductionEvidence = new WeakSet();
 const SYSTEMS = new Set(['fourteen-stock-pick','eight-character','gpt-five','python-three-round']);
 const sha256 = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function deepFreeze(value) { if (value && typeof value === 'object' && !Object.isFrozen(value)) { for (const child of Object.values(value)) deepFreeze(child); Object.freeze(value); } return value; }
@@ -118,12 +122,17 @@ function createProductionSignalEvidence(input) {
     risk:{text:text(input.risk?.text),stopLoss:text(input.risk?.stopLoss),invalidWhen:text(input.risk?.invalidWhen)},
     message:text(input.message),status:missing.length ? 'partial' : 'recorded',missingReasons:missing,canTrade:false});
   const evidenceFingerprint = sha256(payload);
-  return deepFreeze({...payload,signalId:evidenceFingerprint,evidenceFingerprint});
+  const evidence=deepFreeze({...payload,signalId:evidenceFingerprint,evidenceFingerprint});
+  sealedProductionEvidence.add(evidence);
+  return evidence;
 }
 function validateProductionSignalEvidence(evidence) {
   if (!evidence || evidence.schemaVersion !== 2 || evidence.mode !== 'production-signal-provenance' || evidence.canTrade !== false || !/^[a-f0-9]{64}$/.test(evidence.signalId || '') || !/^\d{6}$/.test(evidence.code||'') || !Number.isSafeInteger(evidence.triggerAt) || evidence.triggerAt<=0 || !['trigger','observation'].includes(evidence.recordKind) || !Array.isArray(evidence.conditions) || !Array.isArray(evidence.missingReasons) || !['partial','recorded'].includes(evidence.status)) return {ok:false,reason:'生产信号证据结构无效'};
+  if(verifiedProductionEvidence.has(evidence))return {ok:true,signalId:evidence.signalId};
   const {signalId,evidenceFingerprint,...payload} = evidence;
-  return signalId === evidenceFingerprint && sha256(payload) === evidenceFingerprint ? {ok:true,signalId} : {ok:false,reason:'生产信号证据指纹不匹配'};
+  if(signalId!==evidenceFingerprint||sha256(payload)!==evidenceFingerprint)return {ok:false,reason:'生产信号证据指纹不匹配'};
+  if(sealedProductionEvidence.has(evidence))verifiedProductionEvidence.add(evidence);
+  return {ok:true,signalId};
 }
 // Integrity is not semantic completeness or financial truth. Preserve legacy
 // archive hashes; report current review separately and never grant permissions.
