@@ -268,6 +268,60 @@
       ],
       "next": "Root rebinds final aggregate; original H02/H07 typed contracts will reuse the same native page. No duplicate capital collector or risk/financial engine.",
       "rollback": "Revert additive C06 reading/UI fields only; original archive/account/pressure/config/permissions unchanged."
+    },
+    {
+      "taskId": "C01",
+      "kind": "candidate-acceptance-correction",
+      "oldDevAuditIssueId": null,
+      "state": "candidate-correction-wired-targeted-passed",
+      "wholeTaskAccepted": false,
+      "baselineSha": "d60c38ecf196dd1e8b0537b823699d622afbc03b",
+      "problem": "Actual original synthetic PDF import/journal/privateHTTP assigned the2024 completed opinion to first-mentioned2025 ongoing audit; another company same-year completed opinion could also be assigned to issuer.",
+      "implementation": "Original auditStatement now requires exactly one declared annual year and direct accountant-to-this-company/that-year/financial-statements/completed-opinion wording. Original source excerpts/unknown conventions retained.",
+      "consumers": "Original unchanged sandbox/operator CLI/immutable journal/privateHTTP/native financial details; two additional marked synthetic PDFs exercise failure cases beside correct source.",
+      "before": {
+        "actualHttpConfirmed": true,
+        "actual": {
+          "auditOpinionType": "unqualified",
+          "auditPeriod": "2025"
+        },
+        "expected": "mixed2024/2025 source cannot bind completed opinion to2025",
+        "sourceEvidence": "External audit-multi-period-before.json + audit-multi-period-http.cjs",
+        "tests": 30,
+        "pass": 28,
+        "fail": 2,
+        "exitCode": 1
+      },
+      "after": {
+        "node": "22.6.0",
+        "tests": 133,
+        "pass": 133,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "exitCode": 0
+      },
+      "browser": {
+        "node": "22.16.0",
+        "viewports": [
+          1366,
+          390
+        ],
+        "originalSandboxAndSixMarkedSyntheticPdfs": true,
+        "extractTextInjected": false,
+        "mixedYearAndOtherIssuerTypesUnknown": true,
+        "correctSingleYearTypePreserved": true,
+        "allPriorFinancialFieldsPreserved": true,
+        "selectedEventScope": "actual deepest event card and selected paragraph; nonzero singleton type-field guard",
+        "externalRequests": 0,
+        "physicalDevice": false
+      },
+      "testHarnessCorrection": "The marked synthetic footer is a second raw excerpt with its own unknown fields. Assertions select the intended source paragraph inside the actual event card and require exactly one opinion field there; artifact directory prepared before tests so an output write cannot hide an earlier error. No assertion removed or softened.",
+      "cost": "Two source-line changes; no dependency/service/network/store/authority change. Test inputs expand4to6marked synthetic PDFs.",
+      "limitations": "Candidate source-reading correction only; not an old-dev audit defect count, complete auditor/entity/source validation or whole-task/system acceptance.",
+      "next": "Root absorbs exact correction and gives fresh integrated HEAD for H02/H07 original evidence-page UI only.",
+      "rollback": "Revert this candidate correction to inspect prior behavior in isolation; do not use the prior wrong typed opinion for research decisions."
     }
   ],
   "dedupReview": {

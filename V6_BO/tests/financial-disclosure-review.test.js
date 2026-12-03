@@ -121,6 +121,14 @@ test('C01 going-concern and emphasis source statements preserve explicit no, unk
  const conflict=auditReview('本公司2025年度审计报告指出，存在与持续经营相关的重大不确定性，但不存在与持续经营相关的重大不确定性。');
  assert.equal(conflict.goingConcernUncertainty,null);assert.equal(conflict.stage,'conflicting-source-words');
 });
+test('C01 a prior-year completed opinion cannot be assigned to another year whose audit is ongoing',()=>{
+ const s=auditReview('会计师对本公司2025年度财务报表的审计正在进行；会计师对本公司2024年度合并财务报表出具了标准无保留意见的审计报告。');
+ assert.equal(s.auditOpinionType,null);assert.equal(s.auditPeriod,null);assert.equal(s.auditConclusion,null);
+});
+test('C01 another company opinion in the same year does not certify this issuer opinion',()=>{
+ const s=auditReview('会计师对本公司2025年度财务报表的审计正在进行；会计师对乙公司2025年度合并财务报表出具了标准无保留意见的审计报告。');
+ assert.equal(s.auditOpinionType,null);assert.equal(s.auditConclusion,null);assert.notEqual(s.stage,'reported-audit-opinion');
+});
 
 function concentrationReview(line){
  const body='证券代码：600001\n示例公司2025年年度报告\n主要客户及供应商情况\n'+line+'\f';

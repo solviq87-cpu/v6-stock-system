@@ -439,7 +439,7 @@ const disclosureHeadings=[
 function auditStatement(quote,knownAt){
  const out={stage:'context-only',auditOpinionType:null,auditPeriod:null,emphasisMatter:null,goingConcernUncertainty:null,
   auditConclusion:null,auditorFirmChange:null,statementCertification:'source-text-only'};
- const text=compactText(quote),year=/20\d{2}(?=年度)/.exec(text)?.[0];
+ const text=compactText(quote),years=[...new Set([...text.matchAll(/20\d{2}(?=年度)/g)].map(m=>m[0]))],year=years.length===1?years[0]:null;
  // A source-literal opinion is not a certified opinion or a regulatory finding.
  // Do not transfer a subsidiary's, planned, quoted or period-less declaration.
  if(!time(knownAt)||!year||Date.parse(year+'-12-31T23:59:59.999+08:00')>knownAt||
@@ -448,7 +448,7 @@ function auditStatement(quote,knownAt){
   !/^(?:会计师|本公司|公司)/.test(text))return out;
  out.auditPeriod={kind:'declared-fiscal-year',year};
  const types={'标准无保留意见':'unqualified','无保留意见':'unqualified','保留意见':'qualified','否定意见':'adverse','无法表示意见':'disclaimer'};
- const opinions=[...text.matchAll(/出具(?:了)?(?:(?:包含|带有|带)(?:强调事项段|持续经营重大不确定性段)的)?(标准无保留意见|无保留意见|保留意见|否定意见|无法表示意见)(?:的)?审计报告/g)].map(m=>types[m[1]]);
+ const opinions=[...text.matchAll(/会计师对(?:本公司|公司)(?:的)?20\d{2}年度(?:合并|母公司)?财务报表出具(?:了)?(?:(?:包含|带有|带)(?:强调事项段|持续经营重大不确定性段)的)?(标准无保留意见|无保留意见|保留意见|否定意见|无法表示意见)(?:的)?审计报告/g)].map(m=>types[m[1]]);
  const unique=[...new Set(opinions)];out.auditOpinionType=unique.length===1?unique[0]:null;
  const noConcern=/不存在与持续经营相关的重大不确定性/.test(text);
  const concern=/存在与持续经营相关的重大不确定性/.test(text.replace(/不存在与持续经营相关的重大不确定性/g,''));
