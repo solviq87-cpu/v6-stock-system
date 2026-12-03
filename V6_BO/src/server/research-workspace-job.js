@@ -52,7 +52,7 @@ function runWorkspaceJob(payload,{authorize}={}){
 function runWorker(payload,authorize){
  return observation.trace.async('research.worker-dispatch',span=>new Promise(resolve=>{let worker,timer,done=false;
   const guarded=payload.guardWorkspaceWrite===true||['intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||
-    payload.action==='shortline'&&Boolean(payload.decisionPlan)||['manual-loop','evidence-workbench'].includes(payload.action)&&Boolean(payload.input);
+    payload.action==='shortline'&&(Boolean(payload.input)||Boolean(payload.decisionPlan))||['manual-loop','evidence-workbench'].includes(payload.action)&&Boolean(payload.input);
   const allowed=()=>{try{return typeof authorize==='function'&&authorize()===true;}catch{return false;}};
   if(guarded&&!allowed()){span.mark('blocked','BUSINESS_REJECTED');return resolve({ok:false,httpStatus:403,error:'编辑授权或主实例角色已变化，未开始研究写入'});}
   const lease=workerBudget.tryAcquire('research-workspace');
@@ -116,7 +116,9 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     catch(error){return diagnosticFailure(error);}
   }
   if(p.action==='shortline'){
+    if(p.input&&!authorizedCheckpoint())return {ok:false,httpStatus:403,error:'编辑授权或主实例角色已变化，未保存短线研究'};
     try{return await (await import('../research/shortline/store.mjs')).shortlineJob({...p,
+      ...(p.input?{beforeCommit:authorizedCheckpoint}:{}),
       ...(p.decisionPlan?{beforeDecisionCommit:authorizedCheckpoint}:{})});}
     catch(e){return {ok:false,httpStatus:e.httpStatus||503,error:e.httpStatus?e.message:'私有研究档案正忙或暂不可用，请重新读取'};}
   }

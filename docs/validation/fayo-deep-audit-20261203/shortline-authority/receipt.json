@@ -1,0 +1,75 @@
+{
+  "issueId": "AUD-QUANT-P0-001",
+  "severity": "P0",
+  "owner": "independent-deep-audit, root defensive repair after original auditor interruption",
+  "baselineSha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+  "localRepairBase": "cc68471c91f39dbdf5b8582cfc855ce755d6eadd + c726219ba2a4c922e9503fe0969236e850e96168",
+  "problem": "Original ordinary shortline HTTP jobs did not bind live request authorization; a queued approval could write and return private state after the device was revoked.",
+  "before": "Original complete isolated HTTP/worker, five original learning gates passed; new requests denied after device revocation but held approval returned200/ok, advanced version0→1 and changed research.json. Four new regression cases initially failed.",
+  "fix": [
+    "Bind original HTTP request authentication/primary-role/connection checks to original worker permit",
+    "Guard all original shortline input jobs at dispatch and worker entry",
+    "Revalidate original archive and prospective-trial publication at the real staged rename; preserve original CAS and five gates",
+    "Pass the same guard to native request-owned notice subscription/key and minute-shard publication",
+    "Recheck authorization before returning every original private shortline response; no revoked private state returned"
+  ],
+  "compatibility": [
+    "Trusted direct offline module calls without a supplied authorization callback retain their original contract",
+    "Original center/decision-specific gates, views, revision CAS, archive content and original authorized approval remain",
+    "No production account/config/credentials or strategy weights were changed by this repair"
+  ],
+  "precommitTests": {
+    "after-adjacent-node226.log": {
+      "tests": 48,
+      "pass": 48,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "after-adjacent-writes-node226.log": {
+      "tests": 41,
+      "pass": 41,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "after-bridge-node226.log": {
+      "tests": 20,
+      "pass": 20,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "testInterpretation": "Separate affected groups with overlap, not a combined unique-test count or whole-system acceptance. Added key/shard staged-revocation and authorized-owner positive control are independently verified in later groups.",
+  "newServices": 0,
+  "productionWrites": 0,
+  "externalMessages": 0,
+  "realTrades": 0,
+  "finalCombinedAcceptance": false,
+  "artifacts": [
+    {
+      "path": "before.log.gz",
+      "sha256": "c70e1decfb7966c2c6e7c0be038df8c4fd453d1278f4317887f3024938b21f40",
+      "decodedSha256": "21e14c56a01913ec2f75434025deafeba41baeade3cfebde7ac38e3672d4c382"
+    },
+    {
+      "path": "after-adjacent-node226.log.gz",
+      "sha256": "20aefcdaa02098c1257a45570126883e0bbc0e5fb622be60526aa8d937b61cfb",
+      "decodedSha256": "530abaed88b70b9922129c05263e1a89055fff3ae66507541a39df6bc71d5757"
+    },
+    {
+      "path": "after-adjacent-writes-node226.log.gz",
+      "sha256": "9cd1a69886d657f01de41f22bfeba44327bb61b2aceb1f34147b295c40940c5b",
+      "decodedSha256": "133d94e368b395a47ff517d873023f8df74d6494ca2c9027d3446f1b68949ec1"
+    },
+    {
+      "path": "after-bridge-node226.log.gz",
+      "sha256": "0ceba2ccc8993e0b93aa426cce649e7360152055485ad8780e6fb6c86781ac9a",
+      "decodedSha256": "c95283d9688e7e3518fdc91f0a5b85be9bdd4369455255aad0c66c6538f04245"
+    }
+  ]
+}

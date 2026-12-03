@@ -1,0 +1,49 @@
+{
+  "sourceSha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+  "sourceStatus": "",
+  "node": "v22.6.0",
+  "synthetic": true,
+  "actualOriginalHTTP": true,
+  "originalCandidateGates": [
+    {
+      "name": "训练集验证",
+      "status": "通过"
+    },
+    {
+      "name": "时间外验证",
+      "status": "通过"
+    },
+    {
+      "name": "样本外测试",
+      "status": "通过"
+    },
+    {
+      "name": "成本压力校验",
+      "status": "通过"
+    },
+    {
+      "name": "风险检查",
+      "status": "通过"
+    }
+  ],
+  "versionsBefore": 0,
+  "revokedDeviceCount": 1,
+  "newRevokedRequest": {
+    "http": 200,
+    "ok": null,
+    "locked": true
+  },
+  "inflightApproval": {
+    "http": 200,
+    "ok": true,
+    "version": 1,
+    "authorizedRole": "edit"
+  },
+  "versionsAfter": 1,
+  "oldArchiveHash": "4dbe0b2e9937f733028a7d54f32f95daaf083c651c38c65c94266628b8618e37",
+  "newArchiveHash": "e9e0b0b63d8d6bbb6d1253ded449c69da5d8002c27dc5b0fbaf31ae2cec028fd",
+  "archiveChanged": true,
+  "externalMessages": 0,
+  "realTransactions": 0,
+  "scope": "disposable original full server HTTP, original real worker and original persisted learning candidate/approval; delay only before worker to expose revocation race; real credentials/accounts untouched"
+}

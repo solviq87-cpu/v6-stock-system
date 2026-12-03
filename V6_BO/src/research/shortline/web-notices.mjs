@@ -27,7 +27,7 @@ function read(file,fallback){
     return JSON.parse(fs.readFileSync(fd,'utf8'));
   }finally{fs.closeSync(fd);}
 }
-const write=(f,data)=>files.atomicWrite(f,JSON.stringify(data));
+const write=(f,data,beforeCommit)=>files.atomicWrite(f,JSON.stringify(data),{beforeRename:beforeCommit});
 const ledger=dir=>path.join(dir,'research-notices-v1.json');
 const schedule=dir=>path.join(dir,'research-notices-schedule.json');
 const guarded=(dir,f)=>locks.withAccountLock(path.join(dir,'notice-delivery'),f);
@@ -43,7 +43,7 @@ function originEndpoint(value){
   if(!supported||u.protocol!=='https:'||u.username||u.password||u.port||u.hash)throw problem('当前浏览器推送服务尚未接入，可使用页面内提醒');
   return u.href;
 }
-function keyFor(root,create){
+function keyFor(root,create,beforeCommit){
   const dir=workspace.privateRoot(root,create),file=path.join(dir,'research-vapid-key-v1.json');
   const stored=read(file,null);
   if(stored)return stored;
@@ -53,13 +53,13 @@ function keyFor(root,create){
     const {privateKey}=generateKeyPairSync('ec',{namedCurve:'prime256v1'});
     const jwk=privateKey.export({format:'jwk'});
     const publicKey=Buffer.concat([Buffer.of(4),Buffer.from(jwk.x,'base64url'),Buffer.from(jwk.y,'base64url')]).toString('base64url');
-    const keys={jwk,publicKey};write(file,keys);return keys;
+    const keys={jwk,publicKey};write(file,keys,beforeCommit);return keys;
   });
 }
-export function noticeDeviceAction({root,dir,book,action,payload={},replica}){
+export function noticeDeviceAction({root,dir,book,action,payload={},replica,beforeCommit}){
   if(replica||!book||book==='demo')throw problem('设备通知仅在主实例正式研究账户中设置');
   if(!payload||typeof payload!=='object'||Array.isArray(payload))throw problem('设备参数无效');
-  if(action==='notice:key'&&!Object.keys(payload).length)return {publicKey:keyFor(root,true).publicKey};
+  if(action==='notice:key'&&!Object.keys(payload).length)return {publicKey:keyFor(root,true,beforeCommit).publicKey};
   if(action==='notice:bark-enable'||action==='notice:bark-disable'){
     const enable=action==='notice:bark-enable',field=enable?'key':'id';
     if(Object.keys(payload).length!==1||!Object.hasOwn(payload,field))throw problem('Bark 设备参数无效');
@@ -72,12 +72,12 @@ export function noticeDeviceAction({root,dir,book,action,payload={},replica}){
         if(data.devices.length>=8)throw problem('每个研究账户最多启用 8 台通知设备');
         data.devices.push({id,channel:'bark',key:payload.key,enabledAt:Date.now()});
       }else if(!enable)data.devices=data.devices.filter(d=>d.channel!=='bark'||d.id!==id);
-      write(ledger(safe),data);return {enabled:enable,devices:data.devices.length};
+      write(ledger(safe),data,beforeCommit);return {enabled:enable,devices:data.devices.length};
     });
   }
   if(!['notice:subscribe','notice:unsubscribe'].includes(action)||Object.keys(payload).some(k=>k!=='endpoint'))throw problem('通知操作无效');
   const endpoint=originEndpoint(payload.endpoint),id=hash(endpoint);
-  if(action==='notice:subscribe')keyFor(root,true);
+  if(action==='notice:subscribe')keyFor(root,true,beforeCommit);
   const safe=workspace.privateRoot(dir,true);
   return guarded(safe,()=>{
     const data=load(safe),existing=data.devices.find(d=>d.id===id);
@@ -86,7 +86,7 @@ export function noticeDeviceAction({root,dir,book,action,payload={},replica}){
       if(data.devices.length>=8)throw problem('每个研究账户最多启用 8 台通知设备');
       data.devices.push({id,endpoint,enabledAt:Date.now()});
     }
-    write(ledger(safe),data);return {enabled:action==='notice:subscribe',devices:data.devices.length};
+    write(ledger(safe),data,beforeCommit);return {enabled:action==='notice:subscribe',devices:data.devices.length};
   });
 }
 function gatewayStatus(code){
