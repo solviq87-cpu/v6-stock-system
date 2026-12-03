@@ -17,7 +17,7 @@ test('G06 缺失收益成对完整估计，覆盖不足保持 null 不填零',()
  assert.equal(r.status,'unknown');
  assert.equal(r.reason,'insufficient-pairwise-overlap');
  assert.ok(r.overlaps[0][1]<10,'honest overlap count');
- assert.ok(!JSON.stringify(r).includes('null,null,null,null,null,null,null,null,null,null,null,null')||true);
+ assert.equal(Object.hasOwn(r,'cov'),false,'insufficient overlap cannot publish an implicitly zero-filled covariance matrix');
  const ok=sampleCovariance(corrMatrix(3,60,0.5),{minOverlap:10});
  assert.equal(ok.status,'ok');
  assert.ok(ok.cov[0][0]>0);

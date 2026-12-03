@@ -245,12 +245,16 @@ test('73 bridges original archive amounts and complete aligned windows without i
   const {p,archive,events}=portfolioArchive(),before=copy(p),r=D.derivePortfolioArchiveEvidence(archive,events,p,{asOf:now});
   assert.deepEqual(p,before);assert.equal(r.input.candidates[0].liquidity.sampleCount,20);assert.equal(r.correlation.sampleCount,44);
   assert.equal(r.correlation.samplePolicy,'all-contiguous-nonoverlapping-windows');assert.equal(r.descriptiveBaseline.length,2);
+  assert.equal(r.covarianceDiagnostics.status,'descriptive-aligned-history');assert.equal(r.covarianceDiagnostics.sampleCount,r.correlation.sampleCount);
+  assert.equal(r.covarianceDiagnostics.source,r.correlation.source);assert.equal(r.covarianceDiagnostics.knownAt,r.correlation.knownAt);assert.equal(r.covarianceDiagnostics.horizonDays,r.correlation.horizonDays);
+  assert.equal(r.covarianceDiagnostics.weightsChanged,false);assert.ok(r.covarianceDiagnostics.comparisons.every(row=>row.diagnostics.psd));
   assert.ok(r.descriptiveBaseline.every(x=>x.expectedReturn===null&&x.volatility>0));assert.equal(r.input.candidates[0].estimate,undefined);
   assert.equal(D.researchPortfolioWeights(r.input,{asOf:now}).status,'no-adjust');assert.ok(r.missing.some(x=>x.includes('未冒充')));
 });
 test('73 archive bridge retains missing amounts and corporate-action uncertainty instead of dropping poor samples',()=>{
   const {p,archive,events}=portfolioArchive();archive.bars[44].amount=null;delete archive.bars[43].corporateAction;
   const r=D.derivePortfolioArchiveEvidence(archive,events,p,{asOf:now});assert.equal(r.correlation,null);assert.equal(r.input.candidates[0].liquidity,undefined);
+  assert.equal(r.covarianceDiagnostics,null,'incomplete original history cannot be filled from current quotes');
   assert.equal(r.liquidity.find(x=>x.symbol==='600000').averageDailyAmount,null);assert.ok(r.missing.some(x=>x.includes('人民币成交额')));
   const empty=D.derivePortfolioArchiveEvidence({scope:'demo',bars:archive.bars},events,p,{asOf:now});assert.equal(empty.correlation,null);assert.equal(empty.descriptiveBaseline.length,0);
 });
