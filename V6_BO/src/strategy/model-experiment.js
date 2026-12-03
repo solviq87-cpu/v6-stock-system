@@ -195,7 +195,7 @@ function modelExperiment(options) {
       target:'next-open-to-following-open-gross-return',splitDay,end,backtest,
       rawAvailability:{declaredBars:declaredRawBars,legacyUndeclaredBars:legacyRawBars,
         scope:'declared-daily-evidence-unverified',signalCutoff:'same-market-day-end',
-        knowledgeClocks:[...receiptFields],clockPolicy:'latest-explicit-clock; invalid-clock-unavailable; undeclared-legacy-unverified',
+        knowledgeClocks:[...receiptFields],clockPolicy:'latest-explicit-clock; invalid-clock-or-incomplete-bar-unavailable; undeclared-legacy-unverified',
         trainingLabelCutoff:new Date(labelCutoff).toISOString(),purgedSignalSessions:2,
         verifiedExternal:false}},sampleAudit,
     valueSignalDays,trainingRows:x.length,trainingDays:trainingDays.size,lastTrainingLabelDate:dates[lastLabelDay],
