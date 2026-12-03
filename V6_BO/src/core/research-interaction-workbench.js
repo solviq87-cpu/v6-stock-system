@@ -214,7 +214,7 @@ function tradeMarkers(state,symbol,asOf){
  }
  return out;
 }
-function readEvidenceGaps(roots,query,{now=Date.now()}={}){
+function readEvidenceGaps(roots,query,{now=Date.now(),similar=null}={}){
  only(query,['symbol','runId','asOf']);
  const {symbol,runId}=query,asOf=query.asOf??now;
  if(!time(asOf,now))throw Error('证据缺口查询时点无效');
@@ -226,7 +226,10 @@ function readEvidenceGaps(roots,query,{now=Date.now()}={}){
  }catch{}
  const projection=projectWorkspaceEvidence(events,selected,{asOf,newsReview});
  const needs=Explanation.evidenceNeeds(projection.selected);
+ const researchLayers=Explanation.buildResearchLayers({event:selected,review:projection.selected,asOf});
+ const counterEvidence=Explanation.buildCounterEvidence({event:selected,review:projection.selected,asOf,similar,layers:researchLayers});
  return {...projection,symbol,newsReferenceReviewStatus:newsReview.status,evidenceNeeds:needs.slice(0,200),
+  researchLayers,counterEvidence,
   evidenceNeedCount:needs.length,priorityMeaning:'对应原研究条件的证据优先级，不改变正式交易准入',
   correctionContext:{runId:selected?.hash??null,asOf,status:newsReview.status,correctionRequired:newsReview.correctionRequired===true,
    affectedConditionIds:newsReview.affectedConditionIds||[],references:newsReview.rows||[],originalConclusionPreserved:true,reanalysisPerformed:false}};
@@ -611,14 +614,17 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
  const {selected}=readRuns(root,input.symbol,input.runId,input.asOf);
  if(!selected)throw Error('封存研究不可用');
  const d=selected.data,model=createSingleModelInterface({adapter}),base={symbol:d.symbol,runId:selected.hash,asOf:input.asOf,question:input.question,kind:'model-generated',...flags};
- const review=readEvidenceGaps({root,newsRoot},{symbol:input.symbol,runId:input.runId,asOf:input.asOf});
+ // Reuse the original, bounded same-condition mature outcomes. No alternate
+ // similarity model, new fetch or additional language-model request.
+ const similar=authorize()?await similarSamples(root,{symbol:input.symbol,runId:input.runId,asOf:input.asOf}):null;
+ const review=readEvidenceGaps({root,newsRoot},{symbol:input.symbol,runId:input.runId,asOf:input.asOf},{similar});
  const certified=new Map((review.selected?.rows||[]).map(r=>[r.conditionId,r]));
  const baseline={kind:'original-deterministic-condition-review',runId:selected.hash,asOf:input.asOf,
   originalCounts:review.selected?.counts||null,evidenceNeedCount:review.evidenceNeedCount,originalConclusionPreserved:true,
   ruleWeightsChanged:false,source:'original-private-research-archive'};
  const comparison=(calls=0,details={})=>({elapsedScope:'model-request-and-output-validation',sameFrozenRun:true,sameCutoff:true,modelCalls:calls,modelCallsKind:'explicit-adapter-invocations-not-inference-certification',actualInferenceCertified:false,predictiveGainCertified:false,
   incrementalInformationCertified:false,financialCost:null,costReason:'没有可核验费用或实际模型资源回执',requestBytes:0,responseBytes:0,...details});
- const context={baseline,correctionContext:review.correctionContext};
+ const context={baseline,correctionContext:review.correctionContext,researchLayers:review.researchLayers,counterEvidence:review.counterEvidence};
  if(!model.status().configured)return {...base,...(authorize()?{...context,comparison:comparison()}:{}),status:'unconfigured',modelCalled:false,model:null,reason:'未配置语言模型，保留原规则解释'};
  // No source article, user free text, account data, instructions or raw
  // provider content is transmitted. The model receives only typed facts and
@@ -632,8 +638,11 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
   if(input.question==='history'||facts.length>=60||c.coverageOnly)continue;
   const refs=c.evidence;
   const assessed=certified.get(c.id);
+  const computation=review.researchLayers.computations.find(x=>x.conditionId===c.id);
+  const explicitScalar=finite(c.value)&&finite(c.threshold)&&['>','>=','<','<=','=','!='].includes(c.op);
+  const computedConflict=explicitScalar&&!computation||computation&&(computation.applicable===false||computation.consistentWithArchivedStatus===false);
   const id='R'+(facts.length+1),backed=['pass','fail'].includes(c.status)&&refs.length>0&&
-   assessed&&['support','opposition'].includes(assessed.status)&&!assessed.correctionRequired;
+   assessed&&['support','opposition'].includes(assessed.status)&&!assessed.correctionRequired&&!computedConflict;
   const evidenceStatus=refs.length?(backed?'observed':'incomplete'):'missing';
   // An unknown projection can retain its archived numeric display value even
   // when the source arrived after the cutoff. Do not transmit that value to a
@@ -646,8 +655,7 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
     refs:refs.map(e=>({id:e.id,source:e.source,knownAt:Math.max(e.availableAt,e.receivedAt),ref:e.evidenceRef}))});
  }
  if(input.question==='history'){
-  const similar=await similarSamples(root,{symbol:input.symbol,runId:input.runId,asOf:input.asOf});
-  for(const g of similar.groups.filter(g=>g.modeled>0).slice(0,20)){
+  for(const g of list(similar?.groups).filter(g=>g.modeled>0).slice(0,20)){
    const id='H'+(facts.length+1);
    facts.push({id,horizon:g.horizon,modeled:g.modeled,independentDays:g.independentDays,nonOverlappingWindows:g.nonOverlappingWindows,
     distinctSymbols:g.distinctSymbols,averageNetReturnPct:g.averageNetReturnPct,positiveFractionPct:g.positiveFractionPct,descriptiveOnly:true,individualPrediction:false});
@@ -669,8 +677,8 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
    historicalClose:validBar(last,selected,input.asOf)?{value:last.close,day:last.date,priceBasis:d.priceBasis}:null};
   const checked=Explanation.validateExplanation(x,{facts,citations,authority});
   if(!authorize())return {...base,status:'denied',modelCalled:true,model:r.model,reason:'模型回执后授权已变化，未返回私有内容'};
-  return {...base,...context,status:'completed',modelCalled:true,model:r.model,answer:checked.answer,
-   grounding:checked,comparison:measured(),citations:citations.filter(c=>x.citations.includes(c.id)),
+  const accepted={...base,status:'completed',modelCalled:true,model:r.model,answer:checked.answer,grounding:checked,citations:citations.filter(c=>x.citations.includes(c.id))};
+  return {...accepted,...context,researchLayers:Explanation.buildResearchLayers({event:selected,review:review.selected,asOf:input.asOf,model:accepted}),comparison:measured(),
    reason:'模型定性文字未独立核实；结构字段仅与原封存程序值核对，原规则解释保留，不能用于执行'};
  }catch(error){
   if(!authorize())return {...base,status:'denied',modelCalled:true,model:model.status().model,reason:'模型回执后授权已变化，未返回私有内容'};
@@ -685,7 +693,10 @@ async function run(roots,query,input,{authorize=()=>false}={}){
  if(query.mode==='model-status'){only(query,['mode']);return modelStatus();}
  const {mode,...q}=query;
  if(mode==='replay')return readReplay(roots,q);
- if(mode==='evidence-gaps')return readEvidenceGaps(roots,q);
+ if(mode==='evidence-gaps'){
+  const scoped={...q,asOf:q.asOf??Date.now()},similar=await similarSamples(roots.root,scoped);
+  return readEvidenceGaps(roots,scoped,{similar});
+ }
  if(mode==='similar'){only(q,['symbol','runId','asOf']);return similarSamples(roots.root,q);}
  if(mode==='discipline'){only(q,['symbol','asOf']);return readDiscipline(roots,q);}
  throw Error('未知证据工作台读取');

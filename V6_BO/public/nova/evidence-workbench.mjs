@@ -221,6 +221,45 @@ function createFeedbackTools(ctx,{run,alive}){
  ctx.signal?.addEventListener('abort',()=>{turn++;busy=false;output.replaceChildren();controls();},{once:true});controls();
  return details('本人明确研究反馈',status,h('div',{class:'fy-inline'},read,reviewed,ignored),output);
 }
+export function researchLayerDetails(result,{run,asOf}={}){
+ const same=v=>v?.schemaVersion===1&&v.runId===run?.id&&v.symbol===run?.symbol&&v.asOf===asOf&&
+  stamp(v.decisionAt)&&v.decisionAt<=asOf&&v.canTrade===false&&v.canNotify===false;
+ const blocks=[],layers=result?.researchLayers,counter=result?.counterEvidence;
+ if(same(layers)&&layers.protocol==='sealed-research-layers-v1'&&layers.externalTruthCertified===false){
+  const observed=arr(layers.facts).slice(0,200).filter(f=>validHash(f.evidenceId)&&stamp(f.knownAt)&&f.knownAt<=layers.decisionAt);
+  blocks.push(details('事实、计算与研究推断',
+   note('以下是同一封存判断的原程序证据。来源字段与计算可核对；模型定性推断尚未独立核实，不授予交易权限。'),
+   details('原始或派生来源字段（非外部真实性认证）',...observed.map(f=>details((f.field||'原字段')+' · '+text(f.value),facts([
+    ['原证据节点',f.evidenceId],['原引用',f.sourceRef],['来源',f.source],['字段单位',f.unit||'未知'],['来源性质',f.origin],['首次可知',dateTime(f.knownAt)]])))),
+   details('可复算的原标量条件',...arr(layers.computations).slice(0,200).map(c=>{
+    const inputs=arr(c.inputs),ops={'>':(a,b)=>a>b,'>=':(a,b)=>a>=b,'<':(a,b)=>a<b,'<=':(a,b)=>a<=b,'=':(a,b)=>a===b,'!=':(a,b)=>a!==b},op=c.method?.operator;
+    const valid=c.method?.id==='original-condition-scalar-compare'&&c.method.version===1&&inputs.length===2&&Object.hasOwn(ops,op)&&
+     inputs.every(i=>finite(i.value)&&stamp(i.knownAt)&&i.knownAt<=layers.decisionAt)&&validHash(inputs[0].evidenceId)&&c.output?.unit==='boolean'&&c.output.value===ops[op](inputs[0].value,inputs[1].value);
+    return valid?details(c.conditionId,facts([['方法与版本',c.method.id+' / '+c.method.version],['原规则版本',c.ruleVersion],
+     ['表达式',String(inputs[0].value)+' '+op+' '+String(inputs[1].value)],['重算结果',c.output.value?'条件成立':'条件不成立'],['输出单位','布尔值'],
+     ['原状态一致',c.consistentWithArchivedStatus===true?'一致':'冲突，必须复核'],['单位适用性',c.applicable===false?'明确单位冲突':c.financialUnitCertified?'原字段单位一致':'原单位未明确，金融适用性未知'],
+     ...inputs.map((i,n)=>['输入'+(n+1)+'引用',i.sourceRef+' · '+(i.unit||'单位未知')+' · '+dateTime(i.knownAt)])])):note('该计算的原输入、方法或时点无效，保持未知。');
+   })),
+   details('研究推断与假设（未认证）',...arr(layers.inferences).slice(0,20).map(i=>details(i.origin||'研究推断',
+    note(typeof i.statement==='string'?i.statement:'未取得已接受的模型推断；仅显示原程序证据。'),
+    ...arr(i.assumptions).slice(0,20).map(a=>note('假设：'+a)),
+    note('引用范围：'+arr(i.basedOn).slice(0,20).map(e=>e.sourceRef).join('、')+'；不认证因果或预测效果。')))),
+   details('仍未知或不支持重算的项目',...arr(layers.unknowns).slice(0,200).map(u=>facts([['原条件',u.conditionId||'未匹配封存版本'],['原因',u.reason]]))),
+   facts([['原条件总数',layers.scope?.conditions],['字段 / 计算 / 未知总数',[layers.scope?.facts,layers.scope?.computations,layers.scope?.unknowns].map(text).join(' / ')],['展示截断',layers.scope?.truncated===true?'存在，详见原档案':'未截断']])));
+ }
+ const names={knownRisks:'已知风险',riskGate:'原硬风险条件',sectorDecline:'板块下跌',counterExamples:'同条件失败样本'};
+ if(same(counter)&&counter.protocol==='sealed-counter-evidence-v1'&&counter.allRisksRuledOut===false&&counter.confidence==='not-certified'&&
+  arr(counter.directions).length===4&&new Set(counter.directions.map(d=>d.id)).size===4&&counter.directions.every(d=>Object.hasOwn(names,d.id))){
+  blocks.push(details('四方向反证核验',note('已核验只指下面明确的原证据范围；未取得、部分覆盖或未观察到反证，都不能解释为没有风险。'),
+   ...counter.directions.map(d=>{
+    const valid=Number.isSafeInteger(d.expected)&&d.expected>0&&Number.isSafeInteger(d.checked)&&d.checked>=0&&d.checked<=d.expected&&Number.isSafeInteger(d.found)&&d.found>=0&&d.found<=d.checked;
+    return valid?details(names[d.id],facts([['核验状态',d.status==='checked-within-scope'?'已核对所列范围':d.status==='partial'?'部分覆盖':'未知'],['已核对 / 范围分母',d.checked+' / '+d.expected],['观察到反向证据',d.found],['核验范围',d.scope],['原证据已知时点',d.knownAt?dateTime(d.knownAt):'未知']]),
+     ...arr(d.observations).slice(0,60).map(o=>facts([['原字段或样本',o.field||o.conditionId||o.id||o.runId],['已知',o.known===true?'是':'未知'],['反向观察',o.opposition===true?'有':o.opposition===false?'本范围未观察到':'未知'],['原值',o.value??o.netReturnPct],['原单位',o.unit||'见原条件'],['来源引用',arr(o.sourceRefs).join('、')||'未知']])),
+     ...arr(d.unknownReasons).slice(0,20).map(v=>note(v)),d.observationsTruncated?note('存在未展开的原观察，不能把展示子集当全量。'):note('风险权限与正式实时门禁保持原逻辑。')):note(names[d.id]+'的范围计数无效，保持未知。');
+   })));
+ }
+ return blocks;
+}
 export function createModelTools(ctx,{run,asOf,question,alive=()=>true}={}){
  const output=h('div',{class:'fy-stack','aria-live':'polite'}),status=h('p',{class:'fy-muted'},'规则解释不依赖模型；外部模型状态未读取。');
  const valid=()=>alive()&&!ctx.signal?.aborted&&ctx.role==='edit';
@@ -269,6 +308,7 @@ export function createModelTools(ctx,{run,asOf,question,alive=()=>true}={}){
      ['自动重算','未执行；更正不能抹去原始历史']
     ])));
    }
+   blocks.push(...researchLayerDetails(r,{run,asOf}));
    output.replaceChildren(...blocks);
   }catch(error){if(valid()&&id===turn&&!controller.signal.aborted)status.textContent='模型调用失败；保留原规则解释。'+error.message;}
   finally{finish(id);}
