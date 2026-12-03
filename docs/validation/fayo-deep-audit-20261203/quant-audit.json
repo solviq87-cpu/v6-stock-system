@@ -535,7 +535,38 @@
           "V6_BO/src/core/investment-assistant-message.js": "97b650d0e3eb416d8cc3d36ee5f05b35237272f29fddb2d98249ea37b24e182a"
         }
       },
-      "latestSourceCheckpointSha": "0dec000831c08883de351a9fa5104c596b9c43aa"
+      "latestSourceCheckpointSha": "0dec000831c08883de351a9fa5104c596b9c43aa",
+      "conflictBooleanExtension": {
+        "baselineSha": "b79e905b66fe62b287a1ffabb01d7543a830517a",
+        "implementationPath": "V6_BO/src/core/quote-observation-view.js",
+        "consumers": [
+          "原watchConditionAlert→quoteSnapshotFields候选投影",
+          "原marketFrame→资金分析",
+          "原projectAssistantStock→资金可读标签"
+        ],
+        "before": {
+          "tests": 119,
+          "passed": 84,
+          "failed": 35,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-conflict-types-before.tap.gz",
+          "scope": "84已有正反例仍过，35个新增非布尔冲突别名失败"
+        },
+        "after": {
+          "tests": 274,
+          "passed": 274,
+          "failed": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "evidence": "evidence/quant-conflict-types-after.tap.gz"
+        },
+        "fix": "原既有quote的sourceConflict/quoteSourceConflict/conflict及funds的fundsSourceConflict/fundsConflict明确boolean声明非法时保守冲突，复用同一个invalidBooleanFlags，不扩展任意业务字段；投影仍沿既有sourceConflict保留拒绝。",
+        "compatibility": "三个报价和两个资金flag的false/未声明继续兼容；价格、来源、原时点和原资金值保留只读；没有源家族过滤、新权重、权限或外发。",
+        "sourceFingerprintAtSave": "af0111703d87a522e3695094748b6fbd7a101ea0b5f8767d6dc54a89b4ff7b0f"
+      }
     }
   ],
   "coverage": [
@@ -724,10 +755,10 @@
     }
   ],
   "currentSave": {
-    "baselineSha": "b46db7240bb5c7c1bf2de2d833e52bfa98955a3c",
-    "worktreeTargetedResult": "exact clean 0dec0008 Node22.6 451/451 targeted unique-file combination and original npm check passed; root final integration acceptance pending",
+    "baselineSha": "b79e905b66fe62b287a1ffabb01d7543a830517a",
+    "worktreeTargetedResult": "274/274 quote/funds conflict declarations and original consumers; exact source commit replay next",
     "commands": [
-      "node --test V6_BO/tests/quant-assistant-funds-contract.test.js V6_BO/tests/quant-funds-use-flag-types.test.js V6_BO/tests/quant-extended-factor-clocks.test.js V6_BO/tests/factor-evidence-gate.test.js V6_BO/tests/factor-feed-integration.test.js V6_BO/tests/factor-evidence-integration.test.js V6_BO/tests/factor-evidence-batch-isolation.test.js V6_BO/tests/extended-factor-fusion.test.js V6_BO/tests/factor-evidence-capture.test.js V6_BO/tests/investment-assistant-message.test.js V6_BO/tests/fayo-third-batch-quote-funds.test.js V6_BO/tests/fayo-third-batch-funds-monitor-evidence.test.js V6_BO/tests/sector-flow-semantics.test.js V6_BO/tests/ths-active-funds-integrity.test.js V6_BO/tests/funds-linkage-integrity.test.js V6_BO/tests/opportunity-radar.test.js"
+      "node --test V6_BO/tests/quant-quote-use-flag-types.test.js V6_BO/tests/quant-funds-use-flag-types.test.js V6_BO/tests/quant-assistant-funds-contract.test.js V6_BO/tests/quote-observation-view.test.js V6_BO/tests/cloud-quote-consumption-integrity.test.js V6_BO/tests/market-consumer-contract.test.js V6_BO/tests/shared-observation-contract.test.js V6_BO/tests/pool-quote-provenance.test.js V6_BO/tests/account-equity-evidence.test.js V6_BO/tests/manual-holding-risk-watch.test.js V6_BO/tests/recommendation-evidence-review.test.js V6_BO/tests/fayo-third-batch-quote-funds.test.js V6_BO/tests/investment-assistant-message.test.js V6_BO/tests/fayo-third-batch-funds-monitor-evidence.test.js V6_BO/tests/sector-flow-semantics.test.js V6_BO/tests/ths-active-funds-integrity.test.js V6_BO/tests/funds-linkage-integrity.test.js V6_BO/tests/opportunity-radar.test.js"
     ],
     "counts": {
       "confirmedP1": 3,

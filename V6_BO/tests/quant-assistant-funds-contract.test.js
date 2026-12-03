@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {projectAssistantStock}=require('../src/core/investment-assistant-message');
 const now=Date.parse('2026-12-03T10:00:00+08:00');
 const row=()=>({code:'600000',mainInflow:100,fundsSource:'ths',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',fundsSourceTimestamp:now-1000,fundsRetrievedAt:now,volume:2000,amount:20000});
-for(const field of ['simulated','mock','fixture','synthetic','imported','fundsSynthetic'])for(const value of ['true','false',1,0,null])
+for(const field of ['simulated','mock','fixture','synthetic','imported','fundsSynthetic','fundsSourceConflict','fundsConflict'])for(const value of ['true','false',1,0,null])
  test('original assistant cannot label '+field+'='+JSON.stringify(value)+' as a documented supplier funds estimate',()=>{
   const funds=projectAssistantStock({...row(),[field]:value},{now}).fundsActivity;
   assert.equal(funds.kind,'unknown');assert.equal(funds.value,null);assert.equal(funds.currentValue,null);
