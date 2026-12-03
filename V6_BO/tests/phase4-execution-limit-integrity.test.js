@@ -129,13 +129,14 @@ test('stage4 B02 exact rounding preserves supplied percentages and does not cert
   'an explicit observed boundary remains authoritative rather than being silently recomputed');
  assert.equal(both({date:'2026-12-03',open:.02,corporateAction:{referenceClose:.02}},prior,{market:'main',code:'600000'},'buy').boundary,.03);
  for(const close of [.025,Number.MAX_SAFE_INTEGER/10])
-  assert.equal(both({date:'2026-12-03',open:.02},{close},{market:'main',code:'600000'},'buy').blocked,true);
+  assert.equal(both({date:'2026-12-03',open:.02},{close},{market:'main',code:'600000',priceBasis:'unadjusted'},'buy').blocked,true);
 });
 
 test('browser retains the exact existing shared historical-session implementation',()=>{
  const root=path.resolve(__dirname,'../..');
  assert.deepEqual(fs.readFileSync(path.join(root,'V6_BO/src/strategy/historical-session.js')),fs.readFileSync(path.join(root,'V6_WEB/src/vendor/historical-session.js')));
  assert.deepEqual(fs.readFileSync(path.join(root,'V6_BO/src/core/a-share-price-limit.js')),fs.readFileSync(path.join(root,'V6_WEB/src/core/a-share-price-limit.js')));
+ assert.deepEqual(fs.readFileSync(path.join(root,'V6_BO/src/core/historical-execution-price-basis.js')),fs.readFileSync(path.join(root,'V6_WEB/src/core/historical-execution-price-basis.js')));
 });
 
 test('historical snapshots use the signal-day limit and exemption flags with future rows isolated',()=>{
