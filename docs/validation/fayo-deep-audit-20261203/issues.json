@@ -5,7 +5,7 @@
   "inheritedFix": "0436ae96已修view=declared精确字符串计数；原问题与本次scope/timing补缺分开",
   "newConfirmedDefects": {
     "P0": 0,
-    "P1": 0,
+    "P1": 1,
     "P2": 2,
     "P3": 0
   },
@@ -55,7 +55,7 @@
       "trigger": "HTTP403含code:0、429含矛盾业务别名、400含timeout文本时response.ok=false导致payload=null",
       "impact": "真实发送状态误报gateway-rejected；既有去重仍抑制重发，未发现账户泄漏或重复发送",
       "fix": "读取200–499 JSON并交既有统一分类器；无JSON四百段仍明确拒绝，2xx无JSON与5xx保持未知",
-      "state": "fixed-targeted-precommit",
+      "state": "fixed-targeted-exact-commit",
       "testCommands": [
         "node --test V6_BO/tests/private-risk-feishu-delivery.test.js V6_BO/tests/private-risk-escalation-identity.test.js V6_BO/tests/private-risk-journal-monitor.test.js V6_BO/tests/private-risk-monitor-identity.test.js V6_BO/tests/feishu-receipt.test.js"
       ],
@@ -66,8 +66,42 @@
       ],
       "result": "原反例exit1：gateway-rejected != pending-unknown；修复后28/28，含真实localhost HTTP403+JSON、持久预留、重试幂等和响应隐私",
       "limits": "全部为隔离传输/夹具，没有对真实飞书通道外发；不认证手机送达",
-      "next": "精确提交后重跑28项并推送；最终组合复核",
-      "rollback": "仅撤销sender解析/新增测试；保留合法私密去重记录与原配置，禁止重置历史"
+      "next": "最终组合SHA全量由总管集中执行",
+      "rollback": "仅撤销sender解析/新增测试；保留合法私密去重记录与原配置，禁止重置历史",
+      "sourceSha": "0b1be9237baab847200798abf543b61563b6a29c"
+    },
+    {
+      "issueId": "AUD-P1-001",
+      "workline": "independent-deep-audit",
+      "baselineSha": "0b1be9237baab847200798abf543b61563b6a29c",
+      "severity": "P1",
+      "title": "现行网关成功流水无法进入原收盘结果复盘",
+      "files": [
+        "V6_BO/src/core/pushed-outcome-review.js:41",
+        "V6_BO/server.js:10928",
+        "V6_BO/server.js:11007"
+      ],
+      "consumer": [
+        "server sendOutcomesReport→createPushedOutcomeReviewTask",
+        "V6_BO/scripts/pushed-outcome-review.js",
+        "原收盘结果JSON/日报"
+      ],
+      "trigger": "当前pushAll生成✅ 网关已受理及私密别名且detail=accepted，原复盘预筛只准旧✅ 已送达或gateway-accepted",
+      "impact": "真实接受流水明明被投递投影承认，却被复盘忽略；全为新标签时原任务抛没有可核对记录，保留旧结果而无法纳入新股票",
+      "fix": "补现行三种网关标签，仍逐行用既有投递投影验证accepted；缺回执/矛盾/不确定/安全验证码保持拒绝",
+      "state": "fixed-targeted-precommit",
+      "testCommands": [
+        "node --test V6_BO/tests/pushed-outcome-review.test.js V6_BO/tests/fayo-a-pushed-outcome-integrity.test.js V6_BO/tests/notification-delivery-view.test.js V6_BO/tests/feishu-self-test-history.test.js"
+      ],
+      "evidence": [
+        "evidence/pushed-outcome-before.json",
+        "evidence/pushed-outcome-before.txt",
+        "evidence/pushed-outcome-after.txt"
+      ],
+      "result": "反例14通过/2失败；修复后43/43，含原持久化任务实际文件和幂等；始终trainEligible=false/device未认证",
+      "limits": "不补写历史缺失特征或假造设备收到；现有结果库存不迁移，实际发送0条",
+      "next": "精确提交重验、推送；最终组合整机核对",
+      "rollback": "仅回退消费者标签兼容代码，保留原推送流水与合法复盘文件"
     }
   ],
   "crossReferences": [

@@ -86,13 +86,13 @@
     },
     {
       "id": 6,
-      "status": "pending",
-      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+      "status": "partial",
+      "scope": "仅真实回执/复盘标签链及对应反例，不是该节完整覆盖"
     },
     {
       "id": 7,
-      "status": "pending",
-      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+      "status": "partial",
+      "scope": "仅真实回执/复盘标签链及对应反例，不是该节完整覆盖"
     },
     {
       "id": 8,
@@ -116,8 +116,8 @@
     },
     {
       "id": 12,
-      "status": "pending",
-      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+      "status": "partial",
+      "scope": "仅真实回执/复盘标签链及对应反例，不是该节完整覆盖"
     },
     {
       "id": 13,
@@ -131,8 +131,8 @@
     },
     {
       "id": 15,
-      "status": "pending",
-      "scope": "当前仅恢复与捕获断言，其他范围保留未验"
+      "status": "partial",
+      "scope": "仅真实回执/复盘标签链及对应反例，不是该节完整覆盖"
     },
     {
       "id": 16,
@@ -150,5 +150,28 @@
       "scope": "当前仅恢复与捕获断言，其他范围保留未验"
     }
   ],
-  "unreviewed": "生产账户/策略/通知/存储及全仓其他模块尚未按本专项完整读取；stage4独有文件由任务一负责，跨问题引用其台账"
+  "unreviewed": "生产账户/策略/通知/存储及全仓其他模块尚未按本专项完整读取；stage4独有文件由任务一负责，跨问题引用其台账",
+  "productionPathsRead": [
+    {
+      "files": [
+        "V6_BO/src/core/private-risk-feishu-delivery.js",
+        "V6_BO/src/core/feishu-receipt.js",
+        "V6_BO/scripts/private-risk-notify.js"
+      ],
+      "scope": "private digest transport, status classification and durable dedup",
+      "issue": "AUD-P2-002",
+      "verification": "28 targeted + actual localhost HTTP"
+    },
+    {
+      "files": [
+        "V6_BO/src/core/pushed-outcome-review.js",
+        "V6_BO/scripts/pushed-outcome-review.js",
+        "V6_BO/src/core/notification-delivery-view.js",
+        "V6_BO/server.js:10928,11007,12528"
+      ],
+      "scope": "current producer labels to original read-only close-outcome task/store",
+      "issue": "AUD-P1-001",
+      "verification": "43 targeted + original persisted task and actual localhost self-test"
+    }
+  ]
 }
