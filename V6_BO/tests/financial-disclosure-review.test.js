@@ -121,3 +121,60 @@ test('C01 going-concern and emphasis source statements preserve explicit no, unk
  const conflict=auditReview('本公司2025年度审计报告指出，存在与持续经营相关的重大不确定性，但不存在与持续经营相关的重大不确定性。');
  assert.equal(conflict.goingConcernUncertainty,null);assert.equal(conflict.stage,'conflicting-source-words');
 });
+
+function concentrationReview(line){
+ const body='证券代码：600001\n示例公司2025年年度报告\n主要客户及供应商情况\n'+line+'\f';
+ return review(body).disclosureReview.sections[0].statements[0];
+}
+test('C04 exact declared annual top-five ratios retain the correct sales or procurement denominator',()=>{
+ const customer=concentrationReview('本公司2025年度前五名客户合计销售金额占年度销售总额的比例为12.3400%。');
+ assert.equal(customer.stage,'reported-concentration-ratio');
+ assert.deepEqual(customer.concentrationStatement,{kind:'top-five-customer-sales',period:{kind:'declared-fiscal-year',year:'2025'},
+  numerator:'前五名客户合计销售金额',denominator:'年度销售总额',ratioPctDecimal:'12.34',unit:'percent',amountCnyDecimal:null,
+  accountingScope:null,relatedPartyRatioPctDecimal:null,identitiesVerified:false,statementCertification:'source-text-only'});
+ assert.equal(customer.verified,false);assert.equal(customer.amountCny,null);
+ const supplier=concentrationReview('本公司2025年度前五名供应商合计采购金额占年度采购总额比例为0%。');
+ assert.equal(supplier.concentrationStatement?.kind,'top-five-supplier-procurement');
+ assert.equal(supplier.concentrationStatement?.ratioPctDecimal,'0');assert.equal(supplier.concentrationStatement?.denominator,'年度采购总额');
+});
+test('C04 percentage endpoints preserve explicit zero and100 without inferring money or related-party disclosure',()=>{
+ for(const value of ['0','100','100.00000000']){
+  const row=concentrationReview('公司2025年度前五名客户合计销售金额占年度销售总额比例为'+value+'％。');
+  assert.equal(row.concentrationStatement?.ratioPctDecimal,value.startsWith('100')?'100':'0');
+  assert.equal(row.concentrationStatement?.relatedPartyRatioPctDecimal,null);assert.equal(row.concentrationStatement?.amountCnyDecimal,null);
+ }
+});
+test('C04 missing, negative, excessive, mixed-denominator and monetary quantities are not concentration percentages',()=>{
+ for(const line of ['本公司2025年度前五名客户合计销售金额占年度销售总额比例为-1%。',
+  '本公司2025年度前五名客户合计销售金额占年度销售总额比例为100.00000001%。',
+  '本公司2025年度前五名客户合计销售金额占年度销售总额比例未披露。',
+  '本公司2025年度前五名客户合计销售金额占年度销售总额比例为0万元。',
+  '本公司2025年度前五名客户合计销售金额占年度采购总额比例为10%。',
+  '本公司2025年度前五名供应商合计采购金额占年度销售总额比例为10%。',
+  '本公司2025年度前五名客户合计销售金额占年度销售总额比例为10。']){
+  assert.equal(concentrationReview(line).concentrationStatement??null,null,line);
+ }
+});
+test('C04 future, unspecified, multi-period, subsidiary, quoted, prospective or negated declarations remain unknown',()=>{
+ for(const line of ['本公司2027年度前五名客户合计销售金额占年度销售总额比例为10%。',
+  '本公司前五名客户合计销售金额占年度销售总额比例为10%。',
+  '本公司2024年度和2025年度前五名客户合计销售金额占年度销售总额比例分别为10%和20%。',
+  '本公司控股子公司2025年度前五名客户合计销售金额占年度销售总额比例为10%。',
+  '本公司2025年度前五名客户合计销售金额占年度销售总额比例为10%，子公司同期比例为20%。',
+  '转载称本公司2025年度前五名客户合计销售金额占年度销售总额比例为10%。',
+  '本公司预计2025年度前五名客户合计销售金额占年度销售总额比例为10%。',
+  '本公司2025年度前五名客户合计销售金额占年度销售总额比例并非10%。',
+  '本公司2025年度前五名客户合计销售金额占年度销售总额比例为10%，但该比例已撤回。']){
+  assert.equal(concentrationReview(line).concentrationStatement??null,null,line);
+ }
+});
+test('C04 incompatible same-period source declarations and section corrections quarantine the typed ratio',()=>{
+ const base='本公司2025年度前五名客户合计销售金额占年度销售总额比例为';
+ for(const suffix of ['20%。','10%。\n上述比例披露有误，已撤回。']){
+  const body='证券代码：600001\n示例公司2025年年度报告\n主要客户及供应商情况\n'+base+'10%。\n'+(suffix.startsWith('20')?base:'')+suffix;
+  const rows=review(body).disclosureReview.sections[0].statements;
+  assert.equal(rows[0].concentrationStatement??null,null);
+ }
+ const limited='本公司2025年度前五名客户合计销售金额占年度销售总额比例为10%。\n'+Array(8).fill('其他原文信息，无法据此排除未取得的更正。').join('\n');
+ assert.equal(concentrationReview(limited).concentrationStatement??null,null,'truncated source scope cannot supply a definite typed ratio');
+});
