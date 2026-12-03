@@ -1,5 +1,6 @@
 'use strict';
 const {observedTime}=require('../core/research-calendar-source');
+const {modelEvidenceClock}=require('./model-evidence-clock');
 const {aShareIdentity}=require('./kline-bar-validation');
 const own=(row,key)=>Object.prototype.hasOwnProperty.call(row,key);
 const instant=value=>typeof value==='string'&&/\.\d{4,}/.test(value)?NaN:observedTime(value);
@@ -14,12 +15,9 @@ function financialVisible(financials,symbol,close){
   const published=instant(f.publishedAt);
   if(!Number.isFinite(published)||published>close)return false;
   for(const field of ['code','symbol'])if(own(f,field)&&!sameIdentity(f[field],symbol))return false;
-  for(const field of ['knownAt','firstKnownAt','availableAt','receivedAt','recordedAt','retrievedAt','observedAt','sourceTimestamp']){
-    if(!own(f,field))continue;
-    const t=instant(f[field]);
-    if(!Number.isFinite(t)||t<published||t>close)return false;
-  }
-  return true;
+  // Publication-only legacy rows keep their declared cutoff; any actual
+  // local receipt, revision, withdrawal or invalid version uses the shared gate.
+  return modelEvidenceClock(f,published,published)<=close;
 }
 // Input is one eligible same-date universe. Cap coverage is required before trimming.
 function chinaValue(rows, date) {

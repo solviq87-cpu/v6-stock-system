@@ -1,0 +1,62 @@
+{
+  "source": "4fb9dff13b1045c79ec5856bacd85088012b1b4f",
+  "node": "22.16.0",
+  "originalFull": {
+    "tests": 13080,
+    "pass": 13077,
+    "fail": 3,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "durationMs": 630239.480641,
+    "result": "rejected",
+    "flatTopLevelTapRecords": 13076,
+    "countsSource": "Node final # tests/# pass summary includes four nested tests; flat 1.. count is reported separately"
+  },
+  "issues": [
+    {
+      "id": "staged-fill-directory-sync",
+      "kind": "runtime-durability-defect",
+      "producer": "V6_BO/src/core/paper-application-service.js stagedTransaction",
+      "consumer": "original authority publish and paper ledger",
+      "actual": "staging cleanup swallowed parent directory EIO before the authority publish",
+      "expected": "reject the fill, preserve previous authority and permit exactly one result after a valid retry",
+      "fix": "18515507182427a126ef9980756b202500bdaf38",
+      "test": "V6_BO/tests/cloud-authority-write-durability.test.js",
+      "targeted": {
+        "22.16": 37,
+        "22.6": 37,
+        "additionalAccountRisk": 53
+      },
+      "note": "original assertions retained; added separate post-rename fsync injection and publication witness"
+    },
+    {
+      "id": "diagnostic-producer-receipt",
+      "kind": "test-evidence-defect",
+      "producer": "runStoredEvolutionDiagnostics and original workspace journal",
+      "consumer": "buildEvolutionReport saved diagnosis matching",
+      "actual": "hand-constructed old test receipt omitted stage4InputsFingerprint, correctly rejected by the current reader",
+      "expected": "a receipt written by the actual producer can be reused only at matching original visible inputs; legacy missing-fingerprint records remain readable without reuse",
+      "fix": "09ff471247145d8f440d12fb9aa57336fee9b9bc",
+      "test": "V6_BO/tests/evolution-model-cache.test.js",
+      "targeted": 22,
+      "runtimeChanged": false
+    },
+    {
+      "id": "historical-import-finality-reason",
+      "kind": "validation-priority-defect",
+      "producer": "V6_BO/src/core/market-data-center.js validateImport",
+      "consumer": "original sync error and quarantined raw receipt",
+      "actual": "new generic knowledge validation obscured the original pre-close 15:10 explanation",
+      "expected": "preserve original source-time finality reason; all additional clock and completion validation still required before publication",
+      "fix": "fc7146f550decbb80ab609b2f560950c98ad97a3",
+      "test": "V6_BO/tests/fayo-d-history-import-integrity.test.js",
+      "targeted": {
+        "22.16": 50,
+        "22.6": 50
+      },
+      "note": "original assertion retained; additional real sync checks reason in raw quarantine and absence of output"
+    }
+  ],
+  "acceptance": "All repairs require a new exact combined SHA and the complete original gates; these targeted counts do not certify the final system."
+}

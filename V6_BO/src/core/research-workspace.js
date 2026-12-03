@@ -17,7 +17,7 @@ function codeVersion(){
   commit:/^[a-f0-9]{40}$/.test(process.env.V6_SOURCE_COMMIT||'')?process.env.V6_SOURCE_COMMIT:null};
 }
 function trace(){return require('./runtime-trace').createStageTrace();}
-function saveObservation(result,options,{requestId,stages=[]}={}){
+function saveObservation(result,options,{requestId,stages=[],beforeCommit}={}){
  const data=decision.buildWorkspaceDecision(result),root=rootOf(options);
  data.codeVersion=codeVersion();data.diagnostics=[...stages,...data.diagnostics];
  const identity=requestId||'capture_'+store.digest({observation:data.observationHash,bundle:data.bundleHash,asOf:data.asOf});
@@ -26,7 +26,7 @@ function saveObservation(result,options,{requestId,stages=[]}={}){
  // not silently register another cost/window contract at the later read time.
  data.evaluationProtocol=analytics.buildEvaluationProtocol(data,{recordedAt});
  let e;
- try{e=store.appendEvent(root,'analysis',data,{requestId:identity,now:recordedAt});}
+ try{e=store.appendEvent(root,'analysis',data,{requestId:identity,now:recordedAt,beforeCommit});}
  catch(error){
   // Another capture can publish this identical input after our unlocked read.
   // Rebuild only at the winner's original receipt, then let the same append
@@ -37,12 +37,12 @@ function saveObservation(result,options,{requestId,stages=[]}={}){
   if(!original||original.kind!=='analysis')throw error;
   const sameInput={...data,evaluationProtocol:analytics.buildEvaluationProtocol(data,{recordedAt:original.recordedAt})};
   if(store.digest({kind:'analysis',data:sameInput})!==original.inputHash)throw error;
-  e=store.appendEvent(root,'analysis',sameInput,{requestId:identity,now:original.recordedAt});
+  e=store.appendEvent(root,'analysis',sameInput,{requestId:identity,now:original.recordedAt,beforeCommit});
  }
  return {runId:e.hash,sequence:e.sequence,reused:e.reused,status:'saved',...store.FLAGS};
 }
-function saveDiagnostic(options,data){
- try{return store.appendEvent(rootOf(options),'diagnostic',{...data,asOf:Date.now()},{requestId:'job_'+crypto.randomBytes(16).toString('hex')}).hash;}catch{return null;}
+function saveDiagnostic(options,data,beforeCommit){
+ try{return store.appendEvent(rootOf(options),'diagnostic',{...data,asOf:Date.now()},{requestId:'job_'+crypto.randomBytes(16).toString('hex'),beforeCommit}).hash;}catch{return null;}
 }
 async function reviewStored(input,options,{read,beforeCommit}={}){
  const {symbol,provider,requestId,nativeEvidence}=input||{};

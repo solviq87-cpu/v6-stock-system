@@ -1,0 +1,533 @@
+{
+  "reviewType": "read-only original-row, source, consumer and evidence audit; no new tests, runtime changes, external transmissions or production certification",
+  "exactCode": {
+    "sha": "d624203cf4c278e9110ed9785fcd5cd7ab08aaa7",
+    "tree": "797b51c154efebe36fa4032055919e88dce35dae",
+    "parent704": "229be1d2a8bcf2334b302e81370c0306082b5da9",
+    "parent705": "ba0f935eccb92f9f71b0a0e35a21ba26413cb0a1",
+    "compositionReceipt": "/tmp/fayo-followup/combination/final-d624203cf4c2.YlPmeq/composition-identity.json"
+  },
+  "documentation": {
+    "reviewed705Head": "2de7c9c1b19a2f5d2837042ec0dd23773a5167dd",
+    "crosswalk": "docs/validation/fayo-prior-gaps-20261203/prior-task-crosswalk.json",
+    "identicalInheritedRowsInBoth": true,
+    "crosswalkCodeTreeSha256": "1d2d27ba8ee056e12c524caeff5a28194c0d2997b61e16d7b2d7161614ee2799",
+    "crosswalkReviewedDocsSha256": "e7ea3473550eeae7964ac5233d3dd8c01d7e855adbf968b1c6343eba3a32f9ed",
+    "reviewedDocFreezeStatus": "rejected-by-original-full-3-failures",
+    "reviewedDocRepairFreeze": {
+      "source": "d624203cf4c278e9110ed9785fcd5cd7ab08aaa7",
+      "tree": "797b51c154efebe36fa4032055919e88dce35dae",
+      "parents": [
+        "229be1d2a8bcf2334b302e81370c0306082b5da9",
+        "ba0f935eccb92f9f71b0a0e35a21ba26413cb0a1"
+      ],
+      "originalSourceHeads": {
+        "702": "4d331824bb0da96a21f612e6d61b66de64d745a0",
+        "703": "0fe133db32c1467186352cc301f74160bee45607",
+        "704": "51cea27f0ec77ebd28239fee3d8d07f5b7982c5c"
+      },
+      "repairs": [
+        "18515507182427a126ef9980756b202500bdaf38",
+        "09ff471247145d8f440d12fb9aa57336fee9b9bc",
+        "fc7146f550decbb80ab609b2f560950c98ad97a3"
+      ],
+      "status": "complete-original-gates-running",
+      "evidenceScope": "Only new final source receipts may certify this candidate. Prior freezeReview is historical and rejected. Per-row inherited statuses and all remaining requirements are preserved."
+    },
+    "importantCorrection": "原freezeReview.combinedSource=4fb9…，是已淘汰的一次检查点；其中性能数、CPU/HTTP效果和报告不证明d624。d624冻结树内旧README仍称4fb9为最终源码。后续文档已将4fb9显式标为三项失败并新增repairFreezeReview=d624，345行字段未变，不改变已测d624的运行树。最终报告同时标明文档头与运行源，并以d624的commands、性能回执、归档、测试、产物摘要作为各自证据。"
+  },
+  "scope": {
+    "originalIDsCompared": {
+      "S1": 65,
+      "S2": 136,
+      "S3": 144
+    },
+    "uniqueOriginalRows": 345,
+    "missingIDs": [],
+    "duplicatedIDs": [],
+    "originalStatusAndResidualMismatch": 0,
+    "ingestedStage3Files": [
+      "docs/validation/fayo-stage3/AD.tsv",
+      "docs/validation/fayo-stage3/BC.tsv",
+      "docs/validation/fayo-stage3/ENP.tsv",
+      "docs/validation/fayo-stage3/FLM.tsv",
+      "docs/validation/fayo-stage3/GHP.tsv",
+      "docs/validation/fayo-stage3/IJO.tsv",
+      "docs/validation/fayo-stage3/KPQR.tsv"
+    ],
+    "stage1Limit": "Public PR acceptance index retrieved this round; records earlier claims and gaps, not independently reproduced evidence or the full original instruction text.",
+    "stage2OriginalStatuses": {
+      "pending-verification": 123,
+      "partial-candidate": 10,
+      "partial-implementation": 3
+    },
+    "stage2HistoricalCompletedTrue": 0,
+    "acceptanceRule": "345是公开索引/台账行覆盖数。原状态和未验语义逐一保留；本次只读审查没有整项晋级。本表没有将每条直接判作完成或未实现。未被列为代表原ID的条目仍以逐行附表和原账本为准。"
+  },
+  "ownership": {
+    "702": "已复用原研究/金融/产品消费者。stage4初稿120行之后有领域补证，不能把所有research-*称离线或把算法名算入正式策略。",
+    "703": "只认独立审计问题及其同路径反例。持仓浏览器观测、私密飞书受理/收盘复盘、备份输出身份与恢复成员校验分开看；和702共同修复的AUD编号只算一次。",
+    "704": "准确组合与原整机/全量/产品构建；无现场或OOS材料的行不因工程绿色晋级。",
+    "705": "限本批归档指纹、当时可知时点、通知尝试、冻结对照修订、缺失日线补采及观察提交授权等具名路径。"
+  },
+  "additionalDomainLedgers": {
+    "financial-close": {
+      "assigned": 11,
+      "partialWired": 11,
+      "fullAccepted": 0
+    },
+    "product-close": {
+      "local-evidence-passed": 9,
+      "partial-evidence-limited": 1,
+      "finalAccepted": 0
+    }
+  },
+  "remaining": [
+    {
+      "id": "R1",
+      "scope": "原策略、四态证据、完整扫描分母与失败样本",
+      "originalIDs": [
+        "S1-12",
+        "S1-16",
+        "S1-25",
+        "S1-39",
+        "S1-42",
+        "S2-D08",
+        "S2-G06",
+        "S2-I03",
+        "S3-G01",
+        "S3-I03",
+        "S3-M01",
+        "S3-N01",
+        "S3-Q06"
+      ],
+      "producerAndConsumers": [
+        "ashare-strategy-lab/public/rules.mjs",
+        "V6_BO/src/core/native-strategy-daily-runner.js",
+        "V6_BO/src/core/daily-pick-review.js",
+        "V6_BO/public/nova/daily-pick-review.mjs"
+      ],
+      "verificationLedger": [
+        "docs/validation/fayo-opensource-20261202/condition-audit.tsv",
+        "docs/validation/fayo-stage3/IJO.tsv",
+        "docs/validation/fayo-stage3/ENP.tsv"
+      ],
+      "existingVerifiedScope": "规则台分支、四策略回放、首发现及对照变更各有局部证据；控制价和评分修订可追溯。",
+      "remainingEvidence": "condition-audit示例1.1仍需冻结情绪周期和当日题材身份。原N01记录共同可执行证券日为0；I03缺逐股完整扫描记录，尚不能给全市场漏报率或把人工条件计为自动命中。",
+      "responsibility": "#705控制档案维护；原条件和机会雷达负责人；#704组合联测。",
+      "nextEntry": "冻结实际自然交易日的扫描分母、证券/来源/原时点及风险对照，再在原雷达的昨日复盘核对入选和未入选。"
+    },
+    {
+      "id": "R2",
+      "scope": "量价特征、因果时点、排序及独立样本外评价",
+      "originalIDs": [
+        "S1-18",
+        "S1-19",
+        "S1-20",
+        "S1-21",
+        "S1-22",
+        "S1-39",
+        "S1-40",
+        "S1-41",
+        "S2-A08",
+        "S2-E01",
+        "S2-E08",
+        "S2-F01",
+        "S2-F06",
+        "S2-F08",
+        "S2-L07",
+        "S3-A08",
+        "S3-E01",
+        "S3-E02",
+        "S3-E03",
+        "S3-E04",
+        "S3-E06",
+        "S3-E07",
+        "S3-E08",
+        "S3-N07",
+        "S3-N08",
+        "S3-P04"
+      ],
+      "producerAndConsumers": [
+        "V6_BO/src/core/evolution-research-statistics.js",
+        "V6_BO/src/core/research-stage4-indicator-evidence.js",
+        "V6_BO/src/core/probability-reliability.js",
+        "V6_BO/src/strategy/model-experiment.js",
+        "V6_BO/public/nova/evolution-view.js"
+      ],
+      "verificationLedger": [
+        "docs/validation/fayo-stage4-20261203/indicator-wiring.md",
+        "docs/validation/fayo-stage4-20261203/label-maturity.md",
+        "docs/validation/fayo-stage4-20261203/statistical-boundaries.md",
+        "docs/validation/fayo-stage3/ENP.tsv"
+      ],
+      "existingVerifiedScope": "#702研究诊断实际消费9项指标；未来标签用最大候选窗口确定成熟日。#705修复严格模型时钟和日线完成状态，原审批及独立测试入口保留。",
+      "remainingEvidence": "事后取得的银行日线缺逐信号首次可用时间。未见足量、冻结参数、含失效/退市/停牌并带完整交易成本的独立持出窗；板位、时段、制度及数据质量分组也缺足够独立样本。高级模型和漂移效果继续离线。",
+      "responsibility": "#702研究/模型及原影子审批；#705模型时点；#704汇总。",
+      "nextEntry": "原研究进化工作台读取冻结诊断；研究者事前注册样本、预算和完整证券日分割，隔离重叠标签，在独立窗比较原四策略与简单基线。"
+    },
+    {
+      "id": "R3",
+      "scope": "实际成交、盘口与连板可成交性",
+      "originalIDs": [
+        "S1-15",
+        "S1-39",
+        "S2-B02",
+        "S2-D02",
+        "S2-D06",
+        "S2-O01",
+        "S2-O02",
+        "S2-O03",
+        "S2-O08",
+        "S3-B01",
+        "S3-B02",
+        "S3-B03",
+        "S3-B04",
+        "S3-B05",
+        "S3-B06",
+        "S3-B08",
+        "S3-P02"
+      ],
+      "producerAndConsumers": [
+        "V6_BO/src/core/microstructure-evidence-review.js",
+        "V6_BO/src/core/microstructure-cost-review.js",
+        "V6_BO/src/strategy/research-v2-position-ledger-backtest.js"
+      ],
+      "verificationLedger": [
+        "docs/validation/fayo-stage3/BC.tsv",
+        "docs/validation/fayo-stage4-20261203/account-close.md"
+      ],
+      "existingVerifiedScope": "隔离模拟运行、账户权限和成交约束已有各自证据。成本页有基于同期报价及低频估计的不同字段。",
+      "remainingEvidence": "缺合法连续逐笔/盘口队列、撮合顺序、跨来源会话连续性和实际成交/拒单费用；日K与封单金额不能确定排队位置或可成交收益。",
+      "responsibility": "原行情、盘口及账户负责人；#702制度研究；需合法数据方。",
+      "nextEntry": "同证券同制度的匿名逐笔样本→原盘口证据研究→按成交/无法成交分母分别核对，不改正式风控。"
+    },
+    {
+      "id": "R4",
+      "scope": "财报、公告、同业与修订的当时可知口径",
+      "originalIDs": [
+        "S1-17",
+        "S1-19",
+        "S2-C02",
+        "S2-C03",
+        "S2-C04",
+        "S2-G01",
+        "S2-G03",
+        "S3-C01",
+        "S3-C02",
+        "S3-C03",
+        "S3-C04",
+        "S3-C05",
+        "S3-C06",
+        "S3-C07",
+        "S3-C08",
+        "S3-M06"
+      ],
+      "producerAndConsumers": [
+        "V6_BO/src/core/fayo-e3-financial-table.js",
+        "V6_BO/src/core/evolution-market-evidence.js",
+        "V6_BO/src/research/shortline-pressure.js"
+      ],
+      "verificationLedger": [
+        "docs/validation/fayo-stage4-20261203/financial-close.json",
+        "docs/validation/fayo-stage4-20261203/financial-close.md",
+        "docs/validation/fayo-stage3/BC.tsv"
+      ],
+      "existingVerifiedScope": "#702的巨潮PDF章节、原文单位、商誉/权益未知值已进入原证据室、私有HTTP和双宽度页面；其财务域台账11项为局部接线，整项验收为0。",
+      "remainingEvidence": "缺完整披露版本与更正、减值和业绩承诺原文、股本/同业历史成员及退市覆盖、真实执行进度。不能由披露存在推出经营改善、审计结论或因果超额收益。",
+      "responsibility": "#702财报/公告域和原证据采购者；#703只复核相关缺陷；#704整机。",
+      "nextEntry": "操作员通过既有cninfo-document-import导入原PDF，按证券及首可知时间调用 /api/research/news-evidence，在 /#/lab/evidence 或 /m#/lab/evidence 对照页码和版本。"
+    },
+    {
+      "id": "R5",
+      "scope": "来源独立性、股票身份、跨市场和板块覆盖",
+      "originalIDs": [
+        "S1-05",
+        "S1-08",
+        "S1-09",
+        "S1-10",
+        "S1-14",
+        "S1-16",
+        "S2-D05",
+        "S2-G01",
+        "S2-G03",
+        "S2-G05",
+        "S2-G06",
+        "S3-D06",
+        "S3-D07",
+        "S3-F02",
+        "S3-F04",
+        "S3-F05",
+        "S3-F07",
+        "S3-M02",
+        "S3-M03",
+        "S3-M05"
+      ],
+      "producerAndConsumers": [
+        "V6_BO/src/core/data-source-lineage.js",
+        "V6_BO/src/strategy/sector-rotation-history.js",
+        "V6_BO/src/core/quote-observation-view.js",
+        "V6_BO/src/core/evolution-research-statistics.js"
+      ],
+      "verificationLedger": [
+        "docs/validation/fayo-stage4-20261203/crossasset-wiring.md",
+        "docs/validation/fayo-stage3/FLM.tsv",
+        "docs/validation/fayo-stage3/public-source-sample.json"
+      ],
+      "existingVerifiedScope": "#702七项跨资产原journal结果已有原worker与进化台消费者，缺资料显示未知。阶段三多源抽查限各自采样时点。",
+      "remainingEvidence": "缺合法完整在市/退市成员、概念有效日期、各字段来源独立性、自然盘中覆盖与迟到恢复分布；历史一次双源同价无法证明整日全部字段。",
+      "responsibility": "#702跨资产及原数据中心；#704市场运行；授权的数据方。",
+      "nextEntry": "按当日原证券与市场截面进入既有quote与sector档案，检查源血缘和最早/最晚时差；在热力图、轮动及详情复核原记录。"
+    },
+    {
+      "id": "R6",
+      "scope": "通知去重、授权、设备送达和更正",
+      "originalIDs": [
+        "S1-32",
+        "S1-33",
+        "S1-34",
+        "S1-35",
+        "S1-56",
+        "S2-J01",
+        "S2-J02",
+        "S2-J03",
+        "S2-J05",
+        "S2-J06",
+        "S3-F08",
+        "S3-J01",
+        "S3-J02",
+        "S3-J03",
+        "S3-J05",
+        "S3-J06",
+        "S3-J08",
+        "S3-O05",
+        "S3-O08"
+      ],
+      "producerAndConsumers": [
+        "V6_BO/src/core/private-risk-feishu-delivery.js",
+        "V6_BO/src/core/pushed-outcome-review.js",
+        "V6_BO/src/research/shortline/web-notices.mjs",
+        "V6_BO/public/nova/shortline/web-notices.mjs"
+      ],
+      "verificationLedger": [
+        "docs/validation/fayo-deep-audit-20261203/issues.json",
+        "docs/validation/fayo-stage4-20261203/notification-close.md",
+        "docs/validation/fayo-stage3/IJO.tsv"
+      ],
+      "existingVerifiedScope": "#703网关受理、私密通道及原推送收盘复盘的审计修复和#705短线通知原行的429→410回执是不同消费者。网关、设备送达、已读有不同证据。",
+      "remainingEvidence": "缺指定收件人的真实双飞书成功/失败/更正、iOS锁屏实际收到、恢复后游标和已读；站内浏览器读回与网关成功不能证明物理设备。",
+      "responsibility": "#703私密渠道及收盘复盘，#705短线通知；真实外发/设备由用户授权后执行。",
+      "nextEntry": "在原消息队列及已授权无敏感通知上绑定同一事件和device回执，/m#/lab/shortline-settings、飞书客户端和消息中心核对。"
+    },
+    {
+      "id": "R7",
+      "scope": "跨模块持久回执、故障、长负载及资源",
+      "originalIDs": [
+        "S1-04",
+        "S1-36",
+        "S1-38",
+        "S1-45",
+        "S1-47",
+        "S2-H02",
+        "S2-H05",
+        "S2-H06",
+        "S2-H07",
+        "S2-L03",
+        "S2-L04",
+        "S2-Q06",
+        "S3-F08",
+        "S3-H05",
+        "S3-H07",
+        "S3-H08",
+        "S3-L05",
+        "S3-L07",
+        "S3-L08",
+        "S3-P06",
+        "S3-P08",
+        "S3-R05"
+      ],
+      "producerAndConsumers": [
+        "V6_BO/src/core/production-signal-journal.js",
+        "V6_BO/src/core/signal-evidence-chain.js",
+        "V6_BO/src/core/system-readiness.js",
+        "V6_BO/src/server/opportunity-radar.js",
+        "V6_BO/public/nova/readiness-diagnostics.mjs"
+      ],
+      "verificationLedger": [
+        "docs/validation/fayo-stage3/FLM.tsv",
+        "docs/validation/fayo-stage3/GHP.tsv",
+        "docs/validation/fayo-stage3/KPQR.tsv",
+        "docs/validation/fayo-prior-gaps-20261203/performance/final-4fb9.md"
+      ],
+      "existingVerifiedScope": "#705减少特定归档校验的重复计算，完成过隔离基准。#704归档存储可读回局部结果。先前版本报告保留了变慢项。",
+      "remainingEvidence": "L08仍缺所有必要消费者的逐事件持久ACK。自然全市场高峰、稳定CPU/RSS/HTTP延迟改善、长时间公平性和独立失联告警缺现场数据；4fb9性能不可嫁接到d624。",
+      "responsibility": "#705性能、原事件及维护负责人；#704整机/同SHA同负载实验；现场后端运行人。",
+      "nextEntry": "同一版本/输入/硬件比较原始事实→归档→双权限HTTP，记录确认回执、超时/重试、队列及全时段CPU/RSS；原维护中心对账实际影响。"
+    },
+    {
+      "id": "R8",
+      "scope": "设备可用性、双端业务和常开后台",
+      "originalIDs": [
+        "S1-48",
+        "S1-49",
+        "S1-50",
+        "S1-52",
+        "S1-53",
+        "S1-55",
+        "S1-56",
+        "S2-J07",
+        "S2-N01",
+        "S2-N03",
+        "S2-N05",
+        "S2-N07",
+        "S2-N08",
+        "S2-P02",
+        "S3-I08",
+        "S3-J06",
+        "S3-J07",
+        "S3-J08",
+        "S3-K01",
+        "S3-K02",
+        "S3-O07",
+        "S3-O08",
+        "S3-Q07"
+      ],
+      "producerAndConsumers": [
+        "V6_BO/public/sw.js",
+        "V6_BO/public/nova/client.js",
+        "V6_BO/deploy/windows-host/host-runtime.js",
+        "V6_BO/public/nova/opportunity-radar.js"
+      ],
+      "verificationLedger": [
+        "docs/validation/fayo-stage3/IJO.tsv",
+        "docs/validation/fayo-stage3/KPQR.tsv",
+        "docs/validation/fayo-stage3/hosting.json",
+        "docs/validation/fayo-stage4-20261203/product-close.json"
+      ],
+      "existingVerifiedScope": "隔离原生1366/390等浏览器视口和真实HTTP交互检验工程路径；#702产品账本10项中9有本地证据、1项局部，最终整项0。",
+      "remainingEvidence": "缺物理手机、真实系统浏览器/锁屏/换网、个人电脑关闭后的日常访问和独立故障域监测。临时运行容器及静态页面不能满足常开后台。",
+      "responsibility": "#702原生产品；#704部署；独立已授权节点与实际手机持有人。",
+      "nextEntry": "真实手机 /m 的相同机会→详情/撤权/离线恢复；电脑关机后使用独立后端访问，由另一个故障域验证离线心跳。"
+    },
+    {
+      "id": "R9",
+      "scope": "备份介质、版本切换、升级失败及生产恢复",
+      "originalIDs": [
+        "S1-53",
+        "S1-54",
+        "S1-57",
+        "S1-58",
+        "S1-59",
+        "S1-60",
+        "S2-K08",
+        "S2-M06",
+        "S2-M08",
+        "S2-N04",
+        "S2-Q01",
+        "S2-Q02",
+        "S2-Q03",
+        "S2-Q04",
+        "S3-H06",
+        "S3-K04",
+        "S3-K05",
+        "S3-K06",
+        "S3-K07",
+        "S3-P07",
+        "S3-R03"
+      ],
+      "producerAndConsumers": [
+        "V6_BO/scripts/disaster-recovery.js",
+        "V6_BO/scripts/secure-backup.js",
+        "V6_BO/deploy/windows-host/host-runtime.js",
+        "V6_BO/scripts/build-fayo-static.js"
+      ],
+      "verificationLedger": [
+        "docs/validation/fayo-deep-audit-20261203/issues.json",
+        "docs/validation/fayo-stage4-20261203/storage-close.md",
+        "docs/validation/fayo-stage3/KPQR.tsv"
+      ],
+      "existingVerifiedScope": "#703已修备份/恢复输出身份和遗漏成员的审计项；#702/#704有增加式存储审查；旧格式、隔离控制器和构建都有独立回执。",
+      "remainingEvidence": "缺独立可靠介质下的停写快照、权限/历史/通知和配置跨节点恢复、现场Windows/WSL升级负载与生产用户卷读回、真实单主切换。不能据脚本或Actions绿色证明生产运行。",
+      "responsibility": "#703备份审计；#704发布/运维；用户授权节点管理员。",
+      "nextEntry": "原升级器和恢复入口对独立介质演练，在原授权生产读取边界复核新旧数据及回滚后的最新合法记录；保持现有发布审批。"
+    },
+    {
+      "id": "R10",
+      "scope": "源码许可、数据授权与适用市场",
+      "originalIDs": [
+        "S1-01",
+        "S1-08",
+        "S1-13",
+        "S1-18",
+        "S1-28",
+        "S1-32",
+        "S1-61",
+        "S2-A07",
+        "S2-G05",
+        "S2-M05",
+        "S3-B03",
+        "S3-B06",
+        "S3-F07",
+        "S3-K03"
+      ],
+      "producerAndConsumers": [
+        "V6_BO/src/core/factor-shadow-evolution.js",
+        "V6_BO/scripts/build-fayo-static.js"
+      ],
+      "verificationLedger": [
+        "docs/validation/fayo-opensource-20261202/reference-files.tsv",
+        "docs/validation/fayo-stage3/references.json",
+        "docs/validation/fayo-stage2-20261203/SOURCES.md"
+      ],
+      "existingVerifiedScope": "已登记的固定提交、文件摘要及所选方案仍保留原范围；参考设计、离线数学核对及实际引入第三方代码分别核验。",
+      "remainingEvidence": "S1-61列出无明确根许可证/具有额外义务的候选；每个拟采用的源码与数据许可、NOTICE/署名、依赖与资源要按实际使用路径证实。不能因为引用文档或仓库公开就用于正式服务。",
+      "responsibility": "原开源复用与数据治理负责人；#704发布清单复核。",
+      "nextEntry": "对拟新增代码逐一核对原提交LICENSE/NOTICE及具体文件，对供应商区分接口授权、原始字段使用和归档权；仅在对应业务消费者回归通过后进入发布。"
+    },
+    {
+      "id": "R11",
+      "scope": "冻结版本、整机验收、来源身份及现场与研究签收",
+      "originalIDs": [
+        "S1-02",
+        "S1-07",
+        "S1-62",
+        "S1-63",
+        "S1-64",
+        "S1-65",
+        "S2-K05",
+        "S2-Q06",
+        "S2-Q07",
+        "S2-Q08",
+        "S3-Q01",
+        "S3-Q02",
+        "S3-Q03",
+        "S3-Q04",
+        "S3-Q05",
+        "S3-Q06",
+        "S3-Q07",
+        "S3-Q08",
+        "S3-R01",
+        "S3-R02",
+        "S3-R03",
+        "S3-R04",
+        "S3-R05",
+        "S3-R06",
+        "S3-R07",
+        "S3-R08"
+      ],
+      "producerAndConsumers": [
+        "V6_BO/scripts/build-complete-engineering-bundle.py",
+        "V6_BO/scripts/build-windows-host-bundle.py"
+      ],
+      "verificationLedger": [
+        "docs/validation/fayo-stage3/KPQR.tsv",
+        "docs/validation/fayo-prior-gaps-20261203/README.md"
+      ],
+      "existingVerifiedScope": "#704统一消费#702、#703、#705。d624的composition记录树、父提交和冲突处理。后续文档头可以晚于实际运行源码。",
+      "remainingEvidence": "本次是静态审阅，未独立执行整机。最终全量/恢复/性能/图/构建须各自以d624证据为准，不能沿用4fb9已失败的全量或其性能。现场和样本外另证。S1原任务全文仍缺，与65行公开索引的差异不能宣称逐句覆盖。",
+      "responsibility": "#704整机验收及PR所有人；#705记录补充；现场方保有生产验收权。",
+      "nextEntry": "独立FINAL、final-d624…/composition-identity.json、commands.tsv、最终日志和产物SHA交叉核对；另列PR真实merge状态及部署状态。"
+    }
+  ],
+  "allOriginalRows": "inherited-345.tsv"
+}

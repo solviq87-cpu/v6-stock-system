@@ -1,0 +1,44 @@
+{
+  "isolatedTransport": true,
+  "editorHttp": 200,
+  "remainingDevices": 0,
+  "deniedRoles": [
+    {
+      "role": "anonymous",
+      "http": 200,
+      "returnedData": false,
+      "locked": true
+    },
+    {
+      "role": "viewer",
+      "http": 403,
+      "returnedData": false,
+      "locked": false
+    }
+  ],
+  "unauthorizedLeak": false,
+  "browser": [
+    {
+      "width": 1366,
+      "route": "/#/lab/shortline-settings",
+      "gatewayResponses": [
+        429,
+        410
+      ],
+      "visibleAttempts": 2,
+      "externalRequests": 0,
+      "physicalDevice": false
+    },
+    {
+      "width": 390,
+      "route": "/m#/lab/shortline-settings",
+      "gatewayResponses": [
+        429,
+        410
+      ],
+      "visibleAttempts": 2,
+      "externalRequests": 0,
+      "physicalDevice": false
+    }
+  ]
+}

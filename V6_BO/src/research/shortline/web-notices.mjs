@@ -89,19 +89,55 @@ export function noticeDeviceAction({root,dir,book,action,payload={},replica}){
     write(ledger(safe),data);return {enabled:action==='notice:subscribe',devices:data.devices.length};
   });
 }
+function gatewayStatus(code){
+  if(code>=200&&code<300)return 'accepted';
+  if(code>=400&&code<500&&code!==408)return 'rejected';
+  return 'unknown';
+}
+// Join only to notices retained in this book and epoch. Pre-upgrade expired
+// receipts can lack a channel, and gateway responses cannot attest delivery.
+function attachNoticeAttempts(data,notices,epoch,now){
+  if(!notices.length||(data.epoch||0)!==epoch)return;
+  const visible=new Map(notices.map(n=>[n.id,n]));
+  function attach(receipt,channel,since){
+    if(!receipt||typeof receipt.attemptId!=='string'||!Array.isArray(receipt.noticeIds)||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(receipt.attemptId))return;
+    const {attemptId,day,attemptedAt,recordedAt,disposition,status}=receipt;
+    const local=disposition==='not-submitted'&&attemptedAt===null&&status===null;
+    if(!Number.isSafeInteger(recordedAt)||recordedAt<since||recordedAt>now)return;
+    if(!local&&(!Number.isSafeInteger(attemptedAt)||attemptedAt<since||attemptedAt>recordedAt))return;
+    const code=disposition==='gateway-response'&&Number.isInteger(status)&&status>=100&&status<=599?status:null;
+    for(const id of new Set(receipt.noticeIds)){
+      const notice=visible.get(id);
+      if(!notice||notice.day!==day||!Number.isSafeInteger(notice.createdAt)||notice.createdAt>(attemptedAt??recordedAt))continue;
+      notice.deliveryAttempts.push({attemptId,channel,attemptedAt,recordedAt,gatewayStatus:local?'not-submitted':gatewayStatus(code),
+        gatewayStatusCode:code,receiverConfirmed:false,readConfirmed:false});
+    }
+  }
+  for(const device of data.devices){
+    if(!Array.isArray(device.gatewayAttempts)||!Number.isSafeInteger(device.enabledAt))continue;
+    for(const r of device.gatewayAttempts)attach(r,device.channel==='bark'?'bark':'web-push',Math.max(epoch,device.enabledAt));
+  }
+  if(Array.isArray(data.expiredDeviceAttempts)){
+    for(const r of data.expiredDeviceAttempts)attach(r,['web-push','bark'].includes(r?.channel)?r.channel:null,epoch);
+  }
+  for(const notice of notices)notice.deliveryAttempts.sort((a,b)=>a.recordedAt-b.recordedAt||(a.attemptedAt??0)-(b.attemptedAt??0));
+}
 export function noticeView({dir,state,book}){
   if(book==='demo')return {notices:[],devices:0};
   const data=load(workspace.privateRoot(dir)),muted=settingsAt(state).mutedAlertTypes||[];
+  const now=Date.now(),epoch=state?.ledgerStartAt||0;
   const deliveryEvidence=data.devices.map(d=>{
     const r=d.lastGatewayReceipt,valid=r&&typeof r.day==='string'&&Number.isSafeInteger(r.attemptedAt)&&Number.isSafeInteger(r.recordedAt)&&r.attemptedAt<=r.recordedAt&&r.recordedAt<=Date.now()&&r.recordedAt>=d.enabledAt&&r.recordedAt>=(state?.ledgerStartAt||0);
     const code=valid&&Number.isInteger(r.status)&&r.status>=100&&r.status<=599?r.status:null;
     const localFailure=r?.disposition==='not-submitted'&&Number.isSafeInteger(r.recordedAt)&&r.recordedAt<=Date.now()&&r.recordedAt>=d.enabledAt&&r.recordedAt>=(state?.ledgerStartAt||0);
     return {deviceId:d.id,...(d.channel==='bark'?{channel:'bark'}:{}),day:valid||localFailure?r.day:null,attemptedAt:valid?r.attemptedAt:null,recordedAt:valid||localFailure?r.recordedAt:null,
       attemptId:valid||localFailure?r.attemptId??null:null,
-      gatewayStatus:localFailure?'not-submitted':code===null?'unknown':code>=200&&code<300?'accepted':code>=400&&code<500&&code!==408?'rejected':'unknown',
+      gatewayStatus:localFailure?'not-submitted':gatewayStatus(code),
       gatewayStatusCode:code,receiverConfirmed:false,readConfirmed:false};
   });
-  return {devices:data.devices.length,deviceIds:data.devices.map(d=>d.id),deliveryEvidence,notices:data.notices.filter(n=>n.createdAt>=(state?.ledgerStartAt||0)).slice(-50).reverse().map(n=>({...n,muted:muted.includes(n.type)}))};
+  const notices=data.notices.filter(n=>n.createdAt>=epoch).slice(-50).reverse().map(n=>({...n,muted:muted.includes(n.type),deliveryAttempts:[]}));
+  attachNoticeAttempts(data,notices,epoch,now);
+  return {devices:data.devices.length,deviceIds:data.devices.map(d=>d.id),deliveryEvidence,notices};
 }
 export function syncNoticeSchedule({dir,state,book}){
   if(book==='demo')return;
@@ -267,7 +303,7 @@ export async function tickWebNotices({root,dir,book,state,day,tradingDay,primary
       if(status>=200&&status<300){delete device.pending;sent++;}
       else if([404,410].includes(status)){
         const previous=data.expiredDeviceAttempts||[];
-        const archived=device.gatewayAttempts.map(receipt=>({...receipt,deviceId:device.id}));
+        const archived=device.gatewayAttempts.map(receipt=>({...receipt,deviceId:device.id,channel:device.channel==='bark'?'bark':'web-push'}));
         data.expiredDeviceAttempts=previous.concat(archived).slice(-128);
         data.devices=data.devices.filter(d=>d.id!==task.id);
       }

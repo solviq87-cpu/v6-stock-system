@@ -45,13 +45,13 @@ function readBytes(file, maxBytes) {
   try { const current = fs.fstatSync(fd); if (current.size > maxBytes) throw Error('档案大小变化'); return fs.readFileSync(fd); }
   finally { fs.closeSync(fd); }
 }
-function publish(dir, name, bytes) {
+function publish(dir, name, bytes, assertCurrent) {
   privatePath(dir, true);
   const file = path.join(dir, name), temp = path.join(dir, '.stage-' + crypto.randomBytes(12).toString('hex'));
   let fd;
   try {
     fd = fs.openSync(temp, 'wx', 0o600); fs.writeFileSync(fd, bytes); fs.fsyncSync(fd); fs.closeSync(fd); fd = undefined;
-    try { fs.linkSync(temp, file); }
+    try { assertCurrent?.(); fs.linkSync(temp, file); }
     catch (e) { if (e.code === 'EEXIST') return false; throw e; }
     const d = fs.openSync(dir, 'r'); try { fs.fsyncSync(d); } finally { fs.closeSync(d); }
     return true;
@@ -223,7 +223,7 @@ function readPublicSectorResearch(root, { now = Date.now } = {}) {
   if (!time(asOf)) throw Error('研究读取时钟无效');
   return summarize(readChain(root, asOf), asOf);
 }
-async function capturePublicSectorResearch(root, options = {}, { fetchBoards = fetchEastmoneyCurrentBoards, now = Date.now } = {}) {
+async function capturePublicSectorResearch(root, options = {}, { fetchBoards = fetchEastmoneyCurrentBoards, now = Date.now, assertCurrent } = {}) {
   const clock = typeof now === 'function' ? now : () => now, startedAt = clock();
   if (!time(startedAt) || typeof fetchBoards !== 'function') throw Error('研究采集时钟或来源函数无效');
   root = privatePath(root);
@@ -245,7 +245,7 @@ async function capturePublicSectorResearch(root, options = {}, { fetchBoards = f
     if (!raw.length || raw.length > LIMITS.rawBytes || raw.length !== e.bytes || raw.toString('base64') !== e.rawBase64 || digest(raw) !== e.rawHash) throw Error('原始响应字节、大小或哈希不一致');
     const dir = privatePath(path.join(root, 'raw'), true), file = path.join(dir, e.rawHash + '.bin');
     if (!fs.existsSync(file) && (usage.count >= LIMITS.rawFiles || usage.bytes + raw.length > LIMITS.rawTotalBytes)) throw Error('原始响应达到容量上限');
-    if (publish(dir, e.rawHash + '.bin', raw)) { usage.count++; usage.bytes += raw.length; }
+    if (publish(dir, e.rawHash + '.bin', raw, assertCurrent)) { usage.count++; usage.bytes += raw.length; }
     if (!readBytes(file, LIMITS.rawBytes).equals(raw)) throw Error('同哈希原始响应内容冲突');
   }
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -256,7 +256,7 @@ async function capturePublicSectorResearch(root, options = {}, { fetchBoards = f
     const payload = { schemaVersion: 1, revision: state.count + 1, previousHash: latest?.snapshotHash ?? null, recordedAt, snapshot };
     const event = { ...payload, snapshotHash: hash(payload) }, body = Buffer.from(encode(event));
     if (state.count >= LIMITS.observations || body.length > LIMITS.snapshotBytes || state.bytes + body.length > LIMITS.snapshotTotalBytes) throw Error('板块观察档案达到容量上限');
-    if (publish(path.join(root, 'snapshots'), String(event.revision).padStart(6, '0') + '.json', body))
+    if (publish(path.join(root, 'snapshots'), String(event.revision).padStart(6, '0') + '.json', body, assertCurrent))
       return { ...readPublicSectorResearch(root, { now: recordedAt }), changed: true, reused: false };
   }
   throw Error('板块观察CAS发布冲突');

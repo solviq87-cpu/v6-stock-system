@@ -166,6 +166,7 @@ jobs:
           node scripts/fayo-pick-review-browser.cjs
           node scripts/fayo-selection-template-browser.cjs
           node scripts/fayo-settings-browser-check.js
+          node scripts/shortline-notice-history-browser-check.js
           node scripts/fayo-session-paths-browser-check.js
           node scripts/fayo-assistant-browser-check.js
           node scripts/fayo-product-browser-check.js
