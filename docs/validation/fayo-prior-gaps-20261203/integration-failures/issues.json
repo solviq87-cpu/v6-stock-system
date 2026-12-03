@@ -2,14 +2,16 @@
   "source": "4fb9dff13b1045c79ec5856bacd85088012b1b4f",
   "node": "22.16.0",
   "originalFull": {
-    "tests": 13076,
-    "pass": 13073,
+    "tests": 13080,
+    "pass": 13077,
     "fail": 3,
     "skipped": 0,
     "cancelled": 0,
     "todo": 0,
     "durationMs": 630239.480641,
-    "result": "rejected"
+    "result": "rejected",
+    "flatTopLevelTapRecords": 13076,
+    "countsSource": "Node final # tests/# pass summary includes four nested tests; flat 1.. count is reported separately"
   },
   "issues": [
     {
