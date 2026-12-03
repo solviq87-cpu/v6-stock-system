@@ -791,12 +791,13 @@ async function runEvolutionDiagnostics({ history, ohlcSeries = [], archive = {},
   const { modelCausalDiagnostics } = require('./evolution-model-causality');
   if(history)boundedHistory(history);
   if(!Array.isArray(ohlcSeries)||ohlcSeries.length>4||ohlcSeries.some(s=>!Array.isArray(s?.bars)||s.bars.length>601))throw Error('描述性OHLC研究超出原交互预算');
+  const stage4Indicators=require('./research-stage4-indicator-evidence').buildStage4IndicatorEvidence({ohlcSeries,asOf});
   const volatilityResearch = (ohlcSeries.length?ohlcSeries:history?.stocks||[]).map(s=>{
     const result=require('./ohlc-volatility-research').ohlcVolatilityResearch(s.bars,{asOf,symbol:s.symbol||s.code,priceBasis:s.priceBasis||history?.priceBasis,source:s.source||history?.source,sampleSet:s.sampleSet});
     return {symbol:String(s.symbol||s.code),...result,...(s.inputIssue&&result.status==='not-evaluated'?{reason:s.inputIssue}:{})};
   });
   if (!history) return unavailable('缺少封存行情；数值档案诊断与Python运行状态分别列示', {
-    volatilityResearch,
+    volatilityResearch,stage4Indicators,
     modelCausality: await modelCausalDiagnostics({ archive, asOf, trustedPython, deadlineAt }) });
   if (history.asOf > new Date(asOf + 28800000).toISOString().slice(0, 10)) return unavailable('历史行情晚于诊断查询时点');
   const { nativeCausalDiagnostics, indicatorPathDiagnostics } = require('./research-causal-diagnostics');
@@ -811,7 +812,7 @@ async function runEvolutionDiagnostics({ history, ohlcSeries = [], archive = {},
   return report({ status: causal.status === 'fail' || modelCausality.status === 'fail' || indicators.some(x => x.status === 'fail') ? 'fail' : 'research-only', asOf,
     dataFingerprint: hash(history), causal, modelCausality,
     allModelsCausalityVerified: causal.status === 'pass' && modelCausality.status === 'pass',
-    indicators, volatilityResearch, benchmarks, robustness, inspectedConfigurations: robustness.inspectedConfigurations || 0 });
+    indicators, volatilityResearch, stage4Indicators, benchmarks, robustness, inspectedConfigurations: robustness.inspectedConfigurations || 0 });
 }
 module.exports = { buildEvolutionStatistics, runEvolutionDiagnostics, workspaceStatisticalRows, commonCohorts, strategyCompetition,
   fusionStudy, deflatedSharpe, probabilityOfBacktestOverfitting, blockBootstrap, tradeExpectation, benchmarkComparison, sensitivityStudy, overfittingStudy, readEvolutionTrialInputs, diagnosticInputsFromEvents, researchSignalDays };
