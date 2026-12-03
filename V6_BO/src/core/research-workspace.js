@@ -151,10 +151,30 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
   if(latest&&!latestForCalculation)forecastEvaluation.inputReason='所选旧记录结构不完整，保留原记录但不能进行数值评估';}catch{forecastEvaluation.input=null;forecastEvaluation.inputReason='所选研究缺少可核对的闭合价格、证券身份或交易日历';}
  forecastEvaluation.outputTemplate=forecastEvaluation.input?modelForecast.outputTemplate(forecastEvaluation.input):null;
  forecastEvaluation.freezeAllowed=query.asOf===undefined&&forecastEvaluation.status==='available'&&!!forecastEvaluation.input&&now<forecastEvaluation.input.freezeDeadline;
+ const defense=query.asOf===undefined?analytics.holdingDefense(numericalEvents,accounts,quotes,asOf,preferences?.data):{rows:[],exposures:[],reason:'历史回放不借用当前持仓；原账本没有该时点快照'};
+ if(query.asOf===undefined&&quarantined.length){
+  const knownProvider=value=>['eastmoney','tencent','sina'].includes(value)?value:null;
+  const numericalById=new Map(numericalEvents.filter(e=>e.kind==='analysis').map(e=>[e.hash,e]));
+  defense.rows=defense.rows.map(row=>{
+   const readable=numericalById.get(row.currentRunId),provider=knownProvider(readable?.data.provider);
+   const newer=quarantined.filter(e=>e.data?.symbol===row.symbol&&
+    (!provider||!knownProvider(e.data?.provider)||knownProvider(e.data.provider)===provider)&&
+    (!readable||e.recordedAt>readable.recordedAt||e.recordedAt===readable.recordedAt&&e.sequence>readable.sequence)&&
+    (!Number.isSafeInteger(e.data?.asOf)||!readable||e.data.asOf>=readable.data.asOf))
+    .sort((a,b)=>a.recordedAt-b.recordedAt||a.sequence-b.sequence).at(-1);
+   if(!newer)return row;
+   // Keep prior opposing evidence, but never call a previous normal assessment current.
+   return {...row,status:'research-structure-unavailable',conditionsEvaluation:'unavailable',
+    latestReadableRunId:row.currentRunId,latestReadableEvidenceAt:row.currentEvidenceAt,
+    currentRunId:newer.hash,currentEvidenceAt:newer.recordedAt,currentTradeDate:readClasses.get(newer.hash).reasons.includes('tradeDate-missing-or-invalid')?null:newer.data.tradeDate,
+    researchReadCompatibility:readClasses.get(newer.hash),missing:[...new Set([...array(row.missing),'最新研究记录结构不完整，当前条件未知'])]};
+  });
+ }
+
  return {schemaVersion:1,mode:'research-workspace',asOf,...store.FLAGS,
   selectedRun:latest?{id:latest.hash,sequence:latest.sequence,recordedAt:latest.recordedAt,...latest.data}:null,
   runs:{total:runs.length,offset,limit,rows:runs.slice().reverse().slice(offset,offset+limit).map(e=>({id:e.hash,recordedAt:e.recordedAt,symbol:e.data?.symbol,name:e.data?.name,provider:e.data?.provider,tradeDate:e.data?.tradeDate,regime:e.data?.regime,codeVersion:e.data?.codeVersion,readCompatibility:readClasses.get(e.hash)}))},
-  timeline:history.slice().reverse().slice(offset,offset+limit),timelineTotal:history.length,marketPosition:symbol?analytics.marketPosition(numericalEvents,symbol,latest?.recordedAt||asOf):null,
+  timeline:history.slice().reverse().slice(offset,offset+limit),timelineTotal:history.length,marketPosition:latest&&!latestForCalculation?{status:'unknown',role:'unknown',phase:'unknown',boards:[],reason:'所选旧记录结构不完整，不能回退为此前正常判断',...store.FLAGS}:symbol?analytics.marketPosition(numericalEvents,symbol,latest?.recordedAt||asOf):null,
   screenRuns:events.filter(e=>e.kind==='screen').slice().reverse().slice(0,100).map(e=>({id:e.hash,asOf:e.data.asOf,total:e.data.total,provenance:e.data.provenance})),
   screening:{runId:screen?.hash||null,total:screenRows.length,inputTotal,offset,limit,rows:screenRows.slice(offset,offset+limit),
     funnel:screen?.data.funnel||null,lookupStatus:!screen?'no-screen-run':!evaluated?'not-evaluated-in-this-run':!screenRows.length?'filtered-out':'available',provenance:screen?.data.provenance||null},
@@ -168,7 +188,7 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
    quarantinePreview:quarantined.slice(-20).map(e=>({runId:e.hash,...readClasses.get(e.hash)})),previewOmitted:Math.max(0,quarantined.length-20),
    numericalScope:'only supported original record shapes; source evidence still requires each original calculation gate'},
   publicModelComparison:new Date(asOf+28800000).toISOString().slice(0,10)>='2026-11-14'?require('../../config/public-model-comparison-20261114.json'):{models:[],reason:'对照目录晚于回放时点，不作为当时已知资料'},
-  defense:query.asOf===undefined?analytics.holdingDefense(numericalEvents,accounts,quotes,asOf,preferences?.data):{rows:[],exposures:[],reason:'历史回放不借用当前持仓；原账本没有该时点快照'},
+  defense,
   preferences:{revision:preferences?.revision||0,configured:!!preferences,researchScope:preferences?'configured-research':'general-research',riskBudgetConfigured:typeof preferences?.data?.maxPositionPct==='number'&&Number.isFinite(preferences.data.maxPositionPct),value:preferences?.data||store.preferenceInput({}),history:events.filter(e=>e.kind==='preferences').map(e=>({revision:e.revision,recordedAt:e.recordedAt,objective:e.data.objective}))},
   presets:[...presetMap.values()].map(e=>({revision:e.revision,...e.data,history:events.filter(p=>p.kind==='preset'&&p.data.name===e.data.name).map(p=>({revision:p.revision,recordedAt:p.recordedAt,...p.data}))})),
   diagnostics:events.filter(e=>e.kind==='diagnostic'&&(!symbol||e.data?.symbol===symbol)).slice(-20).map(e=>({id:e.hash,...e.data})),
