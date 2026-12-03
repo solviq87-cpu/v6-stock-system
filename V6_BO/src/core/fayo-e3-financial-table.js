@@ -313,22 +313,28 @@ const disclosureHeadings=[
  ['C07','订单与合同兑现',/^(?:重大合同|重大合同履行情况|重大订单|订单及产能情况|产能情况)$/]
 ];
 function statementStage(taskId,quote){
- const subjectRole=/^(?:本公司(?:的)?|公司(?:的)?)?(?:控股|全资)?(?:子公司|参股公司)|^(?:控股股东|关联方|供应商|客户公司)/.test(quote)?'related-party':/^(?:本公司|公司)/.test(quote)?'issuer-declared':'unknown';
+ const subjectRole=/^(?:(?:本公司|公司)(?:的)?)?(?:(?:控股|全资)(?:的)?)?(?:子公司|参股公司)|^(?:(?:本公司|公司)(?:的)?)?(?:控股股东|实际控制人|关联方|供应商|客户公司)/.test(quote)?'related-party':/^(?:本公司|公司)/.test(quote)?'issuer-declared':'unknown';
  const result={quote,subjectRole,stage:'context-only',amountCny:null,verified:false};
  if(taskId!=='C05'&&taskId!=='C07')return result;
  const negativeCash=/(?:尚未|暂未|未)(?:收到|收回|回收|回款|收款)/.test(quote),negativeRevenue=/(?:尚未|暂未|未)(?:确认|实现)(?:销售)?收入/.test(quote);
- const cash=/已(?:经)?(?:收到|收回|回收).{0,12}(?:款|现金)|已(?:经)?回款/.test(quote)&&!negativeCash;
- const revenue=/已(?:经)?(?:确认|实现)(?:销售)?收入/.test(quote)&&!negativeRevenue;
- const planned=/拟|意向|计划|预计|将于/.test(quote);
- const cancelled=/(?:取消|撤销|终止).{0,12}(?:合同|订单|回购|分红|方案|计划)|(?:合同|订单|回购|方案|计划).{0,12}(?:取消|撤销|终止)/.test(quote)&&!/(?:尚未|暂未|未|不|不会|不再)(?:取消|撤销|终止)/.test(quote);
+ const positiveCash=/已(?:经)?(?:收到|收回|回收).{0,12}(?:款|现金)|已(?:经)?回款/.test(quote);
+ const positiveRevenue=/已(?:经)?(?:确认|实现)(?:销售)?收入/.test(quote);
+ const tri=(positive,negative)=>positive&&negative?null:positive?true:negative?false:null;
+ const cash=tri(positiveCash,negativeCash),revenue=tri(positiveRevenue,negativeRevenue);
+ const planned=/拟|意向|计划|预计|将于/.test(quote),prospective=/拟|意向|预计|将于|计划(?:于|在|实施|进行|终止)/.test(quote);
+ const cancelled=/(?:取消|撤销|终止).{0,12}(?:合同|订单|回购|分红|方案|计划)|(?:合同|订单|回购|方案|计划).{0,12}(?:取消|撤销|终止)/.test(quote)&&!prospective&&!/(?:尚未|暂未|未|不|不会|不再)(?:取消|撤销|终止)/.test(quote);
  if(taskId==='C07'){
-  const signed=/(?:签订|签署).{0,12}合同/.test(quote)&&!/(?:尚未|暂未|未)签(?:署|订)/.test(quote)&&!planned;
-  return {...result,stage:cancelled?'cancelled':cash?'cash-received':revenue?'revenue-recognized':signed?'contract-signed':planned?'intention':'context-only',
+  const negativeContract=/(?:尚未|暂未|未|没有)(?:与.{0,20})?签(?:署|订)/.test(quote);
+  const positiveContract=/(?:签订|签署).{0,12}合同/.test(quote)&&!prospective&&(!negativeContract||/已(?:经)?(?:与.{0,20})?签(?:署|订)/.test(quote));
+  const signed=tri(positiveContract,negativeContract),conflict=positiveCash&&negativeCash||positiveRevenue&&negativeRevenue||positiveContract&&negativeContract;
+  return {...result,stage:conflict?'conflicting-source-words':cancelled?'cancelled':cash===true?'cash-received':revenue===true?'revenue-recognized':signed===true?'contract-signed':planned?'intention':'context-only',
    revenueConfirmed:revenue,cashReceived:cash,contractSigned:signed};
  }
- const negative=/(?:尚未|暂未|未)(?:实施|执行|回购|派发|分红)/.test(quote);
- const executed=/已(?:经|累计)?(?:实施|执行|回购|派发)|实施完毕/.test(quote)&&!negative;
- return {...result,stage:cancelled?'cancelled':planned?'plan':negative?'not-executed':executed?'reported-execution':'context-only',executionReported:executed};
+ const inProgress=/(?:尚未|暂未|未)(?:实施|执行)(?:完毕|完成)/.test(quote);
+ const negative=/(?:尚未|暂未|未)(?:实施|执行|回购|派发|分红)(?!完毕|完成)/.test(quote);
+ const positive=/已(?:经|累计)?(?:实施|执行|回购|派发)/.test(quote)||/实施完毕/.test(quote)&&!inProgress;
+ const executed=tri(positive,negative);
+ return {...result,stage:positive&&negative?'conflicting-source-words':cancelled?'cancelled':inProgress?'in-progress':executed===true&&!prospective?'reported-execution':planned?'plan':negative?'not-executed':'context-only',executionReported:executed};
 }
 function reviewDisclosureSections(evidence,{knownAt,asOf},pages){
  const unknown=()=>({status:'unbound-document',sections:[],...flags});

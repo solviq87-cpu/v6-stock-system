@@ -141,7 +141,7 @@
         "V6_BO/scripts/fayo-financial-disclosure-browser-check.js",
         "financial-close-public-source.json"
       ],
-      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research.",
+      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research. New candidate correction: unknown revenue/cash/execution stays null; explicit partial execution, intended vs declared termination and contradictory words stay separate; company-prefixed controlling-shareholder/actual-controller actors remain related-party. No authority or decision permission.",
       "sourceSha": "bind to batch commit and parent final combined SHA",
       "cost": "zero new package/services; bounded 8 excerpts/category and 12 attachment references; no new network loop",
       "limitations": "Full original reports, exact comparable accounting periods/units, issuer/related-party effective relationship, cross-document forecast revision chain, full attachment inventory and independent/negative outcome studies remain unaccepted. Public PDF parser succeeded; matching current catalogue missing so no actual public-PDF archive import claimed.",
@@ -169,7 +169,7 @@
         "V6_BO/scripts/fayo-financial-disclosure-browser-check.js",
         "financial-close-public-source.json"
       ],
-      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research.",
+      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research. New candidate correction: unknown revenue/cash/execution stays null; explicit partial execution, intended vs declared termination and contradictory words stay separate; company-prefixed controlling-shareholder/actual-controller actors remain related-party. No authority or decision permission.",
       "sourceSha": "bind to batch commit and parent final combined SHA",
       "cost": "zero new package/services; bounded 8 excerpts/category and 12 attachment references; no new network loop",
       "limitations": "Full original reports, exact comparable accounting periods/units, issuer/related-party effective relationship, cross-document forecast revision chain, full attachment inventory and independent/negative outcome studies remain unaccepted. Public PDF parser succeeded; matching current catalogue missing so no actual public-PDF archive import claimed.",
@@ -281,7 +281,7 @@
         "V6_BO/scripts/fayo-financial-disclosure-browser-check.js",
         "financial-close-public-source.json"
       ],
-      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research.",
+      "results": "Original isolated CLI import/journal/HTTP and native 1366/390 path passed; scope is source excerpts and stage words, not verified corporate facts or arithmetic research. New candidate correction: unknown revenue/cash/execution stays null; explicit partial execution, intended vs declared termination and contradictory words stay separate; company-prefixed controlling-shareholder/actual-controller actors remain related-party. No authority or decision permission.",
       "sourceSha": "bind to batch commit and parent final combined SHA",
       "cost": "zero new package/services; bounded 8 excerpts/category and 12 attachment references; no new network loop",
       "limitations": "Full original reports, exact comparable accounting periods/units, issuer/related-party effective relationship, cross-document forecast revision chain, full attachment inventory and independent/negative outcome studies remain unaccepted. Public PDF parser succeeded; matching current catalogue missing so no actual public-PDF archive import claimed.",
@@ -319,6 +319,7 @@
   ],
   "checkpoints": [
     "5d6c608814029645caa6b53b2f5e0a47fdf4d90a",
-    "C02 continuation: bind to exact saved commit and combined integration SHA"
+    "C02 continuation: bind to exact saved commit and combined integration SHA",
+    "362386f498d52f86a0332012bf796fba7384fa98"
   ]
 }

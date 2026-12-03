@@ -35,7 +35,7 @@ test('related-party statements remain related-party and plan/cash/revenue stages
  const body='证券代码：600001\n示例公司2026年年度报告\n重大合同\n控股子公司拟签订订单，尚未签署合同。\n本公司已确认收入，但尚未回款。\n本公司已收到合同回款。';
  const statements=review(body).disclosureReview.sections[0].statements;
  assert.equal(statements[0].subjectRole,'related-party');assert.equal(statements[0].stage,'intention');
- assert.equal(statements[0].revenueConfirmed,false);assert.equal(statements[1].stage,'revenue-recognized');
+ assert.equal(statements[0].revenueConfirmed,null);assert.equal(statements[1].stage,'revenue-recognized');
  assert.equal(statements[1].cashReceived,false);assert.equal(statements[2].stage,'cash-received');
  assert.ok(statements.every(s=>s.verified===false&&s.amountCny===null));
 });
@@ -62,4 +62,26 @@ test('issuer contracting with a supplier is not the supplier actor, and un-termi
  const rows=review(body).disclosureReview.sections[0].statements;
  assert.equal(rows[0].subjectRole,'issuer-declared');assert.equal(rows[0].stage,'contract-signed');
  assert.equal(rows[1].subjectRole,'related-party');
+});
+
+test('C05/C07 unknown progress remains null, and planned cancellation is not actual cancellation',()=>{
+ const d=review('证券代码：600001\n示例公司2026年年度报告\n重大合同\n本公司与客户尚未签订合同。\n本公司拟终止合同。\n利润分配方案\n公司回购方案尚未实施完毕。').disclosureReview;
+ const contract=d.sections.find(s=>s.taskId==='C07').statements;
+ assert.equal(contract[0].contractSigned,false);assert.equal(contract[0].revenueConfirmed,null);assert.equal(contract[0].cashReceived,null);
+ assert.equal(contract[1].stage,'intention');
+ const capital=d.sections.find(s=>s.taskId==='C05').statements[0];assert.equal(capital.stage,'in-progress');assert.equal(capital.executionReported,null);
+});
+test('C07 contradictory positive and negative progress in one excerpt cannot become one certain result',()=>{
+ const s=review('证券代码：600001\n示例公司2026年年度报告\n重大合同\n本公司已确认收入，但本公司未确认收入。').disclosureReview.sections[0].statements[0];
+ assert.equal(s.stage,'conflicting-source-words');assert.equal(s.revenueConfirmed,null);
+});
+
+test('C05 plan as a noun does not erase a source-declared completed execution or terminal state',()=>{
+ const rows=review('证券代码：600001\n示例公司2026年年度报告\n股份回购情况\n公司已终止回购计划。\n公司拟终止回购计划。\n公司回购计划已实施完毕。').disclosureReview.sections[0].statements;
+ assert.equal(rows[0].stage,'cancelled');assert.equal(rows[1].stage,'plan');assert.equal(rows[2].stage,'reported-execution');
+});
+
+test('H06 a company-prefixed controlling shareholder remains a related-party actor',()=>{
+ const rows=review('证券代码：600001\n示例公司2026年年度报告\n重大合同\n公司控股股东签订合同。\n本公司实际控制人已收到合同回款。\n本公司与供应商签订合同。').disclosureReview.sections[0].statements;
+ assert.equal(rows[0].subjectRole,'related-party');assert.equal(rows[1].subjectRole,'related-party');assert.equal(rows[2].subjectRole,'issuer-declared');
 });
