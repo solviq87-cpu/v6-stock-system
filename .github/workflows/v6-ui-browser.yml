@@ -139,6 +139,7 @@ jobs:
           node scripts/fayo-decision-browser-check.js
           node scripts/fayo-execution-browser-check.js
           node scripts/fayo-risk-browser-check.js
+          node scripts/fayo-financial-disclosure-browser-check.js
           node scripts/fayo-advanced-safety-browser-check.js
           node scripts/fayo-intelligence-browser-check.js
           node scripts/fayo-deep-research-browser-check.js
