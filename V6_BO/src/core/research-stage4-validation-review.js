@@ -52,7 +52,8 @@ function pairedReviews(cohorts,asOf){
   const daily=[...days].sort(([a],[b])=>a.localeCompare(b)).map(([id,xs])=>({id,value:mean(xs)}));
   const meta={cohortId:g.id,provider:g.provider,regime:g.regime,versions:g.versions,costFingerprint:g.costFingerprint,scopeFingerprint:g.scopeFingerprint,
    baseline:'fourteen',challenger,candidates:rows.length,signalDays:daily.length,distinctSymbols:new Set(g.rows.map(r=>r.symbol)).size,pairedInputFingerprint:S.digest(rows),
-   horizon:5,unit:'percentage-points-of-paper-exposure-difference',baselineAndChallengerShareSameCandidateOutcome:true,independentTestVerified:false};
+   horizon:5,unit:'percentage-points-of-paper-exposure-difference',baselineAndChallengerShareSameCandidateOutcome:true,independentTestVerified:false,
+   lagUnit:'ordered-observed-signal-day-clusters',exchangeSessionSpacingVerified:false,missingSignalDaysImputed:false};
   const lags=Math.min(5,daily.length-2);
   reports.F04.push({...meta,result:Stats.neweyWest(daily.map(x=>x.value),{lags})});
   reports.F05.push({...meta,result:Stats.pairedClusterInterval(rows)});
@@ -63,7 +64,7 @@ function pairedReviews(cohorts,asOf){
   inputKnownAt:known.length?Math.max(...known):null,evidenceIds:evidence.slice(0,200),evidenceCount:evidence.length,evidenceIdsTruncated:evidence.length>200,
   limits:['只用原共同候选/窗口/版本/成本及可核验成熟结果；未知不当零。已知否决持有现金是原纸面暴露定义，不是实际账户。',
    '四体系不相加投票；固定十四条作为对照，未按本次收益选择对照。',
-   '先按信号日形成共同样本的配对均值。HAC使用固定至多5滞后；同日t区间不证明跨日独立或平稳。',
+   '先按信号日形成共同样本的配对均值。HAC以已观测信号日序列至多5滞后，无缺口补零；未认证等间隔交易日、跨日独立或平稳。',
    '重叠5日标签仍有跨期依赖；这里只做描述性误差/影响诊断，不给策略优越性、因果或精确概率认证。']}));
 }
 function definitionMatches(model,vector,id){return numeric.stable(model.definitions[id])===numeric.stable(vector?.definitions?.[id]);}

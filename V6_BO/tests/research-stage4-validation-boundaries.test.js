@@ -7,6 +7,10 @@ test('F04 HAC never certifies nonfinite moments from finite observations',()=>{
  assert.equal(constant.status,'ok');assert.equal(constant.mean,Number.MAX_VALUE);assert.equal(constant.hacSE,0);assert.equal(constant.iidSE,0);
  const extreme=S.neweyWest(Array.from({length:12},(_,i)=>i%2?Number.MAX_VALUE:-Number.MAX_VALUE));assert.equal(extreme.status,'unknown');assert.equal(extreme.reason,'numerical-overflow');
 });
+test('F04 mean-only Bartlett HAC matches an independent intercept-OLS dense-kernel sandwich reference',()=>{
+ const fixture=require('./fixtures/stage4-hac-reference.json'),r=S.neweyWest(fixture.values,{lags:fixture.lags});assert.equal(r.status,'ok');
+ for(const key of ['mean','hacSE','iidSE'])assert.ok(Math.abs(r[key]-fixture.expected[key])<1e-12,key);
+});
 test('F01 rejects duplicate or out-of-order trading calendars rather than silently changing shift identity',()=>{
  const events=[{day:days[8]}];
  assert.equal(S.placeboShift(events,[...days].reverse()).status,'unknown');
