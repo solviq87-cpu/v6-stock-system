@@ -1,0 +1,24 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),{spawnSync}=require('node:child_process');
+const S=require('../src/core/research-stats-validity');
+const days=Array.from({length:20},(_,i)=>new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10));
+test('F04 HAC never certifies nonfinite moments from finite observations',()=>{
+ const constant=S.neweyWest(Array(12).fill(Number.MAX_VALUE));
+ assert.equal(constant.status,'ok');assert.equal(constant.mean,Number.MAX_VALUE);assert.equal(constant.hacSE,0);assert.equal(constant.iidSE,0);
+ const extreme=S.neweyWest(Array.from({length:12},(_,i)=>i%2?Number.MAX_VALUE:-Number.MAX_VALUE));assert.equal(extreme.status,'unknown');assert.equal(extreme.reason,'numerical-overflow');
+});
+test('F01 rejects duplicate or out-of-order trading calendars rather than silently changing shift identity',()=>{
+ const events=[{day:days[8]}];
+ assert.equal(S.placeboShift(events,[...days].reverse()).status,'unknown');
+ assert.equal(S.placeboShift(events,[...days.slice(0,9),days[8],...days.slice(9)]).status,'unknown');
+});
+test('F02 preflights the real product of rows and permutation budget before expensive sampling',()=>{
+ const file=require.resolve('../src/core/research-stats-validity');
+ const source=`const S=require(${JSON.stringify(file)});const rows=Array.from({length:200000},(_,i)=>({stratum:'same-day',value:i%3,group:i%2?'treat':'control'}));const r=S.conditionalPermutation(rows,{perms:100000});if(r.status!=='unknown'||r.reason!=='operation-budget-exceeded')process.exit(2);`;
+ const r=spawnSync(process.execPath,['-e',source],{timeout:1500,encoding:'utf8',maxBuffer:4096});assert.equal(r.error,undefined,r.error?.code);assert.equal(r.status,0,r.stderr);
+});
+test('F02 invalid seed and nonfinite observed contrast cannot manufacture a small p-value',()=>{
+ const rows=Array.from({length:12},(_,i)=>({stratum:'fixed',value:Number.MAX_VALUE,group:i%2?'treat':'control'}));
+ assert.equal(S.conditionalPermutation(rows,{perms:100,seed:'42'}).reason,'invalid-seed');
+ assert.equal(S.conditionalPermutation(rows,{perms:100}).status,'unknown');
+});
