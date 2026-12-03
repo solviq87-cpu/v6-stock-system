@@ -1,7 +1,7 @@
 {
   "README.md": {
-    "bytes": 14029,
-    "sha256": "5fc2bcb975e128d6a2691253fd83fdfaad2a1183364f370c09b58186c3f545cb"
+    "bytes": 14400,
+    "sha256": "8d4157ea1503c9a7b5c322b8e3dd9737c19e9aecbac5ff7dc5f095fc025098ad"
   },
   "batch2-combined.tap.gz": {
     "bytes": 4062,
@@ -134,6 +134,18 @@
   "prior-task-crosswalk.json": {
     "bytes": 467394,
     "sha256": "e7ea3473550eeae7964ac5233d3dd8c01d7e855adbf968b1c6343eba3a32f9ed"
+  },
+  "remaining-scope/inherited-345.tsv": {
+    "bytes": 75259,
+    "sha256": "13da6dabe56f3fe2cef58cd7538916be6cb5f9e65bd7c55931e4fc878fd8cf79"
+  },
+  "remaining-scope/scope.json": {
+    "bytes": 22866,
+    "sha256": "afc854630ac96ba1c4195354ad40e0dff7dba01984cb552306795337f494515f"
+  },
+  "remaining-scope/剩余范围审阅.md": {
+    "bytes": 8867,
+    "sha256": "ce93b40c9bdb44179765af986be0e6a4f7dbbf0812bd56d07253d48f86db8cec"
   },
   "stock-observation-authority/README.md": {
     "bytes": 3220,
