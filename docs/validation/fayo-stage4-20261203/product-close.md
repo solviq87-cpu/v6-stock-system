@@ -92,3 +92,11 @@
 - 已对本产品线5个新增浏览器脚本逐一复核输出旗标：通知未知日期/日期筛选绑定原完成GET与DOM；账户revisionUnchanged绑定末尾原read的revision/事件数；研究导出privateDataOmitted绑定下载逐字段比对/秘密哨兵/权限拒绝；存储legacyRawExportPreserved与tabReads绑定真实下载和非零本次GET代次。它们均有对应执行断言，不因空数组或未挂载页面自行报告结果。本次补遗漏的risk/execution脚本，并加强原通知重读按本次requestId等待完成回执、通知与导出先确认原seed设备真实role=view；未降低原断言或修改消费者。
 
 - 修正后实跑：`risk-execution-after.log/json` 两宽均 deep成功完成1/pick完成2，deep启动2（保留原busy一次重试）/pick启动2，折叠新增启动与完成GET均0；缺股两宽未知，4个已挂载权限/登录负例通过。通知 `product-browser-scope.log` 两端本次重读完成且requestId非零（2/3），导出 `product-export-view-role.log` 两端下载与有效view拒绝通过。
+
+
+## 第九批：L03 交叉 J07/J08 稳定视图与累计缓冲读耗
+
+- 依赖存储线 `8896488abc9d61f520f28680914d5f4f8ca7f19a`，消费原同次GET新增可选 `readCost.attempts/completeBufferReads/completeBufferBytes`；不引入后台代码、不增加API、卡片、刷新或权限。原 `verifiedFiles/committedJsonBytes` 仅称最后稳定物理视图文件数/提交JSON体积，明确不是累计读量或全部底层I/O；累计完整缓冲读（含有界重读）独立呈现，缺字段保持未知。
+- 原生前例 `records-read-cost-before.log` 证明旧文案没有该区分。完整组合 `4a9f2af751a1b33fa4900a0515b27a59e418435d` 加该UI的原HTTP→worker→正式records双宽通过：稳定文件2、提交JSON86222字节、尝试1、完整buffer读2/86222字节逐字段等于本次已完成GET；原legacy/切标签GET0/原导出/完整run切回/无横向溢出及无写删断言全部保留。证据 `records-read-cost-new.log` 和对应目录截图/JSON。
+- 完整旧存储基线 `2676e6a217e3b0a6caa5b22b56888846baa92374` 加该UI的原HTTP双宽也通过；三项累计新字段真实缺失，页面分别未知而非0，见 `records-read-cost-old.log`。另保留一次在缺少旧存储后台依赖的本产品源码分支上原HTTP422失败日志 `records-read-cost-old-incomplete.log`，不用于旧版兼容签收。
+- 本批仅9行原UI兼容及原浏览器断言，源码/脚本Node22语法及diff检查通过。无新依赖/外发/真实交易；反向本批消费者即可回滚，无账本或档案迁移。最终精确组合全量与实机仍待根统一签收。
