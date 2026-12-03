@@ -3,9 +3,59 @@ import {questions,explainSealedResearch} from './research-review.mjs';
 import {onResearchRead} from './automatic-research.js';
 /* Native research archive: all writes keep the server's version and identity gates. */
 const list = value => Array.isArray(value) ? value : [];
+const validHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const names = {pass:'满足',fail:'未满足',unknown:'未知',selected:'已入选',rejected:'未入选',watch:'观望',completed:'已完成',failed:'未完成',pending:'待到期',partial:'部分完成',saved:'已封存',fourteen:'十四条',bazi:'八字口诀',gpt:'GPT 五策略',python:'Python 三轮','missing-outcome':'缺少后续行情','quote-unusable':'报价不可用','entry-evidence-missing':'入选依据未封存','first-observation':'首次观察','observed-change':'判断变化','data-revision':'数据修订','not-evaluated':'尚未评估','filtered-out':'被当前过滤条件隐藏','descriptive-only':'描述统计','insufficient-independent-samples':'独立样本不足'};
 const value = x => x == null ? '未知' : typeof x === 'object' ? Array.isArray(x) ? x.map(value).join('、') : Object.entries(x).slice(0,12).map(([k,v])=>`${k}：${value(v)}`).join('；') : names[x] || String(x);
 const clock = x => Number.isFinite(x) && x > 0 ? new Date(x).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}) : '未知';
+const lineageActions=new Set(['home-account-read','daily-pick-read','daily-pick-freeze','daily-pick-update','evolution','evolution-preferences','evolution-diagnostics','shortline','capital-background','deep-research','deep-import','deep-freeze','intelligence-research','intelligence-history-collect','intelligence-history-pending','intelligence-feedback','shortline-web-notices','shortline-public-market','shortline-manual-ledger','manual-loop','evidence-workbench','view','review','forecast','research-problem','settings']);
+const lineageFields={symbol:'证券代码',provider:'原数据来源',asOf:'研究截点',now:'请求时钟',day:'请求日期',tradeDate:'交易日期',historyDays:'历史长度（原参数日）',expectedRevision:'预期版本',revision:'指定版本',settingsAction:'设置动作',horizonDays:'研究窗口（原参数日）',maxPositionPct:'研究仓位限制（%）',excludedSymbolCount:'排除证券数量',avoidSectorCount:'排除板块数量',unresolvedCount:'未决事项数量',nativeEvidenceKinds:'原生证据类别',eventKind:'原事件种类',sourceRowCount:'原输入行数'};
+function lineageParameter(key,v){
+ if(key==='symbol')return typeof v==='string'&&/^\d{6}$/.test(v);
+ if(key==='provider')return ['auto','tencent','eastmoney','sina'].includes(v);
+ if(['day','tradeDate'].includes(key))return typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+ if(key==='settingsAction')return ['preferences','restore-preferences','save-preset','restore-preset'].includes(v);
+ if(key==='eventKind')return ['analysis','screen','preferences','preset','diagnostic','manual-loop','evolution-preferences','candidate-lifecycle'].includes(v);
+ if(key==='nativeEvidenceKinds')return Array.isArray(v)&&v.length<=5&&new Set(v).size===v.length&&v.every(x=>['pythonEvidence','gptEvidence','fourteenEvidence','benchmarkEvidence','marketLinkageEvidence'].includes(x));
+ if(key==='maxPositionPct')return typeof v==='number'&&Number.isFinite(v)&&v>0&&v<=100;
+ if(key==='horizonDays')return [1,5,20,60].includes(v);
+ return Number.isSafeInteger(v)&&v>=(['asOf','now'].includes(key)?1:0)&&v<=(['asOf','now'].includes(key)?8e15:1000000);
+}
+// Display a fixed subset of the original verified receipt. Never enumerate a
+// free request/worker object or interpret a source hash as deployed authority.
+export function projectResearchLineage(lineage,{runId,asOf}={}){
+ const l=lineage||{},e=l.execution||{},w=l.workerIdentity,p=l.parameters,source=e.source;
+ const stamp=v=>Number.isSafeInteger(v)&&v>0&&v<=asOf,trace=v=>typeof v==='string'&&/^[a-f0-9]{32}$/.test(v)?v:null;
+ const bound=validHash(runId)&&l.runId===runId&&validHash(l.inputHash)&&l.output?.dataHash===l.inputHash&&l.output.recordHash===runId;
+ const status=['unknown','not-known-by-cutoff','invalid-execution-receipt'].includes(e.status)?e.status:'unknown';
+ const out={status,worker:null,parameters:{requested:[],effective:[],completeRequestRecorded:false,known:false},source:{status:'unknown',implementationFingerprint:null,modules:[]},
+  output:{dataHash:bound?l.output.dataHash:null,recordHash:bound?runId:null},seed:null,runtimeReleaseSha:null};
+ const known=bound&&e.status==='observed-local-worker'&&stamp(e.capturedAt)&&stamp(e.job?.startedAt)&&e.job.startedAt<=e.capturedAt&&validHash(e.fingerprint)&&validHash(e.job?.id)&&lineageActions.has(e.job?.action)&&
+  w?.kind==='node-worker-thread'&&w.protocol==='research-workspace-job-v1'&&Number.isSafeInteger(w.threadId)&&w.threadId>0&&/^v\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(w.nodeVersion||'')&&
+  w.jobId===e.job.id&&w.action===e.job.action&&p?.scope==='allowlisted-actual-fields-only'&&p.completeRequestRecorded===false&&
+  p.requested&&typeof p.requested==='object'&&!Array.isArray(p.requested)&&p.effective&&typeof p.effective==='object'&&!Array.isArray(p.effective)&&
+  source?.runtimeReleaseSha===null&&source.runtimeReleaseStatus==='unknown-no-verified-runtime-release-receipt'&&e.randomness?.seed===null&&e.randomness.status==='no-seed-in-registered-job-contract';
+ if(!known)return out;
+ out.status='observed-local-worker';out.worker={kind:w.kind,protocol:w.protocol,threadId:w.threadId,nodeVersion:w.nodeVersion,traceId:trace(w.traceId),spanId:trace(w.spanId),jobId:w.jobId,action:w.action,startedAt:e.job.startedAt,capturedAt:e.capturedAt,fingerprint:e.fingerprint};
+ out.parameters.known=true;
+ for(const kind of ['requested','effective'])for(const [id,label]of Object.entries(lineageFields)){
+  const v=p[kind]?.[id];if(lineageParameter(id,v))out.parameters[kind].push({id,label,value:Array.isArray(v)?[...v]:v});
+ }
+ const modules=list(source.modules);
+ if(source.status==='observed-runtime-module-files'&&validHash(source.implementationFingerprint)&&modules.length===3&&new Set(modules.map(m=>m?.id)).size===3&&modules.every(m=>['worker','metadata','store'].includes(m?.id)&&validHash(m.sha256)))
+  out.source={status:source.status,implementationFingerprint:source.implementationFingerprint,modules:modules.map(m=>({id:m.id,sha256:m.sha256}))};
+ return out;
+}
+function lineageDetails(lineage,context){
+ const p=projectResearchLineage(lineage,context),w=p.worker,status={'observed-local-worker':'已核对原本地工作器回执','not-known-by-cutoff':'本截点尚不可知','invalid-execution-receipt':'原执行回执未通过核验',unknown:'未知（旧记录或未取得执行回执）'}[p.status];
+ const parameters=(kind,title)=>detail(title,n('p',p.parameters.known?'仅展示实际登记白名单子集，不是完整请求。':'未知；旧记录不补造请求参数。','muted'),
+  p.parameters[kind].length?facts(Object.fromEntries(p.parameters[kind].map(x=>[x.label,['asOf','now'].includes(x.id)?clock(x.value):Array.isArray(x.value)?x.value.join('、'):x.value]))):n('p',p.parameters.known?'本次未记录可展示的登记字段。':'未知','muted'));
+ const node=detail('实际工作器与参数',facts({'执行记录状态':status,'工作器身份':w?'Node本地工作器线程':'未知','原登记动作':w?.action,'线程ID':w?.threadId,'Node版本':w?.nodeVersion,'原工作器协议':w?.protocol,'原作业ID':w?.jobId,'原traceId':w?.traceId,'原spanId':w?.spanId,'作业开始':clock(w?.startedAt),'回执取得':clock(w?.capturedAt),'执行回执摘要':w?.fingerprint}),
+  parameters('requested','白名单请求参数'),parameters('effective','白名单实际参数'),
+  detail('本地源码与输出摘要',facts({'本地模块观察':p.source.status==='observed-runtime-module-files'?'原执行回执观察到的本地文件；不是发布认证':'未知','本地实现摘要':p.source.implementationFingerprint,'输出数据摘要':p.output.dataHash,'输出记录摘要':p.output.recordHash,'运行发布SHA':'未知：没有可信运行发布回执','随机种子':'未知：原登记作业合同没有种子字段'}),
+   ...p.source.modules.map(m=>row(({worker:'原工作器模块',metadata:'原执行元数据模块',store:'原档案存储模块'})[m.id],m.sha256))),
+  n('p','这些字段来自原不可变研究记录；不认证外部数据、完整请求、因果、全实验复现或生产部署。未取得的值保持未知。','muted'));
+ node.dataset.researchLineage=p.status;return node;
+}
 const classMap={panel:'fy-panel',toolbar:'fy-toolbar',fields:'fy-grid',field:'fy-field',button:'fy-button','empty-state':'fy-empty',status:'fy-note',muted:'fy-muted','evidence-detail':'fy-details',facts:'fy-facts',fact:'fy-fact','record-layout':'fy-record-layout','record-deck':'fy-record-deck','record-detail':'fy-record-detail','record-choice':'fy-record-choice','record-tools':'fy-record-tools','detail-grid':'fy-grid',subnav:'fy-tabs','research-records':'fy-stack'};
 const n = (tag, text, cls) => { const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls.split(' ').map(c=>classMap[c]||c).join(' ');return el; };
 const append = (parent,...children) => { parent.append(...children.filter(Boolean));return parent; };
@@ -51,6 +101,7 @@ export function renderRecords(ctx){
  const privateTools=n('div',null,'record-tools');
  const main=n('div',null,'record-layout');main.append(deck,body);
  let view=null,offset=0,selectedId='',activeTab='evidence',generation=0,busy=false,nativeEvidence=null,prediction=null,undo=null;
+ let evidenceSession=null,evidenceWarning='';
  let preferenceRevision=null,preferenceDirty=false,preferenceConflict=false;
  const canEdit=ctx.role==='edit';
  const tabs=[['evidence','封存证据'],['replay','证据联动回放'],['timeline','判断轨迹'],['systems','体系分歧'],['screening','筛选去向'],['market','市场位置'],['scorecard','前向评测'],['defense','持仓防守'],['diagnostics','数据诊断']];
@@ -58,7 +109,14 @@ export function renderRecords(ctx){
  const historical=()=>Boolean(at.value);
  const alive=id=>id===generation&&!ctx.signal?.aborted;
  const notice=(message,tone='info')=>{status.textContent=message;status.dataset.tone=tone;};
- function clear(message,privacy=false){generation++;busy=false;view=null;selectedId='';deck.replaceChildren();body.replaceChildren();if(privacy){nativeEvidence=null;prediction=null;nativeFile.value='';forecastFile.value='';preferenceRevision=null;preferenceDirty=false;preferenceConflict=false;for(const item of Object.values(pref))item.value='';}notice(message);sync();}
+ function clear(message,privacy=false){evidenceSession?.cancel();evidenceWarning='';generation++;busy=false;view=null;selectedId='';deck.replaceChildren();body.replaceChildren();if(privacy){nativeEvidence=null;prediction=null;nativeFile.value='';forecastFile.value='';preferenceRevision=null;preferenceDirty=false;preferenceConflict=false;for(const item of Object.values(pref))item.value='';}notice(message);sync();}
+ async function evidenceContext(run,asOf,signal=ctx.signal){
+  const response=await ctx.api('/api/research/evidence-workbench?'+new URLSearchParams({mode:'evidence-gaps',symbol:run.symbol,runId:run.id,asOf:String(asOf)}),{signal,timeoutMs:55000});
+  const r=response.result,c=r?.evidenceContext;
+  if(!response.ok||r?.researchOnly!==true||r.canTrade!==false||r.canNotify!==false||c?.protocol!=='sealed-research-context-v1'||c.schemaVersion!==1||
+   c.runId!==run.id||c.symbol!==run.symbol||c.asOf!==asOf||!validHash(c.sourceFingerprint))throw Error('原来源修订身份未能核对');
+  return c;
+ }
  function query(extra={}){
   if(symbol.value&&!/^\d{6}$/.test(symbol.value))throw Error('股票代码须为六位数字');
   const q=new URLSearchParams({offset:String(offset),limit:'20',status:state.value,minScore:minScore.value||'0'});
@@ -66,11 +124,25 @@ export function renderRecords(ctx){
   if(at.value){const stamp=Date.parse(at.value+(at.value.length===16?':00':'')+'+08:00');if(!Number.isFinite(stamp))throw Error('历史时点无效');q.set('asOf',String(stamp));}
   for(const[k,v]of Object.entries(extra))q.set(k,String(v));return q;
  }
- async function read(extra={}){
-  const id=++generation;busy=true;sync();notice('正在读取封存记录…');
+ async function read(extra={}, {automatic=false}={}){
+  // Ordinary background reads are not new user intent. In particular they
+  // cannot silently cancel a previously requested, explicitly frozen export.
+  const id=automatic?generation:++generation;if(!automatic){evidenceSession?.cancel();evidenceWarning='';}busy=true;sync();notice('正在读取封存记录…');
   try{const result=await ctx.api('/api/research/workspace?'+query(extra),{signal:ctx.signal});if(!alive(id))return;
-   if(!result.ok||!result.result)throw Error(result.error||'档案不可用');view=result.result;selectedId=view.selectedRun?.id||selectedId;render();settings();notice(`已读取 ${clock(view.asOf)} 的封存记录。`);
-  }catch(error){if(alive(id)){if([401,403].includes(error.status)||error.body?.locked||error.body?.needAuth){clear('研究授权已失效，私有记录和偏好已清空。',true);}else{view=null;deck.replaceChildren();body.replaceChildren();notice(error.message||'研究记录读取失败','error');}}}
+   if(!result.ok||!result.result)throw Error(result.error||'档案不可用');
+   const next=result.result,session=evidenceSession;
+   if(automatic&&session&&activeTab==='evidence'&&next.selectedRun?.id===session.run.id&&next.selectedRun?.symbol===session.run.symbol&&next.asOf>=session.asOf){
+    // Keep fetching; preserve the original displayed cutoff only after an
+    // actual original-source/revision/mature-outcome fingerprint comparison.
+    let prior=null,current=null;
+    try{prior=await session.ready;current=await evidenceContext(next.selectedRun,next.asOf);}
+    catch(error){if([401,403].includes(error.status)||error.body?.locked||error.body?.needAuth)throw error;}
+    if(!alive(id)||session!==evidenceSession)return;
+    if(prior&&current?.sourceFingerprint===prior.sourceFingerprint){view=next;selectedId=view.selectedRun.id;settings();notice(`后台已核对同一原来源；保留本次说明截点 ${clock(session.asOf)}，可返回最新版本重新查看。`);return;}
+   }
+   if(evidenceSession)evidenceWarning='原来源、版本或身份已变化/无法核对，旧研究说明已失效；';
+   evidenceSession?.cancel();view=next;selectedId=view.selectedRun?.id||selectedId;render();settings();notice(`${evidenceWarning}已读取 ${clock(view.asOf)} 的封存记录。`);
+  }catch(error){if(alive(id)){if([401,403].includes(error.status)||error.body?.locked||error.body?.needAuth){clear('研究授权已失效，私有记录和偏好已清空。',true);}else{evidenceSession?.cancel();view=null;deck.replaceChildren();body.replaceChildren();notice(error.message||'研究记录读取失败','error');}}}
   finally{if(alive(id)){busy=false;sync();}}
  }
  async function write(payload,after){
@@ -94,6 +166,7 @@ export function renderRecords(ctx){
  const pagination=append(n('div',null,'toolbar'),prev,pageNote,next);
  function sync(){readButton.disabled=busy||!canEdit;latest.disabled=busy||!canEdit;review.disabled=busy||historical()||!canEdit;exportButton.disabled=busy||!view;prev.disabled=busy||offset===0;const total=activeTab==='screening'?view?.screening?.total:activeTab==='timeline'?view?.timelineTotal:activeTab==='scorecard'?view?.forecastEvaluation?.total:view?.runs?.total;next.disabled=busy||offset+20>=(total||0);pageNote.textContent=total?`${offset+1}—${Math.min(offset+20,total)} / ${total}`:'暂无已读取分页';savePreferences.disabled=busy||historical()||!view||preferenceConflict||!canEdit;restorePreference.disabled=busy||historical()||!view||!canEdit;freeze.disabled=busy||historical()||!view?.forecastEvaluation?.freezeAllowed||!prediction||!canEdit;forecastInput.disabled=!view?.forecastEvaluation?.input||busy;savePreset.disabled=busy||historical()||!view||!canEdit;restorePreset.disabled=busy||historical()||!view||!canEdit;}
  function render(){
+  evidenceSession?.cancel();
   tabButtons.forEach((el,i)=>{const selected=tabs[i][0]===activeTab;el.setAttribute('aria-selected',String(selected));el.tabIndex=selected?0:-1;});
   deck.replaceChildren();body.replaceChildren();if(!view){body.append(empty('尚未读取档案','筛选条件只决定读取范围，不会重新扫描行情或改变生产规则。'));sync();return;}
   const versions=list(view.runs?.rows);
@@ -101,6 +174,47 @@ export function renderRecords(ctx){
   if(!versions.length)deck.append(empty('暂无封存研究','可先在数据工作台采集真实股票，再比较已存资料。'));
   for(const run of versions){const item=button(`${run.name||run.symbol} · ${run.tradeDate||'日期未知'}`,()=>{selectedId=run.id;offset=0;read();});item.className='fy-button fy-record-choice';item.setAttribute('aria-pressed',String(run.id===selectedId));item.append(n('small',`${clock(run.recordedAt)} · ${run.id?.slice(0,10)||'未知版本'}`));deck.append(item);}
   const r=view.selectedRun;
+  const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),count=x=>Number.isSafeInteger(x)&&x>=0?x:null;
+  const reasonLabels={'schemaVersion-missing':'原结构版本未登记','schemaVersion-unsupported':'原结构版本尚不支持','asOf-missing-or-invalid':'原可用时点缺失或矛盾',
+   'symbol-missing-or-invalid':'证券身份缺失或无效','tradeDate-missing-or-invalid':'原交易日缺失或无效','provider-missing-or-unsupported':'来源缺失或尚不支持',
+   'priceBasis-missing-or-unsupported':'复权口径缺失或尚不支持','systems-missing-or-incompatible':'策略体系字段缺失或结构不兼容',
+   'conditions-missing-or-incompatible':'条件字段缺失或结构不兼容','evidence-missing-or-incompatible':'证据字段缺失或结构不兼容',
+   'bars-missing-or-incompatible':'历史行情字段缺失或结构不兼容','tradeDates-missing-or-incompatible':'原交易日期范围缺失或不兼容'};
+  const reasons=values=>list(values).filter(x=>typeof x==='string').map(x=>reasonLabels[x]||x);
+  const storage=view.storageReview,storagePanel=detail('档案覆盖与读取范围');storagePanel.setAttribute('data-storage-review','true');
+  if(storage?.schemaVersion===1&&storage.mode==='research-storage-review'&&storage.researchOnly===true&&storage.canTrade===false&&storage.canNotify===false){
+   const counts=storage.counts||{},cost=storage.readCost||{},retention=storage.retention||{},coverage=storage.coverage||{};
+   const consistent=['physicalCommitted','cutoffVisible','hiddenAfterCutoff','selected'].every(k=>count(counts[k])!==null)&&
+    counts.physicalCommitted===counts.cutoffVisible+counts.hiddenAfterCutoff&&counts.selected<=counts.cutoffVisible;
+   storagePanel.append(n('p',storage.availability==='not-present'?'尚无已提交档案；完整历史覆盖未知。':'最后稳定的已提交物理视图'+(cost.physicalPartitionRead===false?'：完整链核验后逻辑筛选，没有物理分区读取':'，物理分区范围尚未核验')+'；提交 JSON 体积不是累计读取量，也不代表历史时点的磁盘容量。','muted'),
+    facts({'查询截点':clock(storage.asOf),'稳定视图观察时点':clock(storage.observedAt),'物理已提交':consistent?counts.physicalCommitted:null,
+     '截点可见':consistent?counts.cutoffVisible:null,'截点后隐藏':consistent?counts.hiddenAfterCutoff:null,'本次选中':consistent?counts.selected:null,
+     '稳定视图文件数':count(cost.verifiedFiles),'已提交 JSON 字节':count(cost.committedJsonBytes),'截点可见提交字节':count(cost.cutoffVisibleBytes),
+     '读取尝试次数':count(cost.attempts),'累计完整缓冲读取次数':count(cost.completeBufferReads),'累计完整缓冲读取字节':count(cost.completeBufferBytes),
+     '保护记录':count(retention.protectedCommittedRecords),'可删除记录':retention.automaticDeletionAuthorized===false&&retention.deletableCommittedRecords===0?0:null,
+     '预期完整记录数':coverage.expectedRecords===null?'未知（无外部完整清单）':null,'完整历史覆盖':coverage.completeHistoryCertified===false?'完整历史覆盖未知':'认证状态待核验',
+     '外部引用闭环':coverage.externalReferenceClosureCertified===false?'外部引用未认证':'认证状态待核验','结构隔离分析':count(view.readCompatibility?.quarantinedAnalysisCount)}),
+    n('p','累计读耗仅统计该次原读取回执的完整缓冲读取（含有界重读），不是所有底层 I/O；旧回执缺失时保持未知。原记录保护状态见上方，本页没有自动清理、恢复账户或删除操作。','muted'),
+    detail('写入日增长（不是交易日）',n('p','按北京时间实际 recordedAt 写入日，不是交易日或每日行情增长率。','muted'),
+     ...list(storage.growth?.byRecordedDay).filter(object).map(x=>row(x.recordedDay||'写入日未知',`${value(count(x.records))} 条 · ${value(count(x.bytes))} 字节`))),
+    detail('本页原记录与血缘',facts({'本范围记录':count(storage.records?.total),'分页偏移':count(storage.records?.offset),'本页上限':count(storage.records?.limit)}),
+     ...list(storage.records?.rows).filter(object).map(x=>detail(`${x.symbol||'身份未知'} · ${x.kind||'类型未知'} · ${(x.runId||'').slice(0,12)}`,
+      facts({'原记录':x.runId,'原序号':x.sequence,'实际写入':clock(x.recordedAt),'原证据时点':clock(x.evidenceAsOf),'原交易日':x.tradeDate,'原文件字节':count(x.bytes),
+       '结构状态':x.compatibility?.status==='legacy-partial'?'旧记录结构不完整':'结构读回不等于证据验收','原条件条目（非通过数）':count(x.compatibility?.conditionCount),
+       '原证据条目':count(x.compatibility?.evidenceCount),'原来源引用条目':count(x.compatibility?.sourceReferenceCount),
+       '数值评估':x.compatibility?.analysisRead?.numericalEvaluation==='unavailable'?'未知':x.compatibility?.analysisRead?.numericalEvaluation==='available'?'原结构可读取（未证明有效）':'未知'}),
+      facts({'父记录':x.lineage?.parent?.runId,'父引用状态':x.lineage?.parent?.status==='resolved-in-visible-chain'?'本可见链中已找到':x.lineage?.parent?.status==='not-found-in-visible-chain'?'本可见链中未找到':'未知',
+       '输入摘要':x.lineage?.inputHash,'源码提交':x.lineage?.code?.commit,'源码指纹':x.lineage?.code?.fingerprint}),
+      lineageDetails(x.lineage,{runId:x.runId,asOf:view.asOf}),
+      n('p','哈希与声明引用不等于已重验外部对象、因果或完整可复现认证。','muted')))));
+  }else storagePanel.append(n('p','此响应尚无可核对的档案读取范围回执，覆盖和存储成本未知。','muted'));
+  body.append(storagePanel);
+  const compatibility=view.readCompatibility?.selected,localMissing=r&&['systems','conditions','evidence'].some(k=>!Array.isArray(r[k])||r[k].some(x=>!object(x)));
+  if(r&&['evidence','systems','market'].includes(activeTab)&&(compatibility?.numericalEvaluation==='unavailable'||localMissing)){
+   body.append(card('原记录结构待核验',facts({'原记录身份':r.id,'股票':r.symbol,'名称':r.name,'原交易日':r.tradeDate,'来源':r.provider,'原判断时点':clock(r.asOf),'原封存时点':clock(r.recordedAt)}),
+    n('p','原记录与字段保留；当前条件、体系及市场数值判断未知，不用此前可读结果替代，也不调用模型补造。','muted'),
+    ...reasons(compatibility?.reasons).map(x=>n('p',x)),localMissing?n('p','原显示所需的字段结构缺失或不兼容，尚不能安全评估。','muted'):null));sync();return;
+  }
   if((activeTab==='evidence'||activeTab==='market')&&view.dailyConclusion){
    const daily=view.dailyConclusion;
    const matchingScreen=Boolean(daily.sourceScreenId)&&daily.sourceScreenId===view.screening?.runId;
@@ -126,16 +240,20 @@ export function renderRecords(ctx){
    const checks=list(r.conditions).map(c=>{const d=detail(`${c.name||c.field} · ${value(c.status)}`,facts({'条件':`${value(c.field)} ${value(c.op)} ${value(c.threshold)}`,'观察值':c.value,'判断理由':c.reason,'失效条件':c.invalidation}));
     for(const id of list(c.evidenceIds)){const e=evidence.get(id);if(e)d.append(facts({'证据来源':e.source,'来源原始时点':clock(e.sourceTimestamp),'覆盖期终点':clock(e.periodEnd),'首次可用':clock(e.availableAt),'接收时点':clock(e.receivedAt),'缺失原因':e.missingReason,'封存引用':e.evidenceRef}));}return d;});body.append(card('判断依据',...checks));
    const answers=n('div',null,'detail-grid');answers.setAttribute('aria-live','polite');
-   let question=null,questionTurn=0;
-   const model=createModelTools(ctx,{run:r,asOf:view.asOf,question:()=>question,alive:()=>answers.isConnected&&view?.selectedRun?.id===r.id});
+   const detailAsOf=view.asOf;let question=null,questionTurn=0;
+   const model=createModelTools(ctx,{run:r,asOf:detailAsOf,question:()=>question,alive:()=>answers.isConnected&&view?.selectedRun?.id===r.id,
+    onContext:c=>{const s=evidenceSession;if(s?.run.id===r.id&&c?.runId===r.id&&c.symbol===r.symbol&&c?.asOf===s.asOf&&
+     c.protocol==='sealed-research-context-v1'&&c.schemaVersion===1&&validHash(c?.sourceFingerprint))s.ready=Promise.resolve(c);}});
    const ask=append(n('div',null,'toolbar'),...questions.map(([key,label])=>button(label,async()=>{
-     question=key;const turn=++questionTurn;model.reset();
-     const a=explainSealedResearch(view,key);answers.replaceChildren(n('p',a.reason,'muted'),facts({'研究引用':a.runId,'原判断截点':clock(a.decisionAt),'查看截点':clock(a.asOf)}));
+     evidenceSession?.cancel();question=key;const turn=++questionTurn;model.reset();
+     const request=new AbortController(),cutoff=detailAsOf,session={run:{id:r.id,symbol:r.symbol},asOf:cutoff,ready:null,cancel(){request.abort();model.reset();questionTurn++;if(evidenceSession===session)evidenceSession=null;}};
+     evidenceSession=session;session.ready=evidenceContext(r,cutoff,request.signal).catch(()=>null);
+     const a=explainSealedResearch({...view,selectedRun:r,asOf:detailAsOf},key);answers.replaceChildren(n('p',a.reason,'muted'),facts({'研究引用':a.runId,'原判断截点':clock(a.decisionAt),'查看截点':clock(a.asOf)}));
      for(const row of a.rows)answers.append(detail(row.name+' · '+value(row.status),facts({'原策略体系':row.system,'原策略版本':row.version,'原条件':`${value(row.field)} ${value(row.op)} ${value(row.threshold)}`,'原观察值':row.value,'原条件状态':row.archivedStatus,'原判断理由':row.reason,'原失效条件':row.invalidation,'当前是否失效':row.currentValidity,'证据缺口':row.missing,'原引用':row.refs}),...row.evidence.map(e=>facts({'证据引用':e.evidenceRef,'证据节点':e.id,'来源':e.source,'原字段':e.field,'原字段值':e.value,'原始时点':clock(e.sourceTimestamp),'覆盖期终点':clock(e.periodEnd),'首次可用':clock(e.availableAt),'实际接收':clock(e.receivedAt)}))));
-     if(key==='history')try{const result=await similarEvidence(ctx,{run:r,asOf:view.asOf});if(turn===questionTurn&&answers.isConnected&&!ctx.signal?.aborted&&view?.selectedRun?.id===r.id)answers.replaceChildren(result);}catch(error){if(turn===questionTurn&&answers.isConnected)answers.append(n('p','相似历史样本未就绪：'+error.message,'muted'));}
+     if(key==='history')try{const result=await similarEvidence(ctx,{run:r,asOf:detailAsOf});if(turn===questionTurn&&answers.isConnected&&!ctx.signal?.aborted&&view?.selectedRun?.id===r.id)answers.replaceChildren(result);}catch(error){if(turn===questionTurn&&answers.isConnected)answers.append(n('p','相似历史样本未就绪：'+error.message,'muted'));}
    })));
    body.append(card('研究证据五问',n('p','规则解释与实际模型调用严格分开。只读原封存档案，不改变策略或交易。','muted'),ask,answers,model.node));
-   const refs=detail('原始来源与版本');for(const ref of list(r.sourceRefs))refs.append(facts({'来源':ref.source,'内容指纹':ref.hash}),ref.url?link(ref.url,'打开原始来源'):n('span','来源地址未知'));body.append(refs);
+   const refs=detail('原始来源与版本');for(const ref of list(r.sourceRefs)){if(!object(ref)){refs.append(n('p','原来源字段无效，待核验。','muted'));continue;}refs.append(facts({'来源':ref.source,'内容指纹':ref.hash}),ref.url?link(ref.url,'打开原始来源'):n('span','来源地址未知'));}body.append(refs);
   }else if(activeTab==='replay'){
    body.append(createResearchReplay(ctx,{symbol:r?.symbol||symbol.value,runId:r?.id,asOf:view.asOf,memory:ctx.viewMemory}));
   }else if(activeTab==='timeline'){
@@ -151,7 +269,7 @@ export function renderRecords(ctx){
    body.append(card('策略前向成绩',...list(view.scorecard?.groups).map(g=>detail(`${value(g.system)} · ${value(g.regime)} · ${g.horizon}日`,facts({'状态':g.status,'策略版本':g.version,'原始 / 通过 / 拒绝 / 未知':`${g.total} / ${g.passed} / ${g.rejected} / ${g.unknown}`,'待到期':g.pending,'缺少后续证据':g.missing,'可观察价格样本':g.observedPriceCount,'成本化样本':g.modeledCount,'独立股票数':g.distinctSymbols,'独立信号日':g.independentSignalDays,'非重叠窗口':g.nonOverlappingWindows,'平均价格变化 %':g.averagePriceReturnPct,'成本后估计 %':g.averageNetReturnPct,'同口径超额 %':g.excessReturnPct}))),...list(view.scorecard?.limitations).map(text=>n('p',text,'muted'))));
    const f=view.forecastEvaluation||{};body.append(card('模型前向评测',facts({'状态':f.status,'输入比较口径':f.inputComparison,'配置组数':f.groupTotal,'记录总数':f.total}),...list(f.groups).map(g=>detail(`${g.model?.id||'未知模型'} / ${g.model?.revision||'未知版本'} · ${g.horizon}日`,forecastGroupFacts(g))),...list(f.pairs?.rows).map(p=>detail(`${p.modelA?.id} ↔ ${p.modelB?.id} · ${p.horizon}日`,facts({'同输入配对样本':p.samples,'A 已观察 / 已冻结':p.coverageA?String(p.coverageA.observed)+' / '+p.coverageA.frozen:null,'B 已观察 / 已冻结':p.coverageB?String(p.coverageB.observed)+' / '+p.coverageB.frozen:null,'MAE A':p.maeA,'MAE B':p.maeB,'误差差值 A−B':p.deltaMaeAminusB}))),...list(f.rows).map(x=>row(`${x.symbol} ${x.targetDate}`,`${value(x.status)} · 预测 ${value(x.point)} / 实际 ${value(x.actual)} · 误差 ${value(x.absoluteError)}`)),n('p','子集覆盖只统计有效区间结果；缺失结果须结合全部到期覆盖边界查看。模型声明的价格区间目标不等于盈利概率或独立校准认证。','muted'),...list(f.limitations).map(text=>n('p',text,'muted'))));
   }else if(activeTab==='defense'){
-   body.append(card('持仓研究防守',...list(view.defense?.rows).map(p=>detail(`${p.name||p.symbol} · ${value(p.status)}`,facts({'账户':p.accountId,'原报价年龄 ms':p.quoteAgeMs,'判断数据日':p.currentTradeDate,'封存时间':clock(p.currentEvidenceAt),'成本变化 %':p.costChangePct,'集中度 %':p.weightPct,'锁仓':p.locked,'静默':p.muted,'原入选依据':p.entryRunId,'缺失证据':p.missing,'回避板块':p.avoidedBoards}),...list(p.invalidated).map(x=>row('原条件失效',x.name)))),facts({'说明':view.defense?.reason||view.defense?.meaning||'没有可读取的原账户资料，不能据此判断券商账户为空。'})));
+   body.append(card('持仓研究防守',...list(view.defense?.rows).filter(object).map(p=>detail(`${p.name||p.symbol} · ${p.status==='research-structure-unavailable'?'当前研究未知（结构不完整）':value(p.status)}`,facts({'账户':p.accountId,'原报价年龄 ms':p.quoteAgeMs,'判断数据日':p.currentTradeDate,'封存时间':clock(p.currentEvidenceAt),'成本变化 %':p.costChangePct,'集中度 %':p.weightPct,'锁仓':p.locked,'静默':p.muted,'原入选依据':p.entryRunId,'当前原记录':p.currentRunId,'此前可读记录':p.latestReadableRunId,'条件评估':p.conditionsEvaluation==='unavailable'?'未知，不回退此前正常结论':null,'结构缺口':reasons(p.researchReadCompatibility?.reasons).join('；')||null,'缺失证据':p.missing,'回避板块':p.avoidedBoards}),...list(p.invalidated).filter(object).map(x=>row('原条件失效',x.name)))),facts({'说明':view.defense?.reason||view.defense?.meaning||'没有可读取的原账户资料，不能据此判断券商账户为空。'})));
   }else if(activeTab==='diagnostics'){
    body.append(card('分析诊断',...list(view.quality?.sources).map(x=>row(x.source,`已知 ${x.known}/${x.total} · 缺失 ${x.missing}`)),...list(view.quality?.gaps).map(x=>row(x.field,`${x.affectedStrategies} 个体系 · ${value(x.reason)}`)),...list(view.diagnostics).map(d=>detail(`${clock(d.asOf)} · ${value(d.status)}`,...list(d.stages).map(x=>row(x.stage,`${value(x.status)}${x.durationMs!=null?' · '+x.durationMs+'ms':''}`)),row('继续条件',d.retry))),facts({'指标预热':view.inputAudit?.warmupStatus,'历史可得性':view.inputAudit?.pointInTime?.meaning}),...list(view.drift?.reports).map(d=>detail(`${d.before} → ${d.after}`,facts({'同股':d.matched,'新增':d.added,'移出':d.removed,'未知比例变化':`${value(d.beforeUnknownRate)} → ${value(d.afterUnknownRate)}`,'归因':d.attribution})))));
   }
@@ -200,5 +318,5 @@ export function renderRecords(ctx){
  const offline=()=>clear('连接已断开，私有研究视图已清空。',true);
  if(ctx.signal){globalThis.addEventListener('offline',offline,{signal:ctx.signal});ctx.signal.addEventListener('abort',()=>clear('工作区已关闭，私有资料已清空。',true),{once:true});}
  root.append(card('研究档案柜',n('p','从一次判断出发，追溯原始证据、版本差异与后续表现。','muted'),filters,toolbar,status),detailTabs,main,pagination,privateTools);
- render();if(canEdit)onResearchRead(ctx,()=>{if(!busy&&!historical()&&activeTab!=='replay'&&!preferenceDirty&&!prediction&&!nativeEvidence&&!root.matches(':focus-within'))void read();});if(!canEdit)notice('当前身份可浏览公开市场，私有研究档案需要编辑权限。');return root;
+ render();if(canEdit)onResearchRead(ctx,()=>{if(!busy&&!historical()&&activeTab!=='replay'&&!preferenceDirty&&!prediction&&!nativeEvidence&&!root.matches(':focus-within'))return read({}, {automatic:true});});if(!canEdit)notice('当前身份可浏览公开市场，私有研究档案需要编辑权限。');return root;
 }

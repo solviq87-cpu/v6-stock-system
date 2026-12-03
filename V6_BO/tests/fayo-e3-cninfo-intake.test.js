@@ -24,3 +24,10 @@ test('observed CNINFO uppercase PDF path preserved, not rewritten',()=>{
  const r=prepareCninfoEvidence([page([row({secCode:'003025',announcementId:'1225664838',adjunctUrl:'finalpage/2026-11-11/1225664838.PDF',announcementTime:null})])],{...scope,code:'003025'});
  assert.equal(r.documents[0].url,'https://static.cninfo.com.cn/finalpage/2026-11-11/1225664838.PDF');assert.equal(r.documents[0].publishedAt,null);
 });
+
+test('H07 observed null catalogue response is unavailable, never no disclosure even when a known PDF exists',()=>{
+ const raw=Buffer.from('{"classifiedAnnouncements":null,"totalSecurities":0,"totalAnnouncement":0,"totalRecordNum":0,"announcements":null,"categoryList":null,"hasMore":false,"totalpages":0}');
+ const r=prepareCninfoEvidence([{page:1,receivedAt:now,bytes:raw}],scope);
+ assert.equal(r.status,'source-response-unavailable');assert.equal(r.coverage.failedPages,1);
+ assert.equal(r.coverage.absenceClaim,null);assert.equal(r.coverage.completeSourceCoverage,false);assert.equal(r.documents.length,0);
+});

@@ -5,10 +5,10 @@ const {withAccountLock}=require('./account-process-lock');
 const {createPaperApplicationService}=require('./paper-application-service');
 const {createRejectionAudit}=require('./rejection-audit');
 const recovery=require('../../scripts/disaster-recovery');
+const {entry,sameEntry,directoryHandle,privateParent,syncDirectory}=require('./private-output-directory');
 const META='V6_AUTHORITY_AUDIT_BUNDLE.json';
 const safe=x=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,126}$/.test(x)&&x!==META&&x!=='manifest.json';
 function noLinks(target){let current=path.resolve(target);while(true){try{if(fs.lstatSync(current).isSymbolicLink())throw Error('备份/恢复路径不得包含符号链接');}catch(e){if(e.code!=='ENOENT')throw e;}const parent=path.dirname(current);if(parent===current)break;current=parent;}}
-function syncDirectory(dir){const fd=fs.openSync(dir,'r');try{fs.fsyncSync(fd);}finally{fs.closeSync(fd);}}
 function captureFailure(code){const error=Error(code);error.code=code;throw error;}
 function backupAccountWithAudit(accountFile,destination,{maxTotalBytes=256*1024*1024,expectedFiles}={}){
  if(!Number.isSafeInteger(maxTotalBytes)||maxTotalBytes<0||maxTotalBytes>256*1024*1024)captureFailure('INVALID_BACKUP_CAPTURE_OPTIONS');
@@ -28,9 +28,20 @@ function backupAccountWithAudit(accountFile,destination,{maxTotalBytes=256*1024*
   createPaperApplicationService({file:accountFile}).read();const state=createRejectionAudit(auditFile).storageFiles();for(const f of state.files)noLinks(f);
   const files=[accountFile,...state.files];const totalBytes=files.reduce((n,f)=>n+fs.statSync(f).size,0);if(totalBytes>maxTotalBytes)captureFailure('BACKUP_BYTE_BUDGET_EXCEEDED');
   if(expectedFiles&&JSON.stringify(files.map(f=>path.basename(f)).sort())!==JSON.stringify(expectedFiles.map(row=>row.name).sort()))captureFailure('BACKUP_EXPECTED_FILES_MISMATCH');
-  const parent=path.dirname(destination);fs.mkdirSync(parent,{recursive:true});noLinks(parent);const temp=fs.mkdtempSync(path.join(parent,'.audit-bundle-'));
-  try{const meta={schemaVersion:1,kind:'v6-authority-audit',accountName:name,auditName:path.basename(auditFile),auditPresent:state.files.includes(auditFile),archiveNames:state.files.filter(f=>f!==auditFile).map(f=>path.basename(f)),total:state.total,head:state.head};const metadata=path.join(temp,META),bytes=Buffer.from(JSON.stringify(meta)+'\n');if(bytes.length>1024*1024)captureFailure('BACKUP_METADATA_OVER_BUDGET');fs.writeFileSync(metadata,bytes,{mode:0o600});const manifest=recovery.backup([...files,metadata],destination,{maxTotalBytes:maxTotalBytes+bytes.length,...(expectedFiles?{expectedFiles:[...expectedFiles,{name:META,size:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')}]}:{})});return {verified:true,files:manifest.files.length,auditEvents:state.total,auditHead:state.head};}
-  finally{fs.rmSync(temp,{recursive:true,force:true});}
+  const parentPath=path.dirname(destination),parent=privateParent(parentPath);let temp,owned,directory;
+  try{
+   parent.check();temp=fs.mkdtempSync(parent.path('.audit-bundle-'));owned=fs.lstatSync(temp);
+   const logicalTemp=path.join(parentPath,path.basename(temp));directory=directoryHandle(temp,logicalTemp);
+   if(directory.owned.dev!==owned.dev||directory.owned.ino!==owned.ino)throw Error('账户备份临时目录已变化');
+   const meta={schemaVersion:1,kind:'v6-authority-audit',accountName:name,auditName:path.basename(auditFile),auditPresent:state.files.includes(auditFile),archiveNames:state.files.filter(f=>f!==auditFile).map(f=>path.basename(f)),total:state.total,head:state.head};
+   const metadata=path.join(logicalTemp,META),bytes=Buffer.from(JSON.stringify(meta)+'\n');if(bytes.length>1024*1024)captureFailure('BACKUP_METADATA_OVER_BUDGET');
+   directory.check();fs.writeFileSync(directory.path(META),bytes,{mode:0o600,flag:'wx'});directory.sync();directory.check();parent.check();
+   const manifest=recovery.backup([...files,metadata],destination,{maxTotalBytes:maxTotalBytes+bytes.length,...(expectedFiles?{expectedFiles:[...expectedFiles,{name:META,size:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')}]}:{})});
+   parent.check();directory.check();return {verified:true,files:manifest.files.length,auditEvents:state.total,auditHead:state.head};
+  }finally{
+   if(owned)try{parent.retained();if(sameEntry(temp,owned)){fs.rmSync(temp,{recursive:true,force:true});parent.sync();}}catch{}
+   if(directory)directory.close();parent.close();
+  }
  }));
 }
 function validateBundle(directory){const manifest=recovery.verify(directory),meta=JSON.parse(fs.readFileSync(path.join(directory,META),'utf8'));
@@ -39,16 +50,45 @@ function validateBundle(directory){const manifest=recovery.verify(directory),met
 }
 function restoreAccountWithAudit(directory,destination,{apply=false}={}){
  directory=path.resolve(directory);destination=path.resolve(destination);noLinks(directory);noLinks(destination);const rel=path.relative(directory,destination);if(rel===''||!rel.startsWith('..'+path.sep)&&rel!=='..')throw Error('恢复目标不能位于备份内');
- if(fs.existsSync(destination)&&(!fs.lstatSync(destination).isDirectory()||fs.readdirSync(destination).length))throw Error('恢复目标必须为空目录');
- const meta=validateBundle(directory),parent=path.dirname(destination);fs.mkdirSync(parent,{recursive:true});noLinks(parent);const stage=fs.mkdtempSync(path.join(parent,'.authority-audit-restore-'));let published=false;
+ const initialDestination=entry(destination);if(initialDestination&&(!initialDestination.isDirectory()||fs.readdirSync(destination).length))throw Error('恢复目标必须为空目录');
+ const meta=validateBundle(directory),parentPath=path.dirname(destination),parent=privateParent(parentPath),stageName='.authority-audit-restore-'+crypto.randomBytes(8).toString('hex');
+ const stage=parent.path(stageName),logicalStage=path.join(parentPath,stageName),target=parent.path(path.basename(destination));let owned,initialHandle,directoryHandleOfStage,published=false,completed=false;
+ const check=()=>{parent.check();noLinks(logicalStage);if(!owned||!sameEntry(logicalStage,owned))throw Error('账户恢复暂存目录已变化');};
+ const expectedNames=[meta.accountName,...(meta.auditPresent?[meta.auditName]:[]),...(meta.archiveNames.length?[meta.auditName+'.segments']:[])].sort();
+ const checkNames=dir=>{if(JSON.stringify(fs.readdirSync(dir).sort())!==JSON.stringify(expectedNames))throw Error('账户恢复成员已变化');};
+ const validateRestored=dir=>{
+  const account=path.join(dir,meta.accountName),snapshot=createPaperApplicationService({file:account,readOnly:true}).read(),evidence=createRejectionAudit(account+'.audit.json').storageFiles();
+  if(evidence.total!==meta.total||evidence.head!==meta.head)throw Error('恢复后的审计链与备份锚点不符');return {snapshot,evidence};
+ };
  try{
-  recovery.restore(directory,stage,{apply:true});
-  if(meta.archiveNames.length){const archiveDir=path.join(stage,meta.auditName+'.segments');fs.mkdirSync(archiveDir,{mode:0o700});for(const name of meta.archiveNames)fs.renameSync(path.join(stage,name),path.join(archiveDir,name));syncDirectory(archiveDir);}
-  fs.unlinkSync(path.join(stage,META));const account=path.join(stage,meta.accountName);const snapshot=createPaperApplicationService({file:account}).read();const evidence=createRejectionAudit(account+'.audit.json').storageFiles();
-  if(evidence.total!==meta.total||evidence.head!==meta.head)throw Error('恢复后的审计链与备份锚点不符');
-  syncDirectory(stage);
-  if(apply){if(fs.existsSync(destination)){if(!fs.lstatSync(destination).isDirectory()||fs.readdirSync(destination).length)throw Error('恢复目标必须为空目录');fs.rmdirSync(destination);}fs.renameSync(stage,destination);published=true;const fd=fs.openSync(parent,'r');try{fs.fsyncSync(fd);}finally{fs.closeSync(fd);}}
+  parent.check();fs.mkdirSync(stage,{mode:0o700});initialHandle=directoryHandle(stage,logicalStage);
+  // The inner atomic restore legitimately replaces the initial empty inode.
+  // Only its verified publication receipt may establish our new ownership;
+  // a later lstat alone could instead adopt a foreign replacement directory.
+  const restored=recovery.restore(directory,logicalStage,{apply:true}),actual=entry(stage),receipt=restored.publicationIdentity;
+  if(!receipt||!actual||!actual.isDirectory()||receipt.dev!==actual.dev||receipt.ino!==actual.ino)throw Error('账户恢复暂存目录已变化或缺少发布身份');
+  owned=actual;check();directoryHandleOfStage=directoryHandle(stage,logicalStage);
+  if(directoryHandleOfStage.owned.dev!==owned.dev||directoryHandleOfStage.owned.ino!==owned.ino)throw Error('账户恢复暂存目录已变化');
+  if(meta.archiveNames.length){
+   check();const archiveDir=directoryHandleOfStage.path(meta.auditName+'.segments');fs.mkdirSync(archiveDir,{mode:0o700});
+   for(const name of meta.archiveNames){check();fs.renameSync(directoryHandleOfStage.path(name),path.join(archiveDir,name));}syncDirectory(archiveDir);
+  }
+  check();fs.unlinkSync(directoryHandleOfStage.path(META));check();checkNames(logicalStage);const {snapshot,evidence}=validateRestored(logicalStage);check();directoryHandleOfStage.sync();
+  if(apply){
+   parent.check();noLinks(destination);
+   if(initialDestination){if(!sameEntry(target,initialDestination)||fs.readdirSync(target).length)throw Error('恢复目标已变化，必须为原空目录');fs.rmdirSync(target);}else if(entry(target))throw Error('恢复目标已变化');
+   check();fs.renameSync(stage,target);published=true;parent.check();if(!sameEntry(destination,owned))throw Error('账户恢复发布目录已变化');
+   checkNames(destination);const final=validateRestored(destination);if(final.snapshot.fingerprint!==snapshot.fingerprint)throw Error('账户恢复发布内容已变化');
+   syncDirectory(directoryHandleOfStage.fd===undefined?destination:directoryHandleOfStage.fd);parent.sync();parent.check();if(!sameEntry(destination,owned))throw Error('账户恢复发布目录已变化');checkNames(destination);completed=true;
+  }
   return {verified:true,restored:apply,auditEvents:evidence.total,accountRevision:snapshot.revision};
- }finally{if(!published)fs.rmSync(stage,{recursive:true,force:true});}
+ }finally{
+  // Hold the removed initial inode until cleanup finishes. Otherwise its inode
+  // number could be immediately reused by a foreign replacement and match a
+  // stale lstat. Without a retained descriptor, leave an uncertain empty stage.
+  const cleanupOwned=owned||(initialHandle?.fd!==undefined?initialHandle.owned:null);
+  if(cleanupOwned&&(!published||!completed))try{parent.retained();const ownPath=published?target:stage;if(sameEntry(ownPath,cleanupOwned)){fs.rmSync(ownPath,{recursive:true,force:true});parent.sync();}}catch{}
+  if(directoryHandleOfStage)directoryHandleOfStage.close();if(initialHandle)initialHandle.close();parent.close();
+ }
 }
 module.exports={backupAccountWithAudit,restoreAccountWithAudit};

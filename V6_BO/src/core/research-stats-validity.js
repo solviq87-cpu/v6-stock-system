@@ -7,7 +7,7 @@
 // F08 leaveOneOutInfluence：逐期/逐样本剔除的影响敏感性，防止结论依赖极端样本。
 // 全部确定性（显式种子 PRNG），输入校验失败返回 unknown，不伪造显著性。
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
-const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
+const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 function mulberry32(seed){
  let a=seed>>>0;
  return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
@@ -18,20 +18,26 @@ function neweyWest(xs,{lags=null}={}){
  if(!Array.isArray(xs)||xs.length<8||xs.length>500000||!xs.every(finite))return {status:'unknown',reason:'invalid-series'};
  const n=xs.length,L=lags===null?Math.min(Math.floor(4*Math.pow(n/100,2/9)),n-2):lags;
  if(!Number.isSafeInteger(L)||L<0||L>=n-1)return {status:'unknown',reason:'invalid-lags'};
- const m=mean(xs),e=xs.map(x=>x-m);
+ if(n*(L+1)>20000000)return {status:'unknown',reason:'operation-budget-exceeded',n,lags:L,maxProducts:20000000};
+ const m=xs.every(x=>x===xs[0])?xs[0]:mean(xs),e=xs.map(x=>x-m);
+ if(!finite(m)||e.some(x=>!finite(x)))return {status:'unknown',reason:'numerical-overflow'};
  let gamma0=0;for(const v of e)gamma0+=v*v/n;
+ if(!finite(gamma0))return {status:'unknown',reason:'numerical-overflow'};
  let s=gamma0;const autocovs=[gamma0];
  for(let l=1;l<=L;l++){
   let g=0;for(let t=l;t<n;t++)g+=e[t]*e[t-l]/n;
   autocovs.push(g);s+=2*(1-l/(L+1))*g;
+  if(!finite(g)||!finite(s))return {status:'unknown',reason:'numerical-overflow'};
  }
  const hacSE=Math.sqrt(Math.max(s,0)/n),iidSE=Math.sqrt(gamma0/n);
+ if(!finite(hacSE)||!finite(iidSE)||iidSE>0&&!finite(hacSE/iidSE))return {status:'unknown',reason:'numerical-overflow'};
  return {status:'ok',n,lags:L,mean:m,hacSE,iidSE,inflation:iidSE>0?hacSE/iidSE:null,autocovs};
 }
 // ---- F05 同日聚类配对区间 ----
 // rows: [{day, delta}]（同日多股的配对差异）；按日聚合后对日均值做 t 区间，
 // 聚类数（交易日数）为有效样本量，不假设同日内个股独立。
 function pairedClusterInterval(rows,{confidence=0.95}={}){
+ if(confidence!==0.95)return {status:'unknown',reason:'unsupported-confidence'};
  if(!Array.isArray(rows)||!rows.length||rows.length>1000000)return {status:'unknown',reason:'invalid-rows'};
  for(const r of rows)if(!r||!day(r.day)||!finite(r.delta))return {status:'unknown',reason:'invalid-rows'};
  const byDay=new Map();
@@ -40,17 +46,23 @@ function pairedClusterInterval(rows,{confidence=0.95}={}){
  const g=dayMeans.length;
  if(g<5)return {status:'unknown',reason:'insufficient-clusters',clusters:g};
  const m=mean(dayMeans),sd=Math.sqrt(dayMeans.reduce((s,v)=>s+(v-m)**2,0)/(g-1)),se=sd/Math.sqrt(g);
- const t975={4:3.182,5:2.776,6:2.571,7:2.447,8:2.365,9:2.306,10:2.262,15:2.131,20:2.086,30:2.042,60:2.0,120:1.98};
- const tCrit=t975[Object.keys(t975).map(Number).filter(k=>k<=g-1).pop()]??1.96;
+ // Exact tabulated two-sided .95 quantiles at the stated degrees of freedom.
+ // Choosing the next lower tabulated df is conservative between knots; it
+ // does not establish independence across trading days.
+ const t975={4:2.7764451051977987,5:2.570581835636314,6:2.4469118511449692,7:2.3646242515927844,8:2.306004135204166,9:2.2621571628540993,10:2.2281388519649385,15:2.131449545559323,20:2.0859634472658364,30:2.0422724563012373,60:2.00029782201426,120:1.9799304050527766};
+ const tCrit=t975[Object.keys(t975).map(Number).filter(k=>k<=g-1).pop()];
+ const rawMean=mean(rows.map(x=>x.delta));
+ const naiveSe=Math.sqrt(rows.reduce((s,r)=>s+(r.delta-rawMean)**2,0)/(rows.length-1))/Math.sqrt(rows.length);
+ if(![m,sd,se,tCrit,rawMean,naiveSe,m-tCrit*se,m+tCrit*se].every(finite))return {status:'unknown',reason:'numerical-overflow'};
  return {status:'ok',clusters:g,rows:rows.length,meanDelta:m,se,ci:[m-tCrit*se,m+tCrit*se],confidence,
-  naiveSe:Math.sqrt(rows.reduce((s,r)=>s+(r.delta-mean(rows.map(x=>x.delta)))**2,0)/(rows.length-1))/Math.sqrt(rows.length)};
+  degreesOfFreedom:g-1,criticalValue:tCrit,criticalMethod:'conservative-tabulated-student-t-95',crossDayIndependenceVerified:false,naiveSe};
 }
 // ---- F01 安慰剂时间位移 ----
 // events: [{day}...]；calendar: 可用交易日升序数组。伪事件 = 原日期 ±shift
 // 个交易日，仍落在合法交易日且不与其他真实事件重合；无法满足约束的事件
 // 记入 skipped，不静默丢弃。
 function placeboShift(events,calendar,{shiftDays=5,seed=1}={}){
- if(!Array.isArray(events)||!events.length||events.length>100000||!Array.isArray(calendar)||calendar.length<10||!calendar.every(day))return {status:'unknown',reason:'invalid-input'};
+ if(!Array.isArray(events)||!events.length||events.length>100000||!Array.isArray(calendar)||calendar.length<10||calendar.length>500000||!calendar.every((d,i)=>day(d)&&(!i||d>calendar[i-1])))return {status:'unknown',reason:'invalid-input'};
  if(!Number.isSafeInteger(shiftDays)||shiftDays<1||shiftDays>=calendar.length||!Number.isSafeInteger(seed))return {status:'unknown',reason:'invalid-params'};
  const idx=new Map(calendar.map((d,i)=>[d,i])),realDays=new Set(events.map(e=>e?.day));
  const rand=mulberry32(seed),pseudo=[],skipped=[];
@@ -70,6 +82,8 @@ function conditionalPermutation(rows,{perms=1000,seed=42}={}){
  if(!Array.isArray(rows)||rows.length<10||rows.length>200000)return {status:'unknown',reason:'invalid-rows'};
  for(const r of rows)if(!r||typeof r.stratum!=='string'||!r.stratum||!finite(r.value)||!['treat','control'].includes(r.group))return {status:'unknown',reason:'invalid-rows'};
  if(!Number.isSafeInteger(perms)||perms<100||perms>100000)return {status:'unknown',reason:'invalid-perms'};
+ if(!Number.isSafeInteger(seed))return {status:'unknown',reason:'invalid-seed'};
+ if(rows.length*(perms+1)>5000000)return {status:'unknown',reason:'operation-budget-exceeded',rows:rows.length,perms,maxAssignments:5000000};
  const strata=new Map();
  for(const r of rows){if(!strata.has(r.stratum))strata.set(r.stratum,[]);strata.get(r.stratum).push(r);}
  for(const [k,v] of strata)if(!v.some(r=>r.group==='treat')||!v.some(r=>r.group==='control'))return {status:'unknown',reason:'stratum-missing-group',stratum:k};
@@ -83,6 +97,7 @@ function conditionalPermutation(rows,{perms=1000,seed=42}={}){
   return sd/sw;
  };
  const identity=new Map(rows.map(r=>[r,r.group])),observed=stat(identity),rand=mulberry32(seed);
+ if(!finite(observed))return {status:'unknown',reason:'numerical-overflow'};
  let exceed=0;
  for(let p=0;p<perms;p++){
   const assignment=new Map();
@@ -91,7 +106,9 @@ function conditionalPermutation(rows,{perms=1000,seed=42}={}){
    for(let i=labels.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[labels[i],labels[j]]=[labels[j],labels[i]];}
    v.forEach((r,i)=>assignment.set(r,labels[i]));
   }
-  if(Math.abs(stat(assignment))>=Math.abs(observed))exceed++;
+  const sampled=stat(assignment);
+  if(!finite(sampled))return {status:'unknown',reason:'numerical-overflow'};
+  if(Math.abs(sampled)>=Math.abs(observed))exceed++;
  }
  return {status:'ok',observed,perms,pValue:(exceed+1)/(perms+1),strata:strata.size,rows:rows.length,seed};
 }
@@ -100,13 +117,19 @@ function conditionalPermutation(rows,{perms=1000,seed=42}={}){
 function leaveOneOutInfluence(values,{field='value'}={}){
  if(!Array.isArray(values)||values.length<5||values.length>500000)return {status:'unknown',reason:'invalid-values'};
  for(const v of values)if(!v||typeof v.id!=='string'||!finite(v[field]))return {status:'unknown',reason:'invalid-values'};
+ if(new Set(values.map(v=>v.id)).size!==values.length)return {status:'unknown',reason:'duplicate-identity'};
  const xs=values.map(v=>v[field]),full=mean(xs);
- const influences=values.map((v,i)=>{const rest=xs.filter((_,j)=>j!==i);return {id:v.id,withoutMean:mean(rest),shift:full-mean(rest)};});
- const top=[...influences].sort((a,b)=>Math.abs(b.shift)-Math.abs(a.shift))[0];
+ let top=null;
+ for(const v of values){
+  const withoutMean=full+(full-v[field])/(values.length-1),shift=full-withoutMean;
+  if(!finite(withoutMean)||!finite(shift))return {status:'unknown',reason:'numerical-overflow'};
+  if(!top||Math.abs(shift)>Math.abs(top.shift))top={id:v.id,withoutMean,shift};
+ }
  // 筛查式判据（非正式检验）：剔除单样本使均值移动超过 0.1 倍样本标准差
  // 且超过 0.5 倍均值标准误时标记集中。与"相对均值占比"不同，该判据在
  // 均值近零的真实分布上不会虚报。
  const sd=Math.sqrt(xs.reduce((s,v)=>s+(v-full)**2,0)/(xs.length-1)),se=sd/Math.sqrt(xs.length);
+ if(![full,sd,se].every(finite))return {status:'unknown',reason:'numerical-overflow'};
  const concentrated=sd>0&&Math.abs(top.shift)>0.1*sd&&Math.abs(top.shift)>0.5*se;
  return {status:'ok',n:xs.length,fullMean:full,sd,topInfluence:top,concentrated,
   note:concentrated?'整体表现依赖单个样本，须并列报告剔除后结果':'单样本影响有限'};

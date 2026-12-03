@@ -1,0 +1,346 @@
+originalID	sourceLedger	previousStatus	originalRemaining	representativeReviewGroups	narrowEngineeringEvidence	scope
+S1-01	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	逐项目生产数据、运行成本与许可证适用性	R10		保留原行状态；本次不新增整项签收。
+S1-02	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	已接入 dev 合并的 #697 全部提交，随当前版本复测	R11		保留原行状态；本次不新增整项签收。
+S1-03	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	16 项最终能力的正式现场验收			保留原行状态；本次不新增整项签收。
+S1-04	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	全部模块端到端链路时延	R7		保留原行状态；本次不新增整项签收。
+S1-05	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	账户、订单和授权的全部跨节点冲突矩阵	R5		保留原行状态；本次不新增整项签收。
+S1-06	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	动态加载、循环语义及全系统弃用接口核对			保留原行状态；本次不新增整项签收。
+S1-07	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	全部 11 类状态机的中断、补偿与并发矩阵	R11		保留原行状态；本次不新增整项签收。
+S1-08	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	所有供应商在交易时段的自然可用性	R5,R10		保留原行状态；本次不新增整项签收。
+S1-09	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	所有来源逐字段用途、单位及复权凭据	R5		保留原行状态；本次不新增整项签收。
+S1-10	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	本次单源在 15 秒内，跨源一致性与恢复仍需连续记录	R5		保留原行状态；本次不新增整项签收。
+S1-11	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	分布和时序质量的全市场基线			保留原行状态；本次不新增整项签收。
+S1-12	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	差异逐业务认可及依赖人工输入的自动化	R1		保留原行状态；本次不新增整项签收。
+S1-13	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	逐项目性能、数据与独立策略效果	R10		保留原行状态；本次不新增整项签收。
+S1-14	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	全部 18 个方向的历史成分和独立样本	R5		保留原行状态；本次不新增整项签收。
+S1-15	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	24 个方向的实际晋级、封板和可成交率	R3		保留原行状态；本次不新增整项签收。
+S1-16	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	自然盘中 18 个方向的覆盖、漏报与延迟	R1,R5		保留原行状态；本次不新增整项签收。
+S1-17	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	真实公告时钟、修订版本和逐项事件研究	R4		保留原行状态；本次不新增整项签收。
+S1-18	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	全部候选算法对照精度与增量计算成本	R2,R10		保留原行状态；本次不新增整项签收。
+S1-19	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	Alpha101/158/191/360 全公式、独立性、横截面及单位认证	R2,R4		保留原行状态；本次不新增整项签收。
+S1-20	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	横截面增量、概率校准与独立测试	R2		保留原行状态；本次不新增整项签收。
+S1-21	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	各挑战者与原简单模型的同口径实证	R2		保留原行状态；本次不新增整项签收。
+S1-22	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	按市况分层的长期漂移和衰减结论	R2		保留原行状态；本次不新增整项签收。
+S1-23	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	每个排序维度的全市场增量归因			保留原行状态；本次不新增整项签收。
+S1-24	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	每种策略阶段的实证有效期			保留原行状态；本次不新增整项签收。
+S1-25	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	各策略及设备的完整拒绝状态样本	R1		保留原行状态；本次不新增整项签收。
+S1-26	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	18 个栏目全市场自然事件及真实手机			保留原行状态；本次不新增整项签收。
+S1-27	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	生产机会事件全日回放、其余扩展图和物理设备操作			保留原行状态；本次不新增整项签收。
+S1-28	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	生产流量性能及真实触控	R10		保留原行状态；本次不新增整项签收。
+S1-29	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	通用嵌套与其预算认证；现已复测保存模板、重开、复制与私密分组			保留原行状态；本次不新增整项签收。
+S1-30	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	全部四态真值组合、版本兼容、深度和时间预算			保留原行状态；本次不新增整项签收。
+S1-31	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	正式飞书双通道现场受理及设备到达			保留原行状态；本次不新增整项签收。
+S1-32	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	国内各网络实测和逐设备锁屏	R6,R10		保留原行状态；本次不新增整项签收。
+S1-33	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	全业务偏好、优先级、静默、重试与统一送达历史	R6	notice-attempt-readback	保留原行状态；本次不新增整项签收。
+S1-34	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	21 类事件各自的真实业务入口和完整提醒证据	R6		保留原行状态；本次不新增整项签收。
+S1-35	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	实测交易事件至锁屏设备到达的分段延迟	R6	notice-attempt-readback	保留原行状态；本次不新增整项签收。
+S1-36	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	各因子在所有消费路径的去重证明	R7	signal-journal-verification-cost	保留原行状态；本次不新增整项签收。
+S1-37	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	全市场真实峰值分层吞吐和净贡献			保留原行状态；本次不新增整项签收。
+S1-38	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	持续交易多个小时的事件循环和队列尾延迟	R7	signal-journal-verification-cost	保留原行状态；本次不新增整项签收。
+S1-39	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	完整历史成分、停复牌、公司行动与点时版本	R1,R2,R3		保留原行状态；本次不新增整项签收。
+S1-40	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	滚动样本外、多次比较偏差、成本压力和统一消融	R2		保留原行状态；本次不新增整项签收。
+S1-41	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	净收益、回撤、IC、可成交率及误报率的独立估计	R2		保留原行状态；本次不新增整项签收。
+S1-42	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	预登记全市场机会、迟发现与漏报分母并逐日验证	R1		保留原行状态；本次不新增整项签收。
+S1-43	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	长期自动对照、建议质量及正式人工审批现场核验			保留原行状态；本次不新增整项签收。
+S1-44	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	全系统变异测试及完整竞争覆盖			保留原行状态；本次不新增整项签收。
+S1-45	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	整体故障矩阵及真实磁盘、网络和终端演练	R7		保留原行状态；本次不新增整项签收。
+S1-46	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	ASVS 每项控制与可选托管依赖整改复测			保留原行状态；本次不新增整项签收。
+S1-47	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	生产交易日数据、策略、队列与业务健康记录	R7		保留原行状态；本次不新增整项签收。
+S1-48	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	个人电脑断电时真实手机连接独立主机	R8		保留原行状态；本次不新增整项签收。
+S1-49	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	真实 iOS 和 Android 的安装、锁屏与系统通知	R8		保留原行状态；本次不新增整项签收。
+S1-50	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	实际手机设备及各角色的维护操作	R8		保留原行状态；本次不新增整项签收。
+S1-51	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	用户本机及正式目录的授权读回			保留原行状态；本次不新增整项签收。
+S1-52	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	用户原 Windows/WSL 环境上的升级验证	R8		保留原行状态；本次不新增整项签收。
+S1-53	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	取得独立常开节点、网络、卷和现场权限	R8,R9		保留原行状态；本次不新增整项签收。
+S1-54	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	指定节点的 TLS、进程和独立恢复认证	R9		保留原行状态；本次不新增整项签收。
+S1-55	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	真实双节点停写接管与数据一致性演练	R8		保留原行状态；本次不新增整项签收。
+S1-56	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	七项物理设备验收，尤其锁屏和个人电脑关机	R6,R8		保留原行状态；本次不新增整项签收。
+S1-57	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	正式备份、授权切换、业务检查及现场回滚	R9		保留原行状态；本次不新增整项签收。
+S1-58	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	用户真实账户、授权和研究档案的生产迁移认证	R9		保留原行状态；本次不新增整项签收。
+S1-59	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	独立存储介质和跨节点灾难恢复	R9		保留原行状态；本次不新增整项签收。
+S1-60	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	用户正式环境、长期兼容与升级窗口	R9		保留原行状态；本次不新增整项签收。
+S1-61	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	缺根许可证的候选和强互惠项目按实际采用逐项审查	R10		保留原行状态；本次不新增整项签收。
+S1-62	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	已接入 #697 后续技术/基本面证据、动态私密分组与模板功能	R11		保留原行状态；本次不新增整项签收。
+S1-63	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	生产、手机、送达及独立样本外按各自条件签收	R11		保留原行状态；本次不新增整项签收。
+S1-64	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	真实通知、生产部署、异机灾备与独立收益尚待验收	R11		保留原行状态；本次不新增整项签收。
+S1-65	docs/validation/fayo-stage2-20261203/prior65-index.json	prior-index	最终效果须由独立部署和长期市场实证验证	R11		保留原行状态；本次不新增整项签收。
+S2-A01	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	十种自适应均线尚无同窗平滑、响应和独立贡献证据；不自动加入评分。			保留原行状态；本次不新增整项签收。
+S2-A02	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原情绪分层可复用；尚缺所列趋势族同样本误判及去重比较。			保留原行状态；本次不新增整项签收。
+S2-A03	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原MACD可作为冻结基线；首次启动提前量、假启动率和成本未验证。			保留原行状态；本次不新增整项签收。
+S2-A04	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	修复研究保留；所列极值指标在板位/风格下的失败样本不足。			保留原行状态；本次不新增整项签收。
+S2-A05	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	MAMA/Hilbert/Ehlers未接正式信号；需离线核验因果延迟，不使用对称未来窗口。			保留原行状态；本次不新增整项签收。
+S2-A06	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原信号持续期及冻结记录可复用；趋势首次/二次确认的独立对照未认证。			保留原行状态；本次不新增整项签收。
+S2-A07	docs/validation/fayo-stage2-20261203/matrix.json	已有但缺接线	本轮补八个原输出公式、种子、单位、预热和可用时点并接原研究HTTP/双端；尚非全域全部指标字典。	R10		保留原行状态；本次不新增整项签收。
+S2-A08	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原冗余与边际贡献模块可复用；所列新增指标族尚缺同窗聚类/消融/页面映射。	R2		保留原行状态；本次不新增整项签收。
+S2-B01	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原布林/ATR规则仅研究；Squeeze、NR和低流动性失败对照缺可靠样本。			保留原行状态；本次不新增整项签收。
+S2-B02	docs/validation/fayo-stage2-20261203/matrix.json	可复用	已补4种OHLC估计、收盘波动、隔夜/日内分解、Ulcer/回撤/经验ES及原HTTP/worker/不可变归档/双端；实际限幅/公司行为偏差、尾部稳定性和独立增量仍待研究。	R3		保留原行状态；本次不新增整项签收。
+S2-B03	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原量价及来源语义可复用；所列资金代理无真实资金增量对照，不称机构净流入。			保留原行状态；本次不新增整项签收。
+S2-B04	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原价格区间研究可复用；合法事件锚点及日K近似误差待独立验证。			保留原行状态；本次不新增整项签收。
+S2-B05	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原形态库保留；阶段、板块、波动及横盘/失败分层需同口径实证。			保留原行状态；本次不新增整项签收。
+S2-B06	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原广度有范围语义；McClellan/TRIN/历史成员和长期均线分母未逐项认证。			保留原行状态；本次不新增整项签收。
+S2-B07	docs/validation/fayo-stage2-20261203/matrix.json	可复用	已补4种OHLC估计、收盘波动、隔夜/日内分解、Ulcer/回撤/经验ES及原HTTP/worker/不可变归档/双端；实际限幅/公司行为偏差、尾部稳定性和独立增量仍待研究。			保留原行状态；本次不新增整项签收。
+S2-B08	docs/validation/fayo-stage2-20261203/matrix.json	有缺陷	本轮拒绝显式未完成K线及日期混杂/乱序/重复/非法；80前缀独立算术不替代ZigZag、一目和复权全域审计。			保留原行状态；本次不新增整项签收。
+S2-C01	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原排名基线可复用；MAD/行业标准化与异常源门禁、分母需要冻结样本对照。			保留原行状态；本次不新增整项签收。
+S2-C02	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原披露财务可复用；F-Score九项完整PIT财报及金融行业分层不足。	R4		保留原行状态；本次不新增整项签收。
+S2-C03	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原财报取证保留；单季/累计/TTM及合并口径的历史完整字段不足。	R4		保留原行状态；本次不新增整项签收。
+S2-C04	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原事件窗口可复用；可靠事前预期和无影响对照不足，已披露增长不冒充预期差。	R4		保留原行状态；本次不新增整项签收。
+S2-C05	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原简单相对强度作基线；市场/行业Beta与残差样本外比较未认证。			保留原行状态；本次不新增整项签收。
+S2-C06	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原高位及四连板门禁不变；彩票型风险与真实连板延续的匹配分布不足。			保留原行状态；本次不新增整项签收。
+S2-C07	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原拥挤影子研究可复用；跨市场状态覆盖与风格反转的置信度不足。			保留原行状态；本次不新增整项签收。
+S2-C08	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原删减及边际贡献可复用；训练期拟合的正交化同样本成本/效果未认证。			保留原行状态；本次不新增整项签收。
+S2-D01	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原首次冻结/后续确认可复用；首次与持续提醒的前向误报/时效样本不足。			保留原行状态；本次不新增整项签收。
+S2-D02	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原同时段语义保留；合法分钟历史覆盖不足，不由日K捏造精确分时因子。	R3		保留原行状态；本次不新增整项签收。
+S2-D03	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	已有开盘缺口及盘中路径研究；除权与竞价匹配、次日隔离对照未全验。			保留原行状态；本次不新增整项签收。
+S2-D04	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原修复与韧性可复用；匹配恐慌环境和二次破位失败对照不足。			保留原行状态；本次不新增整项签收。
+S2-D05	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原关系研究可复用；有效日期成员和独立反例不足，不声明因果传导。	R5		保留原行状态；本次不新增整项签收。
+S2-D06	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原历史限幅及风控保留；各证券历史制度证据与新股/ST/停复牌状态仍需全样本复核。	R3		保留原行状态；本次不新增整项签收。
+S2-D07	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原相似形态浏览研究可复用；STUMPY未启用，独立非重叠样本价值未证明。			保留原行状态；本次不新增整项签收。
+S2-D08	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原拒绝审计/漏斗可复用；近失配阈值、预定义漏报目标与实际双端链需认证。	R1		保留原行状态；本次不新增整项签收。
+S2-E01	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原路径标签可复用；同根双触界顺序不确定、T+1和可成交标签需统一验证。	R2		保留原行状态；本次不新增整项签收。
+S2-E02	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	不隐藏原四策略；尚缺同候选/提醒预算/市场条件样本外增量证据。			保留原行状态；本次不新增整项签收。
+S2-E03	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原共同样本可复用；跨证券/交易日唯一性和Sequential Bootstrap未认证。			保留原行状态；本次不新增整项签收。
+S2-E04	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	完整扫描继续保留；事件阈值预登记、过密/慢变/跨日重置对照缺失。			保留原行状态；本次不新增整项签收。
+S2-E05	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原可靠性模块可复用；条件覆盖与极端行情样本不足，拒绝编造区间数值。			保留原行状态；本次不新增整项签收。
+S2-E06	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原前向评估保留；难负样本类别、Precision@K/召回及真实候选分母未冻结。			保留原行状态；本次不新增整项签收。
+S2-E07	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原观察状态可复用；Markov/River尚未接线，过滤与平滑须分开且不回填。			保留原行状态；本次不新增整项签收。
+S2-E08	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原体系分歧保留；各可成交/寿命/封板标签独立样本和误差相关性不足。	R2		保留原行状态；本次不新增整项签收。
+S2-F01	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	已有DSR/PBO/区块方法；完整试验次数与同期净收益矩阵不足，不认证显著性。	R2		保留原行状态；本次不新增整项签收。
+S2-F02	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原全局试验预算可复用；全部已启动/失败任务和预登记空间的一致治理待核。			保留原行状态；本次不新增整项签收。
+S2-F03	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原保留/暂停档案可复用；全域负面查询与重复研究阻断需逐路径认证。			保留原行状态；本次不新增整项签收。
+S2-F04	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原源码依赖指纹与journal可复用；全域数据/模型/依赖/种子闭环尚未逐项认证。			保留原行状态；本次不新增整项签收。
+S2-F05	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原事件窗口可复用；估计窗口/重叠事件和市场行业对照的真实历史不足。		missing-bar-dispatch,revised-frozen-control	保留原行状态；本次不新增整项签收。
+S2-F06	docs/validation/fayo-stage2-20261203/matrix.json	可复用	保留同源原生核心与浏览器字节镜像，本轮同步门禁；全因子线上字段与逐步重放待核。	R2	strict-pit-training-clock-and-source-finality	保留原行状态；本次不新增整项签收。
+S2-F07	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	优先原消融/贡献分解；SHAP依赖与相关因子解释漂移尚无收益证据，不安装。			保留原行状态；本次不新增整项签收。
+S2-F08	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原审批/档案可复用；六状态及回退成熟度全链未逐路径认证，不扩大权限。	R2		保留原行状态；本次不新增整项签收。
+S2-G01	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原不可变证据与修订研究保留；字段级影响图、原始/修订重放全域未认证。	R4,R5	strict-pit-training-clock-and-source-finality	保留原行状态；本次不新增整项签收。
+S2-G02	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原交易所日历证据可复用；临时停牌/历史竞价/限幅及跨UTC全域待证。			保留原行状态；本次不新增整项签收。
+S2-G03	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原历史池/身份模块保留；代码复用/退市/有效名称和成员全数据覆盖不足。	R4,R5		保留原行状态；本次不新增整项签收。
+S2-G04	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原来源/单位/null门禁可复用；全财务/盘口/成交额字段逐项口径仍待核验。			保留原行状态；本次不新增整项签收。
+S2-G05	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原上游家族/冲突留档可复用；主备用恢复及全部接口实际独立性待业务验证。	R5,R10		保留原行状态；本次不新增整项签收。
+S2-G06	docs/validation/fayo-stage2-20261203/matrix.json	可复用	最新dev已接官方有效日期证券名册、缺行及未评分分母；更正旧矩阵仅source-rows-only的描述。	R1,R5		保留原行状态；本次不新增整项签收。
+S2-G07	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原共享治理器及iFinD专用额度保留；响应头/全部家族和同股合并需故障对照。			保留原行状态；本次不新增整项签收。
+S2-G08	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原私有研究与权威账户分离；损坏分片/按字段分区和恢复边界待完整演练。			保留原行状态；本次不新增整项签收。
+S2-H01	docs/validation/fayo-stage2-20261203/matrix.json	可复用	部分原指标已接单次评估内13节点DAG，原扫描/行情校验/战法/连板共享；非全系统DAG，不跨证券、复权或持久数据版本缓存。			保留原行状态；本次不新增整项签收。
+S2-H02	docs/validation/fayo-stage2-20261203/matrix.json	可复用	已按close、high/low、volume依赖精确失效；修改/追加/纠错/回补与完整计算相等。	R7	signal-journal-verification-cost	保留原行状态；本次不新增整项签收。
+S2-H03	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原稳定统计可复用；全算法极端/常量误差未认证，统计容差不进入账本。			保留原行状态；本次不新增整项签收。
+S2-H04	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原排序可作为完整基线；Top-K优化须先测确定同分键和完整分母，不直接换算法。			保留原行状态；本次不新增整项签收。
+S2-H05	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原rebuildPool串行执行，最多一个合并待刷新，等待任务开始时重新取得输入；补随访标志合并、失败释放及原入口并发测试。	R7		保留原行状态；本次不新增整项签收。
+S2-H06	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原工作器/让出与取消保留；训练实质变化和无观看UI节能需真实延迟基线。	R7	observation-commit-revocation	保留原行状态；本次不新增整项签收。
+S2-H07	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原运行跟踪可复用；固定负载长时RSS/堆/句柄/SSE/磁盘满自然运行证据不足。	R7		保留原行状态；本次不新增整项签收。
+S2-H08	docs/validation/fayo-stage2-20261203/matrix.json	可复用	优先原分片布局；DuckDB/Arrow/Brotli新增依赖无测量增益，不迁移账本。			保留原行状态；本次不新增整项签收。
+S2-I01	docs/validation/fayo-stage2-20261203/matrix.json	已有但缺接线	本轮原研究页补公式/预热/未知口径；个股六族实值分位及策略关联尚未完整接线。			保留原行状态；本次不新增整项签收。
+S2-I02	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原雷达可视化可复用；相对强度×变化、真实成交额气泡需字段与页面专验。			保留原行状态；本次不新增整项签收。
+S2-I03	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原冻结条件及状态保留；近阈值/冲突与逐条件历史全链双端待验。	R1		保留原行状态；本次不新增整项签收。
+S2-I04	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原股/板块/指数比较可复用；同机会卡多股并列及排名差异解释未接完整路径。			保留原行状态；本次不新增整项签收。
+S2-I05	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原双端偏好/CAS可复用；事件计划/实际/变更/取消和合法提醒未完整接线。			保留原行状态；本次不新增整项签收。
+S2-I06	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原五图/归档/只读情景保留；版本选择及失效点全域双端需原证据验收。		missing-bar-dispatch,revised-frozen-control	保留原行状态；本次不新增整项签收。
+S2-I07	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原列表/触控可复用；虚拟化收益、动态行高、焦点/读屏和深浅对比全验尚缺。			保留原行状态；本次不新增整项签收。
+S2-I08	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原证据链可复用；机会/个股/通知统一入口及各失败原因全链仍需核验。			保留原行状态；本次不新增整项签收。
+S2-J01	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原队列/租约/信号档案保留；业务提交与外发原子性及不确定受理补偿需故障注入。	R6		保留原行状态；本次不新增整项签收。
+S2-J02	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原时点/失效和受理视图可复用；离线补发、更正与设备证据仍待实际验证。	R6		保留原行状态；本次不新增整项签收。
+S2-J03	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原飞书双通道和可选Bark保留；真实授权/锁屏/APNs条件不足，企业微信完全排除。	R6		保留原行状态；本次不新增整项签收。
+S2-J04	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原私密路由/授权保留；锁屏隐私及实际设备快捷入口需实机验证，不泄露长期令牌。			保留原行状态；本次不新增整项签收。
+S2-J05	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原偏好/静默和幂等可复用；重要失效/撤权不被普通防抖延迟的全链未认证。	R6		保留原行状态；本次不新增整项签收。
+S2-J06	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原双通道诊断保留；缺授权真实测试和设备回执，HTTP受理不算送达。	R6	notice-attempt-readback	保留原行状态；本次不新增整项签收。
+S2-J07	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	业务健康可复用；未发现已授权独立监测节点，后台整体停机告警不能保证。	R8		保留原行状态；本次不新增整项签收。
+S2-J08	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原中国时间及休市冻结保留；午休/时钟偏差/切网恢复与真实跨设备尚待验。			保留原行状态；本次不新增整项签收。
+S2-K01	docs/validation/fayo-stage2-20261203/matrix.json	可复用	已有诊断依赖源码图；全模块研究→风控/前后端/恢复边界CI需基于实际图补足。			保留原行状态；本次不新增整项签收。
+S2-K02	docs/validation/fayo-stage2-20261203/matrix.json	可复用	本轮字典为附加字段，旧后端前端有未知提示；全接口枚举/错误/旧客户端契约仍待全验。			保留原行状态；本次不新增整项签收。
+S2-K03	docs/validation/fayo-stage2-20261203/matrix.json	可复用	本轮八个原输出有独立算术；上游RSI/EMA种子差异已核查，非TA-Lib运行全库对照。			保留原行状态；本次不新增整项签收。
+S2-K04	docs/validation/fayo-stage2-20261203/matrix.json	可复用	本轮80前缀/比例/未知/输入不变通过定向；账本守恒、权限撤销和代次仍沿用原门禁另验。			保留原行状态；本次不新增整项签收。
+S2-K05	docs/validation/fayo-stage2-20261203/matrix.json	可复用	本轮仅明确日期/完成状态拒绝为预期变化；全机会/风控/订单/账户/消息隔离双版回放未完成。	R11		保留原行状态；本次不新增整项签收。
+S2-K06	docs/validation/fayo-stage2-20261203/matrix.json	可复用	本轮门禁反例须在父版本失败并新版本通过；保留原HTTP/浏览器，非全测试变异认证。			保留原行状态；本次不新增整项签收。
+S2-K07	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原workflow校验保留；本轮不新增脚本执行工具，全部部署入口静态/注入审计仍待证。			保留原行状态；本次不新增整项签收。
+S2-K08	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原事务恢复/幂等可复用；磁盘满、升级中断、旧客户端等完整组合矩阵未全验。	R9		保留原行状态；本次不新增整项签收。
+S2-L01	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原供应商退避/预算保留；共享熔断探测及非幂等写入边界需实际故障矩阵。			保留原行状态；本次不新增整项签收。
+S2-L02	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原可选研究/权限保持；统一功能状态与降级原因未全域验收，安全门禁不得关闭。			保留原行状态；本次不新增整项签收。
+S2-L03	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原运行与真实业务就绪度保留；盘中/休市层级及消息/设备证据仍需运行节点读回。	R7		保留原行状态；本次不新增整项签收。
+S2-L04	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原追踪可复用；缺真实资源持续P50/P95/P99/超时与覆盖基线，不虚定SLO。	R7		保留原行状态；本次不新增整项签收。
+S2-L05	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原去敏/关联日志可复用；手机摘要和全阶段恢复归因待链路验证。			保留原行状态；本次不新增整项签收。
+S2-L06	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原权威损坏保护可复用；网络/缓存/工作器和账本权限配置分级全域故障仍待验。			保留原行状态；本次不新增整项签收。
+S2-L07	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原因子健康保留；ADWIN/Page-Hinkley误报与源变更区分缺成熟前向样本，不自动改权重。	R2		保留原行状态；本次不新增整项签收。
+S2-L08	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原零成本部署/安全更新手册保留；统一故障码及每类实际业务恢复读回未全部取证。			保留原行状态；本次不新增整项签收。
+S2-M01	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	现有密码/设备审批保留；无生产HTTPS/RP/恢复实测，Passkey候选不启用。			保留原行状态；本次不新增整项签收。
+S2-M02	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原持续鉴权/SSE撤权保留；长连接/旧页/消息深链/SW及网络恢复实机仍待验。		observation-commit-revocation	保留原行状态；本次不新增整项签收。
+S2-M03	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原内容与结构解析可复用；全部新闻/模型/README入口的恶意指令反例尚未全链认证。			保留原行状态；本次不新增整项签收。
+S2-M04	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原有界加载/路径门禁可复用；模型固定哈希及压缩炸弹/链接逃逸全链仍待验。			保留原行状态；本次不新增整项签收。
+S2-M05	docs/validation/fayo-stage2-20261203/matrix.json	可复用	本轮37组来源登记固定SHA/许可证证据；依赖/CVE/来源构建和维护质量非仅元数据可认证。	R10		保留原行状态；本次不新增整项签收。
+S2-M06	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原私有配置/角色边界保留；各维护/研究/更新器权限与审计需真实主机验证。	R9		保留原行状态；本次不新增整项签收。
+S2-M07	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原资源预算/限时可复用；所有搜索/上传/公式入口复杂度与未认证失败路径待核。			保留原行状态；本次不新增整项签收。
+S2-M08	docs/validation/fayo-stage2-20261203/matrix.json	可复用	沿用准确Git构建与单文件2MiB门禁；本次产物和运行安装包读回分别取证，生产未验。	R9		保留原行状态；本次不新增整项签收。
+S2-N01	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	仅有临时Cloud开发机及原Windows/WSL文档；无已授权独立在线节点/私有资源回执。	R8		保留原行状态；本次不新增整项签收。
+S2-N02	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原单主后台/研究隔离可复用；个人电脑关机后的独立核心依赖实际节点，未具备。			保留原行状态；本次不新增整项签收。
+S2-N03	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	已有Windows/WSL成本为现有设备；临时Cloud/静态站/隧道均非永久后台，无授权免费节点实证。	R8		保留原行状态；本次不新增整项签收。
+S2-N04	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	保留唯一更新器/Windows/WSL/systemd/Tailscale；独立主机没有权限/卷和HTTPS读回。	R9		保留原行状态；本次不新增整项签收。
+S2-N05	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	跨机flock不认证唯一写者；无可信协调与写入fencing，保持人工停旧/核验/启新流程。	R8		保留原行状态；本次不新增整项签收。
+S2-N06	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原只读环境/版本与健康可复用；本轮矩阵机器可读，不让聊天窗口代替长期后台。			保留原行状态；本次不新增整项签收。
+S2-N07	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	缺独立在线节点和物理手机，电脑关机/锁屏/切网/重启/撤权实测阻塞。	R8		保留原行状态；本次不新增整项签收。
+S2-N08	docs/validation/fayo-stage2-20261203/matrix.json	可复用	保留nova/PWA、敏感接口不缓存与2MiB限制；新旧SW/域名/HTTPS实机仍需现场。	R8		保留原行状态；本次不新增整项签收。
+S2-O01	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原盘口/成本研究可复用；合法买卖报价/逐笔方向不足，不将OHLC估计当真实价差。	R3		保留原行状态；本次不新增整项签收。
+S2-O02	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原容量研究保留；真实成交额与订单规模成本分布不足，一字板等门禁不变。	R3		保留原行状态；本次不新增整项签收。
+S2-O03	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原提交/可能/不可成交证据保留；实际模拟延迟、成本与排队上下界需真实路径对照。	R3		保留原行状态；本次不新增整项签收。
+S2-O04	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原只读组合研究可复用；cvxportfolio未装，行业/流动性/风险预算增量未证明。			保留原行状态；本次不新增整项签收。
+S2-O05	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原冻结压力研究保留；流动性枯竭/供应商延迟/不可卖情景匹配真实组合不足。			保留原行状态；本次不新增整项签收。
+S2-O06	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原四策略配对归因保留；缺真实历史持仓/基准时为未知，不填补个人业绩。			保留原行状态；本次不新增整项签收。
+S2-O07	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原组合风险证据可复用；雷达候选×已授权持仓的私密诊断入口仍需接线认证。			保留原行状态；本次不新增整项签收。
+S2-O08	docs/validation/fayo-stage2-20261203/matrix.json	可复用	保留原撮合/账户；部分成交/撤单/费用/重启/重复及账本守恒须精确候选全量和真实路径。	R3		保留原行状态；本次不新增整项签收。
+S2-P01	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原历史/交互可复用；组合检索、私密收藏/批注及跨端同步未完整验收。			保留原行状态；本次不新增整项签收。
+S2-P02	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原路由/草稿/双端偏好保留；跨个股/板块/雷达的具体证据续看与过期校验待认证。	R8		保留原行状态；本次不新增整项签收。
+S2-P03	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原关注池可复用；批量范围/失败保留/读屏触控真实浏览器未专项认证，不涉及交易。			保留原行状态；本次不新增整项签收。
+S2-P04	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原价值/迟到/频繁反馈保留；处理结果查询及只调研究优先级的全链待验。			保留原行状态；本次不新增整项签收。
+S2-P05	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原私有报告导出保留；公开去敏/CSV前导零/公式注入及授权逐项仍待验。			保留原行状态；本次不新增整项签收。
+S2-P06	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原可信档案可复用；长任务阶段游标/摘要/期限与版本兼容恢复尚未全验。			保留原行状态；本次不新增整项签收。
+S2-P07	docs/validation/fayo-stage2-20261203/matrix.json	可复用	已合入最新dev@359736ac，原#698已合并；本分支保留原工程及上游图表/模板/组操作，#699需按新准确SHA回归后更新。			保留原行状态；本次不新增整项签收。
+S2-P08	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原维护工作区保留；故障影响/安全状态/受权修复读回需手机实际验收，不开放任意Shell。			保留原行状态；本次不新增整项签收。
+S2-Q01	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原唯一更新器/停写/校验保留；本次不具生产卷/授权发布端，正式切换与读回阻塞。	R9		保留原行状态；本次不新增整项签收。
+S2-Q02	docs/validation/fayo-stage2-20261203/matrix.json	可复用	本轮字典为附加字段，无配置迁移；原数据/飞书/权限/账户不重置，旧客户端全域需另验。	R9		保留原行状态；本次不新增整项签收。
+S2-Q03	docs/validation/fayo-stage2-20261203/matrix.json	可复用	原升级事务保留；完整下载/磁盘满/中断/双主/回滚再次中断矩阵仍待隔离演练。	R9		保留原行状态；本次不新增整项签收。
+S2-Q04	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原加密备份保留；无原机外备份/恢复证据，不强制迁SQLite或新增备份服务。	R9		保留原行状态；本次不新增整项签收。
+S2-Q05	docs/validation/fayo-stage2-20261203/matrix.json	数据或授权不足	原版本/源码/构建回执可复用；本次实际安装包/运行读回缺现场，不用版号代替哈希。			保留原行状态；本次不新增整项签收。
+S2-Q06	docs/validation/fayo-stage2-20261203/matrix.json	可复用	本轮零新增生产依赖、体积重测和预期拒绝差异；全场景CPU/RSS/覆盖成本需运行基线。	R7,R11		保留原行状态；本次不新增整项签收。
+S2-Q07	docs/validation/fayo-stage2-20261203/matrix.json	可复用	本轮136行及37组统一登记；前65原文未定位，不能以117/40/305现有清单冒充逐条去重完成。	R11		保留原行状态；本次不新增整项签收。
+S2-Q08	docs/validation/fayo-stage2-20261203/matrix.json	可复用	本轮不预填全域成功；精确回归、双端软件证据与生产/实机/样本外/在线节点各轴交付。	R11		保留原行状态；本次不新增整项签收。
+S3-A01	docs/validation/fayo-stage3/AD.tsv	已实现（描述研究）	行业/波动/制度匹配的样本外独立贡献缺证。平价切断段。			保留原行状态；本次不新增整项签收。
+S3-A02	docs/validation/fayo-stage3/AD.tsv	已实现（描述研究）	只报告效应量与 Q，不宣称显著性或异方差稳健临界值；每阶至少 5 倍滞后长度。			保留原行状态；本次不新增整项签收。
+S3-A03	docs/validation/fayo-stage3/AD.tsv	已实现（描述研究）	30 个有效三元组为报告下限；冻结单边窗口，独立预测力未验证。			保留原行状态；本次不新增整项签收。
+S3-A04	docs/validation/fayo-stage3/AD.tsv	已实现（描述研究）	没有批准新策略或把整套 catch22/tsfresh 纳入运行时。更多特征的增益未证。			保留原行状态；本次不新增整项签收。
+S3-A05	docs/validation/fayo-stage3/AD.tsv	已实现（描述研究）	流动性稀薄导致的浅回撤无法只靠收盘路径判定。			保留原行状态；本次不新增整项签收。
+S3-A06	docs/validation/fayo-stage3/AD.tsv	已实现（描述研究）	价格未复权、档案收取较晚，不能还原事前信号或股东总收益；零正收益保持未知。			保留原行状态；本次不新增整项签收。
+S3-A07	docs/validation/fayo-stage3/AD.tsv	已接研究工作器；回放通过；效果未验	原档可比成交额为0；缺逐日历史市场宽度和独立A股样本。			保留原行状态；本次不新增整项签收。
+S3-A08	docs/validation/fayo-stage3/AD.tsv	已接研究工作器；回放通过；效果未验	所有起点实际接收均晚于相应日15:30；盘中发现延迟及独立前向效果未知。	R2		保留原行状态；本次不新增整项签收。
+S3-D01	docs/validation/fayo-stage3/AD.tsv	已实现（描述研究）	真实全市场覆盖与跨期反例尚待同口径档案。			保留原行状态；本次不新增整项签收。
+S3-D02	docs/validation/fayo-stage3/AD.tsv	已实现（描述研究）	部分 HHI 仅在原价格覆盖门禁通过后显示；不表示机构持仓或全市场。			保留原行状态；本次不新增整项签收。
+S3-D03	docs/validation/fayo-stage3/AD.tsv	已有实现	新高普及率和独立A股阈值收益未认证。			保留原行状态；本次不新增整项签收。
+S3-D04	docs/validation/fayo-stage3/AD.tsv	四股回顾性样本；正式提醒效果待证	公开名单先于样本公布，日线于12/03事后取得。四股自选，正式行业/概念完整成分、前向提醒及风险效益待证。见peer-study/report.json。			保留原行状态；本次不新增整项签收。
+S3-D05	docs/validation/fayo-stage3/AD.tsv	单股诊断已接线；四股回顾对照	同四股及连续日期有重叠；实际成交额、公司行为、时点财务、可成交性及样本外收益未知。见peer-study/report.json。			保留原行状态；本次不新增整项签收。
+S3-D06	docs/validation/fayo-stage3/AD.tsv	已实现（区间为确定性界限）	报价噪声的统计置信区间未估计；本区间仅表示并列和缺失。	R5		保留原行状态；本次不新增整项签收。
+S3-D07	docs/validation/fayo-stage3/AD.tsv	已有实现；数据不足	尚无覆盖多行业全历史的真实归档验证独立启动。	R5		保留原行状态；本次不新增整项签收。
+S3-D08	docs/validation/fayo-stage3/AD.tsv	已有实现；数据不足	跨市场状态的稳定基础发生率及稀有机会收益缺独立成熟样本。			保留原行状态；本次不新增整项签收。
+S3-B01	docs/validation/fayo-stage3/BC.tsv	已接线，局部公开样本	日线样本中经制度边界核实的组为0；估计不能证明真实盘口或成交。方法原文 DOI 10.1111/j.1540-6261.2012.01729.x，独立实现	R3		保留原行状态；本次不新增整项签收。
+S3-B02	docs/validation/fayo-stage3/BC.tsv	已接线；隔离输入	真实连续盘口及适用市场覆盖待现场核验	R3		保留原行状态；本次不新增整项签收。
+S3-B03	docs/validation/fayo-stage3/BC.tsv	已有门禁；连续资料不足	逐事件分类、撤单与缺口完整性的实际数据不足；未认证OFI	R3,R10		保留原行状态；本次不新增整项签收。
+S3-B04	docs/validation/fayo-stage3/BC.tsv	已有分段接线，缺自然日验证	历史交易所制度与各场次供应商覆盖尚未逐段现场确认	R3		保留原行状态；本次不新增整项签收。
+S3-B05	docs/validation/fayo-stage3/BC.tsv	已有封板事实生产者；缺连续队列	封单下降原因、买卖队列和逐笔回封序列缺证；四连板门禁沿用	R3		保留原行状态；本次不新增整项签收。
+S3-B06	docs/validation/fayo-stage3/BC.tsv	成交边界已有；缺队列成交证据	真实逐笔队列、部分成交校准不足；无加密市场规则移植	R3,R10		保留原行状态；本次不新增整项签收。
+S3-B07	docs/validation/fayo-stage3/BC.tsv	已修复并验证累计值下降、重连与恢复；真实供应商会话待核验	实际供应商交易日重连、停牌重开、各源现场跟踪与样本外验证未签收；未扩展到缺少累计契约的供应商			保留原行状态；本次不新增整项签收。
+S3-B08	docs/validation/fayo-stage3/BC.tsv	原雷达观察用途有门禁；成交性缺证	真实样本中可成交/不可成交两组业绩待成熟	R3		保留原行状态；本次不新增整项签收。
+S3-C01	docs/validation/fayo-stage3/BC.tsv	已接线，公开报告读回	比例来自同版供应商报表；负分母和行业限制保持未知，不能推断未来回报	R4		保留原行状态；本次不新增整项签收。
+S3-C02	docs/validation/fayo-stage3/BC.tsv	报表公布天数已接线；底层余额待对账	尚未用期初期末余额及成本独立重算；金融行业排除	R4		保留原行状态；本次不新增整项签收。
+S3-C03	docs/validation/fayo-stage3/BC.tsv	已接线，文件解析定向验证	未系统采集跨季支付及行业资本开支解释	R4		保留原行状态；本次不新增整项签收。
+S3-C04	docs/validation/fayo-stage3/BC.tsv	已接线，公开报告读回	未确证补贴、出售或投资收益明细时不作分类归因	R4		保留原行状态；本次不新增整项签收。
+S3-C05	docs/validation/fayo-stage3/BC.tsv	部分接线；到期结构需披露	未取得完整债务到期及质押明细；待逐期披露	R4		保留原行状态；本次不新增整项签收。
+S3-C06	docs/validation/fayo-stage3/BC.tsv	公布的EPS已接线；股本时间线资料不足	回购、增发、送转时的加权股数及历史重演待验证	R4		保留原行状态；本次不新增整项签收。
+S3-C07	docs/validation/fayo-stage3/BC.tsv	已有同期行业中位数门禁；独立研究样本不足	尚无完整当时成员历史、退市覆盖及表现独立检验	R4		保留原行状态；本次不新增整项签收。
+S3-C08	docs/validation/fayo-stage3/BC.tsv	已有去重、撤回与期限校验；正文完整进度待采集	标题只作线索；需正式正文逐项证明计划、实际进度与终止	R4		保留原行状态；本次不新增整项签收。
+S3-E01	docs/validation/fayo-stage3/ENP.tsv	已实现·研究	固定的是研究候选截面；真实全市场提醒有效性未证	R2		保留原行状态；本次不新增整项签收。
+S3-E02	docs/validation/fayo-stage3/ENP.tsv	已实现·研究	原四策略对相同稀有事件有成熟真值的分母不足	R2		保留原行状态；本次不新增整项签收。
+S3-E03	docs/validation/fayo-stage3/ENP.tsv	已有接线并扩充	正式概率校准及真实受益无独立样本证明	R2		保留原行状态；本次不新增整项签收。
+S3-E04	docs/validation/fayo-stage3/ENP.tsv	已有部分；缺数据	留一日范围是敏感性；板位/制度/细时段/数据质量独立区间待合格样本	R2		保留原行状态；本次不新增整项签收。
+S3-E05	docs/validation/fayo-stage3/ENP.tsv	已有接线·范围有限	跨渠道每次独立提醒与证券日并行分母仍需现场归档			保留原行状态；本次不新增整项签收。
+S3-E06	docs/validation/fayo-stage3/ENP.tsv	已修复并回归；归档收盘读回	入选和发送未经真实历史记录证明；缺公司行为数据，三个期限的归因及净收益均未知。	R2	missing-bar-dispatch	保留原行状态；本次不新增整项签收。
+S3-E07	docs/validation/fayo-stage3/ENP.tsv	已实现·预算对照	总延迟、费用、可执行机会成本仍须原执行证据	R2	revised-frozen-control	保留原行状态；本次不新增整项签收。
+S3-E08	docs/validation/fayo-stage3/ENP.tsv	已有接线并扩充	跨风险/概率/组合净收益完整实盘增益未证	R2		保留原行状态；本次不新增整项签收。
+S3-N01	docs/validation/fayo-stage3/ENP.tsv	缺陷已修复并回放	无历史来源时标的数据仍属原兼容离线重建；0个共同可执行证券日	R1		保留原行状态；本次不新增整项签收。
+S3-N02	docs/validation/fayo-stage3/ENP.tsv	已有接线·局部	完整逐原策略独立贡献/预测目标与多级时点未获得实证			保留原行状态；本次不新增整项签收。
+S3-N03	docs/validation/fayo-stage3/ENP.tsv	已有接线·局部	存在独立期限概率的实盘分歧调解未证			保留原行状态；本次不新增整项签收。
+S3-N04	docs/validation/fayo-stage3/ENP.tsv	已有接线·局部	全市场每只证券是否保有所有家族及独立贡献待归档			保留原行状态；本次不新增整项签收。
+S3-N05	docs/validation/fayo-stage3/ENP.tsv	已有接线·隔离验证	正式渠道实际送达及所有决策页面消费仍待真机/现场			保留原行状态；本次不新增整项签收。
+S3-N06	docs/validation/fayo-stage3/ENP.tsv	已有接线·隔离验证	真实交易盘中机会和外发到设备未测			保留原行状态；本次不新增整项签收。
+S3-N07	docs/validation/fayo-stage3/ENP.tsv	已有接线·局部	全部逐因子精确贡献、实时校准和可独立相加的解释仍待	R2		保留原行状态；本次不新增整项签收。
+S3-N08	docs/validation/fayo-stage3/ENP.tsv	已有接线·隔离验证	本轮零新增获批正式策略，真实收益仍待独立验证	R2		保留原行状态；本次不新增整项签收。
+S3-P03	docs/validation/fayo-stage3/ENP.tsv	已修复并回归；归档收盘读回	三期限共用同一隔离入选样本。生产提醒、账户成交、自然日自动归档全覆盖及学习效果仍缺证据。		missing-bar-dispatch,revised-frozen-control	保留原行状态；本次不新增整项签收。
+S3-P04	docs/validation/fayo-stage3/ENP.tsv	已有接线·部分验证	自然交易日误报、漏报及提醒成本的完整队列未取得	R2	strict-pit-training-clock-and-source-finality	保留原行状态；本次不新增整项签收。
+S3-P05	docs/validation/fayo-stage3/ENP.tsv	已有接线·隔离验证	跨机构或现场批准、退役后在线表现待证			保留原行状态；本次不新增整项签收。
+S3-F01	docs/validation/fayo-stage3/FLM.tsv	已修复并接线	进度按标的维护；服务重启仅可恢复最近已持久化的观察版本。全供应商事件历史未认证。			保留原行状态；本次不新增整项签收。
+S3-F02	docs/validation/fayo-stage3/FLM.tsv	已有部分接线	逐字段、跨供应商自然日延迟分布与长期停滞诊断仍需连续观测。	R5		保留原行状态；本次不新增整项签收。
+S3-F03	docs/validation/fayo-stage3/FLM.tsv	已有部分接线	各品类使用各自有效窗口；尚无覆盖所有财务/行业/公告品类的统一最大容差验证。		strict-pit-training-clock-and-source-finality	保留原行状态；本次不新增整项签收。
+S3-F04	docs/validation/fayo-stage3/FLM.tsv	已修复并接线	子批不代表全市场。没有自然交易日跨排名误差估计；私密输入不发布时距明细。	R5		保留原行状态；本次不新增整项签收。
+S3-F05	docs/validation/fayo-stage3/FLM.tsv	已实现（选定字段）	题材有效日期与全体次级供应商的每项字段仍需独立核验。	R5		保留原行状态；本次不新增整项签收。
+S3-F06	docs/validation/fayo-stage3/FLM.tsv	已实现（选定证券源）	跨国同代码历史名称沿革仍需权威证券主数据。			保留原行状态；本次不新增整项签收。
+S3-F07	docs/validation/fayo-stage3/FLM.tsv	已修复并接线	限指定东方财富批量字段。未留存供应商原始私密响应，也未覆盖全部枚举和许可范围。	R5,R10		保留原行状态；本次不新增整项签收。
+S3-F08	docs/validation/fayo-stage3/FLM.tsv	已有部分接线	已外发消息的跨渠道更正及自然日消费者覆盖需要实际授权记录。	R6,R7		保留原行状态；本次不新增整项签收。
+S3-L01	docs/validation/fayo-stage3/FLM.tsv	已有部分接线	仅本组实际路径，117 项完整深度及 18 模块总覆盖以总表为准。			保留原行状态；本次不新增整项签收。
+S3-L02	docs/validation/fayo-stage3/FLM.tsv	已修复并接线	仅归档信号具备该信封，其他既有状态脉冲继续使用原协议和权威读回；不宣称 CloudEvents 传输认证。			保留原行状态；本次不新增整项签收。
+S3-L03	docs/validation/fayo-stage3/FLM.tsv	已实现（所测命令）	未覆盖全部生产客户端版本及实体设备。		observation-commit-revocation	保留原行状态；本次不新增整项签收。
+S3-L04	docs/validation/fayo-stage3/FLM.tsv	已实现（所测协作）	其他系统域的并发顺序见整机证据。			保留原行状态；本次不新增整项签收。
+S3-L05	docs/validation/fayo-stage3/FLM.tsv	已修复并接线	无外部链路服务；未证明供应商接收，也未证明各模型内部子任务逐项关联。	R7		保留原行状态；本次不新增整项签收。
+S3-L06	docs/validation/fayo-stage3/FLM.tsv	已修复并接线	进程中断及权威主机物理存储结果由 R03 单列。			保留原行状态；本次不新增整项签收。
+S3-L07	docs/validation/fayo-stage3/FLM.tsv	已实现（原行情路径）	未在真实满载行情下证明系统级公平性。	R7		保留原行状态；本次不新增整项签收。
+S3-L08	docs/validation/fayo-stage3/FLM.tsv	已有部分接线	尚无覆盖所有消费模块的逐事件持久 ACK；本组提供隔离浏览器读回。	R7		保留原行状态；本次不新增整项签收。
+S3-M01	docs/validation/fayo-stage3/FLM.tsv	已修复并接线	扫描范围为实际有效观测；自然交易日全市场未认证。	R1		保留原行状态；本次不新增整项签收。
+S3-M02	docs/validation/fayo-stage3/FLM.tsv	已有部分接线	各个历史研究标签的二次重算覆盖与获准交易行情供应方均未认证。	R5	missing-bar-dispatch	保留原行状态；本次不新增整项签收。
+S3-M03	docs/validation/fayo-stage3/FLM.tsv	已有部分接线	具体外围事件到盘前每个板块的自然日覆盖待配齐数据。	R5		保留原行状态；本次不新增整项签收。
+S3-M04	docs/validation/fayo-stage3/FLM.tsv	已实现（研究路径）	适用性提升须有独立成熟样本。			保留原行状态；本次不新增整项签收。
+S3-M05	docs/validation/fayo-stage3/FLM.tsv	已有部分接线	新题材成员的完整权威历史与完整板块启动到补涨的分钟级反例仍待。	R5		保留原行状态；本次不新增整项签收。
+S3-M06	docs/validation/fayo-stage3/FLM.tsv	已修复并接线	新闻来自既有源和原归档；全部类型更正的到达延迟、供应商及真实外发未验。	R4		保留原行状态；本次不新增整项签收。
+S3-M07	docs/validation/fayo-stage3/FLM.tsv	已有部分接线	所有类别经相同机会身份跨完整交易时段传播，由 Q04/Q05 单列。			保留原行状态；本次不新增整项签收。
+S3-M08	docs/validation/fayo-stage3/FLM.tsv	已有部分接线	各来源全部状态变更即时推送、自然日缓存失效传播仍待验。			保留原行状态；本次不新增整项签收。
+S3-G01	docs/validation/fayo-stage3/GHP.tsv	原规则已核验；嵌套判断已接线、双端隔离验证	最多六个已登记条件、十二个树节点、三层分组、160字；未知取反仍未知。两端为浏览器尺寸，真实手机及盘中效果待验。	R1		保留原行状态；本次不新增整项签收。
+S3-G02	docs/validation/fayo-stage3/GHP.tsv	修复并定向核验	非任何渠道、所有风险及真实账户全生产授权证明		observation-commit-revocation	保留原行状态；本次不新增整项签收。
+S3-G03	docs/validation/fayo-stage3/GHP.tsv	修复并定向核验	未覆盖所有供应商单位；实盘金额倍率仍需原供应商契约			保留原行状态；本次不新增整项签收。
+S3-G04	docs/validation/fayo-stage3/GHP.tsv	修复并定向核验	跨策略、跨期间的全部互斥语义尚无穷尽证明			保留原行状态；本次不新增整项签收。
+S3-G05	docs/validation/fayo-stage3/GHP.tsv	已有实现，核验部分范围	正式批准参数跨全部模型的优先级不在本组测试范围			保留原行状态；本次不新增整项签收。
+S3-G06	docs/validation/fayo-stage3/GHP.tsv	已有实现，增加组合反例	没有证明所有自定义或外部计算器均无副作用			保留原行状态；本次不新增整项签收。
+S3-G07	docs/validation/fayo-stage3/GHP.tsv	修复并定向核验	原模板本身的独立策略版本和未入选的全证券逐项原因仍需其他消费者证明			保留原行状态；本次不新增整项签收。
+S3-G08	docs/validation/fayo-stage3/GHP.tsv	修复并核验可构造范围	手工可构造不等于自动供数，指标的离散域、不同指标之间的全部数学蕴含尚未认证			保留原行状态；本次不新增整项签收。
+S3-H01	docs/validation/fayo-stage3/GHP.tsv	已有实现，实测	供应商为受控适配；并非实盘全接口指标			保留原行状态；本次不新增整项签收。
+S3-H02	docs/validation/fayo-stage3/GHP.tsv	修复，含授权反例	旧版本只读兼容在整体包验收单列		observation-commit-revocation	保留原行状态；本次不新增整项签收。
+S3-H03	docs/validation/fayo-stage3/GHP.tsv	修复并核验相关读路径	没有逐卡联合快照事务；个别卡片可以合法异步			保留原行状态；本次不新增整项签收。
+S3-H04	docs/validation/fayo-stage3/GHP.tsv	已有实现，修复日期格式器	生产设备跨时区切换、所有节流实现尚未系统枚举			保留原行状态；本次不新增整项签收。
+S3-H05	docs/validation/fayo-stage3/GHP.tsv	已有实现，补证权限撤销	客户端关闭后所有服务端必要任务的普遍性质尚未认证	R7	observation-commit-revocation	保留原行状态；本次不新增整项签收。
+S3-H06	docs/validation/fayo-stage3/GHP.tsv	已有实现，增加部分输入原子性	Linux 临时盘故障注入，不涵盖真实磁盘耗尽、网络盘或物理主机	R9		保留原行状态；本次不新增整项签收。
+S3-H07	docs/validation/fayo-stage3/GHP.tsv	已有实现，核验资源抢占边界	证明风险预留，尚无长期业务负载或各类行情永久无饥饿的证明	R7		保留原行状态；本次不新增整项签收。
+S3-H08	docs/validation/fayo-stage3/GHP.tsv	测量并优化原生选择耗时	该测量是局部原生排名；生产GC因果、满市场负载与外部接口等待未证实	R7	signal-journal-verification-cost	保留原行状态；本次不新增整项签收。
+S3-P01	docs/validation/fayo-stage3/GHP.tsv	修复并隔离核验	单一机会在每个公共推送渠道的真实载荷及实际持仓现场仍待验			保留原行状态；本次不新增整项签收。
+S3-P02	docs/validation/fayo-stage3/GHP.tsv	已有实现，核对原合同与调用	实际盘口排队成交、生产账本及盈利未验证	R3		保留原行状态；本次不新增整项签收。
+S3-P06	docs/validation/fayo-stage3/GHP.tsv	修复并核验故障读回	独立在线监控实例和真实通道未实测，整体失联告警仍待资源	R7		保留原行状态；本次不新增整项签收。
+S3-I01	docs/validation/fayo-stage3/IJO.tsv	已接线·隔离双端通过	自然交易日连续覆盖与全部来源实绩待证。			保留原行状态；本次不新增整项签收。
+S3-I02	docs/validation/fayo-stage3/IJO.tsv	已接线·双端与单测通过	本次验证限原雷达覆盖事件；完整全站用户跨设备长期行为待证。			保留原行状态；本次不新增整项签收。
+S3-I03	docs/validation/fayo-stage3/IJO.tsv	已有冻结对照·部分覆盖	未取得完整扫描逐股留痕时，无法判断所有未入选原因。	R1	revised-frozen-control	保留原行状态；本次不新增整项签收。
+S3-I04	docs/validation/fayo-stage3/IJO.tsv	已接线·隔离点击通过	后续走势依赖相应交易日已经成熟。		revised-frozen-control	保留原行状态；本次不新增整项签收。
+S3-I05	docs/validation/fayo-stage3/IJO.tsv	已接线·部分卡片实测	其余正式股票池和所有系统字号均未做穷尽检查。			保留原行状态；本次不新增整项签收。
+S3-I06	docs/validation/fayo-stage3/IJO.tsv	已有接线·雷达和复盘实测	其余业务卡片的逐卡覆盖由整机清单核对。			保留原行状态；本次不新增整项签收。
+S3-I07	docs/validation/fayo-stage3/IJO.tsv	已接线·部分图表实测	实际行业成分、全市场覆盖及长期三线收益序列待真实资料。			保留原行状态；本次不新增整项签收。
+S3-I08	docs/validation/fayo-stage3/IJO.tsv	已修复·双尺寸及双主题 Chromium 实测	字号取样浅色 11 至 22px、深色 12 至 22px；实体手机、辅助字号、系统放大与所有页面组合待实测。	R8		保留原行状态；本次不新增整项签收。
+S3-J01	docs/validation/fayo-stage3/IJO.tsv	已有接线·隔离渠道适配验证	SMTP 邮件及各系统实际长度、跳转与送达需账号和设备验证。	R6		保留原行状态；本次不新增整项签收。
+S3-J02	docs/validation/fayo-stage3/IJO.tsv	已有冻结记录·部分验证	生产通道里每条已提交消息的纠正及历史正文需真实授权样本。	R6		保留原行状态；本次不新增整项签收。
+S3-J03	docs/validation/fayo-stage3/IJO.tsv	已修复·隔离补偿与恢复验证	每设备保存最近 32 次尝试、失效设备最多合计 128 次；未知网关结果仅保留一次原授权同设备风险提醒补偿。真实渠道和设备送达待证。	R6	notice-attempt-readback	保留原行状态；本次不新增整项签收。
+S3-J04	docs/validation/fayo-stage3/IJO.tsv	已有接线·隔离权限测试通过	正式用户配置、实物终端和生产渠道未读取。			保留原行状态；本次不新增整项签收。
+S3-J05	docs/validation/fayo-stage3/IJO.tsv	已有部分摘要·证据不足	只确认已有摘要，按用户偏好延时汇总所有低优先级机会及真实送达时延仍待验证。	R6		保留原行状态；本次不新增整项签收。
+S3-J06	docs/validation/fayo-stage3/IJO.tsv	已接线·断网恢复实测	实体锁屏、移动运营商换网及 iOS 生命周期需现场验证。	R6,R8		保留原行状态；本次不新增整项签收。
+S3-J07	docs/validation/fayo-stage3/IJO.tsv	已有接线·并发部分验证	同一实体手机多个后台标签和长期服务端高并发尚无现场证据。	R8		保留原行状态；本次不新增整项签收。
+S3-J08	docs/validation/fayo-stage3/IJO.tsv	隔离通过·现场设备不足	真实飞书外发、苹果通知送达和用户已读均未实证。	R6,R8		保留原行状态；本次不新增整项签收。
+S3-O01	docs/validation/fayo-stage3/IJO.tsv	已修复·双端深链实测	旧版无日期链接只在请求范围能匹配原信号时定位；过往无冻结证据需显式标缺。			保留原行状态；本次不新增整项签收。
+S3-O02	docs/validation/fayo-stage3/IJO.tsv	已接线·部分图层交互通过	长区间三线及不同复权口径的真实行情需独立复验。			保留原行状态；本次不新增整项签收。
+S3-O03	docs/validation/fayo-stage3/IJO.tsv	已有接线·部分卡片核验	本项未覆盖全站每张卡片和真实授权账户内容。			保留原行状态；本次不新增整项签收。
+S3-O04	docs/validation/fayo-stage3/IJO.tsv	已接线·原档案点击实测	失效、更正及后续结果仅在对应历史资料存在时可读。			保留原行状态；本次不新增整项签收。
+S3-O05	docs/validation/fayo-stage3/IJO.tsv	已有接线·部分链路验证	各通道不同来源的完整回执聚合及生产设备送达另由最终组合验证。	R6	notice-attempt-readback	保留原行状态；本次不新增整项签收。
+S3-O06	docs/validation/fayo-stage3/IJO.tsv	已有接线·双端读回通过	另一个实际用户设备长期同步未现场验证。			保留原行状态；本次不新增整项签收。
+S3-O07	docs/validation/fayo-stage3/IJO.tsv	已有接线·断网/乱序已测	升级前所有客户端版本、实体锁屏恢复及生产撤权需跨版本实测。	R8		保留原行状态；本次不新增整项签收。
+S3-O08	docs/validation/fayo-stage3/IJO.tsv	隔离联测通过·真机不足	不同脚本使用各自隔离场景，未对同一真机及生产机会完成端到端闭环。	R6,R8		保留原行状态；本次不新增整项签收。
+S3-K01	docs/validation/fayo-stage3/KPQR.tsv	已核对；在线资源不足	该上下文没有授权的独立后台、物理 Windows 或手机在线证据	R8		保留原行状态；本次不新增整项签收。
+S3-K02	docs/validation/fayo-stage3/KPQR.tsv	独立资源及设备不足	后台独立运行、外部监测自身失联、个人电脑关机后手机访问及实际告警均缺少现场证据	R8		保留原行状态；本次不新增整项签收。
+S3-K03	docs/validation/fayo-stage3/KPQR.tsv	分环境验证	物理 WSL、Safari/iOS 和全部 Node 小版本没有逐台认证	R10		保留原行状态；本次不新增整项签收。
+S3-K04	docs/validation/fayo-stage3/KPQR.tsv	已接构建门禁；最终产物见回执	WorkBuddy 私有发布、旧实体手机网络读回未授权	R9		保留原行状态；本次不新增整项签收。
+S3-K05	docs/validation/fayo-stage3/KPQR.tsv	已有接线；部分在途场景待验	全部研究任务在途跨真实主机升级及旧机重连仍待现场	R9		保留原行状态；本次不新增整项签收。
+S3-K06	docs/validation/fayo-stage3/KPQR.tsv	原备份可复用；独立介质不足	独立可靠介质、生产私有卷的导出迁移/删除及恢复未获现场凭证	R9		保留原行状态；本次不新增整项签收。
+S3-K07	docs/validation/fayo-stage3/KPQR.tsv	已核对原唯一更新器	生产旧主恢复、在途作业和真实卷连续性待现场	R9		保留原行状态；本次不新增整项签收。
+S3-K08	docs/validation/fayo-stage3/KPQR.tsv	实际新增只读诊断	这里只证明本机控制器和相应阶段；独立全域监测与设备送达无回执			保留原行状态；本次不新增整项签收。
+S3-P07	docs/validation/fayo-stage3/KPQR.tsv	已接原跨模块门禁	现场升级、生产审批及部署各自留有门禁	R9		保留原行状态；本次不新增整项签收。
+S3-P08	docs/validation/fayo-stage3/KPQR.tsv	已登记144项；覆盖分层	前65项完整原文未定位；测试覆盖、真实业务、生产、实证须分别统计	R7		保留原行状态；本次不新增整项签收。
+S3-Q01	docs/validation/fayo-stage3/KPQR.tsv	组合冻结；实际SHA见发布记录	活跃 PR 不等于均已合并；不以旧分支绿灯认证后续组合	R11		保留原行状态；本次不新增整项签收。
+S3-Q02	docs/validation/fayo-stage3/KPQR.tsv	统一回归分提交签收	环境缺少的解释器/可选依赖或跳过项需单列，不能计入通过	R11		保留原行状态；本次不新增整项签收。
+S3-Q03	docs/validation/fayo-stage3/KPQR.tsv	完整后台隔离启动	现场调度、付费数据和真实通道路由需授权资源；不将每个后台模块声明为外部业务成功	R11		保留原行状态；本次不新增整项签收。
+S3-Q04	docs/validation/fayo-stage3/KPQR.tsv	已回放，现场未全覆盖	该组冻结场景为合成空机会样本；自然日全时段在线和交易所核验另需实证	R11		保留原行状态；本次不新增整项签收。
+S3-Q05	docs/validation/fayo-stage3/KPQR.tsv	已有隔离业务链；真实全域未证	未获全市场各类型同一自然日及四策略共同比较的可成交收益样本；隔离队列仅证入队	R11		保留原行状态；本次不新增整项签收。
+S3-Q06	docs/validation/fayo-stage3/KPQR.tsv	已复用并做反例	手工及缺数据条件保持未知；人工构造可达性不能证明自然行情频率或盈利	R1,R11		保留原行状态；本次不新增整项签收。
+S3-Q07	docs/validation/fayo-stage3/KPQR.tsv	双端交互分层验证	实际苹果机、现场图层覆盖和全部主题/交互组合另验	R8,R11		保留原行状态；本次不新增整项签收。
+S3-Q08	docs/validation/fayo-stage3/KPQR.tsv	公私链路隔离验证	真实外发、手机实际送达、真实成交和生产凭据均无现场验收	R11		保留原行状态；本次不新增整项签收。
+S3-R01	docs/validation/fayo-stage3/KPQR.tsv	可复现跨模块反例	现场所有供应商格式、每种计量单位和历史制度需依样本持续验证	R11		保留原行状态；本次不新增整项签收。
+S3-R02	docs/validation/fayo-stage3/KPQR.tsv	并发/乱序定向检验	真实公网乱序与大市场并发积压未实测，不能据隔离样本推算峰值	R11		保留原行状态；本次不新增整项签收。
+S3-R03	docs/validation/fayo-stage3/KPQR.tsv	已演练隔离进程和读回	ENOSPC 实测经 /dev/full 注入暂存写，物理卷实际写满、物理断电和独立介质恢复另需现场凭证。	R9,R11		保留原行状态；本次不新增整项签收。
+S3-R04	docs/validation/fayo-stage3/KPQR.tsv	同输入对照；最终差异见回执	场景是有限样本；实际业务差异、风险或账本摘要若未解释应阻止发布	R11		保留原行状态；本次不新增整项签收。
+S3-R05	docs/validation/fayo-stage3/KPQR.tsv	实际可计量；全市场资源待验	自然全市场高峰、真实队列与交付延迟及物理机资源未验证	R7,R11	signal-journal-verification-cost	保留原行状态；本次不新增整项签收。
+S3-R06	docs/validation/fayo-stage3/KPQR.tsv	已复现并分别修复	不能据这些修复认定全部144项无缺陷；未验场景继续单列	R11		保留原行状态；本次不新增整项签收。
+S3-R07	docs/validation/fayo-stage3/KPQR.tsv	同一候选复跑；判据为实际回执	组件测试、旧SHA回执和真实现场认证分别标记	R11		保留原行状态；本次不新增整项签收。
+S3-R08	docs/validation/fayo-stage3/KPQR.tsv	交付分层登记	前65项准确原文、经授权独立主机/外部监测、真实送达与成熟样本外业绩需单独证据	R11		保留原行状态；本次不新增整项签收。

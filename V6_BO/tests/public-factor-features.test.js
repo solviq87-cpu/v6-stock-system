@@ -151,3 +151,18 @@ test('optional SUMD preserves the legacy feature set, signed efficiency and flat
  for(const b of bars)Object.assign(b,{open:10,low:10,high:10,close:10});
  assert.equal(run().values.qlib_sumd20,null);
 });
+
+test('adjusted factor inputs require the locally known version across native receipt aliases',()=>{
+ const f=fixture(),expected=run(f);
+ for(const key of ['knownAt','firstKnownAt','receivedAt','retrievedAt','recordedAt']){
+  const g=fixture();for(const b of g.stock.bars){b[key]=b.availableAt;delete b.availableAt;}
+  const r=run(g);assert.deepEqual(r.values,expected.values,key);
+  assert.notEqual(r.provenance.inputSha256,expected.provenance.inputSha256,key);
+ }
+ for(const key of ['knownAt','firstKnownAt','receivedAt','retrievedAt','recordedAt','revisedAt']){
+  reject(f=>f.stock.bars[15][key]=f.options.asOf+'T15:11:00+08:00','BAR_NOT_AVAILABLE_AT_CUTOFF');
+  reject(f=>f.stock.bars[15][key]=null,'BAR_NOT_AVAILABLE_AT_CUTOFF');
+ }
+ reject(f=>f.stock.bars[15].retracted=true,'BAR_NOT_AVAILABLE_AT_CUTOFF');
+ reject(f=>f.stock.factorMetadata.receivedAt=f.options.asOf+'T15:11:00+08:00','ADJUSTMENT_VINTAGE_UNAVAILABLE');
+});

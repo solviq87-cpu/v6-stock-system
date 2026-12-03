@@ -1,0 +1,132 @@
+{
+  "baseline": "0a530d273b4c1109545ddb8767df14eb81188d21",
+  "candidate": "5e09f2502700e3404768fade4bffcb76bb43df5f",
+  "node": "v22.16.0",
+  "source": "isolated generated fixture",
+  "scenarios": {
+    "lateAdjusted": {
+      "inputSha256": "b8427e506c86fc85f4251fdbffc12bd0c6dd8c92a24b50113ebbe99e46499cdb",
+      "before": {
+        "exit": 0,
+        "train": 286,
+        "evaluation": 77,
+        "valueRows": 8,
+        "trainingRejected": {
+          "PUBLIC_FACTOR_EVIDENCE_UNAVAILABLE": 26
+        },
+        "evaluationRejected": {
+          "PUBLIC_FACTOR_EVIDENCE_UNAVAILABLE": 7
+        },
+        "sklearn": "1.8.0"
+      },
+      "after": {
+        "exit": 1,
+        "train": 0,
+        "evaluation": 0,
+        "reason": "研究工具执行失败：有效训练数据需至少40行、20个信号日，并有可评估样本。实际训练 0/312 行、0 日，评估 0/84 行；因原始日线可用时间排除训练 0 行、评估 0 行。"
+      }
+    },
+    "lateFinancial": {
+      "inputSha256": "5c936de2a8db386901a82d828f2808575f790b687ec6594290999d31747bdd00",
+      "before": {
+        "exit": 0,
+        "train": 312,
+        "evaluation": 84,
+        "valueRows": 9,
+        "trainingRejected": {},
+        "evaluationRejected": {},
+        "sklearn": "1.8.0"
+      },
+      "after": {
+        "exit": 0,
+        "train": 312,
+        "evaluation": 84,
+        "valueRows": 0,
+        "trainingRejected": {},
+        "evaluationRejected": {},
+        "sklearn": "1.8.0"
+      }
+    },
+    "invalidatedDaily": {
+      "inputSha256": "e7c437974f2dfc7ab7e346a92e4784b893308372a768dcf6d403607d20e2066d",
+      "before": {
+        "exit": 0,
+        "train": 312,
+        "evaluation": 84,
+        "valueRows": 9,
+        "trainingRejected": {},
+        "evaluationRejected": {},
+        "sklearn": "1.8.0"
+      },
+      "after": {
+        "exit": 1,
+        "train": 0,
+        "evaluation": 0,
+        "reason": "研究工具执行失败：有效训练数据需至少40行、20个信号日，并有可评估样本。实际训练 0/312 行、0 日，评估 0/84 行；因原始日线可用时间排除训练 312 行、评估 84 行。"
+      }
+    },
+    "nativeTimely": {
+      "inputSha256": "36190d11420956d5624c0224081c05ef5f9552b2f54c50c5c30ac2f177e48052",
+      "before": {
+        "exit": 1,
+        "train": 0,
+        "evaluation": 0,
+        "reason": "研究工具执行失败：有效训练数据需至少40行、20个信号日，并有可评估样本。实际训练 0/312 行、0 日，评估 0/84 行；因原始日线可用时间排除训练 0 行、评估 0 行。"
+      },
+      "after": {
+        "exit": 0,
+        "train": 312,
+        "evaluation": 84,
+        "valueRows": 0,
+        "trainingRejected": {},
+        "evaluationRejected": {},
+        "sklearn": "1.8.0"
+      }
+    },
+    "legacyAndNull": {
+      "inputSha256": "f6706538809895ec44bc97c296db5e68874da760b2463af095ff0a1b01487d4a",
+      "before": {
+        "exit": 0,
+        "train": 286,
+        "evaluation": 77,
+        "valueRows": 8,
+        "trainingRejected": {
+          "RAW_WINDOW_NOT_KNOWN": 26
+        },
+        "evaluationRejected": {
+          "RAW_WINDOW_NOT_KNOWN": 7
+        },
+        "sklearn": "1.8.0"
+      },
+      "after": {
+        "exit": 0,
+        "train": 286,
+        "evaluation": 77,
+        "valueRows": 8,
+        "trainingRejected": {
+          "RAW_WINDOW_NOT_KNOWN": 26
+        },
+        "evaluationRejected": {
+          "RAW_WINDOW_NOT_KNOWN": 7
+        },
+        "sklearn": "1.8.0"
+      }
+    },
+    "previousFourBankArchive": {
+      "inputSha256": "bf14ab55a7bc1049c92cde4804b444e54df9df278f44348e4e05c414e6842723",
+      "before": {
+        "exit": 1,
+        "train": 0,
+        "evaluation": 4,
+        "reason": "研究工具执行失败：有效训练数据需至少40行、20个信号日，并有可评估样本。实际训练 0/112 行、0 日，评估 4/120 行；因原始日线可用时间排除训练 112 行、评估 116 行。"
+      },
+      "after": {
+        "exit": 1,
+        "train": 0,
+        "evaluation": 4,
+        "reason": "研究工具执行失败：有效训练数据需至少40行、20个信号日，并有可评估样本。实际训练 0/112 行、0 日，评估 4/120 行；因原始日线可用时间排除训练 112 行、评估 116 行。"
+      },
+      "source": "same real unadjusted public archives, first locally received 2026-12-03"
+    }
+  }
+}

@@ -74,14 +74,14 @@ async function syncAdapters(){
   const [{default:source},{default:paper}]=await Promise.all([import('../shortline-v6-data.js'),import('../shortline-paper-import.js')]);
   return {applySource:source.applyShortlineV6Source,readSettlements:paper.importSettledPaperTrades};
 }
-function applySnapshot(state,snapshot,{applySource,readSettlements},root,mainBook){
+function applySnapshot(state,snapshot,{applySource,readSettlements},root,mainBook,beforeCommit){
   const {minuteBars=[],bars=[],...capture}=snapshot;
   const daily=[],minutes=[...minuteBars];
   for(const row of bars){
     if(['stock','sector'].includes(row.role)&&['1m','5m'].includes(row.period))minutes.push(row);
     else daily.push(row);
   }
-  const minuteReport=minutes.length?minuteArchive.saveMinuteBars(minuteRoot(root,state),capture,minutes):{added:0,confirmed:0,conflicts:0};
+  const minuteReport=minutes.length?minuteArchive.saveMinuteBars(minuteRoot(root,state),capture,minutes,{beforeCommit}):{added:0,confirmed:0,conflicts:0};
   const info=applySource(state,{...capture,bars:daily});
   mergePressureHistory(state,capture.stock?.pressure);
   if(minuteReport.conflicts)info.missing=[...(info.missing||[]),'分钟行情与首次冻结值冲突 '+minuteReport.conflicts+' 条，使用首次记录'];
@@ -191,7 +191,14 @@ export async function saveRecoveredMarket(root,rows,day){
 }
 // The main account keeps its original path. Named books and fixtures can never
 // select an upstream ledger or a filesystem path supplied by the client.
-export async function shortlineJob({root,book='main',replica=false,input,snapshot,view,knownDictionary,selection='standard',degraded,decisionPlan,centerFeedback,beforeCenterCommit,beforeDecisionCommit,readProspectiveReview,includeReadReceipt=false}){
+export async function shortlineJob({root,book='main',replica=false,input,snapshot,view,knownDictionary,selection='standard',degraded,decisionPlan,centerFeedback,beforeCenterCommit,beforeDecisionCommit,beforeCommit,readProspectiveReview,includeReadReceipt=false}){
+  const requirePermission=(callback,optional=false)=>{
+    try{if(optional&&callback===undefined||typeof callback==='function'&&callback()===true)return true;}catch{}
+    throw Object.assign(error('编辑授权或主实例角色已变化，短线研究写入取消',403),{code:'WORKSPACE_AUTHORIZATION'});
+  };
+  const authorize=()=>requirePermission(beforeCommit,true);
+  const publish=()=>{authorize();if(centerFeedback)requirePermission(beforeCenterCommit);if(decisionPlan)requirePermission(beforeDecisionCommit);return true;};
+  if(input)authorize();
   if(!bookIdOk(book))throw error('无效研究账户',400);
   if(includeReadReceipt===true&&(input||view))throw error('原档案读取凭据仅用于完整只读查询',400);
   const scope=book==='demo'?'demo':'live',main=book==='main';
@@ -236,6 +243,7 @@ export async function shortlineJob({root,book='main',replica=false,input,snapsho
   const center=input.action==='learn:center-feedback'&&centerFeedback?await import('./center-feedback.mjs'):null;
   const decisionResearch=decisionPlan?(await import('../../core/decision-plan-research.js')).default:null;
   return accountLock.withAccountLock(path.join(dir,'shortline'),()=>{
+    authorize();
     let state=load(dir,scope),retiredMinuteDir=null;
     const previousCandidateIds=state.candidates.map(c=>c.id);
     if(input.revision!==state.revision)throw error('另一台设备已更改档案，请重新读取后再提交',409);
@@ -245,10 +253,10 @@ export async function shortlineJob({root,book='main',replica=false,input,snapsho
       const p=input.payload;
       if(input.action.startsWith('notice:')){
         if(book==='demo')throw Error('演示库只提供站内演示');
-        result=notice.noticeDeviceAction({root,dir,book,action:input.action,payload:p,replica});
+        result=notice.noticeDeviceAction({root,dir,book,action:input.action,payload:p,replica,beforeCommit:authorize});
         return {ok:true,state:present(state),result};
       }
-      if(input.action==='v6:sync')result=applySnapshot(state,snapshot,apply,dir,main);
+      if(input.action==='v6:sync')result=applySnapshot(state,snapshot,apply,dir,main,authorize);
       else if(input.action==='book:create'){
         if(!main)throw Error('请从主研究账户建立新账户');
         result=createBook(state,p);
@@ -314,9 +322,10 @@ export async function shortlineJob({root,book='main',replica=false,input,snapsho
         // A failed approval must not erase the one permitted holdout inspection.
         // Persist only the pre-approval snapshot: no requested action, decision
         // or changed weight from the failed reducer can enter the archive.
-        persist(dir,closedTrialState,{previousCandidateIds});
+        persist(dir,closedTrialState,{previousCandidateIds,beforeCommit:publish});
         throw error(e.message+'；前瞻试验结果已封存，档案修订为 '+closedTrialState.revision+'，请重新读取后再提交',409);
       }
+      if(e.code==='WORKSPACE_AUTHORIZATION')throw e;
       throw error(e.message,422);
     }
     if(centerFeedback){
@@ -330,7 +339,7 @@ export async function shortlineJob({root,book='main',replica=false,input,snapsho
       if(!authorized)throw error('冻结计划提交前编辑授权或主实例角色已变化，原档案保留',403);
     }
     // Optional fields of v1 archives are absent on older installations.
-    persist(dir,state,{previousCandidateIds});
+    persist(dir,state,{previousCandidateIds,beforeCommit:publish});
     // Report a committed revision even if a secondary cleanup fails. The
     // generation and ledger cutoff already exclude the retired records.
     const maintenance=[];

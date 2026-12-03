@@ -1,6 +1,7 @@
 'use strict';
 const {createPaperExecutionReportStore}=require('./paper-execution-report-store');
 const manual=require('./manual-decision-loop');
+const {projectObservationExecution}=require('./observation-execution-projection');
 function readExecutionSources({executionRoot,manualRoot,day,now}){
  let paper=null,confirmed=null;
  try{if(executionRoot)paper=createPaperExecutionReportStore({root:executionRoot}).read({day,asOf:now});}catch{}
@@ -29,7 +30,9 @@ function executionEvidence(pick,day,{paper,confirmed},now){
  const plans=(confirmed?.plans||[]).filter(p=>p.symbol===pick.code&&p.participationPlan?.signalId===pick.decisionId);
  const fills=plans.flatMap(p=>(p.fills||[]).filter(f=>f.executedAt>=pick.at&&f.executedAt<=now).map(f=>({
    side:f.side,quantity:f.quantity,price:f.priceUnits/10000,fee:f.feeCents/100,at:f.executedAt,sourceId:f.id})));
- return {settledReturn:settledReturn(pick,plans,confirmed,now),
+ const settled=settledReturn(pick,plans,confirmed,now);
+ return {settledReturn:settled,
+  observationExecution:projectObservationExecution({pick,day,asOf:now,linked:linked.length===1?linked[0]:null,reportHash:paper?.reportHash,manualPlans:plans,settledReturn:settled}),
   paperReturn:{basis:'original-paper-ledger',status:linked.length===1&&matches.length===1?'entry-only':'unknown',netReturnPct:null},
   plan:linked.length===1?{state:linked[0].state,reason:linked[0].reason,reportHash:paper.reportHash}:null,paper:linked.length===1&&matches.length===1?{price:matches[0].entry.price,quantity:matches[0].entry.quantity,at:matches[0].entry.executionAt,
   reportHash:paper.reportHash,source:'original-paper-ledger'}:null,confirmed:fills,brokerVerified:false};

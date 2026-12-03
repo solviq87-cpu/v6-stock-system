@@ -1,0 +1,98 @@
+{
+  "scope": "read-only K02 security/probe contract and independent staging-sync compatibility; no new production code",
+  "sourceSha": "9028bab7560396570bee4537245e5fe61237a9e7",
+  "stageCandidate": "594897db8d6d5ca5fabc793d257db55c59d27653",
+  "stagePatchSha256": "dbb393bc1d341f8873e352de328bc8408fdd4c4f7a42905fdbe171a7f6412375",
+  "stageCombinedSourceSha256": "c05112492d4a91f9e13a21c7edb3ac22c4ffdb30b67a0ddee810a0800636edb4",
+  "sourceSha256": {
+    "V6_BO/server.js": "0d54363ccd859ce2f2f9fc2ea03b061d5b582d840453338da320ddb3ca6f0b75",
+    "V6_BO/src/server/feishu-security-queue.js": "409d9af7ba36eaaccb4f422322748d723fae3161cc4b92a06a48dfbeda279f0b",
+    "V6_BO/src/server/private-otp.js": "0a1c5131172339352de6ebc825a1f8b744f1aa9ded109feca6b81d424d3fc3e6"
+  },
+  "results": {
+    "securityContract": {
+      "files": 8,
+      "tests": 77,
+      "pass": 77,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    "stageCompatibility": {
+      "files": 5,
+      "tests": 32,
+      "pass": 32,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    "stageOriginalCounterexample": {
+      "tests": 11,
+      "pass": 10,
+      "fail": 1,
+      "nodeExitCode": 1
+    }
+  },
+  "remainingK02": [
+    {
+      "producer": "OTP/security lane",
+      "runtimeBinding": true,
+      "existingPersistentResult": "pushVerifyCode generic private OTP log channel+note",
+      "persistentGenerationBinding": false,
+      "sensitiveDataJournal": "intentionally absent; OTP record/digest/scope map only ephemeral"
+    },
+    {
+      "producer": "private /api/test-push",
+      "runtimeBinding": true,
+      "existingPersistentResult": "original pushlog status/detail",
+      "persistentGenerationBinding": false
+    },
+    {
+      "producer": "generic feishuProbe",
+      "runtimeBinding": true,
+      "existingPersistentResult": null,
+      "persistentGenerationBinding": false
+    },
+    {
+      "producer": "public /api/feishu/probe candidate",
+      "runtimeBinding": true,
+      "existingPersistentResult": null,
+      "persistentGenerationBinding": false,
+      "candidateChannelRevision": null
+    },
+    {
+      "producer": "sendPwdCard",
+      "runtimeBinding": true,
+      "existingPersistentResult": "failure-only redacted original row; success returns acceptance",
+      "persistentGenerationBinding": false
+    }
+  ],
+  "actualExternalMessages": 0,
+  "productionConfigurationRead": false,
+  "productionConfigurationChanged": false,
+  "productionCodeChanged": false,
+  "newSensitiveLogs": 0,
+  "reviewWorktreeOnlyChanges": [
+    "V6_BO/src/core/paper-application-service.js",
+    "V6_BO/tests/cloud-authority-write-durability.test.js"
+  ],
+  "receipts": [
+    {
+      "file": "account-close.notification-k02-security-readonly.log.gz",
+      "rawSha256": "af52ed2e9c96984bce172fb9cad1c90e53840aec007f6ca267f7eabb9aec32ad",
+      "gzipSha256": "93e0cdfb9517da75d6e24b720a44935991d359d3d719d6edd2e3f297e7bd1ef7"
+    },
+    {
+      "file": "account-close.staging-sync-before.log.gz",
+      "rawSha256": "d337688d14426f22f30fd01d36b4b48cced3b8379a987bcfe7d2ee03ca1ed1bb",
+      "gzipSha256": "baeb0964f8d36b39c17924e85ecd0b7773d5f864fd2630fee7f84e4d28f2f5e0"
+    },
+    {
+      "file": "account-close.staging-sync-compat.log.gz",
+      "rawSha256": "ab0357263db4bd4405ee76a3899639762064561124addd897025043fb2f418fa",
+      "gzipSha256": "f7ce00fee26722b68d5e75ea823bfa6720fd5b8645396a1ca9bee48c1b3d4f9a"
+    }
+  ]
+}

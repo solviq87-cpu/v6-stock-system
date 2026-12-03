@@ -3,7 +3,7 @@ import universeModule from './vendor/historical-universe.js';
 import sessionModule from './vendor/historical-session.js';
 
 const {universeObservation} = universeModule;
-const {atLockedLimit, limitPct} = sessionModule;
+const {atLockedLimit, limitPct, historicalLimitEvidence} = sessionModule;
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 const round = value => finite(value) ? Number(value.toFixed(6)) : null;
 const mode = 'research-only';
@@ -59,7 +59,8 @@ function rejectCorporateActions(input, stocks) {
 function prepare(input) {
   const data = prepareResearchDataset(input);
   rejectCorporateActions(input, data.stocks);
-  return {...data, stocks: [...data.stocks].sort((a, b) => a.symbol.localeCompare(b.symbol))};
+  return {...data,executionBasis:{priceBasis:input.priceBasis,priceAdjustment:input.priceAdjustment,provider:input.provider},
+    stocks: [...data.stocks].sort((a, b) => a.symbol.localeCompare(b.symbol))};
 }
 function strategyById(id) {
   const strategy = strategyCatalog.find(item => item.id === id);
@@ -201,8 +202,8 @@ function executionGate(data, series, day, side) {
   if (reason) return {reason};
   if (side === 'buy' && !universeObservation(data.universeHistory, stock.symbol, bar.date, {at: 'open'}).eligible)
     return {reason: '开盘时不具备历史股票池资格'};
-  const lock = atLockedLimit(bar, prior, {...stock, ...stateAt(stock, bar)}, side);
-  return lock.blocked ? {reason: lock.reason} : {lock};
+  const lock = atLockedLimit(bar, prior, {...stock, ...stateAt(stock, bar)}, side,data.executionBasis);
+  return lock.blocked ? {reason: lock.reason,limitEvidence:historicalLimitEvidence(lock)} : {lock};
 }
 const byRank = (a, b) => b.score - a.score || a.symbol.localeCompare(b.symbol);
 
@@ -223,7 +224,7 @@ export function runStrategyResearch(input, options = {}) {
   const equity = [], trades = [], orders = [];
   let cash = cfg.initialCash, fees = 0, peak = cash, maxDrawdown = 0, pendingBuys = [], previousEquity = cash;
   const cost = cfg.feeBps / 10000, tax = cfg.sellTaxBps / 10000, slip = cfg.slippageBps / 10000;
-  const blocked = (date, symbol, side, reason) => orders.push({date, symbol, side, status: 'blocked', reason});
+  const blocked = (date, symbol, side, reason,limitEvidence) => orders.push({...historicalLimitEvidence(limitEvidence),date, symbol, side, status: 'blocked', reason});
   for (let day = 0; day <= end; day++) {
     const date = dates[day], priorEquity = previousEquity;
     // Only a previous close may request an exit. Blocked exits keep both their
@@ -231,13 +232,13 @@ export function runStrategyResearch(input, options = {}) {
     for (const [symbol, position] of [...positions]) if (position.exitReason) {
       if (day <= position.buyDay) { blocked(date, symbol, 'sell', 'T+1禁止买入当日卖出'); continue; }
       const item = byCode.get(symbol), gate = executionGate(data, item, day, 'sell');
-      if (gate.reason) { blocked(date, symbol, 'sell', gate.reason); continue; }
+      if (gate.reason) { blocked(date, symbol, 'sell', gate.reason,gate.limitEvidence); continue; }
       const price = Math.max(gate.lock.boundary, item.bars[day].open * (1 - slip));
       const gross = position.quantity * price, fee = gross * (cost + tax);
       cash += gross - fee; fees += fee;
-      trades.push({symbol, buyDate: position.buyDate, sellDate: date, quantity: position.quantity,
+      trades.push({...historicalLimitEvidence([position,gate.lock]),symbol, buyDate: position.buyDate, sellDate: date, quantity: position.quantity,
         entry: round(position.entry), exit: round(price), netPnl: round(gross - fee - position.basis), reason: position.exitReason});
-      orders.push({date, symbol, side: 'sell', status: 'filled', quantity: position.quantity,
+      orders.push({...historicalLimitEvidence(gate.lock),date, symbol, side: 'sell', status: 'filled', quantity: position.quantity,
         price: round(price), fees: round(fee), reason: position.exitReason});
       positions.delete(symbol);
     }
@@ -248,19 +249,19 @@ export function runStrategyResearch(input, options = {}) {
         blocked(date, symbol, 'buy', '实际持仓槽位未释放'); continue;
       }
       const item = byCode.get(symbol), gate = executionGate(data, item, day, 'buy');
-      if (gate.reason) { blocked(date, symbol, 'buy', gate.reason); continue; }
+      if (gate.reason) { blocked(date, symbol, 'buy', gate.reason,gate.limitEvidence); continue; }
       const price = Math.min(gate.lock.boundary, item.bars[day].open * (1 + slip));
       const distance = 2 * atr, stop = price - distance;
       const quantity = Math.floor(Math.min(priorEquity * cfg.riskPct / 100 / distance,
         priorEquity * cfg.maxPositionPct / 100 / price, cash / (price * (1 + cost))) / 100) * 100;
       if (!(stop > 0) || !Number.isSafeInteger(quantity) || quantity < 100) {
-        blocked(date, symbol, 'buy', '风险预算、仓位或含费用现金不足一手，或止损无效'); continue;
+        blocked(date, symbol, 'buy', '风险预算、仓位或含费用现金不足一手，或止损无效',gate.lock); continue;
       }
       const gross = quantity * price, fee = gross * cost;
       cash -= gross + fee; fees += fee;
-      positions.set(symbol, {symbol, quantity, entry: price, basis: gross + fee, buyDate: date, buyDay: day,
+      positions.set(symbol, {...historicalLimitEvidence(gate.lock),symbol, quantity, entry: price, basis: gross + fee, buyDate: date, buyDay: day,
         stopReference: stop, atr, lastMark: price, exitReason: null});
-      orders.push({date, signalDate: request.signalDate, symbol, side: 'buy', status: 'filled', quantity,
+      orders.push({...historicalLimitEvidence(gate.lock),date, signalDate: request.signalDate, symbol, side: 'buy', status: 'filled', quantity,
         price: round(price), fees: round(fee), stopReference: round(stop), atr: round(atr), reason: '前一完整日线收盘信号'});
     }
     pendingBuys = [];
@@ -326,17 +327,17 @@ export function runStrategyResearch(input, options = {}) {
   if (end < dates.length - 1) warnings.add('尾部未完成或研究时点之前尚未收盘的日线未参与模拟。');
   if (positions.size) warnings.add('期末持仓按最后可用收盘价估值，未强制平仓；浮动损益仍计入净值。');
   const finalEquity = equity.at(-1)?.value ?? cfg.initialCash;
-  return {strategyId: strategy.id, strategyVersion: strategy.version, status: sufficient ? 'completed' : 'insufficient_data',
+  return {...historicalLimitEvidence(orders),strategyId: strategy.id, strategyVersion: strategy.version, status: sufficient ? 'completed' : 'insufficient_data',
     asOf: data.asOf, evaluatedThrough, sourceLabel: data.simulated ? '模拟历史数据（未核验）' : '导入历史数据（未核验）',
     mode, autoTrade: false, liveVerified: false, evidence: {...strategy.evidence}, config: {...cfg},
     protocol: {strategyId: strategy.id, strategyVersion: strategy.version, config: {...cfg},
       firstDate: dates[0], evaluatedThrough, signalTime: 'provided-session-close-15:10-China', executionTime: 'next-provided-session-open',
       universeMode: data.universeHistory ? 'provided-unverified' : 'legacy-unverified'},
-    metrics: {finalEquity: round(finalEquity), returnPct: round((finalEquity / cfg.initialCash - 1) * 100),
+    metrics: {...historicalLimitEvidence(orders),finalEquity: round(finalEquity), returnPct: round((finalEquity / cfg.initialCash - 1) * 100),
       maxDrawdownPct: round(maxDrawdown), closedTrades: trades.length,
       winRatePct: trades.length ? round(trades.filter(trade => trade.netPnl > 0).length / trades.length * 100) : null, fees: round(fees)},
     equity, trades, orders,
-    openPositions: [...positions.values()].map(position => ({symbol: position.symbol, quantity: position.quantity,
+    openPositions: [...positions.values()].map(position => ({...historicalLimitEvidence(position),symbol: position.symbol, quantity: position.quantity,
       buyDate: position.buyDate, entry: round(position.entry), stopReference: round(position.stopReference),
       lastMark: round(position.lastMark), exitPending: !!position.exitReason, exitReason: position.exitReason})),
     assumptions: ['日线收盘确认，最早下一提供交易日开盘模拟；T+1禁止当日卖出；不猜测日内成交顺序。',

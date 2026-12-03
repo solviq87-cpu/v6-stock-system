@@ -3,6 +3,7 @@
 // order or bypass the original quote, risk, account or device gates.
 const {createTradingCalendar}=require('./trading-calendar');
 const {observedTime}=require('./research-calendar-source');
+const {roundToTickCents}=require('./a-share-price-limit');
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const flags={researchOnly:true,canTrade:false,canNotify:false,ruleApprovalGranted:false};
 const RULES={
@@ -29,13 +30,13 @@ function priceCage({side,reference,market,asOf,phase,securityType='A-share',rule
  if(ref===undefined)return unknown('insufficient-orderbook');
  const policy=RULES[market],signed=side==='buy'?1:-1;
  // Integer half-up to one cent, no binary percentage rounding.
- const pct=Number((BigInt(ref)*BigInt(10000+signed*policy.pctBp)+5000n)/10000n);
+ const pct=roundToTickCents(ref,policy.pctBp,side==='buy'?'up':'down',{minimumChange:true});
  const tick=ref+signed*policy.ticks;
- const bound=policy.ticks?(side==='buy'?Math.max(pct,tick):Math.min(pct,tick)):pct;
+ const bound=Math.max(1,policy.ticks?(side==='buy'?Math.max(pct,tick):Math.min(pct,tick)):pct);
  if(!Number.isSafeInteger(bound)||bound<1)return unknown('bound-out-of-range');
  return {status:'ok',side,market,asOf,phase,referenceCents:ref,referenceField,
   [side==='buy'?'maxBidCents':'minAskCents']:bound,
-  detail:{pctBoundCents:pct,tickBoundCents:policy.ticks?tick:null},
+  detail:{pctBoundCents:pct,tickBoundCents:policy.ticks?tick:null,minimumTickDisplacement:true,absoluteFloorCents:1},
   regime:policy.clause,effectiveFrom:'2026-07-06',evidenceStatus:'official-text-shadow-only',
   referenceFreshnessCertified:false,...flags,
   note:'价格笼子与涨跌停限幅分别核验；只读影子计算不证明盘口实时或获得申报权限'};

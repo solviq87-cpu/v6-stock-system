@@ -1,0 +1,18 @@
+{
+  "sourceSha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+  "command": [
+    "/home/agent/.npm/_npx/5ca9cbacda008a4c/node_modules/node/bin/node",
+    "/workspace/fayo-board-risk-audit/docs/validation/fayo-deep-audit-20261203/board-risk-replay.cjs",
+    "/workspace/fayo-replay-final-b78",
+    "/workspace/fayo-resume-evidence/next/learning-risk-audit/before-veto",
+    "--assert-veto"
+  ],
+  "exit": 1,
+  "expectedExit": 1,
+  "seconds": 4.99996542930603,
+  "meaning": "old real consumer accepted four/five boards; no synthetic module absence or weakened assertions",
+  "cpuAffinity": [
+    0,
+    1
+  ]
+}

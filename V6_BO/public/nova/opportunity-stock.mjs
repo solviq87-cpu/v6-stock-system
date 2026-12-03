@@ -2,6 +2,7 @@ import {opportunityEventLabel} from './opportunity-radar.js';
 import {h,button,dateTime,format} from './ui.js';
 import {activeBook,bookHeaders} from './shortline/book-session.mjs';
 import {syncedDataset,comparisonSeries} from './kline-synced-history.js';
+import {observationWindows} from './opportunity-observation-window.mjs';
 
 const names={trend:'趋势',fund:'资金',position:'位置',support:'承接'};
 const colors={stock:'#e572a7',sector:'#a58cf3',index:'#8d98a8'};
@@ -41,6 +42,7 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,h
  let chart=null,candles=null,volumes=null,markers=null,markerById=new Map(),savedBars=[],drawnEvents=null,shownHistory=[],comparison=null,readId=0,liveRevision=null,refreshing=false;
  let referenceRows=[],comparisonBars=null,referenceStock=null,syncing=false;
  const readout=note(''),basisNote=note('');
+ const windows=h('section',{class:'fy-observation-windows','aria-label':'按原候选身份的观测窗口'});
  function align(source,target,range){
   if(syncing||!range||!target||!referenceRows.length)return;
   const key=t=>typeof t==='string'?t:t&&typeof t==='object'?[t.year,String(t.month).padStart(2,'0'),String(t.day).padStart(2,'0')].join('-'):null;
@@ -140,9 +142,20 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,h
    shownHistory=rows.flatMap(row=>row.events).map(e=>({...e,label:opportunityEventLabel(e),signalId:e.evidence?.signalId}));
    for(const receipt of rows.flatMap(row=>row.queues))shownHistory.push({...receipt,label:receipt.label||'原推送记录',price:null,quoteAt:null});
    shownHistory.sort((a,b)=>a.at-b.at);events.replaceChildren(...shownHistory.map(e=>button(dateTime(e.at)+' '+e.label,()=>showEvent(e),'quiet')));
+   const coverage=observationWindows(r.result.rows,{code,until:r.result.until});
+   windows.replaceChildren(note('归档观测窗口 · 按证券、交易日与原候选身份分开；仅离散报价点，点间路径未留存，不代表连续分钟覆盖或全天最高收益。'),
+    ...coverage.windows.slice(0,8).map(w=>h('details',{class:'fy-details'},h('summary',{},w.day+' · 原候选 '+w.rootSignalId.slice(0,12)),
+     note('首次发现 '+dateTime(w.discoveredAt)+' · 留存报价 '+dateTime(w.from)+' → '+dateTime(w.until)+' · '+w.samples+' 个独立时点'),
+     note('实际知悉 '+dateTime(w.firstKnownAt)+' → '+dateTime(w.lastKnownAt)+' · '+w.intervalCount+' 段点间跨度，连续路径未知'),
+     note(w.maxObservedPct===null?'原始起点、同一时点价格或数值边界待核验，变动极值未知。':w.samples<2?'仅留存首点，后续价格变化未知。':
+      '留存观测最大变动 '+format(w.maxObservedPct,2)+'% · 最小变动 '+format(w.minObservedPct,2)+'%；仅限本身份的离散点，不是完整路径最大有利/不利变化。'),
+     w.withdrawalAt?note('已归档失效或风险 '+dateTime(w.withdrawalAt)+'，此后不延长该候选观测路径。'):null)),
+    coverage.windows.length>8?note('当前展示最近 8 / '+coverage.windows.length+' 个独立候选窗口，原记录仍保留。'):null,
+    coverage.unknown?note(coverage.unknown+' 份事件缺少可核对的原候选身份或首点；未拼接到其他窗口。'):null,
+    !coverage.windows.length?note('此范围缺少可核对的候选窗口，未从当前同股信号补造历史。'):null);
    score.replaceChildren(scoreChart(rows.flatMap(row=>row.scores)));status.textContent=fromDay+' 至 '+day+' · '+shownHistory.length+' 条归档事件 · 仅在同日日K上标记';
    syncBars();liveRevision=revisionAtRead;
-  }catch(err){if(live()){status.textContent=err.message;shownHistory=[];feedback.replaceChildren();events.replaceChildren();score.replaceChildren();syncBars();}}finally{refreshing=false;}
+  }catch(err){if(live()){status.textContent=err.message;shownHistory=[];feedback.replaceChildren();events.replaceChildren();score.replaceChildren();windows.replaceChildren(note('归档观测窗口读取失败，连续路径及极值未知。'));syncBars();}}finally{refreshing=false;}
  }
  const patternView=h('div'),patterns=button('读取同股历史形态',async()=>{
   patterns.disabled=true;
@@ -180,7 +193,7 @@ export function mountStockStudy(ctx,{code,day,signal,getBars,getBasis=()=>null,h
    comparison.timeScale().subscribeVisibleTimeRangeChange(r=>align(comparison,chart,r));comparison.subscribeCrosshairMove(p=>cross(p,false));
   }catch(err){if(live()){comparison?.remove();comparison=null;comparisonBars=null;referenceRows=[];savedBars=[];syncBars();compare.replaceChildren(note(err.message));}}finally{lines.disabled=false;}
  });
- host.append(h('h3',{},'发现过程 · 日 K'),status,basisNote,pricePlot,readout,link,events,feedback,h('h3',{},'评分变化归因'),score,h('h3',{},'个股、板块与指数'),ctx.role==='edit'&&book!=='demo'?lines:note('同口径对照需要已授权的研究档案。'),compare,ctx.role==='edit'&&book!=='demo'?h('details',{class:'fy-details'},h('summary',{},'变化点与相似形态研究'),patterns,patternView):null);
+ host.append(h('h3',{},'发现过程 · 日 K'),status,basisNote,pricePlot,windows,readout,link,events,feedback,h('h3',{},'评分变化归因'),score,h('h3',{},'个股、板块与指数'),ctx.role==='edit'&&book!=='demo'?lines:note('同口径对照需要已授权的研究档案。'),compare,ctx.role==='edit'&&book!=='demo'?h('details',{class:'fy-details'},h('summary',{},'变化点与相似形态研究'),patterns,patternView):null);
  function stop(){readId++;chart?.remove();comparison?.remove();chart=null;candles=null;comparison=null;}
  signal.addEventListener('abort',stop,{once:true});
  queueMicrotask(()=>init().catch(e=>{if(live())status.textContent=e.message;}));

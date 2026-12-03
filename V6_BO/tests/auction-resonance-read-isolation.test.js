@@ -31,6 +31,7 @@ function engine(){
    if(name==='./src/core/news-china-clock')
     return require('../src/core/news-china-clock');
    if(name==='./src/core/recommendation-evidence-review')return require('../src/core/recommendation-evidence-review');
+   if(name==='./src/core/recommendation-board-risk')return require('../src/core/recommendation-board-risk');
    throw Error('unexpected import '+name);
   },
   A:{isMainBoard:()=>true,isGEM:()=>false,isMainOrGEM:()=>true,

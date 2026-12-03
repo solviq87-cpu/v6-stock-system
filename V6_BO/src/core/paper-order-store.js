@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { reducePaperOrderEvents } = require('./paper-order-state-machine');
+const { reducePaperOrderEvents, rebuildPaperOrderState } = require('./paper-order-state-machine');
 const hash = v => crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
 
 function safeName(id) {
@@ -50,7 +50,7 @@ function createPaperOrderStore(root) {
   function readVerified(orderId) {
     const record = readRegular(fileOf(orderId));
     if (!record || record.schemaVersion !== 1 || !record.order || !Array.isArray(record.events) || record.journalHash !== hash(record.events)) throw new Error('订单日志指纹校验失败');
-    const rebuilt = reducePaperOrderEvents(record.order, record.events);
+    const rebuilt = rebuildPaperOrderState(record.order, record.events, record.state);
     if (rebuilt.orderId !== safeName(orderId)) throw new Error('订单文件标识与日志不一致');
     if (!record.state || record.state.fingerprint !== rebuilt.fingerprint || hash(record.state) !== hash(rebuilt)) throw new Error('订单状态与事件日志不一致');
     return { ...record, state: rebuilt };

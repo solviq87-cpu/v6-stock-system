@@ -3,6 +3,7 @@
 // no persistence, account, price source, order router or independent risk policy.
 const crypto=require('node:crypto');
 const {tradingFees}=require('./trading-fees');
+const {inspectSettlementAmounts}=require('./corporate-settlements');
 const hash=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const quantity=value=>Number.isSafeInteger(value)&&value>=0;
@@ -13,6 +14,19 @@ const corporateIdentity=value=>typeof value==='string'&&/^[A-Za-z0-9_.:-]{1,100}
 const day=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
 const money=value=>Math.round((value+Number.EPSILON)*100)/100;
 
+// Only the stored opening amount is examined. Do not reconstruct capital from
+// later balances or normalize an old ledger. Tiny binary arithmetic residue in
+// legacy values remains unknown, rather than being asserted as half-cent cash.
+function inspectOpeningAmount(book){
+ const result={status:'unknown',source:'original-stored-initialCash',requiresProtection:false,externalVerified:false,accountMutated:false};
+ const value=book?.initialCash;
+ if(!finite(value))return result;
+ const scaled=value*100,units=Math.round(scaled);
+ if(!Number.isSafeInteger(units))return {...result,status:'unsafe-opening-cash',requiresProtection:true};
+ if(value===units/100)return {...result,status:'safe-integer-cents'};
+ if(Math.abs(scaled-units)<.5&&Math.abs(scaled-units)<=Number.EPSILON*Math.max(1,Math.abs(scaled))*2)return {...result,status:'legacy-representation-unknown'};
+ return {...result,status:'non-cent-opening-cash',requiresProtection:true};
+}
 function openingReconciliationEvidence(account,{kind,at,sourceFingerprint}={}){
  return {version:1,kind,recordedAt:at,sourceFingerprint:sourceFingerprint||account.fingerprint,
   cash:account.cash,positions:Object.fromEntries(Object.entries(account.positions).map(([symbol,p])=>[symbol,p.quantity]))};
@@ -37,13 +51,17 @@ function pendingBuyOrderBudget(book,item,tradeDate=null){
 }
 function reconcileAccountSnapshot(book,{tradeDate=null}={}){
  const reasons=[],restrictions=[],fail=code=>{if(!reasons.includes(code))reasons.push(code);};
+ const corporateAmountEvidence=inspectSettlementAmounts(book?.corporateEvents);
+ const openingAmountEvidence=inspectOpeningAmount(book);
+ if(corporateAmountEvidence.requiresProtection)restrictions.push(corporateAmountEvidence.contradictions?'CORPORATE_SETTLEMENT_AMOUNT_CONFLICT':'CORPORATE_SETTLEMENT_AMOUNT_UNVERIFIED');
+ if(openingAmountEvidence.requiresProtection)restrictions.push('OPENING_CASH_PRECISION_CONFLICT');
  const result=()=>({mode:'original-account-reconciliation',status:reasons.length?'mismatch':restrictions.length?'restricted':'consistent',
   accountRevision:book?.revision??null,internallyConsistent:!reasons.length,
   quantityFlowVerified:!!book?.reconciliationOpening&&!reasons.length,completeExternalReconciliation:false,
   newExposureAllowed:!reasons.length&&!restrictions.length,reasonCodes:[...reasons,...restrictions],
   scope:['original-cash-and-order-validation','fill-identity-and-idempotency','lot-quantity-and-origin','pending-reservations',...(book?.reconciliationOpening?['opening-plus-fill-and-corporate-quantity-flow']:[])],
   missing:book?.reconciliationOpening?['独立外部托管或券商对账证据未接入']:['历史迁入期初数量未单独封存，不追认完整数量流水','独立外部托管或券商对账证据未接入'],
-  canTrade:false,writesAccount:false});
+  corporateAmountEvidence,openingAmountEvidence,canTrade:false,writesAccount:false});
  if(!plain(book?.account)||!finite(book.account.cash)||book.account.cash<0||!plain(book.account.positions)||!Array.isArray(book.account.events)||!plain(book.orders)||!plain(book.account.eventHashes)){
   fail('INVALID_ACCOUNT_STRUCTURE');return {...result(),reservedCash:null};
  }
@@ -163,4 +181,4 @@ function appendDefensiveEvent(book,{state,reason,reasonCodes=[],at,actor='origin
  book.defensiveControl={version:1,state,events:[...events,{...payload,hash:hash(payload)}]};
  return book;
 }
-module.exports={openingReconciliationEvidence,pendingBuyOrderBudget,reconcileAccountSnapshot,assertAccountReconciliation,defensiveStatus,appendDefensiveEvent};
+module.exports={openingReconciliationEvidence,inspectOpeningAmount,pendingBuyOrderBudget,reconcileAccountSnapshot,assertAccountReconciliation,defensiveStatus,appendDefensiveEvent};

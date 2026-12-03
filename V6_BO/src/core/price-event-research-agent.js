@@ -84,7 +84,7 @@ function summarize(id,state,revision,status,asOf=Date.now()){return {status,obje
  pendingTargets:state.hypotheses.filter(h=>!state.outcomes.some(o=>o.hypothesisHash===h.hypothesisHash)).map(h=>({symbol:id.symbol,provider:id.provider,priceBasis:id.priceBasis,targetDate:h.targetDate,dueAt:h.dueAt,createdAt:h.recordedAt,calendarHash:h.calendarHash,hypothesisHash:h.hypothesisHash})),
  forwardValidation:statistics(state),version:version(state),correctionCount:state.corrections.length,
  timeline:require('./research-decision-review').buildHypothesisTimeline(state,asOf),...flags};}
-function advancePriceEventResearch(root,input){
+function advancePriceEventResearch(root,input,assertCurrent){
  const now=Date.now(),v=validate(input,now),dir=location(root,v.id,true);
  for(let attempt=0;attempt<5;attempt++){
   const chain=readChain(dir),last=chain.last,recordedAt=Date.now();
@@ -127,7 +127,7 @@ function advancePriceEventResearch(root,input){
   const event={...body,eventHash:hash(body)},raw=encode(event);
   if(Buffer.byteLength(raw)>MAX_FILE||chain.bytes+Buffer.byteLength(raw)>MAX_TOTAL)throw Error('研究档案超过大小上限');
   const file=path.join(dir,String(event.revision).padStart(6,'0')+'.json'),temp=file+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';let fd,conflict=false;
-  try{fd=fs.openSync(temp,'wx',0o600);fs.writeFileSync(fd,raw);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;fs.linkSync(temp,file);}catch(e){if(e.code==='EEXIST')conflict=true;else throw e;}finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(temp);}catch(e){if(e.code!=='ENOENT')throw e;}}
+  try{fd=fs.openSync(temp,'wx',0o600);fs.writeFileSync(fd,raw);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;assertCurrent?.();fs.linkSync(temp,file);}catch(e){if(e.code==='EEXIST')conflict=true;else throw e;}finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(temp);}catch(e){if(e.code!=='ENOENT')throw e;}}
   if(conflict)continue;
   const d=fs.openSync(dir,'r');try{fs.fsyncSync(d);}finally{fs.closeSync(d);}
   return summarize(v.id,state,event.revision,'research-observation-recorded');

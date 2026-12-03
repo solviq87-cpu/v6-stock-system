@@ -1,0 +1,67 @@
+[
+  {
+    "name": "adjacent",
+    "sha": "5b01712d56e0b01a7d1b678e3850c9240327e79c",
+    "sourceAfter": "5b01712d56e0b01a7d1b678e3850c9240327e79c",
+    "statusBefore": "",
+    "statusAfter": "",
+    "command": [
+      "/home/agent/.npm/_npx/5ca9cbacda008a4c/node_modules/node/bin/node",
+      "--test",
+      "--test-concurrency=1",
+      "/workspace/fayo-board-risk-audit/V6_BO/tests/recommendation-board-risk.test.js",
+      "/workspace/fayo-board-risk-audit/V6_BO/tests/recommendation-board-risk-http.test.js",
+      "/workspace/fayo-board-risk-audit/V6_BO/tests/recommendation-evidence-review.test.js",
+      "/workspace/fayo-board-risk-audit/V6_BO/tests/recommendation-production-gate.test.js",
+      "/workspace/fayo-board-risk-audit/V6_BO/tests/recommendation-delivery.test.js",
+      "/workspace/fayo-board-risk-audit/V6_BO/tests/news-final-recommendation-gate.test.js",
+      "/workspace/fayo-board-risk-audit/V6_BO/tests/opportunity-radar.test.js",
+      "/workspace/fayo-board-risk-audit/V6_BO/tests/opportunity-radar-cooperative.test.js",
+      "/workspace/fayo-board-risk-audit/V6_BO/tests/signal-rule-manifest.test.js"
+    ],
+    "exit": 0,
+    "seconds": 6.321575164794922,
+    "cpuAffinity": [
+      0,
+      1
+    ]
+  },
+  {
+    "name": "check",
+    "sha": "5b01712d56e0b01a7d1b678e3850c9240327e79c",
+    "sourceAfter": "5b01712d56e0b01a7d1b678e3850c9240327e79c",
+    "statusBefore": "",
+    "statusAfter": "",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "exit": 0,
+    "seconds": 5.67887020111084,
+    "cpuAffinity": [
+      0,
+      1
+    ]
+  },
+  {
+    "name": "whole-backend-replay",
+    "sha": "5b01712d56e0b01a7d1b678e3850c9240327e79c",
+    "sourceAfter": "5b01712d56e0b01a7d1b678e3850c9240327e79c",
+    "statusBefore": "",
+    "statusAfter": "",
+    "command": [
+      "/home/agent/.npm/_npx/5ca9cbacda008a4c/node_modules/node/bin/node",
+      "/workspace/fayo-board-risk-audit/docs/validation/fayo-deep-audit-20261203/board-risk-replay.cjs",
+      "/workspace/fayo-board-risk-audit",
+      "/workspace/fayo-resume-evidence/next/learning-risk-audit/final-5b01712d",
+      "--assert-veto"
+    ],
+    "exit": 0,
+    "seconds": 3.9928133487701416,
+    "cpuAffinity": [
+      0,
+      1
+    ]
+  }
+]

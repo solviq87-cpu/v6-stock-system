@@ -59,6 +59,22 @@ test('actual P03 preserves an unconfigured legacy user and original private rend
   assert.equal(h.jobs[0].options.priority,undefined);
 });
 
+test('K01 actual admitted producer and original renderer keep unknown percentage and risk distinct from zero and cleared risk',()=>{
+  const h=harness(),input=row('000001',{pct:null,risk:null});h.enqueueIntraday([input]);h.flushIntraday();
+  assert.equal(h.jobs.length,1);
+  assert.equal(require('../src/core/recommendation-evidence-review').reviewRecommendationEvidence(
+    h.jobs[0].options.recommendationRows[0],{purpose:'intraday-recommendation',now:NOW}).canRecommend,true,'counterexample reaches the original admitted delivery path');
+  assert.match(h.jobs[0].text,/涨跌幅未知/);assert.doesNotMatch(h.jobs[0].text,/\+0\.00%|暂无特殊风险/);
+  assert.match(h.jobs[0].text,/风险证据不足/);
+});
+test('K01 real zero and signed percentages remain exact and renderer does not promise a transport deadline',()=>{
+  for(const [pct,expected]of [[0,'+0.00%'],[-1.25,'-1.25%'],[1.25,'+1.25%']]){
+    const h=harness();h.enqueueIntraday([row('000001',{pct,risk:'原风险：高波动'})]);h.flushIntraday();
+    assert.equal(h.jobs.length,1);assert.ok(h.jobs[0].text.includes(expected));assert.match(h.jobs[0].text,/原风险：高波动/);
+    assert.doesNotMatch(h.jobs[0].text,/60 秒内必发|60秒内必发/);
+  }
+});
+
 for(const [name,patch] of [['disabled',{enabled:false}],['monitor off',{schedule:{monitor:false}}],['stock category off',{categories:{stock:false}}]])
 test('actual P03 obeys explicitly saved '+name+' on both entry points',()=>{
   const h=harness(configuration(patch)),r=row();
@@ -224,4 +240,43 @@ test('actual user-condition digest contains state, exact reference price, eviden
  h.watch([{code:r.code,condition}]);h.enqueueIntraday([r]);h.flushIntraday();assert.equal(h.jobs.length,1);
  assert.match(h.jobs[0].text,/自选条件成立/);assert.match(h.jobs[0].text,/10.9 元/);assert.match(h.jobs[0].text,/不低于10.8元/);
  assert.match(h.jobs[0].text,/实际可成交性待核验/);assert.match(h.jobs[0].text,new RegExp(new Date(r.quoteAt).toISOString().replace(/\./g,'\\.')));assert.doesNotMatch(h.jobs[0].text,/概率.*%/);
+});
+
+test('stage4 K04 original digest preserves distinct same-stock strategy events and counts stocks independently of signals',()=>{
+ const h=harness(),identity=label=>crypto.createHash('sha256').update(label).digest('hex');
+ const limit=row('000001',{type:'涨停',signalId:identity('seal-original'),prob:95});
+ const trend=row('000001',{type:'趋势票',signalId:identity('trend-original'),prob:95});
+ const others=['000002','000003','000004'].map((code,i)=>row(code,{prob:90-i,signalId:identity(code)}));
+ h.enqueueIntraday([limit,trend,...others]);h.flushIntraday();
+ assert.equal(h.jobs.length,1);
+ const {text,options}=h.jobs[0],refs=clean(options.signalRefs);
+ assert.equal(options.private,true);assert.equal(options.public,false);
+ assert.equal(refs.length,4,'the existing four-item cap counts original signals');
+ assert.equal(new Set(refs.map(ref=>ref.code)).size,3);
+ assert.deepEqual(refs.filter(ref=>ref.code==='000001').map(ref=>ref.signalId),[limit.signalId,trend.signalId]);
+ for(const ref of refs){
+  const original=[limit,trend,...others].find(r=>r.signalId===ref.signalId);
+  assert.ok(original);assert.equal(ref.code,original.code);assert.equal(ref.type,original.type);assert.equal(ref.ts,original.ts);
+ }
+ assert.match(text,/共命中 4 只票 \/ 5 条信号/);
+ assert.match(text,/前 3 只（4 条）/);
+ assert.match(text,/其余 1 只/);
+ assert.match(text,/【涨停封板】/);assert.match(text,/【趋势票信号】/);
+ assert.doesNotMatch(text,/000004/);assert.ok(refs.every(ref=>ref.code!=='000004'));
+});
+
+test('stage4 K04 enhancement of one original event keeps its selected frozen snapshot and cannot be replaced by a weaker late row',()=>{
+ const h=harness(),signalId=crypto.createHash('sha256').update('one-original-trend-event').digest('hex');
+ const first=row('000001',{signalId,prob:60,ts:NOW-2000,quoteAt:NOW-2500,logic:'初次原观察'});
+ const enhanced=row('000001',{signalId,prob:90,ts:NOW-1000,quoteAt:NOW-1500,price:10.2,logic:'原事件增强'});
+ const late=row('000001',{signalId,prob:30,ts:NOW,quoteAt:NOW-500,price:9.8,logic:'迟到较弱观察'});
+ h.enqueueIntraday([first]);h.enqueueIntraday([enhanced]);h.enqueueIntraday([late]);
+ enhanced.price=999;enhanced.logic='调用者后续污染';enhanced.ts=NOW+99999;
+ h.flushIntraday();assert.equal(h.jobs.length,1);
+ const {text,options}=h.jobs[0];
+ assert.deepEqual(clean(options.signalRefs),[{code:'000001',type:'趋势票',ts:NOW-1000,signalId}]);
+ assert.equal(options.recommendationRows.length,1);
+ assert.equal(options.recommendationRows[0].price,10.2);assert.equal(options.recommendationRows[0].quoteAt,NOW-1500);
+ assert.match(text,/现价10\.2/);assert.match(text,/原事件增强/);
+ assert.doesNotMatch(text,/初次原观察|迟到较弱观察|调用者后续污染|现价999/);
 });

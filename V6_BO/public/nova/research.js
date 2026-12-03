@@ -408,6 +408,117 @@ function evidence(ctx){
           ['归档时点',clock(flow.recordedAt)],['行业与资本开支质量','需结合同业及季节性核验']
         ])));
       }
+      const comparable=financial?.statementComparability;
+      if(comparable&&financial.symbol===e.securities[0]&&comparable.knownAt===event.knownAt&&comparable.knownAt<=asOf&&arr(comparable.pairs).length){
+        const names={'net-profit':'净利润','parent-net-profit':'归母净利润','operating-cash-flow':'经营现金流净额','long-lived-asset-cash-purchases':'购建长期资产支付现金',revenue:'营业收入'};
+        const missing={entityId:'主体连续性',consolidationScopeId:'合并范围',basisVersion:'会计基础版本',restated:'重述状态',declaredPublicationDay:'来源披露日',exactNumericValue:'可精确比较的数值'};
+        const panel=detail('两期财报可比性 · 未认证',n('p',comparable.note,'fy-note'));
+        for(const pair of arr(comparable.pairs)){
+          const a=pair.left||{},b=pair.right||{};
+          panel.append(detail((names[pair.metric]||pair.metric)+' · 两列原值',facts([
+            ['原表前期',a.periodStart+' 至 '+a.periodEnd],['前期列金额（元）',a.valueCnyDecimal],['前期列原报单位',a.reportedUnit],['前期列原表页码',a.cellLocation?.page],
+            ['原表本期',b.periodStart+' 至 '+b.periodEnd],['本期列金额（元）',b.valueCnyDecimal],['本期列原报单位',b.reportedUnit],['本期列原表页码',b.cellLocation?.page],
+            ['同比与单季衍生值','未知；不以同一 PDF 上期列推定可比'],['待补证',arr(pair.missing).map(k=>missing[k]||k).join('、')],['这些列的首次本地可知时间',clock(comparable.knownAt)]])));
+        }
+        card.append(panel);
+      }
+      const disclosure=financial?.disclosureReview;
+      if(disclosure&&disclosure.symbol===e.securities[0]&&disclosure.knownAt===event.knownAt&&disclosure.knownAt<=asOf&&
+        disclosure.sourceRevisionId===e.sourceRevisionId&&disclosure.sourceUrl===e.url&&disclosure.claimVerified===false){
+        const coverage=disclosure.coverage||{},pages=typeof e.body==='string'?e.body.split('\f'):[];
+        const bound=ref=>Number.isInteger(ref?.page)&&ref.page>0&&ref.page<=pages.length&&Number.isInteger(ref.start)&&Number.isInteger(ref.end)&&
+          ref.start>=0&&ref.end>ref.start&&ref.end<=pages[ref.page-1].length&&pages[ref.page-1].slice(ref.start,ref.end)===ref.excerpt;
+        const reading=box('财报与公告原文核对','仅已归档 PDF 文本层的阅读定位；不构成已核实财务结论',facts([
+          ['已取得 PDF 页数',coverage.importedPdfPages],['可知时间',clock(disclosure.knownAt)],
+          ['视觉与扫描区域','完整性未知；本次未执行 OCR'],
+          ['正文与附件',coverage.attachments==='referenced-not-resolved'?'发现附件引用，尚未核验附件是否齐全':'附件完整性未知'],
+          ['未检索到段落','不代表未披露、无风险或网络检索完整']]),n('p',arr(disclosure.limitations).join('；'),'fy-note'));
+        if(coverage.excerptsTruncated)reading.append(n('p','本次原文片段达到展示上限，请打开完整来源继续核对。','fy-note'));
+        const chain=disclosure.forecastChain;
+        if(chain&&Number.isSafeInteger(chain.knownAt)&&chain.knownAt<=asOf){
+          const states={'root-source':'原始预告材料，原文未指向其他版本','source-reference-linked':'按原文明示编号关联，未经独立认证',
+            'incomplete-source-chain':'原件、期间或明确关联缺失','conflicting-source-chain':'编号、期间或时间顺序冲突，停止采信','budget-exceeded':'本次关联范围超出预算，未给结论'};
+          const types={forecast:'业绩预告','revised-forecast':'预告修正',flash:'业绩快报','financial-report':'正式报告字样'};
+          const links=box('业绩预告原文关联',states[chain.status]||'关联未核实',facts([
+            ['本材料公告编号',chain.announcementNumber||'未知'],['材料阶段',types[chain.documentStage]||'未知'],
+            ['原文明确期间',chain.accountingPeriod?chain.accountingPeriod.start+' 至 '+chain.accountingPeriod.end:'未知，不由季度标题推定单季或累计'],
+            ['全部所需材料可知时间',clock(chain.knownAt)],['跨版本兑现与预期差','未计算，关联不代表口径可比或业绩兑现']]));
+          for(const ref of arr(chain.periodLocations))if(bound(ref))links.append(detail('第 '+ref.page+' 页 · 期间原文',n('p',ref.excerpt)));
+          for(const [field,label]of [['forecastValue','本次预告原文金额（元）'],['flashValue','快报原文金额（元，未经审计认证）'],['realizedProfit','正式报表披露金额（元，未经独立认证）']]){
+            const value=chain[field],period=chain.accountingPeriod;
+            if(!value||value.claimVerified!==false||value.metric!=='parent-net-profit'||value.unit!=='CNY'||value.knownAt>asOf||
+              !period||value.accountingPeriod?.start!==period.start||value.accountingPeriod?.end!==period.end||
+              !arr(value.locations).length||!arr(value.locations).every(bound))continue;
+            const amount=value.valueKind==='range'?value.lowerCnyDecimal+' 至 '+value.upperCnyDecimal:value.exactValueCnyDecimal;
+            links.append(detail(label,facts([['归母净利润原文值',amount],['数值类型',value.valueKind==='range'?'原文范围，不取中位数':'原文精确值，含明确零值'],
+              ['明确会计期间',period.start+' 至 '+period.end],['来源页码',value.locations.map(ref=>ref.page).join('、')],
+              ['独立认证与收益','未认证，不等于模拟或实盘收益'],['预期差与中位数','未计算，不把披露变化称为真正预期差']]),
+              ...value.locations.map(ref=>detail('第 '+ref.page+' 页 · 金额原文',n('p',ref.excerpt)))));
+          }
+          for(const ref of arr(chain.references)){
+            if(!bound(ref.location))continue;
+            const one=detail('原文引用 '+ref.number,n('p',ref.location.excerpt),facts([
+              ['页码',ref.location.page],['本地对应版本',ref.eventHash||'未关联'],['关联状态',ref.status==='source-linked'?'同股、明确期间和唯一编号匹配；仍未核实':'缺失或冲突，不采信'],
+              ['对应材料可知时间',ref.knownAt?clock(ref.knownAt):'未知']]));
+            if(ref.eventHash&&ref.sourceUrl)one.append(linked('查看对应原文',ref.sourceUrl));links.append(one);
+          }
+          reading.append(links);
+        }
+        const stages={plan:'计划字样',intention:'意向字样','not-executed':'未实施字样','in-progress':'尚未实施完毕字样','conflicting-source-words':'原文声明冲突或更正，待核','reported-execution':'已披露执行字样',cancelled:'取消或终止字样',
+          'contract-signed':'合同签订字样','revenue-recognized':'收入确认字样','cash-received':'现金回收字样','context-only':'上下文，进展未知',
+          'reported-audit-opinion':'审计意见原文声明，未认证','reported-going-concern-statement':'持续经营原文声明，未认证','reported-emphasis-statement':'强调事项原文声明，未认证',
+          'reported-concentration-ratio':'集中比例原文声明，未认证','reported-impairment-statement':'减值原文声明，未认证',
+          'reported-commitment-statement':'承诺完成情况原文声明，未认证','reported-estimate-statement':'估计变更原文声明，未认证'};
+        const subjects={'issuer-declared':'公司自述，主体待核','related-party':'涉及子公司或关联方，不能归属发行人',unknown:'主体未知'};
+        for(const section of arr(disclosure.sections)){
+          if(!bound(section.heading)||!arr(section.excerpts).every(bound))continue;
+          const excerpts=arr(section.excerpts).map((ref,i)=>{
+            const statement=section.statements?.[i]||{},auditTypes={unqualified:'无保留意见字样',qualified:'保留意见字样',adverse:'否定意见字样',disclaimer:'无法表示意见字样'};
+            const declared=value=>value===true?'原文明确提及，未认证':value===false?'原文明确否认，不代表无风险':'未知';
+            const audit=section.taskId==='C01'?[['原文声明的意见类型',auditTypes[statement.auditOpinionType]||'未知'],
+              ['该段明示期间',statement.auditPeriod?statement.auditPeriod.year+'年度':'未知'],['强调事项段声明',declared(statement.emphasisMatter)],
+              ['持续经营重大不确定性声明',declared(statement.goingConcernUncertainty)],['审计结论认证','未知；完整审计件及外部核验未完成']]:[];
+            const c=section.taskId==='C04'&&statement.concentrationStatement;
+            const ratio=c?[['原文声明的集中比例',c.ratioPctDecimal+'%（百分比，非金额）'],['该段明示年度',c.period.year+'年度'],
+              ['分子口径（材料声明）',c.numerator],['分母口径（材料声明）',c.denominator],['关联方比例与名单核实','未知；未提及不等于零'],
+              ['主体及会计范围认证','未认证；不自动形成集中风险结论']]:[];
+            const loss=section.taskId==='C06'&&statement.impairmentStatement,commitment=section.taskId==='C06'&&statement.commitmentStatement,
+              estimate=section.taskId==='C06'&&statement.estimateChangeStatement;
+            const c06=loss?[['减值类别（原文字样）',{'goodwill-impairment':'商誉减值','asset-impairment':'资产减值','credit-impairment':'信用减值'}[loss.metric]||'未知'],
+              ['该段明示年度',loss.period.year+'年度'],['原文动作',{'recognition-declared':'计提声明','reversal-declared':'资产冲回或转回声明','nonrecognition-declared':'明确未计提，金额未知'}[loss.operation]||'未知'],
+              ['减值原文金额（元）',loss.amountCnyDecimal??'未知；未计提不等于零金额'],['原文金额符号','按来源保留；不据负号推定冲回'],
+              ['净额、损益影响与会计认证','未知，不计算净额或风险分，不据此认定财务异常']]:commitment?[['业绩承诺原文状态',commitment.status==='completed-declared'?'已完成字样，未认证':'未完成字样，未认证'],
+              ['该段明示年度',commitment.period.year+'年度'],['承诺合同、责任主体与审计结论','未知，不由完成字样补齐']]:estimate?[['重大会计估计变更声明',estimate.occurred===true?'发生字样，未认证':estimate.occurred===false?'未发生字样，未认证':'未知'],
+              ['该段明示年度',estimate.period.year+'年度'],['生效时点、损益影响与审计结论','未知，不从年度或措辞推算']]:[];
+            return detail('第 '+ref.page+' 页 · 原文片段 '+(i+1),n('p',ref.excerpt),facts([
+              ['来源页码',ref.page],['提取字符区间',ref.start+'–'+ref.end],['本页文本指纹',ref.pageTextHash],
+              ['主体范围',subjects[statement.subjectRole]||'未知'],['原文进展',stages[statement.stage]||'未知'],...audit,...ratio,...c06,
+              ['金额、比例及经营结论','未核实，不由段落自动认定']]));
+          });
+          const sectionDetail=detail(section.label+' · 原文待核',n('p','原文标题：'+section.heading.excerpt+'（第 '+section.heading.page+' 页）','fy-muted'),
+            ...(excerpts.length?excerpts:[n('p','未取得可展示的对应段落，不代表没有披露。','fy-note')]));
+          const segment=section.taskId==='C03'&&section.segmentTable;
+          if(segment?.status==='reported-table-clues'&&segment.unit==='CNY'&&segment.claimVerified===false&&arr(segment.headerLocations).length===4&&segment.headerLocations.every(bound)){
+            const table=detail('同页分部表 · 原文金额，未认证',facts([
+              ['表内明确年度',segment.period.year+'年度'],['表内声明会计范围',segment.scope==='consolidated'?'合并口径，未独立核实':'母公司口径，未独立核实'],
+              ['原单位与展示单位',segment.reportedUnit+' → 人民币元'],['分部加总、增长与贡献','未计算；抵销、合计和业务行分别保留']]),
+              n('p','原始金额不等于经核实的业务事实；差额毛利仅为收入减成本，不能当净利润。','fy-note'));
+            for(const row of arr(segment.rows)){
+              if(!row.locations||!Object.values(row.locations).every(bound))continue;
+              const roles={segment:'业务披露行',elimination:'内部抵销披露行','reported-total':'报告合计行（不自动加总）'},computed=row.computedGrossProfit,
+                gross=computed?.kind==='program-computed-difference'&&computed.formula==='revenue-minus-cost'&&arr(computed.inputLocations).length===2&&computed.inputLocations.every(bound)?computed.valueCnyDecimal:'未知';
+              table.append(detail(row.label+' · '+(roles[row.role]||'口径未知'),facts([
+                ['营业收入原文值（元）',row.revenueCnyDecimal??'未知'],['营业成本原文值（元）',row.costCnyDecimal??'未知'],['程序差额毛利（元，非净利润）',gross],
+                ['来源页码',row.locations.label.page]]),...Object.entries(row.locations).map(([key,ref])=>n('p',({label:'原行名',revenue:'收入原列',cost:'成本原列'}[key]||'原列')+'：'+ref.excerpt+'（第 '+ref.page+' 页，字符 '+ref.start+'–'+ref.end+'）'))));
+            }
+            sectionDetail.append(table);
+          }else if(section.taskId==='C03')sectionDetail.append(n('p','同页分部表口径未知；需要本表主体、年度、币种单位和唯一列对应，未从其他报表补齐。','fy-note'));
+          reading.append(sectionDetail);
+        }
+        if(!arr(disclosure.sections).length)reading.append(n('p','本次没有受支持的章节；请核对原文和检索范围。','fy-note'));
+        if(e.url)reading.append(linked('打开 PDF 原文逐页核对',e.url));
+        card.append(reading);
+      }
       const adjustment=event.indexAdjustment;
       if(adjustment){
         const states={'future-date':'计划日期未到','date-reached-unverified':'已到计划日期，实施未核实','date-passed-unverified':'已过计划日期，实施未核实','unknown-date':'计划日期不明确','manual-review':'存在澄清或计划变更，待复核',inactive:'该截点不作为有效计划'};

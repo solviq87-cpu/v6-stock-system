@@ -1,0 +1,39 @@
+{
+  "sourceSha": "b090a6155de5f00fdc16c817dbf5d04f20d96ebd",
+  "transport": "actual original /api/research/order-account HTTP; disposable complete backend, external sends denied",
+  "submittedInitialCash": 100000.005,
+  "storedInitialCash": 100000.005,
+  "storedOpeningCash": 100000.005,
+  "reconciliationOpeningCash": 100000.005,
+  "cashAfterBuy": 98995.01,
+  "cashAfterFullExit": 99989.51,
+  "remainingQuantity": 0,
+  "postedFills": [
+    {
+      "side": "buy",
+      "gross": 1000,
+      "fee": 5,
+      "costBasis": 0,
+      "realizedPnl": 0
+    },
+    {
+      "side": "sell",
+      "gross": 1000,
+      "fee": 5.5,
+      "costBasis": 1005,
+      "realizedPnl": -10.5
+    }
+  ],
+  "sumRealized": -10.5,
+  "cashProfit": -10.495000000009895,
+  "unrepresentedDifference": 0.004999999990104698,
+  "reconciliation": {
+    "status": "consistent",
+    "internallyConsistent": true,
+    "newExposureAllowed": true,
+    "reasonCodes": []
+  },
+  "roundingAdjustmentEvents": 0,
+  "actualExternalSends": 0,
+  "independentDecimalEquation": "99989.51 - 100000.005 - (-10.50) = 0.005"
+}

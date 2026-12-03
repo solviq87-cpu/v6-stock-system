@@ -1,0 +1,28 @@
+{
+  "sha": "b10cafbe708063b4ac85d7fc8fc6acebc9348820",
+  "synthetic": true,
+  "mode": "fixed",
+  "controls": {
+    "inputPrices": [
+      9.5,
+      9.6
+    ],
+    "inputScores": [
+      60,
+      61
+    ],
+    "hashes": [
+      "4d6eea1eeb37ea76be4db89a4099963223683976b236fd96ba9967ba73e96863",
+      "725f85079bebfc0530b5399f9488dc56f6dcffd9e277898cd2e180786aca9ac8"
+    ],
+    "retainedVersions": 2,
+    "retainedPrice": 9.5,
+    "revisedFrozenPrice": 9.6
+  },
+  "historyDispatch": {
+    "firstResult": "WORKSPACE_BUSY",
+    "jobsAt60s": 2,
+    "launchesAt60s": 2,
+    "launchesAfter6h": 3
+  }
+}

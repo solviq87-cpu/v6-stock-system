@@ -1,0 +1,804 @@
+{
+  "sha": "5b01712d56e0b01a7d1b678e3850c9240327e79c",
+  "synthetic": true,
+  "gitStatus": "",
+  "node": "v22.6.0",
+  "scope": "original whole disposable backend parser/tick/trendsig/governance/P03/learning and public radar; no external sending",
+  "records": [
+    {
+      "streak": 3,
+      "observedStreak": 3,
+      "quote": {
+        "code": "600000",
+        "name": "明确合成板高对照",
+        "price": 13.98,
+        "preClose": 13.31,
+        "pct": 5.03,
+        "speed": 1,
+        "volume": 500000,
+        "turnover": 5,
+        "amount": 500000000,
+        "floatCap": 5000000000,
+        "mktcap": 8000000000,
+        "mainInflow": 30000000,
+        "mainPct": 6,
+        "quoteSource": "eastmoney",
+        "quoteMode": "public-live-unverified",
+        "canNotify": true,
+        "canTrade": true,
+        "tradeDate": "2026-12-02",
+        "quoteAt": 1796178599000,
+        "receivedAt": 1796178600000
+      },
+      "trend": {
+        "ma5": 11.28,
+        "prevHigh20": 12.1,
+        "up3": true,
+        "shrinkUp": true,
+        "fund3d": true,
+        "aboveMa5": true,
+        "brokeHigh": true,
+        "nearMa5": false
+      },
+      "monitored": true,
+      "signals": [
+        {
+          "type": "趋势票",
+          "id": "9fe2b066218125a2287847599fef994981b47aa05ba8f1bb4b5c5af0b0ddc08f",
+          "publicMarketDiscovery": true,
+          "evidenceReview": {
+            "schemaVersion": 1,
+            "purpose": "intraday-recommendation",
+            "decision": "support",
+            "support": [
+              {
+                "code": "OBSERVED_POSITIVE_ACTIVITY",
+                "message": "同一原始行至少有一项正成交量或正成交额。",
+                "fields": {
+                  "volume": 500000,
+                  "amount": 500000000
+                }
+              },
+              {
+                "code": "LIVE_QUOTE_USE_ELIGIBLE",
+                "message": "同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。",
+                "fields": {
+                  "quoteAt": 1796178599000,
+                  "receivedAt": 1796178600000,
+                  "source": "eastmoney"
+                }
+              }
+            ],
+            "contra": [],
+            "missing": [],
+            "boardRisk": {
+              "schemaVersion": 1,
+              "code": "600000",
+              "status": "observed-below-exclusion",
+              "blocked": false,
+              "maximumKnownConsecutive": 3,
+              "reviewedAt": 1796178600000,
+              "evidence": [
+                {
+                  "basis": "original-cached-daily-streak",
+                  "source": "eastmoney",
+                  "tradeDate": "2026-12-01",
+                  "consecutiveLimitUps": 3,
+                  "atLeast": false,
+                  "sourceObservedAt": null,
+                  "knownAt": 1796109000000,
+                  "receiptStatus": "explicit-clock-observed",
+                  "originalDates": [
+                    "2026-11-20",
+                    "2026-11-23",
+                    "2026-11-24",
+                    "2026-11-25",
+                    "2026-11-26",
+                    "2026-11-27",
+                    "2026-11-30",
+                    "2026-12-01"
+                  ]
+                }
+              ],
+              "missing": [],
+              "sourceAuthenticityCertified": false,
+              "canTrade": false
+            },
+            "reasons": [
+              "同一原始行至少有一项正成交量或正成交额。",
+              "同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。"
+            ],
+            "canRecommend": true,
+            "canObserve": false,
+            "canBroadcast": false,
+            "quote": {
+              "quoteAt": 1796178599000,
+              "quoteSource": "eastmoney",
+              "source": "eastmoney",
+              "receivedAt": 1796178600000,
+              "tradeDate": "2026-12-02",
+              "mode": "public-live-unverified",
+              "quoteAgeMs": 1000,
+              "quoteStatus": "recent-unverified",
+              "freshness": "recent-unverified",
+              "missingReason": null,
+              "canTrade": false,
+              "canNotify": true,
+              "verifiedLive": false
+            }
+          },
+          "governanceEvidence": {
+            "schemaVersion": 1,
+            "source": "server.js#govTake",
+            "scope": "central-governance-reservation",
+            "status": "partial",
+            "phase": "reservation-review",
+            "missing": [
+              "NESTED_MODEL_AND_EV_RULES_NOT_EXPANDED",
+              "PRODUCER_AND_DELIVERY_RULES_OUTSIDE_SCOPE"
+            ],
+            "code": "600000",
+            "type": "trendsig",
+            "strong": false,
+            "reviewedAt": 1796178600000,
+            "evaluatedAt": 1796178600000,
+            "stateAt": 1796178600000,
+            "model": {
+              "rawValue": 77,
+              "rawKind": "model-estimate",
+              "fusedValue": 77,
+              "fusedKind": "model-estimate",
+              "target": "up3Next",
+              "empirical": null,
+              "empiricalN": 0,
+              "empiricalDays": 0,
+              "delta": 0,
+              "calibrationCertified": false
+            },
+            "review": {
+              "decision": "support",
+              "canRecommend": true,
+              "reasons": [
+                "同一原始行至少有一项正成交量或正成交额。",
+                "同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。"
+              ],
+              "boardRisk": {
+                "schemaVersion": 1,
+                "code": "600000",
+                "status": "observed-below-exclusion",
+                "blocked": false,
+                "maximumKnownConsecutive": 3,
+                "reviewedAt": 1796178600000,
+                "evidence": [
+                  {
+                    "basis": "original-cached-daily-streak",
+                    "source": "eastmoney",
+                    "tradeDate": "2026-12-01",
+                    "consecutiveLimitUps": 3,
+                    "atLeast": false,
+                    "sourceObservedAt": null,
+                    "knownAt": 1796109000000,
+                    "receiptStatus": "explicit-clock-observed",
+                    "originalDates": [
+                      "2026-11-20",
+                      "2026-11-23",
+                      "2026-11-24",
+                      "2026-11-25",
+                      "2026-11-26",
+                      "2026-11-27",
+                      "2026-11-30",
+                      "2026-12-01"
+                    ]
+                  }
+                ],
+                "missing": [],
+                "sourceAuthenticityCertified": false,
+                "canTrade": false
+              }
+            },
+            "followRole": null,
+            "probabilityFloor": {
+              "effective": 52,
+              "forceExempt": false,
+              "applicable": true
+            },
+            "d5": {
+              "eventTarget": "up3Next",
+              "minimumHit": 35,
+              "minimumN": 20,
+              "forceExempt": false,
+              "applicable": false
+            },
+            "ev": {
+              "evaluated": "cell-unknown",
+              "blocked": false,
+              "env": "未知",
+              "threshold": null,
+              "evFee": null,
+              "why": "",
+              "cell": {
+                "unknown": true,
+                "n": null,
+                "days": null,
+                "sig": "",
+                "tClu": null,
+                "layer": "",
+                "envMismatch": false,
+                "evCloseFee": null,
+                "evClose": null
+              }
+            },
+            "reservationBefore": {
+              "total": 0,
+              "codeCount": 0,
+              "lastReservedAt": 0,
+              "sameType": false,
+              "maxPerCode": 3,
+              "cooldownMin": 30,
+              "elapsedMs": 1796178600000,
+              "quota": 350,
+              "ceiling": 228,
+              "quotaUnlimited": false,
+              "reserve": 0.35
+            },
+            "decision": {
+              "allow": true,
+              "reason": "RESERVATION_ALLOWED",
+              "why": "",
+              "reservationNo": 1
+            }
+          }
+        }
+      ],
+      "denial": null,
+      "queue": [
+        {
+          "code": "600000",
+          "id": "9fe2b066218125a2287847599fef994981b47aa05ba8f1bb4b5c5af0b0ddc08f"
+        }
+      ],
+      "learning": [
+        {
+          "type": "trendsig",
+          "code": "600000",
+          "date": "20261202",
+          "price": 13.98
+        }
+      ],
+      "radar": [
+        {
+          "code": "600000",
+          "signalIds": [
+            "9fe2b066218125a2287847599fef994981b47aa05ba8f1bb4b5c5af0b0ddc08f"
+          ],
+          "kind": "observed",
+          "currentValid": true,
+          "opposition": [
+            "这些条件是行情观察，不证明持续上涨。；流动性、公司风险与正式参与资格仍需原风控核验"
+          ]
+        }
+      ],
+      "viewerRadar": [
+        {
+          "code": "600000",
+          "signalIds": [
+            "9fe2b066218125a2287847599fef994981b47aa05ba8f1bb4b5c5af0b0ddc08f"
+          ],
+          "kind": "observed",
+          "currentValid": true,
+          "opposition": [
+            "这些条件是行情观察，不证明持续上涨。；流动性、公司风险与正式参与资格仍需原风控核验"
+          ]
+        }
+      ],
+      "archivedTriggers": [
+        {
+          "id": "9fe2b066218125a2287847599fef994981b47aa05ba8f1bb4b5c5af0b0ddc08f",
+          "code": "600000",
+          "kind": "trigger",
+          "boardRisk": {
+            "schemaVersion": 1,
+            "code": "600000",
+            "status": "observed-below-exclusion",
+            "blocked": false,
+            "maximumKnownConsecutive": 3,
+            "reviewedAt": 1796178600000,
+            "evidence": [
+              {
+                "basis": "original-cached-daily-streak",
+                "source": "eastmoney",
+                "tradeDate": "2026-12-01",
+                "consecutiveLimitUps": 3,
+                "atLeast": false,
+                "sourceObservedAt": null,
+                "knownAt": 1796109000000,
+                "receiptStatus": "explicit-clock-observed",
+                "originalDates": [
+                  "2026-11-20",
+                  "2026-11-23",
+                  "2026-11-24",
+                  "2026-11-25",
+                  "2026-11-26",
+                  "2026-11-27",
+                  "2026-11-30",
+                  "2026-12-01"
+                ]
+              }
+            ],
+            "missing": [],
+            "sourceAuthenticityCertified": false,
+            "canTrade": false
+          }
+        }
+      ]
+    },
+    {
+      "streak": 4,
+      "observedStreak": 4,
+      "quote": {
+        "code": "600000",
+        "name": "明确合成板高对照",
+        "price": 15.37,
+        "preClose": 14.64,
+        "pct": 4.99,
+        "speed": 1,
+        "volume": 500000,
+        "turnover": 5,
+        "amount": 500000000,
+        "floatCap": 5000000000,
+        "mktcap": 8000000000,
+        "mainInflow": 30000000,
+        "mainPct": 6,
+        "quoteSource": "eastmoney",
+        "quoteMode": "public-live-unverified",
+        "canNotify": true,
+        "canTrade": true,
+        "tradeDate": "2026-12-02",
+        "quoteAt": 1796178599000,
+        "receivedAt": 1796178600000
+      },
+      "trend": {
+        "ma5": 12.21,
+        "prevHigh20": 13.31,
+        "up3": true,
+        "shrinkUp": true,
+        "fund3d": true,
+        "aboveMa5": true,
+        "brokeHigh": true,
+        "nearMa5": false
+      },
+      "monitored": true,
+      "signals": [],
+      "denial": {
+        "ok": false,
+        "evidenceReview": {
+          "schemaVersion": 1,
+          "purpose": "intraday-recommendation",
+          "decision": "contra",
+          "support": [
+            {
+              "code": "OBSERVED_POSITIVE_ACTIVITY",
+              "message": "同一原始行至少有一项正成交量或正成交额。",
+              "fields": {
+                "volume": 500000,
+                "amount": 500000000
+              }
+            },
+            {
+              "code": "LIVE_QUOTE_USE_ELIGIBLE",
+              "message": "同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。",
+              "fields": {
+                "quoteAt": 1796178599000,
+                "receivedAt": 1796178600000,
+                "source": "eastmoney"
+              }
+            }
+          ],
+          "contra": [
+            {
+              "code": "FOUR_CONSECUTIVE_LIMIT_UPS",
+              "message": "当时有效证据已显示四连板及以上，按原硬风险规则排除即时推荐。",
+              "fields": {
+                "consecutiveLimitUps": 4
+              }
+            }
+          ],
+          "missing": [],
+          "boardRisk": {
+            "schemaVersion": 1,
+            "code": "600000",
+            "status": "blocked",
+            "blocked": true,
+            "maximumKnownConsecutive": 4,
+            "reviewedAt": 1796178600000,
+            "evidence": [
+              {
+                "basis": "original-cached-daily-streak",
+                "source": "eastmoney",
+                "tradeDate": "2026-12-01",
+                "consecutiveLimitUps": 4,
+                "atLeast": false,
+                "sourceObservedAt": null,
+                "knownAt": 1796109000000,
+                "receiptStatus": "explicit-clock-observed",
+                "originalDates": [
+                  "2026-11-20",
+                  "2026-11-23",
+                  "2026-11-24",
+                  "2026-11-25",
+                  "2026-11-26",
+                  "2026-11-27",
+                  "2026-11-30",
+                  "2026-12-01"
+                ]
+              }
+            ],
+            "missing": [],
+            "sourceAuthenticityCertified": false,
+            "canTrade": false
+          },
+          "reasons": [
+            "当时有效证据已显示四连板及以上，按原硬风险规则排除即时推荐。",
+            "同一原始行至少有一项正成交量或正成交额。",
+            "同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。"
+          ],
+          "canRecommend": false,
+          "canObserve": false,
+          "canBroadcast": false,
+          "quote": {
+            "quoteAt": 1796178599000,
+            "quoteSource": "eastmoney",
+            "source": "eastmoney",
+            "receivedAt": 1796178600000,
+            "tradeDate": "2026-12-02",
+            "mode": "public-live-unverified",
+            "quoteAgeMs": 1000,
+            "quoteStatus": "recent-unverified",
+            "freshness": "recent-unverified",
+            "missingReason": null,
+            "canTrade": true,
+            "canNotify": true,
+            "verifiedLive": false
+          }
+        },
+        "why": "推荐证据审查未通过：当时有效证据已显示四连板及以上，按原硬风险规则排除即时推荐。；同一原始行至少有一项正成交量或正成交额。；同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。",
+        "governanceEvidence": {
+          "schemaVersion": 1,
+          "source": "server.js#govTake",
+          "scope": "central-governance-reservation",
+          "status": "partial",
+          "phase": "reservation-review",
+          "missing": [
+            "NESTED_MODEL_AND_EV_RULES_NOT_EXPANDED",
+            "PRODUCER_AND_DELIVERY_RULES_OUTSIDE_SCOPE"
+          ],
+          "code": "600000",
+          "type": "trendsig",
+          "strong": true,
+          "reviewedAt": null,
+          "evaluatedAt": 1796178600000,
+          "stateAt": null,
+          "model": {
+            "rawValue": 99.9,
+            "rawKind": "unknown",
+            "fusedValue": null,
+            "fusedKind": "unknown",
+            "target": "unknown"
+          },
+          "review": {
+            "decision": "contra",
+            "canRecommend": false,
+            "reasons": [
+              "当时有效证据已显示四连板及以上，按原硬风险规则排除即时推荐。",
+              "同一原始行至少有一项正成交量或正成交额。",
+              "同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。"
+            ],
+            "boardRisk": {
+              "schemaVersion": 1,
+              "code": "600000",
+              "status": "blocked",
+              "blocked": true,
+              "maximumKnownConsecutive": 4,
+              "reviewedAt": 1796178600000,
+              "evidence": [
+                {
+                  "basis": "original-cached-daily-streak",
+                  "source": "eastmoney",
+                  "tradeDate": "2026-12-01",
+                  "consecutiveLimitUps": 4,
+                  "atLeast": false,
+                  "sourceObservedAt": null,
+                  "knownAt": 1796109000000,
+                  "receiptStatus": "explicit-clock-observed",
+                  "originalDates": [
+                    "2026-11-20",
+                    "2026-11-23",
+                    "2026-11-24",
+                    "2026-11-25",
+                    "2026-11-26",
+                    "2026-11-27",
+                    "2026-11-30",
+                    "2026-12-01"
+                  ]
+                }
+              ],
+              "missing": [],
+              "sourceAuthenticityCertified": false,
+              "canTrade": false
+            }
+          },
+          "followRole": null,
+          "probabilityFloor": null,
+          "d5": null,
+          "ev": null,
+          "reservationBefore": null,
+          "decision": {
+            "allow": false,
+            "reason": "RECOMMENDATION_EVIDENCE_REJECTED",
+            "why": "推荐证据审查未通过：当时有效证据已显示四连板及以上，按原硬风险规则排除即时推荐。；同一原始行至少有一项正成交量或正成交额。；同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。",
+            "reservationNo": null
+          }
+        }
+      },
+      "queue": [],
+      "learning": [],
+      "radar": [
+        {
+          "code": "600000",
+          "signalIds": [],
+          "kind": "observed",
+          "currentValid": true,
+          "opposition": [
+            "这些条件是行情观察，不证明持续上涨。；流动性、公司风险与正式参与资格仍需原风控核验；原硬风险：已知四连板及以上，排除正式推荐；保留市场研究观察"
+          ]
+        }
+      ],
+      "viewerRadar": [
+        {
+          "code": "600000",
+          "signalIds": [],
+          "kind": "observed",
+          "currentValid": true,
+          "opposition": [
+            "这些条件是行情观察，不证明持续上涨。；流动性、公司风险与正式参与资格仍需原风控核验；原硬风险：已知四连板及以上，排除正式推荐；保留市场研究观察"
+          ]
+        }
+      ],
+      "archivedTriggers": []
+    },
+    {
+      "streak": 5,
+      "observedStreak": 5,
+      "quote": {
+        "code": "600000",
+        "name": "明确合成板高对照",
+        "price": 16.91,
+        "preClose": 16.1,
+        "pct": 5.03,
+        "speed": 1,
+        "volume": 500000,
+        "turnover": 5,
+        "amount": 500000000,
+        "floatCap": 5000000000,
+        "mktcap": 8000000000,
+        "mainInflow": 30000000,
+        "mainPct": 6,
+        "quoteSource": "eastmoney",
+        "quoteMode": "public-live-unverified",
+        "canNotify": true,
+        "canTrade": true,
+        "tradeDate": "2026-12-02",
+        "quoteAt": 1796178599000,
+        "receivedAt": 1796178600000
+      },
+      "trend": {
+        "ma5": 13.43,
+        "prevHigh20": 14.64,
+        "up3": true,
+        "shrinkUp": true,
+        "fund3d": true,
+        "aboveMa5": true,
+        "brokeHigh": true,
+        "nearMa5": false
+      },
+      "monitored": true,
+      "signals": [],
+      "denial": {
+        "ok": false,
+        "evidenceReview": {
+          "schemaVersion": 1,
+          "purpose": "intraday-recommendation",
+          "decision": "contra",
+          "support": [
+            {
+              "code": "OBSERVED_POSITIVE_ACTIVITY",
+              "message": "同一原始行至少有一项正成交量或正成交额。",
+              "fields": {
+                "volume": 500000,
+                "amount": 500000000
+              }
+            },
+            {
+              "code": "LIVE_QUOTE_USE_ELIGIBLE",
+              "message": "同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。",
+              "fields": {
+                "quoteAt": 1796178599000,
+                "receivedAt": 1796178600000,
+                "source": "eastmoney"
+              }
+            }
+          ],
+          "contra": [
+            {
+              "code": "FOUR_CONSECUTIVE_LIMIT_UPS",
+              "message": "当时有效证据已显示四连板及以上，按原硬风险规则排除即时推荐。",
+              "fields": {
+                "consecutiveLimitUps": 5
+              }
+            }
+          ],
+          "missing": [],
+          "boardRisk": {
+            "schemaVersion": 1,
+            "code": "600000",
+            "status": "blocked",
+            "blocked": true,
+            "maximumKnownConsecutive": 5,
+            "reviewedAt": 1796178600000,
+            "evidence": [
+              {
+                "basis": "original-cached-daily-streak",
+                "source": "eastmoney",
+                "tradeDate": "2026-12-01",
+                "consecutiveLimitUps": 5,
+                "atLeast": false,
+                "sourceObservedAt": null,
+                "knownAt": 1796109000000,
+                "receiptStatus": "explicit-clock-observed",
+                "originalDates": [
+                  "2026-11-20",
+                  "2026-11-23",
+                  "2026-11-24",
+                  "2026-11-25",
+                  "2026-11-26",
+                  "2026-11-27",
+                  "2026-11-30",
+                  "2026-12-01"
+                ]
+              }
+            ],
+            "missing": [],
+            "sourceAuthenticityCertified": false,
+            "canTrade": false
+          },
+          "reasons": [
+            "当时有效证据已显示四连板及以上，按原硬风险规则排除即时推荐。",
+            "同一原始行至少有一项正成交量或正成交额。",
+            "同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。"
+          ],
+          "canRecommend": false,
+          "canObserve": false,
+          "canBroadcast": false,
+          "quote": {
+            "quoteAt": 1796178599000,
+            "quoteSource": "eastmoney",
+            "source": "eastmoney",
+            "receivedAt": 1796178600000,
+            "tradeDate": "2026-12-02",
+            "mode": "public-live-unverified",
+            "quoteAgeMs": 1000,
+            "quoteStatus": "recent-unverified",
+            "freshness": "recent-unverified",
+            "missingReason": null,
+            "canTrade": true,
+            "canNotify": true,
+            "verifiedLive": false
+          }
+        },
+        "why": "推荐证据审查未通过：当时有效证据已显示四连板及以上，按原硬风险规则排除即时推荐。；同一原始行至少有一项正成交量或正成交额。；同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。",
+        "governanceEvidence": {
+          "schemaVersion": 1,
+          "source": "server.js#govTake",
+          "scope": "central-governance-reservation",
+          "status": "partial",
+          "phase": "reservation-review",
+          "missing": [
+            "NESTED_MODEL_AND_EV_RULES_NOT_EXPANDED",
+            "PRODUCER_AND_DELIVERY_RULES_OUTSIDE_SCOPE"
+          ],
+          "code": "600000",
+          "type": "trendsig",
+          "strong": true,
+          "reviewedAt": null,
+          "evaluatedAt": 1796178600000,
+          "stateAt": null,
+          "model": {
+            "rawValue": 99.9,
+            "rawKind": "unknown",
+            "fusedValue": null,
+            "fusedKind": "unknown",
+            "target": "unknown"
+          },
+          "review": {
+            "decision": "contra",
+            "canRecommend": false,
+            "reasons": [
+              "当时有效证据已显示四连板及以上，按原硬风险规则排除即时推荐。",
+              "同一原始行至少有一项正成交量或正成交额。",
+              "同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。"
+            ],
+            "boardRisk": {
+              "schemaVersion": 1,
+              "code": "600000",
+              "status": "blocked",
+              "blocked": true,
+              "maximumKnownConsecutive": 5,
+              "reviewedAt": 1796178600000,
+              "evidence": [
+                {
+                  "basis": "original-cached-daily-streak",
+                  "source": "eastmoney",
+                  "tradeDate": "2026-12-01",
+                  "consecutiveLimitUps": 5,
+                  "atLeast": false,
+                  "sourceObservedAt": null,
+                  "knownAt": 1796109000000,
+                  "receiptStatus": "explicit-clock-observed",
+                  "originalDates": [
+                    "2026-11-20",
+                    "2026-11-23",
+                    "2026-11-24",
+                    "2026-11-25",
+                    "2026-11-26",
+                    "2026-11-27",
+                    "2026-11-30",
+                    "2026-12-01"
+                  ]
+                }
+              ],
+              "missing": [],
+              "sourceAuthenticityCertified": false,
+              "canTrade": false
+            }
+          },
+          "followRole": null,
+          "probabilityFloor": null,
+          "d5": null,
+          "ev": null,
+          "reservationBefore": null,
+          "decision": {
+            "allow": false,
+            "reason": "RECOMMENDATION_EVIDENCE_REJECTED",
+            "why": "推荐证据审查未通过：当时有效证据已显示四连板及以上，按原硬风险规则排除即时推荐。；同一原始行至少有一项正成交量或正成交额。；同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。",
+            "reservationNo": null
+          }
+        }
+      },
+      "queue": [],
+      "learning": [],
+      "radar": [
+        {
+          "code": "600000",
+          "signalIds": [],
+          "kind": "observed",
+          "currentValid": true,
+          "opposition": [
+            "这些条件是行情观察，不证明持续上涨。；流动性、公司风险与正式参与资格仍需原风控核验；原硬风险：已知四连板及以上，排除正式推荐；保留市场研究观察"
+          ]
+        }
+      ],
+      "viewerRadar": [
+        {
+          "code": "600000",
+          "signalIds": [],
+          "kind": "observed",
+          "currentValid": true,
+          "opposition": [
+            "这些条件是行情观察，不证明持续上涨。；流动性、公司风险与正式参与资格仍需原风控核验；原硬风险：已知四连板及以上，排除正式推荐；保留市场研究观察"
+          ]
+        }
+      ],
+      "archivedTriggers": []
+    }
+  ]
+}

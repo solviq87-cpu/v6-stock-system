@@ -1,0 +1,419 @@
+{
+  "sha": "b78af47d432ee90b1b42f4a373d4ca5b86f737d2",
+  "synthetic": true,
+  "sourceUnchanged": true,
+  "node": "v22.6.0",
+  "scope": "original whole disposable backend parser/tick/trendsig/governance/P03/learning and public radar; no external sending",
+  "records": [
+    {
+      "streak": 3,
+      "observedStreak": 3,
+      "quote": {
+        "code": "600000",
+        "name": "明确合成板高对照",
+        "price": 13.98,
+        "preClose": 13.31,
+        "pct": 5.03,
+        "speed": 1,
+        "volume": 500000,
+        "turnover": 5,
+        "amount": 500000000,
+        "floatCap": 5000000000,
+        "mktcap": 8000000000,
+        "mainInflow": 30000000,
+        "mainPct": 6,
+        "quoteSource": "eastmoney",
+        "quoteMode": "public-live-unverified",
+        "canNotify": true,
+        "canTrade": true,
+        "tradeDate": "2026-12-02",
+        "quoteAt": 1796178599000,
+        "receivedAt": 1796178600000,
+        "limitUpCount": 3
+      },
+      "trend": {
+        "ma5": 11.28,
+        "prevHigh20": 12.1,
+        "up3": true,
+        "shrinkUp": true,
+        "fund3d": true,
+        "aboveMa5": true,
+        "brokeHigh": true,
+        "nearMa5": false
+      },
+      "monitored": true,
+      "signals": [
+        {
+          "type": "趋势票",
+          "id": "56064a95577fb90b0cf149963b9aa724b723b99b3325c530e407df9e1d1046da",
+          "publicMarketDiscovery": true,
+          "evidenceReview": {
+            "schemaVersion": 1,
+            "purpose": "intraday-recommendation",
+            "decision": "support",
+            "support": [
+              {
+                "code": "OBSERVED_POSITIVE_ACTIVITY",
+                "message": "同一原始行至少有一项正成交量或正成交额。",
+                "fields": {
+                  "volume": 500000,
+                  "amount": 500000000
+                }
+              },
+              {
+                "code": "LIVE_QUOTE_USE_ELIGIBLE",
+                "message": "同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。",
+                "fields": {
+                  "quoteAt": 1796178599000,
+                  "receivedAt": 1796178600000,
+                  "source": "eastmoney"
+                }
+              }
+            ],
+            "contra": [],
+            "missing": [],
+            "reasons": [
+              "同一原始行至少有一项正成交量或正成交额。",
+              "同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。"
+            ],
+            "canRecommend": true,
+            "canObserve": false,
+            "canBroadcast": false,
+            "quote": {
+              "quoteAt": 1796178599000,
+              "quoteSource": "eastmoney",
+              "source": "eastmoney",
+              "receivedAt": 1796178600000,
+              "tradeDate": "2026-12-02",
+              "mode": "public-live-unverified",
+              "quoteAgeMs": 1000,
+              "quoteStatus": "recent-unverified",
+              "freshness": "recent-unverified",
+              "missingReason": null,
+              "canTrade": false,
+              "canNotify": true,
+              "verifiedLive": false
+            }
+          },
+          "governanceEvidence": {
+            "schemaVersion": 1,
+            "source": "server.js#govTake",
+            "scope": "central-governance-reservation",
+            "status": "partial",
+            "phase": "reservation-review",
+            "missing": [
+              "NESTED_MODEL_AND_EV_RULES_NOT_EXPANDED",
+              "PRODUCER_AND_DELIVERY_RULES_OUTSIDE_SCOPE"
+            ],
+            "code": "600000",
+            "type": "trendsig",
+            "strong": false,
+            "reviewedAt": 1796178600000,
+            "evaluatedAt": 1796178600000,
+            "stateAt": 1796178600000,
+            "model": {
+              "rawValue": 77,
+              "rawKind": "model-estimate",
+              "fusedValue": 77,
+              "fusedKind": "model-estimate",
+              "target": "up3Next",
+              "empirical": null,
+              "empiricalN": 0,
+              "empiricalDays": 0,
+              "delta": 0,
+              "calibrationCertified": false
+            },
+            "review": {
+              "decision": "support",
+              "canRecommend": true,
+              "reasons": [
+                "同一原始行至少有一项正成交量或正成交额。",
+                "同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。"
+              ]
+            },
+            "followRole": null,
+            "probabilityFloor": {
+              "effective": 52,
+              "forceExempt": false,
+              "applicable": true
+            },
+            "d5": {
+              "eventTarget": "up3Next",
+              "minimumHit": 35,
+              "minimumN": 20,
+              "forceExempt": false,
+              "applicable": false
+            },
+            "ev": {
+              "evaluated": "cell-unknown",
+              "blocked": false,
+              "env": "未知",
+              "threshold": null,
+              "evFee": null,
+              "why": "",
+              "cell": {
+                "unknown": true,
+                "n": null,
+                "days": null,
+                "sig": "",
+                "tClu": null,
+                "layer": "",
+                "envMismatch": false,
+                "evCloseFee": null,
+                "evClose": null
+              }
+            },
+            "reservationBefore": {
+              "total": 0,
+              "codeCount": 0,
+              "lastReservedAt": 0,
+              "sameType": false,
+              "maxPerCode": 3,
+              "cooldownMin": 30,
+              "elapsedMs": 1796178600000,
+              "quota": 350,
+              "ceiling": 228,
+              "quotaUnlimited": false,
+              "reserve": 0.35
+            },
+            "decision": {
+              "allow": true,
+              "reason": "RESERVATION_ALLOWED",
+              "why": "",
+              "reservationNo": 1
+            }
+          }
+        }
+      ],
+      "queue": [
+        {
+          "code": "600000",
+          "id": "56064a95577fb90b0cf149963b9aa724b723b99b3325c530e407df9e1d1046da"
+        }
+      ],
+      "learning": [
+        {
+          "type": "trendsig",
+          "code": "600000",
+          "date": "20261202",
+          "price": 13.98
+        }
+      ],
+      "radar": [
+        {
+          "code": "600000",
+          "signalIds": [
+            "56064a95577fb90b0cf149963b9aa724b723b99b3325c530e407df9e1d1046da"
+          ],
+          "kind": "observed",
+          "currentValid": true
+        }
+      ]
+    },
+    {
+      "streak": 4,
+      "observedStreak": 4,
+      "quote": {
+        "code": "600000",
+        "name": "明确合成板高对照",
+        "price": 15.37,
+        "preClose": 14.64,
+        "pct": 4.99,
+        "speed": 1,
+        "volume": 500000,
+        "turnover": 5,
+        "amount": 500000000,
+        "floatCap": 5000000000,
+        "mktcap": 8000000000,
+        "mainInflow": 30000000,
+        "mainPct": 6,
+        "quoteSource": "eastmoney",
+        "quoteMode": "public-live-unverified",
+        "canNotify": true,
+        "canTrade": true,
+        "tradeDate": "2026-12-02",
+        "quoteAt": 1796178599000,
+        "receivedAt": 1796178600000,
+        "limitUpCount": 4
+      },
+      "trend": {
+        "ma5": 12.21,
+        "prevHigh20": 13.31,
+        "up3": true,
+        "shrinkUp": true,
+        "fund3d": true,
+        "aboveMa5": true,
+        "brokeHigh": true,
+        "nearMa5": false
+      },
+      "monitored": true,
+      "signals": [
+        {
+          "type": "趋势票",
+          "id": "515e2f230fef57ee0d1976995d3f1df1c1f8291067f7502718d9bb154291c0b0",
+          "publicMarketDiscovery": true,
+          "evidenceReview": {
+            "schemaVersion": 1,
+            "purpose": "intraday-recommendation",
+            "decision": "support",
+            "support": [
+              {
+                "code": "OBSERVED_POSITIVE_ACTIVITY",
+                "message": "同一原始行至少有一项正成交量或正成交额。",
+                "fields": {
+                  "volume": 500000,
+                  "amount": 500000000
+                }
+              },
+              {
+                "code": "LIVE_QUOTE_USE_ELIGIBLE",
+                "message": "同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。",
+                "fields": {
+                  "quoteAt": 1796178599000,
+                  "receivedAt": 1796178600000,
+                  "source": "eastmoney"
+                }
+              }
+            ],
+            "contra": [],
+            "missing": [],
+            "reasons": [
+              "同一原始行至少有一项正成交量或正成交额。",
+              "同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。"
+            ],
+            "canRecommend": true,
+            "canObserve": false,
+            "canBroadcast": false,
+            "quote": {
+              "quoteAt": 1796178599000,
+              "quoteSource": "eastmoney",
+              "source": "eastmoney",
+              "receivedAt": 1796178600000,
+              "tradeDate": "2026-12-02",
+              "mode": "public-live-unverified",
+              "quoteAgeMs": 1000,
+              "quoteStatus": "recent-unverified",
+              "freshness": "recent-unverified",
+              "missingReason": null,
+              "canTrade": false,
+              "canNotify": true,
+              "verifiedLive": false
+            }
+          },
+          "governanceEvidence": {
+            "schemaVersion": 1,
+            "source": "server.js#govTake",
+            "scope": "central-governance-reservation",
+            "status": "partial",
+            "phase": "reservation-review",
+            "missing": [
+              "NESTED_MODEL_AND_EV_RULES_NOT_EXPANDED",
+              "PRODUCER_AND_DELIVERY_RULES_OUTSIDE_SCOPE"
+            ],
+            "code": "600000",
+            "type": "trendsig",
+            "strong": false,
+            "reviewedAt": 1796178600000,
+            "evaluatedAt": 1796178600000,
+            "stateAt": 1796178600000,
+            "model": {
+              "rawValue": 81,
+              "rawKind": "model-estimate",
+              "fusedValue": 81,
+              "fusedKind": "model-estimate",
+              "target": "up3Next",
+              "empirical": null,
+              "empiricalN": 0,
+              "empiricalDays": 0,
+              "delta": 0,
+              "calibrationCertified": false
+            },
+            "review": {
+              "decision": "support",
+              "canRecommend": true,
+              "reasons": [
+                "同一原始行至少有一项正成交量或正成交额。",
+                "同一原始报价行通过时间、来源及通知用途校验；这不认证供应商或预测收益。"
+              ]
+            },
+            "followRole": null,
+            "probabilityFloor": {
+              "effective": 52,
+              "forceExempt": false,
+              "applicable": true
+            },
+            "d5": {
+              "eventTarget": "up3Next",
+              "minimumHit": 35,
+              "minimumN": 20,
+              "forceExempt": false,
+              "applicable": false
+            },
+            "ev": {
+              "evaluated": "cell-unknown",
+              "blocked": false,
+              "env": "未知",
+              "threshold": null,
+              "evFee": null,
+              "why": "",
+              "cell": {
+                "unknown": true,
+                "n": null,
+                "days": null,
+                "sig": "",
+                "tClu": null,
+                "layer": "",
+                "envMismatch": false,
+                "evCloseFee": null,
+                "evClose": null
+              }
+            },
+            "reservationBefore": {
+              "total": 0,
+              "codeCount": 0,
+              "lastReservedAt": 0,
+              "sameType": false,
+              "maxPerCode": 3,
+              "cooldownMin": 30,
+              "elapsedMs": 1796178600000,
+              "quota": 350,
+              "ceiling": 228,
+              "quotaUnlimited": false,
+              "reserve": 0.35
+            },
+            "decision": {
+              "allow": true,
+              "reason": "RESERVATION_ALLOWED",
+              "why": "",
+              "reservationNo": 1
+            }
+          }
+        }
+      ],
+      "queue": [
+        {
+          "code": "600000",
+          "id": "515e2f230fef57ee0d1976995d3f1df1c1f8291067f7502718d9bb154291c0b0"
+        }
+      ],
+      "learning": [
+        {
+          "type": "trendsig",
+          "code": "600000",
+          "date": "20261202",
+          "price": 15.37
+        }
+      ],
+      "radar": [
+        {
+          "code": "600000",
+          "signalIds": [
+            "515e2f230fef57ee0d1976995d3f1df1c1f8291067f7502718d9bb154291c0b0"
+          ],
+          "kind": "observed",
+          "currentValid": true
+        }
+      ]
+    }
+  ]
+}

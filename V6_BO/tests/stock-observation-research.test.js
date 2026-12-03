@@ -71,3 +71,33 @@ test('invalid inputs never fetch and tampered raw bytes or public/symlink paths 
  fs.mkdirSync(dirs.observationRoot,{mode:0o700});fs.symlinkSync(dirs.observationRoot,path.join(dirs.root,'alias'));
  assert.throws(()=>archiveRawEvidence(path.join(dirs.root,'alias'),raw),/符号链接/);
 });
+
+test('automatic history worker cannot publish under revoked authority, including rapid re-promotion',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-observe-worker-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const helper=require.resolve('./helpers/stock-observation-authority-wire.cjs');
+ // A child passes its isolated byte transport to the actual worker via --require.
+ const run=require('node:util').promisify(require('node:child_process').execFile);
+ await run(process.execPath,['--require',helper,'-e',
+  'require(process.argv[1]).exercise(process.argv[2]).catch(error=>{console.error(error);process.exitCode=1;})',helper,dir],
+ {timeout:30000,env:{...process.env,FAYO_TEST_STOCK_WIRE:path.join(dir,'transport')}});
+});
+
+test('each observation store checks the original authority immediately before publishing its staged bytes',async t=>{
+ const f=fixture();t.mock.method(Date,'now',()=>f.clock);
+ for(const prefix of ['observations/source-responses/','observations/600000/','stock-research-evidence/','memory/',
+  'stock-price-event-research/','stock-research-followups/','stock-research-watchlist/']){
+  const dirs=setup(t);let revoked=false;
+  const staged=()=>fs.readdirSync(dirs.root,{recursive:true}).map(entry=>entry.split(path.sep).join('/'));
+  const assertCurrent=()=>{
+   if(staged().some(file=>file.startsWith(prefix)&&file.endsWith('.tmp')))revoked=true;
+   if(revoked)throw Error('test authority revoked before publish');
+   return true;
+  };
+  await assert.rejects(observeStock({symbol:'600000',provider:'tencent'},{
+   ...dirs,assertCurrent,now:()=>f.clock,readCalendar:calendar(f),fetchHistory:async()=>response(f,f.clock)
+  }),undefined,prefix);
+  assert.equal(revoked,true,prefix);
+  assert.ok(!staged().some(file=>file.startsWith(prefix)&&(file.endsWith('.json')||file.endsWith('.tmp'))),prefix);
+ }
+});

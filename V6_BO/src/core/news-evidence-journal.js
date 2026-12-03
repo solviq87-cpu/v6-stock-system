@@ -81,12 +81,17 @@ function normalize(input,{now=Date.now()}={}){
  kind:input.kind,supersedes:input.supersedes,url,title:input.title,body:input.body,bodyScope,bodyHash,
  securities:input.securities.slice().sort(),publishedAt,receivedAt:input.receivedAt,revisedAt,...editionClock,...documentFields,uncertainty};
 }
-function readFile(file){
- const fd=fs.openSync(safePath(file),fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));
+function readFile(file,remaining=MAX_TOTAL){
+ const fd=fs.openSync(safePath(file),fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
  try{
   const before=fs.fstatSync(fd);if(!before.isFile()||(before.mode&0o077)!==0||before.size<2||before.size>MAX_FILE)throw Error('INVALID_PRIVATE_EVIDENCE_FILE');
-  const raw=fs.readFileSync(fd,'utf8'),after=fs.fstatSync(fd);
-  if(before.size!==after.size||before.mtimeMs!==after.mtimeMs||Buffer.byteLength(raw)!==before.size)throw Error('EVIDENCE_CHANGED_DURING_READ');
+  if(before.size>remaining)throw Error('NEWS_ARCHIVE_LIMIT');
+  // Size+1 detects growth without first reading or allocating the grown file.
+  // O_NONBLOCK lets fstat reject a retained FIFO before it can block HTTP.
+  const buffer=Buffer.alloc(before.size+1);let offset=0;
+  while(offset<buffer.length){const count=fs.readSync(fd,buffer,offset,buffer.length-offset,offset);if(!count)break;offset+=count;}
+  const after=fs.fstatSync(fd),raw=buffer.subarray(0,offset).toString('utf8');
+  if(offset!==before.size||before.size!==after.size||before.mtimeMs!==after.mtimeMs||before.ctimeMs!==after.ctimeMs||Buffer.byteLength(raw)!==before.size)throw Error('EVIDENCE_CHANGED_DURING_READ');
   return {data:JSON.parse(raw),bytes:before.size};
  }finally{fs.closeSync(fd);}
 }
@@ -126,7 +131,7 @@ function readJournal(root=ROOT,{now=Date.now(),allowLock=false}={}){
  const events=[],index=new Map();let bytes=0;
  for(let i=0;i<names.length;i++){
   if(names[i]!==String(i+1).padStart(6,'0')+'.json')throw Error('NEWS_CHAIN_GAP');
-  const read=readFile(path.join(root,names[i]));bytes+=read.bytes;if(bytes>MAX_TOTAL)throw Error('NEWS_ARCHIVE_LIMIT');
+  const read=readFile(path.join(root,names[i]),MAX_TOTAL-bytes);bytes+=read.bytes;if(bytes>MAX_TOTAL)throw Error('NEWS_ARCHIVE_LIMIT');
   const e=read.data,{eventHash,...payload}=e;
   const {bodyHash,uncertainty,...sourceInput}=e.evidence||{};
   if(e.schemaVersion!==1||e.sequence!==i+1||e.previousHash!==(events.at(-1)?.eventHash||null)||
@@ -306,6 +311,15 @@ function queryAt(root=ROOT,{symbol=null,limit=50,offset=0,asOf=Date.now(),now=Da
   if(row.current&&row.associated&&row.evidence.kind==='original'&&
     row.evidence.source==='cninfo-operator-pdf'&&row.evidence.bodyScope==='pdf-text-layer'){
    row.financialReview=require('./fayo-e3-financial-table').reviewArchivedFinancialReport(row.evidence,{knownAt:row.recordedAt,asOf});
+  }
+ }
+ // Reconcile explicit forecast references against the same visible archive
+ // prefix, including originals beyond this page. It cannot fetch or backfill.
+ if(selectedRows.some(row=>row.financialReview?.disclosureReview?.symbol)){
+  const chains=require('./fayo-e3-financial-table').linkForecastDisclosures(rows,{asOf});
+  for(const row of selectedRows){const review=row.financialReview?.disclosureReview;if(!review)continue;
+   if(chains.byEventHash[row.eventHash])review.forecastChain=chains.byEventHash[row.eventHash];
+   else if(chains.status==='budget-exceeded')review.forecastChain={status:'budget-exceeded',references:[],knownAt:row.recordedAt,...FLAGS};
   }
  }
  return {schemaVersion:1,mode:'news-evidence-readonly',asOf,total:rows.length,offset,limit,contentCoverage,
