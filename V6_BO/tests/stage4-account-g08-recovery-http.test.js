@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {gunzipSync}=require('node:zlib');
 const {createFixture}=require('./helpers/v6-studio-fixture');
 
 // Drive the unchanged complete server, with only disposable accounts and its
@@ -98,5 +99,60 @@ test('G08 original HTTP restart retains partial fills, dated fee versions and on
  const position=report.positionReadout.positions[0];assert.equal(position.sellableQuantity,420);assert.equal(position.remainingCost,4208);
  const buyCents=book.account.events.reduce((n,e)=>n+Math.round(e.gross*100)+Math.round(e.fee*100),0);
  assert.equal(buyCents,420800);assert.equal(book.account.cash*100,10000000-buyCents+1000);
+ await f.privateOnly();
+});
+
+test('G08 original HTTP rejects one-cent settlement contradictions before posting and conserves realized cash after restart',{timeout:45000},async t=>{
+ const f=await setup(t);
+ await f.call('submit',{order:{orderId:'cent-buy',symbol:'600000',side:'buy',quantity:100,limitPrice:11,tradeDate:f.day()}});
+ let book=await f.call('fill',{orderId:'cent-buy',eventId:'cent-buy-fill',quote:f.quote(10,10000)});
+ await f.advance('2026-11-17');
+ const rights={eventId:'cent-rights',actionId:'cent-action',sourceRecordId:'cent-receipt',symbol:'600000',kind:'rights-subscription',source:'imported',provider:'isolated-not-certified',effectiveDate:f.day(),publishedAt:'2026-11-16T16:00:00+08:00',expectedQuantity:100,expectedCostBasis:1005,cashDelta:-40,shareDelta:10,basisDelta:40};
+ // Both amounts are individually legal cents. A statistical tolerance cannot
+ // turn the contradictory extra cent of basis into a posted holding cost.
+ await f.unchanged('settle',{settlement:{...rights,basisDelta:40.01},expectedRevision:book.revision},/配股/);
+ await f.unchanged('settle',{settlement:{...rights,expectedCostBasis:1005.01},expectedRevision:book.revision},/期初/);
+ await f.unchanged('settle',{settlement:{...rights,kind:'delisting-cash',cashDelta:900,shareDelta:-100,basisDelta:-1004.99},expectedRevision:book.revision},/退市/);
+ for(const delta of [{cashDelta:-40.001,basisDelta:40.001},{expectedCostBasis:1005.001}]){
+  await f.unchanged('settle',{settlement:{...rights,...delta},expectedRevision:book.revision},/金额|成本/);
+ }
+ book=await f.call('settle',{settlement:rights,expectedRevision:book.revision});
+ assert.equal(book.account.cash,98955);assert.equal(book.account.positions['600000'].lots.reduce((n,l)=>n+Math.round(l.cost*100),0),104500);
+ await f.restart();const before=fs.readFileSync(f.file);
+ await f.call('settle',{settlement:rights,expectedRevision:1});assert.deepEqual(fs.readFileSync(f.file),before);
+ await f.call('submit',{order:{orderId:'cent-sell',symbol:'600000',side:'sell',quantity:110,limitPrice:10,tradeDate:f.day(),liquidateOddLot:true}});
+ book=await f.call('fill',{orderId:'cent-sell',eventId:'cent-sell-fill',quote:f.quote(10.5,11000)});
+ assert.equal(book.account.cash,100104.42);assert.equal(book.account.positions['600000'].quantity,0);
+ const sale=book.account.events.at(-1);assert.equal(sale.costBasis,1045);assert.equal(sale.fee,5.58);assert.equal(sale.realizedPnl,104.42);
+ assert.equal(Math.round(book.account.cash*100),10000000+Math.round(sale.realizedPnl*100));
+ assert.equal((await f.call('reconcile')).internallyConsistent,true);await f.privateOnly();
+});
+
+// Both archives were produced through the original complete b78 HTTP service,
+// before the new writer existed. They contain synthetic data, no credentials.
+for(const kind of ['valid','conflict'])test('G08 original HTTP reads '+kind+' unversioned b78 archive without rewriting; known contradictions alone protect writes',{timeout:45000},async t=>{
+ const f=await setup(t),bytes=gunzipSync(fs.readFileSync(path.join(__dirname,'fixtures','stage4-original-corporate-'+kind+'.json.gz')));
+ fs.writeFileSync(f.file,bytes);await f.advance('2026-11-17');
+ const book=await f.call('read'),originalEvent=JSON.stringify(book.corporateEvents[0]);assert.equal(book.corporateEvents[0].amountContractVersion,undefined);
+ const report=await f.call('reconcile');assert.deepEqual(fs.readFileSync(f.file),bytes);assert.equal(report.corporateAmountEvidence.externalVerified,false);
+ assert.equal(report.corporateAmountEvidence.legacyUnversioned,1);assert.equal(report.corporateAmountEvidence.strictV1,0);
+ if(kind==='conflict'){
+  assert.equal(report.status,'restricted');assert.equal(report.newExposureAllowed,false);
+  assert.equal(report.corporateAmountEvidence.status,'conflict');assert.equal(report.corporateAmountEvidence.contradictions,1);
+  assert.ok(report.reasonCodes.includes('CORPORATE_SETTLEMENT_AMOUNT_CONFLICT'));
+  assert.equal(report.corporateAmountEvidence.diagnostics[0].reason,'RIGHTS_CASH_BASIS_CENT_MISMATCH');
+  assert.equal(book.account.cash,98955);assert.equal(book.account.positions['600000'].lots[1].cost,40.01,'do not guess or rewrite the old one-cent discrepancy');
+  for(const [action,extra] of [['configure',{configuration:{expectedRevision:book.revision,feeSchedules:null}}],['submit',{order:{orderId:'protected-sell',symbol:'600000',side:'sell',quantity:110,limitPrice:10,tradeDate:f.day(),liquidateOddLot:true}}],['cancel',{orderId:'cent-buy',eventId:'cancel-after-protection'}],['fill',{orderId:'cent-buy',eventId:'fill-after-protection',quote:f.quote(10,10000)}],['settle',{settlement:book.corporateEvents[0],expectedRevision:book.revision}]]){
+   await f.unchanged(action,extra,/只读保护/);
+  }
+  await f.restart();assert.deepEqual(fs.readFileSync(f.file),bytes);assert.equal((await f.call('reconcile')).corporateAmountEvidence.status,'conflict');
+ }else{
+  assert.equal(report.corporateAmountEvidence.status,'legacy-unversioned-amounts-only');assert.equal(report.corporateAmountEvidence.requiresProtection,false);assert.equal(report.status,'consistent');
+  const excluded=new Set(['realizedPnl','requestHash','verifiedExternal','accountRevision']);
+  const settlement=Object.fromEntries(Object.entries(book.corporateEvents[0]).filter(([key])=>!excluded.has(key)));
+  await f.call('settle',{settlement,expectedRevision:1});assert.deepEqual(fs.readFileSync(f.file),bytes,'an original valid event replay neither migrates nor certifies it');
+  const updated=await f.call('configure',{configuration:{expectedRevision:book.revision,feeSchedules:[{version:'next-fees',effectiveFrom:f.day(),feeBps:3,minFee:5,sellTaxBps:5}]}});
+  assert.equal(JSON.stringify(updated.corporateEvents[0]),originalEvent);assert.equal(updated.account.cash,98955);
+ }
  await f.privateOnly();
 });
