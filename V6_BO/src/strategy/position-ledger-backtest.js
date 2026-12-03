@@ -1,7 +1,7 @@
 'use strict';
 const {scanUniverse}=require('./universe-scanner');
 const {validateHistoricalBars}=require('./feed-quality');
-const {atLockedLimit,historicalStock,assertAligned}=require('./historical-session');
+const {atLockedLimit,historicalStock,assertAligned,historicalLimitEvidence}=require('./historical-session');
 const {validateExecutionRisk,executionCapacity}=require('../core/execution-risk');
 const {corporateAction,entitlement}=require('../core/corporate-actions');
 const {validateRiskLimits,evaluatePreviousCloseRisk}=require('../core/portfolio-risk-gate');
@@ -12,9 +12,10 @@ const {applyResearchSettlements,validateSettlementTable}=require('../core/corpor
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const good=x=>finite(x)&&x>0;
 function ledgerBacktest({stocks=[],start=27,end,initialCash=100000,topN=3,holdDays=1,
- feeBps=8,slippageBps=10,sellTaxBps=5,lotSize=100,source='imported',maxAgeMs=86400000,selectCandidates=null,strictMarks=true,strictHistoricalStatus=false,tradingDates=null,maxParticipationPct=null,minPriorTurnover=null,maxDrawdownPausePct=null,maxDailyLossPausePct=null,feeSchedules=null,riskPolicy=null,universeHistory=null,settlements=null}={}){
+ feeBps=8,slippageBps=10,sellTaxBps=5,lotSize=100,source='imported',maxAgeMs=86400000,selectCandidates=null,strictMarks=true,strictHistoricalStatus=false,tradingDates=null,maxParticipationPct=null,minPriorTurnover=null,maxDrawdownPausePct=null,maxDailyLossPausePct=null,feeSchedules=null,riskPolicy=null,universeHistory=null,settlements=null,priceBasis,priceAdjustment,provider}={}){
  validateSettlementTable(settlements);validateUniverseHistory(universeHistory);validateFeeSchedules(feeSchedules);validateEntryPolicy(riskPolicy);
  validateRiskLimits({maxDrawdownPausePct,maxDailyLossPausePct});
+ const executionBasis={priceBasis,priceAdjustment,provider};
  const executionRisk={maxParticipationPct,minPriorTurnover};validateExecutionRisk(executionRisk);
  if(!Array.isArray(stocks)||!stocks.length)throw Error('需要历史K线股票池');
  if(selectCandidates!==null&&typeof selectCandidates!=='function')throw Error('选股函数必须是函数');
@@ -62,20 +63,20 @@ function ledgerBacktest({stocks=[],start=27,end,initialCash=100000,topN=3,holdDa
   for(const o of sells){
    const p=positions.get(o.symbol);if(!p)continue;
    const s=byCode.get(o.symbol),bar=getBar(s,day),prev=getBar(s,day-1);
-   const lock=atLockedLimit(bar,prev,s,'sell');
+   const lock=atLockedLimit(bar,prev,s,'sell',executionBasis),limitEvidence=historicalLimitEvidence(lock);
    if(!bar||(bar.suspended??s.suspended)||(bar.tradable??s.tradable)===false||!good(bar.volume)||!good(bar.open)||lock.blocked){
-    orders.push({day,symbol:o.symbol,side:'sell',status:'blocked',reason:lock.reason||'停牌/无成交'});
+    orders.push({...limitEvidence,day,symbol:o.symbol,side:'sell',status:'blocked',reason:lock.reason||'停牌/无成交'});
     p.sellPending=true;continue;
    }
    if(p.buyDay>=day)throw Error('T+1禁止当日卖出');
    const capacity=executionCapacity(s,prev,p.shares,lotSize,executionRisk);
-   if(!capacity.shares){orders.push({day,symbol:o.symbol,side:'sell',status:'blocked',reason:capacity.reason});p.sellPending=true;continue;}
+   if(!capacity.shares){orders.push({...limitEvidence,day,symbol:o.symbol,side:'sell',status:'blocked',reason:capacity.reason});p.sellPending=true;continue;}
    const sold=capacity.shares,basis=p.costBasis*sold/p.shares;
    const price=Math.max(lock.boundary,bar.open*(1-slip)),gross=price*sold;
    const feeEvidence=feeSchedules?tradingFees({side:'sell',quantity:sold,price,tradeDate:bar.date,schedules:feeSchedules}):null;const proceeds=gross-(feeEvidence?feeEvidence.total:gross*(cost+tax));
-   cash+=proceeds;trades.push({symbol:o.symbol,buyDay:p.buyDay,sellDay:day,shares:sold,
+   cash+=proceeds;trades.push({...historicalLimitEvidence([p,lock]),symbol:o.symbol,buyDay:p.buyDay,sellDay:day,shares:sold,
     entry:p.entry,exit:price,costBasis:basis,netPnl:+(proceeds-basis).toFixed(2),holdingDays:day-p.buyDay});
-   orders.push({day,symbol:o.symbol,side:'sell',status:'filled',shares:sold,price,feeEvidence});
+   orders.push({...limitEvidence,day,symbol:o.symbol,side:'sell',status:'filled',shares:sold,price,feeEvidence});
    if(sold===p.shares){positions.delete(o.symbol);lastMarks.delete(o.symbol);}
    else{p.shares-=sold;p.costBasis-=basis;p.sellPending=true;}
   }
@@ -86,21 +87,21 @@ function ledgerBacktest({stocks=[],start=27,end,initialCash=100000,topN=3,holdDa
   for(const o of (risk.paused?[]:buys)){
    if(positions.has(o.symbol))continue;
    const s=byCode.get(o.symbol),bar=getBar(s,day),prev=getBar(s,day-1);
-   const lock=atLockedLimit(bar,prev,s,'buy');
+   const lock=atLockedLimit(bar,prev,s,'buy',executionBasis),limitEvidence=historicalLimitEvidence(lock);
    if(!bar||(bar.suspended??s.suspended)||(bar.isST??s.isST)||(bar.tradable??s.tradable)===false||!good(bar.volume)||!good(bar.open)||lock.blocked){
-    orders.push({day,symbol:o.symbol,side:'buy',status:'blocked',reason:lock.reason||'停牌/无成交'});continue;
+    orders.push({...limitEvidence,day,symbol:o.symbol,side:'buy',status:'blocked',reason:lock.reason||'停牌/无成交'});continue;
    }
-   if(!universeObservation(universeHistory,o.symbol,bar.date,{at:'open'}).eligible){orders.push({day,symbol:o.symbol,side:'buy',status:'blocked',reason:'NO_POINT_IN_TIME_MEMBERSHIP'});continue;}
+   if(!universeObservation(universeHistory,o.symbol,bar.date,{at:'open'}).eligible){orders.push({...limitEvidence,day,symbol:o.symbol,side:'buy',status:'blocked',reason:'NO_POINT_IN_TIME_MEMBERSHIP'});continue;}
    const price=Math.min(lock.boundary,bar.open*(1+slip)),allocation=Math.min(cash,o.budget);
    const requested=feeSchedules?maxAffordableQuantity({budget:allocation,price,lotSize,tradeDate:bar.date,schedules:feeSchedules}):Math.floor(allocation/(price*(1+cost))/lotSize)*lotSize;
    const capacity=executionCapacity(s,prev,requested,lotSize,executionRisk),shares=capacity.shares;
-   if(shares<=0){orders.push({day,symbol:o.symbol,side:'buy',status:'blocked',reason:capacity.reason||'现金不足一手'});continue;}
+   if(shares<=0){orders.push({...limitEvidence,day,symbol:o.symbol,side:'buy',status:'blocked',reason:capacity.reason||'现金不足一手'});continue;}
    const entryRisk=evaluateEntryRisk({policy:riskPolicy,symbol:o.symbol,strategyId:byCode.get(o.symbol).strategyId,quantity:shares,price,cash,positions:[...positions.values()].map(p=>({symbol:p.symbol,quantity:p.shares,strategyId:byCode.get(p.symbol).strategyId})),marks:Object.fromEntries([...byCode].map(([symbol,s])=>[symbol,getBar(s,day-1)?.close])),sectors:Object.fromEntries([...byCode.keys()].map(symbol=>[symbol,universeObservation(universeHistory,symbol,getBar(byCode.get(symbol),day-1)?.date).sector])),lossStreak:consecutiveLosses(trades.map(t=>({side:'sell',realizedPnl:t.netPnl}))),previousClose:prior?{priorEquity:prior.value,priorPeak:peakForRisk,previousEquity:beforePrior?.value??initialCash}:null});
-   if(!entryRisk.allowed){orders.push({day,symbol:o.symbol,side:'buy',status:'risk-paused',reason:entryRisk.reasonCodes.join(','),entryRisk});continue;}
+   if(!entryRisk.allowed){orders.push({...limitEvidence,day,symbol:o.symbol,side:'buy',status:'risk-paused',reason:entryRisk.reasonCodes.join(','),entryRisk});continue;}
    const feeEvidence=feeSchedules?tradingFees({side:'buy',quantity:shares,price,tradeDate:bar.date,schedules:feeSchedules}):null;
    const spent=shares*price+(feeEvidence?feeEvidence.total:shares*price*cost);cash-=spent;
-   positions.set(o.symbol,{symbol:o.symbol,shares,buyDay:day,entry:price,costBasis:spent,sellPending:false});
-   orders.push({day,symbol:o.symbol,side:'buy',status:'filled',shares,price,feeEvidence,entryRisk});
+   positions.set(o.symbol,{...limitEvidence,symbol:o.symbol,shares,buyDay:day,entry:price,costBasis:spent,sellPending:false});
+   orders.push({...limitEvidence,day,symbol:o.symbol,side:'buy',status:'filled',shares,price,feeEvidence,entryRisk});
   }
   // Daily close: mark held shares even if exit is blocked. Never drop unrealized losses.
   let marked=0,unpriced=[];
@@ -140,10 +141,10 @@ function ledgerBacktest({stocks=[],start=27,end,initialCash=100000,topN=3,holdDa
   priceBasis:used.every(b=>b.priceBasis==='unadjusted')?'declared-unadjusted':'unknown',
   corporateActions:stocks.every(s=>s.corporateActionsVerified===true)?'declared-unverified':'unknown',
   factors:'historical-bar-prefix-only; untimed bar factors remain unverified'};
- return {researchOnly:true,canTrade:false,executionModel:'position-ledger',
+ return {...historicalLimitEvidence(orders),researchOnly:true,canTrade:false,executionModel:'position-ledger',
   dataProvenance:{source,mode:selectCandidates?'test-selector':'strategy-scanner',syntheticOrImported:['imported','simulated','fixture'].includes(source),verifiedExternal:false,historicalEvidence},
   equity,orders,trades,openPositions:[...positions.values()],cash:+cash.toFixed(2),warnings,
-  metrics:{initialCash,finalEquity:last.value,returnPct:+((last.value/initialCash-1)*100).toFixed(4),
+  metrics:{...historicalLimitEvidence(orders),initialCash,finalEquity:last.value,returnPct:+((last.value/initialCash-1)*100).toFixed(4),
    maxDrawdownPct:+(maxDD*100).toFixed(4),riskPauseDays,closedTrades:trades.length,
    winRatePct:trades.length?+(100*trades.filter(t=>t.netPnl>0).length/trades.length).toFixed(2):null},
   assumptions:['收盘后扫描、次交易日开盘执行；买入后最早下一交易日卖出','卖出受阻继续持仓并每日按收盘价估值',

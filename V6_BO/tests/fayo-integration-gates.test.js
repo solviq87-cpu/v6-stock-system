@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const {auditIntegrationGates} = require('../scripts/audit-fayo-integration-gates');
+const {auditIntegrationGates,isFayoBrowserScript} = require('../scripts/audit-fayo-integration-gates');
 
 const repoRoot = path.resolve(__dirname, '../..');
 const uiFile = '.github/workflows/v6-ui-browser.yml';
@@ -20,7 +20,7 @@ function fixture(t) {
     fs.copyFileSync(path.join(repoRoot, file), target);
   }
   fs.mkdirSync(path.join(root, 'V6_BO/scripts'), {recursive: true});
-  for (const name of fs.readdirSync(path.join(repoRoot, 'V6_BO/scripts')).filter(name => /^fayo-.*browser-check\.js$/.test(name))) fs.writeFileSync(path.join(root, 'V6_BO/scripts', name), '// Inventory fixture; never executed.\n');
+  for (const name of fs.readdirSync(path.join(repoRoot, 'V6_BO/scripts')).filter(isFayoBrowserScript)) fs.writeFileSync(path.join(root, 'V6_BO/scripts', name), '// Inventory fixture; never executed.\n');
   return root;
 }
 
@@ -95,6 +95,12 @@ test('new risk browser evidence is rejected when a script is added without CI wi
   const root = fixture(t);
   fs.writeFileSync(path.join(root, 'V6_BO/scripts/fayo-unwired-risk-browser-check.js'), '// Added by another group without workflow wiring.\n');
   rejects(root, 'browser-script-not-executed');
+});
+
+test('a CommonJS native browser entry cannot evade the executable CI inventory',t=>{
+  const root=fixture(t);
+  fs.writeFileSync(path.join(root,'V6_BO/scripts/fayo-unwired-product-browser.cjs'),'// Isolated inventory file, never executed.\n');
+  rejects(root,'browser-script-not-executed');
 });
 
 test('a commented-out research browser command is not execution evidence', t => {

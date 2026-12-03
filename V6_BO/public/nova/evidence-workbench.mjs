@@ -244,10 +244,32 @@ export function createModelTools(ctx,{run,asOf,question,alive=()=>true}={}){
    if(r.status==='completed'&&(r.modelCalled!==true||typeof r.model!=='string'||!r.model.trim()||typeof r.answer!=='string'||!r.answer.trim()||!Array.isArray(r.citations)||!r.citations.length))
     throw Error('模型回执缺少实际调用、模型标识、回答或条件引用');
    status.textContent=r.status==='completed'?'实际模型 '+r.model+' · 模型生成内容（未独立核实）':(r.reason||'模型未就绪')+(r.model?' · '+r.model:'');
-   if(r.status==='completed'&&r.modelCalled===true&&typeof r.answer==='string')output.replaceChildren(h('p',{},r.answer),
+   const blocks=[];
+   if(r.status==='completed'&&r.modelCalled===true&&typeof r.answer==='string')blocks.push(h('p',{},r.answer),
     ...arr(r.citations).map(c=>details(c.id+' · '+c.rule,facts([['原策略版本',c.version],...(c.ruleId?[['原条件引用',c.ruleId]]:[])]),
      ['missing','incomplete'].includes(c.evidenceStatus)||!arr(c.refs).length?note(c.missingReason||'此条件缺少可核对原始证据；引用的是原条件，不能当作已核实事实。'):null,
      ...arr(c.refs).map(e=>facts([['原证据引用',e.ref],['来源',e.source],['已知时点',dateTime(e.knownAt)]])))));
+   const b=r.baseline,m=r.comparison;
+   if(b?.runId===run.id&&b.asOf===asOf&&m?.sameFrozenRun===true&&m.sameCutoff===true){
+    const count=v=>Number.isSafeInteger(v)&&v>=0?v:'未知';
+    blocks.push(details('同一封存版本的程序与模型对照',facts([
+     ['程序基线','原不可变研究条件复核'],['模型请求尝试',count(m.modelCalls)],
+     ['原支持 / 反对 / 缺证',[count(b.originalCounts?.support),count(b.originalCounts?.opposition),count(b.originalCounts?.missing)].join(' / ')],
+     ['请求 / 响应字节',count(m.requestBytes)+' / '+count(m.responseBytes)],
+     ['调用及字段核验耗时',Number.isFinite(m.elapsedMs)&&m.elapsedMs>=0?m.elapsedMs.toFixed(1)+' ms':'未调用或未知'],
+     ['实际费用','未知：未取得费用回执'],['预测增益','尚无独立效果认证；不修改原策略']
+    ])));
+   }
+   const correction=r.correctionContext;
+   if(correction?.runId===run.id&&correction.asOf===asOf&&correction.originalConclusionPreserved===true){
+    blocks.push(details('原判断与来源更正',facts([
+     ['封存判断','保留原版本与首次可知时点'],
+     ['当前来源复核',correction.correctionRequired===true?'原引用发生更正或撤销，后续适用性待重验':correction.status==='no-exact-news-reference'?'没有精确关联的公告引用':correction.status==='linked-current-unverified'?'已核对关联版本；外部真实性仍未认证':'来源复核未就绪或无变更结论'],
+     ['受影响原条件',arr(correction.affectedConditionIds).slice(0,20).join('、')||'尚未确定'],
+     ['自动重算','未执行；更正不能抹去原始历史']
+    ])));
+   }
+   output.replaceChildren(...blocks);
   }catch(error){if(valid()&&id===turn&&!controller.signal.aborted)status.textContent='模型调用失败；保留原规则解释。'+error.message;}
   finally{finish(id);}
  },'quiet');

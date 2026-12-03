@@ -221,7 +221,14 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     try{return {ok:true,result:await require('../core/research-interaction-workbench').run(p.roots,p.query,p.input,{authorize:authorizedCheckpoint})};}
     catch(e){return {ok:false,httpStatus:e.httpStatus||422,error:'研究证据请求未通过身份、时点、版本或档案校验；原记录保留'};}
   }
-  if(p.action==='view'){const view=W.workspaceView(p.root,p.query,{accounts:p.accounts,quotes:new Map(p.quotes||[]),now:p.now});return {ok:true,result:p.export?W.exportResearch(view):view};}
+  if(p.action==='view'){
+   try{const view=W.workspaceView(p.root,p.query,{accounts:p.accounts,quotes:new Map(p.quotes||[]),now:p.now});return {ok:true,result:p.export?W.exportResearch(view):view};}
+   catch(error){
+    if(error?.code==='WORKSPACE_SNAPSHOT_CHANGED'&&error.retryable===true&&error.attempts===3)
+     return {ok:false,httpStatus:409,error:'研究资料正在更新，请稍后重新读取',code:error.code,retryable:true,attempts:error.attempts};
+    throw error;
+   }
+  }
   const commitOptions=p.guardWorkspaceWrite||['forecast','research-problem'].includes(p.action)?{beforeCommit:authorizedCheckpoint}:{};
   if(p.action==='review')return await W.reviewStored(p.input,p.options,commitOptions);
   if(p.action==='forecast')return W.saveModelForecast(p.root,p.input,commitOptions);

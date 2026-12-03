@@ -1,0 +1,25 @@
+{
+  "baselineSha": "0436ae9656f8ec50b9d11f903a0962bfb730d1b7",
+  "observed": "GitHub fetch_workflow_run_jobs返回jobs=[]",
+  "runIds": [
+    47072848074,
+    47072848075,
+    47072848105,
+    47082849842,
+    47082849883,
+    47082849895
+  ],
+  "conclusion": "无具体job ID可取job logs，不能归因授权/额度/环境/代码；未重跑或批准工作流",
+  "status": "blocked-empty-job-list",
+  "furtherRead": {
+    "failureRun": 47072848074,
+    "runAttempt": 1,
+    "createdAt": "2026-12-03T09:07:06Z",
+    "updatedAt": "2026-12-03T10:07:07Z",
+    "explicitAttemptJobs": 0,
+    "actionRequiredRun": 47082849842,
+    "actionCreatedAndUpdatedAt": "2026-12-03T10:07:12Z",
+    "causeFieldProvided": false,
+    "checkSuiteFetch": "INVALID_ARGUMENT: endpoint not allowlisted; not bypassed"
+  }
+}

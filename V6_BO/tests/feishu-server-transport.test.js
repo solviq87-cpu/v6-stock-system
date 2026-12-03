@@ -5,6 +5,9 @@
 // No external network call or device-receipt certification occurs here.
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto');
+const http=require('node:http'),os=require('node:os'),path=require('node:path');
+const {sessionHeaderToken}=require('../src/server/session-header-token');
+const {pushLogKey,mergePushLogs}=require('../_pushlog_durable');
 const Q=require('../feishuq'),Scheduler=require('../src/server/feishu-transport-scheduler');
 const Security=require('../src/server/feishu-security-queue');
 const source=fs.readFileSync(require.resolve('../server'),'utf8');
@@ -58,6 +61,8 @@ function fixture(){
       if(name==='./src/server/feishu-security-queue')return {createFeishuSecurityQueue:options=>Security.createFeishuSecurityQueue({
         ...options,now:()=>START+f.time,queueOptions:{...options.queueOptions,...queueClock}})};
       if(name==='./src/research/shortline-notice-scheduler')return {noticeAuthorityVersion:()=>f.epoch};
+      if(name==='./src/server/feishu-delivery-audit')return require('../src/server/feishu-delivery-audit');
+      if(name==='./src/core/notification-delivery-view')return require('../src/core/notification-delivery-view');
       throw Error('unexpected module/network request: '+name);
     }};
   const c=vm.createContext(context);
@@ -85,6 +90,163 @@ function fixture(){
   };
   return f;
 }
+
+async function persistedFixture(t){
+  const f=fixture(),dir=fs.mkdtempSync(path.join(os.tmpdir(),'feishu-generation-receipt-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const file=path.join(dir,'pushlog.json'),releases=[],sse=[];
+  Object.assign(f.c,{fs,PUSH_LOG_FILE:file,PUSH_LOG:[],_pushLogTimer:null,MSG_STAT:{blocked:0},_pushLast:{},
+    dataCapOf:()=>500,mirrorDurable(){},readJsonSafe:file=>JSON.parse(fs.readFileSync(file,'utf8')),
+    prepareRecommendationDelivery:text=>({ok:true,text,kind:'other-purpose'}),
+    redactSecrets:value=>value,extractStockCodes:()=>['600000'],inManualPush:()=>false,
+    msgGate:()=>({ok:true,release:()=>{releases.push('message');return true;}}),
+    inQuietHours:()=>false,sseSendEdit:()=>sse.push('edit'),sseSend:()=>sse.push('public'),
+    privReady:()=>f.c.feishuSecReady(),feishuSecMask:()=> '[isolated route]',
+    govReleaseAll:rows=>{releases.push(...rows);},modDayRelease:kind=>releases.push(kind),
+    feishuReady:()=>true,mailReady:()=>false,
+    isLocalReq:()=>false,clientIp:()=> 'isolated-address',roleOf:token=>token==='fixture-editor'?'edit':'view',
+    todayStr:()=>new Date(START+f.time+28800000).toISOString().slice(0,10),
+    dayKeyOf:at=>new Date(at+28800000).toISOString().slice(0,10),pushGovStat:()=>({}),
+    json(res,value){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(value));}});
+  for(const name of ['atomicWrite','pushLogFlush','pushTitle','pushLog','pushIsOutStatus','pushAll','requireEditor'])
+    vm.runInContext(fn(name),f.c);
+  // The original one-line authorization predicate, with only the role reader
+  // isolated. This does not claim a production login or approved phone.
+  const auth=source.indexOf('function isEditorReq(');
+  vm.runInContext(source.slice(auth,source.indexOf('\n',auth)),f.c);
+  const route=section("  if (p === '/api/push-log' && req.method === 'GET') {",'  // 次日作战计划');
+  const handle=vm.runInContext('(function(req,res,u){const p=u.pathname;'+route+'})',f.c);
+  const server=http.createServer((req,res)=>{
+    try{req.__tok=sessionHeaderToken(req);handle(req,res,new URL(req.url,'http://127.0.0.1'));}
+    catch(error){res.writeHead(500);res.end(JSON.stringify({fixtureError:error.message}));}
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const read=(token='fixture-editor')=>new Promise((resolve,reject)=>{
+    const req=http.get({hostname:'127.0.0.1',port:server.address().port,path:'/api/push-log',agent:false,
+      headers:{'X-QD-Token':token}},res=>{let body='';res.on('data',chunk=>{body+=chunk;});res.on('end',()=>{
+        try{assert.equal(res.statusCode,200,body);resolve(JSON.parse(body));}catch(error){reject(error);}
+      });});req.on('error',reject);
+  });
+  return Object.assign(f,{file,releases,sse,read,send:(text,opts)=>f.c.pushAll(text,false,opts),
+    disk:()=>JSON.parse(fs.readFileSync(file,'utf8')),
+    reload(){f.c.PUSH_LOG.length=0;vm.runInContext(section('try {\n  const _loaded = readJsonSafe(PUSH_LOG_FILE', '// ④ 本地耐久化：'),f.c);}});
+}
+
+test('stage4 K02 original private producer, pushlog writer, persisted reload and protected HTTP retain one frozen unknown binding without extra rows',async t=>{
+  const f=await persistedFixture(t);f.mode='hang';
+  const refs=[{code:'600000',type:'isolated-original-event',ts:START,signalId:'a'.repeat(64)}];
+  let receipts=0;
+  assert.equal(f.send('isolated private original event 600000',{private:true,signalRefs:refs,
+    onReceipt(receipt){receipts++;receipt.deliveryAudit={secret:'must-not-leave'};throw Error('isolated consumer callback failure');}}),true);
+  await f.advance(0);assert.equal(f.calls.length,1);assert.deepEqual(f.sse,['edit']);
+  f.config.feishuPrivateRevision=9;f.config.feishuSecWebhook=BASE+'replacement-private';f.revision=12;f.epoch=4;
+  f.calls[0].error('ETIMEDOUT isolated receipt');await flush();
+  assert.equal(receipts,1);assert.equal(f.calls.length,1);assert.deepEqual(f.releases,[]);
+  const saved=f.disk();assert.equal(saved.length,1,'auditing must not add attempt rows or alter the existing retention budget');
+  const row=saved[0];assert.match(row.status,/送达结果未知/);assert.deepEqual(row.extra.signalRefs,refs);
+  assert.equal(row.deliveryAudit.recipientClass,'private');assert.equal(row.deliveryAudit.channelRevision,1);
+  assert.equal(row.deliveryAudit.authorityRevision,1);assert.equal(row.deliveryAudit.authorityEpoch,1);
+  assert.equal(row.deliveryAudit.attemptCount,1);assert.ok(row.deliveryAudit.events.length<=8);
+  assert.ok(row.deliveryAudit.events.every(event=>event.at===START&&event.channelRevision===1));
+  const before=fs.readFileSync(f.file),key=pushLogKey(row);f.reload();
+  const read=await f.read();assert.equal(read.ok,true);assert.equal(read.log.length,1);
+  assert.equal(read.log[0].deliveryStatus,'unconfirmed');assert.equal(read.log[0].receiverConfirmed,false);
+  assert.deepEqual(read.log[0].deliveryAudit,row.deliveryAudit);assert.equal(pushLogKey(read.log[0]),key);
+  assert.equal(mergePushLogs(read.log,saved,500).length,1);
+  const viewer=await f.read('fixture-viewer');assert.equal(viewer.ok,false);assert.equal(viewer.readOnly,true);assert.equal(viewer.log,undefined);
+  assert.equal(f.calls.length,1,'loading persisted metadata or reading it cannot issue another send');
+  assert.deepEqual(fs.readFileSync(f.file),before,'reload and HTTP are read-only');
+  assert.doesNotMatch(JSON.stringify(row.deliveryAudit),/private-fixture|replacement-private|signing-fixture|webhook|secret|token|must-not-leave/i);
+});
+
+test('stage4 K02 public original outcome persists its own binding while old records stay unbound after configuration replacement',async t=>{
+  const f=await persistedFixture(t);f.mode='hang';
+  const legacy={ts:START-1,status:'⚠️ 送达结果未知(私密)',title:'legacy unknown',channel:'飞书·私密'};
+  f.c.PUSH_LOG.push(legacy);
+  assert.equal(f.send('isolated public original event',{public:true}),true);
+  await f.advance(0);assert.equal(f.calls.length,1);assert.equal(f.calls[0].id,'public-fixture');
+  f.config.feishuPublicRevision=8;f.config.feishuWebhook=BASE+'replacement-public';f.revision=10;f.epoch=9;
+  f.calls[0].finish();await flush();
+  const saved=f.disk();assert.equal(saved.length,2);assert.equal(saved[0].channel,'飞书');
+  assert.equal(saved[0].deliveryAudit.recipientClass,'public');assert.equal(saved[0].deliveryAudit.channelRevision,1);
+  assert.equal(saved[0].deliveryAudit.authorityRevision,1);assert.equal(saved[0].deliveryAudit.authorityEpoch,1);
+  assert.equal(saved[1].deliveryAudit,undefined);f.reload();
+  const result=await f.read();assert.equal(result.log[0].deliveryStatus,'gateway-accepted');
+  assert.equal(result.log[0].receiverConfirmed,false);assert.equal(result.log[1].deliveryAudit,undefined);
+  assert.equal(result.log[1].deliveryStatus,'unconfirmed');assert.equal(f.calls.length,1);
+});
+
+test('stage4 K02 private original in-flight receipt retains the attempted frozen route generation after current configuration changes',async()=>{
+  const f=fixture();f.mode='hang';
+  const pending=f.private('isolated private binding receipt');
+  await f.advance(0);assert.equal(f.calls.length,1);assert.equal(f.calls[0].id,'private-fixture');
+  f.config.feishuPrivateRevision=9;f.config.feishuSecWebhook=BASE+'replacement-private';f.revision=10;f.epoch=8;
+  f.calls[0].finish();await flush();const result=await pending;
+  assert.equal(result.ok,true);assert.equal(result.msg,'ok');
+  assert.ok(result.deliveryAudit,'the actual sender must return its original job binding, not current settings');
+  assert.equal(result.deliveryAudit.recipientClass,'private');assert.equal(result.deliveryAudit.channelRevision,1);
+  assert.equal(result.deliveryAudit.authorityRevision,1);assert.equal(result.deliveryAudit.authorityEpoch,1);
+  assert.equal(result.deliveryAudit.events.filter(event=>event.phase==='attempt').length,1);
+  assert.equal(result.deliveryAudit.events.filter(event=>event.phase==='receipt').at(-1).gatewayStatus,'accepted');
+  const events=result.deliveryAudit.events;
+  assert.ok(events.length>=2);assert.ok(events.every(event=>event.channelRevision===1&&event.authorityRevision===1&&event.authorityEpoch===1));
+  assert.doesNotMatch(JSON.stringify({events,audit:result.deliveryAudit}),/private-fixture|replacement-private|signing-fixture|webhook|secret|token/i);
+});
+
+test('stage4 K02 public original receipt carries its frozen route binding independently of private settings and returns no recipient identity',async()=>{
+  const f=fixture();f.mode='hang';let result;
+  f.c.feishuSend('isolated public binding receipt',(ok,msg,deliveryAudit)=>{result={ok,msg,deliveryAudit};});
+  await f.advance(0);assert.equal(f.calls.length,1);assert.equal(f.calls[0].id,'public-fixture');
+  f.config.feishuPublicRevision=7;f.config.feishuPrivateRevision=99;f.config.feishuWebhook=BASE+'replacement-public';f.revision=3;f.epoch=6;
+  f.calls[0].error('ETIMEDOUT isolated');await flush();
+  assert.equal(result.ok,false);assert.match(result.msg,/ETIMEDOUT/);
+  assert.ok(result.deliveryAudit,'a transport-unknown result must retain the actual original attempt binding');
+  assert.equal(result.deliveryAudit.recipientClass,'public');assert.equal(result.deliveryAudit.channelRevision,1);
+  assert.equal(result.deliveryAudit.authorityRevision,1);assert.equal(result.deliveryAudit.authorityEpoch,1);
+  assert.equal(result.deliveryAudit.events.filter(event=>event.phase==='receipt').at(-1).gatewayStatus,'unknown');
+  const events=result.deliveryAudit.events;
+  assert.ok(events.length>=2);assert.ok(events.every(event=>event.recipientClass==='public'&&event.channelRevision===1));
+  assert.doesNotMatch(JSON.stringify({events,audit:result.deliveryAudit}),/public-fixture|replacement-public|signing-fixture|webhook|secret|token/i);
+});
+
+test('stage4 K02 original retry records only actual attempts and changed configuration cannot invent a second attempt',async()=>{
+  for(const changed of [false,true]){
+    const f=fixture();f.mode='hang';const pending=f.private('isolated original retry binding');
+    await f.advance(0);assert.equal(f.calls.length,1);
+    f.calls[0].finish(429,{code:19024,msg:'too many request'});await flush();
+    if(changed){f.config.feishuPrivateRevision=2;f.config.feishuSecWebhook=BASE+'replacement-private';}
+    else f.mode='accepted';
+    await f.advance(1500);const result=await pending;
+    assert.equal(result.ok,!changed);assert.equal(f.calls.length,changed?1:2);
+    assert.equal(result.deliveryAudit.attemptCount,changed?1:2);
+    assert.equal(result.deliveryAudit.events.filter(event=>event.phase==='attempt').length,changed?1:2);
+    assert.ok(result.deliveryAudit.events.every(event=>event.channelRevision===1));
+    assert.equal(result.deliveryAudit.events.find(event=>event.phase==='receipt').gatewayStatus,'rejected');
+    assert.equal(result.deliveryAudit.events.at(-1).phase,'settled');
+    assert.equal(result.deliveryAudit.events.at(-1).gatewayStatus,null);
+    assert.equal(result.deliveryAudit.events.at(-1).queueOutcome,changed?'rejected':'accepted');
+    if(!changed)assert.deepEqual(result.deliveryAudit.events.filter(event=>event.phase==='attempt').map(event=>event.at),[START,START+1500]);
+  }
+});
+
+test('stage4 K02 bounded audit retains only actual safe metadata, immutable zero revisions and explicit unknown values',()=>{
+  const {createFeishuDeliveryAudit,MAX_EVENTS,MAX_ATTEMPTS}=require('../src/server/feishu-delivery-audit');
+  let at=START;const authority={revision:0,epoch:0,secret:'must-not-leave',webhook:'must-not-leave'};
+  const audit=createFeishuDeliveryAudit({recipientClass:'private',channelRevision:0,authority,capturedAt:at,clock:()=>at});
+  authority.revision=99;authority.epoch=99;
+  for(let n=0;n<MAX_ATTEMPTS;n++){const attempt=audit.attempt();at++;audit.receipt(attempt,'unknown');}
+  assert.equal(audit.attempt(),null);const snapshot=audit.settle('unknown');
+  assert.equal(snapshot.attemptCount,3);assert.equal(snapshot.truncated,true);assert.ok(snapshot.events.length<=MAX_EVENTS);
+  assert.equal(snapshot.channelRevision,0);assert.equal(snapshot.authorityRevision,0);assert.equal(snapshot.authorityEpoch,0);
+  assert.throws(()=>{snapshot.events[0].channelRevision=99;},TypeError);
+  assert.doesNotMatch(JSON.stringify(snapshot),/must-not-leave|secret|webhook/);
+  const missing=createFeishuDeliveryAudit({recipientClass:'public',channelRevision:'must-not-leave',authority:{revision:-1},capturedAt:0,
+    clock:()=>{throw Error('isolated clock unavailable');}}).settle('unknown');
+  assert.equal(missing.channelRevision,null);assert.equal(missing.authorityRevision,null);assert.equal(missing.authorityEpoch,null);
+  assert.equal(missing.capturedAt,null);assert.equal(missing.events[0].at,null);assert.equal(missing.events[0].attemptNo,null);
+  assert.equal(missing.events[0].gatewayStatus,null);assert.equal(missing.events[0].queueOutcome,'unknown');
+});
 
 function authorizationCodeEndpoint(f){
   const route=section("  if (p === '/api/auth/code' && req.method === 'POST') {",'  // 用授权码兑换设备令牌');

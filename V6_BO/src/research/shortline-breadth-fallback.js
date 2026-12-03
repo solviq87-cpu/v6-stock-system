@@ -9,7 +9,6 @@ const {aShareCalendarDate,assessDailyBarFinality}=require('../core/a-share-calen
 const {CLS_LIMIT_POOL_URL,normalizeClsLimitPool}=require('../core/cls-limit-up-pool');
 
 const INDEXES={sh000001:['1.000001','上证指数'],sz399001:['0.399001','深证成指']};
-const FS='m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23,m:0+t:81+s:2048';
 const SCOPE='沪深京 A 股报价列表';
 const EM='东方财富沪深京 A 股逐股行情', TX='腾讯原始收盘行情', SINA='新浪原始收盘行情';
 const codeOk=c=>typeof c==='string'&&/^(?:60[0135]|68[89]|00[0123]|30[01])\d{3}$|^(?:43|83|87|88|92)\d{4}$/.test(c);
@@ -120,8 +119,8 @@ function rankedPool(rows,day,now,poolAt,requestedName){
   return first&&{name:first.name,code:[...first.ids][0],knownAt:first.knownAt,members:[...first.members],source:'财联社同日涨停池题材成员',day};
 }
 async function defaultSnapshot(clock,governor){
-  const snapshot=await fetchEastmoneySnapshot({clock,now:clock(),maxPages:30,requestGovernor:governor||marketRequests,
-    fetchImpl:(target,options)=>{const url=new URL(target);url.searchParams.set('fs',FS);return globalThis.fetch(url,options);}});
+  const snapshot=await fetchEastmoneySnapshot({clock,now:clock(),maxPages:30,includeBeijing:true,
+    requestGovernor:governor||marketRequests});
   return {...snapshot,scope:SCOPE};
 }
 const LEGU='https://www.legulegu.com/stockdata/market-activity';

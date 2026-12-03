@@ -1,0 +1,22 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {createPaperApplicationService}=require('../src/core/paper-application-service');
+test('B07 reconciliation projects current T+1 availability without rewriting an older cached sellable balance',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-lot-readout-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const file=path.join(dir,'book.json');let now=Date.parse('2026-11-16T10:00:00+08:00');
+ const open=()=>createPaperApplicationService({file,clock:()=>now,calendar:{isOpen:()=>true}}),app=open();
+ app.initialize(100000);app.submit({orderId:'buy',symbol:'600000',side:'buy',quantity:300,limitPrice:11,tradeDate:'2026-11-16'});
+ app.fill('buy','buy-fill',{symbol:'600000',tradeDate:'2026-11-16',timestamp:now,source:'simulated',suspended:false,tradable:true,volumeUnit:'shares',volume:30000,price:10,lowerLimit:9,upperLimit:11});
+ assert.equal(app.read().account.positions['600000'].sellable,0);
+ now=Date.parse('2026-11-17T10:00:00+08:00');const before=fs.readFileSync(file),book=app.read();
+ const readout=open().reconcile().positionReadout;
+ assert.ok(readout,'current availability must be an explicit original-service readout');
+ assert.equal(readout.accountRevision,book.revision);assert.equal(readout.snapshotFingerprint,book.fingerprint);
+ assert.equal(readout.tradeDate,'2026-11-17');assert.equal(readout.checkedAt,now);
+ assert.deepEqual(readout.positions[0],{symbol:'600000',quantity:300,remainingCost:3005,costKnown:true,lotCount:1,recordedSellableQuantity:0,sellableQuantity:300,lotReservedQuantity:0,pendingSellQuantity:0,availableQuantity:300});
+ assert.deepEqual(fs.readFileSync(file),before,'a day change/read cannot migrate or rewrite the authoritative account');
+ app.submit({orderId:'sell',symbol:'600000',side:'sell',quantity:200,limitPrice:9,tradeDate:'2026-11-17'});
+ const reserved=open().reconcile().positionReadout.positions[0];assert.equal(reserved.sellableQuantity,300);assert.equal(reserved.pendingSellQuantity,200);assert.equal(reserved.availableQuantity,100);
+ const snapshot=fs.readFileSync(file);assert.throws(()=>app.submit({orderId:'over',symbol:'600000',side:'sell',quantity:200,limitPrice:9,tradeDate:'2026-11-17'}),/可卖数量不足/);assert.deepEqual(fs.readFileSync(file),snapshot);
+ app.cancel('sell','cancel');assert.equal(open().reconcile().positionReadout.positions[0].availableQuantity,300);
+});
