@@ -21,7 +21,7 @@
       "trigger": "完整日K的availableAt早于训练/标签截止，但knownAt、recordedAt或receivedAt更晚；另有不存在民用日期或24:00被Date.parse归一。",
       "impact": "尚未实际取得的原始行情进入训练或标签；非法时点恢复进入候选，污染研究排序与回测。未涉及生产交易权限。",
       "fix": "复用既有严格observedTime，以availableAt/knownAt/firstKnownAt/receivedAt/recordedAt/retrievedAt最晚有效值作为原始日K可用时点；任一显式无效时钟均未知，不据另一别名恢复；毫秒精度之外保守不可用；完全未声明保持原legacy-unverified。",
-      "state": "fixed-targeted-precommit",
+      "state": "fixed-targeted-exact-checkpoint",
       "before": {
         "tests": 4,
         "passed": 0,
@@ -92,7 +92,7 @@
       "trigger": "stock600000内的某日bar声明code或symbol600001/错误SZSE交易所，或stock自身code和symbol矛盾；另有日线complete:false。",
       "impact": "错股或明确未完成原始日K进入模型训练、当前候选；原V6 scanner却拒绝同输入，使模型和原规则基线不处于同一证据范围。",
       "fix": "训练前复用既有barOwnersMatch核对所有截止内日K与所属证券/市场（合法数字stock代码仍规范为原字符串身份）；显式complete/closed/isClosed/final为false时沿原不可用原始资料窗口处理，不生成分数或填造价量。",
-      "state": "fixed-targeted-precommit",
+      "state": "fixed-targeted-exact-checkpoint",
       "before": {
         "tests": 6,
         "passed": 1,
@@ -106,7 +106,18 @@
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "evidence": "evidence/quant-model-identity-after.tap.gz"
+        "evidence": "evidence/quant-model-identity-after.tap.gz",
+        "node22.6ExactCheckpoint": {
+          "tests": 14,
+          "passed": 14,
+          "failed": 0,
+          "evidence": "evidence/quant-model-all-node22.6-7e6bc40c.tap.gz"
+        },
+        "syntaxExactCheckpoint": {
+          "command": "npm run check",
+          "exitCode": 0,
+          "evidence": "evidence/quant-check-7e6bc40c.log.gz"
+        }
       },
       "commands": [
         "V6_MODEL_PYTHON=<existing isolated Python> node --test V6_BO/tests/quant-model-identity-cli.test.js V6_BO/tests/quant-model-clock-cli.test.js V6_BO/tests/phase4-model-input-causality.test.js"
@@ -121,6 +132,56 @@
       "sourceFingerprintsAtSave": {
         "V6_BO/src/strategy/model-experiment.js": "845205040009be68581d62cdc9d6e79c95eb463138d6c4a656ac090e9275b2e8",
         "V6_BO/tests/quant-model-identity-cli.test.js": "d32787d7a21c20255b436d489d60bbac26e59041d9952b95a773b66f15d7291a"
+      },
+      "fixCheckpointSha": "7e6bc40c75ebbd39b24d532ec07687c9e2273a29"
+    },
+    {
+      "issueId": "AUD-QUANT-P2-001",
+      "workline": "independent-deep-audit",
+      "baselineSha": "7e6bc40c75ebbd39b24d532ec07687c9e2273a29",
+      "severity": "P2",
+      "title": "历史完整日K导入仍准入明确未闭合或未来知识载荷",
+      "implementationPaths": [
+        "V6_BO/src/core/market-data-center.js:validateImport"
+      ],
+      "consumer": [
+        "原createMarketDataCenter.sync",
+        "原market-data-evidence不可变原始回执及复核入口",
+        "原历史JSON向paper monitor交接"
+      ],
+      "trigger": "首次导入的最新日K含complete:false/closed:false/isClosed:false/final:false，或数据集/股票/日K显式知识、接收或来源时钟在实际接收之后；双源数字一致仍获admitted/quality85。",
+      "impact": "原始完整历史准入与输出对明确不完整或未来字段给出错误准入状态；不能因该质量分数认定资料可用。未证明实际生产订单受影响。",
+      "fix": "只在历史完整日K validateImport中复用原严格observedTime，所有登记的显式知识/接收/观察时钟核对收盘下界及实际接收上界；sourceTimestamp/quoteAt允许合法null但不生成证据，其他显式无效值不被别名遮盖；明确未闭合日K隔离。原实时报价及未闭合图形入口不变。",
+      "state": "fixed-targeted-precommit",
+      "before": {
+        "tests": 17,
+        "passed": 2,
+        "failed": 15,
+        "evidence": "evidence/quant-history-import-before.tap.gz"
+      },
+      "after": {
+        "tests": 51,
+        "passed": 51,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "evidence": "evidence/quant-history-import-after.tap.gz"
+      },
+      "commands": [
+        "node --test V6_BO/tests/quant-history-import-completeness.test.js V6_BO/tests/market-data-center-e2e.test.js V6_BO/tests/market-data-quality-gates.test.js V6_BO/tests/market-feed-consensus.test.js"
+      ],
+      "limits": [
+        "使用合成Response原始字节，实际原center/锁/回执档案/输出文件；不冒充供应商实际接通或真实网络实测",
+        "合法缺时钟旧资料仍保持原未认证研究语义，不由当前导入时钟补认证",
+        "不会更改原同花顺供应商路径或实时15秒/盘中图形规则",
+        "历史已有错误admitted资料若触发新校验，保留原始字节与状态，不重写历史回执或清空目录"
+      ],
+      "rollback": "仅回历史导入程序，保留私有配置、合法输出和全部原始/隔离回执；回退旧逻辑会恢复错误准入风险",
+      "next": "准确新SHA复验、与模型链组合及根最终整机",
+      "sourceFingerprintsAtSave": {
+        "V6_BO/src/core/market-data-center.js": "eb4161cae13341d9366c0e71719f8f53c5f69f2dc879783e14def382d99cd782",
+        "V6_BO/tests/quant-history-import-completeness.test.js": "b21f22da8590a11a2477642fb8f8703a97705a2d29867009530e69bff3d24f03"
       }
     }
   ],
@@ -189,7 +250,44 @@
       "path": "V6_BO/src/strategy/historical-session.js",
       "scope": "日期化状态、原限价及原因子可用时点",
       "result": "targeted-read; no separate confirmed defect in this batch"
+    },
+    {
+      "path": "V6_BO/src/core/market-data-center.js",
+      "scope": "完整历史导入/双源/回执/输出/原字节复核的实际链路",
+      "result": "AUD-QUANT-P2-001; targeted filesystem and original consumer tests"
+    },
+    {
+      "path": "V6_BO/src/core/market-data-evidence.js",
+      "scope": "只读verifyAdmittedContent与原回执/复核消费段",
+      "result": "既有备用源完成度保护实际证实；未修改该文件"
+    },
+    {
+      "path": "V6_BO/src/core/market-feed-consensus.js",
+      "scope": "逐层元数据、时点和证据质量计算",
+      "result": "定向完整读取及原一致性测试；不认证真实供应商或全市场覆盖"
+    },
+    {
+      "path": "V6_BO/src/strategy/signal-pool-lifecycle.js",
+      "scope": "阶段升级、不同观察日、覆盖不足、迟到代次段",
+      "result": "targeted-read; no separate confirmed defect"
+    },
+    {
+      "path": "V6_BO/src/strategy/multihorizon-relative-strength.js",
+      "scope": "同日历观察群、显式时点与分母",
+      "result": "targeted-read; no separate confirmed defect"
     }
   ],
-  "unreviewed": "其余模块与各策略全部规则、公式、实盘/自然交易日/生产资源均未凭本批签收"
+  "unreviewed": "其余模块与各策略全部规则、公式、实盘/自然交易日/生产资源均未凭本批签收",
+  "excludedHypotheses": [
+    {
+      "title": "备用源15:10前观察可能经数值一致性绕过最终日K门禁",
+      "result": "excluded-existing-protection",
+      "reason": "真实center→appendReceipt→verifyAdmittedContent已重新调用原validateImport，主源15:10而备用源15:09被原封不动隔离，未写历史文件；没有新增修复或计缺陷。",
+      "evidence": [
+        "quant-history-import-completeness.test.js:existing secondary source pre-close gate already protects the real receipt append",
+        "evidence/quant-history-import-before.tap.gz",
+        "evidence/quant-history-import-after.tap.gz"
+      ]
+    }
+  ]
 }
