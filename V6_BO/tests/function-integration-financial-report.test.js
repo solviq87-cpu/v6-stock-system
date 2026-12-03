@@ -142,3 +142,17 @@ test('H03 numbered or continuation statement titles cannot carry the preceding t
   assert.equal(run(q).operatingCashToProfit,null,title);
  }
 });
+
+test('C08 original financial review exposes original helper gates without guessing prior-column entity or restatement basis',()=>{
+ const r=run(),c=r.statementComparability;assert.equal(c.status,'unknown');assert.ok(c.pairs.length>=2);
+ for(const pair of c.pairs){assert.equal(pair.gate.status,'unknown');assert.equal(pair.deltaCnyDecimal,null);
+  assert.equal(pair.left.entityId,null);assert.equal(pair.left.consolidationScopeId,null);assert.equal(pair.left.basisVersion,null);assert.equal(pair.left.restated,null);
+  assert.equal(pair.left.knownAt,at);assert.equal(pair.right.knownAt,at);assert.ok(pair.missing.includes('entityId'));
+  assert.ok(pair.left.cellLocation.page>0);assert.equal(pair.helper,'research-statement-comparability.comparablePair');}
+ assert.equal(c.singleQuarter.valueCnyDecimal,null);assert.equal(r.operatingCashToProfit.value,2);assert.equal(r.canTrade,false);
+});
+test('C08 missing comparable basis does not remove a source-bound exact current-period free cash flow',()=>{
+ const p=texts();p[2]=p[2].replace('公司负责人：示例','购建固定资产、无形资产和其他长期资产支付的现金    300.45    0\n公司负责人：示例');
+ const r=run(p);assert.equal(r.statementComparability.status,'unknown');assert.equal(r.freeCashflow.valueCnyDecimal,'2002099.55');
+ assert.equal(r.statementComparability.singleQuarter.valueCnyDecimal,null);assert.equal(r.freeCashflow.accountingPeriod.start,'2026-01-01');
+});
