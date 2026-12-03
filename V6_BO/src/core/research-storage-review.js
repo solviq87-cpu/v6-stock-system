@@ -83,6 +83,8 @@ function buildStorageReview(receipt,{symbol:filterSymbol,offset=0,limit=20}={},c
    reason:'Every committed record is part of the original immutable hash chain; references and original decisions must be preserved.',
    cacheRetentionDays:null,stageAndGuardCleanupAuthorized:false},
   readCost:{verifiedFiles:physical.length,committedJsonBytes:receipt.bytes,cutoffVisibleBytes:visibleBytes,selectionBytes:selected.reduce((sum,e)=>sum+(sizes.get(e.hash)??0),0),
+   attempts:receipt.readCost?.attempts??null,completeBufferReads:receipt.readCost?.completeBufferReads??null,completeBufferBytes:receipt.readCost?.completeBufferBytes??null,
+   retryPolicy:'at-most-two-additional-complete-reads-for-verified-name-prefix-extension-only',
    strategy:'verify-entire-chain-then-filter-in-memory',physicalPartitionRead:false,currentPhysicalObservation:true,historicalDiskUsageCertified:false,
    scope:'committed JSON bytes only; guard, stage, directory allocation, external objects and other archives are not measured'},
   partitions:[...partitions.values()].sort((a,b)=>(a.symbol??'').localeCompare(b.symbol??'')||(a.tradeDate??'').localeCompare(b.tradeDate??'')||a.kind.localeCompare(b.kind)),
