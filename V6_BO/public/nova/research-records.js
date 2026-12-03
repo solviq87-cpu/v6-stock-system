@@ -7,6 +7,54 @@ const validHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const names = {pass:'满足',fail:'未满足',unknown:'未知',selected:'已入选',rejected:'未入选',watch:'观望',completed:'已完成',failed:'未完成',pending:'待到期',partial:'部分完成',saved:'已封存',fourteen:'十四条',bazi:'八字口诀',gpt:'GPT 五策略',python:'Python 三轮','missing-outcome':'缺少后续行情','quote-unusable':'报价不可用','entry-evidence-missing':'入选依据未封存','first-observation':'首次观察','observed-change':'判断变化','data-revision':'数据修订','not-evaluated':'尚未评估','filtered-out':'被当前过滤条件隐藏','descriptive-only':'描述统计','insufficient-independent-samples':'独立样本不足'};
 const value = x => x == null ? '未知' : typeof x === 'object' ? Array.isArray(x) ? x.map(value).join('、') : Object.entries(x).slice(0,12).map(([k,v])=>`${k}：${value(v)}`).join('；') : names[x] || String(x);
 const clock = x => Number.isFinite(x) && x > 0 ? new Date(x).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}) : '未知';
+const lineageActions=new Set(['home-account-read','daily-pick-read','daily-pick-freeze','daily-pick-update','evolution','evolution-preferences','evolution-diagnostics','shortline','capital-background','deep-research','deep-import','deep-freeze','intelligence-research','intelligence-history-collect','intelligence-history-pending','intelligence-feedback','shortline-web-notices','shortline-public-market','shortline-manual-ledger','manual-loop','evidence-workbench','view','review','forecast','research-problem','settings']);
+const lineageFields={symbol:'证券代码',provider:'原数据来源',asOf:'研究截点',now:'请求时钟',day:'请求日期',tradeDate:'交易日期',historyDays:'历史长度（原参数日）',expectedRevision:'预期版本',revision:'指定版本',settingsAction:'设置动作',horizonDays:'研究窗口（原参数日）',maxPositionPct:'研究仓位限制（%）',excludedSymbolCount:'排除证券数量',avoidSectorCount:'排除板块数量',unresolvedCount:'未决事项数量',nativeEvidenceKinds:'原生证据类别',eventKind:'原事件种类',sourceRowCount:'原输入行数'};
+function lineageParameter(key,v){
+ if(key==='symbol')return typeof v==='string'&&/^\d{6}$/.test(v);
+ if(key==='provider')return ['auto','tencent','eastmoney','sina'].includes(v);
+ if(['day','tradeDate'].includes(key))return typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+ if(key==='settingsAction')return ['preferences','restore-preferences','save-preset','restore-preset'].includes(v);
+ if(key==='eventKind')return ['analysis','screen','preferences','preset','diagnostic','manual-loop','evolution-preferences','candidate-lifecycle'].includes(v);
+ if(key==='nativeEvidenceKinds')return Array.isArray(v)&&v.length<=5&&new Set(v).size===v.length&&v.every(x=>['pythonEvidence','gptEvidence','fourteenEvidence','benchmarkEvidence','marketLinkageEvidence'].includes(x));
+ if(key==='maxPositionPct')return typeof v==='number'&&Number.isFinite(v)&&v>0&&v<=100;
+ if(key==='horizonDays')return [1,5,20,60].includes(v);
+ return Number.isSafeInteger(v)&&v>=(['asOf','now'].includes(key)?1:0)&&v<=(['asOf','now'].includes(key)?8e15:1000000);
+}
+// Display a fixed subset of the original verified receipt. Never enumerate a
+// free request/worker object or interpret a source hash as deployed authority.
+export function projectResearchLineage(lineage,{runId,asOf}={}){
+ const l=lineage||{},e=l.execution||{},w=l.workerIdentity,p=l.parameters,source=e.source;
+ const stamp=v=>Number.isSafeInteger(v)&&v>0&&v<=asOf,trace=v=>typeof v==='string'&&/^[a-f0-9]{32}$/.test(v)?v:null;
+ const bound=validHash(runId)&&l.runId===runId&&validHash(l.inputHash)&&l.output?.dataHash===l.inputHash&&l.output.recordHash===runId;
+ const status=['unknown','not-known-by-cutoff','invalid-execution-receipt'].includes(e.status)?e.status:'unknown';
+ const out={status,worker:null,parameters:{requested:[],effective:[],completeRequestRecorded:false,known:false},source:{status:'unknown',implementationFingerprint:null,modules:[]},
+  output:{dataHash:bound?l.output.dataHash:null,recordHash:bound?runId:null},seed:null,runtimeReleaseSha:null};
+ const known=bound&&e.status==='observed-local-worker'&&stamp(e.capturedAt)&&stamp(e.job?.startedAt)&&e.job.startedAt<=e.capturedAt&&validHash(e.fingerprint)&&validHash(e.job?.id)&&lineageActions.has(e.job?.action)&&
+  w?.kind==='node-worker-thread'&&w.protocol==='research-workspace-job-v1'&&Number.isSafeInteger(w.threadId)&&w.threadId>0&&/^v\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(w.nodeVersion||'')&&
+  w.jobId===e.job.id&&w.action===e.job.action&&p?.scope==='allowlisted-actual-fields-only'&&p.completeRequestRecorded===false&&
+  source?.runtimeReleaseSha===null&&source.runtimeReleaseStatus==='unknown-no-verified-runtime-release-receipt'&&e.randomness?.seed===null&&e.randomness.status==='no-seed-in-registered-job-contract';
+ if(!known)return out;
+ out.status='observed-local-worker';out.worker={kind:w.kind,protocol:w.protocol,threadId:w.threadId,nodeVersion:w.nodeVersion,traceId:trace(w.traceId),spanId:trace(w.spanId),jobId:w.jobId,action:w.action,startedAt:e.job.startedAt,capturedAt:e.capturedAt,fingerprint:e.fingerprint};
+ out.parameters.known=true;
+ for(const kind of ['requested','effective'])for(const [id,label]of Object.entries(lineageFields)){
+  const v=p[kind]?.[id];if(lineageParameter(id,v))out.parameters[kind].push({id,label,value:v});
+ }
+ const modules=list(source.modules);
+ if(source.status==='observed-runtime-module-files'&&validHash(source.implementationFingerprint)&&modules.length===3&&new Set(modules.map(m=>m?.id)).size===3&&modules.every(m=>['worker','metadata','store'].includes(m?.id)&&validHash(m.sha256)))
+  out.source={status:source.status,implementationFingerprint:source.implementationFingerprint,modules:modules.map(m=>({id:m.id,sha256:m.sha256}))};
+ return out;
+}
+function lineageDetails(lineage,context){
+ const p=projectResearchLineage(lineage,context),w=p.worker,status={'observed-local-worker':'已核对原本地工作器回执','not-known-by-cutoff':'本截点尚不可知','invalid-execution-receipt':'原执行回执未通过核验',unknown:'未知（旧记录或未取得执行回执）'}[p.status];
+ const parameters=(kind,title)=>detail(title,n('p',p.parameters.known?'仅展示实际登记白名单子集，不是完整请求。':'未知；旧记录不补造请求参数。','muted'),
+  p.parameters[kind].length?facts(Object.fromEntries(p.parameters[kind].map(x=>[x.label,['asOf','now'].includes(x.id)?clock(x.value):Array.isArray(x.value)?x.value.join('、'):x.value]))):n('p',p.parameters.known?'本次未记录可展示的登记字段。':'未知','muted'));
+ const node=detail('实际工作器与参数',facts({'执行记录状态':status,'工作器身份':w?'Node本地工作器线程':'未知','原登记动作':w?.action,'线程ID':w?.threadId,'Node版本':w?.nodeVersion,'原工作器协议':w?.protocol,'原作业ID':w?.jobId,'原traceId':w?.traceId,'原spanId':w?.spanId,'作业开始':clock(w?.startedAt),'回执取得':clock(w?.capturedAt),'执行回执摘要':w?.fingerprint}),
+  parameters('requested','白名单请求参数'),parameters('effective','白名单实际参数'),
+  detail('本地源码与输出摘要',facts({'本地模块观察':p.source.status==='observed-runtime-module-files'?'原执行回执观察到的本地文件；不是发布认证':'未知','本地实现摘要':p.source.implementationFingerprint,'输出数据摘要':p.output.dataHash,'输出记录摘要':p.output.recordHash,'运行发布SHA':'未知：没有可信运行发布回执','随机种子':'未知：原登记作业合同没有种子字段'}),
+   ...p.source.modules.map(m=>row(({worker:'原工作器模块',metadata:'原执行元数据模块',store:'原档案存储模块'})[m.id],m.sha256))),
+  n('p','这些字段来自原不可变研究记录；不认证外部数据、完整请求、因果、全实验复现或生产部署。未取得的值保持未知。','muted'));
+ node.dataset.researchLineage=p.status;return node;
+}
 const classMap={panel:'fy-panel',toolbar:'fy-toolbar',fields:'fy-grid',field:'fy-field',button:'fy-button','empty-state':'fy-empty',status:'fy-note',muted:'fy-muted','evidence-detail':'fy-details',facts:'fy-facts',fact:'fy-fact','record-layout':'fy-record-layout','record-deck':'fy-record-deck','record-detail':'fy-record-detail','record-choice':'fy-record-choice','record-tools':'fy-record-tools','detail-grid':'fy-grid',subnav:'fy-tabs','research-records':'fy-stack'};
 const n = (tag, text, cls) => { const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls.split(' ').map(c=>classMap[c]||c).join(' ');return el; };
 const append = (parent,...children) => { parent.append(...children.filter(Boolean));return parent; };
@@ -155,7 +203,8 @@ export function renderRecords(ctx){
        '原证据条目':count(x.compatibility?.evidenceCount),'原来源引用条目':count(x.compatibility?.sourceReferenceCount),
        '数值评估':x.compatibility?.analysisRead?.numericalEvaluation==='unavailable'?'未知':x.compatibility?.analysisRead?.numericalEvaluation==='available'?'原结构可读取（未证明有效）':'未知'}),
       facts({'父记录':x.lineage?.parent?.runId,'父引用状态':x.lineage?.parent?.status==='resolved-in-visible-chain'?'本可见链中已找到':x.lineage?.parent?.status==='not-found-in-visible-chain'?'本可见链中未找到':'未知',
-       '输入摘要':x.lineage?.inputHash,'源码提交':x.lineage?.code?.commit,'源码指纹':x.lineage?.code?.fingerprint,'工作器身份':x.lineage?.workerIdentity,'随机种子':x.lineage?.randomSeed}),
+       '输入摘要':x.lineage?.inputHash,'源码提交':x.lineage?.code?.commit,'源码指纹':x.lineage?.code?.fingerprint}),
+      lineageDetails(x.lineage,{runId:x.runId,asOf:view.asOf}),
       n('p','哈希与声明引用不等于已重验外部对象、因果或完整可复现认证。','muted')))));
   }else storagePanel.append(n('p','此响应尚无可核对的档案读取范围回执，覆盖和存储成本未知。','muted'));
   body.append(storagePanel);

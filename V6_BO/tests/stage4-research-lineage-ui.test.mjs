@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as Records from '../public/nova/research-records.js';
+const at=Date.parse('2026-12-03T10:00:00+08:00'),record='a'.repeat(64),data='b'.repeat(64),job='c'.repeat(64);
+function sample(){return {runId:record,inputHash:data,workerIdentity:{kind:'node-worker-thread',protocol:'research-workspace-job-v1',threadId:1,nodeVersion:'v22.6.0',traceId:'d'.repeat(32),spanId:'e'.repeat(32),jobId:job,action:'settings'},parameters:{scope:'allowlisted-actual-fields-only',completeRequestRecorded:false,requested:{expectedRevision:0,horizonDays:20,excludedSymbolCount:1,settingsAction:'preferences'},effective:{eventKind:'preferences',horizonDays:20}},execution:{status:'observed-local-worker',job:{id:job,action:'settings',startedAt:at-20},capturedAt:at-10,fingerprint:'f'.repeat(64),source:{status:'observed-runtime-module-files',implementationFingerprint:'1'.repeat(64),modules:['worker','metadata','store'].map(id=>({id,sha256:'2'.repeat(64)})),runtimeReleaseSha:null,runtimeReleaseStatus:'unknown-no-verified-runtime-release-receipt'},randomness:{seed:null,status:'no-seed-in-registered-job-contract'}},output:{dataHash:data,recordHash:record}};}
+test('L04 native projection shows only actual typed metadata and preserves explicit zero without inventing a seed or release',()=>{
+ const r=Records.projectResearchLineage(sample(),{runId:record,asOf:at});assert.equal(r.status,'observed-local-worker');assert.equal(r.worker.threadId,1);assert.equal(r.parameters.requested.find(x=>x.id==='expectedRevision').value,0);assert.equal(r.parameters.effective.find(x=>x.id==='horizonDays').value,20);assert.equal(r.output.recordHash,record);assert.equal(r.source.modules.length,3);assert.equal(r.runtimeReleaseSha,null);assert.equal(r.seed,null);
+});
+test('L04 private/free request fields never enter the native projection even when a malformed response adds them',()=>{
+ const l=sample();l.workerIdentity.privatePath='/private/NEVER_SHOW';l.parameters.requested.password='PRIVATE_REQUEST';l.parameters.effective.objective='FREE_REQUEST';l.execution.source.modules[0].path='/private/NEVER_SHOW';
+ const r=Records.projectResearchLineage(l,{runId:record,asOf:at}),s=JSON.stringify(r);assert.ok(!s.includes('NEVER_SHOW'));assert.ok(!s.includes('PRIVATE_REQUEST'));assert.ok(!s.includes('FREE_REQUEST'));assert.ok(!s.includes('password'));assert.equal(r.parameters.requested.length,4);
+});
+test('L04 legacy, future, mismatched output and forged seed/release remain unknown',()=>{
+ const old=Records.projectResearchLineage({runId:record,inputHash:data,workerIdentity:null,parameters:null,randomSeed:42,execution:{status:'unknown'},output:{dataHash:data,recordHash:record}},{runId:record,asOf:at});assert.equal(old.status,'unknown');assert.equal(old.worker,null);assert.equal(old.seed,null);assert.equal(old.runtimeReleaseSha,null);assert.deepEqual(old.parameters.requested,[]);
+ for(const change of [l=>l.execution.capturedAt=at+1,l=>l.output.recordHash='9'.repeat(64),l=>l.execution.randomness.seed=42,l=>l.execution.source.runtimeReleaseSha='8'.repeat(40)]){const l=sample();change(l);const r=Records.projectResearchLineage(l,{runId:record,asOf:at});assert.notEqual(r.status,'observed-local-worker');assert.equal(r.worker,null);assert.equal(r.seed,null);assert.equal(r.runtimeReleaseSha,null);}
+});
