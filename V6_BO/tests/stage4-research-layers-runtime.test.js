@@ -72,6 +72,15 @@ test('I01/I05 original projections retain retraction time without erasing histor
  const input={...x.input,runId:e.hash,asOf:d.asOf},before=await W.explain(x.root,input,{authorize:()=>true,adapter:null,newsRoot}),after=await W.explain(x.root,{...input,asOf:later},{authorize:()=>true,adapter:null,newsRoot});
  assert.equal(before.researchLayers.facts.length,3);assert.equal(after.researchLayers.facts.length,2);assert.ok(after.researchLayers.unknowns.some(x=>x.reason==='original-source-requires-revalidation'));
  assert.equal(after.counterEvidence.directions.find(x=>x.id==='knownRisks').checked,3);assert.equal(before.researchLayers.runId,after.researchLayers.runId);
+ assert.notEqual(before.evidenceContext.sourceFingerprint,after.evidenceContext.sourceFingerprint,'real withdrawal changes source identity');
+});
+test('I01 source-context identity excludes a fresh read clock but includes actual original outcome receipts',async t=>{
+ const x=setup(t);for(const i of [71,90]){const d=data(i);x.event=S.appendEvent(x.root,'analysis',d,{now:d.asOf,requestId:'layers-source-context-'+i});x.d=d;}
+ const query={mode:'evidence-gaps',symbol:x.d.symbol,runId:x.event.hash,asOf:x.d.asOf};
+ const first=await W.run({root:x.root},query,null),clockOnly=await W.run({root:x.root},{...query,asOf:x.d.asOf+100},null);
+ assert.notEqual(first.evidenceContext.asOf,clockOnly.evidenceContext.asOf);assert.equal(first.evidenceContext.sourceFingerprint,clockOnly.evidenceContext.sourceFingerprint);
+ const later=data(91);S.appendEvent(x.root,'analysis',later,{now:later.asOf,requestId:'layers-source-context-later'});
+ const changed=await W.run({root:x.root},{...query,asOf:later.asOf},null);assert.notEqual(first.evidenceContext.sourceFingerprint,changed.evidenceContext.sourceFingerprint,'original source outcome receipt changed even for the same selected run');
 });
 test('I01/I05 actual original HTTP and worker return the same immutable layers, default cutoff and editor-only scope',{timeout:20000},async t=>{
  const x=setup(t),{createFixture}=require('./helpers/v6-studio-fixture'),before=process.env.V6_RESEARCH_EXPLAIN_ENABLE_LOCAL;let app;

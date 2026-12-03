@@ -228,8 +228,11 @@ function readEvidenceGaps(roots,query,{now=Date.now(),similar=null}={}){
  const needs=Explanation.evidenceNeeds(projection.selected);
  const researchLayers=Explanation.buildResearchLayers({event:selected,review:projection.selected,asOf});
  const counterEvidence=Explanation.buildCounterEvidence({event:selected,review:projection.selected,asOf,similar,layers:researchLayers});
+ const evidenceContext={protocol:'sealed-research-context-v1',schemaVersion:1,runId:selected?.hash??null,symbol,asOf,decisionAt:selected?.data?.asOf??null,
+  sourceFingerprint:S.digest({runId:selected?.hash??null,review:projection.selected,newsStatus:newsReview.status,newsReferences:newsReview.rows||[],
+   comparableSamples:similar?{status:similar.status,groups:similar.groups}:null})};
  return {...projection,symbol,newsReferenceReviewStatus:newsReview.status,evidenceNeeds:needs.slice(0,200),
-  researchLayers,counterEvidence,
+  researchLayers,counterEvidence,evidenceContext,
   evidenceNeedCount:needs.length,priorityMeaning:'对应原研究条件的证据优先级，不改变正式交易准入',
   correctionContext:{runId:selected?.hash??null,asOf,status:newsReview.status,correctionRequired:newsReview.correctionRequired===true,
    affectedConditionIds:newsReview.affectedConditionIds||[],references:newsReview.rows||[],originalConclusionPreserved:true,reanalysisPerformed:false}};
@@ -624,7 +627,7 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
   ruleWeightsChanged:false,source:'original-private-research-archive'};
  const comparison=(calls=0,details={})=>({elapsedScope:'model-request-and-output-validation',sameFrozenRun:true,sameCutoff:true,modelCalls:calls,modelCallsKind:'explicit-adapter-invocations-not-inference-certification',actualInferenceCertified:false,predictiveGainCertified:false,
   incrementalInformationCertified:false,financialCost:null,costReason:'没有可核验费用或实际模型资源回执',requestBytes:0,responseBytes:0,...details});
- const context={baseline,correctionContext:review.correctionContext,researchLayers:review.researchLayers,counterEvidence:review.counterEvidence};
+ const context={baseline,correctionContext:review.correctionContext,researchLayers:review.researchLayers,counterEvidence:review.counterEvidence,evidenceContext:review.evidenceContext};
  if(!model.status().configured)return {...base,...(authorize()?{...context,comparison:comparison()}:{}),status:'unconfigured',modelCalled:false,model:null,reason:'未配置语言模型，保留原规则解释'};
  // No source article, user free text, account data, instructions or raw
  // provider content is transmitted. The model receives only typed facts and

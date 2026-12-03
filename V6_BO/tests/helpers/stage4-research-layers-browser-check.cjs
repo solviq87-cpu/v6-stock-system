@@ -10,6 +10,7 @@ const {fixture}=require('./research-workspace-fixtures');
  const before=process.env.V6_RESEARCH_EXPLAIN_ENABLE_LOCAL;let app,browser;
  try{
   process.env.V6_RESEARCH_EXPLAIN_ENABLE_LOCAL='0';app=await createFixture({count:0});
+  if(process.env.FAYO_LAYERS_ORIGINAL_RECORDS==='1')fs.writeFileSync(path.join(app.tmp,'public/nova/research-records.js'),require('node:child_process').execFileSync('git',['show','569db5c47695ee909c9bb743a95aa79773c83a59:V6_BO/public/nova/research-records.js'],{cwd:path.resolve(__dirname,'../../..')}));
   if(before===undefined)delete process.env.V6_RESEARCH_EXPLAIN_ENABLE_LOCAL;else process.env.V6_RESEARCH_EXPLAIN_ENABLE_LOCAL=before;
   const root=path.join(app.tmp,'data/research-workspace'),d=D.buildWorkspaceDecision(fixture());d.evidence=[];d.conditions=[];
   for(const [id,system,field,value,op,threshold] of [['strength','research36','strength',80,'>=',70],['gpt:3:risk','gpt','riskScore',0,'<=',45],['fourteen:11','fourteen','11',2,'<',4]]){
@@ -25,11 +26,15 @@ const {fixture}=require('./research-workspace-fixtures');
    await context.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');},{token:app.token}.token);
    const page=await context.newPage();page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(e.message));
    await page.goto(origin+(width===390?'/m':'/')+'#/lab/records',{waitUntil:'domcontentloaded'});
-   await page.getByRole('button',{name:'读取研究档案',exact:true}).click();
+   const initialRead=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/workspace'&&r.request().method()==='GET');
+   await page.getByRole('button',{name:'读取研究档案',exact:true}).click();await initialRead;
+   await page.waitForFunction(()=>![...document.querySelectorAll('button')].find(b=>b.textContent==='读取研究档案')?.disabled);
+   await page.getByRole('button',{name:'读取研究档案',exact:true}).focus();
    await page.getByRole('heading',{name:'研究证据五问',exact:true}).waitFor();
    await page.getByRole('button',{name:'为什么入选？',exact:true}).click();
    const resultPromise=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/evidence-workbench'&&r.request().method()==='POST').catch(async error=>{fs.writeFileSync(path.join(output,'request-failure-'+width+'.json'),JSON.stringify({body:await page.locator('body').innerText(),errors},null,2));throw error;});
    await page.getByRole('button',{name:'明确调用已授权模型',exact:true}).click();
+   if(process.env.FAYO_LAYERS_REFRESH_PROBE==='1')await page.getByRole('button',{name:'读取研究档案',exact:true}).focus();
    const result=(await(await resultPromise).json()).result;assert.equal(result.modelCalled,false);assert.equal(result.comparison.modelCalls,0);assert.equal(result.researchLayers.runId,event.hash);assert.equal(result.counterEvidence.expectedDirections,4);
    try{await page.getByText('事实、计算与研究推断',{exact:true}).waitFor({timeout:5000});}
    catch(error){fs.writeFileSync(path.join(output,'failure-'+width+'.json'),JSON.stringify({body:await page.locator('body').innerText(),result,errors},null,2));throw error;}
@@ -37,6 +42,13 @@ const {fixture}=require('./research-workspace-fixtures');
    const details=page.locator('details').filter({has:page.getByText('事实、计算与研究推断',{exact:true})}).last();
    await details.locator('details').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
    const counter=page.locator('details').filter({has:page.getByText('四方向反证核验',{exact:true})}).last();await counter.locator('details').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+   if(process.env.FAYO_LAYERS_REFRESH_PROBE==='1'){
+    const reread=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/workspace'&&r.request().method()==='GET');
+    await page.evaluate(()=>{document.activeElement?.blur();dispatchEvent(new Event('online'));});await reread;
+    await page.waitForFunction(()=>![...document.querySelectorAll('button')].find(b=>b.textContent==='读取研究档案')?.disabled);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert.equal(await page.getByText('事实、计算与研究推断',{exact:true}).count(),1,'unchanged original evidence must preserve the completed research detail through automatic reconnect reads');
+   }
    const body=await page.locator('.fy-main').innerText();assert.match(body,/80 >= 70/);assert.match(body,/原证据节点/);assert.match(body,/来源字段与计算可核对/);assert.match(body,/未取得已接受的模型推断/);assert.match(body,/已核对 \/ 范围分母/);assert.match(body,/同条件失败样本/);assert.match(body,/没有同主体、有效成员/);assert.match(body,/无可核对成熟成本后样本/);
    assert.doesNotMatch(body,/undefined|\[object Object\]/);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    const geometry=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(geometry.scroll<=geometry.width+2,'native research details must not overflow');

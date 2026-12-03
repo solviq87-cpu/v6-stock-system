@@ -229,6 +229,7 @@ export function researchLayerDetails(result,{run,asOf}={}){
   const observed=arr(layers.facts).slice(0,200).filter(f=>validHash(f.evidenceId)&&stamp(f.knownAt)&&f.knownAt<=layers.decisionAt);
   blocks.push(details('事实、计算与研究推断',
    note('以下是同一封存判断的原程序证据。来源字段与计算可核对；模型定性推断尚未独立核实，不授予交易权限。'),
+   facts([['本次说明查看截点',dateTime(asOf)],['原判断截点',dateTime(layers.decisionAt)]]),
    details('原始或派生来源字段（非外部真实性认证）',...observed.map(f=>details((f.field||'原字段')+' · '+text(f.value),facts([
     ['原证据节点',f.evidenceId],['原引用',f.sourceRef],['来源',f.source],['字段单位',f.unit||'未知'],['来源性质',f.origin],['首次可知',dateTime(f.knownAt)]])))),
    details('可复算的原标量条件',...arr(layers.computations).slice(0,200).map(c=>{
@@ -260,7 +261,7 @@ export function researchLayerDetails(result,{run,asOf}={}){
  }
  return blocks;
 }
-export function createModelTools(ctx,{run,asOf,question,alive=()=>true}={}){
+export function createModelTools(ctx,{run,asOf,question,alive=()=>true,onContext=()=>{}}={}){
  const output=h('div',{class:'fy-stack','aria-live':'polite'}),status=h('p',{class:'fy-muted'},'规则解释不依赖模型；外部模型状态未读取。');
  const valid=()=>alive()&&!ctx.signal?.aborted&&ctx.role==='edit';
  let turn=0,requested=null,request=null;
@@ -280,6 +281,7 @@ export function createModelTools(ctx,{run,asOf,question,alive=()=>true}={}){
    const response=await ctx.api(endpoint,{method:'POST',body:{action:'explain',symbol:run.symbol,runId:run.id,asOf,question:q},signal:controller.signal,timeoutMs:25000}),r=response.result;
    if(!valid()||id!==turn||controller.signal.aborted||requested!==question?.())return;
    if(!response.ok||!noWrite(r)||r.symbol!==run.symbol||r.runId!==run.id||r.asOf!==asOf||r.question!==q)throw Error('模型回执身份或时点不一致');
+   onContext(r.evidenceContext);
    if(r.status==='completed'&&(r.modelCalled!==true||typeof r.model!=='string'||!r.model.trim()||typeof r.answer!=='string'||!r.answer.trim()||!Array.isArray(r.citations)||!r.citations.length))
     throw Error('模型回执缺少实际调用、模型标识、回答或条件引用');
    status.textContent=r.status==='completed'?'实际模型 '+r.model+' · 模型生成内容（未独立核实）':(r.reason||'模型未就绪')+(r.model?' · '+r.model:'');
